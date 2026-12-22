@@ -164,7 +164,7 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)
     ShowDescription(0);
     CSWGuiPanel* pPanel = this;
     pPanel->SetActiveControl(&m_aSlotButtons[ARMOUR_ITEM_INDEX], 0);
-    m_bCanChangeCharacter = 0;
+    m_bCanChangeCharacter = FALSE;
     m_nCharacter = CHARACTER_PLAYER;
 }
 
@@ -192,11 +192,11 @@ void CSWGuiInGameEquip::Draw(float fElapsed)
 void CSWGuiInGameEquip::OnPanelAdded()
 {
     CExoString sModuleName = g_pAppManager->GetServerExoApp()->GetModuleName();
-    int bNotPrologue = sModuleName.CompareNoCase("003EBO");
+    BOOL bNotPrologue = sModuleName.CompareNoCase("003EBO");
     m_nCharacter = CHARACTER_PLAYER;
     if (bNotPrologue)
     {
-        m_bCanChangeCharacter = 1;
+        m_bCanChangeCharacter = TRUE;
         g_pAppManager->m_pClientExoApp->GetInGameGui()->SetTopMenuOverrideCharacter(CHARACTER_PLAYER);
         m_lblX.SetShown(0);
         m_lblXText.SetShown(0);
@@ -204,7 +204,7 @@ void CSWGuiInGameEquip::OnPanelAdded()
     }
     else
     {
-        m_bCanChangeCharacter = 0;
+        m_bCanChangeCharacter = FALSE;
         m_lblX.SetShown(1);
         m_lblXText.SetShown(1);
     }
@@ -281,7 +281,7 @@ void CSWGuiInGameEquip::SetDescription(const CExoString& sDescription)
 }
 
 // Xbox 0x000FB780
-void CSWGuiInGameEquip::ShowDescription(int bShow)
+void CSWGuiInGameEquip::ShowDescription(BOOL bShow)
 {
     if (bShow)
     {
@@ -503,10 +503,10 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
         m_bDescriptionShown = 1;
         m_bResetItems = 1;
         OnEnterSlot(pControl);
-        int bEquipped = 0;
+        BOOL bEquipped = FALSE;
         if (m_aoidEquippedItems[(int)pControl->GetUserData()] != OBJECT_INVALID)
         {
-            bEquipped = 1;
+            bEquipped = TRUE;
         }
         SetItemRows(0, bEquipped);
         m_lblSelecttitle.m_cText.m_cParams.SetText(
@@ -698,7 +698,7 @@ void CSWGuiInGameEquip::ScrollItemsUp()  // Xbox 0x000FD260
 void CSWGuiContainer::SetItemRows(int nTopItem, int nSelectedItem)  // Xbox 0x000FD2E0
 {
     int nTop = nTopItem;
-    int bTakeMode = m_nGiveModeFlags & GIVE_MODE_ACTIVE;
+    BOOL bTakeMode = m_nGiveModeFlags & GIVE_MODE_ACTIVE;
     int nItems;
     if (m_nGiveModeFlags & GIVE_MODE_ACTIVE)
     {
@@ -827,8 +827,8 @@ void CSWGuiInGameEquip::UpdateInventory()  // Xbox 0x000FE4A0
     CSWSItem* pItem = NULL;
     CSWCItem* pClientItem = NULL;
     CResRef resIcon;
-    int bDoubleWeapon = 0;
-    int bUnarmed = 0;
+    BOOL bDoubleWeapon = FALSE;
+    BOOL bUnarmed = FALSE;
     unsigned long oidItem;
     Vector vStatTextColor = m_vStatTextColor;
 
@@ -845,7 +845,7 @@ void CSWGuiInGameEquip::UpdateInventory()  // Xbox 0x000FE4A0
 
     for (int nSlot = 0; nSlot < NUM_EQUIPMENT_SLOTS; ++nSlot)
     {
-        int bChanged = 0;
+        BOOL bChanged = FALSE;
         if (m_pCreature != NULL)
         {
             oidItem = m_pCreature->GetEquippedItemID(SLOT_INFO[nSlot].nSlot);
@@ -858,58 +858,58 @@ void CSWGuiInGameEquip::UpdateInventory()  // Xbox 0x000FE4A0
         {
             m_aoidEquippedItems[nSlot] = oidItem;
             resIcon = pItem->GetIcon();
-            int bDouble = 0;
+            BOOL bDouble = FALSE;
             if (pItem->GetBaseItem()->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
-                bDouble = 1;
+                bDouble = TRUE;
             CSWGuiLabel* pDamage = NULL;
             CSWGuiLabel* pToHit = NULL;
-            int bOffHand = 0;
-            int bSecondSet = 0;
+            BOOL bOffHand = FALSE;
+            BOOL bSecondSet = FALSE;
             switch (nSlot)
             {
             case LEFTHAND2_ITEM_INDEX:
                 pDamage = &m_lblAtkl2;
                 pToHit = &m_lblTohitl2;
-                bOffHand = 1;
-                bSecondSet = 1;
+                bOffHand = TRUE;
+                bSecondSet = TRUE;
             case RIGHTHAND2_ITEM_INDEX:
                 if (bDouble && !bDoubleWeapon)
                 {
                     pDamage = &m_lblAtkl2;
                     pToHit = &m_lblTohitl2;
-                    bOffHand = 1;
+                    bOffHand = TRUE;
                     --nSlot;
-                    bDoubleWeapon = 1;
-                    bSecondSet = 1;
+                    bDoubleWeapon = TRUE;
+                    bSecondSet = TRUE;
                 }
                 if (pDamage == NULL)
                 {
                     pDamage = &m_lblAtkr2;
                     pToHit = &m_lblTohitr2;
-                    bOffHand = 0;
-                    bSecondSet = 1;
+                    bOffHand = FALSE;
+                    bSecondSet = TRUE;
                 }
             case LEFTHAND_ITEM_INDEX:
                 if (!bSecondSet)
                 {
                     pDamage = &m_lblAtkl;
                     pToHit = &m_lblTohitl;
-                    bOffHand = 1;
+                    bOffHand = TRUE;
                 }
             case RIGHTHAND_ITEM_INDEX:
                 if (bDouble && !bDoubleWeapon && !bSecondSet)
                 {
                     pDamage = &m_lblAtkl;
                     pToHit = &m_lblTohitl;
-                    bOffHand = 1;
+                    bOffHand = TRUE;
                     --nSlot;
-                    bDoubleWeapon = 1;
+                    bDoubleWeapon = TRUE;
                 }
                 if (pDamage == NULL)
                 {
                     pDamage = &m_lblAtkr;
                     pToHit = &m_lblTohitr;
-                    bOffHand = 0;
+                    bOffHand = FALSE;
                 }
                 {
                     CSWSCreature* pCreature = m_pCreature->GetServerCreature();
@@ -963,7 +963,7 @@ void CSWGuiInGameEquip::UpdateInventory()  // Xbox 0x000FE4A0
                 m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(resIcon, 0);
             if (!bDouble || nSlot == RIGHTHAND2_ITEM_INDEX)
                 m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(resIcon, 0);
-            bChanged = 1;
+            bChanged = TRUE;
         }
         else
         {
@@ -976,8 +976,8 @@ void CSWGuiInGameEquip::UpdateInventory()  // Xbox 0x000FE4A0
                 pToHit = &m_lblTohitr2;
             case RIGHTHAND_ITEM_INDEX:
             {
-                bUnarmed = 1;
-                bChanged = 1;
+                bUnarmed = TRUE;
+                bChanged = TRUE;
                 if (pDamage == NULL)
                 {
                     pDamage = &m_lblAtkr;
@@ -1036,7 +1036,7 @@ void CSWGuiInGameEquip::UpdateInventory()  // Xbox 0x000FE4A0
                     break;
                 }
                 m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(GetIcon(nSlot), 0);
-                bChanged = 1;
+                bChanged = TRUE;
             }
         }
         if (bChanged && m_pActiveControl == &m_aSlotButtons[nSlot])
@@ -1089,7 +1089,7 @@ void CSWGuiInGameEquip::OnEnterSlot(CSWGuiControl* pControl)  // Xbox 0x000FDE70
                 cEntry.m_bEquipped = 1;
                 lItems.Add(cEntry);
             }
-            int bShowItems = 1;
+            BOOL bShowItems = TRUE;
             if (m_nSelectedSlot == INVENTORY_SLOT_LEFTHAND &&
                 m_aoidEquippedItems[RIGHTHAND_ITEM_INDEX] != OBJECT_INVALID)
             {
@@ -1159,13 +1159,13 @@ void CSWGuiInGameEquip::OnEnterSlot(CSWGuiControl* pControl)  // Xbox 0x000FDE70
                     {
                         nCanUse = CSWGuiInGameItemEntry::CANNOT_USE;
                     }
-                    int bProficient = 1;
+                    BOOL bProficient = TRUE;
                     CClientOptions* pOptions =
                         g_pAppManager->GetClientExoApp()->GetClientOptions();
                     if (pOptions != NULL && pOptions->m_bHideUnequippable)
                     {
                         if (!pCreature->CheckProficiencies(pItem, m_nSelectedSlot))
-                            bProficient = 0;
+                            bProficient = FALSE;
                         nSlot = m_nSelectedSlot;
                         if (!pCreature->CanEquipItem(pItem, &nSlot, 0, 0, 0) ||
                             !bProficient)
@@ -1247,10 +1247,10 @@ void CSWGuiInGameEquip::OnEnterSlot(CSWGuiControl* pControl)  // Xbox 0x000FDE70
                 }
             }
             m_nSelectedSlot = nEnteredSlot;
-            int bChanged = 0;
+            BOOL bChanged = FALSE;
             if (lItems.num != m_lItems.num)
             {
-                bChanged = 1;
+                bChanged = TRUE;
                 m_lItems.num = 0;
                 for (unsigned long nEntry = 0; nEntry < (unsigned long)lItems.num; nEntry++)
                 {
@@ -1263,11 +1263,11 @@ void CSWGuiInGameEquip::OnEnterSlot(CSWGuiControl* pControl)  // Xbox 0x000FDE70
                 {
                     if (lItems[nEntry].m_oidItem != m_lItems[nEntry].m_oidItem)
                     {
-                        bChanged = 1;
+                        bChanged = TRUE;
                     }
                     if (lItems[nEntry].m_nCanUse != m_lItems[nEntry].m_nCanUse)
                     {
-                        bChanged = 1;
+                        bChanged = TRUE;
                     }
                     m_lItems[nEntry] = lItems[nEntry];
                 }
@@ -1277,7 +1277,7 @@ void CSWGuiInGameEquip::OnEnterSlot(CSWGuiControl* pControl)  // Xbox 0x000FDE70
                 SetItemRows(0, -1);
             }
             m_bResetItems = 0;
-            int bItems = m_lItems.num > 1;
+            BOOL bItems = m_lItems.num > 1;
             m_lblEquip.m_cText.m_cParams.SetColor(
                 bItems ? m_vItemHilightColor : CGuiInGame::DISABLED_TEXT);
             unsigned long nStrRef;
@@ -1322,10 +1322,10 @@ void CSWGuiContainer::HandleInputEvent(int nEvent, int nState)  // PC 0x0071A050
         case GUIEVENT_ACTIVATE:
             if ((m_nGiveModeFlags & GIVE_MODE_ACTIVE) != 0)
             {
-                int bTakeAll = 0;
+                BOOL bTakeAll = FALSE;
                 if (m_nContainerType == CONTAINER_TAKE_ALL)
                 {
-                    bTakeAll = 1;
+                    bTakeAll = TRUE;
                 }
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
                 g_pAppManager->GetClientExoApp()->GetSWCMessage()->
@@ -1361,7 +1361,7 @@ void CSWGuiContainer::HandleInputEvent(int nEvent, int nState)  // PC 0x0071A050
 }
 #ifndef _XBOX
 // PC 0x00715F80 GOG 0x00715C70
-void CSWGuiInGameEquip::ShowDescription(int bShow)
+void CSWGuiInGameEquip::ShowDescription(BOOL bShow)
 {
     ShowCantEquipMessage(0, -1);
     UpdatePortraits(!bShow);
@@ -1613,7 +1613,7 @@ void CSWGuiInGameEquip::SetDescription(const CExoString& sDescription)  // PC 0x
     m_lbDesc.SetSelectedControl(&m_cDescriptionText, 0);
 }
 // PC 0x00716320 GOG 0x00716010
-int CSWGuiInGameEquip::EquipItem(CSWSItem* pItem, int nSlot, int bClearActions)
+BOOL CSWGuiInGameEquip::EquipItem(CSWSItem* pItem, int nSlot, BOOL bClearActions)
 {
     CSWCCreature* pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
     CSWSCreature* pCreature = pPlayer != 0 ? pPlayer->GetServerCreature() : 0;
@@ -1631,7 +1631,7 @@ int CSWGuiInGameEquip::EquipItem(CSWSItem* pItem, int nSlot, int bClearActions)
         }
     }
 
-    return 0;
+    return FALSE;
 }
 #endif
 // PC 0x007184A0 GOG 0x00718190 Xbox 0x000FF200
@@ -1747,7 +1747,7 @@ void CSWGuiContainer::SetContainer(unsigned long oidContainer, int nType)
     m_lbItems.AddControls(*(CExoArrayList<CSWGuiControl*>*)&lItems, 1, 0, 0);
 #endif
 
-    int bUseSearch = 0;
+    BOOL bUseSearch = FALSE;
     bUseSearch = pPlaceable->m_bIsBodyBag;
     if (!bUseSearch)
     {
@@ -1796,7 +1796,7 @@ void CSWGuiContainer::SetContainer(unsigned long oidContainer, int nType)
 #define STRREF_XBOX_GIVE_ITEM_LABEL 47885
 #endif
 // PC 0x00718A50 GOG 0x00718740 Xbox 0x000FF950
-void CSWGuiContainer::SetupGiveMode(int bRestoreSelection)
+void CSWGuiContainer::SetupGiveMode(BOOL bRestoreSelection)
 {
 #ifdef _XBOX
     m_lContainerItems.RemoveAll();
@@ -1821,7 +1821,7 @@ void CSWGuiContainer::SetupGiveMode(int bRestoreSelection)
         unsigned long oidItem = pClient->ServerToClientObjectId(
             pRepository->ItemListGetItemObjectID(nItem));
         CSWSItem* pItem = pRepository->ItemListGetItem(nItem);
-        if (pItem != NULL && pItem->m_bPlotObject == 0)
+        if (pItem != NULL && pItem->m_bPlotObject == FALSE)
         {
 #ifdef _XBOX
             m_lGiveItems.Add(oidItem);
@@ -1891,8 +1891,8 @@ void CSWGuiContainer::Update(float fElapsed)  // PC 0x00718DB0 GOG 0x00718AA0 Xb
 #ifndef _XBOX
 #ifndef _XBOX
 // PC 0x00714220 GOG 0x00713F10
-int CSWGuiInGameEquip::EquipItem(unsigned long oidItem, int nSlot,
-                                 int bClearActions)
+BOOL CSWGuiInGameEquip::EquipItem(unsigned long oidItem, int nSlot,
+                                  BOOL bClearActions)
 {
     CGameObject* pObject = 0;
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
@@ -1920,15 +1920,15 @@ int CSWGuiInGameEquip::EquipItem(unsigned long oidItem, int nSlot,
                      ->GetEquipableSlots() &
                  nSlot) != 0)
             {
-                if (bClearActions != 0)
+                if (bClearActions != FALSE)
                 {
                     pCreature->ClearAllActions(1);
                     pCreature->m_pcCombatRound->RemoveAllActions();
                 }
 
                 pCreature->AddEquipItemActions(pObject->AsSWSItem(), nEquipSlot, 1,
-                                               1, 0, 0, bClearActions == 0);
-                if (pCreature->m_bCombatState != 0)
+                                               1, 0, 0, bClearActions == FALSE);
+                if (pCreature->m_bCombatState != FALSE)
                 {
                     unsigned long oidTarget =
                         pCreature->m_pcCombatRound->m_oidRoundTarget;
@@ -1939,16 +1939,16 @@ int CSWGuiInGameEquip::EquipItem(unsigned long oidItem, int nSlot,
                                                     0, 4, 0);
                     }
                 }
-                return 1;
+                return TRUE;
             }
         }
     }
 
-    return 0;
+    return FALSE;
 }
 #endif
 // PC 0x00714380 GOG 0x00714070
-void CSWGuiInGameEquip::UnequipItem(unsigned long oidItem, int bClearActions)
+void CSWGuiInGameEquip::UnequipItem(unsigned long oidItem, BOOL bClearActions)
 {
     CSWSItem* pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(
         g_pAppManager->m_pServerExoApp->ClientToServerObjectId(oidItem));
@@ -1957,7 +1957,7 @@ void CSWGuiInGameEquip::UnequipItem(unsigned long oidItem, int bClearActions)
         CSWSCreature* pCreature = m_pCreature->GetServerCreature();
         if (pCreature != 0)
         {
-            if (bClearActions != 0)
+            if (bClearActions != FALSE)
             {
                 pCreature->ClearAllActions(1);
                 pCreature->m_pcCombatRound->RemoveAllActions();
@@ -1970,7 +1970,7 @@ void CSWGuiInGameEquip::UnequipItem(unsigned long oidItem, int bClearActions)
             {
                 pClientItem->PowerItem(0, 0, 0, 0);
             }
-            if (pCreature->m_bCombatState != 0)
+            if (pCreature->m_bCombatState != FALSE)
             {
                 unsigned long oidTarget =
                     pCreature->m_pcCombatRound->m_oidRoundTarget;
@@ -1984,15 +1984,15 @@ void CSWGuiInGameEquip::UnequipItem(unsigned long oidItem, int bClearActions)
     }
 }
 // PC 0x00714470 GOG 0x00714160
-void CSWGuiInGameEquip::ShowCantEquipMessage(int bShow, unsigned long nStrRef)
+void CSWGuiInGameEquip::ShowCantEquipMessage(BOOL bShow, unsigned long nStrRef)
 {
-    if (bShow != 0)
+    if (bShow != FALSE)
     {
         CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
         m_lblCantequip.m_cText.m_cParams.SetText(pClient->GetGUIString(nStrRef));
     }
     m_lblCantequip.SetShown(bShow);
-    m_btnEquip.SetEnabled(bShow == 0);
+    m_btnEquip.SetEnabled(bShow == FALSE);
     m_btnEquip.m_cText.m_cParams.SetColor(
         bShow ? CGuiInGame::COLOR_NEW_GREEN : CGuiInGame::COLOR_NEW_TEXT);
     m_btnEquip.m_cBorder.m_cParams.m_vColor =
@@ -2004,7 +2004,7 @@ CSWGuiStoreItemEntry::CSWGuiStoreItemEntry()
 {
     m_oidItem = OBJECT_INVALID;
     m_nUpgradeRow = -1;
-    m_bSkillRequirementMet = 0;
+    m_bSkillRequirementMet = FALSE;
 }
 #ifndef _XBOX
 
@@ -2030,7 +2030,7 @@ CSWSItem* CSWGuiInGameEquip::CopyItem(unsigned long oidItem)
 
 
 // Dead code: not in the PC executable
-void CSWGuiInGameEquip::UpdatePortraits(int bShow)
+void CSWGuiInGameEquip::UpdatePortraits(BOOL bShow)
 {
     if (!bShow)
     {
@@ -2187,7 +2187,7 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)  // PC 0x0071A1B0 
     CSWGuiPanel* pPanel = this;
     pPanel->SetActiveControl(&m_aSlotButtons[ARMOUR_ITEM_INDEX], 0);
     m_fSwapWeaponsDelay = 0;
-    m_bCanChangeCharacter = 0;
+    m_bCanChangeCharacter = FALSE;
     m_nCharacter = CHARACTER_PLAYER;
     m_btnPrevNpc.AddEvent(GUIEVENT_ACTIVATE, this,
                          (CSWGuiHandler)&CSWGuiInGameEquip::OnPrevNPCClicked);
@@ -2241,13 +2241,13 @@ void CSWGuiInGameEquip::OnNextNPCClicked(CSWGuiControl* pControl)
     }
     CSWCCreature* pCreature = NULL;
     CExoString sTag;
-    int bFound = 0;
+    BOOL bFound = FALSE;
     for (int i = 0; i < CSWPartyTable::MAX_NPCS; i++)
     {
         if (++m_nCharacter == CSWPartyTable::MAX_NPCS)
         {
             m_nCharacter = CHARACTER_PLAYER;
-            bFound = 1;
+            bFound = TRUE;
             break;
         }
         if (pPartyTable->GetIsNPCAvailable(m_nCharacter))
@@ -2298,7 +2298,7 @@ void CSWGuiInGameEquip::OnNextNPCClicked(CSWGuiControl* pControl)
             if (pCreature != NULL)
             {
                 g_pAppManager->GetServerExoApp()->GetPartyTable()->SetNPCObject(m_nCharacter, oidNPC);
-                bFound = 1;
+                bFound = TRUE;
                 break;
             }
         }
@@ -2389,7 +2389,7 @@ void CSWGuiInGameItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
 // Xbox 0x000FBD30
 void CSWGuiInGameItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
                                        CSWGuiBorder& cHilite, int nWidth,
-                                       int bPulsing, const Vector& vBorderColor,
+                                       BOOL bPulsing, const Vector& vBorderColor,
                                        const Vector& vHilightColor)
 #endif
 {
@@ -2454,11 +2454,11 @@ void CSWGuiInGameItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
 void CSWGuiInGameEquip::OnPanelAdded()
 {
     CExoString sModuleName = g_pAppManager->GetServerExoApp()->GetModuleName();
-    int bNotPrologue = sModuleName.CompareNoCase("003EBO");
+    BOOL bNotPrologue = sModuleName.CompareNoCase("003EBO");
     m_nCharacter = CHARACTER_PLAYER;
     if (bNotPrologue)
     {
-        m_bCanChangeCharacter = 1;
+        m_bCanChangeCharacter = TRUE;
         g_pAppManager->m_pClientExoApp->GetInGameGui()->SetTopMenuOverrideCharacter(CHARACTER_PLAYER);
         m_btnNextNpc.SetShown(1);
         m_btnPrevNpc.SetShown(1);
@@ -2466,7 +2466,7 @@ void CSWGuiInGameEquip::OnPanelAdded()
     }
     else
     {
-        m_bCanChangeCharacter = 0;
+        m_bCanChangeCharacter = FALSE;
         m_btnNextNpc.SetShown(0);
         m_btnPrevNpc.SetShown(0);
         m_btnSwapWeapons.SetShown(1);
@@ -2485,8 +2485,8 @@ void CSWGuiInGameItemEntry::SetItem(unsigned long oidItem, int bEquipped,
                                    int bUnavailable)
 #else
 // Xbox 0x000FBF50
-void CSWGuiInGameItemEntry::SetItem(unsigned long oidItem, int bEquipped,
-                                   int bUnavailable, const Vector& vTextColor,
+void CSWGuiInGameItemEntry::SetItem(unsigned long oidItem, BOOL bEquipped,
+                                   BOOL bUnavailable, const Vector& vTextColor,
                                    const Vector& vBorderColor, const Vector& vHilightColor)
 #endif
 {
@@ -2708,7 +2708,7 @@ void CSWGuiInGameEquip::OnEnterSlot(CSWGuiControl* pControl)
     if (m_pCreature != NULL)
     {
         int nSlotIndex = pControl->m_nIndex;
-        int bChanged = 0;
+        BOOL bChanged = FALSE;
         m_nSelectedSlot = SLOT_INFO[nSlotIndex].nSlot;
         if (m_nSelectedSlot != -1)
         {
@@ -2727,7 +2727,7 @@ void CSWGuiInGameEquip::OnEnterSlot(CSWGuiControl* pControl)
                 if (pEntry->GetItem() != m_aoidEquippedItems[nSlotIndex] || !pEntry->IsEquipped() ||
                     pEntry->GetCanUse() != CSWGuiInGameItemEntry::CAN_USE_EQUIPPED)
                 {
-                    bChanged = 1;
+                    bChanged = TRUE;
                 }
                 pEntry->SetItem(m_aoidEquippedItems[nSlotIndex], 1, 0);
                 pEntry->SetCanUse(CSWGuiInGameItemEntry::CAN_USE_EQUIPPED);
@@ -2735,7 +2735,7 @@ void CSWGuiInGameEquip::OnEnterSlot(CSWGuiControl* pControl)
                 lItems.Add(pEntry);
                 ++nEntry;
             }
-            int bShowItems = 1;
+            BOOL bShowItems = TRUE;
             if (m_nSelectedSlot == INVENTORY_SLOT_LEFTHAND &&
                 m_aoidEquippedItems[RIGHTHAND_ITEM_INDEX] != OBJECT_INVALID)
             {
@@ -2793,13 +2793,13 @@ void CSWGuiInGameEquip::OnEnterSlot(CSWGuiControl* pControl)
                     {
                         nCanUse = CSWGuiInGameItemEntry::CANNOT_USE;
                     }
-                    int bProficient = 1;
+                    BOOL bProficient = TRUE;
                     CClientOptions* pOptions =
                         g_pAppManager->GetClientExoApp()->GetClientOptions();
                     if (pOptions != NULL && pOptions->m_bHideUnequippable)
                     {
                         if (!pCreature->CheckProficiencies(pItem, m_nSelectedSlot))
-                            bProficient = 0;
+                            bProficient = FALSE;
                         nSlot = m_nSelectedSlot;
                         if (!pCreature->CanEquipItem(pItem, &nSlot, 0, 0, 0) ||
                             !bProficient)
@@ -2874,7 +2874,7 @@ void CSWGuiInGameEquip::OnEnterSlot(CSWGuiControl* pControl)
                     if (pEntry->GetItem() != pClientItem->GetId() || pEntry->IsEquipped() ||
                         pEntry->GetCanUse() != nCanUse)
                     {
-                        bChanged = 1;
+                        bChanged = TRUE;
                     }
                     pEntry->SetItem(pClientItem->GetId(), 0, 0);
                     pEntry->SetCanUse(nCanUse);
@@ -2970,7 +2970,7 @@ void CSWGuiContainer::GiveItem(CSWGuiControl* pControl)
         int nItems = static_cast<CSWGuiInGameItemEntry*>(pControl)->GetNumItems();
 #else
         int nItems = 1;
-        if (g_bShiftActionState != 0)
+        if (g_bShiftActionState != FALSE)
         {
             nItems =
                 static_cast<CSWGuiInGameItemEntry*>(pControl)->GetNumItems();
@@ -2993,8 +2993,8 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x00717070 GOG 0x00716D60
     CSWSItem* pItem = NULL;
     CSWCItem* pClientItem = NULL;
     CResRef resIcon;
-    int bDoubleWeapon = 0;
-    int bUnarmed = 0;
+    BOOL bDoubleWeapon = FALSE;
+    BOOL bUnarmed = FALSE;
     Vector vColor = CGuiInGame::COLOR_NEW_TEXT;
     unsigned long oidItem;
 
@@ -3011,7 +3011,7 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x00717070 GOG 0x00716D60
 
     for (int nSlot = 0; nSlot < NUM_EQUIPMENT_SLOTS; ++nSlot)
     {
-        int bChanged = 0;
+        BOOL bChanged = FALSE;
         if (m_pCreature != NULL)
         {
             oidItem = m_pCreature->GetEquippedItemID(SLOT_INFO[nSlot].nSlot);
@@ -3024,58 +3024,58 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x00717070 GOG 0x00716D60
         {
             m_aoidEquippedItems[nSlot] = oidItem;
             resIcon = pItem->GetIcon();
-            int bDouble = 0;
+            BOOL bDouble = FALSE;
             if (pItem->GetBaseItem()->GetWeaponWield() == CSWBaseItem::WIELD_DOUBLE_WEAPON)
-                bDouble = 1;
+                bDouble = TRUE;
             CSWGuiLabel* pDamage = NULL;
             CSWGuiLabel* pToHit = NULL;
-            int bOffHand = 0;
-            int bSecondSet = 0;
+            BOOL bOffHand = FALSE;
+            BOOL bSecondSet = FALSE;
             switch (nSlot)
             {
             case LEFTHAND2_ITEM_INDEX:
                 pDamage = &m_lblAtkl2;
                 pToHit = &m_lblTohitl2;
-                bOffHand = 1;
-                bSecondSet = 1;
+                bOffHand = TRUE;
+                bSecondSet = TRUE;
             case RIGHTHAND2_ITEM_INDEX:
                 if (bDouble && !bDoubleWeapon)
                 {
                     pDamage = &m_lblAtkl2;
                     pToHit = &m_lblTohitl2;
-                    bOffHand = 1;
+                    bOffHand = TRUE;
                     --nSlot;
-                    bDoubleWeapon = 1;
-                    bSecondSet = 1;
+                    bDoubleWeapon = TRUE;
+                    bSecondSet = TRUE;
                 }
                 if (pDamage == NULL)
                 {
                     pDamage = &m_lblAtkr2;
                     pToHit = &m_lblTohitr2;
-                    bOffHand = 0;
-                    bSecondSet = 1;
+                    bOffHand = FALSE;
+                    bSecondSet = TRUE;
                 }
             case LEFTHAND_ITEM_INDEX:
                 if (!bSecondSet)
                 {
                     pDamage = &m_lblAtkl;
                     pToHit = &m_lblTohitl;
-                    bOffHand = 1;
+                    bOffHand = TRUE;
                 }
             case RIGHTHAND_ITEM_INDEX:
                 if (bDouble && !bDoubleWeapon && !bSecondSet)
                 {
                     pDamage = &m_lblAtkl;
                     pToHit = &m_lblTohitl;
-                    bOffHand = 1;
+                    bOffHand = TRUE;
                     --nSlot;
-                    bDoubleWeapon = 1;
+                    bDoubleWeapon = TRUE;
                 }
                 if (pDamage == NULL)
                 {
                     pDamage = &m_lblAtkr;
                     pToHit = &m_lblTohitr;
-                    bOffHand = 0;
+                    bOffHand = FALSE;
                 }
                 {
                     CSWSCreature* pCreature = m_pCreature->GetServerCreature();
@@ -3129,7 +3129,7 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x00717070 GOG 0x00716D60
                 m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(resIcon, 0);
             if (!bDouble || nSlot == RIGHTHAND2_ITEM_INDEX)
                 m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(resIcon, 0);
-            bChanged = 1;
+            bChanged = TRUE;
         }
         else
         {
@@ -3142,8 +3142,8 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x00717070 GOG 0x00716D60
                 pToHit = &m_lblTohitr2;
             case RIGHTHAND_ITEM_INDEX:
             {
-                bUnarmed = 1;
-                bChanged = 1;
+                bUnarmed = TRUE;
+                bChanged = TRUE;
                 if (pDamage == NULL)
                 {
                     pDamage = &m_lblAtkr;
@@ -3202,7 +3202,7 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x00717070 GOG 0x00716D60
                     break;
                 }
                 m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(GetIcon(nSlot), 0);
-                bChanged = 1;
+                bChanged = TRUE;
             }
         }
         if (bChanged && m_pActiveControl == &m_aSlotButtons[nSlot])
@@ -3229,7 +3229,7 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x00717070 GOG 0x00716D60
     if (m_nPendingSlot)
     {
         unsigned long oidPending = m_oidPendingItem;
-        int bPending = oidPending != m_pCreature->GetEquippedItemID(m_nPendingSlot);
+        BOOL bPending = oidPending != m_pCreature->GetEquippedItemID(m_nPendingSlot);
         if (bPending)
         {
             CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
@@ -3242,10 +3242,10 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x00717070 GOG 0x00716D60
                 if (pPending != NULL)
                     bPending = !pEquipped->CompareItem(pPending);
                 else
-                    bPending = 0;
+                    bPending = FALSE;
             }
             else if (pPending == NULL)
-                bPending = 0;
+                bPending = FALSE;
         }
         if (bPending)
         {
@@ -3447,7 +3447,7 @@ void CSWGuiStoreItemEntry::SetColors(Vector vBorderColor, Vector vTextColor,
     m_cHilite.m_cParams.m_vColor = vHiliteColor;
     m_cIconHilite.m_cParams.m_vColor = vHiliteColor;
 }
-void CSWGuiStoreItemEntry::SetItem(unsigned long oidItem, int bUpdate, int nCharacter)  // PC 0x00715900 GOG 0x007155F0 Xbox 0x000FCC00
+void CSWGuiStoreItemEntry::SetItem(unsigned long oidItem, BOOL bUpdate, int nCharacter)  // PC 0x00715900 GOG 0x007155F0 Xbox 0x000FCC00
 {
     CResRef cIcon;
     CExoString sName;
@@ -3559,12 +3559,12 @@ void CSWGuiInGameEquip::OnPrevNPCClicked(CSWGuiControl* pControl)
         return;
     }
     CSWCCreature* pCreature = NULL;
-    int bFound = 0;
+    BOOL bFound = FALSE;
     for (int i = 0; i < CSWPartyTable::MAX_NPCS; i++)
     {
         if (--m_nCharacter == CHARACTER_PLAYER)
         {
-            bFound = 1;
+            bFound = TRUE;
             break;
         }
         if (m_nCharacter == CHARACTER_UNSET)
@@ -3578,7 +3578,7 @@ void CSWGuiInGameEquip::OnPrevNPCClicked(CSWGuiControl* pControl)
                 pPartyTable->GetNPCObject(m_nCharacter, 0, 1)));
             if (pCreature != NULL)
             {
-                bFound = 1;
+                bFound = TRUE;
                 break;
             }
         }
@@ -3796,7 +3796,7 @@ void CSWGuiInGameEquip::OnItemSelected(CSWGuiControl* pControl)
                     }
                     else
                     {
-                        int bUnequip = 1;
+                        BOOL bUnequip = TRUE;
                         m_pManager->PlayGuiSound(SWGUI_SOUND_UNEQUIP_ITEM);
                         if (m_nSelectedSlot == INVENTORY_SLOT_RIGHTHAND &&
                             m_aoidEquippedItems[LEFTHAND_ITEM_INDEX] != OBJECT_INVALID)
@@ -3808,7 +3808,7 @@ void CSWGuiInGameEquip::OnItemSelected(CSWGuiControl* pControl)
                             }
                             m_pComparedCopy = CopyItem(m_oidCompared);
                             UnequipItem(m_aoidEquippedItems[LEFTHAND_ITEM_INDEX], 1);
-                            bUnequip = 0;
+                            bUnequip = FALSE;
                         }
                         if (m_nSelectedSlot == INVENTORY_SLOT_RIGHTHAND2 &&
                             m_aoidEquippedItems[LEFTHAND2_ITEM_INDEX] != OBJECT_INVALID)
@@ -3820,7 +3820,7 @@ void CSWGuiInGameEquip::OnItemSelected(CSWGuiControl* pControl)
                             }
                             m_pComparedCopy = CopyItem(m_oidCompared);
                             UnequipItem(m_aoidEquippedItems[LEFTHAND2_ITEM_INDEX], 1);
-                            bUnequip = 0;
+                            bUnequip = FALSE;
                         }
                         UnequipItem(oidEquipped, bUnequip);
                     }

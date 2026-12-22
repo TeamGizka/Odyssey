@@ -7,8 +7,8 @@ extern int RenderQATriggers;
 extern int HurtPlayers;
 extern int ZeroForce;
 extern int RenderHP;
-extern int g_bEnableSavingThrowDebugging;
-extern int g_bEnableMovementSpeedDebugging;
+extern BOOL g_bEnableSavingThrowDebugging;
+extern BOOL g_bEnableMovementSpeedDebugging;
 
 #define NWSCREATURE_REGEN_PERCENT_SCALE 0.01
 #define NWSCREATURE_REGEN_MINIMUM 0.0001f
@@ -145,11 +145,11 @@ public:
     Vector m_vLastLeaderPosition;
     Vector m_vLastFollowerPosition;
     float m_fMaxSpeed;
-    int m_bStickToPosition;
+    BOOL m_bStickToPosition;
     unsigned long m_nResult;
     unsigned long m_nTimeElapsed;
 
-    int m_bInSafetyRange;
+    BOOL m_bInSafetyRange;
     unsigned long GetFollowObject() { return m_oidFollowObject; }
     float GetMaxSpeed() { return m_fMaxSpeed; }
     int GetStickToPosition() { return m_bStickToPosition; }
@@ -162,6 +162,6 @@ public:
     void Clear();
 };
 
-extern int g_bEnableCombatDebugging;
+extern BOOL g_bEnableCombatDebugging;
 
 #endif

@@ -35,7 +35,7 @@ int CSWSItemPropertyHandler::OnItemPropertyApplied(CSWSItem* pItem,
                                                    CSWItemProperty* pProperty,
                                                    CSWSCreature* pCreature,
                                                    unsigned long nIndex,
-                                                   int bLoading)
+                                                   BOOL bLoading)
 {
     ITEM_PROPERTY_APPLY pfnApply;
 
@@ -68,7 +68,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
                                                     CSWItemProperty* pProperty,
                                                     CSWSCreature* pCreature,
                                                     unsigned long nIndex,
-                                                    int bLoading)
+                                                    BOOL bLoading)
 {
     CGameEffect* pAttackEffect;
     CGameEffect* pDamageEffect;
@@ -283,7 +283,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementPenalty(CSWSItem* pItem,
                                                     CSWItemProperty* pProperty,
                                                     CSWSCreature* pCreature,
                                                     unsigned long nIndex,
-                                                    int bLoading)
+                                                    BOOL bLoading)
 {
     CGameEffect* pAttackEffect;
     CGameEffect* pDamageEffect;
@@ -424,7 +424,7 @@ int CSWSItemPropertyHandler::ApplyAttackBonus(CSWSItem* pItem,
                                               CSWItemProperty* pProperty,
                                               CSWSCreature* pCreature,
                                               unsigned long nIndex,
-                                              int bLoading)
+                                              BOOL bLoading)
 {
     CGameEffect* pEffect = new CGameEffect(1);
     int nBaseItem;
@@ -537,7 +537,7 @@ int CSWSItemPropertyHandler::ApplyAttackPenalty(CSWSItem* pItem,
                                                 CSWItemProperty* pProperty,
                                                 CSWSCreature* pCreature,
                                                 unsigned long nIndex,
-                                                int bLoading)
+                                                BOOL bLoading)
 {
     CGameEffect* pEffect = new CGameEffect(1);
     CGameEffect* pOffHandEffect;
@@ -611,7 +611,7 @@ int CSWSItemPropertyHandler::ApplyAttackPenalty(CSWSItem* pItem,
 int CSWSItemPropertyHandler::ApplyLight(CSWSItem* pItem,
                                         CSWItemProperty* pProperty,
                                         CSWSCreature* pCreature,
-                                        unsigned long nIndex, int bLoading)
+                                        unsigned long nIndex, BOOL bLoading)
 {
     CGameEffect* pEffect;
 
@@ -634,7 +634,7 @@ int CSWSItemPropertyHandler::ApplyAbilityBonus(CSWSItem* pItem,
                                                CSWItemProperty* pProperty,
                                                CSWSCreature* pCreature,
                                                unsigned long nIndex,
-                                               int bLoading)
+                                               BOOL bLoading)
 {
     CGameEffect* pEffect;
     int nAmount;
@@ -688,7 +688,7 @@ int CSWSItemPropertyHandler::ApplyAbilityBonus(CSWSItem* pItem,
 int CSWSItemPropertyHandler::ApplyACBonus(CSWSItem* pItem,
                                           CSWItemProperty* pProperty,
                                           CSWSCreature* pCreature,
-                                          unsigned long nIndex, int bLoading)
+                                          unsigned long nIndex, BOOL bLoading)
 {
     CGameEffect* pEffect = new CGameEffect(1);
     int nBaseItem;
@@ -745,7 +745,7 @@ int CSWSItemPropertyHandler::ApplyACBonus(CSWSItem* pItem,
 // PC 0x0053A460 GOG 0x0053C1C0 Xbox 0x0025F720
 int CSWSItemPropertyHandler::ApplyImprovedForceResistance(
     CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature,
-    unsigned long nIndex, int bLoading)
+    unsigned long nIndex, BOOL bLoading)
 {
     CGameEffect* pEffect;
     int nAmount;
@@ -778,7 +778,7 @@ int CSWSItemPropertyHandler::ApplyChangedSavingThrow(CSWSItem* pItem,
                                                      int nSaveValue,
                                                      CSWItemProperty* pProperty,
                                                      CSWSCreature* pCreature,
-                                                     int bLoading)
+                                                     BOOL bLoading)
 {
     CGameEffect* pEffect = new CGameEffect(1);
 
@@ -821,7 +821,7 @@ int CSWSItemPropertyHandler::ApplyChangedSavingThrowVsX(CSWSItem* pItem,
                                                         int nSaveValue,
                                                         CSWItemProperty* pProperty,
                                                         CSWSCreature* pCreature,
-                                                        int bLoading)
+                                                        BOOL bLoading)
 {
     CGameEffect* pEffect = new CGameEffect(1);
 
@@ -850,7 +850,7 @@ int CSWSItemPropertyHandler::ApplySpecialWalk(CSWSItem* pItem,
                                               CSWItemProperty* pProperty,
                                               CSWSCreature* pCreature,
                                               unsigned long nIndex,
-                                              int bLoading)
+                                              BOOL bLoading)
 {
     CGameEffect* pEffect = new CGameEffect(1);
 
@@ -886,7 +886,7 @@ int CSWSItemPropertyHandler::ApplySpecialWalk(CSWSItem* pItem,
 int CSWSItemPropertyHandler::ApplyTrueSeeing(CSWSItem* pItem,
                                              CSWItemProperty* pProperty,
                                              CSWSCreature* pCreature,
-                                             unsigned long nIndex, int bLoading)
+                                             unsigned long nIndex, BOOL bLoading)
 {
     CGameEffect* pEffect = new CGameEffect(1);
 
@@ -903,7 +903,7 @@ int CSWSItemPropertyHandler::ApplyFreedomOfMovement(CSWSItem* pItem,
                                                     CSWItemProperty* pProperty,
                                                     CSWSCreature* pCreature,
                                                     unsigned long nIndex,
-                                                    int bLoading)
+                                                    BOOL bLoading)
 {
     {
         CGameEffect* pEffect = new CGameEffect(1);
@@ -972,7 +972,7 @@ int CSWSItemPropertyHandler::ApplyFreedomOfMovement(CSWSItem* pItem,
 int CSWSItemPropertyHandler::ApplyBonusFeat(CSWSItem* pItem,
                                             CSWItemProperty* pProperty,
                                             CSWSCreature* pCreature,
-                                            unsigned long nIndex, int bLoading)
+                                            unsigned long nIndex, BOOL bLoading)
 {
 #ifdef _XBOX
     if (pCreature->m_pStats == NULL)
@@ -1012,7 +1012,7 @@ int CSWSItemPropertyHandler::ApplyDamageImmunity(CSWSItem* pItem,
                                                  CSWItemProperty* pProperty,
                                                  CSWSCreature* pCreature,
                                                  unsigned long nIndex,
-                                                 int bLoading)
+                                                 BOOL bLoading)
 {
     unsigned char nCostTable;
     CTwoDimArrays* p2DArrays;
@@ -1055,7 +1055,7 @@ int CSWSItemPropertyHandler::ApplyDamagePenalty(CSWSItem* pItem,
                                                 CSWItemProperty* pProperty,
                                                 CSWSCreature* pCreature,
                                                 unsigned long nIndex,
-                                                int bLoading)
+                                                BOOL bLoading)
 {
     CGameEffect* pEffect;
     CGameEffect* pOffHandEffect;
@@ -1134,7 +1134,7 @@ int CSWSItemPropertyHandler::ApplyDamageReduction(CSWSItem* pItem,
                                                   CSWItemProperty* pProperty,
                                                   CSWSCreature* pCreature,
                                                   unsigned long nIndex,
-                                                  int bLoading)
+                                                  BOOL bLoading)
 {
     CGameEffect* pEffect = new CGameEffect(1);
     int nAmount;
@@ -1162,7 +1162,7 @@ int CSWSItemPropertyHandler::ApplyDamageResistance(CSWSItem* pItem,
                                                    CSWItemProperty* pProperty,
                                                    CSWSCreature* pCreature,
                                                    unsigned long nIndex,
-                                                   int bLoading)
+                                                   BOOL bLoading)
 {
     CGameEffect* pEffect = new CGameEffect(1);
     int nAmount;
@@ -1188,7 +1188,7 @@ int CSWSItemPropertyHandler::ApplyDamageResistance(CSWSItem* pItem,
 // PC 0x0053B190 GOG 0x0053CEF0 Xbox 0x00260170
 int CSWSItemPropertyHandler::ApplyDamageVulnerability(
     CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature,
-    unsigned long nIndex, int bLoading)
+    unsigned long nIndex, BOOL bLoading)
 {
     CGameEffect* pEffect = new CGameEffect(1);
     short nDamageType = pProperty->m_nSubtype;
@@ -1219,7 +1219,7 @@ int CSWSItemPropertyHandler::ApplyDamageVulnerability(
 // PC 0x0053B2B0 GOG 0x0053D010 Xbox 0x00260250
 int CSWSItemPropertyHandler::ApplyDecreaseAbilityScore(
     CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature,
-    unsigned long nIndex, int bLoading)
+    unsigned long nIndex, BOOL bLoading)
 {
     CGameEffect* pEffect;
     int nAmount;
@@ -1274,7 +1274,7 @@ int CSWSItemPropertyHandler::ApplyDecreaseAbilityScore(
 int CSWSItemPropertyHandler::ApplyDecreaseAC(CSWSItem* pItem,
                                              CSWItemProperty* pProperty,
                                              CSWSCreature* pCreature,
-                                             unsigned long nIndex, int bLoading)
+                                             unsigned long nIndex, BOOL bLoading)
 {
     CGameEffect* pEffect;
     int nAmount;
@@ -1308,7 +1308,7 @@ int CSWSItemPropertyHandler::ApplyDecreaseAC(CSWSItem* pItem,
 // PC 0x0053B580 GOG 0x0053D2E0 Xbox 0x002604A0
 int CSWSItemPropertyHandler::ApplyDecreaseSkillModifier(
     CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature,
-    unsigned long nIndex, int bLoading)
+    unsigned long nIndex, BOOL bLoading)
 {
     CGameEffect* pEffect;
     int nAmount;
@@ -1343,11 +1343,11 @@ int CSWSItemPropertyHandler::ApplyImmunity(CSWSItem* pItem,
                                            CSWItemProperty* pProperty,
                                            CSWSCreature* pCreature,
                                            unsigned long nIndex,
-                                           int bLoading)
+                                           BOOL bLoading)
 {
     int nImmunity;
     int nSecondImmunity;
-    int bSecondImmunity = 0;
+    BOOL bSecondImmunity = FALSE;
     CGameEffect* pEffect;
 
     switch (pProperty->m_nSubtype)
@@ -1358,7 +1358,7 @@ int CSWSItemPropertyHandler::ApplyImmunity(CSWSItem* pItem,
     case CSWItemProperty::IMMUNITY_SUBTYPE_NEGATIVE_LEVEL:
         nImmunity = CSWSEffectListHandler::IMMUNITY_TYPE_NEGATIVE_LEVEL;
         nSecondImmunity = CSWSEffectListHandler::IMMUNITY_TYPE_ABILITY_DECREASE;
-        bSecondImmunity = 1;
+        bSecondImmunity = TRUE;
         break;
     case CSWItemProperty::IMMUNITY_SUBTYPE_MIND_SPELLS:
         nImmunity = CSWSEffectListHandler::IMMUNITY_TYPE_MIND_AFFECTING;
@@ -1421,7 +1421,7 @@ int CSWSItemPropertyHandler::ApplyImmunity(CSWSItem* pItem,
 int CSWSItemPropertyHandler::ApplySkillBonus(CSWSItem* pItem,
                                              CSWItemProperty* pProperty,
                                              CSWSCreature* pCreature,
-                                             unsigned long nIndex, int bLoading)
+                                             unsigned long nIndex, BOOL bLoading)
 {
     int nAmount = pProperty->m_nCostValue;
     CGameEffect* pEffect;
@@ -1447,7 +1447,7 @@ int CSWSItemPropertyHandler::ApplyRegeneration(CSWSItem* pItem,
                                                CSWItemProperty* pProperty,
                                                CSWSCreature* pCreature,
                                                unsigned long nIndex,
-                                               int bLoading)
+                                               BOOL bLoading)
 {
     CGameEffect* pEffect = new CGameEffect(1);
     int nAmount = pProperty->m_nCostValue;
@@ -1474,7 +1474,7 @@ int CSWSItemPropertyHandler::ApplyRegeneration(CSWSItem* pItem,
 // PC 0x0053BAB0 GOG 0x0053D810 Xbox 0x002608E0
 int CSWSItemPropertyHandler::ApplyBlasterBoltDeflectionIncrease(
     CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature,
-    unsigned long nIndex, int bLoading)
+    unsigned long nIndex, BOOL bLoading)
 {
     int nAmount = pProperty->m_nCostValue;
     CGameEffect* pEffect;
@@ -1498,7 +1498,7 @@ int CSWSItemPropertyHandler::ApplyBlasterBoltDeflectionIncrease(
 // PC 0x0053BB80 GOG 0x0053D8E0 Xbox 0x00260970
 int CSWSItemPropertyHandler::ApplyBlasterBoltDeflectionDecrease(
     CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature,
-    unsigned long nIndex, int bLoading)
+    unsigned long nIndex, BOOL bLoading)
 {
     int nAmount = pProperty->m_nCostValue;
     CGameEffect* pEffect;
@@ -1523,7 +1523,7 @@ int CSWSItemPropertyHandler::ApplyBlasterBoltDeflectionDecrease(
 int CSWSItemPropertyHandler::ApplyDisguise(CSWSItem* pItem,
                                            CSWItemProperty* pProperty,
                                            CSWSCreature* pCreature,
-                                           unsigned long nIndex, int bLoading)
+                                           unsigned long nIndex, BOOL bLoading)
 {
     int nDisguise = pProperty->m_nSubtype;
     CGameEffect* pEffect = new CGameEffect(1);
@@ -1539,7 +1539,7 @@ int CSWSItemPropertyHandler::ApplyDisguise(CSWSItem* pItem,
     return 0;
 }
 // PC 0x0053BD10 GOG 0x0053DA70 Xbox 0x00260A90
-int CSWSItemPropertyHandler::ApplyDampenSound(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading)
+int CSWSItemPropertyHandler::ApplyDampenSound(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading)
 {
     pCreature->SetSilentMove(1);
 
@@ -1553,47 +1553,47 @@ int CSWSItemPropertyHandler::RemoveDampenSound(CSWSItem* pItem, CSWItemProperty*
     return 0;
 }
 // PC 0x0053BD30 GOG 0x0053DA90 Xbox 0x00260AB0
-int CSWSItemPropertyHandler::ApplyDoorCutting(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading)
+int CSWSItemPropertyHandler::ApplyDoorCutting(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading)
 {
     if (pItem != NULL)
     {
-        pItem->m_bDoorCutting = 1;
+        pItem->m_bDoorCutting = TRUE;
     }
 
     return 0;
 }
 // PC 0x0053BD50 GOG 0x0053DAB0 Xbox 0x00260AD0
-int CSWSItemPropertyHandler::ApplyDoorSabering(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading)
+int CSWSItemPropertyHandler::ApplyDoorSabering(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading)
 {
     if (pItem != NULL)
     {
-        pItem->m_bDoorSabering = 1;
+        pItem->m_bDoorSabering = TRUE;
     }
 
     return 0;
 }
 // PC 0x0053BD70 GOG 0x0053DAD0 Xbox 0x00260AF0
-int CSWSItemPropertyHandler::ApplySniperBonus(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading)
+int CSWSItemPropertyHandler::ApplySniperBonus(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading)
 {
     if (pItem != NULL)
     {
-        pItem->m_bSniperBonus = 1;
+        pItem->m_bSniperBonus = TRUE;
     }
 
     return 0;
 }
 // PC 0x0053BD90 GOG 0x0053DAF0 Xbox 0x00260B10
-int CSWSItemPropertyHandler::ApplyRapidShotBonus(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading)
+int CSWSItemPropertyHandler::ApplyRapidShotBonus(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading)
 {
     if (pItem != NULL)
     {
-        pItem->m_bRapidShotBonus = 1;
+        pItem->m_bRapidShotBonus = TRUE;
     }
 
     return 0;
 }
 // PC 0x0053BDB0 GOG 0x0053DB10 Xbox 0x00260B30
-int CSWSItemPropertyHandler::ApplyMaxDexBonus(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading)
+int CSWSItemPropertyHandler::ApplyMaxDexBonus(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading)
 {
     if (pItem != NULL)
     {
@@ -2067,7 +2067,7 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
                                               CSWItemProperty* pProperty,
                                               CSWSCreature* pCreature,
                                               unsigned long nIndex,
-                                              int bLoading)
+                                              BOOL bLoading)
 {
     CGameEffect* pEffect = new CGameEffect(1);
     int nBaseItem;
@@ -2789,7 +2789,7 @@ int CSWSItemPropertyHandler::RemoveImprovedForceResistance(
 // PC 0x0053D350 GOG 0x0053F0B0 Xbox 0x00261FC0
 int CSWSItemPropertyHandler::ApplyImprovedSavingThrow(
     CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature,
-    unsigned long nIndex, int bLoading)
+    unsigned long nIndex, BOOL bLoading)
 {
     int nValue;
     {
@@ -2810,7 +2810,7 @@ int CSWSItemPropertyHandler::ApplyImprovedSavingThrow(
 // Dead code: not in the PC executable
 int CSWSItemPropertyHandler::ApplyImprovedSavingThrowVsX(  // Xbox 0x00261FC0
     CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature,
-    unsigned long nIndex, int bLoading)
+    unsigned long nIndex, BOOL bLoading)
 {
     int nValue;
     {
@@ -2833,7 +2833,7 @@ int CSWSItemPropertyHandler::ApplyReducedSavingThrow(CSWSItem* pItem,
                                                      CSWItemProperty* pProperty,
                                                      CSWSCreature* pCreature,
                                                      unsigned long nIndex,
-                                                     int bLoading)
+                                                     BOOL bLoading)
 {
     int nValue;
 
@@ -2858,7 +2858,7 @@ int CSWSItemPropertyHandler::ApplyReducedSavingThrowVsX(CSWSItem* pItem,  // Xbo
                                                         CSWItemProperty* pProperty,
                                                         CSWSCreature* pCreature,
                                                         unsigned long nIndex,
-                                                        int bLoading)
+                                                        BOOL bLoading)
 {
     int nValue;
 
@@ -3683,7 +3683,7 @@ int CSWSItemPropertyHandler::RemoveImmunity(CSWSItem* pItem,
     CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_lstEffects;
     int nImmunity;
     int nSecondImmunity;
-    int bSecondImmunity = 0;
+    BOOL bSecondImmunity = FALSE;
     CGameEffect* pEffect;
     int i;
 
@@ -3699,7 +3699,7 @@ int CSWSItemPropertyHandler::RemoveImmunity(CSWSItem* pItem,
     case CSWItemProperty::IMMUNITY_SUBTYPE_NEGATIVE_LEVEL:
         nImmunity = CSWSEffectListHandler::IMMUNITY_TYPE_NEGATIVE_LEVEL;
         nSecondImmunity = CSWSEffectListHandler::IMMUNITY_TYPE_ABILITY_DECREASE;
-        bSecondImmunity = 1;
+        bSecondImmunity = TRUE;
         break;
     case CSWItemProperty::IMMUNITY_SUBTYPE_MIND_SPELLS:
         nImmunity = CSWSEffectListHandler::IMMUNITY_TYPE_MIND_AFFECTING;
@@ -4018,7 +4018,7 @@ int CSWSItemPropertyHandler::RemoveReducedSavingThrowVsX(  // Xbox 0x00263510
 }
 
 // Dead code: not in the PC executable
-int CSWSItemPropertyHandler::ApplyImprovedEvasion(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading)
+int CSWSItemPropertyHandler::ApplyImprovedEvasion(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading)
 {
     return 0;
 }

@@ -82,7 +82,7 @@ public:
     unsigned long m_bIncrease : 1;
 };
 
-extern int g_bDo3DGUIs;
+extern BOOL g_bDo3DGUIs;
 
 class CSWGuiBlackenedLabel : public CSWGuiLabel
 {
@@ -152,13 +152,13 @@ public:
     void DoAutoLevelup(CSWGuiControl* pControl);
 
     void AttachModel();
-    void RotateCharacter(int bLeft);
+    void RotateCharacter(BOOL bLeft);
 #ifndef _XBOX
     void RotateCharacterLeft(int nControl);
     void RotateCharacterRight(int nControl);
 #endif
     void SetStats();
-    int ShowLevelUpGUI(int bAutomatic);
+    BOOL ShowLevelUpGUI(BOOL bAutomatic);
     void StartAutoLevelup();
     void OnChangeCharacter(CSWGuiControl* pControl);
     void UpdatePortraits();

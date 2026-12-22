@@ -65,7 +65,7 @@ CExoString CExoImeUI::GetImeModeDescription(HWND hWnd)
     return sMode;
 }
 // PC 0x0062BB10 GOG 0x0062BA00
-void CExoImeUI::GetResultString(HWND hWnd, int bReadClauses)
+void CExoImeUI::GetResultString(HWND hWnd, BOOL bReadClauses)
 {
     HIMC hContext = ImmGetContext(hWnd);
     if (hContext != 0)
@@ -209,23 +209,23 @@ void CExoImeUI::UpdateCandidateList(HWND hWnd, unsigned long nLists)
     ImmReleaseContext(hWnd, hContext);
 }
 // PC 0x0062BF50 GOG 0x0062BE40
-int CExoImeUI::HandleImeNotify(HWND hWnd, unsigned int nMsg, long nParam)
+BOOL CExoImeUI::HandleImeNotify(HWND hWnd, unsigned int nMsg, long nParam)
 {
     switch (nMsg)
     {
     case IMN_CHANGECANDIDATE:
     case IMN_OPENCANDIDATE:
         UpdateCandidateList(hWnd, nParam);
-        return 1;
+        return TRUE;
     case IMN_CLOSECANDIDATE:
         m_sCandidate = "";
         m_nFlags &= ~CANDIDATE_LIST_OPEN;
-        return 1;
+        return TRUE;
     case IMN_SETOPENSTATUS:
         UpdateOpenStatus(hWnd);
-        return 1;
+        return TRUE;
     default:
-        return 0;
+        return FALSE;
     }
 }
 #endif

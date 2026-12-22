@@ -29,12 +29,12 @@ CSWSAreaMap::~CSWSAreaMap()
     }
 }
 // PC 0x00573A80 GOG 0x00573BB0 Xbox 0x00229B10
-void CSWSAreaMap::Initialize(int bEnabled, int nMapWidth, unsigned long nNorthAxis,
+void CSWSAreaMap::Initialize(BOOL bEnabled, int nMapWidth, unsigned long nNorthAxis,
                              float fWorldX1, float fWorldY1, float fWorldX2,
                              float fWorldY2, int nMapX1, int nMapY1,
                              int nMapX2, int nMapY2, int nZoom)
 {
-    if (bEnabled != 0)
+    if (bEnabled != FALSE)
     {
         if (nMapWidth > 88 || nMapWidth == 0)
         {
@@ -120,8 +120,8 @@ unsigned long* CSWSAreaMap::GetMapData(unsigned long& nSize, int& nWidth,
     return m_pnExplored;
 }
 // PC 0x00573C90 GOG 0x00573D50 Xbox 0x00229CA0
-int CSWSAreaMap::GetMapPixelFromWorldCoord(Vector vPosition, int& nMapX,
-                                           int& nMapY)
+BOOL CSWSAreaMap::GetMapPixelFromWorldCoord(Vector vPosition, int& nMapX,
+                                            int& nMapY)
 {
     float fX = vPosition.m_fX;
     float fY = vPosition.m_fY;
@@ -145,11 +145,11 @@ int CSWSAreaMap::GetMapPixelFromWorldCoord(Vector vPosition, int& nMapX,
     nMapY = (int)((fY - m_fOffsetY) / m_fScaleY + 0.5f);
     if (nMapX >= 0 && nMapX <= MAP_PIXEL_WIDTH && nMapY >= 0 && nMapY <= MAP_PIXEL_HEIGHT)
     {
-        return 1;
+        return TRUE;
     }
     nMapX = -1;
     nMapY = -1;
-    return 0;
+    return FALSE;
 }
 // PC 0x00573D60 GOG 0x00573E20 Xbox 0x00229D60
 float CSWSAreaMap::GetMapRotateCCWFromWorldOrientation(Vector vOrientation)
@@ -167,19 +167,19 @@ float CSWSAreaMap::GetMapRotateCCWFromWorldOrientation(Vector vOrientation)
     return fAngle;
 }
 // PC 0x00573DA0 GOG 0x00573E60 Xbox 0x00229DE0
-int CSWSAreaMap::GetGridPixelFromMapPixel(int nMapX, int nMapY, int& nGridX,
-                                          int& nGridY)
+BOOL CSWSAreaMap::GetGridPixelFromMapPixel(int nMapX, int nMapY, int& nGridX,
+                                           int& nGridY)
 {
     if (nMapX <= MAP_PIXEL_WIDTH && nMapX >= 0 && nMapY <= MAP_PIXEL_HEIGHT && nMapY >= 0)
     {
         float fPixelsPerRow = (float)MAP_PIXEL_HEIGHT / m_nHeight;
         nGridX = (int)(nMapX / ((float)MAP_PIXEL_WIDTH / m_nWidth) + 0.5f);
         nGridY = (int)(nMapY / fPixelsPerRow + 0.5f);
-        return 1;
+        return TRUE;
     }
     nGridX = -1;
     nGridY = -1;
-    return 0;
+    return FALSE;
 }
 // PC 0x00573E30 GOG 0x00574010 Xbox 0x00229FA0
 void CSWSAreaMap::SetPartyMemberWorldLocation(int nMember, Vector vPosition)
@@ -206,24 +206,24 @@ void CSWSAreaMap::SetPartyMemberWorldOrientation(int nMember,
     }
 }
 // PC 0x00573F20 GOG 0x00574100 Xbox 0x0022A050
-int CSWSAreaMap::GetPartyMemberMapLocation(int nMember, int& nMapX, int& nMapY)
+BOOL CSWSAreaMap::GetPartyMemberMapLocation(int nMember, int& nMapX, int& nMapY)
 {
     if (m_nExploredSize <= 0)
     {
-        return 0;
+        return FALSE;
     }
     if (nMember >= 3)
     {
-        return 0;
+        return FALSE;
     }
     int nX = m_nPartyMapX[nMember];
     if (nX == -1)
     {
-        return 0;
+        return FALSE;
     }
     nMapX = nX;
     nMapY = m_nPartyMapY[nMember];
-    return 1;
+    return TRUE;
 }
 // PC 0x00573F60 GOG 0x00574140 Xbox 0x0022A090
 float CSWSAreaMap::GetPartyMemberMapOrientation(int nMember)
@@ -239,12 +239,12 @@ float CSWSAreaMap::GetPartyMemberMapOrientation(int nMember)
     return m_fPartyOrientation[nMember];
 }
 // PC 0x00573F80 GOG 0x00574160 Xbox 0x0022A0B0
-int CSWSAreaMap::IsWorldPointExplored(Vector vPosition)
+BOOL CSWSAreaMap::IsWorldPointExplored(Vector vPosition)
 {
     unsigned long nSize = m_nExploredSize;
     if (!(nSize > 0))
     {
-        return 0;
+        return FALSE;
     }
     int nMapX;
     int nMapY;
@@ -252,24 +252,24 @@ int CSWSAreaMap::IsWorldPointExplored(Vector vPosition)
     int nGridY = 0;
     if (!GetMapPixelFromWorldCoord(vPosition, nMapX, nMapY))
     {
-        return 0;
+        return FALSE;
     }
     if (!GetGridPixelFromMapPixel(nMapX, nMapY, nGridX, nGridY))
     {
-        return 0;
+        return FALSE;
     }
     int nIndex = nGridX + nGridY * (m_nWidth + 1);
     if (nIndex / 32 > (int)nSize)
     {
-        return 0;
+        return FALSE;
     }
     if ((m_pnExplored[nIndex / 32] & (1 << (nIndex % 32))) == 0)
     {
-        return 0;
+        return FALSE;
     }
     else
     {
-        return 1;
+        return TRUE;
     }
 }
 // PC 0x00574040 GOG 0x00573EF0 Xbox 0x00229E80

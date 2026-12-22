@@ -158,7 +158,7 @@ void CSWGuiQuestItem::PopulateItemListBox()
     for (i = 0; i < (unsigned long)pRepository->m_lstItems.num; i++)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
-        if (pItem != 0 && pItem->m_bPlotObject != 0)
+        if (pItem != 0 && pItem->m_bPlotObject != FALSE)
         {
             CSWGuiInGameItemEntry* pItemEntry = new CSWGuiInGameItemEntry;
             if (pItemEntry != 0)

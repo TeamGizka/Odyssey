@@ -109,8 +109,8 @@ public:
     void SetObjectID(int nIndex, unsigned long oidObject);
 
 
-    int SaveEvent(CResGFF* pRes, CResStruct* pStruct);
-    int LoadEvent(CResGFF* pRes, CResStruct* pStruct);
+    BOOL SaveEvent(CResGFF* pRes, CResStruct* pStruct);
+    BOOL LoadEvent(CResGFF* pRes, CResStruct* pStruct);
     void CopyScriptEvent(CScriptEvent* pEvent);
 
     unsigned short m_nType;

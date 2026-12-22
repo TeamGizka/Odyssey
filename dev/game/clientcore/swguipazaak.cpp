@@ -18,7 +18,7 @@ template List<unsigned long>::List(int);
 #include "nwccreature.h"
 #include "nwtlktable.h"
 
-int g_bPazaakShowNPCSideDeck = 0;
+BOOL g_bPazaakShowNPCSideDeck = FALSE;
 
 #include <math.h>
 
@@ -49,7 +49,7 @@ CSWGuiActivatedButton::CSWGuiActivatedButton()
 #ifndef _XBOX
     m_bHilightOnOver = 1;
 #else
-    m_bActivated = 1;
+    m_bActivated = TRUE;
 #endif
 }
 
@@ -80,11 +80,11 @@ void CSWGuiPazaakGame::OnHandCardEntered(CSWGuiControl* pControl)  // Xbox 0x000
     RefreshDisplay();
 }
 
-int CSWGuiPazaakStart::AddChosenCard(int nAvail)
+BOOL CSWGuiPazaakStart::AddChosenCard(int nAvail)
 {
     if (m_anAvailCount[nAvail] < 1)
     {
-        return 0;
+        return FALSE;
     }
     int nSlot;
     for (nSlot = 0; nSlot < ChosenCardCount; nSlot++)
@@ -96,7 +96,7 @@ int CSWGuiPazaakStart::AddChosenCard(int nAvail)
     }
     if (nSlot == ChosenCardCount)
     {
-        return 0;
+        return FALSE;
     }
     CPazaakCard cCard;
     cCard.m_nType = nAvail;
@@ -110,18 +110,18 @@ int CSWGuiPazaakStart::AddChosenCard(int nAvail)
     m_cChosen[nSlot].m_cBorder.m_cParams.SetFillImage(cImage, 0);
     CExoString sText = m_cAvail[nAvail].m_lblCard.m_cText.m_cParams.m_sText;
     m_cChosen[nSlot].m_lblCard.m_cText.m_cParams.SetText(sText);
-    m_bSideDeckFull = 1;
+    m_bSideDeckFull = TRUE;
     for (int i = 0; i < ChosenCardCount; i++)
     {
         int nType = m_aChosen[i].m_nType;
         if (nType < 0)
         {
-            m_bSideDeckFull = 0;
+            m_bSideDeckFull = FALSE;
             break;
         }
     }
     ShowDisabledButtons();
-    return 1;
+    return TRUE;
 }
 
 void CSWGuiWagerPopup::Draw(float fElapsed)  // Xbox 0x00095A40
@@ -317,7 +317,7 @@ void CSWGuiActivatedButton::Draw(float fElapsed)
 }
 
 #ifndef _XBOX
-void CSWGuiActivatedButton::SetEnabled(int bEnabled)  // PC 0x006D3160 GOG 0x006D2EC0
+void CSWGuiActivatedButton::SetEnabled(BOOL bEnabled)  // PC 0x006D3160 GOG 0x006D2EC0
 {
     CSWGuiButton::SetEnabled(bEnabled);
     if (m_fFlashTimer < 0.0f)
@@ -328,14 +328,14 @@ void CSWGuiActivatedButton::SetEnabled(int bEnabled)  // PC 0x006D3160 GOG 0x006
             pColor = &CGuiInGame::DISABLED_TEXT;
         }
         m_cText.m_cParams.SetColor(*pColor);
-        int bHilight = m_bHilightOnOver;
+        BOOL bHilight = m_bHilightOnOver;
         m_cBorder.m_cParams.m_vColor =
             bHilight ? CGuiInGame::COLOR_PAZAAK_GOLD : CGuiInGame::DISABLED_TEXT;
         SetActive(bHilight && this == g_pGuiMan->m_pMouseOverControl);
     }
 }
 #else
-inline void CSWGuiActivatedButton::SetActivated(int bActivated)
+inline void CSWGuiActivatedButton::SetActivated(BOOL bActivated)
 {
     if (m_fFlashTimer < 0.0f)
     {
@@ -404,7 +404,7 @@ void CSWGuiPazaakCard::SetCard(CPazaakCard cCard)
             CExoString sText;
             if (cCard.m_nType == CPazaakCard::CARD_TYPE_TIEBREAKER)
             {
-                if (cCard.m_bFlipped != 0)
+                if (cCard.m_bFlipped != FALSE)
                 {
                     sText = "-1T";
                 }
@@ -461,7 +461,7 @@ void CSWGuiPazaakCard::SetCard(CPazaakCard cCard)
         else if (cCard.m_nType >= CPazaakCard::CARD_TYPE_FLIPPABLE_BASE &&
                  cCard.m_nType < CPazaakCard::CARD_TYPE_TIEBREAKER)
         {
-            if (cCard.m_bFlipped != 0)
+            if (cCard.m_bFlipped != FALSE)
             {
                 m_lblCard.m_cText.m_cParams.SetText(s_pszCardLabels[cCard.m_nType - 6]);
             }
@@ -513,7 +513,7 @@ void CSWGuiPazaakCard::SetCard(CPazaakCard cCard)
     case 15:
     case 16:
     case 17:
-        if (cCard.m_bFlipped != 0)
+        if (cCard.m_bFlipped != FALSE)
         {
 #ifdef _XBOX
             cImage = "PCARDS_DBLNEG_X";
@@ -643,7 +643,7 @@ void CSWGuiPazaakCard::HandleLMouseDown()
 int CSWGuiPazaakCard::HandleMouseCapturedMovement(int nX, int nY)
 {
 #ifndef _XBOX
-    if (m_bDraggable != 0 && g_pGuiMan->m_nMouseCaptureType == 1 &&
+    if (m_bDraggable != FALSE && g_pGuiMan->m_nMouseCaptureType == 1 &&
         g_pGuiMan->m_pDragControl != this &&
         *m_cBorder.m_cParams.m_cFillImage.GetResRef() != 0 &&
         (abs(nX - m_nDownX) > 12 || abs(nY - m_nDownY) > 12))
@@ -769,24 +769,24 @@ void CSWGuiPazaakStart::HandleQuitDialog(CSWGuiControl* pControl)  // PC 0x006D3
     }
 }
 // PC 0x006D3A60 GOG 0x006D3830
-int CSWGuiPazaakStart::IsLeftSideActive()
+BOOL CSWGuiPazaakStart::IsLeftSideActive()
 {
     int nIndex = m_pActiveControl->m_nID;
     if (nIndex >= 0 && nIndex < AvailCardCount)
     {
         return m_pActiveControl == &m_cAvail[nIndex];
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006D3A90 GOG 0x006D3860
-int CSWGuiPazaakStart::IsRightSideActive()
+BOOL CSWGuiPazaakStart::IsRightSideActive()
 {
     int nIndex = m_pActiveControl->m_nID;
     if (nIndex >= 0 && nIndex < 10)
     {
         return m_pActiveControl == &m_cChosen[nIndex];
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006D3AC0 GOG 0x006D3890 Xbox 0x00095CD0
 int CSWGuiPazaakGame::RefreshDisplay()
@@ -797,14 +797,14 @@ int CSWGuiPazaakGame::RefreshDisplay()
     }
     EXOLOG("RefreshDisplay %d %d %d", m_nState, GetPazaak()->m_cPlayer.m_bStanding,
            GetPazaak()->m_cOpponent.m_bStanding);
-    int bPlayerChanged = 0;
-    int bNpcChanged = 0;
-    int bPlayerStand = GetPazaak()->m_cPlayer.m_bStanding;
-    int bNpcStand = GetPazaak()->m_cOpponent.m_bStanding;
+    BOOL bPlayerChanged = FALSE;
+    BOOL bNpcChanged = FALSE;
+    BOOL bPlayerStand = GetPazaak()->m_cPlayer.m_bStanding;
+    BOOL bNpcStand = GetPazaak()->m_cOpponent.m_bStanding;
     if (m_nState >= 10)
     {
-        bPlayerStand = 0;
-        bNpcStand = 0;
+        bPlayerStand = FALSE;
+        bNpcStand = FALSE;
     }
     CPazaakCard cCard;
     for (int i = 0; i < 9; i++)
@@ -813,7 +813,7 @@ int CSWGuiPazaakGame::RefreshDisplay()
         if (PazaakCardsDiffer(m_cPlayerBoard[i].m_cCard, cCard) || PazaakCardValue(cCard) != 0)
         {
             m_cPlayerBoard[i].SetCard(cCard);
-            bPlayerChanged = 1;
+            bPlayerChanged = TRUE;
         }
         m_cPlayerBoard[i].SetDimmed(bPlayerStand);
 
@@ -821,15 +821,15 @@ int CSWGuiPazaakGame::RefreshDisplay()
         if (PazaakCardsDiffer(m_cNpcBoard[i].m_cCard, cCard))
         {
             m_cNpcBoard[i].SetCard(cCard);
-            bNpcChanged = 1;
+            bNpcChanged = TRUE;
         }
         m_cNpcBoard[i].SetDimmed(bNpcStand);
     }
 
 #ifndef _XBOX
-    int bAnyCard = 0;
-    int bAnyFlip = 0;
-    int bAnyChange = 0;
+    BOOL bAnyCard = FALSE;
+    BOOL bAnyFlip = FALSE;
+    BOOL bAnyChange = FALSE;
 #endif
     for (int i = 0; i < 4; i++)
     {
@@ -855,11 +855,11 @@ int CSWGuiPazaakGame::RefreshDisplay()
         CPazaakCard cShown = m_cPlayerHand[i].m_cCard;
         if (cShown.m_nType >= 0)
         {
-            bAnyCard = 1;
+            bAnyCard = TRUE;
         }
 #endif
         cCard = GetPazaak()->m_cOpponent.m_aSideDeck[i];
-        if (g_bPazaakShowNPCSideDeck == 0)
+        if (g_bPazaakShowNPCSideDeck == FALSE)
         {
             if (cCard.m_nType >= 0)
             {
@@ -884,12 +884,12 @@ int CSWGuiPazaakGame::RefreshDisplay()
     m_lblChangeIcon.SetShown(bAnyChange);
     m_lblChangeLegend.SetShown(bAnyChange);
 #endif
-    if (bPlayerChanged != 0)
+    if (bPlayerChanged != FALSE)
     {
         CExoString sTotal(GetPazaak()->GetPlayerTotal());
         m_lblPlayerTotal.m_cText.m_cParams.SetText(sTotal);
     }
-    if (bNpcChanged != 0)
+    if (bNpcChanged != FALSE)
     {
         CExoString sTotal(GetPazaak()->GetOpponentTotal());
         m_lblNpcTotal.m_cText.m_cParams.SetText(sTotal);
@@ -928,8 +928,8 @@ int CSWGuiPazaakGame::RefreshDisplay()
     }
 #ifdef _XBOX
     m_btnX.SetActivated(m_nState == 3 && m_pActiveControl != NULL);
-    int bFlip = 0;
-    int bChange = 0;
+    BOOL bFlip = FALSE;
+    BOOL bChange = FALSE;
     if (m_pActiveControl != NULL)
     {
         int nCard = m_pActiveControl->m_nID;
@@ -943,15 +943,15 @@ int CSWGuiPazaakGame::RefreshDisplay()
     }
     m_btnBlack.SetActivated(bFlip);
     m_btnWhite.SetActivated(bChange);
-    int bContinue = GetPazaak()->m_cPlayer.m_bStanding == 0 &&
+    BOOL bContinue = GetPazaak()->m_cPlayer.m_bStanding == FALSE &&
                     (m_nState == 3 || m_nState == 4);
     m_btnContinue.SetActivated(bContinue);
     m_btnStand.SetActivated(bContinue);
 #else
     m_btnX.SetEnabled(m_nState == 3 && m_pActiveControl != NULL &&
-                      m_nHandAction == 0 && bAnyCard != 0);
-    m_btnBlack.SetEnabled(bAnyCard != 0 && m_nHandAction == 0);
-    int bContinue = GetPazaak()->m_cPlayer.m_bStanding == 0 &&
+                      m_nHandAction == 0 && bAnyCard != FALSE);
+    m_btnBlack.SetEnabled(bAnyCard != FALSE && m_nHandAction == 0);
+    BOOL bContinue = GetPazaak()->m_cPlayer.m_bStanding == FALSE &&
                     (m_nState == 3 || m_nState == 4) && m_nHandAction == 0;
     m_btnContinue.SetEnabled(bContinue);
     m_btnStand.SetEnabled(bContinue);
@@ -960,7 +960,7 @@ int CSWGuiPazaakGame::RefreshDisplay()
 // PC 0x006D41E0 GOG 0x006D3FB0 Xbox 0x000961E0
 void CSWGuiPazaakGame::ReconnectSidedeckButtons()
 {
-    int bActiveEmptied = 0;
+    int bActiveEmptied = FALSE;
     int nLastCard = -1;
     for (int i = 3; i >= 0; i--)
     {
@@ -979,7 +979,7 @@ void CSWGuiPazaakGame::ReconnectSidedeckButtons()
         {
             if (m_pActiveControl == &m_cPlayerHand[i])
             {
-                bActiveEmptied = 1;
+                bActiveEmptied = TRUE;
             }
         }
         else
@@ -993,9 +993,9 @@ void CSWGuiPazaakGame::ReconnectSidedeckButtons()
         }
     }
 #ifdef _XBOX
-    if (bActiveEmptied != 0)
+    if (bActiveEmptied != FALSE)
 #else
-    if (bActiveEmptied != 0 && m_nHandAction != 0)
+    if (bActiveEmptied != FALSE && m_nHandAction != 0)
 #endif
     {
         if (nLastCard >= 0)
@@ -1022,7 +1022,7 @@ void CSWGuiPazaakGame::HandleQuitDialog(CSWGuiControl* pControl)
 }
 
 #ifndef _XBOX
-int CSWGuiPazaakGame::SetHandEnabled(int bEnabled)  // PC 0x006D4370 GOG 0x006D4140
+int CSWGuiPazaakGame::SetHandEnabled(BOOL bEnabled)  // PC 0x006D4370 GOG 0x006D4140
 {
     for (int i = 3; i >= 0; i--)
     {
@@ -1036,10 +1036,10 @@ int CSWGuiPazaakGame::SetHandEnabled(int bEnabled)  // PC 0x006D4370 GOG 0x006D4
             m_cPlayerHand[i].m_bSelectable = 0;
         }
     }
-    m_btnContinue.SetEnabled(bEnabled == 0);
-    m_btnStand.SetEnabled(bEnabled == 0);
-    m_btnX.SetEnabled(bEnabled == 0);
-    m_btnBlack.SetEnabled(bEnabled == 0);
+    m_btnContinue.SetEnabled(bEnabled == FALSE);
+    m_btnStand.SetEnabled(bEnabled == FALSE);
+    m_btnX.SetEnabled(bEnabled == FALSE);
+    m_btnBlack.SetEnabled(bEnabled == FALSE);
     return RefreshDisplay();
 }
 // PC 0x006D4420 GOG 0x006D41F0
@@ -1074,7 +1074,7 @@ void CSWGuiPazaakGame::HandleFlipHandCard()
             {
                 m_btnBlack.ActivateLabel(CGuiInGame::COLOR_CYAN);
                 m_pPazaak->m_cPlayer.m_aSideDeck[nCard].m_bFlipped =
-                    m_pPazaak->m_cPlayer.m_aSideDeck[nCard].m_bFlipped == 0;
+                    m_pPazaak->m_cPlayer.m_aSideDeck[nCard].m_bFlipped == FALSE;
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
                 RefreshDisplay();
             }
@@ -1147,7 +1147,7 @@ void CSWGuiPazaakGame::HandleForfeitButton(CSWGuiControl* pControl)
 CSWGuiPazaakCard::CSWGuiPazaakCard()
 {
 #ifndef _XBOX
-    m_bDraggable = 1;
+    m_bDraggable = TRUE;
     m_bSelectable = 1;
 #endif
     m_cCard = CPazaakCard(-1);
@@ -1344,7 +1344,7 @@ void CSWGuiTutorial::ShowHelp(unsigned long nHelpStrRef,
 }
 
 // Dead code: not in the PC executable
-void CSWGuiTutorial::SetBButtonEnabled(int bEnabled)
+void CSWGuiTutorial::SetBButtonEnabled(BOOL bEnabled)
 {
     SetAllowCancel(bEnabled);
 }
@@ -1436,7 +1436,7 @@ CSWGuiWagerPopup::CSWGuiWagerPopup(CSWGuiManager* pManager,
 #endif
 // PC 0x006D8CD0 GOG 0x006D89C0
 CSWGuiPazaakStart::CSWGuiPazaakStart(CSWGuiManager* pManager, int nWager,
-                                     int nSideDeck, int bTutorial,
+                                     int nSideDeck, BOOL bTutorial,
                                      unsigned long oidOpponent)
     : CSWGuiPanel(pManager),
       m_cMessageBox(pManager),
@@ -1444,9 +1444,9 @@ CSWGuiPazaakStart::CSWGuiPazaakStart(CSWGuiManager* pManager, int nWager,
 {
     m_pWagerPopup = NULL;
 #ifdef _XBOX
-    m_bChosenActive = 0;
+    m_bChosenActive = FALSE;
 #endif
-    m_bSideDeckFull = 0;
+    m_bSideDeckFull = FALSE;
     m_pChosenCards = &m_cChosen[0];
 #ifndef _XBOX
     m_pAvailCards = &m_cAvail[0];
@@ -1639,11 +1639,11 @@ void CSWGuiPazaakStart::UpdateHelpText(int nCardType)
         m_lblHelp.m_cText.m_cParams.SetText("");
 #else
     CSWGuiControl* pControl = m_pActiveControl;
-    int bAvail = (pControl->m_nID >= 0 && pControl->m_nID < AvailCardCount)
+    BOOL bAvail = (pControl->m_nID >= 0 && pControl->m_nID < AvailCardCount)
                      ? (pControl == &m_cAvail[pControl->m_nID]) : 0;
     if (bAvail && m_anAvailCount[nCardType] == -1)
         nStrRef = 0xFFFFFFFF;
-    int bChosen = (pControl->m_nID >= 0 && pControl->m_nID < ChosenCardCount)
+    BOOL bChosen = (pControl->m_nID >= 0 && pControl->m_nID < ChosenCardCount)
                       ? (pControl == &m_cChosen[pControl->m_nID]) : 0;
     if (!bChosen && nStrRef != 0xFFFFFFFF)
         m_lblHelp.m_cText.m_cParams.SetStrRef(nStrRef);
@@ -1664,7 +1664,7 @@ void CSWGuiPazaakStart::OnAvailCardEntered(CSWGuiControl* pControl)
 {
 #ifdef _XBOX
     int nCard = m_pActiveControl->m_nID;
-    if (m_bChosenActive != 0 || &m_cAvail[nCard] != m_pActiveControl)
+    if (m_bChosenActive != FALSE || &m_cAvail[nCard] != m_pActiveControl)
     {
         nCard = -1;
     }
@@ -1694,7 +1694,7 @@ void CSWGuiPazaakStart::OnPanelAdded()
             m_cAvail[i].SetCard(-1);
         }
     }
-    m_bSideDeckFull = 1;
+    m_bSideDeckFull = TRUE;
     for (i = 0; i < 10; i++)
     {
         m_aChosen[i] = CPazaakCard(pPartyTable->m_anPazaakSideDeck[i]);
@@ -1722,7 +1722,7 @@ void CSWGuiPazaakStart::OnPanelAdded()
         m_cChosen[i].SetCard(m_aChosen[i]);
         if (m_aChosen[i].m_nType < 0)
         {
-            m_bSideDeckFull = 0;
+            m_bSideDeckFull = FALSE;
         }
     }
     for (i = 0; i < AvailCardCount; i++)
@@ -1742,7 +1742,7 @@ void CSWGuiPazaakStart::OnPanelAdded()
         {
             m_cAvail[i].SetDimmed(1);
 #ifndef _XBOX
-            m_cAvail[i].m_bDraggable = 0;
+            m_cAvail[i].m_bDraggable = FALSE;
 #endif
         }
 #endif
@@ -1783,12 +1783,12 @@ void CSWGuiPazaakStart::OnPanelAdded()
 #endif
 }
 #ifndef _XBOX
-int CSWGuiPazaakStart::AddChosenCard(int nAvail, int nSlot)  // PC 0x006D6190 GOG 0x006D6540
+BOOL CSWGuiPazaakStart::AddChosenCard(int nAvail, int nSlot)  // PC 0x006D6190 GOG 0x006D6540
 {
     TracePazaakStateChange();
     if (m_anAvailCount[nAvail] < 1)
     {
-        return 0;
+        return FALSE;
     }
     if (nSlot < 0)
     {
@@ -1802,7 +1802,7 @@ int CSWGuiPazaakStart::AddChosenCard(int nAvail, int nSlot)  // PC 0x006D6190 GO
     }
     if (nSlot >= ChosenCardCount)
     {
-        return 0;
+        return FALSE;
     }
     CPazaakCard cCard;
     cCard.m_nType = nAvail;
@@ -1818,34 +1818,34 @@ int CSWGuiPazaakStart::AddChosenCard(int nAvail, int nSlot)  // PC 0x006D6190 GO
     {
         m_cAvail[nAvail].SetDimmed(1);
 #ifndef _XBOX
-        m_cAvail[nAvail].m_bDraggable = 0;
+        m_cAvail[nAvail].m_bDraggable = FALSE;
 #endif
     }
     CExoString sText = m_cAvail[nAvail].m_lblCard.m_cText.m_cParams.m_sText;
     m_cChosen[nSlot].m_lblCard.m_cText.m_cParams.SetText(sText);
-    m_bSideDeckFull = 1;
+    m_bSideDeckFull = TRUE;
     for (int i = 0; i < ChosenCardCount; i++)
     {
         int nType = m_aChosen[i].m_nType;
         if (nType < 0)
         {
-            m_bSideDeckFull = 0;
+            m_bSideDeckFull = FALSE;
             break;
         }
     }
     ShowDisabledButtons();
-    return 1;
+    return TRUE;
 }
 #endif
-int CSWGuiPazaakStart::RemoveChosenCard(int nSlot)  // PC 0x006D6390 GOG 0x006D6740 Xbox 0x00097200
+BOOL CSWGuiPazaakStart::RemoveChosenCard(int nSlot)  // PC 0x006D6390 GOG 0x006D6740 Xbox 0x00097200
 {
     TracePazaakStateChange();
     int nCard = m_aChosen[nSlot].m_nType;
     if (nCard < 0)
     {
-        return 0;
+        return FALSE;
     }
-    m_bSideDeckFull = 0;
+    m_bSideDeckFull = FALSE;
     ShowDisabledButtons();
     m_aChosen[nSlot] = CPazaakCard(-1);
     m_anAvailCount[nCard] = m_anAvailCount[nCard] + 1;
@@ -1857,11 +1857,11 @@ int CSWGuiPazaakStart::RemoveChosenCard(int nSlot)  // PC 0x006D6390 GOG 0x006D6
     m_cAvail[nCard].SetDimmed(0);
 #endif
 #ifndef _XBOX
-    m_cAvail[nCard].m_bDraggable = 1;
+    m_cAvail[nCard].m_bDraggable = TRUE;
 #endif
     m_cChosen[nSlot].m_cBorder.m_cParams.SetFillImage("", 0);
     m_cChosen[nSlot].m_lblCard.m_cText.m_cParams.SetText("");
-    return 1;
+    return TRUE;
 }
 
 #ifndef _XBOX
@@ -1942,23 +1942,23 @@ void CSWGuiPazaakStart::ShowDisabledButtons()  // Xbox 0x00095B10
     if (m_pActiveControl != NULL)
     {
         int nIndex = m_pActiveControl->m_nID;
-        if (m_bChosenActive == 0)
+        if (m_bChosenActive == FALSE)
         {
-            int bEnabled = m_bSideDeckFull == 0;
+            BOOL bEnabled = m_bSideDeckFull == FALSE;
             if (&m_cAvail[nIndex] == m_pActiveControl &&
                 m_anAvailCount[nIndex] < 1)
             {
-                bEnabled = 0;
+                bEnabled = FALSE;
             }
             m_btnMove.SetActivated(bEnabled);
         }
         else
         {
-            int bEnabled = 1;
+            BOOL bEnabled = TRUE;
             if (&m_cChosen[nIndex] == m_pActiveControl &&
                 m_aChosen[nIndex].m_nType < 0)
             {
-                bEnabled = 0;
+                bEnabled = FALSE;
             }
             m_btnMove.SetActivated(bEnabled);
         }
@@ -1972,7 +1972,7 @@ void CSWGuiPazaakStart::ShowDisabledButtons()  // Xbox 0x00095B10
 #endif
 // PC 0x006D7950 GOG 0x006D7480 Xbox 0x00099F00
 CSWGuiPazaakGame::CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak,
-                                   int bTutorial, unsigned long oidOpponent)
+                                   BOOL bTutorial, unsigned long oidOpponent)
     : CSWGuiPanel(pManager),
       m_cMessageBox(pManager),
       m_cTutorial(pManager)
@@ -2073,7 +2073,7 @@ CSWGuiPazaakGame::CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak,
             m_cPlayerBoard[i].SetEnabled(0);
 #endif
 #ifndef _XBOX
-            m_cPlayerBoard[i].m_bDraggable = 0;
+            m_cPlayerBoard[i].m_bDraggable = FALSE;
 #endif
         }
     }
@@ -2205,7 +2205,7 @@ CSWGuiPazaakGame::CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak,
 #ifndef _XBOX
     m_nBackground = PC_BACKGROUND_SUFFIX_PAZAAK;
 #endif
-    m_bPlayerStarts = 1;
+    m_bPlayerStarts = TRUE;
 }
 CSWGuiPazaakGame::~CSWGuiPazaakGame()  // PC 0x006D4E70 GOG 0x006D4D60 Xbox 0x00098450
 {
@@ -2293,7 +2293,7 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
                     {
                         m_btnBlack.ActivateLabel(CGuiInGame::COLOR_CYAN);
                         m_pPazaak->m_cPlayer.m_aSideDeck[nCard].m_bFlipped =
-                            m_pPazaak->m_cPlayer.m_aSideDeck[nCard].m_bFlipped == 0;
+                            m_pPazaak->m_cPlayer.m_aSideDeck[nCard].m_bFlipped == FALSE;
                         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
                         RefreshDisplay();
                     }
@@ -2330,7 +2330,7 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
             break;
         case 39:
         case 45:
-            if (m_pPazaak->m_cPlayer.m_bStanding == 0)
+            if (m_pPazaak->m_cPlayer.m_bStanding == FALSE)
             {
                 if (m_nState == 3 || m_nState == 4)
                 {
@@ -2351,7 +2351,7 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
             }
             break;
         case 42:
-            if (m_pPazaak->m_cPlayer.m_bStanding == 0)
+            if (m_pPazaak->m_cPlayer.m_bStanding == FALSE)
             {
                 if (m_nState == 3 || m_nState == 4)
                 {
@@ -2364,7 +2364,7 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
                     }
                     else
                     {
-                        m_pPazaak->m_cPlayer.m_bStanding = 1;
+                        m_pPazaak->m_cPlayer.m_bStanding = TRUE;
                         m_nState = 5;
                         m_fTimer = 0.4f;
                         RefreshDisplay();
@@ -2497,7 +2497,7 @@ void CSWGuiPazaakGame::HandleTutorialClose(CSWGuiControl* pControl)
             break;
         }
         case STRREF_PAZAAK_HELP_STAND:
-            m_pPazaak->m_cPlayer.m_bStanding = 1;
+            m_pPazaak->m_cPlayer.m_bStanding = TRUE;
             m_nState = STATE_END_PLAYER_TURN;
             m_fTimer = 0.4f;
             RefreshDisplay();
@@ -2541,7 +2541,7 @@ void CSWGuiPazaakGame::HandleContinue(CSWGuiControl* pControl)  // PC 0x006D6940
 {
     if (pControl == NULL || pControl->m_bSelected != 0)
     {
-        if (m_pPazaak->m_cPlayer.m_bStanding == 0)
+        if (m_pPazaak->m_cPlayer.m_bStanding == FALSE)
         {
             if (m_nState == 3 || m_nState == 4)
             {
@@ -2578,7 +2578,7 @@ void CSWGuiPazaakGame::HandleStand(CSWGuiControl* pControl)
 {
     if (pControl == NULL || pControl->m_bSelected != 0)
     {
-        if (m_pPazaak->m_cPlayer.m_bStanding == 0)
+        if (m_pPazaak->m_cPlayer.m_bStanding == FALSE)
         {
             if (m_nState == 3 || m_nState == STATE_PLAYER_SIDE_CARD_PLAYED)
             {
@@ -2590,7 +2590,7 @@ void CSWGuiPazaakGame::HandleStand(CSWGuiControl* pControl)
                 }
                 else
                 {
-                    m_pPazaak->m_cPlayer.m_bStanding = 1;
+                    m_pPazaak->m_cPlayer.m_bStanding = TRUE;
                     m_nState = STATE_END_PLAYER_TURN;
                     m_fTimer = 0.4f;
                     RefreshDisplay();
@@ -2618,13 +2618,13 @@ void CSWGuiPazaakGame::HandlePlayHandCard(int nIndex)
             {
                 m_pPazaak->UsePlayerSidedeckCard(nIndex);
                 int nPlayerTotal = m_pPazaak->GetPlayerTotal();
-                int bOpponentStanding = m_pPazaak->m_cOpponent.m_bStanding;
+                BOOL bOpponentStanding = m_pPazaak->m_cOpponent.m_bStanding;
                 int nOpponentTotal = m_pPazaak->GetOpponentTotal();
                 if (bOpponentStanding && nPlayerTotal > nOpponentTotal &&
                     nOpponentTotal > PAZAAK_TOTAL_BUST && nPlayerTotal < PAZAAK_TOTAL_TARGET &&
                     nOpponentTotal < PAZAAK_TOTAL_TARGET)
                 {
-                    m_pPazaak->m_cPlayer.m_bStanding = 1;
+                    m_pPazaak->m_cPlayer.m_bStanding = TRUE;
                 }
                 CResRef cSound(m_szPlaySideSound);
                 g_pExoSound->PlayOneShotSound(cSound, CExoSound::PRIORITY_GROUP_GUI, 0, 0, 0.0f, 0.0f);
@@ -2742,21 +2742,21 @@ int CSWGuiPazaakGame::DoGameSequence()
     switch (m_nState)
     {
     case 0:
-        if (m_bPlayerStarts != 0)
+        if (m_bPlayerStarts != FALSE)
         {
             m_nState = 1;
-            m_bPlayerStarts = 0;
+            m_bPlayerStarts = FALSE;
         }
         else
         {
             m_nState = 7;
-            m_bPlayerStarts = 1;
+            m_bPlayerStarts = TRUE;
         }
         nResult = 1;
         break;
     case 1:
     {
-        if (m_pPazaak->m_cPlayer.m_bStanding != 0)
+        if (m_pPazaak->m_cPlayer.m_bStanding != FALSE)
         {
             m_nState = 5;
             nResult = 1;
@@ -2779,7 +2779,7 @@ int CSWGuiPazaakGame::DoGameSequence()
             m_cTutorial.ShowHelp(STRREF_PAZAAK_HELP_DRAW, 0xFFFFFFFF, STRREF_PAZAAK_CANCEL);
             m_cTutorial.PlaceRightOf(&m_cPlayerBoard[0]);
         }
-        if (m_pPazaak->m_cPlayer.m_bStanding != 0)
+        if (m_pPazaak->m_cPlayer.m_bStanding != FALSE)
         {
 #ifdef _XBOX
             m_btnStand.ActivateLabel(CGuiInGame::COLOR_CYAN);
@@ -2791,13 +2791,13 @@ int CSWGuiPazaakGame::DoGameSequence()
         {
             g_pExoSound->PlayOneShotSound(m_szWarnBustSound, CExoSound::PRIORITY_GROUP_GUI, 0, 0, 0.0f, 0.0f);
         }
-        int bOpponentStanding = m_pPazaak->m_cOpponent.m_bStanding;
+        BOOL bOpponentStanding = m_pPazaak->m_cOpponent.m_bStanding;
         int nOpponentTotal = m_pPazaak->GetOpponentTotal();
         if (bOpponentStanding && nPlayerTotal > nOpponentTotal &&
             nOpponentTotal > PAZAAK_TOTAL_BUST && nPlayerTotal < PAZAAK_TOTAL_TARGET &&
             nOpponentTotal < PAZAAK_TOTAL_TARGET)
         {
-            m_pPazaak->m_cPlayer.m_bStanding = 1;
+            m_pPazaak->m_cPlayer.m_bStanding = TRUE;
         }
         m_nState = 3;
 #ifndef _XBOX
@@ -2810,18 +2810,18 @@ int CSWGuiPazaakGame::DoGameSequence()
     }
     case 3:
     {
-        int bOpponentStanding = m_pPazaak->m_cOpponent.m_bStanding;
+        BOOL bOpponentStanding = m_pPazaak->m_cOpponent.m_bStanding;
         int nOpponentTotal = m_pPazaak->GetOpponentTotal();
         int nPlayerTotal = m_pPazaak->GetPlayerTotal();
         if (bOpponentStanding && nPlayerTotal > nOpponentTotal &&
             nOpponentTotal > PAZAAK_TOTAL_BUST && nPlayerTotal < PAZAAK_TOTAL_TARGET &&
             nOpponentTotal < PAZAAK_TOTAL_TARGET)
         {
-            m_pPazaak->m_cPlayer.m_bStanding = 1;
+            m_pPazaak->m_cPlayer.m_bStanding = TRUE;
         }
     }
     case 4:
-        if (m_pPazaak->m_cPlayer.m_bStanding == 0)
+        if (m_pPazaak->m_cPlayer.m_bStanding == FALSE)
         {
             break;
         }
@@ -2850,7 +2850,7 @@ int CSWGuiPazaakGame::DoGameSequence()
     }
     case 6:
     {
-        if (m_pPazaak->m_cOpponent.m_bStanding != 0)
+        if (m_pPazaak->m_cOpponent.m_bStanding != FALSE)
         {
             m_nState = 8;
             nResult = 1;
@@ -3059,7 +3059,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
             break;
         case 39: case 45:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            if (m_bSideDeckFull != 0)
+            if (m_bSideDeckFull != FALSE)
             {
                 m_cMessageBox.SetMessage(STRREF_PAZAAK_CONFIRM_SIDEDECK);
                 m_cMessageBox.SetCallback(
@@ -3102,7 +3102,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
             int nIndex = m_pActiveControl->m_nID;
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             int nChanged = 0;
-            if (m_bChosenActive != 0)
+            if (m_bChosenActive != FALSE)
             {
                 if (&m_cChosen[nIndex] == m_pActiveControl)
                 {
@@ -3124,10 +3124,10 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
             break;
         }
         case 53:
-            if (m_bChosenActive != 0)
+            if (m_bChosenActive != FALSE)
             {
                 CSWGuiControl* pActive = m_pActiveControl;
-                m_bChosenActive = 0;
+                m_bChosenActive = FALSE;
                 SetActiveControl(m_pChosenCards, 0);
                 m_pChosenCards = pActive;
                 m_btnMove.m_cText.m_cParams.SetStrRef(STRREF_PAZAAK_ADD_CARD);
@@ -3135,10 +3135,10 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
             }
             break;
         case 54:
-            if (m_bChosenActive == 0)
+            if (m_bChosenActive == FALSE)
             {
                 CSWGuiControl* pActive = m_pActiveControl;
-                m_bChosenActive = 1;
+                m_bChosenActive = TRUE;
                 SetActiveControl(m_pChosenCards, 0);
                 m_pChosenCards = pActive;
                 m_btnMove.m_cText.m_cParams.SetStrRef(STRREF_PAZAAK_REMOVE_CARD);
@@ -3245,7 +3245,7 @@ void CSWGuiPazaakStart::HandleAcceptButton(CSWGuiControl* pControl)
     if (pControl != NULL && pControl->m_bSelected != 0)
     {
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-        if (m_bSideDeckFull != 0)
+        if (m_bSideDeckFull != FALSE)
         {
             m_cMessageBox.SetMessage(STRREF_PAZAAK_CONFIRM_SIDEDECK);
             m_cMessageBox.SetCallback(

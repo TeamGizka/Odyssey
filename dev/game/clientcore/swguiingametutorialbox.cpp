@@ -24,7 +24,7 @@ CSWGuiTutorialBox::CSWGuiTutorialBox(CSWGuiManager* pManager)
     m_oidInstigator = OBJECT_INVALID;
     m_oidTarget = OBJECT_INVALID;
     m_nActionParam = 0;
-    m_bWasPausedByCombat = 0;
+    m_bWasPausedByCombat = FALSE;
     m_nTutorialReason = 0xFF;
     m_nMessageIndex = 0;
 #ifdef _XBOX
@@ -70,11 +70,11 @@ int CSWGuiTutorialBox::TutorialReasonIsValid(unsigned char nReason)
 // PC 0x00734BB0 GOG 0x00734990 Xbox 0x000EA7D0
 void CSWGuiTutorialBox::MessageBoxUnpause(CSWGuiControl* pControl)
 {
-    if (m_bWasPausedByCombat == 0)
+    if (m_bWasPausedByCombat == FALSE)
     {
         g_pAppManager->GetClientExoApp()->SetPausedByCombat(0, 2, 0);
     }
-    m_bWasPausedByCombat = 0;
+    m_bWasPausedByCombat = FALSE;
 }
 // PC 0x00734BE0 GOG 0x00734830 Xbox 0x000EA730
 int CSWGuiTutorialBox::SetTutorialInstigator(unsigned long oidInstigator,
@@ -200,7 +200,7 @@ void CSWGuiTutorialBox::MessageBoxPause(CSWGuiControl* pControl)
 {
     int bPaused = g_pAppManager->GetClientExoApp()->GetPausedByCombat();
     m_bWasPausedByCombat = bPaused;
-    if (bPaused == 0)
+    if (bPaused == FALSE)
     {
         g_pAppManager->GetClientExoApp()->SetPausedByCombat(1, 2, 0);
     }
@@ -269,7 +269,7 @@ void CSWGuiTutorialBox::HandleInputEvent(int nEvent, int nState)
     return CSWGuiMessageBox::HandleInputEvent(nEvent, nState);
 }
 // PC 0x00735440 GOG 0x00735160 Xbox 0x000EAEA0
-int CSWGuiTutorialBox::SetTutorialReason(unsigned char nReason)
+BOOL CSWGuiTutorialBox::SetTutorialReason(unsigned char nReason)
 {
     m_nTutorialReason = nReason;
     m_nMessageIndex = 0;
@@ -349,7 +349,7 @@ int CSWGuiTutorialBox::SetNextMessage()
     C2DA* pTutorial = p2DArrays->m_pTutorial;
     if (pTutorial->GetINTEntry(m_nTutorialReason, sColumn, (int*)&nStrRef) != 0)
     {
-        int bFound;
+        BOOL bFound;
 #ifdef _XBOX
         sColumn.Format("Message_XBox%i", (unsigned char)m_nMessageIndex);
 #else
@@ -377,7 +377,7 @@ int CSWGuiTutorialBox::SetNextMessage()
                 m_nTutorialReason, sIconColumn, &sIconResRef);
         }
 #ifndef _XBOX
-        if (bFound != 0 &&
+        if (bFound != FALSE &&
             !sIconResRef.CompareNoCase("WHITEBUTTON") &&
             !sIconResRef.CompareNoCase("STARTBUTTON") &&
             !sIconResRef.CompareNoCase("XBUTTON") &&
@@ -397,7 +397,7 @@ int CSWGuiTutorialBox::SetNextMessage()
             SetIcon(cIcon);
         }
 #else
-        if (bFound != 0) SetIcon(sIconResRef);
+        if (bFound != FALSE) SetIcon(sIconResRef);
 #endif
         SetAllowCancel(0);
         SetMessage(nStrRef);

@@ -25,7 +25,7 @@ CExoDebugInternal::CExoDebugInternal()
     m_pLogFile = 0;
     m_pAuxiliaryLogFileOne = 0;
     m_pAuxiliaryLogFileTwo = 0;
-    m_bLogFilesOpen = 0;
+    m_bLogFilesOpen = FALSE;
 }
 
 // Dead code: not in the PC executable
@@ -337,7 +337,7 @@ void CExoDebugInternal::CloseLogFiles()
             m_pAuxiliaryLogFileFive = NULL;
         }
 #endif
-        m_bLogFilesOpen = 0;
+        m_bLogFilesOpen = FALSE;
     }
 }
 

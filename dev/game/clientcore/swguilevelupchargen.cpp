@@ -124,7 +124,7 @@ void CSWGuiLevelUpCharGen::AbilitiesChanged()
         pCreature->GetStats()->m_nCurrentHitPoints =
             m_pCreature->GetStats()->GetCurrentHitPoints() + nHitPoints;
 
-        int bJedi = CSWClass::IsJedi(nClass);
+        BOOL bJedi = CSWClass::IsJedi(nClass);
         if (bJedi)
         {
             char nForceDie = g_pRules->m_pClasses[nClass].m_nForceDie;
@@ -280,7 +280,7 @@ void CSWGuiLevelUpCharGen::BeginPlayGame()
     {
         g_pAppManager->m_pClientExoApp->SetPausedByCombat(0, 0, 0);
     }
-    if (g_bCreateAllGUIs == 0 && m_nInputClass != 2)
+    if (g_bCreateAllGUIs == FALSE && m_nInputClass != 2)
     {
         pPanel = m_pInGameCharacter;
         pPanel->m_bDeferredRemoval = 0;
@@ -308,7 +308,7 @@ void CSWGuiLevelUpCharGen::HandleInputEvent(int nEvent, int nState)
 }
 
 #ifdef _XBOX
-void CSWGuiLevelUpCharGen::SetBackPromptEnabled(int bEnabled)
+void CSWGuiLevelUpCharGen::SetBackPromptEnabled(BOOL bEnabled)
 {
 }
 #endif
@@ -428,7 +428,7 @@ void CSWGuiLevelUpCharGen::CancelLevelUp()
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
         pCharacter->AttachModel();
-        if (g_bCreateAllGUIs == 0 && m_nInputClass != 2)
+        if (g_bCreateAllGUIs == FALSE && m_nInputClass != 2)
         {
             pPanel = m_pInGameCharacter;
             pPanel->m_bDeferredRemoval = 0;
@@ -543,7 +543,7 @@ CSWGuiLevelUpCharGen::CSWGuiLevelUpCharGen(CSWGuiManager* pManager,
     CSWGuiScene& cScene = m_viewModel.m_cScene;
     CAurScene* pScene = cScene.m_pScene;
     CAurCamera* pCamera = cScene.m_pCamera;
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
         cScene.AddModel("charrec_light", -1);

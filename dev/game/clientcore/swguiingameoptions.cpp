@@ -12,7 +12,7 @@
 void CSWGuiInGameOptions::OnLoadGame(CSWGuiControl* pControl)
 {
     int bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected != FALSE)
     {
         CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
         pClientApp->SaveOptions();
@@ -24,7 +24,7 @@ void CSWGuiInGameOptions::OnLoadGame(CSWGuiControl* pControl)
 void CSWGuiInGameOptions::OnSaveGame(CSWGuiControl* pControl)
 {
     int bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected != FALSE)
     {
         CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
         pClientApp->SaveOptions();
@@ -36,7 +36,7 @@ void CSWGuiInGameOptions::OnSaveGame(CSWGuiControl* pControl)
 void CSWGuiInGameOptions::OnGameplay(CSWGuiControl* pControl)
 {
     int bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected != FALSE)
     {
         CSWGuiInGameGameplay* pPanel = new CSWGuiInGameGameplay(GetManager());
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
@@ -46,7 +46,7 @@ void CSWGuiInGameOptions::OnGameplay(CSWGuiControl* pControl)
 void CSWGuiInGameOptions::OnFeedback(CSWGuiControl* pControl)
 {
     int bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected != FALSE)
     {
         CSWGuiOptionsFeedback* pPanel = new CSWGuiOptionsFeedback(GetManager());
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
@@ -56,7 +56,7 @@ void CSWGuiInGameOptions::OnFeedback(CSWGuiControl* pControl)
 void CSWGuiInGameOptions::OnAutopause(CSWGuiControl* pControl)
 {
     int bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected != FALSE)
     {
         CSWGuiInGameAutoPause* pPanel = new CSWGuiInGameAutoPause(GetManager());
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
@@ -67,7 +67,7 @@ void CSWGuiInGameOptions::OnAutopause(CSWGuiControl* pControl)
 void CSWGuiInGameOptions::OnGraphics(CSWGuiControl* pControl)
 {
     int bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected != FALSE)
     {
         CSWGuiOptionsGraphics* pPanel = new CSWGuiOptionsGraphics(GetManager(), 1);
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
@@ -78,7 +78,7 @@ void CSWGuiInGameOptions::OnGraphics(CSWGuiControl* pControl)
 void CSWGuiInGameOptions::OnSound(CSWGuiControl* pControl)
 {
     int bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected != FALSE)
     {
         CSWGuiOptionsSound* pPanel = new CSWGuiOptionsSound(GetManager());
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
@@ -217,7 +217,7 @@ void CSWGuiInGameOptions::SetDescription(unsigned long nStrRef)
     CSWGuiControl* pControl = &m_lblDescription;
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
     pListBox->SetSelectedControl(&m_lblDescription, 0);
-    int bShowScrollIcon = pListBox->m_nContentHeight + pListBox->m_nPadding >
+    BOOL bShowScrollIcon = pListBox->m_nContentHeight + pListBox->m_nPadding >
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
                           pListBox->m_bHideScrollIcon == 0;

@@ -28,9 +28,9 @@ void CExoLocString::ClearLocString()
     m_pExoLocStringInternal->ClearLocString();
 }
 // PC 0x00631770 GOG 0x00631660 Xbox 0x00148EA0
-int CExoLocString::GetString(unsigned long nIndex, int* pnID,
-                             CExoString* psString,
-                             unsigned char* pnGender) const
+BOOL CExoLocString::GetString(unsigned long nIndex, int* pnID,
+                              CExoString* psString,
+                              unsigned char* pnGender) const
 {
     int bFound = m_pExoLocStringInternal->GetString(nIndex, pnID, psString);
     *pnGender = *pnID % 2;
@@ -111,14 +111,14 @@ int CExoLocString::operator!=(const CExoLocString& lsString) const
     return Compare(lsString) == 0;
 }
 // PC 0x00631910 GOG 0x00631800 Xbox 0x00148FF0
-int CExoLocString::GetString(int nID, CExoString* psString,
-                             unsigned char nGender) const
+BOOL CExoLocString::GetString(int nID, CExoString* psString,
+                              unsigned char nGender) const
 {
     nGender = (nID == 0) ? 0 : nGender;
     int nStringID = nGender + 2 * nID;
     if (GetStringInternal(nStringID, psString) != 0)
     {
-        return 1;
+        return TRUE;
     }
 
     unsigned char bFound;
@@ -136,13 +136,13 @@ int CExoLocString::GetString(int nID, CExoString* psString,
     return bFound;
 }
 // PC 0x006319F0 GOG 0x006318E0 Xbox 0x001490A0
-int CExoLocString::GetString(int nID, CExoString* psString,
-                             unsigned char nGender)
+BOOL CExoLocString::GetString(int nID, CExoString* psString,
+                              unsigned char nGender)
 {
     nGender = (nID == 0) ? 0 : nGender;
     if (GetStringInternal(nGender + 2 * nID, psString) != 0)
     {
-        return 1;
+        return TRUE;
     }
 
     unsigned char bFound;
@@ -155,7 +155,7 @@ int CExoLocString::GetString(int nID, CExoString* psString,
         {
             m_pExoLocStringInternal->AddString(nGender + 2 * nID, *psString);
             CExoLocStringInternal* pInternal = m_pExoLocStringInternal;
-            pInternal->m_bFetched = 1;
+            pInternal->m_bFetched = TRUE;
         }
         bFound = 1;
     }
@@ -166,15 +166,15 @@ int CExoLocString::GetString(int nID, CExoString* psString,
     return bFound;
 }
 // PC 0x00631B00 GOG 0x006319F0 Xbox 0x00149180
-int CExoLocString::GetStringLoc(int nID, CExoString* psString,
-                                unsigned char nGender) const
+BOOL CExoLocString::GetStringLoc(int nID, CExoString* psString,
+                                 unsigned char nGender) const
 {
     nGender = (nID == 0) ? 0 : nGender;
     return GetStringInternal(nGender + 2 * nID, psString);
 }
 
 // Dead code: not in the PC executable
-int CExoLocString::GetStringInternal(int nStringID, CExoString* psString) const
+BOOL CExoLocString::GetStringInternal(int nStringID, CExoString* psString) const
 {
     return m_pExoLocStringInternal->GetString(nStringID, psString);
 }
@@ -223,8 +223,8 @@ void CExoLocString::RemoveString(int nID)
     RemoveString(nID, 1);
 }
 // PC 0x00631D50 GOG 0x00631C40 Xbox 0x00149370
-int CExoLocString::AddString(int nID, const CExoString& sString,
-                             unsigned char nGender)
+BOOL CExoLocString::AddString(int nID, const CExoString& sString,
+                              unsigned char nGender)
 {
     nGender = (nID == 0) ? 0 : nGender;
     int nStringID = 2 * nID + nGender;
@@ -234,7 +234,7 @@ int CExoLocString::AddString(int nID, const CExoString& sString,
     GetString(nID, &sExisting, nGender);
     if (sExisting == sString)
     {
-        return 1;
+        return TRUE;
     }
     return m_pExoLocStringInternal->AddString(nStringID, sString);
 }

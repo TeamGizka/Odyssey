@@ -16,14 +16,14 @@ void CSWGuiInGamePause::Draw(float fElapsed)
 #endif
 void CSWGuiInGamePause::SetPauseReason(unsigned char nReason)  // PC 0x007206F0 GOG 0x00720400 Xbox 0x001073A0
 {
-    int bShowPress = 1;
+    int bShowPress = TRUE;
     unsigned long nStrRef;
 
     switch (nReason)
     {
     case 1:
         nStrRef = STRREF_ENEMY_SIGHTED;
-        bShowPress = 0;
+        bShowPress = FALSE;
         break;
     case 5:
         nStrRef = 42432;
@@ -42,7 +42,7 @@ void CSWGuiInGamePause::SetPauseReason(unsigned char nReason)  // PC 0x007206F0 
         break;
     case 11:
         nStrRef = STRREF_MINE_SIGHTED;
-        bShowPress = 0;
+        bShowPress = FALSE;
         break;
     default:
         nStrRef = STRREF_PAUSED;
@@ -135,9 +135,9 @@ void CSWGuiInGamePause::OnUnpauseButtonPressed(CSWGuiControl* pControl)  // PC 0
 {
     if (pControl->m_bSelected != 0)
     {
-        int bPausedByCombat =
+        BOOL bPausedByCombat =
             g_pAppManager->m_pClientExoApp->GetPausedByCombat();
-        g_pAppManager->m_pClientExoApp->SetPausedByCombat(bPausedByCombat == 0,
+        g_pAppManager->m_pClientExoApp->SetPausedByCombat(bPausedByCombat == FALSE,
                                                           4, 0);
         if (g_pAppManager->m_pClientExoApp->GetAutoPaused() != 0)
         {

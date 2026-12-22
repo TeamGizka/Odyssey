@@ -22,7 +22,7 @@ public:
                               unsigned long nTimeOfDay);
     void Save(CResGFF* pRes, CResStruct* pStruct);
     void RemoveFromArea();
-    void AddToArea(CSWSArea* pArea, int bLoadingGame);
+    void AddToArea(CSWSArea* pArea, BOOL bLoadingGame);
     void PackIntoMessage(CSWSMessage* pMessage);
     void Play();
     void Stop();
@@ -31,14 +31,14 @@ public:
     void ChangeVolume(int nVolume);
     void ChangePosition(Vector vPosition);
     CExoArrayList<unsigned long> GetPeopleInSoundRange();
-    int Load(CResGFF* pRes, CResStruct* pStruct);
+    BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     int LoadFromTemplate(const CResRef& resTemplate);
     void ChangePitchVariation(float fVariation);
     void ChangeFixedVariance(float fVariance);
 
-    int m_bActive;
-    int m_bPositional;
-    int m_bLooping;
+    BOOL m_bActive;
+    BOOL m_bPositional;
+    BOOL m_bLooping;
     int m_nVolume;
     int m_nVolumeVariation;
     int m_nTimes;
@@ -46,7 +46,7 @@ public:
     unsigned long m_nHours;
     float m_fFixedVariance;
     unsigned char m_nGeneratedType;
-    int m_bRandomPosition;
+    BOOL m_bRandomPosition;
     float m_fRandomRangeX;
     float m_fRandomRangeY;
     CExoArrayList<CResRef> m_lstSounds;
@@ -54,8 +54,8 @@ public:
     unsigned long m_nIntervalVariation;
     float m_fMinDistance;
     float m_fMaxDistance;
-    int m_bContinuous;
-    int m_bRandomOrder;
+    BOOL m_bContinuous;
+    BOOL m_bRandomOrder;
 
 public:
 

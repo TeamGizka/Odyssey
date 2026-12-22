@@ -40,7 +40,7 @@ CSWMessage::CSWMessage()
 {
     m_pWriteBuffer = new unsigned char[DEFAULT_WRITE_BUFFER_SIZE];
     m_nWriteIndex = 0;
-    m_bWritingMessage = 0;
+    m_bWritingMessage = FALSE;
     m_pReadBuffer = NULL;
     m_nReadBufferSize = 0;
     m_nReadIndex = 0;
@@ -107,17 +107,17 @@ void* CSWMessage::ReadVOIDPtr(int nBytes)
     return pValue;
 }
 // PC 0x0053F030 GOG 0x0052B820 Xbox 0x000908E0
-int CSWMessage::MessageReadOverflow(int nBytes)
+BOOL CSWMessage::MessageReadOverflow(int nBytes)
 {
     return m_nReadIndex > m_nReadBufferSize;
 }
 // PC 0x0053F040 GOG 0x0052B830 Xbox 0x000908F0
-int CSWMessage::MessageReadUnderflow(int nBytes)
+BOOL CSWMessage::MessageReadUnderflow(int nBytes)
 {
     return m_nReadIndex < m_nReadBufferSize;
 }
 // PC 0x0053F050 GOG 0x0052B840 Xbox 0x00090900
-int CSWMessage::MessageMoreDataToRead()
+BOOL CSWMessage::MessageMoreDataToRead()
 {
     return m_nReadIndex < m_nReadBufferSize;
 }
@@ -156,7 +156,7 @@ int CSWCCMessageData::LoadData(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList lstList;
     CResStruct sElement;
-    int bSuccess;
+    BOOL bSuccess;
     unsigned long i;
 
     m_nType = pRes->ReadFieldBYTE(pStruct, "Type", bSuccess, 0);
@@ -309,15 +309,15 @@ void CSWMessage::WriteVOIDPtr(void* pValue, int nBytes)
     m_nTotalBytesWritten += nBytes;
 }
 // PC 0x0053F180 GOG 0x0052BA30 Xbox 0x00090AB0
-int CSWMessage::GetWriteMessage(unsigned char** ppBuffer, unsigned long* pnSize)
+BOOL CSWMessage::GetWriteMessage(unsigned char** ppBuffer, unsigned long* pnSize)
 {
-    int bRet = 1;
+    int bRet = TRUE;
     EXOXBOXASSERT(m_bWritingMessage);
-    m_bWritingMessage = 0;
+    m_bWritingMessage = FALSE;
     *pnSize = m_nWriteIndex;
 
     if (m_nWriteIndex == 0)
-        bRet = 0;
+        bRet = FALSE;
     if (bRet)
         *ppBuffer = m_pWriteBuffer;
     else
@@ -433,7 +433,7 @@ void CSWMessage::SetReadMessage(unsigned char* pBuffer, unsigned long nSize,
     }
 }
 // PC 0x0053F450 GOG 0x0052BCE0 Xbox 0x00090D70
-int CSWMessage::ReadBOOL()
+BOOL CSWMessage::ReadBOOL()
 {
     if (NWMESSAGE_BITSTREAM)
     {
@@ -445,7 +445,7 @@ int CSWMessage::ReadBOOL()
     if (m_nReadIndex + 4 > m_nReadBufferSize)
     {
         m_nReadIndex += 4;
-        return 0;
+        return FALSE;
     }
 
     bValue = m_pReadBuffer[m_nReadIndex];
@@ -732,7 +732,7 @@ void CSWMessage::CreateWriteMessage(unsigned long nMsgLen,
     m_nRecipient = nRecipient;
     EXOXBOXASSERT(m_bWritingMessage != 1);
     nMsgLen += 3;
-    m_bWritingMessage = 1;
+    m_bWritingMessage = TRUE;
     m_nWriteIndex = 3;
 
     if (m_nWriteBufferSize < nMsgLen)
@@ -892,7 +892,7 @@ void CSWMessage::WriteINT64(__int64 nValue, int nBits)
     m_nTotalBytesWritten += 8;
 }
 // PC 0x006EC0C0 GOG 0x0052BED0 Xbox 0x00090ED0
-void CSWMessage::WriteBOOL(int bValue)
+void CSWMessage::WriteBOOL(BOOL bValue)
 {
     if (NWMESSAGE_BITSTREAM)
     {

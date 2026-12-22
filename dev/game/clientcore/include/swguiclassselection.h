@@ -8,7 +8,7 @@ class CSWCCreature;
 class CSWGuiControl;
 #include "exobase.h"
 
-extern int g_bDo3DGUIs;
+extern BOOL g_bDo3DGUIs;
 
 #define CLASSSELECTION_TRANSITION_TIME 0.25f
 #define CLASSSELECTION_TRANSITION_IDLE -1.0f

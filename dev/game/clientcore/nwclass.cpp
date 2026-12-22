@@ -54,10 +54,10 @@ CSWClass::CSWClass()
     m_pArmorBonus = 0;
     m_nHitDie = 0;
     m_nNumSkills = 0;
-    m_bPlayerClass = 0;
+    m_bPlayerClass = FALSE;
     m_pFeats = 0;
     m_nNumFeats = 0;
-    m_bSpellCaster = 0;
+    m_bSpellCaster = FALSE;
     m_nPrimaryAbility = 0;
     m_nAlignRestrict = 0;
     m_nAlignRestrictType = 0;
@@ -177,8 +177,8 @@ void CSWClass::LoadAttackBonusTable(const CExoString& sTable)
 
     for (int i = 0; i < 60; i++)
     {
-        int bFound = p2DA->GetINTEntry(i, "BAB", &nValue);
-        m_aAttackBonus[i] = (bFound == 0) ? 0 : nValue;
+        BOOL bFound = p2DA->GetINTEntry(i, "BAB", &nValue);
+        m_aAttackBonus[i] = (bFound == FALSE) ? 0 : nValue;
     }
 
     delete p2DA;
@@ -331,8 +331,8 @@ void CSWClass::LoadSkillsTable(const CExoString& sTable)
         m_pSkills[i].m_nSkill = i;
         p2DA->GetINTEntry(i, sTable + "_Class", &nValue);
         m_pSkills[i].m_bClassSkill = nValue;
-        int bFound = p2DA->GetINTEntry(i, sTable + "_Reco", &nValue);
-        if (bFound != 0)
+        BOOL bFound = p2DA->GetINTEntry(i, sTable + "_Reco", &nValue);
+        if (bFound != FALSE)
         {
             m_pSkills[i].m_nRecommended = nValue;
         }
@@ -484,11 +484,11 @@ void CSWClass::LoadArmorClassTable(const CExoString& sTable)
     delete p2DA;
 }
 // PC 0x0060E330 GOG 0x0060E310 Xbox 0x000D0570
-int CSWClass::IsSkillClassSkill(unsigned short nSkill)
+BOOL CSWClass::IsSkillClassSkill(unsigned short nSkill)
 {
     if (nSkill >= g_pRules->m_nNumSkills)
     {
-        return 0;
+        return FALSE;
     }
     for (unsigned short i = 0; i < m_nNumSkills; i++)
     {
@@ -497,31 +497,31 @@ int CSWClass::IsSkillClassSkill(unsigned short nSkill)
             return m_pSkills[i].m_bClassSkill;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0060E390 GOG 0x0060E370 Xbox 0x000D05D0
-int CSWClass::IsSkillUseable(unsigned short nSkill)
+BOOL CSWClass::IsSkillUseable(unsigned short nSkill)
 {
     if (nSkill >= g_pRules->m_nNumSkills)
     {
-        return 0;
+        return FALSE;
     }
     CSWSkill* pSkill = &g_pRules->m_pSkills[nSkill];
     if (pSkill != 0)
     {
         if (pSkill->m_bAllClassesCanUse)
         {
-            return 1;
+            return TRUE;
         }
         for (unsigned short i = 0; i < m_nNumSkills; i++)
         {
             if (m_pSkills[i].m_nSkill == nSkill)
             {
-                return 1;
+                return TRUE;
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
@@ -567,7 +567,7 @@ unsigned char CSWClass::GetLevelFeatGranted(unsigned short nFeat)
     return -1;
 }
 // PC 0x0060E5A0 GOG 0x0060E580 Xbox 0x000D06A0
-int CSWClass::IsBonusFeat(unsigned short nFeat)
+BOOL CSWClass::IsBonusFeat(unsigned short nFeat)
 {
     for (unsigned short i = 0; i < m_nNumFeats; i++)
     {
@@ -576,10 +576,10 @@ int CSWClass::IsBonusFeat(unsigned short nFeat)
             return (m_pFeats[i].m_nList & CSWClassFeat::LIST_BONUS) != 0;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0060E5F0 GOG 0x0060E5D0 Xbox 0x000D06F0
-int CSWClass::IsNormalFeat(unsigned short nFeat)
+BOOL CSWClass::IsNormalFeat(unsigned short nFeat)
 {
     for (unsigned short i = 0; i < m_nNumFeats; i++)
     {
@@ -588,10 +588,10 @@ int CSWClass::IsNormalFeat(unsigned short nFeat)
             return m_pFeats[i].m_nList & CSWClassFeat::LIST_NORMAL;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0060E640 GOG 0x0060E620 Xbox 0x000D0740
-int CSWClass::IsGrantedFeat(unsigned short nFeat, unsigned char& nLevel)
+BOOL CSWClass::IsGrantedFeat(unsigned short nFeat, unsigned char& nLevel)
 {
     nLevel = -1;
     for (unsigned short i = 0; i < m_nNumFeats; i++)
@@ -600,16 +600,16 @@ int CSWClass::IsGrantedFeat(unsigned short nFeat, unsigned char& nLevel)
         {
             if (m_pFeats[i].m_nList != CSWClassFeat::LIST_GRANTED)
             {
-                return 0;
+                return FALSE;
             }
             nLevel = m_pFeats[i].m_nGrantedLevel;
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0060E6A0 GOG 0x0060E680 Xbox 0x000D07A0
-int CSWClass::IsPCGrantedFeat(unsigned short nFeat)
+BOOL CSWClass::IsPCGrantedFeat(unsigned short nFeat)
 {
     for (unsigned short i = 0; i < m_nNumFeats; i++)
     {
@@ -618,23 +618,23 @@ int CSWClass::IsPCGrantedFeat(unsigned short nFeat)
             return m_pFeats[i].m_nPCGrantedLevel == 1;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0060E700 GOG 0x0060E6E0 Xbox 0x000D0800
-int CSWClass::IsFeatUseable(unsigned short nFeat)
+BOOL CSWClass::IsFeatUseable(unsigned short nFeat)
 {
     if (g_pRules->GetFeat(nFeat) == 0)
     {
-        return 0;
+        return FALSE;
     }
     for (unsigned short i = 0; i < m_nNumFeats; i++)
     {
         if (m_pFeats[i].m_nFeat == nFeat)
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0060E760 GOG 0x0060E740 Xbox 0x000D0860
 int CSWClass::GetRecommendedFeat(int nIndex)
@@ -677,7 +677,7 @@ int CSWClass::GetRecommendedSkill(int nIndex)
     return nSkill;
 }
 // PC 0x0060E840 GOG 0x0060E820 Xbox 0x000D0940
-int CSWClass::IsJedi(int nClass)
+BOOL CSWClass::IsJedi(int nClass)
 {
     return nClass == CCLASS_JEDIGUARDIAN || nClass == CCLASS_JEDICONSULAR
         || nClass == CCLASS_JEDISENTINEL || nClass == CCLASS_SITHASSASSIN
@@ -687,7 +687,7 @@ int CSWClass::IsJedi(int nClass)
 }
 
 // Dead code: not in the PC executable
-int CSWClass::IsDroid(int nRace)
+BOOL CSWClass::IsDroid(int nRace)
 {
     return nRace == CCLASS_COMBATDROID || nRace == CCLASS_EXPERTDROID;
 }

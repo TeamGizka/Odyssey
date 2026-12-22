@@ -21,7 +21,7 @@ class CSWCJournalPendingUpdate
 {
 public:
     CExoString m_sTag;
-    int m_bActive;
+    BOOL m_bActive;
 };
 
 class CSWCSortedJournalArrayList
@@ -50,7 +50,7 @@ public:
     CExoArrayList<SJournalEntry> m_lstEntries;
     CExoArrayList<int> m_lstOrder;
     int m_nSortBy;
-    int m_bHasChanged;
+    BOOL m_bHasChanged;
 };
 
 class CSWCJournal
@@ -69,8 +69,8 @@ public:
     void SetJournalPicture(const CExoString& sTag, int nPicture);
     void ClearAll();
     void CallFullUpdateComplete();
-    int HasNewEntries();
-    void JournalUpdated(int bFromServer, int bActive,
+    BOOL HasNewEntries();
+    void JournalUpdated(BOOL bFromServer, BOOL bActive,
                         const CExoString& sMessage);
     CSWJournalEntry* GetActiveEntryAt(int nIndex);
     CSWJournalEntry* GetDoneEntryAt(int nIndex);
@@ -102,8 +102,8 @@ public:
     ~CSWCWorldJournal();
 
     void SortList();
-    int SortItemsByName(int nFirst, int nSecond, int bNoTie);
-    int SortItemsByDate(int nFirst, int nSecond, int bNoTie);
+    int SortItemsByName(int nFirst, int nSecond, BOOL bNoTie);
+    int SortItemsByDate(int nFirst, int nSecond, BOOL bNoTie);
     void DeleteEntryStrRef(unsigned long nId);
     void DeleteEntry(unsigned long nId);
     void DeleteAllEntries();

@@ -12,14 +12,14 @@ CSWCAnimBaseWield::CSWCAnimBaseWield()
     m_nRightItemId = CGameObjectArray::INVALIDOBJID;
     m_nLeftItemId = CGameObjectArray::INVALIDOBJID;
     m_nAnimationType = ANIMATION_TYPE_WIELD;
-    m_bWieldLimited = 0;
+    m_bWieldLimited = FALSE;
     m_resHiddenRight = "";
     m_resHiddenLeft = "";
     m_pHiddenRightModel = 0;
     m_pHiddenLeftModel = 0;
-    m_bItemsHidden = 0;
-    m_bHeadItemHidden = 0;
-    m_bTorchLit = 0;
+    m_bItemsHidden = FALSE;
+    m_bHeadItemHidden = FALSE;
+    m_bTorchLit = FALSE;
     m_pTorchSound = 0;
 }
 // PC 0x006F46C0 GOG 0x006F4460 Xbox 0x000C3360
@@ -57,7 +57,7 @@ CSWCAnimBaseWield::~CSWCAnimBaseWield()
     UnloadModel();
 }
 // PC 0x006F47F0 GOG 0x006F43A0 Xbox 0x000C32A0
-void CSWCAnimBaseWield::SetWieldLimited(int bLimited)
+void CSWCAnimBaseWield::SetWieldLimited(BOOL bLimited)
 {
     m_bWieldLimited = bLimited;
 }
@@ -160,8 +160,8 @@ Gob* CSWCAnimBaseWield::GetModel(unsigned char nSlot)
     return CSWCAnimBaseTW::GetModel(nSlot);
 }
 // PC 0x006F5340 GOG 0x006F4F60 Xbox 0x000C3DB0
-int CSWCAnimBaseWield::Wield(unsigned long nItemId, const CExoString& sAttach,
-                             unsigned char nHand, float fScale)
+BOOL CSWCAnimBaseWield::Wield(unsigned long nItemId, const CExoString& sAttach,
+                              unsigned char nHand, float fScale)
 {
     CSWCItem* pItem =
         g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(nItemId);
@@ -198,7 +198,7 @@ int CSWCAnimBaseWield::Wield(unsigned long nItemId, const CExoString& sAttach,
                 pRightItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_TORCH)
             {
                 pOldModel->PlayAnimation("unequip", 1.0f, 3, 0.0f);
-                m_bTorchLit = 0;
+                m_bTorchLit = FALSE;
             }
             CSWCItem* pDropped =
                 g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
@@ -212,7 +212,7 @@ int CSWCAnimBaseWield::Wield(unsigned long nItemId, const CExoString& sAttach,
         }
         if (pNewModel != 0)
         {
-            if (m_bWieldLimited == 0 ||
+            if (m_bWieldLimited == FALSE ||
                 g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
                     nItemId) != 0)
             {
@@ -226,7 +226,7 @@ int CSWCAnimBaseWield::Wield(unsigned long nItemId, const CExoString& sAttach,
                     pNewItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_TORCH)
                 {
                     pNewModel->PlayAnimation("equip", 1.0f, 3, 0.0f);
-                    m_bTorchLit = 1;
+                    m_bTorchLit = TRUE;
                 }
             }
         }
@@ -303,20 +303,20 @@ int CSWCAnimBaseWield::Wield(unsigned long nItemId, const CExoString& sAttach,
     }
     else
     {
-        return 0;
+        return FALSE;
     }
     RefreshHilite();
-    return 1;
+    return TRUE;
 }
 // PC 0x006F57D0 GOG 0x006F53C0 Xbox 0x000C4210
-int CSWCAnimBaseWield::LoadModel(const CResRef& sResRef, unsigned char nType)
+BOOL CSWCAnimBaseWield::LoadModel(const CResRef& sResRef, unsigned char nType)
 {
     if (CSWCAnimBaseTW::LoadModel(sResRef, nType) != 0)
     {
         ReAttachWieldedObjects();
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006F56D0 GOG 0x006F52F0 Xbox 0x000C4140
 void CSWCAnimBaseWield::ReAttachWieldedObjects()
@@ -346,11 +346,11 @@ Gob* CSWCAnimBaseWield::GetItemAurObject(unsigned long nItemId,
     return pItem->GetModel(nSlot, 1);
 }
 // PC 0x006F4AE0 GOG 0x006F4740 Xbox 0x000C3620
-int CSWCAnimBaseWield::ItemIsValid(unsigned long nItemId)
+BOOL CSWCAnimBaseWield::ItemIsValid(unsigned long nItemId)
 {
-    if (m_bWieldLimited == 0)
+    if (m_bWieldLimited == FALSE)
     {
-        return 1;
+        return TRUE;
     }
     return g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(nItemId) !=
            0;
@@ -433,12 +433,12 @@ void CSWCAnimBaseWield::HideWieldedItems(const CResRef& sRight,
         m_resHiddenLeft = sLeft;
     }
 
-    m_bItemsHidden = 1;
+    m_bItemsHidden = TRUE;
 }
 // PC 0x006F4D50 GOG 0x006F49B0 Xbox 0x000C3860
 void CSWCAnimBaseWield::ShowWieldedItems()
 {
-    if (m_bItemsHidden != 0)
+    if (m_bItemsHidden != FALSE)
     {
         if (m_pHiddenRightModel != 0)
         {
@@ -488,7 +488,7 @@ void CSWCAnimBaseWield::ShowWieldedItems()
         RefreshHilite();
         m_resHiddenRight = "";
         m_resHiddenLeft = "";
-        m_bItemsHidden = 0;
+        m_bItemsHidden = FALSE;
     }
 }
 // PC 0x006F4EB0 GOG 0x006F43F0
@@ -502,9 +502,9 @@ void CSWCAnimBaseWield::TurnOffShadows()
     CSWCAnimBase::TurnOffShadows();
 }
 // PC 0x006F4ED0 GOG 0x006F4B10 Xbox 0x000C39C0
-void CSWCAnimBaseWield::UpdateSound(int bPlaying)
+void CSWCAnimBaseWield::UpdateSound(BOOL bPlaying)
 {
-    if (bPlaying != 0 && m_bTorchLit != 0)
+    if (bPlaying != FALSE && m_bTorchLit != FALSE)
     {
         if (m_pTorchSound == 0)
         {

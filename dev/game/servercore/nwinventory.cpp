@@ -88,7 +88,7 @@ unsigned long CSWInventory::FindSlot(unsigned long nBaseItem)
     return nSlots & INVENTORY_SLOT_LEFTHAND2;
 }
 // PC 0x005ECFD0 GOG 0x005ECFB0 Xbox 0x0020E130
-int CSWInventory::GetItemInInventory(CSWSItem* pItem)
+BOOL CSWInventory::GetItemInInventory(CSWSItem* pItem)
 {
     unsigned long oidItem = OBJECT_INVALID;
 
@@ -101,11 +101,11 @@ int CSWInventory::GetItemInInventory(CSWSItem* pItem)
     {
         if (m_oidSlot[i] == oidItem)
         {
-            return 1;
+            return TRUE;
         }
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x005ED000 GOG 0x005ECFE0 Xbox 0x0020E160
 unsigned long CSWInventory::GetSlotFromItem(CSWSItem* pItem)

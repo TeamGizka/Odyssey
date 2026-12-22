@@ -38,7 +38,7 @@ CSWRace::CSWRace()
     m_nEnduranceAdjust = 0;
     m_pFirstLevelGrantedFeats = 0;
     m_nFavoredClass = -1;
-    m_bPlayerRace = 0;
+    m_bPlayerRace = FALSE;
 }
 // PC 0x00614D80 GOG 0x00614D60 Xbox 0x000CF0D0
 CSWRace::~CSWRace()
@@ -130,20 +130,20 @@ void CSWRace::LoadFeatsTable(const CExoString& sTable)
     delete p2DA;
 }
 // PC 0x00615170 GOG 0x00615150 Xbox 0x000CF1D0
-int CSWRace::IsFirstLevelGrantedFeat(unsigned short nFeat)
+BOOL CSWRace::IsFirstLevelGrantedFeat(unsigned short nFeat)
 {
     unsigned short* pFeats = m_pFirstLevelGrantedFeats;
     if (pFeats == 0)
     {
-        return 0;
+        return FALSE;
     }
     unsigned short nCount = m_nFirstLevelGrantedFeatCount;
     for (unsigned short i = 0; i < nCount; i++)
     {
         if (pFeats[i] == nFeat)
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }

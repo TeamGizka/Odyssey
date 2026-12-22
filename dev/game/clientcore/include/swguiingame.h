@@ -67,12 +67,12 @@ public:
     CSWGuiLabel m_lblBack3;
     CSWGuiButton m_btnChange3;
     CSWGuiLabel m_lblSecTitle;
-    int m_bCharacterChangeDisabled;
+    BOOL m_bCharacterChangeDisabled;
 #endif
     int m_nTopMenuOverrideCharacter;
     virtual void HandleInputEvent(int, int);
-    void SetActiveControlID(int nControl, int bActive);
-    void ShowChangeButtons(int bShow);
+    void SetActiveControlID(int nControl, BOOL bActive);
+    void ShowChangeButtons(BOOL bShow);
     void OnChangeCharacter(CSWGuiControl* pControl);
     enum
     {
@@ -224,7 +224,7 @@ public:
     static const int STATUS_ROW_HEIGHT = 37;
     CStatusSummary m_cStatusSummary;
     unsigned int m_bWasPaused : 1;
-    int m_bAlignmentShifted;
+    BOOL m_bAlignmentShifted;
 #ifdef _XBOX
     CSWGuiLabel m_lblA; CSWGuiLabel m_lblOk;
 #else
@@ -324,7 +324,7 @@ public:
 
     void CreatePowerList();
 
-    void UpdateDescriptionListBox(int bShow);
+    void UpdateDescriptionListBox(BOOL bShow);
     void SetDescription(unsigned long nStrRef);
     void SetDescription(const CExoString& sText);
     int DisplayPowers();
@@ -462,7 +462,7 @@ public:
     void OnControlExited(CSWGuiControl* pControl);
     void CreateItemEntry(CSWCCreature* pCreature, int& nItem,
                         CExoArrayList<CSWGuiControl*>& lControls,
-                        CSWSItem* pItem, int bSquadItem, int bEquipped);
+                        CSWSItem* pItem, BOOL bSquadItem, BOOL bEquipped);
     void CantEquip(CSWGuiControl* pControl);
     void NotUseable(CSWGuiControl* pControl);
     void NotUseableOnHawk(CSWGuiControl* pControl);
@@ -520,7 +520,7 @@ public:
         m_bEncouraged = 0;
     }
 
-    void SetEncouraged(int bEncouraged);
+    void SetEncouraged(BOOL bEncouraged);
 
     int m_nEntryIndex;
     unsigned long m_bEncouraged : 1;
@@ -595,7 +595,7 @@ public:
 };
 
 extern int g_nJournalSortType;
-extern int g_bOverrideJournalSortType;
+extern BOOL g_bOverrideJournalSortType;
 
 class CSWGuiControl;
 class CSWGuiManager;
@@ -654,7 +654,7 @@ public:
     virtual void HandleInputEvent(int nEvent, int nState);
     virtual void OnPanelAdded();
 
-    void SetText(unsigned long nStrRef, int bFading);
+    void SetText(unsigned long nStrRef, BOOL bFading);
     void UpdateScrolling(float fElapsed);
     void Initialize();
     void SetNextText();
@@ -672,8 +672,8 @@ public:
     float m_fFadeTime;
     int m_nPreviousInputClass;
     unsigned char m_nCurrentText;
-    int m_bFading;
-    int m_bFadeIn;
+    BOOL m_bFading;
+    BOOL m_bFadeIn;
     unsigned char m_nTextCount;
     float m_fScrollInterval;
     float m_fScrollPosition;
@@ -724,12 +724,12 @@ public:
 
     int CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature, int nSlot);
     void PopulateItemListBox();
-    void SetNextFilter(int bPrevious);
+    void SetNextFilter(BOOL bPrevious);
     void OnControlSelected(CSWGuiControl* pControl);
     void OnControlExited(CSWGuiControl* pControl);
     void OnControlEntered(CSWGuiControl* pControl);
     void CreateItemEntry(CSWCCreature* pCreature, CSWSItem* pItem, ItemListEntry* pEntry,
-                        int bSquadItem, int bEquipped);
+                        BOOL bSquadItem, BOOL bEquipped);
     void CantEquip(CSWGuiControl* pControl);
     void NotUseable(CSWGuiControl* pControl);
     void FullHealth(CSWGuiControl* pControl);

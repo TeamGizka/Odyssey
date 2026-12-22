@@ -68,7 +68,7 @@ CCombatInformation::~CCombatInformation()
     }
 }
 // PC 0x005D7F50 GOG 0x005D7FC0 Xbox 0x000A24C0
-int CCombatInformation::SaveData(CResGFF* pGFF, CResStruct* pStruct)
+BOOL CCombatInformation::SaveData(CResGFF* pGFF, CResStruct* pStruct)
 {
     CResGFF* pCombatGFF = pGFF;
     CResStruct cCombatStruct;
@@ -156,7 +156,7 @@ int CCombatInformation::SaveData(CResGFF* pGFF, CResStruct* pStruct)
                                    "VersusRace");
     }
 
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -368,7 +368,7 @@ void CSWRules::LoadClassInfo()
 #ifdef _XBOX
         int nDie;
 #endif
-        int bFound;
+        BOOL bFound;
         short nSkillPointBase;
 
         p2DA->GetINTEntry(i, "Name", &nStrRef);
@@ -518,7 +518,7 @@ void CSWRules::LoadRaceInfo()
         CExoString sFeatsTable;
         int nStrRef;
         int nValue;
-        int bFound;
+        BOOL bFound;
 
         p2DA->GetINTEntry(i, "Name", &nStrRef);
         m_pRaces[i].SetNameStrRef(nStrRef);
@@ -740,7 +740,7 @@ unsigned char CSWRules::GetMetaMagicLevelCost(unsigned char nMetaMagic)
 }
 
 // Dead code: not in the PC executable
-int CSWRules::IsFeatUseable(unsigned char nWisdom, unsigned short nFeat)
+BOOL CSWRules::IsFeatUseable(unsigned char nWisdom, unsigned short nFeat)
 {
     return nWisdom >= GetFeat(nFeat)->m_nMinWisdom;
 }
@@ -1049,17 +1049,17 @@ CCombatInformation::CCombatInformation()
     m_nDamageDie = 0;
 }
 // PC 0x005D9600 GOG 0x005D9670 Xbox 0x000A4B30
-int CCombatInformation::LoadData(CResGFF* pGFF, CResStruct* pStruct)
+BOOL CCombatInformation::LoadData(CResGFF* pGFF, CResStruct* pStruct)
 {
     CResStruct cCombatStruct;
     CResStruct cListElement;
-    int bSuccess;
+    BOOL bSuccess;
     CResList cList;
     int i;
 
     if (!pGFF->GetStructFromStruct(&cCombatStruct, pStruct, "CombatInfo"))
     {
-        return 0;
+        return FALSE;
     }
 
     m_nNumAttacks = pGFF->ReadFieldBYTE(&cCombatStruct, "NumAttacks", bSuccess,
@@ -1146,7 +1146,7 @@ int CCombatInformation::LoadData(CResGFF* pGFF, CResStruct* pStruct)
         }
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x005D9CB0 GOG 0x005D9D20
 CCombatInformation& CCombatInformation::operator=(CCombatInformation& cInfo)

@@ -15,14 +15,14 @@ CExoBase::CExoBase()
 #ifdef _XBOX
 int CExoBase::GetDirectoryList(CExoArrayList<CExoString>* pList,  // Xbox 0x001494D0
                                const CExoString& sPath,
-                               unsigned short nResType, int bDirectories, int nSortMode)
+                               unsigned short nResType, BOOL bDirectories, int nSortMode)
 {
     return m_pInternal->GetDirectoryList(pList, sPath, nResType, bDirectories, nSortMode);
 }
 #else
 void CExoBase::GetDirectoryList(CExoArrayList<CExoString>* pList,  // PC 0x00631F70 GOG 0x00631E60
                                 const CExoString& sPath,
-                                unsigned short nResType, int bDirectories, int nSortMode)
+                                unsigned short nResType, BOOL bDirectories, int nSortMode)
 {
     m_pInternal->GetDirectoryList(pList, sPath, nResType, bDirectories, nSortMode);
 }
@@ -36,7 +36,7 @@ int CExoBase::GetDirectorySize(const CExoString& sPath)
 // Dead code: not in the PC executable
 int CExoBase::GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList,
                                         const CExoString& sDir,
-                                        unsigned short nResType, int bSorted)
+                                        unsigned short nResType, BOOL bSorted)
 {
     return m_pInternal->GetAugmentedDirectoryList(pList, sDir, nResType,
                                                   bSorted);
@@ -67,7 +67,7 @@ void CExoBase::ShutDown()
 // Dead code: not in the PC executable
 void CExoBase::SpawnExternalApplication(const CExoString& sApplication,
                                         const CExoString& sCommandLine,
-                                        int bQuit)
+                                        BOOL bQuit)
 {
     m_pInternal->SpawnExternalApplication(sApplication, sCommandLine, bQuit);
 }
@@ -81,7 +81,7 @@ int CExoBase::WcsToMbs(char* sDest, const wchar_t* sSource,
 
 #ifndef _XBOX
 // Dead code: not in the PC executable
-int CExoBase::CheckForCD()
+BOOL CExoBase::CheckForCD()
 {
     return m_pInternal->CheckForCD();
 }

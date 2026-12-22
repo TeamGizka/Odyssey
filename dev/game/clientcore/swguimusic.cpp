@@ -28,7 +28,7 @@ void CSWGuiTitleMusic::OnPlayPicked(CSWGuiControl* pControl)
             m_lblTrackName.m_cText.m_cParams.SetText(
                 m_pSelectedSong->m_cText.m_cParams.m_sText);
         }
-        m_bPlaying = 1;
+        m_bPlaying = TRUE;
     }
 }
 // PC 0x0074C730 GOG 0x0074C570
@@ -70,7 +70,7 @@ void CSWGuiTitleMusic::OnNextPicked(CSWGuiControl* pControl)
     m_pStreamingSound->Play(cSong, m_nMusicResType, 0, 1, 0);
     m_lblTrackName.m_cText.m_cParams.SetText(
         m_pSelectedSong->m_cText.m_cParams.m_sText);
-    m_bPlaying = 1;
+    m_bPlaying = TRUE;
 }
 
 // PC 0x0074C200 GOG 0x0074C050
@@ -121,7 +121,7 @@ void CSWGuiTitleMusic::OnLoopPicked(CSWGuiControl* pControl)
 // PC 0x0074C330 GOG 0x0074C170
 void CSWGuiTitleMusic::StopMusic()
 {
-    m_bPlaying = 0;
+    m_bPlaying = FALSE;
     unsigned long nStartTime =
         (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
     m_pStreamingSound->FadeAndStop(500);
@@ -300,7 +300,7 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
     SetActiveControl(&m_lbMusic, 0);
     m_nMusicResType = 8;
     m_bLooping = 0;
-    m_bPlaying = 0;
+    m_bPlaying = FALSE;
     m_lblUnlocked.m_cText.m_cParams.SetStrRef(48556);
     m_lblTrackName.m_cText.m_cParams.SetText("");
     m_pStreamingSound = new CExoStreamingSoundSource();
@@ -441,7 +441,7 @@ void CSWGuiTitleMusic::SelectPreviousSong()
     SetSongWindow(nTop, nSelected);
 }
 // Xbox 0x0012C290
-void CSWGuiTitleMusic::SelectNextSong(int bNoRefresh)
+void CSWGuiTitleMusic::SelectNextSong(BOOL bNoRefresh)
 {
     int nSelected = m_nSelectedSong + 1;
     int nTop = m_nTopSong;
@@ -496,7 +496,7 @@ void CSWGuiTitleMusic::HandleInputEvent(int nEvent, int nState)
 // Xbox 0x0012C450
 void CSWGuiTitleMusic::OnNextPicked(CSWGuiControl* pControl)
 {
-    int bNoRefresh = 0;
+    int bNoRefresh = FALSE;
     if (m_lMusic.num >= 1 && pControl->m_bSelected)
     {
         if (!m_sCurrentSong.IsEmpty())

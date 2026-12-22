@@ -185,8 +185,8 @@ CSWGuiUpgradeSelection::CSWGuiUpgradeSelection(CSWGuiManager* pManager, unsigned
 #endif
     m_nFilter = 0;
     UpdateFilterButtons();
-    m_bDisableItemCreation = 0;
-    m_bDisableUpgrade = 0;
+    m_bDisableItemCreation = FALSE;
+    m_bDisableUpgrade = FALSE;
 }
 // PC 0x00723C90 GOG 0x007239A0 Xbox 0x0010CD30
 unsigned long CSWGuiUpgradeItemSelect::GetUpgradeItemId()
@@ -251,14 +251,14 @@ void CSWGuiUpgradeSelection::HandleInputEvent(int nEvent, int nState)
     {
         if (nEvent == GUIEVENT_CANCEL || nEvent == GUIEVENT_CANCEL_ALTERNATE)
         {
-            if (m_bDisableUpgrade == 0)
+            if (m_bDisableUpgrade == FALSE)
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             pInGame = (CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui();
             pInGame->HideUpgradeScreen();
         }
         else if (nEvent == GUIEVENT_TOGGLE_MODE)
         {
-            if (m_bDisableItemCreation == 0)
+            if (m_bDisableItemCreation == FALSE)
                 OnCreateItem();
         }
         else if (nEvent == GUIEVENT_RECOMMEND)
@@ -282,7 +282,7 @@ void CSWGuiUpgradeSelection::HandleInputEvent(int nEvent, int nState)
 #else
     if (nState != 0 && (nEvent == 40 || nEvent == 46))
     {
-        if (m_bDisableUpgrade == 0)
+        if (m_bDisableUpgrade == FALSE)
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         pInGame = (CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui();
         pInGame->HideUpgradeScreen();
@@ -295,7 +295,7 @@ void CSWGuiCreateMedicalItem::ShowBuyGUI()
 {
     CSWGuiListBox* pActiveList;
 
-    m_bBuyMode = 1;
+    m_bBuyMode = TRUE;
     pActiveList = &m_lbxStoreItems;
     m_lbxInventoryItems.SetEnabledFlag(0);
     pActiveList->m_bEnabled = 1;
@@ -418,7 +418,7 @@ CSWGuiUpgradeItemSelect::CSWGuiUpgradeItemSelect(CSWGuiManager* pManager)
 #endif
     m_nUpgradeType = 0;
     m_pPresetItem = 0;
-    m_bExitAfterUpgrade = 0;
+    m_bExitAfterUpgrade = FALSE;
 #ifndef _XBOX
     SetActiveControl(&m_lbItems, 0);
 #endif
@@ -530,7 +530,7 @@ void CSWGuiUpgradeSelection::OnItemSelected(CSWGuiControl* pControl)
                 int nType = pItem->GetUpgradableType(pTable);
                 m_pItemSelect->m_nUpgradeType = nType;
                 m_pItemSelect->m_pPresetItem = pItem;
-                m_pItemSelect->m_bExitAfterUpgrade = 0;
+                m_pItemSelect->m_bExitAfterUpgrade = FALSE;
                 m_pManager->AddPanel(m_pItemSelect, CSWGuiManager::PANEL_MODE_MODAL, 1);
             }
         }
@@ -653,7 +653,7 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x00730C60 GOG 0x00
     m_bItemListShown = 0;
     for (int j = 0; j < NUM_UPGRADE_SLOTS; j++)
         m_apItemEntries[j] = 0;
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         CSWGuiScene* pScene = &m_3dModel.m_cScene;
         GetAurScene(pScene)->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
@@ -865,7 +865,7 @@ void CSWGuiUpgradeItemSelect::HandleInputEvent(int nEvent, int nState)
 }
 // PC 0x007297E0 GOG 0x007294F0 Xbox 0x00113340
 CSWUpgradeItemEntry* CSWGuiUpgrade::CreateItemEntry(unsigned long oidItem, int nUpgradeIndex,
-                                                    int bDisabled)
+                                                    BOOL bDisabled)
 {
     int nWidth = m_lbItems.m_cItemExtent.m_nWidth -
                  2 * m_lbItems.m_nPadding;
@@ -1010,7 +1010,7 @@ void CSWGuiUpgradeItemSelect::OnUpgradableSelected(CSWGuiControl* pControl)
         m_pManager->AddPanel(m_pUpgradePanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
     }
 }
-void CSWGuiUpgrade::ShowItems(int bShow)  // PC 0x007242E0 GOG 0x00723FF0 Xbox 0x0010D120
+void CSWGuiUpgrade::ShowItems(BOOL bShow)  // PC 0x007242E0 GOG 0x00723FF0 Xbox 0x0010D120
 {
 
     if (bShow)
@@ -1069,7 +1069,7 @@ void CSWGuiUpgrade::ShowItems(int bShow)  // PC 0x007242E0 GOG 0x00723FF0 Xbox 0
     }
     else
     {
-        int bShowThreeSlots = 0;
+        BOOL bShowThreeSlots = FALSE;
         m_3dModel.SetShown(1);
         m_cSlotName.SetShown(1);
         m_cProperty.SetShown(1);
@@ -1086,7 +1086,7 @@ void CSWGuiUpgrade::ShowItems(int bShow)  // PC 0x007242E0 GOG 0x00723FF0 Xbox 0
         m_cLightsaberDescriptionBackground.SetShown(0);
 #endif
         if (m_nItemListMode >= ITEMLIST_BLASTER && m_nItemListMode <= ITEMLIST_ARMOR)
-            bShowThreeSlots = 1;
+            bShowThreeSlots = TRUE;
         for (int i = 0; i < 3; i++)
         {
             m_aUpgradeButtons3[i].SetShown(bShowThreeSlots);
@@ -1146,16 +1146,16 @@ void CSWGuiCreateItem::PopulateInventoryItemListBox()
     for (unsigned long i = 0; i < pRepository->GetNumItems(); i++)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
-        int bComponent = 0;
+        BOOL bComponent = FALSE;
         for (int nRow = 0; nRow < pTable->m_nNumRows; nRow++)
         {
             pTable->GetCExoStringEntry(nRow, "label", &sLabel);
             CExoString sTag;
             sTag = pItem->m_sTag.CStr();
             if (sTag == sLabel)
-                bComponent = 1;
+                bComponent = TRUE;
         }
-        if (pItem != 0 && pItem->m_bPlotObject == 0 && bComponent == 0 &&
+        if (pItem != 0 && pItem->m_bPlotObject == FALSE && bComponent == FALSE &&
             CheckBreakdownFilter(pItem, pCreature, 0))
         {
 #ifdef _XBOX
@@ -1170,7 +1170,7 @@ void CSWGuiCreateItem::PopulateInventoryItemListBox()
     }
 
 #ifdef _XBOX
-    if (m_bBuyMode == 0)
+    if (m_bBuyMode == FALSE)
     {
         UpdateItemSlots(m_nTopItem, m_nSelectedItem);
         if (m_lItemSlots.num <= 0)
@@ -1236,7 +1236,7 @@ void CSWGuiCreateItem::UpdateItemSlots(int nTopItem, int nSelectedItem)
     {
         m_aItemButtons[j].SetEnabledFlag(0);
     }
-    if (m_bBuyMode == 0 && m_lItemSlots.num > 0)
+    if (m_bBuyMode == FALSE && m_lItemSlots.num > 0)
     {
         SetActiveControl(&m_aItemButtons[nSelectedItem - nTopItem], 1);
     }
@@ -1247,7 +1247,7 @@ void CSWGuiCreateItem::UpdateItemSlots(int nTopItem, int nSelectedItem)
 // Xbox 0x00113840
 void CSWGuiCreateItem::OnBreakdownFilterPicked()
 {
-    if (m_bBuyMode == 0)
+    if (m_bBuyMode == FALSE)
     {
         int nFilter = m_nBreakdownFilter + 1;
         if (nFilter >= 5)
@@ -1262,7 +1262,7 @@ void CSWGuiCreateItem::OnBreakdownFilterPicked()
 #else
 void CSWGuiCreateItem::OnBreakdownFilterPicked(CSWGuiControl* pControl)
 {
-    if (m_bBuyMode == 0 && pControl != 0)
+    if (m_bBuyMode == FALSE && pControl != 0)
     {
         m_nBreakdownFilter = pControl->m_nIndex;
         UpdateBreakdownFilters();
@@ -1303,7 +1303,7 @@ void CSWGuiCreateItem::OnControlStoreAButton(CSWGuiControl* pControl)
     {
         if (pControl->m_nEvent != 0)
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-        if (static_cast<CSWGuiStoreItemEntry*>(pControl)->m_bSkillRequirementMet == 0)
+        if (static_cast<CSWGuiStoreItemEntry*>(pControl)->m_bSkillRequirementMet == FALSE)
         {
             CSWGuiMessageBox* pMessageBox =
                 g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
@@ -1654,7 +1654,7 @@ void CSWGuiCreateItem::SellItemCallback(CSWGuiControl* pControl)
 void CSWGuiCreateItem::ShowSellGUI()
 {
 #ifdef _XBOX
-    m_bBuyMode = 0;
+    m_bBuyMode = FALSE;
     m_lbxStoreItems.SetEnabledFlag(0);
     m_lblRelatedSkill.SetEnabledFlag(0);
     m_lblTitle.m_cText.m_cParams.SetStrRef(115425);
@@ -1676,7 +1676,7 @@ void CSWGuiCreateItem::ShowSellGUI()
 #else
     CSWGuiListBox* pActiveList;
 
-    m_bBuyMode = 0;
+    m_bBuyMode = FALSE;
     pActiveList = &m_lbxInventoryItems;
     pActiveList->m_bEnabled = 1;
     m_lbxStoreItems.SetEnabledFlag(0);
@@ -1791,7 +1791,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     if (fFactor >= 1.0f)
         fFactor = 1.0f;
     m_fRepairFactor = fFactor;
-    m_bAlternateList = 0;
+    m_bAlternateList = FALSE;
     m_nBreakdownFilter = 0;
     UpdateCreateFilters();
     UpdateBreakdownFilters();
@@ -1870,7 +1870,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     if (fFactor >= 1.0f)
         fFactor = 1.0f;
     m_fRepairFactor = fFactor;
-    m_bAlternateList = 0;
+    m_bAlternateList = FALSE;
 #ifndef _XBOX
     m_nBackground = 1;
 #endif
@@ -1911,7 +1911,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
 // PC 0x00724730 GOG 0x00724440 Xbox 0x0010D4B0
 void CSWGuiUpgrade::Draw(float fElapsed)
 {
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         Gob* pModel;
         if (m_nItemListMode == ITEMLIST_LIGHTSABER)
@@ -1955,7 +1955,7 @@ void CSWGuiUpgrade::GetArmorModelAndTextureResRef(
     {
         sModel = "";
     }
-    int bFound;
+    BOOL bFound;
     {
         CExoString sColumn(sTextureColumn);
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -2003,7 +2003,7 @@ void CSWGuiCreateMedicalItem::PopulateInventoryItemListBox()
     for (unsigned long i = 0; i < pRepository->GetNumItems(); i++)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
-        if (pItem != 0 && pItem->m_bPlotObject == 0)
+        if (pItem != 0 && pItem->m_bPlotObject == FALSE)
             nItems++;
     }
 
@@ -2015,7 +2015,7 @@ void CSWGuiCreateMedicalItem::PopulateInventoryItemListBox()
         for (unsigned long i = 0; i < pRepository->GetNumItems() && nResult == 0; i++)
         {
             CSWSItem* pItem = pRepository->ItemListGetItem(i);
-            int bChemical = 0;
+            BOOL bChemical = FALSE;
             for (int nRow = 0; nRow < pTable->m_nNumRows; nRow++)
             {
                 pTable->GetCExoStringEntry(nRow, "label", &sLabel);
@@ -2023,15 +2023,15 @@ void CSWGuiCreateMedicalItem::PopulateInventoryItemListBox()
                 sTag = pItem->m_sTag.CStr();
                 if (sTag == sLabel)
                 {
-                    bChemical = 1;
+                    bChemical = TRUE;
                     int nGroup = 0;
                     pTable->GetINTEntry(nRow, "group", &nGroup);
                     if (nGroup == 5)
-                        bChemical = 0;
+                        bChemical = FALSE;
                     break;
                 }
             }
-            if (pItem != 0 && pItem->m_bPlotObject == 0)
+            if (pItem != 0 && pItem->m_bPlotObject == FALSE)
             {
                 int nItemPanelSort = pItem->GetBaseItem()->m_nStorePanelSort;
                 if (nItemPanelSort == nPanelSort)
@@ -2081,7 +2081,7 @@ void CSWGuiCreateMedicalItem::OnControlStoreAButton(CSWGuiControl* pControl)
     {
         if (pControl->m_nEvent != 0)
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-        if (static_cast<CSWGuiStoreItemEntry*>(pControl)->m_bSkillRequirementMet == 0)
+        if (static_cast<CSWGuiStoreItemEntry*>(pControl)->m_bSkillRequirementMet == FALSE)
         {
             CSWGuiMessageBox* pMessageBox =
                 g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
@@ -2286,7 +2286,7 @@ void CSWGuiCreateMedicalItem::SellItem(CSWSItem* pItem)
 // PC 0x00724A40 GOG 0x00724750 Xbox 0x0010D820
 void CSWGuiUpgrade::Update3DView()
 {
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         CSWGui3DSceneView* pView = &m_3dModel;
         if (m_nItemListMode == ITEMLIST_LIGHTSABER)
@@ -2434,7 +2434,7 @@ void CSWGuiUpgrade::OnDisabledSelected(CSWGuiControl* pControl)
 // Xbox 0x0011B8D0
 void CSWGuiCreateItem::OnCreateFilterPicked()
 {
-    if (m_bBuyMode != 0)
+    if (m_bBuyMode != FALSE)
     {
         int nFilter = m_nCreateFilter + 1;
         if (nFilter >= 5)
@@ -2447,7 +2447,7 @@ void CSWGuiCreateItem::OnCreateFilterPicked()
 #else
 void CSWGuiCreateItem::OnCreateFilterPicked(CSWGuiControl* pControl)
 {
-    if (m_bBuyMode != 0 && pControl != 0)
+    if (m_bBuyMode != FALSE && pControl != 0)
     {
         m_nCreateFilter = pControl->m_nIndex;
         UpdateCreateFilters();
@@ -2476,7 +2476,7 @@ void CSWGuiCreateMedicalItem::ShowSellGUI()
 {
     CSWGuiListBox* pActiveList;
 
-    m_bBuyMode = 0;
+    m_bBuyMode = FALSE;
     pActiveList = &m_lbxInventoryItems;
     pActiveList->m_bEnabled = 1;
     m_lbxStoreItems.m_bEnabled = 0;
@@ -2768,7 +2768,7 @@ void CSWGuiUpgradeItemSelect::OnPanelAdded()
 }
 // PC 0x007256B0 GOG 0x007253C0 Xbox 0x0010E0D0
 void CSWUpgradeItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
-                                     CSWGuiBorder& cHilite, int nWidth, int bSlotEntry)
+                                     CSWGuiBorder& cHilite, int nWidth, BOOL bSlotEntry)
 {
     m_cText.m_cParams = cText.m_cParams;
     CSWGuiBorderParams* pParams = &m_cBorder.m_cParams;
@@ -2837,7 +2837,7 @@ void CSWGuiSwoopUpgrade::OnControlEntered(CSWGuiControl* pControl)
     }
 }
 // PC 0x00725940 GOG 0x00725650 Xbox 0x0010E360
-void CSWUpgradeItemEntry::SetItem(unsigned long oidItem, int bShowItemSuffix,
+void CSWUpgradeItemEntry::SetItem(unsigned long oidItem, BOOL bShowItemSuffix,
                                   unsigned long nItemId, unsigned long nItemProperty)
 {
 
@@ -3115,7 +3115,7 @@ void CSWGuiCreateItem::PopulateStoreItemListBox()
     for (int i = pRepository->GetNumItems() - 1; i != -1; i--)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
-        if (pItem != 0 && pItem->m_bPlotObject == 0)
+        if (pItem != 0 && pItem->m_bPlotObject == FALSE)
         {
             CExoString sTag(pItem->m_sTag.CStr());
             CreateItemEntry(nEntryIndex, lControls, pItem->GetId(), 0, sTag);
@@ -3159,7 +3159,7 @@ void CSWGuiCreateItem::PopulateStore()
 int CSWGuiCreateItem::CheckBreakdownFilter(CSWSItem* pItem,
                                            CSWSCreature* pCreature, int nSlot)
 {
-    int bResult = 0;
+    int bResult = FALSE;
 
     if (pItem == 0 || pCreature == 0)
         return 0;
@@ -3167,7 +3167,7 @@ int CSWGuiCreateItem::CheckBreakdownFilter(CSWSItem* pItem,
     switch (m_nBreakdownFilter)
     {
     case 0:
-        bResult = 1;
+        bResult = TRUE;
         break;
     case 1:
         if (pItem->GetBaseItem() != 0)
@@ -3192,19 +3192,19 @@ int CSWGuiCreateItem::CheckBreakdownFilter(CSWSItem* pItem,
                                                                   0xFF) &&
 #endif
                 pCreature->CanUseItem(pItem, 0, 1))
-                bResult = 1;
+                bResult = TRUE;
             else
-                bResult = 0;
+                bResult = FALSE;
         }
         break;
     case 4:
-        bResult = 1;
+        bResult = TRUE;
         if (pItem->GetBaseItem() != 0)
         {
             if (pItem->GetBaseItem()->m_nItemType == 24)
-                bResult = 0;
+                bResult = FALSE;
             if (pItem->GetBaseItem()->m_nEquipableSlots != 0)
-                bResult = 0;
+                bResult = FALSE;
         }
         if (pCreature->GetClientCreature() != 0)
         {
@@ -3215,15 +3215,15 @@ int CSWGuiCreateItem::CheckBreakdownFilter(CSWSItem* pItem,
                                                                   0xFF) &&
 #endif
                 pCreature->CanUseItem(pItem, 0, 1))
-                bResult = 0;
+                bResult = FALSE;
         }
         break;
     default:
-        bResult = 0;
+        bResult = FALSE;
         break;
     }
     if (pItem->GetCost() == 0)
-        bResult = 0;
+        bResult = FALSE;
     return bResult;
 }
 // PC 0x007333E0 GOG 0x007330F0 Xbox 0x0011C540
@@ -3231,7 +3231,7 @@ void CSWGuiCreateItem::OnPanelAdded()
 {
     if (g_pAppManager->m_pServerExoApp->GetPartyTable()->m_nItemComponent < 0)
         g_pAppManager->m_pServerExoApp->GetPartyTable()->m_nItemComponent = 0;
-    if (m_pUpgradeSelection != 0 && m_pUpgradeSelection->m_bDisableUpgrade != 0)
+    if (m_pUpgradeSelection != 0 && m_pUpgradeSelection->m_bDisableUpgrade != FALSE)
 #ifdef _XBOX
         m_lblCancel.m_cText.m_cParams.SetStrRef(1582);
     else
@@ -3455,7 +3455,7 @@ void CSWGuiCreateItem::InitializeStoreType()
 // PC 0x0072EF70 GOG 0x0072EC80
 void CSWGuiCreateItem::OnAcceptPicked(CSWGuiControl* pControl)
 {
-    if (m_bBuyMode != 0)
+    if (m_bBuyMode != FALSE)
     {
         CSWGuiControl* pSelected = m_lbxStoreItems.GetSelectedControl();
         if (pSelected != 0)
@@ -3475,7 +3475,7 @@ void CSWGuiCreateItem::OnAcceptPicked(CSWGuiControl* pControl)
 #ifdef _XBOX
 void CSWGuiCreateItem::CloseCreateItem()
 {
-    if (m_pUpgradeSelection != 0 && m_pUpgradeSelection->m_bDisableUpgrade != 0)
+    if (m_pUpgradeSelection != 0 && m_pUpgradeSelection->m_bDisableUpgrade != FALSE)
     {
         m_pUpgradeSelection->HandleInputEvent(GUIEVENT_CANCEL, 1);
     }
@@ -3483,7 +3483,7 @@ void CSWGuiCreateItem::CloseCreateItem()
 #else
 void CSWGuiCreateItem::CloseCreateItem(CSWGuiControl* pControl)
 {
-    if (m_pUpgradeSelection != 0 && m_pUpgradeSelection->m_bDisableUpgrade != 0)
+    if (m_pUpgradeSelection != 0 && m_pUpgradeSelection->m_bDisableUpgrade != FALSE)
     {
         m_pUpgradeSelection->HandleInputEvent(GUIEVENT_CANCEL, 1);
     }
@@ -3619,7 +3619,7 @@ void CSWGuiUpgradeSelection::PopulateItemList()
     CSWSPlayer* pPlayer = pServer->GetPlayerList()->GetHead()->AsSWSPlayer();
     unsigned long oidPC = pPlayer->m_oidPCObject;
     CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidPC);
-    if (pCreature->m_bPlayerCreated != 0)
+    if (pCreature->m_bPlayerCreated != FALSE)
     {
         GetPlayerItems(pCreature, aItems, pTable);
         for (unsigned int i = 0; i < CSWPartyTable::MAX_NPCS; i++)
@@ -3828,12 +3828,12 @@ void CSWGuiUpgradeItemSelect::FinishUpgrading()
         unsigned long oidCreature = m_pUpgradeItem->m_nItemId;
         CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidCreature);
         pCreature->SetCombatState(1, 2, 0);
-        int bCanEquip = 1;
+        BOOL bCanEquip = TRUE;
         if (!pCreature->CanEquipItem(pItem, &nSlot, 0, 0, 0))
         {
             pServer->GetPartyTable()->GetPartyItems()->AddItem(&pItem, 1, 0, 0);
             m_pUpgradeItem->SetItem(pItem->m_nId, 0, OBJECT_INVALID, 0);
-            bCanEquip = 0;
+            bCanEquip = FALSE;
         }
         if (m_bDualWield)
         {
@@ -3893,7 +3893,7 @@ void CSWGuiUpgradeItemSelect::FinishUpgrading()
     {
         pServer->GetPartyTable()->GetPartyItems()->AddItem(&pItem, 1, 0, 0);
     }
-    if (m_pPresetItem != 0 && m_bExitAfterUpgrade != 0)
+    if (m_pPresetItem != 0 && m_bExitAfterUpgrade != FALSE)
     {
         SetToBeRemoved(0);
         m_pManager->PopModalPanel();
@@ -4340,7 +4340,7 @@ int CSWGuiCreateItem::CreateItemEntry(int& nEntries,
                         (CSWGuiHandler)&CSWGuiCreateItem::OnControlEntered);
 #endif
     }
-    if (bInventory == 0)
+    if (bInventory == FALSE)
     {
         C2DA* pTable;
         if (m_sCreateTable.IsEmpty())
@@ -4388,7 +4388,7 @@ int CSWGuiCreateItem::CreateItemEntry(int& nEntries,
                 pEntry->SetColors(CGuiInGame::DISABLED_TEXT, CGuiInGame::DISABLED_TEXT,
                                   CGuiInGame::COLOR_NEW_HIGHLIGHT,
                                   CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                pEntry->m_bSkillRequirementMet = 0;
+                pEntry->m_bSkillRequirementMet = FALSE;
             }
             else
             {
@@ -4396,7 +4396,7 @@ int CSWGuiCreateItem::CreateItemEntry(int& nEntries,
                                   CGuiInGame::COLOR_UPGRADE_TEXT,
                                   CGuiInGame::COLOR_UPGRADE_TEXT,
                                   CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                pEntry->m_bSkillRequirementMet = 1;
+                pEntry->m_bSkillRequirementMet = TRUE;
             }
         }
         else
@@ -4617,7 +4617,7 @@ void CSWGuiCreateItem::ShowBuyGUI()
 #ifdef _XBOX
     CSWGuiListBox* pActiveList;
 
-    m_bBuyMode = 1;
+    m_bBuyMode = TRUE;
     pActiveList = &m_lbxStoreItems;
     pActiveList->m_bEnabled = 1;
     m_lblRelatedSkill.SetEnabledFlag(1);
@@ -4642,7 +4642,7 @@ void CSWGuiCreateItem::ShowBuyGUI()
 #else
     CSWGuiListBox* pActiveList;
 
-    m_bBuyMode = 1;
+    m_bBuyMode = TRUE;
     pActiveList = &m_lbxStoreItems;
     CSWGuiListBox* pInactiveList = &m_lbxInventoryItems;
     pInactiveList->m_bEnabled = 0;
@@ -4745,7 +4745,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     if (fFactor >= 1.0f)
         fFactor = 1.0f;
     m_fRepairFactor = fFactor;
-    m_bAlternateList = 0;
+    m_bAlternateList = FALSE;
     m_nCreateFilter = 0;
     UpdateCreateFilters();
 #else
@@ -4820,7 +4820,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     if (fFactor >= 1.0f)
         fFactor = 1.0f;
     m_fRepairFactor = fFactor;
-    m_bAlternateList = 0;
+    m_bAlternateList = FALSE;
 
     for (int i = 0; i < 4; i++)
     {
@@ -4850,7 +4850,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
 // PC 0x0072F8A0 GOG 0x0072F5B0
 void CSWGuiCreateMedicalItem::OnAcceptPicked(CSWGuiControl* pControl)
 {
-    if (m_bBuyMode != 0)
+    if (m_bBuyMode != FALSE)
     {
         CSWGuiControl* pSelected = m_lbxStoreItems.GetSelectedControl();
         if (pSelected != 0)
@@ -5456,7 +5456,7 @@ void CSWGuiCreateMedicalItem::PopulateStoreItemListBox()
     for (int i = pRepository->GetNumItems() - 1; i != -1; i--)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
-        if (pItem != 0 && pItem->m_bPlotObject == 0)
+        if (pItem != 0 && pItem->m_bPlotObject == FALSE)
         {
             CExoString sTag(pItem->m_sTag.CStr());
             CreateItemEntry(nEntryIndex, lControls, pItem->GetId(), 0, sTag);
@@ -5595,7 +5595,7 @@ int CSWGuiCreateMedicalItem::CreateItemEntry(int& nEntries,
         pNewEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                         (CSWGuiHandler)&CSWGuiCreateMedicalItem::OnControlEntered);
     }
-    if (bInventory == 0)
+    if (bInventory == FALSE)
     {
         C2DA* pTable = g_pRules->Get2DArrays()->m_pChemicalCreate;
 
@@ -5628,7 +5628,7 @@ int CSWGuiCreateMedicalItem::CreateItemEntry(int& nEntries,
                 pEntry->SetColors(CGuiInGame::DISABLED_TEXT, CGuiInGame::DISABLED_TEXT,
                                   CGuiInGame::COLOR_NEW_HIGHLIGHT,
                                   CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                pEntry->m_bSkillRequirementMet = 0;
+                pEntry->m_bSkillRequirementMet = FALSE;
             }
             else
             {
@@ -5636,7 +5636,7 @@ int CSWGuiCreateMedicalItem::CreateItemEntry(int& nEntries,
                                   CGuiInGame::COLOR_UPGRADE_TEXT,
                                   CGuiInGame::COLOR_UPGRADE_TEXT,
                                   CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                pEntry->m_bSkillRequirementMet = 1;
+                pEntry->m_bSkillRequirementMet = TRUE;
             }
         }
 
@@ -5745,7 +5745,7 @@ CSWGuiSwoopUpgrade::CSWGuiSwoopUpgrade(CSWGuiManager* pManager)
         m_apItemEntries[j] = 0;
         m_anUpgradeRows[j] = 0;
     }
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         CSWGuiScene* pScene = &m_3dModel.m_cScene;
         GetAurScene(pScene)->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
@@ -5984,7 +5984,7 @@ void CSWGuiUpgradeSelection::OnPanelAdded()
         int nType = pItem->GetUpgradableType(pTable);
         m_pItemSelect->m_nUpgradeType = nType;
         m_pItemSelect->m_pPresetItem = pItem;
-        m_pItemSelect->m_bExitAfterUpgrade = 1;
+        m_pItemSelect->m_bExitAfterUpgrade = TRUE;
         m_pManager->AddPanel(m_pItemSelect, CSWGuiManager::PANEL_MODE_MODAL, 1);
     }
     else
@@ -6034,7 +6034,7 @@ void CSWGuiUpgradeSelection::NextFilter()
 // Xbox 0x0011BC00
 void CSWGuiCreateMedicalItem::OnCreateFilterPicked()
 {
-    if (m_bBuyMode != 0)
+    if (m_bBuyMode != FALSE)
     {
         int nFilter = m_nCreateFilter + 1;
         if (nFilter >= 4)
@@ -6047,7 +6047,7 @@ void CSWGuiCreateMedicalItem::OnCreateFilterPicked()
 #else
 void CSWGuiCreateMedicalItem::OnCreateFilterPicked(CSWGuiControl* pControl)
 {
-    if (m_bBuyMode != 0 && pControl != 0)
+    if (m_bBuyMode != FALSE && pControl != 0)
     {
         m_nCreateFilter = pControl->m_nIndex;
         UpdateCreateFilters();

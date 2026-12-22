@@ -51,12 +51,12 @@ CSWCVisualEffectOnObject::CSWCVisualEffectOnObject()
     m_anVisualEffect[0] = 0;
     m_anVisualEffect[1] = 0;
     m_anVisualEffect[2] = 0;
-    m_bVisualEffectShown = 0;
+    m_bVisualEffectShown = FALSE;
     m_nVisualEffect = 0;
-    m_bSelfIlluminationPulseDone = 0;
-    m_bAlphaDone = 0;
-    m_bFOVDone = 0;
-    m_bCessationDone = 0;
+    m_bSelfIlluminationPulseDone = FALSE;
+    m_bAlphaDone = FALSE;
+    m_bFOVDone = FALSE;
+    m_bCessationDone = FALSE;
     m_anAttachedModelFadeTime[0] = 0;
     m_anAttachedModelFadeTime[1] = 0;
     m_anAttachedModelFadeTime[2] = 0;
@@ -64,30 +64,30 @@ CSWCVisualEffectOnObject::CSWCVisualEffectOnObject()
     m_nVisualEffectState = 0;
     m_nAlphaState = ALPHA_FADING_OUT;
     m_pEffectModel = 0;
-    m_bVisualEffectStopped = 0;
-    m_bVisualEffectDone = 0;
+    m_bVisualEffectStopped = FALSE;
+    m_bVisualEffectDone = FALSE;
     m_vSelfIlluminationPulseStart = Vector(0.0f, 0.0f, 0.0f);
     m_vSelfIlluminationPulseEnd = Vector(0.0f, 0.0f, 0.0f);
     m_vSelfIlluminationPulseCurrent = Vector(0.0f, 0.0f, 0.0f);
     m_fAlpha = 1.0f;
     m_fAlphaTarget = 0.0f;
-    m_bLightSourceDynamic = 0;
+    m_bLightSourceDynamic = FALSE;
     m_nEffectType = 0;
     m_HardCodedEffectClass = 0;
-    m_bLightSourceShadows = 0;
-    m_bLightSourceApplied = 0;
+    m_bLightSourceShadows = FALSE;
+    m_bLightSourceApplied = FALSE;
     m_fSavedFOV = 0.0f;
     m_fSavedCameraDistance = 0.0f;
     m_pSoundSource = 0;
-    m_bRumblePerformed = 0;
-    m_bHardCodedEffectApplied = 0;
+    m_bRumblePerformed = FALSE;
+    m_bHardCodedEffectApplied = FALSE;
     m_bAttachToHead = 0;
 }
 // PC 0x00700A20 GOG 0x00700400 Xbox 0x000D0BF0
-int CSWCVisualEffectOnObject::IsDone()
+BOOL CSWCVisualEffectOnObject::IsDone()
 {
-    return m_bSelfIlluminationPulseDone != 0 && m_bAlphaDone != 0 &&
-           m_bFOVDone != 0 && m_bVisualEffectDone != 0 &&
+    return m_bSelfIlluminationPulseDone != FALSE && m_bAlphaDone != FALSE &&
+           m_bFOVDone != FALSE && m_bVisualEffectDone != FALSE &&
            m_nVisualEffectState == 0;
 }
 // PC 0x00700A60 GOG 0x00700440 Xbox 0x000D12D0
@@ -163,7 +163,7 @@ int CSWCVisualEffectOnObject::GetHardCodedImpactLength(
     return 1000;
 }
 // PC 0x00700C20 GOG 0x00700600 Xbox 0x000D0D10
-int CSWCVisualEffectOnObject::LoadBeam(unsigned short nVisualEffect)
+BOOL CSWCVisualEffectOnObject::LoadBeam(unsigned short nVisualEffect)
 {
     CExoString sModel;
     nVisualEffect -= VFX_BEAM_BEGIN;
@@ -221,14 +221,14 @@ int CSWCVisualEffectOnObject::LoadBeam(unsigned short nVisualEffect)
     m_pEffectModel = NewCAurObject((char*)sModel.CStr(), "fxbeam", 0, 0);
     if (m_pEffectModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     static_cast<Gob*>(m_pEffectModel)->SetLightPriority(Gob::LIGHT_PRIORITY_VISUAL_EFFECT);
     static_cast<Gob*>(m_pEffectModel)->DisableFog();
-    return 1;
+    return TRUE;
 }
 // PC 0x00700DB0 GOG 0x00700790 Xbox 0x000D0E60
-int CSWCVisualEffectOnObject::LoadSpellVisual(unsigned short nVisualEffect)
+BOOL CSWCVisualEffectOnObject::LoadSpellVisual(unsigned short nVisualEffect)
 {
     nVisualEffect -= VFX_SPELL_VISUAL_BEGIN;
     switch (nVisualEffect)
@@ -241,7 +241,7 @@ int CSWCVisualEffectOnObject::LoadSpellVisual(unsigned short nVisualEffect)
         m_pEffectModel = NewCAurObject("v_fresist_imp", "fxresist", 0, 0);
         break;
     default:
-        return 0;
+        return FALSE;
     }
     return m_pEffectModel != 0;
 }
@@ -385,11 +385,11 @@ char CSWCVisualEffectOnObject::GetHardCodedEffectClass(
 }
 
 // Dead code: not in the PC executable
-void CSWCVisualEffectOnObject::EnableHardCodedEffectShadow(int bEnable)
+void CSWCVisualEffectOnObject::EnableHardCodedEffectShadow(BOOL bEnable)
 {
     if (m_pEffectModel != 0)
     {
-        m_bLightSourceDynamic = bEnable != 0;
+        m_bLightSourceDynamic = bEnable != FALSE;
     }
 }
 // PC 0x00700FB0 GOG 0x00700C20 Xbox 0x000D13B0
@@ -397,7 +397,7 @@ void CSWCVisualEffectOnObject::DetachVisualEffect()
 {
     int i;
 
-    m_bLightSourceApplied = 0;
+    m_bLightSourceApplied = FALSE;
     for (i = 0; i < 3; i++)
     {
         if (m_apAttachedModels[i] != 0)
@@ -775,7 +775,7 @@ void CSWCVisualEffectOnObject::AttachVFXModelToTargetModel(
     }
 }
 // PC 0x00701B50 GOG 0x00701870 Xbox 0x000D1EB0
-int CSWCVisualEffectOnObject::LoadVisualEffect(
+BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
     unsigned short nEffect, int bImpactOnly, unsigned long oidObject,
     unsigned long oidCreator, unsigned long oidTarget,
     unsigned char nSourceHook, unsigned char nTargetHook, Vector vOffset)
@@ -793,7 +793,7 @@ int CSWCVisualEffectOnObject::LoadVisualEffect(
     CSWCObject* pTarget = GetTargetCSWCObject();
     if (pTarget == 0)
     {
-        return 0;
+        return FALSE;
     }
     CSWCObject* pSource = GetSourceCSWCObject();
     CExoString sRow(nEffect);
@@ -816,7 +816,7 @@ int CSWCVisualEffectOnObject::LoadVisualEffect(
         if (g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->m_bHighQualityPersistentVFX == 0)
         {
-            int bEntryFound;
+            BOOL bEntryFound;
             {
                 CExoString sColumn("LowQuality");
                 CTwoDimArrays* p2DArrays = g_pRules->Get2DArrays();
@@ -831,7 +831,7 @@ int CSWCVisualEffectOnObject::LoadVisualEffect(
         if (g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->m_nGoreLevel < CClientOptions::GORE_LEVEL_FULL)
         {
-            int bEntryFound;
+            BOOL bEntryFound;
             {
                 CExoString sColumn("LowViolence");
                 CTwoDimArrays* p2DArrays = g_pRules->Get2DArrays();
@@ -856,7 +856,7 @@ int CSWCVisualEffectOnObject::LoadVisualEffect(
         if (g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->m_bHighQualityPersistentVFX == 0)
         {
-            int bEntryFound;
+            BOOL bEntryFound;
             {
                 CExoString sColumn("LowQuality");
                 CTwoDimArrays* p2DArrays = g_pRules->Get2DArrays();
@@ -872,7 +872,7 @@ int CSWCVisualEffectOnObject::LoadVisualEffect(
                 ->m_nGoreLevel < CClientOptions::GORE_LEVEL_FULL)
         {
             CExoString sLowViolence;
-            int bEntryFound;
+            BOOL bEntryFound;
             {
                 CExoString sColumn("LowViolence");
                 CTwoDimArrays* p2DArrays = g_pRules->Get2DArrays();
@@ -940,7 +940,7 @@ int CSWCVisualEffectOnObject::LoadVisualEffect(
         if (g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->m_bHighQualityPersistentVFX == 0)
         {
-            int bEntryFound;
+            BOOL bEntryFound;
             {
                 CExoString sColumn("LowQuality");
                 CTwoDimArrays* p2DArrays = g_pRules->Get2DArrays();
@@ -956,7 +956,7 @@ int CSWCVisualEffectOnObject::LoadVisualEffect(
                 ->m_nGoreLevel < CClientOptions::GORE_LEVEL_FULL)
         {
             CExoString sLowViolence;
-            int bEntryFound;
+            BOOL bEntryFound;
             {
                 CExoString sColumn("LowViolence");
                 CTwoDimArrays* p2DArrays = g_pRules->Get2DArrays();
@@ -1001,9 +1001,9 @@ int CSWCVisualEffectOnObject::LoadVisualEffect(
     int nProgfxImpact;
     int nProgfxDuration;
     int nProgfxCessation;
-    int bProgfxImpact;
-    int bProgfxDuration;
-    int bProgfxCessation;
+    BOOL bProgfxImpact;
+    BOOL bProgfxDuration;
+    BOOL bProgfxCessation;
     if (sImpRootNode.GetLength() == 0)
     {
         {
@@ -1027,9 +1027,9 @@ int CSWCVisualEffectOnObject::LoadVisualEffect(
     }
     else
     {
-        bProgfxImpact = 0;
-        bProgfxDuration = 0;
-        bProgfxCessation = 0;
+        bProgfxImpact = FALSE;
+        bProgfxDuration = FALSE;
+        bProgfxCessation = FALSE;
     }
 
     CSWCPlaceable* pSourcePlaceable;
@@ -1136,16 +1136,16 @@ int CSWCVisualEffectOnObject::LoadVisualEffect(
     }
 
     m_vOffset = vOffset;
-    m_bSelfIlluminationPulseDone = 1;
-    m_bAlphaDone = 1;
-    m_bFOVDone = 1;
+    m_bSelfIlluminationPulseDone = TRUE;
+    m_bAlphaDone = TRUE;
+    m_bFOVDone = TRUE;
     m_anVisualEffect[0] = VFX_NONE;
     m_anVisualEffect[1] = VFX_NONE;
     m_anVisualEffect[2] = VFX_NONE;
-    m_bPlayDurationAnimation = bImpactOnly == 0;
+    m_bPlayDurationAnimation = bImpactOnly == FALSE;
     if (bProgfxImpact)
         m_anVisualEffect[0] = nProgfxImpact;
-    if (bImpactOnly == 0)
+    if (bImpactOnly == FALSE)
     {
         if (bProgfxDuration)
             m_anVisualEffect[1] = nProgfxDuration;
@@ -1158,7 +1158,7 @@ int CSWCVisualEffectOnObject::LoadVisualEffect(
             (char*)sImpRootNode.CStr(), "fxground", 0, 0);
         if (m_apAttachedModels[0] != 0)
         {
-            m_bSelfIlluminationPulseDone = 0;
+            m_bSelfIlluminationPulseDone = FALSE;
             static_cast<Gob*>(m_apAttachedModels[0])->SetLightPriority(
                 Gob::LIGHT_PRIORITY_VISUAL_EFFECT);
             static_cast<Gob*>(m_apAttachedModels[0])->DisableFog();
@@ -1170,7 +1170,7 @@ int CSWCVisualEffectOnObject::LoadVisualEffect(
             (char*)sImpImpactNode.CStr(), "fximpact", 0, 0);
         if (m_apAttachedModels[1] != 0)
         {
-            m_bAlphaDone = 0;
+            m_bAlphaDone = FALSE;
             static_cast<Gob*>(m_apAttachedModels[1])->SetLightPriority(
                 Gob::LIGHT_PRIORITY_VISUAL_EFFECT);
             static_cast<Gob*>(m_apAttachedModels[1])->DisableFog();
@@ -1182,7 +1182,7 @@ int CSWCVisualEffectOnObject::LoadVisualEffect(
             (char*)sImpHeadconNode.CStr(), "fxhead", 0, 0);
         if (m_apAttachedModels[2] != 0)
         {
-            m_bFOVDone = 0;
+            m_bFOVDone = FALSE;
             static_cast<Gob*>(m_apAttachedModels[2])->SetLightPriority(
                 Gob::LIGHT_PRIORITY_VISUAL_EFFECT);
             static_cast<Gob*>(m_apAttachedModels[2])->DisableFog();
@@ -1197,9 +1197,9 @@ int CSWCVisualEffectOnObject::LoadVisualEffect(
     {
         m_nHardCodedEffectTime = CESSATION_ONLY_IMPACT_TIME;
     }
-    m_bVisualEffectStopped = 1;
-    m_bRumblePerformed = 0;
-    return 1;
+    m_bVisualEffectStopped = TRUE;
+    m_bRumblePerformed = FALSE;
+    return TRUE;
 }
 
 // PC 0x00702DE0 GOG 0x00700BA0 Xbox 0x000D1250
@@ -1420,19 +1420,19 @@ void CSWCVisualEffectOnObject::ApplyTextureReplace(unsigned short nVisualEffect)
     {
     case 10:
         sTexture = "vdu_tex_stone";
-        pObject->m_bStoneTexture = 1;
+        pObject->m_bStoneTexture = TRUE;
         break;
     case 20:
         sTexture = "vdu_tex_grstone";
-        pObject->m_bStoneTexture = 1;
+        pObject->m_bStoneTexture = TRUE;
         break;
     case 30:
         sTexture = "vdu_tex_bark";
-        pObject->m_bBarkTexture = 1;
+        pObject->m_bBarkTexture = TRUE;
         break;
     case 40:
         sTexture = "vdu_tex_shade";
-        pObject->m_bShadeTexture = 1;
+        pObject->m_bShadeTexture = TRUE;
         break;
     default:
         return;
@@ -1513,14 +1513,14 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
     }
 
     nVisualEffect -= VFX_LIGHT_SOURCE_BEGIN;
-    int bDynamic = 1;
+    BOOL bDynamic = TRUE;
     m_nEffectType = LIGHT_SOURCE_TYPE_NORMAL;
     switch (nVisualEffect)
     {
         case LIGHT_SOURCE_WHITE_5M:
         case LIGHT_SOURCE_WHITE_5M + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "White_5m";
-            bDynamic = 0;
+            bDynamic = FALSE;
             break;
         case LIGHT_SOURCE_WHITE_10M:
         case LIGHT_SOURCE_WHITE_10M + LIGHT_SOURCE_REVERSE_BEGIN:
@@ -1537,7 +1537,7 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
         case LIGHT_SOURCE_BLUE_5M:
         case LIGHT_SOURCE_BLUE_5M + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "Blue_5m";
-            bDynamic = 0;
+            bDynamic = FALSE;
             break;
         case LIGHT_SOURCE_BLUE_10M:
         case LIGHT_SOURCE_BLUE_10M + LIGHT_SOURCE_REVERSE_BEGIN:
@@ -1554,7 +1554,7 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
         case LIGHT_SOURCE_YELLOW_5M:
         case LIGHT_SOURCE_YELLOW_5M + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "Yello_5m";
-            bDynamic = 0;
+            bDynamic = FALSE;
             break;
         case LIGHT_SOURCE_YELLOW_10M:
         case LIGHT_SOURCE_YELLOW_10M + LIGHT_SOURCE_REVERSE_BEGIN:
@@ -1571,7 +1571,7 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
         case LIGHT_SOURCE_RED_5M:
         case LIGHT_SOURCE_RED_5M + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "Red_5m";
-            bDynamic = 0;
+            bDynamic = FALSE;
             break;
         case LIGHT_SOURCE_RED_10M:
         case LIGHT_SOURCE_RED_10M + LIGHT_SOURCE_REVERSE_BEGIN:
@@ -1588,7 +1588,7 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
         case LIGHT_SOURCE_ORANGE_5M:
         case LIGHT_SOURCE_ORANGE_5M + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "Orng_5m";
-            bDynamic = 0;
+            bDynamic = FALSE;
             break;
         case LIGHT_SOURCE_ORANGE_10M:
         case LIGHT_SOURCE_ORANGE_10M + LIGHT_SOURCE_REVERSE_BEGIN:
@@ -1605,7 +1605,7 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
         case LIGHT_SOURCE_PURPLE_5M:
         case LIGHT_SOURCE_PURPLE_5M + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "Purp_5m";
-            bDynamic = 0;
+            bDynamic = FALSE;
             break;
         case LIGHT_SOURCE_PURPLE_10M:
         case LIGHT_SOURCE_PURPLE_10M + LIGHT_SOURCE_REVERSE_BEGIN:
@@ -1622,7 +1622,7 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
         case LIGHT_SOURCE_GREEN_5M:
         case LIGHT_SOURCE_GREEN_5M + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "Gren_5m";
-            bDynamic = 0;
+            bDynamic = FALSE;
             break;
         case LIGHT_SOURCE_GREEN_10M:
         case LIGHT_SOURCE_GREEN_10M + LIGHT_SOURCE_REVERSE_BEGIN:
@@ -1639,37 +1639,37 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
         case LIGHT_SOURCE_DARKVISION:
         case LIGHT_SOURCE_DARKVISION + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "Dark_Vision";
-            bDynamic = 0;
+            bDynamic = FALSE;
             m_nEffectType = LIGHT_SOURCE_TYPE_DARKVISION;
-            m_bLightSourceShadows = 1;
+            m_bLightSourceShadows = TRUE;
             break;
         case LIGHT_SOURCE_BLINDVISION:
         case LIGHT_SOURCE_BLINDVISION + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "Blind_Vision";
-            bDynamic = 0;
+            bDynamic = FALSE;
             m_nEffectType = LIGHT_SOURCE_TYPE_BLINDVISION;
-            m_bLightSourceShadows = 1;
+            m_bLightSourceShadows = TRUE;
             break;
         case LIGHT_SOURCE_LOWLIGHTVISION:
         case LIGHT_SOURCE_LOWLIGHTVISION + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "Low_Light_Vision";
-            bDynamic = 0;
+            bDynamic = FALSE;
             m_nEffectType = LIGHT_SOURCE_TYPE_LOWLIGHTVISION;
-            m_bLightSourceShadows = 1;
+            m_bLightSourceShadows = TRUE;
             break;
         case LIGHT_SOURCE_ULTRAVISION:
         case LIGHT_SOURCE_ULTRAVISION + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "Ultra_Vision";
-            bDynamic = 0;
+            bDynamic = FALSE;
             m_nEffectType = LIGHT_SOURCE_TYPE_ULTRAVISION;
-            m_bLightSourceShadows = 0;
+            m_bLightSourceShadows = FALSE;
             break;
         case LIGHT_SOURCE_DARKNESS:
         case LIGHT_SOURCE_DARKNESS + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "darkness";
-            bDynamic = 0;
+            bDynamic = FALSE;
             m_nEffectType = LIGHT_SOURCE_TYPE_DARKNESS;
-            m_bLightSourceShadows = 1;
+            m_bLightSourceShadows = TRUE;
             break;
         case LIGHT_SOURCE_BLINDNESS:
             if (g_pAppManager->GetClientExoApp() != 0 &&
@@ -1681,9 +1681,9 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
                         m_oidTargetObject) != 0)
                 {
                     sAnimation = "Blind_Vision";
-                    bDynamic = 0;
+                    bDynamic = FALSE;
                     m_nEffectType = LIGHT_SOURCE_TYPE_BLINDNESS;
-                    m_bLightSourceShadows = 0;
+                    m_bLightSourceShadows = FALSE;
                 }
                 CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
                 if (pModule != 0 && pModule->m_pInfo != 0)
@@ -1707,7 +1707,7 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
         Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f);
     if (m_pEffectModel != 0)
     {
-        m_bLightSourceDynamic = bDynamic != 0;
+        m_bLightSourceDynamic = bDynamic != FALSE;
     }
 
     CSWCCreature* pCreature = pTarget->AsSWCCreature();
@@ -1893,7 +1893,7 @@ void CSWCVisualEffectOnObject::ApplyFOV(unsigned short nVisualEffect)
                     CSWCameraOnAStick* pOnAStick =
                         static_cast<CSWCameraOnAStick*>(pBehavior);
                     m_fSavedCameraDistance = pOnAStick->m_fDistance;
-                    pOnAStick->m_bKeepFramingOnViewAngle = 1;
+                    pOnAStick->m_bKeepFramingOnViewAngle = TRUE;
                 }
                 if (pBehavior->GetType() == AUR_BEHAVIOR_CAMERA_FREELOOK)
                 {
@@ -1965,17 +1965,17 @@ void CSWCVisualEffectOnObject::RemoveTextureReplace(
     CSWCObject* pObject = GetTargetCSWCObject();
     if (pObject != 0)
     {
-        if (pObject->m_bStoneTexture == 1)
+        if (pObject->m_bStoneTexture == TRUE)
         {
-            pObject->m_bStoneTexture = 0;
+            pObject->m_bStoneTexture = FALSE;
         }
-        if (pObject->m_bBarkTexture == 1)
+        if (pObject->m_bBarkTexture == TRUE)
         {
-            pObject->m_bBarkTexture = 0;
+            pObject->m_bBarkTexture = FALSE;
         }
-        if (pObject->m_bShadeTexture == 1)
+        if (pObject->m_bShadeTexture == TRUE)
         {
-            pObject->m_bShadeTexture = 0;
+            pObject->m_bShadeTexture = FALSE;
         }
         pObject->RestoreTexture();
         CSWCCreature* pCreature = pObject->AsSWCCreature();
@@ -2014,7 +2014,7 @@ void CSWCVisualEffectOnObject::RemoveLightSource(unsigned short nVisualEffect)
     {
         pGameObject = GetTargetCSWCObject();
         nVisualEffect -= 300;
-        if (m_bLightSourceApplied != 0 && pGameObject != 0)
+        if (m_bLightSourceApplied != FALSE && pGameObject != 0)
         {
             pCreature = pGameObject->AsSWCCreature();
             if (pCreature != 0 &&
@@ -2087,7 +2087,7 @@ void CSWCVisualEffectOnObject::RemoveSelfIlluminationPulse(
 }
 // PC 0x00704D50 GOG 0x00704C40 Xbox 0x000D4CE0
 void CSWCVisualEffectOnObject::RemoveFOV(unsigned short nVisualEffect,
-                                         int bForce)
+                                         BOOL bForce)
 {
     CSWCCreature* pPlayerCreature =
         g_pAppManager->m_pClientExoApp->GetPlayerCreature();
@@ -2096,7 +2096,7 @@ void CSWCVisualEffectOnObject::RemoveFOV(unsigned short nVisualEffect,
     {
         return;
     }
-    if (bForce == 0 && pPlayerCreature->m_nId != pObject->m_nId)
+    if (bForce == FALSE && pPlayerCreature->m_nId != pObject->m_nId)
     {
         return;
     }
@@ -2119,7 +2119,7 @@ void CSWCVisualEffectOnObject::RemoveFOV(unsigned short nVisualEffect,
                     CSWCameraOnAStick* pOnAStick =
                         static_cast<CSWCameraOnAStick*>(pBehavior);
                     pOnAStick->m_fDistance = m_fSavedCameraDistance;
-                    pOnAStick->m_bKeepFramingOnViewAngle = 0;
+                    pOnAStick->m_bKeepFramingOnViewAngle = FALSE;
                 }
                 if (pBehavior->GetType() == AUR_BEHAVIOR_CAMERA_FREELOOK)
                 {
@@ -2275,23 +2275,23 @@ void CSWCVisualEffectOnObject::UpdateFOV(
     }
 }
 // PC 0x00705350 GOG 0x00705240 Xbox 0x000D5300
-int CSWCVisualEffectOnObject::LoadLightSource(unsigned short nVisualEffect)
+BOOL CSWCVisualEffectOnObject::LoadLightSource(unsigned short nVisualEffect)
 {
     if (GetTargetCSWCObject() == 0)
     {
-        return 0;
+        return FALSE;
     }
     m_pEffectModel = NewCAurObject("fx_light_clr", "fx_light", 0, 0);
     if (m_pEffectModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     static_cast<Gob*>(m_pEffectModel)->SetLightPriority(Gob::LIGHT_PRIORITY_VISUAL_EFFECT);
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
-int CSWCVisualEffectOnObject::LoadAlpha(unsigned short nVisualEffect)
+BOOL CSWCVisualEffectOnObject::LoadAlpha(unsigned short nVisualEffect)
 {
     unsigned short nAlphaEffect = nVisualEffect - VFX_ALPHA_BEGIN;
     switch (nAlphaEffect)
@@ -2302,7 +2302,7 @@ int CSWCVisualEffectOnObject::LoadAlpha(unsigned short nVisualEffect)
         m_fAlphaTarget = 0.5f;
         break;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x007053B0 GOG 0x007052A0 Xbox 0x000D5360
 void CSWCVisualEffectOnObject::ReAttachVisualEffect()
@@ -2326,7 +2326,7 @@ void CSWCVisualEffectOnObject::ReAttachVisualEffect()
     {
         return;
     }
-    m_bLightSourceApplied = 1;
+    m_bLightSourceApplied = TRUE;
     CSWCPlaceable* pPlaceable = pObject->AsSWCPlaceable();
     CSWCDoor* pDoor = pObject->AsSWCDoor();
 
@@ -2644,12 +2644,12 @@ void CSWCVisualEffectOnObject::RemoveHardCodedVisualEffect(
         {
             RemoveDistortion(nVisualEffect);
         }
-        m_bHardCodedEffectApplied = 0;
+        m_bHardCodedEffectApplied = FALSE;
     }
 }
 
 // PC 0x00705D60 GOG 0x00705B70 Xbox 0x000D5BC0
-int CSWCVisualEffectOnObject::LoadHardCodedVisualEffect(
+BOOL CSWCVisualEffectOnObject::LoadHardCodedVisualEffect(
     unsigned short nVisualEffect)
 {
     if (nVisualEffect >= VFX_LIGHT_SOURCE_BEGIN &&
@@ -2685,7 +2685,7 @@ int CSWCVisualEffectOnObject::LoadHardCodedVisualEffect(
     {
         return LoadModelAttachment(nVisualEffect);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x00705DF0 GOG 0x007061E0 Xbox 0x000D6140
 void CSWCVisualEffectOnObject::HideVisualEffect()
@@ -2693,7 +2693,7 @@ void CSWCVisualEffectOnObject::HideVisualEffect()
     int i;
     unsigned short nVisualEffect;
 
-    if (m_bVisualEffectShown != 0)
+    if (m_bVisualEffectShown != FALSE)
     {
         for (i = 0; i < 3; i++)
         {
@@ -2733,8 +2733,8 @@ void CSWCVisualEffectOnObject::HideVisualEffect()
                 RemoveHardCodedVisualEffect(nVisualEffect);
             }
         }
-        m_bVisualEffectShown = 0;
-        m_bLightSourceApplied = 0;
+        m_bVisualEffectShown = FALSE;
+        m_bLightSourceApplied = FALSE;
     }
 }
 // PC 0x00705EB0 GOG 0x00706C40 Xbox 0x000D6B20
@@ -2822,7 +2822,7 @@ void CSWCVisualEffectOnObject::ApplyHardCodedVisualEffect(
         else if (nVisualEffect < VFX_DISTORTION_END)
             ApplyDistortion(nVisualEffect);
 
-        m_bHardCodedEffectApplied = 1;
+        m_bHardCodedEffectApplied = TRUE;
     }
 }
 // PC 0x00706160 GOG 0x00705C00 Xbox 0x000D5C60
@@ -2849,10 +2849,10 @@ void CSWCVisualEffectOnObject::UpdateMotionBlur(unsigned long nTimeElapsed)
         CSWCObject* pTargetObject = GetTargetCSWCObject();
         if (pTargetObject != 0)
         {
-            int bRemove = 0;
+            BOOL bRemove = FALSE;
             if (pTargetObject->m_nId != pPlayerCreature->m_nId)
             {
-                bRemove = 1;
+                bRemove = TRUE;
             }
             CSWCCreature* pTargetCreature = pTargetObject->AsSWCCreature();
             CSWSCreature* pServerCreature;
@@ -2878,23 +2878,23 @@ void CSWCVisualEffectOnObject::UpdateMotionBlur(unsigned long nTimeElapsed)
     }
 }
 // PC 0x00706280 GOG 0x00705D20 Xbox 0x000D5D80
-int CSWCVisualEffectOnObject::ShowVisualEffect(int bForce)
+BOOL CSWCVisualEffectOnObject::ShowVisualEffect(BOOL bForce)
 {
     if (!bForce && m_bVisualEffectShown)
     {
-        return 1;
+        return TRUE;
     }
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetClientExoApp()->GetGameObjectArray();
     CGameObject* pGameObject;
     if (pObjectArray == 0)
     {
-        return 0;
+        return FALSE;
     }
     if (pObjectArray->GetGameObject(m_oidTargetObject, &pGameObject) !=
         CGameObjectArray::SUCCESS)
     {
-        return 0;
+        return FALSE;
     }
     CSWCObject* pObject = pGameObject->AsSWCObject();
     CAurObject* pTargetModel =
@@ -2983,8 +2983,8 @@ int CSWCVisualEffectOnObject::ShowVisualEffect(int bForce)
         static_cast<Gob*>(m_pEffectModel)->AttachToObject(
             pTargetModel, (char*)sAttachNode.CStr(), Gob::ATTACH_NORMAL);
     }
-    m_bVisualEffectShown = 1;
-    m_bLightSourceApplied = 1;
+    m_bVisualEffectShown = TRUE;
+    m_bLightSourceApplied = TRUE;
     unsigned short nVisualEffect;
     if (m_nVisualEffectState == VISUAL_EFFECT_IMPACT)
     {
@@ -3010,12 +3010,12 @@ int CSWCVisualEffectOnObject::ShowVisualEffect(int bForce)
             ApplyHardCodedVisualEffect(nVisualEffect);
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x00706740 GOG 0x007062A0 Xbox 0x000D6200
 void CSWCVisualEffectOnObject::StartVisualEffect()
 {
-    int bDone = 1;
+    int bDone = TRUE;
     float fTime;
     float fLength;
 
@@ -3028,7 +3028,7 @@ void CSWCVisualEffectOnObject::StartVisualEffect()
         m_anAttachedModelAnimationTime[i] = 0;
         if (m_apAttachedModels[i] != 0)
         {
-            bDone = 0;
+            bDone = FALSE;
             if (static_cast<Gob*>(m_apAttachedModels[i])->PlayAnimation(
                     "impact", 1.0f, 1, 0.0f))
             {
@@ -3059,7 +3059,7 @@ void CSWCVisualEffectOnObject::StartVisualEffect()
         m_nVisualEffectState = VISUAL_EFFECT_IMPACT;
         m_HardCodedEffectClass = GetHardCodedEffectClass(m_anVisualEffect[0]);
         m_nHardCodedEffectTime = GetHardCodedImpactLength(m_anVisualEffect[0]);
-        bDone = 0;
+        bDone = FALSE;
     }
     else if (m_anVisualEffect[1] != VFX_NONE)
     {
@@ -3068,7 +3068,7 @@ void CSWCVisualEffectOnObject::StartVisualEffect()
         ApplyHardCodedVisualEffect(m_anVisualEffect[1]);
         m_nVisualEffectState = VISUAL_EFFECT_DURATION;
         m_HardCodedEffectClass = GetHardCodedEffectClass(m_anVisualEffect[1]);
-        bDone = 0;
+        bDone = FALSE;
     }
     else if (m_anVisualEffect[2] != VFX_NONE)
     {
@@ -3078,7 +3078,7 @@ void CSWCVisualEffectOnObject::StartVisualEffect()
         m_nVisualEffectState = VISUAL_EFFECT_CESSATION;
         m_HardCodedEffectClass = GetHardCodedEffectClass(m_anVisualEffect[2]);
         m_nHardCodedEffectTime = GetHardCodedCessationLength(m_anVisualEffect[2]);
-        bDone = 0;
+        bDone = FALSE;
     }
     if (m_nEffectType == 0)
     {
@@ -3162,31 +3162,31 @@ void CSWCVisualEffectOnObject::StartVisualEffect()
             m_pSoundSource->Play();
         }
     }
-    m_bVisualEffectStopped = 0;
+    m_bVisualEffectStopped = FALSE;
     if (bDone)
     {
-        m_bVisualEffectDone = 1;
+        m_bVisualEffectDone = TRUE;
     }
     if (!m_bRumblePerformed)
     {
         DoVFXRumble();
-        m_bRumblePerformed = 1;
+        m_bRumblePerformed = TRUE;
     }
 }
 // PC 0x00706D10 GOG 0x00706870 Xbox 0x000D6790
-void CSWCVisualEffectOnObject::StopVisualEffect(int bDone)
+void CSWCVisualEffectOnObject::StopVisualEffect(BOOL bDone)
 {
     if (m_bVisualEffectStopped)
     {
         m_bVisualEffectDone = bDone;
         return;
     }
-    m_bVisualEffectStopped = 1;
+    m_bVisualEffectStopped = TRUE;
     m_bVisualEffectDone = bDone;
 
     float fTime;
     float fLength;
-    int bCessationAnimation = 0;
+    BOOL bCessationAnimation = FALSE;
     for (int i = 0; i < 3; ++i)
     {
         m_anAttachedModelAnimationTime[i] = 0;
@@ -3201,17 +3201,17 @@ void CSWCVisualEffectOnObject::StopVisualEffect(int bDone)
                 m_anAttachedModelAnimationTime[i] = fLength * 1000.0f;
                 m_anAttachedModelFadeTime[0] =
                     ATTACHED_MODEL_FADE_TIME + (unsigned long)(fLength * 1000.0f);
-                bCessationAnimation = 1;
+                bCessationAnimation = TRUE;
             }
             else
             {
-                m_bSelfIlluminationPulseDone = 1;
+                m_bSelfIlluminationPulseDone = TRUE;
             }
         }
     }
     if (bDone && !bCessationAnimation)
     {
-        m_bCessationDone = 1;
+        m_bCessationDone = TRUE;
     }
 
     if (m_nVisualEffectState == VISUAL_EFFECT_DURATION)
@@ -3332,7 +3332,7 @@ void CSWCVisualEffectOnObject::Update(unsigned long nTimeElapsed)
                 if (!m_bPlayDurationAnimation)
                 {
                     m_nVisualEffectState = 0;
-                    m_bVisualEffectDone = 1;
+                    m_bVisualEffectDone = TRUE;
                 }
                 else if (!m_bVisualEffectDone)
                 {
@@ -3397,8 +3397,8 @@ void CSWCVisualEffectOnObject::Update(unsigned long nTimeElapsed)
                     if (!m_bPlayDurationAnimation)
                     {
                         SetEffectDone(m_apAttachedModels[i]);
-                        m_bCessationDone = 1;
-                        m_bVisualEffectDone = 1;
+                        m_bCessationDone = TRUE;
+                        m_bVisualEffectDone = TRUE;
                     }
                     else
                     {
@@ -3410,8 +3410,8 @@ void CSWCVisualEffectOnObject::Update(unsigned long nTimeElapsed)
                 else if (m_anAttachedModelAnimationState[i] == VISUAL_EFFECT_CESSATION)
                 {
                     SetEffectDone(m_apAttachedModels[i]);
-                    m_bCessationDone = 1;
-                    m_bVisualEffectDone = 1;
+                    m_bCessationDone = TRUE;
+                    m_bVisualEffectDone = TRUE;
                 }
             }
         }
@@ -3425,21 +3425,21 @@ void CSWCVisualEffectOnObject::Update(unsigned long nTimeElapsed)
         if (!m_bSelfIlluminationPulseDone)
         {
             if (m_anAttachedModelFadeTime[0] <= nTimeElapsed)
-                m_bSelfIlluminationPulseDone = 1;
+                m_bSelfIlluminationPulseDone = TRUE;
             else
                 m_anAttachedModelFadeTime[0] -= nTimeElapsed;
         }
         if (!m_bAlphaDone)
         {
             if (m_anAttachedModelFadeTime[1] <= nTimeElapsed)
-                m_bAlphaDone = 1;
+                m_bAlphaDone = TRUE;
             else
                 m_anAttachedModelFadeTime[1] -= nTimeElapsed;
         }
         if (!m_bFOVDone)
         {
             if (m_anAttachedModelFadeTime[2] <= nTimeElapsed)
-                m_bFOVDone = 1;
+                m_bFOVDone = TRUE;
             else
                 m_anAttachedModelFadeTime[2] -= nTimeElapsed;
         }

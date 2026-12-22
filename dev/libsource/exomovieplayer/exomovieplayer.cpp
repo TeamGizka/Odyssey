@@ -23,7 +23,7 @@ int CExoMoviePlayer::Initialize(void* pParam)  // PC 0x006955A0 GOG 0x00695350
     return 0;
 }
 // PC 0x0077F960 GOG 0x0077F780
-int CExoMoviePlayer::CancelMovie(int nResult, int bForce)
+int CExoMoviePlayer::CancelMovie(int nResult, BOOL bForce)
 {
     return m_pInternal->CancelMovie(nResult, bForce);
 }
@@ -46,7 +46,7 @@ void CExoMoviePlayer::ShowFadePanel()  // Xbox 0x0033A6B0
     m_pInternal->ShowFadePanel();
 }
 
-void CExoMoviePlayer::HideFadePanel(int bWait)  // Xbox 0x0033A6C0
+void CExoMoviePlayer::HideFadePanel(BOOL bWait)  // Xbox 0x0033A6C0
 {
     m_pInternal->HideFadePanel(bWait);
 }

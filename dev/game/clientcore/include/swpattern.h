@@ -12,7 +12,7 @@ public:
     CSWRumbleMotorData();
 
     ~CSWRumbleMotorData();
-    float GetMagnitude(float fTime, int bLoop);
+    float GetMagnitude(float fTime, BOOL bLoop);
 
     float GetSampleTime(int nSample)
     {
@@ -41,12 +41,12 @@ class CSWRumblePattern
 public:
     CSWRumbleMotorData m_LeftMotor;
     CSWRumbleMotorData m_RightMotor;
-    int m_bLoop;
+    BOOL m_bLoop;
 
     CSWRumblePattern();
 
-    int GetMagnitudes(float fTime, float& fLeftMagnitude,
-                      float& fRightMagnitude);
+    BOOL GetMagnitudes(float fTime, float& fLeftMagnitude,
+                       float& fRightMagnitude);
 #ifdef _XBOX
     void LoadPattern(int nRow, class C2DA* p2DA);
 #endif

@@ -32,7 +32,7 @@ int CLYT::UnloadLayout()
     if (nResult != 0)
     {
         nResult = m_pRes->Release();
-        m_bLayoutLoaded = 0;
+        m_bLayoutLoaded = FALSE;
     }
     return nResult;
 }
@@ -144,17 +144,17 @@ int CLYT::LoadLayout(const CExoString& sLayout)
     memcpy(pBuffer, pData, nSize);
 
     char* pCurrent = pBuffer;
-    int bFoundLayout = 0;
+    BOOL bFoundLayout = FALSE;
     sscanf(pBuffer, "%[^\r\n]", pLine);
     do
     {
         if (strcmp("beginlayout", pLine) == 0)
         {
-            bFoundLayout = 1;
+            bFoundLayout = TRUE;
         }
         pCurrent += strlen(pLine) + 2;
         sscanf(pCurrent, "%[^\r\n]", pLine);
-    } while (bFoundLayout == 0);
+    } while (bFoundLayout == FALSE);
 
     sscanf(pLine, "%*s%d", &m_nRoomCount);
     pCurrent += strlen(pLine) + 2;
@@ -175,7 +175,7 @@ int CLYT::LoadLayout(const CExoString& sLayout)
     sscanf(pCurrent, "%[^\r\n]", pLine);
     if (strcmp(pLine, "donelayout") == 0)
     {
-        m_bLayoutLoaded = 1;
+        m_bLayoutLoaded = TRUE;
         delete[] pLine;
         delete[] pBuffer;
         return m_bLayoutLoaded;
@@ -200,7 +200,7 @@ int CLYT::LoadLayout(const CExoString& sLayout)
     sscanf(pCurrent, "%[^\r\n]", pLine);
     if (strcmp(pLine, "donelayout") == 0)
     {
-        m_bLayoutLoaded = 1;
+        m_bLayoutLoaded = TRUE;
         delete[] pLine;
         delete[] pBuffer;
         return m_bLayoutLoaded;
@@ -226,7 +226,7 @@ int CLYT::LoadLayout(const CExoString& sLayout)
     sscanf(pCurrent, "%[^\r\n]", pLine);
     if (strcmp(pLine, "donelayout") == 0)
     {
-        m_bLayoutLoaded = 1;
+        m_bLayoutLoaded = TRUE;
         delete[] pLine;
         delete[] pBuffer;
         return m_bLayoutLoaded;
@@ -259,7 +259,7 @@ int CLYT::LoadLayout(const CExoString& sLayout)
             pCurrent += strlen(pLine) + 2;
         }
     }
-    m_bLayoutLoaded = 1;
+    m_bLayoutLoaded = TRUE;
     delete[] pLine;
     delete[] pBuffer;
     return m_bLayoutLoaded;

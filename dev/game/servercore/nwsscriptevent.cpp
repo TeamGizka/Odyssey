@@ -101,7 +101,7 @@ int CScriptEvent::operator!=(const CScriptEvent& sev) const
     return !(*this == sev);
 }
 // PC 0x005401A0 GOG 0x0052CAE0 Xbox 0x00229220
-int CScriptEvent::SaveEvent(CResGFF* pRes, CResStruct* pStruct)
+BOOL CScriptEvent::SaveEvent(CResGFF* pRes, CResStruct* pStruct)
 {
     CResStruct* pTopStruct;
     CResList cList;
@@ -241,11 +241,11 @@ void CScriptEvent::CopyScriptEvent(CScriptEvent* pEvent)
     }
 }
 // PC 0x00540780 GOG 0x0052CFB0 Xbox 0x002296E0
-int CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
+BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList cList;
     CResStruct sElement;
-    int bSuccess;
+    BOOL bSuccess;
     unsigned long i;
     int nValue;
     float fValue;

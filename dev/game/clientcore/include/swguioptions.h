@@ -199,7 +199,7 @@ public:
     void SetNewOptions();
     void SetEAXText();
     void SetDescription(unsigned long nStrRef);
-    void EnableEAXControls(int bEnable);
+    void EnableEAXControls(BOOL bEnable);
     void OnEnterOption(CSWGuiControl* pControl);
     void OnDiscardChanges(CSWGuiControl* pControl);
     void OnEAXLeft(CSWGuiControl* pControl);
@@ -219,9 +219,9 @@ public:
     CSWGuiButton m_btnDefault;
     CSWGuiButton m_btnCancel;
     CSWGuiLabel m_alblBar[4];
-    int m_bForceSoftware;
-    int m_bChanged;
-    int m_bDiscard;
+    BOOL m_bForceSoftware;
+    BOOL m_bChanged;
+    BOOL m_bDiscard;
 };
 
 #ifndef _XBOX
@@ -272,7 +272,7 @@ public:
     CSWGuiListBox m_lbResolutions;
     CSWGuiButton m_btnAccept;
     CSWGuiButton m_btnBack;
-    int m_bResolutionChanged;
+    BOOL m_bResolutionChanged;
 };
 
 class CSWGuiOptionsGraphics : public CSWGuiPanel
@@ -281,7 +281,7 @@ public:
     enum { STRREF_CANNOT_CHANGE_RESOLUTION = 115761 };
     enum { GAMMA_SLIDER_OFFSET = 15, GAMMA_SLIDER_MAX = 100 };
 
-    CSWGuiOptionsGraphics(CSWGuiManager* pManager, int bInGame);
+    CSWGuiOptionsGraphics(CSWGuiManager* pManager, BOOL bInGame);
 
     virtual void HandleInputEvent(int nEvent, int nState);
 
@@ -311,8 +311,8 @@ public:
     CSWGuiButton m_btnBack;
     CSWGuiButton m_btnDefault;
     CSWGuiLabel m_alblBar[4];
-    int m_bReInitPending;
-    int m_bInGame;
+    BOOL m_bReInitPending;
+    BOOL m_bInGame;
 };
 
 class CSWGuiOptionsGraphicsAdvanced : public CSWGuiPanel
@@ -387,11 +387,11 @@ public:
     int m_nMaxTexQual;
     int m_nAntiAlias;
     int m_nAnisotropy;
-    int m_bFrameBuffer;
-    int m_bVSync;
-    int m_bSoftShadows;
-    int m_bDiscard;
-    int m_bChanged;
+    BOOL m_bFrameBuffer;
+    BOOL m_bVSync;
+    BOOL m_bSoftShadows;
+    BOOL m_bDiscard;
+    BOOL m_bChanged;
     CSWGuiOptionsGraphics* m_pGraphics;
 };
 

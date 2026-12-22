@@ -169,17 +169,17 @@ public:
     CResRef m_resProjectileSound;
     unsigned char m_nProjectileOrientation;
     unsigned char m_nImmunityType;
-    int m_bImmunityItem;
+    BOOL m_bImmunityItem;
     int m_nCategory;
     int m_nMaxCR;
     int* m_pSubRadialSpells;
     unsigned char m_nSubRadialSpellCount;
-    int m_bUseConcentration;
+    BOOL m_bUseConcentration;
     int m_nCounter1;
     int m_nCounter2;
     unsigned char m_nUserType;
     int m_nAltMessage;
-    int m_bHostileSetting;
+    BOOL m_bHostileSetting;
     short m_nFeatID;
     unsigned char m_nForcePoints;
     char m_cGoodEvil;
@@ -230,7 +230,7 @@ public:
 
     void SetPrerequisites(const CExoString& sPrerequisites);
     void SetMasterSpells(const CExoString& sMasterSpells);
-    int GetAdjustedForcePoints(unsigned long nLevel, int bAdjust, int nRoomForceRating,
+    int GetAdjustedForcePoints(unsigned long nLevel, BOOL bAdjust, int nRoomForceRating,
                                int nForm, char nCharismaModifier);
 
     unsigned long GetNameStrRef() { return m_nNameStrRef; }

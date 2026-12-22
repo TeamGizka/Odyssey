@@ -155,7 +155,7 @@ public:
     void* Remove(CExoLinkedListNode* pPosition);
     void* RemoveHead();
     void* RemoveTail();
-    int Contains(void* pData) const;
+    BOOL Contains(void* pData) const;
     CExoLinkedListNode* AddHead(void* pData);
     CExoLinkedListNode* AddTail(void* pData);
 
@@ -240,7 +240,7 @@ public:
 
     unsigned long Count();
 
-    int IsEmpty();
+    BOOL IsEmpty();
 
     T* GetAtPos(CExoLinkedListNode* pPosition);
 
@@ -375,7 +375,7 @@ public:
     CExoDebug();
     ~CExoDebug();
 
-    void SetEnabled(int bEnabled) { m_bEnabled = bEnabled; }
+    void SetEnabled(BOOL bEnabled) { m_bEnabled = bEnabled; }
     void FlushScriptLogFile();
     void OpenLogFiles(const CExoString& path);
     void Warning(int line, char* file, const char* message);
@@ -398,7 +398,7 @@ public:
     unsigned long GetCurrentMemoryAllocations();
     unsigned long GetMaxAllocatedMemory();
     unsigned long GetTotalMemoryAllocations();
-    void SetRotateLogFile(int bRotate);
+    void SetRotateLogFile(BOOL bRotate);
     void WriteToErrorFile(const CExoString& text);
     void WriteToLogFile(const CExoString& text);
     void WriteToResourcesLogFile(const CExoString& text);
@@ -419,7 +419,7 @@ public:
 
     CExoString m_sLogDirectory;
     CExoDebugInternal* m_pInternal;
-    int m_bEnabled;
+    BOOL m_bEnabled;
 };
 
 void* EXOMALLOC(unsigned long nSize, const char* szFile, int nLine);
@@ -438,8 +438,8 @@ public:
     CExoFile(const CExoString& path, unsigned short resourceType,
              const CExoString& mode);
     ~CExoFile();
-    int FileOpened();
-    int Flush();
+    BOOL FileOpened();
+    BOOL Flush();
     unsigned long GetOffset();
     int GetSize();
     unsigned long Read(void* data, unsigned long size, unsigned long count);
@@ -453,10 +453,10 @@ public:
                         unsigned long count);
     unsigned long Write(const char* text);
     unsigned long Write(const CExoString& text);
-    int Seek(int offset, int origin);
-    int SeekBeginning();
-    int SeekEnd();
-    int Eof();
+    BOOL Seek(int offset, int origin);
+    BOOL SeekBeginning();
+    BOOL SeekEnd();
+    BOOL Eof();
 
     CExoFileInternal* m_pInternal;
 };
@@ -479,22 +479,22 @@ public:
     int operator!=(const CExoLocString& lsString) const;
     int Compare(const CExoLocString& lsString) const;
     void ClearLocString();
-    int GetString(unsigned long nIndex, int* pnID, CExoString* psString,
-                  unsigned char* pnGender) const;
-    int GetString(int nID, CExoString* psString, unsigned char nGender) const;
-    int GetString(int nID, CExoString* psString, unsigned char nGender);
+    BOOL GetString(unsigned long nIndex, int* pnID, CExoString* psString,
+                   unsigned char* pnGender) const;
+    BOOL GetString(int nID, CExoString* psString, unsigned char nGender) const;
+    BOOL GetString(int nID, CExoString* psString, unsigned char nGender);
     int GetStringCount() const;
     int GetStringLength(unsigned long nIndex) const;
-    int GetStringLoc(int nID, CExoString* psString,
-                     unsigned char nGender) const;
+    BOOL GetStringLoc(int nID, CExoString* psString,
+                      unsigned char nGender) const;
     float GetSpokenTimeEstimate(int nID, unsigned char nGender) const;
-    int AddString(int nID, const CExoString& sString, unsigned char nGender);
+    BOOL AddString(int nID, const CExoString& sString, unsigned char nGender);
     void RemoveString(int nID, unsigned char nGender);
     void RemoveString(int nID);
 
 private:
 
-    int GetStringInternal(int nStringID, CExoString* psString) const;
+    BOOL GetStringInternal(int nStringID, CExoString* psString) const;
 
 public:
     CExoLocStringInternal* m_pExoLocStringInternal;
@@ -515,10 +515,10 @@ class CExoIni
 public:
     CExoIni();
     ~CExoIni();
-    int ReadIniEntry(CExoString&, const CExoString&, const CExoString&,
-                     const CExoString&);
-    int WriteIniEntry(const CExoString&, const CExoString&, const CExoString&,
+    BOOL ReadIniEntry(CExoString&, const CExoString&, const CExoString&,
                       const CExoString&);
+    BOOL WriteIniEntry(const CExoString&, const CExoString&, const CExoString&,
+                       const CExoString&);
 
     CExoIniInternal* m_pInternal;
 };
@@ -625,14 +625,14 @@ public:
     }
 
     void Add(T element);
-    int Contains(T value) const;
+    BOOL Contains(T value) const;
     void AddUnique(T element);
     int IndexOf(T element) const;
     int IndexOf(void* pValue, int (*pCompare)(void*, T)) const;
     void Insert(T element, int nIndex);
     void DelIndex(int nIndex);
 
-    int DerefContains(T value) const;
+    BOOL DerefContains(T value) const;
 
 #ifndef NWSAREA_EXOARRAYLIST_REMOVE
     void Remove(T value)
@@ -673,7 +673,7 @@ public:
         }
     }
 
-    void RemoveAll(int bReleaseStorage = 1);
+    void RemoveAll(BOOL bReleaseStorage = TRUE);
 
 
     void Pack()
@@ -687,7 +687,7 @@ public:
 };
 
 // PC 0x00405E10 GOG 0x00405DE0
-template <class T> void CExoArrayList<T>::RemoveAll(int bReleaseStorage)
+template <class T> void CExoArrayList<T>::RemoveAll(BOOL bReleaseStorage)
 {
     num = 0;
     if (bReleaseStorage)
@@ -847,18 +847,18 @@ template <class T> class CExoStaticArrayList : public CExoArrayList<T>
 {
 public:
 
-    CExoStaticArrayList(int bStatic = 0)
+    CExoStaticArrayList(BOOL bStatic = FALSE)
     {
         m_bStatic = bStatic;
     }
 
-    int m_bStatic;
+    BOOL m_bStatic;
 
 
 
     void Add(T value)
     {
-        if (m_bStatic == 0)
+        if (m_bStatic == FALSE)
         {
             CExoArrayList<T>::Add(value);
         }
@@ -873,23 +873,23 @@ public:
 #ifdef _XBOX
     int GetDirectoryList(CExoArrayList<CExoString>* pList,
                          const CExoString& sPath, unsigned short nResType,
-                         int bDirectories, int nSortMode);
+                         BOOL bDirectories, int nSortMode);
 #else
     void GetDirectoryList(CExoArrayList<CExoString>* pList,
                           const CExoString& sPath, unsigned short nResType,
-                          int bDirectories, int nSortMode);
+                          BOOL bDirectories, int nSortMode);
 #endif
     int GetDirectorySize(const CExoString& sPath);
-    int GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const CExoString& sDir, unsigned short nResType, int bSorted);
+    int GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const CExoString& sDir, unsigned short nResType, BOOL bSorted);
     const CExoString& GetResourceExtension(unsigned short resourceType);
     unsigned short GetResTypeFromExtension(const CExoString& extension);
     void LoadAliases(const CExoString& sFile);
     void ShutDown();
     void SpawnExternalApplication(const CExoString& sApplication,
                                   const CExoString& sCommandLine,
-                                  int bQuit);
+                                  BOOL bQuit);
     int WcsToMbs(char* sDest, const wchar_t* sSource, unsigned long nLength);
-    int CheckForCD();
+    BOOL CheckForCD();
 
     CExoIni* m_pExoIni;
     CExoTimers* m_pExoTimers;
@@ -917,9 +917,9 @@ class CExoBaseInternal
 public:
     CExoBaseInternal();
     ~CExoBaseInternal();
-    int GetDirectoryList(CExoArrayList<CExoString>* pList,
-                         const CExoString& sDir, unsigned short nResType,
-                         int bDirectories, int nSortMode);
+    BOOL GetDirectoryList(CExoArrayList<CExoString>* pList,
+                          const CExoString& sDir, unsigned short nResType,
+                          BOOL bDirectories, int nSortMode);
     void AddAlias(const CExoString& sFile, const CExoString& sAlias,
                   const CExoString& sDefault, const CExoString& sXboxDefault);
     int GetDirectorySize(const CExoString& sPath);
@@ -929,12 +929,12 @@ public:
     void ShutDown();
     void SpawnExternalApplication(const CExoString& sApplication,
                                   const CExoString& sCommandLine,
-                                  int bQuit);
+                                  BOOL bQuit);
     int WcsToMbs(char* sDest, const wchar_t* sSource, unsigned long nLength);
-    int CheckForCD();
+    BOOL CheckForCD();
     int GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList,
                                   const CExoString& sDir,
-                                  unsigned short nResType, int bSorted);
+                                  unsigned short nResType, BOOL bSorted);
 
     int m_nResourceTypeCount;
     unsigned short* m_pResourceTypes;
@@ -988,7 +988,7 @@ public:
     void GetCurrentTimestamp(CExoString& timestamp);
     void WriteToScriptLogFile(const CExoString& text);
 
-    int m_bLogFilesOpen;
+    BOOL m_bLogFilesOpen;
     CExoFile* m_pLogFile;
     CExoFile* m_pScriptLogFile;
     CExoFile* m_pAuxiliaryLogFileOne;
@@ -1059,8 +1059,8 @@ public:
     unsigned long GetLowResolutionTimer();
     unsigned __int64 GetHighResolutionTimer();
 
-    int m_bHighResolution;
-    int m_bLowFrequency;
+    BOOL m_bHighResolution;
+    BOOL m_bLowFrequency;
     __int64 m_nFrequency;
     __int64 m_nFrequencyMHz;
     double m_dMicrosecondsPerTick;
@@ -1082,11 +1082,11 @@ public:
     int IsMoviePlaying();
     int PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies, int nMode);
     void ShowFadePanel();
-    void HideFadePanel(int bWait);
+    void HideFadePanel(BOOL bWait);
     void SetFadeMsg(unsigned long nStrRef);
     int Initialize(void* pParam);
 #else
-    int CancelMovie(int nResult, int bForce);
+    int CancelMovie(int nResult, BOOL bForce);
     int IsMoviePlaying();
     int PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies, int nMode,
                         const CExoArrayList<int>* lstSkippable);
@@ -1116,8 +1116,8 @@ public:
     CExoSoundSource();
     virtual ~CExoSoundSource();
 
-    int IsHardwarePlayingSoundPleaseDontUseThis();
-    void SetLooping(int bLooping);
+    BOOL IsHardwarePlayingSoundPleaseDontUseThis();
+    void SetLooping(BOOL bLooping);
     void SetVolume(unsigned char nVolume);
     void Set3D(int b3D);
     void SetPriorityGroup(unsigned char nGroup);
@@ -1128,8 +1128,8 @@ public:
     void SetPitchVariance(float fVariance);
     CExoSoundSourceInternal* SetDistance(float fMinDistance,
                                          float fMaxDistance);
-    void SetResRef(const CResRef& cResRef, int bRequest);
-    int GetLooping();
+    void SetResRef(const CResRef& cResRef, BOOL bRequest);
+    BOOL GetLooping();
 
     CExoSoundSourceInternal* m_pInternal;
 };
@@ -1184,7 +1184,7 @@ public:
         PRIORITY_GROUP_DEFAULT = 23
     };
     CExoSound(unsigned char n2DVoices, unsigned char n3DVoices, int nEAXMode,
-              int bA3D);
+              BOOL bA3D);
 #ifdef _XBOX
 
 
@@ -1192,7 +1192,7 @@ public:
 
     void SetRollOffFactor(float fFactor);
     void SetSpeakerType(char nSpeakerType);
-    void EnableEnvironmentEffects(int bEnabled);
+    void EnableEnvironmentEffects(BOOL bEnabled);
     void SetEnvironmentEffectLevel(float fLevel);
 #endif
     ~CExoSound();
@@ -1201,7 +1201,7 @@ public:
                            unsigned long nOneShotDelay, unsigned char nVolume, float fFixedVariance,
                            float fPitchVariance);
     int GetBestEAXAvailable();
-    void SetMusicVolume(float fVolume, int bFade);
+    void SetMusicVolume(float fVolume, BOOL bFade);
     void SetDialogVolume(float fVolume);
 
 
@@ -1209,10 +1209,10 @@ public:
     float GetSoundEffectVolume();
     float GetDialogVolume();
     void SetSoundEffectVolume(float fVolume);
-    void ReInitialize(int nEAXMode, int bA3D);
+    void ReInitialize(int nEAXMode, BOOL bA3D);
     int GetEAX();
     int GetSoundMode();
-    void SetSoundMode(int nMode, int bMovie = 0);
+    void SetSoundMode(int nMode, BOOL bMovie = FALSE);
     void ResumeAllStreamingMusicForMovie();
     void Render();
     void SetListenerOrientation(const Vector& vOrientation, const Vector& vUp);
@@ -1226,8 +1226,8 @@ public:
     unsigned char GetNumber2DVoices();
     unsigned char GetNumber3DVoices();
     void GetListenerPosition(Vector* pPosition);
-    CExoSoundInternal* EnableStreamingEnvironmentEffects(int bEnabled);
-    CExoSoundInternal* EnableNonStreamingEnvironmentEffects(int bEnabled);
+    CExoSoundInternal* EnableStreamingEnvironmentEffects(BOOL bEnabled);
+    CExoSoundInternal* EnableNonStreamingEnvironmentEffects(BOOL bEnabled);
     CExoSoundInternal* SetDesiredEnvironment(int nEnvironment);
     CExoSoundInternal* SetDesiredAmbientScale(float fScale);
     void GetPriorityGroupDistance(int nPriorityGroup, float* pfMaxDistance,
@@ -1279,27 +1279,27 @@ public:
         PRIORITY_GROUP_DIALOG_VOICE = 9
     };
 
-    CExoStreamingSoundSource(int bReservedStream = 0);
+    CExoStreamingSoundSource(BOOL bReservedStream = FALSE);
     ~CExoStreamingSoundSource();
 
-    int IsPlaying();
-    int IsDone();
+    BOOL IsPlaying();
+    BOOL IsDone();
     int GetHasStartedStreaming();
     int GetPlayFailed();
-    int GetLooping();
-    int Play(const CResRef& cResRef, unsigned short nResourceType, int bLooping,
-             int b3D, int bReverb);
+    BOOL GetLooping();
+    BOOL Play(const CResRef& cResRef, unsigned short nResourceType, BOOL bLooping,
+              int b3D, BOOL bReverb);
     void Pause();
     void Resume();
-    void SetLooping(int bLooping);
+    void SetLooping(BOOL bLooping);
     void SetVolume(unsigned char nVolume);
     unsigned char GetVolume();
-    void Stop(int bCloseStream = 0);
+    void Stop(BOOL bCloseStream = FALSE);
     void FadeAndStop(unsigned long nFadeTime);
-    void SetStreamingMusicForMovie(int bStreamingMusicForMovie);
+    void SetStreamingMusicForMovie(BOOL bStreamingMusicForMovie);
     void SetPriorityGroup(unsigned char nGroup);
     unsigned char GetPriorityGroup();
-    void SetReverbEnabled(int bEnabled);
+    void SetReverbEnabled(BOOL bEnabled);
     CResRef GetFilePlaying();
 #ifdef _XBOX
     int GetStreamingMusicForMovie();

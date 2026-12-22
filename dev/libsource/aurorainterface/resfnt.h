@@ -13,20 +13,20 @@ public:
     CResFNT();
     virtual ~CResFNT();
 
-    virtual int OnResourceFreed();
-    virtual int OnResourceServiced();
+    virtual BOOL OnResourceFreed();
+    virtual BOOL OnResourceServiced();
 
-    int GetTGAAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnDepth);
+    BOOL GetTGAAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnDepth);
     unsigned char* GetTGADataPtr();
     unsigned long* GetFNTDataPtr();
 
-    int ReadColorMappedRLETGA();
-    int ReadUnmappedRLETGA();
+    BOOL ReadColorMappedRLETGA();
+    BOOL ReadUnmappedRLETGA();
 
-    int m_bDataOwned;
-    int m_bColorMapped;
-    int m_bRLE;
-    int m_bServiced;
+    BOOL m_bDataOwned;
+    BOOL m_bColorMapped;
+    BOOL m_bRLE;
+    BOOL m_bServiced;
     unsigned long m_nAllocSize;
     unsigned long m_nDataSize;
     unsigned long m_nRLESize;

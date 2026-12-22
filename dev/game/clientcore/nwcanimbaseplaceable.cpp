@@ -17,8 +17,8 @@ CSWCAnimBasePlaceable::~CSWCAnimBasePlaceable()
     UnloadModel();
 }
 // PC 0x00755BD0 GOG 0x007559E0 Xbox 0x00128C10
-int CSWCAnimBasePlaceable::LoadModel(const CResRef& sResRef,
-                                     unsigned char nType)
+BOOL CSWCAnimBasePlaceable::LoadModel(const CResRef& sResRef,
+                                      unsigned char nType)
 {
     char szModel[20];
 
@@ -26,12 +26,12 @@ int CSWCAnimBasePlaceable::LoadModel(const CResRef& sResRef,
     m_pModel = static_cast<Gob*>(NewCAurObject(szModel, "placeable", 0, 0));
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     m_resLoadedModel = sResRef;
-    m_bPaletteReplaced = 0;
-    return 1;
+    m_bPaletteReplaced = FALSE;
+    return TRUE;
 }
 // PC 0x00755C40 GOG 0x00755CC0 Xbox 0x00128ED0
 CExoString CSWCAnimBasePlaceable::GetAnimationName(unsigned short nAnimation)
@@ -95,12 +95,12 @@ CExoString CSWCAnimBasePlaceable::GetAnimationName(unsigned short nAnimation)
     return sName;
 }
 // PC 0x00755EA0 GOG 0x00755A50 Xbox 0x00128C90
-int CSWCAnimBasePlaceable::SetAnimation(unsigned short nAnimation, float fSpeed,
-                                        int nFlags, float fBlend)
+BOOL CSWCAnimBasePlaceable::SetAnimation(unsigned short nAnimation, float fSpeed,
+                                         int nFlags, float fBlend)
 {
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     CExoString sAnimation = GetAnimationName(nAnimation);
@@ -118,7 +118,7 @@ int CSWCAnimBasePlaceable::SetAnimation(unsigned short nAnimation, float fSpeed,
     case 10075:
     case 10076:
         m_pModel->PlayAnimation(sAnimation.CStr(), fSpeed, 0, fBlend);
-        return 0;
+        return FALSE;
     case 306:
     case 312:
     case 313:
@@ -159,7 +159,7 @@ int CSWCAnimBasePlaceable::SetAnimation(unsigned short nAnimation, float fSpeed,
         }
         break;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x007560F0 GOG 0x00755F20 Xbox 0x001290B0
 unsigned short CSWCAnimBasePlaceable::ServerToClientAnimation(unsigned short nAnimation)

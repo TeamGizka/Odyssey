@@ -70,8 +70,8 @@ CSWCTrigger::CSWCTrigger()
     m_nLastUpdateTime = nTime;
     m_nNumVertices = 0;
     m_pvVertices = NULL;
-    m_bTrap = 0;
-    m_bAreaTransition = 0;
+    m_bTrap = FALSE;
+    m_bAreaTransition = FALSE;
     m_bDisplayed = 0;
     m_fHighlightFade = 0.0f;
     m_nInitialValue = 0;
@@ -80,21 +80,21 @@ CSWCTrigger::CSWCTrigger()
 }
 
 // PC 0x006EA790 GOG 0x006EA340 Xbox 0x000B75E0
-int CSWCTrigger::LoadModel(const CResRef& cModel, unsigned char nModel,
-                           unsigned char nFlags)
+BOOL CSWCTrigger::LoadModel(const CResRef& cModel, unsigned char nModel,
+                            unsigned char nFlags)
 {
     if (m_pAnimBase == NULL)
     {
         m_pAnimBase = new CSWCAnimBaseTrigger;
         if (m_pAnimBase == NULL)
         {
-            return 0;
+            return FALSE;
         }
     }
 
     if (m_pAnimBase->LoadModel(cModel, nModel) == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     Gob* pModel = static_cast<Gob*>(m_pAnimBase->GetModel(nModel));
@@ -104,18 +104,18 @@ int CSWCTrigger::LoadModel(const CResRef& cModel, unsigned char nModel,
         pModel->SetExternalDataType(CGameObject::OBJECT_TYPE_TRIGGER);
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x006EA870 GOG 0x006EA6E0 Xbox 0x000B78C0
 void CSWCTrigger::UpdateTriggerColor(int nMode)
 {
-    if (m_bTrap != 0)
+    if (m_bTrap != FALSE)
     {
         return;
     }
     Vector vColor;
     vColor.m_fZ = 1.0f;
-    if (m_bAreaTransition != 0)
+    if (m_bAreaTransition != FALSE)
     {
         vColor.m_fX = 0.0f;
         vColor.m_fY = 0.0f;
@@ -154,9 +154,9 @@ void CSWCTrigger::DisplayTrigger(int bDisplay)
     if (bDisplay != m_bDisplayed)
     {
         m_bDisplayed = bDisplay;
-        if (m_bTrap != 0)
+        if (m_bTrap != FALSE)
         {
-            if (m_bHostile != 0)
+            if (m_bHostile != FALSE)
             {
                 UpdateTriggerColor(0);
                 return;
@@ -164,7 +164,7 @@ void CSWCTrigger::DisplayTrigger(int bDisplay)
         }
         else
         {
-            if (m_bAreaTransition != 0)
+            if (m_bAreaTransition != FALSE)
             {
                 UpdateTriggerColor(2);
                 return;
@@ -177,7 +177,7 @@ void CSWCTrigger::DisplayTrigger(int bDisplay)
 void CSWCTrigger::SetCursor(unsigned char nTrigger)
 {
     int nCursor;
-    int bSuccess;
+    BOOL bSuccess;
     {
         CExoString sColumn("CursorID");
         CTwoDimArrays* p2DArrays = g_pRules->Get2DArrays();
@@ -353,7 +353,7 @@ void CSWCTrigger::AnimationUpdate()
     if (AnimationFireAndForget(m_nCurrentAnimation) == 1 &&
         (m_nAnimationTimer -= m_nTimeDelta) < 0)
     {
-        m_bFadeLocked = 1;
+        m_bFadeLocked = TRUE;
         m_nRemoveTimer = 500;
         m_nAnimationTimer = 0;
     }
@@ -378,8 +378,8 @@ void CSWCTrigger::AnimationUpdate()
     }
 }
 // PC 0x006EAFE0 GOG 0x006EAD60 Xbox 0x000B7FA0
-int CSWCTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
-                                             const Vector& vEnd, Vector* pvHit)
+BOOL CSWCTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
+                                              const Vector& vEnd, Vector* pvHit)
 {
     CSWCArea* pArea = m_pArea;
     int i;
@@ -402,12 +402,12 @@ int CSWCTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
                 pvHit->m_fX = fIntersectionY;
                 pvHit->m_fY = fIntersectionX;
                 pvHit->m_fZ = 0.0f;
-                return 1;
+                return TRUE;
             }
         }
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x006EB0B0 GOG 0x006EAE30 Xbox 0x000B8080
 unsigned char CSWCTrigger::GetReticlePoint(Vector& vPoint)
@@ -498,15 +498,15 @@ void CSWCTrigger::RemoveFromRenderList()
     }
 }
 // PC 0x006EB470 GOG 0x006EB130 Xbox 0x000B8420
-void CSWCTrigger::SpecialDisplayTrigger(int bDisplay)
+void CSWCTrigger::SpecialDisplayTrigger(BOOL bDisplay)
 {
     Vector vColor;
-    if (m_bTrap != 0)
+    if (m_bTrap != FALSE)
     {
         return;
     }
     float fAlpha;
-    if (m_bAreaTransition != 0)
+    if (m_bAreaTransition != FALSE)
     {
         if (m_pPartTrigger == NULL)
         {
@@ -528,7 +528,7 @@ void CSWCTrigger::SpecialDisplayTrigger(int bDisplay)
         vColor.m_fZ = 0.0f;
         fAlpha = 0.35f;
     }
-    if (bDisplay == 0 && m_bDisplayed == 0)
+    if (bDisplay == FALSE && m_bDisplayed == 0)
     {
         fAlpha = 0.0f;
     }
@@ -539,7 +539,7 @@ void CSWCTrigger::SpecialDisplayTrigger(int bDisplay)
 }
 
 // Dead code: not in the PC executable
-int CSWCTrigger::InTrigger(const Vector& vPoint)
+BOOL CSWCTrigger::InTrigger(const Vector& vPoint)
 {
     int nIntersections = 0;
     int nPoints = m_nNumVertices;
@@ -603,7 +603,7 @@ int CSWCTrigger::InTrigger(const Vector& vPoint)
 void CSWCTrigger::GetMineForcePowers(CSWCCreature* pCreature, int nSpell,
                                      CExoArrayList<CSWGuiInterfaceAction>& lstActions)
 {
-    int bEnabled = 1;
+    int bEnabled = TRUE;
     CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpell);
     CSWSCreature* pServerCreature = pCreature->GetServerCreature();
     if (pSpell != NULL && pServerCreature != NULL)
@@ -662,13 +662,13 @@ void CSWCTrigger::GetMineForcePowers(CSWCCreature* pCreature, int nSpell,
             int nHitPointCost = nCost * nPercent / 100;
             if (nCost - nHitPointCost > nForcePoints)
             {
-                bEnabled = 0;
+                bEnabled = FALSE;
                 lstActions[nAction].m_nDisabledReason =
                     CSWGuiInterfaceAction::DISABLED_REASON_FORCE_POINTS;
             }
             else if (nHitPoints - nHitPointCost < 1)
             {
-                bEnabled = 0;
+                bEnabled = FALSE;
                 lstActions[nAction].m_nDisabledReason =
                     CSWGuiInterfaceAction::DISABLED_REASON_HIT_POINTS;
             }
@@ -676,7 +676,7 @@ void CSWCTrigger::GetMineForcePowers(CSWCCreature* pCreature, int nSpell,
         else if (pSpell->GetAdjustedForcePoints(nAlignment, 1, nRoomForceRating, nForm,
                                                 nCharismaModifier) > nForcePoints)
         {
-            bEnabled = 0;
+            bEnabled = FALSE;
             lstActions[nAction].m_nDisabledReason =
                 CSWGuiInterfaceAction::DISABLED_REASON_FORCE_POINTS;
         }
@@ -685,7 +685,7 @@ void CSWCTrigger::GetMineForcePowers(CSWCCreature* pCreature, int nSpell,
 }
 #ifndef _XBOX
 // PC 0x006EB890 GOG 0x006EB550
-void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, int nMenu,
+void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, BOOL nMenu,
                                    CExoArrayList<CSWGuiInterfaceAction>& lstActions)
 {
     int nAction = lstActions.num;
@@ -730,18 +730,18 @@ void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, int nMenu,
     case TARGET_ACTION_MENU_MINES:
         {
             int nStrength = GetMineStrengthLevel(GetServerTrigger()->m_nTrapType);
-            int bAdded = 0;
+            BOOL bAdded = FALSE;
             if (nStrength >= MINE_STRENGTH_MINOR && nStrength <= MINE_STRENGTH_STRONG &&
                 pCreature->m_pStats->HasSpell(0, CSWSpell::FORCE_POWER_DROID_DESTROY))
             {
-                bAdded = 1;
+                bAdded = TRUE;
                 GetMineForcePowers(pCreature, CSWSpell::FORCE_POWER_DROID_DESTROY, lstActions);
             }
             if (nStrength >= MINE_STRENGTH_MINOR && nStrength <= MINE_STRENGTH_AVERAGE &&
                 !bAdded &&
                 pCreature->m_pStats->HasSpell(0, CSWSpell::FORCE_POWER_DROID_DISABLE))
             {
-                bAdded = 1;
+                bAdded = TRUE;
                 GetMineForcePowers(pCreature, CSWSpell::FORCE_POWER_DROID_DISABLE, lstActions);
             }
             if (nStrength == MINE_STRENGTH_MINOR && !bAdded &&
@@ -754,7 +754,7 @@ void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, int nMenu,
     }
 }
 #else
-void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbox 0x000B87E0
+void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, BOOL nMenu,  // Xbox 0x000B87E0
                                    CExoArrayList<CSWGuiInterfaceAction>& lstActions)
 {
     int nAction = lstActions.num;
@@ -763,7 +763,7 @@ void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbox 
     {
     case TARGET_ACTION_MENU_PRIMARY:
         {
-            int bNoActions = 1;
+            BOOL bNoActions = TRUE;
             if (pCreature->m_pStats->GetCanUseSkill(CSWRules::SKILL_DEMOLITIONS) &&
                 GetServerTrigger()->m_bTrapDisarmable)
             {
@@ -776,7 +776,7 @@ void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbox 
                 lstActions[nAction].m_nAction = 1026;
                 lstActions[nAction].m_resIcon = "i_recovermine";
                 nAction++;
-                bNoActions = 0;
+                bNoActions = FALSE;
             }
             if (pCreature->m_pStats->GetCanUseSkill(CSWRules::SKILL_DEMOLITIONS) &&
                 IsHostile())
@@ -807,18 +807,18 @@ void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbox 
         if (IsHostile())
         {
             int nStrength = GetMineStrengthLevel(GetServerTrigger()->m_nTrapType);
-            int bAdded = 0;
+            BOOL bAdded = FALSE;
             if (nStrength >= MINE_STRENGTH_MINOR && nStrength <= MINE_STRENGTH_STRONG &&
                 pCreature->m_pStats->HasSpell(0, CSWSpell::FORCE_POWER_DROID_DESTROY))
             {
-                bAdded = 1;
+                bAdded = TRUE;
                 GetMineForcePowers(pCreature, CSWSpell::FORCE_POWER_DROID_DESTROY, lstActions);
             }
             if (nStrength >= MINE_STRENGTH_MINOR && nStrength <= MINE_STRENGTH_AVERAGE &&
                 !bAdded &&
                 pCreature->m_pStats->HasSpell(0, CSWSpell::FORCE_POWER_DROID_DISABLE))
             {
-                bAdded = 1;
+                bAdded = TRUE;
                 GetMineForcePowers(pCreature, CSWSpell::FORCE_POWER_DROID_DISABLE, lstActions);
             }
             if (nStrength == MINE_STRENGTH_MINOR && !bAdded &&
@@ -836,7 +836,7 @@ void CSWCTrigger::UpdateAreaTransitionDisplay()
 {
     CGuiInGame* pGuiInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
     CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
-    if (pGuiInGame == NULL || pPlayer == NULL || m_bAreaTransition == 0)
+    if (pGuiInGame == NULL || pPlayer == NULL || m_bAreaTransition == FALSE)
     {
         return;
     }
@@ -846,7 +846,7 @@ void CSWCTrigger::UpdateAreaTransitionDisplay()
 #ifdef _XBOX
     vDirection = pPlayer->m_vOrientation;
 #else
-    if (pGuiInGame->m_bCameraRelativeAreaTransition != 0)
+    if (pGuiInGame->m_bCameraRelativeAreaTransition != FALSE)
     {
         CAurCamera* pCamera = g_pAppManager->GetClientExoApp()->GetModuleCamera();
         vDirection = pCamera->GetOrientation().ydir();
@@ -869,7 +869,7 @@ void CSWCTrigger::UpdateAreaTransitionDisplay()
     }
 
     Gob* pHead = pPlayer->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
-    int bVisible = TRUE;
+    BOOL bVisible = TRUE;
     if (pHead != NULL)
     {
         vHit.m_fZ = vStart.m_fZ = pHead->GetPosition().m_fZ;
@@ -945,7 +945,7 @@ void CSWCTrigger::AIUpdate()
     }
     m_nTimeDelta = nDeltaTime;
 
-    if (m_bFadeLocked != 0)
+    if (m_bFadeLocked != FALSE)
     {
         if (m_nRemoveTimer <= m_nTimeDelta)
         {

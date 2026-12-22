@@ -29,7 +29,7 @@ public:
     void StopMusic();
     void SetSongWindow(int nTopSong, int nSelectedSong);
     void SelectPreviousSong();
-    void SelectNextSong(int bNoRefresh);
+    void SelectNextSong(BOOL bNoRefresh);
     void OnPlayPicked(CSWGuiControl* pControl);
     void OnLoopPicked(CSWGuiControl* pControl);
     void OnStopPicked(CSWGuiControl* pControl);
@@ -58,7 +58,7 @@ public:
     int m_nMusicResType;
     CExoString m_sCurrentSong;
     int m_bPlanetUnlocked[TITLEMUSIC_NUM_PLANETS];
-    int m_bLooping;
+    BOOL m_bLooping;
     int m_nSavedVolume;
 #else
     virtual void Draw(float fElapsed);
@@ -91,8 +91,8 @@ public:
     int m_nMusicResType;
     CExoString m_sCurrentSong;
     CSWGuiButton* m_pSelectedSong;
-    int m_bLooping;
-    int m_bPlaying;
+    BOOL m_bLooping;
+    BOOL m_bPlaying;
     int m_nNumSongs;
     int m_nVolume;
     int m_bPlanetUnlocked[TITLEMUSIC_NUM_PLANETS];

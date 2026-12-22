@@ -24,7 +24,7 @@ const int CSWPlayerControl::SWDRIVE_DOWN = 8192;
 
 float fCombatTurnSpeed = 900.0f;
 
-int g_bShowDrivingSpeed = 0;
+BOOL g_bShowDrivingSpeed = FALSE;
 
 int turbo = 0;
 float turbospeed = 15.0f;
@@ -37,7 +37,7 @@ int CSWPlayerControl::Initialize()
     return 0;
 }
 // PC 0x006CEAB0 GOG 0x006CE7B0 Xbox 0x0008EDC0
-void CSWPlayerControl::SetEnabled(int bEnabled)
+void CSWPlayerControl::SetEnabled(BOOL bEnabled)
 {
     m_bEnabled = bEnabled;
     if (m_oidPlayer != OBJECT_INVALID)

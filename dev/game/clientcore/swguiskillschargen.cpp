@@ -122,8 +122,8 @@ void CSWGuiSkillsCharGen::OnMinusButton()
 // PC 0x00767CF0 GOG 0x00767B10 Xbox 0x001428D0
 void CSWGuiSkillsCharGen::OnPlusButton()
 {
-    int bEnoughPoints = 0;
-    int bBelowMaxRank = 0;
+    int bEnoughPoints = FALSE;
+    BOOL bBelowMaxRank = FALSE;
 
     unsigned long nWarning = 0;
     switch (m_nSelected)
@@ -135,14 +135,14 @@ void CSWGuiSkillsCharGen::OnPlusButton()
     case CSWRules::SKILL_TREAT_INJURY:
     case CSWRules::SKILL_STEALTH:
         {
-            int bDroidException = 0;
+            BOOL bDroidException = FALSE;
             if (m_nSelected == CSWRules::SKILL_STEALTH &&
                 m_pCreature->GetServerCreature() != 0 &&
                 m_pCreature->GetServerCreature()->GetTag().CompareNoCase("g0t0"))
             {
-                bDroidException = 1;
+                bDroidException = TRUE;
             }
-            if (m_bDroid && bDroidException == 0)
+            if (m_bDroid && bDroidException == FALSE)
                 nWarning = STRREF_DROID_SKILL_UNAVAILABLE;
         }
         break;
@@ -160,7 +160,7 @@ void CSWGuiSkillsCharGen::OnPlusButton()
 
     int nMaxRank = m_pCreature->GetStats()->GetLevel() + 3;
     int nSkill = m_nSelected;
-    int bClassSkill = IsClassSkill(nSkill);
+    BOOL bClassSkill = IsClassSkill(nSkill);
     if (!bClassSkill)
     {
         nMaxRank /= 2;
@@ -170,17 +170,17 @@ void CSWGuiSkillsCharGen::OnPlusButton()
     if (nSkillPoints >= GetCreature()->GetStats()->GetSkillPointCostForSkillRank(
                                        nSkill, 1))
     {
-        bEnoughPoints = 1;
+        bEnoughPoints = TRUE;
     }
     nSkill = m_nSelected;
     CSWCCreature* pCreature = m_pCreature;
     if (pCreature->GetStats()->GetSkillRank(nSkill) <
         nMaxRank)
     {
-        bBelowMaxRank = 1;
+        bBelowMaxRank = TRUE;
     }
 
-    if (bBelowMaxRank != 1 || bEnoughPoints != 1)
+    if (bBelowMaxRank != TRUE || bEnoughPoints != TRUE)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
@@ -300,20 +300,20 @@ void CSWGuiSkillsCharGen::OnEnterPointsButton(CSWGuiControl* pControl)
 
     for (i = 0; i < 8; i++)
     {
-        int bDisabled = 0;
+        BOOL bDisabled = FALSE;
         if (!m_bAllSkills)
         {
             CSWSkill* pSkill = &g_pRules->m_pSkills[(unsigned short)i];
-            int bDroidException = 0;
+            BOOL bDroidException = FALSE;
             if (i == CSWSkill::SKILL_STEALTH &&
                 m_pCreature->GetServerCreature()->GetTag().CompareNoCase("g0t0"))
             {
-                bDroidException = 1;
+                bDroidException = TRUE;
             }
             if (!pSkill->m_bNPCCanUse ||
                 (m_bDroid && !pSkill->m_bDroidCanUse && !bDroidException))
             {
-                bDisabled = 1;
+                bDisabled = TRUE;
             }
         }
 
@@ -454,11 +454,11 @@ void CSWGuiSkillsCharGen::OnRecommendButton()
         if (!m_bAllSkills)
         {
             CSWSkill* pSkill = &g_pRules->m_pSkills[i];
-            int bDroidException = 0;
+            BOOL bDroidException = FALSE;
             if (i == CSWSkill::SKILL_STEALTH &&
                 m_pCreature->GetServerCreature()->GetTag().CompareNoCase("g0t0"))
             {
-                bDroidException = 1;
+                bDroidException = TRUE;
             }
             if (!pSkill->m_bNPCCanUse ||
                 (m_bDroid && !pSkill->m_bDroidCanUse && !bDroidException))
@@ -482,7 +482,7 @@ void CSWGuiSkillsCharGen::OnRecommendButton()
 
 // PC 0x00766800 GOG 0x00766640 Xbox 0x00141470
 CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
-                                       CSWCCreature* pCreature, int bLevelUp)
+                                       CSWCCreature* pCreature, BOOL bLevelUp)
     : CSWGuiPanel(pManager)
 {
     m_pCreature = pCreature;
@@ -723,11 +723,11 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
         if (!m_bAllSkills)
         {
             CSWSkill* pSkill = &g_pRules->m_pSkills[(unsigned short)i];
-            int bDroidException = 0;
+            BOOL bDroidException = FALSE;
             if (i == CSWSkill::SKILL_STEALTH &&
                 m_pCreature->GetServerCreature()->GetTag().CompareNoCase("g0t0"))
             {
-                bDroidException = 1;
+                bDroidException = TRUE;
             }
             if (!pSkill->m_bNPCCanUse ||
                 (m_bDroid && !pSkill->m_bDroidCanUse && !bDroidException))
@@ -782,13 +782,13 @@ void CSWGuiSkillsCharGen::SetDescription(const CExoString& sDescription)
 #endif
 }
 // PC 0x00765EC0 GOG 0x00765EB0 Xbox 0x00140760
-int CSWGuiSkillsCharGen::IsClassSkill(unsigned short nSkill)
+BOOL CSWGuiSkillsCharGen::IsClassSkill(unsigned short nSkill)
 {
     int nClass;
 
     if (m_pCreature->m_pStats->HasClassSkillFeat(nSkill))
     {
-        return 1;
+        return TRUE;
     }
     for (int i = 0; i < m_pCreature->m_pStats->m_nClassCount; i++)
     {
@@ -796,10 +796,10 @@ int CSWGuiSkillsCharGen::IsClassSkill(unsigned short nSkill)
         if (g_pRules->m_pClasses[(unsigned char)nClass]
                 .IsSkillClassSkill(nSkill) != 0)
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 
 // PC 0x00765F50 GOG 0x00765B10 Xbox 0x001408A0

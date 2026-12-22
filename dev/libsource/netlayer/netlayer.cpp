@@ -21,16 +21,16 @@ const unsigned long CNetLayer::INSTANCE_CLIENT = 0;
 const unsigned long CNetLayer::INSTANCE_SERVER = 1;
 const unsigned long CNetLayer::CONNECTION_PENDING = 2;
 // PC 0x006208D0 GOG 0x006208A0 Xbox 0x00169D00
-int CNetLayer::SendMessageToPlayer(unsigned long nPlayerId,
-                                   unsigned char* pData, unsigned long nSize,
-                                   unsigned long nFlags)
+BOOL CNetLayer::SendMessageToPlayer(unsigned long nPlayerId,
+                                    unsigned char* pData, unsigned long nSize,
+                                    unsigned long nFlags)
 {
     unsigned long nNewWritePos;
     unsigned long nWritePos;
     CNetLayer* pPeer = m_pPeer;
     if (pPeer == 0)
     {
-        return 0;
+        return FALSE;
     }
     nWritePos = pPeer->m_nWritePos;
     if (nWritePos >= 0x10000)
@@ -66,45 +66,45 @@ int CNetLayer::SendMessageToPlayer(unsigned long nPlayerId,
     memcpy(&m_pPeer->m_aBuffer[nWritePos], &nSize, 4);
     memcpy(&m_pPeer->m_aBuffer[nWritePos + 4], pData, nSize);
     m_pPeer->m_nWritePos = nNewWritePos;
-    return 1;
+    return TRUE;
 }
 // PC 0x00620BD0 GOG 0x00620BA0 Xbox 0x00169FE0
-int CNetLayer::StartServerMode(const CExoString& sServerName,
-                               unsigned long nPort)
+BOOL CNetLayer::StartServerMode(const CExoString& sServerName,
+                                unsigned long nPort)
 {
-    if (m_bServerMode == 1)
+    if (m_bServerMode == TRUE)
     {
-        return 0;
+        return FALSE;
     }
-    m_bServerMode = 1;
+    m_bServerMode = TRUE;
     m_sServerName = sServerName;
     m_sPlayerPassword = "";
     m_sGameMasterPassword = "";
     m_sServerAdminPassword = "";
-    return 1;
+    return TRUE;
 }
 // PC 0x00620C40 GOG 0x00620C10 Xbox 0x0016A050
-int CNetLayer::EndServerMode()
+BOOL CNetLayer::EndServerMode()
 {
-    if (m_bServerMode == 0)
+    if (m_bServerMode == FALSE)
     {
-        return 0;
+        return FALSE;
     }
-    m_bServerMode = 0;
-    return 1;
+    m_bServerMode = FALSE;
+    return TRUE;
 }
 // PC 0x00620C60 GOG 0x00620C30 Xbox 0x0016A070
-int CNetLayer::StartConnectToSession(unsigned long nPlayerId,
-                                     const CExoString& sSessionName,
-                                     const CExoString& sPlayerName,
-                                     unsigned long nPort,
-                                     unsigned long nClientType)
+BOOL CNetLayer::StartConnectToSession(unsigned long nPlayerId,
+                                      const CExoString& sSessionName,
+                                      const CExoString& sPlayerName,
+                                      unsigned long nPort,
+                                      unsigned long nClientType)
 {
-    if (m_bConnecting == 1)
+    if (m_bConnecting == TRUE)
     {
-        return 0;
+        return FALSE;
     }
-    m_bConnecting = 0;
+    m_bConnecting = FALSE;
     unsigned long nLength = sSessionName.GetLength() + 9;
     unsigned char* pMessage = new unsigned char[nLength];
     pMessage[0] = 'B';
@@ -118,65 +118,65 @@ int CNetLayer::StartConnectToSession(unsigned long nPlayerId,
     pMessage[8] = sSessionName.GetLength();
     memcpy(pMessage + 9, sSessionName.CStr(), sSessionName.GetLength());
     SendMessageToPlayer(0, pMessage, nLength, 0);
-    m_bConnecting = 1;
+    m_bConnecting = TRUE;
     m_sSessionName = sPlayerName;
     m_nClientType = nClientType;
-    m_bConnected = 0;
+    m_bConnected = FALSE;
     m_nConnectState = 0;
     m_nReserved = 0;
     delete[] pMessage;
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
-int CNetLayer::EndConnectToSession()  // Xbox 0x0016A1A0
+BOOL CNetLayer::EndConnectToSession()  // Xbox 0x0016A1A0
 {
-    if (m_bConnecting == 0)
+    if (m_bConnecting == FALSE)
     {
-        return 0;
+        return FALSE;
     }
-    m_bConnecting = 0;
-    m_bConnected = 0;
+    m_bConnecting = FALSE;
+    m_bConnected = FALSE;
     m_nConnectState = 0;
     m_nReserved = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x006212A0 GOG 0x00621270 Xbox 0x0016A5B0
-int CNetLayer::UpdateStatusLoop(unsigned long nMessage)
+BOOL CNetLayer::UpdateStatusLoop(unsigned long nMessage)
 {
-    if (nMessage == 0x400000 && m_bConnecting == 1 && m_bConnected == 1 &&
+    if (nMessage == 0x400000 && m_bConnecting == TRUE && m_bConnected == TRUE &&
         m_nConnectState != 2)
     {
         UpdateStatus();
     }
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
 int CNetLayer::ConnectToSessionLoop()
 {
-    if (m_bConnecting == 0)
+    if (m_bConnecting == FALSE)
     {
         return 0;
     }
-    if (m_bConnected == 1)
+    if (m_bConnected == TRUE)
     {
         return m_nConnectState;
     }
     return CONNECTION_PENDING;
 }
 // PC 0x00620D90 GOG 0x00620D60 Xbox 0x0016A1A0
-int CNetLayer::UpdateStatus()
+BOOL CNetLayer::UpdateStatus()
 {
-    if (m_bConnecting == 0)
+    if (m_bConnecting == FALSE)
     {
-        return 0;
+        return FALSE;
     }
-    m_bConnecting = 0;
-    m_bConnected = 0;
+    m_bConnecting = FALSE;
+    m_bConnected = FALSE;
     m_nConnectState = 0;
     m_nReserved = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x00620DC0 GOG 0x00620D90 Xbox 0x0016A1D0
 CNetLayerPlayerInfo* CNetLayer::GetPlayerInfo(unsigned long nPlayerId)
@@ -184,20 +184,20 @@ CNetLayerPlayerInfo* CNetLayer::GetPlayerInfo(unsigned long nPlayerId)
     return &m_cPlayerInfo;
 }
 // PC 0x00620DD0 GOG 0x00620DA0 Xbox 0x0016A1E0
-int CNetLayer::HandleBNCSMessage(unsigned long nPlayerId, unsigned char* pData,
-                                 unsigned long nSize)
+BOOL CNetLayer::HandleBNCSMessage(unsigned long nPlayerId, unsigned char* pData,
+                                  unsigned long nSize)
 {
     CExoString sPlayerName;
     CExoString sUnused;
     if (nSize < 9)
     {
-        return 1;
+        return TRUE;
     }
     int nNameLength = pData[8];
     int nClientType = pData[7];
     if (nSize != nNameLength + 9)
     {
-        return 1;
+        return TRUE;
     }
     CNetLayerBNCSMessage* pMessage = (CNetLayerBNCSMessage*)pData;
     sPlayerName = CExoString(pMessage->m_szPlayerName, nNameLength);
@@ -212,27 +212,27 @@ int CNetLayer::HandleBNCSMessage(unsigned long nPlayerId, unsigned char* pData,
     {
         if (m_sServerAdminPassword == "")
         {
-            m_cPlayerInfo.m_bGameMaster = 0;
-            m_cPlayerInfo.m_bPlayer = 0;
-            m_cPlayerInfo.m_bAuthorized = 1;
+            m_cPlayerInfo.m_bGameMaster = FALSE;
+            m_cPlayerInfo.m_bPlayer = FALSE;
+            m_cPlayerInfo.m_bAuthorized = TRUE;
         }
     }
     else if (nClientType == CONNECTTYPE_GAMEMASTER)
     {
         if (m_sGameMasterPassword == "")
         {
-            m_cPlayerInfo.m_bAuthorized = 0;
-            m_cPlayerInfo.m_bGameMaster = 1;
-            m_cPlayerInfo.m_bPlayer = 0;
+            m_cPlayerInfo.m_bAuthorized = FALSE;
+            m_cPlayerInfo.m_bGameMaster = TRUE;
+            m_cPlayerInfo.m_bPlayer = FALSE;
         }
     }
     else
     {
         if (m_sPlayerPassword == "")
         {
-            m_cPlayerInfo.m_bGameMaster = 0;
-            m_cPlayerInfo.m_bPlayer = 1;
-            m_cPlayerInfo.m_bAuthorized = 1;
+            m_cPlayerInfo.m_bGameMaster = FALSE;
+            m_cPlayerInfo.m_bPlayer = TRUE;
+            m_cPlayerInfo.m_bAuthorized = TRUE;
         }
     }
     pReply[4] = 'A';
@@ -253,42 +253,42 @@ int CNetLayer::HandleBNCSMessage(unsigned long nPlayerId, unsigned char* pData,
     pReply[9] = 0;
     SendMessageToPlayer(0, pReply, 10, 0);
     delete[] pReply;
-    return 1;
+    return TRUE;
 }
 // PC 0x004015A0 GOG 0x004015A0 Xbox 0x001A2B40
 void CNetLayer::SetUpPlayBackConnection()
 {
 }
 // PC 0x006212E0 GOG 0x006212B0 Xbox 0x0016A5F0
-int CNetLayer::NonWindowMessages(unsigned long nPlayerId, unsigned char* pData,
-                                 unsigned long nSize)
+BOOL CNetLayer::NonWindowMessages(unsigned long nPlayerId, unsigned char* pData,
+                                  unsigned long nSize)
 {
     if (pData[0] == 'B' && pData[1] == 'N')
     {
-        if (m_bServerMode == 1 && pData[2] == 'C' && pData[3] == 'S' &&
+        if (m_bServerMode == TRUE && pData[2] == 'C' && pData[3] == 'S' &&
             nSize >= 7)
         {
             HandleBNCSMessage(nPlayerId, pData, nSize);
         }
-        if (m_bConnecting == 1 && pData[2] == 'C' && pData[3] == 'R')
+        if (m_bConnecting == TRUE && pData[2] == 'C' && pData[3] == 'R')
         {
             HandleBNCRMessage(nPlayerId, pData, nSize);
         }
-        return 0;
+        return FALSE;
     }
     else
     {
         m_pExoApp->HandleMessage(nPlayerId, pData, nSize, 1);
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x00621040 GOG 0x00621010 Xbox 0x0016A3D0
-int CNetLayer::HandleBNCRMessage(unsigned long nPlayerId, unsigned char* pData,
-                                 unsigned long nSize)
+BOOL CNetLayer::HandleBNCRMessage(unsigned long nPlayerId, unsigned char* pData,
+                                  unsigned long nSize)
 {
     if (nSize != 10)
     {
-        return 0;
+        return FALSE;
     }
     if (pData[4] != 'A')
     {
@@ -296,20 +296,20 @@ int CNetLayer::HandleBNCRMessage(unsigned long nPlayerId, unsigned char* pData,
     }
     else if (pData[5] == 'C')
     {
-        m_bConnected = 1;
+        m_bConnected = TRUE;
         m_nConnectState = 1;
         m_nReserved = 1;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x00621090 GOG 0x00621060
 CNetLayerPlayerInfo::CNetLayerPlayerInfo()
 {
     m_nPlayerId = 0;
     m_sPlayerName = "";
-    m_bPlayer = 0;
-    m_bGameMaster = 0;
-    m_bAuthorized = 0;
+    m_bPlayer = FALSE;
+    m_bGameMaster = FALSE;
+    m_bAuthorized = FALSE;
 }
 
 // Dead code: not in the PC executable
@@ -317,9 +317,9 @@ void CNetLayerPlayerInfo::Initialize()
 {
     m_nPlayerId = 0;
     m_sPlayerName = "";
-    m_bPlayer = 0;
-    m_bGameMaster = 0;
-    m_bAuthorized = 0;
+    m_bPlayer = FALSE;
+    m_bGameMaster = FALSE;
+    m_bAuthorized = FALSE;
 }
 // PC 0x00621370 GOG 0x00621340 Xbox 0x0016A680
 CNetLayer::~CNetLayer()
@@ -333,10 +333,10 @@ CNetLayer::~CNetLayer()
 CNetLayer::CNetLayer()
 {
     m_pPeer = 0;
-    m_bInitialized = 0;
+    m_bInitialized = FALSE;
 }
 // PC 0x006211A0 GOG 0x00621170 Xbox 0x0016A4B0
-int CNetLayer::Initialize(CBaseExoApp* pExoApp)
+BOOL CNetLayer::Initialize(CBaseExoApp* pExoApp)
 {
     if (g_pcTmpNetLayer == 0)
     {
@@ -349,36 +349,36 @@ int CNetLayer::Initialize(CBaseExoApp* pExoApp)
     }
     m_nReadPos = 0;
     m_nWritePos = 0;
-    if (m_bInitialized == 1)
+    if (m_bInitialized == TRUE)
     {
-        return 0;
+        return FALSE;
     }
     m_pExoApp = pExoApp;
-    m_bInitialized = 1;
-    m_bServerMode = 0;
+    m_bInitialized = TRUE;
+    m_bServerMode = FALSE;
     CNetLayerPlayerInfo* pPlayerInfo = &m_cPlayerInfo;
     pPlayerInfo->m_nPlayerId = 0;
     pPlayerInfo->m_sPlayerName = "";
-    pPlayerInfo->m_bPlayer = 0;
-    pPlayerInfo->m_bGameMaster = 0;
-    pPlayerInfo->m_bAuthorized = 0;
-    m_bConnecting = 0;
+    pPlayerInfo->m_bPlayer = FALSE;
+    pPlayerInfo->m_bGameMaster = FALSE;
+    pPlayerInfo->m_bAuthorized = FALSE;
+    m_bConnecting = FALSE;
     m_nClientType = 0;
-    m_bConnected = 0;
+    m_bConnected = FALSE;
     m_nConnectState = 0;
     m_nReserved = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x00621250 GOG 0x00621220 Xbox 0x0016A560
-int CNetLayer::ShutDown()
+BOOL CNetLayer::ShutDown()
 {
-    if (m_bInitialized == 0)
+    if (m_bInitialized == FALSE)
     {
-        return 0;
+        return FALSE;
     }
-    if (m_bServerMode == 1)
+    if (m_bServerMode == TRUE)
     {
-        m_bServerMode = 0;
+        m_bServerMode = FALSE;
     }
     if (m_pPeer != 0)
     {
@@ -388,8 +388,8 @@ int CNetLayer::ShutDown()
     {
         g_pcTmpNetLayer = m_pPeer;
     }
-    m_bInitialized = 0;
-    return 1;
+    m_bInitialized = FALSE;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -398,7 +398,7 @@ void CNetLayer::SetDestNetLayer(CNetLayer* pNetLayer)
     m_pPeer = pNetLayer;
 }
 // PC 0x00621420 GOG 0x006213F0 Xbox 0x0016A6E0
-void CNetLayer::ProcessReceivedFrames(int bProcess)
+void CNetLayer::ProcessReceivedFrames(BOOL bProcess)
 {
     int nFramePos;
     unsigned long nSize;

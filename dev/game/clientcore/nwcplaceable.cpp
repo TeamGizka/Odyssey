@@ -35,16 +35,16 @@ CSWCPlaceable::CSWCPlaceable()
                                                                   &nTime);
     m_nLastUpdateDay = nDay;
     m_nLastUpdateTime = nTime;
-    m_bTrap = 0;
-    m_bTrapDetected = 0;
-    m_bPlotObject = 0;
-    m_bLockable = 0;
-    m_bLocked = 0;
-    m_bUseable = 0;
+    m_bTrap = FALSE;
+    m_bTrapDetected = FALSE;
+    m_bPlotObject = FALSE;
+    m_bLockable = FALSE;
+    m_bLocked = FALSE;
+    m_bUseable = FALSE;
     m_bSelectable = 1;
-    m_bTrapDisarmable = 1;
-    m_bHilighted = 0;
-    m_bHasDescription = 0;
+    m_bTrapDisarmable = TRUE;
+    m_bHilighted = FALSE;
+    m_bHasDescription = FALSE;
     m_nAppearance = -1;
     m_nTrapType = -1;
     m_nTrapDisarmDC = 0;
@@ -78,7 +78,7 @@ void CSWCPlaceable::AnimationUpdate()
             m_nCurrentAnimation = nAnimation;
             if (m_bOutOfPlace)
             {
-                m_bOutOfPlace = 0;
+                m_bOutOfPlace = FALSE;
                 Vector vPosition = m_vPosition;
                 Vector vOrientation = m_vOrientation;
                 m_pAnimBase->SetPosition(vPosition);
@@ -89,14 +89,14 @@ void CSWCPlaceable::AnimationUpdate()
             }
             if (AnimationPlayOutOfPlace(nAnimation))
             {
-                m_bOutOfPlace = 1;
+                m_bOutOfPlace = TRUE;
                 Vector vPosition;
                 Quaternion qOrientation;
                 m_pAnimBase->SetPosition(vPosition);
                 m_pAnimBase->SetOrientation(qOrientation);
                 m_pAnimBase->SetAlwaysRender(1);
                 m_pAnimBase->SetInCutscene(1);
-                m_bPlayedOutOfPlace = 1;
+                m_bPlayedOutOfPlace = TRUE;
             }
             m_pAnimBase->SetAnimation(nAnimation, fSpeed, 1, 0.0f);
             m_nAnimationTimer = nLength;
@@ -110,7 +110,7 @@ void CSWCPlaceable::AnimationUpdate()
             {
                 CExoString sSound;
                 int nSoundAppType;
-                int bSound;
+                BOOL bSound;
                 {
                     int nAppearance = m_nAppearance;
                     CExoString sColumn("SoundAppType");
@@ -166,21 +166,21 @@ void CSWCPlaceable::AnimationUpdate()
     }
 }
 // PC 0x006D9A20 GOG 0x006D96E0 Xbox 0x0009B740
-int CSWCPlaceable::LoadModel(const CResRef& cModel, unsigned char nModel,
-                             unsigned char nFlags)
+BOOL CSWCPlaceable::LoadModel(const CResRef& cModel, unsigned char nModel,
+                              unsigned char nFlags)
 {
     if (m_pAnimBase == NULL)
     {
         m_pAnimBase = new CSWCAnimBasePlaceable;
         if (m_pAnimBase == NULL)
         {
-            return 0;
+            return FALSE;
         }
     }
 
     if (m_pAnimBase->LoadModel(cModel, nModel) == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     Gob* pModel = static_cast<Gob*>(m_pAnimBase->GetModel(nModel));
@@ -207,7 +207,7 @@ int CSWCPlaceable::LoadModel(const CResRef& cModel, unsigned char nModel,
         m_fHeadHitHeight = 1.5f;
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x006DB7A0 GOG 0x0069CD00 Xbox 0x0009D4B0
 void CSWCPlaceable::UnloadModel()
@@ -220,7 +220,7 @@ void CSWCPlaceable::UnloadModel()
     }
 }
 // PC 0x005EE1C0 GOG 0x005EE1A0 Xbox 0x00149D70
-void CSWCPlaceable::HilightPlaceable(int)
+void CSWCPlaceable::HilightPlaceable(BOOL)
 {
 }
 // PC 0x006D9C20 GOG 0x006D98E0 Xbox 0x0009B8C0
@@ -266,7 +266,7 @@ void CSWCPlaceable::ToggleLockState()
 {
 }
 // PC 0x006D9CE0 GOG 0x006D99A0 Xbox 0x0009B980
-int CSWCPlaceable::LoadLight()
+BOOL CSWCPlaceable::LoadLight()
 {
 
     Vector vColor;
@@ -404,12 +404,12 @@ void CSWCPlaceable::UnloadLight()
     }
 }
 // PC 0x006DA260 GOG 0x006D9F20 Xbox 0x0009BE40
-int CSWCPlaceable::ApplyShadowBlob()
+BOOL CSWCPlaceable::ApplyShadowBlob()
 {
     CExoString sShadowModel;
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     int nShadowSize;
@@ -423,7 +423,7 @@ int CSWCPlaceable::ApplyShadowBlob()
     }
     if (bFailed)
     {
-        return 1;
+        return TRUE;
     }
 
     switch (nShadowSize)
@@ -446,7 +446,7 @@ int CSWCPlaceable::ApplyShadowBlob()
     {
         m_pAnimBase->TurnOffShadows();
     }
-    int bResult = m_pAnimBase->ApplyShadowBlob(sShadowModel);
+    BOOL bResult = m_pAnimBase->ApplyShadowBlob(sShadowModel);
     if (!m_bShadowsVisible)
     {
         HideShadowBlob();
@@ -525,7 +525,7 @@ CSWSPlaceable* CSWCPlaceable::GetServerPlaceable()
 void CSWCPlaceable::SetAppearance(int nAppearance)
 {
     m_nAppearance = nAppearance;
-    int bHitCheck = 0;
+    BOOL bHitCheck = FALSE;
     {
         CExoString sColumn("HitCheck");
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -536,12 +536,12 @@ void CSWCPlaceable::SetAppearance(int nAppearance)
     Gob* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
     if (pModel != NULL)
     {
-        pModel->SetIgnoreHitCheck(bHitCheck == 0);
+        pModel->SetIgnoreHitCheck(bHitCheck == FALSE);
     }
 
     if (m_pAnimBase != NULL)
     {
-        int bNonCull;
+        BOOL bNonCull;
         CExoString sColumn("NonCull");
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* pPlaceables = p2DArrays->m_pPlaceables;
@@ -574,7 +574,7 @@ float CSWCPlaceable::GetCanSeeHeight()
 unsigned char CSWCPlaceable::GetReticlePoint(Vector& vPoint)
 {
     CSWSPlaceable* pPlaceable = GetServerPlaceable();
-    if (pPlaceable != NULL && pPlaceable->m_bIsCorpse != 0)
+    if (pPlaceable != NULL && pPlaceable->m_bIsCorpse != FALSE)
     {
         Gob* pModel = (Gob*)m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
         if (pModel != NULL)
@@ -680,14 +680,14 @@ void CSWCPlaceable::AIUpdate()
     m_nLastUpdateTime = nTime;
 }
 // PC 0x006DAAB0 GOG 0x006DA6A0 Xbox 0x0009C610
-int CSWCPlaceable::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
+BOOL CSWCPlaceable::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
 {
     if (GetServerObject() != NULL)
     {
         CSWSPlaceable* pPlaceable = GetServerObject()->AsSWSPlaceable();
-        if (pPlaceable != NULL && pPlaceable->m_bIsCorpse != 0)
+        if (pPlaceable != NULL && pPlaceable->m_bIsCorpse != FALSE)
         {
-            return 1;
+            return TRUE;
         }
     }
 
@@ -906,7 +906,7 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 
         {
             break;
         }
-        int bHasInventory = pPlaceable->m_bHasInventory;
+        BOOL bHasInventory = pPlaceable->m_bHasInventory;
         if (bHasInventory && m_bLocked &&
             pCreature->m_pStats->GetCanUseSkill(CSWRules::SKILL_SECURITY))
         {
@@ -1020,8 +1020,8 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbo
     case TARGET_ACTION_MENU_PRIMARY:
         if (pPlaceable != NULL && pPlaceable->m_bHasInventory)
         {
-            int bBash = 0;
-            int bSecurity = 0;
+            BOOL bBash = FALSE;
+            BOOL bSecurity = FALSE;
             if (m_bLocked && pCreature->m_pStats->GetCanUseSkill(CSWRules::SKILL_SECURITY))
             {
                 lstActions.SetSize(nAction + 1);
@@ -1033,7 +1033,7 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbo
                 lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_SECURITY;
                 lstActions[nAction].m_resIcon = g_pRules->m_pSkills[CSWRules::SKILL_SECURITY].m_sIcon;
                 nAction++;
-                bSecurity = 1;
+                bSecurity = TRUE;
             }
             if (!m_bPlotObject && !nRestrictMode && m_bLocked)
             {
@@ -1064,14 +1064,14 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbo
                     }
                 }
                 nAction++;
-                bBash = 1;
+                bBash = TRUE;
             }
             if (m_bUseable && (!m_bLocked || (!bBash && !bSecurity)))
             {
                 lstActions.SetSize(nAction + 1);
                 unsigned long nStrRef = CClientExoApp::GUI_STRING_OPEN;
-                int bUseSearch;
-                int bRead = g_pRules->Get2DArrays()->GetPlaceables()->GetINTEntry(
+                BOOL bUseSearch;
+                BOOL bRead = g_pRules->Get2DArrays()->GetPlaceables()->GetINTEntry(
                     pPlaceable->GetAppearance(), "UseSearch", &bUseSearch);
                 if (bRead)
                 {

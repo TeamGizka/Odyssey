@@ -4,7 +4,7 @@
 // Dead code: not in the PC executable
 CResNSS::CResNSS()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nNSSSize = 0;
     m_pNSSData = NULL;
 }
@@ -27,38 +27,38 @@ unsigned long CResNSS::GetNSSSize()
 }
 
 // Dead code: not in the PC executable
-int CResNSS::IsLoaded()
+BOOL CResNSS::IsLoaded()
 {
     return m_bServiced;
 }
 
 // Dead code: not in the PC executable
-int CResNSS::OnResourceFreed()  // Xbox 0x00331990
+BOOL CResNSS::OnResourceFreed()  // Xbox 0x00331990
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nNSSSize = 0;
     m_pNSSData = 0;
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
-int CResNSS::OnResourceServiced()  // Xbox 0x00161470
+BOOL CResNSS::OnResourceServiced()  // Xbox 0x00161470
 {
     unsigned char* pData;
 
     pData = (unsigned char*)m_pResource;
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nNSSSize = m_nSize;
     m_pNSSData = pData;
-    m_bServiced = 1;
-    return 1;
+    m_bServiced = TRUE;
+    return TRUE;
 }

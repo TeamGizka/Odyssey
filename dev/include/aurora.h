@@ -209,7 +209,7 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,
                   unsigned char nBitsPerPixel, int nFlags);
 #else
 void ReInitAurora(unsigned long nWidth, unsigned long nHeight,
-                  unsigned char nBitsPerPixel, int nFlags, int bReinit);
+                  unsigned char nBitsPerPixel, int nFlags, BOOL bReinit);
 #endif
 void AurDisableVertexBufferObjects();
 void AurDisableVertexBufferObjectsWriteOnly();
@@ -253,7 +253,7 @@ struct SMDLDataTrailer
 class CAuroraModel : public CResHelper<CResMDL, RESTYPE_MDL>
 {
 public:
-    CAuroraModel(CResRef cResRef, int bRequest);
+    CAuroraModel(CResRef cResRef, BOOL bRequest);
     virtual ~CAuroraModel();
 
     int Load();
@@ -286,15 +286,15 @@ struct S16BitTextureHeader
 class CAurora16BitTexture : public CResHelper<CRes4PC, RESTYPE_4PC>
 {
 public:
-    CAurora16BitTexture(CResRef cResRef, int bRequest);
+    CAurora16BitTexture(CResRef cResRef, BOOL bRequest);
     virtual ~CAurora16BitTexture();
 
-    int GetTextureAttrib(unsigned long* pnWidth, unsigned long* pnHeight, float* pfAlpha,
-                         int* pnFormat);
+    BOOL GetTextureAttrib(unsigned long* pnWidth, unsigned long* pnHeight, float* pfAlpha,
+                          int* pnFormat);
     unsigned char* GetTextureDataPtr();
     int Load();
     void Unload();
-    int ReadTextureHeader(int* pnA, int* pnB, float* pfC, int* pnD);
+    BOOL ReadTextureHeader(int* pnA, int* pnB, float* pfC, int* pnD);
     unsigned char* GetPtrToResHelperInfo();
 };
 
@@ -313,10 +313,10 @@ struct SCompressedTextureDataTrailer
 class CAuroraCompressedTexture : public CResHelper<CResDDS, RESTYPE_DDS>
 {
 public:
-    CAuroraCompressedTexture(CResRef cResRef, int bRequest);
+    CAuroraCompressedTexture(CResRef cResRef, BOOL bRequest);
     virtual ~CAuroraCompressedTexture();
-    int GetCompressedTextureAttrib(unsigned long*, unsigned long*,
-                                   unsigned char*, unsigned long*, float*);
+    BOOL GetCompressedTextureAttrib(unsigned long*, unsigned long*,
+                                    unsigned char*, unsigned long*, float*);
     int Load();
     void Unload();
     int ReadTextureHeader(int*, int*, int*, int*, float*);
@@ -340,11 +340,11 @@ struct SPLTLayeredTrailer
 class CAuroraLayeredTexture : public CResHelper<CResPLT, RESTYPE_PLT>
 {
 public:
-    CAuroraLayeredTexture(CResRef cResRef, int bRequest);
+    CAuroraLayeredTexture(CResRef cResRef, BOOL bRequest);
     virtual ~CAuroraLayeredTexture();
 
-    int GetTextureAttrib(unsigned long* pnWidth, unsigned long* pnHeight,
-                         unsigned long* pnReserved);
+    BOOL GetTextureAttrib(unsigned long* pnWidth, unsigned long* pnHeight,
+                          unsigned long* pnReserved);
     int Load();
     void Unload();
     unsigned char* GetTextureDataPtr();
@@ -366,7 +366,7 @@ struct SMDXResPrefix
 class CAuroraModelX : public CResHelper<CResMDX, RESTYPE_MDX>
 {
 public:
-    CAuroraModelX(CResRef cResRef, int bRequest);
+    CAuroraModelX(CResRef cResRef, BOOL bRequest);
     virtual ~CAuroraModelX();
 
     int Load();
@@ -391,7 +391,7 @@ struct SProcessedTextureDataTrailer
 class CAuroraProcessedTexture : public CResHelper<CResTPC, RESTYPE_TPC>
 {
 public:
-    CAuroraProcessedTexture(CResRef cResRef, int bRequest);
+    CAuroraProcessedTexture(CResRef cResRef, BOOL bRequest);
     virtual ~CAuroraProcessedTexture();
 
     int GetProcessedTextureAttrib(int* pnWidth, int* pnHeight, char* pnEncoding,
@@ -427,14 +427,14 @@ struct STGATextureTrailer
 class CAuroraTexture : public CResHelper<CResTGA, RESTYPE_TGA>
 {
 public:
-    CAuroraTexture(CResRef cResRef, int bRequest);
+    CAuroraTexture(CResRef cResRef, BOOL bRequest);
     virtual ~CAuroraTexture();
 
-    int GetTextureAttrib(unsigned long* pnWidth, unsigned long* pnHeight,
-                         unsigned char* pnDepth);
+    BOOL GetTextureAttrib(unsigned long* pnWidth, unsigned long* pnHeight,
+                          unsigned char* pnDepth);
     int Load();
     void Unload();
-    int ReadTextureHeader(int* pnWidth, int* pnHeight, int* pnDepth);
+    BOOL ReadTextureHeader(int* pnWidth, int* pnHeight, int* pnDepth);
     unsigned char* GetPtrToResHelperInfo();
     int GetTextureDataSize();
     unsigned char* GetTextureDataPtr();
@@ -455,7 +455,7 @@ struct STXIResourcePrefix
 class CAuroraTXI : public CResHelper<CResTXI, RESTYPE_TXI>
 {
 public:
-    CAuroraTXI(CResRef cResRef, int bRequest);
+    CAuroraTXI(CResRef cResRef, BOOL bRequest);
     virtual ~CAuroraTXI();
 
     int Load();
@@ -480,7 +480,7 @@ struct SVISDataTrailer
 class CAuroraVisibility : public CResHelper<CResVIS, RESTYPE_VIS>
 {
 public:
-    CAuroraVisibility(CResRef cResRef, int bRequest);
+    CAuroraVisibility(CResRef cResRef, BOOL bRequest);
     virtual ~CAuroraVisibility();
 
     int Load();
@@ -557,9 +557,9 @@ public:
     static unsigned char* GetProcessedRaster(char*, int*, int*, char*, int*, int*, int*,
                                   float*, char*);
 
-    static int GetHighestPriorityTextureFormat(CResRef resRef, int bDDS,
-                                               int b4PC, int bTGA,
-                                               int bTPC);
+    static int GetHighestPriorityTextureFormat(CResRef resRef, BOOL bDDS,
+                                               int b4PC, BOOL bTGA,
+                                               BOOL bTPC);
 
     static unsigned char* Get16BitRaster(char*, int*, int*, float*, int*);
     static int SetTexturePack(unsigned char, CExoString const&);

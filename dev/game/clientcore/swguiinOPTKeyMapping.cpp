@@ -31,7 +31,7 @@ void CSWGuiKeyMapButton::onControlExit(CSWGuiControl* pControl)
 }
 
 // PC 0x0075DEE0 GOG 0x0075DE90
-void CSWGuiInGameOptKeyMappings::SetCaptureKeyboardMode(int bCapture)
+void CSWGuiInGameOptKeyMappings::SetCaptureKeyboardMode(BOOL bCapture)
 {
     m_bCapturing = bCapture;
     g_pExoInput->SetCaptureKeyboardKeys(bCapture);
@@ -87,7 +87,7 @@ void CSWGuiInGameOptKeyMappings::FillListWithEvents()
 // PC 0x0075FA70 GOG 0x0075FD20
 void CSWGuiInGameOptKeyMappings::Update(float fElapsed)
 {
-    if (m_bCapturing == 1)
+    if (m_bCapturing == TRUE)
     {
         int nKey = g_pExoInput->GetLastCapturedKeyboardKey();
         if (nKey != 0 && m_pCaptureButton != 0)
@@ -122,7 +122,7 @@ void CSWGuiInGameOptKeyMappings::HandleInputEvent(int nEvent, int nState)
 {
     if (nState != 0 && (nEvent == 40 || nEvent == 46))
     {
-        m_bCapturing = 0;
+        m_bCapturing = FALSE;
         g_pExoInput->SetCaptureKeyboardKeys(0);
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         m_pManager->PopModalPanel();
@@ -173,7 +173,7 @@ void CSWGuiKeyMapButton::onControlEntered(CSWGuiControl* pControl)
 // PC 0x0075F030 GOG 0x0075F1E0
 void CSWGuiKeyMapButton::onEventClicked(CSWGuiControl* pControl)
 {
-    if (m_bUnchangable == 0 && pControl->m_bSelected != 0)
+    if (m_bUnchangable == FALSE && pControl->m_bSelected != 0)
     {
         m_pParent->SetCaptureEvent(this);
     }
@@ -400,7 +400,7 @@ void CSWGuiKeyMapButton::UpdateColor()
     }
 }
 // Dead code: not in the PC executable
-void CSWGuiKeyMapButton::SetEditing(int bEditing)
+void CSWGuiKeyMapButton::SetEditing(BOOL bEditing)
 {
     if (bEditing)
     {
@@ -415,7 +415,7 @@ void CSWGuiKeyMapButton::SetEditing(int bEditing)
 // PC 0x0075E0B0 GOG 0x0075E270
 inline void CSWGuiKeyMapButton::SetUnchangable()
 {
-    m_bUnchangable = 1;
+    m_bUnchangable = TRUE;
     m_cBorder.m_cParams.m_vColor = CGuiInGame::DISABLED_ICON_COLOR;
     m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
     m_cHilite.m_cParams.m_vColor = CGuiInGame::DISABLED_ICON_COLOR;
@@ -670,9 +670,9 @@ CSWGuiInGameOptKeyMappings::~CSWGuiInGameOptKeyMappings()
     }
 }
 // PC 0x0075ECE0 GOG 0x0075EDE0
-int CSWGuiInGameOptKeyMappings::IsKeyUsedAlready(unsigned long nKey,
-                                                 int nAction, int nType,
-                                                 unsigned long nFilterFlags)
+BOOL CSWGuiInGameOptKeyMappings::IsKeyUsedAlready(unsigned long nKey,
+                                                  int nAction, int nType,
+                                                  unsigned long nFilterFlags)
 {
     for (int i = 0; i < m_aOptions.num; i++)
     {
@@ -690,7 +690,7 @@ int CSWGuiInGameOptKeyMappings::IsKeyUsedAlready(unsigned long nKey,
             pOption->UpdateColor();
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0075EDD0 GOG 0x0075EED0
 int CSWGuiInGameOptKeyMappings::OnDefaultClick(CSWGuiControl* pControl)
@@ -703,7 +703,7 @@ int CSWGuiInGameOptKeyMappings::OnDefaultClick(CSWGuiControl* pControl)
     for (i = 0; i < nResult; i++)
     {
         pOption = m_aOptions.element[i];
-        if (pOption->m_bUnchangable == 0)
+        if (pOption->m_bUnchangable == FALSE)
         {
             pOption->ResetToDefault();
         }
@@ -717,12 +717,12 @@ void CSWGuiInGameOptKeyMappings::OnAcceptClick(CSWGuiControl* pControl)
     for (int i = 0; i < m_aOptions.num; i++)
     {
         CSWGuiKeyMapButton* pOption = m_aOptions.element[i];
-        if (pOption->m_bUnchangable == 0 && pOption->m_bChanged != 0)
+        if (pOption->m_bUnchangable == FALSE && pOption->m_bChanged != 0)
         {
             pOption->PostChangeToEvent();
         }
     }
-    m_bCapturing = 0;
+    m_bCapturing = FALSE;
     g_pExoInput->SetCaptureKeyboardKeys(0);
     m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
     m_pManager->PopModalPanel();
@@ -758,7 +758,7 @@ CSWGuiKeyMapButton::CSWGuiKeyMapButton(CSWGuiInGameOptKeyMappings* pParent)
     m_bChanged = 0;
     m_nNewKey = 0;
     m_nOriginalKey = -1;
-    m_bUnchangable = 0;
+    m_bUnchangable = FALSE;
     m_nPage = 0;
     m_nFilterFlags = 0;
     m_nSortPos = -1;

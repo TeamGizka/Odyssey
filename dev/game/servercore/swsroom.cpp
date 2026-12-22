@@ -27,11 +27,11 @@ int CSWSRoom::LoadWalkMesh(int nType)
 int CSWSRoom::CheckAABBWalkable(const Vector& vMin, const Vector& vMax,
                                 CSWRoomSurfaceMeshHitInfo& hitInfo)
 {
-    int bResult = 0;
+    int bResult = FALSE;
     CSWRoomSurfaceMesh* pMesh = m_pWalkMesh;
     if (pMesh->CheckAABBWalkable(vMin, vMax, hitInfo))
     {
-        bResult = 1;
+        bResult = TRUE;
         hitInfo.m_vHitPosition =
             hitInfo.m_vHitPosition + m_vPosition + m_pWalkMesh->m_vWorldPosition;
     }
@@ -41,10 +41,10 @@ int CSWSRoom::CheckAABBWalkable(const Vector& vMin, const Vector& vMax,
 int CSWSRoom::CheckAABBAll(Vector vMin, Vector vMax,
                            CSWRoomSurfaceMeshHitInfo& hitInfo)
 {
-    int bResult = 0;
+    int bResult = FALSE;
     if (m_pWalkMesh->CheckAABBAll(vMin, vMax, hitInfo))
     {
-        bResult = 1;
+        bResult = TRUE;
     }
     return bResult;
 }
@@ -110,21 +110,21 @@ int CSWSRoom::SetRoomAdjacency(CSWSRoom& other, int nEdge, int nOtherEdge)
                                          m_vPosition, vOtherPosition);
 }
 // PC 0x0055B340 GOG 0x0055B550 Xbox 0x001F93D0
-int CSWSRoom::ClearLineOfSight(Vector vStart, Vector vEnd, Vector* pvHit,
-                               unsigned long* pnFace)
+BOOL CSWSRoom::ClearLineOfSight(Vector vStart, Vector vEnd, Vector* pvHit,
+                                unsigned long* pnFace)
 {
     if (m_bNoWalkMesh)
     {
-        return 1;
+        return TRUE;
     }
     CSWRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF);
     hitInfo.ClearAll(0xFFFFFFFF);
-    int bHit = m_pWalkMesh->CheckAABBLineOfSight(vStart, vEnd, hitInfo);
-    if (bHit != 0 && pvHit != NULL)
+    BOOL bHit = m_pWalkMesh->CheckAABBLineOfSight(vStart, vEnd, hitInfo);
+    if (bHit != FALSE && pvHit != NULL)
     {
         *pvHit = hitInfo.m_vHitPosition;
     }
-    return bHit == 0;
+    return bHit == FALSE;
 }
 // PC 0x0055B3E0 GOG 0x0055B1D0 Xbox 0x001F9060
 float CSWSRoom::ComputeHeight(Vector vPosition, int nFace)

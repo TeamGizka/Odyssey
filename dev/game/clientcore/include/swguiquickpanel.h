@@ -28,7 +28,7 @@ public:
     void CancelPanel();
     void ConfirmCancel(CSWGuiControl* pControl);
     virtual void OnPanelAdded();
-    virtual void HandleInputEvent(int nEvent, int bPressed);
+    virtual void HandleInputEvent(int nEvent, BOOL bPressed);
     void OnCancelPressed(CSWGuiControl* pControl);
 
     CSWCCreature* m_pCreature;

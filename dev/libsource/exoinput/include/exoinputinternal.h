@@ -34,9 +34,9 @@ public:
         m_nCoolDown = pDesc->m_nCoolDown;
     }
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
-    virtual int IsDetailed()
+    virtual BOOL IsDetailed()
     {
-        return 0;
+        return FALSE;
     }
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     virtual int Is2Button()
@@ -59,12 +59,12 @@ public:
     CExoInputEventDescDetailed();
     CExoInputEventDescDetailed(CExoInputEventDesc* pDesc);
     // PC 0x0065D0F0 GOG 0x0065CF00 Xbox 0x000A7970
-    virtual int IsDetailed()
+    virtual BOOL IsDetailed()
     {
-        return 1;
+        return TRUE;
     }
 
-    int m_bScaled;
+    BOOL m_bScaled;
     int m_nRelative;
     float m_fScale;
     float m_fExponent;
@@ -101,7 +101,7 @@ struct CExoInputRepeatEvent
     unsigned long m_nElapsed;
     unsigned long m_nHeldValue;
     unsigned long m_nLastValue;
-    int m_bRepeating;
+    BOOL m_bRepeating;
 };
 
 class CExoInputClass
@@ -141,8 +141,8 @@ public:
     void UpdateJoysticks();
     void WriteEventToFile(unsigned long nTimeStamp, int nEvent,
                           CExoFile* pFile);
-    int GetActive();
-    void SetActive(int bActive);
+    BOOL GetActive();
+    void SetActive(BOOL bActive);
 #ifndef _XBOX
     void SetMousePos(int nX, int nY, bool bKeepWarpState);
 #endif
@@ -151,21 +151,21 @@ public:
     CExoString GetDisplayCharacterForKey(int nKey);
 #endif
 
-    int CreateNewEvent(unsigned long nEvent, int nType, int nClass,
-                       unsigned long nControl, unsigned long nControl2);
+    BOOL CreateNewEvent(unsigned long nEvent, int nType, int nClass,
+                        unsigned long nControl, unsigned long nControl2);
     int AddEvent(unsigned long nEvent, unsigned long nInputClass);
-    int ScaleEvent(unsigned long nEvent, float fScale, float fExponent);
-    int SetEventRepeatable(unsigned long nEvent, unsigned long nDelay,
-                           unsigned long nRate);
+    BOOL ScaleEvent(unsigned long nEvent, float fScale, float fExponent);
+    BOOL SetEventRepeatable(unsigned long nEvent, unsigned long nDelay,
+                            unsigned long nRate);
     void ClearEventRepeat(unsigned long nEvent);
     void CoolDownEvent(unsigned long nEvent, unsigned long nCoolDown);
     void KeyboardModeOn();
     void KeyboardModeOff();
 #ifndef _XBOX
-    int BufferEvent(void* pEvent);
-    int SetMouseMode(unsigned char nMode);
-    void RefreshMouseCursor(int bMouseDown);
-    int SetMouseCursor(int nCursor, int bCentered, int bMouseDown);
+    BOOL BufferEvent(void* pEvent);
+    BOOL SetMouseMode(unsigned char nMode);
+    void RefreshMouseCursor(BOOL bMouseDown);
+    int SetMouseCursor(int nCursor, BOOL bCentered, BOOL bMouseDown);
     void HideMouse();
     void ShowMouse();
 #endif
@@ -200,10 +200,10 @@ public:
 #ifndef _XBOX
     void BufferEvent(int nClass, unsigned long nControl, unsigned long nValue);
 #endif
-    int IsEventInClass(unsigned long nEvent, int nInputClass);
+    BOOL IsEventInClass(unsigned long nEvent, int nInputClass);
     int RemoveEvent(unsigned long nEvent);
 
-    int m_bKeyboardMode;
+    BOOL m_bKeyboardMode;
     CExoInputClass m_aClasses[6];
     CExoArrayList<CExoInputEventDesc*> m_lstEvents;
     CExoLinkedList<CExoInputEventDesc*> m_llCoolDown;
@@ -212,7 +212,7 @@ public:
     CExoRawInputInternal* m_pRawInput;
     CExoArrayList<CExoInputEvent> m_lstOutput;
     int m_nOutputEvents;
-    int m_bActive;
+    BOOL m_bActive;
     int m_nDevices;
     CExoCriticalSection m_csInput;
     int m_nCheatCombos;
@@ -224,16 +224,16 @@ public:
     unsigned char m_nMouseMode;
     int m_nMouseX;
     int m_nMouseY;
-    int m_bMouseWarped;
+    BOOL m_bMouseWarped;
     int m_nMouseMinX;
     int m_nMouseMinY;
     int m_nMouseMaxX;
     int m_nMouseMaxY;
     int m_nCursor;
-    int m_bCursorCentered;
+    BOOL m_bCursorCentered;
     float m_fMouseDeltaX;
     float m_fMouseDeltaY;
-    int m_bCaptureKeyboardKeys;
+    BOOL m_bCaptureKeyboardKeys;
     int m_nLastSetMouseDownState;
 #endif
 };

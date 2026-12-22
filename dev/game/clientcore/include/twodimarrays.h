@@ -271,17 +271,17 @@ public:
 
     CTwoDimArrays();
     ~CTwoDimArrays();
-    int Load2DArrays_Appearance();
-    int Load2DArrays_AppearanceSounds();
-    int Load2DArrays_Gender();
-    int Load2DArrays_SurfaceMaterial();
-    int Load2DArrays_VisualEffect();
-    int Load2DArrays_PersistentVisualEffect();
-    int Load2DArrays_CreatureSpeed();
-    int Load2DArrays_DoorTypes();
-    int Load2DArrays_GenericDoors();
-    int Load2DArrays_Placeables();
-    int Load2DArrays_PlaceableSounds();
+    BOOL Load2DArrays_Appearance();
+    BOOL Load2DArrays_AppearanceSounds();
+    BOOL Load2DArrays_Gender();
+    BOOL Load2DArrays_SurfaceMaterial();
+    BOOL Load2DArrays_VisualEffect();
+    BOOL Load2DArrays_PersistentVisualEffect();
+    BOOL Load2DArrays_CreatureSpeed();
+    BOOL Load2DArrays_DoorTypes();
+    BOOL Load2DArrays_GenericDoors();
+    BOOL Load2DArrays_Placeables();
+    BOOL Load2DArrays_PlaceableSounds();
     int Load2DArrays_AreaTransition();
     int Load2DArrays_IPRPMelee();
     int Load2DArrays_ItemPropDef();
@@ -292,8 +292,8 @@ public:
     int Load2DArrays_Cursor();
     int Load2DArrays_AmbientMusic();
     int Load2DArrays_AmbientSound();
-    int Load2DArrays_FootstepSounds();
-    int Load2DArrays_WeaponSounds();
+    BOOL Load2DArrays_FootstepSounds();
+    BOOL Load2DArrays_WeaponSounds();
     int Load2DArrays_AmmunitionTypes();
     int Load2DArrays_Keymap();
     int Load2DArrays_BindableKey();
@@ -308,7 +308,7 @@ public:
     int Load2DArrays_FractionalCR();
     int Load2DArrays_EncounterDifficulty();
     int Load2DArrays_ExcitedDuration();
-    int Load2DArrays_Regeneration();
+    BOOL Load2DArrays_Regeneration();
     int Load2DArrays_XpBase();
     int Load2DArrays_IPRPMonsterDamage();
     int Load2DArrays_IPRPBonusCost();
@@ -318,16 +318,16 @@ public:
     int Load2DArrays_OnHit();
     int Load2DArrays_OnHitDuration();
     int Load2DArrays_DamageHitVisual();
-    int Load2DArrays_Animations();
+    BOOL Load2DArrays_Animations();
     int Load2DArrays_BodyBag();
-    int Load2DArrays_ForceAdjust();
+    BOOL Load2DArrays_ForceAdjust();
     int Load2DArrays_GameEffects();
     int Load2DArrays_Repute();
     int Load2DArrays_WeaponDischarge();
     int Load2DArrays_DroidDischarge();
     int Load2DArrays_PlotXP();
     int Load2DArrays_CombatAnimations();
-    int Load2DArrays_DialogAnimations();
+    BOOL Load2DArrays_DialogAnimations();
     int Load2DArrays_NPC();
     int Load2DArrays_Spells();
     int Load2DArrays_Feat();
@@ -340,26 +340,26 @@ public:
     int Load2DArrays_ItemValues();
     int Load2DArrays_VideoEffects();
     int Load2DArrays_Movies();
-    int Load2DArrays_EffectIcon();
-    int Load2DArrays_RemoveFXOnDeath();
-    int Load2DArrays_TexPacks();
-    int Load2DArrays_Subrace();
-    int Load2DArrays_IPRPPC();
-    int Load2DArrays_Influence();
-    int Load2DArrays_ItemCreate();
-    int Load2DArrays_ChemicalCreate();
-    int Load2DArrays_SwoopUpgrade();
-    int Load2DArrays_Music();
-    int Load2DArrays_AlienVO();
-    int Load2DArrays_Emotion();
-    int Load2DArrays_AutoBalance();
-    int Load2DArrays_AIScripts();
-    int LoadIPRPCostTables();
-    int UnLoadIPRPCostTables();
+    BOOL Load2DArrays_EffectIcon();
+    BOOL Load2DArrays_RemoveFXOnDeath();
+    BOOL Load2DArrays_TexPacks();
+    BOOL Load2DArrays_Subrace();
+    BOOL Load2DArrays_IPRPPC();
+    BOOL Load2DArrays_Influence();
+    BOOL Load2DArrays_ItemCreate();
+    BOOL Load2DArrays_ChemicalCreate();
+    BOOL Load2DArrays_SwoopUpgrade();
+    BOOL Load2DArrays_Music();
+    BOOL Load2DArrays_AlienVO();
+    BOOL Load2DArrays_Emotion();
+    BOOL Load2DArrays_AutoBalance();
+    BOOL Load2DArrays_AIScripts();
+    BOOL LoadIPRPCostTables();
+    BOOL UnLoadIPRPCostTables();
 
     C2DA* GetCreatureSpeedTable() { return m_pCreatureSpeed; }
     C2DA* GetIPRPCostTable(unsigned char nTable);
-    int LoadIPRPParamTables();
+    BOOL LoadIPRPParamTables();
     int UnLoadIPRPParamTables();
     C2DA* GetIPRPParamTable(unsigned char nTable);
 
@@ -390,8 +390,8 @@ public:
     C2DA* GetSpells() { EXOXBOXASSERT(m_pSpells); return m_pSpells; }  // Xbox 0x00036E30
 
     C2DA* GetRanges() { EXOXBOXASSERT(m_pRanges); return m_pRanges; }  // Xbox 0x0006A9E0
-    int Load2DArrays();
-    int UnLoad2DArrays();
+    BOOL Load2DArrays();
+    BOOL UnLoad2DArrays();
 #ifdef _XBOX
 
     C2DA* GetIPRPMonsterDamage() { EXOXBOXASSERT(m_pIPRPMonsterDamage); return m_pIPRPMonsterDamage; }  // Xbox 0x001B9C30

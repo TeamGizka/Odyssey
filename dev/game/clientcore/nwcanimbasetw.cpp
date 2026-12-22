@@ -16,7 +16,7 @@ Gob* CSWCAnimBaseTW::GetModel(unsigned char nSlot)
     }
 }
 // PC 0x006F64D0 GOG 0x006F60C0 Xbox 0x000C5040
-int CSWCAnimBaseTW::LoadModel(const CResRef& sResRef, unsigned char nType)
+BOOL CSWCAnimBaseTW::LoadModel(const CResRef& sResRef, unsigned char nType)
 {
     char szModel[20];
 
@@ -25,7 +25,7 @@ int CSWCAnimBaseTW::LoadModel(const CResRef& sResRef, unsigned char nType)
     case MODEL_SLOT_MAIN:
         if (CSWCAnimBase::LoadModel(sResRef, MODEL_SLOT_MAIN) == 0)
         {
-            return 0;
+            return FALSE;
         }
         if (m_pTail != 0)
         {
@@ -41,10 +41,10 @@ int CSWCAnimBaseTW::LoadModel(const CResRef& sResRef, unsigned char nType)
         m_pTail = (Gob*)NewCAurObject(szModel, "tail", 0, 0);
         if (m_pTail == 0)
         {
-            return 0;
+            return FALSE;
         }
         m_sTailTexture = sResRef;
-        m_bTailTextureChanged = 0;
+        m_bTailTextureChanged = FALSE;
         m_pTail->AttachToObject(m_pModel, "tail", Gob::ATTACH_NORMAL);
         break;
     case MODEL_WINGS:
@@ -52,20 +52,20 @@ int CSWCAnimBaseTW::LoadModel(const CResRef& sResRef, unsigned char nType)
         m_pWings = (Gob*)NewCAurObject(szModel, "wings", 0, 0);
         if (m_pWings == 0)
         {
-            return 0;
+            return FALSE;
         }
         m_sWingsTexture = sResRef;
-        m_bWingsTextureChanged = 0;
+        m_bWingsTextureChanged = FALSE;
         m_pWings->AttachToObject(m_pModel, "wings", Gob::ATTACH_NORMAL);
         break;
     default:
-        return 0;
+        return FALSE;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x006F6610 GOG 0x006F6200 Xbox 0x000C51A0
-int CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
-                                   int bStore)
+BOOL CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
+                                    BOOL bStore)
 {
     char szNew[20];
     char szOld[20];
@@ -77,10 +77,10 @@ int CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
         strlwr(szNew);
         strlwr(szOld);
         m_pTail->ReplaceTexture(szOld, szNew);
-        if (bStore != 0)
+        if (bStore != FALSE)
         {
             m_sTailTexture = sNew;
-            m_bTailTextureChanged = 0;
+            m_bTailTextureChanged = FALSE;
         }
     }
     if (m_pWings != 0)
@@ -90,17 +90,17 @@ int CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
         strlwr(szNew);
         strlwr(szOld);
         m_pWings->ReplaceTexture(szOld, szNew);
-        if (bStore != 0)
+        if (bStore != FALSE)
         {
             m_sWingsTexture = sNew;
-            m_bWingsTextureChanged = 0;
+            m_bWingsTextureChanged = FALSE;
         }
     }
     return CSWCAnimBase::ReplaceTexture(sOld, sNew, bStore);
 }
 // PC 0x006F6720 GOG 0x006F6310 Xbox 0x000C52C0
-int CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
-                                   const CResRef& sNew, int bStore)
+BOOL CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
+                                    const CResRef& sNew, BOOL bStore)
 {
     char szNew[20];
     char szOld[20];
@@ -109,46 +109,46 @@ int CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
     {
         if (m_pTail == 0)
         {
-            return 0;
+            return FALSE;
         }
         sOld.CopyToString(szOld);
         sNew.CopyToString(szNew);
         strlwr(szOld);
         strlwr(szNew);
         m_pTail->ReplaceTexture(szOld, szNew);
-        if (bStore == 0)
+        if (bStore == FALSE)
         {
-            return 1;
+            return TRUE;
         }
         m_sTailTexture = sNew;
-        m_bTailTextureChanged = 0;
-        return 1;
+        m_bTailTextureChanged = FALSE;
+        return TRUE;
     }
     if (nModel == MODEL_WINGS)
     {
         if (m_pWings == 0)
         {
-            return 0;
+            return FALSE;
         }
         sOld.CopyToString(szOld);
         sNew.CopyToString(szNew);
         strlwr(szOld);
         strlwr(szNew);
         m_pWings->ReplaceTexture(szOld, szNew);
-        if (bStore != 0)
+        if (bStore != FALSE)
         {
             m_sWingsTexture = sNew;
-            m_bWingsTextureChanged = 0;
+            m_bWingsTextureChanged = FALSE;
         }
-        return 1;
+        return TRUE;
     }
     return CSWCAnimBase::ReplaceTexture(MODEL_SLOT_MAIN, sOld, sNew, bStore);
 }
 // PC 0x006F6880 GOG 0x006F6470 Xbox 0x000C5450
-int CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
-                                   const CResRef& sNew, unsigned long nColor,
-                                   unsigned short* pnPalette, int bStore,
-                                   unsigned long nPaletteStart)
+BOOL CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
+                                    const CResRef& sNew, unsigned long nColor,
+                                    unsigned short* pnPalette, BOOL bStore,
+                                    unsigned long nPaletteStart)
 {
     char szNew[20];
     char szOld[20];
@@ -157,28 +157,28 @@ int CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
     {
         if (m_pTail == 0)
         {
-            return 0;
+            return FALSE;
         }
         sOld.CopyToString(szOld);
         sNew.CopyToString(szNew);
         strlwr(szOld);
         strlwr(szNew);
         m_pTail->ReplaceTexture(szOld, szNew, nColor, pnPalette, nPaletteStart);
-        if (bStore != 0)
+        if (bStore != FALSE)
         {
             m_sTailTexture = sNew;
-            m_bTailTextureChanged = 1;
+            m_bTailTextureChanged = TRUE;
             m_nTailColor = (unsigned char)nColor;
             m_nTailPaletteStart = (unsigned char)nPaletteStart;
             memcpy(m_aTailPalette, &pnPalette[nPaletteStart], 2 * nColor);
         }
-        return 1;
+        return TRUE;
     }
     if (nModel == MODEL_WINGS)
     {
         if (m_pWings == 0)
         {
-            return 0;
+            return FALSE;
         }
         sOld.CopyToString(szOld);
         sNew.CopyToString(szNew);
@@ -186,24 +186,24 @@ int CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
         strlwr(szNew);
         m_pWings->ReplaceTexture(szOld, szNew, nColor, pnPalette,
                                  nPaletteStart);
-        if (bStore != 0)
+        if (bStore != FALSE)
         {
             m_sWingsTexture = sNew;
-            m_bWingsTextureChanged = 1;
+            m_bWingsTextureChanged = TRUE;
             m_nWingsColor = (unsigned char)nColor;
             m_nWingsPaletteStart = (unsigned char)nPaletteStart;
             memcpy(m_aWingsPalette, &pnPalette[nPaletteStart], 2 * nColor);
         }
-        return 1;
+        return TRUE;
     }
     return CSWCAnimBase::ReplaceTexture(MODEL_SLOT_MAIN, sOld, sNew, nColor, pnPalette,
                                         bStore, nPaletteStart);
 }
 // PC 0x006F6A50 GOG 0x006F6640 Xbox 0x000C5640
-int CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
-                                   unsigned long nColor,
-                                   unsigned short* pnPalette, int bStore,
-                                   unsigned long nPaletteStart)
+BOOL CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
+                                    unsigned long nColor,
+                                    unsigned short* pnPalette, BOOL bStore,
+                                    unsigned long nPaletteStart)
 {
     unsigned short* pnCurrentPalette;
     const CResRef* pCurrentTexture;
@@ -219,10 +219,10 @@ int CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
         strlwr(szNew);
         pnCurrentPalette = pnPalette;
         m_pTail->ReplaceTexture(szOld, szNew, nColor, pnPalette, nPaletteStart);
-        if (bStore != 0)
+        if (bStore != FALSE)
         {
             m_sTailTexture = sNew;
-            m_bTailTextureChanged = 1;
+            m_bTailTextureChanged = TRUE;
             m_nTailColor = (unsigned char)nColor;
             m_nTailPaletteStart = (unsigned char)nPaletteStart;
             memcpy(m_aTailPalette, &pnPalette[nPaletteStart], 2 * nColor);
@@ -241,10 +241,10 @@ int CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
         strlwr(szNew);
         m_pWings->ReplaceTexture(szOld, szNew, nColor, pnPalette,
                                  nPaletteStart);
-        if (bStore != 0)
+        if (bStore != FALSE)
         {
             m_sWingsTexture = *pCurrentTexture;
-            m_bWingsTextureChanged = 1;
+            m_bWingsTextureChanged = TRUE;
             m_nWingsColor = (unsigned char)nColor;
             m_nWingsPaletteStart = (unsigned char)nPaletteStart;
             memcpy(m_aWingsPalette, &pnCurrentPalette[nPaletteStart],
@@ -258,15 +258,15 @@ int CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
                                         nPaletteStart);
 }
 // PC 0x006F6BF0 GOG 0x006F67E0 Xbox 0x000C57F0
-int CSWCAnimBaseTW::RestoreTexture()
+BOOL CSWCAnimBaseTW::RestoreTexture()
 {
 
-    if (m_pTail != 0 && m_bTailTextureChanged != 0)
+    if (m_pTail != 0 && m_bTailTextureChanged != FALSE)
     {
         ReplaceTexture(253, "", m_sTailTexture, m_nTailColor,
                        m_aTailPalette, 0, m_nTailPaletteStart);
     }
-    if (m_pWings != 0 && m_bWingsTextureChanged != 0)
+    if (m_pWings != 0 && m_bWingsTextureChanged != FALSE)
     {
         ReplaceTexture(252, "", m_sWingsTexture, m_nWingsColor,
                        m_aWingsPalette, 0, m_nWingsPaletteStart);
@@ -274,7 +274,7 @@ int CSWCAnimBaseTW::RestoreTexture()
     return CSWCAnimBase::RestoreTexture();
 }
 // PC 0x006F6CB0 GOG 0x006F68A0 Xbox 0x000C58B0
-int CSWCAnimBaseTW::RestoreTexture(unsigned char nModel)
+BOOL CSWCAnimBaseTW::RestoreTexture(unsigned char nModel)
 {
     Gob* pModel;
 
@@ -283,32 +283,32 @@ int CSWCAnimBaseTW::RestoreTexture(unsigned char nModel)
         pModel = m_pTail;
         if (pModel != 0)
         {
-            if (m_bTailTextureChanged != 0)
+            if (m_bTailTextureChanged != FALSE)
             {
                 ReplaceTexture(MODEL_TAIL, "", m_sTailTexture, m_nTailColor,
                                m_aTailPalette, 0, m_nTailPaletteStart);
-                return 1;
+                return TRUE;
             }
             pModel->RestoreTexture();
-            return 1;
+            return TRUE;
         }
-        return 0;
+        return FALSE;
     }
     if (nModel == MODEL_WINGS)
     {
         pModel = m_pWings;
         if (pModel != 0)
         {
-            if (m_bWingsTextureChanged != 0)
+            if (m_bWingsTextureChanged != FALSE)
             {
                 ReplaceTexture(MODEL_WINGS, "", m_sWingsTexture, m_nWingsColor,
                                m_aWingsPalette, 0, m_nWingsPaletteStart);
-                return 1;
+                return TRUE;
             }
             pModel->RestoreTexture();
-            return 1;
+            return TRUE;
         }
-        return 0;
+        return FALSE;
     }
     return CSWCAnimBase::RestoreTexture(nModel);
 }
@@ -355,7 +355,7 @@ void CSWCAnimBaseTW::UnloadModel(unsigned char nModel)
     CSWCAnimBase::UnloadModel(nModel);
 }
 // PC 0x006F6EC0 GOG 0x006F6AB0 Xbox 0x000C5AD0
-int CSWCAnimBaseTW::SetEnvMap(int nType, int bStore, const CResRef& sMap)
+BOOL CSWCAnimBaseTW::SetEnvMap(int nType, BOOL bStore, const CResRef& sMap)
 {
     char szEnvMap[20];
 
@@ -382,7 +382,7 @@ int CSWCAnimBaseTW::SetEnvMap(int nType, int bStore, const CResRef& sMap)
             m_pWings->SetEnvironmentMap("");
         }
     }
-    if (bStore != 0)
+    if (bStore != FALSE)
     {
         m_sTailEnvMap = sMap;
         m_bTailEnvMap = nType;
@@ -392,8 +392,8 @@ int CSWCAnimBaseTW::SetEnvMap(int nType, int bStore, const CResRef& sMap)
     return CSWCAnimBase::SetEnvMap(nType, bStore, sMap);
 }
 // PC 0x006F6F80 GOG 0x006F6B70 Xbox 0x000C5BA0
-int CSWCAnimBaseTW::SetEnvMap(unsigned char nModel, int nType, int bStore,
-                              const CResRef& sMap)
+BOOL CSWCAnimBaseTW::SetEnvMap(unsigned char nModel, int nType, BOOL bStore,
+                               const CResRef& sMap)
 {
     char szEnvMap[20];
     Gob* pModel;
@@ -412,14 +412,14 @@ int CSWCAnimBaseTW::SetEnvMap(unsigned char nModel, int nType, int bStore,
             {
                 pModel->SetEnvironmentMap("");
             }
-            if (bStore != 0)
+            if (bStore != FALSE)
             {
                 m_sTailEnvMap = sMap;
                 m_bTailEnvMap = nType;
-                return 1;
+                return TRUE;
             }
         }
-        return 1;
+        return TRUE;
     }
     if (nModel == MODEL_WINGS)
     {
@@ -435,24 +435,24 @@ int CSWCAnimBaseTW::SetEnvMap(unsigned char nModel, int nType, int bStore,
             {
                 pModel->SetEnvironmentMap("");
             }
-            if (bStore != 0)
+            if (bStore != FALSE)
             {
                 m_sWingsEnvMap = sMap;
                 m_bWingsEnvMap = nType;
             }
         }
-        return 1;
+        return TRUE;
     }
     return CSWCAnimBase::SetEnvMap(nModel, nType, bStore, sMap);
 }
 // PC 0x006F7090 GOG 0x006F6C80 Xbox 0x000C5CD0
-int CSWCAnimBaseTW::RestoreEnvMap()
+BOOL CSWCAnimBaseTW::RestoreEnvMap()
 {
     char szEnvMap[20];
 
     if (m_pTail != 0)
     {
-        if (m_bTailEnvMap != 0)
+        if (m_bTailEnvMap != FALSE)
         {
             m_sTailEnvMap.CopyToString(szEnvMap);
             m_pTail->SetEnvironmentMap(szEnvMap);
@@ -464,7 +464,7 @@ int CSWCAnimBaseTW::RestoreEnvMap()
     }
     if (m_pWings != 0)
     {
-        if (m_bWingsEnvMap != 0)
+        if (m_bWingsEnvMap != FALSE)
         {
             m_sWingsEnvMap.CopyToString(szEnvMap);
             m_pWings->SetEnvironmentMap(szEnvMap);
@@ -556,19 +556,19 @@ CSWCAnimBaseTW::CSWCAnimBaseTW()
     m_pTail = 0;
     m_pWings = 0;
     m_sTailTexture = "";
-    m_bTailTextureChanged = 0;
+    m_bTailTextureChanged = FALSE;
     m_nTailColor = 0;
     m_nTailPaletteStart = 0;
     memset(m_aTailPalette, 0, sizeof(m_aTailPalette));
     m_sWingsTexture = "";
-    m_bWingsTextureChanged = 0;
+    m_bWingsTextureChanged = FALSE;
     m_nWingsColor = 0;
     m_nWingsPaletteStart = 0;
     memset(m_aWingsPalette, 0, sizeof(m_aWingsPalette));
     m_sTailEnvMap = "";
-    m_bTailEnvMap = 0;
+    m_bTailEnvMap = FALSE;
     m_sWingsEnvMap = "";
-    m_bWingsEnvMap = 0;
+    m_bWingsEnvMap = FALSE;
 }
 // PC 0x006F7500 GOG 0x006F70F0 Xbox 0x000C60D0
 CSWCAnimBaseTW::~CSWCAnimBaseTW()

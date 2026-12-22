@@ -10,7 +10,7 @@ static unsigned __int64 g_endtime;
 float g_AIModuleTime2 = 0;
 float g_AIObjectTime = 0;
 // PC 0x00650780 GOG 0x00650630 Xbox 0x00030F30
-int CClientAIList::AddObject(CSWCObject* pObject)
+BOOL CClientAIList::AddObject(CSWCObject* pObject)
 {
     CExoLinkedListNode* pPos = m_lstObjects.GetHeadPos();
 
@@ -18,7 +18,7 @@ int CClientAIList::AddObject(CSWCObject* pObject)
     {
         if ((unsigned long)m_lstObjects.GetAtPos(pPos) == pObject->m_nId)
         {
-            return 0;
+            return FALSE;
         }
         m_lstObjects.GetNext(pPos);
     }
@@ -30,16 +30,16 @@ int CClientAIList::AddObject(CSWCObject* pObject)
     {
         m_pCurrent = pObject->m_pAIListPos;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x006507F0 GOG 0x006506A0 Xbox 0x00030FA0
-int CClientAIList::RemoveObject(CSWCObject* pObject)
+BOOL CClientAIList::RemoveObject(CSWCObject* pObject)
 {
     CExoLinkedListNode* pPos = pObject->m_pAIListPos;
 
     if (pPos == NULL)
     {
-        return 1;
+        return TRUE;
     }
 
     if (m_pCurrent == pPos)
@@ -58,7 +58,7 @@ int CClientAIList::RemoveObject(CSWCObject* pObject)
     m_nCount--;
     m_lstObjects.Remove(pPos);
     pObject->m_pAIListPos = NULL;
-    return 0;
+    return FALSE;
 }
 // PC 0x00650850 GOG 0x00650700 Xbox 0x00031000
 CSWCObject* CClientAIList::GetNextObject()
@@ -114,12 +114,12 @@ int CClientAIMaster::UpdateState()
     return g_endtime - g_starttime;
 }
 // PC 0x00650A30 GOG 0x006508E0 Xbox 0x000311E0
-int CClientAIMaster::AddObject(CSWCObject* pObject)
+BOOL CClientAIMaster::AddObject(CSWCObject* pObject)
 {
     return m_aiList.AddObject(pObject);
 }
 // PC 0x00650A40 GOG 0x006508F0 Xbox 0x000311F0
-int CClientAIMaster::RemoveObject(CSWCObject* pObject)
+BOOL CClientAIMaster::RemoveObject(CSWCObject* pObject)
 {
     return m_aiList.RemoveObject(pObject);
 }

@@ -48,14 +48,14 @@ CResRef CSWPortrait::GetPortrait(unsigned char nSize)
     return cPortrait;
 }
 // PC 0x006CE880 GOG 0x006CE580 Xbox 0x0008E800
-int CSWPortrait::SetPortraitId(unsigned short nPortraitId)
+BOOL CSWPortrait::SetPortraitId(unsigned short nPortraitId)
 {
     CExoString sResRef;
     CExoString sPrefix;
 
     if (nPortraitId >= 0xFFFE)
     {
-        return 0;
+        return FALSE;
     }
 
     if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nGoreLevel ==
@@ -104,5 +104,5 @@ int CSWPortrait::SetPortraitId(unsigned short nPortraitId)
 
     sResRef = sPrefix + sResRef;
     CResRef::operator=(sResRef);
-    return 1;
+    return TRUE;
 }

@@ -6,14 +6,14 @@ CExoIni::CExoIni()  // PC 0x00632080 GOG 0x00631F70
     m_pInternal = new CExoIniInternal();
 }
 // PC 0x006320F0 GOG 0x00631FE0
-int CExoIni::ReadIniEntry(CExoString& sValue, const CExoString& sSection,
-                          const CExoString& sKey, const CExoString& sDefault)
+BOOL CExoIni::ReadIniEntry(CExoString& sValue, const CExoString& sSection,
+                           const CExoString& sKey, const CExoString& sDefault)
 {
     return m_pInternal->ReadIniEntry(sValue, sSection, sKey, sDefault);
 }
 // PC 0x00632100 GOG 0x00631FF0
-int CExoIni::WriteIniEntry(const CExoString& sSection, const CExoString& sKey,
-                           const CExoString& sValue, const CExoString& sDefault)
+BOOL CExoIni::WriteIniEntry(const CExoString& sSection, const CExoString& sKey,
+                            const CExoString& sValue, const CExoString& sDefault)
 {
     return m_pInternal->WriteIniEntry(sSection, sKey, sValue, sDefault);
 }
@@ -29,16 +29,16 @@ CExoIni::CExoIni()  // Xbox 0x0025DD00
 {
 }
 
-int CExoIni::ReadIniEntry(CExoString& sValue, const CExoString& sSection,  // Xbox 0x00306280
-                          const CExoString& sKey, const CExoString& sDefault)
+BOOL CExoIni::ReadIniEntry(CExoString& sValue, const CExoString& sSection,  // Xbox 0x00306280
+                           const CExoString& sKey, const CExoString& sDefault)
 {
-    return 0;
+    return FALSE;
 }
 
-int CExoIni::WriteIniEntry(const CExoString& sSection, const CExoString& sKey,  // Xbox 0x00306280
-                           const CExoString& sValue, const CExoString& sDefault)
+BOOL CExoIni::WriteIniEntry(const CExoString& sSection, const CExoString& sKey,  // Xbox 0x00306280
+                            const CExoString& sValue, const CExoString& sDefault)
 {
-    return 0;
+    return FALSE;
 }
 
 CExoIni::~CExoIni()  // Xbox 0x001A2B40

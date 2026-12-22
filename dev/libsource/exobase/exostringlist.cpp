@@ -186,7 +186,7 @@ void CExoStringList::Delete(CExoString* pString)
 // PC 0x00634EA0 GOG 0x00634D90 Xbox 0x0014A280
 void CExoStringList::AddSorted(CExoString* pString)
 {
-    int bDone = 0;
+    int bDone = FALSE;
     int nHigh = 0;
     int nLow = 0;
     int nCompare = 0;
@@ -199,7 +199,7 @@ void CExoStringList::AddSorted(CExoString* pString)
         if (nCompare < 0)
         {
             Introduce(pString, 0);
-            bDone = 1;
+            bDone = TRUE;
         }
         else if (nCompare == 0)
         {
@@ -214,7 +214,7 @@ void CExoStringList::AddSorted(CExoString* pString)
                            "Error: ExoStringList", MB_OKCANCEL);
 #endif
             }
-            bDone = 1;
+            bDone = TRUE;
         }
     }
     if (!bDone && m_nCount > 0)
@@ -224,7 +224,7 @@ void CExoStringList::AddSorted(CExoString* pString)
         if (nCompare > 0)
         {
             Introduce(pString, m_nCount);
-            bDone = 1;
+            bDone = TRUE;
         }
         else if (nCompare == 0)
         {
@@ -239,7 +239,7 @@ void CExoStringList::AddSorted(CExoString* pString)
                            "Error: ExoStringList", MB_OKCANCEL);
 #endif
             }
-            bDone = 1;
+            bDone = TRUE;
         }
     }
 
@@ -271,7 +271,7 @@ void CExoStringList::AddSorted(CExoString* pString)
                            "Error: ExoStringList", MB_OKCANCEL);
 #endif
             }
-            bDone = 1;
+            bDone = TRUE;
         }
         nDirection *= (nHigh - nLow) / 2;
         nMid += nDirection;

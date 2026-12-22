@@ -15,7 +15,7 @@
 #include "resset.h"
 
 int g_nJournalSortType = 0;
-int g_bOverrideJournalSortType = 0;
+BOOL g_bOverrideJournalSortType = FALSE;
 
 unsigned long CSWGuiInGameJournal::s_pnSortLabels[4] =
 {
@@ -27,7 +27,7 @@ static const unsigned long STRREF_SORTED_BY_NAME = 234;
 static const unsigned long STRREF_SORTED_BY_PLANET = 50679;
 #endif
 // PC 0x0069B540 GOG 0x0069B2F0 Xbox 0x000EF010
-void CGuiInGame::SetJournalDone(int bDone)
+void CGuiInGame::SetJournalDone(BOOL bDone)
 {
     m_bJournalDone = bDone;
 }
@@ -54,15 +54,15 @@ int CSWGuiInGameJournal::GetPreviousSortType()
 // PC 0x0069B560 GOG 0x0069B310 Xbox 0x000EF030
 inline void CSWCJournal::ClearActiveHasChanged()
 {
-    m_lstActive.m_bHasChanged = 0;
+    m_lstActive.m_bHasChanged = FALSE;
 }
 // PC 0x0069B570 GOG 0x0069B320 Xbox 0x000EF040
 inline void CSWCJournal::ClearDoneHasChanged()
 {
-    m_lstDone.m_bHasChanged = 0;
+    m_lstDone.m_bHasChanged = FALSE;
 }
 // PC 0x0069B580 GOG 0x0069B330 Xbox 0x000EF050
-inline void CSWGuiJournalItemEntry::SetEncouraged(int bEncouraged)
+inline void CSWGuiJournalItemEntry::SetEncouraged(BOOL bEncouraged)
 {
     if (m_bEncouraged != bEncouraged)
     {
@@ -459,9 +459,9 @@ void CSWGuiInGameJournal::Draw(float fElapsed)
 {
     CSWCJournal* pJournal = g_pAppManager->m_pClientExoApp->GetQuestJournal();
     if ((!g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone &&
-         pJournal->m_lstActive.m_bHasChanged != 0) ||
+         pJournal->m_lstActive.m_bHasChanged != FALSE) ||
         (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone &&
-         pJournal->m_lstDone.m_bHasChanged != 0))
+         pJournal->m_lstDone.m_bHasChanged != FALSE))
     {
         PopulateItemListBox();
     }
@@ -485,7 +485,7 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
         case 42:
         {
             MarkNewQuestsObserved();
-            int bDone = g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone;
+            BOOL bDone = g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone;
             int nSortBy;
             if (bDone)
             {
@@ -587,7 +587,7 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
         case 42:
         {
             MarkNewQuestsObserved();
-            int bDone = g_pAppManager->GetClientExoApp()->GetInGameGui()->GetJournalDone();
+            BOOL bDone = g_pAppManager->GetClientExoApp()->GetInGameGui()->GetJournalDone();
             int nSortBy = bDone ? pJournal->GetDoneSortBy() : pJournal->GetActiveSortBy();
             CExoString sTitle;
             g_pAppManager->GetClientExoApp()->GetInGameGui()->SetJournalDone(!bDone);
@@ -645,10 +645,10 @@ void CSWGuiInGameJournal::OnPanelAdded()
 {
     CSWCJournal* pJournal = g_pAppManager->m_pClientExoApp->GetQuestJournal();
     int nSortType = g_nJournalSortType;
-    if (g_bOverrideJournalSortType != 0)
+    if (g_bOverrideJournalSortType != FALSE)
     {
         nSortType = 0;
-        g_bOverrideJournalSortType = 0;
+        g_bOverrideJournalSortType = FALSE;
     }
     void (CSWCJournal::*pfnSetSortBy)(int);
     if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone)
@@ -678,7 +678,7 @@ void CSWGuiInGameJournal::OnPanelRemoved()
 // Dead code: not in the PC executable
 CResSET::CResSET()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nSETSize = 0;
     m_pSection = NULL;
     m_nNumSections = 0;
@@ -690,14 +690,14 @@ CResSET::~CResSET()
 }
 
 // Dead code: not in the PC executable
-int CResSET::CopySETData(unsigned char* pSETData)
+BOOL CResSET::CopySETData(unsigned char* pSETData)
 {
-    if (m_bServiced == 0)
+    if (m_bServiced == FALSE)
     {
-        return 0;
+        return FALSE;
     }
     memcpy(pSETData, m_pResource, m_nSETSize);
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -713,17 +713,17 @@ unsigned long CResSET::GetSETSize()
 }
 
 // Dead code: not in the PC executable
-int CResSET::IsLoaded()
+BOOL CResSET::IsLoaded()
 {
     return m_bServiced;
 }
 
 // Dead code: not in the PC executable
-int CResSET::OnResourceFreed()
+BOOL CResSET::OnResourceFreed()
 {
     unsigned long nSection;
 
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nSETSize = 0;
     if (m_pSection != NULL)
     {
@@ -738,27 +738,27 @@ int CResSET::OnResourceFreed()
         m_pSection = NULL;
     }
     m_nNumSections = 0;
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
-int CResSET::OnResourceServiced()
+BOOL CResSET::OnResourceServiced()
 {
     char szValue[256];
 
     if (m_pResource == NULL)
     {
-        return 0;
+        return FALSE;
     }
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nSETSize = m_nSize;
     if (CreateSectionTable() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     GetSectionEntryValue("GENERAL", "Type", szValue);
@@ -767,17 +767,17 @@ int CResSET::OnResourceServiced()
         GetSectionEntryValue("GENERAL", "Version", szValue);
         if (strcmp(szValue, "V1.0") == 0)
         {
-            m_bServiced = 1;
-            return 1;
+            m_bServiced = TRUE;
+            return TRUE;
         }
     }
 
     m_nSETSize = 0;
-    return 0;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
-int CResSET::CreateSectionTable()
+BOOL CResSET::CreateSectionTable()
 {
     char szLine[256];
     char* pLine;
@@ -792,7 +792,7 @@ int CResSET::CreateSectionTable()
     unsigned long nSection;
     unsigned long nNumEntries;
     unsigned long nEntry;
-    int bNewLine;
+    BOOL bNewLine;
 
     pLine = (char*)m_pResource;
     nOffset = 0;
@@ -810,7 +810,7 @@ int CResSET::CreateSectionTable()
     m_pSection = new SETSection[nNumSections];
     if (m_pSection == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     pLine = (char*)m_pResource;
@@ -842,7 +842,7 @@ int CResSET::CreateSectionTable()
             m_pSection[nSection].m_pEntry = new SETEntry[nNumEntries];
             if (m_pSection[nSection].m_pEntry == NULL)
             {
-                return 0;
+                return FALSE;
             }
 
             nEntry = 0;
@@ -857,11 +857,11 @@ int CResSET::CreateSectionTable()
 
                 pEOL = strchr(pLine, '\n');
                 pCR = strchr(pLine, '\r');
-                bNewLine = 1;
+                bNewLine = TRUE;
                 if (pCR < pEOL || pEOL == NULL)
                 {
                     pEOL = pCR;
-                    bNewLine = 0;
+                    bNewLine = FALSE;
                 }
                 if (pEOL != NULL)
                 {
@@ -916,7 +916,7 @@ int CResSET::CreateSectionTable()
 
                     if (pEOL != NULL)
                     {
-                        if (bNewLine != 0)
+                        if (bNewLine != FALSE)
                         {
                             *pEOL = '\n';
                         }
@@ -932,7 +932,7 @@ int CResSET::CreateSectionTable()
 
             if (nEntry != nNumEntries)
             {
-                return 0;
+                return FALSE;
             }
             m_pSection[nSection].m_nNumEntries = nNumEntries;
             nSection++;
@@ -945,10 +945,10 @@ int CResSET::CreateSectionTable()
 
     if (nSection != nNumSections)
     {
-        return 0;
+        return FALSE;
     }
     m_nNumSections = nNumSections;
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable

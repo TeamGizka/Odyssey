@@ -21,7 +21,7 @@
 #define SWGUISAVELOAD_DEBUG 0
 
 // PC 0x0070C480 GOG 0x0070C1D0 Xbox 0x000E7520
-int CSWGuiSaveLoad::LaunchMostRecentSave()
+BOOL CSWGuiSaveLoad::LaunchMostRecentSave()
 {
     CSWGuiSaveLoadEntry* pEntry = (CSWGuiSaveLoadEntry*)m_lbSaveGames.GetControl(0);
     if (pEntry != 0)
@@ -34,15 +34,15 @@ int CSWGuiSaveLoad::LaunchMostRecentSave()
             if (sPartyPCName.CompareNoCase(sPCName))
             {
                 LoadGame(pEntry);
-                return 1;
+                return TRUE;
             }
             else
             {
-                return 0;
+                return FALSE;
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 
 #ifndef _XBOX
@@ -239,7 +239,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
             if (!LoadPCAutoSave())
             {
                 CSWReentrantServerStats* pStats = g_pAppManager->m_pReentrantServerStats;
-                pStats->m_bOperationActive = 0;
+                pStats->m_bOperationActive = FALSE;
                 pStats->m_nOperation = 0;
                 pClientExoApp->HideLoadScreen(0, 1);
                 ShowSaveError(XBOX_STRREF_SAVE_CORRUPT);
@@ -298,7 +298,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
             }
             CExoString sModuleResRef;
             CExoString sModule;
-            int bMinGlobalRim = 0;
+            BOOL bMinGlobalRim = FALSE;
             C2DA* pMinGlobalRim = g_pRules->m_p2DArrays->m_pMinGlobalRim;
             if (pMinGlobalRim != NULL)
             {
@@ -308,7 +308,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
                     {
                         if (sModuleResRef.CompareNoCase(sLastModule) == 1)
                         {
-                            bMinGlobalRim = 1;
+                            bMinGlobalRim = TRUE;
                             break;
                         }
                     }
@@ -382,7 +382,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
                 }
                 CExoString sModuleResRef;
                 CExoString sModule;
-                int bMinGlobalRim = 0;
+                BOOL bMinGlobalRim = FALSE;
                 C2DA* pMinGlobalRim = g_pRules->m_p2DArrays->m_pMinGlobalRim;
                 if (pMinGlobalRim != NULL)
                 {
@@ -392,7 +392,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
                         {
                             if (sModuleResRef.CompareNoCase(sLastModule) == 1)
                             {
-                                bMinGlobalRim = 1;
+                                bMinGlobalRim = TRUE;
                                 break;
                             }
                         }
@@ -730,7 +730,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
 
     CResGFF* pGFF = new CResGFF(0, "NFO ", "savenfo");
     CResStruct cStruct;
-    int bSuccess;
+    BOOL bSuccess;
     pGFF->GetTopLevelStruct(&cStruct);
     m_sAreaName = pGFF->ReadFieldCExoString(&cStruct, "AREANAME", bSuccess, "");
     m_sLastModule = pGFF->ReadFieldCExoString(&cStruct, "LASTMODULE", bSuccess, "");
@@ -906,7 +906,7 @@ void CSWGuiSaveLoad::SaveGameToSlot(CSWGuiControl* pControl)
 
 #define XBOX_FUTUREGAME_LOAD_STEP 40
 
-int CSWGuiSaveLoad::CopyGameToFutureGame(unsigned long nSaveGame,  // Xbox 0x000E0F40
+BOOL CSWGuiSaveLoad::CopyGameToFutureGame(unsigned long nSaveGame,  // Xbox 0x000E0F40
                                        const CExoString& sSaveName)
 {
 
@@ -939,13 +939,13 @@ int CSWGuiSaveLoad::CopyGameToFutureGame(unsigned long nSaveGame,  // Xbox 0x000
     if (!g_pExoResMan->VerifySignatureFile(sSavePath + "\\" + "SAVE_HEADER", aHeaderSignature))
     {
         delete pERF;
-        return 0;
+        return FALSE;
     }
     pERF->ReadHeaderVariance(sFileName, aHeaderVarSignature);
     if (!g_pExoResMan->VerifySignatureFile(sSavePath + "\\" + "SAVE_HEADERVAR", aHeaderVarSignature))
     {
         delete pERF;
-        return 0;
+        return FALSE;
     }
     HANDLE hSignature = XCalculateSignatureBegin(0);
     pERF->ExportFilesFromERF(
@@ -953,20 +953,20 @@ int CSWGuiSaveLoad::CopyGameToFutureGame(unsigned long nSaveGame,  // Xbox 0x000
     XCalculateSignatureEnd(hSignature, &cDataSignature);
     if (!g_pExoResMan->VerifySignatureFile(sSavePath + "\\" + "SAVE_DATA", (unsigned char*)&cDataSignature))
     {
-        return 0;
+        return FALSE;
     }
     g_pExoResMan->CreateSignatureFile(sSavePath + "\\" + "GLOBALVARS", 0, 0, aGlobalsSignature, 0);
     if (!g_pExoResMan->VerifySignatureFile(sSavePath + "\\" + "SAVE_VARS", aGlobalsSignature))
     {
-        return 0;
+        return FALSE;
     }
     g_pExoResMan->CreateSignatureFile(sSavePath + "\\" + "PARTYTABLE", 0, 0, aPartySignature, 0);
     if (!g_pExoResMan->VerifySignatureFile(sSavePath + "\\" + "SAVE_PARTY", aPartySignature))
     {
-        return 0;
+        return FALSE;
     }
     delete pERF;
-    return 1;
+    return TRUE;
 }
 
 #define XBOX_MARK_SAVE_CORRUPT(sPath)                                                                   \
@@ -976,7 +976,7 @@ int CSWGuiSaveLoad::CopyGameToFutureGame(unsigned long nSaveGame,  // Xbox 0x000
     g_pAppManager->m_pReentrantServerStats->StartStallEvent(1);                                       \
     g_pAppManager->m_pReentrantServerStats->m_nError = 4
 
-int CSWGuiSaveLoad::LoadPCAutoSave()  // Xbox 0x000E2610
+BOOL CSWGuiSaveLoad::LoadPCAutoSave()  // Xbox 0x000E2610
 {
 
     CExoString sSavePath;
@@ -1016,7 +1016,7 @@ int CSWGuiSaveLoad::LoadPCAutoSave()  // Xbox 0x000E2610
     {
         XBOX_MARK_SAVE_CORRUPT(sSavePath);
         delete pERF;
-        return 0;
+        return FALSE;
     }
     pERF->ReadHeaderVariance(sFileName, aHeaderVarSignature);
     g_pAppManager->GetClientExoApp()->SetLoadBarProgress(10, 1);
@@ -1025,7 +1025,7 @@ int CSWGuiSaveLoad::LoadPCAutoSave()  // Xbox 0x000E2610
     {
         XBOX_MARK_SAVE_CORRUPT(sSavePath);
         delete pERF;
-        return 0;
+        return FALSE;
     }
     hSignature = XCalculateSignatureBegin(0);
     pERF->ExportFilesFromERF(sFileName, "GAMEINPROGRESS:", hSignature, LoadScreenUpdate, 10, 10);
@@ -1039,7 +1039,7 @@ int CSWGuiSaveLoad::LoadPCAutoSave()  // Xbox 0x000E2610
     {
         XBOX_MARK_SAVE_CORRUPT(sSavePath);
         delete pERF;
-        return 0;
+        return FALSE;
     }
     pERF->ReadHeaderVariance(sFileName, aHeaderVarSignature);
     g_pAppManager->GetClientExoApp()->SetLoadBarProgress(25, 1);
@@ -1048,7 +1048,7 @@ int CSWGuiSaveLoad::LoadPCAutoSave()  // Xbox 0x000E2610
     {
         XBOX_MARK_SAVE_CORRUPT(sSavePath);
         delete pERF;
-        return 0;
+        return FALSE;
     }
     hSignature = XCalculateSignatureBegin(0);
     pERF->ExportFilesFromERF(sFileName, "REBOOTDATA:", hSignature, LoadScreenUpdate, 25, 5);
@@ -1096,7 +1096,7 @@ int CSWGuiSaveLoad::LoadPCAutoSave()  // Xbox 0x000E2610
         XBOX_MARK_SAVE_CORRUPT(sSavePath);
         delete pGFF;
         g_pExoResMan->RemoveResourceDirectory(sSavePath);
-        return 0;
+        return FALSE;
     }
     KOTOR_LAUNCH_DATA cLaunchData;
     CResStruct cLaunchParams;
@@ -1126,14 +1126,14 @@ int CSWGuiSaveLoad::LoadPCAutoSave()  // Xbox 0x000E2610
         AurPersistDisplay();
         ExoXboxLaunch(&cLaunchData, m_bExitToMainMenu ? NULL
             : g_pAppManager->GetClientExoApp()->GetModule()->GetModuleTitle().CStr());
-        return 1;
+        return TRUE;
     }
     else
     {
         XBOX_MARK_SAVE_CORRUPT(sSavePath);
         delete pGFF;
         g_pExoResMan->RemoveResourceDirectory(sSavePath);
-        return 0;
+        return FALSE;
     }
 }
 
@@ -1387,9 +1387,9 @@ void KOTOR_LAUNCH_DATA::LoadFromGFF(CResGFF* pRes, CResStruct& stStruct)  // Xbo
     CResStruct stSub;
 
     m_nModuleTrans = pRes->ReadFieldDWORD(&stStruct, "MODULETRANS", bSuccess, m_nModuleTrans);
-    int bRenderQA = pRes->ReadFieldBYTE(&stStruct, "RENDERQA", bSuccess, m_bRenderQA);
+    BOOL bRenderQA = pRes->ReadFieldBYTE(&stStruct, "RENDERQA", bSuccess, m_bRenderQA);
     m_bRenderQA = bRenderQA;
-    int bLowDiskMode = pRes->ReadFieldBYTE(&stStruct, "LOWDISKMODE", bSuccess, m_bLowDiskMode);
+    BOOL bLowDiskMode = pRes->ReadFieldBYTE(&stStruct, "LOWDISKMODE", bSuccess, m_bLowDiskMode);
     m_bLowDiskMode = bLowDiskMode;
     m_nAutoCalInfo = pRes->ReadFieldDWORD(&stStruct, "AUTOCALINFO", bSuccess, m_nAutoCalInfo);
     m_nPortBinding = pRes->ReadFieldDWORD(&stStruct, "PORTBINDING", bSuccess, m_nPortBinding);
@@ -1405,9 +1405,9 @@ void KOTOR_LAUNCH_DATA::LoadFromGFF(CResGFF* pRes, CResStruct& stStruct)  // Xbo
     SetMovie4(pRes->ReadFieldCExoString(&stStruct, "MOVIE4", bSuccess, m_szMovie4));
     SetMovie5(pRes->ReadFieldCExoString(&stStruct, "MOVIE5", bSuccess, m_szMovie5));
     SetMovie6(pRes->ReadFieldCExoString(&stStruct, "MOVIE6", bSuccess, m_szMovie6));
-    int bMinGlobalRim = pRes->ReadFieldBYTE(&stStruct, "MINGLOBALRIM", bSuccess, m_bMinGlobalRim);
+    BOOL bMinGlobalRim = pRes->ReadFieldBYTE(&stStruct, "MINGLOBALRIM", bSuccess, m_bMinGlobalRim);
     m_bMinGlobalRim = bMinGlobalRim;
-    int bLoadingSave = pRes->ReadFieldBYTE(&stStruct, "LOADINGSAVE", bSuccess, m_bLoadingSave);
+    BOOL bLoadingSave = pRes->ReadFieldBYTE(&stStruct, "LOADINGSAVE", bSuccess, m_bLoadingSave);
     m_bLoadingSave = bLoadingSave;
     m_bLoadAutoSave = pRes->ReadFieldBYTE(&stStruct, "LOAD_AUTOSAVE", bSuccess, m_bLoadAutoSave);
     unsigned long nYear = pRes->ReadFieldDWORD(&stStruct, "TIME_YEAR", bSuccess, 0);
@@ -1542,7 +1542,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
 
     CResGFF* pGFF = new CResGFF(0, "NFO ", "savenfo");
     CResStruct cStruct;
-    int bSuccess;
+    BOOL bSuccess;
     pGFF->GetTopLevelStruct(&cStruct);
     m_sAreaName = pGFF->ReadFieldCExoString(&cStruct, "AREANAME", bSuccess, "");
     m_sLastModule = pGFF->ReadFieldCExoString(&cStruct, "LASTMODULE", bSuccess, "");
@@ -1717,8 +1717,8 @@ inline void KOTOR_AUTOSAVE_PARAMS::LoadFromGFF(CResGFF* pGFF, CResStruct& cStruc
     }
 }
 // PC 0x0070CD30 GOG 0x0070CA80 Xbox 0x000E5BD0
-CSWGuiSaveLoad::CSWGuiSaveLoad(CSWGuiManager* pManager, int bSaveMode,
-                             int bExitToMainMenu, int bEndGameMode)
+CSWGuiSaveLoad::CSWGuiSaveLoad(CSWGuiManager* pManager, BOOL bSaveMode,
+                             BOOL bExitToMainMenu, BOOL bEndGameMode)
     : CSWGuiPanel(pManager)
 {
 #ifdef _XBOX
@@ -2056,7 +2056,7 @@ void CSWGuiSaveLoad::PopulateGameLB()
                      pEntry->GetPCName() == m_lFilterNames[m_nCurrentFilter] ||
                      pEntry->GetPCName().IsEmpty();
 #else
-        int bShow = 1;
+        BOOL bShow = TRUE;
         if (m_lFilterNames.num > 0)
         {
             bShow = pEntry->GetPCName() == m_lFilterNames[m_nCurrentFilter];
@@ -2064,7 +2064,7 @@ void CSWGuiSaveLoad::PopulateGameLB()
             {
                 if (pEntry->GetPCName().IsEmpty())
                 {
-                    bShow = 1;
+                    bShow = TRUE;
                 }
             }
         }
@@ -2127,7 +2127,7 @@ static const unsigned long STRREF_END_GAME_BACK = 49466;
 // Xbox 0x000E1970
 void CSWGuiSaveLoad::SetEndGameMode()
 {
-    m_bEndGameMode = 1;
+    m_bEndGameMode = TRUE;
     {
         CExoString sText("");
         m_lblBack.m_cText.m_cParams.SetText(sText);
@@ -2139,7 +2139,7 @@ void CSWGuiSaveLoad::SetEndGameMode()
 // PC 0x007088D0 GOG 0x00708610
 void CSWGuiSaveLoad::SetEndGameMode()
 {
-    m_bEndGameMode = 1;
+    m_bEndGameMode = TRUE;
 }
 void CSWGuiSaveLoad::LoadPCAutoSave(const CExoString& sModuleName)  // PC 0x00708C50 GOG 0x00708990
 {
@@ -2240,7 +2240,7 @@ void CSWGuiSaveLoad::DeleteGame(CSWGuiControl* pControl)
     CSWGuiMessageBox* pMessageBox;
 
     bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected != FALSE)
     {
         pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
@@ -2720,9 +2720,9 @@ void CSWGuiSaveLoadEntry::SetXboxTitle(const CExoString& sTitle)  // PC 0x0070A0
 #endif
     m_cText.m_cParams.SetText(m_sXboxTitle);
 }
-int CSWGuiSaveLoad::UnpackGame(unsigned long nSaveGame,  // PC 0x0070B380 GOG 0x0070B0C0 Xbox 0x000E65B0
-                               const CExoString& sSaveName,
-                               CSWGuiControl* pControl)
+BOOL CSWGuiSaveLoad::UnpackGame(unsigned long nSaveGame,  // PC 0x0070B380 GOG 0x0070B0C0 Xbox 0x000E65B0
+                                const CExoString& sSaveName,
+                                CSWGuiControl* pControl)
 {
     if (CopyGameToFutureGame(nSaveGame, sSaveName) != 0)
     {
@@ -2735,7 +2735,7 @@ int CSWGuiSaveLoad::UnpackGame(unsigned long nSaveGame,  // PC 0x0070B380 GOG 0x
         sFuturePath = sFuturePath.Left(sFuturePath.GetLength() - 1);
         sCurrentPath = sCurrentPath.Left(sCurrentPath.GetLength() - 1);
         rename(sFuturePath.CStr(), sCurrentPath.CStr());
-        return 1;
+        return TRUE;
     }
     else
     {
@@ -2758,7 +2758,7 @@ int CSWGuiSaveLoad::UnpackGame(unsigned long nSaveGame,  // PC 0x0070B380 GOG 0x
         CExoFile cFile(sFileName + "\\" + "CORRUPT", 0, "wb+");
         cFile.Write("CORRUPT");
         cFile.Flush();
-        return 0;
+        return FALSE;
     }
 }
 #ifndef _XBOX
@@ -2851,7 +2851,7 @@ void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)  // PC 0x0070B710
 }
 #endif
 #ifndef _XBOX
-int CSWGuiSaveLoad::CopyGameToFutureGame(unsigned long nSaveGame,  // PC 0x0070A2E0 GOG 0x0070A020
+BOOL CSWGuiSaveLoad::CopyGameToFutureGame(unsigned long nSaveGame,  // PC 0x0070A2E0 GOG 0x0070A020
                                        const CExoString& sSaveName)
 {
 
@@ -2881,7 +2881,7 @@ int CSWGuiSaveLoad::CopyGameToFutureGame(unsigned long nSaveGame,  // PC 0x0070A
         sFileName, "FUTUREGAME:", (void*)-1, LoadScreenUpdate, 0,
         g_pAppManager->m_pClientExoApp->GetLoadStep(0));
     delete pERF;
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -2890,9 +2890,9 @@ void CSWGuiSaveLoad::DisplayLoadError(unsigned long nStrRef)
 }
 
 // Dead code: not in the PC executable
-void CSWGuiSaveLoad::SaveNamePanelClose(int bSave, CExoString sSaveName)
+void CSWGuiSaveLoad::SaveNamePanelClose(BOOL bSave, CExoString sSaveName)
 {
-    if (bSave == 1)
+    if (bSave == TRUE)
     {
         WriteGame(sSaveName);
     }

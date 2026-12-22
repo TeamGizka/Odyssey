@@ -12,12 +12,12 @@ public:
 
     unsigned char* GetPWKDataPtr();
     unsigned long GetPWKSize();
-    int IsLoaded();
+    BOOL IsLoaded();
 
-    virtual int OnResourceFreed();
-    virtual int OnResourceServiced();
+    virtual BOOL OnResourceFreed();
+    virtual BOOL OnResourceServiced();
 
-    int m_bServiced;
+    BOOL m_bServiced;
     unsigned long m_nPWKSize;
     unsigned char* m_pPWKData;
 };

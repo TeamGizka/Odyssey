@@ -253,13 +253,13 @@ public:
 class CGameObjectArray
 {
 public:
-    CGameObjectArray(int bExternal);
+    CGameObjectArray(BOOL bExternal);
     ~CGameObjectArray();
     unsigned char AddObjectAtPos(unsigned long oidObject, CGameObject* pObject);
     unsigned char AddExternalObject(unsigned long& oidObject,
-                                    CGameObject* pObject, int bAscending);
+                                    CGameObject* pObject, BOOL bAscending);
     unsigned char AddInternalObject(unsigned long& oidObject,
-                                    CGameObject* pObject, int bDescending);
+                                    CGameObject* pObject, BOOL bDescending);
     unsigned char Delete(unsigned long oidObject, CGameObject** ppObject);
     unsigned char Delete(unsigned long oidObject);
     unsigned char GetGameObject(unsigned long oidObject,
@@ -289,7 +289,7 @@ public:
     CGameObjectArrayNode** m_pArray;
     unsigned long m_nNextObjectId[2];
     unsigned long m_nPrevObjectId[2];
-    int m_bExternal;
+    BOOL m_bExternal;
 };
 
 #endif

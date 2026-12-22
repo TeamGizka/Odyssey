@@ -113,12 +113,12 @@ static unsigned long s_nBytesWritten = 0;
 // PC 0x004010C0 GOG 0x004010C0
 CSWReentrantServerStats::CSWReentrantServerStats()
 {
-    m_bOperationActive = 0;
+    m_bOperationActive = FALSE;
     m_nOperation = 0;
     m_nProgressTotal = 0;
     m_nProgress = 0;
-    m_bOperationStartPending = 0;
-    m_bOperationEndPending = 0;
+    m_bOperationStartPending = FALSE;
+    m_bOperationEndPending = FALSE;
 }
 
 static void DestroyAppObjects(CAppManager* pManager)
@@ -304,7 +304,7 @@ unsigned char CAppManager::GetCodeWord()  // Xbox 0x00011050
     CExoIni cIni;
     CExoString sValue;
     unsigned char nCodeWord = 0;
-    int bFound;
+    BOOL bFound;
 
     {
         CExoString sKey("CODEWORD");

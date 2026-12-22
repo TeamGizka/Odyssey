@@ -12,8 +12,8 @@ CSWPlaceableSurfaceMesh::~CSWPlaceableSurfaceMesh()
 {
 }
 // PC 0x00616C20 GOG 0x00616C00 Xbox 0x00266540
-int CSWPlaceableSurfaceMesh::LoadMeshText(unsigned char* pData,
-                                          unsigned long nDataSize)
+BOOL CSWPlaceableSurfaceMesh::LoadMeshText(unsigned char* pData,
+                                           unsigned long nDataSize)
 {
     unsigned char* pLine = new unsigned char[256];
     const char* pText;
@@ -27,7 +27,7 @@ int CSWPlaceableSurfaceMesh::LoadMeshText(unsigned char* pData,
     int nVertex2;
     int nVertex0;
     float fOrientW;
-    int bFoundTriMesh;
+    BOOL bFoundTriMesh;
     char chTriangleCount;
     char chVertexCount;
     float fPositionZ;
@@ -37,18 +37,18 @@ int CSWPlaceableSurfaceMesh::LoadMeshText(unsigned char* pData,
     int nTriangleCount;
     float fPositionY;
     unsigned long nRemainingData;
-    int bInTriMesh;
+    BOOL bInTriMesh;
     unsigned char nUsePoint;
 
     if (pLine == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     pCurrentData = pData;
     nRemainingData = nDataSize;
-    bInTriMesh = 0;
-    bFoundTriMesh = 0;
+    bInTriMesh = FALSE;
+    bFoundTriMesh = FALSE;
     nUsePoint = 0;
     fPositionX = 0.0f;
     fPositionY = 0.0f;
@@ -69,11 +69,11 @@ int CSWPlaceableSurfaceMesh::LoadMeshText(unsigned char* pData,
         if (strncmp(pText, "node", 4) == 0)
         {
             pText += 4;
-            bInTriMesh = 0;
+            bInTriMesh = FALSE;
             if (strncmp(pText, " trimesh ", 9) == 0)
             {
-                bInTriMesh = 1;
-                bFoundTriMesh = 1;
+                bInTriMesh = TRUE;
+                bFoundTriMesh = TRUE;
             }
             else if (strncmp(pText, " dummy ", 7) == 0)
             {
@@ -107,10 +107,10 @@ int CSWPlaceableSurfaceMesh::LoadMeshText(unsigned char* pData,
                    &fPositionZ);
             if (nUsePoint == 0)
             {
-                if (bInTriMesh != 1)
+                if (bInTriMesh != TRUE)
                 {
                     delete[] pLine;
-                    return 0;
+                    return FALSE;
                 }
                 m_vPosition = Vector(fPositionX, fPositionY, fPositionZ);
             }
@@ -123,14 +123,14 @@ int CSWPlaceableSurfaceMesh::LoadMeshText(unsigned char* pData,
             else
             {
                 delete[] pLine;
-                return 0;
+                return FALSE;
             }
         }
-        else if (bInTriMesh == 1)
+        else if (bInTriMesh == TRUE)
         {
             if (strncmp(pText, "endnode", 7) == 0)
             {
-                bInTriMesh = 0;
+                bInTriMesh = FALSE;
                 nUsePoint = 0;
             }
             else if (strncmp(pText, "orientation", 11) == 0)
@@ -163,7 +163,7 @@ int CSWPlaceableSurfaceMesh::LoadMeshText(unsigned char* pData,
                     if (LoadMeshString(&pCurrentData, &nRemainingData, pLine,
                                        256) == 0)
                     {
-                        return 0;
+                        return FALSE;
                     }
                     sscanf((char*)pLine, "%f %f %f", &vVertex.m_fX,
                            &vVertex.m_fY, &vVertex.m_fZ);
@@ -180,7 +180,7 @@ int CSWPlaceableSurfaceMesh::LoadMeshText(unsigned char* pData,
                                        256) == 0)
                     {
                         delete[] pLine;
-                        return 0;
+                        return FALSE;
                     }
                     sscanf((char*)pLine, "%d %d %d %d %d %d %d %d", &nVertex0,
                            &nVertex1, &nVertex2, &nFace0, &nFace3, &nFace2,
@@ -194,9 +194,9 @@ int CSWPlaceableSurfaceMesh::LoadMeshText(unsigned char* pData,
     }
 
     delete[] pLine;
-    if (bFoundTriMesh == 0)
+    if (bFoundTriMesh == FALSE)
     {
         m_cResRef.GetResRef();
     }
-    return 1;
+    return TRUE;
 }

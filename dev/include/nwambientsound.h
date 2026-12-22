@@ -6,13 +6,13 @@ class CSWAmbientSound
 public:
     CSWAmbientSound()
     {
-        m_bMusicEnabled = 1;
+        m_bMusicEnabled = TRUE;
         m_nMusicDelay = 5000;
         m_nMusicDayTrack = 2;
         m_nMusicNightTrack = 3;
-        m_bBattleMusic = 0;
+        m_bBattleMusic = FALSE;
         m_nBattleMusicTrack = 1;
-        m_bAmbientPlaying = 1;
+        m_bAmbientPlaying = TRUE;
         m_nAmbientDayTrack = 1;
         m_nAmbientNightTrack = 2;
         m_nAmbientDayVolume = 0;
@@ -21,23 +21,23 @@ public:
 
     ~CSWAmbientSound() {}
 
-    virtual void PlayMusic(int bPlay) = 0;
+    virtual void PlayMusic(BOOL bPlay) = 0;
     virtual void SetMusicDelay(int nDelay) = 0;
-    virtual void SetMusicDayTrack(int nTrack, int bStreamingMusicForMovie) = 0;
-    virtual void SetMusicNightTrack(int nTrack, int bStreamingMusicForMovie) = 0;
-    virtual void PlayBattleMusic(int bPlay) = 0;
+    virtual void SetMusicDayTrack(int nTrack, BOOL bStreamingMusicForMovie) = 0;
+    virtual void SetMusicNightTrack(int nTrack, BOOL bStreamingMusicForMovie) = 0;
+    virtual void PlayBattleMusic(BOOL bPlay) = 0;
     virtual void SetBattleMusicTrack(int nTrack) = 0;
-    virtual void PlayAmbientSound(int bPlay) = 0;
+    virtual void PlayAmbientSound(BOOL bPlay) = 0;
     virtual void SetAmbientDayTrack(int nTrack) = 0;
     virtual void SetAmbientNightTrack(int nTrack) = 0;
 
-    int m_bMusicEnabled;
+    BOOL m_bMusicEnabled;
     int m_nMusicDelay;
     int m_nMusicDayTrack;
     int m_nMusicNightTrack;
-    int m_bBattleMusic;
+    BOOL m_bBattleMusic;
     int m_nBattleMusicTrack;
-    int m_bAmbientPlaying;
+    BOOL m_bAmbientPlaying;
     int m_nAmbientDayTrack;
     int m_nAmbientNightTrack;
     unsigned char m_nAmbientDayVolume;

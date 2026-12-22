@@ -79,8 +79,8 @@ int CStatusSummary::LoadFromGFF(CResGFF* pGFF, CResStruct& cStruct)
 }
 
 // PC 0x0057C840 GOG 0x0057C8C0 Xbox 0x001798A0
-int CSWPartyTable::SpawnNPC(int nNPC, int bUsePosition, const Vector& vPosition,
-                            const Vector& vOrientation, int bResurrect)
+int CSWPartyTable::SpawnNPC(int nNPC, BOOL bUsePosition, const Vector& vPosition,
+                            const Vector& vOrientation, BOOL bResurrect)
 {
     if (PARTYTABLES_DEBUG)
     {
@@ -109,7 +109,7 @@ int CSWPartyTable::SpawnNPC(int nNPC, int bUsePosition, const Vector& vPosition,
         Vector vSpawn;
         Vector vSafe;
         Vector vFacing;
-        if (bUsePosition != 0)
+        if (bUsePosition != FALSE)
         {
             vSpawn = vPosition;
             vFacing = vOrientation;
@@ -129,7 +129,7 @@ int CSWPartyTable::SpawnNPC(int nNPC, int bUsePosition, const Vector& vPosition,
 
         float fPercent = 1.0f;
         int nPercentXP;
-        int bFound;
+        BOOL bFound;
         {
             CExoString sColumn("PercentXP");
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -137,7 +137,7 @@ int CSWPartyTable::SpawnNPC(int nNPC, int bUsePosition, const Vector& vPosition,
             C2DA* pNPCTable = p2DArrays->m_pNPC;
             bFound = pNPCTable->GetINTEntry(nNPC, sColumn, &nPercentXP);
         }
-        if (bFound != 0 && nPercentXP != 0)
+        if (bFound != FALSE && nPercentXP != 0)
         {
             fPercent = nPercentXP * 0.01f;
         }
@@ -161,8 +161,8 @@ int CSWPartyTable::SpawnNPC(int nNPC, int bUsePosition, const Vector& vPosition,
     return oidNPC;
 }
 // PC 0x0057CB00 GOG 0x0057CB80 Xbox 0x00179B40
-int CSWPartyTable::SpawnPUP(int nPUP, int bUsePosition, const Vector& vPosition,
-                            const Vector& vOrientation, int bResurrect)
+int CSWPartyTable::SpawnPUP(int nPUP, BOOL bUsePosition, const Vector& vPosition,
+                            const Vector& vOrientation, BOOL bResurrect)
 {
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     unsigned long oidPUP = GetPUPObject(nPUP, 1, bResurrect);
@@ -178,7 +178,7 @@ int CSWPartyTable::SpawnPUP(int nPUP, int bUsePosition, const Vector& vPosition,
         Vector vSpawn;
         Vector vSafe;
         Vector vFacing;
-        if (bUsePosition != 0)
+        if (bUsePosition != FALSE)
         {
             vSpawn = vPosition;
             vFacing = vOrientation;
@@ -199,7 +199,7 @@ int CSWPartyTable::SpawnPUP(int nPUP, int bUsePosition, const Vector& vPosition,
     return oidPUP;
 }
 // PC 0x0057CC50 GOG 0x0057CCD0 Xbox 0x00179C90
-void CSWPartyTable::DistributeExperience(int nExperience, int bFeedback)
+void CSWPartyTable::DistributeExperience(int nExperience, BOOL bFeedback)
 {
     if (nExperience > 0)
     {
@@ -272,7 +272,7 @@ void CSWPartyTable::DistributeExperience(int nExperience, int bFeedback)
         if (pPlayerCreature != NULL)
         {
             pPlayerCreature->ReceiveExperience(nExperience);
-            if (bFeedback != 0)
+            if (bFeedback != FALSE)
             {
                 CSWCCMessageData* pData = new CSWCCMessageData;
                 pData->SetInteger(CSWSMessage::FEEDBACK_INTEGER_EXPERIENCE,
@@ -284,9 +284,9 @@ void CSWPartyTable::DistributeExperience(int nExperience, int bFeedback)
     }
 }
 // PC 0x0057CE60 GOG 0x0057CEE0 Xbox 0x00179E80
-void CSWPartyTable::SetSoloMode(int bSoloMode, int bUnstealth)
+void CSWPartyTable::SetSoloMode(BOOL bSoloMode, BOOL bUnstealth)
 {
-    if (bSoloMode == 0 && bUnstealth != 0)
+    if (bSoloMode == FALSE && bUnstealth != FALSE)
     {
         UnstealthParty(0);
     }
@@ -324,7 +324,7 @@ CSWSCreature* CSWPartyTable::GetPUPOwner(int nPUP)
     return NULL;
 }
 // PC 0x0057CF10 GOG 0x0057CF90 Xbox 0x00179F50
-void CSWPartyTable::UpdateMembers(int bClearActions)
+void CSWPartyTable::UpdateMembers(BOOL bClearActions)
 {
     for (int i = 0; i < 12; i++)
     {
@@ -337,7 +337,7 @@ void CSWPartyTable::UpdateMembers(int bClearActions)
 }
 #ifdef _XBOX
 // Xbox 0x0017BAD0
-int CSWPartyTable::RemoveMember(int nNPC)
+BOOL CSWPartyTable::RemoveMember(int nNPC)
 {
     if (m_nNumMembers > 0 && nNPC >= 0 && nNPC < 12 &&
         m_abNPCAvailable[nNPC] != 0)
@@ -365,23 +365,23 @@ int CSWPartyTable::RemoveMember(int nNPC)
                 {
                     m_anMembers[j - 1] = m_anMembers[j];
                 }
-                if (--m_nNumMembers == 0 && m_bSoloMode != 0)
+                if (--m_nNumMembers == 0 && m_bSoloMode != FALSE)
                 {
-                    m_bSoloMode = 0;
+                    m_bSoloMode = FALSE;
                 }
-                return 1;
+                return TRUE;
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 #else
-int CSWPartyTable::RemoveMember(int nNPC)  // PC 0x0057EB80 GOG 0x0057EC00
+BOOL CSWPartyTable::RemoveMember(int nNPC)  // PC 0x0057EB80 GOG 0x0057EC00
 {
     if (m_nNumMembers <= 0 || nNPC < 0 || nNPC >= 12 ||
         m_abNPCAvailable[nNPC] == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
@@ -407,23 +407,23 @@ int CSWPartyTable::RemoveMember(int nNPC)  // PC 0x0057EB80 GOG 0x0057EC00
             {
                 m_anMembers[j - 1] = m_anMembers[j];
             }
-            if (--m_nNumMembers == 0 && m_bSoloMode != 0)
+            if (--m_nNumMembers == 0 && m_bSoloMode != FALSE)
             {
-                m_bSoloMode = 0;
+                m_bSoloMode = FALSE;
             }
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 #endif
 
 // PC 0x0057CF50 GOG 0x0057CFD0 Xbox 0x00179F90
-int CSWPartyTable::RemovePuppet(int nPUP)
+BOOL CSWPartyTable::RemovePuppet(int nPUP)
 {
     if (nPUP < 0 || nPUP >= 3 || m_abPuppetAvailable[nPUP] == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
@@ -449,14 +449,14 @@ int CSWPartyTable::RemovePuppet(int nPUP)
                 m_anPuppets[j - 1] = m_anPuppets[j];
             }
             m_nNumPuppets--;
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 #ifndef _XBOX
 #endif
-int CSWPartyTable::AddMember(int nNPC, unsigned long oidMember)  // PC 0x0057D020 GOG 0x0057D0A0 Xbox 0x0017A060
+BOOL CSWPartyTable::AddMember(int nNPC, unsigned long oidMember)  // PC 0x0057D020 GOG 0x0057D0A0 Xbox 0x0017A060
 {
     if (m_nNumMembers != 2 && nNPC >= 0 && nNPC < 12 &&
         m_abNPCAvailable[nNPC] != 0 &&
@@ -467,14 +467,14 @@ int CSWPartyTable::AddMember(int nNPC, unsigned long oidMember)  // PC 0x0057D02
         {
             if (nNPC == m_anMembers[i])
             {
-                return 0;
+                return FALSE;
             }
         }
         for (int j = 0; j < 12; j++)
         {
             if (j != nNPC && m_aoidNPC[j] == oidMember)
             {
-                return 0;
+                return FALSE;
             }
         }
 
@@ -505,7 +505,7 @@ int CSWPartyTable::AddMember(int nNPC, unsigned long oidMember)  // PC 0x0057D02
                 pServerExoApp->GetPlayerCreatureId());
             if (pPlayer != NULL && pPlayer->m_nStealthMode == 1)
             {
-                m_bSoloMode = 1;
+                m_bSoloMode = TRUE;
             }
         }
         m_nNumMembers++;
@@ -516,9 +516,9 @@ int CSWPartyTable::AddMember(int nNPC, unsigned long oidMember)  // PC 0x0057D02
             AddPuppet(nPUP, SpawnPUP(nPUP, 1, pCreature->m_vPosition,
                                      pCreature->m_vOrientation, 1));
         }
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0057D180 GOG 0x0057D200 Xbox 0x0017A1D0
 void CSWPartyTable::CreateParty()
@@ -534,7 +534,7 @@ void CSWPartyTable::CreateParty()
         CResStruct stItem;
         CResList lstItemList;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
-        int bLoadFromSaveGame = pServer->GetLoadFromSaveGame();
+        BOOL bLoadFromSaveGame = pServer->GetLoadFromSaveGame();
         if (m_nControlledNPC != -1)
         {
             m_aoidNPC[m_nControlledNPC] = pServerExoApp->GetPlayerCreatureId();
@@ -573,7 +573,7 @@ void CSWPartyTable::CreateParty()
                 pServerExoApp->GetCreatureByGameObjectID(oidPuppet);
             if (pClientCreature != NULL)
             {
-                pClientCreature->m_bPuppet = 1;
+                pClientCreature->m_bPuppet = TRUE;
             }
             if (pCreature != NULL)
             {
@@ -684,7 +684,7 @@ void CSWPartyTable::PositionParty()
         pServerExoApp->GetPlayerCreatureId());
     Vector vFacing = pPlayer->m_vOrientation;
     pParty->ResetAllFollowData(pPlayer->m_vPosition, Yaw(vFacing), 0);
-    if (m_bSkipPartyPositioning == 0)
+    if (m_bSkipPartyPositioning == FALSE)
     {
         Vector vPosition;
         CSWSCreature* pNPCCreature;
@@ -753,24 +753,24 @@ void CSWPartyTable::PositionParty()
             }
         }
         UnstealthParty(0);
-        m_bSoloMode = 0;
+        m_bSoloMode = FALSE;
     }
-    m_bSkipPartyPositioning = 0;
+    m_bSkipPartyPositioning = FALSE;
 }
 // PC 0x0057DBE0 GOG 0x0057DC60 Xbox 0x0017AC70
-int CSWPartyTable::AssignPUP(int nPUP, int nNPC)
+BOOL CSWPartyTable::AssignPUP(int nPUP, int nNPC)
 {
     if (nPUP < 0 || nPUP >= 3)
     {
-        return 0;
+        return FALSE;
     }
     if (nNPC < 0 || nNPC >= 12 || m_abNPCAvailable[nNPC] == 0)
     {
-        return 0;
+        return FALSE;
     }
     if (GetIsPUPAvailable(nPUP) == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
@@ -778,18 +778,18 @@ int CSWPartyTable::AssignPUP(int nPUP, int nNPC)
         pServerExoApp->GetCreatureByGameObjectID(GetNPCObject(nNPC, 0, 1));
     if (pCreature == NULL)
     {
-        return 0;
+        return FALSE;
     }
     pCreature->m_nAssignedPup = nPUP;
-    return 1;
+    return TRUE;
 }
 // PC 0x0057DC50 GOG 0x0057DCD0 Xbox 0x0017ACE0
-int CSWPartyTable::LoadTableInfo()
+BOOL CSWPartyTable::LoadTableInfo()
 {
     CResGFF* pGFF = new CResGFF(0, "PT  ", "PARTYTABLE");
-    if (pGFF != NULL && pGFF->m_bLoaded != 0)
+    if (pGFF != NULL && pGFF->m_bLoaded != FALSE)
     {
-        int bSuccess;
+        BOOL bSuccess;
         CResStruct stTop;
         CResStruct stEntry;
         CResList lstItems;
@@ -810,10 +810,10 @@ int CSWPartyTable::LoadTableInfo()
         m_anSwoopUpgrade[1] = pGFF->ReadFieldDWORD(&stTop, "PT_SWOOP2", bSuccess, 0);
         m_anSwoopUpgrade[2] = pGFF->ReadFieldDWORD(&stTop, "PT_SWOOP3", bSuccess, 0);
         m_nXPPool = pGFF->ReadFieldINT(&stTop, "PT_XP_POOL", bSuccess, 0);
-        bSuccess = 1;
+        bSuccess = TRUE;
         m_nPlayedSeconds =
             pGFF->ReadFieldDWORD(&stTop, "PT_PLAYEDSECONDS", bSuccess, 0);
-        if (bSuccess == 0)
+        if (bSuccess == FALSE)
         {
             m_nPlayedSeconds =
                 60 *
@@ -821,15 +821,15 @@ int CSWPartyTable::LoadTableInfo()
         }
         m_nControlledNPC =
             pGFF->ReadFieldINT(&stTop, "PT_CONTROLLED_NPC", bSuccess, -1);
-        int bSoloMode = m_bSoloMode;
+        BOOL bSoloMode = m_bSoloMode;
         bSoloMode = pGFF->ReadFieldBYTE(&stTop, "PT_SOLOMODE", bSuccess, bSoloMode);
-        if (bSoloMode == 0)
+        if (bSoloMode == FALSE)
         {
             UnstealthParty(0);
         }
         m_bSoloMode = bSoloMode;
 #ifndef _XBOX
-        int bCheatUsed = pGFF->ReadFieldBYTE(&stTop, "PT_CHEAT_USED", bSuccess, 0);
+        BOOL bCheatUsed = pGFF->ReadFieldBYTE(&stTop, "PT_CHEAT_USED", bSuccess, 0);
         m_bCheatUsed = bCheatUsed;
 #endif
         int nNumMembers = pGFF->ReadFieldBYTE(&stTop, "PT_NUM_MEMBERS", bSuccess, 0);
@@ -847,8 +847,8 @@ int CSWPartyTable::LoadTableInfo()
             pGFF->GetListElement(&stEntry, &lstItems, nMember);
             m_anMembers[nMember] =
                 pGFF->ReadFieldINT(&stEntry, "PT_MEMBER_ID", bSuccess, -1);
-            int bLeader = pGFF->ReadFieldBYTE(&stEntry, "PT_IS_LEADER", bSuccess, 0);
-            if (bLeader != 0)
+            BOOL bLeader = pGFF->ReadFieldBYTE(&stEntry, "PT_IS_LEADER", bSuccess, 0);
+            if (bLeader != FALSE)
             {
                 m_nLeader = m_anMembers[nMember];
             }
@@ -1041,7 +1041,7 @@ int CSWPartyTable::LoadTableInfo()
 
         LoadJournal(pGFF, &stTop);
         delete pGFF;
-        return 1;
+        return TRUE;
     }
 #ifdef _XBOX
     HandleLoadError(0xA3A8);
@@ -1052,12 +1052,12 @@ int CSWPartyTable::LoadTableInfo()
     {
         delete pGFF;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0057E990 GOG 0x0057EA10 Xbox 0x0017B920
-void CSWPartyTable::Save(const CExoString& sAlias, int bSaveMembers)
+void CSWPartyTable::Save(const CExoString& sAlias, BOOL bSaveMembers)
 {
-    if (bSaveMembers != 0)
+    if (bSaveMembers != FALSE)
     {
         UpdateMembers(0);
         UpdateInventory(0);
@@ -1077,7 +1077,7 @@ void CSWPartyTable::ClearTable()
     m_nReturnStrref = 32179;
     m_nReturnTitleStrref = 42120;
     m_nPlayedSeconds = 0;
-    m_bSkipPartyPositioning = 0;
+    m_bSkipPartyPositioning = FALSE;
     m_nNextPCIndex = 0;
 
     for (int i = 0; i < 16; i++)
@@ -1087,7 +1087,7 @@ void CSWPartyTable::ClearTable()
     }
 
     m_nSelectedPlanet = -1;
-    m_bSoloMode = 0;
+    m_bSoloMode = FALSE;
 #ifndef _XBOX
     m_bCheatUsed = 0;
 #endif
@@ -1144,8 +1144,8 @@ void CSWPartyTable::ClearTable()
     m_nSaveNumber = 0;
     m_nForfeitViolation = 0;
     m_nForfeitConditions = 0;
-    m_bDisableMap = 0;
-    m_bDisableRegen = 0;
+    m_bDisableMap = FALSE;
+    m_bDisableRegen = FALSE;
 }
 // PC 0x00579780 GOG 0x00579800 Xbox 0x00176EF0
 CItemRepository* CSWPartyTable::GetPartyItems()
@@ -1298,31 +1298,31 @@ int CSWPartyTable::SetPUPObject(int nPUP, unsigned long oidPUP)
     return nPUP;
 }
 // PC 0x00579C50 GOG 0x00579CD0 Xbox 0x00177340
-int CSWPartyTable::GetIsMember(int nNPC)
+BOOL CSWPartyTable::GetIsMember(int nNPC)
 {
     for (int i = 0; i < m_nNumMembers; i++)
     {
         if (nNPC == m_anMembers[i])
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00579C80 GOG 0x00579D00 Xbox 0x00177370
-int CSWPartyTable::GetIsPuppet(int nPUP)
+BOOL CSWPartyTable::GetIsPuppet(int nPUP)
 {
     for (int i = 0; i < m_nNumPuppets; i++)
     {
         if (nPUP == m_anPuppets[i])
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00579CB0 GOG 0x00579D30 Xbox 0x001773A0
-int CSWPartyTable::GetIsMember(unsigned long oidObject)
+BOOL CSWPartyTable::GetIsMember(unsigned long oidObject)
 {
     for (int nNPC = 0; nNPC < 12; nNPC++)
     {
@@ -1332,25 +1332,25 @@ int CSWPartyTable::GetIsMember(unsigned long oidObject)
             {
                 if (m_anMembers[i] == nNPC)
                 {
-                    return 1;
+                    return TRUE;
                 }
             }
-            return 0;
+            return FALSE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00579D00 GOG 0x00579D80 Xbox 0x001773F0
-int CSWPartyTable::GetIsAvailable(unsigned long oidObject)
+BOOL CSWPartyTable::GetIsAvailable(unsigned long oidObject)
 {
     for (int i = 0; i < 12; i++)
     {
         if (oidObject == m_aoidNPC[i])
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00579D30 GOG 0x00579DB0 Xbox 0x00177420
 unsigned char CSWPartyTable::GetNPCSelectability(int nNPC)
@@ -1371,15 +1371,15 @@ int CSWPartyTable::SetNPCSelectability(int nNPC, unsigned char nSelectability)
     return nNPC;
 }
 #ifndef _XBOX
-int CSWPartyTable::KillNPCObject(int nNPC, int bFade)  // PC 0x00579D80 GOG 0x00579E00
+BOOL CSWPartyTable::KillNPCObject(int nNPC, BOOL bFade)  // PC 0x00579D80 GOG 0x00579E00
 {
     if (nNPC < 0 || nNPC >= 12)
     {
-        return 0;
+        return FALSE;
     }
     if (GetIsMember(nNPC) != 0)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long oidNPC = m_aoidNPC[nNPC];
@@ -1388,34 +1388,34 @@ int CSWPartyTable::KillNPCObject(int nNPC, int bFade)  // PC 0x00579D80 GOG 0x00
     m_aoidNPC[nNPC] = OBJECT_INVALID;
     if (pCreature == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
-    if (bFade != 0)
+    if (bFade != FALSE)
     {
         CSWCCreature* pClientCreature = pCreature->GetClientCreature();
         if (pClientCreature != NULL)
         {
             pClientCreature->SetFadeState(CSWCObject::FADE_STATE_HIDDEN);
             pClientCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, 1, 0, 0);
-            pClientCreature->m_bFadeLocked = 1;
+            pClientCreature->m_bFadeLocked = TRUE;
         }
     }
 
     delete pCreature;
-    return 1;
+    return TRUE;
 }
 #endif
 // PC 0x00579E10 GOG 0x00579E90 Xbox 0x00177510
-int CSWPartyTable::KillPUPObject(int nPUP, int bFade)
+BOOL CSWPartyTable::KillPUPObject(int nPUP, BOOL bFade)
 {
     if (nPUP < 0 || nPUP >= 3)
     {
-        return 0;
+        return FALSE;
     }
     if (GetIsPuppet(nPUP) != 0)
     {
-        return 0;
+        return FALSE;
     }
 
     CSWSCreature* pCreature =
@@ -1424,22 +1424,22 @@ int CSWPartyTable::KillPUPObject(int nPUP, int bFade)
     m_aoidPuppet[nPUP] = OBJECT_INVALID;
     if (pCreature == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
-    if (bFade != 0)
+    if (bFade != FALSE)
     {
         CSWCCreature* pClientCreature = pCreature->GetClientCreature();
         if (pClientCreature != NULL)
         {
             pClientCreature->SetFadeState(CSWCObject::FADE_STATE_HIDDEN);
             pClientCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, 1, 0, 0);
-            pClientCreature->m_bFadeLocked = 1;
+            pClientCreature->m_bFadeLocked = TRUE;
         }
     }
 
     delete pCreature;
-    return 1;
+    return TRUE;
 }
 int CSWPartyTable::GetNPCID(unsigned long oidObject)  // PC 0x00579EB0 GOG 0x00579F30 Xbox 0x001775C0
 {
@@ -1543,11 +1543,11 @@ int CSWPartyTable::ClearMember(int nNPC)
     return nNPC;
 }
 // PC 0x0057A090 GOG 0x0057A110 Xbox 0x00177750
-int CSWPartyTable::GetIsLeader(unsigned long oidObject)
+BOOL CSWPartyTable::GetIsLeader(unsigned long oidObject)
 {
     if (oidObject == OBJECT_INVALID)
     {
-        return 0;
+        return FALSE;
     }
 
     for (int nNPC = 0; nNPC < 12; nNPC++)
@@ -1557,7 +1557,7 @@ int CSWPartyTable::GetIsLeader(unsigned long oidObject)
             return m_nLeader == nNPC;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0057A0D0 GOG 0x0057A150 Xbox 0x00177790
 void CSWPartyTable::SetLeader(unsigned long oidObject)
@@ -1591,7 +1591,7 @@ int CSWPartyTable::SetReturnStrref(int nReturnFlag, unsigned long nStrref,
     return nTitleStrref;
 }
 // PC 0x0057A170 GOG 0x0057A1F0 Xbox 0x00177830
-int CSWPartyTable::SetPlanetSelectable(unsigned long nPlanet, int bSelectable)
+int CSWPartyTable::SetPlanetSelectable(unsigned long nPlanet, BOOL bSelectable)
 {
     if (nPlanet < 16)
     {
@@ -1609,7 +1609,7 @@ int CSWPartyTable::GetPlanetSelectable(unsigned long nPlanet)
     return 0;
 }
 // PC 0x0057A1B0 GOG 0x0057A230 Xbox 0x00177870
-int CSWPartyTable::SetPlanetAvailable(unsigned long nPlanet, int bAvailable)
+int CSWPartyTable::SetPlanetAvailable(unsigned long nPlanet, BOOL bAvailable)
 {
     if (nPlanet < 16)
     {
@@ -1810,7 +1810,7 @@ void CSWPartyTable::SaveJournal(CResGFF* pRes, CResStruct* pStruct)
     }
 }
 // PC 0x0057A7A0 GOG 0x0057A820 Xbox 0x00177D80
-void CSWPartyTable::SaveMember(int nNPC, int bClearActions)
+void CSWPartyTable::SaveMember(int nNPC, BOOL bClearActions)
 {
     if (nNPC >= 0 && nNPC < 12)
     {
@@ -1819,7 +1819,7 @@ void CSWPartyTable::SaveMember(int nNPC, int bClearActions)
             pServerExoApp->GetCreatureByGameObjectID(m_aoidNPC[nNPC]);
         if (pCreature != NULL)
         {
-            if (bClearActions != 0)
+            if (bClearActions != FALSE)
             {
                 pCreature->ClearAllActions(1);
             }
@@ -1869,7 +1869,7 @@ void CSWPartyTable::SaveMemberByObject(int nNPC, unsigned long oidMember)
     }
 }
 // PC 0x0057AB00 GOG 0x0057AB80 Xbox 0x00178010
-void CSWPartyTable::SavePuppet(int nPUP, int bClearActions)
+void CSWPartyTable::SavePuppet(int nPUP, BOOL bClearActions)
 {
     if (nPUP >= 0 && nPUP < 3)
     {
@@ -1878,7 +1878,7 @@ void CSWPartyTable::SavePuppet(int nPUP, int bClearActions)
             pServerExoApp->GetCreatureByGameObjectID(m_aoidPuppet[nPUP]);
         if (pCreature != NULL)
         {
-            if (bClearActions != 0)
+            if (bClearActions != FALSE)
             {
                 pCreature->ClearAllActions(1);
             }
@@ -1928,7 +1928,7 @@ void CSWPartyTable::SavePuppetByObject(int nPUP, unsigned long oidPuppet)
     }
 }
 // PC 0x0057AE60 GOG 0x0057AEE0 Xbox 0x001782A0
-void CSWPartyTable::UpdateInventory(int bClearItems)
+void CSWPartyTable::UpdateInventory(BOOL bClearItems)
 {
     if (m_pPartyItems != NULL)
     {
@@ -1952,7 +1952,7 @@ void CSWPartyTable::UpdateInventory(int bClearItems)
 
         CExoString sPath("GAMEINPROGRESS:INVENTORY");
         pGFF->WriteGFFFile(sPath.CStr(), 0);
-        if (bClearItems != 0)
+        if (bClearItems != FALSE)
         {
             m_pPartyItems->ClearItems();
         }
@@ -1992,7 +1992,7 @@ void CSWPartyTable::TransferInventory(CSWSCreature* pCreature)
     }
 }
 // PC 0x0057B160 GOG 0x0057B1E0 Xbox 0x00178500
-int CSWPartyTable::AddPuppet(int nPUP, unsigned long oidPuppet)
+BOOL CSWPartyTable::AddPuppet(int nPUP, unsigned long oidPuppet)
 {
     if (m_nNumPuppets != 2 && nPUP >= 0 && nPUP < 3 &&
         m_abPuppetAvailable[nPUP] != 0 &&
@@ -2003,14 +2003,14 @@ int CSWPartyTable::AddPuppet(int nPUP, unsigned long oidPuppet)
         {
             if (nPUP == m_anPuppets[i])
             {
-                return 0;
+                return FALSE;
             }
         }
         for (int j = 0; j < 3; j++)
         {
             if (j != nPUP && m_aoidPuppet[j] == oidPuppet)
             {
-                return 0;
+                return FALSE;
             }
         }
 
@@ -2026,16 +2026,16 @@ int CSWPartyTable::AddPuppet(int nPUP, unsigned long oidPuppet)
                 oidPuppet);
         if (pClientCreature != NULL)
         {
-            pClientCreature->m_bPuppet = 1;
+            pClientCreature->m_bPuppet = TRUE;
         }
         if (pCreature != NULL)
         {
             pCreature->SetIsPuppet(1);
         }
         m_nNumPuppets++;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x0057B260 GOG 0x0057B2E0 Xbox 0x00178610
 {
@@ -2061,7 +2061,7 @@ int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x0057B260 G
     int nBaseXP = 0;
     float fPercent = 1.0f;
     int nPercentXP;
-    int bFound;
+    BOOL bFound;
     {
         CExoString sColumn("PercentXP");
         CTwoDimArrays* p2DArrays = g_pRules->Get2DArrays();
@@ -2069,7 +2069,7 @@ int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x0057B260 G
         C2DA* pNPCTable = p2DArrays->m_pNPC;
         bFound = pNPCTable->GetINTEntry(nNPC, sColumn, &nPercentXP);
     }
-    if (bFound != 0 && nPercentXP != 0)
+    if (bFound != FALSE && nPercentXP != 0)
     {
         fPercent = nPercentXP * 0.01f;
     }
@@ -2114,7 +2114,7 @@ int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x0057B260 G
     CResStruct stTop;
     pGFF->CreateGFFFile(&stTop, "UTC ", "V2.0");
     pCreature->SaveCreature(pGFF, &stTop);
-    int bResult = pGFF->WriteGFFFile(sPath.CStr(), RESTYPE_UTC);
+    BOOL bResult = pGFF->WriteGFFFile(sPath.CStr(), RESTYPE_UTC);
     delete pGFF;
     return bResult;
 }
@@ -2145,7 +2145,7 @@ int CSWPartyTable::AddPUP(int nPUP, CSWSCreature* pCreature)
     CResStruct stTop;
     pGFF->CreateGFFFile(&stTop, "UTC ", "V2.0");
     pCreature->SaveCreature(pGFF, &stTop);
-    int bResult = pGFF->WriteGFFFile(sPath.CStr(), RESTYPE_UTC);
+    BOOL bResult = pGFF->WriteGFFFile(sPath.CStr(), RESTYPE_UTC);
     delete pGFF;
     return bResult;
 }
@@ -2189,28 +2189,28 @@ int CSWPartyTable::AddPUP(int nPUP, const CExoString& sTemplate)
     return nResult;
 }
 // PC 0x0057B920 GOG 0x0057B9A0 Xbox 0x00178BB0
-int CSWPartyTable::RemoveNPC(int nNPC)
+BOOL CSWPartyTable::RemoveNPC(int nNPC)
 {
     if (nNPC < 0)
     {
-        return 0;
+        return FALSE;
     }
 
     if (nNPC >= 12)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_abNPCAvailable[nNPC] == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     m_abNPCAvailable[nNPC] = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x0057B950 GOG 0x0057B9D0 Xbox 0x00178BE0
-unsigned long CSWPartyTable::GetNPCObject(int nNPC, int bLoad, int bResurrect)
+unsigned long CSWPartyTable::GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect)
 {
     if (nNPC >= 0 && nNPC < 12 && m_abNPCAvailable[nNPC] != 0)
     {
@@ -2218,7 +2218,7 @@ unsigned long CSWPartyTable::GetNPCObject(int nNPC, int bLoad, int bResurrect)
         {
             return m_aoidNPC[nNPC];
         }
-        if (bLoad != 0)
+        if (bLoad != FALSE)
         {
             CSWSCreature* pCreature = new CSWSCreature(OBJECT_INVALID, 0);
             AddGameInProgress();
@@ -2230,9 +2230,9 @@ unsigned long CSWPartyTable::GetNPCObject(int nNPC, int bLoad, int bResurrect)
             }
             RemoveGameInProgress();
 
-            if (bResurrect != 0 && pCreature->GetCurrentHitPoints(0) <= 0)
+            if (bResurrect != FALSE && pCreature->GetCurrentHitPoints(0) <= 0)
             {
-                pCreature->m_bRaiseable = 1;
+                pCreature->m_bRaiseable = TRUE;
                 CGameEffect* pEffect = new CGameEffect(1);
                 pEffect->m_nType = CSWSEffectListHandler::EFFECT_RESURRECTION;
                 pEffect->m_nSubType =
@@ -2250,7 +2250,7 @@ unsigned long CSWPartyTable::GetNPCObject(int nNPC, int bLoad, int bResurrect)
     return OBJECT_INVALID;
 }
 // PC 0x0057BB30 GOG 0x0057BBB0 Xbox 0x00178D60
-unsigned long CSWPartyTable::GetPUPObject(int nPUP, int bLoad, int bResurrect)
+unsigned long CSWPartyTable::GetPUPObject(int nPUP, BOOL bLoad, BOOL bResurrect)
 {
     if (nPUP >= 0 && nPUP < 3 && m_abPuppetAvailable[nPUP] != 0)
     {
@@ -2258,7 +2258,7 @@ unsigned long CSWPartyTable::GetPUPObject(int nPUP, int bLoad, int bResurrect)
         {
             return m_aoidPuppet[nPUP];
         }
-        if (bLoad != 0)
+        if (bLoad != FALSE)
         {
             CSWSCreature* pCreature = new CSWSCreature(OBJECT_INVALID, 0);
             AddGameInProgress();
@@ -2270,9 +2270,9 @@ unsigned long CSWPartyTable::GetPUPObject(int nPUP, int bLoad, int bResurrect)
             }
             RemoveGameInProgress();
 
-            if (bResurrect != 0 && pCreature->GetCurrentHitPoints(0) <= 0)
+            if (bResurrect != FALSE && pCreature->GetCurrentHitPoints(0) <= 0)
             {
-                pCreature->m_bRaiseable = 1;
+                pCreature->m_bRaiseable = TRUE;
                 CGameEffect* pEffect = new CGameEffect(1);
                 pEffect->m_nType = CSWSEffectListHandler::EFFECT_RESURRECTION;
                 pEffect->m_nSubType =
@@ -2298,9 +2298,9 @@ void CSWPartyTable::SaveTableInfo(const CExoString& sAlias)
     CResStruct stTop;
     CResList lstItems;
 
-    int bCreated =
+    BOOL bCreated =
         pGFF->CreateGFFFile(&stTop, "PT  ", "V2.0");
-    if (bCreated == 1)
+    if (bCreated == TRUE)
     {
         sFile = sAlias + "\\" + "PARTYTABLE";
         m_nPlayedSeconds = GetTotalPlayedSeconds();
@@ -2316,10 +2316,10 @@ void CSWPartyTable::SaveTableInfo(const CExoString& sAlias)
         pGFF->WriteFieldINT(&stTop, m_nXPPool, "PT_XP_POOL");
         pGFF->WriteFieldDWORD(&stTop, m_nPlayedSeconds, "PT_PLAYEDSECONDS");
         pGFF->WriteFieldINT(&stTop, m_nControlledNPC, "PT_CONTROLLED_NPC");
-        int bSoloMode = m_bSoloMode;
+        BOOL bSoloMode = m_bSoloMode;
         pGFF->WriteFieldBYTE(&stTop, bSoloMode, "PT_SOLOMODE");
 #ifndef _XBOX
-        int bCheatUsed = m_bCheatUsed;
+        BOOL bCheatUsed = m_bCheatUsed;
         pGFF->WriteFieldBYTE(&stTop, bCheatUsed, "PT_CHEAT_USED");
 #endif
         pGFF->WriteFieldBYTE(&stTop, m_nNumMembers, "PT_NUM_MEMBERS");
@@ -2327,7 +2327,7 @@ void CSWPartyTable::SaveTableInfo(const CExoString& sAlias)
         pGFF->AddList(&lstItems, &stTop, "PT_MEMBERS");
         for (int nMember = 0; nMember < m_nNumMembers; nMember++)
         {
-            int bLeader = m_anMembers[nMember] == m_nLeader;
+            BOOL bLeader = m_anMembers[nMember] == m_nLeader;
             pGFF->AddListElement(&stEntry, &lstItems, 0);
             pGFF->WriteFieldINT(&stEntry, m_anMembers[nMember], "PT_MEMBER_ID");
             pGFF->WriteFieldBYTE(&stEntry, bLeader, "PT_IS_LEADER");
@@ -2396,7 +2396,7 @@ void CSWPartyTable::SaveTableInfo(const CExoString& sAlias)
         }
 #ifndef _XBOX
         pGFF->AddListElement(&stEntry, &lstItems, 0);
-        int bPazaakCheatUsed = m_bCheatUsed;
+        BOOL bPazaakCheatUsed = m_bCheatUsed;
         pGFF->WriteFieldBYTE(&stEntry, bPazaakCheatUsed, "PT_PAZAAKCOUNT");
 #endif
 
@@ -2551,7 +2551,7 @@ void CSWPartyTable::GivePlotXP(unsigned long nPlotIndex, int nPercent)
 
 inline unsigned long CSWSPlayer::GetPCObject() { return m_oidPCObject; }
 // PC 0x0057EC70 GOG 0x0057ECF0 Xbox 0x0017BBC0
-int CSWPartyTable::SwitchPlayerCharacter(int nNPC)
+BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
 {
     CExoString sPath;
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
@@ -2561,7 +2561,7 @@ int CSWPartyTable::SwitchPlayerCharacter(int nNPC)
     CSWSCreature* pCurrent =
         pServerExoApp->GetCreatureByGameObjectID(pPlayer->GetPCObject());
     CSWSArea* pArea = pCurrent->GetArea();
-    int bMoved = 1;
+    BOOL bMoved = TRUE;
     Vector vPosition;
     Vector vOrientation;
     CSWSCreature* pTarget = NULL;
@@ -2571,7 +2571,7 @@ int CSWPartyTable::SwitchPlayerCharacter(int nNPC)
     {
         if (m_nControlledNPC == -1)
         {
-            return 1;
+            return TRUE;
         }
 
         CSWSCreature* pOldPlayer =
@@ -2586,7 +2586,7 @@ int CSWPartyTable::SwitchPlayerCharacter(int nNPC)
         if (pTarget->LoadFromTemplate("PC", 0) == 0)
         {
             delete pTarget;
-            return 0;
+            return FALSE;
         }
         RemoveGameInProgress();
         vPosition = pCurrent->m_vPosition;
@@ -2598,7 +2598,7 @@ int CSWPartyTable::SwitchPlayerCharacter(int nNPC)
     {
         if (m_nControlledNPC == nNPC)
         {
-            return 1;
+            return TRUE;
         }
 
         if (m_nControlledNPC == -1)
@@ -2613,7 +2613,7 @@ int CSWPartyTable::SwitchPlayerCharacter(int nNPC)
             }
             if (pGFF->WriteGFFFile(sPath.CStr(), RESTYPE_UTC) == 0)
             {
-                return 0;
+                return FALSE;
             }
         }
         else
@@ -2636,7 +2636,7 @@ int CSWPartyTable::SwitchPlayerCharacter(int nNPC)
         }
         else
         {
-            bMoved = 0;
+            bMoved = FALSE;
         }
 
         if (m_nControlledNPC == -1)
@@ -2646,7 +2646,7 @@ int CSWPartyTable::SwitchPlayerCharacter(int nNPC)
             {
                 pClientCreature->SetFadeState(CSWCObject::FADE_STATE_HIDDEN);
                 pClientCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, 1, 0, 0);
-                pClientCreature->m_bFadeLocked = 1;
+                pClientCreature->m_bFadeLocked = TRUE;
             }
             if (pCurrent != NULL)
             {
@@ -2679,7 +2679,7 @@ int CSWPartyTable::SwitchPlayerCharacter(int nNPC)
                 }
             }
         }
-        if (bMoved != 0)
+        if (bMoved != FALSE)
         {
             pTarget->AddToArea(pArea, vPosition.m_fX, vPosition.m_fY,
                                vPosition.m_fZ, 0, 0);
@@ -2697,23 +2697,23 @@ int CSWPartyTable::SwitchPlayerCharacter(int nNPC)
             nMember--;
         }
         m_nControlledNPC = nNewControlled;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 
 #ifdef _XBOX
 
 
-int CSWPartyTable::KillNPCObject(int nNPC, int bFade)  // Xbox 0x00177470
+BOOL CSWPartyTable::KillNPCObject(int nNPC, BOOL bFade)  // Xbox 0x00177470
 {
     if (nNPC < 0 || nNPC >= 12)
     {
-        return 0;
+        return FALSE;
     }
     if (GetIsMember(nNPC) != 0)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long oidNPC = m_aoidNPC[nNPC];
@@ -2721,21 +2721,21 @@ int CSWPartyTable::KillNPCObject(int nNPC, int bFade)  // Xbox 0x00177470
     m_aoidNPC[nNPC] = OBJECT_INVALID;
     if (pCreature != NULL)
     {
-        if (bFade != 0)
+        if (bFade != FALSE)
         {
             CSWCCreature* pClientCreature = pCreature->GetClientCreature();
             if (pClientCreature != NULL)
             {
                 pClientCreature->SetFadeState(CSWCObject::FADE_STATE_HIDDEN);
                 pClientCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, 1, 0, 0);
-                pClientCreature->m_bFadeLocked = 1;
+                pClientCreature->m_bFadeLocked = TRUE;
             }
         }
 
         delete pCreature;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 
 #endif

@@ -37,9 +37,9 @@ CSWCItem::CSWCItem(unsigned long nBaseItem)
     m_nNumActiveProperties = 0;
     m_pActiveProperties = 0;
     m_bIdentified = 0;
-    m_bInContainer = 0;
+    m_bInContainer = FALSE;
     m_nStackSize = -1;
-    m_bCanUse = 0;
+    m_bCanUse = FALSE;
     m_nArmorClass = 0;
     m_nModelVariation = 1;
     m_oidVisibleOwner = OBJECT_INVALID;
@@ -50,10 +50,10 @@ CSWCItem::CSWCItem(unsigned long nBaseItem)
     m_nActivePropertyIndex = INVALID_ACTIVE_PROPERTY_INDEX;
     m_nBodyVariation = 0;
     m_pVisualEffect = 0;
-    m_bVisualEffectLoaded = 0;
+    m_bVisualEffectLoaded = FALSE;
     m_pPowerSound = 0;
-    m_bPowered = 0;
-    m_bPowerSoundPlaying = 0;
+    m_bPowered = FALSE;
+    m_bPowerSoundPlaying = FALSE;
 }
 // PC 0x0069D650 GOG 0x0069D430 Xbox 0x0009F9A0
 CSWCItem::~CSWCItem()
@@ -143,21 +143,21 @@ void CSWCItem::AIUpdate()
     m_nLastUpdateTime = nTime;
 }
 // PC 0x0069CD80 GOG 0x0069CB30 Xbox 0x0009F0A0
-int CSWCItem::LoadModel(const CResRef& cModel, unsigned char nModel,
-                        unsigned char nFlags)
+BOOL CSWCItem::LoadModel(const CResRef& cModel, unsigned char nModel,
+                         unsigned char nFlags)
 {
     if (m_pAnimBase == NULL)
     {
         m_pAnimBase = new CSWCAnimBase;
         if (m_pAnimBase == NULL)
         {
-            return 0;
+            return FALSE;
         }
     }
 
     if (GetAnimationBase()->LoadModel(cModel, nModel) == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     Gob* pModel = static_cast<Gob*>(GetAnimationBase()->GetModel(nModel));
@@ -173,7 +173,7 @@ int CSWCItem::LoadModel(const CResRef& cModel, unsigned char nModel,
         m_fHeadHitHeight = 0.5f;
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0069CE80 GOG 0x0069CC30 Xbox 0x0009F150
 void CSWCItem::SetEquippedBy(CSWCCreature* pCreature)
@@ -339,17 +339,17 @@ enum
 };
 
 // Dead code: not in the PC executable
-int CSWCItem::LoadVisualEffect(unsigned char nEffect)
+BOOL CSWCItem::LoadVisualEffect(unsigned char nEffect)
 {
     CExoString sModel;
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CSWBaseItem* pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(m_nBaseItem);
     if (pBaseItem == NULL)
     {
-        return 0;
+        return FALSE;
     }
     sModel = pBaseItem->m_sItemClass;
     switch (nEffect)
@@ -376,14 +376,14 @@ int CSWCItem::LoadVisualEffect(unsigned char nEffect)
         sModel = sModel + "_fxneg";
         break;
     default:
-        return 0;
+        return FALSE;
     }
     if (m_pAnimBase->LoadModel(CResRef(sModel), MODEL_SLOT_VISUAL_EFFECT) == 0)
     {
-        return 0;
+        return FALSE;
     }
-    m_bVisualEffectLoaded = 1;
-    return 1;
+    m_bVisualEffectLoaded = TRUE;
+    return TRUE;
 }
 // PC 0x0069D130 GOG 0x0069CF10 Xbox 0x0009F420
 void CSWCItem::ShowVisualEffect()
@@ -466,7 +466,7 @@ void CSWCItem::SetArea(CSWCArea* pArea)
     {
         ShowVisualEffect();
     }
-    int bMoved = (pArea != NULL && m_pArea != pArea);
+    BOOL bMoved = (pArea != NULL && m_pArea != pArea);
     CSWCObject::SetArea(pArea);
     if (bMoved)
     {
@@ -474,7 +474,7 @@ void CSWCItem::SetArea(CSWCArea* pArea)
     }
 }
 // PC 0x0069D7F0 GOG 0x0069D5D0 Xbox 0x0009FB00
-CExoString CSWCItem::GetName(int bFullName)
+CExoString CSWCItem::GetName(BOOL bFullName)
 {
     if (NWCITEM_DEBUG)
     {
@@ -565,8 +565,8 @@ void CSWCItem::SetPosition(const Vector& vPosition)
     }
 }
 // PC 0x0069DAD0 GOG 0x0069D8B0 Xbox 0x0009FD90
-void CSWCItem::PowerItem(int bPower, int bOverride, int bAnimate,
-                         int bSilent)
+void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
+                         BOOL bSilent)
 {
     CSWCArea* pModuleArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
     CSWMiniGame* pMiniGame = pModuleArea->m_pMiniGame;
@@ -575,11 +575,11 @@ void CSWCItem::PowerItem(int bPower, int bOverride, int bAnimate,
         return;
     }
     if (GetEquippedBy() != NULL &&
-        GetEquippedBy()->m_bOverrideLightsaberState == 1 && !bOverride)
+        GetEquippedBy()->m_bOverrideLightsaberState == TRUE && !bOverride)
     {
         return;
     }
-    if (bPower == 1 &&
+    if (bPower == TRUE &&
         g_pAppManager->m_pClientExoApp->GetAreaNotReadyToDisplay() == 1 &&
         !g_pAppManager->m_pClientExoApp->GetInGameGui()->IsGlobalFading())
     {
@@ -587,7 +587,7 @@ void CSWCItem::PowerItem(int bPower, int bOverride, int bAnimate,
         return;
     }
     ResolveCreaturePoweredAnimations(bPower);
-    if (g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_bPoweredItem != 1)
+    if (g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_bPoweredItem != TRUE)
     {
         return;
     }
@@ -700,7 +700,7 @@ void CSWCItem::UpdateOrientation(const Vector& vNormal)
     }
 }
 // PC 0x0069D520 GOG 0x0069D300 Xbox 0x0009F870
-void CSWCItem::ResolveCreaturePoweredAnimations(int bPower)
+void CSWCItem::ResolveCreaturePoweredAnimations(BOOL bPower)
 {
     CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->
         GetCreatureByGameObjectID(m_oidEquippedBy);

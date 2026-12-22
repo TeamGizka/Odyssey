@@ -120,7 +120,7 @@ public:
     virtual void OnPanelAdded();
     virtual void OnPanelRemoved();
 
-    void DisplayPlanet(int nPlanet, int bZoom);
+    void DisplayPlanet(int nPlanet, BOOL bZoom);
 #ifndef _XBOX
     void OnPlanetClicked(CSWGuiControl* pControl);
 #endif

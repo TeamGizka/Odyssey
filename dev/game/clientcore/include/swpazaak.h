@@ -18,18 +18,18 @@ struct CPazaakCard
 
     CPazaakCard()
     {
-        m_bFlipped = 0;
+        m_bFlipped = FALSE;
         m_nValue = 0;
     }
 
     CPazaakCard(int nType)
     {
         m_nType = nType;
-        m_bFlipped = 0;
+        m_bFlipped = FALSE;
         m_nValue = 0;
     }
 
-    int IsFlippable()
+    BOOL IsFlippable()
     {
         return (m_nType >= CARD_TYPE_FLIPPABLE_BASE && m_nType < CARD_TYPE_TIEBREAKER) ||
                m_nType == CARD_TYPE_TIEBREAKER;
@@ -41,7 +41,7 @@ struct CPazaakCard
         {
             return 0;
         }
-        if (IsFlippable() && m_bFlipped != 0)
+        if (IsFlippable() && m_bFlipped != FALSE)
         {
             return -s_pnPazaakCardValues[m_nType];
         }
@@ -55,7 +55,7 @@ struct CPazaakCard
             {
                 m_nValue = 1;
             }
-            if (m_bFlipped != 0)
+            if (m_bFlipped != FALSE)
             {
                 return -m_nValue;
             }
@@ -71,7 +71,7 @@ struct CPazaakCard
     static int s_pnPazaakCardValues[];
 
     int m_nType;
-    int m_bFlipped;
+    BOOL m_bFlipped;
     int m_nValue;
 };
 
@@ -82,13 +82,13 @@ public:
     int GetTotal();
     void AddGameCard(CPazaakCard cCard);
     void ChooseSidedeck(CPazaakCard* pCards);
-    int UsedTieBreaker();
+    BOOL UsedTieBreaker();
     void FlipPositiveNegative(int nLowValue, int nHighValue);
     int GetNumCardsPlayed();
 
     CPazaakCard m_aSideDeck[4];
     CPazaakCard m_aBoard[9];
-    int m_bStanding;
+    BOOL m_bStanding;
     int m_nWins;
 };
 
@@ -126,18 +126,18 @@ public:
     }
 
     void ClearGameBoard();
-    int CanUsePlayerSidedeckCard(int nIndex);
-    int UsePlayerSidedeckCard(int nIndex);
+    BOOL CanUsePlayerSidedeckCard(int nIndex);
+    BOOL UsePlayerSidedeckCard(int nIndex);
 #ifdef _XBOX
     CPazaakCard GetPlayerSidedeckCard(int nIndex);
 #endif
     int DetermineWinner();
     int FindPotentialSidecardTotal(CPazaakPlayer& cPlayer, int* pnCard,
-                                   int bLowest);
+                                   BOOL bLowest);
     int FindPotentialDoubleTotal(CPazaakPlayer& cPlayer, int nCard);
     int FindPotentialFlipTotal(CPazaakPlayer& cPlayer, int nCard);
     int FindPotentialChangeTotal(CPazaakPlayer& cPlayer, int nCard, int& bFlipped,
-                                 int bLowest);
+                                 BOOL bLowest);
     EAIState PlayAITurn(CPazaakPlayer& cSelf, CPazaakPlayer& cOpponent,
                         EAIState eState);
 

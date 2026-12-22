@@ -10,8 +10,8 @@ CSWCAnimBaseVisualEffect::~CSWCAnimBaseVisualEffect()
     UnloadModel();
 }
 // PC 0x00756A80 GOG 0x00756890 Xbox 0x00131F80
-int CSWCAnimBaseVisualEffect::LoadModel(const CResRef& sResRef,
-                                        unsigned char nType)
+BOOL CSWCAnimBaseVisualEffect::LoadModel(const CResRef& sResRef,
+                                         unsigned char nType)
 {
     char szModel[20];
 
@@ -19,13 +19,13 @@ int CSWCAnimBaseVisualEffect::LoadModel(const CResRef& sResRef,
     m_pModel = static_cast<Gob*>(NewCAurObject(szModel, "visualeffect", 0, 0));
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     m_resLoadedModel = sResRef;
-    m_bPaletteReplaced = 0;
+    m_bPaletteReplaced = FALSE;
     m_pModel->DisableFog();
-    return 1;
+    return TRUE;
 }
 // PC 0x00756AF0 GOG 0x00756900 Xbox 0x00132010
 CExoString CSWCAnimBaseVisualEffect::GetAnimationName(unsigned short nAnimation)
@@ -45,24 +45,24 @@ CExoString CSWCAnimBaseVisualEffect::GetAnimationName(unsigned short nAnimation)
     }
 }
 // PC 0x00756B90 GOG 0x007569A0 Xbox 0x001320A0
-int CSWCAnimBaseVisualEffect::SetAnimationInternal(CAurObject* pObject,
-                                                   unsigned short nAnimation,
-                                                   float fSpeed, int nFlags,
-                                                   float fBlend)
+BOOL CSWCAnimBaseVisualEffect::SetAnimationInternal(CAurObject* pObject,
+                                                    unsigned short nAnimation,
+                                                    float fSpeed, int nFlags,
+                                                    float fBlend)
 {
     CExoString sAnimation;
 
     if (pObject == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     sAnimation = GetAnimationName(nAnimation);
     if (static_cast<Gob*>(pObject)->PlayAnimation(sAnimation.CStr(), fSpeed,
                                                   nFlags, fBlend) == 0)
     {
-        return 0;
+        return FALSE;
     }
 
-    return 1;
+    return TRUE;
 }

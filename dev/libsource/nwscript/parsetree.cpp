@@ -41,9 +41,9 @@ void CScriptCompilerInternal::PushSRStack(int nState, int nRule, int nTerm,
 }
 
 // Dead code: not in the PC executable
-int CScriptCompilerInternal::PopSRStack(int* pnState, int* pnRule, int* pnTerm,
-                                        CScriptParseTreeNode** ppCurrentTree,
-                                        CScriptParseTreeNode** ppReturnTree)
+BOOL CScriptCompilerInternal::PopSRStack(int* pnState, int* pnRule, int* pnTerm,
+                                         CScriptParseTreeNode** ppCurrentTree,
+                                         CScriptParseTreeNode** ppReturnTree)
 {
     if (m_nSRStackStates < 0)
     {

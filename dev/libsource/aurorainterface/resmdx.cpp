@@ -2,10 +2,10 @@
 // PC 0x00784660 GOG 0x00784410 Xbox 0x00331960
 CResMDX::CResMDX()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nMDXSize = 0;
     m_pMDXData = 0;
-    m_bAllocPrefix = 1;
+    m_bAllocPrefix = TRUE;
 }
 // PC 0x00784690 GOG 0x00784440
 CResMDX::~CResMDX()
@@ -23,15 +23,15 @@ unsigned long CResMDX::GetMDXSize()
 }
 
 // Dead code: not in the PC executable
-int CResMDX::IsLoaded()
+BOOL CResMDX::IsLoaded()
 {
     return m_bServiced;
 }
 // PC 0x007845C0 GOG 0x00784460 Xbox 0x00331990
-int CResMDX::OnResourceFreed()
+BOOL CResMDX::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nMDXSize = 0;
     m_pMDXData = 0;
-    return 1;
+    return TRUE;
 }

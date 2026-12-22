@@ -15,7 +15,7 @@ CSWRumbleMotorData::~CSWRumbleMotorData()
     delete m_pfTimes;
 }
 // PC 0x006E9200 GOG 0x006E8EC0 Xbox 0x000A1E30
-float CSWRumbleMotorData::GetMagnitude(float fTime, int bLoop)
+float CSWRumbleMotorData::GetMagnitude(float fTime, BOOL bLoop)
 {
     if (!m_pfTimes || !m_pfMagnitudes)
     {
@@ -34,13 +34,13 @@ float CSWRumbleMotorData::GetMagnitude(float fTime, int bLoop)
         return 0.0f;
     }
 
-    int bFound = 0;
+    BOOL bFound = FALSE;
     for (int nSample = m_nCurrentSamplePoint;
          nSample < m_nNumSamplePoints - 1 && !bFound; ++nSample)
     {
         if (fTime >= m_pfTimes[nSample] && fTime < m_pfTimes[nSample + 1])
         {
-            bFound = 1;
+            bFound = TRUE;
             m_nCurrentSamplePoint = nSample;
         }
     }
@@ -49,7 +49,7 @@ float CSWRumbleMotorData::GetMagnitude(float fTime, int bLoop)
     {
         if (fTime >= m_pfTimes[nSample] && fTime < m_pfTimes[nSample + 1])
         {
-            bFound = 1;
+            bFound = TRUE;
             m_nCurrentSamplePoint = nSample;
         }
     }
@@ -70,16 +70,16 @@ float CSWRumbleMotorData::GetMagnitude(float fTime, int bLoop)
 // Dead code: not in the PC executable
 CSWRumblePattern::CSWRumblePattern()  // Xbox 0x000A1F40
 {
-    m_bLoop = 0;
+    m_bLoop = FALSE;
 }
 // PC 0x006E9320 GOG 0x006E8FE0 Xbox 0x000A2190
-int CSWRumblePattern::GetMagnitudes(float fTime, float& fLeftMagnitude,
-                                    float& fRightMagnitude)
+BOOL CSWRumblePattern::GetMagnitudes(float fTime, float& fLeftMagnitude,
+                                     float& fRightMagnitude)
 {
     fLeftMagnitude = m_LeftMotor.GetMagnitude(fTime, m_bLoop);
     fRightMagnitude = m_RightMotor.GetMagnitude(fTime, m_bLoop);
 
-    if (m_bLoop == 0)
+    if (m_bLoop == FALSE)
     {
         if (!(fTime < m_LeftMotor.GetSampleTime(
                           m_LeftMotor.m_nNumSamplePoints - 1)))
@@ -87,12 +87,12 @@ int CSWRumblePattern::GetMagnitudes(float fTime, float& fLeftMagnitude,
             if (!(fTime < m_RightMotor.GetSampleTime(
                               m_RightMotor.m_nNumSamplePoints - 1)))
             {
-                return 0;
+                return FALSE;
             }
         }
     }
 
-    return 1;
+    return TRUE;
 }
 
 #ifdef _XBOX

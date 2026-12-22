@@ -208,9 +208,9 @@ void CSWGuiNameChargen::OnPanelAdded()
 }
 #endif
 // PC 0x0076C580 GOG 0x0076C3A0 Xbox 0x00146B70
-void CSWGuiNameChargen::HandleInputEvent(int nEvent, int bPressed)
+void CSWGuiNameChargen::HandleInputEvent(int nEvent, BOOL bPressed)
 {
-    if (bPressed != 0)
+    if (bPressed != FALSE)
     {
         switch (nEvent)
         {
@@ -422,7 +422,7 @@ void CSWGuiNameChargen::OnExitBackspace(CSWGuiControl* pControl)  // Xbox 0x0014
     }
 }
 
-void CSWGuiNameChargen::SetInternational(int bInternational)  // Xbox 0x001469B0
+void CSWGuiNameChargen::SetInternational(BOOL bInternational)  // Xbox 0x001469B0
 {
     if (m_aIntButtons[0].m_bEnabled == bInternational)
     {

@@ -29,7 +29,7 @@ public:
     unsigned long m_nMinShowTime;
     int m_nStrRef;
     CSWGuiLabel m_lblDemoText;
-    int m_bShowing;
+    BOOL m_bShowing;
 };
 
 #endif

@@ -15,7 +15,7 @@ public:
     CSWGuiPartySelectionButton();
     virtual ~CSWGuiPartySelectionButton();
 
-    void SetSelected(int bSelected);
+    void SetSelected(BOOL bSelected);
     int GetSelected();
 
     void SetPartyData(void* pData)
@@ -23,7 +23,7 @@ public:
         m_nIndex = (int)pData;
     }
 
-    int m_bPartySelected;
+    BOOL m_bPartySelected;
 };
 #endif
 
@@ -42,7 +42,7 @@ public:
     unsigned long m_bForced : 1;
     int m_nPartyIndex;
     int m_nNPC;
-    int m_bHidden;
+    BOOL m_bHidden;
 };
 
 class CSWGuiPartySelection : public CSWGuiPanel
@@ -99,16 +99,16 @@ public:
         LABEL_BEVEL_M = 6
     };
 
-    virtual void HandleInputEvent(int nEvent, int bPressed);
+    virtual void HandleInputEvent(int nEvent, BOOL bPressed);
     virtual void OnPanelAdded();
     virtual void OnPanelRemoved();
 
     void SetForcedNPC(int nFirstNPC, int nSecondNPC);
     void UpdateCount();
     void UpdateVisibleCharacters();
-    void AcceptParty(int bCancelled);
+    void AcceptParty(BOOL bCancelled);
     void ConfirmPartySelection(CSWGuiControl* pControl);
-    void SetAddRemoveLabel(int bAdd);
+    void SetAddRemoveLabel(BOOL bAdd);
     void OnToggled(CSWGuiControl* pControl);
     void OnDone(CSWGuiControl* pControl);
     void OnEnter(CSWGuiControl* pControl);
@@ -121,9 +121,9 @@ public:
 
     int m_nInputClass;
     int m_nSelectedCount;
-    int m_bForcedNPC;
-    int m_bPlaySound;
-    int m_bAllowCancel;
+    BOOL m_bForcedNPC;
+    BOOL m_bPlaySound;
+    BOOL m_bAllowCancel;
     CExoString m_sRunScript;
     CSWGuiPartySelectionData m_aPartyMembers[12];
     CSWGuiLabel m_lblCount;
@@ -143,17 +143,17 @@ public:
     Vector m_vLabelColor2;
     CSWGuiLabel m_lblStart;
     CSWGuiLabel m_lblExit;
-    int m_bCanChangeParty;
+    BOOL m_bCanChangeParty;
     unsigned long m_nCannotChangeStrRef;
-    int m_bPartyAccepted;
-    int m_bSwitchingPanel;
+    BOOL m_bPartyAccepted;
+    BOOL m_bSwitchingPanel;
 #else
     CSWGuiButton m_btnBack;
     CSWGuiButton m_btnAccept;
     CSWGuiPartySelectionData* m_pSelectedData;
     CSWGuiLabel m_alblBar[5];
     CSWGuiLabel m_lblNameBack;
-    int m_bCanChangeParty;
+    BOOL m_bCanChangeParty;
     unsigned long m_nCannotChangeStrRef;
 #endif
 };

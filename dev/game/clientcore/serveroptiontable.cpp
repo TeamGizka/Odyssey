@@ -149,7 +149,7 @@ CServerInfo::CServerInfo()
     m_nServerMode = 0;
     m_nMinLevel = 1;
     m_nMaxLevel = 50;
-    m_bPauseAndPlay = 1;
+    m_bPauseAndPlay = TRUE;
     m_nPVP = 1;
     m_bPartyPicking = 0;
     m_bConversationMultiPlayer = 0;

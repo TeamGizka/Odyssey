@@ -179,13 +179,13 @@ int CClientMsgSysAdmin::GetTokenPair(unsigned char* pData, unsigned long nSize,
     return 0;
 }
 // PC 0x006CAD10 GOG 0x006CAA10 Xbox 0x0006F840
-int CClientMsgSysAdmin::SendSysAdminToServerMessage(const CExoString& sMessage)
+BOOL CClientMsgSysAdmin::SendSysAdminToServerMessage(const CExoString& sMessage)
 {
     unsigned long nLength = sMessage.GetLength() + 1;
     unsigned char* pData = new unsigned char[nLength];
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
     pData[0] = 's';
     memcpy(pData + 1, sMessage.CStr(), sMessage.GetLength());
@@ -193,13 +193,13 @@ int CClientMsgSysAdmin::SendSysAdminToServerMessage(const CExoString& sMessage)
         CNetLayer::PLAYERID_SERVER, pData, nLength, 0);
 }
 // PC 0x006CADB0 GOG 0x006CAAB0 Xbox 0x0006F8E0
-int CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
-                                                      unsigned long nSize)
+BOOL CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
+                                                       unsigned long nSize)
 {
     CExoString sMessage;
     if (pData[0] != 'S')
     {
-        return 0;
+        return FALSE;
     }
     unsigned char* pMessage = pData + 1;
     unsigned long nMessageSize = nSize - 1;
@@ -220,7 +220,7 @@ int CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
                 g_pAppManager->GetClientExoApp()->GetServerInfo()
                     ->m_nDataChangedFlags |= CServerInfo::DATA_CHANGED_SERVER_MODE;
                 printf(":: Server mode: Idle.\n");
-                return 1;
+                return TRUE;
             }
             if (sName == CMessageServerAdmin_ServerStatus_ModuleLoaded)
             {
@@ -229,7 +229,7 @@ int CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
                     ->m_nDataChangedFlags |= CServerInfo::DATA_CHANGED_SERVER_MODE;
                 printf(":: Server mode: Module Loaded.\n");
                 g_pAppManager->GetClientExoApp()->GetServerInfo()->m_sModuleName = sValue;
-                return 1;
+                return TRUE;
             }
             if (sName == CMessageServerAdmin_ServerStatus_ModuleRunning)
             {
@@ -238,7 +238,7 @@ int CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
                     ->m_nDataChangedFlags |= CServerInfo::DATA_CHANGED_SERVER_MODE;
                 printf(":: Server mode: Module Running.\n");
                 g_pAppManager->GetClientExoApp()->GetServerInfo()->m_sModuleName = sValue;
-                return 1;
+                return TRUE;
             }
             if (sName == CMessageServerAdmin_ServerStatus_ModuleList)
             {
@@ -248,11 +248,11 @@ int CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
                 printf(":: Server module list: ");
                 printf(g_pAppManager->GetClientExoApp()->GetServerInfo()->m_sModuleList.CStr());
                 printf("\n");
-                return 1;
+                return TRUE;
             }
             if (sName == "GetBannedList")
             {
-                return 1;
+                return TRUE;
             }
             if (sName == CMessageServerAdmin_ServerStatus_CharactervaultList)
             {
@@ -261,7 +261,7 @@ int CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
                     ->m_nDataChangedFlags |= CServerInfo::DATA_CHANGED_VAULT_LIST;
                 printf(":: Server character vault list: %s.\n",
                        g_pAppManager->GetClientExoApp()->GetServerInfo()->m_sVaultList.CStr());
-                return 1;
+                return TRUE;
             }
             if (sName == CMessageServerAdmin_ServerStatus_PlayerList)
             {
@@ -270,7 +270,7 @@ int CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
                     ->m_nDataChangedFlags |= CServerInfo::DATA_CHANGED_PLAYER_LIST;
                 printf(":: Server player list ::\n%s\n",
                        g_pAppManager->GetClientExoApp()->GetServerInfo()->m_sPlayerList.CStr());
-                return 1;
+                return TRUE;
             }
         }
         if (sName == CMessageServerAdmin_ServerStatus_ModuleLoaded)
@@ -282,7 +282,7 @@ int CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
             sReply.Format("%s.%s", CMessageServerAdmin_Module,
                           CMessageServerAdmin_Module_Run);
             SendSysAdminToServerMessage(sReply);
-            return 1;
+            return TRUE;
         }
     }
 
@@ -294,10 +294,10 @@ int CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
             ->m_nDataChangedFlags |= CServerInfo::DATA_CHANGED_SAVEGAME_LIST;
         printf(":: Module savegame list: %s.\n",
                g_pAppManager->GetClientExoApp()->GetServerInfo()->m_sSavegameList.CStr());
-        return 1;
+        return TRUE;
     }
 
-    int bResult = 0;
+    BOOL bResult = FALSE;
     CServerInfo* pServerInfo = g_pAppManager->GetClientExoApp()->GetServerInfo();
     while (nTokens == 3)
     {
@@ -320,7 +320,7 @@ int CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
             *pOption->pnValue = atoi(sValue.CStr());
             break;
         }
-        bResult = 1;
+        bResult = TRUE;
 
         int nEnd = 0;
         while (sValue[nEnd] != '\0' && sValue[nEnd] != '\n')
@@ -341,7 +341,7 @@ int CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
 }
 
 // Dead code: not in the PC executable
-int CClientMsgSysAdmin::SendSysAdminToServerBootPlayer(unsigned long nPlayerId)
+BOOL CClientMsgSysAdmin::SendSysAdminToServerBootPlayer(unsigned long nPlayerId)
 {
     CExoString sMessage;
     sMessage.Format("%s.%s. %08i", CMessageServerAdmin_Control,

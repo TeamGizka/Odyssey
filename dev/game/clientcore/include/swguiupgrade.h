@@ -134,7 +134,7 @@ public:
     int m_nReserved;
 #endif
     virtual void OnPanelRemoved();
-    void ShowItems(int);
+    void ShowItems(BOOL);
     void SetDescription(CExoString const&);
     virtual void Draw(float);
     void GetArmorModelAndTextureResRef(int, int, int, CExoString&, CExoString&);
@@ -149,7 +149,7 @@ public:
     virtual void OnPanelAdded();
     void OnControlEntered(CSWGuiControl*);
     void OnUpgradeSelected(CSWGuiControl*);
-    CSWUpgradeItemEntry* CreateItemEntry(unsigned long, int, int bDisabled);
+    CSWUpgradeItemEntry* CreateItemEntry(unsigned long, int, BOOL bDisabled);
     void InsertUpgrade(CSWSItem*, int);
     void VerifyUpgrade(CSWGuiControl*);
     void OnAssemble(CSWGuiControl*);
@@ -280,7 +280,7 @@ public:
     unsigned long m_bSecondWeaponSet : 1;
     unsigned long m_oidOtherWeapon;
 
-    int m_bExitAfterUpgrade;
+    BOOL m_bExitAfterUpgrade;
     unsigned long m_nPresetItemCount;
 
     CSWSItem* m_pPresetItem;
@@ -337,13 +337,13 @@ public:
 #ifndef _XBOX
     CSWGuiControl* m_pSelectedType;
 #endif
-    int m_bDisableItemCreation;
-    int m_bDisableUpgrade;
+    BOOL m_bDisableItemCreation;
+    BOOL m_bDisableUpgrade;
     CExoString m_sOverride2DA;
     void SetItem(unsigned long oidItem) { m_oidItem = oidItem; }
     void SetCharacter(unsigned long oidCharacter) { m_oidCharacter = oidCharacter; }
-    void SetDisableItemCreation(int bDisableItemCreation) { m_bDisableItemCreation = bDisableItemCreation; }
-    void SetDisableUpgrade(int bDisableUpgrade) { m_bDisableUpgrade = bDisableUpgrade; }
+    void SetDisableItemCreation(BOOL bDisableItemCreation) { m_bDisableItemCreation = bDisableItemCreation; }
+    void SetDisableUpgrade(BOOL bDisableUpgrade) { m_bDisableUpgrade = bDisableUpgrade; }
     // PC 0x0067CB20 GOG 0x0067C8F0 Xbox 0x00055140
     void SetOverride2DA(CExoString sOverride2DA)
     {
@@ -449,10 +449,10 @@ public:
     unsigned long m_nStoreId;
     unsigned long m_nCreatureId;
     float m_fRepairFactor;
-    int m_bAlternateList;
+    BOOL m_bAlternateList;
     CSWSStore* m_pStore;
     int m_nCreateFilter;
-    int m_bBuyMode;
+    BOOL m_bBuyMode;
     int m_nBreakdownFilter;
     CSWGuiUpgradeSelection* m_pUpgradeSelection;
     CExoString m_sCreateTable;
@@ -581,11 +581,11 @@ public:
     unsigned long m_nStoreId;
     unsigned long m_nCreatureId;
     float m_fRepairFactor;
-    int m_bAlternateList;
+    BOOL m_bAlternateList;
     unsigned long m_oidCreature;
     CSWSStore* m_pStore;
     int m_nCreateFilter;
-    int m_bBuyMode;
+    BOOL m_bBuyMode;
     int m_nBreakdownFilter;
 
     void PopulateStore();
@@ -642,7 +642,7 @@ public:
     CSWGuiBorder m_cIconHilite;
     CSWGuiBorder m_cIcon;
     CSWGuiText m_cCountText;
-    virtual void Initialize(CSWGuiText&, CSWGuiBorder&, CSWGuiBorder&, int, int);
+    virtual void Initialize(CSWGuiText&, CSWGuiBorder&, CSWGuiBorder&, int, BOOL);
     virtual void Initialize(const CSWGuiExtent&, CSWGuiButton*)  // PC 0x006049D0 GOG 0x006049B0 Xbox 0x000FFC10
     {
         EXOXBOXASSERT(0);

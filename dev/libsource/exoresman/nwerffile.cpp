@@ -12,11 +12,11 @@
 
 
 // Dead code: not in the PC executable
-int CERFRes::Read(CExoFile& file)
+BOOL CERFRes::Read(CExoFile& file)
 {
     file.Read(this, 4, 1);
     file.Read(&m_nSize, 4, 1);
-    return 1;
+    return TRUE;
 }
 // PC 0x0062AFA0 GOG 0x0062AE70 Xbox 0x0015D720
 void CERFFile::ExportFilesFromERF(const CExoString& sFileName,
@@ -195,7 +195,7 @@ int CERFFile::ReadHeaderVariance(const CExoString& sFileName)  // PC 0x0062A3E0 
 }
 #endif
 // PC 0x0062A5C0 GOG 0x0062A490 Xbox 0x0015CE10
-int CERFFile::WriteStringTable()
+BOOL CERFFile::WriteStringTable()
 {
     CExoFile* pFile = m_pFile;
 
@@ -226,13 +226,13 @@ int CERFFile::WriteStringTable()
         m_nKeyListPos = nEnd;
         m_pFile->Write(&nEnd, 4, 1);
         m_pFile->SeekEnd();
-        return 1;
+        return TRUE;
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x0062B320 GOG 0x0062B1F0 Xbox 0x0015D920
-int CERFFile::Reset()
+BOOL CERFFile::Reset()
 {
     memset(this, 0, 160);
 
@@ -266,7 +266,7 @@ int CERFFile::Reset()
         }
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0062B400 GOG 0x0062B2D0 Xbox 0x0015DAF0
 CERFFile::~CERFFile()
@@ -275,12 +275,12 @@ CERFFile::~CERFFile()
 }
 
 // Dead code: not in the PC executable
-int CERFString::Write(CExoFile& file)
+BOOL CERFString::Write(CExoFile& file)
 {
     file.Write(this, 4, 1);
     file.Write(&m_nLength, 4, 1);
     file.Write(m_pText, m_nLength, 1);
-    return 1;
+    return TRUE;
 }
 // PC 0x0062A730 GOG 0x0062A600
 inline CERFKey::~CERFKey()
@@ -296,12 +296,12 @@ inline CERFKey::~CERFKey()
 }
 
 // Dead code: not in the PC executable
-int CERFKey::Reset()
+BOOL CERFKey::Reset()
 {
     m_nResId = 0;
     m_nResType = -1;
     memset(m_sResRef, 0, 16);
-    return 1;
+    return TRUE;
 }
 // PC 0x0062A750 GOG 0x0062A620
 inline CERFRes::~CERFRes()
@@ -323,7 +323,7 @@ inline CERFRes::~CERFRes()
 }
 
 // Dead code: not in the PC executable
-int CERFRes::Reset()
+BOOL CERFRes::Reset()
 {
     if (m_pData != NULL)
     {
@@ -333,7 +333,7 @@ int CERFRes::Reset()
 
     m_nOffset = 0;
     m_nSize = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x0062A7F0 GOG 0x0062A6C0 Xbox 0x0015D000
 CERFFile::CERFFile()
@@ -344,7 +344,7 @@ CERFFile::CERFFile()
     m_nCurEntry = 0;
 }
 // PC 0x0062A880 GOG 0x0062A750 Xbox 0x0015D090
-int CERFFile::SetNumEntries(unsigned long nEntries)
+BOOL CERFFile::SetNumEntries(unsigned long nEntries)
 {
     CERFKey key;
     unsigned long nFiller;
@@ -374,7 +374,7 @@ int CERFFile::SetNumEntries(unsigned long nEntries)
             m_pFile->Write(&nFiller, 4, 1);
         }
 
-        return 1;
+        return TRUE;
     }
 
     if (NWERFFILE_DEBUG)
@@ -382,10 +382,10 @@ int CERFFile::SetNumEntries(unsigned long nEntries)
         CERFRes* pRes = NULL;
         pRes->CopyToFile(m_pFile, m_pFile, NULL);
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0062A9F0 GOG 0x0062A8C0 Xbox 0x0015D1D0
-int CERFFile::WriteResource(const CExoString& sFileName, void* hSignature)
+BOOL CERFFile::WriteResource(const CExoString& sFileName, void* hSignature)
 {
     if (NWERFFILE_DEBUG)
     {
@@ -448,10 +448,10 @@ int CERFFile::WriteResource(const CExoString& sFileName, void* hSignature)
         key.Write(*m_pFile);
         m_pFile->SeekEnd();
         m_nCurEntry++;
-        return 1;
+        return TRUE;
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00629E70 GOG 0x00629D40 Xbox 0x0015C6F0
 void CERFFile::SetVersion(char* sVersion)
@@ -461,7 +461,7 @@ void CERFFile::SetVersion(char* sVersion)
 }
 
 // Dead code: not in the PC executable
-int CERFFile::AddResource(CExoString& sFileName)
+BOOL CERFFile::AddResource(CExoString& sFileName)
 {
     CExoString sExtension;
     CExoString sName;
@@ -491,14 +491,14 @@ int CERFFile::AddResource(CExoString& sFileName)
         m_lstResources.AddTail(pRes);
         m_nEntryCount++;
         delete pFile;
-        return 1;
+        return TRUE;
     }
 
-    return 0;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
-int CERFFile::AddResource(char* sResRef, unsigned short nResType, CRes* pRes)
+BOOL CERFFile::AddResource(char* sResRef, unsigned short nResType, CRes* pRes)
 {
     CERFKey* pKey = new CERFKey;
     CERFRes* pERFRes = new CERFRes;
@@ -514,13 +514,13 @@ int CERFFile::AddResource(char* sResRef, unsigned short nResType, CRes* pRes)
     m_lstKeys.AddTail(pKey);
     m_lstResources.AddTail(pERFRes);
     m_nEntryCount++;
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
-int CERFFile::RemoveResource(CExoString& sResRef, unsigned short nResType)
+BOOL CERFFile::RemoveResource(CExoString& sResRef, unsigned short nResType)
 {
-    int bRemoved = 0;
+    int bRemoved = FALSE;
     CExoLinkedListNode* pPos = m_lstKeys.GetHeadPos();
 
     while (pPos != NULL)
@@ -536,7 +536,7 @@ int CERFFile::RemoveResource(CExoString& sResRef, unsigned short nResType)
             m_lstKeys.Remove(pPos);
             m_lstResources.Remove(pPos);
             m_nEntryCount--;
-            bRemoved = 1;
+            bRemoved = TRUE;
             break;
         }
 
@@ -547,13 +547,13 @@ int CERFFile::RemoveResource(CExoString& sResRef, unsigned short nResType)
 }
 
 // Dead code: not in the PC executable
-int CERFFile::RemoveResource(CERFRes* pRes)
+BOOL CERFFile::RemoveResource(CERFRes* pRes)
 {
-    return 0;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
-int CERFFile::AddString(CERFString* pString)
+BOOL CERFFile::AddString(CERFString* pString)
 {
     CERFString* pNewString = new CERFString;
     pNewString->m_nLanguageId = pString->m_nLanguageId;
@@ -561,14 +561,14 @@ int CERFFile::AddString(CERFString* pString)
     CExoString sText = pString->GetText();
     pNewString->SetText(sText);
     m_lstStrings.AddTail(pNewString);
-    return 1;
+    return TRUE;
 }
 // PC 0x00629E90 GOG 0x00629D60
 #ifdef _XBOX
 
 int CERFFile::Read(const CExoString& sFileName, void* pSignature)  // Xbox 0x0015C710
 #else
-int CERFFile::Read(const CExoString& sFileName)
+BOOL CERFFile::Read(const CExoString& sFileName)
 #endif
 {
     CExoFile file(sFileName, 2057, "rb");
@@ -604,16 +604,16 @@ int CERFFile::Read(const CExoString& sFileName)
 #endif
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0062A000 GOG 0x00629ED0 Xbox 0x0015C880
-int CERFFile::Create(CExoString& sFileName)
+BOOL CERFFile::Create(CExoString& sFileName)
 {
     m_pFile = new CExoFile(sFileName, RESTYPE_SAV, "wb");
     return m_pFile->FileOpened() != 0;
 }
 // PC 0x0062A0C0 GOG 0x00629F90 Xbox 0x0015C900
-int CERFFile::WriteHeader()
+BOOL CERFFile::WriteHeader()
 {
     if (m_pFile != NULL)
     {
@@ -627,24 +627,24 @@ int CERFFile::WriteHeader()
         }
 
         m_pFile->Write(this, 160, 1);
-        return 1;
+        return TRUE;
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x0062A120 GOG 0x00629FF0 Xbox 0x0015C960
-int CERFFile::Finish()
+BOOL CERFFile::Finish()
 {
     m_pFile->Flush();
     delete m_pFile;
     m_pFile = NULL;
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
-int CERFFile::Write(CExoString& sFileName)
+BOOL CERFFile::Write(CExoString& sFileName)
 {
-    int bResult = 0;
+    int bResult = FALSE;
     CExoFile file(sFileName, 2057, "wb");
 
     if (file.FileOpened())
@@ -708,7 +708,7 @@ int CERFFile::Write(CExoString& sFileName)
             nValue += 8;
         }
 
-        bResult = 1;
+        bResult = TRUE;
     }
 
     return bResult;
@@ -736,10 +736,10 @@ void CERFFile::RecalculateOffsets()
 }
 
 // Dead code: not in the PC executable
-int CERFFile::ReadModuleDescription(const CExoString& sFileName,
-                                    unsigned short nLanguage,
-                                    unsigned long* pnStrRef,
-                                    CExoString* psDescription)
+BOOL CERFFile::ReadModuleDescription(const CExoString& sFileName,
+                                     unsigned short nLanguage,
+                                     unsigned long* pnStrRef,
+                                     CExoString* psDescription)
 {
     CExoFile* pFile = new CExoFile(sFileName, RESTYPE_MOD, "rb");
 
@@ -747,7 +747,7 @@ int CERFFile::ReadModuleDescription(const CExoString& sFileName,
     {
         *pnStrRef = STRREF_ERF_MODULE_NOT_FOUND;
         delete pFile;
-        return 0;
+        return FALSE;
     }
 
     unsigned long aHeader[40];
@@ -757,7 +757,7 @@ int CERFFile::ReadModuleDescription(const CExoString& sFileName,
     {
         *pnStrRef = aHeader[10];
         delete pFile;
-        return 1;
+        return TRUE;
     }
 
     *pnStrRef = 0xFFFFFFFF;
@@ -767,7 +767,7 @@ int CERFFile::ReadModuleDescription(const CExoString& sFileName,
     {
         *pnStrRef = STRREF_ERF_NO_DESCRIPTION;
         delete pFile;
-        return 1;
+        return TRUE;
     }
 
     CERFString* pStrings = new CERFString[nLanguageCount];
@@ -790,7 +790,7 @@ int CERFFile::ReadModuleDescription(const CExoString& sFileName,
         psDescription->Format("%s", pStrings[0].GetText().CStr());
         delete pFile;
         delete[] pStrings;
-        return 1;
+        return TRUE;
     }
 
     for (int j = 0; j < nLanguageCount; j++)
@@ -800,7 +800,7 @@ int CERFFile::ReadModuleDescription(const CExoString& sFileName,
             psDescription->Format("%s", pStrings[j].GetText().CStr());
             delete pFile;
             delete[] pStrings;
-            return 1;
+            return TRUE;
         }
     }
 
@@ -811,25 +811,25 @@ int CERFFile::ReadModuleDescription(const CExoString& sFileName,
             psDescription->Format("%s", pStrings[k].GetText().CStr());
             delete pFile;
             delete[] pStrings;
-            return 1;
+            return TRUE;
         }
     }
 
     psDescription->Format("%s", pStrings[0].GetText().CStr());
     delete pFile;
     delete[] pStrings;
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
-int CERFKey::Read(CExoFile& file)  // Xbox 0x0015C9F0
+BOOL CERFKey::Read(CExoFile& file)  // Xbox 0x0015C9F0
 {
     EXOXBOXASSERT(file.FileOpened());
     file.Read(this, 16, 1);
     file.Read(&m_nResId, 4, 1);
     file.Read(&m_nResType, 2, 1);
     file.Read(&m_nUnused, 2, 1);
-    return 1;
+    return TRUE;
 }
 // PC 0x0062A160 GOG 0x0062A030 Xbox 0x0015C9A0
 void CERFKey::SetName(CExoString& sName)
@@ -838,14 +838,14 @@ void CERFKey::SetName(CExoString& sName)
     memcpy(m_sResRef, sName.CStr(), sName.GetLength());
 }
 // PC 0x0062A1B0 GOG 0x0062A080 Xbox 0x0015C9F0
-int CERFKey::Write(CExoFile& file)
+BOOL CERFKey::Write(CExoFile& file)
 {
     EXOXBOXASSERT(file.FileOpened());
     file.Write(this, 16, 1);
     file.Write(&m_nResId, 4, 1);
     file.Write(&m_nResType, 2, 1);
     file.Write(&m_nUnused, 2, 1);
-    return 1;
+    return TRUE;
 }
 // PC 0x0062A780 GOG 0x0062A650 Xbox 0x0015CF80
 int CERFRes::CopyToFile(CExoFile* pIn, CExoFile* pOut, void* pBuffer)
@@ -890,8 +890,8 @@ int CERFRes::CopyToFile(CExoFile* pIn, CExoFile* pOut, void* pBuffer)
     return 1;
 }
 // PC 0x0062AD60 GOG 0x0062AC30 Xbox 0x0015D4D0
-int CERFFile::WriteResource(char* sResRef, unsigned short nResType, CRes* pRes,
-                            int bIsGFF, void* hSignature)
+BOOL CERFFile::WriteResource(char* sResRef, unsigned short nResType, CRes* pRes,
+                             BOOL bIsGFF, void* hSignature)
 {
     if (NWERFFILE_DEBUG)
     {
@@ -902,7 +902,7 @@ int CERFFile::WriteResource(char* sResRef, unsigned short nResType, CRes* pRes,
 
     if (m_nCurEntry >= m_nNumEntries || m_pFile == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     CExoString sName(sResRef);
@@ -910,7 +910,7 @@ int CERFFile::WriteResource(char* sResRef, unsigned short nResType, CRes* pRes,
     key.m_nResId = m_nCurEntry;
     key.m_nResType = nResType;
 
-    if (bIsGFF != 0)
+    if (bIsGFF != FALSE)
     {
         unsigned long nOffset = m_pFile->GetOffset();
         CResGFF* pGFF = (CResGFF*)pRes;
@@ -951,10 +951,10 @@ int CERFFile::WriteResource(char* sResRef, unsigned short nResType, CRes* pRes,
     key.Write(*m_pFile);
     m_pFile->SeekEnd();
     m_nCurEntry++;
-    return 1;
+    return TRUE;
 }
 // PC 0x0062A200 GOG 0x0062A0D0 Xbox 0x0015CA50
-int CERFRes::Write(CExoFile& file, unsigned long nTableOffset)
+BOOL CERFRes::Write(CExoFile& file, unsigned long nTableOffset)
 {
     m_nOffset = file.GetOffset();
     file.Write(m_pData, m_nSize, 1);
@@ -962,11 +962,11 @@ int CERFRes::Write(CExoFile& file, unsigned long nTableOffset)
     file.Write(this, 4, 1);
     file.Write(&m_nSize, 4, 1);
     file.SeekEnd();
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
-int CERFString::Reset()
+BOOL CERFString::Reset()
 {
     if (m_pText != NULL)
     {
@@ -976,7 +976,7 @@ int CERFString::Reset()
 
     m_nLanguageId = 0;
     m_nLength = 0;
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -1007,7 +1007,7 @@ int CERFString::SetText(CExoString& sText)
     return nLength;
 }
 // PC 0x0062A2D0 GOG 0x0062A1A0
-int CERFString::Read(CExoFile& file)
+BOOL CERFString::Read(CExoFile& file)
 {
     CExoString sText;
 
@@ -1015,5 +1015,5 @@ int CERFString::Read(CExoFile& file)
     file.Read(&m_nLength, 4, 1);
     file.Read(sText, m_nLength);
     SetText(sText);
-    return 1;
+    return TRUE;
 }

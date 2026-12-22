@@ -17,7 +17,7 @@ unsigned char* CAuroraCompressedTexture::GetCompressedTextureDataPtr()
     return 0;
 }
 // PC 0x00783BF0 GOG 0x007839F0 Xbox 0x00330FC0
-int CAuroraCompressedTexture::GetCompressedTextureAttrib(
+BOOL CAuroraCompressedTexture::GetCompressedTextureAttrib(
     unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnBpp,
     unsigned long* pnSize, float* pfAlpha)
 {
@@ -27,7 +27,7 @@ int CAuroraCompressedTexture::GetCompressedTextureAttrib(
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 
@@ -93,7 +93,7 @@ unsigned char* CAuroraCompressedTexture::GetPtrToResHelperInfo()
     return (GetCompressedTextureDataPtr() - 26);
 }
 // PC 0x00783EE0 GOG 0x00783CE0 Xbox 0x00331280
-CAuroraCompressedTexture::CAuroraCompressedTexture(CResRef cResRef, int bRequest)
+CAuroraCompressedTexture::CAuroraCompressedTexture(CResRef cResRef, BOOL bRequest)
 {
     SetResRef(cResRef, bRequest);
 }

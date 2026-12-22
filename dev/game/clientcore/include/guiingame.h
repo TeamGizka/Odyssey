@@ -140,7 +140,7 @@ public:
     void ClearMapDisplays();
     int GetTopMenuOverrideCharacter();
     void SetTopMenuOverrideCharacter(int nCharacter);
-    void ShowGameMenuChangeButtons(int bShow);
+    void ShowGameMenuChangeButtons(BOOL bShow);
     void UpdateAbilitiesCharacter();
     void UpdateInventory();
     void ResetTutorialWindowTracker();
@@ -229,46 +229,46 @@ public:
     static Vector STANDARD_BLUE;
     static Vector COLOR_TRANSPARENT;
 
-    int GetCanClick();
+    BOOL GetCanClick();
     void AddFloatyText(unsigned long oidObject, const CExoString& sText,
                       const Vector& vColor, float fDuration);
     int CopyQuickSaveGameToFutureGame(unsigned long nSaveGame,
                                     const CExoString& sSaveName);
-    int UnpackQuickSaveGame(unsigned long nSaveGame,
+    BOOL UnpackQuickSaveGame(unsigned long nSaveGame,
                            const CExoString& sSaveName);
-    int GetCanOrientInDialog(unsigned long oidObject);
-    int GetCanHeadFollowInDialog(unsigned long oidObject);
+    BOOL GetCanOrientInDialog(unsigned long oidObject);
+    BOOL GetCanHeadFollowInDialog(unsigned long oidObject);
     void ClearDialogAnimationData();
     void ClearLastDialogAnimationData();
     int CloseDialog();
 #ifdef _XBOX
-    void ClearDialogReplyText(); void SetGlobalUnpauseableState(int bUnpauseable); void PostDialogConversationText(const CExoString& sConversation); void PostDialogSoundText(const CExoString& sSound);
+    void ClearDialogReplyText(); void SetGlobalUnpauseableState(BOOL bUnpauseable); void PostDialogConversationText(const CExoString& sConversation); void PostDialogSoundText(const CExoString& sSound);
 #endif
     int GetMiniMapVisible();
-    int IsOnDialogNonDependantList(const CExoString& sName);
+    BOOL IsOnDialogNonDependantList(const CExoString& sName);
     void AddToDialogNonDependantList(const CExoString& sName);
     void ClearDialogNonDependantList();
     unsigned char GetInterfaceOffset();
     void HidePowersFeatsSkillsDebugMenu();
-    int Initialize();
+    BOOL Initialize();
     void InitializeGlobal();
     int InitializeShotCamera();
-    Vector GetDialogCameraPosition(int bLookAhead);
+    Vector GetDialogCameraPosition(BOOL bLookAhead);
     unsigned long GetDialogCamera();
     int GetHoldWorldFadeInForDialog()
     {
         return m_bHoldWorldFadeInForDialog;
     }
-    int SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView);
+    BOOL SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView);
     void ShutDownGlobal();
     void ShutDown();
-    int TutorialReasonWillShowWindow(unsigned char nReason);
+    BOOL TutorialReasonWillShowWindow(unsigned char nReason);
 
     enum { TUTORIAL_WINDOW_COUNT = 256 };
     int GetTutorialWindowHasBeenShown(unsigned char nReason);
-    void SetTutorialWindowHasBeenShown(unsigned char nReason, int bShown);
-    int ShowTutorialWindow(unsigned char nReason, unsigned long oidInstigator,
-                           unsigned long oidTarget, unsigned long nActionParam);
+    void SetTutorialWindowHasBeenShown(unsigned char nReason, BOOL bShown);
+    BOOL ShowTutorialWindow(unsigned char nReason, unsigned long oidInstigator,
+                            unsigned long oidTarget, unsigned long nActionParam);
     int SetTutorialReason(unsigned char nReason);
     void SetMainInterfaceTarget(unsigned long oidTarget, int nFlags);
     void StartGlobalFade(int nFade, float fFadeStart, float fFadeLength, const Vector& vColor);
@@ -281,27 +281,27 @@ public:
     int ChangeCharacter();
 #endif
     CExoString GetCameraAnimationName(unsigned short nAnimation);
-    int IsDialogStuntAnimation(unsigned short nAnimation);
-    int IsLoopingDialogStuntAnimation(unsigned short nAnimation);
-    int IsFireForgetDialogStuntAnimation(unsigned short nAnimation);
-    int IsFireForgetDialogAnimation(unsigned short nAnimation);
+    BOOL IsDialogStuntAnimation(unsigned short nAnimation);
+    BOOL IsLoopingDialogStuntAnimation(unsigned short nAnimation);
+    BOOL IsFireForgetDialogStuntAnimation(unsigned short nAnimation);
+    BOOL IsFireForgetDialogAnimation(unsigned short nAnimation);
     int IsLoopingDialogAnimation(unsigned short nAnimation);
-    int IsOverlayDialogAnimation(unsigned short nAnimation);
+    BOOL IsOverlayDialogAnimation(unsigned short nAnimation);
     void SetDeferredFOVCallForAnimatedCutscenes(float fFieldOfView);
-    int GetBarkBubbleVisible(int& nTop);
+    BOOL GetBarkBubbleVisible(int& nTop);
     int GetFadeOverridePanelVisible();
-    void ShowPartySelection(const CExoString& sExitScript, int bFromScript,
-                            int nForceNPC1, int nForceNPC2, int bAllowCancel);
+    void ShowPartySelection(const CExoString& sExitScript, BOOL bFromScript,
+                            int nForceNPC1, int nForceNPC2, BOOL bAllowCancel);
     void MarkNoClickEvent(unsigned long nMilliseconds);
     void SuppressStatusSummary(int nNumEntries);
-    int CanPlayDialogAnimations(unsigned long oidObject);
+    BOOL CanPlayDialogAnimations(unsigned long oidObject);
     void GetStatusSummary(CStatusSummary& cSummary);
     void SetStatusSummary(const CStatusSummary& cSummary);
     int GetPendingStatusSummary();
     void ShowStatusSummary();
-    int HideSWInGameGui(int bHide);
+    BOOL HideSWInGameGui(BOOL bHide);
 #ifdef _XBOX
-    int HideSWInGameGui();
+    BOOL HideSWInGameGui();
 #endif
     void NextSWInGameGui();
     void PrevSWInGameGui();
@@ -316,7 +316,7 @@ public:
     void HideChemicalUpgradeScreen();
     void ShowSwoopUpgradeScreen(unsigned long oidItem);
     void HideSwoopUpgradeScreen();
-    void EnableCharacterChangeButtons(int bEnable);
+    void EnableCharacterChangeButtons(BOOL bEnable);
     void DisplayDeathMessage();
     void RemoveDeathMessage(bool bLoading);
     void RemoveGUIPopUps();
@@ -333,14 +333,14 @@ public:
     void ShowExamineBox(unsigned long nStrRef, int nReturnInputClass);
     int SetLevelUpMode(int bMode);
     int InitializeStuntModelData(unsigned long nModels);
-    int LoadStuntModelsForDialog();
+    BOOL LoadStuntModelsForDialog();
     void UnloadStuntModelsForDialog();
     void ShowReplyChosen(unsigned long nReply, unsigned long nReplyCount, const CExoString& sText);
     void SetConversationType(unsigned long nType, unsigned char nComputerType);
     void ClearRepliesData();
     int InitializeRepliesData(unsigned long nReplies);
 
-    int HandleDialogReplies(
+    BOOL HandleDialogReplies(
         unsigned long oidPlayer, unsigned long oidSpeaker,
         unsigned char nComputerType, CExoString* psText,
         unsigned long* pnReplyIndex, unsigned long* poidListener,
@@ -351,19 +351,19 @@ public:
         unsigned long nEntries, unsigned long nReplies,
         unsigned long nReplyContext, unsigned long* pnAnimations,
         unsigned long** ppnAnimationIDs, unsigned short** ppnAnimationFlags,
-        int bEndOfDialog);
+        BOOL bEndOfDialog);
 
-    int HandleDialogEntry(unsigned long nPlayerId, unsigned long oidTarget,
-                          unsigned long oidSpeaker, unsigned long oidListener,
-                          unsigned long oidCamera, unsigned char nGender,
-                          const CExoString& sText, unsigned long nAnimations,
-                          unsigned long* pAnimationObjects,
-                          unsigned short* pAnimations, unsigned long nCameraAngle,
-                          int nCameraId, float fCameraHeight, float fTargetHeight,
-                          unsigned long oidCameraTarget, unsigned short nCameraAnimation,
-                          float fFieldOfView, int nVideoEffect, unsigned char nFadeType,
-                          const Vector& vFadeColor, float fFadeDelay,
-                          float fFadeLength, int bSoundActive);
+    BOOL HandleDialogEntry(unsigned long nPlayerId, unsigned long oidTarget,
+                           unsigned long oidSpeaker, unsigned long oidListener,
+                           unsigned long oidCamera, unsigned char nGender,
+                           const CExoString& sText, unsigned long nAnimations,
+                           unsigned long* pAnimationObjects,
+                           unsigned short* pAnimations, unsigned long nCameraAngle,
+                           int nCameraId, float fCameraHeight, float fTargetHeight,
+                           unsigned long oidCameraTarget, unsigned short nCameraAnimation,
+                           float fFieldOfView, int nVideoEffect, unsigned char nFadeType,
+                           const Vector& vFadeColor, float fFadeDelay,
+                           float fFadeLength, BOOL bSoundActive);
     void SetReplyData(unsigned long nReply, const CExoString& sText,
                       unsigned long nReplyIndex, unsigned long oidListener,
                       unsigned long nCameraAngle, int nCameraId, float fCameraHeight,
@@ -386,8 +386,8 @@ public:
     int IsPauseGUIVisible();
 
     enum { PAUSE_REASON_ACTION_SELECTED = 10 };
-    void SetPaused(int bPaused, unsigned char nReason);
-    void SetJournalDone(int bDone);
+    void SetPaused(BOOL bPaused, unsigned char nReason);
+    void SetJournalDone(BOOL bDone);
 
     int GetJournalDone()
     {
@@ -404,10 +404,10 @@ public:
     }
     CSWGuiMainInterface* GetMainInterface();
 #ifndef _XBOX
-    void SetGlobalUnpauseableState(int bUnpauseable);
+    void SetGlobalUnpauseableState(BOOL bUnpauseable);
 #endif
-    int GetPartyAccessPanelUp(int bAny); int GetCurrentEquipScreenNPC();
-    int GetGlobalFadeActive();
+    int GetPartyAccessPanelUp(BOOL bAny); int GetCurrentEquipScreenNPC();
+    BOOL GetGlobalFadeActive();
     void UpdateStatus(unsigned char nMessage, int nValue); SFeedbackMessage* GetMessageBuffer();
     int GetMessageBufferSize();
 
@@ -442,16 +442,16 @@ public:
     void DialogGuiDoneScroll();
     CExoString DialogNodeSpanningTextParse(const CExoString& sText);
     void StopGlobalFade();
-    int IsGlobalFading();
+    BOOL IsGlobalFading();
     int IsGlobalFadeObscuring();
-    int IsCameraDialog();
+    BOOL IsCameraDialog();
     void ShowDialogMessage();
     void ShowDialogReplies(unsigned long nStartIndex, unsigned long nReplyContext);
     void UnlockDialogParticipantOrientations();
-    void SetDialogFade(int bFadeIn, float fDelay, float fLength, const Vector& vColor);
+    void SetDialogFade(BOOL bFadeIn, float fDelay, float fLength, const Vector& vColor);
     void UpdateShotCamera(unsigned long nShot, int nCamera, float fPitch,
                           float fHeight, unsigned long oidTarget, int nVideoEffect);
-    int IsInDialog(unsigned long oidObject);
+    BOOL IsInDialog(unsigned long oidObject);
     void EndDialogCamera();
 #ifdef _XBOX
 
@@ -464,8 +464,8 @@ public:
 #endif
     void HideAreaTransition();
     Vector GetAreaTranstionPosition();
-    int SetDialogSelection(int nReply, int nReplyCount, int bSelected);
-    int InitializePlaceableCameras(int nCameras);
+    int SetDialogSelection(int nReply, int nReplyCount, BOOL bSelected);
+    BOOL InitializePlaceableCameras(int nCameras);
     void SetPlaceableCamera(int nCamera, int nPlaceableID,
                             const Vector& vPosition,
                             const Quaternion& qOrientation, float fPitch,
@@ -476,7 +476,7 @@ public:
     void UpdateDialog();
     void SetDialogAnimations();
 
-    void HandleDialogSelection(int nReply, int bSelected);
+    void HandleDialogSelection(int nReply, BOOL bSelected);
     void HandleDialogClose(int bClose);
     void HandleInventoryClose(int bClose);
     void UpdateDialogLipSync();
@@ -485,7 +485,7 @@ public:
     void SwitchToSWInGameGui(int nMenu);
     void UpdateMessageGUI(CSWGuiPanel* pPanel);
 
-    void StopBarkBubble(int bFade);
+    void StopBarkBubble(BOOL bFade);
     void PauseBarkBubble();
     void ResumeBarkBubble();
     void UpdateCreatedInGameGUI(int nOldScreen, int nNewScreen);
@@ -495,26 +495,26 @@ public:
     void UpdateControllerPauseState();
     void SetGlobalDialogState(int nState);
     void SetDialogLipSync(unsigned long nSoundId, const CResRef& cSound);
-    int HandleDialogSound(unsigned long oidSpeaker, const CResRef& cSound);
+    BOOL HandleDialogSound(unsigned long oidSpeaker, const CResRef& cSound);
     void LoadCameraModelForDialog(const CResRef& cCameraModel);
     void SetStuntModelData(unsigned long nModel, unsigned long oidObject,
                            const CResRef& cModel);
-    int HandleDialogModels(unsigned long oidPlayer, unsigned long nModels,
-                           unsigned long* pObjectIds, CResRef* pModels,
-                           const CResRef& cCameraModel, const CResRef& cAmbientTrack);
+    BOOL HandleDialogModels(unsigned long oidPlayer, unsigned long nModels,
+                            unsigned long* pObjectIds, CResRef* pModels,
+                            const CResRef& cCameraModel, const CResRef& cAmbientTrack);
     void ShowDialogEntry(const CExoString& sMessage, unsigned long oidOwner,
                          unsigned long nFlags);
     void ResetComputerCameraShot();
     void CleanUpEntryNode();
     void CleanUpReplyNode();
-    int HandleDialogReplyChosen(unsigned long oidSpeaker, unsigned long nReply,
-                                unsigned long nReplyCount, const CExoString& sText,
-                                unsigned long nSound, unsigned char nFlags,
-                                int bSelected);
-    void SetSWGuiStatus(int nStatus, int bActive);
+    BOOL HandleDialogReplyChosen(unsigned long oidSpeaker, unsigned long nReply,
+                                 unsigned long nReplyCount, const CExoString& sText,
+                                 unsigned long nSound, unsigned char nFlags,
+                                 BOOL bSelected);
+    void SetSWGuiStatus(int nStatus, BOOL bActive);
 
-    int m_bInitialized;
-    int m_bPanelsLoaded;
+    BOOL m_bInitialized;
+    BOOL m_bPanelsLoaded;
 
     CSWGuiInGameMenu* m_pInGameMenu;
     CSWGuiPanel* m_apScreenPanels[IN_GAME_SCREEN_COUNT];
@@ -522,7 +522,7 @@ public:
 
     int m_pPartySelection;
 
-    int m_bShowPauseGui;
+    BOOL m_bShowPauseGui;
     CSWGuiManager* m_pGuiManager;
     CSWGuiDialog* m_pDialog;
     CSWGuiDialog* m_pCameraDialog;
@@ -564,20 +564,20 @@ public:
     int m_nDemoScreenState;
     CSWDemoScreen* m_pDemoScreen;
     CStatusSummary* m_pPendingStatusSummary;
-    int m_bDialogEntryShown;
+    BOOL m_bDialogEntryShown;
     int m_nGlobalDialogState;
     unsigned char m_aUnknownB8[0xC0 - 0xB8];
-    int m_bAnimatedCut;
+    BOOL m_bAnimatedCut;
     int m_nDialogCameraType;
     int m_nDialogReply;
     int m_nDialogReplyCount;
-    int m_bDialogReplySelected;
+    BOOL m_bDialogReplySelected;
     int m_nDialogReplySelection;
     unsigned long m_nGlobalUnpauseableState;
-    int m_bControllerPauseActive;
-    int m_bPausedByCombatBeforeControllerPause;
+    BOOL m_bControllerPauseActive;
+    BOOL m_bPausedByCombatBeforeControllerPause;
 
-    int m_bComputerCameraShot;
+    BOOL m_bComputerCameraShot;
     Vector m_vComputerCameraShot;
     float m_fComputerCameraMicRange;
     CGuiInGameMessage* m_pMessageBuffer;
@@ -586,10 +586,10 @@ public:
     unsigned long m_MessageBufferSize;
     unsigned long m_nDialogBufferSize;
     unsigned long m_nCombatBufferSize;
-    int m_bItemCreateMenuAvailable;
+    BOOL m_bItemCreateMenuAvailable;
     int m_LevelUpMode;
 
-    int m_bReplyPending;
+    BOOL m_bReplyPending;
     int m_nReplies;
     CExoString* m_asReplyText;
     unsigned long* m_pnReplyIndex;
@@ -614,9 +614,9 @@ public:
     unsigned long m_oidComputerCameraTarget;
     unsigned short m_nDialogCameraAnimation;
 
-    int m_bDialogCameraAnimationActive;
+    BOOL m_bDialogCameraAnimationActive;
 
-    int m_bDialogSoundQueried;
+    BOOL m_bDialogSoundQueried;
     unsigned long m_oidDialogObject1;
     unsigned long m_oidDialogObject2;
     unsigned long m_oidPreviousDialogObject1;
@@ -638,15 +638,15 @@ public:
     int m_nPlaceableCameras;
     CPlaceableCamera m_aPlaceableCameras[MAX_PLACEABLE_CAMERAS];
 
-    int m_bPendingDialogBark;
+    BOOL m_bPendingDialogBark;
     CExoString m_sPendingDialogBark;
-    int m_bShotCameraInitialized;
-    int m_bAnimatedCameraActive;
-    int m_bAnimatedCameraLoaded;
+    BOOL m_bShotCameraInitialized;
+    BOOL m_bAnimatedCameraActive;
+    BOOL m_bAnimatedCameraLoaded;
     float m_fAnimatedCameraTime;
     int m_nAnimatedCameraFrame;
     int m_nDialogCameraState;
-    int m_bPaused;
+    BOOL m_bPaused;
 
 #ifndef _XBOX
     int m_nPauseState;
@@ -659,20 +659,20 @@ public:
     int m_nDialogSpanningTextRemaining;
     int m_nDialogSpanningTextCount;
     CExoString m_asDialogSpanningText[MAX_DIALOG_SPANNING_TEXT];
-    int m_bHoldWorldFadeInForDialog;
+    BOOL m_bHoldWorldFadeInForDialog;
 #ifdef _XBOX
 
-    int m_bShowDialogDebugText;
+    BOOL m_bShowDialogDebugText;
     int m_nDialogReplyRow;
 #else
     unsigned char m_aUnknownB9C[0xBA4 - 0xB9C];
 #endif
     unsigned long m_oidPostDialogCharacterSwitch;
     unsigned char m_aTutorialWindowsShown[33];
-    int m_bCreditSequenceInProgress;
+    BOOL m_bCreditSequenceInProgress;
     void StartCreditSequence(const Vector& vColor, const CExoString& sMusic);
     int m_nDialogScrollWait;
-    int m_bDialogScrollFinished;
+    BOOL m_bDialogScrollFinished;
 
     float m_fDialogCameraPullBackRange;
     CExoStreamingSoundSource* m_pDialogAmbientTrack;
@@ -689,47 +689,47 @@ public:
     unsigned long m_nNoClickTime;
     unsigned long m_nNoClickDuration;
 
-    int m_bUsePartyCharacterForDialog;
+    BOOL m_bUsePartyCharacterForDialog;
     unsigned long m_nDialogSoundId;
     CResRef m_cDialogSound;
 
     unsigned long m_aDialogParticipants[3];
-    int m_bDeferredFOVCall;
+    BOOL m_bDeferredFOVCall;
     float m_fDeferredFieldOfView;
-    int m_bTransitionScriptRunning;
+    BOOL m_bTransitionScriptRunning;
 #ifdef _XBOX
-    int m_bPlayCreditsMusic;
+    BOOL m_bPlayCreditsMusic;
 
     void SetPlayCreditsMusic(int nValue) { m_bPlayCreditsMusic = nValue; }
 #endif
-    int m_bInputActiveBeforeControllerPause;
+    BOOL m_bInputActiveBeforeControllerPause;
 #ifndef _XBOX
     Vector m_vAreaTransition;
     unsigned long m_oidAreaTransition;
 
-    int m_bCameraRelativeAreaTransition;
-    int m_bDanceDanceMalak;
+    BOOL m_bCameraRelativeAreaTransition;
+    BOOL m_bDanceDanceMalak;
 #endif
-    int m_bFadeUntilScript;
-    int m_bVideoEffectEnabled;
-    int m_bKeepStealthInDialog;
+    BOOL m_bFadeUntilScript;
+    BOOL m_bVideoEffectEnabled;
+    BOOL m_bKeepStealthInDialog;
     CExoArrayList<CExoLocString> m_aItemsReceived;
     CExoArrayList<unsigned short> m_aSortedFeats;
     CExoArrayList<unsigned long> m_aSortedPowers;
     void ShowGalaxyMapGui(int nPlanet);
-    int ShowLevelUpGUI(int bAutomatic);
+    BOOL ShowLevelUpGUI(BOOL bAutomatic);
     void ShowUpgradeScreen(unsigned long oidItem, unsigned long oidCharacter = 0x7f000000,
-                           int bDisableItemCreation = 0, int bDisableUpgrade = 0,
+                           BOOL bDisableItemCreation = FALSE, BOOL bDisableUpgrade = FALSE,
                            CExoString sOverride2DA = "");
     void SetShotFromScript(int nCamera, int nVideoEffect);
     void SetComputerCameraShot(int nCamera, unsigned long oidTarget,
                                int nVideoEffect);
-    void SetLockObjectOrientationInDialog(unsigned long oidObject, int bLock);
-    void SetLockHeadFollowInDialog(unsigned long oidObject, int bLock);
-    int IsAnimationPlayingInDialog();
-    int IsFadingInDialog();
+    void SetLockObjectOrientationInDialog(unsigned long oidObject, BOOL bLock);
+    void SetLockHeadFollowInDialog(unsigned long oidObject, BOOL bLock);
+    BOOL IsAnimationPlayingInDialog();
+    BOOL IsFadingInDialog();
     void AddReceivedItemToList(const CExoLocString& sName) { m_aItemsReceived.Add(sName); }  // Xbox 0x00203660
-    void SetKeepStealthInDialog(int bKeep) { m_bKeepStealthInDialog = bKeep; }
+    void SetKeepStealthInDialog(BOOL bKeep) { m_bKeepStealthInDialog = bKeep; }
 };
 
 #include "swgui.h"
@@ -749,7 +749,7 @@ public:
     CExoStreamingSoundSource* m_pSoundSource;
     int m_nStartTime;
     unsigned long m_oidSpeaker;
-    int m_bSoundStarted;
+    BOOL m_bSoundStarted;
     unsigned int m_bForceVisible : 1;
     unsigned int : 31;
     int m_nBarkX;
@@ -759,12 +759,12 @@ public:
     void SetBark(unsigned long, CExoString const&, CResRef const&, int);
     void Pause();
     void Resume();
-    void StopBark(int);
+    void StopBark(BOOL);
     virtual void Draw(float);
     virtual void OnPanelAdded();
     virtual void SetExtent(const CSWGuiExtent&);
 };
 
-extern int g_bCreateAllGUIs;
+extern BOOL g_bCreateAllGUIs;
 
 #endif

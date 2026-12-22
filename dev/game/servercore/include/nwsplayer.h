@@ -26,10 +26,10 @@ public:
     {
         delete m_pLastUpdateObject;
     }
-    void SetOpen(int bOpen);
+    void SetOpen(BOOL bOpen);
 
     CSWSPlayerLUOInventory* m_pLastUpdateObject;
-    int m_bOpen;
+    BOOL m_bOpen;
 };
 
 class CSWSPlayerJournalQuestUpdates
@@ -63,15 +63,15 @@ class CSWSPlayerJournalGUI
 public:
     CSWSPlayerJournalGUI()
     {
-        m_bUpdateRequired = 1;
-        m_bFullUpdate = 0;
+        m_bUpdateRequired = TRUE;
+        m_bFullUpdate = FALSE;
     }
 
-    int m_bFullUpdate;
+    BOOL m_bFullUpdate;
 
     int GetFullUpdate() { return m_bFullUpdate; }
     CExoArrayList<CSWSPlayerJournalQuestUpdates> m_lstQuestUpdates;
-    int m_bUpdateRequired;
+    BOOL m_bUpdateRequired;
 };
 
 class CSWSPlayerContainerGUI
@@ -79,14 +79,14 @@ class CSWSPlayerContainerGUI
 public:
     CSWSPlayerContainerGUI()
     {
-        m_bOpen = 0;
+        m_bOpen = FALSE;
         m_oidContainer = CGameObjectArray::INVALIDOBJID;
     }
 
-    void SetOpen(CSWSPlayer* pPlayer, unsigned long oidContainer, int bOpen);
+    void SetOpen(CSWSPlayer* pPlayer, unsigned long oidContainer, BOOL bOpen);
 
     unsigned long m_oidContainer;
-    int m_bOpen;
+    BOOL m_bOpen;
 };
 
 #define CHARACTER_TYPE_LOCAL 1
@@ -114,7 +114,7 @@ public:
 
     enum { CHARACTER_MESSAGE_INITIAL_SIZE = 4096 };
 
-    int PackCreatureIntoMessage();
+    BOOL PackCreatureIntoMessage();
     virtual ~CSWSPlayer();
     virtual CSWSPlayer* AsSWSPlayer()  // PC 0x00698BD0 GOG 0x00698980 Xbox 0x0025DD00
     {
@@ -122,26 +122,26 @@ public:
     }
 
     CSWSPlayer(unsigned long nPlayerId);
-    int GetIsAllowedToSave();
+    BOOL GetIsAllowedToSave();
     void SetAreaTransitionBMP(int nState, const CExoString& sBMP);
     int GetAreaTransitionBMP() { return m_nAreaTransitionState; }
-    int GetCharacterInfoFromIFO(unsigned char& nClassCount, int* pnClasses,
-                                unsigned char* pnClassLevels,
-                                unsigned long& nExperience);
+    BOOL GetCharacterInfoFromIFO(unsigned char& nClassCount, int* pnClasses,
+                                 unsigned char* pnClassLevels,
+                                 unsigned long& nExperience);
     CSWSPlayerLastUpdateObject* CreateNewPlayerLastUpdateObject();
     CSWSObject* GetGameObject();
     unsigned long GetPCObject();
     CSWSPlayerInventoryGUI* GetInventoryGUIInfo() { return m_pInventoryGUI; }
     CSWSPlayerContainerGUI* GetContainerGUIInfo() { return m_pContainerGUI; }
-    int SaveServerCharacter();
+    BOOL SaveServerCharacter();
     int LoadCreatureData(CResRef cResRef, CSWSCreature* pCreature);
     int LoadLocalCharacter();
-    int LoadCharacterFromIFO(unsigned long nPlayerIndex, int bLoadModuleCharacter,
-                             int bPostProcess);
+    int LoadCharacterFromIFO(unsigned long nPlayerIndex, BOOL bLoadModuleCharacter,
+                             BOOL bPostProcess);
     int LoadServerCharacter(CResRef cResRef);
     void ClearPlayerOnDestroyGame();
     CExoString GetPlayerName();
-    int PermittedToDisplayCharacterSheet(unsigned long oidCreature);
+    BOOL PermittedToDisplayCharacterSheet(unsigned long oidCreature);
     CLastUpdateObject* GetLastUpdateObject(unsigned long oidObject);
     void ClearPlayerLastUpdateObject();
     void SetGameObject(CSWSObject* pObject);
@@ -151,7 +151,7 @@ public:
     int m_nAreaTransitionState;
     CExoString m_sAreaTransitionBMP;
 
-    int m_bFloatyEffects;
+    BOOL m_bFloatyEffects;
     char m_nAreaLoadState;
     unsigned long m_oidNWSObject;
 
@@ -162,8 +162,8 @@ public:
     unsigned long m_anLastGameObjectUpdateTime[2];
     unsigned long m_oidLastControlledObject;
     unsigned long m_oidPCObject;
-    int m_bIsAllowedToSave;
-    int m_bModuleCharacterLoaded;
+    BOOL m_bIsAllowedToSave;
+    BOOL m_bModuleCharacterLoaded;
     int m_nModulePlayerIndex;
     int m_nPlayModuleCharacterListState;
     CSWSPlayerJournalGUI* m_pJournalGUI;
@@ -171,11 +171,11 @@ public:
     CSWSPlayerInventoryGUI* m_pInventoryGUI;
     CSWSPlayerContainerGUI* m_pContainerGUI;
     CSWSPlayerLastUpdateObject* m_pLastUpdateObject;
-    int m_bAlwaysRun;
+    BOOL m_bAlwaysRun;
     char m_nCharacterType;
     CResRef m_cServerCharacter;
     int m_nServerCharacterState;
-    int m_bModuleLoaded;
+    BOOL m_bModuleLoaded;
     int m_nPlayerIndex;
 
 public:

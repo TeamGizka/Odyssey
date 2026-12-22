@@ -7,9 +7,9 @@
 // PC 0x007848C0 GOG 0x00784690 Xbox 0x002936D0
 void CSWNameGen::UnloadNameTable()
 {
-    if (m_bNameTableLoaded != 0)
+    if (m_bNameTableLoaded != FALSE)
     {
-        m_bNameTableLoaded = 0;
+        m_bNameTableLoaded = FALSE;
         m_pRes->Release();
     }
 }
@@ -17,7 +17,7 @@ void CSWNameGen::UnloadNameTable()
 CSWNameGen::CSWNameGen()
     : CResHelper<CResLTR, RESTYPE_LTR>()
 {
-    m_bNameTableLoaded = 0;
+    m_bNameTableLoaded = FALSE;
     m_nRace = 0;
     m_nGender = 1;
 }
@@ -27,18 +27,18 @@ CSWNameGen::~CSWNameGen()
     UnloadNameTable();
 }
 // PC 0x00784B70 GOG 0x00784940 Xbox 0x00293910
-int CSWNameGen::LoadNameTable(const CExoString& sNameTable)
+BOOL CSWNameGen::LoadNameTable(const CExoString& sNameTable)
 {
     CResRef cResRef(sNameTable);
 
     SetResRef(cResRef, 0);
     if (m_pRes->Demand() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
-    m_bNameTableLoaded = 1;
-    return 1;
+    m_bNameTableLoaded = TRUE;
+    return TRUE;
 }
 // PC 0x00784BC0 GOG 0x00784990 Xbox 0x00293960
 CExoString CSWNameGen::GetRandomName(unsigned char nLength)
@@ -49,14 +49,14 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
     int nSecond;
     int nThird;
     int nCount;
-    int bNewName;
+    BOOL bNewName;
     int nLetterCount;
-    int bDone;
+    BOOL bDone;
     unsigned char nRetries;
     float fRandom;
 
-    bNewName = 1;
-    bDone = 0;
+    bNewName = TRUE;
+    bDone = FALSE;
     nRetries = 0;
     nLetterCount = m_pRes->GetLTRHeaderPtr()->m_nLetterCount;
 
@@ -118,7 +118,7 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
             szName[nCount++] = nThird == 26   ? '\''
                                : nThird == 27 ? '-'
                                               : nThird + 'a';
-            bNewName = 0;
+            bNewName = FALSE;
         }
 
         if (nThird < nLetterCount)
@@ -137,7 +137,7 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
                 {
                     if (fRandom < m_pRes->GetEndTripleLetterProb()[nFirst][nSecond][nThird])
                     {
-                        bDone = 1;
+                        bDone = TRUE;
                         break;
                     }
                     ++nThird;
@@ -145,7 +145,7 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
             }
             if (!bDone)
             {
-                bNewName = 1;
+                bNewName = TRUE;
                 ++nRetries;
             }
         }
@@ -186,7 +186,7 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
             }
             else
             {
-                bNewName = 1;
+                bNewName = TRUE;
                 ++nRetries;
             }
         }
@@ -216,14 +216,14 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
     }
 
     int i;
-    int bAllowed = 1;
+    BOOL bAllowed = TRUE;
     for (i = 0; i < pFilter->GetNumRows(); ++i)
     {
         if (pFilter->GetCExoStringEntry(i, "Name", &sName))
         {
             if (sName.CompareNoCase(sFilterName))
             {
-                bAllowed = 0;
+                bAllowed = FALSE;
                 break;
             }
         }
@@ -283,7 +283,7 @@ CExoString CSWNameGen::GetRandomName(unsigned short nRace,
         return CExoString("");
     }
 
-    int bFullName = 0;
+    BOOL bFullName = FALSE;
     if (nRace != 0xFFFF)
     {
         switch (nNameType)
@@ -318,7 +318,7 @@ CExoString CSWNameGen::GetRandomName(unsigned short nRace,
             {
                 return CExoString("");
             }
-            bFullName = 1;
+            bFullName = TRUE;
             break;
         }
         if (bFullName)

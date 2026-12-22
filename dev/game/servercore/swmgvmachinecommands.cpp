@@ -102,9 +102,9 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_PlayAnimation(int nCommand,
 {
     int nFlags = 0;
     unsigned long nObjectId;
-    int bLooping;
-    int bOverlay;
-    int bQueue;
+    BOOL bLooping;
+    BOOL bOverlay;
+    BOOL bQueue;
     CExoString sAnimation;
     CClientExoApp* pApp;
     CSWMiniGameObject* pObject;
@@ -134,15 +134,15 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_PlayAnimation(int nCommand,
         nObjectId, 0);
     if (pObject != NULL)
     {
-        if (bLooping == 0)
+        if (bLooping == FALSE)
         {
             nFlags |= 1;
         }
-        if (bOverlay != 0)
+        if (bOverlay != FALSE)
         {
             nFlags |= 8;
         }
-        if (bQueue != 0)
+        if (bQueue != FALSE)
         {
             nFlags |= 0x20;
         }
@@ -366,12 +366,12 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_IsSomething(int nCommand,
                                                               int nArgs)
 {
     unsigned long nObjectId;
-    int bResult;
+    BOOL bResult;
     CClientExoApp* pApp;
     CSWMiniGameObject* pObject;
     CSWTrackFollower* pFollower;
 
-    bResult = 0;
+    bResult = FALSE;
     if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
     {
         return -2001;
@@ -386,25 +386,25 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_IsSomething(int nCommand,
         case 599:
             if (pObject->AsFollower() != 0)
             {
-                bResult = 1;
+                bResult = TRUE;
             }
             break;
         case 600:
             if (pObject->AsPlayer() != 0)
             {
-                bResult = 1;
+                bResult = TRUE;
             }
             break;
         case 601:
             if (pObject->AsEnemy() != 0)
             {
-                bResult = 1;
+                bResult = TRUE;
             }
             break;
         case 603:
             if (pObject->AsObstacle() != 0)
             {
-                bResult = 1;
+                bResult = TRUE;
             }
         case 602:
             if (pObject->AsEnemy() != 0)
@@ -412,7 +412,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_IsSomething(int nCommand,
                 CSWMiniEnemy* pEnemy = (CSWMiniEnemy*)pObject->AsEnemy();
                 if (pEnemy->m_bTrigger != 0)
                 {
-                    bResult = 1;
+                    bResult = TRUE;
                 }
             }
             break;

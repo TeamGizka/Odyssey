@@ -263,7 +263,7 @@ void CSWMiniGame::Control(float fTimeStep)
         float fMove = fTimeStep * m_vPosition.m_fX;
         if (m_vPosition.m_fX != 0.0f)
         {
-            m_bSteerCentering = 0;
+            m_bSteerCentering = FALSE;
             if (!((m_vPosition.m_fX < 0.0f && m_fSteerValue < 0.0f) ||
                   (m_vPosition.m_fX > 0.0f && m_fSteerValue > 0.0f)))
             {
@@ -285,7 +285,7 @@ void CSWMiniGame::Control(float fTimeStep)
         }
         else if (m_fSteerValue != 0.0f)
         {
-            if (m_bSteerCentering == 0)
+            if (m_bSteerCentering == FALSE)
             {
                 if (fMagnitude >= 0.23f && fMagnitude < 0.235f)
                 {
@@ -304,7 +304,7 @@ void CSWMiniGame::Control(float fTimeStep)
                 {
                     m_fSteerValue = nDirection * 0.041999999f;
                 }
-                m_bSteerCentering = 1;
+                m_bSteerCentering = TRUE;
             }
             float fStep = nDirection * fTimeStep;
             if (fabs(fStep) > fabs(m_fSteerValue))
@@ -865,7 +865,7 @@ int CSWMiniGame::Load()
     CResStruct structModel;
     CResList list;
     CResList listModels;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (m_pRes->Demand() == NULL)
         return 0;
@@ -934,7 +934,7 @@ int CSWMiniGame::Load()
         cCamera = m_pRes->ReadFieldCResRef(&structTop, "Camera", bSuccess, "");
         if (!cCamera.IsValid())
             return 0;
-        int bCameraRotate = m_pRes->ReadFieldBYTE(&structTop, "CameraRotate", bSuccess, 0);
+        BOOL bCameraRotate = m_pRes->ReadFieldBYTE(&structTop, "CameraRotate", bSuccess, 0);
         pPlayer = SetPlayer(lstModels, lstRotating, cResRef, cCamera, bCameraRotate);
     }
     else
@@ -1053,7 +1053,7 @@ void CSWMiniGame::DoHitCheck()
         g_pAppManager->GetClientExoApp()->GetMGOArray();
     for (int nBullet = nBullets - 1; nBullet >= 0; --nBullet)
     {
-        int bHit = 0;
+        BOOL bHit = FALSE;
         CAurObject* pBullet = *m_lstBullets.element[nBullet];
         if (pBullet != NULL)
         {
@@ -1061,7 +1061,7 @@ void CSWMiniGame::DoHitCheck()
             {
                 delete m_lstBullets.element[nBullet];
                 m_lstBullets.DelIndex(nBullet);
-                bHit = 1;
+                bHit = TRUE;
             }
             else
             {
@@ -1077,7 +1077,7 @@ void CSWMiniGame::DoHitCheck()
                         {
                             delete m_lstBullets.element[nBullet];
                             m_lstBullets.DelIndex(nBullet);
-                            bHit = 1;
+                            bHit = TRUE;
                             break;
                         }
                     }
@@ -1105,7 +1105,7 @@ void CSWMiniGame::DoHitCheck()
                                 pObstacle->OnHitBullet(0);
                                 delete m_lstBullets.element[nBullet];
                                 m_lstBullets.DelIndex(nBullet);
-                                bHit = 1;
+                                bHit = TRUE;
                                 pObstacle->m_pModel->DisableAlwaysRender();
                                 delete pObstacle;
                                 m_lstObstacleIds.DelIndex(nObstacle);
@@ -1142,7 +1142,7 @@ void CSWMiniGame::DoHitCheck()
                             delete pBullet;
                             delete m_lstBullets.element[nBullet];
                             m_lstBullets.DelIndex(nBullet);
-                            bHit = 1;
+                            bHit = TRUE;
                         }
                     }
                 }
@@ -1153,7 +1153,7 @@ void CSWMiniGame::DoHitCheck()
                     CSWSArea* pArea =
                         g_pAppManager->GetServerExoApp()->GetModule()->GetArea();
                     unsigned long oidObject;
-                    int bMore = pArea->GetFirstObjectInArea(oidObject);
+                    BOOL bMore = pArea->GetFirstObjectInArea(oidObject);
                     while (bMore)
                     {
                         CSWMGBehaviorBullet* pBehavior =

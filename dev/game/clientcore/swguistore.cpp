@@ -199,9 +199,9 @@ void CSWGuiStore::OnControlEntered(CSWGuiControl* pControl)
     if (pStore == NULL)
         return;
 #ifdef _XBOX
-    int bSelling = m_bBuying == 0;
+    BOOL bSelling = m_bBuying == FALSE;
 #else
-    int bSelling = m_lbxInventoryItems.m_bEnabled;
+    BOOL bSelling = m_lbxInventoryItems.m_bEnabled;
 #endif
     if (pControl->m_bSelected != 0)
     {
@@ -348,11 +348,11 @@ int CSWGuiStore::CheckFilter(CSWSItem* pItem)
     {
         return 0;
     }
-    int bResult = 0;
+    BOOL bResult = FALSE;
     switch (m_nFilter)
     {
     case STORE_FILTER_ALL:
-        bResult = 1;
+        bResult = TRUE;
         break;
     case STORE_FILTER_WEAPONS:
         if (pItem->GetBaseItem() != NULL)
@@ -371,10 +371,10 @@ int CSWGuiStore::CheckFilter(CSWSItem* pItem)
         }
         break;
     case STORE_FILTER_MISC:
-        bResult = 1;
+        bResult = TRUE;
         if (pItem->GetBaseItem() != NULL && pItem->GetBaseItem()->m_nEquipableSlots != 0)
         {
-            bResult = 0;
+            bResult = FALSE;
         }
         break;
     }
@@ -592,7 +592,7 @@ void CSWGuiStore::ShowSellGUI()
     m_lblCost.m_cText.m_cParams.SetStrRef(41945);
     m_nTopItem = 0;
     m_nSelectedItem = 0;
-    m_bBuying = 0;
+    m_bBuying = FALSE;
     PopulateInventoryItemListBox();
 #else
     CSWGuiListBox* pActiveList;
@@ -713,7 +713,7 @@ CSWGuiStore::CSWGuiStore(CSWGuiManager* pManager)
     m_bInventoryDirty = 0;
     m_nTopItem = 0;
     m_nSelectedItem = 0;
-    m_bBuying = 1;
+    m_bBuying = TRUE;
 #else
     StartLoadFromLayout("store_p");
     InitControl(m_lblBuySell, "LBL_BUYSELL", 1);
@@ -818,7 +818,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
                 if (pClientItem != NULL)
                 {
                     CSWSItem* pItem = pClientItem->GetServerItem();
-                    if (pItem != NULL && pItem->m_bPlotObject == 0 && CheckFilter(pItem))
+                    if (pItem != NULL && pItem->m_bPlotObject == FALSE && CheckFilter(pItem))
                     {
                         ItemListEntry cEntry;
                         cEntry.m_oidItem = pItem->GetId();
@@ -836,7 +836,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
     for (i = 0; i < pRepository->GetNumItems(); i++)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
-        if (pItem != NULL && pItem->m_bPlotObject == 0)
+        if (pItem != NULL && pItem->m_bPlotObject == FALSE)
         {
             nItemCount++;
         }
@@ -850,7 +850,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
         for (i = 0; i < pRepository->GetNumItems(); i++)
         {
             CSWSItem* pItem = pRepository->ItemListGetItem(i);
-            if (pItem != NULL && pItem->m_bPlotObject == 0)
+            if (pItem != NULL && pItem->m_bPlotObject == FALSE)
             {
                 int nCurrentItemClass = pItem->GetBaseItem()->GetStorePanelSort();
                 if (nCurrentItemClass == nItemClass)
@@ -898,7 +898,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
     m_lbxInventoryItems.ClearItems();
     CExoArrayList<CSWGuiControl*> lControls;
     int nEntryIndex = 0;
-    int bCreateItem = 0;
+    BOOL bCreateItem = FALSE;
 
     CSWCCreature* pCharacter =
         g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
@@ -919,7 +919,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
             if (pClientItem != NULL)
             {
                 CSWSItem* pItem = pClientItem->GetServerItem();
-                if (pItem != NULL && pItem->m_bPlotObject == 0 && CheckFilter(pItem))
+                if (pItem != NULL && pItem->m_bPlotObject == FALSE && CheckFilter(pItem))
                 {
                     CreateItemEntry(nEntryIndex, lControls, pItem->GetId(), 1, 0);
                 }
@@ -932,7 +932,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
     for (i = 0; i < pRepository->GetNumItems(); i++)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
-        if (pItem != NULL && pItem->m_bPlotObject == 0)
+        if (pItem != NULL && pItem->m_bPlotObject == FALSE)
         {
             nItemCount++;
         }
@@ -945,12 +945,12 @@ void CSWGuiStore::PopulateInventoryItemListBox()
     {
         for (i = 0; i < pRepository->GetNumItems(); i++)
         {
-            if (bCreateItem != 0)
+            if (bCreateItem != FALSE)
             {
                 break;
             }
             CSWSItem* pItem = pRepository->ItemListGetItem(i);
-            if (pItem != NULL && pItem->m_bPlotObject == 0)
+            if (pItem != NULL && pItem->m_bPlotObject == FALSE)
             {
                 int nCurrentItemClass = pItem->GetBaseItem()->GetStorePanelSort();
                 if (nCurrentItemClass == nItemClass)
@@ -1107,7 +1107,7 @@ void CSWGuiStore::PopulateStoreItemListBox()
             int nCurrentItemClass;
 
             pItem = pRepository->ItemListGetItem(i);
-            if (pItem != 0 && pItem->m_bPlotObject == 0)
+            if (pItem != 0 && pItem->m_bPlotObject == FALSE)
             {
                 CSWBaseItem* pBaseItem = pItem->GetBaseItem();
                 nCurrentItemClass = pBaseItem->m_nStorePanelSort;
@@ -1151,7 +1151,7 @@ void CSWGuiStore::PopulateStoreItemListBox()
     CExoArrayList<CSWGuiControl*> lControls;
     m_lbxStoreItems.ClearItems();
     int nEntryIndex = 0;
-    int bCreateItem = 0;
+    BOOL bCreateItem = FALSE;
     unsigned long i;
     unsigned long nEntries = 0;
     int nItemClass = 0;
@@ -1163,10 +1163,10 @@ void CSWGuiStore::PopulateStoreItemListBox()
             CSWSItem* pItem;
             int nCurrentItemClass;
 
-            if (bCreateItem != 0)
+            if (bCreateItem != FALSE)
                 break;
             pItem = pRepository->ItemListGetItem(i);
-            if (pItem != 0 && pItem->m_bPlotObject == 0)
+            if (pItem != 0 && pItem->m_bPlotObject == FALSE)
             {
                 nCurrentItemClass = pItem->GetBaseItem()->m_nStorePanelSort;
                 if (nCurrentItemClass == nItemClass)
@@ -1212,7 +1212,7 @@ void CSWGuiStore::PopulateStoreItemListBox()
 // PC 0x00722710 GOG 0x00722420
 int CSWGuiStore::CreateItemEntry(int& nEntries,
                                  CExoArrayList<CSWGuiControl*>& lControls,
-                                 unsigned long oidItem, int bInventory,
+                                 unsigned long oidItem, BOOL bInventory,
                                  int nCharacter)
 {
     CExoArrayList<CSWGuiStoreItemEntry*>* pEntries =
@@ -1276,7 +1276,7 @@ void CSWGuiStore::ShowBuyGUI()
     m_lblBuySell.m_cText.m_cParams.SetStrRef(32132);
     m_lblExamine.m_cText.m_cParams.SetStrRef(41938);
     m_lblCost.m_cText.m_cParams.SetStrRef(41943);
-    m_bBuying = 1;
+    m_bBuying = TRUE;
     m_nTopItem = 0;
     m_nSelectedItem = 0;
     PopulateStoreItemListBox();

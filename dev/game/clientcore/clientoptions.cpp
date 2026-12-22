@@ -56,16 +56,16 @@ void CClientOptions::ToggleCameraMode()
     }
 }
 // PC 0x0066A6E0 GOG 0x0066A480 Xbox 0x0005E350
-void CClientOptions::SetFullScreenEnabled(int bEnabled)
+void CClientOptions::SetFullScreenEnabled(BOOL bEnabled)
 {
     if (bEnabled != m_bFullScreen)
     {
-        g_nReInitializing = (bEnabled != 0) + 1;
+        g_nReInitializing = (bEnabled != FALSE) + 1;
         m_bFullScreen = bEnabled;
     }
 }
 // PC 0x0066A710 GOG 0x0066A4B0 Xbox 0x0005E3C0
-void CClientOptions::SetAutoLevelUpNPCs(int bEnabled)
+void CClientOptions::SetAutoLevelUpNPCs(BOOL bEnabled)
 {
     m_bAutoLevelUpNPCs = bEnabled;
     if (m_bAutoLevelUpNPCs)
@@ -83,7 +83,7 @@ int CClientOptions::SaveOptions()
 {
     CExoIni cIni;
     int i;
-    int bPlayerCreated = 0;
+    BOOL bPlayerCreated = FALSE;
     CExoString sValue;
     sValue.Format("%d", m_bCombatMovement);
     cIni.WriteIniEntry(sValue, ".\\swkotor2.ini", "Game Options",
@@ -190,7 +190,7 @@ int CClientOptions::SaveOptions()
             CSWSCreature* pServerCreature = pPlayer->GetServerCreature();
             if (pServerCreature != NULL && pServerCreature->m_bPlayerCreated)
             {
-                bPlayerCreated = 1;
+                bPlayerCreated = TRUE;
             }
         }
         if (pPlayer != NULL && (m_bGameCompleted > 2 || bPlayerCreated))
@@ -315,7 +315,7 @@ void CClientOptions::ApplySoundOptions()
     }
 }
 
-void CClientOptions::SetMovieShown(const CExoString& sMovie, int bShown)  // PC 0x0066CF70 GOG 0x0066CD10 Xbox 0x0005E940
+void CClientOptions::SetMovieShown(const CExoString& sMovie, BOOL bShown)  // PC 0x0066CF70 GOG 0x0066CD10 Xbox 0x0005E940
 {
     if (g_pRules == NULL || g_pRules->m_p2DArrays == NULL)
     {
@@ -357,7 +357,7 @@ void CClientOptions::SetMovieShown(const CExoString& sMovie, int bShown)  // PC 
         return;
     }
     int nBit = nRow - 8 * nByte;
-    if (bShown != 0)
+    if (bShown != FALSE)
     {
         m_aMoviesShown[nByte] = (1 << nBit) | m_aMoviesShown[nByte];
     }
@@ -539,7 +539,7 @@ void CClientOptions::SetCameraKeyboardDeceleration(float fDeceleration)
     m_fKeyboardCameraDeceleration = fDeceleration;
 }
 // PC 0x0066D3F0 GOG 0x0066D190
-void CClientOptions::SetEnableHardwareMouseCursor(int bEnabled)
+void CClientOptions::SetEnableHardwareMouseCursor(BOOL bEnabled)
 {
     if (g_pAppManager != 0)
     {
@@ -688,10 +688,10 @@ void CClientOptions::SetToolTipTimeDelay(float fDelay)
 #endif
 
 // Dead code: not in the PC executable
-void CClientOptions::SetUseSmallFonts(int bSmallFonts)
+void CClientOptions::SetUseSmallFonts(BOOL bSmallFonts)
 {
     m_bUseSmallFonts = bSmallFonts;
-    m_nFontMode = (bSmallFonts == 0) + 1;
+    m_nFontMode = (bSmallFonts == FALSE) + 1;
     if (g_pGuiMan != 0)
     {
 #ifndef _XBOX
@@ -729,7 +729,7 @@ int CClientOptions::SetDefaultGraphicsOptions()
 // PC 0x0066D710 GOG 0x0066D4B0
 void CClientOptions::SetDefaultMouseOptions()
 {
-    m_bReverseMouseButtons = 0;
+    m_bReverseMouseButtons = FALSE;
     m_nMouseSensitivity = 44;
 }
 
@@ -784,7 +784,7 @@ void CClientOptions::SetDefaultOptions()
     m_bEnableScreenShot = 0;
     SetDefaultKeyboardCamera();
     memset(m_aMoviesShown, 0, sizeof(m_aMoviesShown));
-    m_bEnableCheats = 0;
+    m_bEnableCheats = FALSE;
     m_nCheatFlags = 0;
     m_nDebugFlags = 0;
 }
@@ -823,11 +823,11 @@ CClientOptions::CClientOptions()  // PC 0x0066D8A0 GOG 0x0066D640
     m_nAppearanceType = 0;
     m_nBodyVariation = 0;
     m_nTextureVariation = 0;
-    m_bMouseTeleporting = 1;
+    m_bMouseTeleporting = TRUE;
     SetDefaultOptions();
 }
 #endif
-int CClientOptions::LoadOptions(int bSetAntiAliasing)  // PC 0x0066D930 GOG 0x0066D6D0
+int CClientOptions::LoadOptions(BOOL bSetAntiAliasing)  // PC 0x0066D930 GOG 0x0066D6D0
 {
     SetDefaultOptions();
     CExoIni cIni;
@@ -850,7 +850,7 @@ int CClientOptions::LoadOptions(int bSetAntiAliasing)  // PC 0x0066D930 GOG 0x00
     if (cIni.ReadIniEntry(sValue, ".\\swkotor2.ini", "Game Options", "AutoSave"))
     {
         m_bAutoSave = sValue.AsINT();
-        int bAutoSave = m_bAutoSave != 0;
+        BOOL bAutoSave = m_bAutoSave != 0;
         m_bAutoSave = bAutoSave;
     }
     if (cIni.ReadIniEntry(sValue, ".\\swkotor2.ini", "Game Options",
@@ -1070,7 +1070,7 @@ int CClientOptions::LoadOptions(int bSetAntiAliasing)  // PC 0x0066D930 GOG 0x00
                           sMovie.CStr());
         m_aMoviesShown[i] = sValue.AsINT();
     }
-    m_bEnableCheats = 0;
+    m_bEnableCheats = FALSE;
     if (cIni.ReadIniEntry(sValue, ".\\swkotor2.ini", "Game Options",
                           "EnableCheats"))
     {
@@ -1348,13 +1348,13 @@ void CClientOptions::SaveToGFF(CResGFF* pGFF, CResStruct* pStruct)  // Xbox 0x00
     {
         CSWCCreature* pPlayer =
             g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
-        int bPlayerCreated = 0;
+        BOOL bPlayerCreated = FALSE;
         if (pPlayer != NULL)
         {
             CSWSCreature* pServerCreature = pPlayer->GetServerCreature();
             if (pServerCreature != NULL && pServerCreature->m_bPlayerCreated)
             {
-                bPlayerCreated = 1;
+                bPlayerCreated = TRUE;
             }
         }
         if (pPlayer != NULL && (m_bGameCompleted > 2 || bPlayerCreated))
@@ -1484,27 +1484,27 @@ void CClientOptions::SetNumShadowCastingLights(unsigned char nLights)  // Xbox 0
         CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
         if (pModule != NULL && pModule->GetArea() != NULL)
         {
-            pModule->GetArea()->m_bLightCountChanged = 1;
+            pModule->GetArea()->m_bLightCountChanged = TRUE;
         }
     }
 }
 
-void CClientOptions::SetVSyncEnabled(int bEnabled)  // Xbox 0x0005ED00
+void CClientOptions::SetVSyncEnabled(BOOL bEnabled)  // Xbox 0x0005ED00
 {
-    m_bVSync = (bEnabled != 0);
+    m_bVSync = (bEnabled != FALSE);
 }
 
-void CClientOptions::SetAnisotropicFiltering(int bEnabled)  // Xbox 0x0005ECE0
+void CClientOptions::SetAnisotropicFiltering(BOOL bEnabled)  // Xbox 0x0005ECE0
 {
-    m_bAnisotropicFiltering = (bEnabled != 0);
+    m_bAnisotropicFiltering = (bEnabled != FALSE);
 }
 
-void CClientOptions::SetShinyWater(int bEnabled)  // Xbox 0x0005ED20
+void CClientOptions::SetShinyWater(BOOL bEnabled)  // Xbox 0x0005ED20
 {
     m_bShinyWater = bEnabled;
 }
 
-void CClientOptions::SetTruform(int bEnabled)  // Xbox 0x0005ED40
+void CClientOptions::SetTruform(BOOL bEnabled)  // Xbox 0x0005ED40
 {
     m_bTruform = bEnabled;
 }
@@ -1522,15 +1522,15 @@ void CClientOptions::SetAntiAliasingMode(unsigned char nMode)  // Xbox 0x0005EC9
     }
 }
 
-void CClientOptions::SetGrassEnabled(int bEnabled)  // Xbox 0x0005EC40
+void CClientOptions::SetGrassEnabled(BOOL bEnabled)  // Xbox 0x0005EC40
 {
-    enablegrass = (bEnabled != 0);
+    enablegrass = (bEnabled != FALSE);
     m_bGrass = bEnabled;
 }
 
-void CClientOptions::SetFastGrass(int bEnabled)  // Xbox 0x0005EC70
+void CClientOptions::SetFastGrass(BOOL bEnabled)  // Xbox 0x0005EC70
 {
-    m_bFastGrass = (bEnabled != 0);
+    m_bFastGrass = (bEnabled != FALSE);
 }
 
 int CClientOptions::GetShinyWaterSupported()  // Xbox 0x00316120

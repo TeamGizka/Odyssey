@@ -35,7 +35,7 @@ struct CSWClassFeat
 struct CSWClassSkill
 {
     unsigned short m_nSkill;
-    int m_bClassSkill;
+    BOOL m_bClassSkill;
     int m_nRecommended;
 };
 
@@ -107,7 +107,7 @@ struct CSWClass
     ~CSWClass();
 
     char GetArmorBonus(int nLevel);
-    static int IsJedi(int nClass);
+    static BOOL IsJedi(int nClass);
     CExoString GetDescriptionText();
     CExoString GetNameText();
     CExoString GetNameLowerText();
@@ -130,15 +130,15 @@ struct CSWClass
     void LoadSpellGainTable(const CExoString& sTable);
     void LoadSpellKnownTable(const CExoString& sTable);
     void LoadArmorClassTable(const CExoString& sTable);
-    int IsSkillClassSkill(unsigned short nSkill);
-    int IsSkillUseable(unsigned short nSkill);
+    BOOL IsSkillClassSkill(unsigned short nSkill);
+    BOOL IsSkillUseable(unsigned short nSkill);
     unsigned char GetLevelFeatGranted(unsigned short nFeat);
-    int IsBonusFeat(unsigned short nFeat);
-    int IsNormalFeat(unsigned short nFeat);
-    int IsGrantedFeat(unsigned short nFeat, unsigned char& nLevel);
-    int IsPCGrantedFeat(unsigned short nFeat);
-    int IsFeatUseable(unsigned short nFeat);
-    int IsDroid(int nRace);
+    BOOL IsBonusFeat(unsigned short nFeat);
+    BOOL IsNormalFeat(unsigned short nFeat);
+    BOOL IsGrantedFeat(unsigned short nFeat, unsigned char& nLevel);
+    BOOL IsPCGrantedFeat(unsigned short nFeat);
+    BOOL IsFeatUseable(unsigned short nFeat);
+    BOOL IsDroid(int nRace);
     int GetRecommendedFeat(int nIndex);
     int GetRecommendedSkill(int nIndex);
     void LoadSpellsTable();
@@ -274,12 +274,12 @@ struct CSWClass
         m_nAlignRestrictType = nType;
     }
 
-    void SetPlayerClass(int bPlayerClass)
+    void SetPlayerClass(BOOL bPlayerClass)
     {
         m_bPlayerClass = bPlayerClass;
     }
 
-    void SetSpellCaster(int bSpellCaster)
+    void SetSpellCaster(BOOL bSpellCaster)
     {
         m_bSpellCaster = bSpellCaster;
     }
@@ -323,8 +323,8 @@ struct CSWClass
     unsigned char m_nAlignRestrict;
     unsigned char m_nAlignRestrictType;
     unsigned char m_aEffectiveCRLevel[51];
-    int m_bPlayerClass;
-    int m_bSpellCaster;
+    BOOL m_bPlayerClass;
+    BOOL m_bSpellCaster;
 };
 
 extern CSWRules* g_pRules;

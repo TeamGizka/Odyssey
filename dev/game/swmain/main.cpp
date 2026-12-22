@@ -47,9 +47,9 @@
 
 struct CConsoleState
 {
-    int m_bActive;
+    BOOL m_bActive;
     int m_nCursorPos;
-    int m_bSubmitted;
+    BOOL m_bSubmitted;
 
     char m_szLine[512];
 };
@@ -104,7 +104,7 @@ CVirtualMachine* g_pVirtualMachine = NULL;
 CScriptCompiler* g_pScriptCompiler = NULL;
 CTlkTable* g_pTlkTable = NULL;
 CSWTlkTable* g_pSWTlkTable = NULL;
-int g_bDemoMode = 0;
+BOOL g_bDemoMode = FALSE;
 
 static union { int s_nInitCounterStep; };
 CExoString g_sBuildNumber("427");
@@ -112,21 +112,21 @@ CExoString g_sInstallBuildNumber;
 CExoString g_sVersionNumber;
 CExoString g_sGameName;
 CExoString g_sCopyrightInfo;
-int g_bActivationDueToFullScreenMovie = 0;
-int g_bActivationDueToAnyMovie = 0;
-static int g_bLowDiskSpace = 0;
+BOOL g_bActivationDueToFullScreenMovie = FALSE;
+BOOL g_bActivationDueToAnyMovie = FALSE;
+static BOOL g_bLowDiskSpace = FALSE;
 unsigned char g_nLiveContentCorrupt = 0;
 __int64 g_nCurrentSessionStartFILETIME = 0;
 CSWRules* g_pRules = NULL;
 int g_nReInitializing = 0;
-int g_bAllowWindowedMode = 0;
-static int g_bAllowWindowedModeFunctionality = 0;
-int g_bRenderWindowActive = 0;
-int g_bKillFocusWorked = 1;
-int g_bInReInitAurora = 0;
+BOOL g_bAllowWindowedMode = FALSE;
+static BOOL g_bAllowWindowedModeFunctionality = FALSE;
+BOOL g_bRenderWindowActive = FALSE;
+BOOL g_bKillFocusWorked = TRUE;
+BOOL g_bInReInitAurora = FALSE;
 CConsoleState g_cConsole = {0};
 DWORD g_nWindowDeactivationTickCount = 0;
-int g_bHeadLightEnabled = 0;
+BOOL g_bHeadLightEnabled = FALSE;
 int g_fullScreenDesired = 0;
 #ifdef _XBOX
 int g_nScreenWidth = 640;
@@ -138,7 +138,7 @@ int g_nScreenHeight = 600;
 int g_nDesiredFullScreenRefreshRate = 60;
 unsigned char g_nBitsPerPixel = 32;
 
-static int g_bNiceClient = 0;
+static BOOL g_bNiceClient = FALSE;
 int memoryused = 0;
 static int maxmemoryused = 0;
 float displayFPS = 0.0f;
@@ -155,8 +155,8 @@ int anims = 0;
 int texts = 0;
 int parts = 0;
 int verts2 = 0;
-int g_bSwappingBuffers = 0;
-int g_bDo3DGUIs = 1;
+BOOL g_bSwappingBuffers = FALSE;
+BOOL g_bDo3DGUIs = TRUE;
 DWORD g_nSleeptime = 1;
 int g_nTType = 1;
 int g_nPriorityClass = 0;
@@ -164,15 +164,15 @@ int g_nResetPriority = 0;
 int g_nMouseTrails = 0;
 int g_nScreenSaverEnabled = 0;
 int nFrameSlow = 0;
-int g_bConsoleKeyboardCaptured = 0;
+BOOL g_bConsoleKeyboardCaptured = FALSE;
 int g_nMovieResolutionDepth = 0;
-int g_bMovieResolutionChanged = 0;
+BOOL g_bMovieResolutionChanged = FALSE;
 unsigned long g_nLastResolutionWidth = 640;
 unsigned long g_nLastResolutionHeight = 480;
 unsigned char g_nLastResolutionBitsPerPixel = 32;
-int g_bMovieResolutionLocked = 0;
-int g_bVideoModeSettingsDirty = 1;
-int g_bExitProgram;
+BOOL g_bMovieResolutionLocked = FALSE;
+BOOL g_bVideoModeSettingsDirty = TRUE;
+BOOL g_bExitProgram;
 static unsigned __int64 g_nStartTimer;
 static unsigned __int64 g_nEndTimer;
 
@@ -284,7 +284,7 @@ void messagepump()  // PC 0x00401510 GOG 0x00401510
         }
         else
         {
-            g_bExitProgram = 1;
+            g_bExitProgram = TRUE;
         }
     }
 }
@@ -305,10 +305,10 @@ void HandleLoadError(unsigned long nError)  // PC 0x004015A0 GOG 0x004015A0
 int StoreMouseTrailsState()  // PC 0x004015B0 GOG 0x004015B0
 {
     int nMouseTrails = 0;
-    int bResult =
+    BOOL bResult =
         SystemParametersInfoA(SPI_GETMOUSETRAILS, 0, &nMouseTrails, 0);
 
-    if (bResult != 0)
+    if (bResult != FALSE)
     {
         bResult = nMouseTrails;
         if (nMouseTrails >= 1)
@@ -338,11 +338,11 @@ UINT RestoreMouseTrailsState()  // PC 0x004015F0 GOG 0x004015F0
 #ifndef _XBOX
 int StoreScreenSaverState()  // PC 0x00401610 GOG 0x00401610
 {
-    int bScreenSaverActive = 0;
-    int bResult = SystemParametersInfoA(SPI_GETSCREENSAVEACTIVE, 0,
+    int bScreenSaverActive = FALSE;
+    BOOL bResult = SystemParametersInfoA(SPI_GETSCREENSAVEACTIVE, 0,
                                         &bScreenSaverActive, 0);
 
-    if (bResult != 0)
+    if (bResult != FALSE)
     {
         bResult = bScreenSaverActive;
         if (bScreenSaverActive >= 1)
@@ -643,7 +643,7 @@ void SetProcessorAffinity(unsigned int nProcessor)
 #ifndef _XBOX
 DWORD WINAPI StartAddress(LPVOID pArg)  // PC 0x00401A50 GOG 0x00401A50
 {
-    static int bClassRegistered;
+    static BOOL bClassRegistered;
 
     if (!bClassRegistered)
     {
@@ -671,7 +671,7 @@ DWORD WINAPI StartAddress(LPVOID pArg)  // PC 0x00401A50 GOG 0x00401A50
             LocalFree(pArg);
             return 0;
         }
-        bClassRegistered = 1;
+        bClassRegistered = TRUE;
     }
 
     WINDOWINFO windowInfo;
@@ -748,14 +748,14 @@ void messagepump(int nUnused)  // Xbox 0x00011CA0
     g_nRenderStartTime = AurGetHighResolutionTime();
 }
 
-void UpdateScreen(float fElapsed, int bRunWorld, int bSkipRender)  // Xbox 0x00012250
+void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender)  // Xbox 0x00012250
 {
     AurMakeCurrent();
 
-    if (bSkipRender == 0)
+    if (bSkipRender == FALSE)
     {
         GLRender::Clear(3);
-        if (g_bHeadLightEnabled != 0)
+        if (g_bHeadLightEnabled != FALSE)
             AurEnableHeadLight();
         else
             AurDisableHeadLight();
@@ -764,7 +764,7 @@ void UpdateScreen(float fElapsed, int bRunWorld, int bSkipRender)  // Xbox 0x000
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
     pClientExoApp->GetSWGuiManager()->Draw(fElapsed);
 
-    if (bSkipRender == 0)
+    if (bSkipRender == FALSE)
     {
         if (g_cConsole.m_bActive != 0)
         {
@@ -776,7 +776,7 @@ void UpdateScreen(float fElapsed, int bRunWorld, int bSkipRender)  // Xbox 0x000
         messagepump(0);
     }
 
-    if (bRunWorld == 1 && g_pAppManager != NULL)
+    if (bRunWorld == TRUE && g_pAppManager != NULL)
     {
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
         if (pServerExoApp != NULL)
@@ -803,16 +803,16 @@ void UpdateScreen(float fElapsed, int bRunWorld, int bSkipRender)  // Xbox 0x000
     }
 }
 #else
-void UpdateScreen(float fElapsed, int bRunWorld, int bSkipRender)  // PC 0x00401C30 GOG 0x00401C30
+void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender)  // PC 0x00401C30 GOG 0x00401C30
 {
     AurMakeCurrent();
 
-    if (bSkipRender == 0 &&
+    if (bSkipRender == FALSE &&
         g_pAppManager->m_pClientExoApp->IsMoviePlaying() == 0)
     {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT |
                 GL_STENCIL_BUFFER_BIT);
-        if (g_bHeadLightEnabled != 0)
+        if (g_bHeadLightEnabled != FALSE)
             AurEnableHeadLight();
         else
             AurDisableHeadLight();
@@ -821,7 +821,7 @@ void UpdateScreen(float fElapsed, int bRunWorld, int bSkipRender)  // PC 0x00401
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
     pClientExoApp->GetSWGuiManager()->Draw(fElapsed);
 
-    if (bSkipRender == 0 &&
+    if (bSkipRender == FALSE &&
         g_pAppManager->m_pClientExoApp->IsMoviePlaying() == 0)
     {
         if (g_cConsole.m_bActive != 0)
@@ -837,7 +837,7 @@ void UpdateScreen(float fElapsed, int bRunWorld, int bSkipRender)  // PC 0x00401
 
     messagepump();
 
-    if (bRunWorld == 1 && g_pAppManager != NULL)
+    if (bRunWorld == TRUE && g_pAppManager != NULL)
     {
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
         if (pServerExoApp != NULL)
@@ -870,11 +870,11 @@ void UpdateScreen(float fElapsed, int bRunWorld, int bSkipRender)  // PC 0x00401
 #endif
 
 #ifndef _XBOX
-void DeactivateRenderWindow(int bMovie)  // PC 0x00401DB0 GOG 0x00401DB0
+void DeactivateRenderWindow(BOOL bMovie)  // PC 0x00401DB0 GOG 0x00401DB0
 {
     if (g_pExoSound != NULL)
         g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_LOSTFOCUS, bMovie);
-    if (g_bRenderWindowActive != 0)
+    if (g_bRenderWindowActive != FALSE)
     {
         if (g_pAppManager->m_pServerExoApp != NULL)
         {
@@ -884,18 +884,18 @@ void DeactivateRenderWindow(int bMovie)  // PC 0x00401DB0 GOG 0x00401DB0
                 g_pAppManager->m_pServerExoApp->SetPauseState(2, 1);
         }
         g_pAppManager->m_pClientExoApp->SetInputActive(0, 0);
-        g_bRenderWindowActive = 0;
+        g_bRenderWindowActive = FALSE;
     }
 }
 // PC 0x00401E30 GOG 0x00401E30
 int ActivateRenderWindow()
 {
-    if (g_bRenderWindowActive != 0)
+    if (g_bRenderWindowActive != FALSE)
         return g_bRenderWindowActive;
 
-    g_bRenderWindowActive = 1;
+    g_bRenderWindowActive = TRUE;
     if (g_pAppManager->m_pServerExoApp != NULL &&
-        g_pAppManager->m_bServerWasPaused == 0)
+        g_pAppManager->m_bServerWasPaused == FALSE)
     {
         g_pAppManager->m_pServerExoApp->SetPauseState(2, 0);
     }
@@ -907,16 +907,16 @@ int ActivateRenderWindow()
         pClientExoApp->GetClientOptions()->GetGammaSetting(), 0);
 }
 // PC 0x00401EC0 GOG 0x00401EC0
-void NotifyModeChangeActivate(int bActive, int bMinimized)
+void NotifyModeChangeActivate(BOOL bActive, BOOL bMinimized)
 {
     g_pAppManager->m_pClientExoApp->SetInputActive(1, 0);
 
-    if (g_bAllowWindowedMode != 0)
+    if (g_bAllowWindowedMode != FALSE)
     {
         if (g_pAurora != NULL)
         {
-            if (bActive == 1)
-                g_nReInitializing = (bMinimized == 1) + 1;
+            if (bActive == TRUE)
+                g_nReInitializing = (bMinimized == TRUE) + 1;
             else
                 g_nReInitializing = g_pAurora->FullScreen() != 0 ? 1 : 2;
         }
@@ -938,7 +938,7 @@ void DoConsole(char cChar)
 
     if (cChar == VK_ESCAPE)
     {
-        if (g_bConsoleKeyboardCaptured != 0)
+        if (g_bConsoleKeyboardCaptured != FALSE)
             g_pExoInput->KeyboardModeOff();
         g_cConsole.m_bActive = 0;
         g_cConsole.m_szLine[0] = 0;
@@ -947,12 +947,12 @@ void DoConsole(char cChar)
     }
     else if (cChar == '\n' || cChar == '\r')
     {
-        if (g_bConsoleKeyboardCaptured != 0)
+        if (g_bConsoleKeyboardCaptured != FALSE)
             g_pExoInput->KeyboardModeOff();
         g_cConsole.m_bActive = 0;
         AurPostString("* ", 0, 0, 5.0f);
         AurPostString(g_cConsole.m_szLine, 2, 0, 5.0f);
-        g_cConsole.m_bSubmitted = 1;
+        g_cConsole.m_bSubmitted = TRUE;
         return;
     }
     else if (cChar == '\b')
@@ -1019,7 +1019,7 @@ void DoConsole(char cChar)
     }
 }
 #ifndef _XBOX
-int HandleWMCharMessage(unsigned short nChar)  // PC 0x00402270 GOG 0x00402270
+BOOL HandleWMCharMessage(unsigned short nChar)  // PC 0x00402270 GOG 0x00402270
 {
     unsigned short nCheatChar;
 
@@ -1053,7 +1053,7 @@ int HandleWMCharMessage(unsigned short nChar)  // PC 0x00402270 GOG 0x00402270
     if (nChar == nCheatChar)
     {
         if (nCheatChar == 3)
-            g_bMouseCameraRotateToggle = 0;
+            g_bMouseCameraRotateToggle = FALSE;
 
         CExoIni cIni;
         CExoString sValue;
@@ -1070,7 +1070,7 @@ int HandleWMCharMessage(unsigned short nChar)  // PC 0x00402270 GOG 0x00402270
         {
             if (g_cConsole.m_bActive != 0)
             {
-                if (g_bConsoleKeyboardCaptured != 0)
+                if (g_bConsoleKeyboardCaptured != FALSE)
                     g_pExoInput->KeyboardModeOff();
                 g_cConsole.m_bActive = 0;
             }
@@ -1084,7 +1084,7 @@ int HandleWMCharMessage(unsigned short nChar)  // PC 0x00402270 GOG 0x00402270
                 g_cConsole.m_bActive = 1;
             }
         }
-        return 1;
+        return TRUE;
     }
 
     if (g_pExoInput->GetKeyboardMode() != 0)
@@ -1092,19 +1092,19 @@ int HandleWMCharMessage(unsigned short nChar)  // PC 0x00402270 GOG 0x00402270
         if (g_cConsole.m_bActive != 0)
         {
             DoConsole((char)nChar);
-            return 1;
+            return TRUE;
         }
         if (g_pGuiMan != NULL && g_pGuiMan->HandleKeyPress(nChar) != 0)
-            return 1;
+            return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 #endif
 #ifndef _XBOX
-int HandleWMKeyDownMessage(HWND hWnd, unsigned int nKey, long nKeyData)  // PC 0x00402530 GOG 0x00402530
+BOOL HandleWMKeyDownMessage(HWND hWnd, unsigned int nKey, long nKeyData)  // PC 0x00402530 GOG 0x00402530
 {
     if (g_pAppManager->m_pClientExoApp->GetCaptureEventPlayBack() != 0)
-        return 0;
+        return FALSE;
 
     if (g_pAppManager->m_pClientExoApp->GetCaptureEvents() != 0 &&
         g_pAppManager->m_pClientExoApp->GetCaptureEventFile() != NULL)
@@ -1134,28 +1134,28 @@ int HandleWMKeyDownMessage(HWND hWnd, unsigned int nKey, long nKeyData)  // PC 0
             if (g_cConsole.m_bActive != 0)
             {
                 DoConsoleHist(nKey);
-                return 0;
+                return FALSE;
             }
             switch (nKey)
             {
             case VK_UP:
                 HandleWMCharMessage(0x1D);
-                return 0;
+                return FALSE;
             case VK_DOWN:
                 HandleWMCharMessage(0x1F);
-                return 0;
+                return FALSE;
             case VK_LEFT:
                 HandleWMCharMessage(0x1C);
-                return 0;
+                return FALSE;
             case VK_RIGHT:
                 HandleWMCharMessage(0x1E);
-                return 0;
+                return FALSE;
             }
         }
         break;
 
     case VK_F10:
-        return 1;
+        return TRUE;
 
     case VK_PROCESSKEY:
         if (g_pAppManager->m_pClientExoApp->IsClientImeUI() != 0 &&
@@ -1168,7 +1168,7 @@ int HandleWMKeyDownMessage(HWND hWnd, unsigned int nKey, long nKeyData)  // PC 0
         }
         break;
     }
-    return 0;
+    return FALSE;
 }
 #endif
 
@@ -1194,16 +1194,16 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
         if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0)
         {
             g_pAppManager->GetClientExoApp()->SetInputActive(0, 0);
-            g_bKillFocusWorked = 1;
+            g_bKillFocusWorked = TRUE;
         }
         else
         {
-            g_bKillFocusWorked = 0;
+            g_bKillFocusWorked = FALSE;
         }
         break;
 
     case WM_SETFOCUS:
-        if (g_bKillFocusWorked == 1)
+        if (g_bKillFocusWorked == TRUE)
             g_pAppManager->GetClientExoApp()->SetInputActive(1, 0);
         break;
 
@@ -1229,10 +1229,10 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
         {
             if (wParam == 0)
             {
-                int bMovie = 0;
-                g_bActivationDueToFullScreenMovie = 0;
-                g_bActivationDueToAnyMovie = 0;
-                int bMinimize = 1;
+                BOOL bMovie = FALSE;
+                g_bActivationDueToFullScreenMovie = FALSE;
+                g_bActivationDueToAnyMovie = FALSE;
+                BOOL bMinimize = TRUE;
 
                 if (g_pAppManager != NULL &&
                     g_pAppManager->GetClientExoApp() != NULL)
@@ -1240,18 +1240,18 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
                     if (g_pAurora != NULL)
                     {
                         bMovie = g_pAppManager->GetClientExoApp()->IsMoviePlaying();
-                        if (bMovie == 1)
+                        if (bMovie == TRUE)
                         {
                             if (g_pAurora->FullScreen() != 0)
-                                g_bActivationDueToFullScreenMovie = 1;
-                            g_bActivationDueToAnyMovie = 1;
+                                g_bActivationDueToFullScreenMovie = TRUE;
+                            g_bActivationDueToAnyMovie = TRUE;
                         }
-                        if (g_bActivationDueToFullScreenMovie != 0)
-                            bMinimize = 0;
+                        if (g_bActivationDueToFullScreenMovie != FALSE)
+                            bMinimize = FALSE;
                     }
                     else
                     {
-                        bMinimize = 0;
+                        bMinimize = FALSE;
                     }
                 }
                 if (bMinimize && g_pAurora != NULL &&
@@ -1265,7 +1265,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
                     DeactivateRenderWindow(bMovie);
                     g_nWindowDeactivationTickCount = GetTickCount();
                 }
-                if (g_bActivationDueToAnyMovie == 0)
+                if (g_bActivationDueToAnyMovie == FALSE)
                 {
                     RestoreMouseTrailsState();
                     RestoreScreenSaverState();
@@ -1273,7 +1273,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
             }
             else
             {
-                if (g_bActivationDueToFullScreenMovie == 0 && g_pAurora != NULL)
+                if (g_bActivationDueToFullScreenMovie == FALSE && g_pAurora != NULL)
                 {
                     if (g_pAurora->FullScreen() != 0)
                     {
@@ -1284,7 +1284,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
                             g_nReInitializing = 2;
                         }
                     }
-                    else if (g_bActivationDueToAnyMovie == 0 &&
+                    else if (g_bActivationDueToAnyMovie == FALSE &&
                              g_pAppManager->GetClientExoApp()->IsMoviePlaying() ==
                                  0 &&
                              GetTickCount() - g_nWindowDeactivationTickCount > 100)
@@ -1299,7 +1299,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
                 {
                     ActivateRenderWindow();
                 }
-                if (g_bActivationDueToAnyMovie == 0)
+                if (g_bActivationDueToAnyMovie == FALSE)
                 {
                     StoreMouseTrailsState();
                     StoreScreenSaverState();
@@ -1318,8 +1318,8 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
         break;
 
     case WM_CANCELMODE:
-        if (g_bMouseCameraRotateToggle != 0)
-            g_bMouseCameraRotateToggle = 0;
+        if (g_bMouseCameraRotateToggle != FALSE)
+            g_bMouseCameraRotateToggle = FALSE;
         break;
 
     case WM_CLOSE:
@@ -1466,7 +1466,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
             cEvent.message = nMsg;
             if (g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL &&
                 g_pAppManager->GetClientExoApp()->GetClientOptions()
-                        ->m_bReverseMouseButtons != 0)
+                        ->m_bReverseMouseButtons != FALSE)
             {
                 nMsg = WM_RBUTTONDOWN;
                 cEvent.message = nMsg;
@@ -1492,7 +1492,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
             cEvent.message = nMsg;
             if (g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL &&
                 g_pAppManager->GetClientExoApp()->GetClientOptions()
-                        ->m_bReverseMouseButtons != 0)
+                        ->m_bReverseMouseButtons != FALSE)
             {
                 nMsg = WM_RBUTTONDBLCLK;
                 cEvent.message = nMsg;
@@ -1517,7 +1517,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
             cEvent.message = nMsg;
             if (g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL &&
                 g_pAppManager->GetClientExoApp()->GetClientOptions()
-                        ->m_bReverseMouseButtons != 0)
+                        ->m_bReverseMouseButtons != FALSE)
             {
                 nMsg = WM_RBUTTONUP;
                 cEvent.message = nMsg;
@@ -1542,7 +1542,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
             cEvent.message = nMsg;
             if (g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL &&
                 g_pAppManager->GetClientExoApp()->GetClientOptions()
-                        ->m_bReverseMouseButtons != 0)
+                        ->m_bReverseMouseButtons != FALSE)
             {
                 nMsg = WM_LBUTTONDBLCLK;
                 cEvent.message = nMsg;
@@ -1568,7 +1568,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
             cEvent.message = nMsg;
             if (g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL &&
                 g_pAppManager->GetClientExoApp()->GetClientOptions()
-                        ->m_bReverseMouseButtons != 0)
+                        ->m_bReverseMouseButtons != FALSE)
             {
                 nMsg = WM_LBUTTONDOWN;
                 cEvent.message = nMsg;
@@ -1594,7 +1594,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
             cEvent.message = nMsg;
             if (g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL &&
                 g_pAppManager->GetClientExoApp()->GetClientOptions()
-                        ->m_bReverseMouseButtons != 0)
+                        ->m_bReverseMouseButtons != FALSE)
             {
                 nMsg = WM_LBUTTONUP;
                 cEvent.message = nMsg;
@@ -1795,7 +1795,7 @@ void InitOpenGLWindow(HINSTANCE hInstance, int nCmdShow)  // PC 0x00403730 GOG 0
 
 #ifndef _XBOX
 void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // PC 0x00403840 GOG 0x00403840
-                  unsigned char nBitsPerPixel, int nFlags, int bRestartMovies)
+                  unsigned char nBitsPerPixel, int nFlags, BOOL bRestartMovies)
 {
     unsigned char nMouseMode = 0xFF;
 
@@ -1803,7 +1803,7 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // PC 0x00403840
     {
         g_pAppManager->m_pClientExoApp->HideMouse(64);
 
-        int bWasFullScreen = 0;
+        BOOL bWasFullScreen = FALSE;
         HANDLE hEvent;
         HANDLE hThread;
         HWND hTrayWnd;
@@ -1811,7 +1811,7 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // PC 0x00403840
 
         if (g_pAurora->FullScreen() == 1 && nFlags == 1)
         {
-            bWasFullScreen = 1;
+            bWasFullScreen = TRUE;
             hEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
             hThread = CreateThread(NULL, 0x8000, StartAddress, hEvent, 0,
                                    &dwThreadId);
@@ -1825,22 +1825,22 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // PC 0x00403840
             }
         }
 
-        int bAlreadyReiniting = 0;
-        if (g_bInReInitAurora == 1)
-            bAlreadyReiniting = 1;
+        BOOL bAlreadyReiniting = FALSE;
+        if (g_bInReInitAurora == TRUE)
+            bAlreadyReiniting = TRUE;
         else
-            g_bInReInitAurora = 1;
+            g_bInReInitAurora = TRUE;
 
         GLfloat fClearColor[4] = {0.0f, 0.0f, 0.0f, 0.0f};
         glGetFloatv(GL_COLOR_CLEAR_VALUE, fClearColor);
 
         HWND hOldRenderWnd = g_hRenderWnd;
-        g_pAurora->ShutDown(0, bWasFullScreen == 0);
+        g_pAurora->ShutDown(0, bWasFullScreen == FALSE);
         g_hRenderWnd = NULL;
 
         CExoIni cIni;
         CExoString sValue;
-        int bHaveEntry;
+        BOOL bHaveEntry;
 
         {
             CExoString sKey("Disable Vertex Buffer Objects");
@@ -1850,7 +1850,7 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // PC 0x00403840
             bHaveEntry =
                 cIni.ReadIniEntry(sValue, sFileName, sSection, sKey);
         }
-        if (bHaveEntry != 0 && sValue.AsINT() == 1)
+        if (bHaveEntry != FALSE && sValue.AsINT() == 1)
             AurDisableVertexBufferObjects();
 
         GetTickCount();
@@ -1879,7 +1879,7 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // PC 0x00403840
             bHaveEntry =
                 cIni.ReadIniEntry(sValue, sFileName, sSection, sKey);
         }
-        if (bHaveEntry != 0)
+        if (bHaveEntry != FALSE)
         {
             if (sValue.AsINT() == 1)
                 AurDisableVertexBufferObjectsWriteOnly();
@@ -1914,19 +1914,19 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // PC 0x00403840
 
         if (g_pAppManager != NULL && g_pAppManager->m_pClientExoApp != NULL)
         {
-            if (bAlreadyReiniting == 0)
+            if (bAlreadyReiniting == FALSE)
             {
-                if (bRestartMovies == 1)
+                if (bRestartMovies == TRUE)
                     g_pAppManager->m_pClientExoApp->RestartMoviesIfNecessary();
-                g_bInReInitAurora = 0;
+                g_bInReInitAurora = FALSE;
             }
         }
-        else if (bAlreadyReiniting == 0)
+        else if (bAlreadyReiniting == FALSE)
         {
-            g_bInReInitAurora = 0;
+            g_bInReInitAurora = FALSE;
         }
 
-        if (bWasFullScreen == 1)
+        if (bWasFullScreen == TRUE)
         {
             hTrayWnd = FindWindowA("Shell_TrayWnd", NULL);
             if (hTrayWnd != NULL)
@@ -1962,7 +1962,7 @@ void ChangeResolutionForMovie()  // PC 0x00403D40 GOG 0x00403D40
     g_nLastResolutionBitsPerPixel = (unsigned char)g_nBitsPerPixel;
     if (g_pAurora->FullScreen())
     {
-        g_bMovieResolutionChanged = 1;
+        g_bMovieResolutionChanged = TRUE;
 
         CClientExoAppInternal* pInternal =
             g_pAppManager->m_pClientExoApp->m_pcExoAppInternal;
@@ -1982,7 +1982,7 @@ void ChangeResolutionForMovie()  // PC 0x00403D40 GOG 0x00403D40
     }
     else
     {
-        g_bMovieResolutionChanged = 0;
+        g_bMovieResolutionChanged = FALSE;
         SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_LOWEST);
     }
 }
@@ -2031,7 +2031,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
 
     CExoIni cIni;
     CExoString sDisableSound;
-    int bHaveEntry;
+    BOOL bHaveEntry;
 
     {
         CExoString sKey("Disable Sound");
@@ -2042,7 +2042,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
             cIni.ReadIniEntry(sDisableSound, sFileName, sSection, sKey);
     }
 
-    if (bHaveEntry != 0)
+    if (bHaveEntry != FALSE)
     {
         g_bDisableSound = (sDisableSound.AsINT() != 0);
     }
@@ -2059,7 +2059,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
     ProcessCommandLine(__argc, __argv);
     AurRenderCallback = messagepump;
 
-    int bStartFailed;
+    BOOL bStartFailed;
     {
         CExoString sLoadScreen("");
         CExoString sLoadMusic("");
@@ -2069,14 +2069,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
 
         bStartFailed = pClientExoApp->StartServices(0, sModule, sLoadMusic, sLoadScreen, 0);
     }
-    if (bStartFailed != 0)
+    if (bStartFailed != FALSE)
     {
         CloseHandle(hMutex);
         return 0;
     }
 
     g_pAppManager->m_pClientExoApp->Initialize();
-    g_bExitProgram = 0;
+    g_bExitProgram = FALSE;
     g_pAppManager->m_pClientExoApp->SetInputActive(1, 0);
     dofile("startup.txt");
     AurSetPauseOverlayColor(0.0f, 0.0f, 0.0f, 0.0f);
@@ -2088,7 +2088,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
     g_pAppManager->m_pClientExoApp->BeginIntro();
     g_pAppManager->m_pClientExoApp->DisplayMainMenu(1);
 
-    if (g_bExitProgram == 0)
+    if (g_bExitProgram == FALSE)
     {
         do
         {
@@ -2131,7 +2131,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
                 if (g_pAppManager->m_pClientExoApp->IsMoviePlaying() == 0)
                     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT |
                             GL_STENCIL_BUFFER_BIT);
-                if (g_bHeadLightEnabled != 0)
+                if (g_bHeadLightEnabled != FALSE)
                     AurEnableHeadLight();
                 else
                     AurDisableHeadLight();
@@ -2154,7 +2154,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
                             g_pAppManager->m_pServerExoApp->MainLoop() |
                             g_bExitProgram;
                         if (g_pAppManager->m_pReentrantServerStats
-                                ->m_bOperationActive == 1)
+                                ->m_bOperationActive == TRUE)
                             break;
                     }
                 }
@@ -2168,14 +2168,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
                     AurPostString(">", 0, 0, 5.0f);
                     AurPostString(g_cConsole.m_szLine, 2, 0, 5.0f);
                 }
-                if (g_cConsole.m_bSubmitted != 0)
+                if (g_cConsole.m_bSubmitted != FALSE)
                 {
                     char* sResult = FuncInterp(g_cConsole.m_szLine);
 
                     AurPostString(sResult, 0, 1, 5.0f);
                     g_cConsole.m_szLine[0] = 0;
                     g_cConsole.m_nCursorPos = 0;
-                    g_cConsole.m_bSubmitted = 0;
+                    g_cConsole.m_bSubmitted = FALSE;
                 }
                 if (g_pAppManager->m_pClientExoApp->IsMoviePlaying() == 0)
                     AurRenderStrings();
@@ -2187,15 +2187,15 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
                 if (g_pAppManager->m_pClientExoApp->IsMoviePlaying() == 0 &&
                     g_nReInitializing == 0)
                 {
-                    g_bSwappingBuffers = 1;
+                    g_bSwappingBuffers = TRUE;
                     HDC hDC = GetDC(g_hRenderWnd);
                     SwapBuffers(hDC);
                     ReleaseDC(g_hRenderWnd, hDC);
-                    g_bSwappingBuffers = 0;
+                    g_bSwappingBuffers = FALSE;
                 }
                 g_pAppManager->m_pClientExoApp
                     ->EnableMouseAtEndOfLoadModuleMovie();
-                if (g_bNiceClient != 0)
+                if (g_bNiceClient != FALSE)
                     Sleep(0);
 
                 if (displayFPS > 0.0f)
@@ -2219,7 +2219,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
                         g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
                 }
             }
-        } while (g_bExitProgram == 0);
+        } while (g_bExitProgram == FALSE);
     }
 
     g_pAppManager->DestroyServer();
@@ -2254,7 +2254,7 @@ void RestoreResolutionFromMovie()  // PC 0x00403E30 GOG 0x00403E30
     {
         SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
         pInternal->HideMovieFadePanel();
-        if (g_bMovieResolutionChanged == 1 && !g_bMovieResolutionLocked)
+        if (g_bMovieResolutionChanged == TRUE && !g_bMovieResolutionLocked)
         {
             ActivateRenderWindow();
         }
@@ -2275,7 +2275,7 @@ void RestoreResolutionFromMovie()  // PC 0x00403E30 GOG 0x00403E30
     }
     if (g_bVideoModeSettingsDirty)
     {
-        g_bVideoModeSettingsDirty = 0;
+        g_bVideoModeSettingsDirty = FALSE;
         if (pInternal != NULL)
         {
             pInternal->ReadVideoModeSettings(&g_nLastResolutionWidth,
@@ -2284,7 +2284,7 @@ void RestoreResolutionFromMovie()  // PC 0x00403E30 GOG 0x00403E30
                                              &nFlags);
         }
     }
-    if (g_bMovieResolutionChanged == 1 && !g_bMovieResolutionLocked)
+    if (g_bMovieResolutionChanged == TRUE && !g_bMovieResolutionLocked)
     {
         if (g_nLastResolutionWidth == 640 && g_nLastResolutionHeight == 480 &&
             g_nLastResolutionBitsPerPixel == 32)
@@ -2302,7 +2302,7 @@ void RestoreResolutionFromMovie()  // PC 0x00403E30 GOG 0x00403E30
 
 #ifdef _XBOX
 
-int HandleWMCharMessage(unsigned short nChar)  // Xbox 0x000123C0
+BOOL HandleWMCharMessage(unsigned short nChar)  // Xbox 0x000123C0
 {
     if (g_pAppManager->m_pClientExoApp->GetCaptureEvents() != 0 &&
         g_pAppManager->m_pClientExoApp->GetCaptureEventFile() != NULL)
@@ -2336,7 +2336,7 @@ int HandleWMCharMessage(unsigned short nChar)  // Xbox 0x000123C0
     {
         if (g_cConsole.m_bActive != 0)
         {
-            if (g_bConsoleKeyboardCaptured != 0)
+            if (g_bConsoleKeyboardCaptured != FALSE)
                 g_pExoInput->KeyboardModeOff();
             g_cConsole.m_bActive = 0;
         }
@@ -2348,7 +2348,7 @@ int HandleWMCharMessage(unsigned short nChar)  // Xbox 0x000123C0
             g_pAppManager->m_pClientExoApp->TurnOffKeyboardModal();
             g_cConsole.m_bActive = 1;
         }
-        return 1;
+        return TRUE;
     }
 
     if (g_pExoInput->GetKeyboardMode() != 0)
@@ -2356,7 +2356,7 @@ int HandleWMCharMessage(unsigned short nChar)  // Xbox 0x000123C0
         if (g_cConsole.m_bActive != 0)
         {
             DoConsole((char)nChar);
-            return 1;
+            return TRUE;
         }
         switch (nChar)
         {
@@ -2365,10 +2365,10 @@ int HandleWMCharMessage(unsigned short nChar)  // Xbox 0x000123C0
             g_cConsole.m_bActive = 1;
             g_cConsole.m_szLine[0] = 0;
             g_cConsole.m_nCursorPos = 0;
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 #endif
 
@@ -2618,7 +2618,7 @@ int antialiasmode = 0;
 ConsoleFunc ConVantialiasmode("antialiasmode", &antialiasmode);
 int g_nOldFrameBufferMode = antialiasmode;
 
-int g_bLowDiskMode = 0;
+BOOL g_bLowDiskMode = FALSE;
 unsigned char g_nBootFlags = 0;
 unsigned long g_nMainThreadId;
 
@@ -2631,9 +2631,9 @@ void SetWindowTitle()  // Xbox 0x001A2B40
 {
 }
 
-int HandleWMKeyDownMessage(HWND hWnd, unsigned int nKey, long nKeyData)  // Xbox 0x00316120
+BOOL HandleWMKeyDownMessage(HWND hWnd, unsigned int nKey, long nKeyData)  // Xbox 0x00316120
 {
-    return 0;
+    return FALSE;
 }
 
 void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // Xbox 0x00012150
@@ -2698,7 +2698,7 @@ int main()  // Xbox 0x00012560
 
     CExoIni cIni;
     CExoString sDisableSound;
-    int bHaveEntry;
+    BOOL bHaveEntry;
 
     {
         CExoString sKey("DisableSound");
@@ -2709,7 +2709,7 @@ int main()  // Xbox 0x00012560
             cIni.ReadIniEntry(sDisableSound, sFileName, sSection, sKey);
     }
 
-    if (bHaveEntry != 0)
+    if (bHaveEntry != FALSE)
     {
         g_bDisableSound = (sDisableSound.AsINT() != 0);
     }
@@ -2776,7 +2776,7 @@ int main()  // Xbox 0x00012560
         cParams.GetModuleName(), nLoadScreenHint);
     g_pAppManager->GetClientExoApp()->Initialize();
     g_pAppManager->GetClientExoApp()->GetClientOptions()->ApplySoundOptions();
-    g_bExitProgram = 0;
+    g_bExitProgram = FALSE;
     g_pAppManager->GetClientExoApp()->SetInputActive(1, 0);
 
     if (bNoLaunchData == 0)
@@ -2894,7 +2894,7 @@ int main()  // Xbox 0x00012560
         g_pAppManager->GetClientExoApp()->DisplayStartScreen();
     }
 
-    while (g_bExitProgram == 0)
+    while (g_bExitProgram == FALSE)
     {
         memoryused = (int)(65536.0f - memoryfree);
         if (maxmemoryused < memoryused)
@@ -2911,7 +2911,7 @@ int main()  // Xbox 0x00012560
                          g_nReInitializing == 2);
 
         GLRender::Clear(3);
-        if (g_bHeadLightEnabled != 0)
+        if (g_bHeadLightEnabled != FALSE)
             AurEnableHeadLight();
         else
             AurDisableHeadLight();
@@ -2928,7 +2928,7 @@ int main()  // Xbox 0x00012560
             {
                 g_bExitProgram |= g_pAppManager->GetServerExoApp()->MainLoop();
                 if (g_pAppManager->m_pReentrantServerStats->m_bOperationActive ==
-                    1)
+                    TRUE)
                 {
                     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->Draw(
                         1.0f / 30.0f);
@@ -2944,14 +2944,14 @@ int main()  // Xbox 0x00012560
             AurPostString(">", 0, 0, 5.0f);
             AurPostString(g_cConsole.m_szLine, 2, 0, 5.0f);
         }
-        if (g_cConsole.m_bSubmitted != 0)
+        if (g_cConsole.m_bSubmitted != FALSE)
         {
             char* sResult = FuncInterp(g_cConsole.m_szLine);
 
             AurPostString(sResult, 0, 1, 5.0f);
             g_cConsole.m_szLine[0] = 0;
             g_cConsole.m_nCursorPos = 0;
-            g_cConsole.m_bSubmitted = 0;
+            g_cConsole.m_bSubmitted = FALSE;
         }
         GLRender::LoadViewIdentity();
         AurRenderStrings();
@@ -2961,7 +2961,7 @@ int main()  // Xbox 0x00012560
             AurPrintString("_", g_cConsole.m_nCursorPos + 2, 0);
         }
         messagepump();
-        if (g_bNiceClient != 0)
+        if (g_bNiceClient != FALSE)
             Sleep(0);
 
         if (displayFPS > 0.0f)

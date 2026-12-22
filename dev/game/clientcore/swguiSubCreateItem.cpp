@@ -138,10 +138,10 @@ CSWGuiCreateItemSubMenu::CSWGuiCreateItemSubMenu(CSWGuiManager* pManager)
 void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
 {
     CSWGuiControl* pPrototype = m_lstOptions.m_pProtoItem;
-    int bCreated = 0;
+    BOOL bCreated = FALSE;
     CExoStringList* pResources;
     CResStruct cTopLevel;
-    int bSuccess;
+    BOOL bSuccess;
     int j;
     CSWGuiListBox* pListBox;
 
@@ -175,7 +175,7 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
                 CResRef cNewResource((char*)pName->CStr());
                 g_pExoResMan->SetResObject(cNewResource, RESTYPE_UTI, pGFF);
 #endif
-                bCreated = 1;
+                bCreated = TRUE;
             }
 
             if (pGFF != NULL && pGFF->Demand() != 0)
@@ -193,7 +193,7 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
                                                    bSuccess, cDefault);
 #endif
                 nItem = pGFF->ReadFieldINT(&cTopLevel, "BaseItem", bSuccess, 0);
-                if (bSuccess != 0 && nItem == nBaseItem)
+                if (bSuccess != FALSE && nItem == nBaseItem)
                 {
                     CExoString sTemplate;
 
@@ -211,9 +211,9 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
 
                 pGFF->Release();
                 g_pExoResMan->ReleaseResObject(pGFF);
-                if (bCreated != 0)
+                if (bCreated != FALSE)
                 {
-                    bCreated = 0;
+                    bCreated = FALSE;
                     if (pGFF != NULL)
                     {
                         delete pGFF;

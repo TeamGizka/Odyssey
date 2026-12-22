@@ -122,10 +122,10 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
     }
 }
 // PC 0x005A0E70 GOG 0x005A0EE0 Xbox 0x0027DEE0
-int CSWSMessage::GetLocStringServer(unsigned long nPlayerId,
-                                    CExoLocString& lsFirst,
-                                    CExoLocString& lsSecond,
-                                    CExoString& sResult, unsigned char nGender)
+BOOL CSWSMessage::GetLocStringServer(unsigned long nPlayerId,
+                                     CExoLocString& lsFirst,
+                                     CExoLocString& lsSecond,
+                                     CExoString& sResult, unsigned char nGender)
 {
     CExoString sFirst;
     CExoString sSecond;
@@ -134,7 +134,7 @@ int CSWSMessage::GetLocStringServer(unsigned long nPlayerId,
     sResult = "";
     if (g_pAppManager->m_pServerExoApp == NULL)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerLanguage =
         g_pAppManager->m_pServerExoApp->GetPlayerLanguage(nPlayerId);
@@ -149,13 +149,13 @@ int CSWSMessage::GetLocStringServer(unsigned long nPlayerId,
         CExoString sSpace(" ");
         sResult = sFirst + sSpace + sSecond;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005A1020 GOG 0x005A1090 Xbox 0x0027E010
-int CSWSMessage::GetLocStringServerTime(unsigned long nPlayerId,
-                                        CExoLocString& lsString,
-                                        CExoString& sResult, float& fTime,
-                                        unsigned char nGender)
+BOOL CSWSMessage::GetLocStringServerTime(unsigned long nPlayerId,
+                                         CExoLocString& lsString,
+                                         CExoString& sResult, float& fTime,
+                                         unsigned char nGender)
 {
     CExoString sFirst;
     CExoString sSecond;
@@ -172,7 +172,7 @@ int CSWSMessage::GetLocStringServerTime(unsigned long nPlayerId,
     }
     if (g_pAppManager->m_pServerExoApp == NULL)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerLanguage =
         g_pAppManager->m_pServerExoApp->GetPlayerLanguage(nPlayerId);
@@ -191,5 +191,5 @@ int CSWSMessage::GetLocStringServerTime(unsigned long nPlayerId,
             fTime = strRes.m_fSoundLength + fTime;
         }
     }
-    return 1;
+    return TRUE;
 }

@@ -212,13 +212,13 @@ void CSWGuiMainMenu::OnLoadSaveGame(CSWGuiControl* pControl)
                 g_pExoResMan->CacheResource(sEffects, RESTYPE_ERF);
             }
 #ifdef _XBOX
-            int bSelected = pControl->m_bSelected;
+            BOOL bSelected = pControl->m_bSelected;
             if (bSelected)
 #else
             if (pControl->m_bSelected)
 #endif
             {
-                m_bIdleTimerDisabled = 1;
+                m_bIdleTimerDisabled = TRUE;
                 CSWGuiSaveLoad* pSaveLoad = new CSWGuiSaveLoad(GetManager(), 0, 1);
                 GetManager()->AddPanel(pSaveLoad, CSWGuiManager::PANEL_MODE_FOREGROUND, 1);
                 if (pSaveLoad->m_nExitState != EXITSTATE_DELETE)
@@ -245,7 +245,7 @@ void CSWGuiMainMenu::OnMoviesPicked(CSWGuiControl* pControl)
             if (pControl->m_bSelected)
             {
                 g_pAppManager->m_pClientExoApp->BusyWaitMenuMusic();
-                m_bIdleTimerDisabled = 1;
+                m_bIdleTimerDisabled = TRUE;
 #ifdef _XBOX
                 pMovies = new CSWGuiTitleMovies(m_pManager);
 #else
@@ -271,7 +271,7 @@ void CSWGuiMainMenu::OnMusicPicked(CSWGuiControl* pControl)
     if (bSelected)
     {
         g_pAppManager->m_pClientExoApp->BusyWaitMenuMusic();
-        m_bIdleTimerDisabled = 1;
+        m_bIdleTimerDisabled = TRUE;
         CSWGuiTitleMusic* pMusic = new CSWGuiTitleMusic(GetManager());
         m_pManager->AddPanel(pMusic, CSWGuiManager::PANEL_MODE_MODAL, 1);
     }
@@ -286,7 +286,7 @@ void CSWGuiMainMenu::OnOptionsPicked(CSWGuiControl* pControl)
         {
             if (pControl->m_bSelected)
             {
-                m_bIdleTimerDisabled = 1;
+                m_bIdleTimerDisabled = TRUE;
                 pOptions = new CSWGuiOptionsMain(GetManager());
                 m_pManager->AddPanel(pOptions, CSWGuiManager::PANEL_MODE_MODAL, 1);
             }
@@ -454,7 +454,7 @@ void CSWGuiMainMenu::OnPanelAdded()  // PC 0x006D14C0 GOG 0x006D13F0
     {
         EXOLOG("CSWGuiMainMenu::OnPanelAdded() module %s\n", m_lstModules[0].CStr());
     }
-    int bCreated = g_pExoResMan->CreateDirectory2(sAutoSave) == 0;
+    BOOL bCreated = g_pExoResMan->CreateDirectory2(sAutoSave) == 0;
     if (!bCreated)
     {
         nNeededUnits = 4800;
@@ -490,7 +490,7 @@ void CSWGuiMainMenu::OnPanelAdded()  // PC 0x006D14C0 GOG 0x006D13F0
 void CSWGuiMainMenu::OnModulePicked(CSWGuiControl* pControl)
 {
     int bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected != FALSE)
     {
         CExoString sMessage;
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
@@ -823,7 +823,7 @@ CSWGuiMainMenu::CSWGuiMainMenu(CSWGuiManager* pManager)
 #endif
     CAurCamera* pCamera = m_view3D.m_cScene.m_pCamera;
     CAurScene* pScene = m_view3D.m_cScene.m_pScene;
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
 #ifdef _XBOX
@@ -905,14 +905,14 @@ CSWGuiMainMenu::CSWGuiMainMenu(CSWGuiManager* pManager)
 #ifdef _XBOX
     m_fIdleTime = 0.0f;
 #endif
-    m_bIdleTimerDisabled = 0;
+    m_bIdleTimerDisabled = FALSE;
 }
 
 #ifdef _XBOX
 
 void CSWGuiMainMenu::OnErrorMessageDone(CSWGuiControl* pControl)
 {
-    m_bIdleTimerDisabled = 0;
+    m_bIdleTimerDisabled = FALSE;
     if (m_lstErrorMessages[0].m_pfnCallback != NULL)
     {
         (m_lstErrorMessages[0].m_pCallbackObject->*m_lstErrorMessages[0].m_pfnCallback)(NULL);
@@ -926,7 +926,7 @@ void CSWGuiMainMenu::OnErrorMessageDone(CSWGuiControl* pControl)
 
 void CSWGuiMainMenu::ShowErrorMessage()  // Xbox 0x000A0E90
 {
-    m_bIdleTimerDisabled = 1;
+    m_bIdleTimerDisabled = TRUE;
     EXOXBOXASSERT(m_lstErrorMessages.num != 0);
     CGuiInGame* pInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
     CErrorMessageData* pMessage = &m_lstErrorMessages[0];

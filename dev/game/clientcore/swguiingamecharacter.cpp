@@ -99,7 +99,7 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
     m_lblMore.SetShown(0);
     CAurCamera* pCamera = m_viewCharacter.m_cScene.m_pCamera;
     CAurScene* pScene = m_viewCharacter.m_cScene.m_pScene;
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
         CAurObject* pLight =
@@ -153,7 +153,7 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
                              &CSWGuiInGameCharacter::RotateCharacterRight));
     m_btn3DChar.m_fRepeatDelay = 0.1f;
     m_btn3DChar.m_fRepeatRate = 0.1f;
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
         CAurObject* pLight =
@@ -395,14 +395,14 @@ void CSWGuiInGameCharacter::SetStats()
     m_lblNeededXP.SetEnabledFlag(pServerStats->GetExpNeededForLevelUp() != -1);
     m_lblNextLevel.SetEnabledFlag(pServerStats->GetExpNeededForLevelUp() != -1);
 #ifdef _XBOX
-    int bCanLevelUp = pServerStats->CanLevelUp();
+    BOOL bCanLevelUp = pServerStats->CanLevelUp();
     m_lblALevelUp.SetEnabledFlag(bCanLevelUp);
     m_lblA.SetEnabledFlag(bCanLevelUp);
     m_alblBar[6].SetEnabledFlag(bCanLevelUp);
     m_lblAuto.SetEnabledFlag(bCanLevelUp);
     m_lblY.SetEnabledFlag(bCanLevelUp);
 #else
-    int bCanLevelUp = pServerStats->CanLevelUp();
+    BOOL bCanLevelUp = pServerStats->CanLevelUp();
     m_btnLevelUp.SetEnabledFlag(bCanLevelUp);
     m_btnAuto.SetEnabledFlag(bCanLevelUp);
 #endif
@@ -412,7 +412,7 @@ void CSWGuiInGameCharacter::SetStats()
         CCAppearanceInfo aAppearance = *pCreature->GetAppearance();
         aAppearance.m_oidHeadItem = OBJECT_INVALID;
         m_pCreature->SetPortrait(pCreature->GetPortrait(0));
-        if (g_bDo3DGUIs != 0)
+        if (g_bDo3DGUIs != FALSE)
         {
             m_pCreature->SetAppearance(&aAppearance,
                 CSWCCreature::APPEARANCE_PART_BODY | CSWCCreature::APPEARANCE_PART_HEAD, 1);
@@ -515,10 +515,10 @@ void CSWGuiInGameCharacter::Draw(float fElapsed)
     return CSWGuiPanel::Draw(fElapsed);
 }
 // PC 0x0071C780 GOG 0x0071D6C0 Xbox 0x000F7240
-int CSWGuiInGameCharacter::ShowLevelUpGUI(int bAutomatic)
+BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
 {
     int bLevelUpMode = g_pAppManager->m_pClientExoApp->GetInGameGui()->m_LevelUpMode;
-    if (bLevelUpMode != 0 &&
+    if (bLevelUpMode != FALSE &&
         g_pAppManager->m_pClientExoApp->GetCharacterChangeInProgress() == 0)
     {
         SetStats();
@@ -529,9 +529,9 @@ int CSWGuiInGameCharacter::ShowLevelUpGUI(int bAutomatic)
         pLevelUp->m_pInGameCharacter = this;
         pLevelUp->m_nInputClass = bAutomatic != 0 ? INPUT_CLASS_GAME : INPUT_CLASS_GUI;
         m_pManager->AddPanel(pLevelUp, CSWGuiManager::PANEL_MODE_MODAL, 1);
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0071C880 GOG 0x0071D7C0 Xbox 0x000F72F0
 void CSWGuiInGameCharacter::StartAutoLevelup()
@@ -608,7 +608,7 @@ void CSWGuiInGameCharacter::OnPanelRemoved()
 // PC 0x0071B2D0 GOG 0x0071B3A0 Xbox 0x000F5A40
 void CSWGuiInGameCharacter::AttachModel()
 {
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         m_pCreature->AttachToScene(m_viewCharacter.m_cScene.m_pScene);
         CAurBehaviorAttachTranslate* pNode =
@@ -664,7 +664,7 @@ void CSWGuiInGameCharacter::SetLabelBonusPenaltyColour(CSWGuiLabel& lblStat,
 }
 
 // PC 0x0071B400 GOG 0x0071B4D0 Xbox 0x000F5B80
-void CSWGuiInGameCharacter::RotateCharacter(int nDirection)
+void CSWGuiInGameCharacter::RotateCharacter(BOOL nDirection)
 {
     m_pCreature->SetOrientation(
         YawPitchRoll(nDirection ? -10.0f : 10.0f, 0.0f, 0.0f) * m_pCreature->m_vOrientation);

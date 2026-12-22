@@ -44,13 +44,13 @@ const CExoString& CExoAliasListInternal::GetAliasPath(const CExoString& sAlias,
         nLength = sAlias.GetLength();
     }
 
-    int bFound = 0;
+    BOOL bFound = FALSE;
     CExoAlias* pAlias = m_pAliasList;
     while (!bFound && pAlias != NULL)
     {
         if (pAlias->m_sAlias.ComparePrefixNoCase(sAlias, nLength) == TRUE)
         {
-            bFound = 1;
+            bFound = TRUE;
         }
         else
         {
@@ -280,14 +280,14 @@ void CExoAliasListInternal::Add(const CExoString& sAlias,
         sNewPath = sNewPath + "\\";
     }
 
-    int bFound = 0;
+    BOOL bFound = FALSE;
     CExoAlias* pPrev = NULL;
     CExoAlias* pAlias = m_pAliasList;
     while (!bFound && pAlias != NULL)
     {
         if (pAlias->m_sAlias > sNewAlias)
         {
-            bFound = 1;
+            bFound = TRUE;
         }
         else
         {
@@ -332,14 +332,14 @@ void CExoAliasListInternal::ChangePath(const CExoString& sAlias,  // Xbox 0x0014
             sNewPath = sNewPath + "\\";
         }
 
-        int bFound = 0;
+        BOOL bFound = FALSE;
         CExoAlias* pAlias = m_pAliasList;
         while (!bFound && pAlias != NULL)
         {
             if (pAlias->m_sAlias == sNewAlias)
             {
                 pAlias->m_sPath = sNewPath;
-                bFound = 1;
+                bFound = TRUE;
             }
             else
             {

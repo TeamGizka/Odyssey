@@ -35,15 +35,15 @@ Gob* CSWCAnimBaseHeadWield::GetModel(unsigned char nModel)
     return pModel;
 }
 // PC 0x006F3800 GOG 0x006F33E0 Xbox 0x000C22D0
-int CSWCAnimBaseHeadWield::LoadModel(const CResRef& sModel,
-                                     unsigned char nModel)
+BOOL CSWCAnimBaseHeadWield::LoadModel(const CResRef& sModel,
+                                      unsigned char nModel)
 {
     if (nModel == 0xFE)
     {
         if (CSWCAnimBaseHead::LoadModel(sModel, 0xFE) != 0)
         {
             ReAttachWieldedObjects();
-            return 1;
+            return TRUE;
         }
     }
     else
@@ -51,15 +51,15 @@ int CSWCAnimBaseHeadWield::LoadModel(const CResRef& sModel,
         if (CSWCAnimBaseWield::LoadModel(sModel, nModel) != 0)
         {
             ReAttachWieldedObjects();
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006F3880 GOG 0x006F3460 Xbox 0x000C2350
-int CSWCAnimBaseHeadWield::ReplaceTexture(unsigned char nModel,
-                                          const CResRef& sOld,
-                                          const CResRef& sNew, int nFlags)
+BOOL CSWCAnimBaseHeadWield::ReplaceTexture(unsigned char nModel,
+                                           const CResRef& sOld,
+                                           const CResRef& sNew, int nFlags)
 {
     switch (nModel)
     {
@@ -68,23 +68,23 @@ int CSWCAnimBaseHeadWield::ReplaceTexture(unsigned char nModel,
     case 0xFF:
         return CSWCAnimBaseTW::ReplaceTexture(nModel, sOld, sNew, nFlags);
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006F38C0 GOG 0x006F34A0 Xbox 0x000C2390
-int CSWCAnimBaseHeadWield::ReplaceTexture(const CResRef& sOld,
-                                          const CResRef& sNew, int nFlags)
+BOOL CSWCAnimBaseHeadWield::ReplaceTexture(const CResRef& sOld,
+                                           const CResRef& sNew, int nFlags)
 {
     return CSWCAnimBaseTW::ReplaceTexture(sOld, sNew, nFlags) != 0 &&
            CSWCAnimBaseHead::ReplaceTexture(sOld, sNew, nFlags) != 0;
 }
 // PC 0x006F3920 GOG 0x006F3500 Xbox 0x000C23F0
-int CSWCAnimBaseHeadWield::ReplaceTexture(unsigned char nModel,
-                                          const CResRef& sOld,
-                                          const CResRef& sNew,
-                                          unsigned long nColor,
-                                          unsigned short* pnPalette,
-                                          int nPaletteSize,
-                                          unsigned long nFlags)
+BOOL CSWCAnimBaseHeadWield::ReplaceTexture(unsigned char nModel,
+                                           const CResRef& sOld,
+                                           const CResRef& sNew,
+                                           unsigned long nColor,
+                                           unsigned short* pnPalette,
+                                           int nPaletteSize,
+                                           unsigned long nFlags)
 {
     switch (nModel)
     {
@@ -97,15 +97,15 @@ int CSWCAnimBaseHeadWield::ReplaceTexture(unsigned char nModel,
                                               pnPalette, nPaletteSize,
                                               nFlags);
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006F3980 GOG 0x006F3560 Xbox 0x000C2450
-int CSWCAnimBaseHeadWield::ReplaceTexture(const CResRef& sOld,
-                                          const CResRef& sNew,
-                                          unsigned long nColor,
-                                          unsigned short* pnPalette,
-                                          int nPaletteSize,
-                                          unsigned long nFlags)
+BOOL CSWCAnimBaseHeadWield::ReplaceTexture(const CResRef& sOld,
+                                           const CResRef& sNew,
+                                           unsigned long nColor,
+                                           unsigned short* pnPalette,
+                                           int nPaletteSize,
+                                           unsigned long nFlags)
 {
     return CSWCAnimBaseTW::ReplaceTexture(sOld, sNew, nColor, pnPalette,
                                           nPaletteSize, nFlags) != 0 &&
@@ -113,12 +113,12 @@ int CSWCAnimBaseHeadWield::ReplaceTexture(const CResRef& sOld,
                                             nPaletteSize, nFlags) != 0;
 }
 // PC 0x006F3A00 GOG 0x006F35E0
-int CSWCAnimBaseHeadWield::RestoreTexture()
+BOOL CSWCAnimBaseHeadWield::RestoreTexture()
 {
     return CSWCAnimBaseHead::RestoreTexture();
 }
 // PC 0x006F3A10 GOG 0x006F35F0
-int CSWCAnimBaseHeadWield::RestoreTexture(unsigned char nModel)
+BOOL CSWCAnimBaseHeadWield::RestoreTexture(unsigned char nModel)
 {
     return CSWCAnimBaseHead::RestoreTexture(nModel);
 }
@@ -141,9 +141,9 @@ void CSWCAnimBaseHeadWield::UnloadModel(unsigned char nModel)
     }
 }
 // PC 0x006F3A90 GOG 0x006F3670
-int CSWCAnimBaseHeadWield::Wield(unsigned long nObject,
-                                 const CExoString& sSlot,
-                                 unsigned char nModel, float fScale)
+BOOL CSWCAnimBaseHeadWield::Wield(unsigned long nObject,
+                                  const CExoString& sSlot,
+                                  unsigned char nModel, float fScale)
 {
     return CSWCAnimBaseWield::Wield(nObject, sSlot, nModel, fScale);
 }
@@ -173,12 +173,12 @@ void CSWCAnimBaseHeadWield::HideHeadItem()
             pModel->AttachToScene(NULL);
         }
     }
-    m_bHeadItemHidden = 1;
+    m_bHeadItemHidden = TRUE;
 }
 // PC 0x006F3B70 GOG 0x006F3F70 Xbox 0x000C2EC0
 void CSWCAnimBaseHeadWield::ShowHeadItem()
 {
-    if (m_bHeadItemHidden != 0)
+    if (m_bHeadItemHidden != FALSE)
     {
         CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
         CSWCItem* pItem = pApp->GetItemByGameObjectID(m_nHeadItem);
@@ -191,24 +191,24 @@ void CSWCAnimBaseHeadWield::ShowHeadItem()
             }
         }
         RefreshHilite();
-        m_bHeadItemHidden = 0;
+        m_bHeadItemHidden = FALSE;
     }
 }
 // PC 0x006F3BF0 GOG 0x006F36A0
-void CSWCAnimBaseHeadWield::SetWieldLimited(int bLimited)
+void CSWCAnimBaseHeadWield::SetWieldLimited(BOOL bLimited)
 {
     CSWCAnimBaseWield::SetWieldLimited(bLimited);
 }
 // PC 0x006F3C00 GOG 0x006F36B0 Xbox 0x000C25A0
-int CSWCAnimBaseHeadWield::SetEnvMap(int nType, int nFlags,
-                                     const CResRef& sMap)
+BOOL CSWCAnimBaseHeadWield::SetEnvMap(int nType, int nFlags,
+                                      const CResRef& sMap)
 {
     return CSWCAnimBaseTW::SetEnvMap(nType, nFlags, sMap) != 0 &&
            CSWCAnimBaseHead::SetEnvMap(nType, nFlags, sMap) != 0;
 }
 // PC 0x006F3C60 GOG 0x006F3710 Xbox 0x000C2600
-int CSWCAnimBaseHeadWield::SetEnvMap(unsigned char nModel, int nType,
-                                     int nFlags, const CResRef& sMap)
+BOOL CSWCAnimBaseHeadWield::SetEnvMap(unsigned char nModel, int nType,
+                                      int nFlags, const CResRef& sMap)
 {
     if (nModel == 0xFE)
     {
@@ -220,14 +220,14 @@ int CSWCAnimBaseHeadWield::SetEnvMap(unsigned char nModel, int nType,
     }
 }
 // PC 0x006F3CA0 GOG 0x006F3750 Xbox 0x000C2640
-int CSWCAnimBaseHeadWield::RestoreEnvMap()
+BOOL CSWCAnimBaseHeadWield::RestoreEnvMap()
 {
     return CSWCAnimBaseTW::RestoreEnvMap() != 0 &&
            CSWCAnimBaseHead::RestoreEnvMap() != 0;
 }
 // PC 0x006F3CE0 GOG 0x006F3790 Xbox 0x000C2680
-int CSWCAnimBaseHeadWield::SetAnimation(unsigned short nAnimation,
-                                        float fSpeed, int nFlags, float fTime)
+BOOL CSWCAnimBaseHeadWield::SetAnimation(unsigned short nAnimation,
+                                         float fSpeed, int nFlags, float fTime)
 {
     return CSWCAnimBaseWield::SetAnimationInternal(m_pModel, nAnimation,
                                                    fSpeed, nFlags, fTime) !=
@@ -236,12 +236,12 @@ int CSWCAnimBaseHeadWield::SetAnimation(unsigned short nAnimation,
                                                 fSpeed, nFlags, fTime) != 0;
 }
 // PC 0x006F3D50 GOG 0x006F3800 Xbox 0x000C26F0
-int CSWCAnimBaseHeadWield::SetOverlayAnimation(unsigned short nAnimation,
-                                               int bLoop)
+BOOL CSWCAnimBaseHeadWield::SetOverlayAnimation(unsigned short nAnimation,
+                                                BOOL bLoop)
 {
     if (m_pModel == NULL && m_pHeadModel == NULL)
     {
-        return 0;
+        return FALSE;
     }
     return CSWCAnimBase::SetOverlayAnimation(m_pModel, nAnimation, bLoop) !=
                0 &&
@@ -280,9 +280,9 @@ int CSWCAnimBaseHeadWield::SetAnimationVisemes(float* pfWeights,
     return 1;
 }
 // PC 0x006F3E90 GOG 0x006F3940 Xbox 0x000C2860
-void CSWCAnimBaseHeadWield::SetAlwaysRender(int bAlwaysRender)
+void CSWCAnimBaseHeadWield::SetAlwaysRender(BOOL bAlwaysRender)
 {
-    if (bAlwaysRender != 0)
+    if (bAlwaysRender != FALSE)
     {
         if (m_pModel != NULL)
         {
@@ -306,9 +306,9 @@ void CSWCAnimBaseHeadWield::SetAlwaysRender(int bAlwaysRender)
     }
 }
 // PC 0x006F3F00 GOG 0x006F39B0 Xbox 0x000C2900
-void CSWCAnimBaseHeadWield::SetInCutscene(int bInCutscene)
+void CSWCAnimBaseHeadWield::SetInCutscene(BOOL bInCutscene)
 {
-    if (bInCutscene != 0)
+    if (bInCutscene != FALSE)
     {
         if (m_pModel != NULL)
         {
@@ -332,10 +332,10 @@ void CSWCAnimBaseHeadWield::SetInCutscene(int bInCutscene)
     }
 }
 // PC 0x006F3F70 GOG 0x006F3A20 Xbox 0x000C29A0
-int CSWCAnimBaseHeadWield::SetAnimationOnSubObject(unsigned char nModel,
-                                                   unsigned short nAnimation,
-                                                   float fSpeed, int nFlags,
-                                                   float fTime)
+BOOL CSWCAnimBaseHeadWield::SetAnimationOnSubObject(unsigned char nModel,
+                                                    unsigned short nAnimation,
+                                                    float fSpeed, int nFlags,
+                                                    float fTime)
 {
     if (nModel == 0xFF)
     {
@@ -428,7 +428,7 @@ int CSWCAnimBaseHeadWield::DisableBumpedOutShell()
     return CSWCAnimBaseHead::DisableBumpedOutShell();
 }
 // PC 0x006F4220 GOG 0x006F3C00
-int CSWCAnimBaseHeadWield::SetMotionBlur(int bBlur)
+int CSWCAnimBaseHeadWield::SetMotionBlur(BOOL bBlur)
 {
     return CSWCAnimBaseHead::SetMotionBlur(bBlur);
 }

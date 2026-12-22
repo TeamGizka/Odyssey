@@ -47,7 +47,7 @@ void CSWRoom::SetRoomEnvAudioProps(int nCount, CExoString* pasEnvAudio,
     }
 }
 
-inline void CSWRoom::SetNoWalkMesh(int bNoWalkMesh)
+inline void CSWRoom::SetNoWalkMesh(BOOL bNoWalkMesh)
 {
     m_bNoWalkMesh = bNoWalkMesh;
 }

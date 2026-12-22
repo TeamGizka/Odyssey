@@ -128,7 +128,7 @@ void CSWGuiMainCharGen::PortraitChanged()
     CAurCamera* pCamera = m_viewModel.m_cScene.m_pCamera;
     CCAppearanceInfo cAppearance = *m_pCreature->m_pAppearance;
     cAppearance.m_nAppearance = m_pCreature->m_pStats->m_nAppearance;
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         m_pCreature->SetAppearance(&cAppearance, 3, 1);
         m_pCreature->AttachToScene(m_viewModel.m_cScene.m_pScene);
@@ -274,7 +274,7 @@ void CSWGuiMainCharGen::BeginPlayGame()
 // PC 0x0075BDE0 GOG 0x0075BC20 Xbox 0x00137B90
 void CSWGuiMainCharGen::Draw(float fTimeStep)
 {
-    if (m_pCreature != 0 && g_bDo3DGUIs != 0 && (m_bNeedsDraw) != 0)
+    if (m_pCreature != 0 && g_bDo3DGUIs != FALSE && (m_bNeedsDraw) != 0)
     {
         CAurObject* pHead = m_pCreature->GetAnimationBase()->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
         CAurScene* pScene = m_viewModel.m_cScene.m_pScene;
@@ -378,7 +378,7 @@ CSWGuiMainCharGen::CSWGuiMainCharGen(CSWGuiManager* pManager,
     CSWGuiScene* pGuiScene = &m_viewModel.m_cScene;
     CAurScene* pScene = pGuiScene->m_pScene;
     CAurCamera* pCamera = pGuiScene->m_pCamera;
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
         pGuiScene->AddModel("charrec_light", -1);

@@ -44,13 +44,13 @@ public:
     int m_nState;
     int m_nFirstState;
     int m_anStateUsed[STATE_COUNT];
-    int m_bCanCancel;
-    int m_bShowGrantedFeats;
-    int m_bShowGrantedPowers;
+    BOOL m_bCanCancel;
+    BOOL m_bShowGrantedFeats;
+    BOOL m_bShowGrantedPowers;
     CSWGuiLevelUpPanel(CSWGuiManager* pManager, unsigned long nCreature);
     virtual void HandleInputEvent(int nEvent, int nState);
     virtual void OnPanelAdded();
-    void ChangeState(int bBack);
+    void ChangeState(BOOL bBack);
     void OnSelectPowersButton(CSWGuiControl* pControl);
     void OnSelectFeatsButton(CSWGuiControl* pControl);
     void OnSelectSkillsButton(CSWGuiControl* pControl);
@@ -60,9 +60,9 @@ public:
     void PowersSelectionCompleted();
 #ifndef _XBOX
     void OnCancelPressed(CSWGuiControl* pControl);
-    void SetCanCancel(int bCanCancel);
+    void SetCanCancel(BOOL bCanCancel);
 #else
-    void SetCanCancel(int bCanCancel) { m_bCanCancel = bCanCancel; }
+    void SetCanCancel(BOOL bCanCancel) { m_bCanCancel = bCanCancel; }
 #endif
     void ShowGrantedPowers(CSWGuiControl* pControl);
     void PlayGame();

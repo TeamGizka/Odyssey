@@ -52,7 +52,7 @@ public:
 
     int m_nMaterialMask;
     int m_nTraversalMask;
-    int m_bHit;
+    BOOL m_bHit;
     int m_nHitFace;
     Vector m_vHitPosition;
     int m_nHitMaterialMask;
@@ -90,7 +90,7 @@ public:
 
     virtual int SaveBinaryMesh(const CExoString& sFileName);
     virtual int LoadMeshBinary(CResBWM* pMesh);
-    virtual int LoadMeshText(unsigned char* pData, unsigned long nDataSize);
+    virtual BOOL LoadMeshText(unsigned char* pData, unsigned long nDataSize);
     void ComputeTriangleAdjacency();
     void ComputeRoomBorder();
     int GetAdjacentRoom(int nEdge);
@@ -101,10 +101,10 @@ public:
     int CheckAABBNode(int nNode, const Vector& vMinimum, Vector& vMaximum,
                       CSWRoomSurfaceMeshHitInfo& hitInfo);
     void TransformAABBToWorld(int nNode, const Vector& vOffset);
-    int GetEdgeVertex(int nEdge, Vector& vVertex);
-    int SetEdgeVertex(int nEdge, Vector& vVertex);
-    int GetEdgeVertices(int nEdge, Vector& vFirst, Vector& vSecond);
-    int FindTriangle(const Vector& vPosition, int bWalkable, Vector vDirection);
+    BOOL GetEdgeVertex(int nEdge, Vector& vVertex);
+    BOOL SetEdgeVertex(int nEdge, Vector& vVertex);
+    BOOL GetEdgeVertices(int nEdge, Vector& vFirst, Vector& vSecond);
+    int FindTriangle(const Vector& vPosition, BOOL bWalkable, Vector vDirection);
     int GetSurfaceMaterial(float fX, float fY, float fZ);
     int GetSurfaceMaterial(Vector vPosition);
     int GetSurfaceMaterialWalkCheckOnly(Vector vPosition);
@@ -126,7 +126,7 @@ public:
     {
         return m_nAllMaterialsMask;
     }
-    float ComputeHeight(Vector vPosition, int bWalkable);
+    float ComputeHeight(Vector vPosition, BOOL bWalkable);
     float ComputeHeight(int nFace, Vector vPosition);
     int CheckAABBWalkable(Vector vMin, Vector vMax,
                           CSWRoomSurfaceMeshHitInfo& hitInfo);
@@ -134,10 +134,10 @@ public:
                      CSWRoomSurfaceMeshHitInfo& hitInfo);
     int CheckAABBLineOfSight(Vector vStart, Vector vEnd,
                              CSWRoomSurfaceMeshHitInfo& hitInfo);
-    int ClippedLineSegmentWalkable(const Vector& vStart, const Vector& vEnd,
-                                   Vector& vClippedStart, Vector& vClippedEnd,
-                                   float& fMinHeight, float& fMaxHeight,
-                                   int& nFace);
+    BOOL ClippedLineSegmentWalkable(const Vector& vStart, const Vector& vEnd,
+                                    Vector& vClippedStart, Vector& vClippedEnd,
+                                    float& fMinHeight, float& fMaxHeight,
+                                    int& nFace);
     int WeldEdgeVertices(CSWRoomSurfaceMesh* pOther, float fTolerance,
                          Vector* pvPosition, Vector* pvOtherPosition);
     int SetRoomAdjacency(CSWRoomSurfaceMesh* pOther, int nRoom, int nOtherRoom,
@@ -145,9 +145,9 @@ public:
     void AddCrossing(const Vector& vStart, const Vector& vDirection,
                      const Vector& vCrossing, int& nCrossings, int nFace);
     int IsPointInPolygon(const Vector& vStart, const Vector& vEnd, int& nFace);
-    int ComputeClippedLineSegment(Vector vStart, Vector vEnd,
-                                  Vector& vClippedStart, Vector& vClippedEnd,
-                                  int& nFace);
+    BOOL ComputeClippedLineSegment(Vector vStart, Vector vEnd,
+                                   Vector& vClippedStart, Vector& vClippedEnd,
+                                   int& nFace);
 
     int* m_pTriangleAdjacency;
     CExoStaticArrayList<CSWRoomSurfaceExternalEdge> m_lstExternalEdges;

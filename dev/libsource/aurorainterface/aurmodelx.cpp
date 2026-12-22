@@ -32,7 +32,7 @@ int CAuroraModelX::Load()
     return 1;
 }
 // PC 0x00783830 GOG 0x00783660 Xbox 0x00330CD0
-CAuroraModelX::CAuroraModelX(CResRef cResRef, int bRequest)
+CAuroraModelX::CAuroraModelX(CResRef cResRef, BOOL bRequest)
 {
     SetResRef(cResRef, bRequest);
 }

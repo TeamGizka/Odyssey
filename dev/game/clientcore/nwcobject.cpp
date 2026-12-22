@@ -49,14 +49,14 @@ CSWCObject::CSWCObject(unsigned char nObjectType)
     m_nFadeState = FADE_STATE_VISIBLE;
     m_nDesiredFadeState = FADE_STATE_VISIBLE;
     m_fFadeAlpha = 1.0f;
-    m_bFadeFlag = 0;
-    m_bVisibilityUpdated = 0;
+    m_bFadeFlag = FALSE;
+    m_bVisibilityUpdated = FALSE;
     m_nFadeDelay = 0;
-    m_bFadeHold = 0;
-    m_bStoneTexture = 0;
-    m_bBarkTexture = 0;
-    m_bShadeTexture = 0;
-    m_bOtherTexture = 0;
+    m_bFadeHold = FALSE;
+    m_bStoneTexture = FALSE;
+    m_bBarkTexture = FALSE;
+    m_bShadeTexture = FALSE;
+    m_bOtherTexture = FALSE;
     m_pVocalization = NULL;
     m_pStreamingSound = NULL;
     m_nVocalizationFlag = 0;
@@ -65,13 +65,13 @@ CSWCObject::CSWCObject(unsigned char nObjectType)
     m_fHeadHitHeight = 2.1f;
     m_nIdleAnimation = CREATURE_ANIMATION_COMBAT_IDLE;
     m_oidIdleTarget = CGameObjectArray::INVALIDOBJID;
-    m_bShadowsVisible = 1;
+    m_bShadowsVisible = TRUE;
     m_vGroundNormal = Vector(0.0f, 0.0f, 1.0f);
     m_nObjectIdState = 0;
-    m_bFadeLocked = 0;
+    m_bFadeLocked = FALSE;
     m_nFeedbackTime = 0;
-    m_bOutOfPlace = 0;
-    m_bPlayedOutOfPlace = 0;
+    m_bOutOfPlace = FALSE;
+    m_bPlayedOutOfPlace = FALSE;
     m_pServerObject = NULL;
     m_nPortraitId = 0xFFFF;
 }
@@ -144,7 +144,7 @@ void CSWCObject::SetPopUpBubbleDefaultCreatureID(unsigned long oidCreature)
 {
 }
 // PC 0x00692D80 GOG 0x00692AF0 Xbox 0x00091960
-Gob* CSWCObject::GetModel(unsigned char nSlot, int bFlag)
+Gob* CSWCObject::GetModel(unsigned char nSlot, BOOL bFlag)
 {
     if (m_pAnimBase == NULL)
     {
@@ -153,22 +153,22 @@ Gob* CSWCObject::GetModel(unsigned char nSlot, int bFlag)
     return (Gob*)m_pAnimBase->GetModel(nSlot);
 }
 // PC 0x00692DA0 GOG 0x00692B10 Xbox 0x00091980
-int CSWCObject::ReplaceTexture(unsigned char nModel, const CResRef& cOld,
-                               const CResRef& cNew, int nFlags)
+BOOL CSWCObject::ReplaceTexture(unsigned char nModel, const CResRef& cOld,
+                                const CResRef& cNew, int nFlags)
 {
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
     return m_pAnimBase->ReplaceTexture(nModel, cOld, cNew, nFlags);
 }
 // PC 0x00692DC0 GOG 0x00692B30 Xbox 0x000919A0
-int CSWCObject::ReplaceTexture(const CResRef& cOld, const CResRef& cNew,
-                               int nFlags)
+BOOL CSWCObject::ReplaceTexture(const CResRef& cOld, const CResRef& cNew,
+                                int nFlags)
 {
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
     return m_pAnimBase->ReplaceTexture(cOld, cNew, nFlags);
 }
@@ -190,14 +190,14 @@ unsigned short CSWCObject::GetLoopingAnimation()
 void CSWCObject::SetOrientation(const Vector& vOrientation)
 {
     m_vOrientation = normalize(vOrientation);
-    if (m_pAnimBase != NULL && m_bOutOfPlace == 0)
+    if (m_pAnimBase != NULL && m_bOutOfPlace == FALSE)
     {
         m_pAnimBase->SetOrientation(vOrientation);
     }
     UpdateWalkMesh();
 }
 // PC 0x00692E70 GOG 0x00692BE0 Xbox 0x00091A50
-int CSWCObject::AnimationStationary(unsigned short nAnimation)
+BOOL CSWCObject::AnimationStationary(unsigned short nAnimation)
 {
     int nValue = 0;
     unsigned short nClient;
@@ -215,7 +215,7 @@ int CSWCObject::AnimationStationary(unsigned short nAnimation)
     {
         return nValue != 0;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x00692EE0 GOG 0x00692C50 Xbox 0x00091AC0
 int CSWCObject::AnimationPause(unsigned short nAnimation)
@@ -294,7 +294,7 @@ static inline void TraceAttachToScene()
 {
 }
 // PC 0x006945C0 GOG 0x00694360 Xbox 0x00093110
-int CSWCObject::SetLoopingAnimation(unsigned short nAnimation)
+BOOL CSWCObject::SetLoopingAnimation(unsigned short nAnimation)
 {
     int nResult = AnimationLooping(nAnimation);
     if (nResult == 1)
@@ -304,12 +304,12 @@ int CSWCObject::SetLoopingAnimation(unsigned short nAnimation)
     return nResult;
 }
 // PC 0x00693030 GOG 0x00692DA0 Xbox 0x00091C10
-int CSWCObject::AnimationLooping(unsigned short nAnimation)
+BOOL CSWCObject::AnimationLooping(unsigned short nAnimation)
 {
     if (m_nObjectType == 5 && ((nAnimation >= 0x578 && nAnimation <= 0x5F7) ||
                                (nAnimation >= 0x640 && nAnimation <= 0x6BF)))
     {
-        return 1;
+        return TRUE;
     }
     int nValue = 0;
     unsigned short nClient;
@@ -327,16 +327,16 @@ int CSWCObject::AnimationLooping(unsigned short nAnimation)
     {
         return nValue != 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006930B0 GOG 0x00692E20 Xbox 0x00091CA0
-int CSWCObject::AnimationFireAndForget(unsigned short nAnimation)
+BOOL CSWCObject::AnimationFireAndForget(unsigned short nAnimation)
 {
     if ((m_nObjectType == 5 || m_nObjectType == 9) &&
         ((nAnimation >= 0x3E8 && nAnimation <= 0x467) ||
          (nAnimation >= 0x4B0 && nAnimation <= 0x52F)))
     {
-        return 1;
+        return TRUE;
     }
     int nValue = 0;
     unsigned short nClient;
@@ -354,7 +354,7 @@ int CSWCObject::AnimationFireAndForget(unsigned short nAnimation)
     {
         return nValue != 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00693140 GOG 0x00692EB0 Xbox 0x00091D30
 int CSWCObject::AnimationOverlay(unsigned short nAnimation)
@@ -401,7 +401,7 @@ int CSWCObject::AnimationDialog(unsigned short nAnimation)
     return 1;
 }
 // PC 0x00693230 GOG 0x00692FA0 Xbox 0x00091E20
-int CSWCObject::AnimationParry(unsigned short nAnimation)
+BOOL CSWCObject::AnimationParry(unsigned short nAnimation)
 {
     int nValue = 0;
     unsigned short nClient;
@@ -419,10 +419,10 @@ int CSWCObject::AnimationParry(unsigned short nAnimation)
     {
         return nValue != 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006932A0 GOG 0x00693010 Xbox 0x00091E90
-int CSWCObject::AnimationAttack(unsigned short nAnimation)
+BOOL CSWCObject::AnimationAttack(unsigned short nAnimation)
 {
     int nValue = 0;
     unsigned short nClient;
@@ -440,7 +440,7 @@ int CSWCObject::AnimationAttack(unsigned short nAnimation)
     {
         return nValue != 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006955D0 GOG 0x00695380 Xbox 0x000940F0
 CSWCObject::~CSWCObject()
@@ -472,49 +472,49 @@ CSWCObject::~CSWCObject()
     }
 }
 // PC 0x00695700 GOG 0x006954B0 Xbox 0x000941D0
-int CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
+BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
 {
     if (g_pAppManager->GetServerExoApp() != NULL && AsSWCCreature() != NULL)
     {
         CSWSCreature* pCreature = AsSWCCreature()->GetServerCreature();
         if ((pCreature == NULL || pCreature->GetDead() || pCreature->GetDeadTemp()) &&
             nAnimation != 10006 && nAnimation != 10008 && nAnimation != 10156)
-            return 0;
+            return FALSE;
     }
     if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut &&
         m_bPlayedOutOfPlace)
-        return 0;
+        return FALSE;
     if (m_pAnimBase == NULL)
-        return 0;
+        return FALSE;
     if (!m_pAnimBase->AnimationExists(nAnimation))
-        return 0;
+        return FALSE;
 
-    int bTransformChanged = 0;
+    BOOL bTransformChanged = FALSE;
     if (m_bOutOfPlace)
     {
         Vector vPosition = m_vPosition;
-        m_bOutOfPlace = 0;
+        m_bOutOfPlace = FALSE;
         Vector vOrientation = m_vOrientation;
         m_pAnimBase->SetPosition(vPosition);
         m_pAnimBase->SetOrientation(vOrientation);
         m_pAnimBase->SetAlwaysRender(0);
         m_pAnimBase->SetInCutscene(0);
-        bTransformChanged = 1;
+        bTransformChanged = TRUE;
     }
     if ((nAnimation >= CUTSCENE_ANIMATION_W_FIRST &&
          nAnimation <= CUTSCENE_ANIMATION_W_LAST) ||
         (nAnimation >= CUTSCENE_ANIMATION_WL_FIRST &&
          nAnimation <= CUTSCENE_ANIMATION_WL_LAST))
     {
-        m_bOutOfPlace = 1;
+        m_bOutOfPlace = TRUE;
         Vector vPosition;
         Quaternion qOrientation;
         m_pAnimBase->SetPosition(vPosition);
         m_pAnimBase->SetOrientation(qOrientation);
         m_pAnimBase->SetAlwaysRender(1);
         m_pAnimBase->SetInCutscene(1);
-        bTransformChanged = 1;
-        m_bPlayedOutOfPlace = 1;
+        bTransformChanged = TRUE;
+        m_bPlayedOutOfPlace = TRUE;
     }
     if (AsSWCCreature() != NULL)
     {
@@ -533,7 +533,7 @@ int CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
         {
             m_nLoopingAnimation = nAnimation;
             m_nCurrentAnimation = nAnimation;
-            return 1;
+            return TRUE;
         }
     }
     if (m_nLoopingAnimation == 10155)
@@ -543,7 +543,7 @@ int CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
         {
             m_nLoopingAnimation = nAnimation;
             m_nCurrentAnimation = nAnimation;
-            return 1;
+            return TRUE;
         }
     }
     if (m_nLoopingAnimation == 10038)
@@ -553,7 +553,7 @@ int CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
         {
             m_nLoopingAnimation = nAnimation;
             m_nCurrentAnimation = nAnimation;
-            return 1;
+            return TRUE;
         }
     }
     if (m_nLoopingAnimation == 10154)
@@ -563,7 +563,7 @@ int CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
         {
             m_nLoopingAnimation = nAnimation;
             m_nCurrentAnimation = nAnimation;
-            return 1;
+            return TRUE;
         }
     }
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_PLEADING)
@@ -573,7 +573,7 @@ int CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
         {
             m_nLoopingAnimation = nAnimation;
             m_nCurrentAnimation = nAnimation;
-            return 1;
+            return TRUE;
         }
     }
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL)
@@ -583,7 +583,7 @@ int CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
         {
             m_nLoopingAnimation = nAnimation;
             m_nCurrentAnimation = nAnimation;
-            return 1;
+            return TRUE;
         }
     }
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_LAUGHING)
@@ -593,7 +593,7 @@ int CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
         {
             m_nLoopingAnimation = nAnimation;
             m_nCurrentAnimation = nAnimation;
-            return 1;
+            return TRUE;
         }
     }
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_SAD)
@@ -603,7 +603,7 @@ int CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
         {
             m_nLoopingAnimation = nAnimation;
             m_nCurrentAnimation = nAnimation;
-            return 1;
+            return TRUE;
         }
     }
     {
@@ -621,7 +621,7 @@ int CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                     (nAnimation == 1 && m_nLoopingAnimation == 0))
                 {
                     SetLoopingAnimation(nAnimation);
-                    return 1;
+                    return TRUE;
                 }
                 for (int i = 0; i < m_nFireForgetCapacity; ++i)
                     RemoveTopFireForgetAnimation();
@@ -722,7 +722,7 @@ int CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                     if (AsSWCCreature() != NULL)
                     {
                         int nDeathVFX;
-                        int bDeathVFX;
+                        BOOL bDeathVFX;
                         {
                             CExoString sDeathVFXColumn("DeathVFX");
                             bDeathVFX = g_pRules->Get2DArrays()->m_pAppearance->GetINTEntry(
@@ -839,7 +839,7 @@ int CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
             }
             if (!AnimationLooping(m_nCurrentAnimation) &&
                 AnimationStationary(m_nCurrentAnimation) == 1 && m_nAnimationTimer > 0)
-                return 1;
+                return TRUE;
         }
         if (nAnimation == CREATURE_ANIMATION_RUN)
             m_nIdleAnimation = CREATURE_ANIMATION_WALK;
@@ -868,13 +868,13 @@ int CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
 // PC 0x006945E0 GOG 0x00694380 Xbox 0x00093130
 void CSWCObject::TestAndReEquipweapons(int nFlag, unsigned short nAnimation)
 {
-    int bReEquip = 1;
+    int bReEquip = TRUE;
     if (AnimationHideEquippedItems(nAnimation) != 0)
     {
-        bReEquip = 0;
+        bReEquip = FALSE;
     }
-    if (AsSWCCreature() != NULL && AsSWCCreature()->m_bEquippedItemsHidden != 0
-        && bReEquip != 0
+    if (AsSWCCreature() != NULL && AsSWCCreature()->m_bEquippedItemsHidden != FALSE
+        && bReEquip != FALSE
         && g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nGlobalDialogState
             == 0)
     {
@@ -904,10 +904,10 @@ int CSWCObject::AnimationHideEquippedItems(unsigned short nAnimation)
     return 0;
 }
 // PC 0x00693380 GOG 0x006930F0 Xbox 0x00091F70
-int CSWCObject::GetTopFireForgetAnimation(unsigned short* pnAnimation,
-                                          float* pfSpeed,
-                                          unsigned long* pnLength,
-                                          void** ppData)
+BOOL CSWCObject::GetTopFireForgetAnimation(unsigned short* pnAnimation,
+                                           float* pfSpeed,
+                                           unsigned long* pnLength,
+                                           void** ppData)
 {
     unsigned long nEndDay = m_pFireForgetAnimations[0].m_nEndDay;
     unsigned long nEndTime = m_pFireForgetAnimations[0].m_nEndTime;
@@ -919,7 +919,7 @@ int CSWCObject::GetTopFireForgetAnimation(unsigned short* pnAnimation,
         *ppData = NULL;
         *pfSpeed = 1.0f;
         *pnLength = CSWCFireForgetAnimation::DEFAULT_LENGTH;
-        return 0;
+        return FALSE;
     }
     if (nElapsed == 0)
     {
@@ -932,7 +932,7 @@ int CSWCObject::GetTopFireForgetAnimation(unsigned short* pnAnimation,
             *ppData = NULL;
             *pfSpeed = 1.0f;
             *pnLength = CSWCFireForgetAnimation::DEFAULT_LENGTH;
-            return 0;
+            return FALSE;
         }
     }
     *pnAnimation = m_pFireForgetAnimations[0].m_nAnimation;
@@ -945,7 +945,7 @@ int CSWCObject::GetTopFireForgetAnimation(unsigned short* pnAnimation,
     }
     *pnLength = nRemaining;
     *pfSpeed = ((float)nLength) * m_pFireForgetAnimations[0].m_fSpeed / ((float)nRemaining);
-    return 1;
+    return TRUE;
 }
 // PC 0x00694650 GOG 0x006943F0 Xbox 0x000931A0
 void CSWCObject::AddFireForgetAnimation(unsigned short nAnimation, void* pData)
@@ -1071,51 +1071,51 @@ void CSWCObject::RemoveAllFireForgetAnimations()
     }
 }
 // PC 0x00693840 GOG 0x006935B0 Xbox 0x00092420
-int CSWCObject::AbortFireForgetAnimation(int bAbort)
+BOOL CSWCObject::AbortFireForgetAnimation(BOOL bAbort)
 {
     m_nAnimationTimer = 0;
-    if (bAbort == 0)
+    if (bAbort == FALSE)
     {
         return SetAnimation(m_nLoopingAnimation, 0, 0);
     }
     return bAbort;
 }
 // PC 0x00693870 GOG 0x006935E0 Xbox 0x00092450
-int CSWCObject::Hilite(const Vector& vColor, unsigned char nModel,
-                       float fSpeed, int bPulse)
+BOOL CSWCObject::Hilite(const Vector& vColor, unsigned char nModel,
+                        float fSpeed, BOOL bPulse)
 {
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
     return m_pAnimBase->Hilite(vColor, nModel, bPulse);
 }
 // PC 0x006938A0 GOG 0x00693610 Xbox 0x00092480
-int CSWCObject::UnHilite(unsigned char nModel)
+BOOL CSWCObject::UnHilite(unsigned char nModel)
 {
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
     return m_pAnimBase->UnHilite(nModel);
 }
 // PC 0x006938C0 GOG 0x00693630 Xbox 0x000924A0
-int CSWCObject::SetAlpha(float fAlpha, unsigned char nModel)
+BOOL CSWCObject::SetAlpha(float fAlpha, unsigned char nModel)
 {
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
     return m_pAnimBase->SetAlpha(fAlpha, nModel);
 }
 // PC 0x006938E0 GOG 0x00693650 Xbox 0x000924C0
-int CSWCObject::SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap)
+BOOL CSWCObject::SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap)
 {
     CExoString sEnvMap;
 
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
@@ -1131,7 +1131,7 @@ int CSWCObject::SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap)
         }
         if (sEnvMap.GetLength() == 0)
         {
-            return 0;
+            return FALSE;
         }
     }
     else
@@ -1142,14 +1142,14 @@ int CSWCObject::SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap)
     return m_pAnimBase->SetEnvMap(nType, nFlags, sEnvMap);
 }
 // PC 0x00693A40 GOG 0x006937B0 Xbox 0x000925C0
-int CSWCObject::SetEnvMap(unsigned char nModel, int nType, int nFlags,
-                          const CResRef& cEnvMap)
+BOOL CSWCObject::SetEnvMap(unsigned char nModel, int nType, int nFlags,
+                           const CResRef& cEnvMap)
 {
     CExoString sEnvMap;
 
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
@@ -1165,7 +1165,7 @@ int CSWCObject::SetEnvMap(unsigned char nModel, int nType, int nFlags,
         }
         if (sEnvMap.GetLength() == 0)
         {
-            return 0;
+            return FALSE;
         }
     }
     else
@@ -1176,37 +1176,37 @@ int CSWCObject::SetEnvMap(unsigned char nModel, int nType, int nFlags,
     return m_pAnimBase->SetEnvMap(nModel, nType, nFlags, sEnvMap);
 }
 // PC 0x00693BA0 GOG 0x00693910 Xbox 0x000926D0
-int CSWCObject::RestoreEnvMap()
+BOOL CSWCObject::RestoreEnvMap()
 {
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
     return m_pAnimBase->RestoreEnvMap();
 }
 // PC 0x00693BC0 GOG 0x00693930 Xbox 0x000926F0
-int CSWCObject::RestoreTexture()
+BOOL CSWCObject::RestoreTexture()
 {
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
     return m_pAnimBase->RestoreTexture();
 }
 // PC 0x00693BD0 GOG 0x00693940 Xbox 0x00092710
-int CSWCObject::RestoreTexture(unsigned char nModel)
+BOOL CSWCObject::RestoreTexture(unsigned char nModel)
 {
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
     return m_pAnimBase->RestoreTexture(nModel);
 }
 // PC 0x00693BF0 GOG 0x00693960 Xbox 0x00092730
-void CSWCObject::SetDesiredFadeState(unsigned char nState, int bFade,
+void CSWCObject::SetDesiredFadeState(unsigned char nState, BOOL bFade,
                                      unsigned long nDelay, unsigned long nDuration)
 {
-    if (this == NULL || m_bFadeLocked != 1)
+    if (this == NULL || m_bFadeLocked != TRUE)
     {
         m_nDesiredFadeState = nState;
         m_bFadeFlag = bFade;
@@ -1248,7 +1248,7 @@ void CSWCObject::SetDesiredFadeState(unsigned char nState, int bFade,
                     ShowShadowBlob();
                 }
             }
-            m_bShadowsVisible = 1;
+            m_bShadowsVisible = TRUE;
         }
         else
         {
@@ -1279,12 +1279,12 @@ void CSWCObject::SetDesiredFadeState(unsigned char nState, int bFade,
                     ShowShadowBlob();
                 }
             }
-            m_bShadowsVisible = 0;
+            m_bShadowsVisible = FALSE;
         }
     }
 }
 // PC 0x00693D50 GOG 0x00693AC0 Xbox 0x00092890
-void CSWCObject::SetPopUpBubbleText(const CExoString&, int, float, float)
+void CSWCObject::SetPopUpBubbleText(const CExoString&, BOOL, float, float)
 {
 }
 
@@ -1300,14 +1300,14 @@ void CSWCObject::SetPortrait(const CResRef& cPortrait)
 }
 // PC 0x00693DA0 GOG 0x00693B10 Xbox 0x000928E0
 int CSWCObject::CalculateProjectileTimeToTarget(const Vector& vTarget,
-                                                int bFast)
+                                                BOOL bFast)
 {
     Vector vDelta(vTarget.m_fX - m_vPosition.m_fX,
                   vTarget.m_fY - m_vPosition.m_fY,
                   vTarget.m_fZ - m_vPosition.m_fZ);
     float fDistance = magnitude(vDelta);
     float fSpeed;
-    if (bFast != 0)
+    if (bFast != FALSE)
     {
         fSpeed = 37.0f;
     }
@@ -1323,7 +1323,7 @@ void CSWCObject::RemoveShadowBlob()
     if (m_pAnimBase != NULL)
     {
         m_pAnimBase->RemoveShadowBlob();
-        if (m_bShadowsVisible != 0)
+        if (m_bShadowsVisible != FALSE)
         {
             m_pAnimBase->TurnOnShadows();
         }
@@ -1350,7 +1350,7 @@ void CSWCObject::SetPortraitId(unsigned short nPortraitId)
     m_nPortraitId = nPortraitId;
 }
 // PC 0x00693F60 GOG 0x00693CD0 Xbox 0x00092AA0
-void CSWCObject::NewVocalization(const CResRef& cVocalization, int bFlag)
+void CSWCObject::NewVocalization(const CResRef& cVocalization, BOOL bFlag)
 {
     if (m_pVocalization != NULL)
     {
@@ -1360,7 +1360,7 @@ void CSWCObject::NewVocalization(const CResRef& cVocalization, int bFlag)
     m_nVocalizationFlag = bFlag;
 }
 // PC 0x00694000 GOG 0x00693D70 Xbox 0x00092B00
-void CSWCObject::SetWind(int bEnabled, float fStrength)
+void CSWCObject::SetWind(BOOL bEnabled, float fStrength)
 {
     Gob* pModel = GetModel(MODEL_SLOT_DEFAULT, 0);
     if (pModel != NULL)
@@ -1385,7 +1385,7 @@ void CSWCObject::SetWind(int bEnabled, float fStrength)
 }
 // PC 0x0065B730 GOG 0x00693EF0 Xbox 0x00092C60
 int CSWCObject::BarkBubble(unsigned long nStrRef, const CExoString& sText,
-                           const CResRef& cSound, int nFlags)
+                           const CResRef& cSound, BOOL nFlags)
 {
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
     pClientExoApp->GetInGameGui()->ShowBarkBubble(nStrRef, sText, cSound,
@@ -1405,7 +1405,7 @@ void CSWCObject::GetFeedbackInfo(CExoString& sFeedback, unsigned long& nTime)
     nTime = m_nFeedbackTime;
 }
 // PC 0x00694700 GOG 0x006944A0 Xbox 0x00093250
-int CSWCObject::AddVisualEffect(unsigned short nEffect, int nNode,
+BOOL CSWCObject::AddVisualEffect(unsigned short nEffect, int nNode,
                                unsigned long oidCreator,
                                unsigned long oidTarget,
                                unsigned char nBeamFlag, unsigned char nFlags,
@@ -1413,16 +1413,16 @@ int CSWCObject::AddVisualEffect(unsigned short nEffect, int nNode,
 {
     if (nEffect == CSWCVisualEffectOnObject::VFX_SINGLE_INSTANCE &&
         HasVisualEffectApplied(CSWCVisualEffectOnObject::VFX_SINGLE_INSTANCE))
-        return 1;
+        return TRUE;
 
     CSWCVisualEffectOnObject* pEffect = new CSWCVisualEffectOnObject;
     if (pEffect == NULL)
-        return 0;
+        return FALSE;
     if (!pEffect->LoadVisualEffect(nEffect, nNode, m_nId, oidCreator,
                                   oidTarget, nBeamFlag, nFlags, vOffset))
     {
         delete pEffect;
-        return 0;
+        return FALSE;
     }
     m_lstVisualEffects.AddTail(pEffect);
     pEffect->StartVisualEffect();
@@ -1430,7 +1430,7 @@ int CSWCObject::AddVisualEffect(unsigned short nEffect, int nNode,
     pEffect->DetachVisualEffect();
     ActivateHardCodedVisualWithHighestPriority(
         pEffect->GetHardCodedEffectClass(), pEffect);
-    return 1;
+    return TRUE;
 }
 // PC 0x00694830 GOG 0x006945D0 Xbox 0x00093330
 void CSWCObject::StopAllVisualEffects()
@@ -1460,20 +1460,20 @@ void CSWCObject::KillAllVisualEffects()
     }
 }
 // PC 0x006948B0 GOG 0x00694650 Xbox 0x000933B0
-int CSWCObject::RefreshVisualEffects(int bFlag)
+BOOL CSWCObject::RefreshVisualEffects(BOOL bFlag)
 {
     CSWCVisualEffectOnObject* pEffect = m_lstVisualEffects.GetHead();
     for (CExoLinkedListNode* pPosition = m_lstVisualEffects.GetHeadPos();
          pPosition != NULL; pEffect = m_lstVisualEffects.GetNext(pPosition))
     {
-        if (pEffect->m_bVisualEffectDone == 0 &&
-            pEffect->m_bVisualEffectShown != 0)
+        if (pEffect->m_bVisualEffectDone == FALSE &&
+            pEffect->m_bVisualEffectShown != FALSE)
         {
             pEffect->HideVisualEffect();
             pEffect->ShowVisualEffect(0);
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x00694920 GOG 0x006946C0 Xbox 0x00093420
 void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
@@ -1485,20 +1485,20 @@ void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
     CExoLinkedListNode* pPosition = m_lstVisualEffects.GetHeadPos();
     while (pPosition != NULL)
     {
-        if (pCurrent->m_bVisualEffectDone == 0 &&
+        if (pCurrent->m_bVisualEffectDone == FALSE &&
             (unsigned char)pCurrent->GetHardCodedEffectClass() == nEffectClass)
         {
             if (pCurrent->m_nEffectType == 0)
             {
-                if (pCurrent->m_bLightSourceShadows == 0 ||
+                if (pCurrent->m_bLightSourceShadows == FALSE ||
                     g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo->GetIsDark() != 0)
                 {
-                    if (pCurrent->m_bLightSourceApplied == 0)
+                    if (pCurrent->m_bLightSourceApplied == FALSE)
                         pCurrent->ReAttachVisualEffect();
                 }
                 else
                 {
-                    if (pCurrent->m_bLightSourceApplied != 0)
+                    if (pCurrent->m_bLightSourceApplied != FALSE)
                         pCurrent->DetachVisualEffect();
                 }
             }
@@ -1515,7 +1515,7 @@ void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
     pPosition = m_lstVisualEffects.GetHeadPos();
     while (pPosition != NULL)
     {
-        if (pCurrent->m_bVisualEffectDone == 0 &&
+        if (pCurrent->m_bVisualEffectDone == FALSE &&
             (unsigned char)pCurrent->GetHardCodedEffectClass() == nEffectClass &&
             pCurrent->m_nEffectType != 0)
         {
@@ -1524,22 +1524,22 @@ void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
                 if (pCurrent->GetHardCodedEffectClass() ==
                         CSWCVisualEffectOnObject::HARDCODED_EFFECT_LIGHT)
                 {
-                    if (pCurrent->m_bLightSourceShadows == 0 ||
+                    if (pCurrent->m_bLightSourceShadows == FALSE ||
                         g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo->GetIsDark() != 0)
                     {
-                        if (pCurrent->m_bVisualEffectStopped != 0)
+                        if (pCurrent->m_bVisualEffectStopped != FALSE)
                             pCurrent->StartVisualEffect();
-                        if (pCurrent->m_bLightSourceApplied == 0)
+                        if (pCurrent->m_bLightSourceApplied == FALSE)
                             pCurrent->ReAttachVisualEffect();
                     }
-                    else if (pCurrent->m_bLightSourceApplied != 0 &&
-                             pCurrent->m_bVisualEffectStopped == 0)
+                    else if (pCurrent->m_bLightSourceApplied != FALSE &&
+                             pCurrent->m_bVisualEffectStopped == FALSE)
                         pCurrent->StopVisualEffect(0);
                 }
-                else if (pCurrent->m_bLightSourceApplied == 0)
+                else if (pCurrent->m_bLightSourceApplied == FALSE)
                     pCurrent->ReAttachVisualEffect();
             }
-            else if (pCurrent->m_bLightSourceApplied != 0)
+            else if (pCurrent->m_bLightSourceApplied != FALSE)
                 pCurrent->DetachVisualEffect();
         }
         pCurrent = m_lstVisualEffects.GetNext(pPosition);
@@ -1559,7 +1559,7 @@ void CSWCObject::SetPosition(const Vector& vPosition)
         m_nObjectType == CGameObject::OBJECT_TYPE_ITEM)
     {
 
-        int bCanFade = TRUE;
+        BOOL bCanFade = TRUE;
         if (m_nObjectType == CGameObject::OBJECT_TYPE_PLACEABLE)
         {
             CSWSPlaceable* pServerPlaceable =
@@ -1578,31 +1578,31 @@ void CSWCObject::SetPosition(const Vector& vPosition)
         }
     }
 
-    if (m_pAnimBase != NULL && m_bOutOfPlace == 0)
+    if (m_pAnimBase != NULL && m_bOutOfPlace == FALSE)
     {
         m_pAnimBase->SetPosition(vPosition);
     }
     UpdateWalkMesh();
 }
 // PC 0x00696210 GOG 0x00695FC0 Xbox 0x00094C90
-int CSWCObject::DeleteVisualEffect(unsigned short nEffect)
+BOOL CSWCObject::DeleteVisualEffect(unsigned short nEffect)
 {
     CExoLinkedListNode* pPosition = m_lstVisualEffects.GetHeadPos();
     CSWCVisualEffectOnObject* pEffect = m_lstVisualEffects.GetHead();
     while (pPosition != NULL)
     {
         if (pEffect->m_nVisualEffect == nEffect &&
-            pEffect->m_bVisualEffectDone == 0)
+            pEffect->m_bVisualEffectDone == FALSE)
         {
             DetachVisualEffectsMatchingHardCodedClass(pEffect);
             pEffect->StopVisualEffect(1);
             ActivateHardCodedVisualWithHighestPriority(
                 pEffect->GetHardCodedEffectClass(), NULL);
-            return 1;
+            return TRUE;
         }
         pEffect = m_lstVisualEffects.GetNext(pPosition);
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006962A0 GOG 0x00696050 Xbox 0x00094D20
 void CSWCObject::UpdateVisualEffectsList()
@@ -1670,9 +1670,9 @@ void CSWCObject::DetachVisualEffectsMatchingHardCodedClass(
                 pEffect->GetHardCodedEffectClass() &&
             pNewEffect != pEffect &&
             pEffect->m_nEffectType != 0 &&
-            pEffect->m_bVisualEffectDone == 0)
+            pEffect->m_bVisualEffectDone == FALSE)
         {
-            if (pEffect->m_bLightSourceApplied != 0)
+            if (pEffect->m_bLightSourceApplied != FALSE)
             {
                 pEffect->DetachVisualEffect();
             }
@@ -1682,7 +1682,7 @@ void CSWCObject::DetachVisualEffectsMatchingHardCodedClass(
     }
 }
 // PC 0x00694B80 GOG 0x00694920 Xbox 0x00093680
-int CSWCObject::HasVisualEffectApplied(unsigned long nEffect)
+BOOL CSWCObject::HasVisualEffectApplied(unsigned long nEffect)
 {
     CExoLinkedListNode* pPosition = m_lstVisualEffects.GetTailPos();
     CSWCVisualEffectOnObject* pEffect = m_lstVisualEffects.GetTail();
@@ -1690,11 +1690,11 @@ int CSWCObject::HasVisualEffectApplied(unsigned long nEffect)
     {
         if (pEffect->m_nVisualEffect == nEffect)
         {
-            return 1;
+            return TRUE;
         }
         pEffect = m_lstVisualEffects.GetPrev(pPosition);
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00694BE0 GOG 0x00694980 Xbox 0x000936E0
 float CSWCObject::GetVisualEffectAlpha()
@@ -1710,8 +1710,8 @@ float CSWCObject::GetVisualEffectAlpha()
     {
         if (pEffect->GetHardCodedEffectClass() ==
                 CSWCVisualEffectOnObject::HARDCODED_EFFECT_ALPHA &&
-            pEffect->m_bVisualEffectDone == 0 &&
-            pEffect->m_bLightSourceApplied != 0 &&
+            pEffect->m_bVisualEffectDone == FALSE &&
+            pEffect->m_bLightSourceApplied != FALSE &&
             pEffect->m_nEffectType < nEffectType)
         {
             fAlpha = pEffect->m_fAlpha;
@@ -1754,7 +1754,7 @@ visible:
     }
 }
 // PC 0x00694CF0 GOG 0x00694A90 Xbox 0x00093830
-int CSWCObject::FadeObject()
+BOOL CSWCObject::FadeObject()
 {
     if (m_nFadeState != m_nDesiredFadeState)
     {
@@ -1787,12 +1787,12 @@ int CSWCObject::FadeObject()
                     &nElapsedDay, &nElapsedTime);
                 if (nElapsedTime <= m_nFadeDuration)
                 {
-                    return 0;
+                    return FALSE;
                 }
             }
 
             CSWCCreature* pCreature = AsSWCCreature();
-            if (pCreature != NULL && pCreature->m_bInParty != 0)
+            if (pCreature != NULL && pCreature->m_bInParty != FALSE)
             {
                 pCreature->SetInParty(0);
             }
@@ -1800,14 +1800,14 @@ int CSWCObject::FadeObject()
             {
                 m_fFadeAlpha = GetFinalFadeAlpha();
                 m_nFadeState = FADE_STATE_HIDDEN;
-                if (m_bFadeFlag != 0)
+                if (m_bFadeFlag != FALSE)
                 {
                     g_pAppManager->GetClientExoApp()->GetWorldTimer()->GetWorldTime(
                         &m_nFadeStartDay, &m_nFadeStartTime);
                     m_pAnimBase->AttachToScene(NULL);
                 }
                 pCreature = AsSWCCreature();
-                if (pCreature != NULL && pCreature->m_bInParty != 0)
+                if (pCreature != NULL && pCreature->m_bInParty != FALSE)
                 {
                     pCreature->SetInParty(0);
                 }
@@ -1832,7 +1832,7 @@ int CSWCObject::FadeObject()
             m_pAnimBase->SetAlpha(m_fFadeAlpha, CSWCAnimBase::MODEL_SLOT_MAIN);
         }
     }
-    else if (m_bFadeFlag != 0)
+    else if (m_bFadeFlag != FALSE)
     {
         unsigned long nDay, nTime, nElapsedDay, nElapsedTime;
         g_pAppManager->GetClientExoApp()->GetWorldTimer()->GetWorldTime(
@@ -1842,15 +1842,15 @@ int CSWCObject::FadeObject()
             &nElapsedDay, &nElapsedTime);
         if (nElapsedTime >= m_nFadeDelay + m_nFadeDuration)
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00694FB0 GOG 0x00694D50 Xbox 0x00093AE0
 void CSWCObject::SetFadeState(unsigned char nState)
 {
-    if (this == NULL || m_bFadeLocked != 1)
+    if (this == NULL || m_bFadeLocked != TRUE)
     {
         m_nFadeState = nState;
         unsigned char nShadowMode = g_pAppManager->m_pClientExoApp
@@ -1884,7 +1884,7 @@ void CSWCObject::SetFadeState(unsigned char nState)
                     ShowShadowBlob();
                 }
             }
-            m_bShadowsVisible = 1;
+            m_bShadowsVisible = TRUE;
             m_nDesiredFadeState = FADE_STATE_VISIBLE;
             m_fFadeAlpha = GetFinalFadeAlpha();
         }
@@ -1917,7 +1917,7 @@ void CSWCObject::SetFadeState(unsigned char nState)
                     ShowShadowBlob();
                 }
             }
-            m_bShadowsVisible = 0;
+            m_bShadowsVisible = FALSE;
             m_nDesiredFadeState = FADE_STATE_HIDDEN;
             m_fFadeAlpha = GetFinalFadeAlpha();
         }
@@ -1968,8 +1968,8 @@ void CSWCObject::DetachVisualEffects()
     for (CExoLinkedListNode* pPosition = m_lstVisualEffects.GetHeadPos();
          pPosition != NULL; pEffect = m_lstVisualEffects.GetNext(pPosition))
     {
-        if (pEffect->m_bVisualEffectDone == 0 &&
-            pEffect->m_bVisualEffectShown != 0)
+        if (pEffect->m_bVisualEffectDone == FALSE &&
+            pEffect->m_bVisualEffectShown != FALSE)
         {
             pEffect->DetachVisualEffect();
         }
@@ -1982,8 +1982,8 @@ void CSWCObject::ReAttachVisualEffects()
     for (CExoLinkedListNode* pPosition = m_lstVisualEffects.GetHeadPos();
          pPosition != NULL; pEffect = m_lstVisualEffects.GetNext(pPosition))
     {
-        if (pEffect->m_bVisualEffectDone == 0 &&
-            pEffect->m_bVisualEffectShown != 0)
+        if (pEffect->m_bVisualEffectDone == FALSE &&
+            pEffect->m_bVisualEffectShown != FALSE)
         {
             pEffect->ReAttachVisualEffect();
         }
@@ -2077,7 +2077,7 @@ CSWSObject* CSWCObject::GetServerObject()
 {
     if (m_pServerObject == NULL)
     {
-        if (m_bFadeLocked != 0)
+        if (m_bFadeLocked != FALSE)
         {
             return NULL;
         }

@@ -77,7 +77,7 @@ void CSWGuiPortraitCharGen::UpdatePortraitButton()
         m_pCreature->SetAppearance(&cAppearance, 2, 1, 1);
         m_pCreature->m_pAppearance->m_nAppearance =
             m_lstAppearances[m_nPortraitIndex];
-        if (g_bDo3DGUIs != 0)
+        if (g_bDo3DGUIs != FALSE)
         {
             CAurObject* pHead = m_pCreature->GetAnimationBase()->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
             if (pHead != 0)
@@ -93,7 +93,7 @@ void CSWGuiPortraitCharGen::UpdatePortraitButton()
     }
     CResRef* pPortrait = &m_pCreature->GetPortrait(0);
     m_lblPortrait.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         m_pCreature->AttachToScene(m_viewHead.m_cScene.m_pScene);
         CAurBehaviorAttachTranslate* pNode = (CAurBehaviorAttachTranslate*)m_viewHead.m_cScene.m_pCamera->GetBehavior(CAurBehavior::TYPE_ATTACH_TRANSLATE);
@@ -119,7 +119,7 @@ void CSWGuiPortraitCharGen::Draw(float fTimeStep)
             m_lstTimedControls.DelIndex(i);
         }
     }
-    if (m_pCreature != 0 && g_bDo3DGUIs != 0)
+    if (m_pCreature != 0 && g_bDo3DGUIs != FALSE)
     {
         CAurObject* pHead = m_pCreature->GetAnimationBase()->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
         CAurScene* pScene = m_viewHead.m_cScene.m_pScene;
@@ -221,9 +221,9 @@ void CSWGuiPortraitCharGen::HandleRightButton()
 #endif
 }
 // PC 0x0076B0E0 GOG 0x0076AF00 Xbox 0x00146760
-void CSWGuiPortraitCharGen::HandleInputEvent(int nEvent, int bPressed)
+void CSWGuiPortraitCharGen::HandleInputEvent(int nEvent, BOOL bPressed)
 {
-    if (bPressed != 0)
+    if (bPressed != FALSE)
     {
         switch (nEvent)
         {
@@ -375,7 +375,7 @@ CSWGuiPortraitCharGen::CSWGuiPortraitCharGen(CSWGuiManager* pManager,
     {
         pCamera->SetViewAngle(65.0f);
     }
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         CExoString sCameraHook;
         sCameraHook.Format("camerahook%c",

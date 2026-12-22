@@ -25,36 +25,36 @@ CExoString CServerExoApp::GetModuleName()
     return m_pcExoAppInternal->GetModuleName();
 }
 // PC 0x004DBE80 GOG 0x004DBFB0 Xbox 0x00171570
-int CServerExoApp::SaveGame(unsigned long nSlot, const CExoString& sName,
-                            CSWSPlayer* pPlayer, int bAutoSave)
+BOOL CServerExoApp::SaveGame(unsigned long nSlot, const CExoString& sName,
+                             CSWSPlayer* pPlayer, BOOL bAutoSave)
 {
     return m_pcExoAppInternal->SaveGame(nSlot, sName, pPlayer, bAutoSave);
 }
 
 // Dead code: not in the PC executable
-int CServerExoApp::SendCharacterQuery(CSWSPlayer* pPlayer)
+BOOL CServerExoApp::SendCharacterQuery(CSWSPlayer* pPlayer)
 {
     return m_pcExoAppInternal->SendCharacterQuery(pPlayer);
 }
 // PC 0x004DBE90 GOG 0x004DBFC0 Xbox 0x00171580
-int CServerExoApp::LoadGame(unsigned long nSlot, const CExoString& sName,
-                            const CExoString& sModule, CSWSPlayer* pPlayer)
+BOOL CServerExoApp::LoadGame(unsigned long nSlot, const CExoString& sName,
+                             const CExoString& sModule, CSWSPlayer* pPlayer)
 {
     return m_pcExoAppInternal->LoadGame(nSlot, sName, sModule, pPlayer);
 }
 
 // Dead code: not in the PC executable
-int CServerExoApp::StartNewModule(const CExoString& sModule)
+BOOL CServerExoApp::StartNewModule(const CExoString& sModule)
 {
     return m_pcExoAppInternal->StartNewModule(sModule);
 }
 // PC 0x004DBEA0 GOG 0x004DC580 Xbox 0x00171B10
-void CServerExoApp::SetMoveToModulePending(int bPending)
+void CServerExoApp::SetMoveToModulePending(BOOL bPending)
 {
     m_pcExoAppInternal->m_bMoveToModulePending = bPending;
 }
 // PC 0x004DBEB0 GOG 0x004DC590 Xbox 0x00171B20
-int CServerExoApp::GetMoveToModulePending()
+BOOL CServerExoApp::GetMoveToModulePending()
 {
     return m_pcExoAppInternal->m_bMoveToModulePending;
 }
@@ -76,33 +76,33 @@ int CServerExoApp::GetExportAllCharactersPending()
     return m_pcExoAppInternal->m_bExportAllCharactersPending;
 }
 // PC 0x004DBED0 GOG 0x004DC5B0 Xbox 0x00171B40
-void CServerExoApp::SetExportAllCharactersPending(int bPending)
+void CServerExoApp::SetExportAllCharactersPending(BOOL bPending)
 {
     m_pcExoAppInternal->m_bExportAllCharactersPending = bPending;
 }
 
 // Dead code: not in the PC executable
-int CServerExoApp::ExportAllPlayers()
+BOOL CServerExoApp::ExportAllPlayers()
 {
     return m_pcExoAppInternal->ExportAllPlayers();
 }
 // PC 0x004DBEE0 GOG 0x004DC5C0 Xbox 0x00171B50
-int CServerExoApp::GetLoadingModule()
+BOOL CServerExoApp::GetLoadingModule()
 {
     return m_pcExoAppInternal->m_bLoadingModule;
 }
 // PC 0x004DBEF0 GOG 0x004DC5D0 Xbox 0x00171B60
-void CServerExoApp::SetLoadingModule(int bLoading)
+void CServerExoApp::SetLoadingModule(BOOL bLoading)
 {
     m_pcExoAppInternal->m_bLoadingModule = bLoading;
 }
 // PC 0x004DBF00 GOG 0x004DC5E0 Xbox 0x00171B70
-void CServerExoApp::SetAutoSavePending(int bPending)
+void CServerExoApp::SetAutoSavePending(BOOL bPending)
 {
     m_pcExoAppInternal->m_bAutoSavePending = bPending;
 }
 // PC 0x004DBF10 GOG 0x004DC5F0 Xbox 0x00171B80
-int CServerExoApp::GetAutoSavePending()
+BOOL CServerExoApp::GetAutoSavePending()
 {
     return m_pcExoAppInternal->m_bAutoSavePending;
 }
@@ -117,21 +117,21 @@ CExoString CServerExoApp::GetMoveToModuleStartWaypoint()
     return m_pcExoAppInternal->m_sMoveToModuleStartWaypoint;
 }
 // PC 0x004DBF60 GOG 0x004DBFD0 Xbox 0x00171590
-int CServerExoApp::LoadCharacterStart(unsigned char nType, CSWSPlayer* pPlayer,
-                                      CResRef cResRef, void* pData,
-                                      unsigned long nSize)
+BOOL CServerExoApp::LoadCharacterStart(unsigned char nType, CSWSPlayer* pPlayer,
+                                       CResRef cResRef, void* pData,
+                                       unsigned long nSize)
 {
     return m_pcExoAppInternal->LoadCharacterStart(nType, pPlayer, cResRef,
                                                   pData, nSize);
 }
 // PC 0x004DBFA0 GOG 0x004DC010 Xbox 0x001715D0
-int CServerExoApp::LoadCharacterFinish(CSWSPlayer* pPlayer, int bSuccess)
+BOOL CServerExoApp::LoadCharacterFinish(CSWSPlayer* pPlayer, BOOL bSuccess)
 {
     return m_pcExoAppInternal->LoadCharacterFinish(pPlayer, bSuccess);
 }
 
 // Dead code: not in the PC executable
-int CServerExoApp::LoadPrimaryPlayer(CSWSPlayer* pPlayer)
+BOOL CServerExoApp::LoadPrimaryPlayer(CSWSPlayer* pPlayer)
 {
     return m_pcExoAppInternal->LoadPrimaryPlayer(pPlayer);
 }
@@ -282,14 +282,14 @@ void CServerExoApp::SetDebugMode(int nDebugMode)
     m_pcExoAppInternal->m_nDebugMode = nDebugMode;
 }
 // PC 0x004DC170 GOG 0x004DC720 Xbox 0x00171C80
-int CServerExoApp::GetDebugMode()
+BOOL CServerExoApp::GetDebugMode()
 {
     return m_pcExoAppInternal->m_nDebugMode;
 }
 // PC 0x004DC180 GOG 0x004DC100 Xbox 0x001716C0
 int CServerExoApp::HandleMessage(unsigned long nPlayerId,
                                  unsigned char* pMessage, unsigned long nSize,
-                                 int bGuaranteed)
+                                 BOOL bGuaranteed)
 {
     return m_pcExoAppInternal->HandleMessage(nPlayerId, pMessage, nSize,
                                              bGuaranteed);
@@ -300,13 +300,13 @@ void CServerExoApp::Initialize()
     m_pcExoAppInternal->Initialize();
 }
 // PC 0x004DC1A0 GOG 0x004DC120 Xbox 0x001716E0
-int CServerExoApp::MainLoop()
+BOOL CServerExoApp::MainLoop()
 {
     return m_pcExoAppInternal->MainLoop();
 }
 // PC 0x004DC1B0 GOG 0x004DC130
-void CServerExoApp::PlayerListChange(unsigned long nPlayerId, int bAdded,
-                                     int bGuaranteed)
+void CServerExoApp::PlayerListChange(unsigned long nPlayerId, BOOL bAdded,
+                                     BOOL bGuaranteed)
 {
     m_pcExoAppInternal->PlayerListChange(nPlayerId, bAdded, bGuaranteed);
 }
@@ -317,27 +317,27 @@ void CServerExoApp::DumpServerOptionsToLog()
     m_pcExoAppInternal->DumpServerOptionsToLog();
 }
 // PC 0x004DC1C0 GOG 0x004DC140 Xbox 0x00171700
-int CServerExoApp::ContinueMessageProcessing()
+BOOL CServerExoApp::ContinueMessageProcessing()
 {
     return m_pcExoAppInternal->ContinueMessageProcessing();
 }
 // PC 0x004DC1D0 GOG 0x004DC150 Xbox 0x00171710
-void CServerExoApp::Shutdown(int bExit, int bSave)
+void CServerExoApp::Shutdown(BOOL bExit, BOOL bSave)
 {
     m_pcExoAppInternal->Shutdown(bExit, bSave);
 }
 // PC 0x004DC1E0 GOG 0x004DC160
-int CServerExoApp::UnloadModule()
+BOOL CServerExoApp::UnloadModule()
 {
     return m_pcExoAppInternal->UnloadModule();
 }
 // PC 0x004DC1F0 GOG 0x004DC170 Xbox 0x00171720
-int CServerExoApp::LoadModule(const CExoString& sModule, CSWSPlayer* pPlayer)
+BOOL CServerExoApp::LoadModule(const CExoString& sModule, CSWSPlayer* pPlayer)
 {
     return m_pcExoAppInternal->LoadModule(sModule, pPlayer);
 }
 // PC 0x004DC200 GOG 0x004DC180 Xbox 0x00171730
-int CServerExoApp::RunModule()
+BOOL CServerExoApp::RunModule()
 {
     return m_pcExoAppInternal->RunModule();
 }
@@ -380,7 +380,7 @@ void CServerExoApp::OnVideoChange()
 // Dead code: not in the PC executable
 void CServerExoApp::SetForceUpdate()
 {
-    m_pcExoAppInternal->m_bForceUpdate = 1;
+    m_pcExoAppInternal->m_bForceUpdate = TRUE;
 }
 // PC 0x004DC230 GOG 0x004DC730 Xbox 0x00171C90
 CConnectionLib* CServerExoApp::GetConnectionLib()
@@ -410,7 +410,7 @@ CSWSPlayer* CServerExoApp::GetClientObjectByPlayerId(unsigned long nPlayerId,
 }
 
 // Dead code: not in the PC executable
-int CServerExoApp::ValidatePlayerLogin(void* pPlayerData)
+BOOL CServerExoApp::ValidatePlayerLogin(void* pPlayerData)
 {
     return m_pcExoAppInternal->ValidatePlayerLogin(pPlayerData);
 }
@@ -426,12 +426,12 @@ void CServerExoApp::MovePlayerToArea(void* pData)
 }
 
 // Dead code: not in the PC executable
-int CServerExoApp::GetIsControlledByPlayer(unsigned long oidObject)
+BOOL CServerExoApp::GetIsControlledByPlayer(unsigned long oidObject)
 {
     return m_pcExoAppInternal->GetClientObjectByObjectId(oidObject) != NULL;
 }
 // PC 0x004DC2A0 GOG 0x004DC210 Xbox 0x001717D0
-int CServerExoApp::GetFactionOfObject(unsigned long oidObject, int* pnFaction)
+BOOL CServerExoApp::GetFactionOfObject(unsigned long oidObject, int* pnFaction)
 {
     return m_pcExoAppInternal->GetFactionOfObject(oidObject, pnFaction);
 }
@@ -446,7 +446,7 @@ void CServerExoApp::SkipPastDialog(unsigned long oidObject)
     m_pcExoAppInternal->SkipPastDialog(oidObject);
 }
 // PC 0x004DC2D0 GOG 0x004DC240 Xbox 0x00171800
-int CServerExoApp::GetPauseState(unsigned char nPauseType)
+BOOL CServerExoApp::GetPauseState(unsigned char nPauseType)
 {
     return m_pcExoAppInternal->GetPauseState(nPauseType);
 }
@@ -456,7 +456,7 @@ unsigned char CServerExoApp::GetActivePauseState()
     return m_pcExoAppInternal->GetActivePauseState();
 }
 // PC 0x004DC2F0 GOG 0x004DC260 Xbox 0x00171820
-void CServerExoApp::SetPauseState(unsigned char nPauseType, int bPause)
+void CServerExoApp::SetPauseState(unsigned char nPauseType, BOOL bPause)
 {
     m_pcExoAppInternal->SetPauseState(nPauseType, bPause);
 }
@@ -479,7 +479,7 @@ CExoLinkedList<unsigned long>* CServerExoApp::GetActiveExclusionList()
 }
 
 // Dead code: not in the PC executable
-int CServerExoApp::IsOnActiveExclusionList(unsigned long oidObject)
+BOOL CServerExoApp::IsOnActiveExclusionList(unsigned long oidObject)
 {
     return m_pcExoAppInternal->IsOnActiveExclusionList(oidObject);
 }
@@ -500,7 +500,7 @@ void CServerExoApp::AddCharListRequest(unsigned long nPlayerId)
 }
 
 // Dead code: not in the PC executable
-int CServerExoApp::IsOnExclusionList(unsigned long oidObject)
+BOOL CServerExoApp::IsOnExclusionList(unsigned long oidObject)
 {
     return m_pcExoAppInternal->IsOnExclusionList(oidObject);
 }
@@ -536,7 +536,7 @@ int CServerExoApp::DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformati
 
 // Dead code: not in the PC executable
 void CServerExoApp::SetCreatureFollowing(unsigned long oidCreature,
-                                         unsigned long oidTarget, int bRun,
+                                         unsigned long oidTarget, BOOL bRun,
                                          const Vector& vDestination)
 {
     CSWSCreature* pCreature =
@@ -546,7 +546,7 @@ void CServerExoApp::SetCreatureFollowing(unsigned long oidCreature,
         pCreature->ClearAllActions(1);
         if (m_pcExoAppInternal->GetGameObject(oidTarget) != NULL)
         {
-            int bStarted = 0;
+            BOOL bStarted = FALSE;
             Vector vPosition = pCreature->m_vPosition;
             pCreature->AddAction(CSWSObject::ACTION_FORCE_FOLLOW_OBJECT,
                 CSWSObject::ACTION_GROUP_NEW,
@@ -729,7 +729,7 @@ CExoString CServerExoApp::GetLastConversation()  // PC 0x004DC640 GOG 0x004DC910
     return m_pcExoAppInternal->m_sLastConversation;
 }
 #endif
-void CServerExoApp::SetActionConversation(int bActionConversation)  // PC 0x004DC670 GOG 0x004DC940 Xbox 0x00171EA0
+void CServerExoApp::SetActionConversation(BOOL bActionConversation)  // PC 0x004DC670 GOG 0x004DC940 Xbox 0x00171EA0
 {
     m_pcExoAppInternal->m_nActionConversation = bActionConversation;
 }
@@ -739,7 +739,7 @@ int CServerExoApp::GetActionConversation()
     return m_pcExoAppInternal->m_nActionConversation;
 }
 // PC 0x004DC690 GOG 0x004DC960 Xbox 0x00171EC0
-void CServerExoApp::SetIgnoreConversationStartRange(int bIgnore)
+void CServerExoApp::SetIgnoreConversationStartRange(BOOL bIgnore)
 {
     m_pcExoAppInternal->m_bIgnoreConversationStartRange = bIgnore;
 }
@@ -761,9 +761,9 @@ int CServerExoApp::TestSafeLocation(unsigned long oidObject,  // PC 0x004DC6A0 G
     return m_pcExoAppInternal->TestSafeLocation(oidObject, vPosition);
 }
 // PC 0x004DC6B0 GOG 0x004DC410 Xbox 0x001719D0
-int CServerExoApp::ComputeSafeLocation(const Vector& vPosition, float fRadius,
-                                       unsigned long oidObject, int nFlags,
-                                       Vector* pvSafe)
+BOOL CServerExoApp::ComputeSafeLocation(const Vector& vPosition, float fRadius,
+                                        unsigned long oidObject, int nFlags,
+                                        Vector* pvSafe)
 {
     return m_pcExoAppInternal->ComputeSafeLocation(vPosition, fRadius,
                                                    oidObject, nFlags, pvSafe);
@@ -774,7 +774,7 @@ int CServerExoApp::GetLoadFromSaveGame()
     return m_pcExoAppInternal->m_bLoadFromSaveGame;
 }
 // PC 0x004DC6D0 GOG 0x004DC980 Xbox 0x00171EE0
-void CServerExoApp::SetLoadFromSaveGame(int bLoadFromSaveGame)
+void CServerExoApp::SetLoadFromSaveGame(BOOL bLoadFromSaveGame)
 {
     m_pcExoAppInternal->m_bLoadFromSaveGame = bLoadFromSaveGame;
 }
@@ -784,12 +784,12 @@ int CServerExoApp::GetButtonMashCheck()
     return m_pcExoAppInternal->m_bButtonMashCheck;
 }
 // PC 0x004DC6F0 GOG 0x004DC9A0 Xbox 0x00171F00
-void CServerExoApp::SetButtonMashCheck(int bButtonMashCheck)
+void CServerExoApp::SetButtonMashCheck(BOOL bButtonMashCheck)
 {
     m_pcExoAppInternal->m_bButtonMashCheck = bButtonMashCheck;
 }
 // PC 0x004DC700 GOG 0x004DC9B0 Xbox 0x00171F10
-void CServerExoApp::SetDoingStartNewModule(int bDoingStartNewModule)
+void CServerExoApp::SetDoingStartNewModule(BOOL bDoingStartNewModule)
 {
     m_pcExoAppInternal->m_bDoingStartNewModule = bDoingStartNewModule;
 }
@@ -859,7 +859,7 @@ unsigned long CServerExoApp::GetAutoSaveTimer()
 }
 
 // Dead code: not in the PC executable
-void CServerExoApp::SetAutoSaveTimer(unsigned long nTimer, int bReset)
+void CServerExoApp::SetAutoSaveTimer(unsigned long nTimer, BOOL bReset)
 {
     m_pcExoAppInternal->m_nAutoSaveElapsedTime = nTimer;
     m_pcExoAppInternal->m_bAutoSaveTimerExpired = bReset;
@@ -960,7 +960,7 @@ CExoString CServerExoApp::GetLastConversation()  // Xbox 0x00171E80
 
 #endif
 #if defined(_XBOX) && defined(_DEBUG)
-int CServerExoApp::DebugValidatePath(unsigned long oidCreature, int bTempWayPoints)
+int CServerExoApp::DebugValidatePath(unsigned long oidCreature, BOOL bTempWayPoints)
 {
     return m_pcExoAppInternal->DebugValidatePath(oidCreature, bTempWayPoints);
 }

@@ -39,7 +39,7 @@ public:
     CExoString GetConverNameLowerText();
     CExoString GetNamePluralText();
     void LoadFeatsTable(const CExoString& sTable);
-    int IsFirstLevelGrantedFeat(unsigned short nFeat);
+    BOOL IsFirstLevelGrantedFeat(unsigned short nFeat);
 
     void SetNameStrRef(unsigned long nStrRef)  // Xbox 0x00171F80
     {
@@ -76,7 +76,7 @@ public:
         m_nFavoredClass = nClass;
     }
 
-    void SetPlayerRace(int bPlayerRace)
+    void SetPlayerRace(BOOL bPlayerRace)
     {
         m_bPlayerRace = bPlayerRace;
     }
@@ -140,7 +140,7 @@ public:
     unsigned char m_nConstitutionAdjust;
     unsigned char m_nEnduranceAdjust;
     unsigned char m_nFavoredClass;
-    int m_bPlayerRace;
+    BOOL m_bPlayerRace;
     unsigned short m_nFirstLevelGrantedFeatCount;
     unsigned short* m_pFirstLevelGrantedFeats;
     int m_nAge;

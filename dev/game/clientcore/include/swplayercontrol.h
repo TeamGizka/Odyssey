@@ -74,7 +74,7 @@ public:
         return 0.0f;
     }
 
-    virtual void SetPlayerWalking(int bWalking)  // PC 0x005EE1C0 GOG 0x005EE1A0 Xbox 0x00149D70
+    virtual void SetPlayerWalking(BOOL bWalking)  // PC 0x005EE1C0 GOG 0x005EE1A0 Xbox 0x00149D70
     {
     }
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
@@ -123,13 +123,13 @@ public:
 #endif
 
     int Initialize();
-    void SetEnabled(int bEnabled);
+    void SetEnabled(BOOL bEnabled);
     void SetPlayer(unsigned long oidPlayer);
     int SetCamera(CAurCamera* pCamera);
 
     unsigned long m_oidPlayer;
     CAurCamera* m_pCamera;
-    int m_bEnabled;
+    BOOL m_bEnabled;
 };
 
 class CSWPlayerControlCamRelative : public CSWPlayerControl
@@ -159,7 +159,7 @@ public:
     {
         return m_fLeftRight;
     }
-    virtual void SetPlayerWalking(int bWalking)  // PC 0x006CEF30 GOG 0x006CEC30 Xbox 0x0008F190
+    virtual void SetPlayerWalking(BOOL bWalking)  // PC 0x006CEF30 GOG 0x006CEC30 Xbox 0x0008F190
     {
         m_bPlayerWalking = bWalking;
     }
@@ -183,7 +183,7 @@ public:
 
     float m_fUpDown;
     float m_fLeftRight;
-    int m_bPlayerWalking;
+    BOOL m_bPlayerWalking;
     Vector m_vFacing;
     Vector m_vDesiredFacing;
     float m_fTurnRate;

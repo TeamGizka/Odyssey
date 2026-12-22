@@ -17,11 +17,11 @@ public:
     void UnloadConjureVisual();
     void UnloadCastVisual();
     void UpdateTimer(unsigned long nTime);
-    int LoadConjureVisual(CResRef cHeadVisual, CResRef cHandVisual,
-                          CResRef cGroundVisual, CResRef cSound,
-                          CResRef cVocalization, CSWCCreature* pCreature);
-    int LoadCastVisual(CResRef cHeadVisual, CResRef cHandVisual,
-                       CResRef cGroundVisual, CSWCCreature* pCreature);
+    BOOL LoadConjureVisual(CResRef cHeadVisual, CResRef cHandVisual,
+                           CResRef cGroundVisual, CResRef cSound,
+                           CResRef cVocalization, CSWCCreature* pCreature);
+    BOOL LoadCastVisual(CResRef cHeadVisual, CResRef cHandVisual,
+                        CResRef cGroundVisual, CSWCCreature* pCreature);
     void SetConjureDone(CAurObject* pObject);
 
     Gob* m_pHeadConjureVisual;
@@ -32,10 +32,10 @@ public:
     Gob* m_pGroundCastVisual;
     unsigned long m_nConjureTime;
     unsigned long m_nCastTime;
-    int m_bTimerRunning;
-    int m_bHeadConjureFaded;
-    int m_bHandConjureFaded;
-    int m_bGroundConjureFaded;
+    BOOL m_bTimerRunning;
+    BOOL m_bHeadConjureFaded;
+    BOOL m_bHandConjureFaded;
+    BOOL m_bGroundConjureFaded;
 };
 
 #endif

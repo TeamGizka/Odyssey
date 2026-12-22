@@ -32,7 +32,7 @@ int CExoRawInputInternal::GetMainDeviceLost()
 // PC 0x0062F2E0 GOG 0x0062F1D0
 void CExoRawInputInternal::ClearKeyboardBuffer()
 {
-    if (m_bKeyboardMode == 0 && m_pKeyboard != NULL && m_bActive != 0)
+    if (m_bKeyboardMode == FALSE && m_pKeyboard != NULL && m_bActive != 0)
     {
         HRESULT nResult;
         do
@@ -84,8 +84,8 @@ void CExoRawInputInternal::ClearJoystickBuffer(int nJoystick)
         (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
 }
 // PC 0x0062F3B0 GOG 0x0062F2A0
-int CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
-                                            CExoDeviceBuffer& buffer)
+BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
+                                             CExoDeviceBuffer& buffer)
 {
     DIJOYSTATE joyState;
 
@@ -98,17 +98,17 @@ int CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
     buffer.m_pEvents = new CExoDeviceEvent[256];
     if (buffer.m_pEvents == NULL)
     {
-        return 0;
+        return FALSE;
     }
     memset(buffer.m_pEvents, 0, 0x100);
     if (m_pJoysticks == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pJoysticks[nJoystick] == NULL || m_pJoystickStates == NULL ||
         m_pLastJoystickStates == NULL || m_bActive == 0)
     {
-        return 0;
+        return FALSE;
     }
     m_pJoysticks[nJoystick]->Poll();
     HRESULT hr =
@@ -121,29 +121,29 @@ int CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
             {
                 if (m_pJoysticks[nJoystick]->Acquire() != DI_OK)
                 {
-                    return 0;
+                    return FALSE;
                 }
             }
             else
             {
-                return 0;
+                return FALSE;
             }
         }
         else
         {
             if (hr == DIERR_NOTINITIALIZED)
             {
-                return 0;
+                return FALSE;
             }
             switch (hr)
             {
             case DIERR_NOTACQUIRED:
                 m_pJoysticks[nJoystick]->Acquire();
-                return 0;
+                return FALSE;
             case E_PENDING:
-                return 0;
+                return FALSE;
             }
-            return 0;
+            return FALSE;
         }
     }
     else
@@ -307,7 +307,7 @@ int CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
         m_pJoystickStates[nJoystick].m_State = joyState;
         pState->m_nTime = nTime;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0062FC00 GOG 0x0062FAF0
 int CExoRawInputInternal::GetLastState(unsigned long nDevice,
@@ -358,12 +358,12 @@ int CExoRawInputInternal::GetLastState(unsigned long nDevice,
     return nResult;
 }
 // PC 0x0062FCC0 GOG 0x0062FBB0
-int CExoRawInputInternal::IsDigital(unsigned long nDevice,
-                                    unsigned long nControl)
+BOOL CExoRawInputInternal::IsDigital(unsigned long nDevice,
+                                     unsigned long nControl)
 {
     if (nDevice == CExoInput::INPUTDEVICE_KEYBOARD)
     {
-        return 1;
+        return TRUE;
     }
     if (nDevice == CExoInput::INPUTDEVICE_MOUSE)
     {
@@ -371,7 +371,7 @@ int CExoRawInputInternal::IsDigital(unsigned long nDevice,
         {
             return nControl <= 8;
         }
-        return 1;
+        return TRUE;
     }
     return (int)nDevice >= CExoInput::INPUTDEVICE_JOYSTICKSTART &&
            ((nControl >= 0x30 && nControl <= 0x4F) ||
@@ -428,15 +428,15 @@ float CExoRawInputInternal::GetMinUseable(unsigned long nDevice,
     }
 }
 // PC 0x0062FDB0 GOG 0x0062FCA0
-int CExoRawInputInternal::GetKeyboardBuffer(CExoDeviceBuffer& buffer)
+BOOL CExoRawInputInternal::GetKeyboardBuffer(CExoDeviceBuffer& buffer)
 {
     if (m_pKeyboard == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (m_bActive == 0)
     {
-        return 0;
+        return FALSE;
     }
     if (buffer.m_pEvents != NULL)
     {
@@ -444,12 +444,12 @@ int CExoRawInputInternal::GetKeyboardBuffer(CExoDeviceBuffer& buffer)
         buffer.m_pEvents = NULL;
     }
     buffer.m_nEvents = 0;
-    if (m_bKeyboardMode == 0)
+    if (m_bKeyboardMode == FALSE)
     {
         buffer.m_pEvents = new CExoDeviceEvent[256];
         if (buffer.m_pEvents == NULL)
         {
-            return 0;
+            return FALSE;
         }
         memset(buffer.m_pEvents, 0, 0x100);
         DWORD nEvents = 256;
@@ -465,7 +465,7 @@ int CExoRawInputInternal::GetKeyboardBuffer(CExoDeviceBuffer& buffer)
                     hr = m_pKeyboard->Acquire();
                     if (hr == DI_OK)
                     {
-                        return 1;
+                        return TRUE;
                     }
                 }
                 else
@@ -477,9 +477,9 @@ int CExoRawInputInternal::GetKeyboardBuffer(CExoDeviceBuffer& buffer)
                         break;
                     case DIERR_NOTACQUIRED:
                         m_pKeyboard->Acquire();
-                        return 1;
+                        return TRUE;
                     case DIERR_NOTINITIALIZED:
-                        return 0;
+                        return FALSE;
                     }
                 }
             }
@@ -491,12 +491,12 @@ int CExoRawInputInternal::GetKeyboardBuffer(CExoDeviceBuffer& buffer)
                     hr = DIERR_INVALIDPARAM;
                     break;
                 case DI_BUFFEROVERFLOW:
-                    return 1;
+                    return TRUE;
                 }
             }
             if (hr != DI_OK)
             {
-                return 0;
+                return FALSE;
             }
         }
         else
@@ -504,12 +504,12 @@ int CExoRawInputInternal::GetKeyboardBuffer(CExoDeviceBuffer& buffer)
             buffer.m_nEvents = nEvents;
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0062FEB0 GOG 0x0062FDA0
 void CExoRawInputInternal::KeyboardModeOn()
 {
-    m_bKeyboardMode = 1;
+    m_bKeyboardMode = TRUE;
     if (m_pKeyboard != NULL)
     {
         m_pKeyboard->Unacquire();
@@ -518,22 +518,22 @@ void CExoRawInputInternal::KeyboardModeOn()
 // PC 0x0062FED0 GOG 0x0062FDC0
 void CExoRawInputInternal::KeyboardModeOff()
 {
-    m_bKeyboardMode = 0;
+    m_bKeyboardMode = FALSE;
     if (m_pKeyboard != NULL)
     {
         m_pKeyboard->Acquire();
     }
 }
 // PC 0x0062FEF0 GOG 0x0062FDE0
-void CExoRawInputInternal::SetActive(int bActive)
+void CExoRawInputInternal::SetActive(BOOL bActive)
 {
     if (bActive != m_bActive)
     {
         if (m_pKeyboard != NULL)
         {
-            if (bActive == 1)
+            if (bActive == TRUE)
             {
-                if (m_bKeyboardMode == 0)
+                if (m_bKeyboardMode == FALSE)
                 {
                     m_pKeyboard->Acquire();
                 }
@@ -545,7 +545,7 @@ void CExoRawInputInternal::SetActive(int bActive)
         }
         if (m_pMouse != NULL)
         {
-            if (bActive == 1)
+            if (bActive == TRUE)
             {
                 m_pMouse->Acquire();
             }
@@ -561,7 +561,7 @@ void CExoRawInputInternal::SetActive(int bActive)
                 IDirectInputDevice8* pJoystick = m_pJoysticks[i];
                 if (pJoystick != NULL)
                 {
-                    if (bActive == 1)
+                    if (bActive == TRUE)
                     {
                         pJoystick->Acquire();
                     }
@@ -573,7 +573,7 @@ void CExoRawInputInternal::SetActive(int bActive)
             }
         }
         m_bActive = bActive;
-        if (bActive != 0)
+        if (bActive != FALSE)
         {
             ClearKeyboardBuffer();
             ClearMouseBuffer();
@@ -660,13 +660,13 @@ CExoRawInputInternal::CExoRawInputInternal(HINSTANCE hInstance, HWND hWnd)
 {
     DIPROPDWORD dipBuffer;
 
-    m_bInitialized = 0;
+    m_bInitialized = FALSE;
     m_pDirectInput = NULL;
     m_pKeyboard = NULL;
     m_pMouse = NULL;
     m_bActive = 0;
-    m_bKeyboardMode = 0;
-    m_bInputEnabled = 1;
+    m_bKeyboardMode = FALSE;
+    m_bInputEnabled = TRUE;
     m_nLastKey = 0;
     m_nMouseButtons = 0;
     HRESULT hResult = E_FAIL;
@@ -696,7 +696,7 @@ CExoRawInputInternal::CExoRawInputInternal(HINSTANCE hInstance, HWND hWnd)
     m_pJoystickStates = NULL;
     m_pLastJoystickStates = NULL;
     m_nJoysticks = 0;
-    m_bInitialized = 1;
+    m_bInitialized = TRUE;
     nCurrentJoystick = 0;
 }
 // PC 0x00630260 GOG 0x00630150
@@ -705,24 +705,24 @@ CExoRawInputInternal::~CExoRawInputInternal()
     ShutDownDirectInput();
 }
 // PC 0x00630270 GOG 0x00630160
-int CExoRawInputInternal::InitializeDirectInputMouse()
+BOOL CExoRawInputInternal::InitializeDirectInputMouse()
 {
     DIPROPDWORD dipBuffer;
 
     if (m_pDirectInput->CreateDevice(GUID_SysMouse, &m_pMouse, NULL) != 0)
     {
         ShutDownDirectInput();
-        return 0;
+        return FALSE;
     }
     if (m_pMouse->SetDataFormat(&c_dfDIMouse) != 0)
     {
         ShutDownDirectInput();
-        return 0;
+        return FALSE;
     }
     if (m_pMouse->SetCooperativeLevel(g_hRenderWnd, DISCL_BACKGROUND | DISCL_NONEXCLUSIVE) != 0)
     {
         ShutDownDirectInput();
-        return 0;
+        return FALSE;
     }
     dipBuffer.diph.dwObj = 0;
     dipBuffer.diph.dwHow = 0;
@@ -732,29 +732,29 @@ int CExoRawInputInternal::InitializeDirectInputMouse()
     if (m_pMouse->SetProperty(DIPROP_BUFFERSIZE, &dipBuffer.diph) != 0)
     {
         ShutDownDirectInput();
-        return 0;
+        return FALSE;
     }
     if (m_pMouse->Acquire() != 0)
     {
         ShutDownDirectInput();
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x00630320 GOG 0x00630210
-int CExoRawInputInternal::GetMouseState(CExoMouseState& state)
+BOOL CExoRawInputInternal::GetMouseState(CExoMouseState& state)
 {
     if (m_pMouse == NULL)
     {
         InitializeDirectInputMouse();
     }
-    int bReady = 0;
+    BOOL bReady = FALSE;
     if (m_pMouse != NULL && m_bActive != 0)
     {
-        bReady = 1;
+        bReady = TRUE;
     }
-    if (bReady == 0)
+    if (bReady == FALSE)
     {
-        return 0;
+        return FALSE;
     }
     HRESULT hr = m_pMouse->GetDeviceState(sizeof(CExoMouseState), &state);
     if (hr != DI_OK)
@@ -767,16 +767,16 @@ int CExoRawInputInternal::GetMouseState(CExoMouseState& state)
             break;
         case DIERR_NOTINITIALIZED:
         case E_PENDING:
-            return 0;
+            return FALSE;
         default:
-            return 0;
+            return FALSE;
         }
     }
     if (hr != DI_OK)
     {
-        return 0;
+        return FALSE;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x006955A0 GOG 0x00695350
 int CExoRawInputInternal::GetControlThreshold(unsigned long nControl)

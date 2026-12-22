@@ -65,8 +65,8 @@ public:
     CCombatInformation();
     ~CCombatInformation();
 
-    int SaveData(CResGFF* pGFF, CResStruct* pStruct);
-    int LoadData(CResGFF* pGFF, CResStruct* pStruct);
+    BOOL SaveData(CResGFF* pGFF, CResStruct* pStruct);
+    BOOL LoadData(CResGFF* pGFF, CResStruct* pStruct);
     int operator==(CCombatInformation& cInfo);
     int operator!=(CCombatInformation& cInfo);
     CCombatInformation& operator=(CCombatInformation& cInfo);
@@ -256,7 +256,7 @@ public:
     };
     unsigned short RollDice(unsigned char nDice, unsigned char nDie);
     unsigned char GetMetaMagicLevelCost(unsigned char nMetaMagic);
-    int IsFeatUseable(unsigned char nWisdom, unsigned short nFeat);
+    BOOL IsFeatUseable(unsigned char nWisdom, unsigned short nFeat);
     CSWFeat* GetFeat(unsigned short nFeat);
     CExoString GetMasterFeatNameText(char nMasterFeat);
     CExoString GetMasterFeatDescriptionText(char nMasterFeat);
@@ -332,13 +332,13 @@ public:
     CSWNameGen();
 
     void UnloadNameTable();
-    int LoadNameTable(const CExoString& sNameTable);
+    BOOL LoadNameTable(const CExoString& sNameTable);
     CExoString GetRandomName(unsigned char nLength);
 
     CExoString GetRandomName(unsigned short nRace, unsigned char nNameType,
                              unsigned char nLength);
 
-    int m_bNameTableLoaded;
+    BOOL m_bNameTableLoaded;
     unsigned short m_nRace;
     unsigned char m_nGender;
 };

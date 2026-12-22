@@ -21,11 +21,11 @@
 #include <string.h>
 
 float g_fFPS = 1.0f;
-int g_bDontClearChatPrompt = 0;
-int g_bEnableMovieNotification = 0;
-int g_bEnableLiveContentIgnore = 0;
+BOOL g_bDontClearChatPrompt = FALSE;
+BOOL g_bEnableMovieNotification = FALSE;
+BOOL g_bEnableLiveContentIgnore = FALSE;
 
-int g_bProcessModuleMemUsage = 0;
+BOOL g_bProcessModuleMemUsage = FALSE;
 char* g_szProcessModuleMemName = 0;
 // PC 0x00656580 GOG 0x00656430
 int GetCheatsTurnedOn()
@@ -42,7 +42,7 @@ int GetCheatsTurnedOn()
         return 0;
     }
 
-    int bRead;
+    BOOL bRead;
     {
         CExoString sKey("EnableCheats");
         CExoString sSection("Game Options");
@@ -473,7 +473,7 @@ void revealmap()
 {
     if (GetCheatsTurnedOn() != 0)
     {
-        g_bShowFogOfWar = g_bShowFogOfWar == 0;
+        g_bShowFogOfWar = g_bShowFogOfWar == FALSE;
     }
 }
 // PC 0x00656E60 GOG 0x00656D10 Xbox 0x00036CC0
@@ -701,7 +701,7 @@ void addlevel()
 {
     if (GetCheatsTurnedOn() != 0)
     {
-        int bJedi = 0;
+        BOOL bJedi = FALSE;
         CSWSPlayer* pPlayer =
             g_pAppManager->m_pServerExoApp->GetClientObjectByPlayerId(0, 1);
         if (pPlayer != NULL)
@@ -716,7 +716,7 @@ void addlevel()
                 {
                     if (CSWClass::IsJedi(int(pCreature->m_pStats->GetClass(i))))
                     {
-                        bJedi = 1;
+                        bJedi = TRUE;
                     }
                 }
                 if (bJedi || pCreature->m_pStats->GetLevel(0) != 15)
@@ -740,14 +740,14 @@ void dancedancemalak()  // PC 0x00657510 GOG 0x006573C0 Xbox 0x001A2B40
 #ifndef _XBOX
     if (GetCheatsTurnedOn() != 0)
     {
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bDanceDanceMalak = 1;
+        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bDanceDanceMalak = TRUE;
     }
 #endif
 }
 // PC 0x00657540 GOG 0x006573F0 Xbox 0x00036D00
 int lockcamera(char* szValue)
 {
-    static int bLockcamera = 1;
+    static BOOL bLockcamera = TRUE;
     CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
 
     if (pModule != NULL)
@@ -764,12 +764,12 @@ int lockcamera(char* szValue)
                     switch (*szValue)
                     {
                     case '0':
-                        bLockcamera = 0;
+                        bLockcamera = FALSE;
                         pFollow->m_fClampDistance = 0.0f;
                         pFollow->m_fClampPitch = 0.0f;
                         break;
                     case '1':
-                        bLockcamera = 1;
+                        bLockcamera = TRUE;
                         pFollow->m_fClampDistance = 1.0f;
                         pFollow->m_fClampPitch = 1.0f;
                         break;
@@ -782,12 +782,12 @@ int lockcamera(char* szValue)
 }
 
 #ifdef _XBOX
-int g_bMovieNotification;
+BOOL g_bMovieNotification;
 #endif
 
 #if defined(_XBOX) && defined(_DEBUG)
 
-int g_bLiveContentIgnore;
+BOOL g_bLiveContentIgnore;
 
 void ToggleMovieNotification()
 {
@@ -846,7 +846,7 @@ ConsoleFunc ConFToggleLiveContentIgnore("ToggleLiveContentIgnore", ToggleLiveCon
 #include "exoinput.h"
 #include "twodimarray.h"
 
-extern int g_bEnableScreenCapture;
+extern BOOL g_bEnableScreenCapture;
 
 char* fps(char* szArgs)
 {
@@ -914,7 +914,7 @@ char* MacroPlay(char* szArgs)
     }
     g_pAppManager->GetClientExoApp()->SetCaptureEventPlayBack(*szArgs ? szArgs : "inputmacro.default");
     g_pAppManager->m_pClientExoApp->SetCaptureEventPlayBack(5);
-    g_bEnableScreenCapture = 0;
+    g_bEnableScreenCapture = FALSE;
     return "Playing Macro...";
 }
 

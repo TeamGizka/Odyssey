@@ -50,7 +50,7 @@ public:
 #else
     CExoString GetModuleTitle();
 #endif
-    void SetCameraFollow(unsigned long oidTarget, int bSnap);
+    void SetCameraFollow(unsigned long oidTarget, BOOL bSnap);
     void TiltCamera(float fTilt);
     void AcclTiltCamera(float fTilt);
     void TurnCamera(float fTurn, float fTimeStep);
@@ -67,18 +67,18 @@ public:
     void UnloadAnimatedCamera();
     float SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView,
                             unsigned long oidTarget);
-    int IsCameraAnimated();
+    BOOL IsCameraAnimated();
     int CanUpdate();
     void SetDialogCamera(int nDialogType);
-    int SetFreeLookCamera(unsigned long oidTarget);
+    BOOL SetFreeLookCamera(unsigned long oidTarget);
     int SetCombatCamera();
-    int SetNavigateCamera();
+    BOOL SetNavigateCamera();
     int ShakeCamera(unsigned long nDelay, unsigned long nDuration);
     int BumpCamera(unsigned long nDelay);
     void UpdateCameraBumpAndShake(float fTimeDelta);
     CSWMiniGame* GetMiniGame();
     void UpdateCameraFollow(float fTimeDelta);
-    int RestoreCamera();
+    BOOL RestoreCamera();
 
     CAurCamera* GetCamera() { return m_pModuleCamera; }
     CSWCArea* GetArea() { return m_pInfo; }
@@ -87,7 +87,7 @@ public:
     float UpdateNormalCameraCollision(float fTimeDelta, float fZoom);
     float UpdatePushCameraCollision(float fTimeDelta, float fZoom);
     float UpdateCameraCollision(float fTimeDelta, float fZoom);
-    int FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch);
+    BOOL FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch);
     void Update(float fTimeDelta);
 
     int m_nCameraType;
@@ -105,10 +105,10 @@ public:
     float m_fCameraDistance;
     float m_fCameraYaw;
     float m_fCameraPitch;
-    int m_bCameraMoved;
-    int m_bCameraFollowTurning;
-    int m_bCameraFollowPaused;
-    int m_bCameraCollisionChanged;
+    BOOL m_bCameraMoved;
+    BOOL m_bCameraFollowTurning;
+    BOOL m_bCameraFollowPaused;
+    BOOL m_bCameraCollisionChanged;
     char m_nCameraTurnPreference;
     float m_fCameraTilt;
     float m_fCameraTurn;
@@ -127,22 +127,22 @@ public:
     int m_nCameraModeParam;
     int m_nCameraModeTime;
     int m_nCameraModeDelay;
-    int m_bCameraModePending;
+    BOOL m_bCameraModePending;
     char m_nCameraMode;
     unsigned char m_nLastCameraMode;
-    int m_bCameraModeChanged;
+    BOOL m_bCameraModeChanged;
     int m_nCameraShakeTime;
     int m_nCameraShakeAmount;
     int m_nCameraShakeDelay;
     int m_nCameraShakeLength;
-    int m_bCameraShakeChanged;
+    BOOL m_bCameraShakeChanged;
     unsigned long m_nCameraBumpTime;
     unsigned long m_nCameraBumpDelay;
-    int m_bCameraBumpChanged;
-    int m_bPlayerWasIdle;
-    int m_bCameraTurnChanged;
-    int m_bCameraZoomChanged;
-    int m_bCameraTiltChanged;
+    BOOL m_bCameraBumpChanged;
+    BOOL m_bPlayerWasIdle;
+    BOOL m_bCameraTurnChanged;
+    BOOL m_bCameraZoomChanged;
+    BOOL m_bCameraTiltChanged;
     CCameraSettings m_cameraSettings;
     Gob* m_pAnimatedCamera;
     CExoString m_sAnimatedCamera;

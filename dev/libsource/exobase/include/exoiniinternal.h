@@ -10,10 +10,10 @@ class CExoIniInternal
 public:
     CExoIniInternal();
     ~CExoIniInternal();
-    int ReadIniEntry(CExoString&, const CExoString&, const CExoString&,
-                     const CExoString&);
-    int WriteIniEntry(const CExoString&, const CExoString&, const CExoString&,
+    BOOL ReadIniEntry(CExoString&, const CExoString&, const CExoString&,
                       const CExoString&);
+    BOOL WriteIniEntry(const CExoString&, const CExoString&, const CExoString&,
+                       const CExoString&);
 
     CExoLinkedList<CFileSection> m_lstSections;
     CExoString m_sFile;

@@ -86,7 +86,7 @@ const float CSWSArea::MAX_OBJECT_CHATSHOUTSILENT_DISTANCE = 1000.0f;
 int g_nBSPWidth = 40;
 int g_nBSPHeight = 40;
 // PC 0x004E2040 GOG 0x004E2160 Xbox 0x001E5050
-int CSWSArea::GetFirstObjectIndiceByX(int* pnIndex, float fX)
+BOOL CSWSArea::GetFirstObjectIndiceByX(int* pnIndex, float fX)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
@@ -103,16 +103,16 @@ int CSWSArea::GetFirstObjectIndiceByX(int* pnIndex, float fX)
             if (nLow == nHigh)
             {
                 *pnIndex = nLow;
-                return 1;
+                return TRUE;
             }
-            return 0;
+            return FALSE;
         }
         nMid = (nLow + nHigh) >> 1;
         if (pObjectArray->GetGameObject(m_lstObjectIds[nMid],
                                         &pGameObject) !=
             CGameObjectArray::SUCCESS)
         {
-            return 0;
+            return FALSE;
         }
         if (((CSWSObject*)pGameObject)->m_vPosition.m_fX >= fX)
         {
@@ -128,7 +128,7 @@ int CSWSArea::GetFirstObjectIndiceByX(int* pnIndex, float fX)
         }
     }
     *pnIndex = nMid;
-    return 1;
+    return TRUE;
 }
 // PC 0x004E2100 GOG 0x004E2220 Xbox 0x001E5110
 int CSWSArea::UpdatePositionInObjectsArray(CGameObject* pObject)
@@ -183,7 +183,7 @@ int CSWSArea::UpdatePositionInObjectsArray(CGameObject* pObject)
     return 1;
 }
 // PC 0x004E22D0 GOG 0x004E23F0 Xbox 0x001E52E0
-int CSWSArea::GetFirstObjectInArea(unsigned long& oidObject)
+BOOL CSWSArea::GetFirstObjectInArea(unsigned long& oidObject)
 {
     int nObjectCount;
 
@@ -191,13 +191,13 @@ int CSWSArea::GetFirstObjectInArea(unsigned long& oidObject)
     m_nObjectIterator = 0;
     if (nObjectCount == 0)
     {
-        return 0;
+        return FALSE;
     }
     oidObject = m_lstObjectIds[0];
-    return 1;
+    return TRUE;
 }
 // PC 0x004E2300 GOG 0x004E2420 Xbox 0x001E5310
-int CSWSArea::GetNextObjectInArea(unsigned long& oidObject)
+BOOL CSWSArea::GetNextObjectInArea(unsigned long& oidObject)
 {
     int nObjectCount;
     int nObjectIndex;
@@ -208,12 +208,12 @@ int CSWSArea::GetNextObjectInArea(unsigned long& oidObject)
     if (nObjectIndex < nObjectCount)
     {
         oidObject = m_lstObjectIds[nObjectIndex];
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004E3D00 GOG 0x004E3DD0 Xbox 0x001E6B70
-int CSWSArea::AIUpdate()
+BOOL CSWSArea::AIUpdate()
 {
     unsigned long nCurrentDay;
     unsigned long nCurrentTime;
@@ -233,63 +233,63 @@ int CSWSArea::AIUpdate()
         if (m_nWeatherCheckTimer == 0)
         {
             int nRoll = rand() % 100;
-            int bWeatherChanged = 0;
+            BOOL bWeatherChanged = FALSE;
 
             if (m_nChanceRain > 0)
             {
                 if (nRoll < m_nChanceRain)
                 {
-                    if (m_bWeatherStarted == 0)
+                    if (m_bWeatherStarted == FALSE)
                     {
                         m_nCurrentWeather = WEATHER_RAIN;
-                        m_bWeatherStarted = 1;
-                        bWeatherChanged = 1;
+                        m_bWeatherStarted = TRUE;
+                        bWeatherChanged = TRUE;
                     }
                 }
-                else if (m_bWeatherStarted != 0)
+                else if (m_bWeatherStarted != FALSE)
                 {
                     m_nCurrentWeather = WEATHER_RAIN;
-                    m_bWeatherStarted = 0;
-                    bWeatherChanged = 1;
+                    m_bWeatherStarted = FALSE;
+                    bWeatherChanged = TRUE;
                 }
             }
             else if (m_nChanceSnow > 0)
             {
                 if (nRoll < m_nChanceSnow)
                 {
-                    if (m_bWeatherStarted == 0)
+                    if (m_bWeatherStarted == FALSE)
                     {
                         m_nCurrentWeather = WEATHER_SNOW;
-                        m_bWeatherStarted = 1;
-                        bWeatherChanged = 1;
+                        m_bWeatherStarted = TRUE;
+                        bWeatherChanged = TRUE;
                     }
                 }
-                else if (m_bWeatherStarted != 0)
+                else if (m_bWeatherStarted != FALSE)
                 {
                     m_nCurrentWeather = WEATHER_SNOW;
-                    m_bWeatherStarted = 0;
-                    bWeatherChanged = 1;
+                    m_bWeatherStarted = FALSE;
+                    bWeatherChanged = TRUE;
                 }
             }
             else if (m_nChanceLightning > 0)
             {
                 if (nRoll < m_nChanceLightning)
                 {
-                    if (m_bWeatherStarted == 0)
+                    if (m_bWeatherStarted == FALSE)
                     {
                         m_nCurrentWeather = WEATHER_RAIN;
-                        m_bWeatherStarted = 1;
-                        bWeatherChanged = 1;
+                        m_bWeatherStarted = TRUE;
+                        bWeatherChanged = TRUE;
                     }
                 }
-                else if (m_bWeatherStarted != 0)
+                else if (m_bWeatherStarted != FALSE)
                 {
                     m_nCurrentWeather = WEATHER_RAIN;
-                    m_bWeatherStarted = 0;
-                    bWeatherChanged = 1;
+                    m_bWeatherStarted = FALSE;
+                    bWeatherChanged = TRUE;
                 }
             }
-            if (bWeatherChanged != 0)
+            if (bWeatherChanged != FALSE)
                 SetCurrentWeather(m_nCurrentWeather, m_bWeatherStarted);
             m_nWeatherCheckTimer = WEATHER_CHECK_INTERVAL;
         }
@@ -312,9 +312,9 @@ int CSWSArea::AIUpdate()
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_HEARTBEAT], m_nId, 1);
         m_nLastHeartbeatDay = nCurrentDay;
         m_nLastHeartbeatTime = nCurrentTime;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004E3EF0 GOG 0x004E3FC0 Xbox 0x001E6D60
 void CSWSArea::IncrementPlayersInArea()
@@ -457,7 +457,7 @@ CSWSArea::CSWSArea(const CResRef& cResRef, int nAreaId, unsigned long oidArea)
     else
         g_pAppManager->GetServerExoApp()->GetObjectArray()->AddObjectAtPos(
             m_nId, this);
-    m_bTransitionCounted = 0;
+    m_bTransitionCounted = FALSE;
     m_pAmbientSound = new CSWSAmbientSound(m_nId);
     unsigned long nDay;
     unsigned long nTime;
@@ -465,13 +465,13 @@ CSWSArea::CSWSArea(const CResRef& cResRef, int nAreaId, unsigned long oidArea)
     m_nLastAIUpdateDay = nDay;
     m_nLastAIUpdateTime = nTime;
     m_nCurrentWeather = WEATHER_CLEAR;
-    m_bWeatherStarted = 0;
+    m_bWeatherStarted = FALSE;
     m_nWeatherCheckTimer = 0;
     m_nWeatherOverride = WEATHER_AUTOMATIC;
     m_nActiveWeather = WEATHER_CLEAR;
-    m_bHeaderLoaded = 0;
-    m_bUnescapable = 0;
-    m_bDisableTransit = 0;
+    m_bHeaderLoaded = FALSE;
+    m_bUnescapable = FALSE;
+    m_bDisableTransit = FALSE;
     m_nPlayerRestrictMode = 0;
     m_nPathPointCount = 0;
     m_pPathPoints = NULL;
@@ -492,14 +492,14 @@ CSWSArea::CSWSArea(const CResRef& cResRef, int nAreaId, unsigned long oidArea)
     m_nStealthXPMax = 0;
     m_nStealthXPCurrent = 0;
     m_nStealthXPLoss = 0;
-    m_bStealthXPEnabled = 0;
-    m_bTransitionPending = 0;
+    m_bStealthXPEnabled = FALSE;
+    m_bTransitionPending = FALSE;
     m_nNextTransitionPendingId = 0;
     m_nCurrentTransitionPendingId = 0;
     m_pClientArea = NULL;
 }
 // PC 0x004E95C0 GOG 0x004E9690 Xbox 0x001EBD70
-int CSWSArea::AddObjectToArea(unsigned long oidObject, int bLoadingGame)
+BOOL CSWSArea::AddObjectToArea(unsigned long oidObject, BOOL bLoadingGame)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
@@ -507,7 +507,7 @@ int CSWSArea::AddObjectToArea(unsigned long oidObject, int bLoadingGame)
     if (pObjectArray->GetGameObject(oidObject, &pGameObject) !=
         CGameObjectArray::SUCCESS)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_lstObjectIds.Contains(oidObject))
@@ -536,7 +536,7 @@ int CSWSArea::AddObjectToArea(unsigned long oidObject, int bLoadingGame)
         {
             IncrementPlayersInArea();
         }
-        if (bLoadingGame == 1)
+        if (bLoadingGame == TRUE)
         {
             CScriptEvent* pEvent = new CScriptEvent;
             pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER;
@@ -548,14 +548,14 @@ int CSWSArea::AddObjectToArea(unsigned long oidObject, int bLoadingGame)
                 0, 0, oidObject, oidArea, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004E9780 GOG 0x004E9850 Xbox 0x001EBF00
-int CSWSArea::LoadArea(int bLoadingGame)
+BOOL CSWSArea::LoadArea(BOOL bLoadingGame)
 {
     if (m_pRes->Demand() == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     CResStruct cTopLevelStruct;
@@ -587,7 +587,7 @@ int CSWSArea::LoadArea(int bLoadingGame)
     int nWidth = m_nWidth;
     m_nGridMaskBytes = (unsigned char)ceil(nWidth * nHeight / 8.0f);
 
-    return 1;
+    return TRUE;
 }
 
 // PC 0x004E8920 GOG 0x004E89F0 Xbox 0x001EB2B0
@@ -725,7 +725,7 @@ void CSWSArea::EventHandler(unsigned long nEventId, unsigned long oidCaller,
         else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER)
         {
             m_oidEnteringObject = oidCaller;
-            int bLoadFromSaveGame =
+            BOOL bLoadFromSaveGame =
                 g_pAppManager->GetServerExoApp()->GetLoadFromSaveGame();
             g_pAppManager->GetServerExoApp()->SetLoadFromSaveGame(
                 pEvent->GetInteger(0));
@@ -793,7 +793,7 @@ void CSWSArea::EventHandler(unsigned long nEventId, unsigned long oidCaller,
     }
 }
 // PC 0x004E9230 GOG 0x004E9300 Xbox 0x001EBA50
-int CSWSArea::RemoveObjectFromArea(unsigned long oidObject)
+BOOL CSWSArea::RemoveObjectFromArea(unsigned long oidObject)
 {
     if (m_lstObjectIds.Contains(oidObject))
     {
@@ -809,7 +809,7 @@ int CSWSArea::RemoveObjectFromArea(unsigned long oidObject)
         if (pGameObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA &&
             ((CSWSObject*)pGameObject)->GetDead())
         {
-            return 1;
+            return TRUE;
         }
         if (pGameObject->AsSWSCreature() != NULL)
         {
@@ -826,7 +826,7 @@ int CSWSArea::RemoveObjectFromArea(unsigned long oidObject)
                 0, 0, oidObject, oidArea, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004E3F10 GOG 0x004E3FE0 Xbox 0x001E6D80
 void CSWSArea::DecrementPlayersInArea()
@@ -859,7 +859,7 @@ void CSWSArea::DecreaseAILevelPriority()
     }
 }
 // PC 0x004E3F20 GOG 0x004E3FF0 Xbox 0x001E6D90
-int CSWSArea::LoadAreaHeader(CResStruct* pStruct)
+BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
 {
     int bFieldRead;
     m_pVersionInfo->m_nID = m_pRes->ReadFieldINT(pStruct, "ID", bFieldRead, 0);
@@ -880,7 +880,7 @@ int CSWSArea::LoadAreaHeader(CResStruct* pStruct)
             if (pExpansion == NULL)
             {
                 m_pRes->Release();
-                return 0;
+                return FALSE;
             }
             pExpansion->m_sExpansionName = m_pRes->ReadFieldCExoLocString(
                 &cElement, "Expansion_Name", bFieldRead, CExoLocString());
@@ -903,12 +903,12 @@ int CSWSArea::LoadAreaHeader(CResStruct* pStruct)
     m_nFlags = m_pRes->ReadFieldDWORD(pStruct, "Flags", bFieldRead, 0);
     m_nTurnRateRow = m_pRes->ReadFieldINT(pStruct, "CameraStyle", bFieldRead, 0);
     m_cDefaultEnvMap = m_pRes->ReadFieldCResRef(pStruct, "DefaultEnvMap", bFieldRead, "");
-    m_bHeaderLoaded = 1;
+    m_bHeaderLoaded = TRUE;
     if (g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nFollowState == 1)
         g_pAppManager->GetServerExoApp()->GetPartyTable()->SetPartyFollowState(0);
     int nUnescapableDefault = m_bUnescapable;
     m_bUnescapable = m_pRes->ReadFieldBYTE(pStruct, "Unescapable", bFieldRead, nUnescapableDefault);
-    int bDisableTransit = m_pRes->ReadFieldBYTE(pStruct, "DisableTransit", bFieldRead, 0);
+    BOOL bDisableTransit = m_pRes->ReadFieldBYTE(pStruct, "DisableTransit", bFieldRead, 0);
     m_bDisableTransit = bDisableTransit;
     int nRestrictDefault = m_nPlayerRestrictMode;
     SetPlayerRestrictMode(m_pRes->ReadFieldBYTE(pStruct, "RestrictMode", bFieldRead, nRestrictDefault));
@@ -1101,7 +1101,7 @@ int CSWSArea::LoadAreaHeader(CResStruct* pStruct)
     m_bTransitionPending = m_pRes->ReadFieldBYTE(pStruct, "TransPending", bFieldRead, m_bTransitionPending);
     m_nNextTransitionPendingId = m_pRes->ReadFieldBYTE(pStruct, "TransPendNextID", bFieldRead, m_nNextTransitionPendingId);
     m_nCurrentTransitionPendingId = m_pRes->ReadFieldBYTE(pStruct, "TransPendCurrID", bFieldRead, m_nCurrentTransitionPendingId);
-    return 1;
+    return TRUE;
 }
 // PC 0x004E24F0 GOG 0x004E2610 Xbox 0x001E5500
 int CSWSArea::LoadRoomInfo(CResStruct* pStruct)
@@ -1110,7 +1110,7 @@ int CSWSArea::LoadRoomInfo(CResStruct* pStruct)
     m_nHeight = g_nBSPHeight;
 
     CLYT* pLayout = new CLYT();
-    int bSuccess = pLayout->LoadLayout(m_cResRef);
+    BOOL bSuccess = pLayout->LoadLayout(m_cResRef);
 
     if (bSuccess)
     {
@@ -1168,12 +1168,12 @@ CSWSRoom* CSWSArea::LoadRooms(CLYT* pLayout)
     return pRooms;
 }
 // PC 0x004DFA90 GOG 0x004DFBB0 Xbox 0x001E2FD0
-int CSWSArea::LoadCreatures(CResGFF* pRes, CResStruct* pStruct,
-                            int bLoadingGame, int bUseTemplates)
+BOOL CSWSArea::LoadCreatures(CResGFF* pRes, CResStruct* pStruct,
+                             BOOL bLoadingGame, BOOL bUseTemplates)
 {
     CResList cList;
     CResStruct cStruct;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (pRes->GetList(&cList, pStruct, "Creature List") != 0)
     {
@@ -1184,7 +1184,7 @@ int CSWSArea::LoadCreatures(CResGFF* pRes, CResStruct* pStruct,
                 continue;
 
             CSWSCreature* pCreature;
-            if (bUseTemplates != 0)
+            if (bUseTemplates != FALSE)
             {
                 pCreature = new CSWSCreature(OBJECT_INVALID, 0);
                 if (pCreature == NULL)
@@ -1193,7 +1193,7 @@ int CSWSArea::LoadCreatures(CResGFF* pRes, CResStruct* pStruct,
                 CResRef cDefault("");
                 CResRef cTemplate = pRes->ReadFieldCResRef(
                     &cStruct, "TemplateResRef", bSuccess, cDefault);
-                if (bSuccess == 0 ||
+                if (bSuccess == FALSE ||
                     pCreature->LoadFromTemplate(cTemplate, 1) == 0)
                 {
                     delete pCreature;
@@ -1236,16 +1236,16 @@ int CSWSArea::LoadCreatures(CResGFF* pRes, CResStruct* pStruct,
                 pRes->ReadFieldFLOAT(&cStruct, "ZOrientation", bSuccess, 0.0f)));
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004DFE00 GOG 0x004DFF20 Xbox 0x001E32F0
-int CSWSArea::LoadItems(CResGFF* pRes, CResStruct* pStruct,
-                        int bLoadingGame, int bUseTemplates)
+BOOL CSWSArea::LoadItems(CResGFF* pRes, CResStruct* pStruct,
+                         BOOL bLoadingGame, BOOL bUseTemplates)
 {
     CResList cList;
     CResStruct cStruct;
-    int bObjectIdRead;
-    int bSuccess;
+    BOOL bObjectIdRead;
+    BOOL bSuccess;
 
     if (pRes->GetList(&cList, pStruct, "List") != 0)
     {
@@ -1261,13 +1261,13 @@ int CSWSArea::LoadItems(CResGFF* pRes, CResStruct* pStruct,
                 if (pItem == NULL)
                     continue;
 
-                if (bUseTemplates != 0)
+                if (bUseTemplates != FALSE)
                 {
                     CResRef cDefault("");
                     CResRef cTemplate = pRes->ReadFieldCResRef(
                         &cStruct, "TemplateResRef", bSuccess, cDefault);
 
-                    if (bSuccess == 0 || pItem->LoadFromTemplate(cTemplate) == 0)
+                    if (bSuccess == FALSE || pItem->LoadFromTemplate(cTemplate) == 0)
                     {
                         delete pItem;
                         continue;
@@ -1281,7 +1281,7 @@ int CSWSArea::LoadItems(CResGFF* pRes, CResStruct* pStruct,
                 {
                     Vector vOrientation;
 
-                    if (bLoadingGame != 0)
+                    if (bLoadingGame != FALSE)
                         pItem->LoadObjectState(pRes, &cStruct);
 
                     pItem->AddToArea(
@@ -1289,7 +1289,7 @@ int CSWSArea::LoadItems(CResGFF* pRes, CResStruct* pStruct,
                         pRes->ReadFieldFLOAT(&cStruct, "XPosition", bSuccess, 0.0f),
                         pRes->ReadFieldFLOAT(&cStruct, "YPosition", bSuccess, 0.0f),
                         pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess, 0.0f),
-                        bLoadingGame == 0);
+                        bLoadingGame == FALSE);
                     vOrientation.m_fX = pRes->ReadFieldFLOAT(&cStruct, "XOrientation", bSuccess, 0.0f);
                     vOrientation.m_fY = pRes->ReadFieldFLOAT(&cStruct, "YOrientation", bSuccess, 0.0f);
                     vOrientation.m_fZ = pRes->ReadFieldFLOAT(&cStruct, "ZOrientation", bSuccess, 0.0f);
@@ -1298,16 +1298,16 @@ int CSWSArea::LoadItems(CResGFF* pRes, CResStruct* pStruct,
             }
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004E0080 GOG 0x004E01A0 Xbox 0x001E3550
-int CSWSArea::LoadEncounters(CResGFF* pRes, CResStruct* pStruct,
-                             int bLoadingGame, int bUseTemplates)
+BOOL CSWSArea::LoadEncounters(CResGFF* pRes, CResStruct* pStruct,
+                              BOOL bLoadingGame, BOOL bUseTemplates)
 {
     CResList cList;
     CResList cSubList;
     CResStruct cStruct;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (pRes->GetList(&cList, pStruct, "Encounter List") != 0)
     {
@@ -1322,13 +1322,13 @@ int CSWSArea::LoadEncounters(CResGFF* pRes, CResStruct* pStruct,
 
                 if (pEncounter != NULL)
                 {
-                    if (bUseTemplates != 0)
+                    if (bUseTemplates != FALSE)
                     {
                         CResRef cDefault("");
                         CResRef cResRef = pRes->ReadFieldCResRef(
                             &cStruct, "TemplateResRef", bSuccess, cDefault);
 
-                        if (bSuccess == 0 ||
+                        if (bSuccess == FALSE ||
                             pEncounter->LoadFromTemplate(cResRef, 0, NULL) == 0)
                         {
                             delete pEncounter;
@@ -1367,28 +1367,28 @@ int CSWSArea::LoadEncounters(CResGFF* pRes, CResStruct* pStruct,
                     }
                     if (pEncounter != NULL)
                     {
-                        if (bLoadingGame != 0)
+                        if (bLoadingGame != FALSE)
                         {
                             pEncounter->LoadObjectState(pRes, &cStruct);
                         }
                         pEncounter->AddToArea(
                             this, pEncounter->m_vPosition.m_fX,
                             pEncounter->m_vPosition.m_fY,
-                            pEncounter->m_vPosition.m_fZ, bLoadingGame == 0);
+                            pEncounter->m_vPosition.m_fZ, bLoadingGame == FALSE);
                     }
                 }
             }
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004E0380 GOG 0x004E04A0 Xbox 0x001E37D0
-int CSWSArea::LoadWaypoints(CResGFF* pRes, CResStruct* pStruct,
-                            int bLoadingGame, int bUseTemplates)
+BOOL CSWSArea::LoadWaypoints(CResGFF* pRes, CResStruct* pStruct,
+                             BOOL bLoadingGame, BOOL bUseTemplates)
 {
     CResList cList;
     CResStruct cStruct;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (pRes->GetList(&cList, pStruct, "WaypointList") != 0)
     {
@@ -1408,7 +1408,7 @@ int CSWSArea::LoadWaypoints(CResGFF* pRes, CResStruct* pStruct,
                         delete pWaypoint;
                         continue;
                     }
-                    if (bLoadingGame != 0)
+                    if (bLoadingGame != FALSE)
                     {
                         pWaypoint->LoadObjectState(pRes, &cStruct);
                     }
@@ -1420,7 +1420,7 @@ int CSWSArea::LoadWaypoints(CResGFF* pRes, CResStruct* pStruct,
                                              0.0f),
                         pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess,
                                              0.0f),
-                        bLoadingGame == 0);
+                        bLoadingGame == FALSE);
 
                     Vector vPosition = pWaypoint->m_vPosition;
 
@@ -1430,15 +1430,15 @@ int CSWSArea::LoadWaypoints(CResGFF* pRes, CResStruct* pStruct,
             }
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004E0580 GOG 0x004E06A0 Xbox 0x001E39B0
-int CSWSArea::LoadSounds(CResGFF* pRes, CResStruct* pStruct,
-                         int bLoadingGame, int bUseTemplates)
+BOOL CSWSArea::LoadSounds(CResGFF* pRes, CResStruct* pStruct,
+                          BOOL bLoadingGame, BOOL bUseTemplates)
 {
     CResList cList;
     CResStruct cStruct;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (pRes->GetList(&cList, pStruct, "SoundList") != 0)
     {
@@ -1452,13 +1452,13 @@ int CSWSArea::LoadSounds(CResGFF* pRes, CResStruct* pStruct,
                     &cStruct, "ObjectId", bSuccess, OBJECT_INVALID);
                 CSWSSoundObject* pSound = new CSWSSoundObject(oidSound);
 
-                if (bUseTemplates != 0)
+                if (bUseTemplates != FALSE)
                 {
                     CResRef cDefault("");
                     CResRef cTemplate = pRes->ReadFieldCResRef(
                         &cStruct, "TemplateResRef", bSuccess, cDefault);
 
-                    if (bSuccess != 0 && pSound->LoadFromTemplate(cTemplate) != 0)
+                    if (bSuccess != FALSE && pSound->LoadFromTemplate(cTemplate) != 0)
                     {
                         pSound->m_nGeneratedType = pRes->ReadFieldDWORD(
                             &cStruct, "GeneratedType", bSuccess, 0);
@@ -1468,7 +1468,7 @@ int CSWSArea::LoadSounds(CResGFF* pRes, CResStruct* pStruct,
                             pRes->ReadFieldFLOAT(&cStruct, "XPosition", bSuccess, 0.0f), fY, fZ);
 
                         pSound->SetPosition(vPosition, 1, 1, 0);
-                        pSound->AddToArea(this, bLoadingGame == 0);
+                        pSound->AddToArea(this, bLoadingGame == FALSE);
                     }
                     else
                         delete pSound;
@@ -1476,22 +1476,22 @@ int CSWSArea::LoadSounds(CResGFF* pRes, CResStruct* pStruct,
                 else
                 {
                     if (pSound->Load(pRes, &cStruct) != 0)
-                        pSound->AddToArea(this, bLoadingGame == 0);
+                        pSound->AddToArea(this, bLoadingGame == FALSE);
                     else
                         delete pSound;
                 }
             }
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004E07C0 GOG 0x004E08E0 Xbox 0x001E3BC0
-int CSWSArea::LoadStores(CResGFF* pRes, CResStruct* pStruct, int bLoadingGame,
-                         int bUseTemplates)
+BOOL CSWSArea::LoadStores(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
+                          BOOL bUseTemplates)
 {
     CResList cList;
     CResStruct cStruct;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (pRes->GetList(&cList, pStruct, "StoreList") != 0)
     {
@@ -1511,13 +1511,13 @@ int CSWSArea::LoadStores(CResGFF* pRes, CResStruct* pStruct, int bLoadingGame,
             {
                 continue;
             }
-            if (bUseTemplates != 0)
+            if (bUseTemplates != FALSE)
             {
                 CResRef cDefault("");
                 CResRef cResRef = pRes->ReadFieldCResRef(&cStruct, "ResRef",
                                                          bSuccess, cDefault);
 
-                if (bSuccess == 0 || pStore->LoadFromTemplate(cResRef, 1) == 0)
+                if (bSuccess == FALSE || pStore->LoadFromTemplate(cResRef, 1) == 0)
                 {
                     delete pStore;
                     continue;
@@ -1547,7 +1547,7 @@ int CSWSArea::LoadStores(CResGFF* pRes, CResStruct* pStruct, int bLoadingGame,
                 vOrientation = Vector(0.0f, 1.0f, 0.0f);
             }
             pStore->SetOrientation(vOrientation);
-            if (bLoadingGame != 0)
+            if (bLoadingGame != FALSE)
             {
                 pStore->LoadObjectState(pRes, &cStruct);
             }
@@ -1556,18 +1556,18 @@ int CSWSArea::LoadStores(CResGFF* pRes, CResStruct* pStruct, int bLoadingGame,
                 pRes->ReadFieldFLOAT(&cStruct, "XPosition", bSuccess, 0.0f),
                 pRes->ReadFieldFLOAT(&cStruct, "YPosition", bSuccess, 0.0f),
                 pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess, 0.0f),
-                bLoadingGame == 0);
+                bLoadingGame == FALSE);
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004E0B10 GOG 0x004E0C30 Xbox 0x001E3ED0
-int CSWSArea::LoadAreaEffects(CResGFF* pRes, CResStruct* pStruct,
-                              int bLoadingGame, int bUseTemplates)
+BOOL CSWSArea::LoadAreaEffects(CResGFF* pRes, CResStruct* pStruct,
+                               BOOL bLoadingGame, BOOL bUseTemplates)
 {
     CResList cList;
     CResStruct cStruct;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (pRes->GetList(&cList, pStruct, "AreaEffectList") != 0)
     {
@@ -1609,7 +1609,7 @@ int CSWSArea::LoadAreaEffects(CResGFF* pRes, CResStruct* pStruct,
                         vOrientation = Vector(0.0f, 1.0f, 0.0f);
                     }
                     ((CSWSObject*)pEffect)->SetOrientation(vOrientation);
-                    if (bLoadingGame != 0)
+                    if (bLoadingGame != FALSE)
                     {
                         ((CSWSObject*)pEffect)->LoadObjectState(pRes, &cStruct);
                     }
@@ -1621,19 +1621,19 @@ int CSWSArea::LoadAreaEffects(CResGFF* pRes, CResStruct* pStruct,
                                              0.0f),
                         pRes->ReadFieldFLOAT(&cStruct, "PositionZ", bSuccess,
                                              0.0f),
-                        bLoadingGame == 0);
+                        bLoadingGame == FALSE);
                 }
             }
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004E0DC0 GOG 0x004E0EE0 Xbox 0x001E4160
 int CSWSArea::LoadMaps(CResGFF* pRes, CResStruct* pStruct)
 {
     CResStruct cStruct;
-    int bFieldRead;
-    int bSuccess = 1;
+    BOOL bFieldRead;
+    BOOL bSuccess = TRUE;
 
     if (pRes->GetStructFromStruct(&cStruct, pStruct, "AreaMap") != 0)
     {
@@ -1645,7 +1645,7 @@ int CSWSArea::LoadMaps(CResGFF* pRes, CResStruct* pStruct)
 
         pRes->ReadFieldVOID(&cStruct, pData, nDataSize, "AreaMapData",
                             bFieldRead, NULL);
-        if (bFieldRead != 0)
+        if (bFieldRead != FALSE)
         {
             CSWSModule* pModule =
                 g_pAppManager->m_pServerExoApp->GetModule();
@@ -1654,21 +1654,21 @@ int CSWSArea::LoadMaps(CResGFF* pRes, CResStruct* pStruct)
                                               nWidth, nHeight);
         }
         else
-            bSuccess = 0;
+            bSuccess = FALSE;
 
         if (pData != NULL)
             delete[] pData;
     }
     else
-        bSuccess = 0;
+        bSuccess = FALSE;
     return bSuccess;
 }
 // PC 0x004E0ED0 GOG 0x004E0FF0 Xbox 0x001E4270
-int CSWSArea::LoadPlaceableCameras(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSArea::LoadPlaceableCameras(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList cList;
     CResStruct cStruct;
-    int bSuccess = 1;
+    BOOL bSuccess = TRUE;
     Vector vDefault;
     Quaternion qDefault;
 
@@ -1676,7 +1676,7 @@ int CSWSArea::LoadPlaceableCameras(CResGFF* pRes, CResStruct* pStruct)
     int nCameras = pRes->GetListCount(&cList);
 
     if (nCameras > CGuiInGame::MAX_PLACEABLE_CAMERAS)
-        return 0;
+        return FALSE;
 
     g_pAppManager->m_pClientExoApp->GetInGameGui()->InitializePlaceableCameras(nCameras);
     for (int i = 0; i < nCameras; i++)
@@ -1695,7 +1695,7 @@ int CSWSArea::LoadPlaceableCameras(CResGFF* pRes, CResStruct* pStruct)
         pClient->GetInGameGui()->SetPlaceableCamera(
             i, nCameraId, vPosition, qOrientation, fPitch, fHeight, fFieldOfView, fMicRange);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004E10B0 GOG 0x004E11D0 Xbox 0x001E4450
 int CSWSArea::SaveProperties(CResGFF* pRes, CResStruct* pStruct)
@@ -1753,12 +1753,12 @@ void CSWSArea::SaveMaps(CResGFF* pRes, CResStruct* pStruct)
     }
 }
 // PC 0x004E55E0 GOG 0x004E56B0 Xbox 0x001E83C0
-int CSWSArea::LoadDoors(CResGFF* pRes, CResStruct* pStruct, int bLoadingGame,
-                        int bUseTemplates)
+BOOL CSWSArea::LoadDoors(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
+                         BOOL bUseTemplates)
 {
     CResList cList;
     CResStruct cStruct;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (pRes->GetList(&cList, pStruct, "Door List") != 0)
     {
@@ -1791,7 +1791,7 @@ int CSWSArea::LoadDoors(CResGFF* pRes, CResStruct* pStruct, int bLoadingGame,
                 pDoor->SetOrientation(qOrientation);
             }
 
-            if (bLoadingGame != 0)
+            if (bLoadingGame != FALSE)
             {
                 pDoor->LoadObjectState(pRes, &cStruct);
             }
@@ -1799,27 +1799,27 @@ int CSWSArea::LoadDoors(CResGFF* pRes, CResStruct* pStruct, int bLoadingGame,
                 this, pRes->ReadFieldFLOAT(&cStruct, "X", bSuccess, 0.0f),
                 pRes->ReadFieldFLOAT(&cStruct, "Y", bSuccess, 0.0f),
                 pRes->ReadFieldFLOAT(&cStruct, "Z", bSuccess, 0.0f),
-                bLoadingGame == 0);
+                bLoadingGame == FALSE);
 
-            if (pDoor->m_bTrapFlag != 0)
+            if (pDoor->m_bTrapFlag != FALSE)
             {
                 m_lstTrapObjectIds.Add(pDoor->GetId());
             }
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004E9370 GOG 0x004E9440 Xbox 0x001EBB50
-int CSWSArea::LoadGIT(int bLoadingGame)
+int CSWSArea::LoadGIT(BOOL bLoadingGame)
 {
     CResStruct cTopLevelStruct;
-    int bFieldRead;
+    BOOL bFieldRead;
 
     if (g_pExoResMan->Exists(m_cResRef, RESTYPE_GIT, (unsigned long*)NULL) == 0)
         return 0;
 
     CResGFF* pRes = new CResGFF(RESTYPE_GIT, "GIT ", m_cResRef);
-    if (pRes->m_bLoaded == 0)
+    if (pRes->m_bLoaded == FALSE)
     {
         delete pRes;
         m_pRes->Release();
@@ -1827,7 +1827,7 @@ int CSWSArea::LoadGIT(int bLoadingGame)
     }
 
     pRes->GetTopLevelStruct(&cTopLevelStruct);
-    if (bLoadingGame != 0)
+    if (bLoadingGame != FALSE)
     {
         m_lScriptVars.LoadVarTable(pRes, &cTopLevelStruct);
         m_lVarTable.LoadVarTable(pRes, &cTopLevelStruct);
@@ -1839,11 +1839,11 @@ int CSWSArea::LoadGIT(int bLoadingGame)
         if (m_nFlags & AREA_FLAG_SUPPRESS_WEATHER)
         {
             m_nCurrentWeather = WEATHER_AUTOMATIC;
-            m_bWeatherStarted = 0;
+            m_bWeatherStarted = FALSE;
         }
     }
 
-    int bUseTemplates = pRes->ReadFieldBYTE(
+    BOOL bUseTemplates = pRes->ReadFieldBYTE(
         &cTopLevelStruct, "UseTemplates", bFieldRead, 0);
     LoadCreatures(pRes, &cTopLevelStruct, bLoadingGame, bUseTemplates);
     LoadItems(pRes, &cTopLevelStruct, bLoadingGame, bUseTemplates);
@@ -1862,12 +1862,12 @@ int CSWSArea::LoadGIT(int bLoadingGame)
     return 1;
 }
 // PC 0x004E5850 GOG 0x004E5920 Xbox 0x001E8600
-int CSWSArea::LoadTriggers(CResGFF* pRes, CResStruct* pStruct,
-                          int bLoadingGame, int bUseTemplates)
+BOOL CSWSArea::LoadTriggers(CResGFF* pRes, CResStruct* pStruct,
+                          BOOL bLoadingGame, BOOL bUseTemplates)
 {
     CResList cList;
     CResStruct cStruct;
-    int bObjectIdSuccess;
+    BOOL bObjectIdSuccess;
 
     if (pRes->GetList(&cList, pStruct, "TriggerList") != 0)
     {
@@ -1883,14 +1883,14 @@ int CSWSArea::LoadTriggers(CResGFF* pRes, CResStruct* pStruct,
             if (pTrigger == NULL)
                 continue;
 
-            int bSuccess;
+            BOOL bSuccess;
             float fX, fY, fZ;
-            if (bUseTemplates != 0)
+            if (bUseTemplates != FALSE)
             {
                 CResRef cDefault("");
                 CResRef cTemplate = pRes->ReadFieldCResRef(
                     &cStruct, "TemplateResRef", bSuccess, cDefault);
-                if (bSuccess == 0 || pTrigger->LoadFromTemplate(cTemplate) == 0)
+                if (bSuccess == FALSE || pTrigger->LoadFromTemplate(cTemplate) == 0)
                 {
                     delete pTrigger;
                     continue;
@@ -1933,22 +1933,22 @@ int CSWSArea::LoadTriggers(CResGFF* pRes, CResStruct* pStruct,
                 fZ = pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess, 0.0f);
             }
 
-            if (bLoadingGame != 0)
+            if (bLoadingGame != FALSE)
                 pTrigger->LoadObjectState(pRes, &cStruct);
-            pTrigger->AddToArea(this, fX, fY, fZ, bLoadingGame == 0);
-            if (pTrigger->m_bMineTrigger != 0)
+            pTrigger->AddToArea(this, fX, fY, fZ, bLoadingGame == FALSE);
+            if (pTrigger->m_bMineTrigger != FALSE)
                 m_lstTrapObjectIds.Add(pTrigger->GetId());
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004E5CB0 GOG 0x004E5D80 Xbox 0x001E89D0
-int CSWSArea::LoadPlaceables(CResGFF* pRes, CResStruct* pStruct,
-                             int bLoadingGame, int bUseTemplates)
+BOOL CSWSArea::LoadPlaceables(CResGFF* pRes, CResStruct* pStruct,
+                              BOOL bLoadingGame, BOOL bUseTemplates)
 {
     CResList cList;
     CResStruct cStruct;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (pRes->GetList(&cList, pStruct, "Placeable List") != 0)
     {
@@ -1966,12 +1966,12 @@ int CSWSArea::LoadPlaceables(CResGFF* pRes, CResStruct* pStruct,
             if (pPlaceable == NULL)
                 continue;
 
-            if (bUseTemplates != 0)
+            if (bUseTemplates != FALSE)
             {
                 CResRef cDefault("");
                 CResRef cTemplate = pRes->ReadFieldCResRef(
                     &cStruct, "TemplateResRef", bSuccess, cDefault);
-                if (bSuccess == 0 || pPlaceable->LoadFromTemplate(cTemplate, 1) == 0)
+                if (bSuccess == FALSE || pPlaceable->LoadFromTemplate(cTemplate, 1) == 0)
                 {
                     delete pPlaceable;
                     continue;
@@ -1993,7 +1993,7 @@ int CSWSArea::LoadPlaceables(CResGFF* pRes, CResStruct* pStruct,
             Quaternion qOrientation(Vector(0.0f, 0.0f, 1.0f), fBearing);
             pPlaceable->SetOrientation(qOrientation);
 
-            if (bLoadingGame != 0)
+            if (bLoadingGame != FALSE)
                 pPlaceable->LoadObjectState(pRes, &cStruct);
 
             pPlaceable->AddToArea(
@@ -2007,10 +2007,10 @@ int CSWSArea::LoadPlaceables(CResGFF* pRes, CResStruct* pStruct,
                 m_lstTrapObjectIds.Add(pPlaceable->GetId());
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004E5FF0 GOG 0x004E60C0 Xbox 0x001E8CC0
-int CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
+BOOL CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
                                  CSWSPlayer* pPlayer)
 {
     CSWSMessage* pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
@@ -2027,7 +2027,7 @@ int CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
     int i;
 
     if (pMessage == NULL)
-        return 0;
+        return FALSE;
 
     pMessage->WriteOBJECTIDServer(m_nId);
     pMessage->WriteCResRef(m_cResRef, 16);
@@ -2238,7 +2238,7 @@ int CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
         {
             if (pPlaceable->GetLightIsOn())
                 nLights++;
-            if (pPlaceable->m_bStatic == 1)
+            if (pPlaceable->m_bStatic == TRUE)
                 nStaticPlaceables++;
         }
     }
@@ -2263,7 +2263,7 @@ int CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
     {
         CSWSPlaceable* pPlaceable = g_pAppManager->GetServerExoApp()->
             GetPlaceableByGameObjectID(m_lstObjectIds[i]);
-        if (pPlaceable != NULL && pPlaceable->m_bStatic == 1)
+        if (pPlaceable != NULL && pPlaceable->m_bStatic == TRUE)
         {
             vPosition = pPlaceable->m_vPosition;
             Vector vOrientation = pPlaceable->m_vOrientation;
@@ -2278,7 +2278,7 @@ int CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
             pMessage->WriteFLOAT(vOrientation.m_fZ, 1.0f, 32);
         }
     }
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -2459,7 +2459,7 @@ int CSWSArea::GetSurfaceMaterial(Vector vPosition)
     return 0;
 }
 // PC 0x004E1430 GOG 0x004E1550 Xbox 0x001E47C0
-int CSWSArea::PositionWalkable(Vector vPosition)
+BOOL CSWSArea::PositionWalkable(Vector vPosition)
 {
     CSWSRoom* pRoom = GetRoom(vPosition, NULL);
 
@@ -2478,12 +2478,12 @@ int CSWSArea::PositionWalkable(Vector vPosition)
         }
         return nWalk != 0;
     }
-    return 0;
+    return FALSE;
 }
 #ifndef _XBOX
 
 // Dead code: not in the PC executable
-int CSWSArea::TestPathPoint(float fPersonalSpace, int bVerbose)
+int CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
 {
     int bFailed = FALSE;
 
@@ -2542,9 +2542,9 @@ int CSWSArea::GetDoorCrossed(const Vector& vStart, const Vector& vEnd)  // PC 0x
             if (pDoor != NULL)
             {
                 Vector vDoorPosition = pDoor->m_vPosition;
-                int bStartSide =
+                BOOL bStartSide =
                     (vRaisedStart - vDoorPosition) * pDoor->m_vOrientation > 0.0f;
-                int bEndSide =
+                BOOL bEndSide =
                     (vRaisedEnd - vDoorPosition) * pDoor->m_vOrientation > 0.0f;
 
                 if (bStartSide != bEndSide)
@@ -2555,14 +2555,14 @@ int CSWSArea::GetDoorCrossed(const Vector& vStart, const Vector& vEnd)  // PC 0x
     return OBJECT_INVALID;
 }
 // PC 0x004E25B0 GOG 0x004E26D0 Xbox 0x001E5580
-int CSWSArea::LoadProperties(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSArea::LoadProperties(CResGFF* pRes, CResStruct* pStruct)
 {
     CResStruct cProperties;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (pRes->GetStructFromStruct(&cProperties, pStruct, "AreaProperties"))
     {
-        int bUnescapable = m_bUnescapable;
+        BOOL bUnescapable = m_bUnescapable;
         m_bUnescapable = pRes->ReadFieldBYTE(
             &cProperties, "Unescapable", bSuccess, bUnescapable);
         int nRestrictMode = m_nPlayerRestrictMode;
@@ -2583,7 +2583,7 @@ int CSWSArea::LoadProperties(CResGFF* pRes, CResStruct* pStruct)
         unsigned long nLossXP = m_nStealthXPLoss;
         m_nStealthXPLoss = pRes->ReadFieldDWORD(
             &cProperties, "StealthXPLoss", bSuccess, nLossXP);
-        int bStealthXPEnabled = m_bStealthXPEnabled;
+        BOOL bStealthXPEnabled = m_bStealthXPEnabled;
         m_bStealthXPEnabled = pRes->ReadFieldBYTE(
             &cProperties, "StealthXPEnabled", bSuccess, bStealthXPEnabled);
         m_bTransitionPending = pRes->ReadFieldBYTE(
@@ -2597,7 +2597,7 @@ int CSWSArea::LoadProperties(CResGFF* pRes, CResStruct* pStruct)
         CSWSAmbientSound* pAmbientSound = m_pAmbientSound;
         return pAmbientSound->Load(pRes, &cProperties);
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004E27A0 GOG 0x004E28C0 Xbox 0x001E5770
 void CSWSArea::SaveCreatures(CResGFF* pRes, CResStruct* pStruct,
@@ -2623,7 +2623,7 @@ void CSWSArea::SaveCreatures(CResGFF* pRes, CResStruct* pStruct,
                 ((CSWSObject*)pGameObject)->AsSWSCreature();
 
             EXOXBOXASSERT(pCreature);
-            if (pCreature->m_bInParty == 0 && pCreature->m_bIsPuppet == 0)
+            if (pCreature->m_bInParty == FALSE && pCreature->m_bIsPuppet == FALSE)
             {
                 pRes->AddListElement(&cStruct, &cList, 4);
                 pRes->WriteFieldDWORD(&cStruct, pCreature->m_nId,
@@ -2825,7 +2825,7 @@ void CSWSArea::SavePlaceables(CResGFF* pRes, CResStruct* pStruct,
                 ((CSWSObject*)pGameObject)->AsSWSPlaceable();
 
             EXOXBOXASSERT(pPlaceable);
-            if (pPlaceable->m_bIsCorpse == 0)
+            if (pPlaceable->m_bIsCorpse == FALSE)
             {
                 pRes->AddListElement(&cStruct, &cList, GFF_STRUCT_PLACEABLE);
                 pRes->WriteFieldDWORD(&cStruct, pPlaceable->m_nId,
@@ -2943,8 +2943,8 @@ void CSWSArea::PlayVisualEffect(unsigned short nEffect, const Vector& vPosition)
     }
 }
 // PC 0x004E3140 GOG 0x004E3260 Xbox 0x001E61B0
-int CSWSArea::GetIsIDInExcludeList(unsigned long oidObject,
-                                   CExoArrayList<CGameObject*>* pExcludeList)
+BOOL CSWSArea::GetIsIDInExcludeList(unsigned long oidObject,
+                                    CExoArrayList<CGameObject*>* pExcludeList)
 {
     if (pExcludeList != NULL && pExcludeList->num > 0)
     {
@@ -2952,14 +2952,14 @@ int CSWSArea::GetIsIDInExcludeList(unsigned long oidObject,
         {
             if ((*pExcludeList)[i]->m_nId == oidObject)
             {
-                return 1;
+                return TRUE;
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004E3180 GOG 0x004E32A0 Xbox 0x001E61F0
-void CSWSArea::SetCurrentWeather(unsigned char nWeather, int bEnabled)
+void CSWSArea::SetCurrentWeather(unsigned char nWeather, BOOL bEnabled)
 {
     if (nWeather == WEATHER_AUTOMATIC)
     {
@@ -2973,12 +2973,12 @@ void CSWSArea::SetCurrentWeather(unsigned char nWeather, int bEnabled)
             if (m_nActiveWeather == WEATHER_RAIN)
             {
                 nWeather = WEATHER_RAIN;
-                bEnabled = 0;
+                bEnabled = FALSE;
             }
             else if (m_nActiveWeather == WEATHER_SNOW)
             {
                 nWeather = WEATHER_SNOW;
-                bEnabled = 0;
+                bEnabled = FALSE;
             }
         }
         else if (m_nActiveWeather == WEATHER_RAIN)
@@ -2986,12 +2986,12 @@ void CSWSArea::SetCurrentWeather(unsigned char nWeather, int bEnabled)
             if (m_nCurrentWeather == WEATHER_SNOW)
             {
                 nWeather = WEATHER_SNOW;
-                bEnabled = 1;
+                bEnabled = TRUE;
             }
             else
             {
                 nWeather = WEATHER_RAIN;
-                bEnabled = 0;
+                bEnabled = FALSE;
             }
         }
         else if (m_nActiveWeather == WEATHER_SNOW)
@@ -2999,12 +2999,12 @@ void CSWSArea::SetCurrentWeather(unsigned char nWeather, int bEnabled)
             if (m_nCurrentWeather == WEATHER_RAIN)
             {
                 nWeather = WEATHER_RAIN;
-                bEnabled = 1;
+                bEnabled = TRUE;
             }
             else
             {
                 nWeather = WEATHER_SNOW;
-                bEnabled = 0;
+                bEnabled = FALSE;
             }
         }
     }
@@ -3043,7 +3043,7 @@ void CSWSArea::SetCurrentWeather(unsigned char nWeather, int bEnabled)
 // PC 0x004E32B0 GOG 0x004E33D0 Xbox 0x001E6320
 void CSWSArea::BudgeCreatures(const Vector& vCentre, const Vector& vMin,
                              const Vector& vMax, unsigned long oidObject,
-                             int bUseActionPoint)
+                             BOOL bUseActionPoint)
 {
     CExoArrayList<unsigned long>* pObjects = &m_lstObjectIds;
     int nIndex = 0;
@@ -3109,8 +3109,8 @@ int CSWSArea::LoadPathPoints(CResStruct* pStruct)
     {
         IncreaseAILevelPriority();
     }
-    int bSuccess = 1;
-    int bFieldRead;
+    BOOL bSuccess = TRUE;
+    BOOL bFieldRead;
     CResStruct cRoot;
     CResStruct cStruct;
     CResList cList;
@@ -3179,7 +3179,7 @@ int CSWSArea::LoadPathPoints(CResStruct* pStruct)
 int CSWSArea::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd,
                              float fDistance, float fWidth, float fHeight,
                              unsigned long oidObject,
-                             CWalkHitInfo* pWalkHitInfo, int bCheckDoors)
+                             CWalkHitInfo* pWalkHitInfo, BOOL bCheckDoors)
 {
     return NoNonWalkPolysDetailed(vStart, vEnd, fDistance, fWidth, fHeight,
                                   oidObject, (unsigned long&)bCheckDoors, 0, 0, 0, pWalkHitInfo,
@@ -3189,10 +3189,10 @@ int CSWSArea::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd,
 int CSWSArea::NoNonWalkPolysDetailed(
     const Vector& vStart, const Vector& vEnd, float fMinHeight, float fMaxHeight,
     float fRadius, unsigned long oidObject, unsigned long& oidHitObject,
-    int bWalking, CExoArrayList<CGameObject*>* pExcludeList,
-    int bCheckTransparentDoors, CWalkHitInfo* pWalkHitInfo, int bCheckDoors)
+    BOOL bWalking, CExoArrayList<CGameObject*>* pExcludeList,
+    BOOL bCheckTransparentDoors, CWalkHitInfo* pWalkHitInfo, BOOL bCheckDoors)
 {
-    int bClear = 1;
+    int bClear = TRUE;
     if (m_nBoundingBoxCount > 0)
     {
         Vector vMinLine, vMaxLine;
@@ -3251,14 +3251,14 @@ int CSWSArea::NoNonWalkPolysDetailed(
                 oidHitObject = m_pBoundingBoxIds[i];
                 if (pWalkHitInfo != NULL)
                     pWalkHitInfo->m_oidBlocker = oidHitObject;
-                if (bCheckTransparentDoors == 1)
+                if (bCheckTransparentDoors == TRUE)
                 {
                     bClear &= HandleTransparentDoors(vStart, vEnd, fMinHeight,
                         fMaxHeight, fRadius, oidObject, oidHitObject, bWalking,
                         pExcludeList, 1);
                 }
                 else
-                    bClear = 0;
+                    bClear = FALSE;
             }
         }
     }
@@ -3374,11 +3374,11 @@ void CSWSArea::SetFogColor(const Vector& vColor)
                          (unsigned char)(vColor.m_fZ * 255.0f));
 }
 // PC 0x004E1BB0 GOG 0x004E1CD0 Xbox 0x001E4EE0
-void CSWSArea::SetTransitionPending(int bPending, unsigned char nId)
+void CSWSArea::SetTransitionPending(BOOL bPending, unsigned char nId)
 {
     m_bTransitionPending = bPending;
     m_nCurrentTransitionPendingId = nId;
-    if (bPending != 0)
+    if (bPending != FALSE)
     {
         g_pAppManager->m_pClientExoApp->SetInputActive(0, 1);
         return;
@@ -3450,7 +3450,7 @@ void CSWSArea::AwardStealthXP(unsigned long oidObject)
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidObject);
 
-    if (pCreature != NULL && m_bStealthXPEnabled != 0 &&
+    if (pCreature != NULL && m_bStealthXPEnabled != FALSE &&
         m_nStealthXPCurrent > 0)
     {
         if (g_pAppManager->m_pServerExoApp->GetPartyTable() != NULL)
@@ -3465,7 +3465,7 @@ void CSWSArea::AwardStealthXP(unsigned long oidObject)
                 GUI_STATUS_STEALTH_XP, m_nStealthXPCurrent);
         }
         m_nStealthXPCurrent = 0;
-        m_bStealthXPEnabled = 0;
+        m_bStealthXPEnabled = FALSE;
     }
 }
 // PC 0x004E3950 GOG 0x004E3A70 Xbox 0x001E69B0
@@ -3513,8 +3513,8 @@ unsigned char CSWSArea::GetNumMinesSetByPlayerParty()
         CSWSTrigger* pTrigger = pServerExoApp->GetTriggerByGameObjectID(
             m_lstTrapObjectIds[i]);
 
-        if (pTrigger != NULL && pTrigger->m_bMineTrigger != 0 &&
-            pTrigger->m_bSetByPlayerParty != 0)
+        if (pTrigger != NULL && pTrigger->m_bMineTrigger != FALSE &&
+            pTrigger->m_bSetByPlayerParty != FALSE)
         {
             nMines++;
         }
@@ -3527,10 +3527,10 @@ int CSWSArea::GetPlayerCanSetMines()
     return (unsigned char)GetNumMinesSetByPlayerParty() < 15;
 }
 // PC 0x004E7750 GOG 0x004E7820 Xbox 0x001EA290
-int CSWSArea::HandleTransparentDoors(
+BOOL CSWSArea::HandleTransparentDoors(
     const Vector& vStart, const Vector& vEnd, float fDistance, float fWidth,
     float fHeight, unsigned long oidObject, unsigned long& oidHitObject,
-    int bWalking, CExoArrayList<CGameObject*>* pExcludeList, int bCheckObjects)
+    BOOL bWalking, CExoArrayList<CGameObject*>* pExcludeList, BOOL bCheckObjects)
 {
     if (oidHitObject != OBJECT_INVALID)
     {
@@ -3566,18 +3566,18 @@ int CSWSArea::HandleTransparentDoors(
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004E78A0 GOG 0x004E7970 Xbox 0x001EA3A0
-int CSWSArea::ClearLineOfSight(
+BOOL CSWSArea::ClearLineOfSight(
     const Vector& vStart, const Vector& vEnd, Vector* pvHit,
     unsigned long* poidHit, unsigned long oidObject, unsigned long oidTarget,
-    int bCheckTransparentDoors, int bCheckAllRooms)
+    BOOL bCheckTransparentDoors, BOOL bCheckAllRooms)
 {
     Vector vRoomHit;
     unsigned long nFace = OBJECT_INVALID;
     float fNearestDistance = FLT_MAX;
-    int bClear = 1;
+    BOOL bClear = TRUE;
     float fMinHeight, fMaxHeight;
     if (vStart.m_fZ < vEnd.m_fZ)
     {
@@ -3604,13 +3604,13 @@ int CSWSArea::ClearLineOfSight(
     }
 
     CWalkHitInfo cHitInfo;
-    int bStaticClear = NoNonWalkPolysDetailed(vStart, vEnd, fMinHeight, fMaxHeight,
+    BOOL bStaticClear = NoNonWalkPolysDetailed(vStart, vEnd, fMinHeight, fMaxHeight,
         AREA_LINE_OF_SIGHT_RADIUS, OBJECT_INVALID, *poidHit, 1, &lstExclude,
         bCheckTransparentDoors, &cHitInfo, 0);
-    if (bStaticClear == 0)
+    if (bStaticClear == FALSE)
     {
         *pvHit = cHitInfo.m_vHitPosition;
-        bClear = 0;
+        bClear = FALSE;
     }
 
     if (bStaticClear || bCheckAllRooms)
@@ -3625,7 +3625,7 @@ int CSWSArea::ClearLineOfSight(
                 {
                     fNearestDistance = fDistance;
                     *pvHit = vRoomHit;
-                    bClear = 0;
+                    bClear = FALSE;
                 }
             }
         }
@@ -3704,8 +3704,8 @@ void CSWSArea::ApplyEffect(CGameEffect* pEffect, const Vector& vPosition,
 int CSWSArea::NoNonWalkPolysInDoors(
     const Vector& vStart, const Vector& vEnd, float fMinHeight, float fMaxHeight,
     float fRadius, unsigned long oidObject, unsigned long& oidHitObject,
-    CExoArrayList<CGameObject*>* pExcludeList, int bWalking,
-    int bCheckTransparentDoors)
+    CExoArrayList<CGameObject*>* pExcludeList, BOOL bWalking,
+    BOOL bCheckTransparentDoors)
 {
     if (m_nBoundingBoxCount > 0)
     {
@@ -3734,7 +3734,7 @@ int CSWSArea::NoNonWalkPolysInDoors(
         vMinLine.m_fY -= fRadius;
         vMaxLine.m_fX += fRadius;
         vMaxLine.m_fY += fRadius;
-        int bAllocatedExcludeList = 0;
+        BOOL bAllocatedExcludeList = FALSE;
 
         for (int i = 0; i < m_nBoundingBoxCount; i++)
         {
@@ -3757,16 +3757,16 @@ int CSWSArea::NoNonWalkPolysInDoors(
                     vEnd, fMinHeight, fMaxHeight, fRadius, oidObject, bWalking, NULL))
             {
                 oidHitObject = m_pBoundingBoxIds[i];
-                if (bCheckTransparentDoors == 1)
+                if (bCheckTransparentDoors == TRUE)
                 {
                     if (pExcludeList == NULL)
                     {
                         CExoArrayList<CGameObject*>* pNewExcludeList =
                             new CExoArrayList<CGameObject*>(0);
                         pExcludeList = pNewExcludeList;
-                        bAllocatedExcludeList = 1;
+                        bAllocatedExcludeList = TRUE;
                     }
-                    int bClear = HandleTransparentDoors(vStart, vEnd,
+                    BOOL bClear = HandleTransparentDoors(vStart, vEnd,
                         fMinHeight, fMaxHeight, fRadius, oidObject, oidHitObject,
                         bWalking, pExcludeList, 1);
                     if (pExcludeList != NULL && bAllocatedExcludeList)
@@ -3782,7 +3782,7 @@ int CSWSArea::NoNonWalkPolysInDoors(
 
 #if defined(_XBOX) && defined(_DEBUG)
 
-int CSWSArea::TestPathPoint(float fPersonalSpace, int bVerbose)
+int CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
 {
     int bFailed = FALSE;
 

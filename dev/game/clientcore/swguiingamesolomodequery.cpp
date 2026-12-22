@@ -34,7 +34,7 @@ void CSWGuiInGameSoloModeQuery::Draw(float fElapsed)
     }
 
     if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nGlobalDialogState != 0 ||
-        (pServerArea != 0 && pServerArea->m_bTransitionPending != 0) ||
+        (pServerArea != 0 && pServerArea->m_bTransitionPending != FALSE) ||
         g_pAppManager->m_pClientExoApp->GetAreaNotReadyToDisplay() != 0 ||
         (pServerCreature != 0 &&
          (pServerCreature->GetDead() != 0 || pServerCreature->GetDeadTemp() != 0)))
@@ -84,7 +84,7 @@ void CSWGuiInGameSoloModeQuery::SetQueryText(int nQuery)
     {
         SetMessage(37890);
     }
-    else if (g_pAppManager->m_pServerExoApp->GetPartyTable()->m_bSoloMode != 0)
+    else if (g_pAppManager->m_pServerExoApp->GetPartyTable()->m_bSoloMode != FALSE)
     {
         if (g_pAppManager->m_pClientExoApp->GetPlayerCreature()->m_bRunning)
         {

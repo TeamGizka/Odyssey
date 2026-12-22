@@ -43,18 +43,18 @@ public:
                               unsigned long nTimeOfDay);
 
     int RemoveItem(CSWSItem* pItem);
-    int GetItemInInventory(unsigned long oidItem);
-    int SaveStore(CResGFF* pRes, CResStruct* pStruct);
-    int AddToArea(CSWSArea* pArea, float fX, float fY, float fZ, int bLoading);
+    BOOL GetItemInInventory(unsigned long oidItem);
+    BOOL SaveStore(CResGFF* pRes, CResStruct* pStruct);
+    int AddToArea(CSWSArea* pArea, float fX, float fY, float fZ, BOOL bLoading);
     void RemoveFromArea();
-    int SellItem(CSWSItem* pItem, CSWSCreature* pCreature);
+    BOOL SellItem(CSWSItem* pItem, CSWSCreature* pCreature);
     void AddCustomer(class CSWSPlayer* pPlayer);
     void RemoveCustomer(class CSWSPlayer* pPlayer);
-    int AddItemToInventory(CSWSItem** ppItem, int bAppend = 0);
-    int RemoveItemFromInventory(CSWSItem* pItem);
-    int LoadStore(CResGFF* pRes, CResStruct* pStruct, int bFromTemplate);
-    int AcquireItem(CSWSItem* pItem, int bAppend = 0);
-    int LoadFromTemplate(const CResRef& cResRef, int bFromTemplate);
+    BOOL AddItemToInventory(CSWSItem** ppItem, BOOL bAppend = FALSE);
+    BOOL RemoveItemFromInventory(CSWSItem* pItem);
+    BOOL LoadStore(CResGFF* pRes, CResStruct* pStruct, BOOL bFromTemplate);
+    BOOL AcquireItem(CSWSItem* pItem, BOOL bAppend = FALSE);
+    BOOL LoadFromTemplate(const CResRef& cResRef, BOOL bFromTemplate);
 
     CExoString m_sOnOpenStore[1];
     CItemRepository* m_pItemRepository;

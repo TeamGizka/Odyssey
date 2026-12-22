@@ -924,10 +924,10 @@ public:
     virtual void ReportError(CExoString&, int);
     virtual void* CreateGameDefinedStructure(int);
     virtual void DestroyGameDefinedStructure(int, void*);
-    virtual int GetEqualGameDefinedStructure(int, void*, void*);
+    virtual BOOL GetEqualGameDefinedStructure(int, void*, void*);
     virtual void* CopyGameDefinedStructure(int, void*);
-    virtual int SaveGameDefinedStructure(int, void*, CResGFF*, CResStruct*);
-    virtual int LoadGameDefinedStructure(int, void**, CResGFF*, CResStruct*);
+    virtual BOOL SaveGameDefinedStructure(int, void*, CResGFF*, CResStruct*);
+    virtual BOOL LoadGameDefinedStructure(int, void**, CResGFF*, CResStruct*);
     int ExecuteCommandActionBarkString(int nCommand, int nArgs);
     int ExecuteCommandActionDoCommand(int nCommand, int nArgs);
     int ExecuteCommandActionEquipMostDamagingMelee(int nCommand, int nArgs);

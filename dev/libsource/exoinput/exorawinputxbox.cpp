@@ -46,9 +46,9 @@ void CExoRawInputInternal::ClearMouseBuffer()  // Xbox 0x001A2B40
 {
 }
 
-int CExoRawInputInternal::GetKeyboardBuffer(CExoDeviceBuffer& buffer)  // Xbox 0x001500F0
+BOOL CExoRawInputInternal::GetKeyboardBuffer(CExoDeviceBuffer& buffer)  // Xbox 0x001500F0
 {
-    return 1;
+    return TRUE;
 }
 
 int CExoRawInputInternal::GetMouseBuffer(CExoDeviceBuffer& buffer)  // Xbox 0x001500F0
@@ -74,17 +74,17 @@ void CExoRawInputInternal::ClearJoystickBuffer(int nJoystick)  // Xbox 0x0014F90
     m_pLastStates[nJoystick].m_nResetHeldTime = 0;
 
     m_pStates[nJoystick].m_fLeftXDeadzone = g_fDeadzonePreCalibration;
-    m_pStates[nJoystick].m_bLeftXCalibrated = 0;
+    m_pStates[nJoystick].m_bLeftXCalibrated = FALSE;
     m_pStates[nJoystick].m_fLeftYDeadzone = g_fDeadzonePreCalibration;
-    m_pStates[nJoystick].m_bLeftYCalibrated = 0;
+    m_pStates[nJoystick].m_bLeftYCalibrated = FALSE;
     m_pStates[nJoystick].m_nLeftXMax = 0;
     m_pStates[nJoystick].m_nLeftXMin = 0;
     m_pStates[nJoystick].m_nLeftYMax = 0;
     m_pStates[nJoystick].m_nLeftYMin = 0;
     m_pStates[nJoystick].m_fRightXDeadzone = g_fDeadzonePreCalibration;
-    m_pStates[nJoystick].m_bRightXCalibrated = 0;
+    m_pStates[nJoystick].m_bRightXCalibrated = FALSE;
     m_pStates[nJoystick].m_fRightYDeadzone = g_fDeadzonePreCalibration;
-    m_pStates[nJoystick].m_bRightYCalibrated = 0;
+    m_pStates[nJoystick].m_bRightYCalibrated = FALSE;
     m_pStates[nJoystick].m_nRightXMax = 0;
     m_pStates[nJoystick].m_nRightXMin = 0;
     m_pStates[nJoystick].m_nRightYMax = 0;
@@ -298,15 +298,15 @@ float CExoRawInputInternal::GetMinUseable(unsigned long nDevice,  // Xbox 0x0014
     return 0.0f;
 }
 
-int CExoRawInputInternal::IsDigital(unsigned long nDevice,  // Xbox 0x001500B0
-                                    unsigned long nControl)
+BOOL CExoRawInputInternal::IsDigital(unsigned long nDevice,  // Xbox 0x001500B0
+                                     unsigned long nControl)
 {
     if (nControl >= GAMEPAD_DIGITAL_BUTTON0 &&
         nControl <= GAMEPAD_DIGITAL_BUTTON7)
     {
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 
 int CExoRawInputInternal::GetControlThreshold(unsigned long nControl)  // Xbox 0x001500D0
@@ -350,8 +350,8 @@ void CExoRawInputInternal::UpdateJoysticks()  // Xbox 0x00150100
 
                     if (nJoystick == 0 && !m_bAttemptingBind)
                     {
-                        m_bAttemptingBind = 1;
-                        m_bMainDeviceLost = 1;
+                        m_bAttemptingBind = TRUE;
+                        m_bMainDeviceLost = TRUE;
                     }
 
                     for (int j = nJoystick; j + 1 != m_nJoysticks; j++)
@@ -364,11 +364,11 @@ void CExoRawInputInternal::UpdateJoysticks()  // Xbox 0x00150100
                     m_aPorts[m_nJoysticks] = -1;
 
                     ClearJoystickBuffer(nPort);
-                    m_pDevices[nPort].m_bLeftMotorOn = 0;
+                    m_pDevices[nPort].m_bLeftMotorOn = FALSE;
                     m_pDevices[nPort].m_nLeftDuration = 0;
                     m_pDevices[nPort].m_nLeftStartTime = 0;
                     m_pDevices[nPort].m_nLeftMotorSpeed = 0;
-                    m_pDevices[nPort].m_bRightMotorOn = 0;
+                    m_pDevices[nPort].m_bRightMotorOn = FALSE;
                     m_pDevices[nPort].m_nRightDuration = 0;
                     m_pDevices[nPort].m_nRightStartTime = 0;
                     m_pDevices[nPort].m_nRightMotorSpeed = 0;
@@ -419,11 +419,11 @@ void CExoRawInputInternal::UpdateJoysticks()  // Xbox 0x00150100
                             m_aPorts[m_nJoysticks] = nPort;
                             m_nJoysticks++;
 
-                            m_pDevices[nPort].m_bLeftMotorOn = 0;
+                            m_pDevices[nPort].m_bLeftMotorOn = FALSE;
                             m_pDevices[nPort].m_nLeftDuration = 0;
                             m_pDevices[nPort].m_nLeftStartTime = 0;
                             m_pDevices[nPort].m_nLeftMotorSpeed = 0;
-                            m_pDevices[nPort].m_bRightMotorOn = 0;
+                            m_pDevices[nPort].m_bRightMotorOn = FALSE;
                             m_pDevices[nPort].m_nRightDuration = 0;
                             m_pDevices[nPort].m_nRightStartTime = 0;
                             m_pDevices[nPort].m_nRightMotorSpeed = 0;
@@ -471,10 +471,10 @@ void CExoRawInputInternal::UpdateJoysticks()  // Xbox 0x00150100
                 {
                     if (i == 0)
                     {
-                        m_bRestorePorts = 0;
-                        m_bBindEnded = 1;
-                        m_bAttemptingBind = 1;
-                        m_bMainDeviceLost = 1;
+                        m_bRestorePorts = FALSE;
+                        m_bBindEnded = TRUE;
+                        m_bAttemptingBind = TRUE;
+                        m_bMainDeviceLost = TRUE;
                         return;
                     }
                     break;
@@ -484,18 +484,18 @@ void CExoRawInputInternal::UpdateJoysticks()  // Xbox 0x00150100
                 {
                     if (m_nRestoreElapsed < 400)
                     {
-                        m_bRestorePorts = 0;
-                        m_bBindEnded = 1;
-                        m_bAttemptingBind = 1;
-                        m_bMainDeviceLost = 1;
+                        m_bRestorePorts = FALSE;
+                        m_bBindEnded = TRUE;
+                        m_bAttemptingBind = TRUE;
+                        m_bMainDeviceLost = TRUE;
                     }
                     return;
                 }
             }
 
-            m_bRestorePorts = 0;
-            m_bAttemptingBind = 0;
-            m_bBindEnded = 1;
+            m_bRestorePorts = FALSE;
+            m_bAttemptingBind = FALSE;
+            m_bBindEnded = TRUE;
 
             int aPorts[4];
             for (i = 0; i < 4; i++)
@@ -536,16 +536,16 @@ void CExoRawInputInternal::UpdateJoysticks()  // Xbox 0x00150100
         }
         else
         {
-            m_bRestorePorts = 0;
-            m_bMainDeviceLost = 1;
+            m_bRestorePorts = FALSE;
+            m_bMainDeviceLost = TRUE;
         }
     }
 
     m_nCheatCombo = 0;
 }
 
-int CExoRawInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,  // Xbox 0x00150590
-                                    unsigned long nDuration)
+BOOL CExoRawInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,  // Xbox 0x00150590
+                                     unsigned long nDuration)
 {
     const unsigned long nMaxDuration = 10000000;
     const float fMinRumble = 0.0f;
@@ -563,7 +563,7 @@ int CExoRawInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,  /
 
     if (!m_bRumbleEnabled || m_bRumblePaused || GetMainDeviceLost())
     {
-        return 1;
+        return TRUE;
     }
     if (nJoystick >= 0 && nJoystick < m_nJoysticks && fLeft >= fMinRumble &&
         fLeft <= fMaxRumble && fRight >= fMinRumble && fRight <= fMaxRumble &&
@@ -573,7 +573,7 @@ int CExoRawInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,  /
 
         if (fLeft == fMinRumble || !m_pDevices[nPort].m_bHasLeftMotor)
         {
-            m_pDevices[nPort].m_bLeftMotorOn = 0;
+            m_pDevices[nPort].m_bLeftMotorOn = FALSE;
             m_pDevices[nPort].m_nLeftDuration = 0;
             m_pDevices[nPort].m_nLeftStartTime = 0;
             m_pDevices[nPort].m_nLeftMotorSpeed = 0;
@@ -601,7 +601,7 @@ int CExoRawInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,  /
                     m_pDevices[nPort].m_Feedback.Rumble.wLeftMotorSpeed = nSpeed;
                 }
             }
-            m_pDevices[nPort].m_bLeftMotorOn = 1;
+            m_pDevices[nPort].m_bLeftMotorOn = TRUE;
             m_pDevices[nPort].m_nLeftDuration = nDuration;
             unsigned long nTime = (unsigned long)(
                 g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / nTimerScale);
@@ -610,7 +610,7 @@ int CExoRawInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,  /
 
         if (fRight == fMinRumble || !m_pDevices[nPort].m_bHasRightMotor)
         {
-            m_pDevices[nPort].m_bRightMotorOn = 0;
+            m_pDevices[nPort].m_bRightMotorOn = FALSE;
             m_pDevices[nPort].m_nRightDuration = 0;
             m_pDevices[nPort].m_nRightStartTime = 0;
             m_pDevices[nPort].m_nRightMotorSpeed = 0;
@@ -638,7 +638,7 @@ int CExoRawInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,  /
                     m_pDevices[nPort].m_Feedback.Rumble.wRightMotorSpeed = nSpeed;
                 }
             }
-            m_pDevices[nPort].m_bRightMotorOn = 1;
+            m_pDevices[nPort].m_bRightMotorOn = TRUE;
             m_pDevices[nPort].m_nRightDuration = nDuration;
             unsigned long nTime = (unsigned long)(
                 g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / nTimerScale);
@@ -646,9 +646,9 @@ int CExoRawInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,  /
         }
 
         XInputSetState(m_pDevices[nPort].m_hDevice, &m_pDevices[nPort].m_Feedback);
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 
 void CExoRawInputInternal::UpdateRumble()  // Xbox 0x00150830
@@ -667,7 +667,7 @@ void CExoRawInputInternal::UpdateRumble()  // Xbox 0x00150830
                     nTime - m_pDevices[nPort].m_nLeftStartTime &&
                 m_pDevices[nPort].m_nLeftDuration != -1)
             {
-                m_pDevices[nPort].m_bLeftMotorOn = 0;
+                m_pDevices[nPort].m_bLeftMotorOn = FALSE;
                 m_pDevices[nPort].m_nLeftDuration = 0;
                 m_pDevices[nPort].m_nLeftStartTime = 0;
                 m_pDevices[nPort].m_nLeftMotorSpeed = 0;
@@ -677,7 +677,7 @@ void CExoRawInputInternal::UpdateRumble()  // Xbox 0x00150830
                     nTime - m_pDevices[nPort].m_nRightStartTime &&
                 m_pDevices[nPort].m_nRightDuration != -1)
             {
-                m_pDevices[nPort].m_bRightMotorOn = 0;
+                m_pDevices[nPort].m_bRightMotorOn = FALSE;
                 m_pDevices[nPort].m_nRightDuration = 0;
                 m_pDevices[nPort].m_nRightStartTime = 0;
                 m_pDevices[nPort].m_nRightMotorSpeed = 0;
@@ -696,7 +696,7 @@ void CExoRawInputInternal::UpdateRumble()  // Xbox 0x00150830
     }
 }
 
-void CExoRawInputInternal::SetActive(int bActive)  // Xbox 0x00150960
+void CExoRawInputInternal::SetActive(BOOL bActive)  // Xbox 0x00150960
 {
     if (bActive != m_bActive)
     {
@@ -738,10 +738,10 @@ void CExoRawInputInternal::SetBindEvent(int nPort, int nControl, int nValue,  //
     m_nBindControl = nControl;
     m_nBindValue = nValue;
     m_nBindSequence = nSequence;
-    m_bAttemptingBind = 0;
+    m_bAttemptingBind = FALSE;
     m_nBindTimeStamp = nTimeStamp;
-    m_bMainDeviceLost = 0;
-    m_bBindEvent = 1;
+    m_bMainDeviceLost = FALSE;
+    m_bBindEvent = TRUE;
 
     if (m_aPorts[0] != nPort)
     {
@@ -760,7 +760,7 @@ int CExoRawInputInternal::GetBindEvent(int& nControl, int& nValue,  // Xbox 0x00
                                        int& nSequence, int& nTimeStamp)
 {
     int bBindEvent = m_bBindEvent;
-    m_bBindEvent = 0;
+    m_bBindEvent = FALSE;
     nControl = m_nBindControl;
     nValue = m_nBindValue;
     nSequence = m_nBindSequence;
@@ -785,7 +785,7 @@ void CExoRawInputInternal::PauseRumble()  // Xbox 0x00150AC0
                                &m_pDevices[nPort].m_Feedback);
             }
         }
-        m_bRumblePaused = 1;
+        m_bRumblePaused = TRUE;
     }
 }
 
@@ -793,7 +793,7 @@ void CExoRawInputInternal::UnpauseRumble()  // Xbox 0x00150B50
 {
     if (m_bRumblePaused)
     {
-        m_bRumblePaused = 0;
+        m_bRumblePaused = FALSE;
         unsigned long nTime = (unsigned long)(
             g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
         for (int i = 0; i < m_nJoysticks; i++)
@@ -837,23 +837,23 @@ int CExoRawInputInternal::GetDebugOption()  // Xbox 0x00150C50
 
 CExoRawInputInternal::CExoRawInputInternal()  // Xbox 0x00150C60
 {
-    m_bInitialized = 0;
+    m_bInitialized = FALSE;
     m_bActive = 0;
-    m_bKeyboardMode = 0;
-    m_bAttemptingBind = 1;
-    m_bBindEvent = 0;
-    m_bMainDeviceLost = 0;
+    m_bKeyboardMode = FALSE;
+    m_bAttemptingBind = TRUE;
+    m_bBindEvent = FALSE;
+    m_bMainDeviceLost = FALSE;
     m_nBindControl = -1;
     m_nBindValue = -1;
     m_nBindSequence = 0;
     m_nBindTimeStamp = 0;
-    m_bRestorePorts = 0;
-    m_bBindEnded = 1;
+    m_bRestorePorts = FALSE;
+    m_bBindEnded = TRUE;
     m_nRestoreElapsed = 0;
     m_nRestoreTime = (unsigned long)(
         g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
-    m_bRumbleEnabled = 1;
-    m_bRumblePaused = 0;
+    m_bRumbleEnabled = TRUE;
+    m_bRumblePaused = FALSE;
     m_nRumblePauseTime = 0;
     m_pDevices = m_aDevices;
     m_pStates = m_aStates;
@@ -872,11 +872,11 @@ CExoRawInputInternal::CExoRawInputInternal()  // Xbox 0x00150C60
     {
         ClearJoystickBuffer(nPort);
         memset(&m_pDevices[nPort], 0, sizeof(CExoGamepadDevice));
-        m_pDevices[nPort].m_bLeftMotorOn = 0;
+        m_pDevices[nPort].m_bLeftMotorOn = FALSE;
         m_pDevices[nPort].m_nLeftDuration = 0;
         m_pDevices[nPort].m_nLeftStartTime = 0;
         m_pDevices[nPort].m_nLeftMotorSpeed = 0;
-        m_pDevices[nPort].m_bRightMotorOn = 0;
+        m_pDevices[nPort].m_bRightMotorOn = FALSE;
         m_pDevices[nPort].m_nRightDuration = 0;
         m_pDevices[nPort].m_nRightStartTime = 0;
         m_pDevices[nPort].m_nRightMotorSpeed = 0;
@@ -885,7 +885,7 @@ CExoRawInputInternal::CExoRawInputInternal()  // Xbox 0x00150C60
         m_pDevices[nPort].m_hDevice = NULL;
     }
 
-    m_bInitialized = 1;
+    m_bInitialized = TRUE;
     UpdateJoysticks();
     m_nDebugOption = 0;
 }
@@ -897,8 +897,8 @@ CExoRawInputInternal::~CExoRawInputInternal()  // Xbox 0x00150DC0
 
 int CExoRawInputInternal::SetPortBinding(unsigned long nBinding)  // Xbox 0x00150DD0
 {
-    m_bRestorePorts = 1;
-    m_bBindEnded = 0;
+    m_bRestorePorts = TRUE;
+    m_bBindEnded = FALSE;
     m_nRestoreTime = (unsigned long)(
         g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
 
@@ -913,8 +913,8 @@ int CExoRawInputInternal::SetPortBinding(unsigned long nBinding)  // Xbox 0x0015
     return 0;
 }
 
-int CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
-                                            CExoDeviceBuffer& buffer)
+BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
+                                             CExoDeviceBuffer& buffer)
 {
     XINPUT_STATE state;
     int nPort = m_aPorts[nJoystick];
@@ -925,7 +925,7 @@ int CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
         buffer.m_pEvents = new CExoDeviceEvent[256];
         if (buffer.m_pEvents == NULL)
         {
-            return 0;
+            return FALSE;
         }
     }
     memset(buffer.m_pEvents, 0, 256);
@@ -933,7 +933,7 @@ int CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
     if (m_pDevices[nPort].m_hDevice == NULL || !m_bActive ||
         XInputGetState(m_pDevices[nPort].m_hDevice, &state) != ERROR_SUCCESS)
     {
-        return 0;
+        return FALSE;
     }
 
     CExoGamepadState* pState = &m_pStates[nPort];
@@ -1010,7 +1010,7 @@ int CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
                 g_fDeadzoneCalibrationDetect * -32767.0f)
         {
             pState->m_fLeftXDeadzone = g_fDeadzonePostCalibration;
-            pState->m_bLeftXCalibrated = 1;
+            pState->m_bLeftXCalibrated = TRUE;
         }
     }
     if (!pState->m_bLeftYCalibrated)
@@ -1025,7 +1025,7 @@ int CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
                 g_fDeadzoneCalibrationDetect * -32767.0f)
         {
             pState->m_fLeftYDeadzone = g_fDeadzonePostCalibration;
-            pState->m_bLeftYCalibrated = 1;
+            pState->m_bLeftYCalibrated = TRUE;
         }
     }
     if (!pState->m_bRightXCalibrated)
@@ -1040,7 +1040,7 @@ int CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
                 g_fDeadzoneCalibrationDetect * -32767.0f)
         {
             pState->m_fRightXDeadzone = g_fDeadzonePostCalibration;
-            pState->m_bRightXCalibrated = 1;
+            pState->m_bRightXCalibrated = TRUE;
         }
     }
     if (!pState->m_bRightYCalibrated)
@@ -1055,7 +1055,7 @@ int CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
                 g_fDeadzoneCalibrationDetect * -32767.0f)
         {
             pState->m_fRightYDeadzone = g_fDeadzonePostCalibration;
-            pState->m_bRightYCalibrated = 1;
+            pState->m_bRightYCalibrated = TRUE;
         }
     }
 
@@ -1193,5 +1193,5 @@ int CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
     m_pLastStates[nPort].m_State = m_pStates[nPort].m_State;
     m_pStates[nPort].m_State = state;
     pState->m_nTime = nTime;
-    return 1;
+    return TRUE;
 }

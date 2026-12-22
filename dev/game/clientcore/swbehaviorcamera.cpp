@@ -41,7 +41,7 @@ int RenderCameraLOS = 0;
 int CameraOnAStickGroundHug = 0;
 float fDelayAmount = 0.0f;
 int OldCamera = 0;
-int bCameraSlideBack = 0;
+BOOL bCameraSlideBack = FALSE;
 int CameraFreeStyleMode = CAMERA_FREE_STYLE_TRANSLATE;
 
 float fBorderScaleExponent = 2.0f;
@@ -406,7 +406,7 @@ int CSWCameraNavigate::Control(float fTimeStep)
         EXOLOG("HS camera movement (%f, %f)\n", vMovement.m_fX, vMovement.m_fY);
         m_fStrafe = 0.0f;
         m_fSpeed = 0.0f;
-        int bQA;
+        BOOL bQA;
         if (vMovement.m_fX != 0.0f || vMovement.m_fY != 0.0f)
         {
             vMovement = qMovement * vMovement;
@@ -530,7 +530,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     CSWCObject* pTarget;
 
     this->m_fOrientationInterpAmount = 0.0f;
-    this->m_bPreserveLastYaw = 1;
+    this->m_bPreserveLastYaw = TRUE;
     vCameraPos = static_cast<Gob*>(m_pTarget.m_pObject)->GetPosition();
     fMouseSenSetting = g_pAppManager->GetClientExoApp()->GetClientOptions()->GetMouseSenSetting();
     Quaternion qResult = qOrientation;
@@ -557,8 +557,8 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
             }
             qResult = YawPitchRoll(Yaw(vDirection) - fYawOffset, 0.0f, 0.0f);
             m_fOrientationInterpAmount = CameraInterpAmt2;
-            m_bPreserveLastYaw = 0;
-            m_bKeepManualYaw = 1;
+            m_bPreserveLastYaw = FALSE;
+            m_bKeepManualYaw = TRUE;
         }
       }
     }
@@ -568,14 +568,14 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     }
 
     g_pAppManager->GetClientExoApp()->GetSWGuiManager();
-    int bToggle = g_bMouseCameraRotateToggle;
+    BOOL bToggle = g_bMouseCameraRotateToggle;
     if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook)
     {
-        bToggle = (bToggle == 0);
+        bToggle = (bToggle == FALSE);
     }
-    if (bToggle != 0)
+    if (bToggle != FALSE)
     {
-        if (m_bMouseCameraRotateToggle == 0)
+        if (m_bMouseCameraRotateToggle == FALSE)
         {
 #ifndef _XBOX
             g_pGuiMan->StoreCurrentMousePosition();
@@ -584,22 +584,22 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
             g_pAppManager->m_pClientExoApp->HideMouse(MOUSE_HIDE_CAMERA_ROTATE);
         }
     }
-    else if (m_bMouseCameraRotateToggle != 0)
+    else if (m_bMouseCameraRotateToggle != FALSE)
     {
 #ifndef _XBOX
         g_pGuiMan->RestoreOldMousePosition();
 #endif
-        m_bMouseCameraRotateToggle = 0;
+        m_bMouseCameraRotateToggle = FALSE;
         g_pAppManager->m_pClientExoApp->ShowMouse(MOUSE_HIDE_CAMERA_ROTATE);
     }
     if (g_pAppManager->m_pClientExoApp->GetInputClass() == INPUT_CLASS_GUI)
     {
-        m_bMouseCameraRotateToggle = 0;
+        m_bMouseCameraRotateToggle = FALSE;
         g_pAppManager->m_pClientExoApp->ShowMouse(MOUSE_HIDE_CAMERA_ROTATE);
     }
-    int bTurnNegative = bToggle;
-    int bTurnPositive = bToggle;
-    if (bToggle == 0 ||
+    BOOL bTurnNegative = bToggle;
+    BOOL bTurnPositive = bToggle;
+    if (bToggle == FALSE ||
         g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pPartySelection != 0)
     {
         g_pAppManager->m_pClientExoApp->ShowMouse(MOUSE_HIDE_CAMERA_ROTATE);
@@ -610,7 +610,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     }
 
     float fTurn = pow(1.0f, fBorderScaleExponent) * m_fTurn;
-    if (0.0f != m_fTurn || bToggle != 0)
+    if (0.0f != m_fTurn || bToggle != FALSE)
     {
         Vector vTurn(0.0f, fTurn / fMouseSenSetting, 0.0f);
         m_integrator.Update(vTurn, fTimeStep, 1, 0, 0, 0);
@@ -625,7 +625,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     }
     if (bTurnNegative)
     {
-        if (bCameraSlideBack && bToggle == 0)
+        if (bCameraSlideBack && bToggle == FALSE)
         {
             qResult = YawPitchRoll(-fTurn, 0.0f, 0.0f) * qResult;
         }
@@ -640,7 +640,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     }
     if (bTurnPositive)
     {
-        if (bCameraSlideBack && bToggle == 0)
+        if (bCameraSlideBack && bToggle == FALSE)
         {
             qResult = YawPitchRoll(-fTurn, 0.0f, 0.0f) * qResult;
         }
@@ -712,10 +712,10 @@ Quaternion CSWCameraOnAStick::Control_SetCameraOrientation(float fTimeStep)
     m_fLookUp = CameraLookUp;
     m_fLookDown = CameraLookDown;
     m_fTiltRate = 100.0f;
-    int bToggle = g_bMouseCameraRotateToggle;
+    BOOL bToggle = g_bMouseCameraRotateToggle;
     if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook)
     {
-        bToggle = (bToggle == 0);
+        bToggle = (bToggle == FALSE);
     }
     if (m_fTilt != 0.0f && bToggle)
     {
@@ -798,7 +798,7 @@ Vector CSWCameraOnAStick::Control_ComputeNewCameraPosition(
 
     if (m_bResetToTargetOrientation)
     {
-        m_bResetToTargetOrientation = 0;
+        m_bResetToTargetOrientation = FALSE;
         m_qLastOrientation =
             static_cast<Gob*>(m_pTarget.m_pObject)->GetOrientation();
         fDeltaYaw = Yaw(m_qLastOrientation);
@@ -814,7 +814,7 @@ Vector CSWCameraOnAStick::Control_ComputeNewCameraPosition(
 #ifndef _XBOX
     if (m_bPreserveLastYaw)
     {
-        m_bPreserveLastYaw = 0;
+        m_bPreserveLastYaw = FALSE;
         fDeltaYaw = fLastYaw;
     }
     else
@@ -940,18 +940,18 @@ CSWCameraOnAStick::CSWCameraOnAStick(CAurObject* pObject, CAurObject* pTarget)
     static_cast<Gob*>(m_pObject)->SetPosition(vPosition);
     m_vDesiredPosition = m_vInitialPosition = m_vLastPosition = vPosition;
 
-    m_bResetToTargetOrientation = 1;
+    m_bResetToTargetOrientation = TRUE;
 #ifndef _XBOX
-    m_bPreserveLastYaw = 0;
+    m_bPreserveLastYaw = FALSE;
 #endif
     m_vInitialPosition.m_fX = FLT_MAX;
-    m_bKeepFramingOnViewAngle = 0;
+    m_bKeepFramingOnViewAngle = FALSE;
     m_fShakeYaw = 0.0f;
     m_fShakePitch = 0.0f;
     m_oidLookAt = OBJECT_INVALID;
-    m_bFollowingMove = 0;
+    m_bFollowingMove = FALSE;
     m_fTargetMoveDelay = -1.0f;
-    m_bKeepManualYaw = 0;
+    m_bKeepManualYaw = FALSE;
 #ifndef _XBOX
     m_bMouseCameraRotateToggle = g_bMouseCameraRotateToggle;
 #endif
@@ -966,7 +966,7 @@ void CSWCameraOnAStick::ClearCombatCamera()
     m_pCombatTarget = NULL;
 }
 // PC 0x00691030 GOG 0x00690DA0 Xbox 0x000B14B0
-void CSWCameraOnAStick::ChangeTarget(CAurObject* pTarget, int bSnap)
+void CSWCameraOnAStick::ChangeTarget(CAurObject* pTarget, BOOL bSnap)
 {
     m_fTurn = 0.0f;
     if (pTarget != m_pTarget.m_pObject)
@@ -1039,14 +1039,14 @@ CSWCameraOnAStick::CSWCameraOnAStick(CCameraSettings& settings)
     vPosition -= qTarget.ydir();
     m_vDesiredPosition = m_vInitialPosition = m_vLastPosition = vPosition;
 
-    m_bResetToTargetOrientation = 1;
+    m_bResetToTargetOrientation = TRUE;
 #ifndef _XBOX
-    m_bPreserveLastYaw = 1;
+    m_bPreserveLastYaw = TRUE;
 #endif
     m_fShakeYaw = 0.0f;
     m_fShakePitch = 0.0f;
-    m_bFollowingMove = 0;
-    m_bKeepManualYaw = 0;
+    m_bFollowingMove = FALSE;
+    m_bKeepManualYaw = FALSE;
     m_oidLookAt = OBJECT_INVALID;
     m_fTargetMoveDelay = -1.0f;
 #ifndef _XBOX
@@ -1068,7 +1068,7 @@ Vector CSWCameraOnAStick::Control_HitCheckCamera(Vector vPosition)
     CHitInfo hitInfo(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
     int nChecks = 1;
     hitInfo.m_bIgnoreCharacters = 1;
-    int bContinue = 1;
+    BOOL bContinue = TRUE;
     hitInfo.m_lstHits.Add(m_pTarget);
     while (bContinue && nChecks-- > 0)
     {
@@ -1089,14 +1089,14 @@ Vector CSWCameraOnAStick::Control_HitCheckCamera(Vector vPosition)
         hitInfo.ClearOutput();
         hitInfo.m_bUseIgnoreHitCheck = 1;
         CAurScene* pSceneRight = static_cast<Gob*>(m_pObject)->GetScene();
-        int bHitRight = pSceneRight->HitCheck(
+        BOOL bHitRight = pSceneRight->HitCheck(
             vStart, vProbeRight, &vHitRight, &hitInfo) != 0;
 
         Vector vProbeLeft = vPosition - vOffset;
         hitInfo.ClearOutput();
         hitInfo.m_bUseIgnoreHitCheck = 1;
         CAurScene* pSceneLeft = static_cast<Gob*>(m_pObject)->GetScene();
-        int bHitLeft = pSceneLeft->HitCheck(
+        BOOL bHitLeft = pSceneLeft->HitCheck(
             vStart, vProbeLeft, &vHitLeft, &hitInfo) != 0;
 
         Vector vUp(0.0f, 0.0f, 1.0f);
@@ -1105,14 +1105,14 @@ Vector CSWCameraOnAStick::Control_HitCheckCamera(Vector vPosition)
         hitInfo.ClearOutput();
         hitInfo.m_bUseIgnoreHitCheck = 1;
         CAurScene* pSceneUp = static_cast<Gob*>(m_pObject)->GetScene();
-        int bHitUp = pSceneUp->HitCheck(
+        BOOL bHitUp = pSceneUp->HitCheck(
             vStart, vProbeUp, &vHitUp, &hitInfo) != 0;
 
         Vector vProbeDown = vPosition - vVertical;
         hitInfo.ClearOutput();
         hitInfo.m_bUseIgnoreHitCheck = 1;
         CAurScene* pSceneDown = static_cast<Gob*>(m_pObject)->GetScene();
-        int bHitDown = pSceneDown->HitCheck(
+        BOOL bHitDown = pSceneDown->HitCheck(
             vStart, vProbeDown, &vHitDown, &hitInfo) != 0;
 
         bContinue = bHitRight || bHitLeft || bHitUp || bHitDown;
@@ -1151,7 +1151,7 @@ Vector CSWCameraOnAStick::Control_HitCheckCamera(Vector vPosition)
 // PC 0x00692770 GOG 0x006924E0 Xbox 0x000B2DD0
 void CSWCameraOnAStick::SaveCameraSettings(CCameraSettings& settings)
 {
-    settings.m_bValid = 1;
+    settings.m_bValid = TRUE;
     settings.m_nCameraType = CCameraSettings::CAMERA_ON_STICK;
     settings.m_pCamera = m_pCamera;
     settings.m_pTarget = m_pTarget;
@@ -1312,7 +1312,7 @@ int CSWCameraDeath::Control(float fTimeStep)
         hitInfo.ClearOutput();
         Vector vOffset = normalize(vPosition - vTarget) * CAMERA_COLLISION_CLEARANCE;
         hitInfo.m_bUseIgnoreHitCheck = 1;
-        int bHit = static_cast<Gob*>(m_pObject)->GetScene()->HitCheck(
+        BOOL bHit = static_cast<Gob*>(m_pObject)->GetScene()->HitCheck(
             vTarget, vPosition + vOffset, &vHit, &hitInfo) != 0;
         if (bHit)
         {
@@ -1371,7 +1371,7 @@ int CSWCameraOnAStick::Control(float fTimeStep)
         static_cast<Gob*>(m_pObject)->SetOrientation(Control_SetCameraOrientation(fTimeStep));
         if (m_bResetToTargetOrientation)
         {
-            m_bResetToTargetOrientation = 0;
+            m_bResetToTargetOrientation = FALSE;
         }
     }
     return 1;
@@ -1412,7 +1412,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
         qResult = YawPitchRoll(fRotate * fTimeStep * m_fTurn, 0.0f, 0.0f) * qResult;
     }
 
-    int bLookAt = 0;
+    BOOL bLookAt = FALSE;
     if (m_fTurn == 0.0f)
     {
         if (m_oidLookAt != OBJECT_INVALID)
@@ -1438,8 +1438,8 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
                     m_oidLookAt = OBJECT_INVALID;
                 }
                 qResult = YawPitchRoll(Yaw(vDirection) - fYawOffset, 0.0f, 0.0f);
-                bLookAt = 1;
-                m_bKeepManualYaw = 1;
+                bLookAt = TRUE;
+                m_bKeepManualYaw = TRUE;
             }
         }
     }
@@ -1451,16 +1451,16 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
     Vector vCameraOffset =
         static_cast<Gob*>(m_pObject)->GetPosition() - m_vInitialPosition;
     static_cast<Gob*>(m_pTarget.m_pObject)->GetOrientation();
-    int bTowardCamera;
+    BOOL bTowardCamera;
     if ((vTargetMove.m_fX != 0.0f || vTargetMove.m_fY != 0.0f ||
          vTargetMove.m_fZ != 0.0f) &&
         vCameraOffset * vTargetMove >= 0.0f)
     {
-        bTowardCamera = 1;
+        bTowardCamera = TRUE;
     }
     else
     {
-        bTowardCamera = 0;
+        bTowardCamera = FALSE;
     }
     m_bTargetTowardCamera = bTowardCamera;
 
@@ -1479,27 +1479,27 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
                         ->m_pPlayerControl->GetUpDown();
     float fLeftRight = g_pAppManager->m_pClientExoApp->m_pcExoAppInternal
                            ->m_pPlayerControl->GetLeftRight();
-    int bStickCentered;
+    BOOL bStickCentered;
     if (fUpDown >= -0.01f && fUpDown <= 0.01f && fLeftRight >= -0.01f &&
         fLeftRight <= 0.01f)
     {
-        bStickCentered = 1;
+        bStickCentered = TRUE;
         if (m_fTurn != 0.0f)
         {
-            m_bKeepManualYaw = 1;
+            m_bKeepManualYaw = TRUE;
         }
     }
     else
     {
-        bStickCentered = 0;
-        m_bKeepManualYaw = 0;
+        bStickCentered = FALSE;
+        m_bKeepManualYaw = FALSE;
         if (OldCamera)
         {
             m_fPositionInterpSpeed = 0.0f;
         }
     }
 
-    int bSnapToFacing = 0;
+    BOOL bSnapToFacing = FALSE;
     if (!OldCamera)
     {
         if (m_fTurn == 0.0f && !bStickCentered && !bLookAt)
@@ -1510,14 +1510,14 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
             vToTarget.m_fZ = 0.0f;
             qResult = YawPitchRoll(Yaw(vToTarget), 0.0f, 0.0f);
         }
-        if (m_fTurn == 0.0f && bStickCentered && !bLookAt && m_bKeepManualYaw == 0)
+        if (m_fTurn == 0.0f && bStickCentered && !bLookAt && m_bKeepManualYaw == FALSE)
         {
-            bSnapToFacing = 1;
+            bSnapToFacing = TRUE;
         }
     }
     else if (m_fTurn == 0.0f && !bStickCentered && m_fTargetMoveDelay == -1.0f)
     {
-        bSnapToFacing = 1;
+        bSnapToFacing = TRUE;
     }
     if (bSnapToFacing &&
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook)
@@ -1536,10 +1536,10 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
         else
         {
             m_fOrientationInterpAmount = CameraInterpAmt1;
-            m_bFollowingMove = 1;
+            m_bFollowingMove = TRUE;
         }
     }
-    else if (!bLookAt && m_fTurn == 0.0f && m_bKeepManualYaw != 1)
+    else if (!bLookAt && m_fTurn == 0.0f && m_bKeepManualYaw != TRUE)
     {
         m_fOrientationInterpAmount = CameraInterpAmt3;
     }
@@ -1553,7 +1553,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
     }
     else
     {
-        m_bFollowingMove = 0;
+        m_bFollowingMove = FALSE;
     }
     m_fTurn = 0.0f;
     if (DesiredOrientation >= 0.0f)

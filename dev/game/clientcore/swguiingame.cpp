@@ -35,7 +35,7 @@ void CSWGuiMessageBox::OnDeath(CSWGuiControl* pControl)
 {
     g_pAppManager->m_pClientExoApp->SetEndGamePending(1, 0.0f, 1);
 }
-static inline void SetBorderFillImage(CSWGuiBorderParams& cParams, const CResRef& cImage, int bTile)
+static inline void SetBorderFillImage(CSWGuiBorderParams& cParams, const CResRef& cImage, BOOL bTile)
 {
     cParams.SetFillImage(cImage, bTile);
 }
@@ -108,7 +108,7 @@ void CSWGuiMessageBox::ShowLoadError(unsigned long nStrRef)  // Xbox 0x0004D260
 }
 #endif
 // PC 0x006753C0
-inline void CSWGuiMainInterfaceChar::SetHealth(int nCurHealth, int nMaxHealth, int bAlive)
+inline void CSWGuiMainInterfaceChar::SetHealth(int nCurHealth, int nMaxHealth, BOOL bAlive)
 {
     m_aBars[0].SetMaxValue(nMaxHealth);
     m_aBars[0].SetCurValue(nCurHealth);
@@ -120,7 +120,7 @@ inline void CSWGuiMainInterfaceChar::SetHealth(int nCurHealth, int nMaxHealth, i
                                                       : CGuiInGame::COLOR_RED);
     m_nMaxHealth = nMaxHealth;
     m_nCurHealth = nCurHealth;
-    m_bToolTipDirty = 1;
+    m_bToolTipDirty = TRUE;
 #endif
 }
 // PC 0x00675430 GOG 0x006751D0
@@ -140,7 +140,7 @@ void CSWGuiInGameMenu::OnShoulderRight(CSWGuiControl* pControl)
     }
 }
 // PC 0x00676AD0 GOG 0x00676870 Xbox 0x00049FB0
-void CSWGuiInGameMenu::SetActiveControlID(int nControl, int bActive)
+void CSWGuiInGameMenu::SetActiveControlID(int nControl, BOOL bActive)
 {
     if (nControl >= 0 && nControl < m_lControls.num)
         SetActiveControl(m_lControls[nControl], bActive);
@@ -493,7 +493,7 @@ void CSWGuiInGameMessages::AddMessages(CGuiInGameMessage* pMessages, unsigned lo
 #ifdef _XBOX
         if (nToken != -1 || nCustomToken != -1)
 #else
-        int bHasToken = nToken != -1 || nCustomToken != -1;
+        BOOL bHasToken = nToken != -1 || nCustomToken != -1;
         if (bHasToken)
 #endif
         {
@@ -813,9 +813,9 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager)
     m_pCallbackControl = 0;
     m_nPreviousInputClass = 0;
 #ifndef _XBOX
-    m_bFocusOk = 0;
+    m_bFocusOk = FALSE;
 #endif
-    m_bPausedGame = 0;
+    m_bPausedGame = FALSE;
     m_nOpenSound = 15;
 }
 // PC 0x00675540 GOG 0x006752E0
@@ -886,7 +886,7 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager, int nStyle)
     m_nPreviousInputClass = 0;
     m_nOpenSound = 15;
 #ifndef _XBOX
-    m_bFocusOk = 0;
+    m_bFocusOk = FALSE;
 #endif
 }
 // PC 0x00675560 GOG 0x00675300
@@ -896,7 +896,7 @@ void CSWGuiInGameMenu::OnCharButtonPressed(CSWGuiControl* pControl)
         CGuiInGame::SCREEN_CHARACTER);
 }
 // PC 0x00677A20 GOG 0x006777C0 Xbox 0x0004D080
-void CSWGuiMessageBox::SetAllowCancel(int bAllowCancel)
+void CSWGuiMessageBox::SetAllowCancel(BOOL bAllowCancel)
 {
     m_bAllowCancel = bAllowCancel;
     m_nOpenSound = bAllowCancel != 0 ? 15 : 2;
@@ -1326,7 +1326,7 @@ CSWGuiStatusSummary::CSWGuiStatusSummary(CSWGuiManager* pManager)
     m_cStatusSummary.m_nMaxForcePointsGain = 0;
     m_cStatusSummary.m_nMaxForcePointsLost = 0;
     m_cStatusSummary.m_nSuppressed = 0;
-    m_bAlignmentShifted = 0;
+    m_bAlignmentShifted = FALSE;
 
 #ifndef _XBOX
     m_bPositioned = 1;
@@ -1404,7 +1404,7 @@ void CSWGuiStatusSummary::DisplayStatus()
 
     for (int nStatus = 0; nStatus < GUI_STATUS_COUNT; nStatus++)
     {
-        int bShow = 0;
+        BOOL bShow = FALSE;
         switch (nStatus)
         {
         case GUI_STATUS_JOURNAL:
@@ -1558,14 +1558,14 @@ void CSWGuiStatusSummary::OnPanelAdded()
     int nWidth = (int)(fScaleX * 150.0f);
 #endif
 
-    int bJournal = 0;
+    BOOL bJournal = FALSE;
     CExoString sDescription;
     CSWGuiExtent cExtent;
     cExtent.m_nLeft = cExtent.m_nTop = cExtent.m_nWidth = cExtent.m_nHeight = 0;
 
     PlayPendingSounds();
     if (m_cStatusSummary.m_nDarkShift || m_cStatusSummary.m_nLightShift)
-        m_bAlignmentShifted = 1;
+        m_bAlignmentShifted = TRUE;
 
 #ifndef _XBOX
     float fScaleX = 1.0f;
@@ -1581,9 +1581,9 @@ void CSWGuiStatusSummary::OnPanelAdded()
 
     for (int nStatus = 0; nStatus < GUI_STATUS_COUNT; nStatus++)
     {
-        int bShow = 0;
-        int bFlash = 1;
-        int bSetDescription = 0;
+        BOOL bShow = FALSE;
+        BOOL bFlash = TRUE;
+        BOOL bSetDescription = FALSE;
         switch (nStatus)
         {
         case GUI_STATUS_JOURNAL:
@@ -1594,7 +1594,7 @@ void CSWGuiStatusSummary::OnPanelAdded()
             bShow = m_cStatusSummary.m_nCredits != 0 || m_cStatusSummary.m_bCreditsNet;
             if (bShow)
             {
-                bSetDescription = 1;
+                bSetDescription = TRUE;
                 if (m_cStatusSummary.m_nCredits >= 0)
                 {
                     g_pTlkTable->SetCustomToken(0, m_cStatusSummary.m_nCredits);
@@ -1613,7 +1613,7 @@ void CSWGuiStatusSummary::OnPanelAdded()
             bShow = m_cStatusSummary.m_nExperience != 0;
             if (bShow)
             {
-                bSetDescription = 1;
+                bSetDescription = TRUE;
                 g_pTlkTable->SetCustomToken(0, m_cStatusSummary.m_nExperience);
                 sDescription = g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_XP_RECEIVED);
             }
@@ -1622,7 +1622,7 @@ void CSWGuiStatusSummary::OnPanelAdded()
             bShow = m_cStatusSummary.m_nStealthExperience != 0;
             if (bShow)
             {
-                bSetDescription = 1;
+                bSetDescription = TRUE;
                 g_pTlkTable->SetCustomToken(0, m_cStatusSummary.m_nStealthExperience);
                 sDescription = g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_STEALTH_XP_RECEIVED);
             }
@@ -1639,10 +1639,10 @@ void CSWGuiStatusSummary::OnPanelAdded()
             bShow = m_cStatusSummary.m_nLightShift > 0 &&
                     m_cStatusSummary.m_nDarkShift > 0 &&
                     m_cStatusSummary.m_nLightShift != m_cStatusSummary.m_nDarkShift;
-            bFlash = 0;
+            bFlash = FALSE;
             if (bShow)
             {
-                bSetDescription = 1;
+                bSetDescription = TRUE;
                 if (m_cStatusSummary.m_nLightShift > m_cStatusSummary.m_nDarkShift)
                 {
                     sDescription = g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_NET_LIGHT_SHIFT);
@@ -1687,11 +1687,11 @@ void CSWGuiStatusSummary::OnPanelAdded()
                         g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter(), 0, 1);
             }
             if (sItems == "")
-                bShow = 0;
+                bShow = FALSE;
             else
             {
-                bShow = 1;
-                bSetDescription = 1;
+                bShow = TRUE;
+                bSetDescription = TRUE;
                 g_pTlkTable->SetCustomToken(0, sItems);
                 sDescription = g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_ITEMS_RECEIVED);
             }
@@ -1761,11 +1761,11 @@ void CSWGuiStatusSummary::OnPanelAdded()
                     sNames.Format("%s, %s", sNames.CStr(), sName.CStr());
             }
             if (sNames == "")
-                bShow = 0;
+                bShow = FALSE;
             else
             {
-                bShow = 1;
-                bSetDescription = 1;
+                bShow = TRUE;
+                bSetDescription = TRUE;
                 g_pTlkTable->SetCustomToken(0, sNames);
                 if (nStatus == GUI_STATUS_INFLUENCE_GAIN)
                     sDescription = g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_INFLUENCE_GAINED);
@@ -1922,7 +1922,7 @@ void CSWGuiMessageBox::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0004A
 {
     if (nState != 0)
     {
-        int bClose = 0;
+        BOOL bClose = FALSE;
         switch (nEvent)
         {
         case GUIEVENT_CANCEL:
@@ -1931,12 +1931,12 @@ void CSWGuiMessageBox::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0004A
                 m_bAccepted = 0;
             else
                 m_bAccepted = 1;
-            bClose = 1;
+            bClose = TRUE;
             break;
         case GUIEVENT_ACTIVATE:
         case GUIEVENT_ACCEPT:
             m_bAccepted = 1;
-            bClose = 1;
+            bClose = TRUE;
             break;
         case GUIEVENT_SCROLL_UP:
             m_lbMessage.HandleInputEvent(GUIEVENT_UP, 1);
@@ -2204,17 +2204,17 @@ void CSWGuiMessageBox::OnPanelRemoved()
     g_pGuiMan->RestoreOldMousePosition();
 #endif
 #ifndef _XBOX
-    m_bFocusOk = 0;
+    m_bFocusOk = FALSE;
 #endif
     if (m_nStyle == 0)
     {
         SetMessageColors(CGuiInGame::COLOR_NEW_GREEN,
                          CGuiInGame::COLOR_NEW_HIGHLIGHT);
     }
-    if (m_bPausedGame != 0)
+    if (m_bPausedGame != FALSE)
     {
         g_pAppManager->m_pClientExoApp->SetPausedByCombat(0, 0, 0);
-        m_bPausedGame = 0;
+        m_bPausedGame = FALSE;
     }
 }
 // PC 0x006760D0 GOG 0x00675E70 Xbox 0x0004B4A0
@@ -2367,7 +2367,7 @@ void CSWGuiStatusSummary::HandleLevelUpDLG()
 {
     CSWSCreature* pCreature = (CSWSCreature*)g_pAppManager->m_pServerExoApp->GetGameObject(
         g_pAppManager->m_pServerExoApp->GetFirstPCObject());
-    if (pCreature != 0 && pCreature->m_bPlayerCreated != 0 && pCreature->m_pStats->CanLevelUp())
+    if (pCreature != 0 && pCreature->m_bPlayerCreated != FALSE && pCreature->m_pStats->CanLevelUp())
     {
         char bFired = 0;
         {
@@ -2423,7 +2423,7 @@ void CSWGuiToolTipPanel::PositionToolTip()  // PC 0x00676600 GOG 0x006763A0
     }
 }
 // PC 0x006766B0 GOG 0x00676450
-void CSWGuiInGameMenu::ShowChangeButtons(int bShow)
+void CSWGuiInGameMenu::ShowChangeButtons(BOOL bShow)
 {
     m_btnChange2.SetShown(bShow);
     m_btnChange2.SetEnabled(bShow);
@@ -2621,7 +2621,7 @@ CSWGuiInGameMenu::CSWGuiInGameMenu(CSWGuiManager* pManager)
     m_btnChange3.SetFocusable(0);
     m_btnChange3.AddEvent(CSWGuiControl::EVENT_SELECT, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnChangeCharacter);
-    m_bCharacterChangeDisabled = 0;
+    m_bCharacterChangeDisabled = FALSE;
 #endif
 
     m_LblhEqu.AddEvent(53, this,
@@ -2701,7 +2701,7 @@ void CSWGuiInGameMenu::OnChangeCharacter(CSWGuiControl* pControl)
     int nDirection = CHANGE_DIRECTION_NEXT;
     if (pControl->m_bSelected == 0)
         return;
-    if (m_bCharacterChangeDisabled != 0)
+    if (m_bCharacterChangeDisabled != FALSE)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;

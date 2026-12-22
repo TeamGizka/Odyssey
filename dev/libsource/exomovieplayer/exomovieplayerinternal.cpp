@@ -63,7 +63,7 @@ LRESULT CALLBACK MovieMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,
     case WM_ACTIVATEAPP:
         if (wParam == 0)
         {
-            if (g_pMoviePlayer != NULL && g_pMoviePlayer->m_bShuttingDown == 0)
+            if (g_pMoviePlayer != NULL && g_pMoviePlayer->m_bShuttingDown == FALSE)
             {
                 g_pMoviePlayer->OnDeactivation(0);
                 g_pMoviePlayer->PauseMovie();
@@ -107,12 +107,12 @@ LRESULT CALLBACK MovieMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,
         return 0;
     case WM_LBUTTONUP:
         if (g_pMoviePlayer != NULL &&
-            g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bReverseMouseButtons == 0)
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bReverseMouseButtons == FALSE)
             g_pMoviePlayer->CancelMovie(0, 0);
         return 0;
     case WM_RBUTTONUP:
         if (g_pMoviePlayer != NULL &&
-            g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bReverseMouseButtons != 0)
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bReverseMouseButtons != FALSE)
             g_pMoviePlayer->CancelMovie(0, 0);
         return 0;
     case WM_MOVIE_WINDOWPOS_CHANGING:
@@ -127,9 +127,9 @@ LRESULT CALLBACK MovieMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,
     return DefWindowProcA(hWnd, nMsg, wParam, lParam);
 }
 // PC 0x004051E0 GOG 0x004051E0
-int CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
+BOOL CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
 {
-    static int bClassRegistered;
+    static BOOL bClassRegistered;
     WINDOWINFO wi;
     WNDCLASSA WndClass;
     HDIGDRIVER hDig;
@@ -163,16 +163,16 @@ int CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
                 NULL, GetLastError(), 0x400, (LPSTR)&pszError, 0, NULL);
             MessageBoxA(NULL, pszError, "Error", MB_OK | MB_ICONINFORMATION);
             LocalFree(pszError);
-            return 0;
+            return FALSE;
         }
-        bClassRegistered = 1;
+        bClassRegistered = TRUE;
     }
 
-    m_bMoviePlaying = 1;
+    m_bMoviePlaying = TRUE;
     wi.cbSize = sizeof(wi);
     if (!GetWindowInfo(g_hRenderWnd, &wi))
     {
-        return 0;
+        return FALSE;
     }
 
     RECT rcClient = wi.rcClient;
@@ -226,8 +226,8 @@ int CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
                    "open movie: ";
         sMessage = sMessage + m_sMovieFileName;
         ShutDown();
-        m_bMoviePlaying = 0;
-        return 0;
+        m_bMoviePlaying = FALSE;
+        return FALSE;
     }
 
     m_hBinkBuffer = NULL;
@@ -236,8 +236,8 @@ int CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
     if (m_hBinkBuffer == NULL)
     {
         BinkClose(m_hBink);
-        m_bMoviePlaying = 0;
-        return 0;
+        m_bMoviePlaying = FALSE;
+        return FALSE;
     }
 
     nMovieVolume = g_pAppManager->GetClientExoApp()
@@ -268,8 +268,8 @@ int CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
 
     BinkBufferSetOffset(m_hBinkBuffer, m_nVideoOffsetX,
                         m_nVideoOffsetY);
-    m_bMoviePlaying = 1;
-    while (g_bSwappingBuffers == 1)
+    m_bMoviePlaying = TRUE;
+    while (g_bSwappingBuffers == TRUE)
     {
         Sleep(1);
     }
@@ -277,7 +277,7 @@ int CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
     PatBlt(hDC, 0, 0, g_nScreenWidth, g_nScreenHeight, BLACKNESS);
     ReleaseDC(g_hRenderWnd, hDC);
     ShowWindow(m_hMovieWnd, SW_SHOWNA);
-    return 1;
+    return TRUE;
 }
 // PC 0x00405E30 GOG 0x00405E00
 CExoMoviePlayerInternal::CExoMoviePlayerInternal()
@@ -285,19 +285,19 @@ CExoMoviePlayerInternal::CExoMoviePlayerInternal()
       m_lstSkippable(0)
 {
     m_sCurrentMovie = "";
-    m_bMoviePlaying = 0;
-    m_bExitRequested = 0;
+    m_bMoviePlaying = FALSE;
+    m_bExitRequested = FALSE;
     m_hWakeEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
     m_hWorkerThread = CreateThread(
         NULL, 0x8000,
         (LPTHREAD_START_ROUTINE)CExoMoviePlayerInternal::PlayMoviesAsync, this,
         0, (LPDWORD)&m_dwWorkerThreadId);
     m_nCurrentMovie = 0;
-    m_bCancelMovie = 0;
+    m_bCancelMovie = FALSE;
     m_nCancelResult = 0;
     m_bDeactivated = 0;
-    m_bToggleFullScreen = 0;
-    m_bShuttingDown = 0;
+    m_bToggleFullScreen = FALSE;
+    m_bShuttingDown = FALSE;
     m_pFadePanel = NULL;
     m_hBinkBuffer = NULL;
     m_hBink = NULL;
@@ -335,7 +335,7 @@ int CExoMoviePlayerInternal::ShutDown()
     BINKSUMMARY sum;
 
     nResult = (int)m_hBink;
-    m_bShuttingDown = 1;
+    m_bShuttingDown = TRUE;
     if (nResult != 0)
     {
         BinkGetSummary(m_hBink, &sum);
@@ -355,24 +355,24 @@ int CExoMoviePlayerInternal::ShutDown()
         m_hMovieWnd = NULL;
         g_hMovieWnd = NULL;
     }
-    m_bShuttingDown = 0;
+    m_bShuttingDown = FALSE;
     return nResult;
 }
 // PC 0x00404C90 GOG 0x00404C90
-void CExoMoviePlayerInternal::OnDeactivation(int bToggleFullScreen)
+void CExoMoviePlayerInternal::OnDeactivation(BOOL bToggleFullScreen)
 {
     m_bDeactivated = 1;
-    if (m_bToggleFullScreen == 0 || bToggleFullScreen == 1)
+    if (m_bToggleFullScreen == FALSE || bToggleFullScreen == TRUE)
         m_bToggleFullScreen = bToggleFullScreen;
 }
 // PC 0x00404CB0 GOG 0x00404CB0
-int CExoMoviePlayerInternal::CancelMovie(int nResult, int bForce)
+int CExoMoviePlayerInternal::CancelMovie(int nResult, BOOL bForce)
 {
-    if (bForce == 0)
+    if (bForce == FALSE)
     {
-        if (m_bMoviePlaying == 1)
+        if (m_bMoviePlaying == TRUE)
         {
-            if (m_bSkippable == 0)
+            if (m_bSkippable == FALSE)
             {
                 m_nCancelResult = nResult;
                 return nResult;
@@ -385,7 +385,7 @@ int CExoMoviePlayerInternal::CancelMovie(int nResult, int bForce)
         }
     }
 
-    m_bCancelMovie = 1;
+    m_bCancelMovie = TRUE;
     m_nCancelResult = nResult;
     return nResult;
 }
@@ -423,7 +423,7 @@ int CExoMoviePlayerInternal::RenderFrame(int nWait)
                     break;
                 }
             }
-            if (m_bCancelMovie == 1 || m_bPaused != 0)
+            if (m_bCancelMovie == TRUE || m_bPaused != 0)
             {
                 break;
             }
@@ -469,7 +469,7 @@ void CExoMoviePlayerInternal::ShowFrame(int nX, int nY, int nWidth, int nHeight)
     BinkNextFrame(m_hBink);
 }
 // PC 0x00404CF0 GOG 0x00404CF0
-int CExoMoviePlayerInternal::IsMoviePlaying()
+BOOL CExoMoviePlayerInternal::IsMoviePlaying()
 {
     return m_bMoviePlaying;
 }
@@ -477,7 +477,7 @@ int CExoMoviePlayerInternal::IsMoviePlaying()
 void CExoMoviePlayerInternal::FinishMovie()
 {
     ShutDown();
-    m_bMoviePlaying = 0;
+    m_bMoviePlaying = FALSE;
 }
 // PC 0x00405840 GOG 0x00405840
 void CExoMoviePlayerInternal::ShowFadePanel()
@@ -572,7 +572,7 @@ int CExoMoviePlayerInternal::RestartMoviesAsync()
 {
     SetThreadPriority(m_hWorkerThread, THREAD_PRIORITY_NORMAL);
     SetThreadPriority(m_hWorkerThread, THREAD_PRIORITY_NORMAL);
-    m_bMoviePlaying = 1;
+    m_bMoviePlaying = TRUE;
     return SetEvent(m_hWakeEvent);
 }
 
@@ -600,13 +600,13 @@ DWORD WINAPI CExoMoviePlayerInternal::PlayMoviesAsync(LPVOID pParam)
     }
 
     WaitForSingleObject(self->m_hWakeEvent, INFINITE);
-    while (self->m_bExitRequested == 0)
+    while (self->m_bExitRequested == FALSE)
     {
         for (int nMovie = 0; nMovie < self->m_lstMovies.num; nMovie++)
         {
             self->m_lstMovies[nMovie] != "";
         }
-        self->m_bSkippable = 1;
+        self->m_bSkippable = TRUE;
         for (i = 0; i < self->m_lstMovies.num; i++)
         {
             CExoString* pMovie = &self->m_lstMovies[i];
@@ -617,7 +617,7 @@ DWORD WINAPI CExoMoviePlayerInternal::PlayMoviesAsync(LPVOID pParam)
                     if (i < self->m_lstSkippable.num)
                         self->m_bSkippable = self->m_lstSkippable[i];
                     else
-                        self->m_bSkippable = 1;
+                        self->m_bSkippable = TRUE;
                 }
                 if (self->StartMovie(*pMovie) == 1)
                 {
@@ -627,28 +627,28 @@ DWORD WINAPI CExoMoviePlayerInternal::PlayMoviesAsync(LPVOID pParam)
                         self->m_lstMovies[i] = "";
                     self->FinishMovie();
                 }
-                if (self->m_bSkippable != 0)
+                if (self->m_bSkippable != FALSE)
                 {
-                    if (self->m_bCancelMovie == 1)
+                    if (self->m_bCancelMovie == TRUE)
                     {
                         if (self->m_nCancelResult != 0)
                             break;
-                        self->m_bCancelMovie = 0;
+                        self->m_bCancelMovie = FALSE;
                     }
                 }
                 else
-                    self->m_bCancelMovie = 0;
+                    self->m_bCancelMovie = FALSE;
             }
         }
         if (self->m_bDeactivated == 0)
             self->m_lstMovies.SetSize(0);
-        self->m_bCancelMovie = 0;
+        self->m_bCancelMovie = FALSE;
         self->m_nCancelResult = 0;
-        self->m_bMoviePlaying = 0;
+        self->m_bMoviePlaying = FALSE;
         if (self->m_bDeactivated == 1)
         {
-            g_bMovieResolutionLocked = 1;
-            if (self->m_bToggleFullScreen == 1)
+            g_bMovieResolutionLocked = TRUE;
+            if (self->m_bToggleFullScreen == TRUE)
             {
                 if (g_pAurora->FullScreen() == 1)
                     PostMessageA(g_hRenderWnd, WM_MOVIE_MODE_ACTIVATE, 0, 0);
@@ -657,12 +657,12 @@ DWORD WINAPI CExoMoviePlayerInternal::PlayMoviesAsync(LPVOID pParam)
             }
             else
                 PostMessageA(g_hRenderWnd, WM_ACTIVATEAPP, 0, 0);
-            self->m_bToggleFullScreen = 0;
+            self->m_bToggleFullScreen = FALSE;
             self->m_bDeactivated = 0;
         }
         else
         {
-            g_bMovieResolutionLocked = 0;
+            g_bMovieResolutionLocked = FALSE;
             PostMessageA(g_hRenderWnd, WM_MOVIE_RESTORE_RESOLUTION, 0, 0);
         }
         WaitForSingleObject(self->m_hWakeEvent, INFINITE);
@@ -685,7 +685,7 @@ int CExoMoviePlayerInternal::PlayMoviesAsync(const CExoArrayList<CExoString>& ls
     {
         m_lstSkippable.RemoveAll(0);
     }
-    m_bMoviePlaying = 1;
+    m_bMoviePlaying = TRUE;
     return SetEvent(m_hWakeEvent);
 }
 

@@ -11,18 +11,18 @@ class CBaseExoApp
 public:
     CBaseExoApp() {}
 
-    virtual void PlayerListChange(unsigned long nPlayerId, int bAdded,
-                                  int bGuaranteed) = 0;
+    virtual void PlayerListChange(unsigned long nPlayerId, BOOL bAdded,
+                                  BOOL bGuaranteed) = 0;
     virtual int HandleMessage(unsigned long nPlayerId, unsigned char* pData,
-                              unsigned long nSize, int bNonWindow) = 0;
+                              unsigned long nSize, BOOL bNonWindow) = 0;
     virtual float GetFPS() = 0;
-    virtual int ContinueMessageProcessing() = 0;
+    virtual BOOL ContinueMessageProcessing() = 0;
     virtual CNetLayer* GetNetLayer() = 0;
     virtual void ShutDownToMainMenu() = 0;
     virtual CConnectionLib* GetConnectionLib() = 0;
     virtual CExoLocString* GetModuleDescription() = 0;
     virtual int GetApplicationId() = 0;
-    virtual void SetApplicationIdsMatch(int bMatch) = 0;
+    virtual void SetApplicationIdsMatch(BOOL bMatch) = 0;
 };
 
 class CNetLayerPlayerInfo
@@ -36,9 +36,9 @@ public:
     int m_nPlayerId;
     CExoString m_sPlayerName;
     unsigned char m_aAddress[16];
-    int m_bPlayer;
-    int m_bGameMaster;
-    int m_bAuthorized;
+    BOOL m_bPlayer;
+    BOOL m_bGameMaster;
+    BOOL m_bAuthorized;
 };
 
 struct CNetLayerBNCSMessage
@@ -75,32 +75,32 @@ public:
     CNetLayer();
     ~CNetLayer();
 
-    int SendMessageToPlayer(unsigned long nPlayerId, unsigned char* pData,
-                            unsigned long nSize, unsigned long nFlags);
-    int StartServerMode(const CExoString& sServerName, unsigned long nPort);
-    int EndServerMode();
-    int StartConnectToSession(unsigned long nPlayerId,
-                              const CExoString& sSessionName,
-                              const CExoString& sPlayerName,
-                              unsigned long nPort, unsigned long nClientType);
+    BOOL SendMessageToPlayer(unsigned long nPlayerId, unsigned char* pData,
+                             unsigned long nSize, unsigned long nFlags);
+    BOOL StartServerMode(const CExoString& sServerName, unsigned long nPort);
+    BOOL EndServerMode();
+    BOOL StartConnectToSession(unsigned long nPlayerId,
+                               const CExoString& sSessionName,
+                               const CExoString& sPlayerName,
+                               unsigned long nPort, unsigned long nClientType);
     CNetLayerPlayerInfo* GetPlayerInfo(unsigned long nPlayerId);
-    int HandleBNCSMessage(unsigned long nPlayerId, unsigned char* pData,
-                          unsigned long nSize);
-    int HandleBNCRMessage(unsigned long nPlayerId, unsigned char* pData,
-                          unsigned long nSize);
-    int Initialize(CBaseExoApp* pExoApp);
-    int ShutDown();
-    int UpdateStatusLoop(unsigned long nMessage);
-    int NonWindowMessages(unsigned long nPlayerId, unsigned char* pData,
-                          unsigned long nSize);
-    void ProcessReceivedFrames(int bProcess);
+    BOOL HandleBNCSMessage(unsigned long nPlayerId, unsigned char* pData,
+                           unsigned long nSize);
+    BOOL HandleBNCRMessage(unsigned long nPlayerId, unsigned char* pData,
+                           unsigned long nSize);
+    BOOL Initialize(CBaseExoApp* pExoApp);
+    BOOL ShutDown();
+    BOOL UpdateStatusLoop(unsigned long nMessage);
+    BOOL NonWindowMessages(unsigned long nPlayerId, unsigned char* pData,
+                           unsigned long nSize);
+    void ProcessReceivedFrames(BOOL bProcess);
 
-    int UpdateStatus();
+    BOOL UpdateStatus();
     void SetUpPlayBackConnection();
 
     unsigned long GetUDPRecievePort();
-    int StartProtocol(unsigned long nProtocol, unsigned long nAdapter,
-                      unsigned long nPort, int bServer);
+    BOOL StartProtocol(unsigned long nProtocol, unsigned long nAdapter,
+                       unsigned long nPort, BOOL bServer);
     int EndProtocol(unsigned long nProtocol);
     void SetPlayerPassword(CExoString sPassword);
     void SetGameMasterPassword(CExoString sPassword);
@@ -109,11 +109,11 @@ public:
     unsigned long GetSessionMaxPlayers();
     void SetSessionName(CExoString sSessionName);
     CExoString GetSessionName();
-    int DisconnectPlayer(unsigned long nPlayerId, unsigned long nStrRef,
-                         int bSendMessage);
+    BOOL DisconnectPlayer(unsigned long nPlayerId, unsigned long nStrRef,
+                          BOOL bSendMessage);
     CExoString GetPlayerAddress(unsigned long nPlayerId);
     int ConnectToSessionLoop();
-    int EndConnectToSession();
+    BOOL EndConnectToSession();
     void SetDestNetLayer(CNetLayer* pNetLayer);
 
     char m_aBuffer[0x20000];
@@ -121,17 +121,17 @@ public:
     unsigned long m_nWritePos;
     CBaseExoApp* m_pExoApp;
     CNetLayer* m_pPeer;
-    int m_bInitialized;
+    BOOL m_bInitialized;
     CNetLayerPlayerInfo m_cPlayerInfo;
-    int m_bServerMode;
+    BOOL m_bServerMode;
     CExoString m_sServerName;
     CExoString m_sPlayerPassword;
     CExoString m_sGameMasterPassword;
     CExoString m_sServerAdminPassword;
-    int m_bConnecting;
+    BOOL m_bConnecting;
     CExoString m_sSessionName;
     int m_nClientType;
-    int m_bConnected;
+    BOOL m_bConnected;
     int m_nConnectState;
     int m_nReserved;
 };

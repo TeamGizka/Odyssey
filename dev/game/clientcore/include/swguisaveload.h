@@ -13,13 +13,13 @@ class CSWGuiLabel_vtbl;
 class CSWGuiSaveGameEditBox_vtbl;
 class CSWGuiSaveLoadEntry;
 
-extern int g_bEnableLiveContentIgnore;
+extern BOOL g_bEnableLiveContentIgnore;
 
 class CSWGuiSaveLoad : public CSWGuiPanel
 {
 public:
-    CSWGuiSaveLoad(CSWGuiManager* pManager, int bSaveMode, int bExitToMainMenu,
-                   int bEndGameMode = 0);
+    CSWGuiSaveLoad(CSWGuiManager* pManager, BOOL bSaveMode, BOOL bExitToMainMenu,
+                   BOOL bEndGameMode = FALSE);
     virtual ~CSWGuiSaveLoad();
     virtual void HandleInputEvent(int nEvent, int nState);
 
@@ -64,9 +64,9 @@ public:
     int m_nCurrentFilter;
     CExoArrayList<CExoString> m_lFilterNames;
     int m_nFilterCount;
-    int m_bEndGameMode;
+    BOOL m_bEndGameMode;
     void SetEndGameMode();
-    int LaunchMostRecentSave();
+    BOOL LaunchMostRecentSave();
     void HandleFilterPress(CSWGuiControl* pControl);
     void PopulateGameLB();
     void SortGamesByTimeStamp(CExoArrayList<CSWGuiControl*>& lControls);
@@ -83,7 +83,7 @@ public:
     void OnCorruptGameSelected(CSWGuiControl* pControl);
     void LaunchDashboard(CSWGuiControl* pControl);
     void PromptLaunchDashboard(CSWGuiControl* pControl);
-    int LoadPCAutoSave();
+    BOOL LoadPCAutoSave();
     void SaveGameToSlot(CSWGuiControl* pControl);
 #endif
 
@@ -95,13 +95,13 @@ public:
     static const unsigned long STRREF_MAXIMUM_SAVES = 42490;
     void RemoveGame(CSWGuiControl* pControl);
     void ShowGame(CSWGuiControl* pControl);
-    int CopyGameToFutureGame(unsigned long nSaveGame,
-                             const CExoString& sSaveName);
+    BOOL CopyGameToFutureGame(unsigned long nSaveGame,
+                              const CExoString& sSaveName);
     void DisplayLoadError(unsigned long nStrRef);
     void LoadPCAutoSave(const CExoString& sModuleName);
     void DeleteGame(CSWGuiControl* pControl);
-    int UnpackGame(unsigned long nSaveGame, const CExoString& sSaveName,
-                   CSWGuiControl* pControl);
+    BOOL UnpackGame(unsigned long nSaveGame, const CExoString& sSaveName,
+                    CSWGuiControl* pControl);
     void LoadGame(CSWGuiControl* pControl);
 
     static const unsigned long STRREF_MISSING_LIVE_CONTENT = 0;
@@ -110,7 +110,7 @@ public:
     void PromptForSaveName(CSWGuiControl* pControl);
 #endif
     void HandleSaveButton(CSWGuiControl* pControl);
-    void SaveNamePanelClose(int bSave, CExoString sSaveName);
+    void SaveNamePanelClose(BOOL bSave, CExoString sSaveName);
 
     static const unsigned long STRREF_CONFIRM_OVERWRITE = 1591;
     static const unsigned long STRREF_SAVE_SPACE_REQUIRED = 48754;

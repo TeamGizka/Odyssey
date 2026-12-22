@@ -216,14 +216,14 @@ void CSWSDialog::Cleanup()
         m_pStartingEntries = NULL;
         m_nStartingEntries = 0;
     }
-    m_bEndOfDialog = 0;
+    m_bEndOfDialog = FALSE;
     m_nCurrentEntry = 0;
-    m_bRepliesSent = 0;
+    m_bRepliesSent = FALSE;
     m_nSelectedReply = DIALOG_INDEX_INVALID;
     m_oidDialogOwner = OBJECT_INVALID;
     m_oidCurrentPlayer = OBJECT_INVALID;
     m_nCurrentPlayerGender = CTlkTable::GENDER_MALE;
-    m_bMultiPCDialogViewOnly = 0;
+    m_bMultiPCDialogViewOnly = FALSE;
     m_nConversationType = 0;
 }
 // PC 0x005E59A0 GOG 0x005E59D0 Xbox 0x0001D080
@@ -259,7 +259,7 @@ void CSWSDialog::LoadDialogCamera(CSWSDialogCamera& camera, CResGFF* pGFF,
     camera.m_fCameraFieldOfView =
         pGFF->ReadFieldFLOAT(&resStruct, "CamFieldOfView", bFieldSuccess, 0.0f);
 
-    if (bFieldSuccess == 0 || camera.m_fCameraFieldOfView <= 0.0f)
+    if (bFieldSuccess == FALSE || camera.m_fCameraFieldOfView <= 0.0f)
     {
         camera.m_fCameraFieldOfView = -1.0f;
     }
@@ -301,20 +301,20 @@ void CSWSDialog::LoadDialogLinkedNode(CSWSDialogActiveEntry& link, CResGFF* pGFF
     }
 }
 // PC 0x005E5DE0 GOG 0x005E5E10 Xbox 0x0019BB00
-int CSWSDialog::CheckScript(CSWSObject* pObject, const CResRef& cScript)
+BOOL CSWSDialog::CheckScript(CSWSObject* pObject, const CResRef& cScript)
 {
     if (cScript == "")
     {
-        return 1;
+        return TRUE;
     }
     CExoString sScript;
     unsigned long oidSelf;
-    int bResult;
+    BOOL bResult;
 
     cScript.CopyToString(sScript);
     oidSelf = pObject->m_nId;
     bResult = g_pVirtualMachine->RunScript(&sScript, oidSelf, 1);
-    if (bResult == 1)
+    if (bResult == TRUE)
     {
         int nType;
         void* pValue;
@@ -326,7 +326,7 @@ int CSWSDialog::CheckScript(CSWSObject* pObject, const CResRef& cScript)
         }
         else
         {
-            bResult = 0;
+            bResult = FALSE;
         }
     }
     return bResult;
@@ -346,9 +346,9 @@ void CSWSDialog::RunScript(CSWSObject* pObject, const CResRef& cScript)
     g_pVirtualMachine->RunScript(&sScript, oidSelf, 1);
 }
 // PC 0x005E5F50 GOG 0x005E5F80 Xbox 0x0019BC10
-int CSWSDialog::GetStartEntryOneLiner(CSWSObject* pOwner,
-                                      CExoLocString& lsText,
-                                      CResRef& cSound, CResRef& cScript)
+BOOL CSWSDialog::GetStartEntryOneLiner(CSWSObject* pOwner,
+                                       CExoLocString& lsText,
+                                       CResRef& cSound, CResRef& cScript)
 {
     unsigned long nStart;
     for (nStart = 0; nStart < (unsigned long)m_nStartingEntries; ++nStart)
@@ -358,16 +358,16 @@ int CSWSDialog::GetStartEntryOneLiner(CSWSObject* pOwner,
             continue;
         }
 
-        int bActive1;
-        int bHasActive1;
+        BOOL bActive1;
+        BOOL bHasActive1;
         if (m_pStartingEntries[nStart].m_cActive == "")
         {
-            bActive1 = 1;
-            bHasActive1 = 0;
+            bActive1 = TRUE;
+            bHasActive1 = FALSE;
         }
         else
         {
-            bHasActive1 = 1;
+            bHasActive1 = TRUE;
             g_pVirtualMachine->SetScriptParams(
                 m_pStartingEntries[nStart].m_nParam1,
                 m_pStartingEntries[nStart].m_nParam2,
@@ -382,16 +382,16 @@ int CSWSDialog::GetStartEntryOneLiner(CSWSObject* pOwner,
             }
         }
 
-        int bActive2;
-        int bHasActive2;
+        BOOL bActive2;
+        BOOL bHasActive2;
         if (m_pStartingEntries[nStart].m_cActive2 == "")
         {
-            bActive2 = 1;
-            bHasActive2 = 0;
+            bActive2 = TRUE;
+            bHasActive2 = FALSE;
         }
         else
         {
-            bHasActive2 = 1;
+            bHasActive2 = TRUE;
             g_pVirtualMachine->SetScriptParams(
                 m_pStartingEntries[nStart].m_nParam1b,
                 m_pStartingEntries[nStart].m_nParam2b,
@@ -406,10 +406,10 @@ int CSWSDialog::GetStartEntryOneLiner(CSWSObject* pOwner,
             }
         }
 
-        int bActive;
+        BOOL bActive;
         if (!bHasActive1 && !bHasActive2)
         {
-            bActive = 1;
+            bActive = TRUE;
         }
         else if (!bHasActive2)
         {
@@ -436,9 +436,9 @@ int CSWSDialog::GetStartEntryOneLiner(CSWSObject* pOwner,
         lsText = m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_lsText;
         cSound = m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_cSoundResRef;
         cScript = m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_cScript;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x005E61A0 GOG 0x005E61D0 Xbox 0x0019BE60
 void CSWSDialog::AddJournalEntry(const CExoString& sPlotID,
@@ -644,8 +644,8 @@ void CSWSDialog::LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
                                 CResStruct& resStruct, unsigned long& nDelay,
                                 int& bSuccess)
 {
-    int bFieldSuccess = 0;
-    int bFadeTypeSuccess = 0;
+    int bFieldSuccess = FALSE;
+    BOOL bFadeTypeSuccess = FALSE;
     CResStruct animationStruct;
     dialogBase.m_lsText = pGFF->ReadFieldCExoLocString(
         &resStruct, "Text", bSuccess, CExoLocString());
@@ -741,7 +741,7 @@ void CSWSDialog::LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
         {
             CExoString sEmotion;
             CExoString sAlienVO;
-            int bFound = GetEmotionTable()->GetCExoStringEntry(
+            BOOL bFound = GetEmotionTable()->GetCExoStringEntry(
                 dialogBase.m_nEmotion, "LABEL", &sEmotion);
             if (bFound &&
                 GetAlienVOTable()->GetCExoStringEntry(
@@ -760,12 +760,12 @@ void CSWSDialog::LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
         if (!dialogBase.m_cSoundResRef.IsValid())
         {
             dialogBase.m_bSoundExists = 0;
-            dialogBase.m_bSoundActive = 1;
+            dialogBase.m_bSoundActive = TRUE;
         }
     }
     else
     {
-        dialogBase.m_bSoundActive = 1;
+        dialogBase.m_bSoundActive = TRUE;
     }
     if (dialogBase.m_nDelay == CSWSDialogBase::DELAY_DEFAULT)
     {
@@ -800,7 +800,7 @@ void CSWSDialog::LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
         dialogBase.m_fFadeLength = 0.0f;
     }
     if (dialogBase.m_nFadeType == CSWSDialogBase::FADE_TYPE_NONE ||
-        bFadeTypeSuccess == 0)
+        bFadeTypeSuccess == FALSE)
     {
 #ifdef _XBOX
         dialogBase.m_nFadeType = CSWSDialogBase::FADE_TYPE_NONE;
@@ -839,10 +839,10 @@ void CSWSDialog::LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
     }
 }
 // PC 0x005E73D0 GOG 0x005E7400 Xbox 0x0019CCC0
-int CSWSDialog::RemovePlayer(unsigned long oidPlayer)
+BOOL CSWSDialog::RemovePlayer(unsigned long oidPlayer)
 {
     CExoLinkedListNode* pPosition = m_lstPlayers.GetHeadPos();
-    int bFirstPlayer = 1;
+    BOOL bFirstPlayer = TRUE;
     CSWSDialogPlayer* pPlayer = m_lstPlayers.GetHead();
 
     while (pPlayer != NULL)
@@ -850,9 +850,9 @@ int CSWSDialog::RemovePlayer(unsigned long oidPlayer)
         if (pPlayer->m_oidPlayer == oidPlayer)
         {
             if (m_lstPlayers.Count() == 1 ||
-                (m_bMultiPCDialogViewOnly != 0 && bFirstPlayer != 0))
+                (m_bMultiPCDialogViewOnly != FALSE && bFirstPlayer != FALSE))
             {
-                return 0;
+                return FALSE;
             }
 
             m_lstPlayers.Remove(pPosition);
@@ -870,9 +870,9 @@ int CSWSDialog::RemovePlayer(unsigned long oidPlayer)
             {
                 delete pPlayer;
             }
-            return 1;
+            return TRUE;
         }
-        bFirstPlayer = 0;
+        bFirstPlayer = FALSE;
         pPlayer = (CSWSDialogPlayer*)m_lstPlayers.GetNext(pPosition);
     }
     return m_lstPlayers.GetHeadPos() != NULL;
@@ -933,7 +933,7 @@ CSWSObject* CSWSDialog::GetSpeaker(CSWSObject* pOwner, const CExoString& sSpeake
                  vDistance.m_fZ * vDistance.m_fZ >
              CSWSArea::MAX_OBJECT_CONVERSATION_DISTANCE *
                                  CSWSArea::MAX_OBJECT_CONVERSATION_DISTANCE &&
-         pSpeaker->m_bForceAlwaysUpdate == 0))
+         pSpeaker->m_bForceAlwaysUpdate == FALSE))
     {
         if (pSpeaker->m_oidDialogOwner == m_oidDialogOwner)
         {
@@ -966,13 +966,13 @@ CSWSObject* CSWSDialog::GetSpeaker(CSWSObject* pOwner, const CExoString& sSpeake
 }
 // PC 0x005E77E0 GOG 0x005E7810 Xbox 0x0019D100
 float CSWSDialog::SetDialogDelay(CSWSObject* pObject, CExoLocString& lsText,
-                                 unsigned long nDelay, int bSound,
+                                 unsigned long nDelay, BOOL bSound,
                                  unsigned long nFlag)
 {
     CExoString sText;
     float fDelay = 0.0f;
 
-    if (m_lstPlayers.IsEmpty() && bSound != 0)
+    if (m_lstPlayers.IsEmpty() && bSound != FALSE)
     {
         CSWSMessage::GetLocStringServerTime((unsigned long)-1, lsText, sText,
                                             fDelay, m_nCurrentPlayerGender);
@@ -983,7 +983,7 @@ float CSWSDialog::SetDialogDelay(CSWSObject* pObject, CExoLocString& lsText,
     }
 
     CGuiInGame* pGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
-    if (pGui->m_bAnimatedCut == 0 && nFlag == 0 && fDelay < 0.01f)
+    if (pGui->m_bAnimatedCut == FALSE && nFlag == 0 && fDelay < 0.01f)
     {
         fDelay = 0.01f;
     }
@@ -1086,15 +1086,15 @@ inline CSWSDialogNode& CSWSDialogNode::operator=(const CSWSDialogNode& dialogNod
     return *this;
 }
 // PC 0x005E7C80 GOG 0x005E7CB0 Xbox 0x0019D520
-int CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
-                            unsigned long nReply, int bEscape,
-                            unsigned long nEntry, int bSkip)
+BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
+                             unsigned long nReply, BOOL bEscape,
+                             unsigned long nEntry, BOOL bSkip)
 {
     CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
     CGameObject* pObject;
     if (!bEscape && (m_nSelectedReply != DIALOG_INDEX_INVALID || nEntry != m_nCurrentEntry))
     {
-        return 1;
+        return TRUE;
     }
 
     CExoLinkedListNode* pPosition = m_lstPlayers.GetHeadPos();
@@ -1120,7 +1120,7 @@ int CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
                         pPlayerObject->StopDialog();
                     }
                 }
-                return 1;
+                return TRUE;
             }
             m_oidCurrentPlayer = pPlayer->m_oidPlayer;
             m_nCurrentPlayerGender = pPlayer->m_nGender;
@@ -1130,17 +1130,17 @@ int CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
     }
     if (m_lstPlayers.GetHeadPos() != NULL && pPlayer == NULL)
     {
-        return 1;
+        return TRUE;
     }
     if (nReply >= (unsigned long)m_pEntries[m_nCurrentEntry].m_nReplies)
     {
-        return 0;
+        return FALSE;
     }
     if (g_pAppManager->GetServerExoApp()->GetObjectArray()
             ->GetGameObject(m_oidCurrentPlayer, &pObject) !=
         CGameObjectArray::SUCCESS)
     {
-        return 0;
+        return FALSE;
     }
     m_nSelectedReply = nReply;
     unsigned long nReplyIndex = m_pEntries[m_nCurrentEntry].m_pReplies[m_nSelectedReply].m_nIndex;
@@ -1187,7 +1187,7 @@ int CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
         {
             if (m_pReplies[nReplyIndex].m_nSoundDelay == CSWSDialogBase::DELAY_DEFAULT)
             {
-                if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut == 0)
+                if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut == FALSE)
                 {
                     SetDialogDelay(pOwner, m_pReplies[nReplyIndex].m_lsText,
                         (unsigned long)m_pReplies[nReplyIndex].m_lsText.GetSpokenTimeEstimate(
@@ -1211,7 +1211,7 @@ int CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
                            m_pReplies[nReplyIndex].m_nDelay,
                            m_pReplies[nReplyIndex].m_nEntries != 0, 1);
         }
-        if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut == 0)
+        if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut == FALSE)
         {
             pOwner->m_nWaitFlags = m_pReplies[nReplyIndex].m_nWaitFlags;
         }
@@ -1248,16 +1248,16 @@ int CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
             continue;
         }
 
-        int bActive1;
-        int bHasActive1;
+        BOOL bActive1;
+        BOOL bHasActive1;
         if (m_pReplies[nReplyIndex].m_pEntries[nNextEntry].m_cActive == "")
         {
-            bActive1 = 1;
-            bHasActive1 = 0;
+            bActive1 = TRUE;
+            bHasActive1 = FALSE;
         }
         else
         {
-            bHasActive1 = 1;
+            bHasActive1 = TRUE;
             g_pVirtualMachine->SetScriptParams(
                 m_pReplies[nReplyIndex].m_pEntries[nNextEntry].m_nParam1,
                 m_pReplies[nReplyIndex].m_pEntries[nNextEntry].m_nParam2,
@@ -1272,16 +1272,16 @@ int CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
             }
         }
 
-        int bActive2;
-        int bHasActive2;
+        BOOL bActive2;
+        BOOL bHasActive2;
         if (m_pReplies[nReplyIndex].m_pEntries[nNextEntry].m_cActive2 == "")
         {
-            bActive2 = 1;
-            bHasActive2 = 0;
+            bActive2 = TRUE;
+            bHasActive2 = FALSE;
         }
         else
         {
-            bHasActive2 = 1;
+            bHasActive2 = TRUE;
             g_pVirtualMachine->SetScriptParams(
                 m_pReplies[nReplyIndex].m_pEntries[nNextEntry].m_nParam1b,
                 m_pReplies[nReplyIndex].m_pEntries[nNextEntry].m_nParam2b,
@@ -1296,7 +1296,7 @@ int CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
             }
         }
 
-        int bActive;
+        BOOL bActive;
         if (!bHasActive1)
         {
             if (bHasActive2)
@@ -1305,7 +1305,7 @@ int CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
             }
             else
             {
-                bActive = 1;
+                bActive = TRUE;
             }
         }
         else if (!bHasActive2)
@@ -1326,9 +1326,9 @@ int CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
         }
         return pOwner->SendDialogEntry(m_pReplies[nReplyIndex].m_pEntries[nNextEntry].m_nIndex);
     }
-    m_bEndOfDialog = 1;
-    m_bEndPending = 1;
-    return 0;
+    m_bEndOfDialog = TRUE;
+    m_bEndPending = TRUE;
+    return FALSE;
 }
 // PC 0x005E83F0 GOG 0x005E8420 Xbox 0x0019DC50
 void CSWSDialog::ClearAllPlayerHostileActions()
@@ -1378,25 +1378,25 @@ CSWSDialog::CSWSDialog()
     m_nReplies = 0;
     m_pStartingEntries = NULL;
     m_nStartingEntries = 0;
-    m_bEndOfDialog = 0;
+    m_bEndOfDialog = FALSE;
     m_nCurrentEntry = 0;
-    m_bRepliesSent = 0;
+    m_bRepliesSent = FALSE;
     m_nSelectedReply = DIALOG_INDEX_INVALID;
     m_nCurrentPlayerGender = CTlkTable::GENDER_MALE;
     m_oidLastEntrySpeaker = OBJECT_INVALID;
     m_oidLastReplySpeaker = OBJECT_INVALID;
     m_pSpeakers = NULL;
     m_nSpeakers = 0;
-    m_bMultiPCDialogViewOnly = 0;
+    m_bMultiPCDialogViewOnly = FALSE;
     m_nConversationType = 0;
-    m_bEndPending = 0;
-    m_bUnequipItems = 0;
-    m_bUnequipHeadItem = 0;
-    m_bSkippable = 0;
-    m_bNodeUnskippable = 0;
+    m_bEndPending = FALSE;
+    m_bUnequipItems = FALSE;
+    m_bUnequipHeadItem = FALSE;
+    m_bSkippable = FALSE;
+    m_bNodeUnskippable = FALSE;
     m_nPseudoRandomCameraAngle = 0;
     m_nPseudoRandomCameraStep = 1;
-    m_bPseudoRandomCameraDirection = 0;
+    m_bPseudoRandomCameraDirection = FALSE;
     m_nPseudoRandomCameraAngles[0] = CAMERA_ANGLE_FIRST;
     m_nPseudoRandomCameraAngles[1] = CAMERA_ANGLE_THIRD;
     m_nPseudoRandomCameraAngles[2] = CAMERA_ANGLE_FIRST;
@@ -1418,7 +1418,7 @@ CSWSDialog::CSWSDialog()
     m_nPseudoRandomCameraAngles[18] = CAMERA_ANGLE_FIRST;
     m_nPseudoRandomAlienVO = 0;
     m_nPseudoRandomAlienVOStep = 1;
-    m_bPseudoRandomAlienVODirection = 0;
+    m_bPseudoRandomAlienVODirection = FALSE;
     m_nPseudoRandomAlienVOVariations[0] = 1;
     m_nPseudoRandomAlienVOVariations[1] = 1;
     m_nPseudoRandomAlienVOVariations[2] = 2;
@@ -1438,12 +1438,12 @@ CSWSDialog::CSWSDialog()
     m_nPseudoRandomAlienVOVariations[16] = 3;
     m_nPseudoRandomAlienVOVariations[17] = 2;
     m_nPseudoRandomAlienVOVariations[18] = 2;
-    m_bFirstEntry = 0;
-    m_bFirstReply = 0;
+    m_bFirstEntry = FALSE;
+    m_bFirstReply = FALSE;
     m_cAmbientTrack = "";
-    m_bEndScriptRun = 0;
-    m_bSuppressBark = 0;
-    m_bComputerConversation = 0;
+    m_bEndScriptRun = FALSE;
+    m_bSuppressBark = FALSE;
+    m_bComputerConversation = FALSE;
     m_nAlienRaceOwner = 0;
     m_pEmotionObject = 0;
     m_nAnimationRetryDelay = 0;
@@ -1452,14 +1452,14 @@ CSWSDialog::CSWSDialog()
     m_nOwnerAILevel = 2;
 }
 // PC 0x005EA850 GOG 0x005EA880 Xbox 0x001A03C0
-int CSWSDialog::LoadDialog(CResGFF* pGFF, int bLoadReplies)
+BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
 {
-    int bSuccess = 1;
-    int bFieldSuccess = 1;
+    int bSuccess = TRUE;
+    BOOL bFieldSuccess = TRUE;
     CResStruct resTop;
     InitializePsuedoRandomCameraAngles(pGFF);
-    m_bFirstEntry = 1;
-    m_bFirstReply = 1;
+    m_bFirstEntry = TRUE;
+    m_bFirstReply = TRUE;
     InitializePseudoRandomAlienVOVariation(pGFF);
     Cleanup();
     pGFF->GetTopLevelStruct(&resTop);
@@ -1475,14 +1475,14 @@ int CSWSDialog::LoadDialog(CResGFF* pGFF, int bLoadReplies)
     m_cAmbientTrack = pGFF->ReadFieldCResRef(&resTop, "AmbientTrack", bFieldSuccess, "");
     m_bUnequipItems = pGFF->ReadFieldBYTE(&resTop, "UnequipItems", bFieldSuccess, 0);
     m_bUnequipHeadItem = pGFF->ReadFieldBYTE(&resTop, "UnequipHItem", bFieldSuccess, 0);
-    int bAnimatedCut = pGFF->ReadFieldBYTE(&resTop, "AnimatedCut", bFieldSuccess, 0);
-    int bOldHitCheck = pGFF->ReadFieldBYTE(&resTop, "OldHitCheck", bFieldSuccess, 0);
+    BOOL bAnimatedCut = pGFF->ReadFieldBYTE(&resTop, "AnimatedCut", bFieldSuccess, 0);
+    BOOL bOldHitCheck = pGFF->ReadFieldBYTE(&resTop, "OldHitCheck", bFieldSuccess, 0);
     m_nAlienRaceOwner = pGFF->ReadFieldINT(&resTop, "AlienRaceOwner", bFieldSuccess, 0);
     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut = bAnimatedCut;
     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nDialogCameraType = bOldHitCheck;
     if (nConversationType == 2)
     {
-        m_bSuppressBark = 1;
+        m_bSuppressBark = TRUE;
     }
     if (nConversationType == CONVERSATION_TYPE_COMPUTER)
     {
@@ -1492,7 +1492,7 @@ int CSWSDialog::LoadDialog(CResGFF* pGFF, int bLoadReplies)
     else
     {
         g_pAppManager->GetClientExoApp()->GetInGameGui()->SetConversationType(CONVERSATION_TYPE_CINEMATIC, 0);
-        if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bKeepStealthInDialog == 0)
+        if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bKeepStealthInDialog == FALSE)
         {
             g_pAppManager->GetServerExoApp()->GetPartyTable()->UnstealthParty(1);
         }
@@ -1623,16 +1623,16 @@ int CSWSDialog::GetStartEntry(CSWSObject* pOwner)
             continue;
         }
 
-        int bActive1;
-        int bHasActive1;
+        BOOL bActive1;
+        BOOL bHasActive1;
         if (m_pStartingEntries[nStart].m_cActive == "")
         {
-            bActive1 = 1;
-            bHasActive1 = 0;
+            bActive1 = TRUE;
+            bHasActive1 = FALSE;
         }
         else
         {
-            bHasActive1 = 1;
+            bHasActive1 = TRUE;
             g_pVirtualMachine->SetScriptParams(
                 m_pStartingEntries[nStart].m_nParam1,
                 m_pStartingEntries[nStart].m_nParam2,
@@ -1647,16 +1647,16 @@ int CSWSDialog::GetStartEntry(CSWSObject* pOwner)
             }
         }
 
-        int bActive2;
-        int bHasActive2;
+        BOOL bActive2;
+        BOOL bHasActive2;
         if (m_pStartingEntries[nStart].m_cActive2 == "")
         {
-            bActive2 = 1;
-            bHasActive2 = 0;
+            bActive2 = TRUE;
+            bHasActive2 = FALSE;
         }
         else
         {
-            bHasActive2 = 1;
+            bHasActive2 = TRUE;
             g_pVirtualMachine->SetScriptParams(
                 m_pStartingEntries[nStart].m_nParam1b,
                 m_pStartingEntries[nStart].m_nParam2b,
@@ -1671,7 +1671,7 @@ int CSWSDialog::GetStartEntry(CSWSObject* pOwner)
             }
         }
 
-        int bActive;
+        BOOL bActive;
         if (!bHasActive1)
         {
             if (bHasActive2)
@@ -1680,7 +1680,7 @@ int CSWSDialog::GetStartEntry(CSWSObject* pOwner)
             }
             else
             {
-                bActive = 1;
+                bActive = TRUE;
             }
         }
         else if (!bHasActive2)
@@ -1700,7 +1700,7 @@ int CSWSDialog::GetStartEntry(CSWSObject* pOwner)
         {
             continue;
         }
-        if (m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_nReplies == 0 && m_bSuppressBark == 0 && m_bComputerConversation == 0)
+        if (m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_nReplies == 0 && m_bSuppressBark == FALSE && m_bComputerConversation == FALSE)
         {
             BarkOneLine(m_pStartingEntries[nStart].m_nIndex);
             g_pVirtualMachine->SetScriptParams(
@@ -1727,7 +1727,7 @@ int CSWSDialog::GetStartEntry(CSWSObject* pOwner)
         }
         else if (m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_nReplies == 1 &&
                  m_pReplies[m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_pReplies[0].m_nIndex].m_nEntries == 0 &&
-                 m_bSuppressBark == 0 && m_bComputerConversation == 0)
+                 m_bSuppressBark == FALSE && m_bComputerConversation == FALSE)
         {
             BarkOneLine(m_pStartingEntries[nStart].m_nIndex);
             g_pVirtualMachine->SetScriptParams(
@@ -1785,12 +1785,12 @@ void CSWSDialog::BarkOneLine(int nEntry)
         &sText, m_nCurrentPlayerGender);
     cSound = m_pEntries[nEntry].m_cSoundResRef;
 
-    int bHoldFade = g_pAppManager->GetClientExoApp()->GetInGameGui()
+    BOOL bHoldFade = g_pAppManager->GetClientExoApp()->GetInGameGui()
                         ->m_bHoldWorldFadeInForDialog;
     if (bHoldFade)
     {
         g_pAppManager->GetClientExoApp()->GetInGameGui()
-            ->m_bHoldWorldFadeInForDialog = 0;
+            ->m_bHoldWorldFadeInForDialog = FALSE;
         g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(
             1, 0.0f, 1.0f, Vector());
     }
@@ -1856,7 +1856,7 @@ void CSWSDialog::BarkOneLine(int nEntry)
                 CSWSObject* pOwner = pGameObject->AsSWSObject();
                 if (pOwner != NULL)
                 {
-                    m_bEndOfDialog = 1;
+                    m_bEndOfDialog = TRUE;
                     RunEndConversationScript(pOwner, 1);
                 }
             }
@@ -1864,7 +1864,7 @@ void CSWSDialog::BarkOneLine(int nEntry)
     }
 }
 // PC 0x005E84F0 GOG 0x005E8520 Xbox 0x0019DD50
-void CSWSDialog::RunEndConversationScript(CSWSObject* pObject, int bAborted)
+void CSWSDialog::RunEndConversationScript(CSWSObject* pObject, BOOL bAborted)
 {
     CGameObjectArray* pObjectArray;
     CSWSObject* pDialogObject;
@@ -1872,9 +1872,9 @@ void CSWSDialog::RunEndConversationScript(CSWSObject* pObject, int bAborted)
     CGameObject* pGameObject;
     int i;
 
-    if (m_bEndOfDialog != 0 && m_bEndScriptRun == 0)
+    if (m_bEndOfDialog != FALSE && m_bEndScriptRun == FALSE)
     {
-        m_bEndScriptRun = 1;
+        m_bEndScriptRun = TRUE;
         RunScript(pObject, m_cEndConversationScript);
         pObjectArray = g_pAppManager->m_pServerExoApp->GetObjectArray();
         pObjectArray->GetGameObject(m_oidDialogOwner, &pGameObject);
@@ -1885,7 +1885,7 @@ void CSWSDialog::RunEndConversationScript(CSWSObject* pObject, int bAborted)
             if (pDialogObject != NULL)
             {
                 pArea = pDialogObject->GetArea();
-                if (bAborted == 0)
+                if (bAborted == FALSE)
                 {
                     i = 0;
                     if (pArea->m_lstObjectIds.num > 0)
@@ -2144,7 +2144,7 @@ int CSWSDialog::SendDialogEntryNode(
     }
 
     unsigned long nDay, nTime, nElapsedDay, nElapsedTime;
-    int bRetryExpired = 0;
+    BOOL bRetryExpired = FALSE;
     g_pAppManager->GetServerExoApp()->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
     g_pAppManager->GetServerExoApp()->GetWorldTimer()->SubtractWorldTimes(
         nDay, nTime, m_nLastEntryDay, m_nLastEntryTime, &nElapsedDay, &nElapsedTime);
@@ -2155,7 +2155,7 @@ int CSWSDialog::SendDialogEntryNode(
         if (m_nAnimationRetryDelay <= nElapsedTime)
         {
             m_nAnimationRetryDelay = 0;
-            bRetryExpired = 1;
+            bRetryExpired = TRUE;
         }
         else
         {
@@ -2224,7 +2224,7 @@ int CSWSDialog::SendDialogEntryNode(
         else
             entry.m_nCameraAngle = nCameraAngle;
     }
-    m_bFirstEntry = 0;
+    m_bFirstEntry = FALSE;
     int nAlienVOVariation = m_nPseudoRandomAlienVOVariations[m_nPseudoRandomAlienVO];
     if (m_bPseudoRandomAlienVODirection)
         m_nPseudoRandomAlienVO += m_nPseudoRandomAlienVOStep;
@@ -2254,14 +2254,14 @@ int CSWSDialog::SendDialogEntryNode(
             UnequipHItemForDialog(g_pAppManager->GetServerExoApp()
                 ->ClientToServerObjectId(pAnimationObjects[i]));
     }
-    int bSoundActive = entry.m_bSoundActive;
-    if (g_bDisableSound == 1)
-        bSoundActive = 1;
-    int bSoundExists = 0;
+    BOOL bSoundActive = entry.m_bSoundActive;
+    if (g_bDisableSound == TRUE)
+        bSoundActive = TRUE;
+    BOOL bSoundExists = FALSE;
     if (entry.m_bSoundExists & CSWSDialogBase::SOUND_EXISTS_PRESENT)
-        bSoundExists = 1;
+        bSoundExists = TRUE;
     if ((entry.m_bSoundExists & CSWSDialogBase::SOUND_EXISTS_SKIP) || !bSoundExists)
-        bSoundActive = 1;
+        bSoundActive = TRUE;
     g_pAppManager->GetClientExoApp()->GetInGameGui()->HandleDialogEntry(
         nPlayerId, pClient->ServerToClientObjectId(oidTarget),
         pClient->ServerToClientObjectId(oidSpeaker),
@@ -2293,14 +2293,14 @@ int CSWSDialog::AssignPseudoRandomCameraAngle()
     return nCameraAngle;
 }
 // PC 0x005EB8E0 GOG 0x005EB910 Xbox 0x001A14A0
-int CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
+BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
 {
 
-    int bResult = 1;
-    int bFirstPlayer = 1;
+    int bResult = TRUE;
+    BOOL bFirstPlayer = TRUE;
     if ((unsigned long)m_nCurrentEntry >= (unsigned long)m_nEntries)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nReplies = m_pEntries[m_nCurrentEntry].m_nReplies + 1;
@@ -2317,7 +2317,7 @@ int CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
             if (nPlayerId != -1 &&
                 pPlayer->m_nPlayerId != nPlayerId)
             {
-                bFirstPlayer = 0;
+                bFirstPlayer = FALSE;
                 pPlayer = m_lstPlayers.GetNext(pPosition);
                 continue;
             }
@@ -2334,16 +2334,16 @@ int CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
         unsigned long nReply = 0;
         for (; nReply < (unsigned long)m_pEntries[m_nCurrentEntry].m_nReplies; ++nReply)
         {
-            int bActive1;
-            int bHasActive1;
+            BOOL bActive1;
+            BOOL bHasActive1;
             if (m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_cActive == "")
             {
-                bActive1 = 1;
-                bHasActive1 = 0;
+                bActive1 = TRUE;
+                bHasActive1 = FALSE;
             }
             else
             {
-                bHasActive1 = 1;
+                bHasActive1 = TRUE;
                 g_pVirtualMachine->SetScriptParams(
                     m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nParam1,
                     m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nParam2,
@@ -2358,16 +2358,16 @@ int CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
                 }
             }
 
-            int bActive2;
-            int bHasActive2;
+            BOOL bActive2;
+            BOOL bHasActive2;
             if (m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_cActive2 == "")
             {
-                bActive2 = 1;
-                bHasActive2 = 0;
+                bActive2 = TRUE;
+                bHasActive2 = FALSE;
             }
             else
             {
-                bHasActive2 = 1;
+                bHasActive2 = TRUE;
                 g_pVirtualMachine->SetScriptParams(
                     m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nParam1b,
                     m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nParam2b,
@@ -2382,10 +2382,10 @@ int CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
                 }
             }
 
-            int bActive;
+            BOOL bActive;
             if (!bHasActive1 && !bHasActive2)
             {
-                bActive = 1;
+                bActive = TRUE;
             }
             else if (!bHasActive2)
             {
@@ -2405,7 +2405,7 @@ int CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
             }
             if (bActive)
             {
-                if (m_bMultiPCDialogViewOnly != 0 && bFirstPlayer == 0)
+                if (m_bMultiPCDialogViewOnly != FALSE && bFirstPlayer == FALSE)
                 {
                     pReplies[nReplies - nInactive - 1] =
                         m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nIndex];
@@ -2441,7 +2441,7 @@ int CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
                 if (nActive == 2 &&
                     m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[pReplies[1].m_nReplyIndex].m_nIndex].m_nEntries == 0)
                 {
-                    m_bEndOfDialog = 1;
+                    m_bEndOfDialog = TRUE;
                 }
                 if (nPlayerId == -1)
                     m_nSelectedReply = DIALOG_INDEX_INVALID;
@@ -2451,8 +2451,8 @@ int CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
             }
             else
             {
-                m_bEndOfDialog = 1;
-                if (m_bMultiPCDialogViewOnly != 0 && bFirstPlayer == 0)
+                m_bEndOfDialog = TRUE;
+                if (m_bMultiPCDialogViewOnly != FALSE && bFirstPlayer == FALSE)
                 {
                     if (nPlayerId == -1)
                         m_nSelectedReply = DIALOG_INDEX_INVALID;
@@ -2468,7 +2468,7 @@ int CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
                         pPlayer->m_nGender, pReplies, 1, 0, m_nCurrentEntry, m_bEndOfDialog);
                 }
             }
-            bFirstPlayer = 0;
+            bFirstPlayer = FALSE;
             pPlayer = m_lstPlayers.GetNext(pPosition);
         }
         else
@@ -2478,26 +2478,26 @@ int CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
                 if (nActive == 2 &&
                     m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[pReplies[1].m_nReplyIndex].m_nIndex].m_nEntries == 0)
                 {
-                    m_bEndOfDialog = 1;
+                    m_bEndOfDialog = TRUE;
                 }
                 bResult = pOwner->ReplyDialog(-1,
                     pReplies[1].m_nReplyIndex, 0, m_nCurrentEntry, 0);
             }
             else
             {
-                m_bEndOfDialog = 1;
+                m_bEndOfDialog = TRUE;
                 bResult = pOwner->ReplyDialog(-1,
                     pReplies[0].m_nReplyIndex, 0, m_nCurrentEntry, 0);
             }
         }
-    } while (bResult != 0 && pPosition != NULL);
+    } while (bResult != FALSE && pPosition != NULL);
     delete[] pReplies;
 
     if (pOwner->m_pDialog != NULL)
     {
         if (nPlayerId == -1)
         {
-            m_bRepliesSent = 1;
+            m_bRepliesSent = TRUE;
             m_nSelectedReply = DIALOG_INDEX_INVALID;
         }
         else if (m_nSelectedReply != DIALOG_INDEX_INVALID)
@@ -2527,12 +2527,12 @@ int CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
     return bResult;
 }
 // PC 0x005E98F0 GOG 0x005E9920 Xbox 0x0019F3E0
-int CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidPlayer,
+BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidPlayer,
     unsigned char nGender, CSWSDialogReply* pReplies, unsigned long nActive,
-    unsigned long nInactive, unsigned long nEntry, int bEndOfDialog)
+    unsigned long nInactive, unsigned long nEntry, BOOL bEndOfDialog)
 {
-    int bText = 0;
-    int bEmpty = 0;
+    int bText = FALSE;
+    BOOL bEmpty = FALSE;
     int nReplies = nActive + nInactive;
     for (int i = 0; i < nReplies; ++i)
     {
@@ -2542,17 +2542,17 @@ int CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidPl
             g_pAppManager->GetClientExoApp()->GetClientLanguage(),
             &sText, nGender);
         if (sText == "")
-            bEmpty = 1;
+            bEmpty = TRUE;
         else
-            bText = 1;
+            bText = TRUE;
     }
     if (bText && bEmpty)
     {
         CExoString sError("CONVERSATION ERROR: Last Conversation Node Contains Either an END NODE or CONTINUE NODE.  Please contact a Designer!");
         CGuiInGame* pGui = g_pAppManager->GetClientExoApp()->GetInGameGui();
-        pGui->m_bPendingDialogBark = 1;
+        pGui->m_bPendingDialogBark = TRUE;
         pGui->m_sPendingDialogBark = sError;
-        return 0;
+        return FALSE;
     }
 
     CGameObject* pObject;
@@ -2580,7 +2580,7 @@ int CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidPl
 
     int i;
     int nCameraAngle = m_nPseudoRandomCameraAngles[m_nPseudoRandomCameraAngle];
-    int bCameraForward = m_bPseudoRandomCameraDirection;
+    BOOL bCameraForward = m_bPseudoRandomCameraDirection;
     if (bCameraForward)
         m_nPseudoRandomCameraAngle += m_nPseudoRandomCameraStep;
     else
@@ -2689,7 +2689,7 @@ int CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidPl
         pfFadeDelay[i] = pReplies[i].m_fFadeDelay;
         pfFadeLength[i] = pReplies[i].m_fFadeLength;
     }
-    m_bFirstReply = 0;
+    m_bFirstReply = FALSE;
     if (m_bUnequipItems)
     {
         for (int i = 0; i < nReplies; ++i)
@@ -2761,7 +2761,7 @@ int CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidPl
         delete[] ppnAnimations;
     if (pnAnimations != NULL)
         delete[] pnAnimations;
-    return 1;
+    return TRUE;
 }
 // PC 0x005E87C0 GOG 0x005E87F0 Xbox 0x0019E220
 void CSWSDialog::UnequipHItemForDialog(unsigned long oidObject)
@@ -2841,8 +2841,8 @@ CSWSDialogEntry::CSWSDialogEntry()
     m_pReplies = NULL;
 }
 // PC 0x005EC310 GOG 0x005EC340 Xbox 0x001A1EA0
-int CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
-                                unsigned long nEntry, unsigned long& nResult)
+BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
+                                 unsigned long nEntry, unsigned long& nResult)
 {
     CExoLinkedListNode* pPosition;
     unsigned long* pPlayerIds = NULL;
@@ -2869,29 +2869,29 @@ int CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
         {
             pSpeaker = GetSpeaker(pOwner, m_pEntries[m_nCurrentEntry].m_sSpeaker);
             if (pSpeaker == NULL)
-                return 0;
+                return FALSE;
         }
         else
             pSpeaker = pOwner;
         m_bNodeUnskippable = m_pEntries[m_nCurrentEntry].m_bNodeUnskippable;
-        int bResult = SendDialogEntryNode(nPlayerId, pOwner->GetId(),
+        BOOL bResult = SendDialogEntryNode(nPlayerId, pOwner->GetId(),
             pSpeaker->GetId(), oidListener, m_oidCurrentPlayer,
             m_nCurrentPlayerGender, pOwner, m_pEntries[m_nCurrentEntry], nResult);
         if (nResult == DIALOG_RESULT_WAIT)
-            return 1;
-        if (bResult != 0 && m_bRepliesSent != 0)
+            return TRUE;
+        if (bResult != FALSE && m_bRepliesSent != FALSE)
             bResult = SendDialogReplies(pOwner, nPlayerId);
         return bResult;
     }
 
     if (nEntry >= (unsigned long)m_nEntries)
-        return 0;
+        return FALSE;
     if (m_pEntries[nEntry].m_sSpeaker != "" &&
         !pOwner->m_sTag.CompareNoCase(m_pEntries[nEntry].m_sSpeaker))
     {
         pSpeaker = GetSpeaker(pOwner, m_pEntries[nEntry].m_sSpeaker);
         if (pSpeaker == NULL)
-            return 0;
+            return FALSE;
     }
     else
         pSpeaker = pOwner;
@@ -2910,7 +2910,7 @@ int CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
                 oidListener = pListener->GetId();
         }
     }
-    m_bRepliesSent = 0;
+    m_bRepliesSent = FALSE;
     if (m_lstPlayers.GetHeadPos() != NULL)
     {
         pPosition = m_lstPlayers.GetHeadPos();
@@ -2921,7 +2921,7 @@ int CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
                 pSpeaker->GetId(), oidListener, m_oidCurrentPlayer,
                 m_nCurrentPlayerGender, pOwner, m_pEntries[nEntry], nResult);
             if (nResult == DIALOG_RESULT_WAIT)
-                return 1;
+                return TRUE;
             AddJournalEntry(m_pEntries[nEntry].m_sQuest,
                 m_pEntries[nEntry].m_nQuestEntry, pPlayer->m_nPlayerId);
             pPlayer = m_lstPlayers.GetNext(pPosition);
@@ -2967,11 +2967,11 @@ int CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
         EXOLOG("SendDialogEntry: %s mode %d\n", szSound,
                g_pExoSound->GetSoundMode());
     }
-    int bShowText = m_pEntries[nEntry].m_bSoundActive;
+    BOOL bShowText = m_pEntries[nEntry].m_bSoundActive;
     g_pAppManager->GetClientExoApp()->GetInGameGui()->HandleDialogSound(
         pClient->ServerToClientObjectId(pSpeaker->GetId()),
         m_pEntries[nEntry].m_cSoundResRef);
-    int bSound;
+    BOOL bSound;
     char szSubDir[32];
     unsigned long i;
     if (g_pAppManager->GetClientExoApp()->GetModuleResourceLoaded(
@@ -2979,21 +2979,21 @@ int CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
     {
         if (!g_bDisableSound)
         {
-            int bSoundExists = 0;
+            BOOL bSoundExists = FALSE;
             if (m_pEntries[nEntry].m_bSoundExists & CSWSDialogBase::SOUND_EXISTS_PRESENT)
-                bSoundExists = 1;
+                bSoundExists = TRUE;
             bSound = bSoundExists;
         }
         else
         {
-            bSound = 0;
+            bSound = FALSE;
         }
     }
     else
     {
         if (!g_bDisableSound)
         {
-            bSound = 1;
+            bSound = TRUE;
             CExoString sSound;
             m_pEntries[nEntry].m_cSoundResRef.CopyToString(sSound);
             unsigned long nLength = sSound.GetLength();
@@ -3031,13 +3031,13 @@ int CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
                 pFile = fopen(sFileName.CStr(), "r");
             }
             if (pFile == NULL)
-                bSound = 0;
+                bSound = FALSE;
             else
                 fclose(pFile);
         }
         else
         {
-            bSound = 0;
+            bSound = FALSE;
         }
         if (!bSound && !g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bSubtitles &&
             !bShowText)
@@ -3061,7 +3061,7 @@ int CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
     }
     else if (m_pEntries[nEntry].m_nSoundDelay == CSWSDialogBase::DELAY_DEFAULT)
     {
-        if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut == 0)
+        if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut == FALSE)
         {
             SetDialogDelay(pOwner, m_pEntries[nEntry].m_lsText,
                 (unsigned long)m_pEntries[nEntry].m_lsText.GetSpokenTimeEstimate(
@@ -3133,5 +3133,5 @@ static inline C2DA* GetAlienVOTable()
 // Dead code: not in the PC executable
 inline CSWSDialogLinkReply::CSWSDialogLinkReply()
 {
-    m_bDisplayInactive = 0;
+    m_bDisplayInactive = FALSE;
 }

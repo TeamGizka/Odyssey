@@ -1,7 +1,7 @@
 #include "aurfonttexture.h"
 
 // Dead code: not in the PC executable
-CAuroraFontTexture::CAuroraFontTexture(CResRef cResRef, int bRequest)
+CAuroraFontTexture::CAuroraFontTexture(CResRef cResRef, BOOL bRequest)
     : CResHelper<CResFNT, RESTYPE_FNT>()
 {
     SetResRef(cResRef, bRequest);
@@ -23,7 +23,7 @@ unsigned long* CAuroraFontTexture::GetFontDataPtr()
 }
 
 // Dead code: not in the PC executable
-int CAuroraFontTexture::GetFontTextureAttrib(unsigned long* pnWidth,
+BOOL CAuroraFontTexture::GetFontTextureAttrib(unsigned long* pnWidth,
                                          unsigned long* pnHeight,
                                          unsigned char* pnDepth)
 {
@@ -31,7 +31,7 @@ int CAuroraFontTexture::GetFontTextureAttrib(unsigned long* pnWidth,
     {
         return m_pRes->GetTGAAttrib(pnWidth, pnHeight, pnDepth);
     }
-    return 0;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
@@ -57,7 +57,7 @@ unsigned char* CAuroraFontTexture::GetPtrToResHelperInfo()
 }
 
 // Dead code: not in the PC executable
-int CAuroraFontTexture::Load()
+BOOL CAuroraFontTexture::Load()
 {
     unsigned long nWidth;
     unsigned long nHeight;
@@ -66,13 +66,13 @@ int CAuroraFontTexture::Load()
 
     if (m_pRes->Demand() == NULL)
     {
-        return 0;
+        return FALSE;
     }
     m_pRes->GetTGAAttrib(&nWidth, &nHeight, &nDepth);
     if ((nDepth != 24 && nDepth != 32) || m_pRes->GetTGADataPtr() == NULL)
     {
         m_pRes->Release();
-        return 0;
+        return FALSE;
     }
     unsigned long nGlyphs = *m_pRes->GetFNTDataPtr();
     pTrailer = (SFontTextureDataTrailer*)((unsigned char*)m_pRes->GetFNTDataPtr() +
@@ -80,7 +80,7 @@ int CAuroraFontTexture::Load()
                                           FNT_GLYPH_SIZE * nGlyphs);
     pTrailer->pOwner = this;
     pTrailer->nType = RESTYPE_FNT;
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable

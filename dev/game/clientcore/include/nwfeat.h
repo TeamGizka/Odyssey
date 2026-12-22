@@ -253,27 +253,27 @@ public:
         m_cIcon = cIcon;
     }
 
-    void SetGainMultiple(int bGainMultiple)
+    void SetGainMultiple(BOOL bGainMultiple)
     {
         m_bGainMultiple = bGainMultiple;
     }
 
-    void SetAllClassesCanUse(int bAllClassesCanUse)
+    void SetAllClassesCanUse(BOOL bAllClassesCanUse)
     {
         m_bAllClassesCanUse = bAllClassesCanUse;
     }
 
-    void SetTargetSelf(int bTargetSelf)
+    void SetTargetSelf(BOOL bTargetSelf)
     {
         m_bTargetSelf = bTargetSelf;
     }
 
-    void SetHostileFeat(int bHostileFeat)
+    void SetHostileFeat(BOOL bHostileFeat)
     {
         m_bHostileFeat = bHostileFeat;
     }
 
-    void SetAvailable(int bAvailable)
+    void SetAvailable(BOOL bAvailable)
     {
         m_bAvailable = bAvailable;
     }

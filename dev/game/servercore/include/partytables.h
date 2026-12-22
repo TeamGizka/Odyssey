@@ -32,13 +32,13 @@ public:
     int GetIsNPCAvailable(int nNPC);
     CExoString GetPupFilename(int nPUP);
     int GetIsPUPAvailable(int nPUP);
-    void SetDisableMap(int bDisable) { m_bDisableMap = bDisable; }
-    void SetDisableRegen(int bDisable) { m_bDisableRegen = bDisable; }
+    void SetDisableMap(BOOL bDisable) { m_bDisableMap = bDisable; }
+    void SetDisableRegen(BOOL bDisable) { m_bDisableRegen = bDisable; }
     int GetInfluence(int nNPC);
     int SetInfluence(int nNPC, int nInfluence);
     int SetPUPObject(int nPUP, unsigned long oidPUP);
-    int GetIsPuppet(int nPUP);
-    int KillPUPObject(int nPUP, int bFade);
+    BOOL GetIsPuppet(int nPUP);
+    BOOL KillPUPObject(int nPUP, BOOL bFade);
     int GetPUPID(unsigned long oidObject);
     void ClearPuppets();
     int ClearPuppet(int nPUP);
@@ -51,22 +51,22 @@ public:
     CExoString GetPCLastName();
     unsigned long GetNextPC();
     void SaveMemberByObject(int nNPC, unsigned long oidMember);
-    void SavePuppet(int nPUP, int bClearActions);
+    void SavePuppet(int nPUP, BOOL bClearActions);
     void SavePuppetByObject(int nPUP, unsigned long oidPuppet);
-    int AddPuppet(int nPUP, unsigned long oidPuppet);
+    BOOL AddPuppet(int nPUP, unsigned long oidPuppet);
     int AddPUP(int nPUP, CSWSCreature* pCreature);
     int AddPUP(int nPUP, const CExoString& sTemplate);
-    unsigned long GetPUPObject(int nPUP, int bLoad, int bResurrect);
-    int SpawnPUP(int nPUP, int bUsePosition, const Vector& vPosition,
-                 const Vector& vOrientation, int bResurrect);
+    unsigned long GetPUPObject(int nPUP, BOOL bLoad, BOOL bResurrect);
+    int SpawnPUP(int nPUP, BOOL bUsePosition, const Vector& vPosition,
+                 const Vector& vOrientation, BOOL bResurrect);
     CSWSCreature* GetPUPOwner(int nPUP);
-    int RemovePuppet(int nPUP);
-    int AssignPUP(int nPUP, int nNPC);
+    BOOL RemovePuppet(int nPUP);
+    BOOL AssignPUP(int nPUP, int nNPC);
     unsigned char GetNumNPCAvailable();
     int SetNPCObject(int nNPC, unsigned long oidNPC);
-    int GetIsMember(int nNPC);
-    int GetIsMember(unsigned long oidObject);
-    int GetIsAvailable(unsigned long oidObject);
+    BOOL GetIsMember(int nNPC);
+    BOOL GetIsMember(unsigned long oidObject);
+    BOOL GetIsAvailable(unsigned long oidObject);
     unsigned char GetNPCSelectability(int nNPC);
     int SetNPCSelectability(int nNPC, unsigned char nSelectability);
     int GetNPCID(unsigned long oidObject);
@@ -82,44 +82,44 @@ public:
     int ClearMembers();
 #endif
     int ClearMember(int nNPC);
-    int GetIsLeader(unsigned long oidObject);
+    BOOL GetIsLeader(unsigned long oidObject);
     void SetLeader(unsigned long oidObject);
     void SetPartyFollowState(int nFollowState);
     int SetReturnStrref(int nReturnFlag, unsigned long nStrref,
                         unsigned long nTitleStrref);
-    int SetPlanetSelectable(unsigned long nPlanet, int bSelectable);
+    int SetPlanetSelectable(unsigned long nPlanet, BOOL bSelectable);
     int GetPlanetSelectable(unsigned long nPlanet);
-    int SetPlanetAvailable(unsigned long nPlanet, int bAvailable);
+    int SetPlanetAvailable(unsigned long nPlanet, BOOL bAvailable);
     int GetPlanetAvailable(unsigned long nPlanet);
     int SetSelectedPlanet(int nPlanet);
     int GetSelectedPlanet() { return m_nSelectedPlanet; }
     void AutoLevelUpNPCs();
-    int KillNPCObject(int nNPC, int bFade);
-    int RemoveMember(int nNPC);
-    int AddMember(int nNPC, unsigned long oidMember);
+    BOOL KillNPCObject(int nNPC, BOOL bFade);
+    BOOL RemoveMember(int nNPC);
+    BOOL AddMember(int nNPC, unsigned long oidMember);
     void TransferInventory(CSWSCreature* pCreature);
     int AddNPC(int nNPC, CSWSCreature* pCreature);
     int AddNPC(int nNPC, const CExoString& sTemplate);
-    unsigned long GetNPCObject(int nNPC, int bLoad, int bResurrect);
-    void DistributeExperience(int nExperience, int bFeedback);
-    int SpawnNPC(int nNPC, int bUseSpawnPoint, const Vector& vPosition,
-                 const Vector& vOrientation, int bResurrect);
+    unsigned long GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect);
+    void DistributeExperience(int nExperience, BOOL bFeedback);
+    int SpawnNPC(int nNPC, BOOL bUseSpawnPoint, const Vector& vPosition,
+                 const Vector& vOrientation, BOOL bResurrect);
     void CreateParty();
     void PositionParty();
-    int LoadTableInfo();
+    BOOL LoadTableInfo();
     void GivePlotXP(const CExoString& sPlotID, int nPercent);
     void GivePlotXP(unsigned long nPlotIndex, int nPercent);
-    int SwitchPlayerCharacter(int nNPC);
+    BOOL SwitchPlayerCharacter(int nNPC);
     int GetTotalPlayedSeconds();
     void UnstealthParty(int nStealthModeValue);
     static int ResetCurrentSessionStartTime();
-    int RemoveNPC(int nNPC);
-    void SetSoloMode(int bSoloMode, int bUnstealth);
-    void UpdateMembers(int bClearActions);
-    void SaveMember(int nNPC, int bClearActions);
-    void UpdateInventory(int bClearItems);
+    BOOL RemoveNPC(int nNPC);
+    void SetSoloMode(BOOL bSoloMode, BOOL bUnstealth);
+    void UpdateMembers(BOOL bClearActions);
+    void SaveMember(int nNPC, BOOL bClearActions);
+    void UpdateInventory(BOOL bClearItems);
     void SaveTableInfo(const CExoString& sAlias);
-    void Save(const CExoString& sAlias, int bSaveMembers);
+    void Save(const CExoString& sAlias, BOOL bSaveMembers);
     CExoString GetFilename(int nNPC);
     void SaveJournal(CResGFF* pRes, CResStruct* pStruct);
     void LoadJournal(CResGFF* pRes, CResStruct* pStruct);
@@ -160,8 +160,8 @@ public:
     int m_nReturnFlag;
     unsigned long m_nReturnStrref;
     unsigned long m_nReturnTitleStrref;
-    int m_bSkipPartyPositioning;
-    int m_bInventoryDirty;
+    BOOL m_bSkipPartyPositioning;
+    BOOL m_bInventoryDirty;
     unsigned long m_nPlayedSeconds;
     CItemRepository* m_pPartyItems;
     CSWSJournal* m_pPartyJournal;
@@ -171,17 +171,17 @@ public:
 
     enum { PAZAAK_SIDE_DECK_SIZE = 10 };
     int m_anPazaakSideDeck[PAZAAK_SIDE_DECK_SIZE];
-    int m_bSoloMode;
+    BOOL m_bSoloMode;
 #ifndef _XBOX
-    int m_bCheatUsed;
+    BOOL m_bCheatUsed;
 #endif
     CExoString m_sPCName;
     int m_nSaveNumber;
     int m_nForfeitViolation;
     int m_nForfeitConditions;
     int m_nNextPCIndex;
-    int m_bDisableMap;
-    int m_bDisableRegen;
+    BOOL m_bDisableMap;
+    BOOL m_bDisableRegen;
 };
 
 #endif

@@ -14,10 +14,10 @@ CSWCSpellCastVisual::CSWCSpellCastVisual()
     m_pGroundCastVisual = 0;
     m_nConjureTime = 0;
     m_nCastTime = 0;
-    m_bTimerRunning = 0;
-    m_bHeadConjureFaded = 0;
-    m_bHandConjureFaded = 0;
-    m_bGroundConjureFaded = 0;
+    m_bTimerRunning = FALSE;
+    m_bHeadConjureFaded = FALSE;
+    m_bHandConjureFaded = FALSE;
+    m_bGroundConjureFaded = FALSE;
 }
 // PC 0x006EFCE0 GOG 0x006EF8D0 Xbox 0x000BEEC0
 void CSWCSpellCastVisual::UnloadConjureVisual()
@@ -97,7 +97,7 @@ void CSWCSpellCastVisual::UpdateTimer(unsigned long nTime)
     {
         if (m_nConjureTime == 0 && m_nCastTime == 0)
         {
-            m_bTimerRunning = 0;
+            m_bTimerRunning = FALSE;
         }
         else if (m_nConjureTime > 0)
         {
@@ -117,7 +117,7 @@ void CSWCSpellCastVisual::UpdateTimer(unsigned long nTime)
             {
                 UnloadCastVisual();
                 m_nCastTime = 0;
-                m_bTimerRunning = 0;
+                m_bTimerRunning = FALSE;
             }
             else
             {
@@ -134,15 +134,15 @@ void FadeAnimDoneEvent(CAurObject* pObject, char*, void* pData)
     {
         if (pObject == pVisual->m_pHeadConjureVisual)
         {
-            pVisual->m_bHeadConjureFaded = 1;
+            pVisual->m_bHeadConjureFaded = TRUE;
         }
         if (pObject == pVisual->m_pHandConjureVisual)
         {
-            pVisual->m_bHandConjureFaded = 1;
+            pVisual->m_bHandConjureFaded = TRUE;
         }
         if (pObject == pVisual->m_pGroundConjureVisual)
         {
-            pVisual->m_bGroundConjureFaded = 1;
+            pVisual->m_bGroundConjureFaded = TRUE;
         }
     }
 }
@@ -153,7 +153,7 @@ CSWCSpellCastVisual::~CSWCSpellCastVisual()
     UnloadCastVisual();
 }
 // PC 0x006EFF00 GOG 0x006EFAF0 Xbox 0x000BF0E0
-int CSWCSpellCastVisual::LoadConjureVisual(
+BOOL CSWCSpellCastVisual::LoadConjureVisual(
     CResRef cHeadVisual, CResRef cHandVisual, CResRef cGroundVisual,
     CResRef cSound, CResRef cVocalization, CSWCCreature* pCreature)
 {
@@ -168,7 +168,7 @@ int CSWCSpellCastVisual::LoadConjureVisual(
             NewCAurObject((char*)sVisual.CStr(), "conjurevisual", 0, 0));
         if (m_pHeadConjureVisual != 0)
         {
-            m_bHeadConjureFaded = 0;
+            m_bHeadConjureFaded = FALSE;
             m_pHeadConjureVisual->RegisterCallBack(
                 FadeAnimDoneEvent, "donefade", this, 9999.0f, 0);
             m_pHeadConjureVisual->AttachToObject(pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1),
@@ -183,7 +183,7 @@ int CSWCSpellCastVisual::LoadConjureVisual(
             NewCAurObject((char*)sVisual.CStr(), "conjurevisual", 0, 0));
         if (m_pHandConjureVisual != 0)
         {
-            m_bHandConjureFaded = 0;
+            m_bHandConjureFaded = FALSE;
             m_pHandConjureVisual->RegisterCallBack(
                 FadeAnimDoneEvent, "donefade", this, 9999.0f, 0);
             m_pHandConjureVisual->AttachToObject(pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1),
@@ -198,7 +198,7 @@ int CSWCSpellCastVisual::LoadConjureVisual(
             NewCAurObject((char*)sVisual.CStr(), "conjuregroundvisual", 0, 0));
         if (m_pGroundConjureVisual != 0)
         {
-            m_bGroundConjureFaded = 0;
+            m_bGroundConjureFaded = FALSE;
             m_pGroundConjureVisual->RegisterCallBack(
                 FadeAnimDoneEvent, "donefade", this, 9999.0f, 0);
             m_pGroundConjureVisual->AttachToObject(pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1),
@@ -229,13 +229,13 @@ int CSWCSpellCastVisual::LoadConjureVisual(
         g_pExoSound->Play3DOneShotSound(cVocalization, vPosition, 1.5f, 13, 0,
                                         0, 0.0f, 0.0f);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x006F0250 GOG 0x006EFE40 Xbox 0x000BF420
-int CSWCSpellCastVisual::LoadCastVisual(CResRef cHeadVisual,
-                                        CResRef cHandVisual,
-                                        CResRef cGroundVisual,
-                                        CSWCCreature* pCreature)
+BOOL CSWCSpellCastVisual::LoadCastVisual(CResRef cHeadVisual,
+                                         CResRef cHandVisual,
+                                         CResRef cGroundVisual,
+                                         CSWCCreature* pCreature)
 {
     char sVisual[20];
     CSWCObject* pObject = reinterpret_cast<CSWCObject*>(pCreature);
@@ -289,7 +289,7 @@ int CSWCSpellCastVisual::LoadCastVisual(CResRef cHeadVisual,
     {
         m_pGroundConjureVisual->PlayAnimation("fade", 1.0f, 1, 0.0f);
     }
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -297,14 +297,14 @@ void CSWCSpellCastVisual::SetConjureDone(CAurObject* pObject)
 {
     if (pObject == m_pHeadConjureVisual)
     {
-        m_bHeadConjureFaded = 1;
+        m_bHeadConjureFaded = TRUE;
     }
     if (pObject == m_pHandConjureVisual)
     {
-        m_bHandConjureFaded = 1;
+        m_bHandConjureFaded = TRUE;
     }
     if (pObject == m_pGroundConjureVisual)
     {
-        m_bGroundConjureFaded = 1;
+        m_bGroundConjureFaded = TRUE;
     }
 }

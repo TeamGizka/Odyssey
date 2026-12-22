@@ -28,15 +28,15 @@ public:
 
     int GetMapNoteEnabled() { return m_bMapNoteEnabled; }
 
-    int LoadWaypoint(CResGFF* pRes, CResStruct* pStruct);
-    int SaveWaypoint(CResGFF* pRes, CResStruct* pStruct);
+    BOOL LoadWaypoint(CResGFF* pRes, CResStruct* pStruct);
+    BOOL SaveWaypoint(CResGFF* pRes, CResStruct* pStruct);
     void RemoveFromArea();
-    int LoadFromTemplate(const CResRef& cResRef);
+    BOOL LoadFromTemplate(const CResRef& cResRef);
     void AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                   int bLoadingGame);
+                   BOOL bLoadingGame);
 
-    int m_bHasMapNote;
-    int m_bMapNoteEnabled;
+    BOOL m_bHasMapNote;
+    BOOL m_bMapNoteEnabled;
     CExoLocString m_lsMapNote;
     CExoLocString m_lsLocalizedName;
 };

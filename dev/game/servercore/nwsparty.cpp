@@ -17,8 +17,8 @@ int CSWSFaction::GetMemberList(unsigned long** ppMembers)
     return m_lstMembers.num;
 }
 // PC 0x00601E70 GOG 0x00601E50 Xbox 0x00263A50
-int CSWSFaction::InviteMember(unsigned long oidCreature,
-                              unsigned long oidInvitedBy)
+BOOL CSWSFaction::InviteMember(unsigned long oidCreature,
+                               unsigned long oidInvitedBy)
 {
     g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CSWSCreature* pCreature =
@@ -33,12 +33,12 @@ int CSWSFaction::InviteMember(unsigned long oidCreature,
     if (pInviter != NULL)
     {
         pInviter->AddToInvitationsOffered(oidCreature);
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00601EE0 GOG 0x00601EC0 Xbox 0x00263AC0
-int CSWSFaction::GetCreatureInParty(unsigned long oidCreature)
+BOOL CSWSFaction::GetCreatureInParty(unsigned long oidCreature)
 {
     unsigned long* pElement = m_lstMembers.element;
     int nNumMembers = m_lstMembers.num;
@@ -47,10 +47,10 @@ int CSWSFaction::GetCreatureInParty(unsigned long oidCreature)
     {
         if (pElement[i] == oidCreature)
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00601F10 GOG 0x00601EF0
 void CSWSFaction::Initialise()
@@ -61,7 +61,7 @@ void CSWSFaction::Initialise()
         m_sName = sName;
     }
     m_nLastFactionMember = 0;
-    m_bGlobal = 1;
+    m_bGlobal = TRUE;
 }
 // PC 0x00601F80 GOG 0x00601F60 Xbox 0x00263AF0
 CSWSFaction::~CSWSFaction()
@@ -149,7 +149,7 @@ void CSWSFaction::SendFactionUpdateRemove(unsigned long oidCreature)
 }
 // PC 0x00602160 GOG 0x00602140 Xbox 0x00263C90
 unsigned long CSWSFaction::GetWeakestMember(unsigned long oidSource,
-                                            int bMustBeVisible)
+                                            BOOL bMustBeVisible)
 {
     int i;
     unsigned char nLevel;
@@ -196,7 +196,7 @@ unsigned long CSWSFaction::GetWeakestMember(unsigned long oidSource,
 }
 // PC 0x006022A0 GOG 0x00602280 Xbox 0x00263DD0
 unsigned long CSWSFaction::GetStrongestMember(unsigned long oidSource,
-                                              int bMustBeVisible)
+                                              BOOL bMustBeVisible)
 {
     int i;
     unsigned char nLevel;
@@ -243,7 +243,7 @@ unsigned long CSWSFaction::GetStrongestMember(unsigned long oidSource,
 }
 // PC 0x006023E0 GOG 0x006023C0 Xbox 0x00263F10
 unsigned long CSWSFaction::GetMostDamagedMember(unsigned long oidSource,
-                                                 int bMustBeVisible)
+                                                 BOOL bMustBeVisible)
 {
     int i;
     int nDamage;
@@ -292,7 +292,7 @@ unsigned long CSWSFaction::GetMostDamagedMember(unsigned long oidSource,
 }
 // PC 0x00602570 GOG 0x00602550 Xbox 0x002640A0
 unsigned long CSWSFaction::GetLeastDamagedMember(unsigned long oidSource,
-                                                 int bMustBeVisible)
+                                                 BOOL bMustBeVisible)
 {
     int i;
     int nDamage;
@@ -512,7 +512,7 @@ int CSWSFaction::GetMostFrequentClass()
 }
 // PC 0x00602A60 GOG 0x00602A40 Xbox 0x002645B0
 unsigned long CSWSFaction::GetWorstAC(unsigned long oidSource,
-                                      int bMustBeVisible)
+                                      BOOL bMustBeVisible)
 {
     int i;
     short nAC;
@@ -560,7 +560,7 @@ unsigned long CSWSFaction::GetWorstAC(unsigned long oidSource,
 }
 // PC 0x00602BA0 GOG 0x00602B80 Xbox 0x002646F0
 unsigned long CSWSFaction::GetBestAC(unsigned long oidSource,
-                                     int bMustBeVisible)
+                                     BOOL bMustBeVisible)
 {
     int i;
     short nAC;
@@ -713,16 +713,16 @@ void CSWSFaction::RemoveMember(unsigned long oidCreature)
     }
 }
 // PC 0x00603150 GOG 0x00603130 Xbox 0x00264C50
-int CSWSFaction::TransferLeadership(unsigned long oidCreature,
-                                    unsigned long oidLeader)
+BOOL CSWSFaction::TransferLeadership(unsigned long oidCreature,
+                                     unsigned long oidLeader)
 {
     if (GetLeader() == oidLeader)
     {
         m_lstMembers.Remove(oidCreature);
         m_lstMembers.Insert(oidCreature, 0);
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00602CE0 GOG 0x00602CC0 Xbox 0x00264830
 unsigned long CSWSFaction::GetLeader()
@@ -770,7 +770,7 @@ unsigned long CSWSFaction::GetLeader()
     return oidLeader;
 }
 // PC 0x00602DB0 GOG 0x00602D90 Xbox 0x00264900
-int CSWSFaction::GetSingletonParty()
+BOOL CSWSFaction::GetSingletonParty()
 {
     int i;
     int nCount;
@@ -789,10 +789,10 @@ int CSWSFaction::GetSingletonParty()
         }
         if (nCount > 1)
         {
-            return 0;
+            return FALSE;
         }
     }
-    return 1;
+    return TRUE;
 }
 #ifndef _XBOX
 unsigned long CSWSFaction::GetFactionMember(int nMember, int nFaction)  // PC 0x00602E00 GOG 0x00602DE0
@@ -818,7 +818,7 @@ unsigned long CSWSFaction::GetFactionMember(int nMember, int nFaction)  // PC 0x
     return OBJECT_INVALID;
 }
 #endif
-void CSWSFaction::AddMember(unsigned long oidCreature, int bSilent)  // PC 0x00603190 GOG 0x00603170 Xbox 0x00264C90
+void CSWSFaction::AddMember(unsigned long oidCreature, BOOL bSilent)  // PC 0x00603190 GOG 0x00603170 Xbox 0x00264C90
 {
     CSWSCreature* pCreature;
     CSWSFaction* pOldFaction;
@@ -847,7 +847,7 @@ void CSWSFaction::AddMember(unsigned long oidCreature, int bSilent)  // PC 0x006
         {
             pOldFaction->RemoveMember(oidCreature);
         }
-        if (bSilent == 0)
+        if (bSilent == FALSE)
         {
             SendFactionUpdateAdd(oidCreature);
         }
@@ -876,7 +876,7 @@ void CSWSFaction::AttemptJoin(unsigned long oidCreature)
 }
 
 // Dead code: not in the PC executable
-int CSWSFaction::GetIsInvited(unsigned long oidCreature)
+BOOL CSWSFaction::GetIsInvited(unsigned long oidCreature)
 {
     CSWSCreature* pLeader =
         g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(GetLeader());
@@ -884,19 +884,19 @@ int CSWSFaction::GetIsInvited(unsigned long oidCreature)
     {
         return pLeader->GetIsInInvitationsOffered(oidCreature);
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00603240 GOG 0x00603220 Xbox 0x00264D40
-int CSWSFaction::AttemptRemove(unsigned long oidCreature,
-                               unsigned long oidLeader)
+BOOL CSWSFaction::AttemptRemove(unsigned long oidCreature,
+                                unsigned long oidLeader)
 {
     if (m_lstMembers.num <= 1 ||
         (oidCreature != oidLeader && GetLeader() != oidLeader))
     {
-        return 0;
+        return FALSE;
     }
     RemoveMember(oidCreature);
-    return 1;
+    return TRUE;
 }
 
 #ifdef _XBOX

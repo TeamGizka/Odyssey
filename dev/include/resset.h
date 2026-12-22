@@ -23,20 +23,20 @@ public:
     CResSET();
     virtual ~CResSET();
 
-    int CopySETData(unsigned char* pSETData);
+    BOOL CopySETData(unsigned char* pSETData);
     char* GetSETDataPtr();
     unsigned long GetSETSize();
-    int IsLoaded();
+    BOOL IsLoaded();
 
-    virtual int OnResourceFreed();
-    virtual int OnResourceServiced();
+    virtual BOOL OnResourceFreed();
+    virtual BOOL OnResourceServiced();
 
-    int CreateSectionTable();
+    BOOL CreateSectionTable();
     void GetSectionEntryValue(char* szSection, char* szEntry, char* szValue);
     char* SkipWhiteSpace(char* pLine);
     char* GetNextLine(unsigned long nOffsetStart, unsigned long* pOffsetEnd);
 
-    int m_bServiced;
+    BOOL m_bServiced;
     unsigned long m_nSETSize;
     SETSection* m_pSection;
     unsigned long m_nNumSections;

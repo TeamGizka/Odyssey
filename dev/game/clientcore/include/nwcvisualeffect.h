@@ -23,18 +23,18 @@ public:
         EFFECT_UNHILITED_SECOND = 40
     };
 
-    CSWCVisualEffect(int bAddToGameObjectArray);
+    CSWCVisualEffect(BOOL bAddToGameObjectArray);
     virtual ~CSWCVisualEffect();
 
     virtual void AIUpdate();
-    virtual int LoadModel(const CResRef& cResRef, unsigned char nModel,
-                          unsigned char nFlags);
+    virtual BOOL LoadModel(const CResRef& cResRef, unsigned char nModel,
+                           unsigned char nFlags);
     virtual void UnloadModel(unsigned char nModel);
     virtual void UnloadModel();
     virtual void AttachToScene(CAurScene* pScene);
     virtual void SetPosition(const Vector& vPosition);
 
-    int LoadEffect(unsigned long nEffect);
+    BOOL LoadEffect(unsigned long nEffect);
     void SetAnimation(unsigned short nAnimation);
     static void UnloadCachedVFX();
     void DoVFXRumble();
@@ -44,14 +44,14 @@ public:
     unsigned long m_nAnimationDelay;
     unsigned long m_nEffect;
     unsigned short m_nAnimation;
-    int m_bDurationActive;
-    int m_bFinished;
-    int m_bOneShot;
-    int m_bDeleteWhenFinished;
-    int m_bGroundEffect;
-    int m_bAttachWhenFinished;
-    int m_bNoExpirationDelay;
-    int m_bShadows;
+    BOOL m_bDurationActive;
+    BOOL m_bFinished;
+    BOOL m_bOneShot;
+    BOOL m_bDeleteWhenFinished;
+    BOOL m_bGroundEffect;
+    BOOL m_bAttachWhenFinished;
+    BOOL m_bNoExpirationDelay;
+    BOOL m_bShadows;
 
     static CExoLinkedList<CAurObject> m_lstCachedVFX;
 };

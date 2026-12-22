@@ -380,8 +380,8 @@ public:
         m_bullet = bullet;
     }
 
-    void OnHitBullet(int bScript);
-    void OnHitFollower(int bScript);
+    void OnHitBullet(BOOL bScript);
+    void OnHitFollower(BOOL bScript);
     void OnCreate();
 
     unsigned long m_nType;
@@ -520,8 +520,8 @@ public:
                              CResStruct& structScripts);
     virtual CResRef GetScriptName(int nScript);
     virtual void SetScriptName(int nScript, const CResRef& resRef);
-    void OnAccelerate(int bValue);
-    void OnBrake(int bValue);
+    void OnAccelerate(BOOL bValue);
+    void OnBrake(BOOL bValue);
     virtual CSWTrackFollower* AsFollower()  // PC 0x00698BD0 GOG 0x00698980 Xbox 0x0025DD00
     {
         return this;
@@ -561,7 +561,7 @@ public:
     int GetSoundVolume(int nSound);
     void SetSoundFrequency(int nSound, int nFrequency);
     int GetSoundFrequencyIsRandom(int nSound);
-    void SetSoundFrequencyIsRandom(int nSound, int bRandom);
+    void SetSoundFrequencyIsRandom(int nSound, BOOL bRandom);
     int GetSoundFrequency(int nSound);
     void SetSoundVolume(int nSound, int nVolume);
     int GetLastObstacleHit();
@@ -577,16 +577,16 @@ public:
     void UpdateGunBanks();
     int DoBulletHitCheck(CAurObject* pBullet);
     Vector GetPosition();
-    int ForceSetTrack(CAurObject* pTrack, int bPlayAnimation);
-    int SetTrack(CAurObject* pTrack, int bPlayAnimation);
+    int ForceSetTrack(CAurObject* pTrack, BOOL bPlayAnimation);
+    int SetTrack(CAurObject* pTrack, BOOL bPlayAnimation);
     void Stop();
     void Hit();
     void AdjustHitPoints(int nHitPoints);
-    void OnHitObstacle(int bScript);
-    void OnHitWorld(int bScript);
-    void OnDamage(int bScript);
+    void OnHitObstacle(BOOL bScript);
+    void OnHitWorld(BOOL bScript);
+    void OnDamage(BOOL bScript);
     int DoObstacleHitCheck(CSWMGObstacle* pObstacle);
-    void OnDeath(int bScript);
+    void OnDeath(BOOL bScript);
     void Die();
     void RemoveGunBank(CSWMGGunBank* pGunBank);
     void Go();
@@ -706,7 +706,7 @@ public:
     }
     void KeepInTunnel(Vector& vPosition);
     Vector SetOffset(const Vector& vOffset);
-    void AdjustPosition(int nPosition, int bRelative);
+    void AdjustPosition(int nPosition, BOOL bRelative);
     virtual int SetLooping(int);
     float SetMinSpeed(float);
     float SetMaxSpeed(float);
@@ -716,7 +716,7 @@ public:
     Vector DoInertia(const Vector& vPrevious, const Vector& vCurrent,
                      const Quaternion& qOrientation, float fTime);
     int DoFollowerHitCheck(CExoArrayList<unsigned long>& lstEnemyIds,
-                           int bRunScripts);
+                           BOOL bRunScripts);
     void Control(float, CSWMGPhysicsState&, CSWMGPhysicsState&);
     void Fire();
     CSWMiniPlayer(CSWMiniGame*);

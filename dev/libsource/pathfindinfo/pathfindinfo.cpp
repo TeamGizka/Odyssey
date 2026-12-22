@@ -12,7 +12,7 @@ int nPlotPathAroundCreatureCount = 0;
 int nPlotPathAroundCreatureFailCount = 0;
 float fPlotAroundCreatureAditionalSpace = 0.2f;
 
-int bRenderHexTest;
+BOOL bRenderHexTest;
 int RenderHex;
 #include <float.h>
 #include <math.h>
@@ -82,10 +82,10 @@ int CAvoidCreature::FindEntryAndExit(CPathfindInformation* pInfo)
             Vector vFromSecond = vFrom - m_vHexPoints[(nSide + 1) % 6];
             Vector vToFirst = vTo - m_vHexPoints[nSide];
             Vector vToSecond = vTo - m_vHexPoints[(nSide + 1) % 6];
-            int bFromFirst = vFromFirst * vFromFirst < AVOID_CREATURE_POINT_TOLERANCE_SQUARED;
-            int bFromSecond = vFromSecond * vFromSecond < AVOID_CREATURE_POINT_TOLERANCE_SQUARED;
-            int bToFirst = vToFirst * vToFirst < AVOID_CREATURE_POINT_TOLERANCE_SQUARED;
-            int bToSecond = vToSecond * vToSecond < AVOID_CREATURE_POINT_TOLERANCE_SQUARED;
+            BOOL bFromFirst = vFromFirst * vFromFirst < AVOID_CREATURE_POINT_TOLERANCE_SQUARED;
+            BOOL bFromSecond = vFromSecond * vFromSecond < AVOID_CREATURE_POINT_TOLERANCE_SQUARED;
+            BOOL bToFirst = vToFirst * vToFirst < AVOID_CREATURE_POINT_TOLERANCE_SQUARED;
+            BOOL bToSecond = vToSecond * vToSecond < AVOID_CREATURE_POINT_TOLERANCE_SQUARED;
             if (bFromFirst + bFromSecond + bToFirst + bToSecond >= 2)
             {
                 if (nIntersections == 0 && (bFromFirst || bFromSecond))
@@ -129,10 +129,10 @@ int CAvoidCreature::FindEntryAndExit(CPathfindInformation* pInfo)
         }
         vFrom = vTo;
     }
-    int bFound;
+    BOOL bFound;
     if (m_nEntrySide == -1 && m_nExitSide == -1)
     {
-        bFound = 0;
+        bFound = FALSE;
     }
     else
     {
@@ -172,15 +172,15 @@ Vector* CAvoidCreature::FindPath(int& nPoints)
         nPoints = 2;
         return pPath;
     }
-    if (m_bAvoidLeft != 0)
+    if (m_bAvoidLeft != FALSE)
     {
         return FindPath_Left(nPoints);
     }
     return FindPath_Right(nPoints);
 }
 // PC 0x0061C2E0 GOG 0x0061C2C0 Xbox 0x00170D60
-int CAvoidCreature::IsPathClear(unsigned long oidCreature, Vector* pPoints,
-                                int nPoints, unsigned long& oidBlocker)
+BOOL CAvoidCreature::IsPathClear(unsigned long oidCreature, Vector* pPoints,
+                                 int nPoints, unsigned long& oidBlocker)
 {
     oidBlocker = OBJECT_INVALID;
     Vector vFrom = pPoints[0];
@@ -190,11 +190,11 @@ int CAvoidCreature::IsPathClear(unsigned long oidCreature, Vector* pPoints,
         memcpy(&vTo, &pPoints[i], sizeof(vTo));
         if (!SideClearOfObstructions(oidCreature, vFrom, vTo, oidBlocker))
         {
-            return 0;
+            return FALSE;
         }
         vFrom = vTo;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x006049D0 GOG 0x006049B0 Xbox 0x000C4DE0
 void CPathfindInformation::HandlePathfindError(int nError, char* szMessage)
@@ -482,7 +482,7 @@ void CPathfindInformation::ResetWayPointData()
     m_nWayPointTempCount = 0;
     m_pWayPointsTemp = 0;
     m_nCurrentWayPoint = 0;
-    m_bWayPointCut = 0;
+    m_bWayPointCut = FALSE;
     m_nWayPointCutRemaining = 0;
     vOrigin.m_fX = 0.0f;
     vOrigin.m_fY = 0.0f;
@@ -622,10 +622,10 @@ Vector* CAvoidCreature::FindPath_Right(int& nPoints)
     return pPath;
 }
 // PC 0x0061B330 GOG 0x0061B310 Xbox 0x0016EFC0
-int CAvoidCreature::SideClearOfObstructions(unsigned long oidCreature,
-                                            const Vector& vFrom,
-                                            const Vector& vTo,
-                                            unsigned long& oidBlocker)
+BOOL CAvoidCreature::SideClearOfObstructions(unsigned long oidCreature,
+                                             const Vector& vFrom,
+                                             const Vector& vTo,
+                                             unsigned long& oidBlocker)
 {
     oidBlocker = OBJECT_INVALID;
     CWalkHitInfo cHitInfo;
@@ -655,16 +655,16 @@ int CAvoidCreature::SideClearOfObstructions(unsigned long oidCreature,
     switch (nResult)
     {
     case 1:
-        return 1;
+        return TRUE;
     case -3:
         oidBlocker = cHitInfo.m_oidBlocker;
-        return 0;
+        return FALSE;
     case -2:
     case -1:
     case 0:
-        return 0;
+        return FALSE;
     default:
-        return 0;
+        return FALSE;
     }
 }
 
@@ -731,7 +731,7 @@ int CAvoidCreature::GetClosestPointTo(Vector& vPoint)
     return nBest;
 }
 // PC 0x0061B7F0 GOG 0x0061B7D0 Xbox 0x0016F560
-int CAvoidCreature::IsPointInHex(const Vector& vPoint)
+BOOL CAvoidCreature::IsPointInHex(const Vector& vPoint)
 {
     for (int i = 0; i < 6; i++)
     {
@@ -742,10 +742,10 @@ int CAvoidCreature::IsPointInHex(const Vector& vPoint)
         Vector vDirection = normalize(vPoint - vStart);
         if (vNormal * vDirection < 0.0f)
         {
-            return 0;
+            return FALSE;
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0061B900 GOG 0x0061B8E0 Xbox 0x0016F6A0
 CPathfindInformation::~CPathfindInformation()
@@ -802,11 +802,11 @@ int CAvoidCreature::PlotPathAroundCreature(CSWSCreature* pCreature,
     }
 
     Vector* pFirstPath = FindPath(nFirstPoints);
-    int bFirstBlocked = !IsPathClear(pCreature->GetId(), pFirstPath, nFirstPoints, oidFirstBlocker);
-    int bLeft = m_bAvoidLeft;
+    BOOL bFirstBlocked = !IsPathClear(pCreature->GetId(), pFirstPath, nFirstPoints, oidFirstBlocker);
+    BOOL bLeft = m_bAvoidLeft;
     m_bAvoidLeft = !bLeft;
     Vector* pSecondPath = FindPath(nSecondPoints);
-    int bSecondBlocked = !IsPathClear(pCreature->GetId(), pSecondPath, nSecondPoints, oidSecondBlocker);
+    BOOL bSecondBlocked = !IsPathClear(pCreature->GetId(), pSecondPath, nSecondPoints, oidSecondBlocker);
     int nFirstQuality = PATH_BLOCKED;
     int nSecondQuality = PATH_BLOCKED;
     if (!bFirstBlocked)
@@ -846,7 +846,7 @@ int CAvoidCreature::PlotPathAroundCreature(CSWSCreature* pCreature,
     {
         nBestPath = 2;
     }
-    int bResult;
+    BOOL bResult;
     if (nBestPath == 0)
     {
         pCreature->GetPathfindInformation()->m_oidFoundEnemyCreature = OBJECT_INVALID;
@@ -955,8 +955,8 @@ void CPathfindInformation::ResetInterAreaPathSearchData()
     {
         delete m_pAreaPathCost;
     }
-    m_bAreaPathFound = 0;
-    m_bAreaLegStarted = 0;
+    m_bAreaPathFound = FALSE;
+    m_bAreaLegStarted = FALSE;
     m_nAreaPathLength = 0;
     m_pAreaPath = 0;
     m_pAreaPathCost = 0;
@@ -972,25 +972,25 @@ void CPathfindInformation::ResetInterAreaSearchData()
     {
         delete m_pAreaList;
     }
-    m_bPathReversed = 0;
-    m_bPathPointGridLeg = 0;
+    m_bPathReversed = FALSE;
+    m_bPathPointGridLeg = FALSE;
     m_nField_20 = 0;
-    m_bReturnClosest = 0;
+    m_bReturnClosest = FALSE;
     m_nAreaListCount = 0;
     m_pAreaList = 0;
-    m_bPlotFinished = 1;
+    m_bPlotFinished = TRUE;
     ResetInterAreaPathSearchData();
 }
 // PC 0x0061CA30 GOG 0x0061CA10 Xbox 0x001714A0
 void CPathfindInformation::ResetAtEndOfPath()
 {
-    m_bForceGridPath = 0;
+    m_bForceGridPath = FALSE;
     m_nField_40 = 0;
     m_fTempStartX = 0;
     m_fTempStartY = 0;
     m_fTempStartZ = 0;
     m_nTempArea = 0;
-    m_bNewPathRequest = 0;
+    m_bNewPathRequest = FALSE;
     m_fStartX = 0;
     m_fStartY = 0;
     m_fStartZ = 0;
@@ -1010,10 +1010,10 @@ void CPathfindInformation::Initialize()
     m_fStepScaleZ = 0.6f;
     m_nPathFlags = 0;
     m_fHalfStep = 0.5f;
-    m_bPathPointGridLeg = 0;
+    m_bPathPointGridLeg = FALSE;
     m_nField_20 = 0;
-    m_bReturnClosest = 0;
-    m_bForceGridPath = 0;
+    m_bReturnClosest = FALSE;
+    m_bForceGridPath = FALSE;
     m_oidPathfindCreature = OBJECT_INVALID;
     m_oidPathfindTargetCreature = OBJECT_INVALID;
     m_nField_40 = 0;
@@ -1021,7 +1021,7 @@ void CPathfindInformation::Initialize()
     m_fTempStartY = 0.0f;
     m_fTempStartZ = 0.0f;
     m_nTempArea = 0;
-    m_bNewPathRequest = 0;
+    m_bNewPathRequest = FALSE;
     m_fStartX = 0.0f;
     m_fStartY = 0.0f;
     m_fStartZ = 0.0f;
@@ -1032,15 +1032,15 @@ void CPathfindInformation::Initialize()
     m_fEndY = 0.0f;
     m_fEndZ = 0.0f;
     m_nEndArea = 0;
-    m_bPathReversed = 0;
-    m_bPlotFinished = 1;
+    m_bPathReversed = FALSE;
+    m_bPlotFinished = TRUE;
     m_nWayPointCount = 0;
     m_pWayPoints = 0;
     m_nWayPointTempCount = 0;
     m_pWayPointsTemp = 0;
     m_nCurrentWayPoint = 0;
-    m_bAreaPathFound = 0;
-    m_bAreaLegStarted = 0;
+    m_bAreaPathFound = FALSE;
+    m_bAreaLegStarted = FALSE;
     m_nAreaPathLength = 0;
     m_pAreaPath = 0;
     m_pAreaPathCost = 0;
@@ -1061,7 +1061,7 @@ void CPathfindInformation::Initialize()
     m_pFirstTileFValue = 0;
     m_pFirstTileFValue2 = 0;
     m_nMovementRate = 0;
-    m_bWayPointCut = 0;
+    m_bWayPointCut = FALSE;
     m_nWayPointCutCount = 0;
     m_nWayPointCutRemaining = 0;
     m_vWayPointOrigin = Vector();
@@ -1089,15 +1089,15 @@ void CPathfindInformation::Initialize()
     m_nPathPointDFSBestPathLength = 0;
     m_pPathPointDFSBestPath = 0;
     m_nPathPointState = 1;
-    m_bForceGridPath = 0;
-    m_bPartialPathSearch = 0;
+    m_bForceGridPath = FALSE;
+    m_bPartialPathSearch = FALSE;
     m_bField_1A0 = 0;
-    m_bIgnoreCreatures = 0;
+    m_bIgnoreCreatures = FALSE;
     m_pfSmoothIntermediatePoints = 0;
     m_pfPathPointStartPoints = 0;
     m_pfPathPointEndPoints = 0;
-    m_bForceLocationUpdate = 0;
-    m_bStopAtUseRange = 0;
+    m_bForceLocationUpdate = FALSE;
+    m_bStopAtUseRange = FALSE;
     m_nAvoidSide = 0;
     SetBlockingCreature(OBJECT_INVALID);
     m_oidFoundEnemyCreature = OBJECT_INVALID;
@@ -1109,7 +1109,7 @@ void CPathfindInformation::Initialize()
     m_pfSmoothFinalPoints = 0;
     m_fTargetUseRange = 0.0f;
     m_oidUseTarget = OBJECT_INVALID;
-    m_bTimeout = 0;
+    m_bTimeout = FALSE;
     m_nTimeoutDay = 0;
     m_nTimeoutTime = 0;
 }

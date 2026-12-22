@@ -22,7 +22,7 @@ const int CExoSound::CEXOSOUND_MODE_GAINFOCUS = 6;
 // PC 0x006214C0 GOG 0x00621490 Xbox 0x001656C0
 CExoSoundSource::CExoSoundSource()
 {
-    if (g_bDisableSound != 0)
+    if (g_bDisableSound != FALSE)
     {
         m_pInternal = NULL;
     }
@@ -54,7 +54,7 @@ void CExoSoundSource::Set3D(int b3D)
     }
 }
 // PC 0x00621570 GOG 0x00621540 Xbox 0x00165730
-int CExoSoundSource::IsHardwarePlayingSoundPleaseDontUseThis()
+BOOL CExoSoundSource::IsHardwarePlayingSoundPleaseDontUseThis()
 {
     CExoSoundSourceInternal* pInternal;
 
@@ -65,7 +65,7 @@ int CExoSoundSource::IsHardwarePlayingSoundPleaseDontUseThis()
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x00621580 GOG 0x00621550 Xbox 0x00165740
@@ -118,7 +118,7 @@ void CExoSoundSource::SetPitchVariance(float fVariance)
     }
 }
 // PC 0x00621620 GOG 0x006215F0 Xbox 0x001657C0
-void CExoSoundSource::SetLooping(int bLooping)
+void CExoSoundSource::SetLooping(BOOL bLooping)
 {
     CExoSoundSourceInternal* pInternal;
 
@@ -169,9 +169,9 @@ int CExoSoundSource::SetFixedVariance(float fVariance)
     }
 }
 // PC 0x006216A0 GOG 0x00621670 Xbox 0x00165850
-CExoStreamingSoundSource::CExoStreamingSoundSource(int bReservedStream)
+CExoStreamingSoundSource::CExoStreamingSoundSource(BOOL bReservedStream)
 {
-    if (g_bDisableSound != 0)
+    if (g_bDisableSound != FALSE)
     {
         m_pInternal = NULL;
     }
@@ -182,7 +182,7 @@ CExoStreamingSoundSource::CExoStreamingSoundSource(int bReservedStream)
     }
 }
 // PC 0x00621730 GOG 0x00621700 Xbox 0x001658A0
-int CExoStreamingSoundSource::IsPlaying()
+BOOL CExoStreamingSoundSource::IsPlaying()
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
@@ -193,11 +193,11 @@ int CExoStreamingSoundSource::IsPlaying()
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x00621740 GOG 0x00621710 Xbox 0x001658B0
-int CExoStreamingSoundSource::IsDone()
+BOOL CExoStreamingSoundSource::IsDone()
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
@@ -208,7 +208,7 @@ int CExoStreamingSoundSource::IsDone()
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x00621750 GOG 0x00621720
@@ -227,9 +227,9 @@ int CExoStreamingSoundSource::GetPlayFailed()
     }
 }
 // PC 0x00621760 GOG 0x00621730 Xbox 0x001658C0
-int CExoStreamingSoundSource::Play(CResRef const& pResRef,
-                                   unsigned short nResourceType, int bLooping,
-                                   int b3D, int bReverb)
+BOOL CExoStreamingSoundSource::Play(CResRef const& pResRef,
+                                    unsigned short nResourceType, BOOL bLooping,
+                                    int b3D, BOOL bReverb)
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
@@ -240,7 +240,7 @@ int CExoStreamingSoundSource::Play(CResRef const& pResRef,
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x00621770 GOG 0x00621740 Xbox 0x001658D0
@@ -266,7 +266,7 @@ void CExoStreamingSoundSource::Resume()
     }
 }
 // PC 0x00621790 GOG 0x00621760 Xbox 0x001658F0
-void CExoStreamingSoundSource::SetLooping(int bLooping)
+void CExoStreamingSoundSource::SetLooping(BOOL bLooping)
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
@@ -305,7 +305,7 @@ unsigned char CExoStreamingSoundSource::GetVolume()
     return 0;
 }
 // PC 0x006217D0 GOG 0x006217A0 Xbox 0x00165930
-void CExoStreamingSoundSource::Stop(int bCloseStream)
+void CExoStreamingSoundSource::Stop(BOOL bCloseStream)
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
@@ -351,7 +351,7 @@ unsigned char CExoStreamingSoundSource::GetPriorityGroup()
     return 23;
 }
 // PC 0x00621800 GOG 0x006217D0 Xbox 0x00165990
-void CExoStreamingSoundSource::SetReverbEnabled(int bEnabled)
+void CExoStreamingSoundSource::SetReverbEnabled(BOOL bEnabled)
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
@@ -397,7 +397,7 @@ void CExoStreamingSoundSource::SetFixedVariance(float fVariance)  // Xbox 0x0016
 CExoSound::CExoSound(unsigned char n2DVoices, unsigned char n3DVoices, const CExoString& s3DProvider)  // Xbox 0x00165A00
 {
     m_pInternal = NULL;
-    if (g_bDisableSound == 0)
+    if (g_bDisableSound == FALSE)
     {
         m_pInternal = new CExoSoundInternal;
         if (m_pInternal != NULL)
@@ -410,10 +410,10 @@ CExoSound::CExoSound(unsigned char n2DVoices, unsigned char n3DVoices, const CEx
 #endif
 #ifndef _XBOX
 CExoSound::CExoSound(unsigned char n2DVoices, unsigned char n3DVoices,  // PC 0x00621810 GOG 0x006217E0
-                     int nEAXMode, int bA3D)
+                     int nEAXMode, BOOL bA3D)
 {
     m_pInternal = NULL;
-    if (g_bDisableSound == 0)
+    if (g_bDisableSound == FALSE)
     {
         m_pInternal = new CExoSoundInternal;
         if (m_pInternal != NULL)
@@ -424,7 +424,7 @@ CExoSound::CExoSound(unsigned char n2DVoices, unsigned char n3DVoices,  // PC 0x
 }
 #endif
 // PC 0x006218A0 GOG 0x00621870 Xbox 0x00165A50
-void CExoSound::SetMusicVolume(float fVolume, int bFade)
+void CExoSound::SetMusicVolume(float fVolume, BOOL bFade)
 {
     CExoSoundInternal* pInternal;
 
@@ -612,7 +612,7 @@ void CExoSound::SetSpeakerType(char nSpeakerType)  // Xbox 0x00165BE0
     }
 }
 
-void CExoSound::EnableEnvironmentEffects(int bEnabled)  // Xbox 0x00165BF0
+void CExoSound::EnableEnvironmentEffects(BOOL bEnabled)  // Xbox 0x00165BF0
 {
     CExoSoundInternal* pInternal;
 
@@ -646,7 +646,7 @@ void CExoSound::ResumeAllStreamingMusicForMovie()
         pInternal->ResumeAllStreamingMusicForMovie();
     }
 }
-void CExoSound::SetSoundMode(int nMode, int bMovie)  // PC 0x00621AE0 GOG 0x00621AB0 Xbox 0x00165C10
+void CExoSound::SetSoundMode(int nMode, BOOL bMovie)  // PC 0x00621AE0 GOG 0x00621AB0 Xbox 0x00165C10
 {
     CExoSoundInternal* pInternal;
 
@@ -669,7 +669,7 @@ CExoSoundSource::~CExoSoundSource()
 // PC 0x00621D30 GOG 0x00621D00 Xbox 0x00165C60
 CExoSoundSource::CExoSoundSource(const CResRef& cResRef)
 {
-    if (g_bDisableSound != 0)
+    if (g_bDisableSound != FALSE)
     {
         m_pInternal = NULL;
     }
@@ -683,7 +683,7 @@ CExoSoundSource::CExoSoundSource(const CResRef& cResRef)
     }
 }
 // PC 0x00621DE0 GOG 0x00621DB0 Xbox 0x00165CC0
-int CExoSoundSource::GetLooping()
+BOOL CExoSoundSource::GetLooping()
 {
     CExoSoundSourceInternal* pInternal;
 
@@ -694,7 +694,7 @@ int CExoSoundSource::GetLooping()
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x00621DF0 GOG 0x00621DC0 Xbox 0x00165CD0
@@ -711,7 +711,7 @@ CExoSoundSourceInternal* CExoSoundSource::SetDistance(float fMaxDistance,
     return pInternal;
 }
 // PC 0x00621E10 GOG 0x00621DE0 Xbox 0x00165CF0
-void CExoSoundSource::SetResRef(const CResRef& cResRef, int bRequest)
+void CExoSoundSource::SetResRef(const CResRef& cResRef, BOOL bRequest)
 {
     CExoSoundSourceInternal* pInternal = m_pInternal;
     if (pInternal != NULL)
@@ -744,7 +744,7 @@ CResRef CExoStreamingSoundSource::GetFilePlaying()
     }
 }
 // PC 0x00621ED0 GOG 0x00621EA0 Xbox 0x00165DB0
-int CExoStreamingSoundSource::GetLooping()
+BOOL CExoStreamingSoundSource::GetLooping()
 {
     if (m_pInternal != NULL)
     {
@@ -752,7 +752,7 @@ int CExoStreamingSoundSource::GetLooping()
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 
@@ -830,7 +830,7 @@ void CExoStreamingSoundSource::SetPosition(const Vector& vPosition)
 }
 // PC 0x00621F40 GOG 0x00621F10 Xbox 0x00165DC0
 void CExoStreamingSoundSource::SetStreamingMusicForMovie(
-    int bStreamingMusicForMovie)
+    BOOL bStreamingMusicForMovie)
 {
     if (EXOSOUND_DEBUG)
     {
@@ -919,7 +919,7 @@ void CExoSound::GetListenerPosition(Vector* pPosition)
 }
 
 #ifndef _XBOX
-void CExoSound::ReInitialize(int nEAXMode, int bA3D)  // PC 0x00622060 GOG 0x00622030
+void CExoSound::ReInitialize(int nEAXMode, BOOL bA3D)  // PC 0x00622060 GOG 0x00622030
 {
     CExoSoundInternal* pInternal;
 
@@ -935,7 +935,7 @@ void CExoSound::ReInitialize(int nEAXMode, int bA3D)  // PC 0x00622060 GOG 0x006
 #endif
 
 #ifndef _XBOX
-CExoSoundInternal* CExoSound::EnableStreamingEnvironmentEffects(int bEnabled)  // PC 0x006220A0 GOG 0x00622070
+CExoSoundInternal* CExoSound::EnableStreamingEnvironmentEffects(BOOL bEnabled)  // PC 0x006220A0 GOG 0x00622070
 {
     CExoSoundInternal* pInternal;
 
@@ -949,7 +949,7 @@ CExoSoundInternal* CExoSound::EnableStreamingEnvironmentEffects(int bEnabled)  /
 #endif
 
 #ifndef _XBOX
-CExoSoundInternal* CExoSound::EnableNonStreamingEnvironmentEffects(int bEnabled)  // PC 0x006220B0 GOG 0x00622080
+CExoSoundInternal* CExoSound::EnableNonStreamingEnvironmentEffects(BOOL bEnabled)  // PC 0x006220B0 GOG 0x00622080
 {
     CExoSoundInternal* pInternal;
 
@@ -1074,7 +1074,7 @@ int CExoStreamingSoundSource::GetHasStartedStreaming()  // PC 0x0065D0F0 GOG 0x0
 #endif
 
 #ifndef _XBOX
-inline int CExoSoundSourceInternal::GetLooping()  // PC 0x005ED200 GOG 0x005ED1E0
+inline BOOL CExoSoundSourceInternal::GetLooping()  // PC 0x005ED200 GOG 0x005ED1E0
 {
     return m_bLooping;
 }
@@ -1134,17 +1134,17 @@ inline int CExoStreamingSoundSourceInternal::Get3D()  // PC 0x0046DD00 GOG 0x004
     return m_b3D;
 }
 // PC 0x00621C80 GOG 0x00621C50
-inline float CExoSoundInternal::GetMusicVolume(int bTemporary)
+inline float CExoSoundInternal::GetMusicVolume(BOOL bTemporary)
 {
     return bTemporary ? m_fTempMusicVolume : m_fMusicVolume;
 }
 // PC 0x00621CA0 GOG 0x00621C70
-inline float CExoSoundInternal::GetSoundEffectVolume(int bTemporary)
+inline float CExoSoundInternal::GetSoundEffectVolume(BOOL bTemporary)
 {
     return bTemporary ? m_fTempSoundEffectVolume : m_fSoundEffectVolume;
 }
 // PC 0x00621CC0 GOG 0x00621C90
-inline float CExoSoundInternal::GetDialogVolume(int bTemporary)
+inline float CExoSoundInternal::GetDialogVolume(BOOL bTemporary)
 {
     return bTemporary ? m_fTempDialogVolume : m_fDialogVolume;
 }
@@ -1175,14 +1175,14 @@ inline Vector CExoSoundInternal::GetListenerPosition()
 }
 
 #ifndef _XBOX
-inline void CExoSoundInternal::EnableStreamingEnvironmentEffects(int bEnabled)
+inline void CExoSoundInternal::EnableStreamingEnvironmentEffects(BOOL bEnabled)
 {
     m_bStreamingEnvironmentEffects = bEnabled;
 }
 #endif
 
 #ifndef _XBOX
-inline void CExoSoundInternal::EnableNonStreamingEnvironmentEffects(int bEnabled)
+inline void CExoSoundInternal::EnableNonStreamingEnvironmentEffects(BOOL bEnabled)
 {
     m_bNonStreamingEnvironmentEffects = bEnabled;
 }

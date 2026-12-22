@@ -22,20 +22,20 @@ CSWArea::CSWArea()
     m_nMoonFogColor = 0;
     m_fMoonFogNear = 0;
     m_fMoonFogFar = 0;
-    m_bMoonShadows = 0;
+    m_bMoonShadows = FALSE;
     m_nSunAmbientColor = 0;
     m_nSunDiffuseColor = 0;
     m_nSunFogColor = 0;
     m_fSunFogNear = 0;
     m_fSunFogFar = 0;
-    m_bSunShadows = 0;
-    m_bIsNight = 0;
+    m_bSunShadows = FALSE;
+    m_bIsNight = FALSE;
     m_nChanceRain = 0;
     m_nChanceSnow = 0;
     m_nChanceLightning = 0;
     m_nWind = 0;
     m_nDynAmbientColor = 0;
-    m_bNoRest = 0;
+    m_bNoRest = FALSE;
     m_pStaticObjectTriangleStarts = 0;
     m_pStaticObjectTriangleCounts = 0;
     m_pStaticObjectVertexStarts = 0;
@@ -46,7 +46,7 @@ CSWArea::CSWArea()
     m_pBoundingBoxes = 0;
     m_pBoundingBoxIds = 0;
     m_nTurnRateRow = 0;
-    m_bDayNightCycle = 1;
+    m_bDayNightCycle = TRUE;
     m_nShadowOpacity = 50;
 }
 // PC 0x005A1630 GOG 0x005A16A0 Xbox 0x000BE490
@@ -230,7 +230,7 @@ int CSWArea::IntersectLineSegments(float fX1, float fY1, float fX2, float fY2,
         return 0;
     }
 
-    int bHit = 0;
+    BOOL bHit = FALSE;
     if (fX1 == fX2)
     {
         float fSlope2 = (fY4 - fY3) / (fX4 - fX3);
@@ -238,31 +238,31 @@ int CSWArea::IntersectLineSegments(float fX1, float fY1, float fX2, float fY2,
         *pfY = (fY3 - fX3 * fSlope2) + fSlope2 * fX1;
         if (fY4 >= fY3 && *pfY >= fY3 && *pfY <= fY4)
         {
-            bHit = 1;
+            bHit = TRUE;
         }
         if (fY3 >= fY4 && *pfY >= fY4 && *pfY <= fY3)
         {
-            bHit = 1;
+            bHit = TRUE;
         }
-        if (bHit == 1)
+        if (bHit == TRUE)
         {
             if (fX4 >= fX3 && !(*pfX >= fX3 && *pfX <= fX4))
             {
-                bHit = 0;
+                bHit = FALSE;
             }
             if (fX3 >= fX4 && !(*pfX >= fX4 && *pfX <= fX3))
             {
-                bHit = 0;
+                bHit = FALSE;
             }
-            if (bHit == 1)
+            if (bHit == TRUE)
             {
                 if (fY2 >= fY1 && !(*pfY >= fY1 && *pfY <= fY2))
                 {
-                    bHit = 0;
+                    bHit = FALSE;
                 }
                 if (fY1 >= fY2 && !(*pfY >= fY2 && *pfY <= fY1))
                 {
-                    bHit = 0;
+                    bHit = FALSE;
                 }
             }
         }
@@ -274,31 +274,31 @@ int CSWArea::IntersectLineSegments(float fX1, float fY1, float fX2, float fY2,
         *pfY = (fY1 - fX1 * fSlope1) + fSlope1 * fX3;
         if (fY2 >= fY1 && *pfY >= fY1 && *pfY <= fY2)
         {
-            bHit = 1;
+            bHit = TRUE;
         }
         if (fY1 >= fY2 && *pfY >= fY2 && *pfY <= fY1)
         {
-            bHit = 1;
+            bHit = TRUE;
         }
-        if (bHit == 1)
+        if (bHit == TRUE)
         {
             if (fX2 >= fX1 && !(*pfX >= fX1 && *pfX <= fX2))
             {
-                bHit = 0;
+                bHit = FALSE;
             }
             if (fX1 >= fX2 && !(*pfX >= fX2 && *pfX <= fX1))
             {
-                bHit = 0;
+                bHit = FALSE;
             }
-            if (bHit == 1)
+            if (bHit == TRUE)
             {
                 if (fY4 >= fY3 && !(*pfY >= fY3 && *pfY <= fY4))
                 {
-                    bHit = 0;
+                    bHit = FALSE;
                 }
                 if (fY3 >= fY4 && !(*pfY >= fY4 && *pfY <= fY3))
                 {
-                    bHit = 0;
+                    bHit = FALSE;
                 }
             }
         }
@@ -317,21 +317,21 @@ int CSWArea::IntersectLineSegments(float fX1, float fY1, float fX2, float fY2,
         *pfY = fX * fSlope2 + fIntercept2;
         if (fX4 >= fX3 && *pfX >= fX3 && *pfX <= fX4)
         {
-            bHit = 1;
+            bHit = TRUE;
         }
         if (fX3 >= fX4 && *pfX >= fX4 && *pfX <= fX3)
         {
-            bHit = 1;
+            bHit = TRUE;
         }
-        if (bHit == 1)
+        if (bHit == TRUE)
         {
             if (fX2 >= fX1 && !(*pfX >= fX1 && *pfX <= fX2))
             {
-                bHit = 0;
+                bHit = FALSE;
             }
             if (fX1 >= fX2 && !(*pfX >= fX2 && *pfX <= fX1))
             {
-                bHit = 0;
+                bHit = FALSE;
             }
         }
     }
@@ -373,29 +373,29 @@ void CSWArea::RemoveStaticObject(int nIndex)
 }
 
 // Dead code: not in the PC executable
-int CSWArea::GetIsNight()
+BOOL CSWArea::GetIsNight()
 {
     return m_bIsNight;
 }
 // PC 0x005A1B70 GOG 0x005A1BE0 Xbox 0x000BE8C0
-int CSWArea::SetFog(float fNear, float fFar, Vector vColor)
+BOOL CSWArea::SetFog(float fNear, float fFar, Vector vColor)
 {
     m_vFogColor = vColor;
     m_fFogNear = fNear;
     m_fFogFar = fFar;
-    return 1;
+    return TRUE;
 }
 // PC 0x005A1BA0 GOG 0x005A1C10 Xbox 0x000BE900
-int CSWArea::SetIsNight(int bIsNight)
+BOOL CSWArea::SetIsNight(BOOL bIsNight)
 {
     m_bIsNight = bIsNight;
-    return 1;
+    return TRUE;
 }
 // PC 0x005A1BC0 GOG 0x005A1C30 Xbox 0x000BE920
-int CSWArea::SetWind(unsigned char nWind)
+BOOL CSWArea::SetWind(unsigned char nWind)
 {
     m_nWind = nWind;
-    return 1;
+    return TRUE;
 }
 // PC 0x005A1BE0 GOG 0x005A1C50 Xbox 0x000BE940
 int CSWArea::AddStaticBoundingBox(unsigned long nId, const Vector& vMin,

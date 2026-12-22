@@ -27,7 +27,7 @@
 float weirdanimspeed = 0.8f;
 CExoLinkedList<CAurObject> CSWCVisualEffect::m_lstCachedVFX;
 // PC 0x006E93C0 GOG 0x006E9080 Xbox 0x000B3340
-CSWCVisualEffect::CSWCVisualEffect(int bAddToGameObjectArray)
+CSWCVisualEffect::CSWCVisualEffect(BOOL bAddToGameObjectArray)
     : CSWCObject(SW_OBJECT_TYPE_AREA_OF_EFFECT)
 {
     unsigned long nDay;
@@ -39,13 +39,13 @@ CSWCVisualEffect::CSWCVisualEffect(int bAddToGameObjectArray)
     m_nLastUpdateDay = nDay;
     m_nLastUpdateTime = nTime;
     m_nDuration = 0;
-    m_bDurationActive = 0;
-    m_bFinished = 0;
-    m_bOneShot = 0;
-    m_bDeleteWhenFinished = 1;
+    m_bDurationActive = FALSE;
+    m_bFinished = FALSE;
+    m_bOneShot = FALSE;
+    m_bDeleteWhenFinished = TRUE;
     m_nAnimationDelay = 0;
     m_nAnimation = 0;
-    if (bAddToGameObjectArray != 0)
+    if (bAddToGameObjectArray != FALSE)
     {
         pExoApp = g_pAppManager->m_pClientExoApp;
         pExoApp->GetGameObjectArray()->AddInternalObject(
@@ -54,19 +54,19 @@ CSWCVisualEffect::CSWCVisualEffect(int bAddToGameObjectArray)
         pExoApp->GetClientAIMaster()->AddObject(this);
     }
     m_pSoundSource = NULL;
-    m_bGroundEffect = 0;
-    m_bAttachWhenFinished = 0;
-    m_bNoExpirationDelay = 0;
-    m_bShadows = 0;
+    m_bGroundEffect = FALSE;
+    m_bAttachWhenFinished = FALSE;
+    m_bNoExpirationDelay = FALSE;
+    m_bShadows = FALSE;
     m_nEffect = INVALID_EFFECT;
 }
 // PC 0x006E94C0 GOG 0x006E9220 Xbox 0x000B3480
-int CSWCVisualEffect::LoadEffect(unsigned long nEffect)
+BOOL CSWCVisualEffect::LoadEffect(unsigned long nEffect)
 {
     CExoString sModel;
     CExoString sRow(nEffect);
-    int bOrientWithGround;
-    int bModelFound;
+    BOOL bOrientWithGround;
+    BOOL bModelFound;
     int nShakeType;
     float fShakeDuration;
     float fShakeDelay;
@@ -78,19 +78,19 @@ int CSWCVisualEffect::LoadEffect(unsigned long nEffect)
                 sRow, CTwoDimArrays::COL2DA_VISUALEFFECT_ORIENTWITHGROUND,
                 &bOrientWithGround) == 0)
         {
-            bOrientWithGround = 0;
+            bOrientWithGround = FALSE;
         }
     }
-    if (bOrientWithGround != 0)
+    if (bOrientWithGround != FALSE)
     {
-        m_bGroundEffect = 1;
+        m_bGroundEffect = TRUE;
     }
     else
     {
-        m_bGroundEffect = 0;
+        m_bGroundEffect = FALSE;
     }
 
-    bModelFound = 0;
+    bModelFound = FALSE;
     if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bHighQualityPersistentVFX == 0)
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -98,67 +98,67 @@ int CSWCVisualEffect::LoadEffect(unsigned long nEffect)
         if (p2DA->GetCExoStringEntry(
                 sRow, CTwoDimArrays::COL2DA_VISUALEFFECT_LOWQUALITY, &sModel) != 0)
         {
-            bModelFound = 1;
+            bModelFound = TRUE;
         }
     }
-    if (bModelFound == 0)
+    if (bModelFound == FALSE)
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* p2DA = p2DArrays->m_pVisualEffect;
         if (p2DA->GetCExoStringEntry(
                 sRow, CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_HEADCON_NODE, &sModel) != 0)
         {
-            bModelFound = 1;
+            bModelFound = TRUE;
         }
     }
-    if (bModelFound == 0)
+    if (bModelFound == FALSE)
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* p2DA = p2DArrays->m_pVisualEffect;
         if (p2DA->GetCExoStringEntry(
                 sRow, CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_IMPACT_NODE, &sModel) != 0)
         {
-            bModelFound = 1;
+            bModelFound = TRUE;
         }
     }
-    if (bModelFound == 0)
+    if (bModelFound == FALSE)
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* p2DA = p2DArrays->m_pVisualEffect;
         if (p2DA->GetCExoStringEntry(
                 sRow, CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_ROOT_M_NODE, &sModel) != 0)
         {
-            bModelFound = 1;
+            bModelFound = TRUE;
         }
     }
-    if (bModelFound == 0)
+    if (bModelFound == FALSE)
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* p2DA = p2DArrays->m_pVisualEffect;
         if (p2DA->GetCExoStringEntry(
                 sRow, CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_ROOT_S_NODE, &sModel) != 0)
         {
-            bModelFound = 1;
+            bModelFound = TRUE;
         }
     }
-    if (bModelFound == 0)
+    if (bModelFound == FALSE)
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* p2DA = p2DArrays->m_pVisualEffect;
         if (p2DA->GetCExoStringEntry(
                 sRow, CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_ROOT_L_NODE, &sModel) != 0)
         {
-            bModelFound = 1;
+            bModelFound = TRUE;
         }
     }
-    if (bModelFound == 0)
+    if (bModelFound == FALSE)
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* p2DA = p2DArrays->m_pVisualEffect;
         if (p2DA->GetCExoStringEntry(
                 sRow, CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_ROOT_H_NODE, &sModel) != 0)
         {
-            bModelFound = 1;
+            bModelFound = TRUE;
         }
     }
 
@@ -202,12 +202,12 @@ int CSWCVisualEffect::LoadEffect(unsigned long nEffect)
             (unsigned long)(fShakeDelay * 1000.0f),
             (unsigned long)(fShakeDuration * 1000.0f));
     }
-    if (bModelFound != 0)
+    if (bModelFound != FALSE)
     {
         if (LoadModel(sModel, CSWCAnimBase::MODEL_SLOT_MAIN,
                       LOAD_MODEL_FLAG_VISUAL_EFFECT) == 0)
         {
-            return 0;
+            return FALSE;
         }
     }
     if (nEffect == EFFECT_UNHILITED_FIRST || nEffect == EFFECT_UNHILITED_SECOND)
@@ -215,11 +215,11 @@ int CSWCVisualEffect::LoadEffect(unsigned long nEffect)
         UnHilite(HILITE_CHANNEL_VISUAL_EFFECT);
     }
     m_nEffect = nEffect;
-    return 1;
+    return TRUE;
 }
 // PC 0x006E9860 GOG 0x006E95C0 Xbox 0x000B37D0
-int CSWCVisualEffect::LoadModel(const CResRef& cModel, unsigned char nModel,
-                                unsigned char nFlags)
+BOOL CSWCVisualEffect::LoadModel(const CResRef& cModel, unsigned char nModel,
+                                 unsigned char nFlags)
 {
     char szError[256];
     Gob* pModel;
@@ -229,7 +229,7 @@ int CSWCVisualEffect::LoadModel(const CResRef& cModel, unsigned char nModel,
         m_pAnimBase = new CSWCAnimBaseVisualEffect;
         if (m_pAnimBase == NULL)
         {
-            return 0;
+            return FALSE;
         }
     }
     cModel.GetResRefStr();
@@ -239,23 +239,23 @@ int CSWCVisualEffect::LoadModel(const CResRef& cModel, unsigned char nModel,
                 "CSWCVisualEffect::LoadModel: Failed to load visual effect "
                 "model '%s'.",
                 cModel.GetResRefStr());
-        return 0;
+        return FALSE;
     }
     pModel = static_cast<Gob*>(m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT));
     if (pModel == NULL)
     {
-        return 0;
+        return FALSE;
     }
     pModel->SetExternalDataType(CGameObject::OBJECT_TYPE_AREAOFEFFECTOBJECT);
     pModel->SetExternalData(this);
     pModel->SetLightPriority(Gob::LIGHT_PRIORITY_VISUAL_EFFECT);
     Vector vColor(1.0f, 1.0f, 1.0f);
     Hilite(vColor, 3, 0, 0);
-    if (m_bShadows != 0)
+    if (m_bShadows != FALSE)
     {
         pModel->EnableForceAnimations();
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x006DB7A0 GOG 0x0069CD00 Xbox 0x0009D4B0
 void CSWCVisualEffect::UnloadModel()
@@ -322,7 +322,7 @@ void CSWCVisualEffect::SetAnimation(unsigned short nAnimation)
         {
             m_nAnimationDelay =
                 (unsigned long)m_pAnimBase->GetAnimationLength(1);
-            if (m_bShadows != 0)
+            if (m_bShadows != FALSE)
             {
                 m_pAnimBase->SetAnimation(1, fSpeed, 0, 0);
             }
@@ -364,7 +364,7 @@ void CSWCVisualEffect::SetAnimation(unsigned short nAnimation)
         {
             m_nAnimationDelay =
                 (unsigned long)m_pAnimBase->GetAnimationLength(3);
-            if (m_bShadows != 0)
+            if (m_bShadows != FALSE)
             {
                 m_pAnimBase->SetAnimation(3, fSpeed, 0, 0);
             }
@@ -433,7 +433,7 @@ void CSWCVisualEffect::AIUpdate()
     unsigned long nSubTime;
     CClientExoApp* pExoApp;
 
-    if (m_bFinished != 0)
+    if (m_bFinished != FALSE)
     {
         return;
     }
@@ -460,10 +460,10 @@ void CSWCVisualEffect::AIUpdate()
             m_nAnimationDelay = 0;
             if (m_nAnimation == 1)
             {
-                if (m_bOneShot != 0)
+                if (m_bOneShot != FALSE)
                 {
                     m_nDuration = m_bNoExpirationDelay != 0 ? 0 : 3000;
-                    m_bDurationActive = 1;
+                    m_bDurationActive = TRUE;
                 }
                 else
                 {
@@ -473,25 +473,25 @@ void CSWCVisualEffect::AIUpdate()
             else if (m_nAnimation == 3)
             {
                 m_nDuration = 3000;
-                m_bDurationActive = 1;
+                m_bDurationActive = TRUE;
             }
         }
     }
-    if (m_bDurationActive != 0)
+    if (m_bDurationActive != FALSE)
     {
         if (m_nDuration <= m_nTimeDelta)
         {
-            if (m_bDeleteWhenFinished != 0)
+            if (m_bDeleteWhenFinished != FALSE)
             {
                 delete this;
                 return;
             }
-            if (m_bAttachWhenFinished != 0)
+            if (m_bAttachWhenFinished != FALSE)
             {
                 AttachToScene(NULL);
             }
-            m_bFinished = 1;
-            m_bDurationActive = 0;
+            m_bFinished = TRUE;
+            m_bDurationActive = FALSE;
         }
         else
         {
@@ -537,7 +537,7 @@ void CSWCVisualEffect::SetPosition(const Vector& vPosition)
         }
         UnHilite(HILITE_CHANNEL_VISUAL_EFFECT);
     }
-    if (m_bGroundEffect != 0)
+    if (m_bGroundEffect != FALSE)
     {
         CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
         CAurScene* pScene = pArea->m_pScene;

@@ -29,20 +29,20 @@
 #define AREA_PATH_POINT_BLOCKER_POST_ROW 15
 #define AREA_PATH_POINT_BLOCKER_POST_DURATION 5.0f
 
-int bTEST = 0;
+BOOL bTEST = FALSE;
 int DumpRoomBBox = 0;
 int RenderTest = 0;
 int SmoothTime = 10000;
 
 int RenderDFS = 0;
-int bInitnRenderDEFLines = 1;
+BOOL bInitnRenderDEFLines = TRUE;
 int nRenderDEFLines[CSWSArea::PATH_POINT_DFS_RENDER_LINES];
 int nRenderDFSCount = 0;
 
 // PC 0x00651540 GOG 0x006513F0 Xbox 0x001500F0
-int CSWSArea::PlotSoundPath(CPathfindInformation* pPathfindInformation)
+BOOL CSWSArea::PlotSoundPath(CPathfindInformation* pPathfindInformation)
 {
-    return 1;
+    return TRUE;
 }
 // PC 0x004FC180 GOG 0x004F4260 Xbox 0x001AA310
 CSWSRoom* CSWSArea::GetRoom(const Vector& vPosition, int* pnFace,
@@ -98,7 +98,7 @@ CSWSRoom* CSWSArea::GetRoom(int nRoomIndex)
     return &m_pRooms[nRoomIndex];
 }
 // PC 0x004FC2E0 GOG 0x004F43C0 Xbox 0x001AA4A0
-int CSWSArea::GetRoomIndex(const Vector& vPosition, int bAllMaterials)
+int CSWSArea::GetRoomIndex(const Vector& vPosition, BOOL bAllMaterials)
 {
     int nResult = -1;
     Vector vTop(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ + 1000.0f);
@@ -107,7 +107,7 @@ int CSWSArea::GetRoomIndex(const Vector& vPosition, int bAllMaterials)
 
     for (int nRoom = 0; nRoom < m_nRoomCount; nRoom++)
     {
-        if (bAllMaterials != 0)
+        if (bAllMaterials != FALSE)
         {
             if (m_pRooms[nRoom].CheckAABBAll(vTop, vBottom, hitInfo))
             {
@@ -209,12 +209,12 @@ int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)  // 
     return nCount;
 }
 #endif
-int CSWSArea::EvaluateOverlappingTargets(CPathfindInformation* pPathfind,  // PC 0x004FC640 GOG 0x004F4720 Xbox 0x001AA850
+BOOL CSWSArea::EvaluateOverlappingTargets(CPathfindInformation* pPathfind,  // PC 0x004FC640 GOG 0x004F4720 Xbox 0x001AA850
                                         const Vector& vPosition,
                                         unsigned long oidTarget,
                                         const Vector& vTargetPosition,
                                         float fDistance, int nFlags,
-                                        int bCheckSize,
+                                        BOOL bCheckSize,
                                         unsigned long* poidOverlap)
 {
     if (RenderAi)
@@ -235,17 +235,17 @@ int CSWSArea::EvaluateOverlappingTargets(CPathfindInformation* pPathfind,  // PC
     float fDistanceSquared = vDifference * vDifference;
     if (fDistanceSquared <= fDistance * fDistance)
     {
-        return 0;
+        return FALSE;
     }
     if (nFlags && fDistanceSquared <= fDistance * fDistance)
     {
-        return 1;
+        return TRUE;
     }
     if (poidOverlap != NULL)
     {
         *poidOverlap = oidTarget;
     }
-    if (bCheckSize == 1 && pPathfind != NULL)
+    if (bCheckSize == TRUE && pPathfind != NULL)
     {
         unsigned long oidPathTarget = pPathfind->m_oidPathfindTargetCreature;
         CSWSCreature* pPathTarget = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidPathTarget);
@@ -258,11 +258,11 @@ int CSWSArea::EvaluateOverlappingTargets(CPathfindInformation* pPathfind,  // PC
             if (vSeparation.m_fX * vSeparation.m_fX +
                 vSeparation.m_fY * vSeparation.m_fY < fRadius * fRadius)
             {
-                return 1;
+                return TRUE;
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004FC850 GOG 0x004F4930 Xbox 0x001AAAA0
 void CSWSArea::GridDFSTransTableInitialize()
@@ -281,8 +281,8 @@ void CSWSArea::GridDFSTransTableInitialize()
     }
 }
 // PC 0x004FC8C0 GOG 0x004F49A0 Xbox 0x001AAB10
-int CSWSArea::GridDFSTransTableGet(int nX, int nY, int* pnScore,
-                                   int* pnTieBreak)
+BOOL CSWSArea::GridDFSTransTableGet(int nX, int nY, int* pnScore,
+                                    int* pnTieBreak)
 {
     int nSlot = (17 * nX + 23 * nY + 6000) % 256;
 
@@ -291,7 +291,7 @@ int CSWSArea::GridDFSTransTableGet(int nX, int nY, int* pnScore,
     {
         *pnScore = m_pGridTransTable[nSlot].m_nScore;
         *pnTieBreak = m_pGridTransTable[nSlot].m_nTieBreak;
-        return 1;
+        return TRUE;
     }
 
     nSlot += 256;
@@ -300,12 +300,12 @@ int CSWSArea::GridDFSTransTableGet(int nX, int nY, int* pnScore,
     {
         *pnScore = m_pGridTransTable[nSlot].m_nScore;
         *pnTieBreak = m_pGridTransTable[nSlot].m_nTieBreak;
-        return 1;
+        return TRUE;
     }
 
     *pnScore = 0;
     *pnTieBreak = 0;
-    return 0;
+    return FALSE;
 }
 // PC 0x004FC980 GOG 0x004F4A60 Xbox 0x001AABE0
 void CSWSArea::GridDFSTransTablePut(int nX, int nY, int nScore, int nTieBreak)
@@ -334,17 +334,17 @@ int CSWSArea::GridDFSTransTableHash(int nX, int nY)
     return (17 * nX + 23 * nY + 6000) % 256;
 }
 // PC 0x004FCA20 GOG 0x004F4B00 Xbox 0x001AAC80
-int CSWSArea::NoNoneWalkPolysInStaticObject(
+BOOL CSWSArea::NoNoneWalkPolysInStaticObject(
     unsigned long oidObject, const Vector& vStart, const Vector& vEnd,
     float fDistance, float fWidth, float fHeight, unsigned long oidSource,
-    int bCheckDoors, CWalkHitInfo* pWalkHitInfo)
+    BOOL bCheckDoors, CWalkHitInfo* pWalkHitInfo)
 {
     CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
     CSWSObject* pObject = (CSWSObject*)pExoApp->GetGameObject(oidObject);
 
     if (pObject == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     switch (((CGameObject*)pObject)->m_nObjectType)
@@ -359,7 +359,7 @@ int CSWSArea::NoNoneWalkPolysInStaticObject(
         return pObject->AsSWSPlaceable()->NoNonWalkPolys(
             vStart, vEnd, fDistance, fWidth, fHeight, pWalkHitInfo);
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004FCAB0 GOG 0x004F4B90 Xbox 0x001AAD10
 void CSWSArea::PathPointDFSTransTableInitialize()
@@ -380,8 +380,8 @@ void CSWSArea::PathPointDFSTransTableInitialize()
     }
 }
 // PC 0x004FCB30 GOG 0x004F4C10 Xbox 0x001AAEF0
-int CSWSArea::PathPointDFSTransTableGet(float fX, float fY, float* pfScore,
-                                        float* pfTieBreak)
+BOOL CSWSArea::PathPointDFSTransTableGet(float fX, float fY, float* pfScore,
+                                         float* pfTieBreak)
 {
     int nSlot = ((int)(17 * (__int64)fX + 23 * (__int64)fY) + 6000) % 256;
 
@@ -390,7 +390,7 @@ int CSWSArea::PathPointDFSTransTableGet(float fX, float fY, float* pfScore,
     {
         *pfScore = m_pPathPointTransTable[nSlot].m_fScore;
         *pfTieBreak = m_pPathPointTransTable[nSlot].m_fTieBreak;
-        return 1;
+        return TRUE;
     }
 
     nSlot += 256;
@@ -399,12 +399,12 @@ int CSWSArea::PathPointDFSTransTableGet(float fX, float fY, float* pfScore,
     {
         *pfScore = m_pPathPointTransTable[nSlot].m_fScore;
         *pfTieBreak = m_pPathPointTransTable[nSlot].m_fTieBreak;
-        return 1;
+        return TRUE;
     }
 
     *pfScore = 0.0f;
     *pfTieBreak = 0.0f;
-    return 0;
+    return FALSE;
 }
 // PC 0x004FCC20 GOG 0x004F4D00 Xbox 0x001AAFE0
 void CSWSArea::PathPointDFSTransTablePut(float fX, float fY, float fScore,
@@ -476,7 +476,7 @@ int CSWSArea::SetHitInfoForCreature(const Vector& vCenter, float fRadius,
     return nHits;
 }
 // PC 0x004FCF90 GOG 0x004F5070 Xbox 0x001AB3E0
-float CSWSArea::ComputeHeight(const Vector& vPosition, int bUseFace,
+float CSWSArea::ComputeHeight(const Vector& vPosition, BOOL bUseFace,
                               CSWSRoom** ppRoom, int* pnRoomIndex)
 {
     float fHeight = 0.0f;
@@ -490,7 +490,7 @@ float CSWSArea::ComputeHeight(const Vector& vPosition, int bUseFace,
 
     if (pRoom != NULL)
     {
-        if (bUseFace != 0)
+        if (bUseFace != FALSE)
         {
             fHeight = pRoom->ComputeHeight(nFace, vPosition);
         }
@@ -535,16 +535,16 @@ int CSWSArea::CountAreaTransitionTriggers(unsigned long* poidTriggers,
                 continue;
             }
             CSWSArea* pArea = pAreaObject->AsSWSArea();
-            if (pArea == NULL || pArea->m_bTransitionCounted != 0)
+            if (pArea == NULL || pArea->m_bTransitionCounted != FALSE)
             {
                 continue;
             }
-            int bExcluded = 0;
+            BOOL bExcluded = FALSE;
             for (int j = 0; j < nCount; j++)
             {
                 if (poidExcluded[j] == oidObject)
                 {
-                    bExcluded = 1;
+                    bExcluded = TRUE;
                 }
             }
             if (!bExcluded)
@@ -552,7 +552,7 @@ int CSWSArea::CountAreaTransitionTriggers(unsigned long* poidTriggers,
                 if (poidTriggers != NULL)
                 {
                     poidTriggers[nTransitions] = oidObject;
-                    pArea->m_bTransitionCounted = 1;
+                    pArea->m_bTransitionCounted = TRUE;
                 }
                 nTransitions++;
             }
@@ -570,16 +570,16 @@ int CSWSArea::CountAreaTransitionTriggers(unsigned long* poidTriggers,
                 continue;
             }
             CSWSArea* pArea = pLinkedObject->GetArea();
-            if (pArea == NULL || pArea->m_bTransitionCounted != 0)
+            if (pArea == NULL || pArea->m_bTransitionCounted != FALSE)
             {
                 continue;
             }
-            int bExcluded = 0;
+            BOOL bExcluded = FALSE;
             for (int j = 0; j < nCount; j++)
             {
                 if (poidExcluded[j] == oidObject)
                 {
-                    bExcluded = 1;
+                    bExcluded = TRUE;
                 }
             }
             if (!bExcluded)
@@ -587,7 +587,7 @@ int CSWSArea::CountAreaTransitionTriggers(unsigned long* poidTriggers,
                 if (poidTriggers != NULL)
                 {
                     poidTriggers[nTransitions] = oidObject;
-                    pArea->m_bTransitionCounted = 1;
+                    pArea->m_bTransitionCounted = TRUE;
                 }
                 nTransitions++;
             }
@@ -601,7 +601,7 @@ int CSWSArea::TestDirectLine(const Vector& vStart, const Vector& vEnd,
                              CWalkHitInfo* pWalkHitInfo)
 {
     int nResult = DIRECT_LINE_CLEAR;
-    int bFinished = 0;
+    BOOL bFinished = FALSE;
     Vector vFrom = vStart;
     Vector vClippedStart;
     Vector vClippedEnd;
@@ -621,7 +621,7 @@ int CSWSArea::TestDirectLine(const Vector& vStart, const Vector& vEnd,
     {
         if (pRoom != NULL)
         {
-            int bRoomClear = 0;
+            BOOL bRoomClear = FALSE;
             if (pRoom->ClippedLineSegmentWalkable(vFrom, vEnd, vClippedStart,
                     vClippedEnd, fMinHeight, fMaxHeight, nEdge) == 1)
             {
@@ -654,7 +654,7 @@ int CSWSArea::TestDirectLine(const Vector& vStart, const Vector& vEnd,
                 vEnd.m_fY - EPSILON <= vClippedEnd.m_fY &&
                 EPSILON + vEnd.m_fY >= vClippedEnd.m_fY)
             {
-                bFinished = 1;
+                bFinished = TRUE;
             }
             else
             {
@@ -679,7 +679,7 @@ int CSWSArea::TestDirectLine(const Vector& vStart, const Vector& vEnd,
                 unsigned long oidObject = m_pPathfindInformation->m_oidIgnoreDoor;
                 float fObjectMinHeight = fMinHeight - AREA_DIRECT_LINE_OBJECT_HEIGHT_RANGE;
                 float fObjectMaxHeight = fMaxHeight + AREA_DIRECT_LINE_OBJECT_HEIGHT_RANGE;
-                int bObjectClear = NoNonWalkPolysDetailed(vClippedStart, vClippedEnd, fObjectMinHeight, fObjectMaxHeight, fRadius, oidObject, oidHit, 0, NULL, 0, pWalkHitInfo, 0);
+                BOOL bObjectClear = NoNonWalkPolysDetailed(vClippedStart, vClippedEnd, fObjectMinHeight, fObjectMaxHeight, fRadius, oidObject, oidHit, 0, NULL, 0, pWalkHitInfo, 0);
                 if (bObjectClear && m_pPathfindInformation != NULL && (m_pPathfindInformation->m_bIgnoreCreatures || (fRadius > 0.0f && NoCreaturesOnLine(vClippedStart, vClippedEnd, m_pPathfindInformation, 1, 0, NULL, 1, pWalkHitInfo))))
                 {
                     if (vEnd.m_fX - EPSILON <= vClippedEnd.m_fX &&
@@ -687,7 +687,7 @@ int CSWSArea::TestDirectLine(const Vector& vStart, const Vector& vEnd,
                         vEnd.m_fY - EPSILON <= vClippedEnd.m_fY &&
                         EPSILON + vEnd.m_fY >= vClippedEnd.m_fY)
                     {
-                        bFinished = 1;
+                        bFinished = TRUE;
                     }
                     else
                     {
@@ -770,7 +770,7 @@ int CSWSArea::GridDFSGenerateSuccessors(int nCost, int nRemainingCost,
                  m_pPathfindInformation->m_vGridUp * nZ;
     }
 
-    int bFound = 0;
+    BOOL bFound = FALSE;
     if (nRemainingCost == GRID_DIRECT_LINE_BUDGET ||
         (nRemainingCost > GRID_DIRECT_LINE_BUDGET &&
          nCost % GRID_DIRECT_LINE_COST_INTERVAL == GRID_DIRECT_LINE_COST_PHASE))
@@ -832,7 +832,7 @@ int CSWSArea::GridDFSGenerateSuccessors(int nCost, int nRemainingCost,
                     (*ppSuccessors)[0].m_nX = nTestX;
                     (*ppSuccessors)[0].m_nY = nTestY;
                     (*ppSuccessors)[0].m_nZ = 0;
-                    bFound = 1;
+                    bFound = TRUE;
                     fFraction += fIncrement;
                 }
                 else
@@ -844,7 +844,7 @@ int CSWSArea::GridDFSGenerateSuccessors(int nCost, int nRemainingCost,
         } while (fIncrement > AREA_GRID_MINIMUM_FRACTION);
     }
 
-    if (bFound == 1)
+    if (bFound == TRUE)
     {
         return 1;
     }
@@ -1046,7 +1046,7 @@ int CSWSArea::PathPointDFSGenerateSuccessors(
             {
                 CSWSPlaceable* pPlaceable = pObject->AsSWSPlaceable();
                 CSWSDoor* pDoor = pObject->AsSWSDoor();
-                int bPlaceable = 0;
+                BOOL bPlaceable = FALSE;
                 if (pPlaceable != NULL)
                 {
                     char szBlocker[256];
@@ -1055,7 +1055,7 @@ int CSWSArea::PathPointDFSGenerateSuccessors(
                             vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
                     AurPostString(szBlocker, AREA_PATH_POINT_BLOCKER_POST_COLUMN, AREA_PATH_POINT_BLOCKER_POST_ROW,
                                   AREA_PATH_POINT_BLOCKER_POST_DURATION);
-                    bPlaceable = 1;
+                    bPlaceable = TRUE;
                 }
                 if ((pDoor != NULL && pDoor->m_bStatic) || bPlaceable)
                     continue;
@@ -1127,11 +1127,11 @@ Vector CSWSArea::ComputeAwayVector(const Vector& vPosition, const Vector& vAway,
             float fHeight = pPathfind->m_fHalfStep;
             if (TestDirectLine(vPosition, vCandidate, fRadius, fHeight, 1, NULL) != DIRECT_LINE_CLEAR)
             {
-                int bFound = 0;
+                BOOL bFound = FALSE;
                 float fFraction = 1.0f;
                 while (fFraction >= AREA_AWAY_MINIMUM_FRACTION)
                 {
-                    if (bFound != 0)
+                    if (bFound != FALSE)
                     {
                         break;
                     }
@@ -1140,11 +1140,11 @@ Vector CSWSArea::ComputeAwayVector(const Vector& vPosition, const Vector& vAway,
                     float fTestHeight = pPathfind->m_fHalfStep;
                     if (TestDirectLine(vPosition, vCandidate, fTestRadius, fTestHeight, 1, NULL) == DIRECT_LINE_CLEAR)
                     {
-                        bFound = 1;
+                        bFound = TRUE;
                     }
                     fFraction *= 0.5f;
                 }
-                if (bFound != 1)
+                if (bFound != TRUE)
                 {
                     continue;
                 }
@@ -1179,7 +1179,7 @@ int CSWSArea::ComputeBestCorner(float fX1, float fY1, float fX2, float fY2,
                                float fX3, float fY3, float fRadius, float fWidth,
                                float* pfX1, float* pfY1, float* pfX2, float* pfY2)
 {
-    int bFound = 0;
+    int bFound = FALSE;
     float fLength2 = (float)sqrt((fY3 - fY2) * (fY3 - fY2) + (fX3 - fX2) * (fX3 - fX2));
     float fLength1 = (float)sqrt((fY2 - fY1) * (fY2 - fY1) + (fX2 - fX1) * (fX2 - fX1));
 
@@ -1200,7 +1200,7 @@ int CSWSArea::ComputeBestCorner(float fX1, float fY1, float fX2, float fY2,
     }
     float fFraction = 0.5f;
     float fStep = 0.25f;
-    for (int bFirst = 1; bFirst == 1 || fStep * fLength > 0.1f; bFirst = 0)
+    for (BOOL bFirst = TRUE; bFirst == TRUE || fStep * fLength > 0.1f; bFirst = FALSE)
     {
         float fStartX = (fX1 - fX2) * (fFraction * fLength) / fLength1 + fX2;
         float fStartY = (fY1 - fY2) * (fFraction * fLength) / fLength1 + fY2;
@@ -1213,7 +1213,7 @@ int CSWSArea::ComputeBestCorner(float fX1, float fY1, float fX2, float fY2,
             *pfX2 = fEndX;
             *pfY1 = fStartY;
             *pfY2 = fEndY;
-            bFound = 1;
+            bFound = TRUE;
             fFraction += fStep;
         }
         else
@@ -1225,13 +1225,13 @@ int CSWSArea::ComputeBestCorner(float fX1, float fY1, float fX2, float fY2,
     return bFound;
 }
 // PC 0x004FF230 GOG 0x004F7310 Xbox 0x001ADB00
-int CSWSArea::TestSafeLocationPoint(const Vector& vPosition,
+BOOL CSWSArea::TestSafeLocationPoint(const Vector& vPosition,
                                    CPathfindInformation* pPathfind)
 {
     m_pPathfindInformation = pPathfind;
     float fRadius = pPathfind->m_fStepScale;
 #ifndef _XBOX
-    int bFinished = 0;
+    BOOL bFinished = FALSE;
 #endif
     Vector vStart = vPosition - Vector(AREA_SAFE_LOCATION_HORIZONTAL_RADIUS,
                                        AREA_SAFE_LOCATION_HORIZONTAL_RADIUS,
@@ -1245,12 +1245,12 @@ int CSWSArea::TestSafeLocationPoint(const Vector& vPosition,
     fMaxHeight += fMinHeight;
     fMaxHeight += AREA_SAFE_LOCATION_VERTICAL_RADIUS;
 #ifdef _XBOX
-    int bFinished = 0;
+    BOOL bFinished = FALSE;
 #endif
     CSWSRoom* pRoom = GetRoom(vStart, NULL);
     if (pRoom == NULL)
     {
-        return 0;
+        return FALSE;
     }
     do
     {
@@ -1262,7 +1262,7 @@ int CSWSArea::TestSafeLocationPoint(const Vector& vPosition,
         if (!pRoom->NoNonWalkPolysOnRoom(vClippedStart, vClippedEnd,
                                         fMinHeight, fMaxHeight, fRadius, NULL))
         {
-            return 0;
+            return FALSE;
         }
         if (!(vEnd.m_fX - EPSILON <= vClippedEnd.m_fX &&
               EPSILON + vEnd.m_fX >= vClippedEnd.m_fX &&
@@ -1272,16 +1272,16 @@ int CSWSArea::TestSafeLocationPoint(const Vector& vPosition,
             int nRoom = pRoom->GetAdjacentRoom(nEdge);
             if (nRoom == -1)
             {
-                return 0;
+                return FALSE;
             }
             if (m_pRooms[nRoom].m_bNoWalkMesh)
             {
-                return 0;
+                return FALSE;
             }
             pRoom = &m_pRooms[nRoom];
             if (equal(vClippedStart, vClippedEnd))
             {
-                bFinished = 1;
+                bFinished = TRUE;
             }
             vStart = vClippedEnd;
         }
@@ -1295,18 +1295,18 @@ int CSWSArea::TestSafeLocationPoint(const Vector& vPosition,
     if (!NoNonWalkPolys(vStart, vEnd, fMinHeight, fMaxHeight, fRadius,
                         oidObject, NULL, 0))
     {
-        return 0;
+        return FALSE;
     }
     if (NoCreaturesOnLine(vStart, vEnd, pPathfind, 1, 0, NULL, 0, NULL))
     {
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004FF4B0 GOG 0x004F7590 Xbox 0x001ADD90
-int CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
-                                  CPathfindInformation* pPathfind,
-                                  int bCheckLine, Vector* pSafePosition)
+BOOL CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
+                                   CPathfindInformation* pPathfind,
+                                   BOOL bCheckLine, Vector* pSafePosition)
 {
     *pSafePosition = vPosition;
     m_pPathfindInformation = pPathfind;
@@ -1317,11 +1317,11 @@ int CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
     if (TestSafeLocationPoint(vTest, pPathfind) == 1)
     {
         *pSafePosition = vTest;
-        return 1;
+        return TRUE;
     }
 
     unsigned long oidHit;
-    int bClear = 0;
+    BOOL bClear = FALSE;
     if (PositionWalkable(vTest))
     {
         float fHeight = pPathfind->m_fHalfStep;
@@ -1335,7 +1335,7 @@ int CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
     }
     if (!bClear)
     {
-        bCheckLine = 0;
+        bCheckLine = FALSE;
     }
 
     float fMaxHeight;
@@ -1390,7 +1390,7 @@ int CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
                             }
                         }
                         *pSafePosition = vTest;
-                        return 1;
+                        return TRUE;
                     }
                 }
             }
@@ -1433,7 +1433,7 @@ int CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
                             }
                         }
                         *pSafePosition = vTest;
-                        return 1;
+                        return TRUE;
                     }
                 }
             }
@@ -1491,7 +1491,7 @@ int CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
                             }
                         }
                         *pSafePosition = vTest;
-                        return 1;
+                        return TRUE;
                     }
                 }
             }
@@ -1534,16 +1534,16 @@ int CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
                             }
                         }
                         *pSafePosition = vTest;
-                        return 1;
+                        return TRUE;
                     }
                 }
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004FFE80 GOG 0x004F7F60 Xbox 0x001AE840
-int CSWSArea::ComputeNonVisibleLocation(const Vector& vPosition,
+BOOL CSWSArea::ComputeNonVisibleLocation(const Vector& vPosition,
                                        CPathfindInformation* pPathfind,
                                        int nFlags, Vector* pvLocation,
                                        float fDistance)
@@ -1567,7 +1567,7 @@ int CSWSArea::ComputeNonVisibleLocation(const Vector& vPosition,
             }
             if (nCount == 0)
             {
-                return 1;
+                return TRUE;
             }
         }
 
@@ -1602,7 +1602,7 @@ int CSWSArea::ComputeNonVisibleLocation(const Vector& vPosition,
                         }
                         if (nCount == 0)
                         {
-                            return 1;
+                            return TRUE;
                         }
                     }
                 }
@@ -1627,20 +1627,20 @@ int CSWSArea::ComputeNonVisibleLocation(const Vector& vPosition,
                         }
                         if (nCount == 0)
                         {
-                            return 1;
+                            return TRUE;
                         }
                     }
                 }
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00500320 GOG 0x004F8400 Xbox 0x001AED60
-int CSWSArea::IntersectingLineSegment(const Vector& vStart, const Vector& vEnd,
-                                      CExoArrayList<unsigned long>* pObjects)
+BOOL CSWSArea::IntersectingLineSegment(const Vector& vStart, const Vector& vEnd,
+                                       CExoArrayList<unsigned long>* pObjects)
 {
-    int bIntersecting = 0;
+    int bIntersecting = FALSE;
     for (int i = 0; i < m_lstTriggerIds.num; i++)
     {
         CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(
@@ -1654,7 +1654,7 @@ int CSWSArea::IntersectingLineSegment(const Vector& vStart, const Vector& vEnd,
                     if (pObject->AsSWSTrigger()->LineSegmentIntersectTrigger(
                             vStart, vEnd))
                     {
-                        bIntersecting = 1;
+                        bIntersecting = TRUE;
                         pObjects->Add(m_lstTriggerIds[i]);
                     }
                 }
@@ -1663,7 +1663,7 @@ int CSWSArea::IntersectingLineSegment(const Vector& vStart, const Vector& vEnd,
                     if (pObject->AsSWSAreaOfEffectObject()->LineSegmentIntersectAreaOfEffect(
                             vStart, vEnd))
                     {
-                        bIntersecting = 1;
+                        bIntersecting = TRUE;
                         pObjects->Add(m_lstTriggerIds[i]);
                     }
                 }
@@ -1672,7 +1672,7 @@ int CSWSArea::IntersectingLineSegment(const Vector& vStart, const Vector& vEnd,
                     if (pObject->AsSWSEncounter()->LineSegmentIntersectActivateArea(
                             vStart, vEnd))
                     {
-                        bIntersecting = 1;
+                        bIntersecting = TRUE;
                         pObjects->Add(m_lstTriggerIds[i]);
                     }
                 }
@@ -1682,10 +1682,10 @@ int CSWSArea::IntersectingLineSegment(const Vector& vStart, const Vector& vEnd,
     return bIntersecting;
 }
 // PC 0x005004D0 GOG 0x004F85B0 Xbox 0x001AEF10
-int CSWSArea::InSubAreas(const Vector& vPosition,
+BOOL CSWSArea::InSubAreas(const Vector& vPosition,
                         CExoArrayList<unsigned long>* pObjects)
 {
-    int bInSubArea = 0;
+    int bInSubArea = FALSE;
     unsigned long oidInvalid = OBJECT_INVALID;
     for (int i = 0; i < m_lstTriggerIds.num; i++)
     {
@@ -1704,7 +1704,7 @@ int CSWSArea::InSubAreas(const Vector& vPosition,
                 {
                     if (pObject->AsSWSTrigger()->InTrigger(vPosition))
                     {
-                        bInSubArea = 1;
+                        bInSubArea = TRUE;
                         pObjects->Add(m_lstTriggerIds[i]);
                     }
                 }
@@ -1712,7 +1712,7 @@ int CSWSArea::InSubAreas(const Vector& vPosition,
                 {
                     if (pObject->AsSWSAreaOfEffectObject()->InAreaOfEffect(vPosition))
                     {
-                        bInSubArea = 1;
+                        bInSubArea = TRUE;
                         pObjects->Add(m_lstTriggerIds[i]);
                     }
                 }
@@ -1720,7 +1720,7 @@ int CSWSArea::InSubAreas(const Vector& vPosition,
                 {
                     if (pObject->AsSWSEncounter()->GetInActivateArea(vPosition))
                     {
-                        bInSubArea = 1;
+                        bInSubArea = TRUE;
                         pObjects->Add(m_lstTriggerIds[i]);
                     }
                 }
@@ -1728,7 +1728,7 @@ int CSWSArea::InSubAreas(const Vector& vPosition,
                 {
                     if (pObject->AsSWSDoor()->InDoor(vPosition))
                     {
-                        bInSubArea = 1;
+                        bInSubArea = TRUE;
                         pObjects->Add(m_lstTriggerIds[i]);
                     }
                 }
@@ -1792,11 +1792,11 @@ int CSWSArea::ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
     {
         return 0;
     }
-    int bShrunk = 0;
-    int bRepeat;
+    BOOL bShrunk = FALSE;
+    BOOL bRepeat;
     do
     {
-        bRepeat = 0;
+        bRepeat = FALSE;
         for (int i = 0; i < lstCreatures.num; i++)
         {
             Vector vPosition = lstCreatures[i]->m_vPosition;
@@ -1831,8 +1831,8 @@ int CSWSArea::ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
                     {
                         vResult = vHit2 - vBackoff;
                     }
-                    bShrunk = 1;
-                    bRepeat = 1;
+                    bShrunk = TRUE;
+                    bRepeat = TRUE;
                     float fLengthSquared = (vFrom - vTo) * (vFrom - vTo);
                     if (fLengthSquared != 0.0f)
                     {
@@ -1849,8 +1849,8 @@ int CSWSArea::ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
                     if (vResult.m_fX != vHit1.m_fX || vResult.m_fY != vHit1.m_fY)
                     {
                         vResult = vHit1 - vBackoff;
-                        bShrunk = 1;
-                        bRepeat = 1;
+                        bShrunk = TRUE;
+                        bRepeat = TRUE;
                     }
                     float fLengthSquared = (vFrom - vTo) * (vFrom - vTo);
                     if (bRepeat && fLengthSquared != 0.0f)
@@ -1865,7 +1865,7 @@ int CSWSArea::ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
                 }
             }
         }
-    } while (bRepeat == 1);
+    } while (bRepeat == TRUE);
     return bShrunk;
 }
 
@@ -2040,7 +2040,7 @@ void CSWSArea::SmoothSelectNodes(int nPoints, float* pfPoints,
     while (nNode < ((nPoints - 1) >> 1) || nPending > 0)
     {
         int nAdvance = 0;
-        if (bSelect == 1)
+        if (bSelect == TRUE)
         {
             int nTest = (nPoints >> 1) - nNode - 1;
             while (nTest >= 1)
@@ -2139,9 +2139,9 @@ void CSWSArea::SmoothSelectNodes(int nPoints, float* pfPoints,
     }
 }
 // PC 0x00501540 GOG 0x004F9620 Xbox 0x001B0000
-int CSWSArea::SmoothSelectNodesRestartable(int nPoints, float* pfPoints,
+BOOL CSWSArea::SmoothSelectNodesRestartable(int nPoints, float* pfPoints,
                                  int* pnResultCount, float** ppfResult,
-                                 int bSubdivide, int bSelect, float fTolerance)
+                                 BOOL bSubdivide, BOOL bSelect, float fTolerance)
 {
     unsigned __int64 nStartTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
     float fRadius = m_pPathfindInformation->m_fStepScale;
@@ -2164,7 +2164,7 @@ int CSWSArea::SmoothSelectNodesRestartable(int nPoints, float* pfPoints,
     while (nNode < ((nPoints - 1) >> 1) || nPending > 0)
     {
         int nAdvance = 0;
-        if (bSelect == 1)
+        if (bSelect == TRUE)
         {
             int nTest = (nPoints >> 1) - nNode - 1;
             while (nTest >= 1)
@@ -2174,8 +2174,8 @@ int CSWSArea::SmoothSelectNodesRestartable(int nPoints, float* pfPoints,
                 Vector vEnd(pfPoints[2 * (nNode + nTest)],
                             pfPoints[2 * (nNode + nTest) + 1], 0.0f);
                 int nClear = TestDirectLine(vStart, vEnd, fRadius, fHeight, 1, NULL);
-                bDumpData = 0;
-                g_bRenderClipWalkable = 0;
+                bDumpData = FALSE;
+                g_bRenderClipWalkable = FALSE;
                 if (nClear == DIRECT_LINE_CLEAR)
                 {
                     nAdvance += nTest;
@@ -2266,7 +2266,7 @@ int CSWSArea::SmoothSelectNodesRestartable(int nPoints, float* pfPoints,
         {
             m_pPathfindInformation->m_nSmoothIntermediateCount = nPending;
             m_pPathfindInformation->m_nSmoothCurrentNode = nNode;
-            return 1;
+            return TRUE;
         }
     }
     if (pfPending != NULL)
@@ -2276,7 +2276,7 @@ int CSWSArea::SmoothSelectNodesRestartable(int nPoints, float* pfPoints,
     }
     m_pPathfindInformation->m_nSmoothIntermediateCount = -1;
     m_pPathfindInformation->m_nSmoothCurrentNode = 0;
-    return 0;
+    return FALSE;
 }
 // PC 0x00501990 GOG 0x004F9A70 Xbox 0x001B04F0
 int CSWSArea::GridDFSearch(int nDepth, int nCost, int nRemainingCost,
@@ -2315,13 +2315,13 @@ int CSWSArea::GridDFSearch(int nDepth, int nCost, int nRemainingCost,
         return 0;
 
     if (++m_nGridSearchNodes >= MAX_GRID_DFS_SEARCH_NODES)
-        m_bGridSearchAborted = 1;
+        m_bGridSearchAborted = TRUE;
 
     {
         CSWSAreaGridSuccessors* pSuccessors;
         int nSuccessors = GridDFSGenerateSuccessors(nCost, nRemainingCost,
                                                    nX, nY, nZ, &pSuccessors);
-        int bFound = 0;
+        BOOL bFound = FALSE;
         CSWSAreaGridSuccessors* pSuccessor = pSuccessors;
         for (int i = 0; i < nSuccessors && !bFound && !m_bGridSearchAborted; i++, pSuccessor++)
         {
@@ -2343,7 +2343,7 @@ int CSWSArea::PathPointDFSearch(int nDepth, float fCost, float fRemaining,
         m_pPathfindInformation->m_oidPathfindCreature == LockRenderDev)
     {
         memset(nRenderDEFLines, -1, sizeof(nRenderDEFLines));
-        bInitnRenderDEFLines = 0;
+        bInitnRenderDEFLines = FALSE;
         nRenderDFSCount = 0;
     }
 
@@ -2376,16 +2376,16 @@ int CSWSArea::PathPointDFSearch(int nDepth, float fCost, float fRemaining,
     }
     if (nDepth > PATH_POINT_DFS_MAX_REVISIT_DEPTH)
     {
-        m_bPathPointDFSAborted = 1;
+        m_bPathPointDFSAborted = TRUE;
         return 0;
     }
     if (++m_nPathPointDFSExpansions >= PATH_POINT_DFS_MAX_EXPANSIONS)
-        m_bPathPointDFSAborted = 1;
+        m_bPathPointDFSAborted = TRUE;
 
     CSWSPathPointSuccessors* pSuccessors;
     int nSuccessors = PathPointDFSGenerateSuccessors(fCost, (int)fRemaining,
                                                     nPoint, &pSuccessors);
-    int bFound = 0;
+    BOOL bFound = FALSE;
     PathPointDFSTransTablePut(vPoint.m_fX, vPoint.m_fY, fCost, fRemaining);
     for (int i = 0; i < nSuccessors && !bFound && !m_bPathPointDFSAborted; ++i)
     {
@@ -2426,7 +2426,7 @@ int CSWSArea::PathPointDFSearch(int nDepth, float fCost, float fRemaining,
     return bFound;
 }
 // PC 0x00502020 GOG 0x004FA100 Xbox 0x001B0BA0
-int CSWSArea::ComputeSafeLocationInDirection(const Vector& vPosition,
+BOOL CSWSArea::ComputeSafeLocationInDirection(const Vector& vPosition,
                                             const Vector& vDirection,
                                             float fDistance,
                                             CPathfindInformation* pPathfind,
@@ -2440,7 +2440,7 @@ int CSWSArea::ComputeSafeLocationInDirection(const Vector& vPosition,
     if (TestSafeLocationPoint(vCandidate, pPathfind) == 1)
     {
         *pvLocation = vCandidate;
-        return 1;
+        return TRUE;
     }
 
     unsigned long oidHit;
@@ -2494,7 +2494,7 @@ int CSWSArea::ComputeSafeLocationInDirection(const Vector& vPosition,
                         fMaxHeight, fStep, OBJECT_INVALID, oidHit, NULL, 1, 0) == 1)
                 {
                     *pvLocation = vCandidate;
-                    return 1;
+                    return TRUE;
                 }
             }
         }
@@ -2509,8 +2509,8 @@ int CSWSArea::TestLineWalkable(float fStartX, float fStartY, float fEndX,
     return 1;
 }
 // PC 0x00502460 GOG 0x004FA540 Xbox 0x001B1010
-int CSWSArea::SmoothSelectionRestartable(int nPoints, float* pfPoints,
-                                         int* pnResultCount, float** ppfResult)
+BOOL CSWSArea::SmoothSelectionRestartable(int nPoints, float* pfPoints,
+                                          int* pnResultCount, float** ppfResult)
 {
     int nFirstCount = m_pPathfindInformation->m_nSmoothFirstCount;
     float* pfFirst = m_pPathfindInformation->m_pfSmoothFirstPoints;
@@ -2524,7 +2524,7 @@ int CSWSArea::SmoothSelectionRestartable(int nPoints, float* pfPoints,
         m_pPathfindInformation->SetSmoothingFirstWayPoints(pfFirst);
         m_pPathfindInformation->m_nSmoothFirstCount = nFirstCount;
         if (nResult == 1)
-            return 1;
+            return TRUE;
         m_pPathfindInformation->m_nSmoothIntermediateCount = -1;
         m_pPathfindInformation->m_nSmoothCurrentNode = 0;
         m_pPathfindInformation->m_nSmoothingStep = CPathfindInformation::SMOOTHING_STEP_3;
@@ -2536,7 +2536,7 @@ int CSWSArea::SmoothSelectionRestartable(int nPoints, float* pfPoints,
         m_pPathfindInformation->SetSmoothingSecondWayPoints(pfSecond);
         m_pPathfindInformation->m_nSmoothSecondCount = nSecondCount;
         if (nResult == 1)
-            return 1;
+            return TRUE;
         m_pPathfindInformation->m_nSmoothIntermediateCount = -1;
         m_pPathfindInformation->m_nSmoothCurrentNode = 0;
         m_pPathfindInformation->m_nSmoothingStep = CPathfindInformation::SMOOTHING_STEP_4;
@@ -2545,11 +2545,11 @@ int CSWSArea::SmoothSelectionRestartable(int nPoints, float* pfPoints,
     {
         if (SmoothSelectNodesRestartable(nSecondCount, pfSecond,
             pnResultCount, ppfResult, 0, 1, 1.1f) == 1)
-            return 1;
+            return TRUE;
     }
     m_pPathfindInformation->SetSmoothingFirstWayPoints(NULL);
     m_pPathfindInformation->SetSmoothingSecondWayPoints(NULL);
-    return 0;
+    return FALSE;
 }
 // PC 0x00502670 GOG 0x004FA750 Xbox 0x001B1220
 void CSWSArea::SmoothSelection(int nPoints, float* pfPoints,
@@ -2595,7 +2595,7 @@ int CSWSArea::SmoothPointsOnPath()
         return 1;
     }
 
-    if (m_pPathfindInformation->m_bPathPointGridLeg == 1)
+    if (m_pPathfindInformation->m_bPathPointGridLeg == TRUE)
     {
         float* pfCopy = new float[nPoints];
         for (int i = 0; i < nPoints; i++)
@@ -2627,12 +2627,12 @@ int CSWSArea::SmoothPointsOnPath()
     return 1;
 }
 // PC 0x00502820 GOG 0x004FA900 Xbox 0x001B1430
-int CSWSArea::SmoothPointsOnPathRestartable()
+BOOL CSWSArea::SmoothPointsOnPathRestartable()
 {
     int nPoints;
     float* pfPoints;
     int nCount;
-    int bRestart;
+    BOOL bRestart;
     float* pfSelection;
     {
         int nInputCount = m_pPathfindInformation->m_nWayPointTempCount;
@@ -2641,7 +2641,7 @@ int CSWSArea::SmoothPointsOnPathRestartable()
         {
             m_pPathfindInformation->m_nWayPointCount = 0;
             m_pPathfindInformation->m_pWayPoints = NULL;
-            return 0;
+            return FALSE;
         }
 
         if (m_pPathfindInformation->m_nSmoothingStep == CPathfindInformation::SMOOTHING_STEP_1)
@@ -2652,7 +2652,7 @@ int CSWSArea::SmoothPointsOnPathRestartable()
                 m_pPathfindInformation->m_pWayPoints = NULL;
                 m_pPathfindInformation->m_nWayPointCount = 0;
             }
-            if (m_pPathfindInformation->m_bPathPointGridLeg == 1)
+            if (m_pPathfindInformation->m_bPathPointGridLeg == TRUE)
             {
                 float* pfCopy = new float[nInputCount];
                 for (int i = 0; i < nInputCount; i++)
@@ -2661,7 +2661,7 @@ int CSWSArea::SmoothPointsOnPathRestartable()
                 }
                 m_pPathfindInformation->m_pWayPoints = pfCopy;
                 m_pPathfindInformation->m_nWayPointCount = nInputCount;
-                return 0;
+                return FALSE;
             }
             m_pPathfindInformation->m_nSmoothIntermediateCount = -1;
             m_pPathfindInformation->m_nSmoothCurrentNode = 0;
@@ -2688,9 +2688,9 @@ int CSWSArea::SmoothPointsOnPathRestartable()
         }
         m_pPathfindInformation->m_nSmoothFinalCount = nCount;
         m_pPathfindInformation->SetSmoothingThirdWayPoints(pfSelection);
-        if (bRestart == 1)
+        if (bRestart == TRUE)
         {
-            return 1;
+            return TRUE;
         }
         {
             int nResultCount;
@@ -2700,7 +2700,7 @@ int CSWSArea::SmoothPointsOnPathRestartable()
         }
         m_pPathfindInformation->m_nSmoothFinalCount = 0;
         m_pPathfindInformation->SetSmoothingThirdWayPoints(NULL);
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x00502A80 GOG 0x004FAB60 Xbox 0x001B16F0
@@ -2734,7 +2734,7 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
     pPathfind->m_vGridSide = vSide;
     pPathfind->m_vGridStep = vStep;
     pPathfind->m_vGridUp = vUp;
-    pPathfind->m_bReturnClosest = 1;
+    pPathfind->m_bReturnClosest = TRUE;
     int nMaxDepth = nDistance + CPathfindInformation::GRID_SEARCH_DEPTH_ALLOWANCE;
     int* pGridPath = new int[2 * nMaxDepth + 4];
     pPathfind->m_pGridDFSPath = pGridPath;
@@ -2766,13 +2766,13 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
     pPathfind->m_fField_164 = 10.0f;
     unsigned __int64 nElapsed = g_pExoBase->m_pExoTimers->GetHighResolutionTimer() - nStartTime;
     int nResult = CSWSObject::ACTION_IN_PROGRESS;
-    if (pPathfind->m_bReturnClosest == 1 && pPathfind->m_bPathReversed == 1)
+    if (pPathfind->m_bReturnClosest == TRUE && pPathfind->m_bPathReversed == TRUE)
     {
         pPathfind->HandlePathfindError(2, "we can not return a closest result if points are reversed.");
         nResult = CSWSObject::ACTION_FAILED;
     }
     m_nGridSearchNodes = 0;
-    m_bGridSearchAborted = 0;
+    m_bGridSearchAborted = FALSE;
     if (pPathfind->m_nGridDFSBestDistance > nDistance + 1)
         pPathfind->m_nGridDFSBestDistance = nDistance + 1;
     int nBestDistance = pPathfind->m_nGridDFSBestDistance;
@@ -2782,18 +2782,18 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
         ++nSearches;
         nDepth += 2;
         m_nGridSearchNodes = 0;
-        m_bGridSearchAborted = 0;
+        m_bGridSearchAborted = FALSE;
         if (GridDFSearch(0, 0, nDepth, 0, nDistance, 0) == 1)
             nResult = CSWSObject::ACTION_COMPLETE;
         nElapsed = g_pExoBase->m_pExoTimers->GetHighResolutionTimer() - nStartTime;
-        if (pPathfind->m_bReturnClosest == 1)
+        if (pPathfind->m_bReturnClosest == TRUE)
         {
             int nBestLength = pPathfind->m_nGridDFSBestPathLength;
             if (nBestLength > 1 && nResult != CSWSObject::ACTION_COMPLETE && nSearches == 1 &&
                 (nElapsed >= 4 * nTimeLimit ||
                  (nElapsed >= nTimeLimit && nBestDistance == pPathfind->m_nGridDFSBestDistance)))
             {
-                if (m_bGridSearchAborted != 1)
+                if (m_bGridSearchAborted != TRUE)
                     nResult = CSWSObject::ACTION_COMPLETE;
                 pPathfind->m_nGridDFSDepth = nBestLength;
                 memcpy(pPathfind->m_pGridDFSPath, pPathfind->m_pGridDFSBestPath, 8 * nBestLength);
@@ -2881,8 +2881,8 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
 
     if (pPathfind->m_nPathPointState == CPathfindInformation::PATH_POINT_STARTPOINTS)
     {
-        int bStartSafe = TestSafeLocationPoint(vStart, pPathfind);
-        int bEndSafe = TestSafeLocationPoint(vEnd, pPathfind);
+        BOOL bStartSafe = TestSafeLocationPoint(vStart, pPathfind);
+        BOOL bEndSafe = TestSafeLocationPoint(vEnd, pPathfind);
         if (!bStartSafe || !bEndSafe)
         {
             if (!bStartSafe)
@@ -2974,7 +2974,7 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
         unsigned __int64 nElapsed = g_pExoBase->m_pExoTimers->GetHighResolutionTimer() - nStartTime;
         nResult = CSWSObject::ACTION_IN_PROGRESS;
         m_nPathPointDFSExpansions = 0;
-        m_bPathPointDFSAborted = 0;
+        m_bPathPointDFSAborted = FALSE;
         if (pPathfind->m_fPathPointDFSBestDistance > fDistance)
             pPathfind->m_fPathPointDFSBestDistance = fDistance;
 
@@ -2983,7 +2983,7 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
             nSearches++;
             fBound += fIncrement;
             m_nPathPointDFSExpansions = 0;
-            m_bPathPointDFSAborted = 0;
+            m_bPathPointDFSAborted = FALSE;
             m_pActivePathfindInformation = pPathfind;
             if (PathPointDFSearch(0, 0.0f, fBound, nStartPoint, nEndPoint) == 1)
                 nResult = CSWSObject::ACTION_COMPLETE;
@@ -3036,9 +3036,9 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
             pPathfind->SetPathPointEndpoints(vStart, vEnd);
             pPathfind->SetStartX(m_pPathPoints[nStartPoint].m_fX);
             pPathfind->SetStartY(m_pPathPoints[nStartPoint].m_fY);
-            pPathfind->m_bPathPointGridLeg = 1;
+            pPathfind->m_bPathPointGridLeg = TRUE;
             nGridResult = PlotGridPath(pPathfind, nTimeLimit);
-            pPathfind->m_bPathPointGridLeg = 0;
+            pPathfind->m_bPathPointGridLeg = FALSE;
             pPathfind->GetPathPointEndpoints(vStart, vEnd);
             pPathfind->m_fStartX = vEnd.m_fX;
             pPathfind->m_fStartY = vEnd.m_fY;
@@ -3059,7 +3059,7 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
             pfPoints[3] = m_pPathPoints[nStartPoint].m_fY;
             pPathfind->SetPathNodeStartPath(4, pfPoints);
         }
-        pPathfind->m_bIgnoreCreatures = 0;
+        pPathfind->m_bIgnoreCreatures = FALSE;
         if (nGridResult == CSWSObject::ACTION_COMPLETE)
         {
             unsigned __int64 nNow = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
@@ -3101,9 +3101,9 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
             pPathfind->SetPathPointEndpoints(vStart, vEnd);
             pPathfind->SetEndX(m_pPathPoints[nEndPoint].m_fX);
             pPathfind->SetEndY(m_pPathPoints[nEndPoint].m_fY);
-            pPathfind->m_bPathPointGridLeg = 1;
+            pPathfind->m_bPathPointGridLeg = TRUE;
             nGridResult = PlotGridPath(pPathfind, nTimeLimit);
-            pPathfind->m_bPathPointGridLeg = 0;
+            pPathfind->m_bPathPointGridLeg = FALSE;
             pPathfind->GetPathPointEndpoints(vStart, vEnd);
             pPathfind->m_fEndX = vStart.m_fX;
             pPathfind->m_fEndY = vStart.m_fY;
@@ -3124,7 +3124,7 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
             pfPoints[3] = vEnd.m_fY;
             pPathfind->SetPathNodeEndPath(4, pfPoints);
         }
-        pPathfind->m_bIgnoreCreatures = 0;
+        pPathfind->m_bIgnoreCreatures = FALSE;
         if (nGridResult == CSWSObject::ACTION_COMPLETE)
         {
             unsigned __int64 nNow = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
@@ -3205,18 +3205,18 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
     return nResult;
 }
 // PC 0x004FD1B0 GOG 0x004F5290 Xbox 0x001AB600
-int CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
+BOOL CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
                                CPathfindInformation* pPathfind, int nFlags,
-                               int bBumpCreatures, unsigned long* poidOverlap,
-                               int bCheckSize, CWalkHitInfo* pWalkHitInfo)
+                               BOOL bBumpCreatures, unsigned long* poidOverlap,
+                               BOOL bCheckSize, CWalkHitInfo* pWalkHitInfo)
 {
     if (equal(vEnd, vStart))
     {
-        return 1;
+        return TRUE;
     }
     if (pPathfind == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     float fPersonalSpace = pPathfind->GetCreaturePersonalSpace() +
@@ -3226,7 +3226,7 @@ int CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
         oidCreature);
     if (pCreature == NULL)
     {
-        bBumpCreatures = 0;
+        bBumpCreatures = FALSE;
     }
     unsigned long oidTarget = pPathfind->m_oidPathfindTargetCreature;
     unsigned long oidIgnore = pPathfind->m_oidIgnoreCreature;
@@ -3294,7 +3294,7 @@ int CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
                                                      vStart, fRadius, nFlags,
                                                      bCheckSize, poidOverlap))
                     {
-                        return 0;
+                        return FALSE;
                     }
                 }
                 else if (vCenter.m_fY >= fMaxY)
@@ -3306,7 +3306,7 @@ int CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
                                                      vStart, fRadius, nFlags,
                                                      bCheckSize, poidOverlap))
                     {
-                        return 0;
+                        return FALSE;
                     }
                 }
                 else if (fMinX - fRadius <= vCenter.m_fX &&
@@ -3315,7 +3315,7 @@ int CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
                                                       vStart, fRadius, nFlags,
                                                       bCheckSize, poidOverlap))
                 {
-                    return 0;
+                    return FALSE;
                 }
             }
             else
@@ -3347,7 +3347,7 @@ int CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
                         {
                             pWalkHitInfo->m_oidBlocker = oidOther;
                         }
-                        return 0;
+                        return FALSE;
                     }
                 }
             }
@@ -3358,7 +3358,7 @@ int CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
     {
         *poidOverlap = OBJECT_INVALID;
     }
-    return 1;
+    return TRUE;
 }
 
 #ifdef _XBOX
@@ -3369,11 +3369,11 @@ int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)  // 
     int nCount = 0;
     int nLimit = nMaxCount;
 
-    int bFound = GetFirstObjectInArea(oidObject);
-    if (bFound == 1)
+    BOOL bFound = GetFirstObjectInArea(oidObject);
+    if (bFound == TRUE)
     {
         Vector vStart = vPosition;
-        while (bFound == 1)
+        while (bFound == TRUE)
         {
             if (nCount >= nLimit)
             {

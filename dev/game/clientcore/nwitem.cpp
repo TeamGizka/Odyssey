@@ -75,12 +75,12 @@ CResRef CSWBaseItem::GetModelResRef(short nVariation, char cPrefix)
     return CResRef(sBuffer);
 }
 // PC 0x005FF110 GOG 0x005FF0F0 Xbox 0x00066B70
-int CSWBaseItem::GetIsTwoHanded()
+BOOL CSWBaseItem::GetIsTwoHanded()
 {
     return m_nWeaponWield == 3 || m_nWeaponWield == 5 || m_nWeaponWield == 6;
 }
 // PC 0x005FF130 GOG 0x005FF110 Xbox 0x00066B90
-int CSWBaseItem::GetIsOneHanded()
+BOOL CSWBaseItem::GetIsOneHanded()
 {
     return m_nWeaponWield == 1 || m_nWeaponWield == 2 || m_nWeaponWield == 4;
 }

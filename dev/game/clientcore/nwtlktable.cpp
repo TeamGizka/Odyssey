@@ -216,7 +216,7 @@ void CSWTlkTable::GetTokenValue(const CTlkTableToken& token, CExoString& sValue)
         break;
     case CTlkTableToken::PARSE_END:
         sValue = "";
-        m_bParsing = 0;
+        m_bParsing = FALSE;
         break;
 #ifdef _XBOX
     case CTlkTableToken::PLAYER_NAME:

@@ -26,7 +26,7 @@ inline void CSWCollisionMesh::GetFaceVertex(int nIndex, int nCorner,
 #include "nwdoorsurfacemesh.h"
 #include "aurconsole.h"
 
-int ConvertRoomWalkMeshes(const CResRef& cLayout, const CExoString& sDirectory)
+BOOL ConvertRoomWalkMeshes(const CResRef& cLayout, const CExoString& sDirectory)
 {
     CExoString sLayout;
     CExoString sPath;
@@ -53,17 +53,17 @@ int ConvertRoomWalkMeshes(const CResRef& cLayout, const CExoString& sDirectory)
                 delete[] pRooms;
                 pLayout->UnloadLayout();
                 delete pLayout;
-                return 0;
+                return FALSE;
             }
         }
         delete[] pRooms;
         pLayout->UnloadLayout();
         delete pLayout;
-        return 1;
+        return TRUE;
     }
     pLayout->UnloadLayout();
     delete pLayout;
-    return 0;
+    return FALSE;
 }
 
 static char* ConvertRooms(char* szArgs)
@@ -91,7 +91,7 @@ int ConvertDoorWalkMeshes(const CResRef& cDoor, const CExoString& sDirectory)
     {
         sPath = sPath + "\\";
     }
-    int bResult = 1;
+    BOOL bResult = TRUE;
     for (int nState = CSWDoorSurfaceMesh::DOOR_STATE_CLOSED; nState <= CSWDoorSurfaceMesh::DOOR_STATE_OPEN2; nState++)
     {
         CSWDoorSurfaceMesh* pMesh = new CSWDoorSurfaceMesh;
@@ -207,7 +207,7 @@ CSWCollisionMesh::~CSWCollisionMesh()
 // PC 0x005570B0 GOG 0x00557AD0 Xbox 0x0017C4C0
 void CSWCollisionMesh::ComputeMeshNormals()
 {
-    if (m_bBinary == 0)
+    if (m_bBinary == FALSE)
     {
         for (int i = 0; i < m_nFaceCount; i++)
         {
@@ -256,13 +256,13 @@ int CSWCollisionMesh::LoadMesh(int nType)
                     pRes->Dump(1);
                     return 0;
                 }
-                m_bBinary = 1;
+                m_bBinary = TRUE;
                 nResult = LoadMeshBinary(pRes);
                 m_pRes = pRes;
             }
             else
             {
-                m_bBinary = 0;
+                m_bBinary = FALSE;
                 nResult = LoadMeshText(pRes->GetBWMDataPtr(),
                                        pRes->GetBWMSize());
                 pRes->Release();
@@ -284,7 +284,7 @@ int CSWCollisionMesh::LoadMesh(int nType)
             }
             if (pRes->Demand())
             {
-                m_bBinary = 0;
+                m_bBinary = FALSE;
                 nResult = LoadMeshText(pRes->GetMDLDataPtr(),
                                        pRes->GetMDLSize());
                 pRes->Release();
@@ -297,7 +297,7 @@ int CSWCollisionMesh::LoadMesh(int nType)
 // PC 0x005573D0 GOG 0x00557FE0 Xbox 0x0017C5D0
 int CSWCollisionMesh::LoadMeshBinary(CResBWM* pMesh)
 {
-    m_bBinary = 1;
+    m_bBinary = TRUE;
     m_nType = pMesh->m_pBWMHeader ? pMesh->m_pBWMHeader->m_nType : 0;
     m_avUsePoints[0] = pMesh->m_pBWMHeader
                            ? pMesh->m_pBWMHeader->m_avRelativeUsePoints[0]
@@ -345,11 +345,11 @@ ConsoleFunc ConFConvertPlaceable("ConvertPlaceable", ConvertPlaceable);
 ConsoleFunc ConFConvertRooms("ConvertRooms", ConvertRooms);
 #endif
 
-int bDumpData = 0;
+BOOL bDumpData = FALSE;
 // PC 0x00557560 GOG 0x005573D0 Xbox 0x0017C2E0
 int CSWCollisionMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
 {
-    m_bBinary = 0;
+    m_bBinary = FALSE;
     return 1;
 }
 // PC 0x00557570 GOG 0x00558170
@@ -357,15 +357,15 @@ inline _CSWWalkMeshHeader::_CSWWalkMeshHeader()
 {
 }
 // PC 0x005575B0 GOG 0x005573E0 Xbox 0x0017C2F0
-int CSWCollisionMesh::LoadMeshString(unsigned char** ppData,
-                                     unsigned long* pnSize,
-                                     unsigned char* pBuffer,
-                                     unsigned long nBufferSize)
+BOOL CSWCollisionMesh::LoadMeshString(unsigned char** ppData,
+                                      unsigned long* pnSize,
+                                      unsigned char* pBuffer,
+                                      unsigned long nBufferSize)
 {
     unsigned long nIndex = -1;
     if (*pnSize == 0)
     {
-        return 0;
+        return FALSE;
     }
     do
     {
@@ -375,15 +375,15 @@ int CSWCollisionMesh::LoadMeshString(unsigned char** ppData,
     } while (nIndex < nBufferSize - 1 && pBuffer[nIndex] != 10 && *pnSize > 0);
     if (nIndex >= nBufferSize)
     {
-        return 0;
+        return FALSE;
     }
     pBuffer[nIndex] = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x00557610 GOG 0x0055AD80 Xbox 0x0017C750
 void CSWCollisionMesh::TransformToWorld(const Vector& vPosition)
 {
-    if (m_bBinary == 0)
+    if (m_bBinary == FALSE)
     {
         m_vWorldPosition = vPosition;
         m_nType = 1;
@@ -397,7 +397,7 @@ void CSWCollisionMesh::TransformToWorld(const Vector& vPosition)
 void CSWCollisionMesh::SetTriangleCount(int nCount)
 {
     m_nFaceCount = nCount;
-    if (m_bBinary == 0)
+    if (m_bBinary == FALSE)
     {
         m_pFaces = new int[3 * nCount];
         m_pFaceMaterials = new int[nCount];
@@ -474,7 +474,7 @@ CSWCollisionMesh::CSWCollisionMesh(unsigned short nTextResType,
 {
     m_nBinaryResType = nBinaryResType;
     m_nTextResType = nTextResType;
-    m_bBinary = 0;
+    m_bBinary = FALSE;
     m_nType = 0;
     m_pRes = NULL;
     m_nVertexCount = 0;
@@ -487,22 +487,22 @@ CSWCollisionMesh::CSWCollisionMesh(unsigned short nTextResType,
     m_pFaceDistances = NULL;
 }
 // PC 0x00557D20 GOG 0x00557BD0 Xbox 0x0017CF70
-int CSWCollisionMesh::GetMeshBoundingBox(Vector& vMin, Vector& vMax)
+BOOL CSWCollisionMesh::GetMeshBoundingBox(Vector& vMin, Vector& vMax)
 {
     if (m_pVertices == NULL)
     {
-        return 0;
+        return FALSE;
     }
-    int bFirst = 0;
+    BOOL bFirst = FALSE;
     Vector vVertex;
     for (int i = 0; i < m_nVertexCount; i++)
     {
         vVertex = LocalToWorld(m_pVertices[i]);
-        if (bFirst == 0)
+        if (bFirst == FALSE)
         {
             vMax = vVertex;
             vMin = vVertex;
-            bFirst = 1;
+            bFirst = TRUE;
         }
         else
         {
@@ -542,17 +542,17 @@ int CSWCollisionMesh::GetMeshOutline(Vector& vFirst, Vector& vSecond,
     {
         return 0;
     }
-    int bFirst = 0;
+    BOOL bFirst = FALSE;
     Vector vMin;
     Vector vMax;
     for (int i = 0; i < m_nVertexCount; i++)
     {
         Vector vVertex = m_pVertices[i];
-        if (bFirst == 0)
+        if (bFirst == FALSE)
         {
             vMax = vVertex;
             vMin = vVertex;
-            bFirst = 1;
+            bFirst = TRUE;
         }
         else
         {
@@ -635,7 +635,7 @@ void CSWCollisionMesh::GetVertex(int nVertex, Vector* pvVertex)
 // PC 0x00558130 GOG 0x0055AEF0 Xbox 0x0017D6B0
 int CSWCollisionMesh::SaveBinaryMesh(const CExoString& sFileName)
 {
-    if (m_bBinary != 0)
+    if (m_bBinary != FALSE)
     {
         return -1;
     }
@@ -715,7 +715,7 @@ static inline void MeshDebugLine(const Vector& vA, const Vector& vB, int nColor)
     AurDrawLine(vFrom, vTo, nColor);
 }
 // PC 0x00558390 GOG 0x005581B0 Xbox 0x0017D8B0
-int CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
+BOOL CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
     const Vector& vEnd, float fMinHeight, float fMaxHeight,
     float fRadius, CWalkHitInfo* pHitInfo)
 {
@@ -736,7 +736,7 @@ int CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
         fTop = fMaxHeight - m_vWorldPosition.m_fZ - m_vPosition.m_fZ;
     if (vLocalEnd.m_fX == vLocalStart.m_fX &&
         vLocalEnd.m_fY == vLocalStart.m_fY)
-        return 1;
+        return TRUE;
 
     Vector avCorridor[4];
     Vector vIntersection;
@@ -938,8 +938,8 @@ int CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
         EXOLOG("  end z %f\n", vLocalEnd.m_fZ);
     Vector avTriangle[3];
     Vector vUnused;
-    int bVertexHit = 0;
-    int bHit = 0;
+    BOOL bVertexHit = FALSE;
+    BOOL bHit = FALSE;
     Vector vClosestHit;
     Vector vFirst;
     Vector vSecond;
@@ -948,7 +948,7 @@ int CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
     int nHitEdge;
     int nMaterialMask = -1;
 
-    int bScan = TRUE;
+    BOOL bScan = TRUE;
     if (WalkTestMaterial)
         nMaterialMask = GetWalkCheckMaterialMask();
     for (int nFace = m_nAdjacencyCount; nFace < m_nFaceCount && bScan; ++nFace)
@@ -1001,14 +1001,14 @@ int CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
                 if (vFirst.m_fZ >= fBottom && vFirst.m_fZ <= fTop)
                 {
                     if (pHitInfo == NULL)
-                        return 0;
+                        return FALSE;
                     Vector vToFirst = vFirst - vLocalStart;
                     float fDistance = vToFirst * vDirection;
                     if (fDistance < fClosest)
                     {
                         fClosest = fDistance;
-                        bHit = 1;
-                        bVertexHit = 1;
+                        bHit = TRUE;
+                        bVertexHit = TRUE;
                         vClosestHit = vFirst;
                         nHitFace = nFace;
                         nHitEdge = i;
@@ -1027,14 +1027,14 @@ int CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
                 if (vFirst.m_fZ >= fBottom && vFirst.m_fZ <= fTop)
                 {
                     if (pHitInfo == NULL)
-                        return 0;
+                        return FALSE;
                     Vector vToFirst = vFirst - vLocalStart;
                     float fDistance = vToFirst * vDirection;
                     if (fDistance < fClosest)
                     {
                         fClosest = fDistance;
-                        bHit = 1;
-                        bVertexHit = 1;
+                        bHit = TRUE;
+                        bVertexHit = TRUE;
                         vClosestHit = vFirst;
                         nHitFace = nFace;
                         nHitEdge = i;
@@ -1063,7 +1063,7 @@ int CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
                         avCorridor[j], avCorridor[(j + 1) % 4], vIntersection) == 1)
                     {
                         if (pHitInfo == NULL)
-                            return 0;
+                            return FALSE;
                         Vector vToIntersection(vIntersection.m_fX - vLocalStart.m_fX, vIntersection.m_fY - vLocalStart.m_fY, vIntersection.m_fZ - vLocalStart.m_fZ);
                         float fDistance = vToIntersection * vDirection;
                         if (fDistance < fClosest)
@@ -1083,8 +1083,8 @@ int CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
                                 REC_NUM = (AurAddDrawableSquare)(&avSquare[0].m_fX, AUR_DRAWABLE_COLOR_WHITE,
                                     "swcollisionmesh.cpp", 1202);
                             }
-                            bHit = 1;
-                            bVertexHit = 0;
+                            bHit = TRUE;
+                            bVertexHit = FALSE;
                             vClosestHit = vIntersection;
                             nHitFace = nFace;
                             nHitEdge = i;
@@ -1116,8 +1116,8 @@ int CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
                             fClosest = fDistance;
                             vClosestHit = vIntersection2;
                             nHitFace = nFace;
-                            bHit = 1;
-                            bVertexHit = 0;
+                            bHit = TRUE;
+                            bVertexHit = FALSE;
                             nHitEdge = i % 3;
                         }
                     }
@@ -1128,8 +1128,8 @@ int CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
                         if (fDistance >= 0.0f && fDistance < fClosest)
                         {
                             fClosest = fDistance;
-                            bHit = 1;
-                            bVertexHit = 0;
+                            bHit = TRUE;
+                            bVertexHit = FALSE;
                             vClosestHit = vIntersection1;
                             nHitFace = nFace;
                             nHitEdge = i % 3;
@@ -1138,7 +1138,7 @@ int CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
                     }
                 }
                 else if (nIntersections > 0)
-                    return 0;
+                    return FALSE;
             }
         }
         Vector vPerpendicular;
@@ -1161,10 +1161,10 @@ int CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
             pHitInfo->m_nFailureReason = CWalkHitInfo::FAILURE_INSIDE_TRIANGLE;
             pHitInfo->m_nIntersectionType = CWalkHitInfo::INTERSECTION_TRIANGLE;
         }
-        return 0;
+        return FALSE;
     }
-    if (pHitInfo == NULL || bHit != 1)
-        return 1;
+    if (pHitInfo == NULL || bHit != TRUE)
+        return TRUE;
     int nIndex = nHitFace * 3;
     int k = 0;
     while (k < 3)
@@ -1261,7 +1261,7 @@ int CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
                 AurRemoveDrawableSquare(REC_NUM);
             REC_NUM = (AurAddDrawableSquare)(&avSquare[0].m_fX, 0xFFF00FFF, "swcollisionmesh.cpp", 1444);
         }
-        return 0;
+        return FALSE;
     }
     else
     {
@@ -1296,7 +1296,7 @@ int CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
                     AurRemoveDrawableSquare(REC_NUM);
                 REC_NUM = (AurAddDrawableSquare)(&avSquare[0].m_fX, 0xFFF00FFF, "swcollisionmesh.cpp", 1514);
             }
-            return 0;
+            return FALSE;
         }
         DistanceBetweenLines(vRayStart, vRayEnd - vRayStart,
             vEdgeStart, vEdgeEnd - vEdgeStart, &vClosestHit, NULL);
@@ -1344,7 +1344,7 @@ int CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
             pHitInfo->SetHitInfo(CWalkHitInfo::FAILURE_BLOCKED, LocalToWorld(vAdjusted), NormalLocalToWorld(vNormal),
                 LocalToWorld(vFirst), LocalToWorld(vSecond), CWalkHitInfo::INTERSECTION_LINE, m_pFaceNormals[nHitFace]);
         }
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x0055AF60 GOG 0x0055AE20 Xbox 0x001807E0

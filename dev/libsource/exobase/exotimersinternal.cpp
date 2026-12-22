@@ -9,13 +9,13 @@ CExoTimersInternal::CExoTimersInternal()
 {
     LARGE_INTEGER nFrequency;
     m_bHighResolution = QueryPerformanceFrequency(&nFrequency);
-    if (m_bHighResolution == 1)
+    if (m_bHighResolution == TRUE)
     {
         m_nFrequency = nFrequency.QuadPart;
-        m_bLowFrequency = 0;
+        m_bLowFrequency = FALSE;
         if ((unsigned __int64)nFrequency.QuadPart / 1000000 < 200)
         {
-            m_bLowFrequency = 1;
+            m_bLowFrequency = TRUE;
             m_dMicrosecondsPerTick =
                 1.0 / ((double)nFrequency.QuadPart * 0.000001);
         }
@@ -39,11 +39,11 @@ unsigned long CExoTimersInternal::GetLowResolutionTimer()
 // PC 0x006379B0 GOG 0x006378B0 Xbox 0x0014D2E0
 unsigned __int64 CExoTimersInternal::GetHighResolutionTimer()
 {
-    if (m_bHighResolution == 1)
+    if (m_bHighResolution == TRUE)
     {
         LARGE_INTEGER nCounter;
         QueryPerformanceCounter(&nCounter);
-        if (m_bLowFrequency == 1)
+        if (m_bLowFrequency == TRUE)
         {
             return (unsigned __int64)((double)nCounter.QuadPart *
                                       m_dMicrosecondsPerTick);

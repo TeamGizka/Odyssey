@@ -37,7 +37,7 @@ public:
     };
 
     CSWGuiFeatsCharGen(CSWGuiManager* pManager, CSWCCreature* pCreature,
-                       int bLevelUp, int bBonusFeatSelection);
+                       BOOL bLevelUp, BOOL bBonusFeatSelection);
 
     CSWCCreature* m_pCreature;
 
@@ -114,7 +114,7 @@ public:
     void AddChosenFeat(unsigned short nFeat);
 
     int GetNumChosenFeats() { return m_lChosen.num; }
-    int IsNewCharacter() { return !m_bLevelUp && !m_bBonusFeatSelection; }
+    BOOL IsNewCharacter() { return !m_bLevelUp && !m_bBonusFeatSelection; }
     void RemoveChosenFeat(unsigned short nFeat);
     void OnRecommendButton();
     void OnFeatPicked(unsigned short nFeat);

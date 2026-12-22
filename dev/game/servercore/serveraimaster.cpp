@@ -25,7 +25,7 @@ int g_nServerAIUnused = 0;
 
 float g_AIModuleTime = 0;
 
-int g_bLogEventAdd = 0;
+BOOL g_bLogEventAdd = FALSE;
 
 
 const unsigned __int64 CServerAIMaster::AI_UPDATE_TIME_HI_RES = 10000;
@@ -512,7 +512,7 @@ static void LogEventAdd(unsigned long oidCaller, unsigned long oidObject,
 }
 // PC 0x004DD340 GOG 0x004DCA10 Xbox 0x00171F90
 int CServerAIMaster::OnEffectApplied(CSWSObject* pObject, CGameEffect* pEffect,
-                                     int bLoadingModule)
+                                     BOOL bLoadingModule)
 {
     return m_pEffectHandler->OnEffectApplied(pObject, pEffect, bLoadingModule);
 }
@@ -525,7 +525,7 @@ int CServerAIMaster::OnEffectRemoved(CSWSObject* pObject, CGameEffect* pEffect)
 int CServerAIMaster::OnItemPropertyApplied(CSWSItem* pItem,
                                            CSWItemProperty* pProperty,
                                            CSWSCreature* pCreature,
-                                           unsigned long nIndex, int bLoading)
+                                           unsigned long nIndex, BOOL bLoading)
 {
     return m_pItemPropertyHandler->OnItemPropertyApplied(
         pItem, pProperty, pCreature, nIndex, bLoading);
@@ -583,7 +583,7 @@ BOOL CServerAIMaster::AddEventAbsoluteTime(unsigned long nCalendarDay,
                                   unsigned long oidObject,
                                   unsigned long nEventId, void* pEventData)
 {
-    if (g_bLogEventAdd != 0)
+    if (g_bLogEventAdd != FALSE)
     {
         LogEventAdd(oidCaller, oidObject, nEventId, pEventData);
     }
@@ -745,7 +745,7 @@ BOOL CServerAIEventNode::SaveNode(CResGFF* pRes, CResStruct* pStruct)
 BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
 {
     CResStruct sEventData;
-    int bSuccess;
+    BOOL bSuccess;
 
     m_nCalendarDay = pRes->ReadFieldDWORD(pStruct, "Day", bSuccess, 0);
     m_nTimeOfDay = pRes->ReadFieldDWORD(pStruct, "Time", bSuccess, 0);
@@ -1256,8 +1256,8 @@ void CServerAIMaster::UpdateState()
         unsigned __int64 nStart =
             g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
         unsigned __int64 nNow = nStart;
-        int bFirst = 1;
-        int bIdle = 0;
+        BOOL bFirst = TRUE;
+        BOOL bIdle = FALSE;
 
         do
         {
@@ -1349,7 +1349,7 @@ void CServerAIMaster::UpdateState()
             {
                 CSWSObject* pObject = m_aAILists[nLevel].GetNextObject();
 
-                if (bFirst == 1)
+                if (bFirst == TRUE)
                 {
                     pFirst = pObject;
                 }
@@ -1365,16 +1365,16 @@ void CServerAIMaster::UpdateState()
                 m_nLastEvent[4] = 0;
                 m_nLastEvent[5] = -1;
 
-                if (pObject != NULL && (pObject != pFirst || bFirst == 1))
+                if (pObject != NULL && (pObject != pFirst || bFirst == TRUE))
                 {
                     pObject->AIUpdate();
                 }
                 else
                 {
-                    bIdle = 1;
+                    bIdle = TRUE;
                 }
 
-                bFirst = 0;
+                bFirst = FALSE;
 
                 unsigned long nElapsed =
                     g_pExoBase->m_pExoTimers->GetHighResolutionTimer() -
@@ -1390,7 +1390,7 @@ void CServerAIMaster::UpdateState()
                 nNow = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
             }
         } while (EventPending(nCurrentDay, nCurrentTime) == FALSE &&
-                 bIdle == 0 && nNow - nStart <= nSlice);
+                 bIdle == FALSE && nNow - nStart <= nSlice);
 
         if (nNow - nStart < nSlice)
         {

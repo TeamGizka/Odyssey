@@ -53,7 +53,7 @@ void CSWGuiInGameAbilities::CreatePowerList()
 }
 
 // PC 0x007365F0 GOG 0x00736310 Xbox 0x000F3060
-void CSWGuiInGameAbilities::UpdateDescriptionListBox(int bShow)
+void CSWGuiInGameAbilities::UpdateDescriptionListBox(BOOL bShow)
 {
 #ifdef _XBOX
     CSWGuiListBox* pListBox = &m_lbDescription;
@@ -66,7 +66,7 @@ void CSWGuiInGameAbilities::UpdateDescriptionListBox(int bShow)
     pListBox->ClearItems();
 
     CSWGuiExtent cExtent = m_lblDescription.m_cExtent;
-    if (bShow != 0)
+    if (bShow != FALSE)
     {
         cExtent.m_nHeight = m_lblDescription.m_cText.GetIdealHeight();
     }

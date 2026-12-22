@@ -102,7 +102,7 @@ public:
         CSWGuiHandler m_pHandler;
         char m_nCharacter;
     };
-    int m_bBuying;
+    BOOL m_bBuying;
     CExoArrayList<ItemListEntry> m_lInventoryItems;
     CExoArrayList<ItemListEntry> m_lStoreItems;
     CSWGuiStoreItemEntry m_aItemRows[NUM_ITEM_ROWS];

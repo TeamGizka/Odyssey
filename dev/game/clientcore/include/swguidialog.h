@@ -28,11 +28,11 @@ public:
     CSWGuiDialog(CSWGuiManager* pManager);
 
     virtual void HandleInputEvent(int nEvent, int nState);
-    virtual int SelectReply(int nReply);
+    virtual BOOL SelectReply(int nReply);
     virtual void Reset();
     virtual void SetReplies(int nCount, CExoString* pReplies,
                             unsigned long* pReplyIndices, int nStartIndex,
-                            int bShowReplies);
+                            BOOL bShowReplies);
     virtual unsigned long SetOwner(unsigned long nOwner)  // PC 0x0070E380 GOG 0x0070E110 Xbox 0x000E8A60
     {
         m_nOwner = nOwner;
@@ -90,7 +90,7 @@ public:
     virtual void SetExtent(const CSWGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
 
-    int IsFadeDone();
+    BOOL IsFadeDone();
     int GetLetterboxChangeHeight(const float& fElapsed);
     int GetLetterboxChangeTop(const float& fElapsed);
     void SetExtentSpecial(CSWGuiExtent cExtent);
@@ -98,18 +98,18 @@ public:
     void SetBottom();
     CSWGuiManager* SetMiddle();
     void ResetFade();
-    void SetFade(int bFadeIn, float fDelay, float fLength,
+    void SetFade(BOOL bFadeIn, float fDelay, float fLength,
                  const Vector& vColor);
 
     CSWGuiZeroExtent m_cTarget;
     CSWGuiZeroExtent m_cStart;
     int m_nPosition;
-    int m_bDone;
+    BOOL m_bDone;
     CExoString m_sFadeText;
     float m_fFadeDelay;
     float m_fFadeLength;
     float m_fFadeTime;
-    int m_bFadeIn;
+    BOOL m_bFadeIn;
 };
 
 class CSWGuiDialogTop : public CSWGuiPanel
@@ -134,7 +134,7 @@ public:
     virtual void Reset();
     virtual void SetReplies(int nCount, CExoString* pReplies,
                             unsigned long* pReplyIndices, int nStartIndex,
-                            int bShowReplies);
+                            BOOL bShowReplies);
     virtual void ShowDialogMessage();
 
     CSWGuiDialogTop* m_pTop;
@@ -167,7 +167,7 @@ public:
     virtual void OnPanelRemoved();
     virtual void SetReplies(int nCount, CExoString* pReplies,
                             unsigned long* pReplyIndices, int nStartIndex,
-                            int bShowReplies);
+                            BOOL bShowReplies);
     virtual void SetDialogMessage(const CExoString& sMessage);
     SWGUI_PCVIRTUAL CExoString GetFullScreenBG();
 
@@ -190,7 +190,7 @@ class CSWGuiDialogComputerCamera : public CSWGuiDialog
 public:
     CSWGuiDialogComputerCamera(CSWGuiManager* pManager);
     virtual ~CSWGuiDialogComputerCamera();
-    void SetLiveFeedMessageVisible(int bVisible);
+    void SetLiveFeedMessageVisible(BOOL bVisible);
 
     CSWGuiLabel m_lblCameraTitle;
     CSWGuiBlackenedLabel m_lblReturn;

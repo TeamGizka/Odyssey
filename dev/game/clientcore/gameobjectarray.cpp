@@ -43,7 +43,7 @@ CGameObject::CGameObject(unsigned char nObjectType, unsigned long oidSelf)
     m_nObjectType = nObjectType;
 }
 // PC 0x004E98F0 GOG 0x00503720 Xbox 0x0005F9E0
-CGameObjectArray::CGameObjectArray(int bExternal)
+CGameObjectArray::CGameObjectArray(BOOL bExternal)
 {
     m_bExternal = bExternal;
 
@@ -276,7 +276,7 @@ unsigned char CGameObjectArray::AddCharacterObjectAtPos(unsigned long oidObject,
 // PC 0x004E9B60 GOG 0x00503990 Xbox 0x0005FC50
 unsigned char CGameObjectArray::AddExternalObject(unsigned long& oidObject,
                                                   CGameObject* pObject,
-                                                  int bAscending)
+                                                  BOOL bAscending)
 {
     if (pObject == NULL)
     {
@@ -359,7 +359,7 @@ unsigned char CGameObjectArray::AddExternalObject(unsigned long& oidObject,
 // PC 0x004E9C50 GOG 0x00503A80 Xbox 0x0005FD40
 unsigned char CGameObjectArray::AddInternalObject(unsigned long& oidObject,
                                                   CGameObject* pObject,
-                                                  int bDescending)
+                                                  BOOL bDescending)
 {
     if (pObject == NULL)
     {
@@ -499,10 +499,10 @@ unsigned char CGameObjectArray::Delete(unsigned long oidObject)
 // Dead code: not in the PC executable
 CResPWK::CResPWK()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nPWKSize = 0;
     m_pPWKData = 0;
-    m_bAllocPrefix = 1;
+    m_bAllocPrefix = TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -523,38 +523,38 @@ unsigned long CResPWK::GetPWKSize()
 }
 
 // Dead code: not in the PC executable
-int CResPWK::IsLoaded()
+BOOL CResPWK::IsLoaded()
 {
     return m_bServiced;
 }
 
 // Dead code: not in the PC executable
-int CResPWK::OnResourceFreed()  // Xbox 0x00331990
+BOOL CResPWK::OnResourceFreed()  // Xbox 0x00331990
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nPWKSize = 0;
     m_pPWKData = 0;
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
-int CResPWK::OnResourceServiced()  // Xbox 0x00161470
+BOOL CResPWK::OnResourceServiced()  // Xbox 0x00161470
 {
     unsigned char* pData;
 
     pData = (unsigned char*)m_pResource;
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nPWKSize = m_nSize;
     m_pPWKData = pData;
-    m_bServiced = 1;
-    return 1;
+    m_bServiced = TRUE;
+    return TRUE;
 }

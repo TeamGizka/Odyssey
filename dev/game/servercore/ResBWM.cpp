@@ -4,7 +4,7 @@
 // PC 0x006160B0 GOG 0x00616090 Xbox 0x002659A0
 CResBWM::CResBWM()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
 }
 // PC 0x006160D0 GOG 0x006160B0
 CResBWM::~CResBWM()
@@ -28,7 +28,7 @@ int CResBWM::OnResourceServiced()
     {
         return nResult;
     }
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
         return 1;
     }
@@ -39,20 +39,20 @@ int CResBWM::OnResourceServiced()
     {
         m_pBWMHeader = NULL;
     }
-    m_bServiced = 1;
+    m_bServiced = TRUE;
     return 1;
 }
 // PC 0x00784760 GOG 0x00784610 Xbox 0x002659C0
-int CResBWM::OnResourceFreed()
+BOOL CResBWM::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nBWMSize = 0;
     m_pBWMData = 0;
     m_pBWMHeader = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x00616130 GOG 0x00616110 Xbox 0x00265A30
-int CResBWM::IsBinary()
+BOOL CResBWM::IsBinary()
 {
     return strncmp((const char*)m_pBWMData, "BWM V1.0", 8) == 0;
 }

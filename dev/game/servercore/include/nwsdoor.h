@@ -60,7 +60,7 @@ public:
 
     CSWSDoor(unsigned long oidSelf);
 
-    void SetLocked(int bLocked) { m_bLocked = bLocked; }
+    void SetLocked(BOOL bLocked) { m_bLocked = bLocked; }
 
     int GetFactionId() { return m_nFactionId; }
     unsigned char GetOpenLockDC();
@@ -72,11 +72,11 @@ public:
     void SetFlagged(unsigned char bFlagged) { m_bTrapFlagged = bFlagged; }
     unsigned char GetFlagged() { return m_bTrapFlagged; }
 
-    int GetTrapped() { return m_bTrapFlag; }
+    BOOL GetTrapped() { return m_bTrapFlag; }
     static const unsigned long STRREF_BLAST_FAILURE = 128533;
     static const unsigned long STRREF_BLAST_SUCCESS = 128534;
     static const unsigned long STRREF_BLAST_FEEDBACK = 128535;
-    int GetDisarmable() { return m_bTrapDisarmable; }
+    BOOL GetDisarmable() { return m_bTrapDisarmable; }
     CExoArrayList<unsigned long>* GetCreatureList() { return &m_lstTrapDetectedBy; }
     CExoLocString& GetTransitionDestination()
     {
@@ -103,7 +103,7 @@ public:
     {
         return &m_locName;
     }
-    virtual int GetDead();
+    virtual BOOL GetDead();
     virtual void DoDamage(int nDamage);
 
     CExoString m_asScripts[NUM_SCRIPTS];
@@ -119,8 +119,8 @@ public:
     unsigned char m_nCloseLockDC;
     char m_nSecretDoorDC;
     unsigned char m_nHardness;
-    int m_bLocked;
-    int m_bLockable;
+    BOOL m_bLocked;
+    BOOL m_bLockable;
     unsigned char m_nOpenLockDiff;
     char m_nOpenLockDiffMod;
     int m_nOwnerDemolitionsSkill;
@@ -129,22 +129,22 @@ public:
     char m_nOpenState;
     char m_nTargetOpenState;
     CExoString m_sKeyName;
-    int m_bKeyRequired;
+    BOOL m_bKeyRequired;
 
     CExoArrayList<unsigned long> m_lstTrapDetectedBy;
-    int m_bTrapFlag;
+    BOOL m_bTrapFlag;
 
     unsigned char m_nDisarmDC;
     unsigned char m_nTrapDetectDC;
 
-    int m_bAutoRemoveKey;
+    BOOL m_bAutoRemoveKey;
 
-    int m_bTrapFlagged;
+    BOOL m_bTrapFlagged;
     unsigned char m_nTrapType;
-    int m_bTrapDisarmable;
-    int m_bTrapDetectable;
-    int m_bTrapOneShot;
-    int m_bAnimatable;
+    BOOL m_bTrapDisarmable;
+    BOOL m_bTrapDetectable;
+    BOOL m_bTrapOneShot;
+    BOOL m_bAnimatable;
     int m_nLastUpdateSeconds;
     int m_nLastUpdateMilliseconds;
     unsigned long m_oidLastLockedBy;
@@ -169,33 +169,33 @@ public:
     CExoLocString m_locDescription;
     short m_nLoadScreenId;
     Quaternion m_qOrientation;
-    int m_bStatic;
+    BOOL m_bStatic;
 
-    int m_bPreciseUse;
+    BOOL m_bPreciseUse;
     CExoLocString m_locTransitionDestination;
     CSWSTrigger* m_pTrapTrigger;
 
     int GetMeshOutline(Vector, Vector, Vector&, Vector&, Vector&, Vector&);
-    int SaveDoor(CResGFF*, CResStruct*);
-    int GetIsLinked();
+    BOOL SaveDoor(CResGFF*, CResStruct*);
+    BOOL GetIsLinked();
     unsigned short GetLoadScreenID();
-    int NoNonWalkPolysInDoor(Vector const&, Vector const&, float const&,
-                             float const&, float const&, CWalkHitInfo*);
+    BOOL NoNonWalkPolysInDoor(Vector const&, Vector const&, float const&,
+                              float const&, float const&, CWalkHitInfo*);
     Vector GetActionPoint(int, unsigned char);
-    Vector GetNearestActionPoint(const Vector& vPosition, int bClosed);
+    Vector GetNearestActionPoint(const Vector& vPosition, BOOL bClosed);
     CSWSObject* GetLinkedObject();
     void SetOpenState(unsigned char, int);
     void MoveToNextOpenState();
     void SetOrientation(Quaternion);
     int InDoor(Vector);
-    int GetMeshBoundingBox(Vector, Vector, Vector&, Vector&);
+    BOOL GetMeshBoundingBox(Vector, Vector, Vector&, Vector&);
     int OpenDoor(unsigned long);
     void PostProcess();
-    int LoadDoor(CResGFF*, CResStruct*, int);
+    BOOL LoadDoor(CResGFF*, CResStruct*, BOOL);
     int LoadFromTemplate(CResRef const&);
     void RemoveFromArea();
-    void AddToArea(CSWSArea*, float, float, float, int);
-    int LoadDoorExternal(CResGFF*, CResStruct*, int);
+    void AddToArea(CSWSArea*, float, float, float, BOOL);
+    int LoadDoorExternal(CResGFF*, CResStruct*, BOOL);
 };
 
 #endif

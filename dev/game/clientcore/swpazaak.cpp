@@ -76,7 +76,7 @@ void CPazaakPlayer::AddGameCard(CPazaakCard cCard)
     }
     if (nSlot >= 8 || GetTotal() == 20)
     {
-        m_bStanding = 1;
+        m_bStanding = TRUE;
     }
 }
 // PC 0x00754B00 GOG 0x00754910 Xbox 0x00127980
@@ -86,17 +86,17 @@ void CSWPazaak::ClearGameBoard()
     {
         CPazaakCard cPlayerCard;
         cPlayerCard.m_nType = -1;
-        cPlayerCard.m_bFlipped = 0;
+        cPlayerCard.m_bFlipped = FALSE;
         cPlayerCard.m_nValue = 0;
         m_cPlayer.m_aBoard[i] = cPlayerCard;
         CPazaakCard cOpponentCard;
         cOpponentCard.m_nType = -1;
-        cOpponentCard.m_bFlipped = 0;
+        cOpponentCard.m_bFlipped = FALSE;
         cOpponentCard.m_nValue = 0;
         m_cOpponent.m_aBoard[i] = cOpponentCard;
     }
-    m_cPlayer.m_bStanding = 0;
-    m_cOpponent.m_bStanding = 0;
+    m_cPlayer.m_bStanding = FALSE;
+    m_cOpponent.m_bStanding = FALSE;
 }
 // PC 0x00754C40 GOG 0x00754A50 Xbox 0x00127AC0
 void CSWPazaak::ShuffleDeck()
@@ -133,7 +133,7 @@ CPazaakCard CSWPazaak::DrawCard()
     return m_aDeck[m_nDeckIndex--];
 }
 // PC 0x00754D80 GOG 0x00754B90 Xbox 0x00127C00
-int CSWPazaak::CanUsePlayerSidedeckCard(int nIndex)
+BOOL CSWPazaak::CanUsePlayerSidedeckCard(int nIndex)
 {
     return m_cPlayer.m_aSideDeck[nIndex].m_nType >= 0;
 }
@@ -189,15 +189,15 @@ int CSWPazaak::FindPotentialDoubleTotal(CPazaakPlayer& cPlayer, int nCard)
 }
 // PC 0x00755080 GOG 0x00754E90 Xbox 0x001280F0
 int CSWPazaak::FindPotentialChangeTotal(CPazaakPlayer& cPlayer, int nCard,
-                                        int& bFlipped, int bLowest)
+                                        int& bFlipped, BOOL bLowest)
 {
     int nTotal = cPlayer.GetTotal();
     int nNew;
 
-    if (bLowest == 0)
+    if (bLowest == FALSE)
     {
         cPlayer.m_aSideDeck[nCard].m_nValue = 2;
-        cPlayer.m_aSideDeck[nCard].m_bFlipped = 0;
+        cPlayer.m_aSideDeck[nCard].m_bFlipped = FALSE;
         nNew = nTotal + cPlayer.m_aSideDeck[nCard].GetCardValue();
         if (nNew > 20)
         {
@@ -205,7 +205,7 @@ int CSWPazaak::FindPotentialChangeTotal(CPazaakPlayer& cPlayer, int nCard,
             nNew = nTotal + cPlayer.m_aSideDeck[nCard].GetCardValue();
             if (nNew > 20)
             {
-                cPlayer.m_aSideDeck[nCard].m_bFlipped = 1;
+                cPlayer.m_aSideDeck[nCard].m_bFlipped = TRUE;
                 bFlipped = 1;
                 nNew = nTotal + cPlayer.m_aSideDeck[nCard].GetCardValue();
                 if (nNew > 20)
@@ -219,7 +219,7 @@ int CSWPazaak::FindPotentialChangeTotal(CPazaakPlayer& cPlayer, int nCard,
     else
     {
         cPlayer.m_aSideDeck[nCard].m_nValue = 2;
-        cPlayer.m_aSideDeck[nCard].m_bFlipped = 1;
+        cPlayer.m_aSideDeck[nCard].m_bFlipped = TRUE;
         bFlipped = 1;
         nNew = nTotal + cPlayer.m_aSideDeck[nCard].GetCardValue();
     }
@@ -273,7 +273,7 @@ void CSWPazaak::LoadInitialSideDeck(int nSideDeck, CPazaakCard* pCards)
         }
         CPazaakCard cCard;
         cCard.m_nType = nType;
-        cCard.m_bFlipped = 0;
+        cCard.m_bFlipped = FALSE;
         *pCards = cCard;
         nCard++;
         pCards++;
@@ -282,16 +282,16 @@ void CSWPazaak::LoadInitialSideDeck(int nSideDeck, CPazaakCard* pCards)
     c2DA.Unload2DArray();
 }
 // PC 0x00755320 GOG 0x00755130 Xbox 0x00128360
-int CPazaakPlayer::UsedTieBreaker()
+BOOL CPazaakPlayer::UsedTieBreaker()
 {
     for (int i = 0; i < 9; i++)
     {
         if (m_aBoard[i].m_nType == CPazaakCard::CARD_TYPE_TIEBREAKER)
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00755340 GOG 0x00755150 Xbox 0x00128380
 void CPazaakPlayer::FlipPositiveNegative(int nLowValue, int nHighValue)
@@ -334,13 +334,13 @@ int CPazaakPlayer::GetNumCardsPlayed()
 // PC 0x007553D0 GOG 0x007551E0 Xbox 0x00128410
 CPazaakPlayer::CPazaakPlayer()
 {
-    m_bStanding = 0;
+    m_bStanding = FALSE;
     m_nWins = 0;
     for (int i = 0; i < 4; i++)
     {
         CPazaakCard cEmpty;
         cEmpty.m_nType = -1;
-        cEmpty.m_bFlipped = 0;
+        cEmpty.m_bFlipped = FALSE;
         cEmpty.m_nValue = 0;
         m_aSideDeck[i] = cEmpty;
     }
@@ -348,7 +348,7 @@ CPazaakPlayer::CPazaakPlayer()
     {
         CPazaakCard cEmpty;
         cEmpty.m_nType = -1;
-        cEmpty.m_bFlipped = 0;
+        cEmpty.m_bFlipped = FALSE;
         cEmpty.m_nValue = 0;
         m_aBoard[j] = cEmpty;
     }
@@ -362,11 +362,11 @@ CSWPazaak::CSWPazaak()
     m_nAIState = AISTATE_DRAW;
 }
 // PC 0x00755520 GOG 0x00755330 Xbox 0x001285B0
-int CSWPazaak::UsePlayerSidedeckCard(int nIndex)
+BOOL CSWPazaak::UsePlayerSidedeckCard(int nIndex)
 {
     if (m_cPlayer.m_aSideDeck[nIndex].m_nType < 0)
     {
-        return 0;
+        return FALSE;
     }
     if (m_cPlayer.m_aSideDeck[nIndex].m_nType == CPazaakCard::CARD_TYPE_FLIP_2_4)
     {
@@ -379,10 +379,10 @@ int CSWPazaak::UsePlayerSidedeckCard(int nIndex)
     m_cPlayer.AddGameCard(m_cPlayer.m_aSideDeck[nIndex]);
     CPazaakCard cEmpty;
     cEmpty.m_nType = -1;
-    cEmpty.m_bFlipped = 0;
+    cEmpty.m_bFlipped = FALSE;
     cEmpty.m_nValue = 0;
     m_cPlayer.m_aSideDeck[nIndex] = cEmpty;
-    return 1;
+    return TRUE;
 }
 // PC 0x00755590 GOG 0x007553A0 Xbox 0x00128620
 int CSWPazaak::DetermineWinner()
@@ -392,10 +392,10 @@ int CSWPazaak::DetermineWinner()
 
     if (nPlayerTotal > 20 || nOpponentTotal > 20)
     {
-        m_cPlayer.m_bStanding = 1;
-        m_cOpponent.m_bStanding = 1;
+        m_cPlayer.m_bStanding = TRUE;
+        m_cOpponent.m_bStanding = TRUE;
     }
-    if (!(m_cPlayer.m_bStanding == 0 || m_cOpponent.m_bStanding == 0))
+    if (!(m_cPlayer.m_bStanding == FALSE || m_cOpponent.m_bStanding == FALSE))
     {
         if (nPlayerTotal > 20)
         {
@@ -426,8 +426,8 @@ int CSWPazaak::DetermineWinner()
         {
             return 2;
         }
-        int bPlayerTiebreaker = m_cPlayer.UsedTieBreaker();
-        int bOpponentTiebreaker = m_cOpponent.UsedTieBreaker();
+        BOOL bPlayerTiebreaker = m_cPlayer.UsedTieBreaker();
+        BOOL bOpponentTiebreaker = m_cOpponent.UsedTieBreaker();
         if (bPlayerTiebreaker && !bOpponentTiebreaker)
         {
             return 1;
@@ -442,9 +442,9 @@ int CSWPazaak::DetermineWinner()
 }
 // PC 0x00755710 GOG 0x00755520 Xbox 0x001287A0
 int CSWPazaak::FindPotentialSidecardTotal(CPazaakPlayer& cPlayer, int* pnCard,
-                                          int bLowest)
+                                          BOOL bLowest)
 {
-    int bFlipped = 0;
+    int bFlipped = FALSE;
     int nTotal = cPlayer.GetTotal();
     int nBest = nTotal;
     if (nBest > 20)
@@ -453,7 +453,7 @@ int CSWPazaak::FindPotentialSidecardTotal(CPazaakPlayer& cPlayer, int* pnCard,
     }
     int nBestCard = -1;
     int nBestFlipped = 0;
-    int bBestFlippable = 0;
+    BOOL bBestFlippable = FALSE;
 
     for (int nCard = 0; nCard < 4; nCard++)
     {
@@ -461,7 +461,7 @@ int CSWPazaak::FindPotentialSidecardTotal(CPazaakPlayer& cPlayer, int* pnCard,
         {
             int nNew;
             int nType = cPlayer.m_aSideDeck[nCard].m_nType;
-            bFlipped = 0;
+            bFlipped = FALSE;
             if (nType == CPazaakCard::CARD_TYPE_DOUBLE)
             {
                 nNew = FindPotentialDoubleTotal(cPlayer, nCard);
@@ -498,9 +498,9 @@ int CSWPazaak::FindPotentialSidecardTotal(CPazaakPlayer& cPlayer, int* pnCard,
             {
                 nNew = -1000000;
             }
-            if ((bLowest == 0 && nNew > nBest) ||
-                (bLowest != 0 && (nNew < nBest || nBest == -1000000) && nNew > -1000000) ||
-                (nNew == nBest && bBestFlippable != 0))
+            if ((bLowest == FALSE && nNew > nBest) ||
+                (bLowest != FALSE && (nNew < nBest || nBest == -1000000) && nNew > -1000000) ||
+                (nNew == nBest && bBestFlippable != FALSE))
             {
                 nBest = nNew;
                 nBestCard = nCard;
@@ -533,7 +533,7 @@ CSWPazaak::EAIState CSWPazaak::PlayAITurn(CPazaakPlayer& cSelf,
     if (nOpponentTotal > 20)
     {
         nOpponentTotal = -1000000;
-        cOpponent.m_bStanding = 1;
+        cOpponent.m_bStanding = TRUE;
     }
     switch (eState)
     {
@@ -541,7 +541,7 @@ CSWPazaak::EAIState CSWPazaak::PlayAITurn(CPazaakPlayer& cSelf,
     case AISTATE_END_TURN:
         return AISTATE_DRAW;
     case AISTATE_DRAW:
-        if (cSelf.m_bStanding != 0)
+        if (cSelf.m_bStanding != FALSE)
         {
             return AISTATE_DRAW;
         }
@@ -550,18 +550,18 @@ CSWPazaak::EAIState CSWPazaak::PlayAITurn(CPazaakPlayer& cSelf,
     case AISTATE_PLAY_CARD:
     {
         int nCard;
-        int bOpponentBehind;
+        BOOL bOpponentBehind;
         int nSelfTotal = cSelf.GetTotal();
-        bOpponentBehind = 1;
+        bOpponentBehind = TRUE;
         if (cOpponent.m_nWins + 1 >= 3)
         {
-            bOpponentBehind = 0;
+            bOpponentBehind = FALSE;
         }
-        if (cOpponent.m_bStanding != 0 &&
+        if (cOpponent.m_bStanding != FALSE &&
             ((nSelfTotal > nOpponentTotal && nSelfTotal <= 20) ||
              cSelf.GetNumCardsPlayed() >= 9))
         {
-            cSelf.m_bStanding = 1;
+            cSelf.m_bStanding = TRUE;
             return AISTATE_STAND;
         }
         int nLowest = FindPotentialSidecardTotal(cSelf, &nCard, 1);
@@ -583,7 +583,7 @@ CSWPazaak::EAIState CSWPazaak::PlayAITurn(CPazaakPlayer& cSelf,
             cSelf.AddGameCard(cSelf.m_aSideDeck[nCard]);
             CPazaakCard cEmpty;
             cEmpty.m_nType = -1;
-            cEmpty.m_bFlipped = 0;
+            cEmpty.m_bFlipped = FALSE;
             cEmpty.m_nValue = 0;
             cSelf.m_aSideDeck[nCard] = cEmpty;
             return AISTATE_DECIDE;
@@ -608,7 +608,7 @@ CSWPazaak::EAIState CSWPazaak::PlayAITurn(CPazaakPlayer& cSelf,
                 cSelf.AddGameCard(cSelf.m_aSideDeck[nCard]);
                 CPazaakCard cEmpty;
                 cEmpty.m_nType = -1;
-                cEmpty.m_bFlipped = 0;
+                cEmpty.m_bFlipped = FALSE;
                 cEmpty.m_nValue = 0;
                 cSelf.m_aSideDeck[nCard] = cEmpty;
                 return AISTATE_DECIDE;
@@ -623,18 +623,18 @@ CSWPazaak::EAIState CSWPazaak::PlayAITurn(CPazaakPlayer& cSelf,
         {
             nSelfTotal = -1000000;
         }
-        if (cOpponent.m_bStanding != 0 && nSelfTotal < nOpponentTotal)
+        if (cOpponent.m_bStanding != FALSE && nSelfTotal < nOpponentTotal)
         {
             return AISTATE_END_TURN;
         }
         if (nSelfTotal >= 18)
         {
-            cSelf.m_bStanding = 1;
+            cSelf.m_bStanding = TRUE;
             return AISTATE_STAND;
         }
         if (FindPotentialSidecardTotal(cSelf, &nCard, 1) >= 16)
         {
-            cSelf.m_bStanding = 1;
+            cSelf.m_bStanding = TRUE;
             return AISTATE_STAND;
         }
         return AISTATE_END_TURN;

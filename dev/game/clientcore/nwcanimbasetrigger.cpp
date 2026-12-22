@@ -18,7 +18,7 @@ CSWCAnimBaseTrigger::~CSWCAnimBaseTrigger()
     CSWCAnimBase::UnloadModel();
 }
 // PC 0x00756CE0 GOG 0x00756AF0 Xbox 0x00132150
-int CSWCAnimBaseTrigger::LoadModel(const CResRef& sResRef, unsigned char nType)
+BOOL CSWCAnimBaseTrigger::LoadModel(const CResRef& sResRef, unsigned char nType)
 {
     Gob* pModel;
     char szModel[20];
@@ -28,12 +28,12 @@ int CSWCAnimBaseTrigger::LoadModel(const CResRef& sResRef, unsigned char nType)
     m_pModel = pModel;
     if (pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     m_resLoadedModel = sResRef;
-    m_bPaletteReplaced = 0;
-    return 1;
+    m_bPaletteReplaced = FALSE;
+    return TRUE;
 }
 // PC 0x00756D50 GOG 0x00756B80 Xbox 0x00132200
 CExoString CSWCAnimBaseTrigger::GetAnimationName(unsigned short nAnimation)

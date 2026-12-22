@@ -163,7 +163,7 @@ static inline unsigned __int64 GetHighResolutionTimer()
 
 CServerExoAppInternal* CServerExoAppInternal::s_pServerExoAppInternal;
 
-int g_bSavePlayerBIC = 0;
+BOOL g_bSavePlayerBIC = FALSE;
 
 int RenderValidatePath = 0;
 int OverrideRenderValidatePath = 0;
@@ -360,7 +360,7 @@ CExoString CServerExoAppInternal::GetModuleName()
     return CExoString();
 }
 // PC 0x004EA300 GOG 0x004EB6B0 Xbox 0x00254DE0
-int CServerExoAppInternal::SendCharacterQuery(CSWSPlayer* pPlayer)
+BOOL CServerExoAppInternal::SendCharacterQuery(CSWSPlayer* pPlayer)
 {
     unsigned char nClassCount;
     int nClasses[2];
@@ -373,23 +373,23 @@ int CServerExoAppInternal::SendCharacterQuery(CSWSPlayer* pPlayer)
                                     nExperience);
     pMessage->SendServerToPlayerLogin_CharacterQuery(
         pPlayer, nClassCount, nClasses, nClassLevels, nExperience);
-    return 1;
+    return TRUE;
 }
 // PC 0x004EA360 GOG 0x004E9C60 Xbox 0x00253310
 int CServerExoAppInternal::HandleMessage(unsigned long nPlayerId,
                                          unsigned char* pMessage,
-                                         unsigned long nSize, int bGuaranteed)
+                                         unsigned long nSize, BOOL bGuaranteed)
 {
-    if (bGuaranteed == 0)
+    if (bGuaranteed == FALSE)
     {
         if (*pMessage == 's' &&
-            m_pNetLayer->GetPlayerInfo(nPlayerId)->m_bAuthorized == 1)
+            m_pNetLayer->GetPlayerInfo(nPlayerId)->m_bAuthorized == TRUE)
         {
             m_pSWSMessage->HandleServerAdminToServerMessage(nPlayerId, pMessage,
                                                             nSize);
         }
         if (*pMessage == 'p' &&
-            m_pNetLayer->GetPlayerInfo(nPlayerId)->m_bPlayer == 1)
+            m_pNetLayer->GetPlayerInfo(nPlayerId)->m_bPlayer == TRUE)
         {
             m_pSWSMessage->HandlePlayerToServerMessage(nPlayerId, pMessage,
                                                        nSize);
@@ -399,15 +399,15 @@ int CServerExoAppInternal::HandleMessage(unsigned long nPlayerId,
     return 0;
 }
 // PC 0x004EA3E0 GOG 0x004E9CE0 Xbox 0x00253390
-int CServerExoAppInternal::Initialize()
+BOOL CServerExoAppInternal::Initialize()
 {
     CResRef cResRef("globalcat");
 
     m_globalVariableTable.ReadCatalogue(cResRef);
-    return 1;
+    return TRUE;
 }
 // PC 0x004EA410 GOG 0x004E9D10 Xbox 0x002533C0
-int CServerExoAppInternal::CopyModuleToCurrentGame(
+BOOL CServerExoAppInternal::CopyModuleToCurrentGame(
     const CExoString& sSource, const CExoString& sDestination,
     unsigned short nFlags)
 {
@@ -416,7 +416,7 @@ int CServerExoAppInternal::CopyModuleToCurrentGame(
     if (nResult == 0)
     {
         GetLastError();
-        return 0;
+        return FALSE;
     }
 
     if ((GetFileAttributes(sDestination.CStr()) &
@@ -424,7 +424,7 @@ int CServerExoAppInternal::CopyModuleToCurrentGame(
     {
         SetFileAttributes(sDestination.CStr(), FILE_ATTRIBUTE_NORMAL);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004EA470 GOG 0x004EB710 Xbox 0x00254F20
 int UpdateLoadScreen(int nCurrent, int nTotal, int nBase, int nRange)
@@ -457,8 +457,8 @@ void CServerExoAppInternal::InitiateModuleForPlayer(void* pData)  // PC 0x004EA4
     {
         pCreature = pPlayer->GetGameObject()->AsSWSCreature();
     }
-    int bModuleCharacterLoaded = pPlayer->m_bModuleCharacterLoaded;
-    int bPlayerIsNewToModule = (bModuleCharacterLoaded == 0);
+    BOOL bModuleCharacterLoaded = pPlayer->m_bModuleCharacterLoaded;
+    BOOL bPlayerIsNewToModule = (bModuleCharacterLoaded == FALSE);
     if (bPlayerIsNewToModule)
     {
         Vector vOrientation;
@@ -468,7 +468,7 @@ void CServerExoAppInternal::InitiateModuleForPlayer(void* pData)  // PC 0x004EA4
             Vector(GetModule()->m_pEntryInfo->m_fEntryX,
                    GetModule()->m_pEntryInfo->m_fEntryY,
                    GetModule()->m_pEntryInfo->m_fEntryZ);
-        pCreature->m_bWorkRemainingCompleteSent = 0;
+        pCreature->m_bWorkRemainingCompleteSent = FALSE;
         vOrientation.m_fX = GetModule()->m_pEntryInfo->m_fEntryDirX;
         vOrientation.m_fY = GetModule()->m_pEntryInfo->m_fEntryDirY;
         vOrientation.m_fZ = 0.0f;
@@ -481,7 +481,7 @@ void CServerExoAppInternal::InitiateModuleForPlayer(void* pData)  // PC 0x004EA4
         {
             pCreature->m_oidDisappearTarget = pArea->GetId();
             pCreature->m_vDisappearPosition = pCreature->m_vPosition;
-            pCreature->m_bWorkRemainingCompleteSent = 0;
+            pCreature->m_bWorkRemainingCompleteSent = FALSE;
         }
         else
         {
@@ -557,7 +557,7 @@ void CServerExoAppInternal::MovePlayerToArea(void* pData)
         }
         pCreature->UpdateVisibleList(0);
         m_partyTable.PositionParty();
-        m_bLoadFromSaveGame = 0;
+        m_bLoadFromSaveGame = FALSE;
     }
 }
 
@@ -650,9 +650,9 @@ CSWSPlayer* CServerExoAppInternal::GetClientObjectByPlayerId(
     return NULL;
 }
 #ifndef _XBOX
-int CServerExoAppInternal::SaveGame(unsigned long nSlot,  // PC 0x004EC6E0 GOG 0x004EE1B0
-                                    const CExoString& sName,
-                                    CSWSPlayer* pPlayer, int bAutoSave)
+BOOL CServerExoAppInternal::SaveGame(unsigned long nSlot,  // PC 0x004EC6E0 GOG 0x004EE1B0
+                                     const CExoString& sName,
+                                     CSWSPlayer* pPlayer, BOOL bAutoSave)
 {
     CExoString sDirectory;
     CExoString sSaveFile;
@@ -673,14 +673,14 @@ int CServerExoAppInternal::SaveGame(unsigned long nSlot,  // PC 0x004EC6E0 GOG 0
             pMessage->SendServerToPlayerSaveLoad_Status(
                 pPlayer, CSWSMessage::SAVELOAD_STATUS_SAVE_FAILED,
                 CSWSMessage::SAVELOAD_FAILURE_DISK_SPACE);
-            return 0;
+            return FALSE;
         }
     }
 
     if (g_pExoResMan->CreateDirectory2(sDirectory) == 0 &&
         g_pExoResMan->CleanDirectory(sDirectory, 0, 0) == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     sSaveFile = sDirectory + "\\" + "SAVEGAME";
@@ -719,12 +719,12 @@ int CServerExoAppInternal::SaveGame(unsigned long nSlot,  // PC 0x004EC6E0 GOG 0
         UpdateScreen(1.0f / 30.0f, 0, 0);
     }
     m_nAutoSaveElapsedTime = 0;
-    m_bAutoSaveTimerExpired = 0;
-    return 1;
+    m_bAutoSaveTimerExpired = FALSE;
+    return TRUE;
 }
 #endif
 // PC 0x004ECAA0 GOG 0x004EB1D0 Xbox 0x00254A20
-int CServerExoAppInternal::StorePlayerCharacters()
+BOOL CServerExoAppInternal::StorePlayerCharacters()
 {
     CExoLinkedList<CSWSClient>* pPlayerList = m_pPlayerList;
     CResGFF cGFF;
@@ -745,7 +745,7 @@ int CServerExoAppInternal::StorePlayerCharacters()
     }
     if (bFailed)
     {
-        return 0;
+        return FALSE;
     }
     cGFF.AddList(&lstPlayers, &stTop, "Mod_PlayerList");
     pNode = pPlayerList->GetHeadPos();
@@ -811,8 +811,8 @@ int CServerExoAppInternal::ValidateCreateServerCharacter(CSWSPlayer* pPlayer, vo
     CResStruct stTop;
     CResList lstClasses;
     CResStruct stClass;
-    int bSuccess;
-    int bValid = 0;
+    BOOL bSuccess;
+    BOOL bValid = FALSE;
 
     pGFF->GetTopLevelStruct(&stTop);
     if (pGFF->ReadFieldDWORD(&stTop, "Experience", bSuccess, 0) == 0 &&
@@ -822,7 +822,7 @@ int CServerExoAppInternal::ValidateCreateServerCharacter(CSWSPlayer* pPlayer, vo
         pGFF->GetListElement(&stClass, &lstClasses, 0) &&
         pGFF->ReadFieldSHORT(&stClass, "ClassLevel", bSuccess, 0) == 1)
     {
-        bValid = 1;
+        bValid = TRUE;
     }
     delete pGFF;
     if (bValid)
@@ -845,13 +845,13 @@ int CServerExoAppInternal::StoreCurrentModule()
 {
     CSWSModule* pModule;
     int nColon;
-    int bInclude;
+    BOOL bInclude;
 
     pModule = GetModule();
     if (pModule != NULL)
     {
         bInclude = IncludeModuleInSave(pModule->GetModuleResourceName());
-        if (bInclude != 0)
+        if (bInclude != FALSE)
         {
             CExoString sPath("GAMEINPROGRESS:");
             CExoString sModuleName(pModule->m_sModuleName);
@@ -875,7 +875,7 @@ int CServerExoAppInternal::StoreCurrentModule()
 }
 
 // PC 0x004ECF10 GOG 0x004EE570 Xbox 0x002593D0
-int CServerExoAppInternal::LoadCharacterFinish(CSWSPlayer* pPlayer, int bSuccess)
+BOOL CServerExoAppInternal::LoadCharacterFinish(CSWSPlayer* pPlayer, BOOL bSuccess)
 {
     CSWSModule* pModule = g_pAppManager->m_pServerExoApp->GetModule();
     CScriptEvent* pEnterEvent = new CScriptEvent;
@@ -889,7 +889,7 @@ int CServerExoAppInternal::LoadCharacterFinish(CSWSPlayer* pPlayer, int bSuccess
         m_pSWSMessage->SendServerToPlayerLogin_Confirm(pPlayer->GetPlayerId());
         m_pSWSMessage->SendServerToPlayerModule_Info(pPlayer->GetPlayerId());
     }
-    if (bSuccess != 0 && pPlayer->m_nModulePlayerIndex != -1)
+    if (bSuccess != FALSE && pPlayer->m_nModulePlayerIndex != -1)
     {
         CSWSObject* pObject = pPlayer->GetGameObject();
         if (pObject != NULL)
@@ -954,9 +954,9 @@ int CServerExoAppInternal::LoadCharacterFinish(CSWSPlayer* pPlayer, int bSuccess
             }
         }
     }
-    return 1;
+    return TRUE;
 }
-int CServerExoAppInternal::LoadPrimaryPlayer(CSWSPlayer* pPlayer)  // PC 0x004ED220 GOG 0x004EE880 Xbox 0x002596A0
+BOOL CServerExoAppInternal::LoadPrimaryPlayer(CSWSPlayer* pPlayer)  // PC 0x004ED220 GOG 0x004EE880 Xbox 0x002596A0
 {
     CSWSModule* pModule;
     int nPrimaryPlayerIndex;
@@ -965,14 +965,14 @@ int CServerExoAppInternal::LoadPrimaryPlayer(CSWSPlayer* pPlayer)  // PC 0x004ED
     nPrimaryPlayerIndex = pModule->GetPrimaryPlayerIndex();
     if (nPrimaryPlayerIndex == -1)
     {
-        return 0;
+        return FALSE;
     }
     pPlayer->m_nModulePlayerIndex = nPrimaryPlayerIndex;
     LoadCharacterFinish(pPlayer, 1);
-    return 1;
+    return TRUE;
 }
 // PC 0x004ED260 GOG 0x004EB640 Xbox 0x00254D70
-int CServerExoAppInternal::ExportAllPlayers()
+BOOL CServerExoAppInternal::ExportAllPlayers()
 {
     CExoLinkedListNode* pNode;
     CSWSPlayer* pPlayer;
@@ -996,7 +996,7 @@ int CServerExoAppInternal::ExportAllPlayers()
         }
         m_pPlayerList->GetNext(pNode);
     }
-    return 1;
+    return TRUE;
 }
 #ifndef _XBOX
 void CServerExoAppInternal::StallEventSaveGame()  // PC 0x004ED2D0 GOG 0x004EB750
@@ -1062,7 +1062,7 @@ void CServerExoAppInternal::StallEventSaveGame()  // PC 0x004ED2D0 GOG 0x004EB75
     pGFF->WriteFieldCExoString(&stSaveInfo, sModuleName, "LASTMODULE");
     pGFF->WriteFieldDWORD(&stSaveInfo, m_partyTable.GetTotalPlayedSeconds(), "TIMEPLAYED");
 #ifndef _XBOX
-    int bCheatUsed = m_partyTable.m_bCheatUsed;
+    BOOL bCheatUsed = m_partyTable.m_bCheatUsed;
     pGFF->WriteFieldBYTE(&stSaveInfo, bCheatUsed, "CHEATUSED");
     pGFF->WriteFieldCExoString(&stSaveInfo, m_sSaveGameName, "SAVEGAMENAME");
 #endif
@@ -1166,7 +1166,7 @@ void CServerExoAppInternal::StallEventSaveGame()  // PC 0x004ED2D0 GOG 0x004EB75
     {
         if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState != 0)
         {
-            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bHoldWorldFadeInForDialog = 1;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bHoldWorldFadeInForDialog = TRUE;
         }
         else
         {
@@ -1178,13 +1178,13 @@ void CServerExoAppInternal::StallEventSaveGame()  // PC 0x004ED2D0 GOG 0x004EB75
     g_pExoInput->EndAttemptedBind();
     g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalUnpauseableState(0);
     g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo->StartSounds();
-    if (pStats->m_bOperationEndPending != 1)
+    if (pStats->m_bOperationEndPending != TRUE)
     {
-        pStats->m_bOperationEndPending = 1;
+        pStats->m_bOperationEndPending = TRUE;
         if (g_nClientServerMode == CLIENT_SERVER_MODE_SERVER)
         {
-            pStats->m_bOperationEndPending = 0;
-            pStats->m_bOperationActive = 0;
+            pStats->m_bOperationEndPending = FALSE;
+            pStats->m_bOperationActive = FALSE;
             pStats->m_nOperation = 0;
         }
         g_pAppManager->GetServerExoApp()->GetSWSMessage()
@@ -1195,7 +1195,7 @@ void CServerExoAppInternal::StallEventSaveGame()  // PC 0x004ED2D0 GOG 0x004EB75
 }
 #endif
 // PC 0x004EDE30 GOG 0x004EEBB0 Xbox 0x002596E0
-int CServerExoAppInternal::RunModule()
+BOOL CServerExoAppInternal::RunModule()
 {
     CExoString sModule;
 
@@ -1219,7 +1219,7 @@ int CServerExoAppInternal::RunModule()
             m_pPlayerList->GetNext(pPosition);
         }
 
-        if (GetModule()->m_bIsSaveGame && m_bDoingStartNewModule != 1)
+        if (GetModule()->m_bIsSaveGame && m_bDoingStartNewModule != TRUE)
         {
             pPosition = m_pPlayerList->GetHeadPos();
             LoadPrimaryPlayer(
@@ -1227,16 +1227,16 @@ int CServerExoAppInternal::RunModule()
             m_partyTable.CreateParty();
         }
 
-        if (m_bDoingStartNewModule == 1)
+        if (m_bDoingStartNewModule == TRUE)
         {
             SendExitingStartNewModuleMessage(1);
         }
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004F2220 GOG 0x004F1D60 Xbox 0x0025B800
-int CServerExoAppInternal::UnloadModule()
+BOOL CServerExoAppInternal::UnloadModule()
 {
     CGameObjectArray* pObjectArray = m_pObjectArray;
     CSWSModule* pModule = GetModule();
@@ -1283,7 +1283,7 @@ int CServerExoAppInternal::UnloadModule()
             }
             pPlayer->ClearPlayerOnDestroyGame();
             pPlayer->m_nAreaLoadState = 0;
-            pPlayer->m_bModuleLoaded = 0;
+            pPlayer->m_bModuleLoaded = FALSE;
             pPlayer->m_oidLastControlledObject = OBJECT_INVALID;
             m_pSWSMessage->SendServerToPlayerGameObjUpdate_ObjControl(
                 pPlayer->GetPlayerId(), OBJECT_INVALID);
@@ -1310,7 +1310,7 @@ int CServerExoAppInternal::UnloadModule()
     m_pObjectArray = new CGameObjectArray(1);
     m_pServerAIMaster->ClearEventQueue();
     g_pExoResMan->NukeDirectory("CURRENTGAME:", 1, 1);
-    return 1;
+    return TRUE;
 }
 // PC 0x004EDFA0 GOG 0x004EED20 Xbox 0x00259810
 void CServerExoAppInternal::StartServices(int nServices)
@@ -1397,26 +1397,26 @@ void CServerExoAppInternal::StartServices(int nServices)
     m_nTempDeathCheckElapsed = 0;
     m_nTempDeathRecoveryElapsed = 0;
     m_nAutoSaveElapsedTime = 0;
-    m_bAutoSaveTimerExpired = 0;
+    m_bAutoSaveTimerExpired = FALSE;
 }
 // PC 0x004EA900 GOG 0x004EC6E0 Xbox 0x00256230
 void CServerExoAppInternal::UpdateClientGameObjectsForPlayer(
-    CSWSPlayer* pPlayer, int bForce, unsigned __int64 nTime)
+    CSWSPlayer* pPlayer, BOOL bForce, unsigned __int64 nTime)
 {
     unsigned __int64 nUpdateTime = nTime;
     CSWSCreature* pCreature;
-    if (bForce == 1 && nTime == 0)
+    if (bForce == TRUE && nTime == 0)
     {
         nUpdateTime = GetHighResolutionTimer();
     }
 
     if (pPlayer->m_nAreaLoadState == CSWSPlayer::AREA_LOAD_COMPLETE ||
         (pPlayer->m_nAreaLoadState == CSWSPlayer::AREA_LOAD_PENDING &&
-         pPlayer->m_bModuleLoaded == 1 && pPlayer->GetGameObject() != NULL &&
+         pPlayer->m_bModuleLoaded == TRUE && pPlayer->GetGameObject() != NULL &&
          (pCreature = pPlayer->GetGameObject()->AsSWSCreature()) != NULL &&
          pCreature->m_oidDisappearTarget != OBJECT_INVALID))
     {
-        if (bForce == 1 || nTime - *(unsigned __int64*)pPlayer->m_anLastGameObjectUpdateTime >=
+        if (bForce == TRUE || nTime - *(unsigned __int64*)pPlayer->m_anLastGameObjectUpdateTime >=
                           CSWSPlayer::GAME_OBJECT_UPDATE_INTERVAL)
         {
             m_pSWSMessage->SendServerToPlayerGameObjUpdate(pPlayer);
@@ -1466,7 +1466,7 @@ void CServerExoAppInternal::UpdateClientsForObject(unsigned long oidObject)
     }
 }
 // Dead code: not in the PC executable
-int CServerExoAppInternal::ValidatePlayerLogin(void* pPlayerData)
+BOOL CServerExoAppInternal::ValidatePlayerLogin(void* pPlayerData)
 {
     CSWSPlayer* pPlayer = (CSWSPlayer*)pPlayerData;
 
@@ -1476,12 +1476,12 @@ int CServerExoAppInternal::ValidatePlayerLogin(void* pPlayerData)
         m_pSWSMessage->SendServerToPlayerLogin_Confirm(pPlayer->GetPlayerId());
         m_pSWSMessage->SendServerToPlayerModule_Info(pPlayer->GetPlayerId());
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004EAA70 GOG 0x004EC850 Xbox 0x002563A0
-int CServerExoAppInternal::ContinueMessageProcessing()
+BOOL CServerExoAppInternal::ContinueMessageProcessing()
 {
-    return GetReentrantServerStats()->m_bOperationActive == 1;
+    return GetReentrantServerStats()->m_bOperationActive == TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -1697,11 +1697,11 @@ void CServerExoAppInternal::GetServerInfoFromIniFile()
     CExoString sEntry;
     int nMaxPlayers;
     int nDifficulty;
-    int bFound;
+    BOOL bFound;
 
     sSection.Format("Server Options");
     bFound = cIni.ReadIniEntry(sValue, "d:\\swplayer.ini", sSection, "Max Players");
-    if (bFound == 1)
+    if (bFound == TRUE)
     {
         nMaxPlayers = sValue.AsINT();
         if (nMaxPlayers < 1)
@@ -1720,7 +1720,7 @@ void CServerExoAppInternal::GetServerInfoFromIniFile()
         cIni.WriteIniEntry(sEntry, "d:\\swplayer.ini", sSection, "Max Players");
     }
     bFound = cIni.ReadIniEntry(sValue, "d:\\swplayer.ini", sSection, "Server Name");
-    if (bFound == 1)
+    if (bFound == TRUE)
     {
         m_pNetLayer->StartServerMode(sValue, nMaxPlayers);
     }
@@ -1731,7 +1731,7 @@ void CServerExoAppInternal::GetServerInfoFromIniFile()
     }
     m_pServerInfo->m_nMaxPlayers = nMaxPlayers;
     bFound = cIni.ReadIniEntry(sValue, "d:\\swplayer.ini", sSection, "Game Type");
-    if (bFound == 1)
+    if (bFound == TRUE)
     {
         m_pServerInfo->m_cServerDescription.nGameType = sValue.AsINT();
     }
@@ -1764,13 +1764,13 @@ void CServerExoAppInternal::GetServerInfoFromIniFile()
     }
     m_pServerInfo->SetDifficultyLevel(nDifficulty);
     m_pServerInfo->SetDifficultyLevel(nDifficulty);
-    m_pServerInfo->m_bPauseAndPlay = 1;
-    m_pServerInfo->m_bAutoSaveAtIntervals = 0;
+    m_pServerInfo->m_bPauseAndPlay = TRUE;
+    m_pServerInfo->m_bAutoSaveAtIntervals = FALSE;
     m_pServerInfo->m_nAutoSaveInterval = 0;
     m_nAutoSaveElapsedTime = 0;
     m_pServerInfo->m_nPVP = 1;
 
-    m_pServerInfo->m_bEnforceLegalCharacters = 1;
+    m_pServerInfo->m_bEnforceLegalCharacters = TRUE;
     bFound = cIni.ReadIniEntry(sValue, "d:\\swplayer.ini", "Game Options", "Single Player Enforce Legal Characters");
     if (bFound)
     {
@@ -1781,7 +1781,7 @@ void CServerExoAppInternal::GetServerInfoFromIniFile()
         sEntry.Format("%d", m_pServerInfo->m_bEnforceLegalCharacters);
         cIni.WriteIniEntry(sEntry, "d:\\swplayer.ini", "Game Options", "Single Player Enforce Legal Characters");
     }
-    m_pServerInfo->m_bItemLevelRestrictions = 1;
+    m_pServerInfo->m_bItemLevelRestrictions = TRUE;
     bFound = cIni.ReadIniEntry(sValue, "d:\\swplayer.ini", "Game Options", "Single Player ItemLevelRestrictions");
     if (bFound)
     {
@@ -1802,12 +1802,12 @@ void CServerExoAppInternal::GetServerInfoFromIniFile()
     m_pNetLayer->StartServerMode("Server", CNetLayer::DEFAULT_SERVER_PORT);
     m_pServerInfo->m_nMaxPlayers = CServerInfo::DEFAULT_MAX_PLAYERS;
     m_pServerInfo->SetDifficultyLevel(CServerInfo::GAME_DIFFICULTY_NORMAL);
-    m_pServerInfo->m_bPauseAndPlay = 1;
-    m_pServerInfo->m_bAutoSaveAtIntervals = 0;
+    m_pServerInfo->m_bPauseAndPlay = TRUE;
+    m_pServerInfo->m_bAutoSaveAtIntervals = FALSE;
     m_pServerInfo->m_nAutoSaveInterval = 0;
     m_nAutoSaveElapsedTime = 0;
     m_pServerInfo->m_nPVP = 1;
-    m_pServerInfo->m_bItemLevelRestrictions = 1;
+    m_pServerInfo->m_bItemLevelRestrictions = TRUE;
 #endif
 }
 // PC 0x004EAF90 GOG 0x004EA290
@@ -1819,7 +1819,7 @@ void CServerExoAppInternal::DumpServerOptionsToLog()
     sTimestamp.CStr();
 }
 // PC 0x004EB000 GOG 0x004EC8E0 Xbox 0x002567D0
-int CServerExoAppInternal::GetFactionOfObject(unsigned long oidObject,
+BOOL CServerExoAppInternal::GetFactionOfObject(unsigned long oidObject,
                                              int* pnFaction)
 {
     CGameObject* pObject = GetGameObject(oidObject);
@@ -1829,30 +1829,30 @@ int CServerExoAppInternal::GetFactionOfObject(unsigned long oidObject,
         if (pObject->AsSWSCreature() != NULL)
         {
             *pnFaction = pObject->AsSWSCreature()->m_pStats->m_nFactionId;
-            return 1;
+            return TRUE;
         }
         if (pObject->AsSWSDoor() != NULL)
         {
             *pnFaction = pObject->AsSWSDoor()->m_nFactionId;
-            return 1;
+            return TRUE;
         }
         if (pObject->AsSWSEncounter() != NULL)
         {
             *pnFaction = pObject->AsSWSEncounter()->m_nFaction;
-            return 1;
+            return TRUE;
         }
         if (pObject->AsSWSPlaceable() != NULL)
         {
             *pnFaction = pObject->AsSWSPlaceable()->m_nFaction;
-            return 1;
+            return TRUE;
         }
         if (pObject->AsSWSTrigger() != NULL)
         {
             *pnFaction = pObject->AsSWSTrigger()->m_nFaction;
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004EB0F0 GOG 0x004EA300 Xbox 0x00256D00
 void CServerExoAppInternal::UpDatePlayerPosition(
@@ -1887,7 +1887,7 @@ int CServerExoAppInternal::IsInjured(unsigned long oidObject)
     return 0;
 }
 // PC 0x004EB1C0 GOG 0x004EA3D0 Xbox 0x00253C00
-int CServerExoAppInternal::GetPauseState(unsigned char nPauseType)
+BOOL CServerExoAppInternal::GetPauseState(unsigned char nPauseType)
 {
     return (unsigned char)(m_PauseState.m_nPauseState & nPauseType) > 0;
 }
@@ -1925,38 +1925,38 @@ int CServerExoAppInternal::GetDifficultyOption(int nOption)
     return g_pRules->GetDifficultyOption(nOption, nDifficulty);
 }
 // PC 0x004EB250 GOG 0x004EA460 Xbox 0x00253C90
-int CServerExoAppInternal::UpdateLogHeartbeatTimer(unsigned __int64 nTime)
+BOOL CServerExoAppInternal::UpdateLogHeartbeatTimer(unsigned __int64 nTime)
 {
     if (m_nLastMainLoopTime == 0)
     {
         m_nLastMainLoopTime = nTime;
         m_nMainLoopTimeBudget = 10000000;
-        return 0;
+        return FALSE;
     }
 
     if (nTime - m_nLastMainLoopTime >= m_nMainLoopTimeBudget)
     {
         m_nMainLoopTimeBudget = 10000000;
         m_nLastMainLoopTime = nTime;
-        return 1;
+        return TRUE;
     }
 
     m_nMainLoopTimeBudget = m_nLastMainLoopTime + m_nMainLoopTimeBudget - nTime;
     m_nLastMainLoopTime = nTime;
-    return 0;
+    return FALSE;
 }
 // PC 0x004EB320 GOG 0x004EA530 Xbox 0x00253D60
-int CServerExoAppInternal::UpdateAutoSaveTimer()
+BOOL CServerExoAppInternal::UpdateAutoSaveTimer()
 {
     int nCurrentTime;
     int nPreviousTime;
 
     m_pPauseTimer->GetSnapshotTime();
     nCurrentTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
-    if (m_bAutoSaveTimerExpired != 0)
+    if (m_bAutoSaveTimerExpired != FALSE)
     {
         m_nAutoSaveLastTime = nCurrentTime;
-        return 1;
+        return TRUE;
     }
     if (m_nAutoSaveLastTime == 0)
     {
@@ -1968,10 +1968,10 @@ int CServerExoAppInternal::UpdateAutoSaveTimer()
     if ((unsigned int)m_nAutoSaveElapsedTime > 900000)
     {
         m_nAutoSaveElapsedTime = 0;
-        m_bAutoSaveTimerExpired = 1;
-        return 1;
+        m_bAutoSaveTimerExpired = TRUE;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004EB3B0 GOG 0x004EA5C0 Xbox 0x00253DF0
 unsigned long CServerExoAppInternal::ClientToServerObjectId(
@@ -2056,7 +2056,7 @@ int CServerExoAppInternal::TestSafeLocation(  // PC 0x004EB560 GOG 0x004ED650 Xb
         ->TestSafeLocationPoint(vPosition, pPathfind);
 }
 // PC 0x004EB5E0 GOG 0x004ED6D0 Xbox 0x00257510
-int CServerExoAppInternal::ComputeSafeLocation(
+BOOL CServerExoAppInternal::ComputeSafeLocation(
     const Vector& vPosition, float fRadius, unsigned long oidObject,
     int nFlags, Vector* pvSafe)
 {
@@ -2073,7 +2073,7 @@ int CServerExoAppInternal::ComputeSafeLocation(
     }
     if (pCreature == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
     return GetAreaByGameObjectID(pCreature->m_oidArea)->ComputeSafeLocation(
@@ -2150,34 +2150,34 @@ int CServerExoAppInternal::AutoSaveOnEnteringModule(const CExoString& sModule,  
                                                    C2DA* p2DA)
 {
     CExoString sAutoSaveOnEnter;
-    int bAutoSave;
+    BOOL bAutoSave;
 
     if (!p2DA->GetCExoStringEntry(sModule, "AutoSaveOnEnter", &sAutoSaveOnEnter))
     {
         m_nAutoSaveElapsedTime = 0;
-        m_bAutoSaveTimerExpired = 0;
+        m_bAutoSaveTimerExpired = FALSE;
         return 1;
     }
 
     if (sAutoSaveOnEnter.CompareNoCase("force"))
-        bAutoSave = 1;
+        bAutoSave = TRUE;
     else if (sAutoSaveOnEnter.CompareNoCase("no"))
-        bAutoSave = 0;
+        bAutoSave = FALSE;
     else
     {
-        if (m_bAutoSaveTimerExpired == 0)
+        if (m_bAutoSaveTimerExpired == FALSE)
             return 0;
 
         if (sAutoSaveOnEnter.CompareNoCase("yes"))
             bAutoSave = GetClientExoApp()->GetClientOptions()->m_bAutoSave;
         else
-            bAutoSave = 1;
+            bAutoSave = TRUE;
     }
 
-    if (bAutoSave != 0)
+    if (bAutoSave != FALSE)
     {
         m_nAutoSaveElapsedTime = 0;
-        m_bAutoSaveTimerExpired = 0;
+        m_bAutoSaveTimerExpired = FALSE;
     }
     return bAutoSave;
 }
@@ -2240,11 +2240,11 @@ void CServerExoAppInternal::DoModuleEnterSaveCleanup(const CExoString& sModule,
     int nSaveGroup;
     int nDeleteGroup;
     int nRow;
-    int bFound;
+    BOOL bFound;
 
     bFound =
         p2DA->GetINTEntry(sModule, "DeleteSaveGroupOnEnter", &nDeleteGroup);
-    if (bFound != 0)
+    if (bFound != FALSE)
     {
         CExoString sPath("GAMEINPROGRESS:");
         CExoString sFileName;
@@ -2252,11 +2252,11 @@ void CServerExoAppInternal::DoModuleEnterSaveCleanup(const CExoString& sModule,
         for (nRow = 0; nRow < p2DA->m_nNumRows; nRow++)
         {
             bFound = p2DA->GetINTEntry(nRow, "SaveGroup", &nSaveGroup);
-            if (bFound != 0 && nSaveGroup == nDeleteGroup)
+            if (bFound != FALSE && nSaveGroup == nDeleteGroup)
             {
                 bFound =
                     p2DA->GetCExoStringEntry(nRow, "ModuleName", &sFileName);
-                if (bFound != 0)
+                if (bFound != FALSE)
                 {
                     g_pExoResMan->RemoveFile(sPath + sFileName, 0x809);
                 }
@@ -2275,7 +2275,7 @@ int CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule)
     CExoString sModuleFile;
     CExoString sModulePath;
     unsigned short nModuleType = RESTYPE_INVALID;
-    int bPreviouslyVisited = 0;
+    BOOL bPreviouslyVisited = FALSE;
 
     if (IncludeModuleInSave(sModule))
     {
@@ -2283,12 +2283,12 @@ int CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule)
         if (g_pExoResMan->Exists(sModule, RESTYPE_RSV, (unsigned long*)NULL))
         {
             nModuleType = RESTYPE_RSV;
-            bPreviouslyVisited = 1;
+            bPreviouslyVisited = TRUE;
         }
         else if (g_pExoResMan->Exists(sModule, RESTYPE_SAV, (unsigned long*)NULL))
         {
             nModuleType = RESTYPE_SAV;
-            bPreviouslyVisited = 1;
+            bPreviouslyVisited = TRUE;
         }
         g_pAppManager->GetServerExoApp()->GetPartyTable()->RemoveGameInProgress();
     }
@@ -2299,7 +2299,7 @@ int CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule)
         if (g_pExoResMan->Exists(sModule, RESTYPE_NWM, (unsigned long*)NULL))
         {
             nModuleType = RESTYPE_NWM;
-            bPreviouslyVisited = 0;
+            bPreviouslyVisited = FALSE;
         }
         g_pExoResMan->RemoveResourceDirectory("NWMFILES:");
     }
@@ -2310,12 +2310,12 @@ int CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule)
         if (g_pExoResMan->Exists(sModule, RESTYPE_MOD, (unsigned long*)NULL))
         {
             nModuleType = RESTYPE_MOD;
-            bPreviouslyVisited = 0;
+            bPreviouslyVisited = FALSE;
         }
         else if (g_pExoResMan->Exists(sModule, RESTYPE_RIM, (unsigned long*)NULL))
         {
             nModuleType = RESTYPE_RIM;
-            bPreviouslyVisited = 0;
+            bPreviouslyVisited = FALSE;
         }
         g_pExoResMan->RemoveResourceDirectory("MODULES:");
     }
@@ -2334,14 +2334,14 @@ int CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule)
                 if (g_pExoResMan->Exists(sModule, RESTYPE_MOD, (unsigned long*)NULL))
                 {
                     nModuleType = RESTYPE_MOD;
-                    bPreviouslyVisited = 0;
+                    bPreviouslyVisited = FALSE;
                 }
                 else if (nModuleType == RESTYPE_INVALID
                          && g_pExoResMan->Exists(sModule, RESTYPE_RIM,
                                                (unsigned long*)NULL))
                 {
                     nModuleType = RESTYPE_RIM;
-                    bPreviouslyVisited = 0;
+                    bPreviouslyVisited = FALSE;
                 }
                 g_pExoResMan->RemoveResourceDirectory(sDirectory);
                 if (nModuleType != RESTYPE_INVALID)
@@ -2359,7 +2359,7 @@ int CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule)
     return bPreviouslyVisited;
 }
 // PC 0x004EC1E0 GOG 0x004EAAB0 Xbox 0x00254010
-int CServerExoAppInternal::HasEnoughDiskSpaceForSaveGame()
+BOOL CServerExoAppInternal::HasEnoughDiskSpaceForSaveGame()
 {
     unsigned __int64 nFreeBytes = 0;
 
@@ -2375,7 +2375,7 @@ int CServerExoAppInternal::GetModuleLanguage()
 }
 
 // Dead code: not in the PC executable
-int CServerExoAppInternal::AddPendingAuthorization(unsigned long nPlayerId)
+BOOL CServerExoAppInternal::AddPendingAuthorization(unsigned long nPlayerId)
 {
     unsigned long nIndex;
 
@@ -2384,14 +2384,14 @@ int CServerExoAppInternal::AddPendingAuthorization(unsigned long nPlayerId)
         if (m_pServerOptions[nIndex] == CNetLayer::PLAYERID_INVALIDID)
         {
             m_pServerOptions[nIndex] = nPlayerId;
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
-int CServerExoAppInternal::RemovePendingAuthorization(unsigned long nPlayerId)
+BOOL CServerExoAppInternal::RemovePendingAuthorization(unsigned long nPlayerId)
 {
     unsigned long nIndex;
 
@@ -2400,10 +2400,10 @@ int CServerExoAppInternal::RemovePendingAuthorization(unsigned long nPlayerId)
         if (m_pServerOptions[nIndex] == nPlayerId)
         {
             m_pServerOptions[nIndex] = CNetLayer::PLAYERID_INVALIDID;
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004015A0 GOG 0x004015A0 Xbox 0x001A2B40
 void CServerExoAppInternal::Uninitialize()
@@ -2419,7 +2419,7 @@ void CServerExoAppInternal::InitializeNetLayer()
 
 // Dead code: not in the PC executable
 int CServerExoAppInternal::DebugValidatePath(unsigned long oidCreature,
-                                             int bTempWayPoints)
+                                             BOOL bTempWayPoints)
 {
     if (EnablePathValidation == 0)
     {
@@ -2445,7 +2445,7 @@ int CServerExoAppInternal::DebugValidatePath(unsigned long oidCreature,
 
     int nCount;
     float* pfPoints;
-    if (bTempWayPoints == 0)
+    if (bTempWayPoints == FALSE)
     {
         nCount = pPathfind->m_nWayPointCount;
         pfPoints = pPathfind->m_pWayPoints;
@@ -2463,15 +2463,15 @@ int CServerExoAppInternal::DebugValidatePath(unsigned long oidCreature,
     Vector vPoint(pfPoints[0], pfPoints[1], 0.0f);
     vPoint.m_fZ = pArea->ComputeHeight(vPoint, 1, NULL);
     pArea->m_pPathfindInformation = pPathfind;
-    int bValid = DebugValidatePath_Point(pArea, vPoint);
+    BOOL bValid = DebugValidatePath_Point(pArea, vPoint);
     Vector vLast = vPoint;
 
     for (int nPoint = 2; nPoint < nCount; nPoint += 2)
     {
         vPoint = Vector(pfPoints[nPoint], pfPoints[nPoint + 1], 0.0f);
         vPoint.m_fZ = pArea->ComputeHeight(vPoint, 1, NULL);
-        int bPointValid = DebugValidatePath_Point(pArea, vPoint);
-        int bSegmentValid =
+        BOOL bPointValid = DebugValidatePath_Point(pArea, vPoint);
+        BOOL bSegmentValid =
             DebugValidatePath_Segment(pArea, pPathfind, vLast, vPoint);
         bValid = bValid & bSegmentValid & bPointValid;
         vLast = vPoint;
@@ -2485,7 +2485,7 @@ int CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
                                                    const Vector& vPoint)
 {
     int bInRoom = pArea->GetRoom(vPoint, NULL) != NULL;
-    int bWalkable = pArea->PositionWalkable(vPoint) != 0;
+    BOOL bWalkable = pArea->PositionWalkable(vPoint) != 0;
     return bInRoom & bWalkable;
 }
 
@@ -2513,13 +2513,13 @@ int CServerExoAppInternal::DebugValidatePath_Segment(
     {
         return 1;
     }
-    int bValid = 0;
+    BOOL bValid = FALSE;
     if (pObject->AsSWSDoor() != NULL)
     {
-        if (pObject->AsSWSDoor()->m_bStatic == 0)
+        if (pObject->AsSWSDoor()->m_bStatic == FALSE)
         {
             nResult = CSWSArea::DIRECT_LINE_CLEAR;
-            bValid = 1;
+            bValid = TRUE;
         }
     }
     if (pObject->AsSWSPlaceable() != NULL &&
@@ -2530,7 +2530,7 @@ int CServerExoAppInternal::DebugValidatePath_Segment(
     }
     if (nResult == CSWSArea::DIRECT_LINE_BLOCKED_OBJECT)
     {
-        bValid = 1;
+        bValid = TRUE;
     }
     return bValid;
 }
@@ -2648,7 +2648,7 @@ int KOTOR_LAUNCH_DATA::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)  // Xbox 0
     return pRes->WriteFieldBYTE(&stStruct, m_anStoryHint[9], "STORYHINT9");
 }
 
-int CServerExoAppInternal::IsMoveToModuleMinGlobalRim()  // Xbox 0x00254E40
+BOOL CServerExoAppInternal::IsMoveToModuleMinGlobalRim()  // Xbox 0x00254E40
 {
     CExoString sModuleResRef;
     CExoString sModule;
@@ -2663,12 +2663,12 @@ int CServerExoAppInternal::IsMoveToModuleMinGlobalRim()  // Xbox 0x00254E40
             {
                 if (sModuleResRef.CompareNoCase(sModule) == 1)
                 {
-                    return 1;
+                    return TRUE;
                 }
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 
 void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, KOTOR_LAUNCH_DATA& cLaunchData, C2DA* p2DA)  // Xbox 0x002578A0
@@ -3107,7 +3107,7 @@ void CServerExoAppInternal::StallEventSaveGame()  // Xbox 0x00254F70
     {
         if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState != 0)
         {
-            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bHoldWorldFadeInForDialog = 1;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bHoldWorldFadeInForDialog = TRUE;
         }
         else
         {
@@ -3119,13 +3119,13 @@ void CServerExoAppInternal::StallEventSaveGame()  // Xbox 0x00254F70
     g_pExoInput->EndAttemptedBind();
     g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalUnpauseableState(0);
     g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo->StartSounds();
-    if (pStats->m_bOperationEndPending != 1)
+    if (pStats->m_bOperationEndPending != TRUE)
     {
-        pStats->m_bOperationEndPending = 1;
+        pStats->m_bOperationEndPending = TRUE;
         if (g_nClientServerMode == CLIENT_SERVER_MODE_SERVER)
         {
-            pStats->m_bOperationEndPending = 0;
-            pStats->m_bOperationActive = 0;
+            pStats->m_bOperationEndPending = FALSE;
+            pStats->m_bOperationActive = FALSE;
             pStats->m_nOperation = 0;
         }
         g_pAppManager->GetServerExoApp()->GetSWSMessage()
@@ -3135,9 +3135,9 @@ void CServerExoAppInternal::StallEventSaveGame()  // Xbox 0x00254F70
     }
 }
 
-int CServerExoAppInternal::SaveGame(unsigned long nSlot,  // Xbox 0x00259080
-                                    const CExoString& sName,
-                                    CSWSPlayer* pPlayer, int bAutoSave)
+BOOL CServerExoAppInternal::SaveGame(unsigned long nSlot,  // Xbox 0x00259080
+                                     const CExoString& sName,
+                                     CSWSPlayer* pPlayer, BOOL bAutoSave)
 {
     CExoString sDirectory;
     CExoString sSaveFile;
@@ -3149,7 +3149,7 @@ int CServerExoAppInternal::SaveGame(unsigned long nSlot,  // Xbox 0x00259080
     if (g_pExoResMan->CreateDirectory2(sDirectory) == 0 &&
         g_pExoResMan->CleanDirectory(sDirectory, 0, 0) == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     int nResult = g_pExoResMan->GetFreeDiskSpace(sDirectory, &nFreeBytes);
@@ -3161,7 +3161,7 @@ int CServerExoAppInternal::SaveGame(unsigned long nSlot,  // Xbox 0x00259080
             pMessage->SendServerToPlayerSaveLoad_Status(
                 pPlayer, CSWSMessage::SAVELOAD_STATUS_SAVE_FAILED,
                 CSWSMessage::SAVELOAD_FAILURE_DISK_SPACE);
-            return 0;
+            return FALSE;
         }
     }
 
@@ -3202,8 +3202,8 @@ int CServerExoAppInternal::SaveGame(unsigned long nSlot,  // Xbox 0x00259080
     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->Draw(1.0f / 30.0f);
     UpdateScreen(1.0f / 30.0f, 0, 0);
     m_nAutoSaveElapsedTime = 0;
-    m_bAutoSaveTimerExpired = 0;
-    return 1;
+    m_bAutoSaveTimerExpired = FALSE;
+    return TRUE;
 }
 
 #endif
@@ -3243,7 +3243,7 @@ static char* warpforward(char* szValue)
                 Vector vOrientation = pObject->m_vOrientation;
                 vPosition += vOrientation * fDistance;
                 unsigned long oidArea = pObject->GetArea()->GetId();
-                int bRun = 1;
+                BOOL bRun = TRUE;
                 float fZero = 0.0f;
                 pObject->AddActionToFront(CSWSObject::ACTION_JUMP_TO_POINT,
                     CSWSObject::ACTION_GROUP_NEW,
@@ -3265,9 +3265,9 @@ static char* warpforward(char* szValue)
 ConsoleFunc ConFwarpforward("warpforward", warpforward);
 
 int CServerExoAppInternal::DebugValidatePath(unsigned long oidCreature,
-                                             int bTempWayPoints)
+                                             BOOL bTempWayPoints)
 {
-    int bValid = 1;
+    int bValid = TRUE;
 
     if (EnablePathValidation != 0)
     {
@@ -3290,7 +3290,7 @@ int CServerExoAppInternal::DebugValidatePath(unsigned long oidCreature,
 
         int nCount;
         float* pfPoints;
-        if (bTempWayPoints != 0)
+        if (bTempWayPoints != FALSE)
         {
             nCount = pPathfind->m_nWayPointTempCount;
             pfPoints = pPathfind->m_pWayPointsTemp;
@@ -3329,15 +3329,15 @@ int CServerExoAppInternal::DebugValidatePath(unsigned long oidCreature,
 int CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
                                                    Vector vPoint)
 {
-    int bValid = 1;
+    int bValid = TRUE;
 
     if (pArea->GetRoom(vPoint, NULL) == NULL)
     {
-        bValid = 0;
+        bValid = FALSE;
     }
     if (pArea->PositionWalkable(vPoint) == 0)
     {
-        bValid = 0;
+        bValid = FALSE;
     }
     return bValid;
 }
@@ -3346,7 +3346,7 @@ int CServerExoAppInternal::DebugValidatePath_Segment(
     CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart,
     Vector vEnd)
 {
-    int bValid = 0;
+    int bValid = FALSE;
     CWalkHitInfo cHitInfo;
     float fStepScale = pPathfind->m_fStepScale;
     float fHalfStep = pPathfind->m_fHalfStep;
@@ -3368,10 +3368,10 @@ int CServerExoAppInternal::DebugValidatePath_Segment(
     }
     if (pObject->AsSWSDoor() != NULL)
     {
-        if (pObject->AsSWSDoor()->m_bStatic == 0)
+        if (pObject->AsSWSDoor()->m_bStatic == FALSE)
         {
             nResult = CSWSArea::DIRECT_LINE_CLEAR;
-            bValid = 1;
+            bValid = TRUE;
         }
     }
     if (pObject->AsSWSPlaceable() != NULL &&
@@ -3382,13 +3382,13 @@ int CServerExoAppInternal::DebugValidatePath_Segment(
     }
     if (nResult == CSWSArea::DIRECT_LINE_BLOCKED_OBJECT)
     {
-        bValid = 1;
+        bValid = TRUE;
     }
     return bValid;
 }
 #endif
 // PC 0x004EE510 GOG 0x004EF290 Xbox 0x00259DF0
-void CServerExoAppInternal::UpdateClientGameObjects(int bForce)
+void CServerExoAppInternal::UpdateClientGameObjects(BOOL bForce)
 {
     unsigned __int64 nTime;
     CExoLinkedListNode* pNode;
@@ -3547,29 +3547,29 @@ void CServerExoAppInternal::RemoveFromExclusionList(unsigned long oidObject,
     }
 }
 // PC 0x004EED10 GOG 0x004ED0F0 Xbox 0x00256F80
-int CServerExoAppInternal::IsOnActiveExclusionList(unsigned long oidObject)
+BOOL CServerExoAppInternal::IsOnActiveExclusionList(unsigned long oidObject)
 {
     CExoLinkedList<unsigned long>* pList = GetActiveExclusionList();
     CExoLinkedListNode* pNode;
 
     if (pList == NULL)
     {
-        return 1;
+        return TRUE;
     }
     pNode = pList->GetHeadPos();
     while (pNode != NULL)
     {
         if ((unsigned long)pList->GetAtPos(pNode) == oidObject)
         {
-            return 1;
+            return TRUE;
         }
         pList->GetNext(pNode);
     }
-    return 0;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
-int CServerExoAppInternal::IsOnExclusionList(unsigned long oidObject)
+BOOL CServerExoAppInternal::IsOnExclusionList(unsigned long oidObject)
 {
     CExoLinkedListNode* pNode;
 
@@ -3580,11 +3580,11 @@ int CServerExoAppInternal::IsOnExclusionList(unsigned long oidObject)
         {
             if ((unsigned long)m_pPauseExclusionList->GetAtPos(pNode) == oidObject)
             {
-                return 1;
+                return TRUE;
             }
             m_pPauseExclusionList->GetNext(pNode);
         }
-        return 0;
+        return FALSE;
     }
     else if (GetActivePauseState() == PAUSE_STATE_COMBAT)
     {
@@ -3593,13 +3593,13 @@ int CServerExoAppInternal::IsOnExclusionList(unsigned long oidObject)
         {
             if ((unsigned long)m_pTimestopExclusionList->GetAtPos(pNode) == oidObject)
             {
-                return 1;
+                return TRUE;
             }
             m_pTimestopExclusionList->GetNext(pNode);
         }
-        return 0;
+        return FALSE;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004EED90 GOG 0x004ED170 Xbox 0x00257000
 int CServerExoAppInternal::ResolvePlayerByFirstName(const CExoString& sFirstName)
@@ -3650,17 +3650,17 @@ unsigned long CServerExoAppInternal::GetPlayerIDByGameObjectID(unsigned long oid
     return pPlayer->m_nPlayerId;
 }
 // PC 0x004EEEE0 GOG 0x004ED2C0 Xbox 0x00257100
-int CServerExoAppInternal::UpdateShutdownTimer(unsigned __int64 nTime)
+BOOL CServerExoAppInternal::UpdateShutdownTimer(unsigned __int64 nTime)
 {
     if (m_nShutdownTimeout == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     if (nTime - m_nShutdownStartTime > m_nShutdownTimeout)
     {
         m_nShutdownTimeout = 0;
-        return 1;
+        return TRUE;
     }
 
     if ((m_nShutdownTimeout > SHUTDOWN_FIRST_WARNING_TIME &&
@@ -3679,7 +3679,7 @@ int CServerExoAppInternal::UpdateShutdownTimer(unsigned __int64 nTime)
 
     m_nShutdownTimeout -= nTime - m_nShutdownStartTime;
     m_nShutdownStartTime = nTime;
-    return 0;
+    return FALSE;
 }
 // PC 0x004EF080 GOG 0x004ED460 Xbox 0x002572A0
 int CServerExoAppInternal::GetFirstPCObject()
@@ -3714,7 +3714,7 @@ int CServerExoAppInternal::GetNextPCObject()
     return CGameObjectArray::INVALIDOBJID;
 }
 // PC 0x004EF0B0 GOG 0x004ED4D0 Xbox 0x00257360
-int CServerExoAppInternal::IsActionsPending(unsigned long oidObject)
+BOOL CServerExoAppInternal::IsActionsPending(unsigned long oidObject)
 {
     unsigned long oidNormalized;
 
@@ -3733,7 +3733,7 @@ int CServerExoAppInternal::IsActionsPending(unsigned long oidObject)
     {
         return pCreature->m_lstActions.GetHeadPos() != NULL;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004EF130 GOG 0x004EF6E0 Xbox 0x0025A210
 void CServerExoAppInternal::TempDeathUpdate()
@@ -3757,9 +3757,9 @@ void CServerExoAppInternal::TempDeathUpdate()
         g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
     unsigned long nElapsed = nTime - m_nLastTempDeathUpdate;
     m_nLastTempDeathUpdate = nTime;
-    int bAllDead = 1;
-    int bAnyDead = 0;
-    int bSafe = 1;
+    BOOL bAllDead = TRUE;
+    BOOL bAnyDead = FALSE;
+    BOOL bSafe = TRUE;
     int nCharacters = g_pAppManager->GetClientExoApp()->GetSWParty()->m_nCharacters;
     CSWSCreature* pCreature;
     for (int nMember = 0; nMember < nCharacters; ++nMember)
@@ -3771,12 +3771,12 @@ void CServerExoAppInternal::TempDeathUpdate()
             pCreature = pCharacter->GetServerCreature();
             if (pCreature != NULL && pCreature->GetDeadTemp())
             {
-                bAnyDead = 1;
+                bAnyDead = TRUE;
                 bAllDead &= 1;
             }
             else
             {
-                bAllDead = 0;
+                bAllDead = FALSE;
             }
         }
     }
@@ -3802,14 +3802,14 @@ void CServerExoAppInternal::TempDeathUpdate()
                 {
                     pObjectArray->GetGameObject(oidObject, &pObject);
                     if (pObject != NULL && pObject->AsSWSCreature() != NULL &&
-                        pObject->AsSWSCreature()->m_bInParty == 0)
+                        pObject->AsSWSCreature()->m_bInParty == FALSE)
                     {
                         CSWSCreature* pOther = pObject->AsSWSCreature();
                         if (pOther->GetReputation(pCreature->GetId(), 0) <=
                                 CSWSObject::MAX_HOSTILE_REPUTATION &&
                             pOther->IsPartyVisible())
                         {
-                            bSafe = 0;
+                            bSafe = FALSE;
                         }
                     }
                 } while (pArea->GetNextObjectInArea(oidObject) && bSafe);
@@ -3847,9 +3847,9 @@ void CServerExoAppInternal::TempDeathUpdate()
                     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_INSTANTANEOUS |
                         (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
                     pMember->ApplyEffect(pEffect, 0, 0);
-                    pMember->m_bRaiseable = 1;
+                    pMember->m_bRaiseable = TRUE;
                 }
-                if (g_pAppManager->GetServerExoApp()->GetPartyTable()->m_bSoloMode == 0)
+                if (g_pAppManager->GetServerExoApp()->GetPartyTable()->m_bSoloMode == FALSE)
                 {
                     Vector vDistance = pMember->m_vPosition - vLeader;
                     if (vDistance * vDistance > SERVER_TEMP_DEATH_MAX_DISTANCE_SQUARED)
@@ -3960,7 +3960,7 @@ CServerExoAppInternal::CServerExoAppInternal()
     m_oidModule = CGameObjectArray::INVALIDOBJID;
     m_pPlayerList = new CExoLinkedList<CSWSClient>;
     m_pSysAdminList = new CExoLinkedList<CSWSClient>;
-    m_bForceUpdate = 0;
+    m_bForceUpdate = FALSE;
     m_pSWSMessage = NULL;
     EXOXBOXASSERT(s_pServerExoAppInternal == NULL);
     s_pServerExoAppInternal = this;
@@ -3972,22 +3972,22 @@ CServerExoAppInternal::CServerExoAppInternal()
     }
 
     m_PauseState.m_nPauseState = 0;
-    m_bDoingStartNewModule = 0;
-    m_bMoveToModulePending = 0;
+    m_bDoingStartNewModule = FALSE;
+    m_bMoveToModulePending = FALSE;
     m_sMoveToModule = "";
-    m_bLoadingModule = 0;
-    m_bAutoSavePending = 0;
-    m_bExportAllCharactersPending = 0;
-    m_bNeedCharacterPending = 0;
+    m_bLoadingModule = FALSE;
+    m_bAutoSavePending = FALSE;
+    m_bExportAllCharactersPending = FALSE;
+    m_bNeedCharacterPending = FALSE;
     m_pTimestopExclusionList = new CExoLinkedList<unsigned long>;
     m_pPauseExclusionList = new CExoLinkedList<unsigned long>;
     m_nEstimatedSaveSize = 0;
     m_pPCListPosition = NULL;
     m_sLastConversation = "";
     m_nActionConversation = 0;
-    m_bIgnoreConversationStartRange = 0;
-    m_bLoadFromSaveGame = 0;
-    m_bButtonMashCheck = 0;
+    m_bIgnoreConversationStartRange = FALSE;
+    m_bLoadFromSaveGame = FALSE;
+    m_bButtonMashCheck = FALSE;
     m_oidLastModuleFound = OBJECT_INVALID;
     m_pLastModuleFound = NULL;
     m_oidAreaCache = OBJECT_INVALID;
@@ -3997,7 +3997,7 @@ CServerExoAppInternal::CServerExoAppInternal()
     m_nAutoSaveElapsedTime = 0;
     m_nAutoSaveCalendarDay = 0;
     m_nAutoSaveTimeOfDay = 0;
-    m_bAutoSaveTimerExpired = 0;
+    m_bAutoSaveTimerExpired = FALSE;
     m_nAutoSaveLastTime = 0;
 #ifndef _XBOX
     m_sSaveGameName = "";
@@ -4011,7 +4011,7 @@ void CServerExoAppInternal::SendStartStallEvent(unsigned long nEvent)  // Xbox 0
     pMessage->SendServerToPlayerLoadBar_StartStallEvent(nEvent);
 }
 // PC 0x004EF960 GOG 0x004EFDB0 Xbox 0x0025A880
-int CServerExoAppInternal::LoadCharacterStart(
+BOOL CServerExoAppInternal::LoadCharacterStart(
     unsigned char nType, CSWSPlayer* pPlayer, CResRef cResRef,
     void* pData, unsigned long nSize)
 {
@@ -4066,12 +4066,12 @@ int CServerExoAppInternal::LoadCharacterStart(
             CExoFile* pFile = new CExoFile("TEMP:temp_char", RESTYPE_BIC, "wb");
             if (pFile == NULL)
             {
-                return 0;
+                return FALSE;
             }
             if (!pFile->FileOpened())
             {
                 delete pFile;
-                return 0;
+                return FALSE;
             }
             pFile->Write(pData, 1, nSize);
             delete pFile;
@@ -4107,7 +4107,7 @@ int CServerExoAppInternal::LoadCharacterStart(
     {
         LoadCharacterFinish(pPlayer, 0);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004EFDF0 GOG 0x004EE8C0 Xbox 0x0025AC30
 inline void CServerExoAppInternal::SetEstimatedSaveSize(
@@ -4161,14 +4161,14 @@ void CServerExoAppInternal::UpdateWindowTitle()
 }
 
 inline void CServerExoAppInternal::SendExitingStartNewModuleMessage(
-    int bSuccess)
+    BOOL bSuccess)
 {
     CSWSMessage* pMessage = GetServerExoApp()->GetSWSMessage();
     pMessage->SendServerToPlayerModule_EndStartNewModule(bSuccess);
-    m_bDoingStartNewModule = 0;
+    m_bDoingStartNewModule = FALSE;
 }
 // PC 0x004F00E0 GOG 0x004EF300 Xbox 0x00259E60
-void CServerExoAppInternal::Shutdown(int bExit, int bSave)
+void CServerExoAppInternal::Shutdown(BOOL bExit, BOOL bSave)
 {
     int nPVP = m_pServerInfo->m_nPVP;
     m_lstPendingPlayers.SetSize(0);
@@ -4353,18 +4353,18 @@ CServerExoAppInternal::~CServerExoAppInternal()
 }
 // PC 0x004F0700 GOG 0x004F0240 Xbox 0x0025AE70
 void CServerExoAppInternal::PlayerListChange(unsigned long nPlayerId,
-                                           int bAdded, int bGuaranteed)
+                                           BOOL bAdded, BOOL bGuaranteed)
 {
     CExoString sTimestamp;
 
     g_pExoBase->m_pExoDebug->GetCurrentTimestamp(sTimestamp);
-    if (bAdded == 1)
+    if (bAdded == TRUE)
     {
         CNetLayerPlayerInfo* pPlayerInfo = m_pNetLayer->GetPlayerInfo(nPlayerId);
         CExoString sPlayerName(pPlayerInfo->m_sPlayerName);
         EXOLOG("ADDING PLAYER : %d - %s\n", nPlayerId, sPlayerName.CStr());
         pPlayerInfo = m_pNetLayer->GetPlayerInfo(nPlayerId);
-        if (pPlayerInfo->m_bAuthorized == 1)
+        if (pPlayerInfo->m_bAuthorized == TRUE)
         {
             CSWSSysAdmin* pAdmin = new CSWSSysAdmin(nPlayerId);
             pAdmin->m_nLanguage = 0;
@@ -4373,7 +4373,7 @@ void CServerExoAppInternal::PlayerListChange(unsigned long nPlayerId,
                    sTimestamp.CStr());
         }
         pPlayerInfo = m_pNetLayer->GetPlayerInfo(nPlayerId);
-        if (pPlayerInfo->m_bPlayer == 1)
+        if (pPlayerInfo->m_bPlayer == TRUE)
         {
             CSWSPlayer* pPlayer = new CSWSPlayer(nPlayerId);
             pPlayer->m_nLanguage = 0;
@@ -4384,15 +4384,15 @@ void CServerExoAppInternal::PlayerListChange(unsigned long nPlayerId,
         m_pSWSMessage->SendServerToServerAdminPlayerList(
             CNetLayer::PLAYERID_ALL_SERVERADMINS);
     }
-    else if (bAdded == 0)
+    else if (bAdded == FALSE)
     {
         CNetLayerPlayerInfo* pPlayerInfo = m_pNetLayer->GetPlayerInfo(nPlayerId);
         CExoString sPlayerName(pPlayerInfo->m_sPlayerName);
-        int bShutdown = 0;
+        BOOL bShutdown = FALSE;
         CExoLinkedListNode* pNode;
 
         pPlayerInfo = m_pNetLayer->GetPlayerInfo(nPlayerId);
-        if (pPlayerInfo->m_bAuthorized == 1)
+        if (pPlayerInfo->m_bAuthorized == TRUE)
         {
             pNode = m_pSysAdminList->GetHeadPos();
             while (pNode != NULL)
@@ -4410,7 +4410,7 @@ void CServerExoAppInternal::PlayerListChange(unsigned long nPlayerId,
                    sTimestamp.CStr());
         }
         pPlayerInfo = m_pNetLayer->GetPlayerInfo(nPlayerId);
-        if (pPlayerInfo->m_bPlayer == 1)
+        if (pPlayerInfo->m_bPlayer == TRUE)
         {
             pNode = m_pPlayerList->GetHeadPos();
             while (pNode != NULL)
@@ -4603,7 +4603,7 @@ void CServerExoAppInternal::ReprocessExclusionListActions(unsigned char nPauseTy
     }
 }
 // PC 0x004F2590 GOG 0x004F20D0 Xbox 0x0025BB00
-int CServerExoAppInternal::LoadModule(const CExoString& sModule,
+BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
                                      CSWSPlayer* pPlayer)
 {
     unsigned __int64 nFreeBytes;
@@ -4623,9 +4623,9 @@ int CServerExoAppInternal::LoadModule(const CExoString& sModule,
 
         EXOLOG("Loading Module: %s [%s]\n", sModule.CStr(), sTimestamp.CStr());
 
-        if (m_bLoadingModule != 1)
+        if (m_bLoadingModule != TRUE)
         {
-            m_bLoadingModule = 1;
+            m_bLoadingModule = TRUE;
         }
         if (pModule != NULL)
         {
@@ -4830,10 +4830,10 @@ int CServerExoAppInternal::LoadModule(const CExoString& sModule,
         CSWReentrantServerStats* pFinalNameStats = g_pAppManager->m_pReentrantServerStats;
         pFinalNameStats->m_sName = sModuleName;
     }
-    return 1;
+    return TRUE;
 
 LoadModuleFailed:
-    return 0;
+    return FALSE;
 }
 // PC 0x004F35B0 GOG 0x004F30F0 Xbox 0x0025C7C0
 void CServerExoAppInternal::DealWithLoadGameError(unsigned long nLoadErr)
@@ -4842,15 +4842,15 @@ void CServerExoAppInternal::DealWithLoadGameError(unsigned long nLoadErr)
 
     UnloadModule();
     pStats->m_nError = nLoadErr;
-    pStats->m_bOperationEndPending = 1;
+    pStats->m_bOperationEndPending = TRUE;
     if (g_nClientServerMode == 2)
     {
-        pStats->m_bOperationEndPending = 0;
-        pStats->m_bOperationActive = 0;
+        pStats->m_bOperationEndPending = FALSE;
+        pStats->m_bOperationActive = FALSE;
         pStats->m_nOperation = 0;
     }
     m_nServerMode = 0;
-    m_bLoadingModule = 0;
+    m_bLoadingModule = FALSE;
     g_pAppManager->m_pServerExoApp->GetSWSMessage()
         ->SendServerToPlayerLoadBar_EndStallEvent(CSWSMessage::LOADBAR_STALL_EVENT_LOAD_MODULE, nLoadErr);
 }
@@ -4860,14 +4860,14 @@ void CServerExoAppInternal::TogglePauseState(unsigned char nPauseType)
     SetPauseState(nPauseType, !GetPauseState(nPauseType));
 }
 // PC 0x004F0F20 GOG 0x004F0A60 Xbox 0x0025B610
-void CServerExoAppInternal::SetPauseState(unsigned char nPauseType, int bPause)
+void CServerExoAppInternal::SetPauseState(unsigned char nPauseType, BOOL bPause)
 {
     CSWSMessage* pMessage = m_pSWSMessage;
     CWorldTimer* pTimer;
 
     if (GetPauseState(nPauseType) != bPause)
     {
-        if (bPause == 1)
+        if (bPause == TRUE)
         {
             m_PauseState.m_nPauseState |= nPauseType;
             m_pWorldTimer->PauseWorldTimer();
@@ -4927,10 +4927,10 @@ void CServerExoAppInternal::SetPauseState(unsigned char nPauseType, int bPause)
     }
 }
 // PC 0x004F3640 GOG 0x004F3180 Xbox 0x0025C850
-int CServerExoAppInternal::LoadGame(unsigned long nSlot,
-                                    const CExoString& sName,
-                                    const CExoString& sModule,
-                                    CSWSPlayer* pPlayer)
+BOOL CServerExoAppInternal::LoadGame(unsigned long nSlot,
+                                     const CExoString& sName,
+                                     const CExoString& sModule,
+                                     CSWSPlayer* pPlayer)
 {
     CExoString sDirectory;
     CExoString sGameName;
@@ -4970,18 +4970,18 @@ int CServerExoAppInternal::LoadGame(unsigned long nSlot,
     m_globalVariableTable.Load();
     g_pExoResMan->RemoveResourceDirectory(sDirectory);
 
-    m_partyTable.m_bSkipPartyPositioning = 1;
+    m_partyTable.m_bSkipPartyPositioning = TRUE;
     m_nAutoSaveElapsedTime = 0;
-    m_bAutoSaveTimerExpired = 0;
+    m_bAutoSaveTimerExpired = FALSE;
 
     return LoadModule(sModule, pPlayer);
 }
 
 // Dead code: not in the PC executable
-int CServerExoAppInternal::SendEnteringStartNewModuleMessage()
+BOOL CServerExoAppInternal::SendEnteringStartNewModuleMessage()
 {
     GetServerExoApp()->GetSWSMessage()->SendServerToPlayerModule_StartStartNewModule();
-    return 1;
+    return TRUE;
 }
 // PC 0x004F3820 GOG 0x004F3360
 int CServerExoAppInternal::ExecuteLoadModule(const CExoString& sModule)
@@ -4997,9 +4997,9 @@ int CServerExoAppInternal::ExecuteLoadModule(const CExoString& sModule)
 
     SendEnteringStartNewModuleMessage();
     g_pExoInput->ClearEvents();
-    g_bMouseCameraRotateToggle = 0;
-    g_bLeftMouseDown = 0;
-    g_bShiftActionState = 0;
+    g_bMouseCameraRotateToggle = FALSE;
+    g_bLeftMouseDown = FALSE;
+    g_bShiftActionState = FALSE;
     g_pAppManager->m_pClientExoApp->ResetDriveAcceleration();
 
     g_pAppManager->m_pClientExoApp->GetWorldTimer()->PauseWorldTimer();
@@ -5011,12 +5011,12 @@ int CServerExoAppInternal::ExecuteLoadModule(const CExoString& sModule)
     return LoadModule(sModule, NULL);
 }
 // PC 0x004F3920 GOG 0x004F3460
-int CServerExoAppInternal::StartNewModule(const CExoString& sModule)
+BOOL CServerExoAppInternal::StartNewModule(const CExoString& sModule)
 {
     int bLoadingModule = m_bLoadingModule;
-    if (bLoadingModule == 1)
+    if (bLoadingModule == TRUE)
     {
-        return 0;
+        return FALSE;
     }
 
     g_pAppManager->GetClientExoApp()->SetLoadScreenHint(
@@ -5036,22 +5036,22 @@ int CServerExoAppInternal::StartNewModule(const CExoString& sModule)
                                 (unsigned long*)NULL))
     {
         g_pExoResMan->RemoveResourceDirectory("MODULES:");
-        return 0;
+        return FALSE;
     }
     g_pExoResMan->RemoveResourceDirectory("MODULES:");
 
-    m_bLoadingModule = 1;
-    m_bDoingStartNewModule = 1;
+    m_bLoadingModule = TRUE;
+    m_bDoingStartNewModule = TRUE;
     ForceRunAreaOnExitScripts();
     if (!StorePlayerCharacters())
     {
-        m_bDoingStartNewModule = 0;
-        return 0;
+        m_bDoingStartNewModule = FALSE;
+        return FALSE;
     }
     if (!StoreCurrentModule())
     {
-        m_bDoingStartNewModule = 0;
-        return 0;
+        m_bDoingStartNewModule = FALSE;
+        return FALSE;
     }
 
     C2DA* pModuleSave = new C2DA("modulesave", 0);
@@ -5075,13 +5075,13 @@ int CServerExoAppInternal::StartNewModule(const CExoString& sModule)
     return ExecuteLoadModule(sModule);
 }
 // PC 0x004F3BB0 GOG 0x004F36F0 Xbox 0x0025C9F0
-int CServerExoAppInternal::MainLoop()
+BOOL CServerExoAppInternal::MainLoop()
 {
 
     UpdateAutoSaveTimer();
     CSWReentrantServerStats* pStats = g_pAppManager->m_pReentrantServerStats;
-    int bReentrantOperation = pStats->m_bOperationActive;
-    if (bReentrantOperation == 0)
+    BOOL bReentrantOperation = pStats->m_bOperationActive;
+    if (bReentrantOperation == FALSE)
     {
         if (GetActivePauseState() == 0)
             m_pWorldTimer->SetSnapshotTime();
@@ -5092,22 +5092,22 @@ int CServerExoAppInternal::MainLoop()
         m_pNetLayer->UpdateStatusLoop(CNetLayer::APPLICATION_SERVER);
         TempDeathUpdate();
         UpdateMapData();
-        if (g_pAppManager->m_pReentrantServerStats->m_bOperationActive == 0 &&
+        if (g_pAppManager->m_pReentrantServerStats->m_bOperationActive == FALSE &&
             m_nServerMode == SERVER_MODE_RUNNING)
         {
             m_pServerAIMaster->UpdateState();
-            int bForceUpdate = m_bForceUpdate;
+            BOOL bForceUpdate = m_bForceUpdate;
             UpdateClientGameObjects(bForceUpdate);
-            m_bForceUpdate = 0;
+            m_bForceUpdate = FALSE;
         }
 #ifdef _XBOX
-        int bTransitionReady = 1;
-        if (m_bMoveToModulePending == 1)
+        BOOL bTransitionReady = TRUE;
+        if (m_bMoveToModulePending == TRUE)
         {
             if (m_nAutoSaveCalendarDay == 0)
             {
                 m_nAutoSaveCalendarDay = 1;
-                bTransitionReady = 0;
+                bTransitionReady = FALSE;
                 g_pExoInput->SetActive(0);
                 g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_PAUSE_ALL);
                 m_nAutoSaveTimeOfDay = g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
@@ -5118,13 +5118,13 @@ int CServerExoAppInternal::MainLoop()
                     (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000) -
                         m_nAutoSaveTimeOfDay > 500;
                 g_pExoInput->UpdateJoysticks();
-                if (m_bMoveToModulePending == 0)
+                if (m_bMoveToModulePending == FALSE)
                     g_pAppManager->GetClientExoApp()->GetInGameGui()->UpdateControllerPauseState();
             }
         }
-        if (m_bMoveToModulePending == 1 && bTransitionReady == 1 &&
+        if (m_bMoveToModulePending == TRUE && bTransitionReady == TRUE &&
             g_pAppManager->GetClientExoApp()->GetInGameGui()
-                ->m_bControllerPauseActive == 0)
+                ->m_bControllerPauseActive == FALSE)
         {
             g_pAppManager->GetServerExoApp()->GetGlobalVariableTable()->SetValueNumber(
                 "000_Human_Conf_Active", 0);
@@ -5136,13 +5136,13 @@ int CServerExoAppInternal::MainLoop()
             AurReleaseFrameTexture();
             if (!StorePlayerCharacters())
             {
-                m_bDoingStartNewModule = 0;
-                return 0;
+                m_bDoingStartNewModule = FALSE;
+                return FALSE;
             }
             if (!StoreCurrentModule())
             {
-                m_bDoingStartNewModule = 0;
-                return 0;
+                m_bDoingStartNewModule = FALSE;
+                return FALSE;
             }
             if (g_pExoResMan->CreateDirectory2("REBOOTDATA:") == 0)
             {
@@ -5164,7 +5164,7 @@ int CServerExoAppInternal::MainLoop()
                 *g_pAppManager->GetClientExoApp()->GetMoveToModuleMovies());
             CExoString sLoadScreen("");
             CExoString sLoadMusic("");
-            int bMinGlobalRim = 0;
+            BOOL bMinGlobalRim = FALSE;
             if (lMovies.num == 0 && !sModule.IsEmpty())
             {
                 g_pAppManager->GetClientExoApp()->SetLoadScreenByModuleName(sModule);
@@ -5200,7 +5200,7 @@ int CServerExoAppInternal::MainLoop()
                 sMovie6 = lMovies.element[5];
             if (IsMoveToModuleMinGlobalRim() == 1)
             {
-                bMinGlobalRim = 1;
+                bMinGlobalRim = TRUE;
             }
             int nAutoCalInfo = g_pExoInput->GetAutoCalInfo();
             int nPortBinding = g_pExoInput->GetPortBinding();
@@ -5289,10 +5289,10 @@ int CServerExoAppInternal::MainLoop()
             ExoXboxLaunch(&cParams, g_pAppManager->GetServerExoApp()->GetModuleName().CStr());
         }
 #else
-        int bMovePending = m_bMoveToModulePending;
-        if (bMovePending == 1 &&
+        BOOL bMovePending = m_bMoveToModulePending;
+        if (bMovePending == TRUE &&
             g_pAppManager->GetClientExoApp()->GetInGameGui()
-                ->m_bControllerPauseActive == 0)
+                ->m_bControllerPauseActive == FALSE)
         {
             g_pAppManager->GetServerExoApp()->GetGlobalVariableTable()->SetValueNumber(
                 "000_Human_Conf_Active", 0);
@@ -5317,17 +5317,17 @@ int CServerExoAppInternal::MainLoop()
             g_pAppManager->GetServerExoApp()->SetMoveToPausedCalendarDay(nCalendarDay);
             m_partyTable.UpdateMembers(0);
             StartNewModule(m_sMoveToModule);
-            m_bMoveToModulePending = 0;
+            m_bMoveToModulePending = FALSE;
         }
 #endif
         pStats = g_pAppManager->m_pReentrantServerStats;
-        if (pStats->m_bOperationActive == 0 &&
+        if (pStats->m_bOperationActive == FALSE &&
             g_pAppManager->GetServerExoApp()->GetPlayerCreature() != NULL &&
             g_pAppManager->GetServerExoApp()->GetPlayerCreature()->GetArea() != NULL &&
             !g_pAppManager->GetClientExoApp()->GetAreaNotReadyToDisplay())
         {
-            int bPartyAlive = 0;
-            if (m_bAutoSavePending == 1)
+            BOOL bPartyAlive = FALSE;
+            if (m_bAutoSavePending == TRUE)
             {
                 for (int nMember = 0; nMember < CSWParty::MAX_MEMBERS; nMember++)
                 {
@@ -5336,7 +5336,7 @@ int CServerExoAppInternal::MainLoop()
                     if (pCharacter != NULL &&
                         pCharacter->GetServerCreature()->GetCurrentHitPoints(0) > 1)
                     {
-                        bPartyAlive = 1;
+                        bPartyAlive = TRUE;
                         break;
                     }
                 }
@@ -5370,7 +5370,7 @@ int CServerExoAppInternal::MainLoop()
                     if (g_pAppManager->GetClientExoApp()->GetInGameGui()
                             ->m_nGlobalDialogState != 0)
                         g_pAppManager->GetClientExoApp()->GetInGameGui()
-                            ->m_bHoldWorldFadeInForDialog = 1;
+                            ->m_bHoldWorldFadeInForDialog = TRUE;
                     else
                     {
                         Vector vBlack(0.0f, 0.0f, 0.0f);
@@ -5384,18 +5384,18 @@ int CServerExoAppInternal::MainLoop()
                     g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo->StartSounds();
                 }
             }
-            m_bAutoSavePending = 0;
+            m_bAutoSavePending = FALSE;
         }
-        if (m_bExportAllCharactersPending == 1)
+        if (m_bExportAllCharactersPending == TRUE)
         {
             ExportAllPlayers();
-            m_bExportAllCharactersPending = 0;
+            m_bExportAllCharactersPending = FALSE;
         }
-        if (m_bNeedCharacterPending == 1)
+        if (m_bNeedCharacterPending == TRUE)
         {
             m_pSWSMessage->SendServerToPlayerLogin_NeedCharacter(
                 ((CSWSPlayer*)m_pPlayerList->GetHead())->m_nPlayerId);
-            m_bNeedCharacterPending = 0;
+            m_bNeedCharacterPending = FALSE;
         }
     }
     else
@@ -5410,13 +5410,13 @@ int CServerExoAppInternal::MainLoop()
             {
                 CExoString sModule(pStats->m_sName);
                 CSWSModule* pModule = GetModule();
-                int bLoadingSaveGame = 0;
+                BOOL bLoadingSaveGame = FALSE;
 #ifdef _XBOX
                 if (g_pAppManager->GetClientExoApp()->GetLoadingSaveGame() == 1)
 #else
                 if (m_bLoadFromSaveGame)
 #endif
-                    bLoadingSaveGame = 1;
+                    bLoadingSaveGame = TRUE;
                 if (pStats->m_nProgressTotal == 0)
                 {
                     CExoString sModuleName(pStats->m_sName);
@@ -5427,14 +5427,14 @@ int CServerExoAppInternal::MainLoop()
                         DealWithLoadGameError(LOAD_GAME_ERROR_COPY_MODULE);
                     else
                     {
-                        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bFadeUntilScript = 0;
+                        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bFadeUntilScript = FALSE;
                         pModule = new CSWSModule(sModuleName, 0,
                             (unsigned short)nType == RESTYPE_SAV ||
                             (unsigned short)nType == RESTYPE_RSV);
                         m_oidModule = pModule->GetId();
                         if ((unsigned short)nType == RESTYPE_RSV)
                         {
-                            pModule->m_bIsNWMFile = 1;
+                            pModule->m_bIsNWMFile = TRUE;
                             pModule->m_sSaveName = sModuleName;
                         }
                         unsigned long nError = pModule->LoadModuleStart(
@@ -5454,20 +5454,20 @@ int CServerExoAppInternal::MainLoop()
                     if (nError != 0)
                         DealWithLoadGameError(nError);
                 }
-                else if (pStats->m_bOperationEndPending != 1)
+                else if (pStats->m_bOperationEndPending != TRUE)
                 {
                     unsigned long nError = pModule->LoadModuleFinish();
                     if (nError != 0)
                         DealWithLoadGameError(nError);
-                    pStats->m_bOperationEndPending = 1;
+                    pStats->m_bOperationEndPending = TRUE;
                     if (g_nClientServerMode == CLIENT_SERVER_MODE_SERVER)
                     {
-                        pStats->m_bOperationEndPending = 0;
-                        pStats->m_bOperationActive = 0;
+                        pStats->m_bOperationEndPending = FALSE;
+                        pStats->m_bOperationActive = FALSE;
                         pStats->m_nOperation = 0;
                     }
                     m_nServerMode = SERVER_MODE_LOADING;
-                    m_bLoadingModule = 0;
+                    m_bLoadingModule = FALSE;
                     g_pAppManager->GetServerExoApp()->GetSWSMessage()
                         ->SendServerToPlayerLoadBar_EndStallEvent(CSWSMessage::LOADBAR_STALL_EVENT_LOAD_MODULE, 0);
                     m_pSWSMessage->SendServerToPlayerServerStatus_Status(
@@ -5502,7 +5502,7 @@ int CServerExoAppInternal::MainLoop()
             g_pAppManager->DestroyServer();
     }
     UpdateLogHeartbeatTimer(g_pExoBase->m_pExoTimers->GetHighResolutionTimer());
-    return 0;
+    return FALSE;
 }
 template <> inline int CExoArrayList<unsigned long>::Contains(unsigned long value) const  // Xbox 0x002B3910
 {
@@ -5598,7 +5598,7 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, C2DA* p2DA)
     pGFF->WriteFieldCExoString(&cRoot, sModule, "LASTMODULE");
     pGFF->WriteFieldDWORD(&cRoot, m_partyTable.GetTotalPlayedSeconds(), "TIMEPLAYED");
 #ifndef _XBOX
-    int bCheatUsed = m_partyTable.m_bCheatUsed;
+    BOOL bCheatUsed = m_partyTable.m_bCheatUsed;
     pGFF->WriteFieldBYTE(&cRoot, bCheatUsed, "CHEATUSED");
 #endif
     pGFF->WriteFieldBYTE(&cRoot, 1, "PCAUTOSAVE");

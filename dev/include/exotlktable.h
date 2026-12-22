@@ -25,7 +25,7 @@ class CTlkFile : public CExoFile
 public:
     CTlkFile(const CExoString& sResRef);
     ~CTlkFile();
-    int ReadHeader();
+    BOOL ReadHeader();
 
     static const unsigned long TLK_FILE_TYPE;
 
@@ -103,16 +103,16 @@ public:
     CTlkTable();
 
     ~CTlkTable();
-    int OpenFile(const CExoString& sResRef);
-    int AddFile(const CExoString& sResRef, int nContentPackage);
-    int RemoveFile(int nContentPackage);
-    int Fetch(unsigned long nStrRef, STR_RES& pResult, unsigned char nGender);
+    BOOL OpenFile(const CExoString& sResRef);
+    BOOL AddFile(const CExoString& sResRef, int nContentPackage);
+    BOOL RemoveFile(int nContentPackage);
+    BOOL Fetch(unsigned long nStrRef, STR_RES& pResult, unsigned char nGender);
     CExoString GetSimpleString(unsigned long nStrRef);
     void ClearCustomTokens();
     void SetCustomToken(int nToken, const CExoString& sValue);
     void ParseStr(CExoString& sText);
     int GetLanguageVersion();
-    int ExoIsDBCSLeadByte(unsigned char c);
+    BOOL ExoIsDBCSLeadByte(unsigned char c);
     char* RemapFontName(char* sFontName);
     // PC 0x006049D0 GOG 0x006049B0 Xbox 0x000C4DE0
     virtual void GetTokenValue(const CTlkTableToken&, CExoString&)
@@ -131,11 +131,11 @@ public:
     int m_nLanguageTokenCount;
     SCustomToken* m_pCustomTokens;
     int m_nCustomTokenCount;
-    int m_bParsing;
-    int m_bDebugMode;
+    BOOL m_bParsing;
+    BOOL m_bDebugMode;
 
 protected:
-    int FetchInternal(unsigned long nStrRef, STR_RES& strRes, int bParseTokens);
+    BOOL FetchInternal(unsigned long nStrRef, STR_RES& strRes, BOOL bParseTokens);
 };
 
 extern CTlkTable* g_pTlkTable;

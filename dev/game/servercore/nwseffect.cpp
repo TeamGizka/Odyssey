@@ -125,7 +125,7 @@ int CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldWORD(pStruct, m_nSubType, "SubType");
     float fDuration = m_fDuration;
     pRes->WriteFieldFLOAT(pStruct, fDuration, "Duration");
-    int bSkipOnLoad = m_bSkipOnLoad;
+    BOOL bSkipOnLoad = m_bSkipOnLoad;
     pRes->WriteFieldBYTE(pStruct, bSkipOnLoad, "SkipOnLoad");
     unsigned long nExpireDay = m_nExpireDay;
     unsigned long nExpireTime = m_nExpireTime;
@@ -135,7 +135,7 @@ int CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldDWORD(pStruct, oidCreator, "CreatorId");
     unsigned long nSpellId = m_nSpellId;
     pRes->WriteFieldDWORD(pStruct, nSpellId, "SpellId");
-    int bExposed = m_bExposed;
+    BOOL bExposed = m_bExposed;
     pRes->WriteFieldINT(pStruct, bExposed, "IsExposed");
     int nNumIntegers = m_nNumIntegers;
     pRes->WriteFieldINT(pStruct, nNumIntegers, "NumIntegers");
@@ -486,9 +486,9 @@ int CGameEffect::GetEffectTypeScriptConstant()
     return nResult;
 }
 // PC 0x005414E0 GOG 0x00541600 Xbox 0x0020ECC0
-CGameEffect::CGameEffect(int bDynamic)
+CGameEffect::CGameEffect(BOOL bDynamic)
 {
-    if (bDynamic == 1)
+    if (bDynamic == TRUE)
     {
         m_nID = m_nNextID++;
     }
@@ -498,7 +498,7 @@ CGameEffect::CGameEffect(int bDynamic)
     }
 
     m_bExposed = bDynamic;
-    m_bSkipOnLoad = 0;
+    m_bSkipOnLoad = FALSE;
     m_nType = 0;
     m_nSubType = 0;
     m_fDuration = 0.0f;
@@ -530,7 +530,7 @@ CGameEffect::CGameEffect(int bDynamic)
 CGameEffect::CGameEffect(CGameEffect* pEffect)
 {
     m_nID = 0;
-    m_bExposed = 0;
+    m_bExposed = FALSE;
     m_nType = 0;
     m_nSubType = 0;
     m_fDuration = 0.0f;
@@ -563,10 +563,10 @@ CGameEffect::CGameEffect(CGameEffect* pEffect)
     m_nExpireTime = pEffect->m_nExpireTime;
     m_oidCreator = pEffect->m_oidCreator;
     m_nSpellId = pEffect->m_nSpellId;
-    m_bSkipOnLoad = 0;
+    m_bSkipOnLoad = FALSE;
 }
 // PC 0x00541730 GOG 0x00541850 Xbox 0x0020EEC0
-void CGameEffect::CopyEffect(CGameEffect* pEffect, int bSkipIntegers)
+void CGameEffect::CopyEffect(CGameEffect* pEffect, BOOL bSkipIntegers)
 {
     if (pEffect != NULL)
     {
@@ -599,7 +599,7 @@ void CGameEffect::CopyEffect(CGameEffect* pEffect, int bSkipIntegers)
 
         SetNumIntegers(pEffect->m_nNumIntegers);
 
-        if (bSkipIntegers == 0)
+        if (bSkipIntegers == FALSE)
         {
             for (int i = 0; i < m_nNumIntegers; i++)
             {
@@ -801,7 +801,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     CResList list;
     CResStruct element;
     CExoString sValue;
-    int bSuccess;
+    BOOL bSuccess;
 #ifdef _XBOX
     int nValue;
 #endif

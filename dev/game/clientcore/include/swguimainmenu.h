@@ -23,8 +23,8 @@ public:
             m_pfnCallback = 0;
         }
         CExoString m_sMessage;
-        int m_bHideButtons;
-        int m_bAllowCancel;
+        BOOL m_bHideButtons;
+        BOOL m_bAllowCancel;
         CSWGuiObject* m_pCallbackObject;
         CSWGuiHandler m_pfnCallback;
 #else
@@ -94,13 +94,13 @@ public:
     CSWGuiButton m_btnExit;
     CSWGuiButton m_btnWarp;
 #endif
-    int m_bReady;
+    BOOL m_bReady;
     int m_nDrawCount;
 #ifdef _XBOX
     Vector m_vButtonTextColor;
 #endif
     CSWCCreature* m_pCreature;
-    int m_bIdleTimerDisabled;
+    BOOL m_bIdleTimerDisabled;
 };
 
 #include "swgui.h"

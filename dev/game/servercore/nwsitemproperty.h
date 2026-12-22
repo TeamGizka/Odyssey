@@ -22,7 +22,7 @@ public:
     virtual int OnItemPropertyApplied(CSWSItem* pItem,
                                       CSWItemProperty* pProperty,
                                       CSWSCreature* pCreature,
-                                      unsigned long nIndex, int bLoading) = 0;
+                                      unsigned long nIndex, BOOL bLoading) = 0;
     virtual int OnItemPropertyRemoved(CSWSItem* pItem,
                                       CSWItemProperty* pProperty,
                                       CSWSCreature* pCreature,
@@ -45,7 +45,7 @@ public:
     virtual int OnItemPropertyApplied(CSWSItem* pItem,
                                       CSWItemProperty* pProperty,
                                       CSWSCreature* pCreature,
-                                      unsigned long nIndex, int bLoading);
+                                      unsigned long nIndex, BOOL bLoading);
     virtual int OnItemPropertyRemoved(CSWSItem* pItem,
                                       CSWItemProperty* pProperty,
                                       CSWSCreature* pCreature,
@@ -53,98 +53,98 @@ public:
 
     int ApplyEnhancementBonus(CSWSItem* pItem, CSWItemProperty* pProperty,
                               CSWSCreature* pCreature, unsigned long nIndex,
-                              int bLoading);
+                              BOOL bLoading);
     int ApplyEnhancementPenalty(CSWSItem* pItem, CSWItemProperty* pProperty,
                                 CSWSCreature* pCreature, unsigned long nIndex,
-                                int bLoading);
+                                BOOL bLoading);
     int ApplyDamageBonus(CSWSItem* pItem, CSWItemProperty* pProperty,
                          CSWSCreature* pCreature, unsigned long nIndex,
-                         int bLoading);
+                         BOOL bLoading);
     int ApplyAttackBonus(CSWSItem* pItem, CSWItemProperty* pProperty,
                          CSWSCreature* pCreature, unsigned long nIndex,
-                         int bLoading);
+                         BOOL bLoading);
     int ApplyAttackPenalty(CSWSItem* pItem, CSWItemProperty* pProperty,
                            CSWSCreature* pCreature, unsigned long nIndex,
-                           int bLoading);
+                           BOOL bLoading);
     int ApplyLight(CSWSItem* pItem, CSWItemProperty* pProperty,
-                   CSWSCreature* pCreature, unsigned long nIndex, int bLoading);
+                   CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading);
     int ApplyAbilityBonus(CSWSItem* pItem, CSWItemProperty* pProperty,
                           CSWSCreature* pCreature, unsigned long nIndex,
-                          int bLoading);
+                          BOOL bLoading);
     int ApplyACBonus(CSWSItem* pItem, CSWItemProperty* pProperty,
                      CSWSCreature* pCreature, unsigned long nIndex,
-                     int bLoading);
+                     BOOL bLoading);
     int ApplyImprovedForceResistance(CSWSItem* pItem,
                                      CSWItemProperty* pProperty,
                                      CSWSCreature* pCreature,
-                                     unsigned long nIndex, int bLoading);
+                                     unsigned long nIndex, BOOL bLoading);
     int ApplyChangedSavingThrow(CSWSItem* pItem, int nSaveValue,
                                 CSWItemProperty* pProperty,
-                                CSWSCreature* pCreature, int bLoading);
-    int ApplyChangedSavingThrowVsX(CSWSItem* pItem, int nSaveValue, CSWItemProperty* pProperty, CSWSCreature* pCreature, int bLoading);
+                                CSWSCreature* pCreature, BOOL bLoading);
+    int ApplyChangedSavingThrowVsX(CSWSItem* pItem, int nSaveValue, CSWItemProperty* pProperty, CSWSCreature* pCreature, BOOL bLoading);
     int ApplySpecialWalk(CSWSItem* pItem, CSWItemProperty* pProperty,
                          CSWSCreature* pCreature, unsigned long nIndex,
-                         int bLoading);
+                         BOOL bLoading);
     int ApplyTrueSeeing(CSWSItem* pItem, CSWItemProperty* pProperty,
                         CSWSCreature* pCreature, unsigned long nIndex,
-                        int bLoading);
+                        BOOL bLoading);
     int ApplyFreedomOfMovement(CSWSItem* pItem, CSWItemProperty* pProperty,
                                CSWSCreature* pCreature, unsigned long nIndex,
-                               int bLoading);
+                               BOOL bLoading);
     int ApplyBonusFeat(CSWSItem* pItem, CSWItemProperty* pProperty,
                        CSWSCreature* pCreature, unsigned long nIndex,
-                       int bLoading);
+                       BOOL bLoading);
     int ApplyDamageImmunity(CSWSItem* pItem, CSWItemProperty* pProperty,
                             CSWSCreature* pCreature, unsigned long nIndex,
-                            int bLoading);
+                            BOOL bLoading);
     int ApplyDamagePenalty(CSWSItem* pItem, CSWItemProperty* pProperty,
                            CSWSCreature* pCreature, unsigned long nIndex,
-                           int bLoading);
+                           BOOL bLoading);
     int ApplyDamageReduction(CSWSItem* pItem, CSWItemProperty* pProperty,
                              CSWSCreature* pCreature, unsigned long nIndex,
-                             int bLoading);
+                             BOOL bLoading);
     int ApplyDamageResistance(CSWSItem* pItem, CSWItemProperty* pProperty,
                               CSWSCreature* pCreature, unsigned long nIndex,
-                              int bLoading);
+                              BOOL bLoading);
     int ApplyDamageVulnerability(CSWSItem* pItem, CSWItemProperty* pProperty,
                                  CSWSCreature* pCreature, unsigned long nIndex,
-                                 int bLoading);
+                                 BOOL bLoading);
     int ApplyDecreaseAbilityScore(CSWSItem* pItem, CSWItemProperty* pProperty,
                                   CSWSCreature* pCreature, unsigned long nIndex,
-                                  int bLoading);
+                                  BOOL bLoading);
     int ApplyDecreaseAC(CSWSItem* pItem, CSWItemProperty* pProperty,
                         CSWSCreature* pCreature, unsigned long nIndex,
-                        int bLoading);
+                        BOOL bLoading);
     int ApplyDecreaseSkillModifier(CSWSItem* pItem, CSWItemProperty* pProperty,
                                    CSWSCreature* pCreature,
-                                   unsigned long nIndex, int bLoading);
+                                   unsigned long nIndex, BOOL bLoading);
     int ApplyImmunity(CSWSItem* pItem, CSWItemProperty* pProperty,
                       CSWSCreature* pCreature, unsigned long nIndex,
-                      int bLoading);
+                      BOOL bLoading);
     int ApplySkillBonus(CSWSItem* pItem, CSWItemProperty* pProperty,
                         CSWSCreature* pCreature, unsigned long nIndex,
-                        int bLoading);
+                        BOOL bLoading);
     int ApplyRegeneration(CSWSItem* pItem, CSWItemProperty* pProperty,
                           CSWSCreature* pCreature, unsigned long nIndex,
-                          int bLoading);
+                          BOOL bLoading);
     int ApplyBlasterBoltDeflectionIncrease(CSWSItem* pItem,
                                            CSWItemProperty* pProperty,
                                            CSWSCreature* pCreature,
-                                           unsigned long nIndex, int bLoading);
+                                           unsigned long nIndex, BOOL bLoading);
     int ApplyBlasterBoltDeflectionDecrease(CSWSItem* pItem,
                                            CSWItemProperty* pProperty,
                                            CSWSCreature* pCreature,
-                                           unsigned long nIndex, int bLoading);
+                                           unsigned long nIndex, BOOL bLoading);
     int ApplyDisguise(CSWSItem* pItem, CSWItemProperty* pProperty,
                       CSWSCreature* pCreature, unsigned long nIndex,
-                      int bLoading);
-    int ApplyDampenSound(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading);
+                      BOOL bLoading);
+    int ApplyDampenSound(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading);
     int RemoveDampenSound(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex);
-    int ApplyDoorCutting(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading);
-    int ApplyDoorSabering(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading);
-    int ApplySniperBonus(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading);
-    int ApplyRapidShotBonus(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading);
-    int ApplyMaxDexBonus(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading);
+    int ApplyDoorCutting(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading);
+    int ApplyDoorSabering(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading);
+    int ApplySniperBonus(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading);
+    int ApplyRapidShotBonus(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading);
+    int ApplyMaxDexBonus(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading);
     int RemoveMaxDexBonus(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex);
     int RemoveEnhancementBonus(CSWSItem* pItem, CSWItemProperty* pProperty,
                                CSWSCreature* pCreature, unsigned long nIndex);
@@ -166,12 +166,12 @@ public:
                                       unsigned long nIndex);
     int ApplyImprovedSavingThrow(CSWSItem* pItem, CSWItemProperty* pProperty,
                                  CSWSCreature* pCreature, unsigned long nIndex,
-                                 int bLoading);
-    int ApplyImprovedSavingThrowVsX(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading);
+                                 BOOL bLoading);
+    int ApplyImprovedSavingThrowVsX(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading);
     int ApplyReducedSavingThrow(CSWSItem* pItem, CSWItemProperty* pProperty,
                                 CSWSCreature* pCreature, unsigned long nIndex,
-                                int bLoading);
-    int ApplyReducedSavingThrowVsX(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading);
+                                BOOL bLoading);
+    int ApplyReducedSavingThrowVsX(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading);
     int RemoveChangedSavingThrow(int nSaveValue, CSWSItem* pItem,
                                  CSWItemProperty* pProperty,
                                  CSWSCreature* pCreature);
@@ -226,7 +226,7 @@ public:
     int RemoveReducedSavingThrow(CSWSItem* pItem, CSWItemProperty* pProperty,
                                  CSWSCreature* pCreature, unsigned long nIndex);
     int RemoveReducedSavingThrowVsX(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex);
-    int ApplyImprovedEvasion(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, int bLoading);
+    int ApplyImprovedEvasion(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex, BOOL bLoading);
     int RemoveImprovedEvasion(CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature, unsigned long nIndex);
 
     int RemoveLight(CSWSItem* pItem, CSWItemProperty* pProperty,

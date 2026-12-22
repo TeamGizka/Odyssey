@@ -157,7 +157,7 @@ CSWGuiQuickOrCustomPanel::CSWGuiQuickOrCustomPanel(CSWGuiManager* pManager,
 // Dead code: not in the PC executable
 CResWOK::CResWOK()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nWOKSize = 0;
     m_pWOKData = 0;
 }
@@ -180,38 +180,38 @@ unsigned long CResWOK::GetWOKSize()
 }
 
 // Dead code: not in the PC executable
-int CResWOK::IsLoaded()
+BOOL CResWOK::IsLoaded()
 {
     return m_bServiced;
 }
 
 // Dead code: not in the PC executable
-int CResWOK::OnResourceFreed()  // Xbox 0x00331990
+BOOL CResWOK::OnResourceFreed()  // Xbox 0x00331990
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nWOKSize = 0;
     m_pWOKData = 0;
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
-int CResWOK::OnResourceServiced()  // Xbox 0x00161470
+BOOL CResWOK::OnResourceServiced()  // Xbox 0x00161470
 {
     unsigned char* pData;
 
     pData = (unsigned char*)m_pResource;
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nWOKSize = m_nSize;
     m_pWOKData = pData;
-    m_bServiced = 1;
-    return 1;
+    m_bServiced = TRUE;
+    return TRUE;
 }

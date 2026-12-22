@@ -20,10 +20,10 @@ public:
     {
     }
     // PC 0x0069E520 GOG 0x0069E300 Xbox 0x00124C90
-    virtual int LoadModel(const CResRef& cModel, unsigned char nModel,
-                          unsigned char nFlags)
+    virtual BOOL LoadModel(const CResRef& cModel, unsigned char nModel,
+                           unsigned char nFlags)
     {
-        return 0;
+        return FALSE;
     }
     // PC 0x005EE1C0 GOG 0x005EE1A0 Xbox 0x00149D70
     virtual void UnloadModel(unsigned char nModel)
@@ -34,7 +34,7 @@ public:
     {
     }
 
-    int m_bEnabled;
+    BOOL m_bEnabled;
     CExoString m_sText;
     unsigned long m_nReference;
     int m_nType;

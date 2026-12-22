@@ -362,12 +362,12 @@ public:
     virtual void ReportError(CExoString& sError, int nError) = 0;
     virtual void* CreateGameDefinedStructure(int nType) = 0;
     virtual void DestroyGameDefinedStructure(int nType, void* pStructure) = 0;
-    virtual int GetEqualGameDefinedStructure(int nType, void* pFirst,
+    virtual BOOL GetEqualGameDefinedStructure(int nType, void* pFirst,
                                         void* pSecond) = 0;
     virtual void* CopyGameDefinedStructure(int nType, void* pStructure) = 0;
-    virtual int SaveGameDefinedStructure(int nType, void* pStructure,
+    virtual BOOL SaveGameDefinedStructure(int nType, void* pStructure,
                                     CResGFF* pGFF, CResStruct* pStruct) = 0;
-    virtual int LoadGameDefinedStructure(int nType, void** ppStructure,
+    virtual BOOL LoadGameDefinedStructure(int nType, void** ppStructure,
                                     CResGFF* pGFF, CResStruct* pStruct) = 0;
 };
 
@@ -377,28 +377,28 @@ public:
     CVirtualMachine();
     ~CVirtualMachine();
 
-    int RunScript(CExoString* psScript, unsigned long nObjectId,
-                  int nInstructionLimit);
-    int RunScriptSituation(void* pScript, unsigned long nObjectId,
-                           int bOneInstruction);
-    int GetRunScriptReturnValue(int* pnType, void** ppValue);
+    BOOL RunScript(CExoString* psScript, unsigned long nObjectId,
+                   int nInstructionLimit);
+    BOOL RunScriptSituation(void* pScript, unsigned long nObjectId,
+                            BOOL bOneInstruction);
+    BOOL GetRunScriptReturnValue(int* pnType, void** ppValue);
     void SetCommandImplementer(CVirtualMachineCmdImplementer* pImplementer);
-    int StackPopInteger(int* pnValue);
-    int StackPushInteger(int nValue);
-    int StackPopFloat(float* pfValue);
-    int StackPushFloat(float fValue);
-    int StackPopVector(Vector* pvValue);
-    int StackPushVector(Vector vValue);
-    int StackPopString(CExoString* psValue);
-    int StackPushString(const CExoString& sValue);
-    int StackPopEngineStructure(int nType, void** ppValue);
-    int StackPushEngineStructure(int nType, void* pValue);
-    int StackPopObject(unsigned long* pnValue);
-    int StackPushObject(unsigned long nValue);
+    BOOL StackPopInteger(int* pnValue);
+    BOOL StackPushInteger(int nValue);
+    BOOL StackPopFloat(float* pfValue);
+    BOOL StackPushFloat(float fValue);
+    BOOL StackPopVector(Vector* pvValue);
+    BOOL StackPushVector(Vector vValue);
+    BOOL StackPopString(CExoString* psValue);
+    BOOL StackPushString(const CExoString& sValue);
+    BOOL StackPopEngineStructure(int nType, void** ppValue);
+    BOOL StackPushEngineStructure(int nType, void* pValue);
+    BOOL StackPopObject(unsigned long* pnValue);
+    BOOL StackPushObject(unsigned long nValue);
     int StackPopCommand(void** ppCommand);
-    int SaveScriptSituation(void* pScript, CResGFF* pGFF, CResStruct* pStruct);
-    int LoadScriptSituation(void** ppScript, CResGFF* pGFF,
-                            CResStruct* pStruct);
+    BOOL SaveScriptSituation(void* pScript, CResGFF* pGFF, CResStruct* pStruct);
+    BOOL LoadScriptSituation(void** ppScript, CResGFF* pGFF,
+                             CResStruct* pStruct);
     void DeleteScriptSituation(void* pScript);
     void SetScriptParams(int nParam1, int nParam2, int nParam3, int nParam4,
                          int nParam5, CExoString sParam);
@@ -418,8 +418,8 @@ public:
     void SetCompileDebugLevel(int nValue);
     void SetIdentifierSpecification(const CExoString& sLanguageSource);
     void SetOutputAlias(const CExoString& sAlias);
-    void SetOptimizeBinaryCodeLength(int bValue);
-    void SetCompileConditionalFile(int bValue);
+    void SetOptimizeBinaryCodeLength(BOOL bValue);
+    void SetCompileConditionalFile(BOOL bValue);
     int CompileFile(const CExoString& sFileName);
     int CompileScriptChunk(const CExoString& sScriptChunk);
     int CompileScriptConditional(const CExoString& sScriptConditional);

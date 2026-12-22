@@ -29,7 +29,7 @@ CTlkFile::CTlkFile(const CExoString& sResRef)
     memset(&m_nFileType, 0, 20);
 }
 // PC 0x0041EC90 GOG 0x0041EC80 Xbox 0x001562F0
-int CTlkFile::ReadHeader()
+BOOL CTlkFile::ReadHeader()
 {
     SeekBeginning();
 
@@ -52,7 +52,7 @@ CTlkTable::CTlkTable()
     m_nLanguageTokenCount = 0;
     m_pCustomTokens = NULL;
     m_nCustomTokenCount = 0;
-    m_bDebugMode = 0;
+    m_bDebugMode = FALSE;
 }
 
 inline void DestroyCustomToken(CTlkTable::SCustomToken* pToken)
@@ -66,7 +66,7 @@ CTlkFile::~CTlkFile()
 
 #ifndef _XBOX
 // Dead code: not in the PC executable
-int CTlkTable::ExoIsDBCSLeadByte(unsigned char c)
+BOOL CTlkTable::ExoIsDBCSLeadByte(unsigned char c)
 {
     if (EXOTLKTABLE_DEBUG)
     {
@@ -87,7 +87,7 @@ char* CTlkTable::RemapFontName(char* sFontName)  // Xbox 0x0031AA90
     return sFontName;
 }
 // PC 0x0041ED10 GOG 0x0041ED20 Xbox 0x00156390
-int CTlkTable::AddFile(const CExoString& sResRef, int nContentPkg)
+BOOL CTlkTable::AddFile(const CExoString& sResRef, int nContentPkg)
 {
     if (nContentPkg < 0 || nContentPkg > NUM_CONTENT_PKGS || sResRef == "")
     {
@@ -132,7 +132,7 @@ int CTlkTable::AddFile(const CExoString& sResRef, int nContentPkg)
 }
 
 // Dead code: not in the PC executable
-int CTlkTable::RemoveFile(int nContentPackage)
+BOOL CTlkTable::RemoveFile(int nContentPackage)
 {
     if (nContentPackage <= 0 || nContentPackage > NUM_CONTENT_PKGS)
     {
@@ -196,8 +196,8 @@ void CTlkTable::SetCustomToken(int nToken, const CExoString& sValue)
     m_nCustomTokenCount++;
 }
 // PC 0x0041FAB0 GOG 0x0041FAC0 Xbox 0x00156F60
-int CTlkTable::Fetch(unsigned long nStrRef, STR_RES& pResult,
-                     unsigned char nGender)
+BOOL CTlkTable::Fetch(unsigned long nStrRef, STR_RES& pResult,
+                      unsigned char nGender)
 {
     int nResult;
 
@@ -216,11 +216,11 @@ int CTlkTable::Fetch(unsigned long nStrRef, STR_RES& pResult,
     return nResult;
 }
 // PC 0x0041FB10 GOG 0x0041FB20 Xbox 0x00156FB0
-int CTlkTable::OpenFile(const CExoString& sResRef)
+BOOL CTlkTable::OpenFile(const CExoString& sResRef)
 {
     if (!AddFile(sResRef, 0))
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_pLanguageTokens != NULL)
@@ -234,7 +234,7 @@ int CTlkTable::OpenFile(const CExoString& sResRef)
     if (!c2DA.Load2DArray())
     {
         EXOXBOXASSERT(0);
-        return 0;
+        return FALSE;
     }
 
     m_nLanguageTokenCount = c2DA.m_nNumRows;
@@ -271,7 +271,7 @@ int CTlkTable::OpenFile(const CExoString& sResRef)
         EXOXBOXASSERT(nSortIdx == 0 || m_pLanguageTokens[nSortIdx].m_nHash > m_pLanguageTokens[nSortIdx - 1].m_nHash);
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0041FE60 GOG 0x0041FE70 Xbox 0x001572B0
 CExoString CTlkTable::GetSimpleString(unsigned long nStrRef)
@@ -309,10 +309,10 @@ CTlkTable::~CTlkTable()
     }
 }
 // PC 0x0041F700 GOG 0x0041F710 Xbox 0x00156C10
-int CTlkTable::FetchInternal(unsigned long nStrRef, STR_RES& strRes, int bParseTokens)
+BOOL CTlkTable::FetchInternal(unsigned long nStrRef, STR_RES& strRes, BOOL bParseTokens)
 {
     CExoString sString;
-    int bFound = FALSE;
+    BOOL bFound = FALSE;
     CExoString sError;
     sError.Format("Invalid STRREF %d passed to Fetch", nStrRef);
 
@@ -451,7 +451,7 @@ void CTlkTable::ParseStr(CExoString& sText)
             }
             else
             {
-                int bParsing = m_bParsing;
+                BOOL bParsing = m_bParsing;
                 if (!bParsing)
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
@@ -548,7 +548,7 @@ TokenDone:
             if (pText[nPos + 1] == '{')
             {
                 ++nPos;
-                int bParsing = m_bParsing;
+                BOOL bParsing = m_bParsing;
                 if (!bParsing)
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
@@ -557,7 +557,7 @@ TokenDone:
             }
             else
             {
-                int bParsing = m_bParsing;
+                BOOL bParsing = m_bParsing;
                 if (!bParsing)
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);

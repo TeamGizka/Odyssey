@@ -16,9 +16,9 @@ public:
     // PC 0x004E9ED0 GOG 0x004E9B00 Xbox 0x00011970
     void StartStallEvent(unsigned long nEvent)
     {
-        m_bOperationActive = 1;
+        m_bOperationActive = TRUE;
         m_nOperation = nEvent;
-        m_bOperationStartPending = 1;
+        m_bOperationStartPending = TRUE;
         m_nError = 0;
     }
 
@@ -26,12 +26,12 @@ public:
 
     ~CSWReentrantServerStats();
 
-    int m_bOperationActive;
+    BOOL m_bOperationActive;
     int m_nOperation;
     int m_nProgress;
     int m_nProgressTotal;
-    int m_bOperationStartPending;
-    int m_bOperationEndPending;
+    BOOL m_bOperationStartPending;
+    BOOL m_bOperationEndPending;
     CExoString m_sName;
     CExoString m_sSourcePath;
     CExoString m_sDestinationPath;

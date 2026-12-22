@@ -83,7 +83,7 @@ public:
     static const int STRREF_SPEND_ALL_POINTS = 48729;
 
     CSWGuiAbilitiesCharGen(CSWGuiManager* pManager, CSWCCreature* pCreature,
-                           int bLevelUp);
+                           BOOL bLevelUp);
     virtual ~CSWGuiAbilitiesCharGen();
 
     virtual void OnPanelAdded();
@@ -161,7 +161,7 @@ public:
     int m_aScore[6];
     int m_aMinimumScore[6];
     int m_nSelected;
-    int m_bLevelUp;
+    BOOL m_bLevelUp;
     CSWGuiLabel m_lblPortrait;
     Vector m_vScoreTextColor;
     Vector m_vScoreTextHighlightColor;

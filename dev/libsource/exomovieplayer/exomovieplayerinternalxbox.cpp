@@ -11,7 +11,7 @@
 #include "exomovieplayerinternal.h"
 #include "swmain.h"
 
-extern int g_bMovieNotification;
+extern BOOL g_bMovieNotification;
 
 #define MOVIE_BINK_VOLUME_FULL 32768
 #define MOVIE_SOUND_TRACKS 4
@@ -35,23 +35,23 @@ inline void CExoMoviePlayerInternal::FinishMovie()
     BinkClose(m_hBink);
     m_hBink = NULL;
     m_nFinishTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
-    m_bMoviePlaying = 0;
+    m_bMoviePlaying = FALSE;
     m_critSect.LeaveCriticalSection();
 }
 // Xbox 0x0033A710
-int CExoMoviePlayerInternal::IsMoviePlaying()
+BOOL CExoMoviePlayerInternal::IsMoviePlaying()
 {
     return m_bMoviePlaying;
 }
 // Xbox 0x0033A720
 void CExoMoviePlayerInternal::CancelMovie()
 {
-    m_bCancelMovie = 1;
+    m_bCancelMovie = TRUE;
 }
 // Xbox 0x0033A730
 void CExoMoviePlayerInternal::SetFadeMsg(unsigned long nStrRef)
 {
-    if (m_pFadePanel != NULL && g_bMovieNotification != 0)
+    if (m_pFadePanel != NULL && g_bMovieNotification != FALSE)
     {
         m_pFadePanel->SetMsg(nStrRef);
         if (nStrRef != 0)
@@ -61,7 +61,7 @@ void CExoMoviePlayerInternal::SetFadeMsg(unsigned long nStrRef)
     }
 }
 // Xbox 0x0033A770
-int CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
+BOOL CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
 {
     if (m_hBink != NULL)
     {
@@ -97,11 +97,11 @@ int CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
         sMessage = "CExoMoviePlayerInternal::CExoMoviePlayerInternal()  Can't open movie: ";
         sMessage = sMessage + sMovie;
         ShutDown();
-        m_bMoviePlaying = 0;
-        return 0;
+        m_bMoviePlaying = FALSE;
+        return FALSE;
     }
 
-    m_bCancelMovie = 0;
+    m_bCancelMovie = FALSE;
     D3DDevice::CreateTexture(m_hBink->Width, m_hBink->Height, 1, 0, D3DFMT_YUY2, D3DPOOL_DEFAULT,
                              &m_aFrameBuffers[0].m_pTexture);
     D3DDevice::CreateTexture(m_hBink->Width, m_hBink->Height, 1, 0, D3DFMT_YUY2, D3DPOOL_DEFAULT,
@@ -115,7 +115,7 @@ int CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
     BinkSetVolume(m_hBink, 0,
                   (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nMovieVolume *
                    MOVIE_BINK_VOLUME_FULL) / 100);
-    return 1;
+    return TRUE;
 }
 // Xbox 0x0033A990
 void CExoMoviePlayerInternal::RenderFrame(int nWait)
@@ -157,7 +157,7 @@ void CExoMoviePlayerInternal::RenderFrame(int nWait)
         {
             Sleep(1);
         }
-        if (m_bCancelMovie == 1)
+        if (m_bCancelMovie == TRUE)
         {
             break;
         }
@@ -193,7 +193,7 @@ void CExoMoviePlayerInternal::ShowFadePanel()
     m_critSect.LeaveCriticalSection();
 }
 // Xbox 0x0033ABE0
-void CExoMoviePlayerInternal::HideFadePanel(int bWait)
+void CExoMoviePlayerInternal::HideFadePanel(BOOL bWait)
 {
     m_critSect.EnterCriticalSection();
     unsigned long nTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
@@ -221,7 +221,7 @@ DWORD WINAPI CExoMoviePlayerInternal::PlayMoviesAsync(LPVOID pParam)
     }
 
     WaitForSingleObject(self->m_hWakeEvent, INFINITE);
-    while (self->m_bExitRequested == 0)
+    while (self->m_bExitRequested == FALSE)
     {
         for (i = 0; i < self->m_lstMovies.num; i++)
         {
@@ -247,15 +247,15 @@ CExoMoviePlayerInternal::CExoMoviePlayerInternal()
 {
     m_pDecoder = NULL;
     m_sCurrentMovie = "";
-    m_bMoviePlaying = 0;
-    m_bExitRequested = 0;
+    m_bMoviePlaying = FALSE;
+    m_bExitRequested = FALSE;
     m_hWakeEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
     m_hWorkerThread = CreateThread(
         NULL, 0x8000,
         (LPTHREAD_START_ROUTINE)CExoMoviePlayerInternal::PlayMoviesAsync, this,
         0, (LPDWORD)&m_dwWorkerThreadId);
     m_nCurrentMovie = 0;
-    m_bCancelMovie = 0;
+    m_bCancelMovie = FALSE;
     m_hBink = NULL;
     m_pFadePanel = NULL;
     m_nFinishTime = -1;
@@ -288,7 +288,7 @@ int CExoMoviePlayerInternal::PlayMoviesAsync(const CExoArrayList<CExoString>& ls
 {
     m_lstMovies = lstMovies;
     m_nPlaybackMode = nMode;
-    m_bMoviePlaying = 1;
+    m_bMoviePlaying = TRUE;
     return SetEvent(m_hWakeEvent);
 }
 // Xbox 0x001500F0

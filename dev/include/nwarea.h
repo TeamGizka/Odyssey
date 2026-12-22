@@ -48,14 +48,14 @@ public:
 
     CSWArea();
     virtual ~CSWArea();
-    virtual int GetIsIDInExcludeList(unsigned long oidObject,  // PC 0x0040A2D0 GOG 0x0040A2A0 Xbox 0x00244220
+    virtual BOOL GetIsIDInExcludeList(unsigned long oidObject,  // PC 0x0040A2D0 GOG 0x0040A2A0 Xbox 0x00244220
                                       CExoArrayList<CGameObject*>* pExcludeList)
     {
-        return 0;
+        return FALSE;
     }
-    virtual int SetFog(float fNear, float fFar, Vector vColor);
-    virtual int SetIsNight(int bIsNight);
-    virtual int SetWind(unsigned char nWind);
+    virtual BOOL SetFog(float fNear, float fFar, Vector vColor);
+    virtual BOOL SetIsNight(BOOL bIsNight);
+    virtual BOOL SetWind(unsigned char nWind);
 
 
 
@@ -70,7 +70,7 @@ public:
                               float fX3, float fY3, float fX4, float fY4,
                               float* pfX, float* pfY);
     void RemoveStaticObject(int nIndex);
-    int GetIsNight();
+    BOOL GetIsNight();
     int AddStaticBoundingBox(unsigned long nId, const Vector& vMin,
                              const Vector& vMax);
     int RemoveStaticBoundingBox(unsigned long nId);
@@ -113,16 +113,16 @@ public:
     float m_fMoonFogNear;
     float m_fMoonFogFar;
     unsigned char m_bMoonFogOn;
-    int m_bMoonShadows;
+    BOOL m_bMoonShadows;
     unsigned long m_nSunAmbientColor;
     unsigned long m_nSunDiffuseColor;
     unsigned long m_nSunFogColor;
     float m_fSunFogNear;
     float m_fSunFogFar;
     char m_bSunFogOn;
-    int m_bSunShadows;
-    int m_bDayNightCycle;
-    int m_bIsNight;
+    BOOL m_bSunShadows;
+    BOOL m_bDayNightCycle;
+    BOOL m_bIsNight;
 
 
     unsigned char m_nChanceRain;
@@ -130,7 +130,7 @@ public:
     unsigned char m_nChanceLightning;
     unsigned char m_nWind;
     unsigned long m_nDynAmbientColor;
-    int m_bNoRest;
+    BOOL m_bNoRest;
     unsigned char m_nShadowOpacity;
     int m_nTurnRateRow;
     CResRef m_cDefaultEnvMap;

@@ -64,29 +64,29 @@ void CSWSMessage::AddPlaceableAppearanceToMessage(CSWSPlaceable* pPlaceable)
     WriteINT(pPlaceable->m_nAppearance, 32);
     int nAnimation = pPlaceable->m_nAnimation;
     WriteWORD(nAnimation, 16);
-    int bPlot = pPlaceable->m_bPlotObject;
+    BOOL bPlot = pPlaceable->m_bPlotObject;
     WriteBOOL(bPlot);
-    int bUseable = pPlaceable->m_bUseable;
+    BOOL bUseable = pPlaceable->m_bUseable;
     WriteBOOL(bUseable);
-    int bTrapDisarmable = pPlaceable->m_bTrapDisarmable;
+    BOOL bTrapDisarmable = pPlaceable->m_bTrapDisarmable;
     WriteBOOL(bTrapDisarmable);
-    int bLockable = pPlaceable->m_bLockable;
+    BOOL bLockable = pPlaceable->m_bLockable;
     WriteBOOL(bLockable);
-    int bLocked = pPlaceable->m_bLocked;
+    BOOL bLocked = pPlaceable->m_bLocked;
     WriteBOOL(bLocked);
-    int bNotBlastable = pPlaceable->m_bNotBlastable;
+    BOOL bNotBlastable = pPlaceable->m_bNotBlastable;
     WriteBOOL(bNotBlastable);
-    int bUnknown = pPlaceable->m_n32C;
+    BOOL bUnknown = pPlaceable->m_n32C;
     WriteBOOL(bUnknown);
 
     CExoString sDescription;
 
     GetLocStringServer(-1, pPlaceable->m_lsDescription,
                        CExoLocString(), sDescription, 0);
-    int bHasDescription = 0;
+    BOOL bHasDescription = FALSE;
     if (!sDescription.IsEmpty())
     {
-        bHasDescription = 1;
+        bHasDescription = TRUE;
     }
     WriteBOOL(bHasDescription);
 }
@@ -116,7 +116,7 @@ void CSWSMessage::AddActiveItemPropertiesToMessage(CSWSItem* pItem,
     }
     else
     {
-        bCanUseItem = 0;
+        bCanUseItem = FALSE;
     }
     WriteBOOL(bCanUseItem);
     WriteBOOL(pItem->m_bStolen != 0);
@@ -155,7 +155,7 @@ void CSWSMessage::AssignVisualEffectLists(
 
     for (int i = 0; i < pSource->num; i++)
     {
-        int bFound = 0;
+        BOOL bFound = FALSE;
         for (int j = 0; j < pDestination->num; j++)
         {
             if ((*pSource)[i]->m_nVisualEffectId ==
@@ -168,7 +168,7 @@ void CSWSMessage::AssignVisualEffectLists(
                   (*pSource)[i]->m_nBeamFlag ==
                   (*pDestination)[j]->m_nBeamFlag)))
             {
-                bFound = 1;
+                bFound = TRUE;
             }
         }
         if (!bFound)
@@ -223,7 +223,7 @@ void CSWSMessage::UpdateLastUpdateVisibilityList(
     }
 }
 // PC 0x00595900 GOG 0x00595970 Xbox 0x00270820
-int CSWSMessage::ComputeLastUpdate_GuiKnownSpells(CSWSCreature* pCreature,
+BOOL CSWSMessage::ComputeLastUpdate_GuiKnownSpells(CSWSCreature* pCreature,
     CSWSPlayerLastUpdateObject* pLastUpdate)
 {
     CSWSCreatureStats* pStats = pCreature->m_pStats;
@@ -257,15 +257,15 @@ int CSWSMessage::ComputeLastUpdate_GuiKnownSpells(CSWSCreature* pCreature,
     for (nClass = 0; nClass < 2; nClass++)
         if (pLastUpdate->m_aSpellsAdded[nClass].num != 0 ||
             pLastUpdate->m_aSpellsRemoved[nClass].num != 0)
-            return 1;
-    return 0;
+            return TRUE;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::ComputeLastUpdate_GuiMemorizedSpells(CSWSCreature* pCreature,
+BOOL CSWSMessage::ComputeLastUpdate_GuiMemorizedSpells(CSWSCreature* pCreature,
     CSWSPlayerLastUpdateObject* pLastUpdateObject)
 {
-    return 0;
+    return FALSE;
 }
 // PC 0x00595B70 GOG 0x00595BE0 Xbox 0x00270A90
 void CSWSMessage::ComputeLastUpdate_StoreUpdateSpellLikeAbility(
@@ -297,7 +297,7 @@ void CSWSMessage::ComputeLastUpdate_StoreUpdateSpellLikeAbility(
     }
 }
 // PC 0x00595C30 GOG 0x00595CA0 Xbox 0x00276610
-int CSWSMessage::SendServerToPlayerUpdateCharResponse(
+BOOL CSWSMessage::SendServerToPlayerUpdateCharResponse(
     CSWSPlayer* pPlayer, unsigned char nResponse, CResRef resFile)
 {
     CSWSCreature* pCreature = NULL;
@@ -317,7 +317,7 @@ int CSWSMessage::SendServerToPlayerUpdateCharResponse(
             if (!pGFF->m_bLoaded)
             {
                 delete pGFF;
-                return 0;
+                return FALSE;
             }
             pGFF->GetTopLevelStruct(&cStruct);
             pCreature = new CSWSCreature(OBJECT_INVALID, 1);
@@ -328,7 +328,7 @@ int CSWSMessage::SendServerToPlayerUpdateCharResponse(
             {
                 delete pCreature;
                 delete pGFF;
-                return 0;
+                return FALSE;
             }
             delete pGFF;
             break;
@@ -340,7 +340,7 @@ int CSWSMessage::SendServerToPlayerUpdateCharResponse(
             CResRef resModule("Module");
             pGFF = (CResGFF*)g_pExoResMan->GetResObject(resModule, RESTYPE_IFO);
             if (pGFF == NULL)
-                return 0;
+                return FALSE;
             pGFF->Demand();
             pGFF->GetTopLevelStruct(&cStruct);
             CResList lstPlayers;
@@ -348,13 +348,13 @@ int CSWSMessage::SendServerToPlayerUpdateCharResponse(
             {
                 pGFF->Release();
                 g_pExoResMan->ReleaseResObject(pGFF);
-                return 0;
+                return FALSE;
             }
             if (!pGFF->GetListElement(&cPlayerStruct, &lstPlayers, sCharacter.AsINT()))
             {
                 pGFF->Release();
                 g_pExoResMan->ReleaseResObject(pGFF);
-                return 0;
+                return FALSE;
             }
             pCreature = new CSWSCreature(OBJECT_INVALID, 1);
             if (pCreature->m_pStats->ReadStatsFromGff(
@@ -363,7 +363,7 @@ int CSWSMessage::SendServerToPlayerUpdateCharResponse(
                 delete pCreature;
                 pGFF->Release();
                 g_pExoResMan->ReleaseResObject(pGFF);
-                return 0;
+                return FALSE;
             }
             pGFF->Release();
             g_pExoResMan->ReleaseResObject(pGFF);
@@ -374,7 +374,7 @@ int CSWSMessage::SendServerToPlayerUpdateCharResponse(
         sPlayerName = pPlayer->GetPlayerName();
         g_pExoBase->GetDirectoryList(&lstDirectories, "SERVERVAULT:", RESTYPE_INVALID, 1, 0);
         if (!lstDirectories.Contains(sPlayerName))
-            return 0;
+            return FALSE;
         sDirectory.Format("SERVERVAULT:%s", sPlayerName.CStr());
         g_pExoResMan->AddResourceDirectory(sDirectory);
         pGFF = new CResGFF(RESTYPE_BIC, "BIC ", resFile);
@@ -382,7 +382,7 @@ int CSWSMessage::SendServerToPlayerUpdateCharResponse(
         {
             delete pGFF;
             g_pExoResMan->RemoveResourceDirectory(sDirectory);
-            return 0;
+            return FALSE;
         }
         pGFF->GetTopLevelStruct(&cStruct);
         pCreature = new CSWSCreature(OBJECT_INVALID, 1);
@@ -392,7 +392,7 @@ int CSWSMessage::SendServerToPlayerUpdateCharResponse(
             delete pCreature;
             delete pGFF;
             g_pExoResMan->RemoveResourceDirectory(sDirectory);
-            return 0;
+            return FALSE;
         }
         delete pGFF;
         g_pExoResMan->RemoveResourceDirectory(sDirectory);
@@ -403,7 +403,7 @@ int CSWSMessage::SendServerToPlayerUpdateCharResponse(
     }
 
     if (pCreature == NULL)
-        return 0;
+        return FALSE;
 
     pGFF = new CResGFF;
     CResStruct* pStruct = new CResStruct;
@@ -437,14 +437,14 @@ int CSWSMessage::SendServerToPlayerUpdateCharResponse(
             delete pFile;
             delete pStruct;
             delete pGFF;
-            return 0;
+            return FALSE;
         }
     }
     else
     {
         delete pStruct;
         delete pGFF;
-        return 0;
+        return FALSE;
     }
     delete pStruct;
     delete pGFF;
@@ -453,26 +453,26 @@ int CSWSMessage::SendServerToPlayerUpdateCharResponse(
     if (GetWriteMessage(&pMessage, &nMessageSize))
         return SendServerToPlayerMessage(pPlayer->GetPlayerId(), MESSAGE_CHARACTER_LIST,
                                          UPDATE_CHARACTER_RESPONSE, pMessage, nMessageSize);
-    return 0;
+    return FALSE;
 }
 // PC 0x00596540 GOG 0x005965B0 Xbox 0x00270B20
-int CSWSMessage::SendServerToPlayerChatMultiLangMessage(unsigned char nType,
+BOOL CSWSMessage::SendServerToPlayerChatMultiLangMessage(unsigned char nType,
     unsigned long oidSpeaker, CExoLocString& lsMessage,
     unsigned long oidTarget, unsigned char nGender,
     unsigned long* pnRecipients, unsigned long nRecipientCount,
-    int bExcludeUnlisted, const CResRef& resSound,
+    BOOL bExcludeUnlisted, const CResRef& resSound,
     unsigned long oidSound, int nSoundVolume)
 {
     Vector vSpeakerPosition;
     if (nType != CHAT_TYPE_MULTILANG)
     {
-        return 0;
+        return FALSE;
     }
     CExoLinkedList<CSWSClient>* pPlayerList =
         g_pAppManager->m_pServerExoApp->GetPlayerList();
     if (pPlayerList == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CGameObject* pObject;
     CSWSArea* pArea;
@@ -495,14 +495,14 @@ int CSWSMessage::SendServerToPlayerChatMultiLangMessage(unsigned char nType,
         CSWSPlayer* pPlayer = (CSWSPlayer*)pPlayerList->GetAtPos(pPosition);
         if (pPlayer->GetGameObject() != NULL)
         {
-            int bListedRecipient = 0;
-            int bExclude = bExcludeUnlisted;
+            BOOL bListedRecipient = FALSE;
+            BOOL bExclude = bExcludeUnlisted;
             for (unsigned long i = 0; i < nRecipientCount; i++)
             {
                 if (pnRecipients[i] == pPlayer->m_nPlayerId)
                 {
-                    bListedRecipient = 1;
-                    bExclude = 0;
+                    bListedRecipient = TRUE;
+                    bExclude = FALSE;
                     break;
                 }
             }
@@ -525,7 +525,7 @@ int CSWSMessage::SendServerToPlayerChatMultiLangMessage(unsigned char nType,
     return nResult;
 }
 // PC 0x00596730 GOG 0x005967A0 Xbox 0x00270D30
-int CSWSMessage::SendServerToPlayerChatStrRefMessage(unsigned char nType,
+BOOL CSWSMessage::SendServerToPlayerChatStrRefMessage(unsigned char nType,
     unsigned long oidSpeaker, unsigned long nStrRef)
 {
     int nResult = 1;
@@ -533,7 +533,7 @@ int CSWSMessage::SendServerToPlayerChatStrRefMessage(unsigned char nType,
         g_pAppManager->m_pServerExoApp->GetPlayerList();
     if (pPlayerList == NULL)
     {
-        return 0;
+        return FALSE;
     }
     switch (nType)
     {
@@ -587,7 +587,7 @@ int CSWSMessage::SendServerToPlayerChatStrRefMessage(unsigned char nType,
     return nResult;
 }
 // PC 0x00596930 GOG 0x005969A0 Xbox 0x00270F50
-int CSWSMessage::SendServerToPlayerChatMessage(unsigned char nType,
+BOOL CSWSMessage::SendServerToPlayerChatMessage(unsigned char nType,
     unsigned long oidSpeaker, CExoString sMessage, unsigned long nPlayerId,
     const CExoString& sTargetName)
 {
@@ -598,7 +598,7 @@ int CSWSMessage::SendServerToPlayerChatMessage(unsigned char nType,
         g_pAppManager->GetServerExoApp()->GetPlayerList();
     if (pPlayerList == NULL)
     {
-        return 0;
+        return FALSE;
     }
     switch (nType)
     {
@@ -771,7 +771,7 @@ void CSWSMessage::WriteGameObjUpdate_WriteInventorySlotDelete(
     }
 }
 // PC 0x00596E90 GOG 0x00596F00 Xbox 0x00271530
-int CSWSMessage::SendServerToPlayerQuickChatMessage(unsigned long oidSpeaker,
+BOOL CSWSMessage::SendServerToPlayerQuickChatMessage(unsigned long oidSpeaker,
     unsigned short nQuickChat)
 {
     int nResult = 1;
@@ -781,7 +781,7 @@ int CSWSMessage::SendServerToPlayerQuickChatMessage(unsigned long oidSpeaker,
         g_pAppManager->GetServerExoApp()->GetPlayerList();
     if (pPlayerList == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CGameObject* pObject;
     if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(
@@ -978,8 +978,8 @@ void CSWSMessage::WriteGameObjUpdate_UpdateAppearance(
                     nSlotUpdates += 2;
             }
         }
-        int bResetRightHand = FALSE;
-        int bResetLeftHand = FALSE;
+        BOOL bResetRightHand = FALSE;
+        BOOL bResetLeftHand = FALSE;
         WriteBYTE(nSlotUpdates, 8);
         if (pCreature->m_cAppearanceInfo.m_oidAppearanceLeftHand != pLastUpdateObject->m_oidAppearanceLeftHand)
         {
@@ -1117,7 +1117,7 @@ void CSWSMessage::TestPlayerUpdateDifferences(CSWSPlayer* pPlayer,
             pCreature->GetChemical() != pPlayerLastUpdate->m_nChemical ||
             pPlayerLastUpdate->m_nArmorClass != pCreature->GetArmorClass() ||
             pPlayerLastUpdate->m_nEncumbranceState != pCreature->m_nEncumbranceState ||
-            pCreature->m_bComputeWeightCarried == 1 ||
+            pCreature->m_bComputeWeightCarried == TRUE ||
             pPlayerLastUpdate->m_nExperience != pCreature->m_pStats->m_nExperience ||
             pPlayerLastUpdate->m_bCanLevelUp != pCreature->m_pStats->CanLevelUp() ||
             pPlayerLastUpdate->m_nLevel != pCreature->m_pStats->GetLevel(0))
@@ -1328,14 +1328,14 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
             for (i = 0; (unsigned short)i < (unsigned short)pCreature->GetStats()->GetNumFeats(); i++)
             {
                 nFeat = pCreature->GetStats()->GetFeat(i);
-                int bFound = 0;
+                BOOL bFound = FALSE;
                 int j = 0;
                 if (ListNum(pPlayerLastUpdate->m_lstFeats) > 0)
                 {
                     do
                     {
                         if (pPlayerLastUpdate->m_lstFeats[j] == nFeat)
-                            bFound = 1;
+                            bFound = TRUE;
                         j++;
                     } while (j < ListNum(pPlayerLastUpdate->m_lstFeats));
                 }
@@ -1348,10 +1348,10 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
             for (i = 0; i < ListNum(pPlayerLastUpdate->m_lstFeats); i++)
             {
                 nFeat = pPlayerLastUpdate->m_lstFeats[i];
-                int bFound = 0;
+                BOOL bFound = FALSE;
                 for (unsigned short j = 0; j < (unsigned short)pCreature->GetStats()->GetNumFeats(); j++)
                     if (pCreature->GetStats()->GetFeat(j) == nFeat)
-                        bFound = 1;
+                        bFound = TRUE;
                 if (!bFound)
                 {
                     lstChanges.Add(PLAYER_FEAT_DELETE);
@@ -1361,14 +1361,14 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
             for (i = 0; (unsigned short)i < (unsigned short)ListNum(pCreature->GetStats()->m_lstBonusFeats); i++)
             {
                 nFeat = pCreature->GetStats()->GetBonusFeat(i);
-                int bFound = 0;
+                BOOL bFound = FALSE;
                 int j = 0;
                 if (ListNum(pPlayerLastUpdate->m_lstBonusFeats) > 0)
                 {
                     do
                     {
                         if (pPlayerLastUpdate->m_lstBonusFeats[j] == nFeat)
-                            bFound = 1;
+                            bFound = TRUE;
                         j++;
                     } while (j < ListNum(pPlayerLastUpdate->m_lstBonusFeats));
                 }
@@ -1381,10 +1381,10 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
             for (i = 0; i < ListNum(pPlayerLastUpdate->m_lstBonusFeats); i++)
             {
                 nFeat = pPlayerLastUpdate->m_lstBonusFeats[i];
-                int bFound = 0;
+                BOOL bFound = FALSE;
                 for (unsigned short j = 0; j < (unsigned short)ListNum(pCreature->GetStats()->m_lstBonusFeats); j++)
                     if (pCreature->GetStats()->GetBonusFeat(j) == nFeat)
-                        bFound = 1;
+                        bFound = TRUE;
                 if (!bFound)
                 {
                     lstChanges.Add(PLAYER_BONUS_FEAT_DELETE);
@@ -1418,14 +1418,14 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
                 CSWActionNode* pAction = &pPlayerLastUpdate->m_aActions[i];
                 if (pAction->m_nActionId != 0xFFFF)
                 {
-                    int bFound = 0;
+                    BOOL bFound = FALSE;
                     for (j = 0; j < 10; j++)
                     {
                         if (pNode[j].m_nGroupActionId == pAction->m_nGroupActionId &&
                             pNode[j].m_nActionId == pAction->m_nActionId &&
                             pNode[j].m_nActionType == pAction->m_nActionType)
                         {
-                            bFound = 1;
+                            bFound = TRUE;
                             break;
                         }
                     }
@@ -1441,14 +1441,14 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
                 CSWActionNode* pAction = &pCreature->m_aActionQueue[i];
                 if (pAction->m_nActionId != 0xFFFF)
                 {
-                    int bFound = 0;
+                    BOOL bFound = FALSE;
                     for (j = 0; j < 10; j++)
                     {
                         if (pAction->m_nGroupActionId == pPlayerLastUpdate->m_aActions[j].m_nGroupActionId &&
                             pAction->m_nActionId == pPlayerLastUpdate->m_aActions[j].m_nActionId &&
                             pAction->m_nActionType == pPlayerLastUpdate->m_aActions[j].m_nActionType)
                         {
-                            bFound = 1;
+                            bFound = TRUE;
                             break;
                         }
                     }
@@ -1528,20 +1528,20 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
         {
             CExoArrayList<CSWVisibilityNode*> lstUpdates;
             CExoArrayList<CSWVisibilityNode*> lstDeletes;
-            int bFound;
+            BOOL bFound;
             int i;
             int j;
             CSWVisibilityNode* pNode;
             for (i = 0; i < ListNum(pPlayerLastUpdate->m_lstVisibility); i++)
             {
-                bFound = 0;
+                bFound = FALSE;
                 pNode = pPlayerLastUpdate->m_lstVisibility[i];
                 for (j = 0; j < ListNum(pCreature->m_lstVisibilityList); j++)
                 {
                     unsigned long oidCurrent = pCreature->m_lstVisibilityList[j]->m_oidObject;
                     if (pNode->m_oidObject == oidCurrent)
                     {
-                        bFound = 1;
+                        bFound = TRUE;
                         break;
                     }
                 }
@@ -1556,7 +1556,7 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
             }
             for (i = 0; i < ListNum(pCreature->m_lstVisibilityList); i++)
             {
-                bFound = 0;
+                bFound = FALSE;
                 pNode = pCreature->m_lstVisibilityList[i];
                 for (j = 0; j < ListNum(pPlayerLastUpdate->m_lstVisibility); j++)
                 {
@@ -1566,7 +1566,7 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
                         pNode->m_bSeen == pPlayerLastUpdate->m_lstVisibility[j]->m_bSeen &&
                         pNode->m_bInvisible == pPlayerLastUpdate->m_lstVisibility[j]->m_bInvisible)
                     {
-                        bFound = 1;
+                        bFound = TRUE;
                         break;
                     }
                 }
@@ -1648,24 +1648,24 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
     }
 }
 // PC 0x00590630 GOG 0x005906A0 Xbox 0x0026B770
-int CSWSMessage::CompareCreatureLists(CExoArrayList<unsigned long>* pFirst,
-                                      CExoArrayList<unsigned long>* pSecond)
+BOOL CSWSMessage::CompareCreatureLists(CExoArrayList<unsigned long>* pFirst,
+                                       CExoArrayList<unsigned long>* pSecond)
 {
     if (pFirst->num != pSecond->num)
     {
-        return 0;
+        return FALSE;
     }
     for (int i = 0; i < pFirst->num; i++)
     {
         if ((*pFirst)[i] != (*pSecond)[i])
         {
-            return 0;
+            return FALSE;
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x00590680 GOG 0x005906F0 Xbox 0x0026B7C0
-int CSWSMessage::ComputeVisibilityLists(
+BOOL CSWSMessage::ComputeVisibilityLists(
     CSWSCreature* pCreature, CSWSPlayerLastUpdateObject* pLastUpdateObject)
 {
     CExoArrayList<CSWVisibilityNode*>* pVisibility =
@@ -1676,37 +1676,37 @@ int CSWSMessage::ComputeVisibilityLists(
     int nCount = pVisibility->num;
     if (nCount != nLastCount)
     {
-        return 1;
+        return TRUE;
     }
     for (int i = 0; i < nCount; i++)
     {
         CSWVisibilityNode* pNode = (*pVisibility)[i];
         CSWVisibilityNode* pLastNode;
-        int bFound = 0;
+        BOOL bFound = FALSE;
         for (int j = 0; j < nLastCount; j++)
         {
             if (pNode->m_oidObject == (*pLastVisibility)[i]->m_oidObject)
             {
                 pLastNode = (*pLastVisibility)[i];
-                bFound = 1;
+                bFound = TRUE;
             }
         }
-        if (bFound != 1)
+        if (bFound != TRUE)
         {
-            return 1;
+            return TRUE;
         }
         if (pNode->m_bSeen != pLastNode->m_bSeen ||
             pNode->m_bHeard != pLastNode->m_bHeard ||
             pNode->m_bInvisible != pLastNode->m_bInvisible)
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00590750 GOG 0x005907C0 Xbox 0x0026B890
 unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
-    CSWSObject* pObject, CLastUpdateObject* pLastUpdateObject, int bPlayerObject)
+    CSWSObject* pObject, CLastUpdateObject* pLastUpdateObject, BOOL bPlayerObject)
 {
     unsigned long nUpdateMask = 0;
     if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE)
@@ -1747,14 +1747,14 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
             nUpdateMask |= OBJECT_UPDATE_ORIENTATION;
 
         CPathfindInformation* pPath = pCreature->m_pPathfindInformation;
-        int bCharacterDetailsChanged = 0;
+        BOOL bCharacterDetailsChanged = FALSE;
         int nClass;
         for (nClass = 0; nClass < pCreature->m_pStats->m_nClassCount; nClass++)
         {
             if (pCreature->m_pStats->GetClass(nClass) != pLastUpdateObject->m_nClass[nClass] ||
                 pCreature->m_pStats->GetClassLevel(nClass, 0) != pLastUpdateObject->m_nClassLevel[nClass])
             {
-                bCharacterDetailsChanged = 1;
+                bCharacterDetailsChanged = TRUE;
                 break;
             }
         }
@@ -1783,13 +1783,13 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
                 vDifference = vDestination - pLastUpdateObject->m_vPathDestination;
                 float fDistanceSquared = vDifference * vDifference;
                 if (fDistanceSquared >= OBJECT_UPDATE_DISTANCE_SQUARED ||
-                    pPath->m_bForceLocationUpdate != 0)
+                    pPath->m_bForceLocationUpdate != FALSE)
                 {
-                    pPath->m_bForceLocationUpdate = 0;
+                    pPath->m_bForceLocationUpdate = FALSE;
                     nUpdateMask |= OBJECT_UPDATE_LOCATION | OBJECT_UPDATE_ORIENTATION | OBJECT_UPDATE_ANIMATION;
                 }
             }
-            if (pCreature->m_bUpdateMovingOrientation == 1 &&
+            if (pCreature->m_bUpdateMovingOrientation == TRUE &&
                 pLastUpdateObject->m_vOrientation * pCreature->m_vOrientation < OBJECT_UPDATE_ORIENTATION_COSINE)
                 nUpdateMask |= OBJECT_UPDATE_LOCATION | OBJECT_UPDATE_ORIENTATION;
         }
@@ -1942,54 +1942,54 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
     return nUpdateMask;
 }
 // PC 0x00591160 GOG 0x005911D0 Xbox 0x0026C310
-int CSWSMessage::ComputeLastUpdate_GuiFeats(CSWSCreature* pCreature,
+BOOL CSWSMessage::ComputeLastUpdate_GuiFeats(CSWSCreature* pCreature,
                                          CSWSPlayerLastUpdateObject* pLastUpdate)
 {
     if ((unsigned short)pCreature->m_pStats->GetNumFeats() != pLastUpdate->m_lstFeats.num)
     {
-        return 1;
+        return TRUE;
     }
     if ((unsigned short)pCreature->m_pStats->m_lstBonusFeats.num != pLastUpdate->m_lstBonusFeats.num)
     {
-        return 1;
+        return TRUE;
     }
     if (pCreature->m_pStats->m_lstFeatUses.num != pLastUpdate->m_lstFeatUses.num)
     {
-        return 1;
+        return TRUE;
     }
 
     for (unsigned short i = 0;
          i < (unsigned short)pCreature->m_pStats->GetNumFeats(); i++)
     {
         unsigned short nFeat = pCreature->m_pStats->GetFeat(i);
-        int bFound = 0;
+        BOOL bFound = FALSE;
         for (int j = 0; j < pLastUpdate->m_lstFeats.num; j++)
         {
             if (pLastUpdate->m_lstFeats[j] == nFeat)
             {
-                bFound = 1;
+                bFound = TRUE;
             }
         }
         if (!bFound)
         {
-            return 1;
+            return TRUE;
         }
     }
     for (unsigned short i = 0;
          i < (unsigned short)pCreature->m_pStats->m_lstBonusFeats.num; i++)
     {
         unsigned short nFeat = pCreature->m_pStats->GetBonusFeat(i);
-        int bFound = 0;
+        BOOL bFound = FALSE;
         for (int j = 0; j < pLastUpdate->m_lstBonusFeats.num; j++)
         {
             if (pLastUpdate->m_lstBonusFeats[j] == nFeat)
             {
-                bFound = 1;
+                bFound = TRUE;
             }
         }
         if (!bFound)
         {
-            return 1;
+            return TRUE;
         }
     }
     CExoArrayList<CFeatUseListEntry*>* pFeatUses =
@@ -2002,10 +2002,10 @@ int CSWSMessage::ComputeLastUpdate_GuiFeats(CSWSCreature* pCreature,
         if (pFeatUse->m_nFeat != pLastFeatUse->m_nFeat ||
             pFeatUse->m_nUses != pLastFeatUse->m_nUses)
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00591280 GOG 0x005912F0 Xbox 0x0026C430
 int CSWSMessage::ComputeLastUpdate_CompareSpellLikeAbility(
@@ -2087,10 +2087,10 @@ void CSWSMessage::ComputeLastUpdate_WriteSpellLikeAbility(
     }
 }
 // PC 0x00591460 GOG 0x005914D0 Xbox 0x0026C610
-int CSWSMessage::SendServerToPlayerCamera_ChangeLocation(CSWSPlayer* pPlayer,
-                                                         int nUpdateMask,
-                                                         float fX, float fY,
-                                                         float fZ, int nMode)
+BOOL CSWSMessage::SendServerToPlayerCamera_ChangeLocation(CSWSPlayer* pPlayer,
+                                                          int nUpdateMask,
+                                                          float fX, float fY,
+                                                          float fZ, int nMode)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -2116,14 +2116,14 @@ int CSWSMessage::SendServerToPlayerCamera_ChangeLocation(CSWSPlayer* pPlayer,
     }
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_CAMERA, 1, pMessage, nMessageSize);
 }
 // PC 0x00591520 GOG 0x00591590 Xbox 0x0026C6D0
-int CSWSMessage::SendServerToPlayerCamera_SetMode(CSWSPlayer* pPlayer,
-                                                  unsigned char nMode)
+BOOL CSWSMessage::SendServerToPlayerCamera_SetMode(CSWSPlayer* pPlayer,
+                                                   unsigned char nMode)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -2133,13 +2133,13 @@ int CSWSMessage::SendServerToPlayerCamera_SetMode(CSWSPlayer* pPlayer,
     WriteBYTE(nMode, 8);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_CAMERA, 2, pMessage, nMessageSize);
 }
 // PC 0x00591580 GOG 0x005915F0 Xbox 0x0026C730
-int CSWSMessage::SendServerToPlayerLogin_CharacterQuery(
+BOOL CSWSMessage::SendServerToPlayerLogin_CharacterQuery(
     CSWSPlayer* pPlayer, unsigned char& nClassCount, int* pnClasses,
     unsigned char* pnClassLevels, unsigned long& nExperience)
 {
@@ -2158,18 +2158,18 @@ int CSWSMessage::SendServerToPlayerLogin_CharacterQuery(
     WriteDWORD(nExperience, 32);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, 10, pMessage, nMessageSize);
 }
 // PC 0x00591640 GOG 0x005916B0 Xbox 0x0026C7F0
-int CSWSMessage::SendServerToPlayerLogin_NeedCharacter(unsigned long nPlayerId)
+BOOL CSWSMessage::SendServerToPlayerLogin_NeedCharacter(unsigned long nPlayerId)
 {
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, 16, NULL, 0);
 }
 // PC 0x005916A0 GOG 0x00591710 Xbox 0x0026C870
-int CSWSMessage::SendServerToPlayerModule_SaveGameStatus(unsigned char nStatus)
+BOOL CSWSMessage::SendServerToPlayerModule_SaveGameStatus(unsigned char nStatus)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -2187,8 +2187,8 @@ int CSWSMessage::SendServerToPlayerModule_SaveGameStatus(unsigned char nStatus)
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendServerToPlayerModule_EndGame(unsigned long nPlayerId,
-                                                  const CExoString& sMovie)
+BOOL CSWSMessage::SendServerToPlayerModule_EndGame(unsigned long nPlayerId,
+                                                   const CExoString& sMovie)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -2204,7 +2204,7 @@ int CSWSMessage::SendServerToPlayerModule_EndGame(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, MODULE_END_GAME, pMessage, nMessageSize);
 }
 // PC 0x00591700 GOG 0x00591770 Xbox 0x0026C8D0
-int CSWSMessage::SendServerToPlayerLoadBar_StartStallEvent(unsigned long nEvent)
+BOOL CSWSMessage::SendServerToPlayerLoadBar_StartStallEvent(unsigned long nEvent)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -2221,7 +2221,7 @@ int CSWSMessage::SendServerToPlayerLoadBar_StartStallEvent(unsigned long nEvent)
                                      pMessage, nMessageSize);
 }
 // PC 0x00591760 GOG 0x005917D0 Xbox 0x0026C930
-int CSWSMessage::SendServerToPlayerLoadBar_UpdateStallEvent(
+BOOL CSWSMessage::SendServerToPlayerLoadBar_UpdateStallEvent(
     unsigned long nEvent, unsigned long nProgress)
 {
     int nResult;
@@ -2240,8 +2240,8 @@ int CSWSMessage::SendServerToPlayerLoadBar_UpdateStallEvent(
                                      pMessage, nMessageSize);
 }
 // PC 0x005917D0 GOG 0x00591840 Xbox 0x0026C9A0
-int CSWSMessage::SendServerToPlayerLoadBar_EndStallEvent(unsigned long nEvent,
-                                                         unsigned long nResult)
+BOOL CSWSMessage::SendServerToPlayerLoadBar_EndStallEvent(unsigned long nEvent,
+                                                          unsigned long nResult)
 {
     int nMessageResult;
     unsigned long nMessageSize;
@@ -2259,8 +2259,8 @@ int CSWSMessage::SendServerToPlayerLoadBar_EndStallEvent(unsigned long nEvent,
                                      pMessage, nMessageSize);
 }
 // PC 0x00591840 GOG 0x005918B0 Xbox 0x0026CA10
-int CSWSMessage::SendServerToPlayerModule_SetPauseState(unsigned char nPauseType,
-                                                       int bPause)
+BOOL CSWSMessage::SendServerToPlayerModule_SetPauseState(unsigned char nPauseType,
+                                                       BOOL bPause)
 {
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
     CExoLinkedList<unsigned long>* pClientExclusionList = NULL;
@@ -2281,10 +2281,10 @@ int CSWSMessage::SendServerToPlayerModule_SetPauseState(unsigned char nPauseType
         }
     }
     pClientExoApp->SetPauseState(nPauseType, bPause, pClientExclusionList);
-    return 1;
+    return TRUE;
 }
 // PC 0x00591910 GOG 0x00591980 Xbox 0x0026CAC0
-int CSWSMessage::SendServerToPlayerModule_ExportReply(CSWSPlayer* pPlayer)
+BOOL CSWSMessage::SendServerToPlayerModule_ExportReply(CSWSPlayer* pPlayer)
 {
     CSWSPlayer* pMessagePlayer;
     unsigned long nPlayerId;
@@ -2295,20 +2295,20 @@ int CSWSMessage::SendServerToPlayerModule_ExportReply(CSWSPlayer* pPlayer)
     pPlayer->PackCreatureIntoMessage();
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pMessagePlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, 10, pMessage, nMessageSize);
 }
 // PC 0x00591960 GOG 0x005919D0 Xbox 0x0026CB10
-int CSWSMessage::SendServerToPlayerModule_Loading(CSWSPlayer* pPlayer)
+BOOL CSWSMessage::SendServerToPlayerModule_Loading(CSWSPlayer* pPlayer)
 {
     return SendServerToPlayerMessage(pPlayer->m_nPlayerId, MESSAGE_MODULE, 6, NULL, 0);
 }
 // PC 0x005919D0 GOG 0x00591A40 Xbox 0x0026CBA0
-int CSWSMessage::SendServerToPlayerSaveLoad_Status(CSWSPlayer* pPlayer,
-                                                   unsigned char nStatus,
-                                                   unsigned long nValue)
+BOOL CSWSMessage::SendServerToPlayerSaveLoad_Status(CSWSPlayer* pPlayer,
+                                                    unsigned char nStatus,
+                                                    unsigned long nValue)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -2316,25 +2316,25 @@ int CSWSMessage::SendServerToPlayerSaveLoad_Status(CSWSPlayer* pPlayer,
 
     if (pPlayer == 0)
     {
-        return 0;
+        return FALSE;
     }
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteBYTE(nStatus, 8);
     WriteDWORD(nValue, 4);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_SAVE_LOAD, 1, pMessage, nMessageSize);
 }
 // PC 0x00591A40 GOG 0x00591AB0
-int CSWSMessage::SendServerToPlayerModule_StartStartNewModule()
+BOOL CSWSMessage::SendServerToPlayerModule_StartStartNewModule()
 {
     return SendServerToPlayerMessage(CNetLayer::PLAYERID_ALL_PLAYERS, MESSAGE_MODULE, 11, NULL, 0);
 }
 // PC 0x00591AA0 GOG 0x00591B10 Xbox 0x0026CC10
-int CSWSMessage::SendServerToPlayerModule_EndStartNewModule(int bSuccess)
+BOOL CSWSMessage::SendServerToPlayerModule_EndStartNewModule(BOOL bSuccess)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -2351,14 +2351,14 @@ int CSWSMessage::SendServerToPlayerModule_EndStartNewModule(int bSuccess)
                                      pMessage, nMessageSize);
 }
 // PC 0x00591B00 GOG 0x00591B70 Xbox 0x0026CC70
-int CSWSMessage::SendServerToPlayerModule_DumpPlayer(CSWSPlayer* pPlayer)
+BOOL CSWSMessage::SendServerToPlayerModule_DumpPlayer(CSWSPlayer* pPlayer)
 {
     return SendServerToPlayerMessage(pPlayer->m_nPlayerId, MESSAGE_MODULE, 8, NULL, 0);
 }
 // PC 0x00591B70 GOG 0x00591BE0 Xbox 0x0026CD00
-int CSWSMessage::SendServerToPlayerArea_ClientArea(
+BOOL CSWSMessage::SendServerToPlayerArea_ClientArea(
     CSWSPlayer* pPlayer, CSWSArea* pArea, float fX, float fY, float fZ,
-    const Vector& vOrientation, int bPlayerIsNewToModule)
+    const Vector& vOrientation, BOOL bPlayerIsNewToModule)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -2368,12 +2368,12 @@ int CSWSMessage::SendServerToPlayerArea_ClientArea(
     if (g_pAppManager->GetServerExoApp()->GetServerMode() !=
             CLIENT_SERVER_MODE_SERVER || pModule == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CSWSModuleEntryInfo* pEntryInfo = pModule->m_pEntryInfo;
     if (pPlayer->GetGameObject() == NULL || pArea == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CreateWriteMessage(0x10000, RECIPIENT_UNSPECIFIED, 1);
     if (pPlayer->GetAreaTransitionBMP() == CSWSPlayer::AREA_TRANSITION_DEFAULT ||
@@ -2458,12 +2458,12 @@ int CSWSMessage::SendServerToPlayerArea_ClientArea(
                                               pMessage, nMessageSize);
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00591F90 GOG 0x00592000 Xbox 0x0026D0B0
-int CSWSMessage::SendServerToPlayerArea_VisualEffect(CSWSPlayer* pPlayer,
-                                                     unsigned short nEffect,
-                                                     Vector vPosition)
+BOOL CSWSMessage::SendServerToPlayerArea_VisualEffect(CSWSPlayer* pPlayer,
+                                                      unsigned short nEffect,
+                                                      Vector vPosition)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -2476,16 +2476,16 @@ int CSWSMessage::SendServerToPlayerArea_VisualEffect(CSWSPlayer* pPlayer,
     WriteFLOAT(vPosition.m_fZ, 1.0f, 32);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_AREA, 2, pMessage, nMessageSize);
 }
 // PC 0x00592030 GOG 0x005920A0 Xbox 0x0026D150
-int CSWSMessage::SendServerToPlayerArea_Weather(CSWSPlayer* pPlayer,
-                                                unsigned char nWeather,
-                                                int bEnabled,
-                                                unsigned char nChanceRain)
+BOOL CSWSMessage::SendServerToPlayerArea_Weather(CSWSPlayer* pPlayer,
+                                                 unsigned char nWeather,
+                                                 BOOL bEnabled,
+                                                 unsigned char nChanceRain)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -2497,15 +2497,15 @@ int CSWSMessage::SendServerToPlayerArea_Weather(CSWSPlayer* pPlayer,
     WriteBYTE(nChanceRain, 8);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_AREA, 4, pMessage, nMessageSize);
 }
 // PC 0x005920B0 GOG 0x00592120 Xbox 0x0026D1D0
-int CSWSMessage::SendServerToPlayerSetCustomToken(unsigned long nPlayerId,
-                                                  int nToken,
-                                                  const CExoString& sValue)
+BOOL CSWSMessage::SendServerToPlayerSetCustomToken(unsigned long nPlayerId,
+                                                   int nToken,
+                                                   const CExoString& sValue)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -2522,7 +2522,7 @@ int CSWSMessage::SendServerToPlayerSetCustomToken(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_CUSTOM_TOKEN, 1, pMessage, nMessageSize);
 }
 // PC 0x00592140 GOG 0x005921B0 Xbox 0x0026D260
-int CSWSMessage::SendServerToPlayerSetCustomTokenList(unsigned long nPlayerId)
+BOOL CSWSMessage::SendServerToPlayerSetCustomTokenList(unsigned long nPlayerId)
 {
     unsigned long nTokenCount = g_pTlkTable->m_nCustomTokenCount;
     unsigned long nCustomTokenCount = nTokenCount;
@@ -2540,7 +2540,7 @@ int CSWSMessage::SendServerToPlayerSetCustomTokenList(unsigned long nPlayerId)
     }
     if (nCustomTokenCount == 0)
     {
-        return 1;
+        return TRUE;
     }
     nMessageSize = nCustomTokenCount * 8 + 4;
     CreateWriteMessage(nMessageSize, nPlayerId, 1);
@@ -2556,21 +2556,21 @@ int CSWSMessage::SendServerToPlayerSetCustomTokenList(unsigned long nPlayerId)
     }
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_CUSTOM_TOKEN, CUSTOM_TOKEN_LIST, pMessage, nMessageSize);
 }
 // PC 0x00592230 GOG 0x005922A0 Xbox 0x0026D350
-int CSWSMessage::SendServerToPlayerChatMultiLang_Helper(unsigned long nPlayerId,
+BOOL CSWSMessage::SendServerToPlayerChatMultiLang_Helper(unsigned long nPlayerId,
     unsigned char nType, unsigned long oidSpeaker, CExoLocString& lsMessage,
-    unsigned long oidTarget, unsigned char nGender, int bListedRecipient,
+    unsigned long oidTarget, unsigned char nGender, BOOL bListedRecipient,
     const CResRef& resSound, unsigned long oidSound, int nSoundVolume)
 {
     unsigned long nMessageSize;
     unsigned char* pMessage;
     if (nType != CHAT_TYPE_MULTILANG)
     {
-        return 0;
+        return FALSE;
     }
     nMessageSize = 40;
     CreateWriteMessage(nMessageSize, nPlayerId, 1);
@@ -2582,7 +2582,7 @@ int CSWSMessage::SendServerToPlayerChatMultiLang_Helper(unsigned long nPlayerId,
     WriteINT(nSoundVolume, 32);
     if (!GetWriteMessage(&pMessage, &nMessageSize))
     {
-        return 0;
+        return FALSE;
     }
     if (bListedRecipient)
     {
@@ -2596,9 +2596,9 @@ int CSWSMessage::SendServerToPlayerChatMultiLang_Helper(unsigned long nPlayerId,
                                    pMessage, nMessageSize);
 }
 // PC 0x00592310 GOG 0x00592380 Xbox 0x0026D430
-int CSWSMessage::SendServerToPlayerAIActionPlaySound(unsigned long nPlayerId,
-                                                     unsigned long oidSpeaker,
-                                                     const CExoString& sSound)
+BOOL CSWSMessage::SendServerToPlayerAIActionPlaySound(unsigned long nPlayerId,
+                                                      unsigned long oidSpeaker,
+                                                      const CExoString& sSound)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -2614,8 +2614,8 @@ int CSWSMessage::SendServerToPlayerAIActionPlaySound(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, 9, 7, pMessage, nMessageSize);
 }
 // PC 0x00592390 GOG 0x00592400 Xbox 0x0026D4B0
-int CSWSMessage::SendServerToPlayerSoundObject_Play(CSWSPlayer* pPlayer,
-                                                    unsigned long oidSound)
+BOOL CSWSMessage::SendServerToPlayerSoundObject_Play(CSWSPlayer* pPlayer,
+                                                     unsigned long oidSound)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -2625,14 +2625,14 @@ int CSWSMessage::SendServerToPlayerSoundObject_Play(CSWSPlayer* pPlayer,
     WriteOBJECTIDServer(oidSound);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_SOUND, 2, pMessage, nMessageSize);
 }
 // PC 0x005923F0 GOG 0x00592460 Xbox 0x0026D510
-int CSWSMessage::SendServerToPlayerSoundObject_Stop(CSWSPlayer* pPlayer,
-                                                    unsigned long oidSound)
+BOOL CSWSMessage::SendServerToPlayerSoundObject_Stop(CSWSPlayer* pPlayer,
+                                                     unsigned long oidSound)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -2642,13 +2642,13 @@ int CSWSMessage::SendServerToPlayerSoundObject_Stop(CSWSPlayer* pPlayer,
     WriteOBJECTIDServer(oidSound);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_SOUND, 3, pMessage, nMessageSize);
 }
 // PC 0x00592450 GOG 0x005924C0 Xbox 0x0026D570
-int CSWSMessage::SendServerToPlayerSoundObject_ChangePosition(
+BOOL CSWSMessage::SendServerToPlayerSoundObject_ChangePosition(
     CSWSPlayer* pPlayer, unsigned long oidSound, Vector vPosition)
 {
     unsigned long nPlayerId;
@@ -2662,16 +2662,16 @@ int CSWSMessage::SendServerToPlayerSoundObject_ChangePosition(
     WriteFLOAT(vPosition.m_fZ, 1.0f, 32);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_SOUND, 5, pMessage, nMessageSize);
 }
 // PC 0x005924F0 GOG 0x00592560 Xbox 0x0026D610
-int CSWSMessage::SendServerToPlayerChat_StrRef(unsigned long nPlayerId,
-                                               unsigned long oidSpeaker,
-                                               unsigned char nMinor,
-                                               unsigned long nStrRef)
+BOOL CSWSMessage::SendServerToPlayerChat_StrRef(unsigned long nPlayerId,
+                                                unsigned long oidSpeaker,
+                                                unsigned char nMinor,
+                                                unsigned long nStrRef)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -2688,9 +2688,9 @@ int CSWSMessage::SendServerToPlayerChat_StrRef(unsigned long nPlayerId,
                                      nMessageSize);
 }
 // PC 0x00592560 GOG 0x005925D0 Xbox 0x0026D680
-int CSWSMessage::SendServerToPlayerChat_Party(unsigned long nPlayerId,
-                                              unsigned long oidSpeaker,
-                                              const CExoString& sMessage)
+BOOL CSWSMessage::SendServerToPlayerChat_Party(unsigned long nPlayerId,
+                                               unsigned long oidSpeaker,
+                                               const CExoString& sMessage)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -2699,7 +2699,7 @@ int CSWSMessage::SendServerToPlayerChat_Party(unsigned long nPlayerId,
         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidSpeaker);
     if (pCreature == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CreateWriteMessage(sMessage.GetLength() + 8, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDServer(oidSpeaker);
@@ -2717,9 +2717,9 @@ int CSWSMessage::SendServerToPlayerChat_Party(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, 9, 6, pMessage, nMessageSize);
 }
 // PC 0x00592670 GOG 0x005926E0 Xbox 0x0026D790
-int CSWSMessage::SendServerToPlayerChat_Talk(unsigned long nPlayerId,
-                                             unsigned long oidSpeaker,
-                                             const CExoString& sMessage)
+BOOL CSWSMessage::SendServerToPlayerChat_Talk(unsigned long nPlayerId,
+                                              unsigned long oidSpeaker,
+                                              const CExoString& sMessage)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -2735,9 +2735,9 @@ int CSWSMessage::SendServerToPlayerChat_Talk(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, 9, 1, pMessage, nMessageSize);
 }
 // PC 0x005926F0 GOG 0x00592760 Xbox 0x0026D810
-int CSWSMessage::SendServerToPlayerQuickChat(unsigned long nPlayerId,
-                                             unsigned long oidSpeaker,
-                                             unsigned short nQuickChat)
+BOOL CSWSMessage::SendServerToPlayerQuickChat(unsigned long nPlayerId,
+                                              unsigned long oidSpeaker,
+                                              unsigned short nQuickChat)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -2753,7 +2753,7 @@ int CSWSMessage::SendServerToPlayerQuickChat(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_QUICK_CHAT, 0, pMessage, nMessageSize);
 }
 // PC 0x00592760 GOG 0x005927D0 Xbox 0x0026D880
-int CSWSMessage::SendServerToPlayerChat_Tell(unsigned long nPlayerId,
+BOOL CSWSMessage::SendServerToPlayerChat_Tell(unsigned long nPlayerId,
                                             unsigned long oidSpeaker,
                                             const CExoString& sMessage)
 {
@@ -2764,7 +2764,7 @@ int CSWSMessage::SendServerToPlayerChat_Tell(unsigned long nPlayerId,
         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidSpeaker);
     if (pCreature == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CreateWriteMessage(sMessage.GetLength() + 20, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDServer(oidSpeaker);
@@ -2783,8 +2783,8 @@ int CSWSMessage::SendServerToPlayerChat_Tell(unsigned long nPlayerId,
                                      pMessage, nMessageSize);
 }
 // PC 0x00592870 GOG 0x005928E0 Xbox 0x0026D990
-int CSWSMessage::SendServerToPlayerChat_ServerTell(unsigned long nPlayerId,
-                                                   const CExoString& sMessage)
+BOOL CSWSMessage::SendServerToPlayerChat_ServerTell(unsigned long nPlayerId,
+                                                    const CExoString& sMessage)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -2799,9 +2799,9 @@ int CSWSMessage::SendServerToPlayerChat_ServerTell(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, 9, 5, pMessage, nMessageSize);
 }
 // PC 0x005928F0 GOG 0x00592960 Xbox 0x0026DA10
-int CSWSMessage::SendServerToPlayerChat_Shout(unsigned long nPlayerId,
-                                              unsigned long oidSpeaker,
-                                              const CExoString& sMessage)
+BOOL CSWSMessage::SendServerToPlayerChat_Shout(unsigned long nPlayerId,
+                                               unsigned long oidSpeaker,
+                                               const CExoString& sMessage)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -2841,9 +2841,9 @@ int CSWSMessage::SendServerToPlayerChat_Shout(unsigned long nPlayerId,
                                      pMessage, nMessageSize);
 }
 // PC 0x00592AC0 GOG 0x00592B30 Xbox 0x0026DBB0
-int CSWSMessage::SendServerToPlayerChat_Whisper(unsigned long nPlayerId,
-                                                unsigned long oidSpeaker,
-                                                const CExoString& sMessage)
+BOOL CSWSMessage::SendServerToPlayerChat_Whisper(unsigned long nPlayerId,
+                                                 unsigned long oidSpeaker,
+                                                 const CExoString& sMessage)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -2859,7 +2859,7 @@ int CSWSMessage::SendServerToPlayerChat_Whisper(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, 9, 3, pMessage, nMessageSize);
 }
 // PC 0x00592B40 GOG 0x00592BB0 Xbox 0x0026DC30
-int CSWSMessage::TestObjectVisible(CSWSObject* pObject,
+BOOL CSWSMessage::TestObjectVisible(CSWSObject* pObject,
     CSWSObject* pPlayerObject)
 {
     if (NWSSENDPLAYERMESSAGE_DEBUG)
@@ -2867,13 +2867,13 @@ int CSWSMessage::TestObjectVisible(CSWSObject* pObject,
         EXOLOG("CSWSMessage::TestObjectVisible() node %p\n", pPlayerObject->AsSWSCreature()->m_lstVisibilityList[0]);
     }
     Vector vObjectPosition = pObject->m_vPosition;
-    int bVisible = 0;
+    BOOL bVisible = FALSE;
     Vector vPlayerPosition = pPlayerObject->m_vPosition;
-    int bInArea = 1;
+    BOOL bInArea = TRUE;
     if (pPlayerObject->GetArea() == NULL &&
         pPlayerObject->AsSWSCreature() != NULL)
     {
-        bInArea = 0;
+        bInArea = FALSE;
         vPlayerPosition = pPlayerObject->AsSWSCreature()->m_vDisappearPosition;
     }
     float fX = vObjectPosition.m_fX - vPlayerPosition.m_fX;
@@ -2893,7 +2893,7 @@ int CSWSMessage::TestObjectVisible(CSWSObject* pObject,
         pObject->m_nObjectType == CGameObject::OBJECT_TYPE_STORE ||
         pObject->AsSWSSoundObject() != NULL)
     {
-        bVisible = 0;
+        bVisible = FALSE;
     }
     else if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE)
     {
@@ -2901,21 +2901,21 @@ int CSWSMessage::TestObjectVisible(CSWSObject* pObject,
         if (pPlayerObject->AsSWSCreature() != NULL)
         {
             if (pObject->GetId() == pPlayerObject->GetId() ||
-                pObject->AsSWSCreature()->m_bInParty != 0)
+                pObject->AsSWSCreature()->m_bInParty != FALSE)
             {
-                bVisible = 1;
+                bVisible = TRUE;
             }
             else
             {
-                bVisible = 0;
-                if (bInArea == 0)
+                bVisible = FALSE;
+                if (bInArea == FALSE)
                 {
                     if ((fCheckDistance * fCheckDistance >= fDistanceSquared ||
-                         pObject->m_bForceAlwaysUpdate != 0) &&
+                         pObject->m_bForceAlwaysUpdate != FALSE) &&
                         pObject->AsSWSCreature()->GetInvisible(
                             pPlayerObject->AsSWSCreature()) == 0)
                     {
-                        bVisible = 1;
+                        bVisible = TRUE;
                     }
                 }
                 else
@@ -2925,25 +2925,25 @@ int CSWSMessage::TestObjectVisible(CSWSObject* pObject,
                     if (pNode != NULL &&
                         (pNode->m_bSeen != 0 || pNode->m_bHeard != 0))
                     {
-                        bVisible = 1;
+                        bVisible = TRUE;
                     }
                 }
             }
         }
     }
     else if (fCheckDistance * fCheckDistance >= fDistanceSquared ||
-             pObject->m_bForceAlwaysUpdate != 0)
+             pObject->m_bForceAlwaysUpdate != FALSE)
     {
         if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_TRIGGER)
         {
             CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()
                 ->GetClientObjectByObjectId(pPlayerObject->GetId());
-            bVisible = 1;
-            if (pObject->AsSWSTrigger()->m_bMineTrigger != 0)
+            bVisible = TRUE;
+            if (pObject->AsSWSTrigger()->m_bMineTrigger != FALSE)
             {
-                if (pObject->AsSWSTrigger()->m_bTrapFlagged != 0)
+                if (pObject->AsSWSTrigger()->m_bTrapFlagged != FALSE)
                 {
-                    bVisible = 1;
+                    bVisible = TRUE;
                 }
                 else
                 {
@@ -2952,7 +2952,7 @@ int CSWSMessage::TestObjectVisible(CSWSObject* pObject,
                         pObject->GetReputation(pPlayerObject->GetId(), 0) >=
                             CSWSObject::MIN_FRIENDLY_REPUTATION)
                     {
-                        bVisible = 1;
+                        bVisible = TRUE;
                     }
                     else
                     {
@@ -2960,7 +2960,7 @@ int CSWSMessage::TestObjectVisible(CSWSObject* pObject,
                         CSWSTrigger* pTrigger = pObject->AsSWSTrigger();
                         if (pTrigger->m_lstTrapTargets.Contains(oidPlayer))
                         {
-                            bVisible = 1;
+                            bVisible = TRUE;
                         }
                     }
                 }
@@ -2968,12 +2968,12 @@ int CSWSMessage::TestObjectVisible(CSWSObject* pObject,
             else if (pObject->AsSWSTrigger()->m_nTriggerType != 0 ||
                      pObject->AsSWSTrigger()->m_nCursor != 0)
             {
-                bVisible = 1;
+                bVisible = TRUE;
             }
         }
         else
         {
-            bVisible = 1;
+            bVisible = TRUE;
         }
     }
     return bVisible;
@@ -2998,12 +2998,12 @@ void CSWSMessage::DeleteLastUpdateObjectsInOtherAreas(CSWSPlayer* pPlayer)
         if (pPlayerObject != NULL &&
             pLastUpdateObject->m_oidObject == pPlayerObject->m_nId)
         {
-            pLastUpdateObject->m_bUpdated = 0;
+            pLastUpdateObject->m_bUpdated = FALSE;
             pPlayer->m_pActiveObjectsLastUpdate->GetNext(pNode);
             continue;
         }
 
-        int bKeep = FALSE;
+        BOOL bKeep = FALSE;
         CGameObject* pGameObject;
         if (pObjectArray->GetGameObject(pLastUpdateObject->m_oidObject,
                                         &pGameObject) ==
@@ -3093,7 +3093,7 @@ void CSWSMessage::DeleteLastUpdateObjectsForObject(CSWSPlayer* pPlayer,
                 pLastUpdateObject->m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE ||
                 pLastUpdateObject->m_nObjectType == CGameObject::OBJECT_TYPE_PLACEABLE)
             {
-                int bDifferentArea = TRUE;
+                BOOL bDifferentArea = TRUE;
                 CGameObject* pGameObject;
                 if (pObjectArray->GetGameObject(pLastUpdateObject->m_oidObject,
                                                 &pGameObject) ==
@@ -3129,7 +3129,7 @@ void CSWSMessage::DeleteLastUpdateObjectsForObject(CSWSPlayer* pPlayer,
             delete pLastUpdateObject;
             return;
         }
-        pLastUpdateObject->m_bUpdated = 0;
+        pLastUpdateObject->m_bUpdated = FALSE;
         pPlayer->m_pActiveObjectsLastUpdate->GetNext(pNode);
     }
 }
@@ -3321,8 +3321,8 @@ unsigned long CSWSMessage::ComputeAppearanceUpdateRequired(
     return nAppearanceMask;
 }
 // PC 0x0058BC80 GOG 0x0058BD00 Xbox 0x00266F40
-int CSWSMessage::ComputeInventoryUpdateRequired(CSWSPlayer* pPlayer,
-                                                unsigned long nSlot)
+BOOL CSWSMessage::ComputeInventoryUpdateRequired(CSWSPlayer* pPlayer,
+                                                 unsigned long nSlot)
 {
     CSWSObject* pGameObject;
     CSWInventory* pInventory;
@@ -3353,7 +3353,7 @@ int CSWSMessage::ComputeInventoryUpdateRequired(CSWSPlayer* pPlayer,
                 if (pPlayer->m_pInventoryGUI->m_pLastUpdateObject
                         ->m_oidSlot[nSlot] != pItem->m_nId)
                 {
-                    return 1;
+                    return TRUE;
                 }
                 return pItem->m_nStackSize !=
                        pPlayer->m_pInventoryGUI->m_pLastUpdateObject
@@ -3362,21 +3362,21 @@ int CSWSMessage::ComputeInventoryUpdateRequired(CSWSPlayer* pPlayer,
             if (pPlayer->m_pInventoryGUI->m_pLastUpdateObject
                     ->m_oidSlot[nSlot] != CGameObjectArray::INVALIDOBJID)
             {
-                return 1;
+                return TRUE;
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::ComputeRepositoryUpdateRequired(CSWSPlayer* pPlayer,  // Xbox 0x00331700
+BOOL CSWSMessage::ComputeRepositoryUpdateRequired(CSWSPlayer* pPlayer,  // Xbox 0x00331700
     CExoLinkedListNode* pRepositoryNode, CExoLinkedListNode* pLastUpdateNode)
 {
-    return 1;
+    return TRUE;
 }
 // PC 0x0058BD80 GOG 0x0058BE00 Xbox 0x00267040
-int CSWSMessage::CompareVisualEffectLists(CExoArrayList<CLoopingVisualEffect*>* pFirst,
+BOOL CSWSMessage::CompareVisualEffectLists(CExoArrayList<CLoopingVisualEffect*>* pFirst,
                                          CExoArrayList<CLoopingVisualEffect*>* pSecond)
 {
     int bIsBeam;
@@ -3385,41 +3385,41 @@ int CSWSMessage::CompareVisualEffectLists(CExoArrayList<CLoopingVisualEffect*>* 
     {
         CLoopingVisualEffect* pEffect = pFirst->element[i];
         unsigned short nVisualEffectId = pEffect->m_nVisualEffectId;
-        int bFound = 0;
+        BOOL bFound = FALSE;
         bIsBeam = pEffect->GetIsBeam();
         for (int j = 0; j < pSecond->num && !bFound; j++)
         {
             if (pSecond->element[j]->m_nVisualEffectId == nVisualEffectId &&
                 (!bIsBeam || pSecond->element[j]->m_oidCreator == pEffect->m_oidCreator))
             {
-                bFound = 1;
+                bFound = TRUE;
             }
         }
         if (!bFound)
         {
-            return 0;
+            return FALSE;
         }
     }
     for (int i = 0; i < pSecond->num; i++)
     {
         CLoopingVisualEffect* pEffect = pSecond->element[i];
         unsigned short nVisualEffectId = pEffect->m_nVisualEffectId;
-        int bFound = 0;
+        BOOL bFound = FALSE;
         bIsBeam = pEffect->GetIsBeam();
         for (int j = 0; j < pFirst->num && !bFound; j++)
         {
             if (pFirst->element[j]->m_nVisualEffectId == nVisualEffectId &&
                 (!bIsBeam || pFirst->element[j]->m_oidCreator == pEffect->m_oidCreator))
             {
-                bFound = 1;
+                bFound = TRUE;
             }
         }
         if (!bFound)
         {
-            return 0;
+            return FALSE;
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0058BEC0 GOG 0x0058BF40 Xbox 0x00267180
 unsigned short CSWSMessage::ComputeLastUpdate_GuiSkills(CSWSCreature* pCreature)
@@ -3450,7 +3450,7 @@ unsigned short CSWSMessage::ComputeLastUpdate_GuiSkills(CSWSCreature* pCreature)
     return nSkills;
 }
 // PC 0x0058BF20 GOG 0x0058BFA0 Xbox 0x002671E0
-int CSWSMessage::ComputeLastUpdate_GuiKnownSpellUses(
+BOOL CSWSMessage::ComputeLastUpdate_GuiKnownSpellUses(
     CSWSCreature* pCreature,
     CSWSPlayerLastUpdateObject* pLastUpdateObject)
 {
@@ -3465,12 +3465,12 @@ int CSWSMessage::ComputeLastUpdate_GuiKnownSpellUses(
                 if (nUsesLeft != pCreature->m_pStats->GetSpellsPerDayLeft(
                                      nClass, nSpellLevel))
                 {
-                    return 1;
+                    return TRUE;
                 }
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0058BFC0 GOG 0x0058C040 Xbox 0x00267280
 void CSWSMessage::UpdateLastUpdateActionQueue(
@@ -3497,7 +3497,7 @@ void CSWSMessage::UpdateLastUpdateActionQueue(
     }
 }
 // PC 0x0058C030 GOG 0x0058C0B0 Xbox 0x002672F0
-int CSWSMessage::ComputeLastUpdate_ActionQueue(
+BOOL CSWSMessage::ComputeLastUpdate_ActionQueue(
     CSWSCreature* pCreature,
     CSWSPlayerLastUpdateObject* pLastUpdateObject)
 {
@@ -3517,17 +3517,17 @@ int CSWSMessage::ComputeLastUpdate_ActionQueue(
             equal(pNode[i].m_vLocation,
                 pLastUpdateObject->m_aActions[i].m_vLocation) == 0)
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::ComputeLastUpdate_GuiNumberMemorizedSpells(
+BOOL CSWSMessage::ComputeLastUpdate_GuiNumberMemorizedSpells(
     CSWSCreature* pCreature, CSWSPlayerLastUpdateObject* pLastUpdateObject)
 {
-    return 0;
+    return FALSE;
 }
 // PC 0x0058C0A0 GOG 0x0058C120 Xbox 0x00267360
 unsigned short CSWSMessage::ComputeLastUpdate_PlayerState(
@@ -3564,7 +3564,7 @@ unsigned short CSWSMessage::ComputeLastUpdate_PlayerState(
     {
         nState |= PLAYER_STATE_ASSOCIATE_6;
     }
-    if (pCreature->m_bLimitMovementSpeed == 1)
+    if (pCreature->m_bLimitMovementSpeed == TRUE)
     {
         nState |= PLAYER_STATE_CREATURE_8E8;
     }
@@ -3576,7 +3576,7 @@ unsigned short CSWSMessage::ComputeLastUpdate_PlayerState(
     {
         nState |= PLAYER_STATE_ASSOCIATE_4;
     }
-    if (pCreature->m_bPMIsDisguised != 0)
+    if (pCreature->m_bPMIsDisguised != FALSE)
     {
         nState |= PLAYER_STATE_DISGUISED;
     }
@@ -3658,7 +3658,7 @@ int CSWSMessage::SelectCategoryForGameObject(CGameObject* pGameObject,
         {
             nCategory = GAME_OBJECT_CATEGORY_PLAYER;
         }
-        else if (pCreature->m_bCombatState == 1)
+        else if (pCreature->m_bCombatState == TRUE)
         {
             nCategory = GAME_OBJECT_CATEGORY_CREATURE_COMBAT;
         }
@@ -3674,7 +3674,7 @@ int CSWSMessage::SelectCategoryForGameObject(CGameObject* pGameObject,
     else if (pGameObject->AsSWSPlaceable() != NULL)
     {
         CSWSPlaceable* pPlaceable = pGameObject->AsSWSPlaceable();
-        if (pPlaceable->m_bStatic == 0)
+        if (pPlaceable->m_bStatic == FALSE)
         {
             nCategory = GAME_OBJECT_CATEGORY_PLACEABLE;
         }
@@ -3743,7 +3743,7 @@ CSWSPlayerLUOSortedObjectList* CSWSMessage::SortObjectsForGameObjectUpdate(
 #ifdef _XBOX
                     float fX = pServerObject->m_vPosition.m_fX - vPlayerPosition.m_fX;
                     float fY = pServerObject->m_vPosition.m_fY - vPlayerPosition.m_fY;
-                    int bInclude = 0;
+                    BOOL bInclude = FALSE;
                     float fDistanceSquared = fX * fX + fY * fY;
 #else
                     float fY = pServerObject->m_vPosition.m_fY - vPlayerPosition.m_fY;
@@ -3751,7 +3751,7 @@ CSWSPlayerLUOSortedObjectList* CSWSMessage::SortObjectsForGameObjectUpdate(
 #endif
 #ifndef _XBOX
                     float fDistanceSquared = fX * fX + fY * fY;
-                    int bInclude = 0;
+                    BOOL bInclude = FALSE;
 #endif
                     float fVisibleDistance = DEFAULT_OBJECT_VISIBLE_DISTANCE;
                     if (pPlayerObject->AsSWSCreature() != NULL)
@@ -3770,7 +3770,7 @@ CSWSPlayerLUOSortedObjectList* CSWSMessage::SortObjectsForGameObjectUpdate(
                     if (fDistanceSquared < fVisibleDistance * fVisibleDistance ||
                         nOverride != 0)
                     {
-                        bInclude = 1;
+                        bInclude = TRUE;
                     }
                     else
                     {
@@ -3778,11 +3778,11 @@ CSWSPlayerLUOSortedObjectList* CSWSMessage::SortObjectsForGameObjectUpdate(
                             pPlayer->GetLastUpdateObject(pPlayerObject->GetId());
                         if (pLastUpdateObject != NULL)
                         {
-                            bInclude = 1;
+                            bInclude = TRUE;
                         }
                     }
                     unsigned long nCategory = SelectCategoryForGameObject(pObject, pPlayerObject);
-                    if (bInclude == 1 && nCategory != GAME_OBJECT_CATEGORY_NONE)
+                    if (bInclude == TRUE && nCategory != GAME_OBJECT_CATEGORY_NONE)
                     {
                         if (nAllocated == nObjectCount)
                         {
@@ -4022,7 +4022,7 @@ void CSWSMessage::TestPartyObjectUpdateDifferences(CSWSPlayer* pPlayer,
     pPlayer->m_pPartyObjectsLastUpdate->AddHead(*ppLastUpdateObject);
 }
 // PC 0x00593AD0 GOG 0x00593B40 Xbox 0x0026EBD0
-int CSWSMessage::SendServerToPlayerExamineGui_CreatureData(
+BOOL CSWSMessage::SendServerToPlayerExamineGui_CreatureData(
     CSWSPlayer* pPlayer, unsigned long oidObject)
 {
     unsigned long nPlayerId = pPlayer->m_nPlayerId;
@@ -4033,10 +4033,10 @@ int CSWSMessage::SendServerToPlayerExamineGui_CreatureData(
     CExoLocString lsDescription;
     if (pObjectArray->GetGameObject(oidObject, &pGameObject) !=
         CGameObjectArray::SUCCESS)
-        return 0;
+        return FALSE;
     CSWSCreature* pCreature = pGameObject->AsSWSCreature();
     if (pCreature == NULL)
-        return 0;
+        return FALSE;
 
     lsDescription = pCreature->GetStats()->m_lsDescription;
     unsigned long nMessageSize = 8;
@@ -4063,12 +4063,12 @@ int CSWSMessage::SendServerToPlayerExamineGui_CreatureData(
     WriteFLOAT(fChallengeRating, 1.0f, 32);
     unsigned char* pMessage;
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
-        return 0;
+        return FALSE;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_EXAMINE_GUI,
         EXAMINE_GUI_CREATURE_DATA, pMessage, nMessageSize);
 }
 // PC 0x00593D30 GOG 0x00593DA0 Xbox 0x0026EDF0
-int CSWSMessage::SendServerToPlayerExamineGui_ItemData(
+BOOL CSWSMessage::SendServerToPlayerExamineGui_ItemData(
     CSWSPlayer* pPlayer, unsigned long oidItem)
 {
     unsigned long nPlayerId;
@@ -4085,7 +4085,7 @@ int CSWSMessage::SendServerToPlayerExamineGui_ItemData(
         CSWSCreature* pCreature = pPlayer->GetGameObject()->AsSWSCreature();
         WriteOBJECTIDServer(pItem->GetId());
 
-        int bIdentified = TRUE;
+        BOOL bIdentified = TRUE;
         WriteBOOL(bIdentified);
         if (pCreature != NULL)
         {
@@ -4114,13 +4114,13 @@ int CSWSMessage::SendServerToPlayerExamineGui_ItemData(
             WriteCExoLocStringServer(CExoLocString(), 0);
         }
 
-        int bMeetsLevelRequirement = 0;
+        BOOL bMeetsLevelRequirement = FALSE;
         if (pCreature != NULL)
         {
             CSWSCreatureStats* pStats = pCreature->m_pStats;
             if (pStats->GetLevel(0) >= pItem->GetMinEquipLevel())
             {
-                bMeetsLevelRequirement = 1;
+                bMeetsLevelRequirement = TRUE;
             }
         }
         WriteBOOL(bMeetsLevelRequirement);
@@ -4171,7 +4171,7 @@ int CSWSMessage::SendServerToPlayerExamineGui_ItemData(
                                      nMessageSize);
 }
 // PC 0x00593F90 GOG 0x00594000 Xbox 0x0026F030
-int CSWSMessage::SendServerToPlayerExamineGui_PlaceableData(
+BOOL CSWSMessage::SendServerToPlayerExamineGui_PlaceableData(
     CSWSPlayer* pPlayer, unsigned long oidObject)
 {
     unsigned long nPlayerId;
@@ -4207,7 +4207,7 @@ int CSWSMessage::SendServerToPlayerExamineGui_PlaceableData(
 // PC 0x00594050 GOG 0x005940C0 Xbox 0x0026F0F0
 int CSWSMessage::SendServerToPlayerExamineGui_MineData(
     CSWSPlayer* pPlayer, unsigned long oidObject, CSWSCreature* pCreature,
-    int bRecoverable)
+    BOOL bRecoverable)
 {
     unsigned long nPlayerId;
     CGameObject* pGameObject;
@@ -4298,7 +4298,7 @@ int CSWSMessage::SendServerToPlayerExamineGui_MineData(
                                      nMessageSize);
 }
 // PC 0x00594260 GOG 0x005942D0 Xbox 0x0026F300
-int CSWSMessage::SendServerToPlayerExamineGui_DoorData(
+BOOL CSWSMessage::SendServerToPlayerExamineGui_DoorData(
     CSWSPlayer* pPlayer, unsigned long oidObject)
 {
     unsigned long nPlayerId;
@@ -4333,7 +4333,7 @@ int CSWSMessage::SendServerToPlayerExamineGui_DoorData(
                                      nMessageSize);
 }
 // PC 0x00594320 GOG 0x00594390 Xbox 0x0026F3C0
-int CSWSMessage::SendServerToPlayerGameObjUpdate_ObjControl(
+BOOL CSWSMessage::SendServerToPlayerGameObjUpdate_ObjControl(
     unsigned long nPlayerId, unsigned long oidObject)
 {
     int nResult;
@@ -4351,18 +4351,18 @@ int CSWSMessage::SendServerToPlayerGameObjUpdate_ObjControl(
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendServerToPlayerDialogEntry(unsigned long nPlayerId, unsigned long oidTarget,
-                                               unsigned long oidSpeaker, unsigned long oidListener,
-                                               unsigned long oidCamera, unsigned char nGender,
-                                               CExoLocString& sText, unsigned long nAnimations,
-                                               unsigned long* pAnimationObjects,
-                                               unsigned short* pAnimations,
-                                               unsigned long nCameraAngle, int nCameraId,
-                                               float fCameraHeight, float fTargetHeight,
-                                               unsigned long oidCameraTarget,
-                                               unsigned short nCameraAnimation, float fFieldOfView,
-                                               unsigned char nFadeType, Vector vFadeColor,
-                                               float fFadeDelay, float fFadeLength)
+BOOL CSWSMessage::SendServerToPlayerDialogEntry(unsigned long nPlayerId, unsigned long oidTarget,
+                                                unsigned long oidSpeaker, unsigned long oidListener,
+                                                unsigned long oidCamera, unsigned char nGender,
+                                                CExoLocString& sText, unsigned long nAnimations,
+                                                unsigned long* pAnimationObjects,
+                                                unsigned short* pAnimations,
+                                                unsigned long nCameraAngle, int nCameraId,
+                                                float fCameraHeight, float fTargetHeight,
+                                                unsigned long oidCameraTarget,
+                                                unsigned short nCameraAnimation, float fFieldOfView,
+                                                unsigned char nFadeType, Vector vFadeColor,
+                                                float fFadeDelay, float fFadeLength)
 {
     unsigned long nMessageSize;
     unsigned char* pMessage = NULL;
@@ -4403,29 +4403,29 @@ int CSWSMessage::SendServerToPlayerDialogEntry(unsigned long nPlayerId, unsigned
     }
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_DIALOG, 1, pMessage, nMessageSize);
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendServerToPlayerDialogReplies(unsigned long oidPlayer, unsigned long oidSpeaker,
-                                                 unsigned char nComputerType, CExoLocString* psText,
-                                                 unsigned long* pnReplyIndex,
-                                                 unsigned long* poidListener,
-                                                 unsigned long* pnCameraAngle, int* pnCameraId,
-                                                 float* pfCameraHeight, float* pfTargetHeight,
-                                                 unsigned long* pnWaitFlags,
-                                                 unsigned short* pnCameraAnimation,
-                                                 float* pfFieldOfView, unsigned char* pnFadeType,
-                                                 Vector* pvFadeColor, float* pfFadeDelay,
-                                                 float* pfFadeLength, unsigned long nEntries,
-                                                 unsigned long nReplies,
-                                                 unsigned long nReplyContext,
-                                                 unsigned long* pnAnimations,
-                                                 unsigned long** ppnAnimationIDs,
-                                                 unsigned short** ppnAnimationFlags,
-                                                 int bEndOfDialog)
+BOOL CSWSMessage::SendServerToPlayerDialogReplies(unsigned long oidPlayer, unsigned long oidSpeaker,
+                                                  unsigned char nComputerType, CExoLocString* psText,
+                                                  unsigned long* pnReplyIndex,
+                                                  unsigned long* poidListener,
+                                                  unsigned long* pnCameraAngle, int* pnCameraId,
+                                                  float* pfCameraHeight, float* pfTargetHeight,
+                                                  unsigned long* pnWaitFlags,
+                                                  unsigned short* pnCameraAnimation,
+                                                  float* pfFieldOfView, unsigned char* pnFadeType,
+                                                  Vector* pvFadeColor, float* pfFadeDelay,
+                                                  float* pfFadeLength, unsigned long nEntries,
+                                                  unsigned long nReplies,
+                                                  unsigned long nReplyContext,
+                                                  unsigned long* pnAnimations,
+                                                  unsigned long** ppnAnimationIDs,
+                                                  unsigned short** ppnAnimationFlags,
+                                                  BOOL bEndOfDialog)
 {
     unsigned long nMessageSize;
     unsigned char* pMessage = NULL;
@@ -4438,7 +4438,7 @@ int CSWSMessage::SendServerToPlayerDialogReplies(unsigned long oidPlayer, unsign
     }
     CreateWriteMessage(nMessageSize, oidPlayer, 1);
     WriteDWORD(nReplyContext, 32);
-    WriteBYTE(bEndOfDialog != 0, 8);
+    WriteBYTE(bEndOfDialog != FALSE, 8);
     WriteOBJECTIDServer(oidSpeaker);
     WriteDWORD(nEntries, 32);
     WriteDWORD(nReplies, 32);
@@ -4469,30 +4469,30 @@ int CSWSMessage::SendServerToPlayerDialogReplies(unsigned long oidPlayer, unsign
     }
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendServerToPlayerMessage(oidPlayer, MESSAGE_DIALOG, 2, pMessage, nMessageSize);
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendServerToPlayerDialogReplyChosen(unsigned long oidSpeaker, unsigned long nReply,
-                                                     unsigned long nReplyCount,
-                                                     CExoLocString& sText, unsigned long nSound,
-                                                     unsigned char nFlags, int bSelected)
+BOOL CSWSMessage::SendServerToPlayerDialogReplyChosen(unsigned long oidSpeaker, unsigned long nReply,
+                                                      unsigned long nReplyCount,
+                                                      CExoLocString& sText, unsigned long nSound,
+                                                      unsigned char nFlags, BOOL bSelected)
 {
     unsigned long nMessageSize;
     unsigned char* pMessage;
 
     nMessageSize = 17;
     CreateWriteMessage(17, oidSpeaker, 1);
-    WriteBYTE(bSelected != 0, 8);
+    WriteBYTE(bSelected != FALSE, 8);
     WriteDWORD(nReply, 32);
     WriteDWORD(nReplyCount, 32);
     WriteOBJECTIDServer(nSound);
     WriteCExoLocStringServer(sText, nFlags);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendServerToPlayerMessage(oidSpeaker, MESSAGE_DIALOG, 4, pMessage, nMessageSize);
 }
@@ -4683,13 +4683,13 @@ void CSWSMessage::WriteGameObjUpdate_CharacterSheet(CSWSPlayer* pPlayer,
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendServerToPlayerDialogClose(unsigned long nPlayerId)
+BOOL CSWSMessage::SendServerToPlayerDialogClose(unsigned long nPlayerId)
 {
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_DIALOG, 5, NULL, 0);
 }
 // PC 0x00594A00 GOG 0x00594A70 Xbox 0x0026FAA0
-int CSWSMessage::SendServerToPlayerInventory_Drop(unsigned long nPlayerId,
-                                                  unsigned long oidObject)
+BOOL CSWSMessage::SendServerToPlayerInventory_Drop(unsigned long nPlayerId,
+                                                   unsigned long oidObject)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -4705,8 +4705,8 @@ int CSWSMessage::SendServerToPlayerInventory_Drop(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, 3, pMessage, nMessageSize);
 }
 // PC 0x00594A60 GOG 0x00594AD0 Xbox 0x0026FB00
-int CSWSMessage::SendServerToPlayerInventory_DropCancel(unsigned long nPlayerId,
-                                                        unsigned long oidObject)
+BOOL CSWSMessage::SendServerToPlayerInventory_DropCancel(unsigned long nPlayerId,
+                                                         unsigned long oidObject)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -4723,10 +4723,10 @@ int CSWSMessage::SendServerToPlayerInventory_DropCancel(unsigned long nPlayerId,
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendServerToPlayerInventory_Equip(unsigned long nPlayerId,
-                                                   unsigned long oidObject,
-                                                   unsigned long nInventorySlot,
-                                                   int bInstant)
+BOOL CSWSMessage::SendServerToPlayerInventory_Equip(unsigned long nPlayerId,
+                                                    unsigned long oidObject,
+                                                    unsigned long nInventorySlot,
+                                                    BOOL bInstant)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -4744,7 +4744,7 @@ int CSWSMessage::SendServerToPlayerInventory_Equip(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, INVENTORY_EQUIP, pMessage, nMessageSize);
 }
 // PC 0x00594AC0 GOG 0x00594B30 Xbox 0x0026FB60
-int CSWSMessage::SendServerToPlayerInventory_EquipCancel(
+BOOL CSWSMessage::SendServerToPlayerInventory_EquipCancel(
     unsigned long nPlayerId, unsigned long oidObject,
     unsigned long nInventorySlot)
 {
@@ -4762,12 +4762,12 @@ int CSWSMessage::SendServerToPlayerInventory_EquipCancel(
     }
     SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, 2, pMessage, nMessageSize);
     g_pAppManager->m_pServerExoApp->GetClientObjectByPlayerId(nPlayerId, 0);
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendServerToPlayerInventory_ConfirmDrop(unsigned long oidObject,
-                                                         unsigned long oidTarget)
+BOOL CSWSMessage::SendServerToPlayerInventory_ConfirmDrop(unsigned long oidObject,
+                                                          unsigned long oidTarget)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -4783,8 +4783,8 @@ int CSWSMessage::SendServerToPlayerInventory_ConfirmDrop(unsigned long oidObject
     return SendServerToPlayerMessage(oidObject, MESSAGE_INVENTORY, 15, pMessage, nMessageSize);
 }
 // PC 0x00594B40 GOG 0x00594BB0 Xbox 0x0026FBE0
-int CSWSMessage::SendServerToPlayerInventory_Pickup(unsigned long nPlayerId,
-                                                    unsigned long oidObject)
+BOOL CSWSMessage::SendServerToPlayerInventory_Pickup(unsigned long nPlayerId,
+                                                     unsigned long oidObject)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -4800,7 +4800,7 @@ int CSWSMessage::SendServerToPlayerInventory_Pickup(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, 5, pMessage, nMessageSize);
 }
 // PC 0x00594BA0 GOG 0x00594C10 Xbox 0x0026FC40
-int CSWSMessage::SendServerToPlayerInventory_PickupCancel(
+BOOL CSWSMessage::SendServerToPlayerInventory_PickupCancel(
     unsigned long nPlayerId, unsigned long oidObject)
 {
     int nResult;
@@ -4817,9 +4817,9 @@ int CSWSMessage::SendServerToPlayerInventory_PickupCancel(
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, 6, pMessage, nMessageSize);
 }
 // PC 0x00594C00 GOG 0x00594C70 Xbox 0x0026FCA0
-int CSWSMessage::SendServerToPlayerInventory_Unequip(unsigned long nPlayerId,
-                                                     unsigned long oidObject,
-                                                     int bInstant, int bSuppressDraw)
+BOOL CSWSMessage::SendServerToPlayerInventory_Unequip(unsigned long nPlayerId,
+                                                      unsigned long oidObject,
+                                                      BOOL bInstant, BOOL bSuppressDraw)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -4837,7 +4837,7 @@ int CSWSMessage::SendServerToPlayerInventory_Unequip(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, 7, pMessage, nMessageSize);
 }
 // PC 0x00594C80 GOG 0x00594CF0 Xbox 0x0026FD20
-int CSWSMessage::SendServerToPlayerInventory_UnequipCancel(
+BOOL CSWSMessage::SendServerToPlayerInventory_UnequipCancel(
     unsigned long nPlayerId, unsigned long oidObject)
 {
     int nResult;
@@ -4854,14 +4854,14 @@ int CSWSMessage::SendServerToPlayerInventory_UnequipCancel(
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, 8, pMessage, nMessageSize);
 }
 // PC 0x00594CE0 GOG 0x00594D50 Xbox 0x0026FD80
-int CSWSMessage::SendServerToPlayerLogin_Confirm(unsigned long nPlayerId)
+BOOL CSWSMessage::SendServerToPlayerLogin_Confirm(unsigned long nPlayerId)
 {
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, 5, NULL, 0);
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendServerToPlayerLogin_Fail(unsigned long nPlayerId,
-                                              unsigned long nReason)
+BOOL CSWSMessage::SendServerToPlayerLogin_Fail(unsigned long nPlayerId,
+                                               unsigned long nReason)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -4882,15 +4882,15 @@ void CSWSMessage::WriteGameObjUpdate_WorkRemaining(CSWSObject* pObject,
                                                    int nCompleteStage)
 {
     CSWSCreature* pCreature = pObject->AsSWSCreature();
-    if (pCreature != NULL && (pArea == NULL || pCreature->m_bWorkRemainingCompleteSent == 0) &&
-        (nStagesCompleted != nCompleteStage || pCreature->m_bWorkRemainingCompleteSent == 0))
+    if (pCreature != NULL && (pArea == NULL || pCreature->m_bWorkRemainingCompleteSent == FALSE) &&
+        (nStagesCompleted != nCompleteStage || pCreature->m_bWorkRemainingCompleteSent == FALSE))
     {
         WriteBYTE(0x57, 8);
         WriteBYTE(nStagesCompleted, 8);
         WriteBYTE(nCompleteStage, 8);
         if (nStagesCompleted == nCompleteStage)
         {
-            pCreature->m_bWorkRemainingCompleteSent = 1;
+            pCreature->m_bWorkRemainingCompleteSent = TRUE;
         }
     }
 }
@@ -4964,14 +4964,14 @@ void CSWSMessage::StoreValuesInLastUpdatePartyObject(
     }
 }
 // PC 0x00594D40 GOG 0x00594DB0 Xbox 0x0026FE00
-int CSWSMessage::SendServerToPlayerPlayerList_All(CSWSPlayer* pRecipient)
+BOOL CSWSMessage::SendServerToPlayerPlayerList_All(CSWSPlayer* pRecipient)
 {
     CreateWriteMessage(512, RECIPIENT_UNSPECIFIED, 1);
     CExoLinkedList<CSWSClient>* pPlayerList =
         g_pAppManager->GetServerExoApp()->GetPlayerList();
     if (pPlayerList == NULL)
     {
-        return 0;
+        return FALSE;
     }
     unsigned char nPlayers = 0;
     CExoLinkedListNode* pPosition;
@@ -5007,9 +5007,9 @@ int CSWSMessage::SendServerToPlayerPlayerList_All(CSWSPlayer* pRecipient)
             CExoLocString lsFirstName;
             CExoLocString lsLastName;
             CResRef cPortrait;
-            int bCharacter = 0;
+            BOOL bCharacter = FALSE;
 #else
-            int bCharacter = 0;
+            BOOL bCharacter = FALSE;
             CExoLocString lsFirstName;
             CExoLocString lsLastName;
             CResRef cPortrait;
@@ -5018,7 +5018,7 @@ int CSWSMessage::SendServerToPlayerPlayerList_All(CSWSPlayer* pRecipient)
                 oidCharacter);
             if (pCreature != NULL)
             {
-                bCharacter = 1;
+                bCharacter = TRUE;
                 lsFirstName = pCreature->GetStats()->m_lsFirstName;
                 lsLastName = pCreature->GetStats()->m_lsLastName;
                 cPortrait = pCreature->GetStats()->GetPortrait();
@@ -5027,7 +5027,7 @@ int CSWSMessage::SendServerToPlayerPlayerList_All(CSWSPlayer* pRecipient)
             WriteOBJECTIDServer(oidObject);
             WriteCExoString(sPlayerName, 32);
             WriteBOOL(bCharacter);
-            if (bCharacter == 1)
+            if (bCharacter == TRUE)
             {
                 WriteOBJECTIDServer(oidCharacter);
                 WriteCExoLocStringServer(lsFirstName, 0);
@@ -5048,10 +5048,10 @@ int CSWSMessage::SendServerToPlayerPlayerList_All(CSWSPlayer* pRecipient)
         return SendServerToPlayerMessage(pRecipient->GetPlayerId(),
             MESSAGE_PLAYER_LIST, PLAYER_LIST_ALL, pMessage, nMessageSize);
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00595080 GOG 0x005950F0 Xbox 0x002700D0
-int CSWSMessage::SendServerToAllPlayersCreatureUpdate_StripEquippedItems(
+BOOL CSWSMessage::SendServerToAllPlayersCreatureUpdate_StripEquippedItems(
     unsigned long oidCreature)
 {
     CServerExoApp* pServerExoApp;
@@ -5078,10 +5078,10 @@ int CSWSMessage::SendServerToAllPlayersCreatureUpdate_StripEquippedItems(
             }
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x00595130 GOG 0x005951A0 Xbox 0x00270180
-int CSWSMessage::SendServerToPlayerDebugInfo_Creature(CSWSPlayer* pPlayer,
+BOOL CSWSMessage::SendServerToPlayerDebugInfo_Creature(CSWSPlayer* pPlayer,
                                                      unsigned long oidObject)
 {
     unsigned char* pMessage;
@@ -5093,7 +5093,7 @@ int CSWSMessage::SendServerToPlayerDebugInfo_Creature(CSWSPlayer* pPlayer,
         pCreature->GetItemRepository(TRUE) == NULL ||
         pCreature->m_pStats == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     CreateWriteMessage(256, RECIPIENT_UNSPECIFIED, 1);
@@ -5152,18 +5152,18 @@ int CSWSMessage::SendServerToPlayerDebugInfo_Creature(CSWSPlayer* pPlayer,
     }
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     unsigned long nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_DEBUG_INFO,
                                      DEBUG_INFO_CREATURE, pMessage, nMessageSize);
 }
 // PC 0x0058C920 GOG 0x0058C9A0 Xbox 0x00267D40
-int CSWSMessage::SendServerToPlayerMessage(unsigned long nPlayerId,
-                                           unsigned char nMajor,
-                                           unsigned char nMinor,
-                                           unsigned char* pMessage,
-                                           unsigned long nMessageSize)
+BOOL CSWSMessage::SendServerToPlayerMessage(unsigned long nPlayerId,
+                                            unsigned char nMajor,
+                                            unsigned char nMinor,
+                                            unsigned char* pMessage,
+                                            unsigned long nMessageSize)
 {
     unsigned long nSize;
     int nResult;
@@ -5180,7 +5180,7 @@ int CSWSMessage::SendServerToPlayerMessage(unsigned long nPlayerId,
     }
     if (pMessage == NULL)
     {
-        return 0;
+        return FALSE;
     }
     pMessage[0] = 80;
     pMessage[1] = nMajor;
@@ -5197,7 +5197,7 @@ int CSWSMessage::SendServerToPlayerMessage(unsigned long nPlayerId,
 }
 
 #ifndef _XBOX
-int CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)  // PC 0x0058C9B0 GOG 0x0058CA30
+BOOL CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)  // PC 0x0058C9B0 GOG 0x0058CA30
 {
     CSWSModule* pModule;
     unsigned long nMessageSize;
@@ -5216,21 +5216,21 @@ int CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)  // PC 0
                                              nMessageSize);
         }
     }
-    return 0;
+    return FALSE;
 }
 #endif
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendServerToPlayerParty_Invite(unsigned long nPlayerId,  // Xbox 0x0020F710
-                                                unsigned long oidInviter)
+BOOL CSWSMessage::SendServerToPlayerParty_Invite(unsigned long nPlayerId,  // Xbox 0x0020F710
+                                                 unsigned long oidInviter)
 {
-    return 1;
+    return TRUE;
 }
-int CSWSMessage::SendServerToPlayerParty_List(unsigned long nPlayerId,  // PC 0x0058CA50 GOG 0x0058CAD0 Xbox 0x00267EA0
-                                              int nCount,
-                                              unsigned long* pMembers,
-                                              unsigned char nMinor,
-                                              unsigned long oidExclude)
+BOOL CSWSMessage::SendServerToPlayerParty_List(unsigned long nPlayerId,  // PC 0x0058CA50 GOG 0x0058CAD0 Xbox 0x00267EA0
+                                               int nCount,
+                                               unsigned long* pMembers,
+                                               unsigned char nMinor,
+                                               unsigned long oidExclude)
 {
     unsigned long nMemberCount;
     int i;
@@ -5256,13 +5256,13 @@ int CSWSMessage::SendServerToPlayerParty_List(unsigned long nPlayerId,  // PC 0x
     }
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendServerToPlayerMessage(nPlayerId, 14, nMinor, pMessage,
                                      nMessageSize);
 }
 // PC 0x0058CAF0 GOG 0x0058CB70 Xbox 0x00267F40
-int CSWSMessage::SendServerToPlayerPlayerList_Add(unsigned long nPlayerId,
+BOOL CSWSMessage::SendServerToPlayerPlayerList_Add(unsigned long nPlayerId,
                                                 CSWSPlayer* pPlayer)
 {
     unsigned long nListedPlayerId = pPlayer->m_nPlayerId;
@@ -5280,9 +5280,9 @@ int CSWSMessage::SendServerToPlayerPlayerList_Add(unsigned long nPlayerId,
     CExoLocString lsFirstName;
     CExoLocString lsLastName;
     CResRef cPortrait;
-    int bCharacter = 0;
+    BOOL bCharacter = FALSE;
 #else
-    int bCharacter = 0;
+    BOOL bCharacter = FALSE;
     CExoLocString lsFirstName;
     CExoLocString lsLastName;
     CResRef cPortrait;
@@ -5291,7 +5291,7 @@ int CSWSMessage::SendServerToPlayerPlayerList_Add(unsigned long nPlayerId,
         oidCharacter);
     if (pCreature != NULL)
     {
-        bCharacter = 1;
+        bCharacter = TRUE;
         lsFirstName = pCreature->GetStats()->m_lsFirstName;
         lsLastName = pCreature->GetStats()->m_lsLastName;
         cPortrait = pCreature->GetStats()->GetPortrait();
@@ -5301,7 +5301,7 @@ int CSWSMessage::SendServerToPlayerPlayerList_Add(unsigned long nPlayerId,
     WriteOBJECTIDServer(oidObject);
     WriteCExoString(sPlayerName, 32);
     WriteBOOL(bCharacter);
-    if (bCharacter == 1)
+    if (bCharacter == TRUE)
     {
         WriteOBJECTIDServer(oidCharacter);
         WriteCExoLocStringServer(lsFirstName, 0);
@@ -5317,14 +5317,14 @@ int CSWSMessage::SendServerToPlayerPlayerList_Add(unsigned long nPlayerId,
     unsigned long nMessageSize;
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_PLAYER_LIST,
                                      PLAYER_LIST_ADD, pMessage, nMessageSize);
 }
 // PC 0x0058CD70 GOG 0x0058CDF0 Xbox 0x00268180
-int CSWSMessage::SendServerToPlayerPlayerList_Delete(unsigned long nPlayerId,
-                                                     CSWSPlayer* pPlayer)
+BOOL CSWSMessage::SendServerToPlayerPlayerList_Delete(unsigned long nPlayerId,
+                                                      CSWSPlayer* pPlayer)
 {
     unsigned long oidPlayer;
     int nResult;
@@ -5342,7 +5342,7 @@ int CSWSMessage::SendServerToPlayerPlayerList_Delete(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, 10, 3, pMessage, nMessageSize);
 }
 // PC 0x0058CDD0 GOG 0x0058CE50 Xbox 0x002681E0
-int CSWSMessage::SendServerToPlayerServerStatus_Status(unsigned long nPlayerId)
+BOOL CSWSMessage::SendServerToPlayerServerStatus_Status(unsigned long nPlayerId)
 {
     switch (g_pAppManager->m_pServerExoApp->GetServerMode())
     {
@@ -5356,7 +5356,7 @@ int CSWSMessage::SendServerToPlayerServerStatus_Status(unsigned long nPlayerId)
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_SERVER_STATUS,
                                         SERVER_STATUS_CHARACTER_LOGIN, NULL, 0);
     default:
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x0058CE90 GOG 0x0058CF10 Xbox 0x00268250
@@ -5436,7 +5436,7 @@ void CSWSMessage::UpdateLastUpdateObjectAppearance(
     }
 }
 // PC 0x0058D070 GOG 0x0058D0F0 Xbox 0x00268430
-int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
+BOOL CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
     unsigned char nType, CSWCCMessageData* pMessageData,
     CSWSCombatAttackData* pAttackData)
 {
@@ -5444,7 +5444,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
     unsigned long nMessageSize = 0;
     if (pMessageData == NULL)
     {
-        return 0;
+        return FALSE;
     }
     switch (nType)
     {
@@ -5454,7 +5454,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         WriteDWORD(pMessageData->GetInteger(0), 32);
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5476,7 +5476,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         }
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5504,7 +5504,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         }
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5519,7 +5519,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         WriteBYTE((unsigned char)pMessageData->GetInteger(0), 8);
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5527,7 +5527,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
     case CC_MESSAGE_SPELL_RESISTANCE_CHECK:
         if (pMessageData->GetInteger(2) == 0)
         {
-            return 1;
+            return TRUE;
         }
         CreateWriteMessage(20, RECIPIENT_UNSPECIFIED, 1);
         WriteOBJECTIDServer(pMessageData->GetObjectID(0));
@@ -5537,7 +5537,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         WriteBYTE((unsigned char)pMessageData->GetInteger(2), 8);
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5553,7 +5553,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         WriteOBJECTIDServer(pMessageData->GetInteger(6));
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5565,7 +5565,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         WriteINT(pMessageData->GetInteger(0), 32);
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5596,7 +5596,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         WriteINT(pMessageData->GetInteger(5), 32);
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5614,7 +5614,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         WriteDWORD(pMessageData->GetInteger(6), 32);
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5638,7 +5638,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         }
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5650,7 +5650,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         WriteCHAR((char)pMessageData->GetInteger(1), 8);
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5778,7 +5778,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         }
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5795,7 +5795,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         }
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5817,7 +5817,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         WriteSHORT((unsigned short)pMessageData->GetInteger(10), 16);
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5831,7 +5831,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         WriteSHORT((unsigned short)pMessageData->GetInteger(2), 16);
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5844,7 +5844,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         WriteINT(pMessageData->GetInteger(2), 32);
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -5867,7 +5867,7 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
         WriteBOOL(pMessageData->GetInteger(11));
         if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_CC, nType,
             pMessage, nMessageSize);
@@ -6007,8 +6007,8 @@ int CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
     return nResult;
 }
 // PC 0x0058E910 GOG 0x0058E990 Xbox 0x00269BE0
-int CSWSMessage::SendServerToPlayerCheatNasty(unsigned long nPlayerId,
-                                              unsigned long oidObject)
+BOOL CSWSMessage::SendServerToPlayerCheatNasty(unsigned long nPlayerId,
+                                               unsigned long oidObject)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -6025,8 +6025,8 @@ int CSWSMessage::SendServerToPlayerCheatNasty(unsigned long nPlayerId,
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendServerToPlayerCheatPonyRide(unsigned long nPlayerId,
-                                                 unsigned long oidObject)
+BOOL CSWSMessage::SendServerToPlayerCheatPonyRide(unsigned long nPlayerId,
+                                                  unsigned long oidObject)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -6044,8 +6044,8 @@ int CSWSMessage::SendServerToPlayerCheatPonyRide(unsigned long nPlayerId,
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendServerToPlayerCheatRainOfCows(unsigned long nPlayerId,
-                                                   unsigned long oidObject)
+BOOL CSWSMessage::SendServerToPlayerCheatRainOfCows(unsigned long nPlayerId,
+                                                    unsigned long oidObject)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -6062,7 +6062,7 @@ int CSWSMessage::SendServerToPlayerCheatRainOfCows(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHEAT, 13, pMessage, nMessageSize);
 }
 // PC 0x0058E970 GOG 0x0058E9F0 Xbox 0x00269C40
-int CSWSMessage::SendServerToPlayerCheatDebugMode(int bDebugMode)
+BOOL CSWSMessage::SendServerToPlayerCheatDebugMode(BOOL bDebugMode)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -6079,7 +6079,7 @@ int CSWSMessage::SendServerToPlayerCheatDebugMode(int bDebugMode)
                                      pMessage, nMessageSize);
 }
 // PC 0x0058E9D0 GOG 0x0058EA50 Xbox 0x00269CA0
-int CSWSMessage::SendServerToPlayerGameObjUpdateVisEffect(CSWSPlayer* pPlayer,
+BOOL CSWSMessage::SendServerToPlayerGameObjUpdateVisEffect(CSWSPlayer* pPlayer,
     unsigned short nVisualEffectId, unsigned long oidTarget,
     unsigned long oidCreator, unsigned long oidBeamTarget,
     unsigned char nBeamType, unsigned char nBeamMode,
@@ -6148,7 +6148,7 @@ int CSWSMessage::SendServerToPlayerGameObjUpdateVisEffect(CSWSPlayer* pPlayer,
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendServerToPlayerCombatRoundStarted(CSWSPlayer* pPlayer)
+BOOL CSWSMessage::SendServerToPlayerCombatRoundStarted(CSWSPlayer* pPlayer)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -6158,13 +6158,13 @@ int CSWSMessage::SendServerToPlayerCombatRoundStarted(CSWSPlayer* pPlayer)
     WriteBYTE(1, 8);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_COMBAT_ROUND, 1, pMessage, nMessageSize);
 }
 // PC 0x0058EBA0 GOG 0x0058EC20 Xbox 0x00269E80
-int CSWSMessage::SendServerToPlayerUpdateActiveItemProperties(
+BOOL CSWSMessage::SendServerToPlayerUpdateActiveItemProperties(
     CSWSPlayer* pPlayer, unsigned long oidItem, unsigned char nProperty,
     unsigned char nMask, unsigned char* pValues)
 {
@@ -6191,15 +6191,15 @@ int CSWSMessage::SendServerToPlayerUpdateActiveItemProperties(
     }
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_ITEM_PROPERTY, 1, pMessage, nMessageSize);
 }
 // PC 0x0058EC50 GOG 0x0058ECD0 Xbox 0x00269F30
-int CSWSMessage::SendServerToPlayerVoiceChat_Play(CSWSPlayer* pPlayer,
-                                                  unsigned long oidObject,
-                                                  unsigned char nVolume)
+BOOL CSWSMessage::SendServerToPlayerVoiceChat_Play(CSWSPlayer* pPlayer,
+                                                   unsigned long oidObject,
+                                                   unsigned char nVolume)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -6211,14 +6211,14 @@ int CSWSMessage::SendServerToPlayerVoiceChat_Play(CSWSPlayer* pPlayer,
     WriteBYTE(nVolume, 8);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_VOICE_CHAT, 1, pMessage, nMessageSize);
 }
 // PC 0x0058ECD0 GOG 0x0058ED50 Xbox 0x00269FB0
 int CSWSMessage::SendServerToPlayerGuiContainerObject_Open(
-    CSWSPlayer* pPlayer, unsigned long oidObject, int bOpen)
+    CSWSPlayer* pPlayer, unsigned long oidObject, BOOL bOpen)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -6237,7 +6237,7 @@ int CSWSMessage::SendServerToPlayerGuiContainerObject_Open(
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendPlayerToServerGuiInventory_Status(CSWSPlayer* pPlayer, int nStatus)
+BOOL CSWSMessage::SendPlayerToServerGuiInventory_Status(CSWSPlayer* pPlayer, int nStatus)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -6248,14 +6248,14 @@ int CSWSMessage::SendPlayerToServerGuiInventory_Status(CSWSPlayer* pPlayer, int 
     WriteBYTE(nStatus == 1, 8);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_GUI_INVENTORY, 1, pMessage, nMessageSize);
 }
 // PC 0x0058ED50 GOG 0x0058EDD0 Xbox 0x0026A030
-int CSWSMessage::SendServerPlayerItemUpdate_DestroyItem(CSWSPlayer* pPlayer,
-                                                        unsigned long oidItem)
+BOOL CSWSMessage::SendServerPlayerItemUpdate_DestroyItem(CSWSPlayer* pPlayer,
+                                                         unsigned long oidItem)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -6265,17 +6265,17 @@ int CSWSMessage::SendServerPlayerItemUpdate_DestroyItem(CSWSPlayer* pPlayer,
     WriteOBJECTIDServer(oidItem);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, 5, 7, pMessage, nMessageSize);
 }
 // PC 0x0058EDB0 GOG 0x0058EE30 Xbox 0x0026A090
-int CSWSMessage::SendServerToPlayerJournalAddQuest(
+BOOL CSWSMessage::SendServerToPlayerJournalAddQuest(
     CSWSPlayer* pPlayer, const CExoString& sQuestTag, int nState,
-    unsigned long nDate, unsigned short nTime, int bPicture,
+    unsigned long nDate, unsigned short nTime, BOOL bPicture,
     unsigned long nNameStrRef, unsigned long nTextStrRef, CExoLocString& lsName,
-    CExoLocString& lsText, int nPriority, int nPercentComplete, int bComplete)
+    CExoLocString& lsText, int nPriority, int nPercentComplete, BOOL bComplete)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -6297,13 +6297,13 @@ int CSWSMessage::SendServerToPlayerJournalAddQuest(
     WriteINT(bComplete, 32);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 6, pMessage, nMessageSize);
 }
 // PC 0x0058EED0 GOG 0x0058EF50 Xbox 0x0026A1B0
-int CSWSMessage::SendServerToPlayerJournalRemoveQuest(
+BOOL CSWSMessage::SendServerToPlayerJournalRemoveQuest(
     CSWSPlayer* pPlayer, const CExoString& sQuestTag)
 {
     unsigned long nPlayerId;
@@ -6315,15 +6315,15 @@ int CSWSMessage::SendServerToPlayerJournalRemoveQuest(
     WriteCExoString(sQuestTag, 32);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 7, pMessage, nMessageSize);
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendServerToPlayerJournalSetQuestPicture(CSWSPlayer* pPlayer,
-                                                          const CExoString& sTag, int nPicture)
+BOOL CSWSMessage::SendServerToPlayerJournalSetQuestPicture(CSWSPlayer* pPlayer,
+                                                           const CExoString& sTag, int nPicture)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -6335,13 +6335,13 @@ int CSWSMessage::SendServerToPlayerJournalSetQuestPicture(CSWSPlayer* pPlayer,
     WriteINT(nPicture, 32);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 8, pMessage, nMessageSize);
 }
 // PC 0x0058EF50 GOG 0x0058EFD0 Xbox 0x0026A230
-int CSWSMessage::SendServerToPlayerJournalAddWorld(
+BOOL CSWSMessage::SendServerToPlayerJournalAddWorld(
     CSWSPlayer* pPlayer, int nIndex, const CExoString& sTitle,
     const CExoString& sText, unsigned long nTag, unsigned long nPriority)
 {
@@ -6358,13 +6358,13 @@ int CSWSMessage::SendServerToPlayerJournalAddWorld(
     WriteDWORD(nPriority, 32);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 1, pMessage, nMessageSize);
 }
 // PC 0x0058F020 GOG 0x0058F0A0 Xbox 0x0026A300
-int CSWSMessage::SendServerToPlayerJournalAddWorldStrref(
+BOOL CSWSMessage::SendServerToPlayerJournalAddWorldStrref(
     CSWSPlayer* pPlayer, unsigned long nIndex, unsigned long nTitleStrRef,
     unsigned long nTextStrRef, unsigned long nTagStrRef)
 {
@@ -6379,14 +6379,14 @@ int CSWSMessage::SendServerToPlayerJournalAddWorldStrref(
     WriteDWORD(nTagStrRef, 32);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 2, pMessage, nMessageSize);
 }
 // PC 0x0058F0C0 GOG 0x0058F140 Xbox 0x0026A3A0
-int CSWSMessage::SendServerToPlayerJournalDeleteWorld(CSWSPlayer* pPlayer,
-                                                      int nIndex)
+BOOL CSWSMessage::SendServerToPlayerJournalDeleteWorld(CSWSPlayer* pPlayer,
+                                                       int nIndex)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize = 4;
@@ -6396,13 +6396,13 @@ int CSWSMessage::SendServerToPlayerJournalDeleteWorld(CSWSPlayer* pPlayer,
     WriteINT(nIndex, 32);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 3, pMessage, nMessageSize);
 }
 // PC 0x0058F130 GOG 0x0058F1B0 Xbox 0x0026A410
-int CSWSMessage::SendServerToPlayerJournalDeleteWorldStrref(
+BOOL CSWSMessage::SendServerToPlayerJournalDeleteWorldStrref(
     CSWSPlayer* pPlayer, unsigned long nStrRef)
 {
     unsigned long nPlayerId;
@@ -6413,13 +6413,13 @@ int CSWSMessage::SendServerToPlayerJournalDeleteWorldStrref(
     WriteDWORD(nStrRef, 32);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 4, pMessage, nMessageSize);
 }
 // PC 0x0058F1A0 GOG 0x0058F220 Xbox 0x0026A480
-int CSWSMessage::SendServerToPlayerJournalDeleteWorldAll(CSWSPlayer* pPlayer)
+BOOL CSWSMessage::SendServerToPlayerJournalDeleteWorldAll(CSWSPlayer* pPlayer)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize = 1;
@@ -6429,20 +6429,20 @@ int CSWSMessage::SendServerToPlayerJournalDeleteWorldAll(CSWSPlayer* pPlayer)
     WriteBYTE(1, 8);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 5, pMessage, nMessageSize);
 }
 // PC 0x0058F210 GOG 0x0058F290 Xbox 0x0026A4F0
-int CSWSMessage::SendServerToPlayerJournalFullUpdateNotNeeded(
-    CSWSPlayer* pPlayer, int bFullUpdate)
+BOOL CSWSMessage::SendServerToPlayerJournalFullUpdateNotNeeded(
+    CSWSPlayer* pPlayer, BOOL bFullUpdate)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
     unsigned char* pMessage;
 
-    if (bFullUpdate != 0)
+    if (bFullUpdate != FALSE)
     {
         CreateWriteMessage(12, RECIPIENT_UNSPECIFIED, 1);
         WriteBOOL(1);
@@ -6456,15 +6456,15 @@ int CSWSMessage::SendServerToPlayerJournalFullUpdateNotNeeded(
     }
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 9, pMessage, nMessageSize);
 }
 // PC 0x0058F2A0 GOG 0x0058F320 Xbox 0x0026A580
-int CSWSMessage::SendServerToPlayerJournalUpdated(CSWSPlayer* pPlayer,
-                                                  int bAdded, int bCompleted,
-                                                  CExoLocString& lsJournalEntry)
+BOOL CSWSMessage::SendServerToPlayerJournalUpdated(CSWSPlayer* pPlayer,
+                                                   BOOL bAdded, BOOL bCompleted,
+                                                   CExoLocString& lsJournalEntry)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -6477,23 +6477,23 @@ int CSWSMessage::SendServerToPlayerJournalUpdated(CSWSPlayer* pPlayer,
     WriteBOOL(bCompleted);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 12, pMessage, nMessageSize);
 }
 // PC 0x0058F320 GOG 0x0058F3A0 Xbox 0x0026A600
-int CSWSMessage::SendServerToPlayerLevelUp_Confirmation(unsigned long nPlayerId,
-                                                        int bSuccess)
+BOOL CSWSMessage::SendServerToPlayerLevelUp_Confirmation(unsigned long nPlayerId,
+                                                         BOOL bSuccess)
 {
-    if (bSuccess != 0)
+    if (bSuccess != FALSE)
     {
         return SendServerToPlayerMessage(nPlayerId, MESSAGE_LEVEL_UP, 1, NULL, 0);
     }
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_LEVEL_UP, 2, NULL, 0);
 }
 // PC 0x0058F3B0 GOG 0x0058F430 Xbox 0x0026A6B0
-int CSWSMessage::SendServerToPlayerModuleUpdate_Time(
+BOOL CSWSMessage::SendServerToPlayerModuleUpdate_Time(
     CSWSPlayer* pPlayer, unsigned char nUpdateMask, unsigned long nYear,
     unsigned long nDayOfMonth, unsigned long nMonth, unsigned long nHour,
     unsigned char nTimeOfDayState, unsigned long nTimeOfDayTime)
@@ -6530,15 +6530,15 @@ int CSWSMessage::SendServerToPlayerModuleUpdate_Time(
     }
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, 3, pMessage, nMessageSize);
 }
 // PC 0x0058F490 GOG 0x0058F510 Xbox 0x0026A790
-int CSWSMessage::SendServerToPlayerMapPinEnabled(CSWSPlayer* pPlayer,
-                                                 unsigned long oidMapPin,
-                                                 int bEnabled)
+BOOL CSWSMessage::SendServerToPlayerMapPinEnabled(CSWSPlayer* pPlayer,
+                                                  unsigned long oidMapPin,
+                                                  BOOL bEnabled)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -6549,16 +6549,16 @@ int CSWSMessage::SendServerToPlayerMapPinEnabled(CSWSPlayer* pPlayer,
     WriteBOOL(bEnabled);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_MAP_PIN, 1, pMessage, nMessageSize);
 }
 // PC 0x0058F500 GOG 0x0058F580 Xbox 0x0026A800
-int CSWSMessage::SendServerToPlayerMapPinAdded(CSWSPlayer* pPlayer,
-                                               Vector vPosition,
-                                               const CExoString& sNote,
-                                               unsigned long nMapPin)
+BOOL CSWSMessage::SendServerToPlayerMapPinAdded(CSWSPlayer* pPlayer,
+                                                Vector vPosition,
+                                                const CExoString& sNote,
+                                                unsigned long nMapPin)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -6572,14 +6572,14 @@ int CSWSMessage::SendServerToPlayerMapPinAdded(CSWSPlayer* pPlayer,
     WriteDWORD(nMapPin, 32);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_MAP_PIN, 4, pMessage, nMessageSize);
 }
 // PC 0x0058F5C0 GOG 0x0058F640 Xbox 0x0026A8C0
-int CSWSMessage::SendServerToPlayerDebugInfo_Item(CSWSPlayer* pPlayer,
-                                                  unsigned long oidObject)
+BOOL CSWSMessage::SendServerToPlayerDebugInfo_Item(CSWSPlayer* pPlayer,
+                                                   unsigned long oidObject)
 {
     CSWSItem* pItem;
     CSWItemProperty* pPassiveProperty;
@@ -6591,7 +6591,7 @@ int CSWSMessage::SendServerToPlayerDebugInfo_Item(CSWSPlayer* pPlayer,
     pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidObject);
     if (pItem == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDServer(oidObject);
@@ -6607,7 +6607,7 @@ int CSWSMessage::SendServerToPlayerDebugInfo_Item(CSWSPlayer* pPlayer,
     }
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, 0x21, 2, pMessage,
@@ -6616,7 +6616,7 @@ int CSWSMessage::SendServerToPlayerDebugInfo_Item(CSWSPlayer* pPlayer,
 
 #include "nwstrigger.h"
 // PC 0x0058F690 GOG 0x0058F710 Xbox 0x0026A990
-int CSWSMessage::SendServerToPlayerDebugInfo_Placeable(CSWSPlayer* pPlayer,
+BOOL CSWSMessage::SendServerToPlayerDebugInfo_Placeable(CSWSPlayer* pPlayer,
                                                      unsigned long oidObject)
 {
     CSWSPlaceable* pPlaceable;
@@ -6630,23 +6630,23 @@ int CSWSMessage::SendServerToPlayerDebugInfo_Placeable(CSWSPlayer* pPlayer,
     pPlaceable = g_pAppManager->GetServerExoApp()->GetPlaceableByGameObjectID(oidObject);
     if (pPlaceable == NULL)
     {
-        return 0;
+        return FALSE;
     }
     pServer = g_pAppManager->GetServerExoApp()->m_pcExoAppInternal;
     if (pServer == NULL)
     {
-        return 0;
+        return FALSE;
     }
     pFactionManager = pServer->m_pFactionManager;
     if (pFactionManager == NULL)
     {
-        return 0;
+        return FALSE;
     }
     int nFaction = pPlaceable->m_nFaction;
     pFaction = pFactionManager->GetFaction(nFaction);
     if (pFaction == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDServer(oidObject);
@@ -6661,7 +6661,7 @@ int CSWSMessage::SendServerToPlayerDebugInfo_Placeable(CSWSPlayer* pPlayer,
     WriteCExoString(pFaction->m_sName, 32);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_DEBUG_INFO,
@@ -6669,8 +6669,8 @@ int CSWSMessage::SendServerToPlayerDebugInfo_Placeable(CSWSPlayer* pPlayer,
                                      nMessageSize);
 }
 // PC 0x0058F800 GOG 0x0058F880 Xbox 0x0026AB00
-int CSWSMessage::SendServerToPlayerDebugInfo_Area(CSWSPlayer* pPlayer,
-                                                  unsigned long oidObject)
+BOOL CSWSMessage::SendServerToPlayerDebugInfo_Area(CSWSPlayer* pPlayer,
+                                                   unsigned long oidObject)
 {
     CSWSArea* pArea;
     unsigned char* pMessage;
@@ -6680,21 +6680,21 @@ int CSWSMessage::SendServerToPlayerDebugInfo_Area(CSWSPlayer* pPlayer,
     pArea = g_pAppManager->m_pServerExoApp->GetAreaByGameObjectID(oidObject);
     if (pArea == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDServer(oidObject);
     WriteCExoString(pArea->m_sTag, 32);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, 0x21, 4, pMessage,
                                      nMessageSize);
 }
 // PC 0x0058F890 GOG 0x0058F910 Xbox 0x0026AB90
-int CSWSMessage::SendServerToPlayerPopUpGUIPanel(unsigned long oidPC,
+BOOL CSWSMessage::SendServerToPlayerPopUpGUIPanel(unsigned long oidPC,
     int nGUIPanel, int bRespawnButtonEnabled, int bWaitForHelpButtonEnabled,
     int nHelpStringReference, const CExoString& sHelpString)
 {
@@ -6717,7 +6717,7 @@ int CSWSMessage::SendServerToPlayerPopUpGUIPanel(unsigned long oidPC,
                 WriteCExoString(sHelpString, 32);
                 if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
                 {
-                    return 0;
+                    return FALSE;
                 }
                 unsigned long nPlayerId = pPlayer->m_nPlayerId;
                 return SendServerToPlayerMessage(nPlayerId,
@@ -6735,7 +6735,7 @@ int CSWSMessage::SendServerToPlayerPopUpGUIPanel(unsigned long oidPC,
                 WriteCExoString(sHelpString, 32);
                 if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
                 {
-                    return 0;
+                    return FALSE;
                 }
                 unsigned long nPlayerId = pPlayer->m_nPlayerId;
                 return SendServerToPlayerMessage(nPlayerId,
@@ -6744,10 +6744,10 @@ int CSWSMessage::SendServerToPlayerPopUpGUIPanel(unsigned long oidPC,
             }
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0058F9F0 GOG 0x0058FA70 Xbox 0x0026ACF0
-int CSWSMessage::HasValidString(CExoLocString& lsString, unsigned char nGender)
+BOOL CSWSMessage::HasValidString(CExoLocString& lsString, unsigned char nGender)
 {
     CExoString sString;
     int nPlayerLanguage;
@@ -6755,7 +6755,7 @@ int CSWSMessage::HasValidString(CExoLocString& lsString, unsigned char nGender)
 
     if (g_pAppManager->GetServerExoApp() == NULL)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerLanguage =
         g_pAppManager->GetServerExoApp()->GetPlayerLanguage(m_nRecipient);
@@ -6773,18 +6773,18 @@ int CSWSMessage::HasValidString(CExoLocString& lsString, unsigned char nGender)
                                 &nStringGender) &&
             (int)lsString.m_dwStringRef != -1)
         {
-            return 1;
+            return TRUE;
         }
     }
     if (sString.GetLength() > 0)
     {
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0058FB40 GOG 0x0058FBC0 Xbox 0x0026AE00
-int CSWSMessage::SendServerToPlayerAmbientMusicPlay(unsigned long nPlayerId,
-                                                   int bPlay)
+BOOL CSWSMessage::SendServerToPlayerAmbientMusicPlay(unsigned long nPlayerId,
+                                                   BOOL bPlay)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -6800,8 +6800,8 @@ int CSWSMessage::SendServerToPlayerAmbientMusicPlay(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 1, pMessage, nMessageSize);
 }
 // PC 0x0058FBA0 GOG 0x0058FC20 Xbox 0x0026AE60
-int CSWSMessage::SendServerToPlayerAmbientMusicSetDelay(unsigned long nPlayerId,
-                                                        int nDelay)
+BOOL CSWSMessage::SendServerToPlayerAmbientMusicSetDelay(unsigned long nPlayerId,
+                                                         int nDelay)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -6816,8 +6816,8 @@ int CSWSMessage::SendServerToPlayerAmbientMusicSetDelay(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 2, pMessage, nMessageSize);
 }
 // PC 0x0058FC00 GOG 0x0058FC80 Xbox 0x0026AEC0
-int CSWSMessage::SendServerToPlayerAmbientMusicChangeTrack(
-    unsigned long nPlayerId, int bDay, int nTrack, int bStreamingMusicForMovie)
+BOOL CSWSMessage::SendServerToPlayerAmbientMusicChangeTrack(
+    unsigned long nPlayerId, BOOL bDay, int nTrack, BOOL bStreamingMusicForMovie)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -6834,8 +6834,8 @@ int CSWSMessage::SendServerToPlayerAmbientMusicChangeTrack(
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 3, pMessage, nMessageSize);
 }
 // PC 0x0058FC80 GOG 0x0058FD00 Xbox 0x0026AF40
-int CSWSMessage::SendServerToPlayerAmbientBattleMusicPlay(
-    unsigned long nPlayerId, int bPlay)
+BOOL CSWSMessage::SendServerToPlayerAmbientBattleMusicPlay(
+    unsigned long nPlayerId, BOOL bPlay)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -6851,7 +6851,7 @@ int CSWSMessage::SendServerToPlayerAmbientBattleMusicPlay(
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 4, pMessage, nMessageSize);
 }
 // PC 0x0058FCE0 GOG 0x0058FD60 Xbox 0x0026AFA0
-int CSWSMessage::SendServerToPlayerAmbientBattleMusicChange(
+BOOL CSWSMessage::SendServerToPlayerAmbientBattleMusicChange(
     unsigned long nPlayerId, int nTrack)
 {
     int nResult;
@@ -6867,8 +6867,8 @@ int CSWSMessage::SendServerToPlayerAmbientBattleMusicChange(
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 5, pMessage, nMessageSize);
 }
 // PC 0x0058FD40 GOG 0x0058FDC0 Xbox 0x0026B000
-int CSWSMessage::SendServerToPlayerAmbientSoundLoopPlay(unsigned long nPlayerId,
-                                                        int bPlay)
+BOOL CSWSMessage::SendServerToPlayerAmbientSoundLoopPlay(unsigned long nPlayerId,
+                                                         BOOL bPlay)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -6883,8 +6883,8 @@ int CSWSMessage::SendServerToPlayerAmbientSoundLoopPlay(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 6, pMessage, nMessageSize);
 }
 // PC 0x0058FDA0 GOG 0x0058FE20 Xbox 0x0026B060
-int CSWSMessage::SendServerToPlayerAmbientSoundLoopChange(
-    unsigned long nPlayerId, int bDay, int nTrack)
+BOOL CSWSMessage::SendServerToPlayerAmbientSoundLoopChange(
+    unsigned long nPlayerId, BOOL bDay, int nTrack)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -6900,8 +6900,8 @@ int CSWSMessage::SendServerToPlayerAmbientSoundLoopChange(
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 7, pMessage, nMessageSize);
 }
 // PC 0x0058FE10 GOG 0x0058FE90 Xbox 0x0026B0D0
-int CSWSMessage::SendServerToPlayerAmbientSoundVolumeChange(
-    unsigned long nPlayerId, int bDay, int nVolume)
+BOOL CSWSMessage::SendServerToPlayerAmbientSoundVolumeChange(
+    unsigned long nPlayerId, BOOL bDay, int nVolume)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -6917,9 +6917,9 @@ int CSWSMessage::SendServerToPlayerAmbientSoundVolumeChange(
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 8, pMessage, nMessageSize);
 }
 // PC 0x0058FE80 GOG 0x0058FF00 Xbox 0x0026B140
-int CSWSMessage::SendServerToPlayerCharacterDownloadReply(CSWSPlayer* pPlayer)
+BOOL CSWSMessage::SendServerToPlayerCharacterDownloadReply(CSWSPlayer* pPlayer)
 {
-    int bRestorePlot = 0;
+    int bRestorePlot = FALSE;
     unsigned long nPlayerId;
     unsigned long nMessageSize;
     unsigned char* pMessage;
@@ -6931,17 +6931,17 @@ int CSWSMessage::SendServerToPlayerCharacterDownloadReply(CSWSPlayer* pPlayer)
         {
             if (pCreature->m_bRestorePlotOnDownload)
             {
-                pCreature->m_bPlotObject = 0;
-                bRestorePlot = 1;
+                pCreature->m_bPlotObject = FALSE;
+                bRestorePlot = TRUE;
             }
             if (pPlayer->PackCreatureIntoMessage() == 0)
             {
                 if (bRestorePlot)
-                    pCreature->m_bPlotObject = 1;
-                return 0;
+                    pCreature->m_bPlotObject = TRUE;
+                return FALSE;
             }
             if (bRestorePlot)
-                pCreature->m_bPlotObject = 1;
+                pCreature->m_bPlotObject = TRUE;
             if (GetWriteMessage(&pMessage, &nMessageSize) != 0)
             {
                 nPlayerId = pPlayer->m_nPlayerId;
@@ -6951,30 +6951,30 @@ int CSWSMessage::SendServerToPlayerCharacterDownloadReply(CSWSPlayer* pPlayer)
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0058FF30 GOG 0x0058FFB0 Xbox 0x0026B1F0
-int CSWSMessage::SendServerToPlayerCharacterDownloadFail(CSWSPlayer* pPlayer)
+BOOL CSWSMessage::SendServerToPlayerCharacterDownloadFail(CSWSPlayer* pPlayer)
 {
     CExoString sCharacter;
     unsigned long nMessageSize;
     unsigned char* pMessage;
 
     if (pPlayer->SaveServerCharacter() == 0)
-        return 0;
+        return FALSE;
     pPlayer->m_cServerCharacter.CopyToString(sCharacter);
     CreateWriteMessage(sCharacter.GetLength(), RECIPIENT_UNSPECIFIED, 1);
     WriteCExoString(sCharacter, 32);
     char nCharacterType = pPlayer->m_nCharacterType;
     WriteBOOL(nCharacterType == CHARACTER_TYPE_SERVER_PLAYER);
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
-        return 0;
+        return FALSE;
     return SendServerToPlayerMessage(pPlayer->GetPlayerId(),
         MESSAGE_CHARACTER_DOWNLOAD, CHARACTER_DOWNLOAD_FILE,
         pMessage, nMessageSize);
 }
 // PC 0x00590040 GOG 0x005900C0 Xbox 0x0026B2C0
-int CSWSMessage::SendServerToPlayerInventory_LearnScroll(
+BOOL CSWSMessage::SendServerToPlayerInventory_LearnScroll(
     unsigned long nPlayerId, unsigned long oidItem, unsigned char nMinor)
 {
     int nResult;
@@ -6988,11 +6988,11 @@ int CSWSMessage::SendServerToPlayerInventory_LearnScroll(
         return nResult;
     }
     SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, nMinor, pMessage, nMessageSize);
-    return 1;
+    return TRUE;
 }
 // PC 0x005900B0 GOG 0x00590130 Xbox 0x0026B330
-int CSWSMessage::SendServerToPlayerShutDownServer(unsigned long nPlayerId,
-                                                  unsigned long nReason)
+BOOL CSWSMessage::SendServerToPlayerShutDownServer(unsigned long nPlayerId,
+                                                   unsigned long nReason)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -7005,19 +7005,19 @@ int CSWSMessage::SendServerToPlayerShutDownServer(unsigned long nPlayerId,
         return nResult;
     }
     SendServerToPlayerMessage(nPlayerId, MESSAGE_SHUTDOWN_SERVER, 0, pMessage, nMessageSize);
-    return 1;
+    return TRUE;
 }
 // PC 0x00590120 GOG 0x005901A0 Xbox 0x0026B3A0
-int CSWSMessage::SendServerToPlayerDestroyDeathGUI(unsigned long nPlayerId)
+BOOL CSWSMessage::SendServerToPlayerDestroyDeathGUI(unsigned long nPlayerId)
 {
     SendServerToPlayerMessage(nPlayerId, MESSAGE_POP_UP_GUI, 2, NULL, 0);
-    return 1;
+    return TRUE;
 }
 // PC 0x00590180 GOG 0x00590200 Xbox 0x0026B420
-int CSWSMessage::SendServerToPlayerGuiTimingEvent(CSWSPlayer* pPlayer,
-                                                  int bStarted,
-                                                  unsigned char nEventType,
-                                                  unsigned long nEventId)
+BOOL CSWSMessage::SendServerToPlayerGuiTimingEvent(CSWSPlayer* pPlayer,
+                                                   BOOL bStarted,
+                                                   unsigned char nEventType,
+                                                   unsigned long nEventId)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -7025,21 +7025,21 @@ int CSWSMessage::SendServerToPlayerGuiTimingEvent(CSWSPlayer* pPlayer,
 
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteBOOL(bStarted);
-    if (bStarted != 0)
+    if (bStarted != FALSE)
     {
         WriteDWORD(nEventId, 32);
         WriteBYTE(nEventType, 8);
     }
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_GUI_TIMING_EVENT, 1, pMessage, nMessageSize);
 }
 // PC 0x00590200 GOG 0x00590280 Xbox 0x0026B4A0
-int CSWSMessage::SendServerToPlayerPlayModuleCharacterListResponse(
-    unsigned long nPlayerId, unsigned long oidPlayer, int bStart)
+BOOL CSWSMessage::SendServerToPlayerPlayModuleCharacterListResponse(
+    unsigned long nPlayerId, unsigned long oidPlayer, BOOL bStart)
 {
     unsigned long nMessageSize;
     unsigned char* pMessage;
@@ -7055,7 +7055,7 @@ int CSWSMessage::SendServerToPlayerPlayModuleCharacterListResponse(
                 oidPlayer);
         if (pCreature == NULL)
         {
-            return 0;
+            return FALSE;
         }
 
         CExoLocString lsFirstName;
@@ -7088,7 +7088,7 @@ int CSWSMessage::SendServerToPlayerPlayModuleCharacterListResponse(
     }
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendServerToPlayerMessage(nPlayerId,
                                      MESSAGE_PLAY_MODULE_CHARACTER_LIST,
@@ -7096,7 +7096,7 @@ int CSWSMessage::SendServerToPlayerPlayModuleCharacterListResponse(
                                      pMessage, nMessageSize);
 }
 // PC 0x00590420 GOG 0x005904A0 Xbox 0x0026B690
-int CSWSMessage::SendServerToPlayerGUICharacterSheet_NotPermitted(
+BOOL CSWSMessage::SendServerToPlayerGUICharacterSheet_NotPermitted(
     unsigned long nPlayerId, unsigned long oidCreature)
 {
     int nResult;
@@ -7147,7 +7147,7 @@ CLastUpdateObject* CSWSMessage::CreateNewLastUpdateObject(CSWSPlayer* pPlayer,
 {
     CLastUpdateObject* pLastUpdateObject = new CLastUpdateObject;
 
-    pLastUpdateObject->m_bUpdated = 1;
+    pLastUpdateObject->m_bUpdated = TRUE;
     pLastUpdateObject->m_oidObject = pObject->m_nId;
     if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE)
     {
@@ -7239,17 +7239,17 @@ CLastUpdateObject* CSWSMessage::CreateNewLastUpdateObject(CSWSPlayer* pPlayer,
     else if (nObjectType == CGameObject::OBJECT_TYPE_DOOR)
     {
         AddDoorAppearanceToMessage(pObject->AsSWSDoor());
-        int bHostile;
+        BOOL bHostile;
         if (pObject->GetReputation(pPlayer->GetGameObject()->GetId(), 0) <
                 CSWSObject::MIN_FRIENDLY_REPUTATION &&
             pObject->AsSWSDoor()->GetFactionId() !=
                 pPlayer->GetGameObject()->AsSWSCreature()->GetFactionId())
         {
-            bHostile = 1;
+            bHostile = TRUE;
         }
         else
         {
-            bHostile = 0;
+            bHostile = FALSE;
         }
         WriteCExoLocStringServer(*pObject->AsSWSDoor()->GetFirstName(), 0);
         WriteBOOL(bHostile);
@@ -7350,8 +7350,8 @@ void CSWSMessage::WriteGameObjUpdate_MajorGUIPanels(CSWSPlayer* pPlayer)
                 StoreValuesInLastPlayerUpdateObject(pPlayer, pPlayerUpdate, pObjectUpdate, nUpdateMask);
             }
         }
-        int bInventoryOpen = pPlayer->GetInventoryGUIInfo()->m_bOpen;
-        if (bInventoryOpen == 1)
+        BOOL bInventoryOpen = pPlayer->GetInventoryGUIInfo()->m_bOpen;
+        if (bInventoryOpen == TRUE)
         {
             unsigned long oidContainer = pPlayer->GetContainerGUIInfo()->m_oidContainer;
             if (oidContainer != CGameObjectArray::INVALIDOBJID)
@@ -7438,7 +7438,7 @@ void CSWSMessage::StoreValuesInLastPlayerUpdateObject(CSWSPlayer* pPlayer,
             pPlayerLastUpdate->m_nExperience = pCreature->GetStats()->m_nExperience;
             pPlayerLastUpdate->m_nComponent = pCreature->GetComponent();
             pPlayerLastUpdate->m_nChemical = pCreature->GetChemical();
-            pCreature->m_bComputeWeightCarried = 0;
+            pCreature->m_bComputeWeightCarried = FALSE;
         }
         if (nUpdateMask & PLAYER_UPDATE_GUI_SKILLS)
             pPlayerLastUpdate->m_nGuiSkills = ComputeLastUpdate_GuiSkills(pCreature);
@@ -7531,7 +7531,7 @@ void CSWSMessage::StoreValuesInLastPlayerUpdateObject(CSWSPlayer* pPlayer,
     }
 }
 // PC 0x0059CA90 GOG 0x0059CB00 Xbox 0x002776F0
-int CSWSMessage::WriteGameObjUpdate_PartyAIState(CSWSPlayer* pPlayer)
+BOOL CSWSMessage::WriteGameObjUpdate_PartyAIState(CSWSPlayer* pPlayer)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
@@ -7557,7 +7557,7 @@ int CSWSMessage::WriteGameObjUpdate_PartyAIState(CSWSPlayer* pPlayer)
             }
 
             CSWSCreature* pCreature = pGameObject->AsSWSCreature();
-            if (pCreature->m_bExcludeFromPartyUpdate == 1)
+            if (pCreature->m_bExcludeFromPartyUpdate == TRUE)
             {
                 continue;
             }
@@ -7646,7 +7646,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
             WriteCResRef(pObject->GetPortrait(), 16);
     }
     unsigned short nAnimation;
-    int bAnimation = nUpdateMask & OBJECT_UPDATE_ANIMATION;
+    BOOL bAnimation = nUpdateMask & OBJECT_UPDATE_ANIMATION;
     if (nUpdateMask & OBJECT_UPDATE_ANIMATION)
     {
         float fSyncHeight = pObject->m_fSyncHeight;
@@ -7686,9 +7686,9 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
                     WriteWORD(nAttackType, 16);
                     unsigned short nDamage = pCreature->m_pcCombatRound->GetAttack(i)->GetTotalDamage(1);
                     WriteWORD(nDamage, 9);
-                    int bRangedAttack = pCreature->m_pcCombatRound->GetAttack(i)->m_bRangedAttack;
+                    BOOL bRangedAttack = pCreature->m_pcCombatRound->GetAttack(i)->m_bRangedAttack;
                     WriteBOOL(bRangedAttack);
-                    int bKillingBlow = pCreature->m_pcCombatRound->GetAttack(i)->m_bKillingBlow;
+                    BOOL bKillingBlow = pCreature->m_pcCombatRound->GetAttack(i)->m_bKillingBlow;
                     WriteBOOL(bKillingBlow);
                     unsigned char nWeaponType = pCreature->m_pcCombatRound->GetAttack(i)->m_nWeaponAttackType;
                     WriteBYTE(nWeaponType, 4);
@@ -7744,14 +7744,14 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
         CExoArrayList<unsigned short> lstAdded;
         CLoopingVisualEffect* pEffect;
         unsigned short nEffect;
-        int bFound;
+        BOOL bFound;
         int i;
         int j;
         for (i = 0; i < nEffects; i++)
         {
             pEffect = (*pEffects)[i];
             nEffect = pEffect->m_nVisualEffectId;
-            bFound = 0;
+            bFound = FALSE;
             if (pEffect->GetIsBeam())
             {
                 for (j = 0; j < lstChanges.num; j++)
@@ -7762,7 +7762,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
                         pAdded->m_nBeamFlag == pEffect->m_nBeamFlag &&
                         pAdded->m_oidCreator == pEffect->m_oidCreator)
                     {
-                        bFound = 1;
+                        bFound = TRUE;
                         break;
                     }
                 }
@@ -7779,10 +7779,10 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
                     if (pLast->m_nVisualEffectId == nEffect &&
                         pLast->m_nBeamFlag == pEffect->m_nBeamFlag &&
                         pLast->m_oidCreator == pEffect->m_oidCreator)
-                        bFound = 1;
+                        bFound = TRUE;
                 }
                 else if (pLastUpdateObject->m_lstLoopingVisualEffects[j]->m_nVisualEffectId == nEffect)
-                    bFound = 1;
+                    bFound = TRUE;
             }
             if (!bFound)
             {
@@ -7796,7 +7796,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
         {
             pEffect = pLastUpdateObject->m_lstLoopingVisualEffects[i];
             nEffect = pEffect->m_nVisualEffectId;
-            bFound = 0;
+            bFound = FALSE;
             for (j = 0; j < nEffects && !bFound; j++)
             {
                 if (pEffect->GetIsBeam())
@@ -7805,10 +7805,10 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
                     if (pCurrent->m_nVisualEffectId == nEffect &&
                         pCurrent->m_nBeamFlag == pEffect->m_nBeamFlag &&
                         pCurrent->m_oidCreator == pEffect->m_oidCreator)
-                        bFound = 1;
+                        bFound = TRUE;
                 }
                 else if ((*pEffects)[j]->m_nVisualEffectId == nEffect)
-                    bFound = 1;
+                    bFound = TRUE;
             }
             if (!bFound)
             {
@@ -7834,10 +7834,10 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
     }
     if (nUpdateMask & OBJECT_UPDATE_TRAP_STATE)
     {
-        int bTrap = 0;
-        int bHostile = 0;
-        int bLocked = 0;
-        int bPlot = 0;
+        BOOL bTrap = FALSE;
+        BOOL bHostile = FALSE;
+        BOOL bLocked = FALSE;
+        BOOL bPlot = FALSE;
         if (pObject->AsSWSTrigger() != NULL)
         {
             if (pObject->AsSWSTrigger()->m_bMineTrigger)
@@ -7845,7 +7845,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
                 if (pObject->GetReputation(pPlayer->GetGameObject()->GetId(), 0) < CSWSObject::MIN_FRIENDLY_REPUTATION)
                     if (pObject->AsSWSTrigger()->GetFactionId() !=
                         pPlayer->GetGameObject()->AsSWSCreature()->GetFactionId())
-                        bHostile = 1;
+                        bHostile = TRUE;
                 WriteBOOL(bHostile);
             }
         }
@@ -7854,19 +7854,19 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
             if (pObject->GetReputation(pPlayer->GetGameObject()->GetId(), 0) < CSWSObject::MIN_FRIENDLY_REPUTATION)
                 if (pObject->AsSWSDoor()->GetFactionId() !=
                     pPlayer->GetGameObject()->AsSWSCreature()->GetFactionId())
-                    bHostile = 1;
+                    bHostile = TRUE;
             if ((unsigned char)pObject->AsSWSDoor()->m_bTrapFlagged ||
                 pObject->GetReputation(pPlayer->GetGameObject()->GetId(), 0) >= CSWSObject::MIN_FRIENDLY_REPUTATION ||
                 pObject->AsSWSDoor()->GetFactionId() == pPlayer->GetGameObject()->AsSWSCreature()->GetFactionId() ||
                 pObject->AsSWSDoor()->m_lstTrapDetectedBy.Contains(pPlayer->GetGameObject()->AsSWSCreature()->m_nId))
             {
                 if (pObject->AsSWSDoor()->m_bTrapFlag)
-                    bTrap = 1;
+                    bTrap = TRUE;
             }
-            if (pObject->AsSWSDoor()->m_bLocked == 1)
-                bLocked = 1;
-            if (pObject->AsSWSDoor()->m_bPlotObject == 1)
-                bPlot = 1;
+            if (pObject->AsSWSDoor()->m_bLocked == TRUE)
+                bLocked = TRUE;
+            if (pObject->AsSWSDoor()->m_bPlotObject == TRUE)
+                bPlot = TRUE;
             WriteBOOL(bHostile);
             WriteBOOL(bTrap);
             WriteBOOL(bLocked);
@@ -7877,19 +7877,19 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
             if (pObject->GetReputation(pPlayer->GetGameObject()->GetId(), 0) < CSWSObject::MIN_FRIENDLY_REPUTATION)
                 if (pObject->AsSWSPlaceable()->GetFactionId() !=
                     pPlayer->GetGameObject()->AsSWSCreature()->GetFactionId())
-                    bHostile = 1;
+                    bHostile = TRUE;
             if ((unsigned char)pObject->AsSWSPlaceable()->m_bTrapFlagged ||
                 pObject->GetReputation(pPlayer->GetGameObject()->GetId(), 0) >= CSWSObject::MIN_FRIENDLY_REPUTATION ||
                 pObject->AsSWSPlaceable()->GetFactionId() == pPlayer->GetGameObject()->AsSWSCreature()->GetFactionId() ||
                 pObject->AsSWSPlaceable()->m_lstTrapDetectedBy.Contains(pPlayer->GetGameObject()->AsSWSCreature()->m_nId))
             {
                 if (pObject->AsSWSPlaceable()->m_nTrapFlag)
-                    bTrap = 1;
+                    bTrap = TRUE;
             }
-            if (pObject->AsSWSPlaceable()->m_bLocked == 1)
-                bLocked = 1;
-            if (pObject->AsSWSPlaceable()->m_bPlotObject == 1)
-                bPlot = 1;
+            if (pObject->AsSWSPlaceable()->m_bLocked == TRUE)
+                bLocked = TRUE;
+            if (pObject->AsSWSPlaceable()->m_bPlotObject == TRUE)
+                bPlot = TRUE;
             WriteBOOL(bHostile);
             WriteBOOL(bTrap);
             WriteBOOL(bLocked);
@@ -7904,9 +7904,9 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
         unsigned char nPathType = pCreature->m_pPathfindInformation->m_nMovementRate;
         if (pObject->m_nId == pPlayerObject->m_nId)
         {
-            if (nPathType != 0 && pCreature->m_bJumped == 1)
+            if (nPathType != 0 && pCreature->m_bJumped == TRUE)
             {
-                pCreature->m_bJumped = 0;
+                pCreature->m_bJumped = FALSE;
                 nPathType = 0;
             }
         }
@@ -7957,7 +7957,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
         unsigned short nFlags = pCreature->m_nAIStateFlags;
         unsigned short nActivity = pCreature->m_nActivity;
         unsigned char nState = pCreature->m_nAIState;
-        int bCombat = pCreature->m_bCombatState;
+        BOOL bCombat = pCreature->m_bCombatState;
         unsigned char nStealth = pCreature->m_nStealthMode;
         int nStealthValue = pCreature->m_nStealthModeValue;
         unsigned char nReputation;
@@ -8296,7 +8296,7 @@ void CSWSMessage::UpdateLastUpdateObject(
 }
 #include "nwsmoduleinl.h"
 // PC 0x0059B440 GOG 0x0059B4B0 Xbox 0x00275AA0
-int CSWSMessage::SendServerToPlayerCharList(CSWSPlayer* pPlayer)
+BOOL CSWSMessage::SendServerToPlayerCharList(CSWSPlayer* pPlayer)
 {
     CExoString sCharacter;
     CExoArrayList<CExoString> lstFiles;
@@ -8308,7 +8308,7 @@ int CSWSMessage::SendServerToPlayerCharList(CSWSPlayer* pPlayer)
     CResStruct cClassStruct;
     CResList cClassList;
     NWPlayerCharacterListClass_st cClass;
-    int bSuccess;
+    BOOL bSuccess;
     unsigned char* pMessage;
     int i;
     unsigned long nClassCount;
@@ -8439,13 +8439,13 @@ int CSWSMessage::SendServerToPlayerCharList(CSWSPlayer* pPlayer)
         delete pCharacter;
     }
     if (!GetWriteMessage(&pMessage, &nMessageSize))
-        return 0;
+        return FALSE;
     return SendServerToPlayerMessage(pPlayer->GetPlayerId(), MESSAGE_CHARACTER_LIST, CHAR_LIST_REPLY, pMessage, nMessageSize);
 }
 // PC 0x0059CC00 GOG 0x0059CC70 Xbox 0x00277860
-int CSWSMessage::SendServerToPlayerJournalFullUpdate(CSWSPlayer* pPlayer)
+BOOL CSWSMessage::SendServerToPlayerJournalFullUpdate(CSWSPlayer* pPlayer)
 {
-    int bFullUpdate = 0;
+    int bFullUpdate = FALSE;
     CExoArrayList<CSWSPlayerJournalQuestUpdates>* pUpdates = NULL;
     if (pPlayer->GetGameObject() == NULL)
         return SendServerToPlayerJournalFullUpdateNotNeeded(pPlayer, 1);
@@ -8458,10 +8458,10 @@ int CSWSMessage::SendServerToPlayerJournalFullUpdate(CSWSPlayer* pPlayer)
 
     int nUpdates;
     int nEntries;
-    if (pPlayer->m_pJournalGUI->m_bUpdateRequired != 0)
+    if (pPlayer->m_pJournalGUI->m_bUpdateRequired != FALSE)
     {
         nUpdates = pJournal->m_lstEntries.num;
-        bFullUpdate = 1;
+        bFullUpdate = TRUE;
     }
     else
     {
@@ -8550,10 +8550,10 @@ int CSWSMessage::SendServerToPlayerJournalFullUpdate(CSWSPlayer* pPlayer)
         }
     }
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
-        return 0;
+        return FALSE;
     if (pUpdates != NULL)
         pUpdates->SetSize(0);
-    pPlayer->m_pJournalGUI->m_bUpdateRequired = 0;
+    pPlayer->m_pJournalGUI->m_bUpdateRequired = FALSE;
     unsigned long nPlayerId = pPlayer->m_nPlayerId;
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 9, pMessage, nMessageSize);
 }
@@ -8571,7 +8571,7 @@ void CSWSMessage::TestObjectUpdateDifferences(CSWSPlayer* pPlayer,
             pPlayer->m_pActiveObjectsLastUpdate->GetAtPos(pPosition);
         if ((*ppLastUpdateObject)->m_oidObject == pObject->m_nId)
         {
-            (*ppLastUpdateObject)->m_bUpdated = 1;
+            (*ppLastUpdateObject)->m_bUpdated = TRUE;
             *pnUpdateMask = ComputeUpdateRequired(pPlayer, pObject,
                 *ppLastUpdateObject, pObject->GetId() == pPlayerObject->GetId());
             *pnAppearanceMask = ComputeAppearanceUpdateRequired(pObject,
@@ -8594,13 +8594,13 @@ void CSWSMessage::ComputeGameObjectUpdateForObject(CSWSPlayer* pPlayer,
             CGameObjectArray::SUCCESS && pGameObject != NULL)
     {
         CSWSObject* pObject = pGameObject->AsSWSObject();
-        int bVisible = TestObjectVisible(pObject, pPlayerObject);
-        if (pObject->m_bForceAlwaysUpdate != 0)
+        BOOL bVisible = TestObjectVisible(pObject, pPlayerObject);
+        if (pObject->m_bForceAlwaysUpdate != FALSE)
         {
-            bVisible = 1;
+            bVisible = TRUE;
         }
         pObject->m_nClientState = bVisible;
-        if (bVisible == 1)
+        if (bVisible == TRUE)
         {
             CLastUpdateObject* pLastUpdateObject = NULL;
             unsigned long nUpdateMask;
@@ -8623,7 +8623,7 @@ void CSWSMessage::ComputeGameObjectUpdateForObject(CSWSPlayer* pPlayer,
     }
 }
 // PC 0x0059D1E0 GOG 0x0059D250 Xbox 0x00277E70
-int CSWSMessage::ComputeGameObjectUpdateForCategory(unsigned long nCategory,
+BOOL CSWSMessage::ComputeGameObjectUpdateForCategory(unsigned long nCategory,
     unsigned long nMessageSizeLimit, CSWSPlayer* pPlayer,
     CSWSObject* pPlayerObject, CGameObjectArray* pObjectArray,
     CSWSPlayerLUOSortedObjectList* pObjects, int nObjectCount)
@@ -8657,21 +8657,21 @@ int CSWSMessage::ComputeGameObjectUpdateForCategory(unsigned long nCategory,
                     ComputeGameObjectUpdateForObject(pPlayer, pPlayerObject,
                         pObjectArray, oidObject);
                     if (PeekAtWriteMessageSize() >= nMessageSizeLimit)
-                        return 1;
+                        return TRUE;
                 }
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0059D2B0 GOG 0x0059D320 Xbox 0x00277F40
-int CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer,
+BOOL CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer,
     unsigned long oidObject)
 {
     CSWSObject* pPlayerObject;
     int nStage;
     CGameObjectArray* pObjectArray;
-    int bMessageFull;
+    BOOL bMessageFull;
     CSWSArea* pArea;
     int nObjectCount;
     CSWSPlayerLUOSortedObjectList* pObjects;
@@ -8688,11 +8688,11 @@ int CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer,
     pObjectArray = g_pAppManager->GetServerExoApp()->GetObjectArray();
     if (pObjectArray == NULL)
     {
-        return 0;
+        return FALSE;
     }
     nStage = GAME_OBJECT_STAGE_DELETE_OTHER_AREAS;
     CreateWriteMessage(GAME_OBJECT_UPDATE_BUFFER_SIZE, pPlayer->GetPlayerId(), 1);
-    bMessageFull = 0;
+    bMessageFull = FALSE;
     DeleteLastUpdateObjectsInOtherAreas(pPlayer);
     g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
     if ((unsigned long)PeekAtWriteMessageSize() < GAME_OBJECT_UPDATE_SIZE_LIMIT)
@@ -8712,21 +8712,21 @@ int CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer,
             }
             if ((unsigned long)PeekAtWriteMessageSize() >= GAME_OBJECT_UPDATE_SIZE_LIMIT)
             {
-                bMessageFull = 1;
+                bMessageFull = TRUE;
             }
         }
         else
         {
-            bMessageFull = 1;
+            bMessageFull = TRUE;
         }
     }
     else
     {
-        bMessageFull = 1;
+        bMessageFull = TRUE;
     }
     pObjects = SortObjectsForGameObjectUpdate(pPlayer, pPlayerObject,
         pObjectArray, &nObjectCount);
-    if (bMessageFull == 0)
+    if (bMessageFull == FALSE)
     {
         nStage = GAME_OBJECT_STAGE_COMBAT;
         if (ComputeGameObjectUpdateForCategory(GAME_OBJECT_CATEGORY_CREATURE_COMBAT,
@@ -8802,19 +8802,19 @@ int CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer,
                 MESSAGE_GAME_OBJECT_UPDATE, GAME_OBJECT_UPDATE_RECORDS,
                 pMessage, nMessageSize);
         }
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0059D5D0 GOG 0x0059D640 Xbox 0x00278260
-int CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer)
+BOOL CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer)
 {
     return SendServerToPlayerGameObjUpdate(pPlayer, OBJECT_INVALID);
 }
 
 #ifdef _XBOX
 
-int CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)  // Xbox 0x00267DF0
+BOOL CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)  // Xbox 0x00267DF0
 {
     CSWSModule* pModule;
     unsigned long nMessageSize;
@@ -8829,11 +8829,11 @@ int CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)  // Xbox
         pModule->PackModuleIntoMessage(nPlayerId);
         if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
         {
-            return 0;
+            return FALSE;
         }
         return SendServerToPlayerMessage(nPlayerId, 3, 1, pMessage,
                                          nMessageSize);
     }
-    return 0;
+    return FALSE;
 }
 #endif

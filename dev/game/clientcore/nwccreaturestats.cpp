@@ -84,7 +84,7 @@ CSWCCreatureStats::CSWCCreatureStats(CSWCCreature* pCreature)
     memset(m_pSkillRanks, 0, g_pRules->m_nNumSkills);
     m_pCombatInformation = new CCombatInformation;
     m_pCreature = pCreature;
-    m_bOwnsCombatInformation = 0;
+    m_bOwnsCombatInformation = FALSE;
     m_nPortraitId = PORTRAIT_ID_CUSTOM;
     m_nMaxForcePoints = 0;
     m_nForcePointsBase = 0;
@@ -296,9 +296,9 @@ void CSWCCreatureStats::SetCombatInformation(CCombatInformation* pInfo)
     {
         delete m_pCombatInformation;
     }
-    if (m_bOwnsCombatInformation == 0)
+    if (m_bOwnsCombatInformation == FALSE)
     {
-        m_bOwnsCombatInformation = 1;
+        m_bOwnsCombatInformation = TRUE;
     }
     m_pCombatInformation = pInfo;
 }
@@ -374,17 +374,17 @@ void CSWCCreatureStats::SetPortraitId(unsigned short nPortraitId)
     m_nPortraitId = nPortraitId;
 }
 // PC 0x006FBA20 GOG 0x006FB610 Xbox 0x000CA780
-int CSWCCreatureStats::CheckCustomPortrait(CResRef* pResRef, int bFemale)
+BOOL CSWCCreatureStats::CheckCustomPortrait(CResRef* pResRef, BOOL bFemale)
 {
     CSWPortrait cPortrait;
 
     cPortrait.CResRef::operator=(*pResRef);
     if (g_pExoResMan->Exists(cPortrait.GetPortrait(3), RESTYPE_TGA, (unsigned long*)0) != 0)
     {
-        return 1;
+        return TRUE;
     }
 
-    if (bFemale != 0)
+    if (bFemale != FALSE)
     {
         *pResRef = "po_hu_f_99_";
     }
@@ -392,7 +392,7 @@ int CSWCCreatureStats::CheckCustomPortrait(CResRef* pResRef, int bFemale)
     {
         *pResRef = "po_hu_m_99_";
     }
-    return 0;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
@@ -497,19 +497,19 @@ float CSWCCreatureStats_ClassInfo::GetMinSpellRange(const CExoString& sRange)  /
 }
 
 // Dead code: not in the PC executable
-int CSWCCreatureStats_ClassInfo::HasSpell(unsigned char nLevel, unsigned long nSpell)
+BOOL CSWCCreatureStats_ClassInfo::HasSpell(unsigned char nLevel, unsigned long nSpell)
 {
     for (int i = 0; i < (unsigned short)m_lstKnownSpells[nLevel].num; i++)
     {
         if (m_lstKnownSpells[nLevel].element[i] == nSpell)
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006FBD40 GOG 0x006FB930 Xbox 0x000CAA40
-CResRef CSWCCreatureStats::GetPortrait(int bAlternate)
+CResRef CSWCCreatureStats::GetPortrait(BOOL bAlternate)
 {
     CExoString sResRef;
     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -518,7 +518,7 @@ CResRef CSWCCreatureStats::GetPortrait(int bAlternate)
     {
         return m_cPortrait;
     }
-    if (bAlternate == 0)
+    if (bAlternate == FALSE)
     {
         return m_cPortrait;
     }
@@ -561,7 +561,7 @@ CResRef CSWCCreatureStats::GetPortrait(int bAlternate)
 // Dead code: not in the PC executable
 int CSWCCreatureStats::GetBaseAttackBonus()
 {
-    if (m_bOwnsCombatInformation == 1)
+    if (m_bOwnsCombatInformation == TRUE)
     {
         return m_nBaseAttackBonus;
     }
@@ -606,7 +606,7 @@ int CSWCCreatureStats::GetCombatModeAttackModifier(CSWCCreature* pCreature)
 
 // Dead code: not in the PC executable
 CExoString CSWCCreatureStats::GetAttackBonusString(CSWCCreature* pCreature, int nAttack,
-                                                   int bOffHand)
+                                                   BOOL bOffHand)
 {
     STR_RES strRes;
     CExoString sResult = "";
@@ -686,7 +686,7 @@ CExoString CSWCCreatureStats::GetAttackBonusString(CSWCCreature* pCreature, int 
         }
     }
 
-    int bVersus = FALSE;
+    BOOL bVersus = FALSE;
     if (pNode->m_nVersusGoodEvil != 0)
     {
         g_pTlkTable->Fetch(STRREF_ATTACK_BONUS_VERSUS, strRes, CTlkTable::GENDER_MALE);
@@ -726,7 +726,7 @@ CExoString CSWCCreatureStats::GetAttackBonusString(CSWCCreature* pCreature, int 
 
 // Dead code: not in the PC executable
 CExoString CSWCCreatureStats::GetGeneralDamageBonusString(CSWCCreature* pCreature,
-                                                          int bOffHand)
+                                                          BOOL bOffHand)
 {
     CExoString sResult = "";
 
@@ -853,13 +853,13 @@ inline char CSWCCreatureStats::GetBaseINTMod()
     return (int)floor(m_aAbilities[3] * 0.5) - 5;
 }
 // PC 0x006FC120 GOG 0x006FBD10 Xbox 0x000CAD90
-inline int CSWCCreatureStats::FeatAcquired(unsigned short nFeat)
+inline BOOL CSWCCreatureStats::FeatAcquired(unsigned short nFeat)
 {
     if (m_lstFeats.Contains(nFeat) || m_lstBonusFeats.Contains(nFeat))
     {
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006FC190 GOG 0x006FBD80 Xbox 0x000CAE00
 void CSWCCreatureStats::ClearFeats()
@@ -1097,11 +1097,11 @@ unsigned char CSWCCreatureStats_ClassInfo::GetSpellsPerDayLeft(unsigned char nLe
     return m_aSpellsPerDayLeft[nLevel];
 }
 // PC 0x006FD870 GOG 0x006FD460 Xbox 0x000CC3F0
-int CSWCCreatureStats::GetCanUseSkill(unsigned short nSkill)
+BOOL CSWCCreatureStats::GetCanUseSkill(unsigned short nSkill)
 {
     if (nSkill >= g_pRules->m_nNumSkills)
     {
-        return 0;
+        return FALSE;
     }
 
     CSWSkill* pSkill = &g_pRules->m_pSkills[nSkill];
@@ -1111,7 +1111,7 @@ int CSWCCreatureStats::GetCanUseSkill(unsigned short nSkill)
          HasSpell(0, CSWSpell::FORCE_POWER_MASTER_FORCE_CAMOUFLAGE) ||
          HasFeat(CSWFeat::FEAT_PERSONAL_CLOAKING_SHIELD)))
     {
-        return 1;
+        return TRUE;
     }
 
     if (pSkill->m_bUntrained)
@@ -1120,10 +1120,10 @@ int CSWCCreatureStats::GetCanUseSkill(unsigned short nSkill)
         {
             if (g_pRules->m_pClasses[GetClass(i)].IsSkillUseable(nSkill))
             {
-                return 1;
+                return TRUE;
             }
         }
-        return 0;
+        return FALSE;
     }
 
     return GetSkillRankBase(nSkill) > 0;
@@ -1350,10 +1350,10 @@ void CSWCLevelUpStats::AddSkillPointsPerLevel()
 
 // PC 0x006FCB70 GOG 0x006FC760 Xbox 0x000CB6A0
 int CSWCLevelUpStats::GetSkillPointCostForSkillRank(unsigned short nSkill,
-                                                    int bIncrease)
+                                                    BOOL bIncrease)
 {
-    int bUseable = 0;
-    int bClassSkill = 0;
+    int bUseable = FALSE;
+    BOOL bClassSkill = FALSE;
     int nCost = 0;
 
     CSWSkill* pSkill = &g_pRules->m_pSkills[nSkill];
@@ -1364,7 +1364,7 @@ int CSWCLevelUpStats::GetSkillPointCostForSkillRank(unsigned short nSkill,
 
     if (pSkill->m_bAllClassesCanUse)
     {
-        bUseable = 1;
+        bUseable = TRUE;
     }
 
     for (int i = 0; i < m_nClassCount; i++)
@@ -1372,10 +1372,10 @@ int CSWCLevelUpStats::GetSkillPointCostForSkillRank(unsigned short nSkill,
         CSWClass* pClass = &g_pRules->m_pClasses[GetClass(i)];
         if (pClass != NULL && pClass->IsSkillUseable(nSkill))
         {
-            bUseable = 1;
+            bUseable = TRUE;
             if (pClass->IsSkillClassSkill(nSkill) || HasClassSkillFeat(nSkill))
             {
-                bClassSkill = 1;
+                bClassSkill = TRUE;
                 break;
             }
         }
@@ -1435,19 +1435,19 @@ void CSWCLevelUpStats::SetReflexSavingThrow()
     m_nReflexSave = nBonus + GetDEXMod();
 }
 // PC 0x006FCE90 GOG 0x006FCA80 Xbox 0x000CB9C0
-int CSWCLevelUpStats::IncreaseSkillRank(unsigned short nSkill)
+BOOL CSWCLevelUpStats::IncreaseSkillRank(unsigned short nSkill)
 {
-    int bUseable = 0;
-    int bClassSkill = 0;
+    int bUseable = FALSE;
+    BOOL bClassSkill = FALSE;
     CSWSkill* pSkill = &g_pRules->m_pSkills[nSkill];
     if (pSkill == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (pSkill->m_bAllClassesCanUse)
     {
-        bUseable = 1;
+        bUseable = TRUE;
     }
 
     for (int i = 0; i < m_nClassCount; i++)
@@ -1455,10 +1455,10 @@ int CSWCLevelUpStats::IncreaseSkillRank(unsigned short nSkill)
         CSWClass* pClass = &g_pRules->m_pClasses[GetClass(i)];
         if (pClass != NULL && pClass->IsSkillUseable(nSkill))
         {
-            bUseable = 1;
+            bUseable = TRUE;
             if (pClass->IsSkillClassSkill(nSkill) || HasClassSkillFeat(nSkill))
             {
-                bClassSkill = 1;
+                bClassSkill = TRUE;
                 break;
             }
         }
@@ -1467,11 +1467,11 @@ int CSWCLevelUpStats::IncreaseSkillRank(unsigned short nSkill)
     if (!bClassSkill)
     {
         if (!bUseable || m_nSkillPoints < CROSS_CLASS_SKILL_POINT_COST)
-            return 0;
+            return FALSE;
     }
     else if (m_nSkillPoints < CLASS_SKILL_POINT_COST)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned char nMaxRank = GetLevel() + SKILL_RANK_LEVEL_BONUS;
@@ -1481,7 +1481,7 @@ int CSWCLevelUpStats::IncreaseSkillRank(unsigned short nSkill)
     }
     if (GetSkillRankBase(nSkill) >= nMaxRank)
     {
-        return 0;
+        return FALSE;
     }
 
     SetSkillRankBase(nSkill, GetSkillRankBase(nSkill) + 1);
@@ -1493,14 +1493,14 @@ int CSWCLevelUpStats::IncreaseSkillRank(unsigned short nSkill)
     {
         m_nSkillPoints -= 2;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x006FD010 GOG 0x006FCC00 Xbox 0x000CBB40
 void CSWCLevelUpStats::DecreaseSkillRank(unsigned short nSkill,
                                        unsigned char nMinimum)
 {
-    int bUseable = 0;
-    int bClassSkill = 0;
+    int bUseable = FALSE;
+    BOOL bClassSkill = FALSE;
     CSWSkill* pSkill = &g_pRules->m_pSkills[nSkill];
     if (pSkill == NULL)
     {
@@ -1509,7 +1509,7 @@ void CSWCLevelUpStats::DecreaseSkillRank(unsigned short nSkill,
 
     if (pSkill->m_bAllClassesCanUse)
     {
-        bUseable = 1;
+        bUseable = TRUE;
     }
 
     for (int i = 0; i < m_nClassCount; i++)
@@ -1517,10 +1517,10 @@ void CSWCLevelUpStats::DecreaseSkillRank(unsigned short nSkill,
         CSWClass* pClass = &g_pRules->m_pClasses[GetClass(i)];
         if (pClass != NULL && pClass->IsSkillUseable(nSkill))
         {
-            bUseable = 1;
+            bUseable = TRUE;
             if (pClass->IsSkillClassSkill(nSkill) || HasClassSkillFeat(nSkill))
             {
-                bClassSkill = 1;
+                bClassSkill = TRUE;
                 break;
             }
         }
@@ -1613,7 +1613,7 @@ void CSWCLevelUpStats::SetNormalBonusFlags(unsigned short nFeat, int& bNormal,
     }
 }
 // PC 0x006FD340 GOG 0x006FCF30 Xbox 0x000CBE70
-void CSWCLevelUpStats::AddDefaultPackageSkills(int nClass, int bAllSkills)
+void CSWCLevelUpStats::AddDefaultPackageSkills(int nClass, BOOL bAllSkills)
 {
     CSWClass* pClass = &g_pRules->m_pClasses[(unsigned char)nClass];
     int nSkillPoints = m_nSkillPoints;
@@ -1627,13 +1627,13 @@ void CSWCLevelUpStats::AddDefaultPackageSkills(int nClass, int bAllSkills)
             if (!bAllSkills)
             {
                 CSWSkill* pSkill = &g_pRules->m_pSkills[(unsigned short)nSkill];
-                int bDroidException = 0;
+                BOOL bDroidException = FALSE;
                 if (nSkill == CSWSkill::SKILL_STEALTH)
                 {
                     CSWCCreature* pCreature = m_pCreature;
                     if (pCreature->GetServerCreature()->GetTag().CompareNoCase("g0t0"))
                     {
-                        bDroidException = 1;
+                        bDroidException = TRUE;
                     }
                 }
                 if (!pSkill->m_bNPCCanUse)
@@ -1709,7 +1709,7 @@ void CSWCLevelUpStats::SetSTRBase(unsigned char nValue)
     InitializeCombatInformation();
 }
 // PC 0x006FEB70 GOG 0x006FE760 Xbox 0x000CD590
-void CSWCLevelUpStats::SetDEXBase(unsigned char nValue, int bUpdate)
+void CSWCLevelUpStats::SetDEXBase(unsigned char nValue, BOOL bUpdate)
 {
     int nOldArmor = m_nDefenseBase - (char)(m_nDexterityBonus +
                                             (int)floor(m_nDexterity * 0.5) - 5);
@@ -1717,7 +1717,7 @@ void CSWCLevelUpStats::SetDEXBase(unsigned char nValue, int bUpdate)
     m_aAbilities[1] = nValue;
     m_nDexterity = nValue + g_pRules->m_pRaces[nRace].m_nDexterityAdjust;
     SetReflexSavingThrow();
-    if (bUpdate != 0)
+    if (bUpdate != FALSE)
     {
         m_nDefenseBase = nOldArmor + (char)(m_nDexterityBonus +
                                             (int)floor(m_nDexterity * 0.5) - 5);
@@ -1754,13 +1754,13 @@ void CSWCLevelUpStats::SetClassLevel(unsigned char nIndex, unsigned char nLevel)
     }
 }
 // PC 0x006FECE0 GOG 0x006FE8D0 Xbox 0x000CD700
-int CSWCLevelUpStats::FeatRequirementsMet(unsigned short nFeat,
+BOOL CSWCLevelUpStats::FeatRequirementsMet(unsigned short nFeat,
                                          CExoArrayList<unsigned short>* pList)
 {
     CSWFeat* pFeat = g_pRules->GetFeat(nFeat);
     if (pFeat == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     CSWClass* pLeveledClass = &g_pRules->m_pClasses[GetClassLeveledUpIn()];
@@ -1768,12 +1768,12 @@ int CSWCLevelUpStats::FeatRequirementsMet(unsigned short nFeat,
     if (nGrantedLevel != CSWClass::FEAT_GRANTED_LEVEL_INVALID &&
         nGrantedLevel > GetLevel())
     {
-        return 0;
+        return FALSE;
     }
 
     if (pFeat->m_nMinSpellLevel != 0)
     {
-        int bSpellLevelMet = 0;
+        BOOL bSpellLevelMet = FALSE;
         unsigned char i = 0;
         while (!bSpellLevelMet)
         {
@@ -1792,53 +1792,53 @@ int CSWCLevelUpStats::FeatRequirementsMet(unsigned short nFeat,
                 if (pClass->GetSpellsKnownPerLevel(nClassLevel,
                         nSpellLevel, nClass, nRace, nCharisma) != 0)
                 {
-                    bSpellLevelMet = 1;
+                    bSpellLevelMet = TRUE;
                 }
             }
             i++;
         }
-        if (bSpellLevelMet == 0)
+        if (bSpellLevelMet == FALSE)
         {
-            return 0;
+            return FALSE;
         }
     }
 
     unsigned char nMinCharLevel = pFeat->m_nMinCharLevel;
     if (nMinCharLevel > GetLevel())
     {
-        return 0;
+        return FALSE;
     }
     unsigned char nMinAttackBonus = pFeat->m_nMinAttackBonus;
     if (nMinAttackBonus > GetBaseAttackBonus())
     {
-        return 0;
+        return FALSE;
     }
     if (pFeat->m_nMinStrength > m_aAbilities[ABILITY_STRENGTH])
     {
-        return 0;
+        return FALSE;
     }
     if (pFeat->m_nMinDexterity > m_aAbilities[ABILITY_DEXTERITY])
     {
-        return 0;
+        return FALSE;
     }
     if (pFeat->m_nMinIntelligence > m_aAbilities[ABILITY_INTELLIGENCE])
     {
-        return 0;
+        return FALSE;
     }
     if (pFeat->m_nMinWisdom > m_aAbilities[ABILITY_WISDOM])
     {
-        return 0;
+        return FALSE;
     }
     if (!HasFeatPrereq(pFeat, pList))
     {
-        return 0;
+        return FALSE;
     }
     unsigned short nSkill = pFeat->m_nRequiredSkill;
     if (nSkill != CSWSkill::SKILL_INVALID && !GetCanUseSkill(nSkill))
     {
-        return 0;
+        return FALSE;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x006FEEC0 GOG 0x006FEAB0 Xbox 0x000CD8E0
 void CSWCLevelUpStats::AddGrantedPowers(CExoArrayList<unsigned long>* pList)
@@ -1989,59 +1989,59 @@ void CSWCLevelUpStats::AddGrantedPowers(CExoArrayList<unsigned long>* pList)
     }
 }
 // PC 0x006FF2A0 GOG 0x006FEE90 Xbox 0x000CDCC0
-int CSWCLevelUpStats::CanChooseFeat(unsigned short nFeat, unsigned char nNormal,
+BOOL CSWCLevelUpStats::CanChooseFeat(unsigned short nFeat, unsigned char nNormal,
                                   unsigned char nBonus,
                                   CExoArrayList<unsigned short>* pList)
 {
-    int bNormal = 0;
-    int bBonus = 0;
+    int bNormal = FALSE;
+    BOOL bBonus = FALSE;
     if (nFeat == CSWFeat::FEAT_COMPLEX_UNARMED_ANIMS || nFeat == CSWFeat::FEAT_MINE_IMMUNITY)
     {
-        return 0;
+        return FALSE;
     }
     CSWFeat* pFeat = g_pRules->GetFeat(nFeat);
     if (pFeat == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (nNormal == 0 && nBonus == 0)
     {
-        return 0;
+        return FALSE;
     }
     if (GetTag().CompareNoCase("baodur") && pFeat->m_bBaoDur == 0xff)
     {
-        return 0;
+        return FALSE;
     }
     if (GetTag().CompareNoCase("kreia") && pFeat->m_bKreia == 0xff)
     {
-        return 0;
+        return FALSE;
     }
     int nNumFeats = m_lstFeats.num;
     for (unsigned short i = 0; i < (unsigned short)nNumFeats; i++)
     {
         if (nFeat == GetFeat(i))
         {
-            return 0;
+            return FALSE;
         }
     }
     for (unsigned short j = 0; j < pList->num; j++)
     {
         if (nFeat == pList->element[j])
         {
-            return 0;
+            return FALSE;
         }
     }
     if (!FeatRequirementsMet(nFeat, pList))
     {
-        return 0;
+        return FALSE;
     }
     SetNormalBonusFlags(nFeat, bNormal, bBonus);
     if (!bNormal && !bBonus)
     {
-        return 0;
+        return FALSE;
     }
 
-    int bAssigned = 0;
+    BOOL bAssigned = FALSE;
     unsigned char nNormalLeft = nNormal;
     unsigned char nBonusLeft = nBonus;
     CExoArrayList<int> lstAssigned;
@@ -2057,7 +2057,7 @@ int CSWCLevelUpStats::CanChooseFeat(unsigned short nFeat, unsigned char nNormal,
         {
             if (nNormalLeft == 0)
             {
-                return 0;
+                return FALSE;
             }
             nNormalLeft--;
             lstAssigned[l] = 1;
@@ -2066,7 +2066,7 @@ int CSWCLevelUpStats::CanChooseFeat(unsigned short nFeat, unsigned char nNormal,
         {
             if (nBonusLeft == 0)
             {
-                return 0;
+                return FALSE;
             }
             nBonusLeft--;
             lstAssigned[l] = 1;
@@ -2077,23 +2077,23 @@ int CSWCLevelUpStats::CanChooseFeat(unsigned short nFeat, unsigned char nNormal,
     {
         if (nNormalLeft == 0)
         {
-            return 0;
+            return FALSE;
         }
         nNormalLeft--;
-        bAssigned = 1;
+        bAssigned = TRUE;
     }
     if (!bNormal && bBonus)
     {
         if (nBonusLeft == 0)
         {
-            return 0;
+            return FALSE;
         }
         nBonusLeft--;
-        bAssigned = 1;
+        bAssigned = TRUE;
     }
     for (unsigned short m = 0; m < pList->num; m++)
     {
-        int bFeatAssigned = lstAssigned[m];
+        BOOL bFeatAssigned = lstAssigned[m];
         if (!bFeatAssigned)
         {
             if (nNormalLeft)
@@ -2106,18 +2106,18 @@ int CSWCLevelUpStats::CanChooseFeat(unsigned short nFeat, unsigned char nNormal,
             }
             else
             {
-                return 0;
+                return FALSE;
             }
         }
     }
     if (!bAssigned && !nNormalLeft && !nBonusLeft)
     {
-        return 0;
+        return FALSE;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x006FDAB0 GOG 0x006FD6A0 Xbox 0x000CC630
-int CSWCLevelUpStats::HasSpellPrereq(CSWSpell* pSpell,
+BOOL CSWCLevelUpStats::HasSpellPrereq(CSWSpell* pSpell,
                                     CExoArrayList<unsigned long>* pList)
 {
     unsigned long nSpell = pSpell->m_aMasterSpells[0];
@@ -2128,7 +2128,7 @@ int CSWCLevelUpStats::HasSpellPrereq(CSWSpell* pSpell,
         {
             if (!HasSpell(0, nSpell) && pList->IndexOf(nSpell) == -1)
             {
-                return 0;
+                return FALSE;
             }
             nSpell = *++pMaster;
         } while (nSpell != CSWSpell::SPELL_INVALID);
@@ -2141,7 +2141,7 @@ int CSWCLevelUpStats::HasSpellPrereq(CSWSpell* pSpell,
         {
             if (!HasSpell(0, nSpell) && pList->IndexOf(nSpell) == -1)
             {
-                return 0;
+                return FALSE;
             }
             nSpell = *++pPrereq;
         } while (nSpell != CSWSpell::SPELL_INVALID);
@@ -2150,22 +2150,22 @@ int CSWCLevelUpStats::HasSpellPrereq(CSWSpell* pSpell,
     return GetLevel() >= nSpellLevel;
 }
 // PC 0x006FDBB0 GOG 0x006FD7A0 Xbox 0x000CC730
-int CSWCLevelUpStats::HasFeatPrereq(CSWFeat* pFeat,
+BOOL CSWCLevelUpStats::HasFeatPrereq(CSWFeat* pFeat,
                                    CExoArrayList<unsigned short>* pList)
 {
     unsigned short nFeat = pFeat->m_nPrereqFeat1;
     if (nFeat != CSWFeat::FEAT_INVALID && FeatAcquired(nFeat, pList) == 0)
     {
-        return 0;
+        return FALSE;
     }
     nFeat = pFeat->m_nPrereqFeat2;
     if (nFeat != CSWFeat::FEAT_INVALID && FeatAcquired(nFeat, pList) == 0)
     {
-        return 0;
+        return FALSE;
     }
 
-    int bHasOrPrereq = 0;
-    int bOrPrereqAcquired = 0;
+    BOOL bHasOrPrereq = FALSE;
+    BOOL bOrPrereqAcquired = FALSE;
     int i = 0;
     do
     {
@@ -2176,19 +2176,19 @@ int CSWCLevelUpStats::HasFeatPrereq(CSWFeat* pFeat,
         nFeat = pFeat->GetOrPrereqFeat((unsigned char)i);
         if (nFeat != CSWFeat::FEAT_INVALID)
         {
-            bHasOrPrereq = 1;
+            bHasOrPrereq = TRUE;
             if (FeatAcquired(nFeat, pList) != 0)
             {
-                bOrPrereqAcquired = 1;
+                bOrPrereqAcquired = TRUE;
             }
         }
         i++;
-    } while (bOrPrereqAcquired == 0);
-    if (bHasOrPrereq != 0 && bOrPrereqAcquired == 0)
+    } while (bOrPrereqAcquired == FALSE);
+    if (bHasOrPrereq != FALSE && bOrPrereqAcquired == FALSE)
     {
-        return 0;
+        return FALSE;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x006FDC60 GOG 0x006FD850 Xbox 0x000CC7E0
 void CSWCLevelUpStats::AddGrantedFeats(CExoArrayList<unsigned long>* pList,
@@ -2379,44 +2379,44 @@ void CSWCLevelUpStats::ClearPackage()
     }
 }
 // PC 0x006FE5A0 GOG 0x006FE190 Xbox 0x000CD060
-int CSWCLevelUpStats::CanChooseSpell(unsigned long nSpell, unsigned char nMax,
+BOOL CSWCLevelUpStats::CanChooseSpell(unsigned long nSpell, unsigned char nMax,
                                    CExoArrayList<unsigned long>* pList)
 {
     unsigned char nClass = m_nClassCount - 1;
     CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpell);
     if (pSpell == NULL)
     {
-        return 0;
+        return FALSE;
     }
     else
     {
         if (pSpell->m_nUserType != CSWSpell::USER_TYPE_FORCE_POWER &&
             pSpell->m_nUserType != CSWSpell::USER_TYPE_LEVEL_UP_ALTERNATE)
         {
-            return 0;
+            return FALSE;
         }
         if (pSpell->GetSpellLevel(GetClass(nClass)) == CSWSpell::SPELL_LEVEL_INVALID)
         {
-            return 0;
+            return FALSE;
         }
         if (nMax == 0)
         {
-            return 0;
+            return FALSE;
         }
         if (HasSpell(0, nSpell))
         {
-            return 0;
+            return FALSE;
         }
         for (unsigned short j = 0; j < pList->num; j++)
         {
             if (nSpell == pList->element[j])
             {
-                return 0;
+                return FALSE;
             }
         }
         if (!HasSpellPrereq(pSpell, pList))
         {
-            return 0;
+            return FALSE;
         }
         return nMax - pList->num > 0;
     }
@@ -2485,16 +2485,16 @@ void CSWCCreatureStats::InitializeCombatInformation()
     }
 }
 // PC 0x006FD460 GOG 0x006FD050 Xbox 0x000CBF90
-int CSWCLevelUpStats::FeatAcquired(unsigned short nFeat,
+BOOL CSWCLevelUpStats::FeatAcquired(unsigned short nFeat,
                                     CExoArrayList<unsigned short>* pList)
 {
     if (nFeat == CSWFeat::FEAT_INVALID)
     {
-        return 0;
+        return FALSE;
     }
     if (CSWCCreatureStats::FeatAcquired(nFeat) != 0)
     {
-        return 1;
+        return TRUE;
     }
     if (pList != NULL)
     {
@@ -2502,14 +2502,14 @@ int CSWCLevelUpStats::FeatAcquired(unsigned short nFeat,
         {
             if (nFeat == pList->element[i])
             {
-                return 1;
+                return TRUE;
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006FD4C0 GOG 0x006FD0B0 Xbox 0x000CBFF0
-int CSWCCreatureStats::HasSpell(unsigned char nLevel, unsigned long nSpell)
+BOOL CSWCCreatureStats::HasSpell(unsigned char nLevel, unsigned long nSpell)
 {
     if (NWCCREATURESTATS_DEBUG)
     {
@@ -2523,23 +2523,23 @@ int CSWCCreatureStats::HasSpell(unsigned char nLevel, unsigned long nSpell)
         {
             if (pInfo->m_lstKnownSpells[nLevel].element[j] == nSpell)
             {
-                return 1;
+                return TRUE;
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006FD540 GOG 0x006FD130 Xbox 0x000CC060
-int CSWCCreatureStats::HasFeat(unsigned short nFeat)
+BOOL CSWCCreatureStats::HasFeat(unsigned short nFeat)
 {
     for (int i = 0; i < m_lstFeats.num; i++)
     {
         if (m_lstFeats[i] == nFeat)
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006FD580 GOG 0x006FD170 Xbox 0x000CC100
 void CSWCCreatureStats::UpdateAbilityModifiedSkillRanks()
@@ -2585,7 +2585,7 @@ unsigned char CSWCCreatureStats::CalculateCriticalHitRange()
 }
 // PC 0x006FF5F0 GOG 0x006FF1E0 Xbox 0x000CDFE0
 unsigned char CSWCLevelUpStats::AddDefaultPackageFeats(
-    int nClass, CExoArrayList<unsigned short>* pList, int bNormal, int bBonus)
+    int nClass, CExoArrayList<unsigned short>* pList, BOOL bNormal, BOOL bBonus)
 {
     unsigned char nNormal = 0;
     unsigned char nBonus = 0;
@@ -2620,7 +2620,7 @@ void CSWCCreatureStats::GetMenuInfo(
     CExoArrayList<CSWGuiInterfaceAction>& lstActions, unsigned long nType,
     unsigned long nForcePoints, int nExclusion, unsigned long nItemMask,
     float fDistance, int nRoomForceRating, int nForceBodyLevel, int nHitPoints,
-    int bForms, int nForm, int bBeastTarget, char nCharismaModifier)
+    BOOL bForms, int nForm, BOOL bBeastTarget, char nCharismaModifier)
 {
     if (g_pAppManager->m_pServerExoApp->GetModule()->GetArea()->GetPlayerRestrictMode() == 0)
     {
@@ -2648,22 +2648,22 @@ void CSWCCreatureStats::GetMenuInfo(
             CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpellId);
             if (pSpell != NULL)
             {
-                int bAvailable = 1;
+                BOOL bAvailable = TRUE;
                 if (pSpell->m_nExclusion & nExclusion)
                 {
-                    bAvailable = 0;
+                    bAvailable = FALSE;
                 }
                 if ((nSpellId == CSWSpell::FORCE_POWER_MIND_TRICK ||
                      nSpellId == CSWSpell::FORCE_POWER_CONFUSION) &&
                     bBeastTarget)
                 {
-                    bAvailable = 0;
+                    bAvailable = FALSE;
                 }
                 else if ((nSpellId == CSWSpell::FORCE_POWER_BEAST_TRICK ||
                           nSpellId == CSWSpell::FORCE_POWER_BEAST_CONFUSION) &&
                          !bBeastTarget)
                 {
-                    bAvailable = 0;
+                    bAvailable = FALSE;
                 }
                 char nActive;
                 if (nSpellId == CSWSpell::FORCE_POWER_CONFUSION)
@@ -2672,7 +2672,7 @@ void CSWCCreatureStats::GetMenuInfo(
                         "000_Human_Conf_Active", nActive);
                     if (nActive > 0)
                     {
-                        bAvailable = 0;
+                        bAvailable = FALSE;
                     }
                 }
                 else if (nSpellId == CSWSpell::FORCE_POWER_BEAST_CONFUSION)
@@ -2681,7 +2681,7 @@ void CSWCCreatureStats::GetMenuInfo(
                         "000_Beast_Conf_Active", nActive);
                     if (nActive > 0)
                     {
-                        bAvailable = 0;
+                        bAvailable = FALSE;
                     }
                 }
                 else if (nSpellId == CSWSpell::FORCE_POWER_DROID_CONFUSION)
@@ -2690,7 +2690,7 @@ void CSWCCreatureStats::GetMenuInfo(
                         "000_Droid_Conf_Active", nActive);
                     if (nActive > 0)
                     {
-                        bAvailable = 0;
+                        bAvailable = FALSE;
                     }
                 }
                 else if (nSpellId >= CSWSpell::FORCE_POWER_CRUSH_OPPOSITION_I &&
@@ -2698,7 +2698,7 @@ void CSWCCreatureStats::GetMenuInfo(
                 {
                     if (nAlignment > 40)
                     {
-                        bAvailable = 0;
+                        bAvailable = FALSE;
                     }
                 }
                 else if (nSpellId >= CSWSpell::FORCE_POWER_INSPIRE_FOLLOWERS_I &&
@@ -2706,7 +2706,7 @@ void CSWCCreatureStats::GetMenuInfo(
                 {
                     if (nAlignment < 60)
                     {
-                        bAvailable = 0;
+                        bAvailable = FALSE;
                     }
                 }
                 if (bForms)
@@ -2714,7 +2714,7 @@ void CSWCCreatureStats::GetMenuInfo(
                     if (nSpellId < CSWSpell::FORM_SABER_I_SHII_CHO ||
                         nSpellId > CSWSpell::FORM_FORCE_IV_MASTERY)
                     {
-                        bAvailable = 0;
+                        bAvailable = FALSE;
                     }
                 }
                 else
@@ -2722,7 +2722,7 @@ void CSWCCreatureStats::GetMenuInfo(
                     if (nSpellId >= CSWSpell::FORM_SABER_I_SHII_CHO &&
                         nSpellId <= CSWSpell::FORM_FORCE_IV_MASTERY)
                     {
-                        bAvailable = 0;
+                        bAvailable = FALSE;
                     }
                 }
                 if (bAvailable)
@@ -2734,12 +2734,12 @@ void CSWCCreatureStats::GetMenuInfo(
                         short nSlot = pSpell->GetSlot(j);
                         if (pSpell->GetSubRadialSpell(j) / 1000 == nType)
                         {
-                            int bInserted = 0;
+                            BOOL bInserted = FALSE;
                             for (int k = 0; k < lstSpells.num && !bInserted; k++)
                             {
                                 if (nSlot == 17 && lstSlots[k] == 16)
                                 {
-                                    bInserted = 1;
+                                    bInserted = TRUE;
                                     lstPriorities[k] = nPriority;
                                     lstSpells[k] = pSpell;
                                     lstSpellIds[k] = nSpellId;
@@ -2747,7 +2747,7 @@ void CSWCCreatureStats::GetMenuInfo(
                                 }
                                 else if (nSlot == 21 && lstSlots[k] == 20)
                                 {
-                                    bInserted = 1;
+                                    bInserted = TRUE;
                                     lstPriorities[k] = nPriority;
                                     lstSpells[k] = pSpell;
                                     lstSpellIds[k] = nSpellId;
@@ -2755,7 +2755,7 @@ void CSWCCreatureStats::GetMenuInfo(
                                 }
                                 else if (lstSlots[k] == nSlot)
                                 {
-                                    bInserted = 1;
+                                    bInserted = TRUE;
                                     if (lstPriorities[k] < nPriority)
                                     {
                                         lstPriorities[k] = nPriority;
@@ -2766,7 +2766,7 @@ void CSWCCreatureStats::GetMenuInfo(
                                 }
                                 if (lstSlots[k] > nSlot)
                                 {
-                                    bInserted = 1;
+                                    bInserted = TRUE;
                                     lstPriorities.Insert(nPriority, k);
                                     lstSlots.Insert(nSlot, k);
                                     lstSpells.Insert(pSpell, k);
@@ -2790,7 +2790,7 @@ void CSWCCreatureStats::GetMenuInfo(
         for (int iSpell = 0; iSpell < lstSpells.num; nAction++, iSpell++)
         {
             CSWSpell* pSpell = lstSpells[iSpell];
-            int bEnabled = 1;
+            BOOL bEnabled = TRUE;
             lstActions.SetSize(nAction + 1);
             lstActions[nAction].m_sName =
                 g_pAppManager->GetClientExoApp()->GetGUIString(pSpell->GetNameStrRef());
@@ -2818,35 +2818,35 @@ void CSWCCreatureStats::GetMenuInfo(
                 int nHitPointCost = nCost * nPercent / 100;
                 if (nCost - nHitPointCost > nForcePoints)
                 {
-                    bEnabled = 0;
+                    bEnabled = FALSE;
                     lstActions[nAction].m_nDisabledReason = CSWGuiInterfaceAction::DISABLED_REASON_FORCE_POINTS;
                 }
                 else if (nHitPoints - nHitPointCost < 1)
                 {
-                    bEnabled = 0;
+                    bEnabled = FALSE;
                     lstActions[nAction].m_nDisabledReason = CSWGuiInterfaceAction::DISABLED_REASON_HIT_POINTS;
                 }
             }
             else if (pSpell->GetAdjustedForcePoints(nAlignment, 1, nRoomForceRating, nForm,
                                                     nCharismaModifier) > nForcePoints)
             {
-                bEnabled = 0;
+                bEnabled = FALSE;
                 lstActions[nAction].m_nDisabledReason = CSWGuiInterfaceAction::DISABLED_REASON_FORCE_POINTS;
             }
             float fRange = GetMinSpellRange(pSpell->m_sRange);
             if (fRange * fRange >= fDistance)
             {
-                bEnabled = 0;
+                bEnabled = FALSE;
                 lstActions[nAction].m_nDisabledReason = CSWGuiInterfaceAction::DISABLED_REASON_RANGE;
             }
             if (nItemMask & pSpell->m_nForbidItemMask)
             {
-                bEnabled = 0;
+                bEnabled = FALSE;
                 lstActions[nAction].m_nDisabledReason = CSWGuiInterfaceAction::DISABLED_REASON_FORBIDDEN_ITEM;
             }
             else if (bEnabled && (nItemMask & pSpell->m_nRequireItemMask) != pSpell->m_nRequireItemMask)
             {
-                bEnabled = 0;
+                bEnabled = FALSE;
                 lstActions[nAction].m_nDisabledReason = CSWGuiInterfaceAction::DISABLED_REASON_REQUIRED_ITEM;
             }
             lstActions[nAction].m_bEnabled = bEnabled;

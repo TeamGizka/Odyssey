@@ -244,7 +244,7 @@ void CSWGuiClassSelection::Draw(float fElapsed)
 
     for (int i = 0; i < 6; i++)
     {
-        if (g_bDo3DGUIs != 0 && m_bNeedsDraw)
+        if (g_bDo3DGUIs != FALSE && m_bNeedsDraw)
         {
             CAurScene* pScene = m_aCharacters[i].m_viewModel.m_cScene.m_pScene;
             if (m_aCharacters[i].m_pCreature->GetAnimationBase()
@@ -493,7 +493,7 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
 
         CAurScene* pScene = pView->m_cScene.m_pScene;
         CAurCamera* pCamera = pView->m_cScene.m_pCamera;
-        if (g_bDo3DGUIs != 0)
+        if (g_bDo3DGUIs != FALSE)
         {
             pScene->SpawnRoom("gui3D_room", vOrigin, qOrientation);
             CAurObject* pLight;
@@ -564,7 +564,7 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
         cAppearance.m_nAppearance = nAppearance;
         cAppearance.m_bUseBodyVariation = 1;
         cAppearance.m_nBodyVariation = 2;
-        if (g_bDo3DGUIs != 0)
+        if (g_bDo3DGUIs != FALSE)
         {
             pCreature->SetAppearance(&cAppearance,
                 CSWCCreature::APPEARANCE_PART_BODY | CSWCCreature::APPEARANCE_PART_HEAD, 1);

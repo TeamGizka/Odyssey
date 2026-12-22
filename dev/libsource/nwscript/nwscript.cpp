@@ -34,17 +34,17 @@ void CVirtualMachine::SetScriptParams(int nParam1, int nParam2, int nParam3,
     m_sScriptStringParameter[0] = sParam;
 }
 // PC 0x0061CC00 GOG 0x0061CBE0 Xbox 0x0016A7C0
-int CVirtualMachine::RunScript(CExoString* psScript, unsigned long nObjectId, int nInstructionLimit)
+BOOL CVirtualMachine::RunScript(CExoString* psScript, unsigned long nObjectId, int nInstructionLimit)
 {
     return m_pVirtualMachineInternal->RunScript(psScript, nObjectId, nInstructionLimit);
 }
 // PC 0x0061CC10 GOG 0x0061CBF0 Xbox 0x0016A7D0
-int CVirtualMachine::RunScriptSituation(void* pScript, unsigned long nObjectId, int bOneInstruction)
+BOOL CVirtualMachine::RunScriptSituation(void* pScript, unsigned long nObjectId, BOOL bOneInstruction)
 {
     return m_pVirtualMachineInternal->RunScriptSituation((CVirtualMachineScript*)pScript, nObjectId, bOneInstruction);
 }
 // PC 0x0061CC20 GOG 0x0061CC00 Xbox 0x0016A7E0
-int CVirtualMachine::GetRunScriptReturnValue(int* pnType, void** ppValue)
+BOOL CVirtualMachine::GetRunScriptReturnValue(int* pnType, void** ppValue)
 {
     return m_pVirtualMachineInternal->GetRunScriptReturnValue(pnType, ppValue);
 }
@@ -54,62 +54,62 @@ void CVirtualMachine::SetCommandImplementer(CVirtualMachineCmdImplementer* pImpl
     m_pVirtualMachineInternal->SetCommandImplementer(pImplementer);
 }
 // PC 0x0061CC40 GOG 0x0061CC20 Xbox 0x0016A800
-int CVirtualMachine::StackPopInteger(int* pnValue)
+BOOL CVirtualMachine::StackPopInteger(int* pnValue)
 {
     return m_pVirtualMachineInternal->StackPopInteger(pnValue);
 }
 // PC 0x0061CC50 GOG 0x0061CC30 Xbox 0x0016A810
-int CVirtualMachine::StackPushInteger(int nValue)
+BOOL CVirtualMachine::StackPushInteger(int nValue)
 {
     return m_pVirtualMachineInternal->StackPushInteger(nValue);
 }
 // PC 0x0061CC60 GOG 0x0061CC40 Xbox 0x0016A820
-int CVirtualMachine::StackPopFloat(float* pfValue)
+BOOL CVirtualMachine::StackPopFloat(float* pfValue)
 {
     return m_pVirtualMachineInternal->StackPopFloat(pfValue);
 }
 // PC 0x0061CC70 GOG 0x0061CC50 Xbox 0x0016A830
-int CVirtualMachine::StackPushFloat(float fValue)
+BOOL CVirtualMachine::StackPushFloat(float fValue)
 {
     return m_pVirtualMachineInternal->StackPushFloat(fValue);
 }
 // PC 0x0061CC80 GOG 0x0061CC60 Xbox 0x0016A840
-int CVirtualMachine::StackPopVector(Vector* pvValue)
+BOOL CVirtualMachine::StackPopVector(Vector* pvValue)
 {
     return m_pVirtualMachineInternal->StackPopVector(pvValue);
 }
 // PC 0x0061CC90 GOG 0x0061CC70 Xbox 0x0016A850
-int CVirtualMachine::StackPushVector(Vector vValue)
+BOOL CVirtualMachine::StackPushVector(Vector vValue)
 {
     return m_pVirtualMachineInternal->StackPushVector(vValue);
 }
 // PC 0x0061CCC0 GOG 0x0061CCA0 Xbox 0x0016A880
-int CVirtualMachine::StackPopString(CExoString* psValue)
+BOOL CVirtualMachine::StackPopString(CExoString* psValue)
 {
     return m_pVirtualMachineInternal->StackPopString(psValue);
 }
 // PC 0x0061CCD0 GOG 0x0061CCB0 Xbox 0x0016A890
-int CVirtualMachine::StackPushString(const CExoString& sValue)
+BOOL CVirtualMachine::StackPushString(const CExoString& sValue)
 {
     return m_pVirtualMachineInternal->StackPushString(sValue);
 }
 // PC 0x0061CCE0 GOG 0x0061CCC0 Xbox 0x0016A8A0
-int CVirtualMachine::StackPopEngineStructure(int nType, void** ppValue)
+BOOL CVirtualMachine::StackPopEngineStructure(int nType, void** ppValue)
 {
     return m_pVirtualMachineInternal->StackPopEngineStructure(nType, ppValue);
 }
 // PC 0x0061CCF0 GOG 0x0061CCD0 Xbox 0x0016A8B0
-int CVirtualMachine::StackPushEngineStructure(int nType, void* pValue)
+BOOL CVirtualMachine::StackPushEngineStructure(int nType, void* pValue)
 {
     return m_pVirtualMachineInternal->StackPushEngineStructure(nType, pValue);
 }
 // PC 0x0061CD00 GOG 0x0061CCE0 Xbox 0x0016A8C0
-int CVirtualMachine::StackPopObject(unsigned long* pnValue)
+BOOL CVirtualMachine::StackPopObject(unsigned long* pnValue)
 {
     return m_pVirtualMachineInternal->StackPopObject(pnValue);
 }
 // PC 0x0061CD10 GOG 0x0061CCF0 Xbox 0x0016A8D0
-int CVirtualMachine::StackPushObject(unsigned long nValue)
+BOOL CVirtualMachine::StackPushObject(unsigned long nValue)
 {
     return m_pVirtualMachineInternal->StackPushObject(nValue);
 }
@@ -119,12 +119,12 @@ int CVirtualMachine::StackPopCommand(void** ppCommand)
     return m_pVirtualMachineInternal->StackPopCommand((CVirtualMachineScript**)ppCommand);
 }
 // PC 0x0061CD30 GOG 0x0061CD10 Xbox 0x0016A8F0
-int CVirtualMachine::SaveScriptSituation(void* pScript, CResGFF* pGFF, CResStruct* pStruct)
+BOOL CVirtualMachine::SaveScriptSituation(void* pScript, CResGFF* pGFF, CResStruct* pStruct)
 {
     return m_pVirtualMachineInternal->SaveScriptSituation((CVirtualMachineScript*)pScript, pGFF, pStruct);
 }
 // PC 0x0061CD40 GOG 0x0061CD20 Xbox 0x0016A900
-int CVirtualMachine::LoadScriptSituation(void** ppScript, CResGFF* pGFF, CResStruct* pStruct)
+BOOL CVirtualMachine::LoadScriptSituation(void** ppScript, CResGFF* pGFF, CResStruct* pStruct)
 {
     return m_pVirtualMachineInternal->LoadScriptSituation((CVirtualMachineScript**)ppScript, pGFF, pStruct);
 }
@@ -167,13 +167,13 @@ void CScriptCompiler::SetOutputAlias(const CExoString& sAlias)
 }
 
 // Dead code: not in the PC executable
-void CScriptCompiler::SetOptimizeBinaryCodeLength(int bValue)
+void CScriptCompiler::SetOptimizeBinaryCodeLength(BOOL bValue)
 {
     m_pScriptCompilerInternal->SetOptimizeBinaryCodeLength(bValue);
 }
 
 // Dead code: not in the PC executable
-void CScriptCompiler::SetCompileConditionalFile(int bValue)
+void CScriptCompiler::SetCompileConditionalFile(BOOL bValue)
 {
     m_pScriptCompilerInternal->SetCompileConditionalFile(bValue);
 }

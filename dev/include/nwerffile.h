@@ -31,10 +31,10 @@ public:
         m_nLanguageId = 0;
         m_nLength = 0;
     }
-    int Reset();
+    BOOL Reset();
 
-    int Read(CExoFile& file);
-    int Write(CExoFile& file);
+    BOOL Read(CExoFile& file);
+    BOOL Write(CExoFile& file);
     CExoString GetText();
     int SetText(CExoString& sText);
 
@@ -55,10 +55,10 @@ public:
     }
 
     ~CERFKey();
-    int Reset();
+    BOOL Reset();
 
-    int Read(CExoFile& file);
-    int Write(CExoFile& file);
+    BOOL Read(CExoFile& file);
+    BOOL Write(CExoFile& file);
 
     void SetName(CExoString& sName);
 
@@ -79,11 +79,11 @@ public:
     }
 
     ~CERFRes();
-    int Reset();
+    BOOL Reset();
 
-    int Read(CExoFile& file);
+    BOOL Read(CExoFile& file);
     int CopyToFile(CExoFile* pIn, CExoFile* pOut, void* pBuffer);
-    int Write(CExoFile& file, unsigned long nTableOffset);
+    BOOL Write(CExoFile& file, unsigned long nTableOffset);
 
     unsigned long m_nOffset;
     unsigned long m_nSize;
@@ -97,42 +97,42 @@ public:
     ~CERFFile();
 
     void SetVersion(char* sVersion);
-    int AddResource(CExoString& sFileName);
-    int AddResource(char* sResRef, unsigned short nResType, CRes* pRes);
-    int RemoveResource(CExoString& sResRef, unsigned short nResType);
-    int RemoveResource(CERFRes* pRes);
-    int AddString(CERFString* pString);
+    BOOL AddResource(CExoString& sFileName);
+    BOOL AddResource(char* sResRef, unsigned short nResType, CRes* pRes);
+    BOOL RemoveResource(CExoString& sResRef, unsigned short nResType);
+    BOOL RemoveResource(CERFRes* pRes);
+    BOOL AddString(CERFString* pString);
 #ifdef _XBOX
-    int Read(const CExoString& sFileName, void* pSignature = NULL);
+    BOOL Read(const CExoString& sFileName, void* pSignature = NULL);
 #else
-    int Read(const CExoString& sFileName);
+    BOOL Read(const CExoString& sFileName);
 #endif
-    int Create(CExoString& sFileName);
-    int WriteHeader();
-    int Finish();
-    int Write(CExoString& sFileName);
+    BOOL Create(CExoString& sFileName);
+    BOOL WriteHeader();
+    BOOL Finish();
+    BOOL Write(CExoString& sFileName);
     void RecalculateOffsets();
-    int ReadModuleDescription(const CExoString& sFileName, unsigned short nLanguage,
-                              unsigned long* pnStrRef, CExoString* psDescription);
+    BOOL ReadModuleDescription(const CExoString& sFileName, unsigned short nLanguage,
+                               unsigned long* pnStrRef, CExoString* psDescription);
 #ifdef _XBOX
     int ReadHeaderVariance(const CExoString& sFileName,
                            void* pSignature = NULL);
 #else
     int ReadHeaderVariance(const CExoString& sFileName);
 #endif
-    int WriteStringTable();
+    BOOL WriteStringTable();
     void ExportFilesFromERF(const CExoString& sFileName,
                            const CExoString& sDirectory, void* hSignature,
                            int (*pfnProgress)(int, int, int, int), int nBase,
                            int nRange);
-    int SetNumEntries(unsigned long nEntries);
-    int WriteResource(const CExoString& sFileName, void* hSignature);
-    int WriteResource(char* sResRef, unsigned short nResType, CRes* pRes,
-                      int bIsGFF, void* hSignature);
+    BOOL SetNumEntries(unsigned long nEntries);
+    BOOL WriteResource(const CExoString& sFileName, void* hSignature);
+    BOOL WriteResource(char* sResRef, unsigned short nResType, CRes* pRes,
+                       BOOL bIsGFF, void* hSignature);
     void ImportFiles(const CExoString& sDirectory, void* hSignature,
                      int (*pfnProgress)(int, int, int, int), int nBase,
                      int nRange);
-    int Reset();
+    BOOL Reset();
 
     char m_sFileType[4];
     char m_sVersion[4];

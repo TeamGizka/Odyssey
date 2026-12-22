@@ -44,10 +44,10 @@ enum UpgradeItemType
     UPGRADE_ITEM_ARMOR_2 = 9
 };
 
-inline void CSWSItem::SetStolen(int bStolen) { m_bStolen = bStolen; }
-inline void CSWSItem::SetPickpocketable(int bPickpocketable) { m_bPickpocketable = bPickpocketable; }
-inline void CSWSItem::SetNonEquippable(int bNonEquippable) { m_bNonEquippable = bNonEquippable; }
-inline void CSWSItem::SetNewItem(int bNewItem) { m_bNewItem = bNewItem; }
+inline void CSWSItem::SetStolen(BOOL bStolen) { m_bStolen = bStolen; }
+inline void CSWSItem::SetPickpocketable(BOOL bPickpocketable) { m_bPickpocketable = bPickpocketable; }
+inline void CSWSItem::SetNonEquippable(BOOL bNonEquippable) { m_bNonEquippable = bNonEquippable; }
+inline void CSWSItem::SetNewItem(BOOL bNewItem) { m_bNewItem = bNewItem; }
 inline int CSWSItem::GetUpgrades() { return m_nUpgrades; }
 inline char CSWSItem::GetModelVariation() { return m_nModelVariation; }
 
@@ -87,17 +87,17 @@ CSWSItem::CSWSItem(unsigned long oidItem)
     m_nUpgrades = 0;
     m_nBodyVariation = 0;
     m_nTextureVar = 0;
-    m_bDoorCutting = 0;
-    m_bDoorSabering = 0;
+    m_bDoorCutting = FALSE;
+    m_bDoorSabering = FALSE;
     m_nUpgradeLevel = 0;
-    m_bSniperBonus = 0;
-    m_bRapidShotBonus = 0;
+    m_bSniperBonus = FALSE;
+    m_bRapidShotBonus = FALSE;
     m_nMaxDexBonus = 0;
     memset(m_anUpgradeSlot, 0, sizeof(m_anUpgradeSlot));
 }
 // PC 0x0055B890 GOG 0x0055B9B0 Xbox 0x001EC1F0
-void CSWSItem::SetPossessor(unsigned long oidPossessor, int bRunScripts,
-                          int bDisplayFeedback, unsigned long oidOldPossessor)
+void CSWSItem::SetPossessor(unsigned long oidPossessor, BOOL bRunScripts,
+                          BOOL bDisplayFeedback, unsigned long oidOldPossessor)
 {
     unsigned long oidNewCreature = CGameObjectArray::INVALIDOBJID;
     unsigned long oidOldCreature = CGameObjectArray::INVALIDOBJID;
@@ -116,11 +116,11 @@ void CSWSItem::SetPossessor(unsigned long oidPossessor, int bRunScripts,
         return;
     }
 
-    int bDifferentOldPossessor = 0;
+    BOOL bDifferentOldPossessor = FALSE;
     if (oidOldPossessor != CGameObjectArray::INVALIDOBJID)
     {
         if (m_oidPossessor != oidOldPossessor)
-            bDifferentOldPossessor = 1;
+            bDifferentOldPossessor = TRUE;
         m_oidPossessor = oidOldPossessor;
     }
 
@@ -171,7 +171,7 @@ void CSWSItem::SetPossessor(unsigned long oidPossessor, int bRunScripts,
     {
         if (oidOldCreature != CGameObjectArray::INVALIDOBJID)
         {
-            if (bRunScripts == 1)
+            if (bRunScripts == TRUE)
             {
                 CScriptEvent* pEvent = new CScriptEvent;
                 pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_LOSE_ITEM;
@@ -181,7 +181,7 @@ void CSWSItem::SetPossessor(unsigned long oidPossessor, int bRunScripts,
             }
             CSWSCreature* pCreature =
                 g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidOldCreature);
-            if (pCreature != NULL && bDisplayFeedback == 1)
+            if (pCreature != NULL && bDisplayFeedback == TRUE)
             {
                 CSWCCMessageData* pData = new CSWCCMessageData;
                 pData->SetObjectID(0, GetId());
@@ -203,7 +203,7 @@ void CSWSItem::SetPossessor(unsigned long oidPossessor, int bRunScripts,
                 SetDropable(1);
                 m_bPickpocketable = 1;
             }
-            if (bDisplayFeedback == 1)
+            if (bDisplayFeedback == TRUE)
             {
                 CSWSCreature* pCreature =
                     g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidNewCreature);
@@ -217,7 +217,7 @@ void CSWSItem::SetPossessor(unsigned long oidPossessor, int bRunScripts,
             }
         }
     }
-    if (oidNewCreature != CGameObjectArray::INVALIDOBJID && bRunScripts == 1)
+    if (oidNewCreature != CGameObjectArray::INVALIDOBJID && bRunScripts == TRUE)
     {
         CScriptEvent* pEvent = new CScriptEvent;
         pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_ACQUIRE_ITEM;
@@ -230,14 +230,14 @@ void CSWSItem::SetPossessor(unsigned long oidPossessor, int bRunScripts,
     {
         CSWSPlaceable* pPlaceable =
             g_pAppManager->GetServerExoApp()->GetPlaceableByGameObjectID(oidOldPlaceable);
-        if (pPlaceable != NULL && pPlaceable->m_bDieWhenEmpty == 0)
+        if (pPlaceable != NULL && pPlaceable->m_bDieWhenEmpty == FALSE)
         {
             unsigned long oidDisturber = CGameObjectArray::INVALIDOBJID;
             if (oidNewCreature != CGameObjectArray::INVALIDOBJID)
                 oidDisturber = oidNewCreature;
             else if (oidNewPlaceable != CGameObjectArray::INVALIDOBJID)
                 oidDisturber = oidNewPlaceable;
-            if (oidDisturber != CGameObjectArray::INVALIDOBJID && bRunScripts == 1)
+            if (oidDisturber != CGameObjectArray::INVALIDOBJID && bRunScripts == TRUE)
             {
                 CScriptEvent* pEvent = new CScriptEvent;
                 pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_INVENTORY_DISTURBED;
@@ -252,14 +252,14 @@ void CSWSItem::SetPossessor(unsigned long oidPossessor, int bRunScripts,
     {
         CSWSPlaceable* pPlaceable =
             g_pAppManager->GetServerExoApp()->GetPlaceableByGameObjectID(oidNewPlaceable);
-        if (pPlaceable != NULL && pPlaceable->m_bDieWhenEmpty == 0)
+        if (pPlaceable != NULL && pPlaceable->m_bDieWhenEmpty == FALSE)
         {
             unsigned long oidDisturber = CGameObjectArray::INVALIDOBJID;
             if (oidOldCreature != CGameObjectArray::INVALIDOBJID)
                 oidDisturber = oidOldCreature;
             else if (oidOldPlaceable != CGameObjectArray::INVALIDOBJID)
                 oidDisturber = oidOldPlaceable;
-            if (oidDisturber != CGameObjectArray::INVALIDOBJID && bRunScripts == 1)
+            if (oidDisturber != CGameObjectArray::INVALIDOBJID && bRunScripts == TRUE)
             {
                 CScriptEvent* pEvent = new CScriptEvent;
                 pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_INVENTORY_DISTURBED;
@@ -296,7 +296,7 @@ void CSWSItem::SetNumActiveProperties(int nNumProperties)
         m_pActiveProperties = NULL;
 }
 // PC 0x0055BF80 GOG 0x0055C0A0 Xbox 0x001EC810
-int CSWSItem::ActiveProperty(unsigned short nPropertyType)
+BOOL CSWSItem::ActiveProperty(unsigned short nPropertyType)
 {
     switch ((unsigned short)nPropertyType)
     {
@@ -304,10 +304,10 @@ int CSWSItem::ActiveProperty(unsigned short nPropertyType)
     case 37:
     case 46:
     case 53:
-        return 1;
+        return TRUE;
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x0055BFE0 GOG 0x0055C100 Xbox 0x001EC870
 void CSWSItem::SetNumPassiveProperties(int nNumProperties)
@@ -341,9 +341,9 @@ CSWItemProperty* CSWSItem::GetPassiveProperty(int nIndex)
     return &m_pPassiveProperties[nIndex];
 }
 // PC 0x0055C0A0 GOG 0x0055C1C0 Xbox 0x001EC930
-int CSWSItem::GetPropertyByType(CSWItemProperty** ppProperty,
-                                unsigned short nPropertyType,
-                                unsigned short nSubtype)
+BOOL CSWSItem::GetPropertyByType(CSWItemProperty** ppProperty,
+                                 unsigned short nPropertyType,
+                                 unsigned short nSubtype)
 {
     int nActiveProperties;
     int nProperty;
@@ -363,13 +363,13 @@ int CSWSItem::GetPropertyByType(CSWItemProperty** ppProperty,
                 if (GetActiveProperty(nProperty)->m_nSubtype == nSubtype)
                 {
                     *ppProperty = GetActiveProperty(nProperty);
-                    return 1;
+                    return TRUE;
                 }
             }
             else
             {
                 *ppProperty = GetActiveProperty(nProperty);
-                return 1;
+                return TRUE;
             }
         }
         nActiveProperties = m_nActiveProperties;
@@ -388,23 +388,23 @@ int CSWSItem::GetPropertyByType(CSWItemProperty** ppProperty,
                 if (GetPassiveProperty(nProperty)->m_nSubtype == nSubtype)
                 {
                     *ppProperty = GetPassiveProperty(nProperty);
-                    return 1;
+                    return TRUE;
                 }
             }
             else
             {
                 *ppProperty = GetPassiveProperty(nProperty);
-                return 1;
+                return TRUE;
             }
         }
         nPassiveProperties = m_nPassiveProperties;
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x0055C290 GOG 0x0055C3B0 Xbox 0x001ECB20
 void CSWSItem::ApplyItemProperties(CSWSCreature* pCreature,
-                                   unsigned long nSlot, int bLoading)
+                                   unsigned long nSlot, BOOL bLoading)
 {
     CServerAIMaster* pServerAIMaster;
     int nPassiveProperties;
@@ -470,7 +470,7 @@ int CSWSItem::ComputeArmorClass()
     return GetBaseItem()->m_nBaseAC;
 }
 // PC 0x0055C3D0 GOG 0x0055C4F0 Xbox 0x001ECC60
-int CSWSItem::CompareItem(CSWSItem* pItem)
+BOOL CSWSItem::CompareItem(CSWSItem* pItem)
 {
     int nActiveProperty;
     int nPassiveProperty;
@@ -489,7 +489,7 @@ int CSWSItem::CompareItem(CSWSItem* pItem)
         m_nTextureVar != pItem->m_nTextureVar || m_sTag != pItem->m_sTag ||
         m_sLocalizedName != pItem->m_sLocalizedName)
     {
-        return 0;
+        return FALSE;
     }
 
     for (nActiveProperty = 0; nActiveProperty < m_nActiveProperties;
@@ -506,7 +506,7 @@ int CSWSItem::CompareItem(CSWSItem* pItem)
             pThisProperty->m_nUsesPerDay != pOtherProperty->m_nUsesPerDay ||
             pThisProperty->m_nUpgradeType != pOtherProperty->m_nUpgradeType)
         {
-            return 0;
+            return FALSE;
         }
     }
 
@@ -524,7 +524,7 @@ int CSWSItem::CompareItem(CSWSItem* pItem)
             pThisProperty->m_nUsesPerDay != pOtherProperty->m_nUsesPerDay ||
             pThisProperty->m_nUpgradeType != pOtherProperty->m_nUpgradeType)
         {
-            return 0;
+            return FALSE;
         }
     }
 
@@ -543,14 +543,14 @@ int CSWSItem::CompareItem(CSWSItem* pItem)
             pThisProperty->m_nUsesPerDay != pOtherProperty->m_nUsesPerDay ||
             pThisProperty->m_nUpgradeType != pOtherProperty->m_nUpgradeType)
         {
-            return 0;
+            return FALSE;
         }
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0055C670 GOG 0x0055C790 Xbox 0x001ECF00
-int CSWSItem::MergeItem(CSWSItem* pItem)
+BOOL CSWSItem::MergeItem(CSWSItem* pItem)
 {
     if (CompareItem(pItem))
     {
@@ -561,19 +561,19 @@ int CSWSItem::MergeItem(CSWSItem* pItem)
             int nOldStackSize = m_nStackSize;
             m_nStackSize = pBaseItem->GetMaxStackSize();
             pItem->m_nStackSize += nOldStackSize - pBaseItem->GetMaxStackSize();
-            return 0;
+            return FALSE;
         }
 
         m_nStackSize += pItem->m_nStackSize;
-        return 1;
+        return TRUE;
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x0055C6E0 GOG 0x0055C800 Xbox 0x001ECF80
 int CSWSItem::GetCost()
 {
-    if (m_bPlotObject == 1)
+    if (m_bPlotObject == TRUE)
     {
         return 0;
     }
@@ -632,7 +632,7 @@ unsigned char CSWSItem::GetMinEquipLevel()
     return nRequiredLevel;
 }
 // PC 0x0055C850 GOG 0x0055C970 Xbox 0x001ED0D0
-void CSWSItem::SetIdentified(int bIdentified)
+void CSWSItem::SetIdentified(BOOL bIdentified)
 {
     m_bIdentified = bIdentified;
 }
@@ -696,7 +696,7 @@ void CSWSItem::AddCNPCRequirements(CExoString& sString)
 void CSWSItem::AddRangeProperties(CExoString& sString)
 {
     CExoString sRange;
-    int bRanged = GetBaseItem()->m_nRangedWeapon > 0;
+    BOOL bRanged = GetBaseItem()->m_nRangedWeapon > 0;
     if (bRanged > 0)
     {
 #ifdef _XBOX
@@ -865,7 +865,7 @@ void CSWSItem::GetPropertyStrings(unsigned short nPropertyType,
                                  unsigned char nParam1Value,
                                  CExoString& sProperty, CExoString& sSubtype,
                                  CExoString& sCost, CExoString& sParam1,
-                                 int bPropertiesOnly)
+                                 BOOL bPropertiesOnly)
 {
     int nName = -1;
     bool bFailed;
@@ -1100,7 +1100,7 @@ void CSWSItem::GetPropertyChanceDurationDC(unsigned short nCostValue,  // PC 0x0
 }
 
 // PC 0x0055DF00 GOG 0x0055E020 Xbox 0x001EE230
-void CSWSItem::PowerItem(int bPower, int bAnimate, int bSilent)
+void CSWSItem::PowerItem(BOOL bPower, BOOL bAnimate, BOOL bSilent)
 {
     CSWCItem* pClientItem = GetClientItem();
     if (pClientItem != NULL)
@@ -1109,9 +1109,9 @@ void CSWSItem::PowerItem(int bPower, int bAnimate, int bSilent)
     }
 }
 // PC 0x0055DF40 GOG 0x0055E060 Xbox 0x001EE270
-int CSWSItem::GetExistsHigherValuedProperty(unsigned short nPropertyType,
-                                            unsigned short nSubtype,
-                                            unsigned short nCostValue)
+BOOL CSWSItem::GetExistsHigherValuedProperty(unsigned short nPropertyType,
+                                             unsigned short nSubtype,
+                                             unsigned short nCostValue)
 {
     int nPassiveProperties;
     int nProperty;
@@ -1128,11 +1128,11 @@ int CSWSItem::GetExistsHigherValuedProperty(unsigned short nPropertyType,
             pItemProperty->m_nSubtype == nSubtype &&
             pItemProperty->m_nCostValue > nCostValue)
         {
-            return 1;
+            return TRUE;
         }
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x0055DFC0 GOG 0x0055E0E0 Xbox 0x001EE2F0
 int CSWSItem::IsLightsaber()
@@ -1203,16 +1203,16 @@ void CSWSItem::RemoveUpgrade(CSWSItem* pUpgrade, unsigned long nSlot)
     int nNextProperty = 0;
     for (int nProperty = 0; nProperty < nOldProperties; nProperty++)
     {
-        int bUpgrade = 0;
+        BOOL bUpgrade = FALSE;
         CSWItemProperty* pProperty = &m_pPassiveProperties[nProperty];
         for (int nUpgrade = 0; nUpgrade < nUpgradeProperties; nUpgrade++)
         {
             if (pProperty->m_nPropUpgrade == nSlot + 1)
             {
-                bUpgrade = 1;
+                bUpgrade = TRUE;
             }
         }
-        if (bUpgrade == 0)
+        if (bUpgrade == FALSE)
         {
             memcpy(&pNewProperties[nNextProperty], pProperty, sizeof(CSWItemProperty));
             nNextProperty++;
@@ -1309,7 +1309,7 @@ CExoString CSWSItem::GetPropertiesOnlyDescription()
 }
 // PC 0x0055E950 GOG 0x0055EAC0 Xbox 0x001EEAA0
 int CSWSItem::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                        int bLoadingGame)
+                        BOOL bLoadingGame)
 {
     if (NWSITEM_DEBUG)
     {
@@ -1330,7 +1330,7 @@ int CSWSItem::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
     return result;
 }
 // PC 0x0055E9C0 GOG 0x0055EB30 Xbox 0x001EEB20
-int CSWSItem::SaveItemProperties(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSItem::SaveItemProperties(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList list;
     CResStruct propertyStruct;
@@ -1397,7 +1397,7 @@ int CSWSItem::SaveItemProperties(CResGFF* pRes, CResStruct* pStruct)
                              "PropUpgrade");
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0055ECC0 GOG 0x0055EE30 Xbox 0x001EEE20
 unsigned short CSWSItem::GetUsedActivePropertyUsesLeft(unsigned char nPropertyIndex)
@@ -1458,7 +1458,7 @@ unsigned short CSWSItem::GetUsedActivePropertyUsesLeft(unsigned char nPropertyIn
     return nUsesLeft;
 }
 // PC 0x0055EE50 GOG 0x0055EFC0 Xbox 0x001EEFA0
-int CSWSItem::RestoreUsedActiveProperties(int bRestoreAll)
+int CSWSItem::RestoreUsedActiveProperties(BOOL bRestoreAll)
 {
     int nActiveProperties;
     int nProperty;
@@ -1469,7 +1469,7 @@ int CSWSItem::RestoreUsedActiveProperties(int bRestoreAll)
     {
         pItemProperty = GetActiveProperty(nProperty);
         if (pItemProperty != NULL && pItemProperty->GetPropertyType() == CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM &&
-            (bRestoreAll == 0 || pItemProperty->m_nUsesPerDay == 0xFF))
+            (bRestoreAll == FALSE || pItemProperty->m_nUsesPerDay == 0xFF))
         {
             switch (pItemProperty->m_nCostValue)
             {
@@ -1489,7 +1489,7 @@ int CSWSItem::RestoreUsedActiveProperties(int bRestoreAll)
                 pItemProperty->m_nUsesPerDay = 5;
                 break;
             }
-            pItemProperty->m_bUseable = 1;
+            pItemProperty->m_bUseable = TRUE;
         }
         nActiveProperties = m_nActiveProperties;
     }
@@ -1497,8 +1497,8 @@ int CSWSItem::RestoreUsedActiveProperties(int bRestoreAll)
     return nActiveProperties;
 }
 // PC 0x0055EEF0 GOG 0x0055F060 Xbox 0x001EF040
-int CSWSItem::GetPropertyByTypeExists(unsigned short nPropertyType,
-                                      unsigned short nSubtype)
+BOOL CSWSItem::GetPropertyByTypeExists(unsigned short nPropertyType,
+                                       unsigned short nSubtype)
 {
     int nActiveProperties;
     int nProperty;
@@ -1515,7 +1515,7 @@ int CSWSItem::GetPropertyByTypeExists(unsigned short nPropertyType,
             (nSubtype == 0 ||
              GetActiveProperty(nProperty)->GetSubtype() == nSubtype))
         {
-            return 1;
+            return TRUE;
         }
         nActiveProperties = m_nActiveProperties;
     }
@@ -1530,12 +1530,12 @@ int CSWSItem::GetPropertyByTypeExists(unsigned short nPropertyType,
             (nSubtype == 0 ||
              GetPassiveProperty(nProperty)->GetSubtype() == nSubtype))
         {
-            return 1;
+            return TRUE;
         }
         nPassiveProperties = m_nPassiveProperties;
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x0055F040 GOG 0x0055F1B0 Xbox 0x001EF190
 CItemRepository::~CItemRepository()
@@ -1620,7 +1620,7 @@ int CItemRepository::FindItemWithTag(const CExoString& sTag)
     return OBJECT_INVALID;
 }
 // PC 0x0055F1A0 GOG 0x0055F310 Xbox 0x001EF2F0
-int CItemRepository::GetItemInRepository(CSWSItem* pItem, int bCheckContainers)
+int CItemRepository::GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers)
 {
     CServerExoApp* pServerExoApp;
     CSWSItem* pRepositoryItem;
@@ -1637,11 +1637,11 @@ int CItemRepository::GetItemInRepository(CSWSItem* pItem, int bCheckContainers)
             return 1;
         }
 
-        if (bCheckContainers != 0 && pRepositoryItem != NULL)
+        if (bCheckContainers != FALSE && pRepositoryItem != NULL)
         {
             int nBaseItem = pRepositoryItem->m_nBaseItem;
             pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(nBaseItem);
-            if (pBaseItem != NULL && pBaseItem->m_bIsContainer != 0)
+            if (pBaseItem != NULL && pBaseItem->m_bIsContainer != FALSE)
             {
                 pSubRepository = pRepositoryItem->m_pRepository;
                 if (pSubRepository != NULL &&
@@ -1656,7 +1656,7 @@ int CItemRepository::GetItemInRepository(CSWSItem* pItem, int bCheckContainers)
     return 0;
 }
 // PC 0x0055F230 GOG 0x0055F3A0 Xbox 0x001EF380
-int CItemRepository::RemoveItem(CSWSItem* pItem)
+BOOL CItemRepository::RemoveItem(CSWSItem* pItem)
 {
     if (pItem != NULL)
     {
@@ -1671,12 +1671,12 @@ int CItemRepository::RemoveItem(CSWSItem* pItem)
                     pItem->m_bNewItem = 0;
                 }
 
-                return 1;
+                return TRUE;
             }
         }
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x0055F2B0 GOG 0x0055F420 Xbox 0x001EF400
 void CItemRepository::ClearNewItems(CExoArrayList<unsigned long>* pNewItems)
@@ -1701,7 +1701,7 @@ int CItemRepository::GetMatchingItemCount(CSWSItem* pItem)
 {
     int nIndex = 0;
     CSWSItem* pMatch = NULL;
-    int bFound = 0;
+    BOOL bFound = FALSE;
     for (nIndex = 0; nIndex < m_lstItems.num; nIndex++)
     {
         unsigned long oidItem = m_lstItems[nIndex];
@@ -1710,12 +1710,12 @@ int CItemRepository::GetMatchingItemCount(CSWSItem* pItem)
             pMatch->m_nModelVariation == pItem->m_nModelVariation &&
             pItem->CompareItem(pMatch) != 0)
         {
-            bFound = 1;
+            bFound = TRUE;
             break;
         }
     }
     int nCount = 0;
-    if (bFound != 0)
+    if (bFound != FALSE)
     {
         if (pMatch->m_bInfinite != 0)
         {
@@ -1806,15 +1806,15 @@ void CSWSItem::OpenInventory(unsigned long oidOpener)
     if (m_bInventoryOpen != 0)
         return;
 
-    int bIsContainer = g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_bIsContainer;
-    if (bIsContainer != 0)
+    BOOL bIsContainer = g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_bIsContainer;
+    if (bIsContainer != FALSE)
     {
         CSWSPlayer* pPlayer =
             g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidOpener);
         if (pPlayer != NULL)
         {
             unsigned int nItemCount = m_pRepository->m_lstItems.num;
-            int bHasItems = nItemCount > 0;
+            BOOL bHasItems = nItemCount > 0;
             unsigned long oidObject = GetId();
             g_pAppManager->GetServerExoApp()->GetSWSMessage()
                 ->SendServerToPlayerGuiContainerObject_Open(
@@ -1885,7 +1885,7 @@ inline int CSWBaseItem::GetRequiredFeatCount()
 // PC 0x0055F790 GOG 0x0055F900 Xbox 0x001EF850
 void CSWSItem::AddFeatRequirements(CExoString& sString)
 {
-    int bHeadingAdded = 0;
+    int bHeadingAdded = FALSE;
     CExoString sFeat;
     CExoString sFeatType;
     CExoString sFeatName;
@@ -1918,7 +1918,7 @@ void CSWSItem::AddFeatRequirements(CExoString& sString)
             {
                 sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(
                     CClientExoApp::GUI_STRREF_FEATS_REQUIRED) + ":\n";
-                bHeadingAdded = 1;
+                bHeadingAdded = TRUE;
             }
             {
                 CExoString sColumn("NAME");
@@ -1959,7 +1959,7 @@ void CSWSItem::AddFeatRequirements(CExoString& sString)
                     {
                         sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(
                             CClientExoApp::GUI_STRREF_FEATS_REQUIRED) + ":\n";
-                        bHeadingAdded = 1;
+                        bHeadingAdded = TRUE;
                     }
                     {
                         CExoString sColumn("NAME");
@@ -1996,7 +1996,7 @@ void CSWSItem::AddGenderRequirements(CExoString& sString)
     CExoString sGender;
     CExoString sGenderType;
     CExoString sGenderName;
-    int bHeadingAdded = 0;
+    BOOL bHeadingAdded = FALSE;
     int nGender;
     int nName;
     int nProperty;
@@ -2016,7 +2016,7 @@ void CSWSItem::AddGenderRequirements(CExoString& sString)
                 {
                     sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(
                         GUI_STRREF_GENDER_REQUIRED) + ":\n";
-                    bHeadingAdded = 1;
+                    bHeadingAdded = TRUE;
                 }
                 {
                     CExoString sColumn("NAME");
@@ -2078,7 +2078,7 @@ void CSWSItem::LoadDataFromGff(CResGFF* pRes, CResStruct* pStruct)
     m_nCharges = nCharges;
     m_nMaxCharges = pRes->ReadFieldBYTE(pStruct, "MaxCharges", bSuccess, nCharges);
     SetNewItem(pRes->ReadFieldBYTE(pStruct, "NewItem", bSuccess, m_bNewItem));
-    int bDeleting = pRes->ReadFieldBYTE(pStruct, "DELETING", bSuccess, m_bDeleting);
+    BOOL bDeleting = pRes->ReadFieldBYTE(pStruct, "DELETING", bSuccess, m_bDeleting);
     m_bDeleting = bDeleting;
     m_nAddCost = pRes->ReadFieldDWORD(pStruct, "AddCost", bSuccess, m_nAddCost);
     if (g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_bIsContainer)
@@ -2217,7 +2217,7 @@ void CSWSItem::AddSubraceRequirements(CExoString& sString)
     CExoString sSubrace;
     CExoString sSubraceType;
     CExoString sSubraceName;
-    int bHeadingAdded = 0;
+    BOOL bHeadingAdded = FALSE;
     int nSubrace;
     int nName;
     int nProperty;
@@ -2237,7 +2237,7 @@ void CSWSItem::AddSubraceRequirements(CExoString& sString)
                 {
                     sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(
                         GUI_STRREF_SUBRACE_REQUIRED) + ":\n";
-                    bHeadingAdded = 1;
+                    bHeadingAdded = TRUE;
                 }
                 {
                     CExoString sColumn("NAME");
@@ -2260,7 +2260,7 @@ void CSWSItem::AddPCRequirements(CExoString& sString)
     CExoString sPC;
     CExoString sPCType;
     CExoString sPCName;
-    int bHeadingAdded = 0;
+    BOOL bHeadingAdded = FALSE;
     int nPC;
     int nName;
     int nProperty;
@@ -2280,7 +2280,7 @@ void CSWSItem::AddPCRequirements(CExoString& sString)
                 {
                     sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(
                         GUI_STRREF_PC_REQUIRED) + ":\n";
-                    bHeadingAdded = 1;
+                    bHeadingAdded = TRUE;
                 }
                 if (nPC == 0)
                 {
@@ -2313,7 +2313,7 @@ void CSWSItem::AddPCRequirements(CExoString& sString)
 void CSWSItem::AddAttributeRequirements(CExoString& sString)
 {
     CExoString sValue;
-    int bHeadingAdded = 0;
+    BOOL bHeadingAdded = FALSE;
     int nAttribute;
     int nValue;
     int nProperty;
@@ -2367,7 +2367,7 @@ void CSWSItem::AddAttributeRequirements(CExoString& sString)
                         GUI_STRREF_CHARISMA) + ": ";
                     break;
                 }
-                bHeadingAdded = 1;
+                bHeadingAdded = TRUE;
                 sValue.Format("%d", nValue);
                 sString = sString + sValue + "\n";
             }
@@ -2458,7 +2458,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
     }
 
     CExoString sBonus;
-    int bFound = 0;
+    BOOL bFound = FALSE;
     int nMinimum = 0;
     int nMaximum = 0;
     int nLastProperty = -1;
@@ -2486,7 +2486,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
                     nMinimum += nMinDamage;
                     nMaximum += nMaxDamage;
                 }
-                bFound = 1;
+                bFound = TRUE;
             }
         }
         if (bFound)
@@ -2506,7 +2506,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
         }
     }
     {
-        bFound = 0;
+        bFound = FALSE;
         nMaximum = 0;
         int nMinimum = 0;
         if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_RACIAL_GROUP, 0))
@@ -2526,7 +2526,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
                         nMinimum += nMinDamage;
                         nMaximum += nMaxDamage;
                     }
-                    bFound = 1;
+                    bFound = TRUE;
                 }
             }
             if (bFound)
@@ -2577,7 +2577,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
         }
     }
     {
-    int bHeadingAdded = 0;
+    BOOL bHeadingAdded = FALSE;
     int nMinimum = 0;
     int nMaximum = 0;
     if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS, 0))
@@ -2641,7 +2641,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
             if (!bHeadingAdded)
             {
                 sString = sString + sBonus + " " + sSubtype;
-                bHeadingAdded = 1;
+                bHeadingAdded = TRUE;
             }
             else sString = sString + ", " + sBonus + " " + sSubtype;
             nMinimum = 0;
@@ -3258,7 +3258,7 @@ void CSWSItem::AddMiscellaneousProperties(CExoString& sString)
     if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_BLASTER_BOLT_DEFLECT_INCREASE, 0) ||
         GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_BLASTER_BOLT_DEFLECT_DECREASE, 0))
     {
-        int bHeadingAdded = 0;
+        BOOL bHeadingAdded = FALSE;
         int nDeflection = 0;
         for (nProperty = 0; nProperty < m_nPassiveProperties; nProperty++)
         {
@@ -3275,7 +3275,7 @@ void CSWSItem::AddMiscellaneousProperties(CExoString& sString)
                     sProperty, sSubtype, sCost, sParam1);
                 if (!bHeadingAdded)
                 {
-                    bHeadingAdded = 1;
+                    bHeadingAdded = TRUE;
                     CExoString sLeft;
                     CExoString sRight;
                     int nColon = sProperty.Find(':', 0);
@@ -3444,7 +3444,7 @@ void CSWSItem::AIUpdate()
                      nCostValue == CSWItemProperty::ACTIVATE_ITEM_RECHARGE_3_MINUTES ||
                      nCostValue == CSWItemProperty::ACTIVATE_ITEM_RECHARGE_4_MINUTES ||
                      nCostValue == CSWItemProperty::ACTIVATE_ITEM_RECHARGE_5_MINUTES) &&
-                    (unsigned char)pItemProperty->m_bUseable == 0)
+                    (unsigned char)pItemProperty->m_bUseable == FALSE)
                 {
                     unsigned long nLastUseTime = pItemProperty->m_nLastUseTime;
                     unsigned long nLastUseDay = pItemProperty->m_nLastUseDay;
@@ -3463,7 +3463,7 @@ void CSWSItem::AIUpdate()
                         (nCostValue == CSWItemProperty::ACTIVATE_ITEM_RECHARGE_5_MINUTES &&
                          nElapsedTime >= 5 * ACTIVATE_ITEM_RECHARGE_INTERVAL))
                     {
-                        pItemProperty->m_bUseable = 1;
+                        pItemProperty->m_bUseable = TRUE;
                     }
                 }
             }
@@ -3471,7 +3471,7 @@ void CSWSItem::AIUpdate()
     }
 }
 // PC 0x005674B0 GOG 0x005675E0 Xbox 0x001F54C0
-int CSWSItem::SaveItem(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSItem::SaveItem(CResGFF* pRes, CResStruct* pStruct)
 {
     if (NWSITEM_DEBUG)
     {
@@ -3526,7 +3526,7 @@ int CSWSItem::SaveItem(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldDWORD(pStruct, GetCost(), "Cost");
     pRes->WriteFieldDWORD(pStruct, m_nAddCost, "AddCost");
     pRes->WriteFieldBYTE(pStruct, m_bPlotObject, "Plot");
-    if (g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_bIsContainer != 0)
+    if (g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_bIsContainer != FALSE)
     {
         SaveContainerItems(pRes, pStruct);
     }
@@ -3540,10 +3540,10 @@ int CSWSItem::SaveItem(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldBYTE(pStruct, m_bNonEquippable, "NonEquippable");
     pRes->WriteFieldBYTE(pStruct, m_bNewItem, "NewItem");
     pRes->WriteFieldBYTE(pStruct, m_bDeleting, "DELETING");
-    return 1;
+    return TRUE;
 }
 // PC 0x00567820 GOG 0x00567950 Xbox 0x001F5830
-int CSWSItem::SaveContainerItems(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSItem::SaveContainerItems(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList list;
     CResStruct itemStruct;
@@ -3555,10 +3555,10 @@ int CSWSItem::SaveContainerItems(CResGFF* pRes, CResStruct* pStruct)
         m_pRepository->ItemListGetItem(i)->SaveItem(pRes, &itemStruct);
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x00567B10 GOG 0x00567C40 Xbox 0x001F5B20
-CItemRepository::CItemRepository(unsigned long oidOwner, int bPartyInventory)
+CItemRepository::CItemRepository(unsigned long oidOwner, BOOL bPartyInventory)
     : m_lstItems(0)
 {
     m_oidOwner = oidOwner;
@@ -3583,8 +3583,8 @@ void CItemRepository::InsertItem(CSWSItem* pItem, int nIndex)
     }
 }
 // PC 0x00567BB0 GOG 0x00567CE0 Xbox 0x001F5BC0
-int CItemRepository::AddItem(CSWSItem** ppItem, int bMergeItem,
-                             int bUpdatePossessor, int bNewItem)
+BOOL CItemRepository::AddItem(CSWSItem** ppItem, BOOL bMergeItem,
+                              BOOL bUpdatePossessor, BOOL bNewItem)
 {
     CGameObject* pOwner;
     CSWSItem* pContainer;
@@ -3592,7 +3592,7 @@ int CItemRepository::AddItem(CSWSItem** ppItem, int bMergeItem,
     CSWSCreature* pCreature;
     CSWSItem* pItem;
     CSWSPlayer* pPlayer;
-    int bFoundPosition;
+    BOOL bFoundPosition;
     int nPosition;
     int nLanguage;
     int nItem;
@@ -3608,7 +3608,7 @@ int CItemRepository::AddItem(CSWSItem** ppItem, int bMergeItem,
                 pOwner->AsSWSCreature()->AddGold(nGold, 1);
                 delete *ppItem;
                 *ppItem = NULL;
-                return 1;
+                return TRUE;
             }
             else if ((*ppItem)->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_CHEMICALS)
             {
@@ -3616,7 +3616,7 @@ int CItemRepository::AddItem(CSWSItem** ppItem, int bMergeItem,
                 pOwner->AsSWSCreature()->AddChemical(nChemicals, 1);
                 delete *ppItem;
                 *ppItem = NULL;
-                return 1;
+                return TRUE;
             }
             else if ((*ppItem)->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_COMPONENTS)
             {
@@ -3624,21 +3624,21 @@ int CItemRepository::AddItem(CSWSItem** ppItem, int bMergeItem,
                 pOwner->AsSWSCreature()->AddComponent(nComponents, 1);
                 delete *ppItem;
                 *ppItem = NULL;
-                return 1;
+                return TRUE;
             }
             else if ((*ppItem)->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_PAZAAK_CARD)
             {
                 pOwner->AsSWSCreature()->AddPazaakCard(*ppItem);
                 delete *ppItem;
                 *ppItem = NULL;
-                return 1;
+                return TRUE;
             }
         }
         else if (pOwner->AsSWSItem() != NULL)
         {
             pContainer = pOwner->AsSWSItem();
             if (g_pRules->GetBaseItemArray()->GetBaseItem(pContainer->GetBaseItemType())
-                    ->m_bIsContainer == 1)
+                    ->m_bIsContainer == TRUE)
             {
                 oidPossessor = pContainer->m_oidPossessor;
                 if (oidPossessor != OBJECT_INVALID)
@@ -3652,14 +3652,14 @@ int CItemRepository::AddItem(CSWSItem** ppItem, int bMergeItem,
                             pCreature->AddGold((*ppItem)->m_nStackSize, 1);
                             delete *ppItem;
                             *ppItem = NULL;
-                            return 1;
+                            return TRUE;
                         }
                         else if ((*ppItem)->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_PAZAAK_CARD)
                         {
                             pCreature->AddPazaakCard(*ppItem);
                             delete *ppItem;
                             *ppItem = NULL;
-                            return 1;
+                            return TRUE;
                         }
                     }
                 }
@@ -3668,7 +3668,7 @@ int CItemRepository::AddItem(CSWSItem** ppItem, int bMergeItem,
     }
 
     nPosition = 0;
-    bFoundPosition = 0;
+    bFoundPosition = FALSE;
     nLanguage = g_pAppManager->GetClientExoApp()->GetClientLanguage();
     CExoString sName;
     CExoString sItemName;
@@ -3677,7 +3677,7 @@ int CItemRepository::AddItem(CSWSItem** ppItem, int bMergeItem,
         (*ppItem)->m_sLocalizedName.GetString(nLanguage, &sName, 0);
     }
 
-    if (bMergeItem == 1)
+    if (bMergeItem == TRUE)
     {
         for (nItem = 0; nItem < m_lstItems.num; nItem++)
         {
@@ -3694,7 +3694,7 @@ int CItemRepository::AddItem(CSWSItem** ppItem, int bMergeItem,
                          sName < sItemName))
                     {
                         nPosition = nItem;
-                        bFoundPosition = 1;
+                        bFoundPosition = TRUE;
                     }
                 }
 
@@ -3741,7 +3741,7 @@ int CItemRepository::AddItem(CSWSItem** ppItem, int bMergeItem,
                     {
                         m_nNewItems++;
                     }
-                    return 1;
+                    return TRUE;
                 }
             }
         }
@@ -3759,7 +3759,7 @@ int CItemRepository::AddItem(CSWSItem** ppItem, int bMergeItem,
                 if (sName < sItemName)
                 {
                     nPosition = nItem;
-                    bFoundPosition = 1;
+                    bFoundPosition = TRUE;
                     break;
                 }
             }
@@ -3800,10 +3800,10 @@ int CItemRepository::AddItem(CSWSItem** ppItem, int bMergeItem,
     {
         m_nNewItems++;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005680F0 GOG 0x00568220 Xbox 0x001F60E0
-void CSWSItem::CloseInventory(unsigned long oidCloser, int bUpdatePlayer)
+void CSWSItem::CloseInventory(unsigned long oidCloser, BOOL bUpdatePlayer)
 {
     if (m_bInventoryOpen)
     {
@@ -3831,16 +3831,16 @@ void CSWSItem::CloseInventory(unsigned long oidCloser, int bUpdatePlayer)
     }
 }
 // PC 0x00568240 GOG 0x00568370 Xbox 0x001F61F0
-int CSWSItem::CopyItem(CSWSItem* pItem)
+BOOL CSWSItem::CopyItem(CSWSItem* pItem)
 {
     if (pItem == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (pItem->m_pRepository != NULL &&
         (unsigned int)pItem->m_pRepository->GetNumItems() > 0)
     {
-        return 0;
+        return FALSE;
     }
 
     m_sDescIdentified = pItem->m_sDescIdentified;
@@ -3893,7 +3893,7 @@ int CSWSItem::CopyItem(CSWSItem* pItem)
     }
     g_pAppManager->GetServerExoApp()->GetModule()->AddObjectToLookupTable(
         m_sTag, GetId());
-    return 1;
+    return TRUE;
 }
 // PC 0x00568520 GOG 0x00568650 Xbox 0x001F64C0
 void CSWSItem::CloseItemForAllPlayers()
@@ -3907,7 +3907,7 @@ void CSWSItem::CloseItemForAllPlayers()
 
     nBaseItem = m_nBaseItem;
     pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(nBaseItem);
-    if (pBaseItem != NULL && pBaseItem->m_bIsContainer != 0)
+    if (pBaseItem != NULL && pBaseItem->m_bIsContainer != FALSE)
     {
         pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
         for (pPosition = pPlayerList->GetHeadPos(); pPosition != NULL;
@@ -3928,15 +3928,15 @@ void CSWSItem::CloseItemForAllPlayers()
     }
 }
 // PC 0x005685B0 GOG 0x005686E0 Xbox 0x001F6550
-int CSWSItem::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
-                          int bDisplayFeedback)
+BOOL CSWSItem::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
+                           BOOL bDisplayFeedback)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
     CSWSItem* pContainer = NULL;
     CItemRepository* pRepository;
     CGameObject* pPossessor;
-    int bResult;
+    BOOL bResult;
 
     if ((*ppItem)->m_oidPossessor != oidPossessor)
     {
@@ -3944,7 +3944,7 @@ int CSWSItem::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
             (*ppItem)->m_oidPossessor);
         if (pContainer == NULL || pContainer->m_oidPossessor != oidPossessor)
         {
-            return 0;
+            return FALSE;
         }
         oidPossessor = (*ppItem)->m_oidPossessor;
     }
@@ -3975,11 +3975,11 @@ int CSWSItem::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
              g_pRules->m_pBaseItems->GetBaseItem(pContainer->GetBaseItemType())
                  ->m_bIsContainer)
     {
-        return 0;
+        return FALSE;
     }
 
     bResult = pRepository->AddItem(ppItem, 1, 0, 1);
-    if (bResult == 1)
+    if (bResult == TRUE)
     {
         if (pPossessor == NULL && *ppItem != NULL)
         {
@@ -4002,9 +4002,9 @@ void CSWSItem::DecrementUses(int nPropertyIndex, unsigned long oidUser)
     }
 
     CSWItemProperty* pProperty = GetActiveProperty(nPropertyIndex);
-    int bChargeBased = 0;
-    int bDestroy = 0;
-    int bRecharges = 0;
+    BOOL bChargeBased = FALSE;
+    BOOL bDestroy = FALSE;
+    BOOL bRecharges = FALSE;
     int nCharges;
     int nProperty;
     unsigned long nCalendarDay;
@@ -4019,28 +4019,28 @@ void CSWSItem::DecrementUses(int nPropertyIndex, unsigned long oidUser)
         }
         else
         {
-            pProperty->m_bUseable = 0;
-            bDestroy = 1;
+            pProperty->m_bUseable = FALSE;
+            bDestroy = TRUE;
         }
         break;
     case CSWItemProperty::ACTIVATE_ITEM_5_CHARGES:
-        bChargeBased = 1;
+        bChargeBased = TRUE;
         nCharges = 5;
         break;
     case CSWItemProperty::ACTIVATE_ITEM_4_CHARGES:
-        bChargeBased = 1;
+        bChargeBased = TRUE;
         nCharges = 4;
         break;
     case CSWItemProperty::ACTIVATE_ITEM_3_CHARGES:
-        bChargeBased = 1;
+        bChargeBased = TRUE;
         nCharges = 3;
         break;
     case CSWItemProperty::ACTIVATE_ITEM_2_CHARGES:
-        bChargeBased = 1;
+        bChargeBased = TRUE;
         nCharges = 2;
         break;
     case CSWItemProperty::ACTIVATE_ITEM_1_CHARGE:
-        bChargeBased = 1;
+        bChargeBased = TRUE;
         nCharges = 1;
         break;
     case CSWItemProperty::ACTIVATE_ITEM_1_USE_PER_DAY:
@@ -4048,14 +4048,14 @@ void CSWSItem::DecrementUses(int nPropertyIndex, unsigned long oidUser)
     case CSWItemProperty::ACTIVATE_ITEM_3_USES_PER_DAY:
     case CSWItemProperty::ACTIVATE_ITEM_4_USES_PER_DAY:
     case CSWItemProperty::ACTIVATE_ITEM_5_USES_PER_DAY:
-        bRecharges = 1;
+        bRecharges = TRUE;
         if (pProperty->m_nUsesPerDay > 0)
         {
             pProperty->m_nUsesPerDay--;
         }
         if (pProperty->m_nUsesPerDay < 1)
         {
-            pProperty->m_bUseable = 0;
+            pProperty->m_bUseable = FALSE;
         }
         break;
     case CSWItemProperty::ACTIVATE_ITEM_RECHARGE_1_MINUTE:
@@ -4063,12 +4063,12 @@ void CSWSItem::DecrementUses(int nPropertyIndex, unsigned long oidUser)
     case CSWItemProperty::ACTIVATE_ITEM_RECHARGE_3_MINUTES:
     case CSWItemProperty::ACTIVATE_ITEM_RECHARGE_4_MINUTES:
     case CSWItemProperty::ACTIVATE_ITEM_RECHARGE_5_MINUTES:
-        bRecharges = 1;
+        bRecharges = TRUE;
         g_pAppManager->GetServerExoApp()->GetWorldTimer()->GetWorldTime(
             &nCalendarDay, &nTimeOfDay);
         pProperty->m_nLastUseDay = nCalendarDay;
         pProperty->m_nLastUseTime = nTimeOfDay;
-        pProperty->m_bUseable = 0;
+        pProperty->m_bUseable = FALSE;
         break;
     }
 
@@ -4096,19 +4096,19 @@ void CSWSItem::DecrementUses(int nPropertyIndex, unsigned long oidUser)
                     (nCostValue == CSWItemProperty::ACTIVATE_ITEM_1_CHARGE &&
                      m_nCharges < 1))
                 {
-                    pProperty->m_bUseable = 0;
+                    pProperty->m_bUseable = FALSE;
                 }
             }
         }
     }
 
-    if ((unsigned char)pProperty->m_bUseable == 0)
+    if ((unsigned char)pProperty->m_bUseable == FALSE)
     {
         if (GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_STIMULANT ||
             GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_REPAIR_KIT ||
             GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_SQUAD_MEDPAC)
         {
-            bDestroy = 1;
+            bDestroy = TRUE;
         }
         else if (bChargeBased)
         {
@@ -4125,7 +4125,7 @@ void CSWSItem::DecrementUses(int nPropertyIndex, unsigned long oidUser)
                          nCostValue == CSWItemProperty::ACTIVATE_ITEM_3_CHARGES ||
                          nCostValue == CSWItemProperty::ACTIVATE_ITEM_2_CHARGES ||
                          nCostValue == CSWItemProperty::ACTIVATE_ITEM_1_CHARGE) &&
-                        (unsigned char)pChargeProperty->m_bUseable != 0)
+                        (unsigned char)pChargeProperty->m_bUseable != FALSE)
                     {
                         break;
                     }
@@ -4133,7 +4133,7 @@ void CSWSItem::DecrementUses(int nPropertyIndex, unsigned long oidUser)
             }
             if (nProperty == nProperties)
             {
-                bDestroy = 1;
+                bDestroy = TRUE;
             }
         }
     }
@@ -4165,8 +4165,8 @@ void CSWSItem::AddProperty(unsigned short nPropertyType, unsigned short nSubtype
     CExoString sSubTypeResRef;
     int nCostTableResRef = 0;
     int nParam1ResRef = -1;
-    int bHasSubtype;
-    int bHasParam1;
+    BOOL bHasSubtype;
+    BOOL bHasParam1;
     {
         int nName = -1;
 
@@ -4220,7 +4220,7 @@ void CSWSItem::AddProperty(unsigned short nPropertyType, unsigned short nSubtype
                 nCostTableResRef = nTableRef;
             if (pSubtypeTable->GetINTEntry(nSubtype, "Param1ResRef", &nTableRef))
             {
-                bHasParam1 = 1;
+                bHasParam1 = TRUE;
                 nParam1ResRef = nTableRef;
             }
             delete pSubtypeTable;
@@ -4287,7 +4287,7 @@ void CSWSItem::UpdateUsedActiveProperties()
             switch (pItemProperty->m_nCostValue)
             {
             case CSWItemProperty::ACTIVATE_ITEM_SINGLE_USE:
-                if ((unsigned char)pItemProperty->m_bUseable != 0)
+                if ((unsigned char)pItemProperty->m_bUseable != FALSE)
                 {
                     if (nProperty < MAX_TRACKED_ACTIVE_PROPERTIES)
                         aUsesLeft[nProperty] = GetUsedActivePropertyUsesLeft(nProperty);
@@ -4492,7 +4492,7 @@ void CSWSItem::EventHandler(unsigned long nEventId, unsigned long oidCaller,
     }
     else if (nEventId == CServerAIMaster::EVENT_DESTROY_OBJECT)
     {
-        if (m_bDestroyable != 0)
+        if (m_bDestroyable != FALSE)
         {
             CloseItemForAllPlayers();
             unsigned long oidPossessor = m_oidPossessor;
@@ -4518,7 +4518,7 @@ void CSWSItem::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                 else if (pPossessor->m_nObjectType == CGameObject::OBJECT_TYPE_PLACEABLE)
                 {
                     CSWSPlaceable* pPlaceable = pPossessor->AsSWSPlaceable();
-                    if (pPlaceable->m_bHasInventory == 1 &&
+                    if (pPlaceable->m_bHasInventory == TRUE &&
                         pPlaceable->m_pcItemRepository->GetItemInRepository(this, 0) == 1)
                         pPlaceable->m_pcItemRepository->RemoveItem(this);
                     SetPossessor(OBJECT_INVALID, 1, 1, OBJECT_INVALID);
@@ -4555,8 +4555,8 @@ void CSWSItem::ReadContainerItemsFromGff(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList list;
     CResStruct itemStruct;
-    int bObjectIdSuccess;
-    int bFieldSuccess;
+    BOOL bObjectIdSuccess;
+    BOOL bFieldSuccess;
     unsigned long oidItem;
 #ifndef _XBOX
     CSWSItem* pNewItem;
@@ -4763,59 +4763,59 @@ CExoString CSWSItem::GetKeyedPropertyString(unsigned char nUpgradeIndex)
     return sString;
 }
 // PC 0x0056B400 GOG 0x0056B530 Xbox 0x001F8E10
-int CSWSItem::LoadFromTemplate(const CResRef& cResRef)
+BOOL CSWSItem::LoadFromTemplate(const CResRef& cResRef)
 {
     CResGFF* pGFF;
     CResStruct resStruct;
 
     pGFF = new CResGFF(RESTYPE_UTI, "UTI ", cResRef);
-    if (pGFF->m_bLoaded == 0)
+    if (pGFF->m_bLoaded == FALSE)
     {
         delete pGFF;
-        return 0;
+        return FALSE;
     }
 
     pGFF->GetTopLevelStruct(&resStruct);
     LoadDataFromGff(pGFF, &resStruct);
     delete pGFF;
-    return 1;
+    return TRUE;
 }
 // PC 0x0056B4C0 GOG 0x0056B5F0 Xbox 0x001F8E90
-int CSWSItem::LoadItem(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSItem::LoadItem(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess = 0;
+    int bSuccess = FALSE;
     CResRef cEquippedRes = pRes->ReadFieldCResRef(pStruct, "EquippedRes", bSuccess, "");
     if (bSuccess)
     {
         bSuccess = LoadFromTemplate(cEquippedRes);
-        int bFieldSuccess;
-        int bDropable = pRes->ReadFieldBYTE(pStruct, "Dropable", bFieldSuccess, 0);
+        BOOL bFieldSuccess;
+        BOOL bDropable = pRes->ReadFieldBYTE(pStruct, "Dropable", bFieldSuccess, 0);
         if (bFieldSuccess)
             m_bDropable = bDropable;
-        int bPickpocketable = pRes->ReadFieldBYTE(pStruct, "Pickpocketable", bFieldSuccess, 0);
+        BOOL bPickpocketable = pRes->ReadFieldBYTE(pStruct, "Pickpocketable", bFieldSuccess, 0);
         if (bFieldSuccess)
             m_bPickpocketable = bPickpocketable;
         return bSuccess;
     }
     else
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         CResRef cInventoryRes = pRes->ReadFieldCResRef(pStruct, "InventoryRes", bSuccess, "");
         if (bSuccess)
         {
             bSuccess = LoadFromTemplate(cInventoryRes);
-            int bFieldSuccess;
-            int bDropable = pRes->ReadFieldBYTE(pStruct, "Dropable", bFieldSuccess, 0);
+            BOOL bFieldSuccess;
+            BOOL bDropable = pRes->ReadFieldBYTE(pStruct, "Dropable", bFieldSuccess, 0);
             if (bFieldSuccess)
                 m_bDropable = bDropable;
-            int bPickpocketable = pRes->ReadFieldBYTE(pStruct, "Pickpocketable", bFieldSuccess, 0);
+            BOOL bPickpocketable = pRes->ReadFieldBYTE(pStruct, "Pickpocketable", bFieldSuccess, 0);
             if (bFieldSuccess)
                 m_bPickpocketable = bPickpocketable;
         }
         else
         {
             LoadDataFromGff(pRes, pStruct);
-            return 1;
+            return TRUE;
         }
     }
     return bSuccess;

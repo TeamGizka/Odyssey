@@ -134,7 +134,7 @@ void CSWGuiSkillFlow::Draw(float fElapsed)
     }
 }
 // PC 0x0073B2E0 GOG 0x0073B260 Xbox 0x00102320
-void CSWGuiSkillFlow::SetSkillSelected(unsigned char nSkill, int bSelected)
+void CSWGuiSkillFlow::SetSkillSelected(unsigned char nSkill, BOOL bSelected)
 {
     if (m_aSkills[nSkill].m_bSelected != bSelected)
     {
@@ -159,7 +159,7 @@ void CSWGuiSkillFlowChart::BuildSortedPowerList(
 {
     int nSpell;
     int i;
-    int bInserted;
+    BOOL bInserted;
     CSWSpell* pSpell;
     CSWSpell* pOther;
 
@@ -225,7 +225,7 @@ void CSWGuiSkillFlowChart::BuildSortedPowerList(
 // PC 0x0073B970 GOG 0x0073B330 Xbox 0x001023B0
 void CSWGuiSkillFlowChart::AddPowerSet(unsigned long nPower1,
                                       unsigned long nPower2,
-                                      unsigned long nPower3, int bSecret)
+                                      unsigned long nPower3, BOOL bSecret)
 {
     CResRef resIcon;
     CSWGuiSkillFlow* pFlow = new CSWGuiSkillFlow;
@@ -437,21 +437,21 @@ void CSWGuiSkillFlowChart::SetSkillStatus(unsigned long nSkill,
 }
 // PC 0x0073C120 GOG 0x0073BE80 Xbox 0x00102FB0
 void CSWGuiSkillFlowChart::CreatePowerChart(CSWSCreatureStats* pStats,
-                                          int bAllPowers)
+                                          BOOL bAllPowers)
 {
     CSWSpell* pSpell;
     CSWSpell* pNextSpell;
     CExoArrayList<unsigned long> aPowers;
     unsigned long nNextPower;
     unsigned long nAltPower;
-    int bContinue;
+    BOOL bContinue;
     int i;
     int j;
 
     ClearChart();
     BuildSortedPowerList(aPowers);
 
-    bContinue = 1;
+    bContinue = TRUE;
     for (i = 0; bContinue && i < aPowers.num; i++)
     {
         unsigned long nPower = aPowers[i];
@@ -462,16 +462,16 @@ void CSWGuiSkillFlowChart::CreatePowerChart(CSWSCreatureStats* pStats,
         }
         if (pSpell->GetPriority(0) > CSWSpell::POWER_PRIORITY_BASE)
         {
-            bContinue = 0;
+            bContinue = FALSE;
             continue;
         }
-        int bAvailable = 1;
+        BOOL bAvailable = TRUE;
         if (bAllPowers)
         {
             if (pSpell->GetSpellLevel(pStats->GetClass(pStats->GetNumClasses() - 1)) ==
                 CSWSpell::SPELL_LEVEL_INVALID)
             {
-                bAvailable = 0;
+                bAvailable = FALSE;
             }
         }
         if ((bAllPowers && bAvailable) ||
@@ -589,7 +589,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWSCreatureStats* pStats)
     CExoArrayList<unsigned short> aFeats;
     unsigned long nNextFeat;
     unsigned long nAltFeat;
-    int bContinue;
+    BOOL bContinue;
     int i;
     int j;
 
@@ -598,7 +598,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWSCreatureStats* pStats)
     ClearChart();
     BuildSortedFeatList(aFeats);
 
-    bContinue = 1;
+    bContinue = TRUE;
     for (i = 0; bContinue && i < aFeats.num; i++)
     {
         pFeat = g_pRules->GetFeat(aFeats[i]);
@@ -613,7 +613,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWSCreatureStats* pStats)
         }
         if (pFeat->GetPrereqFeat1() != CSWFeat::FEAT_INVALID)
         {
-            bContinue = 0;
+            bContinue = FALSE;
             continue;
         }
         if (!pStats->HasFeat(aFeats[i]))
@@ -658,7 +658,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWSCreatureStats* pStats)
 }
 // PC 0x0073C7A0 GOG 0x0073C500 Xbox 0x001035B0
 void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
-                                           int bBonusFeats)
+                                           BOOL bBonusFeats)
 {
     CSWClass* pClass;
     CSWFeat* pFeat;
@@ -667,8 +667,8 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
     unsigned long nNextFeat;
     unsigned long nAltFeat;
     unsigned char nLevel;
-    int bContinue;
-    int bCompanionFeat;
+    BOOL bContinue;
+    BOOL bCompanionFeat;
     int i;
     int j;
 
@@ -677,8 +677,8 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
     ClearChart();
     BuildSortedFeatList(aFeats);
 
-    bContinue = 1;
-    bCompanionFeat = 0;
+    bContinue = TRUE;
+    bCompanionFeat = FALSE;
     for (i = 0; bContinue && i < aFeats.num; i++)
     {
         pFeat = g_pRules->GetFeat(aFeats[i]);
@@ -693,7 +693,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
         }
         if (pFeat->m_nPrereqFeat1 != CSWFeat::FEAT_INVALID)
         {
-            bContinue = 0;
+            bContinue = FALSE;
             continue;
         }
         if (!pStats->HasFeat(aFeats[i]) &&
@@ -701,20 +701,20 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
         {
             continue;
         }
-        int bSelectable = 0;
+        BOOL bSelectable = FALSE;
         if ((pClass->IsGrantedFeat(aFeats[i], nLevel) &&
              pStats->HasFeat(aFeats[i])) ||
             (bBonusFeats && pClass->IsBonusFeat(aFeats[i])) ||
             (!bBonusFeats && pClass->IsNormalFeat(aFeats[i])))
         {
-            bSelectable = 1;
+            bSelectable = TRUE;
         }
         if (pStats->GetTag().CompareNoCase("handmaiden"))
         {
             if (pFeat->m_bHandmaiden > 0)
             {
-                bCompanionFeat = 1;
-                bSelectable = 1;
+                bCompanionFeat = TRUE;
+                bSelectable = TRUE;
             }
         }
         else if (pStats->GetTag().CompareNoCase("baodur"))
@@ -725,8 +725,8 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
             }
             if (pFeat->m_bBaoDur > 0)
             {
-                bCompanionFeat = 1;
-                bSelectable = 1;
+                bCompanionFeat = TRUE;
+                bSelectable = TRUE;
             }
         }
         else if (pStats->GetTag().CompareNoCase("kreia"))
@@ -744,32 +744,32 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
         {
             if (pFeat->m_bHanharr > 0)
             {
-                bCompanionFeat = 1;
-                bSelectable = 1;
+                bCompanionFeat = TRUE;
+                bSelectable = TRUE;
             }
         }
         else if (pStats->GetTag().CompareNoCase("hk47"))
         {
             if (pFeat->m_bHK47 > 0)
             {
-                bCompanionFeat = 1;
-                bSelectable = 1;
+                bCompanionFeat = TRUE;
+                bSelectable = TRUE;
             }
         }
         else if (pStats->GetTag().CompareNoCase("g0t0"))
         {
             if (pFeat->m_bG0T0 > 0)
             {
-                bCompanionFeat = 1;
-                bSelectable = 1;
+                bCompanionFeat = TRUE;
+                bSelectable = TRUE;
             }
         }
         else if (pStats->GetTag().CompareNoCase("atton"))
         {
             if (pFeat->m_bAtton > 0)
             {
-                bCompanionFeat = 1;
-                bSelectable = 1;
+                bCompanionFeat = TRUE;
+                bSelectable = TRUE;
             }
         }
         if (!bSelectable)
@@ -784,16 +784,16 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
              j++)
         {
             pNextFeat = g_pRules->GetFeat(aFeats[j]);
-            int bExcluded = 0;
+            BOOL bExcluded = FALSE;
             if (pStats->GetTag().CompareNoCase("baodur") &&
                 pNextFeat->m_bBaoDur == 0xff)
             {
-                bExcluded = 1;
+                bExcluded = TRUE;
             }
             else if (pStats->GetTag().CompareNoCase("kreia") &&
                      pNextFeat->m_bKreia == 0xff)
             {
-                bExcluded = 1;
+                bExcluded = TRUE;
             }
             if (pNextFeat != NULL)
             {

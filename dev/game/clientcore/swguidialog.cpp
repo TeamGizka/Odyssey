@@ -93,16 +93,16 @@ void CSWGuiDialog::EndDialog()
     m_bDialogEnded = 1;
 }
 // PC 0x0070D5B0 GOG 0x0070D590 Xbox 0x000E77B0
-int CSWGuiDialog::SelectReply(int nReply)
+BOOL CSWGuiDialog::SelectReply(int nReply)
 {
     if (nReply < m_nReplyCount)
     {
         CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
         pApp->GetInGameGui()->SetDialogSelection(nReply, m_nReplyCount, 1);
         g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateDialog();
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0070E420 GOG 0x0070EC70 Xbox 0x000E8760
 CSWGuiDialogLetterbox::CSWGuiDialogLetterbox(CSWGuiManager* pManager)
@@ -111,7 +111,7 @@ CSWGuiDialogLetterbox::CSWGuiDialogLetterbox(CSWGuiManager* pManager)
     m_vColor = CGuiInGame::COLOR_BLACK;
     ResetFade();
     m_nPosition = 0;
-    m_bDone = 0;
+    m_bDone = FALSE;
 }
 // PC 0x0070D600 GOG 0x0070D5E0 Xbox 0x000E7800
 void CSWGuiDialog::Reset()
@@ -131,7 +131,7 @@ void CSWGuiDialog::Reset()
 // PC 0x0070F100 GOG 0x0070EA00 Xbox 0x000E85D0
 void CSWGuiDialog::SetReplies(int nCount, CExoString* pReplies,
                               unsigned long* pReplyIndices, int nStartIndex,
-                              int bShowReplies)
+                              BOOL bShowReplies)
 {
     if (SWGUIDIALOG_DEBUG)
     {
@@ -439,14 +439,14 @@ void CSWGuiDialogLetterbox::ResetFade()
     m_fFadeDelay = 0;
     m_fFadeLength = 0;
     m_fFadeTime = 0.0f;
-    m_bFadeIn = 0;
+    m_bFadeIn = FALSE;
 }
 // PC 0x0070DAF0 GOG 0x0070DAB0 Xbox 0x000E7BE0
-void CSWGuiDialogLetterbox::SetFade(int bFadeIn, float fDelay, float fLength,
+void CSWGuiDialogLetterbox::SetFade(BOOL bFadeIn, float fDelay, float fLength,
                                     const Vector& vColor)
 {
     m_vColor = vColor;
-    if (bFadeIn != 0)
+    if (bFadeIn != FALSE)
     {
         SetAlpha(1.0f);
     }
@@ -460,11 +460,11 @@ void CSWGuiDialogLetterbox::SetFade(int bFadeIn, float fDelay, float fLength,
     m_fFadeTime = 0.1f;
 }
 // PC 0x0070DB50 GOG 0x0070D1C0 Xbox 0x000E75F0
-int CSWGuiDialogLetterbox::IsFadeDone()
+BOOL CSWGuiDialogLetterbox::IsFadeDone()
 {
     if (m_fFadeTime == 0.0f)
     {
-        return 1;
+        return TRUE;
     }
     return m_fFadeDelay + m_fFadeLength < m_fFadeTime;
 }
@@ -598,7 +598,7 @@ void CSWGuiDialogLetterbox::Draw(float fElapsed)
             }
             else
             {
-                m_bDone = 1;
+                m_bDone = TRUE;
             }
             SetExtent(cExtent);
             g_Letterbox_top = m_cExtent.m_nHeight;
@@ -615,7 +615,7 @@ void CSWGuiDialogLetterbox::Draw(float fElapsed)
             }
             else
             {
-                m_bDone = 1;
+                m_bDone = TRUE;
                 g_pAppManager->m_pClientExoApp->GetInGameGui()->DialogGuiDoneScroll();
                 cExtent = m_cTarget;
             }
@@ -811,7 +811,7 @@ CSWGuiDialogCinematic::~CSWGuiDialogCinematic()
 // PC 0x0070F400 GOG 0x0070F150 Xbox 0x000E8A70
 void CSWGuiDialogCinematic::SetReplies(int nCount, CExoString* pReplies,
                                        unsigned long* pReplyIndices,
-                                       int nStartIndex, int bShowReplies)
+                                       int nStartIndex, BOOL bShowReplies)
 {
     if (bShowReplies)
     {
@@ -924,11 +924,11 @@ void CSWGuiDialogComputer::HandleInputEvent(int nEvent, int nState)
 // PC 0x0070FBB0 GOG 0x0070F900 Xbox 0x000E8C40
 void CSWGuiDialogComputer::SetReplies(int nCount, CExoString* pReplies,
                                       unsigned long* pReplyIndices,
-                                      int nStartIndex, int bShowReplies)
+                                      int nStartIndex, BOOL bShowReplies)
 {
     CSWGuiDialog::SetReplies(nCount, pReplies, pReplyIndices, nStartIndex,
                              bShowReplies);
-    if (bShowReplies != 0)
+    if (bShowReplies != FALSE)
     {
         m_lblMessage.SetEnabledFlag(1);
     }
@@ -1008,7 +1008,7 @@ CExoString CSWGuiDialogComputer::GetFullScreenBG()
     return sBackground;
 }
 // PC 0x0070E270 GOG 0x0070E8E0 Xbox 0x000E8500
-void CSWGuiDialogComputerCamera::SetLiveFeedMessageVisible(int bVisible)
+void CSWGuiDialogComputerCamera::SetLiveFeedMessageVisible(BOOL bVisible)
 {
 #ifdef _XBOX
     m_lblCameraTitle.SetEnabledFlag(bVisible);

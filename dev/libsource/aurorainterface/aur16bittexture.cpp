@@ -1,14 +1,14 @@
 #include "aurora.h"
 // PC 0x00783FA0 GOG 0x00783DA0 Xbox 0x00331320
-int CAurora16BitTexture::GetTextureAttrib(unsigned long* pnWidth,
-                                          unsigned long* pnHeight, float* pfAlpha,
-                                          int* pnFormat)
+BOOL CAurora16BitTexture::GetTextureAttrib(unsigned long* pnWidth,
+                                           unsigned long* pnHeight, float* pfAlpha,
+                                           int* pnFormat)
 {
     if (m_pRes != 0 && m_pRes->GetDemands() >= 1)
     {
         return m_pRes->Get4PCAttrib(pnWidth, pnHeight, pfAlpha, pnFormat);
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00783FE0 GOG 0x00783400 Xbox 0x00331360
 unsigned char* CAurora16BitTexture::GetTextureDataPtr()
@@ -42,24 +42,24 @@ void CAurora16BitTexture::Unload()
     }
 }
 // PC 0x00784040 GOG 0x00783E10 Xbox 0x003313C0
-int CAurora16BitTexture::ReadTextureHeader(int* pnA, int* pnB, float* pfC,
-                                           int* pnD)
+BOOL CAurora16BitTexture::ReadTextureHeader(int* pnA, int* pnB, float* pfC,
+                                            int* pnD)
 {
     S16BitTextureHeader textureHeader;
     if (m_pRes == 0)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pRes->ReadRaw(16, (char*)&textureHeader) == 0)
     {
-        return 0;
+        return FALSE;
     }
     double fValue = textureHeader.fAlpha;
     *pnA = textureHeader.nWidth;
     *pnB = textureHeader.nHeight;
     *pfC = fValue;
     *pnD = textureHeader.nFormat;
-    return 1;
+    return TRUE;
 }
 // PC 0x007840A0 GOG 0x00783E70 Xbox 0x00331420
 unsigned char* CAurora16BitTexture::GetPtrToResHelperInfo()
@@ -71,7 +71,7 @@ unsigned char* CAurora16BitTexture::GetPtrToResHelperInfo()
     return GetTextureDataPtr() - 22;
 }
 // PC 0x007842C0 GOG 0x00784090 Xbox 0x00331600
-CAurora16BitTexture::CAurora16BitTexture(CResRef cResRef, int bRequest)
+CAurora16BitTexture::CAurora16BitTexture(CResRef cResRef, BOOL bRequest)
     : CResHelper<CRes4PC, RESTYPE_4PC>()
 {
     SetResRef(cResRef, bRequest);

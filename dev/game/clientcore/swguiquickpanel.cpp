@@ -207,9 +207,9 @@ void CSWGuiQuickPanel::ConfirmCancel(CSWGuiControl* pControl)
     }
 }
 // PC 0x007611E0 GOG 0x00761280 Xbox 0x0013BDE0
-void CSWGuiQuickPanel::HandleInputEvent(int nEvent, int bPressed)
+void CSWGuiQuickPanel::HandleInputEvent(int nEvent, BOOL bPressed)
 {
-    if (bPressed != 0)
+    if (bPressed != FALSE)
     {
         switch (nEvent)
         {

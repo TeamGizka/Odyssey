@@ -55,7 +55,7 @@ struct CSWCFireForgetAnimation
 
     CSWCFireForgetAnimation();
 
-    int m_bActive;
+    BOOL m_bActive;
     unsigned short m_nAnimation;
     unsigned long m_nEndDay;
     unsigned long m_nEndTime;
@@ -100,8 +100,8 @@ public:
         return CExoString("");
     }
     virtual void AIUpdate() = 0;
-    virtual int LoadModel(const CResRef& cModel, unsigned char nModel,
-                          unsigned char nFlags) = 0;
+    virtual BOOL LoadModel(const CResRef& cModel, unsigned char nModel,
+                           unsigned char nFlags) = 0;
     virtual void UnloadModel() = 0;
     virtual void UnloadModel(unsigned char nModel) = 0;
     virtual void SetArea(CSWCArea* pArea);
@@ -113,26 +113,26 @@ public:
     }
 
     virtual void AttachToScene(CAurScene* pScene);
-    virtual Gob* GetModel(unsigned char nSlot, int bFlag);
-    virtual int SetAnimation(unsigned short nAnimation, int nFlags, int nParam);
+    virtual Gob* GetModel(unsigned char nSlot, BOOL bFlag);
+    virtual BOOL SetAnimation(unsigned short nAnimation, int nFlags, int nParam);
     virtual void AddFireForgetAnimation(unsigned short nAnimation, void* pData);
-    virtual int Hilite(const Vector& vColor, unsigned char nModel, float fSpeed,
-                       int bPulse);
-    virtual int UnHilite(unsigned char nModel);
-    virtual int SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap);
-    virtual int SetEnvMap(unsigned char nModel, int nType, int nFlags,
-                          const CResRef& cEnvMap);
-    virtual int AddVisualEffect(unsigned short nEffect, int nNode,
-                                unsigned long oidCreator,
-                                unsigned long oidTarget,
-                                unsigned char nBeamFlag, unsigned char nFlags,
-                                const Vector& vOffset);
-    virtual int DeleteVisualEffect(unsigned short nEffect);
+    virtual BOOL Hilite(const Vector& vColor, unsigned char nModel, float fSpeed,
+                        BOOL bPulse);
+    virtual BOOL UnHilite(unsigned char nModel);
+    virtual BOOL SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap);
+    virtual BOOL SetEnvMap(unsigned char nModel, int nType, int nFlags,
+                           const CResRef& cEnvMap);
+    virtual BOOL AddVisualEffect(unsigned short nEffect, int nNode,
+                                 unsigned long oidCreator,
+                                 unsigned long oidTarget,
+                                 unsigned char nBeamFlag, unsigned char nFlags,
+                                 const Vector& vOffset);
+    virtual BOOL DeleteVisualEffect(unsigned short nEffect);
     virtual void KillAllVisualEffects();
-    virtual int RefreshVisualEffects(int bFlag);
+    virtual BOOL RefreshVisualEffects(BOOL bFlag);
     virtual void UpdateVisualEffectsList();
     virtual void StopAllVisualEffects();
-    virtual int HasVisualEffectApplied(unsigned long nEffect);
+    virtual BOOL HasVisualEffectApplied(unsigned long nEffect);
     virtual CAurObject* GetCameraFollowPart()  // PC 0x00695550 GOG 0x006952F0 Xbox 0x00094080
     {
         return m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
@@ -166,9 +166,9 @@ public:
         return m_nPortraitId;
     }
     // PC 0x0065D0F0 GOG 0x0065CF00 Xbox 0x000A7970
-    virtual int ApplyShadowBlob()
+    virtual BOOL ApplyShadowBlob()
     {
-        return 1;
+        return TRUE;
     }
 
     virtual void RemoveShadowBlob();
@@ -217,12 +217,12 @@ public:
     }
     // PC 0x00695590 GOG 0x00695340 Xbox 0x000940C0
     virtual int BarkString(unsigned long nStrRef, const CExoString& sText,
-                               const CResRef& cSound, int bFlag)
+                               const CResRef& cSound, BOOL bFlag)
     {
         return BarkBubble(nStrRef, sText, cSound, bFlag);
     }
     virtual int BarkBubble(unsigned long nStrRef, const CExoString& sText,
-                           const CResRef& cSound, int bFlag);
+                           const CResRef& cSound, BOOL bFlag);
     // PC 0x006955A0 GOG 0x00695350 Xbox 0x0031ADD0
     virtual int LipSync(const CResRef& cLip)
     {
@@ -241,9 +241,9 @@ public:
     virtual void ClientServerSyncHandler_Animation(int nAnimation,
                                                    float fSpeed);
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
-    virtual int IsHostile()
+    virtual BOOL IsHostile()
     {
-        return 0;
+        return FALSE;
     }
 
     enum ReticlePointResult
@@ -265,8 +265,8 @@ public:
     void InsertFireForgetAnimation(unsigned short nAnimation,
                                   unsigned long nLength, float fSpeed,
                                   void* pData, unsigned long nDelay);
-    int GetTopFireForgetAnimation(unsigned short* pnAnimation, float* pfSpeed,
-                                  unsigned long* pnLength, void** ppData);
+    BOOL GetTopFireForgetAnimation(unsigned short* pnAnimation, float* pfSpeed,
+                                   unsigned long* pnLength, void** ppData);
     void RemoveTopFireForgetAnimation();
     void RemoveAllFireForgetAnimations();
     void AttachmentFromServerObject(CSWSObject* pObject);
@@ -274,7 +274,7 @@ public:
     void ClearAllActions();
     void ClearAllQueuedCombatActions();
 
-    int IsModelLoaded();
+    BOOL IsModelLoaded();
 
     enum FadeState
     {
@@ -285,14 +285,14 @@ public:
         FADE_STATE_FADING_OUT = 3
     };
     void SetFadeState(unsigned char nState);
-    void SetDesiredFadeState(unsigned char nState, int bFade,
+    void SetDesiredFadeState(unsigned char nState, BOOL bFade,
                              unsigned long nDelay, unsigned long nDuration);
 
-    int m_bStoneTexture;
-    int m_bBarkTexture;
-    int m_bShadeTexture;
+    BOOL m_bStoneTexture;
+    BOOL m_bBarkTexture;
+    BOOL m_bShadeTexture;
 
-    int m_bOtherTexture;
+    BOOL m_bOtherTexture;
     CExoLinkedListNode* m_pAIListPos;
     CSWCArea* m_pArea;
     CSWCArea* GetArea();
@@ -304,8 +304,8 @@ public:
     unsigned short m_nCurrentAnimation;
     unsigned short m_nQueuedAnimation;
     float m_fAnimationSpeed;
-    int m_bOutOfPlace;
-    int m_bPlayedOutOfPlace;
+    BOOL m_bOutOfPlace;
+    BOOL m_bPlayedOutOfPlace;
     unsigned short m_nLoopingAnimation;
     unsigned short m_nFireForgetCapacity;
     CSWCFireForgetAnimation* m_pFireForgetAnimations;
@@ -323,12 +323,12 @@ public:
     unsigned long m_nFadeDuration;
     unsigned char m_nFadeState;
     unsigned char m_nDesiredFadeState;
-    int m_bFadeFlag;
+    BOOL m_bFadeFlag;
     float m_fFadeAlpha;
 
-    int m_bVisibilityUpdated;
+    BOOL m_bVisibilityUpdated;
 
-    int m_bFadeHold;
+    BOOL m_bFadeHold;
 
     float m_fHeadHitHeight;
     CSWPortrait m_cPortrait;
@@ -342,9 +342,9 @@ public:
     CExoSoundSource* m_pVocalization;
     CExoStreamingSoundSource* m_pStreamingSound;
     int m_nVocalizationFlag;
-    int m_bShadowsVisible;
+    BOOL m_bShadowsVisible;
     Vector m_vGroundNormal;
-    int m_bFadeLocked;
+    BOOL m_bFadeLocked;
     CExoString m_sFeedbackInfo;
     int m_nFeedbackTime;
     CallBack* m_pQueuedAnimationCallback;
@@ -353,7 +353,7 @@ public:
     CSWCAnimBase* GetAnimationBase();
     void HidePopUpBubble();
     void KillPopUpBubble();
-    void SetPopUpBubbleText(const CExoString& sText, int bShow,
+    void SetPopUpBubbleText(const CExoString& sText, BOOL bShow,
                             float fScale, float fDuration);
     void SetPopUpBubblePortrait(const CResRef& cPortrait);
     void SetPopUpBubbleDefaultText(const CExoString& sText);
@@ -364,35 +364,35 @@ public:
     int DisableBumpedOutShell();
     void EnableDistortion();
     void DisableDistortion();
-    int RestoreEnvMap();
-    int RestoreTexture();
-    int RestoreTexture(unsigned char nModel);
-    int AnimationStationary(unsigned short nAnimation);
+    BOOL RestoreEnvMap();
+    BOOL RestoreTexture();
+    BOOL RestoreTexture(unsigned char nModel);
+    BOOL AnimationStationary(unsigned short nAnimation);
     int AnimationPause(unsigned short nAnimation);
     int AnimationWalking(unsigned short nAnimation);
     int AnimationRunning(unsigned short nAnimation);
-    int AnimationLooping(unsigned short nAnimation);
+    BOOL AnimationLooping(unsigned short nAnimation);
     int AnimationPlayOutOfPlace(unsigned short nAnimation);
-    int AnimationFireAndForget(unsigned short nAnimation);
+    BOOL AnimationFireAndForget(unsigned short nAnimation);
     int AnimationOverlay(unsigned short nAnimation);
     int AnimationDialog(unsigned short nAnimation);
-    int AnimationParry(unsigned short nAnimation);
-    int AnimationAttack(unsigned short nAnimation);
+    BOOL AnimationParry(unsigned short nAnimation);
+    BOOL AnimationAttack(unsigned short nAnimation);
     int AnimationHideEquippedItems(unsigned short nAnimation);
-    int AbortFireForgetAnimation(int bAbort);
+    BOOL AbortFireForgetAnimation(BOOL bAbort);
     void SetFeedbackInfo(const CExoString& sFeedback);
     void GetFeedbackInfo(CExoString& sFeedback, unsigned long& nTime);
     void DetachFromServerObject();
-    int SetLoopingAnimation(unsigned short nAnimation);
-    int SetAlpha(float fAlpha, unsigned char nFlags);
-    int ReplaceTexture(unsigned char nModel, const CResRef& cOld,
-                       const CResRef& cNew, int nFlags);
-    int ReplaceTexture(const CResRef& cOld, const CResRef& cNew, int nFlags);
-    void SetWind(int bEnabled, float fStrength);
+    BOOL SetLoopingAnimation(unsigned short nAnimation);
+    BOOL SetAlpha(float fAlpha, unsigned char nFlags);
+    BOOL ReplaceTexture(unsigned char nModel, const CResRef& cOld,
+                        const CResRef& cNew, int nFlags);
+    BOOL ReplaceTexture(const CResRef& cOld, const CResRef& cNew, int nFlags);
+    void SetWind(BOOL bEnabled, float fStrength);
 
     void UpdateFloatyText();
-    void NewVocalization(const CResRef& cVocalization, int nParam);
-    int CalculateProjectileTimeToTarget(const Vector& vTarget, int bFlag);
+    void NewVocalization(const CResRef& cVocalization, BOOL nParam);
+    int CalculateProjectileTimeToTarget(const Vector& vTarget, BOOL bFlag);
     void QueuedCallback(CAurObject* pObject, char* sEvent);
     void AcquireAnimationBase(CSWCObject* pSource);
     void TestAndReEquipweapons(int nFlag, unsigned short nAnimation);
@@ -404,7 +404,7 @@ public:
     void AnimationDamage(unsigned short nAnimation);
     void AnimationDodge(unsigned short nAnimation);
     void ShowPopUpBubble(const Vector& vPosition);
-    int FadeObject();
+    BOOL FadeObject();
     void SetObjectVisibilityOnSetArea(CSWCArea* pArea);
 
     void MenuActionUseSecuritySpike(unsigned long oidItem, CSWCCreature* pCreature);

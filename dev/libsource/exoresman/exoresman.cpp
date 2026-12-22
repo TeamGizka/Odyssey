@@ -97,7 +97,7 @@ char* CResRef::GetResRefStr() const
     return RETURN_BUFFERS[s_nCurBufferIndex];
 }
 // PC 0x004060D0 GOG 0x004060A0 Xbox 0x00151810
-int CResRef::IsValid() const
+BOOL CResRef::IsValid() const
 {
     return m_resRef[0] != 0;
 }
@@ -269,8 +269,8 @@ CExoResMan::~CExoResMan()
     }
 }
 // PC 0x00408A00 GOG 0x004089D0 Xbox 0x00154680
-int CExoResMan::AddEncapsulatedResourceFile(const CExoString& sFileName,
-                                            unsigned long nId)
+BOOL CExoResMan::AddEncapsulatedResourceFile(const CExoString& sFileName,
+                                             unsigned long nId)
 {
     return AddKeyTable(sFileName, TABLE_ENCAPSULATED, nId);
 }
@@ -290,8 +290,8 @@ void CExoResMan::AddResourceDirectory(const CExoString& sFileName)
     AddKeyTable(sFileName, TABLE_DIRECTORY, 0);
 }
 // PC 0x00406F20 GOG 0x00406EF0 Xbox 0x00152F70
-int CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
-                            unsigned long nId)
+BOOL CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
+                             unsigned long nId)
 {
     CExoLinkedList<CExoKeyTable>* pList;
     unsigned long nIdBase;
@@ -318,7 +318,7 @@ int CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
         nIdBase = 0x20000000;
         break;
     default:
-        return 0;
+        return FALSE;
     }
 
     anUsedIds[0] = 0;
@@ -351,7 +351,7 @@ int CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
 
                 pTable->RebuildTable();
 
-                return 1;
+                return TRUE;
             }
 
 #ifdef _XBOX
@@ -382,10 +382,10 @@ int CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
     CExoKeyTable* pNewTable = new CExoKeyTable;
     CExoLinkedListNode* pNode = pList->AddHead(pNewTable);
 
-    int bResult = pNewTable->BuildNewTable(nType, sFileName, nTableId, 1);
+    BOOL bResult = pNewTable->BuildNewTable(nType, sFileName, nTableId, 1);
     pNewTable->m_nPriority = nId;
 
-    if (bResult == 0)
+    if (bResult == FALSE)
     {
         pList->Remove(pNode);
         delete pNewTable;
@@ -394,7 +394,7 @@ int CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
     return bResult;
 }
 // PC 0x00408A80 GOG 0x00408A50 Xbox 0x00154700
-int CExoResMan::RemoveEncapsulatedResourceFile(const CExoString& sFileName)
+BOOL CExoResMan::RemoveEncapsulatedResourceFile(const CExoString& sFileName)
 {
     return RemoveKeyTable(sFileName, TABLE_ENCAPSULATED);
 }
@@ -404,18 +404,18 @@ int CExoResMan::RemoveResourceImageFile(const CExoString& sFileName)
     return RemoveKeyTable(sFileName, TABLE_RESOURCE_IMAGE);
 }
 // PC 0x00408B20 GOG 0x00408AF0 Xbox 0x00154720
-int CExoResMan::RemoveFixedKeyTableFile(const CExoString& sFileName)
+BOOL CExoResMan::RemoveFixedKeyTableFile(const CExoString& sFileName)
 {
     return RemoveKeyTable(sFileName, TABLE_KEY);
 }
 // PC 0x00408B30 GOG 0x00408B00 Xbox 0x00154730
-int CExoResMan::RemoveResourceDirectory(const CExoString& sFileName)
+BOOL CExoResMan::RemoveResourceDirectory(const CExoString& sFileName)
 {
     return RemoveKeyTable(sFileName, TABLE_DIRECTORY);
 }
 
 // Dead code: not in the PC executable
-int CExoResMan::UpdateEncapsulatedResourceFile(const CExoString& sFileName)
+BOOL CExoResMan::UpdateEncapsulatedResourceFile(const CExoString& sFileName)
 {
     return UpdateKeyTable(sFileName, TABLE_ENCAPSULATED);
 }
@@ -427,12 +427,12 @@ int CExoResMan::UpdateResourceImageFile(const CExoString& sFileName)
 }
 
 // Dead code: not in the PC executable
-int CExoResMan::UpdateFixedKeyTableFile(const CExoString& sFileName)  // Xbox 0x00154720
+BOOL CExoResMan::UpdateFixedKeyTableFile(const CExoString& sFileName)  // Xbox 0x00154720
 {
     return UpdateKeyTable(sFileName, TABLE_KEY);
 }
 // PC 0x00408B40 GOG 0x00408B10 Xbox 0x00154740
-int CExoResMan::UpdateResourceDirectory(const CExoString& sFileName)
+BOOL CExoResMan::UpdateResourceDirectory(const CExoString& sFileName)
 {
     return UpdateKeyTable(sFileName, 2);
 }
@@ -563,7 +563,7 @@ void* CExoResMan::Demand(CRes* pRes)
         }
         else
         {
-            int bServiced;
+            BOOL bServiced;
 
             switch (pRes->m_nResId >> 30)
             {
@@ -606,7 +606,7 @@ void* CExoResMan::Demand(CRes* pRes)
     return NULL;
 }
 // PC 0x00408DF0 GOG 0x00408DC0 Xbox 0x00154850
-void CExoResMan::Dump(CRes* pRes, int bFlag)
+void CExoResMan::Dump(CRes* pRes, BOOL bFlag)
 {
     if (pRes != NULL)
     {
@@ -621,13 +621,13 @@ void CExoResMan::Dump(CRes* pRes, int bFlag)
     }
 }
 // PC 0x00408E20 GOG 0x00408DF0 Xbox 0x00154880
-int CExoResMan::Exists(const CResRef& cResRef, unsigned short nType,
-                       unsigned long* pnTableType)
+BOOL CExoResMan::Exists(const CResRef& cResRef, unsigned short nType,
+                        unsigned long* pnTableType)
 {
     CExoKeyTable* pTable = NULL;
     CKeyTableEntry* pEntry;
 
-    int bExists = GetKeyEntry(cResRef, nType, &pTable, &pEntry);
+    BOOL bExists = GetKeyEntry(cResRef, nType, &pTable, &pEntry);
 
     if (bExists && pnTableType != NULL)
     {
@@ -637,8 +637,8 @@ int CExoResMan::Exists(const CResRef& cResRef, unsigned short nType,
     return bExists;
 }
 // PC 0x00408E60 GOG 0x00408E30 Xbox 0x001548C0
-int CExoResMan::Exists(const CResRef& cResRef, unsigned short nType,
-                       unsigned long nTableType)
+BOOL CExoResMan::Exists(const CResRef& cResRef, unsigned short nType,
+                        unsigned long nTableType)
 {
     CExoLinkedList<CExoKeyTable>* pList = NULL;
     CExoKeyTable* pTable;
@@ -666,7 +666,7 @@ int CExoResMan::Exists(const CResRef& cResRef, unsigned short nType,
                                     0);
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00408EC0 GOG 0x00408E90 Xbox 0x00154920
 CExoStringList* CExoResMan::GetResOfType(unsigned short nType, CRes* pRes)
@@ -804,7 +804,7 @@ void CExoResMan::Update(unsigned long nTime)
     }
 }
 // PC 0x00409090 GOG 0x00409060 Xbox 0x00154E40
-int CExoResMan::ReadRaw(CRes* pRes, int nSize, char* pBuffer)
+BOOL CExoResMan::ReadRaw(CRes* pRes, int nSize, char* pBuffer)
 {
     int bResult;
 
@@ -827,12 +827,12 @@ int CExoResMan::ReadRaw(CRes* pRes, int nSize, char* pBuffer)
     return bResult;
 }
 // PC 0x004090F0 GOG 0x004090C0 Xbox 0x00155CA0
-int CExoResMan::WipeDirectory(const CExoString& sPath, int bDeleteFiles,
-                              int bRemoveDirectory, int bRecurseClean,
-                              int bRecurse)
+BOOL CExoResMan::WipeDirectory(const CExoString& sPath, BOOL bDeleteFiles,
+                               BOOL bRemoveDirectory, BOOL bRecurseClean,
+                               BOOL bRecurse)
 {
     CExoString sFullPath;
-    int bResult = 1;
+    BOOL bResult = TRUE;
 
     if (bDeleteFiles)
     {
@@ -853,12 +853,12 @@ int CExoResMan::WipeDirectory(const CExoString& sPath, int bDeleteFiles,
 
                 if (nDot < 0)
                 {
-                    return 0;
+                    return FALSE;
                 }
 
                 if (!RemoveFile(sPath + "\\" + sFile.SubString(0, nDot), nType))
                 {
-                    return 0;
+                    return FALSE;
                 }
             }
         }
@@ -878,7 +878,7 @@ int CExoResMan::WipeDirectory(const CExoString& sPath, int bDeleteFiles,
             if (!WipeDirectory(sPath + "\\" + sDirectory, bDeleteFiles, 1, 1,
                                1))
             {
-                return 0;
+                return FALSE;
             }
         }
     }
@@ -896,7 +896,7 @@ int CExoResMan::WipeDirectory(const CExoString& sPath, int bDeleteFiles,
             if (!WipeDirectory(sPath + "\\" + sDirectory, bDeleteFiles, 0, 1,
                                0))
             {
-                return 0;
+                return FALSE;
             }
         }
     }
@@ -907,7 +907,7 @@ int CExoResMan::WipeDirectory(const CExoString& sPath, int bDeleteFiles,
 
         if (sFullPath.GetLength() == 0)
         {
-            return 0;
+            return FALSE;
         }
 
         bResult = RemoveDirectoryA(sFullPath.CStr());
@@ -916,14 +916,14 @@ int CExoResMan::WipeDirectory(const CExoString& sPath, int bDeleteFiles,
     return bResult;
 }
 // PC 0x004096A0 GOG 0x00409670 Xbox 0x001561D0
-int CExoResMan::CleanDirectory(const CExoString& sPath, int bRecurse,
-                               int bRecurseClean)
+BOOL CExoResMan::CleanDirectory(const CExoString& sPath, BOOL bRecurse,
+                                BOOL bRecurseClean)
 {
     return WipeDirectory(sPath, 1, 0, bRecurseClean, bRecurse);
 }
 // PC 0x004096C0 GOG 0x00409690 Xbox 0x001561F0
-int CExoResMan::NukeDirectory(const CExoString& sPath, int bDeleteFiles,
-                              int bRecurse)
+BOOL CExoResMan::NukeDirectory(const CExoString& sPath, BOOL bDeleteFiles,
+                               BOOL bRecurse)
 {
     return WipeDirectory(sPath, bDeleteFiles, 1, 0, bRecurse);
 }
@@ -936,12 +936,12 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
     CExoCriticalSection* pCriticalSection = &m_csAsync;
     pCriticalSection->EnterCriticalSection();
 
-    int bResult = 1;
-    int bSaveGame = 0;
+    BOOL bResult = TRUE;
+    BOOL bSaveGame = FALSE;
     CExoString sPath;
     CExoString sDirectory;
 
-    if (m_bAsyncIsModule == 0)
+    if (m_bAsyncIsModule == FALSE)
     {
         sPath = CExoString("RIMS:") + m_sAsyncModuleName;
         bResult = AddKeyTable(sPath, TABLE_RESOURCE_IMAGE, 0);
@@ -1031,7 +1031,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
 
                         if (bResult)
                         {
-                            bSaveGame = 1;
+                            bSaveGame = TRUE;
                             m_nAsyncLoadedFlags |= LOADED_SAVE_GAME_RIM;
                         }
                     }
@@ -1116,7 +1116,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
 
     if (bResult)
     {
-        m_nAsyncState = (bSaveGame == 0) + ASYNC_MODULE_LOADED;
+        m_nAsyncState = (bSaveGame == FALSE) + ASYNC_MODULE_LOADED;
     }
     else
     {
@@ -1131,13 +1131,13 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
     CExoCriticalSection* pCriticalSection = &m_csAsync;
     pCriticalSection->EnterCriticalSection();
 
-    int bResult = 1;
-    int bSaveGame = 0;
+    BOOL bResult = TRUE;
+    BOOL bSaveGame = FALSE;
     CExoString sPath;
     CExoString sName;
     int nDownloadedPackage = FindModuleDownloadedPkg(m_sAsyncModuleName);
 
-    if (m_bAsyncIsModule == 0)
+    if (m_bAsyncIsModule == FALSE)
     {
         sPath = CExoString("RIMS:") + m_sAsyncModuleName;
         bResult = AddKeyTable(sPath, TABLE_RESOURCE_IMAGE, 0);
@@ -1214,7 +1214,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
 
                         if (bResult)
                         {
-                            bSaveGame = 1;
+                            bSaveGame = TRUE;
                             m_nAsyncLoadedFlags |= LOADED_SAVE_GAME_RIM;
                         }
                     }
@@ -1293,7 +1293,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
 
     if (bResult)
     {
-        m_nAsyncState = (bSaveGame == 0) + ASYNC_MODULE_LOADED;
+        m_nAsyncState = (bSaveGame == FALSE) + ASYNC_MODULE_LOADED;
     }
     else
     {
@@ -1306,14 +1306,14 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
 #endif
 
 // Dead code: not in the PC executable
-int CExoResMan::GetNewResRef(const CResRef& cResRef, unsigned short nType,
-                             CResRef& cNewResRef)
+BOOL CExoResMan::GetNewResRef(const CResRef& cResRef, unsigned short nType,
+                              CResRef& cNewResRef)
 {
     char szResRef[20];
     char* pPrefix = NULL;
     char* pNumber = NULL;
     int nLength, nSplit, nPrefixLength, nDigits, nNumber, nNext;
-    int bFound = 0;
+    BOOL bFound = FALSE;
 
     cNewResRef = cResRef;
     memcpy(szResRef, cNewResRef.GetResRef(), 16);
@@ -1364,11 +1364,11 @@ int CExoResMan::GetNewResRef(const CResRef& cResRef, unsigned short nType,
 
             CExoKeyTable* pTable = NULL;
             CKeyTableEntry* pEntry = NULL;
-            int bExists = GetKeyEntry(cNewResRef, nType, &pTable, &pEntry);
+            BOOL bExists = GetKeyEntry(cNewResRef, nType, &pTable, &pEntry);
             sprintf(pNumber, "%d", nNext++);
             if (!bExists)
             {
-                bFound = 1;
+                bFound = TRUE;
                 break;
             }
             if (strlen(pNumber) > 3)
@@ -1399,12 +1399,12 @@ void* CRes::Demand()
     return g_pExoResMan->Demand(this);
 }
 // PC 0x00409E30 GOG 0x00409E00 Xbox 0x001558C0
-int CRes::ReadRaw(int nSize, char* pBuffer)
+BOOL CRes::ReadRaw(int nSize, char* pBuffer)
 {
     return g_pExoResMan->ReadRaw(this, nSize, pBuffer);
 }
 // PC 0x00409E50 GOG 0x00409E20 Xbox 0x001558E0
-void CRes::Dump(int bFlag)
+void CRes::Dump(BOOL bFlag)
 {
     g_pExoResMan->Dump(this, bFlag);
 }
@@ -1447,7 +1447,7 @@ CExoResMan::CExoResMan()
     CResGFFFieldIDHash::Initialize();
 
     m_pCurrentAsyncRes = NULL;
-    m_bUpdateDisabled = 0;
+    m_bUpdateDisabled = FALSE;
     m_bCharGenImageLoaded = 0;
     m_bMainMenuImageLoaded = 0;
     m_nImageLoadedFlagsUnused = 0;
@@ -1471,7 +1471,7 @@ CExoResMan::CExoResMan()
 
     m_nAsyncState = CExoResMan::ASYNC_IDLE;
     m_nAsyncLoadedFlags = 0;
-    m_bExitAsyncThread = 0;
+    m_bExitAsyncThread = FALSE;
 
     int nParameter = 0;
 
@@ -1516,7 +1516,7 @@ int CExoResMan::ReleaseResObject(CRes* pRes)
 // Dead code: not in the PC executable
 void CExoResMan::ResumeServicing()  // Xbox 0x00328AE0
 {
-    m_bUpdateDisabled = 0;
+    m_bUpdateDisabled = FALSE;
 }
 
 // Dead code: not in the PC executable
@@ -1529,18 +1529,18 @@ int CExoResMan::ValidateSignedResource(const CExoString& sFileName,
 }
 
 // Dead code: not in the PC executable
-int CExoResMan::SetTotalResourceMemory(int nMemory)
+BOOL CExoResMan::SetTotalResourceMemory(int nMemory)
 {
     if (nMemory > (int)m_nTotalPhysicalMemory)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_nMemoryLimit > nMemory)
     {
         if (m_nMemoryLimit - nMemory > m_nAvailableMemory)
         {
-            return 0;
+            return FALSE;
         }
 
         m_nAvailableMemory -= m_nMemoryLimit - nMemory;
@@ -1552,13 +1552,13 @@ int CExoResMan::SetTotalResourceMemory(int nMemory)
 
     m_nMemoryLimit = nMemory;
 
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
 void CExoResMan::SuspendServicing()
 {
-    m_bUpdateDisabled = 1;
+    m_bUpdateDisabled = TRUE;
 }
 // PC 0x0040A050 GOG 0x0040A020 Xbox 0x00156210
 CRes::~CRes()
@@ -1573,11 +1573,11 @@ CRes::~CRes()
     }
 }
 // PC 0x00407120 GOG 0x004070F0 Xbox 0x00153150
-int CExoResMan::Free(CRes* pRes)
+BOOL CExoResMan::Free(CRes* pRes)
 {
     if (pRes == NULL || pRes->m_pResource == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     CExoLinkedListNode* pPos = m_lstReleased.GetHeadPos();
@@ -1585,7 +1585,7 @@ int CExoResMan::Free(CRes* pRes)
 
     if (pCurrent == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     while (pCurrent != NULL)
@@ -1596,20 +1596,20 @@ int CExoResMan::Free(CRes* pRes)
 
             if (pRes->m_nFlags & 0x10)
             {
-                return 0;
+                return FALSE;
             }
 
             m_lstReleased.Remove(pPos);
             FreeResourceData(pRes);
             pRes->m_nFlags &= ~0x114;
 
-            return 1;
+            return TRUE;
         }
 
         pCurrent = m_lstReleased.GetNext(pPos);
     }
 
-    return 0;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
@@ -1650,7 +1650,7 @@ void CExoResMan::DumpTable(CExoLinkedList<CExoKeyTable>& lstTables)
     }
 }
 // PC 0x004071A0 GOG 0x00407170 Xbox 0x001531D0
-int CExoResMan::FreeChunk()
+BOOL CExoResMan::FreeChunk()
 {
     unsigned long nFreed = 0;
     CExoLinkedListNode* pPos = m_lstReleased.GetHeadPos();
@@ -1722,12 +1722,12 @@ CExoLocString CExoResMan::GetEncapsulatedFileDescription(
     return lsDescription;
 }
 // PC 0x004072A0 GOG 0x00407270 Xbox 0x00153280
-int CExoResMan::GetKeyEntryFromTable(CExoLinkedList<CExoKeyTable>& lstTables,
-                                     const CResRef& cResRef,
-                                     unsigned short nType,
-                                     CExoKeyTable** ppTable,
-                                     CKeyTableEntry** ppEntry,
-                                     unsigned long nId)
+BOOL CExoResMan::GetKeyEntryFromTable(CExoLinkedList<CExoKeyTable>& lstTables,
+                                      const CResRef& cResRef,
+                                      unsigned short nType,
+                                      CExoKeyTable** ppTable,
+                                      CKeyTableEntry** ppEntry,
+                                      unsigned long nId)
 {
     CKeyTableEntry* pEntry;
     CExoKeyTable* pTable;
@@ -1750,53 +1750,53 @@ int CExoResMan::GetKeyEntryFromTable(CExoLinkedList<CExoKeyTable>& lstTables,
             {
                 *ppTable = pTable;
                 *ppEntry = pEntry;
-                return 1;
+                return TRUE;
             }
         }
 
         pTable = lstTables.GetNext(pPos);
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00407330 GOG 0x00407300 Xbox 0x00153310
-int CExoResMan::GetKeyEntry(const CResRef& cResRef, unsigned short nType,
-                            CExoKeyTable** ppTable, CKeyTableEntry** ppEntry)
+BOOL CExoResMan::GetKeyEntry(const CResRef& cResRef, unsigned short nType,
+                             CExoKeyTable** ppTable, CKeyTableEntry** ppEntry)
 {
     if (GetKeyEntryFromTable(m_lstDirectories, cResRef, nType, ppTable, ppEntry,
                              0))
     {
-        return 1;
+        return TRUE;
     }
 
     if (GetKeyEntryFromTable(m_lstEncapsulated, cResRef, nType, ppTable,
                              ppEntry, 1))
     {
-        return 1;
+        return TRUE;
     }
 
     if (GetKeyEntryFromTable(m_lstResourceImages, cResRef, nType, ppTable,
                              ppEntry, 0))
     {
-        return 1;
+        return TRUE;
     }
 
     if (GetKeyEntryFromTable(m_lstEncapsulated, cResRef, nType, ppTable,
                              ppEntry, 2))
     {
-        return 1;
+        return TRUE;
     }
 
     if (GetKeyEntryFromTable(m_lstKeyTables, cResRef, nType, ppTable, ppEntry,
                              0))
     {
-        return 1;
+        return TRUE;
     }
 
     *ppTable = NULL;
     *ppEntry = NULL;
 
-    return 0;
+    return FALSE;
 }
 // PC 0x004073E0 GOG 0x004073B0 Xbox 0x001533C0
 CExoStringList* CExoResMan::GetResOfTypeFromTable(
@@ -1838,7 +1838,7 @@ CExoStringList* CExoResMan::GetResOfTypeFromTable(
 }
 // PC 0x00407490 GOG 0x00407460 Xbox 0x00153470
 CExoStringList* CExoResMan::GetResOfType(unsigned short nType,
-                                         int bEncapsulatedOnly)
+                                         BOOL bEncapsulatedOnly)
 {
     CExoStringList* pList = GetResOfTypeFromTable(m_lstEncapsulated, nType);
 
@@ -1912,7 +1912,7 @@ CRes* CExoResMan::GetResObject(const CResRef& cResRef, unsigned short nType)
             CExoString sResRef;
             CExoString sTableType;
             CExoString sExtension;
-            int bReport = TRUE;
+            BOOL bReport = TRUE;
 
             switch (pTable->m_nTableType)
             {
@@ -2031,7 +2031,7 @@ CExoKeyTable* CExoResMan::GetTable(CRes* pRes)
     return NULL;
 }
 // PC 0x00407880 GOG 0x00407850 Xbox 0x00153810
-int CExoResMan::GetTableCount(CRes* pRes, int bCountAll)
+int CExoResMan::GetTableCount(CRes* pRes, BOOL bCountAll)
 {
     CExoKeyTable* pTable = GetTable(pRes);
 
@@ -2048,7 +2048,7 @@ int CExoResMan::GetTableCount(CRes* pRes, int bCountAll)
 int g_nContiguousResourceMemory;
 #endif
 // PC 0x004078B0 GOG 0x00407880 Xbox 0x00153840
-int CExoResMan::Malloc(CRes* pRes)
+BOOL CExoResMan::Malloc(CRes* pRes)
 {
     while ((int)pRes->m_nSize > m_nAvailableMemory && FreeChunk())
     {
@@ -2102,13 +2102,13 @@ int CExoResMan::Malloc(CRes* pRes)
     if (pRes->m_pResource == NULL)
     {
         m_nAvailableMemory += pRes->m_nSize;
-        return 0;
+        return FALSE;
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x00407930 GOG 0x00407900 Xbox 0x00153940
-int CExoResMan::RemoveKeyTable(const CExoString& sFileName, unsigned long nType)
+BOOL CExoResMan::RemoveKeyTable(const CExoString& sFileName, unsigned long nType)
 {
     CExoLinkedList<CExoKeyTable>* pList;
 
@@ -2127,7 +2127,7 @@ int CExoResMan::RemoveKeyTable(const CExoString& sFileName, unsigned long nType)
         pList = &m_lstResourceImages;
         break;
     default:
-        return 0;
+        return FALSE;
     }
 
     CExoKeyTable* pTable;
@@ -2146,33 +2146,33 @@ int CExoResMan::RemoveKeyTable(const CExoString& sFileName, unsigned long nType)
             pList->Remove(pPos);
             delete pTable;
 
-            return 1;
+            return TRUE;
         }
 
         pTable = pList->GetNext(pPos);
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x004079F0 GOG 0x004079C0 Xbox 0x00154A10
-int CExoResMan::ServiceFromDirectory(CRes* pRes, int bAsync)
+BOOL CExoResMan::ServiceFromDirectory(CRes* pRes, BOOL bAsync)
 {
     CExoString sFullPath;
     CExoString sResRef;
 
     if (pRes == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (pRes->m_nFlags & CRes::FLAG_SERVICED)
     {
-        return 0;
+        return FALSE;
     }
 
     if (pRes->m_pKeyEntry == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     CExoKeyTable* pTable;
@@ -2206,7 +2206,7 @@ int CExoResMan::ServiceFromDirectory(CRes* pRes, int bAsync)
                 if (!VerifySignatureFile(sFullPath, pRes->m_pKeyEntry->m_nType,
                                          0, 0))
                 {
-                    return 0;
+                    return FALSE;
                 }
 #endif
 
@@ -2220,13 +2220,13 @@ int CExoResMan::ServiceFromDirectory(CRes* pRes, int bAsync)
 
             if (pFile == NULL)
             {
-                return 0;
+                return FALSE;
             }
 
             if (!pFile->FileOpened())
             {
                 delete pFile;
-                return 0;
+                return FALSE;
             }
 
             unsigned long nSize = pFile->GetSize();
@@ -2236,26 +2236,26 @@ int CExoResMan::ServiceFromDirectory(CRes* pRes, int bAsync)
             if (nSize == 0)
             {
                 delete pFile;
-                return 0;
+                return FALSE;
             }
 
             if (!Malloc(pRes))
             {
                 delete pFile;
-                return 0;
+                return FALSE;
             }
 
             if (bAsync)
             {
                 m_pCurrentAsyncFile = pFile;
                 pFile->ReadAsync(pRes->m_pResource, nSize, 1);
-                return 1;
+                return TRUE;
             }
 
             pFile->Read(pRes->m_pResource, nSize, 1);
             delete pFile;
 
-            int bServiced = pRes->OnResourceServiced();
+            BOOL bServiced = pRes->OnResourceServiced();
 
             pRes->m_nFlags = (pRes->m_nFlags & ~CRes::FLAG_SERVICED) | (bServiced ? CRes::FLAG_SERVICED : 0);
 
@@ -2264,19 +2264,19 @@ int CExoResMan::ServiceFromDirectory(CRes* pRes, int bAsync)
         pTable = m_lstDirectories.GetNext(pPos);
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00407DE0 GOG 0x00407DB0 Xbox 0x00153A10
-int CExoResMan::ServiceFromEncapsulated(CRes* pRes, int bAsync)
+BOOL CExoResMan::ServiceFromEncapsulated(CRes* pRes, BOOL bAsync)
 {
     if (pRes == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (pRes->m_nFlags & 0x4)
     {
-        return 0;
+        return FALSE;
     }
 
     CExoKeyTable* pTable;
@@ -2305,13 +2305,13 @@ int CExoResMan::ServiceFromEncapsulated(CRes* pRes, int bAsync)
                 if (!Malloc(pRes))
                 {
                     pTable->m_pPackedFiles[0]->DeleteAsyncRefCount();
-                    return 0;
+                    return FALSE;
                 }
 
                 m_pCurrentAsyncFile = pTable->m_pPackedFiles[0]->GetAsyncFile();
                 pTable->m_pPackedFiles[0]->ReadResourceAsync(
                     pRes->m_nResId, pRes->m_pResource, nSize, 0);
-                return 1;
+                return TRUE;
             }
 
             pTable->m_pPackedFiles[0]->AddRefCount();
@@ -2324,19 +2324,19 @@ int CExoResMan::ServiceFromEncapsulated(CRes* pRes, int bAsync)
             if (!Malloc(pRes))
             {
                 pTable->m_pPackedFiles[0]->DeleteRefCount();
-                return 0;
+                return FALSE;
             }
 
             if (pTable->m_pPackedFiles[0]->ReadResource(
                     pRes->m_nResId, pRes->m_pResource, nSize, 0) != nSize)
             {
                 pTable->m_pPackedFiles[0]->DeleteRefCount();
-                return 0;
+                return FALSE;
             }
 
             pTable->m_pPackedFiles[0]->DeleteRefCount();
 
-            int bServiced = pRes->OnResourceServiced();
+            BOOL bServiced = pRes->OnResourceServiced();
 
             pRes->m_nFlags = (pRes->m_nFlags & ~0x4) | (bServiced ? 0x4 : 0);
 
@@ -2346,10 +2346,10 @@ int CExoResMan::ServiceFromEncapsulated(CRes* pRes, int bAsync)
         pTable = m_lstEncapsulated.GetNext(pPos);
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00407F60 GOG 0x00407F30 Xbox 0x00153B80
-int CExoResMan::ServiceFromImage(CRes* pRes, int bAsync)
+int CExoResMan::ServiceFromImage(CRes* pRes, BOOL bAsync)
 {
     if (pRes == NULL)
     {
@@ -2391,16 +2391,16 @@ int CExoResMan::ServiceFromImage(CRes* pRes, int bAsync)
     return 0;
 }
 // PC 0x00408010 GOG 0x00407FE0 Xbox 0x00153C30
-int CExoResMan::ServiceFromResFile(CRes* pRes, int bAsync)
+BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
 {
     if (pRes == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (pRes->m_nFlags & 0x4)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nFile = (pRes->m_nResId >> 20) & 0x3FF;
@@ -2431,14 +2431,14 @@ int CExoResMan::ServiceFromResFile(CRes* pRes, int bAsync)
                 if (!Malloc(pRes))
                 {
                     pTable->m_pPackedFiles[nFile]->DeleteAsyncRefCount();
-                    return 0;
+                    return FALSE;
                 }
 
                 m_pCurrentAsyncFile =
                     pTable->m_pPackedFiles[nFile]->GetAsyncFile();
                 pTable->m_pPackedFiles[nFile]->ReadResourceAsync(
                     pRes->m_nResId, pRes->m_pResource, nSize, 0);
-                return 1;
+                return TRUE;
             }
 
             pTable->m_pPackedFiles[nFile]->AddRefCount();
@@ -2452,19 +2452,19 @@ int CExoResMan::ServiceFromResFile(CRes* pRes, int bAsync)
             if (!Malloc(pRes))
             {
                 pTable->m_pPackedFiles[nFile]->DeleteRefCount();
-                return 0;
+                return FALSE;
             }
 
             if (pTable->m_pPackedFiles[nFile]->ReadResource(
                     pRes->m_nResId, pRes->m_pResource, nSize, 0) != nSize)
             {
                 pTable->m_pPackedFiles[nFile]->DeleteRefCount();
-                return 0;
+                return FALSE;
             }
 
             pTable->m_pPackedFiles[nFile]->DeleteRefCount();
 
-            int bServiced = pRes->OnResourceServiced();
+            BOOL bServiced = pRes->OnResourceServiced();
 
             if (bServiced)
             {
@@ -2484,10 +2484,10 @@ int CExoResMan::ServiceFromResFile(CRes* pRes, int bAsync)
         pTable = m_lstKeyTables.GetNext(pPos);
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x004081F0 GOG 0x004081C0 Xbox 0x00153E10
-int CExoResMan::UpdateKeyTable(const CExoString& sFileName, unsigned long nType)
+BOOL CExoResMan::UpdateKeyTable(const CExoString& sFileName, unsigned long nType)
 {
     CExoLinkedList<CExoKeyTable>* pList;
 
@@ -2506,7 +2506,7 @@ int CExoResMan::UpdateKeyTable(const CExoString& sFileName, unsigned long nType)
         pList = &m_lstResourceImages;
         break;
     default:
-        return 0;
+        return FALSE;
     }
 
     CExoKeyTable* pTable;
@@ -2522,28 +2522,28 @@ int CExoResMan::UpdateKeyTable(const CExoString& sFileName, unsigned long nType)
         if (pTable != NULL && sFileName.CompareNoCase(pTable->m_sResourceName))
         {
             pTable->RebuildTable();
-            return 1;
+            return TRUE;
         }
 
         pTable = pList->GetNext(pPos);
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00408290 GOG 0x00408260 Xbox 0x00153EB0
-int CExoResMan::ServiceFromDirectoryRaw(CRes* pRes, int nSize, char* pBuffer)
+BOOL CExoResMan::ServiceFromDirectoryRaw(CRes* pRes, int nSize, char* pBuffer)
 {
     CExoString sFullPath;
     CExoString sResRef;
 
     if (pRes == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (pRes->m_pKeyEntry == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     CExoKeyTable* pTable;
@@ -2567,26 +2567,26 @@ int CExoResMan::ServiceFromDirectoryRaw(CRes* pRes, int nSize, char* pBuffer)
 
             if (pFile == NULL)
             {
-                return 0;
+                return FALSE;
             }
 
             if (!pFile->FileOpened())
             {
                 delete pFile;
-                return 0;
+                return FALSE;
             }
 
             pRes->m_nSize = nSize;
             pFile->Read(pBuffer, nSize, 1);
             delete pFile;
 
-            return 1;
+            return TRUE;
         }
 
         pTable = m_lstDirectories.GetNext(pPos);
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00406560 GOG 0x00406530 Xbox 0x00151C30
 CRes::CRes()
@@ -2598,8 +2598,8 @@ CRes::CRes()
     m_pResource = NULL;
     m_pKeyEntry = NULL;
     m_nRefCount = 0;
-    m_bAllocPrefix = 0;
-    m_bAllocSuffix = 0;
+    m_bAllocPrefix = FALSE;
+    m_bAllocSuffix = FALSE;
     m_nFlags = 0;
 }
 // PC 0x004065B0 GOG 0x00406580 Xbox 0x002CEDA0
@@ -2637,7 +2637,7 @@ unsigned long CRes::GetSize()
 }
 // PC 0x00406610 GOG 0x004065E0 Xbox 0x00151CA0
 void CExoResMan::AddResourceImageFilesAsync(const CExoString& sModuleName,
-                                            int bIsModule, int bFromCurrentGame)
+                                            BOOL bIsModule, BOOL bFromCurrentGame)
 {
     while (m_nAsyncState == CExoResMan::ASYNC_LOAD_REQUESTED)
     {
@@ -2744,7 +2744,7 @@ unsigned short CExoResMan::GetResTypeFromFile(const CExoString& sFileName)
     return g_pExoBase->GetResTypeFromExtension(sExtension);
 }
 // PC 0x00406840 GOG 0x00406810 Xbox 0x00151EA0
-int CExoResMan::GetIsStaticType(unsigned short nType)
+BOOL CExoResMan::GetIsStaticType(unsigned short nType)
 {
     switch (nType)
     {
@@ -2765,10 +2765,10 @@ int CExoResMan::GetIsStaticType(unsigned short nType)
     case 2056:
     case 2058:
     case 3003:
-        return 1;
+        return TRUE;
     }
 
-    return 0;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
@@ -2777,8 +2777,8 @@ unsigned long CExoResMan::GetTotalPhysicalMemory()
     return m_nTotalPhysicalMemory;
 }
 // PC 0x004068D0 GOG 0x004068A0 Xbox 0x00151F30
-int CExoResMan::GetFreeDiskSpace(const CExoString& sPath,
-                                 unsigned __int64* pnFreeBytes)
+BOOL CExoResMan::GetFreeDiskSpace(const CExoString& sPath,
+                                  unsigned __int64* pnFreeBytes)
 {
     CExoString sFullPath;
     ULARGE_INTEGER nFreeBytesAvailable;
@@ -2789,10 +2789,10 @@ int CExoResMan::GetFreeDiskSpace(const CExoString& sPath,
 
     if (sFullPath.GetLength() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
-    int bResult;
+    BOOL bResult;
 
 #ifdef _XBOX
     bResult = GetDiskFreeSpaceExA(sFullPath.CStr(), &nFreeBytesAvailable,
@@ -2808,12 +2808,12 @@ int CExoResMan::GetFreeDiskSpace(const CExoString& sPath,
     {
         GetDiskFreeSpaceExA(sFullPath.CStr(), &nFreeBytesAvailable,
                             &nTotalBytes, &nTotalFreeBytes);
-        bResult = 1;
+        bResult = TRUE;
         *pnFreeBytes = nFreeBytesAvailable.QuadPart;
     }
     else
     {
-        bResult = 0;
+        bResult = FALSE;
     }
 #endif
 
@@ -2834,12 +2834,12 @@ int CExoResMan::CreateDirectory2(const CExoString& sPath)
     return CreateDirectoryA(sFullPath.CStr(), NULL);
 }
 // PC 0x00406AD0 GOG 0x00406AA0 Xbox 0x00152070
-int CExoResMan::FileCopy(const CExoString& sSource, const CExoString& sDest,
-                         unsigned short nSourceType, unsigned short nDestType)
+BOOL CExoResMan::FileCopy(const CExoString& sSource, const CExoString& sDest,
+                          unsigned short nSourceType, unsigned short nDestType)
 {
     if (sSource == sDest)
     {
-        return 0;
+        return FALSE;
     }
 
     if (nDestType == 0xFFFF)
@@ -2860,13 +2860,13 @@ int CExoResMan::FileCopy(const CExoString& sSource, const CExoString& sDest,
 
         delete[] pBuffer;
 
-        return 1;
+        return TRUE;
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00406C60 GOG 0x00406C30 Xbox 0x001521B0
-int CExoResMan::RemoveFile(const CExoString& sFileName, unsigned short nType)
+BOOL CExoResMan::RemoveFile(const CExoString& sFileName, unsigned short nType)
 {
     CExoString sFullPath;
     struct stat stStatus;
@@ -2875,18 +2875,18 @@ int CExoResMan::RemoveFile(const CExoString& sFileName, unsigned short nType)
 
     if (sFullPath.GetLength() == 0)
     {
-        return 0;
+        return FALSE;
     }
 #ifdef _XBOX
     return DeleteFile(sFullPath.CStr()) != 0;
 #else
     if (stat(sFullPath.CStr(), &stStatus) == -1)
     {
-        return 0;
+        return FALSE;
     }
     if (stStatus.st_mode & _S_IFDIR)
     {
-        return 0;
+        return FALSE;
     }
     chmod(sFullPath.CStr(), _S_IWRITE);
     return remove(sFullPath.CStr()) != -1;
@@ -2905,13 +2905,13 @@ int CExoResMan::RemoveFile(const CExoString& sFileName, unsigned short nType)
 #include <d3dx8.h>
 #include "../AURORA/aurrenderdx.h"
 
-int g_bMissingFileDeferred = 0;
+BOOL g_bMissingFileDeferred = FALSE;
 CExoString g_sMissingFileDeferred;
 
 void CExoResMan::ReportMissingFile(const CExoString& sFileName,  // Xbox 0x00152240
-                                   unsigned short nType, int bFatal)
+                                   unsigned short nType, BOOL bFatal)
 {
-    g_bMissingFileDeferred = 0;
+    g_bMissingFileDeferred = FALSE;
 
     bool bReport =
         bFatal || nType == 9998 || nType == 3002 ||
@@ -3006,7 +3006,7 @@ int CExoResMan::CreateSignatureFile(const CExoString& sFileName,  // Xbox 0x0015
                                     unsigned long nFlags)
 {
     unsigned long nTotalRead = 0;
-    int bResult = 0;
+    BOOL bResult = FALSE;
     unsigned char* pBuffer = NULL;
     unsigned long nBytesToSign = nSize;
     memset(pSignature, 0, SIGNATURE_SIZE);
@@ -3041,13 +3041,13 @@ int CExoResMan::CreateSignatureFile(const CExoString& sFileName,  // Xbox 0x0015
                         }
                         if (XCalculateSignatureUpdate(hSignature, pBuffer, nRead) == ERROR_SUCCESS)
                         {
-                            bResult = 1;
+                            bResult = TRUE;
                         }
                     } while (nTotalRead < nBytesToSign);
 
                     if (!bResult || XCalculateSignatureEnd(hSignature, pSignature) != ERROR_SUCCESS)
                     {
-                        bResult = 0;
+                        bResult = FALSE;
                     }
                 }
             }
@@ -3106,7 +3106,7 @@ CExoString CExoResMan::CacheResource(const CExoString& sFileName,  // Xbox 0x001
         g_pExoBase->m_pExoAliasList->ResolveFileName(sFileName, nType);
     CExoString sDest;
     CExoString sDirectory;
-    int bCached = 0;
+    BOOL bCached = FALSE;
 
     nResult = 0;
 
@@ -3188,7 +3188,7 @@ CExoString CExoResMan::CacheResource(const CExoString& sFileName,  // Xbox 0x001
             }
 
             sResult = sCacheName;
-            bCached = 1;
+            bCached = TRUE;
         }
     }
     else
@@ -3202,7 +3202,7 @@ CExoString CExoResMan::CacheResource(const CExoString& sFileName,  // Xbox 0x001
         CloseHandle(hStamp);
         sResult = sCacheName;
         nResult = 1;
-        bCached = 1;
+        bCached = TRUE;
     }
 
     if (nResult)
@@ -3504,11 +3504,11 @@ int CExoResMan::GetResourcesInMemory(int* pnResources, int* pnKeys,
     return nTotal;
 }
 // PC 0x004084E0 GOG 0x004084B0 Xbox 0x00154080
-int CExoResMan::ServiceFromEncapsulatedRaw(CRes* pRes, int nSize, char* pBuffer)
+BOOL CExoResMan::ServiceFromEncapsulatedRaw(CRes* pRes, int nSize, char* pBuffer)
 {
     if (pRes == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     CExoKeyTable* pTable;
@@ -3531,26 +3531,26 @@ int CExoResMan::ServiceFromEncapsulatedRaw(CRes* pRes, int nSize, char* pBuffer)
             if (pTable->m_pPackedFiles[0]->ReadResource(
                     pRes->m_nResId, pBuffer, nSize, 0) != (unsigned long)nSize)
             {
-                return 0;
+                return FALSE;
             }
 
             Free(pRes);
             pTable->m_pPackedFiles[0]->DeleteRefCount();
 
-            return 1;
+            return TRUE;
         }
 
         pTable = m_lstEncapsulated.GetNext(pPos);
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x004085A0 GOG 0x00408570 Xbox 0x00154140
-int CExoResMan::ServiceFromImageRaw(CRes* pRes, int nSize, char* pBuffer)
+BOOL CExoResMan::ServiceFromImageRaw(CRes* pRes, int nSize, char* pBuffer)
 {
     if (pRes == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     CExoKeyTable* pTable;
@@ -3572,29 +3572,29 @@ int CExoResMan::ServiceFromImageRaw(CRes* pRes, int nSize, char* pBuffer)
 
             if (!Malloc(pRes))
             {
-                return 0;
+                return FALSE;
             }
 
             if (pTable->m_pPackedFiles[0]->ReadResource(
                     pRes->m_nResId, pBuffer, nSize, 0) != (unsigned long)nSize)
             {
-                return 0;
+                return FALSE;
             }
 
-            return 1;
+            return TRUE;
         }
 
         pTable = m_lstResourceImages.GetNext(pPos);
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00408660 GOG 0x00408630 Xbox 0x00154200
-int CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
+BOOL CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
 {
     if (pRes == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nFile = (pRes->m_nResId >> 20) & 0x3FF;
@@ -3628,23 +3628,23 @@ int CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
             if (pTable->m_pPackedFiles[nFile]->ReadResource(
                     pRes->m_nResId, pBuffer, nRead, 0) != nRead)
             {
-                return 0;
+                return FALSE;
             }
 
             pTable->m_pPackedFiles[nFile]->DeleteRefCount();
 
-            return 1;
+            return TRUE;
         }
 
         pTable = m_lstKeyTables.GetNext(pPos);
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00408740 GOG 0x00408710 Xbox 0x001542E0
 int CExoResMan::ServiceCurrentAsyncRes()
 {
-    int bServiced = 0;
+    int bServiced = FALSE;
 
     CExoKeyTable* pTable = GetTable(m_pCurrentAsyncRes);
 
@@ -3736,7 +3736,7 @@ int CExoResMan::VerifySignatureFile(const CExoString& sFileName,  // Xbox 0x0015
 {
     unsigned char aSignature[SIGNATURE_SIZE];
     unsigned char aStored[SIGNATURE_SIZE];
-    int bResult = 0;
+    BOOL bResult = FALSE;
 
     CExoFile* pFile = new CExoFile(sFileName, RESTYPE_SIG, "rb");
     if (pFile != NULL)
@@ -3747,7 +3747,7 @@ int CExoResMan::VerifySignatureFile(const CExoString& sFileName,  // Xbox 0x0015
             pFile->Read(aStored, SIGNATURE_SIZE, 1);
             if (memcmp(aSignature, aStored, SIGNATURE_SIZE) == 0)
             {
-                bResult = 1;
+                bResult = TRUE;
             }
         }
         delete pFile;
@@ -3760,7 +3760,7 @@ int CExoResMan::CreateSignatureFile(const CExoString& sFileName,  // Xbox 0x0015
                                     unsigned long nFlags)
 {
     unsigned char aSignature[SIGNATURE_SIZE];
-    int bResult = 0;
+    BOOL bResult = FALSE;
 
     if (CreateSignatureFile(sFileName, nType, nSize, aSignature, nFlags) == 1)
     {
@@ -3768,7 +3768,7 @@ int CExoResMan::CreateSignatureFile(const CExoString& sFileName,  // Xbox 0x0015
         if (pFile->Write(aSignature, SIGNATURE_SIZE, 1) == SIGNATURE_SIZE)
         {
             pFile->Flush();
-            bResult = 1;
+            bResult = TRUE;
         }
         if (pFile != NULL)
         {

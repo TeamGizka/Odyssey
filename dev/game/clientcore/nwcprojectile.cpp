@@ -39,26 +39,26 @@ int CSWCProjectile::SetDesiredPositionTimer(int nTime)
     return nTime;
 }
 // PC 0x00740A00 GOG 0x007408A0 Xbox 0x0011EE70
-int CSWCProjectile::LoadModel(const CResRef& cModel, unsigned char nModel,
-                              unsigned char nFlags)
+BOOL CSWCProjectile::LoadModel(const CResRef& cModel, unsigned char nModel,
+                               unsigned char nFlags)
 {
     if (m_pAnimBase == NULL)
     {
         m_pAnimBase = new CSWCAnimBaseProjectile;
         if (m_pAnimBase == NULL)
         {
-            return 0;
+            return FALSE;
         }
     }
     if (!m_pAnimBase->LoadModel(cModel, nModel))
     {
-        return 0;
+        return FALSE;
     }
     Gob* pModel = (Gob*)m_pAnimBase->GetModel(nModel);
     pModel->SetExternalData(this);
     pModel->SetExternalDataType(CGameObject::OBJECT_TYPE_PROJECTILE);
     m_pAnimBase->TurnOffShadows();
-    return 1;
+    return TRUE;
 }
 // PC 0x00740AE0 GOG 0x00740980 Xbox 0x0011EF00
 void CSWCProjectile::UnloadModel()
@@ -175,7 +175,7 @@ void CSWCProjectile::MoveProjectileSpiral()
 void CSWCProjectile::SetProjectileVelAndAccel(const Vector& vDirection)
 {
 
-    static int bWentLeft = 0;
+    static BOOL bWentLeft = FALSE;
     float fAngle;
     float fRandomAngle;
     Vector vDelta;
@@ -425,13 +425,13 @@ void CSWCProjectile::SetProjectileSpellId(unsigned long nSpellId)
         {
             m_cFlightSound = pSpell->m_resProjectileSound;
             m_cProjectileSound = pSpell->m_resProjectileSound;
-            m_bUseModuleOrientation = 0;
+            m_bUseModuleOrientation = FALSE;
             m_nOrientationType = pSpell->m_nProjectileOrientation;
         }
     }
 }
 // PC 0x00742000 GOG 0x00741EA0 Xbox 0x001206B0
-int CSWCProjectile::SetAnimation(unsigned short nAnimation)
+BOOL CSWCProjectile::SetAnimation(unsigned short nAnimation)
 {
     int nResult = 0;
     if (m_pAnimBase != NULL &&
@@ -1046,14 +1046,14 @@ CSWCProjectile::CSWCProjectile()
     m_nLastUpdateTime = nTime;
     m_vPosition = Vector();
     m_vDesiredPosition = Vector();
-    m_bHasImpactSound = 1;
-    m_bImpactSoundStarted = 0;
-    m_bProjectileFinished = 0;
-    m_bUseModuleOrientation = 0;
+    m_bHasImpactSound = TRUE;
+    m_bImpactSoundStarted = FALSE;
+    m_bProjectileFinished = FALSE;
+    m_bUseModuleOrientation = FALSE;
     m_nProjectileType = 0;
     m_vVelocity = Vector();
     m_vAcceleration = Vector();
-    m_bApplyImpactToTarget = 1;
+    m_bApplyImpactToTarget = TRUE;
     m_nProjectileDuration = 1;
     m_pSound = NULL;
     m_nDesiredPositionTime = 0;
@@ -1071,7 +1071,7 @@ CSWCProjectile::CSWCProjectile()
     m_nCombatVisualSpellId = 0;
     m_nImpactType = 0;
     m_sImpactHook = "impact";
-    m_bImpactAnimationStarted = 0;
+    m_bImpactAnimationStarted = FALSE;
     m_nMuzzleFlashState = 0;
     m_pMuzzleFlash = NULL;
     m_nSourceDuration = 0;
@@ -1087,7 +1087,7 @@ CSWCProjectile::~CSWCProjectile()
     UnloadModel();
 }
 // PC 0x007438C0 GOG 0x00743760 Xbox 0x001220C0
-void CSWCProjectile::SetBehaviorListTripleBallistic(int bHit)
+void CSWCProjectile::SetBehaviorListTripleBallistic(BOOL bHit)
 {
     CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo;
     CAurScene* pScene = pArea->m_pScene;
@@ -1097,7 +1097,7 @@ void CSWCProjectile::SetBehaviorListTripleBallistic(int bHit)
     int nSoundRow4;
     Vector vHit;
     CHitInfo hitInfo(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
-    int bValid = 1;
+    BOOL bValid = TRUE;
     Vector vPosition;
     if (m_nDesiredTargetId == CGameObjectArray::INVALIDOBJID)
     {
@@ -1141,7 +1141,7 @@ void CSWCProjectile::SetBehaviorListTripleBallistic(int bHit)
         else
         {
             vGround1.m_fZ = 0.0f;
-            bValid = 0;
+            bValid = FALSE;
         }
         vEnd = vPosition2;
         vStart = vPosition2;
@@ -1155,7 +1155,7 @@ void CSWCProjectile::SetBehaviorListTripleBallistic(int bHit)
         else
         {
             vGround2.m_fZ = 0.0f;
-            bValid = 0;
+            bValid = FALSE;
         }
         vEnd = vPosition3;
         vStart = vPosition3;
@@ -1169,7 +1169,7 @@ void CSWCProjectile::SetBehaviorListTripleBallistic(int bHit)
         else
         {
             vGround3.m_fZ = 0.0f;
-            bValid = 0;
+            bValid = FALSE;
         }
         vEnd = vPosition;
         vStart = vPosition;
@@ -1182,12 +1182,12 @@ void CSWCProjectile::SetBehaviorListTripleBallistic(int bHit)
         }
         else
         {
-            bValid = 0;
+            bValid = FALSE;
         }
     }
     else
     {
-        bValid = 0;
+        bValid = FALSE;
     }
     CProjectileBehavior* pBehavior;
     if (bValid)
@@ -1542,7 +1542,7 @@ void CSWCProjectile::SetProjectileType(unsigned long nType)
     SetProjectileVelAndAccel(m_vOrientation);
 }
 // PC 0x00744E80 GOG 0x00744D20 Xbox 0x001237F0
-int CSWCProjectile::UpdateCurrentBehavior()
+BOOL CSWCProjectile::UpdateCurrentBehavior()
 {
     if (m_pCurrentBehavior != NULL)
     {
@@ -1554,12 +1554,12 @@ int CSWCProjectile::UpdateCurrentBehavior()
     {
         if (m_lstBehaviors.GetHeadPos() == NULL)
         {
-            return 0;
+            return FALSE;
         }
         m_pCurrentBehavior = m_lstBehaviors.RemoveHead();
         if (m_pCurrentBehavior == NULL)
         {
-            return 0;
+            return FALSE;
         }
 
         if (m_pCurrentBehavior->m_nType == CProjectileBehavior::TYPE_BALLISTIC &&
@@ -1637,7 +1637,7 @@ int CSWCProjectile::UpdateCurrentBehavior()
 
         if (m_nProjectileType == PROJECTILE_PATH_TYPE_DEFLECTED)
         {
-            m_bImpactAnimationStarted = 1;
+            m_bImpactAnimationStarted = TRUE;
             SetDesiredTargetObject(m_pCurrentBehavior->m_nTargetId, "impact");
         }
         else if (m_nProjectileType == PROJECTILE_PATH_TYPE_REFLECTED &&
@@ -1650,7 +1650,7 @@ int CSWCProjectile::UpdateCurrentBehavior()
                  CProjectileBehavior::TYPE_HIGH_BALLISTIC_TRANSITION ||
              m_nTimeDelta >= m_nDesiredPositionTime);
 
-    return 1;
+    return TRUE;
 }
 // PC 0x00745340 GOG 0x007451E0 Xbox 0x00123C60
 void CSWCProjectile::MoveProjectileToPosition()
@@ -1658,11 +1658,11 @@ void CSWCProjectile::MoveProjectileToPosition()
     Vector vTarget;
     if (m_pCurrentBehavior == NULL)
     {
-        m_bProjectileFinished = 1;
+        m_bProjectileFinished = TRUE;
         return;
     }
 
-    int bCompleted = 0;
+    BOOL bCompleted = FALSE;
     if (m_pCurrentBehavior->m_nTargetId == CGameObjectArray::INVALIDOBJID)
         m_vDesiredPosition = m_pCurrentBehavior->m_vStartPosition;
     else
@@ -1706,7 +1706,7 @@ void CSWCProjectile::MoveProjectileToPosition()
         m_nTimeDelta -= m_nDesiredPositionTime;
         m_nDesiredPositionTime = 0;
         SetPosition(m_vDesiredPosition);
-        bCompleted = 1;
+        bCompleted = TRUE;
     }
     if (m_nDesiredPositionTime - m_nTimeDelta <=
             (unsigned long)m_pCurrentBehavior->m_nElapsedTime || bCompleted)
@@ -1812,7 +1812,7 @@ void CSWCProjectile::AIUpdate()
         &nElapsedDay, &nElapsedTime);
     m_nTimeDelta = nElapsedTime;
 
-    if (m_bProjectileFinished == 1)
+    if (m_bProjectileFinished == TRUE)
     {
         unsigned long nRemaining = m_nDesiredPositionTime;
         m_nDesiredPositionTime = 0;
@@ -1824,12 +1824,12 @@ void CSWCProjectile::AIUpdate()
         MoveProjectileToPosition();
     }
 
-    if (m_bHasImpactSound == 1)
+    if (m_bHasImpactSound == TRUE)
     {
         if (m_pSound != NULL)
             m_pSound->SetPosition(m_vPosition, 1.5f);
 
-        if (m_bProjectileFinished == 1)
+        if (m_bProjectileFinished == TRUE)
         {
             Quaternion qCamera = g_pAppManager->GetClientExoApp()->GetModule()->
                 GetCamera()->GetOrientation();
@@ -1897,16 +1897,16 @@ void CSWCProjectile::AIUpdate()
                                 CREATURE_ANIMATION_PROJECTILE_PARRY_1 :
                                 CREATURE_ANIMATION_PROJECTILE_PARRY_2;
                             pCreature->GetAnimationBase()->SetOverlayAnimation(nAnimation, 1);
-                            m_bImpactAnimationStarted = 1;
+                            m_bImpactAnimationStarted = TRUE;
                         }
                     }
                 }
             }
-            m_bImpactSoundStarted = 1;
+            m_bImpactSoundStarted = TRUE;
             if (m_nDesiredPositionTime == 0)
             {
                 SetAnimation(PROJECTILE_ANIMATION_IMPACT);
-                m_bProjectileFinished = 1;
+                m_bProjectileFinished = TRUE;
                 if (m_pSound != NULL)
                 {
                     m_pSound->Stop();
@@ -1933,7 +1933,7 @@ void CSWCProjectile::AIUpdate()
                         case IMPACT_TARGET:
                             if (pTarget->GetAnimationBase() != NULL)
                             {
-                                if (pTarget->m_bOtherTexture == 0)
+                                if (pTarget->m_bOtherTexture == FALSE)
                                     pTargetModel = pTarget->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
                                 else
                                     m_nProjectileDuration = 0;
@@ -1947,7 +1947,7 @@ void CSWCProjectile::AIUpdate()
                                 if (pShield != NULL && g_pRules->m_pBaseItems->
                                     GetBaseItem(pShield->GetBaseItemType())->m_nWeaponWield == 0)
                                 {
-                                    if (pTarget->m_bOtherTexture == 0)
+                                    if (pTarget->m_bOtherTexture == FALSE)
                                         pTargetModel = pShield->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
                                     else
                                         m_nProjectileDuration = 0;
@@ -1963,7 +1963,7 @@ void CSWCProjectile::AIUpdate()
                             m_nImpactType != IMPACT_UNATTACHED_1 &&
                             m_nImpactType != IMPACT_UNATTACHED_3)
                         {
-                            int bAttached = FALSE;
+                            BOOL bAttached = FALSE;
                             if (m_nImpactType == IMPACT_TARGET)
                             {
                                 pModel->AttachToObject(pTargetModel, m_sImpactHook.CStr(), Gob::ATTACH_NORMAL);

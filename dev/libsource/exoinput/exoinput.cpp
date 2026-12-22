@@ -344,7 +344,7 @@ void CExoInput::Configure()
     m_pExoInputInternal->Configure();
 }
 // PC 0x0062B810 GOG 0x0062B710 Xbox 0x0014DA60
-int CExoInput::GetActive()
+BOOL CExoInput::GetActive()
 {
     return m_pExoInputInternal->GetActive();
 }
@@ -359,7 +359,7 @@ void CExoInput::KeyboardModeOff()
     m_pExoInputInternal->KeyboardModeOff();
 }
 // PC 0x00638950 GOG 0x00638840 Xbox 0x0014DBD0
-int CExoInput::GetKeyboardMode()
+BOOL CExoInput::GetKeyboardMode()
 {
     return m_pExoInputInternal->m_bKeyboardMode;
 }
@@ -381,7 +381,7 @@ CExoInput::~CExoInput()
     }
 }
 // PC 0x0062B840 GOG 0x0062B740 Xbox 0x0014DA90
-void CExoInput::SetActive(int bActive)
+void CExoInput::SetActive(BOOL bActive)
 {
     m_pExoInputInternal->SetActive(bActive);
 }
@@ -467,17 +467,17 @@ void CExoInput::BufferEvent(void* pEvent)  // PC 0x0062B8A0 GOG 0x0062B790
     m_pExoInputInternal->BufferEvent(pEvent);
 }
 // PC 0x0062B8B0 GOG 0x0062B7A0
-int CExoInput::SetMouseMode(unsigned char nMode)
+BOOL CExoInput::SetMouseMode(unsigned char nMode)
 {
     return m_pExoInputInternal->SetMouseMode(nMode);
 }
 // PC 0x0062B8C0 GOG 0x0062B7B0
-void CExoInput::RefreshMouseCursor(int bMouseDown)
+void CExoInput::RefreshMouseCursor(BOOL bMouseDown)
 {
     m_pExoInputInternal->RefreshMouseCursor(bMouseDown);
 }
 // PC 0x0062B8D0 GOG 0x0062B7C0
-int CExoInput::SetMouseCursor(int nCursor, int bCentered, int bMouseDown)
+int CExoInput::SetMouseCursor(int nCursor, BOOL bCentered, BOOL bMouseDown)
 {
     return m_pExoInputInternal->SetMouseCursor(nCursor, bCentered, bMouseDown);
 }
@@ -560,7 +560,7 @@ unsigned char CExoInput::GetMouseMode()  // PC 0x0062B9F0 GOG 0x0062B8E0
 }
 #endif
 // PC 0x0062BA00 GOG 0x0062B8F0
-int CExoInput::EventExists(unsigned long nEvent)
+BOOL CExoInput::EventExists(unsigned long nEvent)
 {
     if (m_pExoInputInternal->m_lstEvents.num > (int)nEvent &&
         m_pExoInputInternal->m_lstEvents[nEvent] != NULL)
@@ -572,7 +572,7 @@ int CExoInput::EventExists(unsigned long nEvent)
 }
 
 #ifndef _XBOX
-void CExoInput::SetCaptureKeyboardKeys(int bCapture)  // PC 0x0062BA30 GOG 0x0062B920
+void CExoInput::SetCaptureKeyboardKeys(BOOL bCapture)  // PC 0x0062BA30 GOG 0x0062B920
 {
     if (EXOINPUT_DEBUG)
     {

@@ -51,14 +51,14 @@ void CSWDoorSurfaceMesh::SetDoorType(int nType)
     }
 }
 // PC 0x00616300 GOG 0x006162E0 Xbox 0x00265BC0
-int CSWDoorSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
+BOOL CSWDoorSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
 {
     char* pLine = new char[256];
-    int bInTriMesh = 0;
+    BOOL bInTriMesh = FALSE;
 
     if (pLine == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned char* pCurrentData = pData;
@@ -69,9 +69,9 @@ int CSWDoorSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
     Vector vVertex;
     int nNodeDoorType = -1;
     int nUsePoint = -1;
-    int bInNode = 0;
-    int bFoundMesh = 0;
-    bInTriMesh = 0;
+    BOOL bInNode = FALSE;
+    BOOL bFoundMesh = FALSE;
+    bInTriMesh = FALSE;
 
     while (nRemainingData > 0 &&
            LoadMeshString(&pCurrentData, &nRemainingData,
@@ -85,7 +85,7 @@ int CSWDoorSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
         if (strncmp(pText, "node", 4) == 0)
         {
             pText += 4;
-            bInNode = 0;
+            bInNode = FALSE;
             if (strncmp(pText, " trimesh ", 9) == 0)
             {
                 pText += 11;
@@ -99,9 +99,9 @@ int CSWDoorSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
                     {
                         nNodeDoorType = -1;
                     }
-                    bInNode = 1;
-                    bFoundMesh = 1;
-                    bInTriMesh = 1;
+                    bInNode = TRUE;
+                    bFoundMesh = TRUE;
+                    bInTriMesh = TRUE;
                     continue;
                 }
             }
@@ -110,9 +110,9 @@ int CSWDoorSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
                 pText += 9;
                 if (strnicmp(pText, "_DWK_dp_", 8) == 0)
                 {
-                    bInTriMesh = 0;
-                    bInNode = 1;
-                    bFoundMesh = 1;
+                    bInTriMesh = FALSE;
+                    bInNode = TRUE;
+                    bFoundMesh = TRUE;
                     pText += 8;
                     if (strncmp(pText, m_szDoorState, 5) == 0)
                     {
@@ -134,10 +134,10 @@ int CSWDoorSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
 
         if (strncmp(pText, "endnode", 7) == 0)
         {
-            bInNode = 0;
+            bInNode = FALSE;
             nNodeDoorType = -1;
         }
-        else if (bInNode == 1 && nNodeDoorType != -1)
+        else if (bInNode == TRUE && nNodeDoorType != -1)
         {
             if (strncmp(pText, "position", 8) == 0)
             {
@@ -189,7 +189,7 @@ int CSWDoorSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
                         {
                             LoadDefaultMesh();
                             delete pLine;
-                            return 1;
+                            return TRUE;
                         }
                         sscanf(pLine, "%f %f %f", &vVertex.m_fX,
                                &vVertex.m_fY, &vVertex.m_fZ);
@@ -208,7 +208,7 @@ int CSWDoorSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
                                            (unsigned char*)pLine, 256) == 0)
                         {
                             delete pLine;
-                            return 1;
+                            return TRUE;
                         }
                         int nVertex0;
                         int nVertex1;
@@ -233,11 +233,11 @@ int CSWDoorSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
     }
 
     delete pLine;
-    if (bFoundMesh == 0)
+    if (bFoundMesh == FALSE)
     {
         LoadDefaultMesh();
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x00616910 GOG 0x006168F0 Xbox 0x00266200
 int CSWDoorSurfaceMesh::LoadMeshBinary(CResBWM* pResBWM)

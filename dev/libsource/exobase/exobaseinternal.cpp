@@ -632,7 +632,7 @@ void CExoBaseInternal::ShutDown()
 // Dead code: not in the PC executable
 void CExoBaseInternal::SpawnExternalApplication(const CExoString& sApplication,
                                                 const CExoString& sCommandLine,
-                                                int bQuit)
+                                                BOOL bQuit)
 {
     STARTUPINFO si;
     PROCESS_INFORMATION pi;
@@ -688,10 +688,10 @@ CExoBaseInternal::~CExoBaseInternal()
 
 static inline int GetListCount(const CExoArrayList<CExoString>* pList);
 // PC 0x006346E0 GOG 0x006345D0 Xbox 0x0014C570
-int CExoBaseInternal::GetDirectoryList(CExoArrayList<CExoString>* pList,
-                                       const CExoString& sDir,
-                                       unsigned short nResType,
-                                       int bDirectories, int nSortMode)
+BOOL CExoBaseInternal::GetDirectoryList(CExoArrayList<CExoString>* pList,
+                                        const CExoString& sDir,
+                                        unsigned short nResType,
+                                        BOOL bDirectories, int nSortMode)
 {
     CExoString sPath;
     CExoString sFile;
@@ -700,7 +700,7 @@ int CExoBaseInternal::GetDirectoryList(CExoArrayList<CExoString>* pList,
 
     sExtension = g_pExoBase->GetResourceExtension(nResType);
 
-    if (sExtension == "" || bDirectories != 0)
+    if (sExtension == "" || bDirectories != FALSE)
     {
         sExtension = "*";
     }
@@ -730,7 +730,7 @@ int CExoBaseInternal::GetDirectoryList(CExoArrayList<CExoString>* pList,
 
             CExoString sLower = sFile.LowerCase();
 
-            if (bDirectories != 0)
+            if (bDirectories != FALSE)
             {
                 if ((sFindData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
                     strcmp(sFile.CStr(), ".") != 0 &&
@@ -814,10 +814,10 @@ int CExoBaseInternal::GetDirectoryList(CExoArrayList<CExoString>* pList,
 
         FindClose(hFind);
 
-        return 1;
+        return TRUE;
     }
 
-    return 0;
+    return FALSE;
 }
 
 static inline int GetListCount(const CExoArrayList<CExoString>* pList)
@@ -839,14 +839,14 @@ public:
 
 #ifndef _XBOX
 // Dead code: not in the PC executable
-int CExoBaseInternal::CheckForCD()
+BOOL CExoBaseInternal::CheckForCD()
 {
     CExoString sSearch;
     CExoString sFile;
     CExoString sRoot;
     CExoArrayList<CExoString> lstCDFiles;
     WIN32_FIND_DATA sFindData;
-    int bHaveAlias;
+    BOOL bHaveAlias;
     int nDrive;
 
     bHaveAlias = g_pExoBase->m_pExoIni->ReadIniEntry(sSearch, ".\\swkotor2.ini",
@@ -872,7 +872,7 @@ int CExoBaseInternal::CheckForCD()
         {
             nDrive = sSearch[0] - 'A' - 1;
             sSearch.Format("%s:\\*.*", sSearch.CStr());
-            bHaveAlias = 0;
+            bHaveAlias = FALSE;
         }
         else
         {
@@ -932,7 +932,7 @@ int CExoBaseInternal::CheckForCD()
 
         if (++nDrive >= 26)
         {
-            return 0;
+            return FALSE;
         }
     }
 
@@ -944,7 +944,7 @@ int CExoBaseInternal::CheckForCD()
                                              sSearch.Left(3));
     }
 
-    return 1;
+    return TRUE;
 }
 #endif
 
@@ -952,7 +952,7 @@ int CExoBaseInternal::CheckForCD()
 int CExoBaseInternal::GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList,
                                                 const CExoString& sDir,
                                                 unsigned short nResType,
-                                                int bSorted)
+                                                BOOL bSorted)
 {
     CExoString sFile;
     CExoString sPath;

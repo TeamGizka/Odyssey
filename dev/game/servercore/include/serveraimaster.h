@@ -20,7 +20,7 @@ class CSWSCreature;
 class CGameEffect;
 class CScriptEvent;
 
-extern int g_bLogEventAdd;
+extern BOOL g_bLogEventAdd;
 
 class CServerAIBodyBagInfo
 {
@@ -162,11 +162,11 @@ public:
     void UpdateState();
     void LoadReputationAdjustments();
     int OnEffectApplied(CSWSObject* pObject, CGameEffect* pEffect,
-                        int bLoadingModule);
+                        BOOL bLoadingModule);
     int OnEffectRemoved(CSWSObject* pObject, CGameEffect* pEffect);
     int OnItemPropertyApplied(CSWSItem* pItem, CSWItemProperty* pProperty,
                               CSWSCreature* pCreature, unsigned long nIndex,
-                              int bLoading);
+                              BOOL bLoading);
     int OnItemPropertyRemoved(CSWSItem* pItem, CSWItemProperty* pProperty,
                               CSWSCreature* pCreature, unsigned long nIndex);
     void AppendToScriptsRun(const CExoString& sScript);

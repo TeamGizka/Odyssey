@@ -21,15 +21,15 @@ struct SFontTextureDataTrailer
 class CAuroraFontTexture : public CResHelper<CResFNT, RESTYPE_FNT>
 {
 public:
-    CAuroraFontTexture(CResRef cResRef, int bRequest);
+    CAuroraFontTexture(CResRef cResRef, BOOL bRequest);
     virtual ~CAuroraFontTexture();
 
     unsigned long* GetFontDataPtr();
-    int GetFontTextureAttrib(unsigned long* pnWidth, unsigned long* pnHeight,
+    BOOL GetFontTextureAttrib(unsigned long* pnWidth, unsigned long* pnHeight,
                          unsigned char* pnDepth);
     unsigned char* GetFontTextureDataPtr();
     unsigned char* GetPtrToResHelperInfo();
-    int Load();
+    BOOL Load();
     void Unload();
 };
 

@@ -159,7 +159,7 @@ public:
     CExoString GetMovie5() { return CExoString(m_szMovie5); }
     CExoString GetMovie6() { return CExoString(m_szMovie6); }
 #ifdef _XBOX
-    void SetRenderQA(int bRenderQA);
+    void SetRenderQA(BOOL bRenderQA);
     unsigned long GetModuleTrans() { return m_nModuleTrans; }
     bool GetLoadingSave() { return m_bLoadingSave; }
     bool GetLoadAutoSave() { return m_bLoadAutoSave; }
@@ -214,12 +214,12 @@ public:
     __int64 m_nCurrentSessionStartFILETIME;
 };
 
-extern int g_bLowDiskMode;
+extern BOOL g_bLowDiskMode;
 extern unsigned char g_nBootFlags;
 extern __int64 g_nCurrentSessionStartFILETIME;
 
 #ifdef _XBOX
-inline void KOTOR_LAUNCH_DATA::SetRenderQA(int bRenderQA)
+inline void KOTOR_LAUNCH_DATA::SetRenderQA(BOOL bRenderQA)
 {
     m_bRenderQA = bRenderQA;
 }

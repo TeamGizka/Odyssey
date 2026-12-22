@@ -40,7 +40,7 @@ public:
     unsigned long m_bUseBackupHead;
     unsigned char m_nHeadOverride;
 
-    int m_bGroundTilt;
+    BOOL m_bGroundTilt;
 };
 
 class CCAppearanceInfo;
@@ -56,7 +56,7 @@ public:
 
     ~CSWCCreatureAppearance();
 
-    int CreateHead(unsigned char nType, CCAppearanceInfo* pAppearance);
+    BOOL CreateHead(unsigned char nType, CCAppearanceInfo* pAppearance);
     char GetGenderChar();
     unsigned char GetAnimType(const CExoString& sModelType);
     int RequestSimple(CCAppearanceInfo* pAppearance);
@@ -74,17 +74,17 @@ public:
     void GetBTypeModelAndTextureResRef(CCAppearanceInfo* pAppearance,
                                        CResRef* pModel, CResRef* pTexture);
     void ForceAnimate();
-    int CreateHeadAppearance(CCAppearanceInfo* pAppearance);
-    int CreateTailAppearance(CCAppearanceInfo* pAppearance);
-    int CreateTail(unsigned char nType, CCAppearanceInfo* pAppearance);
-    int CreateWingAppearance(CCAppearanceInfo* pAppearance);
-    int CreateWing(unsigned char nType, CCAppearanceInfo* pAppearance);
+    BOOL CreateHeadAppearance(CCAppearanceInfo* pAppearance);
+    BOOL CreateTailAppearance(CCAppearanceInfo* pAppearance);
+    BOOL CreateTail(unsigned char nType, CCAppearanceInfo* pAppearance);
+    BOOL CreateWingAppearance(CCAppearanceInfo* pAppearance);
+    BOOL CreateWing(unsigned char nType, CCAppearanceInfo* pAppearance);
     int RequestBType(CCAppearanceInfo* pAppearance);
-    int CreateBTypeBody(unsigned char nType, CCAppearanceInfo* pAppearance);
+    BOOL CreateBTypeBody(unsigned char nType, CCAppearanceInfo* pAppearance);
     void SetAppearanceAlignment(short nAlignment);
-    int CreateSimple(unsigned char nType, CCAppearanceInfo* pAppearance);
+    BOOL CreateSimple(unsigned char nType, CCAppearanceInfo* pAppearance);
     int RequestBodyAppearance(CCAppearanceInfo* pAppearance);
-    int CreateBodyAppearance(CCAppearanceInfo* pAppearance);
+    BOOL CreateBodyAppearance(CCAppearanceInfo* pAppearance);
 
     CSWCCreature* m_pCreature;
     unsigned long m_bHeadDirty;

@@ -71,23 +71,23 @@ CSWCDoor::CSWCDoor()
     g_pAppManager->GetClientExoApp()->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
     m_nLastUpdateDay = nDay;
     m_nLastUpdateTime = nTime;
-    m_bLockable = 0;
-    m_bNoVisibleModel = 0;
-    m_bTrapDetected = 0;
-    m_bTrap = 0;
-    m_bLocked = 0;
-    m_bNotBlastable = 0;
-    m_bHilighted = 0;
-    m_bAreaTransition = 0;
-    m_bUseable = 1;
+    m_bLockable = FALSE;
+    m_bNoVisibleModel = FALSE;
+    m_bTrapDetected = FALSE;
+    m_bTrap = FALSE;
+    m_bLocked = FALSE;
+    m_bNotBlastable = FALSE;
+    m_bHilighted = FALSE;
+    m_bAreaTransition = FALSE;
+    m_bUseable = TRUE;
     m_nAppearanceType = INITIAL_APPEARANCE_TYPE;
     m_nGenericType = INITIAL_GENERIC_TYPE;
     m_sModel = "";
     m_nDoorData = 0;
-    m_bStatic = 0;
+    m_bStatic = FALSE;
 }
 // PC 0x005EE1C0 GOG 0x005EE1A0 Xbox 0x00149D70
-void CSWCDoor::HilightDoor(int)
+void CSWCDoor::HilightDoor(BOOL)
 {
 }
 
@@ -96,9 +96,9 @@ void CSWCDoor::SetMineIcon(unsigned char nIcon)
 {
 }
 // PC 0x006DB630 GOG 0x006DB250 Xbox 0x0009D340
-void CSWCDoor::SetIsAreaTransition(int bAreaTransition)
+void CSWCDoor::SetIsAreaTransition(BOOL bAreaTransition)
 {
-    if (bAreaTransition == 0)
+    if (bAreaTransition == FALSE)
     {
         Gob* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
         if (pModel != 0)
@@ -373,8 +373,8 @@ unsigned char CSWCDoor::GetState()
     return m_nState;
 }
 // PC 0x006DBCB0 GOG 0x006DB970 Xbox 0x0009D9B0
-int CSWCDoor::LoadModel(const CResRef& cModel, unsigned char nModel,
-                        unsigned char nFlags)
+BOOL CSWCDoor::LoadModel(const CResRef& cModel, unsigned char nModel,
+                         unsigned char nFlags)
 {
     if (m_pAnimBase == 0)
     {
@@ -382,12 +382,12 @@ int CSWCDoor::LoadModel(const CResRef& cModel, unsigned char nModel,
         m_pAnimBase->m_bUseable = m_bUseable;
         if (m_pAnimBase == 0)
         {
-            return 0;
+            return FALSE;
         }
     }
     if (m_pAnimBase->LoadModel(cModel, nModel) == 0)
     {
-        return 0;
+        return FALSE;
     }
     Gob* pModel = static_cast<Gob*>(m_pAnimBase->GetModel(nModel));
     if (pModel != 0)
@@ -399,7 +399,7 @@ int CSWCDoor::LoadModel(const CResRef& cModel, unsigned char nModel,
         pModel->SetNonForceBlending(1);
     }
     cModel.CopyToString(m_sModel);
-    return 1;
+    return TRUE;
 }
 void CSWCDoor::MenuActionSetDoorMine(unsigned long oidItem, CSWCCreature* pCreature)
 {
@@ -510,7 +510,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 0x006
     int nRestrictMode = m_pArea->GetServerArea()->m_nPlayerRestrictMode;
     int nAction = lstActions.num;
     CExoString sAction;
-    int bSaber = 0;
+    BOOL bSaber = FALSE;
 
     switch (nMenu)
     {
@@ -523,12 +523,12 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 0x006
             {
                 CSWSItem* pWeapon = pCreature->GetServerCreature()->GetInventory()->GetItemInSlot(
                     INVENTORY_SLOT_RIGHTHAND);
-                int bSaberWeapon = 0;
+                BOOL bSaberWeapon = FALSE;
                 if (pWeapon != NULL)
                 {
                     if (pWeapon->m_bDoorSabering)
                     {
-                        bSaberWeapon = 1;
+                        bSaberWeapon = TRUE;
                     }
                     unsigned char nItemType = pWeapon->GetBaseItem()->m_nItemType;
                     if (nItemType == CSWBaseItem::ITEM_TYPE_POWERED_HAND_41 ||
@@ -543,7 +543,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 0x006
                         lstActions[nAction].m_oidTarget = GetId();
                         lstActions[nAction].m_resIcon = "i_doorsaber";
                         nAction++;
-                        bSaber = 1;
+                        bSaber = TRUE;
                     }
                 }
             }
@@ -687,7 +687,7 @@ void CSWCDoor::UpdateAreaTransitionDisplay()  // PC 0x006DC590 GOG 0x006DC250 Xb
         AurDrawLine(vStart, vIntersection, 2);
 #endif
         Gob* pPlayerModel = pPlayer->GetModel(254, 1);
-        int bVisible = TRUE;
+        BOOL bVisible = TRUE;
         if (pPlayerModel != NULL)
         {
             vIntersection.m_fZ = vStart.m_fZ =
@@ -851,9 +851,9 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbox 0x0
     int nRestrictMode = m_pArea->GetServerArea()->m_nPlayerRestrictMode;
     int nAction = lstActions.num;
     CExoString sAction;
-    int bSecurity = 0;
-    int bBash = 0;
-    int bSaber = 0;
+    BOOL bSecurity = FALSE;
+    BOOL bBash = FALSE;
+    BOOL bSaber = FALSE;
 
     switch (nMenu)
     {
@@ -866,12 +866,12 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbox 0x0
             {
                 CSWSItem* pWeapon = pCreature->GetServerCreature()->GetInventory()->GetItemInSlot(
                     INVENTORY_SLOT_RIGHTHAND);
-                int bSaberWeapon = 0;
+                BOOL bSaberWeapon = FALSE;
                 if (pWeapon != NULL)
                 {
                     if (pWeapon->m_bDoorSabering)
                     {
-                        bSaberWeapon = 1;
+                        bSaberWeapon = TRUE;
                     }
                     unsigned char nItemType = pWeapon->GetBaseItem()->m_nItemType;
                     if (nItemType == CSWBaseItem::ITEM_TYPE_POWERED_HAND_41 ||
@@ -886,7 +886,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbox 0x0
                         lstActions[nAction].m_oidTarget = (unsigned long)this;
                         lstActions[nAction].m_resIcon = "i_doorsaber";
                         nAction++;
-                        bSaber = 1;
+                        bSaber = TRUE;
                     }
                 }
             }
@@ -903,7 +903,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbox 0x0
                 lstActions[nAction].m_resIcon =
                     g_pRules->m_pSkills[CSWRules::SKILL_SECURITY].m_sIcon;
                 nAction++;
-                bSecurity = 1;
+                bSecurity = TRUE;
             }
             if (!m_bLocked && !nRestrictMode && m_bLockable && !bSaber)
             {
@@ -916,7 +916,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbox 0x0
                 lstActions[nAction].m_oidTarget = (unsigned long)this;
                 lstActions[nAction].m_resIcon = "i_attack";
                 nAction++;
-                bBash = 1;
+                bBash = TRUE;
             }
             if (!m_bLockable || (!bSecurity && !bBash && !bSaber))
             {
@@ -942,12 +942,12 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbox 0x0
         {
             CSWSItem* pWeapon = pCreature->GetServerCreature()->GetInventory()->GetItemInSlot(
                 INVENTORY_SLOT_RIGHTHAND);
-            int bSaberWeapon = 0;
+            BOOL bSaberWeapon = FALSE;
             if (pWeapon != NULL)
             {
                 if (pWeapon->m_bDoorSabering)
                 {
-                    bSaberWeapon = 1;
+                    bSaberWeapon = TRUE;
                 }
                 unsigned char nItemType = pWeapon->GetBaseItem()->m_nItemType;
                 if (nItemType == CSWBaseItem::ITEM_TYPE_POWERED_HAND_41 ||

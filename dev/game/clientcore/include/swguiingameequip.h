@@ -97,17 +97,17 @@ public:
     unsigned long m_oidCompared;
     CSWSItem* m_pComparedCopy;
     float m_fSwapWeaponsDelay;
-    int m_bCanChangeCharacter;
+    BOOL m_bCanChangeCharacter;
     int m_nCharacter;
     CSWGuiButton m_btnPrevNpc;
     CSWGuiButton m_btnNextNpc;
     CExoString GetIcon(int);
     void SetDescription(CExoString const&);
-    int EquipItem(unsigned long, int, int);
-    int EquipItem(CSWSItem*, int, int);
+    BOOL EquipItem(unsigned long, int, int);
+    BOOL EquipItem(CSWSItem*, int, BOOL);
     void UnequipItem(unsigned long, int);
-    void ShowCantEquipMessage(int bShow, unsigned long nStrRef);
-    void UpdatePortraits(int bShow);
+    void ShowCantEquipMessage(BOOL bShow, unsigned long nStrRef);
+    void UpdatePortraits(BOOL bShow);
 
     enum { CHARACTER_UNSET = -2, CHARACTER_PLAYER = -1 };
 
@@ -137,7 +137,7 @@ public:
     int GetSlotLockedBySLOTID(int nSlot);
     void OnPrevNPCClicked(CSWGuiControl*);
     void OnNextNPCClicked(CSWGuiControl*);
-    void ShowDescription(int bShow);
+    void ShowDescription(BOOL bShow);
     void OnItemExited(CSWGuiControl*);
     void OnChangeCharacter(CSWGuiControl*);
     void OnItemSelected(CSWGuiControl*);
@@ -217,7 +217,7 @@ public:
     virtual void Initialize(CSWGuiText&, CSWGuiBorder&, CSWGuiBorder&, int,
                             int);
 #else
-    virtual void Initialize(CSWGuiText&, CSWGuiBorder&, CSWGuiBorder&, int, int,
+    virtual void Initialize(CSWGuiText&, CSWGuiBorder&, CSWGuiBorder&, int, BOOL,
                             const Vector& vBorderColor, const Vector& vHilightColor);
 #endif
 #ifdef _XBOX
@@ -260,7 +260,7 @@ public:
     CSWGuiText m_cCountText;
     int m_nCharacter;
     int m_nUpgradeRow;
-    int m_bSkillRequirementMet;
+    BOOL m_bSkillRequirementMet;
     virtual void Initialize(CSWGuiText&, CSWGuiBorder&, CSWGuiBorder&, int);
     enum { CHARACTER_NONE = -1 };
     CSWGuiStoreItemEntry();
@@ -316,7 +316,7 @@ public:
     virtual void OnPanelRemoved();
     CSWGuiContainer(CSWGuiManager*);
     void GiveItem(CSWGuiControl*);
-    void SetupGiveMode(int);
+    void SetupGiveMode(BOOL);
     void SetContainer(unsigned long, int);
     virtual void Update(float);
     virtual void HandleInputEvent(int, int);
@@ -419,7 +419,7 @@ public:
     Vector m_vItemTextColor;
     Vector m_vItemHilightColor;
     Vector m_vStatTextColor;
-    int m_bCanChangeCharacter;
+    BOOL m_bCanChangeCharacter;
     int m_nCharacter;
     CSWGuiInGameEquip(CSWGuiManager*);
     ~CSWGuiInGameEquip();
@@ -430,7 +430,7 @@ public:
     CExoString GetIcon(int);
     void SetDescription(CExoString const&);
     void SetCharacter(CSWCCreature*);
-    void ShowDescription(int bShow);
+    void ShowDescription(BOOL bShow);
     void OnItemSelected(CSWGuiControl*);
     void OnItemExited(CSWGuiControl*);
     void OnOKPressed(CSWGuiControl*);

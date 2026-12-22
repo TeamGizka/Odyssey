@@ -95,7 +95,7 @@ void CSWGuiMainInterfaceAction::Draw(float fElapsed)  // Xbox 0x000D6FA0
 
 #ifndef _XBOX
 // Dead code: not in the PC executable
-void CSWGuiMainInterfaceAction::Pulse(int bPulse)
+void CSWGuiMainInterfaceAction::Pulse(BOOL bPulse)
 {
     if (bPulse)
     {
@@ -206,7 +206,7 @@ void CSWGuiMainInterfaceChar::SetDestination(int nPosition, int nCount, CSWGuiMa
 void CSWGuiMainInterface::StartRotation()  // Xbox 0x000D8ED0
 {
     int nCount = g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters();
-    m_bPersonalActionScrolled = 0;
+    m_bPersonalActionScrolled = FALSE;
     if (nCount > 1)
     {
         m_fPortraitTransitionTime = 0.25f;
@@ -272,13 +272,13 @@ template <> void CExoArrayList<CSWGuiFloatyText*>::DelIndex(int nIndex)
     }
 }
 // PC 0x006DCFD0 GOG 0x006DD3E0 Xbox 0x000F0750
-void CSWGuiButtonToggle::SetToggled(int bToggled)
+void CSWGuiButtonToggle::SetToggled(BOOL bToggled)
 {
     m_bToggled = bToggled;
 }
 
 #ifndef _XBOX
-inline int CSWGuiMainInterfaceAction::GetActive()  // PC 0x006DCFF0 GOG 0x006DD660
+inline BOOL CSWGuiMainInterfaceAction::GetActive()  // PC 0x006DCFF0 GOG 0x006DD660
 {
     return m_btnIcon.m_bActive != 0 ||
            m_btnUp.m_bActive != 0 ||
@@ -332,7 +332,7 @@ CSWGuiControl* CSWGuiMainInterfaceAction::HitCheckMouse(int nX, int nY)  // PC 0
 #endif
 
 #ifdef _XBOX
-void CSWGuiMainInterfaceAction::Update(float fElapsed, int bHidden)
+void CSWGuiMainInterfaceAction::Update(float fElapsed, BOOL bHidden)
 {
     if (m_nFadeSteps != 0)
     {
@@ -413,8 +413,8 @@ void CSWGuiMainInterfaceAction::Update(float fElapsed)  // PC 0x006DD110 GOG 0x0
 
 #ifdef _XBOX
 // Xbox 0x000D7020
-void CSWGuiMainInterfaceAction::SetIcon(const CResRef& cIcon, int bEnabled,
-                                        int bHidden, unsigned char nSlide)
+void CSWGuiMainInterfaceAction::SetIcon(const CResRef& cIcon, BOOL bEnabled,
+                                        BOOL bHidden, unsigned char nSlide)
 {
     if (m_fSlideTimer > 0.0f
             ? cIcon != m_lblIconB.m_cBorder.m_cParams.m_cFillImage
@@ -455,7 +455,7 @@ void CSWGuiMainInterfaceAction::SetIcon(const CResRef& cIcon, int bEnabled,
 #else
 void CSWGuiMainInterfaceAction::SetIcon(const CResRef& cIcon,  // PC 0x006DD190 GOG 0x006DD780
                                         const CExoString& sToolTip,
-                                        int bEnabled, unsigned char nFadeSteps)
+                                        BOOL bEnabled, unsigned char nFadeSteps)
 {
     if (cIcon != m_btnIcon.m_cBorder.m_cParams.m_cFillImage)
     {
@@ -472,13 +472,13 @@ void CSWGuiMainInterfaceAction::SetIcon(const CResRef& cIcon,  // PC 0x006DD190 
 #endif
 
 #ifndef _XBOX
-void CSWGuiTargetActionMenu::SetFriend(int bFriend, int bPoisoned)  // PC 0x006DD210 GOG 0x006DD800
+void CSWGuiTargetActionMenu::SetFriend(BOOL bFriend, BOOL bPoisoned)  // PC 0x006DD210 GOG 0x006DD800
 {
     CExoString sScroll;
 
-    if (bFriend != 0)
+    if (bFriend != FALSE)
     {
-        if (bPoisoned != 0)
+        if (bPoisoned != FALSE)
         {
             CResRef cBar("POISON_BAR");
             m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, 0);
@@ -492,7 +492,7 @@ void CSWGuiTargetActionMenu::SetFriend(int bFriend, int bPoisoned)  // PC 0x006D
     }
     else
     {
-        if (bPoisoned != 0)
+        if (bPoisoned != FALSE)
         {
             CResRef cBar("POISON_BAR");
             m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, 0);
@@ -616,9 +616,9 @@ void CSWGuiCharButton::UpdateToolTipText()  // PC 0x006DD4C0 GOG 0x006DCDF0
 #endif
 #ifdef _XBOX
 // Xbox 0x000D71A0
-void CSWGuiMainInterfaceChar::Show(int bShow, unsigned char nState,
+void CSWGuiMainInterfaceChar::Show(BOOL bShow, unsigned char nState,
                                    unsigned char nBuffCount,
-                                   unsigned char nDebuffCount, int bPicked)
+                                   unsigned char nDebuffCount, BOOL bPicked)
 {
     m_aLabels[LABEL_CHAR].SetEnabledFlag(bShow & 1);
     if (bPicked)
@@ -642,9 +642,9 @@ void CSWGuiMainInterfaceChar::Show(int bShow, unsigned char nState,
     m_aLabels[LABEL_BACK].SetEnabledFlag(bShow & 1);
     m_aBars[BAR_VIT].SetEnabledFlag(bShow & 1);
     m_aBars[BAR_FORCE].SetEnabledFlag(bShow & 1);
-    m_aLabels[LABEL_DEBILATATED].SetEnabledFlag(bShow != 0 && (nState & PORTRAIT_DEBILITATED) != 0);
-    m_aLabels[LABEL_DISABLED].SetEnabledFlag(bShow != 0 && (nState & PORTRAIT_DEAD) != 0);
-    m_aLabels[LABEL_LEVELUP].SetEnabledFlag(bShow != 0 && (nState & PORTRAIT_LEVEL_UP) != 0);
+    m_aLabels[LABEL_DEBILATATED].SetEnabledFlag(bShow != FALSE && (nState & PORTRAIT_DEBILITATED) != 0);
+    m_aLabels[LABEL_DISABLED].SetEnabledFlag(bShow != FALSE && (nState & PORTRAIT_DEAD) != 0);
+    m_aLabels[LABEL_LEVELUP].SetEnabledFlag(bShow != FALSE && (nState & PORTRAIT_LEVEL_UP) != 0);
     m_nBuffCount = nState != 0 ? 0 : nBuffCount;
     m_nDebuffCount = nState != 0 ? 0 : nDebuffCount;
 #ifndef _XBOX
@@ -1087,7 +1087,7 @@ void CSWGuiMainInterface::ShowActionIcon(int& nIcon, const CResRef& cIcon,
                                          const CResRef& cDefaultIcon,
                                          int bEnabled, int bForce)
 {
-    if (bForce != 0 || cIcon != "")
+    if (bForce != FALSE || cIcon != "")
     {
         if (cIcon.IsValid() != 0)
         {
@@ -1099,7 +1099,7 @@ void CSWGuiMainInterface::ShowActionIcon(int& nIcon, const CResRef& cIcon,
                                                                    0);
         }
 
-        if (bEnabled != 0 || nIcon != 0)
+        if (bEnabled != FALSE || nIcon != 0)
         {
             m_aActionIcons[nIcon].m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
         }
@@ -1203,7 +1203,7 @@ void CSWGuiMainInterface::UpdateGameMenu()
 // PC 0x006DE690 GOG 0x006E01D0 Xbox 0x000D8D60
 void CSWGuiMainInterface::InitializeMap()
 {
-    int bMapEnabled = 0;
+    BOOL bMapEnabled = FALSE;
     CSWSModule* pModule = g_pAppManager->GetServerExoApp()->GetModule();
     CExoString sArea;
     CExoString sMap;
@@ -1239,7 +1239,7 @@ void CSWGuiMainInterface::InitializeMap()
                                 (int)(m_nMapHeight * fScale));
             m_lblMap.SetExtent(cExtent);
         }
-        bMapEnabled = 1;
+        bMapEnabled = TRUE;
     }
 
     CClientOptions* pOptions = g_pAppManager->GetClientExoApp()->GetClientOptions();
@@ -1445,10 +1445,10 @@ void CSWGuiMainInterface::OnPauseButtonPressed(CSWGuiControl* pControl)  // PC 0
 {
     if (pControl->m_bSelected != 0)
     {
-        int bPausedByCombat =
+        BOOL bPausedByCombat =
             g_pAppManager->m_pClientExoApp->GetPausedByCombat();
 
-        g_pAppManager->m_pClientExoApp->SetPausedByCombat(bPausedByCombat == 0,
+        g_pAppManager->m_pClientExoApp->SetPausedByCombat(bPausedByCombat == FALSE,
                                                           4, 0);
         if (g_pAppManager->m_pClientExoApp->GetAutoPaused() != 0)
         {
@@ -1537,7 +1537,7 @@ void CSWGuiMainInterface::ClearAllActions()  // PC 0x006DEEA0 GOG 0x006E0CC0
 #ifndef _XBOX
 void CSWGuiMainInterface::UpdateStickyTarget()  // PC 0x006DEEF0 GOG 0x006E0EB0
 {
-    int bRotate = g_bMouseCameraRotateToggle;
+    BOOL bRotate = g_bMouseCameraRotateToggle;
     CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(m_oidStickyTarget);
     CSWCObject* pTarget = pObject != NULL ? pObject->AsSWCObject() : NULL;
     if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMouseLook)
@@ -1555,7 +1555,7 @@ void CSWGuiMainInterface::UpdateStickyTarget()  // PC 0x006DEEF0 GOG 0x006E0EB0
         Vector vPoint;
         int nPoint = pTarget->GetReticlePoint(vPoint);
         int nSize = STICKY_RETICLE_MAX_SIZE;
-        int bFriendly = 1;
+        BOOL bFriendly = TRUE;
         if (nPoint == CSWCObject::RETICLE_POINT_UNAVAILABLE)
             return;
 
@@ -1584,25 +1584,25 @@ void CSWGuiMainInterface::UpdateStickyTarget()  // PC 0x006DEEF0 GOG 0x006E0EB0
                 nSize = STICKY_RETICLE_MAX_SIZE - (int)(fScale * (STICKY_RETICLE_MAX_SIZE - STICKY_RETICLE_OBJECT_MIN_SIZE));
             }
             if (pTarget->AsSWCDoor() != NULL && pTarget->AsSWCDoor()->m_bTrapDetected && pTarget->AsSWCDoor()->m_bTrap)
-                bFriendly = 0;
+                bFriendly = FALSE;
             else if (pTarget->AsSWCTrigger() != NULL)
                 bFriendly = !pTarget->IsHostile();
             else if ((pTarget->AsSWCPlaceable() != NULL && pTarget->AsSWCPlaceable()->m_bTrap && pTarget->AsSWCPlaceable()->m_bTrapDetected) ||
                      (pTarget->AsSWCPlaceable() != NULL && pTarget->AsSWCPlaceable()->IsHostile() &&
                       pTarget->AsSWCPlaceable()->GetServerObject()->GetReputation(pPlayer->GetServerObject()->GetId(), 0) <= CSWSObject::MAX_HOSTILE_REPUTATION))
-                bFriendly = 0;
+                bFriendly = FALSE;
         }
 
         CSWGuiExtent cMargin = m_lblArrowMargin.m_cExtent;
-        int bShow = 1;
+        BOOL bShow = TRUE;
         if (nPoint == CSWCObject::RETICLE_POINT_BEHIND)
-            bShow = 0;
+            bShow = FALSE;
         else if (cMargin.m_nLeft + STICKY_RETICLE_MARGIN > vPoint.m_fX ||
             cMargin.GetRight() - STICKY_RETICLE_MARGIN < vPoint.m_fX)
-            bShow = 0;
+            bShow = FALSE;
         else if (cMargin.m_nTop + STICKY_RETICLE_MARGIN > vPoint.m_fY ||
             cMargin.GetBottom() - STICKY_RETICLE_MARGIN < vPoint.m_fY)
-            bShow = 0;
+            bShow = FALSE;
         else
         {
             cExtent.m_nTop = (int)(vPoint.m_fY - nSize / 2);
@@ -1655,7 +1655,7 @@ void CSWGuiMainInterface::SetupPauseGuiExtent(CSWGuiExtent* pExtent)  // PC 0x00
     pExtent->m_nTop = 11;
     CClientOptions* pOptions =
         g_pAppManager->m_pClientExoApp->GetClientOptions();
-    int bShowGUI;
+    BOOL bShowGUI;
     if (pOptions != NULL)
     {
         bShowGUI = !pOptions->m_bHideInGameGUI;
@@ -1773,7 +1773,7 @@ void CSWGuiMainInterface::OnSwapWeaponsPressed(CSWGuiControl* pControl)
 void CSWGuiMainInterface::ResetPartyMemberItemUse()
 {
     m_nUseItemTargetMember = -1;
-    m_bSelectingUseItemTarget = 0;
+    m_bSelectingUseItemTarget = FALSE;
 }
 #endif
 
@@ -1781,7 +1781,7 @@ void CSWGuiMainInterface::ResetPartyMemberItemUse()
 CSWGuiMainInterfaceAction::CSWGuiMainInterfaceAction()  // PC 0x006DF630 GOG 0x006E1750
 {
     m_nFadeSteps = 0;
-    m_bTarget = 0;
+    m_bTarget = FALSE;
 }
 #endif
 
@@ -1820,7 +1820,7 @@ void CSWGuiMainInterfaceAction::Show(int bEmpty, int bEnabled)  // PC 0x006DF6B0
     float fBorderAlpha;
     float fHiliteAlpha;
 
-    if (bEmpty != 0)
+    if (bEmpty != FALSE)
     {
         {
             CExoString sEmpty("");
@@ -1836,7 +1836,7 @@ void CSWGuiMainInterfaceAction::Show(int bEmpty, int bEnabled)  // PC 0x006DF6B0
     }
     m_btnAction.m_cBorder.m_cParams.m_fHilightAlpha = fBorderAlpha;
 
-    if (bEmpty != 0)
+    if (bEmpty != FALSE)
     {
         fHiliteAlpha = 0.5f;
     }
@@ -1967,7 +1967,7 @@ void CSWGuiTargetActionMenu::UpdateNameLabel(CSWCObject* pTarget)  // PC 0x006DF
                                 pPlaceable->m_bHasInventory &&
                                 pPlaceable->AsSWSPlaceable()->GetItemCount(0) == 0)
                             {
-                                int bUseSearch = 0;
+                                BOOL bUseSearch = FALSE;
                                 g_pRules->Get2DArrays()->m_pPlaceables->GetINTEntry(
                                     pTarget->AsSWCPlaceable()->GetAppearance(),
                                     "UseSearch", &bUseSearch);
@@ -2016,12 +2016,12 @@ CSWGuiControl* CSWGuiTargetActionMenu::HitCheckMouse(int nX, int nY)  // PC 0x00
         }
         else
         {
-            int bActions = 0;
+            BOOL bActions = FALSE;
             for (int nList = 0; nList < 3 && !bActions; nList++)
             {
                 if (m_aActionLists[nList].num != 0)
                 {
-                    bActions = 1;
+                    bActions = TRUE;
                 }
             }
             if (bActions)
@@ -2049,12 +2049,12 @@ void CSWGuiTargetActionMenu::PositionMenu(CSWCCreature* pCreature,  // PC 0x006E
 {
     if (pTarget != NULL)
     {
-        int bActions = 0;
+        BOOL bActions = FALSE;
         m_bVisible = 1;
         for (int nMenu = 0; nMenu < 3 && !bActions; nMenu++)
         {
             if (m_aActionLists[nMenu].num != 0)
-                bActions = 1;
+                bActions = TRUE;
         }
 
         int nOldHeight = m_cExtent.m_nHeight;
@@ -2296,12 +2296,12 @@ void CSWGuiTargetActionMenu::DoTargetAction(int nMenu, int bFromHotKey)  // PC 0
                 {
                     if (pAction->m_bEnabled && pAction->m_pfnAction != NULL)
                     {
-                        int bStartCombat = 0;
+                        BOOL bStartCombat = FALSE;
                         if (pPlayer->m_bCombatMode == 0)
                         {
                             if (pClientApp->GetCombatMode() == 0 &&
                                 m_nTargetType == CSWCCreature::TARGET_INTERFACE_HOSTILE)
-                                bStartCombat = 1;
+                                bStartCombat = TRUE;
                             pPlayer->ClearAllQueuedCombatActions();
                             if ((m_nTargetType == CSWCCreature::TARGET_INTERFACE_DOOR_OR_CONTAINER &&
                                  pAction->m_nAction == CSWGuiInterfaceAction::ACTION_BASH) ||
@@ -2390,11 +2390,11 @@ void CSWGuiCharButton::Draw(float fElapsed)  // PC 0x006E0A00 GOG 0x006DE8E0
 {
 #ifndef _XBOX
     if (m_bToolTipShown != 0 && m_pCharacter != NULL &&
-        m_pCharacter->m_bToolTipDirty != 0)
+        m_pCharacter->m_bToolTipDirty != FALSE)
     {
         UpdateToolTipText();
         g_pGuiMan->ChangeToolTipText(m_sToolTipText);
-        m_pCharacter->m_bToolTipDirty = 0;
+        m_pCharacter->m_bToolTipDirty = FALSE;
     }
 #endif
     CSWGuiButton::Draw(fElapsed);
@@ -2499,7 +2499,7 @@ void CSWGuiMainInterface::Update(float fElapsed)
     m_tbPause.m_bToggled = g_pAppManager->GetClientExoApp()->GetPausedByCombat();
 
     CClientOptions* pOptions = g_pAppManager->GetClientExoApp()->GetClientOptions();
-    int bShowMenus = pOptions != NULL ? !pOptions->m_bHideInGameGUI : 1;
+    BOOL bShowMenus = pOptions != NULL ? !pOptions->m_bHideInGameGUI : 1;
     m_btnEqu.SetEnabledFlag(bShowMenus);
     m_btnInv.SetEnabledFlag(bShowMenus);
     m_btnChar.SetEnabledFlag(bShowMenus);
@@ -2632,7 +2632,7 @@ void CSWGuiMainInterface::UpdateActionQueue()
     CSWSCreature* pCreature = g_pAppManager->GetClientExoApp()->GetSWParty()->
         GetPlayerCharacter()->GetServerCreature();
     CSWSCombatRound* pCombatRound = pCreature->m_pcCombatRound;
-    int bCurrentAction = pCombatRound->m_bRoundStarted != 0 &&
+    BOOL bCurrentAction = pCombatRound->m_bRoundStarted != FALSE &&
         pCombatRound->GetCurrentAction() != 0;
     CExoString sDescription;
     CExoString sSeparator("-");
@@ -2640,7 +2640,7 @@ void CSWGuiMainInterface::UpdateActionQueue()
     CResRef cDefaultIcon;
     int nIcon = 0;
     CExoLinkedListNode* pActionPos = pCreature->m_lstActions.GetHeadPos();
-    int bCurrentShown = 0;
+    BOOL bCurrentShown = FALSE;
 
     while (pActionPos != NULL && nIcon < ACTION_QUEUE_ICON_COUNT)
     {
@@ -2655,7 +2655,7 @@ void CSWGuiMainInterface::UpdateActionQueue()
                 int nActionId = -1;
                 if (pCombatRound->m_pCurrentAction != NULL)
                 {
-                    bCurrentShown = 1;
+                    bCurrentShown = TRUE;
                     GetActionIcon(pCombatRound, pAction, pCombatRound->m_pCurrentAction,
                                   nActionId, cIcon, cDefaultIcon);
                     ShowActionIcon(nIcon, cIcon, cDefaultIcon, bCurrentAction, 0);
@@ -2665,7 +2665,7 @@ void CSWGuiMainInterface::UpdateActionQueue()
                     GetActionIcon(pCombatRound, pAction, NULL,
                                   nActionId, cIcon, cDefaultIcon);
                     ShowActionIcon(nIcon, cIcon, cDefaultIcon, bCurrentAction, 0);
-                    bCurrentShown = 1;
+                    bCurrentShown = TRUE;
                 }
             }
 
@@ -2709,11 +2709,11 @@ void CSWGuiMainInterface::ShowActionQueue(int bShow)
         return;
     }
 
-    int bMoveMap = 1;
+    BOOL bMoveMap = TRUE;
     m_cActionDescriptionState.m_bEnabled = bShow;
     if (!bShow && !m_lblActionQueueBackground.m_bEnabled)
     {
-        bMoveMap = 0;
+        bMoveMap = FALSE;
     }
 
 #ifdef _XBOX
@@ -2782,7 +2782,7 @@ void CSWGuiMainInterface::UpdatePortraits()
     {
         CSWCCreature* pCreature = pParty->GetCharacter(nMember);
         CSWSCreature* pServer = pCreature != NULL ? pCreature->GetServerCreature() : NULL;
-        int bShow = pServer != NULL;
+        BOOL bShow = pServer != NULL;
         unsigned char nState = 0;
         unsigned char nBuffCount = 0;
         unsigned char nDebuffCount = 0;
@@ -2802,14 +2802,14 @@ void CSWGuiMainInterface::UpdatePortraits()
                 if (pParty->GetNumCharacters() == 2)
                 {
                     nPortrait = 0;
-                    bShow = 0;
+                    bShow = FALSE;
                 }
                 else
                     nPortrait = 2;
                 break;
             case 2:
                 if (pParty->GetNumCharacters() == 2)
-                    bShow = 1;
+                    bShow = TRUE;
                 nPortrait = 0;
                 break;
             }
@@ -2818,11 +2818,11 @@ void CSWGuiMainInterface::UpdatePortraits()
         {
             if (nMember == 1)
             {
-                bShow = 0;
+                bShow = FALSE;
                 nPortrait = 2;
             }
             else if (nMember == 2)
-                bShow = 1;
+                bShow = TRUE;
         }
 
         if (pServer != NULL)
@@ -2930,7 +2930,7 @@ void CSWGuiMainInterface::UpdatePortraits()
                 if (pServer->IsDebilitated(0) || ((CSWSObject*)pServer)->GetDead() ||
                     pServer->GetDeadTemp())
                 {
-                    m_bSelectingUseItemTarget = 0;
+                    m_bSelectingUseItemTarget = FALSE;
                 }
             }
             if (m_bSelectingUseItemTarget && m_nUseItemTargetMember == nPortrait)
@@ -3004,7 +3004,7 @@ void CSWGuiMainInterface::UpdatePortraits()
 void CSWGuiMainInterface::UpdateIndicator(float fElapsed)  // PC 0x006E1B70 GOG 0x006E28E0
 {
     CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(m_nTargetId);
-    int bTarget = 0;
+    BOOL bTarget = FALSE;
     int nPoint = 0;
     int nSize = STICKY_RETICLE_MAX_SIZE;
     Vector vPoint;
@@ -3017,10 +3017,10 @@ void CSWGuiMainInterface::UpdateIndicator(float fElapsed)  // PC 0x006E1B70 GOG 
     if (pObject != NULL && pObject->AsSWCObject() != NULL)
     {
         CSWCObject* pTarget = pObject->AsSWCObject();
-        int bFriendly = 1;
+        BOOL bFriendly = TRUE;
         int nPoisonState = 0;
         CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
-        bTarget = 1;
+        bTarget = TRUE;
         nPoint = pTarget->GetReticlePoint(vPoint);
         if (nPoint != CSWCObject::RETICLE_POINT_UNAVAILABLE)
         {
@@ -3077,17 +3077,17 @@ void CSWGuiMainInterface::UpdateIndicator(float fElapsed)  // PC 0x006E1B70 GOG 
                     CSWCPlaceable* pPlaceable = pTarget->AsSWCPlaceable();
                     CSWCTrigger* pTrigger = pTarget->AsSWCTrigger();
                     if (pDoor != NULL && pDoor->m_bTrapDetected && pDoor->m_bTrap)
-                        bFriendly = 0;
+                        bFriendly = FALSE;
                     else if (pTrigger != NULL)
                         bFriendly = !pTrigger->IsHostile();
                     else if (pPlaceable != NULL)
                     {
                         if (pPlaceable->m_bTrap && pPlaceable->m_bTrapDetected)
-                            bFriendly = 0;
+                            bFriendly = FALSE;
                         else if (pPlaceable->IsHostile())
                         {
                             if (pPlaceable->GetServerObject()->GetReputation(pPlayer->GetServerObject()->GetId(), 0) <= CSWSObject::MAX_HOSTILE_REPUTATION)
-                                bFriendly = 0;
+                                bFriendly = FALSE;
                         }
                     }
                     Vector vOffset = pPlayer->m_vPosition - pTarget->m_vPosition;
@@ -3288,7 +3288,7 @@ void CSWGuiMainInterface::DoTargetAction(int nAction, int bFromHotKey)  // PC 0x
 {
     if (nAction >= 0 && nAction < 3)
     {
-        if (g_bShiftActionState != 0)
+        if (g_bShiftActionState != FALSE)
         {
             ClearAllActions();
         }
@@ -3302,7 +3302,7 @@ void CSWGuiMainInterface::DoPersonalAction(int nMenu, int bFromHotKey)  // PC 0x
 {
     if (nMenu >= 0 && nMenu < 7)
     {
-        if (g_bShiftActionState != 0)
+        if (g_bShiftActionState != FALSE)
         {
             ClearAllActions();
         }
@@ -3554,7 +3554,7 @@ void CSWGuiMainInterface::OnPersonalActionExit(CSWGuiControl* pControl)
                 RevertActionBarStates();
             }
         }
-        m_bPersonalActionScrolled = 0;
+        m_bPersonalActionScrolled = FALSE;
     }
 }
 #endif
@@ -3707,7 +3707,7 @@ void CSWGuiMainInterface::OnCancelPartyItemSelect(CSWGuiControl* pControl)
     if (pControl != NULL && pControl->m_bSelected != 0)
     {
         m_nUseItemTargetMember = -1;
-        m_bSelectingUseItemTarget = 0;
+        m_bSelectingUseItemTarget = FALSE;
     }
 }
 
@@ -3727,14 +3727,14 @@ void CSWGuiTargetActionMenu::PopulateMenus(CSWCCreature* pCreature,  // PC 0x006
 
     for (int nMenu = 0; nMenu < 3; nMenu++)
     {
-        int bFound = 0;
+        BOOL bFound = FALSE;
         int nAction;
         for (nAction = 0; nAction < m_aActionLists[nMenu].num; nAction++)
         {
             if (m_aActionLists[nMenu].element[nAction].m_nAction ==
                 m_aSelectedActions[m_nTargetType][nMenu])
             {
-                bFound = 1;
+                bFound = TRUE;
                 break;
             }
         }
@@ -3745,7 +3745,7 @@ void CSWGuiTargetActionMenu::PopulateMenus(CSWCCreature* pCreature,  // PC 0x006
                 m_aActionLists[nMenu].element[nAction].m_resIcon,
                 m_aActionLists[nMenu].element[nAction].m_sName,
                 m_aActionLists[nMenu].element[nAction].m_bEnabled &&
-                    bDisabled == 0, 0);
+                    bDisabled == FALSE, 0);
         }
         else if (m_aActionLists[nMenu].num > 0)
         {
@@ -3754,7 +3754,7 @@ void CSWGuiTargetActionMenu::PopulateMenus(CSWCCreature* pCreature,  // PC 0x006
                 m_aActionLists[nMenu].element[0].m_resIcon,
                 m_aActionLists[nMenu].element[0].m_sName,
                 m_aActionLists[nMenu].element[0].m_bEnabled &&
-                    bDisabled == 0, 0);
+                    bDisabled == FALSE, 0);
         }
         else
         {
@@ -3836,7 +3836,7 @@ void CSWGuiMainInterfaceChar::Initialize(CSWGuiMainInterface* pMainInterface,
     m_nMaxForce = 0;
     m_nLevel = 0;
     m_nXPNeeded = 0;
-    m_bToolTipDirty = 0;
+    m_bToolTipDirty = FALSE;
 #endif
 }
 
@@ -3851,14 +3851,14 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // Xbox 0x000D98C0
     CSWCObject* pTarget =
         g_pAppManager->GetClientExoApp()->GetGameObject(m_nTargetId);
     CSWCObject* pTargetObject = NULL;
-    int bDisabled = 1;
+    BOOL bDisabled = TRUE;
     int nMenu;
     int nAction;
 
     if (pServerCreature != NULL && !pServerCreature->GetDead() &&
         !pServerCreature->GetDeadTemp())
     {
-        bDisabled = 0;
+        bDisabled = FALSE;
     }
     if (pCreature->m_nId != m_oidPlayerCharacter)
     {
@@ -3893,7 +3893,7 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // Xbox 0x000D98C0
                     RevertActionBarStates();
                 }
             }
-            m_bPersonalActionScrolled = 0;
+            m_bPersonalActionScrolled = FALSE;
         }
         m_aSelectedMenu[nOldTargetType] = 0;
         m_nTargetType = nTargetType;
@@ -3911,10 +3911,10 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // Xbox 0x000D98C0
                                     m_aPersonalActionLists[nMenu]);
     }
 
-    int bFound;
+    BOOL bFound;
     if (m_nDefaultAction != CSWGuiInterfaceAction::INVALID_ACTION)
     {
-        bFound = 0;
+        bFound = FALSE;
         for (nMenu = 0; nMenu < NUM_PERSONAL_MENUS && !bFound; nMenu++)
         {
             for (nAction = 0;
@@ -3928,7 +3928,7 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // Xbox 0x000D98C0
                     m_aSelectedPersonalActions[m_nTargetType][nMenu] =
                         m_nDefaultAction;
                     m_nDefaultAction = CSWGuiInterfaceAction::INVALID_ACTION;
-                    bFound = 1;
+                    bFound = TRUE;
                 }
             }
         }
@@ -3945,14 +3945,14 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // Xbox 0x000D98C0
 
     if (m_aPersonalActionLists[m_aSelectedMenu[m_nTargetType]].num == 0)
     {
-        bFound = 0;
+        bFound = FALSE;
         m_aSelectedMenu[m_nTargetType] = 0;
         for (nMenu = NUM_PERSONAL_MENUS - 1; nMenu >= 0; nMenu--)
         {
             if (m_aPersonalActionLists[nMenu].num > 0)
             {
                 m_aSelectedMenu[m_nTargetType] = nMenu;
-                bFound = 1;
+                bFound = TRUE;
             }
         }
         if (!bFound)
@@ -3977,7 +3977,7 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // Xbox 0x000D98C0
 
     for (nMenu = 0; nMenu < NUM_PERSONAL_MENUS; nMenu++)
     {
-        bFound = 0;
+        bFound = FALSE;
         for (nAction = 0; nAction < m_aPersonalActionLists[nMenu].num;
              nAction++)
         {
@@ -3992,7 +3992,7 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // Xbox 0x000D98C0
             if (m_aPersonalActionLists[nMenu][nAction].m_nAction ==
                 m_aSelectedPersonalActions[m_nTargetType][nMenu])
             {
-                bFound = 1;
+                bFound = TRUE;
                 break;
             }
         }
@@ -4009,7 +4009,7 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // Xbox 0x000D98C0
             m_aPersonalActions[nMenu].SetIcon(
                 m_aPersonalActionLists[nMenu][nAction].m_resIcon,
                 m_aPersonalActionLists[nMenu][nAction].m_bEnabled &&
-                    bDisabled == 0, m_bActionBarHidden, 0);
+                    bDisabled == FALSE, m_bActionBarHidden, 0);
         }
         else
         {
@@ -4026,7 +4026,7 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // Xbox 0x000D98C0
                 m_aPersonalActions[nMenu].SetIcon(
                     m_aPersonalActionLists[nMenu][0].m_resIcon,
                     m_aPersonalActionLists[nMenu][0].m_bEnabled &&
-                        bDisabled == 0, m_bActionBarHidden, 0);
+                        bDisabled == FALSE, m_bActionBarHidden, 0);
             }
             else
             {
@@ -4053,14 +4053,14 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // PC 0x006E3530 GOG 0x006E
     CSWCObject* pTarget =
         g_pAppManager->GetClientExoApp()->GetGameObject(m_nTargetId);
     CSWCObject* pTargetObject = NULL;
-    int bDisabled = 1;
+    BOOL bDisabled = TRUE;
 
     if (pCreature != NULL)
     {
         if (pServerCreature != NULL && !pServerCreature->GetDead() &&
             !pServerCreature->GetDeadTemp())
         {
-            bDisabled = 0;
+            bDisabled = FALSE;
         }
         if (pCreature->m_nId != m_oidPlayerCharacter)
         {
@@ -4085,7 +4085,7 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // PC 0x006E3530 GOG 0x006E
 
         for (int nMenu = 0; nMenu < 6; nMenu++)
         {
-            int bFound = 0;
+            BOOL bFound = FALSE;
             int nAction;
             for (nAction = 0; nAction < m_aPersonalActionLists[nMenu].num;
                  nAction++)
@@ -4093,7 +4093,7 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // PC 0x006E3530 GOG 0x006E
                 if (m_aPersonalActionLists[nMenu].element[nAction].m_nAction ==
                     m_aSelectedPersonalActions[nMenu])
                 {
-                    bFound = 1;
+                    bFound = TRUE;
                     break;
                 }
             }
@@ -4105,7 +4105,7 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // PC 0x006E3530 GOG 0x006E
                     m_aPersonalActionLists[nMenu].element[nAction].m_resIcon,
                     m_aPersonalActionLists[nMenu].element[nAction].m_sName,
                     m_aPersonalActionLists[nMenu].element[nAction].m_bEnabled &&
-                        bDisabled == 0, 0);
+                        bDisabled == FALSE, 0);
             }
             else if (m_aPersonalActionLists[nMenu].num > 0)
             {
@@ -4115,7 +4115,7 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // PC 0x006E3530 GOG 0x006E
                     m_aPersonalActionLists[nMenu].element[0].m_resIcon,
                     m_aPersonalActionLists[nMenu].element[0].m_sName,
                     m_aPersonalActionLists[nMenu].element[0].m_bEnabled &&
-                        bDisabled == 0, 0);
+                        bDisabled == FALSE, 0);
             }
             else
             {
@@ -4353,7 +4353,7 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // Xbox 0x000
     m_cActionDescriptionState.m_bEnabled = 1;
     m_fPortraitTransitionTime = 0.0f;
     ShowActionQueue(0);
-    m_bSelectingUseItemTarget = 0;
+    m_bSelectingUseItemTarget = FALSE;
     m_nUseItemTargetMember = 0;
     m_nCombatMessage = STRREF_COMBAT_MODE_ENGAGED;
 
@@ -4383,22 +4383,22 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // Xbox 0x000
         m_fActionBarFadeTime = 3.0f;
     m_fActionBarAlpha = 0.0f;
     m_fActionBarFadeTimer = -1.0f;
-    m_bActionBarHidden = 0;
+    m_bActionBarHidden = FALSE;
     m_fActionBarTargetAlpha = 1.0f;
     if (cIni.ReadIniEntry(sValue, "d:\\swkotor2.ini", "Game Options", "EnableActionBarFade"))
         m_bActionBarFadeEnabled = sValue.AsINT() != 0;
     else
-        m_bActionBarFadeEnabled = 1;
+        m_bActionBarFadeEnabled = TRUE;
     m_fActionBarIdleRemaining = m_fActionBarIdleTime;
     m_fActionBarIdleElapsed = 0.0f;
     m_fActionBarFadeRemaining = m_fActionBarFadeTime;
     m_fActionBarFadeElapsed = -1.0f;
-    m_bActionBarFading = 0;
+    m_bActionBarFading = FALSE;
     m_fActionBarAlphaScale = 1.0f;
     m_fFormMessageTime = 0.0f;
     m_nFormMessage = 0;
     m_vIndicateColor = m_lblIndicate.m_cBorder.m_cParams.m_vColor;
-    m_bPersonalActionScrolled = 0;
+    m_bPersonalActionScrolled = FALSE;
     m_nLeaderNPC = -1;
 }
 #else
@@ -4583,7 +4583,7 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x006E5
     m_btnClearone2.SetToolTip(STRREF_CLEAR_ONE, GUIEVENT_CLEAR_ONE);
     m_btnClearall.SetToolTip(STRREF_CLEAR_ALL, GUIEVENT_CLEAR_ALL);
     m_btnSwapWeapons.SetToolTip(STRREF_SWITCH_WEAPONS, GUIEVENT_SWITCH_WEAPONS);
-    m_bSelectingUseItemTarget = 0;
+    m_bSelectingUseItemTarget = FALSE;
     m_nUseItemTargetMember = 0;
     m_oidUseItemPending = OBJECT_INVALID;
     m_fFormMessageTime = 0.0f;
@@ -4618,7 +4618,7 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x006E5
     m_btnCancelPartyItemSelect.SetFocusable(0);
     m_btnCancelPartyItemSelect.SetExtent(cNewExtent);
     AddControl(&m_btnCancelPartyItemSelect);
-    m_bPersonalActionScrolled = 0;
+    m_bPersonalActionScrolled = FALSE;
 }
 #endif
 #ifndef _XBOX
@@ -4645,7 +4645,7 @@ void CSWGuiMainInterface::OnActionUpArrowPressed(CSWGuiControl* pControl)  // PC
     if (pControl->m_bSelected != 0)
     {
         ResetPartyMemberItemUse();
-        m_bPersonalActionScrolled = 1;
+        m_bPersonalActionScrolled = TRUE;
         int nIndex = pControl->m_nIndex;
         if (g_pAppManager->m_pClientExoApp->GetClientOptions()
                 ->m_bAutopauseActionMenu != 0)
@@ -4667,7 +4667,7 @@ void CSWGuiMainInterface::OnActionDownArrowPressed(CSWGuiControl* pControl)  // 
     {
         ResetPartyMemberItemUse();
         int nIndex = pControl->m_nIndex;
-        m_bPersonalActionScrolled = 1;
+        m_bPersonalActionScrolled = TRUE;
         if (g_pAppManager->m_pClientExoApp->GetClientOptions()
                 ->m_bAutopauseActionMenu != 0)
         {
@@ -4719,7 +4719,7 @@ void CSWGuiMainInterfaceAction::Initialize(CSWGuiMainInterface* pMainInterface, 
     CExoString sType(bTarget ? "TARGET" : "ACTION");
 
     sControl.Format("BTN_%s%d", sType.CStr(), nAction);
-    int bAddToPanel = !bTarget;
+    BOOL bAddToPanel = !bTarget;
     pMainInterface->InitControl(m_btnAction, sControl, bAddToPanel);
     sControl.Format("LBL_%s%d", sType.CStr(), nAction);
     pMainInterface->InitControl(m_btnIcon, sControl, bAddToPanel);
@@ -4903,12 +4903,12 @@ void CSWGuiMainInterface::Draw(float fElapsed)
         if (!m_bActionBarHidden)
         {
             m_fActionBarFadeTimer = m_fActionBarFadeTime;
-            m_bActionBarHidden = 1;
+            m_bActionBarHidden = TRUE;
         }
     }
     else
     {
-        m_bActionBarHidden = 0;
+        m_bActionBarHidden = FALSE;
         m_fActionBarFadeTimer = -1.0f;
         m_fActionBarTargetAlpha = 1.0f;
         SetActionBarAlpha(1.0f);
@@ -4918,12 +4918,12 @@ void CSWGuiMainInterface::Draw(float fElapsed)
         if (!m_bActionBarFading)
         {
             m_fActionBarFadeElapsed = m_fActionBarFadeRemaining;
-            m_bActionBarFading = 1;
+            m_bActionBarFading = TRUE;
         }
     }
     else
     {
-        m_bActionBarFading = 0;
+        m_bActionBarFading = FALSE;
         m_fActionBarFadeElapsed = -1.0f;
         m_fActionBarAlphaScale = 1.0f;
         SetPartyBarAlpha(1.0f);
@@ -5017,10 +5017,10 @@ void CSWGuiMainInterface::Draw(float fElapsed)
             (pServerCreature->IsDebilitated(0) || ((CSWSObject*)pServerCreature)->GetDead() ||
              pServerCreature->GetDeadTemp()))
         {
-            m_bSelectingUseItemTarget = 0;
+            m_bSelectingUseItemTarget = FALSE;
         }
     }
-    int bSelectingUseItemTarget = m_bSelectingUseItemTarget;
+    BOOL bSelectingUseItemTarget = m_bSelectingUseItemTarget;
     if (bSelectingUseItemTarget)
     {
         m_fFormMessageTime = 0.0f;
@@ -5156,7 +5156,7 @@ void CSWGuiMainInterface::Draw(float fElapsed)
         }
         for (int nPortrait = 0; nPortrait < 3; ++nPortrait)
         {
-            int bLarge = nPortrait == 0;
+            BOOL bLarge = nPortrait == 0;
             m_aCharacters[nPortrait].DrawEffects(fElapsed, bLarge);
         }
         m_cTransitionCharacter.DrawEffects(fElapsed, 0);
@@ -5270,7 +5270,7 @@ void CSWGuiMainInterface::ParseTargetName(CExoString& sName)
 void CSWGuiMainInterface::UpdateIndicator(float fElapsed)  // Xbox 0x000DAC90
 {
     CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(m_nTargetId);
-    int bTarget = 0;
+    BOOL bTarget = FALSE;
     int nPoint = 0;
     int nSize = STICKY_RETICLE_MAX_SIZE;
     Vector vPoint;
@@ -5285,13 +5285,13 @@ void CSWGuiMainInterface::UpdateIndicator(float fElapsed)  // Xbox 0x000DAC90
         m_fActionBarAlpha = 0.0f;
         m_fActionBarIdleElapsed = 0.0f;
         CSWCObject* pTarget = pObject->AsSWCObject();
-        int bFriendly = 1;
+        BOOL bFriendly = TRUE;
         int nPoisonState = 0;
         int nMarginX;
         int nMarginY;
         m_pManager->GetSafeMargin(nMarginX, nMarginY);
         CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
-        bTarget = 1;
+        bTarget = TRUE;
         nPoint = pTarget->GetReticlePoint(vPoint);
         if (nPoint != CSWCObject::RETICLE_POINT_UNAVAILABLE)
         {
@@ -5348,17 +5348,17 @@ void CSWGuiMainInterface::UpdateIndicator(float fElapsed)  // Xbox 0x000DAC90
                     CSWCPlaceable* pPlaceable = pTarget->AsSWCPlaceable();
                     CSWCTrigger* pTrigger = pTarget->AsSWCTrigger();
                     if (pDoor != NULL && pDoor->m_bTrapDetected && pDoor->m_bTrap)
-                        bFriendly = 0;
+                        bFriendly = FALSE;
                     else if (pTrigger != NULL)
                         bFriendly = !pTrigger->IsHostile();
                     else if (pPlaceable != NULL)
                     {
                         if (pPlaceable->m_bTrap && pPlaceable->m_bTrapDetected)
-                            bFriendly = 0;
+                            bFriendly = FALSE;
                         else if (pPlaceable->IsHostile())
                         {
                             if (pPlaceable->GetServerObject()->GetReputation(pPlayer->GetServerObject()->GetId(), 0) <= CSWSObject::MAX_HOSTILE_REPUTATION)
-                                bFriendly = 0;
+                                bFriendly = FALSE;
                         }
                     }
                     float fX = pPlayer->m_vPosition.m_fX - pTarget->m_vPosition.m_fX;
@@ -5402,7 +5402,7 @@ void CSWGuiMainInterface::UpdateIndicator(float fElapsed)  // Xbox 0x000DAC90
                         pPlaceable->m_bHasInventory &&
                         pPlaceable->AsSWSPlaceable()->GetItemCount(0) == 0)
                     {
-                        int bUseSearch = 0;
+                        BOOL bUseSearch = FALSE;
                         g_pRules->Get2DArrays()->m_pPlaceables->GetINTEntry(
                             pTarget->AsSWCPlaceable()->GetAppearance(),
                             "UseSearch", &bUseSearch);
@@ -5579,17 +5579,17 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent, int bKeepSelection)
         {
             if (pAction->m_bEnabled && pAction->m_pfnAction != NULL)
             {
-                int bEnterCombat = 0;
-                int bDoAction = 1;
+                BOOL bEnterCombat = FALSE;
+                BOOL bDoAction = TRUE;
                 if (nEvent == GUIEVENT_ACTIVATE)
                 {
                     if (!pClientApp->GetCombatMode() && m_nTargetType == 4)
                     {
-                        bEnterCombat = 1;
+                        bEnterCombat = TRUE;
                         if (m_aSelectedMenu[4] == CSWCCreature::PERSONAL_ACTION_USABLE_ITEMS ||
                             m_aSelectedMenu[4] == CSWCCreature::PERSONAL_ACTION_FORCE_POWERS)
                         {
-                            bEnterCombat = 0;
+                            bEnterCombat = FALSE;
                         }
                         else if (m_aSelectedMenu[4] == CSWCCreature::PERSONAL_ACTION_MINES)
                         {
@@ -5604,7 +5604,7 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent, int bKeepSelection)
                                     pItem->GetBaseItem()->m_nItemType ==
                                         CSWBaseItem::ITEM_TYPE_MINE)
                                 {
-                                    bEnterCombat = 0;
+                                    bEnterCombat = FALSE;
                                 }
                             }
                         }
@@ -5629,7 +5629,7 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent, int bKeepSelection)
                         {
                             m_pManager->PlayGuiSound(2);
                             SetCombatMessage(XBOX_STRREF_ATTACK_ALREADY_QUEUED);
-                            bDoAction = 0;
+                            bDoAction = FALSE;
                         }
                         else
                         {
@@ -5652,7 +5652,7 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent, int bKeepSelection)
                     if (m_nTargetType == 1 &&
                         pAction->m_nAction == CSWGuiInterfaceAction::ACTION_BASH)
                     {
-                        bDoAction = 0;
+                        bDoAction = FALSE;
                     }
                     if (pClientApp->GetAutoPaused())
                     {
@@ -5824,7 +5824,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00
             pClientApp->GetSWParty()->GetPlayerCharacter();
         CSWSCreature* pServerCreature =
             pPlayer != NULL ? pPlayer->GetServerCreature() : NULL;
-        int bDead = pServerCreature == NULL || pServerCreature->GetDead() ||
+        BOOL bDead = pServerCreature == NULL || pServerCreature->GetDead() ||
                     pServerCreature->GetDeadTemp();
 
         int nOldMenu;
@@ -5865,7 +5865,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00
         case GUIEVENT_CANCEL:
             if (m_bSelectingUseItemTarget)
             {
-                m_bSelectingUseItemTarget = 0;
+                m_bSelectingUseItemTarget = FALSE;
             }
             if (pClientApp->GetCombatMode())
             {
@@ -5914,7 +5914,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00
                 {
                     RevertActionBarStates();
                 }
-                m_bPersonalActionScrolled = 0;
+                m_bPersonalActionScrolled = FALSE;
                 nOldMenu = m_aSelectedMenu[m_nTargetType];
                 do
                 {
@@ -5940,7 +5940,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00
                 {
                     pClientApp->SetAutoPaused(1, 7);
                 }
-                m_bPersonalActionScrolled = 0;
+                m_bPersonalActionScrolled = FALSE;
             }
             break;
         case GUIEVENT_RIGHT:
@@ -5952,7 +5952,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00
                 {
                     RevertActionBarStates();
                 }
-                m_bPersonalActionScrolled = 0;
+                m_bPersonalActionScrolled = FALSE;
                 nOldMenu = m_aSelectedMenu[m_nTargetType];
                 do
                 {
@@ -5971,7 +5971,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00
                 {
                     pClientApp->SetAutoPaused(1, 7);
                 }
-                m_bPersonalActionScrolled = 0;
+                m_bPersonalActionScrolled = FALSE;
             }
             break;
         case GUIEVENT_UP:
@@ -5980,7 +5980,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00
                 SelectNextUseItemTarget();
                 break;
             }
-            m_bPersonalActionScrolled = 1;
+            m_bPersonalActionScrolled = TRUE;
             if (!bDead && m_aSelectedMenu[m_nTargetType] != 0xff &&
                 m_aPersonalActionLists[m_aSelectedMenu[m_nTargetType]].num > 1)
             {
@@ -6017,7 +6017,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00
                 SelectPreviousUseItemTarget();
                 break;
             }
-            m_bPersonalActionScrolled = 1;
+            m_bPersonalActionScrolled = TRUE;
             if (!bDead && m_aSelectedMenu[m_nTargetType] != 0xff &&
                 (nCount = m_aPersonalActionLists[m_aSelectedMenu[m_nTargetType]]
                               .num) > 1)

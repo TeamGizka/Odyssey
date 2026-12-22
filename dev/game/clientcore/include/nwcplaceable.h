@@ -41,12 +41,12 @@ public:
         return m_sName;
     }
     virtual void AIUpdate();
-    virtual int LoadModel(const CResRef& cModel, unsigned char nModel,
-                          unsigned char nFlags);
+    virtual BOOL LoadModel(const CResRef& cModel, unsigned char nModel,
+                           unsigned char nFlags);
     virtual void UnloadModel();
     virtual void UnloadModel(unsigned char nModel);
-    virtual int SetAnimation(unsigned short nAnimation, int nFlags, int nParam);
-    virtual int ApplyShadowBlob();
+    virtual BOOL SetAnimation(unsigned short nAnimation, int nFlags, int nParam);
+    virtual BOOL ApplyShadowBlob();
     virtual int IsHostile();
     virtual unsigned char GetReticlePoint(Vector& vPoint);
     virtual float GetCanSeeHeight();
@@ -55,7 +55,7 @@ public:
                                   unsigned short nFlags);
     void UsePlaceable(unsigned long oidUser, CSWCCreature* pCreature);
     void BashPlaceable(unsigned long oidUser, CSWCCreature* pCreature);
-    int LoadLight();
+    BOOL LoadLight();
     void UnloadLight();
     void ActionMenuSecurity(unsigned long oidUser, CSWCCreature* pCreature);
     void GetTargetActions(CSWCCreature* pCreature, int nMenu,
@@ -64,7 +64,7 @@ public:
     void SetAppearance(int nAppearance);
     int GetAppearance() { return m_nAppearance; }
     void AnimationUpdate();
-    void HilightPlaceable(int bHilight);
+    void HilightPlaceable(BOOL bHilight);
     void ToggleLockState();
     void ShowFeedbackBubbleText();
 
@@ -72,20 +72,20 @@ public:
     CExoString m_sTag;
     int m_nAppearance;
 
-    int m_bPlotObject;
-    int m_bLockable;
-    int m_bLocked;
-    int m_bNotBlastable;
+    BOOL m_bPlotObject;
+    BOOL m_bLockable;
+    BOOL m_bLocked;
+    BOOL m_bNotBlastable;
 
-    int m_bTrap;
-    int m_bHasDescription;
-    int m_bTrapDetected;
-    int m_bUseable;
-    int m_bSelectable;
-    int m_bTrapDisarmable;
+    BOOL m_bTrap;
+    BOOL m_bHasDescription;
+    BOOL m_bTrapDetected;
+    BOOL m_bUseable;
+    BOOL m_bSelectable;
+    BOOL m_bTrapDisarmable;
     int m_nTrapType;
     int m_nTrapDisarmDC;
-    int m_bHilighted;
+    BOOL m_bHilighted;
     int m_nHilightTime;
     CExoString m_sModel;
     Gob* m_pLight;

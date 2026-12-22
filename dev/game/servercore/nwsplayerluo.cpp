@@ -353,7 +353,7 @@ CLastUpdateObject::CLastUpdateObject()
 // PC 0x00615E30 GOG 0x00615E10 Xbox 0x00280B50
 CSWSPlayerLastUpdateObject::CSWSPlayerLastUpdateObject()
 {
-    m_bCanLevelUp = 0;
+    m_bCanLevelUp = FALSE;
     m_pExtraSpells = NULL;
 }
 // PC 0x00615F20 GOG 0x00615F00 Xbox 0x00280F00

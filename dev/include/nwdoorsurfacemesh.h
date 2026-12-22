@@ -19,7 +19,7 @@ public:
     virtual int SaveBinaryMesh(const CExoString& sFileName);
     virtual void GetResourceForBinaryWalkMesh(CResRef& cResRef);
     virtual int LoadMeshBinary(CResBWM* pResBWM);
-    virtual int LoadMeshText(unsigned char* pBuffer, unsigned long nSize);
+    virtual BOOL LoadMeshText(unsigned char* pBuffer, unsigned long nSize);
 
     void SetDoorType(int nType);
 

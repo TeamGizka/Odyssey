@@ -142,7 +142,7 @@ public:
         TIME_UPDATE_DAY = 0x04, TIME_UPDATE_MONTH = 0x08,
         TIME_UPDATE_YEAR = 0x10
     };
-    CSWSModule(const CExoString& sModuleName, int bRequest, int bIsSaveGame);
+    CSWSModule(const CExoString& sModuleName, BOOL bRequest, BOOL bIsSaveGame);
     virtual ~CSWSModule();
     virtual CSWSModule* AsSWSModule() { return this; }  // PC 0x00507D40 GOG 0x004FFDF0 Xbox 0x001B6730
 
@@ -159,13 +159,13 @@ public:
     void EventHandler(unsigned long nEventId, unsigned long oidCaller,
                       void* pEventData, unsigned long nCalendarDay,
                       unsigned long nTimeOfDay);
-    int AIUpdate();
+    BOOL AIUpdate();
     void ClearAreaVisitedFlags();
-    int ComputeInterAreaPath(CPathfindInformation* pPathfind);
+    BOOL ComputeInterAreaPath(CPathfindInformation* pPathfind);
     int GenerateInterAreaDFSSuccessors(int nArea,
                                        CPathfindInformation* pPathfind,
                                        unsigned long** ppSuccessors);
-    int InterAreaDFS(int nArea, int nDepth, CPathfindInformation* pPathfind);
+    BOOL InterAreaDFS(int nArea, int nDepth, CPathfindInformation* pPathfind);
     int PlotInterAreaPath(CPathfindInformation* pPathfind,
                           unsigned long nFlags);
     int PlotPathInArea(CPathfindInformation* pPathfind, unsigned long nFlags);
@@ -176,9 +176,9 @@ public:
                     unsigned long nDeltaTime);
     void TimeStopSanityCheck();
     int FindTagPositionInTable(char* sTag);
-    int AddObjectToLookupTable(const CExoString& sTag, unsigned long oidObject);
-    int RemoveObjectFromLookupTable(const CExoString& sTag,
-                                    unsigned long oidObject);
+    BOOL AddObjectToLookupTable(const CExoString& sTag, unsigned long oidObject);
+    BOOL RemoveObjectFromLookupTable(const CExoString& sTag,
+                                     unsigned long oidObject);
     unsigned long FindObjectByTagOrdinal(const CExoString& sTag,
                                          unsigned long nNth);
     unsigned long FindObjectByTagTypeOrdinal(const CExoString& sTag,
@@ -210,28 +210,28 @@ public:
 
     CExoString& GetModuleName() { return m_sModuleName; }
     void SaveModuleStart(CExoString& sPath, CExoString& sName);
-    int SaveModuleFAC();
-    int SaveModuleIFOStart(CResGFF* pRes, CResStruct* pStruct);
+    BOOL SaveModuleFAC();
+    BOOL SaveModuleIFOStart(CResGFF* pRes, CResStruct* pStruct);
     void SavePrimaryPlayerInfo(CSWSCreature* pCreature,
                                const CExoString& sPath);
-    int SaveModuleInProgress();
+    BOOL SaveModuleInProgress();
 
     int LoadModuleInProgress(int nAreasLoaded, int nAreasToLoad);
     int LoadModuleFinish();
     void PostProcess();
-    int LoadModuleStart(const CExoString& sModule, int bLoadModuleTime);
+    int LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime);
     void AddModuleResources(const CExoString& sModuleName);
     void RemoveModuleResources(const CExoString& sModuleName);
-    int SaveModuleFinish(CExoString& sPath, CExoString& sName);
-    int SavePlayers(CResGFF* pRes, CResStruct* pStruct,
-                    const CExoString& sPath,
-                    CExoArrayList<unsigned long>& lstPlayers);
-    int SaveModuleIFOFinish(CResGFF* pRes, CResStruct* pStruct,
-                            CERFFile* pERFFile, CExoString& sPath,
-                            CExoArrayList<unsigned long>& lstPlayers);
+    BOOL SaveModuleFinish(CExoString& sPath, CExoString& sName);
+    BOOL SavePlayers(CResGFF* pRes, CResStruct* pStruct,
+                     const CExoString& sPath,
+                     CExoArrayList<unsigned long>& lstPlayers);
+    BOOL SaveModuleIFOFinish(CResGFF* pRes, CResStruct* pStruct,
+                             CERFFile* pERFFile, CExoString& sPath,
+                             CExoArrayList<unsigned long>& lstPlayers);
 
-    int SaveStatic(CERFFile* pERFFile, const CExoString& sFileType,
-                   unsigned short nResType, int bIsGFF);
+    BOOL SaveStatic(CERFFile* pERFFile, const CExoString& sFileType,
+                    unsigned short nResType, BOOL bIsGFF);
     void PackModuleIntoMessage(unsigned long nPlayerId);
     void PackPlayerCharacterListIntoMessage(CSWSPlayer* pPlayer,
         CExoArrayList<NWPlayerCharacterList_st*>& lstCharacters);
@@ -239,10 +239,10 @@ public:
     void AddObjectToLimbo(unsigned long oidObject);
     
     void SaveLimboCreatures(CResGFF* pRes, CResStruct* pStruct);
-    int LoadLimboCreatures(CResGFF* pRes, CResStruct* pStruct,
-                           int bIsSaveGame);
+    BOOL LoadLimboCreatures(CResGFF* pRes, CResStruct* pStruct,
+                            BOOL bIsSaveGame);
     void RemoveObjectFromLimbo(unsigned long oidObject);
-    int IsObjectInLimbo(unsigned long oidObject);
+    BOOL IsObjectInLimbo(unsigned long oidObject);
     void CleanUpLimboList();
     unsigned long GetWaypoint(const CExoString& sTag);
 
@@ -251,7 +251,7 @@ public:
 
     CResRef m_cAreaResRef;
     unsigned long m_oidArea;
-    int m_bAIUpdate;
+    BOOL m_bAIUpdate;
     CExoLinkedList<NWPlayerListItem_st> m_lstPlayers;
     CExoLocString m_sDescription;
     CSWSModuleInfo* m_pModuleInfo;
@@ -307,16 +307,16 @@ public:
     unsigned long m_nLastUpdateDay;
     unsigned long m_nLastUpdateTime;
 
-    int m_bIsSaveGame;
+    BOOL m_bIsSaveGame;
     CExoArrayList<CWorldJournalEntry> m_lstWorldJournal;
-    int m_bModuleResReleased;
+    BOOL m_bModuleResReleased;
     CExoArrayList<unsigned long> m_lLimbo;
     CERFFile* m_pERFFile;
     CResStruct* m_pERFStruct;
     CResGFF* m_pModuleGFF;
     CExoArrayList<unsigned long>* m_plstPlayers;
     CExoString m_sTag;
-    int m_bIsNWMFile;
+    BOOL m_bIsNWMFile;
     CExoString m_sSaveName;
 
     int m_nResourceCount;
@@ -335,7 +335,7 @@ public:
     {
         return &m_ScriptVarTable;
     }
-    int GetIsSaveGame()
+    BOOL GetIsSaveGame()
     {
         return m_bIsSaveGame;
     }
@@ -363,7 +363,7 @@ public:
     {
         return m_sTag;
     }
-    int GetIsNWMFile()
+    BOOL GetIsNWMFile()
     {
         return m_bIsNWMFile;
     }
@@ -398,8 +398,8 @@ public:
     CResRef m_cIcon;
     unsigned long m_nSpell;
     unsigned short m_nGrantedFeat;
-    int m_bValid;
-    int m_bCastableFeat;
+    BOOL m_bValid;
+    BOOL m_bCastableFeat;
 };
 
 #endif

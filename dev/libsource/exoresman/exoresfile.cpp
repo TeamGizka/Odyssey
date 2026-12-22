@@ -22,7 +22,7 @@ int CExoResFile::CloseAsyncFile()
             m_pAsyncFile = NULL;
         }
 
-        m_bAsyncFileOpened = 0;
+        m_bAsyncFileOpened = FALSE;
     }
 
     return 1;
@@ -92,8 +92,8 @@ unsigned long CExoKeyTable::GetResID(const CResRef& resRef,
 }
 
 // Dead code: not in the PC executable
-int CExoKeyTable::GetTableEntry(unsigned long nIndex, CResRef& resRef,
-                                unsigned short& nType)
+BOOL CExoKeyTable::GetTableEntry(unsigned long nIndex, CResRef& resRef,
+                                 unsigned short& nType)
 {
     if (m_pKeyTable != NULL && nIndex < m_nTableSize)
     {
@@ -102,18 +102,18 @@ int CExoKeyTable::GetTableEntry(unsigned long nIndex, CResRef& resRef,
         {
             resRef = pEntry->m_resRef;
             nType = pEntry->m_nType;
-            return 1;
+            return TRUE;
         }
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x0040D8F0 GOG 0x0040D8B0 Xbox 0x0015DB60
 CExoKeyTable::CExoKeyTable()
 {
     m_nUnknown00 = 0;
     m_nPriority = 0;
-    m_bDestroying = 0;
+    m_bDestroying = FALSE;
     m_nTableSize = 0;
     m_pKeyTable = NULL;
     m_nCollisions = 0;
@@ -173,7 +173,7 @@ CKeyTableEntry* CExoKeyTable::AllocateTable(unsigned long nSize)
     return pTable;
 }
 // PC 0x0040DAD0 GOG 0x0040DA80 Xbox 0x0015DBD0
-int CExoKeyTable::GetEntryCount(int bCountAll)
+int CExoKeyTable::GetEntryCount(BOOL bCountAll)
 {
     int nCount = 0;
 
@@ -194,23 +194,23 @@ int CExoKeyTable::GetEntryCount(int bCountAll)
     return nCount;
 }
 // PC 0x0040DB30 GOG 0x0040DAE0 Xbox 0x0015DC30
-int CExoKeyTable::LocateBifFile(const CExoString& sFileName)
+BOOL CExoKeyTable::LocateBifFile(const CExoString& sFileName)
 {
     CExoFile* pFile = new CExoFile(sFileName, RESTYPE_BIF, "rb");
 
     if (pFile == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (!pFile->FileOpened())
     {
         delete pFile;
-        return 0;
+        return FALSE;
     }
 
     delete pFile;
-    return 1;
+    return TRUE;
 }
 // PC 0x0040DC10 GOG 0x0040DBC0 Xbox 0x0015DCD0
 void CExoKeyTable::DestroyTable()
@@ -218,7 +218,7 @@ void CExoKeyTable::DestroyTable()
     CExoKeyTable* pKeyTable = NULL;
     CKeyTableEntry* pKeyEntry = NULL;
 
-    m_bDestroying = 1;
+    m_bDestroying = TRUE;
 
     for (unsigned long i = 0; i < m_nTableSize; i++)
     {
@@ -313,7 +313,7 @@ unsigned long CExoKeyTable::Hash(const CResRef& resRef, unsigned short nType)
     return nHash % m_nTableSize;
 }
 // PC 0x00410D70 GOG 0x00410D20 Xbox 0x00160880
-int CExoKeyTable::AddDirectoryContents(int bFlag)
+BOOL CExoKeyTable::AddDirectoryContents(BOOL bFlag)
 {
     CExoString sFile;
     CExoArrayList<CExoString> lstFiles;
@@ -356,7 +356,7 @@ int CExoKeyTable::AddDirectoryContents(int bFlag)
 
     if (m_pKeyTable == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     for (i = 0; i < nFiles; i++)
@@ -402,7 +402,7 @@ int CExoKeyTable::AddDirectoryContents(int bFlag)
         }
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0040DE90 GOG 0x0040DE40
 CExoPackedFile::~CExoPackedFile()
@@ -452,7 +452,7 @@ void CExoResFile::AddAsyncRefCount()
     m_nAsyncRefCount++;
 }
 // PC 0x0040DEB0 GOG 0x0040DEA0 Xbox 0x0015DF70
-int CExoResFile::CloseFile()
+BOOL CExoResFile::CloseFile()
 {
     if (m_bFileOpened)
     {
@@ -462,13 +462,13 @@ int CExoResFile::CloseFile()
             delete m_pFile;
             m_pFile = NULL;
         }
-        m_bFileOpened = 0;
+        m_bFileOpened = FALSE;
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0040DEF0 GOG 0x0040DF20 Xbox 0x0015DFF0
-int CExoResFile::UnloadHeader()
+BOOL CExoResFile::UnloadHeader()
 {
     if (m_bHeaderLoaded)
     {
@@ -484,11 +484,11 @@ int CExoResFile::UnloadHeader()
             m_pHeader = NULL;
         }
 
-        m_bHeaderLoaded = 0;
+        m_bHeaderLoaded = FALSE;
         DeleteRefCount();
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0040E4B0 GOG 0x0040DF70 Xbox 0x0015E040
 void CExoResFile::DeleteRefCount()
@@ -528,7 +528,7 @@ unsigned long CExoResFile::GetResourceSize(unsigned long nId)
     return m_pResourceTable[nId & 0x3FFF].nSize;
 }
 // PC 0x0040DF60 GOG 0x0040DFD0 Xbox 0x0015E0A0
-int CExoResFile::Initialize()
+BOOL CExoResFile::Initialize()
 {
     m_sFileName.CStr();
     m_pFile = NULL;
@@ -537,74 +537,74 @@ int CExoResFile::Initialize()
     m_nFileSize = 0;
     m_nRefCount = 0;
     m_nAsyncRefCount = 0;
-    m_bFileOpened = 0;
-    m_bAsyncFileOpened = 0;
+    m_bFileOpened = FALSE;
+    m_bAsyncFileOpened = FALSE;
     m_pHeader = NULL;
     m_pResourceTable = NULL;
-    return 1;
+    return TRUE;
 }
 // PC 0x0040DFA0 GOG 0x0040E010 Xbox 0x0015E0E0
-int CExoResFile::OpenFile()
+BOOL CExoResFile::OpenFile()
 {
     if (m_bFileOpened)
     {
-        return 1;
+        return TRUE;
     }
 
     m_pFile = new CExoFile(m_sFileName, RESTYPE_BIF, "rb");
 
     if (m_pFile == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (!m_pFile->FileOpened())
     {
         delete m_pFile;
         m_pFile = NULL;
-        return 0;
+        return FALSE;
     }
     m_sFileName.CStr();
-    m_bFileOpened = 1;
-    return 1;
+    m_bFileOpened = TRUE;
+    return TRUE;
 }
 // PC 0x0040E0B0 GOG 0x0040E120 Xbox 0x0015E1A0
-int CExoResFile::OpenAsyncFile()
+BOOL CExoResFile::OpenAsyncFile()
 {
     if (m_bAsyncFileOpened)
     {
-        return 1;
+        return TRUE;
     }
 
     m_pAsyncFile = new CExoFile(m_sFileName, RESTYPE_BIF, "rb");
 
     if (m_pAsyncFile == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (!m_pAsyncFile->FileOpened())
     {
         delete m_pAsyncFile;
         m_pAsyncFile = NULL;
-        return 0;
+        return FALSE;
     }
 
-    m_bAsyncFileOpened = 1;
+    m_bAsyncFileOpened = TRUE;
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0040E1C0 GOG 0x0040E230 Xbox 0x0015E260
-int CExoResFile::LoadHeader(unsigned char nType)
+BOOL CExoResFile::LoadHeader(unsigned char nType)
 {
-    if (m_bHeaderLoaded == 0)
+    if (m_bHeaderLoaded == FALSE)
     {
         AddRefCount();
 
         if (m_pFile == NULL)
         {
             m_nRefCount--;
-            return 0;
+            return FALSE;
         }
         m_sFileName.CStr();
         m_nFileSize = m_pFile->GetSize();
@@ -616,7 +616,7 @@ int CExoResFile::LoadHeader(unsigned char nType)
             delete m_pHeader;
             m_pHeader = NULL;
             DeleteRefCount();
-            return 0;
+            return FALSE;
         }
 
         if (*(unsigned long*)m_pHeader->szFileType != 0x46464942)
@@ -624,7 +624,7 @@ int CExoResFile::LoadHeader(unsigned char nType)
             delete m_pHeader;
             m_pHeader = NULL;
             DeleteRefCount();
-            return 0;
+            return FALSE;
         }
 
         if (*(unsigned long*)m_pHeader->szVersion != 0x20203156)
@@ -632,7 +632,7 @@ int CExoResFile::LoadHeader(unsigned char nType)
             delete m_pHeader;
             m_pHeader = NULL;
             DeleteRefCount();
-            return 0;
+            return FALSE;
         }
 
         m_pResourceTable = NULL;
@@ -648,17 +648,17 @@ int CExoResFile::LoadHeader(unsigned char nType)
             delete m_pHeader;
             m_pHeader = NULL;
             DeleteRefCount();
-            return 0;
+            return FALSE;
         }
 
         m_pFile->Seek(m_pHeader->nVariableTableOffset, 0);
         m_pFile->Read(m_pResourceTable, sizeof(CExoResFileEntry),
                       m_pHeader->nVariableResourceCount);
 
-        m_bHeaderLoaded = 1;
+        m_bHeaderLoaded = TRUE;
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0040E2D0 GOG 0x0040E340 Xbox 0x0015E370
 unsigned long CExoResFile::ReadResource(unsigned long nId, void* pBuffer,
@@ -728,7 +728,7 @@ void CExoEncapsulatedFile::AddAsyncRefCount()
     m_nAsyncRefCount++;
 }
 // PC 0x0040E3E0 GOG 0x0040E430 Xbox 0x0015E460
-int CExoEncapsulatedFile::CloseFile()
+BOOL CExoEncapsulatedFile::CloseFile()
 {
     if (m_bFileOpened)
     {
@@ -738,10 +738,10 @@ int CExoEncapsulatedFile::CloseFile()
             m_pFile = 0;
         }
 
-        m_bFileOpened = 0;
+        m_bFileOpened = FALSE;
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0040E420 GOG 0x0040DEE0 Xbox 0x0015DFB0
 int CExoEncapsulatedFile::CloseAsyncFile()
@@ -754,13 +754,13 @@ int CExoEncapsulatedFile::CloseAsyncFile()
             m_pAsyncFile = NULL;
         }
 
-        m_bAsyncFileOpened = 0;
+        m_bAsyncFileOpened = FALSE;
     }
 
     return 1;
 }
 // PC 0x0040E460 GOG 0x0040E470 Xbox 0x0015E4A0
-int CExoEncapsulatedFile::UnloadHeader()
+BOOL CExoEncapsulatedFile::UnloadHeader()
 {
     if (m_bHeaderLoaded)
     {
@@ -778,10 +778,10 @@ int CExoEncapsulatedFile::UnloadHeader()
             m_pHeader = 0;
         }
 
-        m_bHeaderLoaded = 0;
+        m_bHeaderLoaded = FALSE;
     }
 
-    return 1;
+    return TRUE;
 }
 
 // PC 0x0040E4B0 GOG 0x0040DF70 Xbox 0x0015E040
@@ -823,7 +823,7 @@ unsigned long CExoEncapsulatedFile::GetResourceSize(unsigned long nId)
     return m_pResourceList[nId & 0x3FFF].nSize;
 }
 // PC 0x0040E510 GOG 0x0040E4E0 Xbox 0x0015E510
-int CExoEncapsulatedFile::Initialize()
+BOOL CExoEncapsulatedFile::Initialize()
 {
 
     m_pFile = 0;
@@ -832,20 +832,20 @@ int CExoEncapsulatedFile::Initialize()
     m_nFileSize = 0;
     m_nRefCount = 0;
     m_nAsyncRefCount = 0;
-    m_bFileOpened = 0;
-    m_bAsyncFileOpened = 0;
+    m_bFileOpened = FALSE;
+    m_bAsyncFileOpened = FALSE;
     m_pHeader = 0;
     m_pResourceList = 0;
     m_bFlag = 0;
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0040E540 GOG 0x0040E510 Xbox 0x0015E540
-int CExoEncapsulatedFile::OpenFile()
+BOOL CExoEncapsulatedFile::OpenFile()
 {
     if (m_bFileOpened)
     {
-        return 1;
+        return TRUE;
     }
 
     m_pFile = 0;
@@ -880,20 +880,20 @@ int CExoEncapsulatedFile::OpenFile()
         }
         else
         {
-            m_bFileOpened = 1;
-            return 1;
+            m_bFileOpened = TRUE;
+            return TRUE;
         }
     }
 
-    m_bFileOpened = 0;
-    return 0;
+    m_bFileOpened = FALSE;
+    return FALSE;
 }
 // PC 0x0040E820 GOG 0x0040E7F0 Xbox 0x0015E740
-int CExoEncapsulatedFile::OpenAsyncFile()
+BOOL CExoEncapsulatedFile::OpenAsyncFile()
 {
     if (m_bAsyncFileOpened)
     {
-        return 1;
+        return TRUE;
     }
 
     m_pAsyncFile = 0;
@@ -928,20 +928,20 @@ int CExoEncapsulatedFile::OpenAsyncFile()
         }
         else
         {
-            m_bAsyncFileOpened = 1;
-            return 1;
+            m_bAsyncFileOpened = TRUE;
+            return TRUE;
         }
     }
 
-    m_bAsyncFileOpened = 0;
-    return 0;
+    m_bAsyncFileOpened = FALSE;
+    return FALSE;
 }
 // PC 0x0040EB00 GOG 0x0040EAD0 Xbox 0x0015E940
-int CExoEncapsulatedFile::LoadHeader(unsigned char nType)
+BOOL CExoEncapsulatedFile::LoadHeader(unsigned char nType)
 {
     CExoString sString;
 
-    if (m_bHeaderLoaded == 0)
+    if (m_bHeaderLoaded == FALSE)
     {
         m_pFile = 0;
 
@@ -968,14 +968,14 @@ int CExoEncapsulatedFile::LoadHeader(unsigned char nType)
 
         if (m_pFile == 0)
         {
-            return 0;
+            return FALSE;
         }
 
         if (m_pFile->FileOpened() == 0)
         {
             delete m_pFile;
             m_pFile = 0;
-            return 0;
+            return FALSE;
         }
 
         m_bFlag = nType;
@@ -987,7 +987,7 @@ int CExoEncapsulatedFile::LoadHeader(unsigned char nType)
         {
             delete m_pFile;
             m_pFile = 0;
-            return 0;
+            return FALSE;
         }
 
         m_pFile->Read(m_pHeader, sizeof(CExoEncapsulatedFileHeader), 1);
@@ -1002,7 +1002,7 @@ int CExoEncapsulatedFile::LoadHeader(unsigned char nType)
                 m_pHeader = 0;
                 delete m_pFile;
                 m_pFile = 0;
-                return 0;
+                return FALSE;
             }
         }
         else if (nType == 3)
@@ -1013,7 +1013,7 @@ int CExoEncapsulatedFile::LoadHeader(unsigned char nType)
                 m_pHeader = 0;
                 delete m_pFile;
                 m_pFile = 0;
-                return 0;
+                return FALSE;
             }
         }
         else if (nSignature != 0x20444F4D)
@@ -1022,7 +1022,7 @@ int CExoEncapsulatedFile::LoadHeader(unsigned char nType)
             m_pHeader = 0;
             delete m_pFile;
             m_pFile = 0;
-            return 0;
+            return FALSE;
         }
 
         if (m_pHeader->nVersion != 0x302E3156)
@@ -1031,7 +1031,7 @@ int CExoEncapsulatedFile::LoadHeader(unsigned char nType)
             m_pHeader = 0;
             delete m_pFile;
             m_pFile = 0;
-            return 0;
+            return FALSE;
         }
 
         m_pFile->Seek(m_pHeader->nLocalizedStringOffset, 0);
@@ -1047,7 +1047,7 @@ int CExoEncapsulatedFile::LoadHeader(unsigned char nType)
                 m_pHeader = 0;
                 delete m_pFile;
                 m_pFile = 0;
-                return 0;
+                return FALSE;
             }
 
             m_pFile->Read(pDescription, 1, m_pHeader->nLocalizedStringSize);
@@ -1082,19 +1082,19 @@ int CExoEncapsulatedFile::LoadHeader(unsigned char nType)
             m_pHeader = 0;
             delete m_pFile;
             m_pFile = 0;
-            return 0;
+            return FALSE;
         }
 
         m_pFile->Seek(m_pHeader->nResourceListOffset, 0);
         m_pFile->Read(m_pResourceList, sizeof(CExoEncapsulatedFileResource),
                       m_pHeader->nEntryCount);
 
-        m_bHeaderLoaded = 1;
+        m_bHeaderLoaded = TRUE;
 
         delete m_pFile;
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0040EF50 GOG 0x0040EF20 Xbox 0x0015ED00
 unsigned long CExoEncapsulatedFile::ReadResource(unsigned long nId,
@@ -1210,7 +1210,7 @@ int CExoResourceImageFile::CloseFile()
             m_pImageFile = NULL;
         }
 
-        m_bFileOpened = 0;
+        m_bFileOpened = FALSE;
     }
 
     return 1;
@@ -1250,24 +1250,24 @@ int CExoResourceImageFile::Initialize()
     m_nResourceType = 0;
     m_nFileSize = 0;
     m_nRefCount = 0;
-    m_bFileOpened = 0;
+    m_bFileOpened = FALSE;
     m_pImageFile = NULL;
 
     return 1;
 }
 // PC 0x0040F0C0 GOG 0x0040F070 Xbox 0x0015EEE0
-int CExoResourceImageFile::OpenFile()
+BOOL CExoResourceImageFile::OpenFile()
 {
     if (m_bFileOpened)
     {
-        return 1;
+        return TRUE;
     }
 
     m_pFile = new CExoFile(m_sFileName, RESTYPE_RSV, "rb");
 
     if (m_pFile == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (!m_pFile->FileOpened())
@@ -1279,12 +1279,12 @@ int CExoResourceImageFile::OpenFile()
 
         if (m_pFile == NULL)
         {
-            return 0;
+            return FALSE;
         }
 
         if (!m_pFile->FileOpened())
         {
-            return 0;
+            return FALSE;
         }
     }
 
@@ -1310,7 +1310,7 @@ int CExoResourceImageFile::OpenFile()
         delete m_pFile;
         m_pFile = NULL;
 
-        return 0;
+        return FALSE;
     }
 
     if (m_pFile->Read(m_pImageFile, nFileSize, 1) != nFileSize)
@@ -1318,15 +1318,15 @@ int CExoResourceImageFile::OpenFile()
         delete m_pFile;
         m_pFile = NULL;
 
-        return 0;
+        return FALSE;
     }
 
-    m_bFileOpened = 1;
+    m_bFileOpened = TRUE;
 
     delete m_pFile;
     m_pFile = NULL;
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0040F2B0 GOG 0x0040F260 Xbox 0x0015F0D0
 void CExoResourceImageFile::ReadResourceAsync(unsigned long nId, void* pBuffer,
@@ -1341,13 +1341,13 @@ CKeyTableEntry* CExoKeyTable::AddKey(const CResRef& resRef,
                                      int, CExoString sDirectory)
 {
     int nCollisions = 0;
-    int bFound = 0;
-    int bWrapped;
+    BOOL bFound = FALSE;
+    BOOL bWrapped;
     unsigned long i;
 
     do
     {
-        bWrapped = 0;
+        bWrapped = FALSE;
 
         unsigned long nHash = Hash(resRef, nType);
         i = nHash;
@@ -1357,7 +1357,7 @@ CKeyTableEntry* CExoKeyTable::AddKey(const CResRef& resRef,
             return NULL;
         }
 
-        while (bFound == 0 && bWrapped == 0)
+        while (bFound == FALSE && bWrapped == FALSE)
         {
             if (m_pKeyTable[i].m_resRef == "" ||
                 (m_pKeyTable[i].m_resRef == resRef &&
@@ -1385,7 +1385,7 @@ CKeyTableEntry* CExoKeyTable::AddKey(const CResRef& resRef,
                 m_pKeyTable[i].m_nType = nType;
                 m_pKeyTable[i].m_sDirectory = sDirectory;
                 m_nCollisions++;
-                bFound = 1;
+                bFound = TRUE;
             }
             else
             {
@@ -1398,11 +1398,11 @@ CKeyTableEntry* CExoKeyTable::AddKey(const CResRef& resRef,
                 }
                 if (i == nHash)
                 {
-                    bWrapped = 1;
+                    bWrapped = TRUE;
                 }
             }
         }
-    } while (bWrapped == 1);
+    } while (bWrapped == TRUE);
 
     if (bFound)
     {
@@ -1421,7 +1421,7 @@ CKeyTableEntry* CExoKeyTable::FindKey(const CResRef& resRef,
                                       unsigned short nType)
 {
     CKeyTableEntry* pEntry = NULL;
-    int bWrapped = 0;
+    BOOL bWrapped = FALSE;
 
     if (resRef == "")
     {
@@ -1436,7 +1436,7 @@ CKeyTableEntry* CExoKeyTable::FindKey(const CResRef& resRef,
     unsigned long nHash = Hash(resRef, nType);
     unsigned long i = nHash;
 
-    while (pEntry == NULL && bWrapped == 0)
+    while (pEntry == NULL && bWrapped == FALSE)
     {
         if (m_pKeyTable[i].m_resRef == resRef &&
             m_pKeyTable[i].m_nType == nType)
@@ -1457,7 +1457,7 @@ CKeyTableEntry* CExoKeyTable::FindKey(const CResRef& resRef,
         }
         if (i == nHash)
         {
-            bWrapped = 1;
+            bWrapped = TRUE;
         }
     }
 
@@ -1512,7 +1512,7 @@ CExoResourceImageFile::CExoResourceImageFile()
     m_nResourceType = 0;
     m_nFileSize = 0;
     m_nRefCount = 0;
-    m_bFileOpened = 0;
+    m_bFileOpened = FALSE;
     m_pImageFile = NULL;
 }
 // PC 0x0040F970 GOG 0x0040F920
@@ -1654,7 +1654,7 @@ CExoKeyTable::~CExoKeyTable()
     m_pPackedFiles = NULL;
 }
 // PC 0x0040FC00 GOG 0x0040FBB0 Xbox 0x0015F960
-int CExoKeyTable::AddEncapsulatedContents(int bFlag)
+BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bFlag)
 {
     CExoString sDrive;
     CExoString sFileName;
@@ -1669,7 +1669,7 @@ int CExoKeyTable::AddEncapsulatedContents(int bFlag)
     if (pFile == NULL)
     {
         m_nUnknown00 = 0;
-        return 0;
+        return FALSE;
     }
 
     if (!pFile->FileOpened())
@@ -1689,7 +1689,7 @@ int CExoKeyTable::AddEncapsulatedContents(int bFlag)
         if (pFile == NULL)
         {
             m_nUnknown00 = 0;
-            return 0;
+            return FALSE;
         }
 
         if (!pFile->FileOpened())
@@ -1710,7 +1710,7 @@ int CExoKeyTable::AddEncapsulatedContents(int bFlag)
         if (pFile == NULL)
         {
             m_nUnknown00 = 0;
-            return 0;
+            return FALSE;
         }
 
         if (!pFile->FileOpened())
@@ -1731,7 +1731,7 @@ int CExoKeyTable::AddEncapsulatedContents(int bFlag)
         if (pFile == NULL)
         {
             m_nUnknown00 = 0;
-            return 0;
+            return FALSE;
         }
 
         if (!pFile->FileOpened())
@@ -1752,7 +1752,7 @@ int CExoKeyTable::AddEncapsulatedContents(int bFlag)
         if (pFile == NULL)
         {
             m_nUnknown00 = 0;
-            return 0;
+            return FALSE;
         }
 
         if (!pFile->FileOpened())
@@ -1769,7 +1769,7 @@ int CExoKeyTable::AddEncapsulatedContents(int bFlag)
     if (pFile == NULL)
     {
         m_nUnknown00 = 0;
-        return 0;
+        return FALSE;
     }
 
     pFile->Read(&sHeader, sizeof(CExoEncapsulatedFileHeader), 1);
@@ -1780,7 +1780,7 @@ int CExoKeyTable::AddEncapsulatedContents(int bFlag)
         {
             m_nUnknown00 = 0;
             delete pFile;
-            return 0;
+            return FALSE;
         }
     }
     else if (nType == 3)
@@ -1789,28 +1789,28 @@ int CExoKeyTable::AddEncapsulatedContents(int bFlag)
         {
             m_nUnknown00 = 0;
             delete pFile;
-            return 0;
+            return FALSE;
         }
     }
     else if (sHeader.nFileType != 0x20444F4D)
     {
         m_nUnknown00 = 0;
         delete pFile;
-        return 0;
+        return FALSE;
     }
 
     if (sHeader.nVersion != 0x302E3156)
     {
         m_nUnknown00 = 0;
         delete pFile;
-        return 0;
+        return FALSE;
     }
 
     if (sHeader.nEntryCount <= 0)
     {
         m_nUnknown00 = 0;
         delete pFile;
-        return 0;
+        return FALSE;
     }
 
     nCount = sHeader.nEntryCount;
@@ -1822,7 +1822,7 @@ int CExoKeyTable::AddEncapsulatedContents(int bFlag)
     {
         m_nUnknown00 = 0;
         delete pFile;
-        return 0;
+        return FALSE;
     }
 
     pFile->Seek(sHeader.nKeyListOffset, 0);
@@ -1843,7 +1843,7 @@ int CExoKeyTable::AddEncapsulatedContents(int bFlag)
 
     if (m_pPackedFiles == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     m_pPackedFiles[0] = new CExoEncapsulatedFile;
@@ -1852,16 +1852,16 @@ int CExoKeyTable::AddEncapsulatedContents(int bFlag)
     {
         delete[] m_pPackedFiles;
         m_pPackedFiles = NULL;
-        return 0;
+        return FALSE;
     }
 
     m_pPackedFiles[0]->m_sFileName = m_sResourceName;
     m_pPackedFiles[0]->LoadHeader(nType);
 
-    return 1;
+    return TRUE;
 }
 // PC 0x004101F0 GOG 0x004101A0 Xbox 0x0015FDF0
-int CExoKeyTable::AddResourceImageContents(int bFlag)
+BOOL CExoKeyTable::AddResourceImageContents(BOOL bFlag)
 {
     CResRef resRef;
     CExoResourceImageFileEntry sEntry;
@@ -1872,7 +1872,7 @@ int CExoKeyTable::AddResourceImageContents(int bFlag)
 
     if (m_pPackedFiles == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     m_pPackedFiles[0] = new CExoResourceImageFile;
@@ -1881,14 +1881,14 @@ int CExoKeyTable::AddResourceImageContents(int bFlag)
     {
         delete[] m_pPackedFiles;
         m_pPackedFiles = NULL;
-        return 0;
+        return FALSE;
     }
 
     m_pPackedFiles[0]->m_sFileName = m_sResourceName;
 
     if (!m_pPackedFiles[0]->OpenFile())
     {
-        return 0;
+        return FALSE;
     }
 
     CExoResourceImageFileHeader* pHeader =
@@ -1902,7 +1902,7 @@ int CExoKeyTable::AddResourceImageContents(int bFlag)
         delete m_pPackedFiles[0];
         delete[] m_pPackedFiles;
         m_pPackedFiles = NULL;
-        return 0;
+        return FALSE;
     }
 
     m_nTableSize = (unsigned long)(pHeader->m_nEntryCount * 1.2);
@@ -1914,7 +1914,7 @@ int CExoKeyTable::AddResourceImageContents(int bFlag)
         delete m_pPackedFiles[0];
         delete[] m_pPackedFiles;
         m_pPackedFiles = NULL;
-        return 0;
+        return FALSE;
     }
 
     for (i = 0; i < pHeader->m_nEntryCount; i++)
@@ -1927,10 +1927,10 @@ int CExoKeyTable::AddResourceImageContents(int bFlag)
         AddKey(resRef, sEntry.m_nType, sEntry.m_nId, bFlag, CExoString(""));
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x004103D0 GOG 0x00410380 Xbox 0x0015FFA0
-int CExoKeyTable::AddKeyTableContents(int bFlag)
+BOOL CExoKeyTable::AddKeyTableContents(BOOL bFlag)
 {
     CExoString sDrive;
     CExoString sFileName;
@@ -1949,14 +1949,14 @@ int CExoKeyTable::AddKeyTableContents(int bFlag)
     if (pFile == NULL)
     {
         m_nUnknown00 = 0;
-        return 0;
+        return FALSE;
     }
 
     if (!pFile->FileOpened())
     {
         m_nUnknown00 = 0;
         delete pFile;
-        return 0;
+        return FALSE;
     }
 
     pFile->Read(&sHeader, 24, 1);
@@ -1965,21 +1965,21 @@ int CExoKeyTable::AddKeyTableContents(int bFlag)
     {
         m_nUnknown00 = 0;
         delete pFile;
-        return 0;
+        return FALSE;
     }
 
     if (sHeader.nVersion != 0x20203156)
     {
         m_nUnknown00 = 0;
         delete pFile;
-        return 0;
+        return FALSE;
     }
 
     if (sHeader.nBifCount <= 0 && sHeader.nKeyCount <= 0)
     {
         m_nUnknown00 = 0;
         delete pFile;
-        return 0;
+        return FALSE;
     }
 
     m_nTableSize =
@@ -1990,7 +1990,7 @@ int CExoKeyTable::AddKeyTableContents(int bFlag)
     {
         m_nUnknown00 = 0;
         delete pFile;
-        return 0;
+        return FALSE;
     }
 
     nFileTableSize = sHeader.nKeyTableOffset - sHeader.nBifTableOffset;
@@ -2002,7 +2002,7 @@ int CExoKeyTable::AddKeyTableContents(int bFlag)
         delete[] m_pKeyTable;
         m_pKeyTable = NULL;
         delete pFile;
-        return 0;
+        return FALSE;
     }
 
     pFile->Seek(sHeader.nBifTableOffset, 0);
@@ -2012,7 +2012,7 @@ int CExoKeyTable::AddKeyTableContents(int bFlag)
 
     if (nColon <= 0)
     {
-        return 0;
+        return FALSE;
     }
 
     sDrive = m_sResourceName.SubString(0, nColon);
@@ -2026,7 +2026,7 @@ int CExoKeyTable::AddKeyTableContents(int bFlag)
         m_pKeyTable = NULL;
         EXOFREE(pFileTable, "exoresfile.cpp", 1055);
         delete pFile;
-        return 0;
+        return FALSE;
     }
 
     pEntries = (CExoKeyFileBifEntry*)pFileTable;
@@ -2043,7 +2043,7 @@ int CExoKeyTable::AddKeyTableContents(int bFlag)
             m_pKeyTable = NULL;
             EXOFREE(pFileTable, "exoresfile.cpp", 1081);
             delete pFile;
-            return 0;
+            return FALSE;
         }
 
         m_pPackedFiles[i]->m_nResourceType = pEntries[i].nDrives;
@@ -2061,7 +2061,7 @@ int CExoKeyTable::AddKeyTableContents(int bFlag)
             m_pKeyTable = NULL;
             EXOFREE(pFileTable, "exoresfile.cpp", 1119);
             delete pFile;
-            return 0;
+            return FALSE;
         }
 
 #ifdef _XBOX
@@ -2087,7 +2087,7 @@ int CExoKeyTable::AddKeyTableContents(int bFlag)
             {
                 EXOFREE(pFileTable, __FILE__, __LINE__);
                 delete pFile;
-                return 0;
+                return FALSE;
             }
         }
 #else
@@ -2120,18 +2120,18 @@ int CExoKeyTable::AddKeyTableContents(int bFlag)
     delete pFile;
     EXOFREE(pFileTable, "exoresfile.cpp", 1213);
 
-    return 1;
+    return TRUE;
 }
 #ifdef _XBOX
 extern unsigned long g_nMainThreadId;
-extern int g_bMissingFileDeferred;
+extern BOOL g_bMissingFileDeferred;
 extern CExoString g_sMissingFileDeferred;
 #endif
 
 // PC 0x00411340 GOG 0x004112F0 Xbox 0x00160EC0
-int CExoKeyTable::BuildNewTable(unsigned long nTableType,
-                                const CExoString& sName, unsigned long nId,
-                                int bFlag)
+BOOL CExoKeyTable::BuildNewTable(unsigned long nTableType,
+                                 const CExoString& sName, unsigned long nId,
+                                 BOOL bFlag)
 {
 #ifdef _XBOX
     bool bMainThread = GetCurrentThreadId() == g_nMainThreadId;
@@ -2139,14 +2139,14 @@ int CExoKeyTable::BuildNewTable(unsigned long nTableType,
 
     if (sName == "")
     {
-        return 0;
+        return FALSE;
     }
 
     m_sResourceName = sName;
 
 #ifdef _XBOX
 
-    int bResult;
+    BOOL bResult;
 
     switch (nTableType)
     {
@@ -2160,7 +2160,7 @@ int CExoKeyTable::BuildNewTable(unsigned long nTableType,
             {
                 g_pExoResMan->ReportMissingFile(sName, 9999, 0);
             }
-            g_bMissingFileDeferred = 1;
+            g_bMissingFileDeferred = TRUE;
             g_sMissingFileDeferred = sName;
         }
         break;
@@ -2178,7 +2178,7 @@ int CExoKeyTable::BuildNewTable(unsigned long nTableType,
             {
                 g_pExoResMan->ReportMissingFile(sName, 9997, 0);
             }
-            g_bMissingFileDeferred = 1;
+            g_bMissingFileDeferred = TRUE;
             g_sMissingFileDeferred = sName;
         }
         return bResult;
@@ -2192,12 +2192,12 @@ int CExoKeyTable::BuildNewTable(unsigned long nTableType,
             {
                 g_pExoResMan->ReportMissingFile(sName, RESTYPE_RIM, 0);
             }
-            g_bMissingFileDeferred = 1;
+            g_bMissingFileDeferred = TRUE;
             g_sMissingFileDeferred = sName;
         }
         return bResult;
     default:
-        return 0;
+        return FALSE;
     }
 
     return bResult;
@@ -2222,7 +2222,7 @@ int CExoKeyTable::BuildNewTable(unsigned long nTableType,
         return AddResourceImageContents(bFlag);
     }
 
-    return 0;
+    return FALSE;
 #endif
 }
 // PC 0x00411410 GOG 0x004113C0 Xbox 0x00161000
@@ -2254,7 +2254,7 @@ void CExoKeyTable::RebuildTable()
         m_pKeyTable = NULL;
         BuildNewTable(m_nTableType, m_sResourceName, m_nId, 0);
 
-        m_bDestroying = 1;
+        m_bDestroying = TRUE;
 
         for (unsigned long i = 0; i < nOldTableSize; i++)
         {
@@ -2344,7 +2344,7 @@ void CExoKeyTable::RebuildTable()
             }
         }
 
-        m_bDestroying = 0;
+        m_bDestroying = FALSE;
     }
 }
 // PC 0x004015A0 GOG 0x004015A0 Xbox 0x001A2B40
@@ -2366,14 +2366,14 @@ int CExoResourceImageFile::OpenAsyncFile()
     return 1;
 }
 // PC 0x006955A0 GOG 0x00695350 Xbox 0x0031ADD0
-int CExoResourceImageFile::LoadHeader(unsigned char)
+BOOL CExoResourceImageFile::LoadHeader(unsigned char)
 {
-    return 0;
+    return FALSE;
 }
 // PC 0x0065D0F0 GOG 0x0065CF00 Xbox 0x000A7970
-int CExoResourceImageFile::UnloadHeader()
+BOOL CExoResourceImageFile::UnloadHeader()
 {
-    return 1;
+    return TRUE;
 }
 
 static inline int GetListCount(const CExoArrayList<CExoString>* pList)

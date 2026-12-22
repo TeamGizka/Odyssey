@@ -32,14 +32,14 @@ public:
     CSWSAreaMap();
     ~CSWSAreaMap();
 
-    void Initialize(int bEnabled, int nMapWidth, unsigned long nNorthAxis,
+    void Initialize(BOOL bEnabled, int nMapWidth, unsigned long nNorthAxis,
                     float fWorldX1, float fWorldY1, float fWorldX2,
                     float fWorldY2, int nMapX1, int nMapY1, int nMapX2,
                     int nMapY2, int nZoom);
-    int GetMapPixelFromWorldCoord(Vector vPosition, int& nMapX, int& nMapY);
+    BOOL GetMapPixelFromWorldCoord(Vector vPosition, int& nMapX, int& nMapY);
     float GetMapRotateCCWFromWorldOrientation(Vector vOrientation);
-    int GetGridPixelFromMapPixel(int nMapX, int nMapY, int& nGridX,
-                                 int& nGridY);
+    BOOL GetGridPixelFromMapPixel(int nMapX, int nMapY, int& nGridX,
+                                  int& nGridY);
     void SetEntireMapExplored();
     void LoadSavedAreaMapData(unsigned long* pData, unsigned long nSize,
                               int nWidth, int nHeight);
@@ -47,9 +47,9 @@ public:
     unsigned long* GetMapData(unsigned long& nSize, int& nWidth, int& nHeight);
     void SetPartyMemberWorldLocation(int nMember, Vector vPosition);
     void SetPartyMemberWorldOrientation(int nMember, Vector vOrientation);
-    int GetPartyMemberMapLocation(int nMember, int& nMapX, int& nMapY);
+    BOOL GetPartyMemberMapLocation(int nMember, int& nMapX, int& nMapY);
     float GetPartyMemberMapOrientation(int nMember);
-    int IsWorldPointExplored(Vector vPosition);
+    BOOL IsWorldPointExplored(Vector vPosition);
     void SetWorldPointExplored(Vector vPosition, int nRadius);
     int GetOrientation() { return m_nOrientation; }
 

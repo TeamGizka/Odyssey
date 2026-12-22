@@ -8,13 +8,13 @@
 #include "guiingame.h"
 #include "swguifade.h"
 // PC 0x00674EF0 GOG 0x00674CC0 Xbox 0x000EA2B0
-void CSWGuiFade::SetFade(int bFadeIn, float fFadeStart, float fFadeLength,
+void CSWGuiFade::SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength,
                          Vector const& vColor)
 {
     m_vColor = vColor;
     m_cExtent.m_nWidth = m_pManager->m_nWidth;
     m_cExtent.m_nHeight = m_pManager->m_nHeight;
-    if (bFadeIn != 0)
+    if (bFadeIn != FALSE)
     {
         SetAlpha(1.0f);
     }
@@ -32,11 +32,11 @@ void CSWGuiFade::SetFade(int bFadeIn, float fFadeStart, float fFadeLength,
 }
 
 // PC 0x00674F80 GOG 0x00674C90 Xbox 0x000EA280
-int CSWGuiFade::IsFadeDone()
+BOOL CSWGuiFade::IsFadeDone()
 {
     if (m_fFadeElapsed == 0.0f)
     {
-        return 1;
+        return TRUE;
     }
     return m_fFadeLength + m_fFadeStart < m_fFadeElapsed;
 }
@@ -127,7 +127,7 @@ void CSWGuiFade::ResetFade()
     m_fFadeStart = 0.0f;
     m_fFadeLength = 0.0f;
     m_fFadeElapsed = 0.0f;
-    m_bFadeIn = 0;
+    m_bFadeIn = FALSE;
     m_nFadeTime = (__int64)g_pAppManager->m_pClientExoApp->m_pcExoAppInternal
                       ->m_pPauseTimer->GetSnapshotTime() /
                   1000;

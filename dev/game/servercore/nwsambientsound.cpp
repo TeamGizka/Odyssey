@@ -18,7 +18,7 @@ CSWSAmbientSound::CSWSAmbientSound(unsigned long oidArea)
     m_oidArea = oidArea;
 }
 // PC 0x00574220 GOG 0x00574350 Xbox 0x002825E0
-int CSWSAmbientSound::Load(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSAmbientSound::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     int bSuccess;
 
@@ -42,7 +42,7 @@ int CSWSAmbientSound::Load(CResGFF* pRes, CResStruct* pStruct)
 }
 
 // Dead code: not in the PC executable
-void CSWSAmbientSound::CacheSound(int nTrack, int bMusic)
+void CSWSAmbientSound::CacheSound(int nTrack, BOOL bMusic)
 {
     CExoString sResource;
     CExoString sFileName;
@@ -114,7 +114,7 @@ int CSWSAmbientSound::GetPlayersInArea(CExoArrayList<unsigned long>* pPlayerList
     return pPlayerList->num;
 }
 // PC 0x00574530 GOG 0x00574660 Xbox 0x002828F0
-void CSWSAmbientSound::PlayMusic(int bPlay)
+void CSWSAmbientSound::PlayMusic(BOOL bPlay)
 {
     int i;
     int nPlayerCount;
@@ -149,7 +149,7 @@ void CSWSAmbientSound::SetMusicDelay(int nDelay)
 }
 // PC 0x00574670 GOG 0x005747A0 Xbox 0x002829E0
 void CSWSAmbientSound::SetMusicDayTrack(int nTrack,
-                                        int bStreamingMusicForMovie)
+                                        BOOL bStreamingMusicForMovie)
 {
     int i;
     int nPlayerCount;
@@ -165,7 +165,7 @@ void CSWSAmbientSound::SetMusicDayTrack(int nTrack,
 }
 // PC 0x00574720 GOG 0x00574850 Xbox 0x00282A60
 void CSWSAmbientSound::SetMusicNightTrack(int nTrack,
-                                          int bStreamingMusicForMovie)
+                                          BOOL bStreamingMusicForMovie)
 {
     int i;
     int nPlayerCount;
@@ -184,7 +184,7 @@ void CSWSAmbientSound::SetMusicNightTrack(int nTrack,
     }
 }
 // PC 0x005747E0 GOG 0x00574910 Xbox 0x00282AE0
-void CSWSAmbientSound::PlayBattleMusic(int bPlay)
+void CSWSAmbientSound::PlayBattleMusic(BOOL bPlay)
 {
     int i;
     int nPlayerCount;
@@ -220,7 +220,7 @@ void CSWSAmbientSound::SetBattleMusicTrack(int nTrack)
     }
 }
 // PC 0x00574920 GOG 0x00574A50 Xbox 0x00282BE0
-void CSWSAmbientSound::PlayAmbientSound(int bPlay)
+void CSWSAmbientSound::PlayAmbientSound(BOOL bPlay)
 {
     int i;
     int nPlayerCount;

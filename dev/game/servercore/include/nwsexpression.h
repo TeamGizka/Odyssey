@@ -75,11 +75,11 @@ public:
     void ClearAlternate(CSWSExpressionNode* pNode);
     void ClearGraph();
     int ParseString(CExoString sPattern);
-    int TestString(const CExoString& sString, int bCapture);
+    BOOL TestString(const CExoString& sString, BOOL bCapture);
 
     int m_nId;
     CExoArrayList<CExoString*> m_lstMatches;
-    int m_bCaseSensitive;
+    BOOL m_bCaseSensitive;
     CSWSExpressionList* m_pList;
     CExoString m_sPattern;
 };

@@ -381,7 +381,7 @@ int CScriptCompilerInternal::GetStructureField(const CExoString& sStructureName,
 }
 
 // Dead code: not in the PC executable
-int CScriptCompilerInternal::FoundReturnStatementOnAllBranches(CScriptParseTreeNode* pNode)
+BOOL CScriptCompilerInternal::FoundReturnStatementOnAllBranches(CScriptParseTreeNode* pNode)
 {
     if (pNode == NULL)
     {

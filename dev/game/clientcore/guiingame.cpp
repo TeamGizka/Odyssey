@@ -85,13 +85,13 @@ template <> inline CExoLinkedList<CExoString>::CExoLinkedList();
 CSWGuiPanel* g_pDynamicGUI = 0;
 int trapbadstrref = 0;
 #ifdef _XBOX
-int g_bCreateAllGUIs = 0;
+BOOL g_bCreateAllGUIs = FALSE;
 #else
-int g_bCreateAllGUIs = 1;
+BOOL g_bCreateAllGUIs = TRUE;
 #endif
-int g_bEnableDebugMenu = 1;
-int g_bModifiedSound = 1;
-int bDisableLetterbox = 0;
+BOOL g_bEnableDebugMenu = TRUE;
+BOOL g_bModifiedSound = TRUE;
+BOOL bDisableLetterbox = FALSE;
 
 Vector CGuiInGame::ENABLED_ICON_COLOR(1.0f, 1.0f, 1.0f);
 Vector CGuiInGame::DISABLED_ICON_COLOR(0.35f, 0.35f, 0.35f);
@@ -118,7 +118,7 @@ Vector CGuiInGame::COLOR_UPGRADE_TEXT(0.0f, 0.66f, 0.98f);
 Vector CGuiInGame::COLOR_UPGRADE_BORDER(0.0f, 0.33f, 0.5f);
 Vector CGuiInGame::COLOR_BLACK;
 
-extern int bDisableLetterbox;
+extern BOOL bDisableLetterbox;
 extern bool g_bLetterBoxMode;
 
 // Dead code: not in the PC executable
@@ -210,16 +210,16 @@ CGuiInGame::CGuiInGame()
     m_bJournalDone = 0;
     m_nInventoryFilter = 0;
     m_nMessageType = MESSAGE_TYPE_DIALOG;
-    m_bDialogEntryShown = 0;
+    m_bDialogEntryShown = FALSE;
     m_pDialog = 0;
     m_MessageBufferSize = 0;
     m_nDialogBufferSize = 0;
     m_nCombatBufferSize = 0;
-    m_bItemCreateMenuAvailable = 0;
-    m_bReplyPending = 0;
+    m_bItemCreateMenuAvailable = FALSE;
+    m_bReplyPending = FALSE;
     m_LevelUpMode = 0;
     m_nLastGuiPanel = SCREEN_EQUIP;
-    m_bShowPauseGui = 0;
+    m_bShowPauseGui = FALSE;
     m_pPartySelection = 0;
     m_pDialogTop = 0;
     m_pDialogLetterbox = 0;
@@ -273,11 +273,11 @@ CGuiInGame::CGuiInGame()
     m_ppnReplyAnimationFlags = 0;
     m_nReplies = 0;
     m_nDialogCameraState = 0;
-    m_bShotCameraInitialized = 0;
-    m_bAnimatedCameraActive = 0;
+    m_bShotCameraInitialized = FALSE;
+    m_bAnimatedCameraActive = FALSE;
     m_fAnimatedCameraTime = 0;
-    m_bAnimatedCameraLoaded = 0;
-    m_bDialogCameraAnimationActive = 0;
+    m_bAnimatedCameraLoaded = FALSE;
+    m_bDialogCameraAnimationActive = FALSE;
     m_oidComputerCameraTarget = 0;
     m_nDialogAnimations = 0;
     m_nLastDialogAnimations = 0;
@@ -296,12 +296,12 @@ CGuiInGame::CGuiInGame()
     m_oidDialogObject2 = OBJECT_INVALID;
     m_oidPreviousDialogObject1 = OBJECT_INVALID;
     m_oidPreviousDialogObject2 = OBJECT_INVALID;
-    m_bPendingDialogBark = 0;
+    m_bPendingDialogBark = FALSE;
     m_sPendingDialogBark = "";
     m_nGlobalDialogState = 0;
-    m_bAnimatedCut = 0;
+    m_bAnimatedCut = FALSE;
     m_nDialogCameraType = 0;
-    m_bInitialized = 1;
+    m_bInitialized = TRUE;
     CExoIni cIni;
     CExoString sCompass;
 #ifdef _XBOX
@@ -311,13 +311,13 @@ CGuiInGame::CGuiInGame()
 #endif
         m_bInitialized = sCompass.AsINT() != 0;
     m_nPlaceableCameras = 0;
-    m_bComputerCameraShot = 0;
+    m_bComputerCameraShot = FALSE;
     m_fComputerCameraMicRange = 0.0f;
     m_pDialogSound = 0;
-    m_bDialogSoundQueried = 0;
+    m_bDialogSoundQueried = FALSE;
     m_nDialogReply = 0;
     m_nDialogReplyCount = 0;
-    m_bDialogReplySelected = 0;
+    m_bDialogReplySelected = FALSE;
     m_nDialogReplySelection = 0;
     m_bPaused = 0;
 #ifndef _XBOX
@@ -325,22 +325,22 @@ CGuiInGame::CGuiInGame()
 #endif
     m_nDialogSpanningTextRemaining = 0;
     m_nDialogSpanningTextCount = 0;
-    m_bHoldWorldFadeInForDialog = 0;
+    m_bHoldWorldFadeInForDialog = FALSE;
     m_oidPostDialogCharacterSwitch = OBJECT_INVALID;
 #ifdef _XBOX
-    m_bShowDialogDebugText = 0;
+    m_bShowDialogDebugText = FALSE;
     m_nDialogReplyRow = 16;
 #endif
     for (int nTutorialByte = 0; nTutorialByte < sizeof(m_aTutorialWindowsShown); nTutorialByte++)
         m_aTutorialWindowsShown[nTutorialByte] = 0;
     m_nGlobalUnpauseableState = 1;
-    m_bControllerPauseActive = 0;
-    m_bPausedByCombatBeforeControllerPause = 0;
+    m_bControllerPauseActive = FALSE;
+    m_bPausedByCombatBeforeControllerPause = FALSE;
 #ifdef _XBOX
-    m_bCreditSequenceInProgress = 0;
+    m_bCreditSequenceInProgress = FALSE;
 #endif
     m_nDialogScrollWait = 0;
-    m_bDialogScrollFinished = 0;
+    m_bDialogScrollFinished = FALSE;
     m_pDialogAmbientTrack = 0;
 #ifdef _XBOX
     m_pCreditsMusic = 0;
@@ -349,27 +349,27 @@ CGuiInGame::CGuiInGame()
     m_nNoClickDay = 0;
     m_nNoClickTime = 0;
     m_nNoClickDuration = 0;
-    m_bUsePartyCharacterForDialog = 0;
+    m_bUsePartyCharacterForDialog = FALSE;
     m_nDialogSoundId = OBJECT_INVALID;
     m_cDialogSound = "";
     for (unsigned char nParticipant = 0; nParticipant < 3; nParticipant++)
         m_aDialogParticipants[nParticipant] = OBJECT_INVALID;
     m_oidCameraAnimationObject = OBJECT_INVALID;
-    m_bDeferredFOVCall = 0;
+    m_bDeferredFOVCall = FALSE;
     m_fDeferredFieldOfView = 0.0f;
-    m_bTransitionScriptRunning = 0;
+    m_bTransitionScriptRunning = FALSE;
 #ifdef _XBOX
-    m_bPlayCreditsMusic = 1;
+    m_bPlayCreditsMusic = TRUE;
 #endif
-    m_bInputActiveBeforeControllerPause = 0;
+    m_bInputActiveBeforeControllerPause = FALSE;
 #ifndef _XBOX
     m_vAreaTransition = Vector(0.0f, 0.0f, 0.0f);
     m_oidAreaTransition = OBJECT_INVALID;
-    m_bCameraRelativeAreaTransition = 1;
+    m_bCameraRelativeAreaTransition = TRUE;
 #endif
-    m_bFadeUntilScript = 0;
-    m_bVideoEffectEnabled = 0;
-    m_bKeepStealthInDialog = 0;
+    m_bFadeUntilScript = FALSE;
+    m_bVideoEffectEnabled = FALSE;
+    m_bKeepStealthInDialog = FALSE;
     m_pDemoScreen = 0;
 }
 // PC 0x006858F0 GOG 0x00685660 Xbox 0x0005A3B0
@@ -2133,7 +2133,7 @@ CExoString CGuiInGame::GetCameraAnimationName(unsigned short nAnimation)
 // PC 0x0067F060 GOG 0x0067EE40 Xbox 0x00056320
 int CGuiInGame::InitializeShotCamera()
 {
-    if (m_bShotCameraInitialized == 0)
+    if (m_bShotCameraInitialized == FALSE)
     {
         CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
         if (pModule != 0)
@@ -2141,7 +2141,7 @@ int CGuiInGame::InitializeShotCamera()
             int nDialogCameraType = m_nDialogCameraType;
             pModule->SetDialogCamera(nDialogCameraType);
         }
-        m_bShotCameraInitialized = 1;
+        m_bShotCameraInitialized = TRUE;
     }
     return m_bShotCameraInitialized;
 }
@@ -2188,13 +2188,13 @@ void CGuiInGame::SetComputerCameraShot(int nCamera, unsigned long oidTarget,
                 GetBehavior(AUR_BEHAVIOR_CAMERA_DIALOG));
         if (pCamera != 0)
         {
-            int bFound = 0;
+            BOOL bFound = FALSE;
             int nIndex;
             for (nIndex = 0; nIndex < m_nPlaceableCameras; nIndex++)
             {
                 if (m_aPlaceableCameras[nIndex].m_nPlaceableID == nCamera)
                 {
-                    bFound = 1;
+                    bFound = TRUE;
                     break;
                 }
             }
@@ -2215,7 +2215,7 @@ void CGuiInGame::SetComputerCameraShot(int nCamera, unsigned long oidTarget,
             }
             pCamera->SetShot(CSWBehaviorCameraDialog::FIXED_CAMERA_SHOT,
                 vPosition, qOrientation, fFieldOfView);
-            m_bComputerCameraShot = 1;
+            m_bComputerCameraShot = TRUE;
             m_vComputerCameraShot = vPosition;
             m_fComputerCameraMicRange = fMicRange;
             if (nVideoEffect == CAMERA_VIDEO_EFFECT_DEFAULT)
@@ -2235,7 +2235,7 @@ void CGuiInGame::ResetComputerCameraShot()
     {
         m_pGuiManager->RemovePanel(m_pComputerScreen);
         m_pGuiManager->AddPanel(m_pDialog, CSWGuiManager::PANEL_MODE_FOREGROUND, 1);
-        if (m_bVideoEffectEnabled == 0)
+        if (m_bVideoEffectEnabled == FALSE)
             g_pAppManager->m_pClientExoApp->DisableVideoEffect();
     }
 }
@@ -2244,10 +2244,10 @@ void CGuiInGame::EndDialogCamera()
 {
     CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
     pModule->RestoreCamera();
-    m_bAnimatedCameraActive = 0;
+    m_bAnimatedCameraActive = FALSE;
     m_fAnimatedCameraTime = 0.0f;
-    m_bShotCameraInitialized = 0;
-    m_bAnimatedCameraLoaded = 0;
+    m_bShotCameraInitialized = FALSE;
+    m_bAnimatedCameraLoaded = FALSE;
     m_nDialogCameraState = 0;
     m_nDialogCameraAnimation = CREATURE_ANIMATION_NO_IDLE_FALLBACK;
     m_oidDialogCamera = OBJECT_INVALID;
@@ -2314,7 +2314,7 @@ void CGuiInGame::HandleInventoryClose(int bClose)
 {
 }
 // PC 0x0067F5A0 GOG 0x0067F380 Xbox 0x00056AE0
-int CGuiInGame::LoadStuntModelsForDialog()
+BOOL CGuiInGame::LoadStuntModelsForDialog()
 {
     char sModel[17];
     for (unsigned long nModel = 0; nModel < m_nStuntModels; ++nModel)
@@ -2332,7 +2332,7 @@ int CGuiInGame::LoadStuntModelsForDialog()
                 {
                     Gob* pModel = pClientObject->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 0);
                     if (pModel == 0)
-                        return 0;
+                        return FALSE;
                     pModel->LoadAddInAnimations(sModel);
                     pModel = pClientObject->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 0);
                     if (pModel != 0)
@@ -2341,7 +2341,7 @@ int CGuiInGame::LoadStuntModelsForDialog()
             }
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0067F670 GOG 0x0067F450 Xbox 0x00056BD0
 void CGuiInGame::UnloadStuntModelsForDialog()
@@ -2420,7 +2420,7 @@ void CGuiInGame::ShowReplyChosen(unsigned long nReply, unsigned long nReplyCount
 {
 }
 // PC 0x0067F930 GOG 0x0067F710 Xbox 0x00056E50
-void CGuiInGame::SetSWGuiStatus(int nStatus, int bActive)
+void CGuiInGame::SetSWGuiStatus(int nStatus, BOOL bActive)
 {
     switch (nStatus)
     {
@@ -2443,7 +2443,7 @@ void CGuiInGame::SetSWGuiStatus(int nStatus, int bActive)
         return;
     }
 
-    if (m_bItemCreateMenuAvailable != 0 && m_pGuiManager != 0)
+    if (m_bItemCreateMenuAvailable != FALSE && m_pGuiManager != 0)
     {
         if (m_bShowPauseGui == GUISTATE_MAIN_INTERFACE)
         {
@@ -2467,7 +2467,7 @@ void CGuiInGame::SetSWGuiStatus(int nStatus, int bActive)
         {
             if (m_pGuiManager->PanelExists(m_pMainInterface) != 0)
                 m_pGuiManager->RemovePanel(m_pMainInterface);
-            if (bActive != 0)
+            if (bActive != FALSE)
             {
                 if (m_pGuiManager->PanelExists(m_pPausePanel) != 0)
                     m_pPausePanel->SetToBeRemoved(0);
@@ -2480,7 +2480,7 @@ void CGuiInGame::ShowBarkBubble(unsigned long oidObject,
                                  const CExoString& sText,
                                  const CResRef& cSound, int nFlags)
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         m_pBarkBubble->SetBark(oidObject, sText, cSound, nFlags);
         m_pGuiManager->AddPanel(m_pBarkBubble, 0, 1);
@@ -2494,7 +2494,7 @@ void CGuiInGame::CreateDeathMenuGUI()
 // PC 0x0067FAA0 GOG 0x0067F880 Xbox 0x00057360
 void CGuiInGame::ShowGalaxyMapGui(int nPlanet)
 {
-    if (m_bItemCreateMenuAvailable != 0 && m_pPartySelection == 0 &&
+    if (m_bItemCreateMenuAvailable != FALSE && m_pPartySelection == 0 &&
         g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nGlobalDialogState == 0)
     {
         if (g_pAppManager->m_pClientExoApp->GetPausedByCombat() == 0)
@@ -2520,7 +2520,7 @@ void CGuiInGame::ShowGalaxyMapGui(int nPlanet)
 // PC 0x0067FC30 GOG 0x0067FA10 Xbox 0x000574B0
 void CGuiInGame::HideGalaxyMapGui()
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         if (g_pAppManager->m_pClientExoApp->GetPausedByCombat() != 0)
         {
@@ -2533,7 +2533,7 @@ void CGuiInGame::HideGalaxyMapGui()
         g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, 1);
 #endif
         m_pGuiManager->RemovePanel(m_pGalaxyMap);
-        if (g_bCreateAllGUIs == 0)
+        if (g_bCreateAllGUIs == FALSE)
         {
             delete m_pGalaxyMap;
             m_pGalaxyMap = 0;
@@ -2546,7 +2546,7 @@ void CGuiInGame::HideGalaxyMapGui()
 // PC 0x0067FCE0 GOG 0x0067FAC0 Xbox 0x000575D0
 void CGuiInGame::ShowItemCreateMenu()
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         m_pGuiManager->AddPanel(m_pItemCreateMenu, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
 #ifdef _XBOX
@@ -2559,7 +2559,7 @@ void CGuiInGame::ShowItemCreateMenu()
 // PC 0x0067FD10 GOG 0x0067FAF0 Xbox 0x00057600
 void CGuiInGame::HideItemCreateMenu()
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         if (m_pGuiManager->PanelExists(m_pItemCreateMenu) != 0)
         {
@@ -2587,7 +2587,7 @@ void CGuiInGame::HideItemCreateMenu()
 // PC 0x0067FD80 GOG 0x0067FB60 Xbox 0x00057670
 void CGuiInGame::ShowSubItemCreateMenu(unsigned long nSubType)
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         m_pSubItemCreateMenu->LoadItems(nSubType);
         m_pGuiManager->AddPanel(m_pSubItemCreateMenu, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
@@ -2601,7 +2601,7 @@ void CGuiInGame::ShowSubItemCreateMenu(unsigned long nSubType)
 // PC 0x0067FDC0 GOG 0x0067FBA0 Xbox 0x000576C0
 void CGuiInGame::HideSubItemCreateMenu()
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         if (m_pGuiManager->PanelExists(m_pSubItemCreateMenu) != 0)
         {
@@ -2631,7 +2631,7 @@ void CGuiInGame::HideSubItemCreateMenu()
 // Dead code: not in the PC executable
 void CGuiInGame::ShowExamineBox(unsigned long nStrRef, int nReturnInputClass)
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         m_pExamineBox->SetMessage(nStrRef);
         m_pExamineBox->m_nReturnInputMode = nReturnInputClass;
@@ -2646,7 +2646,7 @@ void CGuiInGame::ShowExamineBox(unsigned long nStrRef, int nReturnInputClass)
 // PC 0x0067FE40 GOG 0x0067FC20 Xbox 0x00057740
 void CGuiInGame::HideExamineBox()
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         if (m_pGuiManager->PanelExists(m_pExamineBox) != 0)
         {
@@ -2672,7 +2672,7 @@ void CGuiInGame::HideExamineBox()
 // PC 0x0067FEB0 GOG 0x0067FC90 Xbox 0x000577A0
 void CGuiInGame::ShowContainerGui(unsigned long oidContainer, int nGuiType)
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         m_pContainer->SetContainer(oidContainer, nGuiType);
         m_pGuiManager->AddPanel(m_pContainer, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
@@ -2687,7 +2687,7 @@ void CGuiInGame::ShowContainerGui(unsigned long oidContainer, int nGuiType)
 // PC 0x0067FF10 GOG 0x0067FCF0 Xbox 0x00057800
 void CGuiInGame::HideContainerGui()
 {
-    if (m_bItemCreateMenuAvailable != 0 &&
+    if (m_bItemCreateMenuAvailable != FALSE &&
         m_pGuiManager->PanelExists(m_pContainer) != 0)
     {
         m_pGuiManager->PopModalPanel();
@@ -2701,9 +2701,9 @@ void CGuiInGame::HideContainerGui()
     }
 }
 // PC 0x0067FF70 GOG 0x0067FD50 Xbox 0x00057860
-int CGuiInGame::IsAnimationPlayingInDialog()
+BOOL CGuiInGame::IsAnimationPlayingInDialog()
 {
-    int bPlaying = 0;
+    int bPlaying = FALSE;
     unsigned long i = 0;
     if (i < (unsigned long)m_nDialogAnimations)
     {
@@ -2716,9 +2716,9 @@ int CGuiInGame::IsAnimationPlayingInDialog()
             if (pClientObject != 0)
             {
                 bPlaying = pClientObject->AnimationDialog(pClientObject->m_nCurrentAnimation);
-                if (bPlaying == 0)
+                if (bPlaying == FALSE)
                 {
-                    return 0;
+                    return FALSE;
                 }
             }
 #ifdef _XBOX
@@ -2732,31 +2732,31 @@ int CGuiInGame::IsAnimationPlayingInDialog()
     }
     if (i == m_nDialogAnimations)
     {
-        return 1;
+        return TRUE;
     }
     return bPlaying;
 }
 
 // Dead code: not in the PC executable
-int CGuiInGame::IsDialogStuntAnimation(unsigned short nAnimation)
+BOOL CGuiInGame::IsDialogStuntAnimation(unsigned short nAnimation)
 {
     return nAnimation >= CUTSCENE_ANIMATION_FIRST &&
            nAnimation <= CUTSCENE_ANIMATION_WL_LAST;
 }
 // PC 0x0067FFF0 GOG 0x0067FDD0 Xbox 0x000547A0
-int CGuiInGame::IsLoopingDialogStuntAnimation(unsigned short nAnimation)
+BOOL CGuiInGame::IsLoopingDialogStuntAnimation(unsigned short nAnimation)
 {
     return (nAnimation >= 0x578u) && (nAnimation <= 0x6BFu);
 }
 
 // Dead code: not in the PC executable
-int CGuiInGame::IsFireForgetDialogStuntAnimation(unsigned short nAnimation)
+BOOL CGuiInGame::IsFireForgetDialogStuntAnimation(unsigned short nAnimation)
 {
     return nAnimation >= CUTSCENE_ANIMATION_FIRST &&
            nAnimation <= CUTSCENE_ANIMATION_W_LAST;
 }
 // PC 0x00680010 GOG 0x0067FDF0 Xbox 0x00057B40
-int CGuiInGame::IsOverlayDialogAnimation(unsigned short nAnimation)
+BOOL CGuiInGame::IsOverlayDialogAnimation(unsigned short nAnimation)
 {
     if (nAnimation >= SERVER_ANIMATION_FIRST &&
         nAnimation < g_pRules->m_p2DArrays->m_pDialogAnimations->GetNumRows() +
@@ -2764,8 +2764,8 @@ int CGuiInGame::IsOverlayDialogAnimation(unsigned short nAnimation)
     {
         C2DA* pAnimations = g_pRules->m_p2DArrays->m_pDialogAnimations;
         unsigned short nRow = nAnimation - SERVER_ANIMATION_FIRST;
-        int bOverlay;
-        int bDialog;
+        BOOL bOverlay;
+        BOOL bDialog;
         if (pAnimations->GetINTEntry(
                 nRow, CTwoDimArrays::COL2DA_DIALOGANIMATIONS_OVERLAY,
                 &bOverlay))
@@ -2775,16 +2775,16 @@ int CGuiInGame::IsOverlayDialogAnimation(unsigned short nAnimation)
                     nRow, CTwoDimArrays::COL2DA_DIALOGANIMATIONS_DIALOG,
                     &bDialog) && bOverlay && bDialog)
             {
-                return 1;
+                return TRUE;
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006800C0 GOG 0x0067FEA0 Xbox 0x00057D30
 void CGuiInGame::HideLoadModuleDebugMenu()
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         if (m_pGuiManager->PanelExists(m_pLoadModuleDebugMenu) != 0)
         {
@@ -2812,7 +2812,7 @@ void CGuiInGame::HideLoadModuleDebugMenu()
 // PC 0x00680130 GOG 0x0067FF10 Xbox 0x00057DA0
 void CGuiInGame::HidePowersFeatsSkillsDebugMenu()
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         if (m_pGuiManager->PanelExists(m_pPowersFeatsSkillsDebugMenu) != 0)
         {
@@ -2852,7 +2852,7 @@ void CGuiInGame::UnlockDialogParticipantOrientations()
 }
 
 // Dead code: not in the PC executable
-void CGuiInGame::SetDialogFade(int bFadeIn, float fDelay, float fLength,
+void CGuiInGame::SetDialogFade(BOOL bFadeIn, float fDelay, float fLength,
                                const Vector& vColor)
 {
     if (m_pDialogFade != 0)
@@ -2865,32 +2865,32 @@ void CGuiInGame::DialogGuiDoneScroll()
 {
     if (m_pDialogLetterbox != 0)
     {
-        m_bDialogScrollFinished = 1;
+        m_bDialogScrollFinished = TRUE;
         m_pDialog->ShowDialogMessage();
     }
 }
 // PC 0x00680240 GOG 0x00680020 Xbox 0x000547E0
-int CGuiInGame::IsFadingInDialog()
+BOOL CGuiInGame::IsFadingInDialog()
 {
     return m_pDialogFade != 0 && !m_pDialogFade->IsFadeDone();
 }
 // PC 0x00680260 GOG 0x00680040 Xbox 0x00054800
-int CGuiInGame::IsCameraDialog()
+BOOL CGuiInGame::IsCameraDialog()
 {
     return m_pDialog != 0 && m_pDialog == m_pCameraDialog;
 }
 // PC 0x00680280 GOG 0x00680060 Xbox 0x00057E90
-int CGuiInGame::IsInDialog(unsigned long oidObject)
+BOOL CGuiInGame::IsInDialog(unsigned long oidObject)
 {
     return m_oidDialogObject1 == oidObject || m_oidDialogObject2 == oidObject;
 }
 // PC 0x006802B0 GOG 0x00680090 Xbox 0x00057EC0
-int CGuiInGame::ShowLevelUpGUI(int bAutomatic)
+BOOL CGuiInGame::ShowLevelUpGUI(BOOL bAutomatic)
 {
-    if (m_bItemCreateMenuAvailable != 0 &&
+    if (m_bItemCreateMenuAvailable != FALSE &&
         g_pAppManager->m_pClientExoApp->GetInGameGui()->m_LevelUpMode != 0)
     {
-        if (bAutomatic != 0)
+        if (bAutomatic != FALSE)
         {
             if (m_bPaused == 0)
             {
@@ -2901,7 +2901,7 @@ int CGuiInGame::ShowLevelUpGUI(int bAutomatic)
         }
         else if (g_pAppManager->m_pClientExoApp->GetCharacterChangeInProgress() != 0)
         {
-            return 0;
+            return FALSE;
         }
         if (m_apScreenPanels[SCREEN_CHARACTER] == 0)
         {
@@ -2914,16 +2914,16 @@ int CGuiInGame::ShowLevelUpGUI(int bAutomatic)
 #else
         g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, 1);
 #endif
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006803D0 GOG 0x006801B0 Xbox 0x00057FA0
-void CGuiInGame::ShowPartySelection(const CExoString& sExitScript, int bFromScript,
-                                    int nForceNPC1, int nForceNPC2, int bAllowCancel)
+void CGuiInGame::ShowPartySelection(const CExoString& sExitScript, BOOL bFromScript,
+                                    int nForceNPC1, int nForceNPC2, BOOL bAllowCancel)
 {
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         int nControlledNPC = pServer->GetPartyTable()->m_nControlledNPC;
         if (nControlledNPC == -1 &&
@@ -2931,11 +2931,11 @@ void CGuiInGame::ShowPartySelection(const CExoString& sExitScript, int bFromScri
             pServer->GetCreatureByGameObjectID(
                 pServer->GetPlayerCreatureId())->GetArea() != 0 &&
             (pServer->GetCreatureByGameObjectID(
-                pServer->GetPlayerCreatureId())->GetArea()->m_bUnescapable == 0 ||
-             bFromScript != 0) &&
+                pServer->GetPlayerCreatureId())->GetArea()->m_bUnescapable == FALSE ||
+             bFromScript != FALSE) &&
             m_pGuiManager->PanelExists(m_apScreenPanels[IN_GAME_SCREEN_PARTY_SELECTION]) == 0)
         {
-            if (bFromScript != 0)
+            if (bFromScript != FALSE)
             {
                 if (m_bPaused == 0)
                 {
@@ -2967,9 +2967,9 @@ void CGuiInGame::ShowPartySelection(const CExoString& sExitScript, int bFromScri
 void CGuiInGame::StartGlobalFade(int nFade, float fFadeStart, float fFadeLength,
                                  const Vector& vColor)
 {
-    if (m_pDemoScreen != 0 && m_pDemoScreen->m_bShowing != 0)
+    if (m_pDemoScreen != 0 && m_pDemoScreen->m_bShowing != FALSE)
         return;
-    if (m_pGlobalFade != 0 && m_bFadeUntilScript == 0)
+    if (m_pGlobalFade != 0 && m_bFadeUntilScript == FALSE)
     {
         if (!m_pGuiManager->PanelExists(m_pGlobalFade))
             m_pGuiManager->AddPanel(m_pGlobalFade, SWGUI_PANEL_MODE_OVERLAY, 1);
@@ -2980,14 +2980,14 @@ void CGuiInGame::StartGlobalFade(int nFade, float fFadeStart, float fFadeLength,
 // PC 0x006805E0 GOG 0x006803C0 Xbox 0x00058180
 void CGuiInGame::StopGlobalFade()
 {
-    if (m_pGlobalFade != 0 && m_bFadeUntilScript == 0)
+    if (m_pGlobalFade != 0 && m_bFadeUntilScript == FALSE)
     {
         m_pGlobalFade->ResetFade();
         m_pGuiManager->RemovePanel(m_pGlobalFade);
     }
 }
 // PC 0x00680610 GOG 0x006803F0 Xbox 0x00054820
-int CGuiInGame::IsGlobalFading()
+BOOL CGuiInGame::IsGlobalFading()
 {
     return m_pGlobalFade != 0 && !m_pGlobalFade->IsFadeDone();
 }
@@ -3033,12 +3033,12 @@ void CGuiInGame::StartCreditSequence(const Vector& vColor, const CExoString& sMu
             if (m_pCreditsMusic != 0)
             {
                 m_pCreditsMusic->SetPriorityGroup(CExoStreamingSoundSource::PRIORITY_GROUP_DIALOG_AMBIENT);
-                if (m_bPlayCreditsMusic == 1)
+                if (m_bPlayCreditsMusic == TRUE)
                 {
                     m_pCreditsMusic->Play(sMusic.CStr(), 11, 0, 1, 0);
                 }
             }
-            m_bCreditSequenceInProgress = 1;
+            m_bCreditSequenceInProgress = TRUE;
         }
     }
 }
@@ -3080,7 +3080,7 @@ void CGuiInGame::PostDialogSoundText(const CExoString& sSound)  // Xbox 0x00059A
     }
 }
 
-int CGuiInGame::HandleDialogSound(unsigned long oidSpeaker, const CResRef& cSound)  // Xbox 0x0005C910
+BOOL CGuiInGame::HandleDialogSound(unsigned long oidSpeaker, const CResRef& cSound)  // Xbox 0x0005C910
 {
     CExoString sSound;
     cSound.CopyToString(sSound);
@@ -3088,7 +3088,7 @@ int CGuiInGame::HandleDialogSound(unsigned long oidSpeaker, const CResRef& cSoun
     unsigned long oidObject = m_oidDialogObject1;
     CSWCObject* pObject = g_pAppManager->m_pClientExoApp->GetGameObject(oidObject);
     if (pObject == 0 || pObject->AsSWCObject() == 0)
-        return 0;
+        return FALSE;
     CSWCObject* pClientObject = pObject->AsSWCObject();
     if (cSound.IsValid() && pClientObject != 0)
     {
@@ -3103,7 +3103,7 @@ int CGuiInGame::HandleDialogSound(unsigned long oidSpeaker, const CResRef& cSoun
         if (m_pDialogSound->Play(cSound, 11, 1, 0, 0) == 0 &&
             m_pDialogSound->Play(cSound, RESTYPE_WAV, 1, 0, 0) == 0)
         {
-            return 0;
+            return FALSE;
         }
         int nDebugOption = g_pExoInput->GetDebugOption();
         if (nDebugOption == 3)
@@ -3117,7 +3117,7 @@ int CGuiInGame::HandleDialogSound(unsigned long oidSpeaker, const CResRef& cSoun
         SetDialogLipSync(oidSpeaker, cSound);
     }
     m_oidDialogSoundObject = pClientObject->m_nId;
-    return 1;
+    return TRUE;
 }
 
 const char* ShowGUI(char* sCommand)
@@ -3149,9 +3149,9 @@ const char* showcredits(char* sCommand)
     return "Success";
 }
 
-int CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView)  // Xbox 0x00056360
+BOOL CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView)  // Xbox 0x00056360
 {
-    if (m_bAnimatedCameraLoaded != 0 &&
+    if (m_bAnimatedCameraLoaded != FALSE &&
         nAnimation >= CUTSCENE_ANIMATION_FIRST &&
         nAnimation <= CUTSCENE_ANIMATION_WL_LAST)
     {
@@ -3159,8 +3159,8 @@ int CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView)
         if (pModule != 0)
         {
             unsigned long oidCamera = m_oidCameraAnimationObject;
-            m_bAnimatedCameraActive = 1;
-            m_bShotCameraInitialized = 0;
+            m_bAnimatedCameraActive = TRUE;
+            m_bShotCameraInitialized = FALSE;
             m_nDialogCameraAnimation = nAnimation;
             CGameObject* pObject = g_pAppManager->m_pServerExoApp->GetGameObject(oidCamera);
             if (pObject != 0 && pObject->AsSWSObject() != 0)
@@ -3170,22 +3170,22 @@ int CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView)
             unsigned long oidTarget = m_oidDialogObject1;
             m_fAnimatedCameraTime = pModule->SetAnimatedCamera(
                 nAnimation, fFieldOfView, oidTarget);
-            return 1;
+            return TRUE;
         }
         EXOXBOXASSERT(0);
     }
-    return 0;
+    return FALSE;
 }
 #endif
 // PC 0x00680650 GOG 0x00680430 Xbox 0x00054840
-int CGuiInGame::InitializePlaceableCameras(int nCameras)
+BOOL CGuiInGame::InitializePlaceableCameras(int nCameras)
 {
     if (nCameras > MAX_PLACEABLE_CAMERAS)
     {
-        return 0;
+        return FALSE;
     }
     m_nPlaceableCameras = nCameras;
-    return 1;
+    return TRUE;
 }
 // PC 0x00680670 GOG 0x00680450 Xbox 0x00054860
 void CGuiInGame::SetPlaceableCamera(int nCamera, int nPlaceableID,
@@ -3206,11 +3206,11 @@ void CGuiInGame::SetPlaceableCamera(int nCamera, int nPlaceableID,
     }
 }
 #ifdef _XBOX
-void CGuiInGame::SetPaused(int bPaused, unsigned char nReason)  // Xbox 0x000581D0
+void CGuiInGame::SetPaused(BOOL bPaused, unsigned char nReason)  // Xbox 0x000581D0
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
-        if (bPaused != 0)
+        if (bPaused != FALSE)
         {
             switch (nReason)
             {
@@ -3224,12 +3224,12 @@ void CGuiInGame::SetPaused(int bPaused, unsigned char nReason)  // Xbox 0x000581
             case 11:
                 if (m_pPausePanel != 0)
                     m_pPausePanel->SetPauseReason(nReason);
-                if (m_bShowPauseGui == 1 ||
+                if (m_bShowPauseGui == TRUE ||
                     g_pAppManager->m_pClientExoApp->GetMiniGame() != 0)
                 {
                     if (m_pPausePanel != 0 &&
                         m_pGuiManager->PanelExists(m_pPausePanel) == 0 &&
-                        g_bInScreenshotMode == 0)
+                        g_bInScreenshotMode == FALSE)
                     {
                         m_pGuiManager->AddPanel(m_pPausePanel, SWGUI_PANEL_MODE_OVERLAY, 1);
                     }
@@ -3251,13 +3251,13 @@ void CGuiInGame::SetPaused(int bPaused, unsigned char nReason)  // Xbox 0x000581
     }
 }
 #else
-void CGuiInGame::SetPaused(int bPaused, unsigned char nReason)  // PC 0x00680700 GOG 0x006804E0
+void CGuiInGame::SetPaused(BOOL bPaused, unsigned char nReason)  // PC 0x00680700 GOG 0x006804E0
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
-        if (bPaused != 0)
+        if (bPaused != FALSE)
         {
-            int bPauseGuiEnabled = 0;
+            BOOL bPauseGuiEnabled = FALSE;
             switch (nReason)
             {
             case 1:
@@ -3268,15 +3268,15 @@ void CGuiInGame::SetPaused(int bPaused, unsigned char nReason)  // PC 0x00680700
             case 9:
             case 10:
             case 11:
-                bPauseGuiEnabled = 1;
+                bPauseGuiEnabled = TRUE;
                 if (m_pPausePanel != 0)
                     m_pPausePanel->SetPauseReason(nReason);
-                if (m_bShowPauseGui == 1 ||
+                if (m_bShowPauseGui == TRUE ||
                     g_pAppManager->m_pClientExoApp->GetMiniGame() != 0)
                 {
                     if (m_pPausePanel != 0 &&
                         m_pGuiManager->PanelExists(m_pPausePanel) == 0 &&
-                        g_bInScreenshotMode == 0)
+                        g_bInScreenshotMode == FALSE)
                     {
                         m_pGuiManager->AddPanel(m_pPausePanel, SWGUI_PANEL_MODE_OVERLAY, 1);
                     }
@@ -3331,12 +3331,12 @@ void CGuiInGame::LoadCameraModelForDialog(const CResRef& cCameraModel)
         if (pModule != 0)
         {
             pModule->LoadAnimatedCamera(cCameraModel);
-            m_bAnimatedCameraLoaded = 1;
+            m_bAnimatedCameraLoaded = TRUE;
         }
     }
 }
 // PC 0x00680850 GOG 0x00680630 Xbox 0x000582B0
-int CGuiInGame::HandleDialogModels(unsigned long oidPlayer,
+BOOL CGuiInGame::HandleDialogModels(unsigned long oidPlayer,
                                   unsigned long nModels,
                                   unsigned long* pObjectIds, CResRef* pModels,
                                   const CResRef& cCameraModel,
@@ -3348,19 +3348,19 @@ int CGuiInGame::HandleDialogModels(unsigned long oidPlayer,
         SetStuntModelData(nModel, pObjectIds[nModel], pModels[nModel]);
     }
     if (!LoadStuntModelsForDialog())
-        return 0;
+        return FALSE;
     LoadCameraModelForDialog(cCameraModel);
     LoadAmbientTrackForDialog(cAmbientTrack);
-    return 1;
+    return TRUE;
 }
 // PC 0x00680930 GOG 0x00680710 Xbox 0x00058390
-int CGuiInGame::HandleDialogReplyChosen(unsigned long oidSpeaker,
+BOOL CGuiInGame::HandleDialogReplyChosen(unsigned long oidSpeaker,
                                       unsigned long nReply,
                                       unsigned long nReplyCount,
                                       const CExoString& sText,
                                       unsigned long nSound,
                                       unsigned char nFlags,
-                                      int bSelected)
+                                      BOOL bSelected)
 {
     CExoString sReply(sText);
     if (!sText.IsEmpty())
@@ -3373,11 +3373,11 @@ int CGuiInGame::HandleDialogReplyChosen(unsigned long oidSpeaker,
         CSWCObject* pObject = pObjectApp->GetGameObject(oidClient);
         g_pSWTlkTable->ParseStr(sReply, (CGameObject*)pObject, 0, 0);
     }
-    return 1;
+    return TRUE;
 }
 void CGuiInGame::ShowStoreGui(unsigned long oidStore, unsigned long oidCreature)  // PC 0x00680A00 GOG 0x006807E0 Xbox 0x00058430
 {
-    if (m_bItemCreateMenuAvailable != 0 && m_pPartySelection == 0 &&
+    if (m_bItemCreateMenuAvailable != FALSE && m_pPartySelection == 0 &&
         m_nGlobalDialogState == 0)
     {
         if (g_pAppManager->m_pClientExoApp->GetPausedByCombat() == 0)
@@ -3403,7 +3403,7 @@ void CGuiInGame::ShowStoreGui(unsigned long oidStore, unsigned long oidCreature)
 // PC 0x00680B90 GOG 0x00680970 Xbox 0x00058580
 void CGuiInGame::HideStoreGui()
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         if (g_pAppManager->m_pClientExoApp->GetPausedByCombat() != 0)
         {
@@ -3417,13 +3417,13 @@ void CGuiInGame::HideStoreGui()
 #endif
 #ifdef _XBOX
         m_pGuiManager->RemovePanel(m_pStorePanel);
-        if (g_bCreateAllGUIs != 0)
+        if (g_bCreateAllGUIs != FALSE)
         {
             delete m_pStorePanel;
             m_pStorePanel = 0;
         }
 #else
-        if (g_bCreateAllGUIs == 0)
+        if (g_bCreateAllGUIs == FALSE)
         {
             CSWGuiPanel* pPanel = m_pStorePanel;
             pPanel->m_bDeferredRemoval = 1;
@@ -3467,7 +3467,7 @@ void CGuiInGame::ResumeBarkBubble()  // Xbox 0x00163160
 
 
 // Dead code: not in the PC executable
-void CGuiInGame::StopBarkBubble(int bFade)  // Xbox 0x00054980
+void CGuiInGame::StopBarkBubble(BOOL bFade)  // Xbox 0x00054980
 {
     if (m_pBarkBubble != 0)
     {
@@ -3475,12 +3475,12 @@ void CGuiInGame::StopBarkBubble(int bFade)  // Xbox 0x00054980
     }
 }
 // PC 0x00680C90 GOG 0x00680A70 Xbox 0x00054990
-int CGuiInGame::SetDialogSelection(int nReply, int nReplyCount, int bSelected)
+int CGuiInGame::SetDialogSelection(int nReply, int nReplyCount, BOOL bSelected)
 {
     m_nDialogReply = nReply;
     m_nDialogReplyCount = nReplyCount;
     m_nDialogReplySelection = bSelected;
-    m_bDialogReplySelected = 1;
+    m_bDialogReplySelected = TRUE;
     return bSelected;
 }
 // PC 0x00680CC0 GOG 0x00680AA0 Xbox 0x000586A0
@@ -3489,7 +3489,7 @@ void CGuiInGame::ShowSoloModeQuery(int nQuery)
     if (m_bItemCreateMenuAvailable && m_pGuiManager && m_pSoloModeQuery)
     {
         CSWParty* pParty = g_pAppManager->m_pClientExoApp->GetSWParty();
-        int bMultipleCharacters = 0;
+        BOOL bMultipleCharacters = FALSE;
         if (pParty)
             bMultipleCharacters = pParty->m_nCharacters > 1;
 
@@ -3547,10 +3547,10 @@ void CGuiInGame::HideSoloMode()
 }
 // PC 0x00680ED0 GOG 0x00680CB0 Xbox 0x000588A0
 void CGuiInGame::ShowUpgradeScreen(unsigned long oidItem, unsigned long oidCharacter,
-                                   int bDisableItemCreation, int bDisableUpgrade,
+                                   BOOL bDisableItemCreation, BOOL bDisableUpgrade,
                                    CExoString sOverride2DA)
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         if (m_pGuiManager != 0)
         {
@@ -3595,7 +3595,7 @@ void CGuiInGame::ShowUpgradeScreen(unsigned long oidItem, unsigned long oidChara
 // PC 0x00681080 GOG 0x00680E60 Xbox 0x00058A20
 void CGuiInGame::ShowChemicalUpgradeScreen(unsigned long oidCharacter)
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         if (m_pGuiManager != 0)
         {
@@ -3619,7 +3619,7 @@ void CGuiInGame::ShowChemicalUpgradeScreen(unsigned long oidCharacter)
 // PC 0x00681170 GOG 0x00680F50 Xbox 0x00058AD0
 void CGuiInGame::HideUpgradeScreen()
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         if (m_pGuiManager != 0)
         {
@@ -3647,7 +3647,7 @@ void CGuiInGame::HideUpgradeScreen()
 // PC 0x00681200 GOG 0x00680FE0 Xbox 0x00058B60
 void CGuiInGame::HideChemicalUpgradeScreen()
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         if (m_pGuiManager != 0)
         {
@@ -3671,7 +3671,7 @@ void CGuiInGame::HideChemicalUpgradeScreen()
 // PC 0x00681290 GOG 0x00681070 Xbox 0x00058BF0
 void CGuiInGame::ShowSwoopUpgradeScreen(unsigned long oidItem)
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         if (m_pGuiManager != 0)
         {
@@ -3699,7 +3699,7 @@ void CGuiInGame::ShowSwoopUpgradeScreen(unsigned long oidItem)
 // PC 0x00681390 GOG 0x00681170 Xbox 0x00058CC0
 void CGuiInGame::HideSwoopUpgradeScreen()
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         if (m_pGuiManager != 0)
         {
@@ -3733,7 +3733,7 @@ CExoString CGuiInGame::DialogNodeSpanningTextParse(const CExoString& sText)
     if (sText.Find("##", 0) != -1)
     {
         m_nDialogSpanningTextCount = 0;
-        int bError = 0;
+        BOOL bError = FALSE;
         char* pText = new char[sText.GetLength() + 1];
         strcpy(pText, sText.CStr());
         pText[sText.GetLength()] = 0;
@@ -3747,7 +3747,7 @@ CExoString CGuiInGame::DialogNodeSpanningTextParse(const CExoString& sText)
                 if (nPosition == 0 && pText[1] != 0)
                 {
                     EXOXBOXASSERT(0);
-                    bError = 1;
+                    bError = TRUE;
                     break;
                 }
                 int nLength = pText[nPosition + 1] == 0 ?
@@ -3761,7 +3761,7 @@ CExoString CGuiInGame::DialogNodeSpanningTextParse(const CExoString& sText)
                 if (m_nDialogSpanningTextCount == MAX_DIALOG_SPANNING_TEXT)
                 {
                     EXOXBOXASSERT(0);
-                    bError = 1;
+                    bError = TRUE;
                     break;
                 }
                 m_asDialogSpanningText[m_nDialogSpanningTextCount++] = sPart;
@@ -3800,13 +3800,13 @@ void CGuiInGame::SetShotFromScript(int nCamera, int nVideoEffect)
                     GetBehavior(AUR_BEHAVIOR_CAMERA_DIALOG));
             if (pCamera != 0)
             {
-                int bFound = 0;
+                BOOL bFound = FALSE;
                 int nIndex;
                 for (nIndex = 0; nIndex < m_nPlaceableCameras; nIndex++)
                 {
                     if (m_aPlaceableCameras[nIndex].m_nPlaceableID == nCamera)
                     {
-                        bFound = 1;
+                        bFound = TRUE;
                         break;
                     }
                 }
@@ -3823,7 +3823,7 @@ void CGuiInGame::SetShotFromScript(int nCamera, int nVideoEffect)
                     float fMicRange = m_aPlaceableCameras[nIndex].m_fMicRange;
                     pCamera->SetShot(CSWBehaviorCameraDialog::FIXED_CAMERA_SHOT,
                         vPosition, qOrientation, fFieldOfView);
-                    m_bComputerCameraShot = 1;
+                    m_bComputerCameraShot = TRUE;
                     m_vComputerCameraShot = vPosition;
                     m_fComputerCameraMicRange = fMicRange;
                     if (nVideoEffect != CAMERA_VIDEO_EFFECT_DEFAULT &&
@@ -3834,7 +3834,7 @@ void CGuiInGame::SetShotFromScript(int nCamera, int nVideoEffect)
         }
         else
         {
-            if (m_bShotCameraInitialized == 0)
+            if (m_bShotCameraInitialized == FALSE)
                 InitializeShotCamera();
             SetComputerCameraShot(nCamera, m_oidComputerCameraTarget, nVideoEffect);
             reinterpret_cast<CSWBehaviorCameraDialog*>(
@@ -3869,7 +3869,7 @@ void CGuiInGame::HideAreaTransition()
         if (pModule->m_pInfo != 0)
         {
             CSWSArea* pServerArea = pModule->m_pInfo->GetServerArea();
-            if (pServerArea != 0 && pServerArea->m_bTransitionPending != 0)
+            if (pServerArea != 0 && pServerArea->m_bTransitionPending != FALSE)
             {
                 if (m_pGuiManager->PanelExists(m_pAreaTransition) != 0)
                 {
@@ -3879,7 +3879,7 @@ void CGuiInGame::HideAreaTransition()
             }
         }
     }
-    if (m_bItemCreateMenuAvailable != 0 && m_pGuiManager != 0
+    if (m_bItemCreateMenuAvailable != FALSE && m_pGuiManager != 0
         && m_pAreaTransition != 0)
     {
         Vector vPosition;
@@ -3891,17 +3891,17 @@ void CGuiInGame::HideAreaTransition()
     }
 }
 // PC 0x006819C0 GOG 0x006817A0 Xbox 0x00059060
-int CGuiInGame::GetBarkBubbleVisible(int& nTop)
+BOOL CGuiInGame::GetBarkBubbleVisible(int& nTop)
 {
     CSWGuiExtent* pExtent;
 
     if (m_pBarkBubble == 0 || m_pGuiManager->PanelExists(m_pBarkBubble) == 0)
     {
-        return 0;
+        return FALSE;
     }
     pExtent = &m_pBarkBubble->m_cExtent;
     nTop = pExtent->m_nTop + pExtent->m_nHeight;
-    return 1;
+    return TRUE;
 }
 // PC 0x00681A00 GOG 0x006817E0 Xbox 0x000590C0
 Vector CGuiInGame::GetAreaTranstionPosition()
@@ -3921,7 +3921,7 @@ void CGuiInGame::RePopulateMainInterface()
     }
 }
 // PC 0x00681A60 GOG 0x00681840 Xbox 0x00059170
-Vector CGuiInGame::GetDialogCameraPosition(int bLookAhead)
+Vector CGuiInGame::GetDialogCameraPosition(BOOL bLookAhead)
 {
     CSWCCreature* pCreature = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
     Vector vResult;
@@ -4087,7 +4087,7 @@ void CGuiInGame::ShowFlashingStatus(unsigned char nStatus)
     }
 }
 // PC 0x00681E90 GOG 0x00681C70 Xbox 0x000595A0
-int CGuiInGame::CanPlayDialogAnimations(unsigned long oidObject)
+BOOL CGuiInGame::CanPlayDialogAnimations(unsigned long oidObject)
 {
     if (oidObject != OBJECT_INVALID)
     {
@@ -4097,7 +4097,7 @@ int CGuiInGame::CanPlayDialogAnimations(unsigned long oidObject)
             g_pAppManager->m_pServerExoApp->GetGameObject(oidServer);
         if (pObject == 0)
         {
-            return 0;
+            return FALSE;
         }
         if (pObject->AsSWSCreature() != 0)
         {
@@ -4105,11 +4105,11 @@ int CGuiInGame::CanPlayDialogAnimations(unsigned long oidObject)
             if (pCreature->IsDebilitated(0) || ((CSWSObject*)pCreature)->GetDead() ||
                 pCreature->GetDeadTemp())
             {
-                return 0;
+                return FALSE;
             }
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x00681F10 GOG 0x00681CF0 Xbox 0x00054CA0
 int CGuiInGame::SetTutorialReason(unsigned char nReason)
@@ -4134,7 +4134,7 @@ int CGuiInGame::GetTutorialWindowHasBeenShown(unsigned char nReason)
 }
 
 // Dead code: not in the PC executable
-void CGuiInGame::SetTutorialWindowHasBeenShown(unsigned char nReason, int bShown)
+void CGuiInGame::SetTutorialWindowHasBeenShown(unsigned char nReason, BOOL bShown)
 {
     if (nReason >= TUTORIAL_WINDOW_COUNT)
     {
@@ -4152,7 +4152,7 @@ void CGuiInGame::SetTutorialWindowHasBeenShown(unsigned char nReason, int bShown
     }
 }
 // PC 0x00681F70 GOG 0x00681D50 Xbox 0x00059960
-int CGuiInGame::ShowTutorialWindow(unsigned char nReason,
+BOOL CGuiInGame::ShowTutorialWindow(unsigned char nReason,
                                   unsigned long oidInstigator,
                                   unsigned long oidTarget,
                                   unsigned long nActionParam)
@@ -4160,12 +4160,12 @@ int CGuiInGame::ShowTutorialWindow(unsigned char nReason,
     if (!g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bTutorialPopups
         || nReason >= TUTORIAL_WINDOW_COUNT)
     {
-        return 0;
+        return FALSE;
     }
 
     if (GetTutorialWindowHasBeenShown(nReason))
     {
-        return 0;
+        return FALSE;
     }
     {
         unsigned char nByte = nReason / 8;
@@ -4179,13 +4179,13 @@ int CGuiInGame::ShowTutorialWindow(unsigned char nReason,
         CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
         pApp->GetSWGuiManager()->AddPanel(m_pTutorialBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x00682040 GOG 0x00681E20 Xbox 0x00059B00
 void CGuiInGame::EnterControllerPauseState()
 {
     CSWGuiPanel* pPanel;
-    int bPausedByCombat;
+    BOOL bPausedByCombat;
 
     pPanel =
         g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pControllerLossBox;
@@ -4197,7 +4197,7 @@ void CGuiInGame::EnterControllerPauseState()
     {
         bPausedByCombat = g_pAppManager->m_pClientExoApp->GetPausedByCombat();
         m_bPausedByCombatBeforeControllerPause = bPausedByCombat;
-        if (bPausedByCombat == 0)
+        if (bPausedByCombat == FALSE)
         {
             g_pAppManager->m_pClientExoApp->SetPausedByCombat(1, 0, 1);
         }
@@ -4253,20 +4253,20 @@ void CGuiInGame::ResetInterfaceForSize()
 void CGuiInGame::UpdateControllerPauseState()
 {
     if (g_pExoInput->GetMainDeviceLost() != 0 &&
-        m_nGlobalUnpauseableState <= 0 && m_bControllerPauseActive == 0)
+        m_nGlobalUnpauseableState <= 0 && m_bControllerPauseActive == FALSE)
     {
         m_bInputActiveBeforeControllerPause = g_pExoInput->GetActive();
         g_pExoInput->SetActive(1);
         EnterControllerPauseState();
-        m_bControllerPauseActive = 1;
+        m_bControllerPauseActive = TRUE;
     }
 }
 // PC 0x006822C0 GOG 0x006820A0 Xbox 0x00059BC0
 void CGuiInGame::EndControllerPauseState()
 {
-    m_bControllerPauseActive = 0;
+    m_bControllerPauseActive = FALSE;
     g_pExoInput->ClearEvents();
-    if (m_bInputActiveBeforeControllerPause == 1)
+    if (m_bInputActiveBeforeControllerPause == TRUE)
     {
         g_pExoInput->SetActive(1);
     }
@@ -4275,7 +4275,7 @@ void CGuiInGame::EndControllerPauseState()
         g_pExoInput->SetActive(0);
     }
     if (g_pAppManager != 0 && g_pAppManager->m_pServerExoApp != 0 &&
-        m_bPausedByCombatBeforeControllerPause == 0)
+        m_bPausedByCombatBeforeControllerPause == FALSE)
     {
         g_pAppManager->m_pClientExoApp->SetPausedByCombat(0, 0, 1);
     }
@@ -4379,7 +4379,7 @@ void CGuiInGame::RemoveGUIPopUps()
 // PC 0x006824A0 GOG 0x00682280 Xbox 0x00054DA0
 void CGuiInGame::UpdateCreatedInGameGUI(int nOldScreen, int nNewScreen)
 {
-    if (g_bCreateAllGUIs == 0 && nOldScreen != nNewScreen)
+    if (g_bCreateAllGUIs == FALSE && nOldScreen != nNewScreen)
     {
         if (nOldScreen != SCREEN_NONE)
         {
@@ -4427,9 +4427,9 @@ void CGuiInGame::UpdateCreatedInGameGUI(int nOldScreen, int nNewScreen)
 }
 
 #ifdef _XBOX
-void CGuiInGame::SetGlobalUnpauseableState(int bUnpauseable)  // Xbox 0x00054F80
+void CGuiInGame::SetGlobalUnpauseableState(BOOL bUnpauseable)  // Xbox 0x00054F80
 {
-    if (bUnpauseable == 1)
+    if (bUnpauseable == TRUE)
     {
         ++m_nGlobalUnpauseableState;
     }
@@ -4441,9 +4441,9 @@ void CGuiInGame::SetGlobalUnpauseableState(int bUnpauseable)  // Xbox 0x00054F80
 
 }
 #else
-void CGuiInGame::SetGlobalUnpauseableState(int bUnpauseable)  // PC 0x006826D0 GOG 0x006824B0
+void CGuiInGame::SetGlobalUnpauseableState(BOOL bUnpauseable)  // PC 0x006826D0 GOG 0x006824B0
 {
-    if (bUnpauseable == 1)
+    if (bUnpauseable == TRUE)
         ++m_nGlobalUnpauseableState;
     else if (m_nGlobalUnpauseableState > 0)
         --m_nGlobalUnpauseableState;
@@ -4457,7 +4457,7 @@ void CGuiInGame::MarkNoClickEvent(unsigned long nMilliseconds)
     m_nNoClickDuration = nMilliseconds;
 }
 // PC 0x00682740 GOG 0x00682520 Xbox 0x00059FA0
-int CGuiInGame::GetCanClick()
+BOOL CGuiInGame::GetCanClick()
 {
     unsigned long nElapsedTime = 0;
     unsigned long nCurrentTime;
@@ -4471,7 +4471,7 @@ int CGuiInGame::GetCanClick()
         &nElapsedTime);
     if (nElapsedDay > 0)
     {
-        return 1;
+        return TRUE;
     }
     return nElapsedTime >= m_nNoClickDuration;
 }
@@ -4500,13 +4500,13 @@ void CGuiInGame::UpdateDialogLipSync()
 // PC 0x006828A0 GOG 0x00682680 Xbox 0x00054FF0
 void CGuiInGame::SetDeferredFOVCallForAnimatedCutscenes(float fFieldOfView)
 {
-    m_bDeferredFOVCall = 1;
+    m_bDeferredFOVCall = TRUE;
     m_fDeferredFieldOfView = fFieldOfView;
 }
 // PC 0x006828C0 GOG 0x006826A0 Xbox 0x0005A0D0
 int CGuiInGame::GetFadeOverridePanelVisible()
 {
-    if (m_bItemCreateMenuAvailable != 0 && m_pGuiManager != 0)
+    if (m_bItemCreateMenuAvailable != FALSE && m_pGuiManager != 0)
     {
         return (m_pGalaxyMap != 0 && m_pGuiManager->PanelExists(m_pGalaxyMap) && m_pGalaxyMap->m_bVisible) ||
             (m_pMessagesPanel != 0 && m_pGuiManager->PanelExists(m_pMessagesPanel) && m_pMessagesPanel->m_bVisible) ||
@@ -4545,7 +4545,7 @@ void CGuiInGame::ResetInterfaceFont()
 // PC 0x00682A10 GOG 0x006827F0 Xbox 0x0005A190
 void CGuiInGame::ShowDemoScreen(CExoString sImage, int nMinShowTime, int nStrRef, int nLeft, int nTop)
 {
-    if (m_bItemCreateMenuAvailable != 0 && m_pGuiManager != NULL && m_pDemoScreen == NULL)
+    if (m_bItemCreateMenuAvailable != FALSE && m_pGuiManager != NULL && m_pDemoScreen == NULL)
     {
         g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_PAUSE_ALL_BUT_MUSIC);
         if (m_bPaused == 0)
@@ -4561,7 +4561,7 @@ void CGuiInGame::ShowDemoScreen(CExoString sImage, int nMinShowTime, int nStrRef
 // PC 0x00682B40 GOG 0x00682920 Xbox 0x0005A280
 void CGuiInGame::HideDemoScreen()
 {
-    if (m_bItemCreateMenuAvailable != 0 && m_pGuiManager != NULL && m_pDemoScreen != NULL)
+    if (m_bItemCreateMenuAvailable != FALSE && m_pGuiManager != NULL && m_pDemoScreen != NULL)
     {
         if (m_bPaused == 0)
         {
@@ -4577,7 +4577,7 @@ void CGuiInGame::HideDemoScreen()
 }
 #ifndef _XBOX
 // PC 0x00682BD0 GOG 0x006829B0
-void CGuiInGame::ShowGameMenuChangeButtons(int bShow)
+void CGuiInGame::ShowGameMenuChangeButtons(BOOL bShow)
 {
     m_pInGameMenu->ShowChangeButtons(bShow);
 }
@@ -4623,11 +4623,11 @@ void CGuiInGame::RemoveDeathMessage(bool bLoading)
 }
 #ifndef _XBOX
 // PC 0x00682D40 GOG 0x00682B20
-void CGuiInGame::EnableCharacterChangeButtons(int bEnable)
+void CGuiInGame::EnableCharacterChangeButtons(BOOL bEnable)
 {
     if (m_pInGameMenu != 0)
     {
-        m_pInGameMenu->m_bCharacterChangeDisabled = bEnable == 0;
+        m_pInGameMenu->m_bCharacterChangeDisabled = bEnable == FALSE;
     }
 }
 #endif
@@ -4651,14 +4651,14 @@ int CGuiInGame::GetTopMenuOverrideCharacter()
     return -1;
 }
 // PC 0x00682DC0 GOG 0x00682BA0 Xbox 0x00055070
-int CGuiInGame::GetGlobalFadeActive()
+BOOL CGuiInGame::GetGlobalFadeActive()
 {
     if (m_pGlobalFade != NULL && m_pGuiManager->PanelExists(m_pGlobalFade) &&
         m_pGlobalFade->m_fAlpha >= 0.01f)
     {
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00682E00 GOG 0x00682BE0 Xbox 0x001495D0
 template <> inline CExoLinkedList<CExoString>::CExoLinkedList()
@@ -4666,7 +4666,7 @@ template <> inline CExoLinkedList<CExoString>::CExoLinkedList()
     m_pInternal = new CExoLinkedListInternal;
 }
 // Dead code: not in the PC executable
-int CGuiInGame::GetPartyAccessPanelUp(int bAny)
+int CGuiInGame::GetPartyAccessPanelUp(BOOL bAny)
 {
     if (m_pGuiManager == 0)
     {
@@ -4676,7 +4676,7 @@ int CGuiInGame::GetPartyAccessPanelUp(int bAny)
     {
         return 1;
     }
-    return bAny == 0 && m_pGuiManager->PanelExists(m_apScreenPanels[1]) != 0;
+    return bAny == FALSE && m_pGuiManager->PanelExists(m_apScreenPanels[1]) != 0;
 }
 // PC 0x00682E70 GOG 0x00682C50 Xbox 0x00055250
 void CGuiInGame::AppendToMsgBuffer(const CExoString& sMessage,
@@ -4732,7 +4732,7 @@ void CGuiInGame::ShowDialogEntry(const CExoString& sMessage,
     }
     else
     {
-        m_bDialogEntryShown = 1;
+        m_bDialogEntryShown = TRUE;
 #ifdef _XBOX
         g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_DIALOG);
 #else
@@ -4747,7 +4747,7 @@ void CGuiInGame::ShowDialogEntry(const CExoString& sMessage,
         int nPanelType = 0;
         if (m_pDialog == m_pCameraDialog)
         {
-            if (bDisableLetterbox == 0)
+            if (bDisableLetterbox == FALSE)
             {
                 m_pDialogFade->SetMiddle();
                 m_pGuiManager->AddPanel(m_pDialogFade, 0, 1);
@@ -4944,25 +4944,25 @@ int CGuiInGame::InitializeRepliesData(unsigned long nReplies)
     return nResult;
 }
 #ifndef _XBOX
-int CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView)  // PC 0x006836D0 GOG 0x006834B0
+BOOL CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView)  // PC 0x006836D0 GOG 0x006834B0
 {
-    if (m_bAnimatedCameraLoaded == 0 ||
+    if (m_bAnimatedCameraLoaded == FALSE ||
         nAnimation < CUTSCENE_ANIMATION_FIRST ||
         nAnimation > CUTSCENE_ANIMATION_WL_LAST)
     {
-        return 0;
+        return FALSE;
     }
 
     CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
     if (pModule == 0)
     {
         EXOXBOXASSERT(0);
-        return 0;
+        return FALSE;
     }
 
     unsigned long oidCamera = m_oidCameraAnimationObject;
-    m_bAnimatedCameraActive = 1;
-    m_bShotCameraInitialized = 0;
+    m_bAnimatedCameraActive = TRUE;
+    m_bShotCameraInitialized = FALSE;
     m_nDialogCameraAnimation = nAnimation;
     CGameObject* pObject = g_pAppManager->m_pServerExoApp->GetGameObject(oidCamera);
     if (pObject != 0 && pObject->AsSWSObject() != 0)
@@ -4972,13 +4972,13 @@ int CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView)
     unsigned long oidTarget = m_oidDialogObject1;
     m_fAnimatedCameraTime = pModule->SetAnimatedCamera(
         nAnimation, fFieldOfView, oidTarget);
-    return 1;
+    return TRUE;
 }
 #endif
 // PC 0x00683790 GOG 0x00683570 Xbox 0x000567D0
 void CGuiInGame::ShutDown()
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         m_pGuiManager = 0;
         if (m_pBarkBubble != 0)
@@ -5153,7 +5153,7 @@ void CGuiInGame::ShutDown()
 #ifndef _XBOX
         m_nPauseState = 0;
 #endif
-        m_bItemCreateMenuAvailable = 0;
+        m_bItemCreateMenuAvailable = FALSE;
     }
 }
 // PC 0x00683AB0 GOG 0x00683890 Xbox 0x0005C140
@@ -5173,7 +5173,7 @@ int CGuiInGame::ResetDialogAnimations()
                 unsigned long oidCreature = pCreature->m_nId;
                 if (CanPlayDialogAnimations(oidCreature))
                 {
-                    pCreature->m_bPlayedOutOfPlace = 0;
+                    pCreature->m_bPlayedOutOfPlace = FALSE;
                     if (pCreature->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
                         pCreature->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
                     pCreature->m_pAnimBase->SetInCutscene(0);
@@ -5185,7 +5185,7 @@ int CGuiInGame::ResetDialogAnimations()
                 CSWSPlaceable* pServerPlaceable = pPlaceable->GetServerPlaceable();
                 if (pPlaceable != 0)
                 {
-                    pPlaceable->m_bPlayedOutOfPlace = 0;
+                    pPlaceable->m_bPlayedOutOfPlace = FALSE;
                     pPlaceable->SetAnimation(pServerPlaceable->m_nAnimation, 0, 0);
                     pPlaceable->m_pAnimBase->SetInCutscene(0);
                 }
@@ -5264,7 +5264,7 @@ int CGuiInGame::ShowSWInGameGui()  // Xbox 0x00056F30
 int CGuiInGame::ShowSWInGameGui(int nMenu)
 #endif
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         CSWGuiManager* pGuiManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
         g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMainInterface->ResetPartyMemberItemUse();
@@ -5314,20 +5314,20 @@ int CGuiInGame::ShowSWInGameGui(int nMenu)
 }
 
 #ifdef _XBOX
-int CGuiInGame::HideSWInGameGui()  // Xbox 0x0005C3B0
+BOOL CGuiInGame::HideSWInGameGui()  // Xbox 0x0005C3B0
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         CSWGuiManager* pGuiManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
         if (pGuiManager == 0)
-            return 0;
+            return FALSE;
         if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMainInterface != 0)
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMainInterface->RevertActionBarStates();
         if (pGuiManager->m_lModalPanels.num == 0)
         {
             SetSWGuiStatus(GUISTATUS_RESTORE_MAIN_INTERFACE, 1);
             pGuiManager->RemovePanel(m_pInGameMenu);
-            if (g_bCreateAllGUIs != 0)
+            if (g_bCreateAllGUIs != FALSE)
                 pGuiManager->RemovePanel(m_apScreenPanels[m_nLastGuiPanel]);
 
             int nOldScreen = m_nLastGuiPanel;
@@ -5336,7 +5336,7 @@ int CGuiInGame::HideSWInGameGui()  // Xbox 0x0005C3B0
             UpdateCreatedInGameGUI(nOldScreen, nNewScreen);
             if (m_bPaused != 0)
             {
-                if (g_bInScreenshotMode == 0 && !m_pGuiManager->PanelExists(m_pPausePanel))
+                if (g_bInScreenshotMode == FALSE && !m_pGuiManager->PanelExists(m_pPausePanel))
                 {
                     m_pGuiManager->AddPanel(m_pPausePanel, SWGUI_PANEL_MODE_OVERLAY, 1);
                     m_pGuiManager->SendPanelToBack(m_pPausePanel);
@@ -5351,26 +5351,26 @@ int CGuiInGame::HideSWInGameGui()  // Xbox 0x0005C3B0
             m_pBarkBubble->Resume();
             m_pGuiManager->PlayGuiSound(5);
             g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 #else
-int CGuiInGame::HideSWInGameGui(int bHidePause)  // PC 0x00683F10 GOG 0x00683CF0
+BOOL CGuiInGame::HideSWInGameGui(BOOL bHidePause)  // PC 0x00683F10 GOG 0x00683CF0
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         CSWGuiManager* pGuiManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
         if (pGuiManager == 0)
-            return 0;
+            return FALSE;
         if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMainInterface != 0)
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMainInterface->RevertActionBarStates();
         if (pGuiManager->m_lModalPanels.num == 0)
         {
             SetSWGuiStatus(GUISTATUS_RESTORE_MAIN_INTERFACE, 1);
             pGuiManager->RemovePanel(m_pInGameMenu);
-            if (g_bCreateAllGUIs != 0)
+            if (g_bCreateAllGUIs != FALSE)
                 pGuiManager->RemovePanel(m_apScreenPanels[m_nLastGuiPanel]);
 
             int nOldScreen = m_nLastGuiPanel;
@@ -5378,9 +5378,9 @@ int CGuiInGame::HideSWInGameGui(int bHidePause)  // PC 0x00683F10 GOG 0x00683CF0
             UpdateCreatedInGameGUI(nOldScreen, SCREEN_NONE);
             if (m_bPaused != 0)
             {
-                if (bHidePause == 0)
+                if (bHidePause == FALSE)
                 {
-                    if (g_bInScreenshotMode == 0 && !m_pGuiManager->PanelExists(m_pPausePanel))
+                    if (g_bInScreenshotMode == FALSE && !m_pGuiManager->PanelExists(m_pPausePanel))
                     {
                         m_pGuiManager->AddPanel(m_pPausePanel, SWGUI_PANEL_MODE_OVERLAY, 1);
                         m_pGuiManager->SendPanelToBack(m_pPausePanel);
@@ -5392,26 +5392,26 @@ int CGuiInGame::HideSWInGameGui(int bHidePause)  // PC 0x00683F10 GOG 0x00683CF0
                 g_pAppManager->m_pClientExoApp->GetSWCMessage()
                     ->SendPlayerToServerInput_TogglePauseRequest();
             }
-            if (bHidePause != 0 && m_pGuiManager->PanelExists(m_pPausePanel))
+            if (bHidePause != FALSE && m_pGuiManager->PanelExists(m_pPausePanel))
                 m_pPausePanel->SetToBeRemoved(0);
 
             m_pBarkBubble->Resume();
 
             m_pGuiManager->PlayGuiSound(5);
             g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 #endif
 // PC 0x00684070 GOG 0x00683E50 Xbox 0x00057180
 void CGuiInGame::NextSWInGameGui()
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         CSWGuiManager* pGuiManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
-        if (g_bCreateAllGUIs != 0 && m_pPartySelection != 0 && pGuiManager != 0)
+        if (g_bCreateAllGUIs != FALSE && m_pPartySelection != 0 && pGuiManager != 0)
             pGuiManager->RemovePanel(m_apScreenPanels[m_nLastGuiPanel]);
 
         int nOldScreen = m_nLastGuiPanel;
@@ -5438,10 +5438,10 @@ void CGuiInGame::NextSWInGameGui()
 // PC 0x00684190 GOG 0x00683F70 Xbox 0x00057270
 void CGuiInGame::PrevSWInGameGui()
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
         CSWGuiManager* pGuiManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
-        if (g_bCreateAllGUIs != 0 && m_pPartySelection != 0 && pGuiManager != 0)
+        if (g_bCreateAllGUIs != FALSE && m_pPartySelection != 0 && pGuiManager != 0)
             pGuiManager->RemovePanel(m_apScreenPanels[m_nLastGuiPanel]);
 
         int nOldScreen = m_nLastGuiPanel;
@@ -5469,10 +5469,10 @@ void CGuiInGame::PrevSWInGameGui()
 void CGuiInGame::SwitchToSWInGameGui(int nMenu)
 {
     if (nMenu >= 0 && nMenu < IN_GAME_SCREEN_COUNT &&
-        nMenu != m_nLastGuiPanel && m_bItemCreateMenuAvailable != 0)
+        nMenu != m_nLastGuiPanel && m_bItemCreateMenuAvailable != FALSE)
     {
         CSWGuiManager* pGuiManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
-        if (g_bCreateAllGUIs != 0 && m_pPartySelection != 0 && pGuiManager != 0)
+        if (g_bCreateAllGUIs != FALSE && m_pPartySelection != 0 && pGuiManager != 0)
             pGuiManager->RemovePanel(m_apScreenPanels[m_nLastGuiPanel]);
 
         UpdateCreatedInGameGUI(m_nLastGuiPanel,
@@ -5502,8 +5502,8 @@ int CGuiInGame::IsLoopingDialogAnimation(unsigned short nAnimation)
     {
         unsigned short nRow = nAnimation - SERVER_ANIMATION_FIRST;
         C2DA* pAnimations = g_pRules->m_p2DArrays->m_pDialogAnimations;
-        int bLooping;
-        int bDialog;
+        BOOL bLooping;
+        BOOL bDialog;
         if (!pAnimations->GetINTEntry(
                 nRow, CTwoDimArrays::COL2DA_DIALOGANIMATIONS_LOOPING,
                 &bLooping))
@@ -5522,8 +5522,8 @@ int CGuiInGame::IsLoopingDialogAnimation(unsigned short nAnimation)
     else
     {
         C2DA* pAnimations = g_pRules->m_p2DArrays->m_pAnimations;
-        int bLooping;
-        int bDialog;
+        BOOL bLooping;
+        BOOL bDialog;
         if (!pAnimations->GetINTEntry(
                 nAnimation, CTwoDimArrays::COL2DA_ANIMATIONS_LOOPING,
                 &bLooping))
@@ -5542,7 +5542,7 @@ int CGuiInGame::IsLoopingDialogAnimation(unsigned short nAnimation)
     }
 }
 // PC 0x00684510 GOG 0x006842F0 Xbox 0x00057A10
-int CGuiInGame::IsFireForgetDialogAnimation(unsigned short nAnimation)
+BOOL CGuiInGame::IsFireForgetDialogAnimation(unsigned short nAnimation)
 {
     if (nAnimation >= SERVER_ANIMATION_FIRST &&
         nAnimation < g_pRules->m_p2DArrays->m_pDialogAnimations->GetNumRows() +
@@ -5550,32 +5550,32 @@ int CGuiInGame::IsFireForgetDialogAnimation(unsigned short nAnimation)
     {
         unsigned short nRow = nAnimation - SERVER_ANIMATION_FIRST;
         C2DA* pAnimations = g_pRules->m_p2DArrays->m_pDialogAnimations;
-        int bFireForget;
-        int bDialog;
+        BOOL bFireForget;
+        BOOL bDialog;
         if (!pAnimations->GetINTEntry(
                 nRow, CTwoDimArrays::COL2DA_DIALOGANIMATIONS_FIREFORGET,
                 &bFireForget))
         {
-            return 0;
+            return FALSE;
         }
         pAnimations = g_pRules->m_p2DArrays->m_pDialogAnimations;
         if (!pAnimations->GetINTEntry(
                 nRow, CTwoDimArrays::COL2DA_DIALOGANIMATIONS_DIALOG,
                 &bDialog))
         {
-            return 0;
+            return FALSE;
         }
         if (bFireForget && bDialog)
         {
-            return 1;
+            return TRUE;
         }
-        return 0;
+        return FALSE;
     }
     else
     {
         C2DA* pAnimations = g_pRules->m_p2DArrays->m_pAnimations;
-        int bFireForget;
-        int bDialog;
+        BOOL bFireForget;
+        BOOL bDialog;
 
         if (!pAnimations->GetINTEntry(
                 nAnimation, CTwoDimArrays::COL2DA_ANIMATIONS_FIREFORGET,
@@ -5591,9 +5591,9 @@ int CGuiInGame::IsFireForgetDialogAnimation(unsigned short nAnimation)
             (nAnimation >= CUTSCENE_ANIMATION_FIRST &&
              nAnimation <= CUTSCENE_ANIMATION_W_LAST))
         {
-            return 1;
+            return TRUE;
         }
-        return 0;
+        return FALSE;
     }
 }
 
@@ -5601,7 +5601,7 @@ int CGuiInGame::IsFireForgetDialogAnimation(unsigned short nAnimation)
 void CGuiInGame::CleanUpEntryNode()
 {
     m_vComputerCameraShot = Vector();
-    m_bComputerCameraShot = 0;
+    m_bComputerCameraShot = FALSE;
     m_fComputerCameraMicRange = 0;
     m_pDialogFade->ResetFade();
     if (m_pDialog == 0)
@@ -5625,7 +5625,7 @@ void CGuiInGame::CleanUpEntryNode()
 void CGuiInGame::CleanUpReplyNode()
 {
     m_vComputerCameraShot = Vector();
-    m_bComputerCameraShot = 0;
+    m_bComputerCameraShot = FALSE;
     m_fComputerCameraMicRange = 0;
     m_pDialogFade->ResetFade();
     ClearRepliesData();
@@ -5648,12 +5648,12 @@ void CGuiInGame::CleanUpReplyNode()
 }
 #ifndef _XBOX
 // PC 0x00684790 GOG 0x00684570
-int CGuiInGame::HandleDialogSound(unsigned long oidSpeaker, const CResRef& cSound)
+BOOL CGuiInGame::HandleDialogSound(unsigned long oidSpeaker, const CResRef& cSound)
 {
     CSWCObject* pObject = g_pAppManager->m_pClientExoApp->GetGameObject(
         m_oidDialogObject1);
     if (pObject == 0 || pObject->AsSWCObject() == 0)
-        return 0;
+        return FALSE;
     CSWCObject* pClientObject = pObject->AsSWCObject();
     if (cSound.IsValid() && pClientObject != 0)
     {
@@ -5684,20 +5684,20 @@ int CGuiInGame::HandleDialogSound(unsigned long oidSpeaker, const CResRef& cSoun
                            g_pExoSound->GetSoundMode());
                 }
                 pClientObject->LipSync(cSound);
-                return 0;
+                return FALSE;
             }
         }
         SetDialogLipSync(oidSpeaker, cSound);
     }
     m_oidDialogSoundObject = pClientObject->m_nId;
-    return 1;
+    return TRUE;
 }
 #endif
 
 #ifndef _XBOX
 void CGuiInGame::UpdateAreaTransitionGUI()  // PC 0x00684920 GOG 0x006846C0
 {
-    if (m_bItemCreateMenuAvailable != 0 && m_pGuiManager != 0 &&
+    if (m_bItemCreateMenuAvailable != FALSE && m_pGuiManager != 0 &&
         m_pAreaTransition != 0)
     {
         CSWCModule* pModule;
@@ -5714,7 +5714,7 @@ void CGuiInGame::UpdateAreaTransitionGUI()  // PC 0x00684920 GOG 0x006846C0
 
             if (m_oidAreaTransition == OBJECT_INVALID)
                 HideAreaTransition();
-            else if (pServerArea->m_bTransitionPending != 0)
+            else if (pServerArea->m_bTransitionPending != FALSE)
             {
                 if (m_pGuiManager->PanelExists(m_pAreaTransition))
                     m_pGuiManager->SendPanelToBack(m_pAreaTransition);
@@ -5750,12 +5750,12 @@ void CGuiInGame::UpdateAreaTransitionGUI(unsigned long oidArea,  // Xbox 0x0005C
         oidArea != OBJECT_INVALID &&
         m_bShowPauseGui == GUISTATE_MAIN_INTERFACE)
     {
-        if (pServerArea->m_bTransitionPending != 0)
+        if (pServerArea->m_bTransitionPending != FALSE)
         {
             if (m_pGuiManager->PanelExists(m_pAreaTransition))
                 m_pGuiManager->SendPanelToBack(m_pAreaTransition);
         }
-        else if (m_bItemCreateMenuAvailable != 0 && m_pGuiManager != 0 &&
+        else if (m_bItemCreateMenuAvailable != FALSE && m_pGuiManager != 0 &&
                  m_pAreaTransition != 0)
         {
             m_pAreaTransition->SetTransitionObject(oidArea, vPosition);
@@ -5789,13 +5789,13 @@ void CGuiInGame::SetGlobalDialogState(int nState)
 #endif
     if (nState == 0)
     {
-        m_bAnimatedCut = 0;
+        m_bAnimatedCut = FALSE;
         g_pAppManager->m_pServerExoApp->SetIgnoreConversationStartRange(0);
         g_pAppManager->m_pClientExoApp->GetInGameGui()->SetGlobalUnpauseableState(0);
 #ifndef _XBOX
         if (m_bHoldWorldFadeInForDialog)
         {
-            m_bHoldWorldFadeInForDialog = 0;
+            m_bHoldWorldFadeInForDialog = FALSE;
             StartGlobalFade(1, 0.0f, 1.0f, Vector());
         }
         g_pAppManager->m_pClientExoApp->m_pcExoAppInternal->ShowMouse(16);
@@ -5803,9 +5803,9 @@ void CGuiInGame::SetGlobalDialogState(int nState)
     }
 }
 // PC 0x00684B50 GOG 0x006848F0 Xbox 0x00059620
-void CGuiInGame::SetLockObjectOrientationInDialog(unsigned long oidObject, int bLock)
+void CGuiInGame::SetLockObjectOrientationInDialog(unsigned long oidObject, BOOL bLock)
 {
-    if (bLock == 1)
+    if (bLock == TRUE)
     {
         CSWCObject* pObject = g_pAppManager->m_pClientExoApp->GetGameObject(oidObject);
         if (pObject == 0 || pObject->AsSWCObject() == 0)
@@ -5849,7 +5849,7 @@ void CGuiInGame::SetLockObjectOrientationInDialog(unsigned long oidObject, int b
     }
 }
 // PC 0x00684C40 GOG 0x006849E0 Xbox 0x00059710
-int CGuiInGame::GetCanOrientInDialog(unsigned long oidObject)
+BOOL CGuiInGame::GetCanOrientInDialog(unsigned long oidObject)
 {
     if (oidObject != OBJECT_INVALID)
     {
@@ -5863,18 +5863,18 @@ int CGuiInGame::GetCanOrientInDialog(unsigned long oidObject)
         {
             if (*(unsigned long*)pObjectID == oidObject)
             {
-                return 0;
+                return FALSE;
             }
             pObjectID = m_lDialogNoOrientList.m_pInternal->GetNext(pPosition);
         }
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00684CA0 GOG 0x00684A40 Xbox 0x00059770
-void CGuiInGame::SetLockHeadFollowInDialog(unsigned long oidObject, int bLock)
+void CGuiInGame::SetLockHeadFollowInDialog(unsigned long oidObject, BOOL bLock)
 {
-    if (bLock == 1)
+    if (bLock == TRUE)
     {
         CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
         CSWCObject* pObject = pClientApp->GetGameObject(oidObject);
@@ -5923,7 +5923,7 @@ void CGuiInGame::SetLockHeadFollowInDialog(unsigned long oidObject, int bLock)
     }
 }
 // PC 0x00684DB0 GOG 0x00684B50 Xbox 0x00059880
-int CGuiInGame::GetCanHeadFollowInDialog(unsigned long oidObject)
+BOOL CGuiInGame::GetCanHeadFollowInDialog(unsigned long oidObject)
 {
     if (oidObject != OBJECT_INVALID)
     {
@@ -5937,33 +5937,33 @@ int CGuiInGame::GetCanHeadFollowInDialog(unsigned long oidObject)
         {
             if (*(unsigned long*)pObjectID == oidObject)
             {
-                return 0;
+                return FALSE;
             }
             pObjectID = m_lDialogNoHeadFollowList.m_pInternal->GetNext(pPosition);
         }
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00684E10 GOG 0x00684BB0 Xbox 0x000598E0
-int CGuiInGame::TutorialReasonWillShowWindow(unsigned char nReason)
+BOOL CGuiInGame::TutorialReasonWillShowWindow(unsigned char nReason)
 {
     if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bTutorialPopups)
     {
         if (GetTutorialWindowHasBeenShown(nReason))
         {
-            return 0;
+            return FALSE;
         }
         if (m_nGlobalDialogState == 0 &&
             m_pTutorialBox->TutorialReasonIsValid(nReason))
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00684E90 GOG 0x00684C30 Xbox 0x00059D90
-int CGuiInGame::IsOnDialogNonDependantList(const CExoString& sName)
+BOOL CGuiInGame::IsOnDialogNonDependantList(const CExoString& sName)
 {
     if (!sName.CompareNoCase(""))
     {
@@ -5973,12 +5973,12 @@ int CGuiInGame::IsOnDialogNonDependantList(const CExoString& sName)
         {
             if (sName.CompareNoCase(pName->CStr()))
             {
-                return 1;
+                return TRUE;
             }
             pName = (CExoString*)m_lDialogNonDependantList.m_pInternal->GetNext(pPosition);
         }
     }
-    return 0;
+    return FALSE;
 }
 #ifndef _XBOX
 // Dead code: not in the PC executable
@@ -6028,9 +6028,9 @@ void CGuiInGame::AppendToDialogBuffer(const CExoString& sMessage,
     }
 }
 // PC 0x00685D50 GOG 0x00685AC0 Xbox 0x000553C0
-int CGuiInGame::Initialize()
+BOOL CGuiInGame::Initialize()
 {
-    if (m_bItemCreateMenuAvailable == 0)
+    if (m_bItemCreateMenuAvailable == FALSE)
     {
         if (m_pGuiManager == 0)
         {
@@ -6050,7 +6050,7 @@ int CGuiInGame::Initialize()
         m_pBarkBubble = new CSWGuiBarkBubble(m_pGuiManager);
         m_pContainer = new CSWGuiContainer(m_pGuiManager);
         m_pCameraDialog = new CSWGuiDialogCinematic(m_pGuiManager);
-        if (g_bCreateAllGUIs != 0)
+        if (g_bCreateAllGUIs != FALSE)
         {
             m_pComputerDialog = new CSWGuiDialogComputer(m_pGuiManager);
         }
@@ -6079,13 +6079,13 @@ int CGuiInGame::Initialize()
         m_pPausePanel = new CSWGuiInGamePause(m_pGuiManager);
         m_pSoloModeQuery = new CSWGuiInGameSoloModeQuery(m_pGuiManager);
         m_pAreaTransition = new CSWGuiInGameAreaTransition(m_pGuiManager);
-        if (m_bFadeUntilScript != 0)
+        if (m_bFadeUntilScript != FALSE)
         {
             m_pGuiManager->AddPanel(m_pGlobalFade, SWGUI_PANEL_MODE_OVERLAY, 1);
             m_pGlobalFade->SetVisible(1);
             m_pGlobalFade->SetFade(0, 0.0f, 0.1f, Vector());
         }
-        if (g_bCreateAllGUIs != 0)
+        if (g_bCreateAllGUIs != FALSE)
         {
             m_pMessagesPanel = new CSWGuiInGameMessages(m_pGuiManager);
             m_pStorePanel = new CSWGuiStore(m_pGuiManager);
@@ -6098,7 +6098,7 @@ int CGuiInGame::Initialize()
             (pClient->GetLoadStep(1) + pClient->GetLoadStep(3) * 0.6f)), 1);
         UpdateScreen(1.0f / 30.0f, 0, 0);
 
-        if (g_bCreateAllGUIs != 0)
+        if (g_bCreateAllGUIs != FALSE)
         {
             m_apScreenPanels[SCREEN_CHARACTER] = new CSWGuiInGameCharacter(m_pGuiManager);
         }
@@ -6114,7 +6114,7 @@ int CGuiInGame::Initialize()
             (pClient->GetLoadStep(0) + pClient->GetLoadStep(3) * 0.8f)), 1);
         UpdateScreen(1.0f / 30.0f, 0, 0);
 
-        if (g_bCreateAllGUIs != 0)
+        if (g_bCreateAllGUIs != FALSE)
         {
             m_apScreenPanels[SCREEN_MAP] = new CSWGuiInGameMap(m_pGuiManager);
             m_apScreenPanels[SCREEN_ABILITIES] = new CSWGuiInGameAbilities(m_pGuiManager);
@@ -6130,14 +6130,14 @@ int CGuiInGame::Initialize()
             (float)g_pAppManager->GetClientExoApp()->GetLoadStep(0)), 1);
         UpdateScreen(1.0f / 30.0f, 0, 0);
         m_pDialog = m_pCameraDialog;
-        m_bItemCreateMenuAvailable = 1;
+        m_bItemCreateMenuAvailable = TRUE;
     }
     return m_bItemCreateMenuAvailable;
 }
 // PC 0x00686840 GOG 0x006865B0 Xbox 0x0005A820
 int CGuiInGame::InitializeDialogAnimationData(unsigned long nAnimations)
 {
-    int bResult = 0;
+    int bResult = FALSE;
 
     if (GUIINGAME_DEBUG)
     {
@@ -6153,13 +6153,13 @@ int CGuiInGame::InitializeDialogAnimationData(unsigned long nAnimations)
         m_pDialogAnimationFlags = new unsigned short[m_nDialogAnimations];
         if (m_pDialogAnimations != 0 && m_pDialogAnimationFlags != 0)
         {
-            bResult = 1;
+            bResult = TRUE;
         }
         else
         {
             delete m_pDialogAnimations;
             delete m_pDialogAnimationFlags;
-            bResult = 0;
+            bResult = FALSE;
         }
     }
     return bResult;
@@ -6215,7 +6215,7 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
                 pSecond->AsSWCCreature() != 0 &&
                 pSecond->AsSWCCreature()->m_fWalkSpeed > 0.0f)
             {
-                int bHeadFollow = 1;
+                BOOL bHeadFollow = TRUE;
                 if (GetCanHeadFollowInDialog(pSecond->GetId()))
                 {
                     Vector vTarget = normalize(pFirst->m_vPosition - pSecond->m_vPosition);
@@ -6238,7 +6238,7 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
                     }
                 }
                 else
-                    bHeadFollow = 0;
+                    bHeadFollow = FALSE;
 
                 pSecond->AsSWCCreature()->SetLockOrientationToObject(OBJECT_INVALID, 0);
                 unsigned long oidServer = g_pAppManager->GetServerExoApp()->
@@ -6267,7 +6267,7 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
                 pFirst->AsSWCCreature() != 0 &&
                 pFirst->AsSWCCreature()->m_fWalkSpeed > 0.0f)
             {
-                int bHeadFollow = 1;
+                BOOL bHeadFollow = TRUE;
                 if (GetCanHeadFollowInDialog(pFirst->GetId()))
                 {
                     Vector vTarget = normalize(pSecond->m_vPosition - pFirst->m_vPosition);
@@ -6290,7 +6290,7 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
                     }
                 }
                 else
-                    bHeadFollow = 0;
+                    bHeadFollow = FALSE;
 
                 pFirst->AsSWCCreature()->SetLockOrientationToObject(OBJECT_INVALID, 0);
                 unsigned long oidServer = g_pAppManager->GetServerExoApp()->
@@ -6370,19 +6370,19 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
                 if (nVideoEffect != CAMERA_VIDEO_EFFECT_DEFAULT &&
                     nVideoEffect != CAMERA_VIDEO_EFFECT_UNCHANGED)
                     g_pAppManager->GetClientExoApp()->EnableVideoEffect(nVideoEffect);
-                else if (m_bVideoEffectEnabled == 0)
+                else if (m_bVideoEffectEnabled == FALSE)
                     g_pAppManager->GetClientExoApp()->DisableVideoEffect();
             }
         }
         else if (pCamera != 0)
         {
-            int bFound = 0;
+            BOOL bFound = FALSE;
             int nIndex;
             for (nIndex = 0; nIndex < m_nPlaceableCameras; nIndex++)
             {
                 if (m_aPlaceableCameras[nIndex].m_nPlaceableID == nCamera)
                 {
-                    bFound = 1;
+                    bFound = TRUE;
                     break;
                 }
             }
@@ -6403,30 +6403,30 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
             }
             pCamera->SetShot(CSWBehaviorCameraDialog::FIXED_CAMERA_SHOT,
                 vPosition, qOrientation, fFieldOfView);
-            m_bComputerCameraShot = 1;
+            m_bComputerCameraShot = TRUE;
             m_vComputerCameraShot = vPosition;
             m_fComputerCameraMicRange = fMicRange;
             if (nVideoEffect != CAMERA_VIDEO_EFFECT_DEFAULT &&
                 nVideoEffect != CAMERA_VIDEO_EFFECT_UNCHANGED)
                 g_pAppManager->GetClientExoApp()->EnableVideoEffect(nVideoEffect);
-            else if (m_bVideoEffectEnabled == 0)
+            else if (m_bVideoEffectEnabled == FALSE)
                 g_pAppManager->GetClientExoApp()->DisableVideoEffect();
         }
     }
     m_oidComputerCameraTarget = oidTarget;
-    m_bDialogSoundQueried = 0;
+    m_bDialogSoundQueried = FALSE;
 }
 // PC 0x006878E0 GOG 0x00687650 Xbox 0x0005D270
 int CGuiInGame::CloseDialog()
 {
-    if (m_bItemCreateMenuAvailable != 0)
+    if (m_bItemCreateMenuAvailable != FALSE)
     {
 #ifdef _XBOX
         ClearDialogReplyText();
 #endif
         g_pAppManager->GetClientExoApp()->DisableVideoEffect();
         ClearDialogNonDependantList();
-        m_bUsePartyCharacterForDialog = 0;
+        m_bUsePartyCharacterForDialog = FALSE;
         if (m_oidPostDialogCharacterSwitch != OBJECT_INVALID)
         {
             if (m_pGuiManager->PanelExists(m_apScreenPanels[IN_GAME_SCREEN_PARTY_SELECTION]) == 0)
@@ -6465,11 +6465,11 @@ int CGuiInGame::CloseDialog()
         m_oidDialogObject2 = OBJECT_INVALID;
         ResetDialogAnimations();
         ResetTalkAnimations();
-        m_bDialogEntryShown = 0;
+        m_bDialogEntryShown = FALSE;
         SetGlobalDialogState(0);
         if (m_pDialog == m_pComputerDialog)
         {
-            if (g_bCreateAllGUIs == 0)
+            if (g_bCreateAllGUIs == FALSE)
             {
                 CSWGuiDialog* pDialog = m_pDialog;
                 pDialog->m_bDeferredRemoval = 1;
@@ -6485,23 +6485,23 @@ int CGuiInGame::CloseDialog()
         else
             m_pGuiManager->RemovePanel(m_pDialog);
         m_pGuiManager->RemovePanel(m_pComputerScreen);
-        m_bDialogScrollFinished = 0;
+        m_bDialogScrollFinished = FALSE;
         if (m_pDialog == m_pCameraDialog)
         {
-            if (bDisableLetterbox == 0)
+            if (bDisableLetterbox == FALSE)
             {
                 m_pGuiManager->RemovePanel(m_pDialogTop);
                 m_pGuiManager->RemovePanel(m_pDialogLetterbox);
                 m_pGuiManager->RemovePanel(m_pDialogFade);
             }
             CSWGuiDialogLetterbox* pLetterbox = m_pDialogTop;
-            pLetterbox->m_bDone = 0;
+            pLetterbox->m_bDone = FALSE;
             pLetterbox->ResetFade();
             pLetterbox = m_pDialogLetterbox;
-            pLetterbox->m_bDone = 0;
+            pLetterbox->m_bDone = FALSE;
             pLetterbox->ResetFade();
             pLetterbox = m_pDialogFade;
-            pLetterbox->m_bDone = 0;
+            pLetterbox->m_bDone = FALSE;
             pLetterbox->ResetFade();
         }
         m_pDialog->EndDialog();
@@ -6525,15 +6525,15 @@ int CGuiInGame::CloseDialog()
 #ifdef _XBOX
         g_pExoInput->CoolDownEvent(GUIEVENT_ACTIVATE, 1000);
 #endif
-        if (m_bPendingDialogBark != 0)
+        if (m_bPendingDialogBark != FALSE)
         {
             CResRef cSound;
-            if (m_bItemCreateMenuAvailable != 0)
+            if (m_bItemCreateMenuAvailable != FALSE)
             {
                 m_pBarkBubble->SetBark(OBJECT_INVALID, m_sPendingDialogBark, cSound, 0);
                 m_pGuiManager->AddPanel(m_pBarkBubble, SWGUI_PANEL_MODE_OVERLAY, 1);
             }
-            m_bPendingDialogBark = 0;
+            m_bPendingDialogBark = FALSE;
             m_sPendingDialogBark = "";
         }
 #ifndef _XBOX
@@ -6577,27 +6577,27 @@ void CGuiInGame::SetDialogAnimations()
         }
     }
 
-    int bPreviousSpeaker = 0;
-    int bPreviousListener = 0;
+    BOOL bPreviousSpeaker = FALSE;
+    BOOL bPreviousListener = FALSE;
     for (i = 0; i < m_nLastDialogAnimations; ++i)
     {
         unsigned long oidObject = m_pLastDialogAnimations[i];
         CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidObject);
         if (pObject == 0)
             continue;
-        int bFound = 0;
+        BOOL bFound = FALSE;
         for (int j = 0; j < m_nDialogAnimations; ++j)
         {
             if (oidObject == m_pDialogAnimations[j])
             {
-                bFound = 1;
+                bFound = TRUE;
                 break;
             }
         }
         if (oidObject == m_oidPreviousDialogObject2)
-            bPreviousListener = 1;
+            bPreviousListener = TRUE;
         if (oidObject == m_oidPreviousDialogObject1)
-            bPreviousSpeaker = 1;
+            bPreviousSpeaker = TRUE;
         if (!bFound)
         {
             if (pObject->AsSWCCreature() != 0)
@@ -6606,7 +6606,7 @@ void CGuiInGame::SetDialogAnimations()
                 unsigned long oidCreature = pCreature->m_nId;
                 if (CanPlayDialogAnimations(oidCreature) && pCreature != 0)
                 {
-                    pCreature->m_bPlayedOutOfPlace = 0;
+                    pCreature->m_bPlayedOutOfPlace = FALSE;
                     if (pCreature->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
                         pCreature->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
                     pCreature->m_pAnimBase->SetInCutscene(0);
@@ -6618,7 +6618,7 @@ void CGuiInGame::SetDialogAnimations()
                 CSWSPlaceable* pServerPlaceable = pPlaceable->GetServerPlaceable();
                 if (pPlaceable != 0)
                 {
-                    pPlaceable->m_bPlayedOutOfPlace = 0;
+                    pPlaceable->m_bPlayedOutOfPlace = FALSE;
                     pPlaceable->SetAnimation(pServerPlaceable->m_nAnimation, 0, 0);
                     pPlaceable->m_pAnimBase->SetInCutscene(0);
                 }
@@ -6685,8 +6685,8 @@ void CGuiInGame::SetDialogAnimations()
         }
     }
 
-    int bSpeaker = 0;
-    int bListener = 0;
+    BOOL bSpeaker = FALSE;
+    BOOL bListener = FALSE;
     for (i = 0; i < m_nDialogAnimations; ++i)
     {
         unsigned long oidObject = m_pDialogAnimations[i];
@@ -6694,21 +6694,21 @@ void CGuiInGame::SetDialogAnimations()
         CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidObject);
         if (pObject == 0)
             continue;
-        int bFound = 0;
+        BOOL bFound = FALSE;
         unsigned short nPreviousAnimation;
         for (int j = 0; j < m_nLastDialogAnimations; ++j)
         {
             if (oidObject == m_pLastDialogAnimations[j])
             {
-                bFound = 1;
+                bFound = TRUE;
                 nPreviousAnimation = m_pLastDialogAnimationFlags[j];
                 break;
             }
         }
         if (oidObject == m_oidDialogObject2)
-            bSpeaker = 1;
+            bSpeaker = TRUE;
         if (oidObject == m_oidDialogObject1)
-            bListener = 1;
+            bListener = TRUE;
         if (!bFound || nAnimation != nPreviousAnimation)
         {
             if (pObject->AsSWCCreature() != 0)
@@ -6720,7 +6720,7 @@ void CGuiInGame::SetDialogAnimations()
                     {
                         if (IsLoopingDialogAnimation(nAnimation))
                         {
-                            pCreature->m_bPlayedOutOfPlace = 0;
+                            pCreature->m_bPlayedOutOfPlace = FALSE;
                             pCreature->m_pAnimBase->SetInCutscene(1);
                             pCreature->LookAt(OBJECT_INVALID, 0.0f);
                             if (pCreature->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
@@ -6733,7 +6733,7 @@ void CGuiInGame::SetDialogAnimations()
                         }
                         if (IsFireForgetDialogAnimation(nAnimation))
                         {
-                            pCreature->m_bPlayedOutOfPlace = 0;
+                            pCreature->m_bPlayedOutOfPlace = FALSE;
                             pCreature->m_pAnimBase->SetInCutscene(1);
                             pCreature->LookAt(OBJECT_INVALID, 0.0f);
                             if (pCreature->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
@@ -6764,7 +6764,7 @@ void CGuiInGame::SetDialogAnimations()
                 {
                     if (IsLoopingDialogAnimation(nAnimation))
                     {
-                        pPlaceable->m_bPlayedOutOfPlace = 0;
+                        pPlaceable->m_bPlayedOutOfPlace = FALSE;
                         pPlaceable->m_pAnimBase->SetInCutscene(1);
                         if (pPlaceable->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
                             pPlaceable->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 0);
@@ -6772,7 +6772,7 @@ void CGuiInGame::SetDialogAnimations()
                     }
                     if (IsFireForgetDialogAnimation(nAnimation))
                     {
-                        pPlaceable->m_bPlayedOutOfPlace = 0;
+                        pPlaceable->m_bPlayedOutOfPlace = FALSE;
                         pPlaceable->m_pAnimBase->SetInCutscene(1);
                         if (pPlaceable->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
                             pPlaceable->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 0);
@@ -6849,7 +6849,7 @@ void CGuiInGame::SetDialogAnimations()
     }
 }
 // PC 0x006884E0 GOG 0x00688250 Xbox 0x0005C560
-int CGuiInGame::HandleDialogEntry(
+BOOL CGuiInGame::HandleDialogEntry(
     unsigned long nPlayerId, unsigned long oidTarget,
     unsigned long oidSpeaker, unsigned long oidListener,
     unsigned long oidCamera, unsigned char nGender,
@@ -6859,12 +6859,12 @@ int CGuiInGame::HandleDialogEntry(
     float fTargetHeight, unsigned long oidCameraTarget,
     unsigned short nCameraAnimation, float fFieldOfView, int nVideoEffect,
     unsigned char nFadeType, const Vector& vFadeColor,
-    float fFadeDelay, float fFadeLength, int bSoundActive)
+    float fFadeDelay, float fFadeLength, BOOL bSoundActive)
 {
     CGuiInGame* pGui = g_pAppManager->GetClientExoApp()->GetInGameGui();
     if (pGui->GetHoldWorldFadeInForDialog() != 0)
     {
-        pGui->m_bHoldWorldFadeInForDialog = 0;
+        pGui->m_bHoldWorldFadeInForDialog = FALSE;
         pGui->StartGlobalFade(1, 0.0f, 1.0f, Vector());
     }
 
@@ -6891,7 +6891,7 @@ int CGuiInGame::HandleDialogEntry(
     {
         if (g_bDisableSound)
             m_nDialogScrollWait = 1;
-        else if (m_bAnimatedCut == 0)
+        else if (m_bAnimatedCut == FALSE)
         {
             if (m_pDialog != NULL && m_pDialog == m_pCameraDialog)
                 m_nDialogScrollWait = bSoundActive;
@@ -6940,9 +6940,9 @@ int CGuiInGame::HandleDialogEntry(
 
     if (nFadeType != DIALOG_FADE_NONE)
     {
-        int bFadeIn = 1;
+        BOOL bFadeIn = TRUE;
         if (nFadeType == DIALOG_FADE_OUT_ALTERNATE || nFadeType == DIALOG_FADE_OUT)
-            bFadeIn = 0;
+            bFadeIn = FALSE;
         if (m_pDialogFade != NULL)
             m_pDialogFade->SetFade(bFadeIn, fFadeDelay, fFadeLength, vFadeColor);
     }
@@ -6963,7 +6963,7 @@ int CGuiInGame::HandleDialogEntry(
             g_pAppManager->m_pClientExoApp->GetModule()->GetCamera()->
                 GetBehavior(AUR_BEHAVIOR_CAMERA_DIALOG))->ApplyCameraShot();
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x006888C0 GOG 0x00688630 Xbox 0x0005CBA0
 void CGuiInGame::AddToDialogNonDependantList(const CExoString& sName)
@@ -6981,7 +6981,7 @@ void CGuiInGame::AddToDialogNonDependantList(const CExoString& sName)
     }
 }
 // PC 0x00688960 GOG 0x006886D0 Xbox 0x000E65B0
-int CGuiInGame::UnpackQuickSaveGame(unsigned long nSaveGame,
+BOOL CGuiInGame::UnpackQuickSaveGame(unsigned long nSaveGame,
                                   const CExoString& sSaveName)
 {
     if (CopyQuickSaveGameToFutureGame(nSaveGame, sSaveName))
@@ -6994,7 +6994,7 @@ int CGuiInGame::UnpackQuickSaveGame(unsigned long nSaveGame,
         sFuturePath = sFuturePath.Left(sFuturePath.GetLength() - 1);
         sCurrentPath = sCurrentPath.Left(sCurrentPath.GetLength() - 1);
         rename(sFuturePath.CStr(), sCurrentPath.CStr());
-        return 1;
+        return TRUE;
     }
     else
     {
@@ -7014,13 +7014,13 @@ int CGuiInGame::UnpackQuickSaveGame(unsigned long nSaveGame,
         CExoFile cFile(sSavePath + "\\" + "CORRUPT", 0, "wb+");
         cFile.Write("CORRUPT");
         cFile.Flush();
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x00688CF0 GOG 0x00688A60 Xbox 0x0005D6A0
-void CGuiInGame::HandleDialogSelection(int nReply, int bSelected)
+void CGuiInGame::HandleDialogSelection(int nReply, BOOL bSelected)
 {
-    m_bDialogReplySelected = 0;
+    m_bDialogReplySelected = FALSE;
     if (nReply != DIALOG_SELECTION_CLOSE)
     {
         int nReplyIndex;
@@ -7028,7 +7028,7 @@ void CGuiInGame::HandleDialogSelection(int nReply, int bSelected)
             nReplyIndex = m_pDialog->GetReplyIndex(nReply);
         else
             nReplyIndex = DIALOG_REPLY_INDEX_NONE;
-        int bEscape = nReply == DIALOG_REPLY_ESCAPE;
+        BOOL bEscape = nReply == DIALOG_REPLY_ESCAPE;
         CSWCMessage cMessage;
         unsigned long oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
         CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayer);
@@ -7048,9 +7048,9 @@ void CGuiInGame::HandleDialogSelection(int nReply, int bSelected)
         unsigned char nFade = m_pnReplyFadeType[nReply];
         if (nFade != DIALOG_FADE_NONE)
         {
-            int bFadeIn = 1;
+            BOOL bFadeIn = TRUE;
             if (nFade == DIALOG_FADE_OUT_ALTERNATE || nFade == DIALOG_FADE_OUT)
-                bFadeIn = 0;
+                bFadeIn = FALSE;
             const Vector& vColor = m_pvReplyFadeColor[nReply];
             float fLength = m_pfReplyFadeLength[nReply];
             float fDelay = m_pfReplyFadeDelay[nReply];
@@ -7078,10 +7078,10 @@ void CGuiInGame::HandleDialogSelection(int nReply, int bSelected)
             SetDialogAnimations();
             if (m_pDialog != 0 && m_pDialog == m_pCameraDialog)
             {
-                int bAnimated = SetAnimatedCamera(m_pnReplyCameraAnimation[nReply], m_pfReplyFieldOfView[nReply]);
-                if (bAnimated == 0)
+                BOOL bAnimated = SetAnimatedCamera(m_pnReplyCameraAnimation[nReply], m_pfReplyFieldOfView[nReply]);
+                if (bAnimated == FALSE)
                 {
-                    if (m_bShotCameraInitialized == 0)
+                    if (m_bShotCameraInitialized == FALSE)
                         InitializeShotCamera();
                     UpdateShotCamera(m_pnReplyCameraAngle[nReply], m_pnReplyCameraId[nReply],
                                      m_pfReplyCameraHeight[nReply], m_pfReplyTargetHeight[nReply],
@@ -7090,7 +7090,7 @@ void CGuiInGame::HandleDialogSelection(int nReply, int bSelected)
             }
             else if (m_pnReplyCameraAngle[nReply] == DIALOG_SHOT_COMPUTER)
             {
-                if (m_bShotCameraInitialized == 0)
+                if (m_bShotCameraInitialized == FALSE)
                     InitializeShotCamera();
                 SetComputerCameraShot(m_pnReplyCameraId[nReply], m_pnReplyWaitFlags[nReply],
                                       m_pnReplyVideoEffect[nReply]);
@@ -7118,16 +7118,16 @@ void CGuiInGame::UpdateDialog()
 {
     if (m_nGlobalDialogState == 0)
         return;
-    if (m_bDeferredFOVCall == 1)
+    if (m_bDeferredFOVCall == TRUE)
     {
         CAurCamera* pCamera = g_pAppManager->GetClientExoApp()->GetModule()->GetCamera();
         if (pCamera != 0)
         {
             pCamera->SetViewAngle(m_fDeferredFieldOfView);
-            m_bDeferredFOVCall = 0;
+            m_bDeferredFOVCall = FALSE;
         }
     }
-    if (m_bDialogReplySelected == 0)
+    if (m_bDialogReplySelected == FALSE)
         return;
     unsigned long oidTarget = m_oidDialogObject1;
     int nReply = m_nDialogReply;
@@ -7157,13 +7157,13 @@ void CGuiInGame::UpdateDialog()
             nReplyIndex = m_pDialog->GetReplyIndex(m_nDialogReply);
         else
             nReplyIndex = -1;
-        int bEscape = m_nDialogReply == DIALOG_REPLY_ESCAPE;
+        BOOL bEscape = m_nDialogReply == DIALOG_REPLY_ESCAPE;
         unsigned long oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
         CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayer);
         unsigned long oidDialogOwner = m_pDialog->m_nOwner;
         unsigned long oidOwner = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidDialogOwner);
         CGameObject* pServerObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidOwner);
-        if (m_bAnimatedCut == 0)
+        if (m_bAnimatedCut == FALSE)
         {
             int nAnimations = m_pnReplyAnimations[nReply];
             InitializeDialogAnimationData(nAnimations);
@@ -7179,7 +7179,7 @@ void CGuiInGame::UpdateDialog()
             pServerObject->AsSWSObject()->ReplyDialog(nPlayerId,
                 nReplyIndex, bEscape, nReplyContext, 1);
         }
-        m_bDialogReplySelected = 0;
+        m_bDialogReplySelected = FALSE;
     }
     else
         HandleDialogSelection(m_nDialogReply, m_nDialogReplyCount);
@@ -7320,7 +7320,7 @@ void CGuiInGame::ShowDialogReplies(unsigned long nStartIndex,
             m_nDialogReply = 0;
             m_nDialogReplyCount = nReplyCount;
             m_nDialogReplySelection = 0;
-            m_bDialogReplySelected = 1;
+            m_bDialogReplySelected = TRUE;
             UpdateDialog();
             m_pDialog->SetActiveControl(0, 0);
             return;
@@ -7329,10 +7329,10 @@ void CGuiInGame::ShowDialogReplies(unsigned long nStartIndex,
                               nStartIndex, 1);
         m_pDialog->m_nReplyContext = nReplyContext;
         UnlockDialogParticipantOrientations();
-        int bPlayerInParty = 0;
+        BOOL bPlayerInParty = FALSE;
         CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(oidPlayer);
         if (pPlayer != 0 && pPlayer->m_bInParty)
-            bPlayerInParty = 1;
+            bPlayerInParty = TRUE;
         m_oidPreviousDialogObject2 = m_oidDialogObject2;
         m_oidDialogObject2 = m_oidDialogObject1;
         CSWCCreature* pCharacter = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
@@ -7363,7 +7363,7 @@ void CGuiInGame::ShowDialogReplies(unsigned long nStartIndex,
     }
 }
 // PC 0x00689AC0 GOG 0x00689830 Xbox 0x0005DE90
-int CGuiInGame::HandleDialogReplies(
+BOOL CGuiInGame::HandleDialogReplies(
     unsigned long oidPlayer, unsigned long oidSpeaker,
     unsigned char nComputerType, CExoString* psText,
     unsigned long* pnReplyIndex, unsigned long* poidListener,
@@ -7374,7 +7374,7 @@ int CGuiInGame::HandleDialogReplies(
     unsigned long nEntries, unsigned long nReplies,
     unsigned long nReplyContext, unsigned long* pnAnimations,
     unsigned long** ppnAnimationIDs, unsigned short** ppnAnimationFlags,
-    int bEndOfDialog)
+    BOOL bEndOfDialog)
 {
     unsigned long nTotalReplies = nEntries + nReplies;
     if (nTotalReplies > 0)
@@ -7410,7 +7410,7 @@ int CGuiInGame::HandleDialogReplies(
     }
     CleanUpEntryNode();
     ShowDialogReplies(nReplies, nReplyContext);
-    return 1;
+    return TRUE;
 }
 
 // PC 0x00684F40 GOG 0x00684CE0

@@ -116,40 +116,40 @@ static char* CMessageServerAdmin_Control_ChangeSAPassword = "SAPass";
 static char* CMessageServerAdmin_Control_ChangeGMPassword = "GMPass";
 static char* CMessageServerAdmin_Control_Say = "Say";
 // PC 0x005A9960 GOG 0x005A99D0 Xbox 0x0028C8B0
-int CSWSMessage::ParseGetString(unsigned char* pString, unsigned long nLength,
-                                CExoString& sString, unsigned long nMaxLength)
+BOOL CSWSMessage::ParseGetString(unsigned char* pString, unsigned long nLength,
+                                 CExoString& sString, unsigned long nMaxLength)
 {
     if (*pString == ' ' &&
         (nMaxLength == 0 || (nLength > 1 && nLength - 1 <= nMaxLength)))
     {
         sString = CExoString((char*)&pString[1], nLength - 1);
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::ParseGetBool(unsigned char* pString, unsigned long nLength,
-                              int& bValue)
+BOOL CSWSMessage::ParseGetBool(unsigned char* pString, unsigned long nLength,
+                               int& bValue)
 {
     if (*pString == ' ' && nLength != 1)
     {
         if (pString[1] == '0')
         {
             bValue = 0;
-            return 1;
+            return TRUE;
         }
         if (pString[1] == '1')
         {
             bValue = 1;
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x005A9A00 GOG 0x005A9A70 Xbox 0x0028C910
-int CSWSMessage::ParseToken(const char* szToken, unsigned char** ppString,
-                            unsigned long& nLength, int bPeriod)
+BOOL CSWSMessage::ParseToken(const char* szToken, unsigned char** ppString,
+                             unsigned long& nLength, BOOL bPeriod)
 {
     size_t nTokenLength;
     size_t nTokenSize;
@@ -160,23 +160,23 @@ int CSWSMessage::ParseToken(const char* szToken, unsigned char** ppString,
     if (nTokenLength <= nLength &&
         strncmp((const char*)*ppString, szToken, nTokenLength) == 0)
     {
-        if (bPeriod != 0)
+        if (bPeriod != FALSE)
         {
             if ((*ppString)[nTokenSize] == '.')
             {
                 *ppString = &(*ppString)[nTokenSize + 1];
                 nLength += -1 - nTokenSize;
-                return 1;
+                return TRUE;
             }
         }
         else
         {
             *ppString += nTokenSize;
             nLength -= nTokenSize;
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x005A9A80 GOG 0x005A9AF0 Xbox 0x0028C990
 static int GetTokenPair(unsigned char* pString, unsigned long nLength,
@@ -259,22 +259,22 @@ static int GetTokenPair(unsigned char* pString, unsigned long nLength,
     return 0;
 }
 // PC 0x005A9C50 GOG 0x005A9CC0 Xbox 0x0028CAF0
-int CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
-                                                  unsigned char* pMessage,
-                                                  unsigned long nMessageLength)
+BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
+                                                   unsigned char* pMessage,
+                                                   unsigned long nMessageLength)
 {
     CExoString sParameter;
 
     if (pMessage[0] != 's')
     {
-        return 0;
+        return FALSE;
     }
     if (g_pAppManager->GetServerExoApp()
             ->GetNetLayer()
             ->GetPlayerInfo(nPlayerId)
-            ->m_bAuthorized == 0)
+            ->m_bAuthorized == FALSE)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned char* pString = pMessage + 1;
@@ -296,30 +296,30 @@ int CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
         {
             if (nLength != 0)
             {
-                return 0;
+                return FALSE;
             }
             SendServerToServerAdminServerStatus(nPlayerId);
-            return 1;
+            return TRUE;
         }
         else if (ParseToken(CMessageServerAdmin_ServerStatus_GetModuleList,
                             &pString, nLength, 0))
         {
             if (nLength != 0)
             {
-                return 0;
+                return FALSE;
             }
             SendServerToServerAdminModuleList(nPlayerId);
-            return 1;
+            return TRUE;
         }
         else if (ParseToken(CMessageServerAdmin_ServerStatus_GetPlayerList,
                             &pString, nLength, 0))
         {
             if (nLength != 0)
             {
-                return 0;
+                return FALSE;
             }
             SendServerToServerAdminPlayerList(nPlayerId);
-            return 1;
+            return TRUE;
         }
     }
 
@@ -329,7 +329,7 @@ int CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
         {
             if (nLength == 0)
             {
-                return 0;
+                return FALSE;
             }
             CExoString sModule;
             if (ParseGetString(pString, nLength, sModule, 256))
@@ -339,28 +339,28 @@ int CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
                                  ->GetClientObjectByPlayerId(nPlayerId, 0)
                                  ->AsSWSPlayer());
             }
-            return 1;
+            return TRUE;
         }
         else if (ParseToken(CMessageServerAdmin_Module_Run, &pString, nLength,
                             0))
         {
             if (nLength != 0)
             {
-                return 0;
+                return FALSE;
             }
             g_pAppManager->GetServerExoApp()->RunModule();
-            return 1;
+            return TRUE;
         }
         else if (ParseToken(CMessageServerAdmin_Module_Save, &pString, nLength,
                             0))
         {
             if (nLength == 0)
             {
-                return 0;
+                return FALSE;
             }
             if (!ParseGetString(pString, nLength, sParameter, 256))
             {
-                return 1;
+                return TRUE;
             }
 
             CExoString sSaveName;
@@ -376,13 +376,13 @@ int CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
                     CExoArrayList<CExoString> aSaveGames;
                     g_pExoBase->GetDirectoryList(&aSaveGames, "SAVES:", 0xFFFF,
                                                  1, 0);
-                    int bFound = 0;
+                    BOOL bFound = FALSE;
                     int nSaves = aSaveGames.num;
                     for (int nSave = 0; nSave < nSaves; nSave++)
                     {
                         if (aSaveGames[nSave].AsINT() == nSlot)
                         {
-                            bFound = 1;
+                            bFound = TRUE;
                             break;
                         }
                     }
@@ -393,7 +393,7 @@ int CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
                     }
                 }
             }
-            return 1;
+            return TRUE;
         }
     }
 
@@ -403,7 +403,7 @@ int CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
         {
             if (nLength == 0)
             {
-                return 0;
+                return FALSE;
             }
             if (ParseGetString(pString, nLength, sParameter, 256))
             {
@@ -415,7 +415,7 @@ int CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
         {
             if (nLength == 0)
             {
-                return 0;
+                return FALSE;
             }
             ParseGetString(pString, nLength, sParameter, 256);
         }
@@ -424,7 +424,7 @@ int CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
         {
             if (nLength == 0)
             {
-                return 0;
+                return FALSE;
             }
             if (ParseGetString(pString, nLength, sParameter, 256))
             {
@@ -458,7 +458,7 @@ int CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
     CExoString sName;
     CExoString sValue;
     int nTokens = GetTokenPair(pString, nLength, sCategory, sName, sValue);
-    int bChanged = 0;
+    BOOL bChanged = FALSE;
     CServerInfo* pServerInfo =
         g_pAppManager->GetServerExoApp()->GetServerInfo();
 
@@ -486,7 +486,7 @@ int CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
             SendServerToServerAdminMessage(CNetLayer::PLAYERID_ALL_SERVERADMINS,
                                            sCategory + "." + sName + " " +
                                                sValue);
-            bChanged = 1;
+            bChanged = TRUE;
 
             int nPos;
             for (nPos = 0; sValue[nPos] != 0; nPos++)
@@ -498,7 +498,7 @@ int CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
             }
             if (sValue[nPos] != '\n')
             {
-                return 1;
+                return TRUE;
             }
 
             int nRemaining = sValue.GetLength() - nPos - 1;
@@ -510,5 +510,5 @@ int CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
             return bChanged;
         }
     }
-    return 0;
+    return FALSE;
 }

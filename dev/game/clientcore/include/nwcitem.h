@@ -30,8 +30,8 @@ public:
     }
 
     virtual void AIUpdate();
-    virtual int LoadModel(const CResRef& cModel, unsigned char nModel,
-                          unsigned char nFlags);
+    virtual BOOL LoadModel(const CResRef& cModel, unsigned char nModel,
+                           unsigned char nFlags);
     virtual void UnloadModel();
     virtual void UnloadModel(unsigned char nModel);
     virtual void SetPosition(const Vector& vPosition);
@@ -49,7 +49,7 @@ public:
     CSWItemProperty* GetActiveProperty(int nIndex);
     int GetActivePropertySpellID(int nIndex);
     void SetStackSize(int nStackSize);
-    int LoadVisualEffect(unsigned char nEffect);
+    BOOL LoadVisualEffect(unsigned char nEffect);
     void UnloadVisualEffect();
     void PlayDropSound();
     void ShowVisualEffect();
@@ -57,9 +57,9 @@ public:
     void SpawnVisualEffect(const CExoString& sModel, const CExoString& sHook);
     void SetItemPropertyUsesLeft(int nIndex, unsigned short nUsesLeft);
     CSWSItem* GetServerItem();
-    CExoString GetName(int bFullName);
-    void PowerItem(int bPower, int bOverride, int bAnimate, int bSilent);
-    void ResolveCreaturePoweredAnimations(int bPower);
+    CExoString GetName(BOOL bFullName);
+    void PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate, BOOL bSilent);
+    void ResolveCreaturePoweredAnimations(BOOL bPower);
 
     enum ArmorType
     {
@@ -71,8 +71,8 @@ public:
 
     int m_nArmorClass;
     unsigned char m_nArmorType;
-    int m_bIdentified;
-    int m_bStolen;
+    BOOL m_bIdentified;
+    BOOL m_bStolen;
     unsigned char m_nModelVariation;
     unsigned char m_nBodyVariation;
     unsigned char m_nTextureVar;
@@ -80,7 +80,7 @@ public:
     CSWItemProperty* m_pActiveProperties;
     CResRef m_cModelResRef;
     CResRef m_cIconResRef;
-    int m_bAttached;
+    BOOL m_bAttached;
     int m_nAttachSlot;
     int m_nLastEquipSlot;
     int m_nEquipSlot;
@@ -93,18 +93,18 @@ public:
     unsigned long m_oidEquippedBy;
 
     unsigned long m_oidVisibleOwner;
-    int m_bInContainer;
+    BOOL m_bInContainer;
     unsigned short m_anItemPropertyUsesLeft[8];
     unsigned char m_nActivePropertyIndex;
     int m_nCost;
     int m_nStackSize;
-    int m_bCanUse;
+    BOOL m_bCanUse;
 
     CExoString m_sName;
     Gob* m_pVisualEffect;
-    int m_bVisualEffectLoaded;
-    int m_bPowered;
-    int m_bPowerSoundPlaying;
+    BOOL m_bVisualEffectLoaded;
+    BOOL m_bPowered;
+    BOOL m_bPowerSoundPlaying;
     CExoSoundSource* m_pPowerSound;
 };
 

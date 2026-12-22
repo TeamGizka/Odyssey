@@ -12,12 +12,12 @@ public:
 
     unsigned char* GetWOKDataPtr();
     unsigned long GetWOKSize();
-    int IsLoaded();
+    BOOL IsLoaded();
 
-    virtual int OnResourceFreed();
-    virtual int OnResourceServiced();
+    virtual BOOL OnResourceFreed();
+    virtual BOOL OnResourceServiced();
 
-    int m_bServiced;
+    BOOL m_bServiced;
     unsigned long m_nWOKSize;
     unsigned char* m_pWOKData;
 };
