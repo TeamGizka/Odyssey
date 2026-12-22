@@ -1115,7 +1115,7 @@ void CCameraCombat::GetCameraPosition(Vector& vPosition, Vector& vTarget)
         Vector vCenter; vCenter = vWidth * 0.5f + pRectangle[0];
         vNormal = cross(vWidth, Vector(0.0f, 0.0f, 1.0f));
         vNormal.Normalize();
-        float fHalfWidth = sqrt(vWidth.m_fY * vWidth.m_fY + vWidth.m_fX * vWidth.m_fX) * 0.5f;
+        float fHalfWidth = sqrt(vWidth.m_fX * vWidth.m_fX + vWidth.m_fY * vWidth.m_fY) * 0.5f;
         float fHeight = (pRectangle[1].m_fZ - pRectangle[0].m_fZ + pRectangle[2].m_fZ - pRectangle[3].m_fZ) * 0.5f;
         float fOffset = fHeight * m_fFocus[1];
         float fFocusHeight = fHeight * m_fFocus[2];
@@ -1136,7 +1136,8 @@ void CCameraCombat::GetCameraPosition(Vector& vPosition, Vector& vTarget)
         }
         fMinDistance += fastmag(m_pMoveCamera->m_vRectangle[0] - m_pMoveCamera->m_vRectangle[3]);
         fDistance = max(fDistance, fMinDistance);
-        float fCameraDistance = 20.0f < fDistance ? 20.0f : max(5.0f, fDistance);
+        float fCameraDistance = min(20.0f, fDistance);
+        fCameraDistance = max(5.0f, fCameraDistance);
         vPosition = vNormal * fCameraDistance + vCenter;
         vCenter.m_fZ += fFocusHeight;
         vPosition.m_fZ = CheckHeight(vPosition) + fOffset;
@@ -1184,7 +1185,7 @@ void CCameraCombat::GetCameraPosition(Vector& vPosition, Vector& vTarget)
             vDirection.Normalize();
         }
         Vector vPlayer = pPlayer->m_cPositional.m_vPosition;
-        if (FindTarget1Orientation(vDirection, vPlayer, vPosition, TRUE) == TARGET_ORIENTATION_LEFT)
+        if (FindTarget1Orientation(vDirection, vPlayer, vPosition, bAngleReset) == TARGET_ORIENTATION_LEFT)
         {
             m_fAngle = -m_fAngle;
         }
@@ -1192,7 +1193,6 @@ void CCameraCombat::GetCameraPosition(Vector& vPosition, Vector& vTarget)
         m_fDefaultAngle = m_fAngle;
     }
 }
-
 // PC 0x00415BF0
 int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
 {
