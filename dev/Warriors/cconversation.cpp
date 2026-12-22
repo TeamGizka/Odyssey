@@ -831,7 +831,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
         {
             pSpeaker->SetLockOrientationToObject(m_oidListener);
         }
-        pListener = g_pAppBase->m_pCampaign->GetGameObject(m_oidListener);
+        pListener = g_pAppBase->GetCampaign()->GetGameObject(m_oidListener);
         if (!pListener->GetAnimationLocked() && pListener->IsActive())
         {
             pListener->SetLockOrientationToObject(m_oidSpeaker);
@@ -905,14 +905,15 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
     sVoiceOver = m_pEntries[nEntry].m_sVoiceOver;
 
     float fDuration;
-    if (m_oidPlayer == OBJECT_INVALID)
+    unsigned long oidSpeaker = pSpeaker->GetId().m_nId;
+    if (m_oidPlayer != OBJECT_INVALID)
     {
-        DisplayFloatingText(pSpeaker->GetId().m_nId, m_pEntries[nEntry].m_lsText, m_oidCurrentPlayer, m_nCurrentPlayerGender, sVoiceOver, bOneLiner, m_oidLastReplySpeaker, fDuration, TRUE, TRUE, TRUE);
+        m_oidLastEntrySpeaker = oidSpeaker;
+        DisplayFloatingText(pSpeaker->GetId().GetId(), m_pEntries[nEntry].m_lsText, m_oidCurrentPlayer, m_nCurrentPlayerGender, sVoiceOver, bOneLiner, m_oidLastReplySpeaker, fDuration, FALSE, m_pEntries[nEntry].m_bSkippable, TRUE);
     }
     else
     {
-        m_oidLastEntrySpeaker = pSpeaker->GetId().m_nId;
-        DisplayFloatingText(pSpeaker->GetId().m_nId, m_pEntries[nEntry].m_lsText, m_oidCurrentPlayer, m_nCurrentPlayerGender, sVoiceOver, bOneLiner, m_oidLastReplySpeaker, fDuration, FALSE, m_pEntries[nEntry].m_bSkippable, TRUE);
+        DisplayFloatingText(oidSpeaker, m_pEntries[nEntry].m_lsText, m_oidCurrentPlayer, m_nCurrentPlayerGender, sVoiceOver, bOneLiner, m_oidLastReplySpeaker, fDuration, TRUE, TRUE, TRUE);
     }
 
     if (g_pAppBase->GetCampaign()->m_pAnimatedCamera && m_oidPlayer != OBJECT_INVALID)
@@ -1024,7 +1025,6 @@ void CConversation::Cleanup()
     m_nCurrentPlayerGender = 0;
 }
 
-//
 //
 //
 //
