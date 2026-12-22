@@ -1609,7 +1609,7 @@ int CSWSCreatureStats::GetAttackModifierVersus(CSWSCreature* pTarget)
     nAttackBonus += nAbilityBonus;
     pCombatRound = pCreature->GetCombatRound();
     pCombatRound->GetAttack(pCombatRound->m_nCurrentAttack)->m_AttackBreakdown.m_nStrengthModifier = nStrengthBonus;
-    pCombatRound->GetAttack(pCombatRound->m_nCurrentAttack)->m_AttackBreakdown.m_nDexterityModifier = nDexterityBonus;
+    pCombatRound->GetAttack(pCombatRound->GetCurrentAttack())->m_AttackBreakdown.m_nDexterityModifier = nDexterityBonus;
     if (g_bEnableCombatDebugging)
     {
         CExoString sDebug(GetCreature()->GetCombatRound()->GetAttack(nCurrentAttack)->m_sAttackDebugText);
@@ -1734,7 +1734,7 @@ int CSWSCreatureStats::GetAttackModifierVersus(CSWSCreature* pTarget)
     if (pTarget != NULL && pTarget->m_bInParty)
     {
         BOOL bBest = FALSE;
-        if (pTarget->m_pStats->GetIsPC())
+        if (pTarget->GetStats()->GetIsPC())
         {
             if (pTarget->m_pStats->HasSpell(0, CSWSpell::FORCE_POWER_CRUSH_OPPOSITION_VI, FALSE) && pTarget->GetStats()->GetGoodEvilAlignment() <= 40)
             {
@@ -2245,9 +2245,9 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
         if (!bMaxDamage)
         {
 #ifdef _XBOX
-            if (m_pCreature->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE1 || m_pCreature->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE2 || m_pCreature->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE3)
+            if (m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE1 || m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE2 || m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE3)
 #else
-            if (GetCreature()->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE1 || GetCreature()->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE2 || GetCreature()->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE3)
+            if (GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE1 || GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE2 || GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE3)
 #endif
             {
                 if (pWeapon->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_MONSTER_DAMAGE, 0))
@@ -2354,13 +2354,13 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
         else
         {
 #ifdef _XBOX
-            if (m_pCreature->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE1 ||
-                m_pCreature->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE2 ||
-                m_pCreature->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE3)
+            if (m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE1 ||
+                m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE2 ||
+                m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE3)
 #else
-            if (GetCreature()->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE1 ||
-                GetCreature()->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE2 ||
-                GetCreature()->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE3)
+            if (GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE1 ||
+                GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE2 ||
+                GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE3)
 #endif
             {
                 if (pWeapon->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_MONSTER_DAMAGE, 0))
@@ -2386,11 +2386,11 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
                 }
             }
 #ifdef _XBOX
-            else if (m_pCreature->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_UNARMED ||
-                m_pCreature->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_EXTRA_UNARMED)
+            else if (m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_UNARMED ||
+                m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_EXTRA_UNARMED)
 #else
-            else if (GetCreature()->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_UNARMED ||
-                GetCreature()->m_pcCombatRound->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_EXTRA_UNARMED)
+            else if (GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_UNARMED ||
+                GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_EXTRA_UNARMED)
 #endif
             {
                 nNumDice = GetUnarmedDamageDice();
@@ -2903,54 +2903,54 @@ void CSWSCreatureStats::SetStatById(int nStatId, float fValue)
 // PC 0x005EEA60 GOG 0x005EEA40 Xbox 0x001BB2E0
 unsigned char CSWSCreatureStats::GetSTRStat()
 {
-    return (m_nStrengthBase + (char)GetTotalSTRBonus() +
+    return (m_nStrengthBase + GetTotalSTRBonus() +
             (char)g_pRules->m_lstRaces[m_nRace].m_nStrengthAdjust) > MINIMUM_ABILITY_SCORE
-        ? (m_nStrengthBase + (char)GetTotalSTRBonus() +
+        ? (m_nStrengthBase + GetTotalSTRBonus() +
            (char)g_pRules->m_lstRaces[m_nRace].m_nStrengthAdjust)
         : MINIMUM_ABILITY_SCORE;
 }
 // PC 0x005EEB20 GOG 0x005EEB00 Xbox 0x001BB3A0
 unsigned char CSWSCreatureStats::GetCONStat()
 {
-    return (m_nConstitutionBase + (char)GetTotalCONBonus() +
+    return (m_nConstitutionBase + GetTotalCONBonus() +
             (char)g_pRules->m_lstRaces[m_nRace].m_nConstitutionAdjust) > MINIMUM_ABILITY_SCORE
-        ? (m_nConstitutionBase + (char)GetTotalCONBonus() +
+        ? (m_nConstitutionBase + GetTotalCONBonus() +
             (char)g_pRules->m_lstRaces[m_nRace].m_nConstitutionAdjust)
         : MINIMUM_ABILITY_SCORE;
 }
 // PC 0x005EEBE0 GOG 0x005EEBC0 Xbox 0x001BB460
 unsigned char CSWSCreatureStats::GetINTStat()
 {
-    return (m_nIntelligenceBase + (char)GetTotalINTBonus() +
+    return (m_nIntelligenceBase + GetTotalINTBonus() +
             (char)g_pRules->m_lstRaces[m_nRace].m_nIntelligenceAdjust) > 3
-        ? (m_nIntelligenceBase + (char)GetTotalINTBonus() +
+        ? (m_nIntelligenceBase + GetTotalINTBonus() +
            (char)g_pRules->m_lstRaces[m_nRace].m_nIntelligenceAdjust)
         : 3;
 }
 // PC 0x005EECA0 GOG 0x005EEC80 Xbox 0x001BB520
 unsigned char CSWSCreatureStats::GetWISStat()
 {
-    return (m_nWisdomBase + (char)GetTotalWISBonus() +
+    return (m_nWisdomBase + GetTotalWISBonus() +
             (char)g_pRules->m_lstRaces[m_nRace].m_nWisdomAdjust) > MINIMUM_ABILITY_SCORE
-        ? (m_nWisdomBase + (char)GetTotalWISBonus() +
+        ? (m_nWisdomBase + GetTotalWISBonus() +
            (char)g_pRules->m_lstRaces[m_nRace].m_nWisdomAdjust)
         : MINIMUM_ABILITY_SCORE;
 }
 // PC 0x005EED60 GOG 0x005EED40 Xbox 0x001BB5E0
 unsigned char CSWSCreatureStats::GetCHAStat()
 {
-    return (m_nCharismaBase + (char)GetTotalCHABonus() +
+    return (m_nCharismaBase + GetTotalCHABonus() +
             (char)g_pRules->m_lstRaces[m_nRace].m_nCharismaAdjust) > MINIMUM_ABILITY_SCORE
-        ? (m_nCharismaBase + (char)GetTotalCHABonus() +
+        ? (m_nCharismaBase + GetTotalCHABonus() +
            (char)g_pRules->m_lstRaces[m_nRace].m_nCharismaAdjust)
         : MINIMUM_ABILITY_SCORE;
 }
 // PC 0x005EEE20 GOG 0x005EEE00 Xbox 0x001BB6A0
 unsigned char CSWSCreatureStats::GetDEXStat()
 {
-    return (m_nDexterityBase + (char)GetTotalDEXBonus() +
+    return (m_nDexterityBase + GetTotalDEXBonus() +
             (char)g_pRules->m_lstRaces[m_nRace].m_nDexterityAdjust) > MINIMUM_ABILITY_SCORE
-        ? (m_nDexterityBase + (char)GetTotalDEXBonus() +
+        ? (m_nDexterityBase + GetTotalDEXBonus() +
            (char)g_pRules->m_lstRaces[m_nRace].m_nDexterityAdjust)
         : MINIMUM_ABILITY_SCORE;
 }
@@ -3210,7 +3210,7 @@ void CSWSCreatureStats::ReadSpellsFromGff(CResGFF* pRes, CResStruct* pStruct)
                 CResList lKnownList;
                 sKnownList.Format("%s%d", "KnownList", 0);
                 if (pRes->GetList(&lKnownList, &cClassStruct,
-                                  (char*)sKnownList.CStr()))
+                                  sKnownList.CStr()))
                 {
                     for (unsigned short nSpellIndex = 0;
                          nSpellIndex < pRes->GetListCount(&lKnownList);
@@ -3273,7 +3273,7 @@ void CSWSCreatureStats::SaveClassInfo(CResGFF* pRes, CResStruct* pStruct)
             if (nNumSpells > 0)
             {
                 sKnownList.Format("%s%d", "KnownList", nSpellLevel);
-                pRes->AddList(&lKnownList, &cClassStruct, (char*)sKnownList.CStr());
+                pRes->AddList(&lKnownList, &cClassStruct, sKnownList.CStr());
                 for (unsigned char nSpell = 0; nSpell < nNumSpells; nSpell++)
                 {
                     pRes->AddListElement(&cSpellStruct, &lKnownList, GFF_KNOWN_SPELL);
@@ -3303,7 +3303,7 @@ void CSWSCreatureStats::SaveClassInfo(CResGFF* pRes, CResStruct* pStruct)
             {
                 CExoString sList;
                 sList.Format("%s%d", "KnownList", 0);
-                pRes->AddList(&lKnownList, &cLevelStatStruct, (char*)sList.CStr());
+                pRes->AddList(&lKnownList, &cLevelStatStruct, sList.CStr());
                 for (unsigned char nSpell = 0; nSpell < nKnownSpells; nSpell++)
                 {
                     pRes->AddListElement(&cSpellStruct, &lKnownList, 0);
@@ -3316,7 +3316,7 @@ void CSWSCreatureStats::SaveClassInfo(CResGFF* pRes, CResStruct* pStruct)
             {
                 CExoString sList;
                 sList.Format("%s%d", "KnownRemoveList", 0);
-                pRes->AddList(&lKnownList, &cLevelStatStruct, (char*)sList.CStr());
+                pRes->AddList(&lKnownList, &cLevelStatStruct, sList.CStr());
                 for (unsigned char nSpell = 0; nSpell < nRemovedSpells; nSpell++)
                 {
                     pRes->AddListElement(&cSpellStruct, &lKnownList, 0);
@@ -3838,7 +3838,7 @@ unsigned char CSWSCreatureStats::GetPotentialLevel()
     if (m_bIsPC == TRUE)
     {
         while (m_nExperience >= g_pRules->m_anExperience[nLevel] &&
-               nLevel < g_pAppManager->m_pServerExoApp->GetServerInfo()->m_nMaxLevel)
+               nLevel < g_pAppManager->GetServerExoApp()->GetServerInfo()->m_nMaxLevel)
         {
             nLevel++;
         }
@@ -4186,7 +4186,7 @@ void CSWSCreatureStats::LevelUp(CSWLevelStats* pLevelStats, BOOL bStoreLevelStat
     {
         m_nNumMultiClasses++;
         nClass = m_nNumMultiClasses - 1;
-        SetClass(nClass, pLevelStats->m_nClass);
+        SetClass(nClass, pLevelStats->GetClass());
         SetClassLevel(nClass, 1);
     }
 
@@ -4723,7 +4723,7 @@ int CSWSCreatureStats::ValidateLevelUp(CSWLevelStats* pLevelStats)
 
     if (m_bIsPC)
     {
-        CSWSModule* pModule = g_pAppManager->m_pServerExoApp->GetModule();
+        CSWSModule* pModule = g_pAppManager->GetServerExoApp()->GetModule();
         if (pModule)
         {
             CScriptEvent* pEvent = new CScriptEvent;
@@ -4731,8 +4731,8 @@ int CSWSCreatureStats::ValidateLevelUp(CSWLevelStats* pLevelStats)
             {
                 pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_LEVEL_UP;
                 OBJECT_ID oidModule = pModule->m_nId;
-                OBJECT_ID oidCreature = m_pCreature->m_nId;
-                CServerExoApp* pApp = g_pAppManager->m_pServerExoApp;
+                OBJECT_ID oidCreature = m_pCreature->GetId();
+                CServerExoApp* pApp = g_pAppManager->GetServerExoApp();
                 pApp->GetServerAIMaster()->AddEventAbsoluteTime(
                     0, 0, oidCreature, oidModule,
                     CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
@@ -5141,7 +5141,7 @@ int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
                                                  bSuccess, m_lsDescription);
     m_bIsPC = pRes->ReadFieldBYTE(pStruct, "IsPC", bSuccess, GetIsPC());
     GetCreature()->SetTag(pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess,
-                                                m_pCreature->m_sTag));
+                                                m_pCreature->GetTag()));
     m_cConversation = pRes->ReadFieldCResRef(pStruct, "Conversation", bSuccess,
                                            CResRef(m_cConversation));
     BOOL bInterruptable = m_bInterruptable;
@@ -5160,7 +5160,7 @@ int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
     m_nStartingPackage = nStartingPackage;
     unsigned short nRace = m_nRace;
     nRace = pRes->ReadFieldBYTE(pStruct, "Race", bSuccess, nRace);
-    if (nRace >= g_pRules->m_nNumRaces)
+    if (nRace >= g_pRules->GetNumRaces())
         return LOAD_STATS_INVALID_RACE;
     m_nRace = nRace;
     m_sSubrace = pRes->ReadFieldCExoString(pStruct, "Subrace", bSuccess, m_sSubrace);
@@ -5438,7 +5438,7 @@ int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
                 {
                     CExoString sKnownList;
                     sKnownList.Format("%s%d", "KnownList", nSpellLevel);
-                    if (pRes->GetList(&lKnownList, &cLevelStruct, (char*)sKnownList.CStr()))
+                    if (pRes->GetList(&lKnownList, &cLevelStruct, sKnownList.CStr()))
                     {
                         CResStruct cSpellStruct;
                         for (unsigned short nSpell = 0;
@@ -5454,7 +5454,7 @@ int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
                         }
                     }
                     sKnownList.Format("%s%d", "KnownRemoveList", nSpellLevel);
-                    if (pRes->GetList(&lKnownList, &cLevelStruct, (char*)sKnownList.CStr()))
+                    if (pRes->GetList(&lKnownList, &cLevelStruct, sKnownList.CStr()))
                     {
                         CResStruct cSpellStruct;
                         for (unsigned short nSpell = 0;
@@ -5719,7 +5719,7 @@ void CSWSCreatureStats::SaveStats(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldCExoLocString(pStruct, m_lsLastName, "LastName");
     pRes->WriteFieldCExoLocString(pStruct, m_lsDescription, "Description");
     pRes->WriteFieldBYTE(pStruct, GetIsPC(), "IsPC");
-    pRes->WriteFieldCExoString(pStruct, m_pCreature->m_sTag, "Tag");
+    pRes->WriteFieldCExoString(pStruct, m_pCreature->GetTag(), "Tag");
     CResRef cConversation(m_cConversation);
     pRes->WriteFieldCResRef(pStruct, cConversation, "Conversation");
     BOOL bInterruptable = m_bInterruptable;
@@ -5766,7 +5766,7 @@ void CSWSCreatureStats::SaveStats(CResGFF* pRes, CResStruct* pStruct)
     unsigned short nSoundSetFile = GetCreature()->m_nSoundSetFile;
     pRes->WriteFieldWORD(pStruct, nSoundSetFile, "SoundSetFile");
     pRes->WriteFieldBYTE(pStruct, GetCreature()->GetPlotObject(), "Plot");
-    BOOL bDisarmable = GetCreature()->m_nDisarmable;
+    BOOL bDisarmable = GetCreature()->GetDisarmable();
     pRes->WriteFieldBYTE(pStruct, bDisarmable, "Disarmable");
     pRes->WriteFieldBYTE(pStruct, GetCreature()->GetMin1HP(), "Min1HP");
     BOOL bPartyInteract = GetCreature()->m_bPartyInteract;
@@ -6717,7 +6717,7 @@ void CSWSCreatureStats::ResetSpellsPerDayLeft(unsigned char nMultiClass, unsigne
 // PC 0x005EF570 GOG 0x005EF550 Xbox 0x001BBE10
 BOOL CSWSCreatureStats::CanLevelUp()
 {
-    CServerExoApp* pApp = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pApp = g_pAppManager->GetServerExoApp();
     int nLevel = GetLevel(FALSE);
     return nLevel < pApp->GetServerInfo()->m_nMaxLevel &&
            m_nExperience >= g_pRules->m_anExperience[GetLevel(FALSE)] &&
@@ -6858,7 +6858,7 @@ BOOL CSWSCreatureStats::GetEffectImmunity(unsigned char nImmunityType,
     }
     else
     {
-        nCreatorRace = g_pRules->m_nNumRaces;
+        nCreatorRace = g_pRules->GetNumRaces();
         nCreatorAlignment = -1;
     }
 
@@ -6876,7 +6876,7 @@ BOOL CSWSCreatureStats::GetEffectImmunity(unsigned char nImmunityType,
         int nAlignment = pEffect->GetInteger(2);
         if (pEffect->GetEffectType() == CSWSEffectListHandler::EFFECT_IMMUNITY &&
             (nType == CSWSEffectListHandler::IMMUNITY_TYPE_ALL || nType == nImmunityType) &&
-            (nRace == g_pRules->m_nNumRaces || nRace == nCreatorRace) &&
+            (nRace == g_pRules->GetNumRaces() || nRace == nCreatorRace) &&
             (nAlignment == 0 || nAlignment == nCreatorAlignment))
         {
             return TRUE;

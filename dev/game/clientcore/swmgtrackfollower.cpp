@@ -26,7 +26,7 @@ void CSWTrackFollower::AttachGuns()
     int nModels = m_lstModels.num;
     for (int i = 0; i < nModels; i++)
     {
-        AttachGuns(m_lstModels.element[i].m_pModel);
+        AttachGuns(m_lstModels[i].m_pModel);
     }
 }
 // PC 0x006C1820 GOG 0x006C1600 Xbox 0x000A5930
@@ -594,9 +594,9 @@ void TrackFollowerPartDie(CAurObject* pObject, char* sEvent, void* pUserData)
     }
     if (pFollower->m_lstModels.num == 0)
     {
-        CSWMiniGame* pMiniGame = pFollower->m_pMiniGame;
+        CSWMiniGame* pMiniGame = pFollower->GetMiniGame();
         pFollower->UpdateGunBanks();
-        if (pMiniGame->m_pPlayer == pFollower)
+        if (pMiniGame->GetPlayer() == pFollower)
         {
             pMiniGame->SetPlayer(NULL);
         }
@@ -612,7 +612,7 @@ CAurObject* CSWTrackFollower::RemoveModel(CAurObject* pModel)
 {
     for (int i = 0; i < m_lstModels.num; i++)
     {
-        if (m_lstModels.element[i].m_pModel == pModel)
+        if (m_lstModels[i].m_pModel == pModel)
         {
             m_lstModels.DelIndex(i);
             pModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
@@ -718,7 +718,7 @@ int CSWTrackFollower::AddModel(CAurObject* pModel, unsigned char bAttach)
     int nModels = m_lstModels.num;
     for (int i = 0; i < nModels; i++)
     {
-        if (m_lstModels.element[i].m_pModel == pModel)
+        if (m_lstModels[i].m_pModel == pModel)
         {
             return (int)pModel;
         }
@@ -1048,7 +1048,7 @@ int CSWTrackFollower::DoObstacleHitCheck(CSWMGObstacle* pObstacle)
     CAurObject* pModel = m_lstModels.element[0].m_pModel;
     Vector vStart = pModel->GetPreviousPosition();
     Vector vEnd = pModel->GetPosition();
-    if (pObstacleModel->HitCheckPart((CAurPart*)pHitBump, vStart, vEnd, NULL,
+    if (pObstacleModel->HitCheckPart(pHitBump, vStart, vEnd, NULL,
                                      &DefaultHitInfo))
     {
         m_nLastObstacleHit = pObstacle->m_nObjectId;
@@ -1247,7 +1247,7 @@ void CSWMiniPlayer::Control(float fTime, CSWMGPhysicsState& stateCurrent,
         SWMGFollowerModel model = m_lstModels[i];
         if (model.m_bAttached)
         {
-            CAurBehavior* pBehavior = (CAurBehavior*)model.m_pModel->GetBehavior(-1);
+            CAurBehavior* pBehavior = model.m_pModel->GetBehavior(-1);
             if (pBehavior)
             {
                 switch (pBehavior->GetType())
@@ -1265,7 +1265,7 @@ void CSWMiniPlayer::Control(float fTime, CSWMGPhysicsState& stateCurrent,
 
     if (m_pCameraHook)
     {
-        CAurBehavior* pBehavior = (CAurBehavior*)m_pCameraHook->GetBehavior(-1);
+        CAurBehavior* pBehavior = m_pCameraHook->GetBehavior(-1);
         if (pBehavior && pBehavior->GetType() == CAurBehavior::TYPE_ATTACH_ROTATE)
             ((CAurBehaviorAttachRotate*)pBehavior)->m_vRotation = m_vOffset;
     }

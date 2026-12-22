@@ -918,7 +918,7 @@ void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  /
     AIL_set_3D_sample_file(p3DVoice->m_hSample,
                          pSource->m_pRes->GetData());
     AIL_set_3D_sample_loop_count(p3DVoice->m_hSample, nLoopCount);
-    pSource->SetVolume(pSource->m_nVolume, 0, 1.0f);
+    pSource->SetVolume(pSource->GetVolume(), 0, 1.0f);
     AIL_set_3D_sample_distances(p3DVoice->m_hSample,
                               fMinVolumeDist, fMaxVolumeDist);
     AIL_set_3D_sample_offset(p3DVoice->m_hSample,
@@ -1024,7 +1024,7 @@ void CExoSoundInternal::PlaySourceOn2DVoice(CExoSoundSourceInternal* pSource,  /
     }
     float fScale = m_fVolumeScale;
 
-    pSource->SetVolume(pSource->m_nVolume, 0, fScale);
+    pSource->SetVolume(pSource->GetVolume(), 0, fScale);
     AIL_resume_sample(p2DVoice->m_hSample);
 }
 #endif
@@ -1636,7 +1636,7 @@ void CExoSoundInternal::ApplyNewVolume(int nTemporary)  // PC 0x00623E20 GOG 0x0
     {
         if (pSource != NULL)
         {
-            pSource->SetVolume(pSource->m_nVolume, nTemporary, 1.0f);
+            pSource->SetVolume(pSource->GetVolume(), nTemporary, 1.0f);
             if (pSource->m_b3D)
             {
                 if (m_bNonStreamingEnvironmentEffects &&
@@ -1833,8 +1833,7 @@ int CExoSoundInternal::AddToStreamingList(  // PC 0x006242F0 GOG 0x00624270
                 if (!pCurrent->m_bLooping)
                 {
                     pCurrent =
-                        (CExoStreamingSoundSourceInternal*)
-                            m_lstStreamingList.GetNext(pPosition);
+                        m_lstStreamingList.GetNext(pPosition);
                     continue;
                 }
                 else
@@ -1851,8 +1850,7 @@ int CExoSoundInternal::AddToStreamingList(  // PC 0x006242F0 GOG 0x00624270
                         nPriority = pCurrentGroup->m_nPriority;
                     }
                 }
-                pCurrent = (CExoStreamingSoundSourceInternal*)
-                               m_lstStreamingList.GetNext(pPosition);
+                pCurrent = m_lstStreamingList.GetNext(pPosition);
             }
             if (pInterruptSource != NULL)
             {
@@ -1988,7 +1986,7 @@ void CExoSoundInternal::LoadProviderPreferences()  // PC 0x00625020 GOG 0x00624F
     for (unsigned char nProvider = 0;
          nProvider < m_lst3DProviderNames.GetCount(); nProvider++)
     {
-        for (unsigned char nRow = 0; nRow < pTable->m_nNumRows; nRow++)
+        for (unsigned char nRow = 0; nRow < pTable->GetNumRows(); nRow++)
         {
             if (pTable->GetCExoStringEntry(nRow, "Provider", &sProvider))
             {
@@ -3029,7 +3027,7 @@ void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  /
             p3DVoice->m_pBuffer = NULL;
         }
     }
-    pSource->SetVolume(pSource->m_nVolume, 0, 1.0f);
+    pSource->SetVolume(pSource->GetVolume(), 0, 1.0f);
     if (p3DVoice->m_pBuffer != NULL)
     {
         p3DVoice->m_pBuffer->SetMinDistance(fMaxVolumeDist, DS3D_DEFERRED);
@@ -3107,7 +3105,7 @@ void CExoSoundInternal::PlaySourceOn2DVoice(CExoSoundSourceInternal* pSource,  /
             p2DVoice->m_pBuffer->SetBufferData(pSource->m_pData, pSource->m_nDataSize);
         }
     }
-    pSource->SetVolume(pSource->m_nVolume, 0, m_fVolumeScale);
+    pSource->SetVolume(pSource->GetVolume(), 0, m_fVolumeScale);
 
     if (p2DVoice->m_pBuffer != NULL)
     {
@@ -3360,7 +3358,7 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // Xb
         else
         {
             pSource->ShutDownSource();
-            if (pSource->m_bLooping)
+            if (pSource->GetLooping())
             {
                 AddToNonPlayingLoopingList(pSource);
             }
@@ -3428,7 +3426,7 @@ C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // Xb
         else
         {
             pSource->ShutDownSource();
-            if (pSource->m_bLooping)
+            if (pSource->GetLooping())
             {
                 AddToNonPlayingLoopingList(pSource);
             }
@@ -3453,7 +3451,7 @@ void CExoSoundInternal::ApplyNewVolume(int nTemporary)  // Xbox 0x00162E80
     {
         if (pStream != NULL)
         {
-            pStream->SetVolume(pStream->m_nVolume, nTemporary, 1.0f);
+            pStream->SetVolume(pStream->GetVolume(), nTemporary, 1.0f);
         }
         pStream = m_lstStreamingList.GetNext(pPosition);
     }
@@ -3464,7 +3462,7 @@ void CExoSoundInternal::ApplyNewVolume(int nTemporary)  // Xbox 0x00162E80
     {
         if (pSource != NULL)
         {
-            pSource->SetVolume(pSource->m_nVolume, nTemporary, 1.0f);
+            pSource->SetVolume(pSource->GetVolume(), nTemporary, 1.0f);
         }
         pSource = m_lstPlayingList.GetNext(pPosition);
     }

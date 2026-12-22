@@ -21,12 +21,12 @@ void CExoIniInternal::Destroy()
     while (m_lstSections.GetHeadPos())
     {
         CFileSection* pSection =
-            (CFileSection*)m_lstSections.RemoveHead();
+            m_lstSections.RemoveHead();
 
         while (pSection->m_lstEntries.GetHeadPos())
         {
             CFileKey* pKey =
-                (CFileKey*)pSection->m_lstEntries.RemoveHead();
+                pSection->m_lstEntries.RemoveHead();
             delete pKey;
         }
 

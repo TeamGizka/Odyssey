@@ -239,7 +239,7 @@ void CSWSCombatRound::StartCombatRound(OBJECT_ID oidTarget, BOOL bEngaged,
 
     if (m_bMaster)
     {
-        m_oidMaster = m_pBaseCreature->m_nId;
+        m_oidMaster = m_pBaseCreature->GetId();
         if (m_bEngaged)
         {
             m_oidMasterTarget = oidTarget;
@@ -273,7 +273,7 @@ void CSWSCombatRound::StartCombatRound(OBJECT_ID oidTarget, BOOL bEngaged,
 
     InitializeNumberOfAttacks(nFeat);
 
-    if (m_pBaseCreature->m_nId != oidTarget)
+    if (m_pBaseCreature->GetId() != oidTarget)
     {
         m_oidRoundTarget = oidTarget;
     }
@@ -509,7 +509,7 @@ void CSWSCombatRound::IncrementTimer(int nAmount)
         CExoString sDebug;
         OBJECT_ID oidMaster = m_oidMaster;
         CGameObject* pGameObject =
-            g_pAppManager->m_pServerExoApp->GetGameObject(oidMaster);
+            g_pAppManager->GetServerExoApp()->GetGameObject(oidMaster);
         if (pGameObject == NULL)
         {
             CSWSCreature* pCreature = m_pBaseCreature;
@@ -521,7 +521,7 @@ void CSWSCombatRound::IncrementTimer(int nAmount)
         }
         else
         {
-            OBJECT_ID oidFoundMaster = pGameObject->m_nId;
+            OBJECT_ID oidFoundMaster = pGameObject->GetId();
             CSWSCreature* pCreature = m_pBaseCreature;
             sDebug.Format("CSWSCombatRound::IncrementTimer - %s Master IS "
                           "found (%x) and round has expired (%d %d); Resetting",
@@ -541,7 +541,7 @@ void CSWSCombatRound::IncrementTimer(int nAmount)
         EndCombatRound(TRUE);
     }
     else if (m_bEngaged && !m_bMaster &&
-             m_oidMaster == m_pBaseCreature->m_nId)
+             m_oidMaster == m_pBaseCreature->GetId())
     {
         m_bEngaged = FALSE;
         m_oidMaster = OBJECT_INVALID;
@@ -617,7 +617,7 @@ CSWSItem* CSWSCombatRound::GetCurrentAttackWeapon(int nAttackType)
     if (nType == WEAPON_ATTACK_LEFTHAND)
     {
         CSWItem* pItem =
-            (CSWItem*)m_pBaseCreature->m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
+            m_pBaseCreature->m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
         if (pItem != NULL &&
             g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType())
                     ->m_nWeaponWield == 3)
@@ -1286,7 +1286,7 @@ void CSWSCombatRound::AddAction(CSWSCombatRoundAction* pAction, int nPosition)
     CExoLinkedListNode* pPos;
 
     if (m_pScheduledActions != NULL &&
-        (unsigned long)m_pScheduledActions->Count() < 4)
+        m_pScheduledActions->Count() < 4)
     {
         if (nPosition == -1)
         {
@@ -1446,7 +1446,7 @@ void CSWSCombatRound::StartCombatRoundCast(int nSpellId, int nRound, OBJECT_ID o
 
         if (m_bMaster)
         {
-            m_oidMaster = m_pBaseCreature->m_nId;
+            m_oidMaster = m_pBaseCreature->GetId();
             if (oidTarget != OBJECT_INVALID && m_bEngaged)
             {
                 m_oidMasterTarget = oidTarget;
@@ -1814,7 +1814,7 @@ void CSWSCombatRound::AddAttackOfOpportunity(OBJECT_ID oidTarget)
 void CSWSCombatRound::AddEquipAction(OBJECT_ID oidItem, unsigned long nSlot,
                                      int nEquipFlags, int nAttackFlags)
 {
-    if (g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidItem) != NULL)
+    if (g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem) != NULL)
     {
         DecrementRoundLength(1500, TRUE);
 
@@ -1851,7 +1851,7 @@ void CSWSCombatRound::AddUnequipAction(OBJECT_ID oidItem,
                                        OBJECT_ID nSlot, int nEquipFlags)
 {
     CSWSItem* pItem =
-        g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidItem);
+        g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
     if (pItem == NULL || m_pBaseCreature->CanUnEquipWeapon(pItem) != 0)
     {
         DecrementRoundLength(1500, TRUE);
@@ -2322,20 +2322,20 @@ int CSWSCombatRound::ResolveChoreographedState(OBJECT_ID oidTarget)
 {
     BOOL bResult = FALSE;
     CSWItem* pItem =
-        (CSWItem*)m_pBaseCreature->m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
+        m_pBaseCreature->m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
     if (pItem != NULL)
     {
         char nWieldType = pItem->GetBaseItem()->m_nWeaponWield;
         if (pItem->GetBaseItem()->m_nRangedWeapon <= 0 && nWieldType != 1 &&
             nWieldType != 8)
         {
-            CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             CGameObject* pObject = pServer->GetGameObject(oidTarget);
             if (pObject != NULL && pObject->AsSWSCreature() != NULL)
             {
                 CSWSCreature* pTarget = pObject->AsSWSCreature();
                 CSWInventory* pInventory = pTarget->m_pInventory;
-                pItem = (CSWItem*)pInventory->GetItemInSlot(
+                pItem = pInventory->GetItemInSlot(
                     INVENTORY_SLOT_RIGHTHAND);
                 if (pItem != NULL)
                 {
@@ -2351,7 +2351,7 @@ int CSWSCombatRound::ResolveChoreographedState(OBJECT_ID oidTarget)
     }
     else if (m_pBaseCreature->m_pStats->HasFeat(CSWFeat::FEAT_COMPLEX_UNARMED_ANIMS))
     {
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         CGameObject* pObject = pServer->GetGameObject(oidTarget);
         if (pObject != NULL && pObject->AsSWSCreature() != NULL)
         {
@@ -2374,7 +2374,7 @@ int CSWSCombatRound::ResolveEngagedState(OBJECT_ID oidTarget)
     BOOL bResult = FALSE;
 
     CGameObject* pObject =
-        g_pAppManager->m_pServerExoApp->GetGameObject(oidTarget);
+        g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
     if (pObject != NULL && pObject->AsSWSCreature() != NULL)
     {
         CSWSCreature* pCreature = pObject->AsSWSCreature();
@@ -2384,7 +2384,7 @@ int CSWSCombatRound::ResolveEngagedState(OBJECT_ID oidTarget)
             bResult = TRUE;
         }
 
-        OBJECT_ID oidBaseCreature = m_pBaseCreature->m_nId;
+        OBJECT_ID oidBaseCreature = m_pBaseCreature->GetId();
         if (pCreature->m_oidAttemptedAttackTarget == oidBaseCreature ||
             pCreature->m_oidAttemptedSpellTarget == oidBaseCreature)
         {
@@ -2398,9 +2398,9 @@ int CSWSCombatRound::ResolveEngagedState(OBJECT_ID oidTarget)
         }
 
         CSWCCreature* pCharacter =
-            g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0);
+            g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
         if (pCharacter != NULL &&
-            oidTarget == pCharacter->GetServerCreature()->m_nId)
+            oidTarget == pCharacter->GetServerCreature()->GetId())
         {
             if (pCreature->m_oidAttemptedAttackTarget == OBJECT_INVALID)
             {
@@ -2412,17 +2412,17 @@ int CSWSCombatRound::ResolveEngagedState(OBJECT_ID oidTarget)
             }
 
             if (pCreature->m_oidAttemptedAttackTarget != OBJECT_INVALID &&
-                pCreature->m_oidAttemptedAttackTarget != m_pBaseCreature->m_nId)
+                pCreature->m_oidAttemptedAttackTarget != m_pBaseCreature->GetId())
             {
                 bResult = FALSE;
             }
             else if (pCreature->m_oidAttemptedSpellTarget != OBJECT_INVALID &&
-                     pCreature->m_oidAttemptedSpellTarget != m_pBaseCreature->m_nId)
+                     pCreature->m_oidAttemptedSpellTarget != m_pBaseCreature->GetId())
             {
                 bResult = FALSE;
             }
             else if (pCreature->m_oidAttemptedMoveToTarget != OBJECT_INVALID &&
-                     pCreature->m_oidAttemptedMoveToTarget != m_pBaseCreature->m_nId)
+                     pCreature->m_oidAttemptedMoveToTarget != m_pBaseCreature->GetId())
             {
                 bResult = FALSE;
             }
@@ -2443,7 +2443,7 @@ int CSWSCombatRound::ResolveMasterState(OBJECT_ID oidTarget, int& bMaster)
 
     if (bMaster != 0)
     {
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         CGameObject* pObject = pServer->GetGameObject(oidTarget);
         if (pObject != NULL && pObject->AsSWSCreature() != NULL)
         {
@@ -2454,7 +2454,7 @@ int CSWSCombatRound::ResolveMasterState(OBJECT_ID oidTarget, int& bMaster)
             }
 
             if (pCreature->m_oidAttemptedAttackTarget ==
-                    m_pBaseCreature->m_nId &&
+                    m_pBaseCreature->GetId() &&
                 !pCreature->m_pcCombatRound->m_bMaster)
             {
                 bResult = TRUE;
@@ -2467,7 +2467,7 @@ int CSWSCombatRound::ResolveMasterState(OBJECT_ID oidTarget, int& bMaster)
             else
             {
                 CSWCCreature* pCharacter =
-                    g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0);
+                    g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
                 if (pCharacter != NULL)
                 {
                     pCharacter->GetServerCreature();
@@ -2515,7 +2515,7 @@ BOOL CSWSCombatRound::HasCreatureWeapons()
 // Dead code: not in the PC executable
 BOOL CSWSCombatRound::GetCombatStepRequired(OBJECT_ID oidTarget)
 {
-    CGameObject* pObject = g_pAppManager->m_pServerExoApp->GetGameObject(oidTarget);
+    CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
     if (pObject == NULL || pObject->AsSWSObject() == NULL ||
         pObject->AsSWSObject()->GetDead() ||
         pObject->AsSWSObject()->GetIsPCDying() ||

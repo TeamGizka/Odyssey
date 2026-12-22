@@ -25,7 +25,7 @@ CSWCAreaOfEffectObject::CSWCAreaOfEffectObject()
     unsigned long nDay;
     unsigned long nTime;
 
-    CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
     pClient->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
     m_nLastUpdateDay = nDay;
     m_nLastUpdateTime = nTime;
@@ -664,7 +664,7 @@ BOOL CSWCAreaOfEffectObject::SetEnvMap(unsigned char nModel, int nType,
         return FALSE;
     }
 
-    CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
+    CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
     if (cEnvMap == "DEFAULT")
     {
         if (pModule != NULL && pModule->m_pArea != NULL)
@@ -877,10 +877,10 @@ int CSWCAreaOfEffectObject::SetInstanceRandomPosition(unsigned char nInstance)
     vPosition = vPosition + m_vPosition;
     CHitInfo cHitInfo(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
     Vector vHit;
-    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     CAurScene* pScene = pArea->m_pScene;
     cHitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
-    cHitInfo.m_nFlags = g_pAppManager->m_pClientExoApp->GetHitCheckMaterialMask();
+    cHitInfo.m_nFlags = g_pAppManager->GetClientExoApp()->GetHitCheckMaterialMask();
     Vector vStart = vPosition;
     vStart.m_fZ += 10.0f;
     Vector vEnd = vPosition;
@@ -1034,9 +1034,9 @@ void CSWCAreaOfEffectObject::AIUpdate()
     unsigned long nDeltaDay;
     unsigned long nDeltaTime;
 
-    CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
     pClient->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
-    pClient = g_pAppManager->m_pClientExoApp;
+    pClient = g_pAppManager->GetClientExoApp();
     pClient->GetWorldTimer()->SubtractWorldTimes(nDay, nTime,
         m_nLastUpdateDay, m_nLastUpdateTime, &nDeltaDay, &nDeltaTime);
     m_nTimeDelta = nDeltaTime;
@@ -1044,7 +1044,7 @@ void CSWCAreaOfEffectObject::AIUpdate()
     if (m_oidCreator != OBJECT_INVALID)
     {
         CSWCObject* pCreator =
-            g_pAppManager->m_pClientExoApp->GetGameObject(m_oidCreator);
+            g_pAppManager->GetClientExoApp()->GetGameObject(m_oidCreator);
         if (pCreator != NULL)
         {
             CSWCObject* pObject = pCreator->AsSWCObject();
@@ -1135,7 +1135,7 @@ void CSWCAreaOfEffectObject::AIUpdate()
             m_nEndTimer = 0;
             AttachToScene(NULL);
             OBJECT_ID nId = m_nId;
-            g_pAppManager->m_pClientExoApp->GetGameObjectArray()->Delete(nId);
+            g_pAppManager->GetClientExoApp()->GetGameObjectArray()->Delete(nId);
             delete this;
             return;
         }

@@ -287,7 +287,7 @@ void CSWGuiNameChargen::HandleDoneButton(CSWGuiControl* pControl)  // Xbox 0x001
         {
             if (m_sName.GetLength() == 0)
             {
-                CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                 CGuiInGame* pGui = pClient->GetInGameGui();
                 CSWGuiMessageBox* pMessageBox = pGui->m_pMessageBox;
                 pMessageBox->SetAllowCancel(FALSE);
@@ -352,7 +352,7 @@ void CSWGuiNameChargen::HandleDoneButton(CSWGuiControl* pControl)  // Xbox 0x001
             }
             else
             {
-                CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                 CGuiInGame* pGui = pClient->GetInGameGui();
                 CSWGuiMessageBox* pMessageBox = pGui->m_pMessageBox;
                 pMessageBox->SetAllowCancel(FALSE);
@@ -430,8 +430,8 @@ void CSWGuiNameChargen::SetInternational(BOOL bInternational)  // Xbox 0x001469B
     }
     for (int i = 0; i < NUM_KEYS; i++)
     {
-        m_aStdButtons[i].m_bVisible = !bInternational;
-        m_aIntButtons[i].m_bVisible = bInternational;
+        m_aStdButtons[i].SetVisible(!bInternational);
+        m_aIntButtons[i].SetVisible(bInternational);
     }
     if (bInternational)
     {

@@ -83,8 +83,8 @@ void CSWGuiTitleMusic::HandleInputEvent(int nEvent, int nState)
         {
             m_pStreamingSound->Stop();
         }
-        g_pAppManager->m_pClientExoApp->SetStartMenuMusicOnMovieEnd(TRUE);
-        g_pAppManager->m_pClientExoApp->StartMenuMusic(TRUE, 127, 2);
+        g_pAppManager->GetClientExoApp()->SetStartMenuMusicOnMovieEnd(TRUE);
+        g_pAppManager->GetClientExoApp()->StartMenuMusic(TRUE, 127, 2);
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         m_pManager->PopModalPanel();
         m_pManager->RemovePanel(this);
@@ -152,10 +152,10 @@ void CSWGuiTitleMusic::OnSongPicked(CSWGuiControl* pControl)
 // PC 0x0074C510 GOG 0x0074C350
 void CSWGuiTitleMusic::OnMoveVolumeSlider(CSWGuiControl* pControl)
 {
-    int nMax = pControl->AsSlider()->m_nMaxValue;
+    int nMax = pControl->AsSlider()->GetMaxValue();
     int nValue = pControl->AsSlider()->m_nCurValue;
     g_pExoSound->SetMusicVolume((float)nValue / nMax, FALSE);
-    g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nMusicVolume = nValue;
+    g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nMusicVolume = nValue;
 }
 // PC 0x0074C570 GOG 0x0074C3B0
 void CSWGuiTitleMusic::OnExitSlider(CSWGuiControl* pControl)
@@ -267,7 +267,7 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
     m_btnBack.m_nClickSound = CSWGuiControl::GUISOUND_NONE;
     m_btnBack.m_nFocusSound = CSWGuiControl::GUISOUND_NONE;
 
-    m_nVolume = g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nMusicVolume;
+    m_nVolume = g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nMusicVolume;
     m_sldVolume.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                          (CSWGuiHandler)&CSWGuiTitleMusic::OnExitSlider);
     m_sldVolume.AddEvent(1, this,
@@ -339,7 +339,7 @@ void CSWGuiTitleMusic::OnPanelRemoved()
 {
     g_pExoSound->SetMusicVolume((float)m_nSavedVolume * 0.01f, FALSE);
     unsigned char nVolume = (unsigned char)m_nSavedVolume;
-    g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nMusicVolume = nVolume;
+    g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nMusicVolume = nVolume;
 }
 // Xbox 0x0012BE60
 void CSWGuiTitleMusic::OnPlayPicked(CSWGuiControl* pControl)
@@ -474,9 +474,9 @@ void CSWGuiTitleMusic::HandleInputEvent(int nEvent, int nState)
             {
                 m_pStreamingSound->Stop();
             }
-            g_pAppManager->m_pClientExoApp->SetStartMenuMusicOnMovieEnd(TRUE);
-            g_pAppManager->m_pClientExoApp->StartMenuMusic(TRUE, 127, 2);
-            g_pAppManager->m_pClientExoApp->EnableMainMenuIdleTimer();
+            g_pAppManager->GetClientExoApp()->SetStartMenuMusicOnMovieEnd(TRUE);
+            g_pAppManager->GetClientExoApp()->StartMenuMusic(TRUE, 127, 2);
+            g_pAppManager->GetClientExoApp()->EnableMainMenuIdleTimer();
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             m_pManager->PopModalPanel();
             m_pManager->RemovePanel(this);
@@ -525,7 +525,7 @@ void CSWGuiTitleMusic::OnNextPicked(CSWGuiControl* pControl)
 void CSWGuiTitleMusic::PopulateSongList()
 {
     C2DA* pMusic = g_pRules->Get2DArrays()->m_pMusic;
-    int nRows = pMusic->m_nNumRows;
+    int nRows = pMusic->GetNumRows();
     CMusicItemInfo cInfo;
     for (int nRow = 0; nRow < nRows; nRow++)
     {
@@ -590,9 +590,9 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
     m_btnNext.m_nClickSound = CSWGuiControl::GUISOUND_NONE;
     m_btnNext.m_nFocusSound = CSWGuiControl::GUISOUND_NONE;
 
-    m_nSavedVolume = g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nMusicVolume;
+    m_nSavedVolume = g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nMusicVolume;
     g_pExoSound->SetMusicVolume(1.0f, FALSE);
-    g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nMusicVolume = 100;
+    g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nMusicVolume = 100;
 
     for (int nSong = 0; nSong < NUM_SONG_BUTTONS; nSong++)
     {
@@ -604,7 +604,7 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
 
     CExoIni cIni;
     CExoString sValue;
-    CClientOptions* pOptions = g_pAppManager->m_pClientExoApp->GetClientOptions();
+    CClientOptions* pOptions = g_pAppManager->GetClientExoApp()->GetClientOptions();
     int nUnlocked = pOptions->m_nUnlockedSongs;
     for (int nPlanet = 0; nPlanet < TITLEMUSIC_NUM_PLANETS; nPlanet++)
     {

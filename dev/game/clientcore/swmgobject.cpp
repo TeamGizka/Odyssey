@@ -49,7 +49,7 @@ void* CSWMiniGameObjectArray::GetMiniGameObject(unsigned long nObjectId,
     case 2:
         return pObject->AsEnemy();
     case 5:
-        pEnemy = (CSWMiniEnemy*)pObject->AsEnemy();
+        pEnemy = pObject->AsEnemy();
         if (pEnemy == NULL || !pEnemy->m_bTrigger)
         {
             return NULL;
@@ -144,7 +144,7 @@ void CSWMiniGameObject::OnHitBullet(BOOL bScript)
         }
     }
 
-    CSWTrackFollower* pFollower = (CSWTrackFollower*)AsFollower();
+    CSWTrackFollower* pFollower = AsFollower();
     if (pFollower != NULL &&
         (pFollower->TargetType() & m_bullet.m_nTargetType) != 0)
     {

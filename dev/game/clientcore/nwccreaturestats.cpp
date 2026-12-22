@@ -330,7 +330,7 @@ int CSWCCreatureStats::CalculateNumAttacks()
     for (int i = 0; i < m_nClassCount; i++)
     {
         nBonus +=
-            (unsigned char)g_pRules->m_lstClasses[GetClass((unsigned char)i)]
+            g_pRules->m_lstClasses[GetClass((unsigned char)i)]
                 .GetAttackBonus(GetClassLevel((unsigned char)i));
     }
     int nAttacks = (nBonus + 4) / 5;
@@ -501,7 +501,7 @@ BOOL CSWCCreatureStats_ClassInfo::HasSpell(unsigned char nLevel, unsigned long n
 {
     for (int i = 0; i < (unsigned short)m_pKnownSpellList[nLevel].num; i++)
     {
-        if (m_pKnownSpellList[nLevel].element[i] == nSpell)
+        if (m_pKnownSpellList[nLevel][i] == nSpell)
         {
             return TRUE;
         }
@@ -1013,9 +1013,9 @@ void CSWCCreatureStats::SetFeatRemainingUses(unsigned short nFeat,
     }
     for (int i = 0; i < m_lstFeatUses.num; i++)
     {
-        if (m_lstFeatUses.element[i]->m_nFeat == nFeat)
+        if (m_lstFeatUses[i]->m_nFeat == nFeat)
         {
-            m_lstFeatUses.element[i]->m_nUsedToday = nUses;
+            m_lstFeatUses[i]->m_nUsedToday = nUses;
             return;
         }
     }
@@ -1030,9 +1030,9 @@ unsigned char CSWCCreatureStats::GetFeatRemainingUses(unsigned short nFeat)
 {
     for (int i = 0; i < m_lstFeatUses.num; i++)
     {
-        if (m_lstFeatUses.element[i]->m_nFeat == nFeat)
+        if (m_lstFeatUses[i]->m_nFeat == nFeat)
         {
-            return m_lstFeatUses.element[i]->m_nUsedToday;
+            return m_lstFeatUses[i]->m_nUsedToday;
         }
     }
     if (m_lstFeats.Contains(nFeat) || m_lstBonusFeats.Contains(nFeat))
@@ -2521,7 +2521,7 @@ BOOL CSWCCreatureStats::HasSpell(unsigned char nLevel, unsigned long nSpell)
         for (int j = 0; j < (unsigned short)pInfo->m_pKnownSpellList[nLevel].num;
              j++)
         {
-            if (pInfo->m_pKnownSpellList[nLevel].element[j] == nSpell)
+            if (pInfo->m_pKnownSpellList[nLevel][j] == nSpell)
             {
                 return TRUE;
             }
@@ -2622,7 +2622,7 @@ void CSWCCreatureStats::GetMenuInfo(
     float fDistance, int nRoomForceRating, int nForceBodyLevel, int nHitPoints,
     BOOL bForms, int nForm, BOOL bBeastTarget, char nCharismaModifier)
 {
-    if (g_pAppManager->m_pServerExoApp->GetModule()->GetArea()->GetPlayerRestrictMode() == 0)
+    if (g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetPlayerRestrictMode() == 0)
     {
         CExoArrayList<unsigned long> lstKnownSpells;
         int i;

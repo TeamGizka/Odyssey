@@ -83,7 +83,7 @@ CObjectTableManager* CAppManager::GetObjectTableManager(unsigned long nTable)
 #ifndef _XBOX
 void CAppManager::DoSaveGameScreenShot(const CExoString& sName)  // PC 0x00401080 GOG 0x00401080
 {
-    AurSaveGameSnapshot((char*)sName.CStr(), 256, true);
+    AurSaveGameSnapshot(sName.CStr(), 256, true);
 }
 
 // Dead code: not in the PC executable
@@ -123,11 +123,11 @@ CSWReentrantServerStats::CSWReentrantServerStats()
 
 static void DestroyAppObjects(CAppManager* pManager)
 {
-    delete pManager->m_pClientExoApp;
+    delete pManager->GetClientExoApp();
     pManager->m_pClientExoApp = NULL;
     delete pManager->m_pObjectTableManager;
     pManager->m_pObjectTableManager = NULL;
-    delete pManager->m_pServerExoApp;
+    delete pManager->GetServerExoApp();
     pManager->m_pServerExoApp = NULL;
     delete pManager->m_pReentrantServerStats;
     pManager->m_pReentrantServerStats = NULL;
@@ -339,6 +339,6 @@ unsigned char CAppManager::GetCodeWord()  // Xbox 0x00011050
 
 void CAppManager::DoSaveGameScreenShot(const CExoString& sName)  // Xbox 0x00011030
 {
-    AurSaveGameSnapshot((char*)sName.CStr(), 256, false);
+    AurSaveGameSnapshot(sName.CStr(), 256, false);
 }
 #endif

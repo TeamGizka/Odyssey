@@ -219,7 +219,7 @@ void CSWCModule::SetCameraFollow(OBJECT_ID oidTarget, BOOL bSnap)
 
     if (g_pAppManager->m_pClientExoApp->GetCombatMode() == 0)
     {
-        CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
 
         if (m_nCameraType == 3)
         {
@@ -298,7 +298,7 @@ void CSWCModule::SetCameraFollow(OBJECT_ID oidTarget, BOOL bSnap)
                                     pFollow->m_vOffset = m_vViewFollowOffset;
                                 }
                             }
-                            pApp = g_pAppManager->m_pClientExoApp;
+                            pApp = g_pAppManager->GetClientExoApp();
                             pCreature =
                                 pApp->GetCreatureByGameObjectID(oidPrevious);
                             if (pCreature != NULL)
@@ -412,7 +412,7 @@ void CSWCModule::AcclTiltCamera(float fTilt)  // PC 0x00696BC0 GOG 0x00696970
 // PC 0x00696C30 GOG 0x006969E0 Xbox 0x00062080
 void CSWCModule::TurnCamera(float fTurn, float fTimeStep)
 {
-    if (g_pAppManager->m_pClientExoApp->GetCombatMode() != 0)
+    if (g_pAppManager->GetClientExoApp()->GetCombatMode() != 0)
     {
         CSWBehaviorCameraCombat* pCombat =
             reinterpret_cast<CSWBehaviorCameraCombat*>(
@@ -459,7 +459,7 @@ void CSWCModule::TurnCamera(float fTurn, float fTimeStep)
             fTurn = -(fSpeed * fTurnRate);
 #endif
             CSWCCreature* pCreature =
-                g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+                g_pAppManager->GetClientExoApp()->GetPlayerCreature();
             if (pCreature != NULL)
             {
 #ifdef _XBOX
@@ -526,7 +526,7 @@ void CSWCModule::AcclTurnCamera(float fTurn, float fTimeStep)
     CAurBehaviorCameraFollow* pFollow;
     CAurBehavior* pBehavior;
 
-    if (g_pAppManager->m_pClientExoApp->GetCombatMode() != 0)
+    if (g_pAppManager->GetClientExoApp()->GetCombatMode() != 0)
     {
         pCombat = reinterpret_cast<CSWBehaviorCameraCombat*>(
             m_pModuleCamera->GetBehavior(AUR_BEHAVIOR_CAMERA_COMBAT));
@@ -556,7 +556,7 @@ void CSWCModule::AcclTurnCamera(float fTurn, float fTimeStep)
             m_pModuleCamera->GetBehavior(AUR_BEHAVIOR_CAMERA_FREELOOK));
         if (pFreeLook != NULL)
         {
-            pCreature = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+            pCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
             if (pCreature != NULL)
             {
 #ifndef _XBOX
@@ -786,7 +786,7 @@ void CSWCModule::UpdateCameraModeChaseCam()
     {
         pScene = m_pArea->m_pScene;
     }
-    pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+    pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
     if (pScene != NULL && pPlayer != NULL)
     {
         if (m_bCameraModeChanged)
@@ -1108,7 +1108,7 @@ float CSWCModule::SetAnimatedCamera(unsigned short nAnimation,
     if (oidTarget != OBJECT_INVALID && m_pAnimatedCamera != NULL)
     {
         nCameraMode =
-            g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode;
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode;
         if (nCameraMode == 3)
         {
             pOnAStick = reinterpret_cast<CSWCameraOnAStick*>(
@@ -1122,7 +1122,7 @@ float CSWCModule::SetAnimatedCamera(unsigned short nAnimation,
         pCamera->SetClipDist(0.1f, 10000.0f);
         pScene = m_pArea->m_pScene;
         m_pAnimatedCamera->AttachToScene((Scene*)pScene);
-        pObject = g_pAppManager->m_pClientExoApp->GetGameObject(oidTarget);
+        pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidTarget);
         if (pObject != NULL)
         {
             if (pObject->AsSWCObject() != NULL)
@@ -1133,12 +1133,12 @@ float CSWCModule::SetAnimatedCamera(unsigned short nAnimation,
                 m_pAnimatedCamera->SetPosition(vPosition);
                 m_pAnimatedCamera->SetOrientation(qOrientation);
                 pCamera->AttachToObject(m_pAnimatedCamera, "camerahook", Gob::ATTACH_NORMAL);
-                pGuiInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
+                pGuiInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
                 m_sAnimatedCamera =
                     pGuiInGame->GetCameraAnimationName(nAnimation);
                 m_pAnimatedCamera->EnableAlwaysRender();
                 m_pAnimatedCamera->EnableInCutscene();
-                m_pAnimatedCamera->GetAnimation((char*)m_sAnimatedCamera.CStr(),
+                m_pAnimatedCamera->GetAnimation(m_sAnimatedCamera.CStr(),
                                                 &fTime, &fLength);
                 if (fLength <= 0.0f)
                 {
@@ -1156,7 +1156,7 @@ float CSWCModule::SetAnimatedCamera(unsigned short nAnimation,
                 }
                 if (fFieldOfView > 0.0f)
                 {
-                    pApp = g_pAppManager->m_pClientExoApp;
+                    pApp = g_pAppManager->GetClientExoApp();
                     pApp->GetInGameGui()
                         ->SetDeferredFOVCallForAnimatedCutscenes(fFieldOfView);
                 }
@@ -1171,7 +1171,7 @@ BOOL CSWCModule::IsCameraAnimated()
 {
     if (m_pAnimatedCamera != NULL)
     {
-        return m_pAnimatedCamera->GetAnimation((char*)m_sAnimatedCamera.CStr(),
+        return m_pAnimatedCamera->GetAnimation(m_sAnimatedCamera.CStr(),
                                                NULL, NULL) != NULL;
     }
     return FALSE;
@@ -1184,7 +1184,7 @@ void CSWCModule::SetDialogCamera(int nDialogType)
     CSWBehaviorCameraDialog* pDialog;
 
     nCameraMode =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode;
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode;
     if (nCameraMode == 3)
     {
         pOnAStick = reinterpret_cast<CSWCameraOnAStick*>(
@@ -1196,7 +1196,7 @@ void CSWCModule::SetDialogCamera(int nDialogType)
     }
     pDialog = new CSWBehaviorCameraDialog(m_pModuleCamera->AsCAurObject(),
                                           nDialogType);
-    g_pAppManager->m_pClientExoApp->GetClientOptions()->SetCameraMode(CClientOptions::CAMERA_MODE_DIALOG);
+    g_pAppManager->GetClientExoApp()->GetClientOptions()->SetCameraMode(CClientOptions::CAMERA_MODE_DIALOG);
     m_pModuleCamera->SetBehavior(pDialog);
 }
 // PC 0x006981E0 GOG 0x00697F90 Xbox 0x00063570
@@ -1208,7 +1208,7 @@ BOOL CSWCModule::SetFreeLookCamera(OBJECT_ID oidTarget)
     CSWCameraFreeLook* pFreeLook;
     CClientExoApp* pClientExoApp;
 
-    pClientExoApp = g_pAppManager->m_pClientExoApp;
+    pClientExoApp = g_pAppManager->GetClientExoApp();
     pObject = pClientExoApp->GetGameObject(oidTarget);
     if (pObject == NULL)
     {
@@ -1219,7 +1219,7 @@ BOOL CSWCModule::SetFreeLookCamera(OBJECT_ID oidTarget)
     {
         return FALSE;
     }
-    if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode == CClientOptions::CAMERA_MODE_ON_A_STICK)
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode == CClientOptions::CAMERA_MODE_ON_A_STICK)
     {
         pOnAStick = reinterpret_cast<CSWCameraOnAStick*>(
             m_pModuleCamera->GetBehavior(AUR_BEHAVIOR_CAMERA_ONASTICK));
@@ -1236,7 +1236,7 @@ BOOL CSWCModule::SetFreeLookCamera(OBJECT_ID oidTarget)
     pFreeLook = new CSWCameraFreeLook(m_pModuleCamera->AsCAurObject(),
                                       pCreature->GetCameraFollowPart(),
                                       pCreature->GetFreeLookVideoEffect());
-    g_pAppManager->m_pClientExoApp->GetClientOptions()->SetCameraMode(5);
+    g_pAppManager->GetClientExoApp()->GetClientOptions()->SetCameraMode(5);
     m_pModuleCamera->SetBehavior(pFreeLook);
     m_nCameraType = 5;
     return TRUE;
@@ -1249,7 +1249,7 @@ int CSWCModule::SetCombatCamera()
     CSWBehaviorCameraCombat* pCombat;
 
     nCameraMode =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode;
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode;
     if (nCameraMode == 3)
     {
         pOnAStick = reinterpret_cast<CSWCameraOnAStick*>(
@@ -1260,7 +1260,7 @@ int CSWCModule::SetCombatCamera()
         }
     }
     pCombat = new CSWBehaviorCameraCombat(m_pModuleCamera->AsCAurObject());
-    g_pAppManager->m_pClientExoApp->GetClientOptions()->SetCameraMode(CClientOptions::CAMERA_MODE_COMBAT_FACING);
+    g_pAppManager->GetClientExoApp()->GetClientOptions()->SetCameraMode(CClientOptions::CAMERA_MODE_COMBAT_FACING);
     m_pModuleCamera->SetBehavior(pCombat);
     return 1;
 }
@@ -1272,7 +1272,7 @@ BOOL CSWCModule::SetNavigateCamera()
     CSWCameraNavigate* pNavigate;
 
     nCameraMode =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode;
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode;
     if (nCameraMode == 3)
     {
         pOnAStick = reinterpret_cast<CSWCameraOnAStick*>(
@@ -1287,7 +1287,7 @@ BOOL CSWCModule::SetNavigateCamera()
         }
     }
     pNavigate = new CSWCameraNavigate(m_pModuleCamera->AsCAurObject());
-    g_pAppManager->m_pClientExoApp->GetClientOptions()->SetCameraMode(CClientOptions::CAMERA_MODE_NAVIGATE);
+    g_pAppManager->GetClientExoApp()->GetClientOptions()->SetCameraMode(CClientOptions::CAMERA_MODE_NAVIGATE);
     m_pModuleCamera->SetBehavior(pNavigate);
     return TRUE;
 }
@@ -1347,7 +1347,7 @@ void CSWCModule::UpdateCameraBumpAndShake(float fTimeDelta)
     if (pOnAStick != NULL || pDialog != NULL || pFreeLook != NULL ||
         pCombat != NULL)
     {
-        if (g_pAppManager->m_pClientExoApp->GetClientOptions()
+        if (g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->m_bVideoOption == 0)
         {
             if (m_nCameraBumpTime > 0)
@@ -1441,7 +1441,7 @@ CSWMiniGame* CSWCModule::GetMiniGame()
 void CSWCModule::UpdateCameraFollow(float fTimeDelta)
 {
     int nCameraMode =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode;
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode;
     if (nCameraMode == CClientOptions::CAMERA_MODE_DIALOG ||
         m_bCameraCollisionChanged || m_pModuleCamera == NULL)
     {
@@ -1450,7 +1450,7 @@ void CSWCModule::UpdateCameraFollow(float fTimeDelta)
 
     if (nCameraMode != m_nCameraType)
     {
-        CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
         CSWCObject* pObject = pApp->GetGameObject(m_oidCameraTarget);
         if (pObject == NULL)
         {
@@ -1510,11 +1510,11 @@ void CSWCModule::UpdateCameraFollow(float fTimeDelta)
     }
 
     if (m_nLastCameraMode !=
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode)
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode)
     {
         m_bCameraModeChanged = TRUE;
     }
-    switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode)
+    switch (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode)
     {
     case CClientOptions::CAMERA_MODE_CHASE:
         UpdateCameraModeChaseCam();
@@ -1530,9 +1530,9 @@ void CSWCModule::UpdateCameraFollow(float fTimeDelta)
         return;
     }
 
-    if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode ==
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode ==
             CClientOptions::CAMERA_MODE_CHASE ||
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode ==
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode ==
             CClientOptions::CAMERA_MODE_BG)
     {
         CAurBehavior* pBehavior = reinterpret_cast<CAurBehavior*>(
@@ -1546,7 +1546,7 @@ void CSWCModule::UpdateCameraFollow(float fTimeDelta)
     m_fCameraYaw = m_pModuleCamera->GetYaw();
     m_fCameraPitch = m_pModuleCamera->GetPitch();
     m_nLastCameraMode =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode;
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode;
 }
 // PC 0x00698AF0 GOG 0x006988A0 Xbox 0x00063DA0
 CSWCModule::~CSWCModule()
@@ -1934,7 +1934,7 @@ float CSWCModule::UpdateCameraCollision(float fTimeDelta, float fZoom)
     {
         return fZoom;
     }
-    if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode == CClientOptions::CAMERA_MODE_EQ)
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode == CClientOptions::CAMERA_MODE_EQ)
     {
         return UpdatePushCameraCollision(fTimeDelta, fZoom);
     }
@@ -2138,7 +2138,7 @@ void CSWCModule::Update(float fTimeDelta)
                 m_fTimeOfDay = fTimeDelta + m_fTimeOfDay;
             }
             m_pArea->Update(fTimeDelta);
-            if (g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nBackgroundPanels <= 0)
+            if (g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nBackgroundPanels <= 0)
             {
                 m_pModuleCamera->RenderScene();
             }
@@ -2182,7 +2182,7 @@ BOOL CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
     {
         return FALSE;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pObject = pApp->GetGameObject(m_oidCameraTarget);
     if (pObject == NULL)
     {
@@ -2273,11 +2273,11 @@ char* viewmindist(char* szArgs)
         return g_szViewResult;
     }
     sprintf(szCommand, "mindist %s", szArgs);
-    if (g_pAppManager != NULL && g_pAppManager->m_pClientExoApp != NULL &&
-        g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
-        g_pAppManager->m_pClientExoApp->GetModule()->m_pModuleCamera != NULL)
+    if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetModule()->GetCamera() != NULL)
     {
-        g_pAppManager->m_pClientExoApp->GetModule()->GetCamera()->BehaviorMessage(szCommand);
+        g_pAppManager->GetClientExoApp()->GetModule()->GetCamera()->BehaviorMessage(szCommand);
         g_fMinDist = (float)atof(szArgs);
         return "Success";
     }
@@ -2294,11 +2294,11 @@ char* viewmaxdist(char* szArgs)
         return g_szViewResult;
     }
     sprintf(szCommand, "maxdist %s", szArgs);
-    if (g_pAppManager != NULL && g_pAppManager->m_pClientExoApp != NULL &&
-        g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
-        g_pAppManager->m_pClientExoApp->GetModule()->m_pModuleCamera != NULL)
+    if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetModule()->GetCamera() != NULL)
     {
-        g_pAppManager->m_pClientExoApp->GetModule()->GetCamera()->BehaviorMessage(szCommand);
+        g_pAppManager->GetClientExoApp()->GetModule()->GetCamera()->BehaviorMessage(szCommand);
         g_fMaxDist = (float)atof(szArgs);
         return "Success";
     }
@@ -2315,11 +2315,11 @@ char* viewminpitch(char* szArgs)
         return g_szViewResult;
     }
     sprintf(szCommand, "minpitch %s", szArgs);
-    if (g_pAppManager != NULL && g_pAppManager->m_pClientExoApp != NULL &&
-        g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
-        g_pAppManager->m_pClientExoApp->GetModule()->m_pModuleCamera != NULL)
+    if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetModule()->GetCamera() != NULL)
     {
-        g_pAppManager->m_pClientExoApp->GetModule()->GetCamera()->BehaviorMessage(szCommand);
+        g_pAppManager->GetClientExoApp()->GetModule()->GetCamera()->BehaviorMessage(szCommand);
         g_fMinPitch = (float)atof(szArgs);
         return "Success";
     }
@@ -2336,11 +2336,11 @@ char* viewmaxpitch(char* szArgs)
         return g_szViewResult;
     }
     sprintf(szCommand, "maxpitch %s", szArgs);
-    if (g_pAppManager != NULL && g_pAppManager->m_pClientExoApp != NULL &&
-        g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
-        g_pAppManager->m_pClientExoApp->GetModule()->m_pModuleCamera != NULL)
+    if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetModule()->GetCamera() != NULL)
     {
-        g_pAppManager->m_pClientExoApp->GetModule()->GetCamera()->BehaviorMessage(szCommand);
+        g_pAppManager->GetClientExoApp()->GetModule()->GetCamera()->BehaviorMessage(szCommand);
         g_fMaxPitch = (float)atof(szArgs);
         return "Success";
     }
@@ -2354,12 +2354,12 @@ char* viewfollowoffset(char* szArgs)
     char szCommand[64];
     sscanf(szArgs, "%f %f %f", &vOffset.m_fX, &vOffset.m_fY, &vOffset.m_fZ);
     sprintf(szCommand, "offset %f %f %f", vOffset.m_fX, vOffset.m_fY, vOffset.m_fZ);
-    if (g_pAppManager != NULL && g_pAppManager->m_pClientExoApp != NULL &&
-        g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
-        g_pAppManager->m_pClientExoApp->GetModule()->m_pModuleCamera != NULL)
+    if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetModule()->GetCamera() != NULL)
     {
-        g_pAppManager->m_pClientExoApp->GetModule()->SetCameraOffset(vOffset);
-        g_pAppManager->m_pClientExoApp->GetModule()->GetCamera()->BehaviorMessage(szCommand);
+        g_pAppManager->GetClientExoApp()->GetModule()->SetCameraOffset(vOffset);
+        g_pAppManager->GetClientExoApp()->GetModule()->GetCamera()->BehaviorMessage(szCommand);
         return "Success";
     }
     return "Failure";
@@ -2370,8 +2370,8 @@ char* setcameramode(char* szArgs)
 {
     int nMode;
     sscanf(szArgs, "%i", &nMode);
-    if (g_pAppManager != NULL && g_pAppManager->m_pClientExoApp != NULL &&
-        g_pAppManager->m_pClientExoApp->GetClientOptions() != NULL)
+    if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL)
     {
         g_pAppManager->GetClientExoApp()->GetClientOptions()->SetCameraMode((unsigned char)nMode);
         return "Success";

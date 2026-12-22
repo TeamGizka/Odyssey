@@ -217,8 +217,8 @@ CExoInputEventDesc* CExoInputInternal::IsControlUsed(unsigned long nControl,
         while (pNode != NULL)
         {
             unsigned long nEvent =
-                *(unsigned long*)llDevice.GetAtPos(pNode);
-            CExoInputEventDesc* pDesc = m_lstEvents.element[nEvent];
+                *llDevice.GetAtPos(pNode);
+            CExoInputEventDesc* pDesc = m_lstEvents[nEvent];
             if (pDesc->m_nControl == nControl ||
                 (pDesc->Is2Button() &&
                  ((CExoInputeventDesc2ButtonAxis*)pDesc)->m_nControl2 ==
@@ -250,8 +250,8 @@ CExoInputEventDesc* CExoInputInternal::IsControlUsed(unsigned long nControl,
     while (pNode != NULL)
     {
         unsigned long nEvent =
-            *(unsigned long*)llDevice.GetAtPos(pNode);
-        CExoInputEventDesc* pDesc = m_lstEvents.element[nEvent];
+            *llDevice.GetAtPos(pNode);
+        CExoInputEventDesc* pDesc = m_lstEvents[nEvent];
         if (pDesc->m_nControl == nControl ||
             (pDesc->Is2Button() &&
              ((CExoInputeventDesc2ButtonAxis*)pDesc)->m_nControl2 == nControl))
@@ -268,7 +268,7 @@ BOOL CExoInputInternal::SetEventRepeatable(unsigned long nEvent,
                                            unsigned long nDelay,
                                            unsigned long nRate)
 {
-    CExoInputEventDesc* pDesc = m_lstEvents.element[nEvent];
+    CExoInputEventDesc* pDesc = m_lstEvents[nEvent];
     if (pDesc == NULL || pDesc->m_nType != 1)
     {
         return FALSE;
@@ -278,7 +278,7 @@ BOOL CExoInputInternal::SetEventRepeatable(unsigned long nEvent,
     while (pNode != NULL)
     {
         CExoInputRepeatEvent* pRepeat =
-            (CExoInputRepeatEvent*)m_llRepeat.GetAtPos(pNode);
+            m_llRepeat.GetAtPos(pNode);
         if (pRepeat != NULL && pRepeat->m_nEvent == nEvent)
         {
             pRepeat->m_nDelay = nDelay;
@@ -306,14 +306,14 @@ BOOL CExoInputInternal::SetEventRepeatable(unsigned long nEvent,
 // PC 0x0062C8B0 GOG 0x0062C7A0 Xbox 0x0014DFE0
 void CExoInputInternal::ClearEventRepeat(unsigned long nEvent)
 {
-    CExoInputEventDesc* pDesc = m_lstEvents.element[nEvent];
+    CExoInputEventDesc* pDesc = m_lstEvents[nEvent];
     if (pDesc != NULL && pDesc->m_nType == 1)
     {
         CExoLinkedListNode* pNode = m_llRepeat.GetHeadPos();
         while (pNode != NULL)
         {
             CExoInputRepeatEvent* pRepeat =
-                (CExoInputRepeatEvent*)m_llRepeat.GetAtPos(pNode);
+                m_llRepeat.GetAtPos(pNode);
             if (pRepeat != NULL && pRepeat->m_nEvent == nEvent)
             {
                 pRepeat->m_nElapsed = 0;
@@ -331,7 +331,7 @@ void CExoInputInternal::CoolDownEvent(unsigned long nEvent,
                                       unsigned long nCoolDown)
 {
     CExoLinkedListNode* pNode = m_llCoolDown.GetHeadPos();
-    CExoInputEventDesc** ppDesc = &m_lstEvents.element[nEvent];
+    CExoInputEventDesc** ppDesc = &m_lstEvents[nEvent];
 
     if (*ppDesc != NULL)
     {
@@ -341,7 +341,7 @@ void CExoInputInternal::CoolDownEvent(unsigned long nEvent,
             while (pNode != NULL)
             {
                 CExoInputEventDesc* pCooling =
-                    *(CExoInputEventDesc**)m_llCoolDown.GetAtPos(
+                    *m_llCoolDown.GetAtPos(
                         pNode);
                 if (pCooling != NULL &&
                     pCooling->m_nEvent == (*ppDesc)->m_nEvent)
@@ -368,7 +368,7 @@ void CExoInputInternal::ClearEvents()
 
         for (int i = 0; i < m_lstEvents.num; i++)
         {
-            CExoInputEventDesc* pDesc = m_lstEvents.element[i];
+            CExoInputEventDesc* pDesc = m_lstEvents[i];
             if (pDesc != NULL)
             {
                 switch (pDesc->m_nType)
@@ -400,7 +400,7 @@ void CExoInputInternal::ClearEvents()
         while (pNode != NULL)
         {
             CExoInputRepeatEvent* pRepeat =
-                (CExoInputRepeatEvent*)m_llRepeat.GetAtPos(pNode);
+                m_llRepeat.GetAtPos(pNode);
             pRepeat->m_nElapsed = 0;
             pRepeat->m_bRepeating = FALSE;
             m_llRepeat.GetNext(pNode);
@@ -676,7 +676,7 @@ CExoInputEventDesc* CExoInputInternal::GetEvent(unsigned long nEvent,
     {
         if (IsEventInClass(nEvent, nEventClass))
         {
-            pEvent = m_lstEvents.element[nEvent];
+            pEvent = m_lstEvents[nEvent];
         }
     }
 #else
@@ -684,12 +684,12 @@ CExoInputEventDesc* CExoInputInternal::GetEvent(unsigned long nEvent,
     {
         if (nEventClass == -1 && nEvent < (unsigned long)m_lstEvents.num)
         {
-            pEvent = m_lstEvents.element[nEvent];
+            pEvent = m_lstEvents[nEvent];
         }
     }
     else if (IsEventInClass(nEvent, nEventClass))
     {
-        pEvent = m_lstEvents.element[nEvent];
+        pEvent = m_lstEvents[nEvent];
     }
 #endif
     return pEvent;
@@ -739,11 +739,11 @@ BOOL CExoInputInternal::CreateNewEvent(unsigned long nEvent, int nType,
         int nNewSize = m_lstEvents.num;
         for (int i = nOldSize; i < nNewSize; i++)
         {
-            m_lstEvents.element[i] = NULL;
+            m_lstEvents[i] = NULL;
         }
     }
 
-    if (m_lstEvents.element[nEvent] == NULL)
+    if (m_lstEvents[nEvent] == NULL)
     {
         CExoInputEventDesc* pDesc = NULL;
         switch (nType)
@@ -778,7 +778,7 @@ BOOL CExoInputInternal::CreateNewEvent(unsigned long nEvent, int nType,
         break;
         }
 
-        m_lstEvents.element[nEvent] = pDesc;
+        m_lstEvents[nEvent] = pDesc;
         return TRUE;
     }
 
@@ -790,7 +790,7 @@ int CExoInputInternal::AddEvent(unsigned long nEvent, unsigned long nInputClass)
 #ifdef _XBOX
     if (nInputClass < 6)
     {
-        CExoInputEventDesc* pDesc = m_lstEvents.element[nEvent];
+        CExoInputEventDesc* pDesc = m_lstEvents[nEvent];
         if (pDesc == NULL)
         {
             return 0;
@@ -824,7 +824,7 @@ int CExoInputInternal::AddEvent(unsigned long nEvent, unsigned long nInputClass)
         {
             m_aClasses[nInputClass].m_llDevices[pDesc->m_nClass].AddHead(
                 &pDesc->m_nEvent);
-            m_aClasses[nInputClass].m_lstMembers.element[(int)nEvent / 32] |=
+            m_aClasses[nInputClass].m_lstMembers[(int)nEvent / 32] |=
                 1 << ((int)nEvent % 32);
         }
         return 1;
@@ -833,7 +833,7 @@ int CExoInputInternal::AddEvent(unsigned long nEvent, unsigned long nInputClass)
 #else
     if (nInputClass < 6)
     {
-        CExoInputEventDesc* pDesc = m_lstEvents.element[nEvent];
+        CExoInputEventDesc* pDesc = m_lstEvents[nEvent];
         if (pDesc != NULL && !IsEventInClass(nEvent, nInputClass) &&
             (pDesc->m_nControl == 0x84 ||
              IsControlUsed(pDesc->m_nControl, pDesc->m_nClass, nInputClass) ==
@@ -873,12 +873,12 @@ int CExoInputInternal::AddEvent(unsigned long nEvent, unsigned long nInputClass)
 // PC 0x0062D370 GOG 0x0062D260 Xbox 0x0014E8A0
 int CExoInputInternal::RemoveEvent(unsigned long nEvent)
 {
-    CExoInputEventDesc* pDesc = m_lstEvents.element[nEvent];
+    CExoInputEventDesc* pDesc = m_lstEvents[nEvent];
     if (pDesc == NULL)
     {
         return -1;
     }
-    m_lstEvents.element[nEvent] = NULL;
+    m_lstEvents[nEvent] = NULL;
 
     int nClass = -1;
     for (int nTest = 0; nTest < 6; nTest++)
@@ -921,7 +921,7 @@ int CExoInputInternal::RemoveEvent(unsigned long nEvent)
 BOOL CExoInputInternal::ScaleEvent(unsigned long nEvent, float fScale,
                                    float fExponent)
 {
-    CExoInputEventDesc* pDesc = m_lstEvents.element[nEvent];
+    CExoInputEventDesc* pDesc = m_lstEvents[nEvent];
     if (pDesc == NULL)
     {
         return FALSE;
@@ -952,7 +952,7 @@ BOOL CExoInputInternal::ScaleEvent(unsigned long nEvent, float fScale,
         pScaled->m_fExponent = fExponent;
         pScaled->m_bScaled = TRUE;
         unsigned long nClass = RemoveEvent(nEvent);
-        m_lstEvents.element[nEvent] = pScaled;
+        m_lstEvents[nEvent] = pScaled;
         AddEvent(nEvent, nClass);
         return TRUE;
     }
@@ -1501,7 +1501,7 @@ CExoArrayList<CExoInputEvent> CExoInputInternal::GetEvents(int& nEvents, int nEv
                             unsigned long* pEventID = m_aClasses[nEventClass].m_llDevices[i].GetHead();
                             do
                             {
-                                CExoInputEventDesc* pDesc = m_lstEvents.element[*pEventID];
+                                CExoInputEventDesc* pDesc = m_lstEvents[*pEventID];
                                 if (m_aControlMap[pDesc->m_nControl] == pEvent->m_nOffset)
                                 {
                                     bFound = TRUE;
@@ -1557,7 +1557,7 @@ CExoArrayList<CExoInputEvent> CExoInputInternal::GetEvents(int& nEvents, int nEv
                 {
                     CExoDeviceEvent* pEvent = &aBuffers[nDevice].m_pEvents[anPositions[nDevice]];
                     unsigned long nEvent = *m_aClasses[nEventClass].m_llDevices[nDevice].GetAtPos(apPositions[nDevice]);
-                    CExoInputEventDesc* pDesc = m_lstEvents.element[nEvent];
+                    CExoInputEventDesc* pDesc = m_lstEvents[nEvent];
                     if (pDesc->m_nCoolDown == 0)
                     {
                         switch (pDesc->m_nType)
@@ -1644,7 +1644,7 @@ CExoArrayList<CExoInputEvent> CExoInputInternal::GetEvents(int& nEvents, int nEv
         while (pPosition != NULL)
         {
             unsigned long nEvent = *llDevice.GetAtPos(pPosition);
-            CExoInputEventDesc* pDesc = m_lstEvents.element[nEvent];
+            CExoInputEventDesc* pDesc = m_lstEvents[nEvent];
             if ((pDesc->m_nControl & 0xFF) == pEvent->m_pDesc->m_nControl)
             {
                 CExoInputEvent cEvent;
@@ -1701,7 +1701,7 @@ CExoArrayList<CExoInputEvent> CExoInputInternal::GetEvents(int& nEvents, int nEv
         CExoInputRepeatEvent* pRepeat = m_llRepeat.GetAtPos(pPosition);
         if (pRepeat != NULL && IsEventInClass(pRepeat->m_nEvent, nEventClass))
         {
-            CExoInputEventDesc* pDesc = m_lstEvents.element[pRepeat->m_nEvent];
+            CExoInputEventDesc* pDesc = m_lstEvents[pRepeat->m_nEvent];
             if (pDesc->m_nValue != 0)
             {
                 if (pRepeat->m_nElapsed == 0 && !pRepeat->m_bRepeating)
@@ -1945,14 +1945,14 @@ CExoInputInternal::CExoInputInternal()  // Xbox 0x0014EB30
 
 void CExoInputInternal::SetEventNonRepeatable(unsigned long nEvent)  // Xbox 0x0014DF50
 {
-    CExoInputEventDesc* pDesc = m_lstEvents.element[nEvent];
+    CExoInputEventDesc* pDesc = m_lstEvents[nEvent];
     if (pDesc != NULL && pDesc->m_nType == 1)
     {
         CExoLinkedListNode* pNode = m_llRepeat.GetHeadPos();
         while (pNode != NULL)
         {
             CExoInputRepeatEvent* pRepeat =
-                (CExoInputRepeatEvent*)m_llRepeat.GetAtPos(pNode);
+                m_llRepeat.GetAtPos(pNode);
             if (pRepeat != NULL && pRepeat->m_nEvent == nEvent)
             {
                 m_llRepeat.Remove(pNode);

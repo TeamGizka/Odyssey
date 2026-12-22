@@ -54,9 +54,9 @@ void CSWGuiMainMenu::Draw(float fElapsed)
     if (m_fIdleTime > MAINMENU_IDLE_TIMEOUT)
     {
         m_fIdleTime = 0.0f;
-        g_pAppManager->m_pClientExoApp->ClearMainMenuPointer();
+        g_pAppManager->GetClientExoApp()->ClearMainMenuPointer();
         g_pExoInput->StartAttemptedBind();
-        g_pAppManager->m_pClientExoApp->DisplayStartScreen();
+        g_pAppManager->GetClientExoApp()->DisplayStartScreen();
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
     }
@@ -358,7 +358,7 @@ void CSWGuiMainMenu::LaunchDashboard(CSWGuiControl* pControl)  // Xbox 0x000A086
 {
     LD_LAUNCH_DASHBOARD cLaunchData;
 
-    if (!g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox->m_bAccepted)
+    if (!g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox->m_bAccepted)
     {
         cLaunchData.dwReason = XLD_LAUNCH_DASHBOARD_MEMORY;
         cLaunchData.dwContext = 0;
@@ -497,7 +497,7 @@ void CSWGuiMainMenu::OnModulePicked(CSWGuiControl* pControl)
         CSWPartyTable::ResetCurrentSessionStartTime();
         g_pAppManager->CreateServer(0);
         g_pAppManager->m_pClientExoApp->GetWorldTimer()->PauseWorldTimer();
-        g_pAppManager->m_pServerExoApp->GetWorldTimer()->PauseWorldTimer();
+        g_pAppManager->GetServerExoApp()->GetWorldTimer()->PauseWorldTimer();
 #ifndef _XBOX
         char nPCLevel;
         g_pAppManager->GetServerExoApp()->GetGlobalVariableTable()
@@ -516,7 +516,7 @@ void CSWGuiMainMenu::OnModulePicked(CSWGuiControl* pControl)
         pClientExoApp->GetSWCMessage()
             ->SendPlayerToServerStatus_RequestStatus();
         sMessage.Format("%c%s.%s %s", 's', "Module", "Load",
-                        m_lstModules.element[m_lbModules.m_nSelectedItem].CStr());
+                        m_lstModules[m_lbModules.m_nSelectedItem].CStr());
         pClientExoApp->GetNetLayer()->SendMessageToPlayer(
             CNetLayer::PLAYERID_SERVER, (unsigned char*)sMessage.CStr(),
             sMessage.GetLength(), 0);
@@ -524,12 +524,12 @@ void CSWGuiMainMenu::OnModulePicked(CSWGuiControl* pControl)
         pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
         pClientExoApp->DisableInput();
         pClientExoApp->SetLoadMusic(pClientExoApp->GetLoadMusicByModuleName(
-            m_lstModules.element[m_lbModules.m_nSelectedItem]));
-        pClientExoApp->SetLoadScreenByModuleName(m_lstModules.element[m_lbModules.m_nSelectedItem]);
+            m_lstModules[m_lbModules.m_nSelectedItem]));
+        pClientExoApp->SetLoadScreenByModuleName(m_lstModules[m_lbModules.m_nSelectedItem]);
         pClientExoApp->ShowLoadScreen(TRUE, TRUE, FALSE);
         pClientExoApp->SetLoadScreenHint(
             pClientExoApp->GetNextLoadScreenHintSTRREF(
-                m_lstModules.element[m_lbModules.m_nSelectedItem], 0));
+                m_lstModules[m_lbModules.m_nSelectedItem], 0));
         DeleteModuleList();
         m_lbModules.ClearItems();
         m_bDeferredRemoval = 0;
@@ -597,7 +597,7 @@ void CSWGuiMainMenu::PopulateModules()
         }
         else
         {
-            sRim = lstRims.element[nRim];
+            sRim = lstRims[nRim];
             int nFound = sRim.Find(CExoString("_s.rim"), 0);
             if (nFound != -1)
             {
@@ -611,7 +611,7 @@ void CSWGuiMainMenu::PopulateModules()
         }
         else
         {
-            sMod = lstMods.element[nMod];
+            sMod = lstMods[nMod];
             int nFound = sMod.Find(CExoString("_s.rim"), 0);
             if (nFound != -1)
             {
@@ -827,7 +827,7 @@ CSWGuiMainMenu::CSWGuiMainMenu(CSWGuiManager* pManager)
     {
         pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
 #ifdef _XBOX
-        g_pAppManager->m_pClientExoApp->LoadOptions();
+        g_pAppManager->GetClientExoApp()->LoadOptions();
 #else
         g_pAppManager->m_pClientExoApp->LoadOptions(TRUE);
 #endif

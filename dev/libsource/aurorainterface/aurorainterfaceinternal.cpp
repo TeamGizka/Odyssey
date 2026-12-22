@@ -71,7 +71,7 @@ CAuroraModel* CAuroraInterface::GetModelResHelper(
     }
     if (pModel->m_pRes != NULL && pModel->m_pRes->GetDemands() > 0)
     {
-        pData = (unsigned char*)pModel->GetPtrToResHelperInfo();
+        pData = pModel->GetPtrToResHelperInfo();
         if (pData != NULL && *(unsigned short*)pData == RESTYPE_MDL)
         {
             pData += sizeof(unsigned short);

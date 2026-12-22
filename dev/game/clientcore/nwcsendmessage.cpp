@@ -1900,7 +1900,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Use(OBJECT_ID oidObject)
 
 char* NetProfile(char* szArgs)
 {
-    if (g_pAppManager->m_pClientExoApp->GetSWCMessage() == NULL)
+    if (g_pAppManager->GetClientExoApp()->GetSWCMessage() == NULL)
         sprintf(cheatreturnvalue, "Failure");
     return cheatreturnvalue;
 }
@@ -2003,7 +2003,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_DebugMode(int bDebugMode)
 
 char* dm_heal(char* szArgs)
 {
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     if (pMessage == NULL)
     {
         sprintf(cheatreturnvalue, "Failure");
@@ -2017,7 +2017,7 @@ ConsoleFunc ConFdm_heal("dm_heal", dm_heal);
 
 char* makesafe(char* szArgs)
 {
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     if (pMessage == NULL)
     {
         sprintf(cheatreturnvalue, "Failure");
@@ -2032,7 +2032,7 @@ ConsoleFunc ConFmakesafe("makesafe", makesafe);
 char* DebugMode(char* szArgs)
 {
     int bDebugMode = atoi(szArgs);
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     pMessage->SendPlayerToServerCheat_DebugMode(bDebugMode);
     sprintf(cheatreturnvalue, "Success");
     return cheatreturnvalue;
@@ -2290,8 +2290,8 @@ char* dm_setrace(char* szArgs)
     {
         return "Failure";
     }
-    CSWCCreature* pCreature = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     if (!pMessage->SendPlayerToServerUpdate_AppearanceRace(pCreature->GetId(), nRace))
     {
         return "Failure";
@@ -2303,14 +2303,14 @@ char* dm_gettime(char* szArgs)
 {
     char szLine[128];
 
-    if (g_pAppManager->m_pClientExoApp->GetModule() != NULL)
+    if (g_pAppManager->GetClientExoApp()->GetModule() != NULL)
     {
-        unsigned char nMinutesPerHour = g_pAppManager->m_pClientExoApp->GetModule()->m_nTimeOfDayHour;
-        int nYear = g_pAppManager->m_pClientExoApp->GetModule()->m_nTimeYear;
-        int nMonth = g_pAppManager->m_pClientExoApp->GetModule()->m_nTimeMonth;
-        int nDay = g_pAppManager->m_pClientExoApp->GetModule()->m_nTimeDay;
-        int nHour = g_pAppManager->m_pClientExoApp->GetModule()->m_nTimeHour;
-        unsigned char nState = g_pAppManager->m_pClientExoApp->GetModule()->m_nTimeOfDayState;
+        unsigned char nMinutesPerHour = g_pAppManager->GetClientExoApp()->GetModule()->m_nTimeOfDayHour;
+        int nYear = g_pAppManager->GetClientExoApp()->GetModule()->m_nTimeYear;
+        int nMonth = g_pAppManager->GetClientExoApp()->GetModule()->m_nTimeMonth;
+        int nDay = g_pAppManager->GetClientExoApp()->GetModule()->m_nTimeDay;
+        int nHour = g_pAppManager->GetClientExoApp()->GetModule()->m_nTimeHour;
+        unsigned char nState = g_pAppManager->GetClientExoApp()->GetModule()->m_nTimeOfDayState;
 
         sprintf(szLine, "MinutesPerHour: %i", nMinutesPerHour);
         AurPostString(szLine, 0, 4, 5.0f);
@@ -2351,7 +2351,7 @@ char* giveforcepowers(char* szArgs)
     CExoIni cIni;
     CExoString sValue;
     CExoString sKey;
-    CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
     CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(pServerExoApp->GetPlayerCreatureId());
     BOOL bFound = FALSE;
 
@@ -2385,19 +2385,19 @@ char* spawnitem(char* szArgs)
 {
     char szResRef[256];
 
-    CSWCCreature* pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+    CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
     if (pPlayer == NULL)
     {
         sprintf(cheatreturnvalue, "Failure");
         return cheatreturnvalue;
     }
-    CSWCArea* pArea = pPlayer->m_pArea;
+    CSWCArea* pArea = pPlayer->GetArea();
     if (pArea == NULL)
     {
         sprintf(cheatreturnvalue, "Failure");
         return cheatreturnvalue;
     }
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     if (pMessage == NULL)
     {
         sprintf(cheatreturnvalue, "Failure");
@@ -2416,8 +2416,8 @@ char* spawnitem(char* szArgs)
         strcpy(szResRef, szArgs);
     }
 
-    Vector vPosition = g_pAppManager->m_pClientExoApp->GetPlayerCreature()->m_vPosition;
-    Vector vOrientation = g_pAppManager->m_pClientExoApp->GetPlayerCreature()->m_vOrientation;
+    Vector vPosition = g_pAppManager->GetClientExoApp()->GetPlayerCreature()->m_vPosition;
+    Vector vOrientation = g_pAppManager->GetClientExoApp()->GetPlayerCreature()->m_vOrientation;
     Vector vSpawn = vPosition + normalize(vOrientation);
 
     pSpace = strchr(szArgs, ' ');
@@ -2452,14 +2452,14 @@ char* spawnweapon(char* szArgs)
 {
     char szResRef[256];
 
-    CSWCCreature* pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+    CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
     CSWCArea* pArea;
-    if (pPlayer == NULL || (pArea = pPlayer->m_pArea) == NULL)
+    if (pPlayer == NULL || (pArea = pPlayer->GetArea()) == NULL)
     {
         sprintf(cheatreturnvalue, "Failure");
         return cheatreturnvalue;
     }
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     if (pMessage == NULL)
     {
         sprintf(cheatreturnvalue, "Failure");
@@ -2478,8 +2478,8 @@ char* spawnweapon(char* szArgs)
             strcpy(szResRef, szArgs);
         }
 
-        Vector vPosition = g_pAppManager->m_pClientExoApp->GetPlayerCreature()->m_vPosition;
-        Vector vOrientation = g_pAppManager->m_pClientExoApp->GetPlayerCreature()->m_vOrientation;
+        Vector vPosition = g_pAppManager->GetClientExoApp()->GetPlayerCreature()->m_vPosition;
+        Vector vOrientation = g_pAppManager->GetClientExoApp()->GetPlayerCreature()->m_vOrientation;
         Vector vSpawn = normalize(vOrientation) + vPosition;
 
         unsigned char nA = 0;
@@ -2512,7 +2512,7 @@ char* displaystrref(char* szArgs)
     unsigned long nLast = 0;
     unsigned long nGender = (unsigned long)-1;
     STR_RES strRes;
-    CGuiInGame* pGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pGui = g_pAppManager->GetClientExoApp()->GetInGameGui();
 
     sscanf(szArgs, "%u %u %u", &nFirst, &nLast, &nGender);
     if (nGender == (unsigned long)-1)
@@ -2535,19 +2535,19 @@ char* displaystrref(char* szArgs)
 
 char* addpartymember(char* szArgs)
 {
-    CSWCCreature* pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+    CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
     if (pPlayer == NULL)
     {
         sprintf(cheatreturnvalue, "Failure - Player creture is NULL");
         return cheatreturnvalue;
     }
-    CSWCArea* pArea = pPlayer->m_pArea;
+    CSWCArea* pArea = pPlayer->GetArea();
     if (pArea == NULL)
     {
         sprintf(cheatreturnvalue, "Failure - Area is NULL");
         return cheatreturnvalue;
     }
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     if (pMessage == NULL)
     {
         sprintf(cheatreturnvalue, "Failure - Message is NULL");

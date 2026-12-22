@@ -1143,7 +1143,7 @@ void Gob::DisableRenderBumpedOut()
         for (int i = 0; i < parts.m_nCount; i++)
         {
             Material* pMaterial = ((Part*)parts[i])->m_pMaterial;
-            CAurTexture* pTexture = (CAurTexture*)pMaterial->m_pTexture3.m_pObject;
+            CAurTexture* pTexture = pMaterial->m_pTexture3.m_pObject;
             pMaterial->m_pTexture3 = 0;
             AurTextureRelease(pTexture);
         }
@@ -1174,7 +1174,7 @@ int Gob::SetEnvironmentMap(char* sName)
         List<Material*> lMaterials;
         findallmaterials(m_pRootPart, lMaterials);
         for (int i = 0; i < lMaterials.m_nCount; i++)
-            ((CAurTexture*)lMaterials[i]->m_pTexture0.m_pObject)->SetIsEnvironmentMapped(true);
+            (lMaterials[i]->m_pTexture0.m_pObject)->SetIsEnvironmentMapped(true);
     }
     return 1;
 }
@@ -1845,7 +1845,7 @@ int Gob::LoadAddInAnimations(char* sName)
             m_pAnimationModel->SynchronizeTree(m_pModel);
             for (int i = 0; i < m_pModel->m_lAnimations.m_nCount; i++)
             {
-                ((MaxTree*)m_pModel->m_lAnimations[i])->SynchronizeTree(m_pModel);
+                (m_pModel->m_lAnimations[i])->SynchronizeTree(m_pModel);
             }
         }
         else
@@ -3530,7 +3530,7 @@ int Gob::ReplaceTexture(char* sOld, char* sNew)
     {
         lMaterials[i]->ReplaceTexture(sOld, sNew);
         if (m_pEnvironmentMap)
-            ((CAurTexture*)lMaterials[i]->m_pTexture0.m_pObject)->SetIsEnvironmentMapped(true);
+            (lMaterials[i]->m_pTexture0.m_pObject)->SetIsEnvironmentMapped(true);
     }
 #ifdef _XBOX
     SetProcessFlag();
@@ -3579,7 +3579,7 @@ int Gob::ReplaceTexture(char* sOld, char* sNew, int nCount,  // PC 0x0045A920 GO
         pPart->m_pMaterial->ReplaceTexture(sOldTexture, sNew,
             pPart->m_pMdlNode->TranslateNodeName(), anTXI, nCount);
         if (m_pEnvironmentMap)
-            ((CAurTexture*)lParts[i]->m_pMaterial->m_pTexture0.m_pObject)->SetIsEnvironmentMapped(true);
+            (lParts[i]->m_pMaterial->m_pTexture0.m_pObject)->SetIsEnvironmentMapped(true);
     }
 #ifdef _XBOX
     SetProcessFlag();
@@ -3614,7 +3614,7 @@ int Gob::ReplaceTextureSubtree(char* sPart, char* sTexture, int nNumTXI,
     {
         lMaterials[i]->ReplaceTexture(0, sTexture, sPart, anTXI, nNumTXI);
         if (m_pEnvironmentMap)
-            ((CAurTexture*)lMaterials[i]->m_pTexture0.m_pObject)->SetIsEnvironmentMapped(true);
+            (lMaterials[i]->m_pTexture0.m_pObject)->SetIsEnvironmentMapped(true);
     }
 #ifdef _XBOX
     SetProcessFlag();
@@ -3630,7 +3630,7 @@ void GetAllNamedTextures(Part* pPart, List<CAurTexture*>& lTextures, char* sName
     if (pTriMesh)
     {
         CAurTexture* pTexture =
-            ((CAurTexture*)pTriMesh->m_pMaterial->m_pTexture0.m_pObject)->GetReferencedTexture();
+            (pTriMesh->m_pMaterial->m_pTexture0.m_pObject)->GetReferencedTexture();
         if (pTexture->AsCAurTextureBasic())
         {
             if (stricmp(pTexture->GetName(), sName) == 0)

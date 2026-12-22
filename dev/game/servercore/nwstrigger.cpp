@@ -184,7 +184,7 @@ void CSWSTrigger::OnEnterMine(BOOL bForce)
             }
 
             CSWSItem* pKey =
-                g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidKey);
+                g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidKey);
             if (pKey != NULL)
             {
                 if (m_bAutoRemoveKey)
@@ -195,7 +195,7 @@ void CSWSTrigger::OnEnterMine(BOOL bForce)
                 }
                 m_oidLastDisarmedBy = m_oidLastEntered;
                 g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ONDISARM], m_nId, 1);
-                CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
+                CServerExoApp* pServerApp = g_pAppManager->GetServerExoApp();
                 pServerApp->GetServerAIMaster()->AddEventDeltaTime(
                     0, 0, m_nId, m_nId, CServerAIMaster::EVENT_DESTROY_OBJECT, NULL);
 
@@ -207,7 +207,7 @@ void CSWSTrigger::OnEnterMine(BOOL bForce)
                 g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ONENTER], m_nId, 1);
                 if (m_bTrapOneShot)
                 {
-                    CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
+                    CServerExoApp* pServerApp = g_pAppManager->GetServerExoApp();
                     pServerApp->GetServerAIMaster()->AddEventDeltaTime(
                         0, 0, m_nId, m_nId, CServerAIMaster::EVENT_DESTROY_OBJECT, NULL);
                 }
@@ -253,9 +253,9 @@ OBJECT_ID CSWSTrigger::GetTargetArea()
     if (m_nTriggerType != 0)
     {
         CGameObject* pObject;
-        CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
         OBJECT_ID oidWaypoint = pServerExoApp->GetModule()->GetWaypoint(m_sLinkedTo);
-        pServerExoApp = g_pAppManager->m_pServerExoApp;
+        pServerExoApp = g_pAppManager->GetServerExoApp();
         if (pServerExoApp->GetObjectArray()->GetGameObject(
                 oidWaypoint, &pObject) == CGameObjectArray::SUCCESS)
         {
@@ -391,7 +391,7 @@ int CSWSTrigger::GetDetectDC()
 {
     int nDC = m_nTrapDetectDC;
     int nModifier = 0;
-    switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficultyLevel)
+    switch (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel)
     {
         case 0:
             nModifier = -5;
@@ -408,7 +408,7 @@ int CSWSTrigger::GetDisarmDC()
 {
     int nDC = m_nTrapDisarmDC;
     int nModifier = 0;
-    switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficultyLevel)
+    switch (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel)
     {
         case 0:
             nModifier = -5;
@@ -431,7 +431,7 @@ BOOL CSWSTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
     float fIntersectionX;
     float fIntersectionY;
 
-    pArea = (CSWArea*)GetArea();
+    pArea = GetArea();
     if (pArea != NULL)
     {
         for (i = 0; i < m_nPolygonPointCount; i++)
@@ -724,11 +724,11 @@ void CSWSTrigger::AIUpdate()
 
     nTimer = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     {
-        CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServerApp = g_pAppManager->GetServerExoApp();
         pServerApp->GetWorldTimer()->GetWorldTime(&nNowDay, &nNowTime);
     }
     {
-        CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServerApp = g_pAppManager->GetServerExoApp();
         pServerApp->GetWorldTimer()->SubtractWorldTimes(
             nNowDay, nNowTime, m_nLastHeartbeatScriptCalendarDay, m_nLastHeartbeatScriptTimeOfDay,
             &nDiffDay, &nDiffTime);
@@ -742,7 +742,7 @@ void CSWSTrigger::AIUpdate()
 
     if (m_bTrap)
     {
-        CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServerApp = g_pAppManager->GetServerExoApp();
         CSWSCreature* pPlayer = pServerApp->GetPlayerCreature();
         if (!m_bTrapFlagged &&
             (pPlayer == NULL ||
@@ -1096,7 +1096,7 @@ BOOL CSWSTrigger::SaveTrigger(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldDWORD(pStruct, m_oidCreator, "CreatorId");
     pRes->WriteFieldCExoString(pStruct, m_sLinkedTo, "LinkedTo");
     pRes->WriteFieldBYTE(pStruct, m_nLinkedToFlags, "LinkedToFlags");
-    CResRef cModule((char*)m_sLinkedToModule.CStr());
+    CResRef cModule(m_sLinkedToModule.CStr());
     pRes->WriteFieldCResRef(pStruct, cModule, "LinkedToModule");
     pRes->WriteFieldBYTE(pStruct, m_bAutoRemoveKey, "AutoRemoveKey");
     pRes->WriteFieldCExoString(pStruct, m_sTag, "Tag");
@@ -1107,7 +1107,7 @@ BOOL CSWSTrigger::SaveTrigger(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldBYTE(pStruct, m_bTrapDisarmable, "TrapDisarmable");
     pRes->WriteFieldBYTE(pStruct, m_bTrapDetectable, "TrapDetectable");
     pRes->WriteFieldINT(pStruct, m_nOwnerDemolitionsSkill, "OwnerDemolitionsSkill");
-    if ((unsigned short)GetPortraitId() == PORTRAIT_ID_INVALID)
+    if (GetPortraitId() == PORTRAIT_ID_INVALID)
     {
         pRes->WriteFieldCResRef(pStruct, GetPortrait(), "Portrait");
     }

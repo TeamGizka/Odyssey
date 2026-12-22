@@ -65,10 +65,10 @@ void CSWSDoor::AIUpdate()
 
     nTimer = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     {
-        CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServerApp = g_pAppManager->GetServerExoApp();
         pServerApp->GetWorldTimer()->GetWorldTime(&nNowDay, &nNowTime);
     }
-    CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServerApp = g_pAppManager->GetServerExoApp();
     pServerApp->GetWorldTimer()->SubtractWorldTimes(
         nNowDay, nNowTime, m_nLastUpdateSeconds, m_nLastUpdateMilliseconds,
         &nDiffDay, &nDiffTime);
@@ -111,7 +111,7 @@ unsigned char CSWSDoor::GetOpenLockDC()
     if (m_nOpenLockDiff == 4)
     {
         char nFixedModifier;
-        switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficultyLevel)
+        switch (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel)
         {
             case 0:
                 nFixedModifier = -5;
@@ -150,7 +150,7 @@ unsigned char CSWSDoor::GetOpenLockDC()
                 nPercent = 30;
                 break;
         }
-        switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficultyLevel)
+        switch (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel)
         {
             case 0:
                 nModifier = -5;
@@ -171,7 +171,7 @@ unsigned char CSWSDoor::GetDetectDC()
 {
     int nDC = m_nTrapDetectDC;
     int nModifier = 0;
-    switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficultyLevel)
+    switch (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel)
     {
         case 0:
             nModifier = -5;
@@ -190,7 +190,7 @@ unsigned char CSWSDoor::GetDisarmDC()
 {
     unsigned char nDC = m_nDisarmDC;
     int nModifier = 0;
-    switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficultyLevel)
+    switch (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel)
     {
         case 0:
             nModifier = -5;
@@ -324,14 +324,14 @@ CSWSObject* CSWSDoor::GetLinkedObject()
     CSWSObject* pLinkedObject = NULL;
     if (m_nLinkedToFlags == DOOR_LINK_DOOR || m_nLinkedToFlags == DOOR_LINK_WAYPOINT)
     {
-        CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServerApp = g_pAppManager->GetServerExoApp();
         pLinkedObject = pServerApp->GetDoorByGameObjectID(m_oidLinkedObject);
         if (pLinkedObject == NULL)
         {
-            pServerApp = g_pAppManager->m_pServerExoApp;
+            pServerApp = g_pAppManager->GetServerExoApp();
             m_oidLinkedObject = pServerApp->GetModule()
                 ->FindObjectByTagOrdinal(m_sLinkedTo, 0UL);
-            pServerApp = g_pAppManager->m_pServerExoApp;
+            pServerApp = g_pAppManager->GetServerExoApp();
             CGameObject* pGameObject = pServerApp->GetGameObject(m_oidLinkedObject);
             if (pGameObject != NULL)
             {
@@ -351,7 +351,7 @@ int CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x005801E0 GOG 0x00580260
     int nState;
 
     nState = 2;
-    pGameObject = g_pAppManager->m_pServerExoApp->GetGameObject(oidOpener);
+    pGameObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidOpener);
     if (pGameObject != NULL)
     {
         pOpener = pGameObject->AsSWSObject();
@@ -481,7 +481,7 @@ BOOL CSWSDoor::SaveDoor(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldBYTE(pStruct, m_bLockable, "Lockable");
     pRes->WriteFieldBYTE(pStruct, m_nLinkedToFlags, "LinkedToFlags");
     pRes->WriteFieldCExoString(pStruct, m_sLinkedTo, "LinkedTo");
-    CResRef cModule((char*)m_sLinkedToModule.CStr());
+    CResRef cModule(m_sLinkedToModule.CStr());
     pRes->WriteFieldCResRef(pStruct, cModule, "LinkedToModule");
     pRes->WriteFieldWORD(pStruct, GetLoadScreenID(), "LoadScreenID");
     pRes->WriteFieldBYTE(pStruct, m_bUseTweakColor, "UseTweakColor");
@@ -866,7 +866,7 @@ void CSWSDoor::PostProcess()
 CSWSDoor::CSWSDoor(OBJECT_ID oidSelf)
     : CSWSObject(CGameObject::OBJECT_TYPE_DOOR, oidSelf, 0)
 {
-    g_pAppManager->m_pServerExoApp->GetServerAIMaster()->AddObject(this, 0);
+    g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(this, 0);
     m_nAnimation = DOOR_ANIMATION_CLOSED;
     m_oidLastOpener = OBJECT_INVALID;
     m_oidLastCloser = OBJECT_INVALID;
@@ -1754,7 +1754,7 @@ int CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
     }
     if (bResult)
     {
-        CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServerApp = g_pAppManager->GetServerExoApp();
         pServerApp->GetModule()->AddObjectToLookupTable(m_sTag, m_nId);
     }
     return bResult;
@@ -1770,7 +1770,7 @@ int CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // Xbox 0x00225C00
     int nState;
 
     nState = 2;
-    pGameObject = g_pAppManager->m_pServerExoApp->GetGameObject(oidOpener);
+    pGameObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidOpener);
     if (pGameObject != NULL)
     {
         pOpener = pGameObject->AsSWSObject();

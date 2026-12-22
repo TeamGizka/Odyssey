@@ -107,14 +107,14 @@ void CSWGuiInGameOptions::HandleInputEvent(int nEvent, int nState)
         case 223:
 #endif
 #ifdef _XBOX
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
 #else
             if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(
                     FALSE))
 #endif
             {
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
                 g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif

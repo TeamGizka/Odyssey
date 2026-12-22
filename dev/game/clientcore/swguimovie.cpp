@@ -17,9 +17,9 @@ void CSWGuiTitleMovies::HandleInputEvent(int nEvent, int nState)
         {
         case 40:
         case 46:
-            g_pAppManager->m_pClientExoApp->SetStartMenuMusicOnMovieEnd(TRUE);
-            g_pAppManager->m_pClientExoApp->StartMenuMusic(TRUE, 127, 2);
-            g_pAppManager->m_pClientExoApp->EnableMainMenuIdleTimer();
+            g_pAppManager->GetClientExoApp()->SetStartMenuMusicOnMovieEnd(TRUE);
+            g_pAppManager->GetClientExoApp()->StartMenuMusic(TRUE, 127, 2);
+            g_pAppManager->GetClientExoApp()->EnableMainMenuIdleTimer();
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             m_pManager->PopModalPanel();
 #ifdef _XBOX
@@ -47,14 +47,14 @@ void CSWGuiTitleMovies::OnMoviePicked(CSWGuiControl* pControl)  // PC 0x0074B4A0
         if (psMovie != NULL)
         {
             int nMovieResult = 0;
-            g_pAppManager->m_pClientExoApp->PlayMovie(*psMovie, nMovieResult,
+            g_pAppManager->GetClientExoApp()->PlayMovie(*psMovie, nMovieResult,
                                                       TRUE, TRUE);
         }
         else
         {
             CExoString sCredits("credits");
             Vector vPosition;
-            CClientExoApp* pExoApp = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pExoApp = g_pAppManager->GetClientExoApp();
             pExoApp->StartCreditSequence(vPosition, sCredits);
         }
     }
@@ -246,7 +246,7 @@ void CSWGuiTitleMovies::OnMoviePicked(CSWGuiControl* pControl)
         if (psMovie != NULL)
         {
             int nMovieResult = 0;
-            g_pAppManager->m_pClientExoApp->PlayMovie(*psMovie, nMovieResult,
+            g_pAppManager->GetClientExoApp()->PlayMovie(*psMovie, nMovieResult,
                                                       TRUE, TRUE);
         }
     }

@@ -223,7 +223,7 @@ void CSWSEncounter::TallyEnemyRadiusPoints()
     {
         m_fAreaPoints = 0.0f;
         CSWSCreature* pCreature =
-            g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
+            g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                 m_oidLastEntered);
         if (pCreature != NULL)
         {
@@ -1585,7 +1585,7 @@ void CSWSEncounter::ClearSpawnList()
     {
         for (nIndex = m_lstSpawnList.num - 1; nIndex >= 0; nIndex--)
         {
-            pEntry = m_lstSpawnList.element[nIndex];
+            pEntry = m_lstSpawnList[nIndex];
             m_lstSpawnList.DelIndex(nIndex);
             if (pEntry != NULL)
             {
@@ -1622,17 +1622,17 @@ void CSWSEncounter::AIUpdate()
     unsigned long nDiffDay, nDiffTime;
     unsigned long nHeartbeatDay, nHeartbeatTime;
     {
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         pServer->GetWorldTimer()->GetWorldTime(&nNowDay, &nNowTime);
     }
     {
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         pServer->GetWorldTimer()->SubtractWorldTimes(
             nNowDay, nNowTime, m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay,
             &nDiffDay, &nDiffTime);
     }
     {
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         pServer->GetWorldTimer()->SubtractWorldTimes(
             nNowDay, nNowTime, m_nLastHeartbeatScriptCalendarDay, m_nLastHeartbeatScriptTimeOfDay,
             &nHeartbeatDay, &nHeartbeatTime);
@@ -1646,7 +1646,7 @@ void CSWSEncounter::AIUpdate()
         m_nLastCreatureKilledCalendarDay != 0 && m_nLastCreatureKilledTimeOfDay != 0)
     {
         unsigned long nResetDay, nResetTime;
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         pServer->GetWorldTimer()->SubtractWorldTimes(
             nNowDay, nNowTime, m_nLastCreatureKilledCalendarDay, m_nLastCreatureKilledTimeOfDay,
             &nResetDay, &nResetTime);
@@ -1754,13 +1754,13 @@ void CSWSEncounter::RemoveFromActiveCreatureCount(float fChallengeRating,
 
             pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_ENCOUNTER_EXHAUSTED;
             pEvent->SetObjectID(0, m_nId);
-            pExoApp = g_pAppManager->m_pServerExoApp;
+            pExoApp = g_pAppManager->GetServerExoApp();
             pExoApp->GetServerAIMaster()->AddEventDeltaTime(
                 0, 0, m_nId, m_nId, CServerAIMaster::EVENT_SIGNAL_EVENT,
                 pEvent);
             if (m_bReset == TRUE)
             {
-                pExoApp = g_pAppManager->m_pServerExoApp;
+                pExoApp = g_pAppManager->GetServerExoApp();
                 pExoApp->GetWorldTimer()->GetWorldTime(&m_nLastCreatureKilledCalendarDay,
                                                        &m_nLastCreatureKilledTimeOfDay);
             }

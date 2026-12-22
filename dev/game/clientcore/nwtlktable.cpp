@@ -50,7 +50,7 @@ void CSWTlkTable::GetTokenValue(const CTlkTableToken& token, CExoString& sValue)
         sValue = g_pAppManager->GetClientExoApp()->GetGUIString(token.m_nStrRef[0]);
         break;
     case CTlkTableToken::GENDER_STRING:
-        sValue = g_pAppManager->GetClientExoApp()->GetGUIString(token.m_nStrRef[(unsigned char)m_currentGender]);
+        sValue = g_pAppManager->GetClientExoApp()->GetGUIString(token.m_nStrRef[m_currentGender]);
         break;
     case CTlkTableToken::FULL_NAME:
     case CTlkTableToken::FIRST_NAME:

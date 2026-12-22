@@ -602,7 +602,7 @@ BOOL CServerAIMaster::AddEventAbsoluteTime(unsigned long nCalendarDay,
     while (pPos != NULL && !bInserted)
     {
         CServerAIEventNode* pOther = m_lEventQueue.GetAtPos(pPos);
-        CWorldTimer* pWorldTimer = m_pExoAppInternal->m_pWorldTimer;
+        CWorldTimer* pWorldTimer = m_pExoAppInternal->GetWorldTimer();
 
         if (pWorldTimer->CompareWorldTimes(
                 pOther->m_nCalendarDay, pOther->m_nTimeOfDay, nCalendarDay,
@@ -980,9 +980,9 @@ BOOL CServerAIMaster::AddEventDeltaTime(
     unsigned long nEventDay;
 
     g_pAppManager->m_pServerExoApp->GetActivePauseState();
-    m_pExoAppInternal->m_pWorldTimer->GetWorldTime(&nNowDay, &nNowTime);
+    m_pExoAppInternal->GetWorldTimer()->GetWorldTime(&nNowDay, &nNowTime);
 
-    CWorldTimer* pWorldTimer = m_pExoAppInternal->m_pWorldTimer;
+    CWorldTimer* pWorldTimer = m_pExoAppInternal->GetWorldTimer();
     if (pWorldTimer->AddWorldTimes(nNowDay, nNowTime, nDayDelta, nTimeDelta,
                                    &nEventDay, &nEventTime) == 0)
     {
@@ -1001,7 +1001,7 @@ BOOL CServerAIMaster::SaveEventQueue(CResGFF* pRes, CResStruct* pStruct)
 
     pRes->AddList(&lstEvents, pStruct, "EventQueue");
 
-    if ((unsigned long)m_lEventQueue.Count() > 0)
+    if (m_lEventQueue.Count() > 0)
     {
         CExoLinkedListNode* pPos = m_lEventQueue.GetHeadPos();
 
@@ -1460,7 +1460,7 @@ void CServerAIMaster::ClearEventQueue()
     while (!m_lEventQueue.IsEmpty())
     {
         CServerAIEventNode* pNode =
-            (CServerAIEventNode*)m_lEventQueue.RemoveHead();
+            m_lEventQueue.RemoveHead();
 
         DeleteEventData(pNode->m_nEventId, pNode->m_pEventData);
         delete pNode;

@@ -95,7 +95,7 @@ CSWGuiInGameCredits::CSWGuiInGameCredits(CSWGuiManager* pManager)  // Xbox 0x001
     C2DA* pCredits = new C2DA("credits", FALSE);
     if (pCredits->Load2DArray())
     {
-        int nNumRows = pCredits->m_nNumRows;
+        int nNumRows = pCredits->GetNumRows();
         m_nTextCount = nNumRows;
         m_pText = new unsigned long[m_nTextCount];
         for (unsigned char nRow = 0; nRow < m_nTextCount; nRow++)
@@ -224,24 +224,24 @@ CSWGuiInGameCredits::~CSWGuiInGameCredits()  // Xbox 0x0011D570
 void CSWGuiInGameCredits::OnPanelAdded()
 {
 #ifndef _XBOX
-    g_pAppManager->m_pClientExoApp->HideMouse(CLIENT_MOUSE_HIDE_EVIL_ENDING);
+    g_pAppManager->GetClientExoApp()->HideMouse(CLIENT_MOUSE_HIDE_EVIL_ENDING);
 #endif
-    g_pAppManager->m_pClientExoApp->GetInGameGui()->SetGlobalUnpauseableState(TRUE);
-    m_nPreviousInputClass = g_pAppManager->m_pClientExoApp->GetInputClass();
+    g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalUnpauseableState(TRUE);
+    m_nPreviousInputClass = g_pAppManager->GetClientExoApp()->GetInputClass();
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
 #endif
 #ifdef _XBOX
-    g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
+    g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
 #else
-    g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, TRUE);
+    g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, TRUE);
 #endif
 #ifndef _XBOX
     m_pMusic = new CExoStreamingSoundSource;
     if (m_pMusic != NULL)
     {
         m_pMusic->SetPriorityGroup(4);
-        CResRef cResRef((char*)m_sMusic.CStr());
+        CResRef cResRef(m_sMusic.CStr());
         m_pMusic->Play(cResRef, 8, FALSE, 1, FALSE);
     }
 #endif
@@ -280,7 +280,7 @@ void CSWGuiInGameCredits::UpdateScrolling(float fElapsed)  // Xbox 0x0011D4F0
         m_lbxCredits.HandleInputEvent(GUIEVENT_DOWN, 1);
         m_fScrollTime -= m_fScrollInterval;
         if (m_lbxCredits.m_cScrollBar.m_nCurValue ==
-            m_lbxCredits.m_cScrollBar.m_nMaxValue)
+            m_lbxCredits.m_cScrollBar.GetMaxValue())
         {
             m_bDeferredRemoval = 0;
             m_nExitState = EXITSTATE_DELETE;

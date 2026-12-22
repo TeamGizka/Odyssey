@@ -78,7 +78,7 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
         CSWGuiMessageBox* pMessageBox;
         if (!m_bCanChangeParty)
         {
-            CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
             CGuiInGame* pInGameGui = pClientExoApp->GetInGameGui();
             pMessageBox = pInGameGui->m_pMessageBox;
             pMessageBox->SetAllowCancel(FALSE);
@@ -145,7 +145,7 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
         }
         else
         {
-            CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
             CGuiInGame* pInGameGui = pClientExoApp->GetInGameGui();
             pMessageBox = pInGameGui->m_pMessageBox;
             pMessageBox->SetAllowCancel(FALSE);
@@ -203,16 +203,16 @@ void CSWGuiPartySelection::OnDone(CSWGuiControl* pControl)
         if (nSelectable == 0 || nForced == 2)
         {
             AcceptParty(FALSE);
-            g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+            g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #ifndef _XBOX
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pPartySelection = 0;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pPartySelection = 0;
             SetToBeRemoved(1);
 #endif
         }
         else if (nSelectable > 0)
         {
             CSWGuiMessageBox* pMessageBox =
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             pMessageBox->SetAllowCancel(TRUE);
             if (nSelectable <= 1 || nSelected >= 2)
                 pMessageBox->SetMessage(STRREF_CONFIRM_PARTY);
@@ -352,8 +352,8 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
 void CSWGuiPartySelection::OnPanelRemoved()
 {
     CSWPartyTable* pPartyTable =
-        g_pAppManager->m_pServerExoApp->GetPartyTable();
-    g_pAppManager->m_pClientExoApp->GetSWParty();
+        g_pAppManager->GetServerExoApp()->GetPartyTable();
+    g_pAppManager->GetClientExoApp()->GetSWParty();
     for (int nNPC = 0; nNPC < 12; nNPC++)
     {
         if (m_aPartyMembers[nNPC].m_bSpawned == 0)
@@ -367,7 +367,7 @@ void CSWGuiPartySelection::OnPanelRemoved()
         }
     }
 #ifndef _XBOX
-    g_pAppManager->m_pClientExoApp->GetInGameGui()->EnableCharacterChangeButtons(TRUE);
+    g_pAppManager->GetClientExoApp()->GetInGameGui()->EnableCharacterChangeButtons(TRUE);
 #endif
     m_bPlaySound = FALSE;
     m_bAllowCancel = FALSE;
@@ -583,13 +583,13 @@ void CSWGuiPartySelection::AcceptParty(BOOL bCancelled)
 // PC 0x0071E9C0 GOG 0x0071E720 Xbox 0x000F1180
 void CSWGuiPartySelection::ConfirmPartySelection(CSWGuiControl*)
 {
-    CGuiInGame* pInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
     if (pInGame->m_pMessageBox->m_bAccepted != 0)
     {
         AcceptParty(FALSE);
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #ifndef _XBOX
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pPartySelection = 0;
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pPartySelection = 0;
 #endif
         SetToBeRemoved(1);
     }
@@ -627,7 +627,7 @@ void CSWGuiPartySelection::SetAddRemoveLabel(BOOL bAdd)
 // PC 0x0071EB00 GOG 0x0071E860 Xbox 0x000F11E0
 void CSWGuiPartySelection::UpdateVisibleCharacters()
 {
-    CSWPartyTable* pPartyTable = g_pAppManager->m_pServerExoApp->GetPartyTable();
+    CSWPartyTable* pPartyTable = g_pAppManager->GetServerExoApp()->GetPartyTable();
     CSWGuiPartySelectionButton* pShared;
     if (pPartyTable->GetIsNPCAvailable(NPC_HANHARR))
     {
@@ -762,7 +762,7 @@ void CSWGuiPartySelection::HandleInputEvent(int nEvent, BOOL bPressed)
             }
             else
             {
-                CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+                CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
                 CGuiInGame* pInGameGui = pClientExoApp->GetInGameGui();
                 CSWGuiMessageBox* pMessageBox = pInGameGui->m_pMessageBox;
                 pMessageBox->SetAllowCancel(FALSE);
@@ -802,19 +802,19 @@ void CSWGuiPartySelection::OnPanelAdded()  // Xbox 0x000F1470
     BOOL bUnescapable = pServer->GetCreatureByGameObjectID(pServer->GetPlayerCreatureId())->GetArea()->m_bUnescapable;
     m_bCanChangeParty = !bUnescapable || m_bPlaySound;
     m_nCannotChangeStrRef = STRREF_CANNOT_CHANGE_PARTY;
-    CSWSCreature* pPC = (CSWSCreature*)g_pAppManager->m_pServerExoApp->GetGameObject(
-        g_pAppManager->m_pServerExoApp->GetFirstPCObject());
+    CSWSCreature* pPC = (CSWSCreature*)g_pAppManager->GetServerExoApp()->GetGameObject(
+        g_pAppManager->GetServerExoApp()->GetFirstPCObject());
     if (pPC != NULL && !pPC->m_bPlayerCreated)
     {
         m_bCanChangeParty = FALSE;
         m_nCannotChangeStrRef = STRREF_CANNOT_CHANGE_PARTY;
     }
-    if (m_bCanChangeParty && !g_pAppManager->m_pClientExoApp->GetSWParty()->IsPartyHealthy())
+    if (m_bCanChangeParty && !g_pAppManager->GetClientExoApp()->GetSWParty()->IsPartyHealthy())
     {
         m_bCanChangeParty = FALSE;
         m_nCannotChangeStrRef = STRREF_CANNOT_CHANGE_UNCONSCIOUS;
     }
-    if (m_bCanChangeParty && g_pAppManager->m_pClientExoApp->GetSWParty()->IsPartyInCombat())
+    if (m_bCanChangeParty && g_pAppManager->GetClientExoApp()->GetSWParty()->IsPartyInCombat())
     {
         m_bCanChangeParty = FALSE;
         m_nCannotChangeStrRef = STRREF_CANNOT_CHANGE_COMBAT;
@@ -947,18 +947,18 @@ void CSWGuiPartySelection::OnPanelAdded()
     m_bCanChangeParty = !bUnescapable || m_bPlaySound;
     m_nCannotChangeStrRef = STRREF_CANNOT_CHANGE_PARTY;
     CSWSCreature* pPC = (CSWSCreature*)g_pAppManager->m_pServerExoApp->GetGameObject(
-        g_pAppManager->m_pServerExoApp->GetFirstPCObject());
+        g_pAppManager->GetServerExoApp()->GetFirstPCObject());
     if (pPC != NULL && !pPC->m_bPlayerCreated)
     {
         m_bCanChangeParty = FALSE;
         m_nCannotChangeStrRef = STRREF_CANNOT_CHANGE_PARTY;
     }
-    if (m_bCanChangeParty && !g_pAppManager->m_pClientExoApp->GetSWParty()->IsPartyHealthy())
+    if (m_bCanChangeParty && !g_pAppManager->GetClientExoApp()->GetSWParty()->IsPartyHealthy())
     {
         m_bCanChangeParty = FALSE;
         m_nCannotChangeStrRef = STRREF_CANNOT_CHANGE_UNCONSCIOUS;
     }
-    if (m_bCanChangeParty && g_pAppManager->m_pClientExoApp->GetSWParty()->IsPartyInCombat())
+    if (m_bCanChangeParty && g_pAppManager->GetClientExoApp()->GetSWParty()->IsPartyInCombat())
     {
         m_bCanChangeParty = FALSE;
         m_nCannotChangeStrRef = STRREF_CANNOT_CHANGE_COMBAT;
@@ -1075,7 +1075,7 @@ void CSWGuiPartySelection::OnPanelAdded()
     CSWGuiPanel::OnPanelAdded();
     g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
         CClientExoApp::TUTORIAL_PARTY_SELECTION, OBJECT_INVALID, OBJECT_INVALID, 0);
-    g_pAppManager->m_pClientExoApp->GetInGameGui()->EnableCharacterChangeButtons(FALSE);
+    g_pAppManager->GetClientExoApp()->GetInGameGui()->EnableCharacterChangeButtons(FALSE);
 }
 #endif
 // PC 0x0071FDE0 GOG 0x0071F420 Xbox 0x000F2430

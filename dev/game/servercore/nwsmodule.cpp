@@ -666,7 +666,7 @@ BOOL CSWSModule::SaveModuleInProgress()
     pStats->m_nProgress = 1;
     CSWReentrantServerStats* pStatsNow = g_pAppManager->m_pReentrantServerStats;
     unsigned long nProgress = pStatsNow->m_nProgressTotal;
-    pExoApp = g_pAppManager->m_pServerExoApp;
+    pExoApp = g_pAppManager->GetServerExoApp();
     pExoApp->GetSWSMessage()->SendServerToPlayerLoadBar_UpdateStallEvent(
         1, nProgress);
     return TRUE;
@@ -676,11 +676,11 @@ void CSWSModule::SavePrimaryPlayerInfo(CSWSCreature* pCreature,
                                       const CExoString& sPath)
 {
 #ifdef _XBOX
-    CSWSPlayer* pPlayer = g_pAppManager->m_pServerExoApp->
+    CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->
         GetClientObjectByObjectId(pCreature->GetId());
 #else
-    CSWSPlayer* pPlayer = g_pAppManager->m_pServerExoApp->
-        GetClientObjectByObjectId(pCreature->m_nId);
+    CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->
+        GetClientObjectByObjectId(pCreature->GetId());
 #endif
     CResGFF* pGFF = new CResGFF;
 #ifdef _XBOX
@@ -699,7 +699,7 @@ void CSWSModule::SavePrimaryPlayerInfo(CSWSCreature* pCreature,
         BOOL bIsPrimaryPlayer = pPlayer->m_bIsAllowedToSave;
         pGFF->WriteFieldBYTE(pStruct, bIsPrimaryPlayer,
                              "Mod_IsPrimaryPlr");
-        OBJECT_ID oidPlayer = pCreature->m_nId;
+        OBJECT_ID oidPlayer = pCreature->GetId();
         pGFF->WriteFieldDWORD(pStruct, oidPlayer, "ObjectId");
         pCreature->SaveCreature(pGFF, pStruct);
         sFileName = sPath + "\\" + "Player";
@@ -720,7 +720,7 @@ void CSWSModule::SetIntraAreaGoal(CPathfindInformation* pPathfind)
 
         CGameObject* pObject;
         int* pTransitions = pPathfind->m_pAreaPathCost;
-        CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
         if (pExoApp->GetObjectArray()->GetGameObject(
                 pTransitions[0], &pObject) ==
             CGameObjectArray::SUCCESS)
@@ -783,7 +783,7 @@ BOOL CSWSModule::InterAreaDFS(int nArea, int nDepth,
     }
     OBJECT_ID* pSuccessors = NULL;
     int nCount = GenerateInterAreaDFSSuccessors(nArea, pPathfind, &pSuccessors);
-    CGameObjectArray* pArray = g_pAppManager->m_pServerExoApp->GetObjectArray();
+    CGameObjectArray* pArray = g_pAppManager->GetServerExoApp()->GetObjectArray();
     for (int i = 0; i < nCount; i++)
     {
         pPathfind->m_pAreaPathCost[nArea] = pSuccessors[i];
@@ -874,10 +874,10 @@ unsigned long CSWSModule::LoadModuleInProgress(int nAreasLoaded, int nAreasToLoa
     }
     if (!m_bIsSaveGame)
     {
-        m_oidArea = pArea->m_nId;
+        m_oidArea = pArea->GetId();
     }
     g_pAppManager->m_pReentrantServerStats->m_nProgress = nAreasLoaded + 1;
-    g_pAppManager->m_pServerExoApp->GetSWSMessage()
+    g_pAppManager->GetServerExoApp()->GetSWSMessage()
         ->SendServerToPlayerLoadBar_UpdateStallEvent(nAreasLoaded + 1, -1);
     return 0;
 }
@@ -890,7 +890,7 @@ unsigned long CSWSModule::LoadModuleFinish()
     CSWReentrantServerStats* pStats = g_pAppManager->m_pReentrantServerStats;
     int nProgress = pStats->m_nProgressTotal;
     pStats->m_nProgress = nProgress;
-    CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
     pExoApp->GetSWSMessage()->SendServerToPlayerLoadBar_UpdateStallEvent(
         nProgress, -1);
     PostProcess();
@@ -898,10 +898,10 @@ unsigned long CSWSModule::LoadModuleFinish()
     CScriptEvent* pEvent = new CScriptEvent;
 
     pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_MODULE_LOAD;
-    pExoApp = g_pAppManager->m_pServerExoApp;
+    pExoApp = g_pAppManager->GetServerExoApp();
     pExoApp->GetServerAIMaster()->AddEventDeltaTime(
         0, 0, m_nId, m_nId, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-    g_pAppManager->m_pServerExoApp->GetServerAIMaster()->
+    g_pAppManager->GetServerExoApp()->GetServerAIMaster()->
         LoadReputationAdjustments();
     m_pRes->Release();
     m_bModuleLoadFinished = TRUE;
@@ -933,7 +933,7 @@ BOOL CSWSModule::SaveStatic(CERFFile* pERFFile, const CExoString& sFileType,
         {
             CExoString* pName = pResources->GetString(nResource);
             CRes* pRes = g_pExoResMan->GetResObject(
-                (char*)pName->CStr(), nResType);
+                pName->CStr(), nResType);
 
             if (pRes == NULL)
             {
@@ -948,7 +948,7 @@ BOOL CSWSModule::SaveStatic(CERFFile* pERFFile, const CExoString& sFileType,
                 {
                     pRes = new CRes;
                 }
-                g_pExoResMan->SetResObject((char*)pName->CStr(), nResType, pRes);
+                g_pExoResMan->SetResObject(pName->CStr(), nResType, pRes);
                 bCreated = TRUE;
             }
 
@@ -956,7 +956,7 @@ BOOL CSWSModule::SaveStatic(CERFFile* pERFFile, const CExoString& sFileType,
             {
                 if (pRes->Demand() != NULL)
                 {
-                    pERFFile->WriteResource((char*)pName->CStr(), nResType,
+                    pERFFile->WriteResource(pName->CStr(), nResType,
                                             pRes, bIsGFF, (void*)-1);
                     pRes->Release();
                 }
@@ -991,9 +991,9 @@ BOOL CSWSModule::AIUpdate()
     unsigned long nDay;
     CServerExoApp* pExoApp;
 
-    pExoApp = g_pAppManager->m_pServerExoApp;
+    pExoApp = g_pAppManager->GetServerExoApp();
     pExoApp->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
-    pExoApp = g_pAppManager->m_pServerExoApp;
+    pExoApp = g_pAppManager->GetServerExoApp();
     pExoApp->GetWorldTimer()->SubtractWorldTimes(
         nDay, nTime, m_nLastHeartbeatScriptCalendarDay, m_nLastHeartbeatScriptTimeOfDay, &nDiffDay, &nDiffTime);
     if (nDiffTime >= 6000)
@@ -1006,14 +1006,14 @@ BOOL CSWSModule::AIUpdate()
         m_nLastHeartbeatScriptTimeOfDay = nTime;
         return TRUE;
     }
-    pExoApp = g_pAppManager->m_pServerExoApp;
+    pExoApp = g_pAppManager->GetServerExoApp();
     pExoApp->GetWorldTimer()->SubtractWorldTimes(nDay, nTime, m_nLastUpdateCalendarDay,
                                                  m_nLastUpdateTimeOfDay, &nDiffDay,
                                                  &nDiffTime);
     UpdateTime(nDay, nTime, nDiffTime);
     m_nLastUpdateCalendarDay = nDay;
     m_nLastUpdateTimeOfDay = nTime;
-    if (g_pAppManager->m_pServerExoApp->GetActivePauseState() == 1)
+    if (g_pAppManager->GetServerExoApp()->GetActivePauseState() == 1)
     {
         TimeStopSanityCheck();
     }
@@ -1031,7 +1031,7 @@ int CSWSModule::DoUpdate()
         return AIUpdate();
     }
 
-    pExoApp = g_pAppManager->m_pServerExoApp;
+    pExoApp = g_pAppManager->GetServerExoApp();
     pArea = pExoApp->GetAreaByGameObjectID(m_oidArea);
     if (pArea != NULL)
     {
@@ -1086,7 +1086,7 @@ unsigned long CSWSModule::PlotInterAreaPath(CPathfindInformation* pPathfind,
     {
         if (pPathfind->m_nAreaPathLength > 1)
         {
-            nCount = pPathfind->m_nAreaListCount;
+            nCount = pPathfind->GetAreaListCount();
             pNewList = new OBJECT_ID[nCount + 1];
             for (i = 0; i < nCount; i++)
             {
@@ -1153,12 +1153,12 @@ unsigned long CSWSModule::PlotPath(CPathfindInformation* pPathfind, unsigned lon
         pPathfind->m_bFullComplete = FALSE;
         pPathfind->m_bNewPoints = FALSE;
     }
-    g_pAppManager->m_pServerExoApp->GetServerAIMaster()->m_nLastEvent[0] = 1;
+    g_pAppManager->GetServerExoApp()->GetServerAIMaster()->m_nLastEvent[0] = 1;
     nResult = PlotInterAreaPath(pPathfind, nFlags);
     if (RenderAi)
     {
         oidCreature = pPathfind->m_oidSelf;
-        pCreature = g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
+        pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
             oidCreature);
         if (nResult == CSWSObject::ACTION_COMPLETE)
         {
@@ -1399,7 +1399,7 @@ void CSWSModule::SaveLimboCreatures(CResGFF* pRes, CResStruct* pStruct)
     CResList cList;
     CResStruct cCreatureStruct;
     CGameObject* pObject;
-    CGameObjectArray* pArray = g_pAppManager->m_pServerExoApp->GetObjectArray();
+    CGameObjectArray* pArray = g_pAppManager->GetServerExoApp()->GetObjectArray();
 
     pRes->AddList(&cList, pStruct, "Creature List");
     for (int i = 0; i < m_aGameObjectsLimbo.num; i++)
@@ -1411,7 +1411,7 @@ void CSWSModule::SaveLimboCreatures(CResGFF* pRes, CResStruct* pStruct)
             EXOXBOXASSERT(pCreature);
 
             pRes->AddListElement(&cCreatureStruct, &cList, GFF_STRUCT_LIMBO_CREATURE);
-            pRes->WriteFieldDWORD(&cCreatureStruct, pCreature->m_nId,
+            pRes->WriteFieldDWORD(&cCreatureStruct, pCreature->GetId(),
                                   "ObjectId");
             pCreature->SaveCreature(pRes, &cCreatureStruct);
         }
@@ -1576,10 +1576,10 @@ unsigned long CSWSModule::GetPlayerIndexInPlayerList(CSWSPlayer* pPlayer)
                 g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
                     pPlayer->m_oidPCObject);
 
-            CSWSCreatureStats* pStats = pCreature->m_pStats;
+            CSWSCreatureStats* pStats = pCreature->GetStats();
             if (pListItem->m_lsFirstName == pStats->m_lsFirstName)
             {
-                pStats = pCreature->m_pStats;
+                pStats = pCreature->GetStats();
                 if (pListItem->m_lsLastName == pStats->m_lsLastName)
                     return nIndex;
             }
@@ -1601,7 +1601,7 @@ unsigned long CSWSModule::GetPrimaryPlayerIndex()
         do
         {
             NWPlayerListItem_st* pPlayer =
-                (NWPlayerListItem_st*)m_lstPlayers.GetAtPos(pNode);
+                m_lstPlayers.GetAtPos(pNode);
 
             if (pPlayer->m_bIsPrimaryPlayer == TRUE)
             {
@@ -1620,7 +1620,7 @@ BOOL CSWSModule::AddObjectToLookupTable(const CExoString& sTag,
                                         OBJECT_ID oidObject)
 {
     CExoString sTagCopy = sTag;
-    int nIndex = FindTagPositionInTable((char*)sTagCopy.CStr());
+    int nIndex = FindTagPositionInTable(sTagCopy.CStr());
     CSWSTagNode cNode;
 
     cNode.m_oidObject = oidObject;
@@ -1663,7 +1663,7 @@ BOOL CSWSModule::RemoveObjectFromLookupTable(const CExoString& sTag,
                                              OBJECT_ID oidObject)
 {
     CExoString sTagCopy = sTag;
-    int nIndex = FindTagPositionInTable((char*)sTagCopy.CStr());
+    int nIndex = FindTagPositionInTable(sTagCopy.CStr());
 
     while (nIndex < m_aTagLookupTable.num &&
            m_aTagLookupTable[nIndex].m_oidObject != oidObject)
@@ -1683,7 +1683,7 @@ OBJECT_ID CSWSModule::FindObjectByTagOrdinal(const CExoString& sTag,
                                              unsigned long nNth)
 {
     CExoString sTagCopy = sTag;
-    int nIndex = nNth + FindTagPositionInTable((char*)sTagCopy.CStr());
+    int nIndex = nNth + FindTagPositionInTable(sTagCopy.CStr());
 
     if (nIndex < m_aTagLookupTable.num &&
         sTagCopy == m_aTagLookupTable[nIndex].m_sTag)
@@ -1701,7 +1701,7 @@ OBJECT_ID CSWSModule::FindObjectByTagTypeOrdinal(const CExoString& sTag,
     CGameObject* pObject;
     CExoString sTagLower = sTag.LowerCase();
     CGameObjectArray* pArray = NULL;
-    int nIndex = FindTagPositionInTable((char*)sTagLower.CStr());
+    int nIndex = FindTagPositionInTable(sTagLower.CStr());
     unsigned long nSkip = nNth;
 
     for (; nIndex < m_aTagLookupTable.num &&
@@ -1710,7 +1710,7 @@ OBJECT_ID CSWSModule::FindObjectByTagTypeOrdinal(const CExoString& sTag,
     {
         if (pArray == NULL)
         {
-            pArray = g_pAppManager->m_pServerExoApp->GetObjectArray();
+            pArray = g_pAppManager->GetServerExoApp()->GetObjectArray();
         }
         if (pArray->GetGameObject(m_aTagLookupTable[nIndex].m_oidObject,
                                   &pObject) == CGameObjectArray::SUCCESS &&
@@ -1762,10 +1762,10 @@ void CSWSModule::UpdateTime(unsigned long nDay, unsigned long nTime,
     unsigned char nUpdateMask;
     CServerExoApp* pExoApp;
 
-    pExoApp = g_pAppManager->m_pServerExoApp;
+    pExoApp = g_pAppManager->GetServerExoApp();
     pExoApp->GetWorldTimer()->ConvertFromCalendarDay(
         nDay, &nYear, &nMonth, &nDayOfMonth);
-    pExoApp = g_pAppManager->m_pServerExoApp;
+    pExoApp = g_pAppManager->GetServerExoApp();
     pExoApp->GetWorldTimer()->ConvertFromTimeOfDay(
         nTime, &nHour, &nMinute, &nSecond, &nMillisecond);
 
@@ -1825,7 +1825,7 @@ void CSWSModule::UpdateTime(unsigned long nDay, unsigned long nTime,
     if (nUpdateMask != 0)
     {
         CExoLinkedList<CSWSClient>* pPlayerList =
-            g_pAppManager->m_pServerExoApp->GetPlayerList();
+            g_pAppManager->GetServerExoApp()->GetPlayerList();
         CExoLinkedListNode* pNode = pPlayerList->GetHeadPos();
         while (pNode != NULL)
         {
@@ -2142,7 +2142,7 @@ BOOL CSWSModule::LoadLimboCreatures(CResGFF* pRes, CResStruct* pStruct,
                                                  "ZOrientation", bSuccess,
                                                  0.0f));
                         pCreature->CSWSObject::SetOrientation(vOrientation);
-                        AddObjectToLimbo(pCreature->m_nId);
+                        AddObjectToLimbo(pCreature->GetId());
                     }
                 }
             }
@@ -2609,10 +2609,10 @@ int CSWSModule::GetTime(unsigned long* pnYear, unsigned long* pnMonth,
 void CSWSModule::AddModuleResources(const CExoString& sModuleName)  // PC 0x005051C0 GOG 0x004FD2A0 Xbox 0x001B4160
 {
     CExoString sResourceName;
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     int nWaitCount = 0;
     int nProgress = pClientExoApp->GetLoadStep(0);
-    pClientExoApp = g_pAppManager->m_pClientExoApp;
+    pClientExoApp = g_pAppManager->GetClientExoApp();
     int nProgressEnd = nProgress + pClientExoApp->GetLoadStep(1);
 
     g_pExoResMan->FindModuleDownloadedPkg(sModuleName);
@@ -2620,22 +2620,22 @@ void CSWSModule::AddModuleResources(const CExoString& sModuleName)  // PC 0x0050
 #ifdef _XBOX
     g_pExoResMan->AddResourceImageFile("HD0:footsteps");
     nProgress += nProgressIncrement;
-    g_pAppManager->m_pClientExoApp->SetLoadBarProgress(nProgress, TRUE);
+    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(nProgress, TRUE);
     UpdateScreen(0.033333335f, FALSE, FALSE);
     g_pExoResMan->AddEncapsulatedResourceFile(
         g_pExoResMan->CacheResource("HD0:gui", RESTYPE_ERF), CExoResMan::PRIORITY_MODULE);
     nProgress += nProgressIncrement;
-    g_pAppManager->m_pClientExoApp->SetLoadBarProgress(nProgress, TRUE);
+    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(nProgress, TRUE);
     UpdateScreen(0.033333335f, FALSE, FALSE);
     g_pExoResMan->AddEncapsulatedResourceFile(
         g_pExoResMan->CacheResource("HD0:p_mdl", RESTYPE_ERF), CExoResMan::PRIORITY_MODULE);
     nProgress += nProgressIncrement;
-    g_pAppManager->m_pClientExoApp->SetLoadBarProgress(nProgress, TRUE);
+    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(nProgress, TRUE);
     UpdateScreen(0.033333335f, FALSE, FALSE);
     g_pExoResMan->AddEncapsulatedResourceFile(
         g_pExoResMan->CacheResource("HD0:p_tex", RESTYPE_ERF), CExoResMan::PRIORITY_MODULE);
     nProgress += nProgressIncrement;
-    g_pAppManager->m_pClientExoApp->SetLoadBarProgress(nProgress, TRUE);
+    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(nProgress, TRUE);
     UpdateScreen(0.033333335f, FALSE, FALSE);
     g_pExoResMan->AddEncapsulatedResourceFile(
         g_pExoResMan->CacheResource("HD0:p_npc", RESTYPE_ERF), CExoResMan::PRIORITY_MODULE);
@@ -2652,11 +2652,11 @@ void CSWSModule::AddModuleResources(const CExoString& sModuleName)  // PC 0x0050
     g_pExoResMan->AddEncapsulatedResourceFile(
         g_pExoResMan->CacheResource("HD0:weapons", RESTYPE_ERF), CExoResMan::PRIORITY_MODULE);
     nProgress += nProgressIncrement;
-    g_pAppManager->m_pClientExoApp->SetLoadBarProgress(nProgress, TRUE);
+    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(nProgress, TRUE);
     UpdateScreen(0.033333335f, FALSE, FALSE);
 #else
     nProgress += nProgressIncrement;
-    g_pAppManager->m_pClientExoApp->SetLoadBarProgress(nProgress, TRUE);
+    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(nProgress, TRUE);
     UpdateScreen(0.033333335f, FALSE, FALSE);
 #endif
 
@@ -2717,7 +2717,7 @@ void CSWSModule::AddModuleResources(const CExoString& sModuleName)  // PC 0x0050
             if (nWaitCount > 100)
             {
                 nProgress = min(nProgress + nProgressIncrement, nProgressEnd);
-                pClientExoApp = g_pAppManager->m_pClientExoApp;
+                pClientExoApp = g_pAppManager->GetClientExoApp();
                 pClientExoApp->SetLoadBarProgress(nProgress, TRUE);
                 UpdateScreen(0.033333335f, FALSE, FALSE);
                 nWaitCount = 0;
@@ -2725,9 +2725,9 @@ void CSWSModule::AddModuleResources(const CExoString& sModuleName)  // PC 0x0050
         }
     }
     unsigned char nLoadedFlags = g_pExoResMan->m_nAsyncLoadedFlags;
-    pClientExoApp = g_pAppManager->m_pClientExoApp;
+    pClientExoApp = g_pAppManager->GetClientExoApp();
     pClientExoApp->SetModuleResourceLoaded(nLoadedFlags);
-    g_pAppManager->m_pClientExoApp->SetLoadBarProgress(nProgressEnd, TRUE);
+    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(nProgressEnd, TRUE);
     UpdateScreen(0.033333335f, FALSE, FALSE);
 }
 // PC 0x00505500 GOG 0x004FD5E0 Xbox 0x001B47B0
@@ -2869,7 +2869,7 @@ void CSWSModule::RemoveModuleResources(const CExoString& sModuleName)
 
     g_pExoResMan->RemoveEncapsulatedResourceFile("HD0:players");
 #endif
-    g_pAppManager->m_pClientExoApp->ResetModuleResourcesLoaded();
+    g_pAppManager->GetClientExoApp()->ResetModuleResourcesLoaded();
 }
 // PC 0x00505DB0 GOG 0x004FDE90 Xbox 0x001B4F00
 CExoString CSWSModule::GetModuleResourceName()

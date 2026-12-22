@@ -225,7 +225,7 @@ CAurCamera* CClientExoApp::GetModuleCamera()
 // PC 0x006387A0 GOG 0x00638690 Xbox 0x0001A3C0
 CGameObjectArray* CClientExoApp::GetGameObjectArray()
 {
-    return m_pcExoAppInternal->m_pGameObjectArray;
+    return m_pcExoAppInternal->GetGameObjectArray();
 }
 // PC 0x006387B0 GOG 0x006386A0 Xbox 0x0001A3D0
 CSWCObject* CClientExoApp::GetGameObject(OBJECT_ID oidObject)

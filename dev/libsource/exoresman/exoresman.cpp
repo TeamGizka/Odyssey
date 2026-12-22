@@ -467,7 +467,7 @@ int CExoResMan::CancelRequest(CRes* pRes)
             return 0;
         }
 
-        switch (pRes->m_nResId >> 30)
+        switch (pRes->GetID() >> 30)
         {
         case 3:
             if (m_pCurrentAsyncFile != NULL && pRes->m_nRequestCount == 0)
@@ -480,7 +480,7 @@ int CExoResMan::CancelRequest(CRes* pRes)
             pTable->m_pExoPackedFile[0]->DeleteRefCount();
             break;
         case 0:
-            pTable->m_pExoPackedFile[(pRes->m_nResId >> 20) & 0x3FF]
+            pTable->m_pExoPackedFile[(pRes->GetID() >> 20) & 0x3FF]
                 ->DeleteRefCount();
             break;
         }
@@ -515,7 +515,7 @@ void* CExoResMan::Demand(CRes* pRes)
     CExoLinkedListNode* pPos;
     CRes* pCurrent;
 
-    if (pRes != NULL && pRes->m_nResId != 0xFFFFFFFF)
+    if (pRes != NULL && pRes->GetID() != 0xFFFFFFFF)
     {
         unsigned long nFlags = pRes->m_nFlags;
 
@@ -565,7 +565,7 @@ void* CExoResMan::Demand(CRes* pRes)
         {
             BOOL bServiced;
 
-            switch (pRes->m_nResId >> 30)
+            switch (pRes->GetID() >> 30)
             {
             case 3:
                 bServiced = ServiceFromDirectory(pRes, FALSE);
@@ -690,7 +690,7 @@ int CExoResMan::Release(CRes* pRes)
         return -1;
     }
 
-    if ((pRes->m_nResId & 0xC0000000) == 0x40000000)
+    if ((pRes->GetID() & 0xC0000000) == 0x40000000)
     {
         CExoKeyTable* pTable = GetTable(pRes);
 
@@ -749,7 +749,7 @@ void CExoResMan::Update(unsigned long nTime)
         m_pCurrentAsyncRes = m_lstRequests.GetHead();
     }
 
-    unsigned long nResId = m_pCurrentAsyncRes->m_nResId;
+    unsigned long nResId = m_pCurrentAsyncRes->GetID();
 
     if (nResId == 0xFFFFFFFF)
     {
@@ -808,7 +808,7 @@ BOOL CExoResMan::ReadRaw(CRes* pRes, int nSize, char* pBuffer)
 {
     int bResult;
 
-    switch (pRes->m_nResId >> 30)
+    switch (pRes->GetID() >> 30)
     {
     case 3:
         bResult = ServiceFromDirectoryRaw(pRes, nSize, pBuffer);
@@ -973,7 +973,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
         }
         else
         {
-            g_pAppManager->m_pClientExoApp->SetMissingFilePending(TRUE);
+            g_pAppManager->GetClientExoApp()->SetMissingFilePending(TRUE);
         }
 
         if (bResult)
@@ -1000,7 +1000,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
             }
             else
             {
-                g_pAppManager->m_pClientExoApp->SetMissingFilePending(TRUE);
+                g_pAppManager->GetClientExoApp()->SetMissingFilePending(TRUE);
             }
 
             if (bResult)
@@ -1037,7 +1037,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
                     }
                     else
                     {
-                        g_pAppManager->m_pClientExoApp->SetMissingFilePending(TRUE);
+                        g_pAppManager->GetClientExoApp()->SetMissingFilePending(TRUE);
                     }
 
                     if (nDownloadedPackage == 0)
@@ -1993,7 +1993,7 @@ CExoKeyTable* CExoResMan::GetTable(CRes* pRes)
 {
     CExoLinkedList<CExoKeyTable>* pList;
 
-    switch (pRes->m_nResId >> 30)
+    switch (pRes->GetID() >> 30)
     {
     case 3:
         pList = &m_lstDirectories;
@@ -2020,7 +2020,7 @@ CExoKeyTable* CExoResMan::GetTable(CRes* pRes)
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->GetID() >> 14) & 0x3F))
         {
             return pTable;
         }
@@ -2050,24 +2050,24 @@ int g_nContiguousResourceMemory;
 // PC 0x004078B0 GOG 0x00407880 Xbox 0x00153840
 BOOL CExoResMan::Malloc(CRes* pRes)
 {
-    while ((int)pRes->m_nSize > m_nAvailableMemory && FreeChunk())
+    while ((int)pRes->GetSize() > m_nAvailableMemory && FreeChunk())
     {
     }
 
-    m_nAvailableMemory -= pRes->m_nSize;
+    m_nAvailableMemory -= pRes->GetSize();
 
 #ifdef _XBOX
     if (pRes->m_bAllocPrefix)
     {
         if (pRes->m_pKeyEntry->m_nType == RESTYPE_MDX)
         {
-            unsigned long nAllocSize = pRes->m_nSize + 6;
+            unsigned long nAllocSize = pRes->GetSize() + 6;
             pRes->m_pResource = D3D_AllocContiguousMemory(nAllocSize, 128);
             g_nContiguousResourceMemory += ROUND_TO_XBOX_PAGES(nAllocSize);
         }
         else
         {
-            pRes->m_pResource = new char[pRes->m_nSize + 6];
+            pRes->m_pResource = new char[pRes->GetSize() + 6];
         }
         pRes->m_pResource = (char*)pRes->m_pResource + 6;
     }
@@ -2075,13 +2075,13 @@ BOOL CExoResMan::Malloc(CRes* pRes)
     {
         if (pRes->m_pKeyEntry->m_nType == RESTYPE_TPC)
         {
-            unsigned long nAllocSize = pRes->m_nSize + 10;
+            unsigned long nAllocSize = pRes->GetSize() + 10;
             pRes->m_pResource = D3D_AllocContiguousMemory(nAllocSize, 128);
             g_nContiguousResourceMemory += ROUND_TO_XBOX_PAGES(nAllocSize);
         }
         else
         {
-            pRes->m_pResource = new char[pRes->m_nSize + 10];
+            pRes->m_pResource = new char[pRes->GetSize() + 10];
         }
     }
 #else
@@ -2101,7 +2101,7 @@ BOOL CExoResMan::Malloc(CRes* pRes)
 
     if (pRes->m_pResource == NULL)
     {
-        m_nAvailableMemory += pRes->m_nSize;
+        m_nAvailableMemory += pRes->GetSize();
         return FALSE;
     }
 
@@ -2290,7 +2290,7 @@ BOOL CExoResMan::ServiceFromEncapsulated(CRes* pRes, BOOL bAsync)
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->GetID() >> 14) & 0x3F))
         {
             if (bAsync)
             {
@@ -2310,7 +2310,7 @@ BOOL CExoResMan::ServiceFromEncapsulated(CRes* pRes, BOOL bAsync)
 
                 m_pCurrentAsyncFile = pTable->m_pExoPackedFile[0]->GetAsyncFile();
                 pTable->m_pExoPackedFile[0]->ReadResourceAsync(
-                    pRes->m_nResId, pRes->m_pResource, nSize, 0);
+                    pRes->GetID(), pRes->m_pResource, nSize, 0);
                 return TRUE;
             }
 
@@ -2372,9 +2372,9 @@ int CExoResMan::ServiceFromImage(CRes* pRes, BOOL bAsync)
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->GetID() >> 14) & 0x3F))
         {
-            unsigned long nIndex = pRes->m_nResId & 0x3FFF;
+            unsigned long nIndex = pRes->GetID() & 0x3FFF;
 
             pRes->m_nSize = pTable->m_pExoPackedFile[0]->GetResourceSize(nIndex);
             pRes->m_pResource =
@@ -2403,7 +2403,7 @@ BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
         return FALSE;
     }
 
-    unsigned long nFile = (pRes->m_nResId >> 20) & 0x3FF;
+    unsigned long nFile = (pRes->GetID() >> 20) & 0x3FF;
 
     CExoKeyTable* pTable;
     CExoLinkedListNode* pPos = m_lstKeyTables.GetHeadPos();
@@ -2416,7 +2416,7 @@ BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->GetID() >> 14) & 0x3F))
         {
             if (bAsync)
             {
@@ -2437,7 +2437,7 @@ BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
                 m_pCurrentAsyncFile =
                     pTable->m_pExoPackedFile[nFile]->GetAsyncFile();
                 pTable->m_pExoPackedFile[nFile]->ReadResourceAsync(
-                    pRes->m_nResId, pRes->m_pResource, nSize, 0);
+                    pRes->GetID(), pRes->m_pResource, nSize, 0);
                 return TRUE;
             }
 
@@ -2662,14 +2662,14 @@ void CExoResMan::FreeResourceData(CRes* pRes)
     {
         if (pRes->m_pResource != NULL)
         {
-            if ((pRes->m_nResId & 0xC0000000) != 0x40000000)
+            if ((pRes->GetID() & 0xC0000000) != 0x40000000)
             {
 #ifdef _XBOX
                 if (pRes->m_bAllocPrefix)
                 {
                     if (pRes->m_pKeyEntry->m_nType == RESTYPE_MDX)
                     {
-                        g_nContiguousResourceMemory -= ROUND_TO_XBOX_PAGES(pRes->m_nSize + 6);
+                        g_nContiguousResourceMemory -= ROUND_TO_XBOX_PAGES(pRes->GetSize() + 6);
                         D3D_FreeContiguousMemory((char*)pRes->m_pResource - 6);
                     }
                     else
@@ -2681,7 +2681,7 @@ void CExoResMan::FreeResourceData(CRes* pRes)
                 {
                     if (pRes->m_pKeyEntry->m_nType == RESTYPE_TPC)
                     {
-                        g_nContiguousResourceMemory -= ROUND_TO_XBOX_PAGES(pRes->m_nSize + 10);
+                        g_nContiguousResourceMemory -= ROUND_TO_XBOX_PAGES(pRes->GetSize() + 10);
                         D3D_FreeContiguousMemory(pRes->m_pResource);
                     }
                     else
@@ -2699,7 +2699,7 @@ void CExoResMan::FreeResourceData(CRes* pRes)
                     delete[] (char*)pRes->m_pResource;
                 }
 #endif
-                m_nAvailableMemory += pRes->m_nSize;
+                m_nAvailableMemory += pRes->GetSize();
             }
 
             pRes->m_nSize = 0;
@@ -2933,11 +2933,11 @@ void CExoResMan::ReportMissingFile(const CExoString& sFileName,  // Xbox 0x00152
         {
             if (g_pAuroraInterface == NULL)
             {
-                g_pAppManager->m_pClientExoApp->SetMissingFilePending(TRUE);
+                g_pAppManager->GetClientExoApp()->SetMissingFilePending(TRUE);
             }
             else
             {
-                g_pAppManager->m_pClientExoApp->ShutDownLegalScreen();
+                g_pAppManager->GetClientExoApp()->ShutDownLegalScreen();
                 AurReleaseFrameTexture();
 
                 pTexture = NULL;
@@ -3348,7 +3348,7 @@ int CExoResMan::GetResourcesInMemory(int* pnResources, int* pnKeys,
                         }
                     }
 
-                    int nSize = pRes->m_nSize;
+                    int nSize = pRes->GetSize();
                     *pnServicedSize += nSize;
                     nTotal += nSize;
                     (*pnResources)++;
@@ -3428,7 +3428,7 @@ int CExoResMan::GetResourcesInMemory(int* pnResources, int* pnKeys,
                         }
                     }
 
-                    int nSize = pRes->m_nSize;
+                    int nSize = pRes->GetSize();
                     nTotal += nSize;
                     *pnServicedSize += nSize;
                     (*pnResources)++;
@@ -3476,7 +3476,7 @@ int CExoResMan::GetResourcesInMemory(int* pnResources, int* pnKeys,
                         continue;
                     }
 
-                    int nSize = pRes->m_nSize;
+                    int nSize = pRes->GetSize();
                     nTotal += nSize;
                     *pnServicedSize += nSize;
                     (*pnResources)++;
@@ -3522,7 +3522,7 @@ BOOL CExoResMan::ServiceFromEncapsulatedRaw(CRes* pRes, int nSize, char* pBuffer
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->GetID() >> 14) & 0x3F))
         {
             pTable->m_pExoPackedFile[0]->AddRefCount();
 
@@ -3564,9 +3564,9 @@ BOOL CExoResMan::ServiceFromImageRaw(CRes* pRes, int nSize, char* pBuffer)
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->GetID() >> 14) & 0x3F))
         {
-            pTable->m_pExoPackedFile[0]->GetResourceSize(pRes->m_nResId & 0x3FFF);
+            pTable->m_pExoPackedFile[0]->GetResourceSize(pRes->GetID() & 0x3FFF);
 
             pRes->m_nSize = nSize;
 

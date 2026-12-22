@@ -114,7 +114,7 @@ void CExoRandInternal::SignalEvent()
     case 3:
     {
         unsigned char nDelta = (unsigned char)(m_aClockSamples[3].nLow - nPerformanceCount.LowPart);
-        Add((unsigned char*)&nDelta, sizeof(nDelta));
+        Add(&nDelta, sizeof(nDelta));
         m_aClockSamples[3].nLow = nPerformanceCount.LowPart;
         m_aClockSamples[3].nHigh = nPerformanceCount.HighPart;
         break;

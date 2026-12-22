@@ -365,7 +365,7 @@ CSWGuiPortraitCharGen::CSWGuiPortraitCharGen(CSWGuiManager* pManager,
 
 #ifdef _XBOX
     CSWGuiScene* pHeadScene = &m_viewHead.m_cScene;
-    CAurCamera* pCamera = pHeadScene->m_pCamera;
+    CAurCamera* pCamera = pHeadScene->GetCamera();
     CAurScene* pScene = pHeadScene->m_pScene;
 #else
     CAurScene* pScene = m_viewHead.m_cScene.m_pScene;
@@ -425,15 +425,15 @@ void CSWGuiPortraitCharGen::ShowTimedControl(CSWGuiControl* pControl)  // Xbox 0
 
     for (int i = 0; i < nCount; i++)
     {
-        if (m_lstTimedControls.element[i].m_pControl == pControl)
+        if (m_lstTimedControls[i].m_pControl == pControl)
         {
-            m_lstTimedControls.element[i].m_fTimeLeft = 0.25f;
+            m_lstTimedControls[i].m_fTimeLeft = 0.25f;
             return;
         }
     }
     m_lstTimedControls.SetSize(nCount + 1);
-    m_lstTimedControls.element[nCount].m_pControl = pControl;
-    m_lstTimedControls.element[nCount].m_fTimeLeft = 0.25f;
+    m_lstTimedControls[nCount].m_pControl = pControl;
+    m_lstTimedControls[nCount].m_fTimeLeft = 0.25f;
     pControl->SetActive(1);
 }
 #endif

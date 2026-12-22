@@ -436,7 +436,7 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
                     while (pPos != NULL)
                     {
                         CSWSClient* pClient =
-                            (CSWSClient*)g_pAppManager->GetServerExoApp()
+                            g_pAppManager->GetServerExoApp()
                                 ->GetPlayerList()
                                 ->GetAtPos(pPos);
                         g_pAppManager->GetServerExoApp()

@@ -1247,12 +1247,12 @@ BOOL CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
                        &m_pVertices[nVertex].m_fY, &m_pVertices[nVertex].m_fZ);
                 int nGridX =
                     (int)(m_pVertices[nVertex].m_fX * SWROOMSURFACEMESH_VERTEX_GRID + 0.5f);
-                if ((int)nGridX % SWROOMSURFACEMESH_VERTEX_GRID == 0)
-                    m_pVertices[nVertex].m_fX = (float)((int)nGridX >> 9);
+                if (nGridX % SWROOMSURFACEMESH_VERTEX_GRID == 0)
+                    m_pVertices[nVertex].m_fX = (float)(nGridX >> 9);
                 int nGridY =
                     (int)(m_pVertices[nVertex].m_fY * SWROOMSURFACEMESH_VERTEX_GRID + 0.5f);
-                if ((int)nGridY % SWROOMSURFACEMESH_VERTEX_GRID == 0)
-                    m_pVertices[nVertex].m_fY = (float)((int)nGridY >> 9);
+                if (nGridY % SWROOMSURFACEMESH_VERTEX_GRID == 0)
+                    m_pVertices[nVertex].m_fY = (float)(nGridY >> 9);
             }
         }
         if (strncmp(pText, "faces", 5) == 0)

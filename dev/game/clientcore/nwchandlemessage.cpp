@@ -272,7 +272,7 @@ int CSWCMessage::HandleServerToPlayerChat(unsigned char nMinor)
     CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
     if (pModule == NULL)
         return 0;
-    CAurCamera* pCamera = pModule->m_pModuleCamera;
+    CAurCamera* pCamera = pModule->GetCamera();
     if (pCamera == NULL)
         return 0;
     vPosition = pCamera->MapToScreen(vPosition, false);
@@ -415,7 +415,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
     {
         return FALSE;
     }
-    CSWCArea* pArea = pModule->m_pArea;
+    CSWCArea* pArea = pModule->GetArea();
     if (pArea == NULL)
     {
         return FALSE;
@@ -594,7 +594,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
                         continue;
                     }
                     pItem->SetId(oidObject);
-                    if (pObjectArray->AddExternalObject(oidObject, (CGameObject*)(CSWCObject*)pItem, TRUE) !=
+                    if (pObjectArray->AddExternalObject(oidObject, (CSWCObject*)pItem, TRUE) !=
                         CGameObjectArray::SUCCESS)
                     {
                         continue;
@@ -3523,7 +3523,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_AddQuest()
     {
         HandleServerToPlayerGuiInfoPopupMessage(0);
     }
-    CSWCJournal* pJournal = g_pAppManager->m_pClientExoApp->GetQuestJournal();
+    CSWCJournal* pJournal = g_pAppManager->GetClientExoApp()->GetQuestJournal();
     SJournalEntry entry;
 
     if (MessageReadOverflow(1))
@@ -3531,10 +3531,10 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_AddQuest()
         return FALSE;
     }
     entry.m_lsName.AddString(
-        g_pAppManager->m_pClientExoApp->GetClientLanguage(),
+        g_pAppManager->GetClientExoApp()->GetClientLanguage(),
         ReadCExoLocStringClient(CResRef(), NULL), 0);
     entry.m_lsText.AddString(
-        g_pAppManager->m_pClientExoApp->GetClientLanguage(),
+        g_pAppManager->GetClientExoApp()->GetClientLanguage(),
         ReadCExoLocStringClient(CResRef(), NULL), 0);
     entry.m_nDate = ReadDWORD(32);
     entry.m_nTime = ReadDWORD(32);
@@ -3658,10 +3658,10 @@ int CSWCMessage::HandleServerToPlayerCamera(unsigned char nMinor)
         {
             return 0;
         }
-        if (g_pAppManager->m_pClientExoApp->GetModule() != NULL)
+        if (g_pAppManager->GetClientExoApp()->GetModule() != NULL)
         {
             pCamera =
-                g_pAppManager->m_pClientExoApp->GetModule()->m_pModuleCamera;
+                g_pAppManager->GetClientExoApp()->GetModule()->GetCamera();
         }
         if (pCamera != NULL)
         {
@@ -3688,7 +3688,7 @@ int CSWCMessage::HandleServerToPlayerCamera(unsigned char nMinor)
         nCameraMode = ReadBYTE(8);
         if (!MessageReadOverflow(1))
         {
-            pClientOptions = g_pAppManager->m_pClientExoApp->GetClientOptions();
+            pClientOptions = g_pAppManager->GetClientExoApp()->GetClientOptions();
             if (pClientOptions != NULL)
             {
                 pClientOptions->SetCameraMode(nCameraMode);
@@ -3709,10 +3709,10 @@ int CSWCMessage::HandleServerToPlayerArea(unsigned char nMinor)
         unsigned char nWeather = ReadBYTE(8);
         BOOL bEnabled = ReadBOOL();
         unsigned char nChance = ReadBYTE(8);
-        CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
-        if (pModule && pModule->m_pArea)
+        CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
+        if (pModule && pModule->GetArea())
         {
-            CSWCArea* pArea = pModule->m_pArea;
+            CSWCArea* pArea = pModule->GetArea();
             if (bEnabled)
             {
                 pArea->StartWeather(nWeather);
@@ -3732,24 +3732,24 @@ int CSWCMessage::HandleServerToPlayerArea(unsigned char nMinor)
         vPosition.m_fX = ReadFLOAT(1.0f, 32);
         vPosition.m_fY = ReadFLOAT(1.0f, 32);
         vPosition.m_fZ = ReadFLOAT(1.0f, 32);
-        CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
+        CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
         if (pModule)
         {
-            pModule->m_pArea->ApplyFireAndForgetVisualEffect(nEffect, vPosition);
+            pModule->GetArea()->ApplyFireAndForgetVisualEffect(nEffect, vPosition);
             return 1;
         }
         break;
     }
     case AREA_MESSAGE_TRANSITION:
     {
-        CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
+        CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
         if (!pModule)
         {
             ClearReadMessage();
             return 0;
         }
-        CSWCArea* pArea = pModule->m_pArea;
-        CAurCamera* pCamera = pModule->m_pModuleCamera;
+        CSWCArea* pArea = pModule->GetArea();
+        CAurCamera* pCamera = pModule->GetCamera();
         if (!pArea || !pCamera)
         {
             ClearReadMessage();
@@ -3786,13 +3786,13 @@ int CSWCMessage::HandleServerToPlayerArea(unsigned char nMinor)
                     g_pAppManager->GetClientExoApp()->m_pcExoAppInternal;
                 pLoadScreen = pInternal->StartLoadBar(2, sImage.CStr(), TRUE);
             }
-            g_pAppManager->m_pClientExoApp->GetModule()->Update(0.00000001f);
+            g_pAppManager->GetClientExoApp()->GetModule()->Update(0.00000001f);
             SetClearColor("0 0 0");
             g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
-            g_pAppManager->m_pClientExoApp->GetWorldTimer()->
+            g_pAppManager->GetClientExoApp()->GetWorldTimer()->
                 GetSnapshotTimeDifference();
         }
-        g_pAppManager->m_pClientExoApp->EmptyHitcheckIgnoreList();
+        g_pAppManager->GetClientExoApp()->EmptyHitcheckIgnoreList();
         UpdateScreen(0.05f, FALSE, FALSE);
         pArea->UnloadArea();
         float fX = ReadFLOAT(1.0f, 32);
@@ -3811,7 +3811,7 @@ int CSWCMessage::HandleServerToPlayerArea(unsigned char nMinor)
             ClearReadMessage();
             return 0;
         }
-        CSWCCreature* pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+        CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
         if (pPlayer)
         {
             Vector vPosition(fX, fY, fZ);
@@ -3876,7 +3876,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Add()
 
     Vector vOrientation;
     CSWCCreature* pPlayerCreature =
-        g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+        g_pAppManager->GetClientExoApp()->GetPlayerCreature();
     BOOL bExisting = FALSE;
     OBJECT_ID oidCreature = ReadOBJECTIDClient();
     unsigned char bInParty = ReadBYTE(8);
@@ -3892,7 +3892,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Add()
     {
         return FALSE;
     }
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     CSWCCreature* pCreature = pClientExoApp->GetCreatureByGameObjectID(oidCreature);
     if (pCreature != NULL)
     {
@@ -3913,11 +3913,11 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Add()
         }
         pCreature->m_bVisibilityUpdated = TRUE;
     }
-    pClientExoApp = g_pAppManager->m_pClientExoApp;
-    CSWCArea* pArea = pClientExoApp->GetModule()->m_pArea;
+    pClientExoApp = g_pAppManager->GetClientExoApp();
+    CSWCArea* pArea = pClientExoApp->GetModule()->GetArea();
     if (!bExisting)
     {
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         pCreature = pClientExoApp->GetCreatureByGameObjectID(oidCreature);
         if (pCreature == NULL)
         {
@@ -3935,14 +3935,14 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Add()
             pCreature->SetDesiredWalkOrientation(vOrientation);
             pCreature->SetDesiredStationaryOrientation(vOrientation);
             pCreature->m_vDesiredPosition = vPosition;
-            pClientExoApp = g_pAppManager->m_pClientExoApp;
+            pClientExoApp = g_pAppManager->GetClientExoApp();
             if (pClientExoApp->GetGameObjectArray()->AddExternalObject(
                     oidCreature, (CGameObject*)pCreature, TRUE) != CGameObjectArray::SUCCESS)
             {
                 return FALSE;
             }
             CClientAIMaster* pAIMaster =
-                g_pAppManager->m_pClientExoApp->GetClientAIMaster();
+                g_pAppManager->GetClientExoApp()->GetClientAIMaster();
             pAIMaster->AddObject(pCreature);
         }
         if (pPlayerCreature != NULL)
@@ -3999,7 +3999,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_VisEffect()
             pDummy->m_nCameraFollowDelay = 0;
             if (pDummy->LoadModel("c_dummy", CSWCObject::MODEL_SLOT_DEFAULT, 0))
             {
-                CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
+                CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
                 if (pArea != NULL)
                 {
                     if (!g_pAppManager->GetClientExoApp()->GetGameObjectArray()->AddInternalObject(oidDummy, pDummy, FALSE))
@@ -4038,7 +4038,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_VisEffect()
             pDummy->m_nCameraFollowDelay = 0;
             if (pDummy->LoadModel("c_dummy", CSWCObject::MODEL_SLOT_DEFAULT, 0))
             {
-                CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
+                CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
                 if (pArea != NULL)
                 {
                     if (g_pAppManager->GetClientExoApp()->GetGameObjectArray()->AddInternalObject(oidDummy, pDummy, FALSE) != CGameObjectArray::SUCCESS)
@@ -4087,7 +4087,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_VisEffect()
             pDummy->m_nCameraFollowDelay = 0;
             if (pDummy->LoadModel("c_dummy", CSWCObject::MODEL_SLOT_DEFAULT, 0))
             {
-                CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
+                CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
                 if (pArea != NULL)
                 {
                     if (g_pAppManager->GetClientExoApp()->GetGameObjectArray()->AddInternalObject(oidDummy, pDummy, FALSE) != CGameObjectArray::SUCCESS)
@@ -4120,13 +4120,13 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_VisEffect()
 BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_ControlObject(
     OBJECT_ID oidObject)
 {
-    CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
     pApp->SetCharacterChangeInProgress(FALSE);
     CSWCCreature* pOldCreature = pApp->GetPlayerCreature();
     pApp->SetPlayerCreature(oidObject);
     if (pOldCreature != NULL)
     {
-        OBJECT_ID oidOldCreature = pOldCreature->m_nId;
+        OBJECT_ID oidOldCreature = pOldCreature->GetId();
         CSWCPlayer* pPlayer = pApp->GetPlayerByGameObjectID(oidOldCreature);
         if (pPlayer != NULL)
             pPlayer->m_oidControlledObject = oidObject;
@@ -4141,7 +4141,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_ControlObject(
     {
         return FALSE;
     }
-    if (pModule->m_pModuleCamera == NULL)
+    if (pModule->GetCamera() == NULL)
     {
         return FALSE;
     }
@@ -4157,10 +4157,10 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_ControlObject(
         }
         else
         {
-            pModule->SetCameraFollow(pCreature->m_nId, TRUE);
+            pModule->SetCameraFollow(pCreature->GetId(), TRUE);
         }
-        if (pApp->GetModule()->m_pArea != NULL &&
-            (pApp->GetModule()->m_pArea->m_nFlags & CSWArea::AREA_FLAG_HEAT_SHIMMER))
+        if (pApp->GetModule()->GetArea() != NULL &&
+            (pApp->GetModule()->GetArea()->m_nFlags & CSWArea::AREA_FLAG_HEAT_SHIMMER))
         {
             Vector vOffset;
             pCreature->AddVisualEffect(VFX_ARD_HEAT_SHIMMER, 0,
@@ -4183,7 +4183,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_ControlObject(
         }
         else
         {
-            pModule->SetCameraFollow(pCreature->m_nId, TRUE);
+            pModule->SetCameraFollow(pCreature->GetId(), TRUE);
         }
     }
     return TRUE;
@@ -4246,7 +4246,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Delete()
             }
             if (!bFound || !bCorpse)
             {
-                pCreature->m_pArea->AddCorpse(pCreature->m_nId);
+                pCreature->m_pArea->AddCorpse(pCreature->GetId());
             }
         }
         pCreature->KillAllVisualEffects();
@@ -5379,7 +5379,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
         if (pPlayer == NULL)
             oidPlayer = OBJECT_INVALID;
         else
-            oidPlayer = pPlayer->m_nId;
+            oidPlayer = pPlayer->GetId();
         BOOL bSeen = ReadBOOL();
         BOOL bHeard = ReadBOOL();
         BOOL bInvisible = ReadBOOL();
@@ -5392,7 +5392,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
             int nVisibilityCount = lstVisibility.num;
             for (int i = 0; i < nVisibilityCount; i++)
             {
-                pNode = lstVisibility.element[i];
+                pNode = lstVisibility[i];
                 OBJECT_ID oidNode = pNode->m_oidObject;
                 if (oidNode == oidPlayer)
                 {
@@ -5425,7 +5425,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
                 while (lstVisibility.num > 0)
                 {
                     CSWVisibilityNode* pOldNode =
-                        lstVisibility.element[0];
+                        lstVisibility[0];
                     if (pOldNode != NULL)
                         delete pOldNode;
                     lstVisibility.DelIndex(0);
@@ -5717,7 +5717,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
         if (pModule != NULL)
         {
             CSWCArea* pArea = pModule->GetArea();
-            if (pArea != NULL && pCreature->m_oidArea == pArea->m_nId)
+            if (pArea != NULL && pCreature->m_oidArea == pArea->GetId())
             {
                 CAurObject* pModel = pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 0);
                 if (pModel != NULL)
@@ -5987,7 +5987,7 @@ BOOL CSWCMessage::HandleServerToPlayerDoorUpdate_Add()
     BOOL bVisibleModel = TRUE;
     CGameObjectArray* pGameObjectArray =
         g_pAppManager->GetClientExoApp()->GetGameObjectArray();
-    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
     OBJECT_ID oidDoor = ReadOBJECTIDClient();
     BOOL bStatic = ReadBOOL();
     unsigned char nAppearanceType = ReadBYTE(8);
@@ -6114,7 +6114,7 @@ BOOL CSWCMessage::HandleServerToPlayerDoorUpdate_Delete()
     {
         return FALSE;
     }
-    pGameObjectArray = g_pAppManager->m_pClientExoApp->GetGameObjectArray();
+    pGameObjectArray = g_pAppManager->GetClientExoApp()->GetGameObjectArray();
     if (pGameObjectArray->Delete(oidDoor, &pGameObject) !=
         CGameObjectArray::SUCCESS)
     {
@@ -6126,7 +6126,7 @@ BOOL CSWCMessage::HandleServerToPlayerDoorUpdate_Delete()
     }
     if (pGameObject->AsSWCDoor() != NULL)
     {
-        g_pAppManager->m_pClientExoApp->GetClientAIMaster();
+        g_pAppManager->GetClientExoApp()->GetClientAIMaster();
         delete pGameObject->AsSWCDoor();
     }
     return TRUE;
@@ -6197,7 +6197,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Add()
         return FALSE;
     }
 
-    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
     CSWCPlaceable* pPlaceable = g_pAppManager->GetClientExoApp()
         ->GetPlaceableByGameObjectID(oidPlaceable);
     if (pPlaceable == NULL)
@@ -6349,7 +6349,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Delete()
     {
         return FALSE;
     }
-    pObject = g_pAppManager->m_pClientExoApp->GetGameObject(oidPlaceable);
+    pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidPlaceable);
     if (pObject == NULL)
     {
         return FALSE;
@@ -6487,8 +6487,8 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_WorkRemaining()
     {
         return FALSE;
     }
-    pModule = g_pAppManager->m_pClientExoApp->GetModule();
-    pApp = g_pAppManager->m_pClientExoApp;
+    pModule = g_pAppManager->GetClientExoApp()->GetModule();
+    pApp = g_pAppManager->GetClientExoApp();
     pApp->SetLoadBarProgress(
         (int)((float)pApp->GetLoadStep(3) +
               ((float)pApp->GetLoadStep(2) +
@@ -6585,7 +6585,7 @@ int CSWCMessage::HandleServerToPlayerInventory(unsigned char nMinor)
                     unsigned long nSlot = pItem->m_nEquipSlot;
                     if (nSlot != INVENTORY_SLOT_HEAD)
                     {
-                        g_pAppManager->m_pClientExoApp->GetPlayerCreature()->EquipToInventorySlot(nSlot, NULL, FALSE);
+                        g_pAppManager->GetClientExoApp()->GetPlayerCreature()->EquipToInventorySlot(nSlot, NULL, FALSE);
                     }
                 }
             }
@@ -6605,9 +6605,9 @@ int CSWCMessage::HandleServerToPlayerInventory(unsigned char nMinor)
                 return 0;
             }
             if (nMinor == INVENTORY_EQUIP &&
-                g_pAppManager->m_pClientExoApp->GetPlayerCreature() != NULL)
+                g_pAppManager->GetClientExoApp()->GetPlayerCreature() != NULL)
             {
-                g_pAppManager->m_pClientExoApp->GetPlayerCreature()->SetLastInstant(nSlot, bInstant);
+                g_pAppManager->GetClientExoApp()->GetPlayerCreature()->SetLastInstant(nSlot, bInstant);
                 if (pObjectArray->GetGameObject(oidItem, &pObject) == CGameObjectArray::SUCCESS)
                 {
                     CSWCItem* pItem = pObject->AsSWCItem();
@@ -6615,7 +6615,7 @@ int CSWCMessage::HandleServerToPlayerInventory(unsigned char nMinor)
                         g_pAppManager->m_pClientExoApp->GetPlayerCreature()->GetEquippedItemID(pItem->m_nEquipSlot) != pItem->m_nId &&
                         nSlot != INVENTORY_SLOT_HEAD)
                     {
-                        g_pAppManager->m_pClientExoApp->GetPlayerCreature()->EquipToInventorySlot(nSlot, pItem, FALSE);
+                        g_pAppManager->GetClientExoApp()->GetPlayerCreature()->EquipToInventorySlot(nSlot, pItem, FALSE);
                     }
                 }
             }
@@ -6643,7 +6643,7 @@ int CSWCMessage::HandleServerToPlayerInventory(unsigned char nMinor)
                     pItem->AttachToScene(NULL);
                     if (pItem->m_nAttachSlot != INVENTORY_SLOT_INVALID)
                     {
-                        CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+                        CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
                         if (pMessage != NULL)
                         {
                             pMessage->SendPlayerToServerInventory_Equip(pItem->GetId(), pItem->m_nAttachSlot);
@@ -6705,9 +6705,9 @@ int CSWCMessage::HandleServerToPlayerInventory(unsigned char nMinor)
                     {
                         CSWCCreature* pCreature;
                         int nOverrideCharacter;
-                        if (g_pAppManager->m_pClientExoApp->GetInGameGui() != NULL)
+                        if (g_pAppManager->GetClientExoApp()->GetInGameGui() != NULL)
                         {
-                            nOverrideCharacter = g_pAppManager->m_pClientExoApp->GetInGameGui()->GetTopMenuOverrideCharacter();
+                            nOverrideCharacter = g_pAppManager->GetClientExoApp()->GetInGameGui()->GetTopMenuOverrideCharacter();
                             if (nOverrideCharacter != -1)
                             {
                                 CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
@@ -6717,19 +6717,19 @@ int CSWCMessage::HandleServerToPlayerInventory(unsigned char nMinor)
                             }
                             else
                             {
-                                pCreature = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+                                pCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
                             }
                         }
                         else
                         {
-                            pCreature = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+                            pCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
                         }
                         int nEquipSlot = pItem->m_nEquipSlot;
                         if (pCreature->GetEquippedItemID(nEquipSlot) == pItem->m_nId)
                         {
                             if (pItem->m_nEquipSlot != INVENTORY_SLOT_HEAD ||
                                 (g_pGuiMan != NULL &&
-                                 g_pGuiMan->PanelExists(g_pAppManager->m_pClientExoApp->GetStorePanel())))
+                                 g_pGuiMan->PanelExists(g_pAppManager->GetClientExoApp()->GetStorePanel())))
                             {
                                 pCreature->SetLastInstant(pItem->m_nEquipSlot, bInstant);
                                 pCreature->EquipToInventorySlot(pItem->m_nEquipSlot, NULL, bSuppressDraw);
@@ -6750,7 +6750,7 @@ int CSWCMessage::HandleServerToPlayerInventory(unsigned char nMinor)
         {
             return 0;
         }
-        pObject = g_pAppManager->m_pClientExoApp->GetGameObject(oidItem);
+        pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidItem);
         if (pObject != NULL)
         {
             CSWCItem* pItem = pObject->AsSWCItem();
@@ -6770,7 +6770,7 @@ int CSWCMessage::HandleServerToPlayerActiveItemProperties(OBJECT_ID oidItem)
 {
 
     CExoString sName;
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     CSWCItem* pItem = pClientExoApp->GetItemByGameObjectID(oidItem);
     if (pItem != NULL &&
         pItem->GetBaseItem()->m_nItemType >= CSWBaseItem::ITEM_TYPE_ARMOR_FIRST &&
@@ -6836,7 +6836,7 @@ int CSWCMessage::HandleServerToPlayerActiveItemProperties(OBJECT_ID oidItem)
         pItem->m_bCanUse = bCanUse;
         pItem->m_bStolen = bStolen;
     }
-    pClientExoApp = g_pAppManager->m_pClientExoApp;
+    pClientExoApp = g_pAppManager->GetClientExoApp();
     pClientExoApp->GetInGameGui();
     unsigned char nActiveMask = ReadBYTE(8);
     unsigned char nUsesMask = ReadBYTE(8);
@@ -6903,7 +6903,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(int nMode, CSWCItem** ppIte
     }
     HandleServerToPlayerItemAppearance(&nBaseItem, &nModelVariation,
                                      &nBodyVariation, &nTextureVariation);
-    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetClientExoApp()->GetGameObjectArray();
     if (pObjectArray->GetGameObject(oidItem, &pObject) == CGameObjectArray::SUCCESS)
@@ -7015,7 +7015,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Delete()
     {
         return FALSE;
     }
-    pGameObjectArray = g_pAppManager->m_pClientExoApp->GetGameObjectArray();
+    pGameObjectArray = g_pAppManager->GetClientExoApp()->GetGameObjectArray();
     if (bDelete == TRUE)
     {
         if (pGameObjectArray->Delete(oidItem, &pGameObject) ==
@@ -7061,13 +7061,13 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Update(
     CSWCArea* pArea;
     CClientExoApp* pApp;
 
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pItem = pApp->GetItemByGameObjectID(oidObject);
     if (pItem == NULL)
     {
         return FALSE;
     }
-    pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
+    pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
     pItem->AttachToScene(pArea->m_pScene);
     pItem->SetArea(pArea);
     return TRUE;
@@ -7106,7 +7106,7 @@ int CSWCMessage::HandleServerToPlayerLogin(unsigned char nMinor)
             return 1;
         }
     case LOGIN_NEED_CHARACTER:
-        g_pAppManager->m_pClientExoApp->EndLoadBar();
+        g_pAppManager->GetClientExoApp()->EndLoadBar();
         return 1;
     case LOGIN_CHARACTER_FAIL:
         {
@@ -7159,10 +7159,10 @@ int CSWCMessage::HandleServerToPlayerLoadBar(unsigned char nMinor)
             unsigned long nTotal = ReadDWORD(32);
             if (MessageReadOverflow(1) || MessageReadUnderflow(1))
                 return 0;
-            if (g_pAppManager->m_pClientExoApp->m_pcExoAppInternal
+            if (g_pAppManager->GetClientExoApp()->m_pcExoAppInternal
                     ->m_bSaveStallEventSuppressed == TRUE)
                 return 1;
-            if (g_pAppManager->m_pServerExoApp != NULL)
+            if (g_pAppManager->GetServerExoApp() != NULL)
                 return 1;
             g_pAppManager->m_pReentrantServerStats->m_nProgress = nProgress;
             if (nTotal != STALL_EVENT_PROGRESS_UNCHANGED)
@@ -7184,7 +7184,7 @@ int CSWCMessage::HandleServerToPlayerLoadBar(unsigned char nMinor)
             }
             g_pAppManager->GetClientExoApp()->GetExoAppInternal()
                 ->m_bShutDownToMainMenuPending = bShutDown;
-            if (g_pAppManager->m_pServerExoApp != NULL)
+            if (g_pAppManager->GetServerExoApp() != NULL)
                 return 1;
             if (nEvent == LOADBAR_STALL_EVENT_SAVE_GAME)
             {
@@ -7207,7 +7207,7 @@ BOOL CSWCMessage::HandleServerToPlayerSoundObject_Play()
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1)))
     {
         pSoundObject =
-            g_pAppManager->m_pClientExoApp->GetSoundObjectByGameObjectID(
+            g_pAppManager->GetClientExoApp()->GetSoundObjectByGameObjectID(
                 oidObject);
         if (pSoundObject != NULL)
         {
@@ -7226,7 +7226,7 @@ BOOL CSWCMessage::HandleServerToPlayerSoundObject_Stop()
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1)))
     {
         pSoundObject =
-            g_pAppManager->m_pClientExoApp->GetSoundObjectByGameObjectID(
+            g_pAppManager->GetClientExoApp()->GetSoundObjectByGameObjectID(
                 oidObject);
         if (pSoundObject != NULL)
         {
@@ -7249,7 +7249,7 @@ BOOL CSWCMessage::HandleServerToPlayerSoundObject_ChangePosition()
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1)))
     {
         pSoundObject =
-            g_pAppManager->m_pClientExoApp->GetSoundObjectByGameObjectID(
+            g_pAppManager->GetClientExoApp()->GetSoundObjectByGameObjectID(
                 oidObject);
         if (pSoundObject != NULL)
         {
@@ -7307,33 +7307,33 @@ BOOL CSWCMessage::HandleServerToPlayerServerStatus(unsigned char nMinor)
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         return FALSE;
 
-    g_pAppManager->m_pClientExoApp->GetPlayModulePanel();
+    g_pAppManager->GetClientExoApp()->GetPlayModulePanel();
     switch (nMinor)
     {
     case SERVER_STATUS_RUN_REQUEST:
-        g_pAppManager->m_pClientExoApp->ServerModeChange(
+        g_pAppManager->GetClientExoApp()->ServerModeChange(
             CClientExoApp::SERVER_MODE_RUN_REQUESTED);
         sCommand.Format("%c%s.%s", MODULE_COMMAND_PREFIX, "Module", "Run");
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         pClientExoApp->GetNetLayer()->SendMessageToPlayer(
             CNetLayer::PLAYERID_SERVER, (unsigned char*)sCommand.CStr(),
             sCommand.GetLength(), 0);
         return TRUE;
     case SERVER_STATUS_RESET:
-        g_pAppManager->m_pClientExoApp->ServerModeChange(
+        g_pAppManager->GetClientExoApp()->ServerModeChange(
             CClientExoApp::SERVER_MODE_RESET);
         return TRUE;
     case SERVER_STATUS_CHARACTER_LOGIN:
-        g_pAppManager->m_pClientExoApp->ServerModeChange(
+        g_pAppManager->GetClientExoApp()->ServerModeChange(
             CClientExoApp::SERVER_MODE_CHARACTER_LOGIN);
-        if (g_pAppManager->m_pClientExoApp->GetLoadFromIFO())
+        if (g_pAppManager->GetClientExoApp()->GetLoadFromIFO())
         {
-            g_pAppManager->m_pClientExoApp->SetLoadFromIFO(FALSE);
+            g_pAppManager->GetClientExoApp()->SetLoadFromIFO(FALSE);
         }
-        else if (g_pAppManager->m_pClientExoApp->GetPlayerCharacterSet())
+        else if (g_pAppManager->GetClientExoApp()->GetPlayerCharacterSet())
         {
             SendPlayerToServerLogin_LoginLocalCharacter(
-                g_pAppManager->m_pClientExoApp->GetPlayerCharacterName(), FALSE);
+                g_pAppManager->GetClientExoApp()->GetPlayerCharacterName(), FALSE);
         }
         return TRUE;
     default:
@@ -7349,7 +7349,7 @@ BOOL CSWCMessage::HandleServerToPlayerTriggerUpdate_Update(
     BOOL bHighlight;
     CClientExoApp* pApp;
 
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pTrigger = pApp->GetTriggerByGameObjectID(oidObject);
     if (pTrigger == NULL)
     {
@@ -7400,7 +7400,7 @@ BOOL CSWCMessage::HandleServerToPlayerTriggerUpdate_Add()
     }
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetClientExoApp()->GetGameObjectArray();
-    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
     CSWCTrigger* pTrigger = new CSWCTrigger;
     if (bTrap)
     {
@@ -7568,7 +7568,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiQuickbarItemUseCount()
         {
             return FALSE;
         }
-        pItem = g_pAppManager->m_pClientExoApp->GetItemByGameObjectID(oidItem);
+        pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
         if (pItem != NULL)
         {
             pProperty = pItem->GetActiveProperty(nProperty);
@@ -7608,17 +7608,17 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiInventory()  // PC 0x006A47F0 GO
         pItem->m_nInventorySlot = INVENTORY_SLOT_INVALID;
         CSWCCreature* pCreature;
         int nOverrideCharacter =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->GetTopMenuOverrideCharacter();
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->GetTopMenuOverrideCharacter();
         if (nOverrideCharacter != -1)
         {
-            CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
             pCreature = ((CSWSCreature*)pServerExoApp->GetGameObject(
                 pServerExoApp->GetPartyTable()->GetNPCObject(nOverrideCharacter, FALSE, TRUE)))
                 ->GetClientCreature();
         }
         else
         {
-            pCreature = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+            pCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
         }
         if (pCreature != NULL)
         {
@@ -7665,7 +7665,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiRepository(BOOL bBank)  // PC 0x
         {
             return FALSE;
         }
-        pItem = g_pAppManager->m_pClientExoApp->GetItemByGameObjectID(oidItem);
+        pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
         if (pItem != NULL)
         {
             pItem->SetStackSize(nStackSize);
@@ -7680,7 +7680,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiRepository(BOOL bBank)  // PC 0x
         {
             return FALSE;
         }
-        g_pAppManager->m_pClientExoApp->GetItemByGameObjectID(oidItem);
+        g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
         return TRUE;
     }
     return FALSE;
@@ -8003,9 +8003,9 @@ int CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
             }
 
             CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-            if (pModule != NULL && pModule->m_pArea != NULL)
+            if (pModule != NULL && pModule->GetArea() != NULL)
             {
-                CAurScene* pScene = pModule->m_pArea->m_pScene;
+                CAurScene* pScene = pModule->GetArea()->m_pScene;
                 pProjectile->AttachToScene(pScene);
                 pAmmunitionTypes->GetCExoStringEntry(
                     nAmmunitionType, "MuzzleFlash", &sMuzzleFlash);
@@ -8201,9 +8201,9 @@ BOOL CSWCMessage::HandleServerToPlayerSafeProjectileSpell()
                         pProjectile->SetOrientation(Vector(0.0f, 1.0f, 1.0f));
                     }
                     CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-                    if (pModule != NULL && pModule->m_pArea != NULL)
+                    if (pModule != NULL && pModule->GetArea() != NULL)
                     {
-                        CAurScene* pScene = pModule->m_pArea->m_pScene;
+                        CAurScene* pScene = pModule->GetArea()->m_pScene;
                         pProjectile->AttachToScene(pScene);
                     }
                     pProjectile->SetDesiredPositionTimer(nProjectileTime);
@@ -8226,9 +8226,9 @@ BOOL CSWCMessage::HandleServerToPlayerSafeProjectileSpell()
                                 pExtra->SetPosition(Vector(vProjectileStart.m_fX, vProjectileStart.m_fY, vProjectileStart.m_fZ));
                                 pExtra->SetOrientation(vOrientation);
                                 pModule = g_pAppManager->GetClientExoApp()->GetModule();
-                                if (pModule != NULL && pModule->m_pArea != NULL)
+                                if (pModule != NULL && pModule->GetArea() != NULL)
                                 {
-                                    CAurScene* pScene = pModule->m_pArea->m_pScene;
+                                    CAurScene* pScene = pModule->GetArea()->m_pScene;
                                     pExtra->AttachToScene(pScene);
                                 }
                                 pExtra->SetDesiredPositionTimer(nProjectileTime);
@@ -8299,10 +8299,10 @@ int CSWCMessage::HandleServerToPlayerActiveItemPropertyUpdate(
                 aUsesLeft[i] = nUsesLeft;
             }
         }
-        pItem = g_pAppManager->m_pClientExoApp->GetItemByGameObjectID(oidItem);
+        pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
         if (pItem != NULL)
         {
-            for (i = 0; i < pItem->m_nNumActiveProperties; i++)
+            for (i = 0; i < pItem->GetNumActiveProperties(); i++)
             {
                 pProperty = pItem->GetActiveProperty(i);
                 if (pProperty != NULL)
@@ -8345,19 +8345,19 @@ BOOL CSWCMessage::HandleServerToPlayerAreaOfEffectUpdate_Add()
     {
         return FALSE;
     }
-    pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
+    pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
     pAreaOfEffect->SetId(oidObject);
     pAreaOfEffect->SetArea(pArea);
     pAreaOfEffect->m_oidCreator = oidCreator;
     pAreaOfEffect->m_pScene = pArea->m_pScene;
-    pGameObjectArray = g_pAppManager->m_pClientExoApp->GetGameObjectArray();
+    pGameObjectArray = g_pAppManager->GetClientExoApp()->GetGameObjectArray();
     if (pGameObjectArray->AddExternalObject(oidObject,
-                                            (CGameObject*)pAreaOfEffect,
+                                            pAreaOfEffect,
                                             TRUE) != CGameObjectArray::SUCCESS)
     {
         return FALSE;
     }
-    pAIMaster = g_pAppManager->m_pClientExoApp->GetClientAIMaster();
+    pAIMaster = g_pAppManager->GetClientExoApp()->GetClientAIMaster();
     pAIMaster->AddObject(pAreaOfEffect);
     return TRUE;
 }
@@ -8372,7 +8372,7 @@ BOOL CSWCMessage::HandleServerToPlayerAreaOfEffectUpdate_Delete()
         return FALSE;
     }
     pAreaOfEffect =
-        g_pAppManager->m_pClientExoApp->GetAreaOfEffectByGameObjectID(
+        g_pAppManager->GetClientExoApp()->GetAreaOfEffectByGameObjectID(
             oidObject);
     if (pAreaOfEffect != NULL)
     {
@@ -8384,7 +8384,7 @@ BOOL CSWCMessage::HandleServerToPlayerAreaOfEffectUpdate_Delete()
 BOOL CSWCMessage::HandleServerToPlayerAreaOfEffectUpdate_Update(
     OBJECT_ID oidObject, unsigned long nUpdateMask)
 {
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
 
     return pClientExoApp->GetAreaOfEffectByGameObjectID(oidObject) != NULL;
 }
@@ -8399,7 +8399,7 @@ int CSWCMessage::HandleServerToPlayerGuiContainerObjectMessage(
     {
         if (nMinor == MESSAGE_GUI_CONTAINER_OPEN && oidContainer != OBJECT_INVALID)
         {
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->ShowContainerGui(
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->ShowContainerGui(
                 oidContainer, nGuiType);
         }
         return 1;
@@ -8420,7 +8420,7 @@ BOOL CSWCMessage::HandleServerToPlayerGenericObjectUpdate_Update(
     float fAnimationSpeed;
     unsigned short nAnimation;
 
-    CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
     pGameObject = pApp->GetGameObject(oidObject);
     if (nUpdateMask & GENERIC_OBJECT_UPDATE_POSITION)
     {
@@ -8514,7 +8514,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_StripEquippedItems()
         return FALSE;
     }
     pCreature =
-        g_pAppManager->m_pClientExoApp->GetCreatureByGameObjectID(oidObject);
+        g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(oidObject);
     if (pCreature == NULL)
     {
         return FALSE;
@@ -8534,12 +8534,12 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_DestroyItem()
     {
         return FALSE;
     }
-    pItem = g_pAppManager->m_pClientExoApp->GetItemByGameObjectID(oidItem);
+    pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
     if (pItem == NULL)
     {
         return FALSE;
     }
-    pGameObjectArray = g_pAppManager->m_pClientExoApp->GetGameObjectArray();
+    pGameObjectArray = g_pAppManager->GetClientExoApp()->GetGameObjectArray();
     if (pGameObjectArray->Delete(pItem->GetId(), &pGameObject) !=
         CGameObjectArray::SUCCESS)
     {
@@ -8567,7 +8567,7 @@ BOOL CSWCMessage::HandleServerToPlayerVoiceChatMessage(unsigned char nMinor)
             return FALSE;
         }
         pCreature =
-            g_pAppManager->m_pClientExoApp->GetCreatureByGameObjectID(
+            g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
                 oidCreature);
         if (pCreature != NULL)
         {
@@ -8627,7 +8627,7 @@ BOOL CSWCMessage::HandleServerToPlayerCheat_DoNasty()
 BOOL CSWCMessage::HandleServerToPlayerJournalMessage_RemoveQuest()
 {
     CExoString sTag;
-    CSWCJournal* pJournal = g_pAppManager->m_pClientExoApp->GetQuestJournal();
+    CSWCJournal* pJournal = g_pAppManager->GetClientExoApp()->GetQuestJournal();
 
     if (MessageReadOverflow(1))
     {
@@ -8644,7 +8644,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_RemoveQuest()
 // PC 0x006A6BC0 GOG 0x006A69A0 Xbox 0x00076710
 BOOL CSWCMessage::HandleServerToPlayerJournalMessage_SetQuestPicture()
 {
-    CSWCJournal* pJournal = g_pAppManager->m_pClientExoApp->GetQuestJournal();
+    CSWCJournal* pJournal = g_pAppManager->GetClientExoApp()->GetQuestJournal();
     CExoString sTag;
     int nPicture;
 
@@ -8667,7 +8667,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_AddWorld()
     CExoString sName;
     CExoString sText;
     CSWCWorldJournal* pJournal =
-        g_pAppManager->m_pClientExoApp->GetWorldJournal();
+        g_pAppManager->GetClientExoApp()->GetWorldJournal();
     unsigned long nId;
     unsigned long nTime;
     unsigned long nDay;
@@ -8692,7 +8692,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_AddWorld()
 BOOL CSWCMessage::HandleServerToPlayerJournalMessage_AddWorldStrref()
 {
     CSWCWorldJournal* pJournal =
-        g_pAppManager->m_pClientExoApp->GetWorldJournal();
+        g_pAppManager->GetClientExoApp()->GetWorldJournal();
     unsigned long nStrRef;
     unsigned long nTime;
     unsigned long nDay;
@@ -8713,7 +8713,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_AddWorldStrref()
 BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorld()
 {
     CSWCWorldJournal* pJournal =
-        g_pAppManager->m_pClientExoApp->GetWorldJournal();
+        g_pAppManager->GetClientExoApp()->GetWorldJournal();
     unsigned long nId;
 
     if (MessageReadOverflow(1))
@@ -8728,7 +8728,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorld()
 BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorldStrref()
 {
     CSWCWorldJournal* pJournal =
-        g_pAppManager->m_pClientExoApp->GetWorldJournal();
+        g_pAppManager->GetClientExoApp()->GetWorldJournal();
     unsigned long nStrRef;
 
     if (MessageReadOverflow(1))
@@ -8963,7 +8963,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
     CSWCCreatureStats* pStats = NULL;
     if (pCreature != NULL)
     {
-        pStats = pCreature->m_pStats;
+        pStats = pCreature->GetStats();
     }
 
     if (nUpdateMask & 0x1000)
@@ -8975,7 +8975,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
         {
             pCreature->ClearVisibilityList();
         }
-        g_pAppManager->m_pClientExoApp->GetInGameGui();
+        g_pAppManager->GetClientExoApp()->GetInGameGui();
     }
 
     if (nUpdateMask & 0x1)
@@ -9000,8 +9000,8 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
             pCreature->m_nChemicals = nChemicals;
             pCreature->m_nEncumbranceState = nEncumbranceState;
         }
-        g_pAppManager->m_pClientExoApp->GetPlayerCreatureId();
-        CGuiInGame* pGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
+        g_pAppManager->GetClientExoApp()->GetPlayerCreatureId();
+        CGuiInGame* pGui = g_pAppManager->GetClientExoApp()->GetInGameGui();
         if (pGui != NULL)
         {
             pGui->SetLevelUpMode(bLevelUp);
@@ -9221,8 +9221,8 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
             pCreature->m_bDisguised = (nFlags >> 10) & 1;
             pCreature->m_bCommandable = (nFlags >> 11) & 1;
             pCreature->m_bExcited = (nFlags >> 12) & 1;
-            g_pAppManager->m_pClientExoApp->GetInGameGui();
-            g_pAppManager->m_pClientExoApp->GetInGameGui();
+            g_pAppManager->GetClientExoApp()->GetInGameGui();
+            g_pAppManager->GetClientExoApp()->GetInGameGui();
         }
     }
 
@@ -9238,9 +9238,9 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
                 return FALSE;
             }
         }
-        if (g_pAppManager->m_pClientExoApp->GetInGameGui() != NULL)
+        if (g_pAppManager->GetClientExoApp()->GetInGameGui() != NULL)
         {
-            g_pAppManager->m_pClientExoApp->GetPlayerCreatureId();
+            g_pAppManager->GetClientExoApp()->GetPlayerCreatureId();
         }
     }
 
@@ -9267,9 +9267,9 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
                 }
             }
         }
-        if (g_pAppManager->m_pClientExoApp->GetInGameGui() != NULL)
+        if (g_pAppManager->GetClientExoApp()->GetInGameGui() != NULL)
         {
-            g_pAppManager->m_pClientExoApp->GetPlayerCreatureId();
+            g_pAppManager->GetClientExoApp()->GetPlayerCreatureId();
         }
     }
 
@@ -9686,8 +9686,8 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
         }
     }
 
-    if (g_pAppManager->m_pClientExoApp->GetPlayerCreatureId() != oidCreature &&
-        g_pAppManager->m_pClientExoApp->GetMiniGame() == NULL)
+    if (g_pAppManager->GetClientExoApp()->GetPlayerCreatureId() != oidCreature &&
+        g_pAppManager->GetClientExoApp()->GetMiniGame() == NULL)
     {
         HandleServerToPlayerCreatureUpdate_ControlObject(oidCreature);
     }
@@ -9801,7 +9801,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage(unsigned char nMinor)
 BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorldAll()
 {
     CSWCWorldJournal* pJournal =
-        g_pAppManager->m_pClientExoApp->GetWorldJournal();
+        g_pAppManager->GetClientExoApp()->GetWorldJournal();
 
     if (MessageReadOverflow(1))
     {
@@ -9904,7 +9904,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_FullQuestUpdate()
 BOOL CSWCMessage::HandleServerToPlayerJournalMessage_Updated()
 {
     CSWCWorldJournal* pJournal =
-        g_pAppManager->m_pClientExoApp->GetWorldJournal();
+        g_pAppManager->GetClientExoApp()->GetWorldJournal();
     CExoString sText;
     BOOL bFromServer;
     BOOL bActive;
@@ -9917,7 +9917,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_Updated()
     sText = ReadCExoLocStringClient(CResRef(), NULL);
     bFromServer = ReadBOOL();
     bActive = ReadBOOL();
-    pClientExoApp = g_pAppManager->m_pClientExoApp;
+    pClientExoApp = g_pAppManager->GetClientExoApp();
     pClientExoApp->JournalUpdated(bFromServer, bActive, sText);
     if (MessageReadUnderflow(1))
     {
@@ -9937,7 +9937,7 @@ BOOL CSWCMessage::HandleServerToPlayerLevelUpMessage(unsigned char nMinor)
     switch (nMinor)
     {
     case 1:
-        pInGameGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
+        pInGameGui = g_pAppManager->GetClientExoApp()->GetInGameGui();
         if (pInGameGui != NULL)
         {
             pInGameGui->SetLevelUpMode(0);
@@ -9949,7 +9949,7 @@ BOOL CSWCMessage::HandleServerToPlayerLevelUpMessage(unsigned char nMinor)
 // PC 0x006A7450 GOG 0x006A7230 Xbox 0x00076E90
 BOOL CSWCMessage::HandleServerToPlayerModule_StartStartNewModule()
 {
-    g_pAppManager->m_pClientExoApp->SetInStartNewModule(TRUE);
+    g_pAppManager->GetClientExoApp()->SetInStartNewModule(TRUE);
     return TRUE;
 }
 // PC 0x006A7470 GOG 0x006A7250 Xbox 0x00076EB0
@@ -9957,7 +9957,7 @@ BOOL CSWCMessage::HandleServerToPlayerModule_EndStartNewModule()
 {
     int bSuccess = ReadBOOL();
 
-    g_pAppManager->m_pClientExoApp->SetInStartNewModule(FALSE);
+    g_pAppManager->GetClientExoApp()->SetInStartNewModule(FALSE);
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1)))
     {
         if (bSuccess == TRUE)
@@ -10021,7 +10021,7 @@ BOOL CSWCMessage::HandleServerToPlayerModuleUpdate_Time()
     {
         return FALSE;
     }
-    pModule = g_pAppManager->m_pClientExoApp->GetModule();
+    pModule = g_pAppManager->GetClientExoApp()->GetModule();
     if (pModule != NULL)
     {
         if (bTimeOfDay != 0)
@@ -10165,7 +10165,7 @@ BOOL CSWCMessage::HandleServerToPlayerMapPinEnabled()
     }
     oidPin = ReadOBJECTIDClient();
     bEnabled = ReadBOOL();
-    pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
+    pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
     pMapPin = pArea->GetMapPin(oidPin, 0);
     if (pMapPin != NULL)
     {
@@ -10192,7 +10192,7 @@ BOOL CSWCMessage::HandleServerToPlayerMapPinReferenceNumber()
         return FALSE;
 
     CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-    CSWCArea* pArea = pModule->m_pArea;
+    CSWCArea* pArea = pModule->GetArea();
     CSWCMapPin* pMapPin = new CSWCMapPin;
     pMapPin->SetPosition(vPosition);
     pMapPin->m_sText = sText;
@@ -10409,7 +10409,7 @@ int CSWCMessage::HandleServerToPlayerPopUpGUIPanel(unsigned char nMinor)
         ReadCExoString(32);
         return 1;
     case MESSAGE_POP_UP_GUI_DESTROY_DEATH_GUI:
-        g_pAppManager->m_pClientExoApp->GetInGameGui()
+        g_pAppManager->GetClientExoApp()->GetInGameGui()
             ->DestroyDeathMenuGUI();
         return 1;
     case POP_UP_GUI_PLAYER_DEATH:
@@ -10446,8 +10446,8 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientMusicPlay()
     {
         return FALSE;
     }
-    g_pAppManager->m_pClientExoApp->GetModule()
-        ->m_pArea->m_pAmbientSound->PlayMusic(bPlay);
+    g_pAppManager->GetClientExoApp()->GetModule()
+        ->GetArea()->m_pAmbientSound->PlayMusic(bPlay);
     return TRUE;
 }
 // PC 0x006A8FF0 GOG 0x006A8DD0 Xbox 0x000783E0
@@ -10464,8 +10464,8 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientMusicSetDelay()
     {
         return FALSE;
     }
-    g_pAppManager->m_pClientExoApp->GetModule()
-        ->m_pArea->m_pAmbientSound->SetMusicDelay(nDelay);
+    g_pAppManager->GetClientExoApp()->GetModule()
+        ->GetArea()->m_pAmbientSound->SetMusicDelay(nDelay);
     return TRUE;
 }
 // PC 0x006A9060 GOG 0x006A8E40 Xbox 0x00078450
@@ -10489,7 +10489,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientMusicChangeTrack()
         return FALSE;
     }
     pModule = g_pAppManager->GetClientExoApp()->GetModule();
-    pArea = pModule->m_pArea;
+    pArea = pModule->GetArea();
     if (bDay)
     {
         pArea->m_pAmbientSound->SetMusicDayTrack(nTrack, FALSE);
@@ -10515,8 +10515,8 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientBattleMusicPlay()
     {
         return FALSE;
     }
-    g_pAppManager->m_pClientExoApp->GetModule()
-        ->m_pArea->m_pAmbientSound->PlayBattleMusic(bPlay);
+    g_pAppManager->GetClientExoApp()->GetModule()
+        ->GetArea()->m_pAmbientSound->PlayBattleMusic(bPlay);
     return TRUE;
 }
 // PC 0x006A9150 GOG 0x006A8F30 Xbox 0x00078540
@@ -10533,8 +10533,8 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientBattleMusicChange()
     {
         return FALSE;
     }
-    g_pAppManager->m_pClientExoApp->GetModule()
-        ->m_pArea->m_pAmbientSound->SetBattleMusicTrack(nTrack);
+    g_pAppManager->GetClientExoApp()->GetModule()
+        ->GetArea()->m_pAmbientSound->SetBattleMusicTrack(nTrack);
     return TRUE;
 }
 // PC 0x006A91C0 GOG 0x006A8FA0 Xbox 0x000785B0
@@ -10551,8 +10551,8 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientSoundLoopPlay()
     {
         return FALSE;
     }
-    g_pAppManager->m_pClientExoApp->GetModule()
-        ->m_pArea->m_pAmbientSound->PlayAmbientSound(bPlay);
+    g_pAppManager->GetClientExoApp()->GetModule()
+        ->GetArea()->m_pAmbientSound->PlayAmbientSound(bPlay);
     return TRUE;
 }
 // PC 0x006A9220 GOG 0x006A9000 Xbox 0x00078610
@@ -10574,7 +10574,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientSoundLoopChange()
         return FALSE;
     }
     pModule = g_pAppManager->GetClientExoApp()->GetModule();
-    pArea = pModule->m_pArea;
+    pArea = pModule->GetArea();
     if (bDay)
     {
         pArea->m_pAmbientSound->SetAmbientDayTrack(nTrack);
@@ -10603,7 +10603,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientSoundVolume()
     {
         return FALSE;
     }
-    pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
+    pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
     if (bDay)
     {
         pArea->m_pAmbientSound->SetAmbientDayVolume(nVolume);
@@ -10637,7 +10637,7 @@ BOOL CSWCMessage::HandleServerToPlayerCharacterDownload(unsigned char nMinor)
         sLastName = ReadCExoLocStringClient(CResRef(), NULL);
         nDataSize = ReadDWORD(32);
         pCharacterData = (unsigned char*)ReadVOIDPtr(nDataSize);
-        g_pAppManager->m_pClientExoApp->SetCharacterFile(
+        g_pAppManager->GetClientExoApp()->SetCharacterFile(
             nDataSize, pCharacterData, 0);
         if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         {
@@ -10694,7 +10694,7 @@ BOOL CSWCMessage::HandleServerToPlayerSaveLoad(unsigned char nMinor)
         }
         if (nFlag != 0 && nMode != 2)
         {
-            g_pAppManager->m_pClientExoApp->m_pcExoAppInternal
+            g_pAppManager->GetClientExoApp()->m_pcExoAppInternal
                 ->ShutDownLoadGameLoadBar();
         }
         break;
@@ -10731,10 +10731,10 @@ BOOL CSWCMessage::HandleServerToPlayerGuiTimingEvent_Info()
     {
         return FALSE;
     }
-    if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bPlayMovies)
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bPlayMovies)
     {
         CGuiInGame* pGui =
-            g_pAppManager->m_pClientExoApp->GetInGameGui();
+            g_pAppManager->GetClientExoApp()->GetInGameGui();
         if (pGui == NULL || !pGui->m_bItemCreateMenuAvailable)
         {
             return FALSE;
@@ -10763,7 +10763,7 @@ BOOL CSWCMessage::HandleServerToPlayerGUICharacterSheet(unsigned char nMinor)
         {
             return FALSE;
         }
-        g_pAppManager->m_pClientExoApp->GetInGameGui();
+        g_pAppManager->GetClientExoApp()->GetInGameGui();
         break;
     }
     return !MessageReadOverflow(1) && !MessageReadUnderflow(1);
@@ -10783,9 +10783,9 @@ BOOL CSWCMessage::HandleServerToPlayerItemScript_Add()
     unsigned char nTextureVariation;
     HandleServerToPlayerItemAppearance(&nBaseItem, &nModelVariation,
                                       &nBodyVariation, &nTextureVariation);
-    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
     CGameObjectArray* pObjectArray =
-        g_pAppManager->m_pClientExoApp->GetGameObjectArray();
+        g_pAppManager->GetClientExoApp()->GetGameObjectArray();
     CGameObject* pObject;
     CSWCItem* pItem;
     if (pObjectArray->GetGameObject(oidItem, &pObject) != CGameObjectArray::SUCCESS)
@@ -10797,7 +10797,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemScript_Add()
         }
         pItem->SetId(oidItem);
         pItem->SetArea(pArea);
-        if (pObjectArray->AddExternalObject(oidItem, (CGameObject*)(CSWCObject*)pItem, TRUE) !=
+        if (pObjectArray->AddExternalObject(oidItem, (CSWCObject*)pItem, TRUE) !=
             CGameObjectArray::SUCCESS)
         {
             return FALSE;
@@ -10811,7 +10811,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemScript_Add()
     pItem->m_bInRepository = FALSE;
     pItem->SetObjectVisibilityOnSetArea(pArea);
     pItem->AttachToScene(pArea->m_pScene);
-    CClientAIMaster* pAIMaster = g_pAppManager->m_pClientExoApp->GetClientAIMaster();
+    CClientAIMaster* pAIMaster = g_pAppManager->GetClientExoApp()->GetClientAIMaster();
     pAIMaster->AddObject(pItem);
     HandleServerToPlayerActiveItemProperties(oidItem);
     if (!pItem->LoadModel(pItem->m_cModelResRef,
@@ -10819,7 +10819,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemScript_Add()
     {
         return FALSE;
     }
-    int nBaseItemType = pItem->m_nBaseItem;
+    int nBaseItemType = pItem->GetBaseItemType();
     if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItemType)->m_nPartEnvMap)
     {
         pItem->SetEnvMap(CSWCAnimBase::MODEL_SLOT_MAIN, 1, "default");
@@ -10855,7 +10855,7 @@ BOOL CSWCMessage::HandleServerToPlayerDebugInfo(unsigned char nMinor)
             return HandleServerToPlayerDebugInfo_Placeable(oidObject);
         }
     }
-    else if (g_pAppManager->GetClientExoApp()->GetModule()->m_pArea->m_nId ==
+    else if (g_pAppManager->GetClientExoApp()->GetModule()->GetArea()->GetId() ==
              oidObject)
     {
         return TRUE;

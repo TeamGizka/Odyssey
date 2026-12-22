@@ -123,7 +123,7 @@ BOOL CSWSPlayer::GetCharacterInfoFromIFO(unsigned char& nClassCount,
     {
         return FALSE;
     }
-    ((CRes*)pRes)->Demand();
+    (pRes)->Demand();
     pRes->GetTopLevelStruct(&stTopLevel);
     if (!pRes->GetList(&lstPlayers, &stTopLevel, "Mod_PlayerList"))
     {
@@ -148,7 +148,7 @@ BOOL CSWSPlayer::GetCharacterInfoFromIFO(unsigned char& nClassCount,
                 &stClass, "ClassLevel", bSuccess, 0);
         }
     }
-    ((CRes*)pRes)->Release();
+    (pRes)->Release();
     g_pExoResMan->ReleaseResObject(pRes);
     return TRUE;
 }
@@ -166,7 +166,7 @@ unsigned long CSWSPlayer::LoadCreatureData(CResRef cResRef, CSWSCreature* pCreat
     m_cServerCharacter = cResRef;
     CResStruct cStruct;
     pRes->GetTopLevelStruct(&cStruct);
-    CSWSCreatureStats* pStats = pCreature->m_pStats;
+    CSWSCreatureStats* pStats = pCreature->GetStats();
     int nResult = pStats->ReadStatsFromGff(
         pRes, &cStruct,
         &pCreature->m_cAppearanceInfo);
@@ -195,7 +195,7 @@ unsigned long CSWSPlayer::LoadCreatureData(CResRef cResRef, CSWSCreature* pCreat
     }
     pCreature->ReadScriptsFromGff(pRes, &cStruct);
     pCreature->ReadItemsFromGff(pRes, &cStruct, FALSE, TRUE, FALSE);
-    pCreature->m_pStats->ReadSpellsFromGff(pRes, &cStruct);
+    pCreature->GetStats()->ReadSpellsFromGff(pRes, &cStruct);
     pCreature->PostProcess();
     pRes->Dump(FALSE);
     delete pRes;
@@ -204,7 +204,7 @@ unsigned long CSWSPlayer::LoadCreatureData(CResRef cResRef, CSWSCreature* pCreat
 // PC 0x0059DB40 GOG 0x0059DBB0 Xbox 0x001E0F70
 CSWSObject* CSWSPlayer::GetGameObject()
 {
-    CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
     CSWSObject* pGameObject =
         (CSWSObject*)pServerExoApp->GetGameObject(m_oidNWSObject);
     if (pGameObject == NULL ||
@@ -212,13 +212,13 @@ CSWSObject* CSWSPlayer::GetGameObject()
     {
         return NULL;
     }
-    return (CSWSObject*)pGameObject;
+    return pGameObject;
 }
 // PC 0x0059DB70 GOG 0x0059DBE0 Xbox 0x001E0FA0
 CExoString CSWSPlayer::GetPlayerName()
 {
     CNetLayerPlayerInfo* pPlayerInfo =
-        g_pAppManager->m_pServerExoApp->GetNetLayer()->GetPlayerInfo(
+        g_pAppManager->GetServerExoApp()->GetNetLayer()->GetPlayerInfo(
             m_nPlayerId);
 
     if (pPlayerInfo != NULL)
@@ -244,7 +244,7 @@ CSWSPlayerLastUpdateObject* CSWSPlayer::CreateNewPlayerLastUpdateObject()
 // PC 0x0059DC50 GOG 0x0059DCC0 Xbox 0x001E1050
 BOOL CSWSPlayer::PermittedToDisplayCharacterSheet(OBJECT_ID oidCreature)
 {
-    CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
     if (pServerExoApp == NULL)
     {
         return FALSE;
@@ -255,14 +255,14 @@ BOOL CSWSPlayer::PermittedToDisplayCharacterSheet(OBJECT_ID oidCreature)
     {
         return FALSE;
     }
-    pServerExoApp = g_pAppManager->m_pServerExoApp;
+    pServerExoApp = g_pAppManager->GetServerExoApp();
     CSWSCreature* pPlayerCreature =
         pServerExoApp->GetCreatureByGameObjectID(m_oidNWSObject);
     if (pPlayerCreature == NULL)
     {
         return FALSE;
     }
-    return pPlayerCreature->m_nId == pCreature->m_nId;
+    return pPlayerCreature->GetId() == pCreature->GetId();
 }
 // PC 0x0059DD20 GOG 0x0059DD90 Xbox 0x001E10B0
 unsigned long CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPlayer* pPlayer)
@@ -328,12 +328,12 @@ unsigned long CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPl
         char nIntelligenceBonus = pUpdate->m_nIntelligenceBonus;
         char nWisdomBonus = pUpdate->m_nWisdomBonus;
         char nCharismaBonus = pUpdate->m_nCharismaBonus;
-        nUpdate |= ((char)pStats->GetTotalSTRBonus() != nStrengthBonus) |
-                   ((char)pStats->GetTotalDEXBonus() != nDexterityBonus) |
-                   ((char)pStats->GetTotalCONBonus() != nConstitutionBonus) |
-                   ((char)pStats->GetTotalINTBonus() != nIntelligenceBonus) |
-                   ((char)pStats->GetTotalWISBonus() != nWisdomBonus) |
-                   ((char)pStats->GetTotalCHABonus() != nCharismaBonus);
+        nUpdate |= (pStats->GetTotalSTRBonus() != nStrengthBonus) |
+                   (pStats->GetTotalDEXBonus() != nDexterityBonus) |
+                   (pStats->GetTotalCONBonus() != nConstitutionBonus) |
+                   (pStats->GetTotalINTBonus() != nIntelligenceBonus) |
+                   (pStats->GetTotalWISBonus() != nWisdomBonus) |
+                   (pStats->GetTotalCHABonus() != nCharismaBonus);
         char nFortitudeSave = pUpdate->m_nFortitudeSave;
         char nWillSave = pUpdate->m_nWillSave;
         char nReflexSave = pUpdate->m_nReflexSave;
@@ -393,7 +393,7 @@ unsigned long CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPl
         break;
     case UPDATE_FEATS:
         bOtherCreature = FALSE;
-        if (pCreature->m_nId != pUpdate->m_oidCreature)
+        if (pCreature->GetId() != pUpdate->m_oidCreature)
         {
             bOtherCreature = TRUE;
         }
@@ -449,7 +449,7 @@ unsigned long CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPl
         }
         if (bOtherCreature == TRUE)
         {
-            OBJECT_ID oidCreature = pCreature->m_nId;
+            OBJECT_ID oidCreature = pCreature->GetId();
             if (pPlayer->GetGameObject() != NULL &&
                 pPlayer->GetGameObject()->m_nId != oidCreature)
             {
@@ -481,7 +481,7 @@ CLastUpdateObject* CSWSPlayer::GetLastUpdateObject(OBJECT_ID oidObject)
 BOOL CSWSPlayer::PackCreatureIntoMessage()
 {
     int bSuccess = TRUE;
-    CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
+    CSWSMessage* pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
     CResGFF* pGFF = new CResGFF;
     CResStruct* pStruct = new CResStruct;
     BOOL bCreated = pGFF->CreateGFFFile(pStruct, "BIC ", "V2.0");
@@ -554,7 +554,7 @@ void CSWSPlayer::SetGameObject(CSWSObject* pObject)
     OBJECT_ID oidOldObject = m_oidNWSObject;
     CSWSArea* pOldArea = NULL;
     CSWSArea* pNewArea = NULL;
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     if (pServer != NULL)
     {
         CGameObject* pOldObject = pServer->GetGameObject(m_oidNWSObject);
@@ -568,7 +568,7 @@ void CSWSPlayer::SetGameObject(CSWSObject* pObject)
     {
         OBJECT_ID oidNewObject = pObject->m_nId;
         m_oidNWSObject = oidNewObject;
-        pServer = g_pAppManager->m_pServerExoApp;
+        pServer = g_pAppManager->GetServerExoApp();
         if (pServer != NULL)
         {
             CGameObject* pNewObject = pServer->GetGameObject(oidNewObject);
@@ -583,11 +583,11 @@ void CSWSPlayer::SetGameObject(CSWSObject* pObject)
             m_pJournalGUI->m_bUpdateRequired = TRUE;
             ClearPlayerLastUpdateObject();
         }
-        if (g_pAppManager->m_pServerExoApp != NULL &&
-            g_pAppManager->m_pServerExoApp->GetPartyTable() != NULL &&
-            g_pAppManager->m_pServerExoApp->GetPartyTable()->GetPartyItems() != NULL)
+        if (g_pAppManager->GetServerExoApp() != NULL &&
+            g_pAppManager->GetServerExoApp()->GetPartyTable() != NULL &&
+            g_pAppManager->GetServerExoApp()->GetPartyTable()->GetPartyItems() != NULL)
         {
-            pServer = g_pAppManager->m_pServerExoApp;
+            pServer = g_pAppManager->GetServerExoApp();
             pServer->GetPartyTable()->GetPartyItems()->SetParentId(m_oidNWSObject);
         }
     }
@@ -696,7 +696,7 @@ int CSWSPlayer::LoadCharacterFromIFO(unsigned long nPlayerIndex,
     OBJECT_ID oidCreature = pRes->ReadFieldDWORD(
         &stPlayer, "ObjectId", bSuccess, OBJECT_INVALID);
     CSWSCreature* pCreature = new CSWSCreature(oidCreature, TRUE);
-    SetGameObject((CSWSObject*)pCreature);
+    SetGameObject(pCreature);
     m_oidPCObject = pCreature->GetId();
     OBJECT_ID oidArea = pRes->ReadFieldDWORD(
         &stPlayer, "AreaId", bSuccess, 0);
@@ -889,7 +889,7 @@ BOOL CSWSPlayer::SaveServerCharacter()
     {
         m_nCharacterType = CHARACTER_TYPE_SERVER_PLAYER;
         sDirectory.Format("SERVERVAULT:%s", GetPlayerName().CStr());
-        CSWSCreatureStats* pStats = pCreature->m_pStats;
+        CSWSCreatureStats* pStats = pCreature->GetStats();
         sBaseName = pStats->GetFullName();
         sBaseName.StripNonAlphaNumeric(TRUE, FALSE, FALSE);
         if (sBaseName[0] == 0)

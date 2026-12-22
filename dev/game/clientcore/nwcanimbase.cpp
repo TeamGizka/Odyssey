@@ -292,7 +292,7 @@ float CSWCAnimBase::GetAnimationTime(unsigned short nAnimation)
 
     if (m_pModel != NULL)
     {
-        m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength);
+        m_pModel->GetAnimation(sName.CStr(), &fTime, &fLength);
         if (fTime > 0.0f)
         {
             return fTime * 1000.0f;
@@ -309,7 +309,7 @@ float CSWCAnimBase::GetAnimationLength(unsigned short nAnimation)
 
     if (m_pModel != NULL)
     {
-        m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength);
+        m_pModel->GetAnimation(sName.CStr(), &fTime, &fLength);
         if (fLength > 0.0f)
         {
             return fLength * 1000.0f;
@@ -398,7 +398,7 @@ BOOL CSWCAnimBase::GetOverlayAnimationPlaying(unsigned short nAnimation)
         return FALSE;
     }
     CExoString sName = GetAnimationName(nAnimation);
-    m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength);
+    m_pModel->GetAnimation(sName.CStr(), &fTime, &fLength);
     return fTime > 0.0f;
 }
 // PC 0x006F82D0 GOG 0x006F77C0 Xbox 0x000C6730
@@ -412,7 +412,7 @@ BOOL CSWCAnimBase::GetOverlayAnimation(unsigned short nAnimation)
         return FALSE;
     }
     CExoString sName = GetAnimationName(nAnimation);
-    return m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength) != NULL;
+    return m_pModel->GetAnimation(sName.CStr(), &fTime, &fLength) != NULL;
 }
 // PC 0x006F8380 GOG 0x006F7870 Xbox 0x000C67A0
 BOOL CSWCAnimBase::AddAnimationFlagInternal(CAurObject* pObject, int nFlag)
@@ -730,11 +730,11 @@ void CSWCAnimBase::RefreshHilite()
                 m_pModel->SetIllumination(m_avHilite[i], 1);
                 m_pModel->SetColorShifting(m_avHilite[i], m_fAlpha, 1);
                 if (m_abHilitePulse[i] != 0 &&
-                    g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
-                    g_pAppManager->m_pClientExoApp->GetModule()->m_pArea != NULL)
+                    g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
+                    g_pAppManager->GetClientExoApp()->GetModule()->m_pArea != NULL)
                 {
 
-                    g_pAppManager->m_pClientExoApp->GetModule();
+                    g_pAppManager->GetClientExoApp()->GetModule();
                     m_pModel->GetScene();
                 }
                 break;
@@ -744,11 +744,11 @@ void CSWCAnimBase::RefreshHilite()
         {
             m_pModel->SetIllumination(Vector(0.0f, 0.0f, 0.0f), 1);
             m_pModel->SetColorShifting(Vector(1.0f, 1.0f, 1.0f), m_fAlpha, 1);
-            if (g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
-                g_pAppManager->m_pClientExoApp->GetModule()->m_pArea != NULL)
+            if (g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
+                g_pAppManager->GetClientExoApp()->GetModule()->m_pArea != NULL)
             {
 
-                g_pAppManager->m_pClientExoApp->GetModule();
+                g_pAppManager->GetClientExoApp()->GetModule();
             }
         }
     }
@@ -765,7 +765,7 @@ BOOL CSWCAnimBase::AnimationExists(unsigned short nAnimation)
     {
         return FALSE;
     }
-    m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength);
+    m_pModel->GetAnimation(sName.CStr(), &fTime, &fLength);
     return fLength >= 0.0f;
 }
 // PC 0x006F8DC0 GOG 0x006F7DE0 Xbox 0x000C6D40

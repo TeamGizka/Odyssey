@@ -98,12 +98,12 @@ void CExoEncrypt::MD5Update(unsigned char* pInput, unsigned long nInputLength)
 
     nIndex = (int)((m_anCount[0] >> 3) & 0x3F);
 
-    if ((m_anCount[0] + ((unsigned long)nInputLength << 3)) < m_anCount[0])
+    if ((m_anCount[0] + (nInputLength << 3)) < m_anCount[0])
     {
         m_anCount[1]++;
     }
-    m_anCount[0] += ((unsigned long)nInputLength << 3);
-    m_anCount[1] += ((unsigned long)nInputLength >> 29);
+    m_anCount[0] += (nInputLength << 3);
+    m_anCount[1] += (nInputLength >> 29);
 
     while (nInputLength--)
     {

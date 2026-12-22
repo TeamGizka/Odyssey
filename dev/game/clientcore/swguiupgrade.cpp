@@ -46,7 +46,7 @@ template <> int CExoArrayList<CSWSItem*>::IndexOf(CSWSItem* value) const  // PC 
 // Dead code: not in the PC executable
 void CSWGuiUpgradeSelection::AutoUpgradeDone()
 {
-    g_pAppManager->m_pClientExoApp->GetInGameGui()->HideUpgradeScreen();
+    g_pAppManager->GetClientExoApp()->GetInGameGui()->HideUpgradeScreen();
 }
 
 // PC 0x00723C20 GOG 0x00723930
@@ -85,7 +85,7 @@ void CSWGuiSwoopUpgrade::CancelPanel()
     CItemRepository* pPartyItems;
     int i;
 
-    pPartyItems = g_pAppManager->m_pServerExoApp->GetPartyTable()->GetPartyItems();
+    pPartyItems = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetPartyItems();
     for (i = 0; i < m_aItemsAdded.num; i++)
     {
         pItem = m_aItemsAdded[i];
@@ -203,7 +203,7 @@ void CSWGuiCreateMedicalItem::InitializeStoreType()
     CServerExoApp* pServer;
     CSWSStore* pStore;
 
-    pServer = g_pAppManager->m_pServerExoApp;
+    pServer = g_pAppManager->GetServerExoApp();
     pStore = pServer->GetStoreByGameObjectID(m_nStoreId);
     if (pStore != NULL)
     {
@@ -253,7 +253,7 @@ void CSWGuiUpgradeSelection::HandleInputEvent(int nEvent, int nState)
         {
             if (!m_bDisableUpgrade)
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            pInGame = (CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui();
+            pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
             pInGame->HideUpgradeScreen();
         }
         else if (nEvent == GUIEVENT_TOGGLE_MODE)
@@ -284,7 +284,7 @@ void CSWGuiUpgradeSelection::HandleInputEvent(int nEvent, int nState)
     {
         if (!m_bDisableUpgrade)
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-        pInGame = (CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui();
+        pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
         pInGame->HideUpgradeScreen();
     }
 #endif
@@ -298,7 +298,7 @@ void CSWGuiCreateMedicalItem::ShowBuyGUI()
     m_bBuyMode = TRUE;
     pActiveList = &m_lbxShopItems;
     m_lbxInventoryItems.SetVisible(0);
-    pActiveList->m_bVisible = 1;
+    pActiveList->SetVisible(1);
     m_lblRelatedSkill.SetVisible(1);
     m_lblCost.m_cText.m_cParams.SetStrRef(48434);
     m_lblTitle.m_cText.m_cParams.SetStrRef(111574);
@@ -356,7 +356,7 @@ void CSWGuiUpgradeSelection::GetPlayerItems(CSWSCreature* pCreature,
                                  (CSWGuiHandler)&CSWGuiUpgradeSelection::OnItemSelected);
                 pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
                                  (CSWGuiHandler)&CSWGuiUpgradeSelection::OnItemSelected);
-                pEntry->SetItem(pItem->m_nId, 1, pCreature->m_nId, nSlot);
+                pEntry->SetItem(pItem->GetId(), 1, pCreature->m_nId, nSlot);
                 aItems.Add(pEntry);
             }
         }
@@ -499,7 +499,7 @@ void CSWGuiUpgradeItemSelect::BuildItemList(CSWSCreature* pCreature,
             pEntry->AddEvent(CSWGuiControl::EVENT_ENTER, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnControlEntered);
             pEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
             pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
-            pEntry->SetItem(pItem->m_nId, 1, pCreature->m_nId, nSlot);
+            pEntry->SetItem(pItem->GetId(), 1, pCreature->m_nId, nSlot);
             aItems.Add(pEntry);
         }
     }
@@ -523,7 +523,7 @@ void CSWGuiUpgradeSelection::OnItemSelected(CSWGuiControl* pControl)
 #ifdef _XBOX
             CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(pEntry->m_oidItem);
 #else
-            CSWSItem* pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(pEntry->m_oidItem);
+            CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(pEntry->m_oidItem);
 #endif
             if (pItem != NULL)
             {
@@ -908,7 +908,7 @@ void CSWGuiUpgrade::InsertUpgrade(CSWSItem* pItem, int nSlot)
             }
             else
             {
-                g_pAppManager->m_pServerExoApp->GetPartyTable()
+                g_pAppManager->GetServerExoApp()->GetPartyTable()
                     ->GetPartyItems()->RemoveItem(pItem);
             }
         }
@@ -920,7 +920,7 @@ void CSWGuiUpgrade::InsertUpgrade(CSWSItem* pItem, int nSlot)
             }
             else
             {
-                g_pAppManager->m_pServerExoApp->GetPartyTable()
+                g_pAppManager->GetServerExoApp()->GetPartyTable()
                     ->GetPartyItems()->RemoveItem(pItem);
             }
             m_aItemsAdded.Add(pItem);
@@ -941,7 +941,7 @@ void CSWGuiUpgradeItemSelect::OnUpgradableSelected(CSWGuiControl* pControl)
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         }
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
 #ifndef _XBOX
         if (pControl == &m_btnUpgradeitem)
         {
@@ -974,7 +974,7 @@ void CSWGuiUpgradeItemSelect::OnUpgradableSelected(CSWGuiControl* pControl)
                     {
                         m_bDualWield = 1;
                         m_bLeftHandItem = 0;
-                        m_oidOtherWeapon = pLeftHand->m_nId;
+                        m_oidOtherWeapon = pLeftHand->GetId();
                         pCreature->UnequipItem(pLeftHand);
                         pCreature->UnequipItem(pItem);
                     }
@@ -982,7 +982,7 @@ void CSWGuiUpgradeItemSelect::OnUpgradableSelected(CSWGuiControl* pControl)
                     {
                         m_bDualWield = 1;
                         m_bLeftHandItem = 1;
-                        m_oidOtherWeapon = pRightHand->m_nId;
+                        m_oidOtherWeapon = pRightHand->GetId();
                         pCreature->UnequipItem(pItem);
                         pCreature->UnequipItem(pRightHand);
                     }
@@ -1124,7 +1124,7 @@ void CSWGuiCreateItem::PopulateInventoryItemListBox()
 #ifdef _XBOX
     m_lItemSlots.RemoveAll();
 #endif
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(m_nCreatureId);
     if (m_sCreateTable.IsEmpty())
     {
@@ -1306,26 +1306,26 @@ void CSWGuiCreateItem::OnControlStoreAButton(CSWGuiControl* pControl)
         if (static_cast<CSWGuiStoreItemEntry*>(pControl)->m_bSkillRequirementMet == FALSE)
         {
             CSWGuiMessageBox* pMessageBox =
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             pMessageBox->SetAllowCancel(FALSE);
             pMessageBox->SetCallback(NULL, 0, NULL);
             pMessageBox->SetMessageColors(CGuiInGame::COLOR_UPGRADE_BORDER,
                                           CGuiInGame::COLOR_NEW_HIGHLIGHT);
             pMessageBox->SetMessage(STRREF_SKILL_TOO_LOW);
-            g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(
+            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
                 pMessageBox, 1, 1);
             return;
         }
         OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         OBJECT_ID oidServer = pServer->ClientToServerObjectId(oidItem);
         CSWSItem* pItem = pServer->GetItemByGameObjectID(oidServer);
         if (pItem != NULL)
         {
             if ((unsigned long)m_nComponents >= GetItemBuyValue(pItem))
             {
-                CServerExoApp* pCreatureServer = g_pAppManager->m_pServerExoApp;
+                CServerExoApp* pCreatureServer = g_pAppManager->GetServerExoApp();
                 CSWSCreature* pCreature = pCreatureServer->GetPlayerCreature();
                 unsigned int nConfirmationValue;
                 if (pCreature != NULL)
@@ -1338,7 +1338,7 @@ void CSWGuiCreateItem::OnControlStoreAButton(CSWGuiControl* pControl)
                 if (GetItemBuyValue(pItem) > nConfirmationValue)
                 {
                     CSWGuiMessageBox* pMessageBox =
-                        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
                     CExoString sMessage;
                     g_pTlkTable->SetCustomToken(0, CExoString(nConfirmationValue));
                     sMessage = g_pSWTlkTable->Fetch(STRREF_CONFIRM_CREATE_COST, NULL, 0, 0);
@@ -1348,7 +1348,7 @@ void CSWGuiCreateItem::OnControlStoreAButton(CSWGuiControl* pControl)
                                                   CGuiInGame::COLOR_NEW_HIGHLIGHT);
                     pMessageBox->SetCallback(this,
                         (CSWGuiHandler)&CSWGuiCreateItem::BuyItemCallback, pControl);
-                    g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(
+                    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
                         pMessageBox, 1, 1);
                 }
                 else
@@ -1357,14 +1357,14 @@ void CSWGuiCreateItem::OnControlStoreAButton(CSWGuiControl* pControl)
             else
             {
                 CSWGuiMessageBox* pMessageBox =
-                    g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
                 CExoString sMessage;
                 pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetMessage(STRREF_NOT_ENOUGH_COMPONENTS);
                 pMessageBox->SetMessageColors(CGuiInGame::COLOR_UPGRADE_BORDER,
                                               CGuiInGame::COLOR_NEW_HIGHLIGHT);
                 pMessageBox->SetCallback(NULL, 0, NULL);
-                g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(
+                g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
                     pMessageBox, 1, 1);
             }
         }
@@ -1415,7 +1415,7 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
     }
 
     CExoString sUnused;
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CItemRepository* pRepository = NULL;
     CSWSCreature* pCreature = pServer->GetPlayerCreature();
     if (pCreature != NULL)
@@ -1425,7 +1425,7 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
     {
         OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
-        pServer = g_pAppManager->m_pServerExoApp;
+        pServer = g_pAppManager->GetServerExoApp();
         OBJECT_ID oidServer = pServer->ClientToServerObjectId(oidItem);
         CSWSItem* pItem = pServer->GetItemByGameObjectID(oidServer);
         if (pItem != NULL)
@@ -1439,7 +1439,7 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
                 int nRank = -1;
                 if (!pTable->GetINTEntry(nRow, "base_skill", &nBaseSkill))
                     return;
-                CServerExoApp* pPlayerServer = g_pAppManager->m_pServerExoApp;
+                CServerExoApp* pPlayerServer = g_pAppManager->GetServerExoApp();
                 CSWSCreature* pPlayer = pPlayerServer->GetPlayerCreature();
                 if (pPlayer != NULL)
                     nRank = pPlayer->GetStats()->GetSkillRank(nBaseSkill, NULL, FALSE);
@@ -1471,7 +1471,7 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
                 int nEquipped = 0;
                 for (int i = 0; i < 3; i++)
                 {
-                    CSWCCreature* pCharacter = g_pAppManager->m_pClientExoApp
+                    CSWCCreature* pCharacter = g_pAppManager->GetClientExoApp()
                                                    ->GetSWParty()
                                                    ->GetCharacter(i);
                     if (pCharacter != NULL)
@@ -1536,7 +1536,7 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
 // PC 0x0072AAE0 GOG 0x0072A7F0
 void CSWGuiCreateItem::SellItem(CSWSItem* pItem)
 {
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWSCreature* pCreature = pServer->GetPlayerCreature();
 
     if (pItem != NULL && pCreature != NULL)
@@ -1577,7 +1577,7 @@ void CSWGuiCreateItem::SetItemList()
 
     CItemRepository* pRepository = m_pStore->m_pItemRepository;
     CSWSCreature* pCreature =
-        g_pAppManager->m_pServerExoApp->GetPlayerCreature();
+        g_pAppManager->GetServerExoApp()->GetPlayerCreature();
     if (m_sCreateTable.IsEmpty())
     {
         pTable = g_pRules->Get2DArrays()->m_pItemCreate;
@@ -1637,13 +1637,13 @@ void CSWGuiCreateItem::SetItemList()
 // PC 0x0072AC50 GOG 0x0072A960
 void CSWGuiCreateItem::SellItemCallback(CSWGuiControl* pControl)
 {
-    CGuiInGame* pInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
 
     if (pInGame->m_pMessageBox->m_bAccepted)
     {
         OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
             pServer->ClientToServerObjectId(oidItem));
         if (pItem != NULL)
@@ -1678,7 +1678,7 @@ void CSWGuiCreateItem::ShowSellGUI()
 
     m_bBuyMode = FALSE;
     pActiveList = &m_lbxInventoryItems;
-    pActiveList->m_bVisible = 1;
+    pActiveList->SetVisible(1);
     m_lbxShopItems.SetVisible(0);
     m_lblRelatedSkill.SetVisible(0);
     m_lblTitle.m_cText.m_cParams.SetStrRef(115425);
@@ -1775,7 +1775,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     m_pStore = new CSWSStore(OBJECT_INVALID);
     m_nCreateFilter = 0;
 
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWSCreature* pCreature;
     if (oidCreature == OBJECT_INVALID)
     {
@@ -1785,7 +1785,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     }
     else
         pCreature = pServer->GetCreatureByGameObjectID(oidCreature);
-    m_nCreatureId = pCreature->m_nId;
+    m_nCreatureId = pCreature->GetId();
     float fFactor =
         pCreature->GetStats()->GetSkillRank(CSWRules::SKILL_REPAIR, NULL, FALSE) * 0.05f;
     if (fFactor >= 1.0f)
@@ -1845,7 +1845,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     pStoreItems->m_bShowScrollBar = 1;
     pInventoryItems->m_bShowScrollBar = 1;
     SetActiveControl(pStoreItems, 0);
-    pInventoryItems->m_bVisible = 0;
+    pInventoryItems->SetVisible(0);
 
     m_nPendingAction = 0;
     m_nSelectedEntry = 0;
@@ -1854,7 +1854,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     m_pStore = new CSWSStore(OBJECT_INVALID);
     m_nCreateFilter = 0;
 
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWSCreature* pCreature;
     if (oidCreature == OBJECT_INVALID)
     {
@@ -1986,7 +1986,7 @@ void CSWGuiCreateMedicalItem::PopulateInventoryItemListBox()
 {
     CItemRepository* pRepository;
 
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(m_nCreatureId);
     CTwoDimArrays* pArrays = g_pRules->m_p2DArrays;
     C2DA* pTable = pArrays->m_pChemicalCreate;
@@ -2084,27 +2084,27 @@ void CSWGuiCreateMedicalItem::OnControlStoreAButton(CSWGuiControl* pControl)
         if (static_cast<CSWGuiStoreItemEntry*>(pControl)->m_bSkillRequirementMet == FALSE)
         {
             CSWGuiMessageBox* pMessageBox =
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             pMessageBox->SetAllowCancel(FALSE);
             pMessageBox->SetCallback(NULL, 0, NULL);
             pMessageBox->SetMessageColors(CGuiInGame::COLOR_UPGRADE_BORDER,
                                           CGuiInGame::COLOR_NEW_HIGHLIGHT);
             pMessageBox->SetMessage(STRREF_SKILL_TOO_LOW);
-            g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(
+            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
                 pMessageBox, 1, 1);
         }
         else
         {
             OBJECT_ID oidItem =
                 static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
-            CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             OBJECT_ID oidServer = pServer->ClientToServerObjectId(oidItem);
             CSWSItem* pItem = pServer->GetItemByGameObjectID(oidServer);
             if (pItem != NULL)
             {
                 if ((unsigned long)m_nChemicals >= GetItemBuyValue(pItem))
                 {
-                    CServerExoApp* pCreatureServer = g_pAppManager->m_pServerExoApp;
+                    CServerExoApp* pCreatureServer = g_pAppManager->GetServerExoApp();
                     CSWSCreature* pCreature = pCreatureServer->GetPlayerCreature();
                     unsigned int nConfirmationValue;
                     if (pCreature != NULL)
@@ -2117,7 +2117,7 @@ void CSWGuiCreateMedicalItem::OnControlStoreAButton(CSWGuiControl* pControl)
                     if (GetItemBuyValue(pItem) > nConfirmationValue)
                     {
                         CSWGuiMessageBox* pMessageBox =
-                            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
                         CExoString sMessage;
                         g_pTlkTable->SetCustomToken(0, CExoString(nConfirmationValue));
                         sMessage = g_pSWTlkTable->Fetch(STRREF_CONFIRM_CREATE_COST, NULL, 0, 0);
@@ -2128,7 +2128,7 @@ void CSWGuiCreateMedicalItem::OnControlStoreAButton(CSWGuiControl* pControl)
                             pControl);
                         pMessageBox->SetMessageColors(CGuiInGame::COLOR_UPGRADE_BORDER,
                                                       CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                        g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(
+                        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
                             pMessageBox, 1, 1);
                     }
                     else
@@ -2137,13 +2137,13 @@ void CSWGuiCreateMedicalItem::OnControlStoreAButton(CSWGuiControl* pControl)
                 else
                 {
                     CSWGuiMessageBox* pMessageBox =
-                        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
                     pMessageBox->SetAllowCancel(FALSE);
                     pMessageBox->SetCallback(NULL, 0, NULL);
                     pMessageBox->SetMessage(STRREF_NOT_ENOUGH_CHEMICALS);
                     pMessageBox->SetMessageColors(CGuiInGame::COLOR_UPGRADE_BORDER,
                                                   CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                    g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(
+                    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
                         pMessageBox, 1, 1);
                 }
             }
@@ -2155,7 +2155,7 @@ void CSWGuiCreateMedicalItem::OnControlEntered(CSWGuiControl* pControl)
 {
     CTwoDimArrays* pArrays = g_pRules->m_p2DArrays;
     C2DA* pTable = pArrays->m_pChemicalCreate;
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CItemRepository* pRepository = NULL;
     CSWSCreature* pCreature = pServer->GetPlayerCreature();
     if (pCreature != NULL)
@@ -2165,7 +2165,7 @@ void CSWGuiCreateMedicalItem::OnControlEntered(CSWGuiControl* pControl)
     {
         OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
-        pServer = g_pAppManager->m_pServerExoApp;
+        pServer = g_pAppManager->GetServerExoApp();
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
             pServer->ClientToServerObjectId(oidItem));
         if (pItem != NULL)
@@ -2179,7 +2179,7 @@ void CSWGuiCreateMedicalItem::OnControlEntered(CSWGuiControl* pControl)
                 int nRank = -1;
                 if (!pTable->GetINTEntry(nRow, "base_skill", &nBaseSkill))
                     return;
-                CServerExoApp* pPlayerServer = g_pAppManager->m_pServerExoApp;
+                CServerExoApp* pPlayerServer = g_pAppManager->GetServerExoApp();
                 CSWSCreature* pPlayer = pPlayerServer->GetPlayerCreature();
                 if (pPlayer != NULL)
                     nRank = pPlayer->GetStats()->GetSkillRank(nBaseSkill, NULL, FALSE);
@@ -2209,7 +2209,7 @@ void CSWGuiCreateMedicalItem::OnControlEntered(CSWGuiControl* pControl)
                 int nEquipped = 0;
                 for (int i = 0; i < 3; i++)
                 {
-                    CSWCCreature* pCharacter = g_pAppManager->m_pClientExoApp
+                    CSWCCreature* pCharacter = g_pAppManager->GetClientExoApp()
                                                    ->GetSWParty()
                                                    ->GetCharacter(i);
                     if (pCharacter != NULL)
@@ -2258,7 +2258,7 @@ void CSWGuiCreateMedicalItem::OnControlEntered(CSWGuiControl* pControl)
 // PC 0x0072BD10 GOG 0x0072BA20 Xbox 0x00111240
 void CSWGuiCreateMedicalItem::SellItem(CSWSItem* pItem)
 {
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWSCreature* pCreature = pServer->GetPlayerCreature();
 
     if (pItem != NULL && pCreature != NULL)
@@ -2420,13 +2420,13 @@ void CSWGuiUpgrade::OnDisabledSelected(CSWGuiControl* pControl)
     if (pControl != NULL && pControl->m_bSelected)
     {
         CSWGuiMessageBox* pMessageBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(STRREF_UPGRADE_INCOMPATIBLE);
         pMessageBox->SetCallback(NULL, 0, NULL);
         pMessageBox->SetMessageColors(CGuiInGame::COLOR_UPGRADE_BORDER,
                                       CGuiInGame::COLOR_NEW_HIGHLIGHT);
-        g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(pMessageBox, 1, 1);
+        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pMessageBox, 1, 1);
     }
 }
 // PC 0x00732400 GOG 0x00732110
@@ -2458,13 +2458,13 @@ void CSWGuiCreateItem::OnCreateFilterPicked(CSWGuiControl* pControl)
 // PC 0x0072BE80 GOG 0x0072BB90
 void CSWGuiCreateMedicalItem::SellItemCallback(CSWGuiControl* pControl)
 {
-    CGuiInGame* pInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
 
     if (pInGame->m_pMessageBox->m_bAccepted)
     {
         OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
             pServer->ClientToServerObjectId(oidItem));
         if (pItem != NULL)
@@ -2478,8 +2478,8 @@ void CSWGuiCreateMedicalItem::ShowSellGUI()
 
     m_bBuyMode = FALSE;
     pActiveList = &m_lbxInventoryItems;
-    pActiveList->m_bVisible = 1;
-    m_lbxShopItems.m_bVisible = 0;
+    pActiveList->SetVisible(1);
+    m_lbxShopItems.SetVisible(0);
     m_lblCost.m_cText.m_cParams.SetStrRef(115432);
     m_lblRelatedSkill.SetVisible(0);
     m_lbxDescription.SetVisible(0);
@@ -2649,14 +2649,14 @@ void CSWGuiUpgradeItemSelect::OnPanelAdded()
     {
         if (m_pPresetItem != NULL)
         {
-            CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             OBJECT_ID oidPossessor = m_pPresetItem->m_oidPossessor;
             CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidPossessor);
             int nSlot = pCreature->m_pInventory->GetSlotFromItem(m_pPresetItem);
             m_pUpgradeItem = new CSWUpgradeItemEntry;
             if (nSlot > 0)
             {
-                m_pUpgradeItem->SetItem(m_pPresetItem->m_nId, 1, pCreature->m_nId, nSlot);
+                m_pUpgradeItem->SetItem(m_pPresetItem->GetId(), 1, pCreature->m_nId, nSlot);
                 unsigned long nEquipSlot = m_pUpgradeItem->m_nItemProperty;
                 if (nEquipSlot != INVENTORY_SLOT_RIGHTHAND && nEquipSlot != INVENTORY_SLOT_LEFTHAND)
                 {
@@ -2687,7 +2687,7 @@ void CSWGuiUpgradeItemSelect::OnPanelAdded()
                             m_bDualWield = 1;
                             m_bLeftHandItem = 0;
                             m_bSecondWeaponSet = 1;
-                            m_oidOtherWeapon = pLeft->m_nId;
+                            m_oidOtherWeapon = pLeft->GetId();
                             pCreature->UnequipItem(pLeft);
                             pCreature->UnequipItem(pRight);
                         }
@@ -2696,7 +2696,7 @@ void CSWGuiUpgradeItemSelect::OnPanelAdded()
                             m_bDualWield = 1;
                             m_bLeftHandItem = 1;
                             m_bSecondWeaponSet = 1;
-                            m_oidOtherWeapon = pRight->m_nId;
+                            m_oidOtherWeapon = pRight->GetId();
                             pCreature->UnequipItem(pLeft);
                             pCreature->UnequipItem(pRight);
                         }
@@ -2721,7 +2721,7 @@ void CSWGuiUpgradeItemSelect::OnPanelAdded()
                         m_bDualWield = 1;
                         m_bLeftHandItem = 0;
                         m_bSecondWeaponSet = 0;
-                        m_oidOtherWeapon = pLeft->m_nId;
+                        m_oidOtherWeapon = pLeft->GetId();
                         pCreature->UnequipItem(pLeft);
                         pCreature->UnequipItem(pRight);
                     }
@@ -2730,7 +2730,7 @@ void CSWGuiUpgradeItemSelect::OnPanelAdded()
                         m_bDualWield = 1;
                         m_bLeftHandItem = 1;
                         m_bSecondWeaponSet = 0;
-                        m_oidOtherWeapon = pRight->m_nId;
+                        m_oidOtherWeapon = pRight->GetId();
                         pCreature->UnequipItem(pLeft);
                         pCreature->UnequipItem(pRight);
                     }
@@ -2864,7 +2864,7 @@ void CSWUpgradeItemEntry::SetItem(OBJECT_ID oidItem, BOOL bShowItemSuffix,
             if (nTag != -1 || nToken != -1)
             {
                 CSWCCreature* pPlayerCharacter =
-                    g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
+                    g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
                 g_pSWTlkTable->ParseStr(sName, (CGameObject*)pPlayerCharacter, 0, 1);
             }
             m_cText.m_cParams.SetText(sName);
@@ -3035,7 +3035,7 @@ void CSWGuiUpgrade::OnSlotSelected(CSWGuiControl* pControl)
                             (m_apItemEntries[nOtherSlot] == NULL || i != m_anUpgradeProperties[nOtherSlot]) &&
                             (m_apItemEntries[nSlot] == NULL || i != m_anUpgradeProperties[nSlot]))
                         {
-                            CSWSItem* pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidItem);
+                            CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
                             int nUpgradeLevel = pItem->m_nUpgradeLevel;
                             if (nUpgradeLevel <= m_pSelectedItem->m_nUpgradeLevel)
                                 aControls.Add(CreateItemEntry(oidItem, i, FALSE));
@@ -3146,7 +3146,7 @@ void CSWGuiCreateItem::PopulateStore()
     CSWSCreature* pCreature;
     int nComponents;
 
-    pServer = g_pAppManager->m_pServerExoApp;
+    pServer = g_pAppManager->GetServerExoApp();
     pCreature = pServer->GetCreatureByGameObjectID(m_nCreatureId);
     if (pCreature != NULL)
     {
@@ -3229,8 +3229,8 @@ int CSWGuiCreateItem::CheckBreakdownFilter(CSWSItem* pItem,
 // PC 0x007333E0 GOG 0x007330F0 Xbox 0x0011C540
 void CSWGuiCreateItem::OnPanelAdded()
 {
-    if (g_pAppManager->m_pServerExoApp->GetPartyTable()->m_nItemComponent < 0)
-        g_pAppManager->m_pServerExoApp->GetPartyTable()->m_nItemComponent = 0;
+    if (g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nItemComponent < 0)
+        g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nItemComponent = 0;
     if (m_pUpgradeSelection != NULL && m_pUpgradeSelection->m_bDisableUpgrade)
 #ifdef _XBOX
         m_lblCancel.m_cText.m_cParams.SetStrRef(1582);
@@ -3358,7 +3358,7 @@ void CSWGuiSwoopUpgrade::CloseItems(CSWGuiControl* pControl)
     else
     {
         CancelPanel();
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSwoopUpgradeScreen();
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSwoopUpgradeScreen();
     }
 }
 // PC 0x0072C490 GOG 0x0072C1A0 Xbox 0x00112220
@@ -3427,7 +3427,7 @@ void CSWGuiCreateItem::InitializeStoreType()
     CServerExoApp* pServer;
     CSWSStore* pStore;
 
-    pServer = g_pAppManager->m_pServerExoApp;
+    pServer = g_pAppManager->GetServerExoApp();
     pStore = pServer->GetStoreByGameObjectID(m_nStoreId);
     if (pStore != NULL)
     {
@@ -3526,7 +3526,7 @@ void CSWGuiCreateMedicalItem::SetItemList()
 {
     CItemRepository* pRepository = m_pStore->m_pItemRepository;
     CSWSCreature* pCreature =
-        g_pAppManager->m_pServerExoApp->GetPlayerCreature();
+        g_pAppManager->GetServerExoApp()->GetPlayerCreature();
     C2DA* pTable = g_pRules->m_p2DArrays->m_pChemicalCreate;
 
     for (int i = 0; i < pRepository->GetNumItems(); i++)
@@ -3600,7 +3600,7 @@ unsigned long CSWGuiCreateItem::GetItemBuyValue(CSWSItem* pItem)
 void CSWGuiUpgradeSelection::PopulateItemList()
 {
     CExoArrayList<CSWGuiControl*> aItems;
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWPartyTable* pParty = pServer->GetPartyTable();
     CItemRepository* pRepository = pParty->GetPartyItems();
 #ifdef _XBOX
@@ -3637,7 +3637,7 @@ void CSWGuiUpgradeSelection::PopulateItemList()
     {
         for (unsigned int i = 0; i < 3; i++)
         {
-            CSWCCreature* pMember = g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(i);
+            CSWCCreature* pMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(i);
             if (pMember != NULL)
             {
                 CSWSCreature* pServerMember = pMember->GetServerCreature();
@@ -3665,7 +3665,7 @@ void CSWGuiUpgradeSelection::PopulateItemList()
                 pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
                                  (CSWGuiHandler)&CSWGuiUpgradeSelection::OnItemSelected);
 #endif
-                OBJECT_ID oidItem = pItem->m_nId;
+                OBJECT_ID oidItem = pItem->GetId();
                 pEntry->SetItem(oidItem, 0, OBJECT_INVALID, 0);
                 aItems.Add(pEntry);
             }
@@ -3712,7 +3712,7 @@ void CSWGuiUpgradeItemSelect::BuildUpgradeList()
 {
 
     CExoArrayList<CSWGuiControl*> aItems;
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWPartyTable* pParty = pServer->GetPartyTable();
     CItemRepository* pRepository = pParty->GetPartyItems();
     CSWGuiListBox* pListBox = &m_lbItems;
@@ -3748,7 +3748,7 @@ void CSWGuiUpgradeItemSelect::BuildUpgradeList()
                              (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
             pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
                              (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
-            OBJECT_ID oidItem = pItem->m_nId;
+            OBJECT_ID oidItem = pItem->GetId();
             pEntry->SetItem(oidItem, 0, OBJECT_INVALID, 0);
             aItems.Add(pEntry);
         }
@@ -3769,7 +3769,7 @@ void CSWGuiCreateMedicalItem::PopulateStore()
     CSWSCreature* pCreature;
     int nChemicals;
 
-    pServer = g_pAppManager->m_pServerExoApp;
+    pServer = g_pAppManager->GetServerExoApp();
     pCreature = pServer->GetCreatureByGameObjectID(m_nCreatureId);
     if (pCreature != NULL)
     {
@@ -3781,7 +3781,7 @@ void CSWGuiCreateMedicalItem::PopulateStore()
 // PC 0x00726330 GOG 0x00726040 Xbox 0x0004B4A0
 void CSWGuiCreateMedicalItem::CloseChemical(CSWGuiControl* pControl)
 {
-    g_pAppManager->m_pClientExoApp->GetInGameGui()->HideChemicalUpgradeScreen();
+    g_pAppManager->GetClientExoApp()->GetInGameGui()->HideChemicalUpgradeScreen();
 }
 // PC 0x00726350 GOG 0x00726060
 void CSWGuiCreateMedicalItem::UpdateCreateFilters()
@@ -3820,7 +3820,7 @@ unsigned long CSWGuiCreateMedicalItem::GetItemBuyValue(CSWSItem* pItem)
 void CSWGuiUpgradeItemSelect::FinishUpgrading()
 {
 
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWSItem* pItem = m_pUpgradePanel->m_pSelectedItem;
     if (m_pUpgradeItem->m_bShowItemSuffix)
     {
@@ -3832,7 +3832,7 @@ void CSWGuiUpgradeItemSelect::FinishUpgrading()
         if (!pCreature->CanEquipItem(pItem, &nSlot, FALSE, FALSE, FALSE))
         {
             pServer->GetPartyTable()->GetPartyItems()->AddItem(&pItem, TRUE, FALSE, FALSE);
-            m_pUpgradeItem->SetItem(pItem->m_nId, 0, OBJECT_INVALID, 0);
+            m_pUpgradeItem->SetItem(pItem->GetId(), 0, OBJECT_INVALID, 0);
             bCanEquip = FALSE;
         }
         if (m_bDualWield)
@@ -3897,7 +3897,7 @@ void CSWGuiUpgradeItemSelect::FinishUpgrading()
     {
         SetToBeRemoved(0);
         m_pManager->PopModalPanel();
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->HideUpgradeScreen();
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->HideUpgradeScreen();
         m_pPresetItem = 0;
         delete m_pUpgradeItem;
     }
@@ -3911,7 +3911,7 @@ void CSWGuiUpgradeItemSelect::FinishUpgrading()
     }
     else
     {
-        if (m_pUpgradeItem->m_oidItem != pItem->m_nId)
+        if (m_pUpgradeItem->m_oidItem != pItem->GetId())
         {
             BuildUpgradeList();
         }
@@ -3934,7 +3934,7 @@ void CSWGuiUpgrade::VerifyUpgrade(CSWGuiControl* pControl)
 {
     int nSlot = m_pActiveControl->m_nIndex;
 
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui()
             ->m_pMessageBox->m_bAccepted != 0)
     {
         InsertUpgrade((CSWSItem*)pControl, nSlot);
@@ -4195,7 +4195,7 @@ void CSWGuiUpgrade::CancelPanel()
     delete m_pSelectedItem;
     m_pSelectedItem = m_pSelectedItemCopy;
     m_pSelectedItemCopy = 0;
-    pPartyItems = g_pAppManager->m_pServerExoApp->GetPartyTable()->GetPartyItems();
+    pPartyItems = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetPartyItems();
     for (i = 0; i < m_aItemsAdded.num; i++)
     {
         pItem = m_aItemsAdded[i];
@@ -4274,10 +4274,10 @@ void CSWGuiSwoopUpgrade::OnAssemble(CSWGuiControl* pControl)
         {
             if (m_anUpgradeRows[i] != 0)
             {
-                g_pAppManager->m_pServerExoApp->GetPartyTable()->SetSwoopUpgrade(i, m_anUpgradeRows[i]);
+                g_pAppManager->GetServerExoApp()->GetPartyTable()->SetSwoopUpgrade(i, m_anUpgradeRows[i]);
             }
         }
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSwoopUpgradeScreen();
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSwoopUpgradeScreen();
     }
 }
 // PC 0x0072F2B0 GOG 0x0072EFC0 Xbox 0x00117670
@@ -4381,7 +4381,7 @@ int CSWGuiCreateItem::CreateItemEntry(int& nEntries,
                 return 0;
             if (!pTable->GetINTEntry(nFoundRow, "skill", &nSkill))
                 return 0;
-            CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             CSWSCreature* pCreature = pServer->GetPlayerCreature();
             if (nSkill > pCreature->GetStats()->GetSkillRank(nBaseSkill, NULL, FALSE))
             {
@@ -4481,7 +4481,7 @@ void CSWGuiCreateItem::OnControlInvAButton(CSWGuiControl* pControl)
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
             pServer->ClientToServerObjectId(oidItem));
         if (pItem != NULL)
@@ -4492,18 +4492,18 @@ void CSWGuiCreateItem::OnControlInvAButton(CSWGuiControl* pControl)
                 if (nUpgrade >= 0)
                 {
                     CSWGuiMessageBox* pMessageBox =
-                        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
                     pMessageBox->SetAllowCancel(FALSE);
                     pMessageBox->SetMessage(STRREF_REMOVE_UPGRADES_FIRST);
                     pMessageBox->SetCallback(NULL, 0, NULL);
                     pMessageBox->SetMessageColors(CGuiInGame::COLOR_UPGRADE_BORDER,
                                                   CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                    g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(
+                    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
                         pMessageBox, 1, 1);
                     return;
                 }
             }
-            CServerExoApp* pCreatureServer = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pCreatureServer = g_pAppManager->GetServerExoApp();
             CSWSCreature* pCreature = pCreatureServer->GetPlayerCreature();
             unsigned int nConfirmationValue;
             if (pCreature != NULL && pCreature->m_pStats->GetLevel(FALSE) * CONFIRM_VALUE_PER_LEVEL <= MAX_BREAKDOWN_CONFIRM_VALUE)
@@ -4517,7 +4517,7 @@ void CSWGuiCreateItem::OnControlInvAButton(CSWGuiControl* pControl)
                 nConfirmationValue)
             {
                 CSWGuiMessageBox* pMessageBox =
-                    g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
                 CExoString sMessage;
                 g_pTlkTable->SetCustomToken(0, CExoString(nConfirmationValue));
                 sMessage = g_pSWTlkTable->Fetch(STRREF_CONFIRM_BREAKDOWN_VALUE, NULL, 0, 0);
@@ -4527,7 +4527,7 @@ void CSWGuiCreateItem::OnControlInvAButton(CSWGuiControl* pControl)
                     (CSWGuiHandler)&CSWGuiCreateItem::SellItemCallback, pControl);
                 pMessageBox->SetMessageColors(CGuiInGame::COLOR_UPGRADE_BORDER,
                                               CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(
+                g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
                     pMessageBox, 1, 1);
             }
             else
@@ -4619,7 +4619,7 @@ void CSWGuiCreateItem::ShowBuyGUI()
 
     m_bBuyMode = TRUE;
     pActiveList = &m_lbxShopItems;
-    pActiveList->m_bVisible = 1;
+    pActiveList->SetVisible(1);
     m_lblRelatedSkill.SetVisible(1);
     m_lblRelatedSkill.m_cText.m_cParams.SetText("");
     m_lblTitle.m_cText.m_cParams.SetStrRef(111574);
@@ -4645,8 +4645,8 @@ void CSWGuiCreateItem::ShowBuyGUI()
     m_bBuyMode = TRUE;
     pActiveList = &m_lbxShopItems;
     CSWGuiListBox* pInactiveList = &m_lbxInventoryItems;
-    pInactiveList->m_bVisible = 0;
-    pActiveList->m_bVisible = 1;
+    pInactiveList->SetVisible(0);
+    pActiveList->SetVisible(1);
     m_lblRelatedSkill.SetVisible(1);
     m_lblRelatedSkill.m_cText.m_cParams.SetText("");
     m_lblTitle.m_cText.m_cParams.SetStrRef(111574);
@@ -4718,7 +4718,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     pStoreItems->m_bShowScrollBar = 1;
     pInventoryItems->m_bShowScrollBar = 1;
     SetActiveControl(&m_lbxShopItems, 0);
-    pInventoryItems->m_bVisible = 0;
+    pInventoryItems->SetVisible(0);
 
     m_nPendingAction = 0;
     m_nSelectedEntry = 0;
@@ -4729,7 +4729,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     SetItemList();
     m_oidCreature = oidCreature;
 
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWSCreature* pCreature;
     if (oidCreature == OBJECT_INVALID)
     {
@@ -4793,7 +4793,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     pStoreItems->SetSelectOnLeftClick(1);
     pInventoryItems->SetSelectOnLeftClick(1);
     SetActiveControl(&m_lbxShopItems, 0);
-    pInventoryItems->m_bVisible = 0;
+    pInventoryItems->SetVisible(0);
 
     m_nPendingAction = 0;
     m_nSelectedEntry = 0;
@@ -4804,7 +4804,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     SetItemList();
     m_oidCreature = oidCreature;
 
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWSCreature* pCreature;
     if (oidCreature == OBJECT_INVALID)
     {
@@ -4908,7 +4908,7 @@ void CSWGuiUpgrade::OnPanelAdded()
     {
         g_pSWTlkTable->ParseStr(
             sName,
-            (CGameObject*)g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter(),
+            (CGameObject*)g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter(),
             0, 1);
     }
     m_cTitle.m_cText.m_cParams.SetText(sName);
@@ -5259,7 +5259,7 @@ void CSWGuiCreateItem::HandleInputEvent(int nEvent, int nState)
 void CSWGuiCreateItem::BuyItem(CSWSItem* pItem)
 {
     CSWSItem* pNewItem;
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWSCreature* pCreature = pServer->GetPlayerCreature();
 
     if (pCreature != NULL && pCreature->GetItemRepository(TRUE) != NULL && pItem != 0)
@@ -5280,13 +5280,13 @@ void CSWGuiCreateItem::BuyItem(CSWSItem* pItem)
 // PC 0x00728220 GOG 0x00727F30
 void CSWGuiCreateItem::BuyItemCallback(CSWGuiControl* pControl)
 {
-    CGuiInGame* pInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
 
     if (pInGame->m_pMessageBox->m_bAccepted)
     {
         OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
             pServer->ClientToServerObjectId(oidItem));
         if (pItem != NULL)
@@ -5302,12 +5302,12 @@ void CSWGuiCreateMedicalItem::OnControlInvAButton(CSWGuiControl* pControl)
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
             pServer->ClientToServerObjectId(oidItem));
         if (pItem != NULL)
         {
-            CServerExoApp* pCreatureServer = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pCreatureServer = g_pAppManager->GetServerExoApp();
             CSWSCreature* pCreature = pCreatureServer->GetPlayerCreature();
             unsigned int nConfirmationValue;
             if (pCreature != NULL && pCreature->m_pStats->GetLevel(FALSE) * CONFIRM_VALUE_PER_LEVEL <= MAX_BREAKDOWN_CONFIRM_VALUE)
@@ -5366,10 +5366,9 @@ void CSWGuiCreateItem::SetDescription(const CExoString& sDescription)
     pLabel = &m_lblDescription;
     pListBox->AddControls(&pLabel, 1, 0, 0, 0);
     pListBox->SetSelectedControl(&m_lblDescription, 0);
-    m_lblRanalog.m_bVisible =
-        pListBox->m_nContentHeight + pListBox->m_nPadding >
+    m_lblRanalog.SetVisible(pListBox->m_nContentHeight + pListBox->m_nPadding >
             pListBox->m_cItemExtent.m_nHeight &&
-        pListBox->m_lItems.num > 0 && !pListBox->m_bHideScrollIcon;
+        pListBox->m_lItems.num > 0 && !pListBox->m_bHideScrollIcon);
 }
 // PC 0x0072FB50 GOG 0x0072F860 Xbox 0x00118050
 void CSWGuiCreateMedicalItem::OnPanelRemoved()
@@ -5397,7 +5396,7 @@ void CSWGuiCreateMedicalItem::HandleInputEvent(int nEvent, int nState)
         {
         case GUIEVENT_CANCEL:
         case 46:
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->HideChemicalUpgradeScreen();
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->HideChemicalUpgradeScreen();
             break;
         case 58:
             if (m_bBuyMode)
@@ -5427,7 +5426,7 @@ void CSWGuiCreateMedicalItem::HandleInputEvent(int nEvent, int nState)
 void CSWGuiCreateMedicalItem::BuyItem(CSWSItem* pItem)
 {
     CSWSItem* pNewItem;
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWSCreature* pCreature = pServer->GetPlayerCreature();
 
     if (pCreature != NULL && pCreature->GetItemRepository(TRUE) != NULL && pItem != 0)
@@ -5483,13 +5482,13 @@ void CSWGuiCreateMedicalItem::PopulateStoreItemListBox()
 // PC 0x00728600 GOG 0x00728310
 void CSWGuiCreateMedicalItem::BuyItemCallback(CSWGuiControl* pControl)
 {
-    CGuiInGame* pInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
 
     if (pInGame->m_pMessageBox->m_bAccepted)
     {
         OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
             pServer->ClientToServerObjectId(oidItem));
         if (pItem != NULL)
@@ -5543,10 +5542,9 @@ void CSWGuiCreateMedicalItem::SetDescription(const CExoString& sDescription)
     pLabel = &m_lblDescription;
     pListBox->AddControls(&pLabel, 1, 0, 0, 0);
     pListBox->SetSelectedControl(&m_lblDescription, 0);
-    m_lblRanalog.m_bVisible =
-        m_lbxDescription.m_nContentHeight + m_lbxDescription.m_nPadding >
+    m_lblRanalog.SetVisible(m_lbxDescription.m_nContentHeight + m_lbxDescription.m_nPadding >
             m_lbxDescription.m_cItemExtent.m_nHeight &&
-        m_lbxDescription.m_lItems.num > 0 && !m_lbxDescription.m_bHideScrollIcon;
+        m_lbxDescription.m_lItems.num > 0 && !m_lbxDescription.m_bHideScrollIcon);
 }
 
 // PC 0x0072FBA0 GOG 0x0072F8B0 Xbox 0x00118090
@@ -5621,7 +5619,7 @@ int CSWGuiCreateMedicalItem::CreateItemEntry(int& nEntries,
                 return 0;
             if (!pTable->GetINTEntry(nFoundRow, "skillLevel", &nSkill))
                 return 0;
-            CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             CSWSCreature* pCreature = pServer->GetPlayerCreature();
             if (nSkill > pCreature->GetStats()->GetSkillRank(nBaseSkill, NULL, FALSE))
             {
@@ -5942,7 +5940,7 @@ void CSWGuiSwoopUpgrade::OnPanelAdded()
             m_asUpgradeTemplates[nSlot] = sTemplate.LowerCase();
             m_aUpgradeLabels3[nSlot].m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
             m_anUpgradeProperties[nSlot] = nRow;
-            if (g_pAppManager->m_pServerExoApp->GetPartyTable()->GetSwoopUpgrade(nSlot) == nRow)
+            if (g_pAppManager->GetServerExoApp()->GetPartyTable()->GetSwoopUpgrade(nSlot) == nRow)
             {
                 m_apItemEntries[nSlot] = new CSWSItem(OBJECT_INVALID);
                 m_apItemEntries[nSlot]->LoadFromTemplate(sTemplate);
@@ -5950,7 +5948,7 @@ void CSWGuiSwoopUpgrade::OnPanelAdded()
                 pUpgradeItem->m_anUpgradeSlot[nSlot] = nRow;
                 m_anUpgradeRows[nSlot] = nRow;
             }
-            else if (g_pAppManager->m_pServerExoApp->GetPartyTable()->GetPartyItems()->FindItemWithTag(
+            else if (g_pAppManager->GetServerExoApp()->GetPartyTable()->GetPartyItems()->FindItemWithTag(
                          m_asUpgradeTemplates[nSlot]) == OBJECT_INVALID)
             {
                 m_aUpgradeLabels3[nSlot].m_cBorder.m_cParams.m_fHilightAlpha = 0.25f;
@@ -5978,7 +5976,7 @@ void CSWGuiUpgradeSelection::OnPanelAdded()
 #ifdef _XBOX
         (pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(m_oidItem)) != 0)
 #else
-        (pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(m_oidItem)) != 0)
+        (pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(m_oidItem)) != 0)
 #endif
     {
         int nType = pItem->GetUpgradableType(pTable);
@@ -6096,8 +6094,8 @@ void CSWGuiSwoopUpgrade::Draw(float fElapsed)
 // PC 0x00733E60 GOG 0x00733B70 Xbox 0x0011D200
 void CSWGuiCreateMedicalItem::OnPanelAdded()
 {
-    if (g_pAppManager->m_pServerExoApp->GetPartyTable()->m_nItemChemical < 0)
-        g_pAppManager->m_pServerExoApp->GetPartyTable()->m_nItemChemical = 0;
+    if (g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nItemChemical < 0)
+        g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nItemChemical = 0;
     InitializeStoreType();
     PopulateStore();
 #ifndef _XBOX

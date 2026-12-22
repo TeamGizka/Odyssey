@@ -27,7 +27,7 @@ BOOL CSWGuiSaveLoad::LaunchMostRecentSave()
     if (pEntry != NULL)
     {
         CExoString sPCName = pEntry->GetPCName();
-        CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
         if (pServerExoApp != NULL)
         {
             CExoString sPartyPCName = pServerExoApp->GetPartyTable()->GetPCName();
@@ -58,7 +58,7 @@ void CSWGuiSaveLoad::ExitPanel()  // Xbox 0x000DFAE0
     m_nExitState = EXITSTATE_DELETE;
     if (m_bExitToMainMenu)
     {
-        g_pAppManager->m_pClientExoApp->DisplayMainMenu(FALSE);
+        g_pAppManager->GetClientExoApp()->DisplayMainMenu(FALSE);
     }
     else
     {
@@ -96,7 +96,7 @@ void CSWGuiSaveLoad::LaunchDashboard(CSWGuiControl* pControl)
 {
     LD_LAUNCH_DASHBOARD cLaunchData;
 
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox->m_bAccepted)
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox->m_bAccepted)
     {
         cLaunchData.dwReason = XLD_LAUNCH_DASHBOARD_MEMORY;
         cLaunchData.dwContext = 0;
@@ -156,18 +156,18 @@ void CSWGuiSaveLoad::OnSaveErrorDone(CSWGuiControl* pControl)
 
 void CSWGuiSaveLoad::ShowSaveError(unsigned long nStrRef)  // Xbox 0x000E6510
 {
-    g_pAppManager->m_pClientExoApp->GetInGameGui()->SetGlobalUnpauseableState(FALSE);
+    g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalUnpauseableState(FALSE);
     CSWGuiMessageBox* pMessageBox =
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
     pMessageBox->SetAllowCancel(FALSE);
     pMessageBox->SetMessage(nStrRef);
-    g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(
+    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
         pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
     pMessageBox->SetCallback(
         this, (CSWGuiHandler)&CSWGuiSaveLoad::OnSaveErrorDone, NULL);
     g_pExoInput->SetActive(TRUE);
-    g_pAppManager->m_pClientExoApp->EnableInput();
-    g_pAppManager->m_pClientExoApp->SetInputClass(2);
+    g_pAppManager->GetClientExoApp()->EnableInput();
+    g_pAppManager->GetClientExoApp()->SetInputClass(2);
 }
 
 #include "nwreentrantserver.h"
@@ -302,7 +302,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
             C2DA* pMinGlobalRim = g_pRules->m_p2DArrays->m_pMinGlobalRim;
             if (pMinGlobalRim != NULL)
             {
-                for (int nRow = 0; nRow < pMinGlobalRim->m_nNumRows; nRow++)
+                for (int nRow = 0; nRow < pMinGlobalRim->GetNumRows(); nRow++)
                 {
                     if (pMinGlobalRim->GetCExoStringEntry(nRow, "ModuleResRef", &sModuleResRef) == TRUE)
                     {
@@ -386,7 +386,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
                 C2DA* pMinGlobalRim = g_pRules->m_p2DArrays->m_pMinGlobalRim;
                 if (pMinGlobalRim != NULL)
                 {
-                    for (int nRow = 0; nRow < pMinGlobalRim->m_nNumRows; nRow++)
+                    for (int nRow = 0; nRow < pMinGlobalRim->GetNumRows(); nRow++)
                     {
                         if (pMinGlobalRim->GetCExoStringEntry(nRow, "ModuleResRef", &sModuleResRef) == TRUE)
                         {
@@ -420,7 +420,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
 void CSWGuiSaveLoad::PromptLaunchDashboard(CSWGuiControl* pControl)
 {
     CSWGuiMessageBox* pMessageBox =
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
     if (pMessageBox->m_bAccepted)
     {
         pMessageBox->SetAllowCancel(TRUE);
@@ -435,7 +435,7 @@ void CSWGuiSaveLoad::RemoveGame(CSWGuiControl* pControl)  // Xbox 0x000E3830
 {
     WCHAR wszTitle[128];
 
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox->m_bAccepted)
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox->m_bAccepted)
     {
         CSWGuiSaveLoadEntry* pEntry = (CSWGuiSaveLoadEntry*)pControl;
         mbstowcs(wszTitle, pEntry->m_sXboxTitle.CStr(), 128);
@@ -548,16 +548,16 @@ void CSWGuiSaveLoad::OnCorruptGameSelected(CSWGuiControl* pControl)  // Xbox 0x0
     if (pControl->m_bSelected)
     {
         CSWGuiMessageBox* pMessageBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(XBOX_STRREF_SAVE_CORRUPT);
-        g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(
+        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
             pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
         pMessageBox->SetCallback(
             this, (CSWGuiHandler)&CSWGuiSaveLoad::OnSaveErrorDone, NULL);
         g_pExoInput->SetActive(TRUE);
-        g_pAppManager->m_pClientExoApp->EnableInput();
-        g_pAppManager->m_pClientExoApp->SetInputClass(2);
+        g_pAppManager->GetClientExoApp()->EnableInput();
+        g_pAppManager->GetClientExoApp()->SetInputClass(2);
     }
 }
 
@@ -770,7 +770,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
         {
             sAlias.Format("LIVE%d", nContent);
             CExoString sContentName = pGFF->ReadFieldCExoString(
-                &cStruct, (char*)sAlias.CStr(), bSuccess, sAlias);
+                &cStruct, sAlias.CStr(), bSuccess, sAlias);
             if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength() == 0 &&
                 (nLiveContent & (1 << (nContent - 1))))
             {
@@ -788,7 +788,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
     {
         sLabel.Format("%s%d", "PORTRAIT", nPortrait);
         m_aPortraits[nPortrait] = pGFF->ReadFieldCResRef(
-            &cStruct, (char*)sLabel.CStr(), bSuccess, "");
+            &cStruct, sLabel.CStr(), bSuccess, "");
     }
     delete pGFF;
     g_pExoResMan->RemoveResourceDirectory(sDirectory);
@@ -813,7 +813,7 @@ void CSWGuiSaveLoad::SaveGameToSlot(CSWGuiControl* pControl)
         if (nSaveGame > MAX_SAVE_GAME)
         {
             CSWGuiMessageBox* pMessageBox =
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             CExoString sMessage = g_pTlkTable->GetSimpleString(STRREF_MAXIMUM_SAVES);
             g_pTlkTable->ParseStr(sMessage);
             pMessageBox->SetAllowCancel(FALSE);
@@ -824,7 +824,7 @@ void CSWGuiSaveLoad::SaveGameToSlot(CSWGuiControl* pControl)
         pEntry->m_nSaveGame = nSaveGame;
     }
     if (!pEntry->m_bDataLoaded ||
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox->m_bAccepted)
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox->m_bAccepted)
     {
         AurReleaseFrameTexture();
         WCHAR wszTitle[256];
@@ -835,7 +835,7 @@ void CSWGuiSaveLoad::SaveGameToSlot(CSWGuiControl* pControl)
         }
         CExoString sDrive("U:\\");
         CExoString sName("NoName");
-        unsigned long nSeconds = g_pAppManager->m_pServerExoApp->GetPartyTable()->GetTotalPlayedSeconds();
+        unsigned long nSeconds = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetTotalPlayedSeconds();
         CExoString sOldTitle;
         CExoString sTimePlayed;
         CExoString sNumber;
@@ -858,8 +858,8 @@ void CSWGuiSaveLoad::SaveGameToSlot(CSWGuiControl* pControl)
         {
             pEntry->SetSaveDirectory(CExoString(szSaveDirectory));
             pEntry->m_bNewSlot = 0;
-            g_pAppManager->m_pClientExoApp->BusyWaitMuteSound();
-            g_pAppManager->m_pClientExoApp->BusyWaitMuteSound();
+            g_pAppManager->GetClientExoApp()->BusyWaitMuteSound();
+            g_pAppManager->GetClientExoApp()->BusyWaitMuteSound();
             g_pExoBase->m_pcExoAliasList->ChangePath("SAVES", pEntry->m_sSaveDirectory);
             if (pEntry->m_nSaveGame == XBOX_SAVE_SLOT_AUTO)
             {
@@ -885,7 +885,7 @@ void CSWGuiSaveLoad::SaveGameToSlot(CSWGuiControl* pControl)
             m_nExitState = EXITSTATE_DELETE;
             m_pManager->PopModalPanel();
             CSWGuiMessageBox* pMessageBox =
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             CExoString sMessage = g_pTlkTable->GetSimpleString(STRREF_MAXIMUM_SAVES);
             g_pTlkTable->ParseStr(sMessage);
             pMessageBox->SetAllowCancel(FALSE);
@@ -896,8 +896,8 @@ void CSWGuiSaveLoad::SaveGameToSlot(CSWGuiControl* pControl)
         CExoString sGameName;
         sGameName.Format("Slot%d", pEntry->GetSaveGame());
         int nSlot = pEntry->m_nSaveGame;
-        g_pAppManager->m_pServerExoApp->GetPartyTable()->m_nSaveNumber = nSlot;
-        g_pAppManager->m_pClientExoApp->SendSaveGameRequest(pEntry->GetSaveGame(), sGameName);
+        g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nSaveNumber = nSlot;
+        g_pAppManager->GetClientExoApp()->SendSaveGameRequest(pEntry->GetSaveGame(), sGameName);
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
         m_pManager->PopModalPanel();
@@ -1268,7 +1268,7 @@ void CSWGuiSaveLoad::PopulateGameList()  // Xbox 0x000E5000
     {
         ExitPanel();
         CSWGuiMessageBox* pMessageBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         pMessageBox->SetMessage(STRREF_NO_SAVED_GAMES);
@@ -1295,9 +1295,9 @@ void CSWGuiSaveLoad::PopulateGameList()  // Xbox 0x000E5000
     }
     if (!m_bFiltersLoaded)
     {
-        if (!m_bExitToMainMenu && g_pAppManager->m_pServerExoApp->GetPartyTable() != NULL)
+        if (!m_bExitToMainMenu && g_pAppManager->GetServerExoApp()->GetPartyTable() != NULL)
         {
-            CExoString sPCName = g_pAppManager->m_pServerExoApp->GetPartyTable()->m_sPCName;
+            CExoString sPCName = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetPCName();
             if (!m_lFilterNames.Contains(sPCName))
             {
                 m_lFilterNames.Insert(sPCName, 0);
@@ -1455,10 +1455,10 @@ void KOTOR_LAUNCH_DATA::LoadFromGFF(CResGFF* pRes, CResStruct& stStruct)  // Xbo
 int LoadScreenUpdate(int nStep, int nSteps, int nStart, int nRange)  // PC 0x007074D0 GOG 0x007070C0 Xbox 0x000DFC30
 {
 #ifdef _XBOX
-    g_pAppManager->m_pClientExoApp->SetLoadBarProgress(
+    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(
         nStart + (int)((float)nStep / (float)nSteps * (float)nRange), TRUE);
 #else
-    g_pAppManager->m_pClientExoApp->SetLoadBarProgress(
+    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(
         nStart + (int)((double)nStep / (double)nSteps * (double)nRange), TRUE);
 #endif
     UpdateScreen(0.033333335f, FALSE, FALSE);
@@ -1500,7 +1500,7 @@ void CSWGuiSaveLoad::WriteGame(const CExoString& sSaveName)
     int nIndex = pEntry->m_nSaveGame - 1;
     sGameName.Format("Game%d", nIndex);
     int nSlot = pEntry->m_nSaveGame;
-    g_pAppManager->m_pServerExoApp->GetPartyTable()->m_nSaveNumber = nSlot;
+    g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nSaveNumber = nSlot;
 #ifdef _XBOX
     g_pAppManager->GetClientExoApp()->SendSaveGameRequest(pEntry->m_nSaveGame, sGameName);
 #else
@@ -1591,7 +1591,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
         {
             sAlias.Format("LIVE%d", nContent);
             CExoString sContentName = pGFF->ReadFieldCExoString(
-                &cStruct, (char*)sAlias.CStr(), bSuccess, sAlias);
+                &cStruct, sAlias.CStr(), bSuccess, sAlias);
             if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength() == 0 &&
                 (nLiveContent & (1 << (nContent - 1))))
             {
@@ -1609,7 +1609,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
     {
         sLabel.Format("%s%d", "PORTRAIT", nPortrait);
         m_aPortraits[nPortrait] = pGFF->ReadFieldCResRef(
-            &cStruct, (char*)sLabel.CStr(), bSuccess, "");
+            &cStruct, sLabel.CStr(), bSuccess, "");
     }
     delete pGFF;
     g_pExoResMan->RemoveResourceDirectory(sDirectory);
@@ -1655,7 +1655,7 @@ void CSWGuiSaveLoad::VerifyLoadGame(CSWGuiControl* pControl)
             else
             {
                 CSWGuiMessageBox* pMessageBox =
-                    g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
                 pMessageBox->SetAllowCancel(TRUE);
                 pMessageBox->SetMessage(STRREF_CONFIRM_LOAD_GAME);
                 pMessageBox->SetCallback(
@@ -1918,9 +1918,9 @@ CExoString CSWGuiSaveLoadEntry::FormatTimeToString()
     unsigned __int64 nTimeStamp = m_nTimeStamp;
     if (nTimeStamp == 0)
     {
-        if (g_pAppManager->m_pServerExoApp != NULL)
+        if (g_pAppManager->GetServerExoApp() != NULL)
         {
-            nTimeStamp = g_pAppManager->m_pServerExoApp->GetSystemTimeAsDWORD64();
+            nTimeStamp = g_pAppManager->GetServerExoApp()->GetSystemTimeAsDWORD64();
             m_nTimeStamp = nTimeStamp;
         }
         else
@@ -1988,7 +1988,7 @@ void CSWGuiSaveLoad::HandleInputEvent(int nEvent, int nState)
             }
             else
             {
-                g_pAppManager->m_pClientExoApp->SetEndGamePending(TRUE, 0.0f, TRUE);
+                g_pAppManager->GetClientExoApp()->SetEndGamePending(TRUE, 0.0f, TRUE);
 #ifdef _XBOX
                 m_pManager->RemovePanel(this);
 #endif
@@ -2104,7 +2104,7 @@ void CSWGuiSaveLoad::PromptForSaveName(CSWGuiControl* pControl)  // PC 0x0070AFB
         if (pEntry->m_bDataLoaded)
         {
             CSWGuiMessageBox* pMessageBox =
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             if (!pMessageBox->m_bAccepted)
             {
                 return;
@@ -2243,7 +2243,7 @@ void CSWGuiSaveLoad::DeleteGame(CSWGuiControl* pControl)
     if (bSelected != FALSE)
     {
         pMessageBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(TRUE);
         pMessageBox->SetMessage(1592);
         pMessageBox->SetCallback(
@@ -2263,7 +2263,7 @@ void CSWGuiSaveLoad::RemoveGame(CSWGuiControl* pControl)  // PC 0x00709490 GOG 0
     {
         EXOLOG("CSWGuiSaveLoad::RemoveGame() data loaded %d\n", m_lEntries[0]->m_bDataLoaded);
     }
-    pMessageBox = g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+    pMessageBox = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
     if (pMessageBox->m_bAccepted)
     {
         pSelected = m_lbSaveGames.GetSelectedControl();
@@ -2751,7 +2751,7 @@ BOOL CSWGuiSaveLoad::UnpackGame(unsigned long nSaveGame,  // PC 0x0070B380 GOG 0
         }
         sFileName = "SAVES:";
         sFileName = sFileName + sDirectory;
-        g_pAppManager->m_pClientExoApp->HideLoadScreen(FALSE, TRUE);
+        g_pAppManager->GetClientExoApp()->HideLoadScreen(FALSE, TRUE);
 #ifdef _XBOX
         ShowSaveError(42027);
 #endif
@@ -2879,7 +2879,7 @@ BOOL CSWGuiSaveLoad::CopyGameToFutureGame(unsigned long nSaveGame,  // PC 0x0070
     pERF->ReadHeaderVariance(sFileName);
     pERF->ExportFilesFromERF(
         sFileName, "FUTUREGAME:", (void*)-1, LoadScreenUpdate, 0,
-        g_pAppManager->m_pClientExoApp->GetLoadStep(0));
+        g_pAppManager->GetClientExoApp()->GetLoadStep(0));
     delete pERF;
     return TRUE;
 }
@@ -2912,8 +2912,8 @@ CSWGuiSaveNamePanel::CSWGuiSaveNamePanel(CSWGuiManager* pManager)
     CSWGuiButton* pSaveButton = &m_btnOk;
     CSWGuiButton* pCancelButton = &m_btnCancel;
 
-    pSaveButton->m_bFocusable = 0;
-    pCancelButton->m_bFocusable = 0;
+    pSaveButton->SetFocusable(0);
+    pCancelButton->SetFocusable(0);
     StopLoadFromLayout();
     CenterPanel();
     m_btnOk.AddEvent(39, this,
@@ -3029,7 +3029,7 @@ void CSWGuiSaveLoad::PopulateGameList()  // PC 0x0070C600 GOG 0x0070C350
     {
         ExitPanel();
         CSWGuiMessageBox* pMessageBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         pMessageBox->SetMessage(STRREF_NO_SAVED_GAMES);
@@ -3055,7 +3055,7 @@ void CSWGuiSaveLoad::PopulateGameList()  // PC 0x0070C600 GOG 0x0070C350
     }
     if (!m_bFiltersLoaded)
     {
-        if (!m_bExitToMainMenu && g_pAppManager->m_pServerExoApp->GetPartyTable() != NULL)
+        if (!m_bExitToMainMenu && g_pAppManager->GetServerExoApp()->GetPartyTable() != NULL)
         {
             CExoString sPCName = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetPCName();
             if (!m_lFilterNames.Contains(sPCName))

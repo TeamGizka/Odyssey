@@ -41,13 +41,13 @@ CSWSAreaOfEffectObject::CSWSAreaOfEffectObject(OBJECT_ID oidObject)
     m_pVertices = NULL;
     m_EffectSpellId = -1;
 
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     pServer->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
     m_nLastUpdateCalendarDay = nCalendarDay;
     m_nLastUpdateTimeOfDay = nTimeOfDay;
     m_nDuration = 0;
     m_nDurationType = DURATION_TYPE_PERMANENT;
-    g_pAppManager->m_pServerExoApp->GetServerAIMaster()->AddObject(
+    g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(
         this, CServerAIMaster::AI_LEVEL_AREA_OF_EFFECT);
     m_nSpellLevel = 0;
     m_nSpellSaveDC = DEFAULT_SPELL_SAVE_DC;
@@ -128,7 +128,7 @@ void CSWSAreaOfEffectObject::LoadAreaEffect(int nAreaEffectId)
     pAreaEffects->GetCExoStringEntry(m_nAreaEffectId, "LABEL", &sLabel);
     SetTag(sLabel);
 #ifdef _XBOX
-    g_pAppManager->m_pServerExoApp->GetModule()->AddObjectToLookupTable(m_sTag, GetId());
+    g_pAppManager->GetServerExoApp()->GetModule()->AddObjectToLookupTable(m_sTag, GetId());
 #else
     g_pAppManager->m_pServerExoApp->GetModule()->AddObjectToLookupTable(
         m_sTag, m_nId);
@@ -243,7 +243,7 @@ void CSWSAreaOfEffectObject::SetCreator(OBJECT_ID oidCreator)
 
     m_oidCreator = oidCreator;
 
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     pCreator = pServer->GetCreatureByGameObjectID(oidCreator);
     if (pCreator != NULL && pCreator->GetEffectSpellId() != -1)
     {
@@ -348,7 +348,7 @@ void CSWSAreaOfEffectObject::SetTargetObjID(OBJECT_ID oidTarget)
 
     if (m_oidLinkedToObj != CGameObjectArray::INVALIDOBJID)
     {
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         if (pServer->GetObjectArray()->GetGameObject(
                 m_oidLinkedToObj, &pObject) == CGameObjectArray::SUCCESS &&
             pObject != NULL)
@@ -360,7 +360,7 @@ void CSWSAreaOfEffectObject::SetTargetObjID(OBJECT_ID oidTarget)
     }
 
     m_oidLinkedToObj = oidTarget;
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     if (pServer->GetObjectArray()->GetGameObject(
             oidTarget, &pObject) == CGameObjectArray::SUCCESS &&
         pObject != NULL)
@@ -382,18 +382,18 @@ void CSWSAreaOfEffectObject::AIUpdate()
 
     nTimer = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     {
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         pServer->GetWorldTimer()->GetWorldTime(
             &nNowDay, &nNowTime);
     }
     {
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         pServer->GetWorldTimer()->SubtractWorldTimes(
             nNowDay, nNowTime, m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay,
             &nElapsedDay, &nElapsedTime);
     }
     {
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         pServer->GetWorldTimer()->SubtractWorldTimes(
             nNowDay, nNowTime, m_nLastHeartbeatScriptCalendarDay, m_nLastHeartbeatScriptTimeOfDay,
             &nHeartbeatDay, &nHeartbeatTime);
@@ -417,7 +417,7 @@ void CSWSAreaOfEffectObject::AIUpdate()
         m_nShape == SHAPE_CIRCLE)
     {
         CGameObject* pObject;
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         if (pServer->GetObjectArray()->GetGameObject(
                 m_oidLinkedToObj, &pObject) == CGameObjectArray::SUCCESS &&
             pObject != NULL)
@@ -432,7 +432,7 @@ void CSWSAreaOfEffectObject::AIUpdate()
         else
         {
             OBJECT_ID oidSelf = m_nId;
-            CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             pServer->GetServerAIMaster()->
                 AddEventDeltaTime(0, 0, oidSelf, oidSelf,
                                   CServerAIMaster::EVENT_DESTROY_OBJECT, NULL);
@@ -443,7 +443,7 @@ void CSWSAreaOfEffectObject::AIUpdate()
     {
         if (m_nDuration <= nElapsedTime)
         {
-            CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             pServer->GetServerAIMaster()->
                 AddEventDeltaTime(0, 0, m_nId, m_nId,
                                   CServerAIMaster::EVENT_DESTROY_OBJECT, NULL);
@@ -497,7 +497,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
 
     CSWSArea* pArea = GetArea();
     CGameObjectArray* pObjectArray =
-        g_pAppManager->m_pServerExoApp->GetObjectArray();
+        g_pAppManager->GetServerExoApp()->GetObjectArray();
     int nStartIndex = 0;
     float fMinX = GetPosition().m_fX;
     float fMaxX = fMinX;
@@ -550,9 +550,9 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                                 pEvent->m_nType =
                                     CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER;
                                 pEvent->SetObjectID(0, pCreature->GetId());
-                                OBJECT_ID oidCreature = pCreature->m_nId;
+                                OBJECT_ID oidCreature = pCreature->GetId();
                                 CAppManager* pAppManager = g_pAppManager;
-                                pAppManager->m_pServerExoApp->GetServerAIMaster()->
+                                pAppManager->GetServerExoApp()->GetServerAIMaster()->
                                     AddEventDeltaTime(0, 0, oidCreature, m_nId,
                                                       CServerAIMaster::EVENT_SIGNAL_EVENT,
                                                       pEvent);
@@ -600,7 +600,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                     pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER;
                     pEvent->SetObjectID(0, pCreature->m_nId);
                     OBJECT_ID oidCreature = pCreature->GetId();
-                    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+                    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
                     pServer->GetServerAIMaster()->
                         AddEventDeltaTime(0, 0, oidCreature, GetId(),
                                           CServerAIMaster::EVENT_SIGNAL_EVENT,
@@ -612,8 +612,8 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                     pCreature->m_aInSubAreas.Remove(m_nId);
                     CScriptEvent* pEvent = new CScriptEvent;
                     pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_EXIT;
-                    pEvent->SetObjectID(0, pCreature->m_nId);
-                    OBJECT_ID oidCreature = pCreature->m_nId;
+                    pEvent->SetObjectID(0, pCreature->GetId());
+                    OBJECT_ID oidCreature = pCreature->GetId();
                     CAppManager* pAppManager = g_pAppManager;
                     pAppManager->GetServerExoApp()->GetServerAIMaster()->
                         AddEventDeltaTime(0, 0, oidCreature, m_nId,
@@ -652,7 +652,7 @@ void CSWSAreaOfEffectObject::RemoveFromArea()
 void CSWSAreaOfEffectObject::JumpToPoint(CSWSArea* pArea,
                                         const Vector& vPosition)
 {
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWSCreature* pCreature =
         pServer->GetCreatureByGameObjectID(m_oidLinkedToObj);
 
@@ -742,7 +742,7 @@ void CSWSAreaOfEffectObject::RemoveFromSubAreas(BOOL bNotify)
 {
     CSWSArea* pArea = GetArea();
     CGameObjectArray* pObjectArray =
-        g_pAppManager->m_pServerExoApp->GetObjectArray();
+        g_pAppManager->GetServerExoApp()->GetObjectArray();
     CGameObject* pObject;
 
     for (int nObject = 0; nObject < pArea->m_aGameObjects.num; nObject++)
@@ -760,11 +760,11 @@ void CSWSAreaOfEffectObject::RemoveFromSubAreas(BOOL bNotify)
                     pCreature->m_aInSubAreas.Remove(oidSelf);
                     CScriptEvent* pEvent = new CScriptEvent;
                     pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_EXIT;
-                    pEvent->SetObjectID(0, pCreature->m_nId);
+                    pEvent->SetObjectID(0, pCreature->GetId());
                     if (!bNotify)
                     {
-                        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
-                        OBJECT_ID oidCreature = pCreature->m_nId;
+                        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
+                        OBJECT_ID oidCreature = pCreature->GetId();
                         pServer->GetServerAIMaster()->
                             AddEventDeltaTime(0, 0, oidCreature,
                                               m_nId,
@@ -774,7 +774,7 @@ void CSWSAreaOfEffectObject::RemoveFromSubAreas(BOOL bNotify)
                     else
                     {
                         EventHandler(CServerAIMaster::EVENT_SIGNAL_EVENT,
-                                     pCreature->m_nId, pEvent, 0, 0);
+                                     pCreature->GetId(), pEvent, 0, 0);
                     }
                 }
             }
@@ -818,7 +818,7 @@ Vector CSWSAreaOfEffectObject::GetPosition()
 
     if (m_oidLinkedToObj != CGameObjectArray::INVALIDOBJID && m_nShape == SHAPE_CIRCLE)
     {
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         if (pServer->GetObjectArray()->GetGameObject(m_oidLinkedToObj, &pObject) ==
                 CGameObjectArray::SUCCESS && pObject != NULL)
         {

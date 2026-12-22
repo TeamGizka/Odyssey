@@ -97,7 +97,7 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
     StopLoadFromLayout();
     m_vStatColor = m_lblVitalityStat.m_cText.m_cParams.m_vColor;
     m_lblMore.SetShown(0);
-    CAurCamera* pCamera = m_viewCharacter.m_cScene.m_pCamera;
+    CAurCamera* pCamera = m_viewCharacter.m_cScene.GetCamera();
     CAurScene* pScene = m_viewCharacter.m_cScene.m_pScene;
     if (g_bDo3DGUIs)
     {
@@ -193,9 +193,9 @@ void CSWGuiInGameCharacter::OnPanelAdded()
 #ifdef _XBOX
     SetStats();
     m_lblBlack.SetVisible(
-        g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1);
+        g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters() > 1);
     m_lblChangeChar.SetVisible(
-        g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1);
+        g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters() > 1);
 #else
     SetStats();
 #endif
@@ -209,13 +209,13 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
     g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
     if (nState != 0)
     {
-        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
         switch (nEvent)
         {
         case GUIEVENT_ACTIVATE:
             if (pClient->GetInGameGui()
                         ->m_LevelUpMode != 0 &&
-                g_pAppManager->m_pClientExoApp
+                g_pAppManager->GetClientExoApp()
                         ->GetCharacterChangeInProgress() == 0)
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
@@ -225,7 +225,7 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case EVENT_AUTO_LEVELUP:
             if (pClient->GetInGameGui()
                         ->m_LevelUpMode != 0 &&
-                g_pAppManager->m_pClientExoApp
+                g_pAppManager->GetClientExoApp()
                         ->GetCharacterChangeInProgress() == 0)
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
@@ -254,9 +254,9 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
 #endif
             {
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             }
             break;
@@ -517,14 +517,14 @@ void CSWGuiInGameCharacter::Draw(float fElapsed)
 // PC 0x0071C780 GOG 0x0071D6C0 Xbox 0x000F7240
 BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
 {
-    int bLevelUpMode = g_pAppManager->m_pClientExoApp->GetInGameGui()->m_LevelUpMode;
+    int bLevelUpMode = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_LevelUpMode;
     if (bLevelUpMode != FALSE &&
-        g_pAppManager->m_pClientExoApp->GetCharacterChangeInProgress() == 0)
+        g_pAppManager->GetClientExoApp()->GetCharacterChangeInProgress() == 0)
     {
         SetStats();
         CSWGuiLevelUpCharGen* pLevelUp = new CSWGuiLevelUpCharGen(
             GetManager(),
-            g_pAppManager->m_pClientExoApp->GetPlayerCreature()->GetObjectId(),
+            g_pAppManager->GetClientExoApp()->GetPlayerCreature()->GetObjectId(),
             m_pCreature);
         pLevelUp->m_pInGameCharacter = this;
         pLevelUp->m_nInputClass = bAutomatic != 0 ? INPUT_CLASS_GAME : INPUT_CLASS_GUI;
@@ -537,7 +537,7 @@ BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
 void CSWGuiInGameCharacter::StartAutoLevelup()
 {
     CSWCCreature* pPlayer =
-        g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
+        g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
     unsigned long nExperience = pPlayer->m_pStats->m_nExperience;
     unsigned char nLevel = pPlayer->m_pStats->GetLevel();
     unsigned char nNextLevel = nLevel + 1;
@@ -563,7 +563,7 @@ void CSWGuiInGameCharacter::StartAutoLevelup()
     sMessage = g_pTlkTable->GetSimpleString(0x8FCB);
     g_pTlkTable->ParseStr(sMessage);
     CSWGuiMessageBox* pMessageBox =
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
     pMessageBox->SetAllowCancel(TRUE);
     pMessageBox->SetMessage(sMessage);
     pMessageBox->SetCallback(
@@ -624,11 +624,11 @@ void CSWGuiInGameCharacter::AttachModel()
 // PC 0x0071B360 GOG 0x0071B430 Xbox 0x000F5AD0
 void CSWGuiInGameCharacter::DoAutoLevelup(CSWGuiControl* pControl)
 {
-    CGuiInGame* pInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
     if (pInGame->m_pMessageBox->m_bAccepted)
     {
         CSWCCreature* pPlayer =
-            g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
+            g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
         CSWSCreature* pServerCreature = pPlayer->GetServerCreature();
         if (pServerCreature != NULL)
         {

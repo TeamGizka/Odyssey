@@ -325,7 +325,7 @@ int CSWGuiScene::RemoveModel(int nModel, int bDestroy)
     {
         return 0;
     }
-    pModel = m_lModels.element[nModel];
+    pModel = m_lModels[nModel];
     m_lModels.DelIndex(nModel);
     if (bDestroy != 0 && pModel != NULL)
     {
@@ -371,7 +371,7 @@ CAurObject* CSWGuiScene::AddModel(const CExoString& sModel, int nFlags)
 {
     CAurObject* pModel;
 
-    pModel = NewCAurObject((char*)sModel.CStr(), "", NULL, NULL);
+    pModel = NewCAurObject(sModel.CStr(), "", NULL, NULL);
     if (AddModel(pModel, nFlags, 1) != 0)
     {
         return pModel;
@@ -546,7 +546,7 @@ void CSWGuiBorder::Load(CResGFF* pGFF, CResStruct& cStruct,
 {
     CResStruct cBorder;
 
-    if (pGFF->GetStructFromStruct(&cBorder, &cStruct, (char*)sName.CStr()))
+    if (pGFF->GetStructFromStruct(&cBorder, &cStruct, sName.CStr()))
     {
         int bSuccess;
 
@@ -967,7 +967,7 @@ void CSWGuiImage::Load(CResGFF* pGFF, CResStruct& cStruct,
 {
     CResStruct cImage;
 
-    if (pGFF->GetStructFromStruct(&cImage, &cStruct, (char*)sName.CStr()))
+    if (pGFF->GetStructFromStruct(&cImage, &cStruct, sName.CStr()))
     {
         int bSuccess;
         m_cParams.SetImage(pGFF->ReadFieldCResRef(&cImage, "IMAGE", bSuccess,
@@ -1200,7 +1200,7 @@ void CSWGuiTextParams::SetText(const CExoString& sText)
     m_nStrRef = -1;
     if (m_pText != NULL && m_pText->m_pString != NULL)
     {
-        m_pText->m_pString->SetString((char*)m_sText.CStr());
+        m_pText->m_pString->SetString(m_sText.CStr());
         m_pText->WrapString();
     }
 }
@@ -1224,7 +1224,7 @@ void CSWGuiTextParams::SetStrRef(unsigned long nStrRef)
         m_sText = strRes.m_sString;
         if (m_pText != NULL && m_pText->m_pString != NULL)
         {
-            m_pText->m_pString->SetString((char*)m_sText.CStr());
+            m_pText->m_pString->SetString(m_sText.CStr());
             m_pText->WrapString();
         }
     }
@@ -1270,10 +1270,10 @@ void CSWGuiTextParams::SetTextObject(CSWGuiText* pText)
             char szFont[20];
             m_cFont.CopyToString(szFont);
 #ifdef _XBOX
-            m_pText->m_pString = NewCAurGUIString((char*)m_sText.CStr(),
+            m_pText->m_pString = NewCAurGUIString(m_sText.CStr(),
                                                  szFont, m_vColor);
 #else
-            m_pText->m_pString = NewCAurGUIString((char*)m_sText.CStr(),
+            m_pText->m_pString = NewCAurGUIString(m_sText.CStr(),
                                                  szFont, m_vColor, 1.0f);
 #endif
         }
@@ -1308,7 +1308,7 @@ void CSWGuiText::Load(CResGFF* pGFF, CResStruct& cStruct,
                      const CExoString& sName)
 {
     CResStruct cText;
-    if (pGFF->GetStructFromStruct(&cText, &cStruct, (char*)sName.CStr()))
+    if (pGFF->GetStructFromStruct(&cText, &cStruct, sName.CStr()))
     {
         int bSuccess;
 #ifndef _XBOX
@@ -1332,7 +1332,7 @@ void CSWGuiText::Load(CResGFF* pGFF, CResStruct& cStruct,
         }
         char szFont[20];
         m_cParams.m_cFont.CopyToString(szFont);
-        m_pString = NewCAurGUIString((char*)cParams.m_sText.CStr(), szFont,
+        m_pString = NewCAurGUIString(cParams.m_sText.CStr(), szFont,
                                      m_cParams.m_vColor, 1.0f);
         cParams.SetTextObject(this);
     }
@@ -1450,10 +1450,10 @@ void CSWGuiText::Initialize(const CSWGuiExtent& cExtent,
     }
     cParams.m_cFont.CopyToString(szFont);
 #ifdef _XBOX
-    m_pString = NewCAurGUIString((char*)cParams.m_sText.CStr(), szFont,
+    m_pString = NewCAurGUIString(cParams.m_sText.CStr(), szFont,
                                 cParams.m_vColor, 1.0f);
 #else
-    m_pString = NewCAurGUIString((char*)cParams.m_sText.CStr(), szFont,
+    m_pString = NewCAurGUIString(cParams.m_sText.CStr(), szFont,
                                 cParams.m_vColor, fScale);
 #endif
     m_cParams = cParams;
@@ -1554,7 +1554,7 @@ void CSWGuiTextParams::SetTextObject(CSWGuiText* pText)  // Xbox 0x00338B60
         {
             char szFont[20];
             m_cFont.CopyToString(szFont);
-            m_pText->m_pString = NewCAurGUIString((char*)m_sText.CStr(), szFont, m_vColor, 1.0f);
+            m_pText->m_pString = NewCAurGUIString(m_sText.CStr(), szFont, m_vColor, 1.0f);
         }
         int nStrRef = m_nStrRef;
         SetFont(m_cFont);

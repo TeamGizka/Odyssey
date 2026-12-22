@@ -62,7 +62,7 @@ void CSWGuiDialog::SetDialogMessage(const CExoString& sMessage)
     m_lblMessage.SetVisible(0);
     m_sMessage = sMessage;
     if (m_bDialogEnded != 0 &&
-        ((CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui())
+        (g_pAppManager->GetClientExoApp()->GetInGameGui())
                 ->IsCameraDialog())
     {
         m_bDialogEnded = 0;
@@ -78,12 +78,12 @@ void CSWGuiDialog::SetDialogMessage(const CExoString& sMessage)
 void CSWGuiDialog::ShowDialogMessage()
 {
     m_bDialogWaiting = 0;
-    if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bSubtitles ||
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nDialogScrollWait !=
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bSubtitles ||
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nDialogScrollWait !=
             0)
     {
         m_lblMessage.m_cText.m_cParams.SetText(m_sMessage);
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nDialogScrollWait = 0;
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nDialogScrollWait = 0;
     }
     m_lblMessage.SetVisible(1);
 }
@@ -97,9 +97,9 @@ BOOL CSWGuiDialog::SelectReply(int nReply)
 {
     if (nReply < m_nReplyCount)
     {
-        CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
         pApp->GetInGameGui()->SetDialogSelection(nReply, m_nReplyCount, TRUE);
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateDialog();
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->UpdateDialog();
         return TRUE;
     }
     return FALSE;
@@ -135,7 +135,7 @@ void CSWGuiDialog::SetReplies(int nCount, CExoString* pReplies,
 {
     if (SWGUIDIALOG_DEBUG)
     {
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pDialogLetterbox->SetMiddle();
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pDialogLetterbox->SetMiddle();
     }
     Reset();
     CSWGuiExtent cExtent;
@@ -353,7 +353,7 @@ void CSWGuiDialogLetterbox::SetTop()
 {
     if (m_pManager == NULL)
     {
-        m_pManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
+        m_pManager = g_pAppManager->GetClientExoApp()->GetSWGuiManager();
     }
     CSWGuiManager* pManager = m_pManager;
 #ifdef _XBOX
@@ -383,7 +383,7 @@ void CSWGuiDialogLetterbox::SetBottom()
 {
     if (m_pManager == NULL)
     {
-        m_pManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
+        m_pManager = g_pAppManager->GetClientExoApp()->GetSWGuiManager();
     }
     CSWGuiManager* pManager = m_pManager;
     int nScreenHeight = pManager->m_nHeight;
@@ -414,7 +414,7 @@ CSWGuiManager* CSWGuiDialogLetterbox::SetMiddle()
 {
     if (m_pManager == NULL)
     {
-        m_pManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
+        m_pManager = g_pAppManager->GetClientExoApp()->GetSWGuiManager();
     }
     m_nPosition = POSITION_MIDDLE;
     ResetFade();
@@ -471,7 +471,7 @@ BOOL CSWGuiDialogLetterbox::IsFadeDone()
 // PC 0x0070DB90 GOG 0x0070DF60 Xbox 0x000E7E70
 void CSWGuiDialogTop::SetReply(const CExoString& sReply)
 {
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui()
             ->m_pDialogTop->m_bDone)
     {
         int nMarginX;
@@ -500,7 +500,7 @@ void CSWGuiDialogTop::SetReply(const CExoString& sReply)
         cExtent.m_nTop = 0;
         cExtent.m_nWidth = m_pManager->m_nWidth;
         cExtent.m_nHeight += nMarginY;
-        CGuiInGame* pGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
+        CGuiInGame* pGui = g_pAppManager->GetClientExoApp()->GetInGameGui();
         pGui->m_pDialogTop->SetExtentSpecial(cExtent);
     }
 }
@@ -534,7 +534,7 @@ void CSWGuiDialogCinematic::ShowDialogMessage()
     cExtent.m_nLeft = 0;
     cExtent.m_nWidth = m_pManager->m_nWidth;
     cExtent.m_nHeight = m_pManager->m_nHeight - cExtent.m_nTop;
-    pGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    pGui = g_pAppManager->GetClientExoApp()->GetInGameGui();
     pGui->m_pDialogLetterbox->SetExtentSpecial(cExtent);
 }
 // PC 0x0070E5D0 GOG 0x0070DB10 Xbox 0x000E7C50
@@ -616,7 +616,7 @@ void CSWGuiDialogLetterbox::Draw(float fElapsed)
             else
             {
                 m_bDone = TRUE;
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->DialogGuiDoneScroll();
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->DialogGuiDoneScroll();
                 cExtent = m_cTarget;
             }
             SetExtent(cExtent);
@@ -720,7 +720,7 @@ void CSWGuiDialogCinematic::Reset()
     cExtent.m_nLeft = 0;
     cExtent.m_nWidth = m_pManager->m_nWidth;
     cExtent.m_nHeight = m_pManager->m_nHeight - cExtent.m_nTop;
-    CGuiInGame* pGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pGui = g_pAppManager->GetClientExoApp()->GetInGameGui();
     pGui->m_pDialogLetterbox->SetExtent(cExtent);
     cExtent = m_lblMessage.m_cExtent;
     cExtent.m_nHeight -= nShrink;

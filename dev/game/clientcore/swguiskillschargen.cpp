@@ -19,7 +19,7 @@ void CSWGuiSkillsCharGen::OnPanelAdded()
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
 #endif
-    g_pAppManager->m_pClientExoApp->ShowTutorialWindow(0x11, OBJECT_INVALID,
+    g_pAppManager->GetClientExoApp()->ShowTutorialWindow(0x11, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }
 // PC 0x00765D20 GOG 0x00765D10 Xbox 0x00140570
@@ -102,19 +102,19 @@ void CSWGuiSkillsCharGen::OnMinusButton()
 #else
     CSWGuiControl* pPlusButton = &m_btnPlus[m_nSelected];
 #endif
-    pPlusButton->m_bVisible = 1;
+    pPlusButton->SetVisible(1);
     pStats = m_pCreature->m_pStats;
     if (pStats->GetSkillRank((unsigned short)m_nSelected) ==
         m_aStartRank[m_nSelected])
     {
 #ifdef _XBOX
         CSWGuiControl* pMinusButton = &m_lblMinus[m_nSelected];
-        pMinusButton->m_bVisible = 0;
+        pMinusButton->SetVisible(0);
     }
     HilightArrow(&m_lblMinus[m_nSelected]);
 #else
         CSWGuiControl* pMinusButton = &m_btnMinus[m_nSelected];
-        pMinusButton->m_bVisible = 0;
+        pMinusButton->SetVisible(0);
         m_btnMinus[m_nSelected].SetActive(0);
     }
 #endif
@@ -242,7 +242,7 @@ void CSWGuiSkillsCharGen::OnAcceptButton()
     if (m_nPointsRemaining > 0)
     {
         CSWGuiMessageBox* pMessageBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(TRUE);
         pMessageBox->SetMessage(41815);
         pMessageBox->SetCallback(
@@ -375,7 +375,7 @@ void CSWGuiSkillsCharGen::OnEnterPointsButton(CSWGuiControl* pControl)
 // PC 0x007663B0 GOG 0x007661F0 Xbox 0x00140FD0
 void CSWGuiSkillsCharGen::ConfirmAccept(CSWGuiControl* pControl)
 {
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui()
             ->m_pMessageBox->m_bAccepted != 0)
     {
         CompletePanel();
@@ -831,10 +831,10 @@ void CSWGuiSkillsCharGen::Draw(float fElapsed)  // Xbox 0x001407F0
 
     for (int i = nCount - 1; i >= 0; i--)
     {
-        m_lArrowHilights.element[i].m_fTimeLeft -= fElapsed;
-        if (m_lArrowHilights.element[i].m_fTimeLeft <= 0.0f)
+        m_lArrowHilights[i].m_fTimeLeft -= fElapsed;
+        if (m_lArrowHilights[i].m_fTimeLeft <= 0.0f)
         {
-            m_lArrowHilights.element[i].m_pLabel->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_TEXT;
+            m_lArrowHilights[i].m_pLabel->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_TEXT;
             m_lArrowHilights.DelIndex(i);
         }
     }
@@ -847,15 +847,15 @@ void CSWGuiSkillsCharGen::HilightArrow(CSWGuiLabel* pLabel)  // Xbox 0x001413C0
 
     for (int i = 0; i < nCount; i++)
     {
-        if (m_lArrowHilights.element[i].m_pLabel == pLabel)
+        if (m_lArrowHilights[i].m_pLabel == pLabel)
         {
-            m_lArrowHilights.element[i].m_fTimeLeft = 0.25f;
+            m_lArrowHilights[i].m_fTimeLeft = 0.25f;
             return;
         }
     }
     m_lArrowHilights.SetSize(nCount + 1);
-    m_lArrowHilights.element[nCount].m_pLabel = pLabel;
-    m_lArrowHilights.element[nCount].m_fTimeLeft = 0.25f;
+    m_lArrowHilights[nCount].m_pLabel = pLabel;
+    m_lArrowHilights[nCount].m_fTimeLeft = 0.25f;
     pLabel->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
 }
 #endif

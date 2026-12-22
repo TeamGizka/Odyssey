@@ -50,7 +50,7 @@ void CSWGuiClassSelection::OnPanelAdded()
     }
     g_pExoInput->CoolDownEvent(40, 500);
     g_pExoInput->CoolDownEvent(46, 500);
-    g_pAppManager->m_pClientExoApp->HideLoadScreen(TRUE, FALSE);
+    g_pAppManager->GetClientExoApp()->HideLoadScreen(TRUE, FALSE);
     CSWGuiPanel::OnPanelAdded();
 }
 // PC 0x00749A90 GOG 0x00749B00 Xbox 0x00129890
@@ -58,9 +58,9 @@ void CSWGuiClassSelection::HandleCancelButton()
 {
     m_bDeferredRemoval = 0;
     m_nExitState = EXITSTATE_DELETE;
-    g_pAppManager->m_pClientExoApp->StopLoadMusic();
-    g_pAppManager->m_pClientExoApp->SetStartMenuMusicOnMovieEnd(TRUE);
-    g_pAppManager->m_pClientExoApp->DisplayMainMenu(FALSE);
+    g_pAppManager->GetClientExoApp()->StopLoadMusic();
+    g_pAppManager->GetClientExoApp()->SetStartMenuMusicOnMovieEnd(TRUE);
+    g_pAppManager->GetClientExoApp()->DisplayMainMenu(FALSE);
     g_pAppManager->DestroyServer();
 }
 // PC 0x00749AE0 GOG 0x00749B50 Xbox 0x001298E0
@@ -172,12 +172,12 @@ void CSWGuiClassSelection::HandleInputEvent(int nEvent, int nState)
 // PC 0x00749F00 GOG 0x00749F70 Xbox 0x00129BE0
 void CSWGuiClassSelection::BeginPlayGame()
 {
-    g_pAppManager->m_pClientExoApp->BusyWaitMenuMusic();
-    g_pAppManager->m_pClientExoApp->GetInGameGui()
+    g_pAppManager->GetClientExoApp()->BusyWaitMenuMusic();
+    g_pAppManager->GetClientExoApp()->GetInGameGui()
         ->SetGlobalUnpauseableState(TRUE);
 
     CExoString sMessage;
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
 
     char nFortitudeSave = m_pSelectedCreature->GetStats()->m_nFortitudeSave;
     m_pSelectedCreature->GetStats()->m_nFortitudeSave = nFortitudeSave;
@@ -229,9 +229,9 @@ void CSWGuiClassSelection::Draw(float fElapsed)
 {
     float fScale = 1.0f;
 #ifndef _XBOX
-    if (g_pAppManager->m_pClientExoApp->GetSWGuiManager() != NULL)
+    if (g_pAppManager->GetClientExoApp()->GetSWGuiManager() != NULL)
     {
-        fScale = (float)g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nHeight
+        fScale = (float)g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nHeight
                  / (float)g_nGUIHeight;
     }
 #endif

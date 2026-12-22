@@ -664,7 +664,7 @@ unsigned long CSWSObject::AIActionSpeakStrRef(CSWSObjectActionNode* pNode)
 
     unsigned long nPlayer = (unsigned long)pNode->m_pParameter[0];
     unsigned long nStrRef = (unsigned long)pNode->m_pParameter[1];
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     pServer->GetSWSMessage()->SendServerToPlayerChatStrRefMessage(
         nStrRef, m_nId, nPlayer);
     return ACTION_COMPLETE;
@@ -730,10 +730,10 @@ unsigned long CSWSObject::AIActionWait(CSWSObjectActionNode* pNode)
     unsigned long nElapsedDay;
     unsigned long nElapsedTime;
 
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     pServer->GetWorldTimer()->GetWorldTime(
         &nCurrentDay, &nCurrentTime);
-    pServer = g_pAppManager->m_pServerExoApp;
+    pServer = g_pAppManager->GetServerExoApp();
     pServer->GetWorldTimer()->SubtractWorldTimes(
         nCurrentDay, nCurrentTime, m_nStartActionCalendarDay, m_nStartActionTimeOfDay,
         &nElapsedDay, &nElapsedTime);
@@ -847,7 +847,7 @@ unsigned long CSWSObject::AIActionGiveItem(CSWSObjectActionNode* pNode)
     else if (pTarget->m_nObjectType == SW_OBJECT_TYPE_ITEM)
     {
         {
-            int nBaseItem = pTarget->AsSWSItem()->m_nBaseItem;
+            int nBaseItem = pTarget->AsSWSItem()->GetBaseItemType();
             if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_bContainer == TRUE)
             {
                 OBJECT_ID oidPossessor = pItem->m_oidPossessor;
@@ -870,7 +870,7 @@ unsigned long CSWSObject::AIActionTakeItem(CSWSObjectActionNode* pNode)
     OBJECT_ID oidPossessor = (OBJECT_ID)pNode->m_pParameter[1];
     BOOL bAddToQueue = (int)pNode->m_pParameter[2];
     CGameObject* pGameObject;
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CGameObjectArray* pObjectArray = pServer->GetObjectArray();
     CSWSItem* pItem = NULL;
     if (pObjectArray->GetGameObject(
@@ -889,11 +889,11 @@ unsigned long CSWSObject::AIActionTakeItem(CSWSObjectActionNode* pNode)
                                         OBJECT_INVALID, bAddToQueue) &&
             bAddToQueue)
         {
-            CSWSCreature* pPossessor = g_pAppManager->m_pServerExoApp
+            CSWSCreature* pPossessor = g_pAppManager->GetServerExoApp()
                 ->GetCreatureByGameObjectID(oidPossessor);
             if (pPossessor != NULL && pPossessor->m_bInParty)
             {
-                g_pAppManager->m_pClientExoApp->GetInGameGui()
+                g_pAppManager->GetClientExoApp()->GetInGameGui()
                     ->UpdateStatus(GUI_STATUS_ITEM_LOST, 0);
                 return ACTION_COMPLETE;
             }
@@ -926,7 +926,7 @@ unsigned long CSWSObject::AIActionCloseDoor(CSWSObjectActionNode* pNode)
 
         CGameObject* pObject;
         Vector vPosition;
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         if (pServer->GetObjectArray()->GetGameObject(
                 oidDoor, &pObject) == CGameObjectArray::SUCCESS)
         {
@@ -954,7 +954,7 @@ unsigned long CSWSObject::AIActionCloseDoor(CSWSObjectActionNode* pNode)
             }
 
             SetLockOrientationToObject(oidDoor);
-            pServer = g_pAppManager->m_pServerExoApp;
+            pServer = g_pAppManager->GetServerExoApp();
             pServer->GetServerAIMaster()->AddEventDeltaTime(
                 0, 0, m_nId, oidDoor, CServerAIMaster::EVENT_CLOSE_OBJECT, NULL);
             fDelay = 0.5f;
@@ -1253,41 +1253,41 @@ unsigned long CSWSObject::AIActionSwitchWeapons(CSWSObjectActionNode* pNode)
             bHasAlternateWeapons = FALSE;
         }
         BOOL bInstant = bHasAlternateWeapons;
-        if (g_pAppManager->m_pClientExoApp->GetPlayerMovementInput())
+        if (g_pAppManager->GetClientExoApp()->GetPlayerMovementInput())
         {
             bInstant = TRUE;
         }
         if (pLeft2 != NULL)
         {
-            pCreature->RunUnequip(pLeft2->m_nId, CGameObjectArray::INVALIDOBJID, FALSE, NULL, FALSE, bInstant);
+            pCreature->RunUnequip(pLeft2->GetId(), CGameObjectArray::INVALIDOBJID, FALSE, NULL, FALSE, bInstant);
         }
         if (pRight2 != NULL)
         {
-            pCreature->RunUnequip(pRight2->m_nId, CGameObjectArray::INVALIDOBJID, FALSE, NULL, FALSE, bInstant);
+            pCreature->RunUnequip(pRight2->GetId(), CGameObjectArray::INVALIDOBJID, FALSE, NULL, FALSE, bInstant);
         }
         if (pLeft != NULL)
         {
-            pCreature->RunUnequip(pLeft->m_nId, CGameObjectArray::INVALIDOBJID, FALSE, NULL, FALSE, bInstant);
+            pCreature->RunUnequip(pLeft->GetId(), CGameObjectArray::INVALIDOBJID, FALSE, NULL, FALSE, bInstant);
         }
         if (pRight != NULL)
         {
-            pCreature->RunUnequip(pRight->m_nId, CGameObjectArray::INVALIDOBJID, FALSE, NULL, FALSE, bInstant);
+            pCreature->RunUnequip(pRight->GetId(), CGameObjectArray::INVALIDOBJID, FALSE, NULL, FALSE, bInstant);
         }
         if (pRight2 != NULL)
         {
-            pCreature->RunEquip(pRight2->m_nId, INVENTORY_SLOT_RIGHTHAND, FALSE);
+            pCreature->RunEquip(pRight2->GetId(), INVENTORY_SLOT_RIGHTHAND, FALSE);
         }
         if (pLeft2 != NULL)
         {
-            pCreature->RunEquip(pLeft2->m_nId, INVENTORY_SLOT_LEFTHAND, FALSE);
+            pCreature->RunEquip(pLeft2->GetId(), INVENTORY_SLOT_LEFTHAND, FALSE);
         }
         if (pRight != NULL)
         {
-            pCreature->RunEquip(pRight->m_nId, INVENTORY_SLOT_RIGHTHAND2, FALSE);
+            pCreature->RunEquip(pRight->GetId(), INVENTORY_SLOT_RIGHTHAND2, FALSE);
         }
         if (pLeft != NULL)
         {
-            pCreature->RunEquip(pLeft->m_nId, INVENTORY_SLOT_LEFTHAND2, FALSE);
+            pCreature->RunEquip(pLeft->GetId(), INVENTORY_SLOT_LEFTHAND2, FALSE);
         }
         if (pCreature->m_bCombatState && pCreature->m_nItemUseState == 1)
         {
@@ -1381,7 +1381,7 @@ BOOL CSWSObject::AddTakeItemActions(OBJECT_ID oidItem, OBJECT_ID oidTarget,  // 
                                   BOOL bAddToQueue)
 {
     int bRun = FALSE;
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CGameObject* pGameObject = pServer->GetGameObject(oidTarget);
     if (pGameObject == NULL)
     {
@@ -1392,7 +1392,7 @@ BOOL CSWSObject::AddTakeItemActions(OBJECT_ID oidItem, OBJECT_ID oidTarget,  // 
     {
         return FALSE;
     }
-    pServer = g_pAppManager->m_pServerExoApp;
+    pServer = g_pAppManager->GetServerExoApp();
     CSWSItem* pItem = pServer->GetItemByGameObjectID(oidItem);
     if (pItem == NULL || pItem->m_oidPossessor == m_nId || !m_bCommandable)
     {
@@ -1444,13 +1444,13 @@ int CSWSObject::GetReputation(OBJECT_ID oidObject, BOOL bUseOriginalFaction)  //
     CGameObject* pCreator;
     int nTargetFaction;
     int nSourceFaction;
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     int nReputation = REPUTATION_MIN;
     if (pServer->GetObjectArray()->GetGameObject(
             oidObject, &pObject) == CGameObjectArray::SUCCESS)
     {
         CFactionManager* pFactionManager =
-            g_pAppManager->m_pServerExoApp->m_pcExoAppInternal->m_pFactionManager;
+            g_pAppManager->GetServerExoApp()->m_pcExoAppInternal->m_pFactionManager;
         if (pFactionManager != NULL)
         {
             if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_AREAOFEFFECTOBJECT &&
@@ -1462,7 +1462,7 @@ int CSWSObject::GetReputation(OBJECT_ID oidObject, BOOL bUseOriginalFaction)  //
             if (AsSWSAreaOfEffectObject() != NULL)
             {
                 OBJECT_ID oidCreator = AsSWSAreaOfEffectObject()->m_oidCreator;
-                pServer = g_pAppManager->m_pServerExoApp;
+                pServer = g_pAppManager->GetServerExoApp();
                 if (pServer->GetObjectArray()->GetGameObject(
                         oidCreator, &pCreator) == CGameObjectArray::SUCCESS)
                 {
@@ -1471,12 +1471,12 @@ int CSWSObject::GetReputation(OBJECT_ID oidObject, BOOL bUseOriginalFaction)  //
             }
             else
             {
-                pServer = g_pAppManager->m_pServerExoApp;
+                pServer = g_pAppManager->GetServerExoApp();
                 if (pServer->GetFactionOfObject(
                         oidObject, &nTargetFaction))
                 {
                     OBJECT_ID oidSource = m_nId;
-                    pServer = g_pAppManager->m_pServerExoApp;
+                    pServer = g_pAppManager->GetServerExoApp();
                     if (pServer->GetFactionOfObject(oidSource, &nSourceFaction))
                     {
                         if (oidObject == m_nId)
@@ -1524,7 +1524,7 @@ unsigned char CSWSObject::GetAIStateReputation(OBJECT_ID oidObject)  // PC 0x005
     CGameObject* pGameObject;
 
     GetArea();
-    pServer = g_pAppManager->m_pServerExoApp;
+    pServer = g_pAppManager->GetServerExoApp();
     pServer->GetObjectArray()->GetGameObject(oidObject, &pGameObject);
     if (pGameObject != NULL)
     {
@@ -1557,9 +1557,9 @@ unsigned long CSWSObject::AIActionBarkString(CSWSObjectActionNode* pNode)
     CResRef resSound(cResult.m_resSound);
     CExoString sBarkString(cResult.m_sString);
     oidServerObject = m_nId;
-    pClientExoApp = g_pAppManager->m_pClientExoApp;
+    pClientExoApp = g_pAppManager->GetClientExoApp();
     oidClientObject = pClientExoApp->ServerToClientObjectId(oidServerObject);
-    pClientExoApp = g_pAppManager->m_pClientExoApp;
+    pClientExoApp = g_pAppManager->GetClientExoApp();
     pClientExoApp->BarkString(oidClientObject, sBarkString, resSound, 0);
     return ACTION_COMPLETE;
 }
@@ -1746,7 +1746,7 @@ unsigned long CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
         }
         if (bPlaySound)
         {
-            CResRef cSound((char*)sSound.CStr());
+            CResRef cSound(sSound.CStr());
             g_pExoSound->PlayOneShotSound(cSound, CExoSound::PRIORITY_GROUP_ACTION_ANIMATION, 0, 0, 0.0f, 0.0f);
         }
     }
@@ -3104,7 +3104,7 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
                 m_lQueuedActions.AddHead(pNode);
             else
             {
-                if ((unsigned long)GetLockOrientationToObject() != OBJECT_INVALID &&
+                if (GetLockOrientationToObject() != OBJECT_INVALID &&
                     nAction != ACTION_PHYSICAL_ATTACKS)
                 {
                     GetLockOrientationToObject();
@@ -3137,11 +3137,11 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
             bDone = TRUE;
     } while (!m_lQueuedActions.IsEmpty() && !bDone);
 
-    if ((unsigned long)m_lQueuedActions.Count() > ACTION_QUEUE_WARNING_LIMIT)
+    if (m_lQueuedActions.Count() > ACTION_QUEUE_WARNING_LIMIT)
     {
         ReportOverflow(CSWSCreature::FEEDBACK_ACTION_LIST_OVERFLOW, m_lQueuedActions.Count(),
                        ACTION_QUEUE_WARNING_LIMIT, FALSE);
-        if ((unsigned long)m_lQueuedActions.Count() > ACTION_QUEUE_CLEAR_LIMIT)
+        if (m_lQueuedActions.Count() > ACTION_QUEUE_CLEAR_LIMIT)
         {
             ReportOverflow(CSWSCreature::FEEDBACK_ACTION_LIST_ERASED, m_lQueuedActions.Count(),
                            ACTION_QUEUE_CLEAR_LIMIT, TRUE);
@@ -3157,7 +3157,7 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
                     m_lQueuedActions.AddHead(pNode);
                 }
             }
-            if ((unsigned long)m_lQueuedActions.Count() > ACTION_QUEUE_DELETE_LIMIT)
+            if (m_lQueuedActions.Count() > ACTION_QUEUE_DELETE_LIMIT)
             {
                 while (!m_lQueuedActions.IsEmpty())
                     delete m_lQueuedActions.RemoveHead();
@@ -3189,7 +3189,7 @@ int CSWSObject::GetReputation(OBJECT_ID oidObject, BOOL bUseOriginalFaction)  //
     CGameObject* pCreator;
     int nTargetFaction;
     int nSourceFaction;
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     int nReputation = REPUTATION_MIN;
     if (pServer->GetObjectArray()->GetGameObject(
             oidObject, &pObject) != CGameObjectArray::SUCCESS)
@@ -3198,19 +3198,19 @@ int CSWSObject::GetReputation(OBJECT_ID oidObject, BOOL bUseOriginalFaction)  //
     }
     {
         CFactionManager* pFactionManager =
-            g_pAppManager->m_pServerExoApp->m_pcExoAppInternal->m_pFactionManager;
+            g_pAppManager->GetServerExoApp()->m_pcExoAppInternal->m_pFactionManager;
         if (pFactionManager != NULL)
         {
             if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_AREAOFEFFECTOBJECT &&
                 pObject->AsSWSAreaOfEffectObject() != NULL)
             {
-                oidObject = pObject->AsSWSAreaOfEffectObject()->m_oidCreator;
+                oidObject = pObject->AsSWSAreaOfEffectObject()->GetCreator();
             }
 
             if (AsSWSAreaOfEffectObject() != NULL)
             {
-                OBJECT_ID oidCreator = AsSWSAreaOfEffectObject()->m_oidCreator;
-                pServer = g_pAppManager->m_pServerExoApp;
+                OBJECT_ID oidCreator = AsSWSAreaOfEffectObject()->GetCreator();
+                pServer = g_pAppManager->GetServerExoApp();
                 if (pServer->GetObjectArray()->GetGameObject(
                         oidCreator, &pCreator) == CGameObjectArray::SUCCESS)
                 {
@@ -3219,12 +3219,12 @@ int CSWSObject::GetReputation(OBJECT_ID oidObject, BOOL bUseOriginalFaction)  //
             }
             else
             {
-                pServer = g_pAppManager->m_pServerExoApp;
+                pServer = g_pAppManager->GetServerExoApp();
                 if (pServer->GetFactionOfObject(
                         oidObject, &nTargetFaction))
                 {
                     OBJECT_ID oidSource = m_nId;
-                    pServer = g_pAppManager->m_pServerExoApp;
+                    pServer = g_pAppManager->GetServerExoApp();
                     if (pServer->GetFactionOfObject(oidSource, &nSourceFaction))
                     {
                         if (oidObject == m_nId)
@@ -3301,7 +3301,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // Xbox
                 CSWSArea* pArea = ((CSWSObject*)pObject)->GetArea();
                 float fRange;
                 AsSWSCreature()->GetUseRange(oidDoor, vPosition, fRange, FALSE);
-                if (pDoor->m_nAnimation != DOOR_ANIMATION_CLOSED)
+                if (pDoor->GetAnimation() != DOOR_ANIMATION_CLOSED)
                     return ACTION_COMPLETE;
 
                 if (GetArea() != pObject->AsSWSObject()->GetArea() ||
@@ -3335,7 +3335,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // Xbox
                     if (pDoor->m_bTrapFlag &&
                         pDoor->GetReputation(GetId(), FALSE) < MIN_FRIENDLY_REPUTATION)
                     {
-                        int nDoorFaction = pDoor->m_nFactionId;
+                        int nDoorFaction = pDoor->GetFactionId();
                         if (nDoorFaction != AsSWSCreature()->GetFactionId())
                         {
                             CScriptEvent* pEvent = new CScriptEvent;

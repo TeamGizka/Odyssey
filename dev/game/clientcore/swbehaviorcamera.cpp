@@ -221,13 +221,13 @@ void CSWCameraOnAStick::SetCameraStyle(int nStyle)
             p2DA->GetFLOATEntry(m_nStyle, "VIEWANGLE", &fViewAngle);
 #ifndef _XBOX
             m_integrator.m_fMaximumVelocity =
-                g_pAppManager->m_pClientExoApp->GetClientOptions()
+                g_pAppManager->GetClientExoApp()->GetClientOptions()
                     ->GetCameraKeyboardDPS();
             m_integrator.m_fMaximumAcceleration =
-                g_pAppManager->m_pClientExoApp->GetClientOptions()
+                g_pAppManager->GetClientExoApp()->GetClientOptions()
                     ->GetCameraKeyboardAcceleration();
             m_integrator.m_fMaximumDeceleration =
-                g_pAppManager->m_pClientExoApp->GetClientOptions()
+                g_pAppManager->GetClientExoApp()->GetClientOptions()
                     ->GetCameraKeyboardDeceleration();
 #endif
             if (fViewAngle == 0.0f)
@@ -244,7 +244,7 @@ void CSWCameraOnAStick::SetCameraStyle(int nStyle)
 // Dead code: not in the PC executable
 void CSWCameraOnAStick::UpdateCameraStyle()
 {
-    SetCameraStyle(g_pAppManager->m_pClientExoApp->GetModule()
+    SetCameraStyle(g_pAppManager->GetClientExoApp()->GetModule()
                        ->m_pArea->m_nCameraStyle);
 }
 // PC 0x0068E5B0 GOG 0x0068E320 Xbox 0x000AE8F0
@@ -264,10 +264,10 @@ void CSWCameraFreeLook::UpdateCamraStyle()
         m_fTiltSpeed = 60.0f;
     }
 #ifdef _XBOX
-    CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
-    int nRow = pModule->m_pArea->m_nCameraStyle;
+    CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
+    int nRow = pModule->GetArea()->m_nCameraStyle;
 #else
-    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     int nRow = pArea->m_nCameraStyle;
 #endif
 #ifdef _XBOX
@@ -487,13 +487,13 @@ void CSWCameraOnAStick::Control_CheckAndUpdateCameraStyle()
 {
 #ifndef _XBOX
     m_integrator.m_fMaximumVelocity =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()
+        g_pAppManager->GetClientExoApp()->GetClientOptions()
             ->GetCameraKeyboardDPS();
     m_integrator.m_fMaximumAcceleration =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()
+        g_pAppManager->GetClientExoApp()->GetClientOptions()
             ->GetCameraKeyboardAcceleration();
     m_integrator.m_fMaximumDeceleration =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()
+        g_pAppManager->GetClientExoApp()->GetClientOptions()
             ->GetCameraKeyboardDeceleration();
 #endif
     if (CameraStyle != -1)
@@ -713,7 +713,7 @@ Quaternion CSWCameraOnAStick::Control_SetCameraOrientation(float fTimeStep)
     m_fLookDown = CameraLookDown;
     m_fTiltRate = 100.0f;
     BOOL bToggle = g_bMouseCameraRotateToggle;
-    if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook)
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMouseLook)
     {
         bToggle = (bToggle == FALSE);
     }
@@ -859,7 +859,7 @@ int CSWCameraFreeLook::Control(float fTimeStep)
     if (CAurBehavior::Control(fTimeStep))
     {
 #ifndef _XBOX
-        g_pAppManager->m_pClientExoApp->HideMouse(MOUSE_HIDE_CAMERA_ROTATE);
+        g_pAppManager->GetClientExoApp()->HideMouse(MOUSE_HIDE_CAMERA_ROTATE);
 #endif
         Vector vPosition;
         Quaternion qOrientation;
@@ -915,7 +915,7 @@ CSWCameraOnAStick::CSWCameraOnAStick(CAurObject* pObject, CAurObject* pTarget)
     m_pTarget = pTarget;
     m_pCombatTarget = NULL;
     m_nStyle = CAMERA_STYLE_UNINITIALIZED;
-    SetCameraStyle(g_pAppManager->m_pClientExoApp->GetModule()
+    SetCameraStyle(g_pAppManager->GetClientExoApp()->GetModule()
                        ->m_pArea->m_nCameraStyle);
     m_vPlayerOrientation = Vector(0.0f, 0.0f, 0.0f);
     m_nOrientationState = 0;
@@ -1180,7 +1180,7 @@ CSWCameraFreeLook::CSWCameraFreeLook(CAurObject* pObject, CAurObject* pTarget,
     m_fPitchOffset = 0.0f;
     UpdateCamraStyle();
     m_nMode = nMode;
-    g_pAppManager->m_pClientExoApp->EnableVideoEffect(nMode);
+    g_pAppManager->GetClientExoApp()->EnableVideoEffect(nMode);
 #ifndef _XBOX
     m_integrator.m_fMaximumVelocity = 200.0f;
     m_integrator.m_fMaximumAcceleration = 500.0f;
@@ -1199,7 +1199,7 @@ CSWCameraFreeLook::CSWCameraFreeLook(CCameraSettings& settings)
 #endif
     UpdateCamraStyle();
     m_nMode = settings.m_nMode;
-    g_pAppManager->m_pClientExoApp->EnableVideoEffect(m_nMode);
+    g_pAppManager->GetClientExoApp()->EnableVideoEffect(m_nMode);
 #ifndef _XBOX
     m_integrator.m_fMaximumVelocity = 200.0f;
     m_integrator.m_fMaximumAcceleration = 500.0f;
@@ -1418,7 +1418,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
         if (m_oidLookAt != OBJECT_INVALID)
         {
             CSWCObject* pTarget =
-                g_pAppManager->m_pClientExoApp->GetGameObject(m_oidLookAt);
+                g_pAppManager->GetClientExoApp()->GetGameObject(m_oidLookAt);
             if (pTarget != NULL)
             {
 #ifdef _XBOX
@@ -1475,9 +1475,9 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
         m_fTargetMoveDelay = -1.0f;
     }
 
-    float fUpDown = g_pAppManager->m_pClientExoApp->m_pcExoAppInternal
+    float fUpDown = g_pAppManager->GetClientExoApp()->m_pcExoAppInternal
                         ->m_pPlayerControl->GetUpDown();
-    float fLeftRight = g_pAppManager->m_pClientExoApp->m_pcExoAppInternal
+    float fLeftRight = g_pAppManager->GetClientExoApp()->m_pcExoAppInternal
                            ->m_pPlayerControl->GetLeftRight();
     BOOL bStickCentered;
     if (fUpDown >= -0.01f && fUpDown <= 0.01f && fLeftRight >= -0.01f &&
@@ -1520,7 +1520,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
         bSnapToFacing = TRUE;
     }
     if (bSnapToFacing &&
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook)
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMouseLook)
     {
         qResult = m_pTarget.m_pObject->GetOrientation();
     }
@@ -1570,13 +1570,13 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
 #include "nwccreature.h"
 char* DeathCamera(char* szArgs)
 {
-    if (g_pAppManager->m_pClientExoApp != NULL)
+    if (g_pAppManager->GetClientExoApp() != NULL)
     {
-        CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
-        CSWCCreature* pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+        CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
+        CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
         if (pModule != NULL && pPlayer != NULL)
         {
-            CAurCamera* pCamera = pModule->m_pModuleCamera;
+            CAurCamera* pCamera = pModule->GetCamera();
             if (pCamera != NULL)
             {
                 pCamera->SetBehavior(new CSWCameraDeath(pCamera->AsCAurObject(),

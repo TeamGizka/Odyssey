@@ -499,7 +499,7 @@ const char* ResMem(char* sBuffer)
 // Dead code: not in the PC executable
 void SaveCreature(char* sName)
 {
-    g_pAppManager->m_pClientExoApp->GetPlayerCreature()->SaveCharGenCreature();
+    g_pAppManager->GetClientExoApp()->GetPlayerCreature()->SaveCharGenCreature();
 }
 // PC 0x00401720 GOG 0x00401720
 void ProcessCommandLine(int argc, char** argv)
@@ -515,7 +515,7 @@ void ProcessCommandLine(int argc, char** argv)
             CExoString sCaptureFile("capture");
             if (i < argc)
                 sCaptureFile = argv[i];
-            CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
             pClientExoApp->SetCaptureEvents(sCaptureFile);
         }
         else if (strncmp(argv[i], "-epf", 4) == 0)
@@ -524,7 +524,7 @@ void ProcessCommandLine(int argc, char** argv)
             CExoString sPlayBackFile("capture");
             if (i < argc)
                 sPlayBackFile = argv[i];
-            CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
             pClientExoApp->SetCaptureEventPlayBack(sPlayBackFile);
         }
         else if (strncmp(argv[i], "-epr", 4) == 0)
@@ -533,7 +533,7 @@ void ProcessCommandLine(int argc, char** argv)
             int nRate = DEFAULT_CAPTURE_EVENT_PLAYBACK_RATE;
             if (i < argc)
                 nRate = atoi(argv[i]);
-            CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
             pClientExoApp->SetCaptureEventPlayBack(nRate);
         }
         else if (strncmp(argv[i], "-epm", 4) == 0)
@@ -761,7 +761,7 @@ void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender)  // Xbox 0x0
             AurDisableHeadLight();
     }
 
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     pClientExoApp->GetSWGuiManager()->Draw(fElapsed);
 
     if (!bSkipRender)
@@ -778,7 +778,7 @@ void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender)  // Xbox 0x0
 
     if (bRunWorld == TRUE && g_pAppManager != NULL)
     {
-        CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
         if (pServerExoApp != NULL)
         {
             pServerExoApp->MainLoop();
@@ -808,7 +808,7 @@ void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender)  // PC 0x004
     AurMakeCurrent();
 
     if (!bSkipRender &&
-        g_pAppManager->m_pClientExoApp->IsMoviePlaying() == 0)
+        g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0)
     {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT |
                 GL_STENCIL_BUFFER_BIT);
@@ -818,11 +818,11 @@ void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender)  // PC 0x004
             AurDisableHeadLight();
     }
 
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     pClientExoApp->GetSWGuiManager()->Draw(fElapsed);
 
     if (!bSkipRender &&
-        g_pAppManager->m_pClientExoApp->IsMoviePlaying() == 0)
+        g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0)
     {
         if (g_cConsole.m_bActive)
         {
@@ -844,12 +844,12 @@ void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender)  // PC 0x004
         {
             pServerExoApp->MainLoop();
             messagepump();
-            if (g_pAppManager->m_pClientExoApp != NULL)
-                g_pAppManager->m_pClientExoApp->GetNetLayer()
+            if (g_pAppManager->GetClientExoApp() != NULL)
+                g_pAppManager->GetClientExoApp()->GetNetLayer()
                     ->ProcessReceivedFrames(FALSE);
         }
-        if (g_pAppManager->m_pClientExoApp != NULL)
-            g_pAppManager->m_pClientExoApp->GetNetLayer()
+        if (g_pAppManager->GetClientExoApp() != NULL)
+            g_pAppManager->GetClientExoApp()->GetNetLayer()
                 ->ProcessReceivedFrames(FALSE);
     }
 
@@ -858,13 +858,13 @@ void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender)  // PC 0x004
 
     if (g_pAppManager != NULL)
     {
-        if (g_pAppManager->m_pClientExoApp != NULL &&
-            g_pAppManager->m_pClientExoApp->GetNetLayer() != NULL)
-            g_pAppManager->m_pClientExoApp->GetNetLayer()->UpdateStatusLoop(
+        if (g_pAppManager->GetClientExoApp() != NULL &&
+            g_pAppManager->GetClientExoApp()->GetNetLayer() != NULL)
+            g_pAppManager->GetClientExoApp()->GetNetLayer()->UpdateStatusLoop(
                 CNetLayer::APPLICATION_CLIENT);
     }
 
-    CClientExoApp* pClientExoApp2 = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp2 = g_pAppManager->GetClientExoApp();
     pClientExoApp2->GetSWGuiManager()->Draw(0.0f);
 }
 #endif
@@ -883,7 +883,7 @@ void DeactivateRenderWindow(BOOL bMovie)  // PC 0x00401DB0 GOG 0x00401DB0
             if (nPauseState == 0)
                 g_pAppManager->m_pServerExoApp->SetPauseState(2, TRUE);
         }
-        g_pAppManager->m_pClientExoApp->SetInputActive(FALSE, FALSE);
+        g_pAppManager->GetClientExoApp()->SetInputActive(FALSE, FALSE);
         g_bRenderWindowActive = FALSE;
     }
 }
@@ -899,17 +899,17 @@ int ActivateRenderWindow()
     {
         g_pAppManager->m_pServerExoApp->SetPauseState(2, FALSE);
     }
-    g_pAppManager->m_pClientExoApp->SetInputActive(TRUE, FALSE);
+    g_pAppManager->GetClientExoApp()->SetInputActive(TRUE, FALSE);
     if (g_pExoSound != NULL)
         g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GAINFOCUS);
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     return g_pAurora->ResetGammaRamp(
         pClientExoApp->GetClientOptions()->GetGammaSetting(), 0);
 }
 // PC 0x00401EC0 GOG 0x00401EC0
 void HandleAltReturn(BOOL bActive, BOOL bMinimized)
 {
-    g_pAppManager->m_pClientExoApp->SetInputActive(TRUE, FALSE);
+    g_pAppManager->GetClientExoApp()->SetInputActive(TRUE, FALSE);
 
     if (g_bAllowWindowedMode)
     {
@@ -1023,21 +1023,21 @@ BOOL HandleWMCharMessage(unsigned short nChar)  // PC 0x00402270 GOG 0x00402270
 {
     unsigned short nCheatChar;
 
-    if (g_pAppManager->m_pClientExoApp->GetCaptureEvents() != 0 &&
-        g_pAppManager->m_pClientExoApp->GetCaptureEventFile() != NULL)
+    if (g_pAppManager->GetClientExoApp()->GetCaptureEvents() != 0 &&
+        g_pAppManager->GetClientExoApp()->GetCaptureEventFile() != NULL)
     {
         CExoString sEvent;
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
 
         sEvent.Format("%d %c %d\n",
                       (unsigned int)(pClientExoApp->GetWorldTimer()->GetSnapshotTime() /
                                      1000),
                       'C', nChar);
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         pClientExoApp->GetCaptureEventFile()->Write(sEvent);
     }
 
-    switch (g_pAppManager->m_pClientExoApp->GetClientLanguage())
+    switch (g_pAppManager->GetClientExoApp()->GetClientLanguage())
     {
     case 2:
         nCheatChar = 176;
@@ -1080,7 +1080,7 @@ BOOL HandleWMCharMessage(unsigned short nChar)  // PC 0x00402270 GOG 0x00402270
                     (g_pExoInput->GetKeyboardMode() == 0);
                 g_pExoInput->KeyboardModeOn();
                 g_pExoInput->ClearEvents();
-                g_pAppManager->m_pClientExoApp->TurnOffKeyboardModal();
+                g_pAppManager->GetClientExoApp()->TurnOffKeyboardModal();
                 g_cConsole.m_bActive = TRUE;
             }
         }
@@ -1103,22 +1103,22 @@ BOOL HandleWMCharMessage(unsigned short nChar)  // PC 0x00402270 GOG 0x00402270
 #ifndef _XBOX
 BOOL HandleWMKeyDownMessage(HWND hWnd, unsigned int nKey, long nKeyData)  // PC 0x00402530 GOG 0x00402530
 {
-    if (g_pAppManager->m_pClientExoApp->GetCaptureEventPlayBack() != 0)
+    if (g_pAppManager->GetClientExoApp()->GetCaptureEventPlayBack() != 0)
         return FALSE;
 
-    if (g_pAppManager->m_pClientExoApp->GetCaptureEvents() != 0 &&
-        g_pAppManager->m_pClientExoApp->GetCaptureEventFile() != NULL)
+    if (g_pAppManager->GetClientExoApp()->GetCaptureEvents() != 0 &&
+        g_pAppManager->GetClientExoApp()->GetCaptureEventFile() != NULL)
     {
         CExoString sEvent;
 
         sEvent.Format(
             "%d %c %d\n",
-            (unsigned int)(g_pAppManager->m_pClientExoApp->GetWorldTimer()
+            (unsigned int)(g_pAppManager->GetClientExoApp()->GetWorldTimer()
                                ->GetSnapshotTime() /
                            1000),
             'K', nKey);
 
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
 
         pClientExoApp->GetCaptureEventFile()->Write(sEvent);
     }
@@ -1158,11 +1158,11 @@ BOOL HandleWMKeyDownMessage(HWND hWnd, unsigned int nKey, long nKeyData)  // PC 
         return TRUE;
 
     case VK_PROCESSKEY:
-        if (g_pAppManager->m_pClientExoApp->IsClientImeUI() != 0 &&
-            g_pAppManager->m_pClientExoApp->GetImeUI()->m_nCompositionActive !=
+        if (g_pAppManager->GetClientExoApp()->IsClientImeUI() != 0 &&
+            g_pAppManager->GetClientExoApp()->GetImeUI()->m_nCompositionActive !=
                 0)
         {
-            CClientExoApp* pImeApp = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pImeApp = g_pAppManager->GetClientExoApp();
 
             pImeApp->GetImeUI()->HandleImeKeyDown(hWnd, nKey, nKeyData);
         }
@@ -1801,7 +1801,7 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // PC 0x00403840
 
     if (g_pAurora != NULL)
     {
-        g_pAppManager->m_pClientExoApp->HideMouse(64);
+        g_pAppManager->GetClientExoApp()->HideMouse(64);
 
         BOOL bWasFullScreen = FALSE;
         HANDLE hEvent;
@@ -1856,7 +1856,7 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // PC 0x00403840
         GetTickCount();
         if (g_hRenderWnd != NULL)
         {
-            g_pAppManager->m_pClientExoApp->SetInputActive(FALSE, FALSE);
+            g_pAppManager->GetClientExoApp()->SetInputActive(FALSE, FALSE);
             delete g_pExoInput;
             g_pExoInput = NULL;
         }
@@ -1907,17 +1907,17 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // PC 0x00403840
             g_pExoInput->SetMouseMode(nMouseMode);
 
         DeactivateRenderWindow(FALSE);
-        if (g_pAppManager->m_pClientExoApp->IsClientInitialized())
-            g_pAppManager->m_pClientExoApp->SetEventDescriptions();
+        if (g_pAppManager->GetClientExoApp()->IsClientInitialized())
+            g_pAppManager->GetClientExoApp()->SetEventDescriptions();
         ActivateRenderWindow();
         GetTickCount();
 
-        if (g_pAppManager != NULL && g_pAppManager->m_pClientExoApp != NULL)
+        if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL)
         {
             if (!bAlreadyReiniting)
             {
                 if (bRestartMovies == TRUE)
-                    g_pAppManager->m_pClientExoApp->RestartMoviesIfNecessary();
+                    g_pAppManager->GetClientExoApp()->RestartMoviesIfNecessary();
                 g_bInReInitAurora = FALSE;
             }
         }
@@ -1948,7 +1948,7 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // PC 0x00403840
             GetTickCount();
         }
 
-        g_pAppManager->m_pClientExoApp->ShowMouse(64);
+        g_pAppManager->GetClientExoApp()->ShowMouse(64);
     }
 }
 #endif
@@ -1959,19 +1959,19 @@ void ChangeResolutionForMovie()  // PC 0x00403D40 GOG 0x00403D40
     g_nMovieResolutionDepth++;
     g_nLastResolutionWidth = g_nScreenWidth;
     g_nLastResolutionHeight = g_nScreenHeight;
-    g_nLastResolutionBitsPerPixel = (unsigned char)g_nBitsPerPixel;
+    g_nLastResolutionBitsPerPixel = g_nBitsPerPixel;
     if (g_pAurora->FullScreen())
     {
         g_bMovieResolutionChanged = TRUE;
 
         CClientExoAppInternal* pInternal =
-            g_pAppManager->m_pClientExoApp->m_pcExoAppInternal;
+            g_pAppManager->GetClientExoApp()->m_pcExoAppInternal;
 
         if (!g_fullScreenDesired || pInternal->m_bMovieDisabled ||
             pInternal->m_bSkipIntro)
         {
             if (g_nScreenWidth != 640 || g_nScreenHeight != 480 ||
-                (unsigned char)g_nBitsPerPixel != 32)
+                g_nBitsPerPixel != 32)
             {
                 AurSetAntiAliasingMode(0);
                 ReInitAurora(640, 480, 32, 1, FALSE);
@@ -2065,7 +2065,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
         CExoString sLoadMusic("");
         CExoString sModule("");
 
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
 
         bStartFailed = pClientExoApp->StartServices(0, sModule, sLoadMusic, sLoadScreen, 0);
     }
@@ -2075,18 +2075,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
         return 0;
     }
 
-    g_pAppManager->m_pClientExoApp->Initialize();
+    g_pAppManager->GetClientExoApp()->Initialize();
     g_bExitProgram = FALSE;
-    g_pAppManager->m_pClientExoApp->SetInputActive(TRUE, FALSE);
+    g_pAppManager->GetClientExoApp()->SetInputActive(TRUE, FALSE);
     dofile("startup.txt");
     AurSetPauseOverlayColor(0.0f, 0.0f, 0.0f, 0.0f);
-    g_pAppManager->m_pClientExoApp->SetLoadStep(0, 10);
-    g_pAppManager->m_pClientExoApp->SetLoadStep(1, 20);
-    g_pAppManager->m_pClientExoApp->SetLoadStep(2, 23);
-    g_pAppManager->m_pClientExoApp->SetLoadStep(3, 23);
-    g_pAppManager->m_pClientExoApp->SetLoadStep(4, 23);
-    g_pAppManager->m_pClientExoApp->BeginIntro();
-    g_pAppManager->m_pClientExoApp->DisplayMainMenu(TRUE);
+    g_pAppManager->GetClientExoApp()->SetLoadStep(0, 10);
+    g_pAppManager->GetClientExoApp()->SetLoadStep(1, 20);
+    g_pAppManager->GetClientExoApp()->SetLoadStep(2, 23);
+    g_pAppManager->GetClientExoApp()->SetLoadStep(3, 23);
+    g_pAppManager->GetClientExoApp()->SetLoadStep(4, 23);
+    g_pAppManager->GetClientExoApp()->BeginIntro();
+    g_pAppManager->GetClientExoApp()->DisplayMainMenu(TRUE);
 
     if (!g_bExitProgram)
     {
@@ -2119,7 +2119,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
 
                 if (g_nReInitializing != 0)
                 {
-                    if (g_pAppManager->m_pClientExoApp->m_pcExoAppInternal
+                    if (g_pAppManager->GetClientExoApp()->m_pcExoAppInternal
                             ->m_bEvilEndingHackInProgress)
                         ReInitAurora(640, 480, 32, g_nReInitializing == 2, TRUE);
                     else
@@ -2128,7 +2128,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
                                      TRUE);
                 }
 
-                if (g_pAppManager->m_pClientExoApp->IsMoviePlaying() == 0)
+                if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0)
                     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT |
                             GL_STENCIL_BUFFER_BIT);
                 if (g_bHeadLightEnabled)
@@ -2138,7 +2138,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
 
                 g_nStartTimer =
                     g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
-                g_bExitProgram |= g_pAppManager->m_pClientExoApp->MainLoop();
+                g_bExitProgram |= g_pAppManager->GetClientExoApp()->MainLoop();
                 g_nEndTimer =
                     g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
                 g_ClientUpdateTime =
@@ -2177,14 +2177,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
                     g_cConsole.m_nCursorPos = 0;
                     g_cConsole.m_bSubmitted = FALSE;
                 }
-                if (g_pAppManager->m_pClientExoApp->IsMoviePlaying() == 0)
+                if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0)
                     AurRenderStrings();
                 if (g_cConsole.m_bActive)
                 {
                     glColor4f(0.7f, 0.7f, 0.3f, 1.0f);
                     AurPrintString("_", g_cConsole.m_nCursorPos + 2, 0);
                 }
-                if (g_pAppManager->m_pClientExoApp->IsMoviePlaying() == 0 &&
+                if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0 &&
                     g_nReInitializing == 0)
                 {
                     g_bSwappingBuffers = TRUE;
@@ -2193,7 +2193,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
                     ReleaseDC(g_hRenderWnd, hDC);
                     g_bSwappingBuffers = FALSE;
                 }
-                g_pAppManager->m_pClientExoApp
+                g_pAppManager->GetClientExoApp()
                     ->EnableMouseAtEndOfLoadModuleMovie();
                 if (g_bNiceClient)
                     Sleep(0);
@@ -2223,12 +2223,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
     }
 
     g_pAppManager->DestroyServer();
-    g_pAppManager->m_pClientExoApp->Uninitialize();
-    g_pAppManager->m_pClientExoApp->StopServices();
+    g_pAppManager->GetClientExoApp()->Uninitialize();
+    g_pAppManager->GetClientExoApp()->StopServices();
 
-    if ((int)g_nMouseTrails >= 1)
+    if (g_nMouseTrails >= 1)
         SystemParametersInfoA(SPI_SETMOUSETRAILS, g_nMouseTrails, NULL, 0);
-    if ((int)g_nScreenSaverEnabled >= 1)
+    if (g_nScreenSaverEnabled >= 1)
         SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, g_nScreenSaverEnabled,
                               NULL, 0);
 
@@ -2248,7 +2248,7 @@ void RestoreResolutionFromMovie()  // PC 0x00403E30 GOG 0x00403E30
 {
     unsigned long nFlags;
     CClientExoAppInternal* pInternal =
-        g_pAppManager->m_pClientExoApp->m_pcExoAppInternal;
+        g_pAppManager->GetClientExoApp()->m_pcExoAppInternal;
 
     if (pInternal != NULL && pInternal->m_bEvilEndingHackInProgress)
     {
@@ -2293,7 +2293,7 @@ void RestoreResolutionFromMovie()  // PC 0x00403E30 GOG 0x00403E30
             return;
         }
         AurSetAntiAliasingMode(
-            g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nAntiAlias);
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nAntiAlias);
         ReInitAurora(g_nLastResolutionWidth, g_nLastResolutionHeight,
                      g_nLastResolutionBitsPerPixel, g_bMovieResolutionChanged, FALSE);
     }
@@ -2304,22 +2304,22 @@ void RestoreResolutionFromMovie()  // PC 0x00403E30 GOG 0x00403E30
 
 BOOL HandleWMCharMessage(unsigned short nChar)  // Xbox 0x000123C0
 {
-    if (g_pAppManager->m_pClientExoApp->GetCaptureEvents() != 0 &&
-        g_pAppManager->m_pClientExoApp->GetCaptureEventFile() != NULL)
+    if (g_pAppManager->GetClientExoApp()->GetCaptureEvents() != 0 &&
+        g_pAppManager->GetClientExoApp()->GetCaptureEventFile() != NULL)
     {
         CExoString sEvent;
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
 
         sEvent.Format("%d %c %d\n",
                       (unsigned int)(pClientExoApp->GetWorldTimer()->GetSnapshotTime() /
                                      1000),
                       'C', nChar);
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         pClientExoApp->GetCaptureEventFile()->Write(sEvent);
     }
 
     unsigned short nCheatChar;
-    switch (g_pAppManager->m_pClientExoApp->GetClientLanguage())
+    switch (g_pAppManager->GetClientExoApp()->GetClientLanguage())
     {
     case 2:
         nCheatChar = 176;
@@ -2345,7 +2345,7 @@ BOOL HandleWMCharMessage(unsigned short nChar)  // Xbox 0x000123C0
             g_bConsoleKeyboardCaptured =
                 (g_pExoInput->GetKeyboardMode() == 0);
             g_pExoInput->KeyboardModeOn();
-            g_pAppManager->m_pClientExoApp->TurnOffKeyboardModal();
+            g_pAppManager->GetClientExoApp()->TurnOffKeyboardModal();
             g_cConsole.m_bActive = TRUE;
         }
         return TRUE;
@@ -2789,8 +2789,8 @@ int main()  // Xbox 0x00012560
             0);
         g_pAppManager->GetClientExoApp()->GetInGameGui()->SetStatusSummary(
             cParams.m_cStatusSummary);
-        g_pExoInput->SetAutoCalInfo(cParams.m_nAutoCalInfo);
-        g_pExoInput->SetPortBinding(cParams.m_nPortBinding);
+        g_pExoInput->SetAutoCalInfo(cParams.GetAutoCalInfo());
+        g_pExoInput->SetPortBinding(cParams.GetPortBinding());
 
         switch (cParams.m_nModuleTrans)
         {
@@ -3002,11 +3002,11 @@ int main()  // Xbox 0x00012560
 
 void HandleLoadError(unsigned long nError)  // Xbox 0x00011C30
 {
-    CSWGuiMessageBox* pBox = g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+    CSWGuiMessageBox* pBox = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
     pBox->ShowLoadError(nError);
-    g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(pBox, 1, 1);
+    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pBox, 1, 1);
     g_pExoInput->SetActive(TRUE);
-    g_pAppManager->m_pClientExoApp->EnableInput();
-    g_pAppManager->m_pClientExoApp->SetInputClass(2);
+    g_pAppManager->GetClientExoApp()->EnableInput();
+    g_pAppManager->GetClientExoApp()->SetInputClass(2);
 }
 #endif

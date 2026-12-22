@@ -145,7 +145,7 @@ void CSWCDoor::DoorSaber(OBJECT_ID oidDoor, CSWCCreature* pCreature)
     {
         pCreature->ClearAllActions();
     }
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     pMessage->SendPlayerToServerInput_DoorSaber(m_nId);
 }
 // PC 0x006DB730 GOG 0x006DB350 Xbox 0x0009D440
@@ -155,11 +155,11 @@ void CSWCDoor::ToggleDoorState(OBJECT_ID oidDoor, CSWCCreature* pCreature)
     {
         pCreature->ClearAllActions();
     }
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     if (m_nCurrentAnimation == DOOR_ANIMATION_CLOSED)
     {
         pMessage->SendPlayerToServerInput_ChangeDoorState(m_nId, 10021);
-        g_pAppManager->m_pClientExoApp->DelayNextEnemyAutoPause();
+        g_pAppManager->GetClientExoApp()->DelayNextEnemyAutoPause();
     }
     else if (m_nCurrentAnimation == DOOR_ANIMATION_OPEN1 ||
              m_nCurrentAnimation == DOOR_ANIMATION_OPEN2)
@@ -206,10 +206,10 @@ void CSWCDoor::MenuActionSecurity(OBJECT_ID oidDoor,
     {
         pCreature->ClearAllActions();
     }
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     pMessage->SendPlayerToServerInput_UnlockObject(m_nId, OBJECT_INVALID);
 #ifndef _XBOX
-    g_pAppManager->m_pClientExoApp->DelayNextEnemyAutoPause();
+    g_pAppManager->GetClientExoApp()->DelayNextEnemyAutoPause();
 #endif
 }
 // PC 0x006DB860 GOG 0x006DB520 Xbox 0x0009D580
@@ -218,8 +218,8 @@ void CSWCDoor::MenuActionBash(OBJECT_ID oidDoor, CSWCCreature* pCreature)
     if (pCreature != NULL)
     {
         OBJECT_ID oidTarget = m_nId;
-        OBJECT_ID oidCreature = pCreature->m_nId;
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        OBJECT_ID oidCreature = pCreature->GetId();
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
         if (pClientExoApp->ShowTutorialWindow(
                 CClientExoApp::TUTORIAL_BASH, oidCreature, oidTarget,
                                               1) == 0)
@@ -227,7 +227,7 @@ void CSWCDoor::MenuActionBash(OBJECT_ID oidDoor, CSWCCreature* pCreature)
             pCreature->ClearAllActions();
             pCreature->PerformAttack(m_nId);
 #ifndef _XBOX
-            g_pAppManager->m_pClientExoApp->DelayNextEnemyAutoPause();
+            g_pAppManager->GetClientExoApp()->DelayNextEnemyAutoPause();
 #endif
         }
     }
@@ -410,11 +410,11 @@ void CSWCDoor::MenuActionSetDoorMine(OBJECT_ID oidItem, CSWCCreature* pCreature)
         !pPlayer->GetArea()->GetPlayerCanSetMines())
     {
         CSWGuiMessageBox* pMessageBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(STRREF_CANNOT_SET_MINES);
         pMessageBox->SetCallback(NULL, NULL, NULL);
-        g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(
+        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
             pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
         return;
     }
@@ -439,7 +439,7 @@ void CSWCDoor::GetDoorInterfaceMines(CSWCCreature* pCreature,
     {
         return;
     }
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     int nAction = lstActions.num;
     int nLanguage = pClientExoApp->GetClientLanguage();
     CItemRepository* pRepository = pServerCreature->GetItemRepository(TRUE);
@@ -600,9 +600,9 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 0x006
 #endif
 void CSWCDoor::UpdateAreaTransitionDisplay()  // PC 0x006DC590 GOG 0x006DC250 Xbox 0x0009E320
 {
-    CGuiInGame* pGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pGui = g_pAppManager->GetClientExoApp()->GetInGameGui();
     CSWCCreature* pPlayer =
-        g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+        g_pAppManager->GetClientExoApp()->GetPlayerCreature();
 
     if (pGui == NULL || pPlayer == NULL)
     {
@@ -775,9 +775,9 @@ void CSWCDoor::AIUpdate()
     unsigned long nDeltaDay;
     unsigned long nDeltaTime;
 
-    CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
     pClient->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
-    pClient = g_pAppManager->m_pClientExoApp;
+    pClient = g_pAppManager->GetClientExoApp();
     pClient->GetWorldTimer()->SubtractWorldTimes(
         nDay, nTime, m_nLastUpdateDay, m_nLastUpdateTime, &nDeltaDay,
         &nDeltaTime);
@@ -804,11 +804,11 @@ void CSWCDoor::AIUpdate()
     if (FadeObject())
     {
         CClientAIMaster* pAIMaster =
-            g_pAppManager->m_pClientExoApp->GetClientAIMaster();
+            g_pAppManager->GetClientExoApp()->GetClientAIMaster();
         pAIMaster->m_lstObjects.RemoveObject(this);
         CGameObject* pGameObject;
         OBJECT_ID nId = m_nId;
-        pClient = g_pAppManager->m_pClientExoApp;
+        pClient = g_pAppManager->GetClientExoApp();
         if (pClient->GetGameObjectArray()->Delete(nId, &pGameObject) ==
                 CGameObjectArray::SUCCESS &&
             pGameObject != NULL)
@@ -848,7 +848,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbox 0x0
                               CExoArrayList<CSWGuiInterfaceAction>& lstActions)
 {
     CSWSDoor* pServerDoor = GetServerDoor();
-    int nRestrictMode = m_pArea->GetServerArea()->m_nPlayerRestrictMode;
+    int nRestrictMode = m_pArea->GetServerArea()->GetPlayerRestrictMode();
     int nAction = lstActions.num;
     CExoString sAction;
     BOOL bSecurity = FALSE;

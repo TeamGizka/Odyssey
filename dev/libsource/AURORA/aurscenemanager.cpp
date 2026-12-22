@@ -358,7 +358,7 @@ void LightPartTriMesh(PartTriMesh* pPart, List<PartLight*> lstLights, Scene* pSc
     Vector vPosition;
     Quaternion qOrientation;
     Matrix mTransform;
-    MdlNodeTriMesh* pMesh = (MdlNodeTriMesh*)pPart->m_pVertexPrimitive->m_pNode;
+    MdlNodeTriMesh* pMesh = pPart->m_pVertexPrimitive->m_pNode;
     if (pMesh->m_nVertexCount == 0)
         return;
 
@@ -852,7 +852,7 @@ void SceneBSPGetObjectTextures(Part* pPart, List<CAurTexture*>& lstTextures)
         PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
         if (pTriMesh != 0)
         {
-            lstTextures.Add((CAurTexture*)pTriMesh->m_pMaterial->m_pTexture0.m_pObject);
+            lstTextures.Add(pTriMesh->m_pMaterial->m_pTexture0.m_pObject);
         }
         for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
         {
@@ -873,7 +873,7 @@ void SceneBSPGetTileTextures(Scene* pScene, const Vector& vPosition,
             PartTriMesh* pTriMesh = pTileData->m_lstParts[i]->AsPartTriMesh();
             if (pTriMesh != 0)
             {
-                lstTextures.Add((CAurTexture*)pTriMesh->m_pMaterial->m_pTexture0.m_pObject);
+                lstTextures.Add(pTriMesh->m_pMaterial->m_pTexture0.m_pObject);
             }
         }
         if (pTileData->m_pStaticObject != 0)
@@ -1124,9 +1124,9 @@ void DeleteNonGobParts(BSPNode* pNode, void* pData)
 
     for (int i = pNodeData->m_lstOthers.m_nCount; i != 0; )
     {
-        if (((Part*)pNodeData->m_lstOthers.m_pList[--i])->m_pAurObject == 0)
+        if ((pNodeData->m_lstOthers.m_pList[--i])->m_pAurObject == 0)
         {
-            Model* pModel = ((Part*)pNodeData->m_lstOthers.m_pList[i])->m_pMdlNode->m_pModel->AsModel();
+            Model* pModel = (pNodeData->m_lstOthers.m_pList[i])->m_pMdlNode->m_pModel->AsModel();
             if (pModel != 0)
             {
                 pModel->DelRef(pModel);

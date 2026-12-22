@@ -54,7 +54,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastEvent(int nCommand,
     CClientExoApp* pApp;
     CSWMiniGameObject* pObject;
 
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pObject = (CSWMiniGameObject*)pApp->GetMGOArray()->GetMiniGameObject(
         m_oidObject, 0);
 
@@ -83,9 +83,9 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetObjectByName(int nCommand,
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pObject =
-        (CSWMiniGameObject*)pApp->GetMGOArray()->GetMiniGameObjectByName(sName);
+        pApp->GetMGOArray()->GetMiniGameObjectByName(sName);
     if (pObject != NULL)
     {
         nObjectId = pObject->m_nObjectId;
@@ -129,7 +129,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_PlayAnimation(int nCommand,
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pObject = (CSWMiniGameObject*)pApp->GetMGOArray()->GetMiniGameObject(
         nObjectId, 0);
     if (pObject != NULL)
@@ -152,7 +152,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_PlayAnimation(int nCommand,
         }
         else
         {
-            pObject->PlayAnimation((char*)sAnimation.CStr(), 1.0f, nFlags);
+            pObject->PlayAnimation(sAnimation.CStr(), 1.0f, nFlags);
         }
     }
     return 0;
@@ -166,7 +166,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastBulletInfo(
     CSWTrackFollower* pFollower;
     int nValue;
 
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     nValue = -1;
     pObject = (CSWMiniGameObject*)pApp->GetMGOArray()->GetMiniGameObject(
         m_oidObject, 0);
@@ -183,14 +183,14 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastBulletInfo(
         case 595:
             if (pObject->AsFollower() != NULL)
             {
-                pFollower = (CSWTrackFollower*)pObject->AsFollower();
+                pFollower = pObject->AsFollower();
                 nValue = pFollower->m_lastBulletFired.m_nDamage;
             }
             break;
         case 596:
             if (pObject->AsFollower() != NULL)
             {
-                pFollower = (CSWTrackFollower*)pObject->AsFollower();
+                pFollower = pObject->AsFollower();
                 nValue = pFollower->m_lastBulletFired.m_nTargetType;
             }
             break;
@@ -207,7 +207,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastBulletShooter(
     CSWMiniGameObject* pShooter;
     OBJECT_ID nObjectId;
 
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     nObjectId = 0xFF;
     pObject = (CSWMiniGameObject*)pApp->GetMGOArray()->GetMiniGameObject(
         m_oidObject, 0);
@@ -238,7 +238,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_AdjustFollowerHitPoints(
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pFollower =
         (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(nObjectId, SWMG_OBJECT_FOLLOWER);
     if (pFollower != NULL)
@@ -262,7 +262,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_DefaultImplementations(
     CClientExoApp* pApp;
     CSWMiniGameObject* pObject;
 
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pObject = (CSWMiniGameObject*)pApp->GetMGOArray()->GetMiniGameObject(
         m_oidObject, 0);
     if (pObject == NULL)
@@ -277,19 +277,19 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_DefaultImplementations(
     case 592:
         if (pObject->AsFollower() != NULL)
         {
-            ((CSWTrackFollower*)pObject->AsFollower())->OnHitObstacle(TRUE);
+            (pObject->AsFollower())->OnHitObstacle(TRUE);
         }
         break;
     case 598:
         if (pObject->AsFollower() != NULL)
         {
-            ((CSWTrackFollower*)pObject->AsFollower())->OnDeath(TRUE);
+            (pObject->AsFollower())->OnDeath(TRUE);
         }
         break;
     case 605:
         if (pObject->AsFollower() != NULL)
         {
-            ((CSWTrackFollower*)pObject->AsFollower())->OnDamage(TRUE);
+            (pObject->AsFollower())->OnDamage(TRUE);
         }
         break;
     }
@@ -305,7 +305,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastObjectHit(int nCommand,
     CSWTrackFollower* pFollower;
     OBJECT_ID nObjectId;
 
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pObject = (CSWMiniGameObject*)pApp->GetMGOArray()->GetMiniGameObject(
         m_oidObject, 0);
     nObjectId = 0xFF;
@@ -321,7 +321,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastObjectHit(int nCommand,
             }
             break;
         case 594:
-            pFollower = (CSWTrackFollower*)pObject->AsFollower();
+            pFollower = pObject->AsFollower();
             if (pFollower != NULL)
             {
                 pHit = (CSWMiniGameObject*)pFollower->GetLastObstacleHit();
@@ -348,7 +348,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetObjectName(int nCommand,
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pObject = (CSWMiniGameObject*)pApp->GetMGOArray()->GetMiniGameObject(
         nObjectId, 0);
     if (pObject != NULL)
@@ -376,7 +376,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_IsSomething(int nCommand,
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pObject = (CSWMiniGameObject*)pApp->GetMGOArray()->GetMiniGameObject(
         nObjectId, 0);
     if (pObject != NULL)
@@ -409,7 +409,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_IsSomething(int nCommand,
         case 602:
             if (pObject->AsEnemy() != NULL)
             {
-                CSWMiniEnemy* pEnemy = (CSWMiniEnemy*)pObject->AsEnemy();
+                CSWMiniEnemy* pEnemy = pObject->AsEnemy();
                 if (pEnemy->m_bTrigger != 0)
                 {
                     bResult = TRUE;
@@ -428,7 +428,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastHPChange(int nCommand,
     CSWTrackFollower* pFollower;
     int nChange;
 
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     nChange = 0;
     pFollower = (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(
         m_oidObject, 4);
@@ -455,12 +455,12 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_RemoveAnimation(int nCommand,
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pObject = (CSWMiniGameObject*)pApp->GetMGOArray()->GetMiniGameObject(
         nObjectId, 0);
     if (pObject != NULL)
     {
-        pObject->PlayAnimation((char*)sAnimation.CStr(), 1.0f, 128);
+        pObject->PlayAnimation(sAnimation.CStr(), 1.0f, 128);
     }
     return 0;
 }
@@ -473,7 +473,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetCameraClipping(
     float fClip;
 
     fClip = 0.0f;
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pMiniGame = pApp->GetMiniGame();
     if (pMiniGame != NULL)
     {
@@ -498,7 +498,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetCameraClipping(
     float fNear;
     float fFar;
 
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pMiniGame = pApp->GetMiniGame();
     if (!g_pVirtualMachine->StackPopFloat(&fNear))
     {
@@ -522,7 +522,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetPlayer(int nCommand,
     OBJECT_ID oidPlayer;
     CSWMiniPlayer* pPlayer;
 
-    pMiniGame = g_pAppManager->m_pClientExoApp->GetMiniGame();
+    pMiniGame = g_pAppManager->GetClientExoApp()->GetMiniGame();
     oidPlayer = 0xFF;
     if (pMiniGame != NULL)
     {
@@ -544,7 +544,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetMiniGameObjects(
     OBJECT_ID nObjectId;
     int nEntry;
 
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pMiniGame = pApp->GetMiniGame();
     nObjectId = 0xFF;
     if (!g_pVirtualMachine->StackPopInteger(&nEntry))
@@ -559,7 +559,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetMiniGameObjects(
             pObject = (CSWMiniGameObject*)pMiniGame->GetEnemy(nEntry);
             break;
         case 615:
-            pObject = (CSWMiniGameObject*)pMiniGame->GetObstacle(nEntry);
+            pObject = pMiniGame->GetObstacle(nEntry);
             break;
         }
         if (pObject != NULL)
@@ -581,7 +581,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_StartInvulnerability(
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pFollower =
         (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(nObjectId, SWMG_OBJECT_FOLLOWER);
     if (pFollower != NULL)
@@ -604,7 +604,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerFloatInfo(
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pFollower =
         (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(nObjectId, SWMG_OBJECT_FOLLOWER);
     if (pFollower != NULL)
@@ -666,7 +666,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetFollowerIntInfo(
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pFollower =
         (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(nObjectId, SWMG_OBJECT_FOLLOWER);
     if (pFollower != NULL)
@@ -700,7 +700,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetFollowerFloatInfo(
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pFollower =
         (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(nObjectId, SWMG_OBJECT_FOLLOWER);
     if (pFollower != NULL)
@@ -736,7 +736,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankStringInfo(
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pFollower =
         (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(nObjectId, SWMG_OBJECT_FOLLOWER);
     if (pFollower != NULL)
@@ -783,7 +783,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankIntInfo(
         {
             return -2001;
         }
-        pApp = g_pAppManager->m_pClientExoApp;
+        pApp = g_pAppManager->GetClientExoApp();
         pFollower = (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(
             nObjectId, 4);
         if (pFollower != NULL)
@@ -830,7 +830,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankFloatInfo(
         {
             return -2001;
         }
-        pApp = g_pAppManager->m_pClientExoApp;
+        pApp = g_pAppManager->GetClientExoApp();
         pFollower = (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(
             nObjectId, 4);
         if (pFollower != NULL)
@@ -877,7 +877,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetTargettingGunBankFloatInfo(
         {
             return -2001;
         }
-        pApp = g_pAppManager->m_pClientExoApp;
+        pApp = g_pAppManager->GetClientExoApp();
         pFollower = (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(
             nObjectId, 4);
         if (pFollower != NULL)
@@ -928,7 +928,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetGunBankStringInfo(
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pFollower = (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(
         nObjectId, SWMG_OBJECT_FOLLOWER);
     if (pFollower != NULL)
@@ -976,7 +976,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetGunBankIntInfo(
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pFollower =
         (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(nObjectId, SWMG_OBJECT_FOLLOWER);
     if (pFollower != NULL)
@@ -1020,7 +1020,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetGunBankFloatInfo(
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pFollower =
         (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(nObjectId, SWMG_OBJECT_FOLLOWER);
     if (pFollower != NULL)
@@ -1067,7 +1067,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetTargettingGunBankFloatInfo(
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pFollower =
         (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(nObjectId, SWMG_OBJECT_FOLLOWER);
     if (pFollower == NULL)
@@ -1104,7 +1104,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastBulletHitPart(
     CClientExoApp* pApp;
     CSWMiniGameObject* pObject;
 
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pObject = (CSWMiniGameObject*)pApp->GetMGOArray()->GetMiniGameObject(
         m_oidObject, 0);
     if (pObject != NULL)
@@ -1125,7 +1125,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetPlayerFloatInfo(
     CSWMiniPlayer* pPlayer;
 
     fValue = 0.0f;
-    pPlayer = g_pAppManager->m_pClientExoApp->GetMiniGame()->m_pPlayer;
+    pPlayer = g_pAppManager->GetClientExoApp()->GetMiniGame()->m_pPlayer;
     if (pPlayer != NULL)
     {
         switch (nCommand)
@@ -1153,7 +1153,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetPlayerVectorInfo(
     Vector vValue;
     CSWMiniPlayer* pPlayer;
 
-    pPlayer = g_pAppManager->m_pClientExoApp->GetMiniGame()->m_pPlayer;
+    pPlayer = g_pAppManager->GetClientExoApp()->GetMiniGame()->m_pPlayer;
     if (pPlayer != NULL)
     {
         switch (nCommand)
@@ -1189,7 +1189,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetPlayerFloatInfo(
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pPlayer = pApp->GetMiniGame()->m_pPlayer;
     if (pPlayer != NULL)
     {
@@ -1222,7 +1222,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetPlayerVectorInfo(
     {
         return -2001;
     }
-    pPlayer = g_pAppManager->m_pClientExoApp->GetMiniGame()->m_pPlayer;
+    pPlayer = g_pAppManager->GetClientExoApp()->GetMiniGame()->m_pPlayer;
     if (pPlayer != NULL)
     {
         switch (nCommand)
@@ -1266,7 +1266,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetSoundProperty(int nCommand,
         {
             return -2001;
         }
-        pApp = g_pAppManager->m_pClientExoApp;
+        pApp = g_pAppManager->GetClientExoApp();
         pFollower = (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(
             nObjectId, 4);
         if (pFollower != NULL)
@@ -1309,7 +1309,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetSoundProperty(int nCommand,
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pFollower =
         (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(nObjectId, SWMG_OBJECT_FOLLOWER);
     if (pFollower != NULL)
@@ -1345,7 +1345,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetLateralAccelPerSec(
     }
     fValue = (nDexMod * 0.3f + 1.0f) * fValue;
     fAccel = fValue;
-    g_pAppManager->m_pClientExoApp->GetMiniGame()->m_fLateralAccel = fAccel;
+    g_pAppManager->GetClientExoApp()->GetMiniGame()->m_fLateralAccel = fAccel;
     return 0;
 }
 // PC 0x00619340 GOG 0x00619640 Xbox 0x00284AF0
@@ -1355,7 +1355,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLateralAccelPerSec(
     CClientExoApp* pApp;
     float fAccel;
 
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     fAccel = pApp->GetMiniGame()->m_fLateralAccel;
     return g_pVirtualMachine->StackPushFloat(fAccel) != 0 ? 0 : -2000;
 }
@@ -1450,7 +1450,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastEventModelName(
     CClientExoApp* pApp;
     CSWMiniGameObject* pObject;
 
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pObject = (CSWMiniGameObject*)pApp->GetMGOArray()->GetMiniGameObject(
         m_oidObject, 0);
 
@@ -1474,7 +1474,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetMiniGameCounts(
     CSWMiniGame* pMiniGame;
     int nCount;
 
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pMiniGame = pApp->GetMiniGame();
     nCount = 0;
     if (pMiniGame != NULL)
@@ -1505,7 +1505,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerIntInfo(
     {
         return -2001;
     }
-    pApp = g_pAppManager->m_pClientExoApp;
+    pApp = g_pAppManager->GetClientExoApp();
     pFollower =
         (CSWTrackFollower*)pApp->GetMGOArray()->GetMiniGameObject(nObjectId, SWMG_OBJECT_FOLLOWER);
     if (pFollower != NULL)

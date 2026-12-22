@@ -94,16 +94,16 @@ void CSWGuiInGameMap::SetMapNote(const CExoString& sNote)
 void CSWGuiInGameMap::ReturnToEbonHawk(CSWGuiControl* pControl)
 {
     CSWGuiMessageBox* pMessageBox =
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
     if (pMessageBox->m_bAccepted)
     {
-        if (g_pAppManager->m_pClientExoApp->DismissInGameGUI())
+        if (g_pAppManager->GetClientExoApp()->DismissInGameGUI())
         {
-            g_pAppManager->m_pClientExoApp->GetInGameGui()
+            g_pAppManager->GetClientExoApp()->GetInGameGui()
                 ->m_bTransitionScriptRunning = TRUE;
             CExoString sScript("k_sup_gohawk");
             g_pVirtualMachine->RunScript(&sScript, 0, 0);
-            g_pAppManager->m_pClientExoApp->GetInGameGui()
+            g_pAppManager->GetClientExoApp()->GetInGameGui()
                 ->m_bTransitionScriptRunning = FALSE;
         }
     }
@@ -125,10 +125,10 @@ void CSWGuiInGameMap::OnXButton(CSWGuiControl* pControl)
     if (m_bReturnButton)
     {
         pMessageBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(TRUE);
         CSWPartyTable* pPartyTable =
-            g_pAppManager->m_pServerExoApp->GetPartyTable();
+            g_pAppManager->GetServerExoApp()->GetPartyTable();
         pMessageBox->SetMessage(pPartyTable->m_nReturnTitleStrref);
         pMessageBox->SetCallback(
             this,
@@ -141,7 +141,7 @@ void CSWGuiInGameMap::OnXButton(CSWGuiControl* pControl)
             m_nMessageStrRef = STRREF_FUNCTION_UNAVAILABLE;
         }
         pMessageBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(m_nMessageStrRef);
         pMessageBox->SetCallback(NULL, 0, NULL);
@@ -170,7 +170,7 @@ void CSWGuiInGameGalaxyMap::OnPanelRemoved()
 void CSWGuiInGameGalaxyMap::Draw(float fElapsed)
 {
     int nSelected =
-        g_pAppManager->m_pServerExoApp->GetPartyTable()->m_nSelectedPlanet;
+        g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nSelectedPlanet;
     if (nSelected != -1)
     {
         m_aPlanetButtons[nSelected].SetActive(1);
@@ -187,10 +187,10 @@ void CSWGuiInGameMap::OnPanelAdded()
 #else
     float fScaleX = 1.0f;
     float fScaleY = 1.0f;
-    if (g_pAppManager->m_pClientExoApp->GetSWGuiManager() != NULL)
+    if (g_pAppManager->GetClientExoApp()->GetSWGuiManager() != NULL)
     {
-        fScaleX = (float)g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nWidth / (float)g_nGUIWidth;
-        fScaleY = (float)g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nHeight / (float)g_nGUIHeight;
+        fScaleX = (float)g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nWidth / (float)g_nGUIWidth;
+        fScaleY = (float)g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nHeight / (float)g_nGUIHeight;
     }
     m_imgMap.SetExtent(CSWGuiExtent(0, 0, (int)(fScaleX * CSWSAreaMap::MAP_PIXEL_WIDTH),
                                     (int)(fScaleY * CSWSAreaMap::MAP_PIXEL_HEIGHT)));
@@ -288,7 +288,7 @@ void CSWGuiInGameMap::OnPanelAdded()
         for (; m_bPartySelection && nIndex < pArea->m_aGameObjects.num; nIndex++)
         {
             CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()
-                ->GetCreatureByGameObjectID(pArea->m_aGameObjects.element[nIndex]);
+                ->GetCreatureByGameObjectID(pArea->m_aGameObjects[nIndex]);
             if (pCreature != NULL)
             {
                 for (i = 0; i < g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters(); i++)
@@ -338,7 +338,7 @@ void CSWGuiInGameMap::OnPanelAdded()
     }
 #endif
 #ifndef _XBOX
-    g_pAppManager->m_pClientExoApp->GetClientOptions();
+    g_pAppManager->GetClientExoApp()->GetClientOptions();
     CSWGuiPanel::OnPanelAdded();
 #endif
     g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
@@ -354,7 +354,7 @@ CExoString CSWGuiMapHider::InitializeMapNotes(int nMapMode)
     CSWSArea* pArea = g_pAppManager->m_pServerExoApp->GetModule()->GetArea();
     for (int i = 0; i < pArea->m_aGameObjects.num; i++)
     {
-        OBJECT_ID oidObject = pArea->m_aGameObjects.element[i];
+        OBJECT_ID oidObject = pArea->m_aGameObjects[i];
         CGameObject* pObject;
         if (pObjectArray->GetGameObject(oidObject, &pObject) ==
             CGameObjectArray::SUCCESS)
@@ -373,7 +373,7 @@ CExoString CSWGuiMapHider::InitializeMapNotes(int nMapMode)
                     if (bExplored)
                     {
                         m_pCurrentNote = m_lstMapNotes.m_pcExoLinkedListInternal->m_pHead;
-                        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                         pWaypoint->m_lsMapNote.GetString(
                             pClient->GetClientLanguage(),
                             &sMapNote, 0);
@@ -416,7 +416,7 @@ CExoString CSWGuiMapHider::GetNextMapNote()
     CGameObject* pObject = pServer->GetGameObject(oidNote);
     if (pObject != NULL && pObject->AsSWSWaypoint() != NULL)
     {
-        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
         CSWSWaypoint* pWaypoint = pObject->AsSWSWaypoint();
         pWaypoint->m_lsMapNote.GetString(
             pClient->GetClientLanguage(), &sNote, 0);
@@ -445,7 +445,7 @@ CExoString CSWGuiMapHider::GetNextMapNote()
                 if (bExplored || !g_bShowFogOfWar)
                 {
                     m_pCurrentNote = pPos;
-                    CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                    CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                     pWaypoint->m_lsMapNote.GetString(
                         pClient->GetClientLanguage(), &sNote, 0);
                     break;
@@ -494,15 +494,15 @@ void CSWGuiInGameMap::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_EXIT:
 #endif
 #ifdef _XBOX
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
 #else
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(FALSE))
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
 #endif
             {
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             }
             break;
@@ -534,7 +534,7 @@ CExoString CSWGuiMapHider::GetPrevMapNote()
     CGameObject* pObject = pServer->GetGameObject(oidNote);
     if (pObject != NULL && pObject->AsSWSWaypoint() != NULL)
     {
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
         CSWSWaypoint* pWaypoint = pObject->AsSWSWaypoint();
         pWaypoint->m_lsMapNote.GetString(pClientExoApp->GetClientLanguage(),
                                          &sNote, 0);
@@ -589,7 +589,7 @@ void CSWGuiInGameMap::OnMapNoteClicked(CSWGuiControl* pControl)  // PC 0x006ED90
         CGameObject* pObject = g_pAppManager->m_pServerExoApp->GetGameObject(oidNote);
         if (pObject != NULL && pObject->AsSWSWaypoint() != NULL)
         {
-            CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
             CSWSWaypoint* pWaypoint = pObject->AsSWSWaypoint();
             pWaypoint->m_lsMapNote.GetString(pClient->GetClientLanguage(), &sNote, 0);
         }
@@ -890,7 +890,7 @@ void CSWGuiMapHider::Draw(float fElapsed)
                                     CGuiInGame::COLOR_NEW_TEXT;
                                 m_aControls[nButton]->m_cHilite.m_cParams.m_vColor =
                                     CGuiInGame::COLOR_NEW_BONUS;
-                                m_aControls[nButton]->m_bFocusable = 0;
+                                m_aControls[nButton]->SetFocusable(0);
 #ifndef _XBOX
                                 m_aControls[nButton]->AddEvent(
                                     CSWGuiControl::EVENT_SELECT, m_pOwner,
@@ -1010,7 +1010,7 @@ CSWGuiInGameGalaxyMap::CSWGuiInGameGalaxyMap(CSWGuiManager* pManager)
         {
             InitControl(m_aPlanetButtons[i], sTag, 1);
 #ifndef _XBOX
-            m_aPlanetButtons[i].m_bFocusable = 0;
+            m_aPlanetButtons[i].SetFocusable(0);
             m_aPlanetButtons[i].AddEvent(
                 CSWGuiControl::EVENT_SELECT, this,
                 (CSWGuiHandler)&CSWGuiInGameGalaxyMap::OnPlanetClicked);
@@ -1138,7 +1138,7 @@ void CSWGuiInGameGalaxyMap::HandleInputEvent(int nEvent, int nState)
                 if (pPartyTable->m_nSelectedPlanet == m_nCurrentPlanet)
                 {
                     CSWGuiMessageBox* pMessageBox =
-                        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
                     pMessageBox->SetAllowCancel(FALSE);
                     pMessageBox->SetCallback(NULL, NULL, NULL);
                     pMessageBox->SetMessageColors(CGuiInGame::COLOR_UPGRADE_BORDER,
@@ -1151,14 +1151,14 @@ void CSWGuiInGameGalaxyMap::HandleInputEvent(int nEvent, int nState)
                 {
                     if (g_pVirtualMachine != NULL)
                     {
-                        g_pAppManager->m_pClientExoApp->GetInGameGui()
+                        g_pAppManager->GetClientExoApp()->GetInGameGui()
                             ->m_bTransitionScriptRunning = TRUE;
                         CExoString sScript("k_sup_galaxymap");
                         g_pVirtualMachine->RunScript(&sScript, OBJECT_INVALID, 0);
-                        g_pAppManager->m_pClientExoApp->GetInGameGui()
+                        g_pAppManager->GetClientExoApp()->GetInGameGui()
                             ->m_bTransitionScriptRunning = FALSE;
                     }
-                    g_pAppManager->m_pClientExoApp->GetInGameGui()->HideGalaxyMapGui();
+                    g_pAppManager->GetClientExoApp()->GetInGameGui()->HideGalaxyMapGui();
                 }
                 else
                 {
@@ -1169,7 +1169,7 @@ void CSWGuiInGameGalaxyMap::HandleInputEvent(int nEvent, int nState)
                                 pPartyTable->GetSelectedPlanet(), "LockedOutReason", &nReason))
                         {
                             CSWGuiMessageBox* pMessageBox =
-                                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
                             pMessageBox->SetAllowCancel(FALSE);
                             pMessageBox->SetCallback(NULL, NULL, NULL);
                             pMessageBox->SetMessageColors(CGuiInGame::COLOR_UPGRADE_BORDER,
@@ -1188,7 +1188,7 @@ void CSWGuiInGameGalaxyMap::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_EXIT:
 #endif
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->HideGalaxyMapGui();
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->HideGalaxyMapGui();
             break;
         case GUIEVENT_LEFT:
         case GUIEVENT_UP:
@@ -1311,10 +1311,10 @@ CSWGuiInGameMap::CSWGuiInGameMap(CSWGuiManager* pManager)
 
     float fScaleX = 1.0f;
     float fScaleY = 1.0f;
-    if (g_pAppManager->m_pClientExoApp->GetSWGuiManager() != NULL)
+    if (g_pAppManager->GetClientExoApp()->GetSWGuiManager() != NULL)
     {
-        fScaleX = (float)g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nWidth / (float)g_nGUIWidth;
-        fScaleY = (float)g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nHeight / (float)g_nGUIHeight;
+        fScaleX = (float)g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nWidth / (float)g_nGUIWidth;
+        fScaleY = (float)g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nHeight / (float)g_nGUIHeight;
     }
     m_imgMap.SetExtent(CSWGuiExtent(0, 0, (int)(fScaleX * CSWSAreaMap::MAP_PIXEL_WIDTH),
                                     (int)(fScaleY * CSWSAreaMap::MAP_PIXEL_HEIGHT)));
@@ -1322,7 +1322,7 @@ CSWGuiInGameMap::CSWGuiInGameMap(CSWGuiManager* pManager)
     pHider->SetExtent(CSWGuiExtent(0, 0, (int)(fScaleX * CSWSAreaMap::MAP_PIXEL_WIDTH),
                                    (int)(fScaleY * CSWSAreaMap::MAP_PIXEL_HEIGHT)));
     AddControl(pHider);
-    pHider->m_bVisible = 0;
+    pHider->SetVisible(0);
     m_bPartySelection = 1;
     m_nMessageStrRef = 0;
     m_bReturnButton = 1;

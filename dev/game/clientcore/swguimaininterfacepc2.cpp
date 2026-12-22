@@ -205,7 +205,7 @@ void CSWGuiMainInterfaceChar::SetDestination(int nPosition, int nCount, CSWGuiMa
 
 void CSWGuiMainInterface::StartRotation()  // Xbox 0x000D8ED0
 {
-    int nCount = g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters();
+    int nCount = g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters();
     m_bPersonalActionScrolled = FALSE;
     if (nCount > 1)
     {
@@ -849,7 +849,7 @@ void CSWGuiMainInterfaceStatus::Update(float fElapsed)
     }
     else if (fElapsed == 0.0f)
     {
-        if (g_pAppManager->m_pClientExoApp->GetInGameGui()->IsPauseGUIVisible())
+        if (g_pAppManager->GetClientExoApp()->GetInGameGui()->IsPauseGUIVisible())
         {
             m_bWasEnabled = m_cLabel.m_bVisible;
             m_bPaused = 1;
@@ -867,7 +867,7 @@ void CSWGuiMainInterfaceStatus::Update(float fElapsed)
         {
             if (m_nStatusEffect != 0)
             {
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(101,
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->UpdateStatus(101,
                                                                              0);
             }
 #ifdef _XBOX
@@ -1110,7 +1110,7 @@ void CSWGuiMainInterface::ShowActionIcon(int& nIcon, const CResRef& cIcon,
 
         CSWGuiLabel* pIcon = &m_aActionIcons[nIcon];
         nIcon++;
-        pIcon->m_bVisible = 1;
+        pIcon->SetVisible(1);
     }
 }
 // PC 0x006DE4C0 GOG 0x006DF8F0 Xbox 0x000D85A0
@@ -1252,7 +1252,7 @@ void CSWGuiMainInterface::InitializeMap()
 #ifndef _XBOX
 int CSWGuiMainInterface::StartRotation()  // PC 0x006DE880 GOG 0x006E03C0
 {
-    return (int)g_pAppManager->m_pClientExoApp->GetSWParty();
+    return (int)g_pAppManager->GetClientExoApp()->GetSWParty();
 }
 #endif
 void CSWGuiMainInterface::ShowFlashingStatus(unsigned char nEffect)  // PC 0x006DE890 GOG 0x006E03D0 Xbox 0x000D8F50
@@ -1281,7 +1281,7 @@ void CSWGuiMainInterface::ShowFlashingStatus(unsigned char nEffect)  // PC 0x006
 // PC 0x006DE910 GOG 0x006E04D0 Xbox 0x000D8FE0
 void CSWGuiMainInterface::OnCombatYButton()
 {
-    CSWParty* pParty = g_pAppManager->m_pClientExoApp->GetSWParty();
+    CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
     CSWCCreature* pPlayer = pParty->GetPlayerCharacter();
     CSWSCreature* pServerCreature = pPlayer->GetServerCreature();
 
@@ -1404,13 +1404,13 @@ void CSWGuiMainInterface::OnMenuButtonPressed(CSWGuiControl* pControl)  // PC 0x
             nMenu = 7;
         }
 
-        if (g_pAppManager->m_pClientExoApp->GetInGameGui()->ShowSWInGameGui(
+        if (g_pAppManager->GetClientExoApp()->GetInGameGui()->ShowSWInGameGui(
                 nMenu) != 0)
         {
 #ifdef _XBOX
-            g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
+            g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
 #else
-            g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, TRUE);
+            g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, TRUE);
 #endif
         }
     }
@@ -1446,15 +1446,15 @@ void CSWGuiMainInterface::OnPauseButtonPressed(CSWGuiControl* pControl)  // PC 0
     if (pControl->m_bSelected != 0)
     {
         BOOL bPausedByCombat =
-            g_pAppManager->m_pClientExoApp->GetPausedByCombat();
+            g_pAppManager->GetClientExoApp()->GetPausedByCombat();
 
-        g_pAppManager->m_pClientExoApp->SetPausedByCombat(bPausedByCombat == FALSE,
+        g_pAppManager->GetClientExoApp()->SetPausedByCombat(bPausedByCombat == FALSE,
                                                           4, FALSE);
-        if (g_pAppManager->m_pClientExoApp->GetAutoPaused() != 0)
+        if (g_pAppManager->GetClientExoApp()->GetAutoPaused() != 0)
         {
-            g_pAppManager->m_pClientExoApp->SetAutoPaused(FALSE, 0);
+            g_pAppManager->GetClientExoApp()->SetAutoPaused(FALSE, 0);
         }
-        g_pAppManager->m_pClientExoApp->ShowTutorialWindow(6, OBJECT_INVALID,
+        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(6, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
     }
 }
@@ -1465,7 +1465,7 @@ void CSWGuiMainInterface::OnSoloButtonPressed(CSWGuiControl* pControl)  // PC 0x
 {
     if (pControl->m_bSelected != 0)
     {
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->ShowSoloModeQuery(0);
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->ShowSoloModeQuery(0);
     }
 }
 #endif
@@ -1476,10 +1476,10 @@ void CSWGuiMainInterface::OnStealthButtonPressed(CSWGuiControl* pControl)  // PC
     if (pControl->m_bSelected != 0)
     {
         CSWCCreature* pPlayer =
-            g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+            g_pAppManager->GetClientExoApp()->GetPlayerCreature();
         if (pPlayer->IsStealthCapable())
         {
-            g_pAppManager->m_pClientExoApp->GetSWParty()
+            g_pAppManager->GetClientExoApp()->GetSWParty()
                 ->GetPlayerCharacter()
                 ->PartyMenuStealth(0, NULL);
         }
@@ -1509,7 +1509,7 @@ void CSWGuiMainInterface::ClearOneAction()  // PC 0x006DEE60 GOG 0x006E0C80
 {
     if (m_btnClearone.m_bVisible != 0)
     {
-        if (g_pAppManager->m_pClientExoApp->ShowTutorialWindow(
+        if (g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
                 32, OBJECT_INVALID, OBJECT_INVALID, 0) == 0)
         {
             OnCombatYButton();
@@ -1654,7 +1654,7 @@ void CSWGuiMainInterface::SetupPauseGuiExtent(CSWGuiExtent* pExtent)  // PC 0x00
 {
     pExtent->m_nTop = 11;
     CClientOptions* pOptions =
-        g_pAppManager->m_pClientExoApp->GetClientOptions();
+        g_pAppManager->GetClientExoApp()->GetClientOptions();
     BOOL bShowGUI;
     if (pOptions != NULL)
     {
@@ -1712,7 +1712,7 @@ void CSWGuiFloatyText::CreateEntry(OBJECT_ID oidObject,
 #endif
 
     Vector vPosition;
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     CSWCObject* pObject = pClientExoApp->GetGameObject(m_oidObject);
     if (pObject != NULL)
     {
@@ -1730,17 +1730,17 @@ void CSWGuiFloatyText::CreateEntry(OBJECT_ID oidObject,
             {
                 CAurObject* pModel = pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->GetModuleCamera();
+                g_pAppManager->GetClientExoApp()->GetModuleCamera();
 #endif
                 Vector vScreen =
-                    g_pAppManager->m_pClientExoApp->GetModuleCamera()
+                    g_pAppManager->GetClientExoApp()->GetModuleCamera()
                         ->MapToScreen(pModel->GetPosition(), true);
                 m_nScreenX =
-                    (short)(g_pAppManager->m_pClientExoApp->GetSWGuiManager()
+                    (short)(g_pAppManager->GetClientExoApp()->GetSWGuiManager()
                                 ->m_nWidth *
                             vScreen.m_fX);
                 m_nScreenY =
-                    (short)(g_pAppManager->m_pClientExoApp->GetSWGuiManager()
+                    (short)(g_pAppManager->GetClientExoApp()->GetSWGuiManager()
                                 ->m_nHeight *
                             vScreen.m_fY);
             }
@@ -1762,7 +1762,7 @@ int CSWGuiFloatyText::IncrementPosition()
 // PC 0x006DF5F0 GOG 0x006E1700
 void CSWGuiMainInterface::OnSwapWeaponsPressed(CSWGuiControl* pControl)
 {
-    CSWCCreature* pCreature = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+    CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
     if (pCreature != NULL)
     {
         pCreature->ActionMenuSwitchWeapons(0, NULL);
@@ -1865,7 +1865,7 @@ void CSWGuiTargetActionMenu::SetNameLabel(const CExoString& sName)  // PC 0x006D
     {
         g_pSWTlkTable->ParseStr(
             sText,
-            (CGameObject*)g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter(),
+            g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter(),
             0, 1);
     }
     m_cNameLabel.m_cText.m_cParams.SetText(sText);
@@ -2172,7 +2172,7 @@ void CSWGuiTargetActionMenu::SelectNextAction(int nMenu)  // PC 0x006E0570 GOG 0
 {
     if (nMenu >= 0 && nMenu < 3 && m_aActionLists[nMenu].num != 0)
     {
-        CSWParty* pParty = g_pAppManager->m_pClientExoApp->GetSWParty();
+        CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
         pParty->GetPlayerCharacter();
 
         CSWGuiInterfaceAction* pNext = NULL;
@@ -2205,7 +2205,7 @@ void CSWGuiTargetActionMenu::SelectNextAction(int nMenu)  // PC 0x006E0570 GOG 0
                 pNext = &m_aActionLists[nMenu].element[1];
             }
             m_aSelectedActions[m_nTargetType][nMenu] = pNext->m_nAction;
-            g_pAppManager->m_pClientExoApp->GetSWGuiManager()->PlayGuiSound(
+            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(
                 CSWGuiManager::SOUND_ACTION_CHANGE);
         }
     }
@@ -2217,7 +2217,7 @@ void CSWGuiTargetActionMenu::SelectPrevAction(int nMenu)  // PC 0x006E0640 GOG 0
 {
     if (nMenu >= 0 && nMenu < 3 && m_aActionLists[nMenu].num != 0)
     {
-        g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
+        g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
 
         CSWGuiInterfaceAction* pPrev = NULL;
         int nSelected = m_aSelectedActions[m_nTargetType][nMenu];
@@ -2251,7 +2251,7 @@ void CSWGuiTargetActionMenu::SelectPrevAction(int nMenu)  // PC 0x006E0640 GOG 0
                              .element[m_aActionLists[nMenu].num - 1];
             }
             m_aSelectedActions[m_nTargetType][nMenu] = pPrev->m_nAction;
-            g_pAppManager->m_pClientExoApp->GetSWGuiManager()->PlayGuiSound(7);
+            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(7);
         }
     }
 }
@@ -2858,7 +2858,7 @@ void CSWGuiMainInterface::UpdatePortraits()
             else if (pServer->GetStats()->CanLevelUp() && !m_bActionBarHidden)
             {
                 if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bAutoLevelUpNPCs &&
-                    pCreature->GetId() != g_pAppManager->GetClientExoApp()->GetPlayerCreature()->m_nId)
+                    pCreature->GetId() != g_pAppManager->GetClientExoApp()->GetPlayerCreature()->GetId())
 #else
             else if (pServer->GetStats()->CanLevelUp())
             {
@@ -2927,7 +2927,7 @@ void CSWGuiMainInterface::UpdatePortraits()
             }
             if (nMember == 0 && m_bSelectingUseItemTarget)
             {
-                if (pServer->IsDebilitated(FALSE) || ((CSWSObject*)pServer)->GetDead() ||
+                if (pServer->IsDebilitated(FALSE) || (pServer)->GetDead() ||
                     pServer->GetDeadTemp())
                 {
                     m_bSelectingUseItemTarget = FALSE;
@@ -3311,7 +3311,7 @@ void CSWGuiMainInterface::DoPersonalAction(int nMenu, int bFromHotKey)  // PC 0x
 
         if (m_aPersonalActionLists[nMenu].num != 0)
         {
-            CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClientApp = g_pAppManager->GetClientExoApp();
             CSWCCreature* pPlayer =
                 pClientApp->GetSWParty()->GetPlayerCharacter();
 
@@ -3411,12 +3411,12 @@ void CSWGuiMainInterface::OnTargetUpArrowPressed(CSWGuiControl* pControl)  // PC
     {
         ResetPartyMemberItemUse();
         int nIndex = pControl->m_nIndex;
-        if (g_pAppManager->m_pClientExoApp->GetClientOptions()
+        if (g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->m_bAutopauseActionMenu != 0)
         {
-            g_pAppManager->m_pClientExoApp->SetAutoPaused(TRUE, 7);
+            g_pAppManager->GetClientExoApp()->SetAutoPaused(TRUE, 7);
         }
-        g_pAppManager->m_pClientExoApp->ShowTutorialWindow(5, OBJECT_INVALID,
+        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(5, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         m_cTargetActionMenu.SelectPrevAction(nIndex - 6);
     }
@@ -3430,12 +3430,12 @@ void CSWGuiMainInterface::OnTargetDownArrowPressed(CSWGuiControl* pControl)  // 
     {
         ResetPartyMemberItemUse();
         int nIndex = pControl->m_nIndex;
-        if (g_pAppManager->m_pClientExoApp->GetClientOptions()
+        if (g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->m_bAutopauseActionMenu != 0)
         {
-            g_pAppManager->m_pClientExoApp->SetAutoPaused(TRUE, 7);
+            g_pAppManager->GetClientExoApp()->SetAutoPaused(TRUE, 7);
         }
-        g_pAppManager->m_pClientExoApp->ShowTutorialWindow(5, OBJECT_INVALID,
+        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(5, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         m_cTargetActionMenu.SelectNextAction(nIndex - 6);
     }
@@ -3451,13 +3451,13 @@ void CSWGuiMainInterface::OnCharacterClicked(CSWGuiControl* pControl)  // PC 0x0
         {
             int nMember = pControl->m_nIndex - 1;
             if (nMember == 2 &&
-                g_pAppManager->m_pClientExoApp->GetSWParty()->m_nCharacters != 3)
+                g_pAppManager->GetClientExoApp()->GetSWParty()->m_nCharacters != 3)
             {
                 nMember = 1;
             }
             m_nUseItemTargetMember = nMember;
             CSWCCreature* pLeader =
-                g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0);
+                g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
             if (pLeader != NULL)
             {
                 pLeader->PartyMenuUseItemSelect(
@@ -3471,7 +3471,7 @@ void CSWGuiMainInterface::OnCharacterClicked(CSWGuiControl* pControl)  // PC 0x0
 
         if (nButton == 0)
         {
-            CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
             CSWCCreature* pCreature = pClient->GetSWParty()->GetCharacter(0);
             if (pCreature != NULL)
             {
@@ -3494,19 +3494,19 @@ void CSWGuiMainInterface::OnCharacterClicked(CSWGuiControl* pControl)  // PC 0x0
         else if (nButton < CSWParty::MAX_MEMBERS)
         {
             int nIndex = pControl->m_nIndex - 1;
-            if (g_pAppManager->m_pClientExoApp->GetSWParty()->m_nCharacters <
+            if (g_pAppManager->GetClientExoApp()->GetSWParty()->m_nCharacters <
                 CSWParty::MAX_MEMBERS)
             {
                 nIndex = 1;
             }
 
             CSWCCreature* pCreature =
-                g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(
+                g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(
                     nIndex);
             if (pCreature != NULL && pCreature->GetServerCreature() != NULL &&
                 pCreature->GetServerCreature()->GetDeadTemp() == 0)
             {
-                g_pAppManager->m_pClientExoApp->ChangeCharacter(nIndex, TRUE);
+                g_pAppManager->GetClientExoApp()->ChangeCharacter(nIndex, TRUE);
             }
         }
     }
@@ -3609,7 +3609,7 @@ void CSWGuiMainInterface::SelectPrevPersonalAction(int nMenu)
     if (nMenu >= 0 && nMenu < 6 &&
         m_aPersonalActionLists[nMenu].num != 0)
     {
-        CSWParty* pParty = g_pAppManager->m_pClientExoApp->GetSWParty();
+        CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
         CSWCCreature* pPlayer = pParty->GetPlayerCharacter();
 
         CSWGuiInterfaceAction* pPrev = NULL;
@@ -3860,13 +3860,13 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // Xbox 0x000D98C0
     {
         bDisabled = FALSE;
     }
-    if (pCreature->m_nId != m_oidPlayerCharacter)
+    if (pCreature->GetId() != m_oidPlayerCharacter)
     {
         for (nMenu = 0; nMenu < NUM_TARGET_TYPES; nMenu++)
         {
             m_aSelectedMenu[nMenu] = 0;
         }
-        m_oidPlayerCharacter = pCreature->m_nId;
+        m_oidPlayerCharacter = pCreature->GetId();
     }
     if (pTarget != NULL)
     {
@@ -4062,9 +4062,9 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // PC 0x006E3530 GOG 0x006E
         {
             bDisabled = FALSE;
         }
-        if (pCreature->m_nId != m_oidPlayerCharacter)
+        if (pCreature->GetId() != m_oidPlayerCharacter)
         {
-            m_oidPlayerCharacter = pCreature->m_nId;
+            m_oidPlayerCharacter = pCreature->GetId();
             RevertActionBarStates();
         }
         if (pTarget != NULL)
@@ -4647,12 +4647,12 @@ void CSWGuiMainInterface::OnActionUpArrowPressed(CSWGuiControl* pControl)  // PC
         ResetPartyMemberItemUse();
         m_bPersonalActionScrolled = TRUE;
         int nIndex = pControl->m_nIndex;
-        if (g_pAppManager->m_pClientExoApp->GetClientOptions()
+        if (g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->m_bAutopauseActionMenu != 0)
         {
-            g_pAppManager->m_pClientExoApp->SetAutoPaused(TRUE, 7);
+            g_pAppManager->GetClientExoApp()->SetAutoPaused(TRUE, 7);
         }
-        g_pAppManager->m_pClientExoApp->ShowTutorialWindow(5, OBJECT_INVALID,
+        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(5, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         SelectPrevPersonalAction(nIndex);
     }
@@ -4668,12 +4668,12 @@ void CSWGuiMainInterface::OnActionDownArrowPressed(CSWGuiControl* pControl)  // 
         ResetPartyMemberItemUse();
         int nIndex = pControl->m_nIndex;
         m_bPersonalActionScrolled = TRUE;
-        if (g_pAppManager->m_pClientExoApp->GetClientOptions()
+        if (g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->m_bAutopauseActionMenu != 0)
         {
-            g_pAppManager->m_pClientExoApp->SetAutoPaused(TRUE, 7);
+            g_pAppManager->GetClientExoApp()->SetAutoPaused(TRUE, 7);
         }
-        g_pAppManager->m_pClientExoApp->ShowTutorialWindow(5, OBJECT_INVALID,
+        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(5, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         SelectNextPersonalAction(nIndex);
     }
@@ -5014,7 +5014,7 @@ void CSWGuiMainInterface::Draw(float fElapsed)
     {
         CSWSCreature* pServerCreature = pPlayer->GetServerCreature();
         if (pServerCreature != NULL &&
-            (pServerCreature->IsDebilitated(FALSE) || ((CSWSObject*)pServerCreature)->GetDead() ||
+            (pServerCreature->IsDebilitated(FALSE) || (pServerCreature)->GetDead() ||
              pServerCreature->GetDeadTemp()))
         {
             m_bSelectingUseItemTarget = FALSE;
@@ -5262,7 +5262,7 @@ void CSWGuiMainInterface::ParseTargetName(CExoString& sName)
     {
         g_pSWTlkTable->ParseStr(
             sName,
-            (CGameObject*)g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter(),
+            g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter(),
             0, 1);
     }
 }
@@ -5559,7 +5559,7 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent, int bKeepSelection)
 {
     if (m_aSelectedMenu[m_nTargetType] != 0xff)
     {
-        CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientApp = g_pAppManager->GetClientExoApp();
         CSWCCreature* pPlayer =
             pClientApp->GetSWParty()->GetPlayerCharacter();
         if (m_nTargetType == 0xff)
@@ -5724,7 +5724,7 @@ void CSWGuiMainInterface::OnNonCombatXButton()
     if (m_nTargetType == 4)
     {
         CSWCCreature* pPlayer =
-            g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
+            g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
         pPlayer->SetCombatMode(1);
         m_pManager->PlayGuiSound(8);
         OnCombatXButton(41, 0);
@@ -5819,7 +5819,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00
 {
     if (nState != 0)
     {
-        CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientApp = g_pAppManager->GetClientExoApp();
         CSWCCreature* pPlayer =
             pClientApp->GetSWParty()->GetPlayerCharacter();
         CSWSCreature* pServerCreature =

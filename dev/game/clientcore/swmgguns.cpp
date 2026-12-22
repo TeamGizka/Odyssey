@@ -379,7 +379,7 @@ int CSWMGGunBank::ClearGuns()
     {
         CAurObject* pGun = m_lstGuns.element[i];
         pGun->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
-        delete m_lstGuns.element[i];
+        delete m_lstGuns[i];
     }
     m_lstGuns.SetSize(0);
     return nGuns;

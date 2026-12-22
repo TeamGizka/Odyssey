@@ -25,7 +25,7 @@ CSWSStore::CSWSStore(OBJECT_ID oidStore)
     m_nBonusMarkDown = 0;
     m_nBonusMarkUp = 0;
     m_nBuySellFlag = 3;
-    g_pAppManager->m_pServerExoApp->GetServerAIMaster()->AddObject(this, 0);
+    g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(this, 0);
 }
 // PC 0x004015A0 GOG 0x004015A0 Xbox 0x001A2B40
 void CSWSStore::AIUpdate()
@@ -78,7 +78,7 @@ BOOL CSWSStore::GetItemInInventory(OBJECT_ID oidItem)
     CServerExoApp* pServerExoApp;
     CSWSItem* pItem;
 
-    pServerExoApp = g_pAppManager->m_pServerExoApp;
+    pServerExoApp = g_pAppManager->GetServerExoApp();
     pItem = pServerExoApp->GetItemByGameObjectID(oidItem);
 
     return pItem != NULL &&
@@ -126,7 +126,7 @@ BOOL CSWSStore::SaveStore(CResGFF* pRes, CResStruct* pStruct)
             CSWSItem* pItem = pRepository->ItemListGetItem(nIndex);
             CResStruct cItemStruct;
             pRes->AddListElement(&cItemStruct, &cItemList, nIndex);
-            pRes->WriteFieldDWORD(&cItemStruct, pItem->m_nId, "ObjectId");
+            pRes->WriteFieldDWORD(&cItemStruct, pItem->GetId(), "ObjectId");
             pRes->WriteFieldBYTE(&cItemStruct, pItem->m_bInfinite != 0,
                                  "Infinite");
             pItem->SaveItem(pRes, &cItemStruct);
@@ -200,7 +200,7 @@ BOOL CSWSStore::SellItem(CSWSItem* pItem, CSWSCreature* pCreature)
 {
     if (NWSSTORE_DEBUG)
     {
-        EXOLOG("CSWSStore::SellItem() item in repository %d\n", m_pItemRepository->m_lstItems.Contains(pItem->m_nId));
+        EXOLOG("CSWSStore::SellItem() item in repository %d\n", m_pItemRepository->m_lstItems.Contains(pItem->GetId()));
     }
     if (pItem->m_bInfinite)
     {
@@ -336,7 +336,7 @@ BOOL CSWSStore::AcquireItem(CSWSItem* pItem, BOOL bAppend)
 
     pItem->SetIdentified(TRUE);
     OBJECT_ID oidPossessor = pItem->m_oidPossessor;
-    CGameObject* pPossessor = g_pAppManager->m_pServerExoApp->GetGameObject(
+    CGameObject* pPossessor = g_pAppManager->GetServerExoApp()->GetGameObject(
         oidPossessor);
     if (pPossessor != NULL)
     {
@@ -382,7 +382,7 @@ BOOL CSWSStore::AddItemToInventory(CSWSItem** ppItem, BOOL bAppend)
 {
     if (NWSSTORE_DEBUG)
     {
-        m_pItemRepository->m_lstItems.Add((*ppItem)->m_nId);
+        m_pItemRepository->m_lstItems.Add((*ppItem)->GetId());
     }
     if (bAppend)
     {
@@ -406,7 +406,7 @@ BOOL CSWSStore::AddItemToInventory(CSWSItem** ppItem, BOOL bAppend)
             pItem = m_pItemRepository->ItemListGetItem(nIndex);
             if (pItem != NULL)
             {
-                if (pItem->m_nId == (*ppItem)->m_nId)
+                if (pItem->GetId() == (*ppItem)->GetId())
                     break;
                 if (pItem->GetCost() > nCost)
                 {

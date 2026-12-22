@@ -246,8 +246,8 @@ void CSWGuiInGameJournal::OnControlExited(CSWGuiControl* pControl)
 // PC 0x0069B650 GOG 0x0069B400 Xbox 0x000EF410
 CSWJournalEntry* CSWGuiInGameJournal::GetQuestEntryAt(int nIndex)
 {
-    CSWCJournal* pJournal = g_pAppManager->m_pClientExoApp->GetQuestJournal();
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone)
+    CSWCJournal* pJournal = g_pAppManager->GetClientExoApp()->GetQuestJournal();
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bJournalDone)
     {
         if (nIndex < pJournal->GetNumDoneEntries())
         {
@@ -285,9 +285,9 @@ void CSWGuiInGameJournal::UpdateFilterLabelHighlights()
 void CSWGuiInGameJournal::OnFilterPressed(CSWGuiControl* pControl)
 {
     g_nJournalSortType = pControl->m_nIndex;
-    CSWCJournal* pJournal = g_pAppManager->m_pClientExoApp->GetQuestJournal();
+    CSWCJournal* pJournal = g_pAppManager->GetClientExoApp()->GetQuestJournal();
     void (CSWCJournal::*pfnSetSortBy)(int);
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone)
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bJournalDone)
     {
         pfnSetSortBy = &CSWCJournal::SetDoneSortBy;
     }
@@ -328,7 +328,7 @@ void CSWGuiInGameJournal::OnControlEntered(CSWGuiControl* pControl)
         {
             m_aNewQuests.AddUnique(nIndex);
             CExoString sText;
-            int nLanguage = g_pAppManager->m_pClientExoApp->GetClientLanguage();
+            int nLanguage = g_pAppManager->GetClientExoApp()->GetClientLanguage();
             pEntry->m_lsText.GetString(nLanguage, &sText, 0);
             if (pEntry->m_nQuestRow != -1)
             {
@@ -347,7 +347,7 @@ void CSWGuiInGameJournal::OnControlEntered(CSWGuiControl* pControl)
             {
                 g_pSWTlkTable->ParseStr(
                     sText,
-                    (CGameObject*)g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter(),
+                    g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter(),
                     0, 1);
             }
             m_lblDescription.m_cText.m_cParams.SetText(sText);
@@ -374,9 +374,9 @@ void CSWGuiInGameJournal::OnControlEntered(CSWGuiControl* pControl)
 // PC 0x0069C320 GOG 0x0069C0D0 Xbox 0x000F00A0
 void CSWGuiInGameJournal::PopulateItemListBox()
 {
-    CSWCJournal* pJournal = g_pAppManager->m_pClientExoApp->GetQuestJournal();
+    CSWCJournal* pJournal = g_pAppManager->GetClientExoApp()->GetQuestJournal();
     CExoString sText;
-    int nLanguage = g_pAppManager->m_pClientExoApp->GetClientLanguage();
+    int nLanguage = g_pAppManager->GetClientExoApp()->GetClientLanguage();
     CExoArrayList<CSWGuiControl*> aControls;
     CSWGuiListBox* pItems = &m_lbxItems;
     CSWGuiButton* pProto = (CSWGuiButton*)pItems->m_pProtoItem;
@@ -431,7 +431,7 @@ void CSWGuiInGameJournal::PopulateItemListBox()
         OnControlEntered(NULL);
     }
     void (CSWCJournal::*pfnClearHasChanged)();
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone)
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bJournalDone)
     {
         pfnClearHasChanged = &CSWCJournal::ClearDoneHasChanged;
     }
@@ -457,10 +457,10 @@ void CSWGuiInGameJournal::MarkNewQuestsObserved()
 // PC 0x0069C6D0 GOG 0x0069C480 Xbox 0x000F03C0
 void CSWGuiInGameJournal::Draw(float fElapsed)
 {
-    CSWCJournal* pJournal = g_pAppManager->m_pClientExoApp->GetQuestJournal();
-    if ((!g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone &&
+    CSWCJournal* pJournal = g_pAppManager->GetClientExoApp()->GetQuestJournal();
+    if ((!g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bJournalDone &&
          pJournal->m_lstActive.m_bHasChanged) ||
-        (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone &&
+        (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bJournalDone &&
          pJournal->m_lstDone.m_bHasChanged))
     {
         PopulateItemListBox();
@@ -485,7 +485,7 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
         case 42:
         {
             MarkNewQuestsObserved();
-            BOOL bDone = g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone;
+            BOOL bDone = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bJournalDone;
             int nSortBy;
             if (bDone)
             {
@@ -502,7 +502,7 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
             }
             else if (nSortBy >= 4)
             {
-                CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
+                CClientExoApp* pClientApp = g_pAppManager->GetClientExoApp();
                 nSortBy = 0;
                 bDone = !bDone;
                 pClientApp->GetInGameGui()->SetJournalDone(bDone);
@@ -643,7 +643,7 @@ void CSWGuiInGameJournal::OnPanelAdded()
 #else
 void CSWGuiInGameJournal::OnPanelAdded()
 {
-    CSWCJournal* pJournal = g_pAppManager->m_pClientExoApp->GetQuestJournal();
+    CSWCJournal* pJournal = g_pAppManager->GetClientExoApp()->GetQuestJournal();
     int nSortType = g_nJournalSortType;
     if (g_bOverrideJournalSortType)
     {
@@ -651,7 +651,7 @@ void CSWGuiInGameJournal::OnPanelAdded()
         g_bOverrideJournalSortType = FALSE;
     }
     void (CSWCJournal::*pfnSetSortBy)(int);
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone)
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bJournalDone)
     {
         pfnSetSortBy = &CSWCJournal::SetDoneSortBy;
     }

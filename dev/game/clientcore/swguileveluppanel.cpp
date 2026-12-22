@@ -179,7 +179,7 @@ void CSWGuiLevelUpPanel::ShowGrantedPowers(CSWGuiControl* pControl)
     if (lPowers.num > 0)
     {
         CSWGuiSkillInfoBox* pInfoBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pSkillInfoBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pSkillInfoBox;
         pInfoBox->SetSkillList(lPowers, CSWGuiInGameSkillEntry::ABILITY_POWER);
         pInfoBox->SetMessage(111635);
         m_pManager->AddPanel(pInfoBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
@@ -527,7 +527,7 @@ void CSWGuiLevelUpPanel::OnPanelAdded()
     {
         m_btnBack.SetEnabled(0);
         m_btnBack.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
-        m_btnCancel.m_bVisible = 0;
+        m_btnCancel.SetVisible(0);
     }
     CSWGuiPanel::OnPanelAdded();
 #endif
@@ -536,7 +536,7 @@ void CSWGuiLevelUpPanel::OnPanelAdded()
         CExoArrayList<unsigned long> lFeats;
         m_pCreature->GetStats()->AddGrantedFeats(&lFeats);
         CSWGuiSkillInfoBox* pInfoBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pSkillInfoBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pSkillInfoBox;
         pInfoBox->SetSkillList(lFeats, CSWGuiInGameSkillEntry::ABILITY_FEAT);
         pInfoBox->SetMessage(42258);
         if (m_bShowGrantedPowers)
@@ -551,7 +551,7 @@ void CSWGuiLevelUpPanel::OnPanelAdded()
         CExoArrayList<unsigned long> lPowers;
         m_pCreature->GetStats()->AddGrantedPowers(&lPowers);
         CSWGuiSkillInfoBox* pInfoBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pSkillInfoBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pSkillInfoBox;
         pInfoBox->SetSkillList(lPowers, CSWGuiInGameSkillEntry::ABILITY_POWER);
         pInfoBox->SetMessage(111635);
         m_pManager->AddPanel(pInfoBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);

@@ -125,7 +125,7 @@ void CSWGuiInGamePause::OnPanelAdded()  // PC 0x00720970 GOG 0x00720680
     }
     else
     {
-        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
         pClient->GetInGameGui()->SetupPauseGuiExtent(&m_cExtent);
     }
     CSWGuiPanel::OnPanelAdded();
@@ -136,12 +136,12 @@ void CSWGuiInGamePause::OnUnpauseButtonPressed(CSWGuiControl* pControl)  // PC 0
     if (pControl->m_bSelected != 0)
     {
         BOOL bPausedByCombat =
-            g_pAppManager->m_pClientExoApp->GetPausedByCombat();
-        g_pAppManager->m_pClientExoApp->SetPausedByCombat(bPausedByCombat == FALSE,
+            g_pAppManager->GetClientExoApp()->GetPausedByCombat();
+        g_pAppManager->GetClientExoApp()->SetPausedByCombat(bPausedByCombat == FALSE,
                                                           4, FALSE);
-        if (g_pAppManager->m_pClientExoApp->GetAutoPaused() != 0)
+        if (g_pAppManager->GetClientExoApp()->GetAutoPaused() != 0)
         {
-            g_pAppManager->m_pClientExoApp->SetAutoPaused(FALSE, 0);
+            g_pAppManager->GetClientExoApp()->SetAutoPaused(FALSE, 0);
         }
     }
 }
@@ -240,14 +240,14 @@ void CSWGuiInGamePause::OnPanelAdded()  // Xbox 0x00107620
 
 void CSWGuiInGamePause::Draw(float fElapsed)  // Xbox 0x001075A0
 {
-    if (g_pAppManager->m_pClientExoApp->GetCombatMode())
+    if (g_pAppManager->GetClientExoApp()->GetCombatMode())
     {
-        m_cExtent.m_nTop += g_pAppManager->m_pClientExoApp->GetInGameGui()->GetInterfaceOffset();
+        m_cExtent.m_nTop += g_pAppManager->GetClientExoApp()->GetInGameGui()->GetInterfaceOffset();
     }
     CSWGuiPanel::Draw(fElapsed);
-    if (g_pAppManager->m_pClientExoApp->GetCombatMode())
+    if (g_pAppManager->GetClientExoApp()->GetCombatMode())
     {
-        m_cExtent.m_nTop -= g_pAppManager->m_pClientExoApp->GetInGameGui()->GetInterfaceOffset();
+        m_cExtent.m_nTop -= g_pAppManager->GetClientExoApp()->GetInGameGui()->GetInterfaceOffset();
     }
 }
 #endif

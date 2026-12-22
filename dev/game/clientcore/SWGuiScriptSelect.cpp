@@ -61,8 +61,8 @@ CSWGuiScriptSelect::CSWGuiScriptSelect(CSWGuiManager* pManager)
         pScripts->GetINTEntry(i, "AISTATE", &nAIState);
         aControls[i] = CreateOption(
             nNameStrRef, (PFNGUIEVENT)&CSWGuiScriptSelect::OnEnter, pProto);
-        m_aScripts.element[i].m_nDescriptionStrRef = nDescriptionStrRef;
-        m_aScripts.element[i].m_nAIState = nAIState;
+        m_aScripts[i].m_nDescriptionStrRef = nDescriptionStrRef;
+        m_aScripts[i].m_nAIState = nAIState;
     }
     delete pScripts;
     m_lbxScripts.AddControls(aControls, 1, 0, 0);

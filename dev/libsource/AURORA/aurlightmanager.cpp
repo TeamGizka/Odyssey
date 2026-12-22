@@ -225,7 +225,7 @@ void LightManager::EnableHeadLight()
 {
     if (AURLIGHTMANAGER_DEBUG)
     {
-        LightManager::DebugPrintLightInfo(MAX_ENABLED_LIGHTS, CurrentCamera->m_vPosition);
+        LightManager::DebugPrintLightInfo(MAX_ENABLED_LIGHTS, CurrentCamera->GetPosition());
     }
     GLRender_SetLightProperties(0, LIGHT_AMBIENT, Homogenize(headlightambient, 1.0f));
     GLRender_SetLightProperties(0, LIGHT_DIFFUSE, Homogenize(headlightdiffuse, 1.0f));
@@ -237,7 +237,7 @@ void LightManager::EnableLights()
 {
     if (AURLIGHTMANAGER_DEBUG)
     {
-        LightManager::DebugPrintLightInfo(MAX_ENABLED_LIGHTS, CurrentCamera->m_vPosition);
+        LightManager::DebugPrintLightInfo(MAX_ENABLED_LIGHTS, CurrentCamera->GetPosition());
     }
     if (enablegetnearestlights == 0)
     {

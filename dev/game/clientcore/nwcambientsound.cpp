@@ -41,7 +41,7 @@ void CSWCAmbientSound::StartSounds()
 {
     m_bSoundsStarted = TRUE;
     m_bSoundEnabled =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nAmbientSoundOptions &
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nAmbientSoundOptions &
         CClientOptions::AMBIENT_SOUND_OPTION_MASK;
 
     if (m_bStarted)
@@ -156,7 +156,7 @@ void CSWCAmbientSound::UpdateTimeOfDay()
     m_pMusicSource->GetFilePlaying().CopyToString(sMusicFile);
     m_pAmbientSource->GetFilePlaying().CopyToString(sAmbientFile);
 
-    switch (g_pAppManager->m_pClientExoApp->GetModule()->m_nTimeOfDayState)
+    switch (g_pAppManager->GetClientExoApp()->GetModule()->m_nTimeOfDayState)
     {
     case CSWCModule::TIME_DEFAULT:
     case CSWCModule::TIME_DAY:
@@ -697,7 +697,7 @@ void CSWCAmbientSound::ResetLastUpdate()
 {
     CClientExoApp* pClientExoApp;
 
-    pClientExoApp = g_pAppManager->m_pClientExoApp;
+    pClientExoApp = g_pAppManager->GetClientExoApp();
     pClientExoApp->GetPauseTimer()->GetWorldTime(
         &m_nLastUpdateLow, &m_nLastUpdateHigh);
 }
@@ -791,9 +791,9 @@ int CSWCAmbientSound::GetTimeDiff()
     unsigned long nDifferenceDay;
     unsigned long nDifferenceTime;
 
-    pClientExoApp = g_pAppManager->m_pClientExoApp;
+    pClientExoApp = g_pAppManager->GetClientExoApp();
     pClientExoApp->GetPauseTimer()->GetWorldTime(&nCurrentDay, &nCurrentTime);
-    pClientExoApp = g_pAppManager->m_pClientExoApp;
+    pClientExoApp = g_pAppManager->GetClientExoApp();
     pClientExoApp->GetPauseTimer()->SubtractWorldTimes(
         nCurrentDay, nCurrentTime, m_nLastUpdateLow, m_nLastUpdateHigh,
         &nDifferenceDay, &nDifferenceTime);
@@ -956,12 +956,12 @@ void CSWCAmbientSound::StopAllMusic()
 #include "nwcarea.h"
 char* SetMusicVolume(char* szArgs)
 {
-    if (g_pAppManager->m_pClientExoApp != NULL &&
-        g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
-        g_pAppManager->m_pClientExoApp->GetModule()->GetArea() != NULL)
+    if (g_pAppManager->GetClientExoApp() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetModule()->GetArea() != NULL)
     {
         CSWCAmbientSound* pAmbientSound =
-            g_pAppManager->m_pClientExoApp->GetModule()->GetArea()->GetAmbientSound();
+            g_pAppManager->GetClientExoApp()->GetModule()->GetArea()->GetAmbientSound();
         if (pAmbientSound != NULL)
         {
             int nVolume = atoi(szArgs);

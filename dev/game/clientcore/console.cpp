@@ -858,7 +858,7 @@ char* fps(char* szArgs)
     static float fTotalFrameTime;
     static float fLow;
 
-    g_fFPS = 1000000.0f / (int)g_pAppManager->m_pClientExoApp->GetWorldTimer()->GetSnapshotTimeDifference();
+    g_fFPS = 1000000.0f / (int)g_pAppManager->GetClientExoApp()->GetWorldTimer()->GetSnapshotTimeDifference();
     float fFrameTime = 1.0f / g_fFPS;
     fWindow += fFrameTime;
     if (fWindow > 2.0f)
@@ -891,7 +891,7 @@ char* MacroRecord(char* szArgs)
     {
         szArgs = "inputmacro.default";
     }
-    if (!g_pAppManager->m_pClientExoApp->GetCaptureEvents())
+    if (!g_pAppManager->GetClientExoApp()->GetCaptureEvents())
     {
         g_pAppManager->GetClientExoApp()->SetCaptureEvents(szArgs);
         return "Macro is recording...";

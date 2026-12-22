@@ -424,7 +424,7 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones,  // Xbox 0x
     if (bBumpedOut)
     {
         GLRender::SetActiveTexture(0);
-        ((CAurTexture*)pPart->m_pMaterial->m_pTexture3.m_pObject)->Bind();
+        (pPart->m_pMaterial->m_pTexture3.m_pObject)->Bind();
         if (pPart->m_pMaterial->m_lstBlendSrc.m_nCount > 1)
             pPart->m_pMaterial->SetBlendingMode(1);
         RenderFlat(pPrimitive);
@@ -562,7 +562,7 @@ void MdlNodeSkin::InternalGenVertices()
             bool bFound = false;
             for (nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
             {
-                if (*(NodeVertex*)m_pPostProcess->m_lstVertices[nVertex] == *pVertex)
+                if (*m_pPostProcess->m_lstVertices[nVertex] == *pVertex)
                 {
                     delete pVertex;
                     m_lFaces[nFace].m_anVertexIndices[nCorner] = nVertex;
@@ -2308,7 +2308,7 @@ void PartSkin::DrawBumpedOutShell()  // PC 0x004AB160 GOG 0x004AB220
     }
 
     RenderSkinned(
-        (VertexPrimitiveSkinned*)m_pVertexPrimitive->AsVertexPrimitiveSkinned(),
+        m_pVertexPrimitive->AsVertexPrimitiveSkinned(),
         true);
 }
 #endif
@@ -2323,20 +2323,17 @@ void PartSkin::Draw(bool bRenderLast)
         {
             if (!bRenderLast)
             {
-                RenderSkinnedVP((VertexPrimitiveSkinned*)
-                    m_pVertexPrimitive->AsVertexPrimitiveSkinned());
+                RenderSkinnedVP(m_pVertexPrimitive->AsVertexPrimitiveSkinned());
             }
             else
             {
-                RenderSkinnedVPBlur((VertexPrimitiveSkinned*)
-                    m_pVertexPrimitive->AsVertexPrimitiveSkinned());
+                RenderSkinnedVPBlur(m_pVertexPrimitive->AsVertexPrimitiveSkinned());
             }
         }
         else
         {
             GLRender_DisableClientState(CLIENT_STATE_COLOR);
-            RenderSkinned((VertexPrimitiveSkinned*)
-                m_pVertexPrimitive->AsVertexPrimitiveSkinned(), false);
+            RenderSkinned(m_pVertexPrimitive->AsVertexPrimitiveSkinned(), false);
         }
 
         if (m_pAurObject != 0 && m_pAurObject->m_fBumpedOutShellHeight != 0.0f &&
@@ -2353,20 +2350,17 @@ void PartSkin::Draw(bool bRenderLast)
         {
             if (!bRenderLast)
             {
-                RenderSkinnedVP((VertexPrimitiveSkinned*)
-                    m_pVertexPrimitive->AsVertexPrimitiveSkinned());
+                RenderSkinnedVP(m_pVertexPrimitive->AsVertexPrimitiveSkinned());
             }
             else
             {
-                RenderSkinnedVPBlur((VertexPrimitiveSkinned*)
-                    m_pVertexPrimitive->AsVertexPrimitiveSkinned());
+                RenderSkinnedVPBlur(m_pVertexPrimitive->AsVertexPrimitiveSkinned());
             }
         }
         else
         {
             GLRender_DisableClientState(CLIENT_STATE_COLOR);
-            RenderSkinned((VertexPrimitiveSkinned*)
-                m_pVertexPrimitive->AsVertexPrimitiveSkinned(), false);
+            RenderSkinned(m_pVertexPrimitive->AsVertexPrimitiveSkinned(), false);
         }
 
         if (m_pAurObject != 0 && m_pAurObject->m_fBumpedOutShellHeight != 0.0f &&

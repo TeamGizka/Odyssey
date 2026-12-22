@@ -1006,7 +1006,7 @@ void CSWMessage::WriteCExoString(const CExoString& sValue, int nBits)
 // Dead code: not in the PC executable
 unsigned char CSWMessage::ReadBit(unsigned char nBit)
 {
-    unsigned char* pFragments = (unsigned char*)m_pnReadFragmentsBuffer;
+    unsigned char* pFragments = m_pnReadFragmentsBuffer;
 
     return (pFragments[m_nReadFragmentsIndex] & (1 << (7 - nBit))) >> (7 - nBit);
 }
@@ -1014,7 +1014,7 @@ unsigned char CSWMessage::ReadBit(unsigned char nBit)
 // Dead code: not in the PC executable
 __int64 CSWMessage::ReadBits(int nBits)
 {
-    unsigned char* pFragments = (unsigned char*)m_pnReadFragmentsBuffer;
+    unsigned char* pFragments = m_pnReadFragmentsBuffer;
     unsigned __int64 nValue = 0;
     unsigned char cBit;
     int i;

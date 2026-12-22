@@ -67,9 +67,9 @@ void CSWGuiSkillFlow::SetExtent(const CSWGuiExtent& cExtent)
     cFlowExtent.m_nWidth = FLOW_WIDTH;
 #else
     float fScale = 1.0f;
-    if (g_pAppManager->m_pClientExoApp->GetSWGuiManager() != NULL)
+    if (g_pAppManager->GetClientExoApp()->GetSWGuiManager() != NULL)
     {
-        fScale = (float)g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nWidth / (float)g_nGUIWidth;
+        fScale = (float)g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nWidth / (float)g_nGUIWidth;
     }
     cFlowExtent.m_nWidth = (int)(fScale * FLOW_WIDTH);
 #endif
@@ -219,7 +219,7 @@ void CSWGuiSkillFlowChart::BuildSortedPowerList(
             lstPowers.Add(nSpell);
         }
     }
-    CGuiInGame* pInGameGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pInGameGui = g_pAppManager->GetClientExoApp()->GetInGameGui();
     pInGameGui->m_aSortedPowers = lstPowers;
 }
 // PC 0x0073B970 GOG 0x0073B330 Xbox 0x001023B0
@@ -577,7 +577,7 @@ void CSWGuiSkillFlowChart::BuildSortedFeatList(
             }
         }
     }
-    CGuiInGame* pInGameGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pInGameGui = g_pAppManager->GetClientExoApp()->GetInGameGui();
     pInGameGui->m_aSortedFeats = cFeats;
 }
 // PC 0x0073C580 GOG 0x0073C2E0 Xbox 0x001033D0

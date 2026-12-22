@@ -181,7 +181,7 @@ void CSWCItem::SetEquippedBy(CSWCCreature* pCreature)
     CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
     if (pCreature != NULL)
     {
-        m_oidEquippedBy = pCreature->m_nId;
+        m_oidEquippedBy = pCreature->GetId();
         CSWSCreature* pServerCreature = pCreature->GetServerCreature();
         if (pServerCreature != NULL)
         {
@@ -221,7 +221,7 @@ CSWCCreature* CSWCItem::GetEquippedBy()
     {
         return NULL;
     }
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     return pClientExoApp->GetCreatureByGameObjectID(nEquippedBy);
 }
 // PC 0x006DB7A0 GOG 0x0069CD00 Xbox 0x0009D4B0
@@ -288,7 +288,7 @@ void CSWCItem::PlayDropSound()
     {
         unsigned char nSoundType =
             g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_nInvSoundType;
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
         cSound = pClientExoApp->GetItemDropSound(nSoundType);
     }
     g_pExoSound->PlayOneShotSound(cSound, CExoSound::SOUND_TYPE_GUI,
@@ -428,10 +428,10 @@ void CSWCItem::SpawnVisualEffect(const CExoString& sModel,
     if (m_pVisualEffect != NULL)
     {
         m_pVisualEffect->AttachToObject(
-            GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE), (char*)sHook.CStr(), 0);
+            GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE), sHook.CStr(), 0);
         m_pVisualEffect->PlayAnimation("impact", 1.0f, 1, 0.0f);
     }
-    g_pAppManager->m_pClientExoApp->GetClientAIMaster()->AddObject(this);
+    g_pAppManager->GetClientExoApp()->GetClientAIMaster()->AddObject(this);
 }
 
 inline void CSWCItem::ComputeZValue(Vector* pPosition, float fOffset,
@@ -568,7 +568,7 @@ void CSWCItem::SetPosition(const Vector& vPosition)
 void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
                          BOOL bSilent)
 {
-    CSWCArea* pModuleArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
+    CSWCArea* pModuleArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     CSWMiniGame* pMiniGame = pModuleArea->m_pMiniGame;
     if (pMiniGame != NULL)
     {
@@ -580,8 +580,8 @@ void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
         return;
     }
     if (bPower == TRUE &&
-        g_pAppManager->m_pClientExoApp->GetAreaNotReadyToDisplay() == 1 &&
-        !g_pAppManager->m_pClientExoApp->GetInGameGui()->IsGlobalFading())
+        g_pAppManager->GetClientExoApp()->GetAreaNotReadyToDisplay() == 1 &&
+        !g_pAppManager->GetClientExoApp()->GetInGameGui()->IsGlobalFading())
     {
         ResolveCreaturePoweredAnimations(FALSE);
         return;
@@ -591,7 +591,7 @@ void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
     {
         return;
     }
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     pClientExoApp->GetCreatureByGameObjectID(m_oidEquippedBy);
     CSWCAnimBase* pAnimBase = GetAnimationBase();
     if (pAnimBase == NULL)

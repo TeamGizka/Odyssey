@@ -179,7 +179,7 @@ void CSWGuiInGameEquip::Draw(float fElapsed)
 {
     if (!m_bCanChangeCharacter)
     {
-        SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter());
+        SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter());
     }
     if (!m_bDescriptionShown)
     {
@@ -197,7 +197,7 @@ void CSWGuiInGameEquip::OnPanelAdded()
     if (bNotPrologue)
     {
         m_bCanChangeCharacter = TRUE;
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->SetTopMenuOverrideCharacter(CHARACTER_PLAYER);
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->SetTopMenuOverrideCharacter(CHARACTER_PLAYER);
         m_lblX.SetShown(0);
         m_lblXText.SetShown(0);
         m_lblBlack.SetShown(1);
@@ -208,8 +208,8 @@ void CSWGuiInGameEquip::OnPanelAdded()
         m_lblX.SetShown(1);
         m_lblXText.SetShown(1);
     }
-    SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter());
-    m_lblBlack.SetShown(g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1 ||
+    SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter());
+    m_lblBlack.SetShown(g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters() > 1 ||
                         m_bCanChangeCharacter);
     OnEnterSlot(m_pActiveControl);
 }
@@ -219,7 +219,7 @@ void CSWGuiInGameEquip::OnPanelRemoved()
 {
     if (m_bCanChangeCharacter)
     {
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->SetTopMenuOverrideCharacter(CHARACTER_PLAYER);
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->SetTopMenuOverrideCharacter(CHARACTER_PLAYER);
     }
     if (m_bDescriptionShown)
     {
@@ -256,7 +256,7 @@ void CSWGuiInGameEquip::SetDescription(const CExoString& sDescription)
     {
         g_pSWTlkTable->ParseStr(
             sText,
-            (CGameObject*)g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter(),
+            g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter(),
             0, 1);
     }
     m_cDescriptionText.m_cText.m_cParams.SetText(sText);
@@ -432,7 +432,7 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        if (m_pCreature->m_pArea->GetServerArea()->GetPlayerRestrictMode())
+        if (m_pCreature->GetArea()->GetServerArea()->GetPlayerRestrictMode())
         {
             CSWGuiMessageBox* pMessage = g_pAppManager->GetClientExoApp()
                 ->GetInGameGui()->m_pMessageBox;
@@ -531,18 +531,18 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
                 CloseDescription();
             }
-            else if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
+            else if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
             {
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
             }
             break;
 
         case GUIEVENT_ACCEPT:
             if (!m_bDescriptionShown)
             {
-                if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
+                if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
                 {
-                    g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                    g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
                 }
             }
             break;
@@ -557,9 +557,9 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
                 }
                 else
                 {
-                    g_pAppManager->m_pClientExoApp
+                    g_pAppManager->GetClientExoApp()
                         ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
-                    SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()
+                    SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()
                                      ->GetPlayerCharacter());
                     OnEnterSlot(m_pActiveControl);
                 }
@@ -745,11 +745,11 @@ void CSWGuiContainer::SetItemRows(int nTopItem, int nSelectedItem)  // Xbox 0x00
             cRow.AddEvent(GUIEVENT_ACTIVATE, this,
                           (CSWGuiHandler)&CSWGuiContainer::GiveItem);
         }
-        cRow.m_bVisible = 1;
+        cRow.SetVisible(1);
     }
     for (nRow = nRows; nRow < NUM_ITEM_ROWS; nRow++)
     {
-        m_aItemRows[nRow].m_bVisible = 0;
+        m_aItemRows[nRow].SetVisible(0);
     }
     if (m_nGiveModeFlags & GIVE_MODE_ACTIVE)
     {
@@ -1330,7 +1330,7 @@ void CSWGuiContainer::HandleInputEvent(int nEvent, int nState)  // PC 0x0071A050
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
                 g_pAppManager->GetClientExoApp()->GetSWCMessage()->
                     SendPlayerToServerGuiContainer_Close(m_oidContainer, bTakeAll);
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->HideContainerGui();
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->HideContainerGui();
             }
             break;
         case GUIEVENT_CANCEL:
@@ -1338,7 +1338,7 @@ void CSWGuiContainer::HandleInputEvent(int nEvent, int nState)  // PC 0x0071A050
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             g_pAppManager->GetClientExoApp()->GetSWCMessage()->
                 SendPlayerToServerGuiContainer_Close(m_oidContainer, FALSE);
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->HideContainerGui();
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->HideContainerGui();
             break;
         case GUIEVENT_TOGGLE_MODE:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
@@ -1590,7 +1590,7 @@ void CSWGuiInGameEquip::SetDescription(const CExoString& sDescription)  // PC 0x
     {
         g_pSWTlkTable->ParseStr(
             sText,
-            (CGameObject*)g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter(),
+            g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter(),
             0, 1);
     }
     m_cDescriptionText.m_cText.m_cParams.SetText(sText);
@@ -1615,7 +1615,7 @@ void CSWGuiInGameEquip::SetDescription(const CExoString& sDescription)  // PC 0x
 // PC 0x00716320 GOG 0x00716010
 BOOL CSWGuiInGameEquip::EquipItem(CSWSItem* pItem, int nSlot, BOOL bClearActions)
 {
-    CSWCCreature* pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+    CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
     CSWSCreature* pCreature = pPlayer != NULL ? pPlayer->GetServerCreature() : 0;
     if (pCreature != NULL)
     {
@@ -1965,7 +1965,7 @@ void CSWGuiInGameEquip::UnequipItem(OBJECT_ID oidItem, BOOL bClearActions)
 
             pCreature->AddUnequipActions(pItem, OBJECT_INVALID, TRUE, TRUE, 0);
             CSWCItem* pClientItem =
-                g_pAppManager->m_pClientExoApp->GetItemByGameObjectID(oidItem);
+                g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
             if (pClientItem != NULL)
             {
                 pClientItem->PowerItem(FALSE, FALSE, FALSE, FALSE);
@@ -1988,7 +1988,7 @@ void CSWGuiInGameEquip::ShowCantEquipMessage(BOOL bShow, unsigned long nStrRef)
 {
     if (bShow)
     {
-        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
         m_lblCantequip.m_cText.m_cParams.SetText(pClient->GetGUIString(nStrRef));
     }
     m_lblCantequip.SetShown(bShow);
@@ -2293,7 +2293,7 @@ void CSWGuiInGameEquip::OnNextNPCClicked(CSWGuiControl* pControl)
             }
             OBJECT_ID oidNPC =
                 g_pAppManager->GetServerExoApp()->GetModule()->FindObjectByTagOrdinal(sTag.LowerCase(), 0);
-            CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
             pCreature = pClient->GetCreatureByGameObjectID(pClient->ServerToClientObjectId(oidNPC));
             if (pCreature != NULL)
             {
@@ -2307,8 +2307,8 @@ void CSWGuiInGameEquip::OnNextNPCClicked(CSWGuiControl* pControl)
     {
         if (m_nCharacter == CHARACTER_PLAYER)
         {
-            SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter());
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->SetTopMenuOverrideCharacter(CHARACTER_PLAYER);
+            SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter());
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->SetTopMenuOverrideCharacter(CHARACTER_PLAYER);
             OnEnterSlot(m_pActiveControl);
         }
         else
@@ -2325,7 +2325,7 @@ void CSWGuiInGameEquip::Draw(float fElapsed)
 {
     if (!m_bCanChangeCharacter)
     {
-        SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter());
+        SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter());
     }
     UpdateInventory();
     if (m_fSwapWeaponsDelay > 0.0f)
@@ -2459,7 +2459,7 @@ void CSWGuiInGameEquip::OnPanelAdded()
     if (bNotPrologue)
     {
         m_bCanChangeCharacter = TRUE;
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->SetTopMenuOverrideCharacter(CHARACTER_PLAYER);
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->SetTopMenuOverrideCharacter(CHARACTER_PLAYER);
         m_btnNextNpc.SetShown(1);
         m_btnPrevNpc.SetShown(1);
         m_btnSwapWeapons.SetShown(0);
@@ -2471,7 +2471,7 @@ void CSWGuiInGameEquip::OnPanelAdded()
         m_btnPrevNpc.SetShown(0);
         m_btnSwapWeapons.SetShown(1);
     }
-    SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter());
+    SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter());
     UpdatePortraits(TRUE);
     OnEnterSlot(m_pActiveControl);
     CSWGuiPanel::OnPanelAdded();
@@ -2509,7 +2509,7 @@ void CSWGuiInGameItemEntry::SetItem(OBJECT_ID oidItem, BOOL bEquipped,
             {
                 g_pSWTlkTable->ParseStr(
                     sName,
-                    (CGameObject*)g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter(),
+                    g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter(),
                     0, 1);
             }
             if (bEquipped)
@@ -2963,7 +2963,7 @@ void CSWGuiContainer::GiveItem(CSWGuiControl* pControl)
     {
         if (pControl->m_nEvent != 0)
         {
-            m_pManager->PlayGuiSound((char)pControl->m_nClickSound);
+            m_pManager->PlayGuiSound(pControl->m_nClickSound);
         }
 
 #ifdef _XBOX
@@ -2980,7 +2980,7 @@ void CSWGuiContainer::GiveItem(CSWGuiControl* pControl)
         OBJECT_ID oidContainer = m_oidContainer;
         OBJECT_ID oidItem =
             static_cast<CSWGuiInGameItemEntry*>(pControl)->m_oidItem;
-        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
         pClient->GetSWParty()->GetPlayerCharacter()->PerformGiveItem(
             oidItem, oidContainer, nItems);
         m_nGiveModeFlags |= GIVE_MODE_SETUP | GIVE_MODE_CLEAR;
@@ -3015,7 +3015,7 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x00717070 GOG 0x00716D60
         if (m_pCreature != NULL)
         {
             oidItem = m_pCreature->GetEquippedItemID(SLOT_INFO[nSlot].nSlot);
-            pClientItem = g_pAppManager->m_pClientExoApp->GetItemByGameObjectID(oidItem);
+            pClientItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
             if (pClientItem != NULL)
                 pItem = pClientItem->GetServerItem();
         }
@@ -3341,7 +3341,7 @@ void CSWGuiInGameEquip::OnPanelRemoved()
 
     if (m_bCanChangeCharacter)
     {
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->SetTopMenuOverrideCharacter(CHARACTER_PLAYER);
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->SetTopMenuOverrideCharacter(CHARACTER_PLAYER);
     }
     if (m_bDescriptionShown)
     {
@@ -3465,13 +3465,13 @@ void CSWGuiStoreItemEntry::SetItem(OBJECT_ID oidItem, BOOL bUpdate, int nCharact
         if (pItem != NULL)
         {
             cIcon = pItem->GetIcon();
-            CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
             pItem->m_sLocalizedName.GetString(pClient->GetClientLanguage(), &sName, 0);
             if (sName.Find('<', 0) != -1 || sName.Find('{', 0) != -1)
             {
                 g_pSWTlkTable->ParseStr(
                     sName,
-                    (CGameObject*)g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter(),
+                    g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter(),
                     0, 1);
             }
             if (m_nCharacter != CHARACTER_NONE)
@@ -3505,7 +3505,7 @@ void CSWGuiStoreItemEntry::SetItem(OBJECT_ID oidItem, BOOL bUpdate, int nCharact
         }
         else
         {
-            CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
             m_cText.m_cParams.SetText(pClient->GetGUIString(
                 CClientExoApp::GUI_STRREF_NONE));
             cIcon = "inone";
@@ -3513,7 +3513,7 @@ void CSWGuiStoreItemEntry::SetItem(OBJECT_ID oidItem, BOOL bUpdate, int nCharact
     }
     else
     {
-        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
         m_cText.m_cParams.SetText(pClient->GetGUIString(
             CClientExoApp::GUI_STRREF_NONE));
         cIcon = "inone";
@@ -3573,7 +3573,7 @@ void CSWGuiInGameEquip::OnPrevNPCClicked(CSWGuiControl* pControl)
         }
         if (pPartyTable->GetIsNPCAvailable(m_nCharacter))
         {
-            CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
             pCreature = pClient->GetCreatureByGameObjectID(pClient->ServerToClientObjectId(
                 pPartyTable->GetNPCObject(m_nCharacter, FALSE, TRUE)));
             if (pCreature != NULL)
@@ -3589,8 +3589,8 @@ void CSWGuiInGameEquip::OnPrevNPCClicked(CSWGuiControl* pControl)
     }
     if (m_nCharacter == CHARACTER_PLAYER)
     {
-        SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter());
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->SetTopMenuOverrideCharacter(CHARACTER_PLAYER);
+        SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter());
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->SetTopMenuOverrideCharacter(CHARACTER_PLAYER);
     }
     else
     {
@@ -3944,15 +3944,15 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
             else
             {
 #ifdef _XBOX
-                if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
+                if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
 #else
-                if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(FALSE))
+                if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
 #endif
                 {
 #ifdef _XBOX
-                    g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                    g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-                    g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+                    g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
                 }
             }
@@ -3962,15 +3962,15 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
             if (!m_bDescriptionShown)
             {
 #ifdef _XBOX
-                if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
+                if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
 #else
-                if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(FALSE))
+                if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
 #endif
                 {
 #ifdef _XBOX
-                    g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                    g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-                    g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+                    g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
                 }
             }
@@ -3986,9 +3986,9 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
                 }
                 else
                 {
-                    g_pAppManager->m_pClientExoApp
+                    g_pAppManager->GetClientExoApp()
                         ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, 1);
-                    SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()
+                    SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()
                                      ->GetPlayerCharacter());
                     for (int nSlot = 0; nSlot < NUM_EQUIPMENT_SLOTS; nSlot++)
                     {

@@ -239,7 +239,7 @@ int Material::SetDownSampling(int nMax)
     char sCommand[20];
 
     sprintf(sCommand, "downsamplemax %d", nMax);
-    return AurTextureMessage((CAurTexture*)m_pTexture0.m_pObject, sCommand);
+    return AurTextureMessage(m_pTexture0.m_pObject, sCommand);
 }
 
 // Dead code: not in the PC executable

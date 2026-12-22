@@ -68,13 +68,13 @@ CSWBehaviorCameraCombat::CSWBehaviorCameraCombat(CAurObject* pObject)
 
 #ifndef _XBOX
     m_Acceleration.m_fMaximumVelocity =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()
+        g_pAppManager->GetClientExoApp()->GetClientOptions()
             ->GetCameraKeyboardDPS();
     m_Acceleration.m_fMaximumAcceleration =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()
+        g_pAppManager->GetClientExoApp()->GetClientOptions()
             ->GetCameraKeyboardAcceleration();
     float fDeceleration =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()
+        g_pAppManager->GetClientExoApp()->GetClientOptions()
             ->GetCameraKeyboardDeceleration();
     m_Acceleration.m_fMaximumDeceleration = fDeceleration;
     m_bMouseCameraRotateToggle = g_bMouseCameraRotateToggle;
@@ -86,7 +86,7 @@ Vector CSWBehaviorCameraCombat::CalculateDesiredLocation(  // PC 0x0073F9C0 GOG 
     CSWCCreature* pCreature, CSWCObject* pTarget, float fTimeStep,
     float& fYaw)
 {
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     CAurCamera* pCamera = pClientExoApp->GetModuleCamera();
     Vector vResult;
     Vector vDirection;
@@ -270,18 +270,18 @@ int CSWBehaviorCameraCombat::Control(float fTimeStep)
 
 #ifndef _XBOX
     m_Acceleration.m_fMaximumVelocity =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()
+        g_pAppManager->GetClientExoApp()->GetClientOptions()
             ->GetCameraKeyboardDPS();
     m_Acceleration.m_fMaximumAcceleration =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()
+        g_pAppManager->GetClientExoApp()->GetClientOptions()
             ->GetCameraKeyboardAcceleration();
     m_Acceleration.m_fMaximumDeceleration =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()
+        g_pAppManager->GetClientExoApp()->GetClientOptions()
             ->GetCameraKeyboardDeceleration();
 #endif
-    CSWParty* pSWParty = g_pAppManager->m_pClientExoApp->GetSWParty();
+    CSWParty* pSWParty = g_pAppManager->GetClientExoApp()->GetSWParty();
     CSWCCreature* pPlayerCharacter = pSWParty->GetPlayerCharacter();
-    CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
     OBJECT_ID nLastTarget = pApp->GetLastTarget();
     CSWCObject* pGameObject = pApp->GetGameObject(nLastTarget);
 #ifndef _XBOX
@@ -298,7 +298,7 @@ int CSWBehaviorCameraCombat::Control(float fTimeStep)
     }
 
     BOOL bToggle = g_bMouseCameraRotateToggle;
-    if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook)
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMouseLook)
     {
         bToggle = (bToggle == FALSE);
     }
@@ -310,7 +310,7 @@ int CSWBehaviorCameraCombat::Control(float fTimeStep)
             g_pGuiMan->StoreCurrentMousePosition();
 #endif
             m_bMouseCameraRotateToggle = bToggle;
-            g_pAppManager->m_pClientExoApp->HideMouse(MOUSE_HIDE_CAMERA_ROTATE);
+            g_pAppManager->GetClientExoApp()->HideMouse(MOUSE_HIDE_CAMERA_ROTATE);
         }
     }
     else if (m_bMouseCameraRotateToggle)
@@ -319,12 +319,12 @@ int CSWBehaviorCameraCombat::Control(float fTimeStep)
         g_pGuiMan->RestoreOldMousePosition();
 #endif
         m_bMouseCameraRotateToggle = FALSE;
-        g_pAppManager->m_pClientExoApp->ShowMouse(MOUSE_HIDE_CAMERA_ROTATE);
+        g_pAppManager->GetClientExoApp()->ShowMouse(MOUSE_HIDE_CAMERA_ROTATE);
     }
-    if (g_pAppManager->m_pClientExoApp->GetInputClass() == INPUT_CLASS_GUI)
+    if (g_pAppManager->GetClientExoApp()->GetInputClass() == INPUT_CLASS_GUI)
     {
         m_bMouseCameraRotateToggle = FALSE;
-        g_pAppManager->m_pClientExoApp->ShowMouse(MOUSE_HIDE_CAMERA_ROTATE);
+        g_pAppManager->GetClientExoApp()->ShowMouse(MOUSE_HIDE_CAMERA_ROTATE);
     }
 #endif
 
@@ -356,12 +356,12 @@ int CSWBehaviorCameraCombat::Control(float fTimeStep)
 // PC 0x00740840 GOG 0x007406E0 Xbox 0x0011EC90
 void CSWBehaviorCameraCombat::PutAtDesiredLocation()
 {
-    CSWParty* pSWParty = g_pAppManager->m_pClientExoApp->GetSWParty();
+    CSWParty* pSWParty = g_pAppManager->GetClientExoApp()->GetSWParty();
     CSWCCreature* pPlayerCharacter = pSWParty->GetPlayerCharacter();
-    CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
     OBJECT_ID nLastTarget = pApp->GetLastTarget();
     CSWCObject* pGameObject = pApp->GetGameObject(nLastTarget);
-    g_pAppManager->m_pClientExoApp->GetModuleCamera();
+    g_pAppManager->GetClientExoApp()->GetModuleCamera();
     if (pPlayerCharacter != NULL && pGameObject != NULL)
     {
         if (pGameObject->AsSWCObject() != NULL)

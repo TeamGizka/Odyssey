@@ -135,7 +135,7 @@ void CSWGuiLevelUpCharGen::AbilitiesChanged()
             nForcePoints = nForcePoints > 1 ? nForcePoints : 1;
             short nForcePointsBase = m_pCreature->GetStats()->m_nForcePointsBase;
             pCreature->GetStats()->m_nForcePointsBase = nForcePointsBase + nForceDie;
-            short nMaxForcePoints = m_pCreature->GetStats()->m_nMaxForcePoints;
+            short nMaxForcePoints = m_pCreature->GetStats()->GetMaxForcePoints();
             pCreature->GetStats()->m_nMaxForcePoints = nMaxForcePoints + nForcePoints;
             short nCurrentForcePoints =
                 m_pCreature->GetStats()->m_nCurrentForcePoints +
@@ -207,11 +207,11 @@ void CSWGuiLevelUpCharGen::ClearAbilities()
         CSWCLevelUpStats* pStats = pCreature->m_pStats;
         pStats->m_nMaxHitPoints = m_pCreature->m_pStats->GetMaxHitPoints();
         pCreature->m_pStats->m_nCurrentHitPoints =
-            m_pCreature->m_pStats->m_nCurrentHitPoints;
+            m_pCreature->m_pStats->GetCurrentHitPoints();
         pCreature->m_pStats->m_nForcePointsBase =
             m_pCreature->m_pStats->m_nForcePointsBase;
         pCreature->m_pStats->m_nMaxForcePoints =
-            m_pCreature->m_pStats->m_nMaxForcePoints;
+            m_pCreature->m_pStats->GetMaxForcePoints();
         pCreature->m_pStats->m_nCurrentForcePoints =
             m_pCreature->m_pStats->m_nCurrentForcePoints +
             m_pCreature->m_pStats->m_nForcePointBonus;

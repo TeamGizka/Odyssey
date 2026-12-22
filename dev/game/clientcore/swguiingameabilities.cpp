@@ -171,7 +171,7 @@ void CSWGuiInGameAbilities::UpdateView()  // Xbox 0x000F42A0
     CSWGuiTextParams* pPowersParams = &m_lblPowers.m_cText.m_cParams;
     pPowersParams->m_bPulsing = 0;
 
-    switch (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode)
+    switch (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode)
     {
     case 2:
         pSkillsParams->SetColor(m_vTabColor);
@@ -197,7 +197,7 @@ void CSWGuiInGameAbilities::UpdateView()  // Xbox 0x000F42A0
             m_lbAbility.SetSelectedControl(nRow, 0);
         }
         OnEnterFeat(m_cFeatChart.GetSelected());
-        g_pAppManager->m_pClientExoApp->ShowTutorialWindow(0x25, OBJECT_INVALID,
+        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(0x25, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         break;
     case 1:
@@ -230,7 +230,7 @@ void CSWGuiInGameAbilities::UpdateView()  // Xbox 0x000F42A0
             m_lbAbility.SetSelectedControl(nRow, 0);
         }
         OnEnterPower(m_cPowerChart.GetSelected());
-        g_pAppManager->m_pClientExoApp->ShowTutorialWindow(0x26, OBJECT_INVALID,
+        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(0x26, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         break;
     case 0:
@@ -267,7 +267,7 @@ void CSWGuiInGameAbilities::UpdateView()  // Xbox 0x000F42A0
         }
         m_lbAbility.AddControls(lstControls, 0, 1, 0);
         m_lbAbility.SetSelectedControl(m_nSelectedSkill, 0);
-        g_pAppManager->m_pClientExoApp->ShowTutorialWindow(0x24, OBJECT_INVALID,
+        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(0x24, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         break;
     }
@@ -940,8 +940,8 @@ void CSWGuiInGameAbilities::OnSkillsButtonPressed(CSWGuiControl* pControl)  // P
 #ifdef _XBOX
 void CSWGuiInGameAbilities::OnPanelAdded()  // Xbox 0x000F5570
 {
-    SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0));
-    m_lblBlack.SetVisible(g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1);
+    SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0));
+    m_lblBlack.SetVisible(g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters() > 1);
 }
 #else
 void CSWGuiInGameAbilities::OnPanelAdded()  // PC 0x00738870 GOG 0x007385D0
@@ -968,29 +968,29 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // Xbox 0x
         {
         case 43:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
-            g_pAppManager->m_pClientExoApp
+            g_pAppManager->GetClientExoApp()
                 ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
-            SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0));
+            SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0));
             break;
         case GUIEVENT_RECOMMEND:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
-            switch (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode)
+            switch (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode)
             {
             case 0:
                 if (DisplayPowers())
                 {
-                    g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode = 1;
+                    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode = 1;
                 }
                 else
                 {
-                    g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode = 2;
+                    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode = 2;
                 }
                 break;
             case 1:
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode = 2;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode = 2;
                 break;
             case 2:
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode = 0;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode = 0;
                 break;
             }
             UpdateView();
@@ -1004,16 +1004,16 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // Xbox 0x
         case GUIEVENT_CANCEL:
         case GUIEVENT_ACCEPT:
         case GUIEVENT_CANCEL_ALTERNATE:
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
             {
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
             }
             break;
         case GUIEVENT_LEFT:
         case GUIEVENT_RIGHT:
         case 63:
         case 64:
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode != 0)
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode != 0)
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             }
@@ -1021,11 +1021,11 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // Xbox 0x
         case GUIEVENT_DOWN:
         case GUIEVENT_UP_ALTERNATE:
         case GUIEVENT_DOWN_ALTERNATE:
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode == 1)
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode == 1)
             {
                 OnEnterPower(m_cPowerChart.HandleInput(nEvent));
             }
-            else if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode == 2)
+            else if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode == 2)
             {
                 OnEnterFeat(m_cFeatChart.HandleInput(nEvent));
             }

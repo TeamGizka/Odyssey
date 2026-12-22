@@ -107,7 +107,7 @@ void CSWGuiLoadScreen::AddHintToMessageBuffer()
 {
     CExoString sSpeaker("");
     CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
-    ((CGuiInGame*)pClient->GetInGameGui())
+    (pClient->GetInGameGui())
         ->AppendToDialogBuffer(m_lblHint.m_cText.m_cParams.m_sText, sSpeaker);
 }
 // PC 0x006D03F0 GOG 0x006CFF50 Xbox 0x00094E70

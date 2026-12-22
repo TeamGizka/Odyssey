@@ -430,7 +430,7 @@ BOOL CSWCSoundObject::AddToArea(CSWCArea* pArea, CGameObjectArray* pObjectArray)
 
     SetArea(pArea);
     pArea->m_lstSoundObjectIds.AddUnique(m_nId);
-    if (pObjectArray->AddExternalObject(m_nId, (CGameObject*)this, FALSE) !=
+    if (pObjectArray->AddExternalObject(m_nId, this, FALSE) !=
         CGameObjectArray::SUCCESS)
     {
         return FALSE;

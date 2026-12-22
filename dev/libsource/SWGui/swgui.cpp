@@ -218,10 +218,10 @@ CSWGuiManager::CSWGuiManager()
 #ifndef _XBOX
     g_pGuiMan = this;
     m_nLastInputEvent = 0;
-    if (g_pAppManager->m_pClientExoApp->GetClientOptions() != NULL)
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL)
     {
         double fToolTipDelay =
-            g_pAppManager->m_pClientExoApp->GetClientOptions()->m_fGuiScale;
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->m_fGuiScale;
         m_fToolTipDelay = fToolTipDelay;
     }
 #endif
@@ -623,10 +623,10 @@ void CSWGuiPanel::StartLoadFromLayout(const CResRef& cLayout, int bScalePosition
         CSWGuiExtent cExtent = m_cExtent;
         float fScaleX;
         float fScaleY;
-        if (g_pAppManager->m_pClientExoApp->GetSWGuiManager() != NULL)
+        if (g_pAppManager->GetClientExoApp()->GetSWGuiManager() != NULL)
         {
-            fScaleX = (float)g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nWidth / ((float)g_nGUIWidth);
-            fScaleY = (float)g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nHeight / ((float)g_nGUIHeight);
+            fScaleX = (float)g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nWidth / ((float)g_nGUIWidth);
+            fScaleY = (float)g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nHeight / ((float)g_nGUIHeight);
         }
         else
         {
@@ -1152,7 +1152,7 @@ void CSWGuiManager::GetUpdatedFontName(char* sFont)
     {
         unsigned char nLength = strlen(sFont);
 
-        switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nFontMode)
+        switch (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nFontMode)
         {
         case 1:
             sFont[nLength] = 'a';
@@ -1250,9 +1250,9 @@ void CSWGuiManager::UpdateAllFonts()  // PC 0x0040B620 GOG 0x0040B5F0
     {
         m_pToolTipPanel->ResetFont();
     }
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui() != NULL)
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui() != NULL)
     {
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->ResetInterfaceFont();
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->ResetInterfaceFont();
     }
 }
 #endif
@@ -1262,7 +1262,7 @@ void CSWGuiManager::DisplayToolTip(const CExoString& sText)  // PC 0x0040B690 GO
 {
     if (!m_bToolTipDisabled)
     {
-        if (g_pAppManager->m_pClientExoApp->GetClientOptions()
+        if (g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->m_bEnableTooltips)
         {
             m_bToolTipShown = 1;
@@ -1339,9 +1339,9 @@ void CSWGuiManager::ReloadPanels(int nWidth, int nHeight)
             }
         }
     }
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui() != NULL)
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui() != NULL)
     {
-        CGuiInGame* pInGameGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
+        CGuiInGame* pInGameGui = g_pAppManager->GetClientExoApp()->GetInGameGui();
         for (i = 0; i < CGuiInGame::IN_GAME_SCREEN_COUNT; i++)
         {
             if (pInGameGui->m_apScreenPanels[i] != NULL)
@@ -1439,7 +1439,7 @@ void CSWGuiManager::RestoreOldMousePosition()  // PC 0x0040D0A0 GOG 0x0040D060
         g_pExoInput->SetMousePos(m_nOldMouseX,
                                  g_nScreenHeight - m_nOldMouseY - 1, false);
 #endif
-        g_pAppManager->m_pClientExoApp->m_pcExoAppInternal
+        g_pAppManager->GetClientExoApp()->m_pcExoAppInternal
             ->RestoreMousePositionTo(m_nMouseX, m_nMouseY);
         m_nOldMouseX = -1;
         m_nOldMouseY = -1;
@@ -1736,7 +1736,7 @@ int CSWGuiManager::HandleLMouseDown(int bDown)  // PC 0x0040CE40 GOG 0x0040CE00
     {
         return 0;
     }
-    if (g_pAppManager->m_pClientExoApp->GetInputClass() == 3)
+    if (g_pAppManager->GetClientExoApp()->GetInputClass() == 3)
     {
         for (int i = m_lPanels.num - 1; i >= 0; i--)
         {
@@ -1871,7 +1871,7 @@ void CSWGuiManager::ResetToolTipTimer()  // PC 0x0040B6D0 GOG 0x0040B6A0
 {
     if (!m_bToolTipDisabled)
     {
-        if (g_pAppManager->m_pClientExoApp->GetClientOptions()
+        if (g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->m_bEnableTooltips)
         {
             m_fToolTipTimer = 0;
@@ -2483,7 +2483,7 @@ void CSWGuiManager::Draw(float fElapsed)
     }
 #endif
 #ifndef _XBOX
-    if (g_pAppManager->m_pClientExoApp->GetInFreeLook() == 0)
+    if (g_pAppManager->GetClientExoApp()->GetInFreeLook() == 0)
     {
         if (m_bToolTipShown)
         {

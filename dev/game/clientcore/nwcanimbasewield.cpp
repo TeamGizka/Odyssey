@@ -324,12 +324,12 @@ void CSWCAnimBaseWield::ReAttachWieldedObjects()
     CAurObject* pRightModel = GetItemAurObject(m_nRightItemId, CSWCObject::MODEL_SLOT_DEFAULT);
     if (pRightModel != NULL)
     {
-        pRightModel->AttachToObject(m_pModel, (char*)m_sRightAttach.CStr(), Gob::ATTACH_NORMAL);
+        pRightModel->AttachToObject(m_pModel, m_sRightAttach.CStr(), Gob::ATTACH_NORMAL);
     }
     CAurObject* pLeftModel = GetItemAurObject(m_nLeftItemId, CSWCObject::MODEL_SLOT_DEFAULT);
     if (pLeftModel != NULL)
     {
-        pLeftModel->AttachToObject(m_pModel, (char*)m_sLeftAttach.CStr(), Gob::ATTACH_NORMAL);
+        pLeftModel->AttachToObject(m_pModel, m_sLeftAttach.CStr(), Gob::ATTACH_NORMAL);
     }
     RefreshHilite();
 }
@@ -463,7 +463,7 @@ void CSWCAnimBaseWield::ShowWieldedItems()
             CAurObject* pModel = pRightItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
             if (pModel != NULL)
             {
-                pModel->AttachToObject(m_pModel, (char*)m_sRightAttach.CStr(),
+                pModel->AttachToObject(m_pModel, m_sRightAttach.CStr(),
                                        0);
             }
             if (m_pTorchSound != NULL)
@@ -480,7 +480,7 @@ void CSWCAnimBaseWield::ShowWieldedItems()
             CAurObject* pModel = pLeftItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
             if (pModel != NULL)
             {
-                pModel->AttachToObject(m_pModel, (char*)m_sLeftAttach.CStr(),
+                pModel->AttachToObject(m_pModel, m_sLeftAttach.CStr(),
                                        0);
             }
         }
