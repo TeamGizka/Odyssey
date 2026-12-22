@@ -1660,6 +1660,7 @@ void AurTextureMakeCurrent()
 // PC 0x0059BE30
 CAurTextureBasic::CAurTextureBasic(const char* sName, bool bNullTexture)
 {
+    m_nRefCount = 0;
     m_nBumpyShinyStyle = 0;
     strncpy(m_sName, sName, 32);
     m_fGamma = 1.0f;

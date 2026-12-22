@@ -1278,9 +1278,9 @@ CCutsceneCamera::CCutsceneCamera(CAurObject* pCamera, CObjectId oidOwner)
     m_nLastShotType = CUTSCENE_SHOT_NONE;
     m_nLastShotLength = CUTSCENE_SHOT_NONE;
     m_nLastEmphasis = CUTSCENE_SHOT_NONE;
+    m_bLastReactive = 0;
     m_oidSpeaker = CObjectId::INVALID_OID;
     m_oidListener = CObjectId::INVALID_OID;
-    m_bLastReactive = 0;
     m_bPanRelative = TRUE;
     m_bTargetValid = FALSE;
     m_nRepeatedShots = 0;

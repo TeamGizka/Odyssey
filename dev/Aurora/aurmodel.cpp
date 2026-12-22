@@ -175,9 +175,7 @@ void MaxFace_PostProcess::SetTexIndices(int nChannel, const int* pIndices)
         pTexIndices = m_pTexIndices0;
         break;
     }
-    pTexIndices[0] = pIndices[0];
-    pTexIndices[1] = pIndices[1];
-    pTexIndices[2] = pIndices[2];
+    memcpy(pTexIndices, pIndices, 3 * sizeof(int));
 }
 // PC 0x0059CF20
 MaxFace::MaxFace()

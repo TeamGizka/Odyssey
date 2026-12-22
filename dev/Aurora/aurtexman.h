@@ -128,10 +128,6 @@ enum TXILoadedState
 class CAurTexture
 {
 public:
-    CAurTexture()
-    {
-        m_nRefCount = 0;
-    }
     virtual ~CAurTexture()
     {
     }
