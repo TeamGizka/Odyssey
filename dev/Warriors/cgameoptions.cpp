@@ -217,19 +217,15 @@ void CGameOptions::LoadDamageModifiers()
 void CGameOptions::AddMGWeapon(int nWeapon)
 {
     int nFree = -1;
-    for (int i = 0; i < GAMEOPTIONS_NUM_MG_WEAPONS; i++)
+    for (int i = 0; i < GAMEOPTIONS_NUM_MG_WEAPONS && nFree == -1; i++)
     {
         if (m_anMGUnlocked[i] == nWeapon)
         {
-            return;
+            break;
         }
         if (m_anMGUnlocked[i] == -1)
         {
             nFree = i;
-        }
-        if (nFree != -1)
-        {
-            break;
         }
     }
     if (nFree != -1)
