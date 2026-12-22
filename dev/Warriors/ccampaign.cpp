@@ -109,16 +109,20 @@ CCampaign::CCampaign()
     m_nTagLookupAllocated = 0;
     m_nLoadStep = -1;
     m_nLoadSteps = -1;
-    m_pReserved460[0] = 0;
+    m_nReserved460 = 0;
+    m_nReserved464 = 0;
+    m_nReserved468 = 0;
     m_fLoadProgress = 1.0f;
     m_pPathEngine = new CPathEngine();
+    m_nReserved364 = 0;
     m_bAutoSavePlotPoint = FALSE;
     m_bAutoSave = FALSE;
     m_bPendingNewArea = FALSE;
     m_nStartTime = 0;
     m_nTimePlayed = 0;
     m_cAutoSaveImage = "";
-    m_oidActiveArea = OBJECT_INVALID;
+    m_nLoadErrorStrRef = (unsigned long)-1;
+    m_oidActiveArea = CObjectId::INVALID_ID;
     m_pConversationObject = NULL;
     m_fAnimatedCameraTime = 0.0f;
     m_pAnimatedCamera = NULL;
@@ -1062,10 +1066,6 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
         UpdateScreen(FALSE, bPresent); \
     }
 
-//
-//
-//
-//
 //
 //
 //

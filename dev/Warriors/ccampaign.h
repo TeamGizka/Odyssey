@@ -240,7 +240,7 @@ public:
     int GetChapter() { return m_nReserved416; } const CExoString& GetPendingAreaTag() { return m_sPendingAreaTag; } const CExoString& GetPendingWayPoint() { return m_sPendingWayPoint; }
     unsigned __int64 m_nTimePlayed;         // +352
     unsigned int m_nMinCombatDifficulty;    // +360
-    unsigned char m_pReserved364[4];        // +364, not named yet
+    int m_nReserved364;                     // +364, not named yet
     int m_bAutoSavePlotPoint;               // +368
     int m_bAutoSave;                        // +372
     int m_bPendingNewArea;                  // +376
@@ -253,7 +253,9 @@ public:
     int m_bLoadedFromAreaTransition;        // +448
     int m_nLoadSteps;                       // +452
     int m_nLoadStep;                        // +456
-    unsigned char m_pReserved460[12];       // +460, not named yet
+    int m_nReserved460;                     // +460, not named yet
+    int m_nReserved464;                     // +464, not named yet
+    int m_nReserved468;                     // +468, not named yet
     float m_fLoadProgress;                  // +472
     unsigned long m_nLoadErrorStrRef;       // +476, the message of a failed load
     CPathEngine* m_pPathEngine;             // +480
@@ -286,7 +288,7 @@ public:
     int m_bCombatStyleShoutOverride;        // +792
     int m_nCountYPound;                     // +796
     int m_nInGameLoopTab;                   // +800
-    CObjectId m_oidLastConversationSpeaker; // +804
+    unsigned long m_oidLastConversationSpeaker; // +804
     CExoString m_sMostRecentSavePath;       // +808
     CExoString m_sMostRecentSave;           // +820
     int m_nDialogShotConstraint;            // +832

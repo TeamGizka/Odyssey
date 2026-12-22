@@ -3355,7 +3355,7 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
         }
         if (m_cVoiceCue.m_bPlaying)
         {
-            g_pAppBase->GetCampaign()->m_oidLastConversationSpeaker.m_nId = m_pParent->m_oidSelf.GetId();
+            g_pAppBase->GetCampaign()->m_oidLastConversationSpeaker = m_pParent->m_oidSelf.GetId();
         }
         if (nResult != VOCUE_RESULT_NOT_FOUND && m_cVoiceCue.m_bPlaying)
         {
