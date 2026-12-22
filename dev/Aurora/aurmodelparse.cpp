@@ -438,13 +438,15 @@ void CompressQuaternionKey64Bit(List<AurGenericKey>& keys)
                                (q.m_fY + 1.0f) * AurGenericKey::QUATERNION64_XY_SCALE));
         float fZ = max(0.0f, min((float)AurGenericKey::QUATERNION64_Z_MAX,
                                (q.m_fZ + 1.0f) * AurGenericKey::QUATERNION64_Z_SCALE));
-        int nX, nY, nZ;
+        int nX;
+        int nY;
+        int nZ;
         roundToInt(nX, fX);
         roundToInt(nY, fY);
         roundToInt(nZ, fZ);
-        *(unsigned int*)&key.m_afValues[1] = nX | (nY << AurGenericKey::QUATERNION64_XY_BITS);
         *(unsigned int*)&key.m_afValues[0] = (nZ << (2 * AurGenericKey::QUATERNION64_XY_BITS - 32)) |
                                              (nY >> (32 - AurGenericKey::QUATERNION64_XY_BITS));
+        *(unsigned int*)&key.m_afValues[1] = nX | (nY << AurGenericKey::QUATERNION64_XY_BITS);
         keys[i] = key;
     }
 }
