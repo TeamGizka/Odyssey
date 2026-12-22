@@ -1061,9 +1061,12 @@ void CCombatAI::SetDamageRanges()
             int nType = g_pAppBase->GetCombat()->GetMoveAIMoveType(nAnimation, nStyle);
             int nUnlockLevel = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nUnlockLevel;
             unsigned int nMoveFlag = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nMoveFlag;
-            if ((nType == AIMOVETYPE_ATTACK_QUICK || nType == AIMOVETYPE_ATTACK_POWER ||
-                 nType == AIMOVETYPE_ATTACK_AREA || nType == AIMOVETYPE_CHI) &&
-                (nMovesLearned & nMoveFlag) == nMoveFlag &&
+            if (nType != AIMOVETYPE_ATTACK_QUICK && nType != AIMOVETYPE_ATTACK_POWER &&
+                nType != AIMOVETYPE_ATTACK_AREA && nType != AIMOVETYPE_CHI)
+            {
+                continue;
+            }
+            if ((nMovesLearned & nMoveFlag) == nMoveFlag &&
                 nUnlockLevel <= 0)
             {
                 if (nNextMove == -1)
