@@ -319,15 +319,8 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
         {
             FetchInternal(cTlkTableToken.m_nStrRefDefault, strRes, FALSE, TRUE);
             sToken = strRes.m_sString;
-            break;
         }
-        if (m_pObject->AsCPlayerCreature() == NULL)
-        {
-            FetchInternal(cTlkTableToken.m_nStrRefDefault, strRes, FALSE, TRUE);
-            sToken = strRes.m_sString;
-            break;
-        }
-        else
+        else if (m_pObject->AsCPlayerCreature() != NULL)
         {
             unsigned char nGender = m_currentGender;
             switch (cTlkTableToken.m_nActionCode)
@@ -349,6 +342,13 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
             }
             m_currentGender = nGender;
         }
+        else
+        {
+            FetchInternal(cTlkTableToken.m_nStrRefDefault, strRes, FALSE, TRUE);
+            sToken = strRes.m_sString;
+        }
+        //
+        //
         break;
     case TOKEN_ACTION_NONE_1:
         break;
