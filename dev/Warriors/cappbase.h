@@ -21,12 +21,24 @@ class CWarTlkTable;
 class CAurCamera;
 class CAnimationSystem;
 class CExoMoviePlayer;
-class CGemRepository; class CActionTrigger; class CInputTypeManager;
+class CGemRepository;
+class CActionTrigger;
+class CInputTypeManager;
 
 class CAttractMode;
 class CVirtualMachine;
 class CVirtualMachineCommands;
-class CAppBaseReserved { public: CAppBaseReserved() { m_nReserved0 = 1; m_nReserved4 = 0; } int m_nReserved0; int m_nReserved4; };
+class CAppBaseReserved
+{
+public:
+    CAppBaseReserved()
+    {
+        m_nReserved0 = 1;
+        m_nReserved4 = 0;
+    }
+    int m_nReserved0;
+    int m_nReserved4;
+};
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CAppBase
@@ -37,11 +49,17 @@ class CAppBaseReserved { public: CAppBaseReserved() { m_nReserved0 = 1; m_nReser
 class CAppBase
 {
 public:
-    CAppBase(); void PostRebootInitialize(); void Update(int bDrawScene); void StartServices(); void CheckForRebootInfoFromXBox();
+    CAppBase();
+    void PostRebootInitialize();
+    void Update(int bDrawScene);
+    void StartServices();
+    void CheckForRebootInfoFromXBox();
     void UpdateGlobalSaturationSetting();
     void GetGlobalSaturation(Vector& vColor, float& fSaturation);
     void SetGlobalSaturation(const Vector& vColor, float fSaturation);
-    BOOL IsPlayerInCombatState(); void GrassInit(); static int DISPLAY_FPSMEM;
+    BOOL IsPlayerInCombatState();
+    void GrassInit();
+    static int DISPLAY_FPSMEM;
     void DeactivatePlayerCombatAreas();
     void AttachPlayerCreatureToArea(CAurCamera* pCamera);
     void StopCombatInput(int bStop);
@@ -59,30 +77,71 @@ public:
     BOOL IsJadeMasterSave(const CExoString& sSaveName);
     int ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, unsigned int& nSize, unsigned int nFlags);
     void SetGamePaused(int bPaused, int bCombatPause);
-    void ActivateAttractMode(); BOOL AttractModePossible(); void HandlePlaceableInput(const CActionTrigger* pTrigger); void SetPlaceablesNonTransparent();
-    void SetCombatPaused(int bPaused, int bUnpause); static void CheckForDemoRebootInfoFromXBox(); void HandlePotentialReboot(); void PreRebootCleanup(); BOOL HandlePotentialRebootRecovery(); int RequestCacheList(const CExoString& sList, int* pNumRequested);
-    unsigned __int64 GetFadeEndTime() { return m_nFadeEndTime; } void ResetInputTime() { unsigned __int64 nTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer(); m_nFadeEndTime = nTime; m_nLastInputTime = nTime; }
+    void ActivateAttractMode();
+    BOOL AttractModePossible();
+    void HandlePlaceableInput(const CActionTrigger* pTrigger);
+    void SetPlaceablesNonTransparent();
+    void SetCombatPaused(int bPaused, int bUnpause);
+    static void CheckForDemoRebootInfoFromXBox();
+    void HandlePotentialReboot();
+    void PreRebootCleanup();
+    BOOL HandlePotentialRebootRecovery();
+    int RequestCacheList(const CExoString& sList, int* pNumRequested);
+    unsigned __int64 GetFadeEndTime() { return m_nFadeEndTime; }
+    void ResetInputTime()
+    {
+        unsigned __int64 nTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+        m_nFadeEndTime = nTime;
+        m_nLastInputTime = nTime;
+    }
     void ResetIdleTime() { m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer(); }
     void DeactivateAttractMode();
     void SetInputClass(int nInputClass);
-    void SetEventDescriptions(); void LoadResources(); void ActivateCombatGUI(); void DeactivateCombatGUI(); void HandleInputPanic(); void ProcessInput();
-    int HandlePotentialRebootLoadScreen(); void UpdateGamePaused(); void UpdateCombatPaused(); void HideLoad(float fTime, int bFadeIn, int bShowLoadScreen);
-    void SetHenchmenRims(int nBaseCamp, int nState) { m_nRimBaseCamp = nBaseCamp; m_nRimState = nState; }
+    void SetEventDescriptions();
+    void LoadResources();
+    void ActivateCombatGUI();
+    void DeactivateCombatGUI();
+    void HandleInputPanic();
+    void ProcessInput();
+    int HandlePotentialRebootLoadScreen();
+    void UpdateGamePaused();
+    void UpdateCombatPaused();
+    void HideLoad(float fTime, int bFadeIn, int bShowLoadScreen);
+    void SetHenchmenRims(int nBaseCamp, int nState)
+    {
+        m_nRimBaseCamp = nBaseCamp;
+        m_nRimState = nState;
+    }
     CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
     CCampaign* GetCampaign() { return m_pCampaign; }
-    CManagerWarriors* GetGuiManager() { return m_pGuiManager; } CCombatLog* GetCombatLog() { return m_pCombatLog; } BOOL IsPaused() { return m_bGamePaused || m_bPauseRequested; } void RequestPause() { m_bPauseRequested = TRUE; m_bUnpauseRequested = FALSE; }
+    CManagerWarriors* GetGuiManager() { return m_pGuiManager; }
+    CCombatLog* GetCombatLog() { return m_pCombatLog; }
+    BOOL IsPaused() { return m_bGamePaused || m_bPauseRequested; }
+    void RequestPause()
+    {
+        m_bPauseRequested = TRUE;
+        m_bUnpauseRequested = FALSE;
+    }
     CGameOptions* GetGameOptions() { return m_pGameOptions; }
     CCombat* GetCombat() { return m_pCombat; }
     CWorldTimer* GetWorldTimer() { return m_pWorldTimer; }
     CAIMaster* GetAIMaster() { return m_pAIMaster; }
     CWarTlkTable* GetTlkTable() { return m_pTlkTable; }
-    CWorldTimer* GetPauseTimer() { return m_pPauseTimer; } CXbInput* GetXbInput() { return &m_cXbInput; } BOOL GetGamePaused() { return m_bGamePaused; } BOOL GetRestoreCombatState() { return m_bRestoreCombatState; } CExoMoviePlayer* GetMoviePlayer() { return m_pMoviePlayer; } float GetFrameTime() { return m_fFrameTime; } float GetElapsed() { return m_fElapsed; } float GetRealFrameTime() { return m_fRealFrameTime; }
+    CWorldTimer* GetPauseTimer() { return m_pPauseTimer; }
+    CXbInput* GetXbInput() { return &m_cXbInput; }
+    BOOL GetGamePaused() { return m_bGamePaused; }
+    BOOL GetRestoreCombatState() { return m_bRestoreCombatState; }
+    CExoMoviePlayer* GetMoviePlayer() { return m_pMoviePlayer; }
+    float GetFrameTime() { return m_fFrameTime; }
+    float GetElapsed() { return m_fElapsed; }
+    float GetRealFrameTime() { return m_fRealFrameTime; }
     class CControllerRumble* GetControllerRumble() { return m_pControllerRumble; }
     CWorldTimer* GetGameTimer() { return m_pGameTimer; }
 
     int m_nBuildNumber;                     // +0
     unsigned long m_nVersion;               // +4, the version saved with the game
-    CExoString m_sBuildName; CExoString m_sBuildDate; // +8, +20
+    CExoString m_sBuildName;                // +8
+    CExoString m_sBuildDate;                // +20
     float m_fFrameTime;                     // +32, the seconds of the frame
     float m_fElapsed;                       // +36, the seconds since the last frame
     float m_fRealFrameTime;                 // +40, the same without the time scale
@@ -96,8 +155,16 @@ public:
     int m_bCombatPaused;                    // +72
     int m_nReserved76;                      // +76, not named yet
     unsigned __int64 m_nFadeEndTime;        // +80
-    unsigned __int64 m_nLastInputTime; int m_nReserved96; int m_nReserved100; int m_nReserved104; int m_nReserved108; int m_nReserved112; CExoString m_sReserved116; unsigned char m_pReserved128[8]; // +88, when an action was last set; +96 to +135, not named yet
-    float m_fHideLoadTime; int m_bHideLoadShown; // +136, how long the load is hidden, and whether the load screen shows
+    unsigned __int64 m_nLastInputTime;      // +88, when an action was last set
+    int m_nReserved96;                      // +96, not named yet
+    int m_nReserved100;                     // +100, not named yet
+    int m_nReserved104;                     // +104, not named yet
+    int m_nReserved108;                     // +108, not named yet
+    int m_nReserved112;                     // +112, not named yet
+    CExoString m_sReserved116;              // +116, not named yet
+    unsigned char m_pReserved128[8];        // +128, not named yet
+    float m_fHideLoadTime;                  // +136, how long the load is hidden
+    int m_bHideLoadShown;                   // +140, whether the load screen shows
     int m_nRimBaseCamp;                     // +144, the henchmen rims to load behind the load screen
     int m_nRimState;                        // +148
     CVirtualMachineCommands* m_pVirtualMachineCommands; // +152
@@ -121,23 +188,32 @@ public:
     CObjectId m_oidFocusCreature;           // +60296
     CDyingEffects m_cDyingEffects;          // +60300
     CRebootInfo* m_pRebootInfo;             // +60308
-    CInputTypeManager* m_pGameInput; CInputTypeManager* m_pCombatInput; // +60312, held while the player walks or fights
+    CInputTypeManager* m_pGameInput;        // +60312, held while the player walks
+    CInputTypeManager* m_pCombatInput;      // +60316, held while the player fights
     CAnimationSystem* m_pAnimationSystem;   // +60320
-    float m_fEnvironmentSpeed; int m_bCombatInputEnabled; int m_bThreadedMovie; // +60324, of the scene before the pause; +60332, a movie plays over the loading screen
+    float m_fEnvironmentSpeed;              // +60324, of the scene before the pause
+    int m_bCombatInputEnabled;              // +60328
+    int m_bThreadedMovie;                   // +60332, a movie plays over the loading screen
     CInterpManager m_cInterpManager;        // +60336
     CMiniGameStats m_cMiniGameStats;        // +60348, the statistics of the last minigame
-    int m_bMiniGameScriptRun; float m_afReserved60432[3]; int m_nReserved60444; // +60428 to +60447, not named yet
+    int m_bMiniGameScriptRun;               // +60428
+    float m_afReserved60432[3];             // +60432, not named yet
+    int m_nReserved60444;                   // +60444, not named yet
     int m_nStyleSortMode;                   // +60448, the order of the style page (STYLE_SORT_)
-    CObjectId m_oidDepthOfFieldCenter; void SetDepthOfFieldCenter(CObjectId oidCenter) { m_oidDepthOfFieldCenter = oidCenter; } // +60452
+    CObjectId m_oidDepthOfFieldCenter;      // +60452
+    void SetDepthOfFieldCenter(CObjectId oidCenter) { m_oidDepthOfFieldCenter = oidCenter; }
     float m_fDepthOfFieldWidth;             // +60456
     float m_fReserved60460;                 // +60460, not named yet
     int m_bSepiaEffect;                     // +60464
-    char m_szLastWorldMapDestination[256]; Vector m_vSaturation; float m_fSaturation; // +60468; +60724, of the whole screen
+    char m_szLastWorldMapDestination[256];  // +60468
+    Vector m_vSaturation;                   // +60724, of the whole screen
+    float m_fSaturation;                    // +60736
     int m_nMainMenuSelection;               // +60740
     int m_bPlayingMovie;                    // +60744
     int m_bJadeMasterSaveExists;            // +60748
     int m_bJadeMasterMode;                  // +60752
-    int m_bIsInPOPBattle2; CAppBaseReserved m_cReserved60760; // +60756; +60760, not named yet
+    int m_bIsInPOPBattle2;                  // +60756
+    CAppBaseReserved m_cReserved60760;      // +60760, not named yet
 
     CObjectId GetFocusCreature() { return m_oidFocusCreature; }
 };

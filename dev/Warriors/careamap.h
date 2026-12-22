@@ -99,7 +99,8 @@ public:
     virtual void DrawAfterAllControls(float fElapsed);
     virtual void UpdateFogOfWar();
 
-    void SetMapMode(eMapMode eMode); void NextMapMode();
+    void SetMapMode(eMapMode eMode);
+    void NextMapMode();
     void CleanMapNotes();
     void Update();
     void RepositionMapNotes(CGuiExtent cExtent, float fDelay);

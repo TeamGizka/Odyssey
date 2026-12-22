@@ -31,7 +31,8 @@ public:
     int PlayAnimationBySpeed(int nDirection, int bLoop);
 
     CCreature* m_pCreature;
-    int m_nCurrentAnimation; int GetCurrentAnimation() { return m_nCurrentAnimation; }
+    int m_nCurrentAnimation;
+    int GetCurrentAnimation() { return m_nCurrentAnimation; }
 };
 
 #endif

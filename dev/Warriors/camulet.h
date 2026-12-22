@@ -28,13 +28,15 @@ public:
 
     void Save(CResGFF* pRes, CResStruct* pStruct);
     int GetGemCount(int nGem);
-    int SetGem(CGem* pGem, int nSlot); void SubtractGemEffects();
+    int SetGem(CGem* pGem, int nSlot);
+    void SubtractGemEffects();
     float AdjustDamage(float fDamage, unsigned char nDamageType);
     void AddPermanentGem(CGem* pGem);
     int GetMaxNumOpenSlots();
     int GetNumEmptySlots();
     void ResolveCombatGems(int bEquip);
-    void SetState(int nState); unsigned char GetState() { return m_nType; }
+    void SetState(int nState);
+    unsigned char GetState() { return m_nType; }
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
 
     BOOL m_bActive;                                     // +4

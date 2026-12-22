@@ -151,7 +151,9 @@ public:
     void DeactivateCurrentArea();
 //
     void AddConversationString(const CExoLocString& lsSpeaker, CExoLocString lsText, const CResRef& cSoundBank);
-    CArea* GetActiveArea(); void SetRegisteredScript(const CResRef& cScript) { m_cRegisteredScript = cScript; } CPathEngine* GetPathEngine() { return m_pPathEngine; }
+    CArea* GetActiveArea();
+    void SetRegisteredScript(const CResRef& cScript) { m_cRegisteredScript = cScript; }
+    CPathEngine* GetPathEngine() { return m_pPathEngine; }
     BOOL SaveInProgress(int nSaveType);
     unsigned __int64 GetPlayedTime();
     BOOL DeleteOldestAutoSave(int& nNextNumber);
@@ -181,7 +183,8 @@ public:
     void SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUsed);
     void LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bool bUnused1, int nUnused2, bool bUnused3, int* pStats, int nMission);
     void ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
-    int GetLoadMovieID(); void GetSavedGameImage(int bFullScreen, int bNow);
+    int GetLoadMovieID();
+    void GetSavedGameImage(int bFullScreen, int bNow);
     void ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bReserved, int nReserved, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
     void DeleteMiniGame();
     void AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, unsigned long nGrowBy);
@@ -213,7 +216,8 @@ public:
     int ExportPlayer(CExoString& sFileName);
     void StopLastConversationVO(unsigned short nAnimation);
     int GetDialogShotConstraintMinLength();
-    CScriptVarTable* GetVarTable() { return &m_cVarTable; } unsigned long GetActiveAreaIndex() { return m_oidActiveArea.GetIndex(); }
+    CScriptVarTable* GetVarTable() { return &m_cVarTable; }
+    unsigned long GetActiveAreaIndex() { return m_oidActiveArea.GetIndex(); }
     unsigned int GetTotalCreatureCount()
     {
         unsigned int nArea = m_oidActiveArea.GetArea();
@@ -237,7 +241,9 @@ public:
     unsigned long m_nTagLookupSize;         // +336
     unsigned long m_nTagLookupAllocated;    // +340
     unsigned __int64 m_nStartTime;          // +344
-    int GetChapter() { return m_nReserved416; } const CExoString& GetPendingAreaTag() { return m_sPendingAreaTag; } const CExoString& GetPendingWayPoint() { return m_sPendingWayPoint; }
+    int GetChapter() { return m_nReserved416; }
+    const CExoString& GetPendingAreaTag() { return m_sPendingAreaTag; }
+    const CExoString& GetPendingWayPoint() { return m_sPendingWayPoint; }
     unsigned __int64 m_nTimePlayed;         // +352
     unsigned int m_nMinCombatDifficulty;    // +360
     int m_nReserved364;                     // +364, not named yet
@@ -261,7 +267,8 @@ public:
     CPathEngine* m_pPathEngine;             // +480
     CGameObject* m_pConversationObject;     // +484, the object whose conversation runs
     float m_fViewAngle;                     // +488, the camera's view angle before the cutscene
-    unsigned long m_nHexGridSize; unsigned long GetHexGridSize() const { return m_nHexGridSize; }           // +492, the cutscenes running
+    unsigned long m_nHexGridSize;           // +492, the cutscenes running
+    unsigned long GetHexGridSize() const { return m_nHexGridSize; }
     unsigned int m_nConversationCutscenes;  // +496
     int m_nScriptCutscenes;                 // +500
     CExoLinkedList m_lDisabledTriggers;     // +504

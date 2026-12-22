@@ -146,7 +146,11 @@ public:
     void PointToTarget();
     Vector Activate(CCameraParameters* pParameters, CAurObject* pCamera, CAurObject* pTarget);
 
-    void SetTarget(CAurObject* pTarget) { m_pTarget = NULL; m_pTarget = pTarget; }
+    void SetTarget(CAurObject* pTarget)
+    {
+        m_pTarget = NULL;
+        m_pTarget = pTarget;
+    }
     SafePointer<CAurObject> m_pTarget;      // +56
     CAurObject* m_pCamera;                  // +60
     CAurPart* m_pTargetPart;                // +64
@@ -184,7 +188,11 @@ public:
     void PointToTarget(float fTimeStep);
     void Activate(Vector vPosition, CCameraParameters* pParameters, Vector& vTargetPosition, CAurObject* pCamera, CAurObject* pTarget);
 
-    void SetTarget(CAurObject* pTarget) { m_pTarget = NULL; m_pTarget = pTarget; }
+    void SetTarget(CAurObject* pTarget)
+    {
+        m_pTarget = NULL;
+        m_pTarget = pTarget;
+    }
     SafePointer<CAurObject> m_pTarget;      // +56
     CAurObject* m_pCamera;                  // +60
     CCameraParameters* m_pParameters;       // +64
@@ -271,7 +279,8 @@ public:
     CCutsceneSmoothPath() { Reset(); }
 
     void Reset();
-    Vector Update(float fTimeStep); BOOL IsFinished() { return m_fElapsed >= m_fTime; }
+    Vector Update(float fTimeStep);
+    BOOL IsFinished() { return m_fElapsed >= m_fTime; }
 
     CObjectId m_oidWaypoints[MAX_SMOOTH_PATH_WAYPOINTS]; // +0
     int m_nNumWaypoints;                    // +32
@@ -342,8 +351,16 @@ public:
     int CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit, CGameObject* pSpeaker, CGameObject* pListener, CObjectId oidTarget);
     BOOL ValidateShot(const Vector& vPosition, const Vector& vTarget, CGameObject* pSpeaker, CGameObject* pListener, int nMode, unsigned int nCheck);
     void Reset(CAurObject* pCamera, CObjectId oidOwner);
-    void SetState(unsigned int nState) { m_nLastState = m_nState; m_nState |= nState; }
-    void ClearState(unsigned int nState) { m_nLastState = m_nState; m_nState &= ~nState; }
+    void SetState(unsigned int nState)
+    {
+        m_nLastState = m_nState;
+        m_nState |= nState;
+    }
+    void ClearState(unsigned int nState)
+    {
+        m_nLastState = m_nState;
+        m_nState &= ~nState;
+    }
 
     void TargetPosition(Vector vPosition, float fTime, int bPauseConversation);
     bool TargetMidpoint(CObjectId oidTarget, CObjectId oidTarget2, float fTime, int bPauseConversation);
@@ -368,9 +385,23 @@ public:
     int DialogShotCamera(unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, int bReactive, CObjectId oidSpeaker, CObjectId oidListener, int nMode, int nSide);
     Vector GetYawPitchRoll();
     // PC 0x0047A150
-    CObjectId GetSpeaker() { if (m_pOwner) { return CObjectId(m_pOwner->GetCGameObject_AI()->GetConversationSpeaker()); } return CObjectId(); }
+    CObjectId GetSpeaker()
+    {
+        if (m_pOwner)
+        {
+            return CObjectId(m_pOwner->GetCGameObject_AI()->GetConversationSpeaker());
+        }
+        return CObjectId();
+    }
     // PC 0x0047A1A0
-    CObjectId GetListener() { if (m_pOwner) { return CObjectId(m_pOwner->GetCGameObject_AI()->GetConversationListener()); } return CObjectId(); }
+    CObjectId GetListener()
+    {
+        if (m_pOwner)
+        {
+            return CObjectId(m_pOwner->GetCGameObject_AI()->GetConversationListener());
+        }
+        return CObjectId();
+    }
 
     CAurCamera* m_pCamera;                  // +56
     CObjectId m_oidMoveTarget;              // +60
