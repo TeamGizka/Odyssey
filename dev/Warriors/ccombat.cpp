@@ -345,8 +345,7 @@ void CCombat::CombatCameraUpdate()
             }
             if (nCount)
             {
-                unsigned int i = 0;
-                while (i < nCount)
+                for (unsigned int i = 0; i < nCount; i++)
                 {
                     CGameObject* pObject = pCampaign->GetGameObject(pList[i]);
                     if (pObject &&
@@ -365,7 +364,6 @@ void CCombat::CombatCameraUpdate()
                             bFound = TRUE;
                         }
                     }
-                    i++;
                 }
             }
         }
@@ -411,7 +409,7 @@ void CCombat::CombatCameraUpdate()
         CGameObject* pSelected = pCampaign->GetGameObject(pPlayer->GetSelectedObjectId());
         if (pSelected && pSelected->AsCCreature() && pSelected->IsActive() && !g_pAppBase->m_bCombatPaused)
         {
-            pPlayer->GetCamTransitionManager()->m_pCombatCamera->SetTargets(pPlayer->m_oidSelf, pSelected->m_oidSelf, TRUE);
+            pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(pPlayer->m_oidSelf, pSelected->m_oidSelf, TRUE);
         }
     }
     int bNoTargets = FALSE;
@@ -470,7 +468,7 @@ void CCombat::CombatCameraUpdate()
             pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(pPlayer->m_oidSelf, CObjectId::INVALID_OID, TRUE);
             if (AurIsDepthOfFieldEnabled())
             {
-                g_pAppBase->m_oidDepthOfFieldCenter = g_pAppBase->m_oidFocusCreature;
+                g_pAppBase->m_oidDepthOfFieldCenter = g_pAppBase->GetFocusCreature();
             }
         }
     }
