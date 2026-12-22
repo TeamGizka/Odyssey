@@ -57,7 +57,7 @@ CExoString CGuiKeyBoard::GetRandomName()
     C2DA* pNames = g_pRules->Get2DArrays()->Get2DA(TWODA_NAMELIST);
     if (pNames != NULL)
     {
-        int nColumn = pNames->GetColumnIndex(m_bFemale ? CExoString("Female") : CExoString("Male"));
+        int nColumn = m_bFemale ? pNames->GetColumnIndex("Female") : pNames->GetColumnIndex("Male");
         int nRows = pNames->GetNumRows();
         int nStrRef;
         int nTries = 0;

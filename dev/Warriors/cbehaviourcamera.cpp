@@ -964,11 +964,9 @@ void CCameraKingdom::FinishOrbitCam(float fDegrees)
 {
     m_bOrbiting = TRUE;
     Quaternion qTurn(zaxis, fDegrees);
-    Vector vPosition = qTurn * (m_pCamera->GetPosition() - m_vTargetPosition);
-
-    vPosition.m_fX += m_vTargetPosition.m_fX;
-    vPosition.m_fY += m_vTargetPosition.m_fY;
-    vPosition.m_fZ = GetCameraGroundHeight(m_pTarget->GetPosition()) + 2.0f;
+    Vector vPosition = qTurn * (m_pCamera->GetPosition() - m_vTargetPosition) + m_vTargetPosition;
+    float fHeight = GetCameraGroundHeight(m_pTarget->GetPosition());
+    vPosition.m_fZ = fHeight + KINGDOM_CAMERA_MAX_HEIGHT;
     m_vOrbitPosition = vPosition;
     m_fOrbitSpeed = 1.0f;
     m_fOrbitDirection = 0.0f;

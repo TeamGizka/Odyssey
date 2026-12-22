@@ -21501,13 +21501,15 @@ int CVirtualMachineCommands::ExecuteCommandSetCalendar(int nCommandId, int nPara
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
     g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    if (g_pAppBase->m_pWorldTimer->CompareWorldTimes(nCalendarDay, nTimeOfDay, g_pAppBase->GetWorldTimer()->ConvertToCalendarDay(nYear, nMonth, nDay), nTimeOfDay) == 1)
+    unsigned long nNewCalendarDay = g_pAppBase->GetWorldTimer()->ConvertToCalendarDay(nYear, nMonth, nDay);
+    if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(nCalendarDay, nTimeOfDay, nNewCalendarDay, nTimeOfDay) == 1)
     {
         return 0;
     }
     unsigned __int64 nSnapshotTime = g_pAppBase->GetWorldTimer()->GetSnapshotTime();
     g_pAppBase->GetWorldTimer()->SetWorldTime(g_pAppBase->GetWorldTimer()->ConvertToCalendarDay(nYear, nMonth, nDay), nTimeOfDay, FALSE);
-    UpdateGameWorldTimerForChangeInGameTimer(g_pAppBase->GetWorldTimer()->GetSnapshotTime() - nSnapshotTime, FALSE);
+    unsigned __int64 nTimeChange = g_pAppBase->GetWorldTimer()->GetSnapshotTime() - nSnapshotTime;
+    UpdateGameWorldTimerForChangeInGameTimer(nTimeChange, FALSE);
     return 0;
 }
 
@@ -21608,8 +21610,6 @@ int CVirtualMachineCommands::ExecuteCommandSetCreatureSpeed(int nCommandId, int 
     }
     return VM_ERROR_STACK_POP;
 }
-//
-//
 //
 //
 
