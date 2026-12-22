@@ -340,17 +340,17 @@ BOOL CArtPlaceable::Save(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
+    unsigned char nTransparent;
     bSuccess = bSuccess
         && (nState == 0 ? TRUE : pRes->WriteFieldINT(pStruct, nState, "State"))
         && pRes->WriteFieldINT(pStruct, m_nPreviousState, "PreviousState")
         && (m_nHealth == 1 ? TRUE : pRes->WriteFieldINT(pStruct, m_nHealth, "HitPoints"))
-        && ((nValue = (unsigned char)m_bTransparent) == 1 ? TRUE : pRes->WriteFieldBYTE(pStruct, nValue, "Transparent"))
+        && ((nTransparent = (unsigned char)m_bTransparent) == 1 ? TRUE : pRes->WriteFieldBYTE(pStruct, nTransparent, "Transparent"))
         && pRes->WriteFieldCExoString(pStruct, m_sSoundCue, "SoundCue");
     bSuccess = bSuccess && (m_lsAreaTransition.QuickCompare(CExoLocString()) || pRes->WriteFieldCExoLocString(pStruct, m_lsAreaTransition, "TransitionText"));
     return bSuccess && m_cInventory.Save(pRes, pStruct);
 }
 
-//
 //
 //
 //
