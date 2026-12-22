@@ -1746,13 +1746,16 @@ CTrigger* CTriggerList::GetCombatArea(int nIndex, int bActiveOnly)
         if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->m_pCombatAreaInfo)
         {
             CTrigger* pCombatTrigger = pObject->AsCTrigger();
-            if (!bActiveOnly)
+            if (bActiveOnly)
+            {
+                if (pCombatTrigger->m_pCombatAreaInfo->m_bActive)
+                {
+                    pTrigger = pObject->AsCTrigger();
+                }
+            }
+            else
             {
                 pTrigger = pCombatTrigger;
-            }
-            else if (pCombatTrigger->m_pCombatAreaInfo->m_bActive)
-            {
-                pTrigger = pObject->AsCTrigger();
             }
         }
     }
