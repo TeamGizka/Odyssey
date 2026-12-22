@@ -73,7 +73,7 @@ unsigned long CSWSCreature::AIActionFlagMine(CSWSObjectActionNode* pAction)
     Vector vPosition;
     float fRange;
     ActivityManager(ACTIVITY_ACTION_OBJECT_INTERACTION);
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[0];
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
     CGameObject* pTarget = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
     if (pTarget == NULL)
     {
@@ -195,10 +195,10 @@ unsigned long CSWSCreature::AIActionExamineMine(CSWSObjectActionNode* pAction)
 {
     Vector vTarget;
     float fRange;
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
 
     ActivityManager(ACTIVITY_ACTION_OBJECT_INTERACTION);
-    oidTarget = (unsigned long)pAction->m_pParameter[0];
+    oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
     CGameObject* pTarget =
         g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
     if (pTarget == NULL)
@@ -485,9 +485,9 @@ void CSWSCreature::SetCombatMode(unsigned char nMode, BOOL bUpdate)
 unsigned long CSWSCreature::AIActionItemCastSpell(CSWSObjectActionNode* pAction)
 {
     Vector vTarget;
-    unsigned long oidItem = (unsigned long)pAction->m_pParameter[0];
+    OBJECT_ID oidItem = (OBJECT_ID)pAction->m_pParameter[0];
     int nPropertyIndex = (int)pAction->m_pParameter[1];
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[3];
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[3];
     float fX = *(float*)&pAction->m_pParameter[4];
     float fY = *(float*)&pAction->m_pParameter[5];
     float fZ = *(float*)&pAction->m_pParameter[6];
@@ -805,7 +805,7 @@ unsigned long CSWSCreature::AIActionChangeFacingObject(CSWSObjectActionNode* pAc
     }
 
     CGameObject* pObject;
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[0];
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
     if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(
             oidTarget, &pObject) != CGameObjectArray::SUCCESS ||
         pObject->m_nObjectType <= CGameObject::OBJECT_TYPE_AREA ||
@@ -868,7 +868,7 @@ unsigned long CSWSCreature::AIActionCheckMoveAwayFromLocation(CSWSObjectActionNo
     {
         Vector vDestination = pArea->ComputeAwayVector(
             m_vPosition, vAway, *(float*)&nDistance, m_pPathfindInformation);
-        unsigned long oidArea = pArea->GetId();
+        OBJECT_ID oidArea = pArea->GetId();
         AddActionToFront(ACTION_CHECK_MOVE_AWAY_FROM_LOCATION, pAction->m_nGroupActionId,
             ACTION_PARAM_FLOAT, &vAway.m_fX, ACTION_PARAM_FLOAT, &vAway.m_fY,
             ACTION_PARAM_FLOAT, &vAway.m_fZ, ACTION_PARAM_INTEGER, &bRun,
@@ -919,7 +919,7 @@ unsigned long CSWSCreature::AIActionCheckInterAreaPathfinding(CSWSObjectActionNo
             float fX = m_pPathfindInformation->m_fNewPointEndX;
             float fY = m_pPathfindInformation->m_fNewPointEndY;
             float fZ = m_pPathfindInformation->m_fNewPointEndZ;
-            unsigned long oidArea = m_pPathfindInformation->m_oidNewPointEndArea;
+            OBJECT_ID oidArea = m_pPathfindInformation->m_oidNewPointEndArea;
             m_pPathfindInformation->m_fNewPointEndX = fX - 5.0f;
             m_pPathfindInformation->m_bAreaLegStarted = TRUE;
             AddMoveToPointActionToFront(pAction->m_nGroupActionId, Vector(fX, fY, fZ),
@@ -945,7 +945,7 @@ unsigned long CSWSCreature::AIActionCheckMoveToObject(CSWSObjectActionNode* pAct
     if (GetDead() == 1 || GetIsPCDying() == 1 || GetDeadTemp() == 1)
         return ACTION_FAILED;
 
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[0];
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
     BOOL bRun = (int)pAction->m_pParameter[1];
     Vector vPosition;
     float fRange = 0.0f;
@@ -969,7 +969,7 @@ unsigned long CSWSCreature::AIActionCheckMoveToObject(CSWSObjectActionNode* pAct
 
     if (pArea != GetArea() || !GetIsInUseRange(oidTarget, 0.0f, 0))
     {
-        unsigned long oidArea = pArea->GetId();
+        OBJECT_ID oidArea = pArea->GetId();
         AddActionToFront(ACTION_CHECK_MOVE_TO_OBJECT, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, ACTION_PARAM_INTEGER, &bRun,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
@@ -989,7 +989,7 @@ unsigned long CSWSCreature::AIActionCheckMoveToObjectRadius(CSWSObjectActionNode
     if (GetDead() == 1 || GetIsPCDying() == 1 || GetDeadTemp() == 1)
         return ACTION_FAILED;
 
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[0];
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
     BOOL bRun = (int)pAction->m_pParameter[1];
     float fRange = *(float*)&pAction->m_pParameter[2];
     float fRadius = *(float*)&pAction->m_pParameter[3];
@@ -1024,7 +1024,7 @@ unsigned long CSWSCreature::AIActionCheckMoveToObjectRadius(CSWSObjectActionNode
     BOOL bInRange = GetIsInUseRange(oidTarget, fExtraRange, bUseRange);
     if (bDifferentArea || !bInRange)
     {
-        unsigned long oidArea = pArea->GetId();
+        OBJECT_ID oidArea = pArea->GetId();
         AddActionToFront(ACTION_CHECK_MOVE_TO_OBJECT_RADIUS, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, ACTION_PARAM_INTEGER, &bRun,
             ACTION_PARAM_FLOAT, &fRange, ACTION_PARAM_FLOAT, &fRadius,
@@ -1049,8 +1049,8 @@ unsigned long CSWSCreature::AIActionCheckMoveToPoint(CSWSObjectActionNode* pActi
     float fX = *(float*)&pAction->m_pParameter[0];
     float fY = *(float*)&pAction->m_pParameter[1];
     float fZ = *(float*)&pAction->m_pParameter[2];
-    unsigned long oidArea = (unsigned long)pAction->m_pParameter[3];
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[4];
+    OBJECT_ID oidArea = (OBJECT_ID)pAction->m_pParameter[3];
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[4];
     BOOL bRun = (int)pAction->m_pParameter[5];
     CGameObject* pObject;
     if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(
@@ -1087,8 +1087,8 @@ unsigned long CSWSCreature::AIActionCheckMoveToPointRadius(CSWSObjectActionNode*
     float fX = *(float*)&pAction->m_pParameter[0];
     float fY = *(float*)&pAction->m_pParameter[1];
     float fZ = *(float*)&pAction->m_pParameter[2];
-    unsigned long oidArea = (unsigned long)pAction->m_pParameter[3];
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[4];
+    OBJECT_ID oidArea = (OBJECT_ID)pAction->m_pParameter[3];
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[4];
     BOOL bRun = (int)pAction->m_pParameter[5];
     float fRange = *(float*)&pAction->m_pParameter[6];
     BOOL bStopAtUseRange = (int)pAction->m_pParameter[7];
@@ -1127,9 +1127,9 @@ unsigned long CSWSCreature::AIActionCheckMoveToFollowRadius(CSWSObjectActionNode
     float fX = *(float*)&pAction->m_pParameter[0];
     float fY = *(float*)&pAction->m_pParameter[1];
     float fZ = *(float*)&pAction->m_pParameter[2];
-    unsigned long oidArea = (unsigned long)pAction->m_pParameter[3];
+    OBJECT_ID oidArea = (OBJECT_ID)pAction->m_pParameter[3];
 
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[4];
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[4];
     int nMovementFlags = (int)pAction->m_pParameter[5];
     float fRadius = *(float*)&pAction->m_pParameter[6];
     CGameObject* pObject;
@@ -1144,7 +1144,7 @@ unsigned long CSWSCreature::AIActionCheckMoveToFollowRadius(CSWSObjectActionNode
             (fRadius + NWSCREATURE_FOLLOW_RADIUS_TOLERANCE))
     {
         CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
-        unsigned long oidCreature = pClient->ServerToClientObjectId(GetId());
+        OBJECT_ID oidCreature = pClient->ServerToClientObjectId(GetId());
         int nIndex = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(oidCreature);
         if (nIndex >= 0)
         {
@@ -1263,7 +1263,7 @@ unsigned long CSWSCreature::AIActionCheckMoveAwayFromObject(CSWSObjectActionNode
         return CSWSObject::ACTION_FAILED;
     }
 
-    unsigned long oidFleeFrom = (unsigned long)pAction->m_pParameter[0];
+    OBJECT_ID oidFleeFrom = (OBJECT_ID)pAction->m_pParameter[0];
     BOOL bRun = (int)pAction->m_pParameter[1];
     float fMoveAwayRange = *(float*)&pAction->m_pParameter[2];
     int nRemainingChecks = (int)pAction->m_pParameter[3];
@@ -1292,7 +1292,7 @@ unsigned long CSWSCreature::AIActionCheckMoveAwayFromObject(CSWSObjectActionNode
                 if (pQueuedAction->m_nActionId ==
                         CSWSObject::ACTION_CHECK_MOVE_AWAY_FROM_OBJECT)
                 {
-                    unsigned long oidQueued = (unsigned long)pQueuedAction->m_pParameter[0];
+                    OBJECT_ID oidQueued = (OBJECT_ID)pQueuedAction->m_pParameter[0];
                     if (pQueuedAction == NULL && oidQueued != 0)
                         return CSWSObject::ACTION_FAILED;
                     if (oidQueued == oidFleeFrom)
@@ -1322,7 +1322,7 @@ unsigned long CSWSCreature::AIActionCheckMoveAwayFromObject(CSWSObjectActionNode
         --nRemainingChecks;
         Vector vDestination = pArea->ComputeAwayVector(
             m_vPosition, vFleeFrom, fMoveAwayRange, m_pPathfindInformation);
-        unsigned long oidArea = pArea->m_nId;
+        OBJECT_ID oidArea = pArea->m_nId;
         CSWSObject::AddActionToFront(
             CSWSObject::ACTION_CHECK_MOVE_AWAY_FROM_OBJECT, pAction->m_nGroupActionId,
             CSWSObject::ACTION_PARAM_OBJECT, &oidFleeFrom,
@@ -1352,8 +1352,8 @@ unsigned long CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
     ActivityManager(ACTIVITY_ACTION_OBJECT_INTERACTION);
 
     void* pItemParam = pAction > NULL ? pAction->m_pParameter[0] : pAction->m_pParameter[0];
-    unsigned long oidItem = (unsigned long)pItemParam;
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[1];
+    OBJECT_ID oidItem = (OBJECT_ID)pItemParam;
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[1];
     float fX, fY, fZ;
     memcpy(&fX, &pAction->m_pParameter[2], sizeof(float));
     memcpy(&fY, &pAction->m_pParameter[3], sizeof(float));
@@ -1496,7 +1496,7 @@ unsigned long CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
             pDoor->m_bTrapDetectable = TRUE;
             pDoor->m_bTrapDisarmable = TRUE;
             pDoor->m_bTrapOneShot = TRUE;
-            unsigned long oidDoor = pDoor->GetId();
+            OBJECT_ID oidDoor = pDoor->GetId();
             CSWSArea* pArea = GetArea();
             pArea->m_pTrapList.Add(oidDoor);
         }
@@ -1514,7 +1514,7 @@ unsigned long CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
             pPlaceable->m_bTrapDetectable = TRUE;
             pPlaceable->m_bTrapDisarmable = TRUE;
             pPlaceable->m_bTrapOneShot = TRUE;
-            unsigned long oidPlaceable = pPlaceable->GetId();
+            OBJECT_ID oidPlaceable = pPlaceable->GetId();
             CSWSArea* pArea = GetArea();
             pArea->m_pTrapList.Add(oidPlaceable);
         }
@@ -1541,7 +1541,7 @@ unsigned long CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
             CSWSArea* pGeometryArea = GetArea();
             pTrigger->CreateNewGeometry(2.0f, vTarget, pGeometryArea);
             pTrigger->AddToArea(GetArea(), m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ, TRUE);
-            unsigned long oidTrigger = pTrigger->GetId();
+            OBJECT_ID oidTrigger = pTrigger->GetId();
             CSWSArea* pArea = GetArea();
             pArea->m_pTrapList.Add(oidTrigger);
         }
@@ -1744,8 +1744,8 @@ BOOL CSWSCreature::CheckProficiencies(CSWSItem* pItem, unsigned long nSlot)
     return TRUE;
 }
 // PC 0x005158E0  Xbox 0x001B3670
-BOOL CSWSCreature::AcquireItem(CSWSItem** ppItem, unsigned long oidCaller,
-                               unsigned long oidRepository, BOOL bDisplayFeedback)
+BOOL CSWSCreature::AcquireItem(CSWSItem** ppItem, OBJECT_ID oidCaller,
+                               OBJECT_ID oidRepository, BOOL bDisplayFeedback)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
@@ -1834,7 +1834,7 @@ unsigned long CSWSCreature::AIActionRandomWalk(CSWSObjectActionNode* pAction)
     float fX = *(float*)&pAction->m_pParameter[0];
     float fY = *(float*)&pAction->m_pParameter[1];
     float fZ = *(float*)&pAction->m_pParameter[2];
-    unsigned long oidArea = (unsigned long)pAction->m_pParameter[3];
+    OBJECT_ID oidArea = (OBJECT_ID)pAction->m_pParameter[3];
     CSWSArea* pArea = g_pAppManager->GetServerExoApp()->GetAreaByGameObjectID(oidArea);
     if (pArea == NULL)
         return ACTION_FAILED;
@@ -1911,8 +1911,8 @@ unsigned long CSWSCreature::AIActionRandomWalk(CSWSObjectActionNode* pAction)
 }
 // PC 0x00516020  Xbox 0x001B3E00
 BOOL CSWSCreature::HandleSubAreaStateChanges(
-    CExoArrayList<unsigned long>* pNewSubAreas,
-    CExoArrayList<unsigned long>* pIntersectingSubAreas,
+    CExoArrayList<OBJECT_ID>* pNewSubAreas,
+    CExoArrayList<OBJECT_ID>* pIntersectingSubAreas,
     BOOL bCheckTriggerType, BOOL bRunScripts)
 {
     CGameObjectArray* pObjectArray =
@@ -1942,7 +1942,7 @@ BOOL CSWSCreature::HandleSubAreaStateChanges(
     }
     for (i = 0; i < pNewSubAreas->num; i++)
     {
-        unsigned long oidSubArea = (*pNewSubAreas)[i];
+        OBJECT_ID oidSubArea = (*pNewSubAreas)[i];
         if (!m_aInSubAreas.Contains(oidSubArea))
         {
             BOOL bEntered = TRUE;
@@ -1988,7 +1988,7 @@ BOOL CSWSCreature::HandleSubAreaStateChanges(
     {
         for (i = 0; i < pIntersectingSubAreas->num; i++)
         {
-            unsigned long oidSubArea = (*pIntersectingSubAreas)[i];
+            OBJECT_ID oidSubArea = (*pIntersectingSubAreas)[i];
             if (!m_aInSubAreas.Contains(oidSubArea))
             {
                 if (pNewSubAreas->Contains(oidSubArea))
@@ -2045,7 +2045,7 @@ BOOL CSWSCreature::HandleSubAreaStateChanges(
 }
 // PC 0x00516630  Xbox 0x001B4410
 BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPosition,
-    Vector* pvDirection, CExoArrayList<unsigned long>* pIntersectingSubAreas)
+    Vector* pvDirection, CExoArrayList<OBJECT_ID>* pIntersectingSubAreas)
 {
     CSWSArea* pArea = GetArea();
     if (pArea == NULL)
@@ -2066,7 +2066,7 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
         bAtEnd = TRUE;
     if (m_pPathfindInformation->m_oidMovingTo != OBJECT_INVALID)
     {
-        unsigned long oidTarget = m_pPathfindInformation->m_oidMovingTo;
+        OBJECT_ID oidTarget = m_pPathfindInformation->m_oidMovingTo;
         Vector vTarget;
         float fUseRange = 0.0f;
         if (GetUseRange(oidTarget, vTarget, fUseRange, 0) != 0)
@@ -2095,11 +2095,11 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
             Vector vTargetEye = vTarget;
             vTargetEye.m_fZ += 1.5f;
             Vector vHit;
-            unsigned long oidHit;
+            OBJECT_ID oidHit;
             if (vDelta * vDelta <= m_pPathfindInformation->m_fPointTolerance *
                                    m_pPathfindInformation->m_fPointTolerance)
             {
-                unsigned long oidTarget = m_pPathfindInformation->m_oidMovingTo;
+                OBJECT_ID oidTarget = m_pPathfindInformation->m_oidMovingTo;
                 if (GetArea()->ClearLineOfSight(vEye, vTargetEye, &vHit, &oidHit, GetId(),
                         oidTarget, 0, 0) != 0 &&
                     GetArea()->NoNonWalkPolysDetailed(vEye, vTargetEye,
@@ -2129,7 +2129,7 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
                 Vector vLastEye = vLast;
                 vLastEye.m_fZ = GetArea()->ComputeHeight(vLastEye, 0, NULL) + 1.5f;
                 Vector vHit;
-                unsigned long oidHit;
+                OBJECT_ID oidHit;
                 if (GetArea()->ClearLineOfSight(vEye, vLastEye, &vHit, &oidHit,
                                                 GetId(), OBJECT_INVALID, 0, 0) != 0 &&
                     GetArea()->NoNonWalkPolysDetailed(vEye, vLastEye,
@@ -2145,7 +2145,7 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
         }
     }
 
-    unsigned long oidBlockingCreature;
+    OBJECT_ID oidBlockingCreature;
     BOOL bBlocked = FALSE;
     while (!bBlocked && nPoint < nPoints)
     {
@@ -2294,8 +2294,8 @@ unsigned long CSWSCreature::AIActionPickUpItem(CSWSObjectActionNode* pAction)
     Vector vSafePosition;
     ActivityManager(ACTIVITY_ACTION_OBJECT_INTERACTION);
 
-    unsigned long oidItem = (unsigned long)pAction->m_pParameter[0];
-    unsigned long oidRepository = (unsigned long)pAction->m_pParameter[1];
+    OBJECT_ID oidItem = (OBJECT_ID)pAction->m_pParameter[0];
+    OBJECT_ID oidRepository = (OBJECT_ID)pAction->m_pParameter[1];
     unsigned char bDisplayFeedback = (unsigned char)pAction->m_pParameter[3];
     CSWSMessage* pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
     CServerExoAppInternal* pAppInternal = g_pAppManager->GetServerExoApp()->m_pcExoAppInternal;
@@ -2399,9 +2399,9 @@ void CSWSCreature::ClearVisibleList()
 // PC 0x0051B7B0  Xbox 0x001B9BB0
 BOOL CSWSCreature::UpdateSubareasOnMoveTo(
     const Vector& vFrom, const Vector& vTo, BOOL bUseIntersectList,
-    CExoArrayList<unsigned long>* pIntersectList, BOOL bCheckTriggerType)
+    CExoArrayList<OBJECT_ID>* pIntersectList, BOOL bCheckTriggerType)
 {
-    CExoArrayList<unsigned long> lstNewSubAreas;
+    CExoArrayList<OBJECT_ID> lstNewSubAreas;
     g_pAppManager->GetServerExoApp()->GetObjectArray();
     CSWSArea* pArea = GetArea();
     if (pArea == NULL)
@@ -2412,7 +2412,7 @@ BOOL CSWSCreature::UpdateSubareasOnMoveTo(
     BOOL bInSubAreas = pArea->InSubAreas(vTo, &lstNewSubAreas);
     if (!bUseIntersectList)
     {
-        CExoArrayList<unsigned long> lstIntersectingSubAreas;
+        CExoArrayList<OBJECT_ID> lstIntersectingSubAreas;
         pArea->IntersectingLineSegment(vFrom, vTo, &lstIntersectingSubAreas);
         if ((bWasInSubAreas || bInSubAreas) &&
             HandleSubAreaStateChanges(&lstNewSubAreas, &lstIntersectingSubAreas,
@@ -2436,10 +2436,10 @@ BOOL CSWSCreature::UpdateSubareasOnMoveTo(
 }
 // PC 0x0051B940  Xbox 0x001B9D40
 BOOL CSWSCreature::UpdateSubareasOnJumpPosition(const Vector& vPosition,
-                                                unsigned long oidArea,
+                                                OBJECT_ID oidArea,
                                                 BOOL bRunScripts)
 {
-    CExoArrayList<unsigned long> lstNewSubAreas;
+    CExoArrayList<OBJECT_ID> lstNewSubAreas;
     CGameObjectArray* pObjectArray;
     CGameObject* pObject;
     CSWSArea* pArea;
@@ -2554,7 +2554,7 @@ int CSWSCreature::WalkUpdateLocation()
 
     Vector vPosition;
     Vector vDirection;
-    CExoArrayList<unsigned long> lstIntersectingSubAreas;
+    CExoArrayList<OBJECT_ID> lstIntersectingSubAreas;
     int nWayPoint = m_pPathfindInformation->m_nCurrentWayPoint;
     BOOL bAtEnd = WalkUpdateLocationDistance(fRate, &vPosition, &vDirection,
                                            &lstIntersectingSubAreas);
@@ -2589,7 +2589,7 @@ int CSWSCreature::WalkUpdateLocation()
         }
     }
 
-    unsigned long oidTarget = m_pPathfindInformation->m_oidMovingTo;
+    OBJECT_ID oidTarget = m_pPathfindInformation->m_oidMovingTo;
     CGameObject* pTarget = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
     if (pTarget != NULL)
     {
@@ -2661,7 +2661,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_ForcePushed()
     if (fDistance != 0.0f)
     {
         Vector vPosition, vDirection;
-        CExoArrayList<unsigned long> lstIntersectingSubAreas;
+        CExoArrayList<OBJECT_ID> lstIntersectingSubAreas;
         BOOL bAtEnd = WalkUpdateLocationDistance(fDistance, &vPosition, &vDirection,
                                                 &lstIntersectingSubAreas);
         if (bAtEnd == FALSE)
@@ -2702,7 +2702,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_ForcePushed()
 int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader()
 {
     CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
-    unsigned long oidClient = pClient->ServerToClientObjectId(GetId());
+    OBJECT_ID oidClient = pClient->ServerToClientObjectId(GetId());
     int nMember = g_pAppManager->m_pClientExoApp->GetSWParty()->GetIndex(oidClient);
     if (nMember == -1)
         return ACTION_IN_PROGRESS;
@@ -2940,10 +2940,10 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_FindPath(
     pMember->m_nFollowPathIndex = nPathIndex;
     m_pPathfindInformation->SetBlockingCreature(OBJECT_INVALID);
 
-    unsigned long oidTarget = OBJECT_INVALID;
+    OBJECT_ID oidTarget = OBJECT_INVALID;
     BOOL bMoveRun = TRUE;
     float fRange = NWSCREATURE_FOLLOW_DESTINATION_RANGE;
-    unsigned long oidArea = GetArea()->GetId();
+    OBJECT_ID oidArea = GetArea()->GetId();
     BOOL bCommandable = m_bCommandable;
     m_bCommandable = TRUE;
     CSWSObjectActionNode* pAction = GetAction(ACTION_FOLLOW_LEADER);
@@ -2986,7 +2986,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_FindPath(
     }
     m_nAnimationState = -1;
     m_bCommandable = bCommandable;
-    unsigned long oidLeader = g_pAppManager->GetClientExoApp()->
+    OBJECT_ID oidLeader = g_pAppManager->GetClientExoApp()->
         GetSWParty()->m_aPartyMemberData[0].m_oidCreature;
     oidLeader = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidLeader);
     CSWSCreature* pLeader = g_pAppManager->GetServerExoApp()->
@@ -3018,7 +3018,7 @@ void CSWSCreature::UpdateVisibleList(unsigned char nUpdateType)
     CSWParty* pParty;
     CServerExoApp* pServer;
     CSWSCreature* pCreature;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     CSWSArea* pArea = GetArea();
     if (pArea != NULL)
     {
@@ -3123,7 +3123,7 @@ void CSWSCreature::UpdateVisibleList(unsigned char nUpdateType)
     m_bVisibleListUpdatePending = FALSE;
 }
 // PC 0x00517960  Xbox 0x001B5880
-void CSWSCreature::RemoveFromVisibleList(unsigned long oidObject)
+void CSWSCreature::RemoveFromVisibleList(OBJECT_ID oidObject)
 {
     int i;
     CSWVisibilityNode* pNode;
@@ -3145,7 +3145,7 @@ void CSWSCreature::RemoveFromVisibleList(unsigned long oidObject)
     }
 }
 // PC 0x005179E0  Xbox 0x001B5900
-BOOL CSWSCreature::CheckVisibleList(unsigned long oidObject)
+BOOL CSWSCreature::CheckVisibleList(OBJECT_ID oidObject)
 {
     int i;
 
@@ -3159,7 +3159,7 @@ BOOL CSWSCreature::CheckVisibleList(unsigned long oidObject)
     return FALSE;
 }
 // PC 0x00517A20  Xbox 0x001B5940
-CSWVisibilityNode* CSWSCreature::GetVisibleListElement(unsigned long oidObject)
+CSWVisibilityNode* CSWSCreature::GetVisibleListElement(OBJECT_ID oidObject)
 {
     int i;
 
@@ -3179,8 +3179,8 @@ unsigned long CSWSCreature::AIActionHeal(CSWSObjectActionNode* pAction)
         return ACTION_FAILED;
 
     ActivityManager(ACTIVITY_ACTION_OBJECT_INTERACTION);
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[0];
-    unsigned long oidItem = (unsigned long)pAction->m_pParameter[1];
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
+    OBJECT_ID oidItem = (OBJECT_ID)pAction->m_pParameter[1];
     int nHealOption = (int)pAction->m_pParameter[2];
     BOOL bApproach = (int)pAction->m_pParameter[3];
     CSWSCreature* pTarget = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidTarget);
@@ -3416,8 +3416,8 @@ unsigned long CSWSCreature::AIActionEquipItem(CSWSObjectActionNode* pAction)
     if (pAction->m_nNumParams < 3)
         return ACTION_FAILED;
 
-    unsigned long oidItem =
-        (unsigned long)pAction->m_pParameter[CSWSObjectActionNode::EQUIP_ITEM_PARAMETER];
+    OBJECT_ID oidItem =
+        (OBJECT_ID)pAction->m_pParameter[CSWSObjectActionNode::EQUIP_ITEM_PARAMETER];
     unsigned long nInventorySlot =
         (unsigned long)pAction->m_pParameter[CSWSObjectActionNode::EQUIP_SLOT_PARAMETER];
     int nFlags = (int)pAction->m_pParameter[CSWSObjectActionNode::EQUIP_FLAGS_PARAMETER];
@@ -3592,7 +3592,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Offset(
         nLineResult = GetArea()->TestDirectLine(vPosition, vFollowPosition,
             fRadius, fWidth, 0, &hitInfo);
     }
-    unsigned long oidBlocker = g_pAppManager->GetClientExoApp()->
+    OBJECT_ID oidBlocker = g_pAppManager->GetClientExoApp()->
         ServerToClientObjectId(hitInfo.m_oidBlocker);
     if (nLineResult == CSWSArea::DIRECT_LINE_BLOCKED_CREATURE)
     {
@@ -4198,12 +4198,12 @@ float CSWSCreature::ComputeSpeedFactor(float fDistance, int nTime)
 // PC 0x00512FD0  Xbox 0x001B0B10
 BOOL CSWSCreature::WalkUpdateLocationTestDistance(
     const Vector& vStart, const Vector& vEnd,
-    Vector* pvHitPosition, unsigned long* poidHitCreature)
+    Vector* pvHitPosition, OBJECT_ID* poidHitCreature)
 {
     int bCanWalk = TRUE;
     if (GetArea() != NULL)
     {
-        unsigned long oidOldTarget = m_pPathfindInformation->m_oidMovingTo;
+        OBJECT_ID oidOldTarget = m_pPathfindInformation->m_oidMovingTo;
         m_pPathfindInformation->m_oidMovingTo = CGameObjectArray::INVALIDOBJID;
         float fMinHeight;
         float fMaxHeight;
@@ -4220,10 +4220,10 @@ BOOL CSWSCreature::WalkUpdateLocationTestDistance(
         fMinHeight -= NWSCREATURE_WALK_HEIGHT_MARGIN;
         float fHalfStep = m_pPathfindInformation->m_fHeight;
         float fTop = fHalfStep + fMaxHeight + NWSCREATURE_WALK_HEIGHT_MARGIN;
-        unsigned long oidHitObject = OBJECT_INVALID;
-        unsigned long oidHitCreature = OBJECT_INVALID;
+        OBJECT_ID oidHitObject = OBJECT_INVALID;
+        OBJECT_ID oidHitCreature = OBJECT_INVALID;
         CWalkHitInfo hitInfo;
-        unsigned long oidIgnore = m_pPathfindInformation->m_oidIgnoreDoor;
+        OBJECT_ID oidIgnore = m_pPathfindInformation->m_oidIgnoreDoor;
         float fRadius = m_pPathfindInformation->m_fPersonalSpace;
         BOOL bNoNonWalkPolys = GetArea()->NoNonWalkPolysDetailed(
             vStart, vEnd, fMinHeight, fTop,
@@ -4245,7 +4245,7 @@ BOOL CSWSCreature::WalkUpdateLocationTestDistance(
                     GetCreatureByGameObjectID(oidHitCreature);
                 if (pCreature != NULL && BumpFriends(pCreature, vEnd, vStart))
                 {
-                    unsigned long oidBlocker;
+                    OBJECT_ID oidBlocker;
                     if (GetArea()->NoCreaturesOnLine(
                             vStart, vEnd, m_pPathfindInformation, TRUE, 0,
                             &oidBlocker, FALSE, NULL) == TRUE)
@@ -4275,7 +4275,7 @@ unsigned long CSWSCreature::AIActionForceFollowObject(CSWSObjectActionNode* pAct
     if (GetDead() || GetIsPCDying() || GetDeadTemp())
         return ACTION_FAILED;
 
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     BOOL bRun;
     Vector vOffset;
     BOOL bFollowing;
@@ -4283,7 +4283,7 @@ unsigned long CSWSCreature::AIActionForceFollowObject(CSWSObjectActionNode* pAct
     float fWait = NWSCREATURE_FORCE_FOLLOW_WAIT;
 
     EXOXBOXASSERT(pAction->m_nNumParams == 7);
-    oidTarget = (unsigned long)pAction->m_pParameter[0];
+    oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
     bRun = (int)pAction->m_pParameter[1];
     vOffset.m_fX = *(float*)&pAction->m_pParameter[2];
     vOffset.m_fY = *(float*)&pAction->m_pParameter[3];
@@ -4299,7 +4299,7 @@ unsigned long CSWSCreature::AIActionForceFollowObject(CSWSObjectActionNode* pAct
     Vector vLeaderPosition = g_pAppManager->GetClientExoApp()->GetSWParty()->m_vLeaderFollowPosition;
     CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
     Vector vPosition = vLeaderPosition + pParty->m_qLeaderFacing * vOffset;
-    unsigned long oidArea = pObject->AsSWSObject()->m_oidArea;
+    OBJECT_ID oidArea = pObject->AsSWSObject()->m_oidArea;
     Vector vDelta = vPosition - vLastPosition;
 
     if (!bFollowing)
@@ -4354,7 +4354,7 @@ unsigned long CSWSCreature::AIActionForceFollowObject(CSWSObjectActionNode* pAct
 unsigned long CSWSCreature::AIActionCheckForceFollowObject(CSWSObjectActionNode* pAction)
 {
     Vector vPosition = m_vPosition;
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[0];
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
     BOOL bRun = (int)pAction->m_pParameter[1];
     Vector vDestination;
     memcpy(&vDestination.m_fX, &pAction->m_pParameter[2], sizeof(float));
@@ -4420,7 +4420,7 @@ unsigned long CSWSCreature::AIActionDropItem(CSWSObjectActionNode* pAction)
 
     ActivityManager(ACTIVITY_ACTION_OBJECT_INTERACTION);
 
-    unsigned long oidItem = (unsigned long)pAction->m_pParameter[0];
+    OBJECT_ID oidItem = (OBJECT_ID)pAction->m_pParameter[0];
     float fX;
     float fY;
     float fZ;
@@ -4592,16 +4592,16 @@ unsigned char CSWSCreature::CanUnEquipWeapon(CSWSItem* pItem)
 // PC 0x00513EC0  Xbox 0x001B1A20
 unsigned long CSWSCreature::AIActionUnequipItem(CSWSObjectActionNode* pAction)
 {
-    unsigned long oidItem;
-    unsigned long oidTarget;
+    OBJECT_ID oidItem;
+    OBJECT_ID oidTarget;
     BOOL bInstant;
     CSWSPlayer* pPlayer;
     CSWSMessage* pMessage;
 
     ActivityManager(ACTIVITY_ACTION_OBJECT_INTERACTION);
 
-    oidItem = (unsigned long)pAction->m_pParameter[0];
-    oidTarget = (unsigned long)pAction->m_pParameter[1];
+    oidItem = (OBJECT_ID)pAction->m_pParameter[0];
+    oidTarget = (OBJECT_ID)pAction->m_pParameter[1];
     bInstant = (int)pAction->m_pParameter[2];
 
     if (!GetDead() && !GetIsPCDying() && !GetDeadTemp())
@@ -4659,7 +4659,7 @@ CSWSFaction* CSWSCreature::GetFaction()
     return pFactionManager->GetFaction(m_pStats->m_nFactionId);
 }
 // PC 0x00513FF0  Xbox 0x001B1B60
-int CSWSCreature::GetCreatureReputation(unsigned long oidCreature, int nFaction)
+int CSWSCreature::GetCreatureReputation(OBJECT_ID oidCreature, int nFaction)
 {
     int nFaction1;
     int nFaction2;
@@ -4803,7 +4803,7 @@ unsigned long CSWSCreature::AIActionDisappear(CSWSObjectActionNode*)
 // PC 0x00514270  Xbox 0x001B1E00
 unsigned long CSWSCreature::AIActionCounterSpell(CSWSObjectActionNode* pAction)
 {
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     float fRange;
     BOOL bRun;
     BOOL bCheckRange;
@@ -4812,7 +4812,7 @@ unsigned long CSWSCreature::AIActionCounterSpell(CSWSObjectActionNode* pAction)
         return ACTION_FAILED;
 
     ActivityManager(ACTIVITY_ACTION_COUNTERSPELL);
-    oidTarget = (unsigned long)pAction->m_pParameter[0];
+    oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
     CSWSCreature* pTarget =
         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidTarget);
     if (pTarget == NULL || pTarget->GetDead() || pTarget->GetIsPCDying() ||
@@ -4923,7 +4923,7 @@ BOOL CSWSCreature::CheckItemFeatRestrictions(CSWSItem* pItem)
     return TRUE;
 }
 // PC 0x00514700  Xbox 0x001B22D0
-void CSWSCreature::SetFormation(unsigned long oidLeader, int nFormation,
+void CSWSCreature::SetFormation(OBJECT_ID oidLeader, int nFormation,
                                 int nPosition)
 {
     CSWSObject* pLeader = static_cast<CSWSObject*>(
@@ -5022,7 +5022,7 @@ BOOL CSWSCreature::CheckItemClassRestrictions(CSWSItem* pItem)
     return FALSE;
 }
 // PC 0x0051B370  Xbox 0x001B9800
-void CSWSCreature::AddToVisibleList(unsigned long oidObject, BOOL bSeen, BOOL bHeard,
+void CSWSCreature::AddToVisibleList(OBJECT_ID oidObject, BOOL bSeen, BOOL bHeard,
                                   unsigned char nSanctuary, BOOL bInvisible)
 {
     if (!CheckVisibleList(oidObject))
@@ -5049,7 +5049,7 @@ unsigned long CSWSCreature::AIActionSurrenderToEnemies(CSWSObjectActionNode*)
 }
 
 // Dead code: not in the PC executable
-void CSWSCreature::PossessCreature(unsigned long oidCreature)
+void CSWSCreature::PossessCreature(OBJECT_ID oidCreature)
 {
     if (oidCreature != OBJECT_INVALID)
     {
@@ -5218,7 +5218,7 @@ BOOL CSWSCreature::CheckItemRaceRestrictions(CSWSItem* pItem)
     return FALSE;
 }
 // PC 0x00518450  Xbox 0x001B6380
-BOOL CSWSCreature::GetIsInInvitationsOffered(unsigned long oidCreature)
+BOOL CSWSCreature::GetIsInInvitationsOffered(OBJECT_ID oidCreature)
 {
     int i;
     CServerExoApp* pServerApp;
@@ -5253,7 +5253,7 @@ BOOL CSWSCreature::GetIsInInvitationsOffered(unsigned long oidCreature)
     return FALSE;
 }
 // PC 0x00518530  Xbox 0x001B6460
-void CSWSCreature::RemoveFromInvitationsOffered(unsigned long oidCreature)
+void CSWSCreature::RemoveFromInvitationsOffered(OBJECT_ID oidCreature)
 {
     int i;
 
@@ -5269,7 +5269,7 @@ void CSWSCreature::RemoveFromInvitationsOffered(unsigned long oidCreature)
     }
 }
 // PC 0x00518580  Xbox 0x001B64B0
-BOOL CSWSCreature::GetIsInInvitationsIgnored(unsigned long oidCreature)
+BOOL CSWSCreature::GetIsInInvitationsIgnored(OBJECT_ID oidCreature)
 {
     int i;
     CServerExoApp* pServerApp;
@@ -5396,7 +5396,7 @@ unsigned long CSWSCreature::AIActionCastSpell(CSWSObjectActionNode* pAction)
     int nSpellLevel = (int)pAction->m_pParameter[2];
     int nMetamagic = (int)pAction->m_pParameter[3];
     BOOL bOverride = (int)pAction->m_pParameter[4];
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[5];
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[5];
     int nX = (int)pAction->m_pParameter[6];
     int nY = (int)pAction->m_pParameter[7];
     int nZ = (int)pAction->m_pParameter[8];
@@ -5499,7 +5499,7 @@ unsigned long CSWSCreature::AIActionCastSpell(CSWSObjectActionNode* pAction)
         if (GetCombatRound()->m_bEngaged && pTarget != NULL && pTarget->AsSWSCreature() != NULL)
         {
             CSWSCreature* pCreature = pTarget->AsSWSCreature();
-            unsigned long nId = pCreature->m_nId;
+            OBJECT_ID nId = pCreature->m_nId;
             CSWSCombatRound* pcCombatRound = pCreature->m_pcCombatRound;
             pcCombatRound->SetRoundPaused(1, nId);
             pCreature->m_pcCombatRound->SetPauseTimer(nRoundTime, 0);
@@ -5507,7 +5507,7 @@ unsigned long CSWSCreature::AIActionCastSpell(CSWSObjectActionNode* pAction)
         }
     }
     unsigned long nDay, nTime, nElapsedDays, nElapsedTime;
-    unsigned long nId = m_nId;
+    OBJECT_ID nId = m_nId;
     g_pAppManager->GetServerExoApp()->GetActiveTimer(nId)->GetWorldTime(&nDay, &nTime);
     g_pAppManager->GetServerExoApp()->GetWorldTimer()->SubtractWorldTimes(
         nDay, nTime, m_nStartActionCalendarDay, m_nStartActionTimeOfDay, &nElapsedDays, &nElapsedTime);
@@ -5849,7 +5849,7 @@ unsigned long CSWSCreature::AIActionRecoverMine(CSWSObjectActionNode* pAction)
     Vector vPosition;
     float fRange;
     ActivityManager(ACTIVITY_ACTION_OBJECT_INTERACTION);
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[0];
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
     CGameObject* pTarget = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
     if (pTarget == NULL)
     {
@@ -5920,7 +5920,7 @@ unsigned long CSWSCreature::AIActionRecoverMine(CSWSObjectActionNode* pAction)
     unsigned char nTrapType;
     if (pTarget->m_nObjectType == OBJECT_TYPE_TRIGGER)
     {
-        unsigned long oidCreator = pTarget->AsSWSTrigger()->GetCreator();
+        OBJECT_ID oidCreator = pTarget->AsSWSTrigger()->GetCreator();
         CSWSCreature* pCreator = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCreator);
         if (pTarget->AsSWSTrigger()->GetCreator() == m_nId ||
             ((g_pAppManager->m_pServerExoApp->GetPartyTable()->GetIsMember(
@@ -5988,7 +5988,7 @@ unsigned long CSWSCreature::AIActionRecoverMine(CSWSObjectActionNode* pAction)
             pItem->LoadFromTemplate(cResRef);
             if (GetItemRepository(TRUE)->AddItem(&pItem, TRUE, FALSE, TRUE) && pItem != NULL)
                 pItem->SetPossessor(GetId(), TRUE, TRUE, OBJECT_INVALID);
-            CExoArrayList<unsigned long>* pTraps = GetArea() != NULL ? &GetArea()->m_pTrapList : NULL;
+            CExoArrayList<OBJECT_ID>* pTraps = GetArea() != NULL ? &GetArea()->m_pTrapList : NULL;
             if (pTraps != NULL)
             {
                 CSWSArea* pArea = GetArea();
@@ -6049,7 +6049,7 @@ unsigned long CSWSCreature::AIActionDisarmMine(CSWSObjectActionNode* pAction)
     Vector vPosition;
     float fRange;
     ActivityManager(ACTIVITY_ACTION_OBJECT_INTERACTION);
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[0];
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
     CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
     unsigned long nResult;
     if (pObject == NULL)
@@ -6122,7 +6122,7 @@ unsigned long CSWSCreature::AIActionDisarmMine(CSWSObjectActionNode* pAction)
 
         if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_TRIGGER)
         {
-            unsigned long oidCreator = pObject->AsSWSTrigger()->GetCreator();
+            OBJECT_ID oidCreator = pObject->AsSWSTrigger()->GetCreator();
             CSWSCreature* pCreator = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCreator);
             if (pObject->AsSWSTrigger()->GetCreator() == m_nId ||
                 ((g_pAppManager->m_pServerExoApp->GetPartyTable()->GetIsMember(
@@ -6195,7 +6195,7 @@ unsigned long CSWSCreature::AIActionDisarmMine(CSWSObjectActionNode* pAction)
 
         if (bSuccess)
         {
-            CExoArrayList<unsigned long>* pTraps = GetArea() != NULL ? &GetArea()->m_pTrapList : NULL;
+            CExoArrayList<OBJECT_ID>* pTraps = GetArea() != NULL ? &GetArea()->m_pTrapList : NULL;
             if (pTraps != NULL)
             {
                 CSWSArea* pArea = GetArea();
@@ -6255,7 +6255,7 @@ unsigned long CSWSCreature::AIActionDisarmMine(CSWSObjectActionNode* pAction)
     return nResult;
 }
 // PC 0x0051B580  Xbox 0x001B9A10
-void CSWSCreature::AddToInvitationsOffered(unsigned long oidCreature)
+void CSWSCreature::AddToInvitationsOffered(OBJECT_ID oidCreature)
 {
     unsigned long nDay;
     unsigned long nTime;
@@ -6305,7 +6305,7 @@ unsigned long CSWSCreature::DriveUpdateLocation(BOOL bRun)
         return ACTION_FAILED;
     AutoCloseGUIPanels(1);
     UpdateSubareasOnMoveTo(m_vPosition, vPosition, 0, NULL, 1);
-    unsigned long oidDoor = GetArea()->GetDoorCrossed(m_vPosition, vPosition);
+    OBJECT_ID oidDoor = GetArea()->GetDoorCrossed(m_vPosition, vPosition);
     if (oidDoor != OBJECT_INVALID)
     {
         CSWSDoor* pDoor = g_pAppManager->GetServerExoApp()->GetDoorByGameObjectID(oidDoor);
@@ -6324,7 +6324,7 @@ unsigned long CSWSCreature::DriveUpdateLocation(BOOL bRun)
     return nResult;
 }
 // PC 0x0051D060  Xbox 0x001BB5F0
-BOOL CSWSCreature::ReplyToInvitation(int nReply, unsigned long oidInviter)
+BOOL CSWSCreature::ReplyToInvitation(int nReply, OBJECT_ID oidInviter)
 {
     CSWSCreature* pInviter;
     BOOL bReturn;
@@ -6361,7 +6361,7 @@ BOOL CSWSCreature::ReplyToInvitation(int nReply, unsigned long oidInviter)
     return bReturn;
 }
 // PC 0x0051B650  Xbox 0x001B9AE0
-void CSWSCreature::AddToInvitationsIgnored(unsigned long oidCreature)
+void CSWSCreature::AddToInvitationsIgnored(OBJECT_ID oidCreature)
 {
     unsigned long nDay;
     unsigned long nTime;
@@ -6385,7 +6385,7 @@ unsigned long CSWSCreature::AIActionJumpToObject(CSWSObjectActionNode* pAction)
         m_pPathfindInformation == NULL)
         return ACTION_FAILED;
 
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[0];
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
     BOOL bCheckObjects = TRUE;
     if (pAction->m_nNumParams > 1)
         bCheckObjects = (int)pAction->m_pParameter[1];
@@ -6431,7 +6431,7 @@ unsigned long CSWSCreature::AIActionJumpToObject(CSWSObjectActionNode* pAction)
         if (pObject->AsSWSCreature() == NULL)
             return ACTION_FAILED;
         CSWSCreature* pCreature = pObject->AsSWSCreature();
-        unsigned long oidArea = pCreature->m_oidDesiredArea;
+        OBJECT_ID oidArea = pCreature->m_oidDesiredArea;
         pArea = g_pAppManager->GetServerExoApp()->GetAreaByGameObjectID(oidArea);
         vPosition = pCreature->m_vDesiredAreaLocation;
         if (pArea == NULL)
@@ -6448,7 +6448,7 @@ unsigned long CSWSCreature::AIActionJumpToObject(CSWSObjectActionNode* pAction)
         CutWaypointPath();
         float fX = m_vOrientation.m_fX;
         float fY = m_vOrientation.m_fY;
-        unsigned long oidLeader = g_pAppManager->GetClientExoApp()->
+        OBJECT_ID oidLeader = g_pAppManager->GetClientExoApp()->
             GetSWParty()->m_aPartyMemberData[0].m_oidCreature;
         if (GetId() == g_pAppManager->GetServerExoApp()->ClientToServerObjectId(
                 oidLeader))
@@ -6510,7 +6510,7 @@ unsigned long CSWSCreature::AIActionJumpToPoint(CSWSObjectActionNode* pAction)
         float fX = *(float*)&pAction->m_pParameter[0];
         float fY = *(float*)&pAction->m_pParameter[1];
         float fZ = *(float*)&pAction->m_pParameter[2];
-        unsigned long oidArea = (unsigned long)pAction->m_pParameter[3];
+        OBJECT_ID oidArea = (OBJECT_ID)pAction->m_pParameter[3];
         if (pAction->m_nNumParams >= 5)
             bUseSafeLocation = (int)pAction->m_pParameter[4];
         if (pAction->m_nNumParams >= 6)
@@ -6540,7 +6540,7 @@ unsigned long CSWSCreature::AIActionJumpToPoint(CSWSObjectActionNode* pAction)
                 EXOLOG("Jumping To Point:Found safe point at %f %f\n", vSafePosition.m_fX, vSafePosition.m_fY);
                 AutoCloseGUIPanels(0);
                 CutWaypointPath();
-                unsigned long oidLeader = g_pAppManager->GetClientExoApp()->GetSWParty()->m_aPartyMemberData[0].m_oidCreature;
+                OBJECT_ID oidLeader = g_pAppManager->GetClientExoApp()->GetSWParty()->m_aPartyMemberData[0].m_oidCreature;
                 if (GetId() == g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidLeader))
                 {
                     g_pAppManager->GetClientExoApp()->GetSWParty()->ResetAllFollowData(
@@ -6635,7 +6635,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
             Vector vTarget(GetPathfindInformation()->m_fNewPointEndX,
                             GetPathfindInformation()->m_fNewPointEndY,
                             GetPathfindInformation()->m_fNewPointEndZ);
-            unsigned long oidArea = GetPathfindInformation()->m_oidNewPointEndArea;
+            OBJECT_ID oidArea = GetPathfindInformation()->m_oidNewPointEndArea;
             CSWSForcedAction forcedAction;
             forcedAction.m_oidTargetArea = oidArea;
             forcedAction.m_vTargetLocation = vTarget;
@@ -6723,7 +6723,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
         fRate *= 15.0;
     m_fMovementRate = fSpeedFactor;
     Vector vPosition, vDirection;
-    CExoArrayList<unsigned long> lstIntersectingSubAreas;
+    CExoArrayList<OBJECT_ID> lstIntersectingSubAreas;
     int nPoint = m_pPathfindInformation->m_nCurrentWayPoint;
     BOOL bAtEnd = WalkUpdateLocationDistance(fRate, &vPosition, &vDirection, &lstIntersectingSubAreas);
     float fHeight = vPosition.m_fZ - m_vPosition.m_fZ;
@@ -6740,7 +6740,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
     SetPosition(vPosition, 1, 1, 0);
     if (GetInParty())
     {
-        unsigned long oidClient = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(GetId());
+        OBJECT_ID oidClient = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(GetId());
         int nMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(oidClient);
         if (nMember != -1)
         {
@@ -6774,7 +6774,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
         }
         if (m_bInParty != FALSE)
         {
-            unsigned long oidClient = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(GetId());
+            OBJECT_ID oidClient = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(GetId());
             int nMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(oidClient);
             if (nMember != -1)
             {
@@ -6785,8 +6785,8 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
                 CSWPartyMemberData* pMember = &pCurrentParty->m_aPartyMemberData[nMember];
 #endif
                 CSWPartyFollowDataArray* pFollowPaths = &pCurrentParty->m_cFollowPaths;
-                unsigned long oidLeaderClient = pCurrentParty->m_aPartyMemberData[0].m_oidCreature;
-                unsigned long oidLeader = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidLeaderClient);
+                OBJECT_ID oidLeaderClient = pCurrentParty->m_aPartyMemberData[0].m_oidCreature;
+                OBJECT_ID oidLeader = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidLeaderClient);
                 CSWSCreature* pLeader = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidLeader);
                 Vector vDifference;
                 if (pLeader != NULL)
@@ -6833,7 +6833,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
             }
         }
     }
-    unsigned long oidTarget = m_pPathfindInformation->m_oidMovingTo;
+    OBJECT_ID oidTarget = m_pPathfindInformation->m_oidMovingTo;
     CGameObject* pTarget = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
     if (pTarget != NULL)
     {
@@ -6996,7 +6996,7 @@ unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
         vSafePosition += vMovement * fDistance;
         vSafePosition.m_fZ = GetArea()->ComputeHeight(vSafePosition, 0, NULL);
         BOOL bFound = FALSE;
-        unsigned long oidBlocker;
+        OBJECT_ID oidBlocker;
         if (!pArea->NoCreaturesOnLine(m_vPosition, vSafePosition,
                 GetPathfindInformation(), 1, 0, &oidBlocker, 0, NULL) &&
             oidBlocker != OBJECT_INVALID)
@@ -7229,13 +7229,13 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
     memcpy(&fY, &pAction->m_pParameter[1], sizeof(float));
     memcpy(&fZ, &pAction->m_pParameter[2], sizeof(float));
     Vector vDestination(fX, fY, fZ);
-    unsigned long oidArea = (unsigned long)pAction->m_pParameter[3];
+    OBJECT_ID oidArea = (OBJECT_ID)pAction->m_pParameter[3];
     unsigned long nForceDay = 0;
     unsigned long nForceTime = 0;
     Vector vOrientation;
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     if (pAction->m_nNumParams >= 5)
-        oidTarget = (unsigned long)pAction->m_pParameter[MOVE_ACTION_PARAMETER_TARGET];
+        oidTarget = (OBJECT_ID)pAction->m_pParameter[MOVE_ACTION_PARAMETER_TARGET];
     else
         oidTarget = OBJECT_INVALID;
     int nFlags = 0;
@@ -7259,7 +7259,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
         fRange = *(float*)&pAction->m_pParameter[6];
         Vector vDelta = vDestination - m_vPosition;
         Vector vHit;
-        unsigned long oidHit;
+        OBJECT_ID oidHit;
         if (vDelta * vDelta < fRange * fRange && GetArea()->ClearLineOfSight(m_vPosition, vDestination, &vHit, &oidHit, OBJECT_INVALID, OBJECT_INVALID, 0, 0) == 0)
             fRange = 0.0f;
     }
@@ -7369,7 +7369,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
             }
             else
             {
-                unsigned long oidTargetArea = pTarget->GetArea()->GetId();
+                OBJECT_ID oidTargetArea = pTarget->GetArea()->GetId();
                 Vector vTarget = vTargetPosition;
                 if (vOrientation.m_fX != 0.0f || vOrientation.m_fY != 0.0f)
                 {
@@ -7531,7 +7531,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
     m_pPathfindInformation->m_oidMovingTo = oidTarget;
     m_bDriveMode = FALSE;
     Vector vPathDestination;
-    unsigned long oidPathArea;
+    OBJECT_ID oidPathArea;
     if (m_pPathfindInformation->m_bReversePoints == FALSE)
     {
         vPathDestination = Vector(m_pPathfindInformation->m_fNewPointEndX,
@@ -7580,7 +7580,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
         m_pPathfindInformation->m_bWalkStraightLineOnly = FALSE;
         if (nResult == ACTION_COMPLETE)
         {
-            unsigned long oidPathTarget = m_pPathfindInformation->m_oidMovingTo;
+            OBJECT_ID oidPathTarget = m_pPathfindInformation->m_oidMovingTo;
             m_oidAttemptedMovementTarget = oidPathTarget;
             m_pPathfindInformation->SetBlockingCreature(OBJECT_INVALID);
             if (oidPathTarget != oidTarget)
@@ -7685,7 +7685,7 @@ static char* TestLocationIsSafe(char* szArgs)
 {
     float fX = 0.0f;
     float fY = 0.0f;
-    unsigned long oidCreature = OBJECT_INVALID;
+    OBJECT_ID oidCreature = OBJECT_INVALID;
     if (sscanf(szArgs, "%f %f %d", &fX, &fY, &oidCreature) != 3 ||
         oidCreature == OBJECT_INVALID)
         return "usage: TestLocationIsSafe X Y ObjectId";
@@ -7706,7 +7706,7 @@ static char* LocateNearestPathPoint(char* szArgs)
 {
     float fX = 0.0f;
     float fY = 0.0f;
-    unsigned long oidCreature = OBJECT_INVALID;
+    OBJECT_ID oidCreature = OBJECT_INVALID;
     if (sscanf(szArgs, "%f %f %d", &fX, &fY, &oidCreature) != 3 ||
         oidCreature == OBJECT_INVALID)
         return "usage: LocateNearestPathPoint X Y ObjectId";
@@ -7731,7 +7731,7 @@ static char* LocateNearestPathPoint(char* szArgs)
 // Xbox 0x001B25C0
 static char* ValidateCreaturePath(char* szArgs)
 {
-    unsigned long oidCreature = OBJECT_INVALID;
+    OBJECT_ID oidCreature = OBJECT_INVALID;
     int nArgs = sscanf(szArgs, "%d", &oidCreature);
     if (oidCreature == 99999)
         oidCreature = g_pAppManager->m_pServerExoApp->GetPlayerCreatureId();

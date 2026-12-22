@@ -407,7 +407,7 @@ done:
 void CSWCTrigger::AddToRenderList(int nMode)
 {
     CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
-    CExoArrayList<unsigned long>* pTriggers = &pArea->m_lstRenderTriggerIds;
+    CExoArrayList<OBJECT_ID>* pTriggers = &pArea->m_lstRenderTriggerIds;
     pTriggers->Add(m_nId);
 
     CAurScene* pScene = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->m_pScene;
@@ -421,7 +421,7 @@ void CSWCTrigger::AddToRenderList(int nMode)
 void CSWCTrigger::RemoveFromRenderList()
 {
     CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
-    unsigned long oidTrigger = m_nId;
+    OBJECT_ID oidTrigger = m_nId;
 
     if (pArea->m_lstRenderTriggerIds.Contains(oidTrigger) != 0)
     {

@@ -13,7 +13,7 @@
 
 const int CSWSAmbientSound::BATTLE_DELAY = 5000;
 // PC 0x005C95A0  Xbox 0x00247E40
-CSWSAmbientSound::CSWSAmbientSound(unsigned long oidArea)
+CSWSAmbientSound::CSWSAmbientSound(OBJECT_ID oidArea)
 {
     m_oidArea = oidArea;
 }

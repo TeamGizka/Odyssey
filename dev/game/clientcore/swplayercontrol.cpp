@@ -57,7 +57,7 @@ void CSWPlayerControl::SetEnabled(BOOL bEnabled)
     }
 }
 // PC 0x00679340  Xbox 0x00093910
-void CSWPlayerControl::SetPlayer(unsigned long oidPlayer)
+void CSWPlayerControl::SetPlayer(OBJECT_ID oidPlayer)
 {
     CClientExoApp* pClientExoApp;
     if (m_oidPlayer != OBJECT_INVALID)
@@ -182,7 +182,7 @@ CSWPlayerControl::CSWPlayerControl()
     m_bEnabled = 0;
 }
 // Dead code: not in the PC executable
-CSWPlayerControl::CSWPlayerControl(unsigned long oidPlayer, CAurCamera* pCamera)
+CSWPlayerControl::CSWPlayerControl(OBJECT_ID oidPlayer, CAurCamera* pCamera)
 {
     m_oidPlayer = OBJECT_INVALID;
     m_pCamera = 0;
@@ -197,7 +197,7 @@ CSWPlayerControlCamRelative::CSWPlayerControlCamRelative()
 }
 // PC 0x00679780  Xbox 0x00093CB0
 CSWPlayerControlCamRelative::CSWPlayerControlCamRelative(
-    unsigned long oidPlayer, CAurCamera* pCamera)
+    OBJECT_ID oidPlayer, CAurCamera* pCamera)
     : CSWPlayerControl(oidPlayer, pCamera)
 {
     Init();
@@ -380,7 +380,7 @@ int CSWPlayerControlCamRelative::Control(float fTimeStep)
                 else if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode ==
                          CClientOptions::CAMERA_MODE_COMBAT_FACING)
                 {
-                    unsigned long oidTarget = g_pAppManager->GetServerExoApp()->
+                    OBJECT_ID oidTarget = g_pAppManager->GetServerExoApp()->
                         ClientToServerObjectId(g_pAppManager->GetClientExoApp()->GetLastTarget());
                     CSWSCreature* pTarget = g_pAppManager->GetServerExoApp()->
                         GetCreatureByGameObjectID(oidTarget);

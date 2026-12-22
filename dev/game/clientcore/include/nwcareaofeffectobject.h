@@ -80,7 +80,7 @@ public:
     BOOL m_bSnapToGround;
     int m_nAreaEffectId;
     BOOL m_bSoundStarted;
-    unsigned long m_oidCreator;
+    OBJECT_ID m_oidCreator;
 };
 
 #endif

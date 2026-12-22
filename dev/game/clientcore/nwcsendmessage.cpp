@@ -195,7 +195,7 @@ BOOL CSWCMessage::SendPlayerToServerStatus_RequestStatus()
 }
 // PC 0x00677630  Xbox 0x00050710
 int CSWCMessage::SendPlayerToServerGuiContainer_Close(
-    unsigned long oidContainer, BOOL bTakeAll)
+    OBJECT_ID oidContainer, BOOL bTakeAll)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 8;
@@ -213,7 +213,7 @@ int CSWCMessage::SendPlayerToServerGuiContainer_Close(
 BOOL CSWCMessage::SendPlayerToServerInput_CastSpell(
     unsigned long nSpell, unsigned char nMultiClass, unsigned char nDomainLevel,
     unsigned char nMetaMagic, BOOL bCheat, const Vector& vTarget,
-    unsigned long oidTarget)
+    OBJECT_ID oidTarget)
 {
     float fLength;
     unsigned char nFlags = 0;
@@ -285,9 +285,9 @@ BOOL CSWCMessage::SendPlayerToServerJournalMessage_QuestScreenOpen()
     return nResult;
 }
 // PC 0x00677870  Xbox 0x00050960
-int CSWCMessage::SendPlayerToServerInput_GiveItem(unsigned long oidItem,
-                                                  unsigned long oidTarget,
-                                                  unsigned long oidOwner,
+int CSWCMessage::SendPlayerToServerInput_GiveItem(OBJECT_ID oidItem,
+                                                  OBJECT_ID oidTarget,
+                                                  OBJECT_ID oidOwner,
                                                   int nStack)
 {
     unsigned char* pBuffer;
@@ -342,7 +342,7 @@ BOOL CSWCMessage::SendPlayerToServerGuiInventory_Status(int nStatus)
     return SendPlayerToServerMessage(MESSAGE_GUI_INVENTORY, MESSAGE_GUI_INVENTORY_STATUS, pBuffer, nSize);
 }
 // PC 0x00677A90  Xbox 0x000514C0
-BOOL CSWCMessage::SendPlayerToServerInput_Attack(unsigned long oidTarget,
+BOOL CSWCMessage::SendPlayerToServerInput_Attack(OBJECT_ID oidTarget,
                                                  unsigned short nAction)
 {
     unsigned char* pBuffer = NULL;
@@ -360,7 +360,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_Attack(unsigned long oidTarget,
 // PC 0x00677B10  Xbox 0x00051540
 BOOL CSWCMessage::SendPlayerToServerInput_UseSkill(unsigned char nSkill,
                                                    unsigned char nUseType,
-                                                   unsigned long oidTarget,
+                                                   OBJECT_ID oidTarget,
                                                    const Vector& vTarget)
 {
     unsigned char* pBuffer;
@@ -380,10 +380,10 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseSkill(unsigned char nSkill,
     return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_USE_SKILL, pBuffer, nSize);
 }
 // PC 0x00677BD0  Xbox 0x00051600
-BOOL CSWCMessage::SendPlayerToServerInput_UseItem(unsigned long oidItem,
+BOOL CSWCMessage::SendPlayerToServerInput_UseItem(OBJECT_ID oidItem,
                                                   unsigned char nPropertyIndex,
                                                   unsigned char nSubIndex,
-                                                  unsigned long oidTarget,
+                                                  OBJECT_ID oidTarget,
                                                   const Vector& vTarget)
 {
     unsigned char* pBuffer;
@@ -429,7 +429,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseItem(unsigned long oidItem,
     return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_USE_ITEM, pBuffer, nSize);
 }
 // PC 0x00677D10  Xbox 0x00051730
-BOOL CSWCMessage::SendPlayerToServerInput_UseObject(unsigned long oidObject)
+BOOL CSWCMessage::SendPlayerToServerInput_UseObject(OBJECT_ID oidObject)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 4;
@@ -443,7 +443,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseObject(unsigned long oidObject)
     return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_USE_OBJECT, pBuffer, nSize);
 }
 // Dead code: not in the PC executable
-BOOL CSWCMessage::SendPlayerToServerParty_Action(unsigned long oidTarget,
+BOOL CSWCMessage::SendPlayerToServerParty_Action(OBJECT_ID oidTarget,
                                                  int nAction)
 {
     unsigned char* pBuffer;
@@ -477,7 +477,7 @@ BOOL CSWCMessage::SendPlayerToServerParty_Action(unsigned long oidTarget,
     return FALSE;
 }
 // PC 0x00677D70  Xbox 0x00051790
-BOOL CSWCMessage::SendPlayerToServerInput_ChangeDoorState(unsigned long oidDoor,
+BOOL CSWCMessage::SendPlayerToServerInput_ChangeDoorState(OBJECT_ID oidDoor,
                                                           unsigned short nState)
 {
     unsigned char* pBuffer;
@@ -493,8 +493,8 @@ BOOL CSWCMessage::SendPlayerToServerInput_ChangeDoorState(unsigned long oidDoor,
     return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_CHANGE_DOOR_STATE, pBuffer, nSize);
 }
 // PC 0x00677DE0  Xbox 0x00051800
-BOOL CSWCMessage::SendPlayerToServerInput_UnlockObject(unsigned long oidObject,
-                                                       unsigned long oidKey)
+BOOL CSWCMessage::SendPlayerToServerInput_UnlockObject(OBJECT_ID oidObject,
+                                                       OBJECT_ID oidKey)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 8;
@@ -526,7 +526,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_AbortDriveControl()
     return nResult;
 }
 // PC 0x00677EA0  Xbox 0x000518C0
-BOOL CSWCMessage::SendPlayerToServerInput_Dialog(unsigned long oidObject)
+BOOL CSWCMessage::SendPlayerToServerInput_Dialog(OBJECT_ID oidObject)
 {
     unsigned char* pBuffer;
     unsigned long nSize;
@@ -546,7 +546,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_Dialog(unsigned long oidObject)
     return TRUE;
 }
 // PC 0x00677F30  Xbox 0x00051950
-BOOL CSWCMessage::SendPlayerToServerInventory_Equip(unsigned long oidItem,
+BOOL CSWCMessage::SendPlayerToServerInventory_Equip(OBJECT_ID oidItem,
                                                     unsigned long nSlot)
 {
     unsigned char* pBuffer;
@@ -779,7 +779,7 @@ BOOL CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
 
 #ifdef _XBOX
 // Xbox 0x000519C0
-BOOL CSWCMessage::SendPlayerToServerInventory_Unequip(unsigned long oidItem, unsigned long oidRepository)
+BOOL CSWCMessage::SendPlayerToServerInventory_Unequip(OBJECT_ID oidItem, OBJECT_ID oidRepository)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 8;
@@ -834,10 +834,10 @@ int CSWCMessage::SendPlayerToServerCheat_ComputeSafeLocation()
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_COMPUTE_SAFE_LOCATION, NULL, 0);
 }
 // Xbox 0x00051360
-BOOL CSWCMessage::SendPlayerToServerCheat_PlayVisualEffect(unsigned long oidTarget,
+BOOL CSWCMessage::SendPlayerToServerCheat_PlayVisualEffect(OBJECT_ID oidTarget,
                                                            unsigned short nVisualEffect,
                                                            float fDuration,
-                                                           unsigned long oidSource,
+                                                           OBJECT_ID oidSource,
                                                            unsigned char nType)
 {
     unsigned char* pBuffer;
@@ -916,8 +916,8 @@ char* visualeffect(char* szArgs)
     {
         return "Failure: NULL pointers";
     }
-    unsigned long oidSource = g_pAppManager->m_pClientExoApp->GetPlayerCreatureId();
-    unsigned long oidTarget = g_pAppManager->m_pClientExoApp->GetLastTarget();
+    OBJECT_ID oidSource = g_pAppManager->m_pClientExoApp->GetPlayerCreatureId();
+    OBJECT_ID oidTarget = g_pAppManager->m_pClientExoApp->GetLastTarget();
     if (oidTarget == OBJECT_INVALID || oidSource == OBJECT_INVALID)
     {
         return "Failure: Missing target or source";
@@ -957,7 +957,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_Resurrect()
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_RESURRECT, NULL, 0);
 }
 // Xbox 0x000506A0
-BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(unsigned long oidCreature, unsigned short nRace)
+BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(OBJECT_ID oidCreature, unsigned short nRace)
 {
     unsigned char* pBuffer;
     unsigned long nSize;
@@ -973,7 +973,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(unsigned long oidCreat
     return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 // Xbox 0x00051A30
-BOOL CSWCMessage::SendPlayerToServerItem_Add(unsigned long oidArea, const Vector& vPosition,
+BOOL CSWCMessage::SendPlayerToServerItem_Add(OBJECT_ID oidArea, const Vector& vPosition,
                                              const CResRef& cResRef, unsigned char nA,
                                              unsigned char nB, unsigned char nC)
 {
@@ -997,7 +997,7 @@ BOOL CSWCMessage::SendPlayerToServerItem_Add(unsigned long oidArea, const Vector
     return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 // Xbox 0x00051B20
-int CSWCMessage::SendPlayerToServerParty_Add(unsigned long oidArea, const Vector& vPosition,
+int CSWCMessage::SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vPosition,
                                              const CExoString& sTemplate)
 {
     unsigned char* pBuffer;

@@ -116,7 +116,7 @@ float g_SndUpdateTime = 0;
 int SlowGame = 0;
 int CameraVertAxisFlip = 1;
 int CameraHorzAxisFlip = 0;
-unsigned long LockRenderDev = 0;
+OBJECT_ID LockRenderDev = 0;
 
 int g_nClientUnused2 = 0;
 
@@ -170,7 +170,7 @@ BOOL CClientExoAppInternal::Initialize()
     return TRUE;
 }
 // PC 0x005F7DC0  Xbox 0x000267B0
-CWorldTimer* CClientExoAppInternal::GetActiveTimer(unsigned long oidObject)
+CWorldTimer* CClientExoAppInternal::GetActiveTimer(OBJECT_ID oidObject)
 {
     if (oidObject != OBJECT_INVALID && GetActivePauseState() > 0)
     {
@@ -985,7 +985,7 @@ void CClientExoAppInternal::EndLoadBar()
 {
 }
 // PC 0x005F56B0  Xbox 0x00024030
-BOOL CClientExoAppInternal::IsOnExclusionList(unsigned long oidObject)
+BOOL CClientExoAppInternal::IsOnExclusionList(OBJECT_ID oidObject)
 {
     if (m_pPauseExclusionList == NULL)
     {
@@ -996,7 +996,7 @@ BOOL CClientExoAppInternal::IsOnExclusionList(unsigned long oidObject)
 
     while (pNode != NULL)
     {
-        if ((unsigned long)m_pPauseExclusionList->GetAtPos(pNode) == oidObject)
+        if ((OBJECT_ID)m_pPauseExclusionList->GetAtPos(pNode) == oidObject)
         {
             return TRUE;
         }
@@ -1386,7 +1386,7 @@ CSWCPlayer* CClientExoAppInternal::GetPlayerByPlayerID(unsigned long nPlayerId) 
     return NULL;
 }
 #endif
-CSWCPlayer* CClientExoAppInternal::GetPlayerByGameObjectID(unsigned long oidObject)  // PC 0x005F5CB0  Xbox 0x00024860
+CSWCPlayer* CClientExoAppInternal::GetPlayerByGameObjectID(OBJECT_ID oidObject)  // PC 0x005F5CB0  Xbox 0x00024860
 {
     CExoLinkedListNode* pNode = m_lstPlayerList.GetHeadPos();
     void* pData = m_lstPlayerList.GetHead();
@@ -1422,7 +1422,7 @@ void CClientExoAppInternal::AttachPlayerGameObjectToArea()
         }
         else
         {
-            unsigned long nId = pCreature->m_nId;
+            OBJECT_ID nId = pCreature->m_nId;
             m_pModule->SetCameraFollow(nId, 1);
         }
 
@@ -1542,10 +1542,10 @@ void CClientExoAppInternal::UpdateCamera(float fDeltaTime)
 }
 #endif
 void CClientExoAppInternal::AddObjectToHitcheckIgnoreList(  // PC 0x005F6340  Xbox 0x00024D20
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     CExoLinkedListNode* pNode = m_lstHitcheckIgnoreList.GetHeadPos();
-    unsigned long* pOid = m_lstHitcheckIgnoreList.GetHead();
+    OBJECT_ID* pOid = m_lstHitcheckIgnoreList.GetHead();
 
     while (pNode != NULL)
     {
@@ -1557,16 +1557,16 @@ void CClientExoAppInternal::AddObjectToHitcheckIgnoreList(  // PC 0x005F6340  Xb
         pOid = m_lstHitcheckIgnoreList.GetNext(pNode);
     }
 
-    unsigned long* pNew = new unsigned long;
+    OBJECT_ID* pNew = new OBJECT_ID;
     *pNew = oidObject;
     m_lstHitcheckIgnoreList.AddTail(pNew);
 }
 // PC 0x005F63A0  Xbox 0x00024D80
 void CClientExoAppInternal::RemoveObjectFromHitcheckIgnoreList(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     CExoLinkedListNode* pNode = m_lstHitcheckIgnoreList.GetHeadPos();
-    unsigned long* pOid = m_lstHitcheckIgnoreList.GetHead();
+    OBJECT_ID* pOid = m_lstHitcheckIgnoreList.GetHead();
 
     while (pNode != NULL)
     {
@@ -1585,7 +1585,7 @@ void CClientExoAppInternal::ClearPauseExclusionList()
 {
     while (m_pPauseExclusionList->GetHead() != NULL)
     {
-        unsigned long oidObject = (unsigned long)m_pPauseExclusionList->RemoveHead();
+        OBJECT_ID oidObject = (OBJECT_ID)m_pPauseExclusionList->RemoveHead();
         CGameObject* pObject;
         m_pGameObjectArray->GetGameObject(oidObject, &pObject);
         if (pObject != NULL)
@@ -1600,7 +1600,7 @@ void CClientExoAppInternal::ClearPauseExclusionList()
     }
 }
 // PC 0x005F7F10  Xbox 0x00026900
-void CClientExoAppInternal::AddToPauseExclusionList(unsigned long oidObject)
+void CClientExoAppInternal::AddToPauseExclusionList(OBJECT_ID oidObject)
 {
     CGameObject* pObject;
     m_pGameObjectArray->GetGameObject(oidObject, &pObject);
@@ -1609,11 +1609,11 @@ void CClientExoAppInternal::AddToPauseExclusionList(unsigned long oidObject)
     {
         pObject->AsSWCObject()->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1)
             ->EnableForceAnimations();
-        m_pPauseExclusionList->AddTail((unsigned long*)oidObject);
+        m_pPauseExclusionList->AddTail((OBJECT_ID*)oidObject);
 
         unsigned long nDay;
         unsigned long nTime;
-        unsigned long oidTimerObject = pObject->m_nId;
+        OBJECT_ID oidTimerObject = pObject->m_nId;
         GetActiveTimer(oidTimerObject)->GetWorldTime(&nDay, &nTime);
         ((CSWCObject*)pObject)->ResetUpdateTimes(nDay, nTime);
     }
@@ -1630,7 +1630,7 @@ inline void ClientExoAppInternalReserveActions(CExoArrayList<CSWGuiInterfaceActi
 }
 // PC 0x005F7FA0  Xbox 0x00026990
 void CClientExoAppInternal::SetPauseState(unsigned char nPauseState, BOOL bPause,
-                                        CExoLinkedList<unsigned long>* pExclusionList)
+                                        CExoLinkedList<OBJECT_ID>* pExclusionList)
 {
     CWorldTimer* pTimer;
     if (GetPauseState(nPauseState) != bPause)
@@ -1719,7 +1719,7 @@ void CClientExoAppInternal::SetPauseState(unsigned char nPauseState, BOOL bPause
             CExoLinkedListNode* pNode = pExclusionList->GetHeadPos();
             while (pNode)
             {
-                AddToPauseExclusionList((unsigned long)pExclusionList->GetAtPos(pNode));
+                AddToPauseExclusionList((OBJECT_ID)pExclusionList->GetAtPos(pNode));
                 pExclusionList->GetNext(pNode);
             }
             delete pExclusionList;
@@ -1822,11 +1822,11 @@ int CClientExoAppInternal::Uninitialize()
 // PC 0x005F6410
 void CClientExoAppInternal::EmptyHitcheckIgnoreList()
 {
-    unsigned long* pOid;
+    OBJECT_ID* pOid;
 
     while (m_lstHitcheckIgnoreList.GetHeadPos() != NULL)
     {
-        pOid = (unsigned long*)m_lstHitcheckIgnoreList.RemoveHead();
+        pOid = (OBJECT_ID*)m_lstHitcheckIgnoreList.RemoveHead();
 
         if (pOid != NULL)
         {
@@ -1991,7 +1991,7 @@ void CClientExoAppInternal::DoDownloadedResourceDirectories(DoDLResDirParam nPar
 void CClientExoAppInternal::SetHitcheckIgnoreList(List<CAurObject*>* pIgnoreList)
 {
     CExoLinkedListNode* pNode = m_lstHitcheckIgnoreList.GetHeadPos();
-    unsigned long* pOid = m_lstHitcheckIgnoreList.GetHead();
+    OBJECT_ID* pOid = m_lstHitcheckIgnoreList.GetHead();
 
     while (pNode != NULL)
     {
@@ -2089,7 +2089,7 @@ void CClientExoAppInternal::RestartMoviesIfNecessary()  // PC 0x005F9780
 #endif
 // PC 0x005F97E0  Xbox 0x00026EF0
 void CClientExoAppInternal::AddCreatureModelDirectlyToIgnoreList(
-    unsigned long oidCreature, List<CAurObject*>* pIgnoreList)
+    OBJECT_ID oidCreature, List<CAurObject*>* pIgnoreList)
 {
     CSWCCreature* pCreature = GetCreatureByGameObjectID(oidCreature);
 
@@ -2154,7 +2154,7 @@ void CClientExoAppInternal::AddCreatureModelDirectlyToIgnoreList(
 }
 // PC 0x005F99F0  Xbox 0x00027100
 void CClientExoAppInternal::AddItemModelDirectlyToIgnoreList(
-    unsigned long oidItem, List<CAurObject*>* pIgnoreList)
+    OBJECT_ID oidItem, List<CAurObject*>* pIgnoreList)
 {
     CSWCItem* pItem = GetItemByGameObjectID(oidItem);
 
@@ -2174,7 +2174,7 @@ void CClientExoAppInternal::AddItemModelDirectlyToIgnoreList(
 }
 // PC 0x005F9AA0  Xbox 0x000271B0
 void CClientExoAppInternal::AddSimpleObjectModelDirectlyToIgnoreList(
-    unsigned long oidObject, List<CAurObject*>* pIgnoreList)
+    OBJECT_ID oidObject, List<CAurObject*>* pIgnoreList)
 {
     CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
     CSWCObject* pObject = pClientApp->GetGameObject(oidObject);
@@ -2311,7 +2311,7 @@ void CClientExoAppInternal::StartLoadMusic()
     }
 }
 // PC 0x005F6640  Xbox 0x00024FB0
-BOOL CClientExoAppInternal::GetObjectName(unsigned long oidObject, CExoString& sName)
+BOOL CClientExoAppInternal::GetObjectName(OBJECT_ID oidObject, CExoString& sName)
 {
     CExoLinkedListNode* pNode;
     int nStrRef;
@@ -2384,7 +2384,7 @@ BOOL CClientExoAppInternal::GetObjectName(unsigned long oidObject, CExoString& s
     return TRUE;
 }
 // PC 0x005F10F0  Xbox 0x0001DC40
-CGameObject* CClientExoAppInternal::GetGameObject(unsigned long oidObject)
+CGameObject* CClientExoAppInternal::GetGameObject(OBJECT_ID oidObject)
 {
     CGameObjectArray* pArray = m_pGameObjectArray;
     CGameObject* pGameObject = NULL;
@@ -2398,7 +2398,7 @@ CGameObject* CClientExoAppInternal::GetGameObject(unsigned long oidObject)
     return NULL;
 }
 // PC 0x005F1130  Xbox 0x0001DC80
-CSWCItem* CClientExoAppInternal::GetItemByGameObjectID(unsigned long nId)
+CSWCItem* CClientExoAppInternal::GetItemByGameObjectID(OBJECT_ID nId)
 {
     CGameObject* pObject = NULL;
 
@@ -2689,7 +2689,7 @@ void CClientExoAppInternal::ShowObject(CSWCObject* pObject, BOOL bLookAt,
                 pCreature->GetClientCreature()->GetCurrentAnimation();
                 if (pCreature->m_bInParty)
                 {
-                    unsigned long oidCreature = pCreature->m_nId;
+                    OBJECT_ID oidCreature = pCreature->m_nId;
 #ifdef _XBOX
                     int nXboxIndex = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(
                         g_pAppManager->GetClientExoApp()->ServerToClientObjectId(
@@ -2806,8 +2806,8 @@ void CClientExoAppInternal::DoPassiveSelection(float fDeltaTime)
         CSWSCreature* pServerCreature = pPlayer->GetServerCreature();
         if (pServerCreature != NULL)
         {
-            CExoArrayList<unsigned long> aForward;
-            CExoArrayList<unsigned long> aNearest;
+            CExoArrayList<OBJECT_ID> aForward;
+            CExoArrayList<OBJECT_ID> aNearest;
             pServerCreature->GetNearestObjects(CLIENT_PASSIVE_SELECTION_RANGE,
                 CLIENT_PASSIVE_SELECTION_RANGE, aForward, aNearest);
             int nObjects = aNearest.num;
@@ -2964,7 +2964,7 @@ void CClientExoAppInternal::DoPassiveSelection(float fDeltaTime)
                     CGameObject* pObject = GetGameObject(m_nLastTarget);
                     if (pObject != NULL)
                     {
-                        int nIndex = aNearest.IndexOf((unsigned long)m_nLastTarget);
+                        int nIndex = aNearest.IndexOf((OBJECT_ID)m_nLastTarget);
                         BOOL bCanSee;
                         if (nIndex != -1 &&
                             m_aNearestObjects[nIndex].m_nCanSee == CNearestStruct::CAN_SEE_UNKNOWN)
@@ -3344,7 +3344,7 @@ BOOL CClientExoAppInternal::CrownFutureLeader()
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSCreature* pNewLeader = pServer->GetCreatureByGameObjectID(
             pServer->ClientToServerObjectId(m_oidFutureLeader));
-        unsigned long oidOldLeader = m_nPlayerCreatureId;
+        OBJECT_ID oidOldLeader = m_nPlayerCreatureId;
 
         if (nIndex > 0)
         {
@@ -3651,7 +3651,7 @@ CClientExoAppInternal::CClientExoAppInternal()
     m_pSoundSetList = NULL;
     m_pItemDropSounds = NULL;
     m_PauseState.m_nPauseState = 0;
-    m_pPauseExclusionList = new CExoLinkedList<unsigned long>;
+    m_pPauseExclusionList = new CExoLinkedList<OBJECT_ID>;
     m_pWorldTimer = NULL;
     m_pCombatTimer = NULL;
     m_pPauseTimer = NULL;
@@ -3952,7 +3952,7 @@ void CClientExoAppInternal::ShowServerMem()
 }
 // PC 0x005FCC90  Xbox 0x0002B1F0
 void CClientExoAppInternal::AddObjectModelDirectlyToIgnoreList(
-    unsigned long oidObject, List<CAurObject*>* pIgnoreList)
+    OBJECT_ID oidObject, List<CAurObject*>* pIgnoreList)
 {
     CGameObject* pObject = GetGameObject(oidObject);
 
@@ -3977,7 +3977,7 @@ void CClientExoAppInternal::AddFeedbackMessage(unsigned short nType,
                                                CSWCCMessageData* pMessageData,
                                                const CExoString& sMessage)
 {
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     CExoString sObjectName;
     CExoString sFeedback("");
     CGuiInGame* pGuiInGame = m_pGuiInGame;
@@ -5708,7 +5708,7 @@ int CClientExoAppInternal::AddMoveToModuleMovie(const CExoString& sMovie)  // PC
 }
 #endif
 // PC 0x006027C0  Xbox 0x00031210
-void CClientExoAppInternal::AddFloatyText(unsigned long oidObject,
+void CClientExoAppInternal::AddFloatyText(OBJECT_ID oidObject,
                                         unsigned char nType, int nValue)
 {
     CClientOptions* pOptions = g_pAppManager->GetClientExoApp()->GetClientOptions();
@@ -6160,7 +6160,7 @@ void CClientExoAppInternal::UpdateHostileHilite(float fElapsedTime)  // PC 0x005
 }
 // PC 0x005F1180  Xbox 0x0001DCD0
 CSWCCreature* CClientExoAppInternal::GetCreatureByGameObjectID(
-    unsigned long nId)
+    OBJECT_ID nId)
 {
     CGameObjectArray* pArray = m_pGameObjectArray;
     CGameObject* pObject = NULL;
@@ -6170,7 +6170,7 @@ CSWCCreature* CClientExoAppInternal::GetCreatureByGameObjectID(
     return NULL;
 }
 // PC 0x005F11D0  Xbox 0x0001DD20
-CSWCArea* CClientExoAppInternal::GetAreaByGameObjectID(unsigned long nId)
+CSWCArea* CClientExoAppInternal::GetAreaByGameObjectID(OBJECT_ID nId)
 {
     CGameObject* pObject = NULL;
 
@@ -6186,7 +6186,7 @@ CSWCArea* CClientExoAppInternal::GetAreaByGameObjectID(unsigned long nId)
 }
 // PC 0x005F1220  Xbox 0x0001DD70
 CSWCTrigger* CClientExoAppInternal::GetTriggerByGameObjectID(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     CGameObject* pObject = NULL;
 
@@ -6218,7 +6218,7 @@ inline int CClientExoAppInternal::GetPlayerMovementInput()
 }
 // PC 0x005F1270  Xbox 0x0001DDC0
 CSWCProjectile* CClientExoAppInternal::GetProjectileByGameObjectID(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     CGameObject* pObject = NULL;
     if (m_pGameObjectArray->GetGameObject(oidObject, &pObject) == CGameObjectArray::SUCCESS &&
@@ -6228,7 +6228,7 @@ CSWCProjectile* CClientExoAppInternal::GetProjectileByGameObjectID(
 }
 // PC 0x005F12C0  Xbox 0x0001DE10
 CSWCPlaceable* CClientExoAppInternal::GetPlaceableByGameObjectID(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     CGameObject* pObject = NULL;
 
@@ -6243,7 +6243,7 @@ CSWCPlaceable* CClientExoAppInternal::GetPlaceableByGameObjectID(
     return NULL;
 }
 // PC 0x005F1310  Xbox 0x0001DE60
-CSWCDoor* CClientExoAppInternal::GetDoorByGameObjectID(unsigned long oidObject)
+CSWCDoor* CClientExoAppInternal::GetDoorByGameObjectID(OBJECT_ID oidObject)
 {
     CGameObject* pObject = NULL;
 
@@ -6259,7 +6259,7 @@ CSWCDoor* CClientExoAppInternal::GetDoorByGameObjectID(unsigned long oidObject)
 }
 // PC 0x005F1360  Xbox 0x0001DEB0
 CSWCAreaOfEffectObject* CClientExoAppInternal::GetAreaOfEffectByGameObjectID(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     CGameObject* pObject = NULL;
 
@@ -6275,7 +6275,7 @@ CSWCAreaOfEffectObject* CClientExoAppInternal::GetAreaOfEffectByGameObjectID(
 }
 // PC 0x005F13B0  Xbox 0x0001DF00
 CSWCSoundObject* CClientExoAppInternal::GetSoundObjectByGameObjectID(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     CGameObject* pObject = NULL;
 
@@ -6707,7 +6707,7 @@ void CClientExoAppInternal::TogglePartyFollow()
     g_pVirtualMachine->RunScript(&sSoloModeScript, OBJECT_INVALID, 0);
 }
 // PC 0x005F2AC0  Xbox 0x00020E60
-int CClientExoAppInternal::ServerToClientObjectId(unsigned long oidServerObject)
+int CClientExoAppInternal::ServerToClientObjectId(OBJECT_ID oidServerObject)
 {
     if (oidServerObject != OBJECT_INVALID)
     {
@@ -6750,20 +6750,20 @@ int CClientExoAppInternal::IsPlayerCreature(CSWCCreature* pCreature)
         return 0;
     }
 
-    unsigned long oidPlayer = m_nPlayerCreatureId;
+    OBJECT_ID oidPlayer = m_nPlayerCreatureId;
 
     if (oidPlayer != OBJECT_INVALID)
     {
         return pCreature->m_nId == oidPlayer;
     }
 
-    unsigned long oidServer =
+    OBJECT_ID oidServer =
         g_pAppManager->m_pServerExoApp->GetPlayerCreatureId();
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
     return pCreature->m_nId == pClientExoApp->ServerToClientObjectId(oidServer);
 }
 // PC 0x005F2BB0  Xbox 0x00020F50
-int CClientExoAppInternal::SetPlayerCreature(unsigned long oidCreature)
+int CClientExoAppInternal::SetPlayerCreature(OBJECT_ID oidCreature)
 {
     m_nPlayerCreatureId = oidCreature;
 
@@ -6809,7 +6809,7 @@ void CClientExoAppInternal::IndicateObject(CSWCObject* pObject, int nFlags)
         pObject != NULL ? pObject->m_nId : OBJECT_INVALID, nFlags);
 }
 // PC 0x005F2C90  Xbox 0x00021060
-void CClientExoAppInternal::BarkString(unsigned long oidObject,
+void CClientExoAppInternal::BarkString(OBJECT_ID oidObject,
                                       const CExoString& sText,
                                       const CResRef& cSound, int nFlags)
 {
@@ -6832,7 +6832,7 @@ int CClientExoAppInternal::IsSoundPlayingInDialog()
 
     if (m_pGuiInGame->m_bDialogSoundQueried != FALSE)
     {
-        unsigned long oidSoundObject = m_pGuiInGame->m_oidDialogSoundObject;
+        OBJECT_ID oidSoundObject = m_pGuiInGame->m_oidDialogSoundObject;
         CGameObjectArray* pObjectArray = m_pGameObjectArray;
         CGameObject* pGameObject = NULL;
 
@@ -6988,7 +6988,7 @@ void CClientExoAppInternal::SetGameSpeed(float fSpeed)
 }
 // PC 0x005F2FE0  Xbox 0x00021380
 void CClientExoAppInternal::SetLastPartyMemberTempKilled(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     if (oidObject != OBJECT_INVALID)
     {
@@ -7015,7 +7015,7 @@ void CClientExoAppInternal::SetCanSendDialog(int bCanSend)
 }
 // PC 0x005F3070  Xbox 0x00021410
 int CClientExoAppInternal::GetCanSendDialog(
-    unsigned long oidSpeaker, unsigned long oidListener, CSWSDialog* pDialog)
+    OBJECT_ID oidSpeaker, OBJECT_ID oidListener, CSWSDialog* pDialog)
 {
     CGameObject* pObject =
         g_pAppManager->GetServerExoApp()->GetGameObject(oidListener);
@@ -7052,7 +7052,7 @@ int CClientExoAppInternal::GetCanSendDialog(
 
     if (oidSpeaker != OBJECT_INVALID)
     {
-        unsigned long oidClient =
+        OBJECT_ID oidClient =
             g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidSpeaker);
         CSWCObject* pClientObject =
             g_pAppManager->GetClientExoApp()->GetGameObject(oidClient);
@@ -7061,7 +7061,7 @@ int CClientExoAppInternal::GetCanSendDialog(
     }
     if (oidListener != OBJECT_INVALID)
     {
-        unsigned long oidClient =
+        OBJECT_ID oidClient =
             g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidListener);
         CSWCObject* pClientObject =
             g_pAppManager->GetClientExoApp()->GetGameObject(oidClient);
@@ -7074,7 +7074,7 @@ int CClientExoAppInternal::GetCanSendDialog(
         BOOL bNonDependant;
         for (int i = 0; i < pDialog->m_nStunts; ++i)
         {
-            unsigned long oidModel = pDialog->GetDialogModel(i, bNonDependant);
+            OBJECT_ID oidModel = pDialog->GetDialogModel(i, bNonDependant);
             if (!bNonDependant)
             {
                 CSWCObject* pClientObject =
@@ -7083,11 +7083,11 @@ int CClientExoAppInternal::GetCanSendDialog(
                     return 0;
             }
         }
-        unsigned long oidPlayer =
+        OBJECT_ID oidPlayer =
             g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
         CSWSPlayer* pPlayer =
             g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayer);
-        unsigned long oidOwner = pDialog->m_oidDialogOwner;
+        OBJECT_ID oidOwner = pDialog->m_oidDialogOwner;
         CGameObject* pOwner =
             g_pAppManager->GetServerExoApp()->GetGameObject(oidOwner);
         if (pOwner == NULL || pOwner->AsSWSObject() == NULL)
@@ -7102,7 +7102,7 @@ int CClientExoAppInternal::GetCanSendDialog(
 }
 // PC 0x005F32E0  Xbox 0x00021600
 int CClientExoAppInternal::GetClientMeleeAnimation(
-    unsigned long oidAttacker, unsigned long oidTarget,
+    OBJECT_ID oidAttacker, OBJECT_ID oidTarget,
     unsigned short nAnimation, int nAttack, int bOverride,
     int nOverrideAnimation)
 {
@@ -7132,10 +7132,10 @@ int CClientExoAppInternal::GetClientMeleeAnimation(
     return nResult;
 }
 // PC 0x005F33F0  Xbox 0x00021710
-int CClientExoAppInternal::GetClientRangedAnimation(unsigned long oidAttacker, int nAttackType,
+int CClientExoAppInternal::GetClientRangedAnimation(OBJECT_ID oidAttacker, int nAttackType,
                                                     int bOverride, int nOverrideAnimation)
 {
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     if (oidAttacker != OBJECT_INVALID)
     {
         oidObject = oidAttacker | 0x80000000;
@@ -7282,14 +7282,14 @@ unsigned long CClientExoAppInternal::GetLoadScreenHint()
 }
 // PC 0x005F3810  Xbox 0x00021A90
 void CClientExoAppInternal::StartPazaakGame(int nSideDeck, const CExoString& sEndScript,
-                                         int nWager, int bTutorial, unsigned long oidOpponent)
+                                         int nWager, int bTutorial, OBJECT_ID oidOpponent)
 {
     if (m_PazaakState.m_bIsRunning)
         return;
 
     m_PazaakState.m_bIsRunning = TRUE;
     CSWCCreature* pPlayer = g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
-    unsigned long oidPlayer = pPlayer->m_nId;
+    OBJECT_ID oidPlayer = pPlayer->m_nId;
     oidPlayer = g_pAppManager->m_pServerExoApp->ClientToServerObjectId(oidPlayer);
     CSWSCreature* pCreature = g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(oidPlayer);
     if (pCreature != 0 && nWager > 0)
@@ -7311,7 +7311,7 @@ void CClientExoAppInternal::StartPazaakGame(int nSideDeck, const CExoString& sEn
 }
 // PC 0x005F3950  Xbox 0x00021BC0
 void CClientExoAppInternal::EndPazaakGame(int nResult, int nWager,
-                                        int bPlayAgain, unsigned long oidOpponent)
+                                        int bPlayAgain, OBJECT_ID oidOpponent)
 {
     m_PazaakState.m_nResult = nResult;
     m_PazaakState.m_nWager = nWager;
@@ -7319,7 +7319,7 @@ void CClientExoAppInternal::EndPazaakGame(int nResult, int nWager,
     m_PazaakState.m_bIsRunning = FALSE;
 
     CSWCCreature* pPlayer = g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
-    unsigned long oidPlayer = pPlayer->m_nId;
+    OBJECT_ID oidPlayer = pPlayer->m_nId;
     oidPlayer = g_pAppManager->m_pServerExoApp->ClientToServerObjectId(oidPlayer);
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidPlayer);
@@ -7419,9 +7419,9 @@ void CClientExoAppInternal::UpdateCombatMode()
             CSWSCreature* pServerCreature = pCharacter->GetServerCreature();
             if (pServerCreature != NULL)
             {
-                unsigned long oidAttackTarget = pServerCreature->m_oidAttemptedAttackTarget;
-                unsigned long oidSpellTarget = pServerCreature->m_oidAttemptedSpellTarget;
-                unsigned long oidAttacker = pServerCreature->m_oidGoingToBeAttackedBy;
+                OBJECT_ID oidAttackTarget = pServerCreature->m_oidAttemptedAttackTarget;
+                OBJECT_ID oidSpellTarget = pServerCreature->m_oidAttemptedSpellTarget;
+                OBJECT_ID oidAttacker = pServerCreature->m_oidGoingToBeAttackedBy;
                 if (oidAttackTarget != OBJECT_INVALID)
                 {
                     CGameObject* pObject = pServer->GetGameObject(oidAttackTarget);
@@ -7459,8 +7459,8 @@ void CClientExoAppInternal::UpdateCombatMode()
             CSWSCreature* pServerCreature = pCharacter->GetServerCreature();
             if (pServerCreature != NULL)
             {
-                unsigned long oidAttackTarget = pServerCreature->m_oidAttemptedAttackTarget;
-                unsigned long oidSpellTarget = pServerCreature->m_oidAttemptedSpellTarget;
+                OBJECT_ID oidAttackTarget = pServerCreature->m_oidAttemptedAttackTarget;
+                OBJECT_ID oidSpellTarget = pServerCreature->m_oidAttemptedSpellTarget;
                 if (oidAttackTarget != OBJECT_INVALID)
                 {
                     CGameObject* pObject = pServer->GetGameObject(oidAttackTarget);
@@ -7621,8 +7621,8 @@ void CClientExoAppInternal::DelayNextEnemyAutoPause()
 }
 // PC 0x005F4120  Xbox 0x000222D0
 int CClientExoAppInternal::ShowTutorialWindow(unsigned char nTutorial,
-                                              unsigned long nX,
-                                              unsigned long nY, unsigned long nActionParam)
+                                              OBJECT_ID nX,
+                                              OBJECT_ID nY, unsigned long nActionParam)
 {
     if (!m_pGuiInGame->TutorialReasonWillShowWindow((unsigned char)nTutorial))
     {
@@ -7715,7 +7715,7 @@ void CClientExoAppInternal::PlayerFlourishWeapons()
             return;
         }
 
-        unsigned long oidWeapon =
+        OBJECT_ID oidWeapon =
             GetPlayerCreature()->GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND);
 
         if (oidWeapon != OBJECT_INVALID)
@@ -7867,19 +7867,19 @@ int CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(
         return 0;
     }
 
-    unsigned long oidPlayerCreature =
+    OBJECT_ID oidPlayerCreature =
         g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
     CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()
                               ->GetClientObjectByObjectId(oidPlayerCreature);
     BOOL bFoundLiving = FALSE;
     if (pPlayer != NULL)
     {
-        unsigned long oidOriginalCharacter =
+        OBJECT_ID oidOriginalCharacter =
             m_pSWParty->GetPlayerCharacter()->GetObjectId();
         CSWSCreature* pPlayerServerCreature;
         if (bCheckDead != FALSE)
         {
-            unsigned long oidPCObject = pPlayer->m_oidPCObject;
+            OBJECT_ID oidPCObject = pPlayer->m_oidPCObject;
             pPlayerServerCreature = g_pAppManager->GetServerExoApp()
                                         ->GetCreatureByGameObjectID(
                                             oidPCObject);
@@ -7934,7 +7934,7 @@ int CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(
         {
             return 0;
         }
-        unsigned long oidPCObject = pPlayer->m_oidPCObject;
+        OBJECT_ID oidPCObject = pPlayer->m_oidPCObject;
         int nIndex = g_pAppManager->GetClientExoApp()->GetSWParty()
                          ->GetIndex(oidPCObject);
         ChangeCharacter(nIndex, 0);
@@ -8075,7 +8075,7 @@ void CClientExoAppInternal::CancelMovie()
     }
 }
 // PC 0x005F4A20  Xbox 0x00023470
-void CClientExoAppInternal::SetLastTarget(unsigned long oidObject, int bChanged)
+void CClientExoAppInternal::SetLastTarget(OBJECT_ID oidObject, int bChanged)
 {
     m_PauseFlags.m_Bits.m_bLastTargetChanged =
         (m_nLastTarget == oidObject) ? 0 : bChanged;
@@ -8290,9 +8290,9 @@ void CClientExoAppInternal::RestoreMousePositionTo(int nX, int nY)  // PC 0x005F
     m_nMouseY = nY;
 }
 // PC 0x005F4EC0
-int CClientExoAppInternal::DontUseThisSetPlayerCreature(unsigned long oidObject)
+int CClientExoAppInternal::DontUseThisSetPlayerCreature(OBJECT_ID oidObject)
 {
-    unsigned long oidNormalized;
+    OBJECT_ID oidNormalized;
 
     if (oidObject != OBJECT_INVALID)
     {
@@ -8668,7 +8668,7 @@ int CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
     if (m_pGuiInGame != NULL && m_pGuiInGame->m_oidCameraAnimationObject != OBJECT_INVALID &&
         g_pAppManager->GetServerExoApp() != NULL)
     {
-        unsigned long oidServerObject =
+        OBJECT_ID oidServerObject =
             g_pAppManager->GetServerExoApp()->ClientToServerObjectId(m_pGuiInGame->m_oidCameraAnimationObject);
         CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidServerObject);
         if (pObject != NULL && pObject->AsSWSObject() != NULL)
@@ -8849,7 +8849,7 @@ const char* playcredits(char* sCommand)
 int CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(
     int bCheckDead, int bPlaySound)
 {
-    unsigned long oidPlayerCreature =
+    OBJECT_ID oidPlayerCreature =
         g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
     CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()
                               ->GetClientObjectByObjectId(oidPlayerCreature);
@@ -8858,7 +8858,7 @@ int CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(
     {
         if (bCheckDead != FALSE)
         {
-            unsigned long oidPCObject = pPlayer->m_oidPCObject;
+            OBJECT_ID oidPCObject = pPlayer->m_oidPCObject;
             CSWSCreature* pPlayerServerCreature =
                 g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                     oidPCObject);
@@ -8877,7 +8877,7 @@ int CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(
             CSWCCreature* pCharacter = m_pSWParty->GetPlayerCharacter();
             if (pCharacter != NULL)
             {
-                unsigned long oidServer =
+                OBJECT_ID oidServer =
                     g_pAppManager->GetServerExoApp()->ClientToServerObjectId(
                         pCharacter->GetObjectId());
                 CSWSCreature* pServerCreature =
@@ -10625,7 +10625,7 @@ int CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
     }
     if (m_pGuiInGame != NULL && m_pGuiInGame->m_oidCameraAnimationObject != OBJECT_INVALID)
     {
-        unsigned long oidServerObject =
+        OBJECT_ID oidServerObject =
             g_pAppManager->GetServerExoApp()->ClientToServerObjectId(m_pGuiInGame->m_oidCameraAnimationObject);
         CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidServerObject);
         if (pObject != NULL && pObject->AsSWSObject() != NULL)
@@ -11152,7 +11152,7 @@ char* SpawnChar(char* szArgs)
     if (pPlayer != NULL)
     {
         Vector vPosition = pPlayer->m_vPosition + pPlayer->m_vOrientation * 5.0f;
-        CSWSCreature* pCreature = new CSWSCreature(0x7f000000, 0);
+        CSWSCreature* pCreature = new CSWSCreature(OBJECT_INVALID, 0);
         if (pCreature->LoadFromTemplate(szArgs, 0) == 1)
         {
             g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->ComputeSafeLocation(

@@ -12,11 +12,11 @@ public:
     CSWGuiLabel m_lblIcon;
     CSWGuiLabel m_lblDescription;
     Vector m_vTransitionPosition;
-    unsigned long m_oidTransitionObject;
+    OBJECT_ID m_oidTransitionObject;
     int m_nDefaultTop;
 
     CSWGuiInGameAreaTransition(CSWGuiManager* pManager);
-    void SetTransitionObject(unsigned long oidObject, const Vector& vPosition);
+    void SetTransitionObject(OBJECT_ID oidObject, const Vector& vPosition);
     void Draw(float fElapsed);
 };
 

@@ -79,7 +79,7 @@ static CSWCRoom* AllocateRoomArray(int nCount)
     return new CSWCRoom[nCount];
 }
 // PC 0x00604BC0  Xbox 0x00034C60
-BOOL CSWCArea::GetIsObjectCorpse(unsigned long oidObject)
+BOOL CSWCArea::GetIsObjectCorpse(OBJECT_ID oidObject)
 {
     for (int i = 0; i < 4; i++)
     {
@@ -109,7 +109,7 @@ int CSWCArea::GetSurfaceMaterial(Vector vPosition)
     return 0;
 }
 // PC 0x00604C40  Xbox 0x00034CE0
-int CSWCArea::TestDirectLine(unsigned long oidObject, const Vector& vStart,
+int CSWCArea::TestDirectLine(OBJECT_ID oidObject, const Vector& vStart,
                              const Vector& vEnd, const float& fDistance,
                              float fWidth, int nFlags,
                              CWalkHitInfo* pWalkHitInfo)
@@ -577,7 +577,7 @@ void CSWCArea::SetAsNight()
     UpdateShadowingLights();
 }
 // PC 0x00605AC0  Xbox 0x00035D10
-CSWCMapPin* CSWCArea::GetMapPin(unsigned long nReference, int nType)
+CSWCMapPin* CSWCArea::GetMapPin(OBJECT_ID nReference, int nType)
 {
     if (NWCAREA_DEBUG)
     {
@@ -616,7 +616,7 @@ void CSWCArea::UpdateSoundObjectsTimeOfDay()
     }
 }
 // PC 0x00605B50  Xbox 0x00035DA0
-void CSWCArea::RemovePlaceableObjectLight(unsigned long oidPlaceable, BOOL bFlag)
+void CSWCArea::RemovePlaceableObjectLight(OBJECT_ID oidPlaceable, BOOL bFlag)
 {
     if (NWCAREA_DEBUG)
     {
@@ -650,7 +650,7 @@ void CSWCArea::RemovePlaceableObjectLight(unsigned long oidPlaceable, BOOL bFlag
     }
 }
 // PC 0x00605BF0  Xbox 0x00035E40
-CAurObject* CSWCArea::GetPlaceableObjectLight(unsigned long oidPlaceable)
+CAurObject* CSWCArea::GetPlaceableObjectLight(OBJECT_ID oidPlaceable)
 {
     if (NWCAREA_DEBUG)
     {
@@ -807,7 +807,7 @@ CSWSArea* CSWCArea::GetServerArea()
     if (m_pServerArea == NULL)
     {
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-        unsigned long nServerId = m_nId;
+        OBJECT_ID nServerId = m_nId;
         nServerId = pServerExoApp->ClientToServerObjectId(nServerId);
         m_pServerArea = pServerExoApp->GetAreaByGameObjectID(nServerId);
         if (m_pServerArea != NULL)
@@ -828,7 +828,7 @@ void CSWCArea::DetachFromServerArea()
     m_pServerArea = NULL;
 }
 // PC 0x006056B0  Xbox 0x00035870
-void CSWCArea::AddCorpse(unsigned long oidCorpse)
+void CSWCArea::AddCorpse(OBJECT_ID oidCorpse)
 {
     m_anCorpseObjectIds[m_nCorpseWriteIndex] = oidCorpse;
     m_nCorpseWriteIndex++;
@@ -843,7 +843,7 @@ void CSWCArea::AddCorpse(unsigned long oidCorpse)
             m_anCorpseObjectIds[m_nCorpseReadIndex]);
         if (pCreature != NULL)
         {
-            unsigned long oidParent = pCreature->m_oidParentCorpse;
+            OBJECT_ID oidParent = pCreature->m_oidParentCorpse;
             CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
             CSWCPlaceable* pPlaceable =
                 pApp->GetPlaceableByGameObjectID(oidParent);
@@ -870,7 +870,7 @@ void CSWCArea::AddCorpse(unsigned long oidCorpse)
     }
 }
 // PC 0x006057B0  Xbox 0x00035970
-BOOL CSWCArea::ParentCorpseExists(unsigned long oidParent)
+BOOL CSWCArea::ParentCorpseExists(OBJECT_ID oidParent)
 {
     for (unsigned char i = 0; i < 4; i++)
     {
@@ -1276,7 +1276,7 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
         pSound->LoadFromMessage(pMessage);
         pSound->AddToArea(this, pObjects);
     }
-    unsigned long oidPlaceable;
+    OBJECT_ID oidPlaceable;
     unsigned char nAppearance;
     Vector vPlaceablePosition;
     Vector vPlaceableOrientation;
@@ -1951,7 +1951,7 @@ void CSWCArea::ClearAllMapPins()
     m_lstMapPins.SetSize(0);
 }
 // PC 0x00606E30  Xbox 0x00037200
-BOOL CSWCArea::AddPlaceableObjectLight(unsigned long oidPlaceable,
+BOOL CSWCArea::AddPlaceableObjectLight(OBJECT_ID oidPlaceable,
                                        unsigned char nAppearance,
                                        Vector vPosition)
 {
@@ -2067,7 +2067,7 @@ BOOL CSWCArea::AddPlaceableObjectLight(unsigned long oidPlaceable,
     return TRUE;
 }
 // PC 0x006072D0  Xbox 0x000376A0
-BOOL CSWCArea::AddPlaceableObjectStatic(unsigned long oidPlaceable,
+BOOL CSWCArea::AddPlaceableObjectStatic(OBJECT_ID oidPlaceable,
                                       unsigned char nAppearance,
                                       Vector vPosition, Vector vOrientation)
 {

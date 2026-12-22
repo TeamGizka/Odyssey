@@ -409,7 +409,7 @@ BOOL CVirtualMachineInternal::StackPushEngineStructure(int nType, void* pValue)
     return TRUE;
 }
 // PC 0x005D1A10  Xbox 0x00159430
-BOOL CVirtualMachineInternal::StackPushObject(unsigned long nValue)
+BOOL CVirtualMachineInternal::StackPushObject(OBJECT_ID nValue)
 {
     CVirtualMachineStack* pStack;
 
@@ -745,7 +745,7 @@ BOOL CVirtualMachineInternal::StackPopEngineStructure(int nType, void** ppValue)
     return TRUE;
 }
 // PC 0x005D26A0  Xbox 0x001593E0
-BOOL CVirtualMachineInternal::StackPopObject(unsigned long* pnValue)
+BOOL CVirtualMachineInternal::StackPopObject(OBJECT_ID* pnValue)
 {
     int nStackPointer;
 
@@ -1032,7 +1032,7 @@ int CVirtualMachineInternal::ExecuteCode(int* pnInstructionPtr, char* pCode,
             else if (nType == VM_STACK_OBJECT)
             {
                 int nObject = VM_CODE_INTEGER(pInstruction + 2);
-                unsigned long oidObject = OBJECT_INVALID;
+                OBJECT_ID oidObject = OBJECT_INVALID;
                 if (nObject == 1)
                 {
                     oidObject = OBJECT_INVALID;
@@ -1606,7 +1606,7 @@ int CVirtualMachineInternal::StackPopCommand(CVirtualMachineScript** ppCommand) 
 }
 #endif
 BOOL CVirtualMachineInternal::RunScript(CExoString* psScript,  // PC 0x005D45D0  Xbox 0x0015B290
-                                        unsigned long nObjectId,
+                                        OBJECT_ID nObjectId,
                                         BOOL bValidObjectRunScript)
 {
     int nStackPointer;
@@ -1786,7 +1786,7 @@ BOOL CVirtualMachineInternal::DeleteScript(CVirtualMachineScript* pScript)  // P
 }
 #ifndef _XBOX
 BOOL CVirtualMachineInternal::RunScriptSituation(  // PC 0x005D4AD0  Xbox 0x0015B840
-    CVirtualMachineScript* pScript, unsigned long nObjectId,
+    CVirtualMachineScript* pScript, OBJECT_ID nObjectId,
     BOOL bOneInstruction)
 {
     int nResult;

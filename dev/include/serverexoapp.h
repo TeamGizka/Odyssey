@@ -78,7 +78,7 @@ public:
     void StartServices(int nServices);
     void StopServices();
     void TogglePauseState(unsigned char nPauseType);
-    CGameObject* GetGameObject(unsigned long oidObject);
+    CGameObject* GetGameObject(OBJECT_ID oidObject);
     unsigned char GetActivePauseState();
     CSWPartyTable* GetPartyTable();
     CSWSModule* GetModule();
@@ -90,23 +90,23 @@ public:
     BOOL LoadCharacterStart(unsigned char nType, CSWSPlayer* pPlayer,
                             CResRef cResRef, void* pData, unsigned long nSize);
     BOOL LoadCharacterFinish(CSWSPlayer* pPlayer, BOOL bSuccess);
-    CSWSItem* GetItemByGameObjectID(unsigned long oidObject);
-    CSWSCreature* GetCreatureByGameObjectID(unsigned long oidObject);
-    CSWSModule* GetModuleByGameObjectID(unsigned long oidObject);
-    CSWSArea* GetAreaByGameObjectID(unsigned long oidObject);
-    CSWSTrigger* GetTriggerByGameObjectID(unsigned long oidObject);
-    CSWSPlaceable* GetPlaceableByGameObjectID(unsigned long oidObject);
-    CSWSStore* GetStoreByGameObjectID(unsigned long oidObject);
-    CSWSDoor* GetDoorByGameObjectID(unsigned long oidObject);
+    CSWSItem* GetItemByGameObjectID(OBJECT_ID oidObject);
+    CSWSCreature* GetCreatureByGameObjectID(OBJECT_ID oidObject);
+    CSWSModule* GetModuleByGameObjectID(OBJECT_ID oidObject);
+    CSWSArea* GetAreaByGameObjectID(OBJECT_ID oidObject);
+    CSWSTrigger* GetTriggerByGameObjectID(OBJECT_ID oidObject);
+    CSWSPlaceable* GetPlaceableByGameObjectID(OBJECT_ID oidObject);
+    CSWSStore* GetStoreByGameObjectID(OBJECT_ID oidObject);
+    CSWSDoor* GetDoorByGameObjectID(OBJECT_ID oidObject);
     CSWSAreaOfEffectObject* GetAreaOfEffectByGameObjectID(
-        unsigned long oidObject);
-    CSWSWaypoint* GetWaypointByGameObjectID(unsigned long oidObject);
-    CSWSEncounter* GetEncounterByGameObjectID(unsigned long oidObject);
-    CSWSSoundObject* GetSoundObjectByGameObjectID(unsigned long oidObject);
-    unsigned long GetPlayerIDByGameObjectID(unsigned long oidObject);
+        OBJECT_ID oidObject);
+    CSWSWaypoint* GetWaypointByGameObjectID(OBJECT_ID oidObject);
+    CSWSEncounter* GetEncounterByGameObjectID(OBJECT_ID oidObject);
+    CSWSSoundObject* GetSoundObjectByGameObjectID(OBJECT_ID oidObject);
+    unsigned long GetPlayerIDByGameObjectID(OBJECT_ID oidObject);
     int GetPlayerLanguage(unsigned long nPlayerId);
     int GetModuleLanguage();
-    CWorldTimer* GetActiveTimer(unsigned long nTimer);
+    CWorldTimer* GetActiveTimer(OBJECT_ID nTimer);
     BOOL MainLoop();
     void Shutdown(BOOL bExit, BOOL bSave);
     BOOL UnloadModule();
@@ -122,46 +122,46 @@ public:
     void OnGainFocus();
     void OnLostFocus();
     void OnVideoChange();
-    BOOL IsOnActiveExclusionList(unsigned long oidObject);
+    BOOL IsOnActiveExclusionList(OBJECT_ID oidObject);
     BOOL GetMoveToModulePending();
     CExoString GetMoveToModuleString();
     BOOL ExportAllPlayers();
-    CSWSPlayer* GetClientObjectByObjectId(unsigned long oidObject);
+    CSWSPlayer* GetClientObjectByObjectId(OBJECT_ID oidObject);
     CSWSPlayer* GetClientObjectByPlayerId(unsigned long nPlayerId,
                                           unsigned char nGroup);
     BOOL ValidatePlayerLogin(void* pPlayerData);
     void InitiateModuleForPlayer(void* pData);
     void MovePlayerToArea(void* pData);
-    BOOL GetIsControlledByPlayer(unsigned long oidObject);
-    BOOL GetFactionOfObject(unsigned long oidObject, int* pnFaction);
-    void SkipPastDialog(unsigned long oidObject);
+    BOOL GetIsControlledByPlayer(OBJECT_ID oidObject);
+    BOOL GetFactionOfObject(OBJECT_ID oidObject, int* pnFaction);
+    void SkipPastDialog(OBJECT_ID oidObject);
     BOOL GetPauseState(unsigned char nPauseType);
     void SetPauseState(unsigned char nPauseType, BOOL bPause);
-    void AddToExclusionList(unsigned long oidObject, unsigned char nType);
-    void RemoveFromExclusionList(unsigned long oidObject, unsigned char nType);
-    CExoLinkedList<unsigned long>* GetActiveExclusionList();
+    void AddToExclusionList(OBJECT_ID oidObject, unsigned char nType);
+    void RemoveFromExclusionList(OBJECT_ID oidObject, unsigned char nType);
+    CExoLinkedList<OBJECT_ID>* GetActiveExclusionList();
     unsigned long ResolvePlayerByFirstName(const CExoString& sFirstName);
     int GetDifficultyOption(int nOption);
     void AddCharListRequest(unsigned long nPlayerId);
-    BOOL IsOnExclusionList(unsigned long oidObject);
-    unsigned long GetFirstPCObject();
-    unsigned long GetNextPCObject();
-    unsigned long ClientToServerObjectId(unsigned long oidClient);
+    BOOL IsOnExclusionList(OBJECT_ID oidObject);
+    OBJECT_ID GetFirstPCObject();
+    OBJECT_ID GetNextPCObject();
+    OBJECT_ID ClientToServerObjectId(OBJECT_ID oidClient);
     int GetPlayerCreatureId();
     float ComputeHeight(const CResRef& cAreaResRef, const Vector& vPosition,
                         int nRoomIndex);
-    void UpDatePlayerPosition(unsigned long oidObject, const Vector& vPosition,
+    void UpDatePlayerPosition(OBJECT_ID oidObject, const Vector& vPosition,
                               const Vector& vOrientation);
-    void UpdateSubareasOnMoveTo(unsigned long oidObject, const Vector& vFrom,
+    void UpdateSubareasOnMoveTo(OBJECT_ID oidObject, const Vector& vFrom,
                                 const Vector& vTo);
-    int IsActionsPending(unsigned long oidObject);
+    int IsActionsPending(OBJECT_ID oidObject);
     int GetRoomIndex(const CResRef& cAreaResRef, const Vector& vPosition,
                      int nFlags);
-    int CreatureAcquireItem(unsigned long oidObject, const CResRef& cResRef);
+    int CreatureAcquireItem(OBJECT_ID oidObject, const CResRef& cResRef);
 #ifdef _XBOX
-    int TestSafeLocation(unsigned long oidObject, Vector vPosition); BOOL ComputeSafeLocation(Vector vPosition, float fRadius, unsigned long oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(Vector vPosition); int DebugValidatePath(unsigned long oidCreature, BOOL bTempWayPoints); void SetHintTimers(unsigned long nHintTimer1, unsigned long nHintTimer2);
+    int TestSafeLocation(OBJECT_ID oidObject, Vector vPosition); BOOL ComputeSafeLocation(Vector vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(Vector vPosition); int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); void SetHintTimers(unsigned long nHintTimer1, unsigned long nHintTimer2);
 #else
-    int TestSafeLocation(unsigned long oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, unsigned long oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
+    int TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
 #endif
     int GetSurfaceMaterial(const CResRef& cAreaResRef, Vector vPosition,
                            int nRoomIndex);
@@ -200,18 +200,18 @@ public:
     CWorldTimer* GetPauseTimer();
     void SetDebugMode(int nDebugMode);
     BOOL GetDebugMode();
-    int IsInjured(unsigned long oidObject);
+    int IsInjured(OBJECT_ID oidObject);
     CSWGlobalVariableTable* GetGlobalVariableTable();
-    void SetCreatureFollowing(unsigned long oidCreature, unsigned long oidTarget,
+    void SetCreatureFollowing(OBJECT_ID oidCreature, OBJECT_ID oidTarget,
                               BOOL bRun, const Vector& vDestination);
-    int TestDirectLine(unsigned long oidObject, const CResRef& cAreaResRef,
+    int TestDirectLine(OBJECT_ID oidObject, const CResRef& cAreaResRef,
                        const Vector& vStart, const Vector& vEnd,
                        const float& fDistance, float fWidth, int nFlags,
                        CWalkHitInfo* pWalkHitInfo);
     CPathfindInformation* GetCreaturePathfindInformation(
-        unsigned long oidObject);
-    void ClearAllActions(unsigned long oidObject);
-    void ClearAllQueuedCombatActions(unsigned long oidObject);
+        OBJECT_ID oidObject);
+    void ClearAllActions(OBJECT_ID oidObject);
+    void ClearAllQueuedCombatActions(OBJECT_ID oidObject);
     CFactionManager* GetFactionManager();
     void SetLastConversation(const CExoString& sConversation);
     CExoString GetLastConversation();

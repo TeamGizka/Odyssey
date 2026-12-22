@@ -574,7 +574,7 @@ public:
     CExoString m_sName;
     int m_nAction;
     PFNMENUACTION m_pfnAction;
-    unsigned long m_oidTarget;
+    OBJECT_ID m_oidTarget;
     CResRef m_resIcon;
     unsigned long m_bEnabled : 1;
     unsigned long m_nDisabledReason : 4;

@@ -390,7 +390,7 @@ int CGuiInGame::CloseDialog()
                         g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
                     if (pCharacter != 0)
                     {
-                        unsigned long oidCharacter = pCharacter->m_nId;
+                        OBJECT_ID oidCharacter = pCharacter->m_nId;
                         if (g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidCharacter)
                             == m_oidPostDialogCharacterSwitch)
                             break;
@@ -401,7 +401,7 @@ int CGuiInGame::CloseDialog()
             m_oidPostDialogCharacterSwitch = OBJECT_INVALID;
         }
 
-        unsigned long oidObject = m_oidDialogObject1;
+        OBJECT_ID oidObject = m_oidDialogObject1;
         CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidObject);
         if (pObject != 0 && pObject->AsSWCCreature() != 0)
             pObject->AsSWCCreature()->LookAt(OBJECT_INVALID, 0.0f);
@@ -563,7 +563,7 @@ void CGuiInGame::ClearDialogAnimationData()
     }
 }
 // PC 0x00628710  Xbox 0x00053090
-void CGuiInGame::SetDialogAnimationData(unsigned long nIndex, unsigned long nAnimation,
+void CGuiInGame::SetDialogAnimationData(unsigned long nIndex, OBJECT_ID nAnimation,
                                         unsigned short nFlags)
 {
     if (nIndex < m_nDialogAnimations)
@@ -578,11 +578,11 @@ void CGuiInGame::SetDialogAnimationData(unsigned long nIndex, unsigned long nAni
 // PC 0x00628750  Xbox 0x000530D0
 void CGuiInGame::SetReplyData(
     unsigned long nReply, const CExoString& sText, unsigned long nReplyIndex,
-    unsigned long oidListener, unsigned long nCameraAngle, int nCameraId, float fCameraHeight,
+    OBJECT_ID oidListener, unsigned long nCameraAngle, int nCameraId, float fCameraHeight,
     float fTargetHeight, unsigned long nWaitFlags, unsigned short nCameraAnimation, float fFieldOfView,
     int nVideoEffect, unsigned char nFadeType, const Vector& vFadeColor,
     float fFadeDelay, float fFadeLength, unsigned long nAnimations,
-    unsigned long* pnAnimationIDs, unsigned short* pnAnimationFlags)
+    OBJECT_ID* pnAnimationIDs, unsigned short* pnAnimationFlags)
 {
     if (nReply < m_nReplies)
     {
@@ -604,7 +604,7 @@ void CGuiInGame::SetReplyData(
         m_pnReplyAnimations[nReply] = nAnimations;
         if (nAnimations != 0)
         {
-            m_ppnReplyAnimationIDs[nReply] = new unsigned long[nAnimations];
+            m_ppnReplyAnimationIDs[nReply] = new OBJECT_ID[nAnimations];
             m_ppnReplyAnimationFlags[nReply] = new unsigned short[nAnimations];
         }
         else
@@ -2295,7 +2295,7 @@ void CGuiInGame::SetSWGuiStatus(int nStatus, BOOL bActive)
     }
 }
 // PC 0x0062AB30  Xbox 0x00055390
-void CGuiInGame::ShowBarkBubble(unsigned long oidObject,
+void CGuiInGame::ShowBarkBubble(OBJECT_ID oidObject,
                                  const CExoString& sText,
                                  const CResRef& cSound, int nFlags)
 {
@@ -2497,7 +2497,7 @@ CExoString CGuiInGame::DialogNodeSpanningTextParse(const CExoString& sText)
     return sText;
 }
 // PC 0x0062B000  Xbox 0x000558C0
-void CGuiInGame::SetMainInterfaceTarget(unsigned long oidTarget, int nFlags)
+void CGuiInGame::SetMainInterfaceTarget(OBJECT_ID oidTarget, int nFlags)
 {
     if (m_pMainInterface != 0)
     {
@@ -2506,7 +2506,7 @@ void CGuiInGame::SetMainInterfaceTarget(unsigned long oidTarget, int nFlags)
 }
 
 #ifndef _XBOX
-void CGuiInGame::SetAreaTransition(unsigned long oidArea,  // PC 0x0062B020
+void CGuiInGame::SetAreaTransition(OBJECT_ID oidArea,  // PC 0x0062B020
                                    const Vector& vPosition)
 {
     m_vAreaTransition = vPosition;
@@ -2531,7 +2531,7 @@ CSWGuiPanel* CGuiInGame::GetGuiInGameScreenPanel(unsigned char nScreen)
     return m_apScreenPanels[nScreen];
 }
 // PC 0x0062B080  Xbox 0x00055910
-void CGuiInGame::AddFloatyText(unsigned long oidObject,
+void CGuiInGame::AddFloatyText(OBJECT_ID oidObject,
                              const CExoString& sText,
                              const Vector& vColor, float fDuration)
 {
@@ -2728,7 +2728,7 @@ int CGuiInGame::SetGlobalUnpauseableState(BOOL bUnpauseable)  // PC 0x0062B410
 }
 #endif
 // PC 0x0062B440  Xbox 0x00055CE0
-void CGuiInGame::SetDialogSound(unsigned long nSoundId, const CResRef& cSound)
+void CGuiInGame::SetDialogSound(OBJECT_ID nSoundId, const CResRef& cSound)
 {
     m_nDialogSoundId = nSoundId;
     m_cDialogSound = cSound;
@@ -2818,7 +2818,7 @@ void CGuiInGame::AppendToMsgBuffer(const CExoString& sMessage,
 }
 // PC 0x00630560  Xbox 0x0005BB20
 void CGuiInGame::AppendToDialogBuffer(const CExoString& sMessage,
-                                      unsigned long oidSpeaker)
+                                      OBJECT_ID oidSpeaker)
 {
     if (sMessage != "")
     {
@@ -2865,7 +2865,7 @@ int CGuiInGame::InitializeDialogAnimationData(unsigned long nAnimations)
     if (nAnimations != 0)
     {
         m_nDialogAnimations = nAnimations;
-        m_pDialogAnimations = new unsigned long[nAnimations];
+        m_pDialogAnimations = new OBJECT_ID[nAnimations];
         m_pDialogAnimationFlags = new unsigned short[m_nDialogAnimations];
         if (m_pDialogAnimations != 0 && m_pDialogAnimationFlags != 0)
         {
@@ -2885,7 +2885,7 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
                                  float fPitch, float fHeight,
                                  unsigned long oidTarget, int nVideoEffect)
 {
-    unsigned long oidPrevious = m_oidPreviousDialogObject1;
+    OBJECT_ID oidPrevious = m_oidPreviousDialogObject1;
     CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidPrevious);
     if (pObject != 0 && pObject->AsSWCCreature() != 0)
         pObject->AsSWCCreature()->LookAt(OBJECT_INVALID, 0.0f);
@@ -2903,7 +2903,7 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
     int nDialogState = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut;
     if (nDialogState == 0 && m_pDialog != m_pComputerDialog)
     {
-        unsigned long oidFirst = m_oidDialogObject1;
+        OBJECT_ID oidFirst = m_oidDialogObject1;
 #ifdef _XBOX
         CSWCObject* pXboxFirst = g_pAppManager->GetClientExoApp()->GetGameObject(oidFirst);
         EXOXBOXASSERT(pXboxFirst);
@@ -2911,7 +2911,7 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
 #else
         CSWCObject* pFirst = g_pAppManager->GetClientExoApp()->GetGameObject(oidFirst)->AsSWCObject();
 #endif
-        unsigned long oidSecond = m_oidDialogObject2;
+        OBJECT_ID oidSecond = m_oidDialogObject2;
 #ifdef _XBOX
         CSWCObject* pXboxSecond = g_pAppManager->GetClientExoApp()->GetGameObject(oidSecond);
         EXOXBOXASSERT(pXboxSecond);
@@ -2952,7 +2952,7 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
                     bHeadFollow = FALSE;
 
                 pSecond->AsSWCCreature()->SetLockOrientationToObject(OBJECT_INVALID, 0);
-                unsigned long oidServer = g_pAppManager->GetServerExoApp()->
+                OBJECT_ID oidServer = g_pAppManager->GetServerExoApp()->
                     ClientToServerObjectId(pSecond->GetId());
                 CGameObject* pServerObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidServer);
                 if (pServerObject != 0 && pServerObject->AsSWSCreature() != 0)
@@ -3003,7 +3003,7 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
                     bHeadFollow = FALSE;
 
                 pFirst->AsSWCCreature()->SetLockOrientationToObject(OBJECT_INVALID, 0);
-                unsigned long oidServer = g_pAppManager->GetServerExoApp()->
+                OBJECT_ID oidServer = g_pAppManager->GetServerExoApp()->
                     ClientToServerObjectId(pFirst->GetId());
                 CGameObject* pServerObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidServer);
                 if (pServerObject != 0 && pServerObject->AsSWSCreature() != 0)
@@ -3041,9 +3041,9 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
                     unsigned short nAnimation = 10038;
                     for (int nIndex = 0; nIndex < m_nDialogAnimations; nIndex++)
                     {
-                        unsigned long oidAnimation = m_pDialogAnimations[nIndex];
+                        OBJECT_ID oidAnimation = m_pDialogAnimations[nIndex];
                         unsigned short nDialogAnimation = m_pDialogAnimationFlags[nIndex];
-                        unsigned long oidDialogObject = m_oidDialogObject1;
+                        OBJECT_ID oidDialogObject = m_oidDialogObject1;
                         if (oidAnimation == oidDialogObject)
                         {
                             nAnimation = nDialogAnimation;
@@ -3134,7 +3134,7 @@ void CGuiInGame::SetDialogAnimations()
     BOOL bPreviousListener = FALSE;
     for (i = 0; i < m_nLastDialogAnimations; ++i)
     {
-        unsigned long oidObject = m_pLastDialogAnimations[i];
+        OBJECT_ID oidObject = m_pLastDialogAnimations[i];
         CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidObject);
         if (pObject == 0)
             continue;
@@ -3156,7 +3156,7 @@ void CGuiInGame::SetDialogAnimations()
             if (pObject->AsSWCCreature() != 0)
             {
                 CSWCCreature* pCreature = pObject->AsSWCCreature();
-                unsigned long oidCreature = pCreature->m_nId;
+                OBJECT_ID oidCreature = pCreature->m_nId;
                 if (CanPlayDialogAnimations(oidCreature) && pCreature != 0)
                 {
                     pCreature->m_bPlayedOutOfPlace = FALSE;
@@ -3187,7 +3187,7 @@ void CGuiInGame::SetDialogAnimations()
 
     if (!bPreviousListener)
     {
-        unsigned long oidObject = m_oidPreviousDialogObject2;
+        OBJECT_ID oidObject = m_oidPreviousDialogObject2;
         CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidObject);
         if (pObject != 0 && pObject->AsSWCObject() != 0)
         {
@@ -3212,7 +3212,7 @@ void CGuiInGame::SetDialogAnimations()
     }
     if (!bPreviousSpeaker)
     {
-        unsigned long oidObject = m_oidPreviousDialogObject1;
+        OBJECT_ID oidObject = m_oidPreviousDialogObject1;
         CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidObject);
         if (pObject != 0 && pObject->AsSWCObject() != 0)
         {
@@ -3240,7 +3240,7 @@ void CGuiInGame::SetDialogAnimations()
     BOOL bSpeaker = FALSE;
     for (i = 0; i < m_nDialogAnimations; ++i)
     {
-        unsigned long oidObject = m_pDialogAnimations[i];
+        OBJECT_ID oidObject = m_pDialogAnimations[i];
         unsigned short nAnimation = m_pDialogAnimationFlags[i];
         CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidObject);
         if (pObject == 0)
@@ -3346,7 +3346,7 @@ void CGuiInGame::SetDialogAnimations()
 
     if (!bListener)
     {
-        unsigned long oidObject = m_oidDialogObject2;
+        OBJECT_ID oidObject = m_oidDialogObject2;
         CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidObject);
         if (pObject != 0 && pObject->AsSWCObject() != 0 && pObject->AsSWCCreature() != 0 &&
             CanPlayDialogAnimations(pObject->AsSWCCreature()->GetId()))
@@ -3366,7 +3366,7 @@ void CGuiInGame::SetDialogAnimations()
     }
     if (!bSpeaker)
     {
-        unsigned long oidObject = m_oidDialogObject1;
+        OBJECT_ID oidObject = m_oidDialogObject1;
         CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidObject);
         if (pObject != 0 && pObject->AsSWCObject() != 0 && pObject->AsSWCCreature() != 0 &&
             CanPlayDialogAnimations(pObject->AsSWCCreature()->GetId()))
@@ -3402,7 +3402,7 @@ int CGuiInGame::ResetDialogAnimations()
     int nAnimations = m_nLastDialogAnimations;
     for (unsigned int i = 0; i < nAnimations; ++i)
     {
-        unsigned long oidObject = m_pLastDialogAnimations[i];
+        OBJECT_ID oidObject = m_pLastDialogAnimations[i];
         CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
         CSWCObject* pObject = pClientApp->GetGameObject(oidObject);
         if (pObject != 0)
@@ -3410,7 +3410,7 @@ int CGuiInGame::ResetDialogAnimations()
             if (pObject->AsSWCCreature() != 0)
             {
                 CSWCCreature* pCreature = pObject->AsSWCCreature();
-                unsigned long oidCreature = pCreature->m_nId;
+                OBJECT_ID oidCreature = pCreature->m_nId;
                 if (CanPlayDialogAnimations(oidCreature))
                 {
                     pCreature->m_bPlayedOutOfPlace = FALSE;
@@ -3491,17 +3491,17 @@ void CGuiInGame::ResetTalkAnimations()
     }
 }
 
-inline unsigned long CGuiInGame::GetDialogCamera()
+inline OBJECT_ID CGuiInGame::GetDialogCamera()
 {
     return m_oidDialogCamera;
 }
 // PC 0x00631D80  Xbox 0x0005D780
 BOOL CGuiInGame::HandleDialogEntry(
-    unsigned long nPlayerId, unsigned long oidTarget,
-    unsigned long oidSpeaker, unsigned long oidListener,
-    unsigned long oidCamera, unsigned char nGender,
+    unsigned long nPlayerId, OBJECT_ID oidTarget,
+    OBJECT_ID oidSpeaker, OBJECT_ID oidListener,
+    OBJECT_ID oidCamera, unsigned char nGender,
     const CExoString& sText, unsigned long nAnimations,
-    unsigned long* pAnimationObjects, unsigned short* pAnimations,
+    OBJECT_ID* pAnimationObjects, unsigned short* pAnimations,
     unsigned long nCameraAngle, int nCameraId, float fCameraHeight,
     float fTargetHeight, unsigned long oidCameraTarget,
     unsigned short nCameraAnimation, float fFieldOfView, int nVideoEffect,
@@ -3529,12 +3529,12 @@ BOOL CGuiInGame::HandleDialogEntry(
         SetDialogAnimationData(i, pAnimationObjects[i], pAnimations[i]);
 
     CExoString sMessage(sText);
-    unsigned long oidPlayer =
+    OBJECT_ID oidPlayer =
         g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
     CSWSPlayer* pPlayer =
         g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayer);
-    unsigned long oidPC = pPlayer->m_oidPCObject;
-    unsigned long oidClient =
+    OBJECT_ID oidPC = pPlayer->m_oidPCObject;
+    OBJECT_ID oidClient =
         g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidPC);
     CSWCObject* pObject =
         g_pAppManager->GetClientExoApp()->GetGameObject(oidClient);
@@ -3663,7 +3663,7 @@ void CGuiInGame::UpdateAreaTransitionGUI()  // PC 0x00632180
 #endif
 // PC 0x0062B730  Xbox 0x0005BBE0
 void CGuiInGame::ShowDialogEntry(const CExoString& sMessage,
-                                 unsigned long oidOwner, unsigned long nFlags)
+                                 OBJECT_ID oidOwner, OBJECT_ID nFlags)
 {
     if (GUIINGAME_DEBUG)
     {
@@ -3734,7 +3734,7 @@ int CGuiInGame::InitializeStuntModelData(unsigned long nModels)
             m_pStuntModelResRefs = 0;
         }
         m_nStuntModels = nModels;
-        m_pnStuntModelIDs = new unsigned long[nModels];
+        m_pnStuntModelIDs = new OBJECT_ID[nModels];
         m_pStuntModelResRefs = new CResRef[m_nStuntModels];
         if (m_pnStuntModelIDs != 0 && m_pStuntModelResRefs != 0)
         {
@@ -3765,7 +3765,7 @@ int CGuiInGame::StoreLastDialogAnimationData()
     m_nLastDialogAnimations = m_nDialogAnimations;
     if (m_nLastDialogAnimations != 0)
     {
-        m_pLastDialogAnimations = new unsigned long[m_nDialogAnimations];
+        m_pLastDialogAnimations = new OBJECT_ID[m_nDialogAnimations];
         m_pLastDialogAnimationFlags = new unsigned short[m_nDialogAnimations];
     }
     for (i = 0; i < m_nDialogAnimations; i++)
@@ -3857,7 +3857,7 @@ void CGuiInGame::ClearRepliesData()
     {
         if (m_pnReplyAnimations[i] != 0)
         {
-            unsigned long* pnIDs = m_ppnReplyAnimationIDs[i];
+            OBJECT_ID* pnIDs = m_ppnReplyAnimationIDs[i];
             unsigned short* pnFlags = m_ppnReplyAnimationFlags[i];
             if (pnIDs != 0)
             {
@@ -3894,7 +3894,7 @@ int CGuiInGame::InitializeRepliesData(unsigned long nReplies)
     m_nReplies = nReplies;
     m_asReplyText = new CExoString[nReplies];
     m_pnReplyIndex = new unsigned long[m_nReplies];
-    m_poidReplyListener = new unsigned long[m_nReplies];
+    m_poidReplyListener = new OBJECT_ID[m_nReplies];
     m_pnReplyCameraAngle = new unsigned long[m_nReplies];
     m_pnReplyCameraId = new int[m_nReplies];
     m_pfReplyCameraHeight = new float[m_nReplies];
@@ -3908,7 +3908,7 @@ int CGuiInGame::InitializeRepliesData(unsigned long nReplies)
     m_pfReplyFadeDelay = new float[m_nReplies];
     m_pfReplyFadeLength = new float[m_nReplies];
     m_pnReplyAnimations = new int[m_nReplies];
-    m_ppnReplyAnimationIDs = new unsigned long*[m_nReplies];
+    m_ppnReplyAnimationIDs = new OBJECT_ID*[m_nReplies];
     m_ppnReplyAnimationFlags = new unsigned short*[m_nReplies];
     if (m_asReplyText != 0 &&
         m_pnReplyIndex != 0 &&
@@ -3973,7 +3973,7 @@ BOOL CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView
         return FALSE;
     }
 
-    unsigned long oidCamera = m_oidCameraAnimationObject;
+    OBJECT_ID oidCamera = m_oidCameraAnimationObject;
     m_bAnimatedCameraActive = TRUE;
     m_bShotCameraInitialized = FALSE;
     m_nDialogCameraAnimation = nAnimation;
@@ -3982,7 +3982,7 @@ BOOL CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView
     {
         pObject->AsSWSObject()->TimeStampCameraAnimation();
     }
-    unsigned long oidTarget = m_oidDialogObject1;
+    OBJECT_ID oidTarget = m_oidDialogObject1;
     m_fAnimatedCameraTime = pModule->SetAnimatedCamera(
         nAnimation, fFieldOfView, oidTarget);
     return TRUE;
@@ -4810,7 +4810,7 @@ void CGuiInGame::HideExamineBox()
     }
 }
 // PC 0x0062D4B0  Xbox 0x00058850
-void CGuiInGame::ShowContainerGui(unsigned long oidContainer, int nGuiType)
+void CGuiInGame::ShowContainerGui(OBJECT_ID oidContainer, int nGuiType)
 {
     if (GUIINGAME_DEBUG)
     {
@@ -5166,7 +5166,7 @@ void CGuiInGame::UnlockDialogParticipantOrientations()
     if (pObject != 0 && pObject->AsSWCCreature() != 0)
         pObject->AsSWCCreature()->SetLockOrientationToObject(OBJECT_INVALID, 0);
 
-    unsigned long oidObject = m_oidDialogObject2;
+    OBJECT_ID oidObject = m_oidDialogObject2;
     pObject = g_pAppManager->m_pClientExoApp->GetGameObject(oidObject);
     if (pObject != 0 && pObject->AsSWCCreature() != 0)
         pObject->AsSWCCreature()->SetLockOrientationToObject(OBJECT_INVALID, 0);
@@ -5181,7 +5181,7 @@ void CGuiInGame::SetDialogFade(BOOL bFadeIn, float fDelay, float fLength,
     }
 }
 // PC 0x0062DBD0  Xbox 0x00059230
-BOOL CGuiInGame::IsInDialog(unsigned long oidObject)
+BOOL CGuiInGame::IsInDialog(OBJECT_ID oidObject)
 {
     if (GUIINGAME_DEBUG)
     {
@@ -5387,7 +5387,7 @@ void CGuiInGame::SetPaused(BOOL bPaused, unsigned char nReason)  // PC 0x0062DEF
 }
 #endif
 // Dead code: not in the PC executable
-void CGuiInGame::SetStuntModelData(unsigned long nModel, unsigned long oidObject,
+void CGuiInGame::SetStuntModelData(unsigned long nModel, OBJECT_ID oidObject,
                                    const CResRef& cModel)
 {
     if (nModel < m_nStuntModels && m_pnStuntModelIDs != 0 &&
@@ -5400,7 +5400,7 @@ void CGuiInGame::SetStuntModelData(unsigned long nModel, unsigned long oidObject
 // PC 0x0062E020  Xbox 0x000595F0
 BOOL CGuiInGame::HandleDialogModels(unsigned long oidPlayer,
                                   unsigned long nModels,
-                                  unsigned long* pObjectIds, CResRef* pModels,
+                                  OBJECT_ID* pObjectIds, CResRef* pModels,
                                   const CResRef& cCameraModel,
                                   const CResRef& cAmbientTrack)
 {
@@ -5420,7 +5420,7 @@ BOOL CGuiInGame::HandleDialogReplyChosen(unsigned long oidSpeaker,
                                       unsigned long nReply,
                                       unsigned long nReplyCount,
                                       const CExoString& sText,
-                                      unsigned long nSound,
+                                      OBJECT_ID nSound,
                                       unsigned char nFlags,
                                       BOOL bSelected)
 {
@@ -5431,10 +5431,10 @@ BOOL CGuiInGame::HandleDialogReplyChosen(unsigned long oidSpeaker,
     CExoString sReply(sText);
     if (!sText.IsEmpty())
     {
-        unsigned long oidPlayer = g_pAppManager->m_pServerExoApp->GetPlayerCreatureId();
+        OBJECT_ID oidPlayer = g_pAppManager->m_pServerExoApp->GetPlayerCreatureId();
         CSWSPlayer* pPlayer = g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(oidPlayer);
-        unsigned long oidServer = pPlayer->m_oidPCObject;
-        unsigned long oidClient = g_pAppManager->m_pClientExoApp->ServerToClientObjectId(oidServer);
+        OBJECT_ID oidServer = pPlayer->m_oidPCObject;
+        OBJECT_ID oidClient = g_pAppManager->m_pClientExoApp->ServerToClientObjectId(oidServer);
         CClientExoApp* pObjectApp = g_pAppManager->m_pClientExoApp;
         CSWCObject* pObject = pObjectApp->GetGameObject(oidClient);
         g_pSWTlkTable->ParseStr(sReply, (CGameObject*)pObject, 0, 0);
@@ -5443,7 +5443,7 @@ BOOL CGuiInGame::HandleDialogReplyChosen(unsigned long oidSpeaker,
 }
 #ifndef _XBOX
 // PC 0x0062E1D0  Xbox 0x0005DB70
-BOOL CGuiInGame::HandleDialogSound(unsigned long oidSpeaker, const CResRef& cSound)
+BOOL CGuiInGame::HandleDialogSound(OBJECT_ID oidSpeaker, const CResRef& cSound)
 {
     if (GUIINGAME_DEBUG)
     {
@@ -5476,7 +5476,7 @@ BOOL CGuiInGame::HandleDialogSound(unsigned long oidSpeaker, const CResRef& cSou
     return TRUE;
 }
 #endif
-void CGuiInGame::ShowStoreGui(unsigned long oidStore, unsigned long oidCreature)  // PC 0x0062E310  Xbox 0x000597A0
+void CGuiInGame::ShowStoreGui(OBJECT_ID oidStore, OBJECT_ID oidCreature)  // PC 0x0062E310  Xbox 0x000597A0
 {
     if (GUIINGAME_DEBUG)
     {
@@ -5629,7 +5629,7 @@ void CGuiInGame::HideSoloMode()
     }
 }
 // PC 0x0062E760  Xbox 0x00059C50
-void CGuiInGame::ShowUpgradeScreen(unsigned long oidItem)
+void CGuiInGame::ShowUpgradeScreen(OBJECT_ID oidItem)
 {
     if (GUIINGAME_DEBUG)
     {
@@ -6005,7 +6005,7 @@ void CGuiInGame::SuppressStatusSummary(int nNumEntries)
     }
 }
 // PC 0x0062F0E0  Xbox 0x0005A660
-BOOL CGuiInGame::CanPlayDialogAnimations(unsigned long oidObject)
+BOOL CGuiInGame::CanPlayDialogAnimations(OBJECT_ID oidObject)
 {
     if (GUIINGAME_DEBUG)
     {
@@ -6014,7 +6014,7 @@ BOOL CGuiInGame::CanPlayDialogAnimations(unsigned long oidObject)
     if (oidObject != OBJECT_INVALID)
     {
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
-        unsigned long oidServer = pServer->ClientToServerObjectId(oidObject);
+        OBJECT_ID oidServer = pServer->ClientToServerObjectId(oidObject);
         CGameObject* pObject =
             g_pAppManager->m_pServerExoApp->GetGameObject(oidServer);
         if (pObject == 0)
@@ -6034,7 +6034,7 @@ BOOL CGuiInGame::CanPlayDialogAnimations(unsigned long oidObject)
     return TRUE;
 }
 // PC 0x0062F160  Xbox 0x0005A6E0
-void CGuiInGame::SetLockObjectOrientationInDialog(unsigned long oidObject, BOOL bLock)
+void CGuiInGame::SetLockObjectOrientationInDialog(OBJECT_ID oidObject, BOOL bLock)
 {
     if (GUIINGAME_DEBUG)
     {
@@ -6054,11 +6054,11 @@ void CGuiInGame::SetLockObjectOrientationInDialog(unsigned long oidObject, BOOL 
                 pObjectID = ((CExoLinkedListNode*)pObjectID)->m_pData;
             while (pPosition != 0)
             {
-                if (*(unsigned long*)pObjectID == oidObject)
+                if (*(OBJECT_ID*)pObjectID == oidObject)
                     return;
                 pObjectID = m_lDialogNoOrientList.m_pcExoLinkedListInternal->GetNext(pPosition);
             }
-            unsigned long* pLockedObjectID = new unsigned long;
+            OBJECT_ID* pLockedObjectID = new OBJECT_ID;
             if (pLockedObjectID != 0)
             {
                 *pLockedObjectID = oidObject;
@@ -6074,7 +6074,7 @@ void CGuiInGame::SetLockObjectOrientationInDialog(unsigned long oidObject, BOOL 
             pObjectID = ((CExoLinkedListNode*)pObjectID)->m_pData;
         while (pPosition != 0)
         {
-            if (*(unsigned long*)pObjectID == oidObject)
+            if (*(OBJECT_ID*)pObjectID == oidObject)
             {
                 m_lDialogNoOrientList.m_pcExoLinkedListInternal->Remove(pPosition);
                 return;
@@ -6084,7 +6084,7 @@ void CGuiInGame::SetLockObjectOrientationInDialog(unsigned long oidObject, BOOL 
     }
 }
 // PC 0x0062F250  Xbox 0x0005A7D0
-BOOL CGuiInGame::GetCanOrientInDialog(unsigned long oidObject)
+BOOL CGuiInGame::GetCanOrientInDialog(OBJECT_ID oidObject)
 {
     if (GUIINGAME_DEBUG)
     {
@@ -6100,7 +6100,7 @@ BOOL CGuiInGame::GetCanOrientInDialog(unsigned long oidObject)
         }
         while (pPosition != 0)
         {
-            if (*(unsigned long*)pObjectID == oidObject)
+            if (*(OBJECT_ID*)pObjectID == oidObject)
             {
                 return FALSE;
             }
@@ -6111,7 +6111,7 @@ BOOL CGuiInGame::GetCanOrientInDialog(unsigned long oidObject)
     return FALSE;
 }
 // PC 0x0062F2B0  Xbox 0x0005A830
-void CGuiInGame::SetLockHeadFollowInDialog(unsigned long oidObject, BOOL bLock)
+void CGuiInGame::SetLockHeadFollowInDialog(OBJECT_ID oidObject, BOOL bLock)
 {
     if (GUIINGAME_DEBUG)
     {
@@ -6132,11 +6132,11 @@ void CGuiInGame::SetLockHeadFollowInDialog(unsigned long oidObject, BOOL bLock)
         }
         while (pPosition != 0)
         {
-            if (*(unsigned long*)pObjectID == oidObject)
+            if (*(OBJECT_ID*)pObjectID == oidObject)
                 return;
             pObjectID = m_lDialogNoHeadFollowList.m_pcExoLinkedListInternal->GetNext(pPosition);
         }
-        unsigned long* pLockedObjectID = new unsigned long;
+        OBJECT_ID* pLockedObjectID = new OBJECT_ID;
         if (pLockedObjectID != 0)
         {
             *pLockedObjectID = oidObject;
@@ -6156,7 +6156,7 @@ void CGuiInGame::SetLockHeadFollowInDialog(unsigned long oidObject, BOOL bLock)
         }
         while (pPosition != 0)
         {
-            if (*(unsigned long*)pObjectID == oidObject)
+            if (*(OBJECT_ID*)pObjectID == oidObject)
             {
                 m_lDialogNoHeadFollowList.m_pcExoLinkedListInternal->Remove(pPosition);
                 return;
@@ -6166,7 +6166,7 @@ void CGuiInGame::SetLockHeadFollowInDialog(unsigned long oidObject, BOOL bLock)
     }
 }
 // PC 0x0062F3C0  Xbox 0x0005A940
-BOOL CGuiInGame::GetCanHeadFollowInDialog(unsigned long oidObject)
+BOOL CGuiInGame::GetCanHeadFollowInDialog(OBJECT_ID oidObject)
 {
     if (GUIINGAME_DEBUG)
     {
@@ -6182,7 +6182,7 @@ BOOL CGuiInGame::GetCanHeadFollowInDialog(unsigned long oidObject)
         }
         while (pPosition != 0)
         {
-            if (*(unsigned long*)pObjectID == oidObject)
+            if (*(OBJECT_ID*)pObjectID == oidObject)
             {
                 return FALSE;
             }
@@ -6223,8 +6223,8 @@ BOOL CGuiInGame::TutorialReasonWillShowWindow(unsigned char nReason)
 
 // PC 0x0062F4A0  Xbox 0x0005AA20
 BOOL CGuiInGame::ShowTutorialWindow(unsigned char nReason,
-                                  unsigned long oidInstigator,
-                                  unsigned long oidTarget,
+                                  OBJECT_ID oidInstigator,
+                                  OBJECT_ID oidTarget,
                                   unsigned long nActionParam)
 {
     if (GUIINGAME_DEBUG)
@@ -6469,7 +6469,7 @@ BOOL CGuiInGame::GetCanClick()
     return nElapsedTime >= m_nNoClickDuration;
 }
 // Dead code: not in the PC executable
-void CGuiInGame::SetDialogLipSync(unsigned long nSoundId, const CResRef& cSound)
+void CGuiInGame::SetDialogLipSync(OBJECT_ID nSoundId, const CResRef& cSound)
 {
     m_nDialogSoundId = nSoundId;
     m_cDialogSound = cSound;
@@ -6754,10 +6754,10 @@ void CGuiInGame::HandleDialogSelection(int nReply, BOOL bSelected)
             nReplyIndex = DIALOG_REPLY_INDEX_NONE;
         BOOL bEscape = nReply == DIALOG_REPLY_ESCAPE;
         CSWCMessage cMessage;
-        unsigned long oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
+        OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
         CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayer);
-        unsigned long oidDialogOwner = m_pDialog->m_nOwner;
-        unsigned long oidOwner = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidDialogOwner);
+        OBJECT_ID oidDialogOwner = m_pDialog->m_nOwner;
+        OBJECT_ID oidOwner = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidDialogOwner);
         CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidOwner);
         m_pDialog->SetDialogMessage(m_asReplyText[nReply]);
         if (bSelected)
@@ -6785,7 +6785,7 @@ void CGuiInGame::HandleDialogSelection(int nReply, BOOL bSelected)
         if (bSelected)
         {
             UnlockDialogParticipantOrientations();
-            unsigned long oidListener = m_poidReplyListener[nReply];
+            OBJECT_ID oidListener = m_poidReplyListener[nReply];
             if (oidListener == OBJECT_INVALID)
             {
                 m_oidPreviousDialogObject2 = m_oidDialogObject2;
@@ -6796,7 +6796,7 @@ void CGuiInGame::HandleDialogSelection(int nReply, BOOL bSelected)
                 m_oidPreviousDialogObject2 = m_oidDialogObject2;
                 m_oidDialogObject2 = oidListener;
             }
-            unsigned long oidSpeaker = m_oidDialogCamera;
+            OBJECT_ID oidSpeaker = m_oidDialogCamera;
             m_oidPreviousDialogObject1 = m_oidDialogObject1;
             m_oidDialogObject1 = oidSpeaker;
             SetDialogAnimations();
@@ -6848,13 +6848,13 @@ void CGuiInGame::UpdateDialog()
     }
     if (m_bDialogReplySelected == FALSE)
         return;
-    unsigned long oidTarget = m_oidDialogObject1;
+    OBJECT_ID oidTarget = m_oidDialogObject1;
     int nReply = m_nDialogReply;
     if (m_poidReplyListener == 0)
         return;
     if (m_poidReplyListener[nReply] != OBJECT_INVALID)
         oidTarget = m_poidReplyListener[nReply];
-    unsigned long oidSpeaker = m_oidDialogCamera;
+    OBJECT_ID oidSpeaker = m_oidDialogCamera;
     CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidTarget);
     if (pObject == 0 || pObject->AsSWCObject() == 0)
         return;
@@ -6863,7 +6863,7 @@ void CGuiInGame::UpdateDialog()
         return;
     for (int i = 0; i < (int)m_pnReplyAnimations[nReply]; ++i)
     {
-        unsigned long oidAnimation = m_ppnReplyAnimationIDs[nReply][i];
+        OBJECT_ID oidAnimation = m_ppnReplyAnimationIDs[nReply][i];
         pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidAnimation);
         if (pObject == 0 || pObject->AsSWCObject() == 0)
             return;
@@ -6877,10 +6877,10 @@ void CGuiInGame::UpdateDialog()
         else
             nReplyIndex = -1;
         BOOL bEscape = m_nDialogReply == DIALOG_REPLY_ESCAPE;
-        unsigned long oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
+        OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
         CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayer);
-        unsigned long oidDialogOwner = m_pDialog->m_nOwner;
-        unsigned long oidOwner = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidDialogOwner);
+        OBJECT_ID oidDialogOwner = m_pDialog->m_nOwner;
+        OBJECT_ID oidOwner = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidDialogOwner);
         CGameObject* pServerObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidOwner);
         if (m_bAnimatedCut == FALSE)
         {
@@ -6991,10 +6991,10 @@ void CGuiInGame::ShowDialogReplies(unsigned long nStartIndex,
 #endif
     if (m_pDialog != 0)
     {
-        unsigned long oidServerPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
+        OBJECT_ID oidServerPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
         CSWSPlayer* pServerPlayer = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidServerPlayer);
-        unsigned long oidServerCreature = pServerPlayer->m_oidPCObject;
-        unsigned long oidPlayer = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidServerCreature);
+        OBJECT_ID oidServerCreature = pServerPlayer->m_oidPCObject;
+        OBJECT_ID oidPlayer = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidServerCreature);
         if (m_nReplies == 1 && m_asReplyText[0] == "")
         {
             m_pDialog->SetReplies(m_nReplies, m_asReplyText, m_pnReplyIndex,
@@ -7030,7 +7030,7 @@ void CGuiInGame::ShowDialogReplies(unsigned long nStartIndex,
         }
         else if (pCharacter != 0)
         {
-            unsigned long oidCharacter = pCharacter->GetObjectId();
+            OBJECT_ID oidCharacter = pCharacter->GetObjectId();
             m_oidPreviousDialogObject1 = m_oidDialogObject1;
             m_oidDialogObject1 = oidCharacter;
         }
@@ -7051,16 +7051,16 @@ void CGuiInGame::ShowDialogReplies(unsigned long nStartIndex,
 }
 // PC 0x00634340  Xbox 0x0005EAE0
 BOOL CGuiInGame::HandleDialogReplies(
-    unsigned long oidPlayer, unsigned long oidSpeaker,
+    unsigned long oidPlayer, OBJECT_ID oidSpeaker,
     unsigned char nComputerType, CExoString* psText,
-    unsigned long* pnReplyIndex, unsigned long* poidListener,
+    unsigned long* pnReplyIndex, OBJECT_ID* poidListener,
     unsigned long* pnCameraAngle, int* pnCameraId, float* pfCameraHeight,
     float* pfTargetHeight, unsigned long* pnWaitFlags, unsigned short* pnCameraAnimation,
     float* pfFieldOfView, int* pnVideoEffect, unsigned char* pnFadeType,
     Vector* pvFadeColor, float* pfFadeDelay, float* pfFadeLength,
     unsigned long nEntries, unsigned long nReplies,
     unsigned long nReplyContext, unsigned long* pnAnimations,
-    unsigned long** ppnAnimationIDs, unsigned short** ppnAnimationFlags,
+    OBJECT_ID** ppnAnimationIDs, unsigned short** ppnAnimationFlags,
     BOOL bEndOfDialog)
 {
     unsigned long nTotalReplies = nEntries + nReplies;
@@ -7073,11 +7073,11 @@ BOOL CGuiInGame::HandleDialogReplies(
             sReply = psText[nReply];
             if (!sReply.IsEmpty())
             {
-                unsigned long oidPC = g_pAppManager->m_pServerExoApp->GetPlayerCreatureId();
+                OBJECT_ID oidPC = g_pAppManager->m_pServerExoApp->GetPlayerCreatureId();
                 CSWSPlayer* pPlayer = g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(oidPC);
-                unsigned long oidServer = pPlayer->m_oidPCObject;
+                OBJECT_ID oidServer = pPlayer->m_oidPCObject;
                 CClientExoApp* pConversionApp = g_pAppManager->m_pClientExoApp;
-                unsigned long oidClient = pConversionApp->ServerToClientObjectId(oidServer);
+                OBJECT_ID oidClient = pConversionApp->ServerToClientObjectId(oidServer);
                 CClientExoApp* pObjectApp = g_pAppManager->m_pClientExoApp;
                 CSWCObject* pObject = pObjectApp->GetGameObject(oidClient);
                 g_pSWTlkTable->ParseStr(sReply, (CGameObject*)pObject,
@@ -7150,7 +7150,7 @@ void CGuiInGame::ChangeCharacter()
 
 #ifdef _XBOX
 // Xbox 0x0005DD30
-void CGuiInGame::UpdateAreaTransitionGUI(unsigned long oidArea,
+void CGuiInGame::UpdateAreaTransitionGUI(OBJECT_ID oidArea,
                                          const Vector& vPosition)
 {
     CSWCModule* pModule;
@@ -7182,7 +7182,7 @@ void CGuiInGame::UpdateAreaTransitionGUI(unsigned long oidArea,
         HideAreaTransition();
 }
 // Xbox 0x0005A120
-unsigned long CGuiInGame::GetAreaTransitionObject()
+OBJECT_ID CGuiInGame::GetAreaTransitionObject()
 {
     if (m_pAreaTransition == NULL)
     {
@@ -7275,7 +7275,7 @@ void CGuiInGame::PostDialogSoundText(const CExoString& sSound)
     }
 }
 // PC 0x0062E1D0  Xbox 0x0005DB70
-BOOL CGuiInGame::HandleDialogSound(unsigned long oidSpeaker, const CResRef& cSound)
+BOOL CGuiInGame::HandleDialogSound(OBJECT_ID oidSpeaker, const CResRef& cSound)
 {
     GUIINGAME_TRACE();
     CExoString sSound;
@@ -7355,7 +7355,7 @@ BOOL CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView
         CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
         if (pModule != 0)
         {
-            unsigned long oidCamera = m_oidCameraAnimationObject;
+            OBJECT_ID oidCamera = m_oidCameraAnimationObject;
             m_bAnimatedCameraActive = TRUE;
             m_bShotCameraInitialized = FALSE;
             m_nDialogCameraAnimation = nAnimation;
@@ -7364,7 +7364,7 @@ BOOL CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView
             {
                 pObject->AsSWSObject()->TimeStampCameraAnimation();
             }
-            unsigned long oidTarget = m_oidDialogObject1;
+            OBJECT_ID oidTarget = m_oidDialogObject1;
             m_fAnimatedCameraTime = pModule->SetAnimatedCamera(
                 nAnimation, fFieldOfView, oidTarget);
             return TRUE;

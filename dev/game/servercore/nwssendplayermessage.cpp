@@ -181,8 +181,8 @@ void CSWSMessage::AssignVisualEffectLists(
     }
 }
 // PC 0x005706F0  Xbox 0x002339C0
-void CSWSMessage::AssignCreatureLists(CExoArrayList<unsigned long>* pSource,
-                                     CExoArrayList<unsigned long>* pDestination)
+void CSWSMessage::AssignCreatureLists(CExoArrayList<OBJECT_ID>* pSource,
+                                     CExoArrayList<OBJECT_ID>* pDestination)
 {
     pDestination->SetSize(0);
     for (int i = 0; i < pSource->num; i++)
@@ -449,11 +449,11 @@ BOOL CSWSMessage::SendServerToPlayerUpdateCharResponse(
 }
 // PC 0x00571570  Xbox 0x00234850
 BOOL CSWSMessage::SendServerToPlayerChatMultiLangMessage(unsigned char nType,
-    unsigned long oidSpeaker, CExoLocString& lsMessage,
-    unsigned long oidTarget, unsigned char nGender,
+    OBJECT_ID oidSpeaker, CExoLocString& lsMessage,
+    OBJECT_ID oidTarget, unsigned char nGender,
     unsigned long* pnRecipients, unsigned long nRecipientCount,
     BOOL bExcludeUnlisted, const CResRef& resSound,
-    unsigned long oidSound, int nSoundVolume)
+    OBJECT_ID oidSound, int nSoundVolume)
 {
     Vector vSpeakerPosition;
     if (nType != CHAT_TYPE_MULTILANG)
@@ -518,7 +518,7 @@ BOOL CSWSMessage::SendServerToPlayerChatMultiLangMessage(unsigned char nType,
 }
 // PC 0x00571760  Xbox 0x00234A60
 BOOL CSWSMessage::SendServerToPlayerChatStrRefMessage(unsigned char nType,
-    unsigned long oidSpeaker, unsigned long nStrRef)
+    OBJECT_ID oidSpeaker, unsigned long nStrRef)
 {
     int nResult = 1;
     CExoLinkedList<CSWSClient>* pPlayerList =
@@ -580,7 +580,7 @@ BOOL CSWSMessage::SendServerToPlayerChatStrRefMessage(unsigned char nType,
 }
 // PC 0x00571960  Xbox 0x00234C80
 BOOL CSWSMessage::SendServerToPlayerChatMessage(unsigned char nType,
-    unsigned long oidSpeaker, CExoString sMessage, unsigned long nPlayerId,
+    OBJECT_ID oidSpeaker, CExoString sMessage, unsigned long nPlayerId,
     const CExoString& sTargetName)
 {
     CExoLinkedListNode* pPosition;
@@ -762,7 +762,7 @@ void CSWSMessage::WriteGameObjUpdate_WriteInventorySlotDelete(
     }
 }
 // PC 0x00571EC0  Xbox 0x00235220
-BOOL CSWSMessage::SendServerToPlayerQuickChatMessage(unsigned long oidSpeaker,
+BOOL CSWSMessage::SendServerToPlayerQuickChatMessage(OBJECT_ID oidSpeaker,
     unsigned short nQuickChat)
 {
     int nResult = 1;
@@ -818,7 +818,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateAppearance(
     CSWSObject* pObject, CLastUpdateObject* pLastUpdateObject,
     unsigned long nAppearanceMask)
 {
-    unsigned long oidObject = pObject->m_nId;
+    OBJECT_ID oidObject = pObject->m_nId;
     if (pObject->m_nObjectType != CGameObject::OBJECT_TYPE_CREATURE)
     {
         return;
@@ -1510,7 +1510,7 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
                 pNode = pPlayerLastUpdate->m_lstVisibility[i];
                 for (j = 0; j < pCreature->m_lstVisibilityList.num; j++)
                 {
-                    unsigned long oidCurrent = pCreature->m_lstVisibilityList[j]->m_oidObject;
+                    OBJECT_ID oidCurrent = pCreature->m_lstVisibilityList[j]->m_oidObject;
                     if (pNode->m_oidObject == oidCurrent)
                     {
                         bFound = TRUE;
@@ -1523,7 +1523,7 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
             WriteDWORD(lstDeletes.num, 32);
             for (i = 0; i < lstDeletes.num; i++)
             {
-                unsigned long oidDelete = lstDeletes[i]->m_oidObject;
+                OBJECT_ID oidDelete = lstDeletes[i]->m_oidObject;
                 WriteOBJECTIDServer(oidDelete);
             }
             for (i = 0; i < pCreature->m_lstVisibilityList.num; i++)
@@ -1532,7 +1532,7 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
                 pNode = pCreature->m_lstVisibilityList[i];
                 for (j = 0; j < pPlayerLastUpdate->m_lstVisibility.num; j++)
                 {
-                    unsigned long oidLast = pPlayerLastUpdate->m_lstVisibility[j]->m_oidObject;
+                    OBJECT_ID oidLast = pPlayerLastUpdate->m_lstVisibility[j]->m_oidObject;
                     if (pNode->m_oidObject == oidLast &&
                         pNode->m_bHeard == pPlayerLastUpdate->m_lstVisibility[j]->m_bHeard &&
                         pNode->m_bSeen == pPlayerLastUpdate->m_lstVisibility[j]->m_bSeen &&
@@ -1549,7 +1549,7 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
             for (i = 0; i < lstUpdates.num; i++)
             {
                 pNode = lstUpdates[i];
-                unsigned long oidUpdate = pNode->m_oidObject;
+                OBJECT_ID oidUpdate = pNode->m_oidObject;
                 WriteOBJECTIDServer(oidUpdate);
                 WriteBOOL(pNode->m_bHeard);
                 WriteBOOL(pNode->m_bSeen);
@@ -1620,8 +1620,8 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
     }
 }
 // PC 0x0056B830  Xbox 0x0022E9A0
-BOOL CSWSMessage::CompareCreatureLists(CExoArrayList<unsigned long>* pFirst,
-                                       CExoArrayList<unsigned long>* pSecond)
+BOOL CSWSMessage::CompareCreatureLists(CExoArrayList<OBJECT_ID>* pFirst,
+                                       CExoArrayList<OBJECT_ID>* pSecond)
 {
     if (pFirst->num != pSecond->num)
     {
@@ -1870,7 +1870,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
                 nUpdateMask |= OBJECT_UPDATE_TRAP_STATE;
             else
             {
-                CExoArrayList<unsigned long>* pTrapDetectedBy =
+                CExoArrayList<OBJECT_ID>* pTrapDetectedBy =
                     &pObject->AsSWSDoor()->m_poidCreatures;
                 if (!CompareCreatureLists(pTrapDetectedBy, &pLastUpdateObject->m_lstTrapDetectedBy))
                     nUpdateMask |= OBJECT_UPDATE_TRAP_STATE;
@@ -1885,7 +1885,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
                 nUpdateMask |= OBJECT_UPDATE_TRAP_STATE;
             else
             {
-                CExoArrayList<unsigned long>* pTrapDetectedBy =
+                CExoArrayList<OBJECT_ID>* pTrapDetectedBy =
                     &pObject->AsSWSPlaceable()->m_poidCreatures;
                 if (!CompareCreatureLists(pTrapDetectedBy, &pLastUpdateObject->m_lstTrapDetectedBy))
                     nUpdateMask |= OBJECT_UPDATE_TRAP_STATE;
@@ -1896,7 +1896,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
     {
         if (pObject->AsSWSTrigger()->GetFlagged() != pLastUpdateObject->m_bTrapFlagged)
             nUpdateMask |= OBJECT_UPDATE_TRAP_STATE;
-        unsigned long oidCreator = pObject->AsSWSTrigger()->GetCreator();
+        OBJECT_ID oidCreator = pObject->AsSWSTrigger()->GetCreator();
         CSWSCreature* pCreator = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCreator);
         if (pCreator != NULL)
         {
@@ -2214,21 +2214,21 @@ BOOL CSWSMessage::SendServerToPlayerModule_SetPauseState(unsigned char nPauseTyp
                                                        BOOL bPause)
 {
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
-    CExoLinkedList<unsigned long>* pClientExclusionList = NULL;
-    CExoLinkedList<unsigned long>* pServerExclusionList =
+    CExoLinkedList<OBJECT_ID>* pClientExclusionList = NULL;
+    CExoLinkedList<OBJECT_ID>* pServerExclusionList =
         g_pAppManager->m_pServerExoApp->GetActiveExclusionList();
     CExoLinkedListNode* pPosition;
 
     if (pServerExclusionList != NULL &&
         pServerExclusionList->GetHeadPos() != NULL)
     {
-        pClientExclusionList = new CExoLinkedList<unsigned long>;
+        pClientExclusionList = new CExoLinkedList<OBJECT_ID>;
         for (pPosition = pServerExclusionList->GetHeadPos();
              pPosition != NULL; pServerExclusionList->GetNext(pPosition))
         {
-            pClientExclusionList->AddTail((unsigned long*)
+            pClientExclusionList->AddTail((OBJECT_ID*)
                 pClientExoApp->ServerToClientObjectId(
-                    (unsigned long)pServerExclusionList->GetAtPos(pPosition)));
+                    (OBJECT_ID)pServerExclusionList->GetAtPos(pPosition)));
         }
     }
     pClientExoApp->SetPauseState(nPauseType, bPause, pClientExclusionList);
@@ -2505,9 +2505,9 @@ BOOL CSWSMessage::SendServerToPlayerSetCustomTokenList(unsigned long nPlayerId)
 }
 // PC 0x0056D3C0  Xbox 0x002305C0
 BOOL CSWSMessage::SendServerToPlayerChatMultiLang_Helper(unsigned long nPlayerId,
-    unsigned char nType, unsigned long oidSpeaker, CExoLocString& lsMessage,
-    unsigned long oidTarget, unsigned char nGender, BOOL bListedRecipient,
-    const CResRef& resSound, unsigned long oidSound, int nSoundVolume)
+    unsigned char nType, OBJECT_ID oidSpeaker, CExoLocString& lsMessage,
+    OBJECT_ID oidTarget, unsigned char nGender, BOOL bListedRecipient,
+    const CResRef& resSound, OBJECT_ID oidSound, int nSoundVolume)
 {
     unsigned long nMessageSize;
     unsigned char* pMessage;
@@ -2540,7 +2540,7 @@ BOOL CSWSMessage::SendServerToPlayerChatMultiLang_Helper(unsigned long nPlayerId
 }
 // PC 0x0056D4A0  Xbox 0x002306A0
 BOOL CSWSMessage::SendServerToPlayerAIActionPlaySound(unsigned long nPlayerId,
-                                                      unsigned long oidSpeaker,
+                                                      OBJECT_ID oidSpeaker,
                                                       const CExoString& sSound)
 {
     int nResult;
@@ -2558,7 +2558,7 @@ BOOL CSWSMessage::SendServerToPlayerAIActionPlaySound(unsigned long nPlayerId,
 }
 // PC 0x0056D510  Xbox 0x00230710
 BOOL CSWSMessage::SendServerToPlayerSoundObject_Play(CSWSPlayer* pPlayer,
-                                                     unsigned long oidSound)
+                                                     OBJECT_ID oidSound)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -2575,7 +2575,7 @@ BOOL CSWSMessage::SendServerToPlayerSoundObject_Play(CSWSPlayer* pPlayer,
 }
 // PC 0x0056D570  Xbox 0x00230770
 BOOL CSWSMessage::SendServerToPlayerSoundObject_Stop(CSWSPlayer* pPlayer,
-                                                     unsigned long oidSound)
+                                                     OBJECT_ID oidSound)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -2592,7 +2592,7 @@ BOOL CSWSMessage::SendServerToPlayerSoundObject_Stop(CSWSPlayer* pPlayer,
 }
 // PC 0x0056D5D0  Xbox 0x002307D0
 BOOL CSWSMessage::SendServerToPlayerSoundObject_ChangePosition(
-    CSWSPlayer* pPlayer, unsigned long oidSound, Vector vPosition)
+    CSWSPlayer* pPlayer, OBJECT_ID oidSound, Vector vPosition)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -2612,7 +2612,7 @@ BOOL CSWSMessage::SendServerToPlayerSoundObject_ChangePosition(
 }
 // PC 0x0056D670  Xbox 0x00230870
 BOOL CSWSMessage::SendServerToPlayerChat_StrRef(unsigned long nPlayerId,
-                                                unsigned long oidSpeaker,
+                                                OBJECT_ID oidSpeaker,
                                                 unsigned char nMinor,
                                                 unsigned long nStrRef)
 {
@@ -2632,7 +2632,7 @@ BOOL CSWSMessage::SendServerToPlayerChat_StrRef(unsigned long nPlayerId,
 }
 // PC 0x0056D6E0  Xbox 0x002308E0
 BOOL CSWSMessage::SendServerToPlayerChat_Party(unsigned long nPlayerId,
-                                               unsigned long oidSpeaker,
+                                               OBJECT_ID oidSpeaker,
                                                const CExoString& sMessage)
 {
     int nResult;
@@ -2661,7 +2661,7 @@ BOOL CSWSMessage::SendServerToPlayerChat_Party(unsigned long nPlayerId,
 }
 // PC 0x0056D7E0  Xbox 0x002309E0
 BOOL CSWSMessage::SendServerToPlayerChat_Talk(unsigned long nPlayerId,
-                                              unsigned long oidSpeaker,
+                                              OBJECT_ID oidSpeaker,
                                               const CExoString& sMessage)
 {
     int nResult;
@@ -2679,7 +2679,7 @@ BOOL CSWSMessage::SendServerToPlayerChat_Talk(unsigned long nPlayerId,
 }
 // PC 0x0056D850  Xbox 0x00230A50
 BOOL CSWSMessage::SendServerToPlayerQuickChat(unsigned long nPlayerId,
-                                              unsigned long oidSpeaker,
+                                              OBJECT_ID oidSpeaker,
                                               unsigned short nQuickChat)
 {
     int nResult;
@@ -2697,7 +2697,7 @@ BOOL CSWSMessage::SendServerToPlayerQuickChat(unsigned long nPlayerId,
 }
 // PC 0x0056D8C0  Xbox 0x00230AC0
 BOOL CSWSMessage::SendServerToPlayerChat_Tell(unsigned long nPlayerId,
-                                            unsigned long oidSpeaker,
+                                            OBJECT_ID oidSpeaker,
                                             const CExoString& sMessage)
 {
     int nResult;
@@ -2743,7 +2743,7 @@ BOOL CSWSMessage::SendServerToPlayerChat_ServerTell(unsigned long nPlayerId,
 }
 // PC 0x0056DA30  Xbox 0x00230C30
 BOOL CSWSMessage::SendServerToPlayerChat_Shout(unsigned long nPlayerId,
-                                               unsigned long oidSpeaker,
+                                               OBJECT_ID oidSpeaker,
                                                const CExoString& sMessage)
 {
     int nResult;
@@ -2785,7 +2785,7 @@ BOOL CSWSMessage::SendServerToPlayerChat_Shout(unsigned long nPlayerId,
 }
 // PC 0x0056DBF0  Xbox 0x00230E00
 BOOL CSWSMessage::SendServerToPlayerChat_Whisper(unsigned long nPlayerId,
-                                                 unsigned long oidSpeaker,
+                                                 OBJECT_ID oidSpeaker,
                                                  const CExoString& sMessage)
 {
     int nResult;
@@ -2897,7 +2897,7 @@ BOOL CSWSMessage::TestObjectVisible(CSWSObject* pObject,
                     }
                     else
                     {
-                        unsigned long oidPlayer = pPlayerObject->GetId();
+                        OBJECT_ID oidPlayer = pPlayerObject->GetId();
                         CSWSTrigger* pTrigger = pObject->AsSWSTrigger();
                         if (pTrigger->m_poidCreatures.Contains(oidPlayer))
                         {
@@ -3009,7 +3009,7 @@ void CSWSMessage::DeleteLastUpdateObjectsInOtherAreas(CSWSPlayer* pPlayer)
 }
 // PC 0x0056E190  Xbox 0x002313B0
 void CSWSMessage::DeleteLastUpdateObjectsForObject(CSWSPlayer* pPlayer,
-                                                  unsigned long oidObject)
+                                                  OBJECT_ID oidObject)
 {
     CSWSObject* pPlayerObject = pPlayer->GetGameObject();
     CGameObjectArray* pObjectArray =
@@ -3082,7 +3082,7 @@ void CSWSMessage::WriteRepositoryUpdate(CSWSPlayer* pPlayer,
     CExoLinkedListNode* pNode = NULL;
     CSWSPlayerLUOInventoryItem* pUpdateItem = NULL;
     int nItem = pRepository->GetNumItems() - 1;
-    unsigned long oidItem;
+    OBJECT_ID oidItem;
     pLastUpdateInventory->ItemListSetEnd(pNode, nList);
 
     while (nItem >= 0 || pNode != NULL)
@@ -3645,7 +3645,7 @@ CSWSPlayerLUOSortedObjectList* CSWSMessage::SortObjectsForGameObjectUpdate(
     }
     if (pArea != NULL)
     {
-        unsigned long oidObject;
+        OBJECT_ID oidObject;
         if (pArea->GetFirstObjectInArea(oidObject) == 1)
         {
             do
@@ -3720,7 +3720,7 @@ CSWSPlayerLUOSortedObjectList* CSWSMessage::SortObjectsForGameObjectUpdate(
 }
 // PC 0x0056E5F0  Xbox 0x00231810
 int CSWSMessage::SendServerToPlayerSafeProjectileProjectile(
-    CSWSPlayer* pPlayer, unsigned long oidSource, unsigned long oidTarget,
+    CSWSPlayer* pPlayer, OBJECT_ID oidSource, OBJECT_ID oidTarget,
     Vector vStart, Vector vEnd, unsigned long nProjectileType,
     unsigned char nProjectileFlags, int nDelay, unsigned char nSpellType,
     unsigned char nSpellLevel, int nSpellId)
@@ -3751,7 +3751,7 @@ int CSWSMessage::SendServerToPlayerSafeProjectileProjectile(
 }
 // PC 0x0056E6E0  Xbox 0x00231900
 int CSWSMessage::SendServerToPlayerSafeProjectileSpell(
-    CSWSPlayer* pPlayer, unsigned long oidSource, unsigned long oidTarget,
+    CSWSPlayer* pPlayer, OBJECT_ID oidSource, OBJECT_ID oidTarget,
     Vector vStart, Vector vEnd, unsigned long nProjectileType,
     unsigned char nSpellType, unsigned long nSpellId, unsigned char nPathType,
     unsigned char nSpellLevel, unsigned char nCasterLevel, unsigned long nDelay,
@@ -3906,7 +3906,7 @@ void CSWSMessage::TestPartyObjectUpdateDifferences(CSWSPlayer* pPlayer,
 }
 // PC 0x0056EBE0  Xbox 0x00231E20
 BOOL CSWSMessage::SendServerToPlayerExamineGui_CreatureData(
-    CSWSPlayer* pPlayer, unsigned long oidObject)
+    CSWSPlayer* pPlayer, OBJECT_ID oidObject)
 {
     unsigned long nPlayerId = pPlayer->m_nPlayerId;
     g_pAppManager->m_pServerExoApp->GetNetLayer()->GetPlayerInfo(nPlayerId);
@@ -3952,7 +3952,7 @@ BOOL CSWSMessage::SendServerToPlayerExamineGui_CreatureData(
 }
 // PC 0x0056EE40  Xbox 0x002320A0
 BOOL CSWSMessage::SendServerToPlayerExamineGui_ItemData(
-    CSWSPlayer* pPlayer, unsigned long oidItem)
+    CSWSPlayer* pPlayer, OBJECT_ID oidItem)
 {
     unsigned long nPlayerId;
     CSWSItem* pItem;
@@ -4055,7 +4055,7 @@ BOOL CSWSMessage::SendServerToPlayerExamineGui_ItemData(
 }
 // PC 0x0056F0A0  Xbox 0x00232310
 BOOL CSWSMessage::SendServerToPlayerExamineGui_PlaceableData(
-    CSWSPlayer* pPlayer, unsigned long oidObject)
+    CSWSPlayer* pPlayer, OBJECT_ID oidObject)
 {
     unsigned long nPlayerId;
     CGameObjectArray* pObjectArray;
@@ -4089,7 +4089,7 @@ BOOL CSWSMessage::SendServerToPlayerExamineGui_PlaceableData(
 }
 // PC 0x0056F160  Xbox 0x002323D0
 int CSWSMessage::SendServerToPlayerExamineGui_MineData(
-    CSWSPlayer* pPlayer, unsigned long oidObject, CSWSCreature* pCreature,
+    CSWSPlayer* pPlayer, OBJECT_ID oidObject, CSWSCreature* pCreature,
     BOOL bRecoverable)
 {
     unsigned long nPlayerId;
@@ -4182,7 +4182,7 @@ int CSWSMessage::SendServerToPlayerExamineGui_MineData(
 }
 // PC 0x0056F370  Xbox 0x002325E0
 BOOL CSWSMessage::SendServerToPlayerExamineGui_DoorData(
-    CSWSPlayer* pPlayer, unsigned long oidObject)
+    CSWSPlayer* pPlayer, OBJECT_ID oidObject)
 {
     unsigned long nPlayerId;
     CGameObjectArray* pObjectArray;
@@ -4217,7 +4217,7 @@ BOOL CSWSMessage::SendServerToPlayerExamineGui_DoorData(
 }
 // PC 0x0056F430  Xbox 0x002326A0
 BOOL CSWSMessage::SendServerToPlayerGameObjUpdate_ObjControl(
-    unsigned long nPlayerId, unsigned long oidObject)
+    unsigned long nPlayerId, OBJECT_ID oidObject)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -4238,7 +4238,7 @@ void CSWSMessage::WriteGameObjUpdate_CharacterSheet(CSWSPlayer* pPlayer,
 {
     CSWSPlayerCharSheetGUI* pGUI = pPlayer->m_pCharSheetGUI;
     CSWCreatureStatsUpdate* pLastStats = pGUI->m_pLastStatsUpdate;
-    unsigned long oidCreature = pGUI->m_oidCreatureDisplayed;
+    OBJECT_ID oidCreature = pGUI->m_oidCreatureDisplayed;
     CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->
         GetCreatureByGameObjectID(oidCreature);
     CSWSCreatureStats* pStats = pCreature->m_pStats;
@@ -4394,11 +4394,11 @@ void CSWSMessage::WriteGameObjUpdate_CharacterSheet(CSWSPlayer* pPlayer,
 }
 
 // Dead code: not in the PC executable
-BOOL CSWSMessage::SendServerToPlayerDialogEntry(unsigned long nPlayerId, unsigned long oidTarget,
-                                                unsigned long oidSpeaker, unsigned long oidListener,
-                                                unsigned long oidCamera, unsigned char nGender,
+BOOL CSWSMessage::SendServerToPlayerDialogEntry(unsigned long nPlayerId, OBJECT_ID oidTarget,
+                                                OBJECT_ID oidSpeaker, OBJECT_ID oidListener,
+                                                OBJECT_ID oidCamera, unsigned char nGender,
                                                 CExoLocString& sText, unsigned long nAnimations,
-                                                unsigned long* pAnimationObjects,
+                                                OBJECT_ID* pAnimationObjects,
                                                 unsigned short* pAnimations,
                                                 unsigned long nCameraAngle, int nCameraId,
                                                 float fCameraHeight, float fTargetHeight,
@@ -4452,10 +4452,10 @@ BOOL CSWSMessage::SendServerToPlayerDialogEntry(unsigned long nPlayerId, unsigne
 }
 
 // Dead code: not in the PC executable
-BOOL CSWSMessage::SendServerToPlayerDialogReplies(unsigned long oidPlayer, unsigned long oidSpeaker,
+BOOL CSWSMessage::SendServerToPlayerDialogReplies(unsigned long oidPlayer, OBJECT_ID oidSpeaker,
                                                   unsigned char nComputerType, CExoLocString* psText,
                                                   unsigned long* pnReplyIndex,
-                                                  unsigned long* poidListener,
+                                                  OBJECT_ID* poidListener,
                                                   unsigned long* pnCameraAngle, int* pnCameraId,
                                                   float* pfCameraHeight, float* pfTargetHeight,
                                                   unsigned long* pnWaitFlags,
@@ -4466,7 +4466,7 @@ BOOL CSWSMessage::SendServerToPlayerDialogReplies(unsigned long oidPlayer, unsig
                                                   unsigned long nReplies,
                                                   unsigned long nReplyContext,
                                                   unsigned long* pnAnimations,
-                                                  unsigned long** ppnAnimationIDs,
+                                                  OBJECT_ID** ppnAnimationIDs,
                                                   unsigned short** ppnAnimationFlags,
                                                   BOOL bEndOfDialog)
 {
@@ -4520,7 +4520,7 @@ BOOL CSWSMessage::SendServerToPlayerDialogReplies(unsigned long oidPlayer, unsig
 // Dead code: not in the PC executable
 BOOL CSWSMessage::SendServerToPlayerDialogReplyChosen(unsigned long oidSpeaker, unsigned long nReply,
                                                       unsigned long nReplyCount,
-                                                      CExoLocString& sText, unsigned long nSound,
+                                                      CExoLocString& sText, OBJECT_ID nSound,
                                                       unsigned char nFlags, BOOL bSelected)
 {
     unsigned long nMessageSize;
@@ -4541,7 +4541,7 @@ BOOL CSWSMessage::SendServerToPlayerDialogReplyChosen(unsigned long oidSpeaker, 
 }
 // PC 0x0056FB10  Xbox 0x00232D80
 BOOL CSWSMessage::SendServerToPlayerInventory_Drop(unsigned long nPlayerId,
-                                                   unsigned long oidObject)
+                                                   OBJECT_ID oidObject)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -4558,7 +4558,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_Drop(unsigned long nPlayerId,
 }
 // PC 0x0056FB70  Xbox 0x00232DE0
 BOOL CSWSMessage::SendServerToPlayerInventory_DropCancel(unsigned long nPlayerId,
-                                                         unsigned long oidObject)
+                                                         OBJECT_ID oidObject)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -4575,7 +4575,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_DropCancel(unsigned long nPlayerId
 }
 // PC 0x0056FBD0  Xbox 0x00232E40
 BOOL CSWSMessage::SendServerToPlayerInventory_EquipCancel(
-    unsigned long nPlayerId, unsigned long oidObject,
+    unsigned long nPlayerId, OBJECT_ID oidObject,
     unsigned long nInventorySlot)
 {
     int nResult;
@@ -4597,7 +4597,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_EquipCancel(
 
 // Dead code: not in the PC executable
 BOOL CSWSMessage::SendServerToPlayerInventory_ConfirmDrop(unsigned long oidObject,
-                                                          unsigned long oidTarget)
+                                                          OBJECT_ID oidTarget)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -4614,7 +4614,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_ConfirmDrop(unsigned long oidObjec
 }
 // PC 0x0056FC50  Xbox 0x00232EC0
 BOOL CSWSMessage::SendServerToPlayerInventory_Pickup(unsigned long nPlayerId,
-                                                     unsigned long oidObject)
+                                                     OBJECT_ID oidObject)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -4631,7 +4631,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_Pickup(unsigned long nPlayerId,
 }
 // PC 0x0056FCB0  Xbox 0x00232F20
 BOOL CSWSMessage::SendServerToPlayerInventory_PickupCancel(
-    unsigned long nPlayerId, unsigned long oidObject)
+    unsigned long nPlayerId, OBJECT_ID oidObject)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -4648,7 +4648,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_PickupCancel(
 }
 // PC 0x0056FD10  Xbox 0x00232F80
 BOOL CSWSMessage::SendServerToPlayerInventory_Unequip(unsigned long nPlayerId,
-                                                      unsigned long oidObject,
+                                                      OBJECT_ID oidObject,
                                                       BOOL bInstant)
 {
     int nResult;
@@ -4667,7 +4667,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_Unequip(unsigned long nPlayerId,
 }
 // PC 0x0056FD80  Xbox 0x00232FF0
 BOOL CSWSMessage::SendServerToPlayerInventory_UnequipCancel(
-    unsigned long nPlayerId, unsigned long oidObject)
+    unsigned long nPlayerId, OBJECT_ID oidObject)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -4804,11 +4804,11 @@ BOOL CSWSMessage::SendServerToPlayerPlayerList_All(CSWSPlayer* pRecipient)
         CGameObject* pObject = pPlayer->GetGameObject();
         if (pObject != NULL)
         {
-            unsigned long oidObject = pObject->GetId();
+            OBJECT_ID oidObject = pObject->GetId();
             CExoString sPlayerName(
                 g_pAppManager->GetServerExoApp()->GetNetLayer()->GetPlayerInfo(
                     nListedPlayerId)->m_sPlayerName);
-            unsigned long oidCharacter = OBJECT_INVALID;
+            OBJECT_ID oidCharacter = OBJECT_INVALID;
             CSWSCreature* pCreature = pPlayer->GetGameObject()->AsSWSCreature();
             if (pCreature != NULL && pCreature->GetStats()->GetIsPC() == 1)
             {
@@ -4856,7 +4856,7 @@ BOOL CSWSMessage::SendServerToPlayerPlayerList_All(CSWSPlayer* pRecipient)
 }
 // PC 0x00570180  Xbox 0x00233410
 BOOL CSWSMessage::SendServerToAllPlayersCreatureUpdate_StripEquippedItems(
-    unsigned long oidCreature)
+    OBJECT_ID oidCreature)
 {
     CServerExoApp* pServerExoApp;
     CExoLinkedList<CSWSClient>* pPlayerList;
@@ -4886,7 +4886,7 @@ BOOL CSWSMessage::SendServerToAllPlayersCreatureUpdate_StripEquippedItems(
 }
 // PC 0x00570230  Xbox 0x002334C0
 BOOL CSWSMessage::SendServerToPlayerDebugInfo_Creature(CSWSPlayer* pPlayer,
-                                                     unsigned long oidObject)
+                                                     OBJECT_ID oidObject)
 {
     unsigned char* pMessage;
     unsigned long nMessageSize;
@@ -5025,9 +5025,9 @@ BOOL CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)  // PC 
 #endif
 BOOL CSWSMessage::SendServerToPlayerParty_List(unsigned long nPlayerId,  // PC 0x00567F90  Xbox 0x0022B190
                                                int nCount,
-                                               unsigned long* pMembers,
+                                               OBJECT_ID* pMembers,
                                                unsigned char nMinor,
-                                               unsigned long oidExclude)
+                                               OBJECT_ID oidExclude)
 {
     unsigned long nMemberCount;
     int i;
@@ -5063,11 +5063,11 @@ BOOL CSWSMessage::SendServerToPlayerPlayerList_Add(unsigned long nPlayerId,
                                                 CSWSPlayer* pPlayer)
 {
     unsigned long nListedPlayerId = pPlayer->m_nPlayerId;
-    unsigned long oidObject = pPlayer->GetGameObject()->GetId();
+    OBJECT_ID oidObject = pPlayer->GetGameObject()->GetId();
     CExoString sPlayerName(
         g_pAppManager->GetServerExoApp()->GetNetLayer()->GetPlayerInfo(
             nListedPlayerId)->m_sPlayerName);
-    unsigned long oidCharacter = OBJECT_INVALID;
+    OBJECT_ID oidCharacter = OBJECT_INVALID;
     CSWSCreature* pCreature = pPlayer->GetGameObject()->AsSWSCreature();
     if (pCreature != NULL && pCreature->GetStats()->GetIsPC() == 1)
     {
@@ -5750,7 +5750,7 @@ BOOL CSWSMessage::SendServerToPlayerCCMessage(unsigned long nPlayerId,
 }
 // PC 0x00569B80  Xbox 0x0022CDC0
 BOOL CSWSMessage::SendServerToPlayerCheatNasty(unsigned long nPlayerId,
-                                               unsigned long oidObject)
+                                               OBJECT_ID oidObject)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -5784,8 +5784,8 @@ BOOL CSWSMessage::SendServerToPlayerCheatDebugMode(BOOL bDebugMode)
 }
 // PC 0x00569C40  Xbox 0x0022CE80
 BOOL CSWSMessage::SendServerToPlayerGameObjUpdateVisEffect(CSWSPlayer* pPlayer,
-    unsigned short nVisualEffectId, unsigned long oidTarget,
-    unsigned long oidCreator, unsigned long oidBeamTarget,
+    unsigned short nVisualEffectId, OBJECT_ID oidTarget,
+    OBJECT_ID oidCreator, OBJECT_ID oidBeamTarget,
     unsigned char nBeamType, unsigned char nBeamMode,
     Vector vTargetPosition, float fDuration)
 {
@@ -5852,7 +5852,7 @@ BOOL CSWSMessage::SendServerToPlayerGameObjUpdateVisEffect(CSWSPlayer* pPlayer,
 }
 // PC 0x00569E10  Xbox 0x0022D060
 BOOL CSWSMessage::SendServerToPlayerUpdateActiveItemProperties(
-    CSWSPlayer* pPlayer, unsigned long oidItem, unsigned char nProperty,
+    CSWSPlayer* pPlayer, OBJECT_ID oidItem, unsigned char nProperty,
     unsigned char nMask, unsigned char* pValues)
 {
     unsigned long nPlayerId;
@@ -5885,7 +5885,7 @@ BOOL CSWSMessage::SendServerToPlayerUpdateActiveItemProperties(
 }
 // PC 0x00569EC0  Xbox 0x0022D110
 BOOL CSWSMessage::SendServerToPlayerVoiceChat_Play(CSWSPlayer* pPlayer,
-                                                   unsigned long oidObject,
+                                                   OBJECT_ID oidObject,
                                                    unsigned char nVolume)
 {
     unsigned long nPlayerId;
@@ -5905,7 +5905,7 @@ BOOL CSWSMessage::SendServerToPlayerVoiceChat_Play(CSWSPlayer* pPlayer,
 }
 // PC 0x00569F40  Xbox 0x0022D190
 int CSWSMessage::SendServerToPlayerGuiContainerObject_Open(
-    CSWSPlayer* pPlayer, unsigned long oidObject, BOOL bOpen)
+    CSWSPlayer* pPlayer, OBJECT_ID oidObject, BOOL bOpen)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -5942,7 +5942,7 @@ BOOL CSWSMessage::SendPlayerToServerGuiInventory_Status(CSWSPlayer* pPlayer, int
 }
 // PC 0x00569FC0  Xbox 0x0022D210
 BOOL CSWSMessage::SendServerPlayerItemUpdate_DestroyItem(CSWSPlayer* pPlayer,
-                                                         unsigned long oidItem)
+                                                         OBJECT_ID oidItem)
 {
     unsigned long nPlayerId;
     unsigned long nMessageSize;
@@ -6224,7 +6224,7 @@ BOOL CSWSMessage::SendServerToPlayerModuleUpdate_Time(
 }
 // PC 0x0056A6D0  Xbox 0x0022D940
 BOOL CSWSMessage::SendServerToPlayerMapPinEnabled(CSWSPlayer* pPlayer,
-                                                  unsigned long oidMapPin,
+                                                  OBJECT_ID oidMapPin,
                                                   BOOL bEnabled)
 {
     unsigned long nPlayerId;
@@ -6266,7 +6266,7 @@ BOOL CSWSMessage::SendServerToPlayerMapPinAdded(CSWSPlayer* pPlayer,
 }
 // PC 0x0056A7F0  Xbox 0x0022DA60
 BOOL CSWSMessage::SendServerToPlayerDebugInfo_Item(CSWSPlayer* pPlayer,
-                                                   unsigned long oidObject)
+                                                   OBJECT_ID oidObject)
 {
     CSWSItem* pItem;
     CSWItemProperty* pPassiveProperty;
@@ -6303,7 +6303,7 @@ BOOL CSWSMessage::SendServerToPlayerDebugInfo_Item(CSWSPlayer* pPlayer,
 
 // PC 0x0056A8C0  Xbox 0x0022DB30
 BOOL CSWSMessage::SendServerToPlayerDebugInfo_Placeable(CSWSPlayer* pPlayer,
-                                                     unsigned long oidObject)
+                                                     OBJECT_ID oidObject)
 {
     CSWSPlaceable* pPlaceable;
     CServerExoAppInternal* pServer;
@@ -6356,7 +6356,7 @@ BOOL CSWSMessage::SendServerToPlayerDebugInfo_Placeable(CSWSPlayer* pPlayer,
 }
 // PC 0x0056AA30  Xbox 0x0022DCA0
 BOOL CSWSMessage::SendServerToPlayerDebugInfo_Area(CSWSPlayer* pPlayer,
-                                                   unsigned long oidObject)
+                                                   OBJECT_ID oidObject)
 {
     CSWSArea* pArea;
     unsigned char* pMessage;
@@ -6380,7 +6380,7 @@ BOOL CSWSMessage::SendServerToPlayerDebugInfo_Area(CSWSPlayer* pPlayer,
                                      nMessageSize);
 }
 // PC 0x0056AAC0  Xbox 0x0022DD30
-BOOL CSWSMessage::SendServerToPlayerPopUpGUIPanel(unsigned long oidPC,
+BOOL CSWSMessage::SendServerToPlayerPopUpGUIPanel(OBJECT_ID oidPC,
     int nGUIPanel, int bRespawnButtonEnabled, int bWaitForHelpButtonEnabled,
     int nHelpStringReference, const CExoString& sHelpString)
 {
@@ -6660,7 +6660,7 @@ BOOL CSWSMessage::SendServerToPlayerCharacterDownloadFail(CSWSPlayer* pPlayer)
 }
 // PC 0x0056B240  Xbox 0x0022E4C0
 BOOL CSWSMessage::SendServerToPlayerInventory_LearnScroll(
-    unsigned long nPlayerId, unsigned long oidItem, unsigned char nMinor)
+    unsigned long nPlayerId, OBJECT_ID oidItem, unsigned char nMinor)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -6724,7 +6724,7 @@ BOOL CSWSMessage::SendServerToPlayerGuiTimingEvent(CSWSPlayer* pPlayer,
 }
 // PC 0x0056B400  Xbox 0x0022E6A0
 BOOL CSWSMessage::SendServerToPlayerPlayModuleCharacterListResponse(
-    unsigned long nPlayerId, unsigned long oidPlayer, BOOL bStart)
+    unsigned long nPlayerId, OBJECT_ID oidPlayer, BOOL bStart)
 {
     unsigned long nMessageSize;
     unsigned char* pMessage;
@@ -6782,7 +6782,7 @@ BOOL CSWSMessage::SendServerToPlayerPlayModuleCharacterListResponse(
 }
 // PC 0x0056B610  Xbox 0x0022E8C0
 BOOL CSWSMessage::SendServerToPlayerGUICharacterSheet_NotPermitted(
-    unsigned long nPlayerId, unsigned long oidCreature)
+    unsigned long nPlayerId, OBJECT_ID oidCreature)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -7024,7 +7024,7 @@ void CSWSMessage::WriteGameObjUpdate_MajorGUIPanels(CSWSPlayer* pPlayer)
         BOOL bInventoryOpen = pPlayer->GetInventoryGUIInfo()->m_bOpen;
         if (bInventoryOpen == TRUE)
         {
-            unsigned long oidContainer = pPlayer->GetContainerGUIInfo()->m_oidContainer;
+            OBJECT_ID oidContainer = pPlayer->GetContainerGUIInfo()->m_oidContainer;
             if (oidContainer != CGameObjectArray::INVALIDOBJID)
             {
                 CGameObject* pContainer;
@@ -7053,11 +7053,11 @@ void CSWSMessage::WriteGameObjUpdate_MajorGUIPanels(CSWSPlayer* pPlayer)
             {
 #ifndef _XBOX
                 BOOL bNPCInventory = FALSE;
-                unsigned long oidPlayerObject = pPlayer->m_oidNWSObject;
+                OBJECT_ID oidPlayerObject = pPlayer->m_oidNWSObject;
                 CSWSObject* pPlayerObject = pObject;
                 if (g_pAppManager->m_pServerExoApp->GetServerInfo()->m_bPartyPicking && g_pAppManager->m_pClientExoApp->GetInGameGui()->GetPartyAccessPanelUp(1))
                 {
-                    int nNPC = g_pAppManager->m_pClientExoApp->GetInGameGui()->GetCurrentEquipScreenNPC(); unsigned long oidNPC = g_pAppManager->m_pServerExoApp->GetPartyTable()->GetNPCObject(nNPC, 0, 1);
+                    int nNPC = g_pAppManager->m_pClientExoApp->GetInGameGui()->GetCurrentEquipScreenNPC(); OBJECT_ID oidNPC = g_pAppManager->m_pServerExoApp->GetPartyTable()->GetNPCObject(nNPC, 0, 1);
                     pObject = g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(oidNPC);
                     if (pObject != NULL)
                     {
@@ -7233,7 +7233,7 @@ BOOL CSWSMessage::WriteGameObjUpdate_PartyAIState(CSWSPlayer* pPlayer)
     CSWSFaction* pFaction = pPlayerCreature->GetFaction();
     if (pFaction != NULL)
     {
-        unsigned long* pMembers;
+        OBJECT_ID* pMembers;
         unsigned long nMembers = pFaction->GetMemberList(&pMembers);
         for (unsigned long nMember = 0; nMember < nMembers; nMember++)
         {
@@ -7365,7 +7365,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
                 WriteBYTE(nAttacks, 2);
                 for (int i = 0; i < nAttacks; i++)
                 {
-                    unsigned long oidReactObject = pCreature->m_pcCombatRound->GetAttack(i)->m_oidReactObject;
+                    OBJECT_ID oidReactObject = pCreature->m_pcCombatRound->GetAttack(i)->m_oidReactObject;
                     WriteOBJECTIDServer(oidReactObject);
                     unsigned short nReactionAnimation = pCreature->m_pcCombatRound->GetAttack(i)->m_nReactionAnimation;
                     WriteWORD(nReactionAnimation, 16);
@@ -7403,7 +7403,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
                 }
                 else
                 {
-                    unsigned long oidItem = pCreature->m_oidLastSpellCastItem;
+                    OBJECT_ID oidItem = pCreature->m_oidLastSpellCastItem;
                     WriteOBJECTIDServer(oidItem);
                 }
             }
@@ -7413,7 +7413,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
                 if (pCreature->m_oidLastSpellTarget != OBJECT_INVALID)
                 {
                     WriteBYTE(1, 8);
-                    unsigned long oidTarget = pCreature->m_oidLastSpellTarget;
+                    OBJECT_ID oidTarget = pCreature->m_oidLastSpellTarget;
                     WriteOBJECTIDServer(oidTarget);
                 }
                 else
@@ -7823,7 +7823,7 @@ void CSWSMessage::UpdateLastUpdateObject(
     {
         if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_DOOR)
         {
-            CExoArrayList<unsigned long>* pTrapDetectedBy =
+            CExoArrayList<OBJECT_ID>* pTrapDetectedBy =
                 &pObject->AsSWSDoor()->m_poidCreatures;
             AssignCreatureLists(pTrapDetectedBy, &pLastUpdateObject->m_lstTrapDetectedBy);
             pLastUpdateObject->m_bTrapFlag = pObject->AsSWSDoor()->m_bTrapFlag;
@@ -7834,7 +7834,7 @@ void CSWSMessage::UpdateLastUpdateObject(
         }
         else if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_PLACEABLE)
         {
-            CExoArrayList<unsigned long>* pTrapDetectedBy =
+            CExoArrayList<OBJECT_ID>* pTrapDetectedBy =
                 &pObject->AsSWSPlaceable()->m_poidCreatures;
             AssignCreatureLists(pTrapDetectedBy, &pLastUpdateObject->m_lstTrapDetectedBy);
             pLastUpdateObject->m_bTrapFlag = pObject->AsSWSPlaceable()->m_nTrapFlag;
@@ -8269,7 +8269,7 @@ void CSWSMessage::TestObjectUpdateDifferences(CSWSPlayer* pPlayer,
 // PC 0x00578060  Xbox 0x0023B360
 void CSWSMessage::ComputeGameObjectUpdateForObject(CSWSPlayer* pPlayer,
     CSWSObject* pPlayerObject, CGameObjectArray* pObjectArray,
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     CGameObject* pGameObject;
 
@@ -8329,7 +8329,7 @@ BOOL CSWSMessage::ComputeGameObjectUpdateForCategory(unsigned long nCategory,
         {
             if (pObjects[nObject].m_nCategory == nCategory)
             {
-                unsigned long oidObject = pObjects[nObject].m_oidObject;
+                OBJECT_ID oidObject = pObjects[nObject].m_oidObject;
                 if (pObjectArray->GetGameObject(oidObject, &pGameObject) ==
                     CGameObjectArray::SUCCESS)
                 {
@@ -8345,7 +8345,7 @@ BOOL CSWSMessage::ComputeGameObjectUpdateForCategory(unsigned long nCategory,
 }
 // PC 0x00578200  Xbox 0x0023B500
 BOOL CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer,
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     CSWSObject* pPlayerObject;
     int nStage;
@@ -8525,7 +8525,7 @@ BOOL CSWSMessage::ComputeLastUpdate_GuiMemorizedSpells(CSWSCreature* pCreature,
 // Dead code: not in the PC executable
 int CSWSMessage::ComputeGameObjectUpdateForYourself(CSWSPlayer* pPlayer,
     CSWSObject* pPlayerObject, CGameObjectArray* pObjectArray,
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     ComputeGameObjectUpdateForObject(pPlayer, pPlayerObject, pObjectArray,
         oidObject);
@@ -8567,7 +8567,7 @@ BOOL CSWSMessage::SendServerToPlayerDialogClose(unsigned long nPlayerId)
 }
 // Dead code: not in the PC executable
 BOOL CSWSMessage::SendServerToPlayerInventory_Equip(unsigned long nPlayerId,
-                                                    unsigned long oidObject,
+                                                    OBJECT_ID oidObject,
                                                     unsigned long nInventorySlot,
                                                     BOOL bInstant)
 {
@@ -8588,7 +8588,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_Equip(unsigned long nPlayerId,
 }
 // Dead code: not in the PC executable
 BOOL CSWSMessage::SendServerToPlayerLogin_Fail(unsigned long nPlayerId,
-                                               unsigned long nReason)
+                                               OBJECT_ID nReason)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -8604,14 +8604,14 @@ BOOL CSWSMessage::SendServerToPlayerLogin_Fail(unsigned long nPlayerId,
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, CSWCMessage::LOGIN_CHARACTER_FAIL, pMessage, nMessageSize);
 }
 // Dead code: not in the PC executable
-BOOL CSWSMessage::SendServerToPlayerParty_Invite(unsigned long nPlayerId,
-                                                 unsigned long oidInviter)
+BOOL CSWSMessage::SendServerToPlayerParty_Invite(OBJECT_ID nPlayerId,
+                                                 OBJECT_ID oidInviter)
 {
     return TRUE;
 }
 // Dead code: not in the PC executable
 BOOL CSWSMessage::SendServerToPlayerCheatPonyRide(unsigned long nPlayerId,
-                                                  unsigned long oidObject)
+                                                  OBJECT_ID oidObject)
 {
     int nResult;
     unsigned long nMessageSize;
@@ -8629,7 +8629,7 @@ BOOL CSWSMessage::SendServerToPlayerCheatPonyRide(unsigned long nPlayerId,
 }
 // Dead code: not in the PC executable
 BOOL CSWSMessage::SendServerToPlayerCheatRainOfCows(unsigned long nPlayerId,
-                                                    unsigned long oidObject)
+                                                    OBJECT_ID oidObject)
 {
     int nResult;
     unsigned long nMessageSize;

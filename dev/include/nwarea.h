@@ -48,7 +48,7 @@ public:
 
     CSWArea();
     virtual ~CSWArea();
-    virtual BOOL GetIsIDInExcludeList(unsigned long oidObject,  // PC 0x00409EB0
+    virtual BOOL GetIsIDInExcludeList(OBJECT_ID oidObject,  // PC 0x00409EB0
                                       CExoArrayList<CGameObject*>* pExcludeList)
     {
         return FALSE;
@@ -59,7 +59,7 @@ public:
 
 
 
-    int AddStaticObject(unsigned long nId, const Vector& vOrientation,
+    int AddStaticObject(OBJECT_ID nId, const Vector& vOrientation,
                         const Vector& vPosition, int nVertices,
                         Vector* pVertices, int nTriangles, int* pTriangles);
     void GrowStaticObjectArray();
@@ -71,9 +71,9 @@ public:
                               float* pfX, float* pfY);
     void RemoveStaticObject(int nIndex);
     BOOL GetIsNight();
-    int AddStaticBoundingBox(unsigned long nId, const Vector& vMin,
+    int AddStaticBoundingBox(OBJECT_ID nId, const Vector& vMin,
                              const Vector& vMax);
-    int RemoveStaticBoundingBox(unsigned long nId);
+    int RemoveStaticBoundingBox(OBJECT_ID nId);
 
     // PC 0x0063BFA0  Xbox 0x00095F80
     CResRef GetDefaultEnvMap() { return m_cDefaultEnvMap; }
@@ -86,7 +86,7 @@ public:
     int m_nHeight;
     int m_nStaticObjects;
     int m_nStaticObjectsFilled;
-    unsigned long* m_poidStaticObjectsObjectIds;
+    OBJECT_ID* m_poidStaticObjectsObjectIds;
 
 
 
@@ -103,7 +103,7 @@ public:
     int m_nStaticBoundingBoxes;
     int m_nStaticBoundingBoxesFilled;
     Vector* m_pvStaticBoundingBoxes;
-    unsigned long* m_poidStaticBBObjectIds;
+    OBJECT_ID* m_poidStaticBBObjectIds;
     Vector m_vFogColor;
     float m_fFogNear;
     float m_fFogFar;

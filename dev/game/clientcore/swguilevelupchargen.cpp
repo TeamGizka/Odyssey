@@ -33,7 +33,7 @@ void CSWGuiLevelUpCharGen::OnPanelAdded()
 }
 // PC 0x006E8EF0  Xbox 0x00122B40
 CSWGuiLevelUpCharGen::CSWGuiLevelUpCharGen(CSWGuiManager* pManager,
-                                         unsigned long nCreature,
+                                         OBJECT_ID nCreature,
                                          CSWCCreature* pCreature)
     : CSWGuiPanel(pManager)
 {

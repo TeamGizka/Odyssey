@@ -20,10 +20,10 @@ public:
 
     unsigned long m_nActionId;
     unsigned short m_nGroupId;
-    unsigned long m_oidTargetArea;
+    OBJECT_ID m_oidTargetArea;
 
     Vector m_vTargetLocation;
-    unsigned long m_oidTargetObject;
+    OBJECT_ID m_oidTargetObject;
 };
 
 #endif

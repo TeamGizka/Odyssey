@@ -11,7 +11,7 @@
 #include "nwccreature.h"
 // PC 0x006F2180  Xbox 0x00129FE0
 CSWGuiPowersLevelUp::CSWGuiPowersLevelUp(CSWGuiManager* pManager,
-                                         unsigned long nCreature)
+                                         OBJECT_ID nCreature)
     : CSWGuiPanel(pManager)
 {
     m_pManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();

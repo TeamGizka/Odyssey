@@ -63,7 +63,7 @@ CSWArea::~CSWArea()
     delete m_poidStaticBBObjectIds;
 }
 // Dead code: not in the PC executable
-int CSWArea::AddStaticObject(unsigned long nId, const Vector& vOrientation,
+int CSWArea::AddStaticObject(OBJECT_ID nId, const Vector& vOrientation,
                              const Vector& vPosition, int nVertices,
                              Vector* pVertices, int nTriangles, int* pTriangles)
 {
@@ -128,7 +128,7 @@ void CSWArea::GrowStaticObjectArray()
     int* pTriangleCounts = new int[m_nStaticObjects];
     int* pVertexStarts = new int[m_nStaticObjects];
     int* pVertexCounts = new int[m_nStaticObjects];
-    unsigned long* pIds = new unsigned long[m_nStaticObjects];
+    OBJECT_ID* pIds = new OBJECT_ID[m_nStaticObjects];
     for (int i = 0; i < m_nStaticObjectsFilled; i++)
     {
         pTriangleStarts[i] = m_pnStaticObjectsTriangleStart[i];
@@ -392,7 +392,7 @@ BOOL CSWArea::SetWind(unsigned char nWind)
     return TRUE;
 }
 // PC 0x0058FD50  Xbox 0x000BFA00
-int CSWArea::AddStaticBoundingBox(unsigned long nId, const Vector& vMin,
+int CSWArea::AddStaticBoundingBox(OBJECT_ID nId, const Vector& vMin,
                                   const Vector& vMax)
 {
     EXOXBOXASSERT(m_nStaticBoundingBoxesFilled <= m_nStaticBoundingBoxes);
@@ -404,7 +404,7 @@ int CSWArea::AddStaticBoundingBox(unsigned long nId, const Vector& vMin,
             nNewAlloc = 8;
         }
         Vector* pBoxes = new Vector[nNewAlloc * 2];
-        unsigned long* pIds = new unsigned long[nNewAlloc];
+        OBJECT_ID* pIds = new OBJECT_ID[nNewAlloc];
         if (m_pvStaticBoundingBoxes != NULL)
         {
             memcpy(pBoxes, m_pvStaticBoundingBoxes,
@@ -427,7 +427,7 @@ int CSWArea::AddStaticBoundingBox(unsigned long nId, const Vector& vMin,
     return ++m_nStaticBoundingBoxesFilled;
 }
 // PC 0x0058FEC0  Xbox 0x000BFB70
-int CSWArea::RemoveStaticBoundingBox(unsigned long nId)
+int CSWArea::RemoveStaticBoundingBox(OBJECT_ID nId)
 {
     int i;
     int nIndex = -1;

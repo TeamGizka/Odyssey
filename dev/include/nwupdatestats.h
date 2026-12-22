@@ -20,7 +20,7 @@ public:
 
     CExoArrayList<unsigned short> m_lstFeats;
     CExoArrayList<unsigned short> m_lstBonusFeats;
-    unsigned long m_oidCreature;
+    OBJECT_ID m_oidCreature;
     unsigned long m_nSkillUpdateFlag;
     CExoArrayList<void*> m_lstEffectIcons;
     unsigned char m_nStrength;

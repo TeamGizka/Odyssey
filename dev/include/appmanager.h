@@ -72,9 +72,9 @@ public:
     void ClearAll();
     BOOL RemovePlayer(unsigned long nPlayerId);
     BOOL Touch(unsigned long nIndex, unsigned long nPlayerId);
-    BOOL AddID(unsigned long nID, unsigned long* pIndex, unsigned long nPlayerId);
-    unsigned long GetIDFromIndex(unsigned long nIndex, unsigned long nPlayerId);
-    unsigned long GetIndexFromID(unsigned long nID, unsigned long nPlayerId);
+    BOOL AddID(OBJECT_ID nID, unsigned long* pIndex, unsigned long nPlayerId);
+    OBJECT_ID GetIDFromIndex(unsigned long nIndex, unsigned long nPlayerId);
+    unsigned long GetIndexFromID(OBJECT_ID nID, unsigned long nPlayerId);
 
     CObjectTable* m_apTables[96];
     unsigned long m_nTables;

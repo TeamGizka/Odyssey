@@ -20,12 +20,12 @@ CVirtualMachine::~CVirtualMachine()
     }
 }
 // PC 0x005D0FC0  Xbox 0x00157BC0
-BOOL CVirtualMachine::RunScript(CExoString* psScript, unsigned long nObjectId, int nInstructionLimit)
+BOOL CVirtualMachine::RunScript(CExoString* psScript, OBJECT_ID nObjectId, int nInstructionLimit)
 {
     return m_pVirtualMachineInternal->RunScript(psScript, nObjectId, nInstructionLimit);
 }
 // PC 0x005D0FD0  Xbox 0x00157BD0
-BOOL CVirtualMachine::RunScriptSituation(void* pScript, unsigned long nObjectId, BOOL bOneInstruction)
+BOOL CVirtualMachine::RunScriptSituation(void* pScript, OBJECT_ID nObjectId, BOOL bOneInstruction)
 {
     return m_pVirtualMachineInternal->RunScriptSituation((CVirtualMachineScript*)pScript, nObjectId, bOneInstruction);
 }
@@ -90,12 +90,12 @@ BOOL CVirtualMachine::StackPushEngineStructure(int nType, void* pValue)
     return m_pVirtualMachineInternal->StackPushEngineStructure(nType, pValue);
 }
 // PC 0x005D10C0  Xbox 0x00157CC0
-BOOL CVirtualMachine::StackPopObject(unsigned long* pnValue)
+BOOL CVirtualMachine::StackPopObject(OBJECT_ID* pnValue)
 {
     return m_pVirtualMachineInternal->StackPopObject(pnValue);
 }
 // PC 0x005D10D0  Xbox 0x00157CD0
-BOOL CVirtualMachine::StackPushObject(unsigned long nValue)
+BOOL CVirtualMachine::StackPushObject(OBJECT_ID nValue)
 {
     return m_pVirtualMachineInternal->StackPushObject(nValue);
 }

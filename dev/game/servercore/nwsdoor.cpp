@@ -344,7 +344,7 @@ CSWSObject* CSWSDoor::GetLinkedObject()
 }
 
 #ifndef _XBOX
-int CSWSDoor::OpenDoor(unsigned long oidOpener)  // PC 0x00589C70  Xbox 0x0020C530
+int CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x00589C70  Xbox 0x0020C530
 {
     CGameObject* pGameObject;
     CSWSObject* pOpener;
@@ -734,7 +734,7 @@ void CSWSDoor::PostProcess()
     }
 }
 // PC 0x00589EE0  Xbox 0x0020C850
-CSWSDoor::CSWSDoor(unsigned long oidSelf)
+CSWSDoor::CSWSDoor(OBJECT_ID oidSelf)
     : CSWSObject(CGameObject::OBJECT_TYPE_DOOR, oidSelf, 0)
 {
     g_pAppManager->m_pServerExoApp->GetServerAIMaster()->AddObject(this, 0);
@@ -1079,7 +1079,7 @@ void CSWSDoor::RemoveFromArea()
         GetArea()->RemoveObjectFromArea(m_nId);
         if (GetArea()->m_pTrapList.Contains(m_nId) == 1)
         {
-            unsigned long oidObject = m_nId;
+            OBJECT_ID oidObject = m_nId;
             CSWSArea* pArea = GetArea();
             pArea->m_pTrapList.Remove(oidObject);
         }
@@ -1099,7 +1099,7 @@ CSWSDoor::~CSWSDoor()
     CSWSModule* pModule = g_pAppManager->m_pServerExoApp->GetModule();
     if (pModule != NULL)
     {
-        unsigned long oidObject = m_nId;
+        OBJECT_ID oidObject = m_nId;
         pModule->RemoveObjectFromLookupTable(m_sTag, oidObject);
     }
     for (int nMesh = CSWDoorSurfaceMesh::DOOR_STATE_CLOSED;
@@ -1140,7 +1140,7 @@ void CSWSDoor::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
     }
 }
 // PC 0x0058B850  Xbox 0x0020E200
-void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
+void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                            void* pEventData, unsigned long nCalendarDay,
                            unsigned long nTimeOfDay)
 {
@@ -1251,7 +1251,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                         CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPosition);
                         if (pAction != NULL && pAction->m_nActionId == ACTION_OPEN_DOOR)
                         {
-                            unsigned long oidTarget = (unsigned long)pAction->m_pParameter[0];
+                            OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
                             if (oidTarget == m_nId)
                             {
                                 bFound = TRUE;
@@ -1315,11 +1315,11 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                         m_bTrapFlag = FALSE;
                         if (GetArea() != NULL && &GetArea()->m_pTrapList != NULL)
                         {
-                            unsigned long oidDoor = m_nId;
+                            OBJECT_ID oidDoor = m_nId;
                             CSWSArea* pArea = GetArea();
                             if (pArea->m_pTrapList.Contains(oidDoor) == 1)
                             {
-                                unsigned long oidObject = m_nId;
+                                OBJECT_ID oidObject = m_nId;
                                 CSWSArea* pTrapArea = GetArea();
                                 pTrapArea->m_pTrapList.Remove(oidObject);
                             }
@@ -1364,7 +1364,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                 if (m_bLastSpellCastAtMeHarmful)
                 {
                     SetLastHostileActor(m_oidLastSpellCaster, 0);
-                    unsigned long oidCaster = m_oidLastSpellCaster;
+                    OBJECT_ID oidCaster = m_oidLastSpellCaster;
                     CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCaster);
                     if (pCreature != NULL)
                     {
@@ -1541,7 +1541,7 @@ int CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
 
 #ifdef _XBOX
 // PC 0x00589C70  Xbox 0x0020C530
-int CSWSDoor::OpenDoor(unsigned long oidOpener)
+int CSWSDoor::OpenDoor(OBJECT_ID oidOpener)
 {
     CGameObject* pGameObject;
     CSWSObject* pOpener;

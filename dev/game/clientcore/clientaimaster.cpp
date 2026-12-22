@@ -16,7 +16,7 @@ BOOL CClientAIList::AddObject(CSWCObject* pObject)
 
     while (pPos != NULL)
     {
-        if ((unsigned long)m_lstObjects.GetAtPos(pPos) == pObject->m_nId)
+        if ((OBJECT_ID)m_lstObjects.GetAtPos(pPos) == pObject->m_nId)
         {
             return FALSE;
         }
@@ -25,7 +25,7 @@ BOOL CClientAIList::AddObject(CSWCObject* pObject)
 
     m_nCount++;
     pObject->m_pAIListPos =
-        m_lstObjects.AddTail((unsigned long*)pObject->m_nId);
+        m_lstObjects.AddTail((OBJECT_ID*)pObject->m_nId);
     if (m_pCurrent == NULL)
     {
         m_pCurrent = pObject->m_pAIListPos;
@@ -74,7 +74,7 @@ CSWCObject* CClientAIList::GetNextObject()
         m_pCurrent = m_lstObjects.GetHeadPos();
     }
 
-    unsigned long nId = (unsigned long)m_lstObjects.GetAtPos(m_pCurrent);
+    OBJECT_ID nId = (OBJECT_ID)m_lstObjects.GetAtPos(m_pCurrent);
     CClientExoAppInternal* pInternal =
         g_pAppManager->m_pClientExoApp->m_pcExoAppInternal;
     CGameObject* pGameObject = pInternal->GetGameObject(nId);
@@ -130,7 +130,7 @@ CClientAIList::~CClientAIList()
 {
     while (m_lstObjects.GetHeadPos() != NULL)
     {
-        unsigned long nId = (unsigned long)m_lstObjects.GetHead();
+        OBJECT_ID nId = (OBJECT_ID)m_lstObjects.GetHead();
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
         CClientExoAppInternal* pInternal = pClientExoApp->m_pcExoAppInternal;
         CGameObject* pGameObject = pInternal->GetGameObject(nId);

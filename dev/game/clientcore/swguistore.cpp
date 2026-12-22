@@ -64,7 +64,7 @@ void CSWGuiStore::SetDescription(CExoString const& sDescription)
 void CSWGuiStore::OnControlEntered(CSWGuiControl* pControl)
 {
     CServerExoApp* pServer;
-    unsigned long oidItem;
+    OBJECT_ID oidItem;
     CSWSItem* pItem;
 
     if (pControl->m_bSelected != 0)
@@ -98,7 +98,7 @@ void CSWGuiStore::SellItemCallback(CSWGuiControl* pControl)
 
     if (pInGame->m_pMessageBox->m_bAccepted)
     {
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
@@ -122,7 +122,7 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
                 return;
         }
 #endif
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
@@ -177,7 +177,7 @@ void CSWGuiStore::OnControlStoreAButton(CSWGuiControl* pControl)
                 return;
         }
 #endif
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
@@ -286,7 +286,7 @@ void CSWGuiStore::BuyItemCallback(CSWGuiControl* pControl)
 
     if (pInGame->m_pMessageBox->m_bAccepted)
     {
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
@@ -656,7 +656,7 @@ void CSWGuiStore::PopulateStoreItemListBox()
 // PC 0x006C1660  Xbox 0x000F2450
 int CSWGuiStore::CreateItemEntry(int& nEntries,
                                  CExoArrayList<CSWGuiControl*>& lControls,
-                                 unsigned long oidItem, BOOL bInventory)
+                                 OBJECT_ID oidItem, BOOL bInventory)
 {
     CExoArrayList<CSWGuiStoreItemEntry*>* pEntries =
         bInventory ? &m_lInventoryEntries : &m_lStoreEntries;

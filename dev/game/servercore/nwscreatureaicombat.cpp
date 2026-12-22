@@ -80,7 +80,7 @@ void CSWSCreature::CancelAllCombatModes(int)
     m_pcCombatRound->ClearAllSpecialAttacks();
 }
 // PC 0x005B48F0  Xbox 0x001EBE20
-BOOL CSWSCreature::HasTargetBeenDetected(unsigned long oidTarget,
+BOOL CSWSCreature::HasTargetBeenDetected(OBJECT_ID oidTarget,
                                          BOOL bCheckHidden)
 {
     int bDetected = TRUE;
@@ -106,7 +106,7 @@ BOOL CSWSCreature::HasTargetBeenDetected(unsigned long oidTarget,
     return bDetected;
 }
 // PC 0x005B4970  Xbox 0x001EBEA0
-void CSWSCreature::InitializeNewAttackTarget(unsigned long oidTarget,
+void CSWSCreature::InitializeNewAttackTarget(OBJECT_ID oidTarget,
                                              CSWSObjectActionNode* pAction)
 {
     if (pAction != NULL)
@@ -182,7 +182,7 @@ void CSWSCreature::ClearAttackerList()
     }
 }
 // PC 0x005B8050  Xbox 0x001EF7B0
-void CSWSCreature::SignalDamage(BOOL bRanged, unsigned long oidTarget)
+void CSWSCreature::SignalDamage(BOOL bRanged, OBJECT_ID oidTarget)
 {
     CSWSCombatAttackData* pAttack =
         m_pcCombatRound->GetAttack(m_pcCombatRound->m_nCurrentAttack);
@@ -621,7 +621,7 @@ void CSWSCreature::ResolveElementalDamage(CSWSObject* pTarget)
 // PC 0x005B92B0  Xbox 0x001F0A40
 unsigned char CSWSCreature::SavingThrowRoll(unsigned char nSaveType, unsigned short nDC,
                                             unsigned char nSaveVersusType,
-                                            unsigned long oidSaveVersus,
+                                            OBJECT_ID oidSaveVersus,
                                             BOOL bSendFeedback, unsigned short nFeat,
                                             BOOL bFromCombat)
 {
@@ -1278,22 +1278,22 @@ void CSWSCreature::ResolveSituationalModifiers(CSWSCreature* pTarget)
     }
 }
 // PC 0x005BA400  Xbox 0x001F1BD0
-unsigned long CSWSCreature::GetFirstAttacker()
+OBJECT_ID CSWSCreature::GetFirstAttacker()
 {
     CSWSArea* pArea = GetArea();
     if (pArea != NULL)
     {
-        CExoArrayList<unsigned long>* pObjects = &pArea->m_aGameObjects;
+        CExoArrayList<OBJECT_ID>* pObjects = &pArea->m_aGameObjects;
 
         if (m_pAttackerList != NULL)
         {
             delete m_pAttackerList;
         }
-        m_pAttackerList = new CExoArrayList<unsigned long>(0);
+        m_pAttackerList = new CExoArrayList<OBJECT_ID>(0);
 
         for (int nObject = 0; nObject < pObjects->num; nObject++)
         {
-            unsigned long oidObject = pObjects->element[nObject];
+            OBJECT_ID oidObject = pObjects->element[nObject];
             CSWSCreature* pCreature =
                 g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidObject);
             if (pCreature != NULL && pCreature->m_oidAttackTarget == m_nId)
@@ -1950,7 +1950,7 @@ void CSWSCreature::ResolveRangedAttack(CSWSObject* pTarget, int nAttacks,
     }
 }
 // Dead code: not in the PC executable
-int CSWSCreature::GetClientMeleeAnimation(unsigned long oidTarget, unsigned short nAnimation,
+int CSWSCreature::GetClientMeleeAnimation(OBJECT_ID oidTarget, unsigned short nAnimation,
                                           int nAttackType, BOOL bUseAttackResult,
                                           int nAttackResult)
 {
@@ -2006,7 +2006,7 @@ void CSWSCreature::ResolveMeleeAttack(CSWSObject* pTarget, int nAttacks,
     }
 }
 // PC 0x005BBA80  Xbox 0x001F3330
-void CSWSCreature::ResolveAttack(unsigned long oidTarget, int nAttacks, int nAnimation,
+void CSWSCreature::ResolveAttack(OBJECT_ID oidTarget, int nAttacks, int nAnimation,
                                  BOOL bUseAttackResult, int nAttackResult, int nAttackRollResult, int nDamage)
 {
     CGameObject* pObject =
@@ -2069,7 +2069,7 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
     int nAttackResult = 0;
     int nDamage = 0;
     BOOL bUseAttackResult = (int)pAction->m_pParameter[0];
-    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[1];
+    OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[1];
     int nActionType = (int)pAction->m_pParameter[2];
     int nAnimation = (int)pAction->m_pParameter[3];
     int nAnimationTime = (int)pAction->m_pParameter[4];
@@ -2137,7 +2137,7 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
         fMaxRange = MaxAttackRange(oidTarget, bChoreographed, 0);
         float fDesiredRange = DesiredAttackRange(oidTarget, bChoreographed);
         BOOL bLineOfSight = FALSE;
-        unsigned long oidHit = OBJECT_INVALID;
+        OBJECT_ID oidHit = OBJECT_INVALID;
         Vector vStart = m_vPosition;
         vStart.m_fZ += NWSCREATURE_ATTACK_SIGHT_HEIGHT;
         Vector vEnd;
@@ -2171,7 +2171,7 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
                     SendFeedbackMessage(FEEDBACK_ATTACK_LINE_OF_SIGHT_BLOCKED, NULL);
                     m_vLastAttackPosition = Vector();
                     m_oidAttackTarget = OBJECT_INVALID;
-                    unsigned long oidNewTarget = GetNearestEnemy(
+                    OBJECT_ID oidNewTarget = GetNearestEnemy(
                         MaxAttackRange(GetId(), 0, 1), oidTarget, OBJECT_INVALID);
                     if (oidNewTarget != OBJECT_INVALID)
                     {
@@ -2223,7 +2223,7 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
                 bTooClose = TRUE;
             if (m_bNewAttackTarget)
                 goto AttackFailed;
-            unsigned long oidArea;
+            OBJECT_ID oidArea;
             if (pTargetArea != NULL)
                 oidArea = pTargetArea->GetId();
             else
@@ -2399,7 +2399,7 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
                     }
                 }
             }
-            unsigned long oidNewTarget = m_pcCombatRound->m_oidNewAttackTarget;
+            OBJECT_ID oidNewTarget = m_pcCombatRound->m_oidNewAttackTarget;
             if (oidNewTarget != OBJECT_INVALID)
             {
                 InitializeNewAttackTarget(oidNewTarget, pAction);
@@ -2446,7 +2446,7 @@ unsigned long CSWSCreature::AIActionCombat(CSWSObjectActionNode* pNode)
             return ACTION_IN_PROGRESS;
 
         unsigned short nAnimation = pAction->m_nAnimation;
-        unsigned long oidTarget = pAction->m_oidTarget;
+        OBJECT_ID oidTarget = pAction->m_oidTarget;
         int nAnimationTime = pAction->m_nAnimationTime;
         int nAttacks = pAction->m_nNumAttacks;
         unsigned char nActionType = pAction->m_nActionType;
@@ -2549,7 +2549,7 @@ unsigned long CSWSCreature::AIActionCombat(CSWSObjectActionNode* pNode)
         }
         case CSWSCombatRoundAction::ACTION_CUTSCENE_MOVE:
         {
-            unsigned long oidArea = GetArea()->GetId();
+            OBJECT_ID oidArea = GetArea()->GetId();
             {
                 CGameObject* pTarget = g_pAppManager->GetServerExoApp()->
                     GetGameObject(pAction->m_oidTarget);
@@ -2585,7 +2585,7 @@ MoveToPoint:
             {
                 BOOL bStopAtUseRange = FALSE;
                 float fRange = 0.2f;
-                unsigned long oidMoveTarget = OBJECT_INVALID;
+                OBJECT_ID oidMoveTarget = OBJECT_INVALID;
                 AddActionToFront(ACTION_CHECK_MOVE_TO_POINT_RADIUS, pNode->m_nGroupActionId,
                     ACTION_PARAM_FLOAT, &pAction->m_vTarget.m_fX,
                     ACTION_PARAM_FLOAT, &pAction->m_vTarget.m_fY,
@@ -2619,10 +2619,10 @@ Done:
 // PC 0x005B6980  Xbox 0x001EE060
 void CSWSCreature::CreateNewAttackActions(BOOL bFindNewTarget,
                                          BOOL bCheckCleaveRange,
-                                         unsigned long oidKilledCreature)
+                                         OBJECT_ID oidKilledCreature)
 {
     int bValidTarget = FALSE;
-    unsigned long oidTarget;
+    OBJECT_ID oidTarget;
     if (bCheckCleaveRange)
     {
         oidTarget = m_oidAttemptedSpellTarget;
@@ -2685,7 +2685,7 @@ void CSWSCreature::CreateNewAttackActions(BOOL bFindNewTarget,
         CSWSCreature* pKilledCreature =
             g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                 oidKilledCreature);
-        unsigned long oidNewTarget = OBJECT_INVALID;
+        OBJECT_ID oidNewTarget = OBJECT_INVALID;
         if (pKilledCreature != NULL)
         {
             oidNewTarget = pKilledCreature->GetNearestEnemy(
@@ -2764,7 +2764,7 @@ void CSWSCreature::ResolveRangedAnimations(CSWSObject* pTarget,
             }
             else
             {
-                unsigned long oidAttacker = GetId();
+                OBJECT_ID oidAttacker = GetId();
                 CSWSCreature* pTargetCreature = pTarget->AsSWSCreature();
                 CSWSCombatRound* pTargetRound = pTargetCreature->m_pcCombatRound;
                 if (pTargetRound->CheckActionLengthAtTime(
@@ -2866,7 +2866,7 @@ Vector CSWSCreature::ResolveProjectileMissLocation(CSWSObject* pTarget)
         Vector vRay = normalize(vMiss - vStart);
         Vector vEnd = vStart + vRay * 1000.0f;
         Vector vIntersection;
-        unsigned long oidHit = OBJECT_INVALID;
+        OBJECT_ID oidHit = OBJECT_INVALID;
         if (GetArea()->ClearLineOfSight(vStart, vEnd, &vIntersection, &oidHit,
                                         GetId(), pTarget->GetId(), 1, 1))
         {
@@ -2892,8 +2892,8 @@ int CSWSCreature::ResolveProjectileMissImpact(const Vector& vImpact, int nDelay)
     pEffect->SetFloat(0, vImpact.m_fX);
     pEffect->SetFloat(1, vImpact.m_fY);
     pEffect->SetFloat(2, vImpact.m_fZ);
-    unsigned long oidArea = GetArea()->GetId();
-    unsigned long oidSelf = m_nId;
+    OBJECT_ID oidArea = GetArea()->GetId();
+    OBJECT_ID oidSelf = m_nId;
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     return pServer->GetServerAIMaster()->AddEventDeltaTime(
         0, nDelay, oidSelf, oidArea, CServerAIMaster::EVENT_APPLY_EFFECT, pEffect);
@@ -3022,7 +3022,7 @@ int CSWSCreature::GetWeaponDischargeHand(int nWeapon, int nDischarge)
     return sSwitchMask.SubString(nDischarge, 1).AsINT();
 }
 // PC 0x005B6F30  Xbox 0x001EE670
-void CSWSCreature::SignalRangedDamage(unsigned long oidTarget)
+void CSWSCreature::SignalRangedDamage(OBJECT_ID oidTarget)
 {
     int nAttack = m_pcCombatRound->m_nCurrentAttack;
     CSWSCombatAttackData* pAttack = m_pcCombatRound->GetAttack(nAttack);
@@ -3225,7 +3225,7 @@ void CSWSCreature::ResolveMeleeAnimations(int nAttackNumber, int nTotalAttacks,
     }
 }
 // PC 0x005B75D0  Xbox 0x001EED00
-void CSWSCreature::SignalMeleeDamage(unsigned long oidTarget, int nAttacks)
+void CSWSCreature::SignalMeleeDamage(OBJECT_ID oidTarget, int nAttacks)
 {
     CServerAIMaster* pAIMaster =
         g_pAppManager->GetServerExoApp()->GetServerAIMaster();
@@ -3692,10 +3692,10 @@ void CSWSCreature::ResolveDamageShields(CSWSCreature* pAttacker)
     }
 }
 // PC 0x005B7FE0  Xbox 0x001EF740
-unsigned long CSWSCreature::GetNextAttacker()
+OBJECT_ID CSWSCreature::GetNextAttacker()
 {
-    unsigned long oidAttacker = OBJECT_INVALID;
-    CExoArrayList<unsigned long>* pAttackerList = m_pAttackerList;
+    OBJECT_ID oidAttacker = OBJECT_INVALID;
+    CExoArrayList<OBJECT_ID>* pAttackerList = m_pAttackerList;
 
     if (pAttackerList != NULL)
     {
@@ -3731,7 +3731,7 @@ BOOL CSWSCreature::IsLightsaberEquipped()
 }
 // PC 0x005B56E0  Xbox 0x001ECD00
 void CSWSCreature::DoCombatStep(unsigned char nStep, int nTime,
-                              unsigned long oidTarget)
+                              OBJECT_ID oidTarget)
 {
     Vector vNewPosition;
     BOOL bClear = FALSE;
@@ -3884,7 +3884,7 @@ void CSWSCreature::DoCombatStep(unsigned char nStep, int nTime,
                 fPersonalSpace = GetPathfindInformation()->m_fCreaturePersonalSpace;
                 float fHalfStep = GetPathfindInformation()->m_fHeight;
                 GetArea()->m_pSearchInfo = GetPathfindInformation();
-                unsigned long oidOldTarget =
+                OBJECT_ID oidOldTarget =
                     GetPathfindInformation()->m_oidMovingTo;
                 GetPathfindInformation()->m_oidMovingTo = OBJECT_INVALID;
                 if (GetArea()->TestDirectLine(m_vPosition, vNewPosition,
@@ -4082,7 +4082,7 @@ void CSWSCreature::ApplyOnHitSlayAlignmentGroup(
 {
 }
 // PC 0x005B5EA0  Xbox 0x001ED5D0
-void CSWSCreature::SendAttackSummaryFeedback(unsigned long oidTarget)
+void CSWSCreature::SendAttackSummaryFeedback(OBJECT_ID oidTarget)
 {
     CSWSCombatRound* pCombatRound = m_pcCombatRound;
     CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -4144,7 +4144,7 @@ void CSWSCreature::SendAttackSummaryFeedback(unsigned long oidTarget)
     delete pMessage;
 }
 // PC 0x005B60F0  Xbox 0x001ED770
-void CSWSCreature::SetAttackSummaryFeedbackEffectData(int nState, unsigned long oidTarget)
+void CSWSCreature::SetAttackSummaryFeedbackEffectData(int nState, OBJECT_ID oidTarget)
 {
     CSWSCreature* pTarget =
         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidTarget);

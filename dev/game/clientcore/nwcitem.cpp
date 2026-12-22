@@ -82,7 +82,7 @@ void CSWCItem::AIUpdate()
             g_pAppManager->GetClientExoApp()->GetClientAIMaster();
         pAIMaster->m_lstObjects.RemoveObject(pObject);
         CGameObject* pGameObject;
-        unsigned long nId = m_nId;
+        OBJECT_ID nId = m_nId;
         if (g_pAppManager->GetClientExoApp()->GetGameObjectArray()->Delete(
                 nId, &pGameObject) == CGameObjectArray::SUCCESS &&
             pGameObject != NULL)
@@ -159,7 +159,7 @@ int CSWCItem::SetEquippedBy(CSWCCreature* pCreature)
 // PC 0x00646630  Xbox 0x0009F680
 CSWCCreature* CSWCItem::GetEquippedBy()
 {
-    unsigned long nEquippedBy = m_oidEquippedBy;
+    OBJECT_ID nEquippedBy = m_oidEquippedBy;
     if (nEquippedBy == OBJECT_INVALID)
     {
         return NULL;

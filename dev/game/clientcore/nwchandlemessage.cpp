@@ -106,7 +106,7 @@ int CSWCMessage::HandleServerToPlayerChat(unsigned char nMinor)
     CGameObject* pGameObject = NULL;
     float fDuration = 0.0f;
     CClientExoApp* pClientApp = g_pAppManager->GetClientExoApp();
-    unsigned long oidSpeaker = OBJECT_INVALID;
+    OBJECT_ID oidSpeaker = OBJECT_INVALID;
     BOOL bShowBubble = TRUE;
     BOOL bAllowMissingObject = FALSE;
     float fScale;
@@ -124,12 +124,12 @@ int CSWCMessage::HandleServerToPlayerChat(unsigned char nMinor)
     {
         fScale = 0.75f;
         bAllowMissingObject = TRUE;
-        unsigned long oidTokenObject = ReadOBJECTIDClient();
+        OBJECT_ID oidTokenObject = ReadOBJECTIDClient();
         sMessage = ReadCExoLocStringClient(cLip, &fDuration);
         cVoice = ReadCResRef(16);
         if (!cVoice.IsValid())
             cVoice = cLip;
-        unsigned long oidSoundObject = ReadOBJECTIDClient();
+        OBJECT_ID oidSoundObject = ReadOBJECTIDClient();
         CGameObject* pSoundObject = pClientApp->GetGameObject(oidSoundObject);
         if (pSoundObject != NULL && pSoundObject->AsSWCObject() != NULL)
         {
@@ -385,7 +385,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
 
     CExoString sFirstName;
     CExoString sLastName;
-    unsigned long oidObject = ReadOBJECTIDClient();
+    OBJECT_ID oidObject = ReadOBJECTIDClient();
     unsigned short nUpdateMask = ReadWORD(16);
 
     if (MessageReadOverflow(1))
@@ -1008,7 +1008,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     {
     case CC_MESSAGE_OBJECT_TEXT:
     {
-        unsigned long oidObject = ReadOBJECTIDClient();
+        OBJECT_ID oidObject = ReadOBJECTIDClient();
         unsigned long nString = ReadDWORD(32);
         if (MessageReadOverflow(1))
             return 0;
@@ -1029,7 +1029,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     {
         BOOL bFirst = TRUE;
         CExoString sDamage;
-        unsigned long oidObject = ReadOBJECTIDClient();
+        OBJECT_ID oidObject = ReadOBJECTIDClient();
         int anDamage[15];
         int nTotal = 0;
         int i;
@@ -1211,8 +1211,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         CExoString sAttacker;
         CExoString sUnknownAttacker;
         CExoString sDamage;
-        unsigned long oidAttacker = ReadOBJECTIDClient();
-        unsigned long oidObject = ReadOBJECTIDClient();
+        OBJECT_ID oidAttacker = ReadOBJECTIDClient();
+        OBJECT_ID oidObject = ReadOBJECTIDClient();
         int anDamage[15];
         int nTotal = 0;
         int i;
@@ -1419,8 +1419,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         CExoString sResult;
         CExoString sUnknownAttacker;
         CExoString sThreatRoll;
-        unsigned long oidAttacker = ReadOBJECTIDClient();
-        unsigned long oidTarget = ReadOBJECTIDClient();
+        OBJECT_ID oidAttacker = ReadOBJECTIDClient();
+        OBJECT_ID oidTarget = ReadOBJECTIDClient();
         if (MessageReadOverflow(1))
             return 0;
         int nModifier = ReadCHAR(8);
@@ -1554,8 +1554,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         CExoString sResult;
         CExoString sUnknownAttacker;
         CExoString sThreatRoll;
-        unsigned long oidAttacker = ReadOBJECTIDClient();
-        unsigned long oidTarget = ReadOBJECTIDClient();
+        OBJECT_ID oidAttacker = ReadOBJECTIDClient();
+        OBJECT_ID oidTarget = ReadOBJECTIDClient();
         int nModifier = ReadCHAR(8);
         unsigned char nRoll = ReadBYTE(5);
         unsigned char nResult = ReadBYTE(4);
@@ -1685,7 +1685,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     {
         CExoString sResult;
         BOOL bShowResult = TRUE;
-        unsigned long oidObject = ReadOBJECTIDClient();
+        OBJECT_ID oidObject = ReadOBJECTIDClient();
         int nResult = ReadBYTE(8);
         if (MessageReadOverflow(1))
             return 0;
@@ -1716,8 +1716,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     }
     case CC_MESSAGE_SPELL_RESISTANCE_CHECK:
     {
-        unsigned long oidCaster = ReadOBJECTIDClient();
-        unsigned long oidObject = ReadOBJECTIDClient();
+        OBJECT_ID oidCaster = ReadOBJECTIDClient();
+        OBJECT_ID oidObject = ReadOBJECTIDClient();
         int nRoll = ReadBYTE(8);
         int nResistance = ReadBYTE(8);
         int nResult = ReadBYTE(8);
@@ -1752,7 +1752,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         char nModifier = ReadCHAR(8);
         char nBase = ReadCHAR(8);
         unsigned char nDifficulty = ReadBYTE(7);
-        unsigned long oidObject = ReadOBJECTIDClient();
+        OBJECT_ID oidObject = ReadOBJECTIDClient();
         if (MessageReadOverflow(1))
             return 0;
         CExoString sModifiers;
@@ -1806,8 +1806,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         CExoString sKiller;
         STR_RES cKiller;
         STR_RES cObject;
-        unsigned long oidKiller = ReadOBJECTIDClient();
-        unsigned long oidObject = ReadOBJECTIDClient();
+        OBJECT_ID oidKiller = ReadOBJECTIDClient();
+        OBJECT_ID oidObject = ReadOBJECTIDClient();
         int nExperience = ReadINT(32);
         if (MessageReadOverflow(1))
             return 0;
@@ -1835,8 +1835,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
 
         CExoString sCasterText;
         CExoString sSpell;
-        unsigned long oidCaster = ReadOBJECTIDClient();
-        unsigned long oidTarget = ReadOBJECTIDClient();
+        OBJECT_ID oidCaster = ReadOBJECTIDClient();
+        OBJECT_ID oidTarget = ReadOBJECTIDClient();
         int nSpell = ReadINT(32);
         BOOL bCustomName = ReadBOOL();
         CExoString sCustomName;
@@ -1903,8 +1903,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         CExoString sSkill;
         CExoString sReason;
         CExoString sResult;
-        unsigned long oidObject = ReadOBJECTIDClient();
-        unsigned long oidTarget = ReadOBJECTIDClient();
+        OBJECT_ID oidObject = ReadOBJECTIDClient();
+        OBJECT_ID oidTarget = ReadOBJECTIDClient();
         unsigned long nSkillString = ReadDWORD(32);
         int nRoll = ReadBYTE(5);
         int nModifier = ReadCHAR(8);
@@ -2016,8 +2016,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         CExoString sResult;
         CExoString sTouch;
         CExoString sUnknownAttacker;
-        unsigned long oidAttacker = ReadOBJECTIDClient();
-        unsigned long oidTarget = ReadOBJECTIDClient();
+        OBJECT_ID oidAttacker = ReadOBJECTIDClient();
+        OBJECT_ID oidTarget = ReadOBJECTIDClient();
         int nModifier = ReadCHAR(8);
         int nRoll = ReadBYTE(5);
         int nResult = ReadBYTE(4);
@@ -2100,7 +2100,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     case CC_MESSAGE_INITIATIVE:
     {
         CExoString sSign;
-        unsigned long oidObject = ReadOBJECTIDClient();
+        OBJECT_ID oidObject = ReadOBJECTIDClient();
         int nRoll = ReadBYTE(5);
         int nModifier = ReadCHAR(8);
         if (MessageReadOverflow(1))
@@ -2184,7 +2184,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_PARTY_YOU_INVITED_NON_SINGLETON:
         case CSWSCreature::FEEDBACK_HORRIFIED_IMMUNITY:
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2194,7 +2194,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_OBJECT_COUNT:
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             int nCount = ReadINT(32);
             if (MessageReadOverflow(1))
                 return 0;
@@ -2219,7 +2219,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_DAMAGE_IMMUNITY:
         {
             STR_RES cImmunityString;
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             int nDamage = ReadINT(32);
             int nDamageFlags = ReadINT(32);
             if (MessageReadOverflow(1))
@@ -2233,7 +2233,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_DAMAGE_RESISTED:
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             int nAbsorbed = ReadINT(32);
             if (MessageReadOverflow(1))
                 return 0;
@@ -2245,7 +2245,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_DAMAGE_RESISTANCE_REMAINING:
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             int nAbsorbed = ReadINT(32);
             int nRemaining = ReadINT(32);
             if (MessageReadOverflow(1))
@@ -2259,7 +2259,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_DAMAGE_REDUCTION:
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             int nAbsorbed = ReadINT(32);
             if (MessageReadOverflow(1))
                 return 0;
@@ -2271,7 +2271,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_DAMAGE_REDUCTION_REMAINING:
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             int nAbsorbed = ReadINT(32);
             int nRemaining = ReadINT(32);
             if (MessageReadOverflow(1))
@@ -2285,7 +2285,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_SPELL_IMMUNITY:
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             int nSpellId = ReadINT(32);
             if (MessageReadOverflow(1))
                 return 0;
@@ -2297,7 +2297,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_OBJECT_COUNTER:
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             int nCount = ReadINT(32);
             if (MessageReadOverflow(1))
                 return 0;
@@ -2309,7 +2309,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_OBJECT_COUNTER_REMAINING:
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             int nCount = ReadINT(32);
             int nRemaining = ReadINT(32);
             if (MessageReadOverflow(1))
@@ -2323,7 +2323,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_ATTRIBUTE_REDUCED:
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             int nAbility = ReadINT(32);
             int nAmount = ReadINT(32);
             float fDuration = ReadFLOAT(1.0f, 32);
@@ -2339,7 +2339,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_FLOATY_DATA:
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             int nStrRefToDisplay = ReadINT(32);
             if (MessageReadOverflow(1))
                 return 0;
@@ -2352,7 +2352,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_FLOATY_STRING:
         {
             CExoString sStringToDisplay;
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             sStringToDisplay = ReadCExoString(32);
             if (MessageReadOverflow(1))
                 return 0;
@@ -2387,7 +2387,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         {
             CExoString sReport;
             CExoString sTag;
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             sReport = ReadCExoString(32);
             sTag = ReadCExoString(32);
             int nReason = ReadINT(32);
@@ -2405,7 +2405,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_ACTION_LIST_ERASED:
         {
             CExoString sTag;
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             sTag = ReadCExoString(32);
             int nCount = ReadINT(32);
             int nLimit = ReadINT(32);
@@ -2423,7 +2423,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_EFFECT_LIST_ERASED:
         {
             CExoString sTag;
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             sTag = ReadCExoString(32);
             int nCount = ReadINT(32);
             int nLimit = ReadINT(32);
@@ -2441,7 +2441,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         {
             CExoString sTag;
             CExoString sScripts;
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             sTag = ReadCExoString(32);
             int nCount = ReadINT(32);
             int nLimit = ReadINT(32);
@@ -2507,7 +2507,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_OBJECT_ITEM_TEXT:
         case CSWSCreature::FEEDBACK_OBJECT_ITEM_NOTICE:
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             BOOL bCustomName = ReadBOOL();
             if (MessageReadOverflow(1))
                 return 0;
@@ -2528,7 +2528,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_HEALED:
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             int nHeal = ReadINT(32);
             if (MessageReadOverflow(1))
                 return 0;
@@ -2540,7 +2540,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_FORCE_POINTS_REGAINED:
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             int nForcePoints = ReadINT(32);
             if (MessageReadOverflow(1))
                 return 0;
@@ -2563,7 +2563,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_OBJECT_LOCKED:
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2587,7 +2587,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     }
     case CC_MESSAGE_DISPEL_MAGIC:
     {
-        unsigned long oidObject = ReadOBJECTIDClient();
+        OBJECT_ID oidObject = ReadOBJECTIDClient();
         unsigned char nCount = ReadBYTE(8);
         if (MessageReadOverflow(1))
             return 0;
@@ -2618,8 +2618,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     {
         CExoString sObserver;
         CExoString sCreature;
-        unsigned long oidObserver = ReadOBJECTIDClient();
-        unsigned long oidCreature = ReadOBJECTIDClient();
+        OBJECT_ID oidObserver = ReadOBJECTIDClient();
+        OBJECT_ID oidCreature = ReadOBJECTIDClient();
         BOOL bDisplay = ReadBOOL();
         short nDetectionModifier = 0;
         short nDetectionBonus1 = 0;
@@ -2707,8 +2707,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     {
         CExoString sCreature;
         CExoString sMine;
-        unsigned long oidCreature = ReadOBJECTIDClient();
-        unsigned long oidMine = ReadOBJECTIDClient();
+        OBJECT_ID oidCreature = ReadOBJECTIDClient();
+        OBJECT_ID oidMine = ReadOBJECTIDClient();
         short nRoll = ReadSHORT(16);
         short nModifier = ReadSHORT(16);
         short nDifficulty = ReadSHORT(16);
@@ -2756,8 +2756,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     case CC_MESSAGE_ATTACK_SUMMARY:
     {
         CExoString sAttack;
-        unsigned long oidAttacker = ReadOBJECTIDClient();
-        unsigned long oidTarget = ReadOBJECTIDClient();
+        OBJECT_ID oidAttacker = ReadOBJECTIDClient();
+        OBJECT_ID oidTarget = ReadOBJECTIDClient();
         int nResult = ReadINT(32);
         unsigned short nFeat = ReadWORD(16);
         int nRoll = ReadINT(32);
@@ -3168,7 +3168,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     }
     case CC_MESSAGE_EFFECT_APPLICATION_BREAKDOWN:
     {
-        unsigned long oidObject = ReadOBJECTIDClient();
+        OBJECT_ID oidObject = ReadOBJECTIDClient();
         ReadINT(32);
         int nEffect = ReadINT(32);
         ReadINT(32);
@@ -3222,7 +3222,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     }
     case CC_MESSAGE_DEFLECT_BREAKDOWN:
     {
-        unsigned long oidObject = ReadOBJECTIDClient();
+        OBJECT_ID oidObject = ReadOBJECTIDClient();
         ReadINT(32);
         int nDifficulty = ReadINT(32);
         int nRoll = ReadINT(32);
@@ -3707,7 +3707,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Add()
     CSWCCreature* pPlayerCreature =
         g_pAppManager->m_pClientExoApp->GetPlayerCreature();
     BOOL bExisting = FALSE;
-    unsigned long oidCreature = ReadOBJECTIDClient();
+    OBJECT_ID oidCreature = ReadOBJECTIDClient();
     unsigned char bInParty = ReadBYTE(8);
     float fX = ReadFLOAT(1.0f, 32);
     float fY = ReadFLOAT(1.0f, 32);
@@ -3793,8 +3793,8 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_VisEffect()
     Vector vSourcePosition;
     Vector vPosition;
     float fDuration = 0.0f;
-    unsigned long oidDummy;
-    unsigned long oidObject = ReadOBJECTIDClient();
+    OBJECT_ID oidDummy;
+    OBJECT_ID oidObject = ReadOBJECTIDClient();
     unsigned short nEffect = ReadWORD(16);
     if (MessageReadOverflow(1))
         return FALSE;
@@ -3804,8 +3804,8 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_VisEffect()
     vPosition.m_fZ = ReadFLOAT(1.0f, 32);
     if (CLoopingVisualEffect::GetIsBeam(nEffect))
     {
-        unsigned long oidSource = ReadOBJECTIDClient();
-        unsigned long oidTarget = ReadOBJECTIDClient();
+        OBJECT_ID oidSource = ReadOBJECTIDClient();
+        OBJECT_ID oidTarget = ReadOBJECTIDClient();
         unsigned char nSourceNode = ReadBYTE(8);
         unsigned char nTargetNode = ReadBYTE(8);
         vSourcePosition.m_fX = ReadFLOAT(1.0f, 32);
@@ -3948,7 +3948,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_VisEffect()
 }
 // PC 0x0064CAF0  Xbox 0x000721E0
 BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_ControlObject(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
 #ifndef _XBOX
@@ -3958,7 +3958,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_ControlObject(
     pApp->SetPlayerCreature(oidObject);
     if (pOldCreature != NULL)
     {
-        unsigned long oidOldCreature = pOldCreature->m_nId;
+        OBJECT_ID oidOldCreature = pOldCreature->m_nId;
         CSWCPlayer* pPlayer = pApp->GetPlayerByGameObjectID(oidOldCreature);
         if (pPlayer != NULL)
             pPlayer->m_oidControlledObject = oidObject;
@@ -4024,7 +4024,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_ControlObject(
 BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Delete()
 {
 
-    unsigned long oidCreature = ReadOBJECTIDClient();
+    OBJECT_ID oidCreature = ReadOBJECTIDClient();
     BOOL bInstant = ReadBOOL();
     BOOL bHidden = ReadBOOL();
     unsigned long nFadeDuration = ReadDWORD(32);
@@ -4172,7 +4172,7 @@ BOOL CSWCMessage::HandleServerToPlayerMapPin(unsigned char nMinor)
     return FALSE;
 }
 // PC 0x00663840  Xbox 0x00088FE0
-BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Creature(unsigned long oidObject)
+BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Creature(OBJECT_ID oidObject)
 {
     CExoString asEquippedItems[CSWInventory::TOTAL_SLOT_COUNT];
     CExoString sMessage;
@@ -4522,18 +4522,18 @@ BOOL CSWCMessage::HandleServerToPlayerGuiTimingEvent(unsigned char nMinor)
 }
 // PC 0x006655E0  Xbox 0x0008AE70
 BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
-    unsigned long oidObject, unsigned long nUpdateMask)
+    OBJECT_ID oidObject, unsigned long nUpdateMask)
 {
     CResRef cPortrait;
     Vector vPosition;
     Vector vOrientation;
     unsigned short nAnimation = 0;
     BOOL bCustomSpeed = FALSE;
-    unsigned long oidPlayer;
+    OBJECT_ID oidPlayer;
     float fSpeed = 1.0f;
     unsigned char nAttackCount = 0;
     Vector vTargetPosition;
-    unsigned long aoidAttackObjects[3];
+    OBJECT_ID aoidAttackObjects[3];
     unsigned short anAttackDamageAmount[3];
     unsigned short anAttackCriticalMultiplier[3];
     unsigned short anAttackRoll[3];
@@ -4543,10 +4543,10 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
     int abAttackVisual[3];
     int abAttackImpact[3];
     unsigned char anAttackWeapon[3];
-    unsigned long oidLockTarget;
+    OBJECT_ID oidLockTarget;
     unsigned long nSpell;
     unsigned long nSpellFlags;
-    unsigned long oidSpellTarget;
+    OBJECT_ID oidSpellTarget;
     unsigned char nSpellTargetType;
     unsigned short nWayPointCount;
 
@@ -4667,7 +4667,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
             nAnimation == CREATURE_ANIMATION_SPELLCAST_11)
         {
             nSpell = ReadDWORD(32);
-            unsigned long oidConjuringTarget = ReadOBJECTIDClient();
+            OBJECT_ID oidConjuringTarget = ReadOBJECTIDClient();
             if (MessageReadOverflow(1))
                 return FALSE;
             if (pCreature != NULL)
@@ -5001,7 +5001,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
         BOOL bCombatState = ReadBOOL();
         if (MessageReadOverflow(1))
             return FALSE;
-        unsigned long oidTarget = nReadyState == 2 ? ReadOBJECTIDClient() : OBJECT_INVALID;
+        OBJECT_ID oidTarget = nReadyState == 2 ? ReadOBJECTIDClient() : OBJECT_INVALID;
         if (MessageReadOverflow(1))
             return FALSE;
         if (pCreature != NULL)
@@ -5047,7 +5047,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
                     !pCreature->m_bDeadSelectable)
                     g_pAppManager->GetClientExoApp()->AddObjectToHitcheckIgnoreList(pCreature->GetObjectId());
                 pCreature->ComputeWeaponOverlays(0, 0);
-                unsigned long oidItem = pCreature->GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND);
+                OBJECT_ID oidItem = pCreature->GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND);
                 CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
                 if (pItem != NULL)
                     pItem->PowerItem(0, 0, 1, 0);
@@ -5160,7 +5160,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
         BOOL bAvailable = ReadBOOL();
         BOOL bLocked = ReadBOOL();
         BOOL bHasStatusObject = ReadBOOL();
-        unsigned long oidStatus = OBJECT_INVALID;
+        OBJECT_ID oidStatus = OBJECT_INVALID;
         CExoString sStatus;
         CExoString sStatusDescription;
         if (bHasStatusObject)
@@ -5210,7 +5210,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
             for (int i = 0; i < nVisibilityCount; ++i)
             {
                 pNode = lstVisibility.element[i];
-                unsigned long oidNode = pNode->m_oidObject;
+                OBJECT_ID oidNode = pNode->m_oidObject;
                 if (oidNode == oidPlayer)
                 {
                     bFound = TRUE;
@@ -5487,7 +5487,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
 // PC 0x00667CC0  Xbox 0x0008D740
 BOOL CSWCMessage::HandleServerToPlayerUpdate_CharacterSheet()
 {
-    unsigned long oidCreature = ReadOBJECTIDClient();
+    OBJECT_ID oidCreature = ReadOBJECTIDClient();
     CGameObject* pObject;
     if (g_pAppManager->GetClientExoApp()->GetGameObjectArray()->GetGameObject(
             oidCreature, &pObject) != CGameObjectArray::SUCCESS)
@@ -5740,7 +5740,7 @@ BOOL CSWCMessage::HandleServerToPlayerDoorUpdate_Add()
     CGameObjectArray* pGameObjectArray =
         g_pAppManager->GetClientExoApp()->GetGameObjectArray();
     CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
-    unsigned long oidDoor = ReadOBJECTIDClient();
+    OBJECT_ID oidDoor = ReadOBJECTIDClient();
     BOOL bStatic = ReadBOOL();
     unsigned char nAppearanceType = ReadBYTE(8);
     unsigned char nGenericType;
@@ -5843,7 +5843,7 @@ BOOL CSWCMessage::HandleServerToPlayerDoorUpdate_Add()
 // PC 0x0064D3A0  Xbox 0x00072AA0
 BOOL CSWCMessage::HandleServerToPlayerDoorUpdate_Delete()
 {
-    unsigned long oidDoor = ReadOBJECTIDClient();
+    OBJECT_ID oidDoor = ReadOBJECTIDClient();
     CGameObjectArray* pGameObjectArray;
     CGameObject* pGameObject;
 
@@ -5870,7 +5870,7 @@ BOOL CSWCMessage::HandleServerToPlayerDoorUpdate_Delete()
 }
 // PC 0x0064D420  Xbox 0x00072B20
 BOOL CSWCMessage::HandleServerToPlayerDoorUpdate_Update(
-    unsigned long oidObject, unsigned long nUpdateMask)
+    OBJECT_ID oidObject, unsigned long nUpdateMask)
 {
     CSWCDoor* pDoor =
         g_pAppManager->GetClientExoApp()->GetDoorByGameObjectID(oidObject);
@@ -5916,7 +5916,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Add()
 
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetClientExoApp()->GetGameObjectArray();
-    unsigned long oidPlaceable = ReadOBJECTIDClient();
+    OBJECT_ID oidPlaceable = ReadOBJECTIDClient();
     CExoString sName = ReadCExoLocStringClient(CResRef(), NULL);
     BOOL bTrapDetected = ReadBOOL();
     unsigned char nAppearance = ReadBYTE(8);
@@ -5976,7 +5976,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Add()
         CSWCCreature* pCorpse = NULL;
         if (pServerPlaceable != NULL && pServerPlaceable->m_bIsCorpse)
         {
-            unsigned long oidCorpse = pServerPlaceable->m_oidBodyBagCreature;
+            OBJECT_ID oidCorpse = pServerPlaceable->m_oidBodyBagCreature;
             oidCorpse = g_pAppManager->GetClientExoApp()
                 ->ServerToClientObjectId(oidCorpse);
             pCorpse = g_pAppManager->GetClientExoApp()
@@ -6061,7 +6061,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Add()
 // PC 0x0064DA20  Xbox 0x00073110
 BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Delete()
 {
-    unsigned long oidPlaceable = ReadOBJECTIDClient();
+    OBJECT_ID oidPlaceable = ReadOBJECTIDClient();
     BOOL bInstant = ReadBOOL();
     BOOL bImmediate = ReadBOOL();
     unsigned long nFadeTime = ReadDWORD(32);
@@ -6097,7 +6097,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Delete()
 }
 // PC 0x0064DAE0  Xbox 0x000731D0
 BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Update(
-    unsigned long oidObject, unsigned long nUpdateMask)
+    OBJECT_ID oidObject, unsigned long nUpdateMask)
 {
 
     CSWCPlaceable* pPlaceable = g_pAppManager->GetClientExoApp()
@@ -6143,7 +6143,7 @@ int CSWCMessage::HandleServerToPlayerUpdateVisualEffects(CSWCObject* pObject)
     unsigned short nCount = ReadWORD(16);
     unsigned char nUpdate;
     unsigned short nEffect;
-    unsigned long oidCreator;
+    OBJECT_ID oidCreator;
     unsigned char nBeamFlag;
     unsigned short nRemaining = nCount;
 
@@ -6178,7 +6178,7 @@ int CSWCMessage::HandleServerToPlayerUpdateVisualEffects(CSWCObject* pObject)
             if (pObject != NULL)
             {
                 Vector vOffset;
-                pObject->AddVisualEffect(nEffect, 0, oidCreator, 2130706432,
+                pObject->AddVisualEffect(nEffect, 0, oidCreator, OBJECT_INVALID,
                                          nBeamFlag, 0, vOffset);
             }
         }
@@ -6261,7 +6261,7 @@ int CSWCMessage::HandleServerToPlayerInventory(unsigned char nMinor)
 {
 
     CGameObject* pObject = NULL;
-    unsigned long oidItem = ReadOBJECTIDClient();
+    OBJECT_ID oidItem = ReadOBJECTIDClient();
     if (MessageReadOverflow(1))
     {
         return 0;
@@ -6453,7 +6453,7 @@ int CSWCMessage::HandleServerToPlayerInventory(unsigned char nMinor)
     }
 }
 // PC 0x0064E3D0  Xbox 0x00073AD0
-int CSWCMessage::HandleServerToPlayerActiveItemProperties(unsigned long oidItem)
+int CSWCMessage::HandleServerToPlayerActiveItemProperties(OBJECT_ID oidItem)
 {
 
     CExoString sName;
@@ -6577,7 +6577,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(int nMode, CSWCItem** ppIte
 {
 
     char cGender = 'M';
-    unsigned long oidItem = ReadOBJECTIDClient();
+    OBJECT_ID oidItem = ReadOBJECTIDClient();
     unsigned long nBaseItem;
     unsigned char nModelVariation;
     unsigned char nBodyVariation;
@@ -6636,7 +6636,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(int nMode, CSWCItem** ppIte
                 }
                 pItem->SetEquippedBy(NULL);
                 CGameObject* pPreviousOwner;
-                unsigned long oidPreviousOwner = pItem->m_oidVisibleOwner;
+                OBJECT_ID oidPreviousOwner = pItem->m_oidVisibleOwner;
                 if (pObjectArray->GetGameObject(oidPreviousOwner, &pPreviousOwner) ==
                         CGameObjectArray::SUCCESS && pPreviousOwner->AsSWCCreature() != NULL)
                 {
@@ -6692,7 +6692,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(int nMode, CSWCItem** ppIte
 // PC 0x0064EAC0  Xbox 0x000741E0
 BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Delete()
 {
-    unsigned long oidItem = ReadOBJECTIDClient();
+    OBJECT_ID oidItem = ReadOBJECTIDClient();
     BOOL bDelete = ReadBOOL();
     CGameObjectArray* pGameObjectArray;
     CGameObject* pGameObject;
@@ -6741,7 +6741,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Delete()
 }
 // PC 0x0064EB90  Xbox 0x000742B0
 BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Update(
-    unsigned long oidObject, unsigned long nUpdateMask)
+    OBJECT_ID oidObject, unsigned long nUpdateMask)
 {
     CResRef cResRef;
     CSWCItem* pItem;
@@ -6888,7 +6888,7 @@ int CSWCMessage::HandleServerToPlayerLoadBar(unsigned char nMinor)
 // PC 0x0064F050  Xbox 0x000747C0
 BOOL CSWCMessage::HandleServerToPlayerSoundObject_Play()
 {
-    unsigned long oidObject = ReadOBJECTIDClient();
+    OBJECT_ID oidObject = ReadOBJECTIDClient();
     CSWCSoundObject* pSoundObject;
 
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1) != 0))
@@ -6907,7 +6907,7 @@ BOOL CSWCMessage::HandleServerToPlayerSoundObject_Play()
 // PC 0x0064F0A0  Xbox 0x00074810
 BOOL CSWCMessage::HandleServerToPlayerSoundObject_Stop()
 {
-    unsigned long oidObject = ReadOBJECTIDClient();
+    OBJECT_ID oidObject = ReadOBJECTIDClient();
     CSWCSoundObject* pSoundObject;
 
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1) != 0))
@@ -6927,7 +6927,7 @@ BOOL CSWCMessage::HandleServerToPlayerSoundObject_Stop()
 BOOL CSWCMessage::HandleServerToPlayerSoundObject_ChangePosition()
 {
     Vector vPosition;
-    unsigned long oidObject = ReadOBJECTIDClient();
+    OBJECT_ID oidObject = ReadOBJECTIDClient();
     CSWCSoundObject* pSoundObject;
 
     vPosition.m_fX = ReadFLOAT(1.0f, 32);
@@ -6965,7 +6965,7 @@ int CSWCMessage::HandleServerToPlayerParty(unsigned char nMinor)
             int nCount = ReadINT(32);
             for (; nCount > 0; --nCount)
             {
-                unsigned long oidObject = ReadOBJECTIDClient();
+                OBJECT_ID oidObject = ReadOBJECTIDClient();
                 CGameObject* pObject;
                 if (pObjectArray->GetGameObject(oidObject, &pObject) ==
                         CGameObjectArray::SUCCESS)
@@ -7029,7 +7029,7 @@ BOOL CSWCMessage::HandleServerToPlayerServerStatus(unsigned char nMinor)
 }
 // PC 0x0064F430  Xbox 0x00074BB0
 BOOL CSWCMessage::HandleServerToPlayerTriggerUpdate_Update(
-    unsigned long oidObject, unsigned long nUpdateMask)
+    OBJECT_ID oidObject, unsigned long nUpdateMask)
 {
     CSWCTrigger* pTrigger;
     BOOL bHighlight;
@@ -7065,7 +7065,7 @@ BOOL CSWCMessage::HandleServerToPlayerTriggerUpdate_Add()
     CExoString sName;
     CExoString sTag;
     BOOL bHostile = FALSE;
-    unsigned long oidTrigger = ReadOBJECTIDClient();
+    OBJECT_ID oidTrigger = ReadOBJECTIDClient();
     sName = ReadCExoLocStringClient(CResRef(), NULL);
     BOOL bTrap = ReadBOOL();
     BOOL bAreaTransition = ReadBOOL();
@@ -7171,7 +7171,7 @@ BOOL CSWCMessage::HandleServerToPlayerTriggerUpdate_Add()
 BOOL CSWCMessage::HandleServerToPlayerTriggerUpdate_Delete()
 {
 
-    unsigned long oidTrigger = ReadOBJECTIDClient();
+    OBJECT_ID oidTrigger = ReadOBJECTIDClient();
     unsigned char nMode = ReadBYTE(8);
     if (MessageReadOverflow(1))
     {
@@ -7232,7 +7232,7 @@ BOOL CSWCMessage::HandleServerToPlayerTriggerUpdate_Delete()
 BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiQuickbarItemUseCount()
 {
     unsigned char nCount = ReadBYTE(8);
-    unsigned long oidItem;
+    OBJECT_ID oidItem;
     unsigned char nProperty;
     unsigned short nUses;
     CSWCItem* pItem;
@@ -7281,13 +7281,13 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiInventory()  // PC 0x0064FC10  X
     }
 
     BOOL bChangedPlayer = FALSE;
-    unsigned long oidPlayer =
+    OBJECT_ID oidPlayer =
         g_pAppManager->m_pClientExoApp->GetPlayerCreatureId();
     if (g_pAppManager->m_pServerExoApp->GetServerInfo()->m_bPartyPicking &&
         g_pAppManager->m_pClientExoApp->GetInGameGui()->GetPartyAccessPanelUp(1))
     {
         int nNPC = g_pAppManager->m_pClientExoApp->GetInGameGui()->GetCurrentEquipScreenNPC();
-        unsigned long oidNPC =
+        OBJECT_ID oidNPC =
             g_pAppManager->m_pServerExoApp->GetPartyTable()->GetNPCObject(nNPC, 0, 1);
         if (g_pAppManager->m_pClientExoApp->DontUseThisSetPlayerCreature(oidNPC))
         {
@@ -7345,7 +7345,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiInventory()  // PC 0x0064FC10  X
 BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiRepository(BOOL bBank)  // PC 0x0064FDF0  Xbox 0x00075480
 {
     unsigned char nMode = ReadCHAR(8);
-    unsigned long oidItem;
+    OBJECT_ID oidItem;
     int nStackSize;
     int nCost;
     CSWCItem* pItem;
@@ -7399,7 +7399,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiContainer()
     unsigned char nMode = ReadCHAR(8);
     unsigned char nSlot;
     unsigned char nContainerType;
-    unsigned long oidItem;
+    OBJECT_ID oidItem;
     int nStackSize;
     int nCost;
     CSWCItem* pItem;
@@ -7500,8 +7500,8 @@ int CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
 {
 
     int bResult = FALSE;
-    unsigned long oidSource = ReadOBJECTIDClient();
-    unsigned long oidTarget = ReadOBJECTIDClient();
+    OBJECT_ID oidSource = ReadOBJECTIDClient();
+    OBJECT_ID oidTarget = ReadOBJECTIDClient();
     Vector vStart = ReadVector();
     Vector vEnd = ReadVector();
     unsigned long nTime = ReadINT(32);
@@ -7729,8 +7729,8 @@ BOOL CSWCMessage::HandleServerToPlayerSafeProjectileSpell()
     {
         return FALSE;
     }
-    unsigned long oidSource = ReadOBJECTIDClient();
-    unsigned long oidTarget = ReadOBJECTIDClient();
+    OBJECT_ID oidSource = ReadOBJECTIDClient();
+    OBJECT_ID oidTarget = ReadOBJECTIDClient();
     vStart.m_fX = ReadFLOAT(1.0f, 32);
     vStart.m_fY = ReadFLOAT(1.0f, 32);
     vStart.m_fZ = ReadFLOAT(1.0f, 32);
@@ -7785,7 +7785,7 @@ BOOL CSWCMessage::HandleServerToPlayerSafeProjectileSpell()
     {
         vOrientation = Vector(1.0f, 0.0f, 0.0f);
     }
-    unsigned long oidDummy;
+    OBJECT_ID oidDummy;
     if (oidTarget != CGameObjectArray::INVALIDOBJID && pTarget == NULL)
     {
         CSWCCreature* pCreature = new CSWCCreature;
@@ -7961,7 +7961,7 @@ BOOL CSWCMessage::HandleServerToPlayerCombatRound(unsigned char nMinor)
 int CSWCMessage::HandleServerToPlayerActiveItemPropertyUpdate(
     unsigned char nMinor)
 {
-    unsigned long oidItem = ReadOBJECTIDClient();
+    OBJECT_ID oidItem = ReadOBJECTIDClient();
     unsigned char nActiveMask = ReadBYTE(8);
     unsigned char nUsesMask = ReadBYTE(8);
     unsigned char aUsesLeft[8];
@@ -8013,9 +8013,9 @@ int CSWCMessage::HandleServerToPlayerActiveItemPropertyUpdate(
 // PC 0x00651680  Xbox 0x00076D90
 BOOL CSWCMessage::HandleServerToPlayerAreaOfEffectUpdate_Add()
 {
-    unsigned long oidObject = ReadOBJECTIDClient();
+    OBJECT_ID oidObject = ReadOBJECTIDClient();
     unsigned long nAreaEffectId = ReadINT(32);
-    unsigned long oidCreator = ReadOBJECTIDClient();
+    OBJECT_ID oidCreator = ReadOBJECTIDClient();
     CSWCAreaOfEffectObject* pAreaOfEffect;
     CSWCArea* pArea;
     CGameObjectArray* pGameObjectArray;
@@ -8053,7 +8053,7 @@ BOOL CSWCMessage::HandleServerToPlayerAreaOfEffectUpdate_Add()
 // PC 0x006517B0  Xbox 0x00076EC0
 BOOL CSWCMessage::HandleServerToPlayerAreaOfEffectUpdate_Delete()
 {
-    unsigned long oidObject = ReadOBJECTIDClient();
+    OBJECT_ID oidObject = ReadOBJECTIDClient();
     CSWCAreaOfEffectObject* pAreaOfEffect;
 
     if (MessageReadOverflow(1))
@@ -8071,7 +8071,7 @@ BOOL CSWCMessage::HandleServerToPlayerAreaOfEffectUpdate_Delete()
 }
 // PC 0x006517F0  Xbox 0x00076F00
 BOOL CSWCMessage::HandleServerToPlayerAreaOfEffectUpdate_Update(
-    unsigned long oidObject, unsigned long nUpdateMask)
+    OBJECT_ID oidObject, unsigned long nUpdateMask)
 {
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
 
@@ -8081,7 +8081,7 @@ BOOL CSWCMessage::HandleServerToPlayerAreaOfEffectUpdate_Update(
 int CSWCMessage::HandleServerToPlayerGuiContainerObjectMessage(
     unsigned char nMinor)
 {
-    unsigned long oidContainer = ReadOBJECTIDClient();
+    OBJECT_ID oidContainer = ReadOBJECTIDClient();
     int nGuiType = ReadINT(32);
 
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1) != 0))
@@ -8097,7 +8097,7 @@ int CSWCMessage::HandleServerToPlayerGuiContainerObjectMessage(
 }
 // PC 0x00651880  Xbox 0x00076F90
 BOOL CSWCMessage::HandleServerToPlayerGenericObjectUpdate_Update(
-    unsigned long oidObject, unsigned long nUpdateMask)
+    OBJECT_ID oidObject, unsigned long nUpdateMask)
 {
 
     CResRef cPortrait;
@@ -8195,7 +8195,7 @@ BOOL CSWCMessage::HandleServerToPlayerGenericObjectUpdate_Update(
 // PC 0x00651AF0  Xbox 0x00077220
 BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_StripEquippedItems()
 {
-    unsigned long oidObject = ReadOBJECTIDClient();
+    OBJECT_ID oidObject = ReadOBJECTIDClient();
     CSWCCreature* pCreature;
 
     if (MessageReadOverflow(1))
@@ -8214,7 +8214,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_StripEquippedItems()
 // PC 0x00651B30  Xbox 0x00077260
 BOOL CSWCMessage::HandleServerToPlayerItemUpdate_DestroyItem()
 {
-    unsigned long oidItem = ReadOBJECTIDClient();
+    OBJECT_ID oidItem = ReadOBJECTIDClient();
     CSWCItem* pItem;
     CGameObjectArray* pGameObjectArray;
     CGameObject* pGameObject;
@@ -8240,7 +8240,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_DestroyItem()
 // PC 0x00651BA0  Xbox 0x000772E0
 BOOL CSWCMessage::HandleServerToPlayerVoiceChatMessage(unsigned char nMinor)
 {
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     unsigned char nVoiceChat;
     CSWCCreature* pCreature;
 
@@ -8267,7 +8267,7 @@ BOOL CSWCMessage::HandleServerToPlayerVoiceChatMessage(unsigned char nMinor)
 BOOL CSWCMessage::HandleServerToPlayerCheat_DoNasty()
 {
 
-    unsigned long oidCreature = ReadOBJECTIDClient();
+    OBJECT_ID oidCreature = ReadOBJECTIDClient();
     if (MessageReadOverflow(1))
     {
         return FALSE;
@@ -8528,10 +8528,10 @@ int CSWCMessage::HandleServerToPlayerPlayerList(unsigned char nMinor)
     for (; nIndex < (unsigned short)nPlayers; ++nIndex)
     {
         unsigned long nPlayerId = ReadDWORD(32);
-        unsigned long oidControlledObject = ReadOBJECTIDClient();
+        OBJECT_ID oidControlledObject = ReadOBJECTIDClient();
         sPlayerName = ReadCExoString(32);
         BOOL bPrimaryPC = ReadBOOL();
-        unsigned long oidPrimaryPC;
+        OBJECT_ID oidPrimaryPC;
         unsigned short nPortraitId;
         if (bPrimaryPC == TRUE)
         {
@@ -8590,7 +8590,7 @@ int CSWCMessage::HandleServerToPlayerPlayerList(unsigned char nMinor)
 BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
 {
 
-    unsigned long oidCreature = ReadOBJECTIDClient();
+    OBJECT_ID oidCreature = ReadOBJECTIDClient();
     unsigned long nUpdateMask = ReadDWORD(32);
 
     if (MessageReadOverflow(1))
@@ -9113,7 +9113,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
         int i;
         for (i = 0; i < nCount; i++)
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             if (MessageReadOverflow(1))
             {
                 return FALSE;
@@ -9140,7 +9140,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
         }
         for (i = 0; i < nCount; i++)
         {
-            unsigned long oidObject = ReadOBJECTIDClient();
+            OBJECT_ID oidObject = ReadOBJECTIDClient();
             BOOL bSeen = ReadBOOL();
             BOOL bHeard = ReadBOOL();
             BOOL bInvisible = ReadBOOL();
@@ -9364,7 +9364,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_Update()
         EXOLOG("CSWCMessage::HandleServerToPlayerUpdate_Update() write message %d\n", GetWriteMessage(NULL, NULL));
     }
     unsigned char nObjectType = ReadBYTE(8);
-    unsigned long oidObject = ReadOBJECTIDClient();
+    OBJECT_ID oidObject = ReadOBJECTIDClient();
     unsigned long nUpdateMask = ReadDWORD(32);
 
     if (MessageReadOverflow(1))
@@ -9791,7 +9791,7 @@ BOOL CSWCMessage::HandleServerToPlayerGuiQuickbar_SetButton(unsigned char nButto
 // PC 0x00652D00  Xbox 0x00078510
 BOOL CSWCMessage::HandleServerToPlayerMapPinEnabled()
 {
-    unsigned long oidPin;
+    OBJECT_ID oidPin;
     BOOL bEnabled;
     CSWCArea* pArea;
     CSWCMapPin* pMapPin;
@@ -9824,7 +9824,7 @@ BOOL CSWCMessage::HandleServerToPlayerMapPinReferenceNumber()
     vPosition.m_fY = ReadFLOAT(1.0f, 32);
     vPosition.m_fZ = ReadFLOAT(1.0f, 32);
     sText = ReadCExoString(32);
-    unsigned long nReference = ReadDWORD(32);
+    OBJECT_ID nReference = ReadDWORD(32);
     if (MessageReadUnderflow(1))
         return FALSE;
 
@@ -9840,7 +9840,7 @@ BOOL CSWCMessage::HandleServerToPlayerMapPinReferenceNumber()
     return TRUE;
 }
 // PC 0x00652F20  Xbox 0x00078720
-BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Item(unsigned long oidItem)
+BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Item(OBJECT_ID oidItem)
 {
 
     STR_RES strRes;
@@ -9943,7 +9943,7 @@ BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Item(unsigned long oidItem)
     return TRUE;
 }
 // PC 0x00653850  Xbox 0x00079050
-BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Placeable(unsigned long oidObject)
+BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Placeable(OBJECT_ID oidObject)
 {
     CResRef cTemplate;
     CExoString sMessage;
@@ -10032,7 +10032,7 @@ BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Placeable(unsigned long oidObjec
     return TRUE;
 }
 // Dead code: not in the PC executable
-BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Area(unsigned long oidArea)
+BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Area(OBJECT_ID oidArea)
 {
     return TRUE;
 }
@@ -10402,7 +10402,7 @@ BOOL CSWCMessage::HandleServerToPlayerGUICharacterSheet(unsigned char nMinor)
 // PC 0x00654B10  Xbox 0x0007A310
 BOOL CSWCMessage::HandleServerToPlayerItemScript_Add()
 {
-    unsigned long oidItem = ReadOBJECTIDClient();
+    OBJECT_ID oidItem = ReadOBJECTIDClient();
     if (MessageReadOverflow(1))
     {
         return FALSE;
@@ -10463,7 +10463,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemScript_Add()
 // PC 0x0066A410  Xbox 0x0008FEA0
 BOOL CSWCMessage::HandleServerToPlayerDebugInfo(unsigned char nMinor)
 {
-    unsigned long oidObject = ReadOBJECTIDClient();
+    OBJECT_ID oidObject = ReadOBJECTIDClient();
 
     if (MessageReadOverflow(1))
     {
@@ -10539,7 +10539,7 @@ BOOL CSWCMessage::HandleServerToPlayerGameObjectUpdate(unsigned char nMinor)
         return TRUE;
     case GAME_OBJECT_UPDATE_CONTROL_OBJECT:
     {
-        unsigned long oidObject = ReadOBJECTIDClient();
+        OBJECT_ID oidObject = ReadOBJECTIDClient();
         if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         {
             return FALSE;

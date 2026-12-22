@@ -17,7 +17,7 @@ public:
 
     virtual CAurObject* GetModel(unsigned char nSlot);
     virtual BOOL LoadModel(const CResRef& sResRef, unsigned char nType);
-    virtual BOOL Wield(unsigned long nItemId, const CExoString& sAttach, unsigned char nHand, float fScale);
+    virtual BOOL Wield(OBJECT_ID nItemId, const CExoString& sAttach, unsigned char nHand, float fScale);
     virtual void HideWieldedItems(const CResRef& sRight, const CResRef& sLeft);
     virtual void ShowWieldedItems();
     virtual void HideHeadItem()  // PC 0x004015A0
@@ -35,8 +35,8 @@ public:
     virtual int SetAnimationInternal(CAurObject* pObject, unsigned short nAnimation, float fSpeed, int nFlags, float fBlend);
     virtual int SetAnimationOnSubObjectInternal(CAurObject* pObject, unsigned char nSubObject, unsigned short nAnimation, float fSpeed, int nFlags, float fBlend);
 
-    CAurObject* GetItemAurObject(unsigned long nItemId, unsigned char nSlot);
-    BOOL ItemIsValid(unsigned long nItemId);
+    CAurObject* GetItemAurObject(OBJECT_ID nItemId, unsigned char nSlot);
+    BOOL ItemIsValid(OBJECT_ID nItemId);
     void ReAttachWieldedObjects();
 
     CResRef m_resHiddenRight;
@@ -45,8 +45,8 @@ public:
     CExoString m_sLeftAttach;
     CAurObject* m_pHiddenRightModel;
     CAurObject* m_pHiddenLeftModel;
-    unsigned long m_nRightItemId;
-    unsigned long m_nLeftItemId;
+    OBJECT_ID m_nRightItemId;
+    OBJECT_ID m_nLeftItemId;
     BOOL m_bWieldLimited;
     BOOL m_bItemsHidden;
     BOOL m_bHeadItemHidden;

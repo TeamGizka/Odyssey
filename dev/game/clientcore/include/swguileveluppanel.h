@@ -46,7 +46,7 @@ public:
     int m_nFirstState;
     int m_anStateUsed[STATE_COUNT];
     BOOL m_bCanCancel;
-    CSWGuiLevelUpPanel(CSWGuiManager* pManager, unsigned long nCreature);
+    CSWGuiLevelUpPanel(CSWGuiManager* pManager, OBJECT_ID nCreature);
     virtual void HandleInputEvent(int nEvent, int nState);
     virtual void OnPanelAdded();
     void ChangeState(BOOL bBack);

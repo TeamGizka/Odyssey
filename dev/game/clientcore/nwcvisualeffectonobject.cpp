@@ -791,8 +791,8 @@ CSWCVisualEffectOnObject::~CSWCVisualEffectOnObject()
 }
 // PC 0x006A1880  Xbox 0x000CDE50
 BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
-    unsigned short nEffect, int bImpactOnly, unsigned long oidTarget,
-    unsigned long oidSource, unsigned long oidOwner,
+    unsigned short nEffect, int bImpactOnly, OBJECT_ID oidTarget,
+    OBJECT_ID oidSource, OBJECT_ID oidOwner,
     unsigned char nSourceHook, unsigned char nTargetHook, Vector vOffset)
 {
     CExoString sTypeFd;

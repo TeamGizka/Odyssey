@@ -41,7 +41,7 @@ public:
         m_bWaitingForLeader = FALSE;
     }
 
-    unsigned long m_oidCreature;
+    OBJECT_ID m_oidCreature;
     int m_nCharacterIndex;
 
     float m_fFollowDistance;
@@ -69,7 +69,7 @@ public:
     BOOL m_bWaitingForLeader;
 
     Vector m_vLeaderPosition;
-    unsigned long m_oidCombatTarget;
+    OBJECT_ID m_oidCombatTarget;
     unsigned long m_nCombatMessage;
     // PC 0x004EAE80  Xbox 0x0006C2A0
     void Reset()
@@ -158,12 +158,12 @@ public:
 
     CSWParty();
     ~CSWParty();
-    BOOL IsPartyMember(unsigned long oidCreature);
+    BOOL IsPartyMember(OBJECT_ID oidCreature);
     CSWCCreature* RemoveCharacter(int nIndex);
-    int RemoveCharacter(unsigned long oidCreature);
+    int RemoveCharacter(OBJECT_ID oidCreature);
     CSWCCreature* GetCharacter(int nIndex);
     CSWCCreature* GetPlayerCharacter();
-    int GetIndex(unsigned long oidCreature);
+    int GetIndex(OBJECT_ID oidCreature);
     void InvertFormation();
     void SetFormation(int nFormation);
     float GetFollowRange();
@@ -173,7 +173,7 @@ public:
     Vector GetWorldFormationPosition(const Vector& vPosition,
                                      const Vector& vFacing, int nMember);
     void FollowStateChanged();
-    int AddCharacter(unsigned long oidCreature);
+    int AddCharacter(OBJECT_ID oidCreature);
     BOOL TestAndResetPath();
     void Update(float fTime);
     void Reset(const Vector& vPosition, float fFacing, BOOL bFlag);

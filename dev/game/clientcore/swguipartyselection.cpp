@@ -272,7 +272,7 @@ void CSWGuiPartySelection::OnPanelAdded()
 #endif
         if (pPartyTable->GetIsNPCAvailable(nNPC))
         {
-            unsigned long oidNPC = pPartyTable->GetNPCObject(nNPC, 0, 1);
+            OBJECT_ID oidNPC = pPartyTable->GetNPCObject(nNPC, 0, 1);
             CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidNPC);
             if (pCreature != 0)
             {
@@ -291,7 +291,7 @@ void CSWGuiPartySelection::OnPanelAdded()
             m_aPartyMembers[nNPC].m_bSelectable = 1;
             if (pPartyTable->GetIsMember(nNPC))
             {
-                unsigned long oidClient = pClient->ServerToClientObjectId(oidNPC);
+                OBJECT_ID oidClient = pClient->ServerToClientObjectId(oidNPC);
                 m_aPartyMembers[nNPC].m_nPartyIndex = pParty->GetIndex(oidClient);
             }
             else
@@ -430,7 +430,7 @@ void CSWGuiPartySelection::AcceptParty()
             }
             Vector vSpawnOrientation;
             Vector vSpawnPosition;
-            unsigned long oidCreature = pPartyTable->SpawnNPC(
+            OBJECT_ID oidCreature = pPartyTable->SpawnNPC(
                 nNPC, 1, vSpawnPosition, vSpawnOrientation, 1);
             pServer->ComputeSafeLocation(vPosition, 5.0f, oidCreature, 1, &vPosition);
             CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidCreature);

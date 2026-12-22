@@ -60,76 +60,76 @@ BOOL CServerExoApp::LoadPrimaryPlayer(CSWSPlayer* pPlayer)
     return m_pcExoAppInternal->LoadPrimaryPlayer(pPlayer);
 }
 // PC 0x004AE750  Xbox 0x0015E590
-CGameObject* CServerExoApp::GetGameObject(unsigned long oidObject)
+CGameObject* CServerExoApp::GetGameObject(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetGameObject(oidObject);
 }
 // PC 0x004AE760  Xbox 0x0015E5A0
-CSWSItem* CServerExoApp::GetItemByGameObjectID(unsigned long oidObject)
+CSWSItem* CServerExoApp::GetItemByGameObjectID(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetItemByGameObjectID(oidObject);
 }
 // PC 0x004AE770  Xbox 0x0015E5B0
-CSWSCreature* CServerExoApp::GetCreatureByGameObjectID(unsigned long oidObject)
+CSWSCreature* CServerExoApp::GetCreatureByGameObjectID(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetCreatureByGameObjectID(oidObject);
 }
 // Dead code: not in the PC executable
-CSWSModule* CServerExoApp::GetModuleByGameObjectID(unsigned long oidObject)
+CSWSModule* CServerExoApp::GetModuleByGameObjectID(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetModuleByGameObjectID(oidObject);
 }
 // PC 0x004AE780  Xbox 0x0015E5C0
-CSWSArea* CServerExoApp::GetAreaByGameObjectID(unsigned long oidObject)
+CSWSArea* CServerExoApp::GetAreaByGameObjectID(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetAreaByGameObjectID(oidObject);
 }
 // PC 0x004AE790  Xbox 0x0015E5D0
-CSWSTrigger* CServerExoApp::GetTriggerByGameObjectID(unsigned long oidObject)
+CSWSTrigger* CServerExoApp::GetTriggerByGameObjectID(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetTriggerByGameObjectID(oidObject);
 }
 // PC 0x004AE7A0  Xbox 0x0015E5E0
 CSWSPlaceable* CServerExoApp::GetPlaceableByGameObjectID(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetPlaceableByGameObjectID(oidObject);
 }
 // PC 0x004AE7B0  Xbox 0x0015E5F0
-CSWSStore* CServerExoApp::GetStoreByGameObjectID(unsigned long oidObject)
+CSWSStore* CServerExoApp::GetStoreByGameObjectID(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetStoreByGameObjectID(oidObject);
 }
 // PC 0x004AE7C0  Xbox 0x0015E600
-CSWSDoor* CServerExoApp::GetDoorByGameObjectID(unsigned long oidObject)
+CSWSDoor* CServerExoApp::GetDoorByGameObjectID(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetDoorByGameObjectID(oidObject);
 }
 // PC 0x004AE7D0  Xbox 0x0015E610
 CSWSAreaOfEffectObject* CServerExoApp::GetAreaOfEffectByGameObjectID(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetAreaOfEffectByGameObjectID(oidObject);
 }
 // PC 0x004AE7E0  Xbox 0x0015E620
-CSWSWaypoint* CServerExoApp::GetWaypointByGameObjectID(unsigned long oidObject)
+CSWSWaypoint* CServerExoApp::GetWaypointByGameObjectID(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetWaypointByGameObjectID(oidObject);
 }
 // PC 0x004AE7F0  Xbox 0x0015E630
 CSWSEncounter* CServerExoApp::GetEncounterByGameObjectID(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetEncounterByGameObjectID(oidObject);
 }
 // PC 0x004AE800  Xbox 0x0015E640
 CSWSSoundObject* CServerExoApp::GetSoundObjectByGameObjectID(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetSoundObjectByGameObjectID(oidObject);
 }
 // Dead code: not in the PC executable
-unsigned long CServerExoApp::GetPlayerIDByGameObjectID(unsigned long oidObject)
+unsigned long CServerExoApp::GetPlayerIDByGameObjectID(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetPlayerIDByGameObjectID(oidObject);
 }
@@ -144,7 +144,7 @@ int CServerExoApp::GetModuleLanguage()
     return m_pcExoAppInternal->GetModuleLanguage();
 }
 // PC 0x004AE830  Xbox 0x0015E670
-CWorldTimer* CServerExoApp::GetActiveTimer(unsigned long nTimer)
+CWorldTimer* CServerExoApp::GetActiveTimer(OBJECT_ID nTimer)
 {
     return m_pcExoAppInternal->GetActiveTimer(nTimer);
 }
@@ -243,7 +243,7 @@ void CServerExoApp::StopServices()
     m_pcExoAppInternal->StopServices();
 }
 // PC 0x004AE910  Xbox 0x0015E770
-CSWSPlayer* CServerExoApp::GetClientObjectByObjectId(unsigned long oidObject)
+CSWSPlayer* CServerExoApp::GetClientObjectByObjectId(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetClientObjectByObjectId(oidObject);
 }
@@ -264,12 +264,12 @@ void CServerExoApp::MovePlayerToArea(void* pData)
     m_pcExoAppInternal->MovePlayerToArea(pData);
 }
 // Dead code: not in the PC executable
-BOOL CServerExoApp::GetIsControlledByPlayer(unsigned long oidObject)
+BOOL CServerExoApp::GetIsControlledByPlayer(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetClientObjectByObjectId(oidObject) != NULL;
 }
 // PC 0x004AE950  Xbox 0x0015E7B0
-BOOL CServerExoApp::GetFactionOfObject(unsigned long oidObject, int* pnFaction)
+BOOL CServerExoApp::GetFactionOfObject(OBJECT_ID oidObject, int* pnFaction)
 {
     return m_pcExoAppInternal->GetFactionOfObject(oidObject, pnFaction);
 }
@@ -279,7 +279,7 @@ void CServerExoApp::TogglePauseState(unsigned char nPauseType)
     m_pcExoAppInternal->TogglePauseState(nPauseType);
 }
 // PC 0x004AE970  Xbox 0x0015E7D0
-void CServerExoApp::SkipPastDialog(unsigned long oidObject)
+void CServerExoApp::SkipPastDialog(OBJECT_ID oidObject)
 {
     m_pcExoAppInternal->SkipPastDialog(oidObject);
 }
@@ -299,24 +299,24 @@ void CServerExoApp::SetPauseState(unsigned char nPauseType, BOOL bPause)
     m_pcExoAppInternal->SetPauseState(nPauseType, bPause);
 }
 // PC 0x004AE9B0  Xbox 0x0015E810
-void CServerExoApp::AddToExclusionList(unsigned long oidObject,
+void CServerExoApp::AddToExclusionList(OBJECT_ID oidObject,
                                       unsigned char nType)
 {
     m_pcExoAppInternal->AddToExclusionList(oidObject, nType);
 }
 // PC 0x004AE9C0  Xbox 0x0015E820
-void CServerExoApp::RemoveFromExclusionList(unsigned long oidObject,
+void CServerExoApp::RemoveFromExclusionList(OBJECT_ID oidObject,
                                            unsigned char nType)
 {
     m_pcExoAppInternal->RemoveFromExclusionList(oidObject, nType);
 }
 // PC 0x004AE9D0  Xbox 0x0015E830
-CExoLinkedList<unsigned long>* CServerExoApp::GetActiveExclusionList()
+CExoLinkedList<OBJECT_ID>* CServerExoApp::GetActiveExclusionList()
 {
     return m_pcExoAppInternal->GetActiveExclusionList();
 }
 // Dead code: not in the PC executable
-BOOL CServerExoApp::IsOnActiveExclusionList(unsigned long oidObject)
+BOOL CServerExoApp::IsOnActiveExclusionList(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->IsOnActiveExclusionList(oidObject);
 }
@@ -336,22 +336,22 @@ void CServerExoApp::AddCharListRequest(unsigned long nPlayerId)
     m_pcExoAppInternal->AddCharListRequest(nPlayerId);
 }
 // Dead code: not in the PC executable
-BOOL CServerExoApp::IsOnExclusionList(unsigned long oidObject)
+BOOL CServerExoApp::IsOnExclusionList(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->IsOnExclusionList(oidObject);
 }
 // PC 0x004AEA10  Xbox 0x0015E870
-unsigned long CServerExoApp::GetFirstPCObject()
+OBJECT_ID CServerExoApp::GetFirstPCObject()
 {
     return m_pcExoAppInternal->GetFirstPCObject();
 }
 // PC 0x004AEA20  Xbox 0x0015E880
-unsigned long CServerExoApp::GetNextPCObject()
+OBJECT_ID CServerExoApp::GetNextPCObject()
 {
     return m_pcExoAppInternal->GetNextPCObject();
 }
 // PC 0x004AEA30  Xbox 0x0015E890
-unsigned long CServerExoApp::ClientToServerObjectId(unsigned long oidClient)
+OBJECT_ID CServerExoApp::ClientToServerObjectId(OBJECT_ID oidClient)
 {
     return m_pcExoAppInternal->ClientToServerObjectId(oidClient);
 }
@@ -376,24 +376,24 @@ float CServerExoApp::ComputeHeight(const CResRef& cAreaResRef,
     return 0.0f;
 }
 // PC 0x004AEAA0  Xbox 0x0015E910
-void CServerExoApp::UpDatePlayerPosition(unsigned long oidObject,
+void CServerExoApp::UpDatePlayerPosition(OBJECT_ID oidObject,
                                          const Vector& vPosition,
                                          const Vector& vOrientation)
 {
-    unsigned long oidServer =
+    OBJECT_ID oidServer =
         m_pcExoAppInternal->ClientToServerObjectId(oidObject);
     m_pcExoAppInternal->UpDatePlayerPosition(oidServer, vPosition,
                                              vOrientation);
 }
 // PC 0x004AEAD0  Xbox 0x0015E940
-void CServerExoApp::UpdateSubareasOnMoveTo(unsigned long oidObject,
+void CServerExoApp::UpdateSubareasOnMoveTo(OBJECT_ID oidObject,
                                            const Vector& vFrom,
                                            const Vector& vTo)
 {
     m_pcExoAppInternal->UpdateSubareasOnMoveTo(oidObject, vFrom, vTo);
 }
 // PC 0x004AEAE0  Xbox 0x0015E950
-int CServerExoApp::IsActionsPending(unsigned long oidObject)
+int CServerExoApp::IsActionsPending(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->IsActionsPending(oidObject);
 }
@@ -414,20 +414,20 @@ int CServerExoApp::GetRoomIndex(const CResRef& cAreaResRef,
     return nRoomIndex;
 }
 // PC 0x004AEB40  Xbox 0x0015E9B0
-int CServerExoApp::CreatureAcquireItem(unsigned long oidObject,
+int CServerExoApp::CreatureAcquireItem(OBJECT_ID oidObject,
                                        const CResRef& cResRef)
 {
     return m_pcExoAppInternal->CreatureAcquireItem(oidObject, cResRef);
 }
 #ifndef _XBOX
-int CServerExoApp::TestSafeLocation(unsigned long oidObject,  // PC 0x004AEB50
+int CServerExoApp::TestSafeLocation(OBJECT_ID oidObject,  // PC 0x004AEB50
                                     const Vector& vPosition)
 {
     return m_pcExoAppInternal->TestSafeLocation(oidObject, vPosition);
 }
 // PC 0x004AEB60
 BOOL CServerExoApp::ComputeSafeLocation(const Vector& vPosition, float fRadius,
-                                        unsigned long oidObject, int nFlags,
+                                        OBJECT_ID oidObject, int nFlags,
                                         Vector* pvSafe)
 {
     return m_pcExoAppInternal->ComputeSafeLocation(vPosition, fRadius,
@@ -649,9 +649,9 @@ CConnectionLib* CServerExoApp::GetConnectionLib()
     return m_pcExoAppInternal->m_pConnectionLib;
 }
 // PC 0x004AEE40  Xbox 0x0015ED10
-int CServerExoApp::IsInjured(unsigned long oidObject)
+int CServerExoApp::IsInjured(OBJECT_ID oidObject)
 {
-    unsigned long oidServer =
+    OBJECT_ID oidServer =
         m_pcExoAppInternal->ClientToServerObjectId(oidObject);
     return m_pcExoAppInternal->IsInjured(oidServer);
 }
@@ -661,8 +661,8 @@ CSWGlobalVariableTable* CServerExoApp::GetGlobalVariableTable()
     return &m_pcExoAppInternal->m_globalVariableTable;
 }
 // Dead code: not in the PC executable
-void CServerExoApp::SetCreatureFollowing(unsigned long oidCreature,
-                                         unsigned long oidTarget, BOOL bRun,
+void CServerExoApp::SetCreatureFollowing(OBJECT_ID oidCreature,
+                                         OBJECT_ID oidTarget, BOOL bRun,
                                          const Vector& vDestination)
 {
     CSWSCreature* pCreature =
@@ -693,7 +693,7 @@ CSWPartyTable* CServerExoApp::GetPartyTable()
     return &m_pcExoAppInternal->m_partyTable;
 }
 // PC 0x004AEE80  Xbox 0x0015ED50
-int CServerExoApp::TestDirectLine(unsigned long oidObject,
+int CServerExoApp::TestDirectLine(OBJECT_ID oidObject,
                                   const CResRef& cAreaResRef,
                                   const Vector& vStart, const Vector& vEnd,
                                   const float& fDistance, float fWidth,
@@ -705,7 +705,7 @@ int CServerExoApp::TestDirectLine(unsigned long oidObject,
         pArea = m_pcExoAppInternal->GetModule()->GetArea();
     }
 
-    unsigned long oidServer =
+    OBJECT_ID oidServer =
         m_pcExoAppInternal->ClientToServerObjectId(oidObject);
     CSWSCreature* pCreature =
         m_pcExoAppInternal->GetCreatureByGameObjectID(oidServer);
@@ -720,9 +720,9 @@ int CServerExoApp::TestDirectLine(unsigned long oidObject,
 }
 // PC 0x004AEF10  Xbox 0x0015EDE0
 CPathfindInformation* CServerExoApp::GetCreaturePathfindInformation(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
-    unsigned long oidServer =
+    OBJECT_ID oidServer =
         m_pcExoAppInternal->ClientToServerObjectId(oidObject);
     CSWSCreature* pCreature =
         m_pcExoAppInternal->GetCreatureByGameObjectID(oidServer);
@@ -734,7 +734,7 @@ CPathfindInformation* CServerExoApp::GetCreaturePathfindInformation(
     return NULL;
 }
 // PC 0x004AEF40  Xbox 0x0015EE10
-void CServerExoApp::ClearAllActions(unsigned long oidObject)
+void CServerExoApp::ClearAllActions(OBJECT_ID oidObject)
 {
     CSWSCreature* pCreature =
         m_pcExoAppInternal->GetCreatureByGameObjectID(oidObject);
@@ -742,15 +742,15 @@ void CServerExoApp::ClearAllActions(unsigned long oidObject)
     {
         pCreature->ClearAllActions(1);
         pCreature->m_pcCombatRound->RemoveAllActions();
-        pCreature->m_pcCombatRound->m_oidRoundTarget = 2130706432;
-        pCreature->m_oidAttemptedAttackTarget = 2130706432;
-        pCreature->m_oidAttackTarget = 2130706432;
-        pCreature->m_oidAttemptedSpellTarget = 2130706432;
-        pCreature->m_oidSpellTarget = 2130706432;
+        pCreature->m_pcCombatRound->m_oidRoundTarget = OBJECT_INVALID;
+        pCreature->m_oidAttemptedAttackTarget = OBJECT_INVALID;
+        pCreature->m_oidAttackTarget = OBJECT_INVALID;
+        pCreature->m_oidAttemptedSpellTarget = OBJECT_INVALID;
+        pCreature->m_oidSpellTarget = OBJECT_INVALID;
     }
 }
 // PC 0x004AEFA0  Xbox 0x0015EE70
-void CServerExoApp::ClearAllQueuedCombatActions(unsigned long oidObject)
+void CServerExoApp::ClearAllQueuedCombatActions(OBJECT_ID oidObject)
 {
     CSWSCreature* pCreature =
         m_pcExoAppInternal->GetCreatureByGameObjectID(oidObject);
@@ -869,13 +869,13 @@ CExoString CServerExoApp::GetLastConversation()
     return m_pcExoAppInternal->GetLastConversation();
 }
 // Xbox 0x0015E9C0
-int CServerExoApp::TestSafeLocation(unsigned long oidObject, Vector vPosition)
+int CServerExoApp::TestSafeLocation(OBJECT_ID oidObject, Vector vPosition)
 {
     return m_pcExoAppInternal->TestSafeLocation(oidObject, vPosition);
 }
 // Xbox 0x0015E9F0
 BOOL CServerExoApp::ComputeSafeLocation(Vector vPosition, float fRadius,
-                                        unsigned long oidObject, int nFlags,
+                                        OBJECT_ID oidObject, int nFlags,
                                         Vector* pvSafe)
 {
     return m_pcExoAppInternal->ComputeSafeLocation(vPosition, fRadius,
@@ -887,7 +887,7 @@ Vector CServerExoApp::GetNormalOfPoint(Vector vPosition)
     return m_pcExoAppInternal->GetNormalOfPoint(vPosition);
 }
 // Xbox 0x0015E8A0
-int CServerExoApp::DebugValidatePath(unsigned long oidCreature, BOOL bTempWayPoints)
+int CServerExoApp::DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints)
 {
     return m_pcExoAppInternal->DebugValidatePath(oidCreature, bTempWayPoints);
 }

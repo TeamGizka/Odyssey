@@ -391,7 +391,7 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
                         ->GetIsNPCAvailable(nNPC) != 0)
                 {
                     CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
-                    unsigned long oidNPC =
+                    OBJECT_ID oidNPC =
                         g_pAppManager->m_pServerExoApp->GetPartyTable()
                             ->GetNPCObject(nNPC, 0, 1);
                     CSWCCreature* pCreature =
@@ -488,7 +488,7 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
                             ->GetIsNPCAvailable(nLow) != 0)
                     {
                         CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
-                        unsigned long oidNPC =
+                        OBJECT_ID oidNPC =
                             g_pAppManager->m_pServerExoApp->GetPartyTable()
                                 ->GetNPCObject(nLow, 0, 1);
                         CSWCCreature* pCreature =
@@ -606,7 +606,7 @@ void CSWGuiInGameAbilities::OnSwitchLeft(CSWGuiControl* pControl)  // PC 0x006AC
                             ->GetIsNPCAvailable(nNPC) != 0)
                     {
                         CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
-                        unsigned long oidNPC =
+                        OBJECT_ID oidNPC =
                             g_pAppManager->m_pServerExoApp->GetPartyTable()
                                 ->GetNPCObject(nNPC, 0, 1);
                         CSWCCreature* pCreature =
@@ -645,7 +645,7 @@ void CSWGuiInGameAbilities::OnSwitchLeft(CSWGuiControl* pControl)  // PC 0x006AC
                             {
                                 CClientExoApp* pClient =
                                     g_pAppManager->m_pClientExoApp;
-                                unsigned long oidNPC =
+                                OBJECT_ID oidNPC =
                                     g_pAppManager->m_pServerExoApp
                                         ->GetPartyTable()
                                         ->GetNPCObject(nHigh, 0, 1);
@@ -721,7 +721,7 @@ void CSWGuiInGameAbilities::OnSwitchRight(CSWGuiControl* pControl)  // PC 0x006A
                             ->GetIsNPCAvailable(nNPC) != 0)
                     {
                         CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
-                        unsigned long oidNPC =
+                        OBJECT_ID oidNPC =
                             g_pAppManager->m_pServerExoApp->GetPartyTable()
                                 ->GetNPCObject(nNPC, 0, 1);
                         CSWCCreature* pCreature =
@@ -777,7 +777,7 @@ void CSWGuiInGameAbilities::OnSwitchRight(CSWGuiControl* pControl)  // PC 0x006A
                             {
                                 CClientExoApp* pClient =
                                     g_pAppManager->m_pClientExoApp;
-                                unsigned long oidNPC =
+                                OBJECT_ID oidNPC =
                                     g_pAppManager->m_pServerExoApp
                                         ->GetPartyTable()
                                         ->GetNPCObject(nLow, 0, 1);
@@ -1316,7 +1316,7 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
                             ->GetIsNPCAvailable(nNPC))
                     {
                         CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
-                        unsigned long oidNPC =
+                        OBJECT_ID oidNPC =
                             g_pAppManager->m_pServerExoApp->GetPartyTable()
                                 ->GetNPCObject(nNPC, 0, 1);
                         CSWCCreature* pCreature = pClient->GetCreatureByGameObjectID(
@@ -1494,7 +1494,7 @@ void CSWGuiInGameAbilities::OnChangeCharacter(CSWGuiControl* pControl)  // PC 0x
             else
             {
                 CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
-                unsigned long oidNPC =
+                OBJECT_ID oidNPC =
                     g_pAppManager->m_pServerExoApp->GetPartyTable()
                         ->GetNPCObject(nCharacter, 0, 1);
                 pCreature = pClient->GetCreatureByGameObjectID(

@@ -30,7 +30,7 @@ public:
 
     enum { STRREF_CONTAINER_INVENTORY = 393, STRREF_CONTAINER_EMPTY = 394 };
 
-    unsigned long m_oidContainer;
+    OBJECT_ID m_oidContainer;
     unsigned char m_nContainerType;
     char gap_69[3];
     unsigned long m_nGiveModeFlags;
@@ -58,7 +58,7 @@ public:
 #else
     void SetupGiveMode(BOOL);
 #endif
-    void SetContainer(unsigned long, int);
+    void SetContainer(OBJECT_ID, int);
 #ifndef _XBOX
     virtual void Update(float);
 #endif
@@ -130,19 +130,19 @@ public:
 
     int m_nSelectedSlot;
 
-    unsigned long m_aoidEquippedItems[NUM_EQUIPMENT_SLOTS];
+    OBJECT_ID m_aoidEquippedItems[NUM_EQUIPMENT_SLOTS];
     CSWGuiControl* m_pDescribedControl;
     int m_nPendingSlot;
-    unsigned long m_oidPendingItem;
-    unsigned long m_oidDescribed;
+    OBJECT_ID m_oidPendingItem;
+    OBJECT_ID m_oidDescribed;
     CSWSItem* m_pDescribedCopy;
-    unsigned long m_oidCompared;
+    OBJECT_ID m_oidCompared;
     CSWSItem* m_pComparedCopy;
     CExoString GetIcon(int);
     void SetDescription(CExoString const&);
-    BOOL EquipItem(unsigned long, int, int);
+    BOOL EquipItem(OBJECT_ID, int, int);
     BOOL EquipItem(CSWSItem*, int, BOOL);
-    void UnequipItem(unsigned long, int);
+    void UnequipItem(OBJECT_ID, int);
     void ShowCantEquipMessage(BOOL bShow, unsigned long nStrRef);
 
     enum { CHARACTER_UNSET = -2, CHARACTER_PLAYER = -1 };
@@ -150,8 +150,8 @@ public:
     void UpdatePortraits(BOOL bShow);
     void OnSwitchRight(CSWGuiControl*);
     void OnSwitchLeft(CSWGuiControl*);
-    CSWSItem* CopyItem(unsigned long);
-    int ItemExists(unsigned long);
+    CSWSItem* CopyItem(OBJECT_ID);
+    int ItemExists(OBJECT_ID);
     int MapGlobalSlotToGuiSlot(int nSlot);
 
     int GetSlotItemIdIndex(int nSlot);
@@ -204,7 +204,7 @@ public:
         CANNOT_USE = 2,
         CANNOT_USE_WITH_OTHER_HAND = 3
     };
-    unsigned long m_oidItem;
+    OBJECT_ID m_oidItem;
     CSWGuiBorder m_cIconBorder;
     CSWGuiBorder m_cIconHilite;
     CSWGuiBorder m_cCountBorder;
@@ -232,12 +232,12 @@ public:
                             BOOL);
     int GetNumItems();
 
-    unsigned long GetItem() { return m_oidItem; }
+    OBJECT_ID GetItem() { return m_oidItem; }
     bool IsEquipped() { return m_bEquipped != 0; }
     unsigned char GetCanUse() { return m_nCanUse; }
     void SetCanUse(unsigned char);
     enum { STRREF_EQUIPPED = 32346 };
-    void SetItem(unsigned long, int, int);
+    void SetItem(OBJECT_ID, int, int);
     CSWGuiInGameItemEntry();
 #ifdef _XBOX
     void RefreshItem();
@@ -258,14 +258,14 @@ public:
     {
     }
 
-    unsigned long m_oidItem;
+    OBJECT_ID m_oidItem;
     CSWGuiBorder m_cIconBorder;
     CSWGuiBorder m_cIconHilite;
     CSWGuiBorder m_cCountBorder;
     CSWGuiText m_cCountText;
     virtual void Initialize(CSWGuiText&, CSWGuiBorder&, CSWGuiBorder&, int);
     CSWGuiStoreItemEntry();
-    void SetItem(unsigned long, int);
+    void SetItem(OBJECT_ID, int);
 };
 
 #ifdef _XBOX
@@ -295,7 +295,7 @@ public:
 
     struct ItemListEntry
     {
-        unsigned long m_oidItem;
+        OBJECT_ID m_oidItem;
         unsigned char m_nCanUse;
         unsigned long m_bEquipped : 1;
     };
@@ -340,7 +340,7 @@ public:
 
     short m_nTopItem;
     short m_nSelectedItem;
-    unsigned long m_aoidEquippedItems[NUM_EQUIPMENT_SLOTS];
+    OBJECT_ID m_aoidEquippedItems[NUM_EQUIPMENT_SLOTS];
     CSWGuiControl* m_pDescribedControl;
     CSWGuiInGameEquip(CSWGuiManager*);
     ~CSWGuiInGameEquip();

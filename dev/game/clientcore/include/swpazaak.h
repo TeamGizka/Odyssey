@@ -72,7 +72,7 @@ public:
     CPazaakCard DrawCard();
     int DrawPlayerCard();
 
-    unsigned long GetOpponent()
+    OBJECT_ID GetOpponent()
     {
         return m_oidOpponent;
     }
@@ -99,7 +99,7 @@ public:
     int PlayOpponentTurn();
 
     int m_nWager;
-    unsigned long m_oidOpponent;
+    OBJECT_ID m_oidOpponent;
     CPazaakPlayer m_cPlayer;
     CPazaakPlayer m_cOpponent;
     CPazaakCard m_aDeck[40];

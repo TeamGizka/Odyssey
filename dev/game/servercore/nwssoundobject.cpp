@@ -13,7 +13,7 @@
 #define NWSSOUNDOBJECT_DEBUG 0
 
 // PC 0x005C8F30  Xbox 0x002477B0
-CSWSSoundObject::CSWSSoundObject(unsigned long oidObject)
+CSWSSoundObject::CSWSSoundObject(OBJECT_ID oidObject)
     : CSWSObject(CGameObject::OBJECT_TYPE_SOUND, oidObject, 0), m_lstSounds(0)
 {
     if (NWSSOUNDOBJECT_DEBUG)
@@ -165,7 +165,7 @@ void CSWSSoundObject::AIUpdate()
 }
 // PC 0x005C8650  Xbox 0x00246EF0
 void CSWSSoundObject::EventHandler(unsigned long nEventId,
-                                   unsigned long oidCaller, void* pEventData,
+                                   OBJECT_ID oidCaller, void* pEventData,
                                    unsigned long nCalendarDay,
                                    unsigned long nTimeOfDay)
 {
@@ -485,8 +485,8 @@ void CSWSSoundObject::RemoveFromArea()
 // Dead code: not in the PC executable
 CSWCSoundObject* CSWSSoundObject::GetClientSoundObject()
 {
-    unsigned long oidSelf = m_nId;
+    OBJECT_ID oidSelf = m_nId;
     CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
-    unsigned long oidClient = pApp->ServerToClientObjectId(oidSelf);
+    OBJECT_ID oidClient = pApp->ServerToClientObjectId(oidSelf);
     return g_pAppManager->m_pClientExoApp->GetSoundObjectByGameObjectID(oidClient);
 }

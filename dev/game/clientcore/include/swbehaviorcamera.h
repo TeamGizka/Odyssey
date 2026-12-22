@@ -187,7 +187,7 @@ public:
     float m_fPitch;
     char m_fYaw[4];
     Vector m_vLookAtOffset;
-    unsigned long m_oidLookAt;
+    OBJECT_ID m_oidLookAt;
 
     BOOL m_bKeepFramingOnViewAngle;
     float m_fPreviousDistance;

@@ -241,13 +241,13 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    unsigned long oidTarget = (unsigned long)pNode->m_pParameter[0];
+    OBJECT_ID oidTarget = (OBJECT_ID)pNode->m_pParameter[0];
     CExoString sDialog;
     sDialog = *(CExoString*)pNode->m_pParameter[1];
     BOOL bPrivateConversation = (int)pNode->m_pParameter[2];
     int nDialogType = (int)pNode->m_pParameter[3];
     BOOL bIgnoreStartRange = (int)pNode->m_pParameter[4];
-    unsigned long oidOriginalLeader = (unsigned long)pNode->m_pParameter[5];
+    OBJECT_ID oidOriginalLeader = (OBJECT_ID)pNode->m_pParameter[5];
 
     int nCharacters = g_pAppManager->GetClientExoApp()->GetSWParty()->m_nCharacters;
     if (nCharacters > 0)
@@ -291,7 +291,7 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
         CSWSCreature* pPlayerCreature = g_pAppManager->GetServerExoApp()->GetPlayerCreature();
         if (pPlayerCreature == NULL)
             return ACTION_IN_PROGRESS;
-        unsigned long oidPlayer = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(
+        OBJECT_ID oidPlayer = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(
             pPlayerCreature->GetId());
         CSWCObject* pClientPlayer = g_pAppManager->GetClientExoApp()->GetGameObject(oidPlayer);
         if (pClientPlayer == NULL || pClientPlayer->AsSWCObject() == NULL)
@@ -326,7 +326,7 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
                     if (vDelta * vDelta > CSWSArea::MAX_OBJECT_START_CONVERSATION_DISTANCE *
                         CSWSArea::MAX_OBJECT_START_CONVERSATION_DISTANCE)
                     {
-                        unsigned long oidArea = pGameObject->AsSWSObject()->m_oidArea;
+                        OBJECT_ID oidArea = pGameObject->AsSWSObject()->m_oidArea;
                         Vector vPosition;
                         float fRange;
                         AsSWSCreature()->GetUseRange(oidTarget, vPosition, fRange, 0);
@@ -351,7 +351,7 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
                     nDialogType = 0;
                     if (!AsSWSCreature()->GetIsInUseRange(oidTarget, 1.0f, 0))
                     {
-                        unsigned long oidArea = pGameObject->AsSWSObject()->m_oidArea;
+                        OBJECT_ID oidArea = pGameObject->AsSWSObject()->m_oidArea;
                         Vector vPosition;
                         float fRange;
                         AsSWSCreature()->GetUseRange(oidTarget, vPosition, fRange, 0);
@@ -374,7 +374,7 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
         }
 
         pTarget->AsSWSCreature();
-        unsigned long oidPlayerCreature = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
+        OBJECT_ID oidPlayerCreature = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
         CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayerCreature);
         if (pPlayer != NULL && GetClientObject() != NULL &&
             GetClientObject()->AsSWCCreature() != NULL &&
@@ -402,7 +402,7 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
                         return ACTION_FAILED;
                     }
                     CSWCCreature* pLeader = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
-                    unsigned long oidServerLeader = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(pLeader->GetId());
+                    OBJECT_ID oidServerLeader = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(pLeader->GetId());
                     CSWSCreature* pServerLeader = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidServerLeader);
                     Vector vLeaderPosition = pServerLeader->m_vPosition;
                     pLeader->ClearAllActions();
@@ -413,7 +413,7 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
                             g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(nMember);
                         if (pMember != NULL)
                         {
-                            unsigned long oidServerMember = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(pMember->GetId());
+                            OBJECT_ID oidServerMember = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(pMember->GetId());
                             CGameObject* pServerMember = g_pAppManager->GetServerExoApp()->GetGameObject(oidServerMember);
                             if (pServerMember != NULL && pServerMember->AsSWSCreature() != NULL)
                             {
@@ -487,16 +487,16 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
                     GetClientObject()->AsSWCCreature()->SetPosition(vLeaderPosition);
                     GetClientObject()->AsSWCCreature()->SetOrientation(vOrientation);
                 }
-                unsigned long oidServerLeader = pOriginalLeader->AsSWSCreature()->GetId();
-                unsigned long oidClientLeader = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidServerLeader);
+                OBJECT_ID oidServerLeader = pOriginalLeader->AsSWSCreature()->GetId();
+                OBJECT_ID oidClientLeader = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidServerLeader);
                 g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(oidClientLeader);
                 if (pOriginalLeader->AsSWSCreature() != NULL &&
                     pOriginalLeader->AsSWSCreature()->GetClientCreature() != NULL)
                     pOriginalLeader->AsSWSCreature()->GetClientCreature()->SetPosition(vPosition);
-                unsigned long oidPlayerCreature = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
+                OBJECT_ID oidPlayerCreature = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
                 g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayerCreature);
                 g_pAppManager->GetClientExoApp()->ChangeCharacter(CSWParty::LEADER_PLAYER, 0);
-                unsigned long oidPostDialogLeader = oidOriginalLeader;
+                OBJECT_ID oidPostDialogLeader = oidOriginalLeader;
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->m_oidPostDialogCharacterSwitch = oidPostDialogLeader;
                 g_pExoInput->SetActive(1);
             }
@@ -673,8 +673,8 @@ unsigned long CSWSObject::AIActionGiveItem(CSWSObjectActionNode* pNode)
     if (pNode->m_nNumParams < 2)
         return ACTION_FAILED;
 
-    unsigned long oidItem = (unsigned long)pNode->m_pParameter[0];
-    unsigned long oidTarget = (unsigned long)pNode->m_pParameter[1];
+    OBJECT_ID oidItem = (OBJECT_ID)pNode->m_pParameter[0];
+    OBJECT_ID oidTarget = (OBJECT_ID)pNode->m_pParameter[1];
     int nQuantity = (int)pNode->m_pParameter[2];
     BOOL bAddToQueue = (int)pNode->m_pParameter[3];
     CGameObject* pTarget = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
@@ -707,7 +707,7 @@ unsigned long CSWSObject::AIActionGiveItem(CSWSObjectActionNode* pNode)
             ACTION_PARAM_FLOAT, &fRange, ACTION_PARAM_FLOAT, &fRange,
             ACTION_PARAM_INTEGER, &bCheckRange,
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        unsigned long oidArea = m_oidArea;
+        OBJECT_ID oidArea = m_oidArea;
         Vector vOrientation;
         AsSWSCreature()->AddMoveToPointActionToFront(
             pNode->m_nGroupActionId, vPosition, oidArea, oidTarget,
@@ -742,7 +742,7 @@ unsigned long CSWSObject::AIActionGiveItem(CSWSObjectActionNode* pNode)
 
     if (pTarget->m_nObjectType == SW_OBJECT_TYPE_CREATURE)
     {
-        unsigned long oidPossessor = pItem->m_oidPossessor;
+        OBJECT_ID oidPossessor = pItem->m_oidPossessor;
         pTarget->AsSWSCreature()->AcquireItem(&pItem, oidPossessor,
                                              OBJECT_INVALID, bDisplayFeedback);
         if (bAddToQueue && pTarget->AsSWSCreature()->m_bInParty)
@@ -754,7 +754,7 @@ unsigned long CSWSObject::AIActionGiveItem(CSWSObjectActionNode* pNode)
     }
     else if (pTarget->m_nObjectType == SW_OBJECT_TYPE_PLACEABLE)
     {
-        unsigned long oidPossessor = pItem->m_oidPossessor;
+        OBJECT_ID oidPossessor = pItem->m_oidPossessor;
         pTarget->AsSWSPlaceable()->AcquireItem(&pItem, oidPossessor,
                                               bDisplayFeedback);
     }
@@ -763,7 +763,7 @@ unsigned long CSWSObject::AIActionGiveItem(CSWSObjectActionNode* pNode)
         int nBaseItem = pTarget->AsSWSItem()->m_nBaseItem;
         if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_bContainer == TRUE)
         {
-            unsigned long oidPossessor = pItem->m_oidPossessor;
+            OBJECT_ID oidPossessor = pItem->m_oidPossessor;
             pTarget->AsSWSItem()->AcquireItem(&pItem, oidPossessor,
                                              bDisplayFeedback);
         }
@@ -778,8 +778,8 @@ unsigned long CSWSObject::AIActionTakeItem(CSWSObjectActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    unsigned long oidItem = (unsigned long)pNode->m_pParameter[0];
-    unsigned long oidPossessor = (unsigned long)pNode->m_pParameter[1];
+    OBJECT_ID oidItem = (OBJECT_ID)pNode->m_pParameter[0];
+    OBJECT_ID oidPossessor = (OBJECT_ID)pNode->m_pParameter[1];
     BOOL bAddToQueue = (int)pNode->m_pParameter[2];
     CGameObject* pGameObject;
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
@@ -832,7 +832,7 @@ unsigned long CSWSObject::AIActionCloseDoor(CSWSObjectActionNode* pNode)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
 
         BOOL bRun = FALSE;
-        unsigned long oidDoor = (unsigned long)pNode->m_pParameter[0];
+        OBJECT_ID oidDoor = (OBJECT_ID)pNode->m_pParameter[0];
         if (pNode->m_nNumParams > 1 && pNode->m_pParameter[1] != NULL)
             bRun = (int)pNode->m_pParameter[1];
 
@@ -892,7 +892,7 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
         if (AsSWSCreature() != NULL)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
 
-        unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
+        OBJECT_ID oidObject = (OBJECT_ID)pNode->m_pParameter[0];
         CGameObject* pGameObject = g_pAppManager->m_pServerExoApp->GetGameObject(oidObject);
         CSWSObject* pObject = pGameObject->AsSWSObject();
         if (pObject == NULL)
@@ -930,7 +930,7 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
                         ACTION_PARAM_FLOAT, &vPosition.m_fZ,
                         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
                 }
-                unsigned long oidArea = pObject->m_oidArea;
+                OBJECT_ID oidArea = pObject->m_oidArea;
                 Vector vOrientation;
                 AsSWSCreature()->AddMoveToPointActionToFront(
                     pNode->m_nGroupActionId, vPosition, oidArea, oidObject,
@@ -1161,7 +1161,7 @@ unsigned long CSWSObject::AIActionSetCommandable(CSWSObjectActionNode* pNode)
     return ACTION_COMPLETE;
 }
 // PC 0x0057C810  Xbox 0x001E8050
-BOOL CSWSObject::AddUseObjectAction(unsigned long oidObject)
+BOOL CSWSObject::AddUseObjectAction(OBJECT_ID oidObject)
 {
     if (m_bCommandable == 0)
     {
@@ -1173,7 +1173,7 @@ BOOL CSWSObject::AddUseObjectAction(unsigned long oidObject)
     return TRUE;
 }
 #ifndef _XBOX
-BOOL CSWSObject::AddGiveItemActions(unsigned long oidItem, unsigned long oidTarget,  // PC 0x0057C870  Xbox 0x001E80B0
+BOOL CSWSObject::AddGiveItemActions(OBJECT_ID oidItem, OBJECT_ID oidTarget,  // PC 0x0057C870  Xbox 0x001E80B0
                                   int nQuantity, BOOL bAddToQueue)
 {
     CGameObject* pGameObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
@@ -1190,7 +1190,7 @@ BOOL CSWSObject::AddGiveItemActions(unsigned long oidItem, unsigned long oidTarg
     if (pItem != NULL)
     {
         CSWSCreature* pCreature = AsSWSCreature();
-        unsigned long oidPossessor = pItem->m_oidPossessor;
+        OBJECT_ID oidPossessor = pItem->m_oidPossessor;
         CSWSCreature* pPossessor =
             g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidPossessor);
         if ((pPossessor == NULL || pCreature == NULL ||
@@ -1218,7 +1218,7 @@ BOOL CSWSObject::AddGiveItemActions(unsigned long oidItem, unsigned long oidTarg
     return FALSE;
 }
 #endif
-BOOL CSWSObject::AddTakeItemActions(unsigned long oidItem, unsigned long oidTarget,  // PC 0x0057C980  Xbox 0x001E81C0
+BOOL CSWSObject::AddTakeItemActions(OBJECT_ID oidItem, OBJECT_ID oidTarget,  // PC 0x0057C980  Xbox 0x001E81C0
                                   BOOL bAddToQueue)
 {
     int bRun = FALSE;
@@ -1249,7 +1249,7 @@ BOOL CSWSObject::AddTakeItemActions(unsigned long oidItem, unsigned long oidTarg
             bRun = TRUE;
         }
         Vector vOrientation;
-        unsigned long oidArea = pTarget->GetArea()->GetId();
+        OBJECT_ID oidArea = pTarget->GetArea()->GetId();
         AsSWSCreature()->AddMoveToPointAction(
             ACTION_GROUP_NEW, pTarget->m_vPosition, oidArea,
             oidTarget, bRun, 1.0f, 0.0f, 0, 0, 0, 0, 0, 0, vOrientation, 0, 0, 0);
@@ -1274,7 +1274,7 @@ BOOL CSWSObject::AddDoCommandAction(void* pScriptSituation)
     return TRUE;
 }
 #ifndef _XBOX
-int CSWSObject::GetReputation(unsigned long oidObject, BOOL bUseOriginalFaction)  // PC 0x0057CB80  Xbox 0x001E83E0
+int CSWSObject::GetReputation(OBJECT_ID oidObject, BOOL bUseOriginalFaction)  // PC 0x0057CB80  Xbox 0x001E83E0
 {
     if (OverrideReputation != REPUTATION_NO_OVERRIDE)
     {
@@ -1302,7 +1302,7 @@ int CSWSObject::GetReputation(unsigned long oidObject, BOOL bUseOriginalFaction)
 
             if (AsSWSAreaOfEffectObject() != NULL)
             {
-                unsigned long oidCreator = AsSWSAreaOfEffectObject()->m_oidCreator;
+                OBJECT_ID oidCreator = AsSWSAreaOfEffectObject()->m_oidCreator;
                 pServer = g_pAppManager->m_pServerExoApp;
                 if (pServer->GetObjectArray()->GetGameObject(
                         oidCreator, &pCreator) == CGameObjectArray::SUCCESS)
@@ -1316,7 +1316,7 @@ int CSWSObject::GetReputation(unsigned long oidObject, BOOL bUseOriginalFaction)
                 if (pServer->GetFactionOfObject(
                         oidObject, &nTargetFaction))
                 {
-                    unsigned long oidSource = m_nId;
+                    OBJECT_ID oidSource = m_nId;
                     pServer = g_pAppManager->m_pServerExoApp;
                     if (pServer->GetFactionOfObject(oidSource, &nSourceFaction))
                     {
@@ -1327,7 +1327,7 @@ int CSWSObject::GetReputation(unsigned long oidObject, BOOL bUseOriginalFaction)
                         if (pFactionManager->GetIsNPCFaction(nTargetFaction) == 0 &&
                             pFactionManager->GetIsNPCFaction(nSourceFaction) == 1)
                         {
-                            unsigned long oidSelf = m_nId;
+                            OBJECT_ID oidSelf = m_nId;
                             return pObject->AsSWSObject()->GetReputation(oidSelf, 0);
                         }
                         if (AsSWSCreature() != NULL)
@@ -1358,7 +1358,7 @@ int CSWSObject::GetReputation(unsigned long oidObject, BOOL bUseOriginalFaction)
     return REPUTATION_DEFAULT;
 }
 #endif
-unsigned char CSWSObject::GetAIStateReputation(unsigned long oidObject)  // PC 0x0057CD90  Xbox 0x001E8600
+unsigned char CSWSObject::GetAIStateReputation(OBJECT_ID oidObject)  // PC 0x0057CD90  Xbox 0x001E8600
 {
     CServerExoApp* pServer;
     int nReputation;
@@ -1371,7 +1371,7 @@ unsigned char CSWSObject::GetAIStateReputation(unsigned long oidObject)  // PC 0
     {
         if (pGameObject->AsSWSObject() != NULL)
         {
-            unsigned long oidSelf = m_nId;
+            OBJECT_ID oidSelf = m_nId;
             nReputation = pGameObject->AsSWSObject()->GetReputation(oidSelf, 0);
             if (nReputation >= 90)
             {
@@ -1391,8 +1391,8 @@ unsigned long CSWSObject::AIActionBarkString(CSWSObjectActionNode* pNode)
     unsigned long nStrRef = (unsigned long)pNode->m_pParameter[0];
     STR_RES cResult;
     CClientExoApp* pClientExoApp;
-    unsigned long oidClientObject;
-    unsigned long oidServerObject;
+    OBJECT_ID oidClientObject;
+    OBJECT_ID oidServerObject;
 
     g_pTlkTable->Fetch(nStrRef, cResult, CTlkTable::GENDER_MALE);
     CResRef resSound(cResult.m_resSound);
@@ -1622,7 +1622,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
 
         BOOL bRun = TRUE;
-        unsigned long oidDoor = (unsigned long)pNode->m_pParameter[0];
+        OBJECT_ID oidDoor = (OBJECT_ID)pNode->m_pParameter[0];
         if (pNode->m_nNumParams > 1 && pNode->m_pParameter[1] != NULL)
             bRun = (int)pNode->m_pParameter[1];
 
@@ -1681,7 +1681,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0
                         {
                             CScriptEvent* pEvent = new CScriptEvent;
                             pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_MINE_TRIGGERED;
-                            unsigned long oidSelf = m_nId;
+                            OBJECT_ID oidSelf = m_nId;
                             GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                                 0, 0, oidSelf, oidDoor, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                             return ACTION_FAILED;
@@ -1691,7 +1691,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0
                     {
                         CScriptEvent* pEvent = new CScriptEvent;
                         pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_FAIL_TO_OPEN;
-                        unsigned long oidSelf = m_nId;
+                        OBJECT_ID oidSelf = m_nId;
                         g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                             0, 0, oidSelf, oidDoor, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                         m_bOpenDoorAnimationPlayed = FALSE;
@@ -1737,8 +1737,8 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
         if (AsSWSCreature() != NULL)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
 
-        unsigned long oidTarget = (unsigned long)pNode->m_pParameter[0];
-        unsigned long oidItem = (unsigned long)pNode->m_pParameter[1];
+        OBJECT_ID oidTarget = (OBJECT_ID)pNode->m_pParameter[0];
+        OBJECT_ID oidItem = (OBJECT_ID)pNode->m_pParameter[1];
         int nProperty = (int)pNode->m_pParameter[2];
         CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
         if (pObject != NULL)
@@ -1775,7 +1775,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
                             ACTION_PARAM_FLOAT, &vPosition.m_fX, ACTION_PARAM_FLOAT, &vPosition.m_fY,
                             ACTION_PARAM_FLOAT, &vPosition.m_fZ,
                             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-                    unsigned long oidArea = pTarget->m_oidArea;
+                    OBJECT_ID oidArea = pTarget->m_oidArea;
                     Vector vOrientation;
                     AsSWSCreature()->AddMoveToPointActionToFront(pNode->m_nGroupActionId,
                         vPosition, oidArea, oidTarget, 1, fRange, 0.0f,
@@ -1869,7 +1869,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
                     pDoor->OpenDoor(GetId());
                 else if (pPlaceable != NULL)
                 {
-                    unsigned long oidPlaceable = pPlaceable->GetId();
+                    OBJECT_ID oidPlaceable = pPlaceable->GetId();
                     AddActionToFront(ACTION_USE_OBJECT, pNode->m_nGroupActionId,
                         ACTION_PARAM_OBJECT, &oidPlaceable,
                         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -2028,7 +2028,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
                         if (AsSWSCreature()->GetStats()->GetIsPC() ||
                             g_pAppManager->GetServerExoApp()->GetPartyTable()->GetIsLeader(GetId()))
                         {
-                            unsigned long oidPlaceable = pTarget->GetId();
+                            OBJECT_ID oidPlaceable = pTarget->GetId();
                             AddActionToFront(ACTION_USE_OBJECT, pNode->m_nGroupActionId,
                                 ACTION_PARAM_OBJECT, &oidPlaceable,
                                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -2116,7 +2116,7 @@ unsigned long CSWSObject::AIActionUseObject(CSWSObjectActionNode* pNode)
         g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState)
         return ACTION_FAILED;
 
-    unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
+    OBJECT_ID oidObject = (OBJECT_ID)pNode->m_pParameter[0];
     CGameObject* pGameObject;
     if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(
             oidObject, &pGameObject) != CGameObjectArray::SUCCESS)
@@ -2441,9 +2441,9 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
     }
     if (!m_lQueuedActions.IsEmpty())
     {
-        unsigned long oidSelf = GetId();
+        OBJECT_ID oidSelf = GetId();
         CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
-        unsigned long oidLeader = pClient->GetSWParty()->m_aPartyMemberData[0].m_oidCreature;
+        OBJECT_ID oidLeader = pClient->GetSWParty()->m_aPartyMemberData[0].m_oidCreature;
         if (pClient->ServerToClientObjectId(oidSelf) == oidLeader &&
             g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode ==
                 CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED)
@@ -2602,7 +2602,7 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
             case ACTION_PHYSICAL_ATTACKS:
                 if (nObjectType == SW_OBJECT_TYPE_CREATURE)
                 {
-                    m_oidCurrentActionTarget = (unsigned long)pNode->m_pParameter[0];
+                    m_oidCurrentActionTarget = (OBJECT_ID)pNode->m_pParameter[0];
                     nResult = AsSWSCreature()->AIActionPhysicalAttacks(pNode);
                     m_oidCurrentActionTarget = OBJECT_INVALID;
                     if (nResult != ACTION_IN_PROGRESS)
@@ -2738,7 +2738,7 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
             {
                 AsSWSCreature()->GetCombatRound()->DEBUGDumpCombatRoundToScreen(
                     10, AsSWSCreature()->GetTag());
-                unsigned long oidTarget = AsSWSCreature()->m_oidAttemptedAttackTarget;
+                OBJECT_ID oidTarget = AsSWSCreature()->m_oidAttemptedAttackTarget;
                 if (oidTarget != OBJECT_INVALID)
                 {
                     CGameObject* pTarget = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
@@ -2842,7 +2842,7 @@ static inline CServerExoApp* GetServerExoApp()
 
 #ifdef _XBOX
 // PC 0x0057CB80  Xbox 0x001E83E0
-int CSWSObject::GetReputation(unsigned long oidObject, BOOL bUseOriginalFaction)
+int CSWSObject::GetReputation(OBJECT_ID oidObject, BOOL bUseOriginalFaction)
 {
     if (OverrideReputation != REPUTATION_NO_OVERRIDE)
     {
@@ -2873,7 +2873,7 @@ int CSWSObject::GetReputation(unsigned long oidObject, BOOL bUseOriginalFaction)
 
             if (AsSWSAreaOfEffectObject() != NULL)
             {
-                unsigned long oidCreator = AsSWSAreaOfEffectObject()->m_oidCreator;
+                OBJECT_ID oidCreator = AsSWSAreaOfEffectObject()->m_oidCreator;
                 pServer = g_pAppManager->m_pServerExoApp;
                 if (pServer->GetObjectArray()->GetGameObject(
                         oidCreator, &pCreator) == CGameObjectArray::SUCCESS)
@@ -2887,7 +2887,7 @@ int CSWSObject::GetReputation(unsigned long oidObject, BOOL bUseOriginalFaction)
                 if (pServer->GetFactionOfObject(
                         oidObject, &nTargetFaction))
                 {
-                    unsigned long oidSource = m_nId;
+                    OBJECT_ID oidSource = m_nId;
                     pServer = g_pAppManager->m_pServerExoApp;
                     if (pServer->GetFactionOfObject(oidSource, &nSourceFaction))
                     {
@@ -2898,7 +2898,7 @@ int CSWSObject::GetReputation(unsigned long oidObject, BOOL bUseOriginalFaction)
                         if (pFactionManager->GetIsNPCFaction(nTargetFaction) == 0 &&
                             pFactionManager->GetIsNPCFaction(nSourceFaction) == 1)
                         {
-                            unsigned long oidSelf = m_nId;
+                            OBJECT_ID oidSelf = m_nId;
                             return pObject->AsSWSObject()->GetReputation(oidSelf, 0);
                         }
                         if (AsSWSCreature() != NULL)
@@ -2941,7 +2941,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
 
         BOOL bRun = TRUE;
-        unsigned long oidDoor = (unsigned long)pNode->m_pParameter[0];
+        OBJECT_ID oidDoor = (unsigned long)pNode->m_pParameter[0];
         if (pNode->m_nNumParams > 1 && pNode->m_pParameter[1] != NULL)
             bRun = (int)pNode->m_pParameter[1];
 
@@ -3004,7 +3004,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)
                         {
                             CScriptEvent* pEvent = new CScriptEvent;
                             pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_MINE_TRIGGERED;
-                            unsigned long oidSelf = m_nId;
+                            OBJECT_ID oidSelf = m_nId;
                             GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                                 0, 0, oidSelf, oidDoor, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                             return ACTION_FAILED;
@@ -3014,7 +3014,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)
                     {
                         CScriptEvent* pEvent = new CScriptEvent;
                         pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_FAIL_TO_OPEN;
-                        unsigned long oidSelf = m_nId;
+                        OBJECT_ID oidSelf = m_nId;
                         g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                             0, 0, oidSelf, oidDoor, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                         m_bOpenDoorAnimationPlayed = FALSE;
@@ -3046,7 +3046,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)
     return ACTION_FAILED;
 }
 // PC 0x0057C870  Xbox 0x001E80B0
-BOOL CSWSObject::AddGiveItemActions(unsigned long oidItem, unsigned long oidTarget,
+BOOL CSWSObject::AddGiveItemActions(OBJECT_ID oidItem, OBJECT_ID oidTarget,
                                   int nQuantity, BOOL bAddToQueue)
 {
     CGameObject* pGameObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
@@ -3063,7 +3063,7 @@ BOOL CSWSObject::AddGiveItemActions(unsigned long oidItem, unsigned long oidTarg
     if (pItem != NULL)
     {
         CSWSCreature* pCreature = AsSWSCreature();
-        unsigned long oidPossessor = pItem->m_oidPossessor;
+        OBJECT_ID oidPossessor = pItem->m_oidPossessor;
         CSWSCreature* pPossessor =
             g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidPossessor);
         if ((pPossessor->m_bInParty == FALSE || pCreature->m_bInParty == FALSE) &&

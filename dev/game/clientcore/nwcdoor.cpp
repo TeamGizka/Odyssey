@@ -116,7 +116,7 @@ void CSWCDoor::SetState(unsigned char nState)
     }
 }
 // PC 0x00683D90  Xbox 0x000BFE10
-void CSWCDoor::ToggleDoorState(unsigned long oidDoor, CSWCCreature* pCreature)
+void CSWCDoor::ToggleDoorState(OBJECT_ID oidDoor, CSWCCreature* pCreature)
 {
     if (pCreature != 0)
     {
@@ -151,7 +151,7 @@ void CSWCDoor::AddFireAndForgetAnimation(unsigned short nAnimation,
     InsertFireForgetAnimation(nAnimation, nLength, m_fAnimationSpeed, pData, 0);
 }
 // PC 0x00683E50  Xbox 0x000BFEE0
-void CSWCDoor::MenuActionSecurity(unsigned long oidDoor,
+void CSWCDoor::MenuActionSecurity(OBJECT_ID oidDoor,
                                   CSWCCreature* pCreature)
 {
     if (pCreature != 0)
@@ -163,12 +163,12 @@ void CSWCDoor::MenuActionSecurity(unsigned long oidDoor,
     g_pAppManager->m_pClientExoApp->DelayNextEnemyAutoPause();
 }
 // PC 0x00683E90  Xbox 0x000BFF20
-void CSWCDoor::MenuActionBash(unsigned long oidDoor, CSWCCreature* pCreature)
+void CSWCDoor::MenuActionBash(OBJECT_ID oidDoor, CSWCCreature* pCreature)
 {
     if (pCreature != 0)
     {
-        unsigned long oidTarget = m_nId;
-        unsigned long oidCreature = pCreature->m_nId;
+        OBJECT_ID oidTarget = m_nId;
+        OBJECT_ID oidCreature = pCreature->m_nId;
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
         if (pClientExoApp->ShowTutorialWindow(
                 CClientExoApp::TUTORIAL_BASH, oidCreature, oidTarget,
@@ -586,7 +586,7 @@ void CSWCDoor::AIUpdate()
             g_pAppManager->m_pClientExoApp->GetClientAIMaster();
         pAIMaster->m_lstObjects.RemoveObject(this);
         CGameObject* pGameObject;
-        unsigned long nId = m_nId;
+        OBJECT_ID nId = m_nId;
         pClient = g_pAppManager->m_pClientExoApp;
         if (pClient->GetGameObjectArray()->Delete(nId, &pGameObject) ==
                 CGameObjectArray::SUCCESS &&

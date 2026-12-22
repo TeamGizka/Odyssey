@@ -28,8 +28,8 @@ void CSWGuiTutorialBox::SetMessage(unsigned long nStrRef)
     CSWGuiMessageBox::SetMessage(sMessage);
 }
 // PC 0x006AA0D0  Xbox 0x000DCDF0
-int CSWGuiTutorialBox::SetTutorialInstigator(unsigned long oidInstigator,
-                                             unsigned long oidTarget,
+int CSWGuiTutorialBox::SetTutorialInstigator(OBJECT_ID oidInstigator,
+                                             OBJECT_ID oidTarget,
                                              unsigned long nActionParam)
 {
     m_oidInstigator = oidInstigator;

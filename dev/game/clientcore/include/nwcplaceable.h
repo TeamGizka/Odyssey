@@ -50,11 +50,11 @@ public:
 
     void AddFireAndForgetAnimation(unsigned short nAnimation, void* pData,
                                   unsigned short nFlags);
-    void UsePlaceable(unsigned long oidUser, CSWCCreature* pCreature);
-    void BashPlaceable(unsigned long oidUser, CSWCCreature* pCreature);
+    void UsePlaceable(OBJECT_ID oidUser, CSWCCreature* pCreature);
+    void BashPlaceable(OBJECT_ID oidUser, CSWCCreature* pCreature);
     BOOL LoadLight();
     void UnloadLight();
-    void ActionMenuSecurity(unsigned long oidUser, CSWCCreature* pCreature);
+    void ActionMenuSecurity(OBJECT_ID oidUser, CSWCCreature* pCreature);
     void GetTargetActions(CSWCCreature* pCreature, int nMenu,
                           CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     CSWSPlaceable* GetServerPlaceable();
@@ -84,7 +84,7 @@ public:
     CAurObject* m_pLight;
 #ifdef _XBOX
 
-    void MenuActionUseItem(unsigned long oidItem, CSWCCreature* pCreature);
+    void MenuActionUseItem(OBJECT_ID oidItem, CSWCCreature* pCreature);
     void GetUseItems(CSWCCreature* pCreature, CExoArrayList<CSWGuiInterfaceAction>& lstActions);
 #endif
 };

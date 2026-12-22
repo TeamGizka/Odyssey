@@ -120,7 +120,7 @@ float CSWSArea::ComputePathDistance(int nPoints, float* pfPoints)
 #ifndef _XBOX
 int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)  // PC 0x004BB8B0  Xbox 0x0018D8F0
 {
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nCount = 0;
     int nLimit = nMaxCount;
 
@@ -139,7 +139,7 @@ int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)  // 
                     CGameObjectArray::SUCCESS &&
                 pObject->AsSWSCreature() != NULL)
             {
-                unsigned long oidOwner = m_nId;
+                OBJECT_ID oidOwner = m_nId;
                 CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
                 if (pServer->GetClientObjectByObjectId(oidOwner) != NULL)
                 {
@@ -152,7 +152,7 @@ int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)  // 
                         vStart.m_fZ += 1.5f;
                         vEnd.m_fZ += 1.5f;
                         Vector vHit;
-                        unsigned long oidHit;
+                        OBJECT_ID oidHit;
                         if (ClearLineOfSight(vStart, vEnd, &vHit, &oidHit,
                                              OBJECT_INVALID, OBJECT_INVALID, 0, 0) == 1)
                         {
@@ -168,16 +168,16 @@ int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)  // 
 #endif
 BOOL CSWSArea::EvaluateOverlappingTargets(CPathfindInformation* pPathfind,  // PC 0x004BBA40  Xbox 0x0018DAA0
                                         const Vector& vPosition,
-                                        unsigned long oidTarget,
+                                        OBJECT_ID oidTarget,
                                         const Vector& vTargetPosition,
                                         float fDistance, int nFlags,
                                         BOOL bCheckSize,
-                                        unsigned long* poidOverlap)
+                                        OBJECT_ID* poidOverlap)
 {
     if (RenderAi)
     {
         CSWSCreature* pTarget = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidTarget);
-        unsigned long oidCreature = pPathfind->m_oidSelf;
+        OBJECT_ID oidCreature = pPathfind->m_oidSelf;
         CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCreature);
         Vector vTarget = pTarget->m_vPosition;
         Vector vCreature = pCreature->m_vPosition;
@@ -204,7 +204,7 @@ BOOL CSWSArea::EvaluateOverlappingTargets(CPathfindInformation* pPathfind,  // P
     }
     if (bCheckSize == TRUE && pPathfind != NULL)
     {
-        unsigned long oidPathTarget = pPathfind->m_oidMovingTo;
+        OBJECT_ID oidPathTarget = pPathfind->m_oidMovingTo;
         CSWSCreature* pPathTarget = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidPathTarget);
         CSWSCreature* pTarget = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidTarget);
         if (pPathTarget != NULL && pTarget != NULL)
@@ -291,8 +291,8 @@ int CSWSArea::GridDFSTransTableHash(int nX, int nY)
 }
 // PC 0x004BBE20  Xbox 0x0018DED0
 BOOL CSWSArea::NoNoneWalkPolysInStaticObject(
-    unsigned long oidObject, const Vector& vStart, const Vector& vEnd,
-    float fDistance, float fWidth, float fHeight, unsigned long oidSource,
+    OBJECT_ID oidObject, const Vector& vStart, const Vector& vEnd,
+    float fDistance, float fWidth, float fHeight, OBJECT_ID oidSource,
     BOOL bCheckDoors, CWalkHitInfo* pWalkHitInfo)
 {
     CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
@@ -456,9 +456,9 @@ float CSWSArea::ComputeHeight(const Vector& vPosition, BOOL bUseFace,
     return fHeight;
 }
 // PC 0x004BC400  Xbox 0x0018E6A0
-int CSWSArea::CountAreaTransitionTriggers(unsigned long* poidTriggers,
+int CSWSArea::CountAreaTransitionTriggers(OBJECT_ID* poidTriggers,
                                         int nCount,
-                                        unsigned long* poidExcluded)
+                                        OBJECT_ID* poidExcluded)
 {
     int nTransitions = 0;
     CGameObjectArray* pObjectArray =
@@ -468,7 +468,7 @@ int CSWSArea::CountAreaTransitionTriggers(unsigned long* poidTriggers,
     int nObjects = m_aGameObjects.num;
     for (int i = 0; i < nObjects; i++)
     {
-        unsigned long oidObject = m_aGameObjects[i];
+        OBJECT_ID oidObject = m_aGameObjects[i];
         if (pObjectArray->GetGameObject(oidObject, &pObject) !=
             CGameObjectArray::SUCCESS)
         {
@@ -573,7 +573,7 @@ int CSWSArea::TestDirectLine(const Vector& vStart, const Vector& vEnd,
     float fMinHeight = 0.0f;
     float fMaxHeight = 0.0f;
     int nEdge;
-    unsigned long oidHit;
+    OBJECT_ID oidHit;
     while (nResult == DIRECT_LINE_CLEAR && !bFinished)
     {
         if (pRoom != NULL)
@@ -592,7 +592,7 @@ int CSWSArea::TestDirectLine(const Vector& vStart, const Vector& vEnd,
                 nResult = DIRECT_LINE_BLOCKED_ROOM;
                 break;
             }
-            unsigned long oidObject = m_pSearchInfo->m_oidIgnoreDoor;
+            OBJECT_ID oidObject = m_pSearchInfo->m_oidIgnoreDoor;
             float fObjectMinHeight = fMinHeight - AREA_DIRECT_LINE_OBJECT_HEIGHT_RANGE;
             float fObjectMaxHeight = fMaxHeight + AREA_DIRECT_LINE_OBJECT_HEIGHT_RANGE;
             if (!NoNonWalkPolysDetailed(vClippedStart, vClippedEnd, fObjectMinHeight, fObjectMaxHeight, fRadius, oidObject, oidHit, 0, NULL, 0, pWalkHitInfo, 0))
@@ -914,7 +914,7 @@ int CSWSArea::PathPointDFSGenerateSuccessors(
         vEnd.m_fX = m_pPathPoints[m_pPathConnections[nConnection]].m_fX;
         vEnd.m_fY = m_pPathPoints[m_pPathConnections[nConnection]].m_fY;
         float fDetourDistance = 0.0f;
-        unsigned long oidCreature;
+        OBJECT_ID oidCreature;
         if (!NoCreaturesOnLine(vStart, vEnd, m_pActivePathfindInformation,
                                1, 0, &oidCreature, 0, NULL))
         {
@@ -940,7 +940,7 @@ int CSWSArea::PathPointDFSGenerateSuccessors(
                             vStart.m_fZ : vEnd.m_fZ) - AREA_PATH_POINT_HEIGHT_MARGIN;
         float fMaxHeight = (vStart.m_fZ > vEnd.m_fZ ?
                             vStart.m_fZ : vEnd.m_fZ) + AREA_PATH_POINT_HEIGHT_MARGIN;
-        unsigned long oidHitObject;
+        OBJECT_ID oidHitObject;
         if (!NoNonWalkPolysDetailed(vStart, vEnd, fMinHeight, fMaxHeight,
                                     fRadius, OBJECT_INVALID, oidHitObject,
                                     1, NULL, 0, NULL, 0))
@@ -1184,7 +1184,7 @@ BOOL CSWSArea::TestSafeLocationPoint(const Vector& vPosition,
         }
     } while (!bFinished);
 
-    unsigned long oidObject = pPathfind->m_oidIgnoreDoor;
+    OBJECT_ID oidObject = pPathfind->m_oidIgnoreDoor;
     if (!NoNonWalkPolys(vStart, vEnd, fMinHeight, fMaxHeight, fRadius,
                         oidObject, NULL, 0))
     {
@@ -1213,7 +1213,7 @@ BOOL CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
         return TRUE;
     }
 
-    unsigned long oidHit;
+    OBJECT_ID oidHit;
     if (PositionWalkable(vTest))
     {
         float fHeight = pPathfind->m_fHeight;
@@ -1362,7 +1362,7 @@ BOOL CSWSArea::ComputeNonVisibleLocation(const Vector& vPosition,
         }
 
         Vector vHit;
-        unsigned long oidHit;
+        OBJECT_ID oidHit;
         for (float fRadius = 1.0f; fRadius < AREA_NON_VISIBLE_SEARCH_RADIUS;
              fRadius += fStep)
         {
@@ -1428,7 +1428,7 @@ BOOL CSWSArea::ComputeNonVisibleLocation(const Vector& vPosition,
 }
 // PC 0x004BF2C0  Xbox 0x00191C10
 BOOL CSWSArea::IntersectingLineSegment(const Vector& vStart, const Vector& vEnd,
-                                       CExoArrayList<unsigned long>* pObjects)
+                                       CExoArrayList<OBJECT_ID>* pObjects)
 {
     int bIntersecting = FALSE;
     for (int i = 0; i < m_aSubAreas.num; i++)
@@ -1473,10 +1473,10 @@ BOOL CSWSArea::IntersectingLineSegment(const Vector& vStart, const Vector& vEnd,
 }
 // PC 0x004BF470  Xbox 0x00191DC0
 BOOL CSWSArea::InSubAreas(const Vector& vPosition,
-                        CExoArrayList<unsigned long>* pObjects)
+                        CExoArrayList<OBJECT_ID>* pObjects)
 {
     int bInSubArea = FALSE;
-    unsigned long oidInvalid = OBJECT_INVALID;
+    OBJECT_ID oidInvalid = OBJECT_INVALID;
     for (int i = 0; i < m_aSubAreas.num; i++)
     {
         if (!pObjects->Contains(m_aSubAreas[i]))
@@ -2226,7 +2226,7 @@ BOOL CSWSArea::ComputeSafeLocationInDirection(const Vector& vPosition,
         return TRUE;
     }
 
-    unsigned long oidHit;
+    OBJECT_ID oidHit;
     if (PositionWalkable(vCandidate))
     {
         float fHeight = pPathfind->m_fHeight;
@@ -2673,7 +2673,7 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
                 ComputeSafeLocation(vStart, AREA_PATH_POINT_SAFE_RADIUS, pPathfind, 1, &vStart);
                 if (!equal(vStart, vOldStart))
                 {
-                    unsigned long oidCreature = pPathfind->m_oidSelf;
+                    OBJECT_ID oidCreature = pPathfind->m_oidSelf;
                     CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCreature);
                     if (pCreature != NULL)
                         pCreature->SetPosition(vStart, 1, 1, 0);
@@ -2987,7 +2987,7 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
 // PC 0x004BC590  Xbox 0x0018E830
 BOOL CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
                                CPathfindInformation* pPathfind, int nFlags,
-                               BOOL bBumpCreatures, unsigned long* poidOverlap,
+                               BOOL bBumpCreatures, OBJECT_ID* poidOverlap,
                                BOOL bCheckSize, CWalkHitInfo* pWalkHitInfo)
 {
     if (equal(vEnd, vStart))
@@ -3001,15 +3001,15 @@ BOOL CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
 
     float fPersonalSpace = pPathfind->GetCreaturePersonalSpace() +
                            AREA_CREATURE_LINE_RADIUS_MARGIN;
-    unsigned long oidCreature = pPathfind->m_oidSelf;
+    OBJECT_ID oidCreature = pPathfind->m_oidSelf;
     CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
         oidCreature);
     if (pCreature == NULL)
     {
         bBumpCreatures = FALSE;
     }
-    unsigned long oidTarget = pPathfind->m_oidMovingTo;
-    unsigned long oidIgnore = pPathfind->m_oidIgnoreCreature;
+    OBJECT_ID oidTarget = pPathfind->m_oidMovingTo;
+    OBJECT_ID oidIgnore = pPathfind->m_oidIgnoreCreature;
     float fDeltaY = vEnd.m_fY - vStart.m_fY;
     float fDeltaX = vEnd.m_fX - vStart.m_fX;
     float fMaxX = vEnd.m_fX > vStart.m_fX ? vEnd.m_fX : vStart.m_fX;
@@ -3046,7 +3046,7 @@ BOOL CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
     }
     for (; nFirst <= nLast; nFirst++)
     {
-        unsigned long oidOther = m_aGameObjects[nFirst];
+        OBJECT_ID oidOther = m_aGameObjects[nFirst];
         CSWSCreature* pOther = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
             oidOther);
         if (pOther != NULL && oidOther != oidCreature && oidOther != oidTarget &&
@@ -3141,7 +3141,7 @@ BOOL CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
 // PC 0x004BB8B0  Xbox 0x0018D8F0
 int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)
 {
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     int nCount = 0;
     int nLimit = nMaxCount;
 
@@ -3160,7 +3160,7 @@ int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)
                     CGameObjectArray::SUCCESS &&
                 pObject->AsSWSCreature() != NULL)
             {
-                unsigned long oidOwner = m_nId;
+                OBJECT_ID oidOwner = m_nId;
                 CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
                 if (pServer->GetClientObjectByObjectId(oidOwner) != NULL)
                 {
@@ -3173,7 +3173,7 @@ int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)
                         Vector vHit;
                         vStart.m_fZ += 1.5f;
                         vEnd.m_fZ += 1.5f;
-                        unsigned long oidHit;
+                        OBJECT_ID oidHit;
                         if (ClearLineOfSight(vStart, vEnd, &vHit, &oidHit,
                                              OBJECT_INVALID, OBJECT_INVALID, 0, 0) == 1)
                         {

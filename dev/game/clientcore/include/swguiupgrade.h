@@ -113,7 +113,7 @@ public:
     virtual void OnPanelAdded();
     void OnControlEntered(CSWGuiControl*);
     void OnUpgradeSelected(CSWGuiControl*);
-    CSWUpgradeItemEntry* CreateItemEntry(unsigned long, int);
+    CSWUpgradeItemEntry* CreateItemEntry(OBJECT_ID, int);
     void InsertUpgrade(CSWSItem*, int);
     void VerifyUpgrade(CSWGuiControl*);
     void OnAssemble(CSWGuiControl*);
@@ -162,7 +162,7 @@ public:
 
     unsigned long m_bDualWield : 1;
     unsigned long m_bLeftHandItem : 1;
-    unsigned long m_oidOtherWeapon;
+    OBJECT_ID m_oidOtherWeapon;
 
     CSWSItem* m_pPresetItem;
     CSWUpgradeItemEntry* m_pUpgradeItem;
@@ -173,7 +173,7 @@ public:
     void SetDescription(CExoString const&);
     virtual void HandleInputEvent(int, int);
     void OnUpgradableSelected(CSWGuiControl*);
-    inline unsigned long GetUpgradeItemId();
+    inline OBJECT_ID GetUpgradeItemId();
     inline unsigned long GetUpgradeItemProperty();
     int GetUpgradeItemEquipped();
     ~CSWGuiUpgradeItemSelect();
@@ -207,7 +207,7 @@ public:
 #endif
     CSWGuiLabel m_aTypeLabels[4];
 
-    unsigned long m_oidItem;
+    OBJECT_ID m_oidItem;
     int m_anUpgradable[4];
     CSWGuiUpgradeItemSelect* m_pItemSelect;
 #ifndef _XBOX
@@ -230,8 +230,8 @@ public:
     static const int ENTRY_HEIGHT = 56;
 
     static const unsigned long STRREF_EQUIPPED = 32346;
-    unsigned long m_oidItem;
-    unsigned long m_nItemId;
+    OBJECT_ID m_oidItem;
+    OBJECT_ID m_nItemId;
     unsigned long m_nItemProperty;
     unsigned int m_bShowItemSuffix : 1;
     char m_nUpgradeIndex;
@@ -251,7 +251,7 @@ public:
     virtual void SetExtent(CSWGuiExtent const&);
     virtual void Draw(float);
     CSWUpgradeItemEntry();
-    void SetItem(unsigned long, int, unsigned long, unsigned long);
+    void SetItem(OBJECT_ID, int, OBJECT_ID, unsigned long);
 };
 
 inline int CSWGuiUpgradeItemSelect::GetUpgradeItemEquipped()

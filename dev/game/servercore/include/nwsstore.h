@@ -24,26 +24,26 @@ public:
 
     enum { MIN_BONUS_PERCENT = -100, MAX_BONUS_PERCENT = 100 };
 
-    CSWSStore(unsigned long oidStore);
+    CSWSStore(OBJECT_ID oidStore);
     virtual ~CSWSStore();
 
     virtual void AIUpdate();
     int CalculateItemBuyPrice(CSWSItem* pItem,
-                                        unsigned long oidCreature);
+                                        OBJECT_ID oidCreature);
     int CalculateItemSellPrice(CSWSItem* pItem,
-                                         unsigned long oidCreature);
+                                         OBJECT_ID oidCreature);
     // PC 0x00641DB0
     virtual CSWSStore* AsSWSStore()
     {
         return this;
     }
 
-    virtual void EventHandler(unsigned long nEventId, unsigned long oidCaller,
+    virtual void EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
 
     int RemoveItem(CSWSItem* pItem);
-    BOOL GetItemInInventory(unsigned long oidItem);
+    BOOL GetItemInInventory(OBJECT_ID oidItem);
     BOOL SaveStore(CResGFF* pRes, CResStruct* pStruct);
     int AddToArea(CSWSArea* pArea, float fX, float fY, float fZ, BOOL bLoading);
     void RemoveFromArea();
@@ -58,8 +58,8 @@ public:
     CExoString m_sOnOpenStore[1];
     CItemRepository* m_pItemRepository;
     CExoLocString m_lsName;
-    unsigned long m_oidEventCaller;
-    int m_oidCustomer;
+    OBJECT_ID m_oidEventCaller;
+    OBJECT_ID m_oidCustomer;
     int m_nMarkDown;
     int m_nMarkUp;
 

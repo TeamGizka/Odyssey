@@ -158,7 +158,7 @@ public:
     virtual void SetInCutscene(BOOL bCutscene);
     virtual void UnloadModel();
     virtual void UnloadModel(unsigned char nModel);
-    virtual BOOL Wield(unsigned long nItemId, const CExoString& sAttach,  // PC 0x00401590
+    virtual BOOL Wield(OBJECT_ID nItemId, const CExoString& sAttach,  // PC 0x00401590
                             unsigned char nHand, float fScale)
     {
         return FALSE;
@@ -214,7 +214,7 @@ public:
     virtual unsigned short ServerToClientAnimation(unsigned short nAnimation);
     virtual void EnableDistortion();
     virtual void DisableDistortion();
-    virtual void SetHeadItem(unsigned long)  // PC 0x0060E760
+    virtual void SetHeadItem(OBJECT_ID)  // PC 0x0060E760
     {
     }
     virtual int SetAnimationInternal(CAurObject* pObject,

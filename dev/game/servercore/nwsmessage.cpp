@@ -7,11 +7,11 @@
 #include "gameobjectarray.h"
 #include "nwmessage.h"
 // PC 0x00578540  Xbox 0x00242EB0
-unsigned long CSWSMessage::ReadOBJECTIDServer()
+OBJECT_ID CSWSMessage::ReadOBJECTIDServer()
 {
     unsigned long nOldIndex = m_nReadIndex;
     unsigned long nNewIndex = nOldIndex + 4;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (nNewIndex > m_nReadBufferSize)
     {
@@ -26,7 +26,7 @@ unsigned long CSWSMessage::ReadOBJECTIDServer()
     return oidObject;
 }
 // PC 0x00578570  Xbox 0x00242EE0
-void CSWSMessage::WriteOBJECTIDServer(unsigned long oidObject)
+void CSWSMessage::WriteOBJECTIDServer(OBJECT_ID oidObject)
 {
     if (m_nWriteIndex + 4 > m_nWriteBufferSize)
     {
@@ -36,7 +36,7 @@ void CSWSMessage::WriteOBJECTIDServer(unsigned long oidObject)
     {
         oidObject |= CGameObjectArray::LISTTYPE_MASK;
     }
-    unsigned long* pValue = (unsigned long*)(m_pnWriteBuffer + m_nWriteIndex);
+    OBJECT_ID* pValue = (OBJECT_ID*)(m_pnWriteBuffer + m_nWriteIndex);
     *pValue = oidObject;
     m_nWriteIndex += 4;
     m_nTotalBytesWritten += 4;

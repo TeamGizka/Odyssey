@@ -368,7 +368,7 @@ void CSWGuiLevelUpPanel::OnSelectAcceptButton(CSWGuiControl* pControl)
 }
 // PC 0x006EE7D0  Xbox 0x00126FF0
 CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
-                                       unsigned long nCreature)
+                                       OBJECT_ID nCreature)
     : CSWGuiPanel(pManager)
 {
     CExoString sName;

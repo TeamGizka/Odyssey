@@ -106,7 +106,7 @@ void CSWGuiScriptSelect::HandleInputEvent(int nEvent, int nState)
         case 39:
         case 45:
         {
-            unsigned long oid = m_oidCreature;
+            OBJECT_ID oid = m_oidCreature;
             CSWGuiScriptCreature* pCreature =
                 (CSWGuiScriptCreature*)g_pAppManager->m_pServerExoApp
                     ->GetCreatureByGameObjectID(oid);
@@ -138,7 +138,7 @@ void CSWGuiScriptSelect::HandleInputEvent(int nEvent, int nState)
     return CSWGuiPanel::HandleInputEvent(nEvent, nState);
 }
 // PC 0x006E9CA0  Xbox 0x00123A00
-void CSWGuiScriptSelect::SetCreatureID(unsigned long oidCreature)
+void CSWGuiScriptSelect::SetCreatureID(OBJECT_ID oidCreature)
 {
     TraceScriptSelect();
     CSWGuiScriptCreature* pCreature =

@@ -296,7 +296,7 @@ public:
     CSWGuiScriptSelect(CSWGuiManager* pManager);
     virtual ~CSWGuiScriptSelect();
 
-    void SetCreatureID(unsigned long oidCreature);
+    void SetCreatureID(OBJECT_ID oidCreature);
     CExoArrayList<SCRIPT_INFO> m_aScripts;
     CSWGuiListBox m_lbxScripts;
     CSWGuiListBox m_lbxDescription;
@@ -315,7 +315,7 @@ public:
     CSWGuiButton m_btnAccept;
 #endif
     int m_nSelectedScript;
-    unsigned long m_oidCreature;
+    OBJECT_ID m_oidCreature;
     virtual void HandleInputEvent(int nEvent, int nState);
     virtual void OnPanelAdded();
     void SetDescription(unsigned long nStrRef);

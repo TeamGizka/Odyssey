@@ -118,7 +118,7 @@ void CSWCPlaceable::AddFireAndForgetAnimation(unsigned short nAnimation,
     InsertFireForgetAnimation(nAnimation, nLength, fSpeed, pData, 0);
 }
 // PC 0x00682660  Xbox 0x000B77A0
-void CSWCPlaceable::UsePlaceable(unsigned long oidUser, CSWCCreature* pCreature)
+void CSWCPlaceable::UsePlaceable(OBJECT_ID oidUser, CSWCCreature* pCreature)
 {
     CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
     CGuiInGame* pInGame =
@@ -129,13 +129,13 @@ void CSWCPlaceable::UsePlaceable(unsigned long oidUser, CSWCCreature* pCreature)
     }
 }
 // PC 0x006826A0  Xbox 0x000B77E0
-void CSWCPlaceable::BashPlaceable(unsigned long oidUser,
+void CSWCPlaceable::BashPlaceable(OBJECT_ID oidUser,
                                   CSWCCreature* pCreature)
 {
     if (pCreature != NULL)
     {
-        unsigned long oidTarget = m_nId;
-        unsigned long oidCreature = pCreature->m_nId;
+        OBJECT_ID oidTarget = m_nId;
+        OBJECT_ID oidCreature = pCreature->m_nId;
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
         if (pClientExoApp->ShowTutorialWindow(
                 CClientExoApp::TUTORIAL_BASH, oidCreature, oidTarget,
@@ -342,7 +342,7 @@ void CSWCPlaceable::UnloadModel(unsigned char nModel)
     }
 }
 // PC 0x00682DD0  Xbox 0x000B7F20
-void CSWCPlaceable::ActionMenuSecurity(unsigned long oidUser,
+void CSWCPlaceable::ActionMenuSecurity(OBJECT_ID oidUser,
                                        CSWCCreature* pCreature)
 {
     CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
@@ -504,7 +504,7 @@ void CSWCPlaceable::AIUpdate()
             g_pAppManager->m_pClientExoApp->GetClientAIMaster();
         pAIMaster->m_lstObjects.RemoveObject(this);
         CGameObject* pGameObject;
-        unsigned long nId = m_nId;
+        OBJECT_ID nId = m_nId;
         pClient = g_pAppManager->m_pClientExoApp;
         if (pClient->GetGameObjectArray()->Delete(nId, &pGameObject) ==
                 CGameObjectArray::SUCCESS &&
@@ -686,10 +686,10 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 
 #endif
                 lstActions[nAction].m_resIcon = "i_attack";
 
-                unsigned long oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
+                OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
                 CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayer);
-                unsigned long oidPCObject = pPlayer->m_oidPCObject;
-                unsigned long oidCreature = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidPCObject);
+                OBJECT_ID oidPCObject = pPlayer->m_oidPCObject;
+                OBJECT_ID oidCreature = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidPCObject);
                 CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidCreature);
                 if (pObject != NULL && pObject->AsSWCCreature() != NULL)
                 {
@@ -753,7 +753,7 @@ enum { XBOX_TARGET_ACTION_MENU_USE_ITEMS = 5 };
 
 enum { XBOX_ITEM_TARGETING_PLACEABLE = 2 };
 // Xbox 0x000B7F50
-void CSWCPlaceable::MenuActionUseItem(unsigned long oidItem, CSWCCreature* pCreature)
+void CSWCPlaceable::MenuActionUseItem(OBJECT_ID oidItem, CSWCCreature* pCreature)
 {
     pCreature->PerformUseItem(oidItem & ~OBJECT_LISTTYPE_MASK, 0, m_nId, m_vPosition);
 }
@@ -834,10 +834,10 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,
                 lstActions[nAction].m_oidTarget = (unsigned long)this;
                 lstActions[nAction].m_resIcon = "i_openplace";
 
-                unsigned long oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
+                OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
                 CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayer);
-                unsigned long oidPCObject = pPlayer->m_oidPCObject;
-                unsigned long oidCreature = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidPCObject);
+                OBJECT_ID oidPCObject = pPlayer->m_oidPCObject;
+                OBJECT_ID oidCreature = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidPCObject);
                 CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidCreature);
                 if (pObject != NULL && pObject->AsSWCCreature() != NULL)
                 {
@@ -864,10 +864,10 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,
                 lstActions[nAction].m_oidTarget = (unsigned long)this;
                 lstActions[nAction].m_resIcon = "i_attack";
 
-                unsigned long oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
+                OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
                 CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayer);
-                unsigned long oidPCObject = pPlayer->m_oidPCObject;
-                unsigned long oidCreature = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidPCObject);
+                OBJECT_ID oidPCObject = pPlayer->m_oidPCObject;
+                OBJECT_ID oidCreature = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidPCObject);
                 CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidCreature);
                 if (pObject != NULL && pObject->AsSWCCreature() != NULL)
                 {

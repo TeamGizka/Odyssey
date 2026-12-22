@@ -23,7 +23,7 @@ public:
     virtual void SetAmbientDayTrack(int nTrack);
     virtual void SetAmbientNightTrack(int nTrack);
 
-    CSWSAmbientSound(unsigned long oidArea);
+    CSWSAmbientSound(OBJECT_ID oidArea);
 
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     void CacheSound(int nTrack, BOOL bMusic);
@@ -33,7 +33,7 @@ public:
     void SetAmbientNightVolume(int nVolume);
     int GetPlayersInArea(CExoArrayList<unsigned long>* pPlayerList);
 
-    unsigned long m_oidArea;
+    OBJECT_ID m_oidArea;
 };
 
 #endif

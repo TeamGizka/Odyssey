@@ -296,7 +296,7 @@ void CSWGuiMainInterface::SetActionDescription(const CExoString& sDescription)  
 }
 #endif
 // PC 0x006855F0
-int CSWGuiMainInterface::SetTarget(unsigned long nTargetId, int nFlags)
+int CSWGuiMainInterface::SetTarget(OBJECT_ID nTargetId, int nFlags)
 {
     if (m_nTargetId != nTargetId)
     {
@@ -2094,8 +2094,8 @@ void CSWGuiMainInterface::GetActionIcon(
         break;
     case CSWSObject::ACTION_ITEM_CAST_SPELL:
         {
-            unsigned long oidItem =
-                (unsigned long)pAction->m_pParameter[CSWSObjectActionNode::ITEM_SPELL_ITEM_PARAMETER];
+            OBJECT_ID oidItem =
+                (OBJECT_ID)pAction->m_pParameter[CSWSObjectActionNode::ITEM_SPELL_ITEM_PARAMETER];
             CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
             if (pItem != NULL)
             {
@@ -3563,7 +3563,7 @@ void CSWGuiMainInterface::OnCharacterClicked(CSWGuiControl* pControl)  // PC 0x0
 }
 #endif
 // PC 0x0068B7C0
-void CSWGuiMainInterface::AddFloatyText(unsigned long oidObject,
+void CSWGuiMainInterface::AddFloatyText(OBJECT_ID oidObject,
                                         const CExoString& sText,
                                         const Vector& vColor, float fDuration)
 {
@@ -4170,7 +4170,7 @@ void CSWGuiMainInterface::SetupPauseGuiExtent(CSWGuiExtent* pExtent)  // PC 0x00
 }
 #endif
 // PC 0x00688E10  Xbox 0x000D9A10
-void CSWGuiFloatyText::CreateEntry(unsigned long oidObject,
+void CSWGuiFloatyText::CreateEntry(OBJECT_ID oidObject,
                                    const CExoString& sText,
                                    const Vector& vColor, float fDuration)
 {

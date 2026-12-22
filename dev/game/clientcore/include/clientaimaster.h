@@ -23,7 +23,7 @@ public:
     CSWCObject* GetNextObject();
 
     int m_nCount;
-    CExoLinkedList<unsigned long> m_lstObjects;
+    CExoLinkedList<OBJECT_ID> m_lstObjects;
     CExoLinkedListNode* m_pCurrent;
 };
 

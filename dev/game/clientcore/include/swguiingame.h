@@ -325,8 +325,8 @@ public:
     CSWGuiButton m_btnSwitchRight;
     CSWGuiButton m_btnSwitchLeft;
     CExoArrayList<CSWGuiControl*> m_aItemEntries;
-    CExoArrayList<unsigned long> m_aNewItems;
-    unsigned long m_oidSelectedItem;
+    CExoArrayList<OBJECT_ID> m_aNewItems;
+    OBJECT_ID m_oidSelectedItem;
     short m_nSavedTopItem;
     short m_nSavedSelected;
     char m_nCharacter;
@@ -515,7 +515,7 @@ public:
 
     struct ItemListEntry
     {
-        unsigned long m_oidItem;
+        OBJECT_ID m_oidItem;
         CSWGuiHandler m_pfnSelect;
         unsigned long m_bUsable : 1;
         unsigned long m_bEquipped : 1;
@@ -570,7 +570,7 @@ public:
     CSWGuiInGameItemEntry m_aItemRows[NUM_ITEM_ROWS];
     CExoArrayList<unsigned long> m_aNewItems;
     CExoArrayList<ItemListEntry> m_lItems;
-    unsigned long m_oidSelectedItem;
+    OBJECT_ID m_oidSelectedItem;
     short m_nTopItem;
     short m_nSelectedItem;
     unsigned long m_bUpdateItems : 1;

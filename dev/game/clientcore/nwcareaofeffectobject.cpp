@@ -1134,7 +1134,7 @@ void CSWCAreaOfEffectObject::AIUpdate()
         {
             m_nEndTimer = 0;
             AttachToScene(NULL);
-            unsigned long nId = m_nId;
+            OBJECT_ID nId = m_nId;
             g_pAppManager->m_pClientExoApp->GetGameObjectArray()->Delete(nId);
             delete this;
             return;

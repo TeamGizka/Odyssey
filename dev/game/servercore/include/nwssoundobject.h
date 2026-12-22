@@ -10,14 +10,14 @@ class CSWCSoundObject;
 class CSWSSoundObject : public CSWSObject
 {
 public:
-    CSWSSoundObject(unsigned long oidObject);
+    CSWSSoundObject(OBJECT_ID oidObject);
     virtual ~CSWSSoundObject();
 
     virtual void AIUpdate();
     // PC 0x00641DB0
     virtual CSWSSoundObject* AsSWSSoundObject() { return this; }
 
-    virtual void EventHandler(unsigned long nEventId, unsigned long oidCaller,
+    virtual void EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
     void Save(CResGFF* pRes, CResStruct* pStruct);

@@ -74,11 +74,11 @@ class CSWGuiFloatyText : public CSWGuiBlackenedLabel
 public:
     float m_fTimeLeft;
     float m_fDuration;
-    unsigned long m_oidObject;
+    OBJECT_ID m_oidObject;
     unsigned char m_bActive;
     short m_nScreenX;
     short m_nScreenY;
-    void CreateEntry(unsigned long, CExoString const&, Vector const&, float);
+    void CreateEntry(OBJECT_ID, CExoString const&, Vector const&, float);
     BOOL IncrementPosition();
     virtual void Update(float);
 
@@ -379,9 +379,9 @@ public:
     static const unsigned long STRREF_CLEAR_ONE = 48456;
     static const unsigned long STRREF_CLEAR_ALL = 48518;
 #ifndef _XBOX
-    unsigned long m_nTargetId;
+    OBJECT_ID m_nTargetId;
 
-    unsigned long m_oidPlayerCharacter;
+    OBJECT_ID m_oidPlayerCharacter;
     float m_fActionDescriptionTimer;
 
     unsigned long m_nActionDescription;
@@ -407,7 +407,7 @@ public:
     CSWGuiLabel m_lblReticle;
 
     CSWGuiLabel m_lblStickyReticle;
-    unsigned long m_oidStickyTarget;
+    OBJECT_ID m_oidStickyTarget;
     float m_fTargetUpdateDelay;
     CExoArrayList<CSWGuiFloatyText*> m_lFloatyText;
 
@@ -463,8 +463,8 @@ public:
 
     CAurGUIImageInternal* m_pBlackDot;
 #else
-    unsigned long m_nTargetId;
-    unsigned long m_oidPlayerCharacter;
+    OBJECT_ID m_nTargetId;
+    OBJECT_ID m_oidPlayerCharacter;
     float m_fActionDescriptionTimer;
     unsigned long m_nActionDescription;
     CExoArrayList<CSWGuiInterfaceAction> m_aPersonalActionLists[6];
@@ -510,7 +510,7 @@ public:
     CSWGuiMainInterfaceStatus m_aEffects[9];
 #endif
     void SetActionDescription(CExoString const&);
-    int SetTarget(unsigned long, int);
+    int SetTarget(OBJECT_ID, int);
     void ShowActionIcon(int&, CResRef const&, CResRef const&, int, int);
     void OnDefaultActionFocus(CSWGuiControl*);
     void DisplayToolTipMessage();
@@ -574,7 +574,7 @@ public:
     ~CSWGuiMainInterface();
 #endif
     virtual void Draw(float);
-    void AddFloatyText(unsigned long, CExoString const&, Vector const&, float);
+    void AddFloatyText(OBJECT_ID, CExoString const&, Vector const&, float);
     void OnDefaultActionLeft(CSWGuiControl*);
     CSWGuiMainInterface(CSWGuiManager*);
 };

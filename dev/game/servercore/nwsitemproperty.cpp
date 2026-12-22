@@ -103,7 +103,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
     pAttackEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
         (pAttackEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     {
-        unsigned long oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->m_nId;
 
         pAttackEffect->SetCreator(oidItem);
     }
@@ -183,7 +183,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
     pDamageEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
         (pDamageEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     {
-        unsigned long oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->m_nId;
 
         pDamageEffect->SetCreator(oidItem);
     }
@@ -303,7 +303,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementPenalty(CSWSItem* pItem,
     pAttackEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
         (pAttackEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     {
-        unsigned long oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->m_nId;
 
         pAttackEffect->SetCreator(oidItem);
     }
@@ -356,7 +356,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementPenalty(CSWSItem* pItem,
     pDamageEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
         (pDamageEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     {
-        unsigned long oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->m_nId;
 
         pDamageEffect->SetCreator(oidItem);
     }
@@ -427,7 +427,7 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
         {
-            unsigned long oidItem = pItem->m_nId;
+            OBJECT_ID oidItem = pItem->m_nId;
 
             pEffect->SetCreator(oidItem);
         }
@@ -642,7 +642,7 @@ int CSWSItemPropertyHandler::ApplyAttackPenalty(CSWSItem* pItem,
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     {
-        unsigned long oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->m_nId;
 
         pEffect->SetCreator(oidItem);
     }
@@ -930,7 +930,7 @@ int CSWSItemPropertyHandler::ApplySpecialWalk(CSWSItem* pItem,
     pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
                           SUBTYPE_MAGICAL;
     {
-        unsigned long oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->m_nId;
 
         pEffect->SetCreator(oidItem);
     }
@@ -944,7 +944,7 @@ int CSWSItemPropertyHandler::ApplySpecialWalk(CSWSItem* pItem,
     pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
                           SUBTYPE_MAGICAL;
     {
-        unsigned long oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->m_nId;
 
         pEffect->SetCreator(oidItem);
     }
@@ -985,7 +985,7 @@ int CSWSItemPropertyHandler::ApplyFreedomOfMovement(CSWSItem* pItem,
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
         {
-            unsigned long oidItem = pItem->m_nId;
+            OBJECT_ID oidItem = pItem->m_nId;
 
             pEffect->SetCreator(oidItem);
         }
@@ -1000,7 +1000,7 @@ int CSWSItemPropertyHandler::ApplyFreedomOfMovement(CSWSItem* pItem,
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
         {
-            unsigned long oidItem = pItem->m_nId;
+            OBJECT_ID oidItem = pItem->m_nId;
 
             pEffect->SetCreator(oidItem);
         }
@@ -1015,7 +1015,7 @@ int CSWSItemPropertyHandler::ApplyFreedomOfMovement(CSWSItem* pItem,
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
         {
-            unsigned long oidItem = pItem->m_nId;
+            OBJECT_ID oidItem = pItem->m_nId;
 
             pEffect->SetCreator(oidItem);
         }
@@ -1030,7 +1030,7 @@ int CSWSItemPropertyHandler::ApplyFreedomOfMovement(CSWSItem* pItem,
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
         {
-            unsigned long oidItem = pItem->m_nId;
+            OBJECT_ID oidItem = pItem->m_nId;
 
             pEffect->SetCreator(oidItem);
         }
@@ -1140,7 +1140,7 @@ int CSWSItemPropertyHandler::ApplyDamagePenalty(CSWSItem* pItem,
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     {
-        unsigned long oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->m_nId;
 
         pEffect->SetCreator(oidItem);
     }
@@ -1253,7 +1253,7 @@ int CSWSItemPropertyHandler::ApplyDamageVulnerability(
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     {
-        unsigned long oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->m_nId;
 
         pEffect->SetCreator(oidItem);
     }

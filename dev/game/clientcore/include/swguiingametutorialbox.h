@@ -10,8 +10,8 @@ class CSWGuiManager;
 class CSWGuiTutorialBox : public CSWGuiMessageBox
 {
 public:
-    unsigned long m_oidInstigator;
-    unsigned long m_oidTarget;
+    OBJECT_ID m_oidInstigator;
+    OBJECT_ID m_oidTarget;
     unsigned long m_nActionParam;
     BOOL m_bWasPausedByCombat;
     unsigned char m_nTutorialReason;
@@ -20,8 +20,8 @@ public:
 
     CSWGuiTutorialBox(CSWGuiManager* pManager);
     virtual void SetMessage(unsigned long nStrRef);
-    int SetTutorialInstigator(unsigned long oidInstigator,
-                              unsigned long oidTarget,
+    int SetTutorialInstigator(OBJECT_ID oidInstigator,
+                              OBJECT_ID oidTarget,
                               unsigned long nActionParam);
     int TutorialReasonIsValid(unsigned char nReason);
     void MessageBoxUnpause(CSWGuiControl* pControl);

@@ -28,7 +28,7 @@ public:
         STRREF_POWER_UNAVAILABLE = 42186
     };
 
-    CSWGuiPowersLevelUp(CSWGuiManager* pManager, unsigned long nCreature);
+    CSWGuiPowersLevelUp(CSWGuiManager* pManager, OBJECT_ID nCreature);
     virtual ~CSWGuiPowersLevelUp();
 
 #ifndef _XBOX

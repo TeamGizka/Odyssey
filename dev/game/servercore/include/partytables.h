@@ -29,19 +29,19 @@ public:
     void ClearInventory();
     int GetIsNPCAvailable(int nNPC);
     unsigned char GetNumNPCAvailable();
-    int SetNPCObject(int nNPC, unsigned long oidNPC);
+    int SetNPCObject(int nNPC, OBJECT_ID oidNPC);
     BOOL GetIsMember(int nNPC);
-    BOOL GetIsMember(unsigned long oidObject);
-    BOOL GetIsAvailable(unsigned long oidObject);
+    BOOL GetIsMember(OBJECT_ID oidObject);
+    BOOL GetIsAvailable(OBJECT_ID oidObject);
     unsigned char GetNPCSelectability(int nNPC);
     int SetNPCSelectability(int nNPC, unsigned char nSelectability);
-    int GetNPCID(unsigned long oidObject);
+    int GetNPCID(OBJECT_ID oidObject);
     int AddGameInProgress();
     void RemoveGameInProgress();
     int ClearMembers();
     int ClearMember(int nNPC);
-    BOOL GetIsLeader(unsigned long oidObject);
-    void SetLeader(unsigned long oidObject);
+    BOOL GetIsLeader(OBJECT_ID oidObject);
+    void SetLeader(OBJECT_ID oidObject);
     void SetPartyFollowState(int nFollowState);
     int SetReturnStrref(int nReturnFlag, unsigned long nStrref,
                         unsigned long nTitleStrref);
@@ -53,11 +53,11 @@ public:
     void AutoLevelUpNPCs();
     BOOL KillNPCObject(int nNPC, BOOL bFade);
     BOOL RemoveMember(int nNPC);
-    BOOL AddMember(int nNPC, unsigned long oidMember);
+    BOOL AddMember(int nNPC, OBJECT_ID oidMember);
     void TransferInventory(CSWSCreature* pCreature);
     int AddNPC(int nNPC, CSWSCreature* pCreature);
     int AddNPC(int nNPC, const CExoString& sTemplate);
-    unsigned long GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect);
+    OBJECT_ID GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect);
     void DistributeExperience(int nExperience, BOOL bFeedback);
     int SpawnNPC(int nNPC, BOOL bUseSpawnPoint, const Vector& vPosition,
                  const Vector& vOrientation, BOOL bResurrect);
@@ -83,7 +83,7 @@ public:
 
     int m_nNumMembers;
     int m_anMembers[2];
-    unsigned long m_aoidNPC[MAX_NPCS];
+    OBJECT_ID m_aoidNPC[MAX_NPCS];
     int m_abNPCAvailable[MAX_NPCS];
     unsigned char m_anNPCSelectability[MAX_NPCS];
     int m_abPlanetAvailable[GALAXY_MAP_NUM_POINTS];

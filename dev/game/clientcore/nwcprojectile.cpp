@@ -191,7 +191,7 @@ void CSWCProjectile::SetProjectileVelAndAccel(const Vector& vDirection)
         CGameObjectArray* pArray =
             g_pAppManager->GetClientExoApp()->GetGameObjectArray();
         CGameObject* pTarget;
-        unsigned long oidTarget = m_nDesiredTargetId;
+        OBJECT_ID oidTarget = m_nDesiredTargetId;
         if (pArray->GetGameObject(oidTarget, &pTarget) ==
                 CGameObjectArray::SUCCESS &&
             pTarget->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
@@ -451,7 +451,7 @@ void CSWCProjectile::SetSpawnCombatVisualOnImpact(unsigned char bSpawn,
     m_nCombatVisualEffect = nEffect;
 }
 // PC 0x006D42D0  Xbox 0x001051D0
-void CSWCProjectile::SetDesiredTargetObject(unsigned long nTargetId,
+void CSWCProjectile::SetDesiredTargetObject(OBJECT_ID nTargetId,
                                             const CExoString& sImpactHook)
 {
     CSWCObject* pObject =
@@ -1877,7 +1877,7 @@ void CSWCProjectile::AIUpdate()
                 m_nProjectileType >= PROJECTILE_PATH_TYPE_PARRIED &&
                 !m_bImpactAnimationStarted)
             {
-                unsigned long oidTarget = m_nDesiredTargetId;
+                OBJECT_ID oidTarget = m_nDesiredTargetId;
                 CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->
                     GetCreatureByGameObjectID(oidTarget);
                 if (pCreature != NULL &&

@@ -51,16 +51,16 @@ CSWGuiBarkBubble::~CSWGuiBarkBubble()
     }
 }
 // PC 0x006A9920  Xbox 0x000D5C90
-void CSWGuiBarkBubble::SetBark(unsigned long oidSpeaker,
+void CSWGuiBarkBubble::SetBark(OBJECT_ID oidSpeaker,
                                const CExoString& sBarkText,
                                const CResRef& cSound, BOOL bForceVisible)
 {
     SWGUIBARKBUBBLE_TRACE();
-    unsigned long oidPC =
+    OBJECT_ID oidPC =
         g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(
             g_pAppManager->m_pServerExoApp->GetPlayerCreatureId())->m_oidPCObject;
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
-    unsigned long oidClientPC = pClientExoApp->ServerToClientObjectId(oidPC);
+    OBJECT_ID oidClientPC = pClientExoApp->ServerToClientObjectId(oidPC);
     CClientExoApp* pObjectApp = g_pAppManager->m_pClientExoApp;
     CSWCObject* pPlayerObject = pObjectApp->GetGameObject(oidClientPC);
     CExoString sText(sBarkText);

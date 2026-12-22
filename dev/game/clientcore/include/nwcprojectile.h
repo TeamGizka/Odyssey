@@ -60,7 +60,7 @@ public:
 
     Vector m_vStartPosition;
     Vector m_vTargetPosition;
-    unsigned long m_nTargetId;
+    OBJECT_ID m_nTargetId;
     int m_nProjectileType;
     int m_nDuration;
     int m_nElapsedTime;
@@ -137,7 +137,7 @@ public:
     int m_nCombatVisualSpellId;
     Vector m_vDesiredPosition;
     unsigned long m_nDesiredPositionTimer;
-    unsigned long m_nDesiredTargetId;
+    OBJECT_ID m_nDesiredTargetId;
     CExoString m_sImpactHook;
 
     CResRef m_cProjectileSound;
@@ -170,7 +170,7 @@ public:
     Vector m_vSourcePosition;
     int m_nSourceDuration;
     float m_fSourceDistance;
-    unsigned long m_nSourceTargetId;
+    OBJECT_ID m_nSourceTargetId;
 
     CSWCProjectile();
     virtual ~CSWCProjectile();
@@ -196,7 +196,7 @@ public:
     BOOL SetAnimation(unsigned short nAnimation);
     void SetSpawnCombatVisualOnImpact(unsigned char bSpawn, int nSpellId,
                                       short nEffect);
-    void SetDesiredTargetObject(unsigned long nTargetId,
+    void SetDesiredTargetObject(OBJECT_ID nTargetId,
                                 const CExoString& sImpactHook);
     void CreateMuzzleFlash(const CExoString& sModel, CAurObject* pObject,
                            const CExoString& sHook);

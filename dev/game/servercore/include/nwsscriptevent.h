@@ -110,11 +110,11 @@ public:
     float GetFloat(int nIndex);
     int GetInteger(int nIndex);
     CExoString GetString(int nIndex);
-    unsigned long GetObjectID(int nIndex);
+    OBJECT_ID GetObjectID(int nIndex);
     void SetInteger(int nIndex, int nValue);
     void SetFloat(int nIndex, float fValue);
     void SetString(int nIndex, const CExoString& sValue);
-    void SetObjectID(int nIndex, unsigned long oidObject);
+    void SetObjectID(int nIndex, OBJECT_ID oidObject);
 
 
     BOOL SaveEvent(CResGFF* pRes, CResStruct* pStruct);
@@ -125,7 +125,7 @@ public:
     CExoArrayList<int> m_lstIntegers;
     CExoArrayList<float> m_lstFloats;
     CExoArrayList<CExoString> m_lstStrings;
-    CExoArrayList<unsigned long> m_lstObjectIDs;
+    CExoArrayList<OBJECT_ID> m_lstObjectIDs;
 };
 
 #endif

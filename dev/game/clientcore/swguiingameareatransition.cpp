@@ -31,7 +31,7 @@ CSWGuiInGameAreaTransition::CSWGuiInGameAreaTransition(CSWGuiManager* pManager)
     m_nDefaultTop = m_cExtent.m_nTop;
 }
 // PC 0x006C7EC0  Xbox 0x000F47B0
-void CSWGuiInGameAreaTransition::SetTransitionObject(unsigned long oidObject,
+void CSWGuiInGameAreaTransition::SetTransitionObject(OBJECT_ID oidObject,
                                                      const Vector& vPosition)
 {
     TraceAreaTransition();

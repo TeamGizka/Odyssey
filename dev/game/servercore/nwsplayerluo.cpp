@@ -109,7 +109,7 @@ CSWSItem* CSWSPlayerLUOInventory::ItemListGetItem(CExoLinkedListNode* pNode,
     return NULL;
 }
 // Dead code: not in the PC executable
-unsigned long CSWSPlayerLUOInventory::ItemListGetItemObjectID(
+OBJECT_ID CSWSPlayerLUOInventory::ItemListGetItemObjectID(
     CExoLinkedListNode* pNode, unsigned char nList)
 {
     CSWSPlayerLUOInventoryItem* pItem = NULL;
@@ -256,7 +256,7 @@ void CSWSPlayerLUOInventory::ItemListRemove(CExoLinkedListNode* pNode,
     }
 }
 // PC 0x005CA630  Xbox 0x00244CF0
-void CSWSPlayerLUOInventory::ItemListAddHead(unsigned long oidItem,
+void CSWSPlayerLUOInventory::ItemListAddHead(OBJECT_ID oidItem,
                                              unsigned char nList,
                                              unsigned long nStackSize,
                                              unsigned long nCost)

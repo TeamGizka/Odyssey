@@ -16,7 +16,7 @@ class CSWGuiLevelUpCharGen;
 class CSWGuiLevelUpCharGen : public CSWGuiPanel
 {
 public:
-    CSWGuiLevelUpCharGen(CSWGuiManager* pManager, unsigned long nCreature,
+    CSWGuiLevelUpCharGen(CSWGuiManager* pManager, OBJECT_ID nCreature,
                          CSWCCreature* pCreature);
     virtual ~CSWGuiLevelUpCharGen();
     virtual void HandleInputEvent(int nEvent, int nState);
@@ -85,7 +85,7 @@ public:
     CExoString m_sClass;
     CExoString m_sName;
     int m_nPortraitId;
-    unsigned long m_nCreatureId;
+    OBJECT_ID m_nCreatureId;
 };
 
 #endif

@@ -462,9 +462,9 @@ void SwitchWeaponEvent(CAurObject* pObject, char* sEvent, void* pData)
     CSWCItem* pPreviousItem = NULL;
     if (pCreature != NULL)
     {
-        unsigned long oidRight = pCreature->GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND);
+        OBJECT_ID oidRight = pCreature->GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND);
         CSWCItem* pRightItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidRight);
-        unsigned long oidLeft = pCreature->GetEquippedItemID(INVENTORY_SLOT_LEFTHAND);
+        OBJECT_ID oidLeft = pCreature->GetEquippedItemID(INVENTORY_SLOT_LEFTHAND);
         CSWCItem* pLeftItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidLeft);
         float fWeaponScale;
         bool bScaleMissing;
@@ -693,12 +693,12 @@ BOOL CSWCCreature::ComputeWeaponOverlays(BOOL bCheckAnimations, BOOL bUnused)
                                     if (pLastOverlayBase->GetOverlayAnimationPlaying(10042) != 1 &&
                                         m_bAmbientPause == FALSE && m_nWeaponOverlayState != 0)
                                     {
-                                        unsigned long oidLeftItem = GetEquippedItemID(INVENTORY_SLOT_LEFTHAND);
+                                        OBJECT_ID oidLeftItem = GetEquippedItemID(INVENTORY_SLOT_LEFTHAND);
                                         g_pAppManager->m_pClientExoApp->GetItemByGameObjectID(oidLeftItem);
                                         if (m_nCombatState != COMBAT_STATE_ACTIVE)
                                         {
                                             GetAnimationBase();
-                                            unsigned long oidRightItem = GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND);
+                                            OBJECT_ID oidRightItem = GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND);
                                             g_pAppManager->m_pClientExoApp->GetItemByGameObjectID(oidRightItem);
                                         }
                                     }
@@ -1286,8 +1286,8 @@ void CSWCCreature::UpdateWeaponClass()
     {
         EXOLOG("CSWCCreature::UpdateWeaponClass() pause ready animation %d\n", GetPauseReadyAnimation());
     }
-    unsigned long oidRightHand = m_aoidEquippedItems[EQUIPPED_ITEM_RIGHTHAND];
-    unsigned long oidLeftHand = m_aoidEquippedItems[EQUIPPED_ITEM_LEFTHAND];
+    OBJECT_ID oidRightHand = m_aoidEquippedItems[EQUIPPED_ITEM_RIGHTHAND];
+    OBJECT_ID oidLeftHand = m_aoidEquippedItems[EQUIPPED_ITEM_LEFTHAND];
     unsigned char bLightsaber = CSWCAnimBase::WIELD_CLASS_NONE;
     unsigned char nOffHandType = 0;
     if (oidRightHand == OBJECT_INVALID)
@@ -1451,7 +1451,7 @@ void CSWCCreature::SetStealthState(int nState, BOOL bSuppressAnimation)
     m_nStealthState = nState;
 }
 // PC 0x00613A70  Xbox 0x00043DD0
-void CSWCCreature::UpdateRelativePerception(unsigned long oidObject)
+void CSWCCreature::UpdateRelativePerception(OBJECT_ID oidObject)
 {
     int i;
     CSWVisibilityNode* pNode;
@@ -1795,7 +1795,7 @@ void CSWCCreature::SetDesiredOrientationForLock()
     if (pObjectArray == NULL)
         return;
 
-    unsigned long oidTarget = m_oidLockTarget;
+    OBJECT_ID oidTarget = m_oidLockTarget;
     CGameObject* pObject;
     if (pObjectArray->GetGameObject(oidTarget, &pObject) ==
         CGameObjectArray::SUCCESS)
@@ -2368,7 +2368,7 @@ void CSWCCreature::UpdateRelativePerception(CSWVisibilityNode* pNode)
 {
     int bInvisible = FALSE;
     BOOL bVisible = FALSE;
-    unsigned long oidObject = pNode->m_oidObject;
+    OBJECT_ID oidObject = pNode->m_oidObject;
     CSWCCreature* pCreature =
         g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(oidObject);
     if (pCreature != NULL)
@@ -2403,7 +2403,7 @@ void CSWCCreature::UpdateRelativePerception(CSWVisibilityNode* pNode)
     }
 }
 // PC 0x0060CA80  Xbox 0x0003CAB0
-unsigned long CSWCCreature::GetEquippedItemID(unsigned long nSlot)
+OBJECT_ID CSWCCreature::GetEquippedItemID(unsigned long nSlot)
 {
     switch (nSlot)
     {
@@ -2442,7 +2442,7 @@ unsigned long CSWCCreature::GetEquippedItemID(unsigned long nSlot)
     }
 }
 // PC 0x0060CBD0  Xbox 0x0003CC00
-void CSWCCreature::SetEquippedItemID(unsigned long nSlot, unsigned long oidItem)
+void CSWCCreature::SetEquippedItemID(unsigned long nSlot, OBJECT_ID oidItem)
 {
     switch (nSlot)
     {
@@ -2585,7 +2585,7 @@ int CSWCCreature::GetLastInstant(unsigned long nSlot)
     }
 }
 // PC 0x0060D020  Xbox 0x0003D050
-void CSWCCreature::SetItemUnEquippedByMe(unsigned long oidItem)
+void CSWCCreature::SetItemUnEquippedByMe(OBJECT_ID oidItem)
 {
     if (oidItem != CGameObjectArray::INVALIDOBJID)
     {
@@ -2601,7 +2601,7 @@ void CSWCCreature::SetItemUnEquippedByMe(unsigned long oidItem)
     }
 }
 // PC 0x0060D070  Xbox 0x0003D0A0
-unsigned long CSWCCreature::GetAttackingWeapon(int nAttackType)
+OBJECT_ID CSWCCreature::GetAttackingWeapon(int nAttackType)
 {
     switch (nAttackType)
     {
@@ -2686,7 +2686,7 @@ unsigned short CSWCCreature::ResolveReactionAnimation(unsigned short nAnimation,
 void CSWCCreature::EquipToInventorySlot(unsigned long nSlot, CSWCItem* pItem)
 {
     CAurObject* pModel;
-    unsigned long oidItem;
+    OBJECT_ID oidItem;
     if (pItem != NULL)
     {
         pModel = pItem->GetModel(MODEL_SLOT_DEFAULT, 1);
@@ -3488,7 +3488,7 @@ void CSWCCreature::DoFootstepAudio(unsigned char nFootstep)
 {
     if (nFootstep == 0)
     {
-        unsigned long oidCreature = m_nId;
+        OBJECT_ID oidCreature = m_nId;
 
         if (g_pAppManager->m_pClientExoApp->GetPlayerCreatureId() ==
             oidCreature)
@@ -3678,14 +3678,14 @@ void CSWCCreature::SetCombatState(int nState)
             {
                 if (pServerCreature->GetDeadTemp() == 0)
                 {
-                    unsigned long oidRightItem = GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND);
+                    OBJECT_ID oidRightItem = GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND);
                     if (oidRightItem != OBJECT_INVALID)
                     {
                         CSWCObject* pRightItem = g_pAppManager->GetClientExoApp()->GetGameObject(oidRightItem);
                         if (pRightItem != NULL && pRightItem->AsSWCItem() != NULL)
                             pRightItem->AsSWCItem()->PowerItem(nState, 0, 1, 0);
                     }
-                    unsigned long oidLeftItem = GetEquippedItemID(INVENTORY_SLOT_LEFTHAND);
+                    OBJECT_ID oidLeftItem = GetEquippedItemID(INVENTORY_SLOT_LEFTHAND);
                     if (oidLeftItem != OBJECT_INVALID)
                     {
                         CSWCObject* pLeftItem = g_pAppManager->GetClientExoApp()->GetGameObject(oidLeftItem);
@@ -4162,7 +4162,7 @@ void CSWCCreature::ActionMenuUseAttackFeat(unsigned long nFeat,
 {
     if (g_pRules->GetFeat((unsigned short)nFeat) != NULL)
     {
-        unsigned long oidCreature = m_nId;
+        OBJECT_ID oidCreature = m_nId;
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
         if (pClientExoApp->ShowTutorialWindow(0, oidCreature, OBJECT_INVALID,
                                               (unsigned short)nFeat) == 0)
@@ -4467,7 +4467,7 @@ void CSWCCreature::CreateHostileItemEntry(
     }
 }
 // PC 0x00617E40  Xbox 0x000485F0
-void CSWCCreature::PartyMenuUseHostileItem(unsigned long oidItem,
+void CSWCCreature::PartyMenuUseHostileItem(OBJECT_ID oidItem,
                                            CSWCCreature* pTarget)
 {
     CSWSItem* pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidItem);
@@ -4589,7 +4589,7 @@ void HitEvent(CAurObject* pObject, char* sEvent, void* pData)
     }
 }
 // PC 0x006146E0  Xbox 0x00044AB0
-int CSWCCreature::LookAt(unsigned long oidTarget, float fTime)
+int CSWCCreature::LookAt(OBJECT_ID oidTarget, float fTime)
 {
     CExoString sTargetPart;
     CExoString sHeadBone;
@@ -4987,7 +4987,7 @@ void CSWCCreature::EvaluateNewWayPoints(int nWayPointCount, Vector* pWayPoints,
     }
 }
 // PC 0x0060ED80  Xbox 0x0003EFA0
-void CSWCCreature::SetThrownLightsaber(unsigned long oidThrownLightsaber)
+void CSWCCreature::SetThrownLightsaber(OBJECT_ID oidThrownLightsaber)
 {
     this->m_oidThrownLightsaber = oidThrownLightsaber;
 }
@@ -5065,7 +5065,7 @@ void CSWCCreature::UpdatePopUpBubble()
 }
 // PC 0x0060EE00  Xbox 0x0003F020
 void CSWCCreature::PerformSkill(unsigned char nSkill, unsigned char nUseType,
-                                unsigned long oidTarget)
+                                OBJECT_ID oidTarget)
 {
     if (oidTarget != CGameObjectArray::INVALIDOBJID)
     {
@@ -5081,8 +5081,8 @@ void CSWCCreature::PerformSkill(unsigned char nSkill, unsigned char nUseType,
     }
 }
 // PC 0x0060EE60  Xbox 0x0003F080
-void CSWCCreature::PerformUseItem(unsigned long oidItem, int nPropertyIndex,
-                                  unsigned long oidTarget,
+void CSWCCreature::PerformUseItem(OBJECT_ID oidItem, int nPropertyIndex,
+                                  OBJECT_ID oidTarget,
                                   const Vector& vTarget)
 {
     CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
@@ -5095,8 +5095,8 @@ void CSWCCreature::PerformUseItem(unsigned long oidItem, int nPropertyIndex,
     }
 }
 // PC 0x0060EEA0  Xbox 0x0003F0C0
-void CSWCCreature::PerformGiveItem(unsigned long oidItem,
-                                   unsigned long oidTarget, int nStack)
+void CSWCCreature::PerformGiveItem(OBJECT_ID oidItem,
+                                   OBJECT_ID oidTarget, int nStack)
 {
     CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
 
@@ -5107,7 +5107,7 @@ void CSWCCreature::PerformGiveItem(unsigned long oidItem,
     }
 }
 // PC 0x0060EEE0  Xbox 0x0003F0F0
-void CSWCCreature::PerformAttack(unsigned long oidTarget)
+void CSWCCreature::PerformAttack(OBJECT_ID oidTarget)
 {
     CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
 
@@ -5118,7 +5118,7 @@ void CSWCCreature::PerformAttack(unsigned long oidTarget)
 }
 // PC 0x0060EF10  Xbox 0x0003F120
 void CSWCCreature::PerformCastSpell(unsigned long nSpell,
-                                    unsigned long oidTarget,
+                                    OBJECT_ID oidTarget,
                                     const Vector& vTarget,
                                     unsigned char nMultiClass,
                                     unsigned char nDomainLevel,
@@ -5141,7 +5141,7 @@ int CSWCCreature::SetInParty(BOOL bInParty)
         m_bInParty = bInParty;
         if (bInParty != FALSE)
         {
-            unsigned long oidCreature = m_nId;
+            OBJECT_ID oidCreature = m_nId;
             return g_pAppManager->m_pClientExoApp->GetSWParty()->AddCharacter(
                 oidCreature);
         }
@@ -5149,7 +5149,7 @@ int CSWCCreature::SetInParty(BOOL bInParty)
         {
             g_pAppManager->m_pClientExoApp->GetSWParty()->SetLeader(-3);
         }
-        unsigned long oidCreature = m_nId;
+        OBJECT_ID oidCreature = m_nId;
         return g_pAppManager->m_pClientExoApp->GetSWParty()->RemoveCharacter(
             oidCreature);
     }
@@ -5187,7 +5187,7 @@ int CSWCCreature::GetPauseReadyAnimation()
     if (pServer == NULL)
         return CREATURE_ANIMATION_LOOPING_PAUSE;
 
-    unsigned long oidObject = m_nId;
+    OBJECT_ID oidObject = m_nId;
     if (pServer->IsInjured(oidObject))
     {
         if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode !=
@@ -5228,7 +5228,7 @@ void CSWCCreature::SetSWAnimationSpeed(float fSpeed, float fTargetSpeed)
 int CSWCCreature::IsDriveAnimationBlocked()
 {
     int nEngagedState = m_nEngagedState;
-    unsigned long oidServer =
+    OBJECT_ID oidServer =
         g_pAppManager->m_pServerExoApp->ClientToServerObjectId(m_nId);
 
     if (g_pAppManager->m_pServerExoApp->IsActionsPending(oidServer))
@@ -5374,7 +5374,7 @@ void CSWCCreature::ForceMenuAction(unsigned long nAction,
     }
 }
 // PC 0x0060F4B0  Xbox 0x0003F750
-void CSWCCreature::PartyMenuStealth(unsigned long oidTarget,
+void CSWCCreature::PartyMenuStealth(OBJECT_ID oidTarget,
                                     CSWCCreature* pTarget)
 {
     if (g_pAppManager->m_pServerExoApp->GetPartyTable()->m_bSoloMode != FALSE ||
@@ -5388,7 +5388,7 @@ void CSWCCreature::PartyMenuStealth(unsigned long oidTarget,
     }
 }
 // PC 0x0060F510  Xbox 0x0003F7F0
-int CSWCCreature::BarkString(unsigned long nStrRef, const CExoString& sText,
+int CSWCCreature::BarkString(OBJECT_ID nStrRef, const CExoString& sText,
                              const CResRef& cSound, BOOL bFlag)
 {
     LipSync(cSound);
@@ -5757,7 +5757,7 @@ void CSWCCreature::FollowAnimationUpdate()
          GetServerCreature()->IsDebilitated()))
         return;
 
-    unsigned long oidCreature = m_nId;
+    OBJECT_ID oidCreature = m_nId;
     BOOL bSetAnimation = TRUE;
     int nIndex = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(oidCreature);
     if (nIndex == 1 || nIndex == 2)
@@ -5968,7 +5968,7 @@ int CSWCCreature::StopLipSync()
     return m_pAnimBase->SetAnimationVisemes(NULL, NULL, 0, 0.0f);
 }
 // PC 0x0060F560  Xbox 0x00097810
-int CSWCCreature::BarkBubble(unsigned long nStrRef, const CExoString& sText,
+int CSWCCreature::BarkBubble(OBJECT_ID nStrRef, const CExoString& sText,
                              const CResRef& cSound, int nFlags)
 {
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
@@ -6099,7 +6099,7 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x006165
     return 0;
 }
 #endif
-void CSWCCreature::PerformUseHostileItem(unsigned long nItem,  // PC 0x006167D0  Xbox 0x00046C70
+void CSWCCreature::PerformUseHostileItem(OBJECT_ID nItem,  // PC 0x006167D0  Xbox 0x00046C70
                                         CSWCCreature* pTarget)
 {
     if (pTarget != NULL)
@@ -6109,10 +6109,10 @@ void CSWCCreature::PerformUseHostileItem(unsigned long nItem,  // PC 0x006167D0 
     PartyMenuUseItem(nItem, pTarget);
 }
 // PC 0x0060F590  Xbox 0x0003F840
-void CSWCCreature::PartyMenuUseItem(unsigned long oidItem,
+void CSWCCreature::PartyMenuUseItem(OBJECT_ID oidItem,
                                     CSWCCreature* pTarget)
 {
-    unsigned long oidCreature = m_nId;
+    OBJECT_ID oidCreature = m_nId;
     oidItem &= ~OBJECT_LISTTYPE_MASK;
 
     if (pTarget->m_nId != oidCreature)
@@ -6753,7 +6753,7 @@ void CSWCCreature::UpdateRollingFootstepSound()
     }
 }
 // PC 0x00610950  Xbox 0x00040C40
-void CSWCCreature::SetLockOrientationToObject(unsigned long oidTarget, BOOL bForce)
+void CSWCCreature::SetLockOrientationToObject(OBJECT_ID oidTarget, BOOL bForce)
 {
     if (g_pAppManager->m_pServerExoApp != NULL)
     {
@@ -6804,7 +6804,7 @@ void CSWCCreature::PerformCombatFeat(unsigned short nFeat, CSWCCreature* pTarget
 void CSWCCreature::SetCombatMode(int nMode)
 {
     m_bCombatMode = nMode;
-    unsigned long oidCreature = m_nId;
+    OBJECT_ID oidCreature = m_nId;
     if (oidCreature == g_pAppManager->m_pClientExoApp->GetPlayerCreatureId())
     {
         g_pAppManager->m_pClientExoApp->SetCombatMode(m_bCombatMode);
@@ -6859,7 +6859,7 @@ void CSWCCreature::GetUsableItems(  // PC 0x006197D0
     {
         if (pServerCreature->GetArea()->GetPlayerRestrictMode() == 0)
         {
-            unsigned long oidItem = m_aoidEquippedItems[EQUIPPED_ITEM_RIGHTRING];
+            OBJECT_ID oidItem = m_aoidEquippedItems[EQUIPPED_ITEM_RIGHTRING];
             CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
             if (pItem != NULL)
             {
@@ -6912,7 +6912,7 @@ void CSWCCreature::GetCombatFeatsSkills(
     if (pServerCreature != NULL &&
         pServerCreature->GetArea()->m_nPlayerRestrictMode == 0)
     {
-        unsigned long oidWeapon = GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND);
+        OBJECT_ID oidWeapon = GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND);
         CSWCObject* pWeapon;
         CSWBaseItem* pBaseItem;
         int nFeat;
@@ -7390,7 +7390,7 @@ void CSWCCreature::AnimationUpdate()
         if (AnimationPause(m_nCurrentAnimation) &&
             m_nCurrentAnimation != CREATURE_ANIMATION_FIREFORGET_CHOKE)
         {
-            unsigned long oidObject = m_nId;
+            OBJECT_ID oidObject = m_nId;
             CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
             if (!pServer->IsInjured(oidObject))
                 return;
@@ -7819,7 +7819,7 @@ enum
     XBOX_ACTION_STEALTH = 1021
 };
 // Xbox 0x0003FE40
-void CSWCCreature::ActionMenuSetMine(unsigned long oidItem, CSWCCreature* pTarget)
+void CSWCCreature::ActionMenuSetMine(OBJECT_ID oidItem, CSWCCreature* pTarget)
 {
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     CSWSCreature* pPlayer =
@@ -7945,7 +7945,7 @@ void CSWCCreature::GetUsableItems(CExoArrayList<CSWGuiInterfaceAction>& lstActio
     {
         if (pServerCreature->GetArea()->GetPlayerRestrictMode() == 0)
         {
-            unsigned long oidItem = m_aoidEquippedItems[EQUIPPED_ITEM_RIGHTRING];
+            OBJECT_ID oidItem = m_aoidEquippedItems[EQUIPPED_ITEM_RIGHTRING];
             CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
             if (pItem != NULL)
             {
@@ -8037,10 +8037,10 @@ void CSWCCreature::GetFriendlyInterfaceActions(
     lstActions[nAction].m_oidTarget = (unsigned long)this;
     lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_DIALOG;
     lstActions[nAction].m_resIcon = "i_dialog";
-    unsigned long oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
+    OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
     CSWSPlayer* pServerPC = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayer);
-    unsigned long oidServerPC = pServerPC->m_oidPCObject;
-    unsigned long oidPC = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidServerPC);
+    OBJECT_ID oidServerPC = pServerPC->m_oidPCObject;
+    OBJECT_ID oidPC = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidServerPC);
     CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidPC);
     if (pObject != NULL && pObject->AsSWCCreature() != NULL)
     {

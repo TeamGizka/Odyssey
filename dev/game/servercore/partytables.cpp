@@ -40,7 +40,7 @@ int CSWPartyTable::SpawnNPC(int nNPC, BOOL bUsePosition, const Vector& vPosition
                             const Vector& vOrientation, BOOL bResurrect)
 {
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-    unsigned long oidNPC = GetNPCObject(nNPC, 1, bResurrect);
+    OBJECT_ID oidNPC = GetNPCObject(nNPC, 1, bResurrect);
     CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(oidNPC);
     if (pCreature != NULL)
     {
@@ -132,7 +132,7 @@ void CSWPartyTable::DistributeExperience(int nExperience, BOOL bFeedback)
             g_pAppManager->m_pServerExoApp->GetPlayerList()
                 ->GetHead();
         CSWSPlayer* pPlayer = pClient->AsSWSPlayer();
-        unsigned long oidPlayer = pPlayer->m_oidPCObject;
+        OBJECT_ID oidPlayer = pPlayer->m_oidPCObject;
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
         CSWSCreature* pPlayerCreature =
             pServerExoApp->GetCreatureByGameObjectID(oidPlayer);
@@ -177,7 +177,7 @@ BOOL CSWPartyTable::RemoveMember(int nNPC)  // PC 0x00565560  Xbox 0x00166C10
     }
 
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-    unsigned long oidNPC = GetNPCObject(nNPC, 0, 1);
+    OBJECT_ID oidNPC = GetNPCObject(nNPC, 0, 1);
     CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(oidNPC);
     if (pCreature != NULL)
     {
@@ -202,7 +202,7 @@ BOOL CSWPartyTable::RemoveMember(int nNPC)  // PC 0x00565560  Xbox 0x00166C10
     return FALSE;
 }
 #endif
-BOOL CSWPartyTable::AddMember(int nNPC, unsigned long oidMember)  // PC 0x00565620  Xbox 0x00166CD0
+BOOL CSWPartyTable::AddMember(int nNPC, OBJECT_ID oidMember)  // PC 0x00565620  Xbox 0x00166CD0
 {
     if (m_nControlledNPC == NPC_PLAYER && m_nNumMembers != 2 && nNPC >= 0 && nNPC < 9 &&
         m_abNPCAvailable[nNPC] != 0 &&
@@ -278,7 +278,7 @@ void CSWPartyTable::CreateParty()
             {
                 Vector vOrientation;
                 Vector vPosition;
-                unsigned long oidNPC = SpawnNPC(
+                OBJECT_ID oidNPC = SpawnNPC(
                     m_anMembers[nMember], 0, vPosition, vOrientation,
                     !g_pAppManager->m_pServerExoApp->GetLoadFromSaveGame());
                 CSWCCreature* pClientCreature =
@@ -408,7 +408,7 @@ void CSWPartyTable::PositionParty()
                     vFollow +
                     Quaternion(vAxis, DegToRad(fFacing)) *
                         vOffset;
-                unsigned long oidNPC = GetNPCObject(*pNPC, 0, 1);
+                OBJECT_ID oidNPC = GetNPCObject(*pNPC, 0, 1);
                 g_pAppManager->m_pServerExoApp->ComputeSafeLocation(
                     vPosition, 10.0f, oidNPC, 0, &vPosition);
                 CSWSCreature* pNPCCreature =
@@ -800,7 +800,7 @@ unsigned char CSWPartyTable::GetNumNPCAvailable()
     return nNum;
 }
 // PC 0x005636F0  Xbox 0x00164DA0
-int CSWPartyTable::SetNPCObject(int nNPC, unsigned long oidNPC)
+int CSWPartyTable::SetNPCObject(int nNPC, OBJECT_ID oidNPC)
 {
     if (nNPC >= 0 && nNPC < 9 && m_abNPCAvailable[nNPC] != 0)
     {
@@ -821,7 +821,7 @@ BOOL CSWPartyTable::GetIsMember(int nNPC)
     return FALSE;
 }
 // PC 0x00563740  Xbox 0x00164DF0
-BOOL CSWPartyTable::GetIsMember(unsigned long oidObject)
+BOOL CSWPartyTable::GetIsMember(OBJECT_ID oidObject)
 {
     for (int nNPC = 0; nNPC < 9; nNPC++)
     {
@@ -840,7 +840,7 @@ BOOL CSWPartyTable::GetIsMember(unsigned long oidObject)
     return FALSE;
 }
 // PC 0x00563790  Xbox 0x00164E40
-BOOL CSWPartyTable::GetIsAvailable(unsigned long oidObject)
+BOOL CSWPartyTable::GetIsAvailable(OBJECT_ID oidObject)
 {
     for (int i = 0; i < 9; i++)
     {
@@ -905,7 +905,7 @@ BOOL CSWPartyTable::KillNPCObject(int nNPC, BOOL bFade)  // PC 0x00563810  Xbox 
     return TRUE;
 }
 #endif
-int CSWPartyTable::GetNPCID(unsigned long oidObject)  // PC 0x005638A0  Xbox 0x00164F60
+int CSWPartyTable::GetNPCID(OBJECT_ID oidObject)  // PC 0x005638A0  Xbox 0x00164F60
 {
     if (oidObject == OBJECT_INVALID)
     {
@@ -959,7 +959,7 @@ int CSWPartyTable::ClearMember(int nNPC)
     return nNPC;
 }
 // PC 0x00563A00  Xbox 0x001650D0
-BOOL CSWPartyTable::GetIsLeader(unsigned long oidObject)
+BOOL CSWPartyTable::GetIsLeader(OBJECT_ID oidObject)
 {
     if (oidObject == OBJECT_INVALID)
     {
@@ -976,7 +976,7 @@ BOOL CSWPartyTable::GetIsLeader(unsigned long oidObject)
     return FALSE;
 }
 // PC 0x00563A40  Xbox 0x00165110
-void CSWPartyTable::SetLeader(unsigned long oidObject)
+void CSWPartyTable::SetLeader(OBJECT_ID oidObject)
 {
     m_nLeader = -1;
     if (oidObject != OBJECT_INVALID)
@@ -1093,7 +1093,7 @@ void CSWPartyTable::UnstealthParty(int nStealthModeValue)
         pServerExoApp->GetPlayerCreatureId());
     if (pPlayer != NULL)
     {
-        unsigned long oidCreature = pPlayer->m_oidPCObject;
+        OBJECT_ID oidCreature = pPlayer->m_oidPCObject;
         CSWSCreature* pCreature =
             g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
                 oidCreature);
@@ -1404,7 +1404,7 @@ BOOL CSWPartyTable::RemoveNPC(int nNPC)
     return TRUE;
 }
 // PC 0x00564700  Xbox 0x00165E70
-unsigned long CSWPartyTable::GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect)
+OBJECT_ID CSWPartyTable::GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect)
 {
     if (nNPC >= 0 && nNPC < 9 && m_abNPCAvailable[nNPC] != 0)
     {
@@ -1639,7 +1639,7 @@ void CSWPartyTable::GivePlotXP(unsigned long nPlotIndex, int nPercent)
     }
 }
 
-inline unsigned long CSWSPlayer::GetPCObject() { return m_oidPCObject; }
+inline OBJECT_ID CSWSPlayer::GetPCObject() { return m_oidPCObject; }
 // PC 0x005667C0  Xbox 0x00167F00
 BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
 {
@@ -1706,7 +1706,7 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
         }
         else
         {
-            unsigned long oidOldPlayer = pServerExoApp->GetPlayerCreatureId();
+            OBJECT_ID oidOldPlayer = pServerExoApp->GetPlayerCreatureId();
             CSWSCreature* pOldPlayer =
                 pServerExoApp->GetCreatureByGameObjectID(oidOldPlayer);
             pOldPlayer->GetStats()->m_bIsPC = 0;
@@ -1797,7 +1797,7 @@ BOOL CSWPartyTable::RemoveMember(int nNPC)
         m_abNPCAvailable[nNPC] != 0)
     {
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-        unsigned long oidNPC = GetNPCObject(nNPC, 0, 1);
+        OBJECT_ID oidNPC = GetNPCObject(nNPC, 0, 1);
         CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(oidNPC);
         if (pCreature != NULL)
         {

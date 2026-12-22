@@ -83,7 +83,7 @@ public:
 
     CSWCObject(unsigned char nObjectType);
     virtual ~CSWCObject();
-    virtual void SetId(unsigned long nId)  // PC 0x00616FA0  Xbox 0x000475A0
+    virtual void SetId(OBJECT_ID nId)  // PC 0x00616FA0  Xbox 0x000475A0
     {
         m_nId = nId;
     }
@@ -121,8 +121,8 @@ public:
     virtual BOOL SetEnvMap(unsigned char nModel, int nType, int nFlags,
                            const CResRef& cEnvMap);
     virtual BOOL AddVisualEffect(unsigned short nEffect, int nNode,
-                                 unsigned long oidCreator,
-                                 unsigned long oidTarget,
+                                 OBJECT_ID oidCreator,
+                                 OBJECT_ID oidTarget,
                                  unsigned char nBeamFlag, unsigned char nFlags,
                                  const Vector& vOffset);
     virtual BOOL DeleteVisualEffect(unsigned short nEffect);
@@ -214,12 +214,12 @@ public:
         return 0;
     }
     // PC 0x0063E7B0  Xbox 0x00098D30
-    virtual int BarkString(unsigned long nStrRef, const CExoString& sText,
+    virtual int BarkString(OBJECT_ID nStrRef, const CExoString& sText,
                                const CResRef& cSound, BOOL bFlag)
     {
         return BarkBubble(nStrRef, sText, cSound, bFlag);
     }
-    virtual int BarkBubble(unsigned long nStrRef, const CExoString& sText,
+    virtual int BarkBubble(OBJECT_ID nStrRef, const CExoString& sText,
                            const CResRef& cSound, BOOL bFlag);
     // PC 0x0063E7C0
     virtual int LipSync(const CResRef& cLip)
@@ -334,7 +334,7 @@ public:
 
     unsigned short m_nIdleAnimation;
 
-    unsigned long m_oidIdleTarget;
+    OBJECT_ID m_oidIdleTarget;
     unsigned long m_nIdleDay;
     unsigned long m_nIdleTime;
     CExoSoundSource* m_pVocalization;
@@ -355,7 +355,7 @@ public:
                             float fScale, float fDuration);
     void SetPopUpBubblePortrait(const CResRef& cPortrait);
     void SetPopUpBubbleDefaultText(const CExoString& sText);
-    void SetPopUpBubbleDefaultCreatureID(unsigned long oidCreature);
+    void SetPopUpBubbleDefaultCreatureID(OBJECT_ID oidCreature);
     unsigned short GetCurrentAnimation();
     unsigned short GetLoopingAnimation();
     int EnableBumpedOutShell(CResRef cShell, float fScale);
@@ -402,7 +402,7 @@ public:
     void SetObjectVisibilityOnSetArea(CSWCArea* pArea);
 #ifdef _XBOX
 
-    void MenuActionUseSecuritySpike(unsigned long oidItem, CSWCCreature* pCreature);
+    void MenuActionUseSecuritySpike(OBJECT_ID oidItem, CSWCCreature* pCreature);
 #endif
 };
 

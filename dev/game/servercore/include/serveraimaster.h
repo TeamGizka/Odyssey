@@ -32,7 +32,7 @@ public:
     BOOL SaveBodyBag(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadBodyBag(CResGFF* pRes, CResStruct* pStruct);
 
-    unsigned long m_nBodyBagId;
+    OBJECT_ID m_nBodyBagId;
 
     Vector m_vPosition;
 };
@@ -45,8 +45,8 @@ public:
 
     unsigned long m_nCalendarDay;
     unsigned long m_nTimeOfDay;
-    unsigned long m_oidCaller;
-    unsigned long m_oidObject;
+    OBJECT_ID m_oidCaller;
+    OBJECT_ID m_oidObject;
     unsigned long m_nEventId;
     void* m_pEventData;
 };
@@ -59,12 +59,12 @@ public:
         m_nPosition = 0;
     }
 
-    BOOL RemoveObject(unsigned long oidObject);
+    BOOL RemoveObject(OBJECT_ID oidObject);
 
     CSWSObject* GetNextObject();
     CSWSObject* GetObjectAtPosition(int nPosition);
 
-    int IndexOf(unsigned long oidObject)
+    int IndexOf(OBJECT_ID oidObject)
     {
         for (int i = 0; i < num; i++)
         {
@@ -78,7 +78,7 @@ public:
     }
 
     int m_nPosition;
-    BOOL AddObject(unsigned long oidObject);
+    BOOL AddObject(OBJECT_ID oidObject);
 };
 
 class CServerAIMaster
@@ -134,8 +134,8 @@ public:
     static const unsigned long EVENT_CONTROLLER_RUMBLE;
 
     enum { CONTROLLER_RUMBLE_CRITICAL_HIT = 20 };
-    void AdjustTargetAndWitnessReputations(unsigned long oidTarget,
-                                          unsigned long oidActor, int nAction);
+    void AdjustTargetAndWitnessReputations(OBJECT_ID oidTarget,
+                                          OBJECT_ID oidActor, int nAction);
     enum { REPUTATION_ACTION_DEATH = 2 };
 
     CServerAIMaster();
@@ -146,10 +146,10 @@ public:
     BOOL RemoveObject(CSWSObject* pObject);
     BOOL SetAILevel(CSWSObject* pObject, int nAILevel);
     BOOL AddEventAbsoluteTime(unsigned long nCalendarDay, unsigned long nTimeOfDay,
-                     unsigned long oidCaller, unsigned long oidObject,
+                     OBJECT_ID oidCaller, OBJECT_ID oidObject,
                      unsigned long nEventId, void* pEventData);
     BOOL AddEventDeltaTime(unsigned long nDayDelta, unsigned long nTimeDelta,
-                           unsigned long oidCaller, unsigned long oidObject,
+                           OBJECT_ID oidCaller, OBJECT_ID oidObject,
                            unsigned long nEventId, void* pEventData);
     BOOL SaveEventQueue(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadEventQueue(CResGFF* pRes, CResStruct* pStruct);
@@ -158,7 +158,7 @@ public:
 
     BOOL GetPendingEvent(unsigned long* pnCalendarDay,
                          unsigned long* pnTimeOfDay,
-                         unsigned long* poidCaller, unsigned long* poidObject,
+                         OBJECT_ID* poidCaller, OBJECT_ID* poidObject,
                          unsigned long* pnEventId, void** ppEventData);
     BOOL EventPending(unsigned long nCalendarDay,
                       unsigned long nTimeOfDay);

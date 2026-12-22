@@ -13,7 +13,7 @@ enum
     SWSERVER_CHAT_SERVER_SHOUT = 5,
     SWSERVER_STRREF_BOOTED = 5928
 };
-const unsigned long SWSERVER_INVALID_OBJECT_ID = 0x7f000000;
+const OBJECT_ID SWSERVER_INVALID_OBJECT_ID = 0x7f000000;
 
 unsigned int __stdcall Input(void* pData);
 int GetInstanceNumber();

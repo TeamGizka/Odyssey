@@ -40,7 +40,7 @@ static inline CServerExoApp* GetServerExoApp();
 
 int RenderPlaceableBBox = 0;
 // PC 0x005877E0  Xbox 0x0020A0A0
-CSWSPlaceable::CSWSPlaceable(unsigned long oidSelf)
+CSWSPlaceable::CSWSPlaceable(OBJECT_ID oidSelf)
     : CSWSObject(CGameObject::OBJECT_TYPE_PLACEABLE, oidSelf, 0)
 {
     g_pAppManager->m_pServerExoApp->GetServerAIMaster()->AddObject(this, 0);
@@ -133,13 +133,13 @@ CSWSPlaceable::~CSWSPlaceable()
     CSWSModule* pModule = g_pAppManager->m_pServerExoApp->GetModule();
     if (pModule != NULL)
     {
-        unsigned long oidObject = m_nId;
+        OBJECT_ID oidObject = m_nId;
         pModule->RemoveObjectFromLookupTable(m_sTag, oidObject);
     }
 
     if (m_bIsBodyBag)
     {
-        unsigned long oidCreature = g_pAppManager->m_pClientExoApp
+        OBJECT_ID oidCreature = g_pAppManager->m_pClientExoApp
             ->ServerToClientObjectId(m_oidBodyBagCreature);
         CSWCCreature* pCreature = g_pAppManager->m_pClientExoApp
             ->GetCreatureByGameObjectID(oidCreature);
@@ -296,7 +296,7 @@ BOOL CSWSPlaceable::LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, BOOL bLoad
         {
             CSWSItem* pItem = NULL;
             pRes->GetListElement(&itemStruct, &lstItems, nItem);
-            unsigned long oidItem = pRes->ReadFieldDWORD(&itemStruct, "ObjectId", bSuccess, OBJECT_INVALID);
+            OBJECT_ID oidItem = pRes->ReadFieldDWORD(&itemStruct, "ObjectId", bSuccess, OBJECT_INVALID);
             pItem = new CSWSItem(oidItem);
             if (pItem != NULL)
             {
@@ -655,7 +655,7 @@ void CSWSPlaceable::AddToArea(CSWSArea* pArea, const Vector& vPosition,
             if (RenderPlaceableBBox)
                 m_cSurfaceMesh.RenderMesh(0, CSWCollisionMesh::RENDER_COLOR_RED,
                     CSWCollisionMesh::RENDER_COLOR_GREEN);
-            unsigned long oidObject = m_nId;
+            OBJECT_ID oidObject = m_nId;
             m_nStaticBoundingBox = pArea->AddStaticBoundingBox(
                 oidObject, vMinimum, vMaximum);
         }
@@ -672,7 +672,7 @@ void CSWSPlaceable::RemoveFromArea()
             GetArea()->RemoveStaticBoundingBox(m_nId);
             m_nStaticBoundingBox = -1;
         }
-        unsigned long oidObject = m_nId;
+        OBJECT_ID oidObject = m_nId;
         GetArea()->RemoveObjectFromArea(oidObject);
     }
 
@@ -721,14 +721,14 @@ BOOL CSWSPlaceable::RemoveItem(CSWSItem* pItem)
     return FALSE;
 }
 // PC 0x00584B10  Xbox 0x00207330
-BOOL CSWSPlaceable::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
+BOOL CSWSPlaceable::AcquireItem(CSWSItem** ppItem, OBJECT_ID oidPossessor,
                                 BOOL bDisplayFeedback)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
     CGameObject* pPossessor = NULL;
     CItemRepository* pRepository = m_pcItemRepository;
-    unsigned long oidPreviousPossessor = OBJECT_INVALID;
+    OBJECT_ID oidPreviousPossessor = OBJECT_INVALID;
 
     if ((*ppItem)->m_oidPossessor != oidPossessor)
         return FALSE;
@@ -785,7 +785,7 @@ Vector CSWSPlaceable::GetNearestActionPoint(const Vector& vPosition)
 // PC 0x00584DB0  Xbox 0x00207630
 BOOL CSWSPlaceable::AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
                                         const Vector& vTarget,
-                                        unsigned long oidTarget, BOOL bFake,
+                                        OBJECT_ID oidTarget, BOOL bFake,
                                         unsigned char nProjectilePathType)
 {
     Vector vTargetPosition = vTarget;
@@ -825,7 +825,7 @@ unsigned long CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
         return ACTION_FAILED;
 
     int nSpellId = (int)pNode->m_pParameter[0];
-    unsigned long oidTarget = (unsigned long)pNode->m_pParameter[2];
+    OBJECT_ID oidTarget = (OBJECT_ID)pNode->m_pParameter[2];
     int nX = (int)pNode->m_pParameter[3];
     int nY = (int)pNode->m_pParameter[4];
     int nZ = (int)pNode->m_pParameter[5];
@@ -977,7 +977,7 @@ CSWCPlaceable* CSWSPlaceable::GetClientPlaceable()
     return NULL;
 }
 // PC 0x00587420  Xbox 0x00209D10
-void CSWSPlaceable::OpenInventory(unsigned long oidOpener, BOOL bAnimate)
+void CSWSPlaceable::OpenInventory(OBJECT_ID oidOpener, BOOL bAnimate)
 {
     if (m_bOpen == FALSE && m_bHasInventory != FALSE)
     {
@@ -993,7 +993,7 @@ void CSWSPlaceable::OpenInventory(unsigned long oidOpener, BOOL bAnimate)
         {
             unsigned int nItemCount = m_pcItemRepository->m_lstItems.num;
             BOOL bHasItems = nItemCount > 0;
-            unsigned long oidObject = m_nId;
+            OBJECT_ID oidObject = m_nId;
             GetServerExoApp()->GetSWSMessage()
                 ->SendServerToPlayerGuiContainerObject_Open(
                     pPlayer, oidObject, bHasItems);
@@ -1010,7 +1010,7 @@ void CSWSPlaceable::OpenInventory(unsigned long oidOpener, BOOL bAnimate)
     }
 }
 // PC 0x00587560  Xbox 0x00209E20
-void CSWSPlaceable::CloseInventory(unsigned long oidCloser, BOOL bUpdatePlayer)
+void CSWSPlaceable::CloseInventory(OBJECT_ID oidCloser, BOOL bUpdatePlayer)
 {
     if (m_bOpen)
     {
@@ -1096,7 +1096,7 @@ void CSWSPlaceable::ClosePlaceableForAllPlayers()
     }
 }
 // PC 0x00587BA0  Xbox 0x0020A470
-void CSWSPlaceable::EventHandler(unsigned long nEventId, unsigned long oidCaller,
+void CSWSPlaceable::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                                  void* pEventData, unsigned long nCalendarDay,
                                  unsigned long nTimeOfDay)
 {
@@ -1298,11 +1298,11 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, unsigned long oidCaller
                     m_nTrapFlag = 0;
                     if (GetArea() != NULL && &GetArea()->m_pTrapList != NULL)
                     {
-                        unsigned long oidPlaceable = GetId();
+                        OBJECT_ID oidPlaceable = GetId();
                         CSWSArea* pArea = GetArea();
                         if (pArea->m_pTrapList.Contains(oidPlaceable) == 1)
                         {
-                            unsigned long oidObject = GetId();
+                            OBJECT_ID oidObject = GetId();
                             CSWSArea* pTrapArea = GetArea();
                             pTrapArea->m_pTrapList.Remove(oidObject);
                         }
@@ -1355,7 +1355,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, unsigned long oidCaller
             if (m_bLastSpellCastAtMeHarmful != FALSE)
             {
                 SetLastHostileActor(m_oidLastSpellCaster, 0);
-                unsigned long oidCaster = m_oidLastSpellCaster;
+                OBJECT_ID oidCaster = m_oidLastSpellCaster;
                 CSWSCreature* pCaster = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCaster);
                 if (pCaster != NULL)
                 {
@@ -1453,14 +1453,14 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, unsigned long oidCaller
     {
         if (pEventData != NULL)
         {
-            OpenInventory(*(unsigned long*)pEventData, 0);
+            OpenInventory(*(OBJECT_ID*)pEventData, 0);
             delete (unsigned long*)pEventData;
         }
     }
     return;
 }
 // PC 0x00588690  Xbox 0x0020AFE0
-unsigned long CSWSPlaceable::AcquireItemsFromObject(unsigned long oidSource,
+unsigned long CSWSPlaceable::AcquireItemsFromObject(OBJECT_ID oidSource,
                                         BOOL bDropableOnly)
 {
     CSWSCreature* pCreature =

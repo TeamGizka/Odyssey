@@ -19,7 +19,7 @@ public:
     Vector m_vVertex1;
     Vector m_vVertex2;
     Vector m_vDirection;
-    unsigned long m_oidBlocker;
+    OBJECT_ID m_oidBlocker;
     int m_nIntersectionType;
     // PC 0x004B14B0  Xbox 0x0003AFE0
     CWalkHitInfo()

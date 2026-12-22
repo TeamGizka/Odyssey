@@ -58,11 +58,11 @@ public:
     void SetIsAreaTransition(BOOL bAreaTransition);
     int SetAnimationWithoutTrigger(unsigned short nAnimation);
     void SetState(unsigned char nState);
-    void ToggleDoorState(unsigned long oidDoor, CSWCCreature* pCreature);
+    void ToggleDoorState(OBJECT_ID oidDoor, CSWCCreature* pCreature);
     void AddFireAndForgetAnimation(unsigned short nAnimation, void* pData,
                                    unsigned short nFlags);
-    void MenuActionSecurity(unsigned long oidDoor, CSWCCreature* pCreature);
-    void MenuActionBash(unsigned long oidDoor, CSWCCreature* pCreature);
+    void MenuActionSecurity(OBJECT_ID oidDoor, CSWCCreature* pCreature);
+    void MenuActionBash(OBJECT_ID oidDoor, CSWCCreature* pCreature);
     void GetTargetActions(CSWCCreature* pCreature, int nMenu,
                          CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     CSWSDoor* GetServerDoor();

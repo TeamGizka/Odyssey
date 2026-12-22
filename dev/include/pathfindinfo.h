@@ -137,7 +137,7 @@ public:
     float GetCreaturePersonalSpace() { return m_fCreaturePersonalSpace; }
 
     int GetAreaListCount() { return m_nAreaListCount; }
-    unsigned long* GetAreaList() { return m_pAreaList; }
+    OBJECT_ID* GetAreaList() { return m_pAreaList; }
 
     int GetWayPointCount() { return m_nWayPointCount; }
     int GetCurrentWayPoint() { return m_nCurrentWayPoint; }
@@ -150,7 +150,7 @@ public:
     void ResetInterAreaPathSearchData();
     void ResetInterAreaSearchData();
     void ResetAtEndOfPath();
-    void SetBlockingCreature(unsigned long oidCreature)  // PC 0x004CC440
+    void SetBlockingCreature(OBJECT_ID oidCreature)  // PC 0x004CC440
     {
         m_oidBlockingCreature = oidCreature;
         if (oidCreature == OBJECT_INVALID)
@@ -171,28 +171,28 @@ public:
     BOOL m_bInterTileOnly;
     BOOL m_bGenerateClosestPointPath;
     int m_nMovementRate;
-    unsigned long m_oidSelf;
-    unsigned long m_oidMovingTo;
-    int m_oidIgnoreCreature;
-    unsigned long m_oidUseTarget;
+    OBJECT_ID m_oidSelf;
+    OBJECT_ID m_oidMovingTo;
+    OBJECT_ID m_oidIgnoreCreature;
+    OBJECT_ID m_oidUseTarget;
     int m_nPlotAttempts;
     int m_nField_40;
     float m_fTempPointEndX;
     float m_fTempPointEndY;
     float m_fTempPointEndZ;
     float m_fTempPointTolerance;
-    int m_oidTempPointEndArea;
+    OBJECT_ID m_oidTempPointEndArea;
     BOOL m_bNewPoints;
     float m_fNewPointEndX;
     float m_fNewPointEndY;
     float m_fNewPointEndZ;
     float m_fPointTolerance;
     int m_nStepTolerance;
-    int m_oidNewPointEndArea;
+    OBJECT_ID m_oidNewPointEndArea;
     float m_fNewPointStartX;
     float m_fNewPointStartY;
     float m_fNewPointStartZ;
-    int m_oidNewPointStartArea;
+    OBJECT_ID m_oidNewPointStartArea;
     BOOL m_bReversePoints;
     BOOL m_bFullComplete;
     int m_nWayPointCount;
@@ -206,9 +206,9 @@ public:
     int* m_pAreaPath;
     int* m_pAreaPathCost;
     int m_nAreaListCount;
-    unsigned long* m_pAreaList;
+    OBJECT_ID* m_pAreaList;
 
-    int m_oidIgnoreDoor;
+    OBJECT_ID m_oidIgnoreDoor;
     int m_nField_C0;
     int* m_pTileOpen;
     int* m_pTileClosed;
@@ -289,9 +289,9 @@ public:
     // PC 0x0050E250  Xbox 0x001ABBB0
     void SetTargetPosition(const Vector& vPosition) { m_vTargetPosition = vPosition; }
     Vector m_vTargetPosition;
-    unsigned long m_oidBlockingCreature;
+    OBJECT_ID m_oidBlockingCreature;
     Vector m_vBlockingCreaturePosition;
-    int m_oidFoundEnemyCreature;
+    OBJECT_ID m_oidFoundEnemyCreature;
 
     int m_nBumpCount;
     BOOL m_bTimeout;
@@ -343,10 +343,10 @@ public:
     void ComputeHexPoints(const Vector& vCenter, const Vector& vDirection,
                          float fRadius);
     void Render();
-    BOOL SideClearOfObstructions(unsigned long oidCreature, const Vector& vFrom,
-                                 const Vector& vTo, unsigned long& oidBlocker);
-    BOOL IsPathClear(unsigned long oidCreature, Vector* pPoints, int nPoints,
-                     unsigned long& oidBlocker);
+    BOOL SideClearOfObstructions(OBJECT_ID oidCreature, const Vector& vFrom,
+                                 const Vector& vTo, OBJECT_ID& oidBlocker);
+    BOOL IsPathClear(OBJECT_ID oidCreature, Vector* pPoints, int nPoints,
+                     OBJECT_ID& oidBlocker);
     int GetClosestPointTo(Vector& vPoint);
     BOOL IsPointInHex(const Vector& vPoint);
     int FindEntryAndExit(CPathfindInformation* pInfo);

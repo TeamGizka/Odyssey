@@ -143,7 +143,7 @@ void CSWCAnimBaseHeadWield::UnloadModel(unsigned char nModel)
     }
 }
 // PC 0x00699290  Xbox 0x000C4DA0
-BOOL CSWCAnimBaseHeadWield::Wield(unsigned long nObject,
+BOOL CSWCAnimBaseHeadWield::Wield(OBJECT_ID nObject,
                                   const CExoString& sSlot,
                                   unsigned char nModel, float fScale)
 {
@@ -450,7 +450,7 @@ int CSWCAnimBaseHeadWield::GetBoundingRect(CSWGuiExtent& extent)
     return CSWCAnimBase::GetBoundingRect(extent);
 }
 // PC 0x00699CE0  Xbox 0x000C5890
-void CSWCAnimBaseHeadWield::SetHeadItem(unsigned long nItem)
+void CSWCAnimBaseHeadWield::SetHeadItem(OBJECT_ID nItem)
 {
     CSWCAnimBaseHead::SetHeadItem(nItem);
 }

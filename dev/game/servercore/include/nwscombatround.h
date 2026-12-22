@@ -44,16 +44,16 @@ public:
     int m_nAnimationTime;
     int m_nNumAttacks;
     unsigned char m_nActionType;
-    unsigned long m_oidTarget;
+    OBJECT_ID m_oidTarget;
     BOOL m_bRetargettable;
     unsigned long m_nInventorySlot;
-    unsigned long m_oidTargetRepository;
+    OBJECT_ID m_oidTargetRepository;
 
     int m_nSpellId;
     int m_aSpellParams[4];
     Vector m_vTarget;
 
-    unsigned long m_oidSpellTarget;
+    OBJECT_ID m_oidSpellTarget;
     BOOL m_bTargetLocation;
     BOOL m_bFake;
     unsigned char m_nProjectilePath;
@@ -62,7 +62,7 @@ public:
     int m_nSpecialAttack;
     unsigned char m_nSpellLikeClass;
 
-    unsigned long m_oidSpellItem;
+    OBJECT_ID m_oidSpellItem;
     int m_nItemProperty;
     int m_nItemOption;
     unsigned short m_nFeatId;
@@ -231,7 +231,7 @@ struct CSWSCombatAttackExtra4
         m_bEffectApplied = FALSE;
     }
 
-    unsigned long m_oidEffectSource;
+    OBJECT_ID m_oidEffectSource;
 
     unsigned char m_nSavingThrowType;
 
@@ -362,7 +362,7 @@ public:
     unsigned char m_nAttackGroup;
     BOOL m_bAttacked;
     unsigned short m_nAnimationLength;
-    unsigned long m_oidReactObject;
+    OBJECT_ID m_oidReactObject;
     unsigned short m_nReactionDelay;
     unsigned short m_nReactionAnimation;
     unsigned short m_nReactionAnimationLength;
@@ -384,7 +384,7 @@ public:
 
     unsigned short m_nSpecialAttackId;
     Vector m_vRangedTarget;
-    unsigned long m_oidAmmoItem;
+    OBJECT_ID m_oidAmmoItem;
     CExoString m_sAttackDebugText;
     CExoString m_sDamageDebugText;
     CExoArrayList<CGameEffect*> m_lstEffects;
@@ -432,10 +432,10 @@ public:
     ~CSWSCombatRound();
 
     void SetSpellCastRound(int nSpellId, int nRound);
-    void SetRoundPaused(BOOL bPaused, unsigned long oidPauser);
+    void SetRoundPaused(BOOL bPaused, OBJECT_ID oidPauser);
     void SetPauseTimer(int nTime, BOOL bInfinite);
-    BOOL CheckActionLength(unsigned long oidAction, int nLength);
-    BOOL CheckActionLengthAtTime(unsigned long oidAction, int nLength,
+    BOOL CheckActionLength(OBJECT_ID oidAction, int nLength);
+    BOOL CheckActionLengthAtTime(OBJECT_ID oidAction, int nLength,
                                  int nTime);
     void SetOffHandAttack(BOOL bOffHand);
     BOOL GetOffHandAttack();
@@ -456,9 +456,9 @@ public:
     CSWSCombatAttackData* GetAttack(int nAttack);
     unsigned char GetCurrentAttack() { return m_nCurrentAttack; }
     void SetCurrentAttack(unsigned char nCurrentAttack);
-    int ResolveChoreographedState(unsigned long oidTarget);
-    int ResolveEngagedState(unsigned long oidTarget);
-    int ResolveMasterState(unsigned long oidTarget, int& bMaster);
+    int ResolveChoreographedState(OBJECT_ID oidTarget);
+    int ResolveEngagedState(OBJECT_ID oidTarget);
+    int ResolveMasterState(OBJECT_ID oidTarget, int& bMaster);
     unsigned short GetSpecialAttack(int nAttack);
     BOOL HasCreatureWeapons();
     unsigned char GetTotalAttacks();
@@ -474,33 +474,33 @@ public:
     void ClearAllAttacks();
     void SetDeflectArrow(BOOL bDeflectArrow);
     void SignalCombatRoundStarted();
-    void StartCombatRoundCast(int nSpellId, int nRound, unsigned long oidTarget,
+    void StartCombatRoundCast(int nSpellId, int nRound, OBJECT_ID oidTarget,
                               BOOL bEngaged, BOOL bMaster);
     void AddSpellAction();
-    void AddCutsceneAttackAction(unsigned long oidTarget, int nAnimation, int nAttackResult,
+    void AddCutsceneAttackAction(OBJECT_ID oidTarget, int nAnimation, int nAttackResult,
                                  int nDamage);
-    void AddAttackAction(unsigned long oidTarget, unsigned short nSpecialAttack,
+    void AddAttackAction(OBJECT_ID oidTarget, unsigned short nSpecialAttack,
                          int nAttackFlags, int nActionTime, int nNumAttacks);
     void AddSWSpellAction(unsigned long oidCreator, int nMultiClass, int nSpellLevel,
                           int nMetamagic, BOOL bOverride, Vector vTarget,
-                          unsigned long oidItem, BOOL bTargetLocation, BOOL bFake,
+                          OBJECT_ID oidItem, BOOL bTargetLocation, BOOL bFake,
                           unsigned char nProjectilePath, BOOL bInstant, int nFeat,
                           unsigned char nSpellLikeClass, int nAttackFlags);
-    void AddSWItemSpellAction(unsigned long oidCreator, int nItemProperty, int nItemOption,
-                              Vector vTarget, unsigned long oidItem, BOOL bTargetLocation,
+    void AddSWItemSpellAction(OBJECT_ID oidCreator, int nItemProperty, int nItemOption,
+                              Vector vTarget, OBJECT_ID oidItem, BOOL bTargetLocation,
                               int nAttackFlags);
-    void AddCutsceneMoveActions(unsigned long oidTarget, Vector vTarget,
+    void AddCutsceneMoveActions(OBJECT_ID oidTarget, Vector vTarget,
                                 BOOL bRun);
     void RemoveSpellAction();
     void AddParryIndex();
-    void AddEquipAction(unsigned long oidItem, unsigned long nSlot, int nEquipFlags,
+    void AddEquipAction(OBJECT_ID oidItem, unsigned long nSlot, int nEquipFlags,
                         int nAttackFlags);
-    void AddUnequipAction(unsigned long oidItem, unsigned long nSlot,
+    void AddUnequipAction(OBJECT_ID oidItem, OBJECT_ID nSlot,
                           int nEquipFlags);
-    void AddCombatStepAction(unsigned long nTime, unsigned long oidTarget);
+    void AddCombatStepAction(unsigned long nTime, OBJECT_ID oidTarget);
     int GetWeaponAttackType();
     void DEBUGDumpCombatRoundToScreen(int nDebugLevel, const CExoString& sMessage);
-    void UpdateAttackTargetForAllActions(unsigned long oidTarget);
+    void UpdateAttackTargetForAllActions(OBJECT_ID oidTarget);
     BOOL SaveCombatRound(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadCombatRound(CResGFF* pRes, CResStruct* pStruct);
     void EndCombatRound(BOOL bNotify);
@@ -513,7 +513,7 @@ public:
     void ClearAllSpecialAttacks();
     void AddReaction(int nReactionDelay, int nAnimationTime, int nPosition);
     CSWSItem* GetCurrentAttackWeapon(int nAttack);
-    void StartCombatRound(unsigned long oidTarget, BOOL bEngaged, BOOL bMaster,
+    void StartCombatRound(OBJECT_ID oidTarget, BOOL bEngaged, BOOL bMaster,
                           unsigned short nFeat, BOOL bUseAttackResult);
 
     int GetTimer() { return m_nTimer; }
@@ -522,7 +522,7 @@ public:
     int GetMasterState() { return m_bMaster; }
     int GetNumActionsTaken() { return m_nNumActionsTaken; }
     void IncrementNumActionsTaken(int nActions) { m_nNumActionsTaken += nActions; }
-    unsigned long GetMasterID() { return m_oidMaster; }
+    OBJECT_ID GetMasterID() { return m_oidMaster; }
 
     int m_nRoundCount;
     CSWSCombatAttackData m_Attacks[7];
@@ -539,7 +539,7 @@ public:
     int m_nOverlapAmount;
     int m_nBleedTimer;
     BOOL m_bRoundPaused;
-    unsigned long m_oidRoundPausedBy;
+    OBJECT_ID m_oidRoundPausedBy;
     int m_nPauseTimer;
     BOOL m_bInfinitePause;
     int m_nNumActionsTaken;
@@ -551,7 +551,7 @@ public:
     int m_nParryIndex;
     int m_nNumAOOs;
     int m_nNumCleaves;
-    unsigned long m_oidNewAttackTarget;
+    OBJECT_ID m_oidNewAttackTarget;
     int m_nOnHandAttacks;
     int m_nOffHandAttacks;
     int m_nOffHandTaken;
@@ -559,17 +559,17 @@ public:
     int m_nAdditAttacks;
     int m_nEffectAttacks;
     unsigned char m_nParryActions;
-    unsigned long m_oidDodgeTarget;
+    OBJECT_ID m_oidDodgeTarget;
     CExoLinkedList<CSWSCombatRoundAction>* m_pScheduledActions;
     CSWSCreature* m_pBaseCreature;
     BOOL m_bEngaged;
     BOOL m_bMaster;
-    unsigned long m_oidMaster;
-    unsigned long m_oidMasterTarget;
-    unsigned long GetMasterTarget() { return m_oidMasterTarget; }
+    OBJECT_ID m_oidMaster;
+    OBJECT_ID m_oidMasterTarget;
+    OBJECT_ID GetMasterTarget() { return m_oidMasterTarget; }
 
     CSWSCombatRoundAction* m_pCurrentAction;
-    unsigned long m_oidRoundTarget;
+    OBJECT_ID m_oidRoundTarget;
     unsigned char m_nCurrentActionType;
     int m_nCurrentActionTimer;
 };

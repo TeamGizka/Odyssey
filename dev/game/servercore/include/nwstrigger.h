@@ -57,7 +57,7 @@ public:
     }
     virtual ~CSWSTrigger();
     virtual void AIUpdate();
-    virtual void EventHandler(unsigned long, unsigned long, void*, unsigned long,
+    virtual void EventHandler(unsigned long, OBJECT_ID, void*, unsigned long,
                               unsigned long);
 
     int GetNumVertices() { return m_nVertices; }
@@ -74,27 +74,27 @@ public:
 
     int GetTrapFlag() { return m_bTrap; }
     int GetDisarmDC() { return m_nTrapDisarmDC; }
-    unsigned long GetCreator() { return m_oidCreator; }
+    OBJECT_ID GetCreator() { return m_oidCreator; }
     void SetFlagged(BOOL bFlagged) { m_bTrapFlagged = bFlagged; }
     BOOL GetFlagged() { return m_bTrapFlagged; }
-    CExoArrayList<unsigned long>* GetCreatureList() { return &m_poidCreatures; }
+    CExoArrayList<OBJECT_ID>* GetCreatureList() { return &m_poidCreatures; }
 
     CExoString* GetScriptName(int nScript);
     Vector GetFacingPosition();
-    unsigned long GetTargetArea();
+    OBJECT_ID GetTargetArea();
     BOOL CalculateNearestPoint(Vector const&, Vector*);
     void ComputeBoundingBox(float*, float*, float*, float*);
     BOOL LineSegmentIntersectTrigger(Vector const&, Vector const&);
     BOOL InTrigger(Vector const&);
     void LoadTriggerGeometry(CResGFF*, CResList&);
     void CreateNewGeometry(float, Vector const&, CSWSArea*);
-    BOOL GetCanFireMineOnObject(unsigned long, int);
+    BOOL GetCanFireMineOnObject(OBJECT_ID, int);
     void OnEnterMine(BOOL);
-    void SetCreator(unsigned long);
+    void SetCreator(OBJECT_ID);
     BOOL GetClosestPointWithinTrigger(Vector const&, Vector*);
     BOOL LoadTrigger(CResGFF*, CResStruct*);
     BOOL SaveTrigger(CResGFF*, CResStruct*);
-    CSWSTrigger(unsigned long);
+    CSWSTrigger(OBJECT_ID);
     BOOL LoadFromTemplate(CResRef const&);
     void RemoveFromArea();
     void AddToArea(CSWSArea*, float, float, float, BOOL);
@@ -112,10 +112,10 @@ public:
     int m_nGeometryInitialValue2;
     int m_nPolygonPointCount;
     unsigned long* m_pPolygonPointOrder;
-    unsigned long m_oidLastEntered;
-    unsigned long m_oidLastLeft;
-    unsigned long m_oidLastDisarmedBy;
-    CExoArrayList<unsigned long> m_poidCreatures;
+    OBJECT_ID m_oidLastEntered;
+    OBJECT_ID m_oidLastLeft;
+    OBJECT_ID m_oidLastDisarmedBy;
+    CExoArrayList<OBJECT_ID> m_poidCreatures;
     int m_nTriggerType;
     int m_nFaction;
     BOOL m_bTrap;
@@ -128,7 +128,7 @@ public:
     int m_nTrapDetectDC;
     int m_nTrapDisarmDC;
     float m_fHighlightHeight;
-    unsigned long m_oidCreator;
+    OBJECT_ID m_oidCreator;
     float m_fBoundingMinX;
     float m_fBoundingMaxX;
     float m_fBoundingMinY;
@@ -148,19 +148,19 @@ public:
 
 public:
 
-    unsigned long GetLastEntered()
+    OBJECT_ID GetLastEntered()
     {
         return m_oidLastEntered;
     }
-    void SetLastEntered(unsigned long nLastEntered)
+    void SetLastEntered(OBJECT_ID nLastEntered)
     {
         m_oidLastEntered = nLastEntered;
     }
-    unsigned long GetLastLeft()
+    OBJECT_ID GetLastLeft()
     {
         return m_oidLastLeft;
     }
-    void SetLastLeft(unsigned long nLastLeft)
+    void SetLastLeft(OBJECT_ID nLastLeft)
     {
         m_oidLastLeft = nLastLeft;
     }

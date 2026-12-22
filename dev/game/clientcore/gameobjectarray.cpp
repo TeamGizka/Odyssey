@@ -36,7 +36,7 @@ const unsigned char CGameObjectArray::NULL_GAMEOBJECT = 4;
 const unsigned char CGameObjectArray::INTERNALOBJECT = 0;
 const unsigned char CGameObjectArray::EXTERNALOBJECT = 1;
 // PC 0x004D7D60  Xbox 0x00092420
-CGameObject::CGameObject(unsigned char nObjectType, unsigned long oidSelf)
+CGameObject::CGameObject(unsigned char nObjectType, OBJECT_ID oidSelf)
 {
     m_nId = oidSelf;
     m_nObjectType = nObjectType;
@@ -97,7 +97,7 @@ CGameObjectArray::~CGameObjectArray()
     m_pArray = NULL;
 }
 // PC 0x004D7E90  Xbox 0x00092550
-unsigned char CGameObjectArray::AddObjectAtPos(unsigned long oidObject,
+unsigned char CGameObjectArray::AddObjectAtPos(OBJECT_ID oidObject,
                                                CGameObject* pObject)
 {
     if (pObject != NULL)
@@ -110,8 +110,8 @@ unsigned char CGameObjectArray::AddObjectAtPos(unsigned long oidObject,
         while (1)
         {
             unsigned short nList = (unsigned short)((oidObject >> 31) & 1);
-            unsigned long nId = oidObject & 0x7FFFFFFF;
-            unsigned long nNewId;
+            OBJECT_ID nId = oidObject & 0x7FFFFFFF;
+            OBJECT_ID nNewId;
 
             nIndex = (oidObject & ARRAYINDEX_MASK) + (nList << ARRAYINDEX_SHIFT);
 
@@ -204,7 +204,7 @@ unsigned char CGameObjectArray::AddObjectAtPos(unsigned long oidObject,
     return NULL_GAMEOBJECT;
 }
 // Dead code: not in the PC executable
-unsigned char CGameObjectArray::AddCharacterObjectAtPos(unsigned long oidObject,
+unsigned char CGameObjectArray::AddCharacterObjectAtPos(OBJECT_ID oidObject,
                                                         CGameObject* pObject)
 {
     if (pObject == NULL)
@@ -214,7 +214,7 @@ unsigned char CGameObjectArray::AddCharacterObjectAtPos(unsigned long oidObject,
 
     unsigned short nList = (unsigned short)((oidObject >> 31) & 1);
     unsigned long nIndex = (oidObject & ARRAYINDEX_MASK) + (nList << ARRAYINDEX_SHIFT);
-    unsigned long nId = oidObject & 0x7FFFFFFF;
+    OBJECT_ID nId = oidObject & 0x7FFFFFFF;
 
     if ((nId & CHAROBJECT_MASK) != 0)
     {
@@ -272,7 +272,7 @@ unsigned char CGameObjectArray::AddCharacterObjectAtPos(unsigned long oidObject,
     return SUCCESS;
 }
 // PC 0x004D7FF0  Xbox 0x000926B0
-unsigned char CGameObjectArray::AddExternalObject(unsigned long& oidObject,
+unsigned char CGameObjectArray::AddExternalObject(OBJECT_ID& oidObject,
                                                   CGameObject* pObject,
                                                   BOOL bAscending)
 {
@@ -281,7 +281,7 @@ unsigned char CGameObjectArray::AddExternalObject(unsigned long& oidObject,
         return NULL_GAMEOBJECT;
     }
 
-    unsigned long nId = oidObject & 0x7FFFFFFF;
+    OBJECT_ID nId = oidObject & 0x7FFFFFFF;
     unsigned long nIndex = (nId & ARRAYINDEX_MASK) + ARRAY_SIZE;
 
     if ((nId & CHAROBJECT_MASK) != 0)
@@ -355,7 +355,7 @@ unsigned char CGameObjectArray::AddExternalObject(unsigned long& oidObject,
     return SUCCESS;
 }
 // PC 0x004D80E0  Xbox 0x000927A0
-unsigned char CGameObjectArray::AddInternalObject(unsigned long& oidObject,
+unsigned char CGameObjectArray::AddInternalObject(OBJECT_ID& oidObject,
                                                   CGameObject* pObject,
                                                   BOOL bDescending)
 {
@@ -420,11 +420,11 @@ unsigned char CGameObjectArray::AddInternalObject(unsigned long& oidObject,
     return SUCCESS;
 }
 // PC 0x004D81A0  Xbox 0x00092880
-unsigned char CGameObjectArray::Delete(unsigned long oidObject,
+unsigned char CGameObjectArray::Delete(OBJECT_ID oidObject,
                                        CGameObject** ppObject)
 {
     unsigned long nList = (unsigned char)(oidObject >> 31) & 1;
-    unsigned long nId = oidObject & 0x7FFFFFFF;
+    OBJECT_ID nId = oidObject & 0x7FFFFFFF;
     unsigned long nIndex = (oidObject & ARRAYINDEX_MASK) + (nList << ARRAYINDEX_SHIFT);
     CGameObjectArrayNode* pNode = m_pArray[nIndex];
     if (pNode == NULL)
@@ -465,11 +465,11 @@ void CGameObjectArray::Clean(unsigned short nType)
 {
 }
 // PC 0x004D8230  Xbox 0x00092910
-unsigned char CGameObjectArray::GetGameObject(unsigned long oidObject,
+unsigned char CGameObjectArray::GetGameObject(OBJECT_ID oidObject,
                                               CGameObject** ppObject)
 {
     unsigned long nList = (unsigned char)(oidObject >> 31) & 1;
-    unsigned long nId = oidObject & 0x7FFFFFFF;
+    OBJECT_ID nId = oidObject & 0x7FFFFFFF;
 
     CGameObjectArrayNode* pNode = m_pArray[(oidObject & ARRAYINDEX_MASK) + (nList << ARRAYINDEX_SHIFT)];
     while (pNode != NULL && pNode->m_oidObject != nId)
@@ -487,7 +487,7 @@ unsigned char CGameObjectArray::GetGameObject(unsigned long oidObject,
     return SUCCESS;
 }
 // PC 0x004D8290  Xbox 0x00092970
-unsigned char CGameObjectArray::Delete(unsigned long oidObject)
+unsigned char CGameObjectArray::Delete(OBJECT_ID oidObject)
 {
     CGameObject* pObject;
     return Delete(oidObject, &pObject);

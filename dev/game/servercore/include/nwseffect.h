@@ -22,14 +22,14 @@ public:
     void SetInteger(int nIndex, int nValue);
     float GetFloat(int nIndex);
     void SetFloat(int nIndex, float fValue);
-    unsigned long GetObjectID(int nIndex);
-    void SetObjectID(int nIndex, unsigned long oidValue);
+    OBJECT_ID GetObjectID(int nIndex);
+    void SetObjectID(int nIndex, OBJECT_ID oidValue);
     CExoString GetString(int nIndex);
     void SetString(int nIndex, const CExoString& sValue);
     void SetExpiryTime(unsigned long nDay, unsigned long nTime);
     void GetExpiryTime(unsigned long* pnDay, unsigned long* pnTime);
     int SaveGameEffect(CResGFF* pRes, CResStruct* pStruct);
-    void SetCreator(unsigned long oidCreator);
+    void SetCreator(OBJECT_ID oidCreator);
     int GetEffectTypeScriptConstant();
     void LoadGameEffect(CResGFF* pRes, CResStruct* pStruct);
     void CopyEffect(CGameEffect* pEffect, BOOL bSkipIntegers);
@@ -43,7 +43,7 @@ public:
 
     float GetDuration() { return m_fDuration; }
 
-    unsigned long GetCreator() { return m_oidCreator; }
+    OBJECT_ID GetCreator() { return m_oidCreator; }
 
     unsigned long GetSpellId() { return m_nSpellId; }
 
@@ -56,7 +56,7 @@ public:
     float m_fDuration;
     unsigned long m_nExpireDay;
     unsigned long m_nExpireTime;
-    unsigned long m_oidCreator;
+    OBJECT_ID m_oidCreator;
     unsigned long m_nSpellId;
     BOOL m_bExposed;
 
@@ -67,7 +67,7 @@ public:
     int* m_nParamInteger;
     float m_nParamFloat[4];
     CExoString m_sParamString[6];
-    unsigned long m_oidParamObjectID[4];
+    OBJECT_ID m_oidParamObjectID[4];
     BOOL m_bSkipOnLoad;
 
     enum

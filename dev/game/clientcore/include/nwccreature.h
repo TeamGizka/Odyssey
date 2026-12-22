@@ -26,7 +26,7 @@ public:
     unsigned char m_nAttackState;
     short m_nAttackAnimation;
 
-    unsigned long m_oidCreature;
+    OBJECT_ID m_oidCreature;
 
     union { short m_nAttackRoll; unsigned short m_nAttackDuration; };
     short m_nDamage;
@@ -34,7 +34,7 @@ public:
     char m_aAttackPadding0D[3];
     int m_nTargetObjectId;
 
-    unsigned long m_oidAttackObject;
+    OBJECT_ID m_oidAttackObject;
 
     union { short m_nDamageType; unsigned short m_nAnimationLength;
             unsigned short m_nAnimationDelay; };
@@ -66,7 +66,7 @@ public:
     BOOL m_bAvailable;
     BOOL m_bLocked;
     BOOL m_bHasStatusObject;
-    unsigned long m_oidStatusObject;
+    OBJECT_ID m_oidStatusObject;
     CExoString m_sStatusName;
     CSWCCreaturePartyStatus();
 };
@@ -154,7 +154,7 @@ void GetCreatureRadius(CAurObject* pObject, char* sEvent, void* pData);
 class CSWCCreature : public CSWCObject
 {
 public:
-    int LookAt(unsigned long oidTarget, float fTime);
+    int LookAt(OBJECT_ID oidTarget, float fTime);
     CSWCCreature();
     virtual ~CSWCCreature();
     int GetPauseReadyAnimation();
@@ -232,14 +232,14 @@ public:
     void UpdateAreaId();
     virtual void UpdatePopUpBubble();
     void SetPopUpBubbleDecayTime(float fDecayTime);
-    void SetItemUnEquippedByMe(unsigned long oidItem);
+    void SetItemUnEquippedByMe(OBJECT_ID oidItem);
     void ResetDesiredPositionTimer();
     float ComputeSpeedFactor(float fSpeed);
 
     enum SpeedRampMode { SPEED_RAMP_FAST = 1 };
 
     void MoveCreatureToPosition(const Vector& vPosition);
-    void UpdateRelativePerception(unsigned long oidObject);
+    void UpdateRelativePerception(OBJECT_ID oidObject);
 
     void UpdateRelativePerception(CSWVisibilityNode* pNode);
 
@@ -247,7 +247,7 @@ public:
 
     void SetDesiredOrientation(const Vector& vOrientation);
     void SetDesiredOrientationForLock();
-    void SetLockOrientationToObject(unsigned long oidTarget, BOOL bForce);
+    void SetLockOrientationToObject(OBJECT_ID oidTarget, BOOL bForce);
     void StripEquippedItems();
     void PlaySoundSetSound(unsigned short nSound, BOOL bFlag);
     BOOL GetSoundSetStrres(unsigned short nSound, STR_RES& strRes);
@@ -325,15 +325,15 @@ public:
     void UpdateShadowBlob();
     virtual BOOL ApplyShadowBlob();
     CSWCCreatureAppearance* GetAppearance() { return m_pAppearance; }
-    unsigned long GetEquippedItemID(unsigned long nSlot);
+    OBJECT_ID GetEquippedItemID(unsigned long nSlot);
     void BlurWeapon(BOOL bBlur);
 
     BOOL ResetAnimationState();
     void EquipToInventorySlot(unsigned long nSlot, CSWCItem* pItem);
-    void SetEquippedItemID(unsigned long nSlot, unsigned long oidItem);
+    void SetEquippedItemID(unsigned long nSlot, OBJECT_ID oidItem);
     void SetLastInstant(unsigned long nSlot, int nLastInstant);
     int GetLastInstant(unsigned long nSlot);
-    unsigned long GetAttackingWeapon(int nAttackType);
+    OBJECT_ID GetAttackingWeapon(int nAttackType);
     void SetAppearance(CSWCCreatureAppearance* pAppearance, unsigned char nMode,
                        BOOL bUpdate);
     virtual unsigned char GetReticlePoint(Vector& vPoint);
@@ -457,36 +457,36 @@ public:
         return m_pStats;
     }
 
-    unsigned long GetObjectId()
+    OBJECT_ID GetObjectId()
     {
         return m_nId;
     }
 
     void PerformCombatFeat(unsigned short nFeat, CSWCCreature* pTarget);
-    void PerformUseHostileItem(unsigned long nItem, CSWCCreature* pTarget);
-    void PartyMenuUseHostileItem(unsigned long nItem, CSWCCreature* pTarget);
+    void PerformUseHostileItem(OBJECT_ID nItem, CSWCCreature* pTarget);
+    void PartyMenuUseHostileItem(OBJECT_ID nItem, CSWCCreature* pTarget);
     void ActionMenuAttack(unsigned long nAction, CSWCCreature* pInstigator);
     void ActionInitiateDialog(unsigned long nAction, CSWCCreature* pInstigator);
     void ForceMenuAction(unsigned long nAction, CSWCCreature* pTarget);
     void ForceMenuHostileAction(unsigned long nAction, CSWCCreature* pTarget);
-    void PartyMenuUseItem(unsigned long nItem, CSWCCreature* pTarget);
+    void PartyMenuUseItem(OBJECT_ID nItem, CSWCCreature* pTarget);
     void SetCombatMode(int nMode);
     BOOL IsStealthCapable();
 
     void SetStealthState(int nState, BOOL bSuppressAnimation);
-    void PartyMenuStealth(unsigned long oidTarget, CSWCCreature* pTarget);
-    void SetThrownLightsaber(unsigned long oidLightsaber);
-    void PerformGiveItem(unsigned long oidItem, unsigned long oidTarget,
+    void PartyMenuStealth(OBJECT_ID oidTarget, CSWCCreature* pTarget);
+    void SetThrownLightsaber(OBJECT_ID oidLightsaber);
+    void PerformGiveItem(OBJECT_ID oidItem, OBJECT_ID oidTarget,
                          int nStack);
-    void PerformAttack(unsigned long oidTarget);
+    void PerformAttack(OBJECT_ID oidTarget);
     void PerformSkill(unsigned char nSkill, unsigned char nUseType,
-                      unsigned long oidTarget);
-    void PerformCastSpell(unsigned long nSpell, unsigned long oidTarget,
+                      OBJECT_ID oidTarget);
+    void PerformCastSpell(unsigned long nSpell, OBJECT_ID oidTarget,
                           const Vector& vTarget, unsigned char nMultiClass,
                           unsigned char nDomainLevel, unsigned char nMetaMagic, BOOL bCheat);
     void ComputeZValue(CSWCArea* pArea, Vector* pPosition, float fCurrentZ,
                        Vector* pNormal);
-    void PerformUseItem(unsigned long oidItem, int nPropertyIndex, unsigned long oidTarget,
+    void PerformUseItem(OBJECT_ID oidItem, int nPropertyIndex, OBJECT_ID oidTarget,
                         const Vector& vTarget);
 
     virtual void ClientServerSyncHandler_Orientation(const Vector& vOrientation);
@@ -551,10 +551,10 @@ public:
     void SetSWAnimationSpeed(float fSpeed, float fTargetSpeed);
     virtual void SetQuededAnimationCallback();
     BOOL ClearQuededAnimationCallback();
-    int BarkString(unsigned long nValue, CExoString const& sString,
+    int BarkString(OBJECT_ID nValue, CExoString const& sString,
                    CResRef const& cResRef, int nFlags);
     int StopLipSync();
-    int BarkBubble(unsigned long nStrRef, const CExoString& sText,
+    int BarkBubble(OBJECT_ID nStrRef, const CExoString& sText,
                    const CResRef& cSound, int nFlags);
 
     enum AnimationCallbackSlot
@@ -674,16 +674,16 @@ public:
 
     enum { EQUIPPED_ITEM_COUNT = 18 };
     enum { EQUIPPED_MENU_ITEM_COUNT = 15 };
-    unsigned long m_aoidEquippedItems[EQUIPPED_ITEM_COUNT];
+    OBJECT_ID m_aoidEquippedItems[EQUIPPED_ITEM_COUNT];
 
-    unsigned long m_oidVisibleRightWeapon;
-    unsigned long m_oidVisibleLeftWeapon;
+    OBJECT_ID m_oidVisibleRightWeapon;
+    OBJECT_ID m_oidVisibleLeftWeapon;
     int m_anLastInstant[EQUIPPED_ITEM_COUNT];
     CSWCCombatAttackData* m_apAttackData[2];
 
     BOOL m_bConjuringCreature;
     int m_nConjuringSpell;
-    unsigned long m_oidConjuringTarget;
+    OBJECT_ID m_oidConjuringTarget;
     BOOL m_bBlurWeapon;
 
     unsigned short m_nWeaponOverlayState;
@@ -703,14 +703,14 @@ public:
         struct { unsigned short m_bRunning : 1; unsigned short : 15; };
     };
     unsigned char m_aUnmapped2D6[2];
-    unsigned long m_oidCombatTarget;
+    OBJECT_ID m_oidCombatTarget;
 
     enum { HOSTILE_STATE_HOSTILE = 2 };
     unsigned char m_nReputationToPlayer;
     CResRef m_cConversation;
     CSWCSpellCastVisual* m_pSpellCastVisual;
 
-    unsigned long m_oidLockTarget;
+    OBJECT_ID m_oidLockTarget;
     CSWCLevelUpStats* m_pStats;
     unsigned short m_nSoundSet;
 
@@ -733,14 +733,14 @@ public:
     BOOL m_bCommandable;
     BOOL m_bExcited;
 
-    unsigned long m_aoidRecentAttackers[4];
+    OBJECT_ID m_aoidRecentAttackers[4];
 
     unsigned short m_nAppearance;
     unsigned char m_aUnmapped38E[2];
     unsigned long m_nAmbientPauseTimer;
     unsigned long m_nAmbientPauseDelay;
     BOOL m_bAmbientPause;
-    unsigned long m_oidArea;
+    OBJECT_ID m_oidArea;
     CExoArrayList<CSWCStats_SpellLikeAbility> *m_pSpellLikeAbilityList;
     BOOL m_bInParty;
     int m_nMode;
@@ -752,17 +752,17 @@ public:
     int m_nFollowAnimation;
     int m_nCurrentAttackIndex;
     int m_nPreviousAttackIndex;
-    unsigned long m_oidThrownLightsaber;
+    OBJECT_ID m_oidThrownLightsaber;
     BOOL m_bEquippedItemsHidden;
     BOOL m_bEquippedHeadItemHidden;
 
     unsigned short m_nServerUpdateValue;
     unsigned char m_aUnmapped3D6[2];
     BOOL m_bOverrideLightsaberState;
-    unsigned long m_oidParentCorpse;
+    OBJECT_ID m_oidParentCorpse;
 
     unsigned char m_bDriveRunning;
-    unsigned long m_oidLookAtTarget;
+    OBJECT_ID m_oidLookAtTarget;
     int m_nAttackAnimationOverride;
     CallBack* m_apAnimationCallbacks[17];
     CExoSoundSource* m_pRollingFootstepSound;
@@ -788,7 +788,7 @@ public:
     void GetUsableItems(CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     void GetNonCombatFeatsSkills(CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     void GetMines(CExoArrayList<CSWGuiInterfaceAction>& lstActions);
-    void ActionMenuSetMine(unsigned long oidItem, CSWCCreature* pTarget);
+    void ActionMenuSetMine(OBJECT_ID oidItem, CSWCCreature* pTarget);
 #endif
 };
 

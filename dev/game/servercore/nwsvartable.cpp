@@ -70,7 +70,7 @@ void CSWSScriptVarTable::SaveVarTable(CResGFF* pRes, CResStruct* pStruct)
             break;
         case SCRIPTVAR_TYPE_OBJECT:
         {
-            unsigned long oidValue = CGameObjectArray::INVALIDOBJID;
+            OBJECT_ID oidValue = CGameObjectArray::INVALIDOBJID;
             CSWSScriptVar* pVar =
                 MatchIndex(element[i].m_sName, SCRIPTVAR_TYPE_OBJECT, 0);
             if (pVar != NULL)
@@ -177,9 +177,9 @@ CExoString CSWSScriptVarTable::GetString(const CExoString& sName)
     return sValue;
 }
 // PC 0x0059A620  Xbox 0x00243820
-unsigned long CSWSScriptVarTable::GetObject(const CExoString& sName)
+OBJECT_ID CSWSScriptVarTable::GetObject(const CExoString& sName)
 {
-    unsigned long oidValue = CGameObjectArray::INVALIDOBJID;
+    OBJECT_ID oidValue = CGameObjectArray::INVALIDOBJID;
     CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_OBJECT, 0);
 
     if (pVar != NULL)
@@ -250,7 +250,7 @@ void CSWSScriptVarTable::SetString(const CExoString& sName, CExoString& sValue) 
 }
 // PC 0x0059A900  Xbox 0x00243B50
 void CSWSScriptVarTable::SetObject(const CExoString& sName,
-                                   unsigned long oidValue)
+                                   OBJECT_ID oidValue)
 {
     MatchIndex(sName, SCRIPTVAR_TYPE_OBJECT, 1)->m_oidValue = oidValue;
 }
@@ -363,7 +363,7 @@ void CSWSScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
                 }
                 case SCRIPTVAR_TYPE_OBJECT:
                 {
-                    unsigned long oidValue =
+                    OBJECT_ID oidValue =
                         pRes->ReadFieldDWORD(&sElement, "Value", bSuccess, 0);
                     MatchIndex(sName, SCRIPTVAR_TYPE_OBJECT, 1)->m_oidValue =
                         oidValue;

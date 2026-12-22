@@ -46,7 +46,7 @@ inline CSWSDialogReply::CSWSDialogReply()
     m_nReplyIndex = -1;
 }
 // PC 0x004CC4B0  Xbox 0x00188010
-inline unsigned long CSWSDialog::GetCurrentPlayerId()
+inline OBJECT_ID CSWSDialog::GetCurrentPlayerId()
 {
     if (m_lPlayers.GetHeadPos() != NULL)
     {
@@ -81,7 +81,7 @@ inline CSWSDialogSpeaker::CSWSDialogSpeaker()
 {
 }
 // PC 0x0059E9B0  Xbox 0x001874A0
-void CSWSDialog::ClearDialogOwnerInObject(unsigned long oidObject)
+void CSWSDialog::ClearDialogOwnerInObject(OBJECT_ID oidObject)
 {
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     CGameObject* pObject;
@@ -260,7 +260,7 @@ BOOL CSWSDialog::CheckScript(CSWSObject* pObject, const CResRef& cScript)
         return TRUE;
     }
     CExoString sScript;
-    unsigned long oidSelf;
+    OBJECT_ID oidSelf;
     BOOL bResult;
 
     cScript.CopyToString(sScript);
@@ -291,7 +291,7 @@ void CSWSDialog::RunScript(CSWSObject* pObject, const CResRef& cScript)
         return;
     }
     CExoString sScript;
-    unsigned long oidSelf;
+    OBJECT_ID oidSelf;
 
     cScript.CopyToString(sScript);
     oidSelf = pObject->m_nId;
@@ -364,7 +364,7 @@ void CSWSDialog::AddJournalEntry(const CExoString& sPlotID,
     if (pFaction != NULL)
     {
         int nMembers = pFaction->m_lstMembers.num;
-        unsigned long* pMembers = pFaction->m_lstMembers.element;
+        OBJECT_ID* pMembers = pFaction->m_lstMembers.element;
         if (pMembers != NULL)
         {
             for (int nMember = 0; nMember < nMembers; nMember++)
@@ -445,7 +445,7 @@ void CSWSDialog::InitializePsuedoRandomCameraAngles(CResGFF* pResGFF)
 CExoString CSWSDialog::GetExoStringFromLocString(CExoLocString& locString,
                                                  unsigned char nGender)
 {
-    unsigned long oidPlayer =
+    OBJECT_ID oidPlayer =
         g_pAppManager->m_pServerExoApp->GetPlayerCreatureId();
     CExoString sString;
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
@@ -622,7 +622,7 @@ void CSWSDialog::LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
     }
 }
 // PC 0x0059FB60  Xbox 0x001885B0
-BOOL CSWSDialog::RemovePlayer(unsigned long oidPlayer)
+BOOL CSWSDialog::RemovePlayer(OBJECT_ID oidPlayer)
 {
     CExoLinkedListNode* pPosition = m_lPlayers.GetHeadPos();
     BOOL bFirstPlayer = TRUE;
@@ -663,7 +663,7 @@ BOOL CSWSDialog::RemovePlayer(unsigned long oidPlayer)
 // PC 0x0059FC30  Xbox 0x00188680
 CSWSObject* CSWSDialog::GetSpeaker(CSWSObject* pOwner, const CExoString& sSpeaker)
 {
-    unsigned long oidSpeaker;
+    OBJECT_ID oidSpeaker;
     unsigned long nSpeaker;
     for (nSpeaker = 0; nSpeaker < m_nSpeakerMap; ++nSpeaker)
     {
@@ -785,7 +785,7 @@ int CSWSDialog::SendDialogModels(CSWSObject* pOwner, unsigned long oidPlayer)
 {
     CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
     CResRef* pModels = new CResRef[m_nStunts];
-    unsigned long* pObjectIds = new unsigned long[m_nStunts];
+    OBJECT_ID* pObjectIds = new OBJECT_ID[m_nStunts];
 
     for (unsigned long i = 0; i < (unsigned long)m_nStunts; i++)
     {
@@ -803,7 +803,7 @@ int CSWSDialog::SendDialogModels(CSWSObject* pOwner, unsigned long oidPlayer)
         }
         else
         {
-            unsigned long oidStunt = pOwner->GetNearestObjectByName(
+            OBJECT_ID oidStunt = pOwner->GetNearestObjectByName(
                 m_pStunts[i].m_sParticipant, 0.0f);
             pObjectIds[i] = pClient->ServerToClientObjectId(oidStunt);
         }
@@ -823,7 +823,7 @@ int CSWSDialog::SendDialogModels(CSWSObject* pOwner, unsigned long oidPlayer)
     return 1;
 }
 // PC 0x005A0240  Xbox 0x00188CD0
-unsigned long CSWSDialog::GetDialogModel(int nStunt, int& bNonDependant)
+OBJECT_ID CSWSDialog::GetDialogModel(int nStunt, int& bNonDependant)
 {
     bNonDependant = 0;
     if (nStunt >= 0 && nStunt < m_nStunts)
@@ -834,7 +834,7 @@ unsigned long CSWSDialog::GetDialogModel(int nStunt, int& bNonDependant)
         {
             CSWSObject* pOwner = pGameObject->AsSWSObject();
             CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
-            unsigned long oidModel;
+            OBJECT_ID oidModel;
             if (m_pStunts[nStunt].m_sParticipant == "PLAYER")
             {
                 oidModel = pClient->ServerToClientObjectId(GetCurrentPlayerId());
@@ -1021,20 +1021,20 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
 // PC 0x005A0940  Xbox 0x001893D0
 void CSWSDialog::ClearAllPlayerHostileActions()
 {
-    unsigned long oidPlayer =
+    OBJECT_ID oidPlayer =
         g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
-    unsigned long oidPC = g_pAppManager->GetServerExoApp()
+    OBJECT_ID oidPC = g_pAppManager->GetServerExoApp()
         ->GetClientObjectByObjectId(oidPlayer)->m_oidPCObject;
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetServerExoApp()->GetObjectArray();
-    CExoArrayList<unsigned long>* pObjects =
+    CExoArrayList<OBJECT_ID>* pObjects =
         &g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->m_aGameObjects;
 
     for (int nObject = 0; nObject < pObjects->num; nObject++)
     {
         CGameObject* pObject;
 
-        unsigned long oidObject = (*pObjects)[nObject];
+        OBJECT_ID oidObject = (*pObjects)[nObject];
 
         if (pObjectArray->GetGameObject(oidObject, &pObject) ==
                 CGameObjectArray::SUCCESS &&
@@ -1328,7 +1328,7 @@ void CSWSDialog::BarkOneLine(int nEntry)
 {
     CExoString sText;
     CResRef cSound;
-    unsigned long oidPlayer =
+    OBJECT_ID oidPlayer =
         g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
 
     m_pEntries[nEntry].m_lsText.GetString(
@@ -1360,7 +1360,7 @@ void CSWSDialog::BarkOneLine(int nEntry)
             g_pAppManager->GetServerExoApp()->GetGameObject(oidPlayer);
         if (pPlayer != NULL)
         {
-            unsigned long oidSpeaker;
+            OBJECT_ID oidSpeaker;
             if (m_pEntries->m_sSpeaker == "")
             {
                 oidSpeaker = m_oidDialogOwner;
@@ -1370,7 +1370,7 @@ void CSWSDialog::BarkOneLine(int nEntry)
                 oidSpeaker = pPlayer->AsSWSObject()->GetNearestObjectByName(
                     m_pEntries->m_sSpeaker, 0.0f);
             }
-            unsigned long oidClient =
+            OBJECT_ID oidClient =
                 g_pAppManager->GetClientExoApp()->ServerToClientObjectId(
                     oidSpeaker);
             BOOL bIgnoreRange = g_pAppManager->GetServerExoApp()
@@ -1439,7 +1439,7 @@ void CSWSDialog::RunEndConversationScript(CSWSObject* pObject, BOOL bAborted)
                     {
                         do
                         {
-                            unsigned long oidObject =
+                            OBJECT_ID oidObject =
                                 pArea->m_aGameObjects[i];
                             i++;
                             pObjectArray->GetGameObject(oidObject,
@@ -1483,7 +1483,7 @@ void CSWSDialog::RunEndConversationScript(CSWSObject* pObject, BOOL bAborted)
     RunScript(pObject, m_cEndConversationAbortedScript);
 }
 // PC 0x005A0BA0  Xbox 0x00189760
-void CSWSDialog::UnequipItemsForDialog(unsigned long oidObject)
+void CSWSDialog::UnequipItemsForDialog(OBJECT_ID oidObject)
 {
     if (oidObject == OBJECT_INVALID)
     {
@@ -1491,7 +1491,7 @@ void CSWSDialog::UnequipItemsForDialog(unsigned long oidObject)
     }
 
     CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
-    unsigned long oidClientObject = pClient->ServerToClientObjectId(oidObject);
+    OBJECT_ID oidClientObject = pClient->ServerToClientObjectId(oidObject);
     CSWCObject* pObject =
         g_pAppManager->m_pClientExoApp->GetGameObject(oidClientObject);
     if (pObject == NULL || pObject->AsSWCCreature() == NULL)
@@ -1503,8 +1503,8 @@ void CSWSDialog::UnequipItemsForDialog(unsigned long oidObject)
     CExoLinkedListNode* pPosition = m_lstUnequippedItems.GetHeadPos();
     while (pPosition != NULL)
     {
-        unsigned long* pId =
-            (unsigned long*)m_lstUnequippedItems.GetAtPos(pPosition);
+        OBJECT_ID* pId =
+            (OBJECT_ID*)m_lstUnequippedItems.GetAtPos(pPosition);
         if (*pId == pCreature->m_nId)
         {
             return;
@@ -1512,7 +1512,7 @@ void CSWSDialog::UnequipItemsForDialog(unsigned long oidObject)
         m_lstUnequippedItems.GetNext(pPosition);
     }
 
-    unsigned long* pId = new unsigned long;
+    OBJECT_ID* pId = new OBJECT_ID;
     if (pId != NULL)
     {
         *pId = pCreature->m_nId;
@@ -1523,7 +1523,7 @@ void CSWSDialog::UnequipItemsForDialog(unsigned long oidObject)
 // PC 0x005A0C80  Xbox 0x00189840
 void CSWSDialog::ReEquipItemsForDialog()
 {
-    unsigned long* pObjectId;
+    OBJECT_ID* pObjectId;
     CSWCObject* pGameObject;
     CSWCObject* pClientObject;
     CSWCCreature* pCreature;
@@ -1531,11 +1531,11 @@ void CSWSDialog::ReEquipItemsForDialog()
 
     while (pPosition != NULL)
     {
-        pObjectId = (unsigned long*)m_lstUnequippedItems.GetAtPos(pPosition);
+        pObjectId = (OBJECT_ID*)m_lstUnequippedItems.GetAtPos(pPosition);
 
         if (pObjectId != NULL)
         {
-            unsigned long oidObject = *pObjectId;
+            OBJECT_ID oidObject = *pObjectId;
 
             pGameObject =
                 g_pAppManager->m_pClientExoApp->GetGameObject(oidObject);
@@ -1555,26 +1555,26 @@ void CSWSDialog::ReEquipItemsForDialog()
 }
 // PC 0x005A13D0  Xbox 0x00189F90
 int CSWSDialog::SendDialogEntryNode(
-    unsigned long nPlayerId, unsigned long oidTarget, unsigned long oidSpeaker,
-    unsigned long oidListener, unsigned long oidCamera, unsigned char nGender,
+    unsigned long nPlayerId, OBJECT_ID oidTarget, OBJECT_ID oidSpeaker,
+    OBJECT_ID oidListener, OBJECT_ID oidCamera, unsigned char nGender,
     CSWSObject* pOwner, CSWSDialogEntry& entry, unsigned long& nResult)
 {
     CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
     int nAnimations = entry.m_nAnimationCount;
-    unsigned long* pAnimationObjects = NULL;
+    OBJECT_ID* pAnimationObjects = NULL;
     unsigned short* pAnimations = NULL;
     int* pDependant = NULL;
     int i;
     if (nAnimations != 0)
     {
-        pAnimationObjects = new unsigned long[nAnimations];
+        pAnimationObjects = new OBJECT_ID[nAnimations];
         pAnimations = new unsigned short[nAnimations];
         pDependant = new int[nAnimations];
     }
 
     for (i = 0; i < nAnimations; ++i)
     {
-        unsigned long oidAnimationObject;
+        OBJECT_ID oidAnimationObject;
         if (entry.m_pAnimations[i].m_sParticipant == "PLAYER")
         {
             oidAnimationObject = GetCurrentPlayerId();
@@ -1632,7 +1632,7 @@ int CSWSDialog::SendDialogEntryNode(
             return 1;
         }
         nResult = DIALOG_RESULT_READY;
-        unsigned long oidClient = g_pAppManager->GetClientExoApp()
+        OBJECT_ID oidClient = g_pAppManager->GetClientExoApp()
             ->ServerToClientObjectId(oidListener);
         CSWCObject* pClientObject = g_pAppManager->GetClientExoApp()
             ->GetGameObject(oidClient);
@@ -1653,7 +1653,7 @@ int CSWSDialog::SendDialogEntryNode(
             return 1;
         }
         nResult = DIALOG_RESULT_READY;
-        unsigned long oidClient = g_pAppManager->GetClientExoApp()
+        OBJECT_ID oidClient = g_pAppManager->GetClientExoApp()
             ->ServerToClientObjectId(oidSpeaker);
         CSWCObject* pClientObject = g_pAppManager->GetClientExoApp()
             ->GetGameObject(oidClient);
@@ -1674,7 +1674,7 @@ int CSWSDialog::SendDialogEntryNode(
             return 1;
         }
         nResult = DIALOG_RESULT_READY;
-        unsigned long oidClient = g_pAppManager->GetClientExoApp()
+        OBJECT_ID oidClient = g_pAppManager->GetClientExoApp()
             ->ServerToClientObjectId(oidCamera);
         CSWCObject* pClientObject = g_pAppManager->GetClientExoApp()
             ->GetGameObject(oidClient);
@@ -1710,8 +1710,8 @@ int CSWSDialog::SendDialogEntryNode(
     {
         if (pDependant[i])
         {
-            unsigned long oidAnimationObject = pAnimationObjects[i];
-            unsigned long oidServer = g_pAppManager->GetServerExoApp()
+            OBJECT_ID oidAnimationObject = pAnimationObjects[i];
+            OBJECT_ID oidServer = g_pAppManager->GetServerExoApp()
                 ->ClientToServerObjectId(oidAnimationObject);
             CGameObject* pServerObject = g_pAppManager->GetServerExoApp()
                 ->GetGameObject(oidServer);
@@ -1843,7 +1843,7 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
     CSWSDialogPlayer* pPlayer = m_lPlayers.GetHead();
     do
     {
-        unsigned long oidOldPlayer;
+        OBJECT_ID oidOldPlayer;
         if (pPlayer != NULL)
         {
             if (nPlayerId != -1 &&
@@ -1965,7 +1965,7 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
         }
         else if (m_nSelectedReply != DIALOG_INDEX_INVALID)
         {
-            unsigned long oidSpeaker = m_oidLastObject;
+            OBJECT_ID oidSpeaker = m_oidLastObject;
             CExoString sListener(m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[m_nSelectedReply].m_nIndex].m_sListener);
             if (sListener != "")
             {
@@ -1990,7 +1990,7 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
     return bResult;
 }
 // PC 0x005A1C00  Xbox 0x0018A7B0
-BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidPlayer,
+BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, OBJECT_ID oidPlayer,
     unsigned char nGender, CSWSDialogReply* pReplies, unsigned long nActive,
     unsigned long nInactive, unsigned long nEntry, BOOL bEndOfDialog)
 {
@@ -2024,7 +2024,7 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidP
     CSWSObject* pOwner = pObject->AsSWSObject();
     CExoString* psText = new CExoString[nReplies];
     unsigned long* pnReplyIndex = new unsigned long[nReplies];
-    unsigned long* poidListener = new unsigned long[nReplies];
+    OBJECT_ID* poidListener = new OBJECT_ID[nReplies];
     unsigned long* pnCameraAngle = new unsigned long[nReplies];
     int* pnCameraId = new int[nReplies];
     float* pfCameraHeight = new float[nReplies];
@@ -2038,7 +2038,7 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidP
     float* pfFadeDelay = new float[nReplies];
     float* pfFadeLength = new float[nReplies];
     unsigned long* pnAnimations = new unsigned long[nReplies];
-    unsigned long** ppoidAnimations = new unsigned long*[nReplies];
+    OBJECT_ID** ppoidAnimations = new OBJECT_ID*[nReplies];
     unsigned short** ppnAnimations = new unsigned short*[nReplies];
 
     int i;
@@ -2060,7 +2060,7 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidP
     {
         psText[i] = GetExoStringFromLocString(pReplies[i].m_lsText, nGender);
         pnReplyIndex[i] = pReplies[i].m_nReplyIndex;
-        unsigned long oidListener = OBJECT_INVALID;
+        OBJECT_ID oidListener = OBJECT_INVALID;
         if (pOwner != NULL && pReplies[i].m_sListener != "")
         {
             if (pReplies[i].m_sListener.CompareNoCase("OWNER"))
@@ -2068,7 +2068,7 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidP
             else if (pReplies[i].m_sListener.CompareNoCase("PLAYER"))
             {
 
-                unsigned long oidPlayerCreature = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
+                OBJECT_ID oidPlayerCreature = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
                 g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayerCreature);
             }
             else
@@ -2084,12 +2084,12 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidP
         ppnAnimations[i] = NULL;
         if (nAnimations != 0)
         {
-            ppoidAnimations[i] = new unsigned long[nAnimations];
+            ppoidAnimations[i] = new OBJECT_ID[nAnimations];
             ppnAnimations[i] = new unsigned short[nAnimations];
         }
         for (int j = 0; j < nAnimations; ++j)
         {
-            unsigned long oidAnimation;
+            OBJECT_ID oidAnimation;
             if (pReplies[i].m_pAnimations[j].m_sParticipant == "PLAYER")
             {
                 if (m_lPlayers.GetHeadPos() != NULL)
@@ -2211,7 +2211,7 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidP
         delete[] pfFadeLength;
     for (int i = 0; i < nReplies; ++i)
     {
-        unsigned long* poidAnimation = ppoidAnimations[i];
+        OBJECT_ID* poidAnimation = ppoidAnimations[i];
         unsigned short* pnAnimation = ppnAnimations[i];
         if (poidAnimation != NULL)
             delete[] poidAnimation;
@@ -2227,7 +2227,7 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidP
     return TRUE;
 }
 // PC 0x005A0D10  Xbox 0x001898D0
-void CSWSDialog::UnequipHItemForDialog(unsigned long oidObject)
+void CSWSDialog::UnequipHItemForDialog(OBJECT_ID oidObject)
 {
     if (oidObject == OBJECT_INVALID)
     {
@@ -2235,7 +2235,7 @@ void CSWSDialog::UnequipHItemForDialog(unsigned long oidObject)
     }
 
     CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
-    unsigned long oidClientObject = pClient->ServerToClientObjectId(oidObject);
+    OBJECT_ID oidClientObject = pClient->ServerToClientObjectId(oidObject);
     CSWCObject* pObject =
         g_pAppManager->m_pClientExoApp->GetGameObject(oidClientObject);
     if (pObject == NULL || pObject->AsSWCCreature() == NULL)
@@ -2247,8 +2247,8 @@ void CSWSDialog::UnequipHItemForDialog(unsigned long oidObject)
     CExoLinkedListNode* pPosition = m_lstUnequippedHeadItems.GetHeadPos();
     while (pPosition != NULL)
     {
-        unsigned long* pId =
-            (unsigned long*)m_lstUnequippedHeadItems.GetAtPos(pPosition);
+        OBJECT_ID* pId =
+            (OBJECT_ID*)m_lstUnequippedHeadItems.GetAtPos(pPosition);
         if (*pId == pCreature->m_nId)
         {
             return;
@@ -2256,7 +2256,7 @@ void CSWSDialog::UnequipHItemForDialog(unsigned long oidObject)
         m_lstUnequippedHeadItems.GetNext(pPosition);
     }
 
-    unsigned long* pId = new unsigned long;
+    OBJECT_ID* pId = new OBJECT_ID;
     if (pId != NULL)
     {
         *pId = pCreature->m_nId;
@@ -2267,7 +2267,7 @@ void CSWSDialog::UnequipHItemForDialog(unsigned long oidObject)
 // PC 0x005A0DD0  Xbox 0x00189990
 void CSWSDialog::ReEquipHItemForDialog()
 {
-    unsigned long* pObjectId;
+    OBJECT_ID* pObjectId;
     CSWCObject* pGameObject;
     CSWCObject* pClientObject;
     CSWCCreature* pCreature;
@@ -2275,11 +2275,11 @@ void CSWSDialog::ReEquipHItemForDialog()
 
     while (pPosition != NULL)
     {
-        pObjectId = (unsigned long*)m_lstUnequippedHeadItems.GetAtPos(pPosition);
+        pObjectId = (OBJECT_ID*)m_lstUnequippedHeadItems.GetAtPos(pPosition);
 
         if (pObjectId != NULL)
         {
-            unsigned long oidObject = *pObjectId;
+            OBJECT_ID oidObject = *pObjectId;
 
             pGameObject =
                 g_pAppManager->m_pClientExoApp->GetGameObject(oidObject);
@@ -2312,7 +2312,7 @@ BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
     CSWSObject* pSpeaker;
     if (nPlayerId != -1)
     {
-        unsigned long oidListener = OBJECT_INVALID;
+        OBJECT_ID oidListener = OBJECT_INVALID;
         CExoString sListener(m_pEntries[m_nCurrentEntry].m_sListener);
         if (sListener != "")
         {
@@ -2357,7 +2357,7 @@ BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
     }
     else
         pSpeaker = pOwner;
-    unsigned long oidListener = OBJECT_INVALID;
+    OBJECT_ID oidListener = OBJECT_INVALID;
     CExoString sListener(m_pEntries[nEntry].m_sListener);
     if (sListener != "")
     {

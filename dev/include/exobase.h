@@ -25,7 +25,7 @@ void ExoXboxRestart();
 
 
 
-
+typedef unsigned long OBJECT_ID;
 
 class CExoString
 {

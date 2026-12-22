@@ -40,7 +40,7 @@ public:
     virtual void TurnOffShadows();
     virtual void EnableDistortion();
     virtual void DisableDistortion();
-    virtual void SetHeadItem(unsigned long nItemId)  // PC 0x00699AD0  Xbox 0x000C5670
+    virtual void SetHeadItem(OBJECT_ID nItemId)  // PC 0x00699AD0  Xbox 0x000C5670
     {
         TraceSetHeadItem();
         m_nHeadItem = nItemId;
@@ -56,7 +56,7 @@ public:
     int m_nEnvMapType;
 
     CAurObject* m_pHeadModel;
-    unsigned long m_nHeadItem;
+    OBJECT_ID m_nHeadItem;
 };
 
 static inline void TraceSetHeadItem()

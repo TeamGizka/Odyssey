@@ -94,7 +94,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetObjectByName(int nCommand,
                                                                   int nArgs)
 {
     CExoString sName;
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     CClientExoApp* pApp;
     CSWMiniGameObject* pObject;
 
@@ -121,7 +121,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_PlayAnimation(int nCommand,
                                                                 int nArgs)
 {
     int nFlags = 0;
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     BOOL bLooping;
     BOOL bOverlay;
     BOOL bQueue;
@@ -218,7 +218,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastBulletShooter(
     CClientExoApp* pApp;
     CSWMiniGameObject* pObject;
     CSWMiniGameObject* pShooter;
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
 
     pApp = g_pAppManager->m_pClientExoApp;
     nObjectId = 0xFF;
@@ -238,7 +238,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastBulletShooter(
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_AdjustFollowerHitPoints(
     int nCommand, int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     int nHitPoints;
     CClientExoApp* pApp;
     CSWTrackFollower* pFollower;
@@ -316,7 +316,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastObjectHit(int nCommand,
     CSWMiniGameObject* pObject;
     CSWMiniGameObject* pHit;
     CSWTrackFollower* pFollower;
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
 
     pApp = g_pAppManager->m_pClientExoApp;
     pObject = (CSWMiniGameObject*)pApp->GetMGOArray()->GetMiniGameObject(
@@ -353,7 +353,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetObjectName(int nCommand,
                                                                 int nArgs)
 {
     CExoString sName;
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     CClientExoApp* pApp;
     CSWMiniGameObject* pObject;
 
@@ -378,7 +378,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetObjectName(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_IsSomething(int nCommand,
                                                               int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     BOOL bResult;
     CClientExoApp* pApp;
     CSWMiniGameObject* pObject;
@@ -456,7 +456,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_RemoveAnimation(int nCommand,
                                                                   int nArgs)
 {
     CExoString sAnimation;
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     CClientExoApp* pApp;
     CSWMiniGameObject* pObject;
 
@@ -532,7 +532,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetPlayer(int nCommand,
                                                             int nArgs)
 {
     CSWMiniGame* pMiniGame;
-    unsigned long oidPlayer;
+    OBJECT_ID oidPlayer;
     CSWMiniPlayer* pPlayer;
 
     pMiniGame = g_pAppManager->m_pClientExoApp->GetMiniGame();
@@ -579,7 +579,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetMiniGameObjects(
     CClientExoApp* pApp;
     CSWMiniGame* pMiniGame;
     CSWMiniGameObject* pObject;
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     int nEntry;
 
     pApp = g_pAppManager->m_pClientExoApp;
@@ -611,7 +611,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetMiniGameObjects(
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerIntInfo(
     int nCommand, int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     int nValue;
     CClientExoApp* pApp;
     CSWTrackFollower* pFollower;
@@ -651,7 +651,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerIntInfo(
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_StartInvulnerability(
     int nCommand, int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     CClientExoApp* pApp;
     CSWTrackFollower* pFollower;
 
@@ -672,7 +672,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_StartInvulnerability(
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerFloatInfo(
     int nCommand, int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     float fValue;
     CClientExoApp* pApp;
     CSWTrackFollower* pFollower;
@@ -703,7 +703,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerFloatInfo(
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerPosition(
     int nCommand, int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     Vector vPosition;
     CClientExoApp* pApp;
     CSWTrackFollower* pFollower;
@@ -725,7 +725,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerPosition(
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetFollowerIntInfo(
     int nCommand, int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     int nValue;
     CClientExoApp* pApp;
     CSWTrackFollower* pFollower;
@@ -759,7 +759,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetFollowerIntInfo(
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetFollowerFloatInfo(
     int nCommand, int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     float fValue;
     CClientExoApp* pApp;
     CSWTrackFollower* pFollower;
@@ -794,7 +794,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankStringInfo(
     int nCommand, int nArgs)
 {
     CExoString sModel;
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     int nGunBank;
     CClientExoApp* pApp;
     CSWTrackFollower* pFollower;
@@ -837,7 +837,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankStringInfo(
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankIntInfo(
     int nCommand, int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     int nGunBank;
     int nValue;
     CClientExoApp* pApp;
@@ -884,7 +884,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankIntInfo(
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankFloatInfo(
     int nCommand, int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     int nGunBank;
     float fValue;
     CClientExoApp* pApp;
@@ -931,7 +931,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankFloatInfo(
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetTargettingGunBankFloatInfo(
     int nCommand, int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     int nGunBank;
     float fValue;
     CClientExoApp* pApp;
@@ -982,7 +982,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetGunBankStringInfo(
     int nCommand, int nArgs)
 {
     CExoString sModel;
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     int nGunBank;
     CClientExoApp* pApp;
     CSWTrackFollower* pFollower;
@@ -1029,7 +1029,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetGunBankStringInfo(
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetGunBankIntInfo(
     int nCommand, int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     int nGunBank;
     int nValue;
     CClientExoApp* pApp;
@@ -1073,7 +1073,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetGunBankIntInfo(
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetGunBankFloatInfo(
     int nCommand, int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     int nGunBank;
     float fValue;
     CClientExoApp* pApp;
@@ -1120,7 +1120,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetGunBankFloatInfo(
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetTargettingGunBankFloatInfo(
     int nCommand, int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     int nGunBank;
     float fValue;
     CClientExoApp* pApp;
@@ -1321,7 +1321,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetPlayerVectorInfo(
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetSoundProperty(int nCommand,
                                                                    int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     int nSound;
     int nValue;
     CClientExoApp* pApp;
@@ -1363,7 +1363,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetSoundProperty(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetSoundProperty(int nCommand,
                                                                    int nArgs)
 {
-    unsigned long nObjectId;
+    OBJECT_ID nObjectId;
     int nSound;
     int nValue;
     CClientExoApp* pApp;

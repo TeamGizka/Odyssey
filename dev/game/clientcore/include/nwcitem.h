@@ -90,9 +90,9 @@ public:
 
     unsigned char m_nRepositoryPosX;
     unsigned char m_nRepositoryPosY;
-    unsigned long m_oidEquippedBy;
+    OBJECT_ID m_oidEquippedBy;
 
-    unsigned long m_oidVisibleOwner;
+    OBJECT_ID m_oidVisibleOwner;
     BOOL m_bInRepository;
     unsigned short m_anItemPropertyUsesLeft[8];
     unsigned char m_nActivePropertyIndex;

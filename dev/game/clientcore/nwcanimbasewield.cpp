@@ -260,7 +260,7 @@ CAurObject* CSWCAnimBaseWield::GetModel(unsigned char nSlot)
     return CSWCAnimBaseTW::GetModel(nSlot);
 }
 // PC 0x0069AB80  Xbox 0x000C6710
-BOOL CSWCAnimBaseWield::Wield(unsigned long nItemId, const CExoString& sAttach,
+BOOL CSWCAnimBaseWield::Wield(OBJECT_ID nItemId, const CExoString& sAttach,
                               unsigned char nHand, float fScale)
 {
     CSWCItem* pItem =
@@ -434,7 +434,7 @@ void CSWCAnimBaseWield::ReAttachWieldedObjects()
     RefreshHilite();
 }
 // PC 0x0069A650  Xbox 0x000C5EF0
-CAurObject* CSWCAnimBaseWield::GetItemAurObject(unsigned long nItemId,
+CAurObject* CSWCAnimBaseWield::GetItemAurObject(OBJECT_ID nItemId,
                                                 unsigned char nSlot)
 {
     if (NWCANIMBASEWIELD_DEBUG)
@@ -450,7 +450,7 @@ CAurObject* CSWCAnimBaseWield::GetItemAurObject(unsigned long nItemId,
     return pItem->GetModel(nSlot, 1);
 }
 // PC 0x0069A680  Xbox 0x000C5F20
-BOOL CSWCAnimBaseWield::ItemIsValid(unsigned long nItemId)
+BOOL CSWCAnimBaseWield::ItemIsValid(OBJECT_ID nItemId)
 {
     if (NWCANIMBASEWIELD_DEBUG)
     {

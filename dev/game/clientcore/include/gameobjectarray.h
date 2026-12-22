@@ -5,7 +5,7 @@
 
 
 
-const unsigned long OBJECT_INVALID = 0x7F000000;
+#define OBJECT_INVALID 0x7F000000UL
 
 
 
@@ -63,16 +63,16 @@ class CSWCSoundObject;
 class CGameObject
 {
 public:
-    CGameObject(unsigned char nObjectType, unsigned long oidSelf);
+    CGameObject(unsigned char nObjectType, OBJECT_ID oidSelf);
 
 
-    unsigned long GetId() { return m_nId; }
+    OBJECT_ID GetId() { return m_nId; }
     // PC 0x004C3030  Xbox 0x00034B30
     virtual ~CGameObject()
     {
     }
     // PC 0x0060E760
-    virtual void SetId(unsigned long nId)
+    virtual void SetId(OBJECT_ID nId)
     {
     }
     // PC 0x005B5E90
@@ -224,7 +224,7 @@ public:
     static const unsigned char OBJECT_TYPE_STORE;
     static const unsigned char OBJECT_TYPE_SOUND;
 
-    unsigned long m_nId;
+    OBJECT_ID m_nId;
     unsigned char m_nObjectType;
 };
 
@@ -241,7 +241,7 @@ public:
         m_pNext = NULL;
     }
 
-    unsigned long m_oidObject;
+    OBJECT_ID m_oidObject;
     CGameObject* m_pObject;
     CGameObjectArrayNode* m_pNext;
 };
@@ -251,16 +251,16 @@ class CGameObjectArray
 public:
     CGameObjectArray(BOOL bExternal);
     ~CGameObjectArray();
-    unsigned char AddObjectAtPos(unsigned long oidObject, CGameObject* pObject);
-    unsigned char AddExternalObject(unsigned long& oidObject,
+    unsigned char AddObjectAtPos(OBJECT_ID oidObject, CGameObject* pObject);
+    unsigned char AddExternalObject(OBJECT_ID& oidObject,
                                     CGameObject* pObject, BOOL bAscending);
-    unsigned char AddInternalObject(unsigned long& oidObject,
+    unsigned char AddInternalObject(OBJECT_ID& oidObject,
                                     CGameObject* pObject, BOOL bDescending);
-    unsigned char Delete(unsigned long oidObject, CGameObject** ppObject);
-    unsigned char Delete(unsigned long oidObject);
-    unsigned char GetGameObject(unsigned long oidObject,
+    unsigned char Delete(OBJECT_ID oidObject, CGameObject** ppObject);
+    unsigned char Delete(OBJECT_ID oidObject);
+    unsigned char GetGameObject(OBJECT_ID oidObject,
                                 CGameObject** ppObject);
-    unsigned char AddCharacterObjectAtPos(unsigned long oidObject, CGameObject* pObject);
+    unsigned char AddCharacterObjectAtPos(OBJECT_ID oidObject, CGameObject* pObject);
     void Clean(unsigned short nType);
 
     static const unsigned long ARRAY_SIZE;
@@ -283,8 +283,8 @@ public:
     static const unsigned char EXTERNALOBJECT;
 
     CGameObjectArrayNode** m_pArray;
-    unsigned long m_nNextObjectId[2];
-    unsigned long m_nNextCharArrayID[2];
+    OBJECT_ID m_nNextObjectId[2];
+    OBJECT_ID m_nNextCharArrayID[2];
     BOOL m_bExternal;
 };
 

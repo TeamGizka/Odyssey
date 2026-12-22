@@ -55,7 +55,7 @@ public:
         NUM_SCRIPTS
     };
 
-    CSWSPlaceable(unsigned long oidSelf);
+    CSWSPlaceable(OBJECT_ID oidSelf);
     CExoString* GetScriptName(int nScript)
     {
         if (nScript < 0 || nScript >= NUM_SCRIPTS)
@@ -79,7 +79,7 @@ public:
     void SetFlagged(unsigned char bFlagged) { m_bTrapFlagged = bFlagged; }
     unsigned char GetFlagged() { return m_bTrapFlagged; }
     BOOL GetTrapFlag() { return m_nTrapFlag; }
-    CExoArrayList<unsigned long>* GetCreatureList() { return &m_poidCreatures; }
+    CExoArrayList<OBJECT_ID>* GetCreatureList() { return &m_poidCreatures; }
     unsigned char GetBodyBag() { return m_nBodyBag; }
     BOOL GetGroundPile() { return m_bGroundPile; }
     BOOL GetIsBodyBag() { return m_bIsBodyBag; }
@@ -92,7 +92,7 @@ public:
     }
     virtual BOOL GetDead();
     virtual void AIUpdate();
-    virtual void EventHandler(unsigned long nEventId, unsigned long oidCaller,
+    virtual void EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
     virtual CResRef GetDialogResref()  // PC 0x00585620  Xbox 0x00207F00
@@ -116,12 +116,12 @@ public:
     void PostProcess();
     void RemoveFromArea();
     BOOL RemoveItem(CSWSItem* pItem);
-    BOOL AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
+    BOOL AcquireItem(CSWSItem** ppItem, OBJECT_ID oidPossessor,
                      BOOL bDisplayFeedback);
     CSWCPlaceable* GetClientPlaceable();
     Vector GetNearestActionPoint(const Vector& vPosition);
     BOOL AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
-                             const Vector& vTarget, unsigned long oidTarget,
+                             const Vector& vTarget, OBJECT_ID oidTarget,
                              BOOL bFake, unsigned char nProjectilePathType);
     unsigned long AIActionCastSpell(CSWSObjectActionNode* pNode);
     void SetLightIsOn(BOOL bLightIsOn);
@@ -137,11 +137,11 @@ public:
     BOOL LoadBodyBag(unsigned char nAppearance);
     BOOL SavePlaceable(CResGFF* pRes, CResStruct* pStruct);
     void AddToArea(CSWSArea* pArea, const Vector& vPosition, BOOL bLoadingGame);
-    void OpenInventory(unsigned long oidOpener, BOOL bAnimate);
-    void CloseInventory(unsigned long oidCloser, BOOL bUpdatePlayer);
+    void OpenInventory(OBJECT_ID oidOpener, BOOL bAnimate);
+    void CloseInventory(OBJECT_ID oidCloser, BOOL bUpdatePlayer);
     void ClosePlaceableForAllPlayers();
     BOOL LoadFromTemplate(const CResRef& cResRef, BOOL bLoadState);
-    unsigned long AcquireItemsFromObject(unsigned long oidSource, BOOL bDropableOnly);
+    unsigned long AcquireItemsFromObject(OBJECT_ID oidSource, BOOL bDropableOnly);
     void DropItemsIntoArea();
 
     CExoLocString m_lsLocName;
@@ -178,7 +178,7 @@ public:
     unsigned char m_nWillSave;
     unsigned char m_nReflexSave;
     char m_aUnmapped317[0x1];
-    CExoArrayList<unsigned long> m_poidCreatures;
+    CExoArrayList<OBJECT_ID> m_poidCreatures;
     BOOL m_bHasInventory;
     BOOL m_bUseable;
     int m_n32C;
@@ -190,25 +190,25 @@ public:
     int m_nStaticBoundingBox;
     unsigned long m_nLastHeartbeatScriptCalendarDay;
     unsigned long m_nLastHeartbeatScriptTimeOfDay;
-    unsigned long m_oidLastOpenedBy;
-    unsigned long m_oidLastClosedBy;
-    unsigned long m_oidLastUsedBy;
-    unsigned long m_oidLastTriggeredBy;
-    unsigned long m_oidLastDisarmedBy;
-    unsigned long m_oidLastLockedBy;
-    unsigned long m_oidLastUnlockedBy;
+    OBJECT_ID m_oidLastOpenedBy;
+    OBJECT_ID m_oidLastClosedBy;
+    OBJECT_ID m_oidLastUsedBy;
+    OBJECT_ID m_oidLastTriggeredBy;
+    OBJECT_ID m_oidLastDisarmedBy;
+    OBJECT_ID m_oidLastLockedBy;
+    OBJECT_ID m_oidLastUnlockedBy;
     CItemRepository* m_pcItemRepository;
 
     unsigned short m_nInventoryIndex;
     unsigned short m_nInventoryContainerIndex;
-    unsigned long m_oidInventoryContainer;
+    OBJECT_ID m_oidInventoryContainer;
 
     unsigned short GetInventoryIndex() { return m_nInventoryIndex; }
     void SetInventoryIndex(unsigned short nIndex) { m_nInventoryIndex = nIndex; }
     unsigned short GetInventoryContainerIndex() { return m_nInventoryContainerIndex; }
     void SetInventoryContainerIndex(unsigned short nIndex) { m_nInventoryContainerIndex = nIndex; }
-    unsigned long GetInventoryContainer() { return m_oidInventoryContainer; }
-    void SetInventoryContainer(unsigned long oidContainer) { m_oidInventoryContainer = oidContainer; }
+    OBJECT_ID GetInventoryContainer() { return m_oidInventoryContainer; }
+    void SetInventoryContainer(OBJECT_ID oidContainer) { m_oidInventoryContainer = oidContainer; }
     CResRef m_cTemplateResRef;
     unsigned long m_EffectSpellId;
     BOOL m_bLightIsOn;
@@ -224,7 +224,7 @@ public:
     int m_nComputerUseBonus;
     BOOL m_bIsBodyBag;
     BOOL m_bIsBodyBagVisible;
-    unsigned long m_oidBodyBagCreature;
+    OBJECT_ID m_oidBodyBagCreature;
     BOOL m_bIsCorpse;
 
     BOOL m_bInventoryOpening;

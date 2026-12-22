@@ -18,7 +18,7 @@ public:
     unsigned char m_nTextureVar;
 
     unsigned short m_anArmorModelPart[6];
-    unsigned long m_oidHeadItem;
+    OBJECT_ID m_oidHeadItem;
 
     BOOL m_bUseBodyVariation;
     unsigned short m_nAppearance;

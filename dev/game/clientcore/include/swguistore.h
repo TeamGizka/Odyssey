@@ -61,8 +61,8 @@ public:
     int m_nPreviousGold;
     int m_nGold;
     int m_nSelectedEntry;
-    unsigned long m_nStoreId;
-    unsigned long m_nCreatureId;
+    OBJECT_ID m_nStoreId;
+    OBJECT_ID m_nCreatureId;
     void PopulateStore();
     void SetDescription(CExoString const&);
     int GetItemBuyValue(CSWSItem*);
@@ -74,7 +74,7 @@ public:
     void BuyItemCallback(CSWGuiControl*);
     void SellItem(CSWSItem*);
     void SellItemCallback(CSWGuiControl*);
-    int CreateItemEntry(int&, CExoArrayList<CSWGuiControl*>&, unsigned long,
+    int CreateItemEntry(int&, CExoArrayList<CSWGuiControl*>&, OBJECT_ID,
                         int);
     void OnControlInvAButton(CSWGuiControl*);
     void OnControlStoreAButton(CSWGuiControl*);
