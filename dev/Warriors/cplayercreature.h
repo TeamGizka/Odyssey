@@ -364,11 +364,32 @@ public:
     int SetHenchmanPortrait(int, CResRef);
     void SetHenchmanDead(int nHenchman) { m_aHenchmen[nHenchman].m_bDead = TRUE; } void SetHenchmanAppearance(int nHenchman, int nAppearance) { m_aHenchmen[nHenchman].m_nAppearance = nAppearance; }
     // PC 0x00423DE0
-    unsigned long GetBody() { if (m_nBody < 1) { return 1; } return m_nBody; }
+    unsigned long GetBody()
+    {
+        if (m_nBody < 1)
+        {
+            return 1;
+        }
+        return m_nBody;
+    }
     // PC 0x00423E00
-    unsigned long GetMind() { if (m_nMind < 1) { return 1; } return m_nMind; }
+    unsigned long GetMind()
+    {
+        if (m_nMind < 1)
+        {
+            return 1;
+        }
+        return m_nMind;
+    }
     // PC 0x00423E20
-    unsigned long GetSpirit() { if (m_nSpirit < 1) { return 1; } return m_nSpirit; }
+    unsigned long GetSpirit()
+    {
+        if (m_nSpirit < 1)
+        {
+            return 1;
+        }
+        return m_nSpirit;
+    }
     int UpdateCheckArea(); class CPlayerControl* GetPlayerControl() { return (CPlayerControl*)m_pReserved2028; } void SetPlayerControl(CPlayerControl* pControl) { delete m_pReserved2028; m_pReserved2028 = (char*)pControl; }
     void SetAppearance(int nAppearance) { m_nAppearance = nAppearance; } void SetBody(int nBody) { m_nBody = nBody; } void SetMind(int nMind) { m_nMind = nMind; } void SetSpirit(int nSpirit) { m_nSpirit = nSpirit; } void SetCharm(int nCharm) { m_nCharm = nCharm; } void SetIntimidate(int nIntimidate) { m_nIntimidate = nIntimidate; } void SetIntuition(int nIntuition) { m_nIntuition = nIntuition; } void SetBonusStyle(int nStyleType, float fDamageModifier) { m_nBonusStyleType = nStyleType; m_fBonusStyleDamageModifier = fDamageModifier; } void SetFullName(const CExoString& sName) { m_lsFullName.SetString(sName); } void SetSoundSet(const CExoString& sSoundSet) { m_sSoundSet = sSoundSet; } CJournal* GetJournal() { return m_pJournal; } CPlayerStats* GetPlayerStats() { return &m_cPlayerStats; }
     CQuest* GetQuestByResRef(CResRef& cResRef) { if (m_pJournal != NULL) { return m_pJournal->GetQuestByResRef(cResRef); } return NULL; }

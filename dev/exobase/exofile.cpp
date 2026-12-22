@@ -416,7 +416,6 @@ CExoFile::CExoFile(const CExoString& sFileName, unsigned short nResourceType,
 
     if (bAsync)
     {
-        // Asynchronous reads go straight to the disk in sector-sized blocks
         dwFlags = FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING;
     }
     else
@@ -473,6 +472,7 @@ CExoFile::CExoFile(const CExoString& sFileName, unsigned short nResourceType,
         }
     }
 }
+//
 
 // PC 0x0065B670
 CExoFile::~CExoFile()
