@@ -1397,7 +1397,7 @@ int CSWSCombatRound::CalculateOnHandAttacks(unsigned short nFeat)
     }
 
     if (m_pBaseCreature->IsWieldingLightsaber() &&
-        m_pBaseCreature->m_nCurrentForm == 264)
+        m_pBaseCreature->m_nCurrentForm == CSWSpell::FORM_SABER_VII_JUYO)
     {
         m_nOnHandAttacks++;
     }

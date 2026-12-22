@@ -30,7 +30,7 @@ int CExoResFile::CloseAsyncFile()
 // PC 0x0040F5F0 GOG 0x0040F5A0 Xbox 0x0015F4D0
 CExoStringList* CExoKeyTable::GetKeysOfType(unsigned short nType)
 {
-    if (nType == 0xFFFF)
+    if (nType == RESTYPE_INVALID)
     {
         return NULL;
     }
@@ -183,7 +183,7 @@ int CExoKeyTable::GetEntryCount(BOOL bCountAll)
 
         if (pEntry != NULL)
         {
-            if (pEntry->m_nType != 0xFFFF &&
+            if (pEntry->m_nType != RESTYPE_INVALID &&
                 (bCountAll || !g_pExoResMan->GetIsStaticType(pEntry->m_nType)))
             {
                 nCount++;
@@ -266,7 +266,7 @@ void CExoKeyTable::DestroyTable()
 
                 if (pKeyEntry->m_pRes->m_nDemandCount > 0)
                 {
-                    pKeyEntry->m_pRes->m_nFlags |= 0x100;
+                    pKeyEntry->m_pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
                 }
                 else
                 {
@@ -303,7 +303,7 @@ unsigned long CExoKeyTable::Hash(const CResRef& resRef, unsigned short nType)
 {
     unsigned long nHash = 0;
     unsigned long i = 0;
-    while (i < 16 && resRef.m_resRef[i] != 0)
+    while (i < RESREF_LENGTH && resRef.m_resRef[i] != 0)
     {
         unsigned long nIndex = (nHash ^ (tolower(resRef.m_resRef[i++]) + nType)) & 0xFF;
         unsigned long nCRC = m_nCRC32[nIndex];
@@ -365,7 +365,7 @@ BOOL CExoKeyTable::AddDirectoryContents(BOOL bFlag)
 
         unsigned short nType = g_pExoResMan->GetResTypeFromFile(sFile);
 
-        if (nType != 0xFFFF)
+        if (nType != RESTYPE_INVALID)
         {
             g_pExoResMan->GetResRefFromFile(resRef, sFile);
 
@@ -850,23 +850,23 @@ BOOL CExoEncapsulatedFile::OpenFile()
 
     m_pFile = 0;
 
-    if (m_bFlag == 0)
+    if (m_bFlag == ENCAPSULATED_FILETYPE_MOD)
     {
         m_pFile = new CExoFile(m_sFileName, RESTYPE_MOD, "rb");
     }
-    else if (m_bFlag == 1)
+    else if (m_bFlag == ENCAPSULATED_FILETYPE_SAV)
     {
         m_pFile = new CExoFile(m_sFileName, RESTYPE_SAV, "rb");
     }
-    else if (m_bFlag == 2)
+    else if (m_bFlag == ENCAPSULATED_FILETYPE_ERF)
     {
-        m_pFile = new CExoFile(m_sFileName, 9997, "rb");
+        m_pFile = new CExoFile(m_sFileName, RESTYPE_ERF, "rb");
     }
-    else if (m_bFlag == 3)
+    else if (m_bFlag == ENCAPSULATED_FILETYPE_HAK)
     {
-        m_pFile = new CExoFile(m_sFileName, 2061, "rb");
+        m_pFile = new CExoFile(m_sFileName, RESTYPE_HAK, "rb");
     }
-    else if (m_bFlag == 4)
+    else if (m_bFlag == ENCAPSULATED_FILETYPE_NWM)
     {
         m_pFile = new CExoFile(m_sFileName, RESTYPE_NWM, "rb");
     }
@@ -945,23 +945,23 @@ BOOL CExoEncapsulatedFile::LoadHeader(unsigned char nType)
     {
         m_pFile = 0;
 
-        if (nType == 0)
+        if (nType == ENCAPSULATED_FILETYPE_MOD)
         {
             m_pFile = new CExoFile(m_sFileName, RESTYPE_MOD, "rb");
         }
-        else if (nType == 1)
+        else if (nType == ENCAPSULATED_FILETYPE_SAV)
         {
             m_pFile = new CExoFile(m_sFileName, RESTYPE_SAV, "rb");
         }
-        else if (nType == 2)
+        else if (nType == ENCAPSULATED_FILETYPE_ERF)
         {
-            m_pFile = new CExoFile(m_sFileName, 9997, "rb");
+            m_pFile = new CExoFile(m_sFileName, RESTYPE_ERF, "rb");
         }
-        else if (nType == 3)
+        else if (nType == ENCAPSULATED_FILETYPE_HAK)
         {
-            m_pFile = new CExoFile(m_sFileName, 2061, "rb");
+            m_pFile = new CExoFile(m_sFileName, RESTYPE_HAK, "rb");
         }
-        else if (nType == 4)
+        else if (nType == ENCAPSULATED_FILETYPE_NWM)
         {
             m_pFile = new CExoFile(m_sFileName, RESTYPE_NWM, "rb");
         }
@@ -994,9 +994,9 @@ BOOL CExoEncapsulatedFile::LoadHeader(unsigned char nType)
 
         unsigned long nSignature = m_pHeader->nFileType;
 
-        if (nType == 2)
+        if (nType == ENCAPSULATED_FILETYPE_ERF)
         {
-            if (nSignature != 0x20465245)
+            if (nSignature != ENCAPSULATED_TYPE_ERF)
             {
                 delete m_pHeader;
                 m_pHeader = 0;
@@ -1005,9 +1005,9 @@ BOOL CExoEncapsulatedFile::LoadHeader(unsigned char nType)
                 return FALSE;
             }
         }
-        else if (nType == 3)
+        else if (nType == ENCAPSULATED_FILETYPE_HAK)
         {
-            if (nSignature != 0x204B4148)
+            if (nSignature != ENCAPSULATED_TYPE_HAK)
             {
                 delete m_pHeader;
                 m_pHeader = 0;
@@ -1016,7 +1016,7 @@ BOOL CExoEncapsulatedFile::LoadHeader(unsigned char nType)
                 return FALSE;
             }
         }
-        else if (nSignature != 0x20444F4D)
+        else if (nSignature != ENCAPSULATED_TYPE_MOD)
         {
             delete m_pHeader;
             m_pHeader = 0;
@@ -1679,7 +1679,7 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bFlag)
     }
     else
     {
-        nType = 4;
+        nType = ENCAPSULATED_FILETYPE_NWM;
     }
 
     if (pFile == NULL)
@@ -1699,7 +1699,7 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bFlag)
         }
         else
         {
-            nType = 0;
+            nType = ENCAPSULATED_FILETYPE_MOD;
         }
     }
 
@@ -1720,13 +1720,13 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bFlag)
         }
         else
         {
-            nType = 1;
+            nType = ENCAPSULATED_FILETYPE_SAV;
         }
     }
 
     if (pFile == NULL)
     {
-        pFile = new CExoFile(m_sResourceName, 9997, "rb");
+        pFile = new CExoFile(m_sResourceName, RESTYPE_ERF, "rb");
 
         if (pFile == NULL)
         {
@@ -1741,13 +1741,13 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bFlag)
         }
         else
         {
-            nType = 2;
+            nType = ENCAPSULATED_FILETYPE_ERF;
         }
     }
 
     if (pFile == NULL)
     {
-        pFile = new CExoFile(m_sResourceName, 2061, "rb");
+        pFile = new CExoFile(m_sResourceName, RESTYPE_HAK, "rb");
 
         if (pFile == NULL)
         {
@@ -1762,7 +1762,7 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bFlag)
         }
         else
         {
-            nType = 3;
+            nType = ENCAPSULATED_FILETYPE_HAK;
         }
     }
 
@@ -1774,25 +1774,25 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bFlag)
 
     pFile->Read(&sHeader, sizeof(CExoEncapsulatedFileHeader), 1);
 
-    if (nType == 2)
+    if (nType == ENCAPSULATED_FILETYPE_ERF)
     {
-        if (sHeader.nFileType != 0x20465245)
+        if (sHeader.nFileType != ENCAPSULATED_TYPE_ERF)
         {
             m_nUnknown00 = 0;
             delete pFile;
             return FALSE;
         }
     }
-    else if (nType == 3)
+    else if (nType == ENCAPSULATED_FILETYPE_HAK)
     {
-        if (sHeader.nFileType != 0x204B4148)
+        if (sHeader.nFileType != ENCAPSULATED_TYPE_HAK)
         {
             m_nUnknown00 = 0;
             delete pFile;
             return FALSE;
         }
     }
-    else if (sHeader.nFileType != 0x20444F4D)
+    else if (sHeader.nFileType != ENCAPSULATED_TYPE_MOD)
     {
         m_nUnknown00 = 0;
         delete pFile;
@@ -1944,7 +1944,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bFlag)
     int nDot;
     unsigned long i;
 
-    CExoFile* pFile = new CExoFile(m_sResourceName, 9999, "rb");
+    CExoFile* pFile = new CExoFile(m_sResourceName, RESTYPE_KEY, "rb");
 
     if (pFile == NULL)
     {
@@ -1961,7 +1961,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bFlag)
 
     pFile->Read(&sHeader, 24, 1);
 
-    if (sHeader.nFileType != 0x2059454B)
+    if (sHeader.nFileType != KEYFILE_TYPE)
     {
         m_nUnknown00 = 0;
         delete pFile;
@@ -2150,9 +2150,9 @@ BOOL CExoKeyTable::BuildNewTable(unsigned long nTableType,
 
     switch (nTableType)
     {
-    case 1:
+    case CExoResMan::TABLE_KEY:
         m_nId = nId;
-        m_nTableType = 1;
+        m_nTableType = CExoResMan::TABLE_KEY;
         bResult = AddKeyTableContents(bFlag);
         if (!bResult)
         {
@@ -2164,11 +2164,11 @@ BOOL CExoKeyTable::BuildNewTable(unsigned long nTableType,
             g_sMissingFileDeferred = sName;
         }
         break;
-    case 2:
+    case CExoResMan::TABLE_DIRECTORY:
         m_nId = nId;
-        m_nTableType = 2;
+        m_nTableType = CExoResMan::TABLE_DIRECTORY;
         return AddDirectoryContents(bFlag);
-    case 3:
+    case CExoResMan::TABLE_ENCAPSULATED:
         m_nId = nId;
         m_nTableType = 3;
         bResult = AddEncapsulatedContents(bFlag);
@@ -2280,7 +2280,7 @@ void CExoKeyTable::RebuildTable()
                     {
                         if (pOldTable[i].m_pRes->m_nDemandCount > 0)
                         {
-                            pOldTable[i].m_pRes->m_nFlags |= 0x200;
+                            pOldTable[i].m_pRes->m_nFlags |= RES_STATUS_ORPHANED;
                         }
                         else
                         {
@@ -2298,7 +2298,7 @@ void CExoKeyTable::RebuildTable()
 
                         if (pKeyEntry->m_pRes->m_nDemandCount > 0)
                         {
-                            pKeyEntry->m_pRes->m_nFlags |= 0x100;
+                            pKeyEntry->m_pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
                         }
                         else
                         {
@@ -2327,7 +2327,7 @@ void CExoKeyTable::RebuildTable()
                     {
                         if (pRes->m_nDemandCount > 0)
                         {
-                            pRes->m_nFlags |= 0x100;
+                            pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
                         }
                         else
                         {

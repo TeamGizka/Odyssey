@@ -581,7 +581,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
                     g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidObject);
                 if (pItem == NULL)
                 {
-                    if (sAppearance.m_nGender == 0)
+                    if (sAppearance.m_nGender == CCAppearanceInfo::GENDER_MALE)
                     {
                         pItem = CreateItem(nBaseItem, nModelVariation, 'M');
                     }
@@ -3547,7 +3547,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_AddQuest()
     entry.m_nPlotIndex = ReadINT(32);
     entry.m_nPlanetID = ReadINT(32);
     entry.m_nXP = ReadINT(32);
-    pJournal->Add(entry, 0x8000);
+    pJournal->Add(entry, CSWSPlayerJournalQuestUpdates::QUEST_NEW);
     if (MessageReadUnderflow(1) != 0)
     {
         return FALSE;
@@ -6442,7 +6442,7 @@ int CSWCMessage::HandleServerToPlayerUpdateVisualEffects(CSWCObject* pObject)
         }
         else
         {
-            oidCreator = 2130706432;
+            oidCreator = OBJECT_INVALID;
             nBeamFlag = 0;
         }
         if (MessageReadOverflow(1))

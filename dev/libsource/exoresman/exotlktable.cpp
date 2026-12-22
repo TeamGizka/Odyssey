@@ -204,7 +204,7 @@ BOOL CTlkTable::Fetch(unsigned long nStrRef, STR_RES& pResult,
     m_nCurGender = nGender;
     if (nGender > 1)
     {
-        m_nCurGender = 0;
+        m_nCurGender = GENDER_MALE;
     }
     nResult = FetchInternal(nStrRef, pResult, FALSE);
 

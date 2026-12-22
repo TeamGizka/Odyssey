@@ -140,22 +140,22 @@ Gob* CSWCAnimBaseWield::GetModel(unsigned char nSlot)
 {
     switch (nSlot)
     {
-    case 251:
-        return GetItemAurObject(m_nRightItemId, 0xFF);
-    case 250:
-        return GetItemAurObject(m_nRightItemId, 0xFE);
-    case 249:
-        return GetItemAurObject(m_nRightItemId, 0xFD);
-    case 248:
-        return GetItemAurObject(m_nRightItemId, 0xFC);
-    case 247:
-        return GetItemAurObject(m_nLeftItemId, 0xFF);
-    case 246:
-        return GetItemAurObject(m_nLeftItemId, 0xFE);
-    case 245:
-        return GetItemAurObject(m_nLeftItemId, 0xFD);
-    case 244:
-        return GetItemAurObject(m_nLeftItemId, 0xFC);
+    case MODEL_SLOT_RIGHT_ITEM:
+        return GetItemAurObject(m_nRightItemId, ITEM_MODEL_MAIN);
+    case MODEL_SLOT_RIGHT_ITEM_PART3:
+        return GetItemAurObject(m_nRightItemId, ITEM_MODEL_PART3);
+    case MODEL_SLOT_RIGHT_ITEM_PART2:
+        return GetItemAurObject(m_nRightItemId, ITEM_MODEL_PART2);
+    case MODEL_SLOT_RIGHT_ITEM_PART1:
+        return GetItemAurObject(m_nRightItemId, ITEM_MODEL_PART1);
+    case MODEL_SLOT_LEFT_ITEM:
+        return GetItemAurObject(m_nLeftItemId, ITEM_MODEL_MAIN);
+    case MODEL_SLOT_LEFT_ITEM_PART3:
+        return GetItemAurObject(m_nLeftItemId, ITEM_MODEL_PART3);
+    case MODEL_SLOT_LEFT_ITEM_PART2:
+        return GetItemAurObject(m_nLeftItemId, ITEM_MODEL_PART2);
+    case MODEL_SLOT_LEFT_ITEM_PART1:
+        return GetItemAurObject(m_nLeftItemId, ITEM_MODEL_PART1);
     }
     return CSWCAnimBaseTW::GetModel(nSlot);
 }
@@ -524,7 +524,7 @@ void CSWCAnimBaseWield::UpdateSound(BOOL bPlaying)
             CSWCItem* pItem =
                 g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
                     m_nRightItemId);
-            if (pItem != 0 && pItem->GetModel(255, 1) != 0)
+            if (pItem != 0 && pItem->GetModel(ITEM_MODEL_MAIN, 1) != 0)
             {
                 m_pTorchSound->SetPosition(
                     pItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1)->GetPosition(), 0.0f);

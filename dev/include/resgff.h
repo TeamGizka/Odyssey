@@ -7,6 +7,22 @@ class CResRef;
 #include "exobase.h"
 #include "exoresman.h"
 
+#define GFF_FIELD_TYPE_BYTE 0
+#define GFF_FIELD_TYPE_CHAR 1
+#define GFF_FIELD_TYPE_WORD 2
+#define GFF_FIELD_TYPE_SHORT 3
+#define GFF_FIELD_TYPE_DWORD 4
+#define GFF_FIELD_TYPE_INT 5
+#define GFF_FIELD_TYPE_DWORD64 6
+#define GFF_FIELD_TYPE_INT64 7
+#define GFF_FIELD_TYPE_DOUBLE 9
+#define GFF_FIELD_TYPE_CEXOSTRING 10
+#define GFF_FIELD_TYPE_CRESREF 11
+#define GFF_FIELD_TYPE_CEXOLOCSTRING 12
+#define GFF_FIELD_TYPE_VOID 13
+#define GFF_FIELD_TYPE_LIST 15
+#define RESGFF_LABEL_LENGTH 16
+
 class Vector;
 class Quaternion;
 

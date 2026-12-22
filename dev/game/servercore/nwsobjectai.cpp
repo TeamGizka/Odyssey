@@ -1329,7 +1329,7 @@ BOOL CSWSObject::AddUseObjectAction(unsigned long oidObject)
         return FALSE;
     }
 
-    AddAction(0x28u, 0xffffu, 3u, &oidObject, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    AddAction(0x28u, 0xffffu, ACTION_PARAM_OBJECT, &oidObject, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     return TRUE;
 }

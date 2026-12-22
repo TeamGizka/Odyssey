@@ -12,6 +12,10 @@
 #include "nwskill.h"
 #include "exotlktable.h"
 
+#define COMBATINFO_ATTACK_STRUCT_TYPE 0xAAEE
+#define COMBATINFO_DAMAGE_STRUCT_TYPE 0xDDEE
+#define COMBATINFO_STRUCT_TYPE 0xCAAA
+
 static const int RULES_SPECIAL_RANGE = 5;
 static const int RULES_SPECIAL_RANGE_ROW = 19;
 static const int RULES_MAX_LEVEL = 50;
@@ -77,7 +81,7 @@ BOOL CCombatInformation::SaveData(CResGFF* pGFF, CResStruct* pStruct)
     int j;
 
     pCombatGFF->AddStructToStruct(&cCombatStruct, pStruct, "CombatInfo",
-                                  0xCAAA);
+                                  COMBATINFO_STRUCT_TYPE);
     pCombatGFF->WriteFieldBYTE(&cCombatStruct, m_nNumAttacks, "NumAttacks");
     pCombatGFF->WriteFieldCHAR(&cCombatStruct, m_nOnHandAttackMod,
                                "OnHandAttackMod");
@@ -121,7 +125,7 @@ BOOL CCombatInformation::SaveData(CResGFF* pGFF, CResStruct* pStruct)
     for (i = 0; i < m_lstAttacks.num; i++)
     {
         CResStruct cAttackStruct;
-        pCombatGFF->AddListElement(&cAttackStruct, &cList, 0xAAEE);
+        pCombatGFF->AddListElement(&cAttackStruct, &cList, COMBATINFO_ATTACK_STRUCT_TYPE);
         pCombatGFF->WriteFieldCHAR(
             &cAttackStruct, m_lstAttacks[i]->m_nModifier, "Modifier");
         pCombatGFF->WriteFieldBYTE(&cAttackStruct,
@@ -139,7 +143,7 @@ BOOL CCombatInformation::SaveData(CResGFF* pGFF, CResStruct* pStruct)
     for (j = 0; j < m_lstDamage.num; j++)
     {
         CResStruct cDamageStruct;
-        pCombatGFF->AddListElement(&cDamageStruct, &cList, 0xDDEE);
+        pCombatGFF->AddListElement(&cDamageStruct, &cList, COMBATINFO_DAMAGE_STRUCT_TYPE);
         pCombatGFF->WriteFieldCHAR(
             &cDamageStruct, m_lstDamage[j]->m_nModifier, "Modifier");
         pCombatGFF->WriteFieldBYTE(&cDamageStruct,

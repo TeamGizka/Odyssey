@@ -1809,7 +1809,7 @@ CSWCCreature::CSWCCreature()
     m_fCustomSpeed = 1.0f;
     m_oidArea = CGameObjectArray::INVALIDOBJID;
     m_pSpellLikeAbilities = NULL;
-    m_nMode = 0;
+    m_nMode = MODE_DEFAULT;
     m_nPreviousMode = 0;
     m_fSWAnimationSpeed = 0.0f;
     m_fSWTargetAnimationSpeed = 0.0f;
@@ -6197,14 +6197,14 @@ void CSWCCreature::SwitchMode(int nMode)
 {
     switch (nMode)
     {
-    case 0:
-        m_nMode = 0;
+    case MODE_DEFAULT:
+        m_nMode = MODE_DEFAULT;
         break;
-    case 1:
-        m_nMode = 1;
+    case MODE_SWDRIVE:
+        m_nMode = MODE_SWDRIVE;
         break;
-    case 2:
-        m_nMode = 2;
+    case MODE_SWCOMBAT:
+        m_nMode = MODE_SWCOMBAT;
         break;
     }
 }
@@ -8876,7 +8876,7 @@ void CSWCCreature::AIUpdate()
     UpdatePopUpBubble();
 
     if (!g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bShotCameraInitialized &&
-        m_nMode == 1 && !IsDriveAnimationBlocked())
+        m_nMode == MODE_SWDRIVE && !IsDriveAnimationBlocked())
     {
         CClientExoApp* pDriveClient = g_pAppManager->GetClientExoApp();
         if (!pDriveClient->GetInGameGui()->IsInDialog(pDriveClient->GetPlayerCreatureId()))

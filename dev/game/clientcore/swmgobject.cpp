@@ -153,7 +153,7 @@ void CSWMiniGameObject::OnHitBullet(BOOL bScript)
 
     if (m_bullet.m_resCollisionSound.IsValid())
     {
-        unsigned char nGroup = 23;
+        unsigned char nGroup = CExoSound::PRIORITY_GROUP_DEFAULT;
         if (AsPlayer() == 0)
         {
             nGroup = 24;

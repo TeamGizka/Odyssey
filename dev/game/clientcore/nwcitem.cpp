@@ -217,7 +217,7 @@ void CSWCItem::SetEquippedBy(CSWCCreature* pCreature)
 CSWCCreature* CSWCItem::GetEquippedBy()
 {
     unsigned long nEquippedBy = m_oidEquippedBy;
-    if (nEquippedBy == 2130706432)
+    if (nEquippedBy == OBJECT_INVALID)
     {
         return NULL;
     }

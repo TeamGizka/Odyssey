@@ -30,7 +30,7 @@ void CSWCAnimBase::AttachToScene(CAurScene* pScene)
 // PC 0x006F7590 GOG 0x006F7180 Xbox 0x000C6140
 Gob* CSWCAnimBase::GetModel(unsigned char nSlot)
 {
-    if (nSlot != 0xFF)
+    if (nSlot != MODEL_SLOT_MAIN)
     {
         return 0;
     }
@@ -446,7 +446,7 @@ BOOL CSWCAnimBase::SetAnimationOnSubObject(unsigned char nSubObject,
                                            float fSpeed, int nFlags,
                                            float fBlend)
 {
-    if (nSubObject != 0xFF)
+    if (nSubObject != MODEL_SLOT_MAIN)
     {
         return FALSE;
     }
@@ -618,7 +618,7 @@ void CSWCAnimBase::UnloadModel()
 // PC 0x006F8890 GOG 0x006F7B50 Xbox 0x000C6AB0
 void CSWCAnimBase::UnloadModel(unsigned char nModel)
 {
-    if (nModel == 0xFF)
+    if (nModel == MODEL_SLOT_MAIN)
     {
         CSWCAnimBase::UnloadModel();
     }
@@ -626,7 +626,7 @@ void CSWCAnimBase::UnloadModel(unsigned char nModel)
 // PC 0x006F88D0 GOG 0x006F8EC0 Xbox 0x000C7BB0
 BOOL CSWCAnimBase::SetAlpha(float fAlpha, unsigned char nModel)
 {
-    if (m_pModel == 0 || nModel != 0xFF)
+    if (m_pModel == 0 || nModel != MODEL_SLOT_MAIN)
     {
         return FALSE;
     }
@@ -677,7 +677,7 @@ BOOL CSWCAnimBase::SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
 {
     char sName[20];
 
-    if (m_pModel == 0 || nModel != 0xFF)
+    if (m_pModel == 0 || nModel != MODEL_SLOT_MAIN)
     {
         return FALSE;
     }

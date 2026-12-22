@@ -39,7 +39,7 @@
 
 #define NWSMODULE_DEBUG 0
 static const int MODULE_SAVE_BASE_RESOURCES = 3;
-
+#define CSWSMODULE_MAX_AREA_PATH_DEPTH 10
 void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender);
 // PC 0x00504120 GOG 0x004FC200 Xbox 0x001B3130
 inline CResIFO::CResIFO()
@@ -130,40 +130,40 @@ void CSWSModule::EventHandler(unsigned long nEventId, unsigned long oidCaller,
         CScriptEvent* pData = static_cast<CScriptEvent*>(pEventData);
         switch (pData->m_nType)
         {
-        case 0:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_HEARTBEAT:
             m_nHeartbeatDay = nCalendarDay;
             m_nHeartbeatTime = nTimeOfDay;
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_HEARTBEAT], m_nId, 1);
             break;
-        case 11:
+        case CSWSSCRIPTEVENT_EVENTTYPE_USER_DEFINED:
             m_nUserDefinedEvent = pData->GetInteger(0);
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_USER_DEFINED], m_nId, 1);
             break;
-        case 14:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_ENTER:
             m_oidClientEnter = pData->GetObjectID(0);
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_CLIENT_ENTER], m_nId, 1);
             break;
-        case 15:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_EXIT:
             m_oidClientLeave = pData->GetObjectID(0);
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_CLIENT_LEAVE], m_nId, 1);
             break;
-        case 16:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_MODULE_START:
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_MODULE_START], m_nId, 1);
             break;
-        case 17:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_MODULE_LOAD:
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_MODULE_LOAD], m_nId, 1);
             break;
-        case 19:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_ACQUIRE_ITEM:
             m_oidItemAcquirer = pData->GetObjectID(1);
             m_oidAcquiredItem = pData->GetObjectID(0);
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ACQUIRE_ITEM], m_nId, 1);
             break;
-        case 20:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_LOSE_ITEM:
             m_oidUnacquiredItem = pData->GetObjectID(0);
             m_oidItemUnacquirer = oidCaller;
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_UNACQUIRE_ITEM], m_nId, 1);
             break;
-        case 18:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_ACTIVATE_ITEM:
             m_oidActivatedItem = pData->GetObjectID(0);
             m_oidItemActivator = pData->GetObjectID(1);
             m_oidActivatedTarget = pData->GetObjectID(2);
@@ -172,24 +172,24 @@ void CSWSModule::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                 pData->GetFloat(0), pData->GetFloat(1), pData->GetFloat(2));
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ACTIVATE_ITEM], m_nId, 1);
             break;
-        case 10:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_DEATH:
             m_oidDeadPlayer = oidCaller;
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_PLAYER_DEATH], m_nId, 1);
             break;
-        case 32:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_DYING:
             m_oidDyingPlayer = oidCaller;
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_PLAYER_DYING], m_nId, 1);
             break;
-        case 33:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_RESPAWN_BUTTON_PRESSED:
             m_oidRespawningPlayer = oidCaller;
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_SPAWN_BUTTON_DOWN], m_nId, 1);
             break;
-        case 35:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_REST:
             m_oidRestingPlayer = oidCaller;
             m_bRestCancelled = pData->GetInteger(0);
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_PLAYER_REST], m_nId, 1);
             break;
-        case 37:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_LEVEL_UP:
             m_oidLevelingPlayer = oidCaller;
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_PLAYER_LEVEL_UP], m_nId, 1);
             break;
@@ -271,8 +271,8 @@ BOOL CSWSModule::ComputeInterAreaPath(CPathfindInformation* pPathfind)
 {
     int nDepth;
 
-    pPathfind->m_nAreaPathLength = 10;
-    pPathfind->m_pAreaPath = new int[10];
+    pPathfind->m_nAreaPathLength = CSWSMODULE_MAX_AREA_PATH_DEPTH;
+    pPathfind->m_pAreaPath = new int[CSWSMODULE_MAX_AREA_PATH_DEPTH];
     pPathfind->m_pAreaPathCost = new int[9];
     pPathfind->m_bAreaPathFound = FALSE;
     nDepth = 1;
@@ -289,7 +289,7 @@ BOOL CSWSModule::ComputeInterAreaPath(CPathfindInformation* pPathfind)
             pPathfind->m_bAreaPathFound = TRUE;
         }
         nDepth++;
-    } while (nDepth < 10);
+    } while (nDepth < CSWSMODULE_MAX_AREA_PATH_DEPTH);
     if (pPathfind->m_bAreaPathFound == FALSE)
     {
         return FALSE;
@@ -635,7 +635,7 @@ BOOL CSWSModule::SaveModuleFAC()
         pGFF->AddList(&cList, pStruct, "RepList");
         pFactionManager->SaveReputations(pGFF, &cList);
         sFileName = "GAMEINPROGRESS:REPUTE";
-        pGFF->WriteGFFFile(sFileName.CStr(), 2038);
+        pGFF->WriteGFFFile(sFileName.CStr(), RESTYPE_FAC);
         delete pGFF;
     }
     else
@@ -1410,7 +1410,7 @@ void CSWSModule::SaveLimboCreatures(CResGFF* pRes, CResStruct* pStruct)
             CSWSCreature* pCreature = pObject->AsSWSCreature();
             EXOXBOXASSERT(pCreature);
 
-            pRes->AddListElement(&cCreatureStruct, &cList, 4);
+            pRes->AddListElement(&cCreatureStruct, &cList, GFF_STRUCT_LIMBO_CREATURE);
             pRes->WriteFieldDWORD(&cCreatureStruct, pCreature->m_nId,
                                   "ObjectId");
             pCreature->SaveCreature(pRes, &cCreatureStruct);

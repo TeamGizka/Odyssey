@@ -40,7 +40,7 @@
 #define NWSCREATURE_ATTACK_DOOR_RETREAT_SCALE 2.0f
 #define NWSCREATURE_ATTACK_DOOR_RETREAT_RUN_DISTANCE_SQUARED 3.0f
 #define NWSCREATURE_ATTACK_MIN_RUN_DISTANCE 0.0001f
-
+#define DAMAGE_SHIELD_ANIMATION_TIME 1000
 int g_nCombatAttackRoll = 0;
 BOOL g_bDisableDamage = FALSE;
 // PC 0x00603280 GOG 0x00603260 Xbox 0x00204AC0
@@ -181,7 +181,7 @@ void CSWSCreature::ResolveSafeProjectile(int nAttack, int nProjectileType,
         }
         else
         {
-            nAttackResult = 4;
+            nAttackResult = ATTACK_RESULT_MISS;
         }
 
         pAttack->GetBaseDamage();
@@ -190,7 +190,7 @@ void CSWSCreature::ResolveSafeProjectile(int nAttack, int nProjectileType,
 
         int nAttackType = pAttack->m_nAttackType;
         unsigned char bSpecialAttack = 0;
-        if (nAttackType == 18 || nAttackType == 29 || nAttackType == 82)
+        if (nAttackType == CSWFeat::FEAT_IMPROVED_POWER_BLAST || nAttackType == CSWFeat::FEAT_POWER_BLAST || nAttackType == CSWFeat::FEAT_MASTER_POWER_BLAST)
         {
             bSpecialAttack = 1;
         }
@@ -1604,7 +1604,7 @@ void CSWSCreature::ResolveRangedSpecialAttack(CSWSObject* pTarget,
                     CSWSCreature* pCreature = pTarget->AsSWSCreature();
                     int nDC = GetStats()->GetLevel(0) + RANGED_ASSASSINATE_BASE_DC;
                     if (pCreature->GetStats()->GetEffectLinkImmunity(pAssassinateEffect) == 0 &&
-                        pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, 0,
+                        pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, SAVING_THROW_TYPE_NONE,
                                                   GetId(), 1, 0, 1) == 0)
                     {
                         pAttack->m_lstEffects.Add(pAssassinateEffect);
@@ -1644,7 +1644,7 @@ void CSWSCreature::ResolveRangedSpecialAttack(CSWSObject* pTarget,
                         int nDC = pStats->GetLevel(0) + pStats->GetDEXMod(0) * 2;
                         if (pCreature->GetStats()->GetEffectLinkImmunity(pPushEffect) == 0)
                         {
-                            if (pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, 0,
+                            if (pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, SAVING_THROW_TYPE_NONE,
                                                           GetId(), 1, 0, 1) == 0)
                             {
                                 pAttack->m_lstEffects.Add(pPushEffect);
@@ -1733,7 +1733,7 @@ void CSWSCreature::ResolveRangedSpecialAttack(CSWSObject* pTarget,
                         CSWSCreature* pCreature = pTarget->AsSWSCreature();
                         if (pCreature->m_pStats->GetEffectLinkImmunity(pStunEffect) == 0)
                         {
-                            if (pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, 0,
+                            if (pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, SAVING_THROW_TYPE_NONE,
                                                           GetId(), 1, 0, 1) == 0)
                             {
                                 pAttack->m_lstEffects.Add(pStunEffect);
@@ -1859,7 +1859,7 @@ void CSWSCreature::ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                             bSlow = TRUE;
                         break;
                     }
-                    if (bSlow && pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, 0,
+                    if (bSlow && pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, SAVING_THROW_TYPE_NONE,
                                                            GetId(), 1, 0, 1) == 0)
                     {
                         pAttack->m_lstEffects.Add(pSlowEffect);
@@ -1918,7 +1918,7 @@ void CSWSCreature::ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                         int nDC = m_pStats->GetLevel(0) + m_pStats->GetSTRMod();
                         if (pCreature->GetStats()->GetEffectLinkImmunity(pStunEffect) == 0)
                         {
-                            if (pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, 0,
+                            if (pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, SAVING_THROW_TYPE_NONE,
                                                           GetId(), 1, 0, 1) == 0)
                             {
                                 pAttack->m_lstEffects.Add(pStunEffect);
@@ -1990,7 +1990,7 @@ void CSWSCreature::ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                         CSWSCreature* pCreature = pTarget->AsSWSCreature();
                         int nDC = m_pStats->GetLevel(0) + m_pStats->GetSTRMod() * 2;
                         if (pCreature->GetStats()->GetEffectLinkImmunity(pPushEffect) == 0 &&
-                            pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, 0,
+                            pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, SAVING_THROW_TYPE_NONE,
                                                       GetId(), 1, 0, 1) == 0)
                         {
                             pAttack->m_lstEffects.Add(pPushEffect);
@@ -2555,7 +2555,7 @@ void CSWSCreature::ResolveMeleeAttack(CSWSObject* pTarget, int nAttacks,
                     CSWSCreature* pCreature = pTarget->AsSWSCreature();
                     int nDC = GetStats()->GetLevel(0) + UNARMED_SAVE_BASE_DC;
                     if (pCreature->GetStats()->GetEffectLinkImmunity(pPushEffect) == 0 &&
-                        pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, 0,
+                        pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, SAVING_THROW_TYPE_NONE,
                                                   GetId(), 1, 0, 1) == 0 &&
                         rand() % 100 < nChance)
                     {
@@ -3895,7 +3895,7 @@ inline int CSWSCreature::SetAttackResult(int nAttackResult)
     {
         m_nAttackResult = 1;
     }
-    else if (nAttackResult >= 8 && nAttackResult <= 10)
+    else if (nAttackResult >= ATTACK_RESULT_PARRIED && nAttackResult <= 10)
     {
         m_nAttackResult = 2;
     }
@@ -4081,7 +4081,7 @@ BOOL CSWSCreature::IsAttackSuccessful(int nAttackResult)
         return bHit;
     }
 
-    if (nAttackResult > 0 && nAttackResult <= 3)
+    if (nAttackResult > 0 && nAttackResult <= ATTACK_RESULT_AUTOMATIC_HIT)
     {
         bHit = TRUE;
     }
@@ -4102,7 +4102,7 @@ BOOL CSWSCreature::IsAttackMiss(int nAttackResult)
         return bMiss;
     }
 
-    if (nAttackResult >= 4 && nAttackResult <= 6)
+    if (nAttackResult >= ATTACK_RESULT_MISS && nAttackResult <= 6)
     {
         bMiss = TRUE;
     }
@@ -4123,7 +4123,7 @@ BOOL CSWSCreature::IsAttackParried(int nAttackResult)
         return bParried;
     }
 
-    if (nAttackResult >= 8 && nAttackResult <= 10)
+    if (nAttackResult >= ATTACK_RESULT_PARRIED && nAttackResult <= 10)
     {
         bParried = TRUE;
     }
@@ -4188,7 +4188,7 @@ int CSWSCreature::CalculateMaxElementalDamage(CSWSObject* pObject, BOOL)
 
     int nElementalDamage = 0;
 
-    return GetTotalEffectBonus(2, pObject, nElementalDamage, 1, 1, 0, 0, 255,
+    return GetTotalEffectBonus(EFFECT_BONUS_DAMAGE, pObject, nElementalDamage, 1, 1, 0, 0, 255,
                                255, 0);
 }
 // PC 0x00606620 GOG 0x00606600 Xbox 0x00207CD0
@@ -4380,7 +4380,7 @@ void CSWSCreature::ResolveDamageShields(CSWSCreature* pAttacker)
                         pDamageEffect->SetInteger(nDamageIndex, nDamage);
                     }
                 }
-                pDamageEffect->SetInteger(16, 1000);
+                pDamageEffect->SetInteger(16, DAMAGE_SHIELD_ANIMATION_TIME);
                 pAttacker->ApplyEffect(pDamageEffect, 0, 0);
 
                 CGameEffect* pVisualEffect = new CGameEffect(1);

@@ -227,7 +227,7 @@ BOOL CResFNT::OnResourceServiced()
     }
 
     m_pHeader = (TGAHeader*) m_pResource;
-    m_pColorMap = (unsigned char*) m_pResource + m_pHeader->nIDLength + 18;
+    m_pColorMap = (unsigned char*) m_pResource + m_pHeader->nIDLength + TGA_HEADER_SIZE;
     unsigned short nMapLength = m_pHeader->nColorMapLength;
     BOOL bResult;
     switch (m_pHeader->nImageType)
@@ -246,7 +246,7 @@ BOOL CResFNT::OnResourceServiced()
         bResult = TRUE;
         break;
     case TGA_IMAGE_RLE_COLOR_MAPPED:
-        m_nRLESize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
+        m_nRLESize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - TGA_HEADER_SIZE;
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
         m_pImageEnd = m_pTGAData + m_nRLESize;

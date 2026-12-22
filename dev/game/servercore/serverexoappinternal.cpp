@@ -4843,7 +4843,7 @@ void CServerExoAppInternal::DealWithLoadGameError(unsigned long nLoadErr)
     UnloadModule();
     pStats->m_nError = nLoadErr;
     pStats->m_bOperationEndPending = TRUE;
-    if (g_nClientServerMode == 2)
+    if (g_nClientServerMode == CLIENT_SERVER_MODE_SERVER)
     {
         pStats->m_bOperationEndPending = FALSE;
         pStats->m_bOperationActive = FALSE;

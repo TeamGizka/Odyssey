@@ -6,6 +6,9 @@
 #include <string.h>
 #include <time.h>
 
+#define ERF_RESOURCE_FILLER 0xABCDABCD
+#define ERF_RESOURCE_PLACEHOLDER 0xBAADF00D
+
 #define NWERFFILE_DEBUG 0
 #define STRREF_ERF_MODULE_NOT_FOUND 66742
 #define STRREF_ERF_NO_DESCRIPTION 67741
@@ -366,7 +369,7 @@ BOOL CERFFile::SetNumEntries(unsigned long nEntries)
         m_pFile->Seek(28, 0);
         m_pFile->Write(&m_nResourceListPos, 4, 1);
         m_pFile->SeekEnd();
-        nFiller = 0xBAADF00D;
+        nFiller = ERF_RESOURCE_PLACEHOLDER;
 
         for (unsigned long j = 0; j < nEntries; j++)
         {
@@ -645,7 +648,7 @@ BOOL CERFFile::Finish()
 BOOL CERFFile::Write(CExoString& sFileName)
 {
     int bResult = FALSE;
-    CExoFile file(sFileName, 2057, "wb");
+    CExoFile file(sFileName, RESTYPE_SAV, "wb");
 
     if (file.FileOpened())
     {
@@ -688,7 +691,7 @@ BOOL CERFFile::Write(CExoString& sFileName)
             m_lstKeys.GetNext(pPos);
         }
 
-        unsigned long nValue = 0xABCDABCD;
+        unsigned long nValue = ERF_RESOURCE_FILLER;
 
         for (unsigned long i = 0; i < m_lstResources.Count(); i++)
         {

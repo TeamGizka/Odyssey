@@ -534,7 +534,7 @@ void CSWCProjectile::SetBehaviorListHoming()
     }
     CProjectileBehavior* pBehavior = new CProjectileBehavior;
     pBehavior->m_vStartPosition = vPosition;
-    pBehavior->m_nType = 1;
+    pBehavior->m_nType = CProjectileBehavior::TYPE_HOMING;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
     pBehavior->m_nDuration = m_nDesiredPositionTimer;
@@ -563,7 +563,7 @@ void CSWCProjectile::SetBehaviorListBallistic()
     }
     CProjectileBehavior* pBehavior = new CProjectileBehavior;
     pBehavior->m_vStartPosition = vPosition;
-    pBehavior->m_nType = 2;
+    pBehavior->m_nType = CProjectileBehavior::TYPE_BALLISTIC;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
     pBehavior->m_nDuration = m_nDesiredPositionTimer;
@@ -855,7 +855,7 @@ void CSWCProjectile::SetBehaviorListParried()
     }
 
     CProjectileBehavior* pBehavior = new CProjectileBehavior;
-    pBehavior->m_nType = 1;
+    pBehavior->m_nType = CProjectileBehavior::TYPE_HOMING;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_vStartPosition = vPosition;
     pBehavior->m_vTargetPosition = vPosition;
@@ -867,7 +867,7 @@ void CSWCProjectile::SetBehaviorListParried()
     m_lstBehaviors.AddTail(pBehavior);
 
     pBehavior = new CProjectileBehavior;
-    pBehavior->m_nType = 1;
+    pBehavior->m_nType = CProjectileBehavior::TYPE_HOMING;
     pBehavior->m_nTargetId = OBJECT_INVALID;
     pBehavior->m_vStartPosition = m_vSourcePosition;
     pBehavior->m_vTargetPosition = m_vSourcePosition;
@@ -896,7 +896,7 @@ void CSWCProjectile::SetBehaviorListDeflected()
     }
 
     CProjectileBehavior* pBehavior = new CProjectileBehavior;
-    pBehavior->m_nType = 1;
+    pBehavior->m_nType = CProjectileBehavior::TYPE_HOMING;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_vStartPosition = vPosition;
     pBehavior->m_vTargetPosition = vPosition;
@@ -908,7 +908,7 @@ void CSWCProjectile::SetBehaviorListDeflected()
     m_lstBehaviors.AddTail(pBehavior);
 
     pBehavior = new CProjectileBehavior;
-    pBehavior->m_nType = 1;
+    pBehavior->m_nType = CProjectileBehavior::TYPE_HOMING;
     pBehavior->m_nTargetId = m_nSourceTargetId;
     pBehavior->m_vStartPosition = vPosition;
     pBehavior->m_vTargetPosition = vPosition;
@@ -937,7 +937,7 @@ void CSWCProjectile::SetBehaviorListReflected()
     }
 
     CProjectileBehavior* pBehavior = new CProjectileBehavior;
-    pBehavior->m_nType = 1;
+    pBehavior->m_nType = CProjectileBehavior::TYPE_HOMING;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_vStartPosition = vPosition;
     pBehavior->m_vTargetPosition = vPosition;
@@ -953,7 +953,7 @@ void CSWCProjectile::SetBehaviorListReflected()
     m_lstBehaviors.AddTail(pBehavior);
 
     pBehavior = new CProjectileBehavior;
-    pBehavior->m_nType = 1;
+    pBehavior->m_nType = CProjectileBehavior::TYPE_HOMING;
     pBehavior->m_nTargetId = OBJECT_INVALID;
     pBehavior->m_vStartPosition = m_vSourcePosition;
     pBehavior->m_vTargetPosition = m_vSourcePosition;
@@ -983,7 +983,7 @@ void CSWCProjectile::SetBehaviorListLinkedBurstUp()
     }
     CProjectileBehavior* pBehavior = new CProjectileBehavior;
     pBehavior->m_vStartPosition = vPosition;
-    pBehavior->m_nType = 12;
+    pBehavior->m_nType = CProjectileBehavior::TYPE_LINKED_BURST_UP;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
     pBehavior->m_nDuration = m_nDesiredPositionTimer;
@@ -1013,7 +1013,7 @@ void CSWCProjectile::SetBehaviorListTest()
 
     CProjectileBehavior* pBehavior = new CProjectileBehavior;
     pBehavior->m_vStartPosition = vPosition;
-    pBehavior->m_nType = 2;
+    pBehavior->m_nType = CProjectileBehavior::TYPE_BALLISTIC;
     pBehavior->m_vTargetPosition = m_vDesiredPosition;
     pBehavior->m_nSpawnCount = 0;
     pBehavior->m_nDuration = m_nDesiredPositionTimer;

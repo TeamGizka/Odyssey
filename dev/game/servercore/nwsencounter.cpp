@@ -18,6 +18,9 @@
 
 #include "factionmanager.h"
 
+#define ENCOUNTER_AREA_LIST_INCREMENT 16
+#define ENCOUNTER_NUM_FRACTIONAL_CRS 5
+
 static inline CEncounterSpawnPoint* AllocateSpawnPointArray(int nCount)
 {
     return new CEncounterSpawnPoint[nCount];
@@ -467,7 +470,7 @@ void CSWSEncounter::AddToActivateAreaList(unsigned long oidObject)
     else
     {
         pOldList = m_pActivateAreaList;
-        m_nAreaListMaxSize += 16;
+        m_nAreaListMaxSize += ENCOUNTER_AREA_LIST_INCREMENT;
         pNewList = new unsigned long[m_nAreaListMaxSize];
         for (nIndex = 0; nIndex <= m_nActivateAreaListSize; nIndex++)
         {
@@ -1442,7 +1445,7 @@ void CSWSEncounter::LoadFractionalCRData()
     {
         m_plstFractionalCR = new CExoArrayList<float>(0);
 
-        for (int nRow = 0; nRow < 5; nRow++)
+        for (int nRow = 0; nRow < ENCOUNTER_NUM_FRACTIONAL_CRS; nRow++)
         {
             float fMin;
             pFractionalCR->GetFLOATEntry(nRow, "Min", &fMin);
@@ -1690,19 +1693,19 @@ void CSWSEncounter::EventHandler(unsigned long nEventId,
     if (nEventId == CServerAIMaster::EVENT_SIGNAL_EVENT)
     {
         pEvent = (CScriptEvent*)pEventData;
-        if (pEvent->m_nType == 12)
+        if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER)
         {
             m_oidLastEntered = pEvent->GetObjectID(0);
             SpawnIfAppropriate(pEvent->GetObjectID(0), -1.0f);
             g_pVirtualMachine->RunScript(&m_asScripts[0], m_nId, 1);
         }
-        else if (pEvent->m_nType == 13)
+        else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_EXIT)
         {
             m_oidLastLeft = pEvent->GetObjectID(0);
             UpdateActivateAreaList(OBJECT_INVALID);
             g_pVirtualMachine->RunScript(&m_asScripts[1], m_nId, 1);
         }
-        else if (pEvent->m_nType == 0)
+        else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_HEARTBEAT)
         {
             g_pVirtualMachine->RunScript(&m_asScripts[2], m_nId, 1);
         }
@@ -1710,7 +1713,7 @@ void CSWSEncounter::EventHandler(unsigned long nEventId,
         {
             g_pVirtualMachine->RunScript(&m_asScripts[3], m_nId, 1);
         }
-        else if (pEvent->m_nType == 11)
+        else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_USER_DEFINED)
         {
             m_nCustomScriptId = pEvent->GetInteger(0);
             g_pVirtualMachine->RunScript(&m_asScripts[4], m_nId, 1);
@@ -1846,7 +1849,7 @@ BOOL CSWSEncounter::LoadEncounter(CResGFF* pRes, CResStruct* pStruct)
 int CSWSEncounter::LoadFromTemplate(const CResRef& cResRef, BOOL bLoadPosition,
                                     Vector* pvPosition)
 {
-    CResGFF* pRes = new CResGFF(2040, "UTE ", cResRef);
+    CResGFF* pRes = new CResGFF(RESTYPE_UTE, "UTE ", cResRef);
 
     if (pRes->m_bLoaded == FALSE)
     {

@@ -21,7 +21,7 @@
 #include <math.h>
 
 #define NWSSPELLIMPACT_DEBUG 0
-
+#define AREA_OF_EFFECT_VERTEX_COUNT 4
 // PC 0x005718F0 GOG 0x00571A20 Xbox 0x00278C60
 CSWSAreaOfEffectObject::CSWSAreaOfEffectObject(unsigned long oidObject)
     : CSWSObject(SW_OBJECT_TYPE_AREA_OF_EFFECT, oidObject, 0)
@@ -68,18 +68,18 @@ void CSWSAreaOfEffectObject::SetShape(unsigned char nShape, float fWidth,
 
     switch (nShape)
     {
-    case 0:
+    case SHAPE_CIRCLE:
         m_fRadius = fWidth;
         break;
 
-    case 1:
+    case SHAPE_RECTANGLE:
         m_fWidth = fWidth;
         m_fLength = fLength;
         fHalfWidth = fWidth * 0.5f;
         fHalfLength = fLength * 0.5f;
         m_fRadius =
             (float)sqrt(fHalfLength * fHalfLength + fHalfWidth * fHalfWidth);
-        m_pShapeVertices = new Vector[4];
+        m_pShapeVertices = new Vector[AREA_OF_EFFECT_VERTEX_COUNT];
         m_oidLinkedToObj = OBJECT_INVALID;
         break;
     }
@@ -156,12 +156,12 @@ BOOL CSWSAreaOfEffectObject::LoadEffect(CResGFF* pRes, CResStruct* pStruct)
     m_nSpellSaveDC = pRes->ReadFieldINT(pStruct, "SpellSaveDC", bSuccess, 0);
     m_nSpellLevel = pRes->ReadFieldINT(pStruct, "SpellLevel", bSuccess, 0);
 
-    if (nShape == 0)
+    if (nShape == SHAPE_CIRCLE)
     {
         fRadius = pRes->ReadFieldFLOAT(pStruct, "Radius", bSuccess, 0.0f);
         SetShape(SHAPE_CIRCLE, fRadius, 0.0f);
     }
-    else if (nShape == 1)
+    else if (nShape == SHAPE_RECTANGLE)
     {
         fLength = pRes->ReadFieldFLOAT(pStruct, "Length", bSuccess, 0.0f);
         fWidth = pRes->ReadFieldFLOAT(pStruct, "Width", bSuccess, 0.0f);
@@ -322,7 +322,7 @@ BOOL CSWSAreaOfEffectObject::LineSegmentIntersectAreaOfEffect(
     CSWSArea* pArea = GetArea();
     if (pArea == NULL)
         return FALSE;
-    for (int nCorner = 0; nCorner < 4; nCorner++)
+    for (int nCorner = 0; nCorner < AREA_OF_EFFECT_VERTEX_COUNT; nCorner++)
     {
         int nNext = nCorner != 3 ? nCorner + 1 : 0;
         float fHitX, fHitY;
@@ -474,7 +474,7 @@ void CSWSAreaOfEffectObject::AddToArea(CSWSArea* pArea, float fX, float fY,
             m_pShapeVertices[2] = -vForward * m_fLength - vSide * m_fWidth;
             m_pShapeVertices[3] = -vForward * m_fLength + vSide * m_fWidth;
 
-            for (int nCorner = 0; nCorner < 4; nCorner++)
+            for (int nCorner = 0; nCorner < AREA_OF_EFFECT_VERTEX_COUNT; nCorner++)
             {
                 m_pShapeVertices[nCorner] =
                     m_pShapeVertices[nCorner] / 2.0f + GetPosition();
@@ -795,7 +795,7 @@ BOOL CSWSAreaOfEffectObject::InAreaOfEffect(Vector vPosition)
             return TRUE;
         }
 
-        for (nCorner = 0; nCorner < 4; nCorner++)
+        for (nCorner = 0; nCorner < AREA_OF_EFFECT_VERTEX_COUNT; nCorner++)
         {
             nNext = nCorner == 3 ? 0 : nCorner + 1;
             Vector vToPoint = vPosition - m_pShapeVertices[nCorner];

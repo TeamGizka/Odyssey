@@ -283,7 +283,7 @@ int CSWSEffectListHandler::OnEffectApplied(CSWSObject* pObject,
     EffectAppliedHandler pHandler;
 
     nEffectType = pEffect->m_nType;
-    if (nEffectType > 0 && nEffectType < MAX_EFFECTS &&
+    if (nEffectType > EFFECT_INVALIDEFFECT && nEffectType < MAX_EFFECTS &&
         (pHandler = m_pEffectApplied[nEffectType]) != NULL)
     {
         return (this->*pHandler)(pObject, pEffect, bLoadingModule);
@@ -3718,12 +3718,12 @@ int CSWSEffectListHandler::OnApplyDarkness(CSWSObject* pObject,
         pCreature = pObject->AsSWSCreature();
         pDarkEffect = new CGameEffect(pEffect);
         pDarkEffect->m_nType = EFFECT_INVISIBILITY;
-        pDarkEffect->SetInteger(0, 2);
+        pDarkEffect->SetInteger(0, INVISIBILITY_TYPE_DARKNESS);
         pDarkEffect->SetInteger(1, (unsigned char)g_pRules->m_nNumRaces);
         pCreature->ApplyEffect(pDarkEffect, bLoadingModule, 0);
         pBlindEffect = new CGameEffect(pEffect);
         pBlindEffect->m_nType = EFFECT_BLINDNESS;
-        pBlindEffect->SetInteger(0, 8);
+        pBlindEffect->SetInteger(0, CSWSCreature::VISION_DARKNESS);
         pCreature->ApplyEffect(pBlindEffect, bLoadingModule, 0);
     }
     return 0;
@@ -6924,7 +6924,7 @@ int CSWSEffectListHandler::OnApplySanctuary(CSWSObject* pObject,
                     if (pNode != NULL)
                     {
                         if (pOther->SavingThrowRoll(
-                                CSWSCreature::SAVING_THROW_WILL, nDC, 0,
+                                CSWSCreature::SAVING_THROW_WILL, nDC, CSWSCreature::SAVING_THROW_TYPE_NONE,
                                 pCreature->GetId(), 1, 0, 0) == 0)
                         {
                             pCreature->PacifyCreature(pOther->GetId());

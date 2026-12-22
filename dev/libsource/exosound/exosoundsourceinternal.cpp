@@ -561,7 +561,7 @@ void CExoSoundSourceInternal::ShutDownSource(bool bForce)  // Xbox 0x00167F70
 {
     int bReleaseDemand = TRUE;
 
-    if (m_nListType == 1)
+    if (m_nListType == CEXOSOUND_PLAYINGLIST)
     {
         m_pSound->RemoveFromPlayingList(this);
     }
@@ -569,7 +569,7 @@ void CExoSoundSourceInternal::ShutDownSource(bool bForce)  // Xbox 0x00167F70
     {
         m_pSound->RemoveFromNonPlayingLoopingList(this);
     }
-    else if (m_nListType == 3)
+    else if (m_nListType == CEXOSOUND_DELAYEDONESHOTLIST)
     {
         m_pSound->RemoveFromDelayedOneShotList(this);
     }
@@ -755,7 +755,7 @@ void CExoSoundSourceInternal::Set3D(int b3D)
     {
         EXOLOG("CExoSoundSourceInternal::Set3D() playing %d\n", IsPlaying());
     }
-    if (m_nListType != 1 && m_p3DVoice == 0 && m_p2DVoice == 0)
+    if (m_nListType != CEXOSOUND_PLAYINGLIST && m_p3DVoice == 0 && m_p2DVoice == 0)
     {
         m_b3D = b3D;
     }

@@ -823,7 +823,7 @@ BOOL CSWSObject::AddOpenDoorAction(unsigned long oidDoor, BOOL bSuccess)
         return FALSE;
     }
 
-    AddAction(0x14, 0xffff, 3, &oidDoor, 1, &bSuccess, 0, 0, 0, 0, 0, 0, 0, 0,
+    AddAction(0x14, 0xffff, ACTION_PARAM_OBJECT, &oidDoor, ACTION_PARAM_INTEGER, &bSuccess, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     return TRUE;
 }
@@ -835,7 +835,7 @@ BOOL CSWSObject::AddCloseDoorAction(unsigned long oidDoor, BOOL bSuccess)
         return FALSE;
     }
 
-    AddAction(0x15, 0xffff, 3, &oidDoor, 1, &bSuccess, 0, 0, 0, 0, 0, 0, 0, 0,
+    AddAction(0x15, 0xffff, ACTION_PARAM_OBJECT, &oidDoor, ACTION_PARAM_INTEGER, &bSuccess, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     return TRUE;
 }
@@ -859,7 +859,7 @@ BOOL CSWSObject::AddUnlockObjectAction(unsigned long oidObject,
         return FALSE;
     }
 
-    AddAction(0x26, 0xffff, 3, &oidObject, 3, &oidKey, 1, &bInstant, 0, 0, 0, 0,
+    AddAction(0x26, 0xffff, ACTION_PARAM_OBJECT, &oidObject, ACTION_PARAM_OBJECT, &oidKey, ACTION_PARAM_INTEGER, &bInstant, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     return TRUE;
 }
@@ -881,7 +881,7 @@ BOOL CSWSObject::AddLockObjectAction(unsigned long oidObject)
         return FALSE;
     }
 
-    AddAction(0x27, 0xffff, 3, &oidObject, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    AddAction(0x27, 0xffff, ACTION_PARAM_OBJECT, &oidObject, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     return TRUE;
 }
@@ -893,7 +893,7 @@ BOOL CSWSObject::AddDoorSaberAction(unsigned long oidDoor)
         return FALSE;
     }
 
-    AddAction(ACTION_DOOR_SABER, 0xffff, 3, &oidDoor, 0, 0, 0, 0, 0, 0, 0, 0,
+    AddAction(ACTION_DOOR_SABER, 0xffff, ACTION_PARAM_OBJECT, &oidDoor, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     return TRUE;
 }
@@ -924,7 +924,7 @@ BOOL CSWSObject::AddSwitchWeaponsAction(BOOL bInstant)
             if (GetNodeById(ACTION_COMBAT) == NULL)
             {
                 BOOL bCombat = TRUE;
-                AddAction(ACTION_COMBAT, ACTION_GROUP_NEW, 1, &bCombat, 0, 0,
+                AddAction(ACTION_COMBAT, ACTION_GROUP_NEW, ACTION_PARAM_INTEGER, &bCombat, 0, 0,
                           0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                           0, 0, 0, 0);
             }

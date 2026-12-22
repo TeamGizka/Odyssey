@@ -7,7 +7,7 @@
 #include "gameobjectarray.h"
 
 #define NWMESSAGE_BITSTREAM 0
-
+#define CSWCCMESSAGEDATA_LIST_STRUCT_ID 0xBAAD
 const int CSWMessage::DEFAULT_WRITE_BUFFER_SIZE = 128;
 // PC 0x00404E60 GOG 0x00404E60 Xbox 0x00090A90
 int CSWMessage::PeekAtWriteMessageSize()
@@ -73,9 +73,9 @@ CResRef CSWMessage::ReadCResRef(int nLength)
     unsigned char szResRef[16];
     int nCount = nLength;
 
-    if (nCount > 16)
+    if (nCount > RESREF_LENGTH)
     {
-        nCount = 16;
+        nCount = RESREF_LENGTH;
     }
 
     if (m_nReadIndex + nCount > m_nReadBufferSize)
@@ -377,7 +377,7 @@ int CSWCCMessageData::SaveData(CResGFF* pRes, CResStruct* pStruct)
 
     for (i = 0; i < m_lstIntegers.num; i++)
     {
-        pRes->AddListElement(&sElement, &lstList, 0xBAAD);
+        pRes->AddListElement(&sElement, &lstList, CSWCCMESSAGEDATA_LIST_STRUCT_ID);
         pRes->WriteFieldINT(&sElement, m_lstIntegers.element[i],
                             "IntegerValue");
     }

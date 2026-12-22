@@ -28,6 +28,9 @@
 #include "exotlktable.h"
 #include "nwtlktable.h"
 
+#define INVENTORY_DISTURB_TYPE_ADDED 0
+#define INVENTORY_DISTURB_TYPE_REMOVED 1
+
 #define NWSITEM_DEBUG 0
 
 enum UpgradeItemType
@@ -241,7 +244,7 @@ void CSWSItem::SetPossessor(unsigned long oidPossessor, BOOL bRunScripts,
             {
                 CScriptEvent* pEvent = new CScriptEvent;
                 pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_INVENTORY_DISTURBED;
-                pEvent->SetInteger(0, 1);
+                pEvent->SetInteger(0, INVENTORY_DISTURB_TYPE_REMOVED);
                 pEvent->SetObjectID(0, GetId());
                 g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                     0, 0, oidDisturber, oidOldPlaceable, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
@@ -263,7 +266,7 @@ void CSWSItem::SetPossessor(unsigned long oidPossessor, BOOL bRunScripts,
             {
                 CScriptEvent* pEvent = new CScriptEvent;
                 pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_INVENTORY_DISTURBED;
-                pEvent->SetInteger(0, 0);
+                pEvent->SetInteger(0, INVENTORY_DISTURB_TYPE_ADDED);
                 pEvent->SetObjectID(0, GetId());
                 g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                     0, 0, oidDisturber, oidNewPlaceable, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
@@ -300,10 +303,10 @@ BOOL CSWSItem::ActiveProperty(unsigned short nPropertyType)
 {
     switch ((unsigned short)nPropertyType)
     {
-    case 10:
-    case 37:
-    case 46:
-    case 53:
+    case CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM:
+    case CSWItemProperty::ITEM_PROPERTY_SECURITY_SPIKE:
+    case CSWItemProperty::ITEM_PROPERTY_TRAP:
+    case CSWItemProperty::ITEM_PROPERTY_COMPUTER_SPIKE:
         return TRUE;
     }
 

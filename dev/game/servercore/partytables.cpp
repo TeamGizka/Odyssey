@@ -535,7 +535,7 @@ void CSWPartyTable::CreateParty()
         CResList lstItemList;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         BOOL bLoadFromSaveGame = pServer->GetLoadFromSaveGame();
-        if (m_nControlledNPC != -1)
+        if (m_nControlledNPC != NPC_PLAYER)
         {
             m_aoidNPC[m_nControlledNPC] = pServerExoApp->GetPlayerCreatureId();
         }
@@ -1071,7 +1071,7 @@ void CSWPartyTable::ClearTable()
     m_nItemChemical = 0;
     m_nItemComponent = 0;
     m_nGameInProgress = 0;
-    m_nControlledNPC = -1;
+    m_nControlledNPC = NPC_PLAYER;
     m_nXPPool = 0;
     m_nReturnFlag = 1;
     m_nReturnStrref = 32179;
@@ -2569,7 +2569,7 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
 
     if (nNPC == -1)
     {
-        if (m_nControlledNPC == -1)
+        if (m_nControlledNPC == NPC_PLAYER)
         {
             return TRUE;
         }
@@ -2601,7 +2601,7 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
             return TRUE;
         }
 
-        if (m_nControlledNPC == -1)
+        if (m_nControlledNPC == NPC_PLAYER)
         {
             sPath = "GAMEINPROGRESS:PC";
             CResGFF* pGFF;
@@ -2639,7 +2639,7 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
             bMoved = FALSE;
         }
 
-        if (m_nControlledNPC == -1)
+        if (m_nControlledNPC == NPC_PLAYER)
         {
             CSWCCreature* pClientCreature = pCurrent->GetClientCreature();
             if (pClientCreature != NULL)

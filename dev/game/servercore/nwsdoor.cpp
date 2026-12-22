@@ -1586,7 +1586,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                     if (pCreature != NULL)
                     {
                         pCreature->BroadcastCombatStateToParty(OBJECT_INVALID);
-                        pCreature->SetExcitedState(2);
+                        pCreature->SetExcitedState(EXCITED_ACTION_ATTACK);
                         pCreature->RemoveCombatInvisibilityEffects();
                     }
                 }

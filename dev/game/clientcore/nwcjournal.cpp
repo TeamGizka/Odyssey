@@ -4,7 +4,7 @@
 #include "clientexoapp.h"
 #include "exotlktable.h"
 #include "worldtimer.h"
-
+#include "nwsplayer.h"
 #include "clientexoappinternal.h"
 #include "guiingame.h"
 #include "nwmessage.h"
@@ -329,7 +329,7 @@ void CSWCJournal::Add(SJournalEntry entry, unsigned short nFlags)
         }
     }
 
-    if (bFound == FALSE && (nFlags & 0x8000) == 0)
+    if (bFound == FALSE && (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW) == 0)
     {
         sMessage.Format(
             "Journal Crash! Partial Update on non-existant entry; plot:%s "

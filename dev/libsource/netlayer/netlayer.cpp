@@ -144,7 +144,7 @@ BOOL CNetLayer::EndConnectToSession()  // Xbox 0x0016A1A0
 // PC 0x006212A0 GOG 0x00621270 Xbox 0x0016A5B0
 BOOL CNetLayer::UpdateStatusLoop(unsigned long nMessage)
 {
-    if (nMessage == 0x400000 && m_bConnecting == TRUE && m_bConnected == TRUE &&
+    if (nMessage == APPLICATION_CLIENT && m_bConnecting == TRUE && m_bConnected == TRUE &&
         m_nConnectState != 2)
     {
         UpdateStatus();

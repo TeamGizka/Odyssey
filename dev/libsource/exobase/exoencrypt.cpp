@@ -19,7 +19,7 @@
 #define S42 10
 #define S43 15
 #define S44 21
-
+#define EXOENCRYPT_MD5_DIGEST_SIZE 16
 #define F(x, y, z) (((x) & (y)) | ((~x) & (z)))
 #define G(x, y, z) (((x) & (z)) | ((y) & (~z)))
 #define H(x, y, z) ((x) ^ (y) ^ (z))
@@ -68,7 +68,7 @@ CExoString CExoEncrypt::EncryptString(const CExoString& sString)
     MD5Init();
     MD5Update((unsigned char*)sString.CStr(), sString.GetLength());
     MD5Final();
-    for (char i = 0; i < 16; i++)
+    for (char i = 0; i < EXOENCRYPT_MD5_DIGEST_SIZE; i++)
     {
         sprintf(&szHash[i * 2], "%02x", m_anDigest[i]);
     }

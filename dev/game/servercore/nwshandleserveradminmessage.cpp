@@ -374,7 +374,7 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
                 {
                     CExoString sSaveGame;
                     CExoArrayList<CExoString> aSaveGames;
-                    g_pExoBase->GetDirectoryList(&aSaveGames, "SAVES:", 0xFFFF,
+                    g_pExoBase->GetDirectoryList(&aSaveGames, "SAVES:", RESTYPE_INVALID,
                                                  1, 0);
                     BOOL bFound = FALSE;
                     int nSaves = aSaveGames.num;

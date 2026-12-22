@@ -346,19 +346,19 @@ void CSWCDoor::AnimationUpdate()
         }
         if (m_nCurrentAnimation == DOOR_ANIMATION_CLOSED)
         {
-            SetState(0);
+            SetState(DOOR_STATE_CLOSED);
         }
         else if (m_nCurrentAnimation == DOOR_ANIMATION_OPEN1)
         {
-            SetState(1);
+            SetState(DOOR_STATE_OPEN1);
         }
         else if (m_nCurrentAnimation == DOOR_ANIMATION_OPEN2)
         {
-            SetState(2);
+            SetState(DOOR_STATE_OPEN2);
         }
         else if (m_nCurrentAnimation == DOOR_ANIMATION_DESTROYED)
         {
-            SetState(3);
+            SetState(DOOR_STATE_DESTROYED);
         }
         if (pData != 0)
         {

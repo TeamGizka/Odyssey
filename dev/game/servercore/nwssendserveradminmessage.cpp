@@ -5,7 +5,7 @@
 #include "serverexoapp.h"
 #include "netlayer.h"
 #include "nwmessage.h"
-
+#include "serverexoappinternal.h"
 static char* CMessageServerAdmin_Echo = "Echo";
 static char* CMessageServerAdmin_ServerStatus = "ServerStatus";
 static char* CMessageServerAdmin_ServerStatus_GetStatus = "GetStatus";
@@ -149,14 +149,14 @@ void CSWSMessage::SendServerToServerAdminServerStatus(unsigned long nPlayerId)
     {
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
         sModuleName = pServerExoApp->GetModuleName();
-        if (nServerMode == 1)
+        if (nServerMode == CServerExoAppInternal::SERVER_MODE_LOADING)
         {
             sMessage.Format("%s.%s %s", CMessageServerAdmin_ServerStatus,
                             CMessageServerAdmin_ServerStatus_ModuleLoaded,
                             sModuleName.CStr());
             SendServerToServerAdminMessage(nPlayerId, sMessage);
         }
-        else if (nServerMode == 2)
+        else if (nServerMode == CServerExoAppInternal::SERVER_MODE_RUNNING)
         {
             sMessage.Format("%s.%s %s", CMessageServerAdmin_ServerStatus,
                             CMessageServerAdmin_ServerStatus_ModuleRunning,

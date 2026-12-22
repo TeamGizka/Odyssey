@@ -343,7 +343,7 @@ public:
 
     unsigned short GetOrPrereqFeat(unsigned char nIndex)
     {
-        if (nIndex < 5)
+        if (nIndex < MAX_OR_PREREQ_FEATS)
         {
             return m_lstOrPrereqFeats[nIndex];
         }

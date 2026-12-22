@@ -1,6 +1,6 @@
 #include "exotlktable.h"
 #include "nwvmachinecommands.h"
-
+#include "swguipartyselection.h"
 #include <stdlib.h>
 #include <math.h>
 
@@ -14434,7 +14434,7 @@ int CSWVirtualMachineCommands::ExecuteCommandPlaySound(int nCommand, int nArgs)
                 CGameObjectArray::SUCCESS &&
             pObject->m_bCommandable != 0)
         {
-            pObject->AddAction(0x17u, 0xFFFFu, 4u, &sSoundName, 0, NULL, 0,
+            pObject->AddAction(0x17u, 0xFFFFu, CSWSObject::ACTION_PARAM_STRING, &sSoundName, 0, NULL, 0,
                                NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0,
                                NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0,
                                NULL);
@@ -17005,7 +17005,7 @@ int CSWVirtualMachineCommands::ExecuteCommandTalent(int nCommand, int nArgs)
     }
     else if (nCommand == COMMAND_TALENT_SKILL)
     {
-        pTalent->m_nType = 2;
+        pTalent->m_nType = CScriptTalent::TALENT_TYPE_SKILL;
     }
     pTalent->m_nID = nID;
     if (g_pVirtualMachine->StackPushEngineStructure(STRUCTURE_TALENT, pTalent) == 0)
@@ -20609,62 +20609,62 @@ int CSWVirtualMachineCommands::ExecuteCommandRebuildPartyTable(int nCommand, int
         {
             unsigned long oidNPC;
             oidNPC = pModule->FindObjectByTagOrdinal("atton", 0);
-            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(0) != 0)
+            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(CSWGuiPartySelection::NPC_ATTON) != 0)
             {
                 pPartyTable->SetNPCObject(0, oidNPC);
             }
             oidNPC = pModule->FindObjectByTagOrdinal("baodur", 0);
-            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(1) != 0)
+            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(CSWGuiPartySelection::NPC_BAO_DUR) != 0)
             {
                 pPartyTable->SetNPCObject(1, oidNPC);
             }
             oidNPC = pModule->FindObjectByTagOrdinal("mand", 0);
-            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(2) != 0)
+            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(CSWGuiPartySelection::NPC_CANDEROUS) != 0)
             {
                 pPartyTable->SetNPCObject(2, oidNPC);
             }
             oidNPC = pModule->FindObjectByTagOrdinal("g0t0", 0);
-            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(3) != 0)
+            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(CSWGuiPartySelection::NPC_G0T0) != 0)
             {
                 pPartyTable->SetNPCObject(3, oidNPC);
             }
             oidNPC = pModule->FindObjectByTagOrdinal("handmaiden", 0);
-            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(4) != 0)
+            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(CSWGuiPartySelection::NPC_HANDMAIDEN) != 0)
             {
                 pPartyTable->SetNPCObject(4, oidNPC);
             }
             oidNPC = pModule->FindObjectByTagOrdinal("hk47", 0);
-            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(5) != 0)
+            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(CSWGuiPartySelection::NPC_HK_47) != 0)
             {
                 pPartyTable->SetNPCObject(5, oidNPC);
             }
             oidNPC = pModule->FindObjectByTagOrdinal("kreia", 0);
-            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(6) != 0)
+            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(CSWGuiPartySelection::NPC_KREIA) != 0)
             {
                 pPartyTable->SetNPCObject(6, oidNPC);
             }
             oidNPC = pModule->FindObjectByTagOrdinal("mira", 0);
-            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(7) != 0)
+            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(CSWGuiPartySelection::NPC_MIRA) != 0)
             {
                 pPartyTable->SetNPCObject(7, oidNPC);
             }
             oidNPC = pModule->FindObjectByTagOrdinal("t3m4", 0);
-            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(8) != 0)
+            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(CSWGuiPartySelection::NPC_T3_M4) != 0)
             {
                 pPartyTable->SetNPCObject(8, oidNPC);
             }
             oidNPC = pModule->FindObjectByTagOrdinal("visasmarr", 0);
-            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(9) != 0)
+            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(CSWGuiPartySelection::NPC_VISAS) != 0)
             {
                 pPartyTable->SetNPCObject(9, oidNPC);
             }
             oidNPC = pModule->FindObjectByTagOrdinal("hanharr", 0);
-            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(10) != 0)
+            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(CSWGuiPartySelection::NPC_HANHARR) != 0)
             {
                 pPartyTable->SetNPCObject(10, oidNPC);
             }
             oidNPC = pModule->FindObjectByTagOrdinal("disciple", 0);
-            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(11) != 0)
+            if (oidNPC != OBJECT_INVALID && pPartyTable->GetIsNPCAvailable(CSWGuiPartySelection::NPC_DISCIPLE) != 0)
             {
                 pPartyTable->SetNPCObject(11, oidNPC);
             }

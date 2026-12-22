@@ -3285,7 +3285,7 @@ void CSWSCreatureStats::SaveClassInfo(CResGFF* pRes, CResStruct* pStruct)
     }
 
     if (GetIsPC() &&
-        g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nControlledNPC == -1)
+        g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nControlledNPC == NPC_PLAYER)
     {
         pRes->AddList(&lLevelStatsList, pStruct, "LvlStatList");
         for (unsigned char nLevel = 0; nLevel < GetLevel(0); ++nLevel)
@@ -4398,7 +4398,7 @@ BOOL CSWSCreatureStats::CheckPowerSuitability(
         return FALSE;
     }
 
-    if (GetCreatureHasTalent(0, nTalent) == 0)
+    if (GetCreatureHasTalent(CScriptTalent::TALENT_TYPE_SPELL, nTalent) == 0)
     {
         return FALSE;
     }
@@ -6117,7 +6117,7 @@ void CSWSCreatureStats::AutoLevelup(BOOL bFeedback)
 
         int nRecommended = 1;
         BOOL bPlayer = GetIsPC() &&
-            g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nControlledNPC == -1;
+            g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nControlledNPC == NPC_PLAYER;
         while (nPointsLeft > 0)
         {
             unsigned char nNumSkills = g_pRules->m_nNumSkills;
@@ -7550,17 +7550,17 @@ int CSWSCreatureStats::GetCriticalHitMultiplier(BOOL bOffHand)
     CSWSCombatRound* pCombatRound = GetCreature()->m_pcCombatRound;
     switch (pCombatRound->GetAttack(pCombatRound->m_nCurrentAttack)->m_nAttackType)
     {
-    case 17:
-    case 18:
-    case 28:
-    case 29:
-    case 82:
-    case 83:
+    case CSWFeat::FEAT_IMPROVED_POWER_ATTACK:
+    case CSWFeat::FEAT_IMPROVED_POWER_BLAST:
+    case CSWFeat::FEAT_POWER_ATTACK:
+    case CSWFeat::FEAT_POWER_BLAST:
+    case CSWFeat::FEAT_MASTER_POWER_BLAST:
+    case CSWFeat::FEAT_MASTER_POWER_ATTACK:
         nCriticalHitMultiplier++;
         break;
     }
 
-    if (GetCreature()->IsWieldingLightsaber() && GetCreature()->m_nCurrentForm == 262)
+    if (GetCreature()->IsWieldingLightsaber() && GetCreature()->m_nCurrentForm == CSWSpell::FORM_SABER_V_SHIEN)
     {
         nCriticalHitMultiplier++;
     }

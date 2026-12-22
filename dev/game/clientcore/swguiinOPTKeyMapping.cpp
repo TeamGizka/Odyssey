@@ -367,21 +367,21 @@ int CSWGuiInGameOptKeyMappings::UpdateEvent(int nAction, int nType,
 // PC 0x0075F700 GOG 0x0075EF90
 void CSWGuiInGameOptKeyMappings::OnFilterMove(CSWGuiControl* pControl)
 {
-    m_nFilter = 0;
+    m_nFilter = FILTER_MOVE;
     FixFilterColors(0);
     FillListBox(m_nFilter);
 }
 // PC 0x0075F750 GOG 0x0075EFE0
 void CSWGuiInGameOptKeyMappings::OnFilterGame(CSWGuiControl* pControl)
 {
-    m_nFilter = 1;
+    m_nFilter = FILTER_GAME;
     FixFilterColors(0);
     FillListBox(m_nFilter);
 }
 // PC 0x0075F7A0 GOG 0x0075F030
 void CSWGuiInGameOptKeyMappings::OnFilterMini(CSWGuiControl* pControl)
 {
-    m_nFilter = 2;
+    m_nFilter = FILTER_MINI;
     FixFilterColors(0);
     FillListBox(m_nFilter);
 }
