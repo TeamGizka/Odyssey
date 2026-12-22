@@ -7429,10 +7429,10 @@ BOOL CSWSCreature::DoListenDetection(CSWSCreature* pCreature, BOOL bInvisible)
         if ((pArea->m_nFlags & AREA_FLAG_INTERIOR) || (pArea->m_nFlags & AREA_FLAG_UNDERGROUND))
         {
             CPathfindInformation* pInfo = pArea->m_pAreaPathfindInformation;
-            pInfo->SetEndX(m_vPosition.m_fX);
-            pInfo->SetEndY(m_vPosition.m_fY);
-            pInfo->SetStartX(pCreature->m_vPosition.m_fX);
-            pInfo->SetStartY(pCreature->m_vPosition.m_fY);
+            pInfo->SetNewPointStartX(m_vPosition.m_fX);
+            pInfo->SetNewPointStartY(m_vPosition.m_fY);
+            pInfo->SetNewPointEndX(pCreature->m_vPosition.m_fX);
+            pInfo->SetNewPointEndY(pCreature->m_vPosition.m_fY);
             if (pArea->PlotSoundPath(pInfo) == 1)
                 nCheck = -2;
             else

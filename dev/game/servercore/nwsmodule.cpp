@@ -282,7 +282,7 @@ BOOL CSWSModule::ComputeInterAreaPath(CPathfindInformation* pPathfind)
         {
             break;
         }
-        pPathfind->m_pAreaPath[0] = pPathfind->m_nEndArea;
+        pPathfind->m_pAreaPath[0] = pPathfind->m_oidNewPointStartArea;
         ClearAreaVisitedFlags();
         if (InterAreaDFS(0, nDepth, pPathfind) == 1)
         {
@@ -372,7 +372,7 @@ unsigned long CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
     int nDirectLine;
     int nResult;
 
-    if (pArea == NULL || pArea->GetId() != pPathfind->m_nEndArea)
+    if (pArea == NULL || pArea->GetId() != pPathfind->m_oidNewPointStartArea)
     {
         nResult = CSWSObject::ACTION_FAILED;
     }
@@ -712,11 +712,11 @@ void CSWSModule::SetIntraAreaGoal(CPathfindInformation* pPathfind)
 {
     if (pPathfind->m_nAreaPathLength > 1)
     {
-        pPathfind->m_fTempStartX = pPathfind->m_fNewPointEndX;
-        pPathfind->m_fTempStartY = pPathfind->m_fNewPointEndY;
-        pPathfind->m_fTempStartZ = pPathfind->m_fNewPointEndZ;
-        pPathfind->m_nTempArea = pPathfind->m_nStartArea;
-        pPathfind->m_fTempDistance = pPathfind->m_fPointTolerance;
+        pPathfind->m_fTempPointEndX = pPathfind->m_fNewPointEndX;
+        pPathfind->m_fTempPointEndY = pPathfind->m_fNewPointEndY;
+        pPathfind->m_fTempPointEndZ = pPathfind->m_fNewPointEndZ;
+        pPathfind->m_oidTempPointEndArea = pPathfind->m_oidNewPointEndArea;
+        pPathfind->m_fTempPointTolerance = pPathfind->m_fPointTolerance;
 
         CGameObject* pObject;
         int* pTransitions = pPathfind->m_pAreaPathCost;
@@ -728,18 +728,18 @@ void CSWSModule::SetIntraAreaGoal(CPathfindInformation* pPathfind)
             if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_TRIGGER)
             {
                 CSWSTrigger* pTrigger = pObject->AsSWSTrigger();
-                Vector vEnd(pPathfind->m_fNewPointStartX, pPathfind->m_fNewPointStartY,
+                Vector vStart(pPathfind->m_fNewPointStartX, pPathfind->m_fNewPointStartY,
                             pPathfind->m_fNewPointStartZ);
                 Vector vGoal;
                 if (pTrigger->GetClosestPointWithinTrigger(
-                        vEnd, &vGoal) == 1)
+                        vStart, &vGoal) == 1)
                 {
                     pPathfind->m_fNewPointEndX = vGoal.m_fX;
                     pPathfind->m_fNewPointEndY = vGoal.m_fY;
                     pPathfind->m_fNewPointEndZ = vGoal.m_fZ;
                     pPathfind->m_fPointTolerance = 0.0f;
                     pPathfind->ComputeStepTolerance();
-                    pPathfind->m_nStartArea = pPathfind->m_nEndArea;
+                    pPathfind->m_oidNewPointEndArea = pPathfind->m_oidNewPointStartArea;
                     pPathfind->m_oidMovingTo = pTrigger->GetId();
                 }
             }
@@ -755,7 +755,7 @@ void CSWSModule::SetIntraAreaGoal(CPathfindInformation* pPathfind)
                 pPathfind->m_fPointTolerance = pPathfind->m_fPersonalSpace +
                     NWSMODULE_DOOR_GOAL_DISTANCE_MARGIN;
                 pPathfind->ComputeStepTolerance();
-                pPathfind->m_nStartArea = pPathfind->m_nEndArea;
+                pPathfind->m_oidNewPointEndArea = pPathfind->m_oidNewPointStartArea;
                 pPathfind->m_oidMovingTo = pDoor->GetId();
             }
         }
@@ -765,7 +765,7 @@ void CSWSModule::SetIntraAreaGoal(CPathfindInformation* pPathfind)
 BOOL CSWSModule::InterAreaDFS(int nArea, int nDepth,
                             CPathfindInformation* pPathfind)
 {
-    if (pPathfind->m_pAreaPath[nArea] == pPathfind->m_nStartArea)
+    if (pPathfind->m_pAreaPath[nArea] == pPathfind->m_oidNewPointEndArea)
     {
         pPathfind->m_nAreaPathLength = nArea + 1;
         return TRUE;
@@ -776,7 +776,7 @@ BOOL CSWSModule::InterAreaDFS(int nArea, int nDepth,
     }
     for (int nLevel = 0; nLevel < nArea; nLevel++)
     {
-        if (pPathfind->m_pAreaPath[nArea] == pPathfind->m_nStartArea)
+        if (pPathfind->m_pAreaPath[nArea] == pPathfind->m_oidNewPointEndArea)
         {
             return FALSE;
         }
@@ -1055,14 +1055,14 @@ unsigned long CSWSModule::PlotInterAreaPath(CPathfindInformation* pPathfind,
     int* pStart;
     int i;
 
-    if (pPathfind->m_nStartArea == pPathfind->m_nEndArea)
+    if (pPathfind->m_oidNewPointEndArea == pPathfind->m_oidNewPointStartArea)
     {
         if (pPathfind->m_pAreaPath == NULL)
         {
             pPathfind->m_bAreaPathFound = TRUE;
             pPathfind->m_nAreaPathLength = 1;
             pStart = new int[1];
-            pStart[0] = pPathfind->m_nStartArea;
+            pStart[0] = pPathfind->m_oidNewPointEndArea;
             pPathfind->m_pAreaPath = pStart;
             pPathfind->m_pAreaPathCost = NULL;
         }
@@ -1131,11 +1131,11 @@ unsigned long CSWSModule::PlotPath(CPathfindInformation* pPathfind, unsigned lon
     {
         return CSWSObject::ACTION_FAILED;
     }
-    if (pPathfind->m_bNewPathRequest == FALSE && pPathfind->m_bFullComplete == TRUE)
+    if (pPathfind->m_bNewPoints == FALSE && pPathfind->m_bFullComplete == TRUE)
     {
         return CSWSObject::ACTION_COMPLETE;
     }
-    if (pPathfind->m_bNewPathRequest == TRUE)
+    if (pPathfind->m_bNewPoints == TRUE)
     {
         if (pPathfind->m_bAreaLegStarted == TRUE)
         {
@@ -1151,7 +1151,7 @@ unsigned long CSWSModule::PlotPath(CPathfindInformation* pPathfind, unsigned lon
         }
         pPathfind->m_nPlotAttempts = 0;
         pPathfind->m_bFullComplete = FALSE;
-        pPathfind->m_bNewPathRequest = FALSE;
+        pPathfind->m_bNewPoints = FALSE;
     }
     g_pAppManager->m_pServerExoApp->GetServerAIMaster()->m_nLastEvent[0] = 1;
     nResult = PlotInterAreaPath(pPathfind, nFlags);
