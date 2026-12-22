@@ -2687,6 +2687,19 @@ void MdlNodeAnim::ControlWeighted(Part* pPart, unsigned char* pnWeights, unsigne
     }
 }
 
+// Four floats given in memory order: the (u, v) steps of two texture coordinates
+class UVAnimVector : public F32vec4
+{
+public:
+    UVAnimVector(float f0, float f1, float f2, float f3);
+};
+
+// PC 0x005F5700
+inline UVAnimVector::UVAnimVector(float f0, float f1, float f2, float f3)
+{
+    vec = _mm_set_ps(f3, f2, f1, f0);
+}
+
 // PC 0x0060A0B0
 void ProceduralAnimateHierarchy(Part* pPart, float fTimeStep)
 {
@@ -2699,7 +2712,7 @@ void ProceduralAnimateHierarchy(Part* pPart, float fTimeStep)
             if (pNode->m_nTexCoord0Offset != -1 && (currentscene == 0 || !currentscene->m_lstAnimatedMeshes.Contains(pNode)))
             {
                 F32vec4* pTexCoords = (F32vec4*)(g_pAnimTexData + (pNode->m_pVertexData->m_anOffset[2] + pNode->m_nTexCoord0Offset));
-                F32vec4 vDirection(pNode->m_fUVDirectionX, pNode->m_fUVDirectionY, pNode->m_fUVDirectionX, pNode->m_fUVDirectionY);
+                UVAnimVector vDirection(pNode->m_fUVDirectionX, pNode->m_fUVDirectionY, pNode->m_fUVDirectionX, pNode->m_fUVDirectionY);
                 for (int nCount = (pNode->m_nVertexCount + 1) >> 1; nCount > 0; --nCount)
                 {
                     *pTexCoords = *pTexCoords + vDirection;

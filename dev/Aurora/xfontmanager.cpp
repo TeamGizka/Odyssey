@@ -13,6 +13,18 @@
 
 static wchar_t s_sPreloadChars[] = L"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-+=`'\",.!@#$%^&*()<>:;/\\?";
 
+// PC 0x00647720
+CCacheFontManager::CCacheFontManager()
+{
+    m_nNumFonts = 0;
+    memset(m_apFontCaches, 0, sizeof(m_apFontCaches));
+    memset(m_apMetaFonts, 0, sizeof(m_apMetaFonts));
+}
+
+CCacheFontManager::~CCacheFontManager()
+{
+}
+
 // PC 0x00647770
 void CCacheFontManager::Clean()
 {

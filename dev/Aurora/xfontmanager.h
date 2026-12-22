@@ -10,6 +10,9 @@ class CFontCache;
 class CCacheFontManager
 {
 public:
+    CCacheFontManager();
+    ~CCacheFontManager();
+
     void Clean();
     int GetFontIndex(char* sFontName);
     void CreateInstance(int nFont);
