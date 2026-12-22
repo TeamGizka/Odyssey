@@ -10874,14 +10874,14 @@ BOOL CCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     {
         return FALSE;
     }
+    m_vDesiredOrientation = m_cPositional.m_vOrientation;
+    m_vTargetOrientation = m_cPositional.m_vOrientation;
     CResStruct cMovement;
     CResStruct cStats;
     CResStruct cOther;
     CResStruct cCombatProb;
     int bSuccess;
 
-    m_vDesiredOrientation = m_cPositional.m_vOrientation;
-    m_vTargetOrientation = m_cPositional.m_vOrientation;
     m_bEnableOrientationChange = pRes->ReadFieldINT(pStruct, "EnOrientChange", bSuccess, TRUE);
     m_bMaterialOverride = pRes->ReadFieldINT(pStruct, "MatOver", bSuccess, 0);
     m_bUseDefaultDeath = pRes->ReadFieldINT(pStruct, "UseDefaultDeath", bSuccess, TRUE);
@@ -10919,7 +10919,7 @@ BOOL CCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     m_nNeutralBehavior = pRes->ReadFieldINT(&cOther, "NeutralBehavior", bSuccess, 0);
     m_fReserved1936 = pRes->ReadFieldFLOAT(&cOther, "DestAlpha", bSuccess, 1.0f);
     m_bDisableCombatAIFromScripting = pRes->ReadFieldBYTE(&cOther, "DisableCombatAI", bSuccess, 0);
-    GetCombatAI()->SetAttackPattern(pRes->ReadFieldINT(&cOther, "AttackPattern", bSuccess, 0));
+    m_pCombatAI->SetAttackPattern(pRes->ReadFieldINT(&cOther, "AttackPattern", bSuccess, 0));
     m_nOverrideBody = pRes->ReadFieldINT(pStruct, "OverrideBody", bSuccess, 0);
     m_nOverrideHead = pRes->ReadFieldINT(pStruct, "OverrideHead", bSuccess, 0);
 
