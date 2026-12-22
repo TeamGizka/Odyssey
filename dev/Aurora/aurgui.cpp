@@ -526,7 +526,11 @@ void CAurGUIImageInternal::SetupDrawingVertices(RenderVertexVT* pVertices, int& 
     pVertices[pnCorners[3]].u = fTilesX;
     pVertices[pnCorners[3]].v = fTilesY;
 
-    if (bSplitHalves)
+    if (!bSplitHalves)
+    {
+        nVertices = 4;
+    }
+    else
     {
         nVertices = 8;
         pVertices[4].u = pVertices[3].u;
@@ -537,10 +541,6 @@ void CAurGUIImageInternal::SetupDrawingVertices(RenderVertexVT* pVertices, int& 
         pVertices[6].v = pVertices[1].v;
         pVertices[7].u = pVertices[0].u;
         pVertices[7].v = pVertices[0].v;
-    }
-    else
-    {
-        nVertices = 4;
     }
 
     if (pVertices[3].u < pVertices[0].u || pVertices[1].u < pVertices[0].u)
