@@ -28,6 +28,11 @@ public:
             m_nStrRef = 0;
             m_nHelpStrRef = 0;
         }
+        CMenuItem(unsigned int nStrRef, unsigned int nHelpStrRef)
+        {
+            m_nStrRef = nStrRef;
+            m_nHelpStrRef = nHelpStrRef;
+        }
         CMenuItem& operator=(const CMenuItem& cItem)
         {
             unsigned int nHelpStrRef = cItem.m_nHelpStrRef;

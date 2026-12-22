@@ -2333,13 +2333,13 @@ void CCrowdObject::AssignVehicleActivityLevels()
             {
                 fFirst = 2.0f * (rand() / 32767.0f) - 1.0f;
                 fSecond = 2.0f * (rand() / 32767.0f) - 1.0f;
-                fLength = fFirst * fFirst + fSecond * fSecond;
+                fLength = fSecond * fSecond + fFirst * fFirst;
             }
             while (fLength >= 1.0 || fLength < 1.0e-30);
             bHaveSecond = true;
-            double fScale = sqrt(-2.0 / fLength * log(fLength));
+            double fScale = sqrt(log(fLength) * (-2.0 / fLength));
             fSecond = fSecond * fScale;
-            fLevel = fScale * fFirst * m_nActivityLevel;
+            fLevel = m_nActivityLevel * (fFirst * fScale);
         }
         unsigned char nLevel = (unsigned char)(fLevel + 0.001f) % NUM_ACTIVITY_LEVELS;
         nCounts[nLevel]++;

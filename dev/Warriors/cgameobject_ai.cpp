@@ -2564,8 +2564,8 @@ unsigned long CGameObject_AI::AIActionPlaySound(CAIActionNode* pNode)
     }
     else if (pNode->GetNumParams() == 4 && pNode->m_apParam[1] != NULL && pNode->m_apParam[2] != NULL && pNode->m_apParam[3] != NULL)
     {
-        Vector vPosition(*(float*)&pNode->m_apParam[1], *(float*)&pNode->m_apParam[2], *(float*)&pNode->m_apParam[3]);
-        g_pExoSound->Play3DOneShotCue(sSound, vPosition, CObjectId::INVALID_ID);
+        Vector vPosition = *(Vector*)&pNode->m_apParam[1];
+        g_pExoSound->Play3DOneShotCue(sSound, vPosition, (unsigned long)-1);
     }
     else
     {

@@ -859,37 +859,37 @@ void CPanelMenu::LoadRoom()
 // PC 0x0056ACD0
 void CPanelMenu::InitMenuItems()
 {
-    CMenuItem cItem;
     aButtonStrRefPreGame.num = 0;
-    cItem.m_nStrRef = 111;          // New Game
-    cItem.m_nHelpStrRef = 1564;
     if (Kiosk)
     {
-        aButtonStrRefPreGame.Add(cItem);
-        cItem.m_nStrRef = 118806;   // Play Trailer
-        cItem.m_nHelpStrRef = 118807;
+        aButtonStrRefPreGame.Add(CMenuItem(111, 1564));         // New Game
+        aButtonStrRefPreGame.Add(CMenuItem(118806, 118807));    // Play Trailer
+        aButtonStrRefPreGame.Add(CMenuItem(112745, 26368));     // Exit
     }
     else
     {
-        aButtonStrRefPreGame.Add(cItem);
-        cItem.m_nStrRef = 112;      // Load Game
-        cItem.m_nHelpStrRef = 1567;
-        aButtonStrRefPreGame.Add(cItem);
-        cItem.m_nStrRef = 114;      // Play Mini-games
-        cItem.m_nHelpStrRef = 1568;
-        aButtonStrRefPreGame.Add(cItem);
-        cItem.m_nStrRef = 116;      // Options
-        cItem.m_nHelpStrRef = 2102;
-        aButtonStrRefPreGame.Add(cItem);
-        cItem.m_nStrRef = 15709;    // Game Credits
-        cItem.m_nHelpStrRef = 33212;
+        aButtonStrRefPreGame.Add(CMenuItem(111, 1564));         // New Game
+        aButtonStrRefPreGame.Add(CMenuItem(112, 1567));         // Load Game
+        aButtonStrRefPreGame.Add(CMenuItem(114, 1568));         // Play Mini-games
+        aButtonStrRefPreGame.Add(CMenuItem(116, 2102));         // Options
+        aButtonStrRefPreGame.Add(CMenuItem(15709, 33212));      // Game Credits
+        aButtonStrRefPreGame.Add(CMenuItem(112745, 26368));     // Exit
     }
-    aButtonStrRefPreGame.Add(cItem);
-    cItem.m_nStrRef = 112745;       // Exit
-    cItem.m_nHelpStrRef = 26368;
-    aButtonStrRefPreGame.Add(cItem);
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00569F60
 void CPanelMenu::Exit(CGuiControl* pControl, long nParam)
 {
