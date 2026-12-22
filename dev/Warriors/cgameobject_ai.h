@@ -103,7 +103,7 @@ public:
 
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
-    BOOL LoadActionQueue(CResGFF* pRes, CResStruct* pStruct);
+    void LoadActionQueue(CResGFF* pRes, CResStruct* pStruct);
     // PC 0x00479AA0
     void SignalWait(int nSemaphoreCount) { if (m_nPlayerReplyAnimation > nSemaphoreCount) { m_nPlayerReplyAnimation -= nSemaphoreCount; } else { m_nPlayerReplyAnimation = 0; } }
     void AcquireVOSoundBank(const CExoString& sConversation) { g_pExoSound->AcquireVOSoundBank(sConversation, &m_pVOSoundBank); }

@@ -207,7 +207,7 @@ BOOL CGameObject_AI::Load(CResGFF* pRes, CResStruct* pStruct)
 }
 
 // PC 0x004DD6C0
-BOOL CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
+void CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
 {
     CResStruct cAction;
     CResStruct cParameter;
@@ -219,7 +219,7 @@ BOOL CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
 
     if (!(pRes->GetList(&lActions, pStruct, "QueuedActions")))
     {
-        return TRUE;
+        return;
     }
     for (unsigned int nAction = 0; nAction < pRes->GetListCount(&lActions); nAction++)
     {
@@ -233,78 +233,79 @@ BOOL CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
         cNode.m_nGroupId = (unsigned short)pRes->ReadFieldDWORD(&cAction, "GroupId", bSuccess, 0);
         cNode.m_nNumParams = pRes->ReadFieldWORD(&cAction, "Num Parameters", bSuccess, 0);
         cNode.m_bInterruptable = pRes->ReadFieldBYTE(&cAction, "Inturruptable", bSuccess, 0);
-        if (cNode.m_nNumParams == 0)
+        if (cNode.m_nNumParams > 0)
         {
-            continue;
-        }
-
-        pRes->GetList(&lParameters, &cAction, "ParameterList");
-        for (unsigned int i = 0; i < cNode.m_nNumParams; i++)
-        {
-            pRes->GetListElement(&cParameter, &lParameters, i);
-            cNode.m_anParamType[i] = pRes->ReadFieldDWORD(&cParameter, "ParameterType", bSuccess, 0);
-            switch (cNode.m_anParamType[i])
+            pRes->GetList(&lParameters, &cAction, "ParameterList");
+            for (unsigned int i = 0; i < cNode.m_nNumParams; i++)
             {
-            case ACTION_PARAMETER_TYPE_INT:
+                pRes->GetListElement(&cParameter, &lParameters, i);
+                cNode.m_anParamType[i] = pRes->ReadFieldDWORD(&cParameter, "ParameterType", bSuccess, 0);
+                switch (cNode.m_anParamType[i])
                 {
-                    int* pInt = new int;
-                    *pInt = pRes->ReadFieldINT(&cParameter, "ParameterValue", bSuccess, 0);
-                    cNode.m_apParam[i] = pInt;
+                case ACTION_PARAMETER_TYPE_INT:
+                    {
+                        int* pInt = new int;
+                        *pInt = pRes->ReadFieldINT(&cParameter, "ParameterValue", bSuccess, 0);
+                        cNode.m_apParam[i] = pInt;
+                    }
+                    break;
+                case ACTION_PARAMETER_TYPE_FLOAT:
+                    {
+                        float* pFloat = new float;
+                        *pFloat = pRes->ReadFieldFLOAT(&cParameter, "ParameterValue", bSuccess, 0.0f);
+                        cNode.m_apParam[i] = pFloat;
+                    }
+                    break;
+                case ACTION_PARAMETER_TYPE_STRING:
+                    {
+                        CExoString* pString = new CExoString;
+                        *pString = pRes->ReadFieldCExoString(&cParameter, "ParameterValue", bSuccess, "");
+                        cNode.m_apParam[i] = pString;
+                    }
+                    break;
+                case ACTION_PARAMETER_TYPE_DWORD:
+                    {
+                        CObjectId* pObject = new CObjectId;
+                        pObject->m_nId = pRes->ReadFieldDWORD(&cParameter, "ParameterValue", bSuccess, 0);
+                        cNode.m_apParam[i] = pObject;
+                    }
+                    break;
+                case ACTION_PARAMETER_TYPE_SCRIPT:
+                    bSuccess = pRes->GetStructFromStruct(&cScript, &cParameter, "ParameterValue");
+                    g_pAppBase->GetVirtualMachine()->LoadScriptSituation_Internal((CVirtualMachineScript**)&pScript, pRes, &cScript);
+                    cNode.m_apParam[i] = pScript;
+                    break;
                 }
-                break;
-            case ACTION_PARAMETER_TYPE_FLOAT:
-                {
-                    float* pFloat = new float;
-                    *pFloat = pRes->ReadFieldFLOAT(&cParameter, "ParameterValue", bSuccess, 0.0f);
-                    cNode.m_apParam[i] = pFloat;
-                }
-                break;
-            case ACTION_PARAMETER_TYPE_DWORD:
-                {
-                    CObjectId* pObject = new CObjectId;
-                    pObject->m_nId = pRes->ReadFieldDWORD(&cParameter, "ParameterValue", bSuccess, 0);
-                    cNode.m_apParam[i] = pObject;
-                }
-                break;
-            case ACTION_PARAMETER_TYPE_STRING:
-                {
-                    CExoString* pString = new CExoString;
-                    *pString = pRes->ReadFieldCExoString(&cParameter, "ParameterValue", bSuccess, CExoString(""));
-                    cNode.m_apParam[i] = pString;
-                }
-                break;
-            case ACTION_PARAMETER_TYPE_SCRIPT:
-                bSuccess = pRes->GetStructFromStruct(&cScript, &cParameter, "ParameterValue");
-                g_pAppBase->GetVirtualMachine()->LoadScriptSituation_Internal((CVirtualMachineScript**)&pScript, pRes, &cScript);
-                cNode.m_apParam[i] = pScript;
-                break;
             }
-        }
 
-        AddAction(cNode.m_nActionType, cNode.m_nGroupId,
-            cNode.m_anParamType[0], cNode.m_apParam[0], cNode.m_anParamType[1], cNode.m_apParam[1],
-            cNode.m_anParamType[2], cNode.m_apParam[2], cNode.m_anParamType[3], cNode.m_apParam[3],
-            cNode.m_anParamType[4], cNode.m_apParam[4], cNode.m_anParamType[5], cNode.m_apParam[5],
-            cNode.m_anParamType[6], cNode.m_apParam[6], cNode.m_anParamType[7], cNode.m_apParam[7],
-            cNode.m_anParamType[8], cNode.m_apParam[8]);
+            AddAction(cNode.m_nActionType, cNode.m_nGroupId,
+                cNode.m_anParamType[0], cNode.m_apParam[0], cNode.m_anParamType[1], cNode.m_apParam[1],
+                cNode.m_anParamType[2], cNode.m_apParam[2], cNode.m_anParamType[3], cNode.m_apParam[3],
+                cNode.m_anParamType[4], cNode.m_apParam[4], cNode.m_anParamType[5], cNode.m_apParam[5],
+                cNode.m_anParamType[6], cNode.m_apParam[6], cNode.m_anParamType[7], cNode.m_apParam[7],
+                cNode.m_anParamType[8], cNode.m_apParam[8]);
 
-        // The queued action holds copies now; the script situation went to it whole
-        for (unsigned int j = 0; j < cNode.m_nNumParams; j++)
-        {
-            switch (cNode.m_anParamType[j])
+            // The queued action holds copies now; the script situation went to it whole
+            for (unsigned int j = 0; j < cNode.m_nNumParams; j++)
             {
-            case ACTION_PARAMETER_TYPE_INT:
-            case ACTION_PARAMETER_TYPE_FLOAT:
-            case ACTION_PARAMETER_TYPE_DWORD:
-                delete cNode.m_apParam[j];
-                break;
-            case ACTION_PARAMETER_TYPE_SCRIPT:
-                cNode.m_apParam[j] = NULL;
-                break;
+                switch (cNode.m_anParamType[j])
+                {
+                case ACTION_PARAMETER_TYPE_INT:
+                    delete (int*)cNode.m_apParam[j];
+                    break;
+                case ACTION_PARAMETER_TYPE_FLOAT:
+                    delete (float*)cNode.m_apParam[j];
+                    break;
+                case ACTION_PARAMETER_TYPE_DWORD:
+                    delete (CObjectId*)cNode.m_apParam[j];
+                    break;
+                case ACTION_PARAMETER_TYPE_SCRIPT:
+                    cNode.m_apParam[j] = NULL;
+                    break;
+                }
             }
         }
     }
-    return TRUE;
 }
 
 // PC 0x004DA480
@@ -694,7 +695,6 @@ int CGameObject_AI::GetCurrentActionId()
     return nActionId;
 }
 
-//
 //
 //
 //
