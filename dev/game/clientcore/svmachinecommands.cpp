@@ -8820,3 +8820,47 @@ int CVirtualMachineCommands::DebugGUIGetMessageFrom(char** ppMessage, int* pnSiz
     }
     return nResult;
 }
+
+// PC 0x00668F30
+int CVirtualMachineCommands::ExecuteCommandToString(int nCommandId, int nParameters)
+{
+    ECBase::ECString sResult;
+    ECBase::ECString sValue;
+    CVirtualMachineStackElement cElement;
+    if (!g_pVirtualMachine->StackPopElement(&cElement))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (cElement.m_nType == VM_STACK_INTEGER)
+    {
+        sResult = cElement.m_cValue.m_nInteger;
+    }
+    else if (cElement.m_nType == VM_STACK_FLOAT)
+    {
+        sResult = cElement.m_cValue.m_fFloat;
+    }
+    else if (cElement.m_nType == VM_STACK_OBJECT)
+    {
+        CGameObject* pObject = g_pAppManager->GetGameObjectById(cElement.m_cValue.m_oidObject);
+        if (pObject != NULL)
+        {
+            if (pObject->AsObject() != NULL)
+            {
+                sResult = pObject->AsObject()->m_sTag.CStr();
+            }
+            else
+            {
+                sResult = L"OBJECT_INVALID";
+            }
+        }
+    }
+    else
+    {
+        sResult = L"(can not cast variable to string)";
+    }
+    if (!g_pVirtualMachine->StackPushString(sResult))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}

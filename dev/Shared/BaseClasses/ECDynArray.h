@@ -83,6 +83,8 @@ public:
     void DeleteAll(bool a_bRelease);
     void DeleteAllPointers(bool a_bRelease);
     void Reserve(unsigned int a_nSize);
+    template <class Compare>
+    void Sort(const Compare& a_Compare);
 
     static T s_Default;
 };
@@ -280,6 +282,13 @@ void ECDynArray<T>::DeleteAllPointers(bool a_bRelease)
     {
         this->resize(0);
     }
+}
+
+template <class T>
+template <class Compare>
+void ECDynArray<T>::Sort(const Compare& a_Compare)
+{
+    std::sort(this->begin(), this->end(), a_Compare);
 }
 
 template <class T>

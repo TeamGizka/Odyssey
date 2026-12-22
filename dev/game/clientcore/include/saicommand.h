@@ -108,11 +108,24 @@ struct ThreatEntry
     float        m_fProximityThreat;
 };
 
+struct ThreatEntryGreater
+{
+    bool operator()(const ThreatEntry& a_First, const ThreatEntry& a_Second) const
+    {
+        float fFirst = a_First.m_fProximityThreat + a_First.m_fThreat;
+        float fSecond = a_Second.m_fProximityThreat + a_Second.m_fThreat;
+        return fFirst > fSecond;
+    }
+};
+
 class ThreatTable : public ECBase::ECDynArray<ThreatEntry>
 {
 public:
+    static const unsigned int MAX_ENEMIES = 5;
+
     unsigned int GetEnemy(unsigned int nIndex);
     float GetThreatValue(unsigned int nIndex);
+    int FindEnemy(unsigned int oidEnemy);
     float GetThreatValueByObjectID(unsigned int oidEnemy);
     void ClearEnemy(unsigned int oidEnemy);
     void UpdateThreat(unsigned int oidEnemy, float fThreatChange);
