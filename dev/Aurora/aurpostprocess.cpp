@@ -868,8 +868,7 @@ void MdlNodeTriMesh::AddShadowFins()
 // PC 0x00620DF0
 void TriangleGradient(Vector* pGradient, Vector& vFirst, Vector& vSecond, float fFirst, float fSecond)
 {
-    Vector vSolution(1.0f, 0.0f, 0.0f);
-    *pGradient = vSolution;
+    *pGradient = Vector(1.0f, 0.0f, 0.0f);
     Vector vNormal = cross(vFirst, vSecond);
     if (0.0f == magnitude(vNormal))
     {
@@ -878,13 +877,14 @@ void TriangleGradient(Vector* pGradient, Vector& vFirst, Vector& vSecond, float 
 
     List<float*> lstRows;
     bool bSolved = false;
+    float afSolution[3];
     float afMatrix[6];
     memcpy(&afMatrix[0], &vFirst, sizeof(Vector));
     memcpy(&afMatrix[3], &vSecond, sizeof(Vector));
     float afValues[2];
     afValues[0] = fFirst;
     afValues[1] = fSecond;
-    GaussianElimination(&bSolved, &vSolution.m_fX, lstRows, afMatrix, afValues, 2, 3);
+    GaussianElimination(&bSolved, afSolution, lstRows, afMatrix, afValues, 2, 3);
     if (!bSolved)
     {
         *pGradient = Vector(1.0f, 0.0f, 0.0f);
@@ -907,13 +907,13 @@ void TriangleGradient(Vector* pGradient, Vector& vFirst, Vector& vSecond, float 
     else
     {
         Vector vFree(lstRows[0][0], lstRows[0][1], lstRows[0][2]);
-        float fScale = -(vNormal * vSolution);
+        float fScale = -(vNormal * *(Vector*)afSolution);
         float fDenominator = vNormal * vFree;
         if (fDenominator != 0.0f)
         {
             fScale = fScale / fDenominator;
         }
-        *pGradient = vFree * fScale + vSolution;
+        *pGradient = vFree * fScale + *(Vector*)afSolution;
     }
     for (int i = 0; i < lstRows.m_nCount; i++)
     {
