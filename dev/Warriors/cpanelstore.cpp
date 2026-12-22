@@ -35,7 +35,6 @@ CPanelStore::CPanelStore(CManagerWarriors* pManager)
     m_pStore = NULL;
     m_pPlayerInventory = NULL;
     m_pStoreInventory = NULL;
-
     StartLoadFromLayout("lti_store");
     InitControl(m_lblTitle, "LabelTitle", TRUE);
     InitControl(m_lblPlayerInv, "LabelPlayerInv", TRUE);
@@ -45,12 +44,10 @@ CPanelStore::CPanelStore(CManagerWarriors* pManager)
     InitControl(m_lblPlayerSilver, "PlayerSilver", TRUE);
     m_lbStoreItems.SetClickSelectItems(TRUE);
     m_lbPlayerInventory.SetClickSelectItems(TRUE);
-
     InitControl(m_btnPurchase, "ButtonPurchase", TRUE);
     InitControl(m_btnD, "ButtonD", TRUE);
     InitControl(m_btnInv, "ButtonInv", TRUE);
     InitControl(m_btnExit, "ButtonExit", TRUE);
-
     m_btnPurchase.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnSelectStoreButton);
     m_btnPurchase.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnSelectStoreButton);
     m_btnPurchase.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStore::OnEnter);
@@ -73,7 +70,6 @@ CPanelStore::CPanelStore(CManagerWarriors* pManager)
     AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelStore::OnPageDown);
     m_lbStoreItems.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnSelectStoreButton);
     m_lbPlayerInventory.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnSelectInvButton);
-
     if (pManager->AsWarriorsManager()->GetHelpBar() != NULL)
     {
         pManager->AsWarriorsManager()->GetHelpBar()->SetVisible(TRUE);
@@ -447,7 +443,6 @@ void CPanelStore::SetPlayerInventoryItems()
     int nSelected = m_lbPlayerInventory.m_nSelectedItem;
     m_lbPlayerInventory.ClearItems();
     CGuiControl* pProto = m_lbPlayerInventory.m_pProtoItem;
-
     CInventorySlot* pSlot = m_pPlayerInventory->GetFirst();
     while (pSlot != NULL)
     {
@@ -474,16 +469,16 @@ void CPanelStore::SetPlayerInventoryItems()
             }
         }
     }
-
-    CExoString sGem;
+    STR_RES strRes;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     CExoArrayList<int> lGemShown;
-    lGemShown.SetSize(g_pAppBase->m_pGemRepository->m_lGems.num);
+    CGemRepository* pGemRepository = g_pAppBase->m_pGemRepository;
+    lGemShown.SetSize(pGemRepository->m_lGems.GetSize());
     for (int nGemId = 0; nGemId < lGemShown.num; nGemId++)
     {
         lGemShown[nGemId] = 0;
     }
-    for (int nGem = pPlayer->m_lGemRepository.num - 1; nGem >= 0; nGem--)
+    for (int nGem = pPlayer->m_lGemRepository.GetSize() - 1; nGem >= 0; nGem--)
     {
         int nGemId = pPlayer->m_lGemRepository[nGem]->m_nGemId;
         EXOASSERT(nGemId >= 0 && nGemId < lGemShown.num);
@@ -494,7 +489,7 @@ void CPanelStore::SetPlayerInventoryItems()
             int nItemId = pPlayer->m_lGemRepository[nGem]->m_nItemId;
             CGuiIconTextButton* pButton = CreatePlayerInvGemListControl(nItemId);
             pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStore::OnInvItemSelect);
-            pButton->m_nUserData = pPlayer->m_lGemRepository[nGem]->m_nItemId;
+            pButton->SetUserData(pPlayer->m_lGemRepository[nGem]->m_nItemId);
             CGuiExtent cExtent = pButton->m_cExtent;
             if (cExtent.m_nHeight < pProto->m_cExtent.m_nHeight)
             {
@@ -528,6 +523,11 @@ void CPanelStore::SetPlayerInventoryItems()
         m_lbPlayerInventory.SetSelectedControl(nSelected, FALSE);
     }
 }
+//
+//
+//
+//
+//
 
 // PC 0x00583850
 CPanelStore::~CPanelStore()
