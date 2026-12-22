@@ -302,10 +302,11 @@ void CStore::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVarian
 // PC 0x004FA2A0
 int CStore::GetBuyCost(int nIndex, int* pnCost)
 {
+    int nResult;
     const CInventorySlot* pSlot = m_cInventory.GetSlot(nIndex);
     if (pSlot)
     {
-        int nResult = pSlot->GetCost(pnCost);
+        nResult = pSlot->GetCost(pnCost);
         if (nResult)
         {
             *pnCost = (int)(*pnCost * m_fMarkUp);
@@ -318,11 +319,13 @@ int CStore::GetBuyCost(int nIndex, int* pnCost)
                 *pnCost = m_lBuyPriceOverrides[nOverride].m_nCost;
             }
         }
-        return nResult;
     }
-
-    *pnCost = 0;
-    return 0;
+    else
+    {
+        nResult = 0;
+        *pnCost = 0;
+    }
+    return nResult;
 }
 
 // PC 0x004FA3C0
