@@ -1174,7 +1174,8 @@ void CAIMaster::NoSeriously_ClearALLEvents()
     while (pPos != NULL)
     {
         CAIEventNode* pNode = (CAIEventNode*)m_lEvents.GetAtPos(pPos);
-        ClearDelayedConversation(pNode, pNode->GetVarData().GetAsCScriptEvent());
+        CScriptEvent* pEvent = pNode->GetVarData().GetAsCScriptEvent();
+        ClearDelayedConversation(pNode, pEvent);
         m_lEvents.Remove(pPos);
         delete pNode;
         pPos = m_lEvents.GetHeadPos();
@@ -1220,7 +1221,6 @@ BOOL CAIMaster::SaveEventQueue(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
-//
 //
 //
 //

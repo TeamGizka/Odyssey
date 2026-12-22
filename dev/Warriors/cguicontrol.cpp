@@ -2127,12 +2127,12 @@ void CGuiListBox::Initialize(const CGuiExtent& cExtent,
 {
     m_cExtent = cExtent;
     CGuiExtent cBorderExtent = cExtent;
-    CGuiExtent cScrollBar = m_cScrollBar.m_cExtent;
+    CGuiExtent cScrollBarExtent = m_cScrollBar.m_cExtent;
     if (m_bScrollBarOnLeft)
     {
-        cBorderExtent.m_nLeft += cScrollBar.m_nWidth;
+        cBorderExtent.m_nLeft += cScrollBarExtent.m_nWidth;
     }
-    cBorderExtent.m_nWidth = cExtent.m_nWidth - cScrollBar.m_nWidth;
+    cBorderExtent.m_nWidth -= cScrollBarExtent.m_nWidth;
     m_cBorder.Initialize(cBorderExtent, cBorder);
     m_cItemExtent = m_cBorder.GetInnerExtent();
     SetPadding(nPadding);

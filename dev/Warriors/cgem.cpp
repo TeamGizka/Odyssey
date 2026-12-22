@@ -453,13 +453,13 @@ BOOL CGem::Save(CResGFF* pRes, CResStruct* pStruct)
 
     return TRUE;
 }
-
 // PC 0x004E4940
 void CGem::OnEquip(CPlayerCreature* pPlayer, int nSlot)
 {
+    CGemEffect cGemEffect;
     for (int i = 0; i < m_EffectList.num; i++)
     {
-        CGemEffect cGemEffect = m_EffectList[i];
+        cGemEffect = m_EffectList[i];
         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(cGemEffect.m_nType, cGemEffect.m_nValue);
         EXOASSERTMSG(pEffect != NULL, "Bad effect tag in CGem's m_EffectList.");
         pEffect->SetCreator(pPlayer->m_oidSelf);

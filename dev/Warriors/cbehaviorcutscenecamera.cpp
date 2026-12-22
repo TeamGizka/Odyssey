@@ -40,6 +40,7 @@ extern int WindowActive;
 #define CUTSCENE_EYE_HEIGHT             0.8f
 #define CUTSCENE_CAMERA_RADIUS          0.25f
 #define CUTSCENE_MAX_SHOT_DISTANCE      3.05f
+#define CUTSCENE_SHOT_DEBUG             0
 
 #define CAMERA_HIT_NONE                 0
 #define CAMERA_HIT_ROOM                 1
@@ -373,6 +374,10 @@ void CCutsceneCamera::PrintDialogShotDebug(CGameObject* pSpeaker, CGameObject* p
     CExoString sSpeaker;
     CExoString sListener;
     CExoString sSide;
+    if (CUTSCENE_SHOT_DEBUG)
+    {
+        sSide = CExoString(bReactive ? "reactive" : "");
+    }
 }
 
 // PC 0x00419330

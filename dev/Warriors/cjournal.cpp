@@ -133,15 +133,15 @@ void CTaskGroup::SetActive(BOOL bActive)
         CTask* pTask = GetTask(0);
         if (pTask != NULL)
         {
-            CExoLocString& lsText = pTask->m_lsQuestSummaryPre;
-            if (lsText.m_dwStringRef != STRREF_INVALID || (lsText.m_sString.m_sString != NULL && lsText.m_sString.m_sString[0] != 0))
+            if (!pTask->m_lsQuestSummaryPre.IsEmpty())
             {
-                m_pQuest->SetDescription(lsText);
+                m_pQuest->SetDescription(pTask->m_lsQuestSummaryPre);
             }
         }
         m_pQuest->m_bUpdated = TRUE;
     }
 }
+//
 
 // PC 0x0045A390
 CQuest::CQuest()
