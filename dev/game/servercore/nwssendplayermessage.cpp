@@ -2119,7 +2119,7 @@ BOOL CSWSMessage::SendServerToPlayerCamera_ChangeLocation(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CAMERA, 1, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CAMERA, MESSAGE_CAMERA_CHANGE_LOCATION, pMessage, nMessageSize);
 }
 // PC 0x00591520 GOG 0x00591590 Xbox 0x0026C6D0
 BOOL CSWSMessage::SendServerToPlayerCamera_SetMode(CSWSPlayer* pPlayer,
@@ -2136,7 +2136,7 @@ BOOL CSWSMessage::SendServerToPlayerCamera_SetMode(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CAMERA, 2, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CAMERA, MESSAGE_CAMERA_SET_MODE, pMessage, nMessageSize);
 }
 // PC 0x00591580 GOG 0x005915F0 Xbox 0x0026C730
 BOOL CSWSMessage::SendServerToPlayerLogin_CharacterQuery(
@@ -2182,7 +2182,7 @@ BOOL CSWSMessage::SendServerToPlayerModule_SaveGameStatus(unsigned char nStatus)
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(CNetLayer::PLAYERID_ALL_PLAYERS, MESSAGE_MODULE, 13,
+    return SendServerToPlayerMessage(CNetLayer::PLAYERID_ALL_PLAYERS, MESSAGE_MODULE, MODULE_SAVE_STATUS,
                                      pMessage, nMessageSize);
 }
 
@@ -2217,7 +2217,7 @@ BOOL CSWSMessage::SendServerToPlayerLoadBar_StartStallEvent(unsigned long nEvent
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(CNetLayer::PLAYERID_ALL_PLAYERS, MESSAGE_LOAD_BAR, 1,
+    return SendServerToPlayerMessage(CNetLayer::PLAYERID_ALL_PLAYERS, MESSAGE_LOAD_BAR, LOAD_BAR_START_STALL_EVENT,
                                      pMessage, nMessageSize);
 }
 // PC 0x00591760 GOG 0x005917D0 Xbox 0x0026C930
@@ -2236,7 +2236,7 @@ BOOL CSWSMessage::SendServerToPlayerLoadBar_UpdateStallEvent(
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(CNetLayer::PLAYERID_ALL_PLAYERS, MESSAGE_LOAD_BAR, 2,
+    return SendServerToPlayerMessage(CNetLayer::PLAYERID_ALL_PLAYERS, MESSAGE_LOAD_BAR, LOAD_BAR_UPDATE_STALL_EVENT,
                                      pMessage, nMessageSize);
 }
 // PC 0x005917D0 GOG 0x00591840 Xbox 0x0026C9A0
@@ -2255,7 +2255,7 @@ BOOL CSWSMessage::SendServerToPlayerLoadBar_EndStallEvent(unsigned long nEvent,
     {
         return nMessageResult;
     }
-    return SendServerToPlayerMessage(CNetLayer::PLAYERID_ALL_PLAYERS, MESSAGE_LOAD_BAR, 3,
+    return SendServerToPlayerMessage(CNetLayer::PLAYERID_ALL_PLAYERS, MESSAGE_LOAD_BAR, LOAD_BAR_END_STALL_EVENT,
                                      pMessage, nMessageSize);
 }
 // PC 0x00591840 GOG 0x005918B0 Xbox 0x0026CA10
@@ -2298,7 +2298,7 @@ BOOL CSWSMessage::SendServerToPlayerModule_ExportReply(CSWSPlayer* pPlayer)
         return FALSE;
     }
     nPlayerId = pMessagePlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, 10, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, MODULE_EXPORT_REPLY, pMessage, nMessageSize);
 }
 // PC 0x00591960 GOG 0x005919D0 Xbox 0x0026CB10
 BOOL CSWSMessage::SendServerToPlayerModule_Loading(CSWSPlayer* pPlayer)
@@ -2326,12 +2326,12 @@ BOOL CSWSMessage::SendServerToPlayerSaveLoad_Status(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_SAVE_LOAD, 1, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_SAVE_LOAD, MESSAGE_SAVE_LOAD_STATUS, pMessage, nMessageSize);
 }
 // PC 0x00591A40 GOG 0x00591AB0
 BOOL CSWSMessage::SendServerToPlayerModule_StartStartNewModule()
 {
-    return SendServerToPlayerMessage(CNetLayer::PLAYERID_ALL_PLAYERS, MESSAGE_MODULE, 11, NULL, 0);
+    return SendServerToPlayerMessage(CNetLayer::PLAYERID_ALL_PLAYERS, MESSAGE_MODULE, MODULE_START_NEW, NULL, 0);
 }
 // PC 0x00591AA0 GOG 0x00591B10 Xbox 0x0026CC10
 BOOL CSWSMessage::SendServerToPlayerModule_EndStartNewModule(BOOL bSuccess)
@@ -2347,13 +2347,13 @@ BOOL CSWSMessage::SendServerToPlayerModule_EndStartNewModule(BOOL bSuccess)
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(CNetLayer::PLAYERID_ALL_PLAYERS, MESSAGE_MODULE, 12,
+    return SendServerToPlayerMessage(CNetLayer::PLAYERID_ALL_PLAYERS, MESSAGE_MODULE, MODULE_END_NEW,
                                      pMessage, nMessageSize);
 }
 // PC 0x00591B00 GOG 0x00591B70 Xbox 0x0026CC70
 BOOL CSWSMessage::SendServerToPlayerModule_DumpPlayer(CSWSPlayer* pPlayer)
 {
-    return SendServerToPlayerMessage(pPlayer->m_nPlayerId, MESSAGE_MODULE, 8, NULL, 0);
+    return SendServerToPlayerMessage(pPlayer->m_nPlayerId, MESSAGE_MODULE, MODULE_UNLOAD, NULL, 0);
 }
 // PC 0x00591B70 GOG 0x00591BE0 Xbox 0x0026CD00
 BOOL CSWSMessage::SendServerToPlayerArea_ClientArea(
@@ -2454,7 +2454,7 @@ BOOL CSWSMessage::SendServerToPlayerArea_ClientArea(
         if (GetWriteMessage(&pMessage, &nMessageSize) != 0)
         {
             nPlayerId = pPlayer->m_nPlayerId;
-            return SendServerToPlayerMessage(nPlayerId, MESSAGE_AREA, 1,
+            return SendServerToPlayerMessage(nPlayerId, MESSAGE_AREA, AREA_MESSAGE_TRANSITION,
                                               pMessage, nMessageSize);
         }
     }
@@ -2479,7 +2479,7 @@ BOOL CSWSMessage::SendServerToPlayerArea_VisualEffect(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AREA, 2, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AREA, AREA_MESSAGE_VISUAL_EFFECT, pMessage, nMessageSize);
 }
 // PC 0x00592030 GOG 0x005920A0 Xbox 0x0026D150
 BOOL CSWSMessage::SendServerToPlayerArea_Weather(CSWSPlayer* pPlayer,
@@ -2500,7 +2500,7 @@ BOOL CSWSMessage::SendServerToPlayerArea_Weather(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AREA, 4, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AREA, AREA_MESSAGE_WEATHER, pMessage, nMessageSize);
 }
 // PC 0x005920B0 GOG 0x00592120 Xbox 0x0026D1D0
 BOOL CSWSMessage::SendServerToPlayerSetCustomToken(unsigned long nPlayerId,
@@ -2519,7 +2519,7 @@ BOOL CSWSMessage::SendServerToPlayerSetCustomToken(unsigned long nPlayerId,
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CUSTOM_TOKEN, 1, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CUSTOM_TOKEN, CUSTOM_TOKEN_SINGLE, pMessage, nMessageSize);
 }
 // PC 0x00592140 GOG 0x005921B0 Xbox 0x0026D260
 BOOL CSWSMessage::SendServerToPlayerSetCustomTokenList(unsigned long nPlayerId)
@@ -2611,7 +2611,7 @@ BOOL CSWSMessage::SendServerToPlayerAIActionPlaySound(unsigned long nPlayerId,
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHAT, 7, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHAT, CHAT_SOUND, pMessage, nMessageSize);
 }
 // PC 0x00592390 GOG 0x00592400 Xbox 0x0026D4B0
 BOOL CSWSMessage::SendServerToPlayerSoundObject_Play(CSWSPlayer* pPlayer,
@@ -2628,7 +2628,7 @@ BOOL CSWSMessage::SendServerToPlayerSoundObject_Play(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_SOUND, 2, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_SOUND, MESSAGE_SOUND_OBJECT_PLAY, pMessage, nMessageSize);
 }
 // PC 0x005923F0 GOG 0x00592460 Xbox 0x0026D510
 BOOL CSWSMessage::SendServerToPlayerSoundObject_Stop(CSWSPlayer* pPlayer,
@@ -2645,7 +2645,7 @@ BOOL CSWSMessage::SendServerToPlayerSoundObject_Stop(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_SOUND, 3, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_SOUND, MESSAGE_SOUND_OBJECT_STOP, pMessage, nMessageSize);
 }
 // PC 0x00592450 GOG 0x005924C0 Xbox 0x0026D570
 BOOL CSWSMessage::SendServerToPlayerSoundObject_ChangePosition(
@@ -2665,7 +2665,7 @@ BOOL CSWSMessage::SendServerToPlayerSoundObject_ChangePosition(
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_SOUND, 5, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_SOUND, MESSAGE_SOUND_OBJECT_CHANGE_POSITION, pMessage, nMessageSize);
 }
 // PC 0x005924F0 GOG 0x00592560 Xbox 0x0026D610
 BOOL CSWSMessage::SendServerToPlayerChat_StrRef(unsigned long nPlayerId,
@@ -2714,7 +2714,7 @@ BOOL CSWSMessage::SendServerToPlayerChat_Party(unsigned long nPlayerId,
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHAT, 6, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHAT, CHAT_PARTY, pMessage, nMessageSize);
 }
 // PC 0x00592670 GOG 0x005926E0 Xbox 0x0026D790
 BOOL CSWSMessage::SendServerToPlayerChat_Talk(unsigned long nPlayerId,
@@ -2732,7 +2732,7 @@ BOOL CSWSMessage::SendServerToPlayerChat_Talk(unsigned long nPlayerId,
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHAT, 1, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHAT, CHAT_TALK, pMessage, nMessageSize);
 }
 // PC 0x005926F0 GOG 0x00592760 Xbox 0x0026D810
 BOOL CSWSMessage::SendServerToPlayerQuickChat(unsigned long nPlayerId,
@@ -2796,7 +2796,7 @@ BOOL CSWSMessage::SendServerToPlayerChat_ServerTell(unsigned long nPlayerId,
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHAT, 5, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHAT, CHAT_SERVER_TELL, pMessage, nMessageSize);
 }
 // PC 0x005928F0 GOG 0x00592960 Xbox 0x0026DA10
 BOOL CSWSMessage::SendServerToPlayerChat_Shout(unsigned long nPlayerId,
@@ -2856,7 +2856,7 @@ BOOL CSWSMessage::SendServerToPlayerChat_Whisper(unsigned long nPlayerId,
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHAT, 3, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHAT, CHAT_WHISPER, pMessage, nMessageSize);
 }
 // PC 0x00592B40 GOG 0x00592BB0 Xbox 0x0026DC30
 BOOL CSWSMessage::TestObjectVisible(CSWSObject* pObject,
@@ -3862,7 +3862,7 @@ int CSWSMessage::SendServerToPlayerSafeProjectileProjectile(
     {
         nPlayerId = pPlayer->m_nPlayerId;
         nResult =
-            SendServerToPlayerMessage(nPlayerId, MESSAGE_SAFE_PROJECTILE, 2, pMessage, nMessageSize);
+            SendServerToPlayerMessage(nPlayerId, MESSAGE_SAFE_PROJECTILE, MESSAGE_SAFE_PROJECTILE_PROJECTILE, pMessage, nMessageSize);
     }
     return nResult;
 }
@@ -3913,7 +3913,7 @@ int CSWSMessage::SendServerToPlayerSafeProjectileSpell(
         return nResult;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_SAFE_PROJECTILE, 1, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_SAFE_PROJECTILE, MESSAGE_SAFE_PROJECTILE_SPELL, pMessage, nMessageSize);
 }
 // PC 0x00593740 GOG 0x005937B0 Xbox 0x0026E850
 void CSWSMessage::TestPartyObjectUpdateDifferences(CSWSPlayer* pPlayer,
@@ -4201,7 +4201,7 @@ BOOL CSWSMessage::SendServerToPlayerExamineGui_PlaceableData(
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_EXAMINE_GUI, 4, pMessage,
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_EXAMINE_GUI, MESSAGE_EXAMINE_GUI_PLACEABLE_DATA, pMessage,
                                      nMessageSize);
 }
 // PC 0x00594050 GOG 0x005940C0 Xbox 0x0026F0F0
@@ -4294,7 +4294,7 @@ int CSWSMessage::SendServerToPlayerExamineGui_MineData(
     }
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)
         return 0;
-    return SendServerToPlayerMessage(nPlayerId, 0x1B, 5, pMessage,
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_EXAMINE_GUI, MESSAGE_EXAMINE_GUI_MINE_DATA, pMessage,
                                      nMessageSize);
 }
 // PC 0x00594260 GOG 0x005942D0 Xbox 0x0026F300
@@ -4347,7 +4347,7 @@ BOOL CSWSMessage::SendServerToPlayerGameObjUpdate_ObjControl(
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_GAME_OBJECT_UPDATE, 2, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_GAME_OBJECT_UPDATE, CSWCMessage::GAME_OBJECT_UPDATE_CONTROL_OBJECT, pMessage, nMessageSize);
 }
 
 // Dead code: not in the PC executable
@@ -4405,7 +4405,7 @@ BOOL CSWSMessage::SendServerToPlayerDialogEntry(unsigned long nPlayerId, unsigne
     {
         return FALSE;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_DIALOG, 1, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_DIALOG, MESSAGE_DIALOG_ENTRY, pMessage, nMessageSize);
 }
 
 // Dead code: not in the PC executable
@@ -4471,7 +4471,7 @@ BOOL CSWSMessage::SendServerToPlayerDialogReplies(unsigned long oidPlayer, unsig
     {
         return FALSE;
     }
-    return SendServerToPlayerMessage(oidPlayer, MESSAGE_DIALOG, 2, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(oidPlayer, MESSAGE_DIALOG, MESSAGE_DIALOG_REPLIES, pMessage, nMessageSize);
 }
 
 // Dead code: not in the PC executable
@@ -4494,7 +4494,7 @@ BOOL CSWSMessage::SendServerToPlayerDialogReplyChosen(unsigned long oidSpeaker, 
     {
         return FALSE;
     }
-    return SendServerToPlayerMessage(oidSpeaker, MESSAGE_DIALOG, 4, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(oidSpeaker, MESSAGE_DIALOG, MESSAGE_DIALOG_REPLY_CHOSEN, pMessage, nMessageSize);
 }
 
 // Dead code: not in the PC executable
@@ -4519,7 +4519,7 @@ int CSWSMessage::SendServerToPlayerDialogModels(unsigned long oidPlayer, unsigne
     {
         return 0;
     }
-    return SendServerToPlayerMessage(oidPlayer, MESSAGE_DIALOG, 6, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(oidPlayer, MESSAGE_DIALOG, MESSAGE_DIALOG_MODELS, pMessage, nMessageSize);
 }
 // PC 0x00594380 GOG 0x005943F0 Xbox 0x0026F420
 void CSWSMessage::WriteGameObjUpdate_CharacterSheet(CSWSPlayer* pPlayer,
@@ -4685,7 +4685,7 @@ void CSWSMessage::WriteGameObjUpdate_CharacterSheet(CSWSPlayer* pPlayer,
 // Dead code: not in the PC executable
 BOOL CSWSMessage::SendServerToPlayerDialogClose(unsigned long nPlayerId)
 {
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_DIALOG, 5, NULL, 0);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_DIALOG, MESSAGE_DIALOG_CLOSE, NULL, 0);
 }
 // PC 0x00594A00 GOG 0x00594A70 Xbox 0x0026FAA0
 BOOL CSWSMessage::SendServerToPlayerInventory_Drop(unsigned long nPlayerId,
@@ -4702,7 +4702,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_Drop(unsigned long nPlayerId,
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, 3, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, INVENTORY_DROP, pMessage, nMessageSize);
 }
 // PC 0x00594A60 GOG 0x00594AD0 Xbox 0x0026FB00
 BOOL CSWSMessage::SendServerToPlayerInventory_DropCancel(unsigned long nPlayerId,
@@ -4719,7 +4719,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_DropCancel(unsigned long nPlayerId
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, 4, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, INVENTORY_DROP_CANCEL, pMessage, nMessageSize);
 }
 
 // Dead code: not in the PC executable
@@ -4760,7 +4760,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_EquipCancel(
     {
         return nResult;
     }
-    SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, 2, pMessage, nMessageSize);
+    SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, INVENTORY_EQUIP_CANCEL, pMessage, nMessageSize);
     g_pAppManager->m_pServerExoApp->GetClientObjectByPlayerId(nPlayerId, 0);
     return TRUE;
 }
@@ -4797,7 +4797,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_Pickup(unsigned long nPlayerId,
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, 5, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, INVENTORY_PICKUP, pMessage, nMessageSize);
 }
 // PC 0x00594BA0 GOG 0x00594C10 Xbox 0x0026FC40
 BOOL CSWSMessage::SendServerToPlayerInventory_PickupCancel(
@@ -4814,7 +4814,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_PickupCancel(
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, 6, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, INVENTORY_PICKUP_CANCEL, pMessage, nMessageSize);
 }
 // PC 0x00594C00 GOG 0x00594C70 Xbox 0x0026FCA0
 BOOL CSWSMessage::SendServerToPlayerInventory_Unequip(unsigned long nPlayerId,
@@ -4834,7 +4834,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_Unequip(unsigned long nPlayerId,
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, 7, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, INVENTORY_UNEQUIP, pMessage, nMessageSize);
 }
 // PC 0x00594C80 GOG 0x00594CF0 Xbox 0x0026FD20
 BOOL CSWSMessage::SendServerToPlayerInventory_UnequipCancel(
@@ -4851,12 +4851,12 @@ BOOL CSWSMessage::SendServerToPlayerInventory_UnequipCancel(
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, 8, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, INVENTORY_UNEQUIP_CANCEL, pMessage, nMessageSize);
 }
 // PC 0x00594CE0 GOG 0x00594D50 Xbox 0x0026FD80
 BOOL CSWSMessage::SendServerToPlayerLogin_Confirm(unsigned long nPlayerId)
 {
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, 5, NULL, 0);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, CSWCMessage::LOGIN_ACCEPTED, NULL, 0);
 }
 
 // Dead code: not in the PC executable
@@ -5073,7 +5073,7 @@ BOOL CSWSMessage::SendServerToAllPlayersCreatureUpdate_StripEquippedItems(
             WriteOBJECTIDServer(oidCreature);
             if (GetWriteMessage(&pMessage, &nMessageSize) != 0)
             {
-                SendServerToPlayerMessage(pPlayer->m_nPlayerId, MESSAGE_GAME_OBJECT_UPDATE, 6,
+                SendServerToPlayerMessage(pPlayer->m_nPlayerId, MESSAGE_GAME_OBJECT_UPDATE, CSWCMessage::GAME_OBJECT_UPDATE_STRIP_EQUIPPED_ITEMS,
                                           pMessage, nMessageSize);
             }
         }
@@ -5212,7 +5212,7 @@ BOOL CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)  // PC 
         pModule->PackModuleIntoMessage(nPlayerId);
         if (GetWriteMessage(&pMessage, &nMessageSize) != 0)
         {
-            return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, 1, pMessage,
+            return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, MODULE_LOAD, pMessage,
                                              nMessageSize);
         }
     }
@@ -5339,7 +5339,7 @@ BOOL CSWSMessage::SendServerToPlayerPlayerList_Delete(unsigned long nPlayerId,
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_PLAYER_LIST, 3, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_PLAYER_LIST, PLAYER_LIST_DELETE, pMessage, nMessageSize);
 }
 // PC 0x0058CDD0 GOG 0x0058CE50 Xbox 0x002681E0
 BOOL CSWSMessage::SendServerToPlayerServerStatus_Status(unsigned long nPlayerId)
@@ -6021,7 +6021,7 @@ BOOL CSWSMessage::SendServerToPlayerCheatNasty(unsigned long nPlayerId,
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHEAT, 11, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHEAT, CSWCMessage::CHEAT_DO_NASTY, pMessage, nMessageSize);
 }
 
 // Dead code: not in the PC executable
@@ -6040,7 +6040,7 @@ BOOL CSWSMessage::SendServerToPlayerCheatPonyRide(unsigned long nPlayerId,
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHEAT, 12, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHEAT, CSWCMessage::CHEAT_PONY_RIDE, pMessage, nMessageSize);
 }
 
 // Dead code: not in the PC executable
@@ -6059,7 +6059,7 @@ BOOL CSWSMessage::SendServerToPlayerCheatRainOfCows(unsigned long nPlayerId,
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHEAT, 13, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_CHEAT, MESSAGE_CHEAT_RAIN_OF_COWS, pMessage, nMessageSize);
 }
 // PC 0x0058E970 GOG 0x0058E9F0 Xbox 0x00269C40
 BOOL CSWSMessage::SendServerToPlayerCheatDebugMode(BOOL bDebugMode)
@@ -6075,7 +6075,7 @@ BOOL CSWSMessage::SendServerToPlayerCheatDebugMode(BOOL bDebugMode)
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(CNetLayer::PLAYERID_ALL_PLAYERS, MESSAGE_CHEAT, 21,
+    return SendServerToPlayerMessage(CNetLayer::PLAYERID_ALL_PLAYERS, MESSAGE_CHEAT, CSWCMessage::CHEAT_DEBUG_MODE,
                                      pMessage, nMessageSize);
 }
 // PC 0x0058E9D0 GOG 0x0058EA50 Xbox 0x00269CA0
@@ -6161,7 +6161,7 @@ BOOL CSWSMessage::SendServerToPlayerCombatRoundStarted(CSWSPlayer* pPlayer)
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_COMBAT_ROUND, 1, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_COMBAT_ROUND, MESSAGE_COMBAT_ROUND_STARTED, pMessage, nMessageSize);
 }
 // PC 0x0058EBA0 GOG 0x0058EC20 Xbox 0x00269E80
 BOOL CSWSMessage::SendServerToPlayerUpdateActiveItemProperties(
@@ -6194,7 +6194,7 @@ BOOL CSWSMessage::SendServerToPlayerUpdateActiveItemProperties(
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_ITEM_PROPERTY, 1, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_ITEM_PROPERTY, MESSAGE_ITEM_PROPERTY_UPDATE_USES, pMessage, nMessageSize);
 }
 // PC 0x0058EC50 GOG 0x0058ECD0 Xbox 0x00269F30
 BOOL CSWSMessage::SendServerToPlayerVoiceChat_Play(CSWSPlayer* pPlayer,
@@ -6214,7 +6214,7 @@ BOOL CSWSMessage::SendServerToPlayerVoiceChat_Play(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_VOICE_CHAT, 1, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_VOICE_CHAT, MESSAGE_VOICE_CHAT_PLAY, pMessage, nMessageSize);
 }
 // PC 0x0058ECD0 GOG 0x0058ED50 Xbox 0x00269FB0
 int CSWSMessage::SendServerToPlayerGuiContainerObject_Open(
@@ -6233,7 +6233,7 @@ int CSWSMessage::SendServerToPlayerGuiContainerObject_Open(
         return 0;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_GUI_CONTAINER, 1, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_GUI_CONTAINER, MESSAGE_GUI_CONTAINER_OPEN, pMessage, nMessageSize);
 }
 
 // Dead code: not in the PC executable
@@ -6251,7 +6251,7 @@ BOOL CSWSMessage::SendPlayerToServerGuiInventory_Status(CSWSPlayer* pPlayer, int
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_GUI_INVENTORY, 1, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_GUI_INVENTORY, MESSAGE_GUI_INVENTORY_STATUS, pMessage, nMessageSize);
 }
 // PC 0x0058ED50 GOG 0x0058EDD0 Xbox 0x0026A030
 BOOL CSWSMessage::SendServerPlayerItemUpdate_DestroyItem(CSWSPlayer* pPlayer,
@@ -6268,7 +6268,7 @@ BOOL CSWSMessage::SendServerPlayerItemUpdate_DestroyItem(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_GAME_OBJECT_UPDATE, 7, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_GAME_OBJECT_UPDATE, CSWCMessage::GAME_OBJECT_UPDATE_DESTROY_ITEM, pMessage, nMessageSize);
 }
 // PC 0x0058EDB0 GOG 0x0058EE30 Xbox 0x0026A090
 BOOL CSWSMessage::SendServerToPlayerJournalAddQuest(
@@ -6300,7 +6300,7 @@ BOOL CSWSMessage::SendServerToPlayerJournalAddQuest(
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 6, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, MESSAGE_JOURNAL_ADD_QUEST, pMessage, nMessageSize);
 }
 // PC 0x0058EED0 GOG 0x0058EF50 Xbox 0x0026A1B0
 BOOL CSWSMessage::SendServerToPlayerJournalRemoveQuest(
@@ -6318,7 +6318,7 @@ BOOL CSWSMessage::SendServerToPlayerJournalRemoveQuest(
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 7, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, MESSAGE_JOURNAL_REMOVE_QUEST, pMessage, nMessageSize);
 }
 
 // Dead code: not in the PC executable
@@ -6338,7 +6338,7 @@ BOOL CSWSMessage::SendServerToPlayerJournalSetQuestPicture(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 8, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, MESSAGE_JOURNAL_SET_QUEST_PICTURE, pMessage, nMessageSize);
 }
 // PC 0x0058EF50 GOG 0x0058EFD0 Xbox 0x0026A230
 BOOL CSWSMessage::SendServerToPlayerJournalAddWorld(
@@ -6361,7 +6361,7 @@ BOOL CSWSMessage::SendServerToPlayerJournalAddWorld(
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 1, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, MESSAGE_JOURNAL_ADD_WORLD, pMessage, nMessageSize);
 }
 // PC 0x0058F020 GOG 0x0058F0A0 Xbox 0x0026A300
 BOOL CSWSMessage::SendServerToPlayerJournalAddWorldStrref(
@@ -6382,7 +6382,7 @@ BOOL CSWSMessage::SendServerToPlayerJournalAddWorldStrref(
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 2, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, MESSAGE_JOURNAL_ADD_WORLD_STRREF, pMessage, nMessageSize);
 }
 // PC 0x0058F0C0 GOG 0x0058F140 Xbox 0x0026A3A0
 BOOL CSWSMessage::SendServerToPlayerJournalDeleteWorld(CSWSPlayer* pPlayer,
@@ -6399,7 +6399,7 @@ BOOL CSWSMessage::SendServerToPlayerJournalDeleteWorld(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 3, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, MESSAGE_JOURNAL_DELETE_WORLD, pMessage, nMessageSize);
 }
 // PC 0x0058F130 GOG 0x0058F1B0 Xbox 0x0026A410
 BOOL CSWSMessage::SendServerToPlayerJournalDeleteWorldStrref(
@@ -6416,7 +6416,7 @@ BOOL CSWSMessage::SendServerToPlayerJournalDeleteWorldStrref(
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 4, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, MESSAGE_JOURNAL_DELETE_WORLD_STRREF, pMessage, nMessageSize);
 }
 // PC 0x0058F1A0 GOG 0x0058F220 Xbox 0x0026A480
 BOOL CSWSMessage::SendServerToPlayerJournalDeleteWorldAll(CSWSPlayer* pPlayer)
@@ -6432,7 +6432,7 @@ BOOL CSWSMessage::SendServerToPlayerJournalDeleteWorldAll(CSWSPlayer* pPlayer)
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 5, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, MESSAGE_JOURNAL_DELETE_WORLD_ALL, pMessage, nMessageSize);
 }
 // PC 0x0058F210 GOG 0x0058F290 Xbox 0x0026A4F0
 BOOL CSWSMessage::SendServerToPlayerJournalFullUpdateNotNeeded(
@@ -6459,7 +6459,7 @@ BOOL CSWSMessage::SendServerToPlayerJournalFullUpdateNotNeeded(
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 9, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, MESSAGE_JOURNAL_FULL_UPDATE, pMessage, nMessageSize);
 }
 // PC 0x0058F2A0 GOG 0x0058F320 Xbox 0x0026A580
 BOOL CSWSMessage::SendServerToPlayerJournalUpdated(CSWSPlayer* pPlayer,
@@ -6480,7 +6480,7 @@ BOOL CSWSMessage::SendServerToPlayerJournalUpdated(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 12, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, MESSAGE_JOURNAL_UPDATED, pMessage, nMessageSize);
 }
 // PC 0x0058F320 GOG 0x0058F3A0 Xbox 0x0026A600
 BOOL CSWSMessage::SendServerToPlayerLevelUp_Confirmation(unsigned long nPlayerId,
@@ -6533,7 +6533,7 @@ BOOL CSWSMessage::SendServerToPlayerModuleUpdate_Time(
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, 3, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, MODULE_UPDATE_TIME, pMessage, nMessageSize);
 }
 // PC 0x0058F490 GOG 0x0058F510 Xbox 0x0026A790
 BOOL CSWSMessage::SendServerToPlayerMapPinEnabled(CSWSPlayer* pPlayer,
@@ -6552,7 +6552,7 @@ BOOL CSWSMessage::SendServerToPlayerMapPinEnabled(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_MAP_PIN, 1, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_MAP_PIN, MESSAGE_MAP_PIN_ENABLED, pMessage, nMessageSize);
 }
 // PC 0x0058F500 GOG 0x0058F580 Xbox 0x0026A800
 BOOL CSWSMessage::SendServerToPlayerMapPinAdded(CSWSPlayer* pPlayer,
@@ -6575,7 +6575,7 @@ BOOL CSWSMessage::SendServerToPlayerMapPinAdded(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_MAP_PIN, 4, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_MAP_PIN, MESSAGE_MAP_PIN_REFERENCE_NUMBER, pMessage, nMessageSize);
 }
 // PC 0x0058F5C0 GOG 0x0058F640 Xbox 0x0026A8C0
 BOOL CSWSMessage::SendServerToPlayerDebugInfo_Item(CSWSPlayer* pPlayer,
@@ -6610,7 +6610,7 @@ BOOL CSWSMessage::SendServerToPlayerDebugInfo_Item(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_DEBUG_INFO, 2, pMessage,
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_DEBUG_INFO, MESSAGE_DEBUG_INFO_ITEM, pMessage,
                                      nMessageSize);
 }
 
@@ -6690,7 +6690,7 @@ BOOL CSWSMessage::SendServerToPlayerDebugInfo_Area(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_DEBUG_INFO, 4, pMessage,
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_DEBUG_INFO, MESSAGE_DEBUG_INFO_AREA, pMessage,
                                      nMessageSize);
 }
 // PC 0x0058F890 GOG 0x0058F910 Xbox 0x0026AB90
@@ -6797,7 +6797,7 @@ BOOL CSWSMessage::SendServerToPlayerAmbientMusicPlay(unsigned long nPlayerId,
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 1, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, MESSAGE_AMBIENT_MUSIC_PLAY, pMessage, nMessageSize);
 }
 // PC 0x0058FBA0 GOG 0x0058FC20 Xbox 0x0026AE60
 BOOL CSWSMessage::SendServerToPlayerAmbientMusicSetDelay(unsigned long nPlayerId,
@@ -6813,7 +6813,7 @@ BOOL CSWSMessage::SendServerToPlayerAmbientMusicSetDelay(unsigned long nPlayerId
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 2, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, MESSAGE_AMBIENT_MUSIC_SET_DELAY, pMessage, nMessageSize);
 }
 // PC 0x0058FC00 GOG 0x0058FC80 Xbox 0x0026AEC0
 BOOL CSWSMessage::SendServerToPlayerAmbientMusicChangeTrack(
@@ -6831,7 +6831,7 @@ BOOL CSWSMessage::SendServerToPlayerAmbientMusicChangeTrack(
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 3, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, MESSAGE_AMBIENT_MUSIC_CHANGE_TRACK, pMessage, nMessageSize);
 }
 // PC 0x0058FC80 GOG 0x0058FD00 Xbox 0x0026AF40
 BOOL CSWSMessage::SendServerToPlayerAmbientBattleMusicPlay(
@@ -6848,7 +6848,7 @@ BOOL CSWSMessage::SendServerToPlayerAmbientBattleMusicPlay(
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 4, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, MESSAGE_AMBIENT_BATTLE_MUSIC_PLAY, pMessage, nMessageSize);
 }
 // PC 0x0058FCE0 GOG 0x0058FD60 Xbox 0x0026AFA0
 BOOL CSWSMessage::SendServerToPlayerAmbientBattleMusicChange(
@@ -6864,7 +6864,7 @@ BOOL CSWSMessage::SendServerToPlayerAmbientBattleMusicChange(
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 5, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, MESSAGE_AMBIENT_BATTLE_MUSIC_CHANGE, pMessage, nMessageSize);
 }
 // PC 0x0058FD40 GOG 0x0058FDC0 Xbox 0x0026B000
 BOOL CSWSMessage::SendServerToPlayerAmbientSoundLoopPlay(unsigned long nPlayerId,
@@ -6880,7 +6880,7 @@ BOOL CSWSMessage::SendServerToPlayerAmbientSoundLoopPlay(unsigned long nPlayerId
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 6, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, MESSAGE_AMBIENT_SOUND_LOOP_PLAY, pMessage, nMessageSize);
 }
 // PC 0x0058FDA0 GOG 0x0058FE20 Xbox 0x0026B060
 BOOL CSWSMessage::SendServerToPlayerAmbientSoundLoopChange(
@@ -6897,7 +6897,7 @@ BOOL CSWSMessage::SendServerToPlayerAmbientSoundLoopChange(
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 7, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, MESSAGE_AMBIENT_SOUND_LOOP_CHANGE, pMessage, nMessageSize);
 }
 // PC 0x0058FE10 GOG 0x0058FE90 Xbox 0x0026B0D0
 BOOL CSWSMessage::SendServerToPlayerAmbientSoundVolumeChange(
@@ -6914,7 +6914,7 @@ BOOL CSWSMessage::SendServerToPlayerAmbientSoundVolumeChange(
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, 8, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_AMBIENT, MESSAGE_AMBIENT_SOUND_VOLUME, pMessage, nMessageSize);
 }
 // PC 0x0058FE80 GOG 0x0058FF00 Xbox 0x0026B140
 BOOL CSWSMessage::SendServerToPlayerCharacterDownloadReply(CSWSPlayer* pPlayer)
@@ -7010,7 +7010,7 @@ BOOL CSWSMessage::SendServerToPlayerShutDownServer(unsigned long nPlayerId,
 // PC 0x00590120 GOG 0x005901A0 Xbox 0x0026B3A0
 BOOL CSWSMessage::SendServerToPlayerDestroyDeathGUI(unsigned long nPlayerId)
 {
-    SendServerToPlayerMessage(nPlayerId, MESSAGE_POP_UP_GUI, 2, NULL, 0);
+    SendServerToPlayerMessage(nPlayerId, MESSAGE_POP_UP_GUI, MESSAGE_POP_UP_GUI_DESTROY_DEATH_GUI, NULL, 0);
     return TRUE;
 }
 // PC 0x00590180 GOG 0x00590200 Xbox 0x0026B420
@@ -7035,7 +7035,7 @@ BOOL CSWSMessage::SendServerToPlayerGuiTimingEvent(CSWSPlayer* pPlayer,
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_GUI_TIMING_EVENT, 1, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_GUI_TIMING_EVENT, MESSAGE_GUI_TIMING_EVENT_INFO, pMessage, nMessageSize);
 }
 // PC 0x00590200 GOG 0x00590280 Xbox 0x0026B4A0
 BOOL CSWSMessage::SendServerToPlayerPlayModuleCharacterListResponse(
@@ -7109,7 +7109,7 @@ BOOL CSWSMessage::SendServerToPlayerGUICharacterSheet_NotPermitted(
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_GUI_CHARACTER_SHEET, 2, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_GUI_CHARACTER_SHEET, MESSAGE_GUI_CHARACTER_SHEET_NOT_PERMITTED, pMessage, nMessageSize);
 }
 // PC 0x00590480 GOG 0x00590500 Xbox 0x0026B6F0
 int CSWSMessage::SendServerToPlayerItemScriptAdd(unsigned long nPlayerId,
@@ -7128,7 +7128,7 @@ int CSWSMessage::SendServerToPlayerItemScriptAdd(unsigned long nPlayerId,
     {
         return 0;
     }
-    return SendServerToPlayerMessage(nPlayerId, 5, 8, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_GAME_OBJECT_UPDATE, CSWCMessage::GAME_OBJECT_UPDATE_ADD_ITEM_SCRIPT, pMessage, nMessageSize);
 }
 // PC 0x0059C0B0 GOG 0x0059C120 Xbox 0x00276D10
 void CSWSMessage::StoreValuesInLastUpdateObject(
@@ -8555,7 +8555,7 @@ BOOL CSWSMessage::SendServerToPlayerJournalFullUpdate(CSWSPlayer* pPlayer)
         pUpdates->SetSize(0);
     pPlayer->m_pJournalGUI->m_bUpdateRequired = FALSE;
     unsigned long nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, 9, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_JOURNAL, MESSAGE_JOURNAL_FULL_UPDATE, pMessage, nMessageSize);
 }
 // PC 0x0059D040 GOG 0x0059D0B0 Xbox 0x00277CD0
 void CSWSMessage::TestObjectUpdateDifferences(CSWSPlayer* pPlayer,
@@ -8831,7 +8831,7 @@ BOOL CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)  // Xbo
         {
             return FALSE;
         }
-        return SendServerToPlayerMessage(nPlayerId, 3, 1, pMessage,
+        return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, MODULE_LOAD, pMessage,
                                          nMessageSize);
     }
     return FALSE;

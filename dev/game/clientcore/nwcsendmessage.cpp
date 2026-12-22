@@ -152,7 +152,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_Party(const CExoString& sMessage)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHAT, 6, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHAT, CHAT_PARTY, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -167,7 +167,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_Shout(const CExoString& sMessage)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHAT, 2, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHAT, CHAT_SHOUT, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -182,7 +182,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_Talk(const CExoString& sMessage)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHAT, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHAT, CHAT_TALK, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -199,7 +199,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_Tell(unsigned long nPlayerId, const CEx
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHAT, 4, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHAT, CHAT_TELL, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -217,7 +217,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_TellName(const CExoString& sName,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHAT, 4, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHAT, CHAT_TELL, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -232,7 +232,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_Whisper(const CExoString& sMessage)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHAT, 3, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHAT, CHAT_WHISPER, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -251,7 +251,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_MoveToArea(const CExoString& sArea,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_MOVE_TO_AREA, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -266,12 +266,12 @@ BOOL CSWCMessage::SendPlayerToServerCheat_PlayerPathfindRule(unsigned char nRule
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 25, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_PLAYER_PATHFIND_RULE, pBuffer, nSize);
 }
 // PC 0x006CCB60 GOG 0x006CC860 Xbox 0x00051010
 BOOL CSWCMessage::SendPlayerToServerModule_ModuleLoaded()
 {
-    return SendPlayerToServerMessage(MESSAGE_MODULE, 2, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_MODULE, CSWSMessage::MODULE_LOADED, NULL, 0);
 }
 // PC 0x006CCBB0 GOG 0x006CC8B0
 #ifdef _XBOX
@@ -296,7 +296,7 @@ BOOL CSWCMessage::SendPlayerToServerModule_SaveGame(unsigned long nSlot,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_MODULE, 4, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_MODULE, CSWSMessage::MODULE_SAVE_GAME, pBuffer, nSize);
 }
 // PC 0x006CCC30 GOG 0x006CC930 Xbox 0x000510D0
 BOOL CSWCMessage::SendPlayerToServerModule_LoadGame(unsigned long nSlot,
@@ -314,18 +314,18 @@ BOOL CSWCMessage::SendPlayerToServerModule_LoadGame(unsigned long nSlot,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_MODULE, 5, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_MODULE, CSWSMessage::MODULE_LOAD_GAME, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerModule_RunModule()
 {
-    return SendPlayerToServerMessage(MESSAGE_MODULE, 7, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_MODULE, CSWSMessage::MODULE_RUN, NULL, 0);
 }
 // PC 0x006CCCB0 GOG 0x006CC9B0 Xbox 0x00051150
 BOOL CSWCMessage::SendPlayerToServerStatus_RequestStatus()
 {
-    return SendPlayerToServerMessage(MESSAGE_SERVER_STATUS, 0, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_SERVER_STATUS, MESSAGE_SERVER_STATUS_STATUS, NULL, 0);
 }
 
 // Dead code: not in the PC executable
@@ -345,7 +345,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearancePartVariation(unsigned long
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -363,7 +363,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceHeadVariation(unsigned long
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -381,7 +381,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceGender(unsigned long oidObj
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 // PC 0x006CCD00 GOG 0x006CCA00 Xbox 0x000511A0
 int CSWCMessage::SendPlayerToServerGuiContainer_Close(
@@ -397,7 +397,7 @@ int CSWCMessage::SendPlayerToServerGuiContainer_Close(
     {
         return 0;
     }
-    return SendPlayerToServerMessage(0x19, 2, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GUI_CONTAINER, MESSAGE_GUI_CONTAINER_CLOSE, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -413,7 +413,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_AssociateCommand(unsigned long oidObje
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 27, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_ASSOCIATE_COMMAND, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -434,7 +434,7 @@ BOOL CSWCMessage::SendPlayerToServerSpellMemorize(unsigned char nA, unsigned lon
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 16, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_MEMORIZE_SPELL, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -449,7 +449,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_LearnScroll(unsigned long oidObjec
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_INVENTORY, 13, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INVENTORY, MESSAGE_INVENTORY_LEARN_SCROLL, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -467,7 +467,7 @@ BOOL CSWCMessage::SendPlayerToServerSpellUnMemorize(unsigned char nA, unsigned c
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 17, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_UNMEMORIZE_SPELL, pBuffer, nSize);
 }
 // PC 0x006CCD70 GOG 0x006CCA70 Xbox 0x00051210
 BOOL CSWCMessage::SendPlayerToServerInput_CastSpell(
@@ -514,7 +514,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_CastSpell(
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 0x12, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_CAST_SPELL, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -556,7 +556,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_CastSpellLikeAbility(unsigned long oid
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 35, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_USE_TALENT, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -573,7 +573,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_CancelAction(unsigned short nGroupId,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 20, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_CANCEL_ACTION, pBuffer, nSize);
 }
 // PC 0x006CCED0 GOG 0x006CCBD0 Xbox 0x00051380
 BOOL CSWCMessage::SendPlayerToServerInput_TogglePauseRequest()
@@ -599,19 +599,19 @@ BOOL CSWCMessage::SendPlayerToServerInput_SetPauseRequest(int bPause)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 25, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_SET_PAUSE, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerInput_ExportRequest()
 {
-    return SendPlayerToServerMessage(6, 31, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_EXPORT_CHARACTER, NULL, 0);
 }
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerStore_Close()
 {
-    return SendPlayerToServerMessage(MESSAGE_STORE, 5, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_STORE, MESSAGE_STORE_CLOSE, NULL, 0);
 }
 
 // Dead code: not in the PC executable
@@ -627,7 +627,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_MergeItem(unsigned long oidObject, uns
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 22, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_MERGE_ITEM, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -643,7 +643,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_SplitItem(unsigned long oidItem, int n
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 23, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_SPLIT_ITEM, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -658,7 +658,7 @@ int CSWCMessage::SendPlayerToServerInput_CancelDisguise(unsigned long oidObject)
     {
         return 0;
     }
-    return SendPlayerToServerMessage(6, 30, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_CANCEL_DISGUISE, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -689,7 +689,7 @@ BOOL CSWCMessage::SendPlayerToServerGold_TransferGold(unsigned long oidTarget,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(8, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GOLD_MAJOR, MESSAGE_GOLD_GIVE, pBuffer, nSize);
 }
 // PC 0x006CCEF0 GOG 0x006CCBF0 Xbox 0x000513A0
 BOOL CSWCMessage::SendPlayerToServerJournalMessage_QuestScreenOpen()
@@ -741,7 +741,7 @@ BOOL CSWCMessage::SendPlayerToServerJournalMessage_RequestAdd(const CExoString& 
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_JOURNAL, 13, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_JOURNAL, CSWSMessage::JOURNAL_ADD_WORLD_ENTRY, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -757,7 +757,7 @@ BOOL CSWCMessage::SendPlayerToServerJournalMessage_RequestDelete(int nIndex, int
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_JOURNAL, 14, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_JOURNAL, CSWSMessage::JOURNAL_DELETE_WORLD_ENTRY, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -786,7 +786,7 @@ BOOL CSWCMessage::SendPlayerToServerGuiQuickbar_SetButton_Item(unsigned char nA,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_GUI_QUICKBAR, 2, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GUI_QUICKBAR, MESSAGE_GUI_QUICKBAR_SET_BUTTON, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -808,7 +808,7 @@ BOOL CSWCMessage::SendPlayerToServerGuiQuickbar_SetButton_Spell(unsigned char nA
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_GUI_QUICKBAR, 2, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GUI_QUICKBAR, MESSAGE_GUI_QUICKBAR_SET_BUTTON, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -828,13 +828,13 @@ BOOL CSWCMessage::SendPlayerToServerGuiQuickbar_SetButton_SpellLikeAbility(unsig
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_GUI_QUICKBAR, 2, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GUI_QUICKBAR, MESSAGE_GUI_QUICKBAR_SET_BUTTON, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerCheatLevelUp()
 {
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 18, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_LEVEL_UP, NULL, 0);
 }
 
 // Dead code: not in the PC executable
@@ -852,7 +852,7 @@ BOOL CSWCMessage::SendPlayerToServerMapPinAdded(const Vector& vPosition, const C
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_MAP_PIN, 2, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_MAP_PIN, MESSAGE_MAP_PIN_SET_MAP_PIN_AT, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -867,7 +867,7 @@ BOOL CSWCMessage::SendPlayerToServerMapPinRemoved(int nMapPin)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_MAP_PIN, 3, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_MAP_PIN, MESSAGE_MAP_PIN_DESTROY_MAP_PIN, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -887,7 +887,7 @@ BOOL CSWCMessage::SendPlayerToServerMapPinChanged(const Vector& vPosition, const
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_MAP_PIN, 5, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_MAP_PIN, MESSAGE_MAP_PIN_CHANGE_PIN, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -902,19 +902,19 @@ BOOL CSWCMessage::SendPlayerToServerInput_GetObjectDebugInfo(unsigned long oidOb
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 21, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_DEBUG_INFO, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerGuiPlayerDeath_Respawn()
 {
-    return SendPlayerToServerMessage(37, 1, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_DEATH_MAJOR, MESSAGE_DEATH_RESPAWN, NULL, 0);
 }
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerCharacterDownloadGimme()
 {
-    return SendPlayerToServerMessage(MESSAGE_CHARACTER_DOWNLOAD, 1, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_CHARACTER_DOWNLOAD, MESSAGE_CHARACTER_DOWNLOAD_REQUEST, NULL, 0);
 }
 
 // Dead code: not in the PC executable
@@ -935,13 +935,13 @@ BOOL CSWCMessage::SendPlayerToServerShutDownServer(int bSave)
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerPlayModuleCharacterList_Start()
 {
-    return SendPlayerToServerMessage(MESSAGE_PLAY_MODULE_CHARACTER_LIST, 1, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_PLAY_MODULE_CHARACTER_LIST, MESSAGE_PLAY_MODULE_CHARACTER_LIST_START, NULL, 0);
 }
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerPlayModuleCharacterList_Stop()
 {
-    return SendPlayerToServerMessage(MESSAGE_PLAY_MODULE_CHARACTER_LIST, 2, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_PLAY_MODULE_CHARACTER_LIST, MESSAGE_PLAY_MODULE_CHARACTER_LIST_STOP, NULL, 0);
 }
 // PC 0x006CCF40 GOG 0x006CCC40 Xbox 0x000513F0
 int CSWCMessage::SendPlayerToServerInput_GiveItem(unsigned long oidItem,
@@ -961,12 +961,12 @@ int CSWCMessage::SendPlayerToServerInput_GiveItem(unsigned long oidItem,
     {
         return 0;
     }
-    return SendPlayerToServerMessage(6, 0x24, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_GIVE_ITEM, pBuffer, nSize);
 }
 // PC 0x006CCFC0 GOG 0x006CCCC0 Xbox 0x00051470
 BOOL CSWCMessage::SendPlayerToServerArea_AreaLoaded()
 {
-    return SendPlayerToServerMessage(MESSAGE_AREA, 3, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_AREA, MESSAGE_AREA_LOADED, NULL, 0);
 }
 #ifndef _XBOX
 BOOL CSWCMessage::SendPlayerToServerCheat_Resurrect()  // PC 0x006CD010 GOG 0x006CCD10
@@ -974,13 +974,13 @@ BOOL CSWCMessage::SendPlayerToServerCheat_Resurrect()  // PC 0x006CD010 GOG 0x00
     CResRef cSound("HEAL_PLAYER");
 
     g_pExoSound->PlayOneShotSound(cSound, CExoSound::PRIORITY_GROUP_POWERED_ITEM, 0, 0, 0.0f, 0.0f);
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 2, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_RESURRECT, NULL, 0);
 }
 #endif
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerCheat_ShowServerMem()
 {
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 17, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_SHOW_SERVER_MEM, NULL, 0);
 }
 
 // Dead code: not in the PC executable
@@ -996,12 +996,12 @@ BOOL CSWCMessage::SendPlayerToServerCheat_Kill(unsigned long oidTarget, unsigned
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 7, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_KILL, pBuffer, nSize);
 }
 #if !defined(_XBOX) || defined(_DEBUG)
 BOOL CSWCMessage::SendPlayerToServerCheat_Invulnerability()  // PC 0x006CD0A0 GOG 0x006CCDA0
 {
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 4, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_INVULNERABILITY, NULL, 0);
 }
 #endif
 
@@ -1017,7 +1017,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_ToggleCombatDebugging(int bEnable)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 9, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_TOGGLE_COMBAT_DEBUGGING, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1032,7 +1032,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_ToggleMovementSpeedDebugging(int bEnab
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 22, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_TOGGLE_MOVEMENT_SPEED_DEBUGGING, pBuffer, nSize);
 }
 // PC 0x006CD0F0 GOG 0x006CCDF0 Xbox 0x000514C0
 BOOL CSWCMessage::SendPlayerToServerGuiInventory_Status(int nStatus)
@@ -1046,7 +1046,7 @@ BOOL CSWCMessage::SendPlayerToServerGuiInventory_Status(int nStatus)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_GUI_INVENTORY, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GUI_INVENTORY, MESSAGE_GUI_INVENTORY_STATUS, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1062,7 +1062,7 @@ BOOL CSWCMessage::SendPlayerToServerGuiCharacterSheet_Status(char nPanel, unsign
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_GUI_CHARACTER_SHEET, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GUI_CHARACTER_SHEET, MESSAGE_GUI_CHARACTER_SHEET_STATUS, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1077,7 +1077,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_AlwaysRun(int bAlwaysRun)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 26, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_ALWAYS_RUN, pBuffer, nSize);
 }
 // PC 0x006CD160 GOG 0x006CCE60 Xbox 0x00051530
 BOOL CSWCMessage::SendPlayerToServerInput_Attack(unsigned long oidTarget,
@@ -1093,7 +1093,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_Attack(unsigned long oidTarget,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 2, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_ATTACK, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1111,7 +1111,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseFeat(unsigned short nFeat, unsigned
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 6, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_USE_FEAT, pBuffer, nSize);
 }
 // PC 0x006CD1E0 GOG 0x006CCEE0 Xbox 0x000515B0
 BOOL CSWCMessage::SendPlayerToServerInput_UseSkill(unsigned char nSkill,
@@ -1133,7 +1133,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseSkill(unsigned char nSkill,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 7, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_USE_SKILL, pBuffer, nSize);
 }
 // PC 0x006CD2A0 GOG 0x006CCFA0 Xbox 0x00051670
 BOOL CSWCMessage::SendPlayerToServerInput_UseItem(unsigned long oidItem,
@@ -1182,7 +1182,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseItem(unsigned long oidItem,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 9, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_USE_ITEM, pBuffer, nSize);
 }
 // PC 0x006CD3E0 GOG 0x006CD0E0 Xbox 0x000517A0
 int CSWCMessage::SendPlayerToServerInput_SwitchWeapons(unsigned long oidCreature,
@@ -1198,7 +1198,7 @@ int CSWCMessage::SendPlayerToServerInput_SwitchWeapons(unsigned long oidCreature
     {
         return 0;
     }
-    return SendPlayerToServerMessage(6, 38, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_SWITCH_WEAPONS, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1214,7 +1214,7 @@ int CSWCMessage::SendPlayerToServerInput_Stance(char nStance, unsigned long oidO
     {
         return 0;
     }
-    return SendPlayerToServerMessage(6, 39, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_STANCE, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1233,7 +1233,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_ToggleMode(unsigned char nMode, unsign
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 10, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_TOGGLE_MODE, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1248,7 +1248,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_Examine(unsigned long oidObject)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 5, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_EXAMINE, pBuffer, nSize);
 }
 // PC 0x006CD450 GOG 0x006CD150 Xbox 0x00051810
 BOOL CSWCMessage::SendPlayerToServerInput_UseObject(unsigned long oidObject)
@@ -1262,7 +1262,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseObject(unsigned long oidObject)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 11, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_USE_OBJECT, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1281,21 +1281,21 @@ BOOL CSWCMessage::SendPlayerToServerParty_Action(unsigned long oidTarget,
     switch (nAction)
     {
     case 0:
-        return SendPlayerToServerMessage(MESSAGE_PARTY, 6, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, MESSAGE_PARTY_LEAVE, pBuffer, nSize);
     case 1:
-        return SendPlayerToServerMessage(MESSAGE_PARTY, 7, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, MESSAGE_PARTY_KICK, pBuffer, nSize);
     case 3:
-        return SendPlayerToServerMessage(MESSAGE_PARTY, 8, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, MESSAGE_PARTY_TRANSFER_LEADERSHIP, pBuffer, nSize);
     case 4:
-        return SendPlayerToServerMessage(MESSAGE_PARTY, 9, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, MESSAGE_PARTY_INVITE, pBuffer, nSize);
     case 5:
-        return SendPlayerToServerMessage(MESSAGE_PARTY, 10, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, MESSAGE_PARTY_IGNORE_INVITATION, pBuffer, nSize);
     case 6:
-        return SendPlayerToServerMessage(MESSAGE_PARTY, 11, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, MESSAGE_PARTY_ACCEPT_INVITATION, pBuffer, nSize);
     case 7:
-        return SendPlayerToServerMessage(MESSAGE_PARTY, 12, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, MESSAGE_PARTY_REJECT_INVITATION, pBuffer, nSize);
     case 8:
-        return SendPlayerToServerMessage(MESSAGE_PARTY, 2, NULL, 0);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, MESSAGE_PARTY_GET_LIST, NULL, 0);
     }
     return FALSE;
 }
@@ -1313,7 +1313,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_ChangeDoorState(unsigned long oidDoor,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 3, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_CHANGE_DOOR_STATE, pBuffer, nSize);
 }
 // PC 0x006CD520 GOG 0x006CD220 Xbox 0x000518E0
 BOOL CSWCMessage::SendPlayerToServerInput_UnlockObject(unsigned long oidObject,
@@ -1329,7 +1329,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UnlockObject(unsigned long oidObject,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 12, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_UNLOCK_OBJECT, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1344,7 +1344,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_LockObject(unsigned long oidObject)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 14, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_LOCK_OBJECT, pBuffer, nSize);
 }
 // PC 0x006CD590 GOG 0x006CD290 Xbox 0x00051950
 int CSWCMessage::SendPlayerToServerInput_DoorSaber(unsigned long oidDoor)
@@ -1358,7 +1358,7 @@ int CSWCMessage::SendPlayerToServerInput_DoorSaber(unsigned long oidDoor)
     {
         return 0;
     }
-    return SendPlayerToServerMessage(6, 37, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_DOOR_SABER, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1379,7 +1379,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_PlayAnimation(unsigned long oidObject,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 4, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_PLAY_ANIMATION, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1401,7 +1401,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_DriveControl(const Vector& vPosition,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 29, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_DRIVE_CONTROL, pBuffer, nSize);
 }
 // PC 0x006CD5F0 GOG 0x006CD2F0 Xbox 0x000519B0
 BOOL CSWCMessage::SendPlayerToServerInput_AbortDriveControl()
@@ -1424,7 +1424,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_AbortDriveControl()
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerInput_CancelGuiTimingEvent()
 {
-    return SendPlayerToServerMessage(6, 34, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_CANCEL_GUI_TIMING_EVENT, NULL, 0);
 }
 
 // Dead code: not in the PC executable
@@ -1451,7 +1451,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_WalkToWayPoint(unsigned long oidArea, 
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_WALK_TO_WAYPOINT, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1467,7 +1467,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_TurnOnSpot(const Vector& vPosition)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(6, 28, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_CHANGE_FACING, pBuffer, nSize);
 }
 // PC 0x006CD640 GOG 0x006CD340 Xbox 0x00051A00
 BOOL CSWCMessage::SendPlayerToServerInput_Dialog(unsigned long oidObject)
@@ -1485,7 +1485,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_Dialog(unsigned long oidObject)
         {
             return FALSE;
         }
-        return SendPlayerToServerMessage(6, 8, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_DIALOG, pBuffer, nSize);
     }
     return TRUE;
 }
@@ -1493,13 +1493,13 @@ BOOL CSWCMessage::SendPlayerToServerInput_Dialog(unsigned long oidObject)
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerInput_Rest()
 {
-    return SendPlayerToServerMessage(6, 13, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_REST, NULL, 0);
 }
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerInput_StopDragMode()
 {
-    return SendPlayerToServerMessage(6, 15, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_STOP_DRAG_MODE, NULL, 0);
 }
 
 // Dead code: not in the PC executable
@@ -1518,7 +1518,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Drop(unsigned long oidItem, float 
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_INVENTORY, 3, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INVENTORY, INVENTORY_DROP, pBuffer, nSize);
 }
 // PC 0x006CD6D0 GOG 0x006CD3D0 Xbox 0x00051A90
 BOOL CSWCMessage::SendPlayerToServerInventory_Equip(unsigned long oidItem,
@@ -1534,7 +1534,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Equip(unsigned long oidItem,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_INVENTORY, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INVENTORY, INVENTORY_EQUIP, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1559,7 +1559,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_EquipToggle(unsigned long oidObjec
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_INVENTORY, 11, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INVENTORY, MESSAGE_INVENTORY_EQUIP_PAIR, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1576,7 +1576,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Pickup(unsigned long oidObject,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_INVENTORY, 5, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INVENTORY, INVENTORY_PICKUP, pBuffer, nSize);
 }
 extern BOOL g_bDemoMode;
 
@@ -1599,9 +1599,9 @@ BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
     }
     if (bNewCharacter == FALSE)
     {
-        return SendPlayerToServerMessage(MESSAGE_LOGIN, 1, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_LOGIN, CSWSMessage::LOGIN_LOCAL_CHARACTER, pBuffer, nSize);
     }
-    return SendPlayerToServerMessage(MESSAGE_LOGIN, 0x13, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_LOGIN, CSWSMessage::LOGIN_LOCAL_CHARACTER_DATA, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1619,18 +1619,18 @@ BOOL CSWCMessage::SendPlayerToServerLogin_LoginServerCharacter(const CResRef& cR
     }
     if (nA != 0)
     {
-        return SendPlayerToServerMessage(MESSAGE_LOGIN, 14, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_LOGIN, CSWSMessage::LOGIN_MODULE_CHARACTER, pBuffer, nSize);
     }
     if (nB != 0)
     {
-        return SendPlayerToServerMessage(MESSAGE_LOGIN, 17, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_LOGIN, CSWSMessage::LOGIN_SERVER_PLAYER_CHARACTER, pBuffer, nSize);
     }
-    return SendPlayerToServerMessage(MESSAGE_LOGIN, 2, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_LOGIN, CSWSMessage::LOGIN_SERVER_CHARACTER, pBuffer, nSize);
 }
 // PC 0x006CD7D0 GOG 0x006CD4D0 Xbox 0x00051C00
 BOOL CSWCMessage::SendPlayerToServerLogin_LoginIFOCharacter()
 {
-    return SendPlayerToServerMessage(MESSAGE_LOGIN, 15, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_LOGIN, CSWSMessage::LOGIN_DEFAULT_MODULE_CHARACTER, NULL, 0);
 }
 
 // Dead code: not in the PC executable
@@ -1645,13 +1645,13 @@ BOOL CSWCMessage::SendPlayerToServerLogin_CharacterResponse(int bSuccess)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_LOGIN, 11, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_LOGIN, MESSAGE_LOGIN_FINISH, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServer_RequestServerCharacterList()
 {
-    return SendPlayerToServerMessage(MESSAGE_CHARACTER_LIST, 1, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_CHARACTER_LIST, MESSAGE_CHARLIST_REQUEST, NULL, 0);
 }
 
 // Dead code: not in the PC executable
@@ -1668,7 +1668,7 @@ BOOL CSWCMessage::SendPlayerToServer_RequestCharacterListUpdate(unsigned char nR
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHARACTER_LIST, 3, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHARACTER_LIST, MESSAGE_CHARLIST_UPDATE_CHAR, pBuffer, nSize);
 }
 // PC 0x006CD820 GOG 0x006CD520 Xbox 0x00051C50
 BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
@@ -1855,7 +1855,7 @@ BOOL CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_LEVEL_UP, 0, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_LEVEL_UP, MESSAGE_LEVEL_UP_CONFIRM, pBuffer, nSize);
 }
 
 #ifdef _XBOX
@@ -1872,7 +1872,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Unequip(unsigned long oidItem, uns
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_INVENTORY, 7, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INVENTORY, INVENTORY_UNEQUIP, pBuffer, nSize);
 }
 #endif
 
@@ -1888,7 +1888,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Use(unsigned long oidObject)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_INVENTORY, 12, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INVENTORY, MESSAGE_INVENTORY_ITEM_USE, pBuffer, nSize);
 }
 
 #ifdef _XBOX
@@ -1929,7 +1929,7 @@ XBOX_DICE_COMMAND(100)
 
 int CSWCMessage::SendPlayerToServerCheat_ComputeSafeLocation()
 {
-    return SendPlayerToServerMessage(15, 32, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_COMPUTE_SAFE_LOCATION, NULL, 0);
 }
 #endif
 
@@ -1953,7 +1953,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_PlayVisualEffect(unsigned long oidTarg
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 10, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_PLAY_VISUAL_EFFECT, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1968,7 +1968,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_PonyRide()
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 12, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, CHEAT_PONY_RIDE, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1983,7 +1983,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_RainOfCows()
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 13, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_RAIN_OF_COWS, pBuffer, nSize);
 }
 #if defined(_XBOX) && defined(_DEBUG)
 
@@ -1998,7 +1998,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_DebugMode(int bDebugMode)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 21, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, CHEAT_DEBUG_MODE, pBuffer, nSize);
 }
 
 char* dm_heal(char* szArgs)
@@ -2043,7 +2043,7 @@ ConsoleFunc ConFDebugMode("DebugMode", DebugMode);
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerCheat_ToggleFloatyEffects()
 {
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 15, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_TOGGLE_FLOATY_EFFECTS, NULL, 0);
 }
 
 // Dead code: not in the PC executable
@@ -2061,7 +2061,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_SummonNasty(unsigned long oidArea, uns
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 14, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_SUMMON_NASTY, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -2100,7 +2100,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_CastSpell(unsigned long nSpellId, cons
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 3, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_CAST_SPELL, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -2115,7 +2115,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_RunScript(const CExoString& sScript)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, 8, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_RUN_SCRIPT, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -2134,7 +2134,7 @@ BOOL CSWCMessage::SendPlayerToServerDialog_Reply(unsigned long oidObject, unsign
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_DIALOG, 3, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_DIALOG, MESSAGE_DIALOG_REPLY, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -2185,7 +2185,7 @@ ConsoleFunc ConFvisualeffect("visualeffect", visualeffect);
 BOOL CSWCMessage::SendPlayerToServerCheat_Resurrect()
 {
     g_pExoSound->PlayOneShotSound("HEAL_PLAYER", CExoSound::PRIORITY_GROUP_POWERED_ITEM, 0, 0, 0.0f, 0.0f);
-    return SendPlayerToServerMessage(15, 2, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_RESURRECT, NULL, 0);
 }
 
 BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(unsigned long oidCreature, unsigned short nRace)
@@ -2201,7 +2201,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(unsigned long oidCreat
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 
 BOOL CSWCMessage::SendPlayerToServerItem_Add(unsigned long oidArea, const Vector& vPosition,
@@ -2225,7 +2225,7 @@ BOOL CSWCMessage::SendPlayerToServerItem_Add(unsigned long oidArea, const Vector
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 
 int CSWCMessage::SendPlayerToServerParty_Add(unsigned long oidArea, const Vector& vPosition,
@@ -2245,7 +2245,7 @@ int CSWCMessage::SendPlayerToServerParty_Add(unsigned long oidArea, const Vector
     {
         return 0;
     }
-    return SendPlayerToServerMessage(5, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 
 char* dm_setrace(char* szArgs)
@@ -2588,7 +2588,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearancePhenoType(unsigned long oid
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -2608,7 +2608,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearancePLTColor(unsigned long oidO
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -2644,5 +2644,5 @@ BOOL CSWCMessage::SendPlayerToServerCreature_Add(unsigned long oidObject, const 
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
