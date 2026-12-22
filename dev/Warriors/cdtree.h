@@ -45,6 +45,7 @@ public:
     CCdTree* m_pWeaponTrees;                // +12
     bool m_bOwnPart;                        // +16
     PartCollision** m_ppParts;              // +20
+    PartCollision** GetPartList() const { return m_ppParts; }
     int m_nParts;                           // +24
     int GetParts() const { return m_nParts; }
     CExoArrayList<CCdTree*> m_lTrees;       // +28

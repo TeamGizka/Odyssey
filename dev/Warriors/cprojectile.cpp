@@ -2002,8 +2002,8 @@ BOOL CProjectileBehaviorBeam::Update(float fFrameTime)
     {
         m_pCollisionTree = new CCdTree();
         pNode = new MdlNodeCollisionCapsule("Projectile");
-        pNode->m_fRadius = pCollisionTree->m_ppParts[0]->AsPartCollision()->GetRadius();
-        pNode->m_fClothRadius = pCollisionTree->m_ppParts[0]->AsPartCollision()->GetRadius();
+        pNode->m_fRadius = pCollisionTree->GetPartList()[0]->AsPartCollision()->GetRadius();
+        pNode->m_fClothRadius = pCollisionTree->GetPartList()[0]->AsPartCollision()->GetRadius();
         pNode->m_vPointA = vStart;
         pNode->m_vPointB = vEnd;
         PartCollision* pPart = new PartCollisionCapsule(pNode);
@@ -2064,8 +2064,8 @@ BOOL CProjectileBehaviorBolt::Update(float fFrameTime)
     {
         m_pCollisionTree = new CCdTree();
         pNode = new MdlNodeCollisionCapsule("Projectile");
-        pNode->m_fRadius = pCollisionTree->m_ppParts[0]->AsPartCollision()->GetRadius();
-        pNode->m_fClothRadius = pCollisionTree->m_ppParts[0]->AsPartCollision()->GetRadius();
+        pNode->m_fRadius = pCollisionTree->GetPartList()[0]->AsPartCollision()->GetRadius();
+        pNode->m_fClothRadius = pCollisionTree->GetPartList()[0]->AsPartCollision()->GetRadius();
         pNode->m_vPointA = vStart;
         pNode->m_vPointB = vEnd;
         PartCollision* pPart = new PartCollisionCapsule(pNode);
