@@ -34,7 +34,7 @@
 #define AREA_PLACEABLE_MAX_DISTANCE         9999999.0f
 #define AREA_SAFE_LOCATION_VERTICAL_RADIUS  0.1f
 #define AREA_SAFE_LOCATION_INITIAL_RADIUS   1.0f
-#define AREA_SAFE_DIRECTION_STEP_ALLOWANCE  0.01f
+#define AREA_SAFE_DIRECTION_STEP_ALLOWANCE  0.01
 
 // The results of TestDirectLine
 #define DIRECT_LINE_CLEAR                   1
@@ -809,7 +809,7 @@ BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, 
         }
     }
 
-    Vector vForward = normalize(Vector(vDirection.GetX(), vDirection.m_fY, 0.0f));
+    Vector vForward = normalize(Vector(vDirection.m_fX, vDirection.m_fY, 0.0f));
     Vector vSide(vForward.m_fY, -vForward.GetX(), 0.0f);
     for (float fDistance = fStep; fDistance < fRadius; fDistance += fStep)
     {
