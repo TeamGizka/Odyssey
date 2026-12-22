@@ -807,14 +807,6 @@ static Vector s_vGreen(0.392f, 0.749f, 0.004f);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00588AF0
 CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescriptorSimple* pStyle)
     : CGuiPanel(pManager)
@@ -1212,18 +1204,13 @@ void CPanelStyleLevelUp::SetupListFromCurrentRow()
     {
         int nColumn = m_nColumn;
         int nLevel = m_nRow + 1;
+        BOOL bMade;
+        BOOL bUnavailable;
         if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, nColumn + 1))
         {
-            BOOL bLocked = m_pStyle->m_cLevelInfo.IsChoiceMade(nLevel, nColumn + 1) |
+            bMade = TRUE;
+            bUnavailable = m_pStyle->m_cLevelInfo.IsChoiceMade(nLevel, nColumn + 1) |
                            m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, nColumn + 2);
-            if (bLocked)
-            {
-                m_pManager->AsWarriorsManager()->SetHelpBarText(130055);
-            }
-            else
-            {
-                m_pManager->AsWarriorsManager()->SetHelpBarText(130056);
-            }
         }
         else
         {
@@ -1241,14 +1228,27 @@ void CPanelStyleLevelUp::SetupListFromCurrentRow()
             unsigned int nCost;
             m_pLevelUp2DA->GetINTEntry(m_nRow, m_nColumn + LEVELUP_COLUMN_FIRST_CHOICE, &nAdvanceRow);
             pAdvance->GetINTEntry(nAdvanceRow, STYLEADVANCE_COLUMN_COST, (int*)&nCost);
-            if (nCost > (unsigned int)m_nPointsAvailable || bBlocked)
+            bMade = FALSE;
+            bUnavailable = nCost > (unsigned int)m_nPointsAvailable || bBlocked;
+        }
+        if (bMade)
+        {
+            if (bUnavailable)
             {
-                m_pManager->AsWarriorsManager()->SetHelpBarText(130057);
+                m_pManager->AsWarriorsManager()->SetHelpBarText(130055);
             }
             else
             {
-                m_pManager->AsWarriorsManager()->SetHelpBarText(130058);
+                m_pManager->AsWarriorsManager()->SetHelpBarText(130056);
             }
+        }
+        else if (bUnavailable)
+        {
+            m_pManager->AsWarriorsManager()->SetHelpBarText(130057);
+        }
+        else
+        {
+            m_pManager->AsWarriorsManager()->SetHelpBarText(130058);
         }
     }
 }
