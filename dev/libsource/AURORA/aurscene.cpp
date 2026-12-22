@@ -1573,9 +1573,9 @@ CAurRoom* Scene::GetRoom(int nRoom)
     return 0;
 }
 #ifndef _XBOX
-void GLRender::DrawFromVerts(int nMode, List<Vector>& lstVertices)  // PC 0x00466DA0 GOG 0x00466EB0
+void GLRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nPrimitive, List<Vector>& lstVertices)  // PC 0x00466DA0 GOG 0x00466EB0
 {
-    glBegin(primTypeTranslationTable[nMode]);
+    glBegin(primTypeTranslationTable[nPrimitive]);
     for (int i = 0; i < lstVertices.m_nCount; i++)
     {
         glVertex3fv((GLfloat*)&lstVertices[i]);

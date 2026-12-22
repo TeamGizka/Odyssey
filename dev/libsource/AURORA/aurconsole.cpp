@@ -617,21 +617,21 @@ char* FuncInterp(char* sLine)
     return returnvalue;
 }
 // PC 0x00460AC0 GOG 0x00460BD0
-ConsoleFunc::ConsoleFunc(const char* sName, void (*pFunction)())
+ConsoleFunc::ConsoleFunc(char* sName, void (*pFunction)())
 {
     strcpy(m_sName, sName);
     m_pHolder = new funcholder<void (*)()>(pFunction);
     ConsoleFuncs_Add(this);
 }
 // PC 0x00460B20 GOG 0x00460C30
-ConsoleFunc::ConsoleFunc(const char* sName, void (*pFunction)(char*))
+ConsoleFunc::ConsoleFunc(char* sName, void (*pFunction)(char*))
 {
     strcpy(m_sName, sName);
     m_pHolder = new funcholder<void (*)(char*)>(pFunction);
     ConsoleFuncs_Add(this);
 }
 // PC 0x00460B80 GOG 0x00460C90
-ConsoleFunc::ConsoleFunc(const char* sName, void (*pFunction)(int))
+ConsoleFunc::ConsoleFunc(char* sName, void (*pFunction)(int))
 {
     strcpy(m_sName, sName);
     m_pHolder = new funcholder<void (*)(int)>(pFunction);
@@ -1357,49 +1357,49 @@ char* getgobfrommodel(char* sArguments)
     return "NULL";
 }
 
-ConsoleFunc::ConsoleFunc(const char* sName, int (*pFunction)(char*))
+ConsoleFunc::ConsoleFunc(char* sName, int (*pFunction)(char*))
 {
     strcpy(m_sName, sName);
     m_pHolder = new funcholder<int (*)(char*)>(pFunction);
     ConsoleFuncs_Add(this);
 }
 
-ConsoleFunc::ConsoleFunc(const char* sName, float (*pFunction)(char*))
+ConsoleFunc::ConsoleFunc(char* sName, float (*pFunction)(char*))
 {
     strcpy(m_sName, sName);
     m_pHolder = new funcholder<float (*)(char*)>(pFunction);
     ConsoleFuncs_Add(this);
 }
 
-ConsoleFunc::ConsoleFunc(const char* sName, char* (*pFunction)(char*))
+ConsoleFunc::ConsoleFunc(char* sName, char* (*pFunction)(char*))
 {
     strcpy(m_sName, sName);
     m_pHolder = new funcholder<char* (*)(char*)>(pFunction);
     ConsoleFuncs_Add(this);
 }
 
-ConsoleFunc::ConsoleFunc(const char* sName, int* pVariable)
+ConsoleFunc::ConsoleFunc(char* sName, int* pVariable)
 {
     strcpy(m_sName, sName);
     m_pHolder = new funcholder<int*>(pVariable);
     ConsoleFuncs_Add(this);
 }
 
-ConsoleFunc::ConsoleFunc(const char* sName, float* pVariable)
+ConsoleFunc::ConsoleFunc(char* sName, float* pVariable)
 {
     strcpy(m_sName, sName);
     m_pHolder = new funcholder<float*>(pVariable);
     ConsoleFuncs_Add(this);
 }
 
-ConsoleFunc::ConsoleFunc(const char* sName, Vector* pVariable)
+ConsoleFunc::ConsoleFunc(char* sName, Vector* pVariable)
 {
     strcpy(m_sName, sName);
     m_pHolder = new funcholder<Vector*>(pVariable);
     ConsoleFuncs_Add(this);
 }
 
-ConsoleFunc::ConsoleFunc(const char* sName, Quaternion* pVariable)
+ConsoleFunc::ConsoleFunc(char* sName, Quaternion* pVariable)
 {
     strcpy(m_sName, sName);
     m_pHolder = new funcholder<Quaternion*>(pVariable);

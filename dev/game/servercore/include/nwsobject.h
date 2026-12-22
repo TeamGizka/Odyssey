@@ -1763,7 +1763,7 @@ public:
     int GetClientRangedAnimation(int nAttackType, int nOption1, int nOption2);
     void ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                                    CSWSObject* pTarget, int nImpactTime,
-                                   int* pbStateApplied);
+                                   int& bStateApplied);
     void ResolveDamage(CSWSObject* pTarget, BOOL bUseDamage, int nDamage);
     void ResolveMeleeAnimations(int nAttackNumber, int nTotalAttacks,
                                 CSWSObject* pTarget, int nAnimationLength,

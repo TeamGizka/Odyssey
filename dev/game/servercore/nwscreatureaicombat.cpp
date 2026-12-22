@@ -1781,10 +1781,10 @@ enum
 // PC 0x0060A060 GOG 0x0060A040 Xbox 0x0020B290
 void CSWSCreature::ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                                            CSWSObject* pTarget, int nImpactTime,
-                                           int* pbStateApplied)
+                                           int& bStateApplied)
 {
     int nIndex;
-    *pbStateApplied = 0;
+    bStateApplied = 0;
     if (pTarget != NULL && nAttack == 0)
     {
         int nCurrentAttack = m_pcCombatRound->m_nCurrentAttack;
@@ -1923,7 +1923,7 @@ void CSWSCreature::ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                             {
                                 pAttack->m_lstEffects.Add(pStunEffect);
                                 pAttack->m_EffectBreakdown.m_nState = CSWSEffectListHandler::STATE_STUN;
-                                *pbStateApplied = 1;
+                                bStateApplied = 1;
                             }
                             else
                             {
@@ -1995,7 +1995,7 @@ void CSWSCreature::ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                         {
                             pAttack->m_lstEffects.Add(pPushEffect);
                             pAttack->m_EffectBreakdown.m_nState = CSWSEffectListHandler::STATE_KNOCKDOWN;
-                            *pbStateApplied = 1;
+                            bStateApplied = 1;
                         }
                         else
                         {
@@ -2525,7 +2525,7 @@ void CSWSCreature::ResolveMeleeAttack(CSWSObject* pTarget, int nAttacks,
                                     bUseAttackResult, nAttackResult);
         int nImpactTime = GetWeaponImpactTime(nMeleeAnimation, nAttack);
         BOOL bStateApplied = FALSE;
-        ResolveMeleeSpecialAttack(nAttack, nAttacks, pTarget, nImpactTime, &bStateApplied);
+        ResolveMeleeSpecialAttack(nAttack, nAttacks, pTarget, nImpactTime, bStateApplied);
         if (IsAttackSuccessful(pAttack->m_nAttackResult) &&
             pTarget->AsSWSCreature() != NULL && !bStateApplied)
         {

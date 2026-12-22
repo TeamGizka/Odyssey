@@ -1682,20 +1682,20 @@ BOOL CItemRepository::RemoveItem(CSWSItem* pItem)
     return FALSE;
 }
 // PC 0x0055F2B0 GOG 0x0055F420 Xbox 0x001EF400
-void CItemRepository::ClearNewItems(CExoArrayList<unsigned long>* pNewItems)
+void CItemRepository::ClearNewItems(CExoArrayList<unsigned long>& lstNewItems)
 {
     CServerExoApp* pServerExoApp;
     CSWSItem* pItem;
 
-    for (int i = pNewItems->num - 1; i >= 0; i--)
+    for (int i = lstNewItems.num - 1; i >= 0; i--)
     {
         pServerExoApp = g_pAppManager->m_pServerExoApp;
-        pItem = pServerExoApp->GetItemByGameObjectID(pNewItems->element[i]);
+        pItem = pServerExoApp->GetItemByGameObjectID(lstNewItems.element[i]);
         if (pItem != NULL)
         {
             pItem->m_bNewItem = 0;
             m_nNewItems--;
-            pNewItems->DelIndex(i);
+            lstNewItems.DelIndex(i);
         }
     }
 }

@@ -92,18 +92,18 @@ class Quaternion;
 class ConsoleFunc
 {
 public:
-    ConsoleFunc(const char* sName, void (*pFunction)());
-    ConsoleFunc(const char* sName, void (*pFunction)(char*));
-    ConsoleFunc(const char* sName, void (*pFunction)(int));
+    ConsoleFunc(char* sName, void (*pFunction)());
+    ConsoleFunc(char* sName, void (*pFunction)(char*));
+    ConsoleFunc(char* sName, void (*pFunction)(int));
 #ifdef _XBOX
 
-    ConsoleFunc(const char* sName, int (*pFunction)(char*));
-    ConsoleFunc(const char* sName, float (*pFunction)(char*));
-    ConsoleFunc(const char* sName, char* (*pFunction)(char*));
-    ConsoleFunc(const char* sName, int* pVariable);
-    ConsoleFunc(const char* sName, float* pVariable);
-    ConsoleFunc(const char* sName, Vector* pVariable);
-    ConsoleFunc(const char* sName, Quaternion* pVariable);
+    ConsoleFunc(char* sName, int (*pFunction)(char*));
+    ConsoleFunc(char* sName, float (*pFunction)(char*));
+    ConsoleFunc(char* sName, char* (*pFunction)(char*));
+    ConsoleFunc(char* sName, int* pVariable);
+    ConsoleFunc(char* sName, float* pVariable);
+    ConsoleFunc(char* sName, Vector* pVariable);
+    ConsoleFunc(char* sName, Quaternion* pVariable);
 #endif
     ~ConsoleFunc();
 

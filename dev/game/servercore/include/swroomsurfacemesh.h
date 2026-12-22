@@ -139,7 +139,7 @@ public:
                                     float& fMinHeight, float& fMaxHeight,
                                     int& nFace);
     int WeldEdgeVertices(CSWRoomSurfaceMesh* pOther, float fTolerance,
-                         Vector* pvPosition, Vector* pvOtherPosition);
+                         const Vector& vPosition, const Vector& vOtherPosition);
     int SetRoomAdjacency(CSWRoomSurfaceMesh* pOther, int nRoom, int nOtherRoom,
                          const Vector& vPosition, const Vector& vOtherPosition);
     void AddCrossing(const Vector& vStart, const Vector& vDirection,

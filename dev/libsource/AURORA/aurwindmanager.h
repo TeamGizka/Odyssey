@@ -43,7 +43,7 @@ public:
     WindManager();
     ~WindManager();
 
-    void fillNoiseField(float fField[16][16]);
+    void fillNoiseField(float (*fField)[16]);
     void updateTimer(float fTime);
     void SetMaximumDeviation(float fMaximumDeviation, float fVariation);
     void SetGlobalWind(Vector vWind);

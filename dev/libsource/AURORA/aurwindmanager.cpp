@@ -10,7 +10,7 @@ void WindManager::SetMaximumDeviation(float fMaximumDeviation, float fVariation)
     m_fMaximumDeviationVariation = fVariation;
 }
 // PC 0x004D1EB0 GOG 0x004D1FF0 Xbox 0x0032B5E0
-void WindManager::fillNoiseField(float fField[16][16])
+void WindManager::fillNoiseField(float (*fField)[16])
 {
     memset(fField, 0, sizeof(float) * 16 * 16);
     for (int nBlockSize = 16; nBlockSize >= 1; nBlockSize /= 2)
