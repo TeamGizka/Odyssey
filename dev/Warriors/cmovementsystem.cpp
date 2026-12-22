@@ -341,8 +341,7 @@ int CMovementSystem::MoveExplore(CMoveData& cMoveData)
             if (fabs(cCreatureData.m_vInputDirection.m_fY) >= MOVE_INPUT_DEAD_ZONE)
             {
                 float fCosine = cCreatureData.m_vInputDirection * yaxis;
-                fCosine = fCosine < -1.0f ? -1.0f : (fCosine > 1.0f ? 1.0f : fCosine);
-                float fAngle = (float)acos(fCosine);
+                float fAngle = (float)acos(fCosine < -1.0f ? -1.0f : fCosine > 1.0f ? 1.0f : fCosine);
                 if (cCreatureData.m_vInputDirection.m_fX >= MOVE_INPUT_DEAD_ZONE)
                 {
                     fYaw = fYaw - fAngle * RAD_TO_DEG;
@@ -363,22 +362,22 @@ int CMovementSystem::MoveExplore(CMoveData& cMoveData)
     Vector vNewVelocity = ModifyVelocity(cMoveData);
     Vector vNewPosition = cMoveData.m_vPosition;
     float fSpeed = magnitude(cMoveData.m_vVelocity);
-    if (magnitude(cMoveData.m_vDesiredVelocity) - fSpeed > cMoveData.m_fAcceleration)
+    if (cMoveData.m_fAcceleration >= magnitude(cMoveData.m_vDesiredVelocity) - fSpeed)
     {
-        float fAcceleration = cMoveData.m_fAcceleration;
-        Vector vAcceleration = vNewVelocity * (fAcceleration / fastmag(vNewVelocity));
-        if (cMoveData.m_bUseRungeKutta)
-        {
-            ApplyAcceleration_RK4(vAcceleration, &vNewPosition, &vNewVelocity, cMoveData.m_fMaxVelocity, cMoveData.m_fTime);
-        }
-        else
-        {
-            GetResultingPositionAndVelocity(vAcceleration, vVelocity, &vNewPosition, &vNewVelocity, cMoveData.m_fMaxVelocity, cMoveData.m_fTime);
-        }
+        vNewPosition += vNewVelocity * cMoveData.m_fTime;
     }
     else
     {
-        vNewPosition += vNewVelocity * cMoveData.m_fTime;
+        float fAcceleration = cMoveData.m_fAcceleration;
+        Vector vAcceleration = vNewVelocity * (fAcceleration / fastmag(vNewVelocity));
+        if (!cMoveData.m_bUseRungeKutta)
+        {
+            GetResultingPositionAndVelocity(vAcceleration, vVelocity, &vNewPosition, &vNewVelocity, cMoveData.m_fMaxVelocity, cMoveData.m_fTime);
+        }
+        else
+        {
+            ApplyAcceleration_RK4(vAcceleration, &vNewPosition, &vNewVelocity, cMoveData.m_fMaxVelocity, cMoveData.m_fTime);
+        }
     }
 
     Vector vPosition(0.0f, 0.0f, 0.0f);
