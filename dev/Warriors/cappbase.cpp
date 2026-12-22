@@ -4468,8 +4468,8 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                     pPlayer->m_oidSelf.SetArea(nArea);
                 pCampaign->m_bLoadedFromAreaTransition = TRUE;
                 pCampaign->SetActiveArea(nArea, pPlayer->m_sMiniGameWaypoint, pStartGame->m_nMovieIndex);
-                pPlayer->m_sMiniGameWaypoint = CExoString("");
-                pPlayer->m_sMiniGameAreaTag = CExoString("");
+                pPlayer->SetMiniGameWaypoint("");
+                pPlayer->SetMiniGameAreaTag("");
             }
             else
             {
