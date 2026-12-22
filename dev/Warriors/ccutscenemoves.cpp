@@ -210,40 +210,43 @@ void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, int bInterruptible
     {
         CCreature* pPerformer = pMove->m_pPerformer;
         CCreature* pTarget = pMove->m_pTarget;
-        if (pPerformer->GetIsStunnedOrKnockedDown())
+        if (!pPerformer->GetIsStunnedOrKnockedDown())
         {
-            RemoveCutsceneMove(nIndex, TRUE, TRUE);
-        }
-        else if (pTarget && pTarget->GetIsStunnedOrKnockedDown())
-        {
-            RemoveCutsceneMove(nIndex, TRUE, TRUE);
-        }
-        else
-        {
-            if (pMove->m_nReactionAnim == CUTSCENE_REACTION_BLOCK && pTarget)
+            if (pTarget && pTarget->GetIsStunnedOrKnockedDown())
             {
-                CCombatAnimationElement cElement;
-                cElement.m_nAnimation = COMBAT_ANIMATION_CUTSCENE_BLOCK;
-                cElement.m_nStyle = pTarget->GetCurrentStyle();
-                cElement.m_nStyleLevel = pTarget->GetCurrentStyleLevel();
-                cElement.m_nType = COMBAT_ANIM_TYPE_BLOCK;
-                pTarget->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
-            }
-            pPerformer->m_nCutsceneMove = nIndex;
-            pMove->m_bStarted = TRUE;
-            if ((pPerformer->m_pCombatAnimation && pPerformer->m_pCombatAnimation->IsAnimationPlaying()) ||
-                pPerformer->m_bCombatAITargetted)
-            {
-                pMove->m_bWaiting = TRUE;
-            }
-            else if (!bInterruptible)
-            {
-                g_pAppBase->GetCombat()->m_pCombatStyles->ExecuteCutSceneMoveByLineNumber(pMove->m_nMove, pMove->m_pPerformer, pMove->m_pTarget, FALSE);
+                RemoveCutsceneMove(nIndex, TRUE, TRUE);
             }
             else
             {
-                g_pAppBase->GetCombat()->m_pCombatStyles->ExecuteCutSceneMoveByLineNumber(pMove->m_nMove, pMove->m_pPerformer, pMove->m_pTarget, pMove->m_bInterruptible);
+                if (pMove->m_nReactionAnim == CUTSCENE_REACTION_BLOCK && pTarget)
+                {
+                    CCombatAnimationElement cElement;
+                    cElement.m_nAnimation = COMBAT_ANIMATION_CUTSCENE_BLOCK;
+                    cElement.m_nStyle = pTarget->GetCurrentStyle();
+                    cElement.m_nStyleLevel = pTarget->GetCurrentStyleLevel();
+                    cElement.m_nType = COMBAT_ANIM_TYPE_BLOCK;
+                    pTarget->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
+                }
+                pPerformer->m_nCutsceneMove = nIndex;
+                pMove->m_bStarted = TRUE;
+                if ((pPerformer->m_pCombatAnimation && pPerformer->m_pCombatAnimation->IsAnimationPlaying()) ||
+                    pPerformer->m_bCombatAITargetted)
+                {
+                    pMove->m_bWaiting = TRUE;
+                }
+                else if (!bInterruptible)
+                {
+                    g_pAppBase->GetCombat()->m_pCombatStyles->ExecuteCutSceneMoveByLineNumber(pMove->m_nMove, pMove->m_pPerformer, pMove->m_pTarget, FALSE);
+                }
+                else
+                {
+                    g_pAppBase->GetCombat()->m_pCombatStyles->ExecuteCutSceneMoveByLineNumber(pMove->m_nMove, pMove->m_pPerformer, pMove->m_pTarget, pMove->m_bInterruptible);
+                }
             }
+        }
+        else
+        {
+            RemoveCutsceneMove(nIndex, TRUE, TRUE);
         }
     }
     else
