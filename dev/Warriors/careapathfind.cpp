@@ -48,6 +48,10 @@
 #define AREA_AWAY_ANGLE_STEP                0.39269909f
 #define AREA_AWAY_LINE_HEIGHT               0.5f
 #define AREA_AWAY_MINIMUM_FRACTION          0.005f
+#define AREA_AWAY_REVERSE_WEIGHT            256.0f
+#define AREA_AWAY_REVERSE_DIAGONAL_WEIGHT   64.0f
+#define AREA_AWAY_SIDE_WEIGHT               16.0f
+#define AREA_AWAY_FORWARD_DIAGONAL_WEIGHT   4.0f
 
 // PC 0x0040EEF0
 BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, CObjectId oidIgnore, int bIgnorePlayer, int bIgnoreHenchmen, CObjectId* pBlocker, int bTestOnly, CWalkHitInfo* pHitInfo)
@@ -714,10 +718,9 @@ Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, f
     for (int nDirection = 0; nDirection < AWAY_DIRECTION_COUNT; nDirection++)
     {
         float fAngle = nDirection * AREA_AWAY_ANGLE_STEP;
-        float fSin = sin(fAngle);
-        float fCos = cos(fAngle);
-        Vector vRotated;
-        vRotated = Vector(fCos * vDirection.m_fX + fSin * vDirection.m_fY, fCos * vDirection.m_fY - fSin * vDirection.m_fX, 0.0f);
+        double fSin = sin(fAngle);
+        double fCos = cos(fAngle);
+        Vector vRotated(fCos * vDirection.m_fX + fSin * vDirection.m_fY, fCos * vDirection.m_fY - fSin * vDirection.m_fX, 0.0f);
         Vector vMove = vRotated * fRange;
 
         Vector vCandidate = vStart + vMove;
@@ -731,37 +734,50 @@ Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, f
         {
             // Come closer until the line is clear
             BOOL bFound = FALSE;
-            for (float fFraction = 1.0f; fFraction >= AREA_AWAY_MINIMUM_FRACTION && !bFound; fFraction *= 0.5f)
+            float fFraction = 1.0f;
+            while (fFraction >= AREA_AWAY_MINIMUM_FRACTION)
             {
-                vCandidate = vStart + vMove * fFraction;
+                if (bFound)
+                {
+                    break;
+                }
+                vCandidate = vStart + (vRotated * fRange) * fFraction;
                 nCell = pGrid->GetCellAtPoint(vCandidate.m_fX, vCandidate.m_fY, FALSE);
                 if (nCell != -1 && pGrid->m_pCosts[nCell] != PATH_COST_INVALID && pGrid->m_pCosts[nCell] != PATH_COST_BLOCKED)
-                    bFound = TestDirectLine(vStart, vCandidate, fPersonalSpace, AREA_AWAY_LINE_HEIGHT, NULL, oidMover, FALSE) == DIRECT_LINE_CLEAR;
+                {
+                    if (TestDirectLine(vStart, vCandidate, fPersonalSpace, AREA_AWAY_LINE_HEIGHT, NULL, oidMover, FALSE) == DIRECT_LINE_CLEAR)
+                    {
+                        bFound = TRUE;
+                    }
+                }
+                fFraction *= 0.5f;
             }
-            if (!bFound)
+            if (bFound != TRUE)
+            {
                 continue;
-            if (magnitude(vAwayFrom - vCandidate) < fOriginalDistance)
+            }
+            if (!(magnitude(vAwayFrom - vCandidate) >= fOriginalDistance))
+            {
                 continue;
+            }
         }
 
         float fScore = magnitude(vCandidate - vAwayFrom);
-        switch (nDirection)
+        if (nDirection == 4)
         {
-            case 4:
-                fScore *= 256.0f;
-                break;
-            case 3:
-            case 5:
-                fScore *= 64.0f;
-                break;
-            case 2:
-            case 6:
-                fScore *= 16.0f;
-                break;
-            case 1:
-            case 7:
-                fScore *= 4.0f;
-                break;
+            fScore *= AREA_AWAY_REVERSE_WEIGHT;
+        }
+        else if (nDirection == 3 || nDirection == 5)
+        {
+            fScore *= AREA_AWAY_REVERSE_DIAGONAL_WEIGHT;
+        }
+        else if (nDirection == 2 || nDirection == 6)
+        {
+            fScore *= AREA_AWAY_SIDE_WEIGHT;
+        }
+        else if (nDirection == 1 || nDirection == 7)
+        {
+            fScore *= AREA_AWAY_FORWARD_DIAGONAL_WEIGHT;
         }
         if (fScore >= fBestScore)
         {
