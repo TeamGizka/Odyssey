@@ -225,7 +225,7 @@ void CSWCCreature::GetSelfForcePowers(
         for (int i = 0; i < pServerCreature->m_lstEffects.num; i++)
         {
             CGameEffect* pEffect = pServerCreature->m_lstEffects[i];
-            if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCEBODY)
+            if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCE_BODY)
             {
                 nForceBodyLevel = pEffect->GetInteger(0);
                 break;
@@ -5016,7 +5016,7 @@ void CSWCCreature::GetHostileForcePowers(
                 for (int j = 0; j < pServerCreature->m_lstEffects.num; j++)
                 {
                     CGameEffect* pEffect = pServerCreature->m_lstEffects[j];
-                    if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCEBODY)
+                    if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCE_BODY)
                     {
                         nForceBodyLevel = pEffect->GetInteger(0);
                         break;

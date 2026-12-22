@@ -1572,7 +1572,7 @@ void CSWParty::Update(float fTime)
                 bFury = TRUE;
             }
             else if (pServerLeader->m_lstEffects.element[nEffect]->GetEffectType() ==
-                     CSWSEffectListHandler::EFFECT_FORCESIGHT)
+                     CSWSEffectListHandler::EFFECT_FORCE_SIGHT)
             {
                 bForceSight = TRUE;
                 break;

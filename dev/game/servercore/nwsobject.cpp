@@ -3134,7 +3134,7 @@ void CSWSObject::SpellCastAndImpact(
                 for (int i = 0; i < pCaster->m_lstEffects.num; i++)
                 {
                     CGameEffect* pEffect = pCaster->m_lstEffects[i];
-                    if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCEBODY)
+                    if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCE_BODY)
                     {
                         nForceBodyLevel = pEffect->GetInteger(0);
                         break;

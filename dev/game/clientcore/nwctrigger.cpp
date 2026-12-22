@@ -618,7 +618,7 @@ void CSWCTrigger::GetMineForcePowers(CSWCCreature* pCreature, int nSpell,
         for (int i = 0; i < pServerCreature->m_lstEffects.num; i++)
         {
             CGameEffect* pEffect = pServerCreature->m_lstEffects[i];
-            if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCEBODY)
+            if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCE_BODY)
             {
                 nForceBodyLevel = pEffect->GetInteger(0);
                 break;

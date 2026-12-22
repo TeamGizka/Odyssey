@@ -2019,7 +2019,7 @@ void CSWSCreature::ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                         pVisualEffect->SetCreator(GetId());
                         pAttack->m_lstEffects.Add(pVisualEffect);
                         CGameEffect* pShieldEffect = new CGameEffect(1);
-                        pShieldEffect->m_nType = CSWSEffectListHandler::EFFECT_DESTROYSHIELDS;
+                        pShieldEffect->m_nType = CSWSEffectListHandler::EFFECT_DESTROY_SHIELDS;
                         pShieldEffect->SetCreator(GetId());
                         pAttack->m_lstEffects.Add(pShieldEffect);
                     }

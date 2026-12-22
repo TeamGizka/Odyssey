@@ -236,13 +236,13 @@ public:
 
     static const int EFFECT_RACIAL_TYPE;
     static const int EFFECT_PUREEVILPOWERS;
-    static const int EFFECT_FORCEBODY;
+    static const int EFFECT_FORCE_BODY;
     static const int EFFECT_FURY;
     static const int EFFECT_FPREGENMODIFIER;
     static const int EFFECT_VPREGENMODIFIER;
-    static const int EFFECT_FORCESIGHT;
-    static const int EFFECT_FACTIONMODIFIER;
-    static const int EFFECT_DESTROYSHIELDS;
+    static const int EFFECT_FORCE_SIGHT;
+    static const int EFFECT_FACTION_MODIFIER;
+    static const int EFFECT_DESTROY_SHIELDS;
     static const int EFFECT_ASSASSINATE;
     static const int EFFECT_SETSTATE_INTERNAL;
 

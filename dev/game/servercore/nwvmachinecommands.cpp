@@ -4115,7 +4115,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectFactionModifier(int nCommand,
         return -2001;
     }
     pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_FACTIONMODIFIER;
+    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_FACTION_MODIFIER;
     pGameEffect->SetInteger(0, nFaction);
     if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
@@ -4142,7 +4142,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectForceBody(int nCommand, int n
         return -2001;
     }
     pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_FORCEBODY;
+    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_FORCE_BODY;
     pGameEffect->SetInteger(0, nBonus);
     if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
@@ -4164,7 +4164,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectForceSight(int nCommand, int 
     CGameObject* pGameObject;
 
     pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_FORCESIGHT;
+    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_FORCE_SIGHT;
     if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)

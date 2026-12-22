@@ -4797,7 +4797,7 @@ int CSWSCreatureStats::GetCreatureTalentRandomKnownPower(
             for (int i = 0; i < pEffects->num; i++)
             {
                 CGameEffect* pEffect = (*pEffects)[i];
-                if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCEBODY)
+                if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCE_BODY)
                 {
                     nForceBodyLevel = pEffect->GetInteger(0);
                     break;
@@ -6568,7 +6568,7 @@ bool CSWSCreatureStats::GetSpellUsesLeft(
     for (int i = 0; i < pEffects->num; i++)
     {
         CGameEffect* pEffect = (*pEffects)[i];
-        if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCEBODY)
+        if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCE_BODY)
         {
             nForceBodyLevel = pEffect->GetInteger(0);
             break;
@@ -6623,7 +6623,7 @@ BOOL CSWSCreatureStats::UnReadySpell(unsigned long nSpell)
         for (int i = 0; i < pEffects->num; i++)
         {
             CGameEffect* pEffect = (*pEffects)[i];
-            if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCEBODY)
+            if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCE_BODY)
             {
                 nForceBodyLevel = pEffect->GetInteger(0);
                 break;
@@ -7203,7 +7203,7 @@ BOOL CSWSCreatureStats::HasSpell(unsigned char nSpellLevel,
             for (int i = 0; i < pEffects->num; i++)
             {
                 CGameEffect* pEffect = (*pEffects)[i];
-                if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCEBODY)
+                if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCE_BODY)
                 {
                     nForceBodyLevel = pEffect->GetInteger(0);
                     break;
