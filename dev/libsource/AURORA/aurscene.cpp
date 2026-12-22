@@ -722,7 +722,7 @@ int Scene::SpawnRooms(char* sName)
             pGob = (Gob*)NewCAurObject(sObjectName, sObjectName, 0, 0);
             if (pGob != 0)
             {
-                pGob->AttachToScene((Scene*)this);
+                pGob->AttachToScene(this);
                 pGob->SetPosition(vPosition);
             }
             nTrackCount--;

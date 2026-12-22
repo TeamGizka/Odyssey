@@ -1228,29 +1228,29 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         {
         case 43:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
-            g_pAppManager->m_pClientExoApp
+            g_pAppManager->GetClientExoApp()
                 ->ChangeCharacterToNextLivingPartyMember(0, 0);
-            SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0));
+            SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0));
             break;
         case 41:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
-            switch (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode)
+            switch (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode)
             {
             case 0:
                 if (DisplayPowers())
                 {
-                    g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode = 1;
+                    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode = 1;
                 }
                 else
                 {
-                    g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode = 2;
+                    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode = 2;
                 }
                 break;
             case 1:
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode = 2;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode = 2;
                 break;
             case 2:
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode = 0;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode = 0;
                 break;
             }
             UpdateView();
@@ -1264,9 +1264,9 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case GUIEVENT_CANCEL:
         case GUIEVENT_ACCEPT:
         case GUIEVENT_CANCEL_ALTERNATE:
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
             {
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
             }
             break;
         case GUIEVENT_LEFT:

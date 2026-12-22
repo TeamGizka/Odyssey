@@ -792,12 +792,12 @@ void CSWCAmbientSound::StopAllMusic()
 #include "nwcarea.h"
 char* SetMusicVolume(char* szArgs)  // Xbox 0x000B51D0
 {
-    if (g_pAppManager->m_pClientExoApp != NULL &&
-        g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
-        g_pAppManager->m_pClientExoApp->GetModule()->GetArea() != NULL)
+    if (g_pAppManager->GetClientExoApp() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetModule()->GetArea() != NULL)
     {
         CSWCAmbientSound* pAmbientSound =
-            g_pAppManager->m_pClientExoApp->GetModule()->GetArea()->GetAmbientSound();
+            g_pAppManager->GetClientExoApp()->GetModule()->GetArea()->GetAmbientSound();
         if (pAmbientSound != NULL)
         {
             int nVolume = atoi(szArgs);

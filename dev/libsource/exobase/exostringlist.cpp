@@ -297,7 +297,7 @@ CExoStringList* CExoStringList::Merge(CExoStringList* pList, int nSortMode,
 
     if (pList != NULL)
     {
-        for (i = 0; i < pList->m_nCount; i++)
+        for (i = 0; i < pList->GetCount(); i++)
         {
             pNewList->Add(new CExoString(pList->m_pStrings[i]->CStr()));
         }

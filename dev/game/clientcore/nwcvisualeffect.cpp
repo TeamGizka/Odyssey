@@ -34,7 +34,7 @@ CSWCVisualEffect::CSWCVisualEffect(BOOL bAddToGameObjectArray)
     unsigned long nTime;
     CClientExoApp* pExoApp;
 
-    pExoApp = g_pAppManager->m_pClientExoApp;
+    pExoApp = g_pAppManager->GetClientExoApp();
     pExoApp->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
     m_nLastUpdateDay = nDay;
     m_nLastUpdateTime = nTime;
@@ -47,10 +47,10 @@ CSWCVisualEffect::CSWCVisualEffect(BOOL bAddToGameObjectArray)
     m_nAnimation = 0;
     if (bAddToGameObjectArray)
     {
-        pExoApp = g_pAppManager->m_pClientExoApp;
+        pExoApp = g_pAppManager->GetClientExoApp();
         pExoApp->GetGameObjectArray()->AddInternalObject(
             m_nId, this, FALSE);
-        pExoApp = g_pAppManager->m_pClientExoApp;
+        pExoApp = g_pAppManager->GetClientExoApp();
         pExoApp->GetClientAIMaster()->AddObject(this);
     }
     m_pSoundSource = NULL;
@@ -73,9 +73,9 @@ void CSWCVisualEffect::AIUpdate()
     {
         return;
     }
-    pExoApp = g_pAppManager->m_pClientExoApp;
+    pExoApp = g_pAppManager->GetClientExoApp();
     pExoApp->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
-    pExoApp = g_pAppManager->m_pClientExoApp;
+    pExoApp = g_pAppManager->GetClientExoApp();
     pExoApp->GetWorldTimer()->SubtractWorldTimes(
         nDay, nTime, m_nLastUpdateDay, m_nLastUpdateTime, &nSubDay, &nSubTime);
     m_nTimeDelta = nSubTime;
@@ -181,7 +181,7 @@ BOOL CSWCVisualEffect::LoadEffect(unsigned long nEffect)
     }
 
     bModelFound = FALSE;
-    if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bHighQualityPersistentVFX == 0)
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bHighQualityPersistentVFX == 0)
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* p2DA = p2DArrays->m_pVisualEffect;
@@ -281,13 +281,13 @@ BOOL CSWCVisualEffect::LoadEffect(unsigned long nEffect)
     }
     if (nShakeType == CTwoDimArrays::VISUALEFFECT_SHAKE_BUMP)
     {
-        CClientExoApp* pExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pExoApp = g_pAppManager->GetClientExoApp();
         pExoApp->GetModule()->BumpCamera(
             (unsigned long)(fShakeDelay * 1000.0f));
     }
     else if (nShakeType == CTwoDimArrays::VISUALEFFECT_SHAKE_CAMERA)
     {
-        CClientExoApp* pExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pExoApp = g_pAppManager->GetClientExoApp();
         pExoApp->GetModule()->ShakeCamera(
             (unsigned long)(fShakeDelay * 1000.0f),
             (unsigned long)(fShakeDuration * 1000.0f));
@@ -510,7 +510,7 @@ void CSWCVisualEffect::UnloadCachedVFX()
 // PC 0x00690940  Xbox 0x000B4000
 void CSWCVisualEffect::DoVFXRumble()
 {
-    g_pAppManager->m_pClientExoApp->LookUpAndPerformRumbleWithCutOff(
+    g_pAppManager->GetClientExoApp()->LookUpAndPerformRumbleWithCutOff(
         m_nEffect, CClientExoApp::RUMBLE_TABLE_VISUALEFFECTS, m_vPosition);
 }
 // PC 0x00690B00  Xbox 0x000B41C0
@@ -526,10 +526,10 @@ void CSWCVisualEffect::SetPosition(const Vector& vPosition)
     if (m_nEffect == EFFECT_UNHILITED_FIRST ||
         m_nEffect == EFFECT_UNHILITED_SECOND)
     {
-        if (g_pAppManager->m_pClientExoApp->GetPlayerCreature() != NULL)
+        if (g_pAppManager->GetClientExoApp()->GetPlayerCreature() != NULL)
         {
             Vector vDirection;
-            Vector vPlayerPosition = g_pAppManager->m_pClientExoApp->GetPlayerCreature()->m_vPosition;
+            Vector vPlayerPosition = g_pAppManager->GetClientExoApp()->GetPlayerCreature()->m_vPosition;
             vDirection = vPlayerPosition - vPosition;
             if (vDirection * vDirection > 0.00001f)
             {
@@ -542,7 +542,7 @@ void CSWCVisualEffect::SetPosition(const Vector& vPosition)
     }
     if (m_bGroundEffect)
     {
-        CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
+        CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
         CAurScene* pScene = pArea->m_pScene;
         if (pScene != NULL)
         {

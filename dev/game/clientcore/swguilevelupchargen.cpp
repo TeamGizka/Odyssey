@@ -292,7 +292,7 @@ void CSWGuiLevelUpCharGen::ClearAbilities()
         CSWCLevelUpStats* pStats = pCreature->m_pStats;
         pStats->m_nMaxHitPoints = m_pCreature->m_pStats->GetMaxHitPoints();
         pCreature->m_pStats->m_nCurrentHitPoints =
-            m_pCreature->m_pStats->m_nCurrentHitPoints;
+            m_pCreature->m_pStats->GetCurrentHitPoints();
         pCreature->m_pStats->m_nForcePointsBase =
             m_pCreature->m_pStats->m_nForcePointsBase;
         pCreature->m_pStats->m_nMaxForcePoints =
@@ -394,7 +394,7 @@ int CSWGuiLevelUpCharGen::CopyCreatureStats(CSWCCreature* pFrom,
     pNewStats->SetWISBase(pOldStats->m_aAbilities[4]);
     pNewStats->SetCHABase(pOldStats->m_aAbilities[5]);
     pNewStats->m_nHitPointsBase = pOldStats->m_nHitPointsBase;
-    pNewStats->m_nCurrentHitPoints = pOldStats->m_nCurrentHitPoints;
+    pNewStats->m_nCurrentHitPoints = pOldStats->GetCurrentHitPoints();
     pNewStats->m_nMaxHitPoints = pOldStats->GetMaxHitPoints();
     pNewStats->m_nForcePointsBase = pOldStats->m_nForcePointsBase;
     pNewStats->m_nCurrentForcePoints =
@@ -544,7 +544,7 @@ static inline void TraceLevelUpCharGen()
 #ifdef _XBOX
 void CSWGuiLevelUpCharGen::SetBackPromptEnabled(BOOL bEnabled)  // Xbox 0x00122350
 {
-    m_lblBack.m_bVisible = bEnabled;
-    m_lblB.m_bVisible = bEnabled;
+    m_lblBack.SetVisible(bEnabled);
+    m_lblB.SetVisible(bEnabled);
 }
 #endif

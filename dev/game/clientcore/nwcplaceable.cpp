@@ -82,7 +82,7 @@ BOOL CSWCPlaceable::LoadModel(const CResRef& cModel, unsigned char nModel,
     Vector vPosition;
     CExoString sPart;
     sPart = m_sModel + "_head_hit";
-    if (pModel->GetPartLocalPosition((char*)sPart.CStr(), &vPosition,
+    if (pModel->GetPartLocalPosition(sPart.CStr(), &vPosition,
                                      &qOrientation))
     {
         m_fHeadHitHeight = vPosition.m_fZ;
@@ -120,9 +120,9 @@ void CSWCPlaceable::AddFireAndForgetAnimation(unsigned short nAnimation,
 // PC 0x00682660  Xbox 0x000B77A0
 void CSWCPlaceable::UsePlaceable(OBJECT_ID oidUser, CSWCCreature* pCreature)
 {
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     CGuiInGame* pInGame =
-        (CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui();
+        g_pAppManager->GetClientExoApp()->GetInGameGui();
     if (pInGame->GetCanClick())
     {
         pMessage->SendPlayerToServerInput_UseObject(m_nId);
@@ -135,8 +135,8 @@ void CSWCPlaceable::BashPlaceable(OBJECT_ID oidUser,
     if (pCreature != NULL)
     {
         OBJECT_ID oidTarget = m_nId;
-        OBJECT_ID oidCreature = pCreature->m_nId;
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        OBJECT_ID oidCreature = pCreature->GetId();
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
         if (pClientExoApp->ShowTutorialWindow(
                 CClientExoApp::TUTORIAL_BASH, oidCreature, oidTarget,
                                               0) == 0)
@@ -345,7 +345,7 @@ void CSWCPlaceable::UnloadModel(unsigned char nModel)
 void CSWCPlaceable::ActionMenuSecurity(OBJECT_ID oidUser,
                                        CSWCCreature* pCreature)
 {
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     if (pMessage != NULL)
     {
         pMessage->SendPlayerToServerInput_UnlockObject(m_nId, OBJECT_INVALID);
@@ -425,7 +425,7 @@ unsigned char CSWCPlaceable::GetReticlePoint(Vector& vPoint)
                 pRoot->GetWorld(vPoint, qOrientation);
 
                 CAurCamera* pCamera =
-                    g_pAppManager->m_pClientExoApp->GetModuleCamera();
+                    g_pAppManager->GetClientExoApp()->GetModuleCamera();
                 Vector vView = -pCamera->GetOrientation().zdir();
 
                 unsigned char nResult;
@@ -440,9 +440,9 @@ unsigned char CSWCPlaceable::GetReticlePoint(Vector& vPoint)
 
                 vPoint = pCamera->MapToScreen(vPoint, true);
                 vPoint.m_fX *=
-                    g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nWidth;
+                    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nWidth;
                 vPoint.m_fY *=
-                    g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nHeight;
+                    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nHeight;
                 return nResult;
             }
         }
@@ -473,9 +473,9 @@ void CSWCPlaceable::AIUpdate()
     unsigned long nDeltaDay;
     unsigned long nDeltaTime;
 
-    CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
     pClient->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
-    pClient = g_pAppManager->m_pClientExoApp;
+    pClient = g_pAppManager->GetClientExoApp();
     pClient->GetWorldTimer()->SubtractWorldTimes(
         nDay, nTime, m_nLastUpdateDay, m_nLastUpdateTime, &nDeltaDay,
         &nDeltaTime);
@@ -501,11 +501,11 @@ void CSWCPlaceable::AIUpdate()
     if (FadeObject())
     {
         CClientAIMaster* pAIMaster =
-            g_pAppManager->m_pClientExoApp->GetClientAIMaster();
+            g_pAppManager->GetClientExoApp()->GetClientAIMaster();
         pAIMaster->m_lstObjects.RemoveObject(this);
         CGameObject* pGameObject;
         OBJECT_ID nId = m_nId;
-        pClient = g_pAppManager->m_pClientExoApp;
+        pClient = g_pAppManager->GetClientExoApp();
         if (pClient->GetGameObjectArray()->Delete(nId, &pGameObject) ==
                 CGameObjectArray::SUCCESS &&
             pGameObject != NULL)
@@ -814,7 +814,7 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,
 {
     CSWSPlaceable* pPlaceable = GetServerObject() != NULL ?
         GetServerObject()->AsSWSPlaceable() : NULL;
-    int nRestrictMode = m_pArea->GetServerArea()->m_nPlayerRestrictMode;
+    int nRestrictMode = m_pArea->GetServerArea()->GetPlayerRestrictMode();
     int nAction = lstActions.num;
     CExoString sAction;
 

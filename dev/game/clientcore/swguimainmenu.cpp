@@ -291,7 +291,7 @@ void CSWGuiMainMenu::LaunchDashboard(CSWGuiControl* pControl)  // PC 0x0067B490 
 {
     LD_LAUNCH_DASHBOARD cLaunchData;
 
-    if (!g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox->m_bAccepted)
+    if (!g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox->m_bAccepted)
     {
         cLaunchData.dwReason = XLD_LAUNCH_DASHBOARD_MEMORY;
         cLaunchData.dwContext = 0;
@@ -390,7 +390,7 @@ inline void CSWGuiMainMenu::OnPanelAdded()  // PC 0x0067B6C0  Xbox 0x000A1880
     {
         float fNeededMB =
             (float)(int)((nNeededUnits - nFreeUnits) << 14) * 0.000001f;
-        CGuiInGame* pInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
+        CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
         CSWGuiMessageBox* pMessageBox = pInGame->m_pMessageBox;
         CExoString sMessage;
         CExoString sNeeded;
@@ -406,7 +406,7 @@ inline void CSWGuiMainMenu::OnPanelAdded()  // PC 0x0067B6C0  Xbox 0x000A1880
     }
     else
     {
-        g_pAppManager->m_pClientExoApp->ShowMouse(MOUSE_HIDE_ALL);
+        g_pAppManager->GetClientExoApp()->ShowMouse(MOUSE_HIDE_ALL);
         return;
     }
 }
@@ -756,7 +756,7 @@ void CSWGuiMainMenu::OnErrorMessageDone(CSWGuiControl* pControl)
 void CSWGuiMainMenu::ShowErrorMessage()
 {
     EXOXBOXASSERT(m_lstErrorMessages.num != 0);
-    CGuiInGame* pInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
     CErrorMessageData* pMessage = &m_lstErrorMessages[0];
     CSWGuiMessageBox* pMessageBox = pInGame->m_pMessageBox;
     pMessageBox->SetAllowCancel(pMessage->m_bAllowCancel);

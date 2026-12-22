@@ -90,7 +90,7 @@ void GLRender::DrawElementsInShadow(unsigned int nProgram,  // PC 0x004A23C0  Xb
 {
     if (usearbvertexprograms != 0)
     {
-        glProgramStringARB(34336, 34933, nLength, (const void*)sProgram);
+        glProgramStringARB(34336, 34933, nLength, sProgram);
     }
     else
     {

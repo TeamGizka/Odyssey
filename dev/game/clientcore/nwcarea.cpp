@@ -148,8 +148,8 @@ int CSWCArea::ApplyFireAndForgetVisualEffect(unsigned short nEffect,
 void CSWCArea::StartSounds()
 {
     g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
-    g_pAppManager->m_pClientExoApp->StopMenuMusic();
-    g_pAppManager->m_pClientExoApp->StopLoadMusic();
+    g_pAppManager->GetClientExoApp()->StopMenuMusic();
+    g_pAppManager->GetClientExoApp()->StopLoadMusic();
     m_pAmbientSound->StartSounds();
 }
 // PC 0x00604DB0  Xbox 0x00034E40
@@ -281,7 +281,7 @@ BOOL CSWCArea::SetWeather(unsigned char nWeather, float fStrength)
                                                  0.0f);
             m_apWeatherEffects[i]->PlayAnimation(sAnimation.CStr(),
                                                  fStrength * 0.01f, 0, 0.0f);
-            m_apWeatherEffects[i]->GetAnimation((char*)sAnimation.CStr(),
+            m_apWeatherEffects[i]->GetAnimation(sAnimation.CStr(),
                                                 &fTime, &fLength);
             m_apWeatherEffects[i]->AnimateExternal(fLength);
             m_apWeatherEffects[i]->PlayAnimation(sAnimation.CStr(), 0.0f, 0,
@@ -300,7 +300,7 @@ BOOL CSWCArea::SetFogColor(const Vector& vColor)
     m_pScene->SetFogColor(vColor);
     CExoString sColor;
     sColor.Format("%f %f %f", vColor.m_fX, vColor.m_fY, vColor.m_fZ);
-    SetClearColor((char*)sColor.CStr());
+    SetClearColor(sColor.CStr());
     m_vFogColor = vColor;
     return TRUE;
 }
@@ -406,7 +406,7 @@ void CSWCArea::DisplayAllTriggers(BOOL bDisplay)
     {
         CSWCTrigger* pTrigger =
             g_pAppManager->m_pClientExoApp->GetTriggerByGameObjectID(
-                m_lstRenderTriggerIds.element[i]);
+                m_lstRenderTriggerIds[i]);
         pTrigger->SpecialDisplayTrigger(bDisplay);
     }
 }
@@ -439,7 +439,7 @@ void CSWCArea::UpdateShadowingLights()
     if (m_pShadowLight != NULL)
     {
         CSWCCreature* pCreature =
-            g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+            g_pAppManager->GetClientExoApp()->GetPlayerCreature();
         if (pCreature != NULL)
         {
             pCreature->GetCreatureLight(TRUE);
@@ -454,7 +454,7 @@ BOOL CSWCArea::GetIsDark()
         return FALSE;
     }
     CSWCCreature* pCreature =
-        g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+        g_pAppManager->GetClientExoApp()->GetPlayerCreature();
     if (pCreature != NULL)
     {
         pCreature->GetCreatureLight(FALSE);
@@ -605,7 +605,7 @@ void CSWCArea::UpdateSoundObjectsTimeOfDay()
     int nCount = m_lstSoundObjectIds.num;
     for (int i = 0; i < nCount; i++)
     {
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
         CSWCSoundObject* pSoundObject =
             pClientExoApp->GetSoundObjectByGameObjectID(
                 m_lstSoundObjectIds[i]);
@@ -676,7 +676,7 @@ void CSWCArea::HiliteAreaObjects(BOOL bHilite)
     }
     for (int i = 0; i < m_lstObjectIds.num; i++)
     {
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
         CGameObject* pGameObject =
             pClientExoApp->GetGameObject(m_lstObjectIds[i]);
         if (pGameObject == NULL)
@@ -696,7 +696,7 @@ void CSWCArea::HiliteAreaObjects(BOOL bHilite)
             if (bHilite)
             {
                 if (pCreature ==
-                    g_pAppManager->m_pClientExoApp->GetPlayerCreature())
+                    g_pAppManager->GetClientExoApp()->GetPlayerCreature())
                 {
                     pObject->Hilite(Vector(1.0f, 1.0f, 1.0f), 2, 0.0f, TRUE);
                 }
@@ -838,13 +838,13 @@ void CSWCArea::AddCorpse(OBJECT_ID oidCorpse)
     }
     if (m_nCorpseReadIndex == m_nCorpseWriteIndex)
     {
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
         CSWCCreature* pCreature = pClientExoApp->GetCreatureByGameObjectID(
             m_anCorpseObjectIds[m_nCorpseReadIndex]);
         if (pCreature != NULL)
         {
             OBJECT_ID oidParent = pCreature->m_oidParentCorpse;
-            CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
             CSWCPlaceable* pPlaceable =
                 pApp->GetPlaceableByGameObjectID(oidParent);
             if (pPlaceable != NULL)
@@ -874,7 +874,7 @@ BOOL CSWCArea::ParentCorpseExists(OBJECT_ID oidParent)
 {
     for (unsigned char i = 0; i < 4; i++)
     {
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
         CSWCCreature* pCreature =
             pClientExoApp->GetCreatureByGameObjectID(m_anCorpseObjectIds[i]);
         if (pCreature != NULL && pCreature->m_oidParentCorpse == oidParent)
@@ -1377,7 +1377,7 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
     for (int nObject = 0; nObject < m_lstObjectIds.num; nObject++)
     {
         CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
-            m_lstObjectIds.element[nObject]);
+            m_lstObjectIds[nObject]);
         if (pCreature)
             pCreature->UpdateAreaId();
     }
@@ -1391,9 +1391,9 @@ LoadFailed:
 // PC 0x00609410  Xbox 0x00039970
 void CSWCArea::UnloadArea()
 {
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui() != NULL)
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui() != NULL)
     {
-        g_pAppManager->m_pClientExoApp->GetInGameGui()
+        g_pAppManager->GetClientExoApp()->GetInGameGui()
             ->FadeAndStopDialogAmbientTrack();
     }
     AurGrassClearInfo();
@@ -1408,21 +1408,21 @@ void CSWCArea::UnloadArea()
         }
     }
     CGameObjectArray* pGameObjectArray =
-        g_pAppManager->m_pClientExoApp->GetGameObjectArray();
+        g_pAppManager->GetClientExoApp()->GetGameObjectArray();
     CClientAIMaster* pClientAIMaster =
-        g_pAppManager->m_pClientExoApp->GetClientAIMaster();
+        g_pAppManager->GetClientExoApp()->GetClientAIMaster();
     int nSoundObjects = m_lstSoundObjectIds.num;
     for (int i = 0; i < nSoundObjects; i++)
     {
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
         CSWCSoundObject* pSoundObject =
             pClientExoApp->GetSoundObjectByGameObjectID(
-                m_lstSoundObjectIds.element[i]);
+                m_lstSoundObjectIds[i]);
         if (pSoundObject != NULL)
         {
             pSoundObject->Stop();
             pClientAIMaster->RemoveObject(pSoundObject);
-            pGameObjectArray->Delete(m_lstSoundObjectIds.element[i]);
+            pGameObjectArray->Delete(m_lstSoundObjectIds[i]);
             delete pSoundObject;
         }
     }
@@ -1468,23 +1468,23 @@ void CSWCArea::UnloadArea()
     EmptyCAurObjectToHitCheckIgnoreList();
     for (int j = m_lstPlaceableLights.num - 1; j >= 0; j--)
     {
-        CSWCPlaceableObjectLight* pLight = m_lstPlaceableLights.element[j];
+        CSWCPlaceableObjectLight* pLight = m_lstPlaceableLights[j];
         if (pLight != NULL)
         {
             if (pLight->m_pLight != NULL)
             {
                 delete pLight->m_pLight;
             }
-            delete m_lstPlaceableLights.element[j];
+            delete m_lstPlaceableLights[j];
             m_lstPlaceableLights.DelIndex(j);
         }
     }
     for (int k = m_lstDeferredDeleteIds.num - 1; k >= 0; k--)
     {
         CGameObject* pGameObject;
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
         if (pClientExoApp->GetGameObjectArray()->Delete(
-                m_lstDeferredDeleteIds.element[k], &pGameObject) ==
+                m_lstDeferredDeleteIds[k], &pGameObject) ==
                 CGameObjectArray::SUCCESS &&
             pGameObject != NULL &&
             reinterpret_cast<CSWCObject*>(pGameObject)->AsSWCPlaceable() !=
@@ -1506,16 +1506,16 @@ void CSWCArea::UnloadArea()
     }
     for (int m = 0; m < 4; m++)
     {
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
         CSWCCreature* pCreature =
             pClientExoApp->GetCreatureByGameObjectID(m_anCorpseObjectIds[m]);
         if (pCreature != NULL)
         {
             CGameObject* pGameObject;
             CClientAIMaster* pAIMaster =
-                g_pAppManager->m_pClientExoApp->GetClientAIMaster();
+                g_pAppManager->GetClientExoApp()->GetClientAIMaster();
             pAIMaster->m_lstObjects.RemoveObject(pCreature);
-            pClientExoApp = g_pAppManager->m_pClientExoApp;
+            pClientExoApp = g_pAppManager->GetClientExoApp();
             if (pClientExoApp->GetGameObjectArray()->Delete(
                     m_anCorpseObjectIds[m], &pGameObject) ==
                     CGameObjectArray::SUCCESS &&
@@ -1754,7 +1754,7 @@ void CSWCArea::UpdateDayNightCycle(float fTimeStep)
     {
         return;
     }
-    CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
+    CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
     if (pModule == NULL)
     {
         return;
@@ -1942,7 +1942,7 @@ void CSWCArea::ClearAllMapPins()
     int nCount = m_lstMapPins.num;
     for (int i = 0; i < nCount; i++)
     {
-        CSWCMapPin* pMapPin = m_lstMapPins.element[i];
+        CSWCMapPin* pMapPin = m_lstMapPins[i];
         if (pMapPin != NULL)
         {
             delete pMapPin;
@@ -1978,10 +1978,10 @@ BOOL CSWCArea::AddPlaceableObjectLight(OBJECT_ID oidPlaceable,
     int nCount = m_lstPlaceableLights.num;
     for (int i = 0; i < nCount; i++)
     {
-        if (m_lstPlaceableLights.element[i] != NULL &&
-            m_lstPlaceableLights.element[i]->m_oidPlaceable == oidPlaceable)
+        if (m_lstPlaceableLights[i] != NULL &&
+            m_lstPlaceableLights[i]->m_oidPlaceable == oidPlaceable)
         {
-            pLight = m_lstPlaceableLights.element[i];
+            pLight = m_lstPlaceableLights[i];
             bFound = TRUE;
             break;
         }
@@ -2072,14 +2072,14 @@ BOOL CSWCArea::AddPlaceableObjectStatic(OBJECT_ID oidPlaceable,
                                       Vector vPosition, Vector vOrientation)
 {
     CGameObjectArray* pGameObjectArray =
-        g_pAppManager->m_pClientExoApp->GetGameObjectArray();
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        g_pAppManager->GetClientExoApp()->GetGameObjectArray();
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     CSWCPlaceable* pPlaceable =
         pClientExoApp->GetPlaceableByGameObjectID(oidPlaceable);
     if (pPlaceable == NULL)
     {
         CExoString sModel;
-        if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nGoreLevel ==
+        if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nGoreLevel ==
             0)
         {
             bool bMissing;
@@ -2114,7 +2114,7 @@ BOOL CSWCArea::AddPlaceableObjectStatic(OBJECT_ID oidPlaceable,
         pPlaceable->SetId(oidPlaceable);
         pPlaceable->SetArea(this);
         if (pGameObjectArray->AddExternalObject(
-                oidPlaceable, (CGameObject*)pPlaceable, TRUE) !=
+                oidPlaceable, pPlaceable, TRUE) !=
             CGameObjectArray::SUCCESS)
         {
             return FALSE;
@@ -2132,7 +2132,7 @@ BOOL CSWCArea::AddPlaceableObjectStatic(OBJECT_ID oidPlaceable,
     pPlaceable->m_bHasDescription = FALSE;
     pPlaceable->m_bTrapDetected = FALSE;
     pPlaceable->SetAnimation(0, 0, 0);
-    g_pAppManager->m_pClientExoApp->RemoveObjectFromHitcheckIgnoreList(
+    g_pAppManager->GetClientExoApp()->RemoveObjectFromHitcheckIgnoreList(
         oidPlaceable);
     m_lstDeferredDeleteIds.Add(oidPlaceable);
     return TRUE;
@@ -2191,10 +2191,10 @@ char* setweatherdensity(char* sArguments)
     {
         return "Failure";
     }
-    if (g_pAppManager != NULL && g_pAppManager->m_pClientExoApp != NULL &&
-        g_pAppManager->m_pClientExoApp->GetModule() != NULL)
+    if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetModule() != NULL)
     {
-        CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->GetArea();
+        CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
         if (pArea != NULL)
         {
             pArea->SetWeather(nWeather, (float)nDensity);
@@ -2254,15 +2254,15 @@ ConsoleFunc ConFsethighlightintensity("sethighlightintensity", sethighlightinten
 // Xbox 0x000379E0
 char* daytonight(char* szArgs)
 {
-    if (g_pAppManager == NULL || g_pAppManager->m_pClientExoApp == NULL ||
-        g_pAppManager->m_pClientExoApp->GetModule() == NULL ||
-        g_pAppManager->m_pClientExoApp->GetModule()->m_pArea == NULL)
+    if (g_pAppManager == NULL || g_pAppManager->GetClientExoApp() == NULL ||
+        g_pAppManager->GetClientExoApp()->GetModule() == NULL ||
+        g_pAppManager->GetClientExoApp()->GetModule()->GetArea() == NULL)
     {
         return "Failure";
     }
-    g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->SetAsDusk();
+    g_pAppManager->GetClientExoApp()->GetModule()->GetArea()->SetAsDusk();
     g_pAppManager->GetClientExoApp()->GetModule()->m_fTimeOfDayHours = (float)atof(szArgs);
-    g_pAppManager->m_pClientExoApp->GetModule()->m_fTimeOfDay = 0.0f;
+    g_pAppManager->GetClientExoApp()->GetModule()->m_fTimeOfDay = 0.0f;
     return "Success";
 }
 ConsoleFunc ConFdaytonight("daytonight", daytonight);
@@ -2270,15 +2270,15 @@ ConsoleFunc ConFdaytonight("daytonight", daytonight);
 // Xbox 0x00037A80
 char* nighttoday(char* szArgs)
 {
-    if (g_pAppManager == NULL || g_pAppManager->m_pClientExoApp == NULL ||
-        g_pAppManager->m_pClientExoApp->GetModule() == NULL ||
-        g_pAppManager->m_pClientExoApp->GetModule()->m_pArea == NULL)
+    if (g_pAppManager == NULL || g_pAppManager->GetClientExoApp() == NULL ||
+        g_pAppManager->GetClientExoApp()->GetModule() == NULL ||
+        g_pAppManager->GetClientExoApp()->GetModule()->GetArea() == NULL)
     {
         return "Failure";
     }
-    g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->SetAsDawn();
+    g_pAppManager->GetClientExoApp()->GetModule()->GetArea()->SetAsDawn();
     g_pAppManager->GetClientExoApp()->GetModule()->m_fTimeOfDayHours = (float)atof(szArgs);
-    g_pAppManager->m_pClientExoApp->GetModule()->m_fTimeOfDay = 0.0f;
+    g_pAppManager->GetClientExoApp()->GetModule()->m_fTimeOfDay = 0.0f;
     return "Success";
 }
 ConsoleFunc ConFnighttoday("nighttoday", nighttoday);

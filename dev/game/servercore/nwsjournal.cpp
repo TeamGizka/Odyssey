@@ -105,7 +105,7 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
     int nIndex = 0;
     for (; nIndex < nNum; nIndex++)
     {
-        if (m_lstEntries.element[nIndex].m_sPlotID.CompareNoCase(sName))
+        if (m_lstEntries[nIndex].m_sPlotID.CompareNoCase(sName))
         {
             nEntry = nIndex;
             bFound = TRUE;
@@ -151,48 +151,48 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
 
             if ((lsString = pGFF->ReadFieldCExoLocString(
                      &cCategory, "Name", bSuccess, CExoLocString())) !=
-                m_lstEntries.element[nEntry].m_lsName)
+                m_lstEntries[nEntry].m_lsName)
             {
                 nFlags |= CSWSPlayerJournalQuestUpdates::QUEST_NAME;
-                m_lstEntries.element[nEntry].m_lsName = lsString;
+                m_lstEntries[nEntry].m_lsName = lsString;
             }
 
             unsigned long nPriority =
                 pGFF->ReadFieldDWORD(&cCategory, "Priority", bSuccess, 0);
-            if (nPriority != m_lstEntries.element[nEntry].m_nPriority)
+            if (nPriority != m_lstEntries[nEntry].m_nPriority)
             {
                 nFlags |= CSWSPlayerJournalQuestUpdates::QUEST_PRIORITY;
-                m_lstEntries.element[nEntry].m_nPriority = nPriority;
+                m_lstEntries[nEntry].m_nPriority = nPriority;
             }
 
-            if (m_lstEntries.element[nEntry].m_nState != nState)
+            if (m_lstEntries[nEntry].m_nState != nState)
             {
                 nFlags |= CSWSPlayerJournalQuestUpdates::QUEST_STATE;
-                m_lstEntries.element[nEntry].m_nState = nState;
+                m_lstEntries[nEntry].m_nState = nState;
             }
 
             unsigned short nPicture =
                 pGFF->ReadFieldWORD(&cCategory, "Picture", bSuccess, 0);
-            if (nPicture != m_lstEntries.element[nEntry].m_nPicture)
+            if (nPicture != m_lstEntries[nEntry].m_nPicture)
             {
                 nFlags |= CSWSPlayerJournalQuestUpdates::QUEST_PICTURE;
-                m_lstEntries.element[nEntry].m_nPicture = nPicture;
+                m_lstEntries[nEntry].m_nPicture = nPicture;
             }
 
             int nPlotIndex =
                 pGFF->ReadFieldINT(&cCategory, "PlotIndex", bSuccess, 0);
-            if (nPlotIndex != m_lstEntries.element[nEntry].m_nPlotIndex)
+            if (nPlotIndex != m_lstEntries[nEntry].m_nPlotIndex)
             {
                 nFlags |= CSWSPlayerJournalQuestUpdates::QUEST_PLOTINDEX;
-                m_lstEntries.element[nEntry].m_nPlotIndex = nPlotIndex;
+                m_lstEntries[nEntry].m_nPlotIndex = nPlotIndex;
             }
 
             int nPlanetID =
                 pGFF->ReadFieldINT(&cCategory, "PlanetID", bSuccess, 0);
-            if (nPlanetID != m_lstEntries.element[nEntry].m_nPlanetID)
+            if (nPlanetID != m_lstEntries[nEntry].m_nPlanetID)
             {
                 nFlags |= CSWSPlayerJournalQuestUpdates::QUEST_PLANETID;
-                m_lstEntries.element[nEntry].m_nPlanetID = nPlanetID;
+                m_lstEntries[nEntry].m_nPlanetID = nPlanetID;
             }
 
             pGFF->GetList(&cEntryList, &cCategory, "EntryList");
@@ -204,10 +204,10 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
                 {
                     if ((lsString = pGFF->ReadFieldCExoLocString(
                              &cEntry, "Text", bSuccess, CExoLocString())) !=
-                        m_lstEntries.element[nEntry].m_lsText)
+                        m_lstEntries[nEntry].m_lsText)
                     {
                         nFlags |= CSWSPlayerJournalQuestUpdates::QUEST_TEXT;
-                        m_lstEntries.element[nEntry].m_lsText = lsString;
+                        m_lstEntries[nEntry].m_lsText = lsString;
                     }
 
                     float fXPPercentage = pGFF->ReadFieldFLOAT(
@@ -226,19 +226,19 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
                         EXOLOG("CSWSJournal::SetState: plot XP table %p, flag %p",
                                p2DArrays, &bLoading);
                         pPlotXP->GetINTEntry(
-                            m_lstEntries.element[nEntry].m_nPlotIndex, "XP",
+                            m_lstEntries[nEntry].m_nPlotIndex, "XP",
                             &nPlotXP);
                         int nXP = (int)(nPlotXP * fXPPercentage + 0.5f);
-                        if (nXP != m_lstEntries.element[nEntry].m_nXP)
+                        if (nXP != m_lstEntries[nEntry].m_nXP)
                         {
                             nFlags |= CSWSPlayerJournalQuestUpdates::QUEST_XP;
-                            m_lstEntries.element[nEntry].m_nXP = nXP;
+                            m_lstEntries[nEntry].m_nXP = nXP;
                         }
                     }
 
                     int nEnd =
                         pGFF->ReadFieldWORD(&cEntry, "End", bSuccess, 0);
-                    if (nEnd != m_lstEntries.element[nEntry].m_bCompleted)
+                    if (nEnd != m_lstEntries[nEntry].m_bCompleted)
                     {
                         m_lstEntries[nEntry].m_bCompleted = nEnd;
                     }
@@ -247,7 +247,7 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
                 }
             }
 
-            m_lstEntries.element[nEntry].m_bNew = (bLoading == FALSE);
+            m_lstEntries[nEntry].m_bNew = (bLoading == FALSE);
 
             CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
             int nPlayerCreatureId = pExoApp->GetPlayerCreatureId();
@@ -259,11 +259,11 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
                 {
                     pMessage->SendServerToPlayerJournalAddQuest(
                         pPlayer, sName.LowerCase(), nState,
-                        m_lstEntries.element[nEntry].m_nPriority,
-                        m_lstEntries.element[nEntry].m_nPicture,
-                        m_lstEntries.element[nEntry].m_bCompleted,
-                        m_lstEntries.element[nEntry].m_nDate,
-                        m_lstEntries.element[nEntry].m_nTime,
+                        m_lstEntries[nEntry].m_nPriority,
+                        m_lstEntries[nEntry].m_nPicture,
+                        m_lstEntries[nEntry].m_bCompleted,
+                        m_lstEntries[nEntry].m_nDate,
+                        m_lstEntries[nEntry].m_nTime,
                         m_lstEntries.element[nEntry].m_lsName,
                         m_lstEntries.element[nEntry].m_lsText,
                         m_lstEntries.element[nEntry].m_nPlotIndex,

@@ -586,7 +586,7 @@ void MdlNodeTriMesh::InternalGenVertices()
             bool bFound = false;
             for (nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
             {
-                if (*(NodeVertex*)m_pPostProcess->m_lstVertices[nVertex] == *pVertex)
+                if (*m_pPostProcess->m_lstVertices[nVertex] == *pVertex)
                 {
                     delete pVertex;
                     m_lFaces[nFace].m_anVertexIndices[nCorner] = nVertex;
@@ -900,17 +900,17 @@ void MdlNodeTriMesh::CalculateTangentSpaceBasis()
     for (int nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
     {
         List<MaxFace>& lFaces = m_lFaces;
-        Vector vPosition0 = ((NodeVertex*)m_pPostProcess->m_lstVertices[
+        Vector vPosition0 = (m_pPostProcess->m_lstVertices[
             lFaces[nFace].m_anVertexIndices[0]])->m_vPosition;
-        Vector vPosition1 = ((NodeVertex*)m_pPostProcess->m_lstVertices[
+        Vector vPosition1 = (m_pPostProcess->m_lstVertices[
             lFaces[nFace].m_anVertexIndices[1]])->m_vPosition;
-        Vector vPosition2 = ((NodeVertex*)m_pPostProcess->m_lstVertices[
+        Vector vPosition2 = (m_pPostProcess->m_lstVertices[
             lFaces[nFace].m_anVertexIndices[2]])->m_vPosition;
-        Vector vTexCoord0 = ((NodeVertex*)m_pPostProcess->m_lstVertices[
+        Vector vTexCoord0 = (m_pPostProcess->m_lstVertices[
             lFaces[nFace].m_anVertexIndices[0]])->m_vTexCoord0;
-        Vector vTexCoord1 = ((NodeVertex*)m_pPostProcess->m_lstVertices[
+        Vector vTexCoord1 = (m_pPostProcess->m_lstVertices[
             lFaces[nFace].m_anVertexIndices[1]])->m_vTexCoord0;
-        Vector vTexCoord2 = ((NodeVertex*)m_pPostProcess->m_lstVertices[
+        Vector vTexCoord2 = (m_pPostProcess->m_lstVertices[
             lFaces[nFace].m_anVertexIndices[2]])->m_vTexCoord0;
         Vector vEdge1 = vPosition1 - vPosition0;
         Vector vEdge2 = vPosition2 - vPosition0;
@@ -942,7 +942,7 @@ void MdlNodeTriMesh::CalculateTangentSpaceBasis()
     {
         for (int nCorner = 0; nCorner < 3; nCorner++)
         {
-            Vector vPosition = ((NodeVertex*)m_pPostProcess->m_lstVertices[
+            Vector vPosition = (m_pPostProcess->m_lstVertices[
                 m_lFaces[nFace].m_anVertexIndices[nCorner]])->m_vPosition;
             List<int> lstFaces;
             lstFaces.Add(nFace);
@@ -953,7 +953,7 @@ void MdlNodeTriMesh::CalculateTangentSpaceBasis()
                 {
                     for (int nOtherCorner = 0; nOtherCorner < 3; nOtherCorner++)
                     {
-                        Vector vOtherPosition = ((NodeVertex*)m_pPostProcess->m_lstVertices[
+                        Vector vOtherPosition = (m_pPostProcess->m_lstVertices[
                             m_lFaces[nOtherFace].m_anVertexIndices[nOtherCorner]])->m_vPosition;
                         if (equal(vPosition, vOtherPosition) &&
                             (nSmoothingGroups & m_pPostProcess->m_lFaces[nOtherFace].m_nSmoothGroup))
@@ -1224,7 +1224,7 @@ void MdlNodeDanglyMesh::InternalGenVertices()
             bool bFound = false;
             for (nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
             {
-                NodeVertexDangly* pExisting = ((NodeVertex*)m_pPostProcess->m_lstVertices[nVertex])->AsNodeVertexDangly();
+                NodeVertexDangly* pExisting = (m_pPostProcess->m_lstVertices[nVertex])->AsNodeVertexDangly();
                 if (*pExisting == *pVertex)
                 {
                     delete pVertex;
@@ -1349,7 +1349,7 @@ void MdlNodeAnimMesh::InternalGenVertices()
             bool bFound = false;
             for (nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
             {
-                NodeVertexAnim* pExisting = ((NodeVertex*)m_pPostProcess->m_lstVertices[nVertex])->AsNodeVertexAnim();
+                NodeVertexAnim* pExisting = (m_pPostProcess->m_lstVertices[nVertex])->AsNodeVertexAnim();
                 if (*pExisting == *pVertex)
                 {
                     delete pVertex;
@@ -1409,7 +1409,7 @@ void MdlNodeDanglyMesh::InternalPostProcess()
 
             NodeVertex* pFirstVertex = 0;
             if (m_nVertexCount > 0)
-                pFirstVertex = (NodeVertex*)m_pPostProcess->m_lstVertices[0];
+                pFirstVertex = m_pPostProcess->m_lstVertices[0];
 
             m_nVertexStride = 0;
             m_nPositionOffset = 0;
@@ -1471,7 +1471,7 @@ void MdlNodeDanglyMesh::InternalPostProcess()
 
             for (int i = 0; i < m_nVertexCount; i++)
             {
-                NodeVertex* pVertex = (NodeVertex*)m_pPostProcess->m_lstVertices[i];
+                NodeVertex* pVertex = m_pPostProcess->m_lstVertices[i];
                 if (pFirstVertex->m_nFlags & NodeVertex::VERTEX_HAS_TEXCOORD0)
                 {
                     ((float*)(pData + i * nStride + m_nTexCoord0Offset + nOffset))[0] = pVertex->m_vTexCoord0.m_fX;

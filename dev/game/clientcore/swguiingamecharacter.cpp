@@ -108,7 +108,7 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
     }
     StopLoadFromLayout();
     m_lblMore.SetShown(0);
-    CAurCamera* pCamera = m_viewCharacter.m_cScene.m_pCamera;
+    CAurCamera* pCamera = m_viewCharacter.m_cScene.GetCamera();
     CAurScene* pScene = m_viewCharacter.m_cScene.m_pScene;
     if (g_bDo3DGUIs)
     {
@@ -232,9 +232,9 @@ void CSWGuiInGameCharacter::OnPanelAdded()
 #ifdef _XBOX
     SetStats();
     m_lblBlack.SetVisible(
-        g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1);
+        g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters() > 1);
     m_lblChangeChar.SetVisible(
-        g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1);
+        g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters() > 1);
 #else
     m_nSelectedNPC = -1;
     m_btnChange1.m_nIndex = -2;
@@ -254,7 +254,7 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
     CClientExoApp* pClient;
     if (nState != 0)
     {
-        pClient = g_pAppManager->m_pClientExoApp;
+        pClient = g_pAppManager->GetClientExoApp();
         switch (nEvent)
         {
         case GUIEVENT_ACTIVATE:
@@ -268,11 +268,11 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             CSWCCreature* pLeader =
-                g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0);
+                g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
             if (pLeader != NULL)
             {
                 OBJECT_ID oidLeader = pLeader->m_nId;
-                oidLeader = g_pAppManager->m_pServerExoApp
+                oidLeader = g_pAppManager->GetServerExoApp()
                                 ->ClientToServerObjectId(oidLeader);
                 m_pScriptSelect->SetCreatureID(oidLeader);
                 m_pManager->AddPanel(m_pScriptSelect,
@@ -300,7 +300,7 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case GUIEVENT_CANCEL_ALTERNATE:
             if (pClient->GetInGameGui()->HideSWInGameGui())
             {
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
             }
             break;
         case EVENT_ROTATE_LEFT:
@@ -316,15 +316,15 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
 #else
 void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x006B2250  Xbox 0x000E7C60
 {
-    g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0);
+    g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
     if (nState != 0)
     {
         switch (nEvent)
         {
         case GUIEVENT_ACTIVATE:
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()
                         ->m_LevelUpMode != 0 &&
-                g_pAppManager->m_pClientExoApp
+                g_pAppManager->GetClientExoApp()
                         ->GetCharacterChangeInProgress() == 0)
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
@@ -335,7 +335,7 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             CSWCCreature* pLeader =
-                g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0);
+                g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
             if (pLeader != NULL)
             {
                 OBJECT_ID oidLeader = pLeader->m_nId;
@@ -348,9 +348,9 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
             break;
         }
         case EVENT_AUTO_LEVELUP:
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()
                         ->m_LevelUpMode != 0 &&
-                g_pAppManager->m_pClientExoApp
+                g_pAppManager->GetClientExoApp()
                         ->GetCharacterChangeInProgress() == 0)
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
@@ -361,7 +361,7 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             CServerInfo* pInfo =
-                g_pAppManager->m_pServerExoApp->GetServerInfo();
+                g_pAppManager->GetServerExoApp()->GetServerInfo();
             if (pInfo->m_bPartyPicking)
             {
                 BOOL bFound = FALSE;
@@ -372,10 +372,10 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
                     {
                         break;
                     }
-                    if (g_pAppManager->m_pServerExoApp->GetPartyTable()
+                    if (g_pAppManager->GetServerExoApp()->GetPartyTable()
                             ->GetIsNPCAvailable(nNPC) != 0)
                     {
-                        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                         OBJECT_ID oidNPC =
                             g_pAppManager->m_pServerExoApp->GetPartyTable()
                                 ->GetNPCObject(nNPC, FALSE, TRUE);
@@ -395,7 +395,7 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
             }
             else
             {
-                g_pAppManager->m_pClientExoApp
+                g_pAppManager->GetClientExoApp()
                     ->ChangeCharacterToNextLivingPartyMember(0, 0, 1);
             }
             UpdatePortraits();
@@ -405,13 +405,13 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case GUIEVENT_ACCEPT:
         case GUIEVENT_CANCEL_ALTERNATE:
         case EVENT_EXIT:
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(
                     FALSE))
             {
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             }
             break;
@@ -663,7 +663,7 @@ void CSWGuiInGameCharacter::Draw(float fElapsed)
 // PC 0x006B0BB0  Xbox 0x000E66F0
 BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
 {
-    int bLevelUpMode = g_pAppManager->m_pClientExoApp->GetInGameGui()->m_LevelUpMode;
+    int bLevelUpMode = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_LevelUpMode;
 #ifdef _XBOX
     if (bLevelUpMode == FALSE)
     {
@@ -671,13 +671,13 @@ BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
     }
 #else
     if (bLevelUpMode != FALSE &&
-        g_pAppManager->m_pClientExoApp->GetCharacterChangeInProgress() == 0)
+        g_pAppManager->GetClientExoApp()->GetCharacterChangeInProgress() == 0)
 #endif
     {
         SetStats();
         CSWGuiLevelUpCharGen* pLevelUp = new CSWGuiLevelUpCharGen(
             GetManager(),
-            g_pAppManager->m_pClientExoApp->GetPlayerCreature()->GetObjectId(),
+            g_pAppManager->GetClientExoApp()->GetPlayerCreature()->GetObjectId(),
             m_pCreature);
         pLevelUp->m_pInGameCharacter = this;
         pLevelUp->m_nInputClass = bAutomatic != 0 ? INPUT_CLASS_GAME : INPUT_CLASS_GUI;
@@ -692,7 +692,7 @@ BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
 void CSWGuiInGameCharacter::StartAutoLevelup()
 {
     CSWCCreature* pPlayer =
-        g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
+        g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
     unsigned long nExperience = pPlayer->m_pStats->m_nExperience;
     unsigned char nLevel = pPlayer->m_pStats->GetLevel();
     unsigned char nNextLevel = nLevel + 1;
@@ -718,7 +718,7 @@ void CSWGuiInGameCharacter::StartAutoLevelup()
     sMessage = g_pTlkTable->GetSimpleString(0x8FCB);
     g_pTlkTable->ParseStr(sMessage);
     CSWGuiMessageBox* pMessageBox =
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
     pMessageBox->SetAllowCancel(TRUE);
     pMessageBox->SetMessage(sMessage);
     pMessageBox->SetCallback(
@@ -770,11 +770,11 @@ void CSWGuiInGameCharacter::AttachModel()
 // PC 0x006AEC80  Xbox 0x000E5330
 void CSWGuiInGameCharacter::DoAutoLevelup(CSWGuiControl* pControl)
 {
-    CGuiInGame* pInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
     if (pInGame->m_pMessageBox->m_bAccepted)
     {
         CSWCCreature* pPlayer =
-            g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
+            g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
         CSWSCreature* pServerCreature = pPlayer->GetServerCreature();
         if (pServerCreature != NULL)
         {
@@ -823,7 +823,7 @@ void CSWGuiInGameCharacter::RotateCharacterRight(int nControl)
 void CSWGuiInGameCharacter::UpdatePortraits()
 {
     CSWServerInfo* pInfo =
-        (CSWServerInfo*)g_pAppManager->m_pServerExoApp->GetServerInfo();
+        (CSWServerInfo*)g_pAppManager->GetServerExoApp()->GetServerInfo();
     if (pInfo->m_bPartyPicking)
     {
         BOOL bSecond = FALSE;
@@ -843,10 +843,10 @@ void CSWGuiInGameCharacter::UpdatePortraits()
             }
             if (nNPC != m_nSelectedNPC)
             {
-                if (g_pAppManager->m_pServerExoApp->GetPartyTable()
+                if (g_pAppManager->GetServerExoApp()->GetPartyTable()
                         ->GetIsNPCAvailable(nNPC) != 0)
                 {
-                    CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                    CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                     OBJECT_ID oidNPC =
                         g_pAppManager->m_pServerExoApp->GetPartyTable()
                             ->GetNPCObject(nNPC, FALSE, TRUE);
@@ -936,10 +936,10 @@ void CSWGuiInGameCharacter::UpdatePortraits()
                 }
                 if (nLow != m_nSelectedNPC)
                 {
-                    if (g_pAppManager->m_pServerExoApp->GetPartyTable()
+                    if (g_pAppManager->GetServerExoApp()->GetPartyTable()
                             ->GetIsNPCAvailable(nLow) != 0)
                     {
-                        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                         OBJECT_ID oidNPC =
                             g_pAppManager->m_pServerExoApp->GetPartyTable()
                                 ->GetNPCObject(nLow, FALSE, TRUE);
@@ -986,18 +986,18 @@ void CSWGuiInGameCharacter::UpdatePortraits()
         m_btnChange1.SetVisible(bFirst);
         m_btnChange2.SetVisible(bSecond);
         m_btnCharLeft.SetVisible(
-            g_pAppManager->m_pServerExoApp->GetPartyTable()
+            g_pAppManager->GetServerExoApp()->GetPartyTable()
                 ->GetNumNPCAvailable() > 2);
         m_btnCharRight.SetVisible(
-            g_pAppManager->m_pServerExoApp->GetPartyTable()
+            g_pAppManager->GetServerExoApp()->GetPartyTable()
                 ->GetNumNPCAvailable() > 2);
     }
     else
     {
-        CSWParty* pParty = g_pAppManager->m_pClientExoApp->GetSWParty();
+        CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
         if (pParty->m_nCharacters > 1)
         {
-            m_btnChange1.m_bVisible = 1;
+            m_btnChange1.SetVisible(1);
             {
                 CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(1);
                 m_btnChange1.m_cBorder.m_cParams.SetFillImage(
@@ -1011,11 +1011,11 @@ void CSWGuiInGameCharacter::UpdatePortraits()
         }
         else
         {
-            m_btnChange1.m_bVisible = 0;
+            m_btnChange1.SetVisible(0);
         }
         if (pParty->m_nCharacters > 2)
         {
-            m_btnChange2.m_bVisible = 1;
+            m_btnChange2.SetVisible(1);
             {
                 CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(1);
                 m_btnChange2.m_cBorder.m_cParams.SetFillImage(
@@ -1029,7 +1029,7 @@ void CSWGuiInGameCharacter::UpdatePortraits()
         }
         else
         {
-            m_btnChange2.m_bVisible = 0;
+            m_btnChange2.SetVisible(0);
         }
     }
 }
@@ -1040,18 +1040,18 @@ void CSWGuiInGameCharacter::OnChangeCharacter(CSWGuiControl* pControl)
     if (pControl->m_bSelected != 0)
     {
         CSWServerInfo* pInfo =
-            (CSWServerInfo*)g_pAppManager->m_pServerExoApp->GetServerInfo();
+            (CSWServerInfo*)g_pAppManager->GetServerExoApp()->GetServerInfo();
         if (pInfo->m_bPartyPicking)
         {
             char nNPC = pControl->m_nIndex;
             CSWCCreature* pCreature;
             if (nNPC == CHARACTER_INDEX_PLAYER)
             {
-                pCreature = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+                pCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
             }
             else
             {
-                CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                 OBJECT_ID oidNPC =
                     g_pAppManager->m_pServerExoApp->GetPartyTable()
                         ->GetNPCObject(nNPC, FALSE, TRUE);
@@ -1080,7 +1080,7 @@ void CSWGuiInGameCharacter::OnChangeCharacter(CSWGuiControl* pControl)
             {
                 nMember = 2;
             }
-            if (g_pAppManager->m_pClientExoApp
+            if (g_pAppManager->GetClientExoApp()
                     ->ChangeCharacterToNextLivingPartyMember(0, 0, nMember) == 0)
             {
                 return;
@@ -1110,10 +1110,10 @@ void CSWGuiInGameCharacter::OnSwitchLeft(CSWGuiControl* pControl)
             {
                 if (nNPC != m_nSelectedNPC)
                 {
-                    if (g_pAppManager->m_pServerExoApp->GetPartyTable()
+                    if (g_pAppManager->GetServerExoApp()->GetPartyTable()
                             ->GetIsNPCAvailable(nNPC) != 0)
                     {
-                        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                         OBJECT_ID oidNPC =
                             g_pAppManager->m_pServerExoApp->GetPartyTable()
                                 ->GetNPCObject(nNPC, FALSE, TRUE);
@@ -1148,11 +1148,11 @@ void CSWGuiInGameCharacter::OnSwitchLeft(CSWGuiControl* pControl)
                     {
                         if (nHigh != m_nSelectedNPC)
                         {
-                            if (g_pAppManager->m_pServerExoApp->GetPartyTable()
+                            if (g_pAppManager->GetServerExoApp()->GetPartyTable()
                                     ->GetIsNPCAvailable(nHigh) != 0)
                             {
                                 CClientExoApp* pClient =
-                                    g_pAppManager->m_pClientExoApp;
+                                    g_pAppManager->GetClientExoApp();
                                 OBJECT_ID oidNPC =
                                     g_pAppManager->m_pServerExoApp
                                         ->GetPartyTable()
@@ -1217,10 +1217,10 @@ void CSWGuiInGameCharacter::OnSwitchRight(CSWGuiControl* pControl)
             {
                 if (nNPC != m_nSelectedNPC)
                 {
-                    if (g_pAppManager->m_pServerExoApp->GetPartyTable()
+                    if (g_pAppManager->GetServerExoApp()->GetPartyTable()
                             ->GetIsNPCAvailable(nNPC) != 0)
                     {
-                        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                         OBJECT_ID oidNPC =
                             g_pAppManager->m_pServerExoApp->GetPartyTable()
                                 ->GetNPCObject(nNPC, FALSE, TRUE);
@@ -1268,11 +1268,11 @@ void CSWGuiInGameCharacter::OnSwitchRight(CSWGuiControl* pControl)
                     {
                         if (nLow != m_nSelectedNPC)
                         {
-                            if (g_pAppManager->m_pServerExoApp->GetPartyTable()
+                            if (g_pAppManager->GetServerExoApp()->GetPartyTable()
                                     ->GetIsNPCAvailable(nLow) != 0)
                             {
                                 CClientExoApp* pClient =
-                                    g_pAppManager->m_pClientExoApp;
+                                    g_pAppManager->GetClientExoApp();
                                 OBJECT_ID oidNPC =
                                     g_pAppManager->m_pServerExoApp
                                         ->GetPartyTable()

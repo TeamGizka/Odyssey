@@ -507,7 +507,7 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             CSWGuiMessageBox* pMessageBox =
-                g_pAppManager->m_pClientExoApp->GetInGameGui()
+                g_pAppManager->GetClientExoApp()->GetInGameGui()
                     ->m_pMessageBox;
             pMessageBox->SetAllowCancel(TRUE);
             pMessageBox->SetCallback(
@@ -637,7 +637,7 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // PC 0x0067E8F
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
                 CSWGuiMessageBox* pMessageBox =
-                    g_pAppManager->m_pClientExoApp->GetInGameGui()
+                    g_pAppManager->GetClientExoApp()->GetInGameGui()
                         ->m_pMessageBox;
                 pMessageBox->SetAllowCancel(TRUE);
                 pMessageBox->SetCallback(
@@ -748,7 +748,7 @@ void CSWGuiPazaakGame::HandleTutorialClose(CSWGuiControl* pControl)
         case 38649:
             m_bDeferredRemoval = 0;
             m_nExitState = EXITSTATE_DELETE;
-            g_pAppManager->m_pClientExoApp->EndPazaakGame(
+            g_pAppManager->GetClientExoApp()->EndPazaakGame(
                 m_pPazaak->m_cPlayer.m_nWins > m_pPazaak->m_cOpponent.m_nWins,
                 m_pPazaak->m_nWager, FALSE, m_pPazaak->m_oidOpponent);
             break;
@@ -1026,7 +1026,7 @@ void CSWGuiWagerPopup::HandleInputEvent(int nEvent, int nState)  // PC 0x0067E15
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             CSWGuiMessageBox* pMessageBox =
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             pMessageBox->SetAllowCancel(TRUE);
             pMessageBox->SetCallback(
                 m_pStart, (CSWGuiHandler)&CSWGuiPazaakStart::HandleQuitDialog,
@@ -1068,7 +1068,7 @@ void CSWGuiWagerPopup::HandleInputEvent(int nEvent, int nState)  // PC 0x0067E15
 #endif
 void CSWGuiPazaakStart::HandleQuitDialog(CSWGuiControl* pControl)  // PC 0x0067D3D0  Xbox 0x0009A7C0
 {
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui()
             ->m_pMessageBox->m_bAccepted)
     {
         if (m_pManager->PanelExists(m_pWagerPopup))
@@ -1078,7 +1078,7 @@ void CSWGuiPazaakStart::HandleQuitDialog(CSWGuiControl* pControl)  // PC 0x0067D
         CSWPazaak* pPazaak = m_pPazaak;
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
-        g_pAppManager->m_pClientExoApp->EndPazaakGame(0, 0, FALSE,
+        g_pAppManager->GetClientExoApp()->EndPazaakGame(0, 0, FALSE,
                                                       pPazaak->m_oidOpponent);
     }
 }
@@ -1310,7 +1310,7 @@ void CSWGuiPazaakStart::OnPanelAdded()
         m_pManager->AddPanel(m_pWagerPopup, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
     }
     CSWPartyTable* pPartyTable =
-        g_pAppManager->m_pServerExoApp->GetPartyTable();
+        g_pAppManager->GetServerExoApp()->GetPartyTable();
     for (i = 0; i < 18; i++)
     {
         m_anAvailCount[i] = pPartyTable->m_anPazaakCards[i];
@@ -1858,7 +1858,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)
             else
             {
                 CSWGuiMessageBox* pMessageBox =
-                    g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
                 pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetCallback(NULL, NULL, NULL);
                 pMessageBox->SetMessage(38630);
@@ -1870,7 +1870,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             CSWGuiMessageBox* pMessageBox =
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             pMessageBox->SetAllowCancel(TRUE);
             pMessageBox->SetCallback(
                 this, (CSWGuiHandler)&CSWGuiPazaakStart::HandleQuitDialog,
@@ -1955,7 +1955,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // PC 0x006816
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             CSWGuiMessageBox* pMessageBox =
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             pMessageBox->SetAllowCancel(TRUE);
             pMessageBox->SetCallback(
                 this, (CSWGuiHandler)&CSWGuiPazaakStart::HandleQuitDialog,
@@ -2038,7 +2038,7 @@ void CSWGuiPazaakStart::HandleAcceptButton(CSWGuiControl* pControl)
         else
         {
             CSWGuiMessageBox* pMessageBox =
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             pMessageBox->SetAllowCancel(FALSE);
             pMessageBox->SetCallback(NULL, NULL, NULL);
             pMessageBox->SetMessage(38630);
@@ -2053,7 +2053,7 @@ void CSWGuiPazaakGame::OnPanelAdded()
 #ifdef _XBOX
     SetActiveControl(&m_cPlayerHand[3], 0);
 #endif
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWSCreature* pCreature =
         pServer->GetPlayerCreature();
     CSWSCreatureStats* pStats = pCreature->m_pStats;
@@ -2290,7 +2290,7 @@ int CSWGuiPazaakGame::DoGameSequence()
     case 12:
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
-        g_pAppManager->m_pClientExoApp->EndPazaakGame(
+        g_pAppManager->GetClientExoApp()->EndPazaakGame(
             m_pPazaak->m_cPlayer.m_nWins > m_pPazaak->m_cOpponent.m_nWins,
             m_pPazaak->m_nWager, FALSE, m_pPazaak->m_oidOpponent);
         break;
@@ -2627,12 +2627,12 @@ void CSWGuiPazaakGame::ReconnectSidedeckButtons()
 // PC 0x0067DB50  Xbox 0x0009AE30
 void CSWGuiPazaakGame::HandleQuitDialog(CSWGuiControl* pControl)
 {
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui()
             ->m_pMessageBox->m_bAccepted)
     {
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
-        g_pAppManager->m_pClientExoApp->EndPazaakGame(0, m_pPazaak->m_nWager, FALSE,
+        g_pAppManager->GetClientExoApp()->EndPazaakGame(0, m_pPazaak->m_nWager, FALSE,
                                                       m_pPazaak->m_oidOpponent);
     }
 }
@@ -2789,10 +2789,10 @@ void CSWGuiWagerPopup::Draw(float fElapsed)
 {
     for (int i = m_lFlashLabels.num - 1; i >= 0; i--)
     {
-        m_lFlashLabels.element[i].fTimer -= fElapsed;
-        if (m_lFlashLabels.element[i].fTimer <= 0.0f)
+        m_lFlashLabels[i].fTimer -= fElapsed;
+        if (m_lFlashLabels[i].fTimer <= 0.0f)
         {
-            m_lFlashLabels.element[i].pLabel->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
+            m_lFlashLabels[i].pLabel->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
             m_lFlashLabels.DelIndex(i);
         }
     }
@@ -2804,15 +2804,15 @@ void CSWGuiWagerPopup::FlashLabel(CSWGuiLabel* pLabel)
     int nCount = m_lFlashLabels.num;
     for (int i = 0; i < nCount; i++)
     {
-        if (m_lFlashLabels.element[i].pLabel == pLabel)
+        if (m_lFlashLabels[i].pLabel == pLabel)
         {
-            m_lFlashLabels.element[i].fTimer = 0.25f;
+            m_lFlashLabels[i].fTimer = 0.25f;
             return;
         }
     }
     m_lFlashLabels.SetSize(nCount + 1);
-    m_lFlashLabels.element[nCount].pLabel = pLabel;
-    m_lFlashLabels.element[nCount].fTimer = 0.25f;
+    m_lFlashLabels[nCount].pLabel = pLabel;
+    m_lFlashLabels[nCount].fTimer = 0.25f;
     pLabel->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
 }
 // PC 0x0067E150  Xbox 0x0009C7B0
@@ -2834,7 +2834,7 @@ void CSWGuiWagerPopup::HandleInputEvent(int nEvent, int nState)
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             CSWGuiMessageBox* pMessageBox =
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             pMessageBox->SetAllowCancel(TRUE);
             pMessageBox->SetCallback(
                 m_pStart, (CSWGuiHandler)&CSWGuiPazaakStart::HandleQuitDialog,

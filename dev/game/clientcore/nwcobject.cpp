@@ -388,10 +388,10 @@ int CSWCObject::AnimationDialog(unsigned short nAnimation)
 {
     int nResult;
 
-    if (!g_pAppManager->m_pClientExoApp->GetInGameGui()
+    if (!g_pAppManager->GetClientExoApp()->GetInGameGui()
             ->IsFireForgetDialogAnimation(nAnimation))
     {
-        nResult = g_pAppManager->m_pClientExoApp->GetInGameGui()
+        nResult = g_pAppManager->GetClientExoApp()->GetInGameGui()
                       ->IsLoopingDialogAnimation(nAnimation);
         if (nResult == 0)
         {
@@ -738,7 +738,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                             {
                                 Quaternion qOrientation;
                                 Vector vPosition;
-                                if (!pModel->GetPartPosition((char*)sDeathVFXNode.CStr(),
+                                if (!pModel->GetPartPosition(sDeathVFXNode.CStr(),
                                                              &vPosition, &qOrientation))
                                     vPosition = m_vPosition + Vector(0.0f, 0.0f, 1.0f);
                                 if (m_pArea != NULL)
@@ -867,7 +867,7 @@ void CSWCObject::TestAndReEquipweapons(int nFlag, unsigned short nAnimation)
     }
     if (AsSWCCreature() != NULL && AsSWCCreature()->m_bEquippedItemsHidden
         && bReEquip != FALSE
-        && g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nGlobalDialogState
+        && g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState
             == 0)
     {
         AsSWCCreature()->ShowEquippedItems();
@@ -1374,7 +1374,7 @@ void CSWCObject::SetWind(BOOL bEnabled, float fStrength)
 int CSWCObject::BarkBubble(OBJECT_ID nStrRef, const CExoString& sText,
                            const CResRef& cSound, BOOL nFlags)
 {
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     pClientExoApp->GetInGameGui()->ShowBarkBubble(nStrRef, sText, cSound,
                                                   nFlags);
     return 1;
@@ -1478,7 +1478,7 @@ void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
             if (pCurrent->m_nPriority == 0)
             {
                 if (!pCurrent->m_bLightSourceShadows ||
-                    g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->GetIsDark())
+                    g_pAppManager->GetClientExoApp()->GetModule()->m_pArea->GetIsDark())
                 {
                     if (!pCurrent->m_bLightSourceApplied)
                         pCurrent->ReAttachVisualEffect();
@@ -1512,7 +1512,7 @@ void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
                         CSWCVisualEffectOnObject::HARDCODED_EFFECT_LIGHT)
                 {
                     if (!pCurrent->m_bLightSourceShadows ||
-                        g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->GetIsDark())
+                        g_pAppManager->GetClientExoApp()->GetModule()->m_pArea->GetIsDark())
                     {
                         if (pCurrent->m_bVisualEffectStopped)
                             pCurrent->StartVisualEffect();
@@ -1840,7 +1840,7 @@ void CSWCObject::SetFadeState(unsigned char nState)
     if (this == NULL || m_bFadeLocked != TRUE)
     {
         m_nFadeState = nState;
-        unsigned char nShadowMode = g_pAppManager->m_pClientExoApp
+        unsigned char nShadowMode = g_pAppManager->GetClientExoApp()
             ->GetClientOptions()->m_nObjectShadowMode;
         if (nState == FADE_STATE_VISIBLE)
         {
@@ -1854,7 +1854,7 @@ void CSWCObject::SetFadeState(unsigned char nState)
                 else if (nShadowMode == CClientOptions::OBJECT_SHADOWS_PLAYER)
                 {
                     OBJECT_ID oidObject = m_nId;
-                    if (oidObject == g_pAppManager->m_pClientExoApp->GetPlayerCreatureId())
+                    if (oidObject == g_pAppManager->GetClientExoApp()->GetPlayerCreatureId())
                     {
                         TurnOnShadows();
                         HideShadowBlob();
@@ -1887,7 +1887,7 @@ void CSWCObject::SetFadeState(unsigned char nState)
                 else if (nShadowMode == CClientOptions::OBJECT_SHADOWS_PLAYER)
                 {
                     OBJECT_ID oidObject = m_nId;
-                    if (oidObject == g_pAppManager->m_pClientExoApp->GetPlayerCreatureId())
+                    if (oidObject == g_pAppManager->GetClientExoApp()->GetPlayerCreatureId())
                     {
                         TurnOffShadows();
                         HideShadowBlob();
@@ -2036,14 +2036,14 @@ int CSWCObject::DisableBumpedOutShell()
 // PC 0x0063D470  Xbox 0x000978E0
 void CSWCObject::ClearAllActions()
 {
-    CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
     OBJECT_ID nServerId = pServerExoApp->ClientToServerObjectId(m_nId);
     pServerExoApp->ClearAllActions(nServerId);
 }
 // PC 0x0063D490  Xbox 0x00097900
 void CSWCObject::ClearAllQueuedCombatActions()
 {
-    CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
     OBJECT_ID nServerId = pServerExoApp->ClientToServerObjectId(m_nId);
     pServerExoApp->ClearAllQueuedCombatActions(nServerId);
 }
@@ -2056,14 +2056,14 @@ CSWSObject* CSWCObject::GetServerObject()
         {
             return NULL;
         }
-        CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
         if (pServerExoApp == NULL)
         {
             return NULL;
         }
         OBJECT_ID nServerId = m_nId;
         nServerId = pServerExoApp->ClientToServerObjectId(nServerId);
-        pServerExoApp = g_pAppManager->m_pServerExoApp;
+        pServerExoApp = g_pAppManager->GetServerExoApp();
         CGameObject* pObject = pServerExoApp->GetGameObject(nServerId);
         if (pObject != NULL)
         {
@@ -2117,7 +2117,7 @@ unsigned char CSWCObject::GetReticlePoint(Vector& vPoint)
             {
                 pHook->GetWorld(vPoint, qOrientation);
                 CAurCamera* pCamera =
-                    g_pAppManager->m_pClientExoApp->GetModuleCamera();
+                    g_pAppManager->GetClientExoApp()->GetModuleCamera();
                 Vector vView = -pCamera->GetOrientation().zdir();
 
                 if (vView * vPoint > vView * pCamera->GetPosition())
@@ -2131,9 +2131,9 @@ unsigned char CSWCObject::GetReticlePoint(Vector& vPoint)
 
                 vPoint = pCamera->MapToScreen(vPoint, true);
                 vPoint.m_fX *=
-                    g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nWidth;
+                    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nWidth;
                 vPoint.m_fY *=
-                    g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nHeight;
+                    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nHeight;
                 return nResult;
             }
         }

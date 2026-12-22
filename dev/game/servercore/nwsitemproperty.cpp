@@ -103,7 +103,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
     pAttackEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
         (pAttackEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     {
-        OBJECT_ID oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->GetId();
 
         pAttackEffect->SetCreator(oidItem);
     }
@@ -139,7 +139,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
             CSWSEffectListHandler::ATTACK_BONUS_UNARMED);
     }
     pAttackEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_RACIAL_GROUP,
-            g_pRules->m_nNumRaces);
+            g_pRules->GetNumRaces());
     if (pProperty->m_nPropertyName ==
         CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_ALIGNMENT_GROUP)
     {
@@ -183,7 +183,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
     pDamageEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
         (pDamageEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     {
-        OBJECT_ID oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->GetId();
 
         pDamageEffect->SetCreator(oidItem);
     }
@@ -221,7 +221,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
     pDamageEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_TYPE,
             pItem->GetDamageFlags());
     pDamageEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP,
-            g_pRules->m_nNumRaces);
+            g_pRules->GetNumRaces());
     if (pProperty->m_nPropertyName ==
         CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_ALIGNMENT_GROUP)
     {
@@ -303,13 +303,13 @@ int CSWSItemPropertyHandler::ApplyEnhancementPenalty(CSWSItem* pItem,
     pAttackEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
         (pAttackEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     {
-        OBJECT_ID oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->GetId();
 
         pAttackEffect->SetCreator(oidItem);
     }
     pAttackEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_BONUS, nAmount);
     pAttackEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_RACIAL_GROUP,
-            g_pRules->m_nNumRaces);
+            g_pRules->GetNumRaces());
     if (nIndex == INVENTORY_SLOT_RIGHTHAND)
     {
         pAttackEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON,
@@ -356,7 +356,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementPenalty(CSWSItem* pItem,
     pDamageEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
         (pDamageEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     {
-        OBJECT_ID oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->GetId();
 
         pDamageEffect->SetCreator(oidItem);
     }
@@ -394,7 +394,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementPenalty(CSWSItem* pItem,
     pDamageEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_TYPE,
             pItem->GetDamageFlags());
     pDamageEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP,
-            g_pRules->m_nNumRaces);
+            g_pRules->GetNumRaces());
     nBaseItem = pItem->m_nBaseItem;
     nWeaponWield = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield;
     if (nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
@@ -427,7 +427,7 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
         {
-            OBJECT_ID oidItem = pItem->m_nId;
+            OBJECT_ID oidItem = pItem->GetId();
 
             pEffect->SetCreator(oidItem);
         }
@@ -469,7 +469,7 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
         {
             pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON, CSWSEffectListHandler::DAMAGE_BONUS_UNARMED);
         }
-        pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
+        pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP, g_pRules->GetNumRaces());
         if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_ALIGNMENT_GROUP)
         {
             unsigned short nSubtype = pProperty->m_nSubtype;
@@ -499,9 +499,9 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
             pOffHandEffect->CopyEffect(pEffect, FALSE);
             pOffHandEffect->SetInteger(
                 CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON, CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
-            ((CSWSObject*)pCreature)->ApplyEffect(pOffHandEffect, bLoading, FALSE);
+            (pCreature)->ApplyEffect(pOffHandEffect, bLoading, FALSE);
         }
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+        (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -564,7 +564,7 @@ int CSWSItemPropertyHandler::ApplyAttackBonus(CSWSItem* pItem,
                 CSWSEffectListHandler::ATTACK_BONUS_UNARMED);
         }
         pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_RACIAL_GROUP,
-                            g_pRules->m_nNumRaces);
+                            g_pRules->GetNumRaces());
         if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_ALIGNMENT_GROUP)
         {
             unsigned short nSubtype = pProperty->m_nSubtype;
@@ -642,12 +642,12 @@ int CSWSItemPropertyHandler::ApplyAttackPenalty(CSWSItem* pItem,
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     {
-        OBJECT_ID oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->GetId();
 
         pEffect->SetCreator(oidItem);
     }
     pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_BONUS, nAmount);
-    pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
+    pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_RACIAL_GROUP, g_pRules->GetNumRaces());
     if (nIndex == INVENTORY_SLOT_RIGHTHAND)
     {
         pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON, CSWSEffectListHandler::ATTACK_BONUS_ONHAND);
@@ -679,9 +679,9 @@ int CSWSItemPropertyHandler::ApplyAttackPenalty(CSWSItem* pItem,
         pOffHandEffect->CopyEffect(pEffect, FALSE);
         pOffHandEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON,
                                    CSWSEffectListHandler::ATTACK_BONUS_OFFHAND);
-        ((CSWSObject*)pCreature)->ApplyEffect(pOffHandEffect, bLoading, FALSE);
+        (pCreature)->ApplyEffect(pOffHandEffect, bLoading, FALSE);
     }
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+    (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -700,9 +700,9 @@ int CSWSItemPropertyHandler::ApplyLight(CSWSItem* pItem,
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-        pEffect->SetCreator(pItem->m_nId);
+        pEffect->SetCreator(pItem->GetId());
         pEffect->SetInteger(0, 5000);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
+        (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
     }
 
     return 0;
@@ -732,7 +732,7 @@ int CSWSItemPropertyHandler::ApplyAbilityBonus(CSWSItem* pItem,
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-        pEffect->SetCreator(pItem->m_nId);
+        pEffect->SetCreator(pItem->GetId());
         switch (pProperty->m_nSubtype)
         {
         case 0:
@@ -757,7 +757,7 @@ int CSWSItemPropertyHandler::ApplyAbilityBonus(CSWSItem* pItem,
             break;
         }
         pEffect->SetInteger(1, nAmount);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+        (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -786,14 +786,14 @@ int CSWSItemPropertyHandler::ApplyACBonus(CSWSItem* pItem,
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-        pEffect->SetCreator(pItem->m_nId);
+        pEffect->SetCreator(pItem->GetId());
         nBaseItem = pItem->m_nBaseItem;
         pEffect->SetInteger(
             CSWSEffectListHandler::AC_INTEGER_TYPE,
             g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nACEnchantType);
         pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_BONUS, nAmount);
         pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_DAMAGE_FLAGS, CSWSEffectListHandler::DAMAGE_FLAG_PHYSICAL);
-        pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
+        pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_RACIAL_GROUP, g_pRules->GetNumRaces());
         if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_ALIGNMENT_GROUP)
         {
             int nSubtype = pProperty->m_nSubtype;
@@ -811,7 +811,7 @@ int CSWSItemPropertyHandler::ApplyACBonus(CSWSItem* pItem,
         {
             pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_RACIAL_GROUP, pProperty->m_nSubtype);
         }
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+        (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -840,9 +840,9 @@ int CSWSItemPropertyHandler::ApplyImprovedForceResistance(
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-        pEffect->SetCreator(pItem->m_nId);
+        pEffect->SetCreator(pItem->GetId());
         pEffect->SetInteger(0, nAmount);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+        (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -867,7 +867,7 @@ int CSWSItemPropertyHandler::ApplyChangedSavingThrow(CSWSItem* pItem,
     }
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-    pEffect->SetCreator(pItem->m_nId);
+    pEffect->SetCreator(pItem->GetId());
     switch (pProperty->m_nSubtype)
     {
     case IP_CONST_SAVEBASETYPE_FORTITUDE:
@@ -884,8 +884,8 @@ int CSWSItemPropertyHandler::ApplyChangedSavingThrow(CSWSItem* pItem,
     }
     pEffect->SetInteger(0, nSaveValue);
     pEffect->SetInteger(2, 0);
-    pEffect->SetInteger(3, g_pRules->m_nNumRaces);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+    pEffect->SetInteger(3, g_pRules->GetNumRaces());
+    (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -909,12 +909,12 @@ int CSWSItemPropertyHandler::ApplyChangedSavingThrowVsX(CSWSItem* pItem,
     }
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-    pEffect->SetCreator(pItem->m_nId);
+    pEffect->SetCreator(pItem->GetId());
     pEffect->SetInteger(0, nSaveValue);
     pEffect->SetInteger(1, SAVING_THROW_ALL);
-    pEffect->SetInteger(3, g_pRules->m_nNumRaces);
+    pEffect->SetInteger(3, g_pRules->GetNumRaces());
     pEffect->SetInteger(2, pProperty->m_nSubtype);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+    (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -930,7 +930,7 @@ int CSWSItemPropertyHandler::ApplySpecialWalk(CSWSItem* pItem,
     pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
                           SUBTYPE_MAGICAL;
     {
-        OBJECT_ID oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->GetId();
 
         pEffect->SetCreator(oidItem);
     }
@@ -938,20 +938,20 @@ int CSWSItemPropertyHandler::ApplySpecialWalk(CSWSItem* pItem,
     pEffect->SetInteger(0, pProperty->m_nSubtype);
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
+    (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
 
     pEffect = new CGameEffect(1);
     pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
                           SUBTYPE_MAGICAL;
     {
-        OBJECT_ID oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->GetId();
 
         pEffect->SetCreator(oidItem);
     }
     pEffect->m_nType = CSWSEffectListHandler::EFFECT_LIMIT_MOVEMENT_SPEED;
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
+    (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
 
     return 0;
 }
@@ -966,8 +966,8 @@ int CSWSItemPropertyHandler::ApplyTrueSeeing(CSWSItem* pItem,
     pEffect->m_nType = CSWSEffectListHandler::EFFECT_TRUESEEING;
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-    pEffect->SetCreator(pItem->m_nId);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+    pEffect->SetCreator(pItem->GetId());
+    (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -985,13 +985,13 @@ int CSWSItemPropertyHandler::ApplyFreedomOfMovement(CSWSItem* pItem,
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
         {
-            OBJECT_ID oidItem = pItem->m_nId;
+            OBJECT_ID oidItem = pItem->GetId();
 
             pEffect->SetCreator(oidItem);
         }
         pEffect->SetInteger(0, CSWSEffectListHandler::IMMUNITY_TYPE_PARALYSIS);
-        pEffect->SetInteger(1, g_pRules->m_nNumRaces);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
+        pEffect->SetInteger(1, g_pRules->GetNumRaces());
+        (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
     }
     {
         CGameEffect* pEffect = new CGameEffect(1);
@@ -1000,13 +1000,13 @@ int CSWSItemPropertyHandler::ApplyFreedomOfMovement(CSWSItem* pItem,
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
         {
-            OBJECT_ID oidItem = pItem->m_nId;
+            OBJECT_ID oidItem = pItem->GetId();
 
             pEffect->SetCreator(oidItem);
         }
         pEffect->SetInteger(0, CSWSEffectListHandler::IMMUNITY_TYPE_SLOW);
-        pEffect->SetInteger(1, g_pRules->m_nNumRaces);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
+        pEffect->SetInteger(1, g_pRules->GetNumRaces());
+        (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
     }
     {
         CGameEffect* pEffect = new CGameEffect(1);
@@ -1015,13 +1015,13 @@ int CSWSItemPropertyHandler::ApplyFreedomOfMovement(CSWSItem* pItem,
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
         {
-            OBJECT_ID oidItem = pItem->m_nId;
+            OBJECT_ID oidItem = pItem->GetId();
 
             pEffect->SetCreator(oidItem);
         }
         pEffect->SetInteger(0, CSWSEffectListHandler::IMMUNITY_TYPE_ENTANGLE);
-        pEffect->SetInteger(1, g_pRules->m_nNumRaces);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
+        pEffect->SetInteger(1, g_pRules->GetNumRaces());
+        (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
     }
     {
         CGameEffect* pEffect = new CGameEffect(1);
@@ -1030,14 +1030,14 @@ int CSWSItemPropertyHandler::ApplyFreedomOfMovement(CSWSItem* pItem,
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
         {
-            OBJECT_ID oidItem = pItem->m_nId;
+            OBJECT_ID oidItem = pItem->GetId();
 
             pEffect->SetCreator(oidItem);
         }
         pEffect->SetInteger(
             0, CSWSEffectListHandler::IMMUNITY_TYPE_MOVEMENT_SPEED_DECREASE);
-        pEffect->SetInteger(1, g_pRules->m_nNumRaces);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
+        pEffect->SetInteger(1, g_pRules->GetNumRaces());
+        (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
     }
     return 0;
 }
@@ -1058,8 +1058,8 @@ int CSWSItemPropertyHandler::ApplyBonusFeat(CSWSItem* pItem,
             pEffect->m_nSubType =
                 (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) | CGameEffect::DURATION_EQUIPPED;
             pEffect->SetInteger(0, pProperty->m_nSubtype);
-            pEffect->SetCreator(pItem->m_nId);
-            ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
+            pEffect->SetCreator(pItem->GetId());
+            (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
         }
     }
 
@@ -1101,8 +1101,8 @@ int CSWSItemPropertyHandler::ApplyDamageImmunity(CSWSItem* pItem,
                 (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) | CGameEffect::DURATION_EQUIPPED;
             pEffect->SetInteger(0, nDamageFlags);
             pEffect->SetInteger(1, nAmount);
-            pEffect->SetCreator(pItem->m_nId);
-            ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
+            pEffect->SetCreator(pItem->GetId());
+            (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
         }
     }
 
@@ -1140,7 +1140,7 @@ int CSWSItemPropertyHandler::ApplyDamagePenalty(CSWSItem* pItem,
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     {
-        OBJECT_ID oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->GetId();
 
         pEffect->SetCreator(oidItem);
     }
@@ -1170,7 +1170,7 @@ int CSWSItemPropertyHandler::ApplyDamagePenalty(CSWSItem* pItem,
     }
     pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_BONUS, nAmount);
     pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_TYPE, pItem->GetDamageFlags());
-    pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
+    pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP, g_pRules->GetNumRaces());
     nBaseItem = pItem->m_nBaseItem;
     if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
     {
@@ -1178,9 +1178,9 @@ int CSWSItemPropertyHandler::ApplyDamagePenalty(CSWSItem* pItem,
         pOffHandEffect->CopyEffect(pEffect, FALSE);
         pOffHandEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON,
                                    CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
-        ((CSWSObject*)pCreature)->ApplyEffect(pOffHandEffect, bLoading, FALSE);
+        (pCreature)->ApplyEffect(pOffHandEffect, bLoading, FALSE);
     }
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+    (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -1197,7 +1197,7 @@ int CSWSItemPropertyHandler::ApplyDamageReduction(CSWSItem* pItem,
     pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_REDUCTION;
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-    pEffect->SetCreator(pItem->m_nId);
+    pEffect->SetCreator(pItem->GetId());
     {
         CExoString sColumn("Amount");
         unsigned short nCostValue = pProperty->m_nCostValue;
@@ -1208,7 +1208,7 @@ int CSWSItemPropertyHandler::ApplyDamageReduction(CSWSItem* pItem,
     }
     pEffect->SetInteger(0, nAmount);
     pEffect->SetInteger(1, pProperty->m_nSubtype + 1);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+    (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -1225,7 +1225,7 @@ int CSWSItemPropertyHandler::ApplyDamageResistance(CSWSItem* pItem,
     pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE;
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-    pEffect->SetCreator(pItem->m_nId);
+    pEffect->SetCreator(pItem->GetId());
     {
         CExoString sColumn("Amount");
         unsigned short nCostValue = pProperty->m_nCostValue;
@@ -1236,7 +1236,7 @@ int CSWSItemPropertyHandler::ApplyDamageResistance(CSWSItem* pItem,
     }
     pEffect->SetInteger(0, 1 << pProperty->m_nSubtype);
     pEffect->SetInteger(1, nAmount);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+    (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -1253,7 +1253,7 @@ int CSWSItemPropertyHandler::ApplyDamageVulnerability(
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     {
-        OBJECT_ID oidItem = pItem->m_nId;
+        OBJECT_ID oidItem = pItem->GetId();
 
         pEffect->SetCreator(oidItem);
     }
@@ -1267,7 +1267,7 @@ int CSWSItemPropertyHandler::ApplyDamageVulnerability(
     }
     pEffect->SetInteger(0, 1 << nDamageType);
     pEffect->SetInteger(1, nAmount);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+    (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -1295,7 +1295,7 @@ int CSWSItemPropertyHandler::ApplyDecreaseAbilityScore(
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-        pEffect->SetCreator(pItem->m_nId);
+        pEffect->SetCreator(pItem->GetId());
         switch (pProperty->m_nSubtype)
         {
         case 0:
@@ -1320,7 +1320,7 @@ int CSWSItemPropertyHandler::ApplyDecreaseAbilityScore(
             break;
         }
         pEffect->SetInteger(1, nAmount);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+        (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -1350,12 +1350,12 @@ int CSWSItemPropertyHandler::ApplyDecreaseAC(CSWSItem* pItem,
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-        pEffect->SetCreator(pItem->m_nId);
+        pEffect->SetCreator(pItem->GetId());
         pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_TYPE, pProperty->m_nSubtype);
         pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_BONUS, nAmount);
-        pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
+        pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_RACIAL_GROUP, g_pRules->GetNumRaces());
         pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_DAMAGE_FLAGS, CSWSEffectListHandler::DAMAGE_FLAG_PHYSICAL);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+        (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -1384,11 +1384,11 @@ int CSWSItemPropertyHandler::ApplyDecreaseSkillModifier(
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-        pEffect->SetCreator(pItem->m_nId);
+        pEffect->SetCreator(pItem->GetId());
         pEffect->SetInteger(0, pProperty->m_nSubtype);
         pEffect->SetInteger(1, nAmount);
-        pEffect->SetInteger(2, g_pRules->m_nNumRaces);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+        pEffect->SetInteger(2, g_pRules->GetNumRaces());
+        (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -1452,9 +1452,9 @@ int CSWSItemPropertyHandler::ApplyImmunity(CSWSItem* pItem,
         (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
         CGameEffect::DURATION_EQUIPPED;
     pEffect->SetInteger(0, nImmunity);
-    pEffect->SetInteger(1, g_pRules->m_nNumRaces);
+    pEffect->SetInteger(1, g_pRules->GetNumRaces());
     pEffect->SetCreator(pItem->GetId());
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
+    (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
 
     if (bSecondImmunity)
     {
@@ -1466,9 +1466,9 @@ int CSWSItemPropertyHandler::ApplyImmunity(CSWSItem* pItem,
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
             CGameEffect::DURATION_EQUIPPED;
         pEffect->SetInteger(0, nSecondImmunity);
-        pEffect->SetInteger(1, g_pRules->m_nNumRaces);
+        pEffect->SetInteger(1, g_pRules->GetNumRaces());
         pEffect->SetCreator(pItem->GetId());
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
+        (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
     }
     return 0;
 }
@@ -1488,11 +1488,11 @@ int CSWSItemPropertyHandler::ApplySkillBonus(CSWSItem* pItem,
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-        pEffect->SetCreator(pItem->m_nId);
+        pEffect->SetCreator(pItem->GetId());
         pEffect->SetInteger(0, pProperty->m_nSubtype);
         pEffect->SetInteger(1, nAmount);
-        pEffect->SetInteger(2, g_pRules->m_nNumRaces);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+        pEffect->SetInteger(2, g_pRules->GetNumRaces());
+        (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -1509,7 +1509,7 @@ int CSWSItemPropertyHandler::ApplyRegeneration(CSWSItem* pItem,
 
     if (nAmount > 0)
     {
-        pEffect->SetCreator(pItem->m_nId);
+        pEffect->SetCreator(pItem->GetId());
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_REGENERATE;
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
@@ -1517,7 +1517,7 @@ int CSWSItemPropertyHandler::ApplyRegeneration(CSWSItem* pItem,
         pEffect->SetInteger(0, nAmount);
         pEffect->SetInteger(1, REGENERATION_INTERVAL);
         pEffect->SetInteger(4, pProperty->m_nPropertyName);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+        (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -1538,10 +1538,10 @@ int CSWSItemPropertyHandler::ApplyBlasterBoltDeflectionIncrease(
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-        pEffect->SetCreator(pItem->m_nId);
+        pEffect->SetCreator(pItem->GetId());
         pEffect->SetInteger(0, pProperty->m_nSubtype);
         pEffect->SetInteger(1, nAmount);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+        (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -1562,10 +1562,10 @@ int CSWSItemPropertyHandler::ApplyBlasterBoltDeflectionDecrease(
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-        pEffect->SetCreator(pItem->m_nId);
+        pEffect->SetCreator(pItem->GetId());
         pEffect->SetInteger(0, pProperty->m_nSubtype);
         pEffect->SetInteger(1, nAmount);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+        (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -1582,10 +1582,10 @@ int CSWSItemPropertyHandler::ApplyDisguise(CSWSItem* pItem,
     pEffect->m_nType = CSWSEffectListHandler::EFFECT_DISGUISE;
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-    pEffect->SetCreator(pItem->m_nId);
+    pEffect->SetCreator(pItem->GetId());
     pEffect->SetInteger(0, nDisguise);
     pEffect->SetInteger(1, 0);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
+    (pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -1615,7 +1615,7 @@ int CSWSItemPropertyHandler::RemoveEnhancementBonus(CSWSItem* pItem,
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_ATTACK_INCREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId &&
+            pEffect->m_oidCreator == pItem->GetId() &&
             pEffect->GetInteger(CSWSEffectListHandler::ATTACK_INTEGER_BONUS) == nAmount)
         {
             if (nIndex == INVENTORY_SLOT_RIGHTHAND)
@@ -1737,7 +1737,7 @@ int CSWSItemPropertyHandler::RemoveEnhancementBonus(CSWSItem* pItem,
         else if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_DAMAGE_INCREASE &&
                  (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                      CGameEffect::DURATION_TYPE_EQUIPPED &&
-                 pEffect->m_oidCreator == pItem->m_nId &&
+                 pEffect->m_oidCreator == pItem->GetId() &&
                  pEffect->GetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_BONUS) == nAmount)
         {
             if (nIndex == INVENTORY_SLOT_RIGHTHAND)
@@ -1893,7 +1893,7 @@ int CSWSItemPropertyHandler::RemoveEnhancementPenalty(CSWSItem* pItem,
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_ATTACK_DECREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId &&
+            pEffect->m_oidCreator == pItem->GetId() &&
             pEffect->GetInteger(CSWSEffectListHandler::ATTACK_INTEGER_BONUS) == nAmount &&
             pEffect->GetInteger(CSWSEffectListHandler::ATTACK_INTEGER_RACIAL_GROUP) ==
                 g_pRules->GetNumRaces())
@@ -1964,7 +1964,7 @@ int CSWSItemPropertyHandler::RemoveEnhancementPenalty(CSWSItem* pItem,
         else if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_DAMAGE_DECREASE &&
                  (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                      CGameEffect::DURATION_TYPE_EQUIPPED &&
-                 pEffect->m_oidCreator == pItem->m_nId &&
+                 pEffect->m_oidCreator == pItem->GetId() &&
                  pEffect->GetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_BONUS) == nAmount &&
                  pEffect->GetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP) ==
                      g_pRules->GetNumRaces())
@@ -2068,7 +2068,7 @@ int CSWSItemPropertyHandler::RemoveDamageBonus(CSWSItem* pItem,
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_DAMAGE_INCREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId &&
+            pEffect->m_oidCreator == pItem->GetId() &&
             pEffect->GetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_BONUS) ==
                 nAmount)
         {
@@ -2140,7 +2140,7 @@ int CSWSItemPropertyHandler::RemoveDamageBonus(CSWSItem* pItem,
             if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS ||
                 pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_ALIGNMENT_GROUP)
             {
-                nNumRaces = g_pRules->m_nNumRaces;
+                nNumRaces = g_pRules->GetNumRaces();
                 if (pEffect->GetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP) !=
                     nNumRaces)
                 {
@@ -2227,7 +2227,7 @@ int CSWSItemPropertyHandler::RemoveAttackBonus(CSWSItem* pItem,
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_ATTACK_INCREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId &&
+            pEffect->m_oidCreator == pItem->GetId() &&
             pEffect->GetInteger(CSWSEffectListHandler::ATTACK_INTEGER_BONUS) ==
                 nAmount)
         {
@@ -2289,7 +2289,7 @@ int CSWSItemPropertyHandler::RemoveAttackBonus(CSWSItem* pItem,
             if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS ||
                 pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_ALIGNMENT_GROUP)
             {
-                nNumRaces = g_pRules->m_nNumRaces;
+                nNumRaces = g_pRules->GetNumRaces();
                 if (pEffect->GetInteger(CSWSEffectListHandler::ATTACK_INTEGER_RACIAL_GROUP) !=
                     nNumRaces)
                 {
@@ -2377,11 +2377,11 @@ int CSWSItemPropertyHandler::RemoveAttackPenalty(CSWSItem* pItem,
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_ATTACK_DECREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId)
+            pEffect->m_oidCreator == pItem->GetId())
         {
             if (pEffect->GetInteger(0) == nAmount)
             {
-                nNumRaces = g_pRules->m_nNumRaces;
+                nNumRaces = g_pRules->GetNumRaces();
                 if (pEffect->GetInteger(2) == nNumRaces)
                 {
                     if (nIndex == INVENTORY_SLOT_RIGHTHAND)
@@ -2482,7 +2482,7 @@ int CSWSItemPropertyHandler::RemoveAbilityBonus(CSWSItem* pItem,
                 CSWSEffectListHandler::EFFECT_ABILITY_INCREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId)
+            pEffect->m_oidCreator == pItem->GetId())
         {
             if (pEffect->GetInteger(1) == nAmount)
             {
@@ -2533,7 +2533,7 @@ int CSWSItemPropertyHandler::RemoveAbilityBonus(CSWSItem* pItem,
                 default:
                     break;
                 }
-                ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+                (pCreature)->RemoveEffectById(pEffect->m_nID);
                 break;
             }
         }
@@ -2574,7 +2574,7 @@ int CSWSItemPropertyHandler::RemoveACBonus(CSWSItem* pItem,
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_AC_INCREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId &&
+            pEffect->m_oidCreator == pItem->GetId() &&
             pEffect->GetInteger(0) == nACEnchantType &&
             pEffect->GetInteger(1) == nAmount)
         {
@@ -2645,11 +2645,11 @@ int CSWSItemPropertyHandler::RemoveImprovedForceResistance(
                 CSWSEffectListHandler::EFFECT_FORCE_RESISTANCE_INCREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId)
+            pEffect->m_oidCreator == pItem->GetId())
         {
             if (pEffect->GetInteger(0) == nValue)
             {
-                ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+                (pCreature)->RemoveEffectById(pEffect->m_nID);
                 break;
             }
         }
@@ -2770,12 +2770,12 @@ int CSWSItemPropertyHandler::RemoveChangedSavingThrow(
         }
         if ((pEffect->m_nSubType & CGameEffect::DURATION_MASK) !=
                 CGameEffect::DURATION_TYPE_EQUIPPED ||
-            pEffect->m_oidCreator != pItem->m_nId ||
+            pEffect->m_oidCreator != pItem->GetId() ||
             pEffect->GetInteger(0) != nSaveValue || pEffect->GetInteger(1) != 0)
         {
             continue;
         }
-        nNumRaces = g_pRules->m_nNumRaces;
+        nNumRaces = g_pRules->GetNumRaces();
         if (pEffect->GetInteger(3) != nNumRaces)
         {
             continue;
@@ -2806,7 +2806,7 @@ int CSWSItemPropertyHandler::RemoveChangedSavingThrow(
         {
             continue;
         }
-        ((CSWSObject*)pCreature)
+        (pCreature)
             ->RemoveEffectById(pCreature->m_appliedEffects.element[i]->m_nID);
         return 0;
     }
@@ -2837,12 +2837,12 @@ int CSWSItemPropertyHandler::RemoveChangedSavingThrowVsX(
         }
         if ((pEffect->m_nSubType & CGameEffect::DURATION_MASK) !=
                 CGameEffect::DURATION_TYPE_EQUIPPED ||
-            pEffect->m_oidCreator != pItem->m_nId ||
+            pEffect->m_oidCreator != pItem->GetId() ||
             pEffect->GetInteger(0) != nSaveValue || pEffect->GetInteger(1) != 0)
         {
             continue;
         }
-        nNumRaces = g_pRules->m_nNumRaces;
+        nNumRaces = g_pRules->GetNumRaces();
         if (pEffect->GetInteger(3) != nNumRaces)
         {
             continue;
@@ -2851,7 +2851,7 @@ int CSWSItemPropertyHandler::RemoveChangedSavingThrowVsX(
         if (nEffectSubtype == nSubtype ||
             (nEffectSubtype == 0 && nSubtype == 0))
         {
-            ((CSWSObject*)pCreature)
+            (pCreature)
                 ->RemoveEffectById(pCreature->m_appliedEffects.element[i]->m_nID);
             return 0;
         }
@@ -2878,20 +2878,20 @@ int CSWSItemPropertyHandler::RemoveSpecialWalk(CSWSItem* pItem,
         pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType ==
                 CSWSEffectListHandler::EFFECT_SETWALKANIMATION &&
-            pEffect->m_oidCreator == pItem->m_nId &&
+            pEffect->m_oidCreator == pItem->GetId() &&
             (nWalk = pProperty->m_nSubtype, pEffect->GetInteger(0) == nWalk) &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED)
         {
-            ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+            (pCreature)->RemoveEffectById(pEffect->m_nID);
         }
         else if (pEffect->m_nType ==
                      CSWSEffectListHandler::EFFECT_LIMIT_MOVEMENT_SPEED &&
-                 pEffect->m_oidCreator == pItem->m_nId &&
+                 pEffect->m_oidCreator == pItem->GetId() &&
                  (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                      CGameEffect::DURATION_TYPE_EQUIPPED)
         {
-            ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+            (pCreature)->RemoveEffectById(pEffect->m_nID);
             break;
         }
     }
@@ -2911,11 +2911,11 @@ int CSWSItemPropertyHandler::RemoveTrueSeeing(CSWSItem* pItem,
     {
         pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_TRUESEEING &&
-            pEffect->m_oidCreator == pItem->m_nId &&
+            pEffect->m_oidCreator == pItem->GetId() &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED)
         {
-            ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+            (pCreature)->RemoveEffectById(pEffect->m_nID);
             break;
         }
     }
@@ -2941,7 +2941,7 @@ int CSWSItemPropertyHandler::RemoveFreedomOfMovement(CSWSItem* pItem,
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_IMMUNITY &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId &&
+            pEffect->m_oidCreator == pItem->GetId() &&
             (pEffect->GetInteger(0) ==
                  CSWSEffectListHandler::IMMUNITY_TYPE_PARALYSIS ||
              pEffect->GetInteger(0) ==
@@ -2951,7 +2951,7 @@ int CSWSItemPropertyHandler::RemoveFreedomOfMovement(CSWSItem* pItem,
              pEffect->GetInteger(0) ==
                  CSWSEffectListHandler::IMMUNITY_TYPE_MOVEMENT_SPEED_DECREASE))
         {
-            ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+            (pCreature)->RemoveEffectById(pEffect->m_nID);
         }
     }
 
@@ -2981,14 +2981,14 @@ int CSWSItemPropertyHandler::RemoveBonusFeat(CSWSItem* pItem,
     {
         pEffect = pEffects->element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_BONUSFEAT &&
-            pEffect->m_oidCreator == pItem->m_nId)
+            pEffect->m_oidCreator == pItem->GetId())
         {
             nFeat = pProperty->m_nSubtype;
             if (pEffect->GetInteger(0) == nFeat &&
                 (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                     CGameEffect::DURATION_TYPE_EQUIPPED)
             {
-                ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+                (pCreature)->RemoveEffectById(pEffect->m_nID);
                 break;
             }
         }
@@ -3088,7 +3088,7 @@ int CSWSItemPropertyHandler::RemoveDamageImmunity(CSWSItem* pItem,
                     if (pEffect->GetInteger(1) == nAmount &&
                         (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                             CGameEffect::DURATION_TYPE_EQUIPPED &&
-                        pEffect->m_oidCreator == pItem->m_nId)
+                        pEffect->m_oidCreator == pItem->GetId())
                     {
                         break;
                     }
@@ -3099,7 +3099,7 @@ int CSWSItemPropertyHandler::RemoveDamageImmunity(CSWSItem* pItem,
                     return 0;
                 }
             }
-            ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+            (pCreature)->RemoveEffectById(pEffect->m_nID);
         }
     }
 
@@ -3134,11 +3134,11 @@ int CSWSItemPropertyHandler::RemoveDamagePenalty(CSWSItem* pItem,
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_DAMAGE_DECREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId &&
+            pEffect->m_oidCreator == pItem->GetId() &&
             pEffect->GetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_BONUS) ==
                 nAmount)
         {
-            nNumRaces = g_pRules->m_nNumRaces;
+            nNumRaces = g_pRules->GetNumRaces();
             if (pEffect->GetInteger(
                     CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP) ==
                 nNumRaces)
@@ -3251,14 +3251,14 @@ int CSWSItemPropertyHandler::RemoveDamageReduction(CSWSItem* pItem,
                 CSWSEffectListHandler::EFFECT_DAMAGE_REDUCTION &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId)
+            pEffect->m_oidCreator == pItem->GetId())
         {
             if (pEffect->GetInteger(0) == nAmount)
             {
                 nSubtype = pProperty->m_nSubtype;
                 if (pEffect->GetInteger(1) == nSubtype + 1)
                 {
-                    ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+                    (pCreature)->RemoveEffectById(pEffect->m_nID);
                     break;
                 }
             }
@@ -3297,12 +3297,12 @@ int CSWSItemPropertyHandler::RemoveDamageResistance(CSWSItem* pItem,
                 CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId &&
+            pEffect->m_oidCreator == pItem->GetId() &&
             pEffect->GetInteger(0) == 1 << nDamageType)
         {
             if (pEffect->GetInteger(1) == nAmount)
             {
-                ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+                (pCreature)->RemoveEffectById(pEffect->m_nID);
                 break;
             }
         }
@@ -3338,12 +3338,12 @@ int CSWSItemPropertyHandler::RemoveDamageVulnerability(
                 CSWSEffectListHandler::EFFECT_DAMAGE_IMMUNITY_DECREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId &&
+            pEffect->m_oidCreator == pItem->GetId() &&
             pEffect->GetInteger(0) == 1 << nDamageType)
         {
             if (pEffect->GetInteger(1) == nAmount)
             {
-                ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+                (pCreature)->RemoveEffectById(pEffect->m_nID);
                 break;
             }
         }
@@ -3380,7 +3380,7 @@ int CSWSItemPropertyHandler::RemoveDecreaseAbilityScore(
                 CSWSEffectListHandler::EFFECT_ABILITY_DECREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId)
+            pEffect->m_oidCreator == pItem->GetId())
         {
             if (pEffect->GetInteger(1) == nAmount)
             {
@@ -3431,7 +3431,7 @@ int CSWSItemPropertyHandler::RemoveDecreaseAbilityScore(
                 default:
                     break;
                 }
-                ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+                (pCreature)->RemoveEffectById(pEffect->m_nID);
                 break;
             }
         }
@@ -3470,17 +3470,17 @@ int CSWSItemPropertyHandler::RemoveDecreaseAC(CSWSItem* pItem,
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_AC_DECREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId)
+            pEffect->m_oidCreator == pItem->GetId())
         {
             nSubtype = pProperty->m_nSubtype;
             if (pEffect->GetInteger(0) == nSubtype)
             {
                 if (pEffect->GetInteger(1) == nAmount)
                 {
-                    nNumRaces = g_pRules->m_nNumRaces;
+                    nNumRaces = g_pRules->GetNumRaces();
                     if (pEffect->GetInteger(2) == nNumRaces)
                     {
-                        ((CSWSObject*)pCreature)
+                        (pCreature)
                             ->RemoveEffectById(pEffect->m_nID);
                         break;
                     }
@@ -3521,17 +3521,17 @@ int CSWSItemPropertyHandler::RemoveDecreaseSkillModifier(
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_SKILL_DECREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId)
+            pEffect->m_oidCreator == pItem->GetId())
         {
             nSubtype = pProperty->m_nSubtype;
             if (pEffect->GetInteger(0) == nSubtype)
             {
                 if (pEffect->GetInteger(1) == nAmount)
                 {
-                    nNumRaces = g_pRules->m_nNumRaces;
+                    nNumRaces = g_pRules->GetNumRaces();
                     if (pEffect->GetInteger(2) == nNumRaces)
                     {
-                        ((CSWSObject*)pCreature)
+                        (pCreature)
                             ->RemoveEffectById(pEffect->m_nID);
                         break;
                     }
@@ -3605,7 +3605,7 @@ int CSWSItemPropertyHandler::RemoveImmunity(CSWSItem* pItem,
                 nImmunity &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId)
+            pEffect->m_oidCreator == pItem->GetId())
         {
             pCreature->RemoveEffectById(pEffect->m_nID);
             break;
@@ -3616,7 +3616,7 @@ int CSWSItemPropertyHandler::RemoveImmunity(CSWSItem* pItem,
                 nSecondImmunity &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId)
+            pEffect->m_oidCreator == pItem->GetId())
         {
             pCreature->RemoveEffectById(pEffect->m_nID);
             break;
@@ -3646,7 +3646,7 @@ int CSWSItemPropertyHandler::RemoveSkillBonus(CSWSItem* pItem,
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_SKILL_INCREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
-            pEffect->m_oidCreator == pItem->m_nId)
+            pEffect->m_oidCreator == pItem->GetId())
         {
             nSkill = pProperty->m_nSubtype;
             if (pEffect->GetInteger(0) == nSkill)
@@ -3654,7 +3654,7 @@ int CSWSItemPropertyHandler::RemoveSkillBonus(CSWSItem* pItem,
                 nValue = pProperty->m_nCostValue;
                 if (pEffect->GetInteger(1) == nValue)
                 {
-                    ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+                    (pCreature)->RemoveEffectById(pEffect->m_nID);
                     break;
                 }
             }
@@ -3683,11 +3683,11 @@ int CSWSItemPropertyHandler::RemoveRegeneration(CSWSItem* pItem,
         pEffect = pEffects->element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_REGENERATE &&
             pEffect->GetInteger(0) == nAmount &&
-            pEffect->m_oidCreator == pItem->m_nId &&
+            pEffect->m_oidCreator == pItem->GetId() &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED)
         {
-            ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+            (pCreature)->RemoveEffectById(pEffect->m_nID);
             break;
         }
     }
@@ -3714,11 +3714,11 @@ int CSWSItemPropertyHandler::RemoveBlasterBoltDeflectionIncrease(
         if (pEffect->m_nType ==
                 CSWSEffectListHandler::EFFECT_BLASTERDEFLECTIONINCREASE &&
             pEffect->GetInteger(0) == nAmount &&
-            pEffect->m_oidCreator == pItem->m_nId &&
+            pEffect->m_oidCreator == pItem->GetId() &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED)
         {
-            ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+            (pCreature)->RemoveEffectById(pEffect->m_nID);
             break;
         }
     }
@@ -3745,11 +3745,11 @@ int CSWSItemPropertyHandler::RemoveBlasterBoltDeflectionDecrease(
         if (pEffect->m_nType ==
                 CSWSEffectListHandler::EFFECT_BLASTERDEFLECTIONDECREASE &&
             pEffect->GetInteger(0) == nAmount &&
-            pEffect->m_oidCreator == pItem->m_nId &&
+            pEffect->m_oidCreator == pItem->GetId() &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED)
         {
-            ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+            (pCreature)->RemoveEffectById(pEffect->m_nID);
             break;
         }
     }
@@ -3776,11 +3776,11 @@ int CSWSItemPropertyHandler::RemoveDisguise(CSWSItem* pItem,
         pEffect = pEffects->element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_DISGUISE &&
             pEffect->GetInteger(0) == nAmount &&
-            pEffect->m_oidCreator == pItem->m_nId &&
+            pEffect->m_oidCreator == pItem->GetId() &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED)
         {
-            ((CSWSObject*)pCreature)->RemoveEffectById(pEffect->m_nID);
+            (pCreature)->RemoveEffectById(pEffect->m_nID);
             break;
         }
     }

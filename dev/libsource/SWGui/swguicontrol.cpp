@@ -323,7 +323,7 @@ void CSWGuiListBox::HandleMouseMove()  // PC 0x0041C400
     if (pHit != NULL)
     {
         if (pHit->AsScrollBar() == NULL && !m_bSelectOnLeftClick &&
-            (m_lItems.num <= 0 || m_lItems.element[0]->AsRadioButton() == NULL))
+            (m_lItems.num <= 0 || m_lItems[0]->AsRadioButton() == NULL))
         {
             if (m_nSelectedItem != nIndex)
             {
@@ -397,7 +397,7 @@ void CSWGuiListBox::HandleLMouseDown()
             }
 #endif
             if (m_bSelectOnLeftClick ||
-                (m_lItems.num > 0 && m_lItems.element[0]->AsRadioButton() != NULL))
+                (m_lItems.num > 0 && m_lItems[0]->AsRadioButton() != NULL))
             {
                 if (m_nSelectedItem != nItem)
                 {
@@ -747,7 +747,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041CE20  
     }
 
     if (m_nSelectedItem != -1)
-        m_lItems.element[m_nSelectedItem]->HandleInputEvent(nEvent, nState);
+        m_lItems[m_nSelectedItem]->HandleInputEvent(nEvent, nState);
     CSWGuiControl::HandleInputEvent(nEvent, nState);
 }
 #endif
@@ -765,11 +765,11 @@ void CSWGuiListBox::ClearItems()  // PC 0x00419A90  Xbox 0x002FE9E0
 #endif
         for (i = 0; i < GetNumItems(); i++)
         {
-            if (m_lItems.element[i] != NULL)
+            if (m_lItems[i] != NULL)
             {
-                delete m_lItems.element[i];
+                delete m_lItems[i];
             }
-            m_lItems.element[i] = NULL;
+            m_lItems[i] = NULL;
         }
     }
     else
@@ -778,9 +778,9 @@ void CSWGuiListBox::ClearItems()  // PC 0x00419A90  Xbox 0x002FE9E0
         {
             if (m_bRestoreExtents)
             {
-                m_lItems.element[i]->SetExtent(m_lItemExtents.element[i]);
+                m_lItems[i]->SetExtent(m_lItemExtents.element[i]);
             }
-            m_lItems.element[i]->m_pOwner = NULL;
+            m_lItems[i]->m_pOwner = NULL;
         }
     }
 #ifndef _XBOX
@@ -885,17 +885,17 @@ void CSWGuiListBox::SetSelectedControl(int nIndex, int bPlaySound)  // PC 0x0041
 {
     if (m_nSelectedItem != -1)
     {
-        m_lItems.element[m_nSelectedItem]->HandleInputEvent(1, 1);
+        m_lItems[m_nSelectedItem]->HandleInputEvent(1, 1);
     }
     if (nIndex >= 0 && nIndex < m_lItems.num)
     {
         m_nSelectedItem = nIndex;
-        m_lItems.element[m_nSelectedItem]->HandleInputEvent(GUIEVENT_MOUSE_ENTER, 1);
+        m_lItems[m_nSelectedItem]->HandleInputEvent(GUIEVENT_MOUSE_ENTER, 1);
         if (bPlaySound)
         {
             ((CSWGuiPanel*)m_pOwner)
                 ->m_pManager->PlayGuiSound(
-                    m_lItems.element[m_nSelectedItem]->m_nFocusSound);
+                    m_lItems[m_nSelectedItem]->m_nFocusSound);
         }
     }
     else
@@ -1340,7 +1340,7 @@ void CSWGuiListBox::HandleLMouseUp()
         }
         else if ((m_bSelectOnLeftClick ||
                   (m_lItems.num > 0 &&
-                   m_lItems.element[0]->AsRadioButton() != NULL)) &&
+                   m_lItems[0]->AsRadioButton() != NULL)) &&
                  g_pGuiMan->m_bLeftMouseDown && pHit->AsScrollBar() == NULL)
         {
             HandleInputEvent(GUIEVENT_ACTIVATE, 1);
@@ -2094,7 +2094,7 @@ void CSWGuiControl::Load(CSWGuiObject* pParent, CResGFF* pGFF,  // PC 0x00418800
     CResStruct cChild;
 
     m_pOwner = pParent;
-    if (pGFF->GetStructFromStruct(&cChild, &cStruct, (char*)sName.CStr()))
+    if (pGFF->GetStructFromStruct(&cChild, &cStruct, sName.CStr()))
     {
         Load(pGFF, cChild);
     }
@@ -2380,8 +2380,8 @@ void CSWGuiListBox::OrganizeControls()  // PC 0x0041B140  Xbox 0x002FF8B0
         m_nContentHeight = 0;
         for (int i = 0; i < nItems; i++)
         {
-            m_lItems.element[i]->SetExtent(m_lItemExtents.element[i]);
-            int nHeight = m_lItems.element[i]->GetIdealHeight();
+            m_lItems[i]->SetExtent(m_lItemExtents.element[i]);
+            int nHeight = m_lItems[i]->GetIdealHeight();
             if (nHeight > m_nContentHeight)
                 m_nContentHeight = nHeight;
         }
@@ -2414,7 +2414,7 @@ void CSWGuiListBox::OrganizeControls()  // PC 0x0041B140  Xbox 0x002FF8B0
         }
         if (IsOversized())
         {
-            CSWGuiLabel* pLabel = m_lItems.element[0]->AsLabel();
+            CSWGuiLabel* pLabel = m_lItems[0]->AsLabel();
             if (pLabel)
             {
                 int nFontHeight = pLabel->m_cText.GetFontHeight();
@@ -2446,7 +2446,7 @@ void CSWGuiListBox::OrganizeControls()  // PC 0x0041B140  Xbox 0x002FF8B0
     for (int i = 0; i < m_nTopVisibleItem; i++, nTop += nStride)
     {
         cExtent.m_nTop = nTop;
-        m_lItems.element[i]->SetExtent(cExtent);
+        m_lItems[i]->SetExtent(cExtent);
     }
     int nEnd = min(m_nTopVisibleItem + m_nVisibleItems, nItems);
     int nHeight = nExtraHeight + m_nContentHeight;
@@ -2460,14 +2460,14 @@ void CSWGuiListBox::OrganizeControls()  // PC 0x0041B140  Xbox 0x002FF8B0
             nTop++;
             nExtra--;
         }
-        m_lItems.element[i]->SetExtent(cExtent);
+        m_lItems[i]->SetExtent(cExtent);
         nTop += nHeight + m_nPadding;
     }
     cExtent.m_nHeight = m_nContentHeight;
     for (int i = m_nTopVisibleItem + m_nVisibleItems; i < nItems; i++, nTop += nStride)
     {
         cExtent.m_nTop = nTop;
-        m_lItems.element[i]->SetExtent(cExtent);
+        m_lItems[i]->SetExtent(cExtent);
     }
 }
 #endif
@@ -2551,7 +2551,7 @@ int CSWGuiListBox::HandleMouseCapturedMovement(int nX, int nY)
             }
             else
             {
-                nRange = m_cScrollBar.m_nMaxValue;
+                nRange = m_cScrollBar.GetMaxValue();
                 int nPosition = (int)((float)nDeltaY / nTravel * (nRange - 1) +
                                       m_nDragStartPosition + 0.5f);
                 nPosition = nPosition < 0 ? 0 : nPosition;
@@ -3402,7 +3402,7 @@ void CSWGuiListBox::SetSelectedControl(int nIndex, int bPlaySound)
 {
     if (m_nSelectedItem != -1)
     {
-        m_lItems.element[m_nSelectedItem]->HandleInputEvent(1, 1);
+        m_lItems[m_nSelectedItem]->HandleInputEvent(1, 1);
     }
     if (nIndex >= 0 && nIndex < m_lItems.num)
     {
@@ -3411,12 +3411,12 @@ void CSWGuiListBox::SetSelectedControl(int nIndex, int bPlaySound)
         {
             m_cScrollBar.SetCurValue(m_nSelectedItem + 1);
         }
-        m_lItems.element[m_nSelectedItem]->HandleInputEvent(GUIEVENT_MOUSE_ENTER, 1);
+        m_lItems[m_nSelectedItem]->HandleInputEvent(GUIEVENT_MOUSE_ENTER, 1);
         if (bPlaySound)
         {
             ((CSWGuiPanel*)m_pOwner)
                 ->m_pManager->PlayGuiSound(
-                    m_lItems.element[m_nSelectedItem]->m_nFocusSound);
+                    m_lItems[m_nSelectedItem]->m_nFocusSound);
         }
     }
     else
@@ -3588,8 +3588,8 @@ void CSWGuiListBox::OrganizeControls()
         m_nContentHeight = 0;
         for (int i = 0; i < nItems; i++)
         {
-            m_lItems.element[i]->SetExtent(m_lItemExtents.element[i]);
-            int nHeight = m_lItems.element[i]->GetIdealHeight();
+            m_lItems[i]->SetExtent(m_lItemExtents[i]);
+            int nHeight = m_lItems[i]->GetIdealHeight();
             if (nHeight > m_nContentHeight)
                 m_nContentHeight = nHeight;
         }
@@ -3622,7 +3622,7 @@ void CSWGuiListBox::OrganizeControls()
         }
         if (IsOversized())
         {
-            CSWGuiLabel* pLabel = m_lItems.element[0]->AsLabel();
+            CSWGuiLabel* pLabel = m_lItems[0]->AsLabel();
             if (pLabel)
             {
                 int nFontHeight = pLabel->m_cText.GetFontHeight();
@@ -3658,7 +3658,7 @@ void CSWGuiListBox::OrganizeControls()
     for (int i = 0; i < m_nTopVisibleItem; i++, nTop += nStride)
     {
         cExtent.m_nTop = nTop;
-        m_lItems.element[i]->SetExtent(cExtent);
+        m_lItems[i]->SetExtent(cExtent);
     }
     int nEnd = min(m_nTopVisibleItem + m_nVisibleItems, nItems);
     int nHeight = nExtraHeight + m_nContentHeight;
@@ -3672,14 +3672,14 @@ void CSWGuiListBox::OrganizeControls()
             nTop++;
             nExtra--;
         }
-        m_lItems.element[i]->SetExtent(cExtent);
+        m_lItems[i]->SetExtent(cExtent);
         nTop += nHeight + m_nPadding;
     }
     cExtent.m_nHeight = m_nContentHeight;
     for (int i = m_nTopVisibleItem + m_nVisibleItems; i < nItems; i++, nTop += nStride)
     {
         cExtent.m_nTop = nTop;
-        m_lItems.element[i]->SetExtent(cExtent);
+        m_lItems[i]->SetExtent(cExtent);
     }
 }
 // PC 0x0041CE20  Xbox 0x00300540
@@ -3774,7 +3774,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)
     }
 
     if (m_nSelectedItem != -1)
-        m_lItems.element[m_nSelectedItem]->HandleInputEvent(nEvent, nState);
+        m_lItems[m_nSelectedItem]->HandleInputEvent(nEvent, nState);
     CSWGuiControl::HandleInputEvent(nEvent, nState);
 }
 void CSWGuiListBox::OrganizeOversized()  // PC 0x0041A2D0  Xbox 0x002FEFB0

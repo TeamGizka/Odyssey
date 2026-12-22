@@ -1062,14 +1062,14 @@ unsigned char* CAurTextureBasic::LoadImageA()
             int nCompressedSize;
             int nWidth, nHeight, nBPP;
             sprintf(sBuffer, "%s%d", m_sFileName, i);
-            ppImages[i] = (unsigned char*)AurGetImageWrapper(
+            ppImages[i] = AurGetImageWrapper(
                 sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &m_nDataSize, &m_nTxiSize,
                 &m_nTextureFormat, &m_fAlphaMean, &m_bProcessed, &m_nNumMipMaps,
                 0);
             if (ppImages[i] == NULL)
             {
                 sprintf(sBuffer, "%s0%d", m_sFileName, i);
-                ppImages[i] = (unsigned char*)AurGetImageWrapper(
+                ppImages[i] = AurGetImageWrapper(
                     sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &m_nDataSize, &m_nTxiSize,
                     &m_nTextureFormat, &m_fAlphaMean, &m_bProcessed,
                     &m_nNumMipMaps, 0);
@@ -1160,7 +1160,7 @@ unsigned char* CAurTextureBasic::LoadImageA()  // PC 0x0041F6A0  Xbox 0x0027E580
             int nCompressedSize;
             int nWidth, nHeight, nBPP;
             sprintf(sBuffer, "%s%d", m_sFileName, i);
-            ppImages[i] = (unsigned char*)AurGetImageWrapper(
+            ppImages[i] = AurGetImageWrapper(
                 sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &m_nDataSize,
                 &m_nTxiSize, &m_nTextureFormat,
                 &m_fAlphaMean, &m_bProcessed, &m_nNumMipMaps, 0);
@@ -3324,7 +3324,7 @@ unsigned int AurTextureGetTID(CAurTexture* pTexture)
 #else
     if (pTexture == NULL ||
         pTexture->GetReferencedTexture() ==
-            (CAurTexture*)CAurTextureBasic::m_pNullTexture.m_pObject)
+            CAurTextureBasic::m_pNullTexture.m_pObject)
 #endif
     {
         return 0;
@@ -3779,7 +3779,7 @@ CAurTexture* AurTextureGetNULL()
         CAurTexture* pTexture = new CAurTexture();
         CAurTextureBasic::m_pNullTexture = pTexture;
     }
-    return (CAurTexture*)CAurTextureBasic::m_pNullTexture.m_pObject;
+    return CAurTextureBasic::m_pNullTexture.m_pObject;
 }
 // PC 0x00422E30  Xbox 0x00282A70
 CAurTexture::CAurTexture()
@@ -3964,7 +3964,7 @@ CAurTexture* AurTextureGet(char* sName, CAurTexture* pReference, char* sExtra,
 #ifdef _XBOX
         pResult->SetReferencedTexture(pReference);
 #else
-        pResult->m_pReferenced = pReference;
+        pResult->SetReference(pReference);
 #endif
     }
     else
@@ -4015,9 +4015,9 @@ int AurTextureReplaceSingleReference(CAurTexture* pTexture, char* sName,
 #ifdef _XBOX
             pTexture->SetReferencedTexture(NULL);
 #else
-            pTexture->m_pReferenced = NULL;
+            pTexture->SetReference(NULL);
 #endif
-            AurTextureRelease((CAurTexture*)pBasic);
+            AurTextureRelease(pBasic);
             bReleased = true;
         }
         pNew = AurTextureGet(sNameBuf, NULL, sNewName, pTXI, nNumTXI);
@@ -4029,9 +4029,9 @@ int AurTextureReplaceSingleReference(CAurTexture* pTexture, char* sName,
 #ifdef _XBOX
             pTexture->SetReferencedTexture(NULL);
 #else
-            pTexture->m_pReferenced = NULL;
+            pTexture->SetReference(NULL);
 #endif
-            AurTextureRelease((CAurTexture*)pBasic);
+            AurTextureRelease(pBasic);
             bReleased = true;
             pNew = AurTextureGet(sName, NULL, sExtra, pTXI, nNumTXI);
         }
@@ -4063,11 +4063,11 @@ int AurTextureReplaceSingleReference(CAurTexture* pTexture, char* sName,
 #ifdef _XBOX
     pTexture->SetReferencedTexture(pNew);
 #else
-    pTexture->m_pReferenced = pNew;
+    pTexture->SetReference(pNew);
 #endif
     if (!bReleased)
     {
-        AurTextureRelease((CAurTexture*)pBasic);
+        AurTextureRelease(pBasic);
     }
     if (pTXI != NULL && pNewBasic->m_bFullyLoaded)
     {
@@ -4124,9 +4124,9 @@ int AurTextureReplaceTileReferences(CAurScene* pScene, const Vector& vPos,
             lstMatches[j]->SetReferencedTexture(pNew);
 #else
             CAurTexture* pTile = lstMatches[j];
-            pTile->m_pReferenced = pNew;
+            pTile->SetReference(pNew);
 #endif
-            AurTextureRelease((CAurTexture*)pOld);
+            AurTextureRelease(pOld);
         }
         return 1;
     }

@@ -119,7 +119,7 @@ void CSWGuiOptionsSound::SetDescription(unsigned long nStrRef)
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
                           pListBox->m_bHideScrollIcon == 0;
-    m_lblRAnalog.m_bVisible = bShowScrollIcon;
+    m_lblRAnalog.SetVisible(bShowScrollIcon);
 #else
     m_lblDescription.m_cText.m_cParams.SetStrRef(nStrRef);
     CExoString sText(m_lblDescription.m_cText.m_cParams.m_sText);
@@ -159,9 +159,9 @@ void CSWGuiOptionsSoundAdvanced::SetEAXText()
         break;
     }
     CSWGuiButton* pLeft = &m_btnEAXLeft;
-    pLeft->m_bVisible = 1;
+    pLeft->SetVisible(1);
     CSWGuiButton* pRight = &m_btnEAXRight;
-    pRight->m_bVisible = 1;
+    pRight->SetVisible(1);
     int nBest;
 #ifdef _XBOX
     nBest = 3;
@@ -177,11 +177,11 @@ void CSWGuiOptionsSoundAdvanced::SetEAXText()
 #endif
     if (m_nEAXMode == 0)
     {
-        pLeft->m_bVisible = 0;
+        pLeft->SetVisible(0);
     }
     else if (m_nEAXMode == nBest)
     {
-        pRight->m_bVisible = 0;
+        pRight->SetVisible(0);
     }
 }
 // PC 0x006DDE50
@@ -342,7 +342,7 @@ void CSWGuiOptionsMain::OnAutopauseOpt(CSWGuiControl* pControl)
 // Dead code: not in the PC executable
 void CSWGuiOptionsMain::ClosePanel()
 {
-    g_pAppManager->m_pClientExoApp->SaveOptions();
+    g_pAppManager->GetClientExoApp()->SaveOptions();
 }
 // PC 0x006DE340  Xbox 0x00117B70
 void CSWGuiOptionsMain::SetDescription(unsigned long nStrRef)
@@ -370,7 +370,7 @@ void CSWGuiOptionsMain::SetDescription(unsigned long nStrRef)
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
                           pListBox->m_bHideScrollIcon == 0;
-    m_lblRAnalog.m_bVisible = bShowScrollIcon;
+    m_lblRAnalog.SetVisible(bShowScrollIcon);
 #else
     m_lblDescription.m_cText.m_cParams.SetStrRef(nStrRef);
     CExoString sText(m_lblDescription.m_cText.m_cParams.m_sText);
@@ -432,10 +432,10 @@ void CSWGuiOptionsFeedback::OnHide(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected != 0)
     {
-        BOOL bHide = (g_pAppManager->m_pClientExoApp->GetClientOptions()
+        BOOL bHide = (g_pAppManager->GetClientExoApp()->GetClientOptions()
                          ->m_bHideUnequippable == 0);
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->m_bHideUnequippable = bHide;
     }
 }
@@ -444,10 +444,10 @@ void CSWGuiOptionsFeedback::OnTutorial(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected != 0)
     {
-        BOOL bTutorial = (g_pAppManager->m_pClientExoApp->GetClientOptions()
+        BOOL bTutorial = (g_pAppManager->GetClientExoApp()->GetClientOptions()
                              ->m_bTutorialPopups == 0);
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->m_bTutorialPopups = bTutorial;
     }
 }
@@ -457,10 +457,10 @@ void CSWGuiOptionsFeedback::OnSubtitles(CSWGuiControl* pControl)
     if (pControl->m_bSelected != 0)
     {
         BOOL bSubtitles =
-            (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bSubtitles ==
+            (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bSubtitles ==
              0);
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->m_bSubtitles = bSubtitles;
     }
 }
@@ -470,12 +470,12 @@ void CSWGuiOptionsFeedback::OnMiniMap(CSWGuiControl* pControl)
     if (pControl->m_bSelected != 0)
     {
         BOOL bMiniMap =
-            (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMiniMap ==
+            (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMiniMap ==
              0);
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->m_bMiniMap = bMiniMap;
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->InitializeMap();
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->InitializeMap();
     }
 }
 // PC 0x006DE6A0  Xbox 0x00117E50
@@ -484,16 +484,16 @@ void CSWGuiOptionsFeedback::OnFloaty(CSWGuiControl* pControl)
     if (pControl->m_bSelected != 0)
     {
 #ifdef _XBOX
-        BOOL bFloaty = (g_pAppManager->m_pClientExoApp->GetClientOptions()
+        BOOL bFloaty = (g_pAppManager->GetClientExoApp()->GetClientOptions()
                            ->m_bShowFloaty == 0);
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->m_bShowFloaty = bFloaty;
 #else
-        BOOL bFloaty = (g_pAppManager->m_pClientExoApp->GetClientOptions()
+        BOOL bFloaty = (g_pAppManager->GetClientExoApp()->GetClientOptions()
                            ->m_bFloatingNumbers == 0);
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->m_bFloatingNumbers = bFloaty;
 #endif
     }
@@ -503,10 +503,10 @@ void CSWGuiOptionsFeedback::OnSummary(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected != 0)
     {
-        BOOL bSummary = (g_pAppManager->m_pClientExoApp->GetClientOptions()
+        BOOL bSummary = (g_pAppManager->GetClientExoApp()->GetClientOptions()
                             ->m_bStatusSummary == 0);
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->m_bStatusSummary = bSummary;
     }
 }
@@ -516,7 +516,7 @@ void CSWGuiOptionsFeedback::OnHideInGameGUI(CSWGuiControl* pControl)
     if (pControl->m_bSelected != 0)
     {
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         if (pOptions != NULL)
         {
             pOptions->m_bHideInGameGUI = ~pOptions->m_bHideInGameGUI;
@@ -529,7 +529,7 @@ void CSWGuiOptionsFeedback::OnUseSmallFont(CSWGuiControl* pControl)
     if (pControl->m_bSelected != 0)
     {
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         if (pOptions != NULL)
         {
             pOptions->SetUseSmallFonts(pOptions->m_bUseSmallFonts == 0);
@@ -540,7 +540,7 @@ void CSWGuiOptionsFeedback::OnUseSmallFont(CSWGuiControl* pControl)
 void CSWGuiOptionsFeedback::SetUpOptions()
 {
     CClientOptions* pOptions =
-        g_pAppManager->m_pClientExoApp->GetClientOptions();
+        g_pAppManager->GetClientExoApp()->GetClientOptions();
     if (pOptions != NULL)
     {
 #ifdef _XBOX
@@ -634,7 +634,7 @@ void CSWGuiOptionsFeedback::SetDescription(unsigned long nStrRef)
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
                           pListBox->m_bHideScrollIcon == 0;
-    m_lblRAnalog.m_bVisible = bShowScrollIcon;
+    m_lblRAnalog.SetVisible(bShowScrollIcon);
 #else
     m_lblDescription.m_cText.m_cParams.SetStrRef(nStrRef);
     CExoString sText(m_lblDescription.m_cText.m_cParams.m_sText);
@@ -660,7 +660,7 @@ void CSWGuiOptionsFeedback::OnEnableToolTips(CSWGuiControl* pControl)
     if (pControl->m_bSelected != 0)
     {
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         if (pOptions != NULL)
         {
             pOptions->m_bEnableTooltips = ~pOptions->m_bEnableTooltips;
@@ -729,7 +729,7 @@ void CSWGuiOptionsGraphics::OnMoveGammaSlider(CSWGuiControl* pControl)
     int nValue = pControl->AsSlider()->m_nCurValue;
     float fGamma = 2.0f - (float)nValue / nMax * 1.77f;
     g_pAurora->ResetGammaRamp(fGamma, 0);
-    g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nBrightness = nValue;
+    g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nBrightness = nValue;
 }
 #endif
 // PC 0x006E6170
@@ -750,7 +750,7 @@ void CSWGuiOptionsGraphics::OnShadows(CSWGuiControl* pControl)  // PC 0x006DEDB0
     if (pControl->m_bSelected != 0)
     {
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         if (pOptions != NULL)
         {
             pOptions->SetShadows(pOptions->m_nShadows == 0);
@@ -767,8 +767,8 @@ void CSWGuiOptionsGraphics::OnGrass(CSWGuiControl* pControl)
     if (pControl->m_bSelected != 0)
     {
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
-        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
+        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
         BOOL bGrass = pOptions->m_nGrass;
         pClient->GetClientOptions()->SetGrass(bGrass == FALSE);
     }
@@ -797,7 +797,7 @@ void CSWGuiOptionsGraphics::SetDescription(unsigned long nStrRef)
 void CSWGuiOptionsGraphics::SetUpOptions()
 {
     CClientOptions* pOptions =
-        g_pAppManager->m_pClientExoApp->GetClientOptions();
+        g_pAppManager->GetClientExoApp()->GetClientOptions();
     if (pOptions != NULL)
     {
         unsigned char nBrightness = pOptions->m_nBrightness;
@@ -819,7 +819,7 @@ void CSWGuiOptionsGraphics::SetUpOptions()
 void CSWGuiOptionsGraphicsAdvanced::SetNewOptions()
 {
     CClientOptions* pOptions =
-        g_pAppManager->m_pClientExoApp->GetClientOptions();
+        g_pAppManager->GetClientExoApp()->GetClientOptions();
     if (pOptions != NULL)
     {
         pOptions->SetAntiAlias(m_nAntiAlias);
@@ -893,12 +893,12 @@ void CSWGuiOptionsGraphicsAdvanced::SetAntiAliasText()
         break;
     }
     CSWGuiButton* pLeft = &m_btnAntiAliasLeft;
-    pLeft->m_bVisible = 1;
+    pLeft->SetVisible(1);
     CSWGuiButton* pRight = &m_btnAntiAliasRight;
-    pRight->m_bVisible = 1;
+    pRight->SetVisible(1);
     if (m_nAntiAlias == 0)
     {
-        pLeft->m_bVisible = 0;
+        pLeft->SetVisible(0);
     }
     int nMax = 0;
     if (AurQueryAntiAliasingMode(2) != 0)
@@ -919,7 +919,7 @@ void CSWGuiOptionsGraphicsAdvanced::SetAntiAliasText()
     }
     if (m_nAntiAlias == 8 || m_nAntiAlias >= nMax)
     {
-        pRight->m_bVisible = 0;
+        pRight->SetVisible(0);
     }
     m_bChanged = TRUE;
 }
@@ -1097,7 +1097,7 @@ void CSWGuiOptionsGraphicsAdvanced::SetDescription(unsigned long nStrRef)
 void CSWGuiOptionsGraphicsAdvanced::SetUpOptions()
 {
     CClientOptions* pOptions =
-        g_pAppManager->m_pClientExoApp->GetClientOptions();
+        g_pAppManager->GetClientExoApp()->GetClientOptions();
     if (pOptions != NULL)
     {
         if (AurCheckFrameBufferModificationsAvailable())
@@ -1222,7 +1222,7 @@ void CSWGuiOptionsResolution::OnResolutionChosen(CSWGuiControl* pControl)  // PC
         {
             g_nDesiredFullScreenRefreshRate = cDevMode.dmDisplayFrequency;
         }
-        if (g_pAppManager->m_pClientExoApp->SetVideoMode(nMode) != 0)
+        if (g_pAppManager->GetClientExoApp()->SetVideoMode(nMode) != 0)
         {
             CExoString sValue;
             CExoIni cIni;
@@ -1255,24 +1255,24 @@ void CSWGuiOptionsSound::OnMoveVolumeSlider(CSWGuiControl* pControl)
     if (pControl == &m_sldMusic)
     {
         g_pExoSound->SetMusicVolume(fVolume, FALSE);
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nMusicVolume =
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nMusicVolume =
             nValue;
     }
     else if (pControl == &m_sldVoice)
     {
         g_pExoSound->SetDialogVolume(fVolume);
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nVoiceVolume =
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nVoiceVolume =
             nValue;
     }
     else if (pControl == &m_sldEffects)
     {
         g_pExoSound->SetSoundEffectVolume(fVolume);
-        g_pAppManager->m_pClientExoApp->GetClientOptions()
+        g_pAppManager->GetClientExoApp()->GetClientOptions()
             ->m_nSoundEffectsVolume = nValue;
     }
     else if (pControl == &m_sldMovie)
     {
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nMovieVolume =
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nMovieVolume =
             nValue;
     }
 }
@@ -1355,7 +1355,7 @@ void CSWGuiOptionsSound::OnDefault(CSWGuiControl* pControl)
         OnMoveVolumeSlider(pSlider);
 #else
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->SetDefaultSoundOptions();
         SetUpOptions();
 #endif
@@ -1365,7 +1365,7 @@ void CSWGuiOptionsSound::OnDefault(CSWGuiControl* pControl)
 void CSWGuiOptionsSound::SetUpOptions()
 {
     CClientOptions* pOptions =
-        g_pAppManager->m_pClientExoApp->GetClientOptions();
+        g_pAppManager->GetClientExoApp()->GetClientOptions();
     if (pOptions != NULL)
     {
         m_sldMusic.SetCurValue(pOptions->m_nMusicVolume);
@@ -1401,7 +1401,7 @@ void CSWGuiOptionsSoundAdvanced::HandleInputEvent(int nEvent, int nState)
                 if (m_bChanged)
                 {
                     CClientOptions* pOptions =
-                        g_pAppManager->m_pClientExoApp->GetClientOptions();
+                        g_pAppManager->GetClientExoApp()->GetClientOptions();
                     int nEAXFlags = pOptions->m_nEAXFlags;
 #ifndef _XBOX
                     g_pExoSound->ReInitialize(m_nEAXMode,
@@ -1414,11 +1414,11 @@ void CSWGuiOptionsSoundAdvanced::HandleInputEvent(int nEvent, int nState)
                         cIni.WriteIniEntry(sValue, ".\\swkotor.ini",
                                            "Sound Options", "EAX");
                     }
-                    CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+                    CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
                     unsigned char nEAX = g_pExoSound->GetEAX();
                     pApp->GetClientOptions()->m_nEAXMode = nEAX;
                     CClientOptions* pOptions2 =
-                        g_pAppManager->m_pClientExoApp->GetClientOptions();
+                        g_pAppManager->GetClientExoApp()->GetClientOptions();
                     int nSavedEAXFlags = pOptions2->m_nEAXFlags;
                     sValue.Format("%d", nSavedEAXFlags);
                     {
@@ -1445,12 +1445,12 @@ void CSWGuiOptionsSoundAdvanced::HandleInputEvent(int nEvent, int nState)
 // PC 0x006DFB60
 void CSWGuiOptionsSoundAdvanced::SetNewOptions()
 {
-    if (g_pAppManager->m_pClientExoApp->GetClientOptions() != NULL)
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL)
     {
         unsigned char nMode = m_nEAXMode;
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nEAXMode = nMode;
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nEAXMode = nMode;
         int nFlags = m_bForceSoftware;
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nEAXFlags =
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nEAXFlags =
             nFlags;
     }
 }
@@ -1512,7 +1512,7 @@ void CSWGuiOptionsSoundAdvanced::OnDefault(CSWGuiControl* pControl)
     if (pControl->m_bSelected != 0)
     {
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->SetDefaultAdvancedSoundOptions();
         SetUpOptions();
         m_bChanged = TRUE;
@@ -1522,7 +1522,7 @@ void CSWGuiOptionsSoundAdvanced::OnDefault(CSWGuiControl* pControl)
 void CSWGuiOptionsSoundAdvanced::SetUpOptions()
 {
     CClientOptions* pOptions =
-        g_pAppManager->m_pClientExoApp->GetClientOptions();
+        g_pAppManager->GetClientExoApp()->GetClientOptions();
     if (pOptions != NULL)
     {
         m_nEAXMode = pOptions->m_nEAXMode;
@@ -1543,12 +1543,12 @@ void CSWGuiOptionsMouse::OnRevMouseButtons(CSWGuiControl* pControl)
     {
         CExoString sValue;
         CExoIni cIni;
-        BOOL bReverse = g_pAppManager->m_pClientExoApp->GetClientOptions()
+        BOOL bReverse = g_pAppManager->GetClientExoApp()->GetClientOptions()
                            ->m_bReverseMouseButtons;
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->m_bReverseMouseButtons = (bReverse == FALSE);
-        int nReverse = g_pAppManager->m_pClientExoApp->GetClientOptions()
+        int nReverse = g_pAppManager->GetClientExoApp()->GetClientOptions()
                            ->m_bReverseMouseButtons;
         sValue.Format("%d", nReverse);
         CExoString sKey("Reverse Mouse Buttons");
@@ -1568,7 +1568,7 @@ void CSWGuiOptionsMouse::OnDefault(CSWGuiControl* pControl)
     if (pControl->m_bSelected != 0)
     {
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->SetDefaultMouseOptions();
         SetUpOptions();
     }
@@ -1633,7 +1633,7 @@ CSWGuiOptionsFeedback::CSWGuiOptionsFeedback(CSWGuiManager* pManager)
     CSWGuiPanel* pPanel = this;
     pPanel->SetActiveControl(&m_aCheckboxes[0], 0);
     CClientOptions* pOptions =
-        g_pAppManager->m_pClientExoApp->GetClientOptions();
+        g_pAppManager->GetClientExoApp()->GetClientOptions();
     if (pOptions != NULL)
     {
         unsigned BOOL bHide = pOptions->m_bHideUnequippable;
@@ -1712,7 +1712,7 @@ void CSWGuiOptionsSound::OnAdvanced(CSWGuiControl* pControl)
 void CSWGuiOptionsMouse::SetUpOptions()
 {
     CClientOptions* pOptions =
-        g_pAppManager->m_pClientExoApp->GetClientOptions();
+        g_pAppManager->GetClientExoApp()->GetClientOptions();
     if (pOptions != NULL)
     {
         unsigned char nSensitivity = pOptions->m_nMouseSensitivity;
@@ -1727,7 +1727,7 @@ void CSWGuiOptionsMouse::OnMoveMouseSenSlider(CSWGuiControl* pControl)
 {
     pControl->AsSlider();
     int nValue = pControl->AsSlider()->m_nCurValue;
-    g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nMouseSensitivity =
+    g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nMouseSensitivity =
         nValue;
 }
 // PC 0x006DFF10  Xbox 0x00118630
@@ -2163,7 +2163,7 @@ void CSWGuiOptionsFeedback::OnDefault(CSWGuiControl* pControl)
     if (pControl->m_bSelected != 0)
     {
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->SetDefaultFeedbackOptions();
         SetUpOptions();
     }
@@ -2238,7 +2238,7 @@ void CSWGuiOptionsGraphics::OnDefault(CSWGuiControl* pControl)
     if (pControl->m_bSelected != 0)
     {
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->SetDefaultGraphicsOptions();
         SetUpOptions();
     }
@@ -2275,7 +2275,7 @@ void CSWGuiOptionsGraphicsAdvanced::HandleInputEvent(int nEvent, int nState)
                             AurDisableVertexBufferObjects();
                         }
                     }
-                    CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+                    CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
                     pApp->GetClientOptions()->SetAntiAlias(m_nAntiAlias);
                     ReInitAurora(g_nScreenWidth, g_nScreenHeight,
                                  g_nBitsPerPixel, g_pAurora->FullScreen(), TRUE);
@@ -2320,7 +2320,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnDefault(CSWGuiControl* pControl)
     if (pControl->m_bSelected != 0)
     {
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->SetDefaultAdvancedGraphicsOptions();
         SetUpOptions();
     }
@@ -2674,15 +2674,15 @@ CSWGuiOptionsSound::CSWGuiOptionsSound(CSWGuiManager* pManager)
     m_sldMovie.AddEvent(42, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnDefault);
     m_sldGamma.SetCurValue(
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nBrightness);
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nBrightness);
     m_sldMusic.SetCurValue(
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nMusicVolume);
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nMusicVolume);
     m_sldVoice.SetCurValue(
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nVoiceVolume);
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nVoiceVolume);
     m_sldEffects.SetCurValue(
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nSoundEffectsVolume);
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nSoundEffectsVolume);
     m_sldMovie.SetCurValue(
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nMovieVolume);
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nMovieVolume);
     OnMoveGammaSlider(&m_sldGamma);
     OnMoveVolumeSlider(&m_sldMusic);
     OnMoveVolumeSlider(&m_sldVoice);
@@ -2822,7 +2822,7 @@ void CSWGuiOptionsMain::OnDownload(CSWGuiControl* pControl)
 {
     LAUNCH_DATA cLaunchData;
 
-    g_pAppManager->m_pClientExoApp->BusyWaitMenuMusic();
+    g_pAppManager->GetClientExoApp()->BusyWaitMenuMusic();
     memset(&cLaunchData, 0, sizeof(cLaunchData));
     XLaunchNewImage("d:\\downloader.xbe", &cLaunchData);
 }
@@ -3031,10 +3031,10 @@ void CSWGuiOptionsFeedback::OnRumble(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected != 0)
     {
-        BOOL bRumble = (g_pAppManager->m_pClientExoApp->GetClientOptions()
+        BOOL bRumble = (g_pAppManager->GetClientExoApp()->GetClientOptions()
                            ->m_bFloatingNumbers == 0);
         CClientOptions* pOptions =
-            g_pAppManager->m_pClientExoApp->GetClientOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->m_bFloatingNumbers = bRumble;
     }
 }

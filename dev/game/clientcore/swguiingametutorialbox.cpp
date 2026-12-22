@@ -120,7 +120,7 @@ void CSWGuiTutorialBox::PerformSetMine(CSWGuiControl* pControl)
 void CSWGuiTutorialBox::PerformPlayerFlourishWeapons(CSWGuiControl* pControl)
 {
     MessageBoxUnpause(NULL);
-    g_pAppManager->m_pClientExoApp->PlayerFlourishWeapons();
+    g_pAppManager->GetClientExoApp()->PlayerFlourishWeapons();
 }
 // PC 0x006AA480  Xbox 0x000DD110
 void CSWGuiTutorialBox::PerformBash(CSWGuiControl* pControl)
@@ -133,7 +133,7 @@ void CSWGuiTutorialBox::PerformBash(CSWGuiControl* pControl)
     {
         if (m_nActionParam != 0)
         {
-            CSWCDoor* pDoor = (CSWCDoor*)g_pAppManager->GetClientExoApp()
+            CSWCDoor* pDoor = g_pAppManager->GetClientExoApp()
                                   ->GetDoorByGameObjectID(m_oidTarget);
             if (pDoor != NULL)
             {
@@ -186,10 +186,10 @@ void CSWGuiTutorialBox::PerformNonCombatXButton(CSWGuiControl* pControl)
 {
     MessageBoxUnpause(NULL);
 #ifdef _XBOX
-    g_pAppManager->m_pClientExoApp->GetInGameGui()
+    g_pAppManager->GetClientExoApp()->GetInGameGui()
         ->m_pMainInterface->OnNonCombatXButton();
 #else
-    g_pAppManager->m_pClientExoApp->GetInGameGui();
+    g_pAppManager->GetClientExoApp()->GetInGameGui();
 #endif
 }
 // PC 0x006AA590  Xbox 0x000DD270
@@ -197,24 +197,24 @@ void CSWGuiTutorialBox::PerformCombatXButton(CSWGuiControl* pControl)
 {
     MessageBoxUnpause(NULL);
 #ifdef _XBOX
-    CGuiInGame* pInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
     pInGame->m_pMainInterface->OnCombatXButton(GUIEVENT_TOGGLE_MODE);
 #else
-    g_pAppManager->m_pClientExoApp->GetInGameGui();
+    g_pAppManager->GetClientExoApp()->GetInGameGui();
 #endif
 }
 // PC 0x006AA5D0  Xbox 0x000DD2C0
 void CSWGuiTutorialBox::PerformCombatYButton(CSWGuiControl* pControl)
 {
     MessageBoxUnpause(NULL);
-    g_pAppManager->m_pClientExoApp->GetInGameGui()
+    g_pAppManager->GetClientExoApp()->GetInGameGui()
         ->m_pMainInterface->OnCombatYButton();
 }
 // PC 0x006AA620  Xbox 0x000DD310
 void CSWGuiTutorialBox::PerformReturnToBase(CSWGuiControl* pControl)
 {
     MessageBoxUnpause(NULL);
-    ((CSWGuiInGameMap*)g_pAppManager->m_pClientExoApp->GetInGameGui()
+    ((CSWGuiInGameMap*)g_pAppManager->GetClientExoApp()->GetInGameGui()
          ->GetGuiInGameScreenPanel(6))
         ->OnXButton(NULL);
 }
@@ -225,7 +225,7 @@ int CSWGuiTutorialBox::SetNextMessage()
     CExoString sColumn;
     CExoString sIconResRef;
     unsigned long nStrRef = 0;
-    sColumn.Format("Message%i", (unsigned char)m_nMessageIndex);
+    sColumn.Format("Message%i", m_nMessageIndex);
     m_nMessageIndex++;
     CTwoDimArrays* p2DArrays = g_pRules->Get2DArrays();
     EXOXBOXASSERT(p2DArrays->m_pTutorial);
@@ -233,7 +233,7 @@ int CSWGuiTutorialBox::SetNextMessage()
     if (pTutorial->GetINTEntry(m_nTutorialReason, sColumn, (int*)&nStrRef))
     {
         BOOL bFound;
-        sColumn.Format("Message%i", (unsigned char)m_nMessageIndex);
+        sColumn.Format("Message%i", m_nMessageIndex);
         int nNextStrRef;
         p2DArrays = g_pRules->Get2DArrays();
         EXOXBOXASSERT(p2DArrays->m_pTutorial);

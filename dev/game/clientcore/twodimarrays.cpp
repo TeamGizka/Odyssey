@@ -1653,7 +1653,7 @@ BOOL CTwoDimArrays::LoadIPRPCostTables()
                 pTable->GetCExoStringEntry(i, sColumn, &sResRef);
             }
 
-            m_ppIPRPCostTables[i] = new C2DA((char*)sResRef.CStr(), FALSE);
+            m_ppIPRPCostTables[i] = new C2DA(sResRef.CStr(), FALSE);
             if (!m_ppIPRPCostTables[i]->Load2DArray())
             {
                 delete pTable;
@@ -1719,7 +1719,7 @@ BOOL CTwoDimArrays::LoadIPRPParamTables()
 
             pTable->GetCExoStringEntry(i, "TableResRef", &sResRef);
 
-            m_ppIPRPParamTables[i] = new C2DA((char*)sResRef.CStr(), FALSE);
+            m_ppIPRPParamTables[i] = new C2DA(sResRef.CStr(), FALSE);
             if (!m_ppIPRPParamTables[i]->Load2DArray())
             {
                 delete pTable;

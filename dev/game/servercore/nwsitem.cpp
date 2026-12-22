@@ -67,7 +67,7 @@ CSWSItem::CSWSItem(OBJECT_ID oidItem)
 {
     m_pItemRepository = NULL;
     m_bInventoryOpen = 0;
-    g_pAppManager->m_pServerExoApp->GetServerAIMaster()->AddObject(
+    g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(
         this, CServerAIMaster::AI_LEVEL_ITEM);
 
     m_nAnimation = ANIMATION_COMBAT_READY;
@@ -339,7 +339,7 @@ int CItemRepository::FindItemWithBaseItemType(unsigned char nItemType, int nInde
     for (nItem = 0; nItem < m_lstItems.num; nItem++)
     {
         oidItem = m_lstItems[nItem];
-        pServerExoApp = g_pAppManager->m_pServerExoApp;
+        pServerExoApp = g_pAppManager->GetServerExoApp();
         pItem = pServerExoApp->GetItemByGameObjectID(oidItem);
         if (pItem != NULL)
         {
@@ -379,13 +379,13 @@ OBJECT_ID CItemRepository::FindItemWithTag(const CExoString& sTag)
 
     for (nItem = 0; nItem < m_lstItems.num; nItem++)
     {
-        pServerExoApp = g_pAppManager->m_pServerExoApp;
+        pServerExoApp = g_pAppManager->GetServerExoApp();
         pItem = pServerExoApp->GetItemByGameObjectID(m_lstItems[nItem]);
         if (pItem != NULL)
         {
             if (pItem->m_sTag == sTag)
             {
-                return pItem->m_nId;
+                return pItem->GetId();
             }
 
             pRepository = pItem->m_pItemRepository;
@@ -412,7 +412,7 @@ BOOL CItemRepository::GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers
 
     for (int i = 0; i < m_lstItems.num; i++)
     {
-        pServerExoApp = g_pAppManager->m_pServerExoApp;
+        pServerExoApp = g_pAppManager->GetServerExoApp();
         pRepositoryItem =
             pServerExoApp->GetItemByGameObjectID(m_lstItems[i]);
         if (pItem == pRepositoryItem)
@@ -422,7 +422,7 @@ BOOL CItemRepository::GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers
 
         if (bCheckContainers && pRepositoryItem != NULL)
         {
-            int nBaseItem = pRepositoryItem->m_nBaseItem;
+            int nBaseItem = pRepositoryItem->GetBaseItemType();
             pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
             if (pBaseItem != NULL && pBaseItem->m_bContainer)
             {
@@ -445,7 +445,7 @@ BOOL CItemRepository::RemoveItem(CSWSItem* pItem)
     {
         for (int nItem = 0; nItem < m_lstItems.num; nItem++)
         {
-            if (pItem->m_nId == m_lstItems.element[nItem])
+            if (pItem->GetId() == m_lstItems[nItem])
             {
                 m_lstItems.DelIndex(nItem);
                 if (pItem->m_bNewItem)
@@ -469,8 +469,8 @@ void CItemRepository::ClearNewItems(CExoArrayList<OBJECT_ID>& lstNewItems)
 
     for (int i = lstNewItems.num - 1; i >= 0; i--)
     {
-        pServerExoApp = g_pAppManager->m_pServerExoApp;
-        pItem = pServerExoApp->GetItemByGameObjectID(lstNewItems.element[i]);
+        pServerExoApp = g_pAppManager->GetServerExoApp();
+        pItem = pServerExoApp->GetItemByGameObjectID(lstNewItems[i]);
         if (pItem != NULL)
         {
             pItem->m_bNewItem = 0;
@@ -490,7 +490,7 @@ CSWSItem* CItemRepository::ItemListGetItem(int nIndex)
         return NULL;
     }
 
-    pServerExoApp = g_pAppManager->m_pServerExoApp;
+    pServerExoApp = g_pAppManager->GetServerExoApp();
     pItem = pServerExoApp->GetItemByGameObjectID(m_lstItems[nIndex]);
     return pItem;
 }
@@ -535,8 +535,8 @@ int CItemRepository::SetParentId(OBJECT_ID oidParent)
     nItems = m_lstItems.num;
     for (i = 0; i < nItems; i++)
     {
-        pServerExoApp = g_pAppManager->m_pServerExoApp;
-        pItem = pServerExoApp->GetItemByGameObjectID(m_lstItems.element[i]);
+        pServerExoApp = g_pAppManager->GetServerExoApp();
+        pItem = pServerExoApp->GetItemByGameObjectID(m_lstItems[i]);
         if (pItem != NULL)
         {
             pItem->SetPossessor(m_oidOwner, FALSE, FALSE, OBJECT_INVALID);
@@ -745,7 +745,7 @@ void CSWSItem::SetNumActiveProperties(int nNumProperties)
 // PC 0x00553900  Xbox 0x001D3B30
 BOOL CSWSItem::ActiveProperty(unsigned short nPropertyType)
 {
-    switch ((unsigned short)nPropertyType)
+    switch (nPropertyType)
     {
     case CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM:
     case CSWItemProperty::ITEM_PROPERTY_SECURITY_SPIKE:
@@ -817,7 +817,7 @@ void CSWSItem::GetSortedPropertyStrings(CExoArrayList<CExoString>& aStrings,
     {
         CExoString sColon(":\n");
         CClientExoApp* pClientExoApp;
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         sString = pClientExoApp->GetGUIString(
             CClientExoApp::GUI_STRREF_ITEM_PROPERTY_HEADING) + sColon;
     }
@@ -1224,11 +1224,11 @@ void CItemRepository::InsertItem(CSWSItem* pItem, int nIndex)
 
     if (nIndex < 0 || nIndex >= m_lstItems.num)
     {
-        m_lstItems.Add(pItem->m_nId);
+        m_lstItems.Add(pItem->GetId());
     }
     else
     {
-        m_lstItems.Insert(pItem->m_nId, nIndex);
+        m_lstItems.Insert(pItem->GetId(), nIndex);
     }
 }
 // PC 0x0055D330  Xbox 0x001DD460
@@ -1323,7 +1323,7 @@ BOOL CItemRepository::AddItem(CSWSItem** ppItem, BOOL bMergeItem,
                     pItem->m_sLocalizedName.GetString(nLanguage, &sItemName, 0);
                     if ((unsigned long)(*ppItem)->m_nBaseItem <
                             (unsigned long)pItem->m_nBaseItem ||
-                        ((*ppItem)->m_nBaseItem == pItem->m_nBaseItem &&
+                        ((*ppItem)->GetBaseItemType() == pItem->GetBaseItemType() &&
                          sName < sItemName))
                     {
                         nPosition = nItem;
@@ -1335,7 +1335,7 @@ BOOL CItemRepository::AddItem(CSWSItem** ppItem, BOOL bMergeItem,
 
                 if (pItem->GetBaseItemType() == (*ppItem)->GetBaseItemType() &&
                     pItem->GetModelVariation() == (*ppItem)->GetModelVariation() &&
-                    (pItem->m_nId != (*ppItem)->m_nId || (ExoXboxRestart(), 1)) &&
+                    (pItem->GetId() != (*ppItem)->GetId() || (ExoXboxRestart(), 1)) &&
                     pItem->MergeItem(*ppItem) == TRUE)
 #else
                 if (pItem->GetBaseItemType() == (*ppItem)->GetBaseItemType() &&
@@ -1539,7 +1539,7 @@ void CSWSItem::CloseItemForAllPlayers()
     pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
     if (pBaseItem != NULL && pBaseItem->m_bContainer)
     {
-        pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
+        pPlayerList = g_pAppManager->GetServerExoApp()->GetPlayerList();
         for (pPosition = pPlayerList->GetHeadPos(); pPosition != NULL;
              pPlayerList->GetNext(pPosition))
         {
@@ -1551,7 +1551,7 @@ void CSWSItem::CloseItemForAllPlayers()
                 if (pPlayerObject != NULL &&
                     pPlayer->m_pContainerGUI->m_oidContainer == m_nId)
                 {
-                    CloseInventory(pPlayerObject->m_nId, TRUE);
+                    CloseInventory(pPlayerObject->GetId(), TRUE);
                 }
             }
         }
@@ -1562,25 +1562,25 @@ BOOL CSWSItem::AcquireItem(CSWSItem** ppItem, OBJECT_ID oidPossessor,
                            BOOL bDisplayFeedback)
 {
     CGameObjectArray* pObjectArray =
-        g_pAppManager->m_pServerExoApp->GetObjectArray();
+        g_pAppManager->GetServerExoApp()->GetObjectArray();
     CSWSItem* pContainer = NULL;
     CItemRepository* pRepository;
     CGameObject* pPossessor;
     BOOL bResult;
 
-    if ((*ppItem)->m_oidPossessor != oidPossessor)
+    if ((*ppItem)->GetPossessor() != oidPossessor)
     {
-        pContainer = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(
-            (*ppItem)->m_oidPossessor);
-        if (pContainer == NULL || pContainer->m_oidPossessor != oidPossessor)
+        pContainer = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(
+            (*ppItem)->GetPossessor());
+        if (pContainer == NULL || pContainer->GetPossessor() != oidPossessor)
         {
             return FALSE;
         }
-        oidPossessor = (*ppItem)->m_oidPossessor;
+        oidPossessor = (*ppItem)->GetPossessor();
     }
 
     pRepository = m_pItemRepository;
-    pPossessor = g_pAppManager->m_pServerExoApp->GetGameObject(oidPossessor);
+    pPossessor = g_pAppManager->GetServerExoApp()->GetGameObject(oidPossessor);
     if (pPossessor != NULL)
     {
         if (pPossessor->m_nObjectType == SW_OBJECT_TYPE_CREATURE)
@@ -2693,7 +2693,7 @@ void CSWSItem::AIUpdate()
         unsigned long nElapsedTime;
 
         {
-            CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             pServer->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
         }
         for (int nProperty = 0; nProperty < m_nActiveProperties; nProperty++)
@@ -2712,7 +2712,7 @@ void CSWSItem::AIUpdate()
                 {
                     unsigned long nLastUseTime = pItemProperty->m_nLastUseTime;
                     unsigned long nLastUseDay = pItemProperty->m_nLastUseDay;
-                    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+                    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
                     pServer->GetWorldTimer()->SubtractWorldTimes(
                         nCalendarDay, nTimeOfDay, nLastUseDay,
                         nLastUseTime, &nElapsedDay, &nElapsedTime);
@@ -2994,7 +2994,7 @@ void CSWSItem::RemoveItemProperties(CSWSCreature* pCreature,
     CSWItemProperty* pItemProperty;
     unsigned char nUpgradeType;
 
-    pServerAIMaster = g_pAppManager->m_pServerExoApp->GetServerAIMaster();
+    pServerAIMaster = g_pAppManager->GetServerExoApp()->GetServerAIMaster();
     if (pServerAIMaster != NULL)
     {
         nPassiveProperties = m_nPassiveProperties;
@@ -3036,7 +3036,7 @@ BOOL CSWSItem::CompareItem(CSWSItem* pItem)
         m_nActiveProperties != pItem->m_nActiveProperties ||
         m_nPassiveProperties != pItem->m_nPassiveProperties ||
         m_bPlotObject != pItem->m_bPlotObject ||
-        m_nCharges != pItem->m_nCharges || m_nBaseItem != pItem->m_nBaseItem ||
+        m_nCharges != pItem->m_nCharges || m_nBaseItem != pItem->GetBaseItemType() ||
         m_bStolen != pItem->m_bStolen ||
         m_nModelVariation != pItem->m_nModelVariation ||
         m_nBodyVariation != pItem->m_nBodyVariation ||
@@ -3110,7 +3110,7 @@ BOOL CSWSItem::MergeItem(CSWSItem* pItem)
     {
         CSWBaseItem* pBaseItem =
             g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType());
-        if (m_nStackSize + pItem->m_nStackSize > pBaseItem->GetMaxStackSize())
+        if (m_nStackSize + pItem->GetStackSize() > pBaseItem->GetMaxStackSize())
         {
             int nOldStackSize = m_nStackSize;
             m_nStackSize = pBaseItem->GetMaxStackSize();
@@ -3118,7 +3118,7 @@ BOOL CSWSItem::MergeItem(CSWSItem* pItem)
             return FALSE;
         }
 
-        m_nStackSize += pItem->m_nStackSize;
+        m_nStackSize += pItem->GetStackSize();
         return TRUE;
     }
 
@@ -3299,7 +3299,7 @@ void CSWSItem::AddWeaponSizeProperties(CExoString& sString)
     {
         CExoString sNewLine("\n\n");
         CClientExoApp* pClientExoApp;
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         sString = sString + pClientExoApp->GetGUIString(0xA4A1) + sNewLine;
     }
 }
@@ -3313,7 +3313,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
     nDamageTypes = 0;
     if ((nDamageFlags & 7) != 0)
     {
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         sString = pClientExoApp->GetGUIString(0x9698);
         nDamageTypes = 1;
     }
@@ -3324,7 +3324,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         {
             sString = sString + ", ";
         }
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         sString = sString + pClientExoApp->GetGUIString(0x9699);
         nDamageTypes++;
     }
@@ -3335,7 +3335,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         {
             sString = sString + ", ";
         }
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         sString = sString + pClientExoApp->GetGUIString(0x969A);
         nDamageTypes++;
     }
@@ -3346,7 +3346,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         {
             sString = sString + ", ";
         }
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         sString = sString + pClientExoApp->GetGUIString(0x969B);
         nDamageTypes++;
     }
@@ -3357,7 +3357,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         {
             sString = sString + ", ";
         }
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         sString = sString + pClientExoApp->GetGUIString(0x969C);
         nDamageTypes++;
     }
@@ -3368,7 +3368,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         {
             sString = sString + ", ";
         }
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         sString = sString + pClientExoApp->GetGUIString(0x969D);
         nDamageTypes++;
     }
@@ -3379,7 +3379,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         {
             sString = sString + ", ";
         }
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         sString = sString + pClientExoApp->GetGUIString(0x969E);
         nDamageTypes++;
     }
@@ -3390,7 +3390,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         {
             sString = sString + ", ";
         }
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         sString = sString + pClientExoApp->GetGUIString(0x969F);
         nDamageTypes++;
     }
@@ -3401,7 +3401,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         {
             sString = sString + ", ";
         }
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         sString = sString + pClientExoApp->GetGUIString(0x96A0);
         nDamageTypes++;
     }
@@ -3412,7 +3412,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         {
             sString = sString + ", ";
         }
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         sString = sString + pClientExoApp->GetGUIString(0x96A1);
         nDamageTypes++;
     }
@@ -3423,7 +3423,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         {
             sString = sString + ", ";
         }
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         sString = sString + pClientExoApp->GetGUIString(0x96A2);
         nDamageTypes++;
     }
@@ -3434,7 +3434,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         {
             sString = sString + ", ";
         }
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         sString = sString + pClientExoApp->GetGUIString(0xA3AF);
     }
 }

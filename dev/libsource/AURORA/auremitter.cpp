@@ -262,9 +262,9 @@ float PartEmitter::GetTileAlpha()
     {
         pTile = m_pTileData;
     }
-    else if (m_pAurObject != 0 && ((Gob*)m_pAurObject)->m_pTileData != 0)
+    else if (m_pAurObject != 0 && (m_pAurObject)->m_pTileData != 0)
     {
-        pTile = ((Gob*)m_pAurObject)->m_pTileData;
+        pTile = (m_pAurObject)->m_pTileData;
     }
 
     if (pTile != 0)
@@ -4094,7 +4094,7 @@ void PartEmitter::RenderLinked()  // PC 0x00495B20  Xbox 0x002EA390
 
     m_pEmitterMaterial->BindTexture0();
     m_pEmitterMaterial->SetBlendingMode(0);
-    qCamera = CurrentCamera->m_qOrientation;
+    qCamera = CurrentCamera->GetOrientation();
     Vector vCameraZ = CurrentCamera->m_qOrientation.zdir();
     float fInverseLife;
     if (m_nEmitterType == LIGHTNING)
@@ -4368,7 +4368,7 @@ void PartEmitter::RenderMotionBlurred()  // PC 0x00490820  Xbox 0x002E4BA0
         vCameraDirection.m_fZ = 0.0f;
     }
     vCameraDirection = CurrentCamera->m_qOrientation.zdir();
-    qCamera = CurrentCamera->m_qOrientation;
+    qCamera = CurrentCamera->GetOrientation();
 
     float fReciprocalLife;
     if (m_nEmitterType == LIGHTNING)
@@ -4701,7 +4701,7 @@ void PartEmitter::RenderStandard()  // PC 0x0048F040  Xbox 0x002E2C90
     if (m_nRenderMode == NORMAL)
     {
         vDirection = CurrentCamera->m_qOrientation.zdir();
-        qCamera = CurrentCamera->m_qOrientation;
+        qCamera = CurrentCamera->GetOrientation();
     }
     else if (m_nRenderMode == WorldZ)
     {
@@ -4716,7 +4716,7 @@ void PartEmitter::RenderStandard()  // PC 0x0048F040  Xbox 0x002E2C90
     else
     {
         vDirection = CurrentCamera->m_qOrientation.zdir();
-        qCamera = CurrentCamera->m_qOrientation;
+        qCamera = CurrentCamera->GetOrientation();
         if (qCamera.ydir() * vUp < 0.0f)
             vUp.m_fZ = -1.0f;
     }

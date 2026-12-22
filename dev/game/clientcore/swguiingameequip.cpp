@@ -122,7 +122,7 @@ void CSWGuiInGameEquip::OnSwitchRight(CSWGuiControl* pControl)
                                     ->GetIsNPCAvailable(nHigh) != 0)
                             {
                                 CClientExoApp* pClient =
-                                    g_pAppManager->m_pClientExoApp;
+                                    g_pAppManager->GetClientExoApp();
                                 OBJECT_ID oidNPC =
                                     g_pAppManager->m_pServerExoApp
                                         ->GetPartyTable()
@@ -546,7 +546,7 @@ void CSWGuiContainer::GiveItem(CSWGuiControl* pControl)
     {
         if (pControl->m_nEvent != 0)
         {
-            m_pManager->PlayGuiSound((char)pControl->m_nClickSound);
+            m_pManager->PlayGuiSound(pControl->m_nClickSound);
         }
 
 #ifdef _XBOX
@@ -2824,7 +2824,7 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        if (m_pCreature->m_pArea->GetServerArea()->GetPlayerRestrictMode())
+        if (m_pCreature->GetArea()->GetServerArea()->GetPlayerRestrictMode())
         {
             CSWGuiMessageBox* pMessage = g_pAppManager->GetClientExoApp()
                 ->GetInGameGui()->m_pMessageBox;

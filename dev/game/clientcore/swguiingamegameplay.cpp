@@ -164,7 +164,7 @@ void CSWGuiInGameGameplay::SetDifficultyText()
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         EXOXBOXASSERT(p2DArrays->m_pDifficultyOptions != NULL);
-        if (m_nDifficulty == p2DArrays->m_pDifficultyOptions->m_nNumRows - 2)
+        if (m_nDifficulty == p2DArrays->m_pDifficultyOptions->GetNumRows() - 2)
         {
             m_lblDiffRight.SetVisible(0);
         }
@@ -209,7 +209,7 @@ void CSWGuiInGameGameplay::SetDescription(unsigned long nStrRef)
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
                           pListBox->m_bHideScrollIcon == 0;
-    m_lblRAnalog.m_bVisible = bShowScrollIcon;
+    m_lblRAnalog.SetVisible(bShowScrollIcon);
 #else
     m_lblDescription.m_cText.m_cParams.SetStrRef(nStrRef);
     CExoString sText = m_lblDescription.m_cText.m_cParams.m_sText;
@@ -321,7 +321,7 @@ void CSWGuiInGameGameplay::OnDifficultyRight(CSWGuiControl* pControl)
 #ifdef _XBOX
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         EXOXBOXASSERT(p2DArrays->m_pDifficultyOptions != NULL);
-        if (m_nDifficulty != p2DArrays->m_pDifficultyOptions->m_nNumRows - 2)
+        if (m_nDifficulty != p2DArrays->m_pDifficultyOptions->GetNumRows() - 2)
 #else
         if (m_nDifficulty !=
             g_pRules->m_p2DArrays->m_pDifficultyOptions->m_nNumRows - 2)
@@ -415,26 +415,26 @@ CSWGuiInGameGameplay::CSWGuiInGameGameplay(CSWGuiManager* pManager)
 
     SetActiveControl(&m_btnDifficulty, 0);
     m_nDifficulty =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficultyLevel;
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel;
     SetDifficultyText();
     unsigned BOOL bAutoLevelUp =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bAutoLevelUpNPCs;
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bAutoLevelUpNPCs;
     CSWGuiButtonToggle* pToggle1 = m_cbAutoLevelUp.AsButtonToggle();
     pToggle1->m_bIsSelected = bAutoLevelUp;
     unsigned BOOL bAutoCenter =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook;
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMouseLook;
     CSWGuiButtonToggle* pToggle2 = m_cbInvertCam.AsButtonToggle();
     pToggle2->m_bIsSelected = bAutoCenter;
     unsigned BOOL bAutoSave =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bAutoSave;
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bAutoSave;
     CSWGuiButtonToggle* pToggle3 = m_cbAutoSave.AsButtonToggle();
     pToggle3->m_bIsSelected = bAutoSave;
     unsigned BOOL bReverse =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bReverseMinigameYAxis;
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bReverseMinigameYAxis;
     CSWGuiButtonToggle* pToggle4 = m_cbReverse.AsButtonToggle();
     pToggle4->m_bIsSelected = bReverse;
     unsigned BOOL bCombatMovement =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bCombatMovement;
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bCombatMovement;
     CSWGuiButtonToggle* pToggle5 = m_cbCombatMovement.AsButtonToggle();
     pToggle5->m_bIsSelected = bCombatMovement;
 #else
@@ -536,15 +536,15 @@ void CSWGuiInGameGameplay::FlashLabel(CSWGuiLabel* pLabel)
     int nCount = m_aFlashes.num;
     for (int i = 0; i < nCount; i++)
     {
-        if (m_aFlashes.element[i].m_pLabel == pLabel)
+        if (m_aFlashes[i].m_pLabel == pLabel)
         {
-            m_aFlashes.element[i].m_fTime = 0.25f;
+            m_aFlashes[i].m_fTime = 0.25f;
             return;
         }
     }
     m_aFlashes.SetSize(nCount + 1);
-    m_aFlashes.element[nCount].m_pLabel = pLabel;
-    m_aFlashes.element[nCount].m_fTime = 0.25f;
+    m_aFlashes[nCount].m_pLabel = pLabel;
+    m_aFlashes[nCount].m_fTime = 0.25f;
     pLabel->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
 }
 // Xbox 0x0011F4D0
@@ -552,10 +552,10 @@ void CSWGuiInGameGameplay::Draw(float fElapsed)
 {
     for (int i = m_aFlashes.num - 1; i >= 0; i--)
     {
-        m_aFlashes.element[i].m_fTime -= fElapsed;
-        if (m_aFlashes.element[i].m_fTime <= 0.0f)
+        m_aFlashes[i].m_fTime -= fElapsed;
+        if (m_aFlashes[i].m_fTime <= 0.0f)
         {
-            m_aFlashes.element[i].m_pLabel->m_cBorder.m_cParams.m_vColor =
+            m_aFlashes[i].m_pLabel->m_cBorder.m_cParams.m_vColor =
                 CGuiInGame::COLOR_BLUE;
             m_aFlashes.DelIndex(i);
         }

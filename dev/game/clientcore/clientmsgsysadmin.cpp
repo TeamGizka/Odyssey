@@ -189,7 +189,7 @@ BOOL CClientMsgSysAdmin::SendSysAdminToServerMessage(const CExoString& sMessage)
     }
     pData[0] = 's';
     memcpy(pData + 1, sMessage.CStr(), sMessage.GetLength());
-    return g_pAppManager->m_pClientExoApp->GetNetLayer()->SendMessageToPlayer(
+    return g_pAppManager->GetClientExoApp()->GetNetLayer()->SendMessageToPlayer(
         CNetLayer::PLAYERID_SERVER, pData, nLength, 0);
 }
 // PC 0x00675710  Xbox 0x000702F0

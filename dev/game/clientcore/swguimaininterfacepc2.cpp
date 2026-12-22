@@ -333,7 +333,7 @@ void CSWGuiMainInterface::ShowActionIcon(int& nIcon, const CResRef& cIcon,
 
         CSWGuiLabel* pIcon = &m_aActionIcons[nIcon];
         nIcon++;
-        pIcon->m_bVisible = 1;
+        pIcon->SetVisible(1);
     }
 }
 
@@ -1180,7 +1180,7 @@ void CSWGuiMainInterfaceStatus::Initialize(CSWGuiMainInterface* pInterface,
     }
 
     pInterface->InitControl(m_cLabel, sLabelName, 1);
-    m_cLabel.m_bVisible = 0;
+    m_cLabel.SetVisible(0);
     m_cLabel.m_cBorder.m_cParams.SetPulsingAlpha(1, 0, 1);
 }
 // PC 0x00686A20  Xbox 0x000D75D0
@@ -1191,7 +1191,7 @@ void CSWGuiMainInterfaceStatus::Update(float fElapsed)
     {
         if (fElapsed > 0.0f)
         {
-            m_cLabel.m_bVisible = m_bWasEnabled;
+            m_cLabel.SetVisible(m_bWasEnabled);
             m_bPaused = 0;
         }
     }
@@ -1201,7 +1201,7 @@ void CSWGuiMainInterfaceStatus::Update(float fElapsed)
         {
             m_bWasEnabled = m_cLabel.m_bVisible;
             m_bPaused = 1;
-            m_cLabel.m_bVisible = 0;
+            m_cLabel.SetVisible(0);
         }
     }
 #endif
@@ -1228,7 +1228,7 @@ void CSWGuiMainInterfaceStatus::Update(float fElapsed)
         m_fDisplayTime -= fElapsed;
         if (m_fDisplayTime <= 0.0f)
         {
-            m_cLabel.m_bVisible = 0;
+            m_cLabel.SetVisible(0);
         }
     }
 }
@@ -1616,12 +1616,12 @@ void CSWGuiMainInterface::Update(float fElapsed)
     {
         m_cActionDescriptionState.m_bAttackJustQueued = 0;
     }
-    m_lblSolomode.m_bVisible = g_pAppManager->GetServerExoApp()->GetPartyTable()->m_bSoloMode;
+    m_lblSolomode.SetVisible(g_pAppManager->GetServerExoApp()->GetPartyTable()->m_bSoloMode);
 #else
     CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
     m_tbSolo.m_bVisible = g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nNumMembers > 0;
     m_tbSolo.m_bIsSelected = g_pAppManager->GetServerExoApp()->GetPartyTable()->m_bSoloMode;
-    m_tbStealth.m_bVisible = pPlayer != NULL ? pPlayer->IsStealthCapable() : 0;
+    m_tbStealth.SetVisible(pPlayer != NULL ? pPlayer->IsStealthCapable() : 0);
     m_tbStealth.m_bIsSelected = pPlayer != NULL ? pPlayer->m_nStealthState : 0;
     m_tbPause.m_bIsSelected = g_pAppManager->GetClientExoApp()->GetPausedByCombat();
 
@@ -1658,7 +1658,7 @@ void CSWGuiMainInterface::UpdateActionDescription(CSWGuiControl* pControl)  // X
     else
     {
         sDescription = m_aPersonalActionLists[m_aSelectedMenu[m_nTargetType]]
-                           .element[m_nSelectedAction].m_sName;
+                           [m_nSelectedAction].m_sName;
     }
     m_cActionDescription.m_cText.m_cParams.SetText(sDescription);
     m_cActionDescription.m_cText.m_cParams.m_fAlpha = fAlpha;
@@ -1742,13 +1742,13 @@ void CSWGuiMainInterface::PopulateMenus()  // PC 0x00689D80  Xbox 0x000DA5C0
     {
         bDisabled = FALSE;
     }
-    if (pCreature->m_nId != m_oidPlayerCharacter)
+    if (pCreature->GetId() != m_oidPlayerCharacter)
     {
         for (nMenu = 0; nMenu < 5; nMenu++)
         {
             m_aSelectedMenu[nMenu] = 0;
         }
-        m_oidPlayerCharacter = pCreature->m_nId;
+        m_oidPlayerCharacter = pCreature->GetId();
     }
     if (pTarget != NULL)
     {
@@ -1906,9 +1906,9 @@ void CSWGuiMainInterface::PopulateMenus()  // PC 0x00689D80  Xbox 0x000DA5C0
         {
             bDisabled = FALSE;
         }
-        if (pCreature->m_nId != m_oidPlayerCharacter)
+        if (pCreature->GetId() != m_oidPlayerCharacter)
         {
-            m_oidPlayerCharacter = pCreature->m_nId;
+            m_oidPlayerCharacter = pCreature->GetId();
         }
         if (pTarget != NULL)
         {
@@ -2428,7 +2428,7 @@ void CSWGuiMainInterface::UpdatePortraits()
             m_aCharacters[nMember].Show(0, 0, 0, 0);
     }
 #ifdef _XBOX
-    m_lblBg2.m_bVisible = nShown > 1;
+    m_lblBg2.SetVisible(nShown > 1);
 #endif
 }
 // PC 0x00687E40  Xbox 0x000D9390
@@ -2467,8 +2467,8 @@ void CSWGuiMainInterface::InitializeMap()
     CClientOptions* pOptions = g_pAppManager->GetClientExoApp()->GetClientOptions();
     if (pOptions != NULL)
     {
-        m_lblMapborder.m_bVisible = bMapEnabled && pOptions->m_bMiniMap;
-        m_lblArrow.m_bVisible = bMapEnabled && pOptions->m_bMiniMap;
+        m_lblMapborder.SetVisible(bMapEnabled && pOptions->m_bMiniMap);
+        m_lblArrow.SetVisible(bMapEnabled && pOptions->m_bMiniMap);
     }
 }
 #ifndef _XBOX
@@ -2907,7 +2907,7 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x0068C
     CExoString sSoloMode = m_lblSolomode.m_cText.m_cParams.m_sText;
     g_pTlkTable->ParseStr(sSoloMode);
     m_lblSolomode.m_cText.m_cParams.SetText(sSoloMode);
-    int nInnerOffset = m_lblSolomode.m_cBorder.m_cParams.m_nInnerOffset;
+    int nInnerOffset = m_lblSolomode.m_cBorder.m_cParams.GetInnerOffset();
     cArrowExtent = m_lblSolomode.m_cExtent;
     int nBorder =
         m_lblSolomode.m_cBorder.m_cParams.GetBorderDim() - nInnerOffset;

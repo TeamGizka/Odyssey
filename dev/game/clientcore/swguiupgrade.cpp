@@ -161,7 +161,7 @@ void CSWGuiUpgrade::InsertUpgrade(CSWSItem* pItem, int nSlot)
             }
             else
             {
-                g_pAppManager->m_pServerExoApp->GetPartyTable()
+                g_pAppManager->GetServerExoApp()->GetPartyTable()
                     ->GetPartyItems()->RemoveItem(pItem);
             }
         }
@@ -173,7 +173,7 @@ void CSWGuiUpgrade::InsertUpgrade(CSWSItem* pItem, int nSlot)
             }
             else
             {
-                g_pAppManager->m_pServerExoApp->GetPartyTable()
+                g_pAppManager->GetServerExoApp()->GetPartyTable()
                     ->GetPartyItems()->RemoveItem(pItem);
             }
             m_aItemsAdded.Add(pItem);
@@ -449,7 +449,7 @@ void CSWGuiUpgradeItemSelect::BuildUpgradeList()
 {
 
     CExoArrayList<CSWGuiControl*> aItems;
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWPartyTable* pParty = pServer->GetPartyTable();
     CItemRepository* pRepository = pParty->GetPartyItems();
     CSWGuiListBox* pListBox = &m_lbItems;
@@ -485,7 +485,7 @@ void CSWGuiUpgradeItemSelect::BuildUpgradeList()
                              (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
             pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
                              (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
-            OBJECT_ID oidItem = pItem->m_nId;
+            OBJECT_ID oidItem = pItem->GetId();
             pEntry->SetItem(oidItem, 0, OBJECT_INVALID, 0);
             aItems.Add(pEntry);
         }
@@ -497,7 +497,7 @@ void CSWGuiUpgradeItemSelect::BuildUpgradeList()
 void CSWGuiUpgradeItemSelect::FinishUpgrading()
 {
 
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWSItem* pItem = m_pUpgradePanel->m_pSelectedItem;
     if (m_pUpgradeItem->m_bShowItemSuffix)
     {
@@ -508,7 +508,7 @@ void CSWGuiUpgradeItemSelect::FinishUpgrading()
         if (!pCreature->CanEquipItem(pItem, &nSlot, FALSE, FALSE, FALSE))
         {
             pServer->GetPartyTable()->GetPartyItems()->AddItem(&pItem, TRUE, FALSE, FALSE);
-            m_pUpgradeItem->SetItem(pItem->m_nId, 0, OBJECT_INVALID, 0);
+            m_pUpgradeItem->SetItem(pItem->GetId(), 0, OBJECT_INVALID, 0);
             bCanEquip = FALSE;
         }
         if (m_bDualWield)
@@ -556,7 +556,7 @@ void CSWGuiUpgradeItemSelect::FinishUpgrading()
     }
     else
     {
-        if (m_pUpgradeItem->m_oidItem != pItem->m_nId)
+        if (m_pUpgradeItem->m_oidItem != pItem->GetId())
         {
             BuildUpgradeList();
         }
@@ -564,7 +564,7 @@ void CSWGuiUpgradeItemSelect::FinishUpgrading()
         for (int i = 0; m_lbItems.m_lItems.num; i++)
         {
             CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)m_lbItems.GetControl(i);
-            if (pEntry->m_oidItem == pItem->m_nId)
+            if (pEntry->m_oidItem == pItem->GetId())
             {
                 m_pUpgradeItem = pEntry;
                 break;
@@ -663,7 +663,7 @@ void CSWGuiUpgradeSelection::OnPanelAdded()
     pTable->Load2DArray();
     if (m_oidItem != OBJECT_INVALID)
     {
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         CSWSItem* pItem = pServer->GetItemByGameObjectID(m_oidItem);
         if (pItem != NULL)
         {
@@ -675,7 +675,7 @@ void CSWGuiUpgradeSelection::OnPanelAdded()
         }
     }
     {
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         CSWPartyTable* pParty = pServer->GetPartyTable();
         CItemRepository* pItems = pParty->GetPartyItems();
         for (int i = 0; i < 4; i++)
@@ -765,7 +765,7 @@ void CSWGuiUpgradeSelection::GetUpgradableItems(CSWSCreature* pCreature,
 // Dead code: not in the PC executable
 void CSWGuiUpgradeSelection::AutoUpgradeDone()
 {
-    g_pAppManager->m_pClientExoApp->GetInGameGui()->HideUpgradeScreen();
+    g_pAppManager->GetClientExoApp()->GetInGameGui()->HideUpgradeScreen();
 }
 // PC 0x006C2B10  Xbox 0x000FA600
 void CSWGuiUpgradeSelection::HandleInputEvent(int nEvent, int nState)
@@ -775,7 +775,7 @@ void CSWGuiUpgradeSelection::HandleInputEvent(int nEvent, int nState)
     if (nState != 0 && (nEvent == 40 || nEvent == 46))
     {
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-        pInGame = (CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui();
+        pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
         pInGame->HideUpgradeScreen();
     }
     return CSWGuiPanel::HandleInputEvent(nEvent, nState);
@@ -948,7 +948,7 @@ void CSWGuiUpgradeItemSelect::OnUpgradableSelected(CSWGuiControl* pControl)
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         }
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
 #ifndef _XBOX
         if (pControl == &m_btnUpgradeitem)
         {
@@ -981,7 +981,7 @@ void CSWGuiUpgradeItemSelect::OnUpgradableSelected(CSWGuiControl* pControl)
                     {
                         m_bDualWield = 1;
                         m_bLeftHandItem = 0;
-                        m_oidOtherWeapon = pLeftHand->m_nId;
+                        m_oidOtherWeapon = pLeftHand->GetId();
                         pCreature->UnequipItem(pLeftHand);
                         pCreature->UnequipItem(pItem);
                     }
@@ -989,7 +989,7 @@ void CSWGuiUpgradeItemSelect::OnUpgradableSelected(CSWGuiControl* pControl)
                     {
                         m_bDualWield = 1;
                         m_bLeftHandItem = 1;
-                        m_oidOtherWeapon = pRightHand->m_nId;
+                        m_oidOtherWeapon = pRightHand->GetId();
                         pCreature->UnequipItem(pItem);
                         pCreature->UnequipItem(pRightHand);
                     }
@@ -1037,7 +1037,7 @@ void CSWGuiUpgradeItemSelect::BuildItemList(CSWSCreature* pCreature,
             pEntry->AddEvent(CSWGuiControl::EVENT_ENTER, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnControlEntered);
             pEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
             pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
-            pEntry->SetItem(pItem->m_nId, 1, pCreature->m_nId, nSlot);
+            pEntry->SetItem(pItem->GetId(), 1, pCreature->m_nId, nSlot);
             aItems.Add(pEntry);
         }
     }
@@ -1317,7 +1317,7 @@ void CSWGuiUpgrade::CloseItems()
     CSWGuiControl* pControl;
 
     ShowItems(FALSE);
-    pControl = (CSWGuiControl*)m_pItemListControl;
+    pControl = m_pItemListControl;
     m_bItemListShown = 0;
     SetActiveControl(pControl, 0);
     UpdateItems();
@@ -1513,7 +1513,7 @@ void CSWGuiUpgrade::VerifyUpgrade(CSWGuiControl* pControl)
 {
     int nSlot = m_pActiveControl->m_nIndex;
 
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui()
             ->m_pMessageBox->m_bAccepted != 0)
     {
         InsertUpgrade((CSWSItem*)pControl, nSlot);
@@ -1533,7 +1533,7 @@ void CSWGuiUpgrade::OnAssemble(CSWGuiControl* pControl)
     {
         if (pControl->m_nEvent == 45)
         {
-            m_pManager->PlayGuiSound((char)pControl->m_nClickSound);
+            m_pManager->PlayGuiSound(pControl->m_nClickSound);
         }
         m_pItemSelect->FinishUpgrading();
         m_bDeferredRemoval = 0;
@@ -1555,7 +1555,7 @@ void CSWGuiUpgrade::CancelPanel()
     delete m_pSelectedItem;
     m_pSelectedItem = m_pSelectedItemCopy;
     m_pSelectedItemCopy = NULL;
-    pPartyItems = g_pAppManager->m_pServerExoApp->GetPartyTable()->GetPartyItems();
+    pPartyItems = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetPartyItems();
     for (i = 0; i < m_aItemsAdded.num; i++)
     {
         pItem = m_aItemsAdded[i];
@@ -1597,14 +1597,14 @@ void CSWGuiUpgradeItemSelect::OnPanelAdded()
     {
         if (m_pPresetItem != NULL)
         {
-            CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             OBJECT_ID oidPossessor = m_pPresetItem->m_oidPossessor;
             CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidPossessor);
             int nSlot = pCreature->m_pInventory->GetSlotFromItem(m_pPresetItem);
             m_pUpgradeItem = new CSWUpgradeItemEntry;
             if (nSlot > 0)
             {
-                m_pUpgradeItem->SetItem(m_pPresetItem->m_nId, 1, pCreature->m_nId, nSlot);
+                m_pUpgradeItem->SetItem(m_pPresetItem->GetId(), 1, pCreature->m_nId, nSlot);
                 pCreature->UnequipItem(m_pPresetItem);
             }
             else

@@ -60,8 +60,8 @@ CSWGuiScriptSelect::CSWGuiScriptSelect(CSWGuiManager* pManager)
         pScripts->GetINTEntry(i, "AISTATE", &nAIState);
         aControls[i] = CreateOption(
             nNameStrRef, (PFNGUIEVENT)&CSWGuiScriptSelect::OnEnter, pProto);
-        m_aScripts.element[i].m_nDescriptionStrRef = nDescriptionStrRef;
-        m_aScripts.element[i].m_nAIState = nAIState;
+        m_aScripts[i].m_nDescriptionStrRef = nDescriptionStrRef;
+        m_aScripts[i].m_nAIState = nAIState;
     }
     delete pScripts;
     m_lbxScripts.AddControls(aControls, 1, 0, 0);
@@ -151,7 +151,7 @@ void CSWGuiScriptSelect::SetCreatureID(OBJECT_ID oidCreature)
         for (int i = 0; i < m_aScripts.num; i++)
         {
             CSWGuiButtonToggle* pToggle;
-            if (nAIState == m_aScripts.element[i].m_nAIState)
+            if (nAIState == m_aScripts[i].m_nAIState)
             {
                 m_lbxScripts.SetSelectedControl(i, 0);
                 pToggle = m_lbxScripts.GetControl(i)->AsButtonToggle();

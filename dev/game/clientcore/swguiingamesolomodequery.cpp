@@ -76,7 +76,7 @@ void CSWGuiInGameSoloModeQuery::HandleInputEvent(int nEvent, int nState)
 #ifndef _XBOX
         case 503:
 #endif
-            ((CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui())
+            (g_pAppManager->m_pClientExoApp->GetInGameGui())
                 ->HideSoloMode();
             return;
         }

@@ -710,10 +710,10 @@ void CSWGuiAbilitiesCharGen::Draw(float fElapsed)
 
     for (int i = nCount - 1; i >= 0; i--)
     {
-        m_lArrowHilights.element[i].m_fTimeLeft -= fElapsed;
-        if (m_lArrowHilights.element[i].m_fTimeLeft <= 0.0f)
+        m_lArrowHilights[i].m_fTimeLeft -= fElapsed;
+        if (m_lArrowHilights[i].m_fTimeLeft <= 0.0f)
         {
-            m_lArrowHilights.element[i].m_pLabel->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
+            m_lArrowHilights[i].m_pLabel->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
             m_lArrowHilights.DelIndex(i);
         }
     }
@@ -726,15 +726,15 @@ void CSWGuiAbilitiesCharGen::HilightArrow(CSWGuiLabel* pLabel)
 
     for (int i = 0; i < nCount; i++)
     {
-        if (m_lArrowHilights.element[i].m_pLabel == pLabel)
+        if (m_lArrowHilights[i].m_pLabel == pLabel)
         {
-            m_lArrowHilights.element[i].m_fTimeLeft = 0.25f;
+            m_lArrowHilights[i].m_fTimeLeft = 0.25f;
             return;
         }
     }
     m_lArrowHilights.SetSize(nCount + 1);
-    m_lArrowHilights.element[nCount].m_pLabel = pLabel;
-    m_lArrowHilights.element[nCount].m_fTimeLeft = 0.25f;
+    m_lArrowHilights[nCount].m_pLabel = pLabel;
+    m_lArrowHilights[nCount].m_fTimeLeft = 0.25f;
     pLabel->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
 }
 #endif

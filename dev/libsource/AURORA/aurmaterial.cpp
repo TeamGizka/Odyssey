@@ -11,7 +11,7 @@ List<Material*> materials;
 
 static inline CAurTexture* AsTexture(SafePointer<CAurTexture>& pPointer)
 {
-    return (CAurTexture*)pPointer.m_pObject;
+    return pPointer.m_pObject;
 }
 
 int usenewalpha = 1;
@@ -187,7 +187,7 @@ int Material::SetDownSampling(int nMax)
     char sCommand[20];
 
     sprintf(sCommand, "downsamplemax %d", nMax);
-    return AurTextureMessage((CAurTexture*)m_pTexture0.m_pObject, sCommand);
+    return AurTextureMessage(m_pTexture0.m_pObject, sCommand);
 }
 // PC 0x0047AF50  Xbox 0x002D15F0
 int Material::BumpMapIsSpecular()

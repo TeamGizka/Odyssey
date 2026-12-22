@@ -386,7 +386,7 @@ int CSWCCreatureStats::CalculateNumAttacks()
     for (int i = 0; i < m_nClassCount; i++)
     {
         nBonus +=
-            (unsigned char)g_pRules->m_lstClasses[GetClass((unsigned char)i)]
+            g_pRules->m_lstClasses[GetClass((unsigned char)i)]
                 .GetAttackBonus(GetClassLevel((unsigned char)i));
     }
     int nAttacks = (nBonus + 4) / 5;
@@ -493,7 +493,7 @@ BOOL CSWCCreatureStats_ClassInfo::HasSpell(unsigned char nLevel, unsigned long n
 {
     for (int i = 0; i < (unsigned short)m_pKnownSpellList[nLevel].num; i++)
     {
-        if (m_pKnownSpellList[nLevel].element[i] == nSpell)
+        if (m_pKnownSpellList[nLevel][i] == nSpell)
         {
             return TRUE;
         }
@@ -2095,7 +2095,7 @@ BOOL CSWCCreatureStats::HasSpell(unsigned char nLevel, unsigned long nSpell)
         for (int j = 0; j < (unsigned short)pInfo->m_pKnownSpellList[nLevel].num;
              j++)
         {
-            if (pInfo->m_pKnownSpellList[nLevel].element[j] == nSpell)
+            if (pInfo->m_pKnownSpellList[nLevel][j] == nSpell)
             {
                 return TRUE;
             }

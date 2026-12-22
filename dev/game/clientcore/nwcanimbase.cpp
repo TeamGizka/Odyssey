@@ -179,7 +179,7 @@ float CSWCAnimBase::GetAnimationTime(unsigned short nAnimation)
 
     if (m_pModel != NULL)
     {
-        m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength);
+        m_pModel->GetAnimation(sName.CStr(), &fTime, &fLength);
         if (fTime > 0.0f)
         {
             return fTime * 1000.0f;
@@ -196,7 +196,7 @@ float CSWCAnimBase::GetAnimationLength(unsigned short nAnimation)
 
     if (m_pModel != NULL)
     {
-        m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength);
+        m_pModel->GetAnimation(sName.CStr(), &fTime, &fLength);
         if (fLength > 0.0f)
         {
             return fLength * 1000.0f;
@@ -215,7 +215,7 @@ BOOL CSWCAnimBase::GetOverlayAnimationPlaying(unsigned short nAnimation)
         return FALSE;
     }
     CExoString sName = GetAnimationName(nAnimation);
-    m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength);
+    m_pModel->GetAnimation(sName.CStr(), &fTime, &fLength);
     return fTime > 0.0f;
 }
 // PC 0x0069D3E0  Xbox 0x000C9250
@@ -229,7 +229,7 @@ BOOL CSWCAnimBase::GetOverlayAnimation(unsigned short nAnimation)
         return FALSE;
     }
     CExoString sName = GetAnimationName(nAnimation);
-    return m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength) != NULL;
+    return m_pModel->GetAnimation(sName.CStr(), &fTime, &fLength) != NULL;
 }
 // PC 0x0069D490  Xbox 0x000C9300
 BOOL CSWCAnimBase::AddAnimationFlagInternal(CAurObject* pObject, int nFlag)
@@ -462,7 +462,7 @@ BOOL CSWCAnimBase::AnimationExists(unsigned short nAnimation)
     {
         return FALSE;
     }
-    m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength);
+    m_pModel->GetAnimation(sName.CStr(), &fTime, &fLength);
     return fLength >= 0.0f;
 }
 // PC 0x0069DA00  Xbox 0x000C98E0
@@ -1004,11 +1004,11 @@ void CSWCAnimBase::RefreshHilite()
                 m_pModel->SetIllumination(m_avHilite[i], 1);
                 m_pModel->SetColorShifting(m_avHilite[i], m_fAlpha, 1);
                 if (m_abHilitePulse[i] != 0 &&
-                    g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
-                    g_pAppManager->m_pClientExoApp->GetModule()->m_pArea != NULL)
+                    g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
+                    g_pAppManager->GetClientExoApp()->GetModule()->m_pArea != NULL)
                 {
 
-                    g_pAppManager->m_pClientExoApp->GetModule();
+                    g_pAppManager->GetClientExoApp()->GetModule();
                     m_pModel->GetScene();
                 }
                 break;
@@ -1018,11 +1018,11 @@ void CSWCAnimBase::RefreshHilite()
         {
             m_pModel->SetIllumination(Vector(0.0f, 0.0f, 0.0f), 1);
             m_pModel->SetColorShifting(Vector(1.0f, 1.0f, 1.0f), m_fAlpha, 1);
-            if (g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
-                g_pAppManager->m_pClientExoApp->GetModule()->m_pArea != NULL)
+            if (g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
+                g_pAppManager->GetClientExoApp()->GetModule()->m_pArea != NULL)
             {
 
-                g_pAppManager->m_pClientExoApp->GetModule();
+                g_pAppManager->GetClientExoApp()->GetModule();
             }
         }
     }
@@ -1084,7 +1084,7 @@ BOOL CSWCAnimBase::GetBoundingRect(CAurObject* pObject, CSWGuiExtent& extent)
 // PC 0x0069F1E0  Xbox 0x000CB2E0
 unsigned char CSWCAnimBase::GetCenterPoint(Vector& vCenter)
 {
-    CAurCamera* pCamera = g_pAppManager->m_pClientExoApp->GetModuleCamera();
+    CAurCamera* pCamera = g_pAppManager->GetClientExoApp()->GetModuleCamera();
     unsigned char nResult = CENTER_POINT_UNAVAILABLE;
     if (pCamera != NULL && m_pModel != NULL)
     {
@@ -1126,7 +1126,7 @@ unsigned char CSWCAnimBase::GetCenterPoint(Vector& vCenter)
             nResult = CENTER_POINT_BEHIND;
 
         vPoint = pCamera->MapToScreen(vPoint, true);
-        CSWGuiManager* pGuiManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
+        CSWGuiManager* pGuiManager = g_pAppManager->GetClientExoApp()->GetSWGuiManager();
         vCenter.m_fX = vPoint.m_fX * pGuiManager->m_nWidth;
         vCenter.m_fY = vPoint.m_fY * pGuiManager->m_nHeight;
     }

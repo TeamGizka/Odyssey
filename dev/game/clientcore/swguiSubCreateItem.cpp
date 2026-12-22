@@ -65,7 +65,7 @@ void CSWGuiCreateItemSubMenu::HandleInputEvent(int nEvent, int nState)
 
         case 40:
         case 46:
-            ((CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui())
+            (g_pAppManager->m_pClientExoApp->GetInGameGui())
                 ->HideSubItemCreateMenu();
             break;
         }
@@ -112,9 +112,9 @@ void CSWGuiCreateItemSubMenu::Back(CSWGuiControl* pControl)
     TraceCreateItemSubMenu();
     if (pControl->m_bSelected != 0)
     {
-        ((CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui())
+        (g_pAppManager->m_pClientExoApp->GetInGameGui())
             ->HideSubItemCreateMenu();
-        ((CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui())
+        (g_pAppManager->m_pClientExoApp->GetInGameGui())
             ->ShowItemCreateMenu();
     }
 }
@@ -128,14 +128,14 @@ void CSWGuiCreateItemSubMenu::CreateItem(CSWGuiControl* pControl)
     {
         CResRef cItem;
 #ifdef _XBOX
-        cItem = (char*)m_lstBlueprintNames[m_nSelection - 1]->CStr();
+        cItem = m_lstBlueprintNames[m_nSelection - 1]->CStr();
 #else
         int nIndex = pControl->m_nID - 1;
-        cItem = (char*)m_lstBlueprintNames[nIndex]->CStr();
+        cItem = m_lstBlueprintNames[nIndex]->CStr();
 #endif
         pApp = g_pAppManager->m_pClientExoApp;
         pApp->CreatureAcquireItem(pApp->GetPlayerCreatureId(), cItem);
-        pGui = (CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui();
+        pGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
         pGui->HideSubItemCreateMenu();
     }
 }
@@ -174,7 +174,7 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
         for (i = 0; i < nCount; i++)
         {
             CExoString* pName = pResources->GetString(i);
-            CResRef cResource((char*)pName->CStr());
+            CResRef cResource(pName->CStr());
             CResGFF* pGFF =
                 (CResGFF*)g_pExoResMan->GetResObject(cResource, RESTYPE_UTI);
 
@@ -183,9 +183,9 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
                 pGFF = new CResGFF;
                 strncpy(pGFF->m_szFileType, "UTI ", 4);
 #ifdef _XBOX
-                g_pExoResMan->SetResObject((char*)pName->CStr(), RESTYPE_UTI, pGFF);
+                g_pExoResMan->SetResObject(pName->CStr(), RESTYPE_UTI, pGFF);
 #else
-                CResRef cNewResource((char*)pName->CStr());
+                CResRef cNewResource(pName->CStr());
                 g_pExoResMan->SetResObject(cNewResource, RESTYPE_UTI, pGFF);
 #endif
                 bCreated = TRUE;

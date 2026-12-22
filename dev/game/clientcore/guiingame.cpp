@@ -390,7 +390,7 @@ int CGuiInGame::CloseDialog()
                         g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
                     if (pCharacter != NULL)
                     {
-                        OBJECT_ID oidCharacter = pCharacter->m_nId;
+                        OBJECT_ID oidCharacter = pCharacter->GetId();
                         if (g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidCharacter)
                             == m_oidPostDialogCharacterSwitch)
                             break;
@@ -500,7 +500,7 @@ void CGuiInGame::LoadCameraModelForDialog(const CResRef& cCameraModel)
 {
     if (cCameraModel.IsValid() && !m_bAnimatedCameraLoaded)
     {
-        CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
+        CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
         if (pModule != NULL)
         {
             pModule->LoadAnimatedCamera(cCameraModel);
@@ -2405,9 +2405,9 @@ CPlaceableCamera* CGuiInGame::GetPlaceableCamera(int nCamera)
 void CGuiInGame::UpdateMessageGUI()
 {
     ((CSWGuiInGameMessages*)m_apScreenPanels[4])
-        ->AddMessages((CGuiInGameMessage*)m_pMessageBuffer, m_MessageBufferSize);
+        ->AddMessages(m_pMessageBuffer, m_MessageBufferSize);
     ((CSWGuiInGameMessages*)m_apScreenPanels[4])
-        ->AddDialogMessages((CGuiInGameDialogMessage*)m_pDialogBuffer,
+        ->AddDialogMessages(m_pDialogBuffer,
                             m_nDialogBufferSize);
 }
 // Dead code: not in the PC executable
@@ -2822,7 +2822,7 @@ void CGuiInGame::AppendToDialogBuffer(const CExoString& sMessage,
 {
     if (sMessage != "")
     {
-        CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
         CSWCObject* pObject = pApp->GetGameObject(oidSpeaker);
         if (pObject != NULL)
         {
@@ -3156,7 +3156,7 @@ void CGuiInGame::SetDialogAnimations()
             if (pObject->AsSWCCreature() != NULL)
             {
                 CSWCCreature* pCreature = pObject->AsSWCCreature();
-                OBJECT_ID oidCreature = pCreature->m_nId;
+                OBJECT_ID oidCreature = pCreature->GetId();
                 if (CanPlayDialogAnimations(oidCreature) && pCreature != NULL)
                 {
                     pCreature->m_bPlayedOutOfPlace = FALSE;
@@ -3172,7 +3172,7 @@ void CGuiInGame::SetDialogAnimations()
                 if (pPlaceable != NULL)
                 {
                     pPlaceable->m_bPlayedOutOfPlace = FALSE;
-                    pPlaceable->SetAnimation(pServerPlaceable->m_nAnimation, 0, 0);
+                    pPlaceable->SetAnimation(pServerPlaceable->GetAnimation(), 0, 0);
                     pPlaceable->m_pAnimBase->SetInCutscene(FALSE);
                 }
 #ifdef _XBOX
@@ -3390,7 +3390,7 @@ void CGuiInGame::SetDialogAnimations()
         if (pCharacter != NULL)
         {
             pCharacter->m_pAnimBase->SetInCutscene(TRUE);
-            m_aDialogParticipants[i] = pCharacter->m_nId;
+            m_aDialogParticipants[i] = pCharacter->GetId();
         }
         else
             m_aDialogParticipants[i] = OBJECT_INVALID;
@@ -3403,14 +3403,14 @@ int CGuiInGame::ResetDialogAnimations()
     for (unsigned int i = 0; i < nAnimations; i++)
     {
         OBJECT_ID oidObject = m_pLastDialogAnimations[i];
-        CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientApp = g_pAppManager->GetClientExoApp();
         CSWCObject* pObject = pClientApp->GetGameObject(oidObject);
         if (pObject != NULL)
         {
             if (pObject->AsSWCCreature() != NULL)
             {
                 CSWCCreature* pCreature = pObject->AsSWCCreature();
-                OBJECT_ID oidCreature = pCreature->m_nId;
+                OBJECT_ID oidCreature = pCreature->GetId();
                 if (CanPlayDialogAnimations(oidCreature))
                 {
                     pCreature->m_bPlayedOutOfPlace = FALSE;
@@ -3426,7 +3426,7 @@ int CGuiInGame::ResetDialogAnimations()
                 if (pPlaceable != NULL)
                 {
                     pPlaceable->m_bPlayedOutOfPlace = FALSE;
-                    pPlaceable->SetAnimation(pServerPlaceable->m_nAnimation, 0, 0);
+                    pPlaceable->SetAnimation(pServerPlaceable->GetAnimation(), 0, 0);
                     pPlaceable->m_pAnimBase->SetInCutscene(FALSE);
                 }
 #ifdef _XBOX
@@ -3538,7 +3538,7 @@ BOOL CGuiInGame::HandleDialogEntry(
         g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidPC);
     CSWCObject* pObject =
         g_pAppManager->GetClientExoApp()->GetGameObject(oidClient);
-    g_pSWTlkTable->ParseStr(sMessage, (CGameObject*)pObject, nGender, 0);
+    g_pSWTlkTable->ParseStr(sMessage, pObject, nGender, 0);
     sMessage = DialogNodeSpanningTextParse(sMessage);
     AppendToDialogBuffer(sMessage, oidSpeaker);
     CleanUpReplyNode();
@@ -3627,8 +3627,8 @@ void CGuiInGame::UpdateAreaTransitionGUI()  // PC 0x00632180
     {
         CSWCModule* pModule;
         CSWSArea* pServerArea;
-        if (g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
-            (pModule = g_pAppManager->m_pClientExoApp->GetModule())->m_pArea != 0 &&
+        if (g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
+            (pModule = g_pAppManager->GetClientExoApp()->GetModule())->m_pArea != 0 &&
             (pServerArea = pModule->m_pArea->GetServerArea()) != 0 &&
             m_bShowPauseGui == GUISTATE_MAIN_INTERFACE)
         {
@@ -3671,7 +3671,7 @@ void CGuiInGame::ShowDialogEntry(const CExoString& sMessage,
     }
     if (m_nReplies <= 1u)
     {
-        g_pAppManager->m_pClientExoApp->m_pcExoAppInternal->HideMouse(16);
+        g_pAppManager->GetClientExoApp()->m_pcExoAppInternal->HideMouse(16);
     }
     if (m_bDialogEntryShown)
     {
@@ -3681,11 +3681,11 @@ void CGuiInGame::ShowDialogEntry(const CExoString& sMessage,
     {
         m_bDialogEntryShown = TRUE;
 #ifdef _XBOX
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_DIALOG);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_DIALOG);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_DIALOG, TRUE);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_DIALOG, TRUE);
 #endif
-        g_pAppManager->m_pClientExoApp->ResetDriveAcceleration();
+        g_pAppManager->GetClientExoApp()->ResetDriveAcceleration();
         m_pBarkBubble->StopBark(TRUE);
     }
     m_pDialog->SetOwner(oidOwner);
@@ -3942,7 +3942,7 @@ int CGuiInGame::InitializeShotCamera()
     }
     if (!m_bShotCameraInitialized)
     {
-        CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
+        CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
         if (pModule != NULL)
         {
             int nDialogCameraType = m_bOldHitCheck;
@@ -3966,7 +3966,7 @@ BOOL CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView
         return FALSE;
     }
 
-    CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
+    CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
     if (pModule == NULL)
     {
         EXOXBOXASSERT(0);
@@ -3977,7 +3977,7 @@ BOOL CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView
     m_bAnimatedCameraActive = TRUE;
     m_bShotCameraInitialized = FALSE;
     m_nDialogCameraAnimation = nAnimation;
-    CGameObject* pObject = g_pAppManager->m_pServerExoApp->GetGameObject(oidCamera);
+    CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidCamera);
     if (pObject != NULL && pObject->AsSWSObject() != NULL)
     {
         pObject->AsSWSObject()->TimeStampCameraAnimation();
@@ -4002,7 +4002,7 @@ void CGuiInGame::SetComputerCameraShot(int nCamera, unsigned long oidTarget,
         m_pGuiManager->AddPanel(m_pComputerScreen, 0, 1);
         m_pComputerScreen->SetOwner(m_pDialog->m_nOwner);
         CSWBehaviorCameraDialog* pCamera = reinterpret_cast<CSWBehaviorCameraDialog*>(
-            g_pAppManager->m_pClientExoApp->GetModule()->GetCamera()->
+            g_pAppManager->GetClientExoApp()->GetModule()->GetCamera()->
                 GetBehavior(AUR_BEHAVIOR_CAMERA_DIALOG));
         if (pCamera != NULL)
         {
@@ -4039,7 +4039,7 @@ void CGuiInGame::SetComputerCameraShot(int nCamera, unsigned long oidTarget,
             if (nVideoEffect == CAMERA_VIDEO_EFFECT_DEFAULT)
                 nVideoEffect = 0;
             if (nVideoEffect != CAMERA_VIDEO_EFFECT_UNCHANGED)
-                g_pAppManager->m_pClientExoApp->EnableVideoEffect(nVideoEffect);
+                g_pAppManager->GetClientExoApp()->EnableVideoEffect(nVideoEffect);
         }
         m_oidComputerCameraTarget = oidTarget;
     }
@@ -4051,7 +4051,7 @@ void CGuiInGame::EndDialogCamera()
     {
         EXOLOG("CGuiInGame::EndDialogCamera() dialog no orient list count %lu\n", m_lDialogNoOrientList.Count());
     }
-    CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
+    CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
     pModule->RestoreCamera();
     m_bAnimatedCameraActive = FALSE;
     m_fAnimatedCameraTime = 0.0f;
@@ -4250,7 +4250,7 @@ BOOL CGuiInGame::LoadStuntModelsForDialog()
     char sModel[17];
     for (unsigned long nModel = 0; nModel < m_nStuntModels; nModel++)
     {
-        CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientApp = g_pAppManager->GetClientExoApp();
         CSWCObject* pObject = pClientApp->GetGameObject(
             m_pnStuntModelIDs[nModel]);
         if (pObject != NULL)
@@ -4366,24 +4366,24 @@ int CGuiInGame::ShowSWInGameGui(int nMenu)
     }
     if (m_bItemCreateMenuAvailable)
     {
-        CSWGuiManager* pGuiManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
+        CSWGuiManager* pGuiManager = g_pAppManager->GetClientExoApp()->GetSWGuiManager();
         if (pGuiManager != NULL)
         {
             g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_PAUSE_ALL_BUT_MUSIC);
-            g_pAppManager->m_pClientExoApp->IndicateObject(NULL, 0);
+            g_pAppManager->GetClientExoApp()->IndicateObject(NULL, 0);
             SetSWGuiStatus(GUISTATUS_HIDE_MAIN_INTERFACE, TRUE);
             CExoString sOpenScript("k_sup_guiopen");
             g_pVirtualMachine->RunScript(&sOpenScript, 0, 0);
 
 #ifdef _XBOX
-            if (g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter() != NULL)
+            if (g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter() != NULL)
 #else
             if (nMenu >= 0 && nMenu < IN_GAME_SCREEN_COUNT)
                 m_nLastGuiPanel = nMenu;
-            else if (g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter() != NULL)
+            else if (g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter() != NULL)
 #endif
             {
-                if (g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter()->
+                if (g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter()->
                     GetServerCreature()->m_pStats->CanLevelUp())
                     m_nLastGuiPanel = SCREEN_CHARACTER;
             }
@@ -4397,7 +4397,7 @@ int CGuiInGame::ShowSWInGameGui(int nMenu)
             m_pInGameMenu->SetActiveControlID(m_nLastGuiPanel, FALSE);
             m_pPartySelection = 1;
             if (!m_bPaused)
-                g_pAppManager->m_pClientExoApp->GetSWCMessage()->
+                g_pAppManager->GetClientExoApp()->GetSWCMessage()->
                     SendPlayerToServerInput_TogglePauseRequest();
             m_pBarkBubble->Pause();
             if (g_pVirtualMachine != NULL)
@@ -4418,7 +4418,7 @@ BOOL CGuiInGame::HideSWInGameGui()  // Xbox 0x0005D600
     GUIINGAME_TRACE();
     if (m_bItemCreateMenuAvailable)
     {
-        CSWGuiManager* pGuiManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
+        CSWGuiManager* pGuiManager = g_pAppManager->GetClientExoApp()->GetSWGuiManager();
         if (pGuiManager != NULL && pGuiManager->m_lModalPanels.num == 0)
         {
             SetSWGuiStatus(GUISTATUS_RESTORE_MAIN_INTERFACE, TRUE);
@@ -4439,7 +4439,7 @@ BOOL CGuiInGame::HideSWInGameGui()  // Xbox 0x0005D600
             }
             else
             {
-                g_pAppManager->m_pClientExoApp->GetSWCMessage()
+                g_pAppManager->GetClientExoApp()->GetSWCMessage()
                     ->SendPlayerToServerInput_TogglePauseRequest();
             }
 
@@ -4460,7 +4460,7 @@ BOOL CGuiInGame::HideSWInGameGui(BOOL bHidePause)  // PC 0x0062CBA0
     }
     if (m_bItemCreateMenuAvailable)
     {
-        CSWGuiManager* pGuiManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
+        CSWGuiManager* pGuiManager = g_pAppManager->GetClientExoApp()->GetSWGuiManager();
         if (pGuiManager != NULL && pGuiManager->m_lModalPanels.num == 0)
         {
             SetSWGuiStatus(GUISTATUS_RESTORE_MAIN_INTERFACE, TRUE);
@@ -4484,7 +4484,7 @@ BOOL CGuiInGame::HideSWInGameGui(BOOL bHidePause)  // PC 0x0062CBA0
             }
             else
             {
-                g_pAppManager->m_pClientExoApp->GetSWCMessage()
+                g_pAppManager->GetClientExoApp()->GetSWCMessage()
                     ->SendPlayerToServerInput_TogglePauseRequest();
             }
             if (bHidePause && m_pGuiManager->PanelExists(m_pPausePanel))
@@ -4509,7 +4509,7 @@ void CGuiInGame::NextSWInGameGui()
     }
     if (m_bItemCreateMenuAvailable)
     {
-        CSWGuiManager* pGuiManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
+        CSWGuiManager* pGuiManager = g_pAppManager->GetClientExoApp()->GetSWGuiManager();
         if (g_bCreateAllGUIs && m_pPartySelection != 0 && pGuiManager != NULL)
             pGuiManager->RemovePanel(m_apScreenPanels[m_nLastGuiPanel]);
 
@@ -4543,7 +4543,7 @@ void CGuiInGame::PrevSWInGameGui()
     }
     if (m_bItemCreateMenuAvailable)
     {
-        CSWGuiManager* pGuiManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
+        CSWGuiManager* pGuiManager = g_pAppManager->GetClientExoApp()->GetSWGuiManager();
         if (g_bCreateAllGUIs && m_pPartySelection != 0 && pGuiManager != NULL)
             pGuiManager->RemovePanel(m_apScreenPanels[m_nLastGuiPanel]);
 
@@ -4578,7 +4578,7 @@ void CGuiInGame::SwitchToSWInGameGui(int nMenu)
     if (nMenu >= 0 && nMenu < IN_GAME_SCREEN_COUNT &&
         nMenu != m_nLastGuiPanel && m_bItemCreateMenuAvailable)
     {
-        CSWGuiManager* pGuiManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
+        CSWGuiManager* pGuiManager = g_pAppManager->GetClientExoApp()->GetSWGuiManager();
         if (g_bCreateAllGUIs && m_pPartySelection != 0 && pGuiManager != NULL)
             pGuiManager->RemovePanel(m_apScreenPanels[m_nLastGuiPanel]);
 
@@ -4608,22 +4608,22 @@ void CGuiInGame::ShowGalaxyMapGui(int nPlanet)
         EXOLOG("CGuiInGame::ShowGalaxyMapGui() dialog no orient list count %lu\n", m_lDialogNoOrientList.Count());
     }
     if (m_bItemCreateMenuAvailable && m_pPartySelection == 0 &&
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nGlobalDialogState == 0)
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState == 0)
     {
-        if (g_pAppManager->m_pClientExoApp->GetPausedByCombat() == 0)
-            g_pAppManager->m_pClientExoApp->SetPausedByCombat(1, 0, 0);
-        g_pAppManager->m_pClientExoApp->IndicateObject(NULL, 0);
+        if (g_pAppManager->GetClientExoApp()->GetPausedByCombat() == 0)
+            g_pAppManager->GetClientExoApp()->SetPausedByCombat(1, 0, 0);
+        g_pAppManager->GetClientExoApp()->IndicateObject(NULL, 0);
         g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_PAUSE_ALL_BUT_MUSIC);
         SetSWGuiStatus(GUISTATUS_HIDE_MAIN_INTERFACE, TRUE);
         m_pBarkBubble->SetBark(OBJECT_INVALID, "", "", 0);
 #ifdef _XBOX
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, TRUE);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, TRUE);
 #endif
         if (m_pGalaxyMap == NULL)
             m_pGalaxyMap = new CSWGuiInGameGalaxyMap(m_pGuiManager);
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         pServer->GetPartyTable()->SetSelectedPlanet(nPlanet);
         m_pGuiManager->AddPanel(m_pGalaxyMap, CSWGuiManager::PANEL_MODE_FOREGROUND, 1);
 
@@ -4639,15 +4639,15 @@ void CGuiInGame::HideGalaxyMapGui()
     }
     if (m_bItemCreateMenuAvailable)
     {
-        if (g_pAppManager->m_pClientExoApp->GetPausedByCombat() != 0)
+        if (g_pAppManager->GetClientExoApp()->GetPausedByCombat() != 0)
         {
-            g_pAppManager->m_pClientExoApp->SetPausedByCombat(0, 0, 0);
+            g_pAppManager->GetClientExoApp()->SetPausedByCombat(0, 0, 0);
         }
         SetSWGuiStatus(GUISTATUS_RESTORE_MAIN_INTERFACE, TRUE);
 #ifdef _XBOX
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
         m_pGuiManager->RemovePanel(m_pGalaxyMap);
         if (!g_bCreateAllGUIs)
@@ -4671,9 +4671,9 @@ void CGuiInGame::ShowItemCreateMenu()
     {
         m_pGuiManager->AddPanel(m_pItemCreateMenu, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
 #ifdef _XBOX
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, TRUE);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, TRUE);
 #endif
     }
 }
@@ -4690,20 +4690,20 @@ void CGuiInGame::HideItemCreateMenu()
         {
             m_pGuiManager->PopModalPanel();
             m_pGuiManager->RemovePanel(m_pItemCreateMenu);
-            if (g_pAppManager->m_pClientExoApp->GetMiniGame() != NULL)
+            if (g_pAppManager->GetClientExoApp()->GetMiniGame() != NULL)
             {
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_MINIGAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_MINIGAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_MINIGAME, TRUE);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_MINIGAME, TRUE);
 #endif
             }
             else
             {
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             }
         }
@@ -4721,9 +4721,9 @@ void CGuiInGame::ShowSubItemCreateMenu(unsigned long nSubType)
         m_pSubItemCreateMenu->LoadItems(nSubType);
         m_pGuiManager->AddPanel(m_pSubItemCreateMenu, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
 #ifdef _XBOX
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, TRUE);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, TRUE);
 #endif
     }
 }
@@ -4740,20 +4740,20 @@ void CGuiInGame::HideSubItemCreateMenu()
         {
             m_pGuiManager->PopModalPanel();
             m_pGuiManager->RemovePanel(m_pSubItemCreateMenu);
-            if (g_pAppManager->m_pClientExoApp->GetMiniGame() != NULL)
+            if (g_pAppManager->GetClientExoApp()->GetMiniGame() != NULL)
             {
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_MINIGAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_MINIGAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_MINIGAME, TRUE);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_MINIGAME, TRUE);
 #endif
             }
             else
             {
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             }
             m_pSubItemCreateMenu->ClearItems();
@@ -4773,9 +4773,9 @@ void CGuiInGame::ShowExamineBox(unsigned long nStrRef, int nReturnInputClass)
         m_pExamineBox->m_nReturnInputMode = nReturnInputClass;
         m_pGuiManager->AddPanel(m_pExamineBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
 #ifdef _XBOX
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, TRUE);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, TRUE);
 #endif
     }
 }
@@ -4795,16 +4795,16 @@ void CGuiInGame::HideExamineBox()
             if (m_pExamineBox->m_nReturnInputMode == 1)
             {
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, TRUE);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, TRUE);
 #endif
                 return;
             }
 #ifdef _XBOX
-            g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+            g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-            g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+            g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
         }
     }
@@ -4821,11 +4821,11 @@ void CGuiInGame::ShowContainerGui(OBJECT_ID oidContainer, int nGuiType)
         m_pContainer->SetContainer(oidContainer, nGuiType);
         m_pGuiManager->AddPanel(m_pContainer, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
 #ifdef _XBOX
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, TRUE);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, TRUE);
 #endif
-        g_pAppManager->m_pClientExoApp->SetPausedByCombat(1, 3, 0);
+        g_pAppManager->GetClientExoApp()->SetPausedByCombat(1, 3, 0);
     }
 }
 // PC 0x0062D510  Xbox 0x000588B0
@@ -4841,11 +4841,11 @@ void CGuiInGame::HideContainerGui()
         m_pGuiManager->PopModalPanel();
         m_pGuiManager->RemovePanel(m_pContainer);
 #ifdef _XBOX
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
-        g_pAppManager->m_pClientExoApp->SetPausedByCombat(0, 0, 0);
+        g_pAppManager->GetClientExoApp()->SetPausedByCombat(0, 0, 0);
     }
 }
 // PC 0x0062D570  Xbox 0x00058910
@@ -4861,7 +4861,7 @@ BOOL CGuiInGame::IsAnimationPlayingInDialog()
     {
         do
         {
-            CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
             CSWCObject* pGameObject =
                 pClientExoApp->GetGameObject(m_pDialogAnimations[i]);
             CSWCCreature* pClientObject = pGameObject->AsSWCCreature();
@@ -5042,7 +5042,7 @@ void CGuiInGame::ResetComputerCameraShot()
 #else
         m_pGuiManager->AddPanel(m_pDialog, CSWGuiManager::PANEL_MODE_FOREGROUND, 1);
 #endif
-        g_pAppManager->m_pClientExoApp->DisableVideoEffect();
+        g_pAppManager->GetClientExoApp()->DisableVideoEffect();
     }
 }
 // PC 0x0062D8C0  Xbox 0x00058F30
@@ -5103,20 +5103,20 @@ void CGuiInGame::HideLoadModuleDebugMenu()
         {
             m_pGuiManager->PopModalPanel();
             m_pGuiManager->RemovePanel(m_pLoadModuleDebugMenu);
-            if (g_pAppManager->m_pClientExoApp->GetMiniGame() != NULL)
+            if (g_pAppManager->GetClientExoApp()->GetMiniGame() != NULL)
             {
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_MINIGAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_MINIGAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_MINIGAME, TRUE);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_MINIGAME, TRUE);
 #endif
             }
             else
             {
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             }
         }
@@ -5135,20 +5135,20 @@ void CGuiInGame::HidePowersFeatsSkillsDebugMenu()
         {
             m_pGuiManager->PopModalPanel();
             m_pGuiManager->RemovePanel(m_pPowersFeatsSkillsDebugMenu);
-            if (g_pAppManager->m_pClientExoApp->GetMiniGame() != NULL)
+            if (g_pAppManager->GetClientExoApp()->GetMiniGame() != NULL)
             {
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_MINIGAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_MINIGAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_MINIGAME, TRUE);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_MINIGAME, TRUE);
 #endif
             }
             else
             {
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             }
         }
@@ -5167,7 +5167,7 @@ void CGuiInGame::UnlockDialogParticipantOrientations()
         pObject->AsSWCCreature()->SetLockOrientationToObject(OBJECT_INVALID, 0);
 
     OBJECT_ID oidObject = m_oidDialogObject2;
-    pObject = g_pAppManager->m_pClientExoApp->GetGameObject(oidObject);
+    pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidObject);
     if (pObject != NULL && pObject->AsSWCCreature() != NULL)
         pObject->AsSWCCreature()->SetLockOrientationToObject(OBJECT_INVALID, 0);
 }
@@ -5197,19 +5197,19 @@ BOOL CGuiInGame::ShowLevelUpGUI(BOOL bAutomatic)
         EXOLOG("CGuiInGame::ShowLevelUpGUI() dialog no orient list count %lu\n", m_lDialogNoOrientList.Count());
     }
     if (m_bItemCreateMenuAvailable &&
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_LevelUpMode != 0)
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_LevelUpMode != 0)
     {
         if (bAutomatic)
         {
             if (!m_bPaused)
             {
-                g_pAppManager->m_pClientExoApp->GetSWCMessage()->
+                g_pAppManager->GetClientExoApp()->GetSWCMessage()->
                     SendPlayerToServerInput_TogglePauseRequest();
             }
             g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_PAUSE_ALL_BUT_MUSIC);
         }
 #ifndef _XBOX
-        else if (g_pAppManager->m_pClientExoApp->GetCharacterChangeInProgress() != 0)
+        else if (g_pAppManager->GetClientExoApp()->GetCharacterChangeInProgress() != 0)
         {
             return FALSE;
         }
@@ -5221,9 +5221,9 @@ BOOL CGuiInGame::ShowLevelUpGUI(BOOL bAutomatic)
         static_cast<CSWGuiInGameCharacter*>(m_apScreenPanels[SCREEN_CHARACTER])->
             ShowLevelUpGUI(bAutomatic);
 #ifdef _XBOX
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, TRUE);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, TRUE);
 #endif
         return TRUE;
     }
@@ -5237,7 +5237,7 @@ void CGuiInGame::ShowPartySelection(const CExoString& sExitScript, BOOL bAllowCa
     {
         EXOLOG("CGuiInGame::ShowPartySelection() dialog no orient list count %lu\n", m_lDialogNoOrientList.Count());
     }
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     if (m_bItemCreateMenuAvailable)
     {
         int nControlledNPC = pServer->GetPartyTable()->m_nControlledNPC;
@@ -5254,7 +5254,7 @@ void CGuiInGame::ShowPartySelection(const CExoString& sExitScript, BOOL bAllowCa
             {
                 if (!m_bPaused)
                 {
-                    g_pAppManager->m_pClientExoApp->GetSWCMessage()->
+                    g_pAppManager->GetClientExoApp()->GetSWCMessage()->
                         SendPlayerToServerInput_TogglePauseRequest();
                 }
                 m_pGuiManager->PlayGuiSound(CSWGuiManager::GUISOUND_PAZAAK_START);
@@ -5269,9 +5269,9 @@ void CGuiInGame::ShowPartySelection(const CExoString& sExitScript, BOOL bAllowCa
                 bAllowCancel != 0 ? INPUT_CLASS_GAME : INPUT_CLASS_GUI;
             m_pGuiManager->AddPanel(m_pPartySelectionPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
 #ifdef _XBOX
-            g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
+            g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
 #else
-            g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, TRUE);
+            g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, TRUE);
 #endif
         }
     }
@@ -5306,7 +5306,7 @@ void CGuiInGame::SetPaused(BOOL bPaused, unsigned char nReason)  // PC 0x0062DEF
                 if (m_pPausePanel != NULL)
                     m_pPausePanel->SetPauseReason(nReason);
                 if (m_bShowPauseGui == TRUE ||
-                    g_pAppManager->m_pClientExoApp->GetMiniGame() != NULL)
+                    g_pAppManager->GetClientExoApp()->GetMiniGame() != NULL)
                 {
                     if (m_pPausePanel != NULL &&
                         m_pGuiManager->PanelExists(m_pPausePanel) == 0 &&
@@ -5357,7 +5357,7 @@ void CGuiInGame::SetPaused(BOOL bPaused, unsigned char nReason)  // PC 0x0062DEF
                 if (m_pPausePanel != NULL)
                     m_pPausePanel->SetPauseReason(nReason);
                 if (m_bShowPauseGui == TRUE ||
-                    g_pAppManager->m_pClientExoApp->GetMiniGame() != NULL)
+                    g_pAppManager->GetClientExoApp()->GetMiniGame() != NULL)
                 {
                     if (m_pPausePanel != NULL &&
                         m_pGuiManager->PanelExists(m_pPausePanel) == 0 &&
@@ -5431,13 +5431,13 @@ BOOL CGuiInGame::HandleDialogReplyChosen(unsigned long oidSpeaker,
     CExoString sReply(sText);
     if (!sText.IsEmpty())
     {
-        OBJECT_ID oidPlayer = g_pAppManager->m_pServerExoApp->GetPlayerCreatureId();
-        CSWSPlayer* pPlayer = g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(oidPlayer);
+        OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
+        CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayer);
         OBJECT_ID oidServer = pPlayer->m_oidPCObject;
-        OBJECT_ID oidClient = g_pAppManager->m_pClientExoApp->ServerToClientObjectId(oidServer);
-        CClientExoApp* pObjectApp = g_pAppManager->m_pClientExoApp;
+        OBJECT_ID oidClient = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidServer);
+        CClientExoApp* pObjectApp = g_pAppManager->GetClientExoApp();
         CSWCObject* pObject = pObjectApp->GetGameObject(oidClient);
-        g_pSWTlkTable->ParseStr(sReply, (CGameObject*)pObject, 0, 0);
+        g_pSWTlkTable->ParseStr(sReply, pObject, 0, 0);
     }
     return TRUE;
 }
@@ -5472,7 +5472,7 @@ BOOL CGuiInGame::HandleDialogSound(OBJECT_ID oidSpeaker, const CResRef& cSound)
         }
         SetDialogSound(oidSpeaker, cSound);
     }
-    m_oidDialogSoundObject = pClientObject->m_nId;
+    m_oidDialogSoundObject = pClientObject->GetId();
     return TRUE;
 }
 #endif
@@ -5485,16 +5485,16 @@ void CGuiInGame::ShowStoreGui(OBJECT_ID oidStore, OBJECT_ID oidCreature)  // PC 
     if (m_bItemCreateMenuAvailable && m_pPartySelection == 0 &&
         m_nGlobalDialogState == 0)
     {
-        if (g_pAppManager->m_pClientExoApp->GetPausedByCombat() == 0)
-            g_pAppManager->m_pClientExoApp->SetPausedByCombat(1, 0, 0);
-        g_pAppManager->m_pClientExoApp->IndicateObject(NULL, 0);
+        if (g_pAppManager->GetClientExoApp()->GetPausedByCombat() == 0)
+            g_pAppManager->GetClientExoApp()->SetPausedByCombat(1, 0, 0);
+        g_pAppManager->GetClientExoApp()->IndicateObject(NULL, 0);
         SetSWGuiStatus(GUISTATUS_HIDE_MAIN_INTERFACE, TRUE);
         g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_PAUSE_ALL_BUT_MUSIC);
         m_pBarkBubble->SetBark(OBJECT_INVALID, "", "", 0);
 #ifdef _XBOX
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, TRUE);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, TRUE);
 #endif
         if (m_pStorePanel == NULL)
             m_pStorePanel = new CSWGuiStore(m_pGuiManager);
@@ -5514,15 +5514,15 @@ void CGuiInGame::HideStoreGui()
     }
     if (m_bItemCreateMenuAvailable)
     {
-        if (g_pAppManager->m_pClientExoApp->GetPausedByCombat() != 0)
+        if (g_pAppManager->GetClientExoApp()->GetPausedByCombat() != 0)
         {
-            g_pAppManager->m_pClientExoApp->SetPausedByCombat(0, 0, 0);
+            g_pAppManager->GetClientExoApp()->SetPausedByCombat(0, 0, 0);
         }
         SetSWGuiStatus(GUISTATUS_RESTORE_MAIN_INTERFACE, TRUE);
 #ifdef _XBOX
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
 #ifdef _XBOX
         m_pGuiManager->RemovePanel(m_pStorePanel);
@@ -5567,27 +5567,27 @@ void CGuiInGame::ShowSoloModeQuery(int nQuery)
     }
     if (m_bItemCreateMenuAvailable && m_pGuiManager && m_pSoloModeQuery)
     {
-        CSWParty* pParty = g_pAppManager->m_pClientExoApp->GetSWParty();
+        CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
         BOOL bMultipleCharacters = FALSE;
         if (pParty)
             bMultipleCharacters = pParty->m_nCharacters > 1;
 
-        CSWCCreature* pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+        CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
         CSWSCreature* pServerCreature = NULL;
         if (pPlayer)
             pServerCreature = pPlayer->GetServerCreature();
 
         CSWSArea* pServerArea = NULL;
-        if (g_pAppManager->m_pClientExoApp->GetModule())
+        if (g_pAppManager->GetClientExoApp()->GetModule())
         {
             CSWCModule* pModule;
-            if ((pModule = g_pAppManager->m_pClientExoApp->GetModule())->m_pArea != 0)
+            if ((pModule = g_pAppManager->GetClientExoApp()->GetModule())->m_pArea != 0)
                 pServerArea = pModule->m_pArea->GetServerArea();
         }
 
-        if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nGlobalDialogState ||
+        if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState ||
             (pServerArea && pServerArea->m_bTransitionPending) ||
-            g_pAppManager->m_pClientExoApp->GetAreaNotReadyToDisplay() ||
+            g_pAppManager->GetClientExoApp()->GetAreaNotReadyToDisplay() ||
             (pServerCreature && (pServerCreature->GetDead() || pServerCreature->GetDeadTemp())) ||
             !bMultipleCharacters)
         {
@@ -5596,14 +5596,14 @@ void CGuiInGame::ShowSoloModeQuery(int nQuery)
         else
         {
             if (!m_bPaused)
-                g_pAppManager->m_pClientExoApp->GetSWCMessage()->SendPlayerToServerInput_TogglePauseRequest();
+                g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerInput_TogglePauseRequest();
             m_pSoloModeQuery->SetQueryText(nQuery);
             if (!m_pGuiManager->PanelExists(m_pSoloModeQuery))
                 m_pGuiManager->AddPanel(m_pSoloModeQuery, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
 #ifdef _XBOX
-            g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
+            g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
 #else
-            g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, TRUE);
+            g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, TRUE);
 #endif
         }
     }
@@ -5618,13 +5618,13 @@ void CGuiInGame::HideSoloMode()
     if (m_pGuiManager->PanelExists(m_pSoloModeQuery))
     {
         if (!m_bPaused)
-            g_pAppManager->m_pClientExoApp->GetSWCMessage()->SendPlayerToServerInput_TogglePauseRequest();
+            g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerInput_TogglePauseRequest();
         m_pGuiManager->PopModalPanel();
         m_pSoloModeQuery->SetModal(0);
 #ifdef _XBOX
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
     }
 }
@@ -5642,21 +5642,21 @@ void CGuiInGame::ShowUpgradeScreen(OBJECT_ID oidItem)
             if (m_pUpgradeScreen == NULL)
             {
                 if (oidItem == OBJECT_INVALID ||
-                    g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidItem) != NULL)
+                    g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem) != NULL)
                 {
                     g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_PAUSE_ALL_BUT_MUSIC);
                     if (!m_bPaused)
                     {
-                        g_pAppManager->m_pClientExoApp->GetSWCMessage()->
+                        g_pAppManager->GetClientExoApp()->GetSWCMessage()->
                             SendPlayerToServerInput_TogglePauseRequest();
                     }
                     m_pUpgradeScreen = new CSWGuiUpgradeSelection(m_pGuiManager);
                     m_pUpgradeScreen->m_oidItem = oidItem;
                     m_pGuiManager->AddPanel(m_pUpgradeScreen, CSWGuiManager::PANEL_MODE_MODAL, 1);
 #ifdef _XBOX
-                    g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
+                    g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
 #else
-                    g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, TRUE);
+                    g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, TRUE);
 #endif
                 }
             }
@@ -5678,13 +5678,13 @@ void CGuiInGame::HideUpgradeScreen()
             {
                 if (!m_bPaused)
                 {
-                    g_pAppManager->m_pClientExoApp->GetSWCMessage()->
+                    g_pAppManager->GetClientExoApp()->GetSWCMessage()->
                         SendPlayerToServerInput_TogglePauseRequest();
                 }
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
                 g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
                 CSWGuiUpgradeSelection* pUpgradeScreen = m_pUpgradeScreen;
@@ -5703,7 +5703,7 @@ void CGuiInGame::SetShotFromScript(int nCamera, int nVideoEffect)
         if (m_pDialog != m_pComputerDialog)
         {
             CSWBehaviorCameraDialog* pCamera = reinterpret_cast<CSWBehaviorCameraDialog*>(
-                g_pAppManager->m_pClientExoApp->GetModule()->GetCamera()->
+                g_pAppManager->GetClientExoApp()->GetModule()->GetCamera()->
                     GetBehavior(AUR_BEHAVIOR_CAMERA_DIALOG));
             if (pCamera != NULL)
             {
@@ -5735,7 +5735,7 @@ void CGuiInGame::SetShotFromScript(int nCamera, int nVideoEffect)
                     m_fComputerCameraMicRange = fMicRange;
                     if (nVideoEffect != CAMERA_VIDEO_EFFECT_DEFAULT &&
                         nVideoEffect != CAMERA_VIDEO_EFFECT_UNCHANGED)
-                        g_pAppManager->m_pClientExoApp->EnableVideoEffect(nVideoEffect);
+                        g_pAppManager->GetClientExoApp()->EnableVideoEffect(nVideoEffect);
                 }
             }
         }
@@ -5754,9 +5754,9 @@ void CGuiInGame::HideAreaTransition()
     {
         EXOLOG("CGuiInGame::HideAreaTransition() dialog no orient list count %lu\n", m_lDialogNoOrientList.Count());
     }
-    if (g_pAppManager->m_pClientExoApp->GetModule() != NULL)
+    if (g_pAppManager->GetClientExoApp()->GetModule() != NULL)
     {
-        CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
+        CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
         if (pModule->m_pArea != NULL)
         {
             CSWSArea* pServerArea = pModule->m_pArea->GetServerArea();
@@ -5822,15 +5822,15 @@ void CGuiInGame::SetGlobalDialogState(int nState)
     if (nState == 0)
     {
         m_bAnimatedCut = FALSE;
-        g_pAppManager->m_pServerExoApp->SetIgnoreConversationStartRange(FALSE);
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->SetGlobalUnpauseableState(FALSE);
+        g_pAppManager->GetServerExoApp()->SetIgnoreConversationStartRange(FALSE);
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalUnpauseableState(FALSE);
 #ifndef _XBOX
         if (m_bHoldWorldFadeInForDialog)
         {
             m_bHoldWorldFadeInForDialog = FALSE;
             StartGlobalFade(1, 0.0f, 1.0f, Vector());
         }
-        g_pAppManager->m_pClientExoApp->m_pcExoAppInternal->ShowMouse(16);
+        g_pAppManager->GetClientExoApp()->m_pcExoAppInternal->ShowMouse(16);
 #endif
     }
 }
@@ -5841,13 +5841,13 @@ Vector CGuiInGame::GetDialogCameraPosition(BOOL bLookAhead)
     {
         EXOLOG("CGuiInGame::GetDialogCameraPosition() dialog no orient list count %lu\n", m_lDialogNoOrientList.Count());
     }
-    CSWCCreature* pCreature = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+    CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
     Vector vResult;
     if (pCreature != NULL)
         vResult = pCreature->m_vDesiredPosition;
 
     if ((m_bShotCameraInitialized || m_bAnimatedCameraActive) &&
-        g_pAppManager->m_pClientExoApp->GetModule() != NULL)
+        g_pAppManager->GetClientExoApp()->GetModule() != NULL)
     {
         CAurCamera* pCamera = g_pAppManager->m_pClientExoApp->GetModule()->GetCamera();
         pCreature = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
@@ -6013,10 +6013,10 @@ BOOL CGuiInGame::CanPlayDialogAnimations(OBJECT_ID oidObject)
     }
     if (oidObject != OBJECT_INVALID)
     {
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         OBJECT_ID oidServer = pServer->ClientToServerObjectId(oidObject);
         CGameObject* pObject =
-            g_pAppManager->m_pServerExoApp->GetGameObject(oidServer);
+            g_pAppManager->GetServerExoApp()->GetGameObject(oidServer);
         if (pObject == NULL)
         {
             return FALSE;
@@ -6024,7 +6024,7 @@ BOOL CGuiInGame::CanPlayDialogAnimations(OBJECT_ID oidObject)
         if (pObject->AsSWSCreature() != NULL)
         {
             CSWSCreature* pCreature = pObject->AsSWSCreature();
-            if (pCreature->IsDebilitated() || ((CSWSObject*)pCreature)->GetDead() ||
+            if (pCreature->IsDebilitated() || (pCreature)->GetDead() ||
                 pCreature->GetDeadTemp())
             {
                 return FALSE;
@@ -6278,7 +6278,7 @@ void CGuiInGame::EnterControllerPauseState()
     {
         m_pGuiManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
     }
-    if (g_pAppManager != NULL && g_pAppManager->m_pServerExoApp != NULL)
+    if (g_pAppManager != NULL && g_pAppManager->GetServerExoApp() != NULL)
     {
         bPausedByCombat = g_pAppManager->m_pClientExoApp->GetPausedByCombat();
         m_bPausedByCombatBeforeControllerPause = bPausedByCombat;
@@ -6359,7 +6359,7 @@ void CGuiInGame::EndControllerPauseState()
     {
         g_pExoInput->SetActive(FALSE);
     }
-    if (g_pAppManager != NULL && g_pAppManager->m_pServerExoApp != NULL &&
+    if (g_pAppManager != NULL && g_pAppManager->GetServerExoApp() != NULL &&
         !m_bPausedByCombatBeforeControllerPause)
     {
         g_pAppManager->m_pClientExoApp->SetPausedByCombat(0, 0, 1);
@@ -6393,7 +6393,7 @@ void CGuiInGame::ClearDialogNonDependantList()
     while (m_lDialogNonDependantList.GetHeadPos() != NULL)
     {
         CExoString* pName =
-            (CExoString*)m_lDialogNonDependantList.RemoveHead();
+            m_lDialogNonDependantList.RemoveHead();
         if (pName != NULL)
         {
             delete pName;
@@ -6861,7 +6861,7 @@ void CGuiInGame::UpdateDialog()
     pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidSpeaker);
     if (pObject == NULL || pObject->AsSWCObject() == NULL)
         return;
-    for (int i = 0; i < (int)m_pnReplyAnimations[nReply]; i++)
+    for (int i = 0; i < m_pnReplyAnimations[nReply]; i++)
     {
         OBJECT_ID oidAnimation = m_ppnReplyAnimationIDs[nReply][i];
         pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidAnimation);
@@ -7073,14 +7073,14 @@ BOOL CGuiInGame::HandleDialogReplies(
             sReply = psText[nReply];
             if (!sReply.IsEmpty())
             {
-                OBJECT_ID oidPC = g_pAppManager->m_pServerExoApp->GetPlayerCreatureId();
-                CSWSPlayer* pPlayer = g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(oidPC);
+                OBJECT_ID oidPC = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
+                CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPC);
                 OBJECT_ID oidServer = pPlayer->m_oidPCObject;
                 CClientExoApp* pConversionApp = g_pAppManager->m_pClientExoApp;
                 OBJECT_ID oidClient = pConversionApp->ServerToClientObjectId(oidServer);
                 CClientExoApp* pObjectApp = g_pAppManager->m_pClientExoApp;
                 CSWCObject* pObject = pObjectApp->GetGameObject(oidClient);
-                g_pSWTlkTable->ParseStr(sReply, (CGameObject*)pObject,
+                g_pSWTlkTable->ParseStr(sReply, pObject,
                                        nReply > nEntries, 0);
             }
             SetReplyData(nReply, sReply, pnReplyIndex[nReply], poidListener[nReply],
@@ -7123,7 +7123,7 @@ static inline CServerExoApp* ServerExoAppLate2(CAppManager* p)
 
 static inline CServerExoApp* ServerExoAppLate1(CAppManager* p)
 {
-    return p->m_pServerExoApp;
+    return p->GetServerExoApp();
 }
 
 #ifdef _XBOX
@@ -7157,7 +7157,7 @@ void CGuiInGame::UpdateAreaTransitionGUI(OBJECT_ID oidArea,
     CSWSArea* pServerArea;
     if (g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
         (pModule = g_pAppManager->m_pClientExoApp->GetModule())->m_pArea != 0 &&
-        (pServerArea = pModule->m_pArea->GetServerArea()) != 0 &&
+        (pServerArea = pModule->GetArea()->GetServerArea()) != 0 &&
         oidArea != OBJECT_INVALID &&
         m_bShowPauseGui == GUISTATE_MAIN_INTERFACE)
     {
@@ -7216,7 +7216,7 @@ void CGuiInGame::StartCreditSequence(const Vector& vColor, const CExoString& sMu
                 m_pGuiManager->AddPanel(pCredits, CSWGuiManager::PANEL_MODE_MODAL, 1);
             }
             pCredits->m_vColor = vColor;
-            g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->GetAmbientSound()->StopSounds(FALSE);
+            g_pAppManager->m_pClientExoApp->GetModule()->GetArea()->GetAmbientSound()->StopSounds(FALSE);
             if (m_pCreditsMusic != NULL)
             {
                 delete m_pCreditsMusic;
@@ -7312,7 +7312,7 @@ BOOL CGuiInGame::HandleDialogSound(OBJECT_ID oidSpeaker, const CResRef& cSound)
         }
         SetDialogSound(oidSpeaker, cSound);
     }
-    m_oidDialogSoundObject = pClientObject->m_nId;
+    m_oidDialogSoundObject = pClientObject->GetId();
     return TRUE;
 }
 // Xbox 0x00055E60
@@ -7359,7 +7359,7 @@ BOOL CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView
             m_bAnimatedCameraActive = TRUE;
             m_bShotCameraInitialized = FALSE;
             m_nDialogCameraAnimation = nAnimation;
-            CGameObject* pObject = g_pAppManager->m_pServerExoApp->GetGameObject(oidCamera);
+            CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidCamera);
             if (pObject != NULL && pObject->AsSWSObject() != NULL)
             {
                 pObject->AsSWSObject()->TimeStampCameraAnimation();

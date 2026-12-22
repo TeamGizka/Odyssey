@@ -551,8 +551,8 @@ void CClientExoAppInternal::SetInputClass(int nClass, BOOL bHideInterface)
         case INPUT_CLASS_MINIGAME:
         {
             CSWMiniGame* pMiniGame;
-            if (m_pModule != NULL && m_pModule->m_pArea != NULL &&
-                (pMiniGame = m_pModule->m_pArea->m_pMiniGame) != NULL)
+            if (m_pModule != NULL && m_pModule->GetArea() != NULL &&
+                (pMiniGame = m_pModule->GetArea()->m_pMiniGame) != NULL)
             {
                 IndicateObject(NULL, 0);
                 HideMouse(MOUSE_HIDE_MINIGAME);
@@ -604,7 +604,7 @@ void CClientExoAppInternal::PerformLButtonUpAction()  // PC 0x00620530
             m_pSWGuiManager->m_bCursorCentered != 0, 0);
     }
     bToggle = g_bMouseCameraRotateToggle;
-    if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook != 0)
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMouseLook != 0)
     {
         if (m_nInputClass != 2 && m_nInputClass != 3)
         {
@@ -619,14 +619,14 @@ void CClientExoAppInternal::PerformLButtonUpAction()  // PC 0x00620530
             m_pGuiInGame->m_pMainInterface->IsTargetActionMenuControl(
                 pControl) == 1)
         {
-            if (g_pAppManager->m_pServerExoApp != NULL)
+            if (g_pAppManager->GetServerExoApp() != NULL)
             {
                 HandleMouseClickInWorld();
             }
         }
         else if (g_pGuiMan->HandleLMouseUp() == 0)
         {
-            if (g_pAppManager->m_pServerExoApp != NULL)
+            if (g_pAppManager->GetServerExoApp() != NULL)
             {
                 HandleMouseClickInWorld();
             }
@@ -642,7 +642,7 @@ void CClientExoAppInternal::HandleMouseClickInWorld()  // PC 0x00620350
     {
         EXOLOG("CClientExoAppInternal::HandleMouseClickInWorld() client options %p\n", GetClientOptions());
     }
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nGlobalDialogState == 0 &&
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState == 0 &&
         m_pGuiInGame->m_pPartySelection == NULL &&
         m_pClientOptions->m_nCameraMode != CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED)
     {
@@ -656,8 +656,8 @@ void CClientExoAppInternal::HandleMouseClickInWorld()  // PC 0x00620350
                 CSWGuiInterfaceAction* pAction = m_aDefaultActions.element;
                 if (pAction != NULL)
                 {
-                    CSWCCreature* pPlayer = g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
-                    CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
+                    CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
+                    CClientExoApp* pClientApp = g_pAppManager->GetClientExoApp();
                     CSWCObject* pGameObject = pClientApp->GetGameObject(pAction->m_oidTarget);
                     if (pGameObject != NULL)
                     {
@@ -675,8 +675,8 @@ void CClientExoAppInternal::HandleMouseClickInWorld()  // PC 0x00620350
         {
             if (m_oidMouseOverTarget != OBJECT_INVALID)
                 SetLastTarget(m_oidMouseOverTarget, FALSE);
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMainInterface != NULL)
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMainInterface->PopulateMenus();
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMainInterface != NULL)
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMainInterface->PopulateMenus();
         }
     }
 }
@@ -1240,17 +1240,17 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             g_pAppManager->GetClientExoApp()->PlayerFlourishWeapons();
         break;
     case INPUT_EVENT_MINIGAME_FIRE:
-        if (nValue != 0 && m_pModule != NULL && m_pModule->m_pArea != NULL && !GetPausedByCombat())
+        if (nValue != 0 && m_pModule != NULL && m_pModule->GetArea() != NULL && !GetPausedByCombat())
         {
-            CSWMiniGame* pMiniGame = m_pModule->m_pArea->m_pMiniGame;
+            CSWMiniGame* pMiniGame = m_pModule->GetArea()->m_pMiniGame;
             if (pMiniGame != NULL && pMiniGame->GetPlayer() != NULL)
                 pMiniGame->GetPlayer()->Fire();
         }
         break;
     case INPUT_EVENT_FIRE:
-        if (nValue != 0 && m_pModule != NULL && m_pModule->m_pArea != NULL && !GetPausedByCombat())
+        if (nValue != 0 && m_pModule != NULL && m_pModule->GetArea() != NULL && !GetPausedByCombat())
         {
-            CSWMiniGame* pMiniGame = m_pModule->m_pArea->m_pMiniGame;
+            CSWMiniGame* pMiniGame = m_pModule->GetArea()->m_pMiniGame;
             if (pMiniGame != NULL && pMiniGame->GetPlayer() != NULL)
                 pMiniGame->GetPlayer()->Fire();
         }
@@ -1464,7 +1464,7 @@ void CClientExoAppInternal::HandleMouseOver(OBJECT_ID oidObject,  // PC 0x006222
 #endif
     if (!bForceUpdate &&
         (oidObject == OBJECT_INVALID || m_nLastTarget == OBJECT_INVALID ||
-         oidObject == g_pAppManager->m_pClientExoApp->GetPlayerCreatureId() ||
+         oidObject == g_pAppManager->GetClientExoApp()->GetPlayerCreatureId() ||
          pMouseOverControl != NULL || m_nLastTarget != m_oidMouseOverTarget))
     {
         if (m_oidMouseOverTarget != OBJECT_INVALID &&
@@ -1520,7 +1520,7 @@ void CClientExoAppInternal::PlayBackInputEvents()
             CPlayBackEventNode* pEvent = m_lstPlayBackEvents.GetAtPos(
                 m_lstPlayBackEvents.GetHeadPos());
             unsigned __int64 nTime =
-                g_pAppManager->m_pClientExoApp->GetWorldTimer()->GetSnapshotTime() / 1000;
+                g_pAppManager->GetClientExoApp()->GetWorldTimer()->GetSnapshotTime() / 1000;
             if (pEvent->nTime < nTime)
             {
                 pEvent = m_lstPlayBackEvents.RemoveHead();
@@ -1529,7 +1529,7 @@ void CClientExoAppInternal::PlayBackInputEvents()
                 if (pEvent->cType == CPlayBackEventNode::CHARACTER)
                     HandleWMCharMessage(pEvent->nKey);
                 if (pEvent->cType == CPlayBackEventNode::CONNECTION)
-                    g_pAppManager->m_pClientExoApp->GetNetLayer()->SetUpPlayBackConnection();
+                    g_pAppManager->GetClientExoApp()->GetNetLayer()->SetUpPlayBackConnection();
                 if (pEvent->cType == CPlayBackEventNode::MESSAGE)
                 {
                     HandleMessage(pEvent->nPlayerId, pEvent->pMessage,
@@ -1545,7 +1545,7 @@ void CClientExoAppInternal::PlayBackInputEvents()
                 }
                 if (pEvent->cType == CPlayBackEventNode::CAMERA)
                 {
-                    CAurCamera* pCamera = GetModule()->m_pModuleCamera;
+                    CAurCamera* pCamera = GetModule()->GetCamera();
                     char szCommand[PLAYBACK_COMMAND_LENGTH];
                     sprintf(szCommand, "dist %f", pEvent->fX);
                     pCamera->BehaviorMessage(szCommand);
@@ -1563,7 +1563,7 @@ void CClientExoAppInternal::PlayBackInputEvents()
                     OBJECT_ID oidObject = pEvent->oidObject;
                     CGameObject* pObject;
                     CGameObjectArray* pObjectArray =
-                        g_pAppManager->m_pClientExoApp->GetGameObjectArray();
+                        g_pAppManager->GetClientExoApp()->GetGameObjectArray();
                     if (pObjectArray->GetGameObject(
                             oidObject, &pObject) == CGameObjectArray::SUCCESS &&
                         pObject->AsSWCCreature() != NULL)
@@ -1768,7 +1768,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x006227E0  Xbo
 #endif
         }
 
-        if (GetModule() != NULL && GetModule()->m_pModuleCamera != NULL &&
+        if (GetModule() != NULL && GetModule()->GetCamera() != NULL &&
             !bMouseCameraRotate)
         {
             char nTargetControl = 0;
@@ -2226,16 +2226,16 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x006227E0  Xbo
     if (GetPlayerCreature() != NULL)
     {
         m_pPlayerControl->Control(fTimeStep);
-        if (m_pModule != NULL && m_pModule->m_pArea != NULL &&
+        if (m_pModule != NULL && m_pModule->GetArea() != NULL &&
             m_pModule->m_pArea->m_pMiniGame != NULL)
         {
-            if (m_pModule->m_pArea->m_pMiniGame == (CSWMiniGame*)m_pModule->m_pArea)
+            if (m_pModule->m_pArea->m_pMiniGame == (CSWMiniGame*)m_pModule->GetArea())
                 m_pModule->m_pArea->m_pMiniGame->Control(fTimeStep);
             else
                 m_pModule->m_pArea->m_pMiniGame->Control(fTimeStep);
         }
     }
-    else if (m_pModule != NULL && m_pModule->m_pArea != NULL &&
+    else if (m_pModule != NULL && m_pModule->GetArea() != NULL &&
              m_pModule->m_pArea->m_pMiniGame != NULL)
     {
         CSWMiniGame* pMiniGame = m_pModule->m_pArea->m_pMiniGame;
@@ -2472,9 +2472,9 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)
     case 26:
     case 27:
     case 28:
-        if (nValue != 0 && m_pModule != NULL && m_pModule->m_pArea != NULL && !GetPausedByCombat())
+        if (nValue != 0 && m_pModule != NULL && m_pModule->GetArea() != NULL && !GetPausedByCombat())
         {
-            CSWMiniGame* pMiniGame = m_pModule->m_pArea->m_pMiniGame;
+            CSWMiniGame* pMiniGame = m_pModule->GetArea()->m_pMiniGame;
             if (pMiniGame != NULL && pMiniGame->GetPlayer() != NULL)
                 pMiniGame->GetPlayer()->Fire();
         }
@@ -2735,16 +2735,16 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)
     if (GetPlayerCreature() != NULL)
     {
         m_pPlayerControl->Control(fTimeStep);
-        if (m_pModule != NULL && m_pModule->m_pArea != NULL &&
-            m_pModule->m_pArea->m_pMiniGame != NULL)
+        if (m_pModule != NULL && m_pModule->GetArea() != NULL &&
+            m_pModule->GetArea()->m_pMiniGame != NULL)
         {
-            m_pModule->m_pArea->m_pMiniGame->Control(fTimeStep);
+            m_pModule->GetArea()->m_pMiniGame->Control(fTimeStep);
         }
     }
-    else if (m_pModule != NULL && m_pModule->m_pArea != NULL &&
-             m_pModule->m_pArea->m_pMiniGame != NULL)
+    else if (m_pModule != NULL && m_pModule->GetArea() != NULL &&
+             m_pModule->GetArea()->m_pMiniGame != NULL)
     {
-        CSWMiniGame* pMiniGame = m_pModule->m_pArea->m_pMiniGame;
+        CSWMiniGame* pMiniGame = m_pModule->GetArea()->m_pMiniGame;
         float fStickY = g_pExoInput->PollInput(23, INPUT_CLASS_MINIGAME);
         float fPadY = g_pExoInput->PollInput(32, INPUT_CLASS_MINIGAME);
         float fDown = g_pExoInput->PollInput(33, INPUT_CLASS_MINIGAME);
@@ -2816,7 +2816,7 @@ void CClientExoAppInternal::SetInputClass(int nClass)
 
         case INPUT_CLASS_MINIGAME:
         {
-            CSWMiniGame* pMiniGame = m_pModule->m_pArea->m_pMiniGame;
+            CSWMiniGame* pMiniGame = m_pModule->GetArea()->m_pMiniGame;
             if (pMiniGame != NULL)
             {
                 IndicateObject(NULL, 0);

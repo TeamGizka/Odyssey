@@ -392,7 +392,7 @@ void CSWCAnimBaseHeadWield::HideHeadItem()
 {
     NWCANIMBASEHEADWIELD_TRACE();
     CExoString sName;
-    CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
     CSWCItem* pItem = pApp->GetItemByGameObjectID(m_nHeadItem);
     if (pItem != NULL)
     {

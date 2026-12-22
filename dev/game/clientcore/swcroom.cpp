@@ -20,11 +20,11 @@ CAurObject* CSWCRoom::SpawnRoom(CAurScene* pScene)
     }
 
     CExoString sRoomName(m_cResRef.GetResRefStr());
-    m_pRoomGob = pScene->SpawnRoom((char*)sRoomName.CStr(), m_vPosition,
+    m_pRoomGob = pScene->SpawnRoom(sRoomName.CStr(), m_vPosition,
                                  m_qOrientation);
     if (m_pRoomGob != NULL)
     {
-        m_pAuroraRoom = pScene->FindRoom((char*)sRoomName.CStr());
+        m_pAuroraRoom = pScene->FindRoom(sRoomName.CStr());
     }
     return m_pRoomGob;
 }

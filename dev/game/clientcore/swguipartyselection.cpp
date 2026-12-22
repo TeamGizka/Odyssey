@@ -86,7 +86,7 @@ inline CSWGuiPartySelectionData::~CSWGuiPartySelectionData()
 void CSWGuiPartySelection::OnPanelRemoved()
 {
     CSWPartyTable* pPartyTable =
-        g_pAppManager->m_pServerExoApp->GetPartyTable();
+        g_pAppManager->GetServerExoApp()->GetPartyTable();
     int nNPC = 0;
     CSWGuiPartySelectionData* pData = m_aPartyMembers;
     do
@@ -223,7 +223,7 @@ void CSWGuiPartySelection::HandleInputEvent(int nEvent, BOOL bPressed)
         else
         {
             CSWGuiMessageBox* pMessageBox =
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             pMessageBox->SetAllowCancel(FALSE);
             pMessageBox->SetCallback(NULL, 0, NULL);
             pMessageBox->SetMessage(42405);
@@ -561,7 +561,7 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
         else
         {
             CSWGuiMessageBox* pMessageBox =
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             pMessageBox->SetAllowCancel(FALSE);
             pMessageBox->SetCallback(NULL, 0, NULL);
             if (pData->m_bForced != 0)
@@ -607,14 +607,14 @@ void CSWGuiPartySelection::OnDone(CSWGuiControl* pControl)
             {
                 AcceptParty();
 #ifndef _XBOX
-                g_pAppManager->m_pClientExoApp->GetInGameGui()
+                g_pAppManager->GetClientExoApp()->GetInGameGui()
                     ->m_pPartySelection = 0;
 #endif
             }
             else if (nSelectable > 0)
             {
                 CSWGuiMessageBox* pMessageBox =
-                    g_pAppManager->m_pClientExoApp->GetInGameGui()
+                    g_pAppManager->GetClientExoApp()->GetInGameGui()
                         ->m_pMessageBox;
                 pMessageBox->SetAllowCancel(TRUE);
                 if (nSelectable <= 1 || nSelected >= 2)
@@ -638,7 +638,7 @@ void CSWGuiPartySelection::OnDone(CSWGuiControl* pControl)
 // PC 0x006BEC90  Xbox 0x000F33A0
 void CSWGuiPartySelection::ConfirmPartySelection(CSWGuiControl*)
 {
-    CGuiInGame* pInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
     if (pInGame->m_pMessageBox->m_bAccepted != 0)
     {
         AcceptParty();

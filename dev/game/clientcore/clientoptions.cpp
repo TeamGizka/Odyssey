@@ -287,7 +287,7 @@ int CClientOptions::GetMovieShown(const CResRef& sMovie)
         return 0;
     }
     unsigned char nBit = nRow - 8 * nByte;
-    return (unsigned char)m_aMoviesShown[nByte] & (1 << nBit);
+    return m_aMoviesShown[nByte] & (1 << nBit);
 }
 // PC 0x0061D4E0
 void CClientOptions::SetDefaultGameplayOptions()
@@ -1206,7 +1206,7 @@ void CClientOptions::SetMovieShown(const CResRef& sMovie, BOOL bShown)
             {
                 m_aMoviesShown[nByte] &= ~(1 << nBit);
             }
-            g_pAppManager->m_pClientExoApp->SaveOptions();
+            g_pAppManager->GetClientExoApp()->SaveOptions();
         }
     }
 }
@@ -1221,10 +1221,10 @@ void CClientOptions::SetGeometryFadeMode(unsigned char nMode)
 {
     if (m_nHideFadeGeometryMode != nMode)
     {
-        if (g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
-            g_pAppManager->m_pClientExoApp->GetModule()->GetArea() != NULL)
+        if (g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
+            g_pAppManager->GetClientExoApp()->GetModule()->GetArea() != NULL)
         {
-            g_pAppManager->m_pClientExoApp->GetModule()->GetArea()->SetGeometryFadeMode(nMode);
+            g_pAppManager->GetClientExoApp()->GetModule()->GetArea()->SetGeometryFadeMode(nMode);
         }
         m_nHideFadeGeometryMode = nMode;
     }
@@ -1235,7 +1235,7 @@ void CClientOptions::SetNumShadowCastingLights(unsigned char nLights)
     if (m_nCombatSpeed != nLights)
     {
         m_nCombatSpeed = nLights;
-        CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
+        CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
         if (pModule != NULL && pModule->GetArea() != NULL)
         {
             pModule->GetArea()->m_bLightCountChanged = TRUE;
@@ -1298,31 +1298,31 @@ void CClientOptions::SetWindMode(unsigned char nMode)
     if (m_nWindMode != nMode)
     {
         CSWCObject* pObject;
-        CSWCCreature* pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+        CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
         OBJECT_ID oidPlayer;
         if (pPlayer != NULL)
         {
-            oidPlayer = pPlayer->m_nId;
+            oidPlayer = pPlayer->GetId();
         }
         else
         {
             oidPlayer = CGameObjectArray::INVALIDOBJID;
         }
-        if (g_pAppManager->m_pClientExoApp->GetModule() != NULL)
+        if (g_pAppManager->GetClientExoApp()->GetModule() != NULL)
         {
-            CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->GetArea();
+            CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
             if (pArea != NULL)
             {
                 for (int i = 0; i < pArea->m_lstObjectIds.num; i++)
                 {
-                    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
-                    CGameObject* pGameObject = pClientExoApp->GetGameObject(pArea->m_lstObjectIds.element[i]);
+                    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
+                    CGameObject* pGameObject = pClientExoApp->GetGameObject(pArea->m_lstObjectIds[i]);
                     if (pGameObject != NULL)
                     {
                         pObject = pGameObject->AsSWCObject();
                         if (pObject != NULL && pObject->m_nObjectType == XBOX_CLIENT_OBJECT_TYPE_CREATURE &&
                             pObject->m_nFadeState == CSWCObject::FADE_STATE_VISIBLE &&
-                            oidPlayer != pObject->m_nId)
+                            oidPlayer != pObject->GetId())
                         {
                             switch (nMode)
                             {
@@ -1396,8 +1396,8 @@ ConsoleFunc ConFUnlockMovie("UnlockMovie", UnlockMovie);
 // Xbox 0x0005F910
 int setnumshadowlights(char* szArgs)
 {
-    if (g_pAppManager != NULL && g_pAppManager->m_pClientExoApp != NULL &&
-        g_pAppManager->m_pClientExoApp->GetClientOptions() != NULL)
+    if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL)
     {
         if (strlen(szArgs) > 0)
         {
@@ -1405,13 +1405,13 @@ int setnumshadowlights(char* szArgs)
                 (unsigned char)atoi(szArgs));
         }
     }
-    return g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCombatSpeed;
+    return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCombatSpeed;
 }
 ConsoleFunc ConFsetnumshadowlights("setnumshadowlights", setnumshadowlights);
 // Xbox 0x000601D0
 char* showallmovies(char* szArgs)
 {
-    CClientOptions* pOptions = g_pAppManager->m_pClientExoApp->GetClientOptions();
+    CClientOptions* pOptions = g_pAppManager->GetClientExoApp()->GetClientOptions();
     for (int i = 0; i < 11; i++)
     {
         pOptions->m_aMoviesShown[i] = 0xff;
@@ -1422,15 +1422,15 @@ ConsoleFunc ConFshowallmovies("showallmovies", showallmovies);
 // Xbox 0x00060200
 int setcreaturewindmode(char* szArgs)
 {
-    if (g_pAppManager != NULL && g_pAppManager->m_pClientExoApp != NULL &&
-        g_pAppManager->m_pClientExoApp->GetClientOptions() != NULL)
+    if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
+        g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL)
     {
         if (strlen(szArgs) > 0)
         {
             g_pAppManager->GetClientExoApp()->GetClientOptions()->SetWindMode((unsigned char)atoi(szArgs));
         }
     }
-    return g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nWindMode;
+    return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nWindMode;
 }
 ConsoleFunc ConFsetcreaturewindmode("setcreaturewindmode", setcreaturewindmode);
 #endif

@@ -490,7 +490,7 @@ void CSWSCreature::ActionManager(unsigned long nAction)
 {
     CServerExoApp* pServer;
 
-    pServer = g_pAppManager->m_pServerExoApp;
+    pServer = g_pAppManager->GetServerExoApp();
     CSWSPlayer* pPlayer = pServer->GetClientObjectByObjectId(m_nId);
     if (pPlayer != NULL)
     {
@@ -707,7 +707,7 @@ BOOL CSWSCreature::AddDriveAction(unsigned short nGroupId,
 BOOL CSWSCreature::AddPathfindingWaitActionToFront(unsigned short nGroupId)
 {
     float fWaitTime = 0.3f;
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
 
     if (pServer->GetClientObjectByObjectId(m_nId) != NULL)
     {
@@ -724,7 +724,7 @@ BOOL CSWSCreature::AddPickUpItemActions(OBJECT_ID oidItem,
                                       OBJECT_ID oidRepository,
                                       unsigned char nPanel)
 {
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     if (pServer->GetItemByGameObjectID(oidItem) != NULL &&
         ((CSWSObject*)this)->GetArea() != NULL && m_bCommandable)
     {
@@ -1090,7 +1090,7 @@ BOOL CSWSCreature::AddDropItemActions(OBJECT_ID oidItem,
                                     BOOL bDropSingleItem)
 {
     CSWSItem* pArmour;
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     if (pServer->GetItemByGameObjectID(oidItem) == NULL ||
         GetArea() == NULL)
     {
@@ -1177,7 +1177,7 @@ void CSWSCreature::SplitItem(CSWSItem* pItem, int nCount)  // PC 0x004F0A60  Xbo
     CItemRepository* pRepository = GetItemRepository(TRUE);
     if (pItem->m_oidPossessor != m_nId)
     {
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         CGameObject* pPossessor = pServer->GetGameObject(pItem->m_oidPossessor);
         if (pPossessor->AsSWSItem() == NULL)
         {
@@ -2995,7 +2995,7 @@ BOOL CSWSCreature::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
     else if (pNode->m_nActionId == ACTION_USE_OBJECT)
     {
         OBJECT_ID oidPlaceable = (OBJECT_ID)pNode->m_pParameter[0];
-        CSWSPlaceable* pPlaceable = g_pAppManager->m_pServerExoApp->GetPlaceableByGameObjectID(oidPlaceable);
+        CSWSPlaceable* pPlaceable = g_pAppManager->GetServerExoApp()->GetPlaceableByGameObjectID(oidPlaceable);
         if (pPlaceable != NULL && pPlaceable->m_bInventoryOpening)
         {
             pPlaceable->m_bInventoryOpening = FALSE;
@@ -3573,7 +3573,7 @@ float CSWSCreature::MaxAttackRange(OBJECT_ID oidTarget, BOOL nAttackType,
 // PC 0x004F1310  Xbox 0x00174C90
 float CSWSCreature::DesiredAttackRange(OBJECT_ID oidTarget, BOOL nAttackType)
 {
-    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     float fRange = 0.0f;
     CGameObject* pObject = pServer->GetGameObject(oidTarget);
 
@@ -4160,15 +4160,15 @@ void CSWSCreature::LoadJournal(CResGFF* pRes, CResStruct* pStruct)
         }
         unsigned long nState =
             pRes->ReadFieldINT(&stEntry, "JNL_State", bSuccess, 0);
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         pServer->GetPartyTable()->GetPartyJournal()->SetState(sPlotID, nState, TRUE);
         unsigned long nDate =
             pRes->ReadFieldDWORD(&stEntry, "JNL_Date", bSuccess, 0);
-        pServer = g_pAppManager->m_pServerExoApp;
+        pServer = g_pAppManager->GetServerExoApp();
         pServer->GetPartyTable()->GetPartyJournal()->SetDate(sPlotID, nDate, TRUE);
         unsigned long nTime =
             pRes->ReadFieldDWORD(&stEntry, "JNL_Time", bSuccess, 0);
-        pServer = g_pAppManager->m_pServerExoApp;
+        pServer = g_pAppManager->GetServerExoApp();
         pServer->GetPartyTable()->GetPartyJournal()->SetTime(sPlotID, nTime, TRUE);
     }
 }
@@ -4304,7 +4304,7 @@ void CSWSCreature::BroadcastDamageDataToParty(CSWCCMessageData* pMessageData,  /
     GetFaction()->GetMemberList(&pMembers);
     for (nMember = 0; nMember < GetFaction()->m_lstMembers.num; nMember++)
     {
-        pServer = g_pAppManager->m_pServerExoApp;
+        pServer = g_pAppManager->GetServerExoApp();
         pPlayer = pServer->GetClientObjectByObjectId(pMembers[nMember]);
         if (pPlayer != NULL)
         {
@@ -4384,7 +4384,7 @@ void CSWSCreature::BroadcastFloatyData(CSWCCMessageData* pMessageData)
     GetFaction()->GetMemberList(&pMembers);
     for (nMember = 0; nMember < GetFaction()->m_lstMembers.num; nMember++)
     {
-        CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         pPlayer = pServer->GetClientObjectByObjectId(pMembers[nMember]);
         if (pPlayer != NULL)
         {
@@ -4399,7 +4399,7 @@ void CSWSCreature::BroadcastFloatyData(CSWCCMessageData* pMessageData)
                     FLOATY_DATA_RANGE_SQUARED)
                 {
                     nPlayerId = pPlayer->m_nPlayerId;
-                    g_pAppManager->m_pServerExoApp->GetSWSMessage()
+                    g_pAppManager->GetServerExoApp()->GetSWSMessage()
                         ->SendServerToPlayerCCMessage(nPlayerId,
                             CSWSMessage::CC_MESSAGE_FEEDBACK, pMessageData, NULL);
                 }
@@ -4418,7 +4418,7 @@ void CSWSCreature::BroadcastSkillData(CSWCCMessageData* pMessageData)
     if (pPlayer != NULL)
     {
         nPlayerId = pPlayer->m_nPlayerId;
-        g_pAppManager->m_pServerExoApp->GetSWSMessage()
+        g_pAppManager->GetServerExoApp()->GetSWSMessage()
             ->SendServerToPlayerCCMessage(nPlayerId, CSWMessage::CC_MESSAGE_SKILL, pMessageData, NULL);
     }
     if (pMessageData != NULL)
@@ -4437,7 +4437,7 @@ void CSWSCreature::BroadcastSavingThrowData(CSWCCMessageData* pMessageData)
         g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(m_nId);
     if (pPlayer != NULL)
     {
-        pServer = g_pAppManager->m_pServerExoApp;
+        pServer = g_pAppManager->GetServerExoApp();
         nPlayerId = pPlayer->m_nPlayerId;
         pServer->GetSWSMessage()
             ->SendServerToPlayerCCMessage(nPlayerId, CSWMessage::CC_MESSAGE_SAVING_THROW, pMessageData, NULL);
@@ -4456,7 +4456,7 @@ void CSWSCreature::BroadcastStealthDetectionData(CSWCCMessageData* pMessageData)
     GetFaction()->GetMemberList(&pMembers);
     for (nMember = 0; nMember < GetFaction()->m_lstMembers.num; nMember++)
     {
-        pServer = g_pAppManager->m_pServerExoApp;
+        pServer = g_pAppManager->GetServerExoApp();
         pPlayer = pServer->GetClientObjectByObjectId(pMembers[nMember]);
         if (pPlayer != NULL)
         {
@@ -4464,7 +4464,7 @@ void CSWSCreature::BroadcastStealthDetectionData(CSWCCMessageData* pMessageData)
             if (pGameObject != NULL && m_oidArea == pGameObject->m_oidArea)
             {
                 nPlayerId = pPlayer->m_nPlayerId;
-                g_pAppManager->m_pServerExoApp->GetSWSMessage()
+                g_pAppManager->GetServerExoApp()->GetSWSMessage()
                     ->SendServerToPlayerCCMessage(nPlayerId, 16, pMessageData,
                                                   NULL);
             }
@@ -4484,7 +4484,7 @@ void CSWSCreature::BroadcastMineDetectionData(CSWCCMessageData* pMessageData)
     GetFaction()->GetMemberList(&pMembers);
     for (nMember = 0; nMember < GetFaction()->m_lstMembers.num; nMember++)
     {
-        pServer = g_pAppManager->m_pServerExoApp;
+        pServer = g_pAppManager->GetServerExoApp();
         pPlayer = pServer->GetClientObjectByObjectId(pMembers[nMember]);
         if (pPlayer != NULL)
         {
@@ -4492,7 +4492,7 @@ void CSWSCreature::BroadcastMineDetectionData(CSWCCMessageData* pMessageData)
             if (pGameObject != NULL && m_oidArea == pGameObject->m_oidArea)
             {
                 nPlayerId = pPlayer->m_nPlayerId;
-                g_pAppManager->m_pServerExoApp->GetSWSMessage()
+                g_pAppManager->GetServerExoApp()->GetSWSMessage()
                     ->SendServerToPlayerCCMessage(nPlayerId, 19, pMessageData,
                                                   NULL);
             }
@@ -4618,7 +4618,7 @@ void CSWSCreature::BroadcastAttackBreakdown(OBJECT_ID oidTarget,
 
     BroadcastBreakdownMessage(20, pMessageData);
 
-    pServer = g_pAppManager->m_pServerExoApp;
+    pServer = g_pAppManager->GetServerExoApp();
     pCreature = pServer->GetCreatureByGameObjectID(oidTarget);
 
     if (pCreature != NULL)
@@ -4635,7 +4635,7 @@ void CSWSCreature::BroadcastThreatBreakdown(OBJECT_ID oidTarget,
 
     BroadcastBreakdownMessage(21, pMessageData);
 
-    pServer = g_pAppManager->m_pServerExoApp;
+    pServer = g_pAppManager->GetServerExoApp();
     pCreature = pServer->GetCreatureByGameObjectID(oidTarget);
 
     if (pCreature != NULL)
@@ -4652,7 +4652,7 @@ void CSWSCreature::BroadcastDefenseBreakdown(OBJECT_ID oidTarget,
 
     BroadcastBreakdownMessage(22, pMessageData);
 
-    pServer = g_pAppManager->m_pServerExoApp;
+    pServer = g_pAppManager->GetServerExoApp();
     pCreature = pServer->GetCreatureByGameObjectID(oidTarget);
 
     if (pCreature != NULL)
@@ -4669,7 +4669,7 @@ void CSWSCreature::BroadcastDamageBreakdown(OBJECT_ID oidTarget,
 
     BroadcastBreakdownMessage(23, pMessageData);
 
-    pServer = g_pAppManager->m_pServerExoApp;
+    pServer = g_pAppManager->GetServerExoApp();
     pCreature = pServer->GetCreatureByGameObjectID(oidTarget);
 
     if (pCreature != NULL)
@@ -4686,7 +4686,7 @@ void CSWSCreature::BroadcastEffectApplicationBreakdown(
 
     BroadcastBreakdownMessage(25, pMessageData);
 
-    pServer = g_pAppManager->m_pServerExoApp;
+    pServer = g_pAppManager->GetServerExoApp();
     pCreature = pServer->GetCreatureByGameObjectID(oidTarget);
 
     if (pCreature != NULL)
@@ -4703,7 +4703,7 @@ void CSWSCreature::BroadcastDeflectBreakdown(OBJECT_ID oidTarget,
 
     BroadcastBreakdownMessage(26, pMessageData);
 
-    pServer = g_pAppManager->m_pServerExoApp;
+    pServer = g_pAppManager->GetServerExoApp();
     pCreature = pServer->GetCreatureByGameObjectID(oidTarget);
 
     if (pCreature != NULL)
@@ -5066,7 +5066,7 @@ void CSWSCreature::UpdateAppearanceForEquippedItems()
 BOOL CSWSCreature::RequestBuy(OBJECT_ID oidItem, OBJECT_ID oidStore)
 {
     CSWSItem* pItem =
-        g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidItem);
+        g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
     if (pItem == NULL)
     {
         return FALSE;
@@ -5252,7 +5252,7 @@ unsigned char CSWSCreature::GetDetectMode()
 // PC 0x004EDB00  Xbox 0x001714B0
 CSWSJournal* CSWSCreature::GetJournal()
 {
-    return g_pAppManager->m_pServerExoApp->GetPartyTable()->GetPartyJournal();
+    return g_pAppManager->GetServerExoApp()->GetPartyTable()->GetPartyJournal();
 }
 // PC 0x004EDB20  Xbox 0x001714D0
 BOOL CSWSCreature::GetIsWeaponEffective(OBJECT_ID oidTarget, BOOL bOffHand)
@@ -5263,7 +5263,7 @@ BOOL CSWSCreature::GetIsWeaponEffective(OBJECT_ID oidTarget, BOOL bOffHand)
     CServerExoApp* pServer;
 
     pTarget = NULL;
-    pServer = g_pAppManager->m_pServerExoApp;
+    pServer = g_pAppManager->GetServerExoApp();
     pObject = pServer->GetGameObject(oidTarget);
     if (pObject != NULL && pObject->AsSWSObject() != NULL)
     {
@@ -5436,7 +5436,7 @@ int CSWSCreature::GetGold()
 {
     if (m_bInParty)
     {
-        return g_pAppManager->m_pServerExoApp->GetPartyTable()->m_nGold;
+        return g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nGold;
     }
 
     return m_nGold;
@@ -5570,7 +5570,7 @@ void CSWSCreature::BroadcastVoiceChat(unsigned char nVoiceChat)
         CExoArrayList<OBJECT_ID>* pObjects = &GetArea()->m_aGameObjects;
         for (int nObject = 0; nObject < pObjects->num; nObject++)
         {
-            CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             CSWSPlayer* pPlayer = pServer
                 ->GetClientObjectByObjectId((*pObjects)[nObject]);
             if (pPlayer != NULL)

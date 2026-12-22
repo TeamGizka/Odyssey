@@ -134,13 +134,13 @@ int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)  // 
                 return nCount;
             }
             CGameObject* pObject;
-            CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
             if (pExoApp->GetObjectArray()->GetGameObject(oidObject, &pObject) ==
                     CGameObjectArray::SUCCESS &&
                 pObject->AsSWSCreature() != NULL)
             {
                 OBJECT_ID oidOwner = m_nId;
-                CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+                CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
                 if (pServer->GetClientObjectByObjectId(oidOwner) != NULL)
                 {
                     Vector vEnd = pObject->AsSWSCreature()->m_vPosition;
@@ -210,8 +210,8 @@ BOOL CSWSArea::EvaluateOverlappingTargets(CPathfindInformation* pPathfind,  // P
         if (pPathTarget != NULL && pTarget != NULL)
         {
             Vector vSeparation = pPathTarget->m_vPosition - pTarget->m_vPosition;
-            float fRadius = pTarget->m_pPathfindInformation->GetCreaturePersonalSpace() +
-                            pPathTarget->m_pPathfindInformation->GetCreaturePersonalSpace();
+            float fRadius = pTarget->GetPathfindInformation()->GetCreaturePersonalSpace() +
+                            pPathTarget->GetPathfindInformation()->GetCreaturePersonalSpace();
             if (vSeparation.m_fX * vSeparation.m_fX +
                 vSeparation.m_fY * vSeparation.m_fY < fRadius * fRadius)
             {
@@ -295,7 +295,7 @@ BOOL CSWSArea::NoNoneWalkPolysInStaticObject(
     float fDistance, float fWidth, float fHeight, OBJECT_ID oidSource,
     BOOL bCheckDoors, CWalkHitInfo* pWalkHitInfo)
 {
-    CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
     CSWSObject* pObject = (CSWSObject*)pExoApp->GetGameObject(oidObject);
 
     if (pObject == NULL)
@@ -303,7 +303,7 @@ BOOL CSWSArea::NoNoneWalkPolysInStaticObject(
         return FALSE;
     }
 
-    switch (((CGameObject*)pObject)->m_nObjectType)
+    switch ((pObject)->m_nObjectType)
     {
     case 10:
     {
@@ -1558,7 +1558,7 @@ int CSWSArea::ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
     for (; nFirst <= nLast; nFirst++)
     {
         CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
-            m_aGameObjects.element[nFirst]);
+            m_aGameObjects[nFirst]);
         if (pCreature != NULL)
         {
             Vector vFrom = vStart;
@@ -3053,7 +3053,7 @@ BOOL CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
             oidOther != oidIgnore && !pOther->GetDead() && !pOther->GetDeadTemp() &&
             (!bBumpCreatures || !pCreature->GetIsCreatureBumpable(pOther)))
         {
-            float fRadius = pOther->m_pPathfindInformation->GetCreaturePersonalSpace() +
+            float fRadius = pOther->GetPathfindInformation()->GetCreaturePersonalSpace() +
                             fPersonalSpace;
             Vector vCenter = pOther->m_vPosition;
             vCenter.m_fZ = 0.0f;
@@ -3155,13 +3155,13 @@ int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)
                 break;
             }
             CGameObject* pObject;
-            CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
             if (pExoApp->GetObjectArray()->GetGameObject(oidObject, &pObject) ==
                     CGameObjectArray::SUCCESS &&
                 pObject->AsSWSCreature() != NULL)
             {
                 OBJECT_ID oidOwner = m_nId;
-                CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+                CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
                 if (pServer->GetClientObjectByObjectId(oidOwner) != NULL)
                 {
                     Vector vEnd = pObject->AsSWSCreature()->m_vPosition;

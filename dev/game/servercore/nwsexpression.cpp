@@ -17,7 +17,7 @@ void CSWSExpressionList::DeleteAlternate(CSWSExpressionNode* pNode)
             break;
         }
 
-        CSWSExpressionNode* pNext = pNode->m_pNext;
+        CSWSExpressionNode* pNext = pNode->GetNext();
 
         if (pNode->m_nType == EXPRESSION_NODE_ALTERNATIVES)
         {
@@ -93,7 +93,7 @@ void CSWSExpression::ClearAlternate(CSWSExpressionNode* pNode)
     {
         m_pGraph->DeleteAlternate(pNode);
     }
-    for (; pNode != NULL; pNode = pNode->m_pNext)
+    for (; pNode != NULL; pNode = pNode->GetNext())
     {
         if (pNode->m_nType == EXPRESSION_NODE_ALTERNATIVE_END)
         {
@@ -116,7 +116,7 @@ void CSWSExpressionList::DeleteList()
 
     while (pNode != NULL)
     {
-        CSWSExpressionNode* pNext = pNode->m_pNext;
+        CSWSExpressionNode* pNext = pNode->GetNext();
 
         if (pNode->m_nType == EXPRESSION_NODE_ALTERNATIVES)
         {
@@ -130,7 +130,7 @@ void CSWSExpressionList::DeleteList()
 // PC 0x0059D960  Xbox 0x00245780
 void CSWSExpression::ClearGraph()
 {
-    CSWSExpressionNode* pNode = m_pGraph->m_pHead;
+    CSWSExpressionNode* pNode = m_pGraph->GetHead();
 
     while (pNode != NULL)
     {
@@ -140,7 +140,7 @@ void CSWSExpression::ClearGraph()
         }
 
         pNode->m_nVisits = 0;
-        pNode = pNode->m_pNext;
+        pNode = pNode->GetNext();
     }
 }
 // PC 0x0059D990  Xbox 0x002457B0
@@ -265,7 +265,7 @@ int CSWSExpression::ParseString(CExoString sPattern)
 
             lstLists[nDepth]->AddNode(pEnd);
             pAlternatives->m_pAlternate = lstLists[nDepth]->GetHead();
-            pAlternatives->m_pNext = pEnd;
+            pAlternatives->SetNext(pEnd);
             lstLists[nDepth]->SetHead(pAlternatives);
             lstLists[nDepth]->SetCurrent(pAlternatives);
             break;
@@ -286,14 +286,13 @@ int CSWSExpression::ParseString(CExoString sPattern)
             }
             else
             {
-                lstLists[nDepth]->GetTail()->m_pNext =
-                    lstLists[nDepth - 1]->GetCurrent()->m_pNext;
+                lstLists[nDepth]->GetTail()->SetNext(lstLists[nDepth - 1]->GetCurrent()->GetNext());
                 if (lstLists[nDepth - 1]->GetCurrent() ==
                     lstLists[nDepth - 1]->GetTail())
                 {
                     lstLists[nDepth - 1]->SetTail(lstLists[nDepth]->GetTail());
                 }
-                lstLists[nDepth - 1]->GetCurrent()->m_pNext = lstLists[nDepth]->GetHead();
+                lstLists[nDepth - 1]->GetCurrent()->SetNext(lstLists[nDepth]->GetHead());
                 lstLists[nDepth - 1]->SetCurrent(lstLists[nDepth]->GetTail());
             }
 
@@ -333,7 +332,7 @@ int CSWSExpression::ParseString(CExoString sPattern)
     CSWSExpressionNode* pTail = lstLists[0]->GetTail();
     if (pTail != NULL)
     {
-        pTail->m_pNext = NewNode(EXPRESSION_NODE_END);
+        pTail->SetNext(NewNode(EXPRESSION_NODE_END));
     }
     else
     {
@@ -363,7 +362,7 @@ BOOL CSWSExpression::TestString(const CExoString& sString, BOOL bCapture)
         return FALSE;
     }
 
-    CSWSExpressionNode* pNode = m_pGraph->m_pHead;
+    CSWSExpressionNode* pNode = m_pGraph->GetHead();
     CExoArrayList<CSWSExpressionNode*> lstStack;
 
     lstStack.Add(NewNode(EXPRESSION_NODE_ALTERNATIVE_END));
@@ -439,7 +438,7 @@ BOOL CSWSExpression::TestString(const CExoString& sString, BOOL bCapture)
 
             nPos += nTextLength;
             pNode->m_nEnd = nPos;
-            pNode = pNode->m_pNext;
+            pNode = pNode->GetNext();
             break;
         }
 
@@ -461,7 +460,7 @@ BOOL CSWSExpression::TestString(const CExoString& sString, BOOL bCapture)
                 nPos++;
             }
             pNode->m_nEnd = nPos;
-            pNode = pNode->m_pNext;
+            pNode = pNode->GetNext();
             break;
 
         case EXPRESSION_NODE_ALTERNATIVES:
@@ -471,7 +470,7 @@ BOOL CSWSExpression::TestString(const CExoString& sString, BOOL bCapture)
 
             if (pNode->m_nVisits == 1)
             {
-                pNode = pNode->m_pNext;
+                pNode = pNode->GetNext();
                 break;
             }
 
@@ -518,7 +517,7 @@ BOOL CSWSExpression::TestString(const CExoString& sString, BOOL bCapture)
             {
                 nPos++;
                 pNode->m_nEnd = nPos;
-                pNode = pNode->m_pNext;
+                pNode = pNode->GetNext();
                 break;
             }
 
@@ -529,7 +528,7 @@ BOOL CSWSExpression::TestString(const CExoString& sString, BOOL bCapture)
         }
 
         default:
-            pNode = pNode->m_pNext;
+            pNode = pNode->GetNext();
             break;
         }
 

@@ -291,14 +291,14 @@ void CSWGuiClassSelection::OnPanelAdded()
     g_pExoInput->CoolDownEvent(40, 500);
     g_pExoInput->CoolDownEvent(46, 500);
 #ifdef _XBOX
-    g_pAppManager->m_pClientExoApp->HideLoadScreen(TRUE);
+    g_pAppManager->GetClientExoApp()->HideLoadScreen(TRUE);
 #else
-    g_pAppManager->m_pClientExoApp->HideLoadScreen(TRUE, TRUE);
+    g_pAppManager->GetClientExoApp()->HideLoadScreen(TRUE, TRUE);
 #endif
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
 #endif
-    g_pAppManager->m_pClientExoApp->StartMenuMusic(FALSE, CClientExoAppInternal::MENU_MUSIC_VOLUME, CClientExoAppInternal::MENU_MUSIC_PRIORITY_GROUP);
+    g_pAppManager->GetClientExoApp()->StartMenuMusic(FALSE, CClientExoAppInternal::MENU_MUSIC_VOLUME, CClientExoAppInternal::MENU_MUSIC_PRIORITY_GROUP);
 }
 // PC 0x006DB9B0  Xbox 0x0010D5D0
 void CSWGuiClassSelection::OnSelectButton(CSWGuiControl* pControl)
@@ -389,7 +389,7 @@ void CSWGuiClassSelection::HandleCancelButton()
 {
     m_bDeferredRemoval = 0;
     m_nExitState = EXITSTATE_DELETE;
-    g_pAppManager->m_pClientExoApp->DisplayMainMenu(FALSE);
+    g_pAppManager->GetClientExoApp()->DisplayMainMenu(FALSE);
 }
 // PC 0x006DBD30  Xbox 0x0010D950
 void CSWGuiClassSelection::HandleInputEvent(int nEvent, int nState)
@@ -416,12 +416,12 @@ void CSWGuiClassSelection::HandleInputEvent(int nEvent, int nState)
 // PC 0x006DBDF0  Xbox 0x0010DA10
 void CSWGuiClassSelection::BeginPlayGame()
 {
-    g_pAppManager->m_pClientExoApp->BusyWaitMenuMusic();
-    g_pAppManager->m_pClientExoApp->GetInGameGui()
+    g_pAppManager->GetClientExoApp()->BusyWaitMenuMusic();
+    g_pAppManager->GetClientExoApp()->GetInGameGui()
         ->SetGlobalUnpauseableState(TRUE);
 
     CExoString sMessage;
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
 
     char nFortitudeSave = m_pSelectedCreature->GetStats()->m_nFortitudeSave;
     m_pSelectedCreature->GetStats()->m_nFortitudeSave = nFortitudeSave;

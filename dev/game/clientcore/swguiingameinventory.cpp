@@ -43,7 +43,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // PC 0x
                     pCreature->m_nItemUseState == 1 &&
                     pCreature->m_nUseItemTimer != 0)
                 {
-                    CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                    CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                     CGuiInGame* pGui = pClient->GetInGameGui();
                     CSWGuiMessageBox* pMessageBox = pGui->m_pMessageBox;
                     pMessageBox->SetAllowCancel(FALSE);
@@ -71,7 +71,7 @@ void CSWGuiInGameInventory::CantEquip(CSWGuiControl* pControl)  // PC 0x006B26E0
     if (pControl->m_bSelected != 0)
     {
         CSWGuiMessageBox* pMessageBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42485);
         pMessageBox->SetCallback(NULL, 0, NULL);
@@ -84,7 +84,7 @@ void CSWGuiInGameInventory::NotUseable(CSWGuiControl* pControl)
     if (pControl->m_bSelected != 0)
     {
         CSWGuiMessageBox* pMessageBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42486);
         pMessageBox->SetCallback(NULL, 0, NULL);
@@ -97,7 +97,7 @@ void CSWGuiInGameInventory::NotUseableOnHawk(CSWGuiControl* pControl)  // PC 0x0
     if (pControl->m_bSelected != 0)
     {
         CSWGuiMessageBox* pMessageBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(49145);
         pMessageBox->SetCallback(NULL, 0, NULL);
@@ -110,7 +110,7 @@ void CSWGuiInGameInventory::FullHealth(CSWGuiControl* pControl)  // PC 0x006B280
     if (pControl->m_bSelected != 0)
     {
         CSWGuiMessageBox* pMessageBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42499);
         pMessageBox->SetCallback(NULL, 0, NULL);
@@ -123,7 +123,7 @@ void CSWGuiInGameInventory::SquadFullHealth(CSWGuiControl* pControl)  // PC 0x00
     if (pControl->m_bSelected != 0)
     {
         CSWGuiMessageBox* pMessageBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(48494);
         pMessageBox->SetCallback(NULL, 0, NULL);
@@ -146,7 +146,7 @@ void CSWGuiInGameInventory::UpdatePlayerStats()
                 ->m_bPartyPicking != 0)
     {
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
-        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
         pCreature = pClient->GetCreatureByGameObjectID(
             pClient->ServerToClientObjectId(
                 pServer->GetPartyTable()->GetNPCObject(m_nCharacter, FALSE, TRUE)));
@@ -154,7 +154,7 @@ void CSWGuiInGameInventory::UpdatePlayerStats()
     else
     {
         pCreature =
-            g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
+            g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
     }
 
     if (pCreature != NULL)
@@ -167,13 +167,13 @@ void CSWGuiInGameInventory::UpdatePlayerStats()
         }
 
         CExoString sVitality;
-        short nCurrentHitPoints = pCreature->GetStats()->m_nCurrentHitPoints;
+        short nCurrentHitPoints = pCreature->GetStats()->GetCurrentHitPoints();
         sVitality.Format("%d/%d", nCurrentHitPoints,
                          pCreature->GetStats()->GetMaxHitPoints());
         m_lblVit.m_cText.m_cParams.SetText(sVitality);
         if (m_lblVit.m_cText.GetIdealHeight() > m_lblVit.m_cText.GetFontHeight())
         {
-            short nCurrentHitPoints = pCreature->GetStats()->m_nCurrentHitPoints;
+            short nCurrentHitPoints = pCreature->GetStats()->GetCurrentHitPoints();
             sVitality.Format("%d/ %d", nCurrentHitPoints,
                              pCreature->GetStats()->GetMaxHitPoints());
             m_lblVit.m_cText.m_cParams.SetText(sVitality);
@@ -184,12 +184,12 @@ void CSWGuiInGameInventory::UpdatePlayerStats()
 void CSWGuiInGameInventory::SetNextFilter()
 {
     int nFilter =
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nInventoryFilter + 1;
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nInventoryFilter + 1;
     if (nFilter >= 6)
     {
         nFilter = 0;
     }
-    g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nInventoryFilter =
+    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nInventoryFilter =
         nFilter;
 
     int nNextFilter = nFilter + 1;
@@ -215,7 +215,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
     {
         return 0;
     }
-    switch (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nInventoryFilter)
+    switch (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nInventoryFilter)
     {
     case 0:
         bResult = TRUE;
@@ -267,7 +267,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
 // PC 0x006B2DC0
 void CSWGuiInGameInventory::UpdatePortraits()
 {
-    CSWParty* pParty = g_pAppManager->m_pClientExoApp->GetSWParty();
+    CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
 
     if (pParty->m_nCharacters > 1)
     {
@@ -318,11 +318,11 @@ void CSWGuiInGameInventory::OnChangeCharacter(CSWGuiControl* pControl)
             CSWCCreature* pCreature;
             if (nCharacter == -1)
             {
-                pCreature = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+                pCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
             }
             else
             {
-                CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                 OBJECT_ID oidServer =
                     g_pAppManager->m_pServerExoApp->GetPartyTable()
                         ->GetNPCObject(nCharacter, FALSE, TRUE);
@@ -352,7 +352,7 @@ void CSWGuiInGameInventory::OnChangeCharacter(CSWGuiControl* pControl)
             {
                 nChange = 2;
             }
-            if (g_pAppManager->m_pClientExoApp
+            if (g_pAppManager->GetClientExoApp()
                     ->ChangeCharacterToNextLivingPartyMember(0, 0, nChange) ==
                 0)
             {
@@ -386,7 +386,7 @@ void CSWGuiInGameInventory::OnSwitchRight(CSWGuiControl* pControl)
                     if (g_pAppManager->m_pServerExoApp->GetPartyTable()
                             ->GetIsNPCAvailable(nNPC) != 0)
                     {
-                        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                         OBJECT_ID oidNPC =
                             g_pAppManager->m_pServerExoApp->GetPartyTable()
                                 ->GetNPCObject(nNPC, FALSE, TRUE);
@@ -425,7 +425,7 @@ void CSWGuiInGameInventory::OnSwitchRight(CSWGuiControl* pControl)
                                     ->GetIsNPCAvailable(nHigh) != 0)
                             {
                                 CClientExoApp* pClient =
-                                    g_pAppManager->m_pClientExoApp;
+                                    g_pAppManager->GetClientExoApp();
                                 OBJECT_ID oidNPC =
                                     g_pAppManager->m_pServerExoApp
                                         ->GetPartyTable()
@@ -499,7 +499,7 @@ void CSWGuiInGameInventory::OnSwitchLeft(CSWGuiControl* pControl)
                     if (g_pAppManager->m_pServerExoApp->GetPartyTable()
                             ->GetIsNPCAvailable(nNPC) != 0)
                     {
-                        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                         OBJECT_ID oidNPC =
                             g_pAppManager->m_pServerExoApp->GetPartyTable()
                                 ->GetNPCObject(nNPC, FALSE, TRUE);
@@ -555,7 +555,7 @@ void CSWGuiInGameInventory::OnSwitchLeft(CSWGuiControl* pControl)
                                     ->GetIsNPCAvailable(nLow) != 0)
                             {
                                 CClientExoApp* pClient =
-                                    g_pAppManager->m_pClientExoApp;
+                                    g_pAppManager->GetClientExoApp();
                                 OBJECT_ID oidNPC =
                                     g_pAppManager->m_pServerExoApp
                                         ->GetPartyTable()
@@ -722,7 +722,7 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
             break;
         case 206:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
-            g_pAppManager->m_pClientExoApp
+            g_pAppManager->GetClientExoApp()
                 ->ChangeCharacterToNextLivingPartyMember(0, 0, 1);
             m_bUpdateItems = 1;
             UpdatePortraits();
@@ -731,7 +731,7 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
         case 45:
         case 46:
         case 223:
-            if (((CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui())
+            if ((g_pAppManager->GetClientExoApp()->GetInGameGui())
 #ifdef _XBOX
                     ->HideSWInGameGui())
 #else
@@ -739,9 +739,9 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
 #endif
             {
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             }
             break;
@@ -851,7 +851,7 @@ void CSWGuiInGameInventory::CreateItemEntry(
                 pCreature->m_pStats->GetMaxHitPoints())
                 bNeedsHealing = TRUE;
             CSWCCreature* pPartyCreature =
-                g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(1);
+                g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(1);
             if (pPartyCreature != NULL && pPartyCreature->GetServerCreature() != NULL)
             {
                 if (pPartyCreature->m_pStats->GetCurrentHitPoints() <
@@ -859,7 +859,7 @@ void CSWGuiInGameInventory::CreateItemEntry(
                     bNeedsHealing |= 1;
             }
             pPartyCreature =
-                g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(2);
+                g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(2);
             if (pPartyCreature != NULL && pPartyCreature->GetServerCreature() != NULL)
             {
                 if (pPartyCreature->m_pStats->GetCurrentHitPoints() <
@@ -896,7 +896,7 @@ void CSWGuiInGameInventory::CreateItemEntry(
             pItemEntry->m_nIndex = 0;
         }
     }
-    pItemEntry->SetItem(pItem->m_nId, bEquipped, pItem->m_bNewItem);
+    pItemEntry->SetItem(pItem->GetId(), bEquipped, pItem->m_bNewItem);
     pItemEntry->SetActive(0);
     lControls.Add(pItemEntry);
     nItem++;
@@ -910,14 +910,14 @@ void CSWGuiInGameInventory::PopulateItemListBox()
                 ->m_bPartyPicking != 0)
     {
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
-        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
         pCreature = pClient->GetCreatureByGameObjectID(
             pClient->ServerToClientObjectId(
                 pServer->GetPartyTable()->GetNPCObject(m_nCharacter, FALSE, TRUE)));
     }
     else
     {
-        pCreature = g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
+        pCreature = g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
     }
     CSWSCreature* pServerCreature = pCreature->GetServerCreature();
     CItemRepository* pRepository = pServerCreature->GetItemRepository(TRUE);
@@ -930,7 +930,7 @@ void CSWGuiInGameInventory::PopulateItemListBox()
     for (unsigned long nSlot = 0; nSlot < 14; nSlot++)
     {
         unsigned long nInventorySlot = 1 << nSlot;
-        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
         CSWCItem* pClientItem = pClient->GetItemByGameObjectID(
             pCreature->GetEquippedItemID(nInventorySlot));
         if (pClientItem != NULL)
@@ -1032,7 +1032,7 @@ void CSWGuiInGameInventory::OnPanelAdded()
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
 #endif
-    g_pAppManager->m_pClientExoApp->ShowTutorialWindow(20, OBJECT_INVALID,
+    g_pAppManager->GetClientExoApp()->ShowTutorialWindow(20, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }
 
@@ -1148,10 +1148,10 @@ void CSWGuiInGameInventory::Draw(float fElapsed)
 // PC 0x006B4C30  Xbox 0x000E94A0
 void CSWGuiInGameInventory::OnPanelAdded()
 {
-    m_lblBlack.SetShown(g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1);
+    m_lblBlack.SetShown(g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters() > 1);
     m_lblRanalog.SetShown(0);
     PopulateItemListBox();
-    g_pAppManager->m_pClientExoApp->ShowTutorialWindow(20, OBJECT_INVALID,
+    g_pAppManager->GetClientExoApp()->ShowTutorialWindow(20, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }
 // PC 0x006B4430  Xbox 0x000E9510
@@ -1176,7 +1176,7 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
             m_lbxDescription.HandleInputEvent(GUIEVENT_UP, 1);
             break;
         case 43:
-            g_pAppManager->m_pClientExoApp
+            g_pAppManager->GetClientExoApp()
                 ->ChangeCharacterToNextLivingPartyMember(0, 0);
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             m_bUpdateItems = 1;
@@ -1184,9 +1184,9 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_CANCEL:
         case GUIEVENT_ACCEPT:
         case GUIEVENT_CANCEL_ALTERNATE:
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
             {
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
             }
             break;
         case GUIEVENT_TOGGLE_MODE:
@@ -1280,7 +1280,7 @@ void CSWGuiInGameInventory::CreateItemEntry(CSWCCreature* pCreature, CSWSItem* p
                                             ItemListEntry* pEntry, BOOL bSquadItem,
                                             BOOL bEquipped)
 {
-    pEntry->m_oidItem = pItem->m_nId;
+    pEntry->m_oidItem = pItem->GetId();
     pEntry->m_bNewItem = pItem->m_bNewItem;
     pEntry->m_bEquipped = bEquipped;
     if (pCreature->IsLeaderUsableItem(pItem, bSquadItem) != 0)
@@ -1319,12 +1319,12 @@ void CSWGuiInGameInventory::CreateItemEntry(CSWCCreature* pCreature, CSWSItem* p
 void CSWGuiInGameInventory::SetNextFilter()
 {
     int nFilter =
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nInventoryFilter + 1;
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nInventoryFilter + 1;
     if (nFilter >= 6)
     {
         nFilter = 0;
     }
-    g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nInventoryFilter =
+    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nInventoryFilter =
         nFilter;
 
     int nNextFilter = nFilter + 1;
@@ -1345,7 +1345,7 @@ void CSWGuiInGameInventory::SetNextFilter()
 void CSWGuiInGameInventory::UpdatePlayerStats()
 {
     CSWCCreature* pCreature =
-        g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0);
+        g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
 
     if (pCreature != NULL)
     {
@@ -1357,13 +1357,13 @@ void CSWGuiInGameInventory::UpdatePlayerStats()
         }
 
         CExoString sVitality;
-        short nCurrentHitPoints = pCreature->GetStats()->m_nCurrentHitPoints;
+        short nCurrentHitPoints = pCreature->GetStats()->GetCurrentHitPoints();
         sVitality.Format("%d/%d", nCurrentHitPoints,
                          pCreature->GetStats()->GetMaxHitPoints());
         m_lblVit.m_cText.m_cParams.SetText(sVitality);
         if (m_lblVit.m_cText.GetIdealHeight() > m_lblVit.m_cText.GetFontHeight())
         {
-            short nCurrentHitPoints = pCreature->GetStats()->m_nCurrentHitPoints;
+            short nCurrentHitPoints = pCreature->GetStats()->GetCurrentHitPoints();
             sVitality.Format("%d/ %d", nCurrentHitPoints,
                              pCreature->GetStats()->GetMaxHitPoints());
             m_lblVit.m_cText.m_cParams.SetText(sVitality);
@@ -1379,7 +1379,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
     {
         return 0;
     }
-    switch (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nInventoryFilter)
+    switch (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nInventoryFilter)
     {
     case 0:
         bResult = TRUE;
@@ -1495,7 +1495,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)
                 pCreature->GetItemUseState() == 1 &&
                 pCreature->m_nUseItemTimer != 0)
             {
-                CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                 CGuiInGame* pGui = pClient->GetInGameGui();
                 CSWGuiMessageBox* pMessageBox = pGui->m_pMessageBox;
                 pMessageBox->SetAllowCancel(FALSE);
@@ -1537,7 +1537,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)
 // PC 0x006B4810  Xbox 0x000E8A90
 void CSWGuiInGameInventory::PopulateItemListBox()
 {
-    CSWCCreature* pCreature = g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
+    CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
     CSWSCreature* pServerCreature = pCreature->GetServerCreature();
     CItemRepository* pRepository = pServerCreature->GetItemRepository(TRUE);
     m_lblCreditsValue.m_cText.m_cParams.SetText(
@@ -1550,7 +1550,7 @@ void CSWGuiInGameInventory::PopulateItemListBox()
     for (unsigned long nSlot = 0; nSlot < 14; nSlot++)
     {
         unsigned long nInventorySlot = 1 << nSlot;
-        CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
         CSWCItem* pClientItem = pClient->GetItemByGameObjectID(
             pCreature->GetEquippedItemID(nInventorySlot));
         if (pClientItem != NULL)

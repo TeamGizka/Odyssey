@@ -29,7 +29,7 @@ CCombatInformationNode::CCombatInformationNode()
     m_nModifierType = 0;
     m_nWeaponWield = 0;
     m_nVersusGoodEvil = 0;
-    m_nVersusRace = g_pRules->m_nNumRaces;
+    m_nVersusRace = g_pRules->GetNumRaces();
 }
 // PC 0x00550E00  Xbox 0x000A4EC0
 CCombatInformation::~CCombatInformation()
@@ -848,7 +848,7 @@ void CSWRules::LoadFeatInfo()
 
             if (p2DA->GetCExoStringEntry(i, "Icon", &sIcon))
             {
-                CResRef cIcon((char*)sIcon.CStr());
+                CResRef cIcon(sIcon.CStr());
                 m_lstFeats[i].SetIcon(cIcon);
             }
 
@@ -960,7 +960,7 @@ void CSWRules::LoadFeatInfo()
         p2DA->GetINTEntry(j, "DESCRIPTION", &nStrRef);
         m_pMasterFeatDescriptionStrRefs[j] = nStrRef;
         p2DA->GetCExoStringEntry(j, "ICON", &sIcon);
-        m_pMasterFeatIcons[j] = (char*)sIcon.CStr();
+        m_pMasterFeatIcons[j] = sIcon.CStr();
     }
 
     delete p2DA;

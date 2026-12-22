@@ -375,7 +375,7 @@ void CSWMiniGame::Go()
     for (int i = m_lstEnemyIds.num - 1; i >= 0; i--)
     {
         CSWTrackFollower* pEnemy = (CSWTrackFollower*)pArray->GetMiniGameObject(
-            m_lstEnemyIds.element[i], 2);
+            m_lstEnemyIds[i], 2);
         if (pEnemy != NULL)
         {
             pEnemy->Go();
@@ -386,7 +386,7 @@ void CSWMiniGame::Go()
             int j = i;
             for (m_lstEnemyIds.num = nNewCount; j < m_lstEnemyIds.num; j++)
             {
-                m_lstEnemyIds.element[j] = m_lstEnemyIds.element[j + 1];
+                m_lstEnemyIds[j] = m_lstEnemyIds[j + 1];
             }
         }
     }
@@ -408,7 +408,7 @@ int CSWMiniGame::GetEnemy(int nIndex)
         return 0;
     }
     return (int)g_pAppManager->GetClientExoApp()->GetMGOArray()->GetMiniGameObject(
-        m_lstEnemyIds.element[nIndex], 2);
+        m_lstEnemyIds[nIndex], 2);
 }
 // PC 0x006715B0  Xbox 0x000BD0E0
 CSWMiniEnemy* CSWMiniGame::RemoveEnemy(CSWMiniEnemy* pEnemy)
@@ -433,7 +433,7 @@ SWMGTrackInfo* CSWMiniGame::GetProtoTrack(int nIndex)
     {
         return NULL;
     }
-    return m_lstTracks.element[nIndex];
+    return m_lstTracks[nIndex];
 }
 // Dead code: not in the PC executable
 SWMGTrackInfo* CSWMiniGame::GetProtoTrack(const CResRef& cResRef)
@@ -461,7 +461,7 @@ CSWMGObstacle* CSWMiniGame::GetObstacle(int nIndex)
         return NULL;
     }
     return (CSWMGObstacle*)g_pAppManager->GetClientExoApp()->GetMGOArray()->GetMiniGameObject(
-        m_lstObstacleIds.element[nIndex], SWMG_OBJECT_OBSTACLE);
+        m_lstObstacleIds[nIndex], SWMG_OBJECT_OBSTACLE);
 }
 // PC 0x00671670  Xbox 0x000BD180
 CAurCamera* CSWMiniGame::SetCamera(CAurCamera* pCamera)
@@ -486,7 +486,7 @@ CAurCamera* CSWMiniGame::SetCamera(CAurCamera* pCamera)
                 if (pModel != NULL)
                 {
 
-                    pHook = (CAurPart*)pModel->GetPart("camerahook");
+                    pHook = pModel->GetPart("camerahook");
                 }
             }
             if (pHook != NULL)
@@ -499,7 +499,7 @@ CAurCamera* CSWMiniGame::SetCamera(CAurCamera* pCamera)
                 CAurObject* pTrack = m_pPlayer->m_pTrack;
                 if (pTrack != NULL)
                 {
-                    CAurPart* pTrackHook = (CAurPart*)pTrack->GetPart("camerahook");
+                    CAurPart* pTrackHook = pTrack->GetPart("camerahook");
                     if (pTrackHook != NULL)
                     {
                         m_pCam->SetBehavior(new CAurBehaviorAttach(
@@ -763,7 +763,7 @@ SWMGTrackInfo* CSWMiniGame::AddTrack(const CResRef& cResRef,
     int nCount = m_lstTracks.num;
     for (int i = 0; i < nCount; i++)
     {
-        SWMGTrackInfo* pTrack = m_lstTracks.element[i];
+        SWMGTrackInfo* pTrack = m_lstTracks[i];
         if (pTrack->m_cResRef == cResRef)
         {
             return pTrack;
@@ -1020,7 +1020,7 @@ void CSWMiniGame::DoHitCheck()
             {
                 CSWTrackFollower* pEnemy =
                     (CSWTrackFollower*)pArray->GetMiniGameObject(
-                        m_lstEnemyIds.element[nEnemy], SWMG_OBJECT_ENEMY);
+                        m_lstEnemyIds[nEnemy], SWMG_OBJECT_ENEMY);
                 if (pEnemy != NULL)
                 {
                     if (pEnemy->DoBulletHitCheck(pBullet))
@@ -1042,7 +1042,7 @@ void CSWMiniGame::DoHitCheck()
             {
                 CSWMGObstacle* pObstacle =
                     (CSWMGObstacle*)pArray->GetMiniGameObject(
-                        m_lstObstacleIds.element[nObstacle],
+                        m_lstObstacleIds[nObstacle],
                         SWMG_OBJECT_OBSTACLE);
                 if (pObstacle != NULL)
                 {
@@ -1075,7 +1075,7 @@ NextBullet:
         {
             CSWMGObstacle* pObstacle =
                 (CSWMGObstacle*)pArray->GetMiniGameObject(
-                    m_lstObstacleIds.element[nObstacle], SWMG_OBJECT_OBSTACLE);
+                    m_lstObstacleIds[nObstacle], SWMG_OBJECT_OBSTACLE);
             if (pObstacle != NULL)
             {
                 m_pPlayer->DoObstacleHitCheck(pObstacle);

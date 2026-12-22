@@ -82,7 +82,7 @@ CSWCTrigger::CSWCTrigger()
 {
     unsigned long nDay;
     unsigned long nTime;
-    CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
     pApp->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
     m_nLastUpdateDay = nDay;
     m_nLastUpdateTime = nTime;
@@ -274,7 +274,7 @@ unsigned char CSWCTrigger::GetCenter(Vector& vCenter)
             nResult = RETICLE_POINT_BEHIND;
         }
         vPoint = pCamera->MapToScreen(vPoint, true);
-        CSWGuiManager* pGuiManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
+        CSWGuiManager* pGuiManager = g_pAppManager->GetClientExoApp()->GetSWGuiManager();
         vCenter.m_fX = pGuiManager->m_nWidth * vPoint.m_fX;
         vCenter.m_fY = pGuiManager->m_nHeight * vPoint.m_fY;
     }
@@ -377,7 +377,7 @@ unsigned char CSWCTrigger::GetReticlePoint(Vector& vPoint)
         {
             pHook->GetWorld(vPoint, qOrientation);
             CAurCamera* pCamera =
-                g_pAppManager->m_pClientExoApp->GetModuleCamera();
+                g_pAppManager->GetClientExoApp()->GetModuleCamera();
             Vector vView = -pCamera->GetOrientation().zdir();
 
             if (vView * vPoint > vView * pCamera->GetPosition())
@@ -389,11 +389,11 @@ unsigned char CSWCTrigger::GetReticlePoint(Vector& vPoint)
                 nResult = RETICLE_POINT_BEHIND;
             }
 
-            vPoint = g_pAppManager->m_pClientExoApp->GetModuleCamera()->MapToScreen(vPoint, true);
+            vPoint = g_pAppManager->GetClientExoApp()->GetModuleCamera()->MapToScreen(vPoint, true);
             vPoint.m_fX *=
-                g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nWidth;
+                g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nWidth;
             vPoint.m_fY *=
-                g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nHeight;
+                g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nHeight;
             goto done;
         }
     }
@@ -406,11 +406,11 @@ done:
 // PC 0x00691CC0  Xbox 0x000B9FE0
 void CSWCTrigger::AddToRenderList(int nMode)
 {
-    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     CExoArrayList<OBJECT_ID>* pTriggers = &pArea->m_lstRenderTriggerIds;
     pTriggers->Add(m_nId);
 
-    CAurScene* pScene = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->m_pScene;
+    CAurScene* pScene = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea->m_pScene;
     float afColor[4];
     memset(afColor, 0, sizeof(afColor));
     m_pPartTrigger = AurPartTriggerCreate(pScene, m_pvVertices,
@@ -420,13 +420,13 @@ void CSWCTrigger::AddToRenderList(int nMode)
 // PC 0x00691D80  Xbox 0x000BA0A0
 void CSWCTrigger::RemoveFromRenderList()
 {
-    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     OBJECT_ID oidTrigger = m_nId;
 
     if (pArea->m_lstRenderTriggerIds.Contains(oidTrigger))
     {
         pArea->m_lstRenderTriggerIds.Remove(oidTrigger);
-        CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
+        CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
         AurPartTriggerDelete(pModule->m_pArea->m_pScene, m_pPartTrigger, false);
     }
 }
@@ -609,9 +609,9 @@ void CSWCTrigger::AIUpdate()
     unsigned long nDeltaDay;
     unsigned long nDeltaTime;
 
-    CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
     pClient->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
-    pClient = g_pAppManager->m_pClientExoApp;
+    pClient = g_pAppManager->GetClientExoApp();
     pClient->GetWorldTimer()->SubtractWorldTimes(
         nDay, nTime, m_nLastUpdateDay, m_nLastUpdateTime,
         &nDeltaDay, &nDeltaTime);
@@ -635,7 +635,7 @@ void CSWCTrigger::AIUpdate()
         {
             CGameObject* pGameObject;
             CGameObjectArray* pObjects =
-                g_pAppManager->m_pClientExoApp->GetGameObjectArray();
+                g_pAppManager->GetClientExoApp()->GetGameObjectArray();
             if (pObjects->Delete(
                     GetId(), &pGameObject) == CGameObjectArray::SUCCESS &&
                 pGameObject != NULL)

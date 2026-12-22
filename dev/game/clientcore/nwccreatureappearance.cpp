@@ -205,7 +205,7 @@ BOOL CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* p
     {
         if (m_bHeadDirty || m_oidHeadItem != pAppearance->m_oidHeadItem)
         {
-            CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
             CSWCItem* pItem = pClientExoApp->GetItemByGameObjectID(m_oidHeadItem);
             if (pItem)
             {
@@ -223,7 +223,7 @@ BOOL CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* p
             }
             if (pAppearance->m_oidHeadItem != CGameObjectArray::INVALIDOBJID)
             {
-                pClientExoApp = g_pAppManager->m_pClientExoApp;
+                pClientExoApp = g_pAppManager->GetClientExoApp();
                 pItem = pClientExoApp->GetItemByGameObjectID(pAppearance->m_oidHeadItem);
                 if (!pItem)
                 {
@@ -241,7 +241,7 @@ BOOL CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* p
         m_pCreature->GetAnimationBase()->SetHeadItem(pAppearance->m_oidHeadItem);
     }
     m_oidHeadItem = pAppearance->m_oidHeadItem;
-    if (g_pAppManager->m_pClientExoApp->GetPlayerCreature() == m_pCreature)
+    if (g_pAppManager->GetClientExoApp()->GetPlayerCreature() == m_pCreature)
     {
         m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, TRUE)->SetCanDownSample(0);
     }
@@ -255,7 +255,7 @@ BOOL CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* p
     }
     m_bAlignmentDirty = TRUE;
     m_bHeadDirty = FALSE;
-    m_bForceAnimate = g_pAppManager->m_pClientExoApp->GetPausedByCombat();
+    m_bForceAnimate = g_pAppManager->GetClientExoApp()->GetPausedByCombat();
     return TRUE;
 }
 // PC 0x00696CA0  Xbox 0x000C2540
@@ -464,7 +464,7 @@ BOOL CSWCCreatureAppearance::CreateBTypeBody(unsigned char nType, CCAppearanceIn
         pHeadModel->AttachToObject(pMainModel, "HeadHook", Gob::ATTACH_NORMAL);
     }
     m_bAlignmentDirty = TRUE;
-    m_bForceAnimate = g_pAppManager->m_pClientExoApp->GetPausedByCombat();
+    m_bForceAnimate = g_pAppManager->GetClientExoApp()->GetPausedByCombat();
     return TRUE;
 }
 // PC 0x00698150  Xbox 0x000C3AE0
@@ -599,7 +599,7 @@ void CSWCCreatureAppearance::SetAppearanceAlignment(short nAlignment)
                                         cTexture, 1);
         }
 
-        if (g_pAppManager->m_pServerExoApp == NULL ||
+        if (g_pAppManager->GetServerExoApp() == NULL ||
             g_pAppManager->GetClientExoApp()->IsPlayerCreature(m_pCreature))
         {
             m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE)
@@ -1047,7 +1047,7 @@ void CSWCCreatureAppearance::ForceAnimate()
             pModel->AnimateExternal(1.0f);
             pModel->DisableForceAnimations();
 
-            CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
             CSWCItem* pItem = pClientExoApp->GetItemByGameObjectID(m_oidHeadItem);
             if (pItem != NULL)
             {
@@ -1061,7 +1061,7 @@ void CSWCCreatureAppearance::ForceAnimate()
             }
         }
 
-        CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
         CSWCItem* pItem = pClientExoApp->GetItemByGameObjectID(
             m_pCreature->GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND));
         if (pItem != NULL)
@@ -1075,7 +1075,7 @@ void CSWCCreatureAppearance::ForceAnimate()
             }
         }
 
-        pClientExoApp = g_pAppManager->m_pClientExoApp;
+        pClientExoApp = g_pAppManager->GetClientExoApp();
         pItem = pClientExoApp->GetItemByGameObjectID(
             m_pCreature->GetEquippedItemID(INVENTORY_SLOT_LEFTHAND));
         if (pItem != NULL)

@@ -202,7 +202,7 @@ void CSWCProjectile::SetProjectileVelAndAccel(const Vector& vDirection)
             if (pObject->GetModel(255, TRUE) != NULL)
             {
                 if (!pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)->GetPartPosition(
-                        (char*)m_sImpactHook.CStr(), &vPosition, &qOrientation))
+                        m_sImpactHook.CStr(), &vPosition, &qOrientation))
                 {
                     vPosition = pObject->m_vPosition;
                     vPosition.m_fZ += 1.25f;
@@ -340,10 +340,10 @@ void CSWCProjectile::SetProjectileVelAndAccel(const Vector& vDirection)
                     if (pObject->GetModel(255, TRUE) != NULL)
                     {
                         if (pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)->GetPartPosition(
-                                (char*)m_sImpactHook.CStr(), &vPosition, &qOrientation))
+                                m_sImpactHook.CStr(), &vPosition, &qOrientation))
                         {
                             pModel->ReattachReference(pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE),
-                                                      (char*)m_sImpactHook.CStr());
+                                                      m_sImpactHook.CStr());
                         }
                         else
                         {
@@ -455,7 +455,7 @@ void CSWCProjectile::SetDesiredTargetObject(OBJECT_ID nTargetId,
                                             const CExoString& sImpactHook)
 {
     CSWCObject* pObject =
-        g_pAppManager->m_pClientExoApp->GetGameObject(nTargetId);
+        g_pAppManager->GetClientExoApp()->GetGameObject(nTargetId);
     CSWCPlaceable* pPlaceable = NULL;
     CSWCDoor* pDoor = NULL;
 
@@ -499,7 +499,7 @@ void CSWCProjectile::CreateMuzzleFlash(const CExoString& sModel,
     {
         m_pMuzzleFlash = NewCAurObject((char*)sModel.CStr(),
                                              "muzzleflash", NULL, NULL);
-        m_pMuzzleFlash->AttachToObject(pObject, (char*)sHook.CStr(), Gob::ATTACH_NO_ORIENTATION);
+        m_pMuzzleFlash->AttachToObject(pObject, sHook.CStr(), Gob::ATTACH_NO_ORIENTATION);
         m_pMuzzleFlash->PlayAnimation("impact", 1.0f, 1, 0.0f);
     }
 }
@@ -523,7 +523,7 @@ void CSWCProjectile::SetBehaviorListHoming()
     {
         vPosition = m_vDesiredPosition;
     }
-    else if (g_pAppManager->m_pClientExoApp->GetGameObject(
+    else if (g_pAppManager->GetClientExoApp()->GetGameObject(
                  m_nDesiredTargetId) != NULL)
     {
         vPosition = Vector();
@@ -552,7 +552,7 @@ void CSWCProjectile::SetBehaviorListBallistic()
     {
         vPosition = m_vDesiredPosition;
     }
-    else if (g_pAppManager->m_pClientExoApp->GetGameObject(
+    else if (g_pAppManager->GetClientExoApp()->GetGameObject(
                  m_nDesiredTargetId) != NULL)
     {
         vPosition = Vector();
@@ -583,7 +583,7 @@ void CSWCProjectile::SetBehaviorListHighBallistic()
     }
     else
     {
-        CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
         CSWCObject* pTarget = pApp->GetGameObject(m_nDesiredTargetId);
         if (pTarget != NULL)
         {
@@ -640,7 +640,7 @@ void CSWCProjectile::SetBehaviorListBurstUp()
     {
         vPosition = m_vDesiredPosition;
     }
-    else if (g_pAppManager->m_pClientExoApp->GetGameObject(
+    else if (g_pAppManager->GetClientExoApp()->GetGameObject(
                  m_nDesiredTargetId) != NULL)
     {
         vPosition = Vector();
@@ -669,7 +669,7 @@ void CSWCProjectile::SetBehaviorListBurst()
     {
         vPosition = m_vDesiredPosition;
     }
-    else if (g_pAppManager->m_pClientExoApp->GetGameObject(
+    else if (g_pAppManager->GetClientExoApp()->GetGameObject(
                  m_nDesiredTargetId) != NULL)
     {
         vPosition = Vector();
@@ -698,7 +698,7 @@ void CSWCProjectile::SetBehaviorListAccelerating()
     {
         vPosition = m_vDesiredPosition;
     }
-    else if (g_pAppManager->m_pClientExoApp->GetGameObject(
+    else if (g_pAppManager->GetClientExoApp()->GetGameObject(
                  m_nDesiredTargetId) != NULL)
     {
         vPosition = Vector();
@@ -775,7 +775,7 @@ void CSWCProjectile::SetBehaviorListSpiral()
     else
     {
         CGameObjectArray* pGameObjectArray =
-            g_pAppManager->m_pClientExoApp->GetGameObjectArray();
+            g_pAppManager->GetClientExoApp()->GetGameObjectArray();
         CGameObject* pTarget;
         if (pGameObjectArray->GetGameObject(m_nDesiredTargetId, &pTarget) ==
             CGameObjectArray::SUCCESS)
@@ -816,7 +816,7 @@ void CSWCProjectile::SetBehaviorListLinked()
     {
         vPosition = m_vDesiredPosition;
     }
-    else if (g_pAppManager->m_pClientExoApp->GetGameObject(
+    else if (g_pAppManager->GetClientExoApp()->GetGameObject(
                  m_nDesiredTargetId) != NULL)
     {
         vPosition = Vector();
@@ -847,7 +847,7 @@ void CSWCProjectile::SetBehaviorListParried()
     }
     else
     {
-        CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
         if (pApp->GetGameObject(m_nDesiredTargetId) == NULL)
         {
             vPosition = m_vDesiredPosition;
@@ -888,7 +888,7 @@ void CSWCProjectile::SetBehaviorListDeflected()
     }
     else
     {
-        CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
         if (pApp->GetGameObject(m_nDesiredTargetId) == NULL)
         {
             vPosition = m_vDesiredPosition;
@@ -929,7 +929,7 @@ void CSWCProjectile::SetBehaviorListReflected()
     }
     else
     {
-        CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
         if (pApp->GetGameObject(m_nDesiredTargetId) == NULL)
         {
             vPosition = m_vDesiredPosition;
@@ -968,7 +968,7 @@ void CSWCProjectile::SetBehaviorListLinkedBurstUp()
     {
         vPosition = m_vDesiredPosition;
     }
-    else if (g_pAppManager->m_pClientExoApp->GetGameObject(
+    else if (g_pAppManager->GetClientExoApp()->GetGameObject(
                  m_nDesiredTargetId) != NULL)
     {
         vPosition = Vector();
@@ -997,7 +997,7 @@ void CSWCProjectile::SetBehaviorListTest()
     {
         vPosition = m_vDesiredPosition;
     }
-    else if (g_pAppManager->m_pClientExoApp->GetGameObject(
+    else if (g_pAppManager->GetClientExoApp()->GetGameObject(
                  m_nDesiredTargetId) != NULL)
     {
         vPosition = Vector();
@@ -1464,7 +1464,7 @@ void CSWCProjectile::SetProjectileType(unsigned long nType)
     if (m_nDesiredTargetId != CGameObjectArray::INVALIDOBJID)
     {
         CGameObjectArray* pGameObjectArray =
-            g_pAppManager->m_pClientExoApp->GetGameObjectArray();
+            g_pAppManager->GetClientExoApp()->GetGameObjectArray();
         CGameObject* pTarget;
         if (pGameObjectArray->GetGameObject(m_nDesiredTargetId, &pTarget) ==
             CGameObjectArray::SUCCESS)
@@ -1587,7 +1587,7 @@ BOOL CSWCProjectile::UpdateCurrentBehavior()
             {
                 CGameObject* pTarget;
                 CGameObjectArray* pObjects =
-                    g_pAppManager->m_pClientExoApp->GetGameObjectArray();
+                    g_pAppManager->GetClientExoApp()->GetGameObjectArray();
                 if (pObjects->GetGameObject(m_pCurrentBehavior->m_nTargetId,
                                            &pTarget) == CGameObjectArray::SUCCESS)
                 {
@@ -1612,7 +1612,7 @@ BOOL CSWCProjectile::UpdateCurrentBehavior()
             CSWCProjectile* pProjectile = new CSWCProjectile;
             pProjectile->SetProjectileSpellId(m_nSpellId);
             pProjectile->LoadModel(pSpell->m_resProjectileModel, CSWCObject::MODEL_SLOT_DEFAULT, 0);
-            CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
+            CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
             if (pModule != NULL && pModule->m_pArea != NULL)
             {
                 CAurScene* pScene = pModule->m_pArea->m_pScene;

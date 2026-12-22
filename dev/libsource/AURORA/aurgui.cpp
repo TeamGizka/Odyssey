@@ -47,7 +47,7 @@ static void SetVertexData4f(Aurora::AuroraStreamMode nStream,
 
 static inline CAurTexture* AsTexture(SafePointer<CAurTexture>& pPointer)
 {
-    return (CAurTexture*)pPointer.m_pObject;
+    return pPointer.m_pObject;
 }
 
 int noguirender = 0;

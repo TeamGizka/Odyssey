@@ -664,8 +664,8 @@ BOOL CAvoidCreature::SideClearOfObstructions(OBJECT_ID oidCreature,
     int nResult = -4;
     if (pCreature != NULL)
     {
-        float fDistance = pCreature->m_pPathfindInformation->m_fPersonalSpace;
-        float fWidth = pCreature->m_pPathfindInformation->m_fHeight;
+        float fDistance = pCreature->GetPathfindInformation()->m_fPersonalSpace;
+        float fWidth = pCreature->GetPathfindInformation()->m_fHeight;
         nResult = g_pAppManager->GetServerExoApp()->TestDirectLine(
             oidCreature,
             g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(),

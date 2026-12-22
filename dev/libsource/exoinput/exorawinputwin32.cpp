@@ -200,34 +200,34 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
         {
             if (joyState.rgdwPOV[k] != pState->m_State.rgdwPOV[k])
             {
-                if (((unsigned short)nNewHats & (1 << (4 * k))) != ((unsigned short)nOldHats & (1 << (4 * k))))
+                if ((nNewHats & (1 << (4 * k))) != (nOldHats & (1 << (4 * k))))
                 {
                     buffer.m_pEvents[buffer.m_nEvents].m_nOffset = 900 + k;
-                    buffer.m_pEvents[buffer.m_nEvents].m_nData = ((unsigned short)nNewHats & (1 << (4 * k))) != 0;
+                    buffer.m_pEvents[buffer.m_nEvents].m_nData = (nNewHats & (1 << (4 * k))) != 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nSequence = 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nTimeStamp = 0;
                     buffer.m_nEvents++;
                 }
-                if (((unsigned short)nNewHats & (1 << (4 * k + 1))) != ((unsigned short)nOldHats & (1 << (4 * k + 1))))
+                if ((nNewHats & (1 << (4 * k + 1))) != (nOldHats & (1 << (4 * k + 1))))
                 {
                     buffer.m_pEvents[buffer.m_nEvents].m_nOffset = 908 + k;
-                    buffer.m_pEvents[buffer.m_nEvents].m_nData = ((unsigned short)nNewHats & (1 << (4 * k + 1))) != 0;
+                    buffer.m_pEvents[buffer.m_nEvents].m_nData = (nNewHats & (1 << (4 * k + 1))) != 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nSequence = 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nTimeStamp = 0;
                     buffer.m_nEvents++;
                 }
-                if (((unsigned short)nNewHats & (1 << (4 * k + 2))) != ((unsigned short)nOldHats & (1 << (4 * k + 2))))
+                if ((nNewHats & (1 << (4 * k + 2))) != (nOldHats & (1 << (4 * k + 2))))
                 {
                     buffer.m_pEvents[buffer.m_nEvents].m_nOffset = 904 + k;
-                    buffer.m_pEvents[buffer.m_nEvents].m_nData = ((unsigned short)nNewHats & (1 << (4 * k + 2))) != 0;
+                    buffer.m_pEvents[buffer.m_nEvents].m_nData = (nNewHats & (1 << (4 * k + 2))) != 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nSequence = 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nTimeStamp = 0;
                     buffer.m_nEvents++;
                 }
-                if (((unsigned short)nNewHats & (1 << (4 * k + 3))) != ((unsigned short)nOldHats & (1 << (4 * k + 3))))
+                if ((nNewHats & (1 << (4 * k + 3))) != (nOldHats & (1 << (4 * k + 3))))
                 {
                     buffer.m_pEvents[buffer.m_nEvents].m_nOffset = 912 + k;
-                    buffer.m_pEvents[buffer.m_nEvents].m_nData = ((unsigned short)nNewHats & (1 << (4 * k + 3))) != 0;
+                    buffer.m_pEvents[buffer.m_nEvents].m_nData = (nNewHats & (1 << (4 * k + 3))) != 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nSequence = 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nTimeStamp = 0;
                     buffer.m_nEvents++;

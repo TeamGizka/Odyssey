@@ -105,7 +105,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetObjectByName(int nCommand,
     }
     pApp = g_pAppManager->m_pClientExoApp;
     pObject =
-        (CSWMiniGameObject*)pApp->GetMGOArray()->GetMiniGameObjectByName(sName);
+        pApp->GetMGOArray()->GetMiniGameObjectByName(sName);
     if (pObject != NULL)
     {
         nObjectId = pObject->m_nObjectId;
@@ -166,7 +166,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_PlayAnimation(int nCommand,
         {
             nFlags |= 0x20;
         }
-        pObject->PlayAnimation((char*)sAnimation.CStr(), 1.0f, nFlags);
+        pObject->PlayAnimation(sAnimation.CStr(), 1.0f, nFlags);
     }
     return 0;
 }
@@ -196,14 +196,14 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastBulletInfo(
         case 595:
             if (pObject->AsFollower() != NULL)
             {
-                pFollower = (CSWTrackFollower*)pObject->AsFollower();
+                pFollower = pObject->AsFollower();
                 nValue = pFollower->m_lastBulletFired.m_nDamage;
             }
             break;
         case 596:
             if (pObject->AsFollower() != NULL)
             {
-                pFollower = (CSWTrackFollower*)pObject->AsFollower();
+                pFollower = pObject->AsFollower();
                 nValue = pFollower->m_lastBulletFired.m_nTargetType;
             }
             break;
@@ -290,19 +290,19 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_DefaultImplementations(
     case 592:
         if (pObject->AsFollower() != NULL)
         {
-            ((CSWTrackFollower*)pObject->AsFollower())->OnHitObstacle(TRUE);
+            (pObject->AsFollower())->OnHitObstacle(TRUE);
         }
         break;
     case 598:
         if (pObject->AsFollower() != NULL)
         {
-            ((CSWTrackFollower*)pObject->AsFollower())->OnDeath(TRUE);
+            (pObject->AsFollower())->OnDeath(TRUE);
         }
         break;
     case 605:
         if (pObject->AsFollower() != NULL)
         {
-            ((CSWTrackFollower*)pObject->AsFollower())->OnDamage(TRUE);
+            (pObject->AsFollower())->OnDamage(TRUE);
         }
         break;
     }
@@ -334,7 +334,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastObjectHit(int nCommand,
             }
             break;
         case 594:
-            pFollower = (CSWTrackFollower*)pObject->AsFollower();
+            pFollower = pObject->AsFollower();
             if (pFollower != NULL)
             {
                 pHit = (CSWMiniGameObject*)pFollower->GetLastObstacleHit();
@@ -422,7 +422,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_IsSomething(int nCommand,
         case 602:
             if (pObject->AsEnemy() != NULL)
             {
-                CSWMiniEnemy* pEnemy = (CSWMiniEnemy*)pObject->AsEnemy();
+                CSWMiniEnemy* pEnemy = pObject->AsEnemy();
                 if (pEnemy->m_bTrigger != 0)
                 {
                     bResult = TRUE;
@@ -473,7 +473,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_RemoveAnimation(int nCommand,
         nObjectId, 0);
     if (pObject != NULL)
     {
-        pObject->PlayAnimation((char*)sAnimation.CStr(), 1.0f, 128);
+        pObject->PlayAnimation(sAnimation.CStr(), 1.0f, 128);
     }
     return 0;
 }
@@ -597,7 +597,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetMiniGameObjects(
             pObject = (CSWMiniGameObject*)pMiniGame->GetEnemy(nEntry);
             break;
         case 615:
-            pObject = (CSWMiniGameObject*)pMiniGame->GetObstacle(nEntry);
+            pObject = pMiniGame->GetObstacle(nEntry);
             break;
         }
         if (pObject != NULL)

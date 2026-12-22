@@ -83,7 +83,7 @@ void CSWGuiLoadScreen::AddHintToMessageBuffer()
     TraceLoadScreenHint();
     CExoString sSpeaker("");
     CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
-    ((CGuiInGame*)pClient->GetInGameGui())
+    (pClient->GetInGameGui())
         ->AppendToDialogBuffer(m_lblHint.m_cText.m_cParams.m_sText, sSpeaker);
 }
 

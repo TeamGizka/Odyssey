@@ -59,9 +59,9 @@ void CSWGuiBarkBubble::SetBark(OBJECT_ID oidSpeaker,
     OBJECT_ID oidPC =
         g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(
             g_pAppManager->m_pServerExoApp->GetPlayerCreatureId())->m_oidPCObject;
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     OBJECT_ID oidClientPC = pClientExoApp->ServerToClientObjectId(oidPC);
-    CClientExoApp* pObjectApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pObjectApp = g_pAppManager->GetClientExoApp();
     CSWCObject* pPlayerObject = pObjectApp->GetGameObject(oidClientPC);
     CExoString sText(sBarkText);
 
@@ -89,7 +89,7 @@ void CSWGuiBarkBubble::SetBark(OBJECT_ID oidSpeaker,
     m_pSoundSource = new CExoStreamingSoundSource();
     if (oidSpeaker != OBJECT_INVALID)
     {
-        Vector vPosition = g_pAppManager->m_pClientExoApp
+        Vector vPosition = g_pAppManager->GetClientExoApp()
                                ->GetGameObject(oidSpeaker)
                                ->AsSWCObject()
                                ->m_vPosition;
@@ -167,16 +167,16 @@ void CSWGuiBarkBubble::Draw(float fElapsed)
     SWGUIBARKBUBBLE_TRACE();
     CSWGuiExtent cExtent = m_cInitialExtent;
     cExtent.m_nHeight = m_cExtent.m_nHeight;
-    if (!g_pAppManager->m_pClientExoApp->GetInGameGui()->GetMiniMapVisible())
+    if (!g_pAppManager->GetClientExoApp()->GetInGameGui()->GetMiniMapVisible())
     {
         int nMarginX, nMarginY;
         m_pManager->GetSafeMargin(nMarginX, nMarginY);
         cExtent.m_nWidth = m_pManager->m_nWidth - 2 * nMarginX;
     }
-    if (g_pAppManager->m_pClientExoApp->GetCombatMode())
+    if (g_pAppManager->GetClientExoApp()->GetCombatMode())
     {
         cExtent.m_nTop +=
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->GetInterfaceOffset();
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->GetInterfaceOffset();
     }
     SetExtent(cExtent);
 
@@ -184,11 +184,11 @@ void CSWGuiBarkBubble::Draw(float fElapsed)
     if (m_oidSpeaker != OBJECT_INVALID)
     {
         CSWCCreature* pCharacter =
-            g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0);
+            g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
         if (pCharacter != NULL)
         {
             Vector vPosition = pCharacter->m_vPosition;
-            CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+            CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
             CSWCObject* pSpeaker = pClientExoApp->GetGameObject(m_oidSpeaker);
             if (pSpeaker == NULL || pSpeaker->AsSWCObject() == NULL)
             {
@@ -252,10 +252,10 @@ void CSWGuiBarkBubble::Draw(float fElapsed)
         SetModal(0);
     }
 
-    if (g_pAppManager->m_pClientExoApp->GetCombatMode())
+    if (g_pAppManager->GetClientExoApp()->GetCombatMode())
     {
         m_cExtent.m_nTop -=
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->GetInterfaceOffset();
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->GetInterfaceOffset();
     }
 }
 // PC 0x006A9F90  Xbox 0x000D6310

@@ -356,7 +356,7 @@ int CSWSFaction::GetAverageReputation(OBJECT_ID oidCreature)
     int i;
     CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
 
-    pCreature = (CSWSObject*)pExoApp->GetCreatureByGameObjectID(oidCreature);
+    pCreature = pExoApp->GetCreatureByGameObjectID(oidCreature);
 
     if (pCreature != NULL)
     {
@@ -486,7 +486,7 @@ int CSWSFaction::GetMostFrequentClass()
             pStats = pCreature->m_pStats;
             for (j = 0; j < pStats->m_nNumMultiClasses; j++)
             {
-                nClass = (unsigned char)pStats->GetClass(j);
+                nClass = pStats->GetClass(j);
                 for (k = 0; k < m_lstMembers.num; k++)
                 {
                     pExoApp = g_pAppManager->m_pServerExoApp;
@@ -497,7 +497,7 @@ int CSWSFaction::GetMostFrequentClass()
                         pOtherStats = pOther->m_pStats;
                         for (m = 0; m < pOtherStats->m_nNumMultiClasses; m++)
                         {
-                            if ((unsigned char)pOtherStats->GetClass(m) ==
+                            if (pOtherStats->GetClass(m) ==
                                 nClass)
                             {
                                 nCount++;

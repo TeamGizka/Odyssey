@@ -43,8 +43,8 @@ void CSWCSortedJournalArrayList::SortList()
         int nBest = i;
         for (int j = i + 1; j < nCount; j++)
         {
-            if ((this->*pfnCompare)(m_lstOrder.element[nBest],
-                                    m_lstOrder.element[j]) < 0)
+            if ((this->*pfnCompare)(m_lstOrder[nBest],
+                                    m_lstOrder[j]) < 0)
             {
                 nBest = j;
             }
@@ -52,7 +52,7 @@ void CSWCSortedJournalArrayList::SortList()
         int* pOrder = m_lstOrder.element;
         int nSwap = pOrder[i];
         pOrder[i] = pOrder[nBest];
-        m_lstOrder.element[nBest] = nSwap;
+        m_lstOrder[nBest] = nSwap;
     }
     m_bHasChanged = TRUE;
 }
@@ -101,8 +101,8 @@ int CSWCSortedJournalArrayList::SortItemsByName(int nFirst, int nSecond)
 // PC 0x00676050  Xbox 0x00090D60
 int CSWCSortedJournalArrayList::SortItemsByPriority(int nFirst, int nSecond)
 {
-    unsigned long nFirstPriority = m_lstEntries.element[nFirst].m_nPriority;
-    unsigned long nSecondPriority = m_lstEntries.element[nSecond].m_nPriority;
+    unsigned long nFirstPriority = m_lstEntries[nFirst].m_nPriority;
+    unsigned long nSecondPriority = m_lstEntries[nSecond].m_nPriority;
     if (nFirstPriority > nSecondPriority)
     {
         return -1;
@@ -116,8 +116,8 @@ int CSWCSortedJournalArrayList::SortItemsByPriority(int nFirst, int nSecond)
 // PC 0x006760A0  Xbox 0x00090DB0
 int CSWCSortedJournalArrayList::SortItemsByPlanet(int nFirst, int nSecond)
 {
-    int nFirstPlanet = m_lstEntries.element[nFirst].m_nPlanetID;
-    int nSecondPlanet = m_lstEntries.element[nSecond].m_nPlanetID;
+    int nFirstPlanet = m_lstEntries[nFirst].m_nPlanetID;
+    int nSecondPlanet = m_lstEntries[nSecond].m_nPlanetID;
     if (nFirstPlanet > nSecondPlanet)
     {
         return 1;
@@ -134,21 +134,21 @@ void CSWCJournal::Remove(const CExoString& sTag)
     int nActive = m_lstActive.m_lstEntries.num;
     for (int i = 0; i < nActive; i++)
     {
-        if (m_lstActive.m_lstEntries.element[i].m_sPlotID == sTag)
+        if (m_lstActive.m_lstEntries[i].m_sPlotID == sTag)
         {
             m_lstActive.m_lstEntries.DelIndex(i);
             for (int j = 0; j < nActive; j++)
             {
-                if (m_lstActive.m_lstOrder.element[j] == i)
+                if (m_lstActive.m_lstOrder[j] == i)
                 {
                     m_lstActive.m_lstOrder.DelIndex(j);
                     nActive = m_lstActive.m_lstOrder.num;
                 }
                 if (j != nActive)
                 {
-                    if (m_lstActive.m_lstOrder.element[j] > i)
+                    if (m_lstActive.m_lstOrder[j] > i)
                     {
-                        m_lstActive.m_lstOrder.element[j]--;
+                        m_lstActive.m_lstOrder[j]--;
                     }
                 }
             }
@@ -159,21 +159,21 @@ void CSWCJournal::Remove(const CExoString& sTag)
     int nDone = m_lstDone.m_lstEntries.num;
     for (int k = 0; k < nDone; k++)
     {
-        if (m_lstDone.m_lstEntries.element[k].m_sPlotID == sTag)
+        if (m_lstDone.m_lstEntries[k].m_sPlotID == sTag)
         {
             m_lstDone.m_lstEntries.DelIndex(k);
             for (int m = 0; m < nDone; m++)
             {
-                if (m_lstDone.m_lstOrder.element[m] == k)
+                if (m_lstDone.m_lstOrder[m] == k)
                 {
                     m_lstDone.m_lstOrder.DelIndex(m);
                     nDone = m_lstDone.m_lstOrder.num;
                 }
                 if (m != nDone)
                 {
-                    if (m_lstDone.m_lstOrder.element[m] > k)
+                    if (m_lstDone.m_lstOrder[m] > k)
                     {
-                        int& nEntry = m_lstDone.m_lstOrder.element[m];
+                        int& nEntry = m_lstDone.m_lstOrder[m];
                         nEntry--;
                     }
                 }
@@ -256,10 +256,10 @@ void CSWCJournal::Add(SJournalEntry entry, unsigned short nFlags)
     {
         for (i = 0; i < nActiveCount && !bFound; i++)
         {
-            if (m_lstActive.m_lstEntries.element[i].m_sPlotID ==
+            if (m_lstActive.m_lstEntries[i].m_sPlotID ==
                 entry.m_sPlotID)
             {
-                existing = m_lstActive.m_lstEntries.element[i];
+                existing = m_lstActive.m_lstEntries[i];
                 Remove(entry.m_sPlotID);
                 bFound = TRUE;
             }
@@ -269,9 +269,9 @@ void CSWCJournal::Add(SJournalEntry entry, unsigned short nFlags)
     {
         for (i = 0; i < nDoneCount && !bFound; i++)
         {
-            if (m_lstDone.m_lstEntries.element[i].m_sPlotID == entry.m_sPlotID)
+            if (m_lstDone.m_lstEntries[i].m_sPlotID == entry.m_sPlotID)
             {
-                existing = m_lstDone.m_lstEntries.element[i];
+                existing = m_lstDone.m_lstEntries[i];
                 Remove(entry.m_sPlotID);
                 bFound = TRUE;
             }
@@ -287,7 +287,7 @@ void CSWCJournal::Add(SJournalEntry entry, unsigned short nFlags)
     {
         for (i = 0; i < nDoneCount; i++)
         {
-            if (m_lstDone.m_lstEntries.element[i].m_sPlotID == entry.m_sPlotID)
+            if (m_lstDone.m_lstEntries[i].m_sPlotID == entry.m_sPlotID)
             {
                 m_lstDone.m_lstEntries[i].Update(entry, nFlags);
                 if (m_bSortEnabled)
@@ -302,7 +302,7 @@ void CSWCJournal::Add(SJournalEntry entry, unsigned short nFlags)
     {
         for (i = 0; i < nActiveCount; i++)
         {
-            if (m_lstActive.m_lstEntries.element[i].m_sPlotID ==
+            if (m_lstActive.m_lstEntries[i].m_sPlotID ==
                 entry.m_sPlotID)
             {
                 m_lstActive.m_lstEntries[i].Update(entry, nFlags);
@@ -438,22 +438,22 @@ void CSWCWorldJournal::DeleteEntryStrRef(unsigned long nStrRef)
     int nCount = m_lstEntries.num;
     for (int i = 0; i < nCount; i++)
     {
-        if (m_lstEntries.element[i].m_bStringRef &&
-            m_lstEntries.element[i].m_nIndex == nStrRef)
+        if (m_lstEntries[i].m_bStringRef &&
+            m_lstEntries[i].m_nIndex == nStrRef)
         {
             m_lstEntries.DelIndex(i);
             for (int j = 0; j < nCount; j++)
             {
-                if (m_lstOrder.element[j] == i)
+                if (m_lstOrder[j] == i)
                 {
                     m_lstOrder.DelIndex(j);
                     nCount = m_lstOrder.num;
                 }
                 if (j != nCount)
                 {
-                    if (m_lstOrder.element[j] > i)
+                    if (m_lstOrder[j] > i)
                     {
-                        m_lstOrder.element[j]--;
+                        m_lstOrder[j]--;
                     }
                 }
             }
@@ -467,11 +467,11 @@ void CSWCWorldJournal::DeleteEntry(unsigned long nId)
     int nCount = m_lstEntries.num;
     for (int i = 0; i < nCount; i++)
     {
-        if (!m_lstEntries.element[m_lstOrder.element[i]].m_bStringRef &&
-            m_lstEntries.element[m_lstOrder.element[i]].m_nIndex == nId)
+        if (!m_lstEntries[m_lstOrder[i]].m_bStringRef &&
+            m_lstEntries[m_lstOrder[i]].m_nIndex == nId)
         {
-            m_lstEntries.DelIndex(m_lstOrder.element[i]);
-            int nRemoved = m_lstOrder.element[i];
+            m_lstEntries.DelIndex(m_lstOrder[i]);
+            int nRemoved = m_lstOrder[i];
             m_lstOrder.DelIndex(i);
             nCount = m_lstOrder.num;
             for (int j = 0; j < nCount; j++)
@@ -527,8 +527,8 @@ void CSWCWorldJournal::SortList()
         int nBest = i;
         for (int j = i + 1; j < nCount; j++)
         {
-            if ((this->*pfnCompare)(m_lstOrder.element[nBest],
-                                    m_lstOrder.element[j], 0) < 0)
+            if ((this->*pfnCompare)(m_lstOrder[nBest],
+                                    m_lstOrder[j], 0) < 0)
             {
                 nBest = j;
             }
@@ -536,7 +536,7 @@ void CSWCWorldJournal::SortList()
         int* pOrder = m_lstOrder.element;
         int nSwap = pOrder[i];
         pOrder[i] = pOrder[nBest];
-        m_lstOrder.element[nBest] = nSwap;
+        m_lstOrder[nBest] = nSwap;
     }
 }
 // PC 0x006770C0  Xbox 0x000920C0

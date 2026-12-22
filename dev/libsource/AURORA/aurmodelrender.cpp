@@ -528,7 +528,7 @@ void PartAnimMesh::Draw(bool bRenderChildren)
 
     m_pVertexPrimitive->SetupVertexArraysStandard();
     pPrimitive =
-        (VertexPrimitiveFlat*)m_pVertexPrimitive->AsVertexPrimitiveFlat();
+        m_pVertexPrimitive->AsVertexPrimitiveFlat();
     RenderFlat(pPrimitive);
 
     if (m_pAurObject == 0)
@@ -1230,7 +1230,7 @@ void DoEnvMapTransform(CAurTexture* pTexture, unsigned long nStage)
         GLRender::PushCurrentMatrix();
         if (CurrentCamera != 0)
         {
-            MakeMatrix4x4(m, g_vZero, CurrentCamera->m_qOrientation);
+            MakeMatrix4x4(m, g_vZero, CurrentCamera->GetOrientation());
         }
         else
         {
@@ -1393,7 +1393,7 @@ void RenderLightMapped(VertexPrimitiveFlat* pPrimitive)
     }
 
     PartTriMesh* pPart = pPrimitive->m_pPart->AsPartTriMesh();
-    if (((CAurTexture*)pPart->m_pMaterial->m_pTexture0.m_pObject)->IsNull() !=
+    if ((pPart->m_pMaterial->m_pTexture0.m_pObject)->IsNull() !=
         0)
     {
         RenderFlat(pPrimitive);
@@ -1433,8 +1433,8 @@ void RenderLightMappedNoShaders(VertexPrimitiveFlat* pPrimitive)
     unsigned long nOffset;
     int nCount;
     unsigned long nPool;
-    if (((CAurTexture*)pPart->m_pMaterial->m_pTexture0.m_pObject)->IsNull() ||
-        ((CAurTexture*)pPart->m_pMaterial->m_pTexture1.m_pObject)->IsNull() ||
+    if ((pPart->m_pMaterial->m_pTexture0.m_pObject)->IsNull() ||
+        (pPart->m_pMaterial->m_pTexture1.m_pObject)->IsNull() ||
         currentscene == 0)
     {
         RenderFlat(pPrimitive);
@@ -1510,7 +1510,7 @@ void RenderLightMappedNoShaders(VertexPrimitiveFlat* pPrimitive)
         pPart->m_pMaterial->BindEnvMap();
         SetBlendMode(BLEND_ONE_MINUS_DST_ALPHA, BLEND_ONE);
         DoEnvMapTransform(
-            (CAurTexture*)pPart->m_pMaterial->m_pEnvMap.m_pObject, 0);
+            pPart->m_pMaterial->m_pEnvMap.m_pObject, 0);
         glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_REFLECTION_MAP_ARB);
         glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_REFLECTION_MAP_ARB);
         glTexGeni(GL_R, GL_TEXTURE_GEN_MODE, GL_REFLECTION_MAP_ARB);
@@ -1519,7 +1519,7 @@ void RenderLightMappedNoShaders(VertexPrimitiveFlat* pPrimitive)
         GLRender_Enable(ENABLE_TEXTURE_GEN_R);
         RenderFlat(pPrimitive);
         UndoEnvMapTransform(
-            (CAurTexture*)pPart->m_pMaterial->m_pEnvMap.m_pObject, 0);
+            pPart->m_pMaterial->m_pEnvMap.m_pObject, 0);
         GLRender_Disable(ENABLE_TEXTURE_GEN_S);
         GLRender_Disable(ENABLE_TEXTURE_GEN_T);
         GLRender_Disable(ENABLE_TEXTURE_GEN_R);
@@ -1591,7 +1591,7 @@ void RenderEnvironmentMapped(VertexPrimitiveFlat* pPrimitive, bool,
     Gob* pGob = pPart->m_pAurObject;
     if (enableenvmap == 0 || AurTextureEnvMapDisabled())
     {
-        int nFormat = ((CAurTexture*)pPart->m_pMaterial->m_pTexture0.m_pObject)->GetCompressionFormat();
+        int nFormat = (pPart->m_pMaterial->m_pTexture0.m_pObject)->GetCompressionFormat();
         if (nFormat != Aurora::TEXTURE_FORMAT_DXT1 &&
             nFormat != Aurora::TEXTURE_FORMAT_DXT5)
         {
@@ -1604,7 +1604,7 @@ void RenderEnvironmentMapped(VertexPrimitiveFlat* pPrimitive, bool,
     CAurTexture* pEnvMap = 0;
     if (pGob)
     {
-        pEnvMap = (CAurTexture*)pGob->m_pEnvironmentMap.m_pObject;
+        pEnvMap = pGob->m_pEnvironmentMap.m_pObject;
         if (pGob->m_bColorShifting)
         {
             fAlpha *= pGob->m_fAlpha;
@@ -1612,7 +1612,7 @@ void RenderEnvironmentMapped(VertexPrimitiveFlat* pPrimitive, bool,
     }
     if (!pEnvMap)
     {
-        pEnvMap = (CAurTexture*)pPart->m_pMaterial->m_pEnvMap.m_pObject;
+        pEnvMap = pPart->m_pMaterial->m_pEnvMap.m_pObject;
     }
 
     if (enableonepassenvmap != 0 && AurOnePassEnvMapAvailable())
@@ -1752,7 +1752,7 @@ void RenderEMLM(VertexPrimitiveFlat* pPrimitive)
     Gob* pGob = pPart->m_pAurObject;
     if (enableenvmap == 0 || AurTextureEnvMapDisabled())
     {
-        int nFormat = ((CAurTexture*)pPart->m_pMaterial->m_pTexture0.m_pObject)->GetCompressionFormat();
+        int nFormat = (pPart->m_pMaterial->m_pTexture0.m_pObject)->GetCompressionFormat();
         if (nFormat != Aurora::TEXTURE_FORMAT_DXT1 &&
             nFormat != Aurora::TEXTURE_FORMAT_DXT5)
         {
@@ -1765,7 +1765,7 @@ void RenderEMLM(VertexPrimitiveFlat* pPrimitive)
     CAurTexture* pEnvMap = 0;
     if (pGob)
     {
-        pEnvMap = (CAurTexture*)pGob->m_pEnvironmentMap.m_pObject;
+        pEnvMap = pGob->m_pEnvironmentMap.m_pObject;
         if (pGob->m_bColorShifting)
         {
             fAlpha *= pGob->m_fAlpha;
@@ -1773,7 +1773,7 @@ void RenderEMLM(VertexPrimitiveFlat* pPrimitive)
     }
     if (!pEnvMap)
     {
-        pEnvMap = (CAurTexture*)pPart->m_pMaterial->m_pEnvMap.m_pObject;
+        pEnvMap = pPart->m_pMaterial->m_pEnvMap.m_pObject;
     }
 
 #ifdef _XBOX
@@ -1819,9 +1819,9 @@ void RenderNV1xEMLM(VertexPrimitiveFlat* pPrimitive)
         return;
 
     if (currentscene &&
-        !((CAurTexture*)pPart->m_pMaterial->m_pTexture0.m_pObject)->IsNull() &&
-        !((CAurTexture*)pPart->m_pMaterial->m_pTexture1.m_pObject)->IsNull() &&
-        !((CAurTexture*)pPart->m_pMaterial->m_pEnvMap.m_pObject)->IsNull())
+        !(pPart->m_pMaterial->m_pTexture0.m_pObject)->IsNull() &&
+        !(pPart->m_pMaterial->m_pTexture1.m_pObject)->IsNull() &&
+        !(pPart->m_pMaterial->m_pEnvMap.m_pObject)->IsNull())
     {
         GLRender_Disable(ENABLE_ALPHA_TEST);
         GLRender_Disable(ENABLE_VERTEX_PROGRAM);
@@ -1841,7 +1841,7 @@ void RenderNV1xEMLM(VertexPrimitiveFlat* pPrimitive)
         GLRender_EnablePixelShaders(MODEL_SHADER_NV1X_ENVIRONMENT,
             pPart->m_pMaterial->m_pTexture0.m_pObject,
             pPart->m_pMaterial->m_pEnvMap.m_pObject, 0, 0);
-        DoEnvMapTransform((CAurTexture*)pPart->m_pMaterial->m_pEnvMap.m_pObject, 1);
+        DoEnvMapTransform(pPart->m_pMaterial->m_pEnvMap.m_pObject, 1);
         Vector vColor(1.0f, 1.0f, 1.0f);
         GLRender_SetPixelShaderAmbientColor(vColor, 1.0f);
         RenderFlat(pPrimitive);
@@ -1849,7 +1849,7 @@ void RenderNV1xEMLM(VertexPrimitiveFlat* pPrimitive)
         GLRender_Disable(ENABLE_TEXTURE_GEN_S);
         GLRender_Disable(ENABLE_TEXTURE_GEN_T);
         GLRender_Disable(ENABLE_TEXTURE_GEN_R);
-        UndoEnvMapTransform((CAurTexture*)pPart->m_pMaterial->m_pEnvMap.m_pObject, 1);
+        UndoEnvMapTransform(pPart->m_pMaterial->m_pEnvMap.m_pObject, 1);
         GLRender_Enable(ENABLE_ALPHA_TEST);
         SetBlendMode(BLEND_SRC_ALPHA, BLEND_ONE_MINUS_SRC_ALPHA);
     }
@@ -1920,7 +1920,7 @@ void RenderEMBM(VertexPrimitiveFlat* pPrimitive)
     bool bLightMapped = false;
     if (pPrimitive->m_pNode->m_bLightMapped && enablelightmap)
     {
-        CAurTexture* pLightMap = (CAurTexture*)pPart->m_pMaterial->m_pTexture1.m_pObject;
+        CAurTexture* pLightMap = pPart->m_pMaterial->m_pTexture1.m_pObject;
         bLightMapped = true;
 #ifndef _XBOX
         if (pLightMap && AurTextureGetTID(pLightMap) == 0)
@@ -1945,7 +1945,7 @@ void RenderEMBM(VertexPrimitiveFlat* pPrimitive)
     float fWaterAlpha = pPart->m_pMaterial->m_fWaterAlpha;
     if (fWaterAlpha == 1.0f)
     {
-        if (((CAurTexture*)pPart->m_pMaterial->m_pTexture0.m_pObject)->IsNull() ||
+        if ((pPart->m_pMaterial->m_pTexture0.m_pObject)->IsNull() ||
             !bLightMapped)
         {
             if (enabledecal)
@@ -2097,7 +2097,7 @@ int PartTriMesh::GetRenderPath()
     bool bTransparent = fAlpha < 1.0f;
 
     if (m_pMaterial->m_pTexture1.m_pObject != 0 &&
-        AurTextureGetTID((CAurTexture*)m_pMaterial->m_pTexture1.m_pObject) == 0)
+        AurTextureGetTID(m_pMaterial->m_pTexture1.m_pObject) == 0)
     {
         bLightMapped = 0;
     }
@@ -2248,7 +2248,7 @@ void RenderFlatVP(VertexPrimitive* pPrimitive, PartTriMesh* pPart)
         new VertexProgram(usearbvertexprograms ? szStandardVPARB
                                                : cStandardVP,
                           cStandardVPDeclaration);
-    standardvp->Enable((Part*)pPart, true);
+    standardvp->Enable(pPart, true);
     RenderFlat(pPrimitive->AsVertexPrimitiveFlat());
     GLRender_Disable(ENABLE_VERTEX_PROGRAM);
 }
@@ -2260,7 +2260,7 @@ void RenderLightmappedVP(VertexPrimitive* pPrimitive, PartTriMesh* pPart)
         new VertexProgram(usearbvertexprograms ? szStandardVPARB
                                                : cStandardVP,
                           cStandardVPDeclaration);
-    standardvp->Enable((Part*)pPart, true);
+    standardvp->Enable(pPart, true);
     RenderLightMapped(pPrimitive->AsVertexPrimitiveFlat());
     GLRender_Disable(ENABLE_VERTEX_PROGRAM);
 }
@@ -2274,7 +2274,7 @@ void RenderEnvironmentMappedVP(VertexPrimitive* pPrimitive, PartTriMesh* pPart)
                                                : cStandardVP,
                           cStandardVPDeclaration);
 
-    standardvp->Enable((Part*)pPart, true);
+    standardvp->Enable(pPart, true);
 
     if (usearbvertexprograms != 0)
     {
@@ -2311,7 +2311,7 @@ void RenderEMLMVP(VertexPrimitive* pPrimitive, PartTriMesh* pPart)
                                                : cStandardVP,
                           cStandardVPDeclaration);
 
-    standardvp->Enable((Part*)pPart, true);
+    standardvp->Enable(pPart, true);
 
     if (usearbvertexprograms != 0)
     {
@@ -2568,7 +2568,7 @@ void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance,
 
 inline Vector Material::GetBumpMapSpecularColor()
 {
-    CAurTexture* pBumpMap = (CAurTexture*)m_pBumpMap.m_pObject;
+    CAurTexture* pBumpMap = m_pBumpMap.m_pObject;
     return pBumpMap->GetSpecularColor();
 }
 
@@ -3291,7 +3291,7 @@ void RenderBumpMapped(VertexPrimitiveFlat* pPrimitive)
             Vector& vColor = lstLights[nLight]->m_vColor;
             Vector vLightColor = cmul(vColor,
                 (vDiffuse * diffuseintensity) *
-                ((CAurTexture*)pPart->m_pMaterial->m_pBumpMap.m_pObject)->GetDiffuseBumpIntensity());
+                (pPart->m_pMaterial->m_pBumpMap.m_pObject)->GetDiffuseBumpIntensity());
             if (usebumpdiffuse)
             {
                 GLRender_SetBumpLightColor(vLightColor, 1.0f);
@@ -3302,7 +3302,7 @@ void RenderBumpMapped(VertexPrimitiveFlat* pPrimitive)
             }
             vLightColor = cmul(lstLights[nLight]->m_vColor,
                 (vSpecular * specularintensity) *
-                ((CAurTexture*)pPart->m_pMaterial->m_pBumpMap.m_pObject)->GetSpecularBumpIntensity());
+                (pPart->m_pMaterial->m_pBumpMap.m_pObject)->GetSpecularBumpIntensity());
             if (usebumpspecular)
             {
                 GLRender_SetPixelShaderAmbientColor(vLightColor, 1.0f);
@@ -3508,7 +3508,7 @@ void RenderNormalMapped(VertexPrimitiveFlat* pPrimitive)  // PC 0x00477050
             Vector& vLightColor = pLights[nLight]->m_vColor;
             Vector vColor = cmul(vLightColor,
                 vDiffuse * diffuseintensity *
-                ((CAurTexture*)pPart->m_pMaterial->m_pBumpMap.m_pObject)->GetDiffuseBumpIntensity());
+                (pPart->m_pMaterial->m_pBumpMap.m_pObject)->GetDiffuseBumpIntensity());
             if (usebumpdiffuse)
             {
                 GLRender_SetBumpLightColor(vColor, 1.0f);
@@ -3520,7 +3520,7 @@ void RenderNormalMapped(VertexPrimitiveFlat* pPrimitive)  // PC 0x00477050
             }
             vColor = cmul(lstLights[nLight]->m_vColor,
                 vSpecular * specularintensity *
-                ((CAurTexture*)pPart->m_pMaterial->m_pBumpMap.m_pObject)->GetSpecularBumpIntensity());
+                (pPart->m_pMaterial->m_pBumpMap.m_pObject)->GetSpecularBumpIntensity());
             if (usebumpspecular)
             {
                 GLRender_SetPixelShaderAmbientColor(vColor, 1.0f);
@@ -3666,7 +3666,7 @@ void PartTriMesh::Draw(bool bMotionBlurred)
         static VertexProgram* bumpedoutvp = new VertexProgram(cBumpedOutVP, cStandardVPDeclaration);
 #endif
         bumpedoutvp->Enable(this, false);
-        ((CAurTexture*)m_pMaterial->m_pTexture3.m_pObject)->Bind();
+        (m_pMaterial->m_pTexture3.m_pObject)->Bind();
         if (m_pMaterial->m_lstBlendSrc.m_nCount > 1)
         {
             m_pMaterial->SetBlendingMode(1);
@@ -3772,7 +3772,7 @@ void PartTriMesh::Draw(bool bRenderChildren)  // PC 0x00477830  Xbox 0x002B50D0
         AurSetVertexProgramParameter4f(VertexProgram::PARAM_BUMPED_OUT_SHELL,
             m_pAurObject->m_fBumpedOutShellHeight, 0.0f, 0.0f, 1.0f);
         g_pBumpedOutVP->Enable(this, false);
-        ((CAurTexture*)m_pMaterial->m_pTexture3.m_pObject)->Bind();
+        (m_pMaterial->m_pTexture3.m_pObject)->Bind();
         if (m_pMaterial->m_lstBlendSrc.m_nCount > 1)
         {
             m_pMaterial->SetBlendingMode(1);

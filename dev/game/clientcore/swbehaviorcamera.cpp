@@ -1458,7 +1458,7 @@ char* DeathCamera(char* szArgs)  // Xbox 0x000B27E0
         CSWCCreature* pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
         if (pModule != NULL && pPlayer != NULL)
         {
-            CAurCamera* pCamera = pModule->m_pModuleCamera;
+            CAurCamera* pCamera = pModule->GetCamera();
             if (pCamera != NULL)
             {
                 pCamera->SetBehavior(new CSWCameraDeath(pCamera->AsCAurObject(),

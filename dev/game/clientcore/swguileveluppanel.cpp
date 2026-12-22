@@ -23,7 +23,7 @@ void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
     {
         m_pParent->CancelLevelUp();
         CSWGuiSkillInfoBox* pInfoBox =
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pSkillInfoBox;
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pSkillInfoBox;
         if (m_pManager->PanelExists(pInfoBox))
         {
             m_pManager->RemovePanel(pInfoBox);
@@ -39,7 +39,7 @@ void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
             {
                 m_pParent->CancelLevelUp();
                 CSWGuiSkillInfoBox* pInfoBox =
-                    g_pAppManager->m_pClientExoApp->GetInGameGui()
+                    g_pAppManager->GetClientExoApp()->GetInGameGui()
                         ->m_pSkillInfoBox;
                 if (m_pManager->PanelExists(pInfoBox))
                 {
@@ -324,7 +324,7 @@ void CSWGuiLevelUpPanel::OnPanelAdded()
     {
         m_btnBack.SetEnabled(0);
         m_btnBack.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
-        m_btnCancel.m_bVisible = 0;
+        m_btnCancel.SetVisible(0);
     }
     CSWGuiPanel::OnPanelAdded();
 #endif

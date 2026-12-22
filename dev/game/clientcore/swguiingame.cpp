@@ -127,7 +127,7 @@ void CSWGuiInGameMenu::SetActiveControlID(int nControl, BOOL bActive)
 {
     SWGUIINGAME_TRACE();
     if (nControl >= 0 && nControl < m_lControls.num)
-        SetActiveControl(m_lControls.element[nControl], bActive);
+        SetActiveControl(m_lControls[nControl], bActive);
 }
 // PC 0x00624C00  Xbox 0x0004CF80
 void CSWGuiInGameMenu::OnShoulderLeft(CSWGuiControl* pControl)
@@ -135,7 +135,7 @@ void CSWGuiInGameMenu::OnShoulderLeft(CSWGuiControl* pControl)
     SWGUIINGAME_TRACE();
     if (pControl->m_bSelected != 0)
     {
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->PrevSWInGameGui();
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->PrevSWInGameGui();
     }
 }
 // PC 0x00624C30  Xbox 0x0004CFB0
@@ -144,7 +144,7 @@ void CSWGuiInGameMenu::OnShoulderRight(CSWGuiControl* pControl)
     SWGUIINGAME_TRACE();
     if (pControl->m_bSelected != 0)
     {
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->NextSWInGameGui();
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->NextSWInGameGui();
     }
 }
 // PC 0x00624C60  Xbox 0x0004CFE0
@@ -161,7 +161,7 @@ void CSWGuiInGameMenu::Update(float fElapsed)
         m_LblhInv.m_cBorder.m_cParams.SetPulsingAlpha(0, 0, 0);
     }
 
-    if (g_pAppManager->m_pClientExoApp->GetQuestJournal()->HasNewEntries())
+    if (g_pAppManager->GetClientExoApp()->GetQuestJournal()->HasNewEntries())
     {
         if (!m_LblhJou.m_cBorder.m_cParams.m_bPulsing)
             m_LblhJou.m_cBorder.m_cParams.SetPulsingAlpha(1, 0, 1);
@@ -231,16 +231,16 @@ void CSWGuiInGameMenu::OnMsgButtonPressed(CSWGuiControl* pControl)
 void CSWGuiInGameMessages::ShowDialogMessages()
 {
     SWGUIINGAME_TRACE();
-    m_lbMessages.m_bVisible = 0;
+    m_lbMessages.SetVisible(0);
     CSWGuiListBox* pDialog = &m_lbDialog;
-    pDialog->m_bVisible = 1;
+    pDialog->SetVisible(1);
 #ifdef _XBOX
     m_lblXDesc.m_cText.m_cParams.SetStrRef(STRREF_SHOW_FEEDBACK);
 #else
     m_btnSwitch.m_cText.m_cParams.SetStrRef(STRREF_SHOW_FEEDBACK);
 #endif
     SetActiveControl(pDialog, 0);
-    g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nMessageType =
+    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nMessageType =
         CGuiInGame::MESSAGE_TYPE_DIALOG;
 
 #ifndef _XBOX
@@ -396,15 +396,15 @@ void CSWGuiInGameMessages::ShowFeedbackMessages()
 {
     SWGUIINGAME_TRACE();
     CSWGuiListBox* pMessages = &m_lbMessages;
-    pMessages->m_bVisible = 1;
-    m_lbDialog.m_bVisible = 0;
+    pMessages->SetVisible(1);
+    m_lbDialog.SetVisible(0);
 #ifdef _XBOX
     m_lblXDesc.m_cText.m_cParams.SetStrRef(STRREF_SHOW_DIALOG);
 #else
     m_btnSwitch.m_cText.m_cParams.SetStrRef(STRREF_SHOW_DIALOG);
 #endif
     SetActiveControl(pMessages, 0);
-    g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nMessageType =
+    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nMessageType =
         CGuiInGame::MESSAGE_TYPE_FEEDBACK;
 
 #ifndef _XBOX
@@ -506,21 +506,21 @@ void CSWGuiMessageBox::UpdateControls()
     SWGUIINGAME_TRACE();
 #ifdef _XBOX
     CSWGuiLabel* pA = &m_lblA;
-    pA->m_bVisible = m_bShowButtons;
+    pA->SetVisible(m_bShowButtons);
     CSWGuiLabel* pOk = &m_lblOk;
-    pOk->m_bVisible = m_bShowButtons;
+    pOk->SetVisible(m_bShowButtons);
     CSWGuiLabel* pB = &m_lblB;
     CSWGuiLabel* pCancel = &m_lblCancel;
-    pB->m_bVisible = m_bAllowCancel && m_bShowButtons;
-    pCancel->m_bVisible = m_bAllowCancel && m_bShowButtons;
+    pB->SetVisible(m_bAllowCancel && m_bShowButtons);
+    pCancel->SetVisible(m_bAllowCancel && m_bShowButtons);
 #else
     CSWGuiButton* pOk = &m_btnOk;
-    pOk->m_bVisible = m_bShowButtons;
+    pOk->SetVisible(m_bShowButtons);
     CSWGuiButton* pCancel = &m_btnCancel;
-    pCancel->m_bVisible = m_bAllowCancel && m_bShowButtons;
+    pCancel->SetVisible(m_bAllowCancel && m_bShowButtons);
 #endif
     CSWGuiLabel* pIcon = &m_lblIcon;
-    pIcon->m_bVisible = m_bHasIcon;
+    pIcon->SetVisible(m_bHasIcon);
 }
 // PC 0x00625260  Xbox 0x0004D2E0
 void CSWGuiMessageBox::SetOkButtonMessage(unsigned long nStrRef)
@@ -571,9 +571,9 @@ void CSWGuiMessageBox::ResetButtonMessage()
     m_lblCancel.m_cText.m_cParams.SetStrRef(1581);
 #else
     CSWGuiButton* pOk = &m_btnOk;
-    pOk->m_bVisible = 1;
+    pOk->SetVisible(1);
     CSWGuiButton* pCancel = &m_btnCancel;
-    pCancel->m_bVisible = 1;
+    pCancel->SetVisible(1);
     m_bHideButtons = 0;
     m_btnOk.m_cText.m_cParams.SetStrRef(1580);
     m_btnCancel.m_cText.m_cParams.SetStrRef(1581);
@@ -806,7 +806,7 @@ void CSWGuiMessageBox::FixMessageLabel()
 void CSWGuiMessageBox::OnPanelAdded()
 {
     SWGUIINGAME_TRACE();
-    int nClass = g_pAppManager->m_pClientExoApp->GetInputClass();
+    int nClass = g_pAppManager->GetClientExoApp()->GetInputClass();
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
 #endif
@@ -815,9 +815,9 @@ void CSWGuiMessageBox::OnPanelAdded()
     {
         m_nPreviousInputClass = nClass;
 #ifdef _XBOX
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, FALSE);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, FALSE);
 #endif
     }
 #ifndef _XBOX
@@ -854,9 +854,9 @@ void CSWGuiMessageBox::OnPanelRemoved()
 #endif
     if (m_nPreviousInputClass >= 0)
 #ifdef _XBOX
-        g_pAppManager->m_pClientExoApp->SetInputClass(m_nPreviousInputClass);
+        g_pAppManager->GetClientExoApp()->SetInputClass(m_nPreviousInputClass);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(m_nPreviousInputClass, TRUE);
+        g_pAppManager->GetClientExoApp()->SetInputClass(m_nPreviousInputClass, TRUE);
 #endif
 #ifndef _XBOX
     g_pGuiMan->RestoreOldMousePosition();
@@ -869,13 +869,13 @@ void CSWGuiMessageBox::OnPanelRemoved()
 void CSWGuiControllerLossBox::OnAccept(CSWGuiControl* pControl)
 {
     SWGUIINGAME_TRACE();
-    g_pAppManager->m_pClientExoApp->GetInGameGui()->EndControllerPauseState();
+    g_pAppManager->GetClientExoApp()->GetInGameGui()->EndControllerPauseState();
 }
 // PC 0x00625A60  Xbox 0x0004DB00
 void CSWGuiMessageBox::OnDeath(CSWGuiControl* pControl)
 {
     SWGUIINGAME_TRACE();
-    g_pAppManager->m_pClientExoApp->SetEndGamePending(TRUE, 0.0f, TRUE);
+    g_pAppManager->GetClientExoApp()->SetEndGamePending(TRUE, 0.0f, TRUE);
 }
 
 #ifndef _XBOX
@@ -905,13 +905,13 @@ void CSWGuiStatusSummary::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_CANCEL_ALTERNATE:
             SetModal(0);
 #ifdef _XBOX
-            g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+            g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-            g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+            g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             if (!m_bWasPaused)
-                g_pAppManager->m_pClientExoApp->SetPausedByCombat(0, 0, 0);
+                g_pAppManager->GetClientExoApp()->SetPausedByCombat(0, 0, 0);
             break;
         }
     }
@@ -954,7 +954,7 @@ void CSWGuiStatusSummary::DisplayStatus()
             break;
         }
         if (bShow)
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->ShowFlashingStatus(nStatus);
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->ShowFlashingStatus(nStatus);
     }
 
     m_cStatusSummary.m_bDisplaySPending = 0;
@@ -1075,8 +1075,8 @@ void CSWGuiStatusSummary::OnPanelAdded()
         {
             CSWGuiLabel* pLabel = &m_aStatusLabels[nStatus];
             CSWGuiLabel* pDescription = &m_aStatusDescriptions[nStatus];
-            pLabel->m_bVisible = 1;
-            pDescription->m_bVisible = 1;
+            pLabel->SetVisible(1);
+            pDescription->SetVisible(1);
             if (bSetDescription)
             {
                 m_aStatusDescriptions[nStatus].m_cText.m_cParams.SetText(sDescription);
@@ -1110,8 +1110,8 @@ void CSWGuiStatusSummary::OnPanelAdded()
         else
         {
             CSWGuiLabel* pLabel = &m_aStatusLabels[nStatus];
-            pLabel->m_bVisible = 0;
-            m_aStatusDescriptions[nStatus].m_bVisible = 0;
+            pLabel->SetVisible(0);
+            m_aStatusDescriptions[nStatus].SetVisible(0);
         }
     }
     nTop -= 7;
@@ -1219,11 +1219,11 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
 #ifndef _XBOX
     pShow->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                     (PFNGUIEVENT)&CSWGuiPanel::OnXButtonPressed);
-    pShow->m_bFocusable = 0;
+    pShow->SetFocusable(0);
     CSWGuiButton* pExit = &m_btnExit;
     pExit->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                     (PFNGUIEVENT)&CSWGuiPanel::OnBButtonPressed);
-    pExit->m_bFocusable = 0;
+    pExit->SetFocusable(0);
     pMessages->SetSelectOnLeftClick(1);
     m_lbDialog.SetSelectOnLeftClick(1);
 #endif
@@ -1307,7 +1307,7 @@ void CSWGuiInGameMessages::AddDialogMessages(CGuiInGameDialogMessage* pMessages,
                            2 * m_pDialogLabels[i].m_cHilite.m_cParams.GetBorderDim();
         m_pDialogLabels[i].SetExtent(cExtent);
         m_pDialogLabels[i].SetActive(0);
-        lControls.element[i] = &m_pDialogLabels[i];
+        lControls[i] = &m_pDialogLabels[i];
     }
     if (nMessages != 0)
     {
@@ -1321,13 +1321,13 @@ void CSWGuiInGameMessages::OnPanelAdded()
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
 #endif
-    CGuiInGame* pInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
     pInGame->UpdateMessageGUI();
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nMessageType == CGuiInGame::MESSAGE_TYPE_DIALOG)
+    if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nMessageType == CGuiInGame::MESSAGE_TYPE_DIALOG)
         ShowDialogMessages();
     else
         ShowFeedbackMessages();
-    g_pAppManager->m_pClientExoApp->ShowTutorialWindow(0xC, OBJECT_INVALID,
+    g_pAppManager->GetClientExoApp()->ShowTutorialWindow(0xC, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }
 // PC 0x00626DF0  Xbox 0x0004E2D0
@@ -1361,7 +1361,7 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager)
     m_lbMessage.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
     m_lblIcon.SetExtent(CSWGuiExtent(0, 10, 32, 32));
     CSWGuiLabel* pIcon = &m_lblIcon;
-    pIcon->m_bVisible = 0;
+    pIcon->SetVisible(0);
     AddControl(pIcon);
     CSWGuiLabel* pProto = (CSWGuiLabel*)m_lbMessage.m_pProtoItem;
     if (pProto)
@@ -1456,14 +1456,14 @@ void CSWGuiInGameMessages::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_EXIT:
 #endif
 #ifdef _XBOX
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
 #else
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(FALSE))
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
 #endif
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             break;
         }
@@ -1483,11 +1483,11 @@ void CSWGuiInGameMessages::HandleInputEvent(int nEvent, int nState)
                     szMessage[i] -= i & 3;
                 {
                     CExoString sMessage(szMessage);
-                    CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                    CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                     pClient->GetInGameGui()->AppendToMsgBuffer(sMessage, CGuiInGame::MESSAGE_MASK_HS_MODE, 0);
                 }
                 g_nHSMode = 1;
-                g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateMessageGUI();
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->UpdateMessageGUI();
             }
         }
     }
@@ -1524,7 +1524,7 @@ CSWGuiStatusSummary::CSWGuiStatusSummary(CSWGuiManager* pManager)
     CSWGuiButton* pOk = &m_btnOk;
     InitControl(*pOk, "BTN_OK", 1);
     StopLoadFromLayout();
-    pOk->m_bFocusable = 0;
+    pOk->SetFocusable(0);
     pOk->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                   (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
 #endif

@@ -56,12 +56,12 @@ CObjectTableManager* CAppManager::GetObjectTableManager(unsigned long nTable)
 #ifndef _XBOX
 void CAppManager::DoSaveGameScreenShot(const CExoString& sName)  // PC 0x00401080  Xbox 0x00011090
 {
-    AurSaveGameSnapshot((char*)sName.CStr(), 256, true, true);
+    AurSaveGameSnapshot(sName.CStr(), 256, true, true);
 }
 // Dead code: not in the PC executable
 void CAppManager::TakeScreenShot(const CExoString& sName)
 {
-    AurSaveGameSnapshot((char*)sName.CStr(), (short)m_pClientExoApp->m_pcExoAppInternal->m_nScreenShot, false, true);
+    AurSaveGameSnapshot(sName.CStr(), (short)m_pClientExoApp->m_pcExoAppInternal->m_nScreenShot, false, true);
 }
 #endif
 void CAppManager::AllocLargeTempBuffer()  // PC 0x004010A0  Xbox 0x00011250
@@ -136,11 +136,11 @@ CSWReentrantServerStats::CSWReentrantServerStats()
 
 static void DestroyAppObjects(CAppManager* pManager)
 {
-    delete pManager->m_pClientExoApp;
+    delete pManager->GetClientExoApp();
     pManager->m_pClientExoApp = NULL;
     delete pManager->m_pObjectTableManager;
     pManager->m_pObjectTableManager = NULL;
-    delete pManager->m_pServerExoApp;
+    delete pManager->GetServerExoApp();
     pManager->m_pServerExoApp = NULL;
     delete pManager->m_pReentrantServerStats;
     pManager->m_pReentrantServerStats = NULL;
@@ -357,11 +357,11 @@ unsigned char CAppManager::GetCodeWord()
 // PC 0x00401080  Xbox 0x00011090
 void CAppManager::DoSaveGameScreenShot(const CExoString& sName)
 {
-    AurSaveGameSnapshot((char*)sName.CStr(), 256, false);
+    AurSaveGameSnapshot(sName.CStr(), 256, false);
 }
 
 void CAppManager::TakeScreenShot(const CExoString& sName)
 {
-    AurSaveGameSnapshot((char*)sName.CStr(), (short)m_pClientExoApp->m_pcExoAppInternal->m_nScreenShot, false);
+    AurSaveGameSnapshot(sName.CStr(), (short)m_pClientExoApp->m_pcExoAppInternal->m_nScreenShot, false);
 }
 #endif

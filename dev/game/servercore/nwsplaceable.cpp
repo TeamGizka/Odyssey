@@ -43,7 +43,7 @@ int RenderPlaceableBBox = 0;
 CSWSPlaceable::CSWSPlaceable(OBJECT_ID oidSelf)
     : CSWSObject(CGameObject::OBJECT_TYPE_PLACEABLE, oidSelf, 0)
 {
-    g_pAppManager->m_pServerExoApp->GetServerAIMaster()->AddObject(this, 0);
+    g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(this, 0);
     m_n32C = 0;
     m_bOpen = FALSE;
     m_nLastHeartbeatScriptCalendarDay = 0;
@@ -690,10 +690,10 @@ void CSWSPlaceable::AIUpdate()
     unsigned __int64 nTimer = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
 
     {
-        CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServerApp = g_pAppManager->GetServerExoApp();
         pServerApp->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
     }
-    CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServerApp = g_pAppManager->GetServerExoApp();
     pServerApp->GetWorldTimer()->SubtractWorldTimes(
         nCalendarDay, nTimeOfDay, m_nLastHeartbeatScriptCalendarDay, m_nLastHeartbeatScriptTimeOfDay,
         &nDifferenceDay, &nDifferenceTime);
@@ -725,7 +725,7 @@ BOOL CSWSPlaceable::AcquireItem(CSWSItem** ppItem, OBJECT_ID oidPossessor,
                                 BOOL bDisplayFeedback)
 {
     CGameObjectArray* pObjectArray =
-        g_pAppManager->m_pServerExoApp->GetObjectArray();
+        g_pAppManager->GetServerExoApp()->GetObjectArray();
     CGameObject* pPossessor = NULL;
     CItemRepository* pRepository = m_pcItemRepository;
     OBJECT_ID oidPreviousPossessor = OBJECT_INVALID;
@@ -792,7 +792,7 @@ BOOL CSWSPlaceable::AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
     if (oidTarget != OBJECT_INVALID)
     {
         CGameObject* pGameObject =
-            g_pAppManager->m_pServerExoApp->GetGameObject(oidTarget);
+            g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
         if (pGameObject == NULL)
             return FALSE;
         CSWSObject* pTarget = pGameObject->AsSWSObject();
@@ -844,7 +844,7 @@ unsigned long CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
     CalculateLastSpellProjectileTime(nProjectilePathType);
     if (bFake)
     {
-        CGameObject* pObject = g_pAppManager->m_pServerExoApp->GetGameObject(oidTarget);
+        CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
         CSWSObject* pTarget;
         if (pObject != NULL && (pTarget = pObject->AsSWSObject()) != NULL)
             BroadcastSafeProjectile(m_nId, oidTarget, m_vPosition, pTarget->m_vPosition,
@@ -1079,7 +1079,7 @@ void CSWSPlaceable::ClosePlaceableForAllPlayers()
     CSWSPlayer* pPlayer;
     CSWSObject* pPlayerObject;
 
-    pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
+    pPlayerList = g_pAppManager->GetServerExoApp()->GetPlayerList();
     for (pPosition = pPlayerList->GetHeadPos(); pPosition != NULL;
          pPlayerList->GetNext(pPosition))
     {
@@ -1090,7 +1090,7 @@ void CSWSPlaceable::ClosePlaceableForAllPlayers()
             if (pPlayerObject != NULL &&
                 pPlayer->m_pContainerGUI->m_oidContainer == m_nId)
             {
-                CloseInventory(pPlayerObject->m_nId, TRUE);
+                CloseInventory(pPlayerObject->GetId(), TRUE);
             }
         }
     }
@@ -1464,9 +1464,9 @@ unsigned long CSWSPlaceable::AcquireItemsFromObject(OBJECT_ID oidSource,
                                         BOOL bDropableOnly)
 {
     CSWSCreature* pCreature =
-        g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(oidSource);
+        g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidSource);
     CSWSPlaceable* pPlaceable =
-        g_pAppManager->m_pServerExoApp->GetPlaceableByGameObjectID(oidSource);
+        g_pAppManager->GetServerExoApp()->GetPlaceableByGameObjectID(oidSource);
 
     if (pCreature == NULL && pPlaceable == NULL)
         return 0;
@@ -1558,7 +1558,7 @@ void CSWSPlaceable::DropItemsIntoArea()
 
 static inline CServerExoApp* GetServerExoApp()
 {
-    return g_pAppManager->m_pServerExoApp;
+    return g_pAppManager->GetServerExoApp();
 }
 
 #ifdef _XBOX

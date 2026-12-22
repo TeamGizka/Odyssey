@@ -41,7 +41,7 @@ void CSWPlayerControl::SetEnabled(BOOL bEnabled)
     if (m_oidPlayer != OBJECT_INVALID)
     {
         CSWCCreature* pCreature =
-            g_pAppManager->m_pClientExoApp->GetCreatureByGameObjectID(
+            g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
                 m_oidPlayer);
         if (pCreature != NULL)
         {
@@ -111,7 +111,7 @@ void CSWPlayerControlCamRelative::SetAcceleration(float fAcceleration)
 void CSWPlayerControlCamRelative::Init()
 {
     m_fTurnRate = 480.0f;
-    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     int nRow = pArea->m_nCameraStyle;
     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
     EXOXBOXASSERT(p2DArrays->m_pCameraStyle);
@@ -126,12 +126,12 @@ void CSWPlayerControlCamRelative::Init()
     }
     m_vFacing = Vector();
 #ifndef _XBOX
-    m_integrator.m_fMaximumVelocity = g_pAppManager->m_pClientExoApp->GetClientOptions()->GetCameraKeyboardDPS();
+    m_integrator.m_fMaximumVelocity = g_pAppManager->GetClientExoApp()->GetClientOptions()->GetCameraKeyboardDPS();
     m_integrator.m_fMaximumAcceleration =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()
+        g_pAppManager->GetClientExoApp()->GetClientOptions()
             ->GetCameraKeyboardAcceleration();
     float fDeceleration =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()
+        g_pAppManager->GetClientExoApp()->GetClientOptions()
             ->GetCameraKeyboardDeceleration();
     m_integrator.m_fMaximumDeceleration = fDeceleration;
 #endif
@@ -140,14 +140,14 @@ void CSWPlayerControlCamRelative::Init()
 float CSWPlayerControlCamRelative::GetMaxSpeed()
 {
     if (turbo ||
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCheatFlags)
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCheatFlags)
     {
         return turbospeed;
     }
 
     if (GetPlayer() != NULL)
     {
-        g_pAppManager->m_pClientExoApp->GetSWParty();
+        g_pAppManager->GetClientExoApp()->GetSWParty();
         CSWCCreature* pCreature = GetPlayer();
         if (pCreature->m_bRunning)
         {

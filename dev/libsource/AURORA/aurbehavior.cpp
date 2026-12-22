@@ -354,7 +354,7 @@ int CAurBehavior::Control(float fTimeStep)
     {
         return 0;
     }
-    if ((CAurBehavior*)((Gob*)pObject.m_pObject)->GetBehavior(-1) != this)
+    if (((Gob*)pObject.m_pObject)->GetBehavior(-1) != this)
     {
         return 0;
     }
