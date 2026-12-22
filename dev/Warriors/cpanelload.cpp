@@ -952,9 +952,9 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
                 nNumSaves++;
                 CSaveGameButton* pEntry = new CSaveGameButton;
                 pEntry->Initialize(cExtent, pProto);
-                strcpy(szFileName, &cFindData.cFileName[4]);
+                strcpy(szFileName, cFindData.cFileName);
                 int nLength = strlen(szFileName);
-                pEntry->m_nUserData = packFileTime(cFindData.ftLastWriteTime);
+                pEntry->m_nUserData = packFileTime(cFindData.ftCreationTime);
                 CGuiText* pText = &pEntry->m_cText;
                 if (pText != NULL)
                 {
@@ -1120,9 +1120,9 @@ void CPanelLoad::LoadGames(CGuiListBox* pListBox, int nReserved)
                 }
                 CSaveGameButton* pEntry = new CSaveGameButton;
                 pEntry->Initialize(cExtent, pProto);
-                sFileName = CExoString(&cFindData.cFileName[4]);
-                int nLength = strlen(&cFindData.cFileName[4]);
-                pEntry->m_nUserData = packFileTime(cFindData.ftLastWriteTime);
+                sFileName = CExoString(cFindData.cFileName);
+                int nLength = strlen(cFindData.cFileName);
+                pEntry->m_nUserData = packFileTime(cFindData.ftCreationTime);
                 CGuiText* pText = &pEntry->m_cText;
                 if (pText != NULL)
                 {

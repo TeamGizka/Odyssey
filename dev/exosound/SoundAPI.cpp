@@ -4028,8 +4028,8 @@ unsigned long SOUNDAPI_Play(unsigned long nSound, bool bLoop, bool bMute)
                 if (!bFilled)
                     return SOUND_INVALID;
             }
-            pSample->m_nFlags &= ~SOUNDFLAG_LOADED;
         }
+        pSample->m_nFlags &= ~SOUNDFLAG_LOADED;
     }
     if ((nFlags & SOUNDFLAG_STREAM) || bLoop)
         nPlayFlags = DSBPLAY_LOOPING;
