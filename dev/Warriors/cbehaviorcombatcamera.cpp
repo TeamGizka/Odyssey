@@ -1734,36 +1734,36 @@ void CCombatMoveCamera::RepositionEdge()
         m_vRectangle[3] = m_vEdges[0];
         m_nReserved108 = 0;
     }
-    Vector vDirection = m_vEdges[1] - m_vEdges[0];
-    vDirection = m_pCombatCamera->Rotate2D(vDirection, fAngle);
+    Vector vDirection = m_pCombatCamera->Rotate2D(m_vEdges[1] - m_vEdges[0], fAngle);
     Vector vCorner = m_vEdges[1];
     if (m_pCombatCamera->FindIntersection(m_vEdges[0], m_pCombatCamera->Rotate2D(vDirection, -90.0f), m_vEdges[1], -vDirection, vCorner) == TRUE)
     {
+        float fHeight;
         if (fabs(m_pCombatCamera->m_fAngle) != 1.0f && m_pTarget1 && m_pTarget2 && m_pTarget1->AsCPlayerCreature())
         {
             if (m_pTarget1->GetPosition().m_fZ > m_pTarget2->GetPosition().m_fZ || m_pTarget1->AsCPlayerCreature()->GetStatus(STATUS_EVASION, 1))
             {
-                vCorner.m_fZ = m_pTarget1->GetPosition().m_fZ;
+                fHeight = m_pTarget1->GetPosition().m_fZ;
             }
             else
             {
-                vCorner.m_fZ = m_pTarget2->GetPosition().m_fZ;
+                fHeight = m_pTarget2->GetPosition().m_fZ;
             }
         }
         else if (fabs(m_pCombatCamera->m_fAngle) != 1.0f && m_pTarget1 && m_pTarget2 && m_pTarget2->AsCPlayerCreature())
         {
             if (m_pTarget2->GetPosition().m_fZ > m_pTarget1->GetPosition().m_fZ || m_pTarget2->AsCPlayerCreature()->GetStatus(STATUS_EVASION, 1))
             {
-                vCorner.m_fZ = m_pTarget2->GetPosition().m_fZ;
+                fHeight = m_pTarget2->GetPosition().m_fZ;
             }
             else
             {
-                vCorner.m_fZ = m_pTarget1->GetPosition().m_fZ;
+                fHeight = m_pTarget1->GetPosition().m_fZ;
             }
         }
         else
         {
-            float fHeight = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vCorner, TRUE, FALSE);
+            fHeight = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vCorner, TRUE, FALSE);
             if (fHeight != CAMERA_GROUND_HEIGHT_INVALID && fabs(fHeight - m_pTarget1->GetPosition().m_fZ) < 1.5f)
             {
                 vCorner.m_fZ = fHeight;
