@@ -737,9 +737,6 @@ void CAuroraInterface::ReleaseResource(void* pResource, int nSize, unsigned shor
         pData += sizeof(unsigned short);
         switch (nResourceType)
         {
-        case RESTYPE_PVD:
-            delete *(BinaryDataResource**)pData;
-            break;
         case RESTYPE_MDL:
         {
             CExoString sModelName;
@@ -772,6 +769,13 @@ void CAuroraInterface::ReleaseResource(void* pResource, int nSize, unsigned shor
             delete pModel;
             break;
         }
+        case RESTYPE_MDX:
+        {
+            CAuroraModelX* pModelX = *(CAuroraModelX**)pData;
+            pModelX->Unload();
+            delete pModelX;
+            break;
+        }
         case RESTYPE_TXI:
         {
             CAuroraTXI* pTXI = *(CAuroraTXI**)pData;
@@ -779,9 +783,6 @@ void CAuroraInterface::ReleaseResource(void* pResource, int nSize, unsigned shor
             delete pTXI;
             break;
         }
-        case RESTYPE_VIS:
-            delete *(CAuroraVisibility**)pData;
-            break;
         case RESTYPE_MAT:
         {
             CAuroraMAT* pMAT = *(CAuroraMAT**)pData;
@@ -796,13 +797,12 @@ void CAuroraInterface::ReleaseResource(void* pResource, int nSize, unsigned shor
             delete pMAB;
             break;
         }
-        case RESTYPE_MDX:
-        {
-            CAuroraModelX* pModelX = *(CAuroraModelX**)pData;
-            pModelX->Unload();
-            delete pModelX;
+        case RESTYPE_VIS:
+            delete *(CAuroraVisibility**)pData;
             break;
-        }
+        case RESTYPE_PVD:
+            delete *(BinaryDataResource**)pData;
+            break;
         }
     }
     else
