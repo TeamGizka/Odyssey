@@ -95,7 +95,10 @@ CMetaFont* MetaFontCollection::GetMetaFont(unsigned char nMetaFontID)
     if (ms_pmapMetaFont == NULL)
         return NULL;
     MetaFontMap::iterator it = ms_pmapMetaFont->find(nMetaFontID);
-    return it == ms_pmapMetaFont->end() ? NULL : &it->second;
+    if (it == ms_pmapMetaFont->end())
+        return NULL;
+    else
+        return &it->second;
 }
 
 // PC 0x00643C50

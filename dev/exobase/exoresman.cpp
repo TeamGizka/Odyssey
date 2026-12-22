@@ -2001,48 +2001,48 @@ int CExoResMan::CancelRequest(CRes* pRes)
         pRes->m_nRequestCount = 0;
         return 0;
     }
-
-    pRes->m_nRequestCount--;
-
-    CExoKeyTable* pTable = GetTable(pRes);
-
-    if (pTable == NULL)
+    else
     {
-        return 0;
-    }
+        pRes->m_nRequestCount--;
+        CExoKeyTable* pTable = GetTable(pRes);
 
-    switch (pRes->m_nResId >> 30)
-    {
-    case 0:
-        pTable->m_pExoPackedFile[(pRes->m_nResId >> 20) & 0x3FF]->DeleteRefCount();
-        break;
-    case 3:
-        if (m_pCurrentAsyncFile != NULL && pRes->m_nRequestCount == 0)
+        if (pTable == NULL)
         {
-            delete m_pCurrentAsyncFile;
+            return 0;
         }
-        break;
-    }
 
-    CExoLinkedListNode* pPos = m_lstRequests.GetHeadPos();
-    CRes* pCurrent = (CRes*)m_lstRequests.GetHead();
-
-    while (pCurrent != NULL)
-    {
-        if (pCurrent == pRes)
+        switch (pRes->m_nResId >> 30)
         {
-            if (--pRes->m_nRequestCount <= 0)
+        case 0:
+            pTable->m_pExoPackedFile[(pRes->m_nResId >> 20) & 0x3FF]->DeleteRefCount();
+            break;
+        case 3:
+            if (m_pCurrentAsyncFile != NULL && pRes->m_nRequestCount == 0)
             {
-                pRes->m_nRequestCount = 0;
-                m_lstRequests.Remove(pPos);
+                delete m_pCurrentAsyncFile;
             }
             break;
         }
 
-        pCurrent = (CRes*)m_lstRequests.GetNext(pPos);
-    }
+        CExoLinkedListNode* pPos = m_lstRequests.GetHeadPos();
+        CRes* pCurrent = (CRes*)m_lstRequests.GetHead();
 
-    return pRes->m_nRequestCount;
+        while (pCurrent != NULL)
+        {
+            if (pCurrent == pRes)
+            {
+                if (--pRes->m_nRequestCount <= 0)
+                {
+                    pRes->m_nRequestCount = 0;
+                    m_lstRequests.Remove(pPos);
+                }
+                break;
+            }
+
+            pCurrent = (CRes*)m_lstRequests.GetNext(pPos);
+        }
+        return pRes->m_nRequestCount;
+    }
 }
 
 //
@@ -4197,14 +4197,11 @@ int CExoResMan::RemoveResourceImageFile(const CExoString& sFileName)
     if (nReferences < 0)
     {
         pTable->m_nReferenceCount = 0;
+        nReferences = 0;
     }
     if (nReferences <= 0)
     {
-        if (pTable->m_bAutoRemove)
-        {
-            nReferences = pTable->m_pExoPackedFile[0]->m_nRefCount;
-        }
-        if (nReferences <= 0)
+        if (!pTable->m_bAutoRemove || (nReferences = pTable->m_pExoPackedFile[0]->m_nRefCount) <= 0)
         {
             return RemoveKeyTable(sFileName, TABLE_RESOURCE_IMAGE) ? 0 : -1;
         }
@@ -4212,6 +4209,9 @@ int CExoResMan::RemoveResourceImageFile(const CExoString& sFileName)
     return nReferences;
 }
 
+//
+//
+//
 //
 //
 //

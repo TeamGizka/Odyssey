@@ -2551,7 +2551,10 @@ VertexProgram* VertexProgramManager::GetFixedFunctionShader(unsigned int nFlags,
     {
         return m_apPrograms[VERTEX_PROGRAM_FF_TEX4];
     }
-    return m_apPrograms[VERTEX_PROGRAM_FF];
+    else
+    {
+        return m_apPrograms[VERTEX_PROGRAM_FF];
+    }
 }
 
 // PC 0x0063E660
