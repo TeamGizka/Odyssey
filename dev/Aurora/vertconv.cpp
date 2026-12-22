@@ -133,8 +133,9 @@ int GetPcSize(MdlNodeTriMesh* pNode, eModelStream eStream)
 int GetXbSize(MdlNodeTriMesh* pNode)
 {
     int nSize = 0;
+    MdlNodeSkin* pSkin = pNode->AsMdlNodeSkin();
     unsigned long nFormat = (pNode->m_nVertexFormat & VERT_FORMAT_COMPONENT_MASK) |
-                            (pNode->AsMdlNodeSkin() != NULL ? VERT_FORMAT_SKIN_WEIGHTS : 0);
+                            (pSkin != NULL ? VERT_FORMAT_SKIN_WEIGHTS : 0);
     for (int i = 0; i < VERT_COMPONENT_ORDER_COUNT; i++)
     {
         int nComponent = vertComponentOrder[i][0];
