@@ -112,7 +112,7 @@ void CMGSpecials::SetIndices(int* pnIndices)
     {
         m_nCurrent = 0;
         CMGWeaponParams* pWeaponParams = g_pMiniGame->m_cObjManager.m_pWeaponParams;
-        m_lblName.m_cText.SetStrRef(pWeaponParams[m_anIndices[0]].m_nColumn16);
+        m_lblName.m_cText.m_cParams.SetStrRef(pWeaponParams[m_anIndices[0]].m_nColumn16);
         CGuiExtent cExtent = m_lblName.m_cExtent;
         int nBorder = m_lblName.m_cBorder.m_cParams.GetBorderDim();
         cExtent.m_nWidth = m_lblName.m_cText.GetIdealWidth(1) + 2 * nBorder;
