@@ -70,9 +70,10 @@ void CExoAliasList::Add(const CExoString& sAlias, const CExoString& sPath)
     CExoAlias* pAlias = new CExoAlias;
     pAlias->m_sAlias = sUpperAlias;
 
-    if (sPath.CStr()[sPath.GetLength() - 1] != '\\')
+    const char* pPath = sPath.CStr();
+    if (pPath[sPath.GetLength() - 1] != '\\')
     {
-        pAlias->m_sPath = sPath + CExoString("\\");
+        pAlias->m_sPath = sPath + "\\";
     }
     else
     {
@@ -130,7 +131,6 @@ const CExoString& CExoAliasList::GetAliasPath(const CExoString& sAlias, int nLen
     return m_sDefaultPath;
 }
 
-//
 //
 //
 //
