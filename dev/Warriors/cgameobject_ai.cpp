@@ -1260,16 +1260,16 @@ unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
 
     if (!m_pParent->AsCCreature() || m_pParent->AsCCreature()->GetIsInUseRange(oidTarget, 0.0f, 0, 0))
     {
-        CGameObject* pTarget = g_pAppBase->m_pCampaign->GetGameObject(oidTarget);
+        CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
         if (pTarget == NULL)
         {
             return CGameObject::ACTION_FAILED;
         }
-        int nItemId = CGameObject_Inventory::GetItemId(sItem);
+        unsigned short nItemId = CGameObject_Inventory::GetItemId(sItem);
         m_pParent->GetCGameObject_Inventory()->RemoveItem(nItemId, 1);
         pTarget->GetCGameObject_Inventory()->AddItem(nItemId, 1, 0);
     }
-    else if (!m_pParent->AsCPlayerCreature() || (m_pParent->AsCPlayerCreature() && g_pAppBase->m_pCampaign->m_nHexGridSize > 0))
+    else if (!m_pParent->AsCPlayerCreature() || (m_pParent->AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
     {
         int bRun = FALSE;
         Vector vPosition;

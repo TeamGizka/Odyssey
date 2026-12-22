@@ -1733,18 +1733,20 @@ BOOL CArea::Save(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->WriteFieldFLOAT(pStruct, fFresnel, "OceanFresnel");
         }
-        if (pScene->m_bOceanEnabled)
+        int bOceanEnabled = pScene->m_bOceanEnabled;
+        if (bOceanEnabled)
         {
-            pRes->WriteFieldINT(pStruct, pScene->m_bOceanEnabled, "OceanEnabled");
+            pRes->WriteFieldINT(pStruct, bOceanEnabled, "OceanEnabled");
         }
-        float fUVDirX = pScene->m_fOceanUVDirX;
-        if (fUVDirX != 0.0f)
+        float fX = pScene->m_fOceanUVDirX;
+        float fY = pScene->m_fOceanUVDirY;
+        if (fX != 0.0f)
         {
-            pRes->WriteFieldFLOAT(pStruct, fUVDirX, "OceanUVDirX");
+            pRes->WriteFieldFLOAT(pStruct, fX, "OceanUVDirX");
         }
-        if (pScene->m_fOceanUVDirY != 0.0f)
+        if (fY != 0.0f)
         {
-            pRes->WriteFieldFLOAT(pStruct, pScene->m_fOceanUVDirY, "OceanUVDirY");
+            pRes->WriteFieldFLOAT(pStruct, fY, "OceanUVDirY");
         }
         Vector vOceanMinimum;
         Vector vOceanMaximum;
@@ -1757,25 +1759,24 @@ BOOL CArea::Save(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->WriteFieldVector(pStruct, vOceanMaximum, "OceanMax");
         }
-        float fClipNear;
-        float fClipFar;
-        pScene->GetOceanClip(fClipNear, fClipFar);
-        if (fClipNear != 0.0f)
+        pScene->GetOceanClip(fX, fY);
+        if (fX != 0.0f)
         {
-            pRes->WriteFieldFLOAT(pStruct, fClipNear, "OceanClipMin");
+            pRes->WriteFieldFLOAT(pStruct, fX, "OceanClipMin");
         }
-        if (fClipFar != 0.0f)
+        if (fY != 0.0f)
         {
-            pRes->WriteFieldFLOAT(pStruct, fClipFar, "OceanClipMax");
+            pRes->WriteFieldFLOAT(pStruct, fY, "OceanClipMax");
         }
         float fTiling = pScene->GetOceanTiling();
         if (fTiling != 0.0f)
         {
             pRes->WriteFieldFLOAT(pStruct, fTiling, "OceanTiling");
         }
-        if (pScene->m_fOceanUVSpeed != 0.0f)
+        float fUVSpeed = pScene->m_fOceanUVSpeed;
+        if (fUVSpeed != 0.0f)
         {
-            pRes->WriteFieldFLOAT(pStruct, pScene->m_fOceanUVSpeed, "OceanUVSpeed");
+            pRes->WriteFieldFLOAT(pStruct, fUVSpeed, "OceanUVSpeed");
         }
         float afWave[4];
         pScene->GetOceanWaveDirX(afWave[0], afWave[1], afWave[2], afWave[3]);
@@ -2781,7 +2782,6 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         cRoom.SetRain(cRain);
     }
 }
-//
 //
 //
 //
