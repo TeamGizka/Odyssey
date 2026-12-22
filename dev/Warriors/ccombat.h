@@ -62,6 +62,10 @@ public:
     {
         return m_pCombatStyles->GetMoveName(nAnimation, nStyle);
     }
+    int GetContinuingAnimation(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->GetContinuingAnimation(nAnimation, nStyle);
+    }
     // PC 0x0043F4C0
     int GetMoveCrustEffect(int nAnimation, unsigned int nStyle)
     {
