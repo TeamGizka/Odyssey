@@ -887,11 +887,11 @@ public:
     unsigned long m_nDialogDelayTimeOfDay;
     unsigned long m_nDialogStartDay;
     unsigned long m_nDialogStartTime;
-    int m_bDialogStored;
-    int m_nDialogReplyEntry;
-    int m_bDialogPaused;
+    BOOL m_bDialogStored;
+    int m_nDialogStoredEntry;
+    BOOL m_bDialogPaused;
     unsigned long m_oidDialogOwner;
-    int m_nReadyAnimation;
+    int m_nDialogAnimation;
 
 
     int m_nWaitFlags;
@@ -911,8 +911,8 @@ public:
     Vector m_vPosition;
     Vector m_vOrientation;
 
-    unsigned long m_nLastUpdateDay;
-    unsigned long m_nLastUpdateTime;
+    unsigned long m_nLastUpdateCalendarDay;
+    unsigned long m_nLastUpdateTimeOfDay;
 
     unsigned long m_nLastWalkDay;
     unsigned long m_nLastWalkTime;
@@ -921,8 +921,8 @@ public:
     unsigned long m_nStartActionCalendarDay;
     unsigned long m_nStartActionTimeOfDay;
 
-    unsigned long m_nAnimationStartDay;
-    unsigned long m_nAnimationStartTime;
+    unsigned long m_nLastAnimationCalendarDay;
+    unsigned long m_nLastAnimationTimeOfDay;
 
     unsigned long m_nElapsedTime;
     unsigned long m_nWalkElapsedTime;
@@ -940,7 +940,7 @@ public:
     BOOL m_bDeadSelectable;
     BOOL m_bPlotObject;
     CExoLinkedList<CSWSObjectActionNode> m_lQueuedActions;
-    CSWSScriptVarTable m_lScriptVars;
+    CSWSScriptVarTable m_ScriptVars;
     CSWVarTable m_lVarTable;
     CExoArrayList<CGameEffect*> m_appliedEffects;
     CExoArrayList<CLoopingVisualEffect*> m_lstLoopingVisualEffects;
@@ -1271,7 +1271,7 @@ struct CSWSCreatureAppearanceInfo
     unsigned char m_nAppearancePart6;
     unsigned char m_nAppearancePart7;
     unsigned char m_nAppearancePart8;
-    unsigned long m_bUseBackupHead;
+    BOOL m_bUseBackupHead;
     unsigned char m_nAppearanceHead;
 };
 
@@ -1581,7 +1581,7 @@ public:
                               unsigned long oidArea, unsigned long oidTarget,
                               BOOL bRun, float fRange, float fTimeout,
                               BOOL bUsePath, int nMovementRate, int nMovementOption,
-                              BOOL bClientMoving, BOOL bPartialPathSearch, BOOL bUsePoint,
+                              BOOL bClientMoving, BOOL bStraightLine, BOOL bUsePoint,
                               const Vector& vOrientation,
                               unsigned long nForceDay, unsigned long nForceTime,
                               BOOL bStopAtUseRange);
@@ -1675,7 +1675,7 @@ public:
         MOVE_TIMEOUT_MASK = 4,
         MOVE_MOVEMENT_OPTION_INPUT_MASK = 7,
         MOVE_MOVEMENT_OPTION_SHIFT = 4,
-        MOVE_PARTIAL_PATH_SHIFT = 3,
+        MOVE_STRAIGHT_LINE_SHIFT = 3,
         MOVE_CLIENT_INPUT_MASK = 3,
         MOVE_CLIENT_SHIFT = 7,
         MOVE_USE_POINT_INPUT_MASK = 1,
@@ -1689,7 +1689,7 @@ public:
         unsigned short nGroupId, const Vector& vPosition,
         unsigned long oidArea, unsigned long oidTarget, BOOL bRun,
         float fRange, float fTimeout, BOOL bUsePath, int nMovementRate,
-        int nMovementOption, BOOL bClientMoving, BOOL bPartialPathSearch, BOOL bUsePoint,
+        int nMovementOption, BOOL bClientMoving, BOOL bStraightLine, BOOL bUsePoint,
         const Vector& vOrientation, unsigned long nForceDay,
         unsigned long nForceTime, BOOL bStopAtUseRange);
     BOOL IsLightsaberEquipped();
@@ -1968,8 +1968,8 @@ public:
     int m_nCharacterSheetDisplayCount;
 
     BOOL m_bCreationScriptFired;
-    unsigned long m_nLastHeartbeatDay;
-    unsigned long m_nLastHeartbeatTime;
+    unsigned long m_nLastHeartbeatScriptCalendarDay;
+    unsigned long m_nLastHeartbeatScriptTimeOfDay;
 
     unsigned long m_nHeartbeatInterval;
     unsigned long m_nVisibilityInterval;
@@ -1978,25 +1978,25 @@ public:
     int m_nLastDetectCheckDay;
     int m_nLastDetectCheckTime;
     unsigned long m_oidLastMineDetected;
-    unsigned long m_nLastMineCheckDay;
-    unsigned long m_nLastMineCheckTime;
+    unsigned long m_nLastMineCheckCalendarDay;
+    unsigned long m_nLastMineCheckTimeOfDay;
 
-    unsigned long m_nLastStealthRollDay;
-    unsigned long m_nLastStealthRollTime;
+    unsigned long m_nLastStealthCheckCalendarDay;
+    unsigned long m_nLastStealthCheckTimeOfDay;
 
 
     unsigned long m_nExcitedStateTimer;
-    unsigned long m_nLastPerceptionDay;
-    unsigned long m_nLastPerceptionTime;
-    unsigned long m_nPerceptionUpdateCount;
-    unsigned long m_nHeartbeatUpdateCount;
-    unsigned long m_nMovementSpeedDebugTimer;
+    unsigned long m_nLastVisibleCreaturesCheckCalendarDay;
+    unsigned long m_nLastVisibleCreaturesCheckTimeOfDay;
+    unsigned long m_nChecksVisibleList;
+    unsigned long m_nChecksHeartbeat;
+    unsigned long m_nMoveSpeedTimer;
 
 
     BOOL m_bExcludeFromPartyUpdate;
-    unsigned long m_nActionQueueUpdateDay;
-    unsigned long m_nActionQueueUpdateTime;
-    CSWActionNode m_aActionQueue[10];
+    unsigned long m_nLastActionQueueUpdateDay;
+    unsigned long m_nLastActionQueueUpdateTimeOfDay;
+    CSWActionNode m_pActionQueue[10];
 
     CSWSCreaturePartyFollowInfo* m_pFollowInfo;
     unsigned char m_nAmbientAnimationState;

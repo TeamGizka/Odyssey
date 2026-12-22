@@ -204,7 +204,7 @@ public:
                      int bRequired, int bScale = 1);
 
 #ifndef _XBOX
-    int m_bUseFont;
+    BOOL m_bUseFont;
 #endif
     CSWGuiManager* m_pManager;
     CSWGuiControl* m_pActiveControl;
@@ -323,7 +323,7 @@ public:
     CSWGuiControl* m_pToolTipControl;
     float m_fToolTipTimer;
     float m_fToolTipDelay;
-    int m_bToolTipDisabled;
+    BOOL m_bToolTipDisabled;
     CSWGuiControl* m_pToolTipDisabledControl;
     CSWGuiControl* m_pDragControl;
     int m_nOldMouseX;
@@ -509,9 +509,9 @@ public:
     int m_nPreviousInputClass;
     int m_nStyle;
 #ifndef _XBOX
-    int m_bFocusOk;
+    BOOL m_bFocusOk;
 #endif
-    int m_bPausedGame;
+    BOOL m_bPausedGame;
 };
 
 struct CSWGuiTimedControl

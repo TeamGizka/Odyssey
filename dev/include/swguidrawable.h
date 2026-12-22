@@ -146,16 +146,16 @@ public:
     CSWGuiImageParams& operator=(const CSWGuiImageParams& cParams);
 };
 
-#define SWGUI_BORDER_FILL_MODE_TILE 0
-#define SWGUI_BORDER_FILL_MODE_CENTER 1
+#define SWGUI_BORDER_FILL_STYLE_TILE 0
+#define SWGUI_BORDER_FILL_STYLE_CENTER 1
 
 class CSWGuiBorderParams
 {
 public:
 
-    static const unsigned long FILL_MODE_BACKGROUND = 2;
+    static const unsigned long FILL_STYLE_BACKGROUND = 2;
 
-    static const unsigned long FILL_MODE_MAP = 0;
+    static const unsigned long FILL_STYLE_MAP = 0;
 
     CSWGuiBorderParams(const CResRef& cCorner, const CResRef& cEdge,
                        const CResRef& cFill, int nDimension, int nBorderDim,

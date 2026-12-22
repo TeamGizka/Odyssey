@@ -364,7 +364,7 @@ public:
     BOOL m_bButtonMashCheck;
     unsigned __int64 m_nMainLoopTimeBudget;
     unsigned __int64 m_nLastMainLoopTime;
-    CExoArrayList<unsigned long> m_lstCharListRequests;
+    CExoArrayList<unsigned long> m_nCharListRequests;
     CExoLinkedListNode* m_pPCListPosition;
     CSWGlobalVariableTable m_globalVariableTable;
     CSWPartyTable m_partyTable;

@@ -507,8 +507,8 @@ CSWSTrigger::CSWSTrigger(unsigned long oidId)
     m_fBoundingMinY = 0.0f;
     m_fBoundingMaxY = 0.0f;
     m_nCursor = 0;
-    m_nLastHeartbeatTime = 0;
-    m_nLastHeartbeatDay = 0;
+    m_nLastHeartbeatScriptTimeOfDay = 0;
+    m_nLastHeartbeatScriptCalendarDay = 0;
     m_oidCreator = OBJECT_INVALID;
     m_fHighlightHeight = 0.1f;
     m_nLoadScreenId = 0;
@@ -730,14 +730,14 @@ void CSWSTrigger::AIUpdate()
     {
         CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
         pServerApp->GetWorldTimer()->SubtractWorldTimes(
-            nNowDay, nNowTime, m_nLastHeartbeatDay, m_nLastHeartbeatTime,
+            nNowDay, nNowTime, m_nLastHeartbeatScriptCalendarDay, m_nLastHeartbeatScriptTimeOfDay,
             &nDiffDay, &nDiffTime);
     }
     if (nDiffTime >= HEARTBEAT_INTERVAL)
     {
         g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_HEARTBEAT), m_nId, 1);
-        m_nLastHeartbeatDay = nNowDay;
-        m_nLastHeartbeatTime = nNowTime;
+        m_nLastHeartbeatScriptCalendarDay = nNowDay;
+        m_nLastHeartbeatScriptTimeOfDay = nNowTime;
     }
 
     if (m_bTrap != FALSE)

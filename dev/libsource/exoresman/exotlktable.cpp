@@ -451,8 +451,8 @@ void CTlkTable::ParseStr(CExoString& sText)
             }
             else
             {
-                BOOL bParsing = m_bRemove;
-                if (!bParsing)
+                BOOL bRemove = m_bRemove;
+                if (!bRemove)
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
                 }
@@ -548,8 +548,8 @@ TokenDone:
             if (pText[nPos + 1] == '{')
             {
                 ++nPos;
-                BOOL bParsing = m_bRemove;
-                if (!bParsing)
+                BOOL bRemove = m_bRemove;
+                if (!bRemove)
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
                 }
@@ -557,8 +557,8 @@ TokenDone:
             }
             else
             {
-                BOOL bParsing = m_bRemove;
-                if (!bParsing)
+                BOOL bRemove = m_bRemove;
+                if (!bRemove)
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
                 }

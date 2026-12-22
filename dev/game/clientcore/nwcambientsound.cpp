@@ -86,14 +86,14 @@ void CSWCAmbientSound::SetAmbientDayVolume(int nVolume)
 
     m_pAmbientSource->GetFilePlaying().CopyToString(sPlayingFile);
 
-    if (m_nAmbientDayVolume != nVolume)
+    if (m_nDayVolume != nVolume)
     {
         if (m_pAmbientSource->IsPlaying() != 0 &&
             sPlayingFile.CompareNoCase(m_AmbientDay.m_sSound) != 0)
         {
             m_pAmbientSource->SetVolume(nVolume);
         }
-        m_nAmbientDayVolume = nVolume;
+        m_nDayVolume = nVolume;
     }
 }
 // PC 0x006E6990 GOG 0x006E6650 Xbox 0x000B5850
@@ -103,14 +103,14 @@ void CSWCAmbientSound::SetAmbientNightVolume(int nVolume)
 
     m_pAmbientSource->GetFilePlaying().CopyToString(sPlayingFile);
 
-    if (m_nAmbientNightVolume != nVolume)
+    if (m_nNightVolume != nVolume)
     {
         if (m_pAmbientSource->IsPlaying() != 0 &&
             sPlayingFile.CompareNoCase(m_AmbientNight.m_sSound) != 0)
         {
             m_pAmbientSource->SetVolume(nVolume);
         }
-        m_nAmbientNightVolume = nVolume;
+        m_nNightVolume = nVolume;
     }
 }
 // PC 0x006E6A40 GOG 0x006E6700 Xbox 0x000B58D0
@@ -434,7 +434,7 @@ void CSWCAmbientSound::SetBattleMusicTrack(int nTrack)
         PlayBattleMusic(0);
     }
     ReadInfo(1, nTrack, &m_BattleMusic);
-    m_nBattleMusicTrack = nTrack;
+    m_nBattleTrack = nTrack;
     if (bPlaying != FALSE)
     {
         PlayBattleMusic(1);
@@ -462,7 +462,7 @@ void CSWCAmbientSound::PlayAmbientSound(BOOL bPlay)
 #ifdef _XBOX
                 if (m_bDaytime)
                 {
-                    m_pAmbientSource->SetVolume(m_nAmbientDayVolume);
+                    m_pAmbientSource->SetVolume(m_nDayVolume);
                     m_pAmbientSource->SetPriorityGroup(SOUND_PRIORITY_GROUP_AMBIENT);
                     m_bAmbientFallback =
                         !m_pAmbientSource->Play(m_AmbientDay.m_sSound, RESTYPE_MP3, 0, 1, 0);
@@ -474,7 +474,7 @@ void CSWCAmbientSound::PlayAmbientSound(BOOL bPlay)
                 }
                 else
                 {
-                    m_pAmbientSource->SetVolume(m_nAmbientNightVolume);
+                    m_pAmbientSource->SetVolume(m_nNightVolume);
                     m_pAmbientSource->SetPriorityGroup(SOUND_PRIORITY_GROUP_AMBIENT);
                     m_bAmbientFallback =
                         !m_pAmbientSource->Play(m_AmbientNight.m_sSound, RESTYPE_MP3, 0, 1, 0);
@@ -487,7 +487,7 @@ void CSWCAmbientSound::PlayAmbientSound(BOOL bPlay)
 #else
                 if (m_bDaytime)
                 {
-                    m_pAmbientSource->SetVolume(m_nAmbientDayVolume);
+                    m_pAmbientSource->SetVolume(m_nDayVolume);
                     m_pAmbientSource->SetPriorityGroup(SOUND_PRIORITY_GROUP_AMBIENT);
                     {
                         CResRef cResRef(m_AmbientDay.m_sSound);
@@ -503,7 +503,7 @@ void CSWCAmbientSound::PlayAmbientSound(BOOL bPlay)
                 }
                 else
                 {
-                    m_pAmbientSource->SetVolume(m_nAmbientNightVolume);
+                    m_pAmbientSource->SetVolume(m_nNightVolume);
                     m_pAmbientSource->SetPriorityGroup(SOUND_PRIORITY_GROUP_AMBIENT);
                     {
                         CResRef cResRef(m_AmbientNight.m_sSound);
@@ -535,7 +535,7 @@ void CSWCAmbientSound::SetAmbientDayTrack(int nTrack)
         PlayAmbientSound(0);
     }
     ReadInfo(0, nTrack, &m_AmbientDay);
-    m_nAmbientDayTrack = nTrack;
+    m_nSoundDayTrack = nTrack;
     PlayAmbientSound(1);
 }
 // PC 0x006E82E0 GOG 0x006E7FA0 Xbox 0x000B71D0
@@ -550,7 +550,7 @@ void CSWCAmbientSound::SetAmbientNightTrack(int nTrack)
         PlayAmbientSound(0);
     }
     ReadInfo(0, nTrack, &m_AmbientNight);
-    m_nAmbientNightTrack = nTrack;
+    m_nSoundNightTrack = nTrack;
     PlayAmbientSound(1);
 }
 // PC 0x006E83A0 GOG 0x006E8060 Xbox 0x000B7260
@@ -563,17 +563,17 @@ void CSWCAmbientSound::LoadFromMessage(CSWCMessage* pMessage)
     m_MusicDelay = m_MusicDelay > 1 ? m_MusicDelay : 1;
     m_nMusicDayTrack = pMessage->ReadINT(32);
     m_nMusicNightTrack = pMessage->ReadINT(32);
-    m_nBattleMusicTrack = pMessage->ReadINT(32);
-    m_nAmbientDayTrack = pMessage->ReadINT(32);
-    m_nAmbientNightTrack = pMessage->ReadINT(32);
-    m_nAmbientDayVolume = pMessage->ReadBYTE(8);
-    m_nAmbientNightVolume = pMessage->ReadBYTE(8);
+    m_nBattleTrack = pMessage->ReadINT(32);
+    m_nSoundDayTrack = pMessage->ReadINT(32);
+    m_nSoundNightTrack = pMessage->ReadINT(32);
+    m_nDayVolume = pMessage->ReadBYTE(8);
+    m_nNightVolume = pMessage->ReadBYTE(8);
 
     ReadInfo(1, m_nMusicDayTrack, &m_MusicDay);
     ReadInfo(1, m_nMusicNightTrack, &m_MusicNight);
-    ReadInfo(1, m_nBattleMusicTrack, &m_BattleMusic);
-    ReadInfo(0, m_nAmbientDayTrack, &m_AmbientDay);
-    ReadInfo(0, m_nAmbientNightTrack, &m_AmbientNight);
+    ReadInfo(1, m_nBattleTrack, &m_BattleMusic);
+    ReadInfo(0, m_nSoundDayTrack, &m_AmbientDay);
+    ReadInfo(0, m_nSoundNightTrack, &m_AmbientNight);
 }
 // PC 0x006E6CE0 GOG 0x006E69A0 Xbox 0x000B5B40
 void CSWCAmbientSound::ReadInfo(BOOL bMusic, int nRow,

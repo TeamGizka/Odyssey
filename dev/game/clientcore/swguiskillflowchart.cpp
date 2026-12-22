@@ -593,7 +593,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWSCreatureStats* pStats)
     int i;
     int j;
 
-    pClass = &g_pRules->m_pClasses[pStats->GetClass(
+    pClass = &g_pRules->m_lstClasses[pStats->GetClass(
         pStats->GetNumClasses() - 1)];
     ClearChart();
     BuildSortedFeatList(aFeats);
@@ -672,7 +672,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
     int i;
     int j;
 
-    pClass = &g_pRules->m_pClasses[pStats->GetClass(
+    pClass = &g_pRules->m_lstClasses[pStats->GetClass(
         pStats->GetNumClasses() - 1)];
     ClearChart();
     BuildSortedFeatList(aFeats);

@@ -200,7 +200,7 @@ public:
     unsigned long m_nTimePauseDay;
     unsigned long m_nTimePauseTime;
     KOTOR_LAUNCH_OPTIONS_DATA m_cOptionsData;
-    unsigned long m_bOptionsDataValid;
+    BOOL m_bOptionsDataValid;
     unsigned long m_nSaveSlot;
     char m_szXboxSavePath[64];
     CStatusSummary m_cStatusSummary;

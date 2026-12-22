@@ -505,7 +505,7 @@ public:
 
     int m_nCustomScriptEventId;
     BOOL m_bInterAreaDFSVisited;
-    CSWSScriptVarTable m_lScriptVars;
+    CSWSScriptVarTable m_ScriptVars;
     CSWVarTable m_lVarTable;
     CSWSAmbientSound* m_pAmbientSound;
 

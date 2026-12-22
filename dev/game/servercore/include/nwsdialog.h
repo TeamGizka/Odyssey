@@ -282,7 +282,7 @@ public:
     CResRef m_cCameraModel;
     BOOL m_bEndPending;
     BOOL m_bNodeUnskippable;
-    CExoLinkedList<CSWSDialogPlayer> m_lstPlayers;
+    CExoLinkedList<CSWSDialogPlayer> m_lPlayers;
 
     BOOL m_bRepliesSent;
     BOOL m_bEndOfDialog;

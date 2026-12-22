@@ -228,7 +228,7 @@ void CSWGuiInGameMenu::Draw(float fElapsed)
     m_lblCharName.m_cText.m_cParams.SetText(sName);
     if (pStats->GetNumClasses() == 1)
     {
-        unsigned long nStrRef = g_pRules->m_pClasses[pStats->GetClass(0)].m_nNameStrRef;
+        unsigned long nStrRef = g_pRules->m_lstClasses[pStats->GetClass(0)].m_nNameStrRef;
         m_lblTopClass1.m_cText.m_cParams.SetText(
             g_pAppManager->GetClientExoApp()->GetGUIString(nStrRef));
         m_lblTopClass1Level.m_cText.m_cParams.SetText(pStats->GetClassLevel(0, 0));
@@ -237,11 +237,11 @@ void CSWGuiInGameMenu::Draw(float fElapsed)
     }
     else
     {
-        unsigned long nStrRef = g_pRules->m_pClasses[pStats->GetClass(0)].m_nNameStrRef;
+        unsigned long nStrRef = g_pRules->m_lstClasses[pStats->GetClass(0)].m_nNameStrRef;
         m_lblTopClass1.m_cText.m_cParams.SetText(
             g_pAppManager->GetClientExoApp()->GetGUIString(nStrRef));
         m_lblTopClass1Level.m_cText.m_cParams.SetText(pStats->GetClassLevel(0, 0));
-        nStrRef = g_pRules->m_pClasses[pStats->GetClass(1)].m_nNameStrRef;
+        nStrRef = g_pRules->m_lstClasses[pStats->GetClass(1)].m_nNameStrRef;
         m_lblTopClass2.m_cText.m_cParams.SetText(
             g_pAppManager->GetClientExoApp()->GetGUIString(nStrRef));
         m_lblTopClass2Level.m_cText.m_cParams.SetText(pStats->GetClassLevel(1, 0));

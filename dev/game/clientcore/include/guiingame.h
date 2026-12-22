@@ -466,7 +466,7 @@ public:
     Vector GetAreaTranstionPosition();
     int SetDialogSelection(int nReply, int nReplyCount, BOOL bSelected);
     BOOL InitializePlaceableCameras(int nCameras);
-    void SetPlaceableCamera(int nCamera, int nPlaceableID,
+    void SetPlaceableCamera(int nCamera, int nCameraID,
                             const Vector& vPosition,
                             const Quaternion& qOrientation, float fPitch,
                             float fHeight, float fFieldOfView, float fMicRange);
@@ -568,7 +568,7 @@ public:
     int m_nGlobalDialogState;
     unsigned char m_aUnknownB8[0xC0 - 0xB8];
     BOOL m_bAnimatedCut;
-    int m_bOldHitCheck;
+    BOOL m_bOldHitCheck;
     int m_nDialogReply;
     int m_nDialogReplyCount;
     BOOL m_bDialogReplySelected;

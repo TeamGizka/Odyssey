@@ -271,7 +271,7 @@ void CSWGuiPowersFeatsSkillsDebugMenu::CreateSkillsSubMenu()
     for (; i < nSkills; i++)
     {
         CExoString sText("Add ");
-        sText = sText + g_pRules->m_pSkills[(unsigned short)i].GetNameText();
+        sText = sText + g_pRules->m_lstSkills[(unsigned short)i].GetNameText();
         CSWGuiControl** ppOption = &aControls.element[i];
         *ppOption = CreateOption(sText, (PFNGUIEVENT)OnSkillPicked, pProto);
     }

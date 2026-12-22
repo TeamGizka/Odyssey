@@ -38,28 +38,28 @@ void CSWCCMessageData::SetObjectID(int nIndex, unsigned long oidValue)
 // PC 0x0053EEF0 GOG 0x0052B6E0 Xbox 0x00090730
 CSWMessage::CSWMessage()
 {
-    m_pWriteBuffer = new unsigned char[DEFAULT_WRITE_BUFFER_SIZE];
+    m_pnWriteBuffer = new unsigned char[DEFAULT_WRITE_BUFFER_SIZE];
     m_nWriteIndex = 0;
     m_bInWriteMessage = FALSE;
-    m_pReadBuffer = NULL;
+    m_pnReadBuffer = NULL;
     m_nReadBufferSize = 0;
     m_nReadIndex = 0;
-    m_pWriteFragmentsBuffer = NULL;
+    m_pnWriteFragmentsBuffer = NULL;
     m_nWriteBufferSize = DEFAULT_WRITE_BUFFER_SIZE;
 }
 // PC 0x0053EF30 GOG 0x0052B720 Xbox 0x00090770
 CSWMessage::~CSWMessage()
 {
-    if (m_pWriteBuffer != NULL)
+    if (m_pnWriteBuffer != NULL)
     {
-        delete[] m_pWriteBuffer;
-        m_pWriteBuffer = NULL;
+        delete[] m_pnWriteBuffer;
+        m_pnWriteBuffer = NULL;
     }
 
-    if (m_pWriteFragmentsBuffer != NULL)
+    if (m_pnWriteFragmentsBuffer != NULL)
     {
-        delete[] m_pWriteFragmentsBuffer;
-        m_pWriteFragmentsBuffer = NULL;
+        delete[] m_pnWriteFragmentsBuffer;
+        m_pnWriteFragmentsBuffer = NULL;
     }
 }
 // PC 0x0053EF70 GOG 0x0052B760 Xbox 0x000907B0
@@ -84,7 +84,7 @@ CResRef CSWMessage::ReadCResRef(int nLength)
         return CResRef("");
     }
 
-    memcpy(szResRef, m_pReadBuffer + m_nReadIndex, nCount);
+    memcpy(szResRef, m_pnReadBuffer + m_nReadIndex, nCount);
     m_nReadIndex += nCount;
     return CResRef(szResRef);
 }
@@ -99,7 +99,7 @@ void* CSWMessage::ReadVOIDPtr(int nBytes)
     }
     else
     {
-        pValue = m_pReadBuffer + m_nReadIndex;
+        pValue = m_pnReadBuffer + m_nReadIndex;
     }
 
     m_nReadIndex += nBytes;
@@ -274,15 +274,15 @@ void CSWMessage::ExtendWriteBuffer(unsigned long nExtraBytes)
     unsigned char* pNewBuffer = new unsigned char[nNewSize];
 
     EXOXBOXASSERT(pNewBuffer);
-    memcpy(pNewBuffer, m_pWriteBuffer, m_nWriteIndex);
+    memcpy(pNewBuffer, m_pnWriteBuffer, m_nWriteIndex);
 
-    if (m_pWriteBuffer != NULL)
+    if (m_pnWriteBuffer != NULL)
     {
-        delete[] m_pWriteBuffer;
+        delete[] m_pnWriteBuffer;
     }
 
     m_nWriteBufferSize = nNewSize;
-    m_pWriteBuffer = pNewBuffer;
+    m_pnWriteBuffer = pNewBuffer;
 }
 // PC 0x0053F0C0 GOG 0x0052B970 Xbox 0x000909D0
 void CSWMessage::WriteCResRef(CResRef cResRef, int nLength)
@@ -292,7 +292,7 @@ void CSWMessage::WriteCResRef(CResRef cResRef, int nLength)
         ExtendWriteBuffer(nLength);
     }
 
-    memcpy(m_pWriteBuffer + m_nWriteIndex, cResRef.GetResRef(), nLength);
+    memcpy(m_pnWriteBuffer + m_nWriteIndex, cResRef.GetResRef(), nLength);
     m_nWriteIndex += nLength;
     m_nTotalBytesWritten += nLength;
 }
@@ -304,7 +304,7 @@ void CSWMessage::WriteVOIDPtr(void* pValue, int nBytes)
         ExtendWriteBuffer(nBytes);
     }
 
-    memcpy(m_pWriteBuffer + m_nWriteIndex, pValue, nBytes);
+    memcpy(m_pnWriteBuffer + m_nWriteIndex, pValue, nBytes);
     m_nWriteIndex += nBytes;
     m_nTotalBytesWritten += nBytes;
 }
@@ -319,7 +319,7 @@ BOOL CSWMessage::GetWriteMessage(unsigned char** ppBuffer, unsigned long* pnSize
     if (m_nWriteIndex == 0)
         bRet = FALSE;
     if (bRet)
-        *ppBuffer = m_pWriteBuffer;
+        *ppBuffer = m_pnWriteBuffer;
     else
         *ppBuffer = NULL;
     return bRet;
@@ -414,7 +414,7 @@ int CSWCCMessageData::SaveData(CResGFF* pRes, CResStruct* pStruct)
 void CSWMessage::SetReadMessage(unsigned char* pBuffer, unsigned long nSize,
                                 unsigned long nRecipient, int nMsgType)
 {
-    m_pReadBuffer = pBuffer;
+    m_pnReadBuffer = pBuffer;
     m_nReadBufferSize = nSize;
     m_nReadIndex = 0;
     m_dwPlayerID = nRecipient;
@@ -448,7 +448,7 @@ BOOL CSWMessage::ReadBOOL()
         return FALSE;
     }
 
-    bValue = m_pReadBuffer[m_nReadIndex];
+    bValue = m_pnReadBuffer[m_nReadIndex];
     m_nReadIndex += 4;
     return bValue;
 }
@@ -466,7 +466,7 @@ char CSWMessage::ReadCHAR(int nBits)
         return 0;
     }
 
-    char cValue = *(char*)(m_pReadBuffer + m_nReadIndex);
+    char cValue = *(char*)(m_pnReadBuffer + m_nReadIndex);
     m_nReadIndex += 1;
     return cValue;
 }
@@ -484,7 +484,7 @@ short CSWMessage::ReadSHORT(int nBits)
         return 0;
     }
 
-    short nValue = *(short*)(m_pReadBuffer + m_nReadIndex);
+    short nValue = *(short*)(m_pnReadBuffer + m_nReadIndex);
     m_nReadIndex += 2;
     return nValue;
 }
@@ -501,7 +501,7 @@ int CSWMessage::ReadINT(int nBits)
         m_nReadIndex += 4;
         return 0;
     }
-    int nValue = *(int*)(m_pReadBuffer + m_nReadIndex);
+    int nValue = *(int*)(m_pnReadBuffer + m_nReadIndex);
     m_nReadIndex += 4;
     return nValue;
 }
@@ -519,7 +519,7 @@ __int64 CSWMessage::ReadINT64(int nBits)
         m_nReadIndex += 8;
         return 0;
     }
-    __int64 nValue = *(__int64*)(m_pReadBuffer + m_nReadIndex);
+    __int64 nValue = *(__int64*)(m_pnReadBuffer + m_nReadIndex);
     m_nReadIndex += 8;
     return nValue;
 }
@@ -539,7 +539,7 @@ unsigned char CSWMessage::ReadBYTE(int nBits)
     }
     else
     {
-        cValue = m_pReadBuffer[m_nReadIndex];
+        cValue = m_pnReadBuffer[m_nReadIndex];
     }
 
     m_nReadIndex += 1;
@@ -560,7 +560,7 @@ unsigned short CSWMessage::ReadWORD(int nBits)
         return 0;
     }
 
-    unsigned short nValue = *(unsigned short*)(m_pReadBuffer + m_nReadIndex);
+    unsigned short nValue = *(unsigned short*)(m_pnReadBuffer + m_nReadIndex);
 
     m_nReadIndex += 2;
 
@@ -583,7 +583,7 @@ unsigned __int64 CSWMessage::ReadDWORD64(int nBits)
     }
     else
     {
-        nValue = *(unsigned __int64*)(m_pReadBuffer + m_nReadIndex);
+        nValue = *(unsigned __int64*)(m_pnReadBuffer + m_nReadIndex);
     }
 
     m_nReadIndex += 8;
@@ -606,7 +606,7 @@ unsigned long CSWMessage::ReadDWORD(int nBits)
     }
     else
     {
-        nValue = *(unsigned long*)(m_pReadBuffer + m_nReadIndex);
+        nValue = *(unsigned long*)(m_pnReadBuffer + m_nReadIndex);
     }
 
     m_nReadIndex += 4;
@@ -629,7 +629,7 @@ float CSWMessage::ReadFLOAT(float fDefault, int nBits)
     }
     else
     {
-        fValue = *(float*)(m_pReadBuffer + m_nReadIndex);
+        fValue = *(float*)(m_pnReadBuffer + m_nReadIndex);
     }
 
     m_nReadIndex += 4;
@@ -653,7 +653,7 @@ float CSWMessage::ReadFLOAT(float fLowerRange, float fUpperRange, int nBits)
     }
     else
     {
-        fValue = *(float*)(m_pReadBuffer + m_nReadIndex);
+        fValue = *(float*)(m_pnReadBuffer + m_nReadIndex);
     }
 
     m_nReadIndex += 4;
@@ -677,7 +677,7 @@ double CSWMessage::ReadDOUBLE(double fDefault, int nBits)
     }
     else
     {
-        fValue = *(double*)(m_pReadBuffer + m_nReadIndex);
+        fValue = *(double*)(m_pnReadBuffer + m_nReadIndex);
     }
 
     m_nReadIndex += 8;
@@ -701,7 +701,7 @@ double CSWMessage::ReadDOUBLE(double fLowerRange, double fUpperRange, int nBits)
     }
     else
     {
-        fValue = *(double*)(m_pReadBuffer + m_nReadIndex);
+        fValue = *(double*)(m_pnReadBuffer + m_nReadIndex);
     }
 
     m_nReadIndex += 8;
@@ -719,7 +719,7 @@ CExoString CSWMessage::ReadCExoString(int nBits)
         return CExoString("");
     }
 
-    CExoString sValue((char*)(m_pReadBuffer + m_nReadIndex), nLength);
+    CExoString sValue((char*)(m_pnReadBuffer + m_nReadIndex), nLength);
 
     m_nReadIndex += nLength;
     return sValue;
@@ -759,7 +759,7 @@ void CSWMessage::WriteCHAR(char cValue, int nBits)
         ExtendWriteBuffer(1);
     }
 
-    m_pWriteBuffer[m_nWriteIndex] = cValue;
+    m_pnWriteBuffer[m_nWriteIndex] = cValue;
     m_nWriteIndex += 1;
     m_nTotalBytesWritten += 1;
 }
@@ -777,7 +777,7 @@ void CSWMessage::WriteBYTE(unsigned char cValue, int nBits)
         ExtendWriteBuffer(1);
     }
 
-    m_pWriteBuffer[m_nWriteIndex] = cValue;
+    m_pnWriteBuffer[m_nWriteIndex] = cValue;
     m_nWriteIndex += 1;
     m_nTotalBytesWritten += 1;
 }
@@ -795,7 +795,7 @@ void CSWMessage::WriteSHORT(short nValue, int nBits)
         ExtendWriteBuffer(2);
     }
 
-    *(short*)(m_pWriteBuffer + m_nWriteIndex) = nValue;
+    *(short*)(m_pnWriteBuffer + m_nWriteIndex) = nValue;
     m_nWriteIndex += 2;
     m_nTotalBytesWritten += 2;
 }
@@ -813,7 +813,7 @@ void CSWMessage::WriteWORD(unsigned short nValue, int nBits)
         ExtendWriteBuffer(2);
     }
 
-    *(unsigned short*)(m_pWriteBuffer + m_nWriteIndex) = nValue;
+    *(unsigned short*)(m_pnWriteBuffer + m_nWriteIndex) = nValue;
     m_nWriteIndex += 2;
     m_nTotalBytesWritten += 2;
 }
@@ -832,7 +832,7 @@ void CSWMessage::WriteDWORD64(unsigned __int64 nValue, int nBits)
         ExtendWriteBuffer(8);
     }
 
-    *(unsigned __int64*)(m_pWriteBuffer + m_nWriteIndex) = nValue;
+    *(unsigned __int64*)(m_pnWriteBuffer + m_nWriteIndex) = nValue;
     m_nWriteIndex += 8;
     m_nTotalBytesWritten += 8;
 }
@@ -850,7 +850,7 @@ void CSWMessage::WriteDWORD(unsigned long nValue, int nBits)
         ExtendWriteBuffer(4);
     }
 
-    *(unsigned long*)(m_pWriteBuffer + m_nWriteIndex) = nValue;
+    *(unsigned long*)(m_pnWriteBuffer + m_nWriteIndex) = nValue;
     m_nWriteIndex += 4;
     m_nTotalBytesWritten += 4;
 }
@@ -868,7 +868,7 @@ void CSWMessage::WriteINT(int nValue, int nBits)
         ExtendWriteBuffer(4);
     }
 
-    *(int*)(m_pWriteBuffer + m_nWriteIndex) = nValue;
+    *(int*)(m_pnWriteBuffer + m_nWriteIndex) = nValue;
     m_nWriteIndex += 4;
     m_nTotalBytesWritten += 4;
 }
@@ -887,7 +887,7 @@ void CSWMessage::WriteINT64(__int64 nValue, int nBits)
         ExtendWriteBuffer(8);
     }
 
-    *(__int64*)(m_pWriteBuffer + m_nWriteIndex) = nValue;
+    *(__int64*)(m_pnWriteBuffer + m_nWriteIndex) = nValue;
     m_nWriteIndex += 8;
     m_nTotalBytesWritten += 8;
 }
@@ -905,7 +905,7 @@ void CSWMessage::WriteBOOL(BOOL bValue)
         ExtendWriteBuffer(4);
     }
 
-    *(int*)(m_pWriteBuffer + m_nWriteIndex) = bValue;
+    *(int*)(m_pnWriteBuffer + m_nWriteIndex) = bValue;
     m_nWriteIndex += 4;
     m_nTotalBytesWritten += 4;
 }
@@ -923,7 +923,7 @@ void CSWMessage::WriteFLOAT(float fValue, float fDefault, int nBits)
         ExtendWriteBuffer(4);
     }
 
-    *(float*)(m_pWriteBuffer + m_nWriteIndex) = fValue;
+    *(float*)(m_pnWriteBuffer + m_nWriteIndex) = fValue;
     m_nWriteIndex += 4;
     m_nTotalBytesWritten += 4;
 }
@@ -943,7 +943,7 @@ void CSWMessage::WriteFLOAT(float fValue, float fLowerRange,
         ExtendWriteBuffer(4);
     }
 
-    *(float*)(m_pWriteBuffer + m_nWriteIndex) = fValue;
+    *(float*)(m_pnWriteBuffer + m_nWriteIndex) = fValue;
     m_nWriteIndex += 4;
     m_nTotalBytesWritten += 4;
 }
@@ -962,7 +962,7 @@ void CSWMessage::WriteDOUBLE(double fValue, double fDefault, int nBits)
         ExtendWriteBuffer(8);
     }
 
-    *(double*)(m_pWriteBuffer + m_nWriteIndex) = fValue;
+    *(double*)(m_pnWriteBuffer + m_nWriteIndex) = fValue;
     m_nWriteIndex += 8;
     m_nTotalBytesWritten += 8;
 }
@@ -982,7 +982,7 @@ void CSWMessage::WriteDOUBLE(double fValue, double fLowerRange,
         ExtendWriteBuffer(8);
     }
 
-    *(double*)(m_pWriteBuffer + m_nWriteIndex) = fValue;
+    *(double*)(m_pnWriteBuffer + m_nWriteIndex) = fValue;
     m_nWriteIndex += 8;
     m_nTotalBytesWritten += 8;
 }
@@ -998,7 +998,7 @@ void CSWMessage::WriteCExoString(const CExoString& sValue, int nBits)
         ExtendWriteBuffer(nLength);
     }
 
-    memcpy(m_pWriteBuffer + m_nWriteIndex, sValue.CStr(), nLength);
+    memcpy(m_pnWriteBuffer + m_nWriteIndex, sValue.CStr(), nLength);
     m_nWriteIndex += nLength;
     m_nTotalBytesWritten += nLength;
 }
@@ -1006,7 +1006,7 @@ void CSWMessage::WriteCExoString(const CExoString& sValue, int nBits)
 // Dead code: not in the PC executable
 unsigned char CSWMessage::ReadBit(unsigned char nBit)
 {
-    unsigned char* pFragments = (unsigned char*)m_pReadFragmentsBuffer;
+    unsigned char* pFragments = (unsigned char*)m_pnReadFragmentsBuffer;
 
     return (pFragments[m_nReadFragmentsIndex] & (1 << (7 - nBit))) >> (7 - nBit);
 }
@@ -1014,7 +1014,7 @@ unsigned char CSWMessage::ReadBit(unsigned char nBit)
 // Dead code: not in the PC executable
 unsigned __int64 CSWMessage::ReadBits(int nBits)
 {
-    unsigned char* pFragments = (unsigned char*)m_pReadFragmentsBuffer;
+    unsigned char* pFragments = (unsigned char*)m_pnReadFragmentsBuffer;
     unsigned __int64 nValue = 0;
     unsigned char cBit;
     int i;
@@ -1041,7 +1041,7 @@ unsigned __int64 CSWMessage::ReadBits(int nBits)
 // Dead code: not in the PC executable
 void CSWMessage::WriteBit(unsigned char bValue)
 {
-    unsigned char* pFragment = m_pWriteFragmentsBuffer + m_nWriteFragmentsIndex;
+    unsigned char* pFragment = m_pnWriteFragmentsBuffer + m_nWriteFragmentsIndex;
     unsigned char nBitPos = *(unsigned char*)&m_nWriteFragmentsBitPos;
 
     *pFragment &= ~(1 << (7 - nBitPos));
@@ -1058,7 +1058,7 @@ void CSWMessage::WriteBits(unsigned __int64 nValue, int nBits)
     {
         nBits--;
 
-        pFragment = m_pWriteFragmentsBuffer + m_nWriteFragmentsIndex;
+        pFragment = m_pnWriteFragmentsBuffer + m_nWriteFragmentsIndex;
         *pFragment &= ~(1 << (7 - nBitPos));
         *pFragment |= ((unsigned char)(nValue >> nBits) & 1) << (7 - nBitPos);
 
@@ -1086,7 +1086,7 @@ unsigned __int64 CSWMessage::ReadUnsigned(int nBits)
             return 0;
         }
 
-        nValue = *(unsigned __int64*)(m_pReadBuffer + m_nReadIndex);
+        nValue = *(unsigned __int64*)(m_pnReadBuffer + m_nReadIndex);
         m_nReadIndex += 8;
         return nValue;
     }
@@ -1100,7 +1100,7 @@ unsigned __int64 CSWMessage::ReadUnsigned(int nBits)
         }
 
         nValue = (nValue << 32) |
-                 *(unsigned long*)(m_pReadBuffer + m_nReadIndex);
+                 *(unsigned long*)(m_pnReadBuffer + m_nReadIndex);
         m_nReadIndex += 4;
         nBits -= 32;
     }
@@ -1114,7 +1114,7 @@ unsigned __int64 CSWMessage::ReadUnsigned(int nBits)
         }
 
         nValue = (nValue << 16) |
-                 *(unsigned short*)(m_pReadBuffer + m_nReadIndex);
+                 *(unsigned short*)(m_pnReadBuffer + m_nReadIndex);
         m_nReadIndex += 2;
         nBits -= 16;
     }
@@ -1127,7 +1127,7 @@ unsigned __int64 CSWMessage::ReadUnsigned(int nBits)
             return 0;
         }
 
-        nValue = (nValue << 8) | m_pReadBuffer[m_nReadIndex];
+        nValue = (nValue << 8) | m_pnReadBuffer[m_nReadIndex];
         m_nReadIndex += 1;
         nBits -= 8;
     }
@@ -1193,7 +1193,7 @@ void CSWMessage::WriteUnsigned(unsigned __int64 nValue, int nBits)
             ExtendWriteBuffer(8);
         }
 
-        *(unsigned __int64*)(m_pWriteBuffer + m_nWriteIndex) = nValue;
+        *(unsigned __int64*)(m_pnWriteBuffer + m_nWriteIndex) = nValue;
         m_nWriteIndex += 8;
         m_nTotalBytesWritten += 8;
         return;

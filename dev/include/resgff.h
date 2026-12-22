@@ -52,19 +52,19 @@ class CResGFFHeader
 {
 public:
     unsigned long m_nFileType;
-    unsigned long m_nVersion;
+    unsigned long m_nFileVersion;
     unsigned long m_nStructOffset;
     unsigned long m_nStructCount;
     unsigned long m_nFieldOffset;
     unsigned long m_nFieldCount;
     unsigned long m_nLabelOffset;
     unsigned long m_nLabelCount;
-    unsigned long m_nFieldDataOffset;
-    unsigned long m_nFieldDataCount;
-    unsigned long m_nFieldIndicesOffset;
-    unsigned long m_nFieldIndicesCount;
-    unsigned long m_nListIndicesOffset;
-    unsigned long m_nListIndicesCount;
+    unsigned long m_nDataFieldOffset;
+    unsigned long m_nDataFieldCount;
+    unsigned long m_nDataLayoutFieldOffset;
+    unsigned long m_nDataLayoutFieldCount;
+    unsigned long m_nDataLayoutListOffset;
+    unsigned long m_nDataLayoutListCount;
 };
 
 class CResGFFStruct
@@ -244,9 +244,9 @@ public:
     unsigned long m_nStructAllocInc;
     unsigned long m_nFieldAllocInc;
     unsigned long m_nLabelAllocInc;
-    unsigned long m_nFieldDataAllocInc;
-    unsigned long m_nFieldIndicesAllocInc;
-    unsigned long m_nListIndicesAllocInc;
+    unsigned long m_nDataFieldAllocInc;
+    unsigned long m_nDataLayoutFieldAllocInc;
+    unsigned long m_nDataLayoutListAllocInc;
     CResGFFHeader* m_pHeader;
     CResGFFStruct* m_pStruct;
     unsigned long m_nStructAllocated;

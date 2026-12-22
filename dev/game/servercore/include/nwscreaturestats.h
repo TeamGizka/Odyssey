@@ -213,7 +213,7 @@ public:
         {
             return 0xFF;
         }
-        return m_aClassInfo[nClass].m_nClass;
+        return m_ClassInfo[nClass].m_nClass;
     }
     unsigned char GetClassLeveledUpIn()
     {
@@ -225,7 +225,7 @@ public:
     void SetClassLevel(unsigned char nClass, unsigned char nLevel)
     {
         if (nClass < m_nNumMultiClasses)
-            m_aClassInfo[nClass].m_nLevel = nLevel;
+            m_ClassInfo[nClass].m_nLevel = nLevel;
     }
     int ResolveSpecialAttackAttackBonus(CSWSCreature* pTarget);
     unsigned char GetIsClass(unsigned char nClass);
@@ -524,7 +524,7 @@ public:
     float GetChallengeRating() const { return m_fChallengeRating; }
     unsigned char m_nStartingPackage;
     unsigned char m_nNumMultiClasses;
-    CSWSCreatureStats_ClassInfo m_aClassInfo[MAX_CLASSES];
+    CSWSCreatureStats_ClassInfo m_ClassInfo[MAX_CLASSES];
     unsigned short m_nRace;
     CExoString m_sSubrace;
     unsigned char m_nSubraceIndex;
@@ -543,11 +543,11 @@ public:
     unsigned char m_nACNaturalBase;
     unsigned char m_nACArmorBase;
     unsigned char m_nACShieldBase;
-    char m_nACArmorBonus;
+    char m_nACArmorMod;
     char m_nACArmorNeg;
-    char m_nACDeflectionBonus;
+    char m_nACDeflectionMod;
     char m_nACDeflectionNeg;
-    char m_nACShieldBonus;
+    char m_nACShieldMod;
     char m_nACShieldNeg;
     char m_nACNaturalMod;
     char m_nACNaturalNeg;
@@ -578,38 +578,38 @@ public:
     short m_nTemporaryForcePoints;
     CExoArrayList<CSWSStats_SpellLikeAbility>* m_pSpellLikeAbilityList;
 
-    unsigned short m_nTemporaryHitPointsEffectIndex;
+    unsigned short m_nTempHitpointsPtr;
     unsigned short m_nACVersusPtr;
     unsigned short m_nAttackBonusPtr;
     unsigned short m_nDamageReductionPtr;
-    unsigned short m_nDamageResistanceEffectIndex;
+    unsigned short m_nDamageResistancePtr;
     unsigned short m_nDamageBonusPtr;
     unsigned short m_nAIStatePtr;
     unsigned short m_nAIState;
 
     unsigned short m_nEffectIconPtr;
-    unsigned short m_nSanctuaryEffectIndex;
+    unsigned short m_nSanctuaryPtr;
     unsigned short m_nInvisibilityPtr;
-    unsigned short m_nForceResistanceEffectIndex;
+    unsigned short m_nForceResistancePtr;
     unsigned short m_nAbilityPtr;
     unsigned short m_nSeeInvisiblePtr;
     unsigned short m_nUltraVisionPtr;
 
-    unsigned short m_nMissChanceEffectIndex;
-    unsigned short m_nConcealmentEffectIndex;
+    unsigned short m_nMissChancePtr;
+    unsigned short m_nConcealmentPtr;
     unsigned short m_nBlindnessPtr;
-    unsigned short m_nSpecialWalkEffectIndex;
+    unsigned short m_nWalkAnimationPtr;
 
-    unsigned short m_nSpellLevelAbsorptionEffectIndex;
+    unsigned short m_nSpellLevelAbsorptionPtr;
     unsigned short m_nSpellImmunityPtr;
 
     unsigned short m_nDamageShieldPtr;
     unsigned short m_nSkillBonusPtr;
 
     unsigned short m_nSavingThrowBonusPtr;
-    unsigned short m_nHasteEffectIndex;
+    unsigned short m_nHastePtr;
 
-    unsigned short m_nImmunityEffectIndex;
+    unsigned short m_nEffectImmunityPtr;
 
     unsigned short m_nLimitMovementSpeedPtr;
     unsigned short m_nMovementSpeedDecreasePtr;

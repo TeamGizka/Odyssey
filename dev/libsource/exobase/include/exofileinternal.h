@@ -111,8 +111,8 @@ public:
     HANDLE m_hThread;
     unsigned long m_nThreadId;
     CExoCriticalSection m_csAsyncRead;
-    unsigned long m_bComplete;
-    unsigned long m_bStop;
+    BOOL m_bComplete;
+    BOOL m_bStop;
     FILE* m_pFile;
     unsigned long m_nSize;
     unsigned long m_nCount;

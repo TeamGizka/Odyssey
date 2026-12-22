@@ -911,7 +911,7 @@ BOOL CServerAIBodyBagInfo::LoadBodyBag(CResGFF* pRes, CResStruct* pStruct)
 }
 template <> inline CExoLinkedList<CServerAIEventNode>::~CExoLinkedList()
 {
-    delete m_pInternal;
+    delete m_pcExoLinkedListInternal;
 }
 // PC 0x004DDFD0 GOG 0x004DE0F0
 CServerAIList::CServerAIList()

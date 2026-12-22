@@ -61,8 +61,8 @@ public:
     virtual void EventHandler(unsigned long, unsigned long, void*, unsigned long,
                               unsigned long);
 
-    int GetGeometryPointCount() { return m_nVertices; }
-    Vector* GetGeometry() { return m_pvVertices; }
+    int GetNumVertices() { return m_nVertices; }
+    Vector* GetVertices() { return m_pvVertices; }
 
     int GetFactionId() { return m_nFaction; }
     void SetFactionId(int nFaction) { m_nFaction = nFaction; }
@@ -140,8 +140,8 @@ public:
     float m_fBoundingMaxY;
 
     unsigned char m_nCursor;
-    unsigned long m_nLastHeartbeatTime;
-    unsigned long m_nLastHeartbeatDay;
+    unsigned long m_nLastHeartbeatScriptTimeOfDay;
+    unsigned long m_nLastHeartbeatScriptCalendarDay;
     unsigned short m_nLoadScreenId;
 
     unsigned short m_nObjectIterator;

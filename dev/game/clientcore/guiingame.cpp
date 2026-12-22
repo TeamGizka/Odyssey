@@ -3188,7 +3188,7 @@ BOOL CGuiInGame::InitializePlaceableCameras(int nCameras)
     return TRUE;
 }
 // PC 0x00680670 GOG 0x00680450 Xbox 0x00054860
-void CGuiInGame::SetPlaceableCamera(int nCamera, int nPlaceableID,
+void CGuiInGame::SetPlaceableCamera(int nCamera, int nCameraID,
                                     const Vector& vPosition,
                                     const Quaternion& qOrientation,
                                     float fPitch, float fHeight,
@@ -3196,7 +3196,7 @@ void CGuiInGame::SetPlaceableCamera(int nCamera, int nPlaceableID,
 {
     if (nCamera < m_nPlaceableCameras)
     {
-        m_aPlaceableCameras[nCamera].m_nCameraID = nPlaceableID;
+        m_aPlaceableCameras[nCamera].m_nCameraID = nCameraID;
         m_aPlaceableCameras[nCamera].m_vPosition = vPosition;
         m_aPlaceableCameras[nCamera].m_qOrientation = qOrientation;
         m_aPlaceableCameras[nCamera].m_fPitch = fPitch;
@@ -4663,7 +4663,7 @@ BOOL CGuiInGame::GetGlobalFadeActive()
 // PC 0x00682E00 GOG 0x00682BE0 Xbox 0x001495D0
 template <> inline CExoLinkedList<CExoString>::CExoLinkedList()
 {
-    m_pInternal = new CExoLinkedListInternal;
+    m_pcExoLinkedListInternal = new CExoLinkedListInternal;
 }
 // Dead code: not in the PC executable
 int CGuiInGame::GetPartyAccessPanelUp(BOOL bAny)
@@ -5813,38 +5813,38 @@ void CGuiInGame::SetLockObjectOrientationInDialog(unsigned long oidObject, BOOL 
 
         else
         {
-            CExoLinkedListNode* pPosition = m_lDialogNoOrientList.m_pInternal->m_pHead;
-            void* pObjectID = m_lDialogNoOrientList.m_pInternal->m_pHead;
+            CExoLinkedListNode* pPosition = m_lDialogNoOrientList.m_pcExoLinkedListInternal->m_pHead;
+            void* pObjectID = m_lDialogNoOrientList.m_pcExoLinkedListInternal->m_pHead;
             if (pObjectID != 0)
                 pObjectID = ((CExoLinkedListNode*)pObjectID)->m_pData;
             while (pPosition != 0)
             {
                 if (*(unsigned long*)pObjectID == oidObject)
                     return;
-                pObjectID = m_lDialogNoOrientList.m_pInternal->GetNext(pPosition);
+                pObjectID = m_lDialogNoOrientList.m_pcExoLinkedListInternal->GetNext(pPosition);
             }
             unsigned long* pLockedObjectID = new unsigned long;
             if (pLockedObjectID != 0)
             {
                 *pLockedObjectID = oidObject;
-                m_lDialogNoOrientList.m_pInternal->AddHead(pLockedObjectID);
+                m_lDialogNoOrientList.m_pcExoLinkedListInternal->AddHead(pLockedObjectID);
             }
         }
     }
     else
     {
-        CExoLinkedListNode* pPosition = m_lDialogNoOrientList.m_pInternal->m_pHead;
-        void* pObjectID = m_lDialogNoOrientList.m_pInternal->m_pHead;
+        CExoLinkedListNode* pPosition = m_lDialogNoOrientList.m_pcExoLinkedListInternal->m_pHead;
+        void* pObjectID = m_lDialogNoOrientList.m_pcExoLinkedListInternal->m_pHead;
         if (pObjectID != 0)
             pObjectID = ((CExoLinkedListNode*)pObjectID)->m_pData;
         while (pPosition != 0)
         {
             if (*(unsigned long*)pObjectID == oidObject)
             {
-                m_lDialogNoOrientList.m_pInternal->Remove(pPosition);
+                m_lDialogNoOrientList.m_pcExoLinkedListInternal->Remove(pPosition);
                 return;
             }
-            pObjectID = m_lDialogNoOrientList.m_pInternal->GetNext(pPosition);
+            pObjectID = m_lDialogNoOrientList.m_pcExoLinkedListInternal->GetNext(pPosition);
         }
     }
 }
@@ -5853,8 +5853,8 @@ BOOL CGuiInGame::GetCanOrientInDialog(unsigned long oidObject)
 {
     if (oidObject != OBJECT_INVALID)
     {
-        CExoLinkedListNode* pPosition = m_lDialogNoOrientList.m_pInternal->m_pHead;
-        void* pObjectID = m_lDialogNoOrientList.m_pInternal->m_pHead;
+        CExoLinkedListNode* pPosition = m_lDialogNoOrientList.m_pcExoLinkedListInternal->m_pHead;
+        void* pObjectID = m_lDialogNoOrientList.m_pcExoLinkedListInternal->m_pHead;
         if (pObjectID != 0)
         {
             pObjectID = ((CExoLinkedListNode*)pObjectID)->m_pData;
@@ -5865,7 +5865,7 @@ BOOL CGuiInGame::GetCanOrientInDialog(unsigned long oidObject)
             {
                 return FALSE;
             }
-            pObjectID = m_lDialogNoOrientList.m_pInternal->GetNext(pPosition);
+            pObjectID = m_lDialogNoOrientList.m_pcExoLinkedListInternal->GetNext(pPosition);
         }
         return TRUE;
     }
@@ -5881,8 +5881,8 @@ void CGuiInGame::SetLockHeadFollowInDialog(unsigned long oidObject, BOOL bLock)
         if (pObject == 0 || pObject->AsSWCObject() == 0)
             return;
 
-        CExoLinkedListNode* pPosition = m_lDialogNoHeadFollowList.m_pInternal->m_pHead;
-        void* pObjectID = m_lDialogNoHeadFollowList.m_pInternal->m_pHead;
+        CExoLinkedListNode* pPosition = m_lDialogNoHeadFollowList.m_pcExoLinkedListInternal->m_pHead;
+        void* pObjectID = m_lDialogNoHeadFollowList.m_pcExoLinkedListInternal->m_pHead;
         if (pObjectID != 0)
         {
             pObjectID = ((CExoLinkedListNode*)pObjectID)->m_pData;
@@ -5891,13 +5891,13 @@ void CGuiInGame::SetLockHeadFollowInDialog(unsigned long oidObject, BOOL bLock)
         {
             if (*(unsigned long*)pObjectID == oidObject)
                 return;
-            pObjectID = m_lDialogNoHeadFollowList.m_pInternal->GetNext(pPosition);
+            pObjectID = m_lDialogNoHeadFollowList.m_pcExoLinkedListInternal->GetNext(pPosition);
         }
         unsigned long* pLockedObjectID = new unsigned long;
         if (pLockedObjectID != 0)
         {
             *pLockedObjectID = oidObject;
-            m_lDialogNoHeadFollowList.m_pInternal->AddHead(pLockedObjectID);
+            m_lDialogNoHeadFollowList.m_pcExoLinkedListInternal->AddHead(pLockedObjectID);
             if (pObject->AsSWCCreature() == 0)
                 return;
             pObject->AsSWCCreature()->LookAt(OBJECT_INVALID, 0.0f);
@@ -5905,8 +5905,8 @@ void CGuiInGame::SetLockHeadFollowInDialog(unsigned long oidObject, BOOL bLock)
     }
     else
     {
-        CExoLinkedListNode* pPosition = m_lDialogNoHeadFollowList.m_pInternal->m_pHead;
-        void* pObjectID = m_lDialogNoHeadFollowList.m_pInternal->m_pHead;
+        CExoLinkedListNode* pPosition = m_lDialogNoHeadFollowList.m_pcExoLinkedListInternal->m_pHead;
+        void* pObjectID = m_lDialogNoHeadFollowList.m_pcExoLinkedListInternal->m_pHead;
         if (pObjectID != 0)
         {
             pObjectID = ((CExoLinkedListNode*)pObjectID)->m_pData;
@@ -5915,10 +5915,10 @@ void CGuiInGame::SetLockHeadFollowInDialog(unsigned long oidObject, BOOL bLock)
         {
             if (*(unsigned long*)pObjectID == oidObject)
             {
-                m_lDialogNoHeadFollowList.m_pInternal->Remove(pPosition);
+                m_lDialogNoHeadFollowList.m_pcExoLinkedListInternal->Remove(pPosition);
                 return;
             }
-            pObjectID = m_lDialogNoHeadFollowList.m_pInternal->GetNext(pPosition);
+            pObjectID = m_lDialogNoHeadFollowList.m_pcExoLinkedListInternal->GetNext(pPosition);
         }
     }
 }
@@ -5927,8 +5927,8 @@ BOOL CGuiInGame::GetCanHeadFollowInDialog(unsigned long oidObject)
 {
     if (oidObject != OBJECT_INVALID)
     {
-        CExoLinkedListNode* pPosition = m_lDialogNoHeadFollowList.m_pInternal->m_pHead;
-        void* pObjectID = m_lDialogNoHeadFollowList.m_pInternal->m_pHead;
+        CExoLinkedListNode* pPosition = m_lDialogNoHeadFollowList.m_pcExoLinkedListInternal->m_pHead;
+        void* pObjectID = m_lDialogNoHeadFollowList.m_pcExoLinkedListInternal->m_pHead;
         if (pObjectID != 0)
         {
             pObjectID = ((CExoLinkedListNode*)pObjectID)->m_pData;
@@ -5939,7 +5939,7 @@ BOOL CGuiInGame::GetCanHeadFollowInDialog(unsigned long oidObject)
             {
                 return FALSE;
             }
-            pObjectID = m_lDialogNoHeadFollowList.m_pInternal->GetNext(pPosition);
+            pObjectID = m_lDialogNoHeadFollowList.m_pcExoLinkedListInternal->GetNext(pPosition);
         }
         return TRUE;
     }
@@ -5967,15 +5967,15 @@ BOOL CGuiInGame::IsOnDialogNonDependantList(const CExoString& sName)
 {
     if (!sName.CompareNoCase(""))
     {
-        CExoString* pName = (CExoString*)m_lDialogNonDependantList.m_pInternal->GetHead();
-        CExoLinkedListNode* pPosition = m_lDialogNonDependantList.m_pInternal->m_pHead;
+        CExoString* pName = (CExoString*)m_lDialogNonDependantList.m_pcExoLinkedListInternal->GetHead();
+        CExoLinkedListNode* pPosition = m_lDialogNonDependantList.m_pcExoLinkedListInternal->m_pHead;
         while (pPosition != 0)
         {
             if (sName.CompareNoCase(pName->CStr()))
             {
                 return TRUE;
             }
-            pName = (CExoString*)m_lDialogNonDependantList.m_pInternal->GetNext(pPosition);
+            pName = (CExoString*)m_lDialogNonDependantList.m_pcExoLinkedListInternal->GetNext(pPosition);
         }
     }
     return FALSE;

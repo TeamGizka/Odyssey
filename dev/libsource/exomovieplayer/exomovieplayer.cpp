@@ -4,18 +4,18 @@
 // PC 0x0077F8F0 GOG 0x0077F710 Xbox 0x0033A640
 CExoMoviePlayer::CExoMoviePlayer()
 {
-    m_pInternal = new CExoMoviePlayerInternal();
+    m_pcExoMoviePlayerInternal = new CExoMoviePlayerInternal();
 }
 
 #ifdef _XBOX
 int CExoMoviePlayer::Initialize(void* pParam)  // Xbox 0x0033A670
 {
-    return m_pInternal->Initialize(pParam);
+    return m_pcExoMoviePlayerInternal->Initialize(pParam);
 }
 
 void CExoMoviePlayer::CancelMovie()  // Xbox 0x0033A680
 {
-    m_pInternal->CancelMovie();
+    m_pcExoMoviePlayerInternal->CancelMovie();
 }
 #else
 int CExoMoviePlayer::Initialize(void* pParam)  // PC 0x006955A0 GOG 0x00695350
@@ -25,74 +25,74 @@ int CExoMoviePlayer::Initialize(void* pParam)  // PC 0x006955A0 GOG 0x00695350
 // PC 0x0077F960 GOG 0x0077F780
 int CExoMoviePlayer::CancelMovie(int nResult, BOOL bForce)
 {
-    return m_pInternal->CancelMovie(nResult, bForce);
+    return m_pcExoMoviePlayerInternal->CancelMovie(nResult, bForce);
 }
 #endif
 // PC 0x0077F970 GOG 0x0077F790 Xbox 0x0033A690
 int CExoMoviePlayer::IsMoviePlaying()
 {
-    return m_pInternal->IsMoviePlaying();
+    return m_pcExoMoviePlayerInternal->IsMoviePlaying();
 }
 
 #ifdef _XBOX
 int CExoMoviePlayer::PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies,  // Xbox 0x0033A6A0
                                      int nMode)
 {
-    return m_pInternal->PlayMoviesAsync(lstMovies, nMode);
+    return m_pcExoMoviePlayerInternal->PlayMoviesAsync(lstMovies, nMode);
 }
 
 void CExoMoviePlayer::ShowFadePanel()  // Xbox 0x0033A6B0
 {
-    m_pInternal->ShowFadePanel();
+    m_pcExoMoviePlayerInternal->ShowFadePanel();
 }
 
 void CExoMoviePlayer::HideFadePanel(BOOL bWait)  // Xbox 0x0033A6C0
 {
-    m_pInternal->HideFadePanel(bWait);
+    m_pcExoMoviePlayerInternal->HideFadePanel(bWait);
 }
 
 void CExoMoviePlayer::SetFadeMsg(unsigned long nStrRef)  // Xbox 0x0033A6D0
 {
-    m_pInternal->SetFadeMsg(nStrRef);
+    m_pcExoMoviePlayerInternal->SetFadeMsg(nStrRef);
 }
 #else
 int CExoMoviePlayer::PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies,  // PC 0x0077F980 GOG 0x0077F7A0
                                      int nMode,
                                      const CExoArrayList<int>* lstSkippable)
 {
-    return m_pInternal->PlayMoviesAsync(lstMovies, nMode, lstSkippable);
+    return m_pcExoMoviePlayerInternal->PlayMoviesAsync(lstMovies, nMode, lstSkippable);
 }
 // PC 0x0077F990 GOG 0x0077F7B0
 void CExoMoviePlayer::ShowFadePanel()
 {
-    m_pInternal->ShowFadePanel();
+    m_pcExoMoviePlayerInternal->ShowFadePanel();
 }
 // PC 0x0077F9A0 GOG 0x0077F7C0
 void CExoMoviePlayer::HideFadePanel()
 {
-    m_pInternal->HideFadePanel();
+    m_pcExoMoviePlayerInternal->HideFadePanel();
 }
 // PC 0x0077F9B0 GOG 0x0077F7D0
 int CExoMoviePlayer::GetNumberOfMoviesToPlay()
 {
-    if (m_pInternal != 0)
+    if (m_pcExoMoviePlayerInternal != 0)
     {
-        return m_pInternal->GetNumberOfMoviesToPlay();
+        return m_pcExoMoviePlayerInternal->GetNumberOfMoviesToPlay();
     }
     return 0;
 }
 // PC 0x0077F9C0 GOG 0x0077F7E0
 int CExoMoviePlayer::RestartMoviesAsync()
 {
-    return m_pInternal->RestartMoviesAsync();
+    return m_pcExoMoviePlayerInternal->RestartMoviesAsync();
 }
 #endif
 // PC 0x0077F9D0 GOG 0x0077F7F0 Xbox 0x0033A6E0
 CExoMoviePlayer::~CExoMoviePlayer()
 {
-    if (m_pInternal != 0)
+    if (m_pcExoMoviePlayerInternal != 0)
     {
-        delete m_pInternal;
-        m_pInternal = 0;
+        delete m_pcExoMoviePlayerInternal;
+        m_pcExoMoviePlayerInternal = 0;
     }
 }

@@ -40,7 +40,7 @@ public:
     CExoString m_sPlayerName;
     CExoLocString m_lsFirstName;
     CExoLocString m_lsLastName;
-    int m_bIsPrimaryPlayer;
+    BOOL m_bIsPrimaryPlayer;
 };
 
 class CSWSModuleEntryInfo
@@ -308,13 +308,13 @@ public:
     unsigned long m_nLastUpdateTimeOfDay;
 
     BOOL m_bIsSaveGame;
-    CExoArrayList<CWorldJournalEntry> m_lstWorldJournal;
+    CExoArrayList<CWorldJournalEntry> m_pWorldJournal;
     BOOL m_bModuleLoadFinished;
     CExoArrayList<unsigned long> m_aGameObjectsLimbo;
     CERFFile* m_pOutFile;
     CResStruct* m_pERFStruct;
     CResGFF* m_pResIFO;
-    CExoArrayList<unsigned long>* m_plstPlayers;
+    CExoArrayList<unsigned long>* m_apPlayers;
     CExoString m_sTag;
     BOOL m_bIsNWMFile;
     CExoString m_sNWMResName;

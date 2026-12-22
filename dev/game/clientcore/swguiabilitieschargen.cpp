@@ -713,7 +713,7 @@ void CSWGuiAbilitiesCharGen::OnRecommendButton()
     {
         unsigned char nLevel = m_pCreature->m_pStats->GetNumClasses() - 1;
         unsigned char nClass = m_pCreature->m_pStats->GetClass(nLevel);
-        pClass = &g_pRules->m_pClasses[nClass];
+        pClass = &g_pRules->m_lstClasses[nClass];
         switch (pClass->m_nPrimaryAbility)
         {
         case 0:
@@ -740,7 +740,7 @@ void CSWGuiAbilitiesCharGen::OnRecommendButton()
     {
         unsigned char nLevel = m_pCreature->m_pStats->GetNumClasses() - 1;
         unsigned char nClass = m_pCreature->m_pStats->GetClass(nLevel);
-        pClass = &g_pRules->m_pClasses[nClass];
+        pClass = &g_pRules->m_lstClasses[nClass];
         m_aScore[0] = pClass->GetStrength();
         m_aScore[1] = pClass->GetDexterity();
         m_aScore[2] = pClass->GetConstitution();

@@ -2044,7 +2044,7 @@ BOOL CSWSMessage::HandlePlayerToServerMapPinSetMapPinAt(CSWSPlayer* pPlayer)
     {
         return FALSE;
     }
-    pVariables = &pCreature->m_lScriptVars;
+    pVariables = &pCreature->m_ScriptVars;
     if (pVariables == NULL)
     {
         return FALSE;
@@ -2093,7 +2093,7 @@ BOOL CSWSMessage::HandlePlayerToServerMapPinDestroyMapPin(CSWSPlayer* pPlayer)
     {
         return FALSE;
     }
-    pVariables = &pCreature->m_lScriptVars;
+    pVariables = &pCreature->m_ScriptVars;
     if (pVariables == NULL)
     {
         return FALSE;
@@ -3189,7 +3189,7 @@ BOOL CSWSMessage::HandlePlayerToServerMapPinChangePin(CSWSPlayer* pPlayer)
     {
         return FALSE;
     }
-    pVariables = &pCreature->m_lScriptVars;
+    pVariables = &pCreature->m_ScriptVars;
     if (pVariables == NULL)
     {
         return FALSE;
@@ -3304,7 +3304,7 @@ BOOL CSWSMessage::HandlePlayerToServerLevelUpMessage(CSWSPlayer* pPlayer,
             pLevelStats->m_nAbilityIncrease = ReadBYTE(8);
         }
 
-        CSWClass* pClass = &g_pRules->m_pClasses[(unsigned char)pLevelStats->m_nClass];
+        CSWClass* pClass = &g_pRules->m_lstClasses[(unsigned char)pLevelStats->m_nClass];
         pLevelStats->m_nHitDie = pClass->m_nHitDie;
         pLevelStats->m_nForceDie = pClass->m_nForceDie;
 

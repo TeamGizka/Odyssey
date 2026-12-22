@@ -720,8 +720,8 @@ public:
 
     Gob* m_apAttachedModels[4];
     Gob* m_pMonkVisual;
-    int m_bMonkEyesLoaded;
-    int m_nMonkVisualTimer;
+    BOOL m_bMonkEyesLoaded;
+    BOOL m_bMonkEyes01Loaded;
     CExoSoundSource* m_pLoopingSound;
 
     BOOL m_bLoopingSoundPlaying;
@@ -830,9 +830,9 @@ public:
 
     CExoArrayList<CSWVisibilityNode*> m_lstVisibilityList;
     CSoundSet* m_pSoundSet;
-    unsigned long m_bDisguised;
-    unsigned long m_bCommandable;
-    unsigned long m_bExcited;
+    BOOL m_bDisguised;
+    BOOL m_bCommandable;
+    BOOL m_bExcited;
 
     unsigned long m_aoidRecentAttackers[4];
 

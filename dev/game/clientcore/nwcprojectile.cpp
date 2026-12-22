@@ -423,7 +423,7 @@ void CSWCProjectile::SetProjectileSpellId(unsigned long nSpellId)
         }
         else
         {
-            m_cFlightSound = pSpell->m_resProjectileSound;
+            m_cProjectileSound = pSpell->m_resProjectileSound;
             m_cImpactSound = pSpell->m_resProjectileSound;
             m_bFaceCamera = FALSE;
             m_nOrientationType = pSpell->m_nProjectileOrientation;
@@ -1863,9 +1863,9 @@ void CSWCProjectile::AIUpdate()
                     delete m_pSound;
                     m_pSound = NULL;
                 }
-                if (*m_cFlightSound.GetResRef())
+                if (*m_cProjectileSound.GetResRef())
                 {
-                    m_pSound = new CExoSoundSource(m_cFlightSound);
+                    m_pSound = new CExoSoundSource(m_cProjectileSound);
                     if (m_pSound != NULL)
                     {
                         m_pSound->SetPriorityGroup(CExoSound::PRIORITY_GROUP_PROJECTILE);

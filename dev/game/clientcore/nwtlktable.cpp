@@ -99,13 +99,13 @@ void CSWTlkTable::GetTokenValue(const CTlkTableToken& token, CExoString& sValue)
                     case CTlkTableToken::RACE_NAME:
                         {
                             unsigned short nRace = m_pTokenObject->AsSWCCreature()->GetStats()->m_nRace;
-                            sValue = g_pRules->m_pRaces[nRace].GetConverNameText();
+                            sValue = g_pRules->m_lstRaces[nRace].GetConverNameText();
                         }
                         break;
                     case CTlkTableToken::RACE_NAME_LOWER:
                         {
                             unsigned short nRace = m_pTokenObject->AsSWCCreature()->GetStats()->m_nRace;
-                            sValue = g_pRules->m_pRaces[nRace].GetConverNameLowerText();
+                            sValue = g_pRules->m_lstRaces[nRace].GetConverNameLowerText();
                         }
                         break;
                     case CTlkTableToken::SUBRACE_NAME:
@@ -114,13 +114,13 @@ void CSWTlkTable::GetTokenValue(const CTlkTableToken& token, CExoString& sValue)
                     case CTlkTableToken::CLASS_NAME:
                         {
                             unsigned char nClass = m_pTokenObject->AsSWCCreature()->GetStats()->GetClass(0);
-                            sValue = g_pRules->m_pClasses[nClass].GetNameText();
+                            sValue = g_pRules->m_lstClasses[nClass].GetNameText();
                         }
                         break;
                     case CTlkTableToken::CLASS_NAME_LOWER:
                         {
                             unsigned char nClass = m_pTokenObject->AsSWCCreature()->GetStats()->GetClass(0);
-                            sValue = g_pRules->m_pClasses[nClass].GetNameLowerText();
+                            sValue = g_pRules->m_lstClasses[nClass].GetNameLowerText();
                         }
                         break;
                     case CTlkTableToken::CLASS_LEVEL:

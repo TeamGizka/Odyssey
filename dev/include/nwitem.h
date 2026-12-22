@@ -230,7 +230,7 @@ public:
     void SetPartEnvMap(int value) { m_nPartEnvMap = value; }
     void SetDefaultModelResRef(const CResRef& value) { m_resDefaultModel = value; }
     void SetDefaultIconResRef(const CResRef& value) { m_resDefaultIcon = value; }
-    void SetIsContainer(int value) { m_bContainer = value; }
+    void SetContainer(int value) { m_bContainer = value; }
     void SetWeaponWield(char value) { m_nWeaponWield = value; }
     unsigned char GetWeaponWield() { return m_nWeaponWield; }
     void SetWeaponType(unsigned char value) { m_nWeaponType = value; }

@@ -508,7 +508,7 @@ public:
     CSWGuiMainInterfaceAction m_aPersonalActions[7];
     CSWGuiLabel m_cActionDescription;
     CSWGuiLabel m_cActionDescriptionBackground;
-    int m_nActionTextBottom;
+    int m_nActionDescriptionBottom;
     unsigned char m_nInterfaceOffset;
     CSWGuiControlFlags m_cActionDescriptionState;
 
@@ -589,7 +589,7 @@ public:
     unsigned char m_aSelectedMenu[NUM_TARGET_TYPES];
     unsigned char m_nSelectedAction;
     unsigned char m_nTargetType;
-    unsigned char m_nActionTextMargin;
+    unsigned char m_nActionDescriptionMargin;
     unsigned char m_nInterfaceOffset;
     CSWGuiControlFlags m_cActionDescriptionState;
     int m_nQueuedAction;
@@ -597,7 +597,7 @@ public:
     int m_nUseItemTargetMember;
     unsigned long m_oidUseItemPending;
     CSWGuiLabel m_lblHelp;
-    CSWGuiExtent m_cActionTextBackExtent;
+    CSWGuiExtent m_cActionDescriptionBackgroundExtent;
     CSWGuiMainInterfaceStatus m_aEffects[GUI_STATUS_COUNT];
     float m_fFormMessageTime;
     unsigned long m_nFormMessage;

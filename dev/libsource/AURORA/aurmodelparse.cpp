@@ -2136,9 +2136,9 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
         }
         if (stricmp("dirt_worldspace", firstword(sField)) == 0)
         {
-            int nDirtCoordSpace;
-            sscanf(sField + 15, "%d", &nDirtCoordSpace);
-            m_nDirtWorldSpace = nDirtCoordSpace;
+            int nDirtWorldSpace;
+            sscanf(sField + 15, "%d", &nDirtWorldSpace);
+            m_nDirtWorldSpace = nDirtWorldSpace;
         }
         if (stricmp("hologram_donotdraw", firstword(sField)) == 0)
             Parse(sField + 18, m_bHideInHolograms);

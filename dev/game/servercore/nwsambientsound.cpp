@@ -28,16 +28,16 @@ BOOL CSWSAmbientSound::Load(CResGFF* pRes, CResStruct* pStruct)
         pRes->ReadFieldINT(pStruct, "MusicDay", bSuccess, m_nMusicDayTrack);
     m_nMusicNightTrack =
         pRes->ReadFieldINT(pStruct, "MusicNight", bSuccess, m_nMusicNightTrack);
-    m_nBattleMusicTrack = pRes->ReadFieldINT(pStruct, "MusicBattle", bSuccess,
-                                             m_nBattleMusicTrack);
-    m_nAmbientDayTrack = pRes->ReadFieldINT(pStruct, "AmbientSndDay", bSuccess,
-                                            m_nAmbientDayTrack);
-    m_nAmbientNightTrack = pRes->ReadFieldINT(pStruct, "AmbientSndNight",
-                                              bSuccess, m_nAmbientNightTrack);
-    m_nAmbientDayVolume = pRes->ReadFieldINT(pStruct, "AmbientSndDayVol",
-                                             bSuccess, m_nAmbientDayVolume);
-    m_nAmbientNightVolume = pRes->ReadFieldINT(pStruct, "AmbientSndNitVol",
-                                               bSuccess, m_nAmbientNightVolume);
+    m_nBattleTrack = pRes->ReadFieldINT(pStruct, "MusicBattle", bSuccess,
+                                        m_nBattleTrack);
+    m_nSoundDayTrack = pRes->ReadFieldINT(pStruct, "AmbientSndDay", bSuccess,
+                                          m_nSoundDayTrack);
+    m_nSoundNightTrack = pRes->ReadFieldINT(pStruct, "AmbientSndNight",
+                                            bSuccess, m_nSoundNightTrack);
+    m_nDayVolume = pRes->ReadFieldINT(pStruct, "AmbientSndDayVol",
+                                      bSuccess, m_nDayVolume);
+    m_nNightVolume = pRes->ReadFieldINT(pStruct, "AmbientSndNitVol",
+                                        bSuccess, m_nNightVolume);
     return bSuccess;
 }
 
@@ -61,11 +61,11 @@ int CSWSAmbientSound::Save(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldINT(pStruct, m_nMusicDelay, "MusicDelay");
     pRes->WriteFieldINT(pStruct, m_nMusicDayTrack, "MusicDay");
     pRes->WriteFieldINT(pStruct, m_nMusicNightTrack, "MusicNight");
-    pRes->WriteFieldINT(pStruct, m_nBattleMusicTrack, "MusicBattle");
-    pRes->WriteFieldINT(pStruct, m_nAmbientDayTrack, "AmbientSndDay");
-    pRes->WriteFieldINT(pStruct, m_nAmbientNightTrack, "AmbientSndNight");
-    pRes->WriteFieldINT(pStruct, m_nAmbientDayVolume, "AmbientSndDayVol");
-    return pRes->WriteFieldINT(pStruct, m_nAmbientNightVolume,
+    pRes->WriteFieldINT(pStruct, m_nBattleTrack, "MusicBattle");
+    pRes->WriteFieldINT(pStruct, m_nSoundDayTrack, "AmbientSndDay");
+    pRes->WriteFieldINT(pStruct, m_nSoundNightTrack, "AmbientSndNight");
+    pRes->WriteFieldINT(pStruct, m_nDayVolume, "AmbientSndDayVol");
+    return pRes->WriteFieldINT(pStruct, m_nNightVolume,
                                "AmbientSndNitVol");
 }
 // PC 0x005743B0 GOG 0x005744E0 Xbox 0x00282770
@@ -77,11 +77,11 @@ void CSWSAmbientSound::PackIntoMessage(CSWSMessage* pMessage)
     pMessage->WriteINT(m_nMusicDelay, 32);
     pMessage->WriteINT(m_nMusicDayTrack, 32);
     pMessage->WriteINT(m_nMusicNightTrack, 32);
-    pMessage->WriteINT(m_nBattleMusicTrack, 32);
-    pMessage->WriteINT(m_nAmbientDayTrack, 32);
-    pMessage->WriteINT(m_nAmbientNightTrack, 32);
-    pMessage->WriteBYTE(m_nAmbientDayVolume, 8);
-    pMessage->WriteBYTE(m_nAmbientNightVolume, 8);
+    pMessage->WriteINT(m_nBattleTrack, 32);
+    pMessage->WriteINT(m_nSoundDayTrack, 32);
+    pMessage->WriteINT(m_nSoundNightTrack, 32);
+    pMessage->WriteBYTE(m_nDayVolume, 8);
+    pMessage->WriteBYTE(m_nNightVolume, 8);
 }
 // PC 0x00574450 GOG 0x00574580 Xbox 0x00282810
 int CSWSAmbientSound::GetPlayersInArea(CExoArrayList<unsigned long>* pPlayerList)
@@ -208,9 +208,9 @@ void CSWSAmbientSound::SetBattleMusicTrack(int nTrack)
     int nPlayerCount;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
-    if (m_nBattleMusicTrack != nTrack)
+    if (m_nBattleTrack != nTrack)
     {
-        m_nBattleMusicTrack = nTrack;
+        m_nBattleTrack = nTrack;
         nPlayerCount = GetPlayersInArea(&lstPlayers);
         for (i = 0; i < nPlayerCount; i++)
         {
@@ -241,9 +241,9 @@ void CSWSAmbientSound::SetAmbientDayTrack(int nTrack)
     int nPlayerCount;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
-    if (m_nAmbientDayTrack != nTrack)
+    if (m_nSoundDayTrack != nTrack)
     {
-        m_nAmbientDayTrack = nTrack;
+        m_nSoundDayTrack = nTrack;
         nPlayerCount = GetPlayersInArea(&lstPlayers);
         for (i = 0; i < nPlayerCount; i++)
         {
@@ -260,9 +260,9 @@ void CSWSAmbientSound::SetAmbientNightTrack(int nTrack)
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     CSWSMessage* pMessage = pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
-    if (m_nAmbientNightTrack != nTrack)
+    if (m_nSoundNightTrack != nTrack)
     {
-        m_nAmbientNightTrack = nTrack;
+        m_nSoundNightTrack = nTrack;
         nPlayerCount = GetPlayersInArea(&lstPlayers);
         for (i = 0; i < nPlayerCount; i++)
         {
@@ -278,9 +278,9 @@ void CSWSAmbientSound::SetAmbientDayVolume(int nVolume)
     int nPlayerCount;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
-    if (nVolume >= 0 && nVolume <= 100 && m_nAmbientDayVolume != nVolume)
+    if (nVolume >= 0 && nVolume <= 100 && m_nDayVolume != nVolume)
     {
-        m_nAmbientDayVolume = nVolume;
+        m_nDayVolume = nVolume;
         nPlayerCount = GetPlayersInArea(&lstPlayers);
         for (i = 0; i < nPlayerCount; i++)
         {
@@ -296,9 +296,9 @@ void CSWSAmbientSound::SetAmbientNightVolume(int nVolume)
     int nPlayerCount;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
-    if (nVolume >= 0 && nVolume <= 100 && m_nAmbientNightVolume != nVolume)
+    if (nVolume >= 0 && nVolume <= 100 && m_nNightVolume != nVolume)
     {
-        m_nAmbientNightVolume = nVolume;
+        m_nNightVolume = nVolume;
         nPlayerCount = GetPlayersInArea(&lstPlayers);
         for (i = 0; i < nPlayerCount; i++)
         {

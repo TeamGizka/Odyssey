@@ -48,7 +48,7 @@ public:
     short m_n42;
     short m_n44;
     long m_nExperience;
-    long m_bUseMonkAttackTables;
+    BOOL m_bUseMonkAttackTables;
     unsigned char m_nBaseAttackBonus;
     short m_nArmorClass;
     CCombatInformation* m_pCombatInformation;

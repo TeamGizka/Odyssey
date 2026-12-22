@@ -101,7 +101,7 @@ CSWSModule::CSWSModule(const CExoString& sModuleName, BOOL bRequest, BOOL bIsSav
     m_pOutFile = NULL;
     m_pERFStruct = NULL;
     m_pResIFO = NULL;
-    m_plstPlayers = NULL;
+    m_apPlayers = NULL;
     SetResRef("", 0);
     SetResRef("MODULE", bRequest);
     g_pAppManager->GetServerExoApp()->GetObjectArray()->AddInternalObject(
@@ -661,7 +661,7 @@ BOOL CSWSModule::SaveModuleInProgress()
     CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
     CSWSArea* pArea = pExoApp->GetAreaByGameObjectID(m_oidArea);
     sName = sGitName;
-    pArea->SaveGIT(m_pOutFile, sName, *m_plstPlayers);
+    pArea->SaveGIT(m_pOutFile, sName, *m_apPlayers);
     CSWReentrantServerStats* pStats = g_pAppManager->m_pReentrantServerStats;
     pStats->m_nProgress = 1;
     CSWReentrantServerStats* pStatsNow = g_pAppManager->m_pReentrantServerStats;
@@ -1178,7 +1178,7 @@ void CSWSModule::SaveModuleStart(CExoString& sPath, CExoString& sName)
 
     m_pOutFile = new CERFFile;
     EXOXBOXASSERT(m_pOutFile);
-    m_plstPlayers = new CExoArrayList<unsigned long>(0);
+    m_apPlayers = new CExoArrayList<unsigned long>(0);
     m_pOutFile->Create(sName);
     m_pOutFile->SetVersion("MOD V1.0");
     m_pOutFile->WriteHeader();
@@ -1728,7 +1728,7 @@ unsigned long CSWSModule::FindObjectByTagTypeOrdinal(const CExoString& sTag,
 // PC 0x00507450 GOG 0x004FF4E0 Xbox 0x001B60F0
 unsigned long CSWSModule::GetWorldJournalIndexUnique()
 {
-    int nEntryCount = m_lstWorldJournal.num;
+    int nEntryCount = m_pWorldJournal.num;
     int nEntry = 0;
     int nIndex = 1;
 
@@ -1736,8 +1736,8 @@ unsigned long CSWSModule::GetWorldJournalIndexUnique()
     {
         do
         {
-            if (m_lstWorldJournal[nEntry].m_bStringRef == 0 &&
-                m_lstWorldJournal[nEntry].m_nIndex == nIndex)
+            if (m_pWorldJournal[nEntry].m_bStringRef == 0 &&
+                m_pWorldJournal[nEntry].m_nIndex == nIndex)
             {
                 ++nIndex;
                 nEntry = -1;
@@ -1901,7 +1901,7 @@ void CSWSModule::AddWorldJournalEntry(int nIndex, const CExoString& sText,
     entry.m_nCalendarDay = nCalendarDay;
     entry.m_nTimeOfDay = nTimeOfDay;
     entry.m_bStringRef = 0;
-    m_lstWorldJournal.Add(entry);
+    m_pWorldJournal.Add(entry);
 
     if (pMessage != NULL)
     {
@@ -1947,7 +1947,7 @@ void CSWSModule::AddWorldJournalEntryStrref(unsigned long nIndex,
     entry.m_nCalendarDay = nCalendarDay;
     entry.m_nTimeOfDay = nTimeOfDay;
     entry.m_bStringRef = 1;
-    m_lstWorldJournal.Add(entry);
+    m_pWorldJournal.Add(entry);
 
     if (pMessage != NULL)
     {
@@ -1983,12 +1983,12 @@ void CSWSModule::DeleteWorldJournalEntry(int nIndex)
 {
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
 
-    for (int nEntry = m_lstWorldJournal.num; nEntry >= 0; nEntry--)
+    for (int nEntry = m_pWorldJournal.num; nEntry >= 0; nEntry--)
     {
-        if (m_lstWorldJournal[nEntry].m_bStringRef == 0 &&
-            m_lstWorldJournal[nEntry].m_nIndex == nIndex)
+        if (m_pWorldJournal[nEntry].m_bStringRef == 0 &&
+            m_pWorldJournal[nEntry].m_nIndex == nIndex)
         {
-            m_lstWorldJournal.DelIndex(nEntry);
+            m_pWorldJournal.DelIndex(nEntry);
             break;
         }
     }
@@ -2025,12 +2025,12 @@ void CSWSModule::DeleteWorldJournalEntryStrref(unsigned long nStrRef)
 {
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
 
-    for (int nEntry = m_lstWorldJournal.num; nEntry >= 0; nEntry--)
+    for (int nEntry = m_pWorldJournal.num; nEntry >= 0; nEntry--)
     {
-        if (m_lstWorldJournal[nEntry].m_bStringRef != 0 &&
-            m_lstWorldJournal[nEntry].m_nIndex == nStrRef)
+        if (m_pWorldJournal[nEntry].m_bStringRef != 0 &&
+            m_pWorldJournal[nEntry].m_nIndex == nStrRef)
         {
-            m_lstWorldJournal.DelIndex(nEntry);
+            m_pWorldJournal.DelIndex(nEntry);
             break;
         }
     }
@@ -2065,7 +2065,7 @@ void CSWSModule::DeleteWorldJournalAllEntries()
 {
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
 
-    m_lstWorldJournal.SetSize(0);
+    m_pWorldJournal.SetSize(0);
 
     CExoLinkedList<CSWSClient>* pPlayerList =
         g_pAppManager->m_pServerExoApp->GetPlayerList();
@@ -2546,12 +2546,12 @@ BOOL CSWSModule::SaveModuleFinish(CExoString& sPath, CExoString& sName)
         SaveStatic(m_pOutFile, sExtension, 2012, 1);
     }
     SaveModuleIFOFinish(m_pResIFO, m_pERFStruct, m_pOutFile, sPath,
-                        *m_plstPlayers);
+                        *m_apPlayers);
     m_pOutFile->Finish();
     delete m_pOutFile;
     m_pOutFile = NULL;
-    delete m_plstPlayers;
-    m_plstPlayers = NULL;
+    delete m_apPlayers;
+    m_apPlayers = NULL;
     return TRUE;
 }
 // PC 0x00507700 GOG 0x004FF790 Xbox 0x001B63A0

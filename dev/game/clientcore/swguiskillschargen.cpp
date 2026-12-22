@@ -303,7 +303,7 @@ void CSWGuiSkillsCharGen::OnEnterPointsButton(CSWGuiControl* pControl)
         BOOL bDisabled = FALSE;
         if (!m_bAllSkills)
         {
-            CSWSkill* pSkill = &g_pRules->m_pSkills[(unsigned short)i];
+            CSWSkill* pSkill = &g_pRules->m_lstSkills[(unsigned short)i];
             BOOL bDroidException = FALSE;
             if (i == CSWSkill::SKILL_STEALTH &&
                 m_pCreature->GetServerCreature()->GetTag().CompareNoCase("g0t0"))
@@ -453,7 +453,7 @@ void CSWGuiSkillsCharGen::OnRecommendButton()
 #endif
         if (!m_bAllSkills)
         {
-            CSWSkill* pSkill = &g_pRules->m_pSkills[i];
+            CSWSkill* pSkill = &g_pRules->m_lstSkills[i];
             BOOL bDroidException = FALSE;
             if (i == CSWSkill::SKILL_STEALTH &&
                 m_pCreature->GetServerCreature()->GetTag().CompareNoCase("g0t0"))
@@ -544,104 +544,104 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
     InitControl(m_lblSkill[0], "COMPUTER_USE_LBL", 1);
     InitControl(m_lblMinus[0], "COMPUTER_USE_MINUS_LBL", 1);
     InitControl(m_lblPlus[0], "COMPUTER_USE_PLUS_LBL", 1);
-    m_sDescription[0] = g_pRules->m_pSkills[0].GetDescriptionText();
+    m_sDescription[0] = g_pRules->m_lstSkills[0].GetDescriptionText();
 #else
     InitControl(m_btnPoints[0], "COMPUTER_USE_POINTS_BTN", 1);
     InitControl(m_lblSkill[0], "COMPUTER_USE_LBL", 1);
     InitControl(m_btnMinus[0], "COM_MINUS_BTN", 1);
     InitControl(m_btnPlus[0], "COM_PLUS_BTN", 1);
-    m_sDescription[0] = g_pRules->m_pSkills[0].GetDescriptionText();
+    m_sDescription[0] = g_pRules->m_lstSkills[0].GetDescriptionText();
 #endif
 #ifdef _XBOX
     InitControl(m_btnPoints[1], "DEMOLITIONS_POINTS_BTN", 1);
     InitControl(m_lblSkill[1], "DEMOLITIONS_LBL", 1);
     InitControl(m_lblMinus[1], "DEMOLITIONS_MINUS_LBL", 1);
     InitControl(m_lblPlus[1], "DEMOLITIONS_PLUS_LBL", 1);
-    m_sDescription[1] = g_pRules->m_pSkills[1].GetDescriptionText();
+    m_sDescription[1] = g_pRules->m_lstSkills[1].GetDescriptionText();
 #else
     InitControl(m_btnPoints[1], "DEMOLITIONS_POINTS_BTN", 1);
     InitControl(m_lblSkill[1], "DEMOLITIONS_LBL", 1);
     InitControl(m_btnMinus[1], "DEM_MINUS_BTN", 1);
     InitControl(m_btnPlus[1], "DEM_PLUS_BTN", 1);
-    m_sDescription[1] = g_pRules->m_pSkills[1].GetDescriptionText();
+    m_sDescription[1] = g_pRules->m_lstSkills[1].GetDescriptionText();
 #endif
 #ifdef _XBOX
     InitControl(m_btnPoints[2], "STEALTH_POINTS_BTN", 1);
     InitControl(m_lblSkill[2], "STEALTH_LBL", 1);
     InitControl(m_lblMinus[2], "STEALTH_MINUS_LBL", 1);
     InitControl(m_lblPlus[2], "STEALTH_PLUS_LBL", 1);
-    m_sDescription[2] = g_pRules->m_pSkills[2].GetDescriptionText();
+    m_sDescription[2] = g_pRules->m_lstSkills[2].GetDescriptionText();
 #else
     InitControl(m_btnPoints[2], "STEALTH_POINTS_BTN", 1);
     InitControl(m_lblSkill[2], "STEALTH_LBL", 1);
     InitControl(m_btnMinus[2], "STE_MINUS_BTN", 1);
     InitControl(m_btnPlus[2], "STE_PLUS_BTN", 1);
-    m_sDescription[2] = g_pRules->m_pSkills[2].GetDescriptionText();
+    m_sDescription[2] = g_pRules->m_lstSkills[2].GetDescriptionText();
 #endif
 #ifdef _XBOX
     InitControl(m_btnPoints[4], "PERSUADE_POINTS_BTN", 1);
     InitControl(m_lblSkill[4], "PERSUADE_LBL", 1);
     InitControl(m_lblMinus[4], "PERSUADE_MINUS_LBL", 1);
     InitControl(m_lblPlus[4], "PERSUADE_PLUS_LBL", 1);
-    m_sDescription[4] = g_pRules->m_pSkills[4].GetDescriptionText();
+    m_sDescription[4] = g_pRules->m_lstSkills[4].GetDescriptionText();
 #else
     InitControl(m_btnPoints[4], "PERSUADE_POINTS_BTN", 1);
     InitControl(m_lblSkill[4], "PERSUADE_LBL", 1);
     InitControl(m_btnMinus[4], "PER_MINUS_BTN", 1);
     InitControl(m_btnPlus[4], "PER_PLUS_BTN", 1);
-    m_sDescription[4] = g_pRules->m_pSkills[4].GetDescriptionText();
+    m_sDescription[4] = g_pRules->m_lstSkills[4].GetDescriptionText();
 #endif
 #ifdef _XBOX
     InitControl(m_btnPoints[5], "REPAIR_POINTS_BTN", 1);
     InitControl(m_lblSkill[5], "REPAIR_LBL", 1);
     InitControl(m_lblMinus[5], "REPAIR_MINUS_LBL", 1);
     InitControl(m_lblPlus[5], "REPAIR_PLUS_LBL", 1);
-    m_sDescription[5] = g_pRules->m_pSkills[5].GetDescriptionText();
+    m_sDescription[5] = g_pRules->m_lstSkills[5].GetDescriptionText();
 #else
     InitControl(m_btnPoints[5], "REPAIR_POINTS_BTN", 1);
     InitControl(m_lblSkill[5], "REPAIR_LBL", 1);
     InitControl(m_btnMinus[5], "REP_MINUS_BTN", 1);
     InitControl(m_btnPlus[5], "REP_PLUS_BTN", 1);
-    m_sDescription[5] = g_pRules->m_pSkills[5].GetDescriptionText();
+    m_sDescription[5] = g_pRules->m_lstSkills[5].GetDescriptionText();
 #endif
 #ifdef _XBOX
     InitControl(m_btnPoints[6], "SECURITY_POINTS_BTN", 1);
     InitControl(m_lblSkill[6], "SECURITY_LBL", 1);
     InitControl(m_lblMinus[6], "SECURITY_MINUS_LBL", 1);
     InitControl(m_lblPlus[6], "SECURITY_PLUS_LBL", 1);
-    m_sDescription[6] = g_pRules->m_pSkills[6].GetDescriptionText();
+    m_sDescription[6] = g_pRules->m_lstSkills[6].GetDescriptionText();
 #else
     InitControl(m_btnPoints[6], "SECURITY_POINTS_BTN", 1);
     InitControl(m_lblSkill[6], "SECURITY_LBL", 1);
     InitControl(m_btnMinus[6], "SEC_MINUS_BTN", 1);
     InitControl(m_btnPlus[6], "SEC_PLUS_BTN", 1);
-    m_sDescription[6] = g_pRules->m_pSkills[6].GetDescriptionText();
+    m_sDescription[6] = g_pRules->m_lstSkills[6].GetDescriptionText();
 #endif
 #ifdef _XBOX
     InitControl(m_btnPoints[3], "AWARENESS_POINTS_BTN", 1);
     InitControl(m_lblSkill[3], "AWARENESS_LBL", 1);
     InitControl(m_lblMinus[3], "AWARENESS_MINUS_LBL", 1);
     InitControl(m_lblPlus[3], "AWARENESS_PLUS_LBL", 1);
-    m_sDescription[3] = g_pRules->m_pSkills[3].GetDescriptionText();
+    m_sDescription[3] = g_pRules->m_lstSkills[3].GetDescriptionText();
 #else
     InitControl(m_btnPoints[3], "AWARENESS_POINTS_BTN", 1);
     InitControl(m_lblSkill[3], "AWARENESS_LBL", 1);
     InitControl(m_btnMinus[3], "AWA_MINUS_BTN", 1);
     InitControl(m_btnPlus[3], "AWA_PLUS_BTN", 1);
-    m_sDescription[3] = g_pRules->m_pSkills[3].GetDescriptionText();
+    m_sDescription[3] = g_pRules->m_lstSkills[3].GetDescriptionText();
 #endif
 #ifdef _XBOX
     InitControl(m_btnPoints[7], "TREAT_INJURY_POINTS_BTN", 1);
     InitControl(m_lblSkill[7], "TREAT_INJURY_LBL", 1);
     InitControl(m_lblMinus[7], "TREAT_INJURY_MINUS_LBL", 1);
     InitControl(m_lblPlus[7], "TREAT_INJURY_PLUS_LBL", 1);
-    m_sDescription[7] = g_pRules->m_pSkills[7].GetDescriptionText();
+    m_sDescription[7] = g_pRules->m_lstSkills[7].GetDescriptionText();
 #else
     InitControl(m_btnPoints[7], "TREAT_INJURY_POINTS_BTN", 1);
     InitControl(m_lblSkill[7], "TREAT_INJURY_LBL", 1);
     InitControl(m_btnMinus[7], "TRE_MINUS_BTN", 1);
     InitControl(m_btnPlus[7], "TRE_PLUS_BTN", 1);
-    m_sDescription[7] = g_pRules->m_pSkills[7].GetDescriptionText();
+    m_sDescription[7] = g_pRules->m_lstSkills[7].GetDescriptionText();
 #endif
     StopLoadFromLayout();
 #ifndef _XBOX
@@ -722,7 +722,7 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
 #endif
         if (!m_bAllSkills)
         {
-            CSWSkill* pSkill = &g_pRules->m_pSkills[(unsigned short)i];
+            CSWSkill* pSkill = &g_pRules->m_lstSkills[(unsigned short)i];
             BOOL bDroidException = FALSE;
             if (i == CSWSkill::SKILL_STEALTH &&
                 m_pCreature->GetServerCreature()->GetTag().CompareNoCase("g0t0"))
@@ -793,7 +793,7 @@ BOOL CSWGuiSkillsCharGen::IsClassSkill(unsigned short nSkill)
     for (int i = 0; i < m_pCreature->m_pStats->m_nClassCount; i++)
     {
         nClass = m_pCreature->m_pStats->GetClass(i);
-        if (g_pRules->m_pClasses[(unsigned char)nClass]
+        if (g_pRules->m_lstClasses[(unsigned char)nClass]
                 .IsSkillClassSkill(nSkill) != 0)
         {
             return TRUE;

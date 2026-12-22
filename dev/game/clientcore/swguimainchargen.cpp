@@ -199,7 +199,7 @@ void CSWGuiMainCharGen::AbilitiesChanged()
                    10;
     for (int i = 0; i < m_pCreature->m_pStats->m_nClassCount; i++)
     {
-        pClass = &g_pRules->m_pClasses[m_pCreature->m_pStats->GetClass(i)];
+        pClass = &g_pRules->m_lstClasses[m_pCreature->m_pStats->GetClass(i)];
         pStats = m_pCreature->m_pStats;
         unsigned char nLevel = pStats->GetClassLevel(i);
         nDefense += pClass->GetArmorBonus(nLevel);

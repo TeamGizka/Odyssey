@@ -35,16 +35,16 @@ CSWSAreaOfEffectObject::CSWSAreaOfEffectObject(unsigned long oidObject)
     m_oidCreator = CGameObjectArray::INVALIDOBJID;
     SetPosition(Vector(), 1, 1, 0);
     m_fRadius = 0.0f;
-    m_nLastHeartbeatTime = 0;
-    m_nLastHeartbeatDay = 0;
+    m_nLastHeartbeatScriptTimeOfDay = 0;
+    m_nLastHeartbeatScriptCalendarDay = 0;
     m_nShape = SHAPE_CIRCLE;
     m_pVertices = NULL;
     m_EffectSpellId = -1;
 
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     pServer->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    m_nLastUpdateDay = nCalendarDay;
-    m_nLastUpdateTime = nTimeOfDay;
+    m_nLastUpdateCalendarDay = nCalendarDay;
+    m_nLastUpdateTimeOfDay = nTimeOfDay;
     m_nDuration = 0;
     m_nDurationType = DURATION_TYPE_PERMANENT;
     g_pAppManager->m_pServerExoApp->GetServerAIMaster()->AddObject(
@@ -175,9 +175,9 @@ BOOL CSWSAreaOfEffectObject::LoadEffect(CResGFF* pRes, CResStruct* pStruct)
     m_oidLastLeft = pRes->ReadFieldDWORD(pStruct, "LastLeft", bSuccess, 0);
     m_nDuration = pRes->ReadFieldDWORD(pStruct, "Duration", bSuccess, 0);
     m_nDurationType = pRes->ReadFieldBYTE(pStruct, "DurationType", bSuccess, 0);
-    m_nLastHeartbeatDay =
+    m_nLastHeartbeatScriptCalendarDay =
         pRes->ReadFieldDWORD(pStruct, "LastHrtbtDay", bSuccess, 0);
-    m_nLastHeartbeatTime =
+    m_nLastHeartbeatScriptTimeOfDay =
         pRes->ReadFieldDWORD(pStruct, "LastHrtbtTime", bSuccess, 0);
 
     return TRUE;
@@ -212,8 +212,8 @@ BOOL CSWSAreaOfEffectObject::SaveEffect(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldDWORD(pStruct, m_oidLastLeft, "LastLeft");
     pRes->WriteFieldDWORD(pStruct, m_nDuration, "Duration");
     pRes->WriteFieldBYTE(pStruct, m_nDurationType, "DurationType");
-    pRes->WriteFieldDWORD(pStruct, m_nLastHeartbeatDay, "LastHrtbtDay");
-    pRes->WriteFieldDWORD(pStruct, m_nLastHeartbeatTime, "LastHrtbtTime");
+    pRes->WriteFieldDWORD(pStruct, m_nLastHeartbeatScriptCalendarDay, "LastHrtbtDay");
+    pRes->WriteFieldDWORD(pStruct, m_nLastHeartbeatScriptTimeOfDay, "LastHrtbtTime");
     pRes->WriteFieldCExoString(pStruct, m_asScripts[0], "OnHeartbeat");
     pRes->WriteFieldCExoString(pStruct, m_asScripts[1], "OnUserDefined");
     pRes->WriteFieldCExoString(pStruct, m_asScripts[2], "OnObjEnter");
@@ -389,28 +389,28 @@ void CSWSAreaOfEffectObject::AIUpdate()
     {
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         pServer->GetWorldTimer()->SubtractWorldTimes(
-            nNowDay, nNowTime, m_nLastUpdateDay, m_nLastUpdateTime,
+            nNowDay, nNowTime, m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay,
             &nElapsedDay, &nElapsedTime);
     }
     {
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         pServer->GetWorldTimer()->SubtractWorldTimes(
-            nNowDay, nNowTime, m_nLastHeartbeatDay, m_nLastHeartbeatTime,
+            nNowDay, nNowTime, m_nLastHeartbeatScriptCalendarDay, m_nLastHeartbeatScriptTimeOfDay,
             &nHeartbeatDay, &nHeartbeatTime);
     }
 
-    m_nLastUpdateDay = nNowDay;
-    m_nLastUpdateTime = nNowTime;
+    m_nLastUpdateCalendarDay = nNowDay;
+    m_nLastUpdateTimeOfDay = nNowTime;
     m_nElapsedTime = nElapsedTime;
 
     if (nHeartbeatTime >= HEARTBEAT_INTERVAL)
     {
-        if (m_nLastHeartbeatTime != 0)
+        if (m_nLastHeartbeatScriptTimeOfDay != 0)
         {
             g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_HEARTBEAT], m_nId, 1);
         }
-        m_nLastHeartbeatTime = nNowTime;
-        m_nLastHeartbeatDay = nNowDay;
+        m_nLastHeartbeatScriptTimeOfDay = nNowTime;
+        m_nLastHeartbeatScriptCalendarDay = nNowDay;
     }
 
     if (m_oidLinkedToObj != CGameObjectArray::INVALIDOBJID &&

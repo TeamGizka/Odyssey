@@ -893,7 +893,7 @@ void CSWGuiMainInterface::SetActionDescription(const CExoString& sDescription)  
     CSWGuiExtent cExtent = m_cActionDescription.m_cExtent;
     int nHeight = m_cActionDescription.m_cText.GetIdealHeight();
     cExtent.m_nHeight = nHeight;
-    cExtent.m_nTop = m_nActionTextBottom - nHeight;
+    cExtent.m_nTop = m_nActionDescriptionBottom - nHeight;
     m_cActionDescription.SetExtent(cExtent);
     m_cActionDescriptionBackground.SetExtent(cExtent);
 }
@@ -1224,7 +1224,7 @@ void CSWGuiMainInterface::InitializeMap()
         m_lblMap.m_cBorder.m_cParams.SetFillImage(sMap, 0);
         pBorder = &m_lblMap.m_cBorder.m_cParams;
 #endif
-        pBorder->m_nFillStyle = CSWGuiBorderParams::FILL_MODE_MAP;
+        pBorder->m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_MAP;
 #ifndef _XBOX
         if (g_pAppManager->GetClientExoApp()->GetSWGuiManager() != NULL &&
             (g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nWidth >= 1600 ||
@@ -4309,19 +4309,19 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // Xbox 0x000
     m_nMapHeight = m_lblMap.m_cExtent.m_nHeight;
     m_nMapWidth = m_lblMap.m_cExtent.m_nWidth;
     m_cMapViewport = lblMapview.m_cExtent;
-    m_cActionTextBackExtent = m_cActionDescriptionBackground.m_cExtent;
-    m_nActionTextMargin =
-        m_cActionTextBackExtent.m_nHeight - m_cActionDescription.m_cExtent.m_nHeight;
+    m_cActionDescriptionBackgroundExtent = m_cActionDescriptionBackground.m_cExtent;
+    m_nActionDescriptionMargin =
+        m_cActionDescriptionBackgroundExtent.m_nHeight - m_cActionDescription.m_cExtent.m_nHeight;
     CSWGuiExtent cArrowExtent = m_lblArrow.m_cExtent;
     cArrowExtent.m_nLeft = (m_cMapViewport.m_nWidth - cArrowExtent.m_nWidth) / 2;
     cArrowExtent.m_nTop = (m_cMapViewport.m_nHeight - cArrowExtent.m_nHeight) / 2;
     m_lblArrow.SetExtent(cArrowExtent);
 
     cArrowExtent = m_cActionDescription.m_cExtent;
-    cArrowExtent.m_nTop -= m_cActionTextBackExtent.m_nTop;
-    cArrowExtent.m_nLeft -= m_cActionTextBackExtent.m_nLeft;
+    cArrowExtent.m_nTop -= m_cActionDescriptionBackgroundExtent.m_nTop;
+    cArrowExtent.m_nLeft -= m_cActionDescriptionBackgroundExtent.m_nLeft;
     m_cActionDescription.SetExtent(cArrowExtent);
-    cArrowExtent = m_cActionTextBackExtent;
+    cArrowExtent = m_cActionDescriptionBackgroundExtent;
     cArrowExtent.m_nTop = 0;
     cArrowExtent.m_nLeft = 0;
     m_cActionDescriptionBackground.SetExtent(cArrowExtent);
@@ -4336,7 +4336,7 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // Xbox 0x000
         pText->GetIdealHeight() + (m_lblSolomode.m_cBorder.m_cParams.GetBorderDim() - nInnerOffset) * 2;
     m_lblSolomode.SetExtent(cArrowExtent);
 
-    m_lblReticle.m_cBorder.m_cParams.m_nFillStyle = CSWGuiBorderParams::FILL_MODE_BACKGROUND;
+    m_lblReticle.m_cBorder.m_cParams.m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_BACKGROUND;
     AddControl(&m_lblReticle);
     m_nTargetType = 0;
     m_fTargetUpdateDelay = -1.0f;
@@ -4501,7 +4501,7 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x006E5
     m_fCombatMessageTime = -1.0f;
     m_lblArrow.SetExtent(cNewExtent);
 
-    m_lblReticle.m_cBorder.m_cParams.m_nFillStyle = CSWGuiBorderParams::FILL_MODE_BACKGROUND;
+    m_lblReticle.m_cBorder.m_cParams.m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_BACKGROUND;
     CSWGuiLabel* pLabel = &m_lblReticle;
 #ifndef _XBOX
     pLabel->m_bIgnoreMouse = 1;
@@ -4509,7 +4509,7 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x006E5
     AddControl(pLabel);
     pLabel = &m_lblStickyReticle;
     pLabel->SetExtent(CSWGuiExtent(0, 0, 16, 16));
-    m_lblStickyReticle.m_cBorder.m_cParams.m_nFillStyle = CSWGuiBorderParams::FILL_MODE_BACKGROUND;
+    m_lblStickyReticle.m_cBorder.m_cParams.m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_BACKGROUND;
 #ifndef _XBOX
     pLabel->m_bIgnoreMouse = 1;
 #endif
@@ -4564,7 +4564,7 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x006E5
     m_pBlackDot = NewCAurGUIImage("blackdot");
     m_nDefaultAction = 0;
     m_lblCmbtmodemsg.m_cText.m_cParams.SetText("");
-    m_nActionTextBottom = m_cActionDescription.m_cExtent.GetBottom();
+    m_nActionDescriptionBottom = m_cActionDescription.m_cExtent.GetBottom();
     SetActionDescription("");
     UpdateActionDescription();
     m_btnEqu.SetToolTip(STRREF_MENU_EQUIPMENT, GUIEVENT_MENU_EQUIPMENT);
@@ -5534,9 +5534,9 @@ void CSWGuiMainInterface::DrawActionDescription(float fElapsed)  // Xbox 0x000D8
     cExtent.m_nHeight = nTextHeight;
     m_cActionDescription.SetExtent(cExtent);
 
-    cExtent = m_cActionTextBackExtent;
-    cExtent.m_nTop = m_cActionTextBackExtent.GetBottom() - m_nActionTextMargin - nTextHeight;
-    cExtent.m_nHeight = m_cActionTextBackExtent.GetBottom() - cExtent.m_nTop + 1;
+    cExtent = m_cActionDescriptionBackgroundExtent;
+    cExtent.m_nTop = m_cActionDescriptionBackgroundExtent.GetBottom() - m_nActionDescriptionMargin - nTextHeight;
+    cExtent.m_nHeight = m_cActionDescriptionBackgroundExtent.GetBottom() - cExtent.m_nTop + 1;
 
     AurGUIStartLayer();
     if (AurGUISetupViewport(cExtent.m_nLeft, cExtent.m_nTop, cExtent.m_nWidth,

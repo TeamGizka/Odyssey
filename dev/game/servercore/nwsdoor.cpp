@@ -209,10 +209,10 @@ unsigned char CSWSDoor::GetDisarmDC()
 // PC 0x0057F630 GOG 0x0057F6B0 Xbox 0x00225090
 BOOL CSWSDoor::GetIsLinked()
 {
-    char nIsLinked;
-    nIsLinked = m_nLinkedToFlags;
-    return (nIsLinked == DOOR_LINK_DOOR) ||
-           (nIsLinked == DOOR_LINK_WAYPOINT);
+    char nLinkedToFlags;
+    nLinkedToFlags = m_nLinkedToFlags;
+    return (nLinkedToFlags == DOOR_LINK_DOOR) ||
+           (nLinkedToFlags == DOOR_LINK_WAYPOINT);
 }
 // PC 0x0057F650 GOG 0x0057F6D0 Xbox 0x002250B0
 BOOL CSWSDoor::NoNonWalkPolysInDoor(const Vector& vStart, const Vector& vEnd,

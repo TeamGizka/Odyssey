@@ -20,7 +20,7 @@ unsigned long CSWSMessage::ReadOBJECTIDServer()
     }
     else
     {
-        unsigned long* pValue = (unsigned long*)(m_pReadBuffer + nOldIndex);
+        unsigned long* pValue = (unsigned long*)(m_pnReadBuffer + nOldIndex);
         oidObject = *pValue & 0x7FFFFFFF;
     }
     m_nReadIndex = nNewIndex;
@@ -37,7 +37,7 @@ void CSWSMessage::WriteOBJECTIDServer(unsigned long oidObject)
     {
         oidObject |= CGameObjectArray::LISTTYPE_MASK;
     }
-    unsigned long* pValue = (unsigned long*)(m_pWriteBuffer + m_nWriteIndex);
+    unsigned long* pValue = (unsigned long*)(m_pnWriteBuffer + m_nWriteIndex);
     *pValue = oidObject;
     m_nWriteIndex += 4;
     m_nTotalBytesWritten += 4;

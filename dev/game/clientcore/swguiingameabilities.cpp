@@ -458,7 +458,7 @@ void CSWGuiInGameSkillEntry::SetSkill(unsigned long nSkill,
     {
     case 0:
     {
-        CSWSkill* pSkill = &g_pRules->m_pSkills[(unsigned short)nSkill];
+        CSWSkill* pSkill = &g_pRules->m_lstSkills[(unsigned short)nSkill];
         if (pSkill != NULL)
         {
             CResRef* pTemp = &(cIcon = pSkill->m_sIcon);
@@ -882,7 +882,7 @@ void CSWGuiInGameAbilities::CreateSkillList()
         CSWGuiInGameSkillEntry* pEntry = m_aSkillEntries;
         do
         {
-            CSWSkill* pSkill = &g_pRules->m_pSkills[(unsigned short)i];
+            CSWSkill* pSkill = &g_pRules->m_lstSkills[(unsigned short)i];
             if (pSkill != NULL)
             {
                 CSWGuiSkillStruct cSkill;

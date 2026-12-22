@@ -364,7 +364,7 @@ CExoString CSWGuiMapHider::InitializeMapNotes(int nMapMode)
             {
                 unsigned long* poidNote = new unsigned long;
                 *poidNote = oidObject;
-                m_lstMapNotes.m_pInternal->AddHead(poidNote);
+                m_lstMapNotes.m_pcExoLinkedListInternal->AddHead(poidNote);
                 if (m_pCurrentNote == 0 && pWaypoint->m_bMapNoteEnabled)
                 {
                     CSWSAreaMap* pAreaMap =
@@ -372,7 +372,7 @@ CExoString CSWGuiMapHider::InitializeMapNotes(int nMapMode)
                     BOOL bExplored = pAreaMap->IsWorldPointExplored(pWaypoint->m_vPosition);
                     if (bExplored)
                     {
-                        m_pCurrentNote = m_lstMapNotes.m_pInternal->m_pHead;
+                        m_pCurrentNote = m_lstMapNotes.m_pcExoLinkedListInternal->m_pHead;
                         CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
                         pWaypoint->m_lsMapNote.GetString(
                             pClient->GetClientLanguage(),
@@ -395,10 +395,10 @@ void CSWGuiInGameMap::OnPanelRemoved()
 // PC 0x006EC8B0 GOG 0x006EC4A0 Xbox 0x000EC840
 void CSWGuiMapHider::ClearMapNotes()
 {
-    while (m_lstMapNotes.m_pInternal->m_pHead != 0)
+    while (m_lstMapNotes.m_pcExoLinkedListInternal->m_pHead != 0)
     {
-        delete (unsigned long*)m_lstMapNotes.m_pInternal->GetHead();
-        m_lstMapNotes.m_pInternal->RemoveHead();
+        delete (unsigned long*)m_lstMapNotes.m_pcExoLinkedListInternal->GetHead();
+        m_lstMapNotes.m_pcExoLinkedListInternal->RemoveHead();
     }
     m_pCurrentNote = 0;
 }
@@ -410,7 +410,7 @@ CExoString CSWGuiMapHider::GetNextMapNote()
     unsigned long oidNote = OBJECT_INVALID;
     if (pPos != 0)
     {
-        oidNote = *(unsigned long*)m_lstMapNotes.m_pInternal->GetAtPos(pPos);
+        oidNote = *(unsigned long*)m_lstMapNotes.m_pcExoLinkedListInternal->GetAtPos(pPos);
     }
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     CGameObject* pObject = pServer->GetGameObject(oidNote);
@@ -423,15 +423,15 @@ CExoString CSWGuiMapHider::GetNextMapNote()
     }
     if (pPos != 0)
     {
-        m_lstMapNotes.m_pInternal->GetNext(pPos);
+        m_lstMapNotes.m_pcExoLinkedListInternal->GetNext(pPos);
     }
     if (pPos == 0)
     {
-        pPos = m_lstMapNotes.m_pInternal->m_pHead;
+        pPos = m_lstMapNotes.m_pcExoLinkedListInternal->m_pHead;
     }
     while (pPos != 0 && m_pCurrentNote != 0 && pPos != m_pCurrentNote)
     {
-        oidNote = *(unsigned long*)m_lstMapNotes.m_pInternal->GetAtPos(pPos);
+        oidNote = *(unsigned long*)m_lstMapNotes.m_pcExoLinkedListInternal->GetAtPos(pPos);
         pServer = g_pAppManager->m_pServerExoApp;
         pObject = pServer->GetGameObject(oidNote);
         if (pObject != 0 && pObject->AsSWSWaypoint() != 0)
@@ -452,10 +452,10 @@ CExoString CSWGuiMapHider::GetNextMapNote()
                 }
             }
         }
-        m_lstMapNotes.m_pInternal->GetNext(pPos);
+        m_lstMapNotes.m_pcExoLinkedListInternal->GetNext(pPos);
         if (pPos == 0)
         {
-            pPos = m_lstMapNotes.m_pInternal->m_pHead;
+            pPos = m_lstMapNotes.m_pcExoLinkedListInternal->m_pHead;
         }
     }
     return sNote;
@@ -528,7 +528,7 @@ CExoString CSWGuiMapHider::GetPrevMapNote()
     unsigned long oidNote = OBJECT_INVALID;
     if (pPos != 0)
     {
-        oidNote = *(unsigned long*)m_lstMapNotes.m_pInternal->GetAtPos(pPos);
+        oidNote = *(unsigned long*)m_lstMapNotes.m_pcExoLinkedListInternal->GetAtPos(pPos);
     }
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     CGameObject* pObject = pServer->GetGameObject(oidNote);
@@ -541,15 +541,15 @@ CExoString CSWGuiMapHider::GetPrevMapNote()
     }
     if (pPos != 0)
     {
-        m_lstMapNotes.m_pInternal->GetPrev(pPos);
+        m_lstMapNotes.m_pcExoLinkedListInternal->GetPrev(pPos);
     }
     if (pPos == 0)
     {
-        pPos = m_lstMapNotes.m_pInternal->m_pTail;
+        pPos = m_lstMapNotes.m_pcExoLinkedListInternal->m_pTail;
     }
     while (pPos != 0 && m_pCurrentNote != 0 && pPos != m_pCurrentNote)
     {
-        oidNote = *(unsigned long*)m_lstMapNotes.m_pInternal->GetAtPos(pPos);
+        oidNote = *(unsigned long*)m_lstMapNotes.m_pcExoLinkedListInternal->GetAtPos(pPos);
         pServer = g_pAppManager->m_pServerExoApp;
         pObject = pServer->GetGameObject(oidNote);
         if (pObject != 0 && pObject->AsSWSWaypoint() != 0)
@@ -570,10 +570,10 @@ CExoString CSWGuiMapHider::GetPrevMapNote()
                 }
             }
         }
-        m_lstMapNotes.m_pInternal->GetPrev(pPos);
+        m_lstMapNotes.m_pcExoLinkedListInternal->GetPrev(pPos);
         if (pPos == 0)
         {
-            pPos = m_lstMapNotes.m_pInternal->m_pTail;
+            pPos = m_lstMapNotes.m_pcExoLinkedListInternal->m_pTail;
         }
     }
     return sNote;
@@ -604,17 +604,17 @@ void CSWGuiInGameMap::OnMapNoteClicked(CSWGuiControl* pControl)  // PC 0x006ED90
 // PC 0x006ECD40 GOG 0x006EC930
 void CSWGuiMapHider::SetMapNote(unsigned long oidNote)
 {
-    CExoLinkedListNode* pPos = m_lstMapNotes.m_pInternal->m_pHead;
+    CExoLinkedListNode* pPos = m_lstMapNotes.m_pcExoLinkedListInternal->m_pHead;
     while (pPos != 0)
     {
         unsigned long* pNote =
-            (unsigned long*)m_lstMapNotes.m_pInternal->GetAtPos(pPos);
+            (unsigned long*)m_lstMapNotes.m_pcExoLinkedListInternal->GetAtPos(pPos);
         if (oidNote == *pNote)
         {
             m_pCurrentNote = pPos;
             return;
         }
-        m_lstMapNotes.m_pInternal->GetNext(pPos);
+        m_lstMapNotes.m_pcExoLinkedListInternal->GetNext(pPos);
     }
 }
 
@@ -816,10 +816,10 @@ void CSWGuiMapHider::Draw(float fElapsed)
         int nMapX = 0;
         int nMapY = 0;
         int nButton = 0;
-        CExoLinkedListNode* pPos = m_lstMapNotes.m_pInternal->m_pHead;
+        CExoLinkedListNode* pPos = m_lstMapNotes.m_pcExoLinkedListInternal->m_pHead;
         while (pPos != NULL)
         {
-            unsigned long oidNote = *(unsigned long*)m_lstMapNotes.m_pInternal->GetAtPos(pPos);
+            unsigned long oidNote = *(unsigned long*)m_lstMapNotes.m_pcExoLinkedListInternal->GetAtPos(pPos);
             CGameObject* pObject =
                 g_pAppManager->m_pServerExoApp->GetGameObject(oidNote);
             if (pObject != NULL && pObject->AsSWSWaypoint() != NULL)
@@ -906,7 +906,7 @@ void CSWGuiMapHider::Draw(float fElapsed)
                     }
                 }
             }
-            m_lstMapNotes.m_pInternal->GetNext(pPos);
+            m_lstMapNotes.m_pcExoLinkedListInternal->GetNext(pPos);
         }
 #ifndef _XBOX
         if (nButton < m_aControls.num)

@@ -141,7 +141,7 @@ public:
     unsigned long m_nDesiredTargetId;
     CExoString m_sImpactHook;
 
-    CResRef m_cFlightSound;
+    CResRef m_cProjectileSound;
     CResRef m_cImpactSound;
     CExoSoundSource* m_pSound;
 

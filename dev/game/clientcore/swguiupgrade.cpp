@@ -1445,7 +1445,7 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
                     nRank = pPlayer->GetStats()->GetSkillRank(nBaseSkill, 0, 0);
                 CExoString sText;
                 CExoString sSkillName =
-                    g_pRules->m_pSkills[(unsigned short)nBaseSkill].GetNameText();
+                    g_pRules->m_lstSkills[(unsigned short)nBaseSkill].GetNameText();
                 CExoString sRank;
                 sRank.Format("%d", nRank);
                 sText = sSkillName + " (" + sRank + ")";
@@ -1519,7 +1519,7 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
                 CExoString sRequired = g_pTlkTable->GetSimpleString(STRREF_SKILL_REQUIRED_TO_CREATE);
                 CExoString sSkillText;
                 CExoString sSkill(nSkill);
-                sSkillText = g_pRules->m_pSkills[(unsigned short)nBaseSkill].GetNameText() +
+                sSkillText = g_pRules->m_lstSkills[(unsigned short)nBaseSkill].GetNameText() +
                              " (" + sSkill + ")";
                 sDescription = sRequired + "\n" + sSkillText + "\n" + sDescription;
             }
@@ -2185,7 +2185,7 @@ void CSWGuiCreateMedicalItem::OnControlEntered(CSWGuiControl* pControl)
                     nRank = pPlayer->GetStats()->GetSkillRank(nBaseSkill, 0, 0);
                 CExoString sText;
                 CExoString sSkillName =
-                    g_pRules->m_pSkills[(unsigned short)nBaseSkill].GetNameText();
+                    g_pRules->m_lstSkills[(unsigned short)nBaseSkill].GetNameText();
                 CExoString sRank(nRank);
                 sText = sSkillName + " (" + sRank + ")";
                 m_lblRelatedSkill.m_cText.m_cParams.SetText(sText);
@@ -2247,7 +2247,7 @@ void CSWGuiCreateMedicalItem::OnControlEntered(CSWGuiControl* pControl)
                 CExoString sRequired = g_pTlkTable->GetSimpleString(STRREF_SKILL_REQUIRED_TO_CREATE);
                 CExoString sSkillText;
                 CExoString sSkill(nSkill);
-                sSkillText = g_pRules->m_pSkills[(unsigned short)nBaseSkill].GetNameText() +
+                sSkillText = g_pRules->m_lstSkills[(unsigned short)nBaseSkill].GetNameText() +
                              " (" + sSkill + ")";
                 sDescription = sRequired + "\n" + sSkillText + "\n" + sDescription;
             }
@@ -2915,7 +2915,7 @@ void CSWUpgradeItemEntry::SetItem(unsigned long oidItem, BOOL bShowItemSuffix,
         cIcon = "inone_blue";
     }
     CSWGuiBorderParams* pParams = &m_cIcon.m_cParams;
-    pParams->m_nFillStyle = CSWGuiBorderParams::FILL_MODE_BACKGROUND;
+    pParams->m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_BACKGROUND;
     pParams->SetFillImage(cIcon, 0);
 }
 // PC 0x0072E550 GOG 0x0072E260 Xbox 0x00115AF0

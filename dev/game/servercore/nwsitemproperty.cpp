@@ -2773,7 +2773,7 @@ int CSWSItemPropertyHandler::RemoveImprovedForceResistance(
         p2DArrays->GetIPRPCostTable(11)->GetINTEntry(nCostValue, sColumn,
                                                      &nValue);
     }
-    for (i = pCreature->m_pStats->m_nForceResistanceEffectIndex;
+    for (i = pCreature->m_pStats->m_nForceResistancePtr;
          i < pCreature->m_appliedEffects.num &&
          pCreature->m_appliedEffects.element[i]->m_nType <=
              CSWSEffectListHandler::EFFECT_FORCE_RESISTANCE_INCREASE;
@@ -3011,7 +3011,7 @@ int CSWSItemPropertyHandler::RemoveSpecialWalk(CSWSItem* pItem,
     unsigned short nWalk;
     int i;
 
-    for (i = pCreature->m_pStats->m_nSpecialWalkEffectIndex;
+    for (i = pCreature->m_pStats->m_nWalkAnimationPtr;
          i < pCreature->m_appliedEffects.num &&
          pCreature->m_appliedEffects.element[i]->m_nType <=
              CSWSEffectListHandler::EFFECT_LIMIT_MOVEMENT_SPEED;
@@ -3073,7 +3073,7 @@ int CSWSItemPropertyHandler::RemoveFreedomOfMovement(CSWSItem* pItem,
     CGameEffect* pEffect;
     int i;
 
-    for (i = pCreature->m_pStats->m_nImmunityEffectIndex;
+    for (i = pCreature->m_pStats->m_nEffectImmunityPtr;
          i < pCreature->m_appliedEffects.num &&
          pCreature->m_appliedEffects.element[i]->m_nType <=
              CSWSEffectListHandler::EFFECT_IMMUNITY;
@@ -3428,7 +3428,7 @@ int CSWSItemPropertyHandler::RemoveDamageResistance(CSWSItem* pItem,
         p2DArrays->GetIPRPCostTable(7)->GetINTEntry(nCostValue, sColumn,
                                                     &nAmount);
     }
-    for (i = pCreature->m_pStats->m_nDamageResistanceEffectIndex;
+    for (i = pCreature->m_pStats->m_nDamageResistancePtr;
          i < pCreature->m_appliedEffects.num &&
          pCreature->m_appliedEffects.element[i]->m_nType <=
              CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE;

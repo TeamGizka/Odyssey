@@ -52,7 +52,7 @@ CSWGuiLoadScreen::CSWGuiLoadScreen(CSWGuiManager* pManager)
         CResRef cBackground(sBackground);
         CSWGuiBorderParams& cParams = m_lblBackground.m_cBorder.m_cParams;
         cParams.SetFillImage(cBackground, 0);
-        cParams.m_nFillStyle = CSWGuiBorderParams::FILL_MODE_BACKGROUND;
+        cParams.m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_BACKGROUND;
     }
 #endif
 #ifdef _XBOX

@@ -60,7 +60,7 @@ void CSWSDialog::AddPlayer(CSWSDialogPlayer* pPlayer)
         EXOLOG("CSWSDialog::AddPlayer() var type %d\n", CSWSScriptVar().m_nType);
     }
     if (pPlayer != NULL)
-        m_lstPlayers.AddTail(pPlayer);
+        m_lPlayers.AddTail(pPlayer);
 }
 #include "nwsdialoginl.h"
 
@@ -94,7 +94,7 @@ CSWSObjectActionNode::~CSWSObjectActionNode()
 // Dead code: not in the PC executable
 void CSWSObject::SaveVarTable(CResGFF* pRes, CResStruct* pStruct)
 {
-    m_lScriptVars.SaveVarTable(pRes, pStruct);
+    m_ScriptVars.SaveVarTable(pRes, pStruct);
     m_lVarTable.SaveVarTable(pRes, pStruct);
 }
 // PC 0x004F8A10 GOG 0x00508200 Xbox 0x001A6C60
@@ -967,7 +967,7 @@ CSWSObject::CSWSObject(unsigned char nObjectType, unsigned long oidObject,
     m_oidDialogOwner = CGameObjectArray::INVALIDOBJID;
     m_oidArea = CGameObjectArray::INVALIDOBJID;
     m_bDialogPaused = 0;
-    m_nReadyAnimation = ANIMATION_COMBAT_READY;
+    m_nDialogAnimation = ANIMATION_COMBAT_READY;
     m_nWaitFlags = 0;
     m_bCommandable = 1;
     m_bListening = FALSE;
@@ -1043,7 +1043,7 @@ CSWSObject::CSWSObject(unsigned char nObjectType, unsigned long oidObject,
     m_pClientObject = NULL;
     m_bDialogSoundStopped = FALSE;
     pServerApp = g_pAppManager->m_pServerExoApp;
-    pServerApp->GetWorldTimer()->GetWorldTime(&m_nAnimationStartDay, &m_nAnimationStartTime);
+    pServerApp->GetWorldTimer()->GetWorldTime(&m_nLastAnimationCalendarDay, &m_nLastAnimationTimeOfDay);
     m_bForceAlwaysUpdate = FALSE;
 }
 
@@ -1060,21 +1060,21 @@ void CSWSObject::CopyScriptVars(CSWSScriptVarTable* pVarTable)
         switch ((*pVarTable)[i].m_nType)
         {
         case SCRIPTVAR_TYPE_FLOAT:
-            m_lScriptVars.SetFloat(sName, pVarTable->GetFloat(sName));
+            m_ScriptVars.SetFloat(sName, pVarTable->GetFloat(sName));
             break;
         case SCRIPTVAR_TYPE_INT:
-            m_lScriptVars.SetInt(sName, pVarTable->GetInt(sName), TRUE);
+            m_ScriptVars.SetInt(sName, pVarTable->GetInt(sName), TRUE);
             break;
         case SCRIPTVAR_TYPE_LOCATION:
             lLocation = pVarTable->GetLocation(sName);
-            m_lScriptVars.SetLocation(sName, lLocation);
+            m_ScriptVars.SetLocation(sName, lLocation);
             break;
         case SCRIPTVAR_TYPE_OBJECT:
-            m_lScriptVars.SetObject(sName, pVarTable->GetObject(sName));
+            m_ScriptVars.SetObject(sName, pVarTable->GetObject(sName));
             break;
         case SCRIPTVAR_TYPE_STRING:
             sValue = pVarTable->GetString(sName);
-            m_lScriptVars.SetString(sName, sValue);
+            m_ScriptVars.SetString(sName, sValue);
             break;
         }
     }
@@ -1369,7 +1369,7 @@ int CSWSObject::DoDamageResistance(CSWSCreature* pAttacker, int nDamage,
                 int j;
                 if (AsSWSCreature() != NULL)
                 {
-                    unsigned short nIndex = AsSWSCreature()->GetStats()->m_nDamageResistanceEffectIndex;
+                    unsigned short nIndex = AsSWSCreature()->GetStats()->m_nDamageResistancePtr;
                     j = nIndex;
                 }
                 else
@@ -1600,7 +1600,7 @@ int CSWSObject::DoSpellLevelAbsorption(CSWSObject* pCaster)  // PC 0x004FB4F0 GO
             int nAbsorbIndex = -1;
             CSWSCreature* pCreature = AsSWSCreature();
             CSWSCreatureStats* pStats = pCreature->m_pStats;
-            int i = pStats->m_nSpellLevelAbsorptionEffectIndex;
+            int i = pStats->m_nSpellLevelAbsorptionPtr;
             while (i < m_appliedEffects.num)
             {
                 if (m_appliedEffects[i]->GetEffectType() >
@@ -1611,7 +1611,7 @@ int CSWSObject::DoSpellLevelAbsorption(CSWSObject* pCaster)  // PC 0x004FB4F0 GO
             if (nAbsorbIndex != -1 && pStats != NULL)
                 RemoveEffectById(m_appliedEffects[nAbsorbIndex]->m_nID);
             pStats = AsSWSCreature()->m_pStats;
-            i = pStats->m_nSpellLevelAbsorptionEffectIndex;
+            i = pStats->m_nSpellLevelAbsorptionPtr;
             while (i < m_appliedEffects.num)
             {
                 if (m_appliedEffects[i]->GetEffectType() >
@@ -2027,7 +2027,7 @@ void CSWSObject::LoadEffectList(CResGFF* pRes, CResStruct* pStruct)
 // Dead code: not in the PC executable
 void CSWSObject::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
 {
-    m_lScriptVars.LoadVarTable(pRes, pStruct);
+    m_ScriptVars.LoadVarTable(pRes, pStruct);
     m_lVarTable.LoadVarTable(pRes, pStruct);
 }
 // PC 0x004FBE60 GOG 0x0050B650 Xbox 0x001AA1B0
@@ -2685,7 +2685,7 @@ BOOL CSWSObject::SendDialogEntry(unsigned long nEntry)
 
     if (nEntry != 0xffffffff && (m_bDialogPaused != 0 || IsDialogDelay() != 0))
     {
-        m_nDialogReplyEntry = nEntry;
+        m_nDialogStoredEntry = nEntry;
         m_bDialogStored = 1;
         return TRUE;
     }
@@ -2696,7 +2696,7 @@ BOOL CSWSObject::SendDialogEntry(unsigned long nEntry)
 
     if (nResult == 10)
     {
-        m_nDialogReplyEntry = nEntry;
+        m_nDialogStoredEntry = nEntry;
         m_bDialogStored = 1;
         return TRUE;
     }
@@ -2731,7 +2731,7 @@ BOOL CSWSObject::SendDialogReplies()
     if (m_bDialogPaused != 0 || IsDialogDelay() != 0)
     {
         m_bDialogStored = 1;
-        m_nDialogReplyEntry = -1;
+        m_nDialogStoredEntry = -1;
     }
     else
     {
@@ -2785,12 +2785,12 @@ BOOL CSWSObject::UpdateDialog()
         return TRUE;
     }
 
-    unsigned long nReplyEntry = m_nDialogReplyEntry;
+    unsigned long nStoredEntry = m_nDialogStoredEntry;
     m_bDialogStored = 0;
     m_bDialogSoundStopped = FALSE;
-    if (nReplyEntry != 0xffffffff)
+    if (nStoredEntry != 0xffffffff)
     {
-        return SendDialogEntry(nReplyEntry);
+        return SendDialogEntry(nStoredEntry);
     }
     return SendDialogReplies();
 }
@@ -2799,9 +2799,9 @@ BOOL CSWSObject::RemoveObjectFromDialog(unsigned long oidObject)
 {
     if (m_pDialog != NULL && m_nId != oidObject)
     {
-        if ((m_pDialog->m_lstPlayers.IsEmpty() &&
+        if ((m_pDialog->m_lPlayers.IsEmpty() &&
              m_pDialog->GetCurrentPlayerId() == oidObject) ||
-            (!m_pDialog->m_lstPlayers.IsEmpty() &&
+            (!m_pDialog->m_lPlayers.IsEmpty() &&
              m_pDialog->RemovePlayer(oidObject) == 0))
         {
             return StopDialog();

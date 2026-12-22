@@ -581,7 +581,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 0x006
 #endif
             lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_SECURITY;
             lstActions[nAction].m_resIcon =
-                g_pRules->m_pSkills[CSWRules::SKILL_SECURITY].m_sIcon;
+                g_pRules->m_lstSkills[CSWRules::SKILL_SECURITY].m_sIcon;
         }
         if (m_bLockable && pServerDoor != 0 && !pServerDoor->m_bKeyRequired &&
             pCreature->m_pStats->GetCanUseSkill(CSWRules::SKILL_SECURITY))
@@ -901,7 +901,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbox 0x0
                 lstActions[nAction].m_oidTarget = (unsigned long)this;
                 lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_SECURITY;
                 lstActions[nAction].m_resIcon =
-                    g_pRules->m_pSkills[CSWRules::SKILL_SECURITY].m_sIcon;
+                    g_pRules->m_lstSkills[CSWRules::SKILL_SECURITY].m_sIcon;
                 nAction++;
                 bSecurity = TRUE;
             }
