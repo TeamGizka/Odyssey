@@ -2947,10 +2947,11 @@ void CPlayerCreature::UpdateHenchman()
             else
             {
                 BOOL bNoEffect = FALSE;
-                float nFacing = 0.0f;
+                int nFacing = 0;
                 BOOL bInstant = TRUE;
                 pHenchman->ClearAllActions();
-                pHenchman->AddAction(ACTION_JUMPTOPOINT, 0xFFFF, ACTION_PARAMETER_TYPE_FLOAT, &pBreadcrumb->m_fX, ACTION_PARAMETER_TYPE_FLOAT, &pBreadcrumb->m_fY, ACTION_PARAMETER_TYPE_FLOAT, &pBreadcrumb->m_fZ, ACTION_PARAMETER_TYPE_DWORD, &GetArea()->m_oidSelf, ACTION_PARAMETER_TYPE_INT, &bNoEffect);
+                CArea* pArea = GetArea();
+                pHenchman->AddAction(ACTION_JUMPTOPOINT, 0xFFFF, ACTION_PARAMETER_TYPE_FLOAT, &pBreadcrumb->m_fX, ACTION_PARAMETER_TYPE_FLOAT, &pBreadcrumb->m_fY, ACTION_PARAMETER_TYPE_FLOAT, &pBreadcrumb->m_fZ, ACTION_PARAMETER_TYPE_DWORD, &pArea->m_oidSelf, ACTION_PARAMETER_TYPE_INT, &bNoEffect);
                 pHenchman->AddAction(ACTION_SETFACING, 0xFFFF, ACTION_PARAMETER_TYPE_DWORD, &m_oidSelf, ACTION_PARAMETER_TYPE_INT, &nFacing, ACTION_PARAMETER_TYPE_INT, &bInstant);
             }
         }
@@ -2959,7 +2960,7 @@ void CPlayerCreature::UpdateHenchman()
     }
     else
     {
-        float nFacing = 0.0f;
+        int nFacing = 0;
         BOOL bInstant = TRUE;
         pHenchman->AddAction(ACTION_SETFACING, 0xFFFF, ACTION_PARAMETER_TYPE_DWORD, &m_oidSelf, ACTION_PARAMETER_TYPE_INT, &nFacing, ACTION_PARAMETER_TYPE_INT, &bInstant);
     }
@@ -4478,7 +4479,6 @@ int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
     return -1;
 }
 
-//
 //
 //
 //

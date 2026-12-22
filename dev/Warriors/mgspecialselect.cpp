@@ -290,7 +290,8 @@ void CPanelMGSpecialSelect::LoadWeapons()
             pnWeapons = g_pAppBase->GetGameOptions()->m_anMGUnlocked;
         else if (g_pAppBase->m_pCampaign && g_pAppBase->GetCampaign()->GetPlayerCreature())
         {
-            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetUnlockedSpecialWeapons(nUnlocked);
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            pPlayer->GetUnlockedSpecialWeapons(nUnlocked);
             pnWeapons = nUnlocked;
         }
         else
@@ -314,7 +315,7 @@ void CPanelMGSpecialSelect::LoadWeapons()
                 {
                     // The weapon must be one the player still has
                     bSelected = FALSE;
-                    for (int k = 0; k < MG_SPECIAL_SLOTS && !bSelected; k++)
+                    for (int k = 0; !bSelected && k < MG_SPECIAL_SLOTS; k++)
                     {
                         if (nUnlocked[k] == nWeapon)
                             bSelected = TRUE;
@@ -344,7 +345,6 @@ void CPanelMGSpecialSelect::LoadWeapons()
     }
     else
     {
-//
 //
 //
 //

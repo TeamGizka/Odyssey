@@ -905,107 +905,112 @@ int CEffectListHandler::OnRemoveEffectDecapitation(CGameObject* pObject, CGameEf
 // PC 0x0050D8C0
 int CEffectListHandler::OnApplyEffectDamageOverTime(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
-    if (!pObject || !pObject->AsCCreature() || !pEffect)
+    int nResult = DELETE_EFFECT;
+    if (pObject && pObject->AsCCreature() && pEffect)
     {
-        return DELETE_EFFECT;
-    }
-    CCreature* pCreature = pObject->AsCCreature();
-    int nRow = pEffect->GetRowIndex();
-    if (nRow <= 0 || pCreature->GetStatus(STATUS_POISONED, nRow))
-    {
-        return DELETE_EFFECT;
-    }
-    float fPeriod = 0.0f;
-    C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_POISON);
-    pTable->GetFLOATEntry(nRow, POISON_COLUMN_PERIOD, &fPeriod);
-    pEffect->m_fHeartbeatInterval = fPeriod;
-    CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidCreator);
-    CStyleDescriptor* pStyle = NULL;
-    if (pCreator)
-    {
-        int nStyle = pCreator->GetStyleIndex(pEffect->GetSpellId());
-        if (nStyle >= 0)
+        CCreature* pCreature = pObject->AsCCreature();
+        int nRow = pEffect->GetRowIndex();
+        if (nRow > 0 && !pCreature->GetStatus(STATUS_POISONED, nRow))
         {
-            pStyle = pCreator->m_lStyles[nStyle];
-        }
-    }
-    for (int nDamageType = 0; nDamageType < 4; nDamageType++)
-    {
-        int nDamage = 0;
-        pTable->GetINTEntry(nRow, nDamageType + POISON_COLUMN_DAMAGE, &nDamage);
-        if (nDamage > 0)
-        {
-            pEffect->SetInteger(nDamageType + 1, nDamage);
-            unsigned short nStatus = 0;
-            float fModifier = 1.0f;
-            switch (nDamageType)
+            float fPeriod = 0.0f;
+            C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_POISON);
+            pTable->GetFLOATEntry(nRow, POISON_COLUMN_PERIOD, &fPeriod);
+            pEffect->m_fHeartbeatInterval = fPeriod;
+            CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidCreator);
+            CStyleDescriptor* pStyle = NULL;
+            if (pCreator)
             {
-                case 0:
-                    nStatus = STATUS_POISON_HEALTH;
-                    fModifier = pStyle ? pStyle->m_fHealthDamageModifier : 0.0f;
-                    break;
-                case 1:
-                    nStatus = STATUS_POISON_CHI;
-                    fModifier = pStyle ? pStyle->m_fChiDamageModifier : 0.0f;
-                    break;
-                case 2:
-                    nStatus = STATUS_POISON_FOCUS;
-                    fModifier = pStyle ? pStyle->m_fFocusDamageModifier : 0.0f;
-                    break;
-                case 3:
-                    nStatus = STATUS_POISON_DRUNK;
-                    fModifier = pStyle ? pStyle->m_fDrunkDamageModifier : 0.0f;
-                    break;
+                int nStyle = pCreator->GetStyleIndex(pEffect->GetSpellId());
+                if (nStyle >= 0)
+                {
+                    pStyle = pCreator->m_lStyles[nStyle];
+                }
             }
-            pCreature->SetStatus(nStatus, TRUE, nRow, 2.0f);
-            pEffect->SetFloat(0, fModifier);
-        }
-    }
-    int nCrust = 0;
-    pTable->GetINTEntry(nRow, pCreature->IsLarge() ? POISON_COLUMN_CRUST_LARGE : POISON_COLUMN_CRUST, &nCrust);
-    if (nCrust > 0)
-    {
-        CCrustEffect::Create(nCrust, pCreature->m_oidSelf, EFFECT_LOD_ALWAYS, -2, TRUE, FALSE, TRUE);
-    }
-    int nSound = 0;
-    pTable->GetINTEntry(nRow, POISON_COLUMN_SOUND, &nSound);
-    if (nSound > 0)
-    {
-        pCreature->SoundSource_PlaySoundSet(nSound);
-    }
-    pCreature->SetStatus(STATUS_POISONED, TRUE, nRow, 2.0f);
-    int nAdditionalStatus = 0;
-    pTable->GetINTEntry(nRow, MODSTATOVERTIME_COLUMN_ADDITIONALSTATUS, &nAdditionalStatus);
-    if (nAdditionalStatus > 0)
-    {
-        pCreature->SetStatus((unsigned short)nAdditionalStatus, TRUE, nRow, 2.0f);
-        if (!pCreature->AsCPlayerCreature())
-        {
-            pCreature->m_bDisplayStatusFloaties = FALSE;
-            pCreature->SetStatus(STATUS_POISON_HELPLESS, TRUE, nRow, 2.0f);
-            pCreature->m_bDisplayStatusFloaties = TRUE;
-        }
-        pCreature->RemoveSlamVisualEffect();
-        pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
-    }
-    if ((pCreature->GetIsSelectedHenchman() || CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->m_oidSelf)) && pEffect->GetShowFloaties(pObject))
-    {
-        int nFloaty = 0;
-        pTable->GetINTEntry(nRow, POISON_COLUMN_FLOATY, &nFloaty);
-        if (pCreature->GetIsSelectedHenchman())
-        {
-            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
+            for (int nDamageType = 0; nDamageType < 4; nDamageType++)
             {
-                g_pAppBase->GetGuiManager()->GetCurrentSelectedHenchman()->SetHenchmanStatus(nFloaty, TRUE);
-                pEffect->m_nManagedFloatyID = nFloaty;
+                int nDamage = 0;
+                pTable->GetINTEntry(nRow, nDamageType + POISON_COLUMN_DAMAGE, &nDamage);
+                if (nDamage > 0)
+                {
+                    pEffect->SetInteger(nDamageType + 1, nDamage);
+                    unsigned short nStatus = 0;
+                    float fModifier = 1.0f;
+                    switch (nDamageType)
+                    {
+                        case 0:
+                            nStatus = STATUS_POISON_HEALTH;
+                            fModifier = pStyle ? pStyle->m_fHealthDamageModifier : 0.0f;
+                            break;
+                        case 1:
+                            nStatus = STATUS_POISON_CHI;
+                            fModifier = pStyle ? pStyle->m_fChiDamageModifier : 0.0f;
+                            break;
+                        case 2:
+                            nStatus = STATUS_POISON_FOCUS;
+                            fModifier = pStyle ? pStyle->m_fFocusDamageModifier : 0.0f;
+                            break;
+                        case 3:
+                            nStatus = STATUS_POISON_DRUNK;
+                            fModifier = pStyle ? pStyle->m_fDrunkDamageModifier : 0.0f;
+                            break;
+                    }
+                    pCreature->SetStatus(nStatus, TRUE, nRow, 2.0f);
+                    pEffect->SetFloat(0, fModifier);
+                }
             }
-        }
-        else
-        {
-            pEffect->m_nManagedFloatyID = CFloatyManager().CreateFloatyTextManaged(pCreature, FLOATY_TYPE_POISON, nFloaty);
+            int nCrust = 0;
+            int nColumn = POISON_COLUMN_CRUST;
+            if (pCreature->IsLarge())
+            {
+                nColumn = POISON_COLUMN_CRUST_LARGE;
+            }
+            pTable->GetINTEntry(nRow, nColumn, &nCrust);
+            if (nCrust > 0)
+            {
+                CCrustEffect::Create(nCrust, pCreature->m_oidSelf, EFFECT_LOD_ALWAYS, -2, TRUE, FALSE, TRUE);
+            }
+            int nSound = 0;
+            pTable->GetINTEntry(nRow, POISON_COLUMN_SOUND, &nSound);
+            if (nSound > 0)
+            {
+                pCreature->SoundSource_PlaySoundSet(nSound);
+            }
+            pCreature->SetStatus(STATUS_POISONED, TRUE, nRow, 2.0f);
+            int nAdditionalStatus = 0;
+            pTable->GetINTEntry(nRow, MODSTATOVERTIME_COLUMN_ADDITIONALSTATUS, &nAdditionalStatus);
+            if (nAdditionalStatus > 0)
+            {
+                pCreature->SetStatus((unsigned short)nAdditionalStatus, TRUE, nRow, 2.0f);
+                if (!pCreature->AsCPlayerCreature())
+                {
+                    pCreature->m_bDisplayStatusFloaties = FALSE;
+                    pCreature->SetStatus(STATUS_POISON_HELPLESS, TRUE, nRow, 2.0f);
+                    pCreature->m_bDisplayStatusFloaties = TRUE;
+                }
+                pCreature->RemoveSlamVisualEffect();
+                pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+            }
+            if ((pCreature->GetIsSelectedHenchman() || CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->m_oidSelf)) && pEffect->GetShowFloaties(pObject))
+            {
+                int nFloaty = 0;
+                pTable->GetINTEntry(nRow, POISON_COLUMN_FLOATY, &nFloaty);
+                if (pCreature->GetIsSelectedHenchman())
+                {
+                    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
+                    {
+                        g_pAppBase->GetGuiManager()->GetCurrentSelectedHenchman()->SetHenchmanStatus(nFloaty, TRUE);
+                        pEffect->m_nManagedFloatyID = nFloaty;
+                    }
+                }
+                else
+                {
+                    pEffect->m_nManagedFloatyID = CFloatyManager().CreateFloatyTextManaged(pCreature, FLOATY_TYPE_POISON, nFloaty);
+                }
+            }
+            nResult = STORE_EFFECT;
         }
     }
-    return STORE_EFFECT;
+    return nResult;
 }
 
 // PC 0x00507060
@@ -1384,11 +1389,6 @@ int CEffectListHandler::OnApplyEffectTransformed(CGameObject* pObject, CGameEffe
     return nResult;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //

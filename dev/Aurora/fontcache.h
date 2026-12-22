@@ -181,6 +181,36 @@ public:
 class CMetaFont
 {
 public:
+    CMetaFont(unsigned char nID, unsigned char nFontID, unsigned char nEaFontID, unsigned char nFlags, float fScale, float fEaScale)
+    {
+        m_nID = nID;
+        m_nFontID = nFontID;
+        m_nEaFontID = nEaFontID;
+        m_nFlags = nFlags;
+        m_fScale = fScale;
+        m_fEaScale = fEaScale;
+    }
+    CMetaFont(const CMetaFont& cMetaFont)
+    {
+        m_nID = cMetaFont.m_nID;
+        m_nFontID = cMetaFont.m_nFontID;
+        m_nEaFontID = cMetaFont.m_nEaFontID;
+        m_nFlags = cMetaFont.m_nFlags;
+        m_fScale = cMetaFont.m_fScale;
+        m_fEaScale = cMetaFont.m_fEaScale;
+    }
+    ~CMetaFont() {}
+    CMetaFont& operator=(const CMetaFont& cMetaFont)
+    {
+        m_nID = cMetaFont.m_nID;
+        m_nFontID = cMetaFont.m_nFontID;
+        m_nEaFontID = cMetaFont.m_nEaFontID;
+        m_nFlags = cMetaFont.m_nFlags;
+        m_fScale = cMetaFont.m_fScale;
+        m_fEaScale = cMetaFont.m_fEaScale;
+        return *this;
+    }
+
     int IsEaChar(wchar_t wChar) const;
     unsigned char GetFontID(wchar_t wChar) const;
 

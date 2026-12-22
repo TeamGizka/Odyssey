@@ -731,14 +731,7 @@ int MetaFontCollection::Init(char* sFileName, int nMetaFontID)
         sscanf(pLine, "%256[a-z]=%ld", sFontInfoFile, &nFlags);
         pText = NextLine(pLine);
 
-        CMetaFont cMetaFont;
-        cMetaFont.m_nID = (unsigned char)nMetaFontID;
-        cMetaFont.m_nFontID = nFontID;
-        cMetaFont.m_nEaFontID = nEaFontID;
-        cMetaFont.m_nFlags = (unsigned char)nFlags;
-        cMetaFont.m_fScale = fFontScale;
-        cMetaFont.m_fEaScale = fEaFontScale;
-        ms_pmapMetaFont->insert(MetaFontMap::value_type((unsigned char)nMetaFontID, cMetaFont));
+        ms_pmapMetaFont->insert(MetaFontMap::value_type((unsigned char)nMetaFontID, CMetaFont((unsigned char)nMetaFontID, nFontID, nEaFontID, (unsigned char)nFlags, fFontScale, fEaFontScale)));
     }
 
     free(pFileData);
