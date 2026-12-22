@@ -17938,7 +17938,8 @@ int CVirtualMachineCommands::ExecuteCommandOceanEnable(int nCommandId, int nPara
     if (g_pAppBase->GetCampaign() != NULL && g_pAppBase->GetCampaign()->GetActiveArea() != NULL)
     {
         Scene* pScene = (Scene*)g_pAppBase->GetCampaign()->GetActiveArea()->GetScene();
-        pScene->m_bOceanEnabled = (nState == 1);
+        bool bEnabled = (nState == 1);
+        pScene->m_bOceanEnabled = bEnabled;
         if (nState == 1)
         {
             char sNoTexture = '\0';
@@ -17947,7 +17948,6 @@ int CVirtualMachineCommands::ExecuteCommandOceanEnable(int nCommandId, int nPara
             CBaseMaterial* pMaterial = new CBaseMaterial();
             int nRoom = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nRoom;
             CRoom* pRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoom(nRoom);
-
             pScene->SetOceanFresnel(pRoom->m_fOceanFresnel);
             pScene->SetOceanPlaneHeight(pRoom->m_fOceanHeight);
             pScene->SetOceanClip(pRoom->m_fOceanClipNear, pRoom->m_fOceanClipFar);

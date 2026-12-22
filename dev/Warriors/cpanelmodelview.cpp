@@ -153,7 +153,6 @@ CPanelModelView::~CPanelModelView()
 //
 //
 //
-//
 // PC 0x0056DD60
 void CPanelModelView::Draw(float fElapsed)
 {
@@ -170,7 +169,8 @@ void CPanelModelView::Draw(float fElapsed)
     {
         m_cSceneView.SetEnabledFlag(TRUE);
 
-        if (m_cSceneView.m_pScene->m_pRooms == NULL)
+        CGuiScene* pScene = m_cSceneView.m_pScene;
+        if (pScene->m_pRooms == NULL)
         {
             LoadRoom();
             SetOffsetOfModel();
