@@ -3343,7 +3343,8 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
             m_cVoiceCue.SetLip(m_pParent->AsCCreature()->m_oidSelf.m_nId, sSound, TRUE);
         }
     }
-    CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(m_oidConversationOwner));
+    CObjectId oidOwner(m_oidConversationOwner);
+    CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(oidOwner);
     if (pOwner && pOwner->GetCGameObject_AI())
     {
         int nResult;
@@ -3404,7 +3405,6 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
     }
     SetFloatingTextDuration(fDuration);
 }
-
 // PC 0x004DA1D0
 void CGameObject_AI::SetConversationOwner(unsigned long oidOwner)
 {
