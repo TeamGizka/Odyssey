@@ -614,9 +614,9 @@ bool CCutsceneCamera::TargetMidpoint(CObjectId oidTarget, CObjectId oidTarget2, 
 {
     CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
     CGameObject* pTarget2 = g_pAppBase->GetCampaign()->GetGameObject(oidTarget2);
-    m_fTargetOffset = 0.0f;
     m_oidTarget = oidTarget;
     m_oidTarget2 = oidTarget2;
+    m_fTargetOffset = 0.0f;
     m_nTrackStyle = CUTSCENE_TRACK_LOOK_AT;
     if (pTarget != NULL && pTarget->GetCGameObject_Positional() && pTarget2 != NULL && pTarget2->GetCGameObject_Positional())
     {
