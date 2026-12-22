@@ -1111,7 +1111,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             SetInputClass(INPUT_CLASS_GAME, 1);
         }
         break;
-    case INPUT_EVENT_PREVIOUS_TARGET:
+    case INPUT_EVENT_NEXT_TARGET:
     case INPUT_EVENT_SELECT_NEXT:
         if (nValue != 0)
         {
@@ -1129,7 +1129,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             }
         }
         break;
-    case INPUT_EVENT_NEXT_TARGET:
+    case INPUT_EVENT_PREVIOUS_TARGET:
     case INPUT_EVENT_SELECT_PREVIOUS:
         if (nValue != 0)
         {
@@ -2432,7 +2432,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)
             SetInputClass(INPUT_CLASS_GAME, 1);
         }
         break;
-    case INPUT_EVENT_PREVIOUS_TARGET:
+    case INPUT_EVENT_NEXT_TARGET:
         if (nValue != 0)
         {
             if (m_pClientOptions->m_nCameraMode == CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED)
@@ -2449,7 +2449,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)
             }
         }
         break;
-    case INPUT_EVENT_NEXT_TARGET:
+    case INPUT_EVENT_PREVIOUS_TARGET:
         if (nValue != 0)
         {
             if (m_pClientOptions->m_nCameraMode == CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED)
