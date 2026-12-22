@@ -153,8 +153,9 @@ bool CCObject::HasSkeleton() const
 int CCObject::GetBlendTime(int nDuration, float fBlendFlag)
 {
     int nPercent = 20;
-    if ((fBlendFlag + 0.000001 < -2.0 || !(fBlendFlag - 0.000001 <= -2.0)) &&
-        !(fBlendFlag + 0.000001 < -3.0) && fBlendFlag - 0.000001 <= -3.0)
+    double dEpsilon = 0.000001f;
+    if ((fBlendFlag + dEpsilon < -2.0 || !(fBlendFlag - dEpsilon <= -2.0)) &&
+        !(fBlendFlag + dEpsilon < -3.0) && fBlendFlag - dEpsilon <= -3.0)
     {
         nPercent = 5;
     }

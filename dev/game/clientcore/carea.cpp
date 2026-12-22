@@ -688,6 +688,11 @@ void CCArea::AddObjectToArea(unsigned int nId)
     {
         switch (pObject->m_nObjectType)
         {
+        case C_OBJECT_TYPE_CREATURE:
+        case C_OBJECT_TYPE_ITEM:
+        case C_OBJECT_TYPE_PROJECTILE:
+            AddAreaObject(nId);
+            break;
         case C_OBJECT_TYPE_STORE:
         case C_OBJECT_TYPE_TRIGGER:
         case C_OBJECT_TYPE_PLACEABLE:
@@ -695,11 +700,6 @@ void CCArea::AddObjectToArea(unsigned int nId)
         case C_OBJECT_TYPE_WAYPOINT:
         case C_OBJECT_TYPE_SOUND:
             AddOwnedObject(nId);
-            break;
-        case C_OBJECT_TYPE_CREATURE:
-        case C_OBJECT_TYPE_ITEM:
-        case C_OBJECT_TYPE_PROJECTILE:
-            AddAreaObject(nId);
             break;
         default:
             break;
