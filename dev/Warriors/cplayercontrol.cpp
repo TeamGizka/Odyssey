@@ -987,39 +987,36 @@ int CPlayerControlCamRelative::Control(float fTime)
         if (m_bEnabled && !bIdle)
         {
             Vector vWorld = qFacing * vInput;
-            float fDesiredYaw = Yaw(vWorld);
+            float fWorldYaw = Yaw(vWorld);
             float fYaw = Yaw(m_pPlayer->m_cPositional.m_vOrientation);
             if (fYaw < 0.0f)
             {
                 fYaw += 360.0f;
             }
-            if (fDesiredYaw < 0.0f)
-            {
-                fDesiredYaw += 360.0f;
-            }
+            float fDesiredYaw = (fWorldYaw < 0.0f) ? (fWorldYaw + 360.0f) : fWorldYaw;
             float fDelta;
             if (fDesiredYaw > fYaw)
             {
                 fDelta = fDesiredYaw - fYaw;
-                if (fDelta > 180.0f)
+                if (fDelta <= 180.0f)
                 {
-                    m_fTurnDirection = -1.0f;
+                    m_fTurnDirection = 1.0f;
                 }
                 else
                 {
-                    m_fTurnDirection = 1.0f;
+                    m_fTurnDirection = -1.0f;
                 }
             }
             else
             {
                 fDelta = fYaw - fDesiredYaw;
-                if (fDelta > 180.0f)
+                if (fDelta <= 180.0f)
                 {
-                    m_fTurnDirection = 1.0f;
+                    m_fTurnDirection = -1.0f;
                 }
                 else
                 {
-                    m_fTurnDirection = -1.0f;
+                    m_fTurnDirection = 1.0f;
                 }
             }
             if (fDelta > 180.0f)
@@ -1050,9 +1047,9 @@ int CPlayerControlCamRelative::Control(float fTime)
                 {
                     Quaternion qTurn;
                     qTurn = YawPitchRoll(fTurn, 0.0f, 0.0f);
-                    Vector vDirection = normalize(qTurn * m_pPlayer->m_cPositional.m_vOrientation);
-                    m_pPlayer->SetOrientation(vDirection, TRUE, FALSE, 360.0f);
-                    m_vDirection = vDirection;
+                    vWorld = normalize(qTurn * m_pPlayer->m_cPositional.m_vOrientation);
+                    m_pPlayer->SetOrientation(vWorld, TRUE, FALSE, 360.0f);
+                    m_vDirection = vWorld;
                 }
             }
         }
