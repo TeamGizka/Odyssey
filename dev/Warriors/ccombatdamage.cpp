@@ -333,25 +333,25 @@ void CKnockbackInfo::ResolveKnockbackDirection(int nDirection)
         switch (nDirection)
         {
         case KNOCKBACK_FORCE_BACK:
-            m_vDirection = -vOrientation;
             m_nDirection = KNOCKBACK_DIRECTION_BACK;
+            m_vDirection = -vOrientation;
             break;
         case KNOCKBACK_FORCE_FRONT:
-            m_vDirection = vOrientation;
             m_nDirection = KNOCKBACK_DIRECTION_FRONT;
+            m_vDirection = vOrientation;
             break;
         case KNOCKBACK_FORCE_LEFT:
+            m_nDirection = KNOCKBACK_DIRECTION_LEFT;
             m_vDirection.m_fY = vOrientation.m_fX;
             m_vDirection.m_fX = -vOrientation.m_fY;
-            m_nDirection = KNOCKBACK_DIRECTION_LEFT;
             break;
         case KNOCKBACK_FORCE_RIGHT:
+            m_nDirection = KNOCKBACK_DIRECTION_RIGHT;
             m_vDirection.m_fX = vOrientation.m_fY;
             m_vDirection.m_fY = -vOrientation.m_fX;
-            m_nDirection = KNOCKBACK_DIRECTION_RIGHT;
             break;
         default:
-            return;
+            break;
         }
         m_vDirection.m_fZ = 0.0f;
         m_vDirection.Normalize();

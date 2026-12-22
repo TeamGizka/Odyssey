@@ -10662,16 +10662,17 @@ BOOL CCreature::StartStyleSwitch(unsigned long nStyle, int bInstant, int bForce)
         cElement.m_nStyleLevel = m_lStyles[nIndex]->m_nLevel;
         cElement.m_nReserved4 = nIndex;
         m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
-        m_bForceStyleSwitch = bForce;
-        return TRUE;
     }
-    if (m_lStyles[nIndex]->m_nDuration > 0)
+    else
     {
-        m_lStyles[nIndex]->Invalidate();
-        return FALSE;
+        if (m_lStyles[nIndex]->m_nDuration > 0)
+        {
+            m_lStyles[nIndex]->Invalidate();
+            return FALSE;
+        }
+        m_nPreviousStyle = m_lStyles[m_nCurrentStyleIndex]->m_nStyle;
+        m_nCurrentStyleIndex = nIndex;
     }
-    m_nPreviousStyle = m_lStyles[m_nCurrentStyleIndex]->m_nStyle;
-    m_nCurrentStyleIndex = nIndex;
     m_bForceStyleSwitch = bForce;
     return TRUE;
 }
@@ -10715,7 +10716,6 @@ BOOL CCreature::FinishStyleSwitch(unsigned long nStyle)
     m_pCombatAI->Initialize(GetId());
     return FALSE;
 }
-//
 
 // PC 0x004BDAC0
 void CCreature::SetCurrentStyleLevel(unsigned char nLevel)

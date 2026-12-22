@@ -439,12 +439,14 @@ void CCrustEffect::Reposition()
     int nCount = m_lstVisualEffects.num;
     if (nCount && pTarget)
     {
-        if (LengthSquared(m_lstVisualEffects[0]->m_pModel->GetPosition() - pTarget->m_cPositional.m_vPosition) > REPOSITION_DISTANCE)
+        CCrustVisualEffect* pEffect = m_lstVisualEffects[0];
+        if (LengthSquared(pEffect->m_pModel->GetPosition() - pTarget->m_cPositional.m_vPosition) > REPOSITION_DISTANCE)
         {
             Vector vPosition = pTarget->m_cPositional.m_vPosition;
             for (int i = 0; i < nCount; i++)
             {
-                m_lstVisualEffects[i]->m_pModel->SetPosition(vPosition);
+                CCrustVisualEffect* pEffect = m_lstVisualEffects[i];
+                pEffect->m_pModel->SetPosition(vPosition);
             }
         }
         if (m_bPositional && pTarget->GetAnimBase() && pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
@@ -452,7 +454,8 @@ void CCrustEffect::Reposition()
             Quaternion qOrientation = pTarget->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetOrientation();
             for (int i = 0; i < nCount; i++)
             {
-                m_lstVisualEffects[i]->m_pModel->SetOrientation(qOrientation);
+                CCrustVisualEffect* pEffect = m_lstVisualEffects[i];
+                pEffect->m_pModel->SetOrientation(qOrientation);
             }
         }
     }
@@ -827,9 +830,6 @@ void CCrustEffect::Finish(CCrustEffect* pEffect, int bInstant)
     }
 }
 
-//
-//
-//
 //
 //
 //

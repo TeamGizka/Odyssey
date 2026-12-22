@@ -1350,7 +1350,7 @@ MaxTree* Input::Read(char* sFileName)
     }
     if (*pData == 0)
     {
-        int nVersion = (unsigned char)(pData[2] & 0x7F);
+        int nVersion = pData[2] & ~0x80;
         unsigned char nPlatform = pData[2] >> 7;
         if (nVersion != AURIO_BINARY_VERSION)
         {
