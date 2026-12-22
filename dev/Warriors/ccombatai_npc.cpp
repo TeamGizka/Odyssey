@@ -2832,6 +2832,7 @@ void CCombatAI::HandleReflexiveNonTargetCombat()
 // PC 0x0043D220
 BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
 {
+    float fScale = 1.333f;
     if (m_pCreature == NULL)
     {
         return FALSE;
@@ -2864,16 +2865,15 @@ BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
         }
         float fTimeFactor = m_pCreature->m_fTimeFactor;
         float fSpeed = GetCombatSpeed();
-        float fScale;
         if (m_pCreature->m_bCombatAITargetted || m_pCreature->GetStatus(STATUS_NO_COMBAT_WALK))
         {
             fScale = 1.0f;
         }
-        else
+        else if (!m_bInitial)
         {
-            fScale = m_bInitial ? 1.333f : 1.5f;
+            fScale = 1.5f;
         }
-        float fMinStep = 1.0f / fScale * fSpeed * fDeltaTime;
+        float fMinStep = (1.0f / fScale) * fSpeed * fDeltaTime;
         float fMaxStep = fSpeed * fScale * fDeltaTime;
         if (m_nMoveState == COMBATAI_MOVE_CLOSER && m_fTargetDistance <= fMinStep && !m_pCreature->m_bCombatAITargetted)
         {
@@ -2922,7 +2922,7 @@ BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
         {
             fStep = fMaxStep;
         }
-        if (fStep < fMinStep)
+        if (!(fStep >= fMinStep))
         {
             CleanMovementVariables();
             return FALSE;
