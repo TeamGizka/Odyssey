@@ -465,7 +465,7 @@ int PartDanglyBone::RotateOutOfCollisionSphere(PartCollision* pCollision, const 
             for (int nRoot = 0; nRoot < 2; ++nRoot)
             {
                 float fCos = (fSign * fPerpendicular * fRoot + fTarget * fBone) / fSum;
-                if (fCos > -1.01f && fCos < 1.01f)
+                if (-1.01f < fCos && fCos < 1.01f)
                 {
                     if (fCos < -1.0f)
                     {
