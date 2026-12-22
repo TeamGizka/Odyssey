@@ -797,6 +797,7 @@ public:
         return m_lItems.num;
     }
     void SetTopVisible(short nTopItem, bool bOrganize);
+    void SetTopVisibleItem(short nTopVisibleItem) { m_nTopVisibleItem = nTopVisibleItem; }  // name inferred: the store without SetTopVisible's clamp (K2), no Android/Mac symbol
     int GetItemWidth()
     {
         return m_cItemExtent.m_nWidth - 2 * m_nPadding;
@@ -809,7 +810,6 @@ public:
         m_fAutoScrollDelay = fDelay;
     }
     void LoadProtoItem(CResGFF* pGFF, CResStruct& cStruct);
-
     int m_bMouseScrolling;
     int m_bMouseSelecting;
     CGuiBorder m_cBorder;

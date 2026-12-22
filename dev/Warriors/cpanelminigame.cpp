@@ -312,7 +312,7 @@ void CPanelMinigame::OnChangeItem(CGuiControl* pControl, long nParam)
             {
                 m_lbDesc.SetItemsOversized(FALSE);
             }
-            m_lbScore.m_nTopVisibleItem = pList->m_nTopVisibleItem;
+            m_lbScore.SetTopVisibleItem(pList->m_nTopVisibleItem);
             m_lbScore.SetSelectedControl(nMission, FALSE);
         }
     }
