@@ -25,7 +25,8 @@ float PartCollision::GetClothRadius() const
 // PC 0x005E15D0
 bool PartCollision::CollideSphere(const Vector& vCenter, float fRadius) const
 {
-    return CollideSphere(vCenter, fRadius, GetRadius());
+    double fOwnRadius = GetRadius();
+    return CollideSphere(vCenter, fRadius, fOwnRadius);
 }
 // PC 0x005E1610
 int PartCollision::SetState(char nState)
