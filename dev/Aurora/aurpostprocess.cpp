@@ -936,9 +936,12 @@ void MdlNodeTriMesh::CalculateTangentSpaceBasis()
     int nFace;
     for (nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
     {
-        Vector vFirst = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[0]]->m_vPosition;
-        Vector vSecond = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[1]]->m_vPosition;
-        Vector vThird = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[2]]->m_vPosition;
+        Vector vFirst;
+        vFirst = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[0]]->m_vPosition;
+        Vector vSecond;
+        vSecond = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[1]]->m_vPosition;
+        Vector vThird;
+        vThird = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[2]]->m_vPosition;
         Vector vFirstTexture = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[0]]->m_vTexture0;
         Vector vSecondTexture = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[1]]->m_vTexture0;
         Vector vThirdTexture = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[2]]->m_vTexture0;
@@ -948,10 +951,10 @@ void MdlNodeTriMesh::CalculateTangentSpaceBasis()
         float fS2 = vThirdTexture.m_fX - vFirstTexture.m_fX;
         float fT1 = vSecondTexture.m_fY - vFirstTexture.m_fY;
         float fT2 = vThirdTexture.m_fY - vFirstTexture.m_fY;
-        TriangleGradient(&vGradientS, vEdge1, vEdge2, fS1, fS2);
-        TriangleGradient(&vGradientT, vEdge1, vEdge2, fT1, fT2);
-        vTangent = normalize(vGradientS);
-        vBinormal = normalize(vGradientT);
+        TriangleGradient(&vGradientT, vEdge1, vEdge2, fS1, fS2);
+        TriangleGradient(&vGradientS, vEdge1, vEdge2, fT1, fT2);
+        vTangent = normalize(vGradientT);
+        vBinormal = normalize(vGradientS);
         Vector vNormal;
         vNormal = cross(vTangent, vBinormal);
         Vector vVertexNormal = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[0]]->m_vNormal;
