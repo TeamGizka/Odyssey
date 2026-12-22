@@ -10,8 +10,8 @@ void CSWCreatureStatsUpdate::SetCombatInformation(CCombatInformation* pInfo)
 CSWCreatureStatsUpdate::CSWCreatureStatsUpdate()
 {
     m_nExperience = -20;
-    m_n42 = -20;
-    m_n44 = -20;
+    m_nCurrentHP = -20;
+    m_nMaxHP = -20;
     m_nStrengthBase = 0xEC;
     m_nDexterityBase = 0xEC;
     m_nConstitutionBase = 0xEC;

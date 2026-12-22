@@ -76,8 +76,8 @@ void CSWSMessage::AddPlaceableAppearanceToMessage(CSWSPlaceable* pPlaceable)
     WriteBOOL(bLocked);
     BOOL bNotBlastable = pPlaceable->m_bNotBlastable;
     WriteBOOL(bNotBlastable);
-    BOOL bUnknown = pPlaceable->m_n32C;
-    WriteBOOL(bUnknown);
+    BOOL bPickable = pPlaceable->m_bPickable;
+    WriteBOOL(bPickable);
 
     CExoString sDescription;
 

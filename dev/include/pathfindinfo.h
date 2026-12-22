@@ -188,7 +188,7 @@ public:
     OBJECT_ID m_oidIgnoreCreature;
     OBJECT_ID m_oidUseTarget;
     int m_nPlotAttempts;
-    int m_nField_40;
+    int m_bTempPoints;
     float m_fTempPointEndX;
     float m_fTempPointEndY;
     float m_fTempPointEndZ;
@@ -221,29 +221,29 @@ public:
     OBJECT_ID* m_pAreaList;
 
     OBJECT_ID m_oidIgnoreDoor;
-    int m_nField_C0;
+    int m_nInterTileDeniedExits;
     int* m_pTileOpen;
     int* m_pTileClosed;
-    int m_nField_CC;
+    int m_nTilesToBeExplored;
     int* m_pTileParent;
     int* m_pTileCost;
-    int m_nField_D8;
-    int m_nField_DC;
-    int m_nField_E0;
+    int m_bFirstTileSearching;
+    float m_fFirstTileFValue;
+    int m_bFirstTileFValueInProgress;
     int m_nFirstTileCount;
     int* m_pFirstTileFValue;
     int* m_pFirstTileFValue2;
     CPathfindInfoIntraTileSuccessors** m_pcFirstTileFValueComputedAlternatives;
-    int* m_pField_F4;
+    int* m_pcFirstTileHashTable;
     BOOL m_bWayPointCut;
     int m_nWayPointCutState;
     char m_nWayPointCutCount;
     int m_nWayPointCutRemaining;
     Vector m_vWayPointOrigin;
     Vector m_vWayPointDirection;
-    int m_nField_120;
+    int m_nGridSideDistance;
     int m_nGridDistance;
-    int m_nField_128;
+    int m_nGridUpDistance;
     Vector m_vGridOrigin;
     Vector m_vGridSide;
     Vector m_vGridStep;
@@ -264,7 +264,7 @@ public:
     BOOL m_bWalkStraightLineOnly;
 
     int m_nDirectLineResult;
-    char m_bField_1A0;
+    char m_nTileSearchedCount;
     int m_nStartPathPoint;
     int m_nEndPathPoint;
     unsigned long* m_pPathPointDFSPath;

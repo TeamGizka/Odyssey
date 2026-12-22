@@ -50,10 +50,10 @@ void CPathfindInformation::ResetInterTileSearchData()
     {
         delete m_pTileCost;
     }
-    m_nField_C0 = 0;
+    m_nInterTileDeniedExits = 0;
     m_pTileOpen = NULL;
     m_pTileClosed = NULL;
-    m_nField_CC = 0;
+    m_nTilesToBeExplored = 0;
     m_pTileParent = NULL;
     m_pTileCost = NULL;
     ResetIntraTileSearchData();
@@ -242,14 +242,14 @@ void CPathfindInformation::ResetIntraTileSearchData()
     {
         DeleteFirstTileFValueAlternatives();
     }
-    m_nField_D8 = 0;
-    m_nField_DC = 0;
-    m_nField_E0 = 0;
-    if (m_pField_F4 != NULL)
+    m_bFirstTileSearching = 0;
+    m_fFirstTileFValue = 0;
+    m_bFirstTileFValueInProgress = 0;
+    if (m_pcFirstTileHashTable != NULL)
     {
-        delete m_pField_F4;
+        delete m_pcFirstTileHashTable;
     }
-    m_pField_F4 = NULL;
+    m_pcFirstTileHashTable = NULL;
 }
 
 // Dead code: not in the PC executable
@@ -970,7 +970,7 @@ void CPathfindInformation::ResetInterAreaSearchData()
 void CPathfindInformation::ResetAtEndOfPath()
 {
     m_bUsePlotGridPath = FALSE;
-    m_nField_40 = 0;
+    m_bTempPoints = 0;
     m_fTempPointEndX = 0;
     m_fTempPointEndY = 0;
     m_fTempPointEndZ = 0;
@@ -1001,7 +1001,7 @@ void CPathfindInformation::Initialize()
     m_bUsePlotGridPath = FALSE;
     m_oidSelf = OBJECT_INVALID;
     m_oidMovingTo = OBJECT_INVALID;
-    m_nField_40 = 0;
+    m_bTempPoints = 0;
     m_fTempPointEndX = 0.0f;
     m_fTempPointEndY = 0.0f;
     m_fTempPointEndZ = 0.0f;
@@ -1031,18 +1031,18 @@ void CPathfindInformation::Initialize()
     m_pAreaPathCost = NULL;
     m_nAreaListCount = 0;
     m_pAreaList = NULL;
-    m_nField_C0 = 0;
+    m_nInterTileDeniedExits = 0;
     m_pTileOpen = NULL;
     m_pTileClosed = NULL;
-    m_nField_CC = 0;
+    m_nTilesToBeExplored = 0;
     m_pTileParent = NULL;
     m_pTileCost = NULL;
-    m_nField_D8 = 0;
-    m_nField_DC = 0;
-    m_nField_E0 = 0;
+    m_bFirstTileSearching = 0;
+    m_fFirstTileFValue = 0;
+    m_bFirstTileFValueInProgress = 0;
     m_nFirstTileCount = 0;
     m_pcFirstTileFValueComputedAlternatives = NULL;
-    m_pField_F4 = NULL;
+    m_pcFirstTileHashTable = NULL;
     m_pFirstTileFValue = NULL;
     m_pFirstTileFValue2 = NULL;
     m_nMovementRate = 0;
@@ -1076,7 +1076,7 @@ void CPathfindInformation::Initialize()
     m_nPathPointState = 1;
     m_bUsePlotGridPath = FALSE;
     m_bWalkStraightLineOnly = FALSE;
-    m_bField_1A0 = 0;
+    m_nTileSearchedCount = 0;
     m_bIgnoreCreatures = FALSE;
     m_pfSmoothIntermediatePoints = NULL;
     m_pfPathPointStartPoints = NULL;

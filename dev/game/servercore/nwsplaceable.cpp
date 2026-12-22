@@ -46,7 +46,7 @@ CSWSPlaceable::CSWSPlaceable(OBJECT_ID oidSelf)
     : CSWSObject(CGameObject::OBJECT_TYPE_PLACEABLE, oidSelf, 0)
 {
     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(this, 0);
-    m_n32C = 0;
+    m_bPickable = 0;
     m_bOpen = FALSE;
     m_nLastHeartbeatScriptCalendarDay = 0;
     m_nLastHeartbeatScriptTimeOfDay = 0;
