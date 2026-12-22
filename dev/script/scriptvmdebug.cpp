@@ -1615,8 +1615,8 @@ void CVirtualMachineDebuggerInstance::SendCodeWindowUpdateCommands(CExoString sD
         {
             unsigned int nOffsetEnd;
             LoadScriptLine((unsigned char*)pScriptSource, nScriptSourceSize, nOffset, &nOffsetEnd, FALSE);
-            char* pLine = &pScriptSource[nOffset];
             unsigned long nLength = nOffsetEnd - nOffset;
+            char* pLine = &pScriptSource[nOffset];
             if (nLength >= VM_DEBUG_MESSAGE_BUFFER_SIZE - 0x10)
             {
                 nLength = VM_DEBUG_MESSAGE_BUFFER_SIZE - 0x10;
