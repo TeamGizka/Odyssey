@@ -30,7 +30,7 @@ public:
     void SetFadeMsg(unsigned long nStrRef);
 
 private:
-    static DWORD WINAPI PlayMoviesAsync(LPVOID pParam);
+    friend DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam);
     void RunMovieLoop(int nWait);
     void FinishMovie();
 
@@ -79,7 +79,7 @@ public:
     void AddMovie(const CExoString& sMovie) { m_lstMovies.Add(sMovie); }
 
 private:
-    static DWORD WINAPI PlayMoviesAsync(LPVOID pParam);
+    friend DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam);
 
     int RunMovieLoop(int nWait);
     void FinishMovie();

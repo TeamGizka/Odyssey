@@ -21,8 +21,8 @@ public:
     enum AreaFlags
     {
 
-
-        AREA_FLAG_SUPPRESS_WEATHER = 1,
+        AREA_FLAG_INTERIOR = 1,
+        AREA_FLAG_UNDERGROUND = 2,
         AREA_FLAG_HEAT_SHIMMER = 8
     };
 

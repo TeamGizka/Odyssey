@@ -329,7 +329,7 @@ public:
         INVENTORY_UNEQUIP = 7,
         INVENTORY_UNEQUIP_CANCEL = 8,
         INVENTORY_LEARN_SCROLL = 14,
-        INVENTORY_LEARN_SCROLL_SOUND = 15
+        INVENTORY_CONFIRM_DROP = 15
     };
 
     enum GameObjectUpdateRecord
@@ -759,7 +759,7 @@ public:
 
         MODULE_LOAD = 1,
         MODULE_UPDATE_TIME = 3,
-        MODULE_SUCCESS = 6,
+        MODULE_LOADING = 6,
         MODULE_UNLOAD = 8,
         MODULE_EXPORT_REPLY = 10,
         MODULE_START_NEW = 11,
@@ -1569,9 +1569,9 @@ public:
     {
         LOGIN_ACCEPTED = 5,
         LOGIN_ACKNOWLEDGED = 6,
-        LOGIN_PLAYER_RECORDS = 10,
-        LOGIN_END_LOAD_BAR = 16,
-        LOGIN_CHARACTER_REPLY = 18
+        LOGIN_CHARACTER_QUERY = 10,
+        LOGIN_NEED_CHARACTER = 16,
+        LOGIN_CHARACTER_FAIL = 18
     };
 
     enum { LOGIN_PLAYER_CAPACITY = 2 };

@@ -216,7 +216,7 @@ void CVirtualMachineStack::AddToTopOfStack(int nType)
 
     if (m_nStackPointer == m_nTotalSize)
     {
-        m_nTotalSize += 256;
+        m_nTotalSize += VM_STACK_ALLOCATION_INCREMENT;
         pValues = new CVirtualMachineStackValue[m_nTotalSize];
         pTypes = new char[m_nTotalSize];
         if (m_nStackPointer != 0)
@@ -858,7 +858,7 @@ void CVirtualMachineStack::CopyFromStack(CVirtualMachineStack* pStack,
     nAllocated = nStackSize + nBaseSize;
     if (nAllocated != 0)
     {
-        nAllocated += VM_STACK_ALLOCATION_INCREMENT;
+        nAllocated += VM_STACK_COPY_INCREMENT;
         m_pTypes = new char[nAllocated];
         m_pValues = new CVirtualMachineStackValue[nAllocated];
         m_nStackPointer = nStackSize + nBaseSize;

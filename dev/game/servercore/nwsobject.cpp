@@ -3500,19 +3500,19 @@ void CSWSObject::CalculateLastSpellProjectileTime(unsigned char nProjectileType)
         nProjectileType = pSpell->m_nProjectileType;
     switch (nProjectileType)
     {
-    case CSWSpell::PROJECTILE_TYPE_DOUBLE_SPEED:
+    case CSWSpell::PROJECTILE_TYPE_HOMING:
         fSpeed *= 2.0f;
         break;
-    case CSWSpell::PROJECTILE_TYPE_FIXED_TIME:
+    case CSWSpell::PROJECTILE_TYPE_HIGH_BALLISTIC:
         m_nLastSpellProjectileTime = SPELL_PROJECTILE_FIXED_TIME;
         return;
-    case CSWSpell::PROJECTILE_TYPE_FAST:
+    case CSWSpell::PROJECTILE_TYPE_ACCELERATING:
         fSpeed *= 1.5f;
         break;
-    case CSWSpell::PROJECTILE_TYPE_DISTANCE_SPEED:
+    case CSWSpell::PROJECTILE_TYPE_LINKED:
         fSpeed = magnitude(vDistance) * 0.5f;
         break;
-    case CSWSpell::PROJECTILE_TYPE_SLOW:
+    case CSWSpell::PROJECTILE_TYPE_BOUNCE:
         fSpeed *= 0.4f;
         break;
     }
@@ -3522,7 +3522,7 @@ void CSWSObject::CalculateLastSpellProjectileTime(unsigned char nProjectileType)
     else
     {
         m_nLastSpellProjectileTime = (unsigned long)(magnitude(vDistance) / fSpeed * 1000.0f);
-        if (pSpell->m_nProjectileType == CSWSpell::PROJECTILE_TYPE_DELAYED)
+        if (pSpell->m_nProjectileType == CSWSpell::PROJECTILE_TYPE_SPIRAL)
             m_nLastSpellProjectileTime += SPELL_PROJECTILE_EXTRA_DELAY;
     }
 }

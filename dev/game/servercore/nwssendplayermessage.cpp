@@ -2130,12 +2130,12 @@ BOOL CSWSMessage::SendServerToPlayerLogin_CharacterQuery(
         return FALSE;
     }
     nPlayerId = pPlayer->m_nPlayerId;
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, 10, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, CSWCMessage::LOGIN_CHARACTER_QUERY, pMessage, nMessageSize);
 }
 // PC 0x0056C7F0  Xbox 0x0022F9E0
 BOOL CSWSMessage::SendServerToPlayerLogin_NeedCharacter(unsigned long nPlayerId)
 {
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, 16, NULL, 0);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, CSWCMessage::LOGIN_NEED_CHARACTER, NULL, 0);
 }
 // PC 0x0056C850  Xbox 0x0022FA60
 BOOL CSWSMessage::SendServerToPlayerModule_SaveGameStatus(unsigned char nStatus)
@@ -2254,7 +2254,7 @@ BOOL CSWSMessage::SendServerToPlayerModule_ExportReply(CSWSPlayer* pPlayer)
 // PC 0x0056CB10  Xbox 0x0022FD20
 BOOL CSWSMessage::SendServerToPlayerModule_Loading(CSWSPlayer* pPlayer)
 {
-    return SendServerToPlayerMessage(pPlayer->m_nPlayerId, MESSAGE_MODULE, 6, NULL, 0);
+    return SendServerToPlayerMessage(pPlayer->m_nPlayerId, MESSAGE_MODULE, MODULE_LOADING, NULL, 0);
 }
 // PC 0x0056CB80  Xbox 0x0022FDB0
 BOOL CSWSMessage::SendServerToPlayerSaveLoad_Status(CSWSPlayer* pPlayer,
@@ -8601,7 +8601,7 @@ BOOL CSWSMessage::SendServerToPlayerLogin_Fail(unsigned long nPlayerId,
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, 18, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, CSWCMessage::LOGIN_CHARACTER_FAIL, pMessage, nMessageSize);
 }
 // Dead code: not in the PC executable
 BOOL CSWSMessage::SendServerToPlayerParty_Invite(unsigned long nPlayerId,

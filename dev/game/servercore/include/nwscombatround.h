@@ -326,9 +326,9 @@ public:
 
     enum { ATTACK_RESULT_MISS = 4 };
 
-    enum { ATTACK_RESULT_DEFLECTED = 8 };
+    enum { ATTACK_RESULT_PARRIED = 8 };
 
-    enum { ATTACK_RESULT_REFLECTED = 9 };
+    enum { ATTACK_RESULT_DEFLECTED = 9 };
 
     CSWSCombatAttackData();
     ~CSWSCombatAttackData();

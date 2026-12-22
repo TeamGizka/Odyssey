@@ -57,8 +57,6 @@
 #include "swmain.h"
 
 #define ACTION_QUEUE_SIZE 10
-#define AREA_FLAG_INTERIOR 0x0001
-#define AREA_FLAG_UNDERGROUND 0x0002
 #define CCMESSAGE_TYPE_FEEDBACK_SELF 4
 #define COMBAT_ROUND_STRUCT_ID 0xCADA
 #define DETECT_MODE_ACTIVE 1
@@ -6285,7 +6283,7 @@ BOOL CSWSCreature::DoListenDetection(CSWSCreature* pCreature, BOOL bInvisible)
     }
     if (fObstruction > 0.0f)
     {
-        if ((GetArea()->m_nFlags & AREA_FLAG_INTERIOR) || (GetArea()->m_nFlags & AREA_FLAG_UNDERGROUND))
+        if ((GetArea()->m_nFlags & CSWArea::AREA_FLAG_INTERIOR) || (GetArea()->m_nFlags & CSWArea::AREA_FLAG_UNDERGROUND))
         {
             CPathfindInformation* pInfo = GetArea()->m_pAreaPathfindInformation;
             pInfo->SetNewPointStartX(m_vPosition.m_fX);

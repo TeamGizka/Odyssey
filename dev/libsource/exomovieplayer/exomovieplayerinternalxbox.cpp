@@ -147,7 +147,7 @@ void CExoMoviePlayerInternal::HideFadePanel(BOOL bWait)
     m_critSect.LeaveCriticalSection();
 }
 // PC 0x00405B30  Xbox 0x00304320
-DWORD WINAPI CExoMoviePlayerInternal::PlayMoviesAsync(LPVOID pParam)
+DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam)
 {
     CExoMoviePlayerInternal* self;
     int i;
@@ -190,7 +190,7 @@ CExoMoviePlayerInternal::CExoMoviePlayerInternal()
     m_hWakeEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
     m_hWorkerThread = CreateThread(
         NULL, 0x8000,
-        (LPTHREAD_START_ROUTINE)CExoMoviePlayerInternal::PlayMoviesAsync, this,
+        (LPTHREAD_START_ROUTINE)AsyncPlayThreadProc, this,
         0, (LPDWORD)&m_dwWorkerThreadId);
     m_nCurrentMovie = 0;
     m_bCancelMovie = FALSE;
