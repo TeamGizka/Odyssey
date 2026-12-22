@@ -1202,29 +1202,29 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
         m_nReserved4480 = TRUE;
         m_pCamTransitionManager->InitiateTransition(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
     }
-
+    BOOL bVisibility = FALSE;
     m_nRoom = -1;
     if (pArea->m_nRooms > 0)
     {
-        // the room of the camera decides what is drawn, the room of the player
-        // stands in for it when the camera is outside of the layout
         CAurScene* pScene = pArea->m_pScene;
-        if (pScene->LoadVisibility(pArea->GetLayout()->GetResRefStr()))
+        bVisibility = pScene->LoadVisibility(pArea->GetLayout()->GetResRefStr());
+    }
+    if (bVisibility)
+    {
+        m_nRoom = pArea->GetRoomIndex(pCamera->GetPosition());
+        if (m_nRoom < 0)
         {
-            m_nRoom = pArea->GetRoomIndex(pCamera->GetPosition());
-            if (m_nRoom < 0)
-            {
-                m_nRoom = pArea->GetRoomIndex(m_cPositional.m_vPosition);
-            }
-            EXOASSERTMSG(m_nRoom >= 0, "Neither player nor camera is in a room.");
-            pArea->m_pScene->SetCurrentRoom(m_nRoom);
-            pArea->OnEnterNewRoom(NULL, pArea->GetRoom(m_nRoom), TRUE);
+            m_nRoom = pArea->GetRoomIndex(m_cPositional.m_vPosition);
         }
+        EXOASSERTMSG(m_nRoom >= 0, "Neither player nor camera is in a room.");
+        pArea->m_pScene->SetCurrentRoom(m_nRoom);
+        pArea->OnEnterNewRoom(NULL, pArea->GetRoom(m_nRoom), TRUE);
     }
     else
     {
         pArea->m_pScene->SetCurrentRoom(-1);
     }
+
     g_pExoSound->StartMusic();
     m_nLastBreadcrumbUpdate = 0;
     m_nLastHenchmanUpdate = 0;
