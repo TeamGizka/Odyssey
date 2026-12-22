@@ -1731,10 +1731,10 @@ int CVirtualMachineCommands::ExecuteCommandActionMoveToPoint(int nCommandId, int
             return VM_ERROR_STACK_POP;
         }
     }
+    CGameObject* pObject;
+    CGameObject* pArea;
     if (m_bValidObjectRunScript == TRUE)
     {
-        CGameObject* pObject;
-        CGameObject* pArea;
         if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject) == CObjectStorage::RC_SUCCESS &&
             pObject->AsCCreature() != NULL)
         {
@@ -1745,13 +1745,14 @@ int CVirtualMachineCommands::ExecuteCommandActionMoveToPoint(int nCommandId, int
             }
             if (pArea != NULL && pObject->m_oidSelf.GetObjectType() == OBJECT_TYPE_CREATURE)
             {
+                CObjectId oidTarget = CObjectId::INVALID_OID;
                 if (nCommandId == COMMAND_ACTION_MOVE_TO_LOCATION)
                 {
-                    pObject->AsCCreature()->AddMoveToPointAction(ACTION_GROUP_NEW, pLocation->m_vPosition, CObjectId::INVALID_ID, nRunType, 0.0f, 0.0f, nMoveAnim, -1);
+                    pObject->AsCCreature()->AddMoveToPointAction(ACTION_GROUP_NEW, pLocation->m_vPosition, oidTarget.m_nId, nRunType, 0.0f, 0.0f, nMoveAnim, -1);
                 }
                 else if (nCommandId == COMMAND_ACTION_FORCE_MOVE_TO_LOCATION)
                 {
-                    pObject->AsCCreature()->AddMoveToPointAction(ACTION_GROUP_NEW, pLocation->m_vPosition, CObjectId::INVALID_ID, nRunType, 0.0f, fTimeout, nMoveAnim, -1);
+                    pObject->AsCCreature()->AddMoveToPointAction(ACTION_GROUP_NEW, pLocation->m_vPosition, oidTarget.m_nId, nRunType, 0.0f, fTimeout, nMoveAnim, -1);
                 }
                 delete pLocation;
                 return 0;
@@ -2610,7 +2611,6 @@ int CVirtualMachineCommands::ExecuteCommandAurPostString(int nCommandId, int nPa
     return 0;
 }
 
-//
 //
 //
 //

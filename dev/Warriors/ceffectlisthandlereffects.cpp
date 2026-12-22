@@ -4933,6 +4933,9 @@ int CEffectListHandler::OnApplyEffectModStatPercentageBased(CGameObject* pObject
                                 n2DAEffect = EFFECT_2DA_MODIFYDRUNK;
                                 nAmount = (int)(pCreature->GetDrunkBase() * (nPercentage * 0.01f));
                                 break;
+                            default:
+                                n2DAEffect = 0;
+                                break;
                         }
                         CGameEffect* pModify = g_pAppBase->GetCampaign()->Create2DAEffect(n2DAEffect, nAmount);
                         pModify->SetCreator(pEffect->m_oidCreator);
@@ -4952,9 +4955,6 @@ int CEffectListHandler::OnRemoveEffectModStatPercentageBased(CGameObject* pObjec
     return DELETE_EFFECT;
 }
 
-//
-//
-//
 //
 //
 //

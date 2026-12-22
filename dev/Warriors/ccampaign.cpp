@@ -6122,7 +6122,6 @@ int CCampaign::PolymorphPlayerToHenchman(int nHenchman)
 //
 //
 //
-//
             EXOASSERTMSG(FALSE, "Failed to import the player when polymorphing back to player!");
             return FALSE;
         }
@@ -6175,6 +6174,7 @@ int CCampaign::PolymorphPlayerToHenchman(int nHenchman)
     }
     return FALSE;
 }
+//
 
 // PC 0x0042BA90
 int CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)

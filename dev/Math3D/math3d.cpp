@@ -907,15 +907,15 @@ int IntersectLineSegments2d(const Vector& vStart, const Vector& vEnd,
     }
 
     double afFirst[4];
-    afFirst[0] = fSideStartX * fSideDeltaY;
-    afFirst[1] = -fSideStartY * fSideDeltaX;
-    afFirst[2] = -fStartX * fSideDeltaY;
-    afFirst[3] = fSideDeltaX * fStartY;
+    afFirst[0] = (double)fSideStartX * fSideDeltaY;
+    afFirst[1] = (double)-fSideStartY * fSideDeltaX;
+    afFirst[2] = (double)-fStartX * fSideDeltaY;
+    afFirst[3] = (double)fSideDeltaX * fStartY;
     double afSecond[4];
-    afSecond[0] = fStartX * fDeltaY;
-    afSecond[1] = -fStartY * fDeltaX;
-    afSecond[2] = -fSideStartX * fDeltaY;
-    afSecond[3] = fSideStartY * fDeltaX;
+    afSecond[0] = (double)fStartX * fDeltaY;
+    afSecond[1] = (double)-fStartY * fDeltaX;
+    afSecond[2] = (double)-fSideStartX * fDeltaY;
+    afSecond[3] = (double)fSideStartY * fDeltaX;
 
     float fPosition = (float)(IntersectLineSegments2d_NumericAdd(afFirst, 4) / fDenominator);
     float fSidePosition = (float)(IntersectLineSegments2d_NumericAdd(afSecond, 4) / -fDenominator);

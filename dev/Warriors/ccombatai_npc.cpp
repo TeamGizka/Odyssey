@@ -2485,13 +2485,12 @@ void CCombatAI::GetStateProbabilities(float* pfProbabilities)
         if (pfProbabilities[0] <= 0.0f)
         {
             pfProbabilities[3] += pfProbabilities[4];
-            pfProbabilities[4] = 0.0f;
         }
         else
         {
             pfProbabilities[0] += pfProbabilities[4];
-            pfProbabilities[4] = 0.0f;
         }
+        pfProbabilities[4] = 0.0f;
     }
 
     if (!m_bBoss)
