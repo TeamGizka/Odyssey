@@ -306,6 +306,7 @@ public:
     unsigned int GetFieldCount(CResGFFStruct* pStruct);
     int IsDataInPlace(unsigned int nType);
     void GetGFFFileInfo(CExoString* psFileType, CExoString* psFileVersion);
+    BOOL GetDataFromPointer(void* pData, int nDataSize);
     void SetFileType(char* szFileType);
     char* GetFieldLabel(CResStruct* pStructure, unsigned int nIndex);
     char* GetFieldStringID(CResStruct* pStructure, unsigned int nIndex);

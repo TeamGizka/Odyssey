@@ -45,6 +45,8 @@ public:
     BOOL GetTextureAttrib(unsigned int* pnWidth, unsigned int* pnHeight, unsigned char* pnDepth);
     unsigned char* GetTextureDataPtr();
     unsigned int GetTextureDataSize();
+    BOOL CopyTextureData(unsigned char* pData);
+    void PackAndSave(char* sFileName);
     BOOL LoadTexture();
     void UnloadTexture();
     BOOL ReadTextureHeader(int* pnWidth, int* pnHeight, int* pnBytesPerPixel);
@@ -62,6 +64,8 @@ public:
     int GetProcessedTextureDataSize();
     unsigned char* GetProcessedTextureTXIPtr();
     int GetProcessedTextureTXISize();
+    int GetTextureSize();
+    unsigned char* GetPtrToResHelperInfo();
     BOOL LoadTexture();
     void UnloadTexture();
     BOOL ReadProcessedTextureHeader(int* pnWidth, int* pnHeight, char* pnEncoding, int* pnCompressedSize,
@@ -129,6 +133,7 @@ public:
     BOOL Load();
     void Unload();
     unsigned int GetModelDataSize();
+    unsigned char* GetPtrToResHelperInfo();
     unsigned char* GetModelDataPtr();
 };
 
@@ -168,6 +173,7 @@ public:
                                              char* pnMipMapCount);
     static void* GetResource(char* szName, char* szExtension, int* pnSize, unsigned short* pnType);
     static void ReleaseResource(void* pResource, int nSize, unsigned short nType);
+    static void RequestModel(char* szName);
     CAuroraInterface();
 };
 

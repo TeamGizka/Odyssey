@@ -116,6 +116,7 @@ public:
     CResRef(const CExoString& sString);
     unsigned char* GetResRef() const;
     char* GetResRefStr() const;
+    void GetResRef(unsigned char* pResRef);
     void CopyToString(char* pString) const;
 
 
@@ -132,6 +133,7 @@ public:
     CResRef operator+=(const CExoString& sString);
     int operator!=(const CResRef& other) const;
     int operator==(const CExoString& sString) const;
+    int operator!();
 
     unsigned char m_resRef[16];
 
@@ -1057,8 +1059,17 @@ public:
     Vector GetTrackPosition(int nTrack);
     CResRef GetObstacleName(int nObstacle);
     Vector GetObstaclePosition(int nObstacle);
+    void GetDoorHookName(int nDoorHook, CExoString& sName);
+    void GetDoorHookRoomName(int nDoorHook, CExoString& sRoomName);
+    Vector GetDoorHookPosition(int nDoorHook);
+    Quaternion GetDoorHookOrientation(int nDoorHook);
+    int GetDoorHookUniqueType(int nDoorHook);
+    void GetAPLModelName(int nAPL, CExoString& sModelName);
+    Vector GetAPLPosition(int nAPL);
+    Quaternion GetAPLOrientation(int nAPL);
     int LoadLayout(const CExoString& sLayout);
     int LoadLayout(const CResRef& cResRef);
+    int LoadLayout(const CExoString& sLayout, char** ppData, int* pnSize);
 
     unsigned char m_aUnmapped[4];
     int m_bLayoutLoaded;
@@ -1198,6 +1209,7 @@ public:
     CKeyTableEntry* AddKey(const CResRef& resRef, unsigned short nType,
                            unsigned int nResId, int);
     CKeyTableEntry* FindKey(const CResRef& resRef, unsigned short nType);
+    CKeyTableEntry* FindKey(CRes* pRes);
     CExoStringList* GetKeysOfType(unsigned short nType);
     CRes* GetRes(const CResRef& resRef, unsigned short nType);
     unsigned int GetResID(const CResRef& resRef, unsigned short nType);
@@ -1501,6 +1513,10 @@ public:
                      CResRef& cNewResRef);
     CExoStringList* GetResOfType(unsigned short nType, int bEncapsulatedOnly);
     CExoStringList* GetResOfType(unsigned short nType, CRes* pRes);
+    CExoStringList* GetResOfType(unsigned short nType);
+    void AddRefCount(const CExoString& sName);
+    void DeleteRefCount(const CExoString& sName);
+    int GetRefCount(const CExoString& sName);
     CExoStringList* GetResOfTypeFromTable(
         CExoLinkedList& lstTables, unsigned short nType);
     CRes* GetResObject(const CResRef& cResRef, unsigned short nType);
@@ -1608,7 +1624,6 @@ void AsyncRimLoadThreadProc(void* pParameter);
 
 
 extern CExoResMan* g_pExoResMan;
-extern const int g_nExoResManLogFile;
 
 extern int g_bModifiedSound;
 

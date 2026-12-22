@@ -6,9 +6,13 @@
 // The debug object keeps one slot per log file; Jade opens none of them.
 #define EXODEBUG_LOG_FILE_COUNT 6
 
-// The log files by number; 2 to 5 have no name in the binaries
-extern const int g_nScriptLogFile = 0;
-extern const int g_nExoResManLogFile = 1;
+// The log files by number
+const int CExoDebug::LOG_LOG = 0;
+const int CExoDebug::WARNING_LOG = 1;
+const int CExoDebug::RESOURCE_LOG = 2;
+const int CExoDebug::COMBAT_LOG = 3;
+const int CExoDebug::DIALOG_LOG = 4;
+const int CExoDebug::MAX_LOG_FILES = 5;
 
 // PC 0x005A3290
 void CExoDebug::Warning(int nLine, char* sFile, const char* sMessage)

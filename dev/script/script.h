@@ -78,7 +78,6 @@ enum VirtualMachineError
 #define VM_MAX_SCRIPTS 8
 #define OBJECT_INVALID 0xFFFFFFFF
 #define VM_DEBUG_PRINTF ((CExoString*)g_pExoBase->GetExoDebug())->DummyFormat
-extern const int g_nScriptLogFile;
 #define VM_MAX_INSTRUCTION_PTR_LEVEL 128
 
 union CVirtualMachineStackValue

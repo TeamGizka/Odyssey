@@ -18619,8 +18619,8 @@ int CVirtualMachineCommands::ExecuteCommandPrintFloat(int nCommandId, int nParam
     }
     CExoString* pLog = &g_pExoBase->GetExoDebug()->m_sLogDirectory;
     pLog->DummyFormat(sFormat.CStr(), fFloat);
-    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
-    g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
+    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+    g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     return 0;
 }
 
@@ -18642,14 +18642,14 @@ int CVirtualMachineCommands::ExecuteCommandPrintInteger(int nCommandId, int nPar
     if (bPrepend == TRUE)
     {
         g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("PRINTINTEGER: %d\n", nInteger);
-        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
-        g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+        g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     }
     else
     {
         g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%d\n", nInteger);
-        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
-        g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+        g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     }
     return 0;
 }
@@ -18666,8 +18666,8 @@ int CVirtualMachineCommands::ExecuteCommandPrintLogEntry(int nCommandId, int nPa
     CExoString sTimeStamp = g_pExoBase->GetExoDebug()->GetCurrentTimeStamp(": ");
     CExoString* pLog = &g_pExoBase->GetExoDebug()->m_sLogDirectory;
     pLog->DummyFormat("%s %s\n", sTimeStamp.CStr(), sLogEntry.CStr());
-    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
-    g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
+    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+    g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     return 0;
 }
 
@@ -18689,14 +18689,14 @@ int CVirtualMachineCommands::ExecuteCommandPrintObject(int nCommandId, int nPara
     if (bPrepend == TRUE)
     {
         g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("PRINTOBJECT: %x\n", oidObject);
-        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
-        g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+        g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     }
     else
     {
         g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x\n", oidObject);
-        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
-        g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+        g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     }
     return 0;
 }
@@ -18726,8 +18726,8 @@ int CVirtualMachineCommands::ExecuteCommandPrintString(int nCommandId, int nPara
     {
         pLog->DummyFormat("%s\n", sString.CStr());
     }
-    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
-    g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
+    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+    g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     return 0;
 }
 
@@ -18749,14 +18749,14 @@ int CVirtualMachineCommands::ExecuteCommandPrintVector(int nCommandId, int nPara
     if (bPrepend == TRUE)
     {
         g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("PRINTVECTOR: %.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
-        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
-        g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+        g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     }
     else
     {
         g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
-        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
-        g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::LOG_LOG);
+        g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::LOG_LOG);
     }
     return 0;
 }

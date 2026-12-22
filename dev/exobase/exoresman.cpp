@@ -1071,8 +1071,8 @@ CRes::~CRes()
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("ExoResMan.cpp CRes::~CRes(): CRes destroyed while still in demand. RESID: %ld\n", m_nResId);
-        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nExoResManLogFile);
-        g_pExoBase->GetExoDebug()->FlushLogFile(g_nExoResManLogFile);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, CExoDebug::WARNING_LOG);
+        g_pExoBase->GetExoDebug()->FlushLogFile(CExoDebug::WARNING_LOG);
     }
     Dump(TRUE);
 }

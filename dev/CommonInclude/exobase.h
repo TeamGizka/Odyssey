@@ -67,10 +67,13 @@ public:
     BOOL operator!=(const CExoString& sString) const;
     BOOL operator!=(const char* szString) const;
     BOOL operator<(const CExoString& sString) const;
+    BOOL operator<(const char* szString) const;
     BOOL operator>(const CExoString& sString) const;
     BOOL operator>(const char* szString) const;
     BOOL operator<=(const CExoString& sString) const;
+    BOOL operator<=(const char* szString) const;
     BOOL operator>=(const CExoString& sString) const;
+    BOOL operator>=(const char* szString) const;
     char operator[](int nIndex) const;
     CExoString operator+(const CExoString& sString) const;
     CExoString& operator+=(const CExoString& sString);
@@ -101,11 +104,6 @@ public:
     CExoString UpperCase() const;
     void PrintInfo();
 };
-//
-//
-//
-//
-//
 //
 //
 //
@@ -622,6 +620,7 @@ public:
     void ReadAsync(void* pData);
     void ReadAsync(void* pData, unsigned int nSize, unsigned int nCount);
     int ReadAsyncComplete(int bWait);
+    unsigned long ReadAsyncBytesRead();
     int CloseAsync();
     unsigned int Write(const void* pData, unsigned int nSize, unsigned int nCount);
     unsigned long Write(const char* szText);
@@ -721,6 +720,7 @@ public:
     }
 
     // PC 0x00423920
+    BOOL operator==(CExoLocString& cLocString);
     CExoLocString& operator=(const CExoLocString& lsOther)
     {
         m_dwStringRef = lsOther.m_dwStringRef;
@@ -2138,6 +2138,21 @@ public:
     unsigned long GetCurrentMemoryAllocations();
     unsigned long GetMaxAllocatedMemory();
     unsigned long GetTotalMemoryAllocations();
+#ifdef _DEBUG
+    void Log(int nFile, const char* szFormat, ...);
+#endif
+    // [INFERRED] The release form of a debug line on one of the log files: its arguments are read and nothing is
+    // emitted. Name and form: NWN 1.69 CExoDebug::NoLog, K2 exobase.h. Jade's own builds hold no caller of
+    // COMBAT_LOG, DIALOG_LOG or RESOURCE_LOG, so those lines are gone from every release.
+    void NoLog(...) {}
+
+    // The log files by number (Android symbols; PC 0x0070FA14 to 0x0070FA28)
+    static const int LOG_LOG;
+    static const int WARNING_LOG;
+    static const int RESOURCE_LOG;
+    static const int COMBAT_LOG;
+    static const int DIALOG_LOG;
+    static const int MAX_LOG_FILES;
 
     CExoString m_sLogDirectory;
     int m_bLogFilesOpen;
@@ -2189,5 +2204,16 @@ public:
 private:
     void CreateResourceExtensionTable();
 };
+
+///////////////////////////////////////////////////////////////////////////////
+//  EXOLOG
+//  A debug line: EXOLOG(CExoDebug::COMBAT_LOG, "format", ...). The debug build
+//  formats it and writes it to the log file; the release build compiles it out.
+///////////////////////////////////////////////////////////////////////////////
+#ifdef _DEBUG
+#define EXOLOG g_pExoBase->GetExoDebug()->Log
+#else
+#define EXOLOG g_pExoBase->GetExoDebug()->NoLog
+#endif
 
 #endif
