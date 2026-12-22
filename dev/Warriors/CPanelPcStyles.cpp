@@ -207,14 +207,15 @@ int CPanelStyle::LoadPage()
         cPointsText.SetText(sPoints);
         cPointsText.m_bHilightText = (nPoints > 0);
         m_lblPoints.m_cText.m_cParams.m_bHilightText = (nPoints > 0);
-        CGuiTextParams& cInfoText = m_btnInfo.m_cText.m_cParams;
         if (nPoints)
         {
+            CGuiTextParams& cInfoText = m_btnInfo.m_cText.m_cParams;
             cInfoText.SetStrRef(77512);
             cInfoText.m_bHilightText = TRUE;
         }
         else
         {
+            CGuiTextParams& cInfoText = m_btnInfo.m_cText.m_cParams;
             cInfoText.SetStrRef(52422);
             cInfoText.m_bHilightText = FALSE;
         }
@@ -297,7 +298,6 @@ void CPanelStyle::PopulateListWithStyleID()
             if (pStyle->IsValid())
             {
                 CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(pStyle->m_nStyle);
-
                 if (pGroup && pStyleTypes->GetINTEntry(pGroup->GetType(), STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
                 {
                     m_lStyles.Add(pStyle);
