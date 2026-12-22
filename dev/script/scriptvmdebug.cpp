@@ -1891,8 +1891,9 @@ BOOL CVirtualMachineDebuggerInstance::ParseAndExecuteMessage(int* pnSize)
                     memcpy(&m_pDebugOutputMessageBuffer[8], sLineNumber.CStr(), nLength);
                     m_pDebugOutputMessageBuffer[8 + nLength] = 'e';
                     m_nDebugOutputMessageSize = 9 + nLength;
-                    m_pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
-                                                                              m_nDebugOutputMessageSize);
+                    CVirtualMachine* pVMachine = m_pVMachine;
+                    pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+                                                                            m_nDebugOutputMessageSize);
                 }
                 return TRUE;
             }

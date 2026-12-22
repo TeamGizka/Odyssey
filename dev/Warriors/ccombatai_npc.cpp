@@ -2057,8 +2057,7 @@ void CCombatAI::FleeFromClosestCreature()
     if (pClosest)
     {
         float fDistance = fastmag(pClosest->m_cPositional.m_vPosition - m_pCreature->m_cPositional.m_vPosition);
-        fDistance *= rand() * RAND_SCALE;
-        fDistance = m_pCreature->GetPersonalSpace() + fDistance + COMBATAI_FLEE_RANGE;
+        fDistance = fDistance * (rand() * RAND_SCALE) + COMBATAI_FLEE_RANGE + m_pCreature->GetPersonalSpace();
         if (GetIsMoving(TRUE))
         {
             CleanMovementVariables();
@@ -2086,7 +2085,8 @@ void CCombatAI::FleeFromClosestCreature()
             vPosition = m_pCreature->m_cPositional.m_vPosition + Vector(-vDirection.m_fY, vDirection.m_fX, 0.0f) * fDistance;
             break;
         }
-        Vector vOrientation(vPosition.m_fX - m_pCreature->m_cPositional.m_vPosition.m_fX, vPosition.m_fY - m_pCreature->m_cPositional.m_vPosition.m_fY, 0.0f);
+        Vector vOrientation = vPosition - m_pCreature->m_cPositional.m_vPosition;
+        vOrientation.m_fZ = 0.0f;
         vOrientation.Normalize();
         if (!m_pCreature->GetStatus(STATUS_SCRIPTED_MOVE_HOLD))
         {
@@ -2106,10 +2106,10 @@ void CCombatAI::FleeFromClosestCreature()
 // PC 0x0043B760
 BOOL CCombatAI::MoveAwayFromClosestCreature()
 {
-    BOOL bResult = FALSE;
     float fRange = 1.0f;
     BOOL bMoving = FALSE;
     BOOL bAfraid = FALSE;
+    BOOL bResult = FALSE;
     if (GetIsMoving(TRUE) && m_nMoveState == 0)
     {
         fRange = 2.0f;
@@ -2126,11 +2126,11 @@ BOOL CCombatAI::MoveAwayFromClosestCreature()
         float fDistance = fastmag(pClosest->m_cPositional.m_vPosition - m_pCreature->m_cPositional.m_vPosition);
         if (!bMoving && !bAfraid)
         {
-            fDistance = rand() * RAND_SCALE * fDistance + 0.5f;
+            fDistance = (rand() * RAND_SCALE) * fDistance + 0.5f;
         }
         else
         {
-            fDistance = rand() * RAND_SCALE * fDistance + 1.0f;
+            fDistance = (rand() * RAND_SCALE) * fDistance + 1.0f;
         }
         int nOrientation = FindTargetOrientation(pClosest->m_cPositional.m_vPosition, m_pCreature->m_cPositional.m_vOrientation, TRUE);
         if (GetIsMoving(TRUE))
