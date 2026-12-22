@@ -372,7 +372,7 @@ CExoString CSWCAnimBase::GetAnimationName(unsigned short nAnimation)
 
     if (sName.IsEmpty() && nAnimation != CREATURE_ANIMATION_NO_IDLE_FALLBACK)
     {
-        nClientAnimation = ServerToClientAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+        nClientAnimation = ServerToClientAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
         p2DArrays = g_pRules->m_p2DArrays;
         pAnimations = p2DArrays->m_pAnimations;
         if (pAnimations->GetCExoStringEntry(
@@ -1248,7 +1248,7 @@ unsigned short CSWCAnimBase::ServerToClientAnimation(unsigned short nAnimation)
         case 10133:
             nClientAnimation = 5;
             break;
-        case CREATURE_ANIMATION_COMBAT_IDLE:
+        case CREATURE_ANIMATION_LOOPING_PAUSE:
         case 10149:
             nClientAnimation = 6;
             break;
@@ -1773,7 +1773,7 @@ unsigned short CSWCAnimBase::ServerToClientAnimation(unsigned short nAnimation)
         case 10147:
             nClientAnimation = 358;
             break;
-        case CREATURE_ANIMATION_COMBAT_IDLE:
+        case CREATURE_ANIMATION_LOOPING_PAUSE:
         case 10055:
         case 10056:
         case 10057:

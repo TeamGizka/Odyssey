@@ -1139,7 +1139,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
         }
         break;
     case INPUT_EVENT_PREVIOUS_TARGET:
-    case INPUT_EVENT_SELECT_PREVIOUS:
+    case INPUT_EVENT_SELECT_NEXT:
         if (nValue != 0)
         {
             if (g_pAppManager->GetClientExoApp()->GetInGameGui() != NULL)
@@ -1163,7 +1163,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
         }
         break;
     case INPUT_EVENT_NEXT_TARGET:
-    case INPUT_EVENT_SELECT_NEXT:
+    case INPUT_EVENT_SELECT_PREVIOUS:
         if (nValue != 0)
         {
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMainInterface != NULL)
@@ -1311,8 +1311,8 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
     case INPUT_EVENT_ROTATE_RIGHT:
         g_bMouseCameraRotateToggle = nValue;
         break;
-    case INPUT_EVENT_SHIFT_LEFT:
-    case INPUT_EVENT_SHIFT_RIGHT:
+    case INPUT_EVENT_ALTERNATE_ACTIONS:
+    case INPUT_EVENT_ALTERNATE_ACTIONS2:
         g_bShiftActionState = nValue;
         break;
     case INPUT_EVENT_TOOLTIPS:

@@ -1706,7 +1706,7 @@ void CSWSEncounter::EventHandler(unsigned long nEventId,
         {
             g_pVirtualMachine->RunScript(&m_asScripts[2], m_nId, 1);
         }
-        else if (pEvent->m_nType == 21)
+        else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_ENCOUNTER_EXHAUSTED)
         {
             g_pVirtualMachine->RunScript(&m_asScripts[3], m_nId, 1);
         }
@@ -1749,7 +1749,7 @@ void CSWSEncounter::RemoveFromActiveCreatureCount(float fChallengeRating,
         {
             CScriptEvent* pEvent = new CScriptEvent;
 
-            pEvent->m_nType = 0x15;
+            pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_ENCOUNTER_EXHAUSTED;
             pEvent->SetObjectID(0, m_nId);
             pExoApp = g_pAppManager->m_pServerExoApp;
             pExoApp->GetServerAIMaster()->AddEventDeltaTime(

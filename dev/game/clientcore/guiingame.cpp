@@ -2372,8 +2372,8 @@ void CGuiInGame::UnloadStuntModelsForDialog()
                 if (pClientObject->AsSWCCreature() != 0)
                 {
                     sAnimation = pClientObject->GetAnimationBase()->GetAnimationName(
-                        CREATURE_ANIMATION_COMBAT_IDLE);
-                    nAnimation = CREATURE_ANIMATION_COMBAT_IDLE;
+                        CREATURE_ANIMATION_LOOPING_PAUSE);
+                    nAnimation = CREATURE_ANIMATION_LOOPING_PAUSE;
                 }
                 if (pClientObject->AsSWCPlaceable() != 0)
                 {
@@ -5174,8 +5174,8 @@ int CGuiInGame::ResetDialogAnimations()
                 if (CanPlayDialogAnimations(oidCreature))
                 {
                     pCreature->m_bPlayedOutOfPlace = FALSE;
-                    if (pCreature->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
-                        pCreature->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
+                    if (pCreature->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE)
+                        pCreature->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 1);
                     pCreature->m_pAnimBase->SetInCutscene(0);
                 }
             }
@@ -5213,17 +5213,17 @@ void CGuiInGame::ResetTalkAnimations()
         {
             if (CanPlayDialogAnimations(pObject->AsSWCCreature()->GetId()))
             {
-                if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
-                    pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
+                if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE)
+                    pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 1);
                 CSWCObject* pCutsceneObject = pObject->AsSWCObject();
                 pCutsceneObject->m_pAnimBase->SetInCutscene(0);
             }
         }
         else
         {
-            if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE &&
+            if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE &&
                 pObject->AsSWCDoor() == 0)
-                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
+                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 1);
             CSWCObject* pCutsceneObject = pObject->AsSWCObject();
             pCutsceneObject->m_pAnimBase->SetInCutscene(0);
         }
@@ -5236,17 +5236,17 @@ void CGuiInGame::ResetTalkAnimations()
         {
             if (CanPlayDialogAnimations(pObject->AsSWCCreature()->GetId()))
             {
-                if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
-                    pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
+                if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE)
+                    pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 1);
                 CSWCObject* pCutsceneObject = pObject->AsSWCObject();
                 pCutsceneObject->m_pAnimBase->SetInCutscene(0);
             }
         }
         else
         {
-            if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE &&
+            if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE &&
                 pObject->AsSWCDoor() == 0)
-                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
+                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 1);
             CSWCObject* pCutsceneObject = pObject->AsSWCObject();
             pCutsceneObject->m_pAnimBase->SetInCutscene(0);
         }
@@ -6607,8 +6607,8 @@ void CGuiInGame::SetDialogAnimations()
                 if (CanPlayDialogAnimations(oidCreature) && pCreature != 0)
                 {
                     pCreature->m_bPlayedOutOfPlace = FALSE;
-                    if (pCreature->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
-                        pCreature->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
+                    if (pCreature->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE)
+                        pCreature->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 1);
                     pCreature->m_pAnimBase->SetInCutscene(0);
                 }
             }
@@ -6642,17 +6642,17 @@ void CGuiInGame::SetDialogAnimations()
             {
                 if (CanPlayDialogAnimations(pObject->AsSWCCreature()->GetId()))
                 {
-                    if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
-                        pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
+                    if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE)
+                        pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 1);
                     CSWCObject* pCutsceneObject = pObject->AsSWCObject();
                     pCutsceneObject->m_pAnimBase->SetInCutscene(0);
                 }
             }
             else
             {
-                if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE &&
+                if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE &&
                     pObject->AsSWCDoor() == 0)
-                    pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
+                    pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 1);
                 CSWCObject* pCutsceneObject = pObject->AsSWCObject();
                 pCutsceneObject->m_pAnimBase->SetInCutscene(0);
             }
@@ -6668,17 +6668,17 @@ void CGuiInGame::SetDialogAnimations()
             {
                 if (CanPlayDialogAnimations(pObject->AsSWCCreature()->GetId()))
                 {
-                    if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
-                        pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
+                    if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE)
+                        pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 1);
                     CSWCObject* pCutsceneObject = pObject->AsSWCObject();
                     pCutsceneObject->m_pAnimBase->SetInCutscene(0);
                 }
             }
             else
             {
-                if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE &&
+                if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE &&
                     pObject->AsSWCDoor() == 0)
-                    pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
+                    pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 1);
                 CSWCObject* pCutsceneObject = pObject->AsSWCObject();
                 pCutsceneObject->m_pAnimBase->SetInCutscene(0);
             }
@@ -6723,11 +6723,11 @@ void CGuiInGame::SetDialogAnimations()
                             pCreature->m_bPlayedOutOfPlace = FALSE;
                             pCreature->m_pAnimBase->SetInCutscene(1);
                             pCreature->LookAt(OBJECT_INVALID, 0.0f);
-                            if (pCreature->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
+                            if (pCreature->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE)
                             {
                                 if (IsOverlayDialogAnimation(nAnimation))
                                     pCreature->AbortFireForgetAnimation(0);
-                                pCreature->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
+                                pCreature->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 1);
                             }
                             pCreature->SetAnimation(nAnimation, 0, 0);
                         }
@@ -6736,8 +6736,8 @@ void CGuiInGame::SetDialogAnimations()
                             pCreature->m_bPlayedOutOfPlace = FALSE;
                             pCreature->m_pAnimBase->SetInCutscene(1);
                             pCreature->LookAt(OBJECT_INVALID, 0.0f);
-                            if (pCreature->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
-                                pCreature->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
+                            if (pCreature->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE)
+                                pCreature->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 1);
                             if (nAnimation >= CUTSCENE_ANIMATION_FIRST && nAnimation <= CUTSCENE_ANIMATION_W_LAST)
                             {
                                 pCreature->AbortFireForgetAnimation(0);
@@ -6766,16 +6766,16 @@ void CGuiInGame::SetDialogAnimations()
                     {
                         pPlaceable->m_bPlayedOutOfPlace = FALSE;
                         pPlaceable->m_pAnimBase->SetInCutscene(1);
-                        if (pPlaceable->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
-                            pPlaceable->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 0);
+                        if (pPlaceable->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE)
+                            pPlaceable->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 0);
                         pPlaceable->SetAnimation(nAnimation, 0, 0);
                     }
                     if (IsFireForgetDialogAnimation(nAnimation))
                     {
                         pPlaceable->m_bPlayedOutOfPlace = FALSE;
                         pPlaceable->m_pAnimBase->SetInCutscene(1);
-                        if (pPlaceable->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
-                            pPlaceable->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 0);
+                        if (pPlaceable->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE)
+                            pPlaceable->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 0);
                         if (nAnimation >= CUTSCENE_ANIMATION_FIRST && nAnimation <= CUTSCENE_ANIMATION_W_LAST)
                         {
                             pPlaceable->AbortFireForgetAnimation(0);
@@ -6805,15 +6805,15 @@ void CGuiInGame::SetDialogAnimations()
         {
             CSWCObject* pCutsceneObject = pObject->AsSWCObject();
             pCutsceneObject->m_pAnimBase->SetInCutscene(1);
-            if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
+            if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE)
             {
                 pObject->AsSWCObject()->AbortFireForgetAnimation(0);
-                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
+                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 1);
             }
             if (!pObject->AsSWCCreature()->IsInjured())
-                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_DIALOG_SPEAK, 0, 0);
+                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_DIALOG_LISTEN, 0, 0);
             else
-                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_DIALOG_SPEAK_INJURED, 0, 0);
+                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_DIALOG_LISTEN_INJURED, 0, 0);
         }
     }
     if (!bListener)
@@ -6825,15 +6825,15 @@ void CGuiInGame::SetDialogAnimations()
         {
             CSWCObject* pCutsceneObject = pObject->AsSWCObject();
             pCutsceneObject->m_pAnimBase->SetInCutscene(1);
-            if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_COMBAT_IDLE)
+            if (pObject->AsSWCObject()->GetCurrentAnimation() != CREATURE_ANIMATION_LOOPING_PAUSE)
             {
                 pObject->AsSWCObject()->AbortFireForgetAnimation(0);
-                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 1);
+                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 1);
             }
             if (!pObject->AsSWCCreature()->IsInjured())
-                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_DIALOG_LISTEN, 0, 0);
+                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_DIALOG_SPEAK, 0, 0);
             else
-                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_DIALOG_LISTEN_INJURED, 0, 0);
+                pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_DIALOG_SPEAK_INJURED, 0, 0);
         }
     }
     for (i = 0; i < 3; ++i)

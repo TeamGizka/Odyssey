@@ -3217,7 +3217,7 @@ BOOL CSWSMessage::HandlePlayerToServerPlayerDeath(CSWSPlayer* pPlayer,
         unsigned long oidModule =
             g_pAppManager->m_pServerExoApp->GetModule()->GetId();
         CScriptEvent* pEvent = new CScriptEvent;
-        pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_SPAWN_BUTTON_DOWN;
+        pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_RESPAWN_BUTTON_PRESSED;
         unsigned long oidPlayer = pPlayer->GetGameObject()->GetId();
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         pServer->GetServerAIMaster()->AddEventDeltaTime(

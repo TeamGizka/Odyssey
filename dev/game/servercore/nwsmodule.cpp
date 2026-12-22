@@ -897,7 +897,7 @@ int CSWSModule::LoadModuleFinish()
 
     CScriptEvent* pEvent = new CScriptEvent;
 
-    pEvent->m_nType = 17;
+    pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_MODULE_LOAD;
     pExoApp = g_pAppManager->m_pServerExoApp;
     pExoApp->GetServerAIMaster()->AddEventDeltaTime(
         0, 0, m_nId, m_nId, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);

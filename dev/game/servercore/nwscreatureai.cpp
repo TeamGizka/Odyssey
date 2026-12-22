@@ -544,7 +544,7 @@ int CSWSCreature::AIActionItemCastSpell(CSWSObjectActionNode* pAction)
     m_nAttackMovementTimer = ITEM_CAST_AI_DELAY;
     if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
     {
-        SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+        SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
         m_bItemCastStarted = FALSE;
         RemoveSpellActionFromRound();
         ProcessPendingCombatActions();
@@ -656,7 +656,7 @@ int CSWSCreature::AIActionItemCastSpell(CSWSObjectActionNode* pAction)
     case CSWBaseItem::ITEM_TYPE_REPAIR_KIT:
         if (bHumanoid)
         {
-            nAnimation = pTargetCreature == this ? CREATURE_ANIMATION_FIREFORGET_INJECT : CREATURE_ANIMATION_SPELLCAST_5;
+            nAnimation = pTargetCreature == this ? CREATURE_ANIMATION_FIREFORGET_INJECT : CREATURE_ANIMATION_THROW_SABER_LOOP;
         }
         else
         {
@@ -2909,7 +2909,7 @@ int CSWSCreature::WalkUpdateLocation()
                 pEvent->SetObjectID(0, m_nId);
                 g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                     0, 0, m_nId, oidTarget, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-                SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+                SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
                 return CSWSObject::ACTION_COMPLETE;
             }
         }
@@ -2931,7 +2931,7 @@ int CSWSCreature::WalkUpdateLocation()
                 pEvent->SetObjectID(0, m_nId);
                 g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                     0, 0, m_nId, oidTarget, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-                SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+                SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
                 return CSWSObject::ACTION_COMPLETE;
             }
         }
@@ -2939,7 +2939,7 @@ int CSWSCreature::WalkUpdateLocation()
     if (bAtEnd == TRUE)
     {
         m_pPathfindInformation->ResetAtEndOfPath();
-        SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+        SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
         return CSWSObject::ACTION_COMPLETE;
     }
     return CSWSObject::ACTION_IN_PROGRESS;
@@ -6490,7 +6490,7 @@ Failed:
         else if (nCastAnim == 4)
             SetAnimation(CREATURE_ANIMATION_SPELLCAST_4);
         else if (nCastAnim == 7)
-            SetAnimation(CREATURE_ANIMATION_SPELLCAST_5);
+            SetAnimation(CREATURE_ANIMATION_THROW_SABER_LOOP);
         else if (nCastAnim != 8 && nCastAnim != 9)
         {
             if (nCastAnim == 10)
@@ -6500,7 +6500,7 @@ Failed:
             else if (nCastAnim == 11)
                 SetAnimation(CREATURE_ANIMATION_FORCE_CRUSH);
             else
-                SetAnimation(CREATURE_ANIMATION_SPELLCAST_5);
+                SetAnimation(CREATURE_ANIMATION_THROW_SABER_LOOP);
         }
         if (!m_bSafeProjectileBroadcast)
         {
@@ -7008,9 +7008,9 @@ int CSWSCreature::AIActionDisarmMine(CSWSObjectActionNode* pAction)
             m_bMineActionStarted = TRUE;
             int nAnimation;
             if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_DOOR)
-                nAnimation = CREATURE_ANIMATION_MINE_DISARM_2;
+                nAnimation = CREATURE_ANIMATION_UNLOCK_DOOR;
             else if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_PLACEABLE)
-                nAnimation = CREATURE_ANIMATION_MINE_DISARM_3;
+                nAnimation = CREATURE_ANIMATION_UNLOCK_CONTAINER;
             else
                 nAnimation = CREATURE_ANIMATION_MINE_DISARM_1;
             BOOL bLoop = TRUE;
@@ -7802,7 +7802,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
                 pEvent->SetObjectID(0, m_nId);
                 g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                     0, 0, m_nId, oidTarget, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-                SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+                SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
                 return ACTION_COMPLETE;
             }
         }
@@ -7817,7 +7817,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
                     pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_PATH_BLOCKED;
                     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                         0, 0, oidTarget, m_nId, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-                    SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+                    SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
                     return ACTION_IN_PROGRESS;
                 }
                 CScriptEvent* pEvent = new CScriptEvent;
@@ -7825,7 +7825,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
                 pEvent->SetObjectID(0, m_nId);
                 g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                     0, 0, m_nId, oidTarget, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-                SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+                SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
                 return ACTION_COMPLETE;
             }
         }
@@ -8100,7 +8100,7 @@ int CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
             GetPathfindInformation()->m_nMovementRate = nDriveMode;
             TerminateClientSidePath(nDriveMode);
             m_bUpdateMovingOrientation = FALSE;
-            SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+            SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
             return ACTION_FAILED;
         }
     }
@@ -8149,7 +8149,7 @@ int CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
         else
         {
             m_bUpdateMovingOrientation = FALSE;
-            SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+            SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
         }
     }
     return nResult;

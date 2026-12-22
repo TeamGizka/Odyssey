@@ -63,7 +63,7 @@ CSWCObject::CSWCObject(unsigned char nObjectType)
     m_nIdleDay = 0;
     m_nIdleTime = 0;
     m_fHeadHitHeight = 2.1f;
-    m_nIdleAnimation = CREATURE_ANIMATION_COMBAT_IDLE;
+    m_nIdleAnimation = CREATURE_ANIMATION_LOOPING_PAUSE;
     m_oidIdleTarget = CGameObjectArray::INVALIDOBJID;
     m_bShadowsVisible = TRUE;
     m_vGroundNormal = Vector(0.0f, 0.0f, 1.0f);
@@ -518,7 +518,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
     }
     if (AsSWCCreature() != NULL)
     {
-        if (nAnimation != CREATURE_ANIMATION_COMBAT_IDLE)
+        if (nAnimation != CREATURE_ANIMATION_LOOPING_PAUSE)
             AsSWCCreature()->StopAmbientPauseAnim();
         if (AnimationHideEquippedItems(nAnimation))
             AsSWCCreature()->HideEquippedItems(CResRef(), CResRef());
@@ -611,7 +611,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
         if (AsSWCCreature() != NULL)
             nPauseAnimation = AsSWCCreature()->GetPauseReadyAnimation();
         else
-            nPauseAnimation = CREATURE_ANIMATION_COMBAT_IDLE;
+            nPauseAnimation = CREATURE_ANIMATION_LOOPING_PAUSE;
 
         if (AnimationLooping(nAnimation))
         {
@@ -687,7 +687,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                 }
                 if (m_nLoopingAnimation == 10006)
                     nTransition = 10223;
-                if (m_nLoopingAnimation == CREATURE_ANIMATION_AMBIENT_3)
+                if (m_nLoopingAnimation == CREATURE_ANIMATION_DEAD1)
                     nTransition = 10224;
                 if (m_nLoopingAnimation == 10005)
                 {
@@ -758,7 +758,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
 
                 if (m_nLoopingAnimation == CREATURE_ANIMATION_AMBIENT_13)
                     nTransition = nPauseAnimation;
-                if (m_nLoopingAnimation == CREATURE_ANIMATION_AMBIENT_6 || m_nLoopingAnimation == CREATURE_ANIMATION_AMBIENT_9)
+                if (m_nLoopingAnimation == CREATURE_ANIMATION_WHIRLWIND || m_nLoopingAnimation == CREATURE_ANIMATION_AMBIENT_9)
                 {
                     AbortFireForgetAnimation(1);
                     CSWCAnimBase* pAnimBase = m_pAnimBase;
@@ -828,7 +828,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                         if (AnimationLooping(nAnimation))
                             SetLoopingAnimation(nAnimation);
                         else
-                            SetLoopingAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+                            SetLoopingAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
                         AddFireForgetAnimation(nTransition, NULL);
                     }
                 }
@@ -844,7 +844,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
         if (nAnimation == CREATURE_ANIMATION_RUN)
             m_nIdleAnimation = CREATURE_ANIMATION_WALK;
         else
-            m_nIdleAnimation = CREATURE_ANIMATION_COMBAT_IDLE;
+            m_nIdleAnimation = CREATURE_ANIMATION_LOOPING_PAUSE;
         if (m_nCurrentAnimation != nAnimation && AsSWCCreature() != NULL &&
             AsSWCCreature()->m_bBlurWeapon)
             AsSWCCreature()->BlurWeapon(0);
