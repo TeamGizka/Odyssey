@@ -1203,23 +1203,23 @@ void CPanelStyleLevelUp::SetupListFromCurrentRow()
     if (m_pActiveControl != &m_btnBack)
     {
         int nColumn = m_nColumn;
-        int nLevel = m_nRow + 1;
+        int nRow = m_nRow;
         BOOL bMade;
         BOOL bUnavailable;
-        if (m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, nColumn + 1))
+        if (m_cStyle.m_cLevelInfo.IsChoiceMade(nRow + 1, nColumn + 1))
         {
             bMade = TRUE;
-            bUnavailable = m_pStyle->m_cLevelInfo.IsChoiceMade(nLevel, nColumn + 1) |
-                           m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, nColumn + 2);
+            bUnavailable = m_pStyle->m_cLevelInfo.IsChoiceMade(nRow + 1, nColumn + 1) |
+                           m_cStyle.m_cLevelInfo.IsChoiceMade(nRow + 1, nColumn + 2);
         }
         else
         {
             BOOL bBlocked = FALSE;
             if (nColumn > 1)
             {
-                bBlocked = m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, nColumn);
+                bBlocked = m_cStyle.m_cLevelInfo.IsChoiceMade(nRow + 1, nColumn);
             }
-            if (nColumn > 0 && !m_cStyle.m_cLevelInfo.IsChoiceMade(nLevel, nColumn))
+            if (nColumn > 0 && !m_cStyle.m_cLevelInfo.IsChoiceMade(nRow + 1, nColumn))
             {
                 bBlocked = TRUE;
             }
