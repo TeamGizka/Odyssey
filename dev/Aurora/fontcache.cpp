@@ -750,7 +750,7 @@ int MetaFontCollection::Close()
     if (ms_pmapMetaFont != NULL)
     {
         MetaFontMap* pMap = ms_pmapMetaFont;
-        pMap->~MetaFontMap();
+        ms_pmapMetaFont->~MetaFontMap();
         free(pMap);
         ms_pmapMetaFont = NULL;
     }
