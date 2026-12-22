@@ -59,7 +59,11 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
     float fRoot = AREA_LINE_NO_ROOT;
     float fRadius;
     CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidIgnore);
-    if (pCreature)
+    if (pCreature == NULL)
+    {
+        fRadius = 0.0f;
+    }
+    else
     {
         fRadius = pCreature->GetPersonalSpace();
         if (pCreature->GetStatus(STATUS_STUNNED) || pCreature->GetStatus(STATUS_KNOCKED_DOWN))
@@ -67,29 +71,31 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
         if (pCreature->GetStatusFlag(STATUS_EVASION) != 2 && pCreature->GetStatus(STATUS_EVASION) && pCreature->GetCombatState())
             return TRUE;
     }
-    else
-    {
-        fRadius = 0.0f;
-    }
 
     Vector vOffset;
     Vector vPosition;
     Vector vDirection = vEnd - vStart;
-    Vector vFrom = vStart;
+    vDirection.m_fZ = 0.0f;
     float fNearest = AREA_LINE_NO_ROOT;
     CCreature* pNearest = NULL;
+    Vector vFrom = vStart;
+    float fA;
+    float fB;
+    float fC;
     unsigned long nIterator;
-    for (CCreature* pOther = (CCreature*)GetFirstObject(OBJECT_TYPE_CREATURE, nIterator); pOther;
-         pOther = (CCreature*)GetNextObject(OBJECT_TYPE_CREATURE, nIterator))
+    CCreature* pOther = (CCreature*)GetFirstObject(OBJECT_TYPE_CREATURE, nIterator);
+    while (pOther)
     {
         if (oidIgnore == pOther->GetId() || pOther->GetStatus(STATUS_STUNNED) || pOther->GetStatus(STATUS_KNOCKED_DOWN) ||
             !pOther->IsActive() || (pOther->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_NO_COLLIDE)))
         {
+            pOther = (CCreature*)GetNextObject(OBJECT_TYPE_CREATURE, nIterator);
             continue;
         }
         if (pCreature && pCreature->GetMainCombatTarget() == pOther->GetId() &&
             pOther->GetStatus(STATUS_EVASION) && pOther->GetStatusFlag(STATUS_EVASION) != 2)
         {
+            pOther = (CCreature*)GetNextObject(OBJECT_TYPE_CREATURE, nIterator);
             continue;
         }
 
@@ -97,9 +103,9 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
         vPosition = pOther->m_cPositional.m_vPosition;
         vOffset = vFrom - vPosition;
         vOffset.m_fZ = 0.0f;
-        float fA = vDirection.m_fX * vDirection.m_fX + vDirection.m_fY * vDirection.m_fY;
-        float fB = 2.0f * (vDirection.m_fX * vOffset.m_fX + vDirection.m_fY * vOffset.m_fY);
-        float fC = vOffset.m_fX * vOffset.m_fX + vOffset.m_fY * vOffset.m_fY - (fSpace + fRadius) * (fSpace + fRadius);
+        fA = vDirection * vDirection;
+        fB = 2.0f * (vDirection * vOffset);
+        fC = vOffset.m_fX * vOffset.m_fX + vOffset.m_fY * vOffset.m_fY - (fSpace + fRadius) * (fSpace + fRadius);
         if (fC <= 0.0f)
         {
             if (!pHitInfo && !pBlocker)
@@ -118,6 +124,7 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
                 pNearest = pOther;
             }
         }
+        pOther = (CCreature*)GetNextObject(OBJECT_TYPE_CREATURE, nIterator);
     }
 
     if (pCreature && !pCreature->AsCPlayerCreature())
@@ -134,9 +141,9 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
             vPosition = pPlayer->m_cPositional.m_vPosition;
             vOffset = vFrom - vPosition;
             vOffset.m_fZ = 0.0f;
-            float fA = vDirection.m_fX * vDirection.m_fX + vDirection.m_fY * vDirection.m_fY;
-            float fB = 2.0f * (vDirection.m_fX * vOffset.m_fX + vDirection.m_fY * vOffset.m_fY);
-            float fC = vOffset.m_fX * vOffset.m_fX + vOffset.m_fY * vOffset.m_fY - (fSpace + fRadius) * (fSpace + fRadius);
+            fA = vDirection * vDirection;
+            fB = 2.0f * (vDirection * vOffset);
+            fC = vOffset.m_fX * vOffset.m_fX + vOffset.m_fY * vOffset.m_fY - (fSpace + fRadius) * (fSpace + fRadius);
             if (fC <= 0.0f)
             {
                 if (!pHitInfo && !pBlocker)
@@ -337,10 +344,7 @@ float CArea::ComputeHeight(Vector vPosition, int bWalkable, int bDrivable)
     CRoom* pRoom = NULL;
     for (int nRoom = 0; nRoom < m_nRooms && pRoom == NULL; nRoom++)
     {
-        if (GetRoom(nRoom)->m_pWalkMesh)
-            pRoom = GetRoom(nRoom);
-        else
-            pRoom = NULL;
+        pRoom = GetRoom(nRoom)->m_pWalkMesh ? GetRoom(nRoom) : NULL;
     }
     if (pRoom == NULL)
         return AREA_HEIGHT_INVALID;
@@ -373,6 +377,7 @@ float CArea::ComputeHeight(Vector vPosition, int bWalkable, int bDrivable)
         Vector vTop(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ + AREA_ROOM_PROBE_HEIGHT);
         Vector vBottom(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ - AREA_ROOM_PROBE_HEIGHT);
         CWalkHitInfo cHitInfo;
+        cHitInfo.m_bIgnoreHeight = FALSE;
         if (bWalkable)
             cHitInfo.m_nCheckType = WALKMESH_CHECK_WALKABLE;
         else
@@ -391,12 +396,9 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
 {
     float fRadius = pPathInfo->m_pCreature->GetPersonalSpace();
     Vector vStart = vPosition;
+    float fMinHeight = vPosition.m_fZ - AREA_SAFE_LOCATION_VERTICAL_RADIUS;
     Vector vEnd = vPosition;
-    float fMinHeight = vPosition.m_fZ;
-    fMinHeight -= AREA_SAFE_LOCATION_VERTICAL_RADIUS;
-    float fMaxHeight = pPathInfo->m_fArriveDistance;
-    fMaxHeight += fMinHeight;
-    fMaxHeight += AREA_SAFE_LOCATION_VERTICAL_RADIUS;
+    float fMaxHeight = fMinHeight + pPathInfo->m_fArriveDistance + AREA_SAFE_LOCATION_VERTICAL_RADIUS;
     if (vPosition.m_fZ <= AREA_HEIGHT_INVALID)
         return FALSE;
     if (pRoom == NULL)
@@ -406,17 +408,20 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
             return FALSE;
     }
 
+    int bRoomClear = FALSE;
+    while (!bRoomClear)
     {
         CWalkHitInfo cRoomHit;
         cRoomHit.m_nCheckType = pHitInfo ? GetOppositeWalkMeshCheck(pHitInfo->m_nCheckType) : WALKMESH_CHECK_NONE;
         cRoomHit.m_bIgnoreHeight = TRUE;
         if (!pRoom->NoNonWalkPolysOnRoom(vStart, vEnd, fMinHeight, fMaxHeight, fRadius, &cRoomHit))
             return FALSE;
-        if (bTestCreatures)
-        {
-            if (!NoCreaturesOnLine(vStart, vEnd, pPathInfo, pPathInfo->m_pCreature->GetId(), TRUE, FALSE, NULL, FALSE, NULL))
-                return FALSE;
-        }
+        bRoomClear = TRUE;
+    }
+    if (bTestCreatures)
+    {
+        if (!NoCreaturesOnLine(vStart, vEnd, pPathInfo, pPathInfo->m_pCreature->GetId(), TRUE, FALSE, NULL, FALSE, NULL))
+            return FALSE;
     }
     {
         CWalkHitInfo cHitInfo;
