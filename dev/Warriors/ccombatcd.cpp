@@ -1232,7 +1232,8 @@ void CCombatCD::ResolvePendingCreatureCollisions()
                             {
                                 if ((1 << j) & nHit)
                                 {
-                                    vPosition = pTarget->AsCArtPlaceable()->GetCdTree()->m_ppParts[j]->m_vIntersectionPoint;
+                                    PartCollision** ppParts = pTarget->AsCArtPlaceable()->GetCdTree()->m_ppParts;
+                                    vPosition = ppParts[j]->m_vIntersectionPoint;
                                     vPosition = vPosition - g_pAppBase->GetCampaign()->m_pCamera->GetOrientation().ydir() * DUST_PUFF_OFFSET;
                                     g_pAppBase->GetCampaign()->GetActiveArea()->VisualEffect_CreateInArea(VISUALEFFECT_DUST_PUFF, TRUE, (EffectLodability)1, vPosition, 0, 0);
                                     PlayPlaceableHitSound(pAttacker->AsCCreature(), pTarget->AsCArtPlaceable(), m_aOtherElements[i].m_nAnimation, pAttacker->AsCCreature()->GetCurrentStyle());
