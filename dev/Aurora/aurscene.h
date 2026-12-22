@@ -45,6 +45,7 @@ public:
     enum HitCategory { HIT_STATIC = 1, HIT_GOB = 2 };
 
     CHitInfo(int nType, int nFlags);
+    // PC 0x00422830
     ~CHitInfo() {}
 
     void ClearOutput();
