@@ -907,13 +907,14 @@ void TriangleGradient(Vector* pGradient, Vector& vFirst, Vector& vSecond, float 
     else
     {
         Vector vFree(lstRows[0][0], lstRows[0][1], lstRows[0][2]);
-        float fScale = -(vNormal * *(Vector*)afSolution);
+        Vector vSolution(afSolution[0], afSolution[1], afSolution[2]);
+        float fScale = -(vSolution * vNormal);
         float fDenominator = vNormal * vFree;
         if (fDenominator != 0.0f)
         {
             fScale = fScale / fDenominator;
         }
-        *pGradient = vFree * fScale + *(Vector*)afSolution;
+        *pGradient = vFree * fScale + vSolution;
     }
     for (int i = 0; i < lstRows.m_nCount; i++)
     {
