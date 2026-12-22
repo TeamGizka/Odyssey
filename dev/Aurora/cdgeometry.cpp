@@ -414,6 +414,7 @@ float DistSegParallelogram(const Vector& vStart, const Vector& vEnd,
                            Vector* pClosest1, Vector* pClosest2)
 {
     Vector vSegClosest(0.0f, 0.0f, 0.0f);
+    Vector vSegment;
     Vector vParClosest(0.0f, 0.0f, 0.0f);
     Vector* pSegClosest = 0;
     Vector* pParClosest = 0;
@@ -427,12 +428,12 @@ float DistSegParallelogram(const Vector& vStart, const Vector& vEnd,
         pParClosest = &vSegClosest;
     }
 
-    Vector vSegment;
     vSegment = vEnd - vStart;
     float fDenominator = vSegment * vNormal;
     if (fDenominator != 0.0f)
     {
-        float fT = (vStart - cParallelogram.m_vVertices[0]) * vNormal * (-1.0f / fDenominator);
+        float fPlane = (vStart - cParallelogram.m_vVertices[0]) * vNormal;
+        float fT = fPlane * (-1.0f / fDenominator);
         if (0.0f <= fT && fT <= 1.0f)
         {
             Vector vPoint;
