@@ -2274,14 +2274,14 @@ void CCombatAI::AvoidObstacle()
             int nMove;
             do
             {
-                nMove = COMBATAI_MOVE_CLOSER;
                 if (rand() * RAND_SCALE <= 0.95f)
                 {
                     nMove = rand() % 3 + 1;
                 }
-
-
-
+                else
+                {
+                    nMove = COMBATAI_MOVE_CLOSER;
+                }
 
 
 

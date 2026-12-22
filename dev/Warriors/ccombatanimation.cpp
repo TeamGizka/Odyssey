@@ -700,13 +700,14 @@ void CCombatAnimation::SoftReset()
 // PC 0x00440BA0
 void CCombatAnimation::HandleLastAnimationOnQueue(int nAnimation, int bTransition, int bBlend)
 {
-    int nPlayingStyle = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nStyle;
     int nType = m_cAdvAnimQueue.GetHeadType();
-    int bRemoved = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_bTransition;
+    int nPlayingStyle = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nStyle;
     unsigned char nStyleLevel = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nStyleLevel;
-    int nMove = m_cAdvAnimQueue.GetHeadMove();
+    int bRemoved = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_bTransition;
     int nHeadAnimation = m_cAdvAnimQueue.GetHeadAnimation();
-    if (m_pCreature->GetStatus(STATUS_STUNNED) || m_pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+    int nMove = m_cAdvAnimQueue.GetHeadMove();
+    CCreature* pCreature = m_pCreature;
+    if (pCreature->GetStatus(STATUS_STUNNED) || pCreature->GetStatus(STATUS_KNOCKED_DOWN))
     {
         PlayDeadAnimation();
         return;
@@ -721,10 +722,14 @@ void CCombatAnimation::HandleLastAnimationOnQueue(int nAnimation, int bTransitio
     {
         m_pCreature->SetStatus(STATUS_ATTACK_OPENING, FALSE, 0xFFFFFFFF, 2.0f);
         CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(m_pCreature->GetMainCombatTarget());
-        if (pTarget && pTarget->m_pCombatAI)
+        if (pTarget)
         {
-            pTarget->m_pCombatAI->m_bFastBlockDisabled = FALSE;
-            pTarget->m_pCombatAI->m_bFastAttackDisabled = FALSE;
+            CCombatAI* pCombatAI = pTarget->m_pCombatAI;
+            if (pCombatAI)
+            {
+                pCombatAI->m_bFastBlockDisabled = FALSE;
+                pTarget->m_pCombatAI->m_bFastAttackDisabled = FALSE;
+            }
         }
         if (m_pCreature->AsCPlayerCreature() && (g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons & BLOCK_BUTTONS) == BLOCK_BUTTON)
         {

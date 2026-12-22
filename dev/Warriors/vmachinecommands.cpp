@@ -12193,11 +12193,14 @@ int CVirtualMachineCommands::ExecuteCommandGetMusicState(int nCommandId, int nPa
 //
 //
 //
+//
+//
+//
 // PC 0x00485E50
 int CVirtualMachineCommands::ExecuteCommandGetNearestObject(int nCommandId, int nParameters)
 {
-    CArea* pArea = NULL;
     unsigned int oidNearest = OBJECT_INVALID;
+    CArea* pArea = NULL;
     CGameObject* pTarget = NULL;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     unsigned int oidTarget = OBJECT_INVALID;
@@ -12226,10 +12229,7 @@ int CVirtualMachineCommands::ExecuteCommandGetNearestObject(int nCommandId, int 
     }
     if (!pVirtualMachine->StackPopInteger(&nNth))
     {
-        if (pLocation != NULL)
-        {
-            delete pLocation;
-        }
+        delete pLocation;
         return VM_ERROR_STACK_POP;
     }
     if (nCommandId == COMMAND_GET_NEAREST_OBJECT)
@@ -12254,17 +12254,17 @@ int CVirtualMachineCommands::ExecuteCommandGetNearestObject(int nCommandId, int 
             }
         }
     }
-    if (pLocation != NULL)
-    {
-        delete pLocation;
-    }
+    delete pLocation;
     if (pArea != NULL)
     {
         if (pTarget != NULL && pTarget->m_oidSelf.GetObjectType() == (unsigned long)nObjectType)
         {
-            nNth++;
+            oidNearest = pArea->GetNearest(vPosition, nObjectType, 1.0e10f, (unsigned char)(nNth + 1)).m_nId;
         }
-        oidNearest = pArea->GetNearest(vPosition, nObjectType, 1.0e10f, (unsigned char)nNth).m_nId;
+        else
+        {
+            oidNearest = pArea->GetNearest(vPosition, nObjectType, 1.0e10f, (unsigned char)nNth).m_nId;
+        }
     }
     return pVirtualMachine->StackPushObject(oidNearest) ? 0 : VM_ERROR_STACK_PUSH;
 }

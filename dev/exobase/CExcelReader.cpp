@@ -280,17 +280,17 @@ void CExcelReader::ParseGlobalRecord(int nType, int nSize)
             {
                 ResolveSheetTo2DA();
             }
-            if (m_bWorksheet)
+        }
+        if (m_bWorksheet)
+        {
+            FreeSheet();
+            m_nCurrentSheet++;
+            m_bReadingSheet = CheckReadingCurrentSheet(FALSE);
+            if (m_bReadingSheet)
             {
-                FreeSheet();
-                m_nCurrentSheet++;
-                m_bReadingSheet = CheckReadingCurrentSheet(FALSE);
-                if (m_bReadingSheet)
-                {
-                    m_pFormulaCell = NULL;
-                }
-                m_bWorksheet = FALSE;
+                m_pFormulaCell = NULL;
             }
+            m_bWorksheet = FALSE;
         }
         bHandled = TRUE;
         break;
