@@ -16764,20 +16764,22 @@ void CCreature::AddStyleFrom2DA(int nRow, C2DA* pStyles)
 // PC 0x004C4600
 BOOL CCreature::IsPointInActiveCombatAreas(Vector vPoint)
 {
+    BOOL bResult = FALSE;
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-    BOOL bInside = FALSE;
     if (pArea)
     {
         CExoArrayList<CObjectId> lEntered;
         CExoArrayList<CObjectId> lExited;
         lExited = m_pTriggerList->m_lTriggers;
-        bInside = TRUE;
-        if (pArea->ResolveSubAreaTransitions(vPoint, &lExited, &lEntered))
+        BOOL bInside = TRUE;
+        BOOL bTransition = pArea->ResolveSubAreaTransitions(vPoint, &lExited, &lEntered);
+        if (bTransition)
         {
             int i;
             for (i = 0; i < lExited.num; i++)
             {
-                if (!g_pAppBase->GetCampaign()->GetGameObject(lExited[i])->AsCTrigger()->IsExitable(GetId()))
+                CTrigger* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(lExited[i])->AsCTrigger();
+                if (!pTrigger->IsExitable(GetId()))
                 {
                     bInside = FALSE;
                     break;
@@ -16785,15 +16787,17 @@ BOOL CCreature::IsPointInActiveCombatAreas(Vector vPoint)
             }
             for (i = 0; i < lEntered.num; i++)
             {
-                if (!g_pAppBase->GetCampaign()->GetGameObject(lEntered[i])->AsCTrigger()->IsEnterable(GetId()))
+                CTrigger* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(lEntered[i])->AsCTrigger();
+                if (!pTrigger->IsEnterable(GetId()))
                 {
                     bInside = FALSE;
                     break;
                 }
             }
         }
+        bResult = bInside;
     }
-    return bInside;
+    return bResult;
 }
 
 
