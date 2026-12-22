@@ -726,7 +726,7 @@ void CTargetingSystem::ResolveTargettingChanges()
 // PC 0x004709C0
 int CTargetingSystem::VerifyTarget()
 {
-    if (m_pCreature == NULL || m_pCreature->m_bDisableCombatAI || m_pCreature->m_bDisableCombatAIFromScripting)
+    if (m_pCreature == NULL || m_pCreature->GetCombatAIDisabled())
     {
         return FALSE;
     }
@@ -792,7 +792,7 @@ int CTargetingSystem::VerifyTarget()
         }
         if (!m_bCombatCookie && !m_nReserved12 && m_nTargetType == TARGET_TYPE_MAIN)
         {
-            if (!pTarget || (m_pCreature->m_oidSelf != pTarget->GetMainCombatTarget() &&
+            if (!pTarget || (pTarget->GetMainCombatTarget() != m_pCreature->m_oidSelf &&
                              !(pTarget->AsCPlayerCreature() && pTarget->m_cTargetingSystem.m_nTargetChangeDelay > 0) &&
                              !(pTarget->AsCPlayerCreature() && !pTarget->AsCPlayerCreature()->m_bTargetLock) &&
                              !(pTarget->AsCPlayerCreature() && pTarget->GetMainCombatTarget() == CObjectId::INVALID_OID)))
