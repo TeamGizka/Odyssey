@@ -37,7 +37,6 @@ CTwoDimArrays::~CTwoDimArrays()
 BOOL CTwoDimArrays::Load2DArrays()
 {
     BOOL bResult = FALSE;
-    int i = 0;
     m_p2DAs = new C2DA("2DAs", FALSE);
     if (m_p2DAs != NULL)
     {
@@ -46,7 +45,7 @@ BOOL CTwoDimArrays::Load2DArrays()
     if (bResult)
     {
         int nRows = m_p2DAs->GetNumRows();
-        for (; i < nRows; i++)
+        for (int i = 0; i < nRows; i++)
         {
             BOOL bLoaded = FALSE;
             BOOL bLoadFile = TRUE;
@@ -69,7 +68,7 @@ BOOL CTwoDimArrays::Load2DArrays()
                 if (bLoadFile)
                 {
                     CExoString sFile;
-                    m_p2DAs->GetCExoStringEntry(i, CExoString("File"), &sFile);
+                    m_p2DAs->GetCExoStringEntry(i, "File", &sFile);
                     if (!sFile.IsEmpty())
                     {
                         p2DA->SetResRef(sFile, FALSE);
@@ -81,15 +80,19 @@ BOOL CTwoDimArrays::Load2DArrays()
                         bLoaded = FALSE;
                     }
                 }
+                if (!bLoaded)
+                {
+                    delete p2DA;
+                    p2DA = NULL;
+                }
             }
-            if (!bLoaded)
+            if (p2DA != NULL)
             {
-                delete p2DA;
-                m_lTables.Add(NULL);
+                m_lTables.Add(p2DA);
             }
             else
             {
-                m_lTables.Add(p2DA);
+                m_lTables.Add(NULL);
             }
             bResult &= bLoaded;
         }
