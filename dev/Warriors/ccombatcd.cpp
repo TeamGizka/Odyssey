@@ -1043,8 +1043,9 @@ void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
         float fFacing;
         if (pLozenge)
         {
-            cParallelogram = *pLozenge->GetParallelogram();
-            Vector vNormal = cross(cParallelogram.GetVertex(1) - cParallelogram.GetVertex(2), cParallelogram.GetVertex(0) - cParallelogram.GetVertex(1));
+            const CCdParallelogram* pParallelogram = pLozenge->GetParallelogram();
+            cParallelogram = *pParallelogram;
+            cross(cParallelogram.GetVertex(1) - cParallelogram.GetVertex(2), cParallelogram.GetVertex(0) - cParallelogram.GetVertex(1));
             fFacing = normalize(pAttacker->m_cPositional.m_vPosition - pTarget->m_cPositional.m_vPosition) * pTarget->m_cPositional.m_vOrientation;
         }
         else
