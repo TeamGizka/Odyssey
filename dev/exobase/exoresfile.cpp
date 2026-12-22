@@ -1264,8 +1264,19 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         return FALSE;
     }
 
-    if (cHeader.nFileType != ' YEK' || cHeader.nVersion != '  1V' ||
-        (cHeader.nBifCount <= 0 && cHeader.nKeyCount <= 0))
+    if (cHeader.nFileType != ' YEK')
+    {
+        m_bLoaded = FALSE;
+        delete pFile;
+        return FALSE;
+    }
+    if (cHeader.nVersion != '  1V')
+    {
+        m_bLoaded = FALSE;
+        delete pFile;
+        return FALSE;
+    }
+    if (cHeader.nBifCount <= 0 && cHeader.nKeyCount <= 0)
     {
         m_bLoaded = FALSE;
         delete pFile;
@@ -1311,17 +1322,6 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
 
     if (pFile->Read(pFileTable, nFileTableSize, 1) != nFileTableSize)
     {
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
         //
         //
         //
