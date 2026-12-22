@@ -656,26 +656,27 @@ void PartEmitter::GetParticleAxes(Vector& vXAxis, Vector& vYAxis, const Particle
         float fZ;
         if (pParticle->m_bSettled && static_cast<MdlNodeEmitter*>(m_pNode)->IsSplat())
         {
+            fX = 1.0f - 2.0f * (pParticle->m_qOrientation.m_fY * pParticle->m_qOrientation.m_fY +
+                                pParticle->m_qOrientation.m_fZ * pParticle->m_qOrientation.m_fZ);
+            fY = 2.0f * (pParticle->m_qOrientation.m_fX * pParticle->m_qOrientation.m_fY +
+                         pParticle->m_qOrientation.m_fW * pParticle->m_qOrientation.m_fZ);
+            fZ = 2.0f * (pParticle->m_qOrientation.m_fX * pParticle->m_qOrientation.m_fZ -
+                         pParticle->m_qOrientation.m_fW * pParticle->m_qOrientation.m_fY);
             pAxis = &pParticle->m_vHeading;
-            const Quaternion& q = pParticle->m_qOrientation;
-            fX = 1.0f - 2.0f * (q.m_fY * q.m_fY + q.m_fZ * q.m_fZ);
-            fY = 2.0f * (q.m_fX * q.m_fY + q.m_fW * q.m_fZ);
-            fZ = 2.0f * (q.m_fX * q.m_fZ - q.m_fW * q.m_fY);
         }
         else
         {
-            const Quaternion& q = qOrientation;
-            fX = 1.0f - 2.0f * (q.m_fY * q.m_fY + q.m_fZ * q.m_fZ);
-            fY = 2.0f * (q.m_fX * q.m_fY + q.m_fW * q.m_fZ);
-            fZ = 2.0f * (q.m_fX * q.m_fZ - q.m_fW * q.m_fY);
+            fX = 1.0f - 2.0f * (qOrientation.m_fY * qOrientation.m_fY + qOrientation.m_fZ * qOrientation.m_fZ);
+            fY = 2.0f * (qOrientation.m_fX * qOrientation.m_fY + qOrientation.m_fW * qOrientation.m_fZ);
+            fZ = 2.0f * (qOrientation.m_fX * qOrientation.m_fZ - qOrientation.m_fW * qOrientation.m_fY);
             pAxis = &vNormal;
         }
 
         float fSin = sin(pParticle->m_fRotation);
         float fOneMinusCos = 1.0f - cos(pParticle->m_fRotation);
         float fXY = pAxis->m_fX * pAxis->m_fY * fOneMinusCos;
-        float fXZ = fOneMinusCos * pAxis->m_fX * pAxis->m_fZ;
-        float fYZ = fOneMinusCos * pAxis->m_fY * pAxis->m_fZ;
+        float fXZ = (fOneMinusCos * pAxis->m_fX) * pAxis->m_fZ;
+        float fYZ = (fOneMinusCos * pAxis->m_fY) * pAxis->m_fZ;
         float fSinX = fSin * pAxis->m_fX;
         float fSinY = fSin * pAxis->m_fY;
         float fSinZ = fSin * pAxis->m_fZ;
