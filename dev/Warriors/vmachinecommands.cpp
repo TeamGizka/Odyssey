@@ -29552,7 +29552,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParame
         {
             nEffect = pObject->GetCGameObject_Effects()->m_nEffectListPosition;
         }
-        CExoArrayList<CGameEffect*>* plEffects = &pObject->GetCGameObject_Effects()->m_lEffects;
+        CExoArrayList<CGameEffect*>* plEffects = pObject->GetCGameObject_Effects()->GetEffectList();
         for (; nEffect < plEffects->GetSize(); nEffect++)
         {
             if ((*plEffects)[nEffect]->m_bExpose && (*plEffects)[nEffect]->GetType() != CEffectListHandler::EFFECT_EFFECT_ICON)

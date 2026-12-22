@@ -393,6 +393,7 @@ public:
     void DeactivateAllHenchmen();
     void SetMiniGameAreaTag(const CExoString& sAreaTag) { m_sMiniGameAreaTag = sAreaTag; }
     void SetMiniGameWaypoint(const CExoString& sWaypoint) { m_sMiniGameWaypoint = sWaypoint; }
+    void SetAreaFromTag(const CExoString& sAreaFromTag) { m_sAreaFromTag = sAreaFromTag; }  // name inferred: the setter form of SetMiniGameWaypoint beside it
     void ActivateHenchmenCombatMode(int nHenchman);
     void TransformHenchman(int nHenchman, int nNewHenchman);
     int SetCameraBehavior(int, CCameraParameters*);
