@@ -1721,9 +1721,9 @@ static char s_sLightMapName[32];
 // PC 0x005BF330
 void MdlNodeTriMesh::InternalParseField(char* sField)
 {
-    int nMaterialID;
     if (stricmp("materialID", firstword(sField)) == 0)
     {
+        int nMaterialID;
         Parse(sField + 10, nMaterialID);
         m_nMaterialID = nMaterialID;
     }
@@ -1855,9 +1855,9 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
             Parse(sField + 5, m_fAlpha);
         if (stricmp("m_fTextureWCoord", firstword(sField)) == 0)
             Parse(sField + 16, m_fTextureWCoord);
-        int nMaterialGroupID;
         if (stricmp("m_nMaterialGroupID", firstword(sField)) == 0)
         {
+            int nMaterialGroupID;
             Parse(sField + 18, nMaterialGroupID);
             m_nMaterialGroupID = nMaterialGroupID;
         }

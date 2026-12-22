@@ -19,6 +19,7 @@
 #include "cgem.h"
 #include "crules.h"
 #include "cwartlktable.h"
+#include "cpanelhelpbar.h"
 // The columns of items.2da
 #define ITEMS_COLUMN_CATEGORY       2
 #define ITEMS_COLUMN_ICON           5
@@ -73,16 +74,16 @@ CPanelStore::CPanelStore(CManagerWarriors* pManager)
     m_lbStoreItems.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnSelectStoreButton);
     m_lbPlayerInventory.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnSelectInvButton);
 
-    if (pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR) != NULL)
+    if (pManager->AsWarriorsManager()->GetHelpBar() != NULL)
     {
-        pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR)->SetVisible(TRUE);
+        pManager->AsWarriorsManager()->GetHelpBar()->SetVisible(TRUE);
         m_bMadeHelpBar = FALSE;
     }
     else
     {
         pManager->AsWarriorsManager()->NewPanel(PANEL_HELP_BAR, 0);
-        pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR)->SetVisible(TRUE);
-        pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR)->SetAlpha(1.0f);
+        pManager->AsWarriorsManager()->GetHelpBar()->SetVisible(TRUE);
+        pManager->AsWarriorsManager()->GetHelpBar()->SetAlpha(1.0f);
         m_bMadeHelpBar = TRUE;
     }
     m_pManager->AsWarriorsManager()->SetHelpBarText("");
@@ -96,7 +97,7 @@ CPanelStore::CPanelStore(CManagerWarriors* pManager)
     InitControl(m_lblItemCost, "ItemCost", TRUE);
     InitControl(m_lblItemAvail, "ItemAvail", TRUE);
     InitControl(m_lblItemInInv, "ItemInInv", TRUE);
-    m_lbDesc.m_fAutoScrollDelay = m_lbDesc.m_fAutoScrollRepeat = 0.24f;
+    m_lbDesc.SetAutoScroll(0.24f, 0.24f);
 
     SetActiveControl(&m_btnPurchase, FALSE);
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelStore::OnB);
@@ -108,7 +109,6 @@ CPanelStore::CPanelStore(CManagerWarriors* pManager)
 
     m_eMode = STORE_MODE_BUY;
     SetMode(STORE_MODE_BUY, 0.0f);
-
     m_pChapterPrices = new C2DA("chapterprice", FALSE);
     if (m_pChapterPrices != NULL && !m_pChapterPrices->Load2DArray())
     {
