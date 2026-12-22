@@ -367,8 +367,7 @@ void RenderSkinnedVP(PartSkin* pPart)
 
     Part* pParent = pPart;
     Vector vTranslation = -pParent->m_qOrientation * -pParent->m_vPosition;
-    Quaternion qRotation;
-    qRotation = -pParent->m_qOrientation;
+    Quaternion qRotation = -pParent->m_qOrientation;
     while (pParent->m_pParent != 0)
     {
         pParent = pParent->m_pParent;
@@ -426,8 +425,8 @@ void RenderSkinnedVP(PartSkin* pPart)
                     vRow2 = _mm_add_ps(vRow2, _mm_mul_ps(g_vbones[nConstant + 2], vWeight));
                 }
             }
-            __m128 vPosition = _mm_setr_ps(pVertices[0], pVertices[1], pVertices[2], 1.0f);
-            __m128 vNormal = _mm_setr_ps(pVertices[3], pVertices[4], pVertices[5], 0.0f);
+            __m128 vPosition = _mm_set_ps(1.0f, pVertices[2], pVertices[1], pVertices[0]);
+            __m128 vNormal = _mm_set_ps(0.0f, pVertices[5], pVertices[4], pVertices[3]);
             __m128 vX = _mm_mul_ps(vPosition, vRow0);
             __m128 vY = _mm_mul_ps(vPosition, vRow1);
             __m128 vZ = _mm_mul_ps(vPosition, vRow2);
@@ -553,7 +552,7 @@ void RenderSkinnedVP(PartSkin* pPart)
         break;
     }
 
-    if (pMaterial != 0 && pMaterial->m_bDoublesided)
+    if (enableskindoublesided != 0 && ((pMaterial != 0 && pMaterial->m_bDoublesided) || forceskindoublesided != 0))
     {
         D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
     }
