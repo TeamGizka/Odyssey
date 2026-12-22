@@ -54,7 +54,7 @@ void CSWMGBehaviorFire::SetRateOfFire(float fRateOfFire)
 {
     if (m_fTimeToFire < m_fRateOfFire && m_fTimeToFire != 0.0f)
     {
-        m_fTimeToFire = m_fTimeToFire - (m_fRateOfFire - fRateOfFire);
+        m_fTimeToFire -= (m_fRateOfFire - fRateOfFire);
     }
     m_fRateOfFire = fRateOfFire;
 }
@@ -63,7 +63,7 @@ void CSWMGBehaviorTrackAndFire::SetRateOfFire(float fRateOfFire)
 {
     if (m_fTimeToFire < m_fRateOfFire && m_fTimeToFire != 0.0f)
     {
-        m_fTimeToFire = m_fTimeToFire - (m_fRateOfFire - fRateOfFire);
+        m_fTimeToFire -= (m_fRateOfFire - fRateOfFire);
     }
     m_fRateOfFire = fRateOfFire;
 }

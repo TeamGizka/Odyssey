@@ -3121,7 +3121,7 @@ void RenderMotionBlurred(VertexPrimitiveFlat* pPrimitive)
             pPart->m_pAurObject->m_qOrientation.zdir());
         vDisplacement = -qOrientation * vDisplacement;
         vSide = -qOrientation * vSide;
-        fBlurLength = fBlurLength / (2.0f * DeltaT);
+        fBlurLength /= (2.0f * DeltaT);
         Vector vOrigin;
         vOrigin = -qOrientation * (pPart->m_pAurObject->m_vPosition - vPosition);
 

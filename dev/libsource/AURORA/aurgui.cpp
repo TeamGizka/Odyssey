@@ -1050,7 +1050,7 @@ void CAurGUIImageInternal::DrawBuffered(float fX, float fY, float fWidth,
         cm_fGUIBuffer[cm_nGUIBufferSizeUsed + nRotated[3] * 5 + 3] = 1.0f;
         cm_fGUIBuffer[cm_nGUIBufferSizeUsed + nRotated[3] * 5 + 4] = 1.0f;
 #endif
-        cm_nGUIBufferSizeUsed = cm_nGUIBufferSizeUsed + 20;
+        cm_nGUIBufferSizeUsed += 20;
     }
     else
     {
@@ -1125,7 +1125,7 @@ void CAurGUIImageInternal::DrawBuffered(float fX, float fY, float fWidth,
         cm_fGUIBuffer[cm_nGUIBufferSizeUsed + nRotated[3] * 6 + 4] = 1.0f;
         cm_fGUIBuffer[cm_nGUIBufferSizeUsed + nRotated[3] * 6 + 5] = 1.0f;
 #endif
-        cm_nGUIBufferSizeUsed = cm_nGUIBufferSizeUsed + 24;
+        cm_nGUIBufferSizeUsed += 24;
     }
 }
 // PC 0x00459800  Xbox 0x002C8ED0

@@ -71,7 +71,7 @@ void CExoRandInternal::Add(unsigned char* pData, int nLength)
         memcpy(m_pBuffer + m_nBufferLength, pData, 128 - m_nBufferLength);
         memcpy(m_pBuffer, pData + (128 - m_nBufferLength),
                m_nBufferLength + nLength - 128);
-        m_nBufferLength = m_nBufferLength + nLength - 128;
+        m_nBufferLength += nLength - 128;
     }
 }
 // Dead code: not in the PC executable
@@ -195,7 +195,7 @@ CExoString CExoRandInternal::GetString(unsigned short nLength)
         memcpy(m_pBuffer + m_nBufferLength, pString, 128 - m_nBufferLength);
         memcpy(m_pBuffer, pString + (128 - m_nBufferLength),
                m_nBufferLength + nAddLength - 128);
-        m_nBufferLength = m_nBufferLength + nAddLength - 128;
+        m_nBufferLength += nAddLength - 128;
     }
     sString = (char*)pString;
     delete pString;

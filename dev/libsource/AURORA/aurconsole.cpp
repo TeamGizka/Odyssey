@@ -1280,7 +1280,7 @@ char* converttobinary(char* sArguments)
             sModelName[strlen(sModelName) - 4] = 0;
             spawn(sModelName);
 
-            for (int i = strlen(sModelName - 5); i > -1; i--)
+            for (int i = strlen(sModelName - 5); i >= 0; i--)
             {
                 if (sModelName[i] == '\\' || sModelName[i] == '/')
                 {

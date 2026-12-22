@@ -206,7 +206,7 @@ void AurPrintString(char* szString, int nColumn, int nRow)
             }
             if (nColumn < 0)
             {
-                nColumn = nColumn + nColumns - strlen(szString) + 1;
+                nColumn += nColumns - strlen(szString) + 1;
             }
             if ((int)(nColumn + strlen(szString)) > nColumns)
             {

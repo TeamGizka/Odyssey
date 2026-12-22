@@ -1684,7 +1684,7 @@ void CSWGuiListBox::UpdateArrowPulsing(float fElapsed)
     float fFrom;
     float fTo;
 
-    m_fArrowAlphaPulseTime = m_fArrowAlphaPulseTime - fElapsed;
+    m_fArrowAlphaPulseTime -= fElapsed;
     if (m_fArrowAlphaPulseTime <= 0.0f)
     {
         m_bArrowAlphaPulseUp = m_bArrowAlphaPulseUp == 0;

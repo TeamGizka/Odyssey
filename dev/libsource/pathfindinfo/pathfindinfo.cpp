@@ -475,14 +475,10 @@ void CPathfindInformation::Shutdown()
 void CPathfindInformation::ResetGridSearchData()
 {
     Vector vGridStart;
-    vGridStart.m_fX = 0.0f;
-    vGridStart.m_fY = 0.0f;
-    vGridStart.m_fZ = 0.0f;
+    vGridStart = Vector(0.0f, 0.0f, 0.0f);
     m_vGridStart = vGridStart;
     Vector vGridEnd;
-    vGridEnd.m_fX = 0.0f;
-    vGridEnd.m_fY = 0.0f;
-    vGridEnd.m_fZ = 0.0f;
+    vGridEnd = Vector(0.0f, 0.0f, 0.0f);
     m_vGridEnd = vGridEnd;
     m_fField_164 = 700.0f;
     m_nGridTransTableDepth = 0;
@@ -515,13 +511,9 @@ void CPathfindInformation::ResetWayPointData()
     m_nCurrentWayPoint = 0;
     m_bWayPointCut = FALSE;
     m_nWayPointCutRemaining = 0;
-    vOrigin.m_fX = 0.0f;
-    vOrigin.m_fY = 0.0f;
-    vOrigin.m_fZ = 0.0f;
+    vOrigin = Vector(0.0f, 0.0f, 0.0f);
     m_vWayPointOrigin = vOrigin;
-    vDirection.m_fX = 1.0f;
-    vDirection.m_fY = 0.0f;
-    vDirection.m_fZ = 0.0f;
+    vDirection = Vector(1.0f, 0.0f, 0.0f);
     m_vWayPointDirection = vDirection;
 }
 // PC 0x005CF130  Xbox 0x0015C1B0
@@ -529,13 +521,9 @@ void CPathfindInformation::ResetPathPointSearchData()
 {
     Vector vStart;
     Vector vEnd;
-    vStart.m_fX = 0.0f;
-    vStart.m_fY = 0.0f;
-    vStart.m_fZ = 0.0f;
+    vStart = Vector(0.0f, 0.0f, 0.0f);
     m_vPathPointStart = vStart;
-    vEnd.m_fX = 0.0f;
-    vEnd.m_fY = 0.0f;
-    vEnd.m_fZ = 0.0f;
+    vEnd = Vector(0.0f, 0.0f, 0.0f);
     m_vPathPointEnd = vEnd;
     m_fPathPointSearchBound = 0;
     m_nPathPointDFSBestPathLength = 0;

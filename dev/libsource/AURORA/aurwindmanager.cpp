@@ -36,14 +36,10 @@ void WindManager::fillNoiseField(float (*fField)[16])
 // PC 0x004A58C0  Xbox 0x002F5C00
 PointSourceWind::PointSourceWind()
 {
-    m_vPosition.m_fX = 0.0f;
-    m_vPosition.m_fY = 0.0f;
-    m_vPosition.m_fZ = 0.0f;
+    m_vPosition = Vector(0.0f, 0.0f, 0.0f);
 
     Vector vPosition;
-    vPosition.m_fX = 0.0f;
-    vPosition.m_fY = 0.0f;
-    vPosition.m_fZ = 0.0f;
+    vPosition = Vector(0.0f, 0.0f, 0.0f);
     m_vPosition = vPosition;
 
     m_fParameter0 = 0.0f;

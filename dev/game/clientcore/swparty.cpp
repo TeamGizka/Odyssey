@@ -1383,7 +1383,7 @@ void CSWParty::Update(float fTime)
         pRanges->GetFLOATEntry(CTwoDimArrays::RANGES_PARTY_RETREAT_ROW,
                               sColumn, &fPrimaryRange);
     }
-    fPrimaryRange = fPrimaryRange * fPrimaryRange;
+    fPrimaryRange *= fPrimaryRange;
     float fSecondaryRange;
     {
         CExoString sColumn("SecondaryRange");

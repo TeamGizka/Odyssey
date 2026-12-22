@@ -1252,7 +1252,7 @@ void CSWGuiInGameInventory::SelectNextItem()
         nTop = 0;
         g_pExoInput->ClearEventRepeat(m_pManager->m_nLastInputEvent);
     }
-    else if (nSelected - nTop > NUM_ITEM_ROWS - 1)
+    else if (nSelected - nTop >= NUM_ITEM_ROWS)
     {
         nTop = nSelected - (NUM_ITEM_ROWS - 1);
     }

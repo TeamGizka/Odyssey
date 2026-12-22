@@ -263,7 +263,7 @@ void CSWCProjectile::SetProjectileVelAndAccel(const Vector& vDirection)
         }
         else
         {
-            fRandomAngle = fRandomAngle + fAngle;
+            fRandomAngle += fAngle;
         }
         vRandom.m_fX = cos(fRandomAngle);
         vRandom.m_fY = sin(fRandomAngle);
@@ -291,7 +291,7 @@ void CSWCProjectile::SetProjectileVelAndAccel(const Vector& vDirection)
         }
         else
         {
-            fRandomAngle = fRandomAngle + fAngle;
+            fRandomAngle += fAngle;
         }
         vRandom.m_fX = cos(fRandomAngle);
         vRandom.m_fY = sin(fRandomAngle);
@@ -380,7 +380,7 @@ void CSWCProjectile::SetProjectileVelAndAccel(const Vector& vDirection)
         }
         else
         {
-            fRandomAngle = fRandomAngle + fAngle;
+            fRandomAngle += fAngle;
         }
         vRandom.m_fX = cos(fRandomAngle);
         vRandom.m_fY = sin(fRandomAngle);

@@ -2939,7 +2939,7 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
                         fAngle = 0.0f;
                     if (fAngle > fHeadTurn)
                     {
-                        fAngle = fAngle - (fHeadTurn + 1.0f);
+                        fAngle -= (fHeadTurn + 1.0f);
                         Vector vCross = cross(vFacing, Vector(0.0f, 0.0f, 1.0f));
                         if (vCross * vTarget > 0.0f)
                             fAngle *= -1.0f;
@@ -2990,7 +2990,7 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
                         fAngle = 0.0f;
                     if (fAngle > fHeadTurn)
                     {
-                        fAngle = fAngle - (fHeadTurn + 1.0f);
+                        fAngle -= (fHeadTurn + 1.0f);
                         Vector vCross = cross(vFacing, Vector(0.0f, 0.0f, 1.0f));
                         if (vCross * vTarget > 0.0f)
                             fAngle *= -1.0f;

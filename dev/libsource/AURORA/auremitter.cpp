@@ -4272,9 +4272,7 @@ void PartEmitter::RenderLinked()  // PC 0x00495B20  Xbox 0x002EA390
             Vector vCorner;
             if (nVertex > 0)
             {
-                vCorner.m_fX = particlePool[4 * i - 3].position[0];
-                vCorner.m_fY = particlePool[4 * i - 3].position[1];
-                vCorner.m_fZ = particlePool[4 * i - 3].position[2];
+                vCorner = Vector(particlePool[4 * i - 3].position[0], particlePool[4 * i - 3].position[1], particlePool[4 * i - 3].position[2]);
             }
             else
                 vCorner = (vSide + lstPositions[i]) - vAlong;
@@ -4297,9 +4295,7 @@ void PartEmitter::RenderLinked()  // PC 0x00495B20  Xbox 0x002EA390
             particlePool[4 * i + 2].v = 1.0f - nRow * fVScale;
             if (nVertex > 0)
             {
-                vCorner.m_fX = particlePool[4 * i - 2].position[0];
-                vCorner.m_fY = particlePool[4 * i - 2].position[1];
-                vCorner.m_fZ = particlePool[4 * i - 2].position[2];
+                vCorner = Vector(particlePool[4 * i - 2].position[0], particlePool[4 * i - 2].position[1], particlePool[4 * i - 2].position[2]);
             }
             else
                 vCorner = (lstPositions[i] - vSide) - vAlong;
@@ -4363,9 +4359,7 @@ void PartEmitter::RenderMotionBlurred()  // PC 0x00490820  Xbox 0x002E4BA0
     m_pEmitterMaterial->SetBlendingMode(0);
     if (EMITTER_MOTIONBLUR_DEBUG)
     {
-        vCameraDirection.m_fX = 0.0f;
-        vCameraDirection.m_fY = 0.0f;
-        vCameraDirection.m_fZ = 0.0f;
+        vCameraDirection = Vector(0.0f, 0.0f, 0.0f);
     }
     vCameraDirection = CurrentCamera->m_qOrientation.zdir();
     qCamera = CurrentCamera->GetOrientation();
@@ -4630,9 +4624,7 @@ void PartEmitter::RenderMotionBlurred()  // PC 0x00490820  Xbox 0x002E4BA0
     if (EMITTER_MOTIONBLUR_DEBUG)
     {
         qCamera.m_fW = 0.0f;
-        qCamera.m_fX = 0.0f;
-        qCamera.m_fY = 0.0f;
-        qCamera.m_fZ = 0.0f;
+        qCamera = Vector(0.0f, 0.0f, 0.0f);
     }
 }
 #endif

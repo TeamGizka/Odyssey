@@ -6703,7 +6703,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
                 if (GetRunRate() > fFollowRate * 1000.0f) fRate = GetRunRate();
                 else fRate = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0)->GetSWAnimationSpeed() * 1000.0f;
             }
-            if (fSquaredDistance <= 1.0f) fRate = fRate * 0.9f; else if (fSquaredDistance <= 225.0f) fRate = fRate * 1.2f; else fRate = fRate * 1.5f;
+            if (fSquaredDistance <= 1.0f) fRate *= 0.9f; else if (fSquaredDistance <= 225.0f) fRate *= 1.2f; else fRate *= 1.5f;
 #else
             if (fSquaredDistance >= 0.001f)
             {
@@ -7297,9 +7297,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
             m_pPathfindInformation->HandlePathfindError(0, "Force Timeout, executing a forced move to point.");
             CSWSForcedAction action;
             action.m_oidTargetArea = oidArea;
-            action.m_vTargetLocation.m_fX = vDestination.m_fX;
-            action.m_vTargetLocation.m_fY = vDestination.m_fY;
-            action.m_vTargetLocation.m_fZ = vDestination.m_fZ;
+            action.m_vTargetLocation = vDestination;
             action.m_oidTargetObject = oidTarget;
             m_nAnimationState = ANIMATION_STATE_MOVE_COMPLETE;
             ForceMoveToPoint(&action);

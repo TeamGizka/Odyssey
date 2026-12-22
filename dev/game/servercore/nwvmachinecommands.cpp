@@ -14481,9 +14481,9 @@ int CSWVirtualMachineCommands::ExecuteCommandSetCameraLocation(int nCommand,
         return ERROR_STACK_POP;
     }
 #ifdef _XBOX
-    fFacing = fFacing * RAD_TO_DEG; nCameraMode = 1; fPitch = 0.0f; fDistance = 0.0f; bTransition = FALSE;
+    fFacing *= RAD_TO_DEG; nCameraMode = 1; fPitch = 0.0f; fDistance = 0.0f; bTransition = FALSE;
 #else
-    nCameraMode = 1; fPitch = 0.0f; fFacing = fFacing * RAD_TO_DEG; fDistance = 0.0f; bTransition = FALSE;
+    nCameraMode = 1; fPitch = 0.0f; fFacing *= RAD_TO_DEG; fDistance = 0.0f; bTransition = FALSE;
 #endif
     if (m_nCommandContext == COMMAND_CONTEXT_SERVER)
     {

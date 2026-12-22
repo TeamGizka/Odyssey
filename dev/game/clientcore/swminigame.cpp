@@ -198,7 +198,7 @@ void CSWMiniGame::UpdateMouse(float fDeltaX, float fDeltaY, float fTimeStep)
 {
     int nAxisX = m_nMouseAxisX;
     float fScale = fTimeStep * m_fMovementPerSec;
-    fDeltaX = fDeltaX * fScale;
+    fDeltaX *= fScale;
     float fDeltaYScaled = fScale * fDeltaY;
     if (nAxisX < 0)
     {
@@ -207,13 +207,13 @@ void CSWMiniGame::UpdateMouse(float fDeltaX, float fDeltaY, float fTimeStep)
     switch (abs(nAxisX))
     {
     case 1:
-        m_NextState.m_vRate.m_fX = m_NextState.m_vRate.m_fX - fDeltaX;
+        m_NextState.m_vRate.m_fX -= fDeltaX;
         break;
     case 2:
-        m_NextState.m_vRate.m_fY = m_NextState.m_vRate.m_fY - fDeltaX;
+        m_NextState.m_vRate.m_fY -= fDeltaX;
         break;
     case 3:
-        m_NextState.m_vRate.m_fZ = m_NextState.m_vRate.m_fZ - fDeltaX;
+        m_NextState.m_vRate.m_fZ -= fDeltaX;
         break;
     }
 
@@ -225,13 +225,13 @@ void CSWMiniGame::UpdateMouse(float fDeltaX, float fDeltaY, float fTimeStep)
     switch (abs(nAxisY))
     {
     case 1:
-        m_NextState.m_vRate.m_fX = m_NextState.m_vRate.m_fX - fDeltaYScaled;
+        m_NextState.m_vRate.m_fX -= fDeltaYScaled;
         break;
     case 2:
-        m_NextState.m_vRate.m_fY = m_NextState.m_vRate.m_fY - fDeltaYScaled;
+        m_NextState.m_vRate.m_fY -= fDeltaYScaled;
         break;
     case 3:
-        m_NextState.m_vRate.m_fZ = m_NextState.m_vRate.m_fZ - fDeltaYScaled;
+        m_NextState.m_vRate.m_fZ -= fDeltaYScaled;
         break;
     }
 }
@@ -310,7 +310,7 @@ void CSWMiniGame::Control(float fTimeStep)
             }
             else
             {
-                m_fSteerValue = m_fSteerValue - fStep;
+                m_fSteerValue -= fStep;
             }
         }
 

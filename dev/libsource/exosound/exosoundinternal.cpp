@@ -1160,7 +1160,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // PC 0x005D78F0 
     CExoSoundPriorityGroup* pGroup =
         m_pPriorityGroups + pSource->m_nPriorityGroup;
 
-    pGroup->m_nPlaying = pGroup->m_nPlaying - 1;
+    pGroup->m_nPlaying--;
     return pPosition;
 }
 #endif
@@ -1244,7 +1244,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(  // PC 0x005D7AB
         CExoSoundPriorityGroup* pGroup =
             m_pPriorityGroups + pSource->m_nPriorityGroup;
 
-        pGroup->m_nPlaying = pGroup->m_nPlaying - 1;
+        pGroup->m_nPlaying--;
     }
     return pPosition;
 }
@@ -1257,7 +1257,7 @@ void CExoSoundInternal::AddToPlayingList(CExoSoundSourceInternal* pSource)
     CExoSoundPriorityGroup* pGroup =
         m_pPriorityGroups + pSource->m_nPriorityGroup;
 
-    pGroup->m_nPlaying = pGroup->m_nPlaying + 1;
+    pGroup->m_nPlaying++;
 }
 
 #ifndef _XBOX
@@ -1773,7 +1773,7 @@ int CExoSoundInternal::AddToStreamingList(  // PC 0x005D8470
     CExoSoundPriorityGroup* pGroup =
         m_pPriorityGroups + pSource->m_nPriorityGroup;
 
-    pGroup->m_nPlaying = pGroup->m_nPlaying + 1;
+    pGroup->m_nPlaying++;
     return 1;
 }
 #endif
@@ -3089,7 +3089,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // PC 0x005D78F0 
     CExoSoundPriorityGroup* pGroup =
         m_pPriorityGroups + pSource->m_nPriorityGroup;
 
-    pGroup->m_nPlaying = pGroup->m_nPlaying - 1;
+    pGroup->m_nPlaying--;
     return pPosition;
 }
 #endif
@@ -3164,7 +3164,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(
             CExoSoundPriorityGroup* pGroup =
                 m_pPriorityGroups + pCurrent->m_nPriorityGroup;
 
-            pGroup->m_nPlaying = pGroup->m_nPlaying - 1;
+            pGroup->m_nPlaying--;
             break;
         }
         pCurrent = m_lstStreamingList.GetNext(pPosition);
@@ -3383,7 +3383,7 @@ void CExoSoundInternal::AddToStreamingList(  // Xbox 0x00150980
     CExoSoundPriorityGroup* pGroup =
         m_pPriorityGroups + pSource->m_nPriorityGroup;
 
-    pGroup->m_nPlaying = pGroup->m_nPlaying + 1;
+    pGroup->m_nPlaying++;
 }
 
 

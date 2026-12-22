@@ -1331,7 +1331,7 @@ int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x00564300  
         int nNextLevelXP = 1000;
         do
         {
-            nBaseXP = nBaseXP + nNextLevelXP - 1000;
+            nBaseXP += nNextLevelXP - 1000;
             nLevel++;
             nNextLevelXP += 1000;
         } while (nLevel <= pCreature->GetStats()->GetLevel(FALSE));
@@ -1891,7 +1891,7 @@ int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)
         int nNextLevelXP = 1000;
         do
         {
-            nBaseXP = nBaseXP + nNextLevelXP - 1000;
+            nBaseXP += nNextLevelXP - 1000;
             nLevel++;
             nNextLevelXP += 1000;
         } while (nLevel <= pCreature->GetStats()->GetLevel(FALSE));
