@@ -85,7 +85,8 @@ public:
     int m_anParamType[MAX_ACTION_PARAMETERS];
     void* m_apParam[MAX_ACTION_PARAMETERS];
     unsigned short m_nGroupId;
-    unsigned short m_nNumParams; unsigned short GetNumParams() const { return m_nNumParams; }
+    unsigned short m_nNumParams;
+    unsigned short GetNumParams() const { return m_nNumParams; }
     int m_bInterruptable;
 };
 
@@ -105,7 +106,17 @@ public:
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     void LoadActionQueue(CResGFF* pRes, CResStruct* pStruct);
     // PC 0x00479AA0
-    void SignalWait(int nSemaphoreCount) { if (m_nPlayerReplyAnimation > nSemaphoreCount) { m_nPlayerReplyAnimation -= nSemaphoreCount; } else { m_nPlayerReplyAnimation = 0; } }
+    void SignalWait(int nSemaphoreCount)
+    {
+        if (m_nPlayerReplyAnimation > nSemaphoreCount)
+        {
+            m_nPlayerReplyAnimation -= nSemaphoreCount;
+        }
+        else
+        {
+            m_nPlayerReplyAnimation = 0;
+        }
+    }
     void AcquireVOSoundBank(const CExoString& sConversation) { g_pExoSound->AcquireVOSoundBank(sConversation, &m_pVOSoundBank); }
     void SaveActionQueue(CResGFF* pRes, CResStruct* pStruct);
     void SetUserDefinedEventNumber(int nEventNumber) { m_nUserDefinedEventNumber = nEventNumber; }
@@ -144,11 +155,29 @@ public:
     void DeactivateAI();
     void UpdateObjectState(int nState, int bForce);
     // PC 0x004799D0
-    CExoString GetCameraTagEntry() { if (m_pConversation) { return m_pConversation->GetCameraTagEntry(); } return CExoString(""); }
+    CExoString GetCameraTagEntry()
+    {
+        if (m_pConversation)
+        {
+            return m_pConversation->GetCameraTagEntry();
+        }
+        return CExoString("");
+    }
     // PC 0x00479A10
-    CExoString GetCameraTagReplies() { if (m_pConversation) { return m_pConversation->GetCameraTagReplies(); } return CExoString(""); }
+    CExoString GetCameraTagReplies()
+    {
+        if (m_pConversation)
+        {
+            return m_pConversation->GetCameraTagReplies();
+        }
+        return CExoString("");
+    }
     // PC 0x00479AD0
-    void SetFaction(int nFaction) { UpdateObjectState(m_nFaction, nFaction); m_nFaction = nFaction; }
+    void SetFaction(int nFaction)
+    {
+        UpdateObjectState(m_nFaction, nFaction);
+        m_nFaction = nFaction;
+    }
     void SetLockOrientationToObject(unsigned long oidTarget);
     CObjectId GetLockOnTarget() const { return m_oidLockOnTarget; }
     unsigned long AIActionDoCommand(CAIActionNode* pNode);
@@ -172,7 +201,8 @@ public:
     CResRef GetConversationResref();
     void SetConversationDelay(float fDelay, unsigned long oidSpeaker);
     BOOL GetConversationDelay();
-    BOOL GetConversationAlienVOSkip(); BOOL GetConversationInterruptable() { return TRUE; }
+    BOOL GetConversationAlienVOSkip();
+    BOOL GetConversationInterruptable() { return TRUE; }
     BOOL SendConversationEntry(unsigned long nEntry, int bOneLiner);
     BOOL SendConversationReplies();
     BOOL ReplyConversation(int nReply, unsigned long oidSpeaker, int bForce, unsigned long nFlags);
@@ -182,18 +212,72 @@ public:
     void SetPlayerReplyEmotion(unsigned long nEmotion);
     void SetPlayerReplyAnimation(unsigned long nAnimation);
     BOOL StartConversation(unsigned long oidTarget, const CResRef& cDialog, int bPrivate, int bOneLiner);
-    BOOL StopConversation(); void SetConversationAutoFace(BOOL bAutoFace) { if (m_pConversation) { m_pConversation->m_bAutoFace = bAutoFace; } else { m_bConversationAutoFace = bAutoFace; } } void SetConversationOwnerForCamera(unsigned long oidOwner) { if (m_pConversation) { m_pConversation->SetOwnerForCamera(oidOwner); } else { m_oidOwnerForCamera = oidOwner; } }
+    BOOL StopConversation();
+    void SetConversationAutoFace(BOOL bAutoFace)
+    {
+        if (m_pConversation)
+        {
+            m_pConversation->m_bAutoFace = bAutoFace;
+        }
+        else
+        {
+            m_bConversationAutoFace = bAutoFace;
+        }
+    }
+    void SetConversationOwnerForCamera(unsigned long oidOwner)
+    {
+        if (m_pConversation)
+        {
+            m_pConversation->SetOwnerForCamera(oidOwner);
+        }
+        else
+        {
+            m_oidOwnerForCamera = oidOwner;
+        }
+    }
     BOOL RemoveObjectFromConversation(unsigned long oidObject);
     BOOL RunConversationOneLiner(const CExoString& sDialog, unsigned long oidTarget, int bPlayAnimation);
     void SetConversation(const CResRef& cDialog) { m_cConversation = cDialog; }
-    unsigned long GetConversationSpeaker() { if (m_pConversation) { return m_pConversation->m_oidSpeaker; } return 0xFFFFFFFF; }
-    unsigned long GetConversationListener() { if (m_pConversation) { return m_pConversation->m_oidListener; } return 0xFFFFFFFF; }
-    void SetConversationResumeCount(int nResumeCountRequired) { if (nResumeCountRequired > 0) { m_bInConversation = nResumeCountRequired; } else { m_bInConversation = 0; } }
-    CResRef GetCurrentConversationResRef() { if (m_pConversation) { return m_pConversation->m_cResRef; } return CResRef(""); }
+    unsigned long GetConversationSpeaker()
+    {
+        if (m_pConversation)
+        {
+            return m_pConversation->m_oidSpeaker;
+        }
+        return 0xFFFFFFFF;
+    }
+    unsigned long GetConversationListener()
+    {
+        if (m_pConversation)
+        {
+            return m_pConversation->m_oidListener;
+        }
+        return 0xFFFFFFFF;
+    }
+    void SetConversationResumeCount(int nResumeCountRequired)
+    {
+        if (nResumeCountRequired > 0)
+        {
+            m_bInConversation = nResumeCountRequired;
+        }
+        else
+        {
+            m_bInConversation = 0;
+        }
+    }
+    CResRef GetCurrentConversationResRef()
+    {
+        if (m_pConversation)
+        {
+            return m_pConversation->m_cResRef;
+        }
+        return CResRef("");
+    }
     BOOL UpdateConversation();
     void DisplayFloatingText(CExoLocString sText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, int bQueue, float& fDuration, int bShowPanel, int bBark, int bSkippable, int bVisible, int bAutoSkip);
 
-    CGameObject* m_pParent; CGameObject* GetParent() const { return m_pParent; }                 // +0
+    CGameObject* m_pParent;                 // +0
+    CGameObject* GetParent() const { return m_pParent; }
     int m_nAILevel;                         // +4
     int GetAILevel() { return m_nAILevel; }
     int m_nFaction;                         // +8
@@ -228,7 +312,8 @@ public:
     int m_bConversationAutoFace;            // +148
     unsigned long m_oidOwnerForCamera;      // +152
     int m_nPlayerReplyAnimation;            // +156
-    unsigned long m_nFloatingTextCalendarDay; unsigned long GetFloatingTextCalendarDay() const { return m_nFloatingTextCalendarDay; }   // +160
+    unsigned long m_nFloatingTextCalendarDay; // +160
+    unsigned long GetFloatingTextCalendarDay() const { return m_nFloatingTextCalendarDay; }
     unsigned long m_nFloatingTextTimeOfDay;     // +164
     int m_bAIActive;                        // +168
     CSoundCue m_cVoiceCue;                  // +172

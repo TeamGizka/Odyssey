@@ -86,7 +86,8 @@ class CStyleAdvanceInfo
 public:
     CStyleAdvanceInfo() { Clear(); }
 
-    void Clear() { m_nMovesLearned = 0; } void SetMovesLearned(unsigned long nMoves) { m_nMovesLearned = nMoves; }
+    void Clear() { m_nMovesLearned = 0; }
+    void SetMovesLearned(unsigned long nMoves) { m_nMovesLearned = nMoves; }
 
     unsigned long m_nMovesLearned;
 };
@@ -170,7 +171,8 @@ public:
     float m_fRangeMod;                      // +180, scales the range of a move's spell
     float m_fAreaMod;                       // +184, GFF AOEMult
     int m_bFillByChoices;                   // +188, GFF FillByChoices
-    int m_bFirstLoad; int GetFirstLoad() const { return m_bFirstLoad; }                       // +192, GFF FirstLoad
+    int m_bFirstLoad;                       // +192, GFF FirstLoad
+    int GetFirstLoad() const { return m_bFirstLoad; }
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -199,8 +201,17 @@ public:
     CStyleWeaponDefinition() { m_nCount = 0; }
 
     BOOL operator==(const CStyleWeaponDefinition& cOther) const { return m_cModel == cOther.m_cModel && m_nCount == cOther.m_nCount; }
-    CStyleWeaponDefinition& operator=(const CStyleWeaponDefinition& cOther) { m_cModel = cOther.m_cModel; m_nCount = cOther.m_nCount; return *this; }
-    void Clear() { m_cModel = (char*)NULL; m_nCount = 0; }
+    CStyleWeaponDefinition& operator=(const CStyleWeaponDefinition& cOther)
+    {
+        m_cModel = cOther.m_cModel;
+        m_nCount = cOther.m_nCount;
+        return *this;
+    }
+    void Clear()
+    {
+        m_cModel = (char*)NULL;
+        m_nCount = 0;
+    }
 
     CResRef m_cModel;                       // +0
     int m_nCount;                           // +16

@@ -124,7 +124,8 @@ extern int g_anJoystickOffsets[NUM_JOYSTICK_SETTINGS];
 class InputSettings
 {
 public:
-    InputSettings(); ~InputSettings();
+    InputSettings();
+    ~InputSettings();
 
     void CopyOptions(InputSettings* pSettings);
     int GetDIJtoSTR(int nOffset);
@@ -137,7 +138,9 @@ public:
     const char* GetJoystickSettingName(int nAction);
     const char* GetJoystickActionName(int nAction);
     int GetDefaultJoystickSetting(int nAction);
-    void UpdateJoyState(DIJOYSTATE* pState); int GetJoystickSetting(int nAction); void UpdateKeyState(unsigned char* pState);
+    void UpdateJoyState(DIJOYSTATE* pState);
+    int GetJoystickSetting(int nAction);
+    void UpdateKeyState(unsigned char* pState);
     void UpdateMouseState(DIMOUSESTATE* pState);
     int GetLastUsedDevice();
     int GetKeyState(int nAction);

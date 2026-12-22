@@ -87,7 +87,8 @@ public:
     unsigned long m_nDescStrRef;            // +16
     CResRef m_cIcon;                        // +20
     CExoString m_sModel;                    // +36
-    int m_nPrice; int GetPrice() { return m_nPrice; }                           // +48
+    int m_nPrice;                           // +48
+    int GetPrice() { return m_nPrice; }
     int m_nLevel;                           // +52
     int m_nUpgradeCost;                     // +56
     int m_nUpgrade;                         // +60

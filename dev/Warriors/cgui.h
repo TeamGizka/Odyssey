@@ -49,20 +49,35 @@ public:
     int m_nLastY;
     int m_nDeltaX;
     int m_nDeltaY;
-    int m_nCursor; int GetCursor() const { return m_nCursor; }
+    int m_nCursor;
+    int GetCursor() const { return m_nCursor; }
     int m_nLastCursor;
     CGuiObject* m_pMouseOver;
-    union { struct { unsigned long m_bLeftClick : 1;
-    unsigned long m_bRightClick : 1;
-    unsigned long m_bMiddleClick : 1;
-    unsigned long m_bDoubleClick : 1;
-    unsigned long m_bWheelEvent : 1;
-    unsigned long m_bMouseEnter : 1;
-    unsigned long m_nMouseFlagsUnused : 26; }; unsigned long m_nMouseEvents; };
-    union { struct { unsigned long m_bLeftRelease : 1;
-    unsigned long m_bRightRelease : 1;
-    unsigned long m_bMiddleRelease : 1;
-    unsigned long m_nReleaseFlagsUnused : 29; }; unsigned long m_nReleaseEvents; };
+    union
+    {
+        struct
+        {
+            unsigned long m_bLeftClick : 1;
+            unsigned long m_bRightClick : 1;
+            unsigned long m_bMiddleClick : 1;
+            unsigned long m_bDoubleClick : 1;
+            unsigned long m_bWheelEvent : 1;
+            unsigned long m_bMouseEnter : 1;
+            unsigned long m_nMouseFlagsUnused : 26;
+        };
+        unsigned long m_nMouseEvents;
+    };
+    union
+    {
+        struct
+        {
+            unsigned long m_bLeftRelease : 1;
+            unsigned long m_bRightRelease : 1;
+            unsigned long m_bMiddleRelease : 1;
+            unsigned long m_nReleaseFlagsUnused : 29;
+        };
+        unsigned long m_nReleaseEvents;
+    };
     int m_nButtons;
     int m_nWheel;
     int m_nButtonEvent;
@@ -145,7 +160,8 @@ public:
             m_pInputTypeManager = NULL;
         }
     }
-    void ResChangeUpdate(); CGuiControl* GetControl(int nIndex) { return m_lControls[nIndex]; }
+    void ResChangeUpdate();
+    CGuiControl* GetControl(int nIndex) { return m_lControls[nIndex]; }
     void ConnectControlMoves();
     void InitControl(CGuiControl& cControl, const CExoString& sTag,
                      int bAdd);
@@ -176,7 +192,22 @@ public:
         m_fAlpha = max(min(fAlpha, 1.0f), 0.0f);
     }
 
-    void SetDeleteTimer(float fDelay) { m_fDeleteTimer = fDelay; } void ClearExitState() { m_bToBeDeleted = FALSE; m_nExitState = 0; } void SetStopsGameDrawing(int bStopsGameDrawing) { m_bStopsGameDrawing = bStopsGameDrawing; SetVisible(m_bVisible); } void SetWantsInput(int bWantsInput) { m_bWantsInput = bWantsInput; SetVisible(m_bVisible); }
+    void SetDeleteTimer(float fDelay) { m_fDeleteTimer = fDelay; }
+    void ClearExitState()
+    {
+        m_bToBeDeleted = FALSE;
+        m_nExitState = 0;
+    }
+    void SetStopsGameDrawing(int bStopsGameDrawing)
+    {
+        m_bStopsGameDrawing = bStopsGameDrawing;
+        SetVisible(m_bVisible);
+    }
+    void SetWantsInput(int bWantsInput)
+    {
+        m_bWantsInput = bWantsInput;
+        SetVisible(m_bVisible);
+    }
 
     static const unsigned char m_nDefaultExitState;
 
@@ -265,7 +296,8 @@ public:
     void Draw(float fElapsed);
 
     static CExoString FULLSCREEN_BGS[GUI_FULLSCREEN_BG_COUNT];
-    static CGuiMouseInfo m_MouseInfo; static CGuiPanel* m_pMousePanel;
+    static CGuiMouseInfo m_MouseInfo;
+    static CGuiPanel* m_pMousePanel;
 
     int m_nUnused4;
     int m_bNeedToDraw;

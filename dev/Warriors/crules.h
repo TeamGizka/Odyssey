@@ -113,10 +113,14 @@ public:
     C2DA* GetKnockBackInfoTable() { return m_l2DAs[TWODA_KNOCKBACKINFO]; }  // PC 0x0050CF30
     C2DA* GetVisualEffectTable() { return m_l2DAs[TWODA_VISUALEFFECTS]; }
     C2DA* GetSurfaceMaterialTable() { return m_l2DAs[TWODA_SURFACEMAT]; }
-    C2DA* GetItemsTable() { return m_l2DAs[TWODA_ITEMS]; } C2DA* GetPlaceablesTable() { return m_l2DAs[TWODA_PLACEABLES]; }
-    C2DA* GetAppearanceTable() { return m_l2DAs[TWODA_APPEARANCE]; } C2DA* GetProjectileTable() { return m_l2DAs[TWODA_PROJECTILES]; }
-    C2DA* GetCamMoveBehaviorTable() { return m_l2DAs[TWODA_CAMMOVEBEHAVIOR]; } C2DA* GetWorldMapInfoTable() { return m_l2DAs[TWODA_WORLDMAPINFO]; }
-    C2DA* GetGlobalsTable() { return m_l2DAs[TWODA_GLOBALS]; } C2DA* GetHeadsTable() { return m_l2DAs[4]; }
+    C2DA* GetItemsTable() { return m_l2DAs[TWODA_ITEMS]; }
+    C2DA* GetPlaceablesTable() { return m_l2DAs[TWODA_PLACEABLES]; }
+    C2DA* GetAppearanceTable() { return m_l2DAs[TWODA_APPEARANCE]; }
+    C2DA* GetProjectileTable() { return m_l2DAs[TWODA_PROJECTILES]; }
+    C2DA* GetCamMoveBehaviorTable() { return m_l2DAs[TWODA_CAMMOVEBEHAVIOR]; }
+    C2DA* GetWorldMapInfoTable() { return m_l2DAs[TWODA_WORLDMAPINFO]; }
+    C2DA* GetGlobalsTable() { return m_l2DAs[TWODA_GLOBALS]; }
+    C2DA* GetHeadsTable() { return m_l2DAs[4]; }
     C2DA* GetPowerUpTable() { return m_l2DAs[TWODA_POWERUPITEMS]; }
     C2DA* GetStyleSuperListTable() { return m_l2DAs[TWODA_STYLESUPERLIST]; }
     C2DA* GetQuestXPTable() { return m_l2DAs[TWODA_QUESTXP]; }
@@ -126,13 +130,16 @@ public:
     C2DA* GetSpellsTable() { return m_l2DAs[TWODA_SPELLS]; }
     C2DA* GetCreatureHooksTable() { return m_l2DAs[TWODA_CREATUREHOOKS]; }
     C2DA* GetCrustEffectsTable() { return m_l2DAs[TWODA_VISUALCRUSTS]; }
-    C2DA* GetEffectsMaterialsTable() { return m_l2DAs[TWODA_EFFECTSMATERIALS]; } C2DA* GetOverrideMaterialsTable() { return m_l2DAs[TWODA_OVERMATERIALS]; }
+    C2DA* GetEffectsMaterialsTable() { return m_l2DAs[TWODA_EFFECTSMATERIALS]; }
+    C2DA* GetOverrideMaterialsTable() { return m_l2DAs[TWODA_OVERMATERIALS]; }
     C2DA* GetSkeletonTable() { return m_l2DAs[TWODA_SKELETON]; }
-    C2DA* GetAttackPatternsTable() { return m_l2DAs[TWODA_ATTACKPATTERNS]; } C2DA* GetCombatAIProbTable() { return m_l2DAs[TWODA_COMBATAIPROB]; }
+    C2DA* GetAttackPatternsTable() { return m_l2DAs[TWODA_ATTACKPATTERNS]; }
+    C2DA* GetCombatAIProbTable() { return m_l2DAs[TWODA_COMBATAIPROB]; }
 
     unsigned long m_nReserved0;             // +0, not named yet
     CExoArrayList<C2DA*> m_l2DAs;           // +4
-    BOOL GetUseExcel() { return m_bUseExcel; } BOOL m_bUseExcel;                       // +16, the tables are read from the workbooks
+    BOOL GetUseExcel() { return m_bUseExcel; }
+    BOOL m_bUseExcel;                       // +16, the tables are read from the workbooks
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -161,7 +168,9 @@ public:
     void Create2DACaches();
     int GetVisualEffectRowIndex(int nEffectId);
     int RollDice(unsigned char nNumDice, unsigned char nDieSize);
-    unsigned long GetXpNeededForLevel(unsigned char nLevel); CTwoDimArrays* Get2DArrays() { return m_p2DArrays; } unsigned char GetReputation(int nFaction, int nOtherFaction) { return m_cFactions.GetReputation(nFaction, nOtherFaction); }
+    unsigned long GetXpNeededForLevel(unsigned char nLevel);
+    CTwoDimArrays* Get2DArrays() { return m_p2DArrays; }
+    unsigned char GetReputation(int nFaction, int nOtherFaction) { return m_cFactions.GetReputation(nFaction, nOtherFaction); }
 
     CTwoDimArrays* m_p2DArrays;             // +0
     CFactions m_cFactions;                  // +4

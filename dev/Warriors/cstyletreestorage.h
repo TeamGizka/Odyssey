@@ -47,7 +47,8 @@ public:
     int m_nChargeQuanta;                    // +104
     int m_nResistanceId;                    // +108
     float m_fCombatWalkSpeed;               // +112
-    int m_nType; int GetType() { return m_nType; } // +116
+    int m_nType;                            // +116
+    int GetType() { return m_nType; }
     int m_nStyleVFXCrust;                   // +120
     int m_nReadyVFX;                        // +124
     int m_nMoveVFX;                         // +128
@@ -108,7 +109,8 @@ public:
 
     CStyleGroup* m_pStyleGroups;            // +0
     int m_nNumStyleGroups;                  // +4
-    CStyleAnimStorage* m_pSharedAnimStorage; CStyleAnimStorage* GetSharedAnimStorage() const { return m_pSharedAnimStorage; } // +8
+    CStyleAnimStorage* m_pSharedAnimStorage; // +8
+    CStyleAnimStorage* GetSharedAnimStorage() const { return m_pSharedAnimStorage; }
 };
 
 #endif

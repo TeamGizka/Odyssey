@@ -64,7 +64,8 @@ public:
     void SetComplete(BOOL bComplete);
     CTask* GetTask(int nTask);
     void SetActive(BOOL bActive);
-    BOOL IsComplete(); void SetOnComplete(CResRef cScript) { m_cOnComplete = cScript; }
+    BOOL IsComplete();
+    void SetOnComplete(CResRef cScript) { m_cOnComplete = cScript; }
 
     CResRef m_cOnComplete;                  // +0
     CQuest* m_pQuest;                       // +16

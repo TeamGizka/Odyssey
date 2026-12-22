@@ -26,7 +26,9 @@ public:
     virtual void Draw(float fElapsed);
 
     void OnA(CGuiControl* pControl, long nParam);
-    void SetSteps(int nSteps); void SetAreaTag(const CExoString& sAreaTag) { m_sAreaTag = sAreaTag; } void SetLoadingText(unsigned int nStrRef) { m_lblLoading.m_cText.m_cParams.SetStrRef(nStrRef); }
+    void SetSteps(int nSteps);
+    void SetAreaTag(const CExoString& sAreaTag) { m_sAreaTag = sAreaTag; }
+    void SetLoadingText(unsigned int nStrRef) { m_lblLoading.m_cText.m_cParams.SetStrRef(nStrRef); }
     void SetCurrentStep(int nStep);
     void IncrementStep();
     C2DA* GetLoading2DA();
@@ -60,7 +62,8 @@ public:
     CGuiLabel m_lblSubtitle;                // +3744
     int m_bThreadedMovie;                   // +4240
     int m_nReserved4244;                    // +4244, not named yet
-    int m_nScreenIndex; int GetScreenIndex() { return m_nScreenIndex; } // +4248
+    int m_nScreenIndex;                     // +4248
+    int GetScreenIndex() { return m_nScreenIndex; }
     int m_nMovieIndex;                      // +4252, the strref of the hint shown
     CExoArrayList<CResRef> m_lMovies;       // +4256
     CExoArrayList<CResRef> m_lCompleteScripts;// +4268, run as the movies end

@@ -318,7 +318,11 @@ public:
     void SetName(const CExoString& sName) { m_sName = sName; }
     CSoundBankData* GetData() { return m_pData; }
     // PC 0x00668C90
-    int IsPrepared() { if (m_pData) return m_pData->m_pWaveBankData->m_bPrepared; return FALSE; }
+    int IsPrepared()
+    {
+        if (m_pData) return m_pData->m_pWaveBankData->m_bPrepared;
+        return FALSE;
+    }
     void ShutDown();
     void AddCue(CSoundCueBank* pCueBank);
 
@@ -776,6 +780,8 @@ public:
 
 extern CExoSound* g_pExoSound;
 extern bool g_bMuteAllSounds;
-extern bool EnvironmentalFXEnabled; extern bool bPlayingWaitSounds; extern int g_bInConversation;
+extern bool EnvironmentalFXEnabled;
+extern bool bPlayingWaitSounds;
+extern int g_bInConversation;
 
 #endif

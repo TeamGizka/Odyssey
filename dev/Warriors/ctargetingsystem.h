@@ -34,9 +34,12 @@ class CGameObject;
 class CTargetingSystem
 {
 public:
-    CTargetingSystem(); void SetTarget(CObjectId oidTarget, unsigned short nTargetType);
+    CTargetingSystem();
+    void SetTarget(CObjectId oidTarget, unsigned short nTargetType);
 
-    void Init(CCreature* pCreature); int VerifyTarget(); int SelectCombatTarget(int bCheckArea);
+    void Init(CCreature* pCreature);
+    int VerifyTarget();
+    int SelectCombatTarget(int bCheckArea);
     BOOL UnlockTarget();
     BOOL HasLockedPlayer();
     CObjectId GetMainCombatTarget();

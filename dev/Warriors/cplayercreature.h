@@ -21,7 +21,13 @@ class CStyleDescriptor;
 class CCameraCombat;
 class CAurBehavior;
 class CInputTypeManager;
-class CCamTransitionManager; class CCameraKingdom; class CCameraTrackFollower; class CCameraFirstPerson; class CFlyCamera; class CCameraTransition; class CCutsceneCamera;
+class CCamTransitionManager;
+class CCameraKingdom;
+class CCameraTrackFollower;
+class CCameraFirstPerson;
+class CFlyCamera;
+class CCameraTransition;
+class CCutsceneCamera;
 
 #define PLAYER_NUM_HENCHMEN 13
 #define PLAYER_STAT_DEBUG   0
@@ -88,7 +94,9 @@ public:
     float m_fCombatTime;                    // +40
     int m_nCombatMode;                      // +44
     int m_nCombatModeType;                  // +48
-    int m_nSupportEffect; int m_nSupportEffectParam; float m_fStatMax; // +52 to +60, of the level data
+    int m_nSupportEffect;                   // +52, of the level data
+    int m_nSupportEffectParam;              // +56
+    float m_fStatMax;                       // +60
     CObjectId m_oidHenchman;                // +64
     CResRef m_cTemplate;                    // +68
     int m_nPortraitType;                    // +84
@@ -98,7 +106,9 @@ public:
     unsigned char m_pReserved97[3];         // +97, not named yet
     int m_bLevelDataPending;                // +100, the level data waits for the end of the combat
     CExoString m_sConversation;             // +104
-    int m_nLeftPartyStrRef; int m_nKidnappedStrRef; int m_nDefeatedStrRef; // +116, +120, +124, why the henchman is away
+    int m_nLeftPartyStrRef;                 // +116, why the henchman is away
+    int m_nKidnappedStrRef;                 // +120
+    int m_nDefeatedStrRef;                  // +124
     int m_bDead;                            // +128, the henchman fell and waits to be raised
     int m_bFollowPlayer;                    // +132
     int m_nAppearance;                      // +136
@@ -117,7 +127,8 @@ public:
 class CCamTransitionManager
 {
 public:
-    CCamTransitionManager(CPlayerCreature* pPlayer); int GetCameraType() { return m_nCameraType; }
+    CCamTransitionManager(CPlayerCreature* pPlayer);
+    int GetCameraType() { return m_nCameraType; }
     ~CCamTransitionManager();
 
     void CleanTransitionInput();
@@ -128,13 +139,20 @@ public:
     void InitiateTransition(int nType, CCameraParameters* pParameters);
     void StartCombatEndTransition(CPlayerCreature* pPlayer);
     void SetPreviousPosition();
-    void ReAttachPlayer(); void EndTransition(); int CheckCombatCamera(int nType, CPlayerCreature* pPlayer);
+    void ReAttachPlayer();
+    void EndTransition();
+    int CheckCombatCamera(int nType, CPlayerCreature* pPlayer);
     CCameraTransition* GetOrbitCamera() const { return m_pOrbitCamera; }
 
     int m_nCameraType;                      // +0, the BEHAVIOUR_TYPE_ in use
-    int m_nPreviousCameraType; CCameraParameters* m_pParameters; bool m_bReserved12; bool m_bReserved13; bool m_bReserved14; // +4 to +14, the flags not named yet
+    int m_nPreviousCameraType;              // +4
+    CCameraParameters* m_pParameters;       // +8
+    bool m_bReserved12;                     // +12, not named yet
+    bool m_bReserved13;                     // +13, not named yet
+    bool m_bReserved14;                     // +14, not named yet
     CCameraCombat* m_pCombatCamera;         // +16
-    CCameraKingdom* m_pExploreCamera; CCameraKingdom* GetExploreCamera() const { return m_pExploreCamera; }         // +20
+    CCameraKingdom* m_pExploreCamera;       // +20
+    CCameraKingdom* GetExploreCamera() const { return m_pExploreCamera; }
     CCameraTrackFollower* m_pTrackFollowerCamera;   // +24
     CCutsceneCamera* m_pDialogCamera;       // +28
     CCameraFirstPerson* m_pFirstPersonCamera;     // +32
@@ -143,11 +161,13 @@ public:
     CInputTypeManager* m_pTransitionInput;  // +44
     Vector m_vPreviousCameraPosition;       // +48
     Vector m_vPreviousPlayerPosition;       // +60
-    float m_fPlayerAlpha; float GetPlayerAlpha() const { return m_fPlayerAlpha; }                   // +72
+    float m_fPlayerAlpha;                   // +72
+    float GetPlayerAlpha() const { return m_fPlayerAlpha; }
     int m_nReserved76;                      // +76, not named yet
     int m_bInvulnerable;                    // +80
     int m_nReserved84;                      // +84, not named yet
-    int m_bLockCamera; int m_nReserved92;   // +88, +92 not named yet
+    int m_bLockCamera;                      // +88
+    int m_nReserved92;                      // +92, not named yet
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -176,16 +196,32 @@ class CRewardFeedback
 {
 public:
     CRewardFeedback() : m_nExperienceEarned(0) {}
-    int m_nExperienceEarned; int GetExperienceEarned() const { return m_nExperienceEarned; }                // +0
-    int m_nMoneyEarned; int GetMoneyEarned() const { return m_nMoneyEarned; }                     // +4, the money gained outside the stores
+    int m_nExperienceEarned;                // +0
+    int GetExperienceEarned() const { return m_nExperienceEarned; }
+    int m_nMoneyEarned;                     // +4, the money gained outside the stores
+    int GetMoneyEarned() const { return m_nMoneyEarned; }
     CExoArrayList<unsigned short> m_lAcquiredItems; // +8
     CExoArrayList<unsigned short> m_lLostItems;     // +20
     CExoArrayList<unsigned int> m_lNewStyles;       // +32
 
     void GetAcquiredItem(int nIndex, unsigned short& nItem, int& nCount);
     // PC 0x004A0A30
-    void AddNewStyle(unsigned int nStyle) { if (!m_lNewStyles.Contains(nStyle)) { m_lNewStyles.Add(nStyle); } } unsigned int GetNewStyle(int nIndex);
-    void Clear() { m_nExperienceEarned = 0; m_nMoneyEarned = 0; m_lAcquiredItems.num = 0; m_lNewStyles.num = 0; m_lLostItems.num = 0; }
+    void AddNewStyle(unsigned int nStyle)
+    {
+        if (!m_lNewStyles.Contains(nStyle))
+        {
+            m_lNewStyles.Add(nStyle);
+        }
+    }
+    unsigned int GetNewStyle(int nIndex);
+    void Clear()
+    {
+        m_nExperienceEarned = 0;
+        m_nMoneyEarned = 0;
+        m_lAcquiredItems.num = 0;
+        m_lNewStyles.num = 0;
+        m_lLostItems.num = 0;
+    }
 };
 
 class CPlayerCreature : public CCreature
@@ -264,7 +300,14 @@ public:
     int GetHenchmanFollowPlayer(int);
     void PlayHenchmanSupportTransitionAnimation(int bEnter, CCreature* pHenchman);
     CResRef GetHenchmanPortrait(int nHenchman, int nSubtype);
-    unsigned char GetCurrentHenchmanSubtype() { if (m_nCurrentHenchman != 255) { return m_aHenchmen[m_nCurrentHenchman].m_nSubtype; } return 0; }
+    unsigned char GetCurrentHenchmanSubtype()
+    {
+        if (m_nCurrentHenchman != 255)
+        {
+            return m_aHenchmen[m_nCurrentHenchman].m_nSubtype;
+        }
+        return 0;
+    }
     // PC 0x004E6010
     int IsCurrentHenchmanLocked() { return m_nCurrentHenchman != 255 ? m_bLockCurrentHenchman : FALSE; }
     int GetHenchmanDecription(int nHenchman);
@@ -294,7 +337,13 @@ public:
     // PC 0x0043F7A0
     int GetHenchmanLevelDataPending(int nHenchman) { return nHenchman != 255 ? m_aHenchmen[nHenchman].m_bLevelDataPending : FALSE; }
     // PC 0x0043F7D0
-    void SetHenchmanLevelDataPending(int nHenchman, int bPending) { if (nHenchman != 255) { m_aHenchmen[nHenchman].m_bLevelDataPending = bPending; } }
+    void SetHenchmanLevelDataPending(int nHenchman, int bPending)
+    {
+        if (nHenchman != 255)
+        {
+            m_aHenchmen[nHenchman].m_bLevelDataPending = bPending;
+        }
+    }
     void DoPassiveSelection();
     void UpdateBreadcrumbs();
     void DeactivateProjectiles();
@@ -302,9 +351,11 @@ public:
     CStyleDescriptor* GetMostPopularStyleDescriptor(int nType);
     int GetStyleIndexOfStyleID(unsigned long nStyleID);
     int CountGemsOfType(int);
-    CAmulet& GetAmulet() { return m_cAmulet; } int GetGemIdFromItemId(int);
+    CAmulet& GetAmulet() { return m_cAmulet; }
+    int GetGemIdFromItemId(int);
     CGem* RemoveGemFromRepository(int nIndex);
-    CGem* GetGemFromRepository(int nGemId); CExoArrayList<CGem*>* GetGemRepository() { return &m_lGemRepository; }
+    CGem* GetGemFromRepository(int nGemId);
+    CExoArrayList<CGem*>* GetGemRepository() { return &m_lGemRepository; }
     int GetIndexOfFirstGemFromRepository(int);
     BOOL IsGemRepositorySortedByPrice();
     BOOL CanEquipGem(int);
@@ -327,7 +378,8 @@ public:
     BOOL HandleHenchmanResurrection(CCreature* pHenchman);
     BOOL AdvanceLevelIfPossible();
     BOOL MoveGemFromAmuletToInventory(int nSlot);
-    void FeedbackLostItem(unsigned short nItem, unsigned char nCount); void AddAcquiredItem(int nItemId) { m_cRewardFeedback.m_lAcquiredItems.Add(nItemId); }
+    void FeedbackLostItem(unsigned short nItem, unsigned char nCount);
+    void AddAcquiredItem(int nItemId) { m_cRewardFeedback.m_lAcquiredItems.Add(nItemId); }
     BOOL ActivateHenchman(int nHenchman, int nSubtype, Vector& vPosition, Vector& vOrientation, int bCheckLine, CObjectId oidTarget, int bNoEffect, int bIgnoreLock);
     void CleanHenchmenCombatMode(int nHenchman, int bPlayTransition);
     void CheckLevelUp();
@@ -337,7 +389,9 @@ public:
     void SortGemRepositoryByPrice();
     BOOL MoveGemFromInventoryToAmulet(int nIndex, int nSlot);
     BOOL DeactivateHenchman(int nHenchman);
-    void DeactivateAllHenchmen(); void SetMiniGameAreaTag(const CExoString& sAreaTag) { m_sMiniGameAreaTag = sAreaTag; } void SetMiniGameWaypoint(const CExoString& sWaypoint) { m_sMiniGameWaypoint = sWaypoint; }
+    void DeactivateAllHenchmen();
+    void SetMiniGameAreaTag(const CExoString& sAreaTag) { m_sMiniGameAreaTag = sAreaTag; }
+    void SetMiniGameWaypoint(const CExoString& sWaypoint) { m_sMiniGameWaypoint = sWaypoint; }
     void ActivateHenchmenCombatMode(int nHenchman);
     void TransformHenchman(int nHenchman, int nNewHenchman);
     int SetCameraBehavior(int, CCameraParameters*);
@@ -359,12 +413,19 @@ public:
     int GetHenchmanUnavailableMessage(int);
     int GetNumFollowersAttained();
     int GetValidStyleDescriptor(int);
-    void LogPlayerStat(const CExoString& sStat, int nValue) { if (PLAYER_STAT_DEBUG) { OutputDebugString(sStat.CStr()); } }
+    void LogPlayerStat(const CExoString& sStat, int nValue)
+    {
+        if (PLAYER_STAT_DEBUG)
+        {
+            OutputDebugString(sStat.CStr());
+        }
+    }
     int RecommendedLevelUp(int);
     int RestorePrevCameraBehavior(CCameraParameters*);
     int SetExploreCombatState(int);
     int SetHenchmanPortrait(int, CResRef);
-    void SetHenchmanDead(int nHenchman) { m_aHenchmen[nHenchman].m_bDead = TRUE; } void SetHenchmanAppearance(int nHenchman, int nAppearance) { m_aHenchmen[nHenchman].m_nAppearance = nAppearance; }
+    void SetHenchmanDead(int nHenchman) { m_aHenchmen[nHenchman].m_bDead = TRUE; }
+    void SetHenchmanAppearance(int nHenchman, int nAppearance) { m_aHenchmen[nHenchman].m_nAppearance = nAppearance; }
     // PC 0x00423DE0
     unsigned long GetBody()
     {
@@ -392,9 +453,37 @@ public:
         }
         return m_nSpirit;
     }
-    int UpdateCheckArea(); class CPlayerControl* GetPlayerControl() { return (CPlayerControl*)m_pReserved2028; } void SetPlayerControl(CPlayerControl* pControl) { delete m_pReserved2028; m_pReserved2028 = (char*)pControl; }
-    void SetAppearance(int nAppearance) { m_nAppearance = nAppearance; } void SetBody(int nBody) { m_nBody = nBody; } void SetMind(int nMind) { m_nMind = nMind; } void SetSpirit(int nSpirit) { m_nSpirit = nSpirit; } void SetCharm(int nCharm) { m_nCharm = nCharm; } void SetIntimidate(int nIntimidate) { m_nIntimidate = nIntimidate; } void SetIntuition(int nIntuition) { m_nIntuition = nIntuition; } void SetBonusStyle(int nStyleType, float fDamageModifier) { m_nBonusStyleType = nStyleType; m_fBonusStyleDamageModifier = fDamageModifier; } void SetFullName(const CExoString& sName) { m_lsFullName.SetString(sName); } void SetSoundSet(const CExoString& sSoundSet) { m_sSoundSet = sSoundSet; } CJournal* GetJournal() { return m_pJournal; } CPlayerStats* GetPlayerStats() { return &m_cPlayerStats; }
-    CQuest* GetQuestByResRef(CResRef& cResRef) { if (m_pJournal != NULL) { return m_pJournal->GetQuestByResRef(cResRef); } return NULL; }
+    int UpdateCheckArea();
+    class CPlayerControl* GetPlayerControl() { return (CPlayerControl*)m_pReserved2028; }
+    void SetPlayerControl(CPlayerControl* pControl)
+    {
+        delete m_pReserved2028;
+        m_pReserved2028 = (char*)pControl;
+    }
+    void SetAppearance(int nAppearance) { m_nAppearance = nAppearance; }
+    void SetBody(int nBody) { m_nBody = nBody; }
+    void SetMind(int nMind) { m_nMind = nMind; }
+    void SetSpirit(int nSpirit) { m_nSpirit = nSpirit; }
+    void SetCharm(int nCharm) { m_nCharm = nCharm; }
+    void SetIntimidate(int nIntimidate) { m_nIntimidate = nIntimidate; }
+    void SetIntuition(int nIntuition) { m_nIntuition = nIntuition; }
+    void SetBonusStyle(int nStyleType, float fDamageModifier)
+    {
+        m_nBonusStyleType = nStyleType;
+        m_fBonusStyleDamageModifier = fDamageModifier;
+    }
+    void SetFullName(const CExoString& sName) { m_lsFullName.SetString(sName); }
+    void SetSoundSet(const CExoString& sSoundSet) { m_sSoundSet = sSoundSet; }
+    CJournal* GetJournal() { return m_pJournal; }
+    CPlayerStats* GetPlayerStats() { return &m_cPlayerStats; }
+    CQuest* GetQuestByResRef(CResRef& cResRef)
+    {
+        if (m_pJournal != NULL)
+        {
+            return m_pJournal->GetQuestByResRef(cResRef);
+        }
+        return NULL;
+    }
 
     CObjectId m_oidReserved2024;        // +2024, not named yet
     char* m_pReserved2028;              // +2028, not named yet
@@ -422,9 +511,12 @@ public:
     int m_nMoney;                       // +2400
     CExoString m_sSoundSet;             // +2404
     int m_nReserved2416;                // +2416, not named yet
-    int m_bTargetLock; int GetTargetLock() const { return m_bTargetLock; }                  // +2420
-    unsigned int m_nTargetFloaty; unsigned int GetTargetFloaty() const { return m_nTargetFloaty; }       // +2424
-    int m_nReserved2428; float m_fTurnInput, m_fLookInput, m_fPreviousTurnInput, m_fPreviousLookInput; // +2428, not named yet; +2432, of the camera
+    int m_bTargetLock;                      // +2420
+    int GetTargetLock() const { return m_bTargetLock; }
+    unsigned int m_nTargetFloaty;           // +2424
+    unsigned int GetTargetFloaty() const { return m_nTargetFloaty; }
+    int m_nReserved2428;                    // +2428, not named yet
+    float m_fTurnInput, m_fLookInput, m_fPreviousTurnInput, m_fPreviousLookInput; // +2432, of the camera
     int m_bInDialog;                    // +2448
     int m_bRestoreCameraPending;        // +2452
     CAmulet m_cAmulet;                  // +2456
@@ -438,7 +530,8 @@ public:
     CExoArrayList<CGem*> m_lGemRepository; // +2576
     CExoArrayList<unsigned int> m_lKnownRecipes; // +2588
     CHenchmanInfo m_aHenchmen[PLAYER_NUM_HENCHMEN]; // +2600
-    unsigned char m_nCurrentHenchman; unsigned char GetCurrentHenchman() const { return m_nCurrentHenchman; }   // +4420
+    unsigned char m_nCurrentHenchman;       // +4420
+    unsigned char GetCurrentHenchman() const { return m_nCurrentHenchman; }
     unsigned char m_pReserved4421[3]; // +4421, not named yet
     CExoLinkedList m_lBreadcrumbs;      // +4424, the positions the henchman follows (Vector*)
     unsigned char m_pReserved4436[4];  // +4436, not named yet
@@ -446,9 +539,11 @@ public:
     unsigned __int64 m_nLastHenchmanUpdate; // +4448
     unsigned __int64 m_nCombatModeStartTime; // +4456, when the henchman took up the combat mode
     int m_bLockCurrentHenchman;         // +4464
-    unsigned char m_nPreviousHenchman; unsigned char GetPreviousHenchman() const { return m_nPreviousHenchman; }  // +4468, the henchman a support mode took the place of
+    unsigned char m_nPreviousHenchman;      // +4468, the henchman a support mode took the place of
+    unsigned char GetPreviousHenchman() const { return m_nPreviousHenchman; }
     int m_nPreviousHenchmanSubtype;     // +4472
-    CCamTransitionManager* m_pCamTransitionManager; CCamTransitionManager* GetCamTransitionManager() const { return m_pCamTransitionManager; } // +4476
+    CCamTransitionManager* m_pCamTransitionManager; // +4476
+    CCamTransitionManager* GetCamTransitionManager() const { return m_pCamTransitionManager; }
     int m_nReserved4480;                // +4480, not named yet
     CPlayerStats m_cPlayerStats;        // +4484
     int m_bCombatRetry;                 // +4548
@@ -460,13 +555,20 @@ public:
     int m_nBonusStyleType;              // +4628
     float m_fBonusStyleDamageModifier;  // +4632
     int m_bPlaceableInUseRange;         // +4636
-    int m_nRepeatedMoves; int m_nLastInput; int m_nLastAnimation; int m_nLastStyle; // +4640, the last move and how often it was repeated
+    int m_nRepeatedMoves;                   // +4640, the last move and how often it was repeated
+    int m_nLastInput;                       // +4644
+    int m_nLastAnimation;                   // +4648
+    int m_nLastStyle;                       // +4652
     int m_bLevelUpDisabled;             // +4656
     CObjectId m_oidSelectedObject;      // +4660
-    int m_nSelectionNth; int m_bSelectionCycled; int m_bSelectHostile; // +4664 to +4672, which of the near objects is selected
+    int m_nSelectionNth;                    // +4664, which of the near objects is selected
+    int m_bSelectionCycled;                 // +4668
+    int m_bSelectHostile;                   // +4672
     int m_bSelectionChanged;            // +4676
-    float m_fRewardDelay; float GetRewardDelay() const { return m_fRewardDelay; }               // +4680, the seconds before the rewards are shown
-    int m_nIdleEffect; int GetIdleEffect() const { return m_nIdleEffect; }                 // +4684, the crust effect of the alignment idle
+    float m_fRewardDelay;                   // +4680, the seconds before the rewards are shown
+    float GetRewardDelay() const { return m_fRewardDelay; }
+    int m_nIdleEffect;                      // +4684, the crust effect of the alignment idle
+    int GetIdleEffect() const { return m_nIdleEffect; }
     int m_nIdleAnimation;               // +4688
     Vector m_vJitterPreviousMovement;   // +4692
     Vector m_vJitterPreviousDesiredMovement; // +4704

@@ -61,7 +61,8 @@ public:
 
     BOOL Init(int nRows, int nColumns, float fCellSize, float fOriginX, float fOriginY, unsigned char* pCosts);
     unsigned short EstimateCost(unsigned long nFromCell, unsigned long nToCell);
-    void DebugRender(); static const int DISPLAY_GRID;
+    void DebugRender();
+    static const int DISPLAY_GRID;
     Vector GetCenterOfCell(unsigned long nCell);
     Vector GetVertexOfCell(unsigned long nCell, int nVertex);
     BOOL CellContainsPoint(unsigned long nCell, float fX, float fY);
@@ -238,7 +239,8 @@ public:
     void ClearPathInfo(CPathInfo* pPathInfo);
     void ClearLists(CPathInfo* pPathInfo);
     BOOL InitPathInfo(unsigned long nStartCell, unsigned long nEndCell, Vector& vDestination, CObjectId oidIgnore, CPathInfo* pPathInfo, unsigned long nMaxNodes, unsigned long nTimeLimit);
-    void ResetCreatureCosts(); CGrid* GetGrid() { return m_pGrid; }
+    void ResetCreatureCosts();
+    CGrid* GetGrid() { return m_pGrid; }
     unsigned char FindPath(CPathInfo* pPathInfo);
     void ComputeCreatureCosts(CPathInfo* pPathInfo);
     BOOL IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, unsigned char nCost, unsigned long oidIgnore);

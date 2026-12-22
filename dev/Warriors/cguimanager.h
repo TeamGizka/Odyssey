@@ -20,7 +20,17 @@ class CPanelLoadingScreen;
 class CPanelMenu;
 class CPanelCustomStats;
 class CPanelCustomStyle;
-class CPanelHelpBar; class CPanelImprovWeapon; class CPanelCurrentSelectedHenchman; class CPanelCombatHealth; class CPanelInGameLoop; class CPanelStyle; class CPanelAreaMiniMap; class CPanelConversationEntry; class CPanelConversationReply; class CPanelReward; class CGuiKeyBoardSymbols;
+class CPanelHelpBar;
+class CPanelImprovWeapon;
+class CPanelCurrentSelectedHenchman;
+class CPanelCombatHealth;
+class CPanelInGameLoop;
+class CPanelStyle;
+class CPanelAreaMiniMap;
+class CPanelConversationEntry;
+class CPanelConversationReply;
+class CPanelReward;
+class CGuiKeyBoardSymbols;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CManagerWarriors
@@ -135,7 +145,15 @@ class CPanelCombatStyleSelector1;
 
 class C2DA;
 
-class CGuiHideReasons { public: CGuiHideReasons() { m_nReasons = 0; } BOOL IsHidden() { return m_nReasons != 0 && m_nReasons != HIDE_GUI_COMBAT; } unsigned int m_nReasons; }; class CPanelInventory; class CPanelSplashScreens : public CGuiPanel
+class CGuiHideReasons
+{
+public:
+    CGuiHideReasons() { m_nReasons = 0; }
+    BOOL IsHidden() { return m_nReasons != 0 && m_nReasons != HIDE_GUI_COMBAT; }
+    unsigned int m_nReasons;
+};
+class CPanelInventory;
+class CPanelSplashScreens : public CGuiPanel
 {
 public:
     CPanelSplashScreens(CManagerWarriors* pManager, const CResRef& c2DA);
@@ -167,7 +185,8 @@ public:
     }
     virtual ~CManagerWarriors();
 
-    void NewPanel(ePanelTypes nPanel, unsigned int nParam); void OpenDebugPanel(char* szFile);
+    void NewPanel(ePanelTypes nPanel, unsigned int nParam);
+    void OpenDebugPanel(char* szFile);
     CGuiPanel* GetPanel(ePanelTypes nPanel);
     void DeletePanel(ePanelTypes nPanel);
     CPanelModelView* GetModelView() { return (CPanelModelView*)GetPanel(PANEL_MODEL_VIEW); }
@@ -175,10 +194,19 @@ public:
     CPanelLoadingScreen* GetLoadingScreen() { return (CPanelLoadingScreen*)GetPanel(PANEL_LOADING_SCREEN); }
     CPanelMenu* GetMenu() { return (CPanelMenu*)GetPanel(PANEL_MENU); }
     CPanelLoad* GetLoad() { return (CPanelLoad*)GetPanel(PANEL_LOAD); }
-    BOOL IsPanelOpen(ePanelTypes nPanel) { return GetPanel(nPanel) != NULL; } CGuiFade* GetFade() { return m_pFade; } CPanelConfirmation* GetConfirmation() { return (CPanelConfirmation*)GetPanel(PANEL_CONFIRMATION); }
+    BOOL IsPanelOpen(ePanelTypes nPanel) { return GetPanel(nPanel) != NULL; }
+    CGuiFade* GetFade() { return m_pFade; }
+    CPanelConfirmation* GetConfirmation() { return (CPanelConfirmation*)GetPanel(PANEL_CONFIRMATION); }
     CPanelCustomStats* GetCustomStats() { return (CPanelCustomStats*)GetPanel(PANEL_CUSTOM_STATS); }
     CPanelCustomStyle* GetCustomStyle() { return (CPanelCustomStyle*)GetPanel(PANEL_CUSTOM_STYLE); }
-    CPanelHelpBar* GetHelpBar() { return (CPanelHelpBar*)GetPanel(PANEL_HELP_BAR); } CPanelImprovWeapon* GetImprovWeapon() { return (CPanelImprovWeapon*)GetPanel(PANEL_IMPROV_WEAPON); } CPanelCurrentSelectedHenchman* GetCurrentSelectedHenchman() { return (CPanelCurrentSelectedHenchman*)GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN); } CPanelAreaMiniMap* GetAreaMiniMap() { return (CPanelAreaMiniMap*)GetPanel(PANEL_AREA_MINI_MAP); } CPanelConversationEntry* GetConversationEntry() { return (CPanelConversationEntry*)GetPanel(PANEL_CONVERSATION_ENTRY); } CPanelConversationReply* GetConversationReply() { return (CPanelConversationReply*)GetPanel(PANEL_CONVERSATION_REPLY); } CPanelReward* GetReward() { return (CPanelReward*)GetPanel(PANEL_REWARD); } CGuiKeyBoardSymbols* GetKeyBoardSymbols() { return (CGuiKeyBoardSymbols*)GetPanel(PANEL_KEYBOARD_SYMBOLS); }
+    CPanelHelpBar* GetHelpBar() { return (CPanelHelpBar*)GetPanel(PANEL_HELP_BAR); }
+    CPanelImprovWeapon* GetImprovWeapon() { return (CPanelImprovWeapon*)GetPanel(PANEL_IMPROV_WEAPON); }
+    CPanelCurrentSelectedHenchman* GetCurrentSelectedHenchman() { return (CPanelCurrentSelectedHenchman*)GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN); }
+    CPanelAreaMiniMap* GetAreaMiniMap() { return (CPanelAreaMiniMap*)GetPanel(PANEL_AREA_MINI_MAP); }
+    CPanelConversationEntry* GetConversationEntry() { return (CPanelConversationEntry*)GetPanel(PANEL_CONVERSATION_ENTRY); }
+    CPanelConversationReply* GetConversationReply() { return (CPanelConversationReply*)GetPanel(PANEL_CONVERSATION_REPLY); }
+    CPanelReward* GetReward() { return (CPanelReward*)GetPanel(PANEL_REWARD); }
+    CGuiKeyBoardSymbols* GetKeyBoardSymbols() { return (CGuiKeyBoardSymbols*)GetPanel(PANEL_KEYBOARD_SYMBOLS); }
     ePanelTypes GetPanelType(CGuiPanel* pPanel)
     {
         if (pPanel == NULL)
@@ -270,16 +298,31 @@ public:
     CGuiPanel* m_pChapterScreen;            // +88
     CPanelSplashScreens* m_pSplashScreens;  // +92
     CGuiPanel* m_pPanel96;                  // +96, not named yet
-    CGuiPanel* m_pPanel100; CGuiPanel* GetPanel100() const { return m_pPanel100; }                 // +100, not named yet
+    CGuiPanel* m_pPanel100;                 // +100, not named yet
+    CGuiPanel* GetPanel100() const { return m_pPanel100; }
     CGuiPanel* m_pPanel104;                 // +104, not named yet
-    CPanelCombatStyleSelector1* GetCombatStyleSelector() { return m_pPanel108; } CPanelCombatStyleSelector1* m_pPanel108; // +108, the combat style selector
+    CPanelCombatStyleSelector1* GetCombatStyleSelector() { return m_pPanel108; }
+    CPanelCombatStyleSelector1* m_pPanel108; // +108, the combat style selector
     CGuiPanel* m_pPanel112;                 // +112, not named yet
     CGuiPanel* m_pPanel116;                 // +116, not named yet
     CGuiPanel* m_pPanel120;                 // +120, not named yet
     CGuiPanel* m_pPanel124;                 // +124, not named yet
     CGuiPanel* m_pPanel128;                 // +128, not named yet
     CGuiPanel* m_pPanel132;                 // +132, not named yet
-    int IsGameSceneSaved() { return m_bGameSceneSaved; } CPanelModelView* GetModelViewPanel() { return (CPanelModelView*)m_pPanels[PANEL_MODEL_VIEW]; } CPanelCombatHealth* GetCombatHealthPanel() { return (CPanelCombatHealth*)m_pPanels[PANEL_COMBAT_HEALTH]; } CPanelStyle* GetStylePanel() { return (CPanelStyle*)m_pPanels[PANEL_STYLE]; } CPanelInventory* GetInventoryPanel() { return (CPanelInventory*)m_pPanels[PANEL_INVENTORY]; } CPanelInGameLoop* GetInGameLoopPanel() { return (CPanelInGameLoop*)m_pPanels[PANEL_IN_GAME_LOOP]; } void HideModelView() { if (m_pPanels[PANEL_MODEL_VIEW]) { m_pPanels[PANEL_MODEL_VIEW]->SetToBeDeleted(FALSE); m_pPanels[PANEL_MODEL_VIEW] = NULL; } }
+    int IsGameSceneSaved() { return m_bGameSceneSaved; }
+    CPanelModelView* GetModelViewPanel() { return (CPanelModelView*)m_pPanels[PANEL_MODEL_VIEW]; }
+    CPanelCombatHealth* GetCombatHealthPanel() { return (CPanelCombatHealth*)m_pPanels[PANEL_COMBAT_HEALTH]; }
+    CPanelStyle* GetStylePanel() { return (CPanelStyle*)m_pPanels[PANEL_STYLE]; }
+    CPanelInventory* GetInventoryPanel() { return (CPanelInventory*)m_pPanels[PANEL_INVENTORY]; }
+    CPanelInGameLoop* GetInGameLoopPanel() { return (CPanelInGameLoop*)m_pPanels[PANEL_IN_GAME_LOOP]; }
+    void HideModelView()
+    {
+        if (m_pPanels[PANEL_MODEL_VIEW])
+        {
+            m_pPanels[PANEL_MODEL_VIEW]->SetToBeDeleted(FALSE);
+            m_pPanels[PANEL_MODEL_VIEW] = NULL;
+        }
+    }
     int m_bGameSceneSaved;                  // +136
     CGuiPanel** m_pPanels;                  // +140, NUM_PANEL_TYPES entries
     CInputTypeManager* m_pInputTypeManager; // +144

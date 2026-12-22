@@ -23,7 +23,8 @@ public:
     void SetFocusDamage(int nValue) { m_nFocusDamage = nValue; }
     void SetDrunkDamage(int nValue) { m_nDrunkDamage = nValue; }
     void SetEnergyDamage(int nValue) { m_nEnergyDamage = nValue; }
-    void SetSwingSound(const CExoString& sValue) { m_sSwingSound = sValue; } const char* GetSwingSound() { return m_sSwingSound.CStr(); }
+    void SetSwingSound(const CExoString& sValue) { m_sSwingSound = sValue; }
+    const char* GetSwingSound() { return m_sSwingSound.CStr(); }
     void SetHitSound(int nValue) { m_nHitSound = nValue; }
     void SetActiveParts(int nValue) { m_nActiveParts = nValue; }
     void SetAIMoveType(int nValue) { m_nAIMoveType = nValue; }
@@ -31,7 +32,8 @@ public:
     void SetRefractTime(int nValue) { m_nRefractTime = nValue; }
     void SetTimeBuffer(int nValue) { m_nTimeBuffer = nValue; }
     void SetSpellId(int nValue) { m_nSpellId = nValue; }
-    void SetImpactScript(const CExoString& sValue) { m_cImpactScript = sValue; } const char* GetImpactScript() { return m_cImpactScript.GetResRefStr(); }
+    void SetImpactScript(const CExoString& sValue) { m_cImpactScript = sValue; }
+    const char* GetImpactScript() { return m_cImpactScript.GetResRefStr(); }
     void SetReserved100(const CExoString& sValue) { m_sReserved100 = sValue; }
     void SetNextMove(int nValue) { m_nNextMove = nValue; }
     void SetEffectDuration(float fValue) { m_fEffectDuration = fValue; }
@@ -89,7 +91,16 @@ public:
     float m_fReserved144;                   // +144, not named yet
     int m_nReserved148;                     // +148, not named yet
     int m_nReserved152;                     // +152, not named yet
-    int m_bUninterruptible; int m_bFixedSpeed; int m_nReserved164; int m_nReserved168; int m_nHarmonicFinish; int m_nHarmonicSetup; float m_fHarmonicDuration; int m_nReserved184; int m_bIgnoreTimeFactor; int m_nCameraBehavior; // +156, +160 (the style does not change the speed), +188, +192, no damage animation cuts it off; +160 not named yet
+    int m_bUninterruptible;                 // +156, no damage animation cuts it off
+    int m_bFixedSpeed;                      // +160, the style does not change the speed
+    int m_nReserved164;                     // +164, not named yet
+    int m_nReserved168;                     // +168, not named yet
+    int m_nHarmonicFinish;                  // +172
+    int m_nHarmonicSetup;                   // +176
+    float m_fHarmonicDuration;              // +180
+    int m_nReserved184;                     // +184, not named yet
+    int m_bIgnoreTimeFactor;                // +188
+    int m_nCameraBehavior;                  // +192
     int m_nDamageReaction;                  // +196
     int m_nKnockback;                       // +200
 };

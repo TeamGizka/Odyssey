@@ -39,7 +39,8 @@ public:
 
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
-    unsigned short GetItemId() const { return m_nItemId; } unsigned short GetCount() const { return m_nCount; }
+    unsigned short GetItemId() const { return m_nItemId; }
+    unsigned short GetCount() const { return m_nCount; }
     int GetNameStrRef() const;
     int GetDescStrRef() const;
     int GetCost(int* pCurrency) const;
@@ -73,7 +74,11 @@ public:
     void RemoveItem(unsigned short nItemId, unsigned char nCount);
     BOOL FindItem(unsigned short nItemId, int* pIndex);
     // PC 0x0049C8F0
-    const CInventorySlot* GetSlot(int nIndex) const { if (nIndex >= m_lSlots.num || nIndex < 0) return NULL; return &m_lSlots[nIndex]; }
+    const CInventorySlot* GetSlot(int nIndex) const
+    {
+        if (nIndex >= m_lSlots.num || nIndex < 0) return NULL;
+        return &m_lSlots[nIndex];
+    }
     static unsigned short GetItemId(const CExoString& sTag);
     BOOL GetItemActive(int nIndex) const;
     void Add(CInventorySlot& cSlot);
@@ -83,7 +88,8 @@ public:
     void MoveItemTo(CGameObject_Inventory* pInventory, unsigned short nItemId, unsigned char nCount);
     void CopyAllTo(CGameObject_Inventory* pInventory, int bPlotItems);
     void DisplayInventory();
-    int GetNumOfType(unsigned char nType); int GetNumSlots() const { return m_lSlots.num; }
+    int GetNumOfType(unsigned char nType);
+    int GetNumSlots() const { return m_lSlots.num; }
 };
 
 #endif

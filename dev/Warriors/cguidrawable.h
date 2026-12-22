@@ -65,7 +65,8 @@ public:
     int GetBottom() const { return m_nTop + m_nHeight; }
 
     int m_nLeft;
-    int m_nTop; int GetTop() const { return m_nTop; }
+    int m_nTop;
+    int GetTop() const { return m_nTop; }
     int m_nWidth;
     int m_nHeight;
 };
@@ -216,7 +217,8 @@ public:
     }
 
     int GetInnerOffset() const { return m_nInnerOffset; }
-    void SetColor(const Vector& vColor) { m_vColor = vColor; } void SetFillMode(int nFillMode) { m_nFillMode = nFillMode; }
+    void SetColor(const Vector& vColor) { m_vColor = vColor; }
+    void SetFillMode(int nFillMode) { m_nFillMode = nFillMode; }
 
     int m_nBorderDim;
     int m_nInnerOffset;
@@ -303,7 +305,8 @@ public:
                   float fAlpha, const Vector& vColor);
     void FillCenter(int nHeight, int nWidth, int nX, int nY,
                     float fAlpha, const Vector& vColor);
-    void SetFillImage(const CResRef& cImage) { m_cParams.SetFillImage(cImage); } int GetBorderDim() { return m_cParams.GetBorderDim(); }
+    void SetFillImage(const CResRef& cImage) { m_cParams.SetFillImage(cImage); }
+    int GetBorderDim() { return m_cParams.GetBorderDim(); }
     CGuiBorderParams m_cParams;
     int m_bShrinkFill;
     CAurGUIImageInternal* m_pCornerImage;
@@ -379,7 +382,8 @@ public:
     {
         return this;
     }
-    void SetStrRef(unsigned int nStrRef) { m_cParams.SetStrRef(nStrRef); } void SetText(const CExoString& sText) { m_cParams.SetText(sText); }
+    void SetStrRef(unsigned int nStrRef) { m_cParams.SetStrRef(nStrRef); }
+    void SetText(const CExoString& sText) { m_cParams.SetText(sText); }
     void SetAlignment(int nAlignment) { m_cParams.SetAlignment(nAlignment); }
     CGuiText& operator=(CGuiText& cText);
     void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cParams);
