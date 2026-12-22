@@ -29,7 +29,7 @@ void CSWGuiStore::PopulateStore()
 
     pServer = g_pAppManager->m_pServerExoApp;
     pCreature = pServer->GetCreatureByGameObjectID(m_nCreatureId);
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         nGold = pCreature->GetGold();
         m_nGold = nGold;
@@ -45,7 +45,7 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
         if (pControl == &m_btnAccept)
         {
             pControl = m_lbxInventoryItems.GetSelectedControl();
-            if (pControl == 0)
+            if (pControl == NULL)
                 return;
         }
 #endif
@@ -54,18 +54,18 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
         CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
             pServer->ClientToServerObjectId(oidItem));
-        if (pItem != 0)
+        if (pItem != NULL)
         {
             CServerExoApp* pCreatureServer = g_pAppManager->GetServerExoApp();
             CSWSCreature* pCreature = pCreatureServer->GetPlayerCreature();
             unsigned int nConfirmationValue;
-            if (pCreature != 0 &&
-                pCreature->m_pStats->GetLevel(0) * SELL_CONFIRM_VALUE_PER_LEVEL <=
+            if (pCreature != NULL &&
+                pCreature->m_pStats->GetLevel(FALSE) * SELL_CONFIRM_VALUE_PER_LEVEL <=
                     SELL_CONFIRM_VALUE_MAX)
             {
                 CSWSCreatureStats* pStats = pCreature->GetStats();
                 nConfirmationValue =
-                    pStats->GetLevel(0) * SELL_CONFIRM_VALUE_PER_LEVEL;
+                    pStats->GetLevel(FALSE) * SELL_CONFIRM_VALUE_PER_LEVEL;
             }
             else
                 nConfirmationValue = SELL_CONFIRM_VALUE_MAX;
@@ -95,9 +95,9 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
                             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
                         pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                                       CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                        pMessageBox->SetAllowCancel(0);
+                        pMessageBox->SetAllowCancel(FALSE);
                         pMessageBox->SetMessage(STRREF_CANNOT_SELL_EQUIPMENT);
-                        pMessageBox->SetCallback(0, 0, 0);
+                        pMessageBox->SetCallback(NULL, 0, NULL);
                         g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
                             pMessageBox, 1, 1);
                         return;
@@ -106,10 +106,10 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
                 CSWGuiMessageBox* pMessageBox =
                     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
                 CExoString sMessage =
-                    g_pSWTlkTable->Fetch(STRREF_CONFIRM_SELL_EQUIPPED, 0, 0, 0);
+                    g_pSWTlkTable->Fetch(STRREF_CONFIRM_SELL_EQUIPPED, NULL, 0, 0);
                 pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                               CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                pMessageBox->SetAllowCancel(1);
+                pMessageBox->SetAllowCancel(TRUE);
                 pMessageBox->SetMessage(sMessage);
                 pMessageBox->SetCallback(this,
                     (CSWGuiHandler)&CSWGuiStore::SellItemCallback, pControl);
@@ -124,10 +124,10 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
                 CExoString sMessage;
                 g_pTlkTable->SetCustomToken(SELL_CONFIRM_VALUE_TOKEN,
                                             CExoString(nConfirmationValue));
-                sMessage = g_pSWTlkTable->Fetch(STRREF_CONFIRM_SELL, 0, 0, 0);
+                sMessage = g_pSWTlkTable->Fetch(STRREF_CONFIRM_SELL, NULL, 0, 0);
                 pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                               CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                pMessageBox->SetAllowCancel(1);
+                pMessageBox->SetAllowCancel(TRUE);
                 pMessageBox->SetMessage(sMessage);
                 pMessageBox->SetCallback(this,
                     (CSWGuiHandler)&CSWGuiStore::SellItemCallback, pControl);
@@ -147,7 +147,7 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
                         int nSlot = 0;
                         while (nSlot < NUM_INVENTORY_SLOTS)
 #else
-                        for (int nSlot = 0; nSlot < NUM_INVENTORY_SLOTS; ++nSlot)
+                        for (int nSlot = 0; nSlot < NUM_INVENTORY_SLOTS; nSlot++)
 #endif
                         {
                             unsigned long nSlotMask = 1 << nSlot;
@@ -157,7 +157,7 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
                                 nSlotMask == INVENTORY_SLOT_CREATUREARMOUR)
                             {
 #ifdef _XBOX
-                                ++nSlot;
+                                nSlot++;
 #endif
                                 continue;
                             }
@@ -167,14 +167,14 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
                                 pCharacter->SetEquippedItemID(nSlotMask, OBJECT_INVALID);
                             }
 #ifdef _XBOX
-                            ++nSlot;
+                            nSlot++;
 #endif
                         }
                         CSWSCreature* pServerCreature = pCharacter->GetServerCreature();
                         if (pServerCreature != NULL)
                         {
                             pServerCreature->RunUnequip(pItem->GetId(), OBJECT_INVALID,
-                                                        0, NULL, 1, 1);
+                                                        FALSE, NULL, TRUE, TRUE);
                         }
                     }
                 }
@@ -195,7 +195,7 @@ void CSWGuiStore::OnControlEntered(CSWGuiControl* pControl)
         pStoreRepository = pStore->m_pItemRepository;
     if (pCreature == NULL)
         return;
-    CItemRepository* pRepository = pCreature->GetItemRepository(1);
+    CItemRepository* pRepository = pCreature->GetItemRepository(TRUE);
     if (pStore == NULL)
         return;
 #ifdef _XBOX
@@ -208,7 +208,7 @@ void CSWGuiStore::OnControlEntered(CSWGuiControl* pControl)
         OBJECT_ID oidItem = static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(pServer->ClientToServerObjectId(oidItem));
-        if (pItem != 0)
+        if (pItem != NULL)
         {
             if (!bSelling)
                 m_lblCostValue.m_cText.m_cParams.SetText(CExoString(GetItemBuyValue(pItem)));
@@ -296,8 +296,8 @@ void CSWGuiStore::BuyItem(CSWSItem* pItem)
     CServerExoApp* pStoreServer = g_pAppManager->m_pServerExoApp;
     CSWSStore* pStore = pStoreServer->GetStoreByGameObjectID(m_nStoreId);
 
-    if (pCreature != 0 && pStore != 0 &&
-        pCreature->GetItemRepository(1) != 0 && pItem != 0)
+    if (pCreature != NULL && pStore != NULL &&
+        pCreature->GetItemRepository(TRUE) != NULL && pItem != NULL)
     {
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_BUY_ITEM);
         m_nGold -= GetItemBuyValue(pItem);
@@ -322,7 +322,7 @@ int CSWGuiStore::GetItemBuyValue(CSWSItem* pItem)
 
     pServer = g_pAppManager->m_pServerExoApp;
     pStore = pServer->GetStoreByGameObjectID(m_nStoreId);
-    if (pStore == 0 || pItem == 0)
+    if (pStore == NULL || pItem == NULL)
         return 0;
     nMarkup = pStore->m_nMarkUp + pStore->m_nBonusMarkUp;
     return nMarkup * pItem->GetCost() / 100u;
@@ -336,7 +336,7 @@ int CSWGuiStore::GetItemSellValue(CSWSItem* pItem)
 
     pServer = g_pAppManager->m_pServerExoApp;
     pStore = pServer->GetStoreByGameObjectID(m_nStoreId);
-    if (pStore == 0 || pItem == 0)
+    if (pStore == NULL || pItem == NULL)
         return 0;
     nMarkup = pStore->m_nMarkDown + pStore->m_nBonusMarkDown;
     return nMarkup * pItem->GetCost() / 100u;
@@ -392,7 +392,7 @@ void CSWGuiStore::BuyItemCallback(CSWGuiControl* pControl)
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
             pServer->ClientToServerObjectId(oidItem));
-        if (pItem != 0)
+        if (pItem != NULL)
             BuyItem(pItem);
     }
 }
@@ -407,7 +407,7 @@ void CSWGuiStore::OnControlStoreAButton(CSWGuiControl* pControl)
         if (pControl == &m_btnAccept)
         {
             pControl = m_lbxShopItems.GetSelectedControl();
-            if (pControl == 0)
+            if (pControl == NULL)
                 return;
         }
 #endif
@@ -416,18 +416,18 @@ void CSWGuiStore::OnControlStoreAButton(CSWGuiControl* pControl)
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
             pServer->ClientToServerObjectId(oidItem));
-        if (pItem != 0)
+        if (pItem != NULL)
         {
             if ((unsigned int)m_nGold >= (unsigned int)GetItemBuyValue(pItem))
             {
                 CServerExoApp* pCreatureServer = g_pAppManager->m_pServerExoApp;
                 CSWSCreature* pCreature = pCreatureServer->GetPlayerCreature();
                 unsigned int nConfirmationValue;
-                if (pCreature != 0)
+                if (pCreature != NULL)
                 {
                     CSWSCreatureStats* pStats = pCreature->m_pStats;
                     nConfirmationValue =
-                        pStats->GetLevel(0) * BUY_CONFIRM_VALUE_PER_LEVEL;
+                        pStats->GetLevel(FALSE) * BUY_CONFIRM_VALUE_PER_LEVEL;
                 }
                 else
                     nConfirmationValue = BUY_CONFIRM_VALUE_DEFAULT;
@@ -438,10 +438,10 @@ void CSWGuiStore::OnControlStoreAButton(CSWGuiControl* pControl)
                     CExoString sMessage;
                     g_pTlkTable->SetCustomToken(BUY_CONFIRM_VALUE_TOKEN,
                                                 CExoString(nConfirmationValue));
-                    sMessage = g_pSWTlkTable->Fetch(STRREF_CONFIRM_BUY, 0, 0, 0);
+                    sMessage = g_pSWTlkTable->Fetch(STRREF_CONFIRM_BUY, NULL, 0, 0);
                     pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                                   CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                    pMessageBox->SetAllowCancel(1);
+                    pMessageBox->SetAllowCancel(TRUE);
                     pMessageBox->SetMessage(sMessage);
                     pMessageBox->SetCallback(this,
                         (CSWGuiHandler)&CSWGuiStore::BuyItemCallback, pControl);
@@ -457,10 +457,10 @@ void CSWGuiStore::OnControlStoreAButton(CSWGuiControl* pControl)
                     g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
                 pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                               CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                pMessageBox->SetAllowCancel(0);
+                pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetMessage(
-                    g_pSWTlkTable->Fetch(STRREF_INSUFFICIENT_CREDITS, 0, 0, 0));
-                pMessageBox->SetCallback(0, 0, 0);
+                    g_pSWTlkTable->Fetch(STRREF_INSUFFICIENT_CREDITS, NULL, 0, 0));
+                pMessageBox->SetCallback(NULL, 0, NULL);
                 g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(
                     pMessageBox, 1, 1);
             }
@@ -481,10 +481,10 @@ void CSWGuiStore::SellItem(CSWSItem* pItem)
     CServerExoApp* pStoreServer = g_pAppManager->m_pServerExoApp;
     CSWSStore* pStore = pStoreServer->GetStoreByGameObjectID(m_nStoreId);
 
-    if (pItem != 0 && pCreature != 0 && pStore != 0)
+    if (pItem != NULL && pCreature != NULL && pStore != NULL)
     {
-        CItemRepository* pInventory = pCreature->GetItemRepository(1);
-        if (pInventory != 0)
+        CItemRepository* pInventory = pCreature->GetItemRepository(TRUE);
+        if (pInventory != NULL)
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELL_ITEM);
             m_nGold += GetItemSellValue(pItem);
@@ -532,7 +532,7 @@ void CSWGuiStore::SellItemCallback(CSWGuiControl* pControl)
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
             pServer->ClientToServerObjectId(oidItem));
-        if (pItem != 0)
+        if (pItem != NULL)
         {
             int nCharacter = static_cast<CSWGuiStoreItemEntry*>(pControl)->m_nCharacter;
             if (nCharacter != -1)
@@ -544,7 +544,7 @@ void CSWGuiStore::SellItemCallback(CSWGuiControl* pControl)
                     CSWSCreature* pServerCreature = pCharacter->GetServerCreature();
                     if (pServerCreature != NULL)
                     {
-                        pServerCreature->RunUnequip(pItem->GetId(), OBJECT_INVALID, 0, NULL, 1, 1);
+                        pServerCreature->RunUnequip(pItem->GetId(), OBJECT_INVALID, FALSE, NULL, TRUE, TRUE);
                     }
                     m_bInventoryDirty = 1;
                 }
@@ -794,7 +794,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
     {
         return;
     }
-    CItemRepository* pRepository = pCreature->GetItemRepository(1);
+    CItemRepository* pRepository = pCreature->GetItemRepository(TRUE);
     CExoArrayList<CSWGuiControl*> lControls;
 
     for (int nCharacter = 0; nCharacter < 3; nCharacter++)
@@ -803,7 +803,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
             g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(nCharacter);
         if (pCharacter != NULL)
         {
-            for (int nSlot = 0; nSlot < NUM_INVENTORY_SLOTS; ++nSlot)
+            for (int nSlot = 0; nSlot < NUM_INVENTORY_SLOTS; nSlot++)
             {
                 unsigned long nSlotMask = 1 << nSlot;
                 if (nSlotMask == INVENTORY_SLOT_CREATUREWEAPON1 ||
@@ -818,7 +818,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
                 if (pClientItem != NULL)
                 {
                     CSWSItem* pItem = pClientItem->GetServerItem();
-                    if (pItem != NULL && pItem->m_bPlotObject == FALSE && CheckFilter(pItem))
+                    if (pItem != NULL && !pItem->m_bPlotObject && CheckFilter(pItem))
                     {
                         ItemListEntry cEntry;
                         cEntry.m_oidItem = pItem->GetId();
@@ -836,7 +836,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
     for (i = 0; i < pRepository->GetNumItems(); i++)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
-        if (pItem != NULL && pItem->m_bPlotObject == FALSE)
+        if (pItem != NULL && !pItem->m_bPlotObject)
         {
             nItemCount++;
         }
@@ -850,7 +850,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
         for (i = 0; i < pRepository->GetNumItems(); i++)
         {
             CSWSItem* pItem = pRepository->ItemListGetItem(i);
-            if (pItem != NULL && pItem->m_bPlotObject == FALSE)
+            if (pItem != NULL && !pItem->m_bPlotObject)
             {
                 int nCurrentItemClass = pItem->GetBaseItem()->GetStorePanelSort();
                 if (nCurrentItemClass == nItemClass)
@@ -894,7 +894,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
     {
         return;
     }
-    CItemRepository* pRepository = pCreature->GetItemRepository(1);
+    CItemRepository* pRepository = pCreature->GetItemRepository(TRUE);
     m_lbxInventoryItems.ClearItems();
     CExoArrayList<CSWGuiControl*> lControls;
     int nEntryIndex = 0;
@@ -904,7 +904,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
         g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
     if (pCharacter != NULL)
     {
-        for (int nSlot = 0; nSlot < NUM_INVENTORY_SLOTS; ++nSlot)
+        for (int nSlot = 0; nSlot < NUM_INVENTORY_SLOTS; nSlot++)
         {
             unsigned long nSlotMask = 1 << nSlot;
             if (nSlotMask == INVENTORY_SLOT_CREATUREWEAPON1 ||
@@ -919,7 +919,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
             if (pClientItem != NULL)
             {
                 CSWSItem* pItem = pClientItem->GetServerItem();
-                if (pItem != NULL && pItem->m_bPlotObject == FALSE && CheckFilter(pItem))
+                if (pItem != NULL && !pItem->m_bPlotObject && CheckFilter(pItem))
                 {
                     CreateItemEntry(nEntryIndex, lControls, pItem->GetId(), 1, 0);
                 }
@@ -932,7 +932,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
     for (i = 0; i < pRepository->GetNumItems(); i++)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
-        if (pItem != NULL && pItem->m_bPlotObject == FALSE)
+        if (pItem != NULL && !pItem->m_bPlotObject)
         {
             nItemCount++;
         }
@@ -945,12 +945,12 @@ void CSWGuiStore::PopulateInventoryItemListBox()
     {
         for (i = 0; i < pRepository->GetNumItems(); i++)
         {
-            if (bCreateItem != FALSE)
+            if (bCreateItem)
             {
                 break;
             }
             CSWSItem* pItem = pRepository->ItemListGetItem(i);
-            if (pItem != NULL && pItem->m_bPlotObject == FALSE)
+            if (pItem != NULL && !pItem->m_bPlotObject)
             {
                 int nCurrentItemClass = pItem->GetBaseItem()->GetStorePanelSort();
                 if (nCurrentItemClass == nItemClass)
@@ -1030,7 +1030,7 @@ void CSWGuiStore::HandleInputEvent(int nEvent, int nState)
 #ifdef _XBOX
             OnControlXButton();
 #else
-            OnControlXButton(0);
+            OnControlXButton(NULL);
 #endif
             break;
 #ifdef _XBOX
@@ -1076,13 +1076,13 @@ void CSWGuiStore::DeleteItemEntries()
     for (int i = 0; i < lStoreEntries.num; i++)
     {
         delete lStoreEntries[i];
-        lStoreEntries[i] = 0;
+        lStoreEntries[i] = NULL;
     }
     lStoreEntries.num = 0;
     for (int i = 0; i < lInventoryEntries.num; i++)
     {
         delete lInventoryEntries[i];
-        lInventoryEntries[i] = 0;
+        lInventoryEntries[i] = NULL;
     }
     lInventoryEntries.num = 0;
 #endif
@@ -1091,7 +1091,7 @@ void CSWGuiStore::DeleteItemEntries()
 void CSWGuiStore::PopulateStoreItemListBox()
 {
 #ifdef _XBOX
-    m_lStoreItems.RemoveAll(0);
+    m_lStoreItems.RemoveAll(FALSE);
     CItemRepository* pRepository =
         g_pAppManager->GetServerExoApp()->GetStoreByGameObjectID(m_nStoreId)->m_pItemRepository;
     CExoArrayList<CSWGuiControl*> lControls;
@@ -1107,7 +1107,7 @@ void CSWGuiStore::PopulateStoreItemListBox()
             int nCurrentItemClass;
 
             pItem = pRepository->ItemListGetItem(i);
-            if (pItem != 0 && pItem->m_bPlotObject == FALSE)
+            if (pItem != NULL && !pItem->m_bPlotObject)
             {
                 CSWBaseItem* pBaseItem = pItem->GetBaseItem();
                 nCurrentItemClass = pBaseItem->m_nStorePanelSort;
@@ -1163,10 +1163,10 @@ void CSWGuiStore::PopulateStoreItemListBox()
             CSWSItem* pItem;
             int nCurrentItemClass;
 
-            if (bCreateItem != FALSE)
+            if (bCreateItem)
                 break;
             pItem = pRepository->ItemListGetItem(i);
-            if (pItem != 0 && pItem->m_bPlotObject == FALSE)
+            if (pItem != NULL && !pItem->m_bPlotObject)
             {
                 nCurrentItemClass = pItem->GetBaseItem()->m_nStorePanelSort;
                 if (nCurrentItemClass == nItemClass)
@@ -1311,7 +1311,7 @@ void CSWGuiStore::OnControlXButton()  // Xbox 0x00106890
 
     pServer = g_pAppManager->m_pServerExoApp;
     pStore = pServer->GetStoreByGameObjectID(m_nStoreId);
-    if (pStore != 0 && pStore->m_nBuySellFlag == CSWSStore::BuySellFlagBoth)
+    if (pStore != NULL && pStore->m_nBuySellFlag == CSWSStore::BuySellFlagBoth)
     {
         if (m_bBuying)
             ShowSellGUI();
@@ -1325,11 +1325,11 @@ void CSWGuiStore::OnControlXButton(CSWGuiControl* pControl)  // PC 0x00722D80 GO
     CServerExoApp* pServer;
     CSWSStore* pStore;
 
-    if (pControl == 0 || pControl->m_bSelected != 0)
+    if (pControl == NULL || pControl->m_bSelected != 0)
     {
         pServer = g_pAppManager->m_pServerExoApp;
         pStore = pServer->GetStoreByGameObjectID(m_nStoreId);
-        if (pStore != 0 && pStore->m_nBuySellFlag == CSWSStore::BuySellFlagBoth)
+        if (pStore != NULL && pStore->m_nBuySellFlag == CSWSStore::BuySellFlagBoth)
         {
             if (m_lbxShopItems.m_bVisible)
                 ShowSellGUI();
@@ -1347,7 +1347,7 @@ void CSWGuiStore::InitializeStoreType()
 
     pServer = g_pAppManager->m_pServerExoApp;
     pStore = pServer->GetStoreByGameObjectID(m_nStoreId);
-    if (pStore != 0)
+    if (pStore != NULL)
     {
         switch (pStore->m_nBuySellFlag)
         {

@@ -291,7 +291,7 @@ void CAurBehavior::RemoveDependency(CAurObject* pObject)
     int nIndex;
     int nCount = m_lstDependencies.m_nCount;
 
-    for (nIndex = 0; nIndex < nCount; ++nIndex)
+    for (nIndex = 0; nIndex < nCount; nIndex++)
     {
         if (m_lstDependencies.m_pList[nIndex]->m_pObject == pObject)
         {
@@ -301,7 +301,7 @@ void CAurBehavior::RemoveDependency(CAurObject* pObject)
 #else
             int i = nIndex;
             m_lstDependencies.m_nCount--;
-            for (; i < m_lstDependencies.m_nCount; ++i)
+            for (; i < m_lstDependencies.m_nCount; i++)
             {
                 m_lstDependencies.m_pList[i] =
                     m_lstDependencies.m_pList[i + 1];

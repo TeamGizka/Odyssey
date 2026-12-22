@@ -36,7 +36,7 @@ void CSWGuiPowersFeatsSkillsDebugMenu::AddPrerequisiteSpells(
             do
             {
                 unsigned long nPrerequisite = *pNext;
-                if (pCreature->m_pStats->HasSpell(0, nPrerequisite, 1) == 0)
+                if (!pCreature->m_pStats->HasSpell(0, nPrerequisite, TRUE))
                 {
                     AddPrerequisiteSpells(nPrerequisite, pCreature);
                 }
@@ -61,11 +61,11 @@ void CSWGuiPowersFeatsSkillsDebugMenu::AddPrerequisiteFeats(
     {
         int nSecond = pFeat->m_nPrereqFeat2;
         int nFirst = pFeat->m_nPrereqFeat1;
-        if (nFirst != 0xFFFF && pCreature->m_pStats->HasFeat(nFirst) == 0)
+        if (nFirst != 0xFFFF && !pCreature->m_pStats->HasFeat(nFirst))
         {
             AddPrerequisiteFeats(nFirst, pCreature);
         }
-        if (nSecond != 0xFFFF && pCreature->m_pStats->HasFeat(nSecond) == 0)
+        if (nSecond != 0xFFFF && !pCreature->m_pStats->HasFeat(nSecond))
         {
             AddPrerequisiteFeats(nSecond, pCreature);
         }
@@ -97,7 +97,7 @@ void CSWGuiPowersFeatsSkillsDebugMenu::OnSkillPicked(CSWGuiControl* pControl)
         if (pCreature != NULL)
         {
             CSWSCreatureStats* pStats = pCreature->m_pStats;
-            char nLevel = pStats->GetLevel(0);
+            char nLevel = pStats->GetLevel(FALSE);
             pStats->SetSkillRank(i, nLevel + 3);
         }
         HideMenu();

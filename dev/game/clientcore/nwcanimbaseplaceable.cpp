@@ -24,7 +24,7 @@ BOOL CSWCAnimBasePlaceable::LoadModel(const CResRef& sResRef,
 
     sResRef.CopyToString(szModel);
     m_pModel = NewCAurObject(szModel, "placeable", 0, 0);
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -41,9 +41,9 @@ CExoString CSWCAnimBasePlaceable::GetAnimationName(unsigned short nAnimation)
     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
     C2DA* pAnimations = p2DArrays->m_pAnimations;
 
-    if (pAnimations->GetCExoStringEntry(nClientAnimation,
+    if (!pAnimations->GetCExoStringEntry(nClientAnimation,
                                         CTwoDimArrays::COL2DA_ANIMATIONS_NAME,
-                                        &sName) == 0)
+                                        &sName))
     {
         sName = "";
     }
@@ -98,7 +98,7 @@ CExoString CSWCAnimBasePlaceable::GetAnimationName(unsigned short nAnimation)
 BOOL CSWCAnimBasePlaceable::SetAnimation(unsigned short nAnimation, float fSpeed,
                                          int nFlags, float fBlend)
 {
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -235,7 +235,7 @@ unsigned short CSWCAnimBasePlaceable::ServerToClientAnimation(unsigned short nAn
 // Dead code: not in the PC executable
 void CSWCAnimBasePlaceable::EnableAlwaysRender()
 {
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
         m_pModel->EnableAlwaysRender();
     }

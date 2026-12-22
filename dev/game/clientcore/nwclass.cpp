@@ -48,14 +48,14 @@ CSWClass::CSWClass()
     memset(m_aRefSaveBonus, 0, sizeof(m_aRefSaveBonus));
     memset(m_aNumSpellLevels, 0, sizeof(m_aNumSpellLevels));
     memset(m_aSpellGain, 0, sizeof(m_aSpellGain));
-    m_lstSkillTable = 0;
-    m_ppSpellsKnown = 0;
-    m_pSpells = 0;
-    m_pArmorBonus = 0;
+    m_lstSkillTable = NULL;
+    m_ppSpellsKnown = NULL;
+    m_pSpells = NULL;
+    m_pArmorBonus = NULL;
     m_nHitDie = 0;
     m_nNumSkills = 0;
     m_bPlayerClass = FALSE;
-    m_lstFeatTable = 0;
+    m_lstFeatTable = NULL;
     m_nNumFeats = 0;
     m_bSpellCaster = FALSE;
     m_nPrimaryAbility = 0;
@@ -154,7 +154,7 @@ unsigned char CSWClass::GetSpellsKnownPerLevel(unsigned char nLevel,
                                                unsigned char nMulti)
 {
     if (nLevel >= 1 && nLevel <= 50 &&
-        nSpellLevel < m_aNumSpellLevels[nLevel - 1] && m_ppSpellsKnown != 0)
+        nSpellLevel < m_aNumSpellLevels[nLevel - 1] && m_ppSpellsKnown != NULL)
     {
         return m_ppSpellsKnown[nLevel - 1][nSpellLevel];
     }
@@ -165,8 +165,8 @@ void CSWClass::LoadAttackBonusTable(const CExoString& sTable)
 {
     int nValue;
     CExoString sColumn;
-    C2DA* p2DA = new C2DA(sTable, 0);
-    if (p2DA->Load2DArray() == 0)
+    C2DA* p2DA = new C2DA(sTable, FALSE);
+    if (!p2DA->Load2DArray())
     {
         CExoString sError;
         sError =
@@ -187,8 +187,8 @@ void CSWClass::LoadAttackBonusTable(const CExoString& sTable)
 void CSWClass::LoadFeatGain(const CExoString& sTable)
 {
     int nValue;
-    C2DA* p2DA = new C2DA("featgain", 0);
-    if (p2DA->Load2DArray() == 0)
+    C2DA* p2DA = new C2DA("featgain", FALSE);
+    if (!p2DA->Load2DArray())
     {
         CExoString sError("CSWClass::LoadFeatGain: can't load featgain.2da");
         EXOXBOXASSERT(0);
@@ -198,11 +198,11 @@ void CSWClass::LoadFeatGain(const CExoString& sTable)
     CExoString sBonus = sTable + "_BON";
     for (int i = 0; i < 50; i++)
     {
-        if (p2DA->GetINTEntry(i, sRegular, &nValue) != 0)
+        if (p2DA->GetINTEntry(i, sRegular, &nValue))
         {
             m_aFeatGain[i] = nValue;
         }
-        if (p2DA->GetINTEntry(i, sBonus, &nValue) != 0)
+        if (p2DA->GetINTEntry(i, sBonus, &nValue))
         {
             m_aBonusFeatGain[i] = nValue;
         }
@@ -214,8 +214,8 @@ void CSWClass::LoadFeatGain(const CExoString& sTable)
 void CSWClass::LoadFeatsTable(const CExoString& sTable, CSWRules* pRules)
 {
     int nValue;
-    C2DA* p2DA = new C2DA("Feat", 0);
-    if (p2DA->Load2DArray() == 0)
+    C2DA* p2DA = new C2DA("Feat", FALSE);
+    if (!p2DA->Load2DArray())
     {
         CExoString sError;
         sError = CExoString("CSWClass::LoadFeatTable: Can't load feat.2da");
@@ -223,10 +223,10 @@ void CSWClass::LoadFeatsTable(const CExoString& sTable, CSWRules* pRules)
         EXOXBOXASSERT(0);
     }
 
-    if (m_lstFeatTable != 0)
+    if (m_lstFeatTable != NULL)
     {
         delete[] m_lstFeatTable;
-        m_lstFeatTable = 0;
+        m_lstFeatTable = NULL;
     }
 
     int nNumRows = p2DA->m_nNumRows;
@@ -244,7 +244,7 @@ void CSWClass::LoadFeatsTable(const CExoString& sTable, CSWRules* pRules)
         m_lstFeatTable[nFeat].m_nGrantedLevel = 0;
         m_lstFeatTable[nFeat].m_nList = CSWClassFeat::LIST_GRANTED;
         m_lstFeatTable[nFeat].m_nPCGrantedLevel = 0;
-        if (pRules->GetFeat(i) != 0)
+        if (pRules->GetFeat(i) != NULL)
         {
             p2DA->GetINTEntry(i, sTable + "_List", &nValue);
             switch ((unsigned char)nValue)
@@ -282,8 +282,8 @@ void CSWClass::LoadFeatsTable(const CExoString& sTable, CSWRules* pRules)
 void CSWClass::LoadSavingThrowTable(const CExoString& sTable)
 {
     int nValue;
-    C2DA* p2DA = new C2DA(sTable, 0);
-    if (p2DA->Load2DArray() == 0)
+    C2DA* p2DA = new C2DA(sTable, FALSE);
+    if (!p2DA->Load2DArray())
     {
         CExoString sError;
         sError =
@@ -307,18 +307,18 @@ void CSWClass::LoadSavingThrowTable(const CExoString& sTable)
 // PC 0x0060D9C0 GOG 0x0060D9A0 Xbox 0x000CFDD0
 void CSWClass::LoadSkillsTable(const CExoString& sTable)
 {
-    C2DA* p2DA = new C2DA("skills", 0);
-    if (p2DA->Load2DArray() == 0)
+    C2DA* p2DA = new C2DA("skills", FALSE);
+    if (!p2DA->Load2DArray())
     {
         CExoString sError;
         sError = CExoString("CSWClass::LoadSkillsTable: Can't load skills.2da");
         EXOXBOXASSERT(0);
     }
 
-    if (m_lstSkillTable != 0)
+    if (m_lstSkillTable != NULL)
     {
         delete[] m_lstSkillTable;
-        m_lstSkillTable = 0;
+        m_lstSkillTable = NULL;
     }
 
     int nNumRows = p2DA->m_nNumRows;
@@ -332,7 +332,7 @@ void CSWClass::LoadSkillsTable(const CExoString& sTable)
         p2DA->GetINTEntry(i, sTable + "_Class", &nValue);
         m_lstSkillTable[i].m_bClassSkill = nValue;
         BOOL bFound = p2DA->GetINTEntry(i, sTable + "_Reco", &nValue);
-        if (bFound != FALSE)
+        if (bFound)
         {
             m_lstSkillTable[i].m_nRecommended = nValue;
         }
@@ -350,8 +350,8 @@ void CSWClass::LoadSpellGainTable(const CExoString& sTable)
     int nValue;
     if (sTable.GetLength() >= 1)
     {
-        C2DA* pNumLevels = new C2DA("CLS_SPGN_JEDI", 0);
-        if (pNumLevels->Load2DArray() == 0)
+        C2DA* pNumLevels = new C2DA("CLS_SPGN_JEDI", FALSE);
+        if (!pNumLevels->Load2DArray())
         {
             CExoString sError;
             sError = CExoString(
@@ -360,8 +360,8 @@ void CSWClass::LoadSpellGainTable(const CExoString& sTable)
             EXOXBOXASSERT(0);
         }
 
-        C2DA* pGain = new C2DA("ClassPowerGain", 0);
-        if (pGain->Load2DArray() == 0)
+        C2DA* pGain = new C2DA("ClassPowerGain", FALSE);
+        if (!pGain->Load2DArray())
         {
             CExoString sError;
             sError = CExoString(
@@ -378,7 +378,7 @@ void CSWClass::LoadSpellGainTable(const CExoString& sTable)
             {
                 for (int j = 0; j < m_aNumSpellLevels[i]; j++)
                 {
-                    if (pGain->GetINTEntry(i, sTable, &nValue) != 0)
+                    if (pGain->GetINTEntry(i, sTable, &nValue))
                     {
                         m_aSpellGain[i] = nValue;
                     }
@@ -399,8 +399,8 @@ void CSWClass::LoadSpellKnownTable(const CExoString& sTable)
 {
     int nValue;
     CExoString sColumn;
-    C2DA* p2DA = new C2DA(sTable, 0);
-    if (p2DA->Load2DArray() == 0)
+    C2DA* p2DA = new C2DA(sTable, FALSE);
+    if (!p2DA->Load2DArray())
     {
         CExoString sError;
         sError =
@@ -409,18 +409,18 @@ void CSWClass::LoadSpellKnownTable(const CExoString& sTable)
         EXOXBOXASSERT(0);
     }
 
-    if (m_ppSpellsKnown != 0)
+    if (m_ppSpellsKnown != NULL)
     {
         for (int i = 0; i < 50; i++)
         {
-            if (m_ppSpellsKnown[i] != 0)
+            if (m_ppSpellsKnown[i] != NULL)
             {
                 delete[] m_ppSpellsKnown[i];
-                m_ppSpellsKnown[i] = 0;
+                m_ppSpellsKnown[i] = NULL;
             }
         }
         delete[] m_ppSpellsKnown;
-        m_ppSpellsKnown = 0;
+        m_ppSpellsKnown = NULL;
     }
 
     m_ppSpellsKnown = new unsigned char*[50];
@@ -434,7 +434,7 @@ void CSWClass::LoadSpellKnownTable(const CExoString& sTable)
                  nSpellLevel++)
             {
                 sColumn.Format("SpellLevel%d", nSpellLevel);
-                if (p2DA->GetINTEntry(nLevel, sColumn, &nValue) != 0)
+                if (p2DA->GetINTEntry(nLevel, sColumn, &nValue))
                 {
                     m_ppSpellsKnown[nLevel][nSpellLevel] = nValue;
                 }
@@ -452,8 +452,8 @@ void CSWClass::LoadSpellKnownTable(const CExoString& sTable)
 void CSWClass::LoadArmorClassTable(const CExoString& sTable)
 {
     int nValue;
-    C2DA* p2DA = new C2DA("ACBonus", 0);
-    if (p2DA->Load2DArray() == 0)
+    C2DA* p2DA = new C2DA("ACBonus", FALSE);
+    if (!p2DA->Load2DArray())
     {
         CExoString sError;
         sError =
@@ -462,16 +462,16 @@ void CSWClass::LoadArmorClassTable(const CExoString& sTable)
         EXOXBOXASSERT(0);
     }
 
-    if (m_pArmorBonus != 0)
+    if (m_pArmorBonus != NULL)
     {
         delete[] m_pArmorBonus;
-        m_pArmorBonus = 0;
+        m_pArmorBonus = NULL;
     }
 
     m_pArmorBonus = new unsigned char[51];
     for (int i = 0; i <= 50; i++)
     {
-        if (p2DA->GetINTEntry(i, sTable, &nValue) != 0)
+        if (p2DA->GetINTEntry(i, sTable, &nValue))
         {
             m_pArmorBonus[i] = nValue;
         }
@@ -507,7 +507,7 @@ BOOL CSWClass::IsSkillUseable(unsigned short nSkill)
         return FALSE;
     }
     CSWSkill* pSkill = &g_pRules->m_lstSkills[nSkill];
-    if (pSkill != 0)
+    if (pSkill != NULL)
     {
         if (pSkill->m_bAllClassesCanUse)
         {
@@ -623,7 +623,7 @@ BOOL CSWClass::IsPCGrantedFeat(unsigned short nFeat)
 // PC 0x0060E700 GOG 0x0060E6E0 Xbox 0x000D0800
 BOOL CSWClass::IsFeatUseable(unsigned short nFeat)
 {
-    if (g_pRules->GetFeat(nFeat) == 0)
+    if (g_pRules->GetFeat(nFeat) == NULL)
     {
         return FALSE;
     }
@@ -694,18 +694,18 @@ BOOL CSWClass::IsDroid(int nRace)
 // PC 0x0060E880 GOG 0x0060E860 Xbox 0x000D0980
 void CSWClass::LoadSpellsTable()
 {
-    C2DA* p2DA = new C2DA("spells", 0);
-    if (p2DA->Load2DArray() == 0)
+    C2DA* p2DA = new C2DA("spells", FALSE);
+    if (!p2DA->Load2DArray())
     {
         CExoString sError;
         sError = CExoString("CSWClass::LoadSpellsTable: Can't load spells.2da");
         EXOXBOXASSERT(0);
     }
 
-    if (m_pSpells != 0)
+    if (m_pSpells != NULL)
     {
         delete[] m_pSpells;
-        m_pSpells = 0;
+        m_pSpells = NULL;
     }
 
     int nNumRows = p2DA->m_nNumRows;
@@ -744,7 +744,7 @@ int CSWClass::GetRecommendedSpell(int nSide, int nIndex)
                 if (nRecommended == 0 && nCount != nIndex)
                 {
                     nSpell = m_pSpells[i].m_nSpell;
-                    ++nCount;
+                    nCount++;
                 }
             }
             else
@@ -755,7 +755,7 @@ int CSWClass::GetRecommendedSpell(int nSide, int nIndex)
                 if (nRecommended == 0 && nCount != nIndex)
                 {
                     nSpell = m_pSpells[i].m_nSpell;
-                    ++nCount;
+                    nCount++;
                 }
             }
         }

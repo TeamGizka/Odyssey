@@ -75,7 +75,7 @@ void CExoMoviePlayer::HideFadePanel()
 // PC 0x0077F9B0 GOG 0x0077F7D0
 int CExoMoviePlayer::GetNumberOfMoviesToPlay()
 {
-    if (m_pcExoMoviePlayerInternal != 0)
+    if (m_pcExoMoviePlayerInternal != NULL)
     {
         return m_pcExoMoviePlayerInternal->GetNumberOfMoviesToPlay();
     }

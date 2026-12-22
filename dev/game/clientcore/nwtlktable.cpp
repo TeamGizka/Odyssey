@@ -22,9 +22,9 @@
 // PC 0x0069F0D0 GOG 0x0069EEB0 Xbox 0x0006A120
 unsigned char CSWTlkTable::GetObjectGender()
 {
-    if (m_pTokenObject != 0 && m_pTokenObject->AsSWCObject() != 0 &&
-        m_pTokenObject->AsSWCCreature() != 0 &&
-        m_pTokenObject->AsSWCCreature()->m_pStats != 0)
+    if (m_pTokenObject != NULL && m_pTokenObject->AsSWCObject() != NULL &&
+        m_pTokenObject->AsSWCCreature() != NULL &&
+        m_pTokenObject->AsSWCCreature()->m_pStats != NULL)
     {
 #ifdef _XBOX
         return m_pTokenObject->AsSWCCreature()->m_pStats->m_nGender;
@@ -67,15 +67,15 @@ void CSWTlkTable::GetTokenValue(const CTlkTableToken& token, CExoString& sValue)
 #ifndef _XBOX
     case CTlkTableToken::PLAYER_NAME:
 #endif
-        if (m_pTokenObject == 0)
+        if (m_pTokenObject == NULL)
         {
             sValue = g_pAppManager->GetClientExoApp()->GetGUIString(token.m_nTokenValue);
         }
-        else if (m_pTokenObject->AsSWCObject() != 0)
+        else if (m_pTokenObject->AsSWCObject() != NULL)
         {
-            if (m_pTokenObject->AsSWCCreature() != 0)
+            if (m_pTokenObject->AsSWCCreature() != NULL)
             {
-                if (m_pTokenObject->AsSWCCreature()->GetStats() == 0)
+                if (m_pTokenObject->AsSWCCreature()->GetStats() == NULL)
                 {
                     sValue = "NO STATS";
                 }
@@ -243,7 +243,7 @@ void CSWTlkTable::GetTokenValue(const CTlkTableToken& token, CExoString& sValue)
             int nType = token.m_nStrRef[0];
             sValue = g_pTlkTable->GetSimpleString(0);
             CExoInputEventDesc* pEvent = g_pExoInput->GetEvent(nEvent, CExoInput::EVENTCLASS_ANY);
-            if (pEvent != 0)
+            if (pEvent != NULL)
             {
                 if (pEvent->Is2Button() && nType > CSWGuiKeyMapButton::CONTROL_PRIMARY)
                 {

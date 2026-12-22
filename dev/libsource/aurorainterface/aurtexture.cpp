@@ -15,7 +15,7 @@ unsigned char* CAuroraTexture::GetTextureDataPtr()
     {
         return m_pRes->GetTGADataPtr();
     }
-    return 0;
+    return NULL;
 }
 // PC 0x007823E0 GOG 0x007821E0 Xbox 0x0032FA80
 BOOL CAuroraTexture::GetTextureAttrib(unsigned long* pnWidth,
@@ -76,7 +76,7 @@ void CAuroraTexture::Unload()
             nBytesPerPixel = nDepth >> 3;
             nPixelCount = nHeight * nWidth;
             for (pPixel = (char*)m_pRes->GetTGADataPtr(); nPixelCount > 0;
-                 --nPixelCount)
+                 nPixelCount--)
             {
                 nBlue = *pPixel;
                 *pPixel = pPixel[2];
@@ -120,7 +120,7 @@ unsigned char* CAuroraTexture::GetPtrToResHelperInfo()
         GetTextureAttrib(&nWidth, &nHeight, &nDepth);
         return nHeight * nWidth * (nDepth >> 3) + nTGADataPtr + 4;
     }
-    return 0;
+    return NULL;
 }
 // PC 0x007827D0 GOG 0x007825D0 Xbox 0x0032FE20
 CAuroraTexture::CAuroraTexture(CResRef cResRef, BOOL bRequest)

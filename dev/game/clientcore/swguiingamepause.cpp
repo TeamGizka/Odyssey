@@ -99,7 +99,7 @@ void CSWGuiInGamePause::SetPauseReason(unsigned char nReason)  // PC 0x007206F0 
 void CSWGuiInGamePause::OnPanelAdded()  // PC 0x00720970 GOG 0x00720680
 {
     CSWMiniGame* pMiniGame = g_pAppManager->GetClientExoApp()->GetMiniGame();
-    if (pMiniGame != 0)
+    if (pMiniGame != NULL)
     {
         int nAttachType = pMiniGame->m_nAttachType;
         if (nAttachType != CSWMiniGame::ATTACH_PLAYER_MODEL)
@@ -138,10 +138,10 @@ void CSWGuiInGamePause::OnUnpauseButtonPressed(CSWGuiControl* pControl)  // PC 0
         BOOL bPausedByCombat =
             g_pAppManager->m_pClientExoApp->GetPausedByCombat();
         g_pAppManager->m_pClientExoApp->SetPausedByCombat(bPausedByCombat == FALSE,
-                                                          4, 0);
+                                                          4, FALSE);
         if (g_pAppManager->m_pClientExoApp->GetAutoPaused() != 0)
         {
-            g_pAppManager->m_pClientExoApp->SetAutoPaused(0, 0);
+            g_pAppManager->m_pClientExoApp->SetAutoPaused(FALSE, 0);
         }
     }
 }
@@ -152,16 +152,16 @@ void CSWGuiInGamePause::HandleInputEvent(int nEvent, int nState)
     {
         CSWMiniGame* pMiniGame = g_pAppManager->GetClientExoApp()->GetMiniGame();
         int nAttachType = CSWMiniGame::ATTACH_TRACK;
-        if (pMiniGame != 0)
+        if (pMiniGame != NULL)
             nAttachType = pMiniGame->m_nAttachType;
         if (nAttachType == CSWMiniGame::ATTACH_PLAYER_MODEL)
         {
             {
                 CExoString sQuitSwoop("GBL_QUIT_SWOOP");
-                g_pAppManager->GetServerExoApp()->GetGlobalVariableTable()->SetValueBoolean(sQuitSwoop, 1);
+                g_pAppManager->GetServerExoApp()->GetGlobalVariableTable()->SetValueBoolean(sQuitSwoop, TRUE);
             }
-            g_pAppManager->GetClientExoApp()->SetPausedByCombat(0, 4, 0);
-            g_pAppManager->GetClientExoApp()->SetAutoPaused(0, 0);
+            g_pAppManager->GetClientExoApp()->SetPausedByCombat(FALSE, 4, FALSE);
+            g_pAppManager->GetClientExoApp()->SetAutoPaused(FALSE, 0);
             m_pManager->RemovePanel(this);
         }
     }
@@ -212,7 +212,7 @@ CSWGuiInGamePause::CSWGuiInGamePause(CSWGuiManager* pManager)
 void CSWGuiInGamePause::OnPanelAdded()  // Xbox 0x00107620
 {
     CSWMiniGame* pMiniGame = g_pAppManager->GetClientExoApp()->GetMiniGame();
-    if (pMiniGame != 0)
+    if (pMiniGame != NULL)
     {
         int nAttachType = pMiniGame->m_nAttachType;
         if (nAttachType != CSWMiniGame::ATTACH_PLAYER_MODEL)

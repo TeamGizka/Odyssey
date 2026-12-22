@@ -573,9 +573,9 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     {
         bToggle = (bToggle == FALSE);
     }
-    if (bToggle != FALSE)
+    if (bToggle)
     {
-        if (m_bMouseCameraRotateToggle == FALSE)
+        if (!m_bMouseCameraRotateToggle)
         {
 #ifndef _XBOX
             g_pGuiMan->StoreCurrentMousePosition();
@@ -584,7 +584,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
             g_pAppManager->m_pClientExoApp->HideMouse(MOUSE_HIDE_CAMERA_ROTATE);
         }
     }
-    else if (m_bMouseCameraRotateToggle != FALSE)
+    else if (m_bMouseCameraRotateToggle)
     {
 #ifndef _XBOX
         g_pGuiMan->RestoreOldMousePosition();
@@ -599,7 +599,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     }
     BOOL bTurnNegative = bToggle;
     BOOL bTurnPositive = bToggle;
-    if (bToggle == FALSE ||
+    if (!bToggle ||
         g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pPartySelection != 0)
     {
         g_pAppManager->m_pClientExoApp->ShowMouse(MOUSE_HIDE_CAMERA_ROTATE);
@@ -610,7 +610,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     }
 
     float fTurn = pow(1.0f, fBorderScaleExponent) * m_fTurn;
-    if (0.0f != m_fTurn || bToggle != FALSE)
+    if (0.0f != m_fTurn || bToggle)
     {
         Vector vTurn(0.0f, fTurn / fMouseSenSetting, 0.0f);
         m_integrator.Update(vTurn, fTimeStep, 1, 0, 0, 0);
@@ -625,7 +625,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     }
     if (bTurnNegative)
     {
-        if (bCameraSlideBack && bToggle == FALSE)
+        if (bCameraSlideBack && !bToggle)
         {
             qResult = YawPitchRoll(-fTurn, 0.0f, 0.0f) * qResult;
         }
@@ -640,7 +640,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     }
     if (bTurnPositive)
     {
-        if (bCameraSlideBack && bToggle == FALSE)
+        if (bCameraSlideBack && !bToggle)
         {
             qResult = YawPitchRoll(-fTurn, 0.0f, 0.0f) * qResult;
         }
@@ -1510,7 +1510,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
             vToTarget.m_fZ = 0.0f;
             qResult = YawPitchRoll(Yaw(vToTarget), 0.0f, 0.0f);
         }
-        if (m_fTurn == 0.0f && bStickCentered && !bLookAt && m_bKeepManualYaw == FALSE)
+        if (m_fTurn == 0.0f && bStickCentered && !bLookAt && !m_bKeepManualYaw)
         {
             bSnapToFacing = TRUE;
         }

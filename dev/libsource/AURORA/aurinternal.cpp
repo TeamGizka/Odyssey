@@ -438,7 +438,7 @@ int CAurInternalGL::Initialize(HWND hApplicationWindow, HWND hRenderWindow,  // 
                     break;
                 }
                 memset(&displayMode, 0, sizeof(displayMode));
-                ++nModeNumber;
+                nModeNumber++;
                 displayMode.dmSize = sizeof(displayMode);
             } while (EnumDisplaySettingsA(NULL, nModeNumber, &displayMode));
         }
@@ -683,7 +683,7 @@ int CAurInternalGL::InitEditor(HWND hApplicationWindow, HWND hRenderWindow,  // 
                     break;
                 }
                 memset(&displayMode, 0, sizeof(displayMode));
-                ++nModeNumber;
+                nModeNumber++;
                 displayMode.dmSize = sizeof(displayMode);
             } while (EnumDisplaySettingsA(NULL, nModeNumber, &displayMode));
         }

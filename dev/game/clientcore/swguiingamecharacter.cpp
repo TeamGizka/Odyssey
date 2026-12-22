@@ -99,19 +99,19 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
     m_lblMore.SetShown(0);
     CAurCamera* pCamera = m_viewCharacter.m_cScene.m_pCamera;
     CAurScene* pScene = m_viewCharacter.m_cScene.m_pScene;
-    if (g_bDo3DGUIs != FALSE)
+    if (g_bDo3DGUIs)
     {
         pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
         CAurObject* pLight =
             m_viewCharacter.m_cScene.AddModel("charrec_light", -1);
-        if (pLight != 0)
+        if (pLight != NULL)
         {
             pCamera->AttachToObject(pLight, "camerahook", Gob::ATTACH_TRANSLATE);
             pCamera->SetViewAngle(22.726f);
         }
     }
     m_pCreature = new CSWCCreature();
-    m_pShownCreature = 0;
+    m_pShownCreature = NULL;
     m_nShownAlignment = -1;
     m_lblForceMastery.SetShown(0);
     CSWGuiTextParams* pText = &m_lblALevelUp.m_cText.m_cParams;
@@ -153,19 +153,19 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
                              &CSWGuiInGameCharacter::RotateCharacterRight));
     m_btn3DChar.m_fRepeatDelay = 0.1f;
     m_btn3DChar.m_fRepeatRate = 0.1f;
-    if (g_bDo3DGUIs != FALSE)
+    if (g_bDo3DGUIs)
     {
         pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
         CAurObject* pLight =
             m_viewCharacter.m_cScene.AddModel("charrec_light", -1);
-        if (pLight != 0)
+        if (pLight != NULL)
         {
             pCamera->AttachToObject(pLight, "camerahook", Gob::ATTACH_TRANSLATE);
             pCamera->SetViewAngle(22.726f);
         }
     }
     m_pCreature = new CSWCCreature();
-    m_pShownCreature = 0;
+    m_pShownCreature = NULL;
     m_nShownAlignment = -1;
     m_lblForceMastery.SetShown(0);
     CSWGuiTextParams* pText = &m_btnLevelUp.m_cText.m_cParams;
@@ -219,7 +219,7 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
                         ->GetCharacterChangeInProgress() == 0)
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-                ShowLevelUpGUI(0);
+                ShowLevelUpGUI(FALSE);
             }
             break;
         case EVENT_AUTO_LEVELUP:
@@ -236,9 +236,9 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
 #ifdef _XBOX
-            pClient->ChangeCharacterToNextLivingPartyMember(0, 0);
+            pClient->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
 #else
-            pClient->ChangeCharacterToNextLivingPartyMember(0, 0, 1);
+            pClient->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, 1);
 #endif
             break;
         }
@@ -246,25 +246,25 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case GUIEVENT_ACCEPT:
         case GUIEVENT_CANCEL_ALTERNATE:
 #ifdef _XBOX
-            if (pClient->GetInGameGui()->HideSWInGameGui() != 0)
+            if (pClient->GetInGameGui()->HideSWInGameGui())
 #else
         case EVENT_EXIT:
             if (pClient->GetInGameGui()->HideSWInGameGui(
-                    0) != 0)
+                    FALSE))
 #endif
             {
 #ifdef _XBOX
                 g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, 1);
+                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             }
             break;
         case EVENT_ROTATE_LEFT:
-            RotateCharacter(1);
+            RotateCharacter(TRUE);
             break;
         case EVENT_ROTATE_RIGHT:
-            RotateCharacter(0);
+            RotateCharacter(FALSE);
             break;
         }
     }
@@ -299,7 +299,7 @@ void CSWGuiInGameCharacter::SetStats()
     m_lblDefenseStat.m_cText.m_cParams.SetText(
         pStats->GetArmorClass(1));
     m_lblDefenseStat.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
-    if (CSWClass::IsJedi(nClass) != 0)
+    if (CSWClass::IsJedi(nClass))
     {
         int nForcePoints = pStats->GetForcePoints();
         int nMaxForcePoints = pStats->GetMaxForcePoints();
@@ -352,12 +352,12 @@ void CSWGuiInGameCharacter::SetStats()
     int nDexBase = pServerStats->m_nDexterityBase;
     unsigned char nDexStat = pServerStats->GetDEXStat();
     m_lblDex.m_cText.m_cParams.SetText(nDexStat);
-    SetModText(m_lblDexMod, pServerStats->GetDEXMod(1));
+    SetModText(m_lblDexMod, pServerStats->GetDEXMod(TRUE));
     SetLabelBonusPenaltyColour(m_lblDex, nDexStat - nDexBase);
     if (nDexStat == nDexBase)
     {
         SetLabelBonusPenaltyColour(
-            m_lblDexMod, pServerStats->GetDEXMod(1) - pServerStats->GetDEXMod(0));
+            m_lblDexMod, pServerStats->GetDEXMod(TRUE) - pServerStats->GetDEXMod(FALSE));
     }
     else
     {
@@ -365,29 +365,29 @@ void CSWGuiInGameCharacter::SetStats()
     }
     int nCapped = 0;
     m_lblFortitudeStat.m_cText.m_cParams.SetText(
-        pServerStats->GetFortSavingThrow(0));
+        pServerStats->GetFortSavingThrow(FALSE));
     SetLabelBonusPenaltyColour(
         m_lblFortitudeStat, pCreature->GetServerCreature()->GetTotalEffectBonus(
-                                CSWSCreature::EFFECT_BONUS_SAVING_THROW, 0, nCapped, 0, 0,
+                                CSWSCreature::EFFECT_BONUS_SAVING_THROW, NULL, nCapped, FALSE, FALSE,
                                 CSWSCreature::SAVING_THROW_FORT, 0,
                                 CSWSCreature::EFFECT_BONUS_FILTER_ALL,
-                                CSWSCreature::EFFECT_BONUS_FILTER_ALL, 0));
+                                CSWSCreature::EFFECT_BONUS_FILTER_ALL, FALSE));
     m_lblReflexStat.m_cText.m_cParams.SetText(
-        pServerStats->GetReflexSavingThrow(0));
+        pServerStats->GetReflexSavingThrow(FALSE));
     SetLabelBonusPenaltyColour(
         m_lblReflexStat, pCreature->GetServerCreature()->GetTotalEffectBonus(
-                             CSWSCreature::EFFECT_BONUS_SAVING_THROW, 0, nCapped, 0, 0,
+                             CSWSCreature::EFFECT_BONUS_SAVING_THROW, NULL, nCapped, FALSE, FALSE,
                              CSWSCreature::SAVING_THROW_REFLEX, 0,
                              CSWSCreature::EFFECT_BONUS_FILTER_ALL,
-                             CSWSCreature::EFFECT_BONUS_FILTER_ALL, 0));
+                             CSWSCreature::EFFECT_BONUS_FILTER_ALL, FALSE));
     m_lblWillStat.m_cText.m_cParams.SetText(
-        pServerStats->GetWillSavingThrow(0));
+        pServerStats->GetWillSavingThrow(FALSE));
     SetLabelBonusPenaltyColour(
         m_lblWillStat, pCreature->GetServerCreature()->GetTotalEffectBonus(
-                           CSWSCreature::EFFECT_BONUS_SAVING_THROW, 0, nCapped, 0, 0,
+                           CSWSCreature::EFFECT_BONUS_SAVING_THROW, NULL, nCapped, FALSE, FALSE,
                            CSWSCreature::SAVING_THROW_WILL, 0,
                            CSWSCreature::EFFECT_BONUS_FILTER_ALL,
-                           CSWSCreature::EFFECT_BONUS_FILTER_ALL, 0));
+                           CSWSCreature::EFFECT_BONUS_FILTER_ALL, FALSE));
     m_lblExperienceStat.m_cText.m_cParams.SetText(
         pServerStats->GetExperience());
     m_lblNeededXP.m_cText.m_cParams.SetText(
@@ -412,10 +412,10 @@ void CSWGuiInGameCharacter::SetStats()
         CCAppearanceInfo aAppearance = *pCreature->GetAppearance();
         aAppearance.m_oidHeadItem = OBJECT_INVALID;
         m_pCreature->SetPortrait(pCreature->GetPortrait(0));
-        if (g_bDo3DGUIs != FALSE)
+        if (g_bDo3DGUIs)
         {
             m_pCreature->SetAppearance(&aAppearance,
-                CSWCCreature::APPEARANCE_PART_BODY | CSWCCreature::APPEARANCE_PART_HEAD, 1);
+                CSWCCreature::APPEARANCE_PART_BODY | CSWCCreature::APPEARANCE_PART_HEAD, TRUE);
 #ifdef _XBOX
             short nAlignment = pCreature->m_pStats->m_nGoodEvilAlignment;
 #else
@@ -426,7 +426,7 @@ void CSWGuiInGameCharacter::SetStats()
             m_pCreature->AttachToScene(pScene);
             m_pCreature->SetPosition(Vector());
             m_pCreature->SetOrientation(Vector(1.0f, 0.0f, 0.0f));
-            m_pCreature->Setup3DScene(m_viewCharacter, pCreature, 0, 1);
+            m_pCreature->Setup3DScene(m_viewCharacter, pCreature, NULL, TRUE);
         }
         m_pShownCreature = pCreature;
         m_nShownAlignment = pStats->m_nGoodEvilAlignment;
@@ -550,12 +550,12 @@ void CSWGuiInGameCharacter::StartAutoLevelup()
         {
             break;
         }
-        ++nNextLevel;
+        nNextLevel++;
     }
 #else
     while (nExperience >= g_pRules->m_anExperience[nNextLevel])
     {
-        ++nNextLevel;
+        nNextLevel++;
     }
 #endif
     g_pTlkTable->SetCustomToken(0, nLevel);
@@ -564,11 +564,11 @@ void CSWGuiInGameCharacter::StartAutoLevelup()
     g_pTlkTable->ParseStr(sMessage);
     CSWGuiMessageBox* pMessageBox =
         g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-    pMessageBox->SetAllowCancel(1);
+    pMessageBox->SetAllowCancel(TRUE);
     pMessageBox->SetMessage(sMessage);
     pMessageBox->SetCallback(
         this, static_cast<CSWGuiHandler>(&CSWGuiInGameCharacter::DoAutoLevelup),
-        0);
+        NULL);
     m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
 }
 // PC 0x0071B190 GOG 0x0071AE90 Xbox 0x000F5900
@@ -577,8 +577,8 @@ void CSWGuiBlackenedLabel::Draw(float fElapsed)
     CSWGuiExtent cExtent = m_cText.m_cExtent;
     Vector vColor = m_cText.m_cParams.m_vColor;
     m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLACK);
-    --cExtent.m_nLeft;
-    ++cExtent.m_nTop;
+    cExtent.m_nLeft--;
+    cExtent.m_nTop++;
     m_cText.SetExtent(cExtent);
     m_cText.Draw(fElapsed);
     cExtent.m_nLeft += 2;
@@ -591,8 +591,8 @@ void CSWGuiBlackenedLabel::Draw(float fElapsed)
     m_cText.SetExtent(cExtent);
     m_cText.Draw(fElapsed);
     m_cText.m_cParams.SetColor(vColor);
-    ++cExtent.m_nTop;
-    ++cExtent.m_nLeft;
+    cExtent.m_nTop++;
+    cExtent.m_nLeft++;
     m_cText.SetExtent(cExtent);
     CSWGuiLabel::Draw(fElapsed);
 }
@@ -600,7 +600,7 @@ void CSWGuiBlackenedLabel::Draw(float fElapsed)
 // PC 0x0071B2C0 GOG 0x0071AD50 Xbox 0x000F5A30
 void CSWGuiInGameCharacter::OnPanelRemoved()
 {
-    m_pShownCreature = 0;
+    m_pShownCreature = NULL;
 #ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
 #endif
@@ -608,12 +608,12 @@ void CSWGuiInGameCharacter::OnPanelRemoved()
 // PC 0x0071B2D0 GOG 0x0071B3A0 Xbox 0x000F5A40
 void CSWGuiInGameCharacter::AttachModel()
 {
-    if (g_bDo3DGUIs != FALSE)
+    if (g_bDo3DGUIs)
     {
         m_pCreature->AttachToScene(m_viewCharacter.m_cScene.m_pScene);
         CAurBehaviorAttachTranslate* pNode =
             (CAurBehaviorAttachTranslate*)m_viewCharacter.m_cScene.m_pCamera->GetBehavior(CAurBehavior::TYPE_ATTACH_TRANSLATE);
-        if (pNode != 0)
+        if (pNode != NULL)
         {
             pNode->m_nWorldSpace = 1;
             pNode->m_vTranslation =
@@ -630,9 +630,9 @@ void CSWGuiInGameCharacter::DoAutoLevelup(CSWGuiControl* pControl)
         CSWCCreature* pPlayer =
             g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
         CSWSCreature* pServerCreature = pPlayer->GetServerCreature();
-        if (pServerCreature != 0)
+        if (pServerCreature != NULL)
         {
-            pServerCreature->m_pStats->AutoLevelup(0);
+            pServerCreature->m_pStats->AutoLevelup(FALSE);
         }
     }
 }

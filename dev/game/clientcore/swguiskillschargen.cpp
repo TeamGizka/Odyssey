@@ -137,12 +137,12 @@ void CSWGuiSkillsCharGen::OnPlusButton()
         {
             BOOL bDroidException = FALSE;
             if (m_nSelected == CSWRules::SKILL_STEALTH &&
-                m_pCreature->GetServerCreature() != 0 &&
+                m_pCreature->GetServerCreature() != NULL &&
                 m_pCreature->GetServerCreature()->GetTag().CompareNoCase("g0t0"))
             {
                 bDroidException = TRUE;
             }
-            if (m_bDroid && bDroidException == FALSE)
+            if (m_bDroid && !bDroidException)
                 nWarning = STRREF_DROID_SKILL_UNAVAILABLE;
         }
         break;
@@ -151,7 +151,7 @@ void CSWGuiSkillsCharGen::OnPlusButton()
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         pMessageBox->SetMessage(nWarning);
         m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
@@ -168,7 +168,7 @@ void CSWGuiSkillsCharGen::OnPlusButton()
     int nSkillPoints = GetCreature()->GetStats()->GetSkillPoints();
     nSkill = m_nSelected;
     if (nSkillPoints >= GetCreature()->GetStats()->GetSkillPointCostForSkillRank(
-                                       nSkill, 1))
+                                       nSkill, TRUE))
     {
         bEnoughPoints = TRUE;
     }
@@ -203,7 +203,7 @@ void CSWGuiSkillsCharGen::OnPlusButton()
             g_pTlkTable->SetCustomToken(0, nMaxRank);
             g_pTlkTable->ParseStr(sMessage);
         }
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         pMessageBox->SetMessage(sMessage);
         m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
@@ -243,7 +243,7 @@ void CSWGuiSkillsCharGen::OnAcceptButton()
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(1);
+        pMessageBox->SetAllowCancel(TRUE);
         pMessageBox->SetMessage(41815);
         pMessageBox->SetCallback(
             this, (CSWGuiHandler)&CSWGuiSkillsCharGen::ConfirmAccept, NULL);
@@ -358,7 +358,7 @@ void CSWGuiSkillsCharGen::OnEnterPointsButton(CSWGuiControl* pControl)
     }
     CSWCLevelUpStats* pStats = m_pCreature->m_pStats;
     int nCost = pStats->GetSkillPointCostForSkillRank(
-        (unsigned short)m_nSelected, 1);
+        (unsigned short)m_nSelected, TRUE);
     CExoString sCost(nCost);
     m_lblCostPoints.m_cText.m_cParams.SetText(sCost);
     SetDescription(m_sDescription[m_nSelected]);
@@ -658,7 +658,7 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
         m_btnPoints[i].m_nIndex = i;
         CSWGuiTextParams* pSkillText;
         CSWGuiTextParams* pPointsText;
-        if (m_pCreature->GetStats()->GetSkillPointCostForSkillRank(i, 1) !=
+        if (m_pCreature->GetStats()->GetSkillPointCostForSkillRank(i, TRUE) !=
             CSWCLevelUpStats::CLASS_SKILL_POINT_COST)
         {
             pSkillText = &m_lblSkill[i].m_cText.m_cParams;
@@ -794,7 +794,7 @@ BOOL CSWGuiSkillsCharGen::IsClassSkill(unsigned short nSkill)
     {
         nClass = m_pCreature->m_pStats->GetClass(i);
         if (g_pRules->m_lstClasses[(unsigned char)nClass]
-                .IsSkillClassSkill(nSkill) != 0)
+                .IsSkillClassSkill(nSkill))
         {
             return TRUE;
         }

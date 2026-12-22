@@ -31,7 +31,7 @@ BOOL CResNCS::OnResourceFreed()
 {
     m_bLoaded = FALSE;
     m_nNCSSize = 0;
-    m_pNCSData = 0;
+    m_pNCSData = NULL;
     return TRUE;
 }
 // PC 0x0077FE60 GOG 0x0062B5A0 Xbox 0x00161470
@@ -45,7 +45,7 @@ BOOL CResNCS::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }
@@ -66,7 +66,7 @@ BOOL CResMDX::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

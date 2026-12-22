@@ -41,7 +41,7 @@ struct CPazaakCard
         {
             return 0;
         }
-        if (IsFlippable() && m_bFlipped != FALSE)
+        if (IsFlippable() && m_bFlipped)
         {
             return -s_pnPazaakCardValues[m_nType];
         }
@@ -55,7 +55,7 @@ struct CPazaakCard
             {
                 m_nValue = 1;
             }
-            if (m_bFlipped != FALSE)
+            if (m_bFlipped)
             {
                 return -m_nValue;
             }

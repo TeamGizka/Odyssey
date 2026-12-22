@@ -52,7 +52,7 @@ void CWorldTimer::SetSnapshotTime()
 {
     unsigned __int64 nSnapshotTime = m_nSnapshotTime;
     m_nPreviousSnapshotTime = nSnapshotTime;
-    if (m_bFixedSnapshotRate == FALSE)
+    if (!m_bFixedSnapshotRate)
     {
         unsigned __int64 nTimer =
             g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
@@ -74,7 +74,7 @@ unsigned __int64 CWorldTimer::GetSnapshotTime()
 // PC 0x004DB410 GOG 0x004DB550 Xbox 0x0028DD00
 unsigned __int64 CWorldTimer::GetSnapshotTimeDifference()
 {
-    if (m_bPaused != 0)
+    if (m_bPaused)
     {
         return 0;
     }
@@ -188,7 +188,7 @@ void CWorldTimer::GetWorldTime(unsigned long* pnCalendarDay,
                                unsigned long* pnTimeOfDay)
 {
     unsigned __int64 nSnapshotTime = m_nSnapshotTime;
-    if (m_bPaused == 1)
+    if (m_bPaused == TRUE)
     {
         *pnCalendarDay = m_nPausedCalendarDay;
         *pnTimeOfDay = m_nPausedTimeOfDay;
@@ -275,25 +275,25 @@ int CWorldTimer::CompareWorldTimes(unsigned long nDay1, unsigned long nTime1,
 // PC 0x004DB780 GOG 0x004DB8C0 Xbox 0x0028E070
 void CWorldTimer::PauseWorldTimer()
 {
-    if (m_bPaused == 0)
+    if (!m_bPaused)
     {
         unsigned long nCalendarDay;
         unsigned long nTimeOfDay;
         GetWorldTime(&nCalendarDay, &nTimeOfDay);
         m_nPausedCalendarDay = nCalendarDay;
         m_nPausedTimeOfDay = nTimeOfDay;
-        m_bPaused = 1;
+        m_bPaused = TRUE;
     }
 }
 // PC 0x004DB7C0 GOG 0x004DB900 Xbox 0x0028E0B0
 void CWorldTimer::UnpauseWorldTimer()
 {
-    if (m_bPaused == 1)
+    if (m_bPaused == TRUE)
     {
         unsigned __int64 nMilliseconds = m_nSnapshotTime / MICROSECONDS_IN_MILLISECOND;
         m_nCalendarDayAdjustment =
             m_nPausedCalendarDay - nMilliseconds / m_nMillisecondsPerDay;
-        m_bPaused = 0;
+        m_bPaused = FALSE;
         m_nTimeOfDayAdjustment =
             m_nPausedTimeOfDay - nMilliseconds % m_nMillisecondsPerDay;
     }
@@ -444,7 +444,7 @@ unsigned long CWorldTimer::GetCalendarDayFromSeconds(float fSeconds)
     while (fTime >= fSecondsPerDay)
     {
         fTime -= fSecondsPerDay;
-        ++nCalendarDay;
+        nCalendarDay++;
     }
     return nCalendarDay;
 }
@@ -514,7 +514,7 @@ void CWorldTimer::AdvanceToTime(int nHour, int nMinute, int nSecond,
         }
     }
     SetWorldTime(ConvertToCalendarDay(nYear, nMonth, nDay),
-                 ConvertToTimeOfDay(nHour, nMinute, nSecond, nMillisecond), 0);
+                 ConvertToTimeOfDay(nHour, nMinute, nSecond, nMillisecond), FALSE);
 }
 // PC 0x004DBB70 GOG 0x004DBCB0 Xbox 0x0028E470
 void CWorldTimer::SetWorldTime(unsigned long nYear, unsigned long nMonth,
@@ -557,8 +557,8 @@ CWorldTimer::CWorldTimer()
     m_nLastTimer = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     m_nPreviousSnapshotTime = m_nSnapshotTime;
     SetWorldTime(DEFAULT_YEAR, DEFAULT_MONTH, DEFAULT_DAY, DEFAULT_HOUR,
-                 DEFAULT_MINUTE, DEFAULT_SECOND, DEFAULT_MILLISECOND, 0);
-    m_bPaused = 0;
+                 DEFAULT_MINUTE, DEFAULT_SECOND, DEFAULT_MILLISECOND, FALSE);
+    m_bPaused = FALSE;
 }
 // PC 0x004DBD00 GOG 0x004DBE40 Xbox 0x0028E600
 unsigned long CWorldTimer::GetTimeDifferenceFromWorldTime(unsigned long nDay,

@@ -28,7 +28,7 @@ int CResBWM::OnResourceServiced()
     {
         return nResult;
     }
-    if (m_bServiced != FALSE)
+    if (m_bServiced)
     {
         return 1;
     }
@@ -47,8 +47,8 @@ BOOL CResBWM::OnResourceFreed()
 {
     m_bServiced = FALSE;
     m_nBWMSize = 0;
-    m_pBWMData = 0;
-    m_pBWMHeader = 0;
+    m_pBWMData = NULL;
+    m_pBWMHeader = NULL;
     return TRUE;
 }
 // PC 0x00616130 GOG 0x00616110 Xbox 0x00265A30

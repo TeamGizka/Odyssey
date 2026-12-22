@@ -14,15 +14,15 @@ CSWCRoom::~CSWCRoom()
 // PC 0x0069FBC0 GOG 0x0069F9A0 Xbox 0x000B74D0
 CAurObject* CSWCRoom::SpawnRoom(CAurScene* pScene)
 {
-    if (m_bNoWalkMesh != FALSE)
+    if (m_bNoWalkMesh)
     {
-        return 0;
+        return NULL;
     }
 
     CExoString sRoomName(m_cResRef.GetResRefStr());
     m_pRoomGob = pScene->SpawnRoom((char*)sRoomName.CStr(), m_vPosition,
                                  m_qOrientation);
-    if (m_pRoomGob != 0)
+    if (m_pRoomGob != NULL)
     {
         m_pAuroraRoom = pScene->FindRoom((char*)sRoomName.CStr());
     }
@@ -31,7 +31,7 @@ CAurObject* CSWCRoom::SpawnRoom(CAurScene* pScene)
 // PC 0x0069FC80 GOG 0x0069FA60 Xbox 0x000B7550
 void CSWCRoom::PlayAnimation(unsigned short nAnimation)
 {
-    if (m_pRoomGob != 0)
+    if (m_pRoomGob != NULL)
     {
         CExoString sAnimation;
 

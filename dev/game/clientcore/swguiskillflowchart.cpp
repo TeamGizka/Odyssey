@@ -361,11 +361,11 @@ int CSWGuiSkillFlowChart::ClearChart()
     nResult = m_cFlows.num;
     for (i = 0; i < nResult; i++)
     {
-        if (m_cFlows[i] != 0)
+        if (m_cFlows[i] != NULL)
         {
             delete static_cast<CSWGuiSkillFlow*>(m_cFlows[i]);
         }
-        m_cFlows[i] = 0;
+        m_cFlows[i] = NULL;
         nResult = m_cFlows.num;
     }
     m_cFlows.num = 0;
@@ -396,12 +396,12 @@ void CSWGuiSkillFlowChart::SetSelectedSkill(unsigned long nSkill)
             if (m_nSelectedCol != nIndex || m_nSelectedRow != i)
             {
                 static_cast<CSWGuiSkillFlow*>(m_cFlows[m_nSelectedRow])
-                    ->SetSkillSelected(m_nSelectedCol, 0);
+                    ->SetSkillSelected(m_nSelectedCol, FALSE);
                 m_nSelectedCol = nIndex;
                 m_nSelectedRow = i;
             }
             static_cast<CSWGuiSkillFlow*>(m_cFlows[m_nSelectedRow])
-                ->SetSkillSelected(m_nSelectedCol, 1);
+                ->SetSkillSelected(m_nSelectedCol, TRUE);
             return;
         }
     }
@@ -475,7 +475,7 @@ void CSWGuiSkillFlowChart::CreatePowerChart(CSWSCreatureStats* pStats,
             }
         }
         if ((bAllPowers && bAvailable) ||
-            (!bAllPowers && pStats->HasSpell(0, aPowers[i], 0)))
+            (!bAllPowers && pStats->HasSpell(0, aPowers[i], FALSE)))
         {
             nNextPower = CSWGuiSkillFlow::SKILL_INVALID;
             nAltPower = CSWGuiSkillFlow::SKILL_INVALID;
@@ -483,7 +483,7 @@ void CSWGuiSkillFlowChart::CreatePowerChart(CSWSCreatureStats* pStats,
                             (nNextPower == CSWGuiSkillFlow::SKILL_INVALID ||
                              nAltPower == CSWGuiSkillFlow::SKILL_INVALID); j++)
             {
-                if (!bAllPowers && !pStats->HasSpell(0, aPowers[j], 0))
+                if (!bAllPowers && !pStats->HasSpell(0, aPowers[j], FALSE))
                 {
                     continue;
                 }
@@ -510,13 +510,13 @@ void CSWGuiSkillFlowChart::CreatePowerChart(CSWSCreatureStats* pStats,
                     }
                 }
             }
-            AddPowerSet(aPowers[i], nNextPower, nAltPower, 0);
+            AddPowerSet(aPowers[i], nNextPower, nAltPower, FALSE);
         }
         else
         {
             CSWSCreature* pCreature = pStats->m_pCreature;
             if (pCreature->m_bPlayerCreated && !bAllPowers && bAvailable &&
-                !pStats->HasSpell(0, aPowers[i], 0) &&
+                !pStats->HasSpell(0, aPowers[i], FALSE) &&
                 (aPowers[i] == FORCE_POWER_FORCE_CRUSH ||
                  aPowers[i] == FORCE_POWER_PRECOGNITION ||
                  aPowers[i] == CSWSpell::FORCE_POWER_BATTLE_PRECOGNITION ||
@@ -526,7 +526,7 @@ void CSWGuiSkillFlowChart::CreatePowerChart(CSWSCreatureStats* pStats,
                  aPowers[i] == FORCE_POWER_FORCE_SIGHT))
             {
                 AddPowerSet(aPowers[i], CSWGuiSkillFlow::SKILL_INVALID,
-                            CSWGuiSkillFlow::SKILL_INVALID, 1);
+                            CSWGuiSkillFlow::SKILL_INVALID, TRUE);
             }
         }
     }
@@ -882,7 +882,7 @@ int CSWGuiSkillFlowChart::SetTopLeft()
         if (m_nSelectedRow < m_cFlows.num)
         {
             static_cast<CSWGuiSkillFlow*>(m_cFlows[m_nSelectedRow])
-                ->SetSkillSelected(m_nSelectedCol, 0);
+                ->SetSkillSelected(m_nSelectedCol, FALSE);
         }
         m_nSelectedRow = 0;
         m_nSelectedCol = 0;
@@ -965,19 +965,19 @@ int CSWGuiSkillFlowChart::HandleInput(int nEvent)
         if (m_nSelectedRow == m_cFlows.num - 1)
             m_nSelectedRow = 0;
         else
-            ++m_nSelectedRow;
+            m_nSelectedRow++;
         while (m_cFlows[m_nSelectedRow]->m_aSkills[m_nSelectedCol].m_nSkill == CSWGuiSkillFlow::SKILL_INVALID)
-            --m_nSelectedCol;
+            m_nSelectedCol--;
         break;
 
     case GUIEVENT_UP:
     case GUIEVENT_UP_ALTERNATE:
         if (m_nSelectedRow > 0)
-            --m_nSelectedRow;
+            m_nSelectedRow--;
         else
             m_nSelectedRow = m_cFlows.num - 1;
         while (m_cFlows[m_nSelectedRow]->m_aSkills[m_nSelectedCol].m_nSkill == CSWGuiSkillFlow::SKILL_INVALID)
-            --m_nSelectedCol;
+            m_nSelectedCol--;
         break;
 
     case GUIEVENT_RIGHT:
@@ -986,7 +986,7 @@ int CSWGuiSkillFlowChart::HandleInput(int nEvent)
             m_cFlows[m_nSelectedRow]->m_aSkills[(unsigned char)(m_nSelectedCol + 1)].m_nSkill != CSWGuiSkillFlow::SKILL_INVALID)
         {
             g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
-            ++m_nSelectedCol;
+            m_nSelectedCol++;
         }
         break;
 
@@ -995,15 +995,15 @@ int CSWGuiSkillFlowChart::HandleInput(int nEvent)
         if (m_nSelectedCol > 0)
         {
             g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
-            --m_nSelectedCol;
+            m_nSelectedCol--;
         }
         break;
     }
 
     if (nOldRow != m_nSelectedRow || nOldCol != m_nSelectedCol)
     {
-        m_cFlows[nOldRow]->SetSkillSelected(nOldCol, 0);
-        m_cFlows[m_nSelectedRow]->SetSkillSelected(m_nSelectedCol, 1);
+        m_cFlows[nOldRow]->SetSkillSelected(nOldCol, FALSE);
+        m_cFlows[m_nSelectedRow]->SetSkillSelected(m_nSelectedCol, TRUE);
     }
     return m_cFlows[m_nSelectedRow]->m_aSkills[m_nSelectedCol].m_nSkill;
 }

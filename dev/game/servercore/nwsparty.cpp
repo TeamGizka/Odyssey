@@ -25,7 +25,7 @@ BOOL CSWSFaction::InviteMember(OBJECT_ID oidCreature,
         g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(oidCreature);
     if (pCreature != NULL)
     {
-        pCreature->SetInvitedToParty(1);
+        pCreature->SetInvitedToParty(TRUE);
         pCreature->m_oidInvitedBy = oidInvitedBy;
     }
     CSWSCreature* pInviter =
@@ -43,7 +43,7 @@ BOOL CSWSFaction::GetCreatureInParty(OBJECT_ID oidCreature)
     OBJECT_ID* pElement = m_lstMembers.element;
     int nNumMembers = m_lstMembers.num;
     int i;
-    for (i = 0; i < nNumMembers; ++i)
+    for (i = 0; i < nNumMembers; i++)
     {
         if (pElement[i] == oidCreature)
         {
@@ -75,7 +75,7 @@ void CSWSFaction::SendChatMessage(OBJECT_ID nVolume,
     CSWSMessage* pMessage = pExoApp->GetSWSMessage();
     int i;
 
-    for (i = 0; i < m_lstMembers.num; ++i)
+    for (i = 0; i < m_lstMembers.num; i++)
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         CSWSPlayer* pPlayer =
@@ -93,7 +93,7 @@ int CSWSFaction::SendFactionUpdateList()
     CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
     CSWSMessage* pMessage = pExoApp->GetSWSMessage();
     int nResult = m_lstMembers.num;
-    for (int i = 0; i < nResult; ++i)
+    for (int i = 0; i < nResult; i++)
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         CSWSPlayer* pPlayer =
@@ -115,7 +115,7 @@ void CSWSFaction::SendFactionUpdateAdd(OBJECT_ID oidCreature)
     CSWSMessage* pMessage = pExoApp->GetSWSMessage();
     int i;
 
-    for (i = 0; i < m_lstMembers.num; ++i)
+    for (i = 0; i < m_lstMembers.num; i++)
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         CSWSPlayer* pPlayer =
@@ -135,7 +135,7 @@ void CSWSFaction::SendFactionUpdateRemove(OBJECT_ID oidCreature)
     CSWSMessage* pMessage = pExoApp->GetSWSMessage();
     int i;
 
-    for (i = 0; i < m_lstMembers.num; ++i)
+    for (i = 0; i < m_lstMembers.num; i++)
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         CSWSPlayer* pPlayer =
@@ -159,13 +159,13 @@ OBJECT_ID CSWSFaction::GetWeakestMember(OBJECT_ID oidSource,
     int nLowestLevel = 999;
     OBJECT_ID oidWeakest = OBJECT_INVALID;
 
-    for (i = 0; i < m_lstMembers.num; ++i)
+    for (i = 0; i < m_lstMembers.num; i++)
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
         if (pCreature != NULL)
         {
-            nLevel = pCreature->m_pStats->GetLevel(0);
+            nLevel = pCreature->m_pStats->GetLevel(FALSE);
             if (nLevel < nLowestLevel)
             {
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
@@ -177,8 +177,8 @@ OBJECT_ID CSWSFaction::GetWeakestMember(OBJECT_ID oidSource,
                     if (pSource != NULL && pCreature->GetArea() != NULL &&
                         pCreature->GetArea()->ClearLineOfSight(
                             pCreature->m_vPosition, pSource->m_vPosition,
-                            &vHit, &oidHit, OBJECT_INVALID, OBJECT_INVALID, 0,
-                            0) == 1)
+                            &vHit, &oidHit, OBJECT_INVALID, OBJECT_INVALID, FALSE,
+                            FALSE) == TRUE)
                     {
                         nLowestLevel = nLevel;
                         oidWeakest = m_lstMembers[i];
@@ -206,13 +206,13 @@ OBJECT_ID CSWSFaction::GetStrongestMember(OBJECT_ID oidSource,
     int nHighestLevel = 0;
     OBJECT_ID oidStrongest = OBJECT_INVALID;
 
-    for (i = 0; i < m_lstMembers.num; ++i)
+    for (i = 0; i < m_lstMembers.num; i++)
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
         if (pCreature != NULL)
         {
-            nLevel = pCreature->m_pStats->GetLevel(0);
+            nLevel = pCreature->m_pStats->GetLevel(FALSE);
             if (nLevel > nHighestLevel)
             {
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
@@ -224,8 +224,8 @@ OBJECT_ID CSWSFaction::GetStrongestMember(OBJECT_ID oidSource,
                     if (pSource != NULL && pCreature->GetArea() != NULL &&
                         pCreature->GetArea()->ClearLineOfSight(
                             pCreature->m_vPosition, pSource->m_vPosition,
-                            &vHit, &oidHit, OBJECT_INVALID, OBJECT_INVALID, 0,
-                            0) == 1)
+                            &vHit, &oidHit, OBJECT_INVALID, OBJECT_INVALID, FALSE,
+                            FALSE) == TRUE)
                     {
                         nHighestLevel = nLevel;
                         oidStrongest = m_lstMembers[i];
@@ -253,15 +253,15 @@ OBJECT_ID CSWSFaction::GetMostDamagedMember(OBJECT_ID oidSource,
     int nMostDamage = -1;
     OBJECT_ID oidMostDamaged = OBJECT_INVALID;
 
-    for (i = 0; i < m_lstMembers.num; ++i)
+    for (i = 0; i < m_lstMembers.num; i++)
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
         if (pCreature != NULL && !pCreature->GetDead() &&
             !pCreature->GetDeadTemp())
         {
-            nDamage = pCreature->GetMaxHitPoints(1);
-            nDamage -= pCreature->GetCurrentHitPoints(0);
+            nDamage = pCreature->GetMaxHitPoints(TRUE);
+            nDamage -= pCreature->GetCurrentHitPoints(FALSE);
             if (nDamage > nMostDamage)
             {
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
@@ -273,8 +273,8 @@ OBJECT_ID CSWSFaction::GetMostDamagedMember(OBJECT_ID oidSource,
                     if (pSource != NULL && pCreature->GetArea() != NULL &&
                         pCreature->GetArea()->ClearLineOfSight(
                             pCreature->m_vPosition, pSource->m_vPosition,
-                            &vHit, &oidHit, OBJECT_INVALID, OBJECT_INVALID, 0,
-                            0) == 1)
+                            &vHit, &oidHit, OBJECT_INVALID, OBJECT_INVALID, FALSE,
+                            FALSE) == TRUE)
                     {
                         oidMostDamaged = m_lstMembers[i];
                         nMostDamage = nDamage;
@@ -302,14 +302,14 @@ OBJECT_ID CSWSFaction::GetLeastDamagedMember(OBJECT_ID oidSource,
     int nLeastDamage = 999;
     OBJECT_ID oidLeastDamaged = OBJECT_INVALID;
 
-    for (i = 0; i < m_lstMembers.num; ++i)
+    for (i = 0; i < m_lstMembers.num; i++)
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
         if (!pCreature->GetDead() && !pCreature->GetDeadTemp())
         {
-            nDamage = pCreature->GetMaxHitPoints(1);
-            nDamage -= pCreature->GetCurrentHitPoints(0);
+            nDamage = pCreature->GetMaxHitPoints(TRUE);
+            nDamage -= pCreature->GetCurrentHitPoints(FALSE);
             if (nDamage < nLeastDamage)
             {
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
@@ -321,8 +321,8 @@ OBJECT_ID CSWSFaction::GetLeastDamagedMember(OBJECT_ID oidSource,
                     if (pSource != NULL && pCreature->GetArea() != NULL &&
                         pCreature->GetArea()->ClearLineOfSight(
                             pCreature->m_vPosition, pSource->m_vPosition,
-                            &vHit, &oidHit, OBJECT_INVALID, OBJECT_INVALID, 0,
-                            0) == 1)
+                            &vHit, &oidHit, OBJECT_INVALID, OBJECT_INVALID, FALSE,
+                            FALSE) == TRUE)
                     {
                         oidLeastDamaged = m_lstMembers[i];
                         nLeastDamage = nDamage;
@@ -341,7 +341,7 @@ OBJECT_ID CSWSFaction::GetLeastDamagedMember(OBJECT_ID oidSource,
 // PC 0x006026F0 GOG 0x006026D0 Xbox 0x00264220
 int CSWSFaction::GetGold()
 {
-    for (int i = 0; i < m_lstMembers.num; ++i)
+    for (int i = 0; i < m_lstMembers.num; i++)
     {
         g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
             m_lstMembers[i]);
@@ -360,10 +360,10 @@ int CSWSFaction::GetAverageReputation(OBJECT_ID oidCreature)
 
     if (pCreature != NULL)
     {
-        for (i = 0; i < m_lstMembers.num; ++i)
+        for (i = 0; i < m_lstMembers.num; i++)
         {
             nTotalReputation +=
-                pCreature->GetReputation(m_lstMembers[i], 0);
+                pCreature->GetReputation(m_lstMembers[i], FALSE);
         }
     }
     EXOXBOXASSERT(m_lstMembers.num > 0);
@@ -383,7 +383,7 @@ int CSWSFaction::GetAverageGoodEvilAlignment()
 {
     int nTotalAlignment = 0;
     int i;
-    for (i = 0; i < m_lstMembers.num; ++i)
+    for (i = 0; i < m_lstMembers.num; i++)
     {
         CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
         CSWSCreature* pCreature =
@@ -418,7 +418,7 @@ int CSWSFaction::GetAverageLevel()
 {
     int nTotalLevel = 0;
     int i;
-    for (i = 0; i < m_lstMembers.num; ++i)
+    for (i = 0; i < m_lstMembers.num; i++)
     {
         CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
         CSWSCreature* pCreature =
@@ -426,7 +426,7 @@ int CSWSFaction::GetAverageLevel()
         if (pCreature != NULL)
         {
             CSWSCreatureStats* pStats = pCreature->m_pStats;
-            nTotalLevel += pStats->GetLevel(0);
+            nTotalLevel += pStats->GetLevel(FALSE);
         }
     }
     if (m_lstMembers.num > 0)
@@ -440,7 +440,7 @@ int CSWSFaction::GetAverageXP()
 {
     int nTotalXP = 0;
     int i;
-    for (i = 0; i < m_lstMembers.num; ++i)
+    for (i = 0; i < m_lstMembers.num; i++)
     {
         CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
         CSWSCreature* pCreature =
@@ -474,28 +474,28 @@ int CSWSFaction::GetMostFrequentClass()
     nBestClass = 0;
     nBestCount = 0;
     nCount = 0;
-    for (i = 0; i < m_lstMembers.num; ++i)
+    for (i = 0; i < m_lstMembers.num; i++)
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
         if (pCreature != NULL)
         {
-            for (j = 0; j < pCreature->m_pStats->m_nNumMultiClasses; ++j)
+            for (j = 0; j < pCreature->m_pStats->m_nNumMultiClasses; j++)
             {
                 nClass = (unsigned char)pCreature->m_pStats->GetClass(j);
-                for (k = 0; k < m_lstMembers.num; ++k)
+                for (k = 0; k < m_lstMembers.num; k++)
                 {
                     pExoApp = g_pAppManager->m_pServerExoApp;
                     pOther = pExoApp->GetCreatureByGameObjectID(
                         m_lstMembers[k]);
                     if (pOther != NULL)
                     {
-                        for (m = 0; m < pOther->m_pStats->m_nNumMultiClasses; ++m)
+                        for (m = 0; m < pOther->m_pStats->m_nNumMultiClasses; m++)
                         {
                             if ((unsigned char)pOther->m_pStats->GetClass(m) ==
                                 nClass)
                             {
-                                ++nCount;
+                                nCount++;
                             }
                         }
                     }
@@ -522,14 +522,14 @@ OBJECT_ID CSWSFaction::GetWorstAC(OBJECT_ID oidSource,
     short nWorstAC = 999;
     OBJECT_ID oidWeakest = OBJECT_INVALID;
 
-    for (i = 0; i < m_lstMembers.num; ++i)
+    for (i = 0; i < m_lstMembers.num; i++)
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
         if (pCreature != NULL)
         {
             CSWSCreatureStats* pStats = pCreature->m_pStats;
-            nAC = pStats->GetArmorClassVersus(NULL, 0);
+            nAC = pStats->GetArmorClassVersus(NULL, FALSE);
             if (nAC < nWorstAC)
             {
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
@@ -541,8 +541,8 @@ OBJECT_ID CSWSFaction::GetWorstAC(OBJECT_ID oidSource,
                     if (pSource != NULL && pCreature->GetArea() != NULL &&
                         pCreature->GetArea()->ClearLineOfSight(
                             pCreature->m_vPosition, pSource->m_vPosition,
-                            &vHit, &oidHit, OBJECT_INVALID, OBJECT_INVALID, 0,
-                            0) == 1)
+                            &vHit, &oidHit, OBJECT_INVALID, OBJECT_INVALID, FALSE,
+                            FALSE) == TRUE)
                     {
                         nWorstAC = nAC;
                         oidWeakest = m_lstMembers[i];
@@ -570,14 +570,14 @@ OBJECT_ID CSWSFaction::GetBestAC(OBJECT_ID oidSource,
     short nBestAC = 0;
     OBJECT_ID oidBest = OBJECT_INVALID;
 
-    for (i = 0; i < m_lstMembers.num; ++i)
+    for (i = 0; i < m_lstMembers.num; i++)
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
         if (pCreature != NULL)
         {
             CSWSCreatureStats* pStats = pCreature->m_pStats;
-            nAC = pStats->GetArmorClassVersus(NULL, 0);
+            nAC = pStats->GetArmorClassVersus(NULL, FALSE);
             if (nAC > nBestAC)
             {
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
@@ -589,8 +589,8 @@ OBJECT_ID CSWSFaction::GetBestAC(OBJECT_ID oidSource,
                     if (pSource != NULL && pCreature->GetArea() != NULL &&
                         pCreature->GetArea()->ClearLineOfSight(
                             pCreature->m_vPosition, pSource->m_vPosition,
-                            &vHit, &oidHit, OBJECT_INVALID, OBJECT_INVALID, 0,
-                            0) == 1)
+                            &vHit, &oidHit, OBJECT_INVALID, OBJECT_INVALID, FALSE,
+                            FALSE) == TRUE)
                     {
                         nBestAC = nAC;
                         oidBest = m_lstMembers[i];
@@ -657,7 +657,7 @@ CSWSFaction::CSWSFaction()
         m_nFactionId = pFactionManager->m_pFactionList->num - 1;
         if (m_nFactionId > 0)
         {
-            ++pFactionManager->m_nNPCFactionCount;
+            pFactionManager->m_nNPCFactionCount++;
         }
     }
     Initialise();
@@ -701,7 +701,7 @@ void CSWSFaction::RemoveMember(OBJECT_ID oidCreature)
         {
             int nFactionIndex = m_nFactionId;
             if (!pFactionManager->GetIsNPCFaction(nFactionIndex) &&
-                pCreature->m_pStats->m_bIsPC == 1)
+                pCreature->m_pStats->m_bIsPC == TRUE)
             {
                 pFactionManager->DeleteFaction(m_nFactionId);
             }
@@ -738,7 +738,7 @@ OBJECT_ID CSWSFaction::GetLeader()
         if (pFactionManager->GetIsNPCFaction(nFactionIndex))
         {
             float fBestChallengeRating = 0.0f;
-            for (i = 0; i < m_lstMembers.num; ++i)
+            for (i = 0; i < m_lstMembers.num; i++)
             {
                 pExoApp = g_pAppManager->m_pServerExoApp;
                 pCreature = pExoApp->GetCreatureByGameObjectID(
@@ -755,7 +755,7 @@ OBJECT_ID CSWSFaction::GetLeader()
         }
         else
         {
-            for (i = 0; i < m_lstMembers.num; ++i)
+            for (i = 0; i < m_lstMembers.num; i++)
             {
                 pExoApp = g_pAppManager->m_pServerExoApp;
                 pCreature = pExoApp->GetCreatureByGameObjectID(
@@ -779,13 +779,13 @@ BOOL CSWSFaction::GetSingletonParty()
 
     i = 0;
     nCount = 0;
-    for (; i < m_lstMembers.num; ++i)
+    for (; i < m_lstMembers.num; i++)
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
         if (pCreature != NULL && pCreature->m_nAreaWaitState != 0)
         {
-            ++nCount;
+            nCount++;
         }
         if (nCount > 1)
         {
@@ -805,7 +805,7 @@ OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL nFaction)  // PC 0x006
     {
         return OBJECT_INVALID;
     }
-    for (i = nMember; i < m_lstMembers.num; ++i)
+    for (i = nMember; i < m_lstMembers.num; i++)
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
@@ -836,7 +836,7 @@ void CSWSFaction::AddMember(OBJECT_ID oidCreature, BOOL bSilent)  // PC 0x006031
         pOldFaction = pCreature->GetFaction();
         nNumMembers = m_lstMembers.num;
         pElement = m_lstMembers.element;
-        for (i = 0; i < nNumMembers; ++i)
+        for (i = 0; i < nNumMembers; i++)
         {
             if (pElement[i] == oidCreature)
             {
@@ -847,7 +847,7 @@ void CSWSFaction::AddMember(OBJECT_ID oidCreature, BOOL bSilent)  // PC 0x006031
         {
             pOldFaction->RemoveMember(oidCreature);
         }
-        if (bSilent == FALSE)
+        if (!bSilent)
         {
             SendFactionUpdateAdd(oidCreature);
         }
@@ -871,7 +871,7 @@ void CSWSFaction::AttemptJoin(OBJECT_ID oidCreature)
 {
     if (GetIsInvited(oidCreature))
     {
-        AddMember(oidCreature, 0);
+        AddMember(oidCreature, FALSE);
     }
 }
 
@@ -909,7 +909,7 @@ OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL nFaction)  // Xbox 0x0
 
     if (m_lstMembers.num >= 1 && nMember < m_lstMembers.num)
     {
-        for (i = nMember; i < m_lstMembers.num; ++i)
+        for (i = nMember; i < m_lstMembers.num; i++)
         {
             pExoApp = g_pAppManager->m_pServerExoApp;
             pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);

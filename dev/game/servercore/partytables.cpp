@@ -88,7 +88,7 @@ int CSWPartyTable::SpawnNPC(int nNPC, BOOL bUsePosition, const Vector& vPosition
         delete m_pPartyJournal;
     }
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-    OBJECT_ID oidNPC = GetNPCObject(nNPC, 1, bResurrect);
+    OBJECT_ID oidNPC = GetNPCObject(nNPC, TRUE, bResurrect);
     CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(oidNPC);
     if (pCreature != NULL)
     {
@@ -97,19 +97,19 @@ int CSWPartyTable::SpawnNPC(int nNPC, BOOL bUsePosition, const Vector& vPosition
             pPlayerServerExoApp->GetPlayerCreatureId());
         if (pPlayer != NULL && pPlayer->GetFaction() != NULL)
         {
-            pPlayer->GetFaction()->AddMember(pCreature->GetId(), 0);
+            pPlayer->GetFaction()->AddMember(pCreature->GetId(), FALSE);
         }
 
         int nOldValue = pCreature->m_bCommandable;
-        pCreature->m_bCommandable = 1;
-        pCreature->ClearAllActions(1);
+        pCreature->m_bCommandable = TRUE;
+        pCreature->ClearAllActions(TRUE);
         pCreature->m_bCommandable = nOldValue;
 
         CSWSArea* pArea = pServerExoApp->GetModule()->GetArea();
         Vector vSpawn;
         Vector vSafe;
         Vector vFacing;
-        if (bUsePosition != FALSE)
+        if (bUsePosition)
         {
             vSpawn = vPosition;
             vFacing = vOrientation;
@@ -122,9 +122,9 @@ int CSWPartyTable::SpawnNPC(int nNPC, BOOL bUsePosition, const Vector& vPosition
         if (pArea->GetRoom(vSpawn, NULL) != NULL)
         {
             pArea->ComputeSafeLocation(
-                vSpawn, 20.0f, pCreature->GetPathfindInformation(), 1, &vSafe);
+                vSpawn, 20.0f, pCreature->GetPathfindInformation(), TRUE, &vSafe);
         }
-        pCreature->AddToArea(pArea, vSafe.m_fX, vSafe.m_fY, vSafe.m_fZ, 1, 0);
+        pCreature->AddToArea(pArea, vSafe.m_fX, vSafe.m_fY, vSafe.m_fZ, TRUE, FALSE);
         pCreature->SetOrientation(vFacing);
 
         float fPercent = 1.0f;
@@ -137,7 +137,7 @@ int CSWPartyTable::SpawnNPC(int nNPC, BOOL bUsePosition, const Vector& vPosition
             C2DA* pNPCTable = p2DArrays->m_pNPC;
             bFound = pNPCTable->GetINTEntry(nNPC, sColumn, &nPercentXP);
         }
-        if (bFound != FALSE && nPercentXP != 0)
+        if (bFound && nPercentXP != 0)
         {
             fPercent = nPercentXP * 0.01f;
         }
@@ -151,9 +151,9 @@ int CSWPartyTable::SpawnNPC(int nNPC, BOOL bUsePosition, const Vector& vPosition
             CClientOptions* pClientOptions =
                 g_pAppManager->GetClientExoApp()->GetClientOptions();
             if (pClientOptions->m_bAutoLevelUpNPCs != 0 &&
-                pCreature->m_pStats->CanLevelUp() != 0)
+                pCreature->m_pStats->CanLevelUp())
             {
-                pCreature->m_pStats->AutoLevelup(1);
+                pCreature->m_pStats->AutoLevelup(TRUE);
             }
         }
         pCreature->HandleAlignmentInfluence();
@@ -165,20 +165,20 @@ int CSWPartyTable::SpawnPUP(int nPUP, BOOL bUsePosition, const Vector& vPosition
                             const Vector& vOrientation, BOOL bResurrect)
 {
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-    OBJECT_ID oidPUP = GetPUPObject(nPUP, 1, bResurrect);
+    OBJECT_ID oidPUP = GetPUPObject(nPUP, TRUE, bResurrect);
     CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(oidPUP);
     if (pCreature != NULL)
     {
         int nOldValue = pCreature->m_bCommandable;
-        pCreature->m_bCommandable = 1;
-        pCreature->ClearAllActions(1);
+        pCreature->m_bCommandable = TRUE;
+        pCreature->ClearAllActions(TRUE);
         pCreature->m_bCommandable = nOldValue;
 
         CSWSArea* pArea = pServerExoApp->GetModule()->GetArea();
         Vector vSpawn;
         Vector vSafe;
         Vector vFacing;
-        if (bUsePosition != FALSE)
+        if (bUsePosition)
         {
             vSpawn = vPosition;
             vFacing = vOrientation;
@@ -191,9 +191,9 @@ int CSWPartyTable::SpawnPUP(int nPUP, BOOL bUsePosition, const Vector& vPosition
         if (pArea->GetRoom(vSpawn, NULL) != NULL)
         {
             pArea->ComputeSafeLocation(
-                vSpawn, 20.0f, pCreature->GetPathfindInformation(), 1, &vSafe);
+                vSpawn, 20.0f, pCreature->GetPathfindInformation(), TRUE, &vSafe);
         }
-        pCreature->AddToArea(pArea, vSafe.m_fX, vSafe.m_fY, vSafe.m_fZ, 1, 0);
+        pCreature->AddToArea(pArea, vSafe.m_fX, vSafe.m_fY, vSafe.m_fZ, TRUE, FALSE);
         pCreature->SetOrientation(vFacing);
     }
     return oidPUP;
@@ -211,10 +211,10 @@ void CSWPartyTable::DistributeExperience(int nExperience, BOOL bFeedback)
             CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(
                 m_aoidNPC[m_anMembers[nMember]]);
             if (pCreature != NULL &&
-                pCreature->m_pStats->HasFeat(CSWFeat::FEAT_MENTOR) != 0)
+                pCreature->m_pStats->HasFeat(CSWFeat::FEAT_MENTOR))
             {
                 CSWSCreatureStats* pStats = pCreature->m_pStats;
-                int nLevel = pStats->GetLevel(0);
+                int nLevel = pStats->GetLevel(FALSE);
                 if (nLevel > 0)
                 {
                     float fBonus;
@@ -252,10 +252,10 @@ void CSWPartyTable::DistributeExperience(int nExperience, BOOL bFeedback)
                 if (pOptions->m_bAutoLevelUpNPCs != 0)
                 {
                     CSWSCreatureStats* pStats = pCreature->m_pStats;
-                    if (pStats->CanLevelUp() != 0)
+                    if (pStats->CanLevelUp())
                     {
                         pStats = pCreature->m_pStats;
-                        pStats->AutoLevelup(1);
+                        pStats->AutoLevelup(TRUE);
                     }
                 }
             }
@@ -272,7 +272,7 @@ void CSWPartyTable::DistributeExperience(int nExperience, BOOL bFeedback)
         if (pPlayerCreature != NULL)
         {
             pPlayerCreature->ReceiveExperience(nExperience);
-            if (bFeedback != FALSE)
+            if (bFeedback)
             {
                 CSWCCMessageData* pData = new CSWCCMessageData;
                 pData->SetInteger(CSWSMessage::FEEDBACK_INTEGER_EXPERIENCE,
@@ -286,7 +286,7 @@ void CSWPartyTable::DistributeExperience(int nExperience, BOOL bFeedback)
 // PC 0x0057CE60 GOG 0x0057CEE0 Xbox 0x00179E80
 void CSWPartyTable::SetSoloMode(BOOL bSoloMode, BOOL bUnstealth)
 {
-    if (bSoloMode == FALSE && bUnstealth != FALSE)
+    if (!bSoloMode && bUnstealth)
     {
         UnstealthParty(0);
     }
@@ -304,7 +304,7 @@ CSWSCreature* CSWPartyTable::GetPUPOwner(int nPUP)
     {
         if (m_anMembers[i] != -1)
         {
-            OBJECT_ID oidNPC = GetNPCObject(m_anMembers[i], 0, 1);
+            OBJECT_ID oidNPC = GetNPCObject(m_anMembers[i], FALSE, TRUE);
             CSWSCreature* pCreature =
                 g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidNPC);
             if (pCreature != NULL && pCreature->m_nAssignedPup == nPUP)
@@ -342,19 +342,19 @@ BOOL CSWPartyTable::RemoveMember(int nNPC)
     if (m_nNumMembers > 0 && nNPC >= 0 && nNPC < 12 &&
         m_abNPCAvailable[nNPC] != 0)
     {
-        OBJECT_ID oidNPC = GetNPCObject(nNPC, 0, 1);
+        OBJECT_ID oidNPC = GetNPCObject(nNPC, FALSE, TRUE);
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
         CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(oidNPC);
         if (pCreature != NULL)
         {
-            pCreature->ClearAllEffects(0);
+            pCreature->ClearAllEffects(FALSE);
             int nPUP = pCreature->m_nAssignedPup;
-            if (nPUP != -1 && GetIsPuppet(nPUP) != 0)
+            if (nPUP != -1 && GetIsPuppet(nPUP))
             {
                 RemovePuppet(nPUP);
-                KillPUPObject(nPUP, 1);
+                KillPUPObject(nPUP, TRUE);
             }
-            SaveMember(nNPC, 0);
+            SaveMember(nNPC, FALSE);
         }
 
         for (int i = 0; i < m_nNumMembers; i++)
@@ -365,7 +365,7 @@ BOOL CSWPartyTable::RemoveMember(int nNPC)
                 {
                     m_anMembers[j - 1] = m_anMembers[j];
                 }
-                if (--m_nNumMembers == 0 && m_bSoloMode != FALSE)
+                if (--m_nNumMembers == 0 && m_bSoloMode)
                 {
                     m_bSoloMode = FALSE;
                 }
@@ -385,18 +385,18 @@ BOOL CSWPartyTable::RemoveMember(int nNPC)  // PC 0x0057EB80 GOG 0x0057EC00
     }
 
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-    OBJECT_ID oidNPC = GetNPCObject(nNPC, 0, 1);
+    OBJECT_ID oidNPC = GetNPCObject(nNPC, FALSE, TRUE);
     CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(oidNPC);
     if (pCreature != NULL)
     {
-        pCreature->ClearAllEffects(0);
+        pCreature->ClearAllEffects(FALSE);
         int nPUP = pCreature->m_nAssignedPup;
-        if (nPUP != -1 && GetIsPuppet(nPUP) != 0)
+        if (nPUP != -1 && GetIsPuppet(nPUP))
         {
             RemovePuppet(nPUP);
-            KillPUPObject(nPUP, 1);
+            KillPUPObject(nPUP, TRUE);
         }
-        SaveMember(nNPC, 0);
+        SaveMember(nNPC, FALSE);
     }
 
     for (int i = 0; i < m_nNumMembers; i++)
@@ -407,7 +407,7 @@ BOOL CSWPartyTable::RemoveMember(int nNPC)  // PC 0x0057EB80 GOG 0x0057EC00
             {
                 m_anMembers[j - 1] = m_anMembers[j];
             }
-            if (--m_nNumMembers == 0 && m_bSoloMode != FALSE)
+            if (--m_nNumMembers == 0 && m_bSoloMode)
             {
                 m_bSoloMode = FALSE;
             }
@@ -427,17 +427,17 @@ BOOL CSWPartyTable::RemovePuppet(int nPUP)
     }
 
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-    OBJECT_ID oidPUP = GetPUPObject(nPUP, 0, 1);
+    OBJECT_ID oidPUP = GetPUPObject(nPUP, FALSE, TRUE);
     CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(oidPUP);
     if (pCreature != NULL)
     {
-        pCreature->ClearAllEffects(0);
-        pCreature->SetIsPuppet(0);
+        pCreature->ClearAllEffects(FALSE);
+        pCreature->SetIsPuppet(FALSE);
         if (pCreature->GetClientCreature() != NULL)
         {
-            pCreature->SetIsPuppet(0);
+            pCreature->SetIsPuppet(FALSE);
         }
-        SavePuppet(nPUP, 0);
+        SavePuppet(nPUP, FALSE);
     }
 
     for (int i = 0; i < m_nNumPuppets; i++)
@@ -490,11 +490,11 @@ BOOL CSWPartyTable::AddMember(int nNPC, OBJECT_ID oidMember)  // PC 0x0057D020 G
                 oidMember);
         if (pClientCreature != NULL)
         {
-            pClientCreature->SetInParty(1);
+            pClientCreature->SetInParty(TRUE);
         }
         if (pCreature != NULL)
         {
-            pCreature->SetInParty(1, 1);
+            pCreature->SetInParty(TRUE, TRUE);
             TransferInventory(pCreature);
             pCreature->ForceEquipClothing();
         }
@@ -513,8 +513,8 @@ BOOL CSWPartyTable::AddMember(int nNPC, OBJECT_ID oidMember)  // PC 0x0057D020 G
         int nPUP = pCreature->m_nAssignedPup;
         if (nPUP != -1)
         {
-            AddPuppet(nPUP, SpawnPUP(nPUP, 1, pCreature->m_vPosition,
-                                     pCreature->m_vOrientation, 1));
+            AddPuppet(nPUP, SpawnPUP(nPUP, TRUE, pCreature->m_vPosition,
+                                     pCreature->m_vOrientation, TRUE));
         }
         return TRUE;
     }
@@ -523,7 +523,7 @@ BOOL CSWPartyTable::AddMember(int nNPC, OBJECT_ID oidMember)  // PC 0x0057D020 G
 // PC 0x0057D180 GOG 0x0057D200 Xbox 0x0017A1D0
 void CSWPartyTable::CreateParty()
 {
-    if (m_bInventoryDirty == 0)
+    if (!m_bInventoryDirty)
     {
         AddGameInProgress();
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
@@ -544,7 +544,7 @@ void CSWPartyTable::CreateParty()
         {
             Vector vOrientation;
             Vector vPosition;
-            OBJECT_ID oidNPC = SpawnNPC(m_anMembers[i], 0, vPosition,
+            OBJECT_ID oidNPC = SpawnNPC(m_anMembers[i], FALSE, vPosition,
                                         vOrientation, !bLoadFromSaveGame);
             CSWCCreature* pClientCreature =
                 pClientExoApp->GetCreatureByGameObjectID(
@@ -553,18 +553,18 @@ void CSWPartyTable::CreateParty()
                 pServerExoApp->GetCreatureByGameObjectID(oidNPC);
             if (pClientCreature != NULL)
             {
-                pClientCreature->SetInParty(1);
+                pClientCreature->SetInParty(TRUE);
             }
             if (pCreature != NULL)
             {
-                pCreature->SetInParty(1, 1);
+                pCreature->SetInParty(TRUE, TRUE);
             }
         }
         for (i = 0; i < m_nNumPuppets; i++)
         {
             Vector vOrientation;
             Vector vPosition;
-            OBJECT_ID oidPuppet = SpawnPUP(m_anPuppets[i], 0, vPosition,
+            OBJECT_ID oidPuppet = SpawnPUP(m_anPuppets[i], FALSE, vPosition,
                                            vOrientation, !bLoadFromSaveGame);
             CSWCCreature* pClientCreature =
                 pClientExoApp->GetCreatureByGameObjectID(
@@ -577,22 +577,22 @@ void CSWPartyTable::CreateParty()
             }
             if (pCreature != NULL)
             {
-                pCreature->SetIsPuppet(1);
+                pCreature->SetIsPuppet(TRUE);
             }
         }
 
         CResGFF* pGFF = new CResGFF(0, "INV ", "INVENTORY");
-        if (pGFF->GetData() != 0)
+        if (pGFF->GetData() != NULL)
         {
             if (m_pPartyItems == NULL)
             {
                 m_pPartyItems = new CItemRepository(
-                    pServerExoApp->GetPlayerCreatureId(), 1);
+                    pServerExoApp->GetPlayerCreatureId(), TRUE);
             }
             else
             {
                 m_pPartyItems->ClearItems();
-                m_bInventoryDirty = 0;
+                m_bInventoryDirty = FALSE;
             }
 
             pGFF->GetTopLevelStruct(&stTop);
@@ -604,15 +604,15 @@ void CSWPartyTable::CreateParty()
                 pItem = new CSWSItem(OBJECT_INVALID);
                 if (pItem != NULL)
                 {
-                    if (pItem->LoadItem(pGFF, &stItem) == 0)
+                    if (!pItem->LoadItem(pGFF, &stItem))
                     {
                         delete pItem;
                     }
-                    else if (m_pPartyItems->AddItem(&pItem, 1, 0, 0) != 0 &&
+                    else if (m_pPartyItems->AddItem(&pItem, TRUE, FALSE, FALSE) &&
                              pItem != NULL)
                     {
                         pItem->SetPossessor(
-                            pServerExoApp->GetPlayerCreatureId(), 0, 0,
+                            pServerExoApp->GetPlayerCreatureId(), FALSE, FALSE,
                             OBJECT_INVALID);
                     }
                 }
@@ -672,7 +672,7 @@ void CSWPartyTable::CreateParty()
                 pNPCCreature->ForceEquipClothing();
             }
         }
-        m_bInventoryDirty = 1;
+        m_bInventoryDirty = TRUE;
     }
 }
 // PC 0x0057D800 GOG 0x0057D880 Xbox 0x0017A770
@@ -683,12 +683,12 @@ void CSWPartyTable::PositionParty()
     CSWSCreature* pPlayer = pServerExoApp->GetCreatureByGameObjectID(
         pServerExoApp->GetPlayerCreatureId());
     Vector vFacing = pPlayer->m_vOrientation;
-    pParty->ResetAllFollowData(pPlayer->m_vPosition, Yaw(vFacing), 0);
-    if (m_bSkipPartyPositioning == FALSE)
+    pParty->ResetAllFollowData(pPlayer->m_vPosition, Yaw(vFacing), FALSE);
+    if (!m_bSkipPartyPositioning)
     {
         Vector vPosition;
         CSWSCreature* pNPCCreature;
-        pParty->ResetAllFollowData(pPlayer->m_vPosition, Yaw(vFacing), 0);
+        pParty->ResetAllFollowData(pPlayer->m_vPosition, Yaw(vFacing), FALSE);
         int nMember = 0;
         if (m_nNumMembers > 0)
         {
@@ -716,15 +716,15 @@ void CSWPartyTable::PositionParty()
                         vOffset;
 #ifdef _XBOX
                 int nNPC = m_anMembers[nMember];
-                OBJECT_ID oidNPC = GetNPCObject(nNPC, 0, 1);
+                OBJECT_ID oidNPC = GetNPCObject(nNPC, FALSE, TRUE);
 #else
-                OBJECT_ID oidNPC = GetNPCObject(*pNPC, 0, 1);
+                OBJECT_ID oidNPC = GetNPCObject(*pNPC, FALSE, TRUE);
 #endif
                 g_pAppManager->m_pServerExoApp->ComputeSafeLocation(
                     vPosition, 10.0f, oidNPC, 0, &vPosition);
                 pNPCCreature =
                     pServerExoApp->GetCreatureByGameObjectID(oidNPC);
-                pNPCCreature->SetPosition(vPosition, 1, 1, 0);
+                pNPCCreature->SetPosition(vPosition, TRUE, TRUE, FALSE);
                 EXOXBOXASSERT(nMember + 1 >= 0 && nMember + 1 < 3);
                 pMember->m_vLastPosition = vPosition;
                 pNPCCreature->SetOrientation(vFacing);
@@ -747,7 +747,7 @@ void CSWPartyTable::PositionParty()
                     pServerExoApp->ComputeSafeLocation(
                         pPlayer->m_vPosition, 10.0f,
                         m_aoidPuppet[m_anPuppets[nMember]], 0, &vPosition);
-                    pNPCCreature->SetPosition(vPosition, 1, 1, 0);
+                    pNPCCreature->SetPosition(vPosition, TRUE, TRUE, FALSE);
                     pNPCCreature->SetOrientation(pPlayer->m_vOrientation);
                 }
             }
@@ -775,7 +775,7 @@ BOOL CSWPartyTable::AssignPUP(int nPUP, int nNPC)
 
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     CSWSCreature* pCreature =
-        pServerExoApp->GetCreatureByGameObjectID(GetNPCObject(nNPC, 0, 1));
+        pServerExoApp->GetCreatureByGameObjectID(GetNPCObject(nNPC, FALSE, TRUE));
     if (pCreature == NULL)
     {
         return FALSE;
@@ -787,7 +787,7 @@ BOOL CSWPartyTable::AssignPUP(int nPUP, int nNPC)
 BOOL CSWPartyTable::LoadTableInfo()
 {
     CResGFF* pGFF = new CResGFF(0, "PT  ", "PARTYTABLE");
-    if (pGFF != NULL && pGFF->m_bLoaded != FALSE)
+    if (pGFF != NULL && pGFF->m_bLoaded)
     {
         BOOL bSuccess;
         CResStruct stTop;
@@ -813,7 +813,7 @@ BOOL CSWPartyTable::LoadTableInfo()
         bSuccess = TRUE;
         m_nPlayedSeconds =
             pGFF->ReadFieldDWORD(&stTop, "PT_PLAYEDSECONDS", bSuccess, 0);
-        if (bSuccess == FALSE)
+        if (!bSuccess)
         {
             m_nPlayedSeconds =
                 60 *
@@ -823,7 +823,7 @@ BOOL CSWPartyTable::LoadTableInfo()
             pGFF->ReadFieldINT(&stTop, "PT_CONTROLLED_NPC", bSuccess, -1);
         BOOL bSoloMode = m_bSoloMode;
         bSoloMode = pGFF->ReadFieldBYTE(&stTop, "PT_SOLOMODE", bSuccess, bSoloMode);
-        if (bSoloMode == FALSE)
+        if (!bSoloMode)
         {
             UnstealthParty(0);
         }
@@ -848,7 +848,7 @@ BOOL CSWPartyTable::LoadTableInfo()
             m_anMembers[nMember] =
                 pGFF->ReadFieldINT(&stEntry, "PT_MEMBER_ID", bSuccess, -1);
             BOOL bLeader = pGFF->ReadFieldBYTE(&stEntry, "PT_IS_LEADER", bSuccess, 0);
-            if (bLeader != FALSE)
+            if (bLeader)
             {
                 m_nLeader = m_anMembers[nMember];
             }
@@ -928,7 +928,7 @@ BOOL CSWPartyTable::LoadTableInfo()
         m_nFollowState =
             pGFF->ReadFieldINT(&stTop, "PT_FOLLOWSTATE", bSuccess, 0);
 
-        if (pGFF->GetStructFromStruct(&stEntry, &stTop, "GlxyMap") != 0)
+        if (pGFF->GetStructFromStruct(&stEntry, &stTop, "GlxyMap"))
         {
             unsigned long nNumPlanets =
                 pGFF->ReadFieldDWORD(&stEntry, "GlxyMapNumPnts", bSuccess, 0);
@@ -1057,10 +1057,10 @@ BOOL CSWPartyTable::LoadTableInfo()
 // PC 0x0057E990 GOG 0x0057EA10 Xbox 0x0017B920
 void CSWPartyTable::Save(const CExoString& sAlias, BOOL bSaveMembers)
 {
-    if (bSaveMembers != FALSE)
+    if (bSaveMembers)
     {
-        UpdateMembers(0);
-        UpdateInventory(0);
+        UpdateMembers(FALSE);
+        UpdateInventory(FALSE);
     }
     SaveTableInfo(sAlias);
 }
@@ -1089,7 +1089,7 @@ void CSWPartyTable::ClearTable()
     m_nSelectedPlanet = -1;
     m_bSoloMode = FALSE;
 #ifndef _XBOX
-    m_bCheatUsed = 0;
+    m_bCheatUsed = FALSE;
 #endif
 
     if (m_pPartyItems != NULL)
@@ -1103,7 +1103,7 @@ void CSWPartyTable::ClearTable()
     m_nAIState = 0;
     m_nFollowState = 0;
     m_nLeader = -1;
-    m_bInventoryDirty = 0;
+    m_bInventoryDirty = FALSE;
 
     for (int i = 0; i < 12; i++)
     {
@@ -1153,7 +1153,7 @@ CItemRepository* CSWPartyTable::GetPartyItems()
     if (m_pPartyItems == NULL)
     {
         m_pPartyItems = new CItemRepository(
-            g_pAppManager->m_pServerExoApp->GetPlayerCreatureId(), 1);
+            g_pAppManager->m_pServerExoApp->GetPlayerCreatureId(), TRUE);
     }
     return m_pPartyItems;
 }
@@ -1174,7 +1174,7 @@ void CSWPartyTable::LoadJournal(CResGFF* pRes, CResStruct* pStruct)
 
     if (GetPartyJournal() != NULL)
     {
-        if (pRes->GetList(&lstEntries, pStruct, "JNL_Entries") != 0)
+        if (pRes->GetList(&lstEntries, pStruct, "JNL_Entries"))
         {
             g_nJournalSortType = pRes->ReadFieldINT(
                 pStruct, "JNL_SortOrder", bSuccess, g_nJournalSortType);
@@ -1193,13 +1193,13 @@ void CSWPartyTable::LoadJournal(CResGFF* pRes, CResStruct* pStruct)
                 }
                 unsigned long nState =
                     pRes->ReadFieldINT(&stEntry, "JNL_State", bSuccess, 0);
-                GetPartyJournal()->SetState(sPlotID, nState, 1);
+                GetPartyJournal()->SetState(sPlotID, nState, TRUE);
                 unsigned long nDate =
                     pRes->ReadFieldDWORD(&stEntry, "JNL_Date", bSuccess, 0);
-                GetPartyJournal()->SetDate(sPlotID, nDate, 1);
+                GetPartyJournal()->SetDate(sPlotID, nDate, TRUE);
                 unsigned long nTime =
                     pRes->ReadFieldDWORD(&stEntry, "JNL_Time", bSuccess, 0);
-                GetPartyJournal()->SetTime(sPlotID, nTime, 1);
+                GetPartyJournal()->SetTime(sPlotID, nTime, TRUE);
             }
         }
     }
@@ -1211,7 +1211,7 @@ void CSWPartyTable::ClearInventory()
     {
         m_pPartyItems->ClearItems();
     }
-    m_bInventoryDirty = 0;
+    m_bInventoryDirty = FALSE;
 }
 // PC 0x00579A60 GOG 0x00579AE0 Xbox 0x001771D0
 CExoString CSWPartyTable::GetFilename(int nNPC)
@@ -1377,7 +1377,7 @@ BOOL CSWPartyTable::KillNPCObject(int nNPC, BOOL bFade)  // PC 0x00579D80 GOG 0x
     {
         return FALSE;
     }
-    if (GetIsMember(nNPC) != 0)
+    if (GetIsMember(nNPC))
     {
         return FALSE;
     }
@@ -1391,13 +1391,13 @@ BOOL CSWPartyTable::KillNPCObject(int nNPC, BOOL bFade)  // PC 0x00579D80 GOG 0x
         return FALSE;
     }
 
-    if (bFade != FALSE)
+    if (bFade)
     {
         CSWCCreature* pClientCreature = pCreature->GetClientCreature();
         if (pClientCreature != NULL)
         {
             pClientCreature->SetFadeState(CSWCObject::FADE_STATE_HIDDEN);
-            pClientCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, 1, 0, 0);
+            pClientCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, TRUE, 0, 0);
             pClientCreature->m_bFadeLocked = TRUE;
         }
     }
@@ -1413,7 +1413,7 @@ BOOL CSWPartyTable::KillPUPObject(int nPUP, BOOL bFade)
     {
         return FALSE;
     }
-    if (GetIsPuppet(nPUP) != 0)
+    if (GetIsPuppet(nPUP))
     {
         return FALSE;
     }
@@ -1427,13 +1427,13 @@ BOOL CSWPartyTable::KillPUPObject(int nPUP, BOOL bFade)
         return FALSE;
     }
 
-    if (bFade != FALSE)
+    if (bFade)
     {
         CSWCCreature* pClientCreature = pCreature->GetClientCreature();
         if (pClientCreature != NULL)
         {
             pClientCreature->SetFadeState(CSWCObject::FADE_STATE_HIDDEN);
-            pClientCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, 1, 0, 0);
+            pClientCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, TRUE, 0, 0);
             pClientCreature->m_bFadeLocked = TRUE;
         }
     }
@@ -1487,7 +1487,7 @@ int CSWPartyTable::AddGameInProgress()
         g_pExoResMan->AddResourceDirectory(sAlias);
     }
 #ifdef _XBOX
-    ++m_nGameInProgress;
+    m_nGameInProgress++;
 #else
     return ++m_nGameInProgress;
 #endif
@@ -1646,9 +1646,9 @@ void CSWPartyTable::AutoLevelUpNPCs()
             CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
             CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(
                 m_aoidNPC[m_anMembers[i]]);
-            if (pCreature != NULL && pCreature->m_pStats->CanLevelUp() != 0)
+            if (pCreature != NULL && pCreature->m_pStats->CanLevelUp())
             {
-                pCreature->m_pStats->AutoLevelup(1);
+                pCreature->m_pStats->AutoLevelup(TRUE);
             }
             i++;
         } while (i < m_nNumMembers);
@@ -1682,7 +1682,7 @@ void CSWPartyTable::UnstealthParty(int nStealthModeValue)
                 oidCreature);
         if (pCreature != NULL)
         {
-            pCreature->SetActivity(CSWSCreature::ACTIVITY_STEALTH, 0, nStealthModeValue);
+            pCreature->SetActivity(CSWSCreature::ACTIVITY_STEALTH, FALSE, nStealthModeValue);
         }
     }
 
@@ -1696,7 +1696,7 @@ void CSWPartyTable::UnstealthParty(int nStealthModeValue)
                 m_aoidNPC[m_anMembers[nMember]]);
             if (pMember != NULL)
             {
-                pMember->SetActivity(CSWSCreature::ACTIVITY_STEALTH, 0, nStealthModeValue);
+                pMember->SetActivity(CSWSCreature::ACTIVITY_STEALTH, FALSE, nStealthModeValue);
             }
             nMember++;
         } while (nMember < m_nNumMembers);
@@ -1819,9 +1819,9 @@ void CSWPartyTable::SaveMember(int nNPC, BOOL bClearActions)
             pServerExoApp->GetCreatureByGameObjectID(m_aoidNPC[nNPC]);
         if (pCreature != NULL)
         {
-            if (bClearActions != FALSE)
+            if (bClearActions)
             {
-                pCreature->ClearAllActions(1);
+                pCreature->ClearAllActions(TRUE);
             }
 
             CExoString sFilename = GetFilename(nNPC);
@@ -1850,7 +1850,7 @@ void CSWPartyTable::SaveMemberByObject(int nNPC, OBJECT_ID oidMember)
             pServerExoApp->GetCreatureByGameObjectID(oidMember);
         if (pCreature != NULL)
         {
-            pCreature->ClearAllActions(1);
+            pCreature->ClearAllActions(TRUE);
 
             CExoString sFilename = GetFilename(nNPC);
             CResGFF* pGFF = NULL;
@@ -1878,9 +1878,9 @@ void CSWPartyTable::SavePuppet(int nPUP, BOOL bClearActions)
             pServerExoApp->GetCreatureByGameObjectID(m_aoidPuppet[nPUP]);
         if (pCreature != NULL)
         {
-            if (bClearActions != FALSE)
+            if (bClearActions)
             {
-                pCreature->ClearAllActions(1);
+                pCreature->ClearAllActions(TRUE);
             }
 
             CExoString sFilename = GetPupFilename(nPUP);
@@ -1909,7 +1909,7 @@ void CSWPartyTable::SavePuppetByObject(int nPUP, OBJECT_ID oidPuppet)
             pServerExoApp->GetCreatureByGameObjectID(oidPuppet);
         if (pCreature != NULL)
         {
-            pCreature->ClearAllActions(1);
+            pCreature->ClearAllActions(TRUE);
 
             CExoString sFilename = GetPupFilename(nPUP);
             CResGFF* pGFF = NULL;
@@ -1944,7 +1944,7 @@ void CSWPartyTable::UpdateInventory(BOOL bClearItems)
         {
             CSWSItem* pItem = m_pPartyItems->ItemListGetItem(nItem);
             if (pItem != NULL &&
-                pGFF->AddListElement(&stItem, &lstItems, 0) != 0)
+                pGFF->AddListElement(&stItem, &lstItems, 0))
             {
                 pItem->SaveItem(pGFF, &stItem);
             }
@@ -1952,7 +1952,7 @@ void CSWPartyTable::UpdateInventory(BOOL bClearItems)
 
         CExoString sPath("GAMEINPROGRESS:INVENTORY");
         pGFF->WriteGFFFile(sPath.CStr(), 0);
-        if (bClearItems != FALSE)
+        if (bClearItems)
         {
             m_pPartyItems->ClearItems();
         }
@@ -1966,26 +1966,26 @@ void CSWPartyTable::TransferInventory(CSWSCreature* pCreature)
     if (pCreature != NULL)
     {
         int nOldValue = pCreature->m_bInParty;
-        pCreature->SetInParty(0, 0);
+        pCreature->SetInParty(FALSE, FALSE);
         m_nGold += pCreature->GetGold();
         m_nItemComponent += pCreature->GetComponent();
         m_nItemChemical += pCreature->GetChemical();
-        CItemRepository* pItems = pCreature->GetItemRepository(1);
-        pCreature->SetInParty(nOldValue, 0);
+        CItemRepository* pItems = pCreature->GetItemRepository(TRUE);
+        pCreature->SetInParty(nOldValue, FALSE);
 
         if (m_pPartyItems == NULL)
         {
             m_pPartyItems = new CItemRepository(
-                g_pAppManager->m_pServerExoApp->GetPlayerCreatureId(), 1);
+                g_pAppManager->m_pServerExoApp->GetPlayerCreatureId(), TRUE);
         }
         for (unsigned long i = 0; i < pItems->m_lstItems.num; i++)
         {
             pItem = pItems->ItemListGetItem(i);
             if (pItem != NULL)
             {
-                pItem->SetPossessor(CGameObjectArray::MAXCHAROBJID, 0, 0,
+                pItem->SetPossessor(CGameObjectArray::MAXCHAROBJID, FALSE, FALSE,
                                     OBJECT_INVALID);
-                m_pPartyItems->AddItem(&pItem, 1, 0, 1);
+                m_pPartyItems->AddItem(&pItem, TRUE, FALSE, TRUE);
             }
         }
         pItems->ClearItems();
@@ -2030,7 +2030,7 @@ BOOL CSWPartyTable::AddPuppet(int nPUP, OBJECT_ID oidPuppet)
         }
         if (pCreature != NULL)
         {
-            pCreature->SetIsPuppet(1);
+            pCreature->SetIsPuppet(TRUE);
         }
         m_nNumPuppets++;
         return TRUE;
@@ -2069,7 +2069,7 @@ int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x0057B260 G
         C2DA* pNPCTable = p2DArrays->m_pNPC;
         bFound = pNPCTable->GetINTEntry(nNPC, sColumn, &nPercentXP);
     }
-    if (bFound != FALSE && nPercentXP != 0)
+    if (bFound && nPercentXP != 0)
     {
         fPercent = nPercentXP * 0.01f;
     }
@@ -2077,7 +2077,7 @@ int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x0057B260 G
     int nPoolXP = (int)(nXPPool * fPercent);
 
     int nLevel = 1;
-    if (pCreature->GetStats()->GetLevel(0) >= 1)
+    if (pCreature->GetStats()->GetLevel(FALSE) >= 1)
     {
         int nNextLevelXP = 1000;
         do
@@ -2085,7 +2085,7 @@ int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x0057B260 G
             nBaseXP = nBaseXP + nNextLevelXP - 1000;
             nLevel++;
             nNextLevelXP += 1000;
-        } while (nLevel <= pCreature->GetStats()->GetLevel(0));
+        } while (nLevel <= pCreature->GetStats()->GetLevel(FALSE));
     }
     if (nBaseXP <= nPoolXP)
     {
@@ -2103,7 +2103,7 @@ int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x0057B260 G
         pServerExoApp->GetPlayerCreatureId());
     if (pPlayer != NULL && pPlayer->GetFaction() != NULL)
     {
-        pPlayer->GetFaction()->AddMember(pCreature->GetId(), 0);
+        pPlayer->GetFaction()->AddMember(pCreature->GetId(), FALSE);
     }
     pCreature->GetStats()->SetMovementRate(0);
     pCreature->HandleAlignmentInfluence();
@@ -2136,7 +2136,7 @@ int CSWPartyTable::AddPUP(int nPUP, CSWSCreature* pCreature)
     pServerExoApp->GetCreatureByGameObjectID(
         pServerExoApp->GetPlayerCreatureId());
     g_pAppManager->GetServerExoApp()->GetFactionManager()->GetFaction(
-        STANDARD_FACTION_PARTYPUPPET)->AddMember(pCreature->GetId(), 0);
+        STANDARD_FACTION_PARTYPUPPET)->AddMember(pCreature->GetId(), FALSE);
     pCreature->GetStats()->SetMovementRate(6);
 
     CExoString sPath;
@@ -2156,9 +2156,9 @@ int CSWPartyTable::AddNPC(int nNPC, const CExoString& sTemplate)  // PC 0x0057B7
         return 0;
     }
 
-    CSWSCreature* pCreature = new CSWSCreature(OBJECT_INVALID, 0);
+    CSWSCreature* pCreature = new CSWSCreature(OBJECT_INVALID, FALSE);
     CResRef cResRef(sTemplate);
-    if (pCreature->LoadFromTemplate(cResRef, 0) == 0)
+    if (!pCreature->LoadFromTemplate(cResRef, FALSE))
     {
         delete (CSWSObject*)pCreature;
         return 0;
@@ -2176,9 +2176,9 @@ int CSWPartyTable::AddPUP(int nPUP, const CExoString& sTemplate)
         return 0;
     }
 
-    CSWSCreature* pCreature = new CSWSCreature(OBJECT_INVALID, 0);
+    CSWSCreature* pCreature = new CSWSCreature(OBJECT_INVALID, FALSE);
     CResRef cResRef(sTemplate);
-    if (pCreature->LoadFromTemplate(cResRef, 0) == 0)
+    if (!pCreature->LoadFromTemplate(cResRef, FALSE))
     {
         delete (CSWSObject*)pCreature;
         return 0;
@@ -2218,11 +2218,11 @@ OBJECT_ID CSWPartyTable::GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect)
         {
             return m_aoidNPC[nNPC];
         }
-        if (bLoad != FALSE)
+        if (bLoad)
         {
-            CSWSCreature* pCreature = new CSWSCreature(OBJECT_INVALID, 0);
+            CSWSCreature* pCreature = new CSWSCreature(OBJECT_INVALID, FALSE);
             AddGameInProgress();
-            bool bFailed = pCreature->LoadFromTemplate(GetFilename(nNPC), 0) == 0;
+            bool bFailed = pCreature->LoadFromTemplate(GetFilename(nNPC), FALSE) == 0;
             if (bFailed)
             {
                 delete pCreature;
@@ -2230,7 +2230,7 @@ OBJECT_ID CSWPartyTable::GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect)
             }
             RemoveGameInProgress();
 
-            if (bResurrect != FALSE && pCreature->GetCurrentHitPoints(0) <= 0)
+            if (bResurrect && pCreature->GetCurrentHitPoints(FALSE) <= 0)
             {
                 pCreature->m_bRaiseable = TRUE;
                 CGameEffect* pEffect = new CGameEffect(1);
@@ -2238,7 +2238,7 @@ OBJECT_ID CSWPartyTable::GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect)
                 pEffect->m_nSubType =
                     CGameEffect::DURATION_TYPE_INSTANTANEOUS |
                     (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-                pCreature->ApplyEffect(pEffect, 0, 0);
+                pCreature->ApplyEffect(pEffect, FALSE, FALSE);
             }
             m_aoidNPC[nNPC] = pCreature->m_nId;
             CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
@@ -2258,11 +2258,11 @@ OBJECT_ID CSWPartyTable::GetPUPObject(int nPUP, BOOL bLoad, BOOL bResurrect)
         {
             return m_aoidPuppet[nPUP];
         }
-        if (bLoad != FALSE)
+        if (bLoad)
         {
-            CSWSCreature* pCreature = new CSWSCreature(OBJECT_INVALID, 0);
+            CSWSCreature* pCreature = new CSWSCreature(OBJECT_INVALID, FALSE);
             AddGameInProgress();
-            bool bFailed = pCreature->LoadFromTemplate(GetPupFilename(nPUP), 0) == 0;
+            bool bFailed = pCreature->LoadFromTemplate(GetPupFilename(nPUP), FALSE) == 0;
             if (bFailed)
             {
                 delete pCreature;
@@ -2270,7 +2270,7 @@ OBJECT_ID CSWPartyTable::GetPUPObject(int nPUP, BOOL bLoad, BOOL bResurrect)
             }
             RemoveGameInProgress();
 
-            if (bResurrect != FALSE && pCreature->GetCurrentHitPoints(0) <= 0)
+            if (bResurrect && pCreature->GetCurrentHitPoints(FALSE) <= 0)
             {
                 pCreature->m_bRaiseable = TRUE;
                 CGameEffect* pEffect = new CGameEffect(1);
@@ -2278,7 +2278,7 @@ OBJECT_ID CSWPartyTable::GetPUPObject(int nPUP, BOOL bLoad, BOOL bResurrect)
                 pEffect->m_nSubType =
                     CGameEffect::DURATION_TYPE_INSTANTANEOUS |
                     (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-                pCreature->ApplyEffect(pEffect, 0, 0);
+                pCreature->ApplyEffect(pEffect, FALSE, FALSE);
             }
             m_aoidPuppet[nPUP] = pCreature->m_nId;
             return pCreature->m_nId;
@@ -2520,7 +2520,7 @@ void CSWPartyTable::GivePlotXP(const CExoString& sPlotID, int nPercent)
         int nGiven = (int)ceil(nPercent * nXP * 0.01f);
         if (nGiven > 0)
         {
-            DistributeExperience(nGiven, 1);
+            DistributeExperience(nGiven, TRUE);
             g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(
                 GUI_STATUS_XP, nGiven);
         }
@@ -2542,7 +2542,7 @@ void CSWPartyTable::GivePlotXP(unsigned long nPlotIndex, int nPercent)
         int nGiven = (int)ceil(nPercent * nXP * 0.01f);
         if (nGiven > 0)
         {
-            DistributeExperience(nGiven, 1);
+            DistributeExperience(nGiven, TRUE);
             g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(
                 GUI_STATUS_XP, nGiven);
         }
@@ -2577,13 +2577,13 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
         CSWSCreature* pOldPlayer =
             g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                 m_aoidNPC[m_nControlledNPC]);
-        pOldPlayer->GetStats()->m_bIsPC = 0;
+        pOldPlayer->GetStats()->m_bIsPC = FALSE;
         pOldPlayer->m_nAreaWaitState = 0;
-        SaveMember(m_nControlledNPC, 0);
+        SaveMember(m_nControlledNPC, FALSE);
 
-        pTarget = new CSWSCreature(OBJECT_INVALID, 0);
+        pTarget = new CSWSCreature(OBJECT_INVALID, FALSE);
         AddGameInProgress();
-        if (pTarget->LoadFromTemplate("PC", 0) == 0)
+        if (!pTarget->LoadFromTemplate("PC", FALSE))
         {
             delete pTarget;
             return FALSE;
@@ -2591,7 +2591,7 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
         RemoveGameInProgress();
         vPosition = pCurrent->m_vPosition;
         vOrientation = pCurrent->m_vOrientation;
-        KillNPCObject(m_nControlledNPC, 1);
+        KillNPCObject(m_nControlledNPC, TRUE);
         nNewControlled = -1;
     }
     else if (GetIsNPCAvailable(nNPC) != 0)
@@ -2611,7 +2611,7 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
                 pGFF->CreateGFFFile(&stTop, "UTC ", "V2.0");
                 pCurrent->SaveCreature(pGFF, &stTop);
             }
-            if (pGFF->WriteGFFFile(sPath.CStr(), RESTYPE_UTC) == 0)
+            if (!pGFF->WriteGFFFile(sPath.CStr(), RESTYPE_UTC))
             {
                 return FALSE;
             }
@@ -2621,16 +2621,16 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
             OBJECT_ID oidOldPlayer = pServerExoApp->GetPlayerCreatureId();
             CSWSCreature* pOldPlayer =
                 pServerExoApp->GetCreatureByGameObjectID(oidOldPlayer);
-            pOldPlayer->GetStats()->m_bIsPC = 0;
+            pOldPlayer->GetStats()->m_bIsPC = FALSE;
             pOldPlayer->m_nAreaWaitState = 0;
-            SaveMember(m_nControlledNPC, 0);
+            SaveMember(m_nControlledNPC, FALSE);
         }
 
-        pTarget = pServerExoApp->GetCreatureByGameObjectID(GetNPCObject(nNPC, 0, 1));
+        pTarget = pServerExoApp->GetCreatureByGameObjectID(GetNPCObject(nNPC, FALSE, TRUE));
         if (pTarget == NULL)
         {
             pTarget = pServerExoApp->GetCreatureByGameObjectID(
-                GetNPCObject(nNPC, 1, 1));
+                GetNPCObject(nNPC, TRUE, TRUE));
             vPosition = pCurrent->m_vPosition;
             vOrientation = pCurrent->m_vOrientation;
         }
@@ -2645,7 +2645,7 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
             if (pClientCreature != NULL)
             {
                 pClientCreature->SetFadeState(CSWCObject::FADE_STATE_HIDDEN);
-                pClientCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, 1, 0, 0);
+                pClientCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, TRUE, 0, 0);
                 pClientCreature->m_bFadeLocked = TRUE;
             }
             if (pCurrent != NULL)
@@ -2655,7 +2655,7 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
         }
         else
         {
-            KillNPCObject(m_nControlledNPC, 1);
+            KillNPCObject(m_nControlledNPC, TRUE);
         }
         nNewControlled = nNPC;
     }
@@ -2663,11 +2663,11 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
     if (pTarget != NULL)
     {
         pClientExoApp->GetSWParty()->ClearParty();
-        pTarget->SetInParty(1, 1);
-        pTarget->GetStats()->m_bIsPC = 1;
+        pTarget->SetInParty(TRUE, TRUE);
+        pTarget->GetStats()->m_bIsPC = TRUE;
         pTarget->m_nAreaWaitState = 1;
         m_nLeader = -1;
-        CItemRepository* pItems = pTarget->GetItemRepository(1);
+        CItemRepository* pItems = pTarget->GetItemRepository(TRUE);
         if (pItems != NULL)
         {
             for (unsigned long i = 0; i < pItems->GetNumItems(); i++)
@@ -2675,14 +2675,14 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
                 CSWSItem* pItem = m_pPartyItems->ItemListGetItem(i);
                 if (pItem != NULL)
                 {
-                    pItem->SetPossessor(pTarget->GetId(), 0, 0, OBJECT_INVALID);
+                    pItem->SetPossessor(pTarget->GetId(), FALSE, FALSE, OBJECT_INVALID);
                 }
             }
         }
-        if (bMoved != FALSE)
+        if (bMoved)
         {
             pTarget->AddToArea(pArea, vPosition.m_fX, vPosition.m_fY,
-                               vPosition.m_fZ, 0, 0);
+                               vPosition.m_fZ, FALSE, FALSE);
             pTarget->SetOrientation(vOrientation);
         }
         pPlayer->m_oidPCObject = pTarget->m_nId;
@@ -2693,7 +2693,7 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
         {
             int nMemberNPC = m_anMembers[nMember];
             RemoveMember(nMemberNPC);
-            KillNPCObject(nMemberNPC, 1);
+            KillNPCObject(nMemberNPC, TRUE);
             nMember--;
         }
         m_nControlledNPC = nNewControlled;
@@ -2711,7 +2711,7 @@ BOOL CSWPartyTable::KillNPCObject(int nNPC, BOOL bFade)  // Xbox 0x00177470
     {
         return FALSE;
     }
-    if (GetIsMember(nNPC) != 0)
+    if (GetIsMember(nNPC))
     {
         return FALSE;
     }
@@ -2721,13 +2721,13 @@ BOOL CSWPartyTable::KillNPCObject(int nNPC, BOOL bFade)  // Xbox 0x00177470
     m_aoidNPC[nNPC] = OBJECT_INVALID;
     if (pCreature != NULL)
     {
-        if (bFade != FALSE)
+        if (bFade)
         {
             CSWCCreature* pClientCreature = pCreature->GetClientCreature();
             if (pClientCreature != NULL)
             {
                 pClientCreature->SetFadeState(CSWCObject::FADE_STATE_HIDDEN);
-                pClientCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, 1, 0, 0);
+                pClientCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, TRUE, 0, 0);
                 pClientCreature->m_bFadeLocked = TRUE;
             }
         }

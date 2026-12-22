@@ -704,7 +704,7 @@ void CAurTriangleBin::CreateArrays()
     int nVertex = -1;
     Vector vWeight;
     Quaternion qRotation;
-    for (int i = 0; i < nTriangles; ++i)
+    for (int i = 0; i < nTriangles; i++)
     {
         static Vector v0;
         static Vector v1;
@@ -734,7 +734,7 @@ void CAurTriangleBin::CreateArrays()
             MdlNodeTriMesh* pNode = pTriMesh->m_pMdlNode->AsMdlNodeTriMesh();
             Vector vLight;
             unsigned char nRed = 0, nGreen = 0, nBlue = 0, nAlpha = 127;
-            for (int j = 0; j < nGrass; ++j)
+            for (int j = 0; j < nGrass; j++)
             {
                 vWeight.m_fX = (rand() % 10000) * 0.0001f;
                 vWeight.m_fY = (rand() % 10000) * 0.0001f;
@@ -798,7 +798,7 @@ void CAurTriangleBin::CreateArrays()
                 qRotation = Quaternion(vUp, ((rand() % 10000) * 0.0001f) * TWO_PI);
                 float fProbability = (rand() % 10000) * 0.0001f;
                 int nCell = 0;
-                for (int nIndex = 0; nIndex < CAurGrassInfo::NUM_GRASS_PROBABILITIES; ++nIndex)
+                for (int nIndex = 0; nIndex < CAurGrassInfo::NUM_GRASS_PROBABILITIES; nIndex++)
                 {
                     if (fProbability < g_GrassInfo[m_nGrassInfo].m_afProbability[nIndex])
                     {
@@ -812,7 +812,7 @@ void CAurTriangleBin::CreateArrays()
                 float fHeightScale = ((rand() % 10000) * 0.0001f - 0.5f) *
                                      0.4f + 1.0f;
                 Vector vBottomLeftPosition = vPosition + (qRotation * vBottomLeft);
-                ++nVertex;
+                nVertex++;
                 m_pCurrentVertices[nVertex * 3] = vBottomLeftPosition.m_fX;
                 m_pCurrentVertices[nVertex * 3 + 1] = vBottomLeftPosition.m_fY;
                 m_pCurrentVertices[nVertex * 3 + 2] = vBottomLeftPosition.m_fZ;
@@ -833,7 +833,7 @@ void CAurTriangleBin::CreateArrays()
                         ((nGreen | ((nBlue | (nAlpha << 8)) << 8)) << 8));
                 }
                 Vector vBottomRightPosition = vPosition + (qRotation * vBottomRight);
-                ++nVertex;
+                nVertex++;
                 m_pCurrentVertices[nVertex * 3] = vBottomRightPosition.m_fX;
                 m_pCurrentVertices[nVertex * 3 + 1] = vBottomRightPosition.m_fY;
                 m_pCurrentVertices[nVertex * 3 + 2] = vBottomRightPosition.m_fZ;
@@ -854,7 +854,7 @@ void CAurTriangleBin::CreateArrays()
                         ((nGreen | ((nBlue | (nAlpha << 8)) << 8)) << 8));
                 }
                 Vector vTopRightPosition = vPosition + fHeightScale * (qRotation * vTopRight);
-                ++nVertex;
+                nVertex++;
                 m_pCurrentVertices[nVertex * 3] = vTopRightPosition.m_fX;
                 m_pCurrentVertices[nVertex * 3 + 1] = vTopRightPosition.m_fY;
                 m_pCurrentVertices[nVertex * 3 + 2] = vTopRightPosition.m_fZ;
@@ -875,7 +875,7 @@ void CAurTriangleBin::CreateArrays()
                         ((nGreen | ((nBlue | (nAlpha << 8)) << 8)) << 8));
                 }
                 Vector vTopLeftPosition = vPosition + fHeightScale * (qRotation * vTopLeft);
-                ++nVertex;
+                nVertex++;
                 m_pCurrentVertices[nVertex * 3] = vTopLeftPosition.m_fX;
                 m_pCurrentVertices[nVertex * 3 + 1] = vTopLeftPosition.m_fY;
                 m_pCurrentVertices[nVertex * 3 + 2] = vTopLeftPosition.m_fZ;
@@ -975,7 +975,7 @@ void CAurTriangleBin::CreateArrays()  // Xbox 0x002EBA20
     Quaternion qRotation;
     Vector vPosition;
     Vector vVertex;
-    for (int i = 0; i < nTriangles; ++i)
+    for (int i = 0; i < nTriangles; i++)
     {
         static Vector v0;
         static Vector v1;
@@ -1010,7 +1010,7 @@ void CAurTriangleBin::CreateArrays()  // Xbox 0x002EBA20
             MdlNodeTriMesh* pNode = pTriMesh->m_pMdlNode->AsMdlNodeTriMesh();
             Vector vLight(0.0f, 0.0f, 0.0f);
             unsigned char nRed = 0, nGreen = 0, nBlue = 0, nAlpha = 127;
-            for (int j = 0; j < nGrass; ++j)
+            for (int j = 0; j < nGrass; j++)
             {
                 vWeight.m_fX = (rand() % 10000) * 0.0001f;
                 vWeight.m_fY = (rand() % 10000) * 0.0001f;
@@ -1075,7 +1075,7 @@ void CAurTriangleBin::CreateArrays()  // Xbox 0x002EBA20
                 qRotation = Quaternion(vUp, ((rand() % 10000) * 0.0001f) * TWO_PI);
                 float fProbability = (rand() % 10000) * 0.0001f;
                 int nCell = 0;
-                for (int nIndex = 0; nIndex < CAurGrassInfo::NUM_GRASS_PROBABILITIES; ++nIndex)
+                for (int nIndex = 0; nIndex < CAurGrassInfo::NUM_GRASS_PROBABILITIES; nIndex++)
                 {
                     if (fProbability < g_GrassInfo[m_nGrassInfo].m_afProbability[nIndex])
                     {
@@ -1089,7 +1089,7 @@ void CAurTriangleBin::CreateArrays()  // Xbox 0x002EBA20
                 float fHeightScale = ((rand() % 10000) * 0.0001f - 0.5f) *
                                      0.4f + 1.0f;
                 vVertex = (qRotation * vBottomLeft) + vPosition;
-                ++nVertex;
+                nVertex++;
                 m_pCurrentVertices[nVertex * 3] = vVertex.m_fX;
                 m_pCurrentVertices[nVertex * 3 + 1] = vVertex.m_fY;
                 m_pCurrentVertices[nVertex * 3 + 2] = vVertex.m_fZ;
@@ -1111,7 +1111,7 @@ void CAurTriangleBin::CreateArrays()  // Xbox 0x002EBA20
                         ((nGreen | ((nBlue | (nAlpha << 8)) << 8)) << 8));
                 }
                 vVertex = vPosition + (qRotation * vBottomRight);
-                ++nVertex;
+                nVertex++;
                 m_pCurrentVertices[nVertex * 3] = vVertex.m_fX;
                 m_pCurrentVertices[nVertex * 3 + 1] = vVertex.m_fY;
                 m_pCurrentVertices[nVertex * 3 + 2] = vVertex.m_fZ;
@@ -1133,7 +1133,7 @@ void CAurTriangleBin::CreateArrays()  // Xbox 0x002EBA20
                         ((nGreen | ((nBlue | (nAlpha << 8)) << 8)) << 8));
                 }
                 vVertex = vPosition + fHeightScale * (qRotation * vTopRight);
-                ++nVertex;
+                nVertex++;
                 m_pCurrentVertices[nVertex * 3] = vVertex.m_fX;
                 m_pCurrentVertices[nVertex * 3 + 1] = vVertex.m_fY;
                 m_pCurrentVertices[nVertex * 3 + 2] = vVertex.m_fZ;
@@ -1155,7 +1155,7 @@ void CAurTriangleBin::CreateArrays()  // Xbox 0x002EBA20
                         ((nGreen | ((nBlue | (nAlpha << 8)) << 8)) << 8));
                 }
                 vVertex = vPosition + fHeightScale * (qRotation * vTopLeft);
-                ++nVertex;
+                nVertex++;
                 m_pCurrentVertices[nVertex * 3] = vVertex.m_fX;
                 m_pCurrentVertices[nVertex * 3 + 1] = vVertex.m_fY;
                 m_pCurrentVertices[nVertex * 3 + 2] = vVertex.m_fZ;

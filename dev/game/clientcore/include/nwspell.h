@@ -240,15 +240,15 @@ public:
 
     void SetSubRadialSpellCount(unsigned char nCount)
     {
-        if (m_pSubRadialSpells != 0)
+        if (m_pSubRadialSpells != NULL)
         {
             delete m_pSubRadialSpells;
-            m_pSubRadialSpells = 0;
+            m_pSubRadialSpells = NULL;
         }
         if (nCount > 0)
         {
             m_pSubRadialSpells = new int[nCount];
-            if (m_pSubRadialSpells == 0)
+            if (m_pSubRadialSpells == NULL)
             {
                 nCount = 0;
             }

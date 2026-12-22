@@ -63,7 +63,7 @@ void CSWGuiDialog::SetDialogMessage(const CExoString& sMessage)
     m_sMessage = sMessage;
     if (m_bDialogEnded != 0 &&
         ((CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui())
-                ->IsCameraDialog() != 0)
+                ->IsCameraDialog())
     {
         m_bDialogEnded = 0;
         m_bDialogWaiting = 1;
@@ -98,7 +98,7 @@ BOOL CSWGuiDialog::SelectReply(int nReply)
     if (nReply < m_nReplyCount)
     {
         CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
-        pApp->GetInGameGui()->SetDialogSelection(nReply, m_nReplyCount, 1);
+        pApp->GetInGameGui()->SetDialogSelection(nReply, m_nReplyCount, TRUE);
         g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateDialog();
         return TRUE;
     }
@@ -243,14 +243,14 @@ void CSWGuiDialog::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_UP_ALTERNATE:
             if (m_nSelectedReply > 0)
             {
-                --m_nSelectedReply;
+                m_nSelectedReply--;
             }
             break;
         case GUIEVENT_DOWN:
         case GUIEVENT_DOWN_ALTERNATE:
             if (m_nSelectedReply < m_nReplyCount - 1)
             {
-                ++m_nSelectedReply;
+                m_nSelectedReply++;
             }
             break;
 #ifndef _XBOX
@@ -351,7 +351,7 @@ void CSWGuiDialogLetterbox::SetExtent(const CSWGuiExtent& cExtent)
 // PC 0x0070D980 GOG 0x0070D940 Xbox 0x000E7A80
 void CSWGuiDialogLetterbox::SetTop()
 {
-    if (m_pManager == 0)
+    if (m_pManager == NULL)
     {
         m_pManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
     }
@@ -381,7 +381,7 @@ void CSWGuiDialogLetterbox::SetTop()
 // PC 0x0070DA10 GOG 0x0070D9D0 Xbox 0x000E7B00
 void CSWGuiDialogLetterbox::SetBottom()
 {
-    if (m_pManager == 0)
+    if (m_pManager == NULL)
     {
         m_pManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
     }
@@ -412,7 +412,7 @@ void CSWGuiDialogLetterbox::SetBottom()
 // PC 0x0070E560 GOG 0x0070EDB0 Xbox 0x000E8830
 CSWGuiManager* CSWGuiDialogLetterbox::SetMiddle()
 {
-    if (m_pManager == 0)
+    if (m_pManager == NULL)
     {
         m_pManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
     }
@@ -446,7 +446,7 @@ void CSWGuiDialogLetterbox::SetFade(BOOL bFadeIn, float fDelay, float fLength,
                                     const Vector& vColor)
 {
     m_vColor = vColor;
-    if (bFadeIn != FALSE)
+    if (bFadeIn)
     {
         SetAlpha(1.0f);
     }
@@ -763,7 +763,7 @@ CSWGuiDialogCinematic::CSWGuiDialogCinematic(CSWGuiManager* pManager)
     SetExtent(cExtent);
 
     CSWGuiLabel* pProto = (CSWGuiLabel*)m_lbReplies.m_pProtoItem;
-    for (int i = 0; i < MAX_REPLIES; ++i)
+    for (int i = 0; i < MAX_REPLIES; i++)
     {
         int nReplyWidth = cReplies.m_cItemExtent.m_nWidth - 2 * cReplies.m_nPadding;
         CSWGuiExtent cReplyExtent;
@@ -839,7 +839,7 @@ CSWGuiDialogComputer::CSWGuiDialogComputer(CSWGuiManager* pManager)
     m_pSound = new CExoSoundSource("computer_lp_04");
     if (m_pSound)
     {
-        m_pSound->SetLooping(1);
+        m_pSound->SetLooping(TRUE);
         m_pSound->SetVolume(30);
     }
 
@@ -883,7 +883,7 @@ CSWGuiDialogComputer::CSWGuiDialogComputer(CSWGuiManager* pManager)
 
     {
         CSWGuiLabel* pProto = (CSWGuiLabel*)m_lbReplies.m_pProtoItem;
-        for (int i = 0; i < MAX_REPLIES; ++i)
+        for (int i = 0; i < MAX_REPLIES; i++)
         {
             int nReplyWidth = cReplies.m_cItemExtent.m_nWidth - 2 * cReplies.m_nPadding;
             CSWGuiExtent cExtent;
@@ -928,7 +928,7 @@ void CSWGuiDialogComputer::SetReplies(int nCount, CExoString* pReplies,
 {
     CSWGuiDialog::SetReplies(nCount, pReplies, pReplyIndices, nStartIndex,
                              bShowReplies);
-    if (bShowReplies != FALSE)
+    if (bShowReplies)
     {
         m_lblMessage.SetVisible(1);
     }
@@ -1031,7 +1031,7 @@ CSWGuiDialogComputer::~CSWGuiDialogComputer()
 CSWGuiDialogComputerCamera::CSWGuiDialogComputerCamera(CSWGuiManager* pManager)
     : CSWGuiDialog(pManager)
 {
-    m_pTop = 0;
+    m_pTop = NULL;
 #ifdef _XBOX
     StartLoadFromLayout("computercam_x");
     InitControl(m_lblCameraTitle, "LBL_A", 1);
@@ -1068,7 +1068,7 @@ void CSWGuiDialogComputer::UpdateSkills()
     CSWCCreature* pCreature =
         g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
     CItemRepository* pRepository =
-        pCreature->GetServerCreature()->GetItemRepository(1);
+        pCreature->GetServerCreature()->GetItemRepository(TRUE);
     int nSpikes = 0;
     int nRepairParts = 0;
     for (unsigned int i = 0; i < pRepository->GetNumItems(); i++)

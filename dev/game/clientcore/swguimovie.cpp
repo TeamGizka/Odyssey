@@ -17,8 +17,8 @@ void CSWGuiTitleMovies::HandleInputEvent(int nEvent, int nState)
         {
         case 40:
         case 46:
-            g_pAppManager->m_pClientExoApp->SetStartMenuMusicOnMovieEnd(1);
-            g_pAppManager->m_pClientExoApp->StartMenuMusic(1, 127, 2);
+            g_pAppManager->m_pClientExoApp->SetStartMenuMusicOnMovieEnd(TRUE);
+            g_pAppManager->m_pClientExoApp->StartMenuMusic(TRUE, 127, 2);
             g_pAppManager->m_pClientExoApp->EnableMainMenuIdleTimer();
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             m_pManager->PopModalPanel();
@@ -48,7 +48,7 @@ void CSWGuiTitleMovies::OnMoviePicked(CSWGuiControl* pControl)  // PC 0x0074B4A0
         {
             int nMovieResult = 0;
             g_pAppManager->m_pClientExoApp->PlayMovie(*psMovie, nMovieResult,
-                                                      1, 1);
+                                                      TRUE, TRUE);
         }
         else
         {
@@ -125,7 +125,7 @@ void CSWGuiTitleMovies::PopulateMovies()
     int nOrder = 0;
     CSWGuiExtent cExtent = m_lbxMovies.m_cItemExtent;
 
-    g_pExoBase->GetDirectoryList(&lMovies, "MOVIES:", RESTYPE_BIK, 0, 0);
+    g_pExoBase->GetDirectoryList(&lMovies, "MOVIES:", RESTYPE_BIK, FALSE, 0);
     CExoString sAlias;
     int i;
     for (i = 1; i < CTlkTable::NUM_CONTENT_PKGS; i++)
@@ -134,7 +134,7 @@ void CSWGuiTitleMovies::PopulateMovies()
         if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength() > 0)
         {
             sAlias = sAlias + ":movies";
-            g_pExoBase->GetDirectoryList(&lMovies, sAlias, RESTYPE_BIK, 0, 0);
+            g_pExoBase->GetDirectoryList(&lMovies, sAlias, RESTYPE_BIK, FALSE, 0);
         }
     }
 
@@ -247,7 +247,7 @@ void CSWGuiTitleMovies::OnMoviePicked(CSWGuiControl* pControl)
         {
             int nMovieResult = 0;
             g_pAppManager->m_pClientExoApp->PlayMovie(*psMovie, nMovieResult,
-                                                      1, 1);
+                                                      TRUE, TRUE);
         }
     }
 }

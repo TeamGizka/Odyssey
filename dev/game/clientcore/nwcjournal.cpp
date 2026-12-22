@@ -233,7 +233,7 @@ CSWJournalEntry* CSWCJournal::GetActiveEntryAt(int nIndex)
         return (CSWJournalEntry*)&m_lstActive.m_lstEntries
             [m_lstActive.m_lstOrder[nIndex]];
     }
-    return 0;
+    return NULL;
 }
 // PC 0x006CBA10 GOG 0x006CB710 Xbox 0x0008CC10
 CSWJournalEntry* CSWCJournal::GetDoneEntryAt(int nIndex)
@@ -243,7 +243,7 @@ CSWJournalEntry* CSWCJournal::GetDoneEntryAt(int nIndex)
         return (CSWJournalEntry*)&m_lstDone.m_lstEntries
             [m_lstDone.m_lstOrder[nIndex]];
     }
-    return 0;
+    return NULL;
 }
 // PC 0x005ED200 GOG 0x005ED1E0 Xbox 0x0015C390
 int CSWCJournal::GetNumActiveEntries()
@@ -268,7 +268,7 @@ void CSWCJournal::Add(SJournalEntry entry, unsigned short nFlags)
 
     if (bDone == TRUE)
     {
-        for (i = 0; i < nActiveCount && bFound == FALSE; i++)
+        for (i = 0; i < nActiveCount && !bFound; i++)
         {
             if (m_lstActive.m_lstEntries.element[i].m_sPlotID ==
                 entry.m_sPlotID)
@@ -281,7 +281,7 @@ void CSWCJournal::Add(SJournalEntry entry, unsigned short nFlags)
     }
     else
     {
-        for (i = 0; i < nDoneCount && bFound == FALSE; i++)
+        for (i = 0; i < nDoneCount && !bFound; i++)
         {
             if (m_lstDone.m_lstEntries.element[i].m_sPlotID == entry.m_sPlotID)
             {
@@ -291,7 +291,7 @@ void CSWCJournal::Add(SJournalEntry entry, unsigned short nFlags)
             }
         }
     }
-    if (bFound != FALSE)
+    if (bFound)
     {
         existing.Update(entry, nFlags);
         entry = existing;
@@ -329,7 +329,7 @@ void CSWCJournal::Add(SJournalEntry entry, unsigned short nFlags)
         }
     }
 
-    if (bFound == FALSE && (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW) == 0)
+    if (!bFound && (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW) == 0)
     {
         sMessage.Format(
             "Journal Crash! Partial Update on non-existant entry; plot:%s "
@@ -429,8 +429,8 @@ void CSWCJournal::SetJournalPageClosed()
 void CSWCJournal::JournalUpdated(BOOL bFromServer, BOOL bActive,
                                  const CExoString& sMessage)
 {
-    if (g_pAppManager->m_pClientExoApp->GetLoadBarState() != 0 &&
-        bFromServer != FALSE)
+    if (g_pAppManager->m_pClientExoApp->GetLoadBarState() &&
+        bFromServer)
     {
         CSWCJournalPendingUpdate update;
         update.m_sTag = sMessage;
@@ -447,7 +447,7 @@ void CSWCJournal::JournalUpdated(BOOL bFromServer, BOOL bActive,
             pClient->AddFeedbackMessage(FEEDBACK_MESSAGE_JOURNAL_UPDATED, pData, sEmpty);
         }
         g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(0, 0);
-        if (bActive != FALSE)
+        if (bActive)
         {
             g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(102, 0);
         }
@@ -473,13 +473,13 @@ void CSWCJournal::JournalUpdated(BOOL bFromServer, BOOL bActive,
 // Dead code: not in the PC executable
 void CSWCJournal::CheckForUpdates()
 {
-    if (g_pAppManager->m_pClientExoApp->GetLoadBarState() != 0)
+    if (g_pAppManager->m_pClientExoApp->GetLoadBarState())
     {
         return;
     }
     for (int i = 0; i < m_lstPendingUpdates.num; i++)
     {
-        JournalUpdated(1, m_lstPendingUpdates[i].m_bActive,
+        JournalUpdated(TRUE, m_lstPendingUpdates[i].m_bActive,
                        m_lstPendingUpdates[i].m_sTag);
     }
     m_lstPendingUpdates.SetSize(0);
@@ -573,7 +573,7 @@ SJournalEntry* CSWCWorldJournal::GetEntryAt(int nIndex)
     {
         return (SJournalEntry*)&m_lstEntries[m_lstOrder[nIndex]];
     }
-    return 0;
+    return NULL;
 }
 
 // Dead code: not in the PC executable
@@ -597,7 +597,7 @@ SJournalEntry* CSWCSortedJournalArrayList::GetEntryAt(int nIndex)  // Xbox 0x000
     {
         return &m_lstEntries[m_lstOrder[nIndex]];
     }
-    return 0;
+    return NULL;
 }
 // PC 0x006CC6D0 GOG 0x006CC3D0 Xbox 0x0008D380
 void CSWCWorldJournal::SortList()
@@ -645,9 +645,9 @@ int CSWCWorldJournal::SortItemsByDate(int nFirst, int nSecond, BOOL bNoTie)
     int nResult = pApp->GetWorldTimer()->CompareWorldTimes(
         pFirst->m_nCalendarDay, pFirst->m_nTimeOfDay, pSecond->m_nCalendarDay,
         pSecond->m_nTimeOfDay);
-    if (nResult == 0 && bNoTie == FALSE)
+    if (nResult == 0 && !bNoTie)
     {
-        return SortItemsByName(nFirst, nSecond, 1);
+        return SortItemsByName(nFirst, nSecond, TRUE);
     }
     return nResult;
 }
@@ -664,9 +664,9 @@ int CSWCWorldJournal::SortItemsByName(int nFirst, int nSecond, BOOL bNoTie)
     {
         return -1;
     }
-    if (bNoTie == FALSE)
+    if (!bNoTie)
     {
-        return SortItemsByDate(nFirst, nSecond, 1);
+        return SortItemsByDate(nFirst, nSecond, TRUE);
     }
     return 0;
 }
@@ -691,11 +691,11 @@ void CSWCWorldJournal::AddEntryStrRef(unsigned long nNameStrRef,
 {
     STR_RES strName;
     STR_RES strText;
-    if (g_pTlkTable->Fetch(nNameStrRef, strName, CTlkTable::GENDER_MALE) == 0)
+    if (!g_pTlkTable->Fetch(nNameStrRef, strName, CTlkTable::GENDER_MALE))
     {
         strName.m_sString = "";
     }
-    if (g_pTlkTable->Fetch(nTextStrRef, strText, CTlkTable::GENDER_MALE) == 0)
+    if (!g_pTlkTable->Fetch(nTextStrRef, strText, CTlkTable::GENDER_MALE))
     {
         strText.m_sString = "";
     }

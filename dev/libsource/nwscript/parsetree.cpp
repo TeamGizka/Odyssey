@@ -16,7 +16,7 @@ void CScriptCompilerInternal::PushSRStack(int nState, int nRule, int nTerm,
     if (m_nSRStackStates + 1 >= m_nSRStackEntries)
     {
         CScriptCompilerStackEntry* pNewSRStack = new CScriptCompilerStackEntry[m_nSRStackEntries * 2];
-        for (int nCount = 0; nCount < m_nSRStackEntries; ++nCount)
+        for (int nCount = 0; nCount < m_nSRStackEntries; nCount++)
         {
             pNewSRStack[nCount].nState = m_pSRStack[nCount].nState;
             pNewSRStack[nCount].nRule = m_pSRStack[nCount].nRule;
@@ -32,7 +32,7 @@ void CScriptCompilerInternal::PushSRStack(int nState, int nRule, int nTerm,
         m_pSRStack = pNewSRStack;
     }
 
-    ++m_nSRStackStates;
+    m_nSRStackStates++;
     m_pSRStack[m_nSRStackStates].nState = nState;
     m_pSRStack[m_nSRStackStates].nRule = nRule;
     m_pSRStack[m_nSRStackStates].nTerm = nTerm;
@@ -55,7 +55,7 @@ BOOL CScriptCompilerInternal::PopSRStack(int* pnState, int* pnRule, int* pnTerm,
     *pnTerm = m_pSRStack[m_nSRStackStates].nTerm;
     *ppCurrentTree = m_pSRStack[m_nSRStackStates].pCurrentTree;
     *ppReturnTree = m_pSRStack[m_nSRStackStates].pReturnTree;
-    --m_nSRStackStates;
+    m_nSRStackStates--;
     return TRUE;
 }
 
@@ -124,7 +124,7 @@ BOOL CScriptCompilerInternal::CheckForBadLValue(CScriptParseTreeNode* pNode)
 // Dead code: not in the PC executable
 void CScriptCompilerInternal::DeleteCompileStack()
 {
-    for (int nCount = 0; nCount <= m_nSRStackStates; ++nCount)
+    for (int nCount = 0; nCount <= m_nSRStackStates; nCount++)
     {
         if (m_pSRStack[nCount].pCurrentTree != NULL)
         {
@@ -142,7 +142,7 @@ int CScriptCompilerInternal::CleanUpDuringCompile(int nReturnValue)
 {
     DeleteCompileStack();
 
-    --m_nCompileFileLevel;
+    m_nCompileFileLevel--;
     if (m_nCompileFileLevel > 0)
     {
         ShutdownIncludeFile(m_nCompileFileLevel);
@@ -226,12 +226,12 @@ int CScriptCompilerInternal::ParseSource(char* pScript, int nScriptLength)
         {
             if (ch == '\n')
             {
-                ++m_nLines;
+                m_nLines++;
                 m_nCharacterOnLine = 1;
             }
             else
             {
-                ++m_nCharacterOnLine;
+                m_nCharacterOnLine++;
             }
 
             ch = chNext;
@@ -245,8 +245,8 @@ int CScriptCompilerInternal::ParseSource(char* pScript, int nScriptLength)
                 chNext = pScript[i];
             }
 
-            --nParseCharacterReturn;
-            ++i;
+            nParseCharacterReturn--;
+            i++;
         }
     }
 
@@ -312,7 +312,7 @@ int CScriptCompilerInternal::AddUserDefinedIdentifier(CScriptParseTreeNode* pFun
     int nTotalParameters = 0;
     while (pNode != NULL)
     {
-        ++nTotalParameters;
+        nTotalParameters++;
         pNode = pNode->pLeft;
     }
 
@@ -504,9 +504,9 @@ int CScriptCompilerInternal::AddUserDefinedIdentifier(CScriptParseTreeNode* pFun
                 }
             }
 
-            ++nCurrentParameters;
+            nCurrentParameters++;
             m_pcIdentifierList[m_nOccupiedIdentifiers].m_nParameters = nCurrentParameters;
-            if (bOptionalParametersStarted == FALSE)
+            if (!bOptionalParametersStarted)
             {
                 m_pcIdentifierList[m_nOccupiedIdentifiers].m_nNonOptionalParameters = nCurrentParameters;
             }
@@ -517,7 +517,7 @@ int CScriptCompilerInternal::AddUserDefinedIdentifier(CScriptParseTreeNode* pFun
 
     BOOL bFoundIdenticalFunction = FALSE;
 
-    for (int nCount = 0; nCount < m_nOccupiedIdentifiers; ++nCount)
+    for (int nCount = 0; nCount < m_nOccupiedIdentifiers; nCount++)
     {
         if (m_pcIdentifierList[nCount].m_nIdentifierLength == m_pcIdentifierList[m_nOccupiedIdentifiers].m_nIdentifierLength &&
             m_pcIdentifierList[nCount].m_psIdentifier == m_pcIdentifierList[m_nOccupiedIdentifiers].m_psIdentifier)
@@ -526,7 +526,7 @@ int CScriptCompilerInternal::AddUserDefinedIdentifier(CScriptParseTreeNode* pFun
             {
                 BOOL bParameterListDifferent = FALSE;
 
-                for (int nCount2 = 0; nCount2 < m_pcIdentifierList[nCount].m_nParameters; ++nCount2)
+                for (int nCount2 = 0; nCount2 < m_pcIdentifierList[nCount].m_nParameters; nCount2++)
                 {
                     if (m_pcIdentifierList[nCount].m_pchParameters[nCount2] != m_pcIdentifierList[m_nOccupiedIdentifiers].m_pchParameters[nCount2] ||
                         (m_pcIdentifierList[nCount].m_pchParameters[nCount2] == CSCRIPTCOMPILER_TOKEN_STRUCTURE_IDENTIFIER &&
@@ -536,7 +536,7 @@ int CScriptCompilerInternal::AddUserDefinedIdentifier(CScriptParseTreeNode* pFun
                     }
                 }
 
-                if (bParameterListDifferent == FALSE)
+                if (!bParameterListDifferent)
                 {
                     if (bFunctionImplementation == TRUE &&
                         m_pcIdentifierList[nCount].m_bImplementationInPlace == TRUE)
@@ -548,14 +548,14 @@ int CScriptCompilerInternal::AddUserDefinedIdentifier(CScriptParseTreeNode* pFun
                 }
             }
 
-            if (bFoundIdenticalFunction == FALSE)
+            if (!bFoundIdenticalFunction)
             {
                 return STRREF_CSCRIPTCOMPILER_ERROR_FUNCTION_IMPLEMENTATION_AND_DEFINITION_DIFFER;
             }
         }
     }
 
-    if (bFoundIdenticalFunction == FALSE)
+    if (!bFoundIdenticalFunction)
     {
         m_pcIdentifierList[m_nOccupiedIdentifiers].m_bImplementationInPlace = bFunctionImplementation;
         m_pcIdentifierList[m_nOccupiedIdentifiers].m_nBinarySourceStart = -1;
@@ -563,7 +563,7 @@ int CScriptCompilerInternal::AddUserDefinedIdentifier(CScriptParseTreeNode* pFun
         m_pcIdentifierList[m_nOccupiedIdentifiers].m_nBinaryDestinationStart = -1;
         m_pcIdentifierList[m_nOccupiedIdentifiers].m_nBinaryDestinationFinish = -1;
 
-        ++m_nOccupiedIdentifiers;
+        m_nOccupiedIdentifiers++;
         if (m_nOccupiedIdentifiers >= CSCRIPTCOMPILER_MAX_IDENTIFIERS)
         {
             return STRREF_CSCRIPTCOMPILER_ERROR_IDENTIFIER_LIST_FULL;
@@ -620,8 +620,8 @@ int CScriptCompilerInternal::GenerateParseTree()
 
     while (bAlwaysTrue)
     {
-        if (PopSRStack(&nTopStackState, &nTopStackRule, &nTopStackTerm,
-                       &pTopStackCurrentNode, &pTopStackReturnNode) == FALSE)
+        if (!PopSRStack(&nTopStackState, &nTopStackRule, &nTopStackTerm,
+                       &pTopStackCurrentNode, &pTopStackReturnNode))
         {
             return STRREF_CSCRIPTCOMPILER_ERROR_FATAL_COMPILER_ERROR;
         }
@@ -648,7 +648,7 @@ int CScriptCompilerInternal::GenerateParseTree()
                     CScriptParseTreeNode* pNewNode = CreateScriptParseTreeNode(CSCRIPTCOMPILER_OPERATION_CONSTANT_INTEGER, NULL, NULL);
                     pNewNode->nIntegerData = 0;
                     int nSign = 1;
-                    for (nCount = 0; nCount < m_nTokenCharacters; ++nCount)
+                    for (nCount = 0; nCount < m_nTokenCharacters; nCount++)
                     {
 
                         if (m_pchToken[nCount] == '-' && nCount == 0)
@@ -674,7 +674,7 @@ int CScriptCompilerInternal::GenerateParseTree()
                     m_pchToken[m_nTokenCharacters] = 0;
                     pNewNode->nIntegerData = 0;
 
-                    for (nCount = 2; nCount < m_nTokenCharacters; ++nCount)
+                    for (nCount = 2; nCount < m_nTokenCharacters; nCount++)
                     {
                         if (m_pchToken[nCount] >= '0' && m_pchToken[nCount] <= '9')
                         {

@@ -12,7 +12,7 @@
 // PC 0x007848C0 GOG 0x00784690 Xbox 0x002936D0
 void CSWNameGen::UnloadNameTable()
 {
-    if (m_bNameTableLoaded != FALSE)
+    if (m_bNameTableLoaded)
     {
         m_bNameTableLoaded = FALSE;
         m_pRes->Release();
@@ -36,7 +36,7 @@ BOOL CSWNameGen::LoadNameTable(const CExoString& sNameTable)
 {
     CResRef cResRef(sNameTable);
 
-    SetResRef(cResRef, 0);
+    SetResRef(cResRef, FALSE);
     if (m_pRes->Demand() == 0)
     {
         return FALSE;
@@ -81,7 +81,7 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
                         {
                             break;
                         }
-                        ++nFirst;
+                        nFirst++;
                     } while (nFirst < nLetterCount);
                 }
                 if (nFirst < nLetterCount)
@@ -94,7 +94,7 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
                         {
                             break;
                         }
-                        ++nSecond;
+                        nSecond++;
                     } while (nSecond < nLetterCount);
                     if (nSecond < nLetterCount)
                     {
@@ -106,7 +106,7 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
                             {
                                 break;
                             }
-                            ++nThird;
+                            nThird++;
                         } while (nThird < nLetterCount);
                     }
                 }
@@ -145,13 +145,13 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
                         bDone = TRUE;
                         break;
                     }
-                    ++nThird;
+                    nThird++;
                 } while (nThird < nLetterCount);
             }
             if (!bDone)
             {
                 bNewName = TRUE;
-                ++nRetries;
+                nRetries++;
             }
         }
 
@@ -168,7 +168,7 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
                         {
                             break;
                         }
-                        ++nThird;
+                        nThird++;
                     } while (nThird < nLetterCount);
                 }
             }
@@ -187,12 +187,12 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
                 nFirst = szName[nCount - 3] == '\''  ? NAMEGEN_LETTER_APOSTROPHE
                          : szName[nCount - 3] == '-' ? NAMEGEN_LETTER_HYPHEN
                                                      : szName[nCount - 3] - 'a';
-                --nCount;
+                nCount--;
             }
             else
             {
                 bNewName = TRUE;
-                ++nRetries;
+                nRetries++;
             }
         }
 
@@ -208,7 +208,7 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
     sFilterName = szName;
 
     CExoString sName;
-    C2DA* pFilter = new C2DA("NameFilter", 0);
+    C2DA* pFilter = new C2DA("NameFilter", FALSE);
     if (pFilter == NULL)
     {
         return sFilterName;
@@ -222,7 +222,7 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
 
     int i;
     BOOL bAllowed = TRUE;
-    for (i = 0; i < pFilter->GetNumRows(); ++i)
+    for (i = 0; i < pFilter->GetNumRows(); i++)
     {
         if (pFilter->GetCExoStringEntry(i, "Name", &sName))
         {
@@ -358,13 +358,13 @@ CExoString CSWNameGen::GetRandomName(unsigned short nRace,
                         {
                             break;
                         }
-                        ++nSplit;
+                        nSplit++;
                     }
                     if (sFirstName.GetLength() > 0 && sLastName.GetLength() > 0)
                     {
                         return sFirstName + " " + sLastName;
                     }
-                    --nFirstLength;
+                    nFirstLength--;
                 }
                 return CExoString("");
             }

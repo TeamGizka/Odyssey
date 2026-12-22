@@ -95,17 +95,17 @@ public:
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     virtual CSWGuiPanel* AsSWGuiPanel()
     {
-        return 0;
+        return NULL;
     }
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     virtual CSWGuiListBox* AsSWGuiListBox()
     {
-        return 0;
+        return NULL;
     }
     // PC 0x004065A0 GOG 0x00406570
     SWGUI_PCVIRTUAL CSWGuiControl* AsSWGuiControl()
     {
-        return 0;
+        return NULL;
     }
 
     void SetExtent(CSWGuiExtent* pExtent);
@@ -174,62 +174,62 @@ public:
     virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
     virtual CSWGuiNavigable* AsNavigable()  // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     {
-        return 0;
+        return NULL;
     }
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     virtual CSWGuiLabel* AsLabel()
     {
-        return 0;
+        return NULL;
     }
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     virtual CSWGuiLabelHilight* AsLabelHilight()
     {
-        return 0;
+        return NULL;
     }
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     virtual CSWGuiButton* AsButton()
     {
-        return 0;
+        return NULL;
     }
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     virtual CSWGuiButtonToggle* AsButtonToggle()
     {
-        return 0;
+        return NULL;
     }
     // PC 0x004065A0 GOG 0x00406570
     SWGUI_PCVIRTUAL CSWGuiRadioButton* AsRadioButton()
     {
-        return 0;
+        return NULL;
     }
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     virtual CSWGuiSlider* AsSlider()
     {
-        return 0;
+        return NULL;
     }
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     virtual CSWGuiProgressBar* AsProgressBar()
     {
-        return 0;
+        return NULL;
     }
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     virtual CSWGuiScrollBar* AsScrollBar()
     {
-        return 0;
+        return NULL;
     }
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     virtual CSWGuiListBox* AsListBox()
     {
-        return 0;
+        return NULL;
     }
     // PC 0x004065A0 GOG 0x00406570
     SWGUI_PCVIRTUAL CSWGuiSkillFlow* AsSkillFlow()
     {
-        return 0;
+        return NULL;
     }
     // PC 0x004065A0 GOG 0x00406570
     SWGUI_PCVIRTUAL CSWGuiEditbox* AsEditBox()
     {
-        return 0;
+        return NULL;
     }
 
     SWGUI_PCVIRTUAL void HandleFocusChange(int bFocus);

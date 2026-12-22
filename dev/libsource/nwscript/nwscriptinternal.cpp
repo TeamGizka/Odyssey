@@ -102,41 +102,41 @@ int CScriptCompilerIdListEntry::ExpandParameterSpace()
 
     if (m_nParameterSpace != 0)
     {
-        for (nCount = 0; nCount < m_nParameterSpace; ++nCount)
+        for (nCount = 0; nCount < m_nParameterSpace; nCount++)
         {
             pchNewParameters[nCount] = m_pchParameters[nCount];
         }
-        for (nCount = 0; nCount < m_nParameterSpace; ++nCount)
+        for (nCount = 0; nCount < m_nParameterSpace; nCount++)
         {
             psNewStructureParameterNames[nCount] = m_psStructureParameterNames[nCount];
         }
-        for (nCount = 0; nCount < m_nParameterSpace; ++nCount)
+        for (nCount = 0; nCount < m_nParameterSpace; nCount++)
         {
             pbNewOptionalParameters[nCount] = m_pbOptionalParameters[nCount];
         }
-        for (nCount = 0; nCount < m_nParameterSpace; ++nCount)
+        for (nCount = 0; nCount < m_nParameterSpace; nCount++)
         {
             pnNewOptionalParameterIntegerData[nCount] = m_pnOptionalParameterIntegerData[nCount];
         }
-        for (nCount = 0; nCount < m_nParameterSpace; ++nCount)
+        for (nCount = 0; nCount < m_nParameterSpace; nCount++)
         {
             pfNewOptionalParameterFloatData[nCount] = m_pfOptionalParameterFloatData[nCount];
         }
-        for (nCount = 0; nCount < m_nParameterSpace; ++nCount)
+        for (nCount = 0; nCount < m_nParameterSpace; nCount++)
         {
             psNewOptionalParameterStringData[nCount] = m_psOptionalParameterStringData[nCount];
         }
-        for (nCount = 0; nCount < m_nParameterSpace; ++nCount)
+        for (nCount = 0; nCount < m_nParameterSpace; nCount++)
         {
             poidNewOptionalParameterObjectData[nCount] = m_poidOptionalParameterObjectData[nCount];
         }
-        for (nCount = 0; nCount < m_nParameterSpace * 3; ++nCount)
+        for (nCount = 0; nCount < m_nParameterSpace * 3; nCount++)
         {
             pfNewOptionalParameterVectorData[nCount] = m_pfOptionalParameterVectorData[nCount];
         }
     }
 
-    for (nCount = m_nParameterSpace; nCount < nNewParameterSpace; ++nCount)
+    for (nCount = m_nParameterSpace; nCount < nNewParameterSpace; nCount++)
     {
         pchNewParameters[nCount] = 0;
         psNewStructureParameterNames[nCount] = "";
@@ -147,7 +147,7 @@ int CScriptCompilerIdListEntry::ExpandParameterSpace()
         poidNewOptionalParameterObjectData[nCount] = CSCRIPTCOMPILER_OBJECT_INVALID;
     }
 
-    for (nCount = m_nParameterSpace * 3; nCount < nNewParameterSpace * 3; ++nCount)
+    for (nCount = m_nParameterSpace * 3; nCount < nNewParameterSpace * 3; nCount++)
     {
         pfNewOptionalParameterVectorData[nCount] = 0.0f;
     }
@@ -378,7 +378,7 @@ void CScriptCompilerInternal::DeleteParseTree(BOOL bStack, CScriptParseTreeNode*
         if (bStack == TRUE)
         {
 
-            for (int nCount = 0; nCount <= m_nSRStackStates; ++nCount)
+            for (int nCount = 0; nCount <= m_nSRStackStates; nCount++)
             {
                 if (m_pSRStack[nCount].pCurrentTree != NULL)
                 {
@@ -570,12 +570,12 @@ int CScriptCompilerInternal::CompileFile(const CExoString& sFileName)
 
     if (m_nCompileFileLevel > 0)
     {
-        for (int nCount = 0; nCount < m_nCompileFileLevel; ++nCount)
+        for (int nCount = 0; nCount < m_nCompileFileLevel; nCount++)
         {
             if (m_pcIncludeFileStack[nCount].m_sFileName == sFileName)
             {
                 EXOLOG("Recursive #include of %s.\n", sFileName.CStr());
-                for (int nCount2 = m_nCompileFileLevel - 1; nCount2 >= 0; --nCount2)
+                for (int nCount2 = m_nCompileFileLevel - 1; nCount2 >= 0; nCount2--)
                 {
                     EXOLOG("  included from %s\n", m_pcIncludeFileStack[nCount2].m_sFileName.CStr());
                 }
@@ -599,7 +599,7 @@ int CScriptCompilerInternal::CompileFile(const CExoString& sFileName)
         return nReturnValue;
     }
 
-    ++m_nCompileFileLevel;
+    m_nCompileFileLevel++;
 
     nReturnValue = ParseSource(pScript, nScriptLength);
     if (nReturnValue < 0)
@@ -609,7 +609,7 @@ int CScriptCompilerInternal::CompileFile(const CExoString& sFileName)
     }
 
     m_pcIncludeFileStack[m_nCompileFileLevel - 1].m_cSourceScript.UnloadScript();
-    --m_nCompileFileLevel;
+    m_nCompileFileLevel--;
 
     if (m_nCompileFileLevel > 0)
     {
@@ -657,7 +657,7 @@ int CScriptCompilerInternal::CompileScriptChunk(const CExoString& sScriptChunk)
     char* pScript = new char[nScriptLength + 13];
     sprintf(pScript, "void main(){%s}", sScriptChunk.CStr());
 
-    ++m_nCompileFileLevel;
+    m_nCompileFileLevel++;
 
     int nReturnValue = ParseSource(pScript, nScriptLength);
     if (nReturnValue < 0)
@@ -665,7 +665,7 @@ int CScriptCompilerInternal::CompileScriptChunk(const CExoString& sScriptChunk)
         return nReturnValue;
     }
 
-    --m_nCompileFileLevel;
+    m_nCompileFileLevel--;
 
     InitializeFinalCode();
 
@@ -695,7 +695,7 @@ int CScriptCompilerInternal::CompileScriptConditional(const CExoString& sScriptC
     char* pScript = new char[nScriptLength + 22];
     sprintf(pScript, "int main(){ return(%s);}", sScriptConditional.CStr());
 
-    ++m_nCompileFileLevel;
+    m_nCompileFileLevel++;
 
     int nReturnValue = ParseSource(pScript, nScriptLength);
     if (nReturnValue < 0)
@@ -703,7 +703,7 @@ int CScriptCompilerInternal::CompileScriptConditional(const CExoString& sScriptC
         return nReturnValue;
     }
 
-    --m_nCompileFileLevel;
+    m_nCompileFileLevel--;
 
     InitializeFinalCode();
 

@@ -397,7 +397,7 @@ inline void GLRender::Transform(const Vector& vPosition,
 
     if (multmatrix != 0 || nForce != 0)
     {
-        ++counttrans;
+        counttrans++;
         if (multmatrix > 0)
         {
             MakeMatrix4x4(m, vPosition, qOrientation);
@@ -521,7 +521,7 @@ bool StaticPartNeedsMat(PartTriMesh* pPart, MdlNodeTriMesh* pNode,
     if (equal(pNode->m_vDiffuse, g_vOne) == 0 ||
         pPart->m_fAlpha != 1.0f ||
         equal(pPart->m_vSelfIllumColor, g_vZero) == 0 ||
-        pPart->m_pMaterial->m_bDecal != 0)
+        pPart->m_pMaterial->m_bDecal)
     {
         return true;
     }
@@ -691,7 +691,7 @@ void PartLightsaber::Draw(bool bRenderChildren)  // PC 0x00489E70 GOG 0x00489F40
         {
             int nHalf = MdlNodeLightsaber::NUM_PIECE_VERTS / 2;
             GLRender_BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
-            for (i = 0; i < nHalf; ++i)
+            for (i = 0; i < nHalf; i++)
             {
                 GLRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pTextureCoords[2 * i], pTextureCoords[2 * i + 1]);
                 GLRender::SetVertexData4f(Aurora::STREAM_NORMAL, pNormals[i].m_fX, pNormals[i].m_fY, pNormals[i].m_fZ, 1.0f);
@@ -709,7 +709,7 @@ void PartLightsaber::Draw(bool bRenderChildren)  // PC 0x00489E70 GOG 0x00489F40
                  i < MdlNodeLightsaber::NUM_PIECE_VERTS +
                      MdlNodeLightsaber::NUM_FRONT_SEGMENTS *
                      MdlNodeLightsaber::NUM_SEGMENT_VERTS + nHalf;
-                 ++i)
+                 i++)
             {
                 GLRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pTextureCoords[2 * (i + nHalf)],
                              pTextureCoords[2 * (i + nHalf) + 1]);
@@ -756,7 +756,7 @@ void PartLightsaber::Draw(bool bRenderChildren)  // PC 0x00489E70 GOG 0x00489F40
         int nEnd = MdlNodeLightsaber::NUM_PIECE_VERTS +
                    MdlNodeLightsaber::NUM_FRONT_SEGMENTS *
                    MdlNodeLightsaber::NUM_SEGMENT_VERTS;
-        for (nSegment = 1; nSegment < m_nSegments; ++nSegment)
+        for (nSegment = 1; nSegment < m_nSegments; nSegment++)
         {
             float fFraction = lightsabersegmentinterval /
                 (m_afSegmentAge[nPrevious] - m_afSegmentAge[nCurrent]);
@@ -771,9 +771,9 @@ void PartLightsaber::Draw(bool bRenderChildren)  // PC 0x00489E70 GOG 0x00489F40
                                            m_avSegmentPosition[nPrevious], fFraction);
                     qCurrent = slerp(m_aqSegmentOrientation[nCurrent],
                                      m_aqSegmentOrientation[nPrevious], fFraction);
-                    ++lightsabertotalsegments;
+                    lightsabertotalsegments++;
                     GLRender_BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
-                    for (i = 0; i < MdlNodeLightsaber::NUM_SEGMENT_VERTS; ++i)
+                    for (i = 0; i < MdlNodeLightsaber::NUM_SEGMENT_VERTS; i++)
                     {
                         GLRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pTextureCoords[2 * (nEnd + i)],
                                      pTextureCoords[2 * (nEnd + i) + 1]);
@@ -799,7 +799,7 @@ void PartLightsaber::Draw(bool bRenderChildren)  // PC 0x00489E70 GOG 0x00489F40
             if (--nPrevious < 0)
                 nPrevious += MdlNodeLightsaber::NUM_BACK_SEGMENTS;
         }
-        for (i = 0; i < MdlNodeLightsaber::NUM_SEGMENT_VERTS; ++i)
+        for (i = 0; i < MdlNodeLightsaber::NUM_SEGMENT_VERTS; i++)
         {
             fTrailLength = magnitude(avTrail[i]);
             if (fTrailLength != 0.0f)
@@ -811,7 +811,7 @@ void PartLightsaber::Draw(bool bRenderChildren)  // PC 0x00489E70 GOG 0x00489F40
             }
         }
         GLRender_BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
-        for (i = 0; i < MdlNodeLightsaber::NUM_PIECE_VERTS / 2; ++i)
+        for (i = 0; i < MdlNodeLightsaber::NUM_PIECE_VERTS / 2; i++)
         {
             GLRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pTextureCoords[2 * (nEnd + nHalf + i)],
                          pTextureCoords[2 * (nEnd + nHalf + i) + 1]);
@@ -851,7 +851,7 @@ void PartLightsaber::Draw(bool bRenderChildren)  // PC 0x00489E70 GOG 0x00489F40
             qOlder = m_aqSegmentOrientation[nPrevious];
             vCurrent = vNewer;
             qCurrent = qNewer;
-            for (nSegment = 1; nSegment < m_nSegments; ++nSegment)
+            for (nSegment = 1; nSegment < m_nSegments; nSegment++)
             {
                 Vector vNext = Interpolate(vOlder, vNewer, 2.0f);
                 Vector vOlderStart;
@@ -885,9 +885,9 @@ void PartLightsaber::Draw(bool bRenderChildren)  // PC 0x00489E70 GOG 0x00489F40
                     qPrevious = qCurrent;
                     vCurrent = Interpolate(vNewer, vNext, fFraction);
                     qCurrent = slerp(qNewer, qNext, fFraction);
-                    ++lightsabertotalsegments;
+                    lightsabertotalsegments++;
                     GLRender_BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
-                    for (i = 0; i < MdlNodeLightsaber::NUM_SEGMENT_VERTS; ++i)
+                    for (i = 0; i < MdlNodeLightsaber::NUM_SEGMENT_VERTS; i++)
                     {
                         GLRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pTextureCoords[2 * i], pTextureCoords[2 * i + 1]);
                         vVertex = Vector(pPositions[i].m_fX, pPositions[i].m_fY, pPositions[i].m_fZ);
@@ -915,7 +915,7 @@ void PartLightsaber::Draw(bool bRenderChildren)  // PC 0x00489E70 GOG 0x00489F40
                     nPrevious += MdlNodeLightsaber::NUM_BACK_SEGMENTS;
             }
             GLRender_BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
-            for (i = 0; i < MdlNodeLightsaber::NUM_PIECE_VERTS / 2; ++i)
+            for (i = 0; i < MdlNodeLightsaber::NUM_PIECE_VERTS / 2; i++)
             {
                 fTrailLength = magnitude(avTrail[i]);
                 if (fTrailLength != 0.0f)
@@ -1427,7 +1427,7 @@ void RenderFlat(VertexPrimitiveFlat* pPrimitive)  // Xbox 0x002DADC0
     }
 #endif
 
-    ++countparts;
+    countparts++;
     MdlNodeTriMesh* pNode = pPrimitive->m_pNode;
     int nBatches = pNode->m_lstIndexCounts.m_nCount;
 #ifdef _XBOX
@@ -1441,7 +1441,7 @@ void RenderFlat(VertexPrimitiveFlat* pPrimitive)  // Xbox 0x002DADC0
 
     if (nBatches != 0)
     {
-        for (int nBatch = 0; nBatch < nBatches; ++nBatch)
+        for (int nBatch = 0; nBatch < nBatches; nBatch++)
         {
             int nIndices = pNode->m_lstIndexCounts.m_pList[nBatch];
             GLRender::DrawElements((Aurora::AuroraPrimitiveTypes)pNode->m_nPrimitiveType, nIndices, 0,
@@ -3126,10 +3126,10 @@ void Gob::PartDraw(Part* pPart, bool bRenderLast)  // Xbox 0x002E29E0
         }
         if (rendermaxdepth)
         {
-            --rendermaxdepth;
-            for (int nChild = 0; nChild < pPart->m_lstChildren.m_nCount; ++nChild)
+            rendermaxdepth--;
+            for (int nChild = 0; nChild < pPart->m_lstChildren.m_nCount; nChild++)
                 PartDraw(pPart->m_lstChildren[nChild], bRenderLast);
-            ++rendermaxdepth;
+            rendermaxdepth++;
         }
         PopMatrix();
         currentcolor = vSavedColor;
@@ -3199,12 +3199,12 @@ void PartTriMesh::Project(const Vector& vPoint, float fDistance,  // Xbox 0x002E
             memset(GLRender::m_UsedVertices, 0,
                    pNode->m_nVertexCount * sizeof(unsigned short));
             ProcessFaces(vPoint, processedFaces, pNode);
-            for (int nFace = 0; nFace < pNode->m_lFaces.m_nCount; ++nFace)
+            for (int nFace = 0; nFace < pNode->m_lFaces.m_nCount; nFace++)
             {
                 ShadowInfo& face = processedFaces[nFace];
                 if (!(face.m_fDistance < 0.0f))
                 {
-                    for (int nEdge = 0; nEdge < 3; ++nEdge)
+                    for (int nEdge = 0; nEdge < 3; nEdge++)
                     {
                         if (face.m_anAdjacentFaces[nEdge] == MaxFace::NO_ADJACENT_FACE ||
                             !(processedFaces[face.m_anAdjacentFaces[nEdge]].m_fDistance *
@@ -3302,7 +3302,7 @@ void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance,  // Xbo
 #ifdef _XBOX
         AurDrawLine(pPart->m_vPosition, pPart->m_vPosition + localPlane.m_vNormal);
 #endif
-        ++counttrans;
+        counttrans++;
         if (pPart->m_fScale != 1.0f)
             GLRender::Scale(pPart->m_fScale, pPart->m_fScale, pPart->m_fScale);
         if ((systemmemoryshadows || !vPoint.IsZero()) != FALSE)
@@ -3316,7 +3316,7 @@ void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance,  // Xbo
                 SetBeaming();
             pPart->Project(vPoint, fDistance, localPlane, 0);
         }
-        for (int nChild = 0; nChild < pPart->m_lstChildren.m_nCount; ++nChild)
+        for (int nChild = 0; nChild < pPart->m_lstChildren.m_nCount; nChild++)
             PartVolumeProject(pPart->m_lstChildren[nChild], vPoint,
                               fDistance, localPlane);
         GLRender_PopCurrentMatrix();
@@ -3486,7 +3486,7 @@ void RenderLightMappedBumpDiffuse(VertexPrimitiveFlat* pPrimitive)  // Xbox 0x00
         Vector vEye = CurrentCamera->m_vPosition - vPosition;
         vEye = -qOrientation * vEye;
 #endif
-        for (int nLight = 0; nLight < lstLights.m_nCount; ++nLight)
+        for (int nLight = 0; nLight < lstLights.m_nCount; nLight++)
         {
             currentscene->m_pLightManager->DisableBumpMapLights();
             bumpmapvp->Enable(pPart, true);
@@ -3614,7 +3614,7 @@ void RenderLightMappedBumpSpecular(VertexPrimitiveFlat* pPrimitive)  // Xbox 0x0
         Vector vPosition;
         pPart->GetWorld(vPosition, qOrientation);
         Vector vEye = -qOrientation * (CurrentCamera->m_vPosition - vPosition);
-        for (int nLight = 0; nLight < lstLights.m_nCount; ++nLight)
+        for (int nLight = 0; nLight < lstLights.m_nCount; nLight++)
         {
             bumpmapvp->Enable(pPart, true);
             Vector vLight = lstLights[nLight]->m_vWorldPosition;
@@ -3729,7 +3729,7 @@ void RenderDiffuseBumpMappedPass(VertexPrimitiveFlat* pPrimitive)  // Xbox 0x002
         pPart->m_pMaterial->m_pBumpMap,
         currentscene->m_pNormalizationCubeMap, 0, 0);
 
-    for (int nLight = 0; nLight < lstLights.m_nCount; ++nLight)
+    for (int nLight = 0; nLight < lstLights.m_nCount; nLight++)
     {
         Vector vLight = lstLights[nLight]->m_vWorldPosition;
         Vector& vColor = lstLights[nLight]->m_vColor;
@@ -3824,7 +3824,7 @@ void RenderSpecularBumpMappedPass(VertexPrimitiveFlat* pPrimitive)  // Xbox 0x00
         pPart->m_pMaterial->m_pBumpMap, 0,
         currentscene->m_pNormalizationCubeMap);
 
-    for (int nLight = 0; nLight < lstLights.m_nCount; ++nLight)
+    for (int nLight = 0; nLight < lstLights.m_nCount; nLight++)
     {
         Vector vLight = lstLights[nLight]->m_vWorldPosition;
         Vector vEye = CurrentCamera->m_vPosition;
@@ -4094,7 +4094,7 @@ void RenderBumpMapped(VertexPrimitiveFlat* pPrimitive)
             Vector vPosition;
             pPart->GetWorld(vPosition, qOrientation);
             Vector vEye = -qOrientation * (CurrentCamera->m_vPosition - vPosition);
-            for (int nLight = 0; nLight < lstLights.m_nCount; ++nLight)
+            for (int nLight = 0; nLight < lstLights.m_nCount; nLight++)
             {
                 currentscene->m_pLightManager->DisableBumpMapLights();
                 bumpmapvp->Enable(pPart, true);
@@ -4386,7 +4386,7 @@ void RenderNormalMapped(VertexPrimitiveFlat* pPrimitive)  // PC 0x00492F00 GOG 0
         Vector vWorld;
         pPart->GetWorld(vWorld, qWorld);
         Vector vEye = -qWorld * (CurrentCamera->m_vPosition - vWorld);
-        for (int nLight = 0; nLight < lstLights.m_nCount; ++nLight)
+        for (int nLight = 0; nLight < lstLights.m_nCount; nLight++)
         {
             currentscene->m_pLightManager->DisableBumpMapLights();
             bumpmapvp->Enable(pPart, true);

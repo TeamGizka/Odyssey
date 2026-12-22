@@ -35,7 +35,7 @@ inline void AddExternalEdge(
     CExoStaticArrayList<CSWRoomSurfaceExternalEdge>& lstEdges,
     CSWRoomSurfaceExternalEdge edge)
 {
-    if (lstEdges.m_bStatic == FALSE)
+    if (!lstEdges.m_bStatic)
     {
         lstEdges.CExoArrayList<CSWRoomSurfaceExternalEdge>::Add(edge);
     }
@@ -103,7 +103,7 @@ void CSWRoomSurfaceMeshHitInfo::ClearOutput()  // Xbox 0x001F9960
 int CSWRoomSurfaceMeshHitInfo::ClearOutput()
 #endif
 {
-    m_bHit = 0;
+    m_bHit = FALSE;
     m_nHitMaterialMask = 0;
     m_vHitPosition = Vector(0.0f, 0.0f, 0.0f);
 #ifndef _XBOX
@@ -116,7 +116,7 @@ void CSWRoomSurfaceMeshHitInfo::ClearAll(unsigned long nMask)
     m_nHitFace = -1;
     m_nMaterialMask = nMask;
     m_nTraversalMask = 0;
-    m_bHit = 0;
+    m_bHit = FALSE;
     m_nHitMaterialMask = 0;
     m_vHitPosition = Vector(0.0f, 0.0f, 0.0f);
 }
@@ -128,7 +128,7 @@ void CSWRoomSurfaceMesh::ComputeTriangleAdjacency()
         m_pTriangleAdjacency = new int[m_nAdjacencyCount * 3];
         int* pVertexIndices = new int[m_nAdjacencyCount * 7];
 
-        for (int nTriangle = 0; nTriangle < m_nAdjacencyCount; ++nTriangle)
+        for (int nTriangle = 0; nTriangle < m_nAdjacencyCount; nTriangle++)
         {
             m_pTriangleAdjacency[nTriangle * 3] =
                 m_pTriangleAdjacency[nTriangle * 3 + 1] =
@@ -143,20 +143,20 @@ void CSWRoomSurfaceMesh::ComputeTriangleAdjacency()
         }
 
         BOOL bFoundEdge = FALSE;
-        for (int nFirst = 0; nFirst < m_nAdjacencyCount; ++nFirst)
+        for (int nFirst = 0; nFirst < m_nAdjacencyCount; nFirst++)
         {
-            for (int nFirstEdge = 1; nFirstEdge < 7; ++nFirstEdge)
+            for (int nFirstEdge = 1; nFirstEdge < 7; nFirstEdge++)
             {
-                for (int nSecond = nFirst + 1; nSecond < m_nAdjacencyCount; ++nSecond)
+                for (int nSecond = nFirst + 1; nSecond < m_nAdjacencyCount; nSecond++)
                 {
-                    for (int nSecondEdge = 1; nSecondEdge < 7; ++nSecondEdge)
+                    for (int nSecondEdge = 1; nSecondEdge < 7; nSecondEdge++)
                     {
                         if (pVertexIndices[nFirst * 7 + nFirstEdge - 1] ==
                                 pVertexIndices[nSecond * 7 + nSecondEdge - 1] &&
                             pVertexIndices[nFirst * 7 + nFirstEdge] ==
                                 pVertexIndices[nSecond * 7 + nSecondEdge])
                         {
-                            if (bFoundEdge == FALSE)
+                            if (!bFoundEdge)
                             {
                                 bFoundEdge = TRUE;
                             }
@@ -313,7 +313,7 @@ int CSWRoomSurfaceMesh::CheckAABBLineOfSight(Vector vStart, Vector vEnd,
     hitInfo.m_nMaterialMask = m_nLOSMaterialMask;
     if (CheckAABBNode(m_nAABBRootNode, vStart, vEnd, hitInfo) > 0)
     {
-        hitInfo.m_bHit = 1;
+        hitInfo.m_bHit = TRUE;
         hitInfo.m_vHitPosition = vEnd;
     }
 
@@ -344,7 +344,7 @@ int CSWRoomSurfaceMesh::CheckAABBWalkable(Vector vStart, Vector vEnd,
 
     if (nHits > 0)
     {
-        hitInfo.m_bHit = 1;
+        hitInfo.m_bHit = TRUE;
         hitInfo.m_vHitPosition = vEnd;
     }
 
@@ -377,7 +377,7 @@ int CSWRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd,
 
     if (nHits > 0)
     {
-        hitInfo.m_bHit = 1;
+        hitInfo.m_bHit = TRUE;
         hitInfo.m_vHitPosition = vEnd;
     }
 
@@ -443,7 +443,7 @@ int CSWRoomSurfaceMesh::CheckAABBNode(int nNode, const Vector& vStart, Vector& v
 
         Vector avVertices[3];
         Vector vNormal;
-        for (int i = 0; i < 3; ++i)
+        for (int i = 0; i < 3; i++)
         {
             avVertices[i] = m_pVertices[m_pFaces[nTriangle * 3 + i]];
         }
@@ -521,7 +521,7 @@ int CSWRoomSurfaceMesh::WeldEdgeVertices(CSWRoomSurfaceMesh* pOther,
                                          float fTolerance, const Vector& vPosition,
                                          const Vector& vOtherPosition)
 {
-    if (m_bBinary != FALSE)
+    if (m_bBinary)
     {
         return 0;
     }
@@ -559,7 +559,7 @@ int CSWRoomSurfaceMesh::SetRoomAdjacency(CSWRoomSurfaceMesh* pOther,
                                           const Vector& vOtherPosition)
 {
     int nPerimeter = 0;
-    if (m_bBinary != FALSE)
+    if (m_bBinary)
     {
         return 0;
     }
@@ -653,7 +653,7 @@ BOOL CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
     int anAdjacent[3];
     float afX[3], afY[3], afZ[3];
     int abInside[3];
-    int nTriangle = FindTriangle(vPosition, 1, vDirection);
+    int nTriangle = FindTriangle(vPosition, TRUE, vDirection);
     if (nTriangle == -1)
     {
         return FALSE;
@@ -662,7 +662,7 @@ BOOL CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
     {
         GetTriangleVertices(0, nTriangle, &anVertices[0], &anVertices[1],
                             &anVertices[2]);
-        for (int i = 0; i < 3; ++i)
+        for (int i = 0; i < 3; i++)
         {
             GetVertex(anVertices[i], &avVertices[i]);
         }
@@ -680,12 +680,12 @@ BOOL CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
         while (nTriangle >= 0 &&
                nTriangles < SWROOMSURFACEMESH_MAX_WALK_TRIANGLES)
         {
-            ++nTriangles;
+            nTriangles++;
             GetTriangleVertices(0, nTriangle, &anVertices[0], &anVertices[1],
                                 &anVertices[2]);
             GetTriangleAdjacency(0, nTriangle, &anAdjacent[0], &anAdjacent[1],
                                  &anAdjacent[2]);
-            for (int i = 0; i < 3; ++i)
+            for (int i = 0; i < 3; i++)
             {
                 GetVertex(anVertices[i], &afX[i], &afY[i], &afZ[i]);
                 GetVertex(anVertices[i], &avVertices[i]);
@@ -704,14 +704,14 @@ BOOL CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
                 fMinHeight = vPosition.m_fZ;
             }
             int nInside = 0;
-            for (int i = 0; i < 3; ++i)
+            for (int i = 0; i < 3; i++)
             {
                 int nNext = (i + 1) % 3;
                 if ((afY[i] - afY[nNext]) * (vEnd.m_fX - afX[i]) +
                     (afX[nNext] - afX[i]) * (vEnd.m_fY - afY[i]) >= 0.0)
                 {
                     abInside[i] = 1;
-                    ++nInside;
+                    nInside++;
                 }
                 else
                 {
@@ -742,7 +742,7 @@ BOOL CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
             if (nInside == 2)
             {
                 Vector vCrossing;
-                for (int i = 2; i >= 0; --i)
+                for (int i = 2; i >= 0; i--)
                 {
                     int nNext = (i + 1) % 3;
                     if (!abInside[i])
@@ -759,7 +759,7 @@ BOOL CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
             {
                 BOOL bFound = FALSE;
                 Vector vCrossing;
-                for (int i = 2; i >= 0 && !bFound; --i)
+                for (int i = 2; i >= 0 && !bFound; i--)
                 {
                     int nNext = (i + 1) % 3;
                     if (!abInside[i] &&
@@ -801,7 +801,7 @@ int CSWRoomSurfaceMesh::FindTriangle(const Vector& vPosition, BOOL bWalkable,
     Vector vBottom(vLocal.m_fX, vLocal.m_fY, -1000.0f);
     CSWRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF);
 
-    if (bWalkable != FALSE)
+    if (bWalkable)
     {
         CheckAABBWalkable(vTop, vBottom, hitInfo);
     }
@@ -817,7 +817,7 @@ int CSWRoomSurfaceMesh::FindTriangle(const Vector& vPosition, BOOL bWalkable,
         vOffset *= 0.001f;
         vTop += vOffset;
         vBottom += vOffset;
-        if (bWalkable != FALSE)
+        if (bWalkable)
         {
             CheckAABBWalkable(vTop, vBottom, hitInfo);
         }
@@ -1087,7 +1087,7 @@ void CSWRoomSurfaceMesh::TransformToWorld(const Vector& vPosition)
     {
         EXOLOG("CSWRoomSurfaceMesh::TransformToWorld() material %d\n", GetSurfaceMaterial(vPosition));
     }
-    if (m_bBinary == FALSE)
+    if (!m_bBinary)
     {
         CSWCollisionMesh::TransformToWorld(vPosition);
         if (m_lstAABBNodes.num != 0)
@@ -1116,7 +1116,7 @@ CSWRoomSurfaceMesh::CSWRoomSurfaceMesh()
     m_nWalkCheckMaterialMask = 0;
     m_nAllMaterialsMask = 0;
 
-    for (int nMaterial = 0; nMaterial < 32; ++nMaterial)
+    for (int nMaterial = 0; nMaterial < 32; nMaterial++)
     {
         CExoString sLabel;
         int nValue;
@@ -1186,7 +1186,7 @@ BOOL CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
     {
         if (LoadMeshString(&pCurrentData, &nRemaining,
                            (unsigned char*)pLine,
-                           SWROOMSURFACEMESH_LINE_LENGTH) != 1)
+                           SWROOMSURFACEMESH_LINE_LENGTH) != TRUE)
             break;
         char* pText = pLine;
         while (*pText == ' ')
@@ -1235,9 +1235,9 @@ BOOL CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
             SetVertexCount(m_nVertexCount);
             for (int nVertex = 0; nVertex < m_nVertexCount; nVertex++)
             {
-                if (LoadMeshString(&pCurrentData, &nRemaining,
+                if (!LoadMeshString(&pCurrentData, &nRemaining,
                                    (unsigned char*)pLine,
-                                   SWROOMSURFACEMESH_LINE_LENGTH) == 0)
+                                   SWROOMSURFACEMESH_LINE_LENGTH))
                 {
                     LoadDefaultMesh();
                     delete[] pLine;
@@ -1265,9 +1265,9 @@ BOOL CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
             int nFace;
             for (nFace = 0; nFace < m_nFaceCount; nFace++)
             {
-                if (LoadMeshString(&pCurrentData, &nRemaining,
+                if (!LoadMeshString(&pCurrentData, &nRemaining,
                                    (unsigned char*)pLine,
-                                   SWROOMSURFACEMESH_LINE_LENGTH) == 0)
+                                   SWROOMSURFACEMESH_LINE_LENGTH))
                 {
                     LoadDefaultMesh();
                     delete[] pLine;
@@ -1297,7 +1297,7 @@ BOOL CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
                     pSurfaceMaterial->GetINTEntry(
                         pnMaterials[nFace], sColumn, &bWalkable);
                 }
-                if (bWalkable != FALSE)
+                if (bWalkable)
                 {
                     pnWalkableMap[nFace] = nWalkable;
                     pnNonWalkableMap[nFace] = -1;
@@ -1382,9 +1382,9 @@ BOOL CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
                 {
                     lstParents.Add(pNode);
                     lstParentIndices.Add(nCurrent);
-                    if (LoadMeshString(&pCurrentData, &nRemaining,
+                    if (!LoadMeshString(&pCurrentData, &nRemaining,
                                        (unsigned char*)pLine,
-                                       SWROOMSURFACEMESH_LINE_LENGTH) == 0)
+                                       SWROOMSURFACEMESH_LINE_LENGTH))
                     {
                         LoadDefaultMesh();
                         delete[] pLine;
@@ -1413,9 +1413,9 @@ BOOL CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
                                 pParent->m_nLeftChild = nCurrent;
                                 lstParents.Add(pParent);
                                 lstParentIndices.Add(nParent);
-                                if (LoadMeshString(&pCurrentData, &nRemaining,
+                                if (!LoadMeshString(&pCurrentData, &nRemaining,
                                                    (unsigned char*)pLine,
-                                                   SWROOMSURFACEMESH_LINE_LENGTH) == 0)
+                                                   SWROOMSURFACEMESH_LINE_LENGTH))
                                 {
                                     LoadDefaultMesh();
                                     delete[] pLine;
@@ -1467,7 +1467,7 @@ BOOL CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
     delete[] pnWalkableMap;
     delete[] pnNonWalkableMap;
     delete[] pnOriginalFaces;
-    if (bFoundAABB == FALSE)
+    if (!bFoundAABB)
         LoadDefaultMesh();
     else
     {

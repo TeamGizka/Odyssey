@@ -155,7 +155,7 @@ CExoString CExoImeUI::FormatCandidateList(CANDIDATELIST* pList)
     if (nEnd >= pList->dwCount)
         nEnd = pList->dwCount;
     char sItem[CANDIDATE_TEXT_BUFFER_SIZE];
-    for (unsigned long i = pList->dwPageStart; i < nEnd; ++i)
+    for (unsigned long i = pList->dwPageStart; i < nEnd; i++)
     {
         char* pCandidate = (char*)pList + pList->dwOffset[i];
         sItem[lstrlenA(pCandidate)] = 0;
@@ -171,9 +171,9 @@ void CExoImeUI::HandleImeKeyDown(HWND hWnd, unsigned int, long nParam)
     if (nParam & GCS_RESULTSTR)
     {
         if (nParam & GCS_RESULTCLAUSE)
-            GetResultString(hWnd, 1);
+            GetResultString(hWnd, TRUE);
         else
-            GetResultString(hWnd, 0);
+            GetResultString(hWnd, FALSE);
     }
     else if (nParam & GCS_COMPSTR)
         GetCompositionString(hWnd, nParam);
@@ -187,7 +187,7 @@ void CExoImeUI::UpdateCandidateList(HWND hWnd, unsigned long nLists)
     if (hContext == 0)
         return;
     unsigned long nList;
-    for (nList = 0; nList < MAX_CANDIDATE_LISTS; ++nList)
+    for (nList = 0; nList < MAX_CANDIDATE_LISTS; nList++)
         if ((1UL << nList) & nLists)
             break;
     if (nList == MAX_CANDIDATE_LISTS)

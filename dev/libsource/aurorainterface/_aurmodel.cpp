@@ -15,7 +15,7 @@ unsigned char* CAuroraModel::GetModelDataPtr()
     {
         return m_pRes->GetMDLDataPtr();
     }
-    return 0;
+    return NULL;
 }
 // PC 0x00783920 GOG 0x00783720 Xbox 0x00330D60
 int CAuroraModel::Load()
@@ -40,7 +40,7 @@ unsigned char* CAuroraModel::GetPtrToResHelperInfo()
 
     if (m_pRes == NULL || m_pRes->GetDemands() < 1)
     {
-        return 0;
+        return NULL;
     }
     nMDLDataPtr = GetModelDataPtr();
     return nMDLDataPtr - sizeof(SMDLDataTrailer);

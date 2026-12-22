@@ -323,7 +323,7 @@ BOOL CTlkTable::FetchInternal(unsigned long nStrRef, STR_RES& strRes, BOOL bPars
         return TRUE;
     }
 
-    for (int nPackage = 0; nPackage < NUM_CONTENT_PKGS; ++nPackage)
+    for (int nPackage = 0; nPackage < NUM_CONTENT_PKGS; nPackage++)
     {
         CTlkFile* pFile = m_aFiles[nPackage * 2 + m_currentGender];
         if (pFile != NULL)
@@ -442,7 +442,7 @@ void CTlkTable::ParseStr(CExoString& sText)
         {
             if (pText[nPos + 1] == '<')
             {
-                ++nPos;
+                nPos++;
                 if (!m_bRemove)
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
@@ -458,7 +458,7 @@ void CTlkTable::ParseStr(CExoString& sText)
                 }
                 sValue = "<UNRECOGNIZED TOKEN>";
                 int nTokenStart = nPos + 1;
-                for (++nPos; ; ++nPos)
+                for (++nPos; ; nPos++)
                 {
                     if (pText[nPos] == '\0')
                     {
@@ -476,7 +476,7 @@ void CTlkTable::ParseStr(CExoString& sText)
                     {
                         unsigned long nToken = 0;
                         int nMultiplier = 1;
-                        for (int nDigit = nPos - 1; nDigit >= nTokenStart + CUSTOMTOKEN_PREFIX_LENGTH; --nDigit)
+                        for (int nDigit = nPos - 1; nDigit >= nTokenStart + CUSTOMTOKEN_PREFIX_LENGTH; nDigit--)
                         {
                             if (pText[nDigit] < '0' || pText[nDigit] > '9')
                             {
@@ -547,7 +547,7 @@ TokenDone:
         {
             if (pText[nPos + 1] == '{')
             {
-                ++nPos;
+                nPos++;
                 BOOL bRemove = m_bRemove;
                 if (!bRemove)
                 {
@@ -562,7 +562,7 @@ TokenDone:
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
                 }
-                for (++nPos; pText[nPos] != '\0'; ++nPos)
+                for (++nPos; pText[nPos] != '\0'; nPos++)
                 {
                     if (pText[nPos] == '}')
                     {
@@ -572,7 +572,7 @@ TokenDone:
                 nStart = nPos + 1;
             }
         }
-        ++nPos;
+        nPos++;
     }
     if (nStart > 0)
     {

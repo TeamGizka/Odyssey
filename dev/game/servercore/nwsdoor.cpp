@@ -74,7 +74,7 @@ void CSWSDoor::AIUpdate()
         &nDiffDay, &nDiffTime);
     if (nDiffTime >= 6000)
     {
-        if (m_nLastUpdateMilliseconds != 0 && GetDead() == 0)
+        if (m_nLastUpdateMilliseconds != 0 && !GetDead())
         {
             if (m_nPCLevelAtSpawn == 0)
             {
@@ -94,7 +94,7 @@ void CSWSDoor::AIUpdate()
 // PC 0x0057F480 GOG 0x0057F500 Xbox 0x00224EF0
 BOOL CSWSDoor::GetDead()
 {
-    if (m_bPlotObject != FALSE)
+    if (m_bPlotObject)
     {
         return FALSE;
     }
@@ -220,7 +220,7 @@ BOOL CSWSDoor::NoNonWalkPolysInDoor(const Vector& vStart, const Vector& vEnd,
                                     const float& fRadius, CWalkHitInfo* pHitInfo)
 {
     CSWCollisionMesh* pMesh = m_apCollisionMesh[m_nOpenState];
-    if (pMesh == 0)
+    if (pMesh == NULL)
     {
         return FALSE;
     }
@@ -235,7 +235,7 @@ BOOL CSWSDoor::NoNonWalkPolysInDoor(const Vector& vStart, const Vector& vEnd,
 // PC 0x0057F6F0 GOG 0x0057F770 Xbox 0x00225150
 void CSWSDoor::DoDamage(int nDamage)
 {
-    if (m_bPlotObject == FALSE)
+    if (!m_bPlotObject)
     {
         CSWSObject::DoDamage(nDamage);
     }
@@ -321,19 +321,19 @@ Vector CSWSDoor::GetNearestActionPoint(const Vector& vPosition, BOOL bClosed)
 // PC 0x0057FAE0 GOG 0x0057FB60 Xbox 0x00225530
 CSWSObject* CSWSDoor::GetLinkedObject()
 {
-    CSWSObject* pLinkedObject = 0;
+    CSWSObject* pLinkedObject = NULL;
     if (m_nLinkedToFlags == DOOR_LINK_DOOR || m_nLinkedToFlags == DOOR_LINK_WAYPOINT)
     {
         CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
         pLinkedObject = pServerApp->GetDoorByGameObjectID(m_oidLinkedObject);
-        if (pLinkedObject == 0)
+        if (pLinkedObject == NULL)
         {
             pServerApp = g_pAppManager->m_pServerExoApp;
             m_oidLinkedObject = pServerApp->GetModule()
                 ->FindObjectByTagOrdinal(m_sLinkedTo, 0UL);
             pServerApp = g_pAppManager->m_pServerExoApp;
             CGameObject* pGameObject = pServerApp->GetGameObject(m_oidLinkedObject);
-            if (pGameObject != 0)
+            if (pGameObject != NULL)
             {
                 pLinkedObject = pGameObject->AsSWSObject();
             }
@@ -352,7 +352,7 @@ int CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x005801E0 GOG 0x00580260
 
     nState = 2;
     pGameObject = g_pAppManager->m_pServerExoApp->GetGameObject(oidOpener);
-    if (pGameObject != 0)
+    if (pGameObject != NULL)
     {
         pOpener = pGameObject->AsSWSObject();
         if ((pOpener->m_vPosition - m_vPosition) * m_vOrientation > 0.0f)
@@ -363,7 +363,7 @@ int CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x005801E0 GOG 0x00580260
     m_oidLastOpener = oidOpener;
     SetOpenState(nState, 1);
     pLinkedObject = GetLinkedObject();
-    if (pLinkedObject != 0 && pLinkedObject->AsSWSDoor() != 0)
+    if (pLinkedObject != NULL && pLinkedObject->AsSWSDoor() != NULL)
     {
         pLinkedObject->AsSWSDoor()->SetOpenState(nState, 1);
     }
@@ -387,7 +387,7 @@ BOOL CSWSDoor::SaveDoor(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldBYTE(pStruct, m_nWillSave, "Will");
     pRes->WriteFieldBYTE(pStruct, m_nReflexSave, "Ref");
     pRes->WriteFieldSHORT(pStruct, m_nMaxHitPoints, "HP");
-    pRes->WriteFieldSHORT(pStruct, GetCurrentHitPoints(0), "CurrentHP");
+    pRes->WriteFieldSHORT(pStruct, GetCurrentHitPoints(FALSE), "CurrentHP");
     pRes->WriteFieldBYTE(pStruct, m_bPlotObject, "Plot");
     pRes->WriteFieldBYTE(pStruct, m_bNotBlastable, "NotBlastable");
     pRes->WriteFieldBYTE(pStruct, m_bMin1HP, "Min1HP");
@@ -549,9 +549,9 @@ BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
         m_nMaxHitPoints = pRes->ReadFieldSHORT(pStruct, "HP", bSuccess, nDefault);
     }
     int nHitPoints = pRes->ReadFieldSHORT(pStruct, "CurrentHP", bSuccess,
-                                          GetCurrentHitPoints(0));
-    if (bLoadTemplate && nHitPoints > CSWSObject::GetMaxHitPoints(0))
-        SetCurrentHitPoints(CSWSObject::GetMaxHitPoints(0));
+                                          GetCurrentHitPoints(FALSE));
+    if (bLoadTemplate && nHitPoints > CSWSObject::GetMaxHitPoints(FALSE))
+        SetCurrentHitPoints(CSWSObject::GetMaxHitPoints(FALSE));
     else
         SetCurrentHitPoints(nHitPoints);
     {
@@ -831,17 +831,17 @@ void CSWSDoor::PostProcess()
         pEffect->m_bExposed = FALSE;
         pEffect->SetInteger(0, CSWSEffectListHandler::DAMAGE_FLAG_ALL);
         pEffect->SetInteger(1, m_nHardness);
-        ApplyEffect(pEffect, 0, 0);
+        ApplyEffect(pEffect, FALSE, FALSE);
         m_bApplyingPostProcessEffects = FALSE;
     }
 
-    if (m_bVisibleModel == FALSE)
+    if (!m_bVisibleModel)
     {
         SetOpenState(OPEN_STATE_DESTROYED, 1);
         m_bPlotObject = TRUE;
     }
 
-    if (m_bStatic != FALSE)
+    if (m_bStatic)
     {
         CExoString sStaticAnim;
         bool bNotFound;
@@ -929,13 +929,13 @@ void CSWSDoor::SetOpenState(unsigned char nOpenState, BOOL bImmediate)
     unsigned char nState;
 
 #ifdef _XBOX
-    if (m_bVisibleModel == FALSE)
+    if (!m_bVisibleModel)
     {
         nOpenState = 3;
     }
     nState = nOpenState;
 #else
-    if (m_bVisibleModel == FALSE)
+    if (!m_bVisibleModel)
     {
         nState = 3;
     }
@@ -945,7 +945,7 @@ void CSWSDoor::SetOpenState(unsigned char nOpenState, BOOL bImmediate)
     }
 #endif
     m_nTargetOpenState = nState;
-    if (bImmediate == FALSE)
+    if (!bImmediate)
     {
         m_nOpenState = nState;
     }
@@ -980,7 +980,7 @@ void CSWSDoor::MoveToNextOpenState()
     if (nNewState != nOldState && nNewState != 3)
     {
         pArea = GetArea();
-        if (pArea != 0)
+        if (pArea != NULL)
         {
             pArea->BudgeCreatures(m_vPosition, m_vMoveToPosition,
                                   m_vMoveToNormal, m_nId,
@@ -1103,7 +1103,7 @@ BOOL CSWSDoor::GetMeshBoundingBox(Vector vPosition, Vector vOrientation,  // PC 
     vBoundsMax.m_fY = 0.0f;
     vBoundsMax.m_fZ = 0.0f;
     bSuccess = TRUE;
-    for (; nMesh <= CSWDoorSurfaceMesh::DOOR_STATE_OPEN2; ++nMesh)
+    for (; nMesh <= CSWDoorSurfaceMesh::DOOR_STATE_OPEN2; nMesh++)
     {
         m_apCollisionMesh[nMesh]->m_vWorldPosition = vPosition;
         Quaternion qOrientation = m_qOrientation;
@@ -1200,13 +1200,13 @@ int CSWSDoor::LoadFromTemplate(CResRef const& cResRef)
     CResStruct topStruct;
     CResGFF* pRes = new CResGFF(0x7FA, "UTD ", cResRef);
 
-    if (pRes->m_bLoaded == FALSE)
+    if (!pRes->m_bLoaded)
     {
         delete pRes;
         return 0;
     }
     pRes->GetTopLevelStruct(&topStruct);
-    result = LoadDoor(pRes, &topStruct, 1);
+    result = LoadDoor(pRes, &topStruct, TRUE);
     delete pRes;
     return result;
 }
@@ -1215,12 +1215,12 @@ void CSWSDoor::RemoveFromArea()
 {
     if (NWSDOOR_DEBUG)
     {
-        EXOLOG("CSWSDoor::RemoveFromArea() load door %d\n", LoadDoor(NULL, NULL, 0));
+        EXOLOG("CSWSDoor::RemoveFromArea() load door %d\n", LoadDoor(NULL, NULL, FALSE));
     }
-    if (GetArea() != 0)
+    if (GetArea() != NULL)
     {
         GetArea()->RemoveObjectFromArea(m_nId);
-        if (GetArea()->m_pTrapList.Contains(m_nId) == 1)
+        if (GetArea()->m_pTrapList.Contains(m_nId) == TRUE)
         {
             OBJECT_ID oidObject = m_nId;
             CSWSArea* pArea = GetArea();
@@ -1228,8 +1228,8 @@ void CSWSDoor::RemoveFromArea()
         }
         GetArea()->RemoveStaticBoundingBox(m_nId);
     }
-    SetArea(0);
-    SetPosition(Vector(0.0f, 0.0f, 0.0f), 1, 1, 0);
+    SetArea(NULL);
+    SetPosition(Vector(0.0f, 0.0f, 0.0f), TRUE, TRUE, FALSE);
 }
 // PC 0x005822B0 GOG 0x00582330 Xbox 0x00227A60
 CSWSDoor::~CSWSDoor()
@@ -1265,7 +1265,7 @@ void CSWSDoor::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
     {
         SetArea(pArea);
         Vector vPosition(fX, fY, fZ);
-        SetPosition(vPosition, 0, 1, 0);
+        SetPosition(vPosition, FALSE, TRUE, FALSE);
         pArea->AddObjectToArea(m_nId, bLoadingGame);
         pArea->m_aSubAreas.Add(m_nId);
         if (m_apCollisionMesh != NULL)
@@ -1354,7 +1354,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 pWeapon = pCreature->m_pInventory->GetItemInSlot(INVENTORY_SLOT_CREATUREWEAPON3);
         }
         m_oidLastAttacker = oidCaller;
-        SetLastHostileActor(oidCaller, 0);
+        SetLastHostileActor(oidCaller, FALSE);
         if (pCreature != NULL)
         {
             pCreature->BroadcastCombatStateToParty(OBJECT_INVALID);
@@ -1419,7 +1419,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             }
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DAMAGED:
             m_oidLastDamager = oidCaller;
-            SetLastHostileActor(oidCaller, 0);
+            SetLastHostileActor(oidCaller, FALSE);
             g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_DAMAGED], m_nId, 1);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DEATH:
@@ -1451,12 +1451,12 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                     m_bLocked = FALSE;
                     OpenDoor(m_nId);
                 }
-                else if (bBlastAttempt == FALSE || bTriggered != FALSE)
+                else if (!bBlastAttempt || bTriggered)
                 {
                     CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCaller);
                     if ((pCreature == NULL || !pCreature->GetStats()->GetEffectImmunity(
                              CSWSEffectListHandler::IMMUNITY_TYPE_MINE, NULL)) &&
-                        (bForce || (GetReputation(oidCaller, 0) < MIN_FRIENDLY_REPUTATION &&
+                        (bForce || (GetReputation(oidCaller, FALSE) < MIN_FRIENDLY_REPUTATION &&
                                     m_nFactionId != pCreature->GetStats()->m_nFactionId)) && m_bTrapFlag)
                     {
                         if (pCreature != NULL)
@@ -1492,7 +1492,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 else if (m_bTrapFlag)
                 {
                     pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCaller);
-                    int nRoll = pCreature->m_pStats->GetSkillRank(CSWRules::SKILL_DEMOLITIONS, NULL, 0) / 2 + TRAP_RECOVER_ROLL_BASE;
+                    int nRoll = pCreature->m_pStats->GetSkillRank(CSWRules::SKILL_DEMOLITIONS, NULL, FALSE) / 2 + TRAP_RECOVER_ROLL_BASE;
                     nRoll += pEvent->GetInteger(3);
                     BOOL bSuccess = FALSE;
                     if (nRoll >= GetOpenLockDC())
@@ -1517,7 +1517,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                     g_pTlkTable->SetCustomToken(2, CExoString(nRoll));
                     g_pTlkTable->SetCustomToken(3, "20");
                     g_pTlkTable->SetCustomToken(4, CExoString(
-                        pCreature->m_pStats->GetSkillRank(CSWRules::SKILL_DEMOLITIONS, NULL, 0)));
+                        pCreature->m_pStats->GetSkillRank(CSWRules::SKILL_DEMOLITIONS, NULL, FALSE)));
                     g_pTlkTable->SetCustomToken(5, CExoString(pEvent->GetInteger(3)));
                     g_pTlkTable->SetCustomToken(6, CExoString(GetOpenLockDC()));
                     CExoString sMessage = g_pSWTlkTable->Fetch(STRREF_BLAST_FEEDBACK, NULL, 0, 0);
@@ -1554,10 +1554,10 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 m_sLastListenText = pEvent->GetString(0);
                 g_pAppManager->GetServerExoApp()->SetLastConversation(pEvent->GetString(0));
                 m_nConversationType = pEvent->GetInteger(2);
-                g_pAppManager->GetServerExoApp()->SetActionConversation(1);
+                g_pAppManager->GetServerExoApp()->SetActionConversation(TRUE);
                 g_pAppManager->GetServerExoApp()->SetIgnoreConversationStartRange(pEvent->GetInteger(3));
                 ClearMatchedExpressionStrings();
-                for (int i = 1; i < pEvent->GetInteger(0); ++i)
+                for (int i = 1; i < pEvent->GetInteger(0); i++)
                     AddMatchedExpressionString(pEvent->GetString(i));
                 CExoString* pScript = &m_asScripts[SCRIPT_ON_DIALOG];
                 if (pScript == NULL || *pScript == "default")
@@ -1580,7 +1580,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 m_bLastSpellCastAtMeHarmful = pEvent->GetInteger(1);
                 if (m_bLastSpellCastAtMeHarmful)
                 {
-                    SetLastHostileActor(m_oidLastSpellCaster, 0);
+                    SetLastHostileActor(m_oidLastSpellCaster, FALSE);
                     OBJECT_ID oidCaster = m_oidLastSpellCaster;
                     CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCaster);
                     if (pCreature != NULL)
@@ -1607,7 +1607,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                     if (pCreature == NULL || g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState)
                     {
                         if (pArea != NULL)
-                            pArea->SetTransitionPending(0, 0);
+                            pArea->SetTransitionPending(FALSE, 0);
                     }
                     else if (pArea != NULL && m_sLinkedToModule.GetLength() > 0)
                     {
@@ -1619,15 +1619,15 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                                 if (pCreature->GetDead() || pCreature->GetDeadTemp())
                                 {
                                     g_pAppManager->GetClientExoApp()->GetInGameGui()->StopGlobalFade();
-                                    pArea->SetTransitionPending(0, 0);
+                                    pArea->SetTransitionPending(FALSE, 0);
                                 }
                                 else
                                 {
                                     CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
-                                    pServer->SetMoveToModulePending(1);
+                                    pServer->SetMoveToModulePending(TRUE);
                                     pServer->SetMoveToModuleString(m_sLinkedToModule);
                                     pServer->SetMoveToModuleStartWaypoint(m_sLinkedTo);
-                                    pArea->SetTransitionPending(0, 0);
+                                    pArea->SetTransitionPending(FALSE, 0);
                                 }
                             }
                         }
@@ -1644,8 +1644,8 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                                 g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                                     0, 500, m_nId, m_nId, CServerAIMaster::EVENT_SIGNAL_EVENT, pNextEvent);
                                 g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(0, 0.0f, 0.5f, Vector());
-                                pArea->SetTransitionPending(1, nId);
-                                g_pAppManager->GetServerExoApp()->SetPauseState(2, 0);
+                                pArea->SetTransitionPending(TRUE, nId);
+                                g_pAppManager->GetServerExoApp()->SetPauseState(2, FALSE);
                             }
                             else
                             {
@@ -1657,7 +1657,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 }
                 else
                 {
-                    if ((m_asScripts[SCRIPT_ON_CLICK].IsEmpty() || m_asScripts[SCRIPT_ON_CLICK] == "default") && GetIsLinked() == 1)
+                    if ((m_asScripts[SCRIPT_ON_CLICK].IsEmpty() || m_asScripts[SCRIPT_ON_CLICK] == "default") && GetIsLinked() == TRUE)
                         m_asScripts[SCRIPT_ON_CLICK] = "NW_G0_Transition";
                     CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(pEvent->GetObjectID(0));
                     if (pPlayer != NULL && m_nLoadScreenId != 0)
@@ -1674,7 +1674,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     else if (nEventId == CServerAIMaster::EVENT_TIMED_EVENT)
     {
         if (pEventData != NULL)
-            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId, 1);
+            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId, TRUE);
     }
     else if (nEventId == CServerAIMaster::EVENT_OPEN_OBJECT)
         OpenDoor(oidCaller);
@@ -1690,7 +1690,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     else if (nEventId == CServerAIMaster::EVENT_APPLY_EFFECT)
     {
         if (pEventData != NULL)
-            ApplyEffect((CGameEffect*)pEventData, 0, 0);
+            ApplyEffect((CGameEffect*)pEventData, FALSE, FALSE);
     }
     else if (nEventId == CServerAIMaster::EVENT_DESTROY_OBJECT)
     {
@@ -1722,7 +1722,7 @@ int CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
     int bSuccess;
     BOOL bResult = TRUE;
 
-    if (bLoadTemplate != FALSE)
+    if (bLoadTemplate)
     {
         CResRef cTemplate = pRes->ReadFieldCResRef(
             pStruct, "TemplateResRef", bSuccess, "");
@@ -1750,9 +1750,9 @@ int CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
     }
     else
     {
-        bResult = LoadDoor(pRes, pStruct, 0);
+        bResult = LoadDoor(pRes, pStruct, FALSE);
     }
-    if (bResult != FALSE)
+    if (bResult)
     {
         CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
         pServerApp->GetModule()->AddObjectToLookupTable(m_sTag, m_nId);
@@ -1771,7 +1771,7 @@ int CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // Xbox 0x00225C00
 
     nState = 2;
     pGameObject = g_pAppManager->m_pServerExoApp->GetGameObject(oidOpener);
-    if (pGameObject != 0)
+    if (pGameObject != NULL)
     {
         pOpener = pGameObject->AsSWSObject();
         Vector vDelta;
@@ -1784,7 +1784,7 @@ int CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // Xbox 0x00225C00
     m_oidLastOpener = oidOpener;
     SetOpenState(nState, 1);
     pLinkedObject = GetLinkedObject();
-    if (pLinkedObject != 0 && pLinkedObject->AsSWSDoor() != 0)
+    if (pLinkedObject != NULL && pLinkedObject->AsSWSDoor() != NULL)
     {
         pLinkedObject->AsSWSDoor()->SetOpenState(nState, 1);
     }

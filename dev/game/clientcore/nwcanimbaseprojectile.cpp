@@ -18,7 +18,7 @@ BOOL CSWCAnimBaseProjectile::LoadModel(const CResRef& sResRef,
 
     sResRef.CopyToString(sModel);
     m_pModel = NewCAurObject(sModel, "projectile", 0, 0);
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -62,7 +62,7 @@ BOOL CSWCAnimBaseProjectile::SetAnimation(unsigned short nAnimation,
 // PC 0x0075B130 GOG 0x0075AF70 Xbox 0x001370B0
 BOOL CSWCAnimBaseProjectile::SetOrientation(const Vector& vFacing)
 {
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }

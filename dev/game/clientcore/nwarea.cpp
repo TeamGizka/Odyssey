@@ -36,15 +36,15 @@ CSWArea::CSWArea()
     m_nWind = 0;
     m_nDynAmbientColor = 0;
     m_bNoRest = FALSE;
-    m_pnStaticObjectsTriangleStart = 0;
-    m_pnStaticObjectsTriangleCount = 0;
-    m_pnStaticObjectsVertexStart = 0;
-    m_pnStaticObjectsVertexCount = 0;
-    m_poidStaticObjectsObjectIds = 0;
-    m_pnStaticObjectTriangles = 0;
-    m_pvStaticObjectVertices = 0;
-    m_pvStaticBoundingBoxes = 0;
-    m_poidStaticBBObjectIds = 0;
+    m_pnStaticObjectsTriangleStart = NULL;
+    m_pnStaticObjectsTriangleCount = NULL;
+    m_pnStaticObjectsVertexStart = NULL;
+    m_pnStaticObjectsVertexCount = NULL;
+    m_poidStaticObjectsObjectIds = NULL;
+    m_pnStaticObjectTriangles = NULL;
+    m_pvStaticObjectVertices = NULL;
+    m_pvStaticBoundingBoxes = NULL;
+    m_poidStaticBBObjectIds = NULL;
     m_nCameraStyle = 0;
     m_bDayNightCycle = TRUE;
     m_nShadowOpacity = 50;
@@ -198,22 +198,22 @@ void CSWArea::GrowStaticObjectTriangles(int nAdditional)
 int CSWArea::InitializeStaticObjects()
 {
     m_nStaticObjectVertices = 0;
-    m_pnStaticObjectTriangles = 0;
+    m_pnStaticObjectTriangles = NULL;
     m_nStaticObjectTriangles = 0;
-    m_pvStaticObjectVertices = 0;
+    m_pvStaticObjectVertices = NULL;
     m_nStaticObjects = 0;
     m_nStaticObjectsFilled = 0;
-    m_pnStaticObjectsTriangleStart = 0;
-    m_pnStaticObjectsTriangleCount = 0;
-    m_pnStaticObjectsVertexStart = 0;
-    m_pnStaticObjectsVertexCount = 0;
-    m_poidStaticObjectsObjectIds = 0;
+    m_pnStaticObjectsTriangleStart = NULL;
+    m_pnStaticObjectsTriangleCount = NULL;
+    m_pnStaticObjectsVertexStart = NULL;
+    m_pnStaticObjectsVertexCount = NULL;
+    m_poidStaticObjectsObjectIds = NULL;
     m_nStaticObjectVertexArraySize = 0;
     m_nStaticObjectTriangleArraySize = 0;
     m_nStaticBoundingBoxes = 0;
     m_nStaticBoundingBoxesFilled = 0;
-    m_pvStaticBoundingBoxes = 0;
-    m_poidStaticBBObjectIds = 0;
+    m_pvStaticBoundingBoxes = NULL;
+    m_poidStaticBBObjectIds = NULL;
     return 0;
 }
 // PC 0x005A16D0 GOG 0x005A1740 Xbox 0x000BE530

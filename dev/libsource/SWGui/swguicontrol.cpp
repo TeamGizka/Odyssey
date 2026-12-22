@@ -557,7 +557,7 @@ inline CSWGuiButton::~CSWGuiButton()
 CSWGuiNavigable::CSWGuiNavigable()
 {
     for (int i = 0; i < 4; i++)
-    { m_apMoveToControl[i] = 0; }
+    { m_apMoveToControl[i] = NULL; }
 #ifndef _XBOX
     m_bFocusable = 1;
 #endif
@@ -773,7 +773,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041C830 G
             else if (m_nTopVisibleItem < m_cScrollBar.GetMaxValue() - 1 &&
                      m_nBottomVisibleItem < m_nVisibleItems + m_cScrollBar.GetMaxValue() - 1)
             {
-                ++m_nTopVisibleItem;
+                m_nTopVisibleItem++;
                 m_bScrollToSelected = 0;
                 m_cScrollBar.SetCurValue(m_nTopVisibleItem);
                 OrganizeControls();
@@ -814,7 +814,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041C830 G
             }
             else if (m_nTopVisibleItem > 0)
             {
-                --m_nTopVisibleItem;
+                m_nTopVisibleItem--;
                 m_bScrollToSelected = 0;
                 m_cScrollBar.SetCurValue(m_nTopVisibleItem);
                 OrganizeControls();

@@ -140,7 +140,7 @@ CSWGuiCreateItemMenu::CSWGuiCreateItemMenu(CSWGuiManager* pManager)
         }
         else
         {
-            C2DA* pBaseItems = new C2DA("BASEITEMS", 0);
+            C2DA* pBaseItems = new C2DA("BASEITEMS", FALSE);
             EXOXBOXVERIFY(pBaseItems->Load2DArray());
             CExoString sLabel;
             pBaseItems->GetCExoStringEntry(i - 1, "Label", &sLabel);

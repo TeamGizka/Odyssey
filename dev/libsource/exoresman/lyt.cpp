@@ -70,20 +70,20 @@ Vector CLYT::GetObstaclePosition(int nObstacle)
 CLYT::CLYT()
 {
     m_nRoomCount = 0;
-    m_pRoomNames = 0;
-    m_pRoomPositions = 0;
+    m_pRoomNames = NULL;
+    m_pRoomPositions = NULL;
     m_nTrackCount = 0;
-    m_pTrackNames = 0;
-    m_pTrackPositions = 0;
+    m_pTrackNames = NULL;
+    m_pTrackPositions = NULL;
     m_nObstacleCount = 0;
-    m_pObstacleNames = 0;
-    m_pObstaclePositions = 0;
+    m_pObstacleNames = NULL;
+    m_pObstaclePositions = NULL;
     m_nDoorHookCount = 0;
-    m_pDoorHookNames = 0;
-    m_pDoorHookTargets = 0;
-    m_pDoorHookPositions = 0;
-    m_pDoorHookOrientations = 0;
-    m_pDoorHookIds = 0;
+    m_pDoorHookNames = NULL;
+    m_pDoorHookTargets = NULL;
+    m_pDoorHookPositions = NULL;
+    m_pDoorHookOrientations = NULL;
+    m_pDoorHookIds = NULL;
 }
 // PC 0x006294A0 GOG 0x00629370 Xbox 0x0015C1F0
 CLYT::~CLYT()
@@ -128,7 +128,7 @@ int CLYT::LoadLayout(const CExoString& sLayout)
     int i;
     {
         CResRef cResRef(sLayout);
-        SetResRef(cResRef, 0);
+        SetResRef(cResRef, FALSE);
     }
 
     if (m_pRes->Demand() == 0)
@@ -154,7 +154,7 @@ int CLYT::LoadLayout(const CExoString& sLayout)
         }
         pCurrent += strlen(pLine) + 2;
         sscanf(pCurrent, "%[^\r\n]", pLine);
-    } while (bFoundLayout == FALSE);
+    } while (!bFoundLayout);
 
     sscanf(pLine, "%*s%d", &m_nRoomCount);
     pCurrent += strlen(pLine) + 2;

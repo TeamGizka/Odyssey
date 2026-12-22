@@ -53,7 +53,7 @@ CLIP::CLIP()
 {
     m_nNumVisemes = 0;
     m_AnimLength = 0.0;
-    m_pLipData = 0;
+    m_pLipData = NULL;
 }
 // PC 0x0077FCC0 GOG 0x0077FAC0
 CLIP::~CLIP()
@@ -71,7 +71,7 @@ BOOL CLIP::LoadLip(CExoString sLip)
 {
     CResRef resRef(sLip);
 
-    SetResRef(resRef, 0);
+    SetResRef(resRef, FALSE);
     if (m_pRes->Demand() == 0)
     {
         return FALSE;

@@ -79,7 +79,7 @@ public:
 class C2DVoice
 {
 public:
-    C2DVoice() : m_pSource(0), m_pBuffer(0), m_bReleasing(0), m_bSourceGone(0) {}
+    C2DVoice() : m_pSource(NULL), m_pBuffer(0), m_bReleasing(FALSE), m_bSourceGone(FALSE) {}
 
     CExoSoundSourceInternal* m_pSource;
     LPDIRECTSOUNDBUFFER m_pBuffer;
@@ -93,7 +93,7 @@ public:
 class C3DVoice
 {
 public:
-    C3DVoice() : m_pSource(0), m_pBuffer(0), m_bReleasing(0), m_bSourceGone(0) {}
+    C3DVoice() : m_pSource(NULL), m_pBuffer(0), m_bReleasing(FALSE), m_bSourceGone(FALSE) {}
 
     CExoSoundSourceInternal* m_pSource;
     LPDIRECTSOUNDBUFFER m_pBuffer;
@@ -145,7 +145,7 @@ inline void ExoSoundCopyWaveFormat(XBOXADPCMWAVEFORMAT* pFormat, const WAVEFORMA
 class C2DVoice
 {
 public:
-    C2DVoice() : m_pSource(0), m_hSample(0), m_bLocked(0), m_nState(0) {}
+    C2DVoice() : m_pSource(NULL), m_hSample(0), m_bLocked(FALSE), m_nState(0) {}
 
     CExoSoundSourceInternal* m_pSource;
     HSAMPLE m_hSample;
@@ -159,7 +159,7 @@ public:
 class C3DVoice
 {
 public:
-    C3DVoice() : m_pSource(0), m_hSample(0), m_bLocked(0), m_nState(0) {}
+    C3DVoice() : m_pSource(NULL), m_hSample(0), m_bLocked(FALSE), m_nState(0) {}
 
     CExoSoundSourceInternal* m_pSource;
     H3DSAMPLE m_hSample;

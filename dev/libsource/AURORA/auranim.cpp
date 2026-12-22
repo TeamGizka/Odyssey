@@ -91,7 +91,7 @@ void NewController::ReportKey(Part* pPart, MdlNode* pNode, int nKey,
         Quaternion qOrientation;
         int bFound = 0;
         for (int nController = 0; nController < pNode->m_lstControllers.m_nCount;
-             ++nController)
+             nController++)
         {
             if (&pNode->m_lstControllers[nController] != this &&
                 pNode->m_lstControllers[nController].m_nOffset ==
@@ -122,7 +122,7 @@ void NewController::ReportKey(Part* pPart, MdlNode* pNode, int nKey,
 
         Vector vPosition;
         for (int nController = 0; nController < pNode->m_lstControllers.m_nCount;
-             ++nController)
+             nController++)
         {
             NewController* pController = &pNode->m_lstControllers[nController];
             if (pController != this &&
@@ -233,13 +233,13 @@ void PartLightsaber::Animate(float fTimeStep)
     short nExpired = 0;
     if (currentscene && currentscene->IsAnimating())
     {
-        for (short nIndex = 0; nIndex < m_nSegments; ++nIndex)
+        for (short nIndex = 0; nIndex < m_nSegments; nIndex++)
         {
             m_afSegmentAge[nSegment] += fTimeStep;
             if (m_afSegmentAge[nSegment] > lightsabersegmentlife &&
                 m_nSegments - nExpired > 1)
             {
-                ++nExpired;
+                nExpired++;
                 if (++m_nFirstSegment == MdlNodeLightsaber::NUM_BACK_SEGMENTS)
                     m_nFirstSegment = 0;
             }
@@ -267,8 +267,8 @@ void PartLightsaber::Animate(float fTimeStep)
         m_aqSegmentOrientation[m_nNextSegment] = qOrientation;
         if (m_nSegments != MdlNodeLightsaber::NUM_BACK_SEGMENTS)
         {
-            ++m_nNextSegment;
-            ++m_nSegments;
+            m_nNextSegment++;
+            m_nSegments++;
             if (m_nNextSegment >= MdlNodeLightsaber::NUM_BACK_SEGMENTS)
                 m_nNextSegment = 0;
         }
@@ -400,7 +400,7 @@ int Gob::StopOutOfOrderAnimation(char* sName)
         return 0;
     }
 
-    for (nIndex = 0; nIndex < nCount; ++nIndex)
+    for (nIndex = 0; nIndex < nCount; nIndex++)
     {
         AnimRun* pRun = m_lOutOfOrderAnimations[nIndex];
         if (pRun->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER)
@@ -450,7 +450,7 @@ Animation* FindAnimation(Model* pModel, char* sName)
 // PC 0x004B2F10 GOG 0x004B3020 Xbox 0x00322E70
 void Gob::DeregisterCallback(CallBack* pCallBack)
 {
-    for (int nIndex = 0; nIndex < m_lCallBacks.m_nCount; ++nIndex)
+    for (int nIndex = 0; nIndex < m_lCallBacks.m_nCount; nIndex++)
     {
         if (pCallBack == m_lCallBacks[nIndex])
         {
@@ -493,7 +493,7 @@ void AnimateEvents(Gob* pGob, Animation* pAnimation, float fPreviousTime,
         }
         if (nFlags & Animation::EVENT_REVERSE)
         {
-            for (int nIndex = pAnimation->m_lEvents.m_nCount - 1; nIndex >= 0; --nIndex)
+            for (int nIndex = pAnimation->m_lEvents.m_nCount - 1; nIndex >= 0; nIndex--)
             {
                 if (pAnimation->m_lEvents[nIndex].m_fTime >= fTime && pAnimation->m_lEvents[nIndex].m_fTime < fPreviousTime)
                     pGob->DoEvent(pAnimation->m_lEvents[nIndex].m_Value, 0);
@@ -501,7 +501,7 @@ void AnimateEvents(Gob* pGob, Animation* pAnimation, float fPreviousTime,
         }
         else
         {
-            for (int nIndex = 0; nIndex < pAnimation->m_lEvents.m_nCount; ++nIndex)
+            for (int nIndex = 0; nIndex < pAnimation->m_lEvents.m_nCount; nIndex++)
             {
                 if (pAnimation->m_lEvents[nIndex].m_fTime <= fTime && pAnimation->m_lEvents[nIndex].m_fTime > fPreviousTime)
                     pGob->DoEvent(pAnimation->m_lEvents[nIndex].m_Value, 0);
@@ -517,7 +517,7 @@ void NewController::GetKeyIndexAndAlpha(float fTime, MdlNode* pNode, int& nKey,
     nKey = 0;
     fAlpha = 1.0f;
 
-    for (; nKey < (unsigned short)m_nRows; ++nKey)
+    for (; nKey < (unsigned short)m_nRows; nKey++)
     {
         if (!(fTime > (*pData)[nKey + (unsigned short)m_nKeyIndex]))
         {
@@ -852,7 +852,7 @@ void ProceduralAnimateHierarchy(Part* pPart)
                 float fHalfJitter = pNode->m_fUVJitter * 0.5f;
                 float* pTexCoords = (float*)GLRender::LockPool(nPool, 0, 0,
                     RequestPoolManager::POOL_LOCK_READ_WRITE);
-                for (i = 0; i < pNode->m_nVertexCount; ++i)
+                for (i = 0; i < pNode->m_nVertexCount; i++)
                 {
                     float* pOriginal = pMesh->m_pOriginalTexCoords + 2 * i;
                     pOriginal[0] += pNode->m_fUVDirectionX;
@@ -882,7 +882,7 @@ void ProceduralAnimateHierarchy(Part* pPart)
                 nPool = pNode->m_pModel->AsModel()->m_nVertexPool;
                 unsigned char* pVertices = (unsigned char*)GLRender::LockPool(
                     nPool, 0, 0, RequestPoolManager::POOL_LOCK_WRITE);
-                for (int j = 0; j < pNode->m_nVertexCount; ++j)
+                for (int j = 0; j < pNode->m_nVertexCount; j++)
                 {
                     unsigned char* pDest = pVertices + pNode->m_nVertexDataOffset +
                         j * pNode->m_nVertexStride + pNode->m_nTexCoord0Offset;
@@ -897,7 +897,7 @@ void ProceduralAnimateHierarchy(Part* pPart)
             }
         }
     }
-    for (i = 0; i < pPart->m_lstChildren.m_nCount; ++i)
+    for (i = 0; i < pPart->m_lstChildren.m_nCount; i++)
         ProceduralAnimateHierarchy(pPart->m_lstChildren[i]);
 }
 // PC 0x004B46B0 GOG 0x004B47C0 Xbox 0x003247B0
@@ -962,7 +962,7 @@ void AnimateHierarchy(Part* pPart, MdlNode* pNode, float fTime,
 // PC 0x004B4B90 GOG 0x004B4CA0 Xbox 0x00324C80
 void Part::Animate(float fTimeStep)
 {
-    for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
+    for (int nChild = 0; nChild < m_lstChildren.m_nCount; nChild++)
     {
         m_lstChildren[nChild]->Animate(fTimeStep);
     }
@@ -991,7 +991,7 @@ void PartDanglyMesh::Animate(float fTimeStep)
     VertexPrimitiveDangly* pPrimitive = m_pVertexPrimitive->AsVertexPrimitiveDangly();
     if (magnitude(vWorldPosition - m_vLastPosition) > DANGLY_RESET_DISTANCE)
     {
-        for (i = 0; i < pNode->m_nVertexCount; ++i)
+        for (i = 0; i < pNode->m_nVertexCount; i++)
         {
             Vector* pVertex = &m_pVertexPositions[i];
             pVertex->m_fX = pNode->m_pVertexPositions[i].m_fX;
@@ -1012,7 +1012,7 @@ void PartDanglyMesh::Animate(float fTimeStep)
         Quaternion qRotation = -qWorldOrientation * m_qLastOrientation;
         Vector vTranslation = -m_qLastOrientation * (m_vLastPosition - vWorldPosition);
         float fTightness = DANGLY_TIGHTNESS_SCALE * pNode->m_fTightness * fTimeStep;
-        for (i = 0; i < pNode->m_nVertexCount; ++i)
+        for (i = 0; i < pNode->m_nVertexCount; i++)
         {
             if (pNode->m_lConstraints.m_pList[i] == 0.0f)
                 continue;
@@ -1065,7 +1065,7 @@ void PartDanglyMesh::Animate(float fTimeStep)
     unsigned char* pBuffer = (unsigned char*)GLRender::LockPool(
         nPool, 0, 0,
         RequestPoolManager::POOL_LOCK_WRITE);
-    for (i = 0; i < pNode->m_nVertexCount; ++i)
+    for (i = 0; i < pNode->m_nVertexCount; i++)
     {
         *(Vector*)(pBuffer + pNode->m_nVertexDataOffset +
             i * pNode->m_nVertexStride + pNode->m_nPositionOffset) = m_pVertexPositions[i];
@@ -1104,7 +1104,7 @@ AnimRun* CurrentAnimation(Gob* pGob)
     int nCount = pGob->m_lOutOfOrderAnimations.m_nCount;
     int nIndex;
 
-    for (nIndex = 0; nIndex < nCount; ++nIndex)
+    for (nIndex = 0; nIndex < nCount; nIndex++)
     {
         if (!(pGob->m_lOutOfOrderAnimations[nIndex]->m_nFlags &
               AnimRun::FLAG_CURRENT_ANIMATION_PENDING) &&
@@ -1132,11 +1132,11 @@ float FindAnimScale(Model* pModel, Animation* pAnimation)
     while (1)
     {
         int nFound = 0;
-        for (int i = 0; i < pModel->m_lAnimations.m_nCount; ++i)
+        for (int i = 0; i < pModel->m_lAnimations.m_nCount; i++)
         {
             if (pModel->m_lAnimations[i] == pAnimation)
             {
-                ++nFound;
+                nFound++;
             }
         }
 
@@ -1168,7 +1168,7 @@ void Gob::Reset()
 OOAnimRun* Gob::GetAnimation(char* sName, float* pfTime, float* pfLength)
 {
     OOAnimRun* pRun = 0;
-    for (int nRun = 0; nRun < m_lOutOfOrderAnimations.m_nCount; ++nRun)
+    for (int nRun = 0; nRun < m_lOutOfOrderAnimations.m_nCount; nRun++)
     {
         if (stricmp(m_lOutOfOrderAnimations[nRun]->m_pAnimation->m_sName,
                     sName) == 0)
@@ -1274,12 +1274,12 @@ void NewController::ReportKeys(Part* pPart, MdlNode* pNode,
     float fReportedTime = 0.0f;
     int nStartKey = 0;
     int nEndKey = 0;
-    for (; nStartKey < (unsigned short)m_nRows; ++nStartKey)
+    for (; nStartKey < (unsigned short)m_nRows; nStartKey++)
     {
         if (!(fStartTime > (*ppfData)[nStartKey + nKeyIndex]))
             break;
     }
-    for (; nEndKey < (unsigned short)m_nRows; ++nEndKey)
+    for (; nEndKey < (unsigned short)m_nRows; nEndKey++)
     {
         if (!(fEndTime > (*ppfData)[nEndKey + nKeyIndex]))
             break;
@@ -1289,7 +1289,7 @@ void NewController::ReportKeys(Part* pPart, MdlNode* pNode,
     {
         if (fStartTime < fEndTime)
         {
-            for (int nKey = nStartKey; nKey < nEndKey; ++nKey)
+            for (int nKey = nStartKey; nKey < nEndKey; nKey++)
             {
                 if (nKey == nStartKey)
                     fDelta = (*ppfData)[nKey + nKeyIndex] - fStartTime;
@@ -1309,7 +1309,7 @@ void NewController::ReportKeys(Part* pPart, MdlNode* pNode,
                 fWrapTime = AnimRun::m_AnimLength -
                             (*ppfData)[(unsigned short)m_nRows + nKeyIndex - 1];
 
-            for (int nKey = nStartKey; nKey < (unsigned short)m_nRows; ++nKey)
+            for (int nKey = nStartKey; nKey < (unsigned short)m_nRows; nKey++)
             {
                 if (nKey == nStartKey && nKey < (unsigned short)m_nRows)
                     fDelta = (*ppfData)[nKey] - fStartTime;
@@ -1319,7 +1319,7 @@ void NewController::ReportKeys(Part* pPart, MdlNode* pNode,
                 ReportKey(pPart, pNode, nKey, fDelta);
                 fReportedTime += fDelta;
             }
-            for (int nKey = 0; nKey < nEndKey; ++nKey)
+            for (int nKey = 0; nKey < nEndKey; nKey++)
             {
                 if (nKey == 0)
                     fDelta = fWrapTime + (*ppfData)[nKeyIndex];
@@ -1342,7 +1342,7 @@ void MdlNode::InternalControl(Part* pPart, float fTime,
                              float fPreviousTime, float fBlend)
 {
     pPart->AsPartTriMesh();
-    for (int nController = 0; nController < m_lstControllers.m_nCount; ++nController)
+    for (int nController = 0; nController < m_lstControllers.m_nCount; nController++)
     {
         m_lstControllers.m_pList[nController].Control(pPart, this, fTime,
                                                fPreviousTime, fBlend);
@@ -1518,7 +1518,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fTime)
     {
         for (int i = m_lOutOfOrderAnimations.m_nCount; i != 0; )
         {
-            --i;
+            i--;
             if (m_pLookAtAnimation != 0 &&
                 m_pLookAtAnimation->m_pOutOfOrderRun == m_lOutOfOrderAnimations[i])
             {
@@ -1535,7 +1535,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fTime)
     AnimRun* pRun = 0;
     if (!(nFlags & ANIMATION_FLAG_RESTART))
     {
-        for (int i = m_lOutOfOrderAnimations.m_nCount - 1; i >= 0; --i)
+        for (int i = m_lOutOfOrderAnimations.m_nCount - 1; i >= 0; i--)
         {
             if (stricmp(m_lOutOfOrderAnimations[i]->m_pAnimation->m_sName, sName) == 0)
             {
@@ -1620,7 +1620,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fTime)
         {
             if (!(m_lOutOfOrderAnimations[nIndex]->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER))
                 break;
-            ++nIndex;
+            nIndex++;
         }
     }
     else
@@ -1631,7 +1631,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fTime)
             if (!(nRunFlags & AnimRun::FLAG_CURRENT_ANIMATION_PENDING) &&
                 ((nFlags & ANIMATION_FLAG_QUEUE) || !(nRunFlags & ANIMATION_FLAG_QUEUE)))
                 break;
-            ++nIndex;
+            nIndex++;
         }
     }
     m_lOutOfOrderAnimations.Insert(pRun, nIndex);
@@ -1758,7 +1758,7 @@ void Gob::DoEvent(char* sEvent, void* pData)
             pCallBack->m_pfnCallBack(this, sEvent,
                                    pData ? pData : pCallBack->m_pData);
         }
-        --nIndex;
+        nIndex--;
     }
 }
 #endif
@@ -2331,7 +2331,7 @@ void Gob::DoEvent(char* sEvent, void* pData)  // Xbox 0x00327A90
             pCallBack->m_pfnCallBack(this, sEvent,
                                    pData ? pData : pCallBack->m_pData);
         }
-        --nIndex;
+        nIndex--;
     }
 }
 #endif

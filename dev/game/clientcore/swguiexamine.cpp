@@ -33,6 +33,6 @@ CSWGuiExamine::CSWGuiExamine(CSWGuiManager* pManager)
 #else
     m_btnOk.m_cText.m_cParams.SetStrRef(STRREF_ACCEPT_BUTTON);
 #endif
-    SetAllowCancel(0);
+    SetAllowCancel(FALSE);
     m_nReturnInputMode = 0;
 }

@@ -60,7 +60,7 @@ BOOL CSWParty::IsPartyMember(OBJECT_ID oidCreature)
 {
     int nIndex;
 
-    for (nIndex = 0; nIndex < m_nCharacters; ++nIndex)
+    for (nIndex = 0; nIndex < m_nCharacters; nIndex++)
     {
         if (m_aPartyMemberData[nIndex].m_oidCreature == oidCreature)
         {
@@ -82,14 +82,14 @@ CSWCCreature* CSWParty::RemoveCharacter(int nIndex)
     CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
         oidCreature);
 
-    for (int nMember = nIndex; nMember < MAX_MEMBERS - 1; ++nMember)
+    for (int nMember = nIndex; nMember < MAX_MEMBERS - 1; nMember++)
     {
         m_aPartyMemberData[nMember].m_oidCreature =
             m_aPartyMemberData[nMember + 1].m_oidCreature;
     }
 
     m_aPartyMemberData[MAX_MEMBERS - 1].m_oidCreature = OBJECT_INVALID;
-    --m_nCharacters;
+    m_nCharacters--;
     g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMainInterface->ResetPartyMemberItemUse();
     return pCreature;
 }
@@ -148,7 +148,7 @@ void CSWParty::SetFormation(int nFormation)
         }
         while (nFormation < 0 && !m_bLeftFormationAvailable[-nFormation - 1])
         {
-            ++nFormation;
+            nFormation++;
         }
         SetFormation(nFormation);
     }
@@ -197,7 +197,7 @@ int CSWParty::GetIndex(OBJECT_ID oidCreature)
 
     if (oidCreature != OBJECT_INVALID)
     {
-        for (nIndex = 0; nIndex < m_nCharacters; ++nIndex)
+        for (nIndex = 0; nIndex < m_nCharacters; nIndex++)
         {
             if (m_aPartyMemberData[nIndex].m_oidCreature == oidCreature)
             {
@@ -234,8 +234,8 @@ void CSWParty::ClearParty()
         do
         {
             pPartyMember->m_oidCreature = OBJECT_INVALID;
-            ++nIndex;
-            ++pPartyMember;
+            nIndex++;
+            pPartyMember++;
         } while (nIndex < m_nCharacters);
     }
 
@@ -299,7 +299,7 @@ float CSWParty::GetFollowRange()
 // PC 0x0068A4E0 GOG 0x0068A250 Xbox 0x0006B240
 BOOL CSWParty::PartyHasRace(unsigned short nRace)
 {
-    for (int nIndex = 0; nIndex < m_nCharacters; ++nIndex)
+    for (int nIndex = 0; nIndex < m_nCharacters; nIndex++)
     {
         if (GetCharacter(nIndex)->GetStats()->m_nRace == nRace)
             return TRUE;
@@ -311,7 +311,7 @@ int CSWPartyFollowDataArray::Reset(const Vector& vPosition, float fFacing)
 {
     int nIndex;
 
-    for (nIndex = 0; nIndex < 100; ++nIndex)
+    for (nIndex = 0; nIndex < 100; nIndex++)
     {
         m_aPathData[nIndex].Reset(vPosition, fFacing);
     }
@@ -449,7 +449,7 @@ float CSWPartyFollowDataArray::AdvancePointOnPath(float fDistance, int nPathInde
         if (fDistanceLeft >= fSegmentLength)
         {
             vCurrent = GetPathData(nCurrentIndex)->m_vPosition;
-            ++nCurrentIndex;
+            nCurrentIndex++;
             if (nCurrentIndex >= 100)
             {
                 nCurrentIndex = 0;
@@ -491,7 +491,7 @@ void CSWParty::SetLeader(int nIndex)
     }
     else if (nIndex == LEADER_PLAYER)
     {
-        for (int nMember = 0; nMember < MAX_MEMBERS; ++nMember)
+        for (int nMember = 0; nMember < MAX_MEMBERS; nMember++)
         {
             OBJECT_ID oidMember = m_aPartyMemberData[nMember].m_oidCreature;
             CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(
@@ -523,14 +523,14 @@ void CSWParty::SetLeader(int nIndex)
         oidCreature = GetCharacter(0)->GetServerCreature()->m_oidAttackTarget;
     }
     m_aPartyMemberData[0].m_oidCombatTarget = oidCreature;
-    g_pAppManager->GetClientExoApp()->SetLastTarget(oidCreature, 0);
+    g_pAppManager->GetClientExoApp()->SetLastTarget(oidCreature, FALSE);
 
     while ((oidCreature = m_aPartyMemberData[0].m_oidCreature) != oidLeader)
     {
         OBJECT_ID oidFirst = m_aPartyMemberData[0].m_oidCreature;
         OBJECT_ID oidFirstTarget = m_aPartyMemberData[0].m_oidCombatTarget;
         int nMember;
-        for (nMember = 0; nMember < MAX_MEMBERS - 1; ++nMember)
+        for (nMember = 0; nMember < MAX_MEMBERS - 1; nMember++)
         {
             OBJECT_ID oidNext = m_aPartyMemberData[nMember + 1].m_oidCreature;
             m_aPartyMemberData[nMember].m_oidCreature = oidNext;
@@ -636,7 +636,7 @@ void CSWParty::SetLeader(int nIndex)
         }
 
         OBJECT_ID oidCombatTarget = m_aPartyMemberData[0].m_oidCombatTarget;
-        g_pAppManager->GetClientExoApp()->SetLastTarget(oidCombatTarget, 0);
+        g_pAppManager->GetClientExoApp()->SetLastTarget(oidCombatTarget, FALSE);
         if (pLeader != NULL)
         {
             g_pAppManager->GetClientExoApp()->SetCombatMode(pLeader->m_bCombatMode);
@@ -714,12 +714,12 @@ BOOL CSWPartyFollowDataArray::GetPointBackFromStart(float fDistance,
         }
 
         nPositionIndex = nPathIndex;
-        --nPathIndex;
+        nPathIndex--;
         if (nPathIndex < 0)
         {
             nPathIndex += 100;
         }
-        --nPointsLeft;
+        nPointsLeft--;
 
         Vector vDelta = GetPathData(nPathIndex)->m_vPosition - vCurrent;
         float fLengthSquared = vDelta * vDelta;
@@ -756,7 +756,7 @@ BOOL CSWParty::IsPartyHealthy()
     {
         return FALSE;
     }
-    if (pLeader->GetCurrentHitPoints(0) <= 0)
+    if (pLeader->GetCurrentHitPoints(FALSE) <= 0)
     {
         return FALSE;
     }
@@ -765,13 +765,13 @@ BOOL CSWParty::IsPartyHealthy()
     if (m_nCharacters > 0)
     {
         CSWPartyMemberData* pMemberData = m_aPartyMemberData;
-        for (; nIndex < m_nCharacters; ++nIndex, ++pMemberData)
+        for (; nIndex < m_nCharacters; nIndex++, pMemberData++)
         {
             EXOXBOXASSERT(nIndex >= 0 && nIndex < 3);
             pMember = g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
                 g_pAppManager->m_pServerExoApp->ClientToServerObjectId(
                     pMemberData->m_oidCreature));
-            if (pMember != NULL && pMember->GetCurrentHitPoints(0) <= 0)
+            if (pMember != NULL && pMember->GetCurrentHitPoints(FALSE) <= 0)
             {
                 return FALSE;
             }
@@ -804,7 +804,7 @@ BOOL CSWParty::IsPartyInCombat()
     if (m_nCharacters > 0)
     {
         CSWPartyMemberData* pMemberData = m_aPartyMemberData;
-        for (; nIndex < m_nCharacters; ++nIndex, ++pMemberData)
+        for (; nIndex < m_nCharacters; nIndex++, pMemberData++)
         {
             pMember = g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
                 g_pAppManager->m_pServerExoApp->ClientToServerObjectId(
@@ -842,7 +842,7 @@ BOOL CSWParty::IsPartyTogether()
     if (m_nCharacters > 0)
     {
         CSWPartyMemberData* pMemberData = m_aPartyMemberData;
-        for (; nIndex < m_nCharacters; ++nIndex, ++pMemberData)
+        for (; nIndex < m_nCharacters; nIndex++, pMemberData++)
         {
             EXOXBOXASSERT(nIndex >= 0 && nIndex < 3);
             pMember = g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
@@ -1027,7 +1027,7 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
         else if (equal(aSmoothPath[nCount - 1], GetPathData(nLastIndex)->m_vPosition))
         {
             aSmoothPath[nCount] = GetPathData(nIndex)->m_vPosition;
-            ++nCount;
+            nCount++;
             if (++nIndex >= 100)
             {
                 nIndex = 0;
@@ -1036,7 +1036,7 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
         else
         {
             aSmoothPath[nCount] = GetPathData(nLastIndex)->m_vPosition;
-            ++nCount;
+            nCount++;
         }
 
         if (nCount >= 200)
@@ -1058,14 +1058,14 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
             CSWSArea::DIRECT_LINE_CLEAR)
         {
             aSmoothPath[nCount] = GetPathData(nIndex)->m_vPosition;
-            ++nCount;
+            nCount++;
         }
         else
         {
             aSmoothPath[nCount] = GetPathData(nLastIndex)->m_vPosition;
-            ++nCount;
+            nCount++;
             aSmoothPath[nCount] = GetPathData(nIndex)->m_vPosition;
-            ++nCount;
+            nCount++;
         }
 #else
         if (g_pAppManager->GetServerExoApp()->TestDirectLine(
@@ -1078,10 +1078,10 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
         else
         {
             aSmoothPath[nCount] = GetPathData(nLastIndex)->m_vPosition;
-            ++nCount;
+            nCount++;
             aSmoothPath[nCount] = GetPathData(nIndex)->m_vPosition;
         }
-        ++nCount;
+        nCount++;
 #endif
     }
 
@@ -1106,7 +1106,7 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
         else
         {
             vNew = aSmoothPath[nPoint];
-            ++nPoint;
+            nPoint++;
         }
 
         m_aPathData[m_nCurrentPathData].m_vPosition = vNew;
@@ -1143,7 +1143,7 @@ CSWParty::CSWParty()
     m_bLeftFormationAvailable[0] = 0;
     m_bLeftFormationAvailable[1] = 0;
     m_bLeftFormationAvailable[2] = 0;
-    for (int nMember = 0; nMember < 3; ++nMember)
+    for (int nMember = 0; nMember < 3; nMember++)
     {
         m_aPartyMemberData[nMember].m_oidCreature = OBJECT_INVALID;
     }
@@ -1179,7 +1179,7 @@ int CSWParty::AddCharacter(OBJECT_ID oidCreature)
         return -1;
     }
 
-    for (int nMember = 0; nMember < MAX_MEMBERS; ++nMember)
+    for (int nMember = 0; nMember < MAX_MEMBERS; nMember++)
     {
         if (m_aPartyMemberData[nMember].m_oidCreature == oidCreature)
         {
@@ -1239,7 +1239,7 @@ int CSWParty::AddCharacter(OBJECT_ID oidCreature)
                     0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                     0, NULL, 0, NULL, 0, NULL);
             }
-            ++m_nCharacters;
+            m_nCharacters++;
             nAddedIndex = nMember;
             break;
         }
@@ -1316,7 +1316,7 @@ BOOL CSWParty::TestAndResetPath()
 #endif
     {
         RecaulateFollowPoint();
-        for (int nMember = 1; nMember <= 2; ++nMember)
+        for (int nMember = 1; nMember <= 2; nMember++)
         {
 #ifdef _XBOX
             if (GetCharacter(nMember) != NULL)
@@ -1365,7 +1365,7 @@ void CSWParty::FollowStateChanged()
     int nIndex;
 
     RecaulateFollowPoint();
-    for (nIndex = 0; nIndex < 3; ++nIndex)
+    for (nIndex = 0; nIndex < 3; nIndex++)
     {
         EXOXBOXASSERT(nIndex >= 0 && nIndex < 3);
         switch (m_aPartyMemberData[nIndex].m_nCharacterIndex)
@@ -1463,7 +1463,7 @@ void CSWPartyFollowDataArray::ProcessPoint(const Vector& vPosition, float fFacin
         m_nCurrentPathData = (m_nCurrentPathData >= 99) ? 0 : ++m_nCurrentPathData;
         if (m_nPathDataCount < 100)
         {
-            ++m_nPathDataCount;
+            m_nPathDataCount++;
         }
 
         if (m_nPathDataCount >= 3)
@@ -1474,7 +1474,7 @@ void CSWPartyFollowDataArray::ProcessPoint(const Vector& vPosition, float fFacin
                 nIndex += 100;
             }
             float fCurrentFacing = m_aPathData[nIndex].m_fFacing;
-            --nIndex;
+            nIndex--;
             if (nIndex < 0)
             {
                 nIndex += 100;
@@ -1483,7 +1483,7 @@ void CSWPartyFollowDataArray::ProcessPoint(const Vector& vPosition, float fFacin
             float fPreviousFacing = pPreviousPoint->m_fFacing;
             Vector vPreviousPosition = pPreviousPoint->m_vPosition;
 
-            for (int nMember = 1; nMember < 3; ++nMember)
+            for (int nMember = 1; nMember < 3; nMember++)
             {
                 CSWParty* pParty = m_pParty;
                 EXOXBOXASSERT(nMember >= 0 && nMember < 3);
@@ -1508,7 +1508,7 @@ void CSWPartyFollowDataArray::ProcessPoint(const Vector& vPosition, float fFacin
 
             if (g_bEnablePartySmoothing && m_pParty->m_nCharacters > 1)
             {
-                if (PointOnLineDistanceFromLeader(FindFurthestPartyMemeber_Current(), 1) >= 49.0f ||
+                if (PointOnLineDistanceFromLeader(FindFurthestPartyMemeber_Current(), TRUE) >= 49.0f ||
                     (m_pParty->m_nCharacters == 2 &&
                      m_pParty->m_aPartyMemberData[1].m_fSpeed >= 100.0f) ||
                     (m_pParty->m_nCharacters == 3 &&
@@ -1565,7 +1565,7 @@ void CSWParty::Update(float fTime)
         CSWSCreature* pServerLeader = pServerExoApp->GetCreatureByGameObjectID(oidServerLeader);
         BOOL bFury = FALSE;
         BOOL bForceSight = FALSE;
-        for (int nEffect = 0; nEffect < pServerLeader->m_appliedEffects.num; ++nEffect)
+        for (int nEffect = 0; nEffect < pServerLeader->m_appliedEffects.num; nEffect++)
         {
             if (pServerLeader->m_appliedEffects.element[nEffect]->GetEffectType() == CSWSEffectListHandler::EFFECT_FURY)
             {
@@ -1645,7 +1645,7 @@ void CSWParty::Update(float fTime)
     int nFurthest = m_cFollowPaths.FindFurthestPartyMemeber_Current();
     if (GetCharacter(nFurthest) != NULL &&
         g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState == 0 &&
-        m_cFollowPaths.PointOnLineDistanceFromLeader(nFurthest, 1) >= 49.0f &&
+        m_cFollowPaths.PointOnLineDistanceFromLeader(nFurthest, TRUE) >= 49.0f &&
         !TestAndResetPath())
     {
         RecaulateFollowPoint();
@@ -1674,7 +1674,7 @@ void CSWParty::Update(float fTime)
     }
 
     BOOL bRetreat = FALSE;
-    for (int nMember = 1; nMember < m_nCharacters; ++nMember)
+    for (int nMember = 1; nMember < m_nCharacters; nMember++)
     {
         OBJECT_ID oidClientCreature = m_aPartyMemberData[nMember].m_oidCreature;
         OBJECT_ID oidCreature =
@@ -1725,7 +1725,7 @@ static inline BOOL ComputeSafeLocation(CServerExoApp* pServerExoApp, CSWSCreatur
 {
     CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
     OBJECT_ID oidArea = pCreature->m_oidArea;
-    return pServerExoApp->GetAreaByGameObjectID(oidArea)->ComputeSafeLocation(vPosition, 2.0f, pPathfind, 1, pvSafePosition);
+    return pServerExoApp->GetAreaByGameObjectID(oidArea)->ComputeSafeLocation(vPosition, 2.0f, pPathfind, TRUE, pvSafePosition);
 }
 // PC 0x0068D610 GOG 0x0068D380 Xbox 0x0006EAE0
 void CSWParty::Reset(const Vector& vPosition, float fFacing, BOOL bFlag)
@@ -1772,7 +1772,7 @@ void CSWParty::ResetAllFollowData(const Vector& vPosition, float fFacing, BOOL b
     ResetFollowData(1, vPosition);
     ResetFollowData(2, vPosition);
 
-    for (int nCreature = 0; nCreature < MAX_MEMBERS; ++nCreature)
+    for (int nCreature = 0; nCreature < MAX_MEMBERS; nCreature++)
     {
         EXOXBOXASSERT(nCreature >= 0 && nCreature < 3);
         OBJECT_ID oidCreature = m_aPartyMemberData[nCreature].m_oidCreature;
@@ -1790,7 +1790,7 @@ void CSWParty::ResetAllFollowData(const Vector& vPosition, float fFacing, BOOL b
                 g_pAppManager->GetServerExoApp()->ComputeSafeLocation(
                     pCreature->m_vPosition, 5.0f, pCreature->GetId(), 1,
                     &vSafePosition);
-                pCreature->SetPosition(vSafePosition, 1, 1, 0);
+                pCreature->SetPosition(vSafePosition, TRUE, TRUE, FALSE);
             }
         }
     }

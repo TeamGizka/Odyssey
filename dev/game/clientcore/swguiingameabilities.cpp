@@ -46,7 +46,7 @@ void CSWGuiInGameAbilities::CreatePowerList()
     if (m_pCreature != NULL)
     {
         CSWSCreature* pServerCreature = m_pCreature->GetServerCreature();
-        m_cPowerChart.CreatePowerChart(pServerCreature->m_pStats, 0);
+        m_cPowerChart.CreatePowerChart(pServerCreature->m_pStats, FALSE);
         m_cPowerChart.SetSkillStatusAll(CSWGuiSkillFlow::STATUS_YELLOW);
         m_cPowerChart.SetTopLeft();
     }
@@ -66,7 +66,7 @@ void CSWGuiInGameAbilities::UpdateDescriptionListBox(BOOL bShow)
     pListBox->ClearItems();
 
     CSWGuiExtent cExtent = m_lblDescription.m_cExtent;
-    if (bShow != FALSE)
+    if (bShow)
     {
         cExtent.m_nHeight = m_lblDescription.m_cText.GetIdealHeight();
     }
@@ -653,7 +653,7 @@ void CSWGuiInGameAbilities::SetCharacter(CSWCCreature* pCreature)
         CreateSkillList();
         unsigned char nClass = m_pCreature->m_pStats->GetClass(
             m_pCreature->m_pStats->GetNumClasses() - 1);
-        if (CSWClass::IsJedi((int)nClass) != 0)
+        if (CSWClass::IsJedi((int)nClass))
         {
             CreatePowerList();
 #ifdef _XBOX
@@ -774,7 +774,7 @@ void CSWGuiInGameAbilities::OnEnterPower(unsigned long nPower)
         m_pCreature->GetServerCreature()->GetStats()->m_nCharismaModifier;
     int nForm = m_pCreature->GetServerCreature()->GetForm();
     int nCost = pSpell->GetAdjustedForcePoints(
-        nAlignment * 10, 1, nRoomForceRating, nForm, nCharismaModifier);
+        nAlignment * 10, TRUE, nRoomForceRating, nForm, nCharismaModifier);
     int nAdjust = nCost - pSpell->GetForcePoints();
 
     if (nAdjust < 0)
@@ -809,7 +809,7 @@ void CSWGuiInGameAbilities::OnEnterPower(unsigned long nPower)
          nPower == CSWSpell::FORCE_POWER_BEAST_TRICK ||
          nPower == CSWSpell::FORCE_POWER_BREATH_CONTROL ||
          nPower == CSWSpell::FORCE_POWER_FORCE_SIGHT) &&
-        !m_pCreature->GetServerCreature()->GetStats()->HasSpell(0, nPower, 0))
+        !m_pCreature->GetServerCreature()->GetStats()->HasSpell(0, nPower, FALSE))
     {
         m_lblName.m_cText.m_cParams.SetStrRef(STRREF_UNKNOWN_FORCE_POWER);
         SetDescription(STRREF_UNKNOWN_FORCE_POWER_DESC);
@@ -887,14 +887,14 @@ void CSWGuiInGameAbilities::CreateSkillList()
             {
                 CSWGuiSkillStruct cSkill;
                 cSkill.m_pSkill = pSkill;
-                cSkill.m_nRank = pCreature->m_pStats->GetSkillRank(i, NULL, 1);
+                cSkill.m_nRank = pCreature->m_pStats->GetSkillRank(i, NULL, TRUE);
                 cSkill.m_nBonus =
-                    pCreature->m_pStats->GetSkillRank(i, NULL, 0) - cSkill.m_nRank;
+                    pCreature->m_pStats->GetSkillRank(i, NULL, FALSE) - cSkill.m_nRank;
                 m_lstSkills.Add(cSkill);
                 pEntry->SetSkill(i, CSWGuiInGameSkillEntry::ABILITY_SKILL);
-                ++pEntry;
+                pEntry++;
             }
-            ++i;
+            i++;
         } while (i < nNumSkills);
     }
     m_nSelectedSkill = 0;
@@ -969,7 +969,7 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // Xbox 0x
         case 43:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             g_pAppManager->m_pClientExoApp
-                ->ChangeCharacterToNextLivingPartyMember(0, 0);
+                ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
             SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0));
             break;
         case GUIEVENT_RECOMMEND:
@@ -1044,7 +1044,7 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case GUIEVENT_NEXT_CHARACTER:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             g_pAppManager->m_pClientExoApp->ChangeCharacterToNextLivingPartyMember(
-                0, 0, 1);
+                FALSE, FALSE, 1);
             SetCharacter(
                 g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0));
             break;
@@ -1081,9 +1081,9 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case GUIEVENT_ACCEPT:
         case GUIEVENT_CANCEL_ALTERNATE:
         case 223:
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(0))
+            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(FALSE))
             {
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, 1);
+                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             break;
         case GUIEVENT_LEFT:

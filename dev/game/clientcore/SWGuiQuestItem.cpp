@@ -44,13 +44,13 @@ void CSWGuiQuestItem::HandleInputEvent(int nEvent, int nState)
 // Dead code: not in the PC executable
 void CSWGuiQuestItem::OnControlEntered(CSWGuiControl* pControl)
 {
-    if (pControl != 0 && pControl->m_bSelected != 0)
+    if (pControl != NULL && pControl->m_bSelected != 0)
     {
         m_pSelectedItemControl = pControl;
 
         CSWSItem* pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(
             static_cast<CSWGuiInGameItemEntry*>(pControl)->m_oidItem);
-        if (pItem != 0)
+        if (pItem != NULL)
         {
             m_lblDescription.m_cText.m_cParams.SetText(pItem->GetPropertyDescription());
         }
@@ -81,7 +81,7 @@ void CSWGuiQuestItem::OnControlEntered(CSWGuiControl* pControl)
 CSWGuiQuestItem::CSWGuiQuestItem(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
-    m_pSelectedItemControl = 0;
+    m_pSelectedItemControl = NULL;
 
 #ifdef _XBOX
     StartLoadFromLayout("QuestItem");
@@ -148,7 +148,7 @@ void CSWGuiQuestItem::PopulateItemListBox()
     CSWParty* pParty = g_pAppManager->m_pClientExoApp->GetSWParty();
     CSWCCreature* pPlayerCharacter = pParty->GetPlayerCharacter();
     CSWSCreature* pServerCreature = pPlayerCharacter->GetServerCreature();
-    CItemRepository* pRepository = pServerCreature->GetItemRepository(1);
+    CItemRepository* pRepository = pServerCreature->GetItemRepository(TRUE);
 
     CExoArrayList<CSWGuiControl*> aControls;
     CSWGuiButton* pProto = (CSWGuiButton*)m_lbxItems.m_pProtoItem;
@@ -158,17 +158,17 @@ void CSWGuiQuestItem::PopulateItemListBox()
     for (i = 0; i < (unsigned long)pRepository->m_lstItems.num; i++)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
-        if (pItem != 0 && pItem->m_bPlotObject != FALSE)
+        if (pItem != NULL && pItem->m_bPlotObject)
         {
             CSWGuiInGameItemEntry* pItemEntry = new CSWGuiInGameItemEntry;
-            if (pItemEntry != 0)
+            if (pItemEntry != NULL)
             {
 #ifndef _XBOX
                 pItemEntry->Initialize(pProto->m_cText, pProto->m_cBorder,
                                        pProto->m_cHilite, nWidth, 0);
 #else
                 pItemEntry->Initialize(pProto->m_cText, pProto->m_cBorder,
-                                       pProto->m_cHilite, nWidth, 0,
+                                       pProto->m_cHilite, nWidth, FALSE,
                                        CGuiInGame::COLOR_BLUE, CGuiInGame::COLOR_YELLOW);
 #endif
                 pItemEntry->AddEvent(
@@ -182,7 +182,7 @@ void CSWGuiQuestItem::PopulateItemListBox()
     }
 
     m_lbxItems.AddControls(aControls, 0, 1, 0);
-    if (m_pSelectedItemControl != 0)
+    if (m_pSelectedItemControl != NULL)
     {
         m_pSelectedItemControl->SetActive(0);
     }
@@ -195,6 +195,6 @@ void CSWGuiQuestItem::PopulateItemListBox()
     {
         m_lbxItems.SetSelectedControl(-1, 0);
         m_lblDescription.m_cText.m_cParams.SetText("");
-        OnControlEntered(0);
+        OnControlEntered(NULL);
     }
 }

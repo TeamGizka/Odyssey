@@ -46,11 +46,11 @@ void CSWGuiClassSelection::OnPanelAdded()
     {
         CExoString sGameInProgress("GAMEINPROGRESS:");
 
-        g_pExoResMan->CleanDirectory(sGameInProgress, 0, 0);
+        g_pExoResMan->CleanDirectory(sGameInProgress, FALSE, FALSE);
     }
     g_pExoInput->CoolDownEvent(40, 500);
     g_pExoInput->CoolDownEvent(46, 500);
-    g_pAppManager->m_pClientExoApp->HideLoadScreen(1, 0);
+    g_pAppManager->m_pClientExoApp->HideLoadScreen(TRUE, FALSE);
     CSWGuiPanel::OnPanelAdded();
 }
 // PC 0x00749A90 GOG 0x00749B00 Xbox 0x00129890
@@ -59,8 +59,8 @@ void CSWGuiClassSelection::HandleCancelButton()
     m_bDeferredRemoval = 0;
     m_nExitState = EXITSTATE_DELETE;
     g_pAppManager->m_pClientExoApp->StopLoadMusic();
-    g_pAppManager->m_pClientExoApp->SetStartMenuMusicOnMovieEnd(1);
-    g_pAppManager->m_pClientExoApp->DisplayMainMenu(0);
+    g_pAppManager->m_pClientExoApp->SetStartMenuMusicOnMovieEnd(TRUE);
+    g_pAppManager->m_pClientExoApp->DisplayMainMenu(FALSE);
     g_pAppManager->DestroyServer();
 }
 // PC 0x00749AE0 GOG 0x00749B50 Xbox 0x001298E0
@@ -174,7 +174,7 @@ void CSWGuiClassSelection::BeginPlayGame()
 {
     g_pAppManager->m_pClientExoApp->BusyWaitMenuMusic();
     g_pAppManager->m_pClientExoApp->GetInGameGui()
-        ->SetGlobalUnpauseableState(1);
+        ->SetGlobalUnpauseableState(TRUE);
 
     CExoString sMessage;
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
@@ -215,12 +215,12 @@ void CSWGuiClassSelection::BeginPlayGame()
     pClientExoApp->SetPlayerCharacterName("temp");
     m_bDeferredRemoval = 0;
     m_nExitState = EXITSTATE_DELETE;
-    pClientExoApp->SetInputClass(INPUT_CLASS_GAME, 1);
+    pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
     pClientExoApp->StopLoadMusic();
     pClientExoApp->SetLoadScreenByModuleName(m_sModule);
     pClientExoApp->SetLoadMusic(
         pClientExoApp->GetLoadMusicByModuleName(m_sModule));
-    pClientExoApp->ShowLoadScreen(1, 1, 0);
+    pClientExoApp->ShowLoadScreen(TRUE, TRUE, FALSE);
     pClientExoApp->SetLoadScreenHint(
         pClientExoApp->GetNextLoadScreenHintSTRREF(m_sModule, 0));
 }
@@ -244,7 +244,7 @@ void CSWGuiClassSelection::Draw(float fElapsed)
 
     for (int i = 0; i < 6; i++)
     {
-        if (g_bDo3DGUIs != FALSE && m_bNeedsDraw)
+        if (g_bDo3DGUIs && m_bNeedsDraw)
         {
             CAurScene* pScene = m_aCharacters[i].m_viewModel.m_cScene.m_pScene;
             if (m_aCharacters[i].m_pCreature->GetAnimationBase()
@@ -253,7 +253,7 @@ void CSWGuiClassSelection::Draw(float fElapsed)
             {
                 m_pSelectedCreature->AttachToScene(pScene);
             }
-            m_aCharacters[i].m_pCreature->CGPauseCycle(fElapsed, 0);
+            m_aCharacters[i].m_pCreature->CGPauseCycle(fElapsed, FALSE);
         }
 
         cButtonExtent = m_aCharacters[i].m_btnSelect.m_cExtent;
@@ -408,8 +408,8 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
     g_pAppManager->GetClientExoApp()->SetLoadMusic(
         g_pAppManager->GetClientExoApp()->GetLoadMusicByModuleName("classsel"));
     g_pAppManager->GetClientExoApp()->SetLoadScreenHint(0);
-    g_pAppManager->GetClientExoApp()->ShowLoadScreen(1, 1, 0);
-    UpdateScreen(0.033333335f, 0, 0);
+    g_pAppManager->GetClientExoApp()->ShowLoadScreen(TRUE, TRUE, FALSE);
+    UpdateScreen(0.033333335f, FALSE, FALSE);
     {
 #ifdef _XBOX
         if (g_pExoResMan->Exists("CHARGEN", RESTYPE_RIM, (unsigned long*)NULL))
@@ -426,8 +426,8 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
             g_pExoResMan->AddResourceImageFile(sImage);
         }
     }
-    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(6, 1);
-    UpdateScreen(0.033333335f, 0, 0);
+    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(6, TRUE);
+    UpdateScreen(0.033333335f, FALSE, FALSE);
 #ifdef _XBOX
     {
         if (g_pExoResMan->Exists("CHARGENDX", RESTYPE_RIM, (unsigned long*)NULL))
@@ -437,15 +437,15 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
         }
     }
 #endif
-    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(12, 1);
-    UpdateScreen(0.033333335f, 0, 0);
+    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(12, TRUE);
+    UpdateScreen(0.033333335f, FALSE, FALSE);
 #ifdef _XBOX
     StartLoadFromLayout("ClassSel_x");
 #else
     StartLoadFromLayout("ClassSel_p");
 #endif
 
-    C2DA* pPortraits = new C2DA("PORTRAITS", 0);
+    C2DA* pPortraits = new C2DA("PORTRAITS", FALSE);
     EXOXBOXVERIFY(pPortraits->Load2DArray());
     int nRows = pPortraits->GetNumRows();
     CExoArrayList<unsigned long> aFemalePortraits;
@@ -470,8 +470,8 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
     }
 
     int nProgress = 3;
-    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(18, 1);
-    UpdateScreen(0.033333335f, 0, 0);
+    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(18, TRUE);
+    UpdateScreen(0.033333335f, FALSE, FALSE);
     for (int i = 0; i < 6; i++)
     {
         sControl.Format("BTN_SEL%d", i + 1);
@@ -493,7 +493,7 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
 
         CAurScene* pScene = pView->m_cScene.m_pScene;
         CAurCamera* pCamera = pView->m_cScene.m_pCamera;
-        if (g_bDo3DGUIs != FALSE)
+        if (g_bDo3DGUIs)
         {
             pScene->SpawnRoom("gui3D_room", vOrigin, qOrientation);
             CAurObject* pLight;
@@ -506,8 +506,8 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
         }
         float fProgress = (float)++nProgress / LOAD_STEPS;
         g_pAppManager->GetClientExoApp()->SetLoadBarProgress(
-            (int)(fProgress * 100.0f), 1);
-        UpdateScreen(0.033333335f, 0, 0);
+            (int)(fProgress * 100.0f), TRUE);
+        UpdateScreen(0.033333335f, FALSE, FALSE);
 
         CSWCCreature* pCreature = new CSWCCreature;
         pCreature->GetStats()->SetGender(CHAR_TYPES[i].m_nGender);
@@ -562,22 +562,22 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
         pCreature->SetPortraitId(nPortrait);
         pCreature->GetStats()->m_nAppearance = nAppearance;
         cAppearance.m_nAppearance = nAppearance;
-        cAppearance.m_bUseBodyVariation = 1;
+        cAppearance.m_bUseBodyVariation = TRUE;
         cAppearance.m_nBodyVariation = 2;
-        if (g_bDo3DGUIs != FALSE)
+        if (g_bDo3DGUIs)
         {
             pCreature->SetAppearance(&cAppearance,
-                CSWCCreature::APPEARANCE_PART_BODY | CSWCCreature::APPEARANCE_PART_HEAD, 1);
+                CSWCCreature::APPEARANCE_PART_BODY | CSWCCreature::APPEARANCE_PART_HEAD, TRUE);
             pCreature->AttachToScene(pScene);
             pCreature->SetPosition(vOrigin);
-            pCreature->CGPauseCycle(0.0f, 1);
+            pCreature->CGPauseCycle(0.0f, TRUE);
         }
         m_aCharacters[i].m_pCreature = pCreature;
         m_aCharacters[i].m_fTransitionTime = CLASSSELECTION_TRANSITION_IDLE;
         fProgress = (float)++nProgress / LOAD_STEPS;
         g_pAppManager->GetClientExoApp()->SetLoadBarProgress(
-            (int)(fProgress * 100.0f), 1);
-        UpdateScreen(0.033333335f, 0, 0);
+            (int)(fProgress * 100.0f), TRUE);
+        UpdateScreen(0.033333335f, FALSE, FALSE);
     }
 
 #ifdef _XBOX
@@ -604,13 +604,13 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
 #ifdef _XBOX
     float fProgress = (float)(nProgress + 1) / LOAD_STEPS;
     g_pAppManager->GetClientExoApp()->SetLoadBarProgress(
-        (int)(fProgress * 100.0f), 1);
+        (int)(fProgress * 100.0f), TRUE);
 #else
     float fProgress = (float)++nProgress / LOAD_STEPS;
     float fPercent = fProgress * 100.0f;
     g_pAppManager->GetClientExoApp()->SetLoadBarProgress(
-        (int)fPercent, 1);
+        (int)fPercent, TRUE);
 #endif
-    UpdateScreen(0.033333335f, 0, 0);
+    UpdateScreen(0.033333335f, FALSE, FALSE);
     delete pPortraits;
 }

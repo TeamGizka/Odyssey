@@ -52,7 +52,7 @@ BOOL CSWCAnimBaseHead::LoadModel(const CResRef& cModel, unsigned char nModel)
     switch (nModel)
     {
     case MODEL_SLOT_MAIN:
-        if (CSWCAnimBaseTW::LoadModel(cModel, MODEL_SLOT_MAIN) == 0)
+        if (!CSWCAnimBaseTW::LoadModel(cModel, MODEL_SLOT_MAIN))
         {
             return FALSE;
         }
@@ -93,7 +93,7 @@ BOOL CSWCAnimBaseHead::ReplaceTexture(const CResRef& cOld, const CResRef& cNew,
     {
         m_pHeadModel->ReplaceTexture(sOld, sNew);
     }
-    if (bSave != FALSE)
+    if (bSave)
     {
         m_resHeadTexture = cNew;
         m_bTextureReplaced = FALSE;
@@ -118,7 +118,7 @@ BOOL CSWCAnimBaseHead::ReplaceTexture(unsigned char nModel, const CResRef& cOld,
         strlwr(sOld);
         strlwr(sNew);
         m_pHeadModel->ReplaceTexture(sOld, sNew);
-        if (bSave != FALSE)
+        if (bSave)
         {
             m_resHeadTexture = cNew;
             m_bTextureReplaced = FALSE;
@@ -147,7 +147,7 @@ BOOL CSWCAnimBaseHead::ReplaceTexture(unsigned char nModel, const CResRef& cOld,
         strlwr(sOld);
         strlwr(sNew);
         m_pHeadModel->ReplaceTexture(sOld, sNew, nCount, pParts, nStart);
-        if (bSave != FALSE)
+        if (bSave)
         {
             m_resHeadTexture = cNew;
             m_bTextureReplaced = TRUE;
@@ -177,7 +177,7 @@ BOOL CSWCAnimBaseHead::ReplaceTexture(const CResRef& cOld, const CResRef& cNew,
     {
         m_pHeadModel->ReplaceTexture(sOld, sNew, nCount, pParts, nStart);
     }
-    if (bSave != FALSE)
+    if (bSave)
     {
         m_resHeadTexture = cNew;
         m_bTextureReplaced = TRUE;
@@ -193,10 +193,10 @@ BOOL CSWCAnimBaseHead::RestoreTexture()
 {
     if (m_pHeadModel != NULL)
     {
-        if (m_bTextureReplaced != FALSE)
+        if (m_bTextureReplaced)
         {
             ReplaceTexture(ANIM_MODEL_HEAD, "", m_resHeadTexture,
-                           m_nHeadPaletteCount, m_anHeadPalette, 0, m_nPartStart);
+                           m_nHeadPaletteCount, m_anHeadPalette, FALSE, m_nPartStart);
         }
         else
         {
@@ -212,10 +212,10 @@ BOOL CSWCAnimBaseHead::RestoreTexture(unsigned char nModel)
     {
         if (m_pHeadModel != NULL)
         {
-            if (m_bTextureReplaced != FALSE)
+            if (m_bTextureReplaced)
             {
                 ReplaceTexture(ANIM_MODEL_HEAD, "", m_resHeadTexture,
-                               m_nHeadPaletteCount, m_anHeadPalette, 0, m_nPartStart);
+                               m_nHeadPaletteCount, m_anHeadPalette, FALSE, m_nPartStart);
                 return TRUE;
             }
             m_pHeadModel->RestoreTexture();
@@ -387,9 +387,9 @@ void CSWCAnimBaseHead::EnableDistortion()
     if (pItem != NULL)
     {
         CSWCObject* pObject = pItem;
-        if (pObject->GetModel(255, 1) != NULL)
+        if (pObject->GetModel(255, TRUE) != NULL)
         {
-            pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1)->EnableDistortion();
+            pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)->EnableDistortion();
         }
     }
     CSWCAnimBase::EnableDistortion();
@@ -406,9 +406,9 @@ void CSWCAnimBaseHead::DisableDistortion()
     if (pItem != NULL)
     {
         CSWCObject* pObject = pItem;
-        if (pObject->GetModel(255, 1) != NULL)
+        if (pObject->GetModel(255, TRUE) != NULL)
         {
-            pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1)->DisableDistortion();
+            pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)->DisableDistortion();
         }
     }
     CSWCAnimBase::DisableDistortion();

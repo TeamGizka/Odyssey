@@ -135,7 +135,7 @@ void CSWGuiFeatsCharGen::ShowGranted(CSWGuiControl* pControl)
 {
     if (!m_bLevelUp)
     {
-        g_pAppManager->m_pClientExoApp->SetPausedByCombat(0, 2, 0);
+        g_pAppManager->m_pClientExoApp->SetPausedByCombat(FALSE, 2, FALSE);
     }
     CGuiInGame* pGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
     m_pManager->AddPanel(pGui->m_pSkillInfoBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
@@ -143,7 +143,7 @@ void CSWGuiFeatsCharGen::ShowGranted(CSWGuiControl* pControl)
 // PC 0x00763EF0 GOG 0x00763F40 Xbox 0x0013E7B0
 void CSWGuiFeatsCharGen::HandleCancelButton()
 {
-    if (m_pCreature != 0 && m_pCreature->m_pStats != 0 && !m_bLevelUp)
+    if (m_pCreature != NULL && m_pCreature->m_pStats != NULL && !m_bLevelUp)
     {
         m_pCreature->m_pStats->ClearFeats();
     }
@@ -297,22 +297,22 @@ void CSWGuiFeatsCharGen::BuildButtons()
     int m;
 
     m_cChart.SetSkillStatusAll(CSWGuiSkillFlow::STATUS_UNAVAILABLE);
-    for (i = 0; i < m_lGranted.num; ++i)
+    for (i = 0; i < m_lGranted.num; i++)
     {
         m_cChart.SetSkillStatus(m_lGranted.element[i],
                               CSWGuiSkillFlow::STATUS_GRANTED);
     }
-    for (j = 0; j < m_lChosen.num; ++j)
+    for (j = 0; j < m_lChosen.num; j++)
     {
         m_cChart.SetSkillStatus(m_lChosen.element[j],
                               CSWGuiSkillFlow::STATUS_CHOSEN);
     }
-    for (k = 0; k < m_lAvailable.num; ++k)
+    for (k = 0; k < m_lAvailable.num; k++)
     {
         m_cChart.SetSkillStatus(m_lAvailable.element[k],
                               CSWGuiSkillFlow::STATUS_AVAILABLE);
     }
-    for (m = 0; m < m_lLocked.num; ++m)
+    for (m = 0; m < m_lLocked.num; m++)
     {
         m_cChart.SetSkillStatus(m_lLocked.element[m],
                               CSWGuiSkillFlow::STATUS_GRANTED_ALTERNATE);
@@ -579,7 +579,7 @@ void CSWGuiFeatsCharGen::OnFeatPicked(unsigned short nFeat)
 
     CSWGuiMessageBox* pMessageBox =
         g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-    pMessageBox->SetAllowCancel(0);
+    pMessageBox->SetAllowCancel(FALSE);
     pMessageBox->SetCallback(NULL, NULL, NULL);
     pMessageBox->SetMessage(nStrRef);
     m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
@@ -607,7 +607,7 @@ void CSWGuiFeatsCharGen::OnAcceptButton()
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
 #ifdef _XBOX
         pMessageBox->SetMessage(42187);
@@ -638,7 +638,7 @@ void CSWGuiFeatsCharGen::OnAcceptButton()
     if (!m_bBonusFeatSelection && nBonusFeats > 0)
     {
         CSWGuiFeatsCharGen* pBonusPanel =
-            new CSWGuiFeatsCharGen(m_pManager, m_pCreature, m_bLevelUp, 1);
+            new CSWGuiFeatsCharGen(m_pManager, m_pCreature, m_bLevelUp, TRUE);
         pBonusPanel->m_pParentPanel = m_pParentPanel;
         m_pManager->AddPanel(pBonusPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
     }

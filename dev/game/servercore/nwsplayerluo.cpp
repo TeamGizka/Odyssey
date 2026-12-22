@@ -48,7 +48,7 @@ void CSWSPlayerLastUpdateObject::SetKnownSpellUsesLeft(unsigned char nClass,
 // PC 0x00615250 GOG 0x00615230 Xbox 0x002800B0
 void CSWSPlayerLastUpdateObject::ClearActionQueue()
 {
-    for (int i = 0; i < 10; ++i)
+    for (int i = 0; i < 10; i++)
     {
         m_aActions[i].ClearData();
     }

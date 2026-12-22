@@ -285,7 +285,7 @@ void CSWMiniGame::Control(float fTimeStep)
         }
         else if (m_fSteerValue != 0.0f)
         {
-            if (m_bSteerCentering == FALSE)
+            if (!m_bSteerCentering)
             {
                 if (fMagnitude >= 0.23f && fMagnitude < 0.235f)
                 {
@@ -361,7 +361,7 @@ void CSWMiniGame::Control(float fTimeStep)
 
         if (m_pPlayer != NULL)
         {
-            m_pPlayer->AdjustPosition(nDirection, 0);
+            m_pPlayer->AdjustPosition(nDirection, FALSE);
         }
     }
 }
@@ -377,7 +377,7 @@ void CSWMiniGame::Go()
         int nSwoop3 = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetSwoopUpgrade(2);
         m_pPlayer->Go();
     }
-    for (int i = m_lstEnemyIds.num - 1; i >= 0; --i)
+    for (int i = m_lstEnemyIds.num - 1; i >= 0; i--)
     {
         CSWTrackFollower* pEnemy = (CSWTrackFollower*)pArray->GetMiniGameObject(
             m_lstEnemyIds[i], 2);
@@ -389,7 +389,7 @@ void CSWMiniGame::Go()
         {
             int nNewCount = m_lstEnemyIds.num - 1;
             int j = i;
-            for (m_lstEnemyIds.num = nNewCount; j < m_lstEnemyIds.num; ++j)
+            for (m_lstEnemyIds.num = nNewCount; j < m_lstEnemyIds.num; j++)
             {
                 m_lstEnemyIds.element[j] = m_lstEnemyIds.element[j + 1];
             }
@@ -398,9 +398,9 @@ void CSWMiniGame::Go()
     if (m_pImpactSound != NULL)
     {
 #ifdef _XBOX
-        m_pImpactSound->Play(m_cMusicResRef, 11, 0, 1, 0);
+        m_pImpactSound->Play(m_cMusicResRef, 11, FALSE, 1, FALSE);
 #else
-        m_pImpactSound->Play(m_cMusicResRef, 8, 0, 1, 0);
+        m_pImpactSound->Play(m_cMusicResRef, 8, FALSE, 1, FALSE);
 #endif
     }
 }
@@ -444,7 +444,7 @@ SWMGTrackInfo* CSWMiniGame::GetProtoTrack(int nIndex)
 {
     if (nIndex >= m_lstTracks.num)
     {
-        return 0;
+        return NULL;
     }
     return m_lstTracks[nIndex];
 }
@@ -453,7 +453,7 @@ SWMGTrackInfo* CSWMiniGame::GetProtoTrack(int nIndex)
 SWMGTrackInfo* CSWMiniGame::GetProtoTrack(const CResRef& cResRef)
 {
     int nTracks = m_lstTracks.num;
-    for (int i = 0; i < nTracks; ++i)
+    for (int i = 0; i < nTracks; i++)
     {
         SWMGTrackInfo* pTrack = m_lstTracks.element[i];
         if (cResRef == pTrack->m_cResRef)
@@ -468,7 +468,7 @@ CSWMGObstacle* CSWMiniGame::GetObstacle(int nIndex)
 {
     if (nIndex >= m_lstObstacleIds.num)
     {
-        return 0;
+        return NULL;
     }
     return (CSWMGObstacle*)g_pAppManager->GetClientExoApp()->GetMGOArray()->GetMiniGameObject(
         m_lstObstacleIds[nIndex], SWMG_OBJECT_OBSTACLE);
@@ -490,7 +490,7 @@ CAurCamera* CSWMiniGame::SetCamera(CAurCamera* pCamera)
             int nModels = m_pPlayer->m_lstModels.num;
             CAurPart* pHook = NULL;
             CAurObject* pModel;
-            for (int i = 0; i < nModels && pHook == NULL; ++i)
+            for (int i = 0; i < nModels && pHook == NULL; i++)
             {
                 pModel = m_pPlayer->GetModel(i);
                 if (pModel != NULL)
@@ -552,10 +552,10 @@ CSWMiniPlayer* CSWMiniGame::SetPlayer(CExoArrayList<CResRef>& lstModels,
         delete m_pPlayer;
     }
     m_pPlayer = new CSWMiniPlayer(this);
-    for (int i = 0; i < nModels; ++i)
+    for (int i = 0; i < nModels; i++)
     {
         lstModels.element[i].CopyToString(sModel);
-        CAurObject* pModel = NewCAurObject(sModel, "", 0, 0);
+        CAurObject* pModel = NewCAurObject(sModel, "", NULL, NULL);
         if (pModel != NULL)
         {
             m_pPlayer->AddModel(pModel, lstRotating.element[i]);
@@ -590,10 +590,10 @@ CSWMiniPlayer* CSWMiniGame::SetPlayer(CExoArrayList<CResRef>& lstModels,
         delete m_pPlayer;
     }
     m_pPlayer = new CSWMiniPlayer(this);
-    for (int i = 0; i < nModels; ++i)
+    for (int i = 0; i < nModels; i++)
     {
         lstModels.element[i].CopyToString(sModel);
-        CAurObject* pModel = NewCAurObject(sModel, "", 0, 0);
+        CAurObject* pModel = NewCAurObject(sModel, "", NULL, NULL);
         if (pModel != NULL)
         {
             m_pPlayer->AddModel(pModel, lstRotating.element[i]);
@@ -736,13 +736,13 @@ CSWMiniGame::CSWMiniGame(CSWCArea* pArea)
     m_nMouseAxisY = 0;
     m_nPhysicsMode = PHYSICS_ACCELERATION;
     m_pCurrentRoom = NULL;
-    m_pImpactSound = new CExoStreamingSoundSource(1);
-    m_pImpactSound->SetLooping(1);
+    m_pImpactSound = new CExoStreamingSoundSource(TRUE);
+    m_pImpactSound->SetLooping(TRUE);
     m_fEngineUpgradeScale = 1.0f;
     m_fAccelUpgradeScale = 1.0f;
     m_fFrameUpgradeScale = 1.0f;
-    SetResRef(pArea->m_cAreaResRef, 0);
-    m_pSwoopUpgrade2DA = new C2DA("swoopupgrade", 0);
+    SetResRef(pArea->m_cAreaResRef, FALSE);
+    m_pSwoopUpgrade2DA = new C2DA("swoopupgrade", FALSE);
     m_pSwoopUpgrade2DA->Load2DArray();
     for (int i = 0; i < 6; i++)
     {
@@ -761,10 +761,10 @@ CSWMiniEnemy* CSWMiniGame::AddEnemy(CExoArrayList<CResRef>& lstModels,
     char sModel[20];
     int nModels = lstModels.num;
     CSWMiniEnemy* pEnemy = new CSWMiniEnemy(this);
-    for (int i = 0; i < nModels; ++i)
+    for (int i = 0; i < nModels; i++)
     {
         lstModels.element[i].CopyToString(sModel);
-        CAurObject* pModel = NewCAurObject(sModel, "", 0, 0);
+        CAurObject* pModel = NewCAurObject(sModel, "", NULL, NULL);
         if (pModel != NULL)
         {
             pEnemy->AddModel(pModel, lstRotating.element[i]);
@@ -781,7 +781,7 @@ CSWMiniEnemy* CSWMiniGame::AddEnemy(CExoArrayList<CResRef>& lstModels,
             pTrack->SetPosition(pTrackInfo->m_vPosition);
         }
         pTrack->AttachToScene((Scene*)m_pArea->m_pScene);
-        pEnemy->SetTrack(pTrack, 0);
+        pEnemy->SetTrack(pTrack, FALSE);
     }
     m_lstEnemyIds.Add(pEnemy->m_nObjectId);
     return pEnemy;
@@ -792,7 +792,7 @@ int CSWMiniGame::ClearEnemies()
     int nCount = m_lstEnemyIds.num;
     CSWMiniGameObjectArray* pArray =
         g_pAppManager->GetClientExoApp()->GetMGOArray();
-    for (int i = 0; i < nCount; ++i)
+    for (int i = 0; i < nCount; i++)
     {
         CSWMiniEnemy* pEnemy = (CSWMiniEnemy*)pArray->GetMiniGameObject(
             m_lstEnemyIds[i], 2);
@@ -809,7 +809,7 @@ SWMGTrackInfo* CSWMiniGame::AddTrack(const CResRef& cResRef,
                                      const Vector& vPosition)
 {
     int nCount = m_lstTracks.num;
-    for (int i = 0; i < nCount; ++i)
+    for (int i = 0; i < nCount; i++)
     {
         SWMGTrackInfo* pTrack = m_lstTracks.element[i];
         if (pTrack->m_cResRef == cResRef)
@@ -827,7 +827,7 @@ SWMGTrackInfo* CSWMiniGame::AddTrack(const CResRef& cResRef,
 int CSWMiniGame::ClearTracks()
 {
     int nOldCount = m_lstTracks.num;
-    for (int i = nOldCount - 1; i >= 0; --i)
+    for (int i = nOldCount - 1; i >= 0; i--)
     {
         operator delete(m_lstTracks[i]);
     }
@@ -912,7 +912,7 @@ int CSWMiniGame::Load()
     if (!bSuccess)
         return 0;
     int nCount = m_pRes->GetListCount(&list);
-    for (int i = 0; i < nCount; ++i)
+    for (int i = 0; i < nCount; i++)
     {
         m_pRes->GetListElement(&structModel, &list, i);
         cResRef = m_pRes->ReadFieldCResRef(&structModel, "Model", bSuccess, "");
@@ -959,7 +959,7 @@ int CSWMiniGame::Load()
     if (bSuccess)
     {
         nCount = m_pRes->GetListCount(&list);
-        for (int nEnemy = 0; nEnemy < nCount; ++nEnemy)
+        for (int nEnemy = 0; nEnemy < nCount; nEnemy++)
         {
             bSuccess = m_pRes->GetListElement(&structTop, &list, nEnemy);
             if (bSuccess)
@@ -968,7 +968,7 @@ int CSWMiniGame::Load()
                 if (bSuccess)
                 {
                     int nModels = m_pRes->GetListCount(&listModels);
-                    for (int nModel = 0; nModel < nModels; ++nModel)
+                    for (int nModel = 0; nModel < nModels; nModel++)
                     {
                         m_pRes->GetListElement(&structModel, &listModels, nModel);
                         cResRef = m_pRes->ReadFieldCResRef(&structModel, "Model", bSuccess, "");
@@ -1003,7 +1003,7 @@ int CSWMiniGame::Load()
     if (bSuccess)
     {
         int nObstacles = m_pRes->GetListCount(&list);
-        for (int nObstacle = 0; nObstacle < nObstacles; ++nObstacle)
+        for (int nObstacle = 0; nObstacle < nObstacles; nObstacle++)
         {
             bSuccess = m_pRes->GetListElement(&structTop, &list, nObstacle);
             if (bSuccess)
@@ -1051,7 +1051,7 @@ void CSWMiniGame::DoHitCheck()
     int nBullets = m_lstBullets.num;
     CSWMiniGameObjectArray* pArray =
         g_pAppManager->GetClientExoApp()->GetMGOArray();
-    for (int nBullet = nBullets - 1; nBullet >= 0; --nBullet)
+    for (int nBullet = nBullets - 1; nBullet >= 0; nBullet--)
     {
         BOOL bHit = FALSE;
         CAurObject* pBullet = *m_lstBullets.element[nBullet];
@@ -1066,7 +1066,7 @@ void CSWMiniGame::DoHitCheck()
             else
             {
                 int nEnemies = m_lstEnemyIds.num;
-                for (int nEnemy = nEnemies - 1; nEnemy >= 0; --nEnemy)
+                for (int nEnemy = nEnemies - 1; nEnemy >= 0; nEnemy--)
                 {
                     CSWTrackFollower* pEnemy =
                         (CSWTrackFollower*)pArray->GetMiniGameObject(
@@ -1091,7 +1091,7 @@ void CSWMiniGame::DoHitCheck()
                 {
                     int nObstacles = m_lstObstacleIds.num;
                     for (int nObstacle = nObstacles - 1; nObstacle >= 0 && !bHit;
-                         --nObstacle)
+                         nObstacle--)
                     {
                         CSWMGObstacle* pObstacle =
                             (CSWMGObstacle*)pArray->GetMiniGameObject(
@@ -1102,7 +1102,7 @@ void CSWMiniGame::DoHitCheck()
                             if (HitCheckBullet(pBullet, pObstacle->m_pModel,
                                                pObstacle))
                             {
-                                pObstacle->OnHitBullet(0);
+                                pObstacle->OnHitBullet(FALSE);
                                 delete m_lstBullets.element[nBullet];
                                 m_lstBullets.DelIndex(nBullet);
                                 bHit = TRUE;
@@ -1180,17 +1180,17 @@ void CSWMiniGame::DoHitCheck()
                                 {
                                     if (!pServerCreature->GetInParty())
                                     {
-                                        pModel = pObject->AsSWCCreature()->GetModel(0xff, 1);
+                                        pModel = pObject->AsSWCCreature()->GetModel(0xff, TRUE);
                                     }
                                 }
                                 else
                                 {
-                                    pModel = pObject->AsSWCCreature()->GetModel(0xff, 1);
+                                    pModel = pObject->AsSWCCreature()->GetModel(0xff, TRUE);
                                 }
                             }
                             else
                             {
-                                pModel = pObject->AsSWCPlaceable()->GetModel(0xff, 1);
+                                pModel = pObject->AsSWCPlaceable()->GetModel(0xff, TRUE);
                             }
 
                             if (pModel != NULL)
@@ -1229,7 +1229,7 @@ void CSWMiniGame::DoHitCheck()
         }
     }
 
-    for (int nObstacle = m_lstObstacleIds.num - 1; nObstacle >= 0; --nObstacle)
+    for (int nObstacle = m_lstObstacleIds.num - 1; nObstacle >= 0; nObstacle--)
     {
         if (m_pPlayer != NULL && !m_pPlayer->m_bDying)
         {
@@ -1249,7 +1249,7 @@ void CSWMiniGame::DoHitCheck()
 
     if (m_pPlayer != NULL && !m_pPlayer->m_bDying)
     {
-        for (int nPass = 0; nPass < 3; ++nPass)
+        for (int nPass = 0; nPass < 3; nPass++)
         {
             if (m_pPlayer != NULL &&
                 !m_pPlayer->DoFollowerHitCheck(m_lstEnemyIds, nPass == 0))
@@ -1283,7 +1283,7 @@ int CSWMiniGame::HitCheckBullet(CAurObject* pBullet, CAurObject* pTarget,
         char* sPart = pInfo->m_sOutputPartName;
         pHit->m_sLastBulletHitPart = sPart;
         pHit->m_vSoundPosition = DefaultHitInfo.m_vOutputPosition;
-        pHit->OnHitBullet(0);
+        pHit->OnHitBullet(FALSE);
 
 #ifdef _XBOX
         if (!g_pAppManager->GetClientExoApp()->GetModule()->GetModuleTitle().CompareNoCase("505OND") &&
@@ -1326,7 +1326,7 @@ void CSWMiniGame::Update(float fTimeStep)
 {
     CSWMiniGameObjectArray* pArray =
         g_pAppManager->GetClientExoApp()->GetMGOArray();
-    for (int i = 0; i < 255; ++i)
+    for (int i = 0; i < 255; i++)
     {
         CSWMiniGameObject* pObject =
             (CSWMiniGameObject*)pArray->GetMiniGameObject(i, SWMG_OBJECT_ANY);
@@ -1340,7 +1340,7 @@ void CSWMiniGame::Update(float fTimeStep)
     {
         m_pPlayer->Update(fTimeStep);
     }
-    for (int nEnemy = m_lstEnemyIds.num - 1; nEnemy >= 0; --nEnemy)
+    for (int nEnemy = m_lstEnemyIds.num - 1; nEnemy >= 0; nEnemy--)
     {
         CSWMiniEnemy* pEnemy = (CSWMiniEnemy*)pArray->GetMiniGameObject(
             m_lstEnemyIds.element[nEnemy], SWMG_OBJECT_ENEMY);
@@ -1353,7 +1353,7 @@ void CSWMiniGame::Update(float fTimeStep)
             m_lstEnemyIds.DelIndex(nEnemy);
         }
     }
-    for (int nObstacle = m_lstObstacleIds.num - 1; nObstacle >= 0; --nObstacle)
+    for (int nObstacle = m_lstObstacleIds.num - 1; nObstacle >= 0; nObstacle--)
     {
         CSWMiniGameObject* pObstacle =
             (CSWMiniGameObject*)pArray->GetMiniGameObject(
@@ -1367,7 +1367,7 @@ void CSWMiniGame::Update(float fTimeStep)
             m_lstObstacleIds.DelIndex(nObstacle);
         }
     }
-    for (int nEffect = m_lstEffects.num - 1; nEffect >= 0; --nEffect)
+    for (int nEffect = m_lstEffects.num - 1; nEffect >= 0; nEffect--)
     {
         SWMGExplodeBullet* pEffect = m_lstEffects.element[nEffect];
         CAurObject* pBullet = (CAurObject*)pEffect->m_pObject;
@@ -1414,7 +1414,7 @@ int CSWMiniGame::ClearObstacles()
             {
                 delete pObstacle;
             }
-            ++i;
+            i++;
         } while (i < nCount);
         nOldCount = nCount;
     }

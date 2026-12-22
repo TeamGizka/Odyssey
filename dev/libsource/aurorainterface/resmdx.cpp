@@ -4,7 +4,7 @@ CResMDX::CResMDX()
 {
     m_bLoaded = FALSE;
     m_nMDXSize = 0;
-    m_pMDXData = 0;
+    m_pMDXData = NULL;
     m_bAllocPrefix = TRUE;
 }
 // PC 0x00784690 GOG 0x00784440
@@ -32,6 +32,6 @@ BOOL CResMDX::OnResourceFreed()
 {
     m_bLoaded = FALSE;
     m_nMDXSize = 0;
-    m_pMDXData = 0;
+    m_pMDXData = NULL;
     return TRUE;
 }

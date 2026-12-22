@@ -21,7 +21,7 @@ CSWSStore::CSWSStore(OBJECT_ID oidStore)
     : CSWSObject(CGameObject::OBJECT_TYPE_STORE, oidStore, 0)
 {
     m_nInventoryIndex = 0;
-    m_pItemRepository = new CItemRepository(m_nId, 0);
+    m_pItemRepository = new CItemRepository(m_nId, FALSE);
     m_nBonusMarkDown = 0;
     m_nBonusMarkUp = 0;
     m_nBuySellFlag = 3;
@@ -36,7 +36,7 @@ void CSWSStore::AIUpdate()
 int CSWSStore::CalculateItemBuyPrice(CSWSItem* pItem,
                                                OBJECT_ID oidCreature)
 {
-    if (pItem->m_bPlotObject != FALSE)
+    if (pItem->m_bPlotObject)
     {
         return 0;
     }
@@ -56,7 +56,7 @@ int CSWSStore::CalculateItemBuyPrice(CSWSItem* pItem,
 int CSWSStore::CalculateItemSellPrice(CSWSItem* pItem,
                                                 OBJECT_ID oidCreature)
 {
-    if (pItem->m_bPlotObject != FALSE)
+    if (pItem->m_bPlotObject)
     {
         return 0;
     }
@@ -82,7 +82,7 @@ BOOL CSWSStore::GetItemInInventory(OBJECT_ID oidItem)
     pItem = pServerExoApp->GetItemByGameObjectID(oidItem);
 
     return pItem != NULL &&
-           m_pItemRepository->GetItemInRepository(pItem, 0) != 0;
+           m_pItemRepository->GetItemInRepository(pItem, FALSE) != 0;
 }
 // PC 0x00570C20 GOG 0x00570D50 Xbox 0x0025DD10
 CSWSStore::~CSWSStore()
@@ -131,7 +131,7 @@ BOOL CSWSStore::SaveStore(CResGFF* pRes, CResStruct* pStruct)
                                  "Infinite");
             pItem->SaveItem(pRes, &cItemStruct);
             pRepository = m_pItemRepository;
-            ++nIndex;
+            nIndex++;
         } while (nIndex < (unsigned long)pRepository->m_lstItems.num);
     }
 
@@ -157,7 +157,7 @@ int CSWSStore::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
     {
         SetArea(pArea);
         Vector vPosition(fX, fY, fZ);
-        SetPosition(vPosition, 0, 1, 0);
+        SetPosition(vPosition, FALSE, TRUE, FALSE);
         result = GetArea()->AddObjectToArea(m_nId, bLoadingGame);
     }
 
@@ -187,7 +187,7 @@ void CSWSStore::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     {
         if (pEventData != NULL)
         {
-            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId, 1);
+            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId, TRUE);
         }
     }
     else if (nEventId == CServerAIMaster::EVENT_DESTROY_OBJECT)
@@ -209,18 +209,18 @@ BOOL CSWSStore::SellItem(CSWSItem* pItem, CSWSCreature* pCreature)
         pNewItem->m_bInfinite = 0;
         pNewItem->m_nStackSize = 1;
         OBJECT_ID oidCaller = m_nId;
-        return pCreature->AcquireItem(&pNewItem, oidCaller, OBJECT_INVALID, 1);
+        return pCreature->AcquireItem(&pNewItem, oidCaller, OBJECT_INVALID, TRUE);
     }
     else if (pItem->m_nStackSize > 1)
     {
         CSWSItem* pSplitItem = pItem->SplitItem(1);
         OBJECT_ID oidCaller = m_nId;
-        return pCreature->AcquireItem(&pSplitItem, oidCaller, OBJECT_INVALID, 1);
+        return pCreature->AcquireItem(&pSplitItem, oidCaller, OBJECT_INVALID, TRUE);
     }
     else if (m_pItemRepository->RemoveItem(pItem))
     {
         OBJECT_ID oidCaller = m_nId;
-        return pCreature->AcquireItem(&pItem, oidCaller, OBJECT_INVALID, 1);
+        return pCreature->AcquireItem(&pItem, oidCaller, OBJECT_INVALID, TRUE);
     }
     return FALSE;
 }
@@ -320,7 +320,7 @@ BOOL CSWSStore::LoadStore(CResGFF* pRes, CResStruct* pStruct, BOOL bFromTemplate
         if (AddItemToInventory(&lstItems[i]) && pItem != NULL)
         {
             OBJECT_ID oidStore = m_nId;
-            lstItems[i]->SetPossessor(oidStore, 1, 1, OBJECT_INVALID);
+            lstItems[i]->SetPossessor(oidStore, TRUE, TRUE, OBJECT_INVALID);
         }
     }
     OBJECT_ID oidStore = m_nId;
@@ -331,10 +331,10 @@ BOOL CSWSStore::LoadStore(CResGFF* pRes, CResStruct* pStruct, BOOL bFromTemplate
 // PC 0x00571670 GOG 0x005717A0 Xbox 0x0025E630
 BOOL CSWSStore::AcquireItem(CSWSItem* pItem, BOOL bAppend)
 {
-    if (pItem == NULL || pItem->m_bPlotObject != FALSE)
+    if (pItem == NULL || pItem->m_bPlotObject)
         return FALSE;
 
-    pItem->SetIdentified(1);
+    pItem->SetIdentified(TRUE);
     OBJECT_ID oidPossessor = pItem->m_oidPossessor;
     CGameObject* pPossessor = g_pAppManager->m_pServerExoApp->GetGameObject(
         oidPossessor);
@@ -342,7 +342,7 @@ BOOL CSWSStore::AcquireItem(CSWSItem* pItem, BOOL bAppend)
     {
         if (pPossessor->AsSWSCreature() != NULL)
         {
-            pPossessor->AsSWSCreature()->RemoveItem(pItem, 1, 1, NULL);
+            pPossessor->AsSWSCreature()->RemoveItem(pItem, TRUE, TRUE, NULL);
         }
         else if (pPossessor->AsSWSItem() != NULL)
         {
@@ -350,7 +350,7 @@ BOOL CSWSStore::AcquireItem(CSWSItem* pItem, BOOL bAppend)
                 g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
                     pPossessor->AsSWSItem()->m_oidPossessor);
             if (pCreature != NULL)
-                pCreature->RemoveItem(pItem, 1, 1, NULL);
+                pCreature->RemoveItem(pItem, TRUE, TRUE, NULL);
         }
     }
 
@@ -366,14 +366,14 @@ BOOL CSWSStore::AcquireItem(CSWSItem* pItem, BOOL bAppend)
         }
         else
         {
-            ++pInventoryItem->m_nStackSize;
+            pInventoryItem->m_nStackSize++;
             delete pItem;
             return TRUE;
         }
     }
     else
     {
-        pItem->SetPossessor(m_nId, 1, 1, OBJECT_INVALID);
+        pItem->SetPossessor(m_nId, TRUE, TRUE, OBJECT_INVALID);
         return AddItemToInventory(&pItem, bAppend);
     }
 }
@@ -386,7 +386,7 @@ BOOL CSWSStore::AddItemToInventory(CSWSItem** ppItem, BOOL bAppend)
     }
     if (bAppend)
     {
-        m_pItemRepository->AddItem(ppItem, 1, 0, 1);
+        m_pItemRepository->AddItem(ppItem, TRUE, FALSE, TRUE);
         return TRUE;
     }
 
@@ -396,7 +396,7 @@ BOOL CSWSStore::AddItemToInventory(CSWSItem** ppItem, BOOL bAppend)
     BOOL bAddToEnd = (pItem == NULL || pItem->GetCost() <= nCost);
     if (bAddToEnd)
     {
-        m_pItemRepository->AddItem(ppItem, 1, 0, 1);
+        m_pItemRepository->AddItem(ppItem, TRUE, FALSE, TRUE);
         return TRUE;
     }
     else
@@ -424,7 +424,7 @@ BOOL CSWSStore::LoadFromTemplate(const CResRef& cResRef, BOOL bFromTemplate)
     CResStruct stTop;
     CResGFF* pRes = new CResGFF(RESTYPE_UTM, "UTM ", cResRef);
 
-    if (pRes->m_bLoaded == FALSE)
+    if (!pRes->m_bLoaded)
     {
         delete pRes;
         CExoString sMessage;

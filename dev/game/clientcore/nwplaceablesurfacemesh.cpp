@@ -57,7 +57,7 @@ BOOL CSWPlaceableSurfaceMesh::LoadMeshText(unsigned char* pData,
 
     while (nRemainingData > 0)
     {
-        if (LoadMeshString(&pCurrentData, &nRemainingData, pLine, 256) != 1)
+        if (LoadMeshString(&pCurrentData, &nRemainingData, pLine, 256) != TRUE)
         {
             break;
         }
@@ -160,8 +160,8 @@ BOOL CSWPlaceableSurfaceMesh::LoadMeshText(unsigned char* pData,
                 for (nVertexIndex = 0; nVertexIndex < nVertexCount;
                      nVertexIndex++)
                 {
-                    if (LoadMeshString(&pCurrentData, &nRemainingData, pLine,
-                                       256) == 0)
+                    if (!LoadMeshString(&pCurrentData, &nRemainingData, pLine,
+                                       256))
                     {
                         return FALSE;
                     }
@@ -176,8 +176,8 @@ BOOL CSWPlaceableSurfaceMesh::LoadMeshText(unsigned char* pData,
                 SetTriangleCount(nTriangleCount);
                 for (nFaceIndex = 0; nFaceIndex < nTriangleCount; nFaceIndex++)
                 {
-                    if (LoadMeshString(&pCurrentData, &nRemainingData, pLine,
-                                       256) == 0)
+                    if (!LoadMeshString(&pCurrentData, &nRemainingData, pLine,
+                                       256))
                     {
                         delete[] pLine;
                         return FALSE;
@@ -194,7 +194,7 @@ BOOL CSWPlaceableSurfaceMesh::LoadMeshText(unsigned char* pData,
     }
 
     delete[] pLine;
-    if (bFoundTriMesh == FALSE)
+    if (!bFoundTriMesh)
     {
         m_cModelName.GetResRef();
     }

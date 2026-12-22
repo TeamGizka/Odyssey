@@ -542,7 +542,7 @@ int CServerAIMaster::OnItemPropertyRemoved(CSWSItem* pItem,
 // PC 0x004DD570 GOG 0x004DCCB0 Xbox 0x001720F0
 BOOL CServerAIList::RemoveObject(OBJECT_ID oidObject)
 {
-    if (Contains(oidObject) != 0)
+    if (Contains(oidObject))
     {
         int nIndex = CExoArrayList<unsigned long>::IndexOf(oidObject);
 
@@ -583,7 +583,7 @@ BOOL CServerAIMaster::AddEventAbsoluteTime(unsigned long nCalendarDay,
                                   OBJECT_ID oidObject,
                                   unsigned long nEventId, void* pEventData)
 {
-    if (g_bLogEventAdd != FALSE)
+    if (g_bLogEventAdd)
     {
         LogEventAdd(oidCaller, oidObject, nEventId, pEventData);
     }
@@ -779,7 +779,7 @@ BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
     case CServerAIMaster::EVENT_ON_MELEE_ATTACKED:
     case CServerAIMaster::EVENT_BROADCAST_SAFE_PROJECTILE:
         m_pEventData = NULL;
-        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData") != 0)
+        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData"))
         {
             CSWSCombatAttackData* pAttackData = new CSWSCombatAttackData;
             m_pEventData = pAttackData;
@@ -788,7 +788,7 @@ BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
         return TRUE;
     case CServerAIMaster::EVENT_REMOVE_FROM_AREA:
         m_pEventData = NULL;
-        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData") != 0)
+        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData"))
         {
             m_pEventData =
                 (void*)pRes->ReadFieldBYTE(&sEventData, "Value", bSuccess, 0);
@@ -796,7 +796,7 @@ BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
         return TRUE;
     case CServerAIMaster::EVENT_BROADCAST_AOO:
         m_pEventData = NULL;
-        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData") != 0)
+        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData"))
         {
             m_pEventData =
                 (void*)pRes->ReadFieldDWORD(&sEventData, "Value", bSuccess, 0);
@@ -804,7 +804,7 @@ BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
         return TRUE;
     case CServerAIMaster::EVENT_FEEDBACK_MESSAGE:
         m_pEventData = NULL;
-        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData") != 0)
+        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData"))
         {
             CSWCCMessageData* pMessageData = new CSWCCMessageData;
             m_pEventData = pMessageData;
@@ -813,7 +813,7 @@ BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
         return TRUE;
     case CServerAIMaster::EVENT_PLAY_ANIMATION:
         m_pEventData = NULL;
-        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData") != 0)
+        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData"))
         {
             m_pEventData =
                 (void*)pRes->ReadFieldINT(&sEventData, "Value", bSuccess, 0);
@@ -879,7 +879,7 @@ BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
         return TRUE;
     case CServerAIMaster::EVENT_CONTROLLER_RUMBLE:
         m_pEventData = NULL;
-        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData") != 0)
+        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData"))
         {
             m_pEventData =
                 (void*)pRes->ReadFieldINT(&sEventData, "Value", bSuccess, 0);
@@ -1023,7 +1023,7 @@ BOOL CServerAIMaster::LoadEventQueue(CResGFF* pRes, CResStruct* pStruct)
     CResList lstEvents;
     CResStruct sEvent;
 
-    if (pRes->GetList(&lstEvents, pStruct, "EventQueue") != 0)
+    if (pRes->GetList(&lstEvents, pStruct, "EventQueue"))
     {
         for (unsigned int i = 0; i < pRes->GetListCount(&lstEvents); i++)
         {
@@ -1035,7 +1035,7 @@ BOOL CServerAIMaster::LoadEventQueue(CResGFF* pRes, CResStruct* pStruct)
 
             pRes->GetListElement(&sEvent, &lstEvents, i);
 
-            if (pNode->LoadNode(pRes, &sEvent) != 0)
+            if (pNode->LoadNode(pRes, &sEvent))
             {
                 m_lEventQueue.AddTail(pNode);
             }
@@ -1289,7 +1289,7 @@ void CServerAIMaster::UpdateState()
                         CSWSCreature::ANIMATION_STATE_FORCE_JUMP_TARGET)
                 {
                     if (pObject->AsSWSCreature()->WalkUpdateLocation_QuickWalk(
-                            0) == CSWSObject::ACTION_COMPLETE)
+                            FALSE) == CSWSObject::ACTION_COMPLETE)
                     {
                         pObject->AsSWSCreature()->m_nAnimationState = 1;
                     }
@@ -1384,13 +1384,13 @@ void CServerAIMaster::UpdateState()
                 {
                     pObject->ReportOverflow(
                         CSWSCreature::FEEDBACK_AI_UPDATE_TIME_OVERFLOW,
-                        nElapsed, AI_UPDATE_OVERFLOW_TIME, 0);
+                        nElapsed, AI_UPDATE_OVERFLOW_TIME, FALSE);
                 }
 
                 nNow = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
             }
-        } while (EventPending(nCurrentDay, nCurrentTime) == FALSE &&
-                 bIdle == FALSE && nNow - nStart <= nSlice);
+        } while (!EventPending(nCurrentDay, nCurrentTime) &&
+                 !bIdle && nNow - nStart <= nSlice);
 
         if (nNow - nStart < nSlice)
         {
@@ -1416,7 +1416,7 @@ void CServerAIMaster::UpdateState()
 
                 if (pClient != NULL && pClient->AsSWCObject() != NULL)
                 {
-                    if (pObject->IsDirtyFlagSet(0) != 0)
+                    if (pObject->IsDirtyFlagSet(0))
                     {
                         pClient->AsSWCObject()
                             ->ClientServerSyncHandler_Animation(
@@ -1425,7 +1425,7 @@ void CServerAIMaster::UpdateState()
                         pObject->ClearDirtyFlag(CSWSObject::DIRTY_ANIMATION_INDEX);
                     }
 
-                    if (pObject->IsDirtyFlagSet(1) != 0)
+                    if (pObject->IsDirtyFlagSet(1))
                     {
                         pClient->AsSWCObject()
                             ->ClientServerSyncHandler_Position(
@@ -1434,7 +1434,7 @@ void CServerAIMaster::UpdateState()
                         pObject->ClearDirtyFlag(1);
                     }
 
-                    if (pObject->IsDirtyFlagSet(2) != 0)
+                    if (pObject->IsDirtyFlagSet(2))
                     {
                         pClient->AsSWCObject()
                             ->ClientServerSyncHandler_Orientation(

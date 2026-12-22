@@ -16,7 +16,7 @@ void CSWGuiInGameOptions::OnLoadGame(CSWGuiControl* pControl)
     {
         CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
         pClientApp->SaveOptions();
-        CSWGuiSaveLoad* pPanel = new CSWGuiSaveLoad(GetManager(), 0, 0);
+        CSWGuiSaveLoad* pPanel = new CSWGuiSaveLoad(GetManager(), FALSE, FALSE);
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
     }
 }
@@ -28,7 +28,7 @@ void CSWGuiInGameOptions::OnSaveGame(CSWGuiControl* pControl)
     {
         CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
         pClientApp->SaveOptions();
-        CSWGuiSaveLoad* pPanel = new CSWGuiSaveLoad(GetManager(), 1, 0);
+        CSWGuiSaveLoad* pPanel = new CSWGuiSaveLoad(GetManager(), TRUE, FALSE);
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
     }
 }
@@ -69,7 +69,7 @@ void CSWGuiInGameOptions::OnGraphics(CSWGuiControl* pControl)
     int bSelected = pControl->m_bSelected;
     if (bSelected != FALSE)
     {
-        CSWGuiOptionsGraphics* pPanel = new CSWGuiOptionsGraphics(GetManager(), 1);
+        CSWGuiOptionsGraphics* pPanel = new CSWGuiOptionsGraphics(GetManager(), TRUE);
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
     }
 }
@@ -90,7 +90,7 @@ void CSWGuiInGameOptions::ReallyQuit(CSWGuiControl* pControl)
     CGuiInGame* pInGameGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
     if (pInGameGui->m_pMessageBox->m_bAccepted != 0)
     {
-        g_pAppManager->m_pClientExoApp->SetEndGamePending(1, 0.0f, 1);
+        g_pAppManager->m_pClientExoApp->SetEndGamePending(TRUE, 0.0f, TRUE);
     }
 }
 // PC 0x007359E0 GOG 0x00735720
@@ -107,16 +107,16 @@ void CSWGuiInGameOptions::HandleInputEvent(int nEvent, int nState)
         case 223:
 #endif
 #ifdef _XBOX
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui() != 0)
+            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
 #else
             if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(
-                    0) != 0)
+                    FALSE))
 #endif
             {
 #ifdef _XBOX
                 g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, 1);
+                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             }
         case 53:
@@ -148,7 +148,7 @@ void CSWGuiInGameOptions::OnPanelAdded()
     CSWGuiControl* pControl = m_pManager->m_pMouseOverControl;
 #endif
 #ifndef _XBOX
-    if (pControl != 0 && pControl->AsButton() != 0)
+    if (pControl != NULL && pControl->AsButton() != NULL)
     {
         int nSlot = -1;
         for (int i = 0; i < 8; i++)
@@ -165,7 +165,7 @@ void CSWGuiInGameOptions::OnPanelAdded()
         }
     }
 #endif
-    if (GetActiveControl() == 0)
+    if (GetActiveControl() == NULL)
     {
         SetActiveControl(&m_aOptions[0], 0);
     }
@@ -174,7 +174,7 @@ void CSWGuiInGameOptions::OnPanelAdded()
 // PC 0x00735B90 GOG 0x00735330
 void CSWGuiInGameOptions::OnPanelRemoved()
 {
-    SetActiveControl(0, 0);
+    SetActiveControl(NULL, 0);
 #ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
 #endif
@@ -188,9 +188,9 @@ void CSWGuiInGameOptions::OnQuit(CSWGuiControl* pControl)
         g_pAppManager->m_pClientExoApp->SaveOptions();
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(1);
+        pMessageBox->SetAllowCancel(TRUE);
         pMessageBox->SetCallback(
-            this, (CSWGuiHandler)&CSWGuiInGameOptions::ReallyQuit, 0);
+            this, (CSWGuiHandler)&CSWGuiInGameOptions::ReallyQuit, NULL);
         pMessageBox->SetMessage(42348);
         m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
     }

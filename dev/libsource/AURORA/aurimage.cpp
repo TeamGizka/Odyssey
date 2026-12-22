@@ -142,34 +142,34 @@ unsigned char* ImageScale(unsigned char* pImage, int nSrcWidth, int nSrcHeight,
         {
             if (nDestRemainingX >= nSrcRemainingX)
             {
-                for (int i = 0; i < nBPP; ++i)
+                for (int i = 0; i < nBPP; i++)
                     pRow[nDestX * nBPP + i] += nHeight * nSrcRemainingX *
                         pImage[(nSrcY * nSrcWidth + nSrcX) * nBPP + i];
                 nDestRemainingX -= nSrcRemainingX;
                 if (nDestRemainingX == 0)
                 {
                     nDestRemainingX = nDestWidth;
-                    ++nSrcX;
+                    nSrcX++;
                 }
                 nSrcRemainingX = nSrcWidth;
-                ++nDestX;
+                nDestX++;
             }
             else
             {
-                for (int i = 0; i < nBPP; ++i)
+                for (int i = 0; i < nBPP; i++)
                     pRow[nDestX * nBPP + i] += nDestRemainingX * nHeight *
                         pImage[(nSrcY * nSrcWidth + nSrcX) * nBPP + i];
                 nSrcRemainingX -= nDestRemainingX;
                 nDestRemainingX = nDestWidth;
-                ++nSrcX;
+                nSrcX++;
             }
         }
         if (nDestRemainingY >= nSrcRemainingY)
         {
             int nArea = nSrcHeight * nSrcWidth;
-            for (nDestX = 0; nDestX < nDestWidth; ++nDestX)
+            for (nDestX = 0; nDestX < nDestWidth; nDestX++)
             {
-                for (int i = 0; i < nBPP; ++i)
+                for (int i = 0; i < nBPP; i++)
                     pScaled[(nDestY * nDestWidth + nDestX) * nBPP + i] =
                         (nArea / 2 + pRow[nDestX * nBPP + i]) / nArea;
             }
@@ -177,9 +177,9 @@ unsigned char* ImageScale(unsigned char* pImage, int nSrcWidth, int nSrcHeight,
             if (nDestRemainingY == 0)
             {
                 nDestRemainingY = nDestHeight;
-                ++nSrcY;
+                nSrcY++;
             }
-            ++nDestY;
+            nDestY++;
             nSrcRemainingY = nSrcHeight;
             memset(pRow, 0, nRowBytes);
         }
@@ -187,7 +187,7 @@ unsigned char* ImageScale(unsigned char* pImage, int nSrcWidth, int nSrcHeight,
         {
             nSrcRemainingY -= nDestRemainingY;
             nDestRemainingY = nDestHeight;
-            ++nSrcY;
+            nSrcY++;
         }
     }
     delete[] pRow;

@@ -14,7 +14,7 @@ void CSWGuiInGameAutoPause::SetupOptions()
 {
     CClientOptions* pOptions =
         g_pAppManager->m_pClientExoApp->GetClientOptions();
-    if (pOptions != 0)
+    if (pOptions != NULL)
     {
         unsigned int bEndOfCombatRound = pOptions->m_bAutopauseEndOfCombatRound;
         CSWGuiButtonToggle* pToggle0 = m_aCheckboxes[0].AsButtonToggle();
@@ -52,7 +52,7 @@ void CSWGuiInGameAutoPause::SaveOptions()
 {
     CClientOptions* pOptions =
         g_pAppManager->m_pClientExoApp->GetClientOptions();
-    if (pOptions != 0)
+    if (pOptions != NULL)
     {
         pOptions->m_bAutopauseEndOfCombatRound =
             m_aCheckboxes[0].AsButtonToggle()->m_bIsSelected;
@@ -97,8 +97,8 @@ void CSWGuiInGameAutoPause::HandleInputEvent(int nEvent, int nState)
             ClosePanel();
             break;
         case 45:
-            if (m_pActiveControl != 0 &&
-                m_pActiveControl->AsButtonToggle() != 0)
+            if (m_pActiveControl != NULL &&
+                m_pActiveControl->AsButtonToggle() != NULL)
             {
                 m_pManager->PlayGuiSound(3);
                 CSWGuiButtonToggle* pToggle =

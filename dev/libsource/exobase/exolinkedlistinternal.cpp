@@ -2,15 +2,15 @@
 
 inline CExoLinkedListNode::CExoLinkedListNode()
 {
-    m_pData = 0;
-    m_pNext = 0;
-    m_pPrev = 0;
+    m_pData = NULL;
+    m_pNext = NULL;
+    m_pPrev = NULL;
 }
 // PC 0x00635350 GOG 0x00635240 Xbox 0x00149900
 CExoLinkedListInternal::CExoLinkedListInternal()
 {
-    m_pTail = 0;
-    m_pHead = 0;
+    m_pTail = NULL;
+    m_pHead = NULL;
     m_nCount = 0;
 }
 // PC 0x00635360 GOG 0x00635250 Xbox 0x00149910
@@ -34,7 +34,7 @@ CExoLinkedListNode* CExoLinkedListInternal::AddAfter(
         g_pExoBase->m_pcExoDebug->Warning(
             147, "exolinkedlistinternal.cpp",
             "CExoLinkedListInternal::AddAfter() Position parameter is NULL");
-        return 0;
+        return NULL;
     }
     CExoLinkedListNode* pNode = new CExoLinkedListNode();
     pNode->m_pNext = pPosition->m_pNext;
@@ -59,7 +59,7 @@ CExoLinkedListNode* CExoLinkedListInternal::AddBefore(
         g_pExoBase->m_pcExoDebug->Warning(
             191, "exolinkedlistinternal.cpp",
             "CExoLinkedListInternal::AddBefore() Position parameter is NULL");
-        return 0;
+        return NULL;
     }
     CExoLinkedListNode* pNode = new CExoLinkedListNode();
     pNode->m_pNext = pPosition;
@@ -83,7 +83,7 @@ void* CExoLinkedListInternal::GetAtPos(CExoLinkedListNode* pPosition) const
         g_pExoBase->m_pcExoDebug->Warning(
             236, "exolinkedlistinternal.cpp",
             "CExoLinkedListInternal::GetAtPos() Position paramter is NULL");
-        return 0;
+        return NULL;
     }
     return pPosition->m_pData;
 }
@@ -95,13 +95,13 @@ void* CExoLinkedListInternal::GetNext(CExoLinkedListNode*& pPosition) const
         g_pExoBase->m_pcExoDebug->Warning(
             255, "exolinkedlistinternal.cpp",
             "CExoLinkedListInternal::GetNext() Position paramter is NULL");
-        return 0;
+        return NULL;
     }
     CExoLinkedListNode* pNext = pPosition->m_pNext;
     if (!pNext)
     {
         pPosition = pNext;
-        return 0;
+        return NULL;
     }
     pPosition = pNext;
     return pNext->m_pData;
@@ -114,13 +114,13 @@ void* CExoLinkedListInternal::GetPrev(CExoLinkedListNode*& pPosition) const
         g_pExoBase->m_pcExoDebug->Warning(
             281, "exolinkedlistinternal.cpp",
             "CExoLinkedListInternal::GetPreviousg() Position paramter is NULL");
-        return 0;
+        return NULL;
     }
     CExoLinkedListNode* pPrev = pPosition->m_pPrev;
     if (!pPrev)
     {
         pPosition = pPrev;
-        return 0;
+        return NULL;
     }
     pPosition = pPrev;
     return pPrev->m_pData;
@@ -133,7 +133,7 @@ void* CExoLinkedListInternal::Remove(CExoLinkedListNode* pPosition)
         g_pExoBase->m_pcExoDebug->Warning(
             307, "exolinkedlistinternal.cpp",
             "CExoLinkedListInternal::Remove() Position paramter is NULL");
-        return 0;
+        return NULL;
     }
     CExoLinkedListNode* pPrev = pPosition->m_pPrev;
     CExoLinkedListNode* pNext = pPosition->m_pNext;
@@ -159,7 +159,7 @@ void* CExoLinkedListInternal::RemoveHead()
         g_pExoBase->m_pcExoDebug->Warning(
             357, "exolinkedlistinternal.cpp",
             "CExoLinkedListInternal::RemoveHead() Removing from empty List");
-        return 0;
+        return NULL;
     }
     void* pData = pNode->m_pData;
     m_pHead = pNode->m_pNext;
@@ -180,7 +180,7 @@ void* CExoLinkedListInternal::RemoveTail()
         g_pExoBase->m_pcExoDebug->Warning(
             395, "exolinkedlistinternal.cpp",
             "CExoLinkedListInternal::RemoveTail() Removing from empty List");
-        return 0;
+        return NULL;
     }
     void* pData = pNode->m_pData;
     m_pTail = pNode->m_pPrev;
@@ -209,7 +209,7 @@ CExoLinkedListNode* CExoLinkedListInternal::AddHead(void* pData)
 {
     CExoLinkedListNode* pNode = new CExoLinkedListNode();
     pNode->m_pNext = m_pHead;
-    pNode->m_pPrev = 0;
+    pNode->m_pPrev = NULL;
     if (m_pHead)
         m_pHead->m_pPrev = pNode;
     m_pHead = pNode;
@@ -224,7 +224,7 @@ CExoLinkedListNode* CExoLinkedListInternal::AddTail(void* pData)
 {
     CExoLinkedListNode* pNode = new CExoLinkedListNode();
     pNode->m_pPrev = m_pTail;
-    pNode->m_pNext = 0;
+    pNode->m_pNext = NULL;
     if (m_pTail)
         m_pTail->m_pNext = pNode;
     m_pTail = pNode;

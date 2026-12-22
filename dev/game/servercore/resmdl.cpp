@@ -4,7 +4,7 @@ CResMDL::CResMDL()
 {
     m_bServiced = FALSE;
     m_nMDLSize = 0;
-    m_pMDLData = 0;
+    m_pMDLData = NULL;
     m_bAllocPrefix = TRUE;
 }
 // PC 0x00616080 GOG 0x00616060
@@ -16,7 +16,7 @@ BOOL CResMDL::OnResourceFreed()
 {
     m_bServiced = FALSE;
     m_nMDLSize = 0;
-    m_pMDLData = 0;
+    m_pMDLData = NULL;
     return TRUE;
 }
 // PC 0x00404CF0 GOG 0x00404CF0 Xbox 0x00161340
@@ -46,7 +46,7 @@ BOOL CResMDL::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bServiced != FALSE)
+    if (m_bServiced)
     {
         return TRUE;
     }

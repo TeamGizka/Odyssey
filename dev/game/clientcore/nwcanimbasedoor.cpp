@@ -31,7 +31,7 @@ BOOL CSWCAnimBaseDoor::LoadModel(const CResRef& sResRef, unsigned char nType)
     sResRef.CopyToString(szModel);
     pModel = NewCAurObject(szModel, "door", 0, 0);
     m_pModel = pModel;
-    if (pModel == 0)
+    if (pModel == NULL)
     {
         sprintf(szError, "Cannot load door model '%s'.", szModel);
         return FALSE;
@@ -49,9 +49,9 @@ CExoString CSWCAnimBaseDoor::GetAnimationName(unsigned short nAnimation)
     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
     C2DA* pAnimations = p2DArrays->m_pAnimations;
 
-    if (pAnimations->GetCExoStringEntry(nClientAnimation,
+    if (!pAnimations->GetCExoStringEntry(nClientAnimation,
                                         CTwoDimArrays::COL2DA_ANIMATIONS_NAME,
-                                        &sName) == 0)
+                                        &sName))
     {
         sName = "";
     }
@@ -73,7 +73,7 @@ BOOL CSWCAnimBaseDoor::SetAnimationInternal(CAurObject* pObject,
                                             float fSpeed, int nFlags,
                                             float fBlend)
 {
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         CExoString sName = GetAnimationName(nAnimation);
         if (fSpeed == 0.0f)

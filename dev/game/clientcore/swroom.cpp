@@ -4,7 +4,7 @@
 CSWRoom::CSWRoom()
 {
     m_nEnvAudio = 0;
-    SetNoWalkMesh(0);
+    SetNoWalkMesh(FALSE);
     m_fEnvAudioVolume = 1.0f;
 }
 // PC 0x0055B560 GOG 0x0055B640
@@ -31,7 +31,7 @@ void CSWRoom::SetRoomEnvAudioProps(int nCount, CExoString* pasEnvAudio,
     {
         CExoString sRoomName;
         m_cResRef.CopyToString(sRoomName);
-        for (i = 0; i < nCount; ++i)
+        for (i = 0; i < nCount; i++)
         {
             if (sRoomName.CompareNoCase(pasEnvAudio[i].CStr()))
             {

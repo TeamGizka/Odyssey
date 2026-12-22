@@ -38,7 +38,7 @@ CAuroraModel* CAuroraInterface::GetModelResHelper(
                 {
                     *ppPosition = NULL;
                 }
-                if (bRequest != FALSE)
+                if (bRequest)
                 {
                     return pModel;
                 }
@@ -103,7 +103,7 @@ CAuroraModel* CAuroraInterface::GetModelInternal(
     {
         return NULL;
     }
-    if (bRequest == FALSE && pModel->Load() == 0)
+    if (!bRequest && pModel->Load() == 0)
     {
         pRes = pModel->m_pRes;
         if (pRes == NULL || pRes->GetDemands() < 1)
@@ -141,7 +141,7 @@ CAuroraTexture* CAuroraInterface::GetTextureInternal(const CExoString& sName)
     CAuroraTexture* pOwner;
     CRes* pRes;
 
-    pTexture = new CAuroraTexture(sName, 0);
+    pTexture = new CAuroraTexture(sName, FALSE);
     if (pTexture != NULL && pTexture->m_pRes != NULL &&
         pTexture->m_pRes->GetDemands() > 0)
     {
@@ -177,7 +177,7 @@ CAurora16BitTexture* CAuroraInterface::Get16BitTextureInternal(
     CAurora16BitTexture* pOwner;
     S16BitTextureDataTrailer* pTrailer;
 
-    pTexture = new CAurora16BitTexture(sName, 0);
+    pTexture = new CAurora16BitTexture(sName, FALSE);
     if (pTexture != NULL)
     {
         if (pTexture->m_pRes != NULL &&
@@ -220,7 +220,7 @@ CAuroraFontTexture* CAuroraInterface::GetFontTextureInternal(
     CAuroraFontTexture* pOwner;
     SFontTextureDataTrailer* pTrailer;
 
-    pTexture = new CAuroraFontTexture(sName, 0);
+    pTexture = new CAuroraFontTexture(sName, FALSE);
     if (pTexture != NULL)
     {
         if (pTexture->m_pRes != NULL &&
@@ -243,7 +243,7 @@ CAuroraFontTexture* CAuroraInterface::GetFontTextureInternal(
     {
         return NULL;
     }
-    if (pTexture->Load() == 0)
+    if (!pTexture->Load())
     {
         if (pTexture->m_pRes == NULL ||
             pTexture->m_pRes->GetDemands() < 1)
@@ -262,7 +262,7 @@ CAuroraLayeredTexture* CAuroraInterface::GetLayeredTextureInternal(
     CAuroraLayeredTexture* pOwner;
     SPLTLayeredTrailer* pTrailer;
 
-    pTexture = new CAuroraLayeredTexture(sName, 0);
+    pTexture = new CAuroraLayeredTexture(sName, FALSE);
     if (pTexture != NULL)
     {
         if (pTexture->m_pRes != NULL &&
@@ -304,7 +304,7 @@ CAuroraCompressedTexture* CAuroraInterface::GetCompressedTextureInternal(
     CAuroraCompressedTexture* pOwner;
     SCompressedTextureDataTrailer* pTrailer;
 
-    pTexture = new CAuroraCompressedTexture(sName, 0);
+    pTexture = new CAuroraCompressedTexture(sName, FALSE);
     if (pTexture != NULL)
     {
         if (pTexture->m_pRes != NULL &&
@@ -346,7 +346,7 @@ CAuroraProcessedTexture* CAuroraInterface::GetProcessedTextureInternal(
     CAuroraProcessedTexture* pOwner;
     SProcessedTextureDataTrailer* pTrailer;
 
-    pTexture = new CAuroraProcessedTexture(sName, 0);
+    pTexture = new CAuroraProcessedTexture(sName, FALSE);
     if (pTexture != NULL)
     {
         if (pTexture->m_pRes != NULL &&
@@ -391,7 +391,7 @@ CAuroraTXI* CAuroraInterface::GetTXIInternal(const CExoString& sName)
     CAuroraTXI* pOwner;
     STXIResourcePrefix* pTrailer;
 
-    pTXI = new CAuroraTXI(sName, 0);
+    pTXI = new CAuroraTXI(sName, FALSE);
     if (pTXI != NULL)
     {
         if (pTXI->m_pRes != NULL && pTXI->m_pRes->GetDemands() > 0)
@@ -430,7 +430,7 @@ CAuroraVisibility* CAuroraInterface::GetVisibilityInternal(
     CAuroraVisibility* pOwner;
     SVISDataTrailer* pTrailer;
 
-    pVisibility = new CAuroraVisibility(sName, 0);
+    pVisibility = new CAuroraVisibility(sName, FALSE);
     if (pVisibility != NULL)
     {
         if (pVisibility->m_pRes != NULL &&
@@ -470,7 +470,7 @@ CAuroraModelX* CAuroraInterface::GetModelXInternal(const CExoString& sName)
     CAuroraModelX* pOwner;
     SMDXResPrefix* pTrailer;
 
-    pModel = new CAuroraModelX(sName, 0);
+    pModel = new CAuroraModelX(sName, FALSE);
     if (pModel != NULL)
     {
         if (pModel->m_pRes != NULL && pModel->m_pRes->GetDemands() > 0)

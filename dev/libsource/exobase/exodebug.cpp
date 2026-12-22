@@ -19,7 +19,7 @@ void EXOFREE(void* pMemory, const char* szFile, int nLine)
 CExoDebug::CExoDebug()
 {
     m_pcExoDebugInternal = new CExoDebugInternal;
-    m_bEnabled = 0;
+    m_bEnabled = FALSE;
 }
 
 // Dead code: not in the PC executable

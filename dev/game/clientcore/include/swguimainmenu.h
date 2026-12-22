@@ -17,9 +17,9 @@ public:
 #ifdef _XBOX
         CErrorMessageData()
         {
-            m_bHideButtons = 0;
-            m_bAllowCancel = 0;
-            m_pCallbackObject = 0;
+            m_bHideButtons = FALSE;
+            m_bAllowCancel = FALSE;
+            m_pCallbackObject = NULL;
             m_pfnCallback = 0;
         }
         CExoString m_sMessage;

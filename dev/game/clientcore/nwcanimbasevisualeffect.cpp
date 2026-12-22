@@ -17,7 +17,7 @@ BOOL CSWCAnimBaseVisualEffect::LoadModel(const CResRef& sResRef,
 
     sResRef.CopyToString(szModel);
     m_pModel = NewCAurObject(szModel, "visualeffect", 0, 0);
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -52,7 +52,7 @@ BOOL CSWCAnimBaseVisualEffect::SetAnimationInternal(CAurObject* pObject,
 {
     CExoString sAnimation;
 
-    if (pObject == 0)
+    if (pObject == NULL)
     {
         return FALSE;
     }

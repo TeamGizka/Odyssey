@@ -26,7 +26,7 @@ void CSWSWaypoint::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
 {
     if (nEventId == CServerAIMaster::EVENT_DESTROY_OBJECT)
     {
-        if (m_bDestroyable != FALSE)
+        if (m_bDestroyable)
         {
             delete this;
         }
@@ -67,17 +67,17 @@ BOOL CSWSWaypoint::LoadWaypoint(CResGFF* pRes, CResStruct* pStruct)
         vOrientation.Normalize();
     }
 
-    SetPosition(vPosition, 1, 1, 0);
+    SetPosition(vPosition, TRUE, TRUE, FALSE);
     SetOrientation(vOrientation);
 
     bHasMapNote = pRes->ReadFieldBYTE(pStruct, "HasMapNote", bSuccess, 0);
-    if (bSuccess != FALSE && bHasMapNote != FALSE)
+    if (bSuccess && bHasMapNote)
     {
         bMapNoteEnabled =
             pRes->ReadFieldBYTE(pStruct, "MapNoteEnabled", bSuccess, 0);
         lsMapNote = pRes->ReadFieldCExoLocString(pStruct, "MapNote", bSuccess,
                                                  CExoLocString());
-        if (bSuccess != FALSE)
+        if (bSuccess)
         {
             m_bHasMapNote = bHasMapNote;
             m_bMapNoteEnabled = bMapNoteEnabled;
@@ -108,7 +108,7 @@ BOOL CSWSWaypoint::SaveWaypoint(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldFLOAT(pStruct, vOrientation.m_fY, "YOrientation");
     pRes->WriteFieldFLOAT(pStruct, vOrientation.m_fZ, "ZOrientation");
     pRes->WriteFieldBYTE(pStruct, (unsigned char)m_bHasMapNote, "HasMapNote");
-    if (m_bHasMapNote != FALSE)
+    if (m_bHasMapNote)
     {
         pRes->WriteFieldBYTE(pStruct, (unsigned char)m_bMapNoteEnabled,
                              "MapNoteEnabled");
@@ -125,14 +125,14 @@ void CSWSWaypoint::RemoveFromArea()
     }
     SetArea(NULL);
     Vector vPosition;
-    SetPosition(vPosition, 1, 1, 0);
+    SetPosition(vPosition, TRUE, TRUE, FALSE);
 }
 // PC 0x0056F8F0 GOG 0x0056FA20 Xbox 0x002814F0
 BOOL CSWSWaypoint::LoadFromTemplate(const CResRef& cResRef)
 {
     CResGFF* pRes = new CResGFF(RESTYPE_UTW, "UTW ", cResRef);
 
-    if (pRes->m_bLoaded == FALSE)
+    if (!pRes->m_bLoaded)
     {
         delete pRes;
         CExoString sMessage;
@@ -174,7 +174,7 @@ void CSWSWaypoint::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
         CExoString sTag;
         SetArea(pArea);
         Vector vPosition(fX, fY, fZ);
-        SetPosition(vPosition, 0, 1, 0);
+        SetPosition(vPosition, FALSE, TRUE, FALSE);
         GetArea()->AddObjectToArea(m_nId, bLoadingGame);
     }
 }

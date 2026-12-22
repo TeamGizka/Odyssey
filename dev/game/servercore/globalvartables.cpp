@@ -22,7 +22,7 @@ int CSWGlobalVariableTable::Hash(const CExoString& sIdentifier)
 
     pIdentifier = &sIdentifier;
     nHash = 0;
-    for (i = 0; i < pIdentifier->GetLength(); ++i)
+    for (i = 0; i < pIdentifier->GetLength(); i++)
     {
         cCharacter = (*pIdentifier)[i];
         nHash =
@@ -47,7 +47,7 @@ int CSWGlobalVariableTable::AddIdentifier(const CExoString& sIdentifier,
     if (m_aIdentifiers[nIdentifier].m_szName[0] != 0)
     {
         nNextIdentifier = (nIdentifier + 1) % 2365;
-        ++m_nCollisions;
+        m_nCollisions++;
         nSteps = 1;
 
         if (nIdentifier != nNextIdentifier)
@@ -60,7 +60,7 @@ int CSWGlobalVariableTable::AddIdentifier(const CExoString& sIdentifier,
                 }
 
                 nNextIdentifier = (nNextIdentifier + 1) % 2365;
-                ++nSteps;
+                nSteps++;
             } while (nIdentifier != nNextIdentifier);
 
 #ifndef _XBOX
@@ -129,7 +129,7 @@ int CSWGlobalVariableTable::AddIdentifierLocation(const CExoString& sIdentifier)
     if (nCount < 100)
     {
         nResult = AddIdentifier(sIdentifier, 2, nCount);
-        ++m_nLocationCount;
+        m_nLocationCount++;
     }
 
     return nResult;
@@ -143,7 +143,7 @@ int CSWGlobalVariableTable::AddIdentifierString(const CExoString& sIdentifier)
     if (nCount < 5)
     {
         nResult = AddIdentifier(sIdentifier, 3, nCount);
-        ++m_nStringCount;
+        m_nStringCount++;
     }
 
     return nResult;
@@ -154,8 +154,7 @@ int CSWGlobalVariableTable::FindIdentifierIndex(const CExoString& sIdentifier)
     int nIdentifier = Hash(sIdentifier);
 
     if (m_aIdentifiers[nIdentifier].m_szName[0] != 0 &&
-        sIdentifier.CompareNoCase(m_aIdentifiers[nIdentifier].m_szName) ==
-            0)
+        !sIdentifier.CompareNoCase(m_aIdentifiers[nIdentifier].m_szName))
     {
         for (int i = (nIdentifier + 1) % 2365; nIdentifier != i;
              i = (i + 1) % 2365)
@@ -165,8 +164,7 @@ int CSWGlobalVariableTable::FindIdentifierIndex(const CExoString& sIdentifier)
                 break;
             }
 
-            if (sIdentifier.CompareNoCase(m_aIdentifiers[i].m_szName) !=
-                0)
+            if (sIdentifier.CompareNoCase(m_aIdentifiers[i].m_szName))
             {
                 break;
             }
@@ -174,8 +172,7 @@ int CSWGlobalVariableTable::FindIdentifierIndex(const CExoString& sIdentifier)
         nIdentifier = i;
     }
 
-    if (sIdentifier.CompareNoCase(m_aIdentifiers[nIdentifier].m_szName) ==
-        0)
+    if (!sIdentifier.CompareNoCase(m_aIdentifiers[nIdentifier].m_szName))
     {
         return -1;
     }
@@ -198,7 +195,7 @@ void CSWGlobalVariableTable::SetBit(unsigned char* pValues, int nIndex,
     int nBit = nIndex - 8 * nByte;
     char cMask = 1 << (7 - nBit);
 
-    if (bValue != FALSE)
+    if (bValue)
     {
         pValues[nByte] |= cMask;
     }
@@ -460,7 +457,7 @@ void CSWGlobalVariableTable::WriteTable(const CExoString& sFileName,
     int nLocation = 0;
     int nString = 0;
 
-    for (int i = 0; i < 2365; ++i)
+    for (int i = 0; i < 2365; i++)
     {
         if (m_aIdentifiers[i].m_szName[0] != 0)
         {
@@ -474,26 +471,26 @@ void CSWGlobalVariableTable::WriteTable(const CExoString& sFileName,
                     BOOL bValue = (m_aBooleanValues[nByte] >> (7 - nBit)) & 1;
                     SetBit(aBooleanValues, nBoolean, bValue);
                     pCatalogue = &lBooleans;
-                    ++nBoolean;
+                    nBoolean++;
                 }
                 break;
             case CSWGlobalVariable::TYPE_NUMBER:
                 acNumberValues[nNumber] =
                     m_acNumberValues[m_aIdentifiers[i].m_nIndex];
                 pCatalogue = &lNumbers;
-                ++nNumber;
+                nNumber++;
                 break;
             case CSWGlobalVariable::TYPE_LOCATION:
                 aLocations[nLocation] =
                     m_aLocations[m_aIdentifiers[i].m_nIndex];
                 pCatalogue = &lLocations;
-                ++nLocation;
+                nLocation++;
                 break;
             case CSWGlobalVariable::TYPE_STRING:
                 asStrings[nString] =
                     m_asStrings[m_aIdentifiers[i].m_nIndex];
                 pCatalogue = &lStrings;
-                ++nString;
+                nString++;
                 break;
 #ifdef _XBOX
             default:
@@ -517,7 +514,7 @@ void CSWGlobalVariableTable::WriteTable(const CExoString& sFileName,
     pRes->WriteFieldVOID(&sTop, acNumberValues, m_nNumberCount, "ValNumber");
     pRes->WriteFieldVOID(&sTop, aLocations, sizeof(aLocations), "ValLocation");
     pRes->AddList(&lValues, &sTop, "ValString");
-    for (int i = 0; i < nString; ++i)
+    for (int i = 0; i < nString; i++)
     {
         pRes->AddListElement(&sString, &lValues, 0);
         pRes->WriteFieldCExoString(&sString, asStrings[i], "String");
@@ -557,7 +554,7 @@ void CSWGlobalVariableTable::ReadTableWithoutCatalogue(CResGFF* pRes,
     {
         nString = pRes->GetListCount(&lStrings) > 5 ?
                       5 : pRes->GetListCount(&lStrings);
-        for (int i = 0; i < nString; ++i)
+        for (int i = 0; i < nString; i++)
         {
             pRes->GetListElement(&sString, &lStrings, i);
             asStrings[i] = pRes->ReadFieldCExoString(&sString, "String",
@@ -569,7 +566,7 @@ void CSWGlobalVariableTable::ReadTableWithoutCatalogue(CResGFF* pRes,
     int nNumber = 0;
     int nLocation = 0;
 
-    for (int i = 0; i < 2365; ++i)
+    for (int i = 0; i < 2365; i++)
     {
         if (m_aIdentifiers[i].m_szName[0] != 0)
         {
@@ -583,7 +580,7 @@ void CSWGlobalVariableTable::ReadTableWithoutCatalogue(CResGFF* pRes,
                     SetBit(m_aBooleanValues, m_aIdentifiers[i].m_nIndex,
                            bValue);
                 }
-                ++nBoolean;
+                nBoolean++;
                 break;
             case CSWGlobalVariable::TYPE_NUMBER:
                 m_acNumberValues[m_aIdentifiers[i].m_nIndex] =
@@ -641,7 +638,7 @@ void CSWGlobalVariableTable::ReadTableWithCatalogue(CResGFF* pRes,
     if (bSuccess)
     {
         pRes->GetList(&lCatalogue, &sStruct, "CatBoolean");
-        for (i = 0; i < (int)pRes->GetListCount(&lCatalogue); ++i)
+        for (i = 0; i < (int)pRes->GetListCount(&lCatalogue); i++)
         {
             pRes->GetListElement(&sEntry, &lCatalogue, i);
             sName = pRes->ReadFieldCExoString(&sEntry, "Name", bSuccess, "");
@@ -672,7 +669,7 @@ void CSWGlobalVariableTable::ReadTableWithCatalogue(CResGFF* pRes,
     if (bSuccess)
     {
         pRes->GetList(&lCatalogue, &sStruct, "CatNumber");
-        for (i = 0; i < (int)pRes->GetListCount(&lCatalogue); ++i)
+        for (i = 0; i < (int)pRes->GetListCount(&lCatalogue); i++)
         {
             pRes->GetListElement(&sEntry, &lCatalogue, i);
             sName = pRes->ReadFieldCExoString(&sEntry, "Name", bSuccess, "");
@@ -700,7 +697,7 @@ void CSWGlobalVariableTable::ReadTableWithCatalogue(CResGFF* pRes,
     if (bSuccess)
     {
         pRes->GetList(&lCatalogue, &sStruct, "CatLocation");
-        for (i = 0; i < (int)pRes->GetListCount(&lCatalogue); ++i)
+        for (i = 0; i < (int)pRes->GetListCount(&lCatalogue); i++)
         {
             pRes->GetListElement(&sEntry, &lCatalogue, i);
             sName = pRes->ReadFieldCExoString(&sEntry, "Name", bSuccess, "");
@@ -727,7 +724,7 @@ void CSWGlobalVariableTable::ReadTableWithCatalogue(CResGFF* pRes,
     {
         int nString = pRes->GetListCount(&lStrings) > 5 ?
                           5 : pRes->GetListCount(&lStrings);
-        for (i = 0; i < nString; ++i)
+        for (i = 0; i < nString; i++)
         {
             pRes->GetListElement(&sString, &lStrings, i);
             asStrings[i] = pRes->ReadFieldCExoString(&sString, "String",
@@ -735,7 +732,7 @@ void CSWGlobalVariableTable::ReadTableWithCatalogue(CResGFF* pRes,
         }
 
         pRes->GetList(&lCatalogue, &sStruct, "CatString");
-        for (i = 0; i < (int)pRes->GetListCount(&lCatalogue); ++i)
+        for (i = 0; i < (int)pRes->GetListCount(&lCatalogue); i++)
         {
             pRes->GetListElement(&sEntry, &lCatalogue, i);
             sName = pRes->ReadFieldCExoString(&sEntry, "Name", bSuccess, "");
@@ -765,7 +762,7 @@ BOOL CSWGlobalVariableTable::ReadTable(const CExoString& sFileName)
     CResList lCatalogue;
 
     CResGFF* pRes = new CResGFF(0, "GVT ", sFileName);
-    if (pRes == NULL || pRes->m_bLoaded == FALSE)
+    if (pRes == NULL || !pRes->m_bLoaded)
     {
 #ifdef _XBOX
         HandleLoadError(0xA3A8);
@@ -804,7 +801,7 @@ void CSWGlobalVariableTable::Save(const CExoString& sDirectory)
 {
     CExoString sFileName = sDirectory + "\\" + "GLOBALVARS";
 
-    WriteTable(sFileName, 1);
+    WriteTable(sFileName, TRUE);
 }
 // PC 0x005AC6D0 GOG 0x005AC740 Xbox 0x00176720
 int CSWGlobalVariableTable::Load()
@@ -822,7 +819,7 @@ void CSWGlobalVariableTable::ReadCatalogue(const CResRef& cResRef)
 
     if (cCatalogue.Load2DArray())
     {
-        for (int i = 0; i < cCatalogue.m_nNumRows; ++i)
+        for (int i = 0; i < cCatalogue.m_nNumRows; i++)
         {
             if (cCatalogue.GetCExoStringEntry(i, "Name", &sName))
             {
@@ -902,10 +899,10 @@ CSWGlobalVariableTable::CSWGlobalVariableTable()
     unsigned int nCRC;
     int i;
 
-    for (unsigned int nValue = 0; nValue <= 0xFF; ++nValue)
+    for (unsigned int nValue = 0; nValue <= 0xFF; nValue++)
     {
         nCRC = nValue;
-        for (i = 8; i != 0; --i)
+        for (i = 8; i != 0; i--)
         {
             if (nCRC & 1)
             {

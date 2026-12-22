@@ -25,7 +25,7 @@ int CResRef::s_nCurBufferIndex = 0;
 // PC 0x00405F70 GOG 0x00405F40 Xbox 0x001516B0
 CResRef::CResRef()
 {
-    for (unsigned int i = 0; i < 16; ++i)
+    for (unsigned int i = 0; i < 16; i++)
     {
         m_resRef[i] = 0;
     }
@@ -41,7 +41,7 @@ CResRef::CResRef(unsigned char* pResRef, unsigned char nLength)
     }
     else
     {
-        for (unsigned int i = 0; i < 16; ++i)
+        for (unsigned int i = 0; i < 16; i++)
         {
             m_resRef[i] = 0;
         }
@@ -107,7 +107,7 @@ unsigned char CResRef::GetLength() const
     unsigned char nLength = 0;
     while (nLength < 16 && m_resRef[nLength])
     {
-        ++nLength;
+        nLength++;
     }
     return nLength;
 }
@@ -382,10 +382,10 @@ BOOL CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
     CExoKeyTable* pNewTable = new CExoKeyTable;
     CExoLinkedListNode* pNode = pList->AddHead(pNewTable);
 
-    BOOL bResult = pNewTable->BuildNewTable(nType, sFileName, nTableId, 1);
+    BOOL bResult = pNewTable->BuildNewTable(nType, sFileName, nTableId, TRUE);
     pNewTable->m_nPriority = nId;
 
-    if (bResult == FALSE)
+    if (!bResult)
     {
         pList->Remove(pNode);
         delete pNewTable;
@@ -568,16 +568,16 @@ void* CExoResMan::Demand(CRes* pRes)
             switch (pRes->m_nResId >> 30)
             {
             case 3:
-                bServiced = ServiceFromDirectory(pRes, 0);
+                bServiced = ServiceFromDirectory(pRes, FALSE);
                 break;
             case 2:
-                bServiced = ServiceFromEncapsulated(pRes, 0);
+                bServiced = ServiceFromEncapsulated(pRes, FALSE);
                 break;
             case 0:
-                bServiced = ServiceFromResFile(pRes, 0);
+                bServiced = ServiceFromResFile(pRes, FALSE);
                 break;
             case 1:
-                bServiced = ServiceFromImage(pRes, 0);
+                bServiced = ServiceFromImage(pRes, FALSE);
                 break;
             }
 
@@ -713,11 +713,11 @@ int CExoResMan::Release(CRes* pRes)
 
     if (nFlags & RES_STATUS_DEMANDED_IN_OLD_TABLE)
     {
-        Dump(pRes, 0);
+        Dump(pRes, FALSE);
         if (pRes->m_pResource != NULL)
         {
             m_lstToBeFreed.AddHead(pRes);
-            Dump(pRes, 0);
+            Dump(pRes, FALSE);
         }
         pRes->m_nFlags &= ~0x100;
 
@@ -782,16 +782,16 @@ void CExoResMan::Update(unsigned long nTime)
     switch (nResId >> 30)
     {
     case 3:
-        bStarted = ServiceFromDirectory(m_pCurrentAsyncRes, 1);
+        bStarted = ServiceFromDirectory(m_pCurrentAsyncRes, TRUE);
         break;
     case 2:
-        bStarted = ServiceFromEncapsulated(m_pCurrentAsyncRes, 1);
+        bStarted = ServiceFromEncapsulated(m_pCurrentAsyncRes, TRUE);
         break;
     case 0:
-        bStarted = ServiceFromResFile(m_pCurrentAsyncRes, 1);
+        bStarted = ServiceFromResFile(m_pCurrentAsyncRes, TRUE);
         break;
     case 1:
-        bStarted = ServiceFromImage(m_pCurrentAsyncRes, 1);
+        bStarted = ServiceFromImage(m_pCurrentAsyncRes, TRUE);
         break;
     }
 
@@ -839,7 +839,7 @@ BOOL CExoResMan::WipeDirectory(const CExoString& sPath, BOOL bDeleteFiles,
         CExoArrayList<CExoString> lstFiles;
         CExoString sFile;
 
-        g_pExoBase->GetDirectoryList(&lstFiles, sPath, RESTYPE_INVALID, 0, 0);
+        g_pExoBase->GetDirectoryList(&lstFiles, sPath, RESTYPE_INVALID, FALSE, 0);
 
         for (int i = 0; i < lstFiles.num; i++)
         {
@@ -869,14 +869,14 @@ BOOL CExoResMan::WipeDirectory(const CExoString& sPath, BOOL bDeleteFiles,
         CExoArrayList<CExoString> lstDirectories;
         CExoString sDirectory;
 
-        g_pExoBase->GetDirectoryList(&lstDirectories, sPath, RESTYPE_INVALID, 1, 0);
+        g_pExoBase->GetDirectoryList(&lstDirectories, sPath, RESTYPE_INVALID, TRUE, 0);
 
         for (int i = 0; i < lstDirectories.num; i++)
         {
             sDirectory = lstDirectories[i];
 
-            if (!WipeDirectory(sPath + "\\" + sDirectory, bDeleteFiles, 1, 1,
-                               1))
+            if (!WipeDirectory(sPath + "\\" + sDirectory, bDeleteFiles, TRUE, TRUE,
+                               TRUE))
             {
                 return FALSE;
             }
@@ -887,14 +887,14 @@ BOOL CExoResMan::WipeDirectory(const CExoString& sPath, BOOL bDeleteFiles,
         CExoArrayList<CExoString> lstDirectories;
         CExoString sDirectory;
 
-        g_pExoBase->GetDirectoryList(&lstDirectories, sPath, RESTYPE_INVALID, 1, 0);
+        g_pExoBase->GetDirectoryList(&lstDirectories, sPath, RESTYPE_INVALID, TRUE, 0);
 
         for (int i = 0; i < lstDirectories.num; i++)
         {
             sDirectory = lstDirectories[i];
 
-            if (!WipeDirectory(sPath + "\\" + sDirectory, bDeleteFiles, 0, 1,
-                               0))
+            if (!WipeDirectory(sPath + "\\" + sDirectory, bDeleteFiles, FALSE, TRUE,
+                               FALSE))
             {
                 return FALSE;
             }
@@ -919,13 +919,13 @@ BOOL CExoResMan::WipeDirectory(const CExoString& sPath, BOOL bDeleteFiles,
 BOOL CExoResMan::CleanDirectory(const CExoString& sPath, BOOL bRecurse,
                                 BOOL bRecurseClean)
 {
-    return WipeDirectory(sPath, 1, 0, bRecurseClean, bRecurse);
+    return WipeDirectory(sPath, TRUE, FALSE, bRecurseClean, bRecurse);
 }
 // PC 0x004096C0 GOG 0x00409690 Xbox 0x001561F0
 BOOL CExoResMan::NukeDirectory(const CExoString& sPath, BOOL bDeleteFiles,
                                BOOL bRecurse)
 {
-    return WipeDirectory(sPath, bDeleteFiles, 1, 0, bRecurse);
+    return WipeDirectory(sPath, bDeleteFiles, TRUE, FALSE, bRecurse);
 }
 #ifdef _XBOX
 #include "appmanager.h"
@@ -941,7 +941,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
     CExoString sPath;
     CExoString sDirectory;
 
-    if (m_bAsyncIsModule == FALSE)
+    if (!m_bAsyncIsModule)
     {
         sPath = CExoString("RIMS:") + m_sAsyncModuleName;
         bResult = AddKeyTable(sPath, TABLE_RESOURCE_IMAGE, 0);
@@ -973,7 +973,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
         }
         else
         {
-            g_pAppManager->m_pClientExoApp->SetMissingFilePending(1);
+            g_pAppManager->m_pClientExoApp->SetMissingFilePending(TRUE);
         }
 
         if (bResult)
@@ -1000,7 +1000,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
             }
             else
             {
-                g_pAppManager->m_pClientExoApp->SetMissingFilePending(1);
+                g_pAppManager->m_pClientExoApp->SetMissingFilePending(TRUE);
             }
 
             if (bResult)
@@ -1037,7 +1037,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
                     }
                     else
                     {
-                        g_pAppManager->m_pClientExoApp->SetMissingFilePending(1);
+                        g_pAppManager->m_pClientExoApp->SetMissingFilePending(TRUE);
                     }
 
                     if (nDownloadedPackage == 0)
@@ -1137,7 +1137,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
     CExoString sName;
     int nDownloadedPackage = FindModuleDownloadedPkg(m_sAsyncModuleName);
 
-    if (m_bAsyncIsModule == FALSE)
+    if (!m_bAsyncIsModule)
     {
         sPath = CExoString("RIMS:") + m_sAsyncModuleName;
         bResult = AddKeyTable(sPath, TABLE_RESOURCE_IMAGE, 0);
@@ -1417,7 +1417,7 @@ int CRes::Release()
 // Dead code: not in the PC executable
 void CRes::SetID(unsigned long nResId)
 {
-    g_pExoResMan->Dump(this, 1);
+    g_pExoResMan->Dump(this, TRUE);
     m_nResId = nResId;
 }
 // PC 0x00409EA0 GOG 0x00409E70 Xbox 0x00155930
@@ -1502,7 +1502,7 @@ int CExoResMan::ReleaseResObject(CRes* pRes)
             pRes->m_pKeyEntry->m_pRes = NULL;
         }
 
-        pRes->Dump(1);
+        pRes->Dump(TRUE);
 
         if (pRes->m_nFlags & 0x8)
         {
@@ -1641,7 +1641,7 @@ void CExoResMan::DumpTable(CExoLinkedList<CExoKeyTable>& lstTables)
                 CKeyTableEntry* pEntry = &pTable->m_pEntries[i];
                 if (pEntry != NULL)
                 {
-                    Dump(pEntry->m_pRes, 1);
+                    Dump(pEntry->m_pRes, TRUE);
                 }
             }
         }
@@ -2933,7 +2933,7 @@ void CExoResMan::ReportMissingFile(const CExoString& sFileName,  // Xbox 0x00152
         {
             if (g_pAuroraInterface == NULL)
             {
-                g_pAppManager->m_pClientExoApp->SetMissingFilePending(1);
+                g_pAppManager->m_pClientExoApp->SetMissingFilePending(TRUE);
             }
             else
             {

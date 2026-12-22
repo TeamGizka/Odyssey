@@ -159,7 +159,7 @@ CResWOK::CResWOK()
 {
     m_bLoaded = FALSE;
     m_nWOKSize = 0;
-    m_pWOKData = 0;
+    m_pWOKData = NULL;
 }
 
 // Dead code: not in the PC executable
@@ -190,7 +190,7 @@ BOOL CResWOK::OnResourceFreed()  // Xbox 0x00331990
 {
     m_bLoaded = FALSE;
     m_nWOKSize = 0;
-    m_pWOKData = 0;
+    m_pWOKData = NULL;
     return TRUE;
 }
 
@@ -205,7 +205,7 @@ BOOL CResWOK::OnResourceServiced()  // Xbox 0x00161470
         return FALSE;
     }
 
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

@@ -11,7 +11,7 @@ public:
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     virtual CSWSPlayer* AsSWSPlayer()
     {
-        return 0;
+        return NULL;
     }
 
     unsigned long GetPlayerId()

@@ -59,10 +59,10 @@ public:
     void SetNewPointStartZ(float fZ) { m_fNewPointStartZ = fZ; }
     void SetPathPointPath(unsigned long* pPath)  // PC 0x004FBEC0 GOG 0x004F3FA0 Xbox 0x0016E580
     {
-        if (m_pPathPointDFSPath != 0)
+        if (m_pPathPointDFSPath != NULL)
         {
             delete m_pPathPointDFSPath;
-            m_pPathPointDFSPath = 0;
+            m_pPathPointDFSPath = NULL;
         }
         m_pPathPointDFSPath = pPath;
     }
@@ -79,65 +79,65 @@ public:
     void SetPathNodeStartPath(int nCount, float* pfPoints)  // PC 0x004FBF80 GOG 0x004F4060 Xbox 0x001AA290
     {
         m_nPathPointStartCount = nCount;
-        if (m_pfPathPointStartPoints != 0)
+        if (m_pfPathPointStartPoints != NULL)
             delete m_pfPathPointStartPoints;
         m_pfPathPointStartPoints = pfPoints;
     }
     void SetPathNodeEndPath(int nCount, float* pfPoints)  // PC 0x004FBFC0 GOG 0x004F40A0 Xbox 0x001AA2D0
     {
         m_nPathPointEndCount = nCount;
-        if (m_pfPathPointEndPoints != 0)
+        if (m_pfPathPointEndPoints != NULL)
             delete m_pfPathPointEndPoints;
         m_pfPathPointEndPoints = pfPoints;
     }
     // PC 0x004FC000 GOG 0x004F40E0 Xbox 0x0016E5C0
     void SetSmoothingFirstWayPoints(float* pfPoints)
     {
-        if (m_pfSmoothFirstPoints == 0 && pfPoints != 0)
+        if (m_pfSmoothFirstPoints == NULL && pfPoints != NULL)
         {
             m_pfSmoothFirstPoints = pfPoints;
         }
         else
         {
-            if (m_pfSmoothFirstPoints != 0 && m_pfSmoothFirstPoints != pfPoints)
+            if (m_pfSmoothFirstPoints != NULL && m_pfSmoothFirstPoints != pfPoints)
             {
                 m_nSmoothFirstCount = 0;
                 delete[] m_pfSmoothFirstPoints;
-                m_pfSmoothFirstPoints = 0;
+                m_pfSmoothFirstPoints = NULL;
             }
             m_pfSmoothFirstPoints = pfPoints;
         }
     }
     void SetSmoothingSecondWayPoints(float* pfPoints)  // PC 0x004FC050 GOG 0x004F4130 Xbox 0x0016E610
     {
-        if (m_pfSmoothSecondPoints == 0 && pfPoints != 0)
+        if (m_pfSmoothSecondPoints == NULL && pfPoints != NULL)
         {
             m_pfSmoothSecondPoints = pfPoints;
         }
         else
         {
-            if (m_pfSmoothSecondPoints != 0 && m_pfSmoothSecondPoints != pfPoints)
+            if (m_pfSmoothSecondPoints != NULL && m_pfSmoothSecondPoints != pfPoints)
             {
                 m_nSmoothSecondCount = 0;
                 delete[] m_pfSmoothSecondPoints;
-                m_pfSmoothSecondPoints = 0;
+                m_pfSmoothSecondPoints = NULL;
             }
             m_pfSmoothSecondPoints = pfPoints;
         }
     }
     void SetSmoothingThirdWayPoints(float* pfPoints)  // PC 0x004FC0A0 GOG 0x004F4180 Xbox 0x0016E660
     {
-        if (m_pfSmoothFinalPoints == 0 && pfPoints != 0)
+        if (m_pfSmoothFinalPoints == NULL && pfPoints != NULL)
         {
             m_pfSmoothFinalPoints = pfPoints;
         }
         else
         {
-            if (m_pfSmoothFinalPoints != 0 && m_pfSmoothFinalPoints != pfPoints)
+            if (m_pfSmoothFinalPoints != NULL && m_pfSmoothFinalPoints != pfPoints)
             {
                 m_nSmoothFinalCount = 0;
                 delete[] m_pfSmoothFinalPoints;
-                m_pfSmoothFinalPoints = 0;
+                m_pfSmoothFinalPoints = NULL;
             }
             m_pfSmoothFinalPoints = pfPoints;
         }

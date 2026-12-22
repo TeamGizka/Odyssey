@@ -4,7 +4,7 @@ CResLIP::CResLIP()
 {
     m_bLoaded = FALSE;
     m_nLIPSize = 0;
-    m_pLIPData = 0;
+    m_pLIPData = NULL;
 }
 // PC 0x0077FE50 GOG 0x0077FC50
 CResLIP::~CResLIP()
@@ -32,7 +32,7 @@ BOOL CResLIP::OnResourceFreed()
 {
     m_bLoaded = FALSE;
     m_nLIPSize = 0;
-    m_pLIPData = 0;
+    m_pLIPData = NULL;
     return TRUE;
 }
 // PC 0x0077FE60 GOG 0x0062B5A0 Xbox 0x00161470
@@ -46,7 +46,7 @@ BOOL CResLIP::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

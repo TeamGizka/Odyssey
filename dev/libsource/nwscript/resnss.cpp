@@ -37,7 +37,7 @@ BOOL CResNSS::OnResourceFreed()  // Xbox 0x00331990
 {
     m_bLoaded = FALSE;
     m_nNSSSize = 0;
-    m_pNSSData = 0;
+    m_pNSSData = NULL;
     return TRUE;
 }
 
@@ -52,7 +52,7 @@ BOOL CResNSS::OnResourceServiced()  // Xbox 0x00161470
         return FALSE;
     }
 
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

@@ -14,7 +14,7 @@ CSWMiniGameObjectArray::CSWMiniGameObjectArray()
 {
     for (int i = 0; i < 255; i++)
     {
-        m_apObjects[i] = 0;
+        m_apObjects[i] = NULL;
     }
     m_nCurrentObject = 0;
 }
@@ -27,13 +27,13 @@ void* CSWMiniGameObjectArray::GetMiniGameObject(unsigned long nObjectId,
 
     if (nObjectId >= 255)
     {
-        return 0;
+        return NULL;
     }
 
     pObject = m_apObjects[nObjectId];
-    if (pObject == 0)
+    if (pObject == NULL)
     {
-        return 0;
+        return NULL;
     }
 
     switch (nType)
@@ -50,14 +50,14 @@ void* CSWMiniGameObjectArray::GetMiniGameObject(unsigned long nObjectId,
         return pObject->AsEnemy();
     case 5:
         pEnemy = (CSWMiniEnemy*)pObject->AsEnemy();
-        if (pEnemy == 0 || !pEnemy->m_bTrigger)
+        if (pEnemy == NULL || !pEnemy->m_bTrigger)
         {
-            return 0;
+            return NULL;
         }
         return pEnemy;
     }
 
-    return 0;
+    return NULL;
 }
 // PC 0x006C1120 GOG 0x006C0F00 Xbox 0x000B44B0
 CSWMiniGameObject* CSWMiniGameObjectArray::GetMiniGameObjectByName(const CExoString& sName)
@@ -66,21 +66,21 @@ CSWMiniGameObject* CSWMiniGameObjectArray::GetMiniGameObjectByName(const CExoStr
 
     for (nObject = 0; nObject < 255; nObject++)
     {
-        if (m_apObjects[nObject] != 0 &&
+        if (m_apObjects[nObject] != NULL &&
             stricmp(sName.CStr(), m_apObjects[nObject]->GetName().CStr()) == 0)
         {
             return m_apObjects[nObject];
         }
     }
-    return 0;
+    return NULL;
 }
 // PC 0x006C11E0 GOG 0x006C0FC0 Xbox 0x000B4530
 inline unsigned long CSWMiniGameObjectArray::GetNextID()
 {
     unsigned long nStart = m_nCurrentObject;
-    while (m_apObjects[m_nCurrentObject] != 0)
+    while (m_apObjects[m_nCurrentObject] != NULL)
     {
-        ++m_nCurrentObject;
+        m_nCurrentObject++;
         if (m_nCurrentObject == MAX_OBJECTS)
             m_nCurrentObject = 0;
         if (m_nCurrentObject == nStart)
@@ -109,7 +109,7 @@ void* CSWMiniGameObject::GetLastBulletHitShooter()
 
     pResult = pApp->GetMGOArray()->GetMiniGameObject(
         m_nLastBulletHitShooter, 4);
-    if (pResult == 0)
+    if (pResult == NULL)
     {
         m_nLastBulletHitShooter = 255;
     }
@@ -122,7 +122,7 @@ void* CSWMiniGameObject::GetLastFollowerHit()
     void* pResult;
 
     pResult = pApp->GetMGOArray()->GetMiniGameObject(m_nLastFollowerHit, SWMG_OBJECT_FOLLOWER);
-    if (pResult == 0)
+    if (pResult == NULL)
     {
         m_nLastFollowerHit = 255;
     }
@@ -131,7 +131,7 @@ void* CSWMiniGameObject::GetLastFollowerHit()
 // PC 0x006C1310 GOG 0x006C10F0 Xbox 0x000B4640
 void CSWMiniGameObject::OnHitBullet(BOOL bScript)
 {
-    if (bScript == FALSE)
+    if (!bScript)
     {
         CResRef resScript = GetScriptName(1);
         if (resScript.IsValid())
@@ -145,7 +145,7 @@ void CSWMiniGameObject::OnHitBullet(BOOL bScript)
     }
 
     CSWTrackFollower* pFollower = (CSWTrackFollower*)AsFollower();
-    if (pFollower != 0 &&
+    if (pFollower != NULL &&
         (pFollower->TargetType() & m_bullet.m_nTargetType) != 0)
     {
         pFollower->AdjustHitPoints(-m_bullet.m_nDamage);
@@ -154,7 +154,7 @@ void CSWMiniGameObject::OnHitBullet(BOOL bScript)
     if (m_bullet.m_resCollisionSound.IsValid())
     {
         unsigned char nGroup = CExoSound::PRIORITY_GROUP_DEFAULT;
-        if (AsPlayer() == 0)
+        if (AsPlayer() == NULL)
         {
             nGroup = 24;
         }
@@ -166,7 +166,7 @@ void CSWMiniGameObject::OnHitBullet(BOOL bScript)
 // PC 0x006C1450 GOG 0x006C1230 Xbox 0x000B4760
 void CSWMiniGameObject::OnHitFollower(BOOL bScript)
 {
-    if (bScript == FALSE)
+    if (!bScript)
     {
         CResRef resScript = GetScriptName(2);
         if (resScript.IsValid())
@@ -183,7 +183,7 @@ void CSWMiniGameObject::OnCreate()
 {
     CResRef resScript;
 
-    if (AsFollower() != 0)
+    if (AsFollower() != NULL)
     {
         resScript = GetScriptName(0);
         if (resScript.IsValid())

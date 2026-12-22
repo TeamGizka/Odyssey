@@ -40,7 +40,7 @@ void CSWSScriptVarTable::SaveVarTable(CResGFF* pRes, CResStruct* pStruct)
         {
             float fValue = 0.0f;
             CSWSScriptVar* pVar =
-                MatchIndex(element[i].m_sName, SCRIPTVAR_TYPE_FLOAT, 0);
+                MatchIndex(element[i].m_sName, SCRIPTVAR_TYPE_FLOAT, FALSE);
             if (pVar != NULL)
             {
                 fValue = pVar->m_fValue;
@@ -52,7 +52,7 @@ void CSWSScriptVarTable::SaveVarTable(CResGFF* pRes, CResStruct* pStruct)
         {
             int nValue = 0;
             CSWSScriptVar* pVar =
-                MatchIndex(element[i].m_sName, SCRIPTVAR_TYPE_INT, 0);
+                MatchIndex(element[i].m_sName, SCRIPTVAR_TYPE_INT, FALSE);
             if (pVar != NULL)
             {
                 nValue = pVar->m_nValue;
@@ -69,7 +69,7 @@ void CSWSScriptVarTable::SaveVarTable(CResGFF* pRes, CResStruct* pStruct)
         {
             OBJECT_ID oidValue = CGameObjectArray::INVALIDOBJID;
             CSWSScriptVar* pVar =
-                MatchIndex(element[i].m_sName, SCRIPTVAR_TYPE_OBJECT, 0);
+                MatchIndex(element[i].m_sName, SCRIPTVAR_TYPE_OBJECT, FALSE);
             if (pVar != NULL)
             {
                 oidValue = pVar->m_oidValue;
@@ -138,7 +138,7 @@ void CSWSScriptVarTable::DeleteIndex(const CExoString& sName,
 int CSWSScriptVarTable::GetInt(const CExoString& sName)
 {
     int nValue = 0;
-    CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_INT, 0);
+    CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_INT, FALSE);
 
     if (pVar != NULL)
     {
@@ -151,7 +151,7 @@ int CSWSScriptVarTable::GetInt(const CExoString& sName)
 float CSWSScriptVarTable::GetFloat(const CExoString& sName)
 {
     float fValue = 0.0f;
-    CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_FLOAT, 0);
+    CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_FLOAT, FALSE);
 
     if (pVar != NULL)
     {
@@ -164,7 +164,7 @@ float CSWSScriptVarTable::GetFloat(const CExoString& sName)
 CExoString CSWSScriptVarTable::GetString(const CExoString& sName)
 {
     CExoString sValue;
-    CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_STRING, 0);
+    CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_STRING, FALSE);
 
     if (pVar != NULL)
     {
@@ -177,7 +177,7 @@ CExoString CSWSScriptVarTable::GetString(const CExoString& sName)
 OBJECT_ID CSWSScriptVarTable::GetObject(const CExoString& sName)
 {
     OBJECT_ID oidValue = CGameObjectArray::INVALIDOBJID;
-    CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_OBJECT, 0);
+    CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_OBJECT, FALSE);
 
     if (pVar != NULL)
     {
@@ -190,7 +190,7 @@ OBJECT_ID CSWSScriptVarTable::GetObject(const CExoString& sName)
 CScriptLocation CSWSScriptVarTable::GetLocation(const CExoString& sName)
 {
     CScriptLocation lLocation;
-    CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_LOCATION, 0);
+    CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_LOCATION, FALSE);
 
     if (pVar != NULL)
     {
@@ -202,7 +202,7 @@ CScriptLocation CSWSScriptVarTable::GetLocation(const CExoString& sName)
 #ifndef _XBOX
 void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, BOOL bLoading)  // PC 0x005A01F0 GOG 0x005A0260
 {
-    CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_INT, 1);
+    CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_INT, TRUE);
     pVar->m_nValue = nValue;
 
     if (m_pCreature != NULL)
@@ -238,25 +238,25 @@ void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, BOOL bLoadi
 // PC 0x005A03D0 GOG 0x005A0440
 void CSWSScriptVarTable::SetFloat(const CExoString& sName, float fValue)
 {
-    MatchIndex(sName, SCRIPTVAR_TYPE_FLOAT, 1)->m_fValue = fValue;
+    MatchIndex(sName, SCRIPTVAR_TYPE_FLOAT, TRUE)->m_fValue = fValue;
 }
 #endif
 void CSWSScriptVarTable::SetString(const CExoString& sName, CExoString& sValue)  // PC 0x005A03F0 GOG 0x005A0460 Xbox 0x0027E720
 {
-    CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_STRING, 1);
+    CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_STRING, TRUE);
     *pVar->m_psValue = sValue;
 }
 // PC 0x005A0410 GOG 0x005A0480 Xbox 0x0027E740
 void CSWSScriptVarTable::SetObject(const CExoString& sName,
                                    OBJECT_ID oidValue)
 {
-    MatchIndex(sName, SCRIPTVAR_TYPE_OBJECT, 1)->m_oidValue = oidValue;
+    MatchIndex(sName, SCRIPTVAR_TYPE_OBJECT, TRUE)->m_oidValue = oidValue;
 }
 // PC 0x005A0430 GOG 0x005A04A0 Xbox 0x0027E760
 void CSWSScriptVarTable::SetLocation(const CExoString& sName,
                                      CScriptLocation lLocation)
 {
-    *MatchIndex(sName, SCRIPTVAR_TYPE_LOCATION, 1)->m_plValue = lLocation;
+    *MatchIndex(sName, SCRIPTVAR_TYPE_LOCATION, TRUE)->m_plValue = lLocation;
 }
 // PC 0x005A0490 GOG 0x005A0500 Xbox 0x0027E7B0
 CSWSScriptVarTable::~CSWSScriptVarTable()
@@ -343,7 +343,7 @@ void CSWSScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
                 {
                     float fValue = pRes->ReadFieldFLOAT(&sElement, "Value",
                                                         bSuccess, 0.0f);
-                    MatchIndex(sName, SCRIPTVAR_TYPE_FLOAT, 1)->m_fValue =
+                    MatchIndex(sName, SCRIPTVAR_TYPE_FLOAT, TRUE)->m_fValue =
                         fValue;
                     break;
                 }
@@ -351,7 +351,7 @@ void CSWSScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
                 {
                     int nValue =
                         pRes->ReadFieldINT(&sElement, "Value", bSuccess, 0);
-                    SetInt(sName, nValue, 1);
+                    SetInt(sName, nValue, TRUE);
                     break;
                 }
                 case SCRIPTVAR_TYPE_LOCATION:
@@ -365,7 +365,7 @@ void CSWSScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
                 {
                     OBJECT_ID oidValue =
                         pRes->ReadFieldDWORD(&sElement, "Value", bSuccess, 0);
-                    MatchIndex(sName, SCRIPTVAR_TYPE_OBJECT, 1)->m_oidValue =
+                    MatchIndex(sName, SCRIPTVAR_TYPE_OBJECT, TRUE)->m_oidValue =
                         oidValue;
                     break;
                 }
@@ -374,7 +374,7 @@ void CSWSScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
                     sString = pRes->ReadFieldCExoString(&sElement, "Value",
                                                         bSuccess, "");
                     CSWSScriptVar* pVar =
-                        MatchIndex(sName, SCRIPTVAR_TYPE_STRING, 1);
+                        MatchIndex(sName, SCRIPTVAR_TYPE_STRING, TRUE);
                     *pVar->m_psValue = sString;
                     break;
                 }
@@ -390,7 +390,7 @@ void CSWSScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
 
 void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, BOOL bLoading)  // Xbox 0x0027E530
 {
-    MatchIndex(sName, SCRIPTVAR_TYPE_INT, 1)->m_nValue = nValue;
+    MatchIndex(sName, SCRIPTVAR_TYPE_INT, TRUE)->m_nValue = nValue;
 
     if (m_pCreature != NULL)
     {
@@ -425,6 +425,6 @@ void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, BOOL bLoadi
 
 void CSWSScriptVarTable::SetFloat(const CExoString& sName, float fValue)  // Xbox 0x0027E700
 {
-    MatchIndex(sName, SCRIPTVAR_TYPE_FLOAT, 1)->m_nValue = *(int*)&fValue;
+    MatchIndex(sName, SCRIPTVAR_TYPE_FLOAT, TRUE)->m_nValue = *(int*)&fValue;
 }
 #endif

@@ -249,8 +249,8 @@ DWORD WINAPI AsyncReadThreadProc(LPVOID lpParameter)
 // PC 0x00637660 GOG 0x00637560
 CExoFileThread::CExoFileThread()
 {
-    m_bComplete = 0;
-    m_bStop = 0;
+    m_bComplete = FALSE;
+    m_bStop = FALSE;
     m_pFile = NULL;
     m_nBytesRead = 0;
     m_nCount = 0;

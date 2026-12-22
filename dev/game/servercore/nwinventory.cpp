@@ -7,7 +7,7 @@
 // PC 0x005ECEC0 GOG 0x005ECEA0 Xbox 0x0020DFF0
 CSWInventory::CSWInventory()
 {
-    for (int i = 0; i < TOTAL_SLOT_COUNT; ++i)
+    for (int i = 0; i < TOTAL_SLOT_COUNT; i++)
     {
         m_oidSlot[i] = 0;
     }

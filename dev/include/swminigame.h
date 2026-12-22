@@ -355,19 +355,19 @@ public:
     virtual void SetScriptName(int nScript, const CResRef& resRef) = 0;
     virtual CSWTrackFollower* AsFollower()  // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     {
-        return 0;
+        return NULL;
     }
     virtual CSWMiniPlayer* AsPlayer()  // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     {
-        return 0;
+        return NULL;
     }
     virtual CSWMiniEnemy* AsEnemy()  // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     {
-        return 0;
+        return NULL;
     }
     virtual CSWMGObstacle* AsObstacle()  // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     {
-        return 0;
+        return NULL;
     }
     virtual void Update(float fTime);
 
@@ -444,7 +444,7 @@ public:
     {
         m_nVolume = 0;
         m_nFrequency = 0;
-        m_bFrequencyIsRandom = 0;
+        m_bFrequencyIsRandom = FALSE;
     }
 
     int m_nVolume;

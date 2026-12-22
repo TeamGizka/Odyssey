@@ -33,12 +33,12 @@
 inline CSWSTrigger* CSWCTrigger::GetServerTrigger()
 {
     CSWSObject* pServerObject;
-    if (GetServerObject() != 0)
+    if (GetServerObject() != NULL)
     {
         pServerObject = GetServerObject();
         return pServerObject->AsSWSTrigger();
     }
-    return 0;
+    return NULL;
 }
 // PC 0x006DB7A0 GOG 0x0069CD00 Xbox 0x0009D4B0
 void CSWCTrigger::UnloadModel()
@@ -72,7 +72,7 @@ CSWCTrigger::CSWCTrigger()
     m_pvVertices = NULL;
     m_bTrap = FALSE;
     m_bAreaTransition = FALSE;
-    m_bDisplayed = 0;
+    m_bDisplayed = FALSE;
     m_fHighlightFade = 0.0f;
     m_nInitialValue = 0;
     m_pPartTrigger = NULL;
@@ -92,7 +92,7 @@ BOOL CSWCTrigger::LoadModel(const CResRef& cModel, unsigned char nModel,
         }
     }
 
-    if (m_pAnimBase->LoadModel(cModel, nModel) == 0)
+    if (!m_pAnimBase->LoadModel(cModel, nModel))
     {
         return FALSE;
     }
@@ -109,17 +109,17 @@ BOOL CSWCTrigger::LoadModel(const CResRef& cModel, unsigned char nModel,
 // PC 0x006EA870 GOG 0x006EA6E0 Xbox 0x000B78C0
 void CSWCTrigger::UpdateTriggerColor(int nMode)
 {
-    if (m_bTrap != FALSE)
+    if (m_bTrap)
     {
         return;
     }
     Vector vColor;
     vColor.m_fZ = 1.0f;
-    if (m_bAreaTransition != FALSE)
+    if (m_bAreaTransition)
     {
         vColor.m_fX = 0.0f;
         vColor.m_fY = 0.0f;
-        if (m_bDisplayed != 0)
+        if (m_bDisplayed)
         {
             AurPartTriggerSetHighlightParams(m_pPartTrigger, vColor, 0.25f,
                                              false, 0.0f, false);
@@ -134,7 +134,7 @@ void CSWCTrigger::UpdateTriggerColor(int nMode)
     {
         vColor.m_fY = 1.0f;
         vColor.m_fX = 0.3f;
-        if (m_bDisplayed != 0)
+        if (m_bDisplayed)
         {
             AurPartTriggerSetHighlightParams(m_pPartTrigger, vColor, 0.25f,
                                              false, 0.0f, false);
@@ -154,9 +154,9 @@ void CSWCTrigger::DisplayTrigger(int bDisplay)
     if (bDisplay != m_bDisplayed)
     {
         m_bDisplayed = bDisplay;
-        if (m_bTrap != FALSE)
+        if (m_bTrap)
         {
-            if (m_bHostile != FALSE)
+            if (m_bHostile)
             {
                 UpdateTriggerColor(0);
                 return;
@@ -164,7 +164,7 @@ void CSWCTrigger::DisplayTrigger(int bDisplay)
         }
         else
         {
-            if (m_bAreaTransition != FALSE)
+            if (m_bAreaTransition)
             {
                 UpdateTriggerColor(2);
                 return;
@@ -350,7 +350,7 @@ void CSWCTrigger::AnimationUpdate()
     unsigned long nLength;
     void* pData;
 
-    if (AnimationFireAndForget(m_nCurrentAnimation) == 1 &&
+    if (AnimationFireAndForget(m_nCurrentAnimation) == TRUE &&
         (m_nFireForgetTimeLeft -= m_nTimeDelta) < 0)
     {
         m_bFadeLocked = TRUE;
@@ -360,10 +360,10 @@ void CSWCTrigger::AnimationUpdate()
     else
     {
 
-        if (AnimationLooping(m_nCurrentAnimation) == 1)
+        if (AnimationLooping(m_nCurrentAnimation) == TRUE)
         {
             if (GetTopFireForgetAnimation(&nAnimation, &fSpeed, &nLength,
-                                          &pData) == 1)
+                                          &pData) == TRUE)
             {
                 m_nCurrentAnimation = nAnimation;
                 m_pAnimBase->SetAnimation(nAnimation, fSpeed, 1, 0.0f);
@@ -490,7 +490,7 @@ void CSWCTrigger::RemoveFromRenderList()
     CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
     OBJECT_ID oidTrigger = m_nId;
 
-    if (pArea->m_lstRenderTriggerIds.Contains(oidTrigger) != 0)
+    if (pArea->m_lstRenderTriggerIds.Contains(oidTrigger))
     {
         pArea->m_lstRenderTriggerIds.Remove(oidTrigger);
         CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
@@ -501,12 +501,12 @@ void CSWCTrigger::RemoveFromRenderList()
 void CSWCTrigger::SpecialDisplayTrigger(BOOL bDisplay)
 {
     Vector vColor;
-    if (m_bTrap != FALSE)
+    if (m_bTrap)
     {
         return;
     }
     float fAlpha;
-    if (m_bAreaTransition != FALSE)
+    if (m_bAreaTransition)
     {
         if (m_pPartTrigger == NULL)
         {
@@ -528,7 +528,7 @@ void CSWCTrigger::SpecialDisplayTrigger(BOOL bDisplay)
         vColor.m_fZ = 0.0f;
         fAlpha = 0.35f;
     }
-    if (bDisplay == FALSE && m_bDisplayed == 0)
+    if (!bDisplay && !m_bDisplayed)
     {
         fAlpha = 0.0f;
     }
@@ -627,7 +627,7 @@ void CSWCTrigger::GetMineForcePowers(CSWCCreature* pCreature, int nSpell,
         int nForm = pServerCreature->m_nCurrentForm;
         CSWSCreatureStats* pServerStats = pServerCreature->m_pStats;
         int nCharismaModifier = pServerStats->m_nCharismaModifier;
-        int nHitPoints = pServerCreature->GetCurrentHitPoints(0);
+        int nHitPoints = pServerCreature->GetCurrentHitPoints(FALSE);
         unsigned long nForcePoints = (short)(pServerCreature->m_pStats->m_nCurrentForcePoints +
             pServerCreature->m_pStats->m_nTemporaryForcePoints);
         lstActions.SetSize(nAction + 1);
@@ -645,7 +645,7 @@ void CSWCTrigger::GetMineForcePowers(CSWCCreature* pCreature, int nSpell,
         if (nForceBodyLevel != -1)
         {
             int nPercent = 0;
-            int nCost = pSpell->GetAdjustedForcePoints(nAlignment, 1, nRoomForceRating, nForm,
+            int nCost = pSpell->GetAdjustedForcePoints(nAlignment, TRUE, nRoomForceRating, nForm,
                                                        nCharismaModifier);
             switch (nForceBodyLevel)
             {
@@ -673,7 +673,7 @@ void CSWCTrigger::GetMineForcePowers(CSWCCreature* pCreature, int nSpell,
                     CSWGuiInterfaceAction::DISABLED_REASON_HIT_POINTS;
             }
         }
-        else if (pSpell->GetAdjustedForcePoints(nAlignment, 1, nRoomForceRating, nForm,
+        else if (pSpell->GetAdjustedForcePoints(nAlignment, TRUE, nRoomForceRating, nForm,
                                                 nCharismaModifier) > nForcePoints)
         {
             bEnabled = FALSE;
@@ -836,7 +836,7 @@ void CSWCTrigger::UpdateAreaTransitionDisplay()
 {
     CGuiInGame* pGuiInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
     CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
-    if (pGuiInGame == NULL || pPlayer == NULL || m_bAreaTransition == FALSE)
+    if (pGuiInGame == NULL || pPlayer == NULL || !m_bAreaTransition)
     {
         return;
     }
@@ -846,7 +846,7 @@ void CSWCTrigger::UpdateAreaTransitionDisplay()
 #ifdef _XBOX
     vDirection = pPlayer->m_vOrientation;
 #else
-    if (pGuiInGame->m_bCameraRelativeAreaTransition != FALSE)
+    if (pGuiInGame->m_bCameraRelativeAreaTransition)
     {
         CAurCamera* pCamera = g_pAppManager->GetClientExoApp()->GetModuleCamera();
         vDirection = pCamera->GetOrientation().ydir();
@@ -863,7 +863,7 @@ void CSWCTrigger::UpdateAreaTransitionDisplay()
     Vector vEnd = pPlayer->m_vPosition + vDirection * 8.0f;
     vEnd.m_fZ = 0.0f;
     vStart.m_fZ = 0.0f;
-    if (LineSegmentIntersectTrigger(vStart, vEnd, &vHit) == 0)
+    if (!LineSegmentIntersectTrigger(vStart, vEnd, &vHit))
     {
         return;
     }
@@ -945,7 +945,7 @@ void CSWCTrigger::AIUpdate()
     }
     m_nTimeDelta = nDeltaTime;
 
-    if (m_bFadeLocked != FALSE)
+    if (m_bFadeLocked)
     {
         if (m_nRemoveTimer <= m_nTimeDelta)
         {

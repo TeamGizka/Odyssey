@@ -116,15 +116,15 @@ BOOL CExoLocString::GetString(int nID, CExoString* psString,
 {
     nGender = (nID == 0) ? 0 : nGender;
     int nStringID = nGender + 2 * nID;
-    if (GetStringInternal(nStringID, psString) != 0)
+    if (GetStringInternal(nStringID, psString))
     {
         return TRUE;
     }
 
     unsigned char bFound;
     STR_RES strRes;
-    if (g_pTlkTable != 0 &&
-        g_pTlkTable->Fetch(m_dwStringRef, strRes, nGender) != 0)
+    if (g_pTlkTable != NULL &&
+        g_pTlkTable->Fetch(m_dwStringRef, strRes, nGender))
     {
         *psString = strRes.m_sString;
         bFound = 1;
@@ -140,15 +140,15 @@ BOOL CExoLocString::GetString(int nID, CExoString* psString,
                               unsigned char nGender)
 {
     nGender = (nID == 0) ? 0 : nGender;
-    if (GetStringInternal(nGender + 2 * nID, psString) != 0)
+    if (GetStringInternal(nGender + 2 * nID, psString))
     {
         return TRUE;
     }
 
     unsigned char bFound;
     STR_RES strRes;
-    if (g_pTlkTable != 0 &&
-        g_pTlkTable->Fetch(m_dwStringRef, strRes, nGender) != 0)
+    if (g_pTlkTable != NULL &&
+        g_pTlkTable->Fetch(m_dwStringRef, strRes, nGender))
     {
         *psString = strRes.m_sString;
         if (*psString != "")

@@ -39,7 +39,7 @@ void CExoStringList::Introduce(CExoString* pString, int nPosition)
 // PC 0x00634DE0 GOG 0x00634CD0 Xbox 0x0014A1B0
 CExoStringList::CExoStringList()
 {
-    m_pStrings = 0;
+    m_pStrings = NULL;
     m_nCount = 0;
     m_nDuplicateMode = 0;
     m_nSorted = 0;
@@ -77,7 +77,7 @@ void CExoStringList::Clear()
         if (m_pStrings[i])
         {
             delete m_pStrings[i];
-            m_pStrings[i] = 0;
+            m_pStrings[i] = NULL;
         }
     }
     m_nCount = 0;
@@ -162,7 +162,7 @@ void CExoStringList::Delete(CExoString* pString)
                 if (strcmp(pString->CStr(), m_pStrings[i]->CStr()) == 0)
                 {
                     delete m_pStrings[i];
-                    m_pStrings[i] = 0;
+                    m_pStrings[i] = NULL;
                     nCount--;
                 }
             }

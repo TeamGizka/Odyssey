@@ -176,7 +176,7 @@ public:
     {
         if (m_pAnimBase != NULL)
         {
-            m_pAnimBase->ShowShadowBlob(0);
+            m_pAnimBase->ShowShadowBlob(FALSE);
         }
     }
     // PC 0x00664860 GOG 0x00664610 Xbox 0x00043AE0

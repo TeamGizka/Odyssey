@@ -30,7 +30,7 @@ void CSWGuiMainCharGen::RemoveSubPanels()  // PC 0x0075B210 GOG 0x0075B100 Xbox 
     else
     {
         delete m_pCustom;
-        m_pCustom = 0;
+        m_pCustom = NULL;
     }
     if (m_pManager->PanelExists(m_pQuickOrCustom) != 0)
     {
@@ -41,7 +41,7 @@ void CSWGuiMainCharGen::RemoveSubPanels()  // PC 0x0075B210 GOG 0x0075B100 Xbox 
     else
     {
         delete m_pQuickOrCustom;
-        m_pQuickOrCustom = 0;
+        m_pQuickOrCustom = NULL;
     }
     if (m_pManager->PanelExists(m_pQuick) != 0)
     {
@@ -52,7 +52,7 @@ void CSWGuiMainCharGen::RemoveSubPanels()  // PC 0x0075B210 GOG 0x0075B100 Xbox 
     else
     {
         delete m_pQuick;
-        m_pQuick = 0;
+        m_pQuick = NULL;
     }
     m_pManager->PopModalPanel();
     m_bDeferredRemoval = 0;
@@ -128,13 +128,13 @@ void CSWGuiMainCharGen::PortraitChanged()
     CAurCamera* pCamera = m_viewModel.m_cScene.m_pCamera;
     CCAppearanceInfo cAppearance = *m_pCreature->m_pAppearance;
     cAppearance.m_nAppearance = m_pCreature->m_pStats->m_nAppearance;
-    if (g_bDo3DGUIs != FALSE)
+    if (g_bDo3DGUIs)
     {
-        m_pCreature->SetAppearance(&cAppearance, 3, 1);
+        m_pCreature->SetAppearance(&cAppearance, 3, TRUE);
         m_pCreature->AttachToScene(m_viewModel.m_cScene.m_pScene);
         m_pCreature->SetPosition(Vector());
         CAurBehaviorAttachTranslate* pNode = (CAurBehaviorAttachTranslate*)pCamera->GetBehavior(CAurBehavior::TYPE_ATTACH_TRANSLATE);
-        if (pNode != 0)
+        if (pNode != NULL)
         {
             pNode->m_nWorldSpace = 1;
             pNode->m_vTranslation =
@@ -248,7 +248,7 @@ void CSWGuiMainCharGen::ClearAbilities()
     pStats->SetINTBase(8);
     m_pCreature->m_pStats->SetWISBase(8);
     m_pCreature->m_pStats->SetCONBase(8);
-    m_pCreature->m_pStats->SetDEXBase(8, 1);
+    m_pCreature->m_pStats->SetDEXBase(8, TRUE);
     m_pCreature->m_pStats->SetCHABase(8);
     m_pCreature->m_pStats->SetFortSavingThrow();
     m_pCreature->m_pStats->SetWillSavingThrow();
@@ -274,7 +274,7 @@ void CSWGuiMainCharGen::BeginPlayGame()
 // PC 0x0075BDE0 GOG 0x0075BC20 Xbox 0x00137B90
 void CSWGuiMainCharGen::Draw(float fTimeStep)
 {
-    if (m_pCreature != 0 && g_bDo3DGUIs != FALSE && (m_bNeedsDraw) != 0)
+    if (m_pCreature != NULL && g_bDo3DGUIs && (m_bNeedsDraw) != 0)
     {
         CAurObject* pHead = m_pCreature->GetAnimationBase()->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
         CAurScene* pScene = m_viewModel.m_cScene.m_pScene;
@@ -283,14 +283,14 @@ void CSWGuiMainCharGen::Draw(float fTimeStep)
             m_pCreature->AttachToScene(m_viewModel.m_cScene.m_pScene);
             CAurBehaviorAttachTranslate* pNode =
                 (CAurBehaviorAttachTranslate*)m_viewModel.m_cScene.m_pCamera->GetBehavior(CAurBehavior::TYPE_ATTACH_TRANSLATE);
-            if (pNode != 0)
+            if (pNode != NULL)
             {
                 pNode->m_nWorldSpace = 1;
                 pNode->m_vTranslation =
                     Vector(0.0f, 0.0f, m_pCreature->GetHeadHeightOffset());
             }
         }
-        m_pCreature->CGPauseCycle(fTimeStep, 0);
+        m_pCreature->CGPauseCycle(fTimeStep, FALSE);
     }
     return CSWGuiPanel::Draw(fTimeStep);
 }
@@ -378,15 +378,15 @@ CSWGuiMainCharGen::CSWGuiMainCharGen(CSWGuiManager* pManager,
     CSWGuiScene* pGuiScene = &m_viewModel.m_cScene;
     CAurScene* pScene = pGuiScene->m_pScene;
     CAurCamera* pCamera = pGuiScene->m_pCamera;
-    if (g_bDo3DGUIs != FALSE)
+    if (g_bDo3DGUIs)
     {
         pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
         pGuiScene->AddModel("charrec_light", -1);
-        m_pCreature->Setup3DScene(m_viewModel, 0, 0, 0);
+        m_pCreature->Setup3DScene(m_viewModel, NULL, NULL, FALSE);
         m_pCreature->AttachToScene(pScene);
         m_pCreature->SetPosition(Vector());
         CAurBehaviorAttachTranslate* pNode = (CAurBehaviorAttachTranslate*)pCamera->GetBehavior(CAurBehavior::TYPE_ATTACH_TRANSLATE);
-        if (pNode != 0)
+        if (pNode != NULL)
         {
             pNode->m_nWorldSpace = 1;
             pNode->m_vTranslation =

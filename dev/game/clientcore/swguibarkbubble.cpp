@@ -113,7 +113,7 @@ void CSWGuiBarkBubble::SetBark(OBJECT_ID oidSpeaker,
 #ifdef _XBOX
     m_pSoundSource = new CExoStreamingSoundSource();
 #else
-    m_pSoundSource = new CExoStreamingSoundSource(1);
+    m_pSoundSource = new CExoStreamingSoundSource(TRUE);
 #endif
     if (oidSpeaker != OBJECT_INVALID)
     {
@@ -134,15 +134,15 @@ void CSWGuiBarkBubble::SetBark(OBJECT_ID oidSpeaker,
             }
         }
         m_pSoundSource->Set3D(1);
-        m_pSoundSource->SetReverbEnabled(0);
+        m_pSoundSource->SetReverbEnabled(FALSE);
         m_pSoundSource->SetPosition(vPosition);
     }
     m_pSoundSource->SetPriorityGroup(26);
     m_pSoundSource->SetVolume(CExoSound::CMAX_VOLUME);
 #ifdef _XBOX
-    m_bSoundStarted = m_pSoundSource->Play(cSound, 11, 1, 0, 0);
-    if (m_bSoundStarted == FALSE)
-        m_bSoundStarted = m_pSoundSource->Play(cSound, 4, 1, 0, 0);
+    m_bSoundStarted = m_pSoundSource->Play(cSound, 11, TRUE, 0, FALSE);
+    if (!m_bSoundStarted)
+        m_bSoundStarted = m_pSoundSource->Play(cSound, 4, TRUE, 0, FALSE);
 
     int nDebugOption = g_pExoInput->GetDebugOption();
     if (nDebugOption == 3)
@@ -154,9 +154,9 @@ void CSWGuiBarkBubble::SetBark(OBJECT_ID oidSpeaker,
         m_pSoundSource->SetFixedVariance(0.75f);
     }
 #else
-    m_bSoundStarted = m_pSoundSource->Play(cSound, 8, 1, 0, 0);
-    if (m_bSoundStarted == FALSE)
-        m_bSoundStarted = m_pSoundSource->Play(cSound, 4, 1, 0, 0);
+    m_bSoundStarted = m_pSoundSource->Play(cSound, 8, TRUE, 0, FALSE);
+    if (!m_bSoundStarted)
+        m_bSoundStarted = m_pSoundSource->Play(cSound, 4, TRUE, 0, FALSE);
 #endif
 }
 
@@ -191,7 +191,7 @@ void CSWGuiBarkBubble::Resume()
 // PC 0x007127C0 GOG 0x00712A60 Xbox 0x000E9CF0
 void CSWGuiBarkBubble::StopBark(BOOL bStopSound)
 {
-    if (bStopSound != FALSE)
+    if (bStopSound)
     {
         if (m_pSoundSource != NULL)
         {

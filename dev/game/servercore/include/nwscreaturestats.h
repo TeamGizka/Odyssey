@@ -311,7 +311,7 @@ public:
             return 3;
         }
         unsigned char nAlignment = m_nGoodEvilAlignment >= 60;
-        ++nAlignment;
+        nAlignment++;
         return nAlignment;
     }
 

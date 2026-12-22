@@ -37,7 +37,7 @@ void CSWGuiInGameInventory::OnControlExited(CSWGuiControl* pControl)
         CSWGuiInGameItemEntry* pEntry = static_cast<CSWGuiInGameItemEntry*>(pControl);
         CSWSItem* pItem =
             g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(pEntry->m_oidItem);
-        if (pItem != 0 && pItem->m_bNewItem)
+        if (pItem != NULL && pItem->m_bNewItem)
         {
             pItem->m_bNewItem = 0;
             pEntry->m_bUnavailable = 0;
@@ -50,7 +50,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // PC 0x
     if (pControl->m_bSelected != 0)
     {
         CSWGuiControl* pSelected = m_lbxItems.GetSelectedControl();
-        if (pSelected != 0)
+        if (pSelected != NULL)
         {
             OBJECT_ID oidItem =
                 static_cast<CSWGuiInGameItemEntry*>(pSelected)->m_oidItem;
@@ -58,16 +58,16 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // PC 0x
             {
                 CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
                 CSWSCreature* pCreature = pServer->GetPlayerCreature();
-                if (pCreature->m_bCombatState != FALSE &&
+                if (pCreature->m_bCombatState &&
                     pCreature->m_nItemUseState == 1 &&
                     pCreature->m_nUseItemTimer != 0)
                 {
                     CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
                     CGuiInGame* pGui = pClient->GetInGameGui();
                     CSWGuiMessageBox* pMessageBox = pGui->m_pMessageBox;
-                    pMessageBox->SetAllowCancel(0);
+                    pMessageBox->SetAllowCancel(FALSE);
                     pMessageBox->SetMessage(STRREF_ITEM_USED_THIS_ROUND);
-                    pMessageBox->SetCallback(0, 0, 0);
+                    pMessageBox->SetCallback(NULL, 0, NULL);
                     m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
                 }
                 else
@@ -93,9 +93,9 @@ void CSWGuiInGameInventory::CantEquip(CSWGuiControl* pControl)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42485);
-        pMessageBox->SetCallback(0, 0, 0);
+        pMessageBox->SetCallback(NULL, 0, NULL);
         m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
     }
 }
@@ -106,9 +106,9 @@ void CSWGuiInGameInventory::NotUseable(CSWGuiControl* pControl)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42486);
-        pMessageBox->SetCallback(0, 0, 0);
+        pMessageBox->SetCallback(NULL, 0, NULL);
         m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
     }
 }
@@ -120,9 +120,9 @@ void CSWGuiInGameInventory::NotUseableOnHawk(CSWGuiControl* pControl)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(49145);
-        pMessageBox->SetCallback(0, 0, 0);
+        pMessageBox->SetCallback(NULL, 0, NULL);
         m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
     }
 }
@@ -134,9 +134,9 @@ void CSWGuiInGameInventory::FullHealth(CSWGuiControl* pControl)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42499);
-        pMessageBox->SetCallback(0, 0, 0);
+        pMessageBox->SetCallback(NULL, 0, NULL);
         m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
     }
 }
@@ -148,9 +148,9 @@ void CSWGuiInGameInventory::SquadFullHealth(CSWGuiControl* pControl)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(48731);
-        pMessageBox->SetCallback(0, 0, 0);
+        pMessageBox->SetCallback(NULL, 0, NULL);
         m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
     }
 }
@@ -183,7 +183,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
                                        int nSlot)
 {
     int bResult = FALSE;
-    if (pItem == 0)
+    if (pItem == NULL)
     {
         return 0;
     }
@@ -199,15 +199,15 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
         bResult = pItem->m_bPlotObject;
         break;
     case 3:
-        if (pItem->GetBaseItem() != 0)
+        if (pItem->GetBaseItem() != NULL)
         {
             bResult = pItem->GetBaseItem()->m_nEquipableSlots != 0;
         }
         break;
     case 4:
-        if (pItem->GetBaseItem() != 0)
+        if (pItem->GetBaseItem() != NULL)
         {
-            if (pItem->m_bPlotObject == FALSE &&
+            if (!pItem->m_bPlotObject &&
                 pItem->GetBaseItem()->m_nEquipableSlots == 0)
             {
                 bResult = TRUE;
@@ -219,11 +219,11 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
         }
         break;
     case 5:
-        if (pCreature->GetClientCreature() != 0)
+        if (pCreature->GetClientCreature() != NULL)
         {
             if (pCreature->GetClientCreature()->IsLeaderUsableItem(pItem, nSlot,
                                                                    0xFF) != 0 &&
-                pCreature->CanUseItem(pItem, 0) != 0)
+                pCreature->CanUseItem(pItem, FALSE))
             {
                 bResult = TRUE;
             }
@@ -234,13 +234,13 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
         }
         break;
     case FILTER_DATAPADS:
-        if (pItem->GetBaseItem() != 0)
+        if (pItem->GetBaseItem() != NULL)
         {
             bResult = pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_DATAPAD;
         }
         break;
     case FILTER_WEAPONS:
-        if (pItem->GetBaseItem() != 0)
+        if (pItem->GetBaseItem() != NULL)
         {
             bResult = (pItem->GetBaseItem()->m_nEquipableSlots &
                        (INVENTORY_SLOT_RIGHTHAND | INVENTORY_SLOT_LEFTHAND)) != 0;
@@ -254,7 +254,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
         }
         break;
     case FILTER_ARMOR:
-        if (pItem->GetBaseItem() != 0)
+        if (pItem->GetBaseItem() != NULL)
         {
             bResult = (pItem->GetBaseItem()->m_nEquipableSlots &
                        (INVENTORY_SLOT_HEAD | INVENTORY_SLOT_ARMOUR | INVENTORY_SLOT_HANDS |
@@ -270,7 +270,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
         }
         break;
     case FILTER_USEABLE:
-        if (pCreature->GetClientCreature() != 0)
+        if (pCreature->GetClientCreature() != NULL)
         {
             if (pItem->m_nBaseItem >= BASE_ITEM_ADRENALINE &&
                 pItem->m_nBaseItem <= BASE_ITEM_DROID_REPAIR_EQUIPMENT)
@@ -285,7 +285,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
         break;
     case FILTER_MISC:
         bResult = TRUE;
-        if (pItem->GetBaseItem() != 0)
+        if (pItem->GetBaseItem() != NULL)
         {
             if (pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_DATAPAD)
             {
@@ -296,7 +296,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
                 bResult = FALSE;
             }
         }
-        if (pCreature->GetClientCreature() != 0)
+        if (pCreature->GetClientCreature() != NULL)
         {
             if (pItem->m_nBaseItem >= BASE_ITEM_ADRENALINE &&
                 pItem->m_nBaseItem <= BASE_ITEM_DROID_REPAIR_EQUIPMENT)
@@ -321,14 +321,14 @@ void CSWGuiInGameInventory::PopulateItemListBox()
     CSWCCreature* pCreature =
         g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
     CSWSCreature* pServerCreature = pCreature->GetServerCreature();
-    CItemRepository* pRepository = pServerCreature->GetItemRepository(1);
+    CItemRepository* pRepository = pServerCreature->GetItemRepository(TRUE);
     m_lblCreditsValue.m_cText.m_cParams.SetText(
         CExoString(pServerCreature->GetGold()));
 
     CExoArrayList<CSWGuiControl*> lControls;
     int nItem = 0;
     int nSelectedItem = -1;
-    for (unsigned long nSlot = 0; nSlot < CSWInventory::TOTAL_SLOT_COUNT; ++nSlot)
+    for (unsigned long nSlot = 0; nSlot < CSWInventory::TOTAL_SLOT_COUNT; nSlot++)
     {
         unsigned long nInventorySlot = 1 << nSlot;
         if (nInventorySlot == INVENTORY_SLOT_CREATUREWEAPON1 ||
@@ -355,11 +355,11 @@ void CSWGuiInGameInventory::PopulateItemListBox()
                     nSelectedItem = nItem;
                     m_oidSelectedItem = OBJECT_INVALID;
                 }
-                CreateItemEntry(pCreature, nItem, lControls, pItem, bSquadItem, 1);
+                CreateItemEntry(pCreature, nItem, lControls, pItem, bSquadItem, TRUE);
             }
         }
     }
-    for (unsigned long i = 0; i < pRepository->GetNumItems(); ++i)
+    for (unsigned long i = 0; i < pRepository->GetNumItems(); i++)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
         if (pItem != NULL && !pItem->m_bDeleting &&
@@ -370,7 +370,7 @@ void CSWGuiInGameInventory::PopulateItemListBox()
                 nSelectedItem = nItem;
                 m_oidSelectedItem = OBJECT_INVALID;
             }
-            CreateItemEntry(pCreature, nItem, lControls, pItem, 0, 0);
+            CreateItemEntry(pCreature, nItem, lControls, pItem, FALSE, FALSE);
         }
     }
 
@@ -598,7 +598,7 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
             break;
         case 206:
             g_pAppManager->m_pClientExoApp
-                ->ChangeCharacterToNextLivingPartyMember(0, 0, 1);
+                ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, 1);
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             m_bUpdateItems = 1;
             break;
@@ -608,7 +608,7 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
         case 223:
             if (((CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui())
 #ifdef _XBOX
-                    ->HideSWInGameGui() != 0)
+                    ->HideSWInGameGui())
 #else
                     ->HideSWInGameGui(0) != 0)
 #endif
@@ -616,7 +616,7 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
 #ifdef _XBOX
                 g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, 1);
+                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             }
             break;
@@ -645,11 +645,11 @@ void CSWGuiInGameInventory::OnPanelRemoved()
     m_lbxItems.ClearItems();
     for (int i = 0; i < m_aItemEntries.num; i++)
     {
-        if (m_aItemEntries[i] != 0)
+        if (m_aItemEntries[i] != NULL)
         {
             delete m_aItemEntries[i];
         }
-        m_aItemEntries[i] = 0;
+        m_aItemEntries[i] = NULL;
     }
     m_aItemEntries.RemoveAll();
     g_pAppManager->m_pServerExoApp->GetPartyTable()
@@ -693,7 +693,7 @@ void CSWGuiInGameInventory::CreateItemEntry(
                 pCreature->m_pStats->GetMaxHitPoints())
         {
             CSWSCreature* pServerCreature = pCreature->GetServerCreature();
-            if (pServerCreature == 0 || pServerCreature->m_nPoisonState == 0)
+            if (pServerCreature == NULL || pServerCreature->m_nPoisonState == 0)
             {
                 pItemEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                                     (CSWGuiHandler)&CSWGuiInGameInventory::FullHealth);
@@ -709,7 +709,7 @@ void CSWGuiInGameInventory::CreateItemEntry(
                 bNeedsHealing = TRUE;
             CSWCCreature* pPartyCreature =
                 g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(1);
-            if (pPartyCreature != 0 && pPartyCreature->GetServerCreature() != 0)
+            if (pPartyCreature != NULL && pPartyCreature->GetServerCreature() != NULL)
             {
                 if (pPartyCreature->m_pStats->GetCurrentHitPoints() <
                     pPartyCreature->m_pStats->GetMaxHitPoints())
@@ -717,14 +717,14 @@ void CSWGuiInGameInventory::CreateItemEntry(
             }
             pPartyCreature =
                 g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(2);
-            if (pPartyCreature != 0 && pPartyCreature->GetServerCreature() != 0)
+            if (pPartyCreature != NULL && pPartyCreature->GetServerCreature() != NULL)
             {
                 if (pPartyCreature->m_pStats->GetCurrentHitPoints() <
                     pPartyCreature->m_pStats->GetMaxHitPoints())
                     bNeedsHealing |= 1;
             }
             CSWSCreature* pServerCreature = pCreature->GetServerCreature();
-            if (bNeedsHealing == FALSE || pServerCreature == 0)
+            if (!bNeedsHealing || pServerCreature == NULL)
             {
                 pItemEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                                     (CSWGuiHandler)&CSWGuiInGameInventory::SquadFullHealth);
@@ -770,7 +770,7 @@ void CSWGuiInGameInventory::CreateItemEntry(
     pItemEntry->SetItem(pItem->m_nId, bEquipped, pItem->m_bNewItem);
     pItemEntry->SetActive(0);
     lControls.Add(pItemEntry);
-    ++nItem;
+    nItem++;
 }
 // PC 0x0073AA70 GOG 0x0073A7D0
 void CSWGuiInGameInventory::Draw(float fElapsed)
@@ -889,7 +889,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)  // Xbox 0
         }
         m_aItemRows[nRow].Initialize(btnItem.m_cText, btnItem.m_cBorder,
                                      btnItem.m_cHilite,
-                                     btnItem.m_cExtent.m_nWidth, 1,
+                                     btnItem.m_cExtent.m_nWidth, TRUE,
                                      CGuiInGame::COLOR_BLUE, CGuiInGame::COLOR_YELLOW);
         m_aItemRows[nRow].SetExtent(btnItem.m_cExtent);
         m_aItemRows[nRow].AddEvent(GUIEVENT_MOUSE_ENTER, this,
@@ -978,14 +978,14 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
             break;
         case 43:
             g_pAppManager->m_pClientExoApp
-                ->ChangeCharacterToNextLivingPartyMember(0, 0);
+                ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             m_bUpdateItems = 1;
             break;
         case GUIEVENT_CANCEL:
         case GUIEVENT_ACCEPT:
         case GUIEVENT_CANCEL_ALTERNATE:
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui() != 0)
+            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
             {
                 g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
             }
@@ -1095,7 +1095,7 @@ void CSWGuiInGameInventory::CreateItemEntry(CSWCCreature* pCreature, CSWSItem* p
                 pCreature->m_pStats->GetMaxHitPoints())
         {
             CSWSCreature* pServerCreature = pCreature->GetServerCreature();
-            if (pServerCreature == 0 || pServerCreature->m_nPoisonState == 0)
+            if (pServerCreature == NULL || pServerCreature->m_nPoisonState == 0)
             {
                 pEntry->m_pfnSelect = (CSWGuiHandler)&CSWGuiInGameInventory::FullHealth;
                 pEntry->m_bUsable = 0;
@@ -1192,7 +1192,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
                                        int nSlot)
 {
     int bResult = FALSE;
-    if (pItem == 0)
+    if (pItem == NULL)
     {
         return 0;
     }
@@ -1208,15 +1208,15 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
         bResult = pItem->m_bPlotObject;
         break;
     case 3:
-        if (pItem->GetBaseItem() != 0)
+        if (pItem->GetBaseItem() != NULL)
         {
             bResult = pItem->GetBaseItem()->m_nEquipableSlots != 0;
         }
         break;
     case 4:
-        if (pItem->GetBaseItem() != 0)
+        if (pItem->GetBaseItem() != NULL)
         {
-            if (pItem->m_bPlotObject == FALSE &&
+            if (!pItem->m_bPlotObject &&
                 pItem->GetBaseItem()->m_nEquipableSlots == 0)
             {
                 bResult = TRUE;
@@ -1228,10 +1228,10 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
         }
         break;
     case 5:
-        if (pCreature->GetClientCreature() != 0)
+        if (pCreature->GetClientCreature() != NULL)
         {
             if (pCreature->GetClientCreature()->IsLeaderUsableItem(pItem, nSlot) != 0 &&
-                pCreature->CanUseItem(pItem, 0) != 0)
+                pCreature->CanUseItem(pItem, FALSE))
             {
                 bResult = TRUE;
             }
@@ -1242,13 +1242,13 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
         }
         break;
     case FILTER_DATAPADS:
-        if (pItem->GetBaseItem() != 0)
+        if (pItem->GetBaseItem() != NULL)
         {
             bResult = pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_DATAPAD;
         }
         break;
     case FILTER_WEAPONS:
-        if (pItem->GetBaseItem() != 0)
+        if (pItem->GetBaseItem() != NULL)
         {
             bResult = (pItem->GetBaseItem()->m_nEquipableSlots &
                        (INVENTORY_SLOT_RIGHTHAND | INVENTORY_SLOT_LEFTHAND)) != 0;
@@ -1262,7 +1262,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
         }
         break;
     case FILTER_ARMOR:
-        if (pItem->GetBaseItem() != 0)
+        if (pItem->GetBaseItem() != NULL)
         {
             bResult = (pItem->GetBaseItem()->m_nEquipableSlots &
                        (INVENTORY_SLOT_HEAD | INVENTORY_SLOT_ARMOUR | INVENTORY_SLOT_HANDS |
@@ -1278,7 +1278,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
         }
         break;
     case FILTER_USEABLE:
-        if (pCreature->GetClientCreature() != 0)
+        if (pCreature->GetClientCreature() != NULL)
         {
             if (pItem->m_nBaseItem >= BASE_ITEM_ADRENALINE &&
                 pItem->m_nBaseItem <= BASE_ITEM_DROID_REPAIR_EQUIPMENT)
@@ -1294,7 +1294,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
         break;
     case FILTER_MISC:
         bResult = TRUE;
-        if (pItem->GetBaseItem() != 0)
+        if (pItem->GetBaseItem() != NULL)
         {
             if (pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_DATAPAD)
             {
@@ -1305,7 +1305,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
                 bResult = FALSE;
             }
         }
-        if (pCreature->GetClientCreature() != 0)
+        if (pCreature->GetClientCreature() != NULL)
         {
             if (pItem->m_nBaseItem >= BASE_ITEM_ADRENALINE &&
                 pItem->m_nBaseItem <= BASE_ITEM_DROID_REPAIR_EQUIPMENT)
@@ -1380,7 +1380,7 @@ void CSWGuiInGameInventory::OnControlExited(CSWGuiControl* pControl)
         CSWGuiInGameItemEntry* pEntry = static_cast<CSWGuiInGameItemEntry*>(pControl);
         CSWSItem* pItem =
             g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(pEntry->m_oidItem);
-        if (pItem != 0 && pItem->m_bNewItem)
+        if (pItem != NULL && pItem->m_bNewItem)
         {
             pItem->m_bNewItem = 0;
             pEntry->m_bUnavailable = 0;
@@ -1403,16 +1403,16 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // Xbox 
         {
             CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
             CSWSCreature* pCreature = pServer->GetPlayerCreature();
-            if (pCreature->m_bCombatState != FALSE &&
+            if (pCreature->m_bCombatState &&
                 pCreature->GetItemUseState() == 1 &&
                 pCreature->m_nUseItemTimer != 0)
             {
                 CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
                 CGuiInGame* pGui = pClient->GetInGameGui();
                 CSWGuiMessageBox* pMessageBox = pGui->m_pMessageBox;
-                pMessageBox->SetAllowCancel(0);
+                pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetMessage(STRREF_ITEM_USED_THIS_ROUND);
-                pMessageBox->SetCallback(0, 0, 0);
+                pMessageBox->SetCallback(NULL, 0, NULL);
                 m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
             }
             else
@@ -1452,7 +1452,7 @@ void CSWGuiInGameInventory::PopulateItemListBox()
 {
     CSWCCreature* pCreature = g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
     CSWSCreature* pServerCreature = pCreature->GetServerCreature();
-    CItemRepository* pRepository = pServerCreature->GetItemRepository(1);
+    CItemRepository* pRepository = pServerCreature->GetItemRepository(TRUE);
     m_lblCreditsValue.m_cText.m_cParams.SetText(
         CExoString(pServerCreature->GetGold()));
 
@@ -1460,7 +1460,7 @@ void CSWGuiInGameInventory::PopulateItemListBox()
     CExoArrayList<CExoString> lNames;
     ItemListEntry cEntry;
     m_lItems.num = 0;
-    for (unsigned long nSlot = 0; nSlot < 20; ++nSlot)
+    for (unsigned long nSlot = 0; nSlot < 20; nSlot++)
     {
         unsigned long nInventorySlot = 1 << nSlot;
         if (nInventorySlot == INVENTORY_SLOT_CREATUREWEAPON1 ||
@@ -1482,7 +1482,7 @@ void CSWGuiInGameInventory::PopulateItemListBox()
             if (pItem != NULL && !pItem->m_bDeleting &&
                 CheckFilter(pItem, pServerCreature, bSquadItem) != 0)
             {
-                CreateItemEntry(pCreature, pItem, &cEntry, bSquadItem, 1);
+                CreateItemEntry(pCreature, pItem, &cEntry, bSquadItem, TRUE);
                 pItem->m_sLocalizedName.GetString(
                     g_pAppManager->GetClientExoApp()->GetClientLanguage(), &sName, 0);
                 if (sName.Find('<', 0) != -1 || sName.Find('{', 0) != -1)
@@ -1507,13 +1507,13 @@ void CSWGuiInGameInventory::PopulateItemListBox()
             }
         }
     }
-    for (unsigned long i = 0; i < pRepository->GetNumItems(); ++i)
+    for (unsigned long i = 0; i < pRepository->GetNumItems(); i++)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
         if (pItem != NULL && !pItem->m_bDeleting &&
             CheckFilter(pItem, pServerCreature, 0) != 0)
         {
-            CreateItemEntry(pCreature, pItem, &cEntry, 0, 0);
+            CreateItemEntry(pCreature, pItem, &cEntry, FALSE, FALSE);
             m_lItems.Add(cEntry);
         }
     }

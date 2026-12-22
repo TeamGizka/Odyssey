@@ -205,7 +205,7 @@ CSWCModule* CClientExoApp::GetModule()
 // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
 CExoLocString* CClientExoApp::GetModuleDescription()
 {
-    return 0;
+    return NULL;
 }
 // PC 0x00638770 GOG 0x00638660 Xbox 0x0001A390
 CSWCCreature* CClientExoApp::GetPlayerCreature()
@@ -638,7 +638,7 @@ unsigned long CClientExoApp::GetVideoMode(unsigned long nWidth, unsigned long nH
 // PC 0x00638B40 GOG 0x00638A30
 int CClientExoApp::SetTexturePack(unsigned char nTexturePack)
 {
-    return m_pcExoAppInternal->SetTexturePack(nTexturePack, 1);
+    return m_pcExoAppInternal->SetTexturePack(nTexturePack, TRUE);
 }
 // PC 0x00638B60 GOG 0x00638A50 Xbox 0x0001A6F0
 CSoundSetList* CClientExoApp::GetSoundSetList()
@@ -894,13 +894,13 @@ CSWMiniGameObjectArray* CClientExoApp::GetMGOArray()
 CSWMiniGame* CClientExoApp::GetMiniGame()
 {
     CSWCModule* pModule = m_pcExoAppInternal->GetModule();
-    if (pModule != 0)
+    if (pModule != NULL)
     {
         return pModule->GetMiniGame();
     }
     else
     {
-        return 0;
+        return NULL;
     }
 }
 // PC 0x00638D80 GOG 0x00638C80
@@ -1065,7 +1065,7 @@ int CClientExoApp::GetDialogModelsSent()
 int CClientExoApp::GetClientRangedAnimation(OBJECT_ID oidAttacker, int nAttackType, BOOL bOverride,
                                             int nOverrideAnimation)
 {
-    return m_pcExoAppInternal->GetClientRangedAnimation(oidAttacker, nAttackType, 0, 0);
+    return m_pcExoAppInternal->GetClientRangedAnimation(oidAttacker, nAttackType, FALSE, 0);
 }
 // PC 0x00638F40 GOG 0x00638E40 Xbox 0x0001AA90
 int CClientExoApp::GetClientMeleeAnimation(OBJECT_ID oidAttacker, OBJECT_ID oidTarget,
@@ -1361,7 +1361,7 @@ unsigned char CClientExoApp::GetLoadStep(int nStep)
 // PC 0x006392C0 GOG 0x006391C0 Xbox 0x0001AE20
 void CClientExoApp::ClearEnemySighted()
 {
-    m_pcExoAppInternal->m_bEnemySighted = 0;
+    m_pcExoAppInternal->m_bEnemySighted = FALSE;
 }
 // PC 0x006392D0 GOG 0x006391D0 Xbox 0x0001AE30
 CExoString& CClientExoApp::GetLiveContentName(int nIndex)
@@ -1564,7 +1564,7 @@ void CClientExoApp::ResumeStreamMusicForMovie()
 int CClientExoApp::GetInFreeLook()  // Xbox 0x0001AD10
 {
     CClientExoAppInternal* pInternal = m_pcExoAppInternal;
-    if (pInternal->m_pPlayerControl != 0 &&
+    if (pInternal->m_pPlayerControl != NULL &&
         (pInternal->m_pPlayerControl->GetLeftRight() != 0.0f ||
          pInternal->m_pPlayerControl->GetUpDown() != 0.0f))
     {
@@ -1575,14 +1575,14 @@ int CClientExoApp::GetInFreeLook()  // Xbox 0x0001AD10
 #else
 int CClientExoApp::GetInFreeLook()  // PC 0x00639520 GOG 0x00639420
 {
-    if (m_pcExoAppInternal->GetModule() == 0 ||
-        m_pcExoAppInternal->GetModule()->m_pModuleCamera == 0)
+    if (m_pcExoAppInternal->GetModule() == NULL ||
+        m_pcExoAppInternal->GetModule()->m_pModuleCamera == NULL)
     {
         return 0;
     }
     CSWCModule* pModule = m_pcExoAppInternal->GetModule();
     return pModule->m_pModuleCamera->GetBehavior(
-               AUR_BEHAVIOR_CAMERA_FREELOOK) != 0;
+               AUR_BEHAVIOR_CAMERA_FREELOOK) != NULL;
 }
 #endif
 // PC 0x00639570 GOG 0x00639470
@@ -1676,7 +1676,7 @@ CClientExoApp::~CClientExoApp()
 // PC 0x00639680 GOG 0x00639580 Xbox 0x0001B260
 void CClientExoApp::RemoveMoveToModuleMovies()
 {
-    m_pcExoAppInternal->m_aMoveToModuleMovies.RemoveAll(0);
+    m_pcExoAppInternal->m_aMoveToModuleMovies.RemoveAll(FALSE);
 }
 
 #ifdef _XBOX

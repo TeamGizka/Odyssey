@@ -22,10 +22,10 @@ class CPersistantWorldOptions
 public:
 #ifdef _XBOX
     CPersistantWorldOptions()
-        : bVaultCharsOnly(0), bSaveCharsInSaveGame(1) {}
+        : bVaultCharsOnly(FALSE), bSaveCharsInSaveGame(TRUE) {}
 #else
     CPersistantWorldOptions()
-        : bVaultCharsOnly(0), bSaveCharsInSaveGame(1), bSuppressBaseServerVault(0) {}
+        : bVaultCharsOnly(FALSE), bSaveCharsInSaveGame(TRUE), bSuppressBaseServerVault(FALSE) {}
 #endif
     BOOL bVaultCharsOnly;
     BOOL bSaveCharsInSaveGame;
@@ -38,7 +38,7 @@ public:
 struct SServerDescription
 {
     SServerDescription()
-        : nGameType(0), bSuppressBaseServerVault(0) {}
+        : nGameType(0), bSuppressBaseServerVault(FALSE) {}
 
     CExoString sDescription;
     short nGameType;

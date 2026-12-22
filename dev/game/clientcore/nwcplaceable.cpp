@@ -41,7 +41,7 @@ CSWCPlaceable::CSWCPlaceable()
     m_bLockable = FALSE;
     m_bLocked = FALSE;
     m_bUseable = FALSE;
-    m_bSelectable = 1;
+    m_bSelectable = TRUE;
     m_bTrapDisarmable = TRUE;
     m_bHilighted = FALSE;
     m_bHasDescription = FALSE;
@@ -62,7 +62,7 @@ void CSWCPlaceable::AnimationUpdate()
     unsigned long nLength;
     void* pData;
 
-    if (AnimationFireAndForget(m_nCurrentAnimation) == 1)
+    if (AnimationFireAndForget(m_nCurrentAnimation) == TRUE)
     {
         m_nFireForgetTimeLeft -= m_nTimeDelta;
         if (m_nFireForgetTimeLeft < 0)
@@ -70,10 +70,10 @@ void CSWCPlaceable::AnimationUpdate()
             SetAnimation(GetLoopingAnimation(), 0, 0);
         }
     }
-    if (AnimationLooping(m_nCurrentAnimation) == 1)
+    if (AnimationLooping(m_nCurrentAnimation) == TRUE)
     {
         if (GetTopFireForgetAnimation(&nAnimation, &fSpeed, &nLength,
-                                      &pData) == 1)
+                                      &pData) == TRUE)
         {
             m_nCurrentAnimation = nAnimation;
             if (m_bOutOfPlace)
@@ -83,9 +83,9 @@ void CSWCPlaceable::AnimationUpdate()
                 Vector vOrientation = m_vOrientation;
                 m_pAnimBase->SetPosition(vPosition);
                 m_pAnimBase->SetOrientation(vOrientation);
-                m_pAnimBase->SetAlwaysRender(0);
-                m_pAnimBase->SetInCutscene(0);
-                AbortFireForgetAnimation(0);
+                m_pAnimBase->SetAlwaysRender(FALSE);
+                m_pAnimBase->SetInCutscene(FALSE);
+                AbortFireForgetAnimation(FALSE);
             }
             if (AnimationPlayOutOfPlace(nAnimation))
             {
@@ -94,8 +94,8 @@ void CSWCPlaceable::AnimationUpdate()
                 Quaternion qOrientation;
                 m_pAnimBase->SetPosition(vPosition);
                 m_pAnimBase->SetOrientation(qOrientation);
-                m_pAnimBase->SetAlwaysRender(1);
-                m_pAnimBase->SetInCutscene(1);
+                m_pAnimBase->SetAlwaysRender(TRUE);
+                m_pAnimBase->SetInCutscene(TRUE);
                 m_bPlayedOutOfPlace = TRUE;
             }
             m_pAnimBase->SetAnimation(nAnimation, fSpeed, 1, 0.0f);
@@ -178,7 +178,7 @@ BOOL CSWCPlaceable::LoadModel(const CResRef& cModel, unsigned char nModel,
         }
     }
 
-    if (m_pAnimBase->LoadModel(cModel, nModel) == 0)
+    if (!m_pAnimBase->LoadModel(cModel, nModel))
     {
         return FALSE;
     }
@@ -380,7 +380,7 @@ BOOL CSWCPlaceable::LoadLight()
     m_pLight->AttachToObject(pModel, "root", Gob::ATTACH_NORMAL);
     if (pArea != NULL)
     {
-        pArea->RemovePlaceableObjectLight(GetId(), 0);
+        pArea->RemovePlaceableObjectLight(GetId(), FALSE);
     }
     return TRUE;
 }
@@ -392,7 +392,7 @@ void CSWCPlaceable::UnloadLight()
         CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
         if (pModule->m_pArea != NULL)
         {
-            pModule->m_pArea->RemovePlaceableObjectLight(m_nId, 0);
+            pModule->m_pArea->RemovePlaceableObjectLight(m_nId, FALSE);
         }
     }
     if (m_pLight != NULL)
@@ -499,7 +499,7 @@ void CSWCPlaceable::MenuActionSetPlaceableMine(OBJECT_ID oidItem, CSWCCreature* 
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(STRREF_CANNOT_SET_MINES);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(
@@ -574,7 +574,7 @@ float CSWCPlaceable::GetCanSeeHeight()
 unsigned char CSWCPlaceable::GetReticlePoint(Vector& vPoint)
 {
     CSWSPlaceable* pPlaceable = GetServerPlaceable();
-    if (pPlaceable != NULL && pPlaceable->m_bIsCorpse != FALSE)
+    if (pPlaceable != NULL && pPlaceable->m_bIsCorpse)
     {
         CAurObject* pModel = m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
         if (pModel != NULL)
@@ -685,7 +685,7 @@ BOOL CSWCPlaceable::SetAnimation(unsigned short nAnimation, int nFlags, int nPar
     if (GetServerObject() != NULL)
     {
         CSWSPlaceable* pPlaceable = GetServerObject()->AsSWSPlaceable();
-        if (pPlaceable != NULL && pPlaceable->m_bIsCorpse != FALSE)
+        if (pPlaceable != NULL && pPlaceable->m_bIsCorpse)
         {
             return TRUE;
         }
@@ -716,18 +716,18 @@ void CSWCPlaceable::GetUseItems(CSWCCreature* pCreature,
         if (pServerCreature != NULL &&
             pCreature->m_pStats->GetCanUseSkill(CSWRules::SKILL_SECURITY))
             pServerCreature->GetSpikeDetails(lstActions, 1);
-        for (int i = nFirstAction; i < GetActionCount(lstActions); ++i)
+        for (int i = nFirstAction; i < GetActionCount(lstActions); i++)
         {
             lstActions[i].m_pfnAction =
                 (PFNMENUACTION)&CSWCObject::MenuActionUseSecuritySpike;
             lstActions[i].m_oidTarget = GetId();
         }
     }
-    CItemRepository* pRepository = pServerCreature->GetItemRepository(1);
+    CItemRepository* pRepository = pServerCreature->GetItemRepository(TRUE);
     CExoString sName;
     int nAction = 0;
     int nLanguage = g_pAppManager->GetClientExoApp()->GetClientLanguage();
-    for (unsigned long i = 0; i < pRepository->m_lstItems.num; ++i)
+    for (unsigned long i = 0; i < pRepository->m_lstItems.num; i++)
     {
         CSWItemProperty* pProperty;
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
@@ -776,12 +776,12 @@ void CSWCPlaceable::GetPlaceableInterfaceMines(CSWCCreature* pCreature,
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
     int nAction = lstActions.num;
     int nLanguage = pClientExoApp->GetClientLanguage();
-    CItemRepository* pRepository = pServerCreature->GetItemRepository(1);
+    CItemRepository* pRepository = pServerCreature->GetItemRepository(TRUE);
     CExoString sName;
     CExoString sCount;
     CExoString sSetMine;
     sSetMine.Format(" (%s)", pClientExoApp->GetGUIString(STRREF_LOCK));
-    for (unsigned long i = 0; i < pRepository->m_lstItems.num; ++i)
+    for (unsigned long i = 0; i < pRepository->m_lstItems.num; i++)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
         if (pItem->m_bPlotObject)
@@ -967,19 +967,19 @@ void CSWCPlaceable::GetUseItems(CSWCCreature* pCreature,  // Xbox 0x0009C6A0
         if (pServerCreature != NULL &&
             pCreature->m_pStats->GetCanUseSkill(CSWRules::SKILL_SECURITY))
             pServerCreature->GetSpikeDetails(lstActions, 1);
-        for (int i = nFirstAction; i < lstActions.num; ++i)
+        for (int i = nFirstAction; i < lstActions.num; i++)
         {
             lstActions[i].m_pfnAction =
                 (PFNMENUACTION)&CSWCObject::MenuActionUseSecuritySpike;
             lstActions[i].m_oidTarget = (unsigned long)this;
         }
     }
-    CItemRepository* pRepository = pServerCreature->GetItemRepository(1);
+    CItemRepository* pRepository = pServerCreature->GetItemRepository(TRUE);
     CExoString sName;
     int nAction = 0;
     CSWItemProperty* pProperty;
     int nLanguage = g_pAppManager->GetClientExoApp()->GetClientLanguage();
-    for (unsigned long i = 0; i < pRepository->m_lstItems.num; ++i)
+    for (unsigned long i = 0; i < pRepository->m_lstItems.num; i++)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
         if (pItem != NULL && pItem->m_bPlotObject &&

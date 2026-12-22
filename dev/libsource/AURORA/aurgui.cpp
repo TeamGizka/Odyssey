@@ -92,7 +92,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                     pBreak = pChar;
                     nBreakWidth = nLineWidth;
                 }
-                ++pChar;
+                pChar++;
                 if (*pChar == 0 || *pChar == '\n')
                     break;
                 nChar = *pChar;
@@ -114,7 +114,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                         ((pInfo->m_lstLowerRight[*pChar].m_fX -
                         pInfo->m_lstUpperLeft[*pChar].m_fX) * pInfo->m_fTextureWidth +
                         pInfo->m_fSpacingR) * m_fFontScale * 100.0f);
-                    --pChar;
+                    pChar--;
                     if (pChar == (unsigned char*)m_sString)
                     {
                         m_lstLineWidth.m_nCount = 0;
@@ -153,7 +153,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                 m_lstLineWidth.Add(nLineWidth);
                 m_lstLineLength.Add(pChar - pLineStart);
                 if (*pChar == '\n')
-                    ++pChar;
+                    pChar++;
             }
             pLineStart = pChar;
             nChar = *pChar;
@@ -230,8 +230,8 @@ void CAurGUIStringInternal::Draw(float fAlpha)
             else
                 pChar += nLength;
             if (*pChar == '\n' || *pChar == ' ')
-                ++pChar;
-            ++nLine;
+                pChar++;
+            nLine++;
         }
         fTop += fOffset;
     }
@@ -252,15 +252,15 @@ void CAurGUIStringInternal::Draw(float fAlpha)
             else
                 pChar += nLength;
             if (*pChar == '\n' || *pChar == ' ')
-                ++pChar;
-            ++nLine;
+                pChar++;
+            nLine++;
         }
         fTop += (m_nHeight - fTextHeight) / (float)CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT];
     }
 
     AsTexture(m_pFont)->Bind();
     GLRender::BeginImmediatePrimitive(Aurora::PRIMITIVE_QUADS);
-    for (; nLine < m_lstLineLength.m_nCount; ++nLine)
+    for (; nLine < m_lstLineLength.m_nCount; nLine++)
     {
 #ifdef _XBOX
         while (m_lstLineLength[nLine] == 0)
@@ -279,7 +279,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
                 pInfo->m_lstUpperLeft[nChar].m_fY -
                 pInfo->m_lstLowerRight[nChar].m_fY) * fScaleY;
 #endif
-            ++pChar;
+            pChar++;
             if (++nLine == m_lstLineLength.m_nCount)
                 break;
         }
@@ -294,7 +294,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
         {
             pChar += m_lstLineLength[nLine];
             if (*pChar == '\n' || *pChar == ' ')
-                ++pChar;
+                pChar++;
             fTop += (fSpacing + pInfo->m_lstUpperLeft[*pChar].m_fY -
                      pInfo->m_lstLowerRight[*pChar].m_fY) * fScaleY;
             continue;
@@ -306,7 +306,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
         {
             pChar += m_lstLineLength[nLine];
             if (*pChar == '\n' || *pChar == ' ')
-                ++pChar;
+                pChar++;
             nChar = *pChar;
             fTop += (fSpacing + pInfo->m_lstUpperLeft[nChar].m_fY -
                      pInfo->m_lstLowerRight[nChar].m_fY) * fScaleY;
@@ -383,7 +383,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
         float fRight;
         float fTopVertex;
         float fBottomVertex;
-        for (int i = nLength; i > 0; --i)
+        for (int i = nLength; i > 0; i--)
         {
             fRight = (pInfo->m_lstLowerRight[*pChar].m_fX -
                 pInfo->m_lstUpperLeft[*pChar].m_fX) * fScaleX + fLeft;

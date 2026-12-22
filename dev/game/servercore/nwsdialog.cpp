@@ -51,7 +51,7 @@ static inline C2DA* GetEmotionTable();
 static inline C2DA* GetAlienVOTable();
 // PC 0x005E6960 GOG 0x005E6990 Xbox 0x0019C3D0
 inline CSWSDialogLinkReply::CSWSDialogLinkReply()
-    : m_bDisplayInactive(0)
+    : m_bDisplayInactive(FALSE)
 {
 }
 // PC 0x005E6980 GOG 0x005E69B0
@@ -73,7 +73,7 @@ inline CSWSDialogReply::CSWSDialogReply()
 inline CSWSDialogBase::CSWSDialogBase()
     : m_nWaitFlags(0),
       m_nDelay(0),
-      m_bSoundActive(0),
+      m_bSoundActive(FALSE),
       m_nSoundIndex(0),
       m_nQuestEntry(0),
       m_nAnimationCount(0),
@@ -118,7 +118,7 @@ void CSWSDialog::ClearDialogOwnerInObject(OBJECT_ID oidObject)
             pServerObject->SetDialogOwner(OBJECT_INVALID);
             if (pServerObject->AsSWSCreature() != NULL)
             {
-                pServerObject->AsSWSCreature()->SetActivity(4, 0, 0);
+                pServerObject->AsSWSCreature()->SetActivity(4, FALSE, 0);
             }
         }
     }
@@ -159,7 +159,7 @@ void CSWSDialog::Cleanup()
 
     if (m_pSpeakerMap != NULL)
     {
-        for (unsigned long nSpeaker = 0; nSpeaker < m_nSpeakerMap; ++nSpeaker)
+        for (unsigned long nSpeaker = 0; nSpeaker < m_nSpeakerMap; nSpeaker++)
         {
             ClearDialogOwnerInObject(m_pSpeakerMap[nSpeaker].m_oidSpeaker);
         }
@@ -467,16 +467,16 @@ void CSWSDialog::AddJournalEntry(const CExoString& sPlotID,
     if (pCreature != NULL &&
         pCreature->GetJournal()->GetState(sPlotID) < (int)nState)
     {
-        pCreature->GetJournal()->SetDate(sPlotID, nCalendarDay, 0);
-        pCreature->GetJournal()->SetTime(sPlotID, nTimeOfDay, 0);
-        pCreature->GetJournal()->SetState(sPlotID, nState, 0);
+        pCreature->GetJournal()->SetDate(sPlotID, nCalendarDay, FALSE);
+        pCreature->GetJournal()->SetTime(sPlotID, nTimeOfDay, FALSE);
+        pCreature->GetJournal()->SetState(sPlotID, nState, FALSE);
         int nExperience = pCreature->GetJournal()->GetQuestEntryXP(sPlotID);
         if (nExperience != 0)
         {
             if (g_pAppManager->GetServerExoApp()->GetPartyTable() != NULL)
             {
                 g_pAppManager->GetServerExoApp()->GetPartyTable()
-                    ->DistributeExperience(nExperience, 1);
+                    ->DistributeExperience(nExperience, TRUE);
             }
             g_pAppManager->GetClientExoApp()->GetInGameGui()
                 ->UpdateStatus(GUI_STATUS_XP, nExperience);
@@ -496,9 +496,9 @@ void CSWSDialog::AddJournalEntry(const CExoString& sPlotID,
                 if (pMember != NULL && pMember != pCreature &&
                     pMember->GetJournal()->GetState(sPlotID) < (int)nState)
                 {
-                    pMember->GetJournal()->SetDate(sPlotID, nCalendarDay, 0);
-                    pMember->GetJournal()->SetTime(sPlotID, nTimeOfDay, 0);
-                    pMember->GetJournal()->SetState(sPlotID, nState, 0);
+                    pMember->GetJournal()->SetDate(sPlotID, nCalendarDay, FALSE);
+                    pMember->GetJournal()->SetTime(sPlotID, nTimeOfDay, FALSE);
+                    pMember->GetJournal()->SetState(sPlotID, nState, FALSE);
                     int nExperience = pMember->GetJournal()->GetQuestEntryXP(sPlotID);
                     if (nExperience != 0)
                     {
@@ -800,7 +800,7 @@ void CSWSDialog::LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
         dialogBase.m_fFadeLength = 0.0f;
     }
     if (dialogBase.m_nFadeType == CSWSDialogBase::FADE_TYPE_NONE ||
-        bFadeTypeSuccess == FALSE)
+        !bFadeTypeSuccess)
     {
 #ifdef _XBOX
         dialogBase.m_nFadeType = CSWSDialogBase::FADE_TYPE_NONE;
@@ -825,7 +825,7 @@ void CSWSDialog::LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
             new CSWSDialogAnimation[dialogBase.m_nAnimationCount];
     }
     for (unsigned long nAnimation = 0;
-         nAnimation < (unsigned long)dialogBase.m_nAnimationCount; ++nAnimation)
+         nAnimation < (unsigned long)dialogBase.m_nAnimationCount; nAnimation++)
     {
         pGFF->GetListElement(&animationStruct, &animationList, nAnimation);
         {
@@ -850,7 +850,7 @@ BOOL CSWSDialog::RemovePlayer(OBJECT_ID oidPlayer)
         if (pPlayer->m_oidPlayer == oidPlayer)
         {
             if (m_lPlayers.Count() == 1 ||
-                (m_bMultiPCDialogViewOnly != FALSE && bFirstPlayer != FALSE))
+                (m_bMultiPCDialogViewOnly && bFirstPlayer))
             {
                 return FALSE;
             }
@@ -882,7 +882,7 @@ CSWSObject* CSWSDialog::GetSpeaker(CSWSObject* pOwner, const CExoString& sSpeake
 {
     OBJECT_ID oidSpeaker;
     unsigned long nSpeaker;
-    for (nSpeaker = 0; nSpeaker < m_nSpeakerMap; ++nSpeaker)
+    for (nSpeaker = 0; nSpeaker < m_nSpeakerMap; nSpeaker++)
     {
         if (m_pSpeakerMap[nSpeaker].m_sSpeaker == sSpeaker)
         {
@@ -903,14 +903,14 @@ CSWSObject* CSWSDialog::GetSpeaker(CSWSObject* pOwner, const CExoString& sSpeake
         }
         CSWSDialogSpeaker* pOldSpeakers = m_pSpeakerMap;
         m_pSpeakerMap = new CSWSDialogSpeaker[m_nSpeakerMap + 1];
-        for (nSpeaker = 0; nSpeaker < m_nSpeakerMap; ++nSpeaker)
+        for (nSpeaker = 0; nSpeaker < m_nSpeakerMap; nSpeaker++)
         {
             m_pSpeakerMap[nSpeaker].m_sSpeaker = pOldSpeakers[nSpeaker].m_sSpeaker;
             m_pSpeakerMap[nSpeaker].m_oidSpeaker = pOldSpeakers[nSpeaker].m_oidSpeaker;
         }
         m_pSpeakerMap[m_nSpeakerMap].m_sSpeaker = sSpeaker;
         m_pSpeakerMap[m_nSpeakerMap].m_oidSpeaker = oidSpeaker;
-        ++m_nSpeakerMap;
+        m_nSpeakerMap++;
         delete[] pOldSpeakers;
     }
     if (oidSpeaker == OBJECT_INVALID)
@@ -933,7 +933,7 @@ CSWSObject* CSWSDialog::GetSpeaker(CSWSObject* pOwner, const CExoString& sSpeake
                  vDistance.m_fZ * vDistance.m_fZ >
              CSWSArea::MAX_OBJECT_CONVERSATION_DISTANCE *
                                  CSWSArea::MAX_OBJECT_CONVERSATION_DISTANCE &&
-         pSpeaker->m_bForceAlwaysUpdate == FALSE))
+         !pSpeaker->m_bForceAlwaysUpdate))
     {
         if (pSpeaker->m_oidDialogOwner == m_oidDialogOwner)
         {
@@ -959,7 +959,7 @@ CSWSObject* CSWSDialog::GetSpeaker(CSWSObject* pOwner, const CExoString& sSpeake
         if (pSpeaker->AsSWSCreature() != NULL)
         {
             pSpeaker->AsSWSCreature()->ActionManager(CSWSCreature::ACTION_MANAGER_DIALOG);
-            pSpeaker->AsSWSCreature()->SetActivity(4, 1, 0);
+            pSpeaker->AsSWSCreature()->SetActivity(4, TRUE, 0);
         }
     }
     return pSpeaker;
@@ -972,7 +972,7 @@ float CSWSDialog::SetDialogDelay(CSWSObject* pObject, CExoLocString& lsText,
     CExoString sText;
     float fDelay = 0.0f;
 
-    if (m_lPlayers.IsEmpty() && bSound != FALSE)
+    if (m_lPlayers.IsEmpty() && bSound)
     {
         CSWSMessage::GetLocStringServerTime((unsigned long)-1, lsText, sText,
                                             fDelay, m_nCurrentPlayerGender);
@@ -983,7 +983,7 @@ float CSWSDialog::SetDialogDelay(CSWSObject* pObject, CExoLocString& lsText,
     }
 
     CGuiInGame* pGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
-    if (pGui->m_bAnimatedCut == FALSE && nFlag == 0 && fDelay < 0.01f)
+    if (!pGui->m_bAnimatedCut && nFlag == 0 && fDelay < 0.01f)
     {
         fDelay = 0.01f;
     }
@@ -1036,7 +1036,7 @@ int CSWSDialog::SendDialogModels(CSWSObject* pOwner, unsigned long oidPlayer)
             oidPlayer, m_nStunts, pObjectIds, pModels, m_cCameraModel,
             m_cAmbientTrack))
     {
-        g_pAppManager->m_pClientExoApp->SetDialogModelsSent(1);
+        g_pAppManager->m_pClientExoApp->SetDialogModelsSent(TRUE);
     }
 
     delete[] pObjectIds;
@@ -1113,7 +1113,7 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
                     if (pPlayerObject->AsSWSCreature() != NULL)
                     {
                         pPlayerObject->AsSWSCreature()->SetActivity(
-                            CSWSCreature::ACTIVITY_DIALOG, 0, 0);
+                            CSWSCreature::ACTIVITY_DIALOG, FALSE, 0);
                     }
                     else
                     {
@@ -1154,9 +1154,9 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
             {
                 CExoString sListener =
                     m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[m_nSelectedReply].m_nIndex].m_sListener;
-                if (sListener != "" && sListener.CompareNoCase("OWNER") == 0)
+                if (sListener != "" && !sListener.CompareNoCase("OWNER"))
                 {
-                    if (sListener.CompareNoCase("PLAYER") != 0)
+                    if (sListener.CompareNoCase("PLAYER"))
                     {
                         g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
                     }
@@ -1187,7 +1187,7 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
         {
             if (m_pReplies[nReplyIndex].m_nSoundDelay == CSWSDialogBase::DELAY_DEFAULT)
             {
-                if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut == FALSE)
+                if (!g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut)
                 {
                     SetDialogDelay(pOwner, m_pReplies[nReplyIndex].m_lsText,
                         (unsigned long)m_pReplies[nReplyIndex].m_lsText.GetSpokenTimeEstimate(
@@ -1211,7 +1211,7 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
                            m_pReplies[nReplyIndex].m_nDelay,
                            m_pReplies[nReplyIndex].m_nEntries != 0, 1);
         }
-        if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut == FALSE)
+        if (!g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut)
         {
             pOwner->m_nWaitFlags = m_pReplies[nReplyIndex].m_nWaitFlags;
         }
@@ -1239,10 +1239,10 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
     unsigned long nNextEntry;
     for (nNextEntry = 0;
          nNextEntry < m_pReplies[nReplyIndex].m_nEntries;
-         ++nNextEntry)
+         nNextEntry++)
     {
         if (m_pEntries[m_pReplies[nReplyIndex].m_pEntries[nNextEntry].m_nIndex].m_sSpeaker != "" &&
-            pOwner->m_sTag.CompareNoCase(m_pEntries[m_pReplies[nReplyIndex].m_pEntries[nNextEntry].m_nIndex].m_sSpeaker) == 0 &&
+            !pOwner->m_sTag.CompareNoCase(m_pEntries[m_pReplies[nReplyIndex].m_pEntries[nNextEntry].m_nIndex].m_sSpeaker) &&
             !GetSpeaker(pOwner, m_pEntries[m_pReplies[nReplyIndex].m_pEntries[nNextEntry].m_nIndex].m_sSpeaker))
         {
             continue;
@@ -1355,10 +1355,10 @@ void CSWSDialog::ClearAllPlayerHostileActions()
         {
             CSWSCreature* pCreature = pObject->AsSWSCreature();
 
-            if (pCreature->GetReputation(oidPC, 0) <=
+            if (pCreature->GetReputation(oidPC, FALSE) <=
                 CSWSObject::MAX_HOSTILE_REPUTATION)
             {
-                pCreature->ClearAllActions(1);
+                pCreature->ClearAllActions(TRUE);
                 if (pCreature->GetClientCreature() != NULL)
                 {
                     pCreature->GetClientCreature()->ClearAllActions();
@@ -1445,7 +1445,7 @@ CSWSDialog::CSWSDialog()
     m_bSuppressBark = FALSE;
     m_bComputerConversation = FALSE;
     m_nAlienRaceOwner = 0;
-    m_pEmotionObject = 0;
+    m_pEmotionObject = NULL;
     m_nAnimationRetryDelay = 0;
     m_nLastEntryDay = 0;
     m_nLastEntryTime = 0;
@@ -1492,14 +1492,14 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
     else
     {
         g_pAppManager->GetClientExoApp()->GetInGameGui()->SetConversationType(CONVERSATION_TYPE_CINEMATIC, 0);
-        if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bKeepStealthInDialog == FALSE)
+        if (!g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bKeepStealthInDialog)
         {
             g_pAppManager->GetServerExoApp()->GetPartyTable()->UnstealthParty(1);
         }
     }
     if (bAnimatedCut)
     {
-        g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalUnpauseableState(1);
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalUnpauseableState(TRUE);
     }
 
     CResList resList;
@@ -1601,7 +1601,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
     {
         m_pStunts = new CSWSDialogStuntModel[m_nStunts];
     }
-    for (unsigned long nStunt = 0; nStunt < (unsigned long)m_nStunts && bSuccess; ++nStunt)
+    for (unsigned long nStunt = 0; nStunt < (unsigned long)m_nStunts && bSuccess; nStunt++)
     {
         pGFF->GetListElement(&resStunt, &resStunts, nStunt);
         m_pStunts[nStunt].m_sParticipant = pGFF->ReadFieldCExoString(&resStunt, "Participant", bSuccess, "");
@@ -1617,7 +1617,7 @@ unsigned long CSWSDialog::GetStartEntry(CSWSObject* pOwner)
     for (nStart = 0; nStart < m_nStartingEntries; ++nStart)
     {
         if (m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_sSpeaker != "" &&
-            pOwner->m_sTag.CompareNoCase(m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_sSpeaker) == 0 &&
+            !pOwner->m_sTag.CompareNoCase(m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_sSpeaker) &&
             !GetSpeaker(pOwner, m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_sSpeaker))
         {
             continue;
@@ -1700,7 +1700,7 @@ unsigned long CSWSDialog::GetStartEntry(CSWSObject* pOwner)
         {
             continue;
         }
-        if (m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_nReplies == 0 && m_bSuppressBark == FALSE && m_bComputerConversation == FALSE)
+        if (m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_nReplies == 0 && !m_bSuppressBark && !m_bComputerConversation)
         {
             BarkOneLine(m_pStartingEntries[nStart].m_nIndex);
             g_pVirtualMachine->SetScriptParams(
@@ -1727,7 +1727,7 @@ unsigned long CSWSDialog::GetStartEntry(CSWSObject* pOwner)
         }
         else if (m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_nReplies == 1 &&
                  m_pReplies[m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_pReplies[0].m_nIndex].m_nEntries == 0 &&
-                 m_bSuppressBark == FALSE && m_bComputerConversation == FALSE)
+                 !m_bSuppressBark && !m_bComputerConversation)
         {
             BarkOneLine(m_pStartingEntries[nStart].m_nIndex);
             g_pVirtualMachine->SetScriptParams(
@@ -1809,7 +1809,7 @@ void CSWSDialog::BarkOneLine(int nEntry)
         cSound += sVariation;
     }
 
-    if (sText.CompareNoCase("") == 0)
+    if (!sText.CompareNoCase(""))
     {
         CGameObject* pPlayer =
             g_pAppManager->GetServerExoApp()->GetGameObject(oidPlayer);
@@ -1857,7 +1857,7 @@ void CSWSDialog::BarkOneLine(int nEntry)
                 if (pOwner != NULL)
                 {
                     m_bEndOfDialog = TRUE;
-                    RunEndConversationScript(pOwner, 1);
+                    RunEndConversationScript(pOwner, TRUE);
                 }
             }
         }
@@ -1872,7 +1872,7 @@ void CSWSDialog::RunEndConversationScript(CSWSObject* pObject, BOOL bAborted)
     CGameObject* pGameObject;
     int i;
 
-    if (m_bEndOfDialog != FALSE && m_bEndScriptRun == FALSE)
+    if (m_bEndOfDialog && !m_bEndScriptRun)
     {
         m_bEndScriptRun = TRUE;
         RunScript(pObject, m_cEndConversationScript);
@@ -1885,7 +1885,7 @@ void CSWSDialog::RunEndConversationScript(CSWSObject* pObject, BOOL bAborted)
             if (pDialogObject != NULL)
             {
                 pArea = pDialogObject->GetArea();
-                if (bAborted == FALSE)
+                if (!bAborted)
                 {
                     i = 0;
                     if (pArea->m_aGameObjects.num > 0)
@@ -2025,7 +2025,7 @@ int CSWSDialog::SendDialogEntryNode(
         pDependant = new int[nAnimations];
     }
 
-    for (i = 0; i < nAnimations; ++i)
+    for (i = 0; i < nAnimations; i++)
     {
         OBJECT_ID oidAnimationObject;
         if (entry.m_pAnimations[i].m_sParticipant == "PLAYER")
@@ -2163,7 +2163,7 @@ int CSWSDialog::SendDialogEntryNode(
         }
     }
 
-    for (i = 0; i < nAnimations; ++i)
+    for (i = 0; i < nAnimations; i++)
     {
         if (pDependant[i])
         {
@@ -2241,7 +2241,7 @@ int CSWSDialog::SendDialogEntryNode(
         UnequipItemsForDialog(oidSpeaker);
         UnequipItemsForDialog(oidListener);
         UnequipItemsForDialog(oidCamera);
-        for (i = 0; i < nAnimations; ++i)
+        for (i = 0; i < nAnimations; i++)
             UnequipItemsForDialog(g_pAppManager->GetServerExoApp()
                 ->ClientToServerObjectId(pAnimationObjects[i]));
     }
@@ -2250,7 +2250,7 @@ int CSWSDialog::SendDialogEntryNode(
         UnequipHItemForDialog(oidSpeaker);
         UnequipHItemForDialog(oidListener);
         UnequipHItemForDialog(oidCamera);
-        for (i = 0; i < nAnimations; ++i)
+        for (i = 0; i < nAnimations; i++)
             UnequipHItemForDialog(g_pAppManager->GetServerExoApp()
                 ->ClientToServerObjectId(pAnimationObjects[i]));
     }
@@ -2405,19 +2405,19 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
             }
             if (bActive)
             {
-                if (m_bMultiPCDialogViewOnly != FALSE && bFirstPlayer == FALSE)
+                if (m_bMultiPCDialogViewOnly && !bFirstPlayer)
                 {
                     pReplies[nReplies - nInactive - 1] =
                         m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nIndex];
                     pReplies[nReplies - nInactive - 1].m_nReplyIndex = nReply;
-                    ++nInactive;
+                    nInactive++;
                 }
                 else
                 {
                     pReplies[nActive] =
                         m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nIndex];
                     pReplies[nActive].m_nReplyIndex = nReply;
-                    ++nActive;
+                    nActive++;
                 }
             }
             else if (m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_bDisplayInactive)
@@ -2425,10 +2425,10 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
                 pReplies[nReplies - nInactive - 1] =
                     m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nIndex];
                 pReplies[nReplies - nInactive - 1].m_nReplyIndex = nReply;
-                ++nInactive;
+                nInactive++;
             }
         }
-        for (unsigned long i = 0; i < nInactive; ++i)
+        for (unsigned long i = 0; i < nInactive; i++)
         {
             pReplies[nActive + i] = pReplies[nReplies - nInactive + i];
         }
@@ -2452,7 +2452,7 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
             else
             {
                 m_bEndOfDialog = TRUE;
-                if (m_bMultiPCDialogViewOnly != FALSE && bFirstPlayer == FALSE)
+                if (m_bMultiPCDialogViewOnly && !bFirstPlayer)
                 {
                     if (nPlayerId == -1)
                         m_nSelectedReply = DIALOG_INDEX_INVALID;
@@ -2481,13 +2481,13 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
                     m_bEndOfDialog = TRUE;
                 }
                 bResult = pOwner->ReplyDialog(-1,
-                    pReplies[1].m_nReplyIndex, 0, m_nCurrentEntry, 0);
+                    pReplies[1].m_nReplyIndex, FALSE, m_nCurrentEntry, FALSE);
             }
             else
             {
                 m_bEndOfDialog = TRUE;
                 bResult = pOwner->ReplyDialog(-1,
-                    pReplies[0].m_nReplyIndex, 0, m_nCurrentEntry, 0);
+                    pReplies[0].m_nReplyIndex, FALSE, m_nCurrentEntry, FALSE);
             }
         }
     } while (bResult != FALSE && pPosition != NULL);
@@ -2534,7 +2534,7 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, OBJECT_ID oidPlaye
     int bText = FALSE;
     BOOL bEmpty = FALSE;
     int nReplies = nActive + nInactive;
-    for (int i = 0; i < nReplies; ++i)
+    for (int i = 0; i < nReplies; i++)
     {
         CExoString sText;
         CSWSDialogReply& cReply = pReplies[i];
@@ -2593,7 +2593,7 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, OBJECT_ID oidPlaye
         &nPlayerId, &nActive, &nCameraAngle);
 
     CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
-    for (i = 0; i < nReplies; ++i)
+    for (i = 0; i < nReplies; i++)
     {
         psText[i] = GetExoStringFromLocString(pReplies[i].m_lsText, nGender);
         pnReplyIndex[i] = pReplies[i].m_nReplyIndex;
@@ -2624,7 +2624,7 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, OBJECT_ID oidPlaye
             ppoidAnimations[i] = new OBJECT_ID[nAnimations];
             ppnAnimations[i] = new unsigned short[nAnimations];
         }
-        for (int j = 0; j < nAnimations; ++j)
+        for (int j = 0; j < nAnimations; j++)
         {
             OBJECT_ID oidAnimation;
             if (pReplies[i].m_pAnimations[j].m_sParticipant == "PLAYER")
@@ -2692,19 +2692,19 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, OBJECT_ID oidPlaye
     m_bFirstReply = FALSE;
     if (m_bUnequipItems)
     {
-        for (int i = 0; i < nReplies; ++i)
+        for (int i = 0; i < nReplies; i++)
         {
             UnequipItemsForDialog(poidListener[i]);
-            for (int j = 0; j < (int)pnAnimations[i]; ++j)
+            for (int j = 0; j < (int)pnAnimations[i]; j++)
                 UnequipItemsForDialog(ppoidAnimations[i][j]);
         }
     }
     if (m_bUnequipHeadItem)
     {
-        for (int i = 0; i < nReplies; ++i)
+        for (int i = 0; i < nReplies; i++)
         {
             UnequipHItemForDialog(poidListener[i]);
-            for (int j = 0; j < (int)pnAnimations[i]; ++j)
+            for (int j = 0; j < (int)pnAnimations[i]; j++)
                 UnequipHItemForDialog(ppoidAnimations[i][j]);
         }
     }
@@ -2746,7 +2746,7 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, OBJECT_ID oidPlaye
         delete[] pfFadeDelay;
     if (pfFadeLength != NULL)
         delete[] pfFadeLength;
-    for (int i = 0; i < nReplies; ++i)
+    for (int i = 0; i < nReplies; i++)
     {
         OBJECT_ID* poidAnimation = ppoidAnimations[i];
         unsigned short* pnAnimation = ppnAnimations[i];
@@ -2879,7 +2879,7 @@ BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
             m_nCurrentPlayerGender, pOwner, m_pEntries[m_nCurrentEntry], nResult);
         if (nResult == DIALOG_RESULT_WAIT)
             return TRUE;
-        if (bResult != FALSE && m_bRepliesSent != FALSE)
+        if (bResult && m_bRepliesSent)
             bResult = SendDialogReplies(pOwner, nPlayerId);
         return bResult;
     }
@@ -3000,7 +3000,7 @@ BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
             if (nLength > 0)
             {
                 char szPrefix[4];
-                for (i = 0; i < 3; ++i)
+                for (i = 0; i < 3; i++)
                     szPrefix[i] = sSound[i];
                 szPrefix[i] = 0;
                 int nPrefix = atoi(szPrefix);
@@ -3011,7 +3011,7 @@ BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
                 }
                 else
                 {
-                    for (; i < nLength - 3; ++i)
+                    for (; i < nLength - 3; i++)
                         szSubDir[i - 3] = sSound[i];
                     szSubDir[i - 3] = 0;
                     sSound.Format("HD0:STREAMVOICE\\%s\\%s\\%s",
@@ -3061,7 +3061,7 @@ BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
     }
     else if (m_pEntries[nEntry].m_nSoundDelay == CSWSDialogBase::DELAY_DEFAULT)
     {
-        if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut == FALSE)
+        if (!g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut)
         {
             SetDialogDelay(pOwner, m_pEntries[nEntry].m_lsText,
                 (unsigned long)m_pEntries[nEntry].m_lsText.GetSpokenTimeEstimate(

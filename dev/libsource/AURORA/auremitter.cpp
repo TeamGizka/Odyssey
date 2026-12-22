@@ -491,7 +491,7 @@ void PartEmitter::CalculateRadius()
                  (float)sqrt(fEmitterY * fEmitterY + fEmitterX * fEmitterX) +
                  fTravelRadius) * EMITTER_RADIUS_PADDING;
 
-    for (int i = 0; i < m_lstActive.m_nCount; ++i)
+    for (int i = 0; i < m_lstActive.m_nCount; i++)
     {
         ChunkyParticle* pParticle = m_lstActive.m_pList[i]->AsChunkyParticle();
         if (!pParticle)
@@ -1213,7 +1213,7 @@ void PartEmitter::RenderMotionBlurred()  // PC 0x004BB630 GOG 0x004BB740
     int i = m_lstActive.m_nCount;
     while (i != 0)
     {
-        --i;
+        i--;
         Particle* pParticle = m_lstActive[i];
         Vector vColor;
         float fWidth;
@@ -2017,7 +2017,7 @@ Particle::Particle(PartEmitter* pEmitter, float fTime)
 {
     m_pEmitter = pEmitter;
     Particle::initialize(fTime, 1.0f);
-    ++totalparticles;
+    totalparticles++;
 }
 // PC 0x004BD0E0 GOG 0x004BD1F0 Xbox 0x002F2FF0
 void Particle::initialize(float fTime, float fScale)
@@ -2531,7 +2531,7 @@ void FountainEmitter::Update(float fTimeStep)  // PC 0x004C37E0 GOG 0x004C38F0 X
 
     for (int i = m_lstActive.m_nCount; i > 0; )
     {
-        --i;
+        i--;
         Particle* pParticle = m_lstActive[i];
         if (m_nRenderMode == nMotionBlurred)
         {
@@ -2647,7 +2647,7 @@ void ExplosionEmitter::Update(float fTimeStep)
 
     for (; i > 0; )
     {
-        --i;
+        i--;
         if (m_nRenderMode == nMotionBlurred)
         {
             m_lstActive[i]->m_vOrigin = fBlend * m_lstActive[i]->m_vPosition +
@@ -4453,7 +4453,7 @@ void PartEmitter::RenderMotionBlurred()  // Xbox 0x002F1030
     int i = m_lstActive.m_nCount;
     while (i != 0)
     {
-        --i;
+        i--;
         Particle* pParticle = m_lstActive[i];
         Vector vColor;
         float fWidth;

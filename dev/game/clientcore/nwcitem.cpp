@@ -28,15 +28,15 @@ CSWCItem::CSWCItem(unsigned long nBaseItem)
     m_oidEquippedBy = OBJECT_INVALID;
     m_nEquipSlot = INVENTORY_SLOT_INVALID;
     m_nInventorySlot = INVENTORY_SLOT_INVALID;
-    m_bAttached = 0;
+    m_bAttached = FALSE;
     m_nContainerType = 0xff;
     m_nContainerSlot = 0xff;
     m_nBaseItem = nBaseItem;
     m_nRepositoryPosY = 0xff;
     m_nRepositoryPosX = 0xff;
     m_nNumActiveProperties = 0;
-    m_pActiveProperties = 0;
-    m_bIdentified = 0;
+    m_pActiveProperties = NULL;
+    m_bIdentified = FALSE;
     m_bInRepository = FALSE;
     m_nStackSize = -1;
     m_bCanUse = FALSE;
@@ -49,9 +49,9 @@ CSWCItem::CSWCItem(unsigned long nBaseItem)
     }
     m_nActivePropertyIndex = INVALID_ACTIVE_PROPERTY_INDEX;
     m_nBodyVariation = 0;
-    m_pVisualEffect = 0;
+    m_pVisualEffect = NULL;
     m_bVisualEffectLoaded = FALSE;
-    m_pPowerSound = 0;
+    m_pPowerSound = NULL;
     m_bPowered = FALSE;
     m_bPowerSoundPlaying = FALSE;
 }
@@ -155,7 +155,7 @@ BOOL CSWCItem::LoadModel(const CResRef& cModel, unsigned char nModel,
         }
     }
 
-    if (GetAnimationBase()->LoadModel(cModel, nModel) == 0)
+    if (!GetAnimationBase()->LoadModel(cModel, nModel))
     {
         return FALSE;
     }
@@ -257,7 +257,7 @@ CSWItemProperty* CSWCItem::GetActiveProperty(int nIndex)
 {
     if (nIndex < 0 || nIndex >= m_nNumActiveProperties)
     {
-        return 0;
+        return NULL;
     }
     return m_pActiveProperties + nIndex;
 }
@@ -378,7 +378,7 @@ BOOL CSWCItem::LoadVisualEffect(unsigned char nEffect)
     default:
         return FALSE;
     }
-    if (m_pAnimBase->LoadModel(CResRef(sModel), MODEL_SLOT_VISUAL_EFFECT) == 0)
+    if (!m_pAnimBase->LoadModel(CResRef(sModel), MODEL_SLOT_VISUAL_EFFECT))
     {
         return FALSE;
     }
@@ -428,7 +428,7 @@ void CSWCItem::SpawnVisualEffect(const CExoString& sModel,
     if (m_pVisualEffect != NULL)
     {
         m_pVisualEffect->AttachToObject(
-            GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1), (char*)sHook.CStr(), 0);
+            GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE), (char*)sHook.CStr(), 0);
         m_pVisualEffect->PlayAnimation("impact", 1.0f, 1, 0.0f);
     }
     g_pAppManager->m_pClientExoApp->GetClientAIMaster()->AddObject(this);
@@ -583,7 +583,7 @@ void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
         g_pAppManager->m_pClientExoApp->GetAreaNotReadyToDisplay() == 1 &&
         !g_pAppManager->m_pClientExoApp->GetInGameGui()->IsGlobalFading())
     {
-        ResolveCreaturePoweredAnimations(0);
+        ResolveCreaturePoweredAnimations(FALSE);
         return;
     }
     ResolveCreaturePoweredAnimations(bPower);
@@ -618,7 +618,7 @@ void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
             if (!bSilent && m_pPowerSound != NULL)
             {
                 m_pPowerSound->SetPriorityGroup(CExoSound::PRIORITY_GROUP_POWERED_ITEM);
-                m_pPowerSound->SetLooping(1);
+                m_pPowerSound->SetLooping(TRUE);
                 m_pPowerSound->Set3D(1);
                 m_pPowerSound->SetPosition(vPosition, 0.0f);
                 m_pPowerSound->Play();

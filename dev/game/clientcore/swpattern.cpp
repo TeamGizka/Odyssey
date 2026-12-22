@@ -3,8 +3,8 @@
 // Dead code: not in the PC executable
 CSWRumbleMotorData::CSWRumbleMotorData()  // Xbox 0x001618C0
 {
-    m_pfMagnitudes = 0;
-    m_pfTimes = 0;
+    m_pfMagnitudes = NULL;
+    m_pfTimes = NULL;
     m_nNumSamplePoints = 0;
     m_nCurrentSamplePoint = 0;
 }
@@ -36,7 +36,7 @@ float CSWRumbleMotorData::GetMagnitude(float fTime, BOOL bLoop)
 
     BOOL bFound = FALSE;
     for (int nSample = m_nCurrentSamplePoint;
-         nSample < m_nNumSamplePoints - 1 && !bFound; ++nSample)
+         nSample < m_nNumSamplePoints - 1 && !bFound; nSample++)
     {
         if (fTime >= m_pfTimes[nSample] && fTime < m_pfTimes[nSample + 1])
         {
@@ -45,7 +45,7 @@ float CSWRumbleMotorData::GetMagnitude(float fTime, BOOL bLoop)
         }
     }
 
-    for (nSample = 0; nSample < m_nCurrentSamplePoint && !bFound; ++nSample)
+    for (nSample = 0; nSample < m_nCurrentSamplePoint && !bFound; nSample++)
     {
         if (fTime >= m_pfTimes[nSample] && fTime < m_pfTimes[nSample + 1])
         {
@@ -79,7 +79,7 @@ BOOL CSWRumblePattern::GetMagnitudes(float fTime, float& fLeftMagnitude,
     fLeftMagnitude = m_LeftMotor.GetMagnitude(fTime, m_bLoop);
     fRightMagnitude = m_RightMotor.GetMagnitude(fTime, m_bLoop);
 
-    if (m_bLoop == FALSE)
+    if (!m_bLoop)
     {
         if (!(fTime < m_LeftMotor.GetSampleTime(
                           m_LeftMotor.m_nNumSamplePoints - 1)))

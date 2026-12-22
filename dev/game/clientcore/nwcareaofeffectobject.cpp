@@ -75,12 +75,12 @@ int CSWCAreaOfEffectObject::LoadEffect(unsigned long nAreaEffectId)
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* pTable = p2DArrays->m_pVisualEffectsPersistent;
-        if (pTable->GetINTEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_ORIENTWITHGROUND, &bOrientWithGround) == 0)
+        if (!pTable->GetINTEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_ORIENTWITHGROUND, &bOrientWithGround))
         {
             bOrientWithGround = FALSE;
         }
     }
-    if (bOrientWithGround != FALSE)
+    if (bOrientWithGround)
     {
         m_bSnapToGround = TRUE;
     }
@@ -92,80 +92,80 @@ int CSWCAreaOfEffectObject::LoadEffect(unsigned long nAreaEffectId)
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* pTable = p2DArrays->m_pVisualEffectsPersistent;
-        if (pTable->GetCExoStringEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_DURATIONVFX, &sDurationVFX) != 0)
+        if (pTable->GetCExoStringEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_DURATIONVFX, &sDurationVFX))
         {
             CExoString sModel;
             BOOL bModelFound = FALSE;
-            if (bModelFound == FALSE)
+            if (!bModelFound)
             {
                 CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
                 C2DA* pTable = p2DArrays->m_pVisualEffect;
                 if (pTable->GetCExoStringEntry(sDurationVFX,
-                CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_HEADCON_NODE, &sModel) != 0)
+                CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_HEADCON_NODE, &sModel))
                 {
                     bModelFound = TRUE;
                 }
             }
-            if (bModelFound == FALSE)
+            if (!bModelFound)
             {
                 CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
                 C2DA* pTable = p2DArrays->m_pVisualEffect;
                 if (pTable->GetCExoStringEntry(sDurationVFX,
-                CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_IMPACT_NODE, &sModel) != 0)
+                CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_IMPACT_NODE, &sModel))
                 {
                     bModelFound = TRUE;
                 }
             }
-            if (bModelFound == FALSE)
+            if (!bModelFound)
             {
                 CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
                 C2DA* pTable = p2DArrays->m_pVisualEffect;
                 if (pTable->GetCExoStringEntry(sDurationVFX,
-                CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_ROOT_M_NODE, &sModel) != 0)
+                CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_ROOT_M_NODE, &sModel))
                 {
                     bModelFound = TRUE;
                 }
             }
-            if (bModelFound == FALSE)
+            if (!bModelFound)
             {
                 CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
                 C2DA* pTable = p2DArrays->m_pVisualEffect;
                 if (pTable->GetCExoStringEntry(sDurationVFX,
-                CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_ROOT_S_NODE, &sModel) != 0)
+                CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_ROOT_S_NODE, &sModel))
                 {
                     bModelFound = TRUE;
                 }
             }
-            if (bModelFound == FALSE)
+            if (!bModelFound)
             {
                 CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
                 C2DA* pTable = p2DArrays->m_pVisualEffect;
                 if (pTable->GetCExoStringEntry(sDurationVFX,
-                CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_ROOT_L_NODE, &sModel) != 0)
+                CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_ROOT_L_NODE, &sModel))
                 {
                     bModelFound = TRUE;
                 }
             }
-            if (bModelFound == FALSE)
+            if (!bModelFound)
             {
                 CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
                 C2DA* pTable = p2DArrays->m_pVisualEffect;
                 if (pTable->GetCExoStringEntry(sDurationVFX,
-                CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_ROOT_H_NODE, &sModel) != 0)
+                CTwoDimArrays::COL2DA_VISUALEFFECT_IMP_ROOT_H_NODE, &sModel))
                 {
                     bModelFound = TRUE;
                 }
             }
-            if (bModelFound == FALSE)
+            if (!bModelFound)
             {
                 return 0;
             }
-            CSWCVisualEffect* pEffect = new CSWCVisualEffect(0);
+            CSWCVisualEffect* pEffect = new CSWCVisualEffect(FALSE);
             if (pEffect != NULL)
             {
                 CResRef cModel = sModel;
-                if (pEffect->LoadModel(cModel, MODEL_SLOT_DEFAULT,
-                LOAD_MODEL_FLAG_VISUAL_EFFECT) == 0)
+                if (!pEffect->LoadModel(cModel, MODEL_SLOT_DEFAULT,
+                LOAD_MODEL_FLAG_VISUAL_EFFECT))
                 {
                     delete pEffect;
                     pEffect = NULL;
@@ -193,7 +193,7 @@ int CSWCAreaOfEffectObject::LoadEffect(unsigned long nAreaEffectId)
         {
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
             C2DA* pTable = p2DArrays->m_pVisualEffectsPersistent;
-            if (pTable->GetFLOATEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_RADIUS, &m_fRadius) == 0)
+            if (!pTable->GetFLOATEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_RADIUS, &m_fRadius))
             {
                 m_fRadius = 1.0f;
             }
@@ -204,7 +204,7 @@ int CSWCAreaOfEffectObject::LoadEffect(unsigned long nAreaEffectId)
         {
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
             C2DA* pTable = p2DArrays->m_pVisualEffectsPersistent;
-            if (pTable->GetFLOATEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_WIDTH, &m_fWidth) == 0)
+            if (!pTable->GetFLOATEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_WIDTH, &m_fWidth))
             {
                 m_fWidth = 1.0f;
             }
@@ -212,7 +212,7 @@ int CSWCAreaOfEffectObject::LoadEffect(unsigned long nAreaEffectId)
         {
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
             C2DA* pTable = p2DArrays->m_pVisualEffectsPersistent;
-            if (pTable->GetFLOATEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_LENGTH, &m_fLength) == 0)
+            if (!pTable->GetFLOATEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_LENGTH, &m_fLength))
             {
                 m_fLength = 1.0f;
             }
@@ -224,7 +224,7 @@ int CSWCAreaOfEffectObject::LoadEffect(unsigned long nAreaEffectId)
         {
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
             C2DA* pTable = p2DArrays->m_pVisualEffectsPersistent;
-            if (pTable->GetCExoStringEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_MODELMIN01, &asModels[0]) == 0)
+            if (!pTable->GetCExoStringEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_MODELMIN01, &asModels[0]))
             {
                 {
                     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -236,7 +236,7 @@ int CSWCAreaOfEffectObject::LoadEffect(unsigned long nAreaEffectId)
         {
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
             C2DA* pTable = p2DArrays->m_pVisualEffectsPersistent;
-            if (pTable->GetCExoStringEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_MODELMIN02, &asModels[1]) == 0)
+            if (!pTable->GetCExoStringEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_MODELMIN02, &asModels[1]))
             {
                 {
                     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -248,7 +248,7 @@ int CSWCAreaOfEffectObject::LoadEffect(unsigned long nAreaEffectId)
         {
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
             C2DA* pTable = p2DArrays->m_pVisualEffectsPersistent;
-            if (pTable->GetCExoStringEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_MODELMIN03, &asModels[2]) == 0)
+            if (!pTable->GetCExoStringEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_MODELMIN03, &asModels[2]))
             {
                 {
                     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -337,7 +337,7 @@ int CSWCAreaOfEffectObject::LoadEffect(unsigned long nAreaEffectId)
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* pTable = p2DArrays->m_pVisualEffectsPersistent;
-        if (pTable->GetCExoStringEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_SOUNDONESHOT, &sSoundOneShot) != 0)
+        if (pTable->GetCExoStringEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_SOUNDONESHOT, &sSoundOneShot))
         {
             m_cSoundResRef = sSoundOneShot;
         }
@@ -345,7 +345,7 @@ int CSWCAreaOfEffectObject::LoadEffect(unsigned long nAreaEffectId)
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* pTable = p2DArrays->m_pVisualEffectsPersistent;
-        if (pTable->GetFLOATEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_SOUNDONESHOTPERCENTAGE, &fSoundChance) == 0)
+        if (!pTable->GetFLOATEntry(nAreaEffectId, CTwoDimArrays::COL2DA_PERSISTENTVISUALEFFECT_SOUNDONESHOTPERCENTAGE, &fSoundChance))
         {
             fSoundChance = 0.0f;
         }
@@ -406,11 +406,11 @@ int CSWCAreaOfEffectObject::LoadEffect(unsigned long nAreaEffectId)
     {
         CResRef cModel = asModels[0];
         if (m_pAnimBase[nInstance].LoadModel(cModel,
-        CSWCAnimBase::MODEL_SLOT_MAIN) != 0)
+        CSWCAnimBase::MODEL_SLOT_MAIN))
         {
             m_pnDelay[nInstance] = i * 300;
             m_pAnimBase[nInstance].Hilite(Vector(1.0f, 1.0f, 1.0f),
-            HILITE_CHANNEL_VISUAL_EFFECT, 0);
+            HILITE_CHANNEL_VISUAL_EFFECT, FALSE);
         }
         nInstance++;
     }
@@ -418,11 +418,11 @@ int CSWCAreaOfEffectObject::LoadEffect(unsigned long nAreaEffectId)
     {
         CResRef cModel = asModels[1];
         if (m_pAnimBase[nInstance].LoadModel(cModel,
-        CSWCAnimBase::MODEL_SLOT_MAIN) != 0)
+        CSWCAnimBase::MODEL_SLOT_MAIN))
         {
             m_pnDelay[nInstance] = 300 + i * 400;
             m_pAnimBase[nInstance].Hilite(Vector(1.0f, 1.0f, 1.0f),
-            HILITE_CHANNEL_VISUAL_EFFECT, 0);
+            HILITE_CHANNEL_VISUAL_EFFECT, FALSE);
         }
         nInstance++;
     }
@@ -430,11 +430,11 @@ int CSWCAreaOfEffectObject::LoadEffect(unsigned long nAreaEffectId)
     {
         CResRef cModel = asModels[2];
         if (m_pAnimBase[nInstance].LoadModel(cModel,
-        CSWCAnimBase::MODEL_SLOT_MAIN) != 0)
+        CSWCAnimBase::MODEL_SLOT_MAIN))
         {
             m_pnDelay[nInstance] = 700 + i * 350;
             m_pAnimBase[nInstance].Hilite(Vector(1.0f, 1.0f, 1.0f),
-            HILITE_CHANNEL_VISUAL_EFFECT, 0);
+            HILITE_CHANNEL_VISUAL_EFFECT, FALSE);
         }
         nInstance++;
     }
@@ -565,7 +565,7 @@ void CSWCAreaOfEffectObject::StopEffect()
         bMissing = pTable->GetCExoStringEntry(
             m_nAreaEffectId, sColumn, &sSoundCessation);
     }
-    if (bMissing != FALSE)
+    if (bMissing)
     {
         sSoundCessation = "";
     }
@@ -890,7 +890,7 @@ int CSWCAreaOfEffectObject::SetInstanceRandomPosition(unsigned char nInstance)
         return 0;
     }
     m_pAnimBase[nInstance].SetPosition(vHit);
-    if (m_bSnapToGround != FALSE)
+    if (m_bSnapToGround)
     {
         m_pAnimBase[nInstance].SetOrientation(
             RotationArc(Vector(0.0f, 0.0f, 1.0f), cHitInfo.m_vOutputNormal));
@@ -907,7 +907,7 @@ void CSWCAreaOfEffectObject::UpdateInstancePosition()
         {
             if (m_pnLifetime[i] == 0)
             {
-                if (m_bStopping != FALSE)
+                if (m_bStopping)
                 {
                     nFinishedInstances++;
                 }
@@ -960,7 +960,7 @@ void CSWCAreaOfEffectObject::UpdateInstancePosition()
     {
         bVisualFinished = m_pVisualEffect->m_bFinished;
     }
-    if (m_bStopping != FALSE && bVisualFinished != FALSE &&
+    if (m_bStopping && bVisualFinished &&
         nFinishedInstances == m_nNumInstances)
     {
         m_bFinished = TRUE;
@@ -978,7 +978,7 @@ void CSWCAreaOfEffectObject::SetPosition(const Vector& vPosition)
     if (m_pVisualEffect != NULL)
     {
         m_pVisualEffect->SetPosition(vPosition);
-        if (pScene != NULL && m_bSnapToGround != FALSE)
+        if (pScene != NULL && m_bSnapToGround)
         {
             cHitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
             cHitInfo.m_nFlags = g_pAppManager->GetClientExoApp()->GetHitCheckMaterialMask();
@@ -1006,7 +1006,7 @@ void CSWCAreaOfEffectObject::SetPosition(const Vector& vPosition)
                 vModelPosition = pModel->GetPosition();
                 Vector vNewPosition = vModelPosition + vOffset;
                 pModel->SetPosition(vNewPosition);
-                if (pScene != NULL && m_bSnapToGround != FALSE)
+                if (pScene != NULL && m_bSnapToGround)
                 {
                     cHitInfo.Reset(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
                     cHitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
@@ -1052,7 +1052,7 @@ void CSWCAreaOfEffectObject::AIUpdate()
         }
     }
 
-    if (m_bSoundStarted == FALSE)
+    if (!m_bSoundStarted)
     {
         CExoString sSoundImpact;
         CExoString sSoundDuration;
@@ -1091,7 +1091,7 @@ void CSWCAreaOfEffectObject::AIUpdate()
         {
             m_pSoundSource->Set3D(1);
             m_pSoundSource->SetPriorityGroup(SOUND_PRIORITY_AREA_EFFECT);
-            m_pSoundSource->SetLooping(1);
+            m_pSoundSource->SetLooping(TRUE);
             m_pSoundSource->SetPosition(m_vPosition, 1.5f);
             m_pSoundSource->Play();
         }
@@ -1128,7 +1128,7 @@ void CSWCAreaOfEffectObject::AIUpdate()
         }
     }
 
-    if (m_bFinished != FALSE)
+    if (m_bFinished)
     {
         if (m_nEndTimer <= m_nTimeDelta)
         {
@@ -1148,7 +1148,7 @@ void CSWCAreaOfEffectObject::AIUpdate()
 
     if (m_pVisualEffect != NULL)
     {
-        if (m_bVisualAttached == FALSE)
+        if (!m_bVisualAttached)
         {
             m_pVisualEffect->AttachToScene(m_pScene);
             m_bVisualAttached = TRUE;

@@ -23,9 +23,9 @@ BOOL CResSSF::OnResourceFreed()
 // PC 0x007499A0 GOG 0x007497F0 Xbox 0x00127630
 BOOL CResSSF::OnResourceServiced()
 {
-    if (m_pResource == 0)
+    if (m_pResource == NULL)
         return FALSE;
-    if (m_bServiced != FALSE)
+    if (m_bServiced)
         return TRUE;
     m_bServiced = TRUE;
     return TRUE;

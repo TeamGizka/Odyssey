@@ -105,7 +105,7 @@ const int TileData::DO_NOT_FADE = 2;
 // PC 0x004525E0 GOG 0x00452720
 MaxFace::MaxFace()
 {
-    ++countmaxfaces;
+    countmaxfaces++;
     m_nSurfaceType = 0;
 }
 const int TileData::FADE_NOT_CHECKED = 4;
@@ -837,7 +837,7 @@ void MdlNodeLightsaber::InternalDestructor()  // PC 0x00452BF0 GOG 0x00452D60
     int i = m_lChildren.m_nCount;
     while (i != 0)
         m_lChildren[--i]->DestructorDispatch();
-    --countnode;
+    countnode--;
 }
 #endif
 // PC 0x00452C50 GOG 0x00452D30 Xbox 0x002B3FE0
@@ -846,7 +846,7 @@ void MdlNode::InternalDestructor()
     int i = m_lChildren.m_nCount;
     while (i != 0)
         m_lChildren[--i]->DestructorDispatch();
-    --countnode;
+    countnode--;
 }
 
 // Dead code: not in the PC executable
@@ -878,10 +878,10 @@ MdlNode::MdlNode(char* sName)
     m_nNodeID = 0;
     m_nNodeType = MDL_NODE_HEADER;
 #endif
-    ++countnode;
+    countnode++;
     m_vPosition = Vector(0.0f, 0.0f, 0.0f);
     m_qOrientation = Quaternion();
-    ++countmodelnodes;
+    countmodelnodes++;
 }
 // PC 0x004594D0 GOG 0x00459670 Xbox 0x002BC270
 void MdlNode::AddToFreeList(MdlNode* pNode)
@@ -969,7 +969,7 @@ inline CAurObject::CAurObject()
 // PC 0x0045C290 GOG 0x0045C3D0 Xbox 0x002BEC00
 void MdlNodeLight::InternalDestructor()
 {
-    for (int i = m_lstTextures.m_nCount; i != 0; --m_lstTextures.m_nCount)
+    for (int i = m_lstTextures.m_nCount; i != 0; m_lstTextures.m_nCount--)
     {
         CAurTexture* pTexture = m_lstTextures[--i];
         m_lstTextures[i] = 0;
@@ -1054,7 +1054,7 @@ void Gob::EnableRenderBumpedOut(char* sTexture, float fHeight)
                  pLine = AurResGetNextLine())
             {
                 while (*pLine == ' ' || *pLine == '\t')
-                    ++pLine;
+                    pLine++;
                 if (stricmp("blending", firstword(pLine)) == 0)
                     Parse(pLine + 8, sBlending);
                 if (sBlending[0] != 0)
@@ -1093,7 +1093,7 @@ void Gob::EnableRenderBumpedOut(char* sTexture, float fHeight)
                 sLine[nLength] = 0;
                 char* pLine = sLine;
                 while (*pLine == ' ' || *pLine == '\t')
-                    ++pLine;
+                    pLine++;
                 if (stricmp("blending", firstword(pLine)) == 0)
                     Parse(pLine + 8, sBlending);
                 if (sBlending[0] != 0)
@@ -1843,7 +1843,7 @@ int Gob::LoadAddInAnimations(char* sName)
         {
             m_pAnimationModel = LoadModel(pFile, 0);
             m_pAnimationModel->SynchronizeTree(m_pModel);
-            for (int i = 0; i < m_pModel->m_lAnimations.m_nCount; ++i)
+            for (int i = 0; i < m_pModel->m_lAnimations.m_nCount; i++)
             {
                 ((MaxTree*)m_pModel->m_lAnimations[i])->SynchronizeTree(m_pModel);
             }
@@ -2157,7 +2157,7 @@ inline void DebugValidatePartMaterial(Part* pPart, char* sName);
 // PC 0x004546E0 GOG 0x00454820 Xbox 0x002B6F20
 int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fScale)
 {
-    ++countboxes;
+    countboxes++;
 #ifdef _XBOX
     AurDrawLine(vStart, vEnd);
 #endif
@@ -3379,7 +3379,7 @@ bool Gob::SetObjectScale(float fScale, bool bBaseScale)
         m_fScale = fScale * m_fBaseScale;
     }
 
-    for (int i = 0; i < m_lstAttachments.m_nCount; ++i)
+    for (int i = 0; i < m_lstAttachments.m_nCount; i++)
     {
         m_lstAttachments[i]->SetObjectScale(m_fScale, false);
     }
@@ -3800,13 +3800,13 @@ Gob::Gob(char* sName)
     m_bRenderingEnabled = 1;
     m_bFirstAnimate = 1;
     m_bAnimateUV = 0;
-    ++g_nSpawnedGobs;
+    g_nSpawnedGobs++;
     m_bRenderPersonalSpace = false;
 #ifndef _XBOX
     m_bVisible = true;
     m_fVisibilityCheckTime = 0.0f;
 #endif
-    ++g_nCountOfGobs;
+    g_nCountOfGobs++;
     m_sName[0] = 0;
     if (sName)
     {
@@ -4268,13 +4268,13 @@ MaxTree::MaxTree(char* sName)
 // PC 0x0045EF10 GOG 0x0045F020 Xbox 0x002C1450
 void MaxTree::FreeTheFreeList()
 {
-    for (int i = 0; i < m_lFreeNodes.m_nCount; ++i)
+    for (int i = 0; i < m_lFreeNodes.m_nCount; i++)
     {
         m_lFreeNodes[i]->AsMdlNodeLight()->BinaryInternalDestructor();
     }
     m_lFreeNodes.SetSize(0);
 
-    for (int j = 0; j < m_lFreeTokens.m_nCount; ++j)
+    for (int j = 0; j < m_lFreeTokens.m_nCount; j++)
     {
         GLRender::DeletePool(m_lFreeTokens[j]);
         m_lFreeTokens[j] = RequestPoolManager::INVALID_POOL;
@@ -4392,7 +4392,7 @@ int Gob::Amputate(char* sPart)
     {
         Part* pCurrent = lParts[lParts.m_nCount - 1];
         lParts.m_nCount--;
-        for (int i = 0; i < pCurrent->m_lstChildren.m_nCount; ++i)
+        for (int i = 0; i < pCurrent->m_lstChildren.m_nCount; i++)
             lParts.Add(pCurrent->m_lstChildren[i]);
 
         if (m_lstAppendParts.Contains(pCurrent))
@@ -4695,13 +4695,13 @@ const char* purgemodels(char* sCommand)
 
     for (int i = Models.m_nCount; i != 0;)
     {
-        --i;
+        i--;
         if (i < Models.m_nCount)
         {
             if (Models[i]->m_nReferenceCount == 0)
             {
                 delete Models[i];
-                ++nDeleted;
+                nDeleted++;
             }
         }
     }
@@ -4750,7 +4750,7 @@ void MdlNodeLightsaber::InternalDestructor()  // Xbox 0x002B3F80
     int i = m_lChildren.m_nCount;
     while (i != 0)
         m_lChildren[--i]->DestructorDispatch();
-    --countnode;
+    countnode--;
 }
 
 void MdlNodeTriMesh::InternalDestructor()  // Xbox 0x002B3FE0

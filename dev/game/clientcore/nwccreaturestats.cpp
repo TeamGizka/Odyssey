@@ -75,7 +75,7 @@ CSWCCreatureStats::CSWCCreatureStats(CSWCCreature* pCreature)
     m_nReflexSave = 0;
     m_nGoodEvilAlignment = NEUTRAL_GOOD_EVIL_ALIGNMENT;
     m_nBaseCNPCAlignment = -1;
-    m_bUseMonkAttackTables = 0;
+    m_bUseMonkAttackTables = FALSE;
     m_nBaseAttackBonus = 0;
     m_nAppearance = m_nRace;
     m_pSkillRanks = new char[g_pRules->m_nNumSkills];
@@ -99,7 +99,7 @@ CSWCCreatureStats::CSWCCreatureStats(CSWCCreature* pCreature)
     m_nTail = 0;
     m_nWings = 0;
     m_nDuplicatingHead = 0xFF;
-    m_bUseBackupHead = 0;
+    m_bUseBackupHead = FALSE;
 }
 // PC 0x006FB590 GOG 0x006FB180 Xbox 0x000CA360
 CSWCStats_SpellLikeAbility::CSWCStats_SpellLikeAbility()
@@ -251,7 +251,7 @@ CSWCLevelUpStats::CSWCLevelUpStats(CSWCCreature* pCreature)
     m_nCreationStage = 30;
     m_nSkillPoints = 0;
     SetSTRBase(8);
-    SetDEXBase(8, 0);
+    SetDEXBase(8, FALSE);
     SetINTBase(8);
     SetWISBase(8);
     SetCHABase(8);
@@ -296,7 +296,7 @@ void CSWCCreatureStats::SetCombatInformation(CCombatInformation* pInfo)
     {
         delete m_pCombatInformation;
     }
-    if (m_bOwnsCombatInformation == FALSE)
+    if (!m_bOwnsCombatInformation)
     {
         m_bOwnsCombatInformation = TRUE;
     }
@@ -367,7 +367,7 @@ CExoString CSWCCreatureStats::GetAlignmentInfo()
 void CSWCCreatureStats::SetPortraitId(unsigned short nPortraitId)
 {
     CSWPortrait cPortrait;
-    if (cPortrait.SetPortraitId(nPortraitId) != 0)
+    if (cPortrait.SetPortraitId(nPortraitId))
     {
         m_cPortrait.CResRef::operator=(cPortrait.GetPortrait(0));
     }
@@ -379,12 +379,12 @@ BOOL CSWCCreatureStats::CheckCustomPortrait(CResRef* pResRef, BOOL bFemale)
     CSWPortrait cPortrait;
 
     cPortrait.CResRef::operator=(*pResRef);
-    if (g_pExoResMan->Exists(cPortrait.GetPortrait(3), RESTYPE_TGA, (unsigned long*)0) != 0)
+    if (g_pExoResMan->Exists(cPortrait.GetPortrait(3), RESTYPE_TGA, (unsigned long*)0))
     {
         return TRUE;
     }
 
-    if (bFemale != FALSE)
+    if (bFemale)
     {
         *pResRef = "po_hu_f_99_";
     }
@@ -518,35 +518,35 @@ CResRef CSWCCreatureStats::GetPortrait(BOOL bAlternate)
     {
         return m_cPortrait;
     }
-    if (bAlternate == FALSE)
+    if (!bAlternate)
     {
         return m_cPortrait;
     }
     sResRef = "";
     if (m_nGoodEvilAlignment <= 10)
     {
-        if (pPortraits->GetCExoStringEntry(m_nPortraitId, "BaseResRefVVVE", &sResRef) == 0)
+        if (!pPortraits->GetCExoStringEntry(m_nPortraitId, "BaseResRefVVVE", &sResRef))
         {
             return m_cPortrait;
         }
     }
     else if (m_nGoodEvilAlignment <= 20)
     {
-        if (pPortraits->GetCExoStringEntry(m_nPortraitId, "BaseResRefVVE", &sResRef) == 0)
+        if (!pPortraits->GetCExoStringEntry(m_nPortraitId, "BaseResRefVVE", &sResRef))
         {
             return m_cPortrait;
         }
     }
     else if (m_nGoodEvilAlignment <= 30)
     {
-        if (pPortraits->GetCExoStringEntry(m_nPortraitId, "BaseResRefVE", &sResRef) == 0)
+        if (!pPortraits->GetCExoStringEntry(m_nPortraitId, "BaseResRefVE", &sResRef))
         {
             return m_cPortrait;
         }
     }
     else if (m_nGoodEvilAlignment <= 40)
     {
-        if (pPortraits->GetCExoStringEntry(m_nPortraitId, "BaseResRefE", &sResRef) == 0)
+        if (!pPortraits->GetCExoStringEntry(m_nPortraitId, "BaseResRefE", &sResRef))
         {
             return m_cPortrait;
         }
@@ -1601,11 +1601,11 @@ void CSWCLevelUpStats::SetNormalBonusFlags(unsigned short nFeat, BOOL& bNormal,
         CSWClass* pClass = &g_pRules->m_lstClasses[GetClass(nIndex)];
         if (pClass != NULL)
         {
-            if (pClass->IsNormalFeat(nFeat) != 0)
+            if (pClass->IsNormalFeat(nFeat))
             {
                 bNormal = 1;
             }
-            if (pClass->IsBonusFeat(nFeat) != 0)
+            if (pClass->IsBonusFeat(nFeat))
             {
                 bBonus = 1;
             }
@@ -1717,7 +1717,7 @@ void CSWCLevelUpStats::SetDEXBase(unsigned char nValue, BOOL bUpdate)
     m_aAbilities[1] = nValue;
     m_nDexterity = nValue + g_pRules->m_lstRaces[nRace].m_nDexterityAdjust;
     SetReflexSavingThrow();
-    if (bUpdate != FALSE)
+    if (bUpdate)
     {
         m_nArmorClass = nOldArmor + (char)(m_nDexterityBonus +
                                            (int)floor(m_nDexterity * 0.5) - 5);
@@ -1797,7 +1797,7 @@ BOOL CSWCLevelUpStats::FeatRequirementsMet(unsigned short nFeat,
             }
             i++;
         }
-        if (bSpellLevelMet == FALSE)
+        if (!bSpellLevelMet)
         {
             return FALSE;
         }
@@ -2154,12 +2154,12 @@ BOOL CSWCLevelUpStats::HasFeatPrereq(CSWFeat* pFeat,
                                    CExoArrayList<unsigned short>* pList)
 {
     unsigned short nFeat = pFeat->m_nPrereqFeat1;
-    if (nFeat != CSWFeat::FEAT_INVALID && FeatAcquired(nFeat, pList) == 0)
+    if (nFeat != CSWFeat::FEAT_INVALID && !FeatAcquired(nFeat, pList))
     {
         return FALSE;
     }
     nFeat = pFeat->m_nPrereqFeat2;
-    if (nFeat != CSWFeat::FEAT_INVALID && FeatAcquired(nFeat, pList) == 0)
+    if (nFeat != CSWFeat::FEAT_INVALID && !FeatAcquired(nFeat, pList))
     {
         return FALSE;
     }
@@ -2177,14 +2177,14 @@ BOOL CSWCLevelUpStats::HasFeatPrereq(CSWFeat* pFeat,
         if (nFeat != CSWFeat::FEAT_INVALID)
         {
             bHasOrPrereq = TRUE;
-            if (FeatAcquired(nFeat, pList) != 0)
+            if (FeatAcquired(nFeat, pList))
             {
                 bOrPrereqAcquired = TRUE;
             }
         }
         i++;
-    } while (bOrPrereqAcquired == FALSE);
-    if (bHasOrPrereq != FALSE && bOrPrereqAcquired == FALSE)
+    } while (!bOrPrereqAcquired);
+    if (bHasOrPrereq && !bOrPrereqAcquired)
     {
         return FALSE;
     }
@@ -2492,7 +2492,7 @@ BOOL CSWCLevelUpStats::FeatAcquired(unsigned short nFeat,
     {
         return FALSE;
     }
-    if (CSWCCreatureStats::FeatAcquired(nFeat) != 0)
+    if (CSWCCreatureStats::FeatAcquired(nFeat))
     {
         return TRUE;
     }
@@ -2801,7 +2801,7 @@ void CSWCCreatureStats::GetMenuInfo(
             if (nForceBodyLevel != -1)
             {
                 int nPercent = 0;
-                int nCost = pSpell->GetAdjustedForcePoints(nAlignment, 1, nRoomForceRating,
+                int nCost = pSpell->GetAdjustedForcePoints(nAlignment, TRUE, nRoomForceRating,
                                                            nForm, nCharismaModifier);
                 switch (nForceBodyLevel)
                 {
@@ -2827,7 +2827,7 @@ void CSWCCreatureStats::GetMenuInfo(
                     lstActions[nAction].m_nDisabledReason = CSWGuiInterfaceAction::DISABLED_REASON_HIT_POINTS;
                 }
             }
-            else if (pSpell->GetAdjustedForcePoints(nAlignment, 1, nRoomForceRating, nForm,
+            else if (pSpell->GetAdjustedForcePoints(nAlignment, TRUE, nRoomForceRating, nForm,
                                                     nCharismaModifier) > nForcePoints)
             {
                 bEnabled = FALSE;

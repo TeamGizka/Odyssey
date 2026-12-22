@@ -29,8 +29,8 @@ void CSWGuiInGameGameplay::HandleInputEvent(int nEvent, int nState)
             m_nExitState = EXITSTATE_DELETE;
             break;
         case GUIEVENT_ACCEPT:
-            if (m_pActiveControl != 0 &&
-                m_pActiveControl->AsButtonToggle() != 0)
+            if (m_pActiveControl != NULL &&
+                m_pActiveControl->AsButtonToggle() != NULL)
             {
                 m_pManager->PlayGuiSound(3);
                 CSWGuiButtonToggle* pToggle =
@@ -156,7 +156,7 @@ void CSWGuiInGameGameplay::SetDifficultyText()
         CExoString sColumn("NAME");
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 #ifdef _XBOX
-        EXOXBOXASSERT(p2DArrays->m_pDifficultyOptions != 0);
+        EXOXBOXASSERT(p2DArrays->m_pDifficultyOptions != NULL);
 #endif
         C2DA* pDifficulty = p2DArrays->m_pDifficultyOptions;
         bFound = pDifficulty->GetINTEntry(m_nDifficulty, sColumn, &nNameStrRef);
@@ -176,7 +176,7 @@ void CSWGuiInGameGameplay::SetDifficultyText()
     else
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
-        EXOXBOXASSERT(p2DArrays->m_pDifficultyOptions != 0);
+        EXOXBOXASSERT(p2DArrays->m_pDifficultyOptions != NULL);
         if (m_nDifficulty == p2DArrays->m_pDifficultyOptions->m_nNumRows - 2)
         {
             m_lblDiffRight.SetVisible(0);
@@ -270,7 +270,7 @@ void CSWGuiInGameGameplay::SetUpOptions()
 {
     CClientOptions* pOptions =
         g_pAppManager->m_pClientExoApp->GetClientOptions();
-    if (pOptions != 0)
+    if (pOptions != NULL)
     {
         CSWGuiButtonToggle* pToggle;
         BOOL bValue;
@@ -338,14 +338,14 @@ void CSWGuiInGameGameplay::OnDifficultyRight(CSWGuiControl* pControl)
     {
 #ifdef _XBOX
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
-        EXOXBOXASSERT(p2DArrays->m_pDifficultyOptions != 0);
+        EXOXBOXASSERT(p2DArrays->m_pDifficultyOptions != NULL);
         if (m_nDifficulty != p2DArrays->m_pDifficultyOptions->m_nNumRows - 2)
 #else
         if (m_nDifficulty !=
             g_pRules->m_p2DArrays->m_pDifficultyOptions->m_nNumRows - 2)
 #endif
         {
-            ++m_nDifficulty;
+            m_nDifficulty++;
             CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
             char nStored = m_nDifficulty;
             pClient->GetClientOptions()->m_nDifficultyLevel = nStored;

@@ -4,7 +4,7 @@ BOOL CAurora16BitTexture::GetTextureAttrib(unsigned long* pnWidth,
                                            unsigned long* pnHeight, float* pfAlpha,
                                            int* pnFormat)
 {
-    if (m_pRes != 0 && m_pRes->GetDemands() >= 1)
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
     {
         return m_pRes->Get4PCAttrib(pnWidth, pnHeight, pfAlpha, pnFormat);
     }
@@ -13,11 +13,11 @@ BOOL CAurora16BitTexture::GetTextureAttrib(unsigned long* pnWidth,
 // PC 0x00783FE0 GOG 0x00783400 Xbox 0x00331360
 unsigned char* CAurora16BitTexture::GetTextureDataPtr()
 {
-    if (m_pRes != 0 && m_pRes->GetDemands() >= 1)
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
     {
         return m_pRes->Get4PCDataPtr();
     }
-    return 0;
+    return NULL;
 }
 // PC 0x00784010 GOG 0x00783DE0 Xbox 0x00331390
 int CAurora16BitTexture::Load()
@@ -46,7 +46,7 @@ BOOL CAurora16BitTexture::ReadTextureHeader(int* pnA, int* pnB, float* pfC,
                                             int* pnD)
 {
     S16BitTextureHeader textureHeader;
-    if (m_pRes == 0)
+    if (m_pRes == NULL)
     {
         return FALSE;
     }
@@ -64,9 +64,9 @@ BOOL CAurora16BitTexture::ReadTextureHeader(int* pnA, int* pnB, float* pfC,
 // PC 0x007840A0 GOG 0x00783E70 Xbox 0x00331420
 unsigned char* CAurora16BitTexture::GetPtrToResHelperInfo()
 {
-    if (m_pRes == 0 || m_pRes->GetDemands() < 1)
+    if (m_pRes == NULL || m_pRes->GetDemands() < 1)
     {
-        return 0;
+        return NULL;
     }
     return GetTextureDataPtr() - 22;
 }

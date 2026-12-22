@@ -148,7 +148,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_Party(const CExoString& sMessage)
 
     CreateWriteMessage(sMessage.GetLength() + 4, RECIPIENT_UNSPECIFIED, 1);
     WriteCExoString(sMessage, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -163,7 +163,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_Shout(const CExoString& sMessage)
 
     CreateWriteMessage(sMessage.GetLength() + 4, RECIPIENT_UNSPECIFIED, 1);
     WriteCExoString(sMessage, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -178,7 +178,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_Talk(const CExoString& sMessage)
 
     CreateWriteMessage(sMessage.GetLength() + 4, RECIPIENT_UNSPECIFIED, 1);
     WriteCExoString(sMessage, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -192,10 +192,10 @@ BOOL CSWCMessage::SendPlayerToServerChat_Tell(unsigned long nPlayerId, const CEx
     unsigned long nSize;
 
     CreateWriteMessage(sMessage.GetLength() + 12, RECIPIENT_UNSPECIFIED, 1);
-    WriteBOOL(0);
+    WriteBOOL(FALSE);
     WriteDWORD(nPlayerId, 32);
     WriteCExoString(sMessage, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -210,10 +210,10 @@ BOOL CSWCMessage::SendPlayerToServerChat_TellName(const CExoString& sName,
     unsigned long nSize;
 
     CreateWriteMessage(sName.GetLength() + sMessage.GetLength() + 12, RECIPIENT_UNSPECIFIED, 1);
-    WriteBOOL(1);
+    WriteBOOL(TRUE);
     WriteCExoString(sName, 32);
     WriteCExoString(sMessage, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -228,7 +228,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_Whisper(const CExoString& sMessage)
 
     CreateWriteMessage(sMessage.GetLength() + 4, RECIPIENT_UNSPECIFIED, 1);
     WriteCExoString(sMessage, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -247,7 +247,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_MoveToArea(const CExoString& sArea,
     WriteFLOAT(vPosition.m_fX, 1.0f, 32);
     WriteFLOAT(vPosition.m_fY, 1.0f, 32);
     WriteFLOAT(vPosition.m_fZ, 1.0f, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -262,7 +262,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_PlayerPathfindRule(unsigned char nRule
 
     CreateWriteMessage(64, RECIPIENT_UNSPECIFIED, 1);
     WriteBYTE(nRule, 8);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -292,7 +292,7 @@ BOOL CSWCMessage::SendPlayerToServerModule_SaveGame(unsigned long nSlot,
 #ifndef _XBOX
     WriteCExoString(sPath, 32);
 #endif
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -310,7 +310,7 @@ BOOL CSWCMessage::SendPlayerToServerModule_LoadGame(unsigned long nSlot,
     WriteDWORD(nSlot, 32);
     WriteCExoString(sName, 32);
     WriteCExoString(sPath, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -341,7 +341,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearancePartVariation(OBJECT_ID oid
     WriteOBJECTIDClient(oidObject);
     WriteBYTE(nPart, 8);
     WriteBYTE(nVariation, 8);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -359,7 +359,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceHeadVariation(OBJECT_ID oid
     WriteCHAR('H', 8);
     WriteOBJECTIDClient(oidObject);
     WriteBYTE(nHeadVariation, 8);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -377,7 +377,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceGender(OBJECT_ID oidObject,
     WriteCHAR('G', 8);
     WriteOBJECTIDClient(oidObject);
     WriteBYTE(nGender, 8);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -393,7 +393,7 @@ int CSWCMessage::SendPlayerToServerGuiContainer_Close(
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidContainer);
     WriteBOOL(bTakeAll);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return 0;
     }
@@ -409,7 +409,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_AssociateCommand(OBJECT_ID oidObject, 
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidObject);
     WriteINT(nCommand, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -430,7 +430,7 @@ BOOL CSWCMessage::SendPlayerToServerSpellMemorize(unsigned char nA, OBJECT_ID oi
     WriteBYTE(nB, 8);
     WriteBYTE(nC, 8);
     WriteBYTE(nD, 8);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -445,7 +445,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_LearnScroll(OBJECT_ID oidObject)
 
     CreateWriteMessage(20, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidObject);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -463,7 +463,7 @@ BOOL CSWCMessage::SendPlayerToServerSpellUnMemorize(unsigned char nA, unsigned c
     WriteBYTE(nA, 8);
     WriteBYTE(nB, 8);
     WriteBYTE(nC, 8);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -491,7 +491,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_CastSpell(
     {
         nFlags += 2;
     }
-    if (bCheat != FALSE)
+    if (bCheat)
     {
         nFlags += 4;
     }
@@ -510,7 +510,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_CastSpell(
         WriteFLOAT(vTarget.m_fY, 1.0f, 32);
         WriteFLOAT(vTarget.m_fZ + 0.3f, 1.0f, 32);
     }
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -552,7 +552,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_CastSpellLikeAbility(OBJECT_ID oidObje
         WriteFLOAT(vPosition.m_fY, 1.0f, 32);
         WriteFLOAT(vPosition.m_fZ + 0.3f, 1.0f, 32);
     }
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -569,7 +569,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_CancelAction(unsigned short nGroupId,
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteWORD(nGroupId, 16);
     WriteWORD(nActionId, 16);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -595,7 +595,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_SetPauseRequest(int bPause)
 
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteBOOL(bPause);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -623,7 +623,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_MergeItem(OBJECT_ID oidObject, OBJECT_
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidObject);
     WriteOBJECTIDClient(oidTarget);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -639,7 +639,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_SplitItem(OBJECT_ID oidItem, int nCoun
     CreateWriteMessage(6, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidItem);
     WriteWORD(nCount, 16);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -654,7 +654,7 @@ int CSWCMessage::SendPlayerToServerInput_CancelDisguise(OBJECT_ID oidObject)
 
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidObject);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return 0;
     }
@@ -685,7 +685,7 @@ BOOL CSWCMessage::SendPlayerToServerGold_TransferGold(OBJECT_ID oidTarget,
         WriteFLOAT(vPosition.m_fY, 1.0f, 32);
         WriteFLOAT(vPosition.m_fZ, 1.0f, 32);
     }
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -695,7 +695,7 @@ BOOL CSWCMessage::SendPlayerToServerGold_TransferGold(OBJECT_ID oidTarget,
 BOOL CSWCMessage::SendPlayerToServerJournalMessage_QuestScreenOpen()
 {
     unsigned char* pMessage = new unsigned char[3];
-    if (pMessage == 0)
+    if (pMessage == NULL)
     {
         return FALSE;
     }
@@ -713,7 +713,7 @@ BOOL CSWCMessage::SendPlayerToServerJournalMessage_QuestScreenOpen()
 BOOL CSWCMessage::SendPlayerToServerJournalMessage_QuestScreenClosed()
 {
     unsigned char* pMessage = new unsigned char[3];
-    if (pMessage == 0)
+    if (pMessage == NULL)
     {
         return FALSE;
     }
@@ -737,7 +737,7 @@ BOOL CSWCMessage::SendPlayerToServerJournalMessage_RequestAdd(const CExoString& 
     CreateWriteMessage(nSize, RECIPIENT_UNSPECIFIED, 1);
     WriteCExoString(sString, 32);
     WriteCExoString(sStringB, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -753,7 +753,7 @@ BOOL CSWCMessage::SendPlayerToServerJournalMessage_RequestDelete(int nIndex, int
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteINT(nIndex, 32);
     WriteBOOL(bStrRef);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -775,14 +775,14 @@ BOOL CSWCMessage::SendPlayerToServerGuiQuickbar_SetButton_Item(unsigned char nA,
     WriteINT(nB, 32);
     if (oidTarget == CGameObjectArray::INVALIDOBJID)
     {
-        WriteBOOL(0);
+        WriteBOOL(FALSE);
     }
     else
     {
-        WriteBOOL(1);
+        WriteBOOL(TRUE);
         WriteOBJECTIDClient(oidTarget);
     }
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -804,7 +804,7 @@ BOOL CSWCMessage::SendPlayerToServerGuiQuickbar_SetButton_Spell(unsigned char nA
     WriteDWORD(oidObject, 32);
     WriteBYTE(nD, 8);
     WriteBYTE(nC, 8);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -824,7 +824,7 @@ BOOL CSWCMessage::SendPlayerToServerGuiQuickbar_SetButton_SpellLikeAbility(unsig
     WriteBYTE(44, 8);
     WriteDWORD(oidObject, 32);
     WriteBYTE(nB, 8);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -848,7 +848,7 @@ BOOL CSWCMessage::SendPlayerToServerMapPinAdded(const Vector& vPosition, const C
     WriteFLOAT(vPosition.m_fY, 1.0f, 32);
     WriteFLOAT(vPosition.m_fZ, 1.0f, 32);
     WriteCExoString(sString, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -863,7 +863,7 @@ BOOL CSWCMessage::SendPlayerToServerMapPinRemoved(int nMapPin)
 
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteINT(nMapPin, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -883,7 +883,7 @@ BOOL CSWCMessage::SendPlayerToServerMapPinChanged(const Vector& vPosition, const
     WriteFLOAT(vPosition.m_fZ, 1.0f, 32);
     WriteCExoString(sNote, 32);
     WriteINT(nMapPin, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -898,7 +898,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_GetObjectDebugInfo(OBJECT_ID oidObject
 
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidObject);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -925,7 +925,7 @@ BOOL CSWCMessage::SendPlayerToServerShutDownServer(int bSave)
 
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteBOOL(bSave);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -957,7 +957,7 @@ int CSWCMessage::SendPlayerToServerInput_GiveItem(OBJECT_ID oidItem,
     WriteOBJECTIDClient(oidTarget);
     WriteOBJECTIDClient(oidOwner);
     WriteINT(nStack, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return 0;
     }
@@ -992,7 +992,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_Kill(OBJECT_ID oidTarget, OBJECT_ID oi
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidTarget);
     WriteOBJECTIDClient(oidKiller);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1013,7 +1013,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_ToggleCombatDebugging(int bEnable)
 
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteBOOL(bEnable);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1028,7 +1028,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_ToggleMovementSpeedDebugging(int bEnab
 
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteBOOL(bEnable);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1042,7 +1042,7 @@ BOOL CSWCMessage::SendPlayerToServerGuiInventory_Status(int nStatus)
 
     CreateWriteMessage(1, RECIPIENT_UNSPECIFIED, 1);
     WriteBYTE(nStatus == 1, 8);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1058,7 +1058,7 @@ BOOL CSWCMessage::SendPlayerToServerGuiCharacterSheet_Status(char nPanel, OBJECT
     CreateWriteMessage(5, RECIPIENT_UNSPECIFIED, 1);
     WriteCHAR(nPanel, 8);
     WriteOBJECTIDClient(oidCreature);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1073,7 +1073,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_AlwaysRun(int bAlwaysRun)
 
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteBOOL(bAlwaysRun);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1089,7 +1089,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_Attack(OBJECT_ID oidTarget,
     CreateWriteMessage(6, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidTarget);
     WriteWORD(nAction, 16);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1107,7 +1107,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseFeat(unsigned short nFeat, unsigned
     WriteWORD(nFeat, 16);
     WriteWORD(nAction, 16);
     WriteOBJECTIDClient(oidTarget);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1129,7 +1129,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseSkill(unsigned char nSkill,
     WriteFLOAT(vTarget.m_fX, 1.0f, 32);
     WriteFLOAT(vTarget.m_fY, 1.0f, 32);
     WriteFLOAT(vTarget.m_fZ, 1.0f, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1150,35 +1150,35 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseItem(OBJECT_ID oidItem,
     WriteBYTE(nPropertyIndex, 8);
     if (nSubIndex != 0xFF)
     {
-        WriteBOOL(1);
+        WriteBOOL(TRUE);
         WriteBYTE(nSubIndex, 8);
     }
     else
     {
-        WriteBOOL(0);
+        WriteBOOL(FALSE);
     }
     if (oidTarget != OBJECT_INVALID)
     {
-        WriteBOOL(1);
+        WriteBOOL(TRUE);
         WriteOBJECTIDClient(oidTarget);
     }
     else
     {
-        WriteBOOL(0);
+        WriteBOOL(FALSE);
     }
     Vector vZero;
     if (!equal(vTarget, vZero))
     {
-        WriteBOOL(1);
+        WriteBOOL(TRUE);
         WriteFLOAT(vTarget.m_fX, 1.0f, 32);
         WriteFLOAT(vTarget.m_fY, 1.0f, 32);
         WriteFLOAT(vTarget.m_fZ, 1.0f, 32);
     }
     else
     {
-        WriteBOOL(0);
+        WriteBOOL(FALSE);
     }
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1194,7 +1194,7 @@ int CSWCMessage::SendPlayerToServerInput_SwitchWeapons(OBJECT_ID oidCreature,
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidCreature);
     WriteOBJECTIDClient(nWeaponSet);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return 0;
     }
@@ -1210,7 +1210,7 @@ int CSWCMessage::SendPlayerToServerInput_Stance(char nStance, OBJECT_ID oidObjec
     CreateWriteMessage(5, RECIPIENT_UNSPECIFIED, 1);
     WriteCHAR(nStance, 8);
     WriteOBJECTIDClient(oidObject);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return 0;
     }
@@ -1229,7 +1229,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_ToggleMode(unsigned char nMode, OBJECT
     {
         WriteOBJECTIDClient(oidTarget);
     }
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1244,7 +1244,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_Examine(OBJECT_ID oidObject)
 
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidObject);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1258,7 +1258,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseObject(OBJECT_ID oidObject)
 
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidObject);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1274,7 +1274,7 @@ BOOL CSWCMessage::SendPlayerToServerParty_Action(OBJECT_ID oidTarget,
 
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidTarget);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1309,7 +1309,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_ChangeDoorState(OBJECT_ID oidDoor,
     CreateWriteMessage(6, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidDoor);
     WriteWORD(nState, 16);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1325,7 +1325,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UnlockObject(OBJECT_ID oidObject,
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidObject);
     WriteOBJECTIDClient(oidKey);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1340,7 +1340,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_LockObject(OBJECT_ID oidObject)
 
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidObject);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1354,7 +1354,7 @@ int CSWCMessage::SendPlayerToServerInput_DoorSaber(OBJECT_ID oidDoor)
 
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidDoor);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return 0;
     }
@@ -1375,7 +1375,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_PlayAnimation(OBJECT_ID oidObject,
     WriteFLOAT(vPosition.m_fX, 1.0f, 32);
     WriteFLOAT(vPosition.m_fY, 1.0f, 32);
     WriteFLOAT(vPosition.m_fZ, 1.0f, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1397,7 +1397,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_DriveControl(const Vector& vPosition,
     WriteWORD(nDirection, 12);
     WriteBYTE(nDriveMode, 8);
     WriteBYTE(nFlags, 8);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1407,7 +1407,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_DriveControl(const Vector& vPosition,
 BOOL CSWCMessage::SendPlayerToServerInput_AbortDriveControl()
 {
     unsigned char* pMessage = new unsigned char[3];
-    if (pMessage == 0)
+    if (pMessage == NULL)
     {
         return FALSE;
     }
@@ -1447,7 +1447,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_WalkToWayPoint(OBJECT_ID oidArea, floa
     WriteBOOL(bUsePath);
     WriteBYTE(nClientMoving, 8);
     WriteOBJECTIDClient(oidTarget);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1463,7 +1463,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_TurnOnSpot(const Vector& vPosition)
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteFLOAT(vPosition.m_fX, 1.0f, 32);
     WriteFLOAT(vPosition.m_fY, 1.0f, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1481,7 +1481,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_Dialog(OBJECT_ID oidObject)
         nSize = 4;
         CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
         WriteOBJECTIDClient(oidObject);
-        if (GetWriteMessage(&pBuffer, &nSize) == 0)
+        if (!GetWriteMessage(&pBuffer, &nSize))
         {
             return FALSE;
         }
@@ -1514,7 +1514,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Drop(OBJECT_ID oidItem, float fPos
     WriteFLOAT(fPositionX, 1.0f, 32);
     WriteFLOAT(fPositionY, 1.0f, 32);
     WriteFLOAT(fPositionZ, 1.0f, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1530,7 +1530,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Equip(OBJECT_ID oidItem,
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidItem);
     WriteDWORD(nSlot, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1548,14 +1548,14 @@ BOOL CSWCMessage::SendPlayerToServerInventory_EquipToggle(OBJECT_ID oidObject,
     WriteOBJECTIDClient(oidObject);
     if (oidTarget == CGameObjectArray::INVALIDOBJID)
     {
-        WriteBOOL(0);
+        WriteBOOL(FALSE);
     }
     else
     {
-        WriteBOOL(1);
+        WriteBOOL(TRUE);
         WriteOBJECTIDClient(oidTarget);
     }
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1572,7 +1572,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Pickup(OBJECT_ID oidObject,
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidObject);
     WriteOBJECTIDClient(oidTarget);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1597,7 +1597,7 @@ BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
     {
         return nResult;
     }
-    if (bNewCharacter == FALSE)
+    if (!bNewCharacter)
     {
         return SendPlayerToServerMessage(MESSAGE_LOGIN, CSWSMessage::LOGIN_LOCAL_CHARACTER, pBuffer, nSize);
     }
@@ -1613,7 +1613,7 @@ BOOL CSWCMessage::SendPlayerToServerLogin_LoginServerCharacter(const CResRef& cR
 
     CreateWriteMessage(16, RECIPIENT_UNSPECIFIED, 1);
     WriteCResRef(cResRef, 16);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1641,7 +1641,7 @@ BOOL CSWCMessage::SendPlayerToServerLogin_CharacterResponse(int bSuccess)
 
     CreateWriteMessage(1, RECIPIENT_UNSPECIFIED, 1);
     WriteBOOL(bSuccess);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1664,7 +1664,7 @@ BOOL CSWCMessage::SendPlayerToServer_RequestCharacterListUpdate(unsigned char nR
     CreateWriteMessage(17, RECIPIENT_UNSPECIFIED, 1);
     WriteBYTE(nResponse, 8);
     WriteCResRef(cResRef, 16);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1681,7 +1681,7 @@ BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
     CExoFile* pFile;
 
     cResRef.CopyToString(sFileName);
-    if (sFileName.CompareNoCase("test") != 0 || g_bDemoMode)
+    if (sFileName.CompareNoCase("test") || g_bDemoMode)
     {
         sFileName = CExoString("LOCALVAULT:") + sFileName;
     }
@@ -1691,7 +1691,7 @@ BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
     }
 
     pFile = new CExoFile(sFileName, RESTYPE_BIC, "rb");
-    if (pFile->FileOpened() == 0)
+    if (!pFile->FileOpened())
     {
         delete pFile;
         return FALSE;
@@ -1790,7 +1790,7 @@ BOOL CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
     {
         unsigned short nFeat = pNewStats->GetFeat(j);
         BOOL bAcquired = pOldStats->FeatAcquired(nFeat, NULL);
-        if (bAcquired == FALSE)
+        if (!bAcquired)
         {
             WriteWORD(nFeat, 16);
         }
@@ -1812,7 +1812,7 @@ BOOL CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
                     bFound = TRUE;
                 }
             }
-            if (bFound == FALSE)
+            if (!bFound)
             {
                 lstGained.Add(nKnown);
             }
@@ -1833,7 +1833,7 @@ BOOL CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
                     bFound = TRUE;
                 }
             }
-            if (bFound == FALSE)
+            if (!bFound)
             {
                 lstLost.Add(nKnown);
             }
@@ -1851,7 +1851,7 @@ BOOL CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
         }
     }
 
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1868,7 +1868,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Unequip(OBJECT_ID oidItem, OBJECT_
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidItem);
     WriteOBJECTIDClient(oidRepository);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1884,7 +1884,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Use(OBJECT_ID oidObject)
 
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDClient(oidObject);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1949,7 +1949,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_PlayVisualEffect(OBJECT_ID oidTarget,
     WriteFLOAT(fDuration, 1.0f, 32);
     WriteOBJECTIDClient(oidSource);
     WriteCHAR(nType, 8);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1963,8 +1963,8 @@ BOOL CSWCMessage::SendPlayerToServerCheat_PonyRide()
     unsigned long nSize;
 
     CreateWriteMessage(1, RECIPIENT_UNSPECIFIED, 1);
-    WriteBOOL(1);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    WriteBOOL(TRUE);
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1978,8 +1978,8 @@ BOOL CSWCMessage::SendPlayerToServerCheat_RainOfCows()
     unsigned long nSize;
 
     CreateWriteMessage(1, RECIPIENT_UNSPECIFIED, 1);
-    WriteBOOL(1);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    WriteBOOL(TRUE);
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -1994,7 +1994,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_DebugMode(int bDebugMode)
 
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
     WriteBOOL(bDebugMode);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -2057,7 +2057,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_SummonNasty(OBJECT_ID oidArea, unsigne
     WriteOBJECTIDClient(oidArea);
     WriteBYTE(nCount, 8);
     WriteCResRef(cResRef, 16);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -2096,7 +2096,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_CastSpell(unsigned long nSpellId, cons
         WriteFLOAT(vTarget.m_fY, 1.0f, 32);
         WriteFLOAT(vTarget.m_fZ, 1.0f, 32);
     }
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -2111,7 +2111,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_RunScript(const CExoString& sScript)
 
     CreateWriteMessage(sScript.GetLength() + 4, RECIPIENT_UNSPECIFIED, 1);
     WriteCExoString(sScript, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -2130,7 +2130,7 @@ BOOL CSWCMessage::SendPlayerToServerDialog_Reply(OBJECT_ID oidObject, unsigned l
     WriteDWORD(nReplyIndex, 32);
     WriteBYTE(bEscape, 8);
     WriteDWORD(nEntryId, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -2197,7 +2197,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(OBJECT_ID oidCreature,
     WriteCHAR('R', 8);
     WriteOBJECTIDClient(oidCreature);
     WriteWORD(nRace, 16);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -2221,7 +2221,7 @@ BOOL CSWCMessage::SendPlayerToServerItem_Add(OBJECT_ID oidArea, const Vector& vP
     WriteBYTE(nB, 8);
     WriteBYTE(nC, 8);
     WriteCResRef(cResRef, 16);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -2241,7 +2241,7 @@ int CSWCMessage::SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vP
     WriteFLOAT(vPosition.m_fY, 1.0f, 32);
     WriteFLOAT(vPosition.m_fZ, 1.0f, 32);
     WriteCExoString(sTemplate, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return 0;
     }
@@ -2292,7 +2292,7 @@ char* dm_setrace(char* szArgs)
     }
     CSWCCreature* pCreature = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
     CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
-    if (pMessage->SendPlayerToServerUpdate_AppearanceRace(pCreature->GetId(), nRace) == 0)
+    if (!pMessage->SendPlayerToServerUpdate_AppearanceRace(pCreature->GetId(), nRace))
     {
         return "Failure";
     }
@@ -2365,7 +2365,7 @@ char* giveforcepowers(char* szArgs)
         }
         bFound = TRUE;
         unsigned long nSpell = sValue.AsINT();
-        if (!pCreature->m_pStats->HasSpell(0, nSpell, 1))
+        if (!pCreature->m_pStats->HasSpell(0, nSpell, TRUE))
         {
             pCreature->AddPrerequisiteSpells(nSpell);
         }
@@ -2584,7 +2584,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearancePhenoType(OBJECT_ID oidObje
     WriteCHAR('T', 8);
     WriteOBJECTIDClient(oidObject);
     WriteBYTE(nPhenoType, 8);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -2604,7 +2604,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearancePLTColor(OBJECT_ID oidObjec
     WriteOBJECTIDClient(oidObject);
     WriteBYTE(nLayer, 8);
     WriteBYTE(nColor, 8);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -2619,7 +2619,7 @@ BOOL CSWCMessage::SendPlayerToServerQuickChat(unsigned short nQuickChat)
 
     CreateWriteMessage(6, RECIPIENT_UNSPECIFIED, 1);
     WriteWORD(nQuickChat, 16);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }
@@ -2640,7 +2640,7 @@ BOOL CSWCMessage::SendPlayerToServerCreature_Add(OBJECT_ID oidObject, const Vect
     WriteFLOAT(vPosition.m_fY, 1.0f, 32);
     WriteFLOAT(vPosition.m_fZ, 1.0f, 32);
     WriteCExoString(sString, 32);
-    if (GetWriteMessage(&pBuffer, &nSize) == 0)
+    if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
     }

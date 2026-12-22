@@ -88,8 +88,8 @@ public:  // Xbox 0x0014A1B0
         m_nStackPointer = 0;
         m_nBasePointer = 0;
         m_nTotalSize = 0;
-        m_pTypes = 0;
-        m_pValues = 0;
+        m_pTypes = NULL;
+        m_pValues = NULL;
     }
 
     ~CVirtualMachineStack();

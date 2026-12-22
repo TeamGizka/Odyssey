@@ -160,7 +160,7 @@ void CSWSAmbientSound::SetMusicDayTrack(int nTrack,
     for (i = 0; i < nPlayerCount; i++)
     {
         pMessage->SendServerToPlayerAmbientMusicChangeTrack(
-            lstPlayers[i], 1, nTrack, bStreamingMusicForMovie);
+            lstPlayers[i], TRUE, nTrack, bStreamingMusicForMovie);
     }
 }
 // PC 0x00574720 GOG 0x00574850 Xbox 0x00282A60
@@ -179,7 +179,7 @@ void CSWSAmbientSound::SetMusicNightTrack(int nTrack,
         for (i = 0; i < nPlayerCount; i++)
         {
             pMessage->SendServerToPlayerAmbientMusicChangeTrack(
-                lstPlayers[i], 0, nTrack, bStreamingMusicForMovie);
+                lstPlayers[i], FALSE, nTrack, bStreamingMusicForMovie);
         }
     }
 }
@@ -248,7 +248,7 @@ void CSWSAmbientSound::SetAmbientDayTrack(int nTrack)
         for (i = 0; i < nPlayerCount; i++)
         {
             pMessage->SendServerToPlayerAmbientSoundLoopChange(
-                lstPlayers[i], 1, nTrack);
+                lstPlayers[i], TRUE, nTrack);
         }
     }
 }
@@ -267,7 +267,7 @@ void CSWSAmbientSound::SetAmbientNightTrack(int nTrack)
         for (i = 0; i < nPlayerCount; i++)
         {
             pMessage->SendServerToPlayerAmbientSoundLoopChange(
-                lstPlayers[i], 0, nTrack);
+                lstPlayers[i], FALSE, nTrack);
         }
     }
 }
@@ -285,7 +285,7 @@ void CSWSAmbientSound::SetAmbientDayVolume(int nVolume)
         for (i = 0; i < nPlayerCount; i++)
         {
             pMessage->SendServerToPlayerAmbientSoundVolumeChange(
-                lstPlayers[i], 1, nVolume);
+                lstPlayers[i], TRUE, nVolume);
         }
     }
 }
@@ -303,7 +303,7 @@ void CSWSAmbientSound::SetAmbientNightVolume(int nVolume)
         for (i = 0; i < nPlayerCount; i++)
         {
             pMessage->SendServerToPlayerAmbientSoundVolumeChange(
-                lstPlayers[i], 0, nVolume);
+                lstPlayers[i], FALSE, nVolume);
         }
     }
 }

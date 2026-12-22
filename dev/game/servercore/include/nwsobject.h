@@ -1840,9 +1840,9 @@ public:
     OBJECT_ID GetAttemptedSpellTarget() { return m_oidAttemptedSpellTarget; }  // Xbox 0x00150C50
     int GetDeadTemp()  // Xbox 0x0001B460
     {
-        if (m_bInParty != FALSE)
+        if (m_bInParty)
         {
-            return GetCurrentHitPoints(0) <= 0;
+            return GetCurrentHitPoints(FALSE) <= 0;
         }
         return 0;
     }

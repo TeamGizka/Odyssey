@@ -90,11 +90,11 @@ void CSWGuiInGameOptKeyMappings::Update(float fElapsed)
     if (m_bCaptureKeyboardMode == TRUE)
     {
         int nKey = g_pExoInput->GetLastCapturedKeyboardKey();
-        if (nKey != 0 && m_pCaptureButton != 0)
+        if (nKey != 0 && m_pCaptureButton != NULL)
         {
             if (nKey == CExoInput::KEYBOARD_ESC)
             {
-                SetCaptureEvent(0);
+                SetCaptureEvent(NULL);
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             }
             else
@@ -102,15 +102,15 @@ void CSWGuiInGameOptKeyMappings::Update(float fElapsed)
                 switch (m_pCaptureButton->UpdateEvent(nKey))
                 {
                 case CSWGuiKeyMapButton::KEY_GOOD:
-                    SetCaptureKeyboardMode(0);
+                    SetCaptureKeyboardMode(FALSE);
                     m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-                    SetCaptureEvent(0);
+                    SetCaptureEvent(NULL);
                     break;
                 case CSWGuiKeyMapButton::KEY_ALREADYUSED:
-                    SetCaptureKeyboardMode(1);
+                    SetCaptureKeyboardMode(TRUE);
                     break;
                 case CSWGuiKeyMapButton::KEY_INVALID:
-                    SetCaptureKeyboardMode(1);
+                    SetCaptureKeyboardMode(TRUE);
                     break;
                 }
             }
@@ -123,7 +123,7 @@ void CSWGuiInGameOptKeyMappings::HandleInputEvent(int nEvent, int nState)
     if (nState != 0 && (nEvent == 40 || nEvent == 46))
     {
         m_bCaptureKeyboardMode = FALSE;
-        g_pExoInput->SetCaptureKeyboardKeys(0);
+        g_pExoInput->SetCaptureKeyboardKeys(FALSE);
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         m_pManager->PopModalPanel();
         m_bDeferredRemoval = 0;
@@ -139,7 +139,7 @@ void CSWGuiInGameOptKeyMappings::FixFilterColors(CSWGuiControl* pControl)
     {
     case FILTER_MOVE:
         m_btnFilterMove.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
-        if (pControl == 0)
+        if (pControl == NULL)
         {
             m_btnFilterGame.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
             m_btnFilterMini.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
@@ -148,7 +148,7 @@ void CSWGuiInGameOptKeyMappings::FixFilterColors(CSWGuiControl* pControl)
 
     case FILTER_GAME:
         m_btnFilterGame.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
-        if (pControl == 0)
+        if (pControl == NULL)
         {
             m_btnFilterMove.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
             m_btnFilterMini.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
@@ -157,7 +157,7 @@ void CSWGuiInGameOptKeyMappings::FixFilterColors(CSWGuiControl* pControl)
 
     case FILTER_MINI:
         m_btnFilterMini.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
-        if (pControl == 0)
+        if (pControl == NULL)
         {
             m_btnFilterMove.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
             m_btnFilterGame.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
@@ -168,12 +168,12 @@ void CSWGuiInGameOptKeyMappings::FixFilterColors(CSWGuiControl* pControl)
 // PC 0x0075F010 GOG 0x0075F1C0
 void CSWGuiKeyMapButton::onControlEntered(CSWGuiControl* pControl)
 {
-    m_pParent->SetCaptureEvent(0);
+    m_pParent->SetCaptureEvent(NULL);
 }
 // PC 0x0075F030 GOG 0x0075F1E0
 void CSWGuiKeyMapButton::onEventClicked(CSWGuiControl* pControl)
 {
-    if (m_bUnchangable == FALSE && pControl->m_bSelected != 0)
+    if (!m_bUnchangable && pControl->m_bSelected != 0)
     {
         m_pParent->SetCaptureEvent(this);
     }
@@ -191,11 +191,11 @@ void CSWGuiKeyMapButton::SetEvents()
 // PC 0x0075FB00 GOG 0x0075F890
 CSWGuiInGameOptKeyMappings::CSWGuiInGameOptKeyMappings(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager),
-      m_bCaptureKeyboardMode(0)
+      m_bCaptureKeyboardMode(FALSE)
 {
-    g_pExoInput->SetCaptureKeyboardKeys(0);
+    g_pExoInput->SetCaptureKeyboardKeys(FALSE);
     m_nFilter = FILTER_MOVE;
-    m_pCaptureButton = 0;
+    m_pCaptureButton = NULL;
 
     StartLoadFromLayout("OPTKeyMapping_p");
     InitControl(m_lblTitle, "LBL_Title", 1);
@@ -286,7 +286,7 @@ CSWGuiKeyMapButton* CSWGuiInGameOptKeyMappings::CreateOption(
     if ((!nReMappable && !nForceDisplay) || nDisabled == 1)
     {
         delete pOption;
-        return 0;
+        return NULL;
     }
 
     pOption->SetDescription(sAction);
@@ -368,21 +368,21 @@ int CSWGuiInGameOptKeyMappings::UpdateEvent(int nAction, int nType,
 void CSWGuiInGameOptKeyMappings::OnFilterMove(CSWGuiControl* pControl)
 {
     m_nFilter = FILTER_MOVE;
-    FixFilterColors(0);
+    FixFilterColors(NULL);
     FillListBox(m_nFilter);
 }
 // PC 0x0075F750 GOG 0x0075EFE0
 void CSWGuiInGameOptKeyMappings::OnFilterGame(CSWGuiControl* pControl)
 {
     m_nFilter = FILTER_GAME;
-    FixFilterColors(0);
+    FixFilterColors(NULL);
     FillListBox(m_nFilter);
 }
 // PC 0x0075F7A0 GOG 0x0075F030
 void CSWGuiInGameOptKeyMappings::OnFilterMini(CSWGuiControl* pControl)
 {
     m_nFilter = FILTER_MINI;
-    FixFilterColors(0);
+    FixFilterColors(NULL);
     FillListBox(m_nFilter);
 }
 // PC 0x0075E020 GOG 0x0075E1E0
@@ -538,7 +538,7 @@ void CSWGuiKeyMapButton::SetDescription(const CExoString& sDescription)
     sText = g_pTlkTable->GetSimpleString(STRREF_NONE_SET);
     CExoInputEventDesc* pEvent = g_pExoInput->GetEvent(
         m_nAction, CExoInput::EVENTCLASS_ANY);
-    if (pEvent != 0)
+    if (pEvent != NULL)
     {
         if (pEvent->Is2Button() && m_nType > CONTROL_PRIMARY)
         {
@@ -604,7 +604,7 @@ void CSWGuiKeyMapButton::ResetToDefault()
 void CSWGuiKeyMapButton::PostChangeToEvent()
 {
     CExoInputEventDesc* pEvent = g_pExoInput->GetEvent(m_nAction, CExoInput::EVENTCLASS_ANY);
-    if (pEvent != 0)
+    if (pEvent != NULL)
     {
         if (pEvent->Is2Button() && m_nType > CONTROL_PRIMARY)
         {
@@ -650,7 +650,7 @@ void CSWGuiKeyMapButton::Draw(float fElapsed)
 CSWGuiControl* CSWGuiKeyMapButton::HitCheckMouse(int nX, int nY)
 {
     CSWGuiControl* nResult = CSWGuiButton::HitCheckMouse(nX, nY);
-    if (nResult == 0)
+    if (nResult == NULL)
     {
         return m_btnKey.HitCheckMouse(nX, nY);
     }
@@ -683,7 +683,7 @@ BOOL CSWGuiInGameOptKeyMappings::IsKeyUsedAlready(unsigned long nKey,
                                 ? pOption->m_nNewKey
                                 : pOption->m_nOriginalKey) == nKey)
         {
-            pOption->m_bChanged = 1;
+            pOption->m_bChanged = TRUE;
             pOption->m_nNewKey = 0;
             int nControlType = pOption->m_nType;
             pOption->SetDescription(pOption->GetActionId(pOption->m_nAction, nControlType));
@@ -703,7 +703,7 @@ int CSWGuiInGameOptKeyMappings::OnDefaultClick(CSWGuiControl* pControl)
     for (i = 0; i < nResult; i++)
     {
         pOption = m_aOptions.element[i];
-        if (pOption->m_bUnchangable == FALSE)
+        if (!pOption->m_bUnchangable)
         {
             pOption->ResetToDefault();
         }
@@ -717,13 +717,13 @@ void CSWGuiInGameOptKeyMappings::OnAcceptClick(CSWGuiControl* pControl)
     for (int i = 0; i < m_aOptions.num; i++)
     {
         CSWGuiKeyMapButton* pOption = m_aOptions.element[i];
-        if (pOption->m_bUnchangable == FALSE && pOption->m_bChanged != 0)
+        if (!pOption->m_bUnchangable && pOption->m_bChanged)
         {
             pOption->PostChangeToEvent();
         }
     }
     m_bCaptureKeyboardMode = FALSE;
-    g_pExoInput->SetCaptureKeyboardKeys(0);
+    g_pExoInput->SetCaptureKeyboardKeys(FALSE);
     m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
     m_pManager->PopModalPanel();
     m_bDeferredRemoval = 0;
@@ -734,20 +734,20 @@ void CSWGuiInGameOptKeyMappings::SetCaptureEvent(CSWGuiKeyMapButton* pButton)
 {
     if (pButton != m_pCaptureButton)
     {
-        if (m_pCaptureButton != 0)
+        if (m_pCaptureButton != NULL)
         {
-            m_pCaptureButton->SetEditing(0);
+            m_pCaptureButton->SetEditing(FALSE);
         }
         m_lstEvents.SetSelectOnLeftClick(0);
-        SetCaptureKeyboardMode(0);
+        SetCaptureKeyboardMode(FALSE);
     }
 
-    if (pButton != 0)
+    if (pButton != NULL)
     {
         m_pCaptureButton = pButton;
-        pButton->SetEditing(1);
+        pButton->SetEditing(TRUE);
         m_lstEvents.SetSelectOnLeftClick(1);
-        SetCaptureKeyboardMode(1);
+        SetCaptureKeyboardMode(TRUE);
     }
 }
 // PC 0x0075EF60 GOG 0x0075E130
@@ -755,7 +755,7 @@ CSWGuiKeyMapButton::CSWGuiKeyMapButton(CSWGuiInGameOptKeyMappings* pParent)
 {
     m_pParent = pParent;
     m_nAction = 0;
-    m_bChanged = 0;
+    m_bChanged = FALSE;
     m_nNewKey = 0;
     m_nOriginalKey = -1;
     m_bUnchangable = FALSE;

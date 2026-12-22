@@ -56,7 +56,7 @@ void CSWGuiLevelUpCharGen::AbilitiesChanged()
     CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
     CSWCCreature* pCreature = pApp->GetCreatureByGameObjectID(m_nCreatureId);
 
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         pCreature->m_pStats->SetFortSavingThrow();
         pCreature->m_pStats->SetWillSavingThrow();
@@ -173,14 +173,14 @@ void CSWGuiLevelUpCharGen::NewAbilityScores(int nStr, int nCha, int nInt,
     CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
     CSWCCreature* pCreature = pApp->GetCreatureByGameObjectID(m_nCreatureId);
 
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         pCreature->m_pStats->SetSTRBase(nStr);
         pCreature->m_pStats->SetCHABase(nCha);
         pCreature->m_pStats->SetINTBase(nInt);
         pCreature->m_pStats->SetWISBase(nWis);
         pCreature->m_pStats->SetCONBase(nCon);
-        pCreature->m_pStats->SetDEXBase(nDex, 1);
+        pCreature->m_pStats->SetDEXBase(nDex, TRUE);
         pCreature->m_pStats->m_nCreationStage = nPoints;
     }
 }
@@ -190,7 +190,7 @@ void CSWGuiLevelUpCharGen::ClearAbilities()
     CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
     CSWCCreature* pCreature = pApp->GetCreatureByGameObjectID(m_nCreatureId);
 
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         pCreature->m_pStats->SetSTRBase(m_pCreature->m_pStats->m_aAbilities[0]);
         pCreature->m_pStats->SetCHABase(m_pCreature->m_pStats->m_aAbilities[5]);
@@ -198,7 +198,7 @@ void CSWGuiLevelUpCharGen::ClearAbilities()
         pCreature->m_pStats->SetWISBase(m_pCreature->m_pStats->m_aAbilities[4]);
         pCreature->m_pStats->SetCONBase(m_pCreature->m_pStats->m_aAbilities[2]);
         pCreature->m_pStats->SetDEXBase(m_pCreature->m_pStats->m_aAbilities[1],
-                                        1);
+                                        TRUE);
         pCreature->m_pStats->SetFortSavingThrow();
         pCreature->m_pStats->SetWillSavingThrow();
         pCreature->m_pStats->SetReflexSavingThrow();
@@ -223,7 +223,7 @@ void CSWGuiLevelUpCharGen::ClearSkills()
     CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
     CSWCCreature* pCreature = pApp->GetCreatureByGameObjectID(m_nCreatureId);
 
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         pCreature->m_pStats->m_nSkillPoints =
             m_pCreature->m_pStats->m_nSkillPoints;
@@ -240,7 +240,7 @@ void CSWGuiLevelUpCharGen::ClearPowers()
     CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
     CSWCCreature* pCreature = pApp->GetCreatureByGameObjectID(m_nCreatureId);
 
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         pCreature->GetStats()->ClearKnownSpells();
         for (int nClass = 0; nClass < 2; nClass++)
@@ -278,17 +278,17 @@ void CSWGuiLevelUpCharGen::BeginPlayGame()
     if (m_nInputClass == 0 &&
         g_pAppManager->m_pClientExoApp->GetPausedByCombat() != 0)
     {
-        g_pAppManager->m_pClientExoApp->SetPausedByCombat(0, 0, 0);
+        g_pAppManager->m_pClientExoApp->SetPausedByCombat(FALSE, 0, FALSE);
     }
-    if (g_bCreateAllGUIs == FALSE && m_nInputClass != 2)
+    if (!g_bCreateAllGUIs && m_nInputClass != 2)
     {
         pPanel = m_pInGameCharacter;
         pPanel->m_bDeferredRemoval = 0;
         pPanel->m_nExitState = EXITSTATE_DELETE;
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_apScreenPanels[2] = 0;
+        g_pAppManager->m_pClientExoApp->GetInGameGui()->m_apScreenPanels[2] = NULL;
         g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
     }
-    g_pAppManager->m_pClientExoApp->SetInputClass(m_nInputClass, 1);
+    g_pAppManager->m_pClientExoApp->SetInputClass(m_nInputClass, TRUE);
 }
 // PC 0x00757AF0 GOG 0x00756CF0 Xbox 0x00135050
 CSWGuiLevelUpCharGen::~CSWGuiLevelUpCharGen()
@@ -321,7 +321,7 @@ int CSWGuiLevelUpCharGen::CopyCreatureStats(CSWCCreature* pFrom,
 
     CExoString sName = pOldStats->GetFirstName() + " " + pOldStats->GetLastName();
     pNewStats->SetName(sName, "");
-    pNewStats->m_cPortrait.CResRef::operator=(pOldStats->GetPortrait(0));
+    pNewStats->m_cPortrait.CResRef::operator=(pOldStats->GetPortrait(FALSE));
     unsigned long nExperience = pOldStats->m_nExperience;
     pNewStats->m_nExperience = nExperience;
     unsigned char nPackage = pOldStats->m_nStartingPackage;
@@ -333,7 +333,7 @@ int CSWGuiLevelUpCharGen::CopyCreatureStats(CSWCCreature* pFrom,
     unsigned char nStrength = pOldStats->m_aAbilities[0];
     pNewStats->SetSTRBase(nStrength);
     unsigned char nDexterity = pOldStats->m_aAbilities[1];
-    pNewStats->SetDEXBase(nDexterity, 1);
+    pNewStats->SetDEXBase(nDexterity, TRUE);
     unsigned char nConstitution = pOldStats->m_aAbilities[2];
     pNewStats->SetCONBase(nConstitution);
     unsigned char nIntelligence = pOldStats->m_aAbilities[3];
@@ -398,7 +398,7 @@ void CSWGuiLevelUpCharGen::ClearFeats()
     CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
     CSWCCreature* pCreature = pApp->GetCreatureByGameObjectID(m_nCreatureId);
 
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         pCreature->m_pStats->ClearFeats();
         for (unsigned short i = 0;
@@ -428,15 +428,15 @@ void CSWGuiLevelUpCharGen::CancelLevelUp()
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
         pCharacter->AttachModel();
-        if (g_bCreateAllGUIs == FALSE && m_nInputClass != 2)
+        if (!g_bCreateAllGUIs && m_nInputClass != 2)
         {
             pPanel = m_pInGameCharacter;
             pPanel->m_bDeferredRemoval = 0;
             pPanel->m_nExitState = EXITSTATE_DELETE;
             g_pAppManager->m_pClientExoApp->GetInGameGui()
-                ->m_apScreenPanels[2] = 0;
+                ->m_apScreenPanels[2] = NULL;
         }
-        g_pAppManager->m_pClientExoApp->SetInputClass(m_nInputClass, 1);
+        g_pAppManager->m_pClientExoApp->SetInputClass(m_nInputClass, TRUE);
     }
 }
 
@@ -445,7 +445,7 @@ void CSWGuiLevelUpCharGen::LevelUpCreature()
 {
     CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
     CSWCCreature* pCreature = pApp->GetCreatureByGameObjectID(m_nCreatureId);
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         CSWCLevelUpStats* pStats = pCreature->m_pStats;
         unsigned char nClass = pStats->GetNumClasses() - 1;
@@ -543,15 +543,15 @@ CSWGuiLevelUpCharGen::CSWGuiLevelUpCharGen(CSWGuiManager* pManager,
     CSWGuiScene& cScene = m_viewModel.m_cScene;
     CAurScene* pScene = cScene.m_pScene;
     CAurCamera* pCamera = cScene.m_pCamera;
-    if (g_bDo3DGUIs != FALSE)
+    if (g_bDo3DGUIs)
     {
         pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
         cScene.AddModel("charrec_light", -1);
-        pCreature->Setup3DScene(m_viewModel, pOriginal, 0, 1);
+        pCreature->Setup3DScene(m_viewModel, pOriginal, NULL, TRUE);
         pCreature->AttachToScene(pScene);
         pCreature->SetPosition(Vector());
         CAurBehaviorAttachTranslate* pNode = (CAurBehaviorAttachTranslate*)pCamera->GetBehavior(CAurBehavior::TYPE_ATTACH_TRANSLATE);
-        if (pNode != 0)
+        if (pNode != NULL)
         {
             pNode->m_nWorldSpace = 1;
             pNode->m_vTranslation = Vector(0.0f, 0.0f, pCreature->GetHeadHeightOffset());

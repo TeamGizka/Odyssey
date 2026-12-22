@@ -51,7 +51,7 @@ void CSWCDoor::GetUseItems(CSWCCreature* pCreature,
     {
         if (pServerCreature != NULL)
             pServerCreature->GetSpikeDetails(lstActions, 1);
-        for (int i = nFirstAction; i < lstActions.num; ++i)
+        for (int i = nFirstAction; i < lstActions.num; i++)
         {
             lstActions[i].m_pfnAction =
                 (PFNMENUACTION)&CSWCObject::MenuActionUseSecuritySpike;
@@ -98,10 +98,10 @@ void CSWCDoor::SetMineIcon(unsigned char nIcon)
 // PC 0x006DB630 GOG 0x006DB250 Xbox 0x0009D340
 void CSWCDoor::SetIsAreaTransition(BOOL bAreaTransition)
 {
-    if (bAreaTransition == FALSE)
+    if (!bAreaTransition)
     {
         CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
-        if (pModel != 0)
+        if (pModel != NULL)
         {
             pModel->Amputate("trans");
         }
@@ -112,7 +112,7 @@ void CSWCDoor::SetIsAreaTransition(BOOL bAreaTransition)
 int CSWCDoor::SetAnimationWithoutTrigger(unsigned short nAnimation)
 {
     m_nCurrentAnimation = nAnimation;
-    if (AnimationLooping(nAnimation) != 0)
+    if (AnimationLooping(nAnimation))
     {
         SetLoopingAnimation(nAnimation);
     }
@@ -123,7 +123,7 @@ void CSWCDoor::SetState(unsigned char nState)
 {
     CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
     m_nState = nState;
-    if (pModel != 0)
+    if (pModel != NULL)
     {
         if (nState != 0)
         {
@@ -141,7 +141,7 @@ void CSWCDoor::SetState(unsigned char nState)
 // PC 0x006DB700 GOG 0x006DB320 Xbox 0x0009D410
 void CSWCDoor::DoorSaber(OBJECT_ID oidDoor, CSWCCreature* pCreature)
 {
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         pCreature->ClearAllActions();
     }
@@ -151,7 +151,7 @@ void CSWCDoor::DoorSaber(OBJECT_ID oidDoor, CSWCCreature* pCreature)
 // PC 0x006DB730 GOG 0x006DB350 Xbox 0x0009D440
 void CSWCDoor::ToggleDoorState(OBJECT_ID oidDoor, CSWCCreature* pCreature)
 {
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         pCreature->ClearAllActions();
     }
@@ -175,11 +175,11 @@ void CSWCDoor::ToggleLockState()
 // PC 0x006DB7A0 GOG 0x0069CD00 Xbox 0x0009D4B0
 void CSWCDoor::UnloadModel()
 {
-    if (m_pAnimBase != 0)
+    if (m_pAnimBase != NULL)
     {
         m_pAnimBase->UnloadModel();
         delete m_pAnimBase;
-        m_pAnimBase = 0;
+        m_pAnimBase = NULL;
     }
 }
 // PC 0x006DB7D0 GOG 0x006DB3C0 Xbox 0x0009D4E0
@@ -202,7 +202,7 @@ void CSWCDoor::AddFireAndForgetAnimation(unsigned short nAnimation,
 void CSWCDoor::MenuActionSecurity(OBJECT_ID oidDoor,
                                   CSWCCreature* pCreature)
 {
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         pCreature->ClearAllActions();
     }
@@ -215,7 +215,7 @@ void CSWCDoor::MenuActionSecurity(OBJECT_ID oidDoor,
 // PC 0x006DB860 GOG 0x006DB520 Xbox 0x0009D580
 void CSWCDoor::MenuActionBash(OBJECT_ID oidDoor, CSWCCreature* pCreature)
 {
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         OBJECT_ID oidTarget = m_nId;
         OBJECT_ID oidCreature = pCreature->m_nId;
@@ -236,12 +236,12 @@ void CSWCDoor::MenuActionBash(OBJECT_ID oidDoor, CSWCCreature* pCreature)
 CSWSDoor* CSWCDoor::GetServerDoor()
 {
     CSWSObject* pServerObject;
-    if (GetServerObject() != 0)
+    if (GetServerObject() != NULL)
     {
         pServerObject = GetServerObject();
         return pServerObject->AsSWSDoor();
     }
-    return 0;
+    return NULL;
 }
 // PC 0x006DB8D0 GOG 0x006DB590 Xbox 0x0009D5F0
 void MoveNextDoorState(CAurObject* pObject, char* sEvent, void* pData)
@@ -252,10 +252,10 @@ void MoveNextDoorState(CAurObject* pObject, char* sEvent, void* pData)
           strnicmp(sEvent + 4, "closing", 7) == 0)))
     {
         CSWCObject* pDoor = (CSWCObject*)pData;
-        if (pDoor->GetServerObject() != 0)
+        if (pDoor->GetServerObject() != NULL)
         {
             CSWSDoor* pServerDoor = pDoor->GetServerObject()->AsSWSDoor();
-            if (pServerDoor != 0)
+            if (pServerDoor != NULL)
             {
                 pServerDoor->MoveToNextOpenState();
             }
@@ -275,7 +275,7 @@ void CSWCDoor::AnimationUpdate()
     unsigned long nLength;
     void* pData;
 
-    if (AnimationFireAndForget(m_nCurrentAnimation) == 1)
+    if (AnimationFireAndForget(m_nCurrentAnimation) == TRUE)
     {
         m_nFireForgetTimeLeft -= m_nTimeDelta;
         if (m_nFireForgetTimeLeft < 0)
@@ -284,10 +284,10 @@ void CSWCDoor::AnimationUpdate()
             m_nFireForgetTimeLeft = 0;
         }
     }
-    if (AnimationLooping(m_nCurrentAnimation) == 1)
+    if (AnimationLooping(m_nCurrentAnimation) == TRUE)
     {
         if (GetTopFireForgetAnimation(&nAnimation, &fSpeed, &nLength,
-                                      &pData) == 1)
+                                      &pData) == TRUE)
         {
             m_nCurrentAnimation = nAnimation;
             m_pAnimBase->SetAnimation(nAnimation, fSpeed, 1, 0.0f);
@@ -360,7 +360,7 @@ void CSWCDoor::AnimationUpdate()
         {
             SetState(DOOR_STATE_DESTROYED);
         }
-        if (pData != 0)
+        if (pData != NULL)
         {
             delete pData;
         }
@@ -376,21 +376,21 @@ unsigned char CSWCDoor::GetState()
 BOOL CSWCDoor::LoadModel(const CResRef& cModel, unsigned char nModel,
                          unsigned char nFlags)
 {
-    if (m_pAnimBase == 0)
+    if (m_pAnimBase == NULL)
     {
         m_pAnimBase = new CSWCAnimBaseDoor;
         m_pAnimBase->m_bUseable = m_bUseable;
-        if (m_pAnimBase == 0)
+        if (m_pAnimBase == NULL)
         {
             return FALSE;
         }
     }
-    if (m_pAnimBase->LoadModel(cModel, nModel) == 0)
+    if (!m_pAnimBase->LoadModel(cModel, nModel))
     {
         return FALSE;
     }
     CAurObject* pModel = m_pAnimBase->GetModel(nModel);
-    if (pModel != 0)
+    if (pModel != NULL)
     {
         pModel->SetExternalData(this);
         pModel->SetExternalDataType(CGameObject::OBJECT_TYPE_DOOR);
@@ -411,7 +411,7 @@ void CSWCDoor::MenuActionSetDoorMine(OBJECT_ID oidItem, CSWCCreature* pCreature)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(STRREF_CANNOT_SET_MINES);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(
@@ -442,12 +442,12 @@ void CSWCDoor::GetDoorInterfaceMines(CSWCCreature* pCreature,
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
     int nAction = lstActions.num;
     int nLanguage = pClientExoApp->GetClientLanguage();
-    CItemRepository* pRepository = pServerCreature->GetItemRepository(1);
+    CItemRepository* pRepository = pServerCreature->GetItemRepository(TRUE);
     CExoString sName;
     CExoString sCount;
     CExoString sSetMine;
     sSetMine.Format(" (%s)", pClientExoApp->GetGUIString(STRREF_DOOR));
-    for (unsigned long i = 0; i < pRepository->m_lstItems.num; ++i)
+    for (unsigned long i = 0; i < pRepository->m_lstItems.num; i++)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
         if (pItem->m_bPlotObject)
@@ -566,7 +566,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 0x006
         }
         break;
     case TARGET_ACTION_MENU_SKILLS:
-        if (m_bLockable && pServerDoor != 0 && !pServerDoor->m_bKeyRequired &&
+        if (m_bLockable && pServerDoor != NULL && !pServerDoor->m_bKeyRequired &&
             pCreature->m_pStats->GetCanUseSkill(CSWRules::SKILL_SECURITY))
         {
             lstActions.SetSize(nAction + 1);
@@ -583,7 +583,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 0x006
             lstActions[nAction].m_resIcon =
                 g_pRules->m_lstSkills[CSWRules::SKILL_SECURITY].m_sIcon;
         }
-        if (m_bLockable && pServerDoor != 0 && !pServerDoor->m_bKeyRequired &&
+        if (m_bLockable && pServerDoor != NULL && !pServerDoor->m_bKeyRequired &&
             pCreature->m_pStats->GetCanUseSkill(CSWRules::SKILL_SECURITY))
         {
             GetUseItems(pCreature, lstActions);
@@ -645,12 +645,12 @@ void CSWCDoor::UpdateAreaTransitionDisplay()  // PC 0x006DC590 GOG 0x006DC250 Xb
 #ifdef _XBOX
     AurDrawLine(m_vPosition, m_vPosition + m_vOrientation);
 #endif
-    if (GetModel(MODEL_SLOT_DEFAULT, 1) != NULL)
+    if (GetModel(MODEL_SLOT_DEFAULT, TRUE) != NULL)
     {
         Quaternion qRotation;
         Vector vMinimum;
         Vector vMaximum;
-        GetModel(MODEL_SLOT_DEFAULT, 1)->GetBoundingBox(vMinimum, vMaximum);
+        GetModel(MODEL_SLOT_DEFAULT, TRUE)->GetBoundingBox(vMinimum, vMaximum);
         Vector vForward(0.0f, 1.0f, 0.0f);
         vMinimum.m_fZ = 0.0f;
         vMinimum.m_fY = 0.0f;
@@ -713,7 +713,7 @@ void CSWCDoor::UpdateAreaTransitionDisplay()  // PC 0x006DC590 GOG 0x006DC250 Xb
                 (pServerArea != NULL &&
                  !pServerArea->NoNonWalkPolys(vStart, vIntersection,
                                               vStart.m_fZ, vStart.m_fZ, 0.0f,
-                                              OBJECT_INVALID, NULL, 1)))
+                                              OBJECT_INVALID, NULL, TRUE)))
             {
                 bVisible = FALSE;
             }
@@ -835,7 +835,7 @@ void CSWCDoor::GetUseItems(CSWCCreature* pCreature,  // Xbox 0x0009DA80
     {
         if (pServerCreature != NULL)
             pServerCreature->GetSpikeDetails(lstActions, 1);
-        for (int i = nFirstAction; i < lstActions.num; ++i)
+        for (int i = nFirstAction; i < lstActions.num; i++)
         {
             lstActions[i].m_pfnAction =
                 (PFNMENUACTION)&CSWCObject::MenuActionUseSecuritySpike;

@@ -33,7 +33,7 @@ CSWSAreaOfEffectObject::CSWSAreaOfEffectObject(OBJECT_ID oidObject)
     m_oidLastEntered = CGameObjectArray::INVALIDOBJID;
     m_oidLastLeft = CGameObjectArray::INVALIDOBJID;
     m_oidCreator = CGameObjectArray::INVALIDOBJID;
-    SetPosition(Vector(), 1, 1, 0);
+    SetPosition(Vector(), TRUE, TRUE, FALSE);
     m_fRadius = 0.0f;
     m_nLastHeartbeatScriptTimeOfDay = 0;
     m_nLastHeartbeatScriptCalendarDay = 0;
@@ -255,7 +255,7 @@ void CSWSAreaOfEffectObject::SetCreator(OBJECT_ID oidCreator)
             pCreator->m_nLastSpellCastMultiClass != CASTING_CLASS_INNATE_FE)
         {
             unsigned char nClass = pCreator->m_nLastSpellCastMultiClass;
-            m_nSpellLevel = pCreator->m_pStats->GetClassLevel(nClass, 1);
+            m_nSpellLevel = pCreator->m_pStats->GetClassLevel(nClass, TRUE);
         }
         else
         {
@@ -427,7 +427,7 @@ void CSWSAreaOfEffectObject::AIUpdate()
             {
                 UpdateSubAreas(&vPosition);
             }
-            SetPosition(vPosition, 1, 1, 0);
+            SetPosition(vPosition, TRUE, TRUE, FALSE);
         }
         else
         {
@@ -461,7 +461,7 @@ void CSWSAreaOfEffectObject::AddToArea(CSWSArea* pArea, float fX, float fY,
     if (pArea != NULL)
     {
         SetArea(pArea);
-        SetPosition(Vector(fX, fY, fZ), 0, 1, 0);
+        SetPosition(Vector(fX, fY, fZ), FALSE, TRUE, FALSE);
 
         if (m_nShape == SHAPE_RECTANGLE && m_pVertices != NULL)
         {
@@ -584,7 +584,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                         }
                     }
                 }
-                else if (InAreaOfEffect(pCreature->m_vPosition) == 1)
+                else if (InAreaOfEffect(pCreature->m_vPosition) == TRUE)
                 {
                     bInside = TRUE;
                 }
@@ -639,13 +639,13 @@ void CSWSAreaOfEffectObject::RemoveFromArea()
 {
     if (GetArea() != NULL)
     {
-        RemoveFromSubAreas(1);
+        RemoveFromSubAreas(TRUE);
         GetArea()->RemoveObjectFromArea(m_nId);
         GetArea()->RemoveSubArea(this);
     }
 
     SetArea(NULL);
-    SetPosition(Vector(), 1, 1, 0);
+    SetPosition(Vector(), TRUE, TRUE, FALSE);
     SetAnimation(0);
 }
 // PC 0x00573790 GOG 0x005738C0 Xbox 0x0027A000
@@ -661,8 +661,8 @@ void CSWSAreaOfEffectObject::JumpToPoint(CSWSArea* pArea,
         if (GetArea() == pArea)
         {
             pCreature->m_aInSubAreas.Remove(m_nId);
-            RemoveFromSubAreas(0);
-            SetPosition(vPosition, 1, 1, 0);
+            RemoveFromSubAreas(FALSE);
+            SetPosition(vPosition, TRUE, TRUE, FALSE);
             pCreature->m_aInSubAreas.AddUnique(m_nId);
             UpdateSubAreas(NULL);
         }
@@ -710,7 +710,7 @@ void CSWSAreaOfEffectObject::EventHandler(unsigned long nEventId,
     {
         if (pEventData != NULL)
         {
-            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId, 1);
+            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId, TRUE);
         }
     }
     else if (nEventId == CServerAIMaster::EVENT_SIGNAL_EVENT)
@@ -730,7 +730,7 @@ void CSWSAreaOfEffectObject::EventHandler(unsigned long nEventId,
     }
     else if (nEventId == CServerAIMaster::EVENT_DESTROY_OBJECT)
     {
-        if (m_bDestroyable != FALSE)
+        if (m_bDestroyable)
         {
             RemoveFromArea();
             delete this;

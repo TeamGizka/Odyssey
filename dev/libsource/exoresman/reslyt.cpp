@@ -4,7 +4,7 @@ CResLYT::CResLYT()
 {
     m_bLoaded = FALSE;
     m_nLYTSize = 0;
-    m_pLYTData = 0;
+    m_pLYTData = NULL;
 }
 // PC 0x0062B6C0 GOG 0x0062B590
 CResLYT::~CResLYT()
@@ -31,18 +31,18 @@ BOOL CResLYT::OnResourceFreed()
 {
     m_bLoaded = FALSE;
     m_nLYTSize = 0;
-    m_pLYTData = 0;
+    m_pLYTData = NULL;
     return TRUE;
 }
 // PC 0x0077FE60 GOG 0x0062B5A0 Xbox 0x00161470
 BOOL CResLYT::OnResourceServiced()
 {
-    if (m_pResource == 0)
+    if (m_pResource == NULL)
     {
         return FALSE;
     }
 
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

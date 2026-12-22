@@ -543,7 +543,7 @@ void CServerExoApp::SetCreatureFollowing(OBJECT_ID oidCreature,
         m_pcExoAppInternal->GetCreatureByGameObjectID(oidCreature);
     if (pCreature != NULL)
     {
-        pCreature->ClearAllActions(1);
+        pCreature->ClearAllActions(TRUE);
         if (m_pcExoAppInternal->GetGameObject(oidTarget) != NULL)
         {
             BOOL bStarted = FALSE;
@@ -661,7 +661,7 @@ void CServerExoApp::ClearAllActions(OBJECT_ID oidObject)
         m_pcExoAppInternal->GetCreatureByGameObjectID(oidObject);
     if (pCreature != NULL)
     {
-        pCreature->ClearAllActions(1);
+        pCreature->ClearAllActions(TRUE);
         pCreature->m_pcCombatRound->RemoveAllActions();
         pCreature->m_pcCombatRound->m_oidRoundTarget = OBJECT_INVALID;
         pCreature->SetAttemptedAttackTarget(OBJECT_INVALID);

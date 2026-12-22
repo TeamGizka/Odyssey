@@ -75,7 +75,7 @@ CExoString CSoundSetList::GetName(unsigned short nSoundSet)
 // PC 0x006CE2D0 GOG 0x006CDFD0 Xbox 0x0008E370
 CSoundSet::CSoundSet(const CResRef& cResRef)
 {
-    SetResRef(cResRef, 0);
+    SetResRef(cResRef, FALSE);
 }
 // PC 0x006CE350 GOG 0x006CE050
 CSoundSet::~CSoundSet()
@@ -98,10 +98,10 @@ CSoundSetList::CSoundSetList()
     m_pStrRefs = NULL;
     m_nCount = 0;
 
-    pSoundSet = new C2DA("SoundSet", 0);
+    pSoundSet = new C2DA("SoundSet", FALSE);
     if (pSoundSet != NULL && pSoundSet->Load2DArray())
     {
-        pSoundSetType = new C2DA("SoundSetType", 0);
+        pSoundSetType = new C2DA("SoundSetType", FALSE);
         if (pSoundSetType == NULL)
         {
             delete pSoundSet;

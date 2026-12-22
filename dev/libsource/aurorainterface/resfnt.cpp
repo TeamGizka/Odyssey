@@ -11,11 +11,11 @@ CResFNT::CResFNT()
     m_nAllocSize = 0;
     m_nDataSize = 0;
     m_nRLESize = 0;
-    m_pColorMap = 0;
-    m_pTGAData = 0;
-    m_pHeader = 0;
-    m_pFNTData = 0;
-    m_pImageEnd = 0;
+    m_pColorMap = NULL;
+    m_pTGAData = NULL;
+    m_pHeader = NULL;
+    m_pFNTData = NULL;
+    m_pImageEnd = NULL;
 }
 
 // Dead code: not in the PC executable
@@ -32,7 +32,7 @@ unsigned long* CResFNT::GetFNTDataPtr()
 // Dead code: not in the PC executable
 BOOL CResFNT::GetTGAAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnDepth)
 {
-    if (m_pImageEnd == 0)
+    if (m_pImageEnd == NULL)
     {
         return FALSE;
     }
@@ -54,7 +54,7 @@ BOOL CResFNT::ReadUnmappedRLETGA()
 {
     unsigned char* pSource = m_pTGAData;
     m_pTGAData = new unsigned char[m_nDataSize];
-    if (m_pTGAData == 0)
+    if (m_pTGAData == NULL)
     {
         return FALSE;
     }
@@ -146,11 +146,11 @@ BOOL CResFNT::OnResourceFreed()
     m_nAllocSize = 0;
     m_nDataSize = 0;
     m_nRLESize = 0;
-    m_pColorMap = 0;
-    m_pTGAData = 0;
-    m_pHeader = 0;
-    m_pFNTData = 0;
-    m_pImageEnd = 0;
+    m_pColorMap = NULL;
+    m_pTGAData = NULL;
+    m_pHeader = NULL;
+    m_pFNTData = NULL;
+    m_pImageEnd = NULL;
     return TRUE;
 }
 
@@ -159,7 +159,7 @@ BOOL CResFNT::ReadColorMappedRLETGA()
 {
     unsigned char* pSource = m_pTGAData;
     m_pTGAData = new unsigned char[m_nDataSize];
-    if (m_pTGAData == 0)
+    if (m_pTGAData == NULL)
     {
         return FALSE;
     }
@@ -195,33 +195,33 @@ BOOL CResFNT::ReadColorMappedRLETGA()
 // Dead code: not in the PC executable
 BOOL CResFNT::OnResourceServiced()
 {
-    if (m_pResource == 0)
+    if (m_pResource == NULL)
     {
         return FALSE;
     }
 
-    if (m_bServiced != FALSE)
+    if (m_bServiced)
     {
         return TRUE;
     }
 
-    if (m_pImageEnd != 0)
+    if (m_pImageEnd != NULL)
     {
         return FALSE;
     }
-    if (m_pHeader != 0)
+    if (m_pHeader != NULL)
     {
         return FALSE;
     }
-    if (m_pFNTData != 0)
+    if (m_pFNTData != NULL)
     {
         return FALSE;
     }
-    if (m_pTGAData != 0)
+    if (m_pTGAData != NULL)
     {
         return FALSE;
     }
-    if (m_pColorMap != 0)
+    if (m_pColorMap != NULL)
     {
         return FALSE;
     }
@@ -264,11 +264,11 @@ BOOL CResFNT::OnResourceServiced()
         break;
     default:
         m_pColorMap = 0;
-        m_pHeader = 0;
+        m_pHeader = NULL;
         return FALSE;
     }
 
-    if (bResult == FALSE)
+    if (!bResult)
     {
         OnResourceFreed();
         return FALSE;

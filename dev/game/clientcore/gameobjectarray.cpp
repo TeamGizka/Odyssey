@@ -501,7 +501,7 @@ CResPWK::CResPWK()
 {
     m_bLoaded = FALSE;
     m_nPWKSize = 0;
-    m_pPWKData = 0;
+    m_pPWKData = NULL;
     m_bAllocPrefix = TRUE;
 }
 
@@ -533,7 +533,7 @@ BOOL CResPWK::OnResourceFreed()  // Xbox 0x00331990
 {
     m_bLoaded = FALSE;
     m_nPWKSize = 0;
-    m_pPWKData = 0;
+    m_pPWKData = NULL;
     return TRUE;
 }
 
@@ -548,7 +548,7 @@ BOOL CResPWK::OnResourceServiced()  // Xbox 0x00161470
         return FALSE;
     }
 
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

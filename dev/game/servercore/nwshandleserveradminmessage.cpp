@@ -160,7 +160,7 @@ BOOL CSWSMessage::ParseToken(const char* szToken, unsigned char** ppString,
     if (nTokenLength <= nLength &&
         strncmp((const char*)*ppString, szToken, nTokenLength) == 0)
     {
-        if (bPeriod != FALSE)
+        if (bPeriod)
         {
             if ((*ppString)[nTokenSize] == '.')
             {
@@ -269,10 +269,10 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
     {
         return FALSE;
     }
-    if (g_pAppManager->GetServerExoApp()
+    if (!g_pAppManager->GetServerExoApp()
             ->GetNetLayer()
             ->GetPlayerInfo(nPlayerId)
-            ->m_bAuthorized == FALSE)
+            ->m_bAuthorized)
     {
         return FALSE;
     }
@@ -280,7 +280,7 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
     unsigned char* pString = pMessage + 1;
     unsigned long nLength = nMessageLength - 1;
 
-    if (ParseToken(CMessageServerAdmin_Echo, &pString, nLength, 0))
+    if (ParseToken(CMessageServerAdmin_Echo, &pString, nLength, FALSE))
     {
         SendServerToServerAdminMessage(
             nPlayerId,
@@ -289,10 +289,10 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
     }
 
     if (ParseToken(CMessageServerAdmin_ServerStatusCategory, &pString, nLength,
-                   1))
+                   TRUE))
     {
         if (ParseToken(CMessageServerAdmin_ServerStatus_GetStatus, &pString,
-                       nLength, 0))
+                       nLength, FALSE))
         {
             if (nLength != 0)
             {
@@ -302,7 +302,7 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
             return TRUE;
         }
         else if (ParseToken(CMessageServerAdmin_ServerStatus_GetModuleList,
-                            &pString, nLength, 0))
+                            &pString, nLength, FALSE))
         {
             if (nLength != 0)
             {
@@ -312,7 +312,7 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
             return TRUE;
         }
         else if (ParseToken(CMessageServerAdmin_ServerStatus_GetPlayerList,
-                            &pString, nLength, 0))
+                            &pString, nLength, FALSE))
         {
             if (nLength != 0)
             {
@@ -323,9 +323,9 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
         }
     }
 
-    if (ParseToken(CMessageServerAdmin_Module, &pString, nLength, 1))
+    if (ParseToken(CMessageServerAdmin_Module, &pString, nLength, TRUE))
     {
-        if (ParseToken(CMessageServerAdmin_Module_Load, &pString, nLength, 0))
+        if (ParseToken(CMessageServerAdmin_Module_Load, &pString, nLength, FALSE))
         {
             if (nLength == 0)
             {
@@ -342,7 +342,7 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
             return TRUE;
         }
         else if (ParseToken(CMessageServerAdmin_Module_Run, &pString, nLength,
-                            0))
+                            FALSE))
         {
             if (nLength != 0)
             {
@@ -352,7 +352,7 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
             return TRUE;
         }
         else if (ParseToken(CMessageServerAdmin_Module_Save, &pString, nLength,
-                            0))
+                            FALSE))
         {
             if (nLength == 0)
             {
@@ -375,7 +375,7 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
                     CExoString sSaveGame;
                     CExoArrayList<CExoString> aSaveGames;
                     g_pExoBase->GetDirectoryList(&aSaveGames, "SAVES:", RESTYPE_INVALID,
-                                                 1, 0);
+                                                 TRUE, 0);
                     BOOL bFound = FALSE;
                     int nSaves = aSaveGames.num;
                     for (int nSave = 0; nSave < nSaves; nSave++)
@@ -389,7 +389,7 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
                     if (!bFound)
                     {
                         g_pAppManager->GetServerExoApp()->SaveGame(
-                            nSlot, sSaveName, NULL, 0);
+                            nSlot, sSaveName, NULL, FALSE);
                     }
                 }
             }
@@ -397,9 +397,9 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
         }
     }
 
-    if (ParseToken(CMessageServerAdmin_Control, &pString, nLength, 1))
+    if (ParseToken(CMessageServerAdmin_Control, &pString, nLength, TRUE))
     {
-        if (ParseToken(CMessageServerAdmin_Control_Boot, &pString, nLength, 1))
+        if (ParseToken(CMessageServerAdmin_Control_Boot, &pString, nLength, TRUE))
         {
             if (nLength == 0)
             {
@@ -411,7 +411,7 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
             }
         }
         else if (ParseToken(CMessageServerAdmin_Control_ChangeSAPassword,
-                            &pString, nLength, 1))
+                            &pString, nLength, TRUE))
         {
             if (nLength == 0)
             {
@@ -420,7 +420,7 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
             ParseGetString(pString, nLength, sParameter, 256);
         }
         else if (ParseToken(CMessageServerAdmin_Control_Say, &pString, nLength,
-                            0))
+                            FALSE))
         {
             if (nLength == 0)
             {

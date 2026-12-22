@@ -168,7 +168,7 @@ inline unsigned long CExoFileInternal::Write(const CExoString& text)
 
 inline BOOL CExoFileInternal::FileOpened()
 {
-    return m_pFileHandle != 0;
+    return m_pFileHandle != NULL;
 }
 
 inline BOOL CExoFileInternal::Flush()

@@ -47,7 +47,7 @@ unsigned char* CAuroraTXI::GetPtrToResHelperInfo()
 
     if (m_pRes == NULL || m_pRes->GetDemands() < 1)
     {
-        return 0;
+        return NULL;
     }
     nTXIDataPtr = GetTXIDataPtr();
     return nTXIDataPtr - sizeof(STXIResourcePrefix);

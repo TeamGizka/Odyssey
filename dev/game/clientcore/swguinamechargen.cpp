@@ -11,7 +11,7 @@
 // PC 0x0076BEB0 GOG 0x0076BCF0 Xbox 0x00146870
 void CSWGuiNameChargen::HandleCancelButton()
 {
-    if (m_pParent != 0)
+    if (m_pParent != NULL)
     {
         m_pManager->PopModalPanel();
         m_pParent->SetVisible(1);
@@ -154,7 +154,7 @@ CSWGuiNameChargen::CSWGuiNameChargen(CSWGuiManager* pManager, CSWCCreature* pCre
         HandleRandomName();
     }
     m_lblNameBox.m_cText.m_cParams.SetText(m_sName);
-    SetInternational(0);
+    SetInternational(FALSE);
 }
 #else
 CSWGuiNameChargen::CSWGuiNameChargen(CSWGuiManager* pManager, CSWCCreature* pCreature)  // PC 0x0076C1A0 GOG 0x0076BFC0
@@ -210,7 +210,7 @@ void CSWGuiNameChargen::OnPanelAdded()
 // PC 0x0076C580 GOG 0x0076C3A0 Xbox 0x00146B70
 void CSWGuiNameChargen::HandleInputEvent(int nEvent, BOOL bPressed)
 {
-    if (bPressed != FALSE)
+    if (bPressed)
     {
         switch (nEvent)
         {
@@ -290,8 +290,8 @@ void CSWGuiNameChargen::HandleDoneButton(CSWGuiControl* pControl)  // Xbox 0x001
                 CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
                 CGuiInGame* pGui = pClient->GetInGameGui();
                 CSWGuiMessageBox* pMessageBox = pGui->m_pMessageBox;
-                pMessageBox->SetAllowCancel(0);
-                pMessageBox->SetCallback(0, 0, 0);
+                pMessageBox->SetAllowCancel(FALSE);
+                pMessageBox->SetCallback(NULL, 0, NULL);
                 pMessageBox->SetMessage(STRREF_NAME_REQUIRED);
                 m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
             }
@@ -355,9 +355,9 @@ void CSWGuiNameChargen::HandleDoneButton(CSWGuiControl* pControl)  // Xbox 0x001
                 CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
                 CGuiInGame* pGui = pClient->GetInGameGui();
                 CSWGuiMessageBox* pMessageBox = pGui->m_pMessageBox;
-                pMessageBox->SetAllowCancel(0);
+                pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetMessage(STRREF_NAME_TOO_LONG);
-                pMessageBox->SetCallback(0, 0, 0);
+                pMessageBox->SetCallback(NULL, 0, NULL);
                 m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
             }
             m_lblNameBox.m_cText.m_cParams.SetText(m_sName);
@@ -374,8 +374,8 @@ void CSWGuiNameChargen::HandleDoneButton(CSWGuiControl* pControl)  // PC 0x0076C
         CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
         CGuiInGame* pGui = pClient->GetInGameGui();
         CSWGuiMessageBox* pMessageBox = pGui->m_pMessageBox;
-        pMessageBox->SetAllowCancel(0);
-        pMessageBox->SetCallback(0, 0, 0);
+        pMessageBox->SetAllowCancel(FALSE);
+        pMessageBox->SetCallback(NULL, 0, NULL);
         pMessageBox->SetMessage(STRREF_NAME_REQUIRED);
         m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
     }

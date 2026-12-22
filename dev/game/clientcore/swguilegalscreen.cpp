@@ -38,7 +38,7 @@ void CSWGuiLegalScreen::SetImage(const CResRef& cImage)  // Xbox 0x0006F160
             nLastTime = nTime;
             nTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
             SetAlpha(max(0.0f, fAlpha));
-            UpdateScreen(1.0f / 30.0f, 0, 0);
+            UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
             Sleep(LEGALSCREEN_FRAME_SLEEP);
         }
     }
@@ -49,7 +49,7 @@ void CSWGuiLegalScreen::SetImage(const CResRef& cImage)  // Xbox 0x0006F160
 
     if (cImage.IsValid())
     {
-        UpdateScreen(1.0f / 30.0f, 0, 0);
+        UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
         unsigned long nLastTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
         unsigned long nTime = nLastTime;
         do
@@ -58,7 +58,7 @@ void CSWGuiLegalScreen::SetImage(const CResRef& cImage)  // Xbox 0x0006F160
             nLastTime = nTime;
             nTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
             SetAlpha(min(1.0f, fAlpha));
-            UpdateScreen(1.0f / 30.0f, 0, 0);
+            UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
             Sleep(LEGALSCREEN_FRAME_SLEEP);
         } while (fAlpha < 0.99);
     }

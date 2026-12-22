@@ -18,7 +18,7 @@ CSWBaseItem::CSWBaseItem()
     memset(m_ItemClassResRefChunk, 0, sizeof(m_ItemClassResRefChunk));
     m_nPartEnvMap = 0;
     m_nInvSoundType = 0;
-    m_pRequiredFeats = 0;
+    m_pRequiredFeats = NULL;
     m_nRequiredFeatCount = 0;
     m_nRotateOnGround = 0;
     m_nSpecFeat = 0;
@@ -102,7 +102,7 @@ CSWBaseItem* CSWBaseItemArray::GetBaseItem(int nIndex) const
 // PC 0x005FF190 GOG 0x005FF170 Xbox 0x00066C90
 void CSWBaseItemArray::Load()
 {
-    C2DA* pTable = new C2DA("BASEITEMS", 0);
+    C2DA* pTable = new C2DA("BASEITEMS", FALSE);
     pTable->Load2DArray();
     m_nNumBaseItems = pTable->m_nNumRows;
     m_pBaseItems = new CSWBaseItem[m_nNumBaseItems];
@@ -111,7 +111,7 @@ void CSWBaseItemArray::Load()
     float fValue;
     CExoString sValue;
 
-    for (int nItem = 0; nItem < m_nNumBaseItems; ++nItem)
+    for (int nItem = 0; nItem < m_nNumBaseItems; nItem++)
     {
         pTable->GetINTEntry(nItem, "Name", &nValue);
         m_pBaseItems[nItem].SetNameStrRef(nValue);
@@ -238,25 +238,25 @@ void CSWBaseItemArray::Load()
 
         CExoString sColumn;
         unsigned char nFeatCount = 0;
-        for (int nColumn = 0; nColumn < 5; ++nColumn)
+        for (int nColumn = 0; nColumn < 5; nColumn++)
         {
             sColumn.Format("ReqFeat%d", nColumn);
             if (pTable->GetINTEntry(nItem, sColumn.CStr(), &nValue))
             {
-                ++nFeatCount;
+                nFeatCount++;
             }
         }
         if (nFeatCount > 0)
         {
             m_pBaseItems[nItem].SetRequiredFeatCount(nFeatCount);
             nFeatCount = 0;
-            for (int nColumn = 0; nColumn < 5; ++nColumn)
+            for (int nColumn = 0; nColumn < 5; nColumn++)
             {
                 sColumn.Format("ReqFeat%d", nColumn);
                 if (pTable->GetINTEntry(nItem, sColumn.CStr(), &nValue))
                 {
                     m_pBaseItems[nItem].SetRequiredFeat(nFeatCount, (unsigned short)nValue);
-                    ++nFeatCount;
+                    nFeatCount++;
                 }
             }
         }

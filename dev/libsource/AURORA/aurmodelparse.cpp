@@ -2064,7 +2064,7 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
                 while (sField != 0)
                 {
                     while (*sField == ' ' || *sField == '\t')
-                        ++sField;
+                        sField++;
                     if (stricmp("tverts1offset", firstword(sField)) == 0)
                         Parse<int>(sField + 13, lstOffsets);
                     if (stricmp("texture1", firstword(sField)) == 0)
@@ -2074,7 +2074,7 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
                 AurResFree(pLightMap, 0);
                 if (lstTextureCoordinates1.m_nCount * 4 == lstOffsets.m_nCount)
                 {
-                    for (i = 0; i < lstTextureCoordinates1.m_nCount; ++i)
+                    for (i = 0; i < lstTextureCoordinates1.m_nCount; i++)
                     {
                         lstTextureCoordinates1[i] = (float)lstOffsets[i * 4] * lstTextureCoordinates1[i];
                         lstTextureCoordinates1[i].m_fX += lstOffsets[i * 4 + 1];
@@ -2094,7 +2094,7 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
         if (lstFaces.m_nCount > 0)
         {
             m_lFaces.SetSize(lstFaces.m_nCount);
-            for (i = 0; i < lstFaces.m_nCount; ++i)
+            for (i = 0; i < lstFaces.m_nCount; i++)
                 m_lFaces[i].m_nSurfaceType = lstFaces[i].m_nFaceIndices;
         }
 

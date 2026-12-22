@@ -151,8 +151,8 @@ CServerInfo::CServerInfo()
     m_nMaxLevel = 50;
     m_bPauseAndPlay = TRUE;
     m_nPVP = 1;
-    m_bPartyPicking = 0;
-    m_bConversationMultiPlayer = 0;
+    m_bPartyPicking = FALSE;
+    m_bConversationMultiPlayer = FALSE;
     m_nDifficultyLevel = GAME_DIFFICULTY_NORMAL;
 
     m_aOptions[0] = SServerOption("Undefined", "UndefinedOption", NULL, SServerOption::OPTION_UNDEFINED);

@@ -7,9 +7,9 @@ CResTPC::CResTPC()
     m_nUncompressedSize = 0;
     m_nCompressedSize = 0;
     m_nTXISize = 0;
-    m_pData = 0;
-    m_pHeader = 0;
-    m_pTXI = 0;
+    m_pData = NULL;
+    m_pHeader = NULL;
+    m_pTXI = NULL;
     m_bAllocSuffix = TRUE;
 }
 // PC 0x00786780 GOG 0x00786550
@@ -78,7 +78,7 @@ unsigned char* CResTPC::GetTPCTXIPtr()
 // PC 0x00786850 GOG 0x00786620 Xbox 0x0033A3F0
 int CResTPC::GetTPCSize()
 {
-    if (m_bCompressed != FALSE)
+    if (m_bCompressed)
     {
         return m_nCompressedSize;
     }
@@ -112,9 +112,9 @@ BOOL CResTPC::OnResourceFreed()
     m_nUncompressedSize = 0;
     m_nCompressedSize = 0;
     m_nTXISize = 0;
-    m_pData = 0;
-    m_pHeader = 0;
-    m_pTXI = 0;
+    m_pData = NULL;
+    m_pHeader = NULL;
+    m_pTXI = NULL;
     return TRUE;
 }
 // PC 0x00786890 GOG 0x00786660 Xbox 0x0033A420
@@ -132,19 +132,19 @@ BOOL CResTPC::OnResourceServiced()
     pTPC = (TPCHeader*)m_pResource;
     nDepth = 1;
 
-    if (pTPC == 0)
+    if (pTPC == NULL)
     {
         return FALSE;
     }
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }
-    if (m_pHeader != 0)
+    if (m_pHeader != NULL)
     {
         return FALSE;
     }
-    if (m_pData != 0)
+    if (m_pData != NULL)
     {
         return FALSE;
     }

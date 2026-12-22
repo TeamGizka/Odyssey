@@ -36,7 +36,7 @@ CSWRace::CSWRace()
     m_nWisdomAdjust = 0;
     m_nConstitutionAdjust = 0;
     m_nEnduranceAdjust = 0;
-    m_lstFeatTable = 0;
+    m_lstFeatTable = NULL;
     m_nFavoredClass = -1;
     m_bPlayerRace = FALSE;
 }
@@ -98,18 +98,18 @@ CExoString CSWRace::GetNamePluralText()  // Xbox 0x000B4390
 // PC 0x00614F80 GOG 0x00614F60 Xbox 0x000CF210
 void CSWRace::LoadFeatsTable(const CExoString& sTable)
 {
-    C2DA* p2DA = new C2DA(sTable, 0);
-    if (p2DA->Load2DArray() == 0)
+    C2DA* p2DA = new C2DA(sTable, FALSE);
+    if (!p2DA->Load2DArray())
     {
         CExoString sError;
         sError = CExoString("CSWRace::LoadFeatTable: Can't load") + sTable;
         sError = sError + " 2DA file";
     }
 
-    if (m_lstFeatTable != 0)
+    if (m_lstFeatTable != NULL)
     {
         delete m_lstFeatTable;
-        m_lstFeatTable = 0;
+        m_lstFeatTable = NULL;
     }
 
     int nNumRows = p2DA->GetNumRows();
@@ -133,7 +133,7 @@ void CSWRace::LoadFeatsTable(const CExoString& sTable)
 BOOL CSWRace::IsFirstLevelGrantedFeat(unsigned short nFeat)
 {
     unsigned short* pFeats = m_lstFeatTable;
-    if (pFeats == 0)
+    if (pFeats == NULL)
     {
         return FALSE;
     }
