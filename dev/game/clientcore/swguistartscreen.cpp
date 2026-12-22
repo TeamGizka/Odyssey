@@ -14,7 +14,7 @@ void CSWGuiStartScreen::HandleInputEvent(int nEvent, int nState)  // Xbox 0x000B
         if (nEvent == GUIEVENT_ACTIVATE || nEvent == GUIEVENT_ACCEPT)
         {
             m_pManager->PlayGuiSound(0);
-            g_pAppManager->m_pClientExoApp->DisplayMainMenu(1);
+            g_pAppManager->m_pClientExoApp->DisplayMainMenu(TRUE);
         }
     }
 }
@@ -37,7 +37,7 @@ void CSWGuiStartScreen::Draw(float fElapsed)  // Xbox 0x000B4AD0
             BOOL bSkipped = FALSE;
             m_fIdleTime = 0.0f;
             g_pExoInput->StartAttemptedBind();
-            g_pAppManager->GetClientExoApp()->PlayMovie("Trailer", bSkipped, 1, 0, 0);
+            g_pAppManager->GetClientExoApp()->PlayMovie("Trailer", bSkipped, TRUE, FALSE, 0);
             m_bResetIdleTime = 1;
         }
     }
@@ -67,5 +67,5 @@ CSWGuiStartScreen::CSWGuiStartScreen(CSWGuiManager* pManager)  // Xbox 0x000B4BA
     pParams->m_bPulsing = 1;
     m_fIdleTime = 0.0f;
     m_bResetIdleTime = 1;
-    g_pAppManager->m_pClientExoApp->GetInGameGui()->SetGlobalUnpauseableState(0);
+    g_pAppManager->m_pClientExoApp->GetInGameGui()->SetGlobalUnpauseableState(FALSE);
 }

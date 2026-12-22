@@ -1357,7 +1357,7 @@ void CSWMiniGame::Update(float fTimeStep)
     {
         CSWMiniGameObject* pObstacle =
             (CSWMiniGameObject*)pArray->GetMiniGameObject(
-                m_lstObstacleIds.element[nObstacle], SWMG_OBJECT_OBSTACLE);
+                m_lstObstacleIds[nObstacle], SWMG_OBJECT_OBSTACLE);
         if (pObstacle != NULL)
         {
             pObstacle->Update(fTimeStep);
@@ -1409,7 +1409,7 @@ int CSWMiniGame::ClearObstacles()
         {
             CSWMGObstacle* pObstacle =
                 (CSWMGObstacle*)pArray->GetMiniGameObject(
-                    m_lstObstacleIds.element[i], 3);
+                    m_lstObstacleIds[i], 3);
             if (pObstacle != NULL)
             {
                 delete pObstacle;

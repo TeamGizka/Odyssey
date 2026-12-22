@@ -928,7 +928,7 @@ void CSWGuiMainMenu::ShowErrorMessage()  // Xbox 0x000A0E90
 {
     m_bIdleTimerDisabled = TRUE;
     EXOXBOXASSERT(m_lstErrorMessages.num != 0);
-    CGuiInGame* pInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
+    CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
     CErrorMessageData* pMessage = &m_lstErrorMessages[0];
     CSWGuiMessageBox* pMessageBox = pInGame->m_pMessageBox;
     pMessageBox->SetAllowCancel(pMessage->m_bAllowCancel);

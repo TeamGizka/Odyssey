@@ -42,8 +42,7 @@ BOOL CSWSFaction::GetCreatureInParty(OBJECT_ID oidCreature)
 {
     OBJECT_ID* pElement = m_lstMembers.element;
     int nNumMembers = m_lstMembers.num;
-    int i;
-    for (i = 0; i < nNumMembers; i++)
+    for (int i = 0; i < nNumMembers; i++)
     {
         if (pElement[i] == oidCreature)
         {
@@ -333,11 +332,10 @@ int CSWSFaction::GetGold()
 int CSWSFaction::GetAverageReputation(OBJECT_ID oidCreature)
 {
     int nTotalReputation = 0;
-    CSWSObject* pCreature;
     int i;
     CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
 
-    pCreature = pExoApp->GetCreatureByGameObjectID(oidCreature);
+    CSWSObject* pCreature = pExoApp->GetCreatureByGameObjectID(oidCreature);
 
     if (pCreature != NULL)
     {
@@ -440,38 +438,28 @@ int CSWSFaction::GetAverageXP()
 // PC 0x00602910 GOG 0x006028F0 Xbox 0x00264450
 int CSWSFaction::GetMostFrequentClass()
 {
-    int i;
-    int j;
-    int k;
-    int m;
-    int nBestClass;
-    int nBestCount;
-    int nCount;
-    int nClass;
-    CSWSCreature* pCreature;
-    CSWSCreature* pOther;
     CServerExoApp* pExoApp;
 
-    nBestClass = 0;
-    nBestCount = 0;
-    nCount = 0;
-    for (i = 0; i < m_lstMembers.num; i++)
+    int nBestClass = 0;
+    int nBestCount = 0;
+    int nCount = 0;
+    for (int i = 0; i < m_lstMembers.num; i++)
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
-        pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
+        CSWSCreature* pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
         if (pCreature != NULL)
         {
-            for (j = 0; j < pCreature->m_pStats->m_nNumMultiClasses; j++)
+            for (int j = 0; j < pCreature->m_pStats->m_nNumMultiClasses; j++)
             {
-                nClass = pCreature->m_pStats->GetClass(j);
-                for (k = 0; k < m_lstMembers.num; k++)
+                int nClass = pCreature->m_pStats->GetClass(j);
+                for (int k = 0; k < m_lstMembers.num; k++)
                 {
                     pExoApp = g_pAppManager->m_pServerExoApp;
-                    pOther = pExoApp->GetCreatureByGameObjectID(
+                    CSWSCreature* pOther = pExoApp->GetCreatureByGameObjectID(
                         m_lstMembers[k]);
                     if (pOther != NULL)
                     {
-                        for (m = 0; m < pOther->m_pStats->m_nNumMultiClasses; m++)
+                        for (int m = 0; m < pOther->m_pStats->m_nNumMultiClasses; m++)
                         {
                             if (pOther->m_pStats->GetClass(m) ==
                                 nClass)
@@ -747,7 +735,6 @@ BOOL CSWSFaction::GetSingletonParty()
 {
     int i;
     int nCount;
-    CSWSCreature* pCreature;
     CServerExoApp* pExoApp;
 
     i = 0;
@@ -755,7 +742,7 @@ BOOL CSWSFaction::GetSingletonParty()
     for (; i < m_lstMembers.num; i++)
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
-        pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
+        CSWSCreature* pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
         if (pCreature != NULL && pCreature->m_nAreaWaitState != 0)
         {
             nCount++;
@@ -793,20 +780,17 @@ OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL nFaction)  // PC 0x006
 #endif
 void CSWSFaction::AddMember(OBJECT_ID oidCreature, BOOL bSilent)  // PC 0x00603190 GOG 0x00603170 Xbox 0x00264C90
 {
-    CSWSCreature* pCreature;
-    CSWSFaction* pOldFaction;
     CSWSMessage* pMessage;
     CSWSPlayer* pPlayer;
-    CServerExoApp* pExoApp;
     OBJECT_ID* pElement;
     int nNumMembers;
     int i;
 
-    pExoApp = g_pAppManager->m_pServerExoApp;
-    pCreature = pExoApp->GetCreatureByGameObjectID(oidCreature);
+    CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
+    CSWSCreature* pCreature = pExoApp->GetCreatureByGameObjectID(oidCreature);
     if (pCreature != NULL)
     {
-        pOldFaction = pCreature->GetFaction();
+        CSWSFaction* pOldFaction = pCreature->GetFaction();
         nNumMembers = m_lstMembers.num;
         pElement = m_lstMembers.element;
         for (i = 0; i < nNumMembers; i++)
@@ -876,16 +860,14 @@ BOOL CSWSFaction::AttemptRemove(OBJECT_ID oidCreature,
 
 OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL nFaction)  // Xbox 0x00264950
 {
-    int i;
     CServerExoApp* pExoApp;
-    CSWSCreature* pCreature;
 
     if (m_lstMembers.num >= 1 && nMember < m_lstMembers.num)
     {
-        for (i = nMember; i < m_lstMembers.num; i++)
+        for (int i = nMember; i < m_lstMembers.num; i++)
         {
             pExoApp = g_pAppManager->m_pServerExoApp;
-            pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
+            CSWSCreature* pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
             if (pCreature != NULL && pCreature->m_pStats->m_bIsPC == nFaction)
             {
                 m_nLastFactionMember = i + 1;

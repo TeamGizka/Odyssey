@@ -3597,7 +3597,7 @@ BOOL CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
         return FALSE;
     }
 
-    unsigned long nFile = (pRes->m_nResId >> 20) & 0x3FF;
+    unsigned long nFile = (pRes->GetID() >> 20) & 0x3FF;
 
     CExoKeyTable* pTable;
     CExoLinkedListNode* pPos = m_lstKeyTables.GetHeadPos();
@@ -3610,7 +3610,7 @@ BOOL CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->GetID() >> 14) & 0x3F))
         {
             pTable->m_pExoPackedFile[nFile]->AddRefCount();
 
@@ -3653,7 +3653,7 @@ int CExoResMan::ServiceCurrentAsyncRes()
         return 0;
     }
 
-    switch (m_pCurrentAsyncRes->m_nResId >> 30)
+    switch (m_pCurrentAsyncRes->GetID() >> 30)
     {
     case 3:
         if (m_pCurrentAsyncFile != NULL)
@@ -3667,7 +3667,7 @@ int CExoResMan::ServiceCurrentAsyncRes()
         pTable->m_pExoPackedFile[0]->DeleteAsyncRefCount();
         break;
     case 0:
-        pTable->m_pExoPackedFile[(m_pCurrentAsyncRes->m_nResId >> 20) & 0x3FF]
+        pTable->m_pExoPackedFile[(m_pCurrentAsyncRes->GetID() >> 20) & 0x3FF]
             ->DeleteAsyncRefCount();
         break;
     }

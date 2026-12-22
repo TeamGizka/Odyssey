@@ -3160,7 +3160,7 @@ BOOL CSWSMessage::HandlePlayerToServerMapPinChangePin(CSWSPlayer* pPlayer)
     {
         return FALSE;
     }
-    CSWSObject* pCreature = (CSWSObject*)pGameObject->AsSWSCreature();
+    CSWSObject* pCreature = pGameObject->AsSWSCreature();
     if (pCreature == NULL)
     {
         return FALSE;

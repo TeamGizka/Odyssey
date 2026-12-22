@@ -51,12 +51,12 @@ void CExoMoviePlayerInternal::CancelMovie()
 // Xbox 0x0033A730
 void CExoMoviePlayerInternal::SetFadeMsg(unsigned long nStrRef)
 {
-    if (m_pFadePanel != NULL && g_bMovieNotification != FALSE)
+    if (m_pFadePanel != NULL && g_bMovieNotification)
     {
         m_pFadePanel->SetMsg(nStrRef);
         if (nStrRef != 0)
         {
-            UpdateScreen(1.0f / 30.0f, 0, 0);
+            UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
         }
     }
 }
@@ -189,7 +189,7 @@ void CExoMoviePlayerInternal::ShowFadePanel()
     }
     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(m_pFadePanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
     m_pFadePanel->SetAlpha(1.0f);
-    UpdateScreen(1.0f / 30.0f, 0, 0);
+    UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
     m_critSect.LeaveCriticalSection();
 }
 // Xbox 0x0033ABE0
@@ -221,7 +221,7 @@ DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam)
     }
 
     WaitForSingleObject(self->m_hWakeEvent, INFINITE);
-    while (self->m_bExitRequested == FALSE)
+    while (!self->m_bExitRequested)
     {
         for (i = 0; i < self->m_lstMovies.num; i++)
         {

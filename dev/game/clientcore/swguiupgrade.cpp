@@ -1147,7 +1147,7 @@ void CSWGuiCreateItem::PopulateInventoryItemListBox()
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
         BOOL bComponent = FALSE;
-        for (int nRow = 0; nRow < pTable->m_nNumRows; nRow++)
+        for (int nRow = 0; nRow < pTable->GetNumRows(); nRow++)
         {
             pTable->GetCExoStringEntry(nRow, "label", &sLabel);
             CExoString sTag;
@@ -1504,7 +1504,7 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
                 CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
                 CSWCCreature* pPlayerCharacter =
                     pParty->GetPlayerCharacter();
-                g_pSWTlkTable->ParseStr(sDescription, (CGameObject*)pPlayerCharacter, 0, 1);
+                g_pSWTlkTable->ParseStr(sDescription, pPlayerCharacter, 0, 1);
             }
 
             if (m_lbxShopItems.m_bVisible)
@@ -1602,7 +1602,7 @@ void CSWGuiCreateItem::SetItemList()
     CExoString sLabel;
     int nLevel = pCreature->m_pStats->GetLevel(FALSE);
     int nAlignment = pCreature->m_pStats->GetSimpleAlignmentGoodEvil();
-    for (int nRow = 0; nRow < pTable->m_nNumRows; nRow++)
+    for (int nRow = 0; nRow < pTable->GetNumRows(); nRow++)
     {
         if (!pTable->GetINTEntry(nRow, "group", &nGroup))
             return;
@@ -1901,7 +1901,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     CSWGuiButton* pAccept = &m_btnAccept;
     pAccept->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                       (CSWGuiHandler)&CSWGuiCreateItem::OnAcceptPicked);
-    pAccept->m_bFocusable = 0;
+    pAccept->SetFocusable(0);
     m_btnExamine.SetFocusable(0);
     m_btnCancel.SetFocusable(0);
     m_nBreakdownFilter = 0;
@@ -2016,7 +2016,7 @@ void CSWGuiCreateMedicalItem::PopulateInventoryItemListBox()
         {
             CSWSItem* pItem = pRepository->ItemListGetItem(i);
             BOOL bChemical = FALSE;
-            for (int nRow = 0; nRow < pTable->m_nNumRows; nRow++)
+            for (int nRow = 0; nRow < pTable->GetNumRows(); nRow++)
             {
                 pTable->GetCExoStringEntry(nRow, "label", &sLabel);
                 CExoString sTag;
@@ -2865,7 +2865,7 @@ void CSWUpgradeItemEntry::SetItem(OBJECT_ID oidItem, BOOL bShowItemSuffix,
             {
                 CSWCCreature* pPlayerCharacter =
                     g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
-                g_pSWTlkTable->ParseStr(sName, (CGameObject*)pPlayerCharacter, 0, 1);
+                g_pSWTlkTable->ParseStr(sName, pPlayerCharacter, 0, 1);
             }
             m_cText.m_cParams.SetText(sName);
             CExoString sCount;
@@ -3540,7 +3540,7 @@ void CSWGuiCreateMedicalItem::SetItemList()
         return;
 
     CExoString sLabel;
-    for (int nRow = 0; nRow < pTable->m_nNumRows; nRow++)
+    for (int nRow = 0; nRow < pTable->GetNumRows(); nRow++)
     {
         int nGroup;
         int nSkill;
@@ -3919,7 +3919,7 @@ void CSWGuiUpgradeItemSelect::FinishUpgrading()
         for (int i = 0; m_lbItems.m_lItems.num; i++)
         {
             CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)m_lbItems.GetControl(i);
-            if (pEntry->m_oidItem == pItem->m_nId)
+            if (pEntry->m_oidItem == pItem->GetId())
             {
                 m_pUpgradeItem = pEntry;
                 break;
@@ -4357,7 +4357,7 @@ int CSWGuiCreateItem::CreateItemEntry(int& nEntries,
 
         CExoString sTag;
         int nFoundRow = -1;
-        for (int nRow = 0; nRow < pTable->m_nNumRows; nRow++)
+        for (int nRow = 0; nRow < pTable->GetNumRows(); nRow++)
         {
             if (!pTable->GetCExoStringEntry(nRow, "OverrideTag", &sTag))
                 sTag = "";
@@ -4739,7 +4739,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     }
     else
         pCreature = pServer->GetCreatureByGameObjectID(oidCreature);
-    m_nCreatureId = pCreature->m_nId;
+    m_nCreatureId = pCreature->GetId();
     float fFactor =
         pCreature->GetStats()->GetSkillRank(CSWRules::SKILL_TREAT_INJURY, NULL, FALSE) * 0.05f;
     if (fFactor >= 1.0f)
@@ -4838,7 +4838,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     CSWGuiButton* pAccept = &m_btnAccept;
     pAccept->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                       (CSWGuiHandler)&CSWGuiCreateMedicalItem::OnAcceptPicked);
-    pAccept->m_bFocusable = 0;
+    pAccept->SetFocusable(0);
     m_btnExamine.SetFocusable(0);
     m_btnCancel.SetFocusable(0);
 #ifndef _XBOX
@@ -5600,7 +5600,7 @@ int CSWGuiCreateMedicalItem::CreateItemEntry(int& nEntries,
 
         CExoString sTag;
         int nFoundRow = -1;
-        for (int nRow = 0; nRow < pTable->m_nNumRows; nRow++)
+        for (int nRow = 0; nRow < pTable->GetNumRows(); nRow++)
         {
             if (!pTable->GetCExoStringEntry(nRow, "label", &sTag))
                 return 0;

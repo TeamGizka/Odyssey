@@ -2620,9 +2620,9 @@ CSWGuiControl* CSWGuiPanel::HitCheckMouse(int nX, int nY)  // Xbox 0x00331F10
         int nLocalY = nY - m_cExtent.m_nTop;
         for (int i = m_lControls.num - 1; i >= 0; i--)
         {
-            if (m_lControls.element[i]->HitCheckMouse(nLocalX, nLocalY))
+            if (m_lControls[i]->HitCheckMouse(nLocalX, nLocalY))
             {
-                return m_lControls.element[i];
+                return m_lControls[i];
             }
         }
     }

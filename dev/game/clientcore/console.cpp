@@ -908,12 +908,12 @@ char* MacroStop(char* szArgs)
 
 char* MacroPlay(char* szArgs)
 {
-    if (g_pAppManager->m_pClientExoApp->GetCaptureEvents())
+    if (g_pAppManager->GetClientExoApp()->GetCaptureEvents())
     {
         return "Ignoring that one...";
     }
     g_pAppManager->GetClientExoApp()->SetCaptureEventPlayBack(*szArgs ? szArgs : "inputmacro.default");
-    g_pAppManager->m_pClientExoApp->SetCaptureEventPlayBack(5);
+    g_pAppManager->GetClientExoApp()->SetCaptureEventPlayBack(5);
     g_bEnableScreenCapture = FALSE;
     return "Playing Macro...";
 }
@@ -942,7 +942,7 @@ char* PlayMovie(char* szArgs)
         return "usage: PlayMovie sMovieName";
     }
     g_pExoInput->ClearEvents();
-    g_pAppManager->m_pClientExoApp->ResetDriveAcceleration();
+    g_pAppManager->GetClientExoApp()->ResetDriveAcceleration();
     g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_PAUSE_ALL);
     int nResult;
     g_pAppManager->GetClientExoApp()->PlayMovie(szArgs, nResult, FALSE, FALSE);
