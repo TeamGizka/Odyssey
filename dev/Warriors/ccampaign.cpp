@@ -5084,25 +5084,26 @@ void CCampaign::StartPlayerIsDeadTimer()
 CGameEffect* CCampaign::Create2DAEffectByAnimation(int nAnimation, unsigned int nStyle)
 {
     int n2DAEffect = g_pAppBase->GetCombat()->GetMove2DAEffect(nAnimation, nStyle);
+    CGameEffect* pEffect = NULL;
     if (n2DAEffect > 0)
     {
-
-    CGameEffect* pEffect = Create2DAEffect(n2DAEffect, g_pAppBase->GetCombat()->GetMoveEffectParameter(nAnimation, nStyle));
-    if (pEffect->GetDurationType())
-    {
-        pEffect->m_fDuration = g_pAppBase->GetCombat()->GetMoveEffectDuration(nAnimation, nStyle);
+        pEffect = Create2DAEffect(n2DAEffect, g_pAppBase->GetCombat()->GetMoveEffectParameter(nAnimation, nStyle));
+        if (pEffect->GetDurationType())
+        {
+            pEffect->m_fDuration = g_pAppBase->GetCombat()->GetMoveEffectDuration(nAnimation, nStyle);
+        }
+        pEffect->m_nSpellId = nStyle;
+        pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | 0x08;
+        if (g_pAppBase->GetCombat()->GetMoveBreaksSlam(nAnimation, nStyle))
+        {
+            pEffect->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+        }
+        else
+        {
+            pEffect->m_nSubType &= ~CGameEffect::SUBTYPE_MAGICAL;
+        }
     }
-    pEffect->m_nSpellId = nStyle;
-    pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | 0x08;
-    if (g_pAppBase->GetCombat()->GetMoveBreaksSlam(nAnimation, nStyle))
-    {
-        pEffect->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
-        return pEffect;
-    }
-    pEffect->m_nSubType &= ~CGameEffect::SUBTYPE_MAGICAL;
     return pEffect;
-}
-return NULL;
 }
 
 // PC 0x00424C30
@@ -5141,7 +5142,6 @@ CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
 return pEffect;
 }
 
-//
 //
 //
 //

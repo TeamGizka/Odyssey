@@ -322,11 +322,11 @@ int CCombatAI::DoFavoredMoveLookup(unsigned int nFavored)
     }
     int nMoves = 0;
     int nResult = -1;
-    int nInput = m_anFavoredInputs[nFavored];
     unsigned int nStyle = m_pCreature->GetCurrentStyle();
+    int nInput = m_anFavoredInputs[nFavored];
+    CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
     BOOL bBoss = m_bBoss;
     int anMoves[COMBATAI_MAX_FAVORED_MOVES];
-    CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
     for (int nMove = 0; nMove < pStyleTree->GetStyleStorage(nStyle)->GetNumMoves(); nMove++)
     {
         int nAnimation = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nAnimation;
@@ -334,32 +334,27 @@ int CCombatAI::DoFavoredMoveLookup(unsigned int nFavored)
         {
             nAnimation += pStyleTree->m_pSharedAnimStorage->m_nNumMoves;
         }
-        int nType;
-        if (g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) == NULL)
-        {
-            nType = 0;
-        }
-        else
-        {
-            nType = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nAIMoveType;
-        }
+        int nType = g_pAppBase->GetCombat()->GetMoveAIMoveType(nAnimation, nStyle);
         if (nType == AIMOVETYPE_ATTACK_QUICK || nType == AIMOVETYPE_ATTACK_POWER ||
             nType == AIMOVETYPE_ATTACK_AREA || nType == AIMOVETYPE_CHI || m_nForcedState)
         {
             if (pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nInput == nInput)
             {
-                if (!m_bCheckChi)
+                if (m_bCheckChi)
                 {
-                    anMoves[nMoves++] = nMove;
-                }
-                else if (nType == AIMOVETYPE_CHI)
-                {
-                    if (m_pCreature->GetChi() < m_nChiThreshold)
+                    if (nType != AIMOVETYPE_CHI)
+                    {
+                        if (m_pCreature->GetChi() >= m_nChiThreshold)
+                        {
+                            anMoves[nMoves++] = nMove;
+                        }
+                    }
+                    else if (m_pCreature->GetChi() < m_nChiThreshold)
                     {
                         anMoves[nMoves++] = nMove;
                     }
                 }
-                else if (m_pCreature->GetChi() >= m_nChiThreshold)
+                else
                 {
                     anMoves[nMoves++] = nMove;
                 }
@@ -368,11 +363,16 @@ int CCombatAI::DoFavoredMoveLookup(unsigned int nFavored)
     }
     if (nMoves > 0)
     {
+        int nIndex;
         if (bBoss)
         {
-            return anMoves[nMoves - 1];
+            nIndex = nMoves - 1;
         }
-        return anMoves[rand() % nMoves];
+        else
+        {
+            nIndex = rand() % nMoves;
+        }
+        nResult = anMoves[nIndex];
     }
     return nResult;
 }
