@@ -24,10 +24,10 @@ CExoString CNameGen::GetRandomName()
     bNewName = 1;
     nLetterCount = m_pRes->GetLTRHeaderPtr()->m_nLetterCount;
     nFirst = 0;
-    nSecond = 0;
-    nCount = 0;
     nThird = 0;
+    nCount = 0;
     bDone = 0;
+    nSecond = 0;
 
     do
     {
@@ -115,7 +115,7 @@ CExoString CNameGen::GetRandomName()
             {
                 do
                 {
-                    if (fRandom < m_pRes->m_pppnLetterTable2[nFirst][nSecond][nThird])
+                    if (fRandom < m_pRes->GetMiddleTripleLetterProb()[nFirst][nSecond][nThird])
                     {
                         break;
                     }
@@ -161,10 +161,13 @@ CExoString CNameGen::GetRandomName()
     int bAllowed = 1;
     for (i = 0; i < pFilter->GetNumRows(); ++i)
     {
-        if (pFilter->GetCExoStringEntry(i, "Name", &sName) && sName.CompareNoCase(sFilterName))
+        if (pFilter->GetCExoStringEntry(i, "Name", &sName))
         {
-            bAllowed = 0;
-            break;
+            if (sName.CompareNoCase(sFilterName))
+            {
+                bAllowed = 0;
+                break;
+            }
         }
     }
     pFilter->Unload2DArray();
