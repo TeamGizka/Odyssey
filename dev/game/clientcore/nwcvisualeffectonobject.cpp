@@ -1937,7 +1937,7 @@ void CSWCVisualEffectOnObject::ApplyFOV(unsigned short nVisualEffect)
                 {
                     CSWCameraOnAStick* pOnAStick =
                         static_cast<CSWCameraOnAStick*>(pBehavior);
-                    m_fSavedCameraDistance = pOnAStick->m_fDistance;
+                    m_fSavedCameraDistance = pOnAStick->m_fDist;
                     pOnAStick->m_bKeepFramingOnViewAngle = TRUE;
                 }
                 if (pBehavior->GetType() == AUR_BEHAVIOR_CAMERA_FREELOOK)
@@ -2137,7 +2137,7 @@ void CSWCVisualEffectOnObject::RemoveFOV(unsigned short nVisualEffect,
                 {
                     CSWCameraOnAStick* pOnAStick =
                         static_cast<CSWCameraOnAStick*>(pBehavior);
-                    pOnAStick->m_fDistance = m_fSavedCameraDistance;
+                    pOnAStick->m_fDist = m_fSavedCameraDistance;
                     pOnAStick->m_bKeepFramingOnViewAngle = FALSE;
                 }
                 if (pBehavior->GetType() == AUR_BEHAVIOR_CAMERA_FREELOOK)

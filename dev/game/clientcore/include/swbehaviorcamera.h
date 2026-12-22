@@ -215,7 +215,7 @@ public:
     float m_fDesiredPitch;
     float m_fTurnAcceleration;
 #endif
-    float m_fDistance;
+    float m_fDist;
     float m_fSpeed;
     float m_fMaximumDistance;
     float m_fPresetPitch;
@@ -287,16 +287,16 @@ public:
     void SetTarget(CAurObject* pTarget);
 
     SafePointer<CAurObject> m_pTarget;
-    float m_fYaw;
-    float m_fSpeedYaw;
-    float m_fDesiredPitch;
-    float m_fDesiredDistance;
-    float m_fLogYaw;
-    float m_fLogPitch;
-    float m_fLogDistance;
-    float m_fHeight;
-    float m_fDesiredHeight;
-    float m_fLogHeight;
+    float m_yaw;
+    float m_speedYaw;
+    float m_desiredPitch;
+    float m_desiredDistance;
+    float m_logYaw;
+    float m_logPitch;
+    float m_logDistance;
+    float m_height;
+    float m_desiredHeight;
+    float m_logHeight;
 };
 
 #endif
