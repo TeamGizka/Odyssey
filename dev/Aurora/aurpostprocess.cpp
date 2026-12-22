@@ -1556,6 +1556,10 @@ int addFaceToSimulatedCache(const MaxFace& face, int nCacheSize, CacheType nType
                 lstCache.DelIndex(nIndex);
             }
             lstCache.Insert(nVertex, 0);
+            if (lstCache.m_nCount > nCacheSize)
+            {
+                lstCache.m_nCount--;
+            }
         }
         else
         {
@@ -1564,10 +1568,10 @@ int addFaceToSimulatedCache(const MaxFace& face, int nCacheSize, CacheType nType
                 continue;
             }
             lstCache.Insert(nVertex, 0);
-        }
-        if (lstCache.m_nCount > nCacheSize)
-        {
-            lstCache.m_nCount--;
+            if (lstCache.m_nCount > nCacheSize)
+            {
+                lstCache.m_nCount--;
+            }
         }
     }
     return nMisses;

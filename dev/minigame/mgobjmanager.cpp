@@ -1659,7 +1659,7 @@ CMGProjectile* CMGObjManager::AddDamageOverTime(int nWeapon, Vector& vPosition, 
 
         pProjectile->m_sFireSound = m_pWeaponParams[nWeapon].m_sFireSound.CStr();
         pProjectile->m_sDeathSound = m_pWeaponParams[nWeapon].m_sDeathSound.CStr();
-        pProjectile->Spawn(&m_pWeaponParams[nWeapon], vPosition, nTeam, eElement);
+        m_aDamageOverTimes[nSlot].Spawn(&m_pWeaponParams[nWeapon], vPosition, nTeam, eElement);
 
         return pProjectile;
     }

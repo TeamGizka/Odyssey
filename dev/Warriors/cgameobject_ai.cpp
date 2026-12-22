@@ -2783,8 +2783,9 @@ unsigned long CGameObject_AI::AIActionWait(CAIActionNode* pNode)
     {
         return CGameObject::ACTION_FAILED;
     }
-    void* pParam = pNode->m_apParam[0];
-    unsigned long nWait = (unsigned long)(*(float*)&pParam * 1000.0f);
+    float fWaitDuration;
+    memcpy(&fWaitDuration, &pNode->m_apParam[0], sizeof(float));
+    unsigned long nWait = (unsigned long)(fWaitDuration * 1000.0f);
     int nSemaphores = (int)pNode->m_apParam[1];
     if (nSemaphores > 0)
     {
@@ -3171,7 +3172,6 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     {
         bPlayHello = FALSE;
     }
-//
 //
 //
 //
