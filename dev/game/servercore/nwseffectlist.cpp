@@ -1731,8 +1731,8 @@ int CSWSEffectListHandler::OnApplySetStateInternal(CSWSObject* pObject,
         switch (nState)
         {
         case STATE_STUN:
-        case STATE_MIND_TRICK_18:
-        case STATE_MIND_TRICK_19:
+        case STATE_MIND_TRICK:
+        case STATE_DROID_SCRAMBLE:
             pAIStateEffect = new CGameEffect(pEffect);
             pAIStateEffect->m_nType = EFFECT_SET_AI_STATE;
             pAIStateEffect->SetInteger(0, SETSTATE_AI_NO_MOVEMENT);
@@ -1814,7 +1814,7 @@ int CSWSEffectListHandler::OnApplySetStateInternal(CSWSObject* pObject,
             pCreature->RecomputeAmbientAnimationState();
             break;
         case STATE_KNOCKDOWN:
-        case STATE_VARIANT_15:
+        case STATE_CRUSH:
         case STATE_VARIANT_17:
             pAIStateEffect = new CGameEffect(pEffect);
             pAIStateEffect->m_nType = EFFECT_SET_AI_STATE;
@@ -2581,18 +2581,18 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
 
                 if (!bWasDying && pCreature->GetIsPCDying())
                 {
-                    if (pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_3 &&
-                        pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_4 &&
-                        pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_14)
+                    if (pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_DEAD_BACK &&
+                        pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_DEAD_FRONT &&
+                        pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_DEAD_PRONE)
                     {
                         if (rand() % 2)
                         {
-                            pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_3);
+                            pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_DEAD_BACK);
                             pCreature->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
                         }
                         else
                         {
-                            pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_4);
+                            pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_DEAD_FRONT);
                             pCreature->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
                         }
                     }
@@ -2811,8 +2811,8 @@ int CSWSEffectListHandler::OnApplyPoison(CSWSObject* pObject,
                     nDcSave, CSWSCreature::SAVING_THROW_TYPE_POISON,
                     pEffect->GetCreator(), TRUE, 0, FALSE) != 0)
             {
-                if (pEffect->m_nSpellId == SPELL_ID_7 ||
-                    pEffect->m_nSpellId == SPELL_ID_38)
+                if (pEffect->m_nSpellId == FORCE_POWER_AFFLICTION ||
+                    pEffect->m_nSpellId == FORCE_POWER_PLAGUE)
                 {
                     CGameEffect* pResistedEffect = new CGameEffect(1);
                     if (pResistedEffect != NULL)
@@ -5120,18 +5120,18 @@ int CSWSEffectListHandler::OnApplyDeath(CSWSObject* pObject,
             CExoString* psDeathScript =
                 &pCreature->m_sScripts[CSWSCreature::SCRIPT_DEATH];
             g_pVirtualMachine->RunScript(psDeathScript, oidScriptObject, 1);
-            if (pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_3 &&
-                pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_4 &&
-                pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_14)
+            if (pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_DEAD_BACK &&
+                pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_DEAD_FRONT &&
+                pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_DEAD_PRONE)
             {
                 if (rand() % 2)
                 {
-                    pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_3);
+                    pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_DEAD_BACK);
                     pCreature->SetAnimation(CSWSObject::ANIMATION_IDLE);
                 }
                 else
                 {
-                    pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_4);
+                    pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_DEAD_FRONT);
                     pCreature->SetAnimation(CSWSObject::ANIMATION_IDLE);
                 }
             }
@@ -5741,7 +5741,7 @@ int CSWSEffectListHandler::OnApplySetState(CSWSObject* pObject,
                     return 1;
                 }
             }
-            else if (nState == STATE_MIND_TRICK_18)
+            else if (nState == STATE_MIND_TRICK)
             {
                 if (!bIgnoreImmunity &&
                     pStats->GetEffectImmunity(

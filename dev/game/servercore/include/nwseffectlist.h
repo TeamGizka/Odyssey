@@ -55,7 +55,7 @@ public:
         STATE_FORCE_JUMP_TARGET = 13,
 
         STATE_KNOCKDOWN = 14, STATE_DROID_CONFUSED = 16,
-        STATE_VARIANT_15 = 15, STATE_VARIANT_17 = 17
+        STATE_CRUSH = 15, STATE_VARIANT_17 = 17
     };
     enum VisualEffectSelector
     {
@@ -158,7 +158,7 @@ public:
     enum TrueSeeingScanLimit { TRUESEEING_LINKED_EFFECT_LIMIT = 75 };
 
     enum PureGoodBonus { PURE_GOOD_ABILITY_BONUS = 3 };
-    enum PoisonResistedSpell { SPELL_ID_7 = 7, SPELL_ID_38 = 38 };
+    enum PoisonResistedSpell { FORCE_POWER_AFFLICTION = 7, FORCE_POWER_PLAGUE = 38 };
 
 
     enum EntanglePenalty
@@ -183,7 +183,7 @@ public:
 
     enum SetStatePenalty { SETSTATE_SAVING_THROW_PENALTY = 2 };
 
-    enum { STATE_MIND_TRICK_18 = 18, STATE_MIND_TRICK_19 = 19 };
+    enum { STATE_MIND_TRICK = 18, STATE_DROID_SCRAMBLE = 19 };
 
 
     enum ArcaneSpellFailurePenalty

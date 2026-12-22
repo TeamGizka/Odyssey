@@ -3584,11 +3584,11 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectComplex(int nCommand, int nAr
         break;
     case COMMAND_EFFECT_MIND_TRICK:
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
-        pEffect->SetInteger(0, CSWSEffectListHandler::STATE_MIND_TRICK_18);
+        pEffect->SetInteger(0, CSWSEffectListHandler::STATE_MIND_TRICK);
         break;
     case COMMAND_EFFECT_DROID_SCRAMBLE:
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
-        pEffect->SetInteger(0, CSWSEffectListHandler::STATE_MIND_TRICK_19);
+        pEffect->SetInteger(0, CSWSEffectListHandler::STATE_DROID_SCRAMBLE);
         break;
     case COMMAND_EFFECT_CUTSCENE_HORRIFIED:
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;

@@ -458,44 +458,44 @@ void CSWSCreature::SetCombatMode(unsigned char nMode, BOOL bUpdate)
     if (nMode == SWSOBJECT_COMBAT_MODE_PARRY || nOldMode == SWSOBJECT_COMBAT_MODE_PARRY)
     {
         if (nMode == SWSOBJECT_COMBAT_MODE_PARRY)
-            SetActivity(ACTIVITY_BIT_10, TRUE, 0);
+            SetActivity(ACTIVITY_PARRY, TRUE, 0);
         else
-            SetActivity(ACTIVITY_BIT_10, FALSE, 0);
+            SetActivity(ACTIVITY_PARRY, FALSE, 0);
     }
     else if (nMode == SWSOBJECT_COMBAT_MODE_POWER_ATTACK || nOldMode == SWSOBJECT_COMBAT_MODE_POWER_ATTACK)
     {
         if (nMode == SWSOBJECT_COMBAT_MODE_POWER_ATTACK)
-            SetActivity(ACTIVITY_BIT_8, TRUE, 0);
+            SetActivity(ACTIVITY_POWER_ATTACK, TRUE, 0);
         else
-            SetActivity(ACTIVITY_BIT_8, FALSE, 0);
+            SetActivity(ACTIVITY_POWER_ATTACK, FALSE, 0);
     }
     else if (nMode == SWSOBJECT_COMBAT_MODE_IMPROVED_POWER_ATTACK || nOldMode == SWSOBJECT_COMBAT_MODE_IMPROVED_POWER_ATTACK)
     {
         if (nMode == SWSOBJECT_COMBAT_MODE_IMPROVED_POWER_ATTACK)
-            SetActivity(ACTIVITY_BIT_9, TRUE, 0);
+            SetActivity(ACTIVITY_IMPROVED_POWER_ATTACK, TRUE, 0);
         else
-            SetActivity(ACTIVITY_BIT_9, FALSE, 0);
+            SetActivity(ACTIVITY_IMPROVED_POWER_ATTACK, FALSE, 0);
     }
     else if (nMode == SWSOBJECT_COMBAT_MODE_COUNTERSPELL || nOldMode == SWSOBJECT_COMBAT_MODE_COUNTERSPELL)
     {
         if (nMode == SWSOBJECT_COMBAT_MODE_COUNTERSPELL)
-            SetActivity(ACTIVITY_BIT_11, TRUE, 0);
+            SetActivity(ACTIVITY_COUNTERSPELL, TRUE, 0);
         else
-            SetActivity(ACTIVITY_BIT_11, FALSE, 0);
+            SetActivity(ACTIVITY_COUNTERSPELL, FALSE, 0);
     }
     else if (nMode == SWSOBJECT_COMBAT_MODE_FLURRY_OF_BLOWS || nOldMode == SWSOBJECT_COMBAT_MODE_FLURRY_OF_BLOWS)
     {
         if (nMode == SWSOBJECT_COMBAT_MODE_FLURRY_OF_BLOWS)
-            SetActivity(ACTIVITY_BIT_12, TRUE, 0);
+            SetActivity(ACTIVITY_FLURRY_OF_BLOWS, TRUE, 0);
         else
-            SetActivity(ACTIVITY_BIT_12, FALSE, 0);
+            SetActivity(ACTIVITY_FLURRY_OF_BLOWS, FALSE, 0);
     }
     else if (nMode == SWSOBJECT_COMBAT_MODE_RAPID_SHOT || nOldMode == SWSOBJECT_COMBAT_MODE_RAPID_SHOT)
     {
         if (nMode == SWSOBJECT_COMBAT_MODE_RAPID_SHOT)
-            SetActivity(ACTIVITY_BIT_13, TRUE, 0);
+            SetActivity(ACTIVITY_RAPID_SHOT, TRUE, 0);
         else
-            SetActivity(ACTIVITY_BIT_13, FALSE, 0);
+            SetActivity(ACTIVITY_RAPID_SHOT, FALSE, 0);
     }
 }
 // PC 0x00542DF0 GOG 0x00542F10 Xbox 0x001CB6B0

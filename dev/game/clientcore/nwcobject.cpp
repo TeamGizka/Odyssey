@@ -756,9 +756,9 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                     }
                 }
 
-                if (m_nLoopingAnimation == CREATURE_ANIMATION_AMBIENT_13)
+                if (m_nLoopingAnimation == CREATURE_ANIMATION_FORCE_JUMP_TARGET)
                     nTransition = nPauseAnimation;
-                if (m_nLoopingAnimation == CREATURE_ANIMATION_WHIRLWIND || m_nLoopingAnimation == CREATURE_ANIMATION_AMBIENT_9)
+                if (m_nLoopingAnimation == CREATURE_ANIMATION_WHIRLWIND || m_nLoopingAnimation == CREATURE_ANIMATION_FORCE_PUSH)
                 {
                     AbortFireForgetAnimation(TRUE);
                     CSWCAnimBase* pAnimBase = m_pAnimBase;

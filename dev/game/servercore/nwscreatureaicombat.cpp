@@ -4637,8 +4637,8 @@ void CSWSCreature::DoCombatStep(unsigned char nStep, int nTime,
 BOOL CSWSCreature::GetFlatFooted()
 {
     if (m_bDebilitated == CSWSEffectListHandler::STATE_STUN ||
-        m_bDebilitated == CSWSEffectListHandler::STATE_MIND_TRICK_18 ||
-        m_bDebilitated == CSWSEffectListHandler::STATE_MIND_TRICK_19)
+        m_bDebilitated == CSWSEffectListHandler::STATE_MIND_TRICK ||
+        m_bDebilitated == CSWSEffectListHandler::STATE_DROID_SCRAMBLE)
     {
         return TRUE;
     }
@@ -4883,7 +4883,7 @@ void CSWSCreature::SetAttackSummaryFeedbackEffectData(int nState, OBJECT_ID oidT
                 pAttack->m_EffectBreakdown.m_bStateImmune = TRUE;
             break;
         }
-        case CSWSEffectListHandler::STATE_MIND_TRICK_18:
+        case CSWSEffectListHandler::STATE_MIND_TRICK:
         {
             CSWSCreatureStats* pStats = pTarget->m_pStats;
             if (pStats->GetEffectImmunity(CSWSEffectListHandler::IMMUNITY_TYPE_MIND_AFFECTING, this))
