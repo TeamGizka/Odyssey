@@ -227,7 +227,7 @@ void Camera::DrawSphere(float fRadius, const Vector& vCenter,
 Vector Camera::MapToScreen(Vector vPoint, bool bNormalize)
 {
     int aViewport[4];
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i != 4; ++i)
     {
         aViewport[i] = (&m_nViewPortX)[i];
     }
