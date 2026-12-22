@@ -19017,25 +19017,25 @@ int CVirtualMachineCommands::ExecuteCommandRestoreCreatureMaterial(int nCommandI
 {
     unsigned int oidCreature;
     CGameObject* pObject;
+    CCreature* pCreature;
 
     if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCreature))
     {
-        if (g_pAppBase->GetCampaign()->GetGameObject(oidCreature, &pObject) == CObjectStorage::RC_SUCCESS)
+        if (g_pAppBase->GetCampaign()->GetGameObject(oidCreature, &pObject) != CObjectStorage::RC_SUCCESS ||
+            (pCreature = pObject->AsCCreature()) == NULL)
         {
-            CCreature* pCreature = pObject->AsCCreature();
-            if (pCreature != NULL)
-            {
-                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->DeleteLocalMaterial();
-                if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) != NULL)
-                {
-                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->DeleteLocalMaterial();
-                }
-            }
+            return 0;
+        }
+        pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->DeleteLocalMaterial();
+        if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) != NULL)
+        {
+            pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->DeleteLocalMaterial();
         }
         return 0;
     }
     return VM_ERROR_STACK_POP;
 }
+//
 
 // PC 0x004914E0
 int CVirtualMachineCommands::ExecuteCommandRestoreFXStates(int nCommandId, int nParameters)

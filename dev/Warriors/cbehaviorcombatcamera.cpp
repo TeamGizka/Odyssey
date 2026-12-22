@@ -184,8 +184,8 @@ void CCameraCombat::AdjustCameraFocusFactors(CPlayerCreature* pPlayer)
 // PC 0x004127F0
 float CCameraCombat::CheckHeight(Vector vPosition)
 {
-    float fZ = vPosition.m_fZ;
-    float fHeight = fZ;
+    float fResult = vPosition.m_fZ;
+    float fHeight = vPosition.m_fZ;
     CGameObject* pTarget = m_pTarget1;
     if (pTarget == NULL)
     {
@@ -196,20 +196,20 @@ float CCameraCombat::CheckHeight(Vector vPosition)
         const Vector& vTarget = pTarget->GetPosition();
         fHeight = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vTarget, TRUE, FALSE);
     }
-    if (fHeight == CAMERA_GROUND_HEIGHT_INVALID)
+    if (fHeight != CAMERA_GROUND_HEIGHT_INVALID)
     {
-        return fZ;
+        if (fHeight - 1.0f > vPosition.m_fZ)
+        {
+            fResult = fHeight;
+        }
+        else if (vPosition.m_fZ > fHeight + m_fMaxHeight)
+        {
+            fResult = fHeight + m_fMaxHeight;
+        }
     }
-    if (fHeight - 1.0f > fZ)
-    {
-        return fHeight;
-    }
-    if (fZ > fHeight + m_fMaxHeight)
-    {
-        return fHeight + m_fMaxHeight;
-    }
-    return fZ;
+    return fResult;
 }
+//
 
 // PC 0x004128C0
 BOOL CCameraCombat::FindIntersection(Vector vStart1, Vector vDirection1, Vector vStart2, Vector vDirection2, Vector& vIntersection)

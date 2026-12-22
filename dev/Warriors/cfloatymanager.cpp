@@ -57,7 +57,7 @@ BOOL CFloatyManager::ResolveFloatyDisplayed(const CObjectId& oidSource, const CO
             }
             else if (pCreature->GetIsNeutral() && pCreature->m_nCombatState != 0)
             {
-                bDisplayed = FALSE;
+                // a neutral creature in combat shows no feedback
             }
             else if (nFeedback == FLOATY_FEEDBACK_COMBAT_AREA)
             {
@@ -65,8 +65,7 @@ BOOL CFloatyManager::ResolveFloatyDisplayed(const CObjectId& oidSource, const CO
             }
             else if (nFeedback == FLOATY_FEEDBACK_PARTY)
             {
-                CObjectId oidHenchman;
-                oidHenchman = pPlayer->GetCurrentHenchmenObjectId();
+                CObjectId oidHenchman = pPlayer->GetCurrentHenchmenObjectId();
                 if (oidSource == oidHenchman || oidTarget == oidHenchman)
                 {
                     bDisplayed = TRUE;

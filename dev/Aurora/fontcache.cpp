@@ -789,9 +789,9 @@ void CResourceLoader::ResourceQueueClose()
         }
         m_pResourceMap->clear();
         ResourceMap* pResourceMap = m_pResourceMap;
-        if (pResourceMap != NULL)
+        if (m_pResourceMap != NULL)
         {
-            pResourceMap->~ResourceMap();
+            m_pResourceMap->~ResourceMap();
             free(pResourceMap);
         }
         m_pResourceMap = NULL;
