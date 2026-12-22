@@ -1316,20 +1316,20 @@ void CPanelWorldMap::SetCurrentArea(int nArea)
         m_lblText.SetEnabledFlag(TRUE);
         CGuiExtent cArea = m_lAreas[nArea]->m_cMapExtent;
         CGuiExtent cSelect = m_lblSelect.m_cExtent;
-        cSelect.m_nTop = cArea.m_nTop - 4;
         cSelect.m_nLeft = cArea.m_nLeft - 4;
+        cSelect.m_nTop = cArea.m_nTop - 4;
         m_lblSelect.SetExtent(cSelect);
         m_bFlipped = m_lAreas[nArea]->m_bFlipped;
         CGuiExtent cText;
         m_lblText.m_cText.m_cParams.SetStrRef(m_lAreas[nArea]->m_nNameStrRef);
-        cText.m_nTop = cArea.m_nTop + cArea.m_nHeight;
+        cText.m_nTop = cSelect.m_nTop + cSelect.m_nHeight;
         int nWidth = m_lblText.m_cText.GetIdealWidth(TRUE);
         if (nWidth > 200)
             nWidth = 200;
         cText.m_nWidth = nWidth + 2 * m_lblText.m_cBorder.m_cParams.GetBorderDim();
         m_lblText.SetExtent(cText);
         cText.m_nHeight = m_lblText.m_cText.GetIdealHeight(cText.m_nWidth) + 2 * m_lblText.m_cBorder.m_cParams.GetBorderDim();
-        cText.m_nLeft = cArea.m_nLeft + (cArea.m_nWidth >> 1) - (cText.m_nWidth >> 1);
+        cText.m_nLeft = cSelect.m_nLeft + (cSelect.m_nWidth >> 1) - (cText.m_nWidth >> 1);
         m_lblText.SetExtent(cText);
         if (cText.m_nLeft + cText.m_nWidth > m_cExtent.m_nWidth)
         {
