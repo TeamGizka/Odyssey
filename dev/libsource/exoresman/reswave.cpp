@@ -5,9 +5,9 @@
 // PC 0x005DF1B0  Xbox 0x00303510
 CResWave::CResWave()
 {
-    m_bServiced = 0;
-    m_bDataOwned = 0;
-    m_bLegacyHeader = 0;
+    m_bServiced = FALSE;
+    m_bDataOwned = FALSE;
+    m_bLegacyHeader = FALSE;
     m_nDataSize = 0;
 #ifndef _XBOX
     m_nUnknown38 = 0;
@@ -23,36 +23,36 @@ unsigned long CResWave::GetWaveSize()
     return m_nDataSize;
 }
 // Dead code: not in the PC executable
-int CResWave::IsLoaded()
+BOOL CResWave::IsLoaded()
 {
     return m_bServiced;
 }
 // Dead code: not in the PC executable
-int CResWave::IsCompressed()
+BOOL CResWave::IsCompressed()
 {
     return m_bDataOwned;
 }
 // Dead code: not in the PC executable
-int CResWave::IsModifiedWav()
+BOOL CResWave::IsModifiedWav()
 {
     return m_bLegacyHeader;
 }
 
 #ifdef _XBOX
 // PC 0x005DF1F0  Xbox 0x00303540
-int CResWave::OnResourceFreed()
+BOOL CResWave::OnResourceFreed()
 {
-    m_bServiced = 0;
-    m_bDataOwned = 0;
-    m_bLegacyHeader = 0;
+    m_bServiced = FALSE;
+    m_bDataOwned = FALSE;
+    m_bLegacyHeader = FALSE;
     m_nDataSize = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x005DF230  Xbox 0x00303560
-int CResWave::OnResourceServiced()
+BOOL CResWave::OnResourceServiced()
 {
-    m_bServiced = 1;
-    return 1;
+    m_bServiced = TRUE;
+    return TRUE;
 }
 
 void* CResWave::GetData()
@@ -60,23 +60,23 @@ void* CResWave::GetData()
     return m_pResource;
 }
 #else
-int CResWave::OnResourceFreed()  // PC 0x005DF1F0  Xbox 0x00303540
+BOOL CResWave::OnResourceFreed()  // PC 0x005DF1F0  Xbox 0x00303540
 {
-    if (m_bDataOwned != 0)
+    if (m_bDataOwned != FALSE)
     {
         AIL_mem_free_lock(m_pResource);
         m_pResource = 0;
     }
 
-    m_bServiced = 0;
-    m_bDataOwned = 0;
-    m_bLegacyHeader = 0;
+    m_bServiced = FALSE;
+    m_bDataOwned = FALSE;
+    m_bLegacyHeader = FALSE;
     m_nDataSize = 0;
     m_nUnknown38 = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x005DF230  Xbox 0x00303560
-int CResWave::OnResourceServiced()
+BOOL CResWave::OnResourceServiced()
 {
     AILSOUNDINFO SoundInfo;
     void* pOutput;
@@ -92,15 +92,15 @@ int CResWave::OnResourceServiced()
                                        &m_nDataSize, 0) != 0)
                 {
         
-                    m_bDataOwned = 1;
+                    m_bDataOwned = TRUE;
                     g_pExoResMan->FreeResourceData(this);
                     m_pResource = pOutput;
-                    m_bServiced = 1;
-                    return 1;
+                    m_bServiced = TRUE;
+                    return TRUE;
                 }
                 else
                 {
-                    return 0;
+                    return FALSE;
                 }
             }
         }
@@ -112,39 +112,39 @@ int CResWave::OnResourceServiced()
                 {
                     if (AIL_decompress_ADPCM(&SoundInfo, &pOutput, &m_nDataSize) == 0)
                     {
-                        return 0;
+                        return FALSE;
                     }
     
-                    m_bDataOwned = 1;
+                    m_bDataOwned = TRUE;
                     g_pExoResMan->FreeResourceData(this);
                     m_pResource = pOutput;
                 }
-                m_bServiced = 1;
-                return 1;
+                m_bServiced = TRUE;
+                return TRUE;
             }
             else
             {
-                return 0;
+                return FALSE;
             }
         }
         CLegacyWaveHeader* pLegacy = (CLegacyWaveHeader*) m_pResource;
         unsigned long* pOffsetData = (unsigned long*) (pLegacy + 1);
         if (*pOffsetData != WAVE_RIFF_FILE_TYPE)
         {
-            return 0;
+            return FALSE;
         }
 
-        m_bLegacyHeader = 1;
+        m_bLegacyHeader = TRUE;
         if (AIL_WAV_info(pOffsetData, &SoundInfo) == 1)
         {
             if (SoundInfo.format == WAVE_FORMAT_IMA_ADPCM)
             {
                 if (AIL_decompress_ADPCM(&SoundInfo, &pOutput, &m_nDataSize) == 0)
                 {
-                    return 0;
+                    return FALSE;
                 }
 
-                m_bDataOwned = 1;
+                m_bDataOwned = TRUE;
                 g_pExoResMan->FreeResourceData(this);
                 m_pResource = pOutput;
             }
@@ -159,13 +159,13 @@ int CResWave::OnResourceServiced()
                                    GetSize() - sizeof(CBMUFileHeader), ".mp3", &pOutput,
                                    &m_nDataSize, 0) != 0)
             {
-                m_bDataOwned = 1;
+                m_bDataOwned = TRUE;
                 g_pExoResMan->FreeResourceData(this);
                 m_pResource = pOutput;
             }
             else
             {
-                return 0;
+                return FALSE;
             }
         }
         else
@@ -176,28 +176,28 @@ int CResWave::OnResourceServiced()
                 {
                     if (AIL_decompress_ADPCM(&SoundInfo, &pOutput, &m_nDataSize) == 0)
                     {
-                        return 0;
+                        return FALSE;
                     }
     
-                    m_bDataOwned = 1;
+                    m_bDataOwned = TRUE;
                     g_pExoResMan->FreeResourceData(this);
                     m_pResource = pOutput;
                 }
             }
             else
             {
-                return 0;
+                return FALSE;
             }
         }
     }
 
-    m_bServiced = 1;
-    return 1;
+    m_bServiced = TRUE;
+    return TRUE;
 }
 // PC 0x005DF360
 void* CResWave::GetData()
 {
-    if (m_bDataOwned == 0 && m_bLegacyHeader == 1)
+    if (m_bDataOwned == FALSE && m_bLegacyHeader == TRUE)
     {
         return (CLegacyWaveHeader*) m_pResource + 1;
     }

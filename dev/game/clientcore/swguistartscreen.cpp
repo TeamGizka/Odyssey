@@ -34,7 +34,7 @@ void CSWGuiStartScreen::Draw(float fElapsed)
 
         if (m_fIdleTime > STARTSCREEN_ATTRACT_TIME)
         {
-            int bSkipped = 0;
+            BOOL bSkipped = FALSE;
             m_fIdleTime = 0.0f;
             g_pAppManager->GetClientExoApp()->PlayMovie("sizzle", bSkipped, 1, 0);
             m_bResetIdleTime = 1;

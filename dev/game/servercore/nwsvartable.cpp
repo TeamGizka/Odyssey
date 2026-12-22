@@ -91,7 +91,7 @@ void CSWSScriptVarTable::SaveVarTable(CResGFF* pRes, CResStruct* pStruct)
 }
 // PC 0x0059A390  Xbox 0x00243570
 CSWSScriptVar* CSWSScriptVarTable::MatchIndex(const CExoString& sName,
-                                              unsigned long nType, int bCreate)
+                                              unsigned long nType, BOOL bCreate)
 {
     for (int i = 0; i < num; i++)
     {
@@ -203,7 +203,7 @@ CScriptLocation CSWSScriptVarTable::GetLocation(const CExoString& sName)
     return lLocation;
 }
 #ifndef _XBOX
-void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, int bLoading)  // PC 0x0059A6F0  Xbox 0x00243920
+void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, BOOL bLoading)  // PC 0x0059A6F0  Xbox 0x00243920
 {
     MatchIndex(sName, SCRIPTVAR_TYPE_INT, 1)->m_nValue = nValue;
 
@@ -326,7 +326,7 @@ void CSWSScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
     CResList lstVars;
     CResStruct sElement;
     CResStruct sLocation;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (pRes->GetList(&lstVars, pStruct, "VarTable"))
     {
@@ -388,7 +388,7 @@ void CSWSScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
 
 #ifdef _XBOX
 // PC 0x0059A6F0  Xbox 0x00243920
-void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, int bLoading)
+void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, BOOL bLoading)
 {
     MatchIndex(sName, SCRIPTVAR_TYPE_INT, 1)->m_nValue = nValue;
 

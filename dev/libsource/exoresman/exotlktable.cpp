@@ -27,7 +27,7 @@ CTlkFile::CTlkFile(const CExoString& sResRef)
     memset(&m_nFileType, 0, 20);
 }
 // PC 0x0041D890  Xbox 0x00143170
-int CTlkFile::ReadHeader()
+BOOL CTlkFile::ReadHeader()
 {
     SeekBeginning();
 
@@ -50,7 +50,7 @@ CTlkTable::CTlkTable()
     m_nLanguageTokenCount = 0;
     m_pCustomTokens = NULL;
     m_nCustomTokenCount = 0;
-    m_bDebugMode = 0;
+    m_bDebugMode = FALSE;
 }
 
 inline void TlkTableProbeFile(const CExoString& sResRef, CTlkTable::SCustomToken* pToken)
@@ -67,7 +67,7 @@ inline void TlkTableReleaseEntries(CTlkFile* pFile, CTlkTable::SCustomToken* pTo
     delete[] pTokens;
 }
 // PC 0x0041D920  Xbox 0x00143220
-int CTlkTable::AddFile(const CExoString& sResRef, int nContentPkg)
+BOOL CTlkTable::AddFile(const CExoString& sResRef, int nContentPkg)
 {
     if (nContentPkg < 0 || nContentPkg > NUM_CONTENT_PKGS || sResRef == "")
     {
@@ -113,7 +113,7 @@ int CTlkTable::AddFile(const CExoString& sResRef, int nContentPkg)
 
 #ifndef _XBOX
 // Dead code: not in the PC executable
-int CTlkTable::ExoIsDBCSLeadByte(unsigned char c)
+BOOL CTlkTable::ExoIsDBCSLeadByte(unsigned char c)
 {
     if (IsDBCSLeadByte(c) || c > 0x7f)
     {
@@ -173,8 +173,8 @@ void CTlkTable::SetCustomToken(int nToken, const CExoString& sValue)
     m_nCustomTokenCount++;
 }
 // PC 0x0041E550  Xbox 0x00143EE0
-int CTlkTable::Fetch(unsigned long nStrRef, STR_RES& pResult,
-                     unsigned char nGender)
+BOOL CTlkTable::Fetch(unsigned long nStrRef, STR_RES& pResult,
+                      unsigned char nGender)
 {
     int nResult;
 
@@ -189,11 +189,11 @@ int CTlkTable::Fetch(unsigned long nStrRef, STR_RES& pResult,
     return nResult;
 }
 // PC 0x0041E5A0  Xbox 0x00143F30
-int CTlkTable::OpenFile(const CExoString& sResRef)
+BOOL CTlkTable::OpenFile(const CExoString& sResRef)
 {
     if (!AddFile(sResRef, 0))
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_pLanguageTokens != NULL)
@@ -206,7 +206,7 @@ int CTlkTable::OpenFile(const CExoString& sResRef)
 
     if (!c2DA.Load2DArray())
     {
-        return 0;
+        return FALSE;
     }
 
     m_nLanguageTokenCount = c2DA.m_nNumRows;
@@ -243,7 +243,7 @@ int CTlkTable::OpenFile(const CExoString& sResRef)
         EXOXBOXASSERT(nSortIdx == 0 || m_pLanguageTokens[nSortIdx].m_nHash > m_pLanguageTokens[nSortIdx - 1].m_nHash);
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0041E8F0  Xbox 0x00144280
 CExoString CTlkTable::GetSimpleString(unsigned long nStrRef)
@@ -281,10 +281,10 @@ CTlkTable::~CTlkTable()
     }
 }
 // PC 0x0041E1A0  Xbox 0x00143AD0
-int CTlkTable::FetchInternal(unsigned long nStrRef, STR_RES& strRes, int bParseTokens)
+BOOL CTlkTable::FetchInternal(unsigned long nStrRef, STR_RES& strRes, BOOL bParseTokens)
 {
     CExoString sString;
-    int bFound = FALSE;
+    BOOL bFound = FALSE;
     CExoString sError;
     sError.Format("Invalid STRREF %d passed to Fetch", nStrRef);
 
@@ -408,7 +408,7 @@ void CTlkTable::ParseStr(CExoString& sText)
             if (pText[nPos + 1] == '<')
             {
                 ++nPos;
-                int bParsing = m_bParsing;
+                BOOL bParsing = m_bParsing;
                 if (!bParsing)
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
@@ -417,7 +417,7 @@ void CTlkTable::ParseStr(CExoString& sText)
             }
             else
             {
-                int bParsing = m_bParsing;
+                BOOL bParsing = m_bParsing;
                 if (!bParsing)
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);

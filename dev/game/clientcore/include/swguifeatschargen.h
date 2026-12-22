@@ -37,7 +37,7 @@ public:
     };
 
     CSWGuiFeatsCharGen(CSWGuiManager* pManager, CSWCCreature* pCreature,
-                       int bLevelUp, int bBonusFeatSelection);
+                       BOOL bLevelUp, BOOL bBonusFeatSelection);
 
     CSWCCreature* m_pCreature;
 

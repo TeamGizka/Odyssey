@@ -75,7 +75,7 @@ void CSWGuiMainMenu::OnNewGamePicked(CSWGuiControl* pControl)
 #endif
         {
 #ifdef _XBOX
-            int bSelected = pControl->m_bSelected;
+            BOOL bSelected = pControl->m_bSelected;
             if (bSelected)
 #else
             if (pControl->m_bSelected)
@@ -129,7 +129,7 @@ void CSWGuiMainMenu::OnLoadSaveGame(CSWGuiControl* pControl)
 #endif
         {
 #ifdef _XBOX
-            int bSelected = pControl->m_bSelected;
+            BOOL bSelected = pControl->m_bSelected;
             if (bSelected)
 #else
             if (pControl->m_bSelected)
@@ -161,7 +161,7 @@ void CSWGuiMainMenu::OnMoviesPicked(CSWGuiControl* pControl)
 #endif
         {
 #ifdef _XBOX
-            int bSelected = pControl->m_bSelected;
+            BOOL bSelected = pControl->m_bSelected;
             if (bSelected)
 #else
             if (pControl->m_bSelected)
@@ -203,7 +203,7 @@ void CSWGuiMainMenu::OnOptionsPicked(CSWGuiControl* pControl)
 #endif
         {
 #ifdef _XBOX
-            int bSelected = pControl->m_bSelected;
+            BOOL bSelected = pControl->m_bSelected;
             if (bSelected)
 #else
             pClickedControl = pControl;
@@ -379,7 +379,7 @@ inline void CSWGuiMainMenu::OnPanelAdded()  // PC 0x0067B6C0  Xbox 0x000A1880
     __int64 nNeededUnits = 3200;
     CExoString sAutoSave;
     sAutoSave.Format("SAVES:%06d - %s", 1, "AUTOSAVE");
-    int bCreated = g_pExoResMan->CreateDirectory2(sAutoSave) == 0;
+    BOOL bCreated = g_pExoResMan->CreateDirectory2(sAutoSave) == 0;
     if (!bCreated)
     {
         nNeededUnits = 4800;
@@ -415,7 +415,7 @@ inline void CSWGuiMainMenu::OnPanelAdded()  // PC 0x0067B6C0  Xbox 0x000A1880
 void CSWGuiMainMenu::OnModulePicked(CSWGuiControl* pControl)
 {
     int bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected != FALSE)
     {
         CExoString sMessage;
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
@@ -702,7 +702,7 @@ CSWGuiMainMenu::CSWGuiMainMenu(CSWGuiManager* pManager)
 #endif
     CAurCamera* pCamera = m_view3D.m_cScene.m_pCamera;
     CAurScene* pScene = m_view3D.m_cScene.m_pScene;
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
         CAurObject* pModel = m_view3D.m_cScene.AddModel("mainmenu", -1);

@@ -17,7 +17,7 @@ template void CExoArrayList<CSWRoomSurfaceMeshAABBNode>::Add(CSWRoomSurfaceMeshA
 static inline void TraceRoomSurfaceMesh();
 #define SWROOMSURFACEMESH_TRACE() TraceRoomSurfaceMesh()
 
-int g_bRenderClipWalkable = 0;
+BOOL g_bRenderClipWalkable = FALSE;
 
 float checkaabbtime;
 // PC 0x00580920  Xbox 0x001E1760
@@ -118,7 +118,7 @@ void CSWRoomSurfaceMesh::ComputeTriangleAdjacency()
                 pVertexIndices[nTriangle * 7 + 4] = m_pFaces[nTriangle * 3 + 2];
         }
 
-        int bFoundEdge = 0;
+        BOOL bFoundEdge = FALSE;
         for (int nFirst = 0; nFirst < m_nAdjacencyCount; ++nFirst)
         {
             for (int nFirstEdge = 1; nFirstEdge < 7; ++nFirstEdge)
@@ -132,9 +132,9 @@ void CSWRoomSurfaceMesh::ComputeTriangleAdjacency()
                             pVertexIndices[nFirst * 7 + nFirstEdge] ==
                                 pVertexIndices[nSecond * 7 + nSecondEdge])
                         {
-                            if (bFoundEdge == 0)
+                            if (bFoundEdge == FALSE)
                             {
-                                bFoundEdge = 1;
+                                bFoundEdge = TRUE;
                             }
                             else
                             {
@@ -144,7 +144,7 @@ void CSWRoomSurfaceMesh::ComputeTriangleAdjacency()
                                     (nSecondEdge < 4 ? nSecondEdge % 4 - 1 : 6 - nSecondEdge);
                                 m_pTriangleAdjacency[nFirstIndex] = nSecondIndex;
                                 m_pTriangleAdjacency[nSecondIndex] = nFirstIndex;
-                                bFoundEdge = 0;
+                                bFoundEdge = FALSE;
                             }
                         }
                     }
@@ -212,7 +212,7 @@ inline void AddExternalEdge(
     CExoStaticArrayList<CSWRoomSurfaceExternalEdge>& lstEdges,
     CSWRoomSurfaceExternalEdge edge)
 {
-    if (lstEdges.m_bStatic == 0)
+    if (lstEdges.m_bStatic == FALSE)
     {
         lstEdges.CExoArrayList<CSWRoomSurfaceExternalEdge>::Add(edge);
     }
@@ -273,7 +273,7 @@ int CSWRoomSurfaceMesh::LoadMeshBinary(CResBWM* pMesh)
         m_lstExternalEdges.element = pEdges;
         m_lstExternalEdges.num = nEdgeCount;
         m_lstExternalEdges.array_size = nEdgeCount;
-        m_lstExternalEdges.m_bStatic = 1;
+        m_lstExternalEdges.m_bStatic = TRUE;
     }
 
     int nAABBCount =
@@ -289,7 +289,7 @@ int CSWRoomSurfaceMesh::LoadMeshBinary(CResBWM* pMesh)
         m_lstAABBNodes.element = pAABBNodes;
         m_lstAABBNodes.num = nAABBCount;
         m_lstAABBNodes.array_size = nAABBCount;
-        m_lstAABBNodes.m_bStatic = 1;
+        m_lstAABBNodes.m_bStatic = TRUE;
     }
 
     int nPerimeterCount =
@@ -303,27 +303,27 @@ int CSWRoomSurfaceMesh::LoadMeshBinary(CResBWM* pMesh)
         m_lstPerimeters.element = pPerimeters;
         m_lstPerimeters.num = nPerimeterCount;
         m_lstPerimeters.array_size = nPerimeterCount;
-        m_lstPerimeters.m_bStatic = 1;
+        m_lstPerimeters.m_bStatic = TRUE;
     }
 
     return 1;
 }
 // PC 0x00580BE0  Xbox 0x001E1AB0
-int CSWRoomSurfaceMesh::GetEdgeVertex(int nEdge, Vector& vVertex)
+BOOL CSWRoomSurfaceMesh::GetEdgeVertex(int nEdge, Vector& vVertex)
 {
     if (nEdge < m_lstExternalEdges.num)
     {
         vVertex =
             m_pVertices[m_pFaces[m_lstExternalEdges[nEdge].m_nEdge]];
-        return 1;
+        return TRUE;
     }
 
     vVertex = Vector(0.0f, 0.0f, 0.0f);
-    return 0;
+    return FALSE;
 }
 // PC 0x00580C60  Xbox 0x001E1B30
-int CSWRoomSurfaceMesh::GetEdgeVertices(int nEdge, Vector& vFirst,
-                                        Vector& vSecond)
+BOOL CSWRoomSurfaceMesh::GetEdgeVertices(int nEdge, Vector& vFirst,
+                                         Vector& vSecond)
 {
     int nEdgeCount = m_lstExternalEdges.num;
 
@@ -335,29 +335,29 @@ int CSWRoomSurfaceMesh::GetEdgeVertices(int nEdge, Vector& vFirst,
         vSecond = m_pVertices
             [m_pFaces[m_lstExternalEdges[nEdge + 1 == nEdgeCount ? 0 : nEdge + 1]
                           .m_nEdge]];
-        return 1;
+        return TRUE;
     }
 
     vFirst = Vector(0.0f, 0.0f, 0.0f);
     vSecond = Vector(0.0f, 0.0f, 0.0f);
-    return 0;
+    return FALSE;
 }
 // Dead code: not in the PC executable
-int CSWRoomSurfaceMesh::SetEdgeVertex(int nEdge, Vector& vVertex)
+BOOL CSWRoomSurfaceMesh::SetEdgeVertex(int nEdge, Vector& vVertex)
 {
     if (nEdge < m_lstExternalEdges.num)
     {
         m_pVertices[m_pFaces[m_lstExternalEdges[nEdge].m_nEdge]] = vVertex;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00580D50  Xbox 0x001E1C20
 int CSWRoomSurfaceMesh::WeldEdgeVertices(CSWRoomSurfaceMesh* pOther,
                                          float fTolerance, Vector* pvPosition,
                                          Vector* pvOtherPosition)
 {
-    if (m_bBinary != 0)
+    if (m_bBinary != FALSE)
     {
         return 0;
     }
@@ -395,7 +395,7 @@ int CSWRoomSurfaceMesh::SetRoomAdjacency(CSWRoomSurfaceMesh* pOther,
                                           const Vector& vOtherPosition)
 {
     int nPerimeter = 0;
-    if (m_bBinary != 0)
+    if (m_bBinary != FALSE)
     {
         return 0;
     }
@@ -533,18 +533,18 @@ template <> CExoArrayList<CSWRoomSurfaceMeshAABBNode>::~CExoArrayList()
 }
 #endif
 // PC 0x00582D70  Xbox 0x001E3DE0
-int CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
-                                     unsigned long nDataSize)
+BOOL CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
+                                      unsigned long nDataSize)
 {
     if (m_pFaces != NULL)
-        return 1;
+        return TRUE;
     char* pLine = new char[SWROOMSURFACEMESH_LINE_LENGTH];
     if (pLine == NULL)
-        return 0;
+        return FALSE;
     unsigned char* pCurrentData = pData;
     unsigned long nRemaining = nDataSize;
-    int bInAABB = 0;
-    int bFoundAABB = 0;
+    BOOL bInAABB = FALSE;
+    BOOL bFoundAABB = FALSE;
     float fPositionX = 0.0f;
     float fPositionY = 0.0f;
     float fPositionZ = 0.0f;
@@ -563,19 +563,19 @@ int CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
         if (strncmp(pText, "node", 4) == 0)
         {
             pText += 4;
-            bInAABB = 0;
+            bInAABB = FALSE;
             if (strncmp(pText, " aabb", 5) == 0)
             {
-                bInAABB = 1;
-                bFoundAABB = 1;
+                bInAABB = TRUE;
+                bFoundAABB = TRUE;
             }
         }
         if (strncmp(pText, "endnode", 7) == 0)
         {
-            bInAABB = 0;
+            bInAABB = FALSE;
             continue;
         }
-        if (bInAABB != 1)
+        if (bInAABB != TRUE)
             continue;
         if (strncmp(pText, "position", 8) == 0)
         {
@@ -610,7 +610,7 @@ int CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
                 {
                     LoadDefaultMesh();
                     delete[] pLine;
-                    return 1;
+                    return TRUE;
                 }
                 sscanf(pLine, "%f %f %f", &m_pVertices[nVertex].m_fX,
                        &m_pVertices[nVertex].m_fY, &m_pVertices[nVertex].m_fZ);
@@ -640,7 +640,7 @@ int CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
                 {
                     LoadDefaultMesh();
                     delete[] pLine;
-                    return 1;
+                    return TRUE;
                 }
                 int nSmoothingGroup, nTexture0, nTexture1, nTexture2;
                 sscanf(pLine, "%d %d %d %d %d %d %d %d",
@@ -658,7 +658,7 @@ int CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
             pnNonWalkableMap = new int[m_nFaceCount];
             for (nFace = 0; nFace < m_nFaceCount; nFace++)
             {
-                int bWalkable;
+                BOOL bWalkable;
                 {
                     CExoString sColumn("Walk");
                     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -666,7 +666,7 @@ int CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
                     pSurfaceMaterial->GetINTEntry(
                         pnMaterials[nFace], sColumn, &bWalkable);
                 }
-                if (bWalkable != 0)
+                if (bWalkable != FALSE)
                 {
                     pnWalkableMap[nFace] = nWalkable;
                     pnNonWalkableMap[nFace] = -1;
@@ -759,16 +759,16 @@ int CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
                         delete[] pnWalkableMap;
                         delete[] pnNonWalkableMap;
                         delete[] pnOriginalFaces;
-                        return 1;
+                        return TRUE;
                     }
                     pText = pLine;
                 }
                 else
                 {
-                    int bClimbing;
+                    BOOL bClimbing;
                     do
                     {
-                        bClimbing = 0;
+                        bClimbing = FALSE;
                         if (lstParents.num > 0)
                         {
                             CSWRoomSurfaceMeshAABBNode* pParent = lstParents[lstParents.num - 1];
@@ -790,13 +790,13 @@ int CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
                                     delete[] pnWalkableMap;
                                     delete[] pnNonWalkableMap;
                                     delete[] pnOriginalFaces;
-                                    return 1;
+                                    return TRUE;
                                 }
                                 pText = pLine;
                             }
                             else
                             {
-                                bClimbing = 1;
+                                bClimbing = TRUE;
                                 pParent->m_nRightChild = nCurrent;
                                 Vector vDifference =
                                     (lstNodes[pParent->m_nRightChild]->m_vMin +
@@ -819,7 +819,7 @@ int CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
                                 nCurrent = nParent;
                             }
                         }
-                    } while (bClimbing == 1);
+                    } while (bClimbing == TRUE);
                 }
             } while (lstParents.num > 0);
             m_nAABBRootNode = nCurrent;
@@ -835,14 +835,14 @@ int CSWRoomSurfaceMesh::LoadMeshText(unsigned char* pData,
     delete[] pnWalkableMap;
     delete[] pnNonWalkableMap;
     delete[] pnOriginalFaces;
-    if (bFoundAABB == 0)
+    if (bFoundAABB == FALSE)
         LoadDefaultMesh();
     else
     {
         ComputeTriangleAdjacency();
         ComputeRoomBorder();
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x00581320  Xbox 0x001E22A0
 CSWRoomSurfaceMeshHitInfo::CSWRoomSurfaceMeshHitInfo(unsigned long nMask)
@@ -967,7 +967,7 @@ int CSWRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd,
     return hitInfo.m_bHit;
 }
 // PC 0x00581720  Xbox 0x001E2710
-int CSWRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable,
+int CSWRoomSurfaceMesh::FindTriangle(const Vector& vPosition, BOOL bWalkable,
                                      Vector vDirection)
 {
     Vector vLocal = WorldToLocal(vPosition);
@@ -975,7 +975,7 @@ int CSWRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable,
     Vector vBottom(vLocal.m_fX, vLocal.m_fY, -1000.0f);
     CSWRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF);
 
-    if (bWalkable != 0)
+    if (bWalkable != FALSE)
     {
         CheckAABBWalkable(vTop, vBottom, hitInfo);
     }
@@ -991,7 +991,7 @@ int CSWRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable,
         vOffset *= 0.001f;
         vTop += vOffset;
         vBottom += vOffset;
-        if (bWalkable != 0)
+        if (bWalkable != FALSE)
         {
             CheckAABBWalkable(vTop, vBottom, hitInfo);
         }
@@ -1038,7 +1038,7 @@ int CSWRoomSurfaceMesh::GetSurfaceMaterialWalkCheckOnly(Vector vPosition)
 // PC 0x00581AF0  Xbox 0x001E2B30
 void CSWRoomSurfaceMesh::TransformToWorld(const Vector& vPosition)
 {
-    if (m_bBinary == 0)
+    if (m_bBinary == FALSE)
     {
         CSWCollisionMesh::TransformToWorld(vPosition);
         if (m_lstAABBNodes.num != 0)
@@ -1048,7 +1048,7 @@ void CSWRoomSurfaceMesh::TransformToWorld(const Vector& vPosition)
     }
 }
 // PC 0x00581B30  Xbox 0x001E2B70
-float CSWRoomSurfaceMesh::ComputeHeight(Vector vPosition, int bWalkable)
+float CSWRoomSurfaceMesh::ComputeHeight(Vector vPosition, BOOL bWalkable)
 {
     int nFace = FindTriangle(vPosition, bWalkable, Vector(1.0f, 1.0f, 0.0f));
 
@@ -1132,7 +1132,7 @@ void CSWRoomSurfaceMesh::ComputeRoomBorder()
         nEdge = lstEdges[nIndex]->m_nEdge;
         int nStartVertex = m_pFaces[nEdge];
         int nNextVertex;
-        int bComplete = 0;
+        BOOL bComplete = FALSE;
         while (!bComplete)
         {
             nNextVertex = m_pFaces[nEdge % 3 != 2 ? nEdge + 1 : nEdge - 2];
@@ -1147,7 +1147,7 @@ void CSWRoomSurfaceMesh::ComputeRoomBorder()
                     nProcessed++;
                     if (nStartVertex == m_pFaces[nEdge % 3 != 2 ? nEdge + 1 : nEdge - 2])
                     {
-                        bComplete = 1;
+                        bComplete = TRUE;
                         m_lstPerimeters.Add(nProcessed);
                     }
                     break;
@@ -1164,7 +1164,7 @@ void CSWRoomSurfaceMesh::ComputeRoomBorder()
     delete[] pnEdges;
 }
 // PC 0x00583E30  Xbox 0x001E4EB0
-int CSWRoomSurfaceMesh::ComputeClippedLineSegment(
+BOOL CSWRoomSurfaceMesh::ComputeClippedLineSegment(
     Vector vStart, Vector vEnd, Vector& vClippedStart, Vector& vClippedEnd,
     int& nFace)
 {
@@ -1179,11 +1179,11 @@ int CSWRoomSurfaceMesh::ComputeClippedLineSegment(
         {
             vClippedStart = vStart;
             vClippedEnd = vEnd;
-            return 1;
+            return TRUE;
         }
         vClippedStart = vStart;
         vClippedEnd = vEnd;
-        return 0;
+        return FALSE;
     }
 
     int nCrossings = IsPointInPolygon(vStart2D, vEnd2D, nFace);
@@ -1193,7 +1193,7 @@ int CSWRoomSurfaceMesh::ComputeClippedLineSegment(
     {
         vClippedStart = vStart;
         vClippedEnd = vEnd;
-        return 0;
+        return FALSE;
     }
     if (nCrossings % 2)
     {
@@ -1204,11 +1204,11 @@ int CSWRoomSurfaceMesh::ComputeClippedLineSegment(
         {
             vClippedStart = vStart;
             vClippedEnd = vEnd;
-            return 1;
+            return TRUE;
         }
         vClippedStart = vStart;
         vClippedEnd = m_lstCrossings[0];
-        return 1;
+        return TRUE;
     }
 
     vCrossings[0] = Vector(m_lstCrossings[0].m_fX,
@@ -1220,18 +1220,18 @@ int CSWRoomSurfaceMesh::ComputeClippedLineSegment(
     {
         vClippedStart = vStart;
         vClippedEnd = vEnd;
-        return 0;
+        return FALSE;
     }
     if (fLengthSquared <
         (vCrossings[1] - vStart2D) * (vCrossings[1] - vStart2D))
     {
         vClippedStart = m_lstCrossings[0];
         vClippedEnd = vEnd;
-        return 1;
+        return TRUE;
     }
     vClippedStart = m_lstCrossings[0];
     vClippedEnd = m_lstCrossings[1];
-    return 1;
+    return TRUE;
 }
 // PC 0x00582630  Xbox 0x001E36A0
 int CSWRoomSurfaceMesh::IsPointInPolygon(const Vector& vStart,
@@ -1247,7 +1247,7 @@ int CSWRoomSurfaceMesh::IsPointInPolygon(const Vector& vStart,
     float fStartDistance = vDirection * vStart;
     float fStartSide = vNormal * vStart;
     float fPreviousSide = fStartSide;
-    int bFoundFace = 0;
+    BOOL bFoundFace = FALSE;
     int nFirst = 0;
 
     for (int nPerimeter = 0; nPerimeter < m_lstPerimeters.num; nPerimeter++)
@@ -1281,7 +1281,7 @@ int CSWRoomSurfaceMesh::IsPointInPolygon(const Vector& vStart,
                     if (!bFoundFace)
                     {
                         nFace = nEdge;
-                        bFoundFace = 1;
+                        bFoundFace = TRUE;
                     }
                 }
             }
@@ -1299,7 +1299,7 @@ int CSWRoomSurfaceMesh::IsPointInPolygon(const Vector& vStart,
                     }
                     else
                     {
-                        int bSameSide =
+                        BOOL bSameSide =
                             (fPreviousSide < fStartSide && fNextSide < fStartSide) ||
                             (fPreviousSide > fStartSide && fNextSide > fStartSide);
                         fPreviousSide = fStartSide;
@@ -1311,7 +1311,7 @@ int CSWRoomSurfaceMesh::IsPointInPolygon(const Vector& vStart,
                     if (!bFoundFace)
                     {
                         nFace = nEdge;
-                        bFoundFace = 1;
+                        bFoundFace = TRUE;
                     }
                     if (fDistance != fStartDistance &&
                         ((fPreviousVertexSide < fStartSide && fNextSide < fStartSide) ||
@@ -1322,7 +1322,7 @@ int CSWRoomSurfaceMesh::IsPointInPolygon(const Vector& vStart,
                         if (!bFoundFace)
                         {
                             nFace = nEdge;
-                            bFoundFace = 1;
+                            bFoundFace = TRUE;
                         }
                     }
                 }
@@ -1335,14 +1335,14 @@ int CSWRoomSurfaceMesh::IsPointInPolygon(const Vector& vStart,
     return nCrossings;
 }
 // PC 0x00584220  Xbox 0x001E5260
-int CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
+BOOL CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
     const Vector& vStart, const Vector& vEnd, Vector& vClippedStart,
     Vector& vClippedEnd, float& fMinHeight, float& fMaxHeight, int& nFace)
 {
     if (!ComputeClippedLineSegment(vStart, vEnd, vClippedStart,
                                    vClippedEnd, nFace))
     {
-        return 0;
+        return FALSE;
     }
 
     int nTriangles = 0;
@@ -1359,7 +1359,7 @@ int CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
     int nTriangle = FindTriangle(vPosition, 1, vDirection);
     if (nTriangle == -1)
     {
-        return 0;
+        return FALSE;
     }
     if (nTriangle >= 0)
     {
@@ -1423,7 +1423,7 @@ int CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
             }
             if (nInside == 0)
             {
-                return 0;
+                return FALSE;
             }
             if (nInside == 3)
             {
@@ -1440,7 +1440,7 @@ int CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
                     fMaxHeight = vEndPosition.m_fZ;
                 else if (vEndPosition.m_fZ <= fMinHeight)
                     fMinHeight = vEndPosition.m_fZ;
-                return 1;
+                return TRUE;
             }
             if (nInside == 2)
             {
@@ -1452,7 +1452,7 @@ int CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
                     {
                         if (!IntersectLineSegments2d(vPosition, vEndPosition,
                             avVertices[i], avVertices[nNext], vCrossing))
-                            return 0;
+                            return FALSE;
                         nTriangle = anAdjacent[i];
                         vPosition = vCrossing;
                     }
@@ -1460,7 +1460,7 @@ int CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
             }
             else if (nInside == 1)
             {
-                int bFound = 0;
+                BOOL bFound = FALSE;
                 Vector vCrossing;
                 for (int i = 2; i >= 0 && !bFound; --i)
                 {
@@ -1469,13 +1469,13 @@ int CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
                         IntersectLineSegments2d(vPosition, vEndPosition,
                             avVertices[i], avVertices[nNext], vCrossing) == 1)
                     {
-                        bFound = 1;
+                        bFound = TRUE;
                         nTriangle = anAdjacent[i];
                         vPosition = vCrossing;
                     }
                 }
                 if (!bFound)
-                    return 0;
+                    return FALSE;
             }
         }
         if (nTriangles >= SWROOMSURFACEMESH_MAX_WALK_TRIANGLES)
@@ -1485,7 +1485,7 @@ int CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
 #ifdef _XBOX
             g_pExoBase->m_pExoDebug->WriteToScriptLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory); g_pExoBase->m_pExoDebug->FlushScriptLogFile();
 #endif
-            return 0;
+            return FALSE;
         }
     }
     if (nTriangle == -1)
@@ -1494,9 +1494,9 @@ int CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
             fMaxHeight = vPosition.m_fZ;
         else if (vPosition.m_fZ <= fMinHeight)
             fMinHeight = vPosition.m_fZ;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00581D90  Xbox 0x001E2DE0
 void CSWRoomSurfaceMesh::AddCrossing(const Vector& vStart,

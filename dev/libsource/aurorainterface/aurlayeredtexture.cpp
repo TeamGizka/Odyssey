@@ -9,9 +9,9 @@ unsigned char* CAuroraLayeredTexture::GetTextureDataPtr()
     return 0;
 }
 // PC 0x0070DA60  Xbox 0x002F7CC0
-int CAuroraLayeredTexture::GetTextureAttrib(unsigned long* pnWidth,
-                                            unsigned long* pnHeight,
-                                            unsigned long* pnReserved)
+BOOL CAuroraLayeredTexture::GetTextureAttrib(unsigned long* pnWidth,
+                                             unsigned long* pnHeight,
+                                             unsigned long* pnReserved)
 {
     if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
     {
@@ -19,7 +19,7 @@ int CAuroraLayeredTexture::GetTextureAttrib(unsigned long* pnWidth,
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x0070DAA0  Xbox 0x002F7D00
@@ -72,7 +72,7 @@ unsigned char* CAuroraLayeredTexture::GetPtrToResHelperInfo()
     return 0;
 }
 // PC 0x0070DD60  Xbox 0x002F7FC0
-CAuroraLayeredTexture::CAuroraLayeredTexture(CResRef cResRef, int bRequest)
+CAuroraLayeredTexture::CAuroraLayeredTexture(CResRef cResRef, BOOL bRequest)
     : CResHelper<CResPLT, RESTYPE_PLT>()
 {
     SetResRef(cResRef, bRequest);

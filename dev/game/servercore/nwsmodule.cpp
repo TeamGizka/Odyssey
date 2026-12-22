@@ -39,9 +39,9 @@
 
 #define NWSMODULE_DEBUG 0
 
-void UpdateScreen(float fElapsed, int bRunWorld, int bSkipRender);
+void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender);
 // PC 0x004C84A0  Xbox 0x0019B310
-CSWSModule::CSWSModule(const CExoString& sModuleName, int bRequest, int bIsSaveGame)
+CSWSModule::CSWSModule(const CExoString& sModuleName, BOOL bRequest, BOOL bIsSaveGame)
     : CGameObject(CGameObject::OBJECT_TYPE_MODULE, OBJECT_INVALID)
 {
     CExoString sResourceName;
@@ -52,7 +52,7 @@ CSWSModule::CSWSModule(const CExoString& sModuleName, int bRequest, int bIsSaveG
     m_nHeartbeatTime = 0;
     sResourceName = CExoString("CURRENTGAME:") + sModuleName;
     m_sModuleName = sResourceName;
-    m_bAIUpdate = 1;
+    m_bAIUpdate = TRUE;
     m_nUserDefinedEvent = 0;
     m_oidClientEnter = CGameObjectArray::INVALIDOBJID;
     m_oidClientLeave = CGameObjectArray::INVALIDOBJID;
@@ -73,9 +73,9 @@ CSWSModule::CSWSModule(const CExoString& sModuleName, int bRequest, int bIsSaveG
     m_oidDyingPlayer = CGameObjectArray::INVALIDOBJID;
     m_oidRespawningPlayer = CGameObjectArray::INVALIDOBJID;
     m_n214 = 0;
-    m_bIsNWMFile = 0;
+    m_bIsNWMFile = FALSE;
     m_sSaveName = "";
-    m_bIsSaveGame = 0;
+    m_bIsSaveGame = FALSE;
     AddModuleResources(m_sModuleName);
     m_nPlayerPathfindRule = 2;
     m_nMinutesPerHour = 5;
@@ -91,7 +91,7 @@ CSWSModule::CSWSModule(const CExoString& sModuleName, int bRequest, int bIsSaveG
     m_nTime = 0;
     m_nTime2 = 0;
     m_nTimeDawnDusk = 0;
-    m_bModuleResReleased = 1;
+    m_bModuleResReleased = TRUE;
     m_pERFFile = NULL;
     m_pERFStruct = NULL;
     m_pModuleGFF = NULL;
@@ -256,22 +256,22 @@ void CSWSModule::ClearAreaVisitedFlags()
     CSWSArea* pArea = pExoApp->GetAreaByGameObjectID(m_oidArea);
     if (pArea != NULL)
     {
-        pArea->m_bTransitionCounted = 0;
+        pArea->m_bTransitionCounted = FALSE;
     }
 }
 // PC 0x004C6BD0  Xbox 0x00199A30
-int CSWSModule::ComputeInterAreaPath(CPathfindInformation* pPathfind)
+BOOL CSWSModule::ComputeInterAreaPath(CPathfindInformation* pPathfind)
 {
     int nDepth;
 
     pPathfind->m_nAreaPathLength = 10;
     pPathfind->m_pAreaPath = new int[10];
     pPathfind->m_pAreaPathCost = new int[9];
-    pPathfind->m_bAreaPathFound = 0;
+    pPathfind->m_bAreaPathFound = FALSE;
     nDepth = 1;
     do
     {
-        if (pPathfind->m_bAreaPathFound != 0)
+        if (pPathfind->m_bAreaPathFound != FALSE)
         {
             break;
         }
@@ -279,16 +279,16 @@ int CSWSModule::ComputeInterAreaPath(CPathfindInformation* pPathfind)
         ClearAreaVisitedFlags();
         if (InterAreaDFS(0, nDepth, pPathfind) == 1)
         {
-            pPathfind->m_bAreaPathFound = 1;
+            pPathfind->m_bAreaPathFound = TRUE;
         }
         nDepth++;
     } while (nDepth < 10);
-    if (pPathfind->m_bAreaPathFound == 0)
+    if (pPathfind->m_bAreaPathFound == FALSE)
     {
-        return 0;
+        return FALSE;
     }
     SetIntraAreaGoal(pPathfind);
-    return 1;
+    return TRUE;
 }
 // PC 0x004C54A0  Xbox 0x00198460
 int CSWSModule::GenerateInterAreaDFSSuccessors(
@@ -377,7 +377,7 @@ int CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
     ++pPathfind->m_nPlotAttempts;
     pArea->m_pPathfindInformation = pPathfind;
     if (pPathfind->m_fStartDistance > NWSMODULE_PATH_GOAL_MARGIN &&
-        pPathfind->m_bStopAtUseRange == 0)
+        pPathfind->m_bStopAtUseRange == FALSE)
     {
         Vector vGoal(fEndX, fEndY, 0.0f);
         Vector vNewGoal = vGoal;
@@ -412,14 +412,14 @@ int CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
     {
         nDirectLine = pPathfind->m_nDirectLineResult;
     }
-    if (pPathfind->m_bPartialPathSearch == 1)
+    if (pPathfind->m_bPartialPathSearch == TRUE)
     {
         if (nDirectLine != CSWSArea::DIRECT_LINE_CLEAR &&
-            pPathfind->m_bPathReversed == 0)
+            pPathfind->m_bPathReversed == FALSE)
         {
             float fFraction = 0.5f;
             float fStep = 0.25f;
-            int bFound = 0;
+            BOOL bFound = FALSE;
             float fDeltaX = fEndX - fStartX;
             float fDeltaY = fEndY - fStartY;
             float fBestX, fBestY;
@@ -434,7 +434,7 @@ int CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
                     fFraction += fStep;
                     fBestX = fTestX;
                     fBestY = fTestY;
-                    bFound = 1;
+                    bFound = TRUE;
                 }
                 else
                 {
@@ -446,7 +446,7 @@ int CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
                 }
                 fStep *= 0.5f;
             } while (fStep > NWSMODULE_PARTIAL_PATH_SEARCH_MIN);
-            if (bFound == 1)
+            if (bFound == TRUE)
             {
                 fEndX = fBestX;
                 fEndY = fBestY;
@@ -457,8 +457,8 @@ int CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
                 nDirectLine = PATH_PARTIAL_SEARCH_FAILED;
             }
         }
-        pPathfind->m_bForceGridPath = 0;
-        pPathfind->m_bPartialPathSearch = 0;
+        pPathfind->m_bForceGridPath = FALSE;
+        pPathfind->m_bPartialPathSearch = FALSE;
     }
     if (nDirectLine == CSWSArea::DIRECT_LINE_CLEAR)
     {
@@ -482,8 +482,8 @@ int CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
         else
         {
 
-            int bRenderAi;
-            if (pPathfind->m_bForceGridPath != 0)
+            BOOL bRenderAi;
+            if (pPathfind->m_bForceGridPath != FALSE)
             {
                 nResult = pArea->PlotGridPath(pPathfind, nFlags);
                 if (RenderAi)
@@ -539,9 +539,9 @@ int CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
             fStartY = pPathfind->m_fEndY;
             Vector vEnd(pPathfind->m_fStartX, pPathfind->m_fStartY, 0.0f);
             Vector vStart(fStartX, fStartY, 0.0f);
-            pPathfind->m_bPathReversed = 0;
+            pPathfind->m_bPathReversed = FALSE;
 
-            int bFound = 0;
+            BOOL bFound = FALSE;
             Vector vBest;
             Vector vDelta = vEnd - vStart;
 
@@ -558,7 +558,7 @@ int CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
                     {
                         vBest = vEnd;
                         fFraction += fStep;
-                        bFound = 1;
+                        bFound = TRUE;
                     }
                     else
                     {
@@ -584,7 +584,7 @@ int CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
             }
         }
     }
-    if (nResult == CSWSObject::ACTION_COMPLETE && pPathfind->m_bPathReversed == 1)
+    if (nResult == CSWSObject::ACTION_COMPLETE && pPathfind->m_bPathReversed == TRUE)
     {
         int nCount = pPathfind->m_nWayPointCount;
         float* pOldPoints = pPathfind->m_pWayPoints;
@@ -598,16 +598,16 @@ int CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
         pPathfind->m_pWayPoints = pNewPoints;
         if (pOldPoints != NULL)
             delete[] pOldPoints;
-        pPathfind->m_bPathReversed = 0;
+        pPathfind->m_bPathReversed = FALSE;
         pPathfind->FlipStartEndPoints();
     }
     if (nResult == CSWSObject::ACTION_FAILED ||
         nResult == CSWSObject::ACTION_COMPLETE)
-        pPathfind->m_bPlotFinished = 1;
+        pPathfind->m_bPlotFinished = TRUE;
     return nResult;
 }
 // PC 0x004C3960  Xbox 0x00196A60
-int CSWSModule::SaveModuleFAC()
+BOOL CSWSModule::SaveModuleFAC()
 {
     CExoString sFileName;
     CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
@@ -620,9 +620,9 @@ int CSWSModule::SaveModuleFAC()
     CResStruct* pStruct = new CResStruct;
 #endif
     CResList cList;
-    int bSuccess = pGFF->CreateGFFFile(pStruct, "FAC ", "V2.0");
+    BOOL bSuccess = pGFF->CreateGFFFile(pStruct, "FAC ", "V2.0");
 
-    if (bSuccess == 1)
+    if (bSuccess == TRUE)
     {
         pGFF->AddList(&cList, pStruct, "FactionList");
         pFactionManager->SaveFactions(pGFF, &cList);
@@ -640,7 +640,7 @@ int CSWSModule::SaveModuleFAC()
     return bSuccess;
 }
 // PC 0x004C3B10  Xbox 0x00196C10
-int CSWSModule::SaveModuleInProgress()
+BOOL CSWSModule::SaveModuleInProgress()
 {
     CExoString sName;
     CExoString sAreaName;
@@ -648,7 +648,7 @@ int CSWSModule::SaveModuleInProgress()
 
     if (m_pERFFile == NULL)
     {
-        return 0;
+        return FALSE;
     }
     sAreaName = "tmparea";
     sGitName = "tmpgit";
@@ -663,7 +663,7 @@ int CSWSModule::SaveModuleInProgress()
     pExoApp = g_pAppManager->m_pServerExoApp;
     pExoApp->GetSWSMessage()->SendServerToPlayerLoadBar_UpdateStallEvent(
         1, nProgress);
-    return 1;
+    return TRUE;
 }
 // PC 0x004C3C70  Xbox 0x00196D70
 void CSWSModule::SavePrimaryPlayerInfo(CSWSCreature* pCreature,
@@ -677,7 +677,7 @@ void CSWSModule::SavePrimaryPlayerInfo(CSWSCreature* pCreature,
 #else
     CResStruct* pStruct = new CResStruct;
 #endif
-    int bSuccess = pGFF->CreateGFFFile(pStruct, "BIC ", "V2.0");
+    BOOL bSuccess = pGFF->CreateGFFFile(pStruct, "BIC ", "V2.0");
 
     if (bSuccess)
     {
@@ -685,7 +685,7 @@ void CSWSModule::SavePrimaryPlayerInfo(CSWSCreature* pCreature,
 
         pGFF->WriteFieldCExoString(pStruct, pPlayer->GetPlayerName(),
                                   "Mod_CommntyName");
-        int bIsPrimaryPlayer = pPlayer->m_bIsAllowedToSave;
+        BOOL bIsPrimaryPlayer = pPlayer->m_bIsAllowedToSave;
         pGFF->WriteFieldBYTE(pStruct, bIsPrimaryPlayer,
                              "Mod_IsPrimaryPlr");
         unsigned long oidPlayer = pCreature->m_nId;
@@ -751,23 +751,23 @@ void CSWSModule::SetIntraAreaGoal(CPathfindInformation* pPathfind)
     }
 }
 // PC 0x004C5510  Xbox 0x001984D0
-int CSWSModule::InterAreaDFS(int nArea, int nDepth,
+BOOL CSWSModule::InterAreaDFS(int nArea, int nDepth,
                             CPathfindInformation* pPathfind)
 {
     if (pPathfind->m_pAreaPath[nArea] == pPathfind->m_nStartArea)
     {
         pPathfind->m_nAreaPathLength = nArea + 1;
-        return 1;
+        return TRUE;
     }
     if (nArea >= nDepth)
     {
-        return 0;
+        return FALSE;
     }
     for (int nLevel = 0; nLevel < nArea; nLevel++)
     {
         if (pPathfind->m_pAreaPath[nArea] == pPathfind->m_nStartArea)
         {
-            return 0;
+            return FALSE;
         }
     }
     unsigned long* pSuccessors = NULL;
@@ -796,7 +796,7 @@ int CSWSModule::InterAreaDFS(int nArea, int nDepth,
                             {
                                 if (pSuccessors != NULL)
                                     delete[] pSuccessors;
-                                return 1;
+                                return TRUE;
                             }
                         }
                     }
@@ -818,7 +818,7 @@ int CSWSModule::InterAreaDFS(int nArea, int nDepth,
                             {
                                 if (pSuccessors != NULL)
                                     delete[] pSuccessors;
-                                return 1;
+                                return TRUE;
                             }
                         }
                     }
@@ -828,7 +828,7 @@ int CSWSModule::InterAreaDFS(int nArea, int nDepth,
     }
     if (pSuccessors != NULL)
         delete[] pSuccessors;
-    return 0;
+    return FALSE;
 }
 // PC 0x004C5720  Xbox 0x001986E0
 int CSWSModule::LoadModuleInProgress(int nAreasLoaded, int nAreasToLoad)
@@ -891,12 +891,12 @@ int CSWSModule::LoadModuleFinish()
     pExoApp->GetServerAIMaster()->AddEventDeltaTime(
         0, 0, m_nId, m_nId, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
     m_pRes->Release();
-    m_bModuleResReleased = 1;
+    m_bModuleResReleased = TRUE;
     if (g_nSetMovieFrameRate != 0)
     {
         SetFramesPerSecond("30");
         displayFPS = (float)g_nSetMovieFrameRate;
-        g_bEnableAurPostString = 0;
+        g_bEnableAurPostString = FALSE;
     }
     return 0;
 }
@@ -905,11 +905,11 @@ void CSWSModule::PostProcess()
 {
 }
 // PC 0x004C5980  Xbox 0x00198950
-int CSWSModule::SaveStatic(CERFFile* pERFFile, const CExoString& sFileType,
-                           unsigned short nResType, int bIsGFF)
+BOOL CSWSModule::SaveStatic(CERFFile* pERFFile, const CExoString& sFileType,
+                            unsigned short nResType, BOOL bIsGFF)
 {
-    int bCreated = 0;
-    int bSuccess = 1;
+    int bCreated = FALSE;
+    BOOL bSuccess = TRUE;
     CRes* pModule = g_pExoResMan->GetResObject("Module", RESTYPE_IFO);
     CExoStringList* pResources = g_pExoResMan->GetResOfType(nResType, pModule);
 
@@ -935,7 +935,7 @@ int CSWSModule::SaveStatic(CERFFile* pERFFile, const CExoString& sFileType,
                     pRes = new CRes;
                 }
                 g_pExoResMan->SetResObject((char*)pName->CStr(), nResType, pRes);
-                bCreated = 1;
+                bCreated = TRUE;
             }
 
             if (pRes != NULL)
@@ -948,18 +948,18 @@ int CSWSModule::SaveStatic(CERFFile* pERFFile, const CExoString& sFileType,
                 }
                 else
                 {
-                    bSuccess = 0;
+                    bSuccess = FALSE;
                 }
                 g_pExoResMan->ReleaseResObject(pRes);
             }
             else
             {
-                bSuccess = 0;
+                bSuccess = FALSE;
             }
 
             if (bCreated)
             {
-                bCreated = 0;
+                bCreated = FALSE;
                 delete pRes;
             }
         }
@@ -969,7 +969,7 @@ int CSWSModule::SaveStatic(CERFFile* pERFFile, const CExoString& sFileType,
     return bSuccess;
 }
 // PC 0x004C6C90  Xbox 0x00199AF0
-int CSWSModule::AIUpdate()
+BOOL CSWSModule::AIUpdate()
 {
     unsigned long nDiffDay;
     unsigned long nDiffTime;
@@ -990,7 +990,7 @@ int CSWSModule::AIUpdate()
         }
         m_nHeartbeatDay = nDay;
         m_nHeartbeatTime = nTime;
-        return 1;
+        return TRUE;
     }
     pExoApp = g_pAppManager->m_pServerExoApp;
     pExoApp->GetWorldTimer()->SubtractWorldTimes(nDay, nTime, m_nLastUpdateDay,
@@ -1003,7 +1003,7 @@ int CSWSModule::AIUpdate()
     {
         TimeStopSanityCheck();
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004C6DC0  Xbox 0x00199C20
 int CSWSModule::DoUpdate()
@@ -1011,9 +1011,9 @@ int CSWSModule::DoUpdate()
     CServerExoApp* pExoApp;
     CSWSArea* pArea;
 
-    if (m_bAIUpdate != 0)
+    if (m_bAIUpdate != FALSE)
     {
-        m_bAIUpdate = 0;
+        m_bAIUpdate = FALSE;
         return AIUpdate();
     }
 
@@ -1023,7 +1023,7 @@ int CSWSModule::DoUpdate()
     {
         pArea->AIUpdate();
     }
-    m_bAIUpdate = 1;
+    m_bAIUpdate = TRUE;
 }
 // PC 0x004C6E00  Xbox 0x00199C60
 unsigned long CSWSModule::GetWaypoint(const CExoString& sTag)
@@ -1045,7 +1045,7 @@ int CSWSModule::PlotInterAreaPath(CPathfindInformation* pPathfind,
     {
         if (pPathfind->m_pAreaPath == NULL)
         {
-            pPathfind->m_bAreaPathFound = 1;
+            pPathfind->m_bAreaPathFound = TRUE;
             pPathfind->m_nAreaPathLength = 1;
             pStart = new int[1];
             pStart[0] = pPathfind->m_nStartArea;
@@ -1117,17 +1117,17 @@ int CSWSModule::PlotPath(CPathfindInformation* pPathfind, unsigned long nFlags)
     {
         return CSWSObject::ACTION_FAILED;
     }
-    if (pPathfind->m_bNewPathRequest == 0 && pPathfind->m_bPlotFinished == 1)
+    if (pPathfind->m_bNewPathRequest == FALSE && pPathfind->m_bPlotFinished == TRUE)
     {
         return CSWSObject::ACTION_COMPLETE;
     }
-    if (pPathfind->m_bNewPathRequest == 1)
+    if (pPathfind->m_bNewPathRequest == TRUE)
     {
-        if (pPathfind->m_bAreaLegStarted == 1)
+        if (pPathfind->m_bAreaLegStarted == TRUE)
         {
             pPathfind->ResetInterTileSearchData();
             pPathfind->ResetGridSearchData();
-            pPathfind->m_bAreaLegStarted = 0;
+            pPathfind->m_bAreaLegStarted = FALSE;
         }
         else
         {
@@ -1136,8 +1136,8 @@ int CSWSModule::PlotPath(CPathfindInformation* pPathfind, unsigned long nFlags)
             pPathfind->m_bPathReversed = nSavedField;
         }
         pPathfind->m_nPlotAttempts = 0;
-        pPathfind->m_bPlotFinished = 0;
-        pPathfind->m_bNewPathRequest = 0;
+        pPathfind->m_bPlotFinished = FALSE;
+        pPathfind->m_bNewPathRequest = FALSE;
     }
     g_pAppManager->m_pServerExoApp->GetServerAIMaster()->m_nLastEvent[0] = 1;
     nResult = PlotInterAreaPath(pPathfind, nFlags);
@@ -1157,7 +1157,7 @@ int CSWSModule::PlotPath(CPathfindInformation* pPathfind, unsigned long nFlags)
 // PC 0x004C8960  Xbox 0x0019B7E0
 void CSWSModule::SaveModuleStart(CExoString& sPath, CExoString& sName)
 {
-    m_bIsSaveGame = 1;
+    m_bIsSaveGame = TRUE;
     CExoString sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(
         sName, RESTYPE_RSV);
     DeleteFileA(sFileName.CStr());
@@ -1193,7 +1193,7 @@ void CSWSModule::SaveModuleStart(CExoString& sPath, CExoString& sName)
     }
 }
 // PC 0x004C7050  Xbox 0x00199EB0
-int CSWSModule::SaveModuleIFOStart(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSModule::SaveModuleIFOStart(CResGFF* pRes, CResStruct* pStruct)
 {
     CExoLocString lsDefault;
     CResList cList;
@@ -1373,7 +1373,7 @@ int CSWSModule::SaveModuleIFOStart(CResGFF* pRes, CResStruct* pStruct)
     m_ScriptVarTable.SaveVarTable(pRes, pStruct);
     m_lVarTable.SaveVarTable(pRes, pStruct);
     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->SaveEventQueue(pRes, pStruct);
-    return 1;
+    return TRUE;
 }
 // PC 0x004C5BB0  Xbox 0x00198B80
 void CSWSModule::SaveLimboCreatures(CResGFF* pRes, CResStruct* pStruct)
@@ -1400,9 +1400,9 @@ void CSWSModule::SaveLimboCreatures(CResGFF* pRes, CResStruct* pStruct)
     }
 }
 // PC 0x004C8B90  Xbox 0x0019B9F0
-int CSWSModule::SaveModuleIFOFinish(CResGFF* pRes, CResStruct* pStruct,
-                                    CERFFile* pERFFile, CExoString& sPath,
-                                    CExoArrayList<unsigned long>& lstPlayers)
+BOOL CSWSModule::SaveModuleIFOFinish(CResGFF* pRes, CResStruct* pStruct,
+                                     CERFFile* pERFFile, CExoString& sPath,
+                                     CExoArrayList<unsigned long>& lstPlayers)
 {
     CExoString sFileName;
     CExoString sDirectory;
@@ -1412,12 +1412,12 @@ int CSWSModule::SaveModuleIFOFinish(CResGFF* pRes, CResStruct* pStruct,
     pERFFile->WriteResource("Module", RESTYPE_IFO, pRes, 1, (void*)-1);
     delete pRes;
     delete pStruct;
-    return 1;
+    return TRUE;
 }
 // PC 0x004C7870  Xbox 0x0019A6D0
-int CSWSModule::SavePlayers(CResGFF* pRes, CResStruct* pStruct,
-                            const CExoString& sPath,
-                            CExoArrayList<unsigned long>& lstPlayers)
+BOOL CSWSModule::SavePlayers(CResGFF* pRes, CResStruct* pStruct,
+                             const CExoString& sPath,
+                             CExoArrayList<unsigned long>& lstPlayers)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetServerExoApp()->GetObjectArray();
@@ -1455,7 +1455,7 @@ int CSWSModule::SavePlayers(CResGFF* pRes, CResStruct* pStruct,
                                      GFF_STRUCT_PLAYER);
                 pRes->WriteFieldCExoString(&cPlayerStruct,
                     pPlayer->GetPlayerName(), "Mod_CommntyName");
-                int bIsPrimaryPlayer = pPlayer->m_bIsAllowedToSave;
+                BOOL bIsPrimaryPlayer = pPlayer->m_bIsAllowedToSave;
                 pRes->WriteFieldBYTE(&cPlayerStruct,
                     bIsPrimaryPlayer, "Mod_IsPrimaryPlr");
                 pRes->WriteFieldCExoLocString(&cPlayerStruct,
@@ -1480,25 +1480,25 @@ int CSWSModule::SavePlayers(CResGFF* pRes, CResStruct* pStruct,
     CResStruct cModuleStruct;
     CResList cOldPlayerList;
     CResStruct cOldPlayerStruct;
-    int bSuccess;
+    BOOL bSuccess;
     if (pModule == NULL)
-        return 0;
+        return FALSE;
     pModule->Demand();
     pModule->GetTopLevelStruct(&cModuleStruct);
     if (!pModule->GetList(&cOldPlayerList, &cModuleStruct, "Mod_PlayerList"))
     {
         pModule->Release();
         g_pExoResMan->ReleaseResObject(pModule);
-        return 0;
+        return FALSE;
     }
     for (nPlayer = 0; nPlayer < m_lstPlayers.Count(); nPlayer++)
     {
-        int bSaved = 0;
+        BOOL bSaved = FALSE;
         for (int nSaved = 0; nSaved < lstSavedPlayers.num; nSaved++)
         {
             if (lstSavedPlayers[nSaved] == nPlayer)
             {
-                bSaved = 1;
+                bSaved = TRUE;
                 break;
             }
         }
@@ -1507,7 +1507,7 @@ int CSWSModule::SavePlayers(CResGFF* pRes, CResStruct* pStruct,
             if (!pModule->GetListElement(&cOldPlayerStruct, &cOldPlayerList, nPlayer))
             {
                 g_pExoResMan->ReleaseResObject(pModule);
-                return 0;
+                return FALSE;
             }
             unsigned long oidPlayer = pModule->ReadFieldDWORD(&cOldPlayerStruct,
                 "ObjectId", bSuccess, OBJECT_INVALID);
@@ -1520,7 +1520,7 @@ int CSWSModule::SavePlayers(CResGFF* pRes, CResStruct* pStruct,
                 CSWSCreature* pCreature = (CSWSCreature*)pPlayer->GetGameObject();
                 pRes->AddListElement(&cPlayerStruct, &cPlayerList, GFF_STRUCT_PLAYER);
                 pRes->WriteFieldCExoString(&cPlayerStruct, sPlayerName, "Mod_CommntyName");
-                int bIsPrimaryPlayer = pPlayer->m_bIsAllowedToSave;
+                BOOL bIsPrimaryPlayer = pPlayer->m_bIsAllowedToSave;
                 pRes->WriteFieldBYTE(&cPlayerStruct,
                     bIsPrimaryPlayer, "Mod_IsPrimaryPlr");
                 pRes->WriteFieldCExoLocString(&cPlayerStruct,
@@ -1536,7 +1536,7 @@ int CSWSModule::SavePlayers(CResGFF* pRes, CResStruct* pStruct,
     }
     pModule->Release();
     g_pExoResMan->ReleaseResObject(pModule);
-    return 1;
+    return TRUE;
 }
 // PC 0x004C5C70  Xbox 0x00198C40
 int CSWSModule::GetPlayerIndexInPlayerList(CSWSPlayer* pPlayer)
@@ -1598,8 +1598,8 @@ inline NWPlayerCharacterList_st::~NWPlayerCharacterList_st()
 {
 }
 // PC 0x004C7DE0  Xbox 0x0019AC50
-int CSWSModule::AddObjectToLookupTable(const CExoString& sTag,
-                                       unsigned long oidObject)
+BOOL CSWSModule::AddObjectToLookupTable(const CExoString& sTag,
+                                        unsigned long oidObject)
 {
     CExoString sTagCopy = sTag;
     int nIndex = FindTagPositionInTable((char*)sTagCopy.CStr());
@@ -1615,7 +1615,7 @@ int CSWSModule::AddObjectToLookupTable(const CExoString& sTag,
         }
     }
     m_lstTagTable.Insert(cNode, nIndex);
-    return 1;
+    return TRUE;
 }
 // PC 0x004C5E60  Xbox 0x00198E30
 int CSWSModule::FindTagPositionInTable(char* sTag)
@@ -1641,8 +1641,8 @@ int CSWSModule::FindTagPositionInTable(char* sTag)
     return nLow;
 }
 // PC 0x004C5EF0  Xbox 0x00198EC0
-int CSWSModule::RemoveObjectFromLookupTable(const CExoString& sTag,
-                                            unsigned long oidObject)
+BOOL CSWSModule::RemoveObjectFromLookupTable(const CExoString& sTag,
+                                             unsigned long oidObject)
 {
     CExoString sTagCopy = sTag;
     int nIndex = FindTagPositionInTable((char*)sTagCopy.CStr());
@@ -1656,9 +1656,9 @@ int CSWSModule::RemoveObjectFromLookupTable(const CExoString& sTag,
         sTagCopy == m_lstTagTable[nIndex].m_sTag)
     {
         m_lstTagTable.DelIndex(nIndex);
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004C5FE0  Xbox 0x00198FB0
 unsigned long CSWSModule::FindObjectByTagOrdinal(const CExoString& sTag,
@@ -1850,16 +1850,16 @@ void CSWSModule::RemoveObjectFromLimbo(unsigned long oidObject)
     }
 }
 // PC 0x004C6450  Xbox 0x00199440
-int CSWSModule::IsObjectInLimbo(unsigned long oidObject)
+BOOL CSWSModule::IsObjectInLimbo(unsigned long oidObject)
 {
     for (int nIndex = m_lLimbo.num - 1; nIndex >= 0; nIndex--)
     {
         if (oidObject == m_lLimbo[nIndex])
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // Dead code: not in the PC executable
 void CSWSModule::CleanUpLimboList()
@@ -2086,12 +2086,12 @@ void CSWSModule::DeleteWorldJournalAllEntries()
     }
 }
 // PC 0x004C8C70  Xbox 0x0019BAC0
-int CSWSModule::LoadLimboCreatures(CResGFF* pRes, CResStruct* pStruct,
-                                   int bIsSaveGame)
+BOOL CSWSModule::LoadLimboCreatures(CResGFF* pRes, CResStruct* pStruct,
+                                    BOOL bIsSaveGame)
 {
     CResList cList;
     CResStruct cCreatureStruct;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (pRes->GetList(&cList, pStruct, "Creature List"))
     {
@@ -2116,7 +2116,7 @@ int CSWSModule::LoadLimboCreatures(CResGFF* pRes, CResStruct* pStruct,
                     {
                         if (bIsSaveGame)
                         {
-                            pCreature->m_bCreationScriptFired = 1;
+                            pCreature->m_bCreationScriptFired = TRUE;
                         }
 
                         pRes->ReadFieldFLOAT(&cCreatureStruct, "XPosition",
@@ -2142,7 +2142,7 @@ int CSWSModule::LoadLimboCreatures(CResGFF* pRes, CResStruct* pStruct,
             }
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004C83B0  Xbox 0x0019B220
 void CSWSModule::AddObjectToLimbo(unsigned long oidObject)
@@ -2196,11 +2196,11 @@ void CSWSModule::UnloadModule()
 {
 }
 // PC 0x004C9050  Xbox 0x0019BEC0
-int CSWSModule::LoadModuleStart(const CExoString& sModule, int bLoadModuleTime)
+int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
 {
     CExoString sModuleName;
     CExoString sTokenValue;
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct cModuleStruct;
     CResStruct cElement;
     CResList cList;
@@ -2228,10 +2228,10 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, int bLoadModuleTime)
         bSuccess, (unsigned char)m_bIsSaveGame);
     m_bIsNWMFile = m_pRes->ReadFieldBYTE(&cModuleStruct, "Mod_IsNWMFile",
         bSuccess, (unsigned char)m_bIsNWMFile);
-    if (m_bIsNWMFile == 1)
+    if (m_bIsNWMFile == TRUE)
         m_sSaveName = m_pRes->ReadFieldCExoString(&cModuleStruct,
             "Mod_NWMResName", bSuccess, m_sSaveName);
-    m_nResourceCount = g_pExoResMan->GetTableCount(m_pRes, m_bIsNWMFile == 0);
+    m_nResourceCount = g_pExoResMan->GetTableCount(m_pRes, m_bIsNWMFile == FALSE);
     m_pRes->ReadFieldVOID(&cModuleStruct, m_pModuleInfo->m_aModuleID,
         sizeof(m_pModuleInfo->m_aModuleID), "Mod_ID", bSuccess, NULL);
     m_pModuleInfo->m_nCreatorID = m_pRes->ReadFieldINT(&cModuleStruct,
@@ -2488,7 +2488,7 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, int bLoadModuleTime)
     {
         CFactionManager* pFactions = pExoAppInternal->m_pFactionManager;
         EXOXBOXASSERT(pFactions);
-        int bLoadFactions = 1;
+        BOOL bLoadFactions = TRUE;
         g_pAppManager->GetServerExoApp()->GetPartyTable()->AddGameInProgress();
         if (g_pExoResMan->Exists("REPUTE", RESTYPE_FAC,
                                 CExoResMan::TABLE_DIRECTORY))
@@ -2507,7 +2507,7 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, int bLoadModuleTime)
                     {
                         if (pFactionsGFF->GetList(&cReputations, &cFactions, "RepList"))
                             pFactions->LoadReputationsFromSaveGame(pFactionsGFF, &cReputations);
-                        bLoadFactions = 0;
+                        bLoadFactions = FALSE;
                     }
                 }
                 delete pFactionsGFF;
@@ -2530,17 +2530,17 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, int bLoadModuleTime)
     pLoadStats->m_nProgressTotal = nAreasToLoad;
     g_pAppManager->GetServerExoApp()->GetSWSMessage()->
         SendServerToPlayerLoadBar_UpdateStallEvent(0, nAreasToLoad);
-    m_bModuleResReleased = 0;
+    m_bModuleResReleased = FALSE;
     return LOAD_MODULE_SUCCESS;
 }
 // PC 0x004CA680  Xbox 0x0019D500
-int CSWSModule::SaveModuleFinish(CExoString& sPath, CExoString& sName)
+BOOL CSWSModule::SaveModuleFinish(CExoString& sPath, CExoString& sName)
 {
     if (m_pERFFile == NULL)
     {
-        return 0;
+        return FALSE;
     }
-    if (m_bIsNWMFile == 0)
+    if (m_bIsNWMFile == FALSE)
     {
         CExoString sExtension = "ARE ";
         SaveStatic(m_pERFFile, sExtension, 2012, 1);
@@ -2552,17 +2552,17 @@ int CSWSModule::SaveModuleFinish(CExoString& sPath, CExoString& sName)
     m_pERFFile = NULL;
     delete m_plstPlayers;
     m_plstPlayers = NULL;
-    return 1;
+    return TRUE;
 }
 // PC 0x004C6480  Xbox 0x00199470
 void CSWSModule::TimeStopSanityCheck()
 {
-    int bTimeStop = 0;
+    int bTimeStop = FALSE;
     CExoLinkedList<unsigned long>* pExclusionList =
         g_pAppManager->m_pServerExoApp->GetActiveExclusionList();
     CExoLinkedListNode* pPos = pExclusionList->GetHeadPos();
 
-    while (pPos != NULL && bTimeStop == 0)
+    while (pPos != NULL && bTimeStop == FALSE)
     {
         CSWSCreature* pCreature =
             g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
@@ -2574,13 +2574,13 @@ void CSWSModule::TimeStopSanityCheck()
                 if (pCreature->m_lstEffects.element[i]->m_nType ==
                     CSWSEffectListHandler::EFFECT_TIMESTOP)
                 {
-                    bTimeStop = 1;
+                    bTimeStop = TRUE;
                 }
             }
         }
         pExclusionList->GetNext(pPos);
     }
-    if (bTimeStop == 0)
+    if (bTimeStop == FALSE)
     {
         g_pAppManager->m_pServerExoApp->TogglePauseState(1);
     }
@@ -2649,7 +2649,7 @@ void CSWSModule::AddModuleResources(const CExoString& sModuleName)  // PC 0x004C
         if (pResMan->Exists(cModuleResRef, RESTYPE_SAV, (unsigned long*)NULL))
 #endif
         {
-            m_bIsSaveGame = 1;
+            m_bIsSaveGame = TRUE;
         }
     }
     g_pExoResMan->RemoveResourceDirectory("CURRENTGAME:");
@@ -2670,7 +2670,7 @@ void CSWSModule::AddModuleResources(const CExoString& sModuleName)  // PC 0x004C
     g_pExoResMan->AddEncapsulatedResourceFile(
         "LIPS:localization", CExoResMan::PRIORITY_MODULE);
 #endif
-    int bIsSaveGame = m_bIsSaveGame;
+    BOOL bIsSaveGame = m_bIsSaveGame;
 #ifdef _XBOX
     g_pExoResMan->AddResourceImageFilesAsync(sResourceName, 1, bIsSaveGame);
 #else

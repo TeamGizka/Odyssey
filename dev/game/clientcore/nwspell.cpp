@@ -38,13 +38,13 @@ CSWSpell::CSWSpell()
     m_nCastTime = 0;
     m_nProjectileOrientation = 0;
     m_nImmunityType = 0;
-    m_bImmunityItem = 0;
+    m_bImmunityItem = FALSE;
     m_pSubRadialSpells = 0;
     m_nSubRadialSpellCount = 0;
-    m_bUseConcentration = 0;
+    m_bUseConcentration = FALSE;
     m_nUserType = USERTYPE_NONE;
     m_nAltMessage = 0;
-    m_bHostileSetting = 0;
+    m_bHostileSetting = FALSE;
     m_nExclusion = 0;
     m_nForbidItemMask = 0;
     m_nRequireItemMask = 0;
@@ -511,7 +511,7 @@ CSWSpell CSWSpellArray::operator[](int nIndex) const
     return cSpell;
 }
 // PC 0x0059B8A0  Xbox 0x00069880
-int CSWSpell::GetAdjustedForcePoints(unsigned long nLevel, int bAdjust)
+int CSWSpell::GetAdjustedForcePoints(unsigned long nLevel, BOOL bAdjust)
 {
     int nForcePoints = m_nForcePoints;
     unsigned long nRow = nLevel / 10;

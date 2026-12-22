@@ -185,13 +185,13 @@ int CSWGlobalVariableTable::GetBit(unsigned char* pValues, int nIndex)
 }
 // PC 0x005290C0  Xbox 0x00162650
 void CSWGlobalVariableTable::SetBit(unsigned char* pValues, int nIndex,
-                                    int bValue)
+                                    BOOL bValue)
 {
     int nByte = nIndex / 8;
     int nBit = nIndex - 8 * nByte;
     char cMask = 1 << (7 - nBit);
 
-    if (bValue != 0)
+    if (bValue != FALSE)
     {
         pValues[nByte] |= cMask;
     }
@@ -310,7 +310,7 @@ void CSWGlobalVariableTable::GetValueString(const CExoString& sIdentifier,
 }
 // PC 0x00529570  Xbox 0x00162B20
 void CSWGlobalVariableTable::SetValueBoolean(const CExoString& sIdentifier,
-                                             int bValue)
+                                             BOOL bValue)
 {
     int nIdentifier = FindIdentifierIndex(sIdentifier);
 
@@ -412,7 +412,7 @@ void CSWGlobalVariableTable::SetValueString(const CExoString& sIdentifier,
 }
 // PC 0x005299B0  Xbox 0x00162F80
 void CSWGlobalVariableTable::WriteTable(const CExoString& sFileName,
-                                       int bWriteCatalogue)
+                                       BOOL bWriteCatalogue)
 {
     unsigned char aBooleanValues[113];
     char acNumberValues[500];
@@ -464,7 +464,7 @@ void CSWGlobalVariableTable::WriteTable(const CExoString& sFileName,
                     int nIndex = m_aIdentifiers[i].m_nIndex;
                     int nByte = nIndex / 8;
                     int nBit = nIndex - 8 * nByte;
-                    int bValue = (m_aBooleanValues[nByte] >> (7 - nBit)) & 1;
+                    BOOL bValue = (m_aBooleanValues[nByte] >> (7 - nBit)) & 1;
                     SetBit(aBooleanValues, nBoolean, bValue);
                     ++nBoolean;
                     pCatalogue = &lBooleans;
@@ -533,7 +533,7 @@ void CSWGlobalVariableTable::ReadTableWithoutCatalogue(CResGFF* pRes,
     CExoString asStrings[5];
     CResList lStrings;
     CResStruct sString;
-    int bSuccess;
+    BOOL bSuccess;
     char cDefault = 0;
     int nString = 0;
 
@@ -572,7 +572,7 @@ void CSWGlobalVariableTable::ReadTableWithoutCatalogue(CResGFF* pRes,
                 {
                     int nByte = nBoolean / 8;
                     int nBit = nBoolean - 8 * nByte;
-                    int bValue = (aBooleanValues[nByte] >> (7 - nBit)) & 1;
+                    BOOL bValue = (aBooleanValues[nByte] >> (7 - nBit)) & 1;
                     SetBit(m_aBooleanValues, m_aIdentifiers[i].m_nIndex,
                            bValue);
                 }
@@ -620,7 +620,7 @@ void CSWGlobalVariableTable::ReadTableWithCatalogue(CResGFF* pRes,
     CResStruct sEntry;
     CResList lStrings;
     CResStruct sString;
-    int bSuccess;
+    BOOL bSuccess;
     int nIdentifier;
     int i;
     char cDefault = 0;
@@ -652,7 +652,7 @@ void CSWGlobalVariableTable::ReadTableWithCatalogue(CResGFF* pRes,
                 }
                 int nByte = i / 8;
                 int nBit = i - 8 * nByte;
-                int bValue = (aBooleanValues[nByte] >> (7 - nBit)) & 1;
+                BOOL bValue = (aBooleanValues[nByte] >> (7 - nBit)) & 1;
                 SetBit(m_aBooleanValues, m_aIdentifiers[nIdentifier].m_nIndex,
                        bValue);
             }
@@ -751,13 +751,13 @@ void CSWGlobalVariableTable::ReadTableWithCatalogue(CResGFF* pRes,
     }
 }
 // PC 0x0052ABE0  Xbox 0x00164220
-int CSWGlobalVariableTable::ReadTable(const CExoString& sFileName)
+BOOL CSWGlobalVariableTable::ReadTable(const CExoString& sFileName)
 {
     CResStruct sTop;
     CResList lCatalogue;
 
     CResGFF* pRes = new CResGFF(0, "GVT ", sFileName);
-    if (pRes == NULL || pRes->m_bLoaded == 0)
+    if (pRes == NULL || pRes->m_bLoaded == FALSE)
     {
 #ifdef _XBOX
         HandleLoadError(0xA3A8);
@@ -765,7 +765,7 @@ int CSWGlobalVariableTable::ReadTable(const CExoString& sFileName)
         HandleLoadError(0xBC4E);
 #endif
         delete pRes;
-        return 0;
+        return FALSE;
     }
 
     pRes->GetTopLevelStruct(&sTop);
@@ -778,7 +778,7 @@ int CSWGlobalVariableTable::ReadTable(const CExoString& sFileName)
         ReadTableWithoutCatalogue(pRes, sTop);
     }
     delete pRes;
-    return 1;
+    return TRUE;
 }
 // PC 0x0052AD10  Xbox 0x00164350
 void CSWGlobalVariableTable::Save(const CExoString& sDirectory)

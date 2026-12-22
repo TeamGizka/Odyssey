@@ -260,7 +260,7 @@ void CSWMiniGame::Control(float fTimeStep)
         float fMove = fTimeStep * m_vPosition.m_fX;
         if (m_vPosition.m_fX != 0.0f)
         {
-            m_bSteerCentering = 0;
+            m_bSteerCentering = FALSE;
             if (!((m_vPosition.m_fX < 0.0f && m_fSteerValue < 0.0f) ||
                   (m_vPosition.m_fX > 0.0f && m_fSteerValue > 0.0f)))
             {
@@ -282,7 +282,7 @@ void CSWMiniGame::Control(float fTimeStep)
         }
         else if (m_fSteerValue != 0.0f)
         {
-            if (m_bSteerCentering == 0)
+            if (m_bSteerCentering == FALSE)
             {
                 if (fMagnitude >= 0.23f && fMagnitude < 0.235f)
                 {
@@ -301,7 +301,7 @@ void CSWMiniGame::Control(float fTimeStep)
                 {
                     m_fSteerValue = nDirection * 0.041999999f;
                 }
-                m_bSteerCentering = 1;
+                m_bSteerCentering = TRUE;
             }
             float fStep = nDirection * fTimeStep;
             if (fabs(fStep) > fabs(m_fSteerValue))
@@ -817,7 +817,7 @@ int CSWMiniGame::Load()
     CResStruct structModel;
     CResList list;
     CResList listModels;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (m_pRes->Demand() == NULL)
         return 0;
@@ -886,7 +886,7 @@ int CSWMiniGame::Load()
         cCamera = m_pRes->ReadFieldCResRef(&structTop, "Camera", bSuccess, "");
         if (!cCamera.IsValid())
             return 0;
-        int bCameraRotate = m_pRes->ReadFieldBYTE(&structTop, "CameraRotate", bSuccess, 0);
+        BOOL bCameraRotate = m_pRes->ReadFieldBYTE(&structTop, "CameraRotate", bSuccess, 0);
         pPlayer = SetPlayer(lstModels, lstRotating, cResRef, cCamera, bCameraRotate);
     }
     else

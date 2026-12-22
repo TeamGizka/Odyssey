@@ -83,7 +83,7 @@ public:
     }
 
 #ifndef _XBOX
-    virtual void SetPlayerWalking(int bWalking)  // PC 0x0060E760
+    virtual void SetPlayerWalking(BOOL bWalking)  // PC 0x0060E760
     {
     }
     // PC 0x0063E7F0
@@ -126,13 +126,13 @@ public:
     }
 
     int Initialize();
-    void SetEnabled(int bEnabled);
+    void SetEnabled(BOOL bEnabled);
     void SetPlayer(unsigned long oidPlayer);
     int SetCamera(CAurCamera* pCamera);
 
     unsigned long m_oidPlayer;
     CAurCamera* m_pCamera;
-    int m_bEnabled;
+    BOOL m_bEnabled;
 };
 
 class CSWPlayerControlCamRelative : public CSWPlayerControl
@@ -161,7 +161,7 @@ public:
         return m_fLeftRight;
     }
 #ifndef _XBOX
-    virtual void SetPlayerWalking(int bWalking)  // PC 0x00679740
+    virtual void SetPlayerWalking(BOOL bWalking)  // PC 0x00679740
     {
         m_bPlayerWalking = bWalking;
     }
@@ -191,7 +191,7 @@ public:
     float m_fUpDown;
     float m_fLeftRight;
 #ifndef _XBOX
-    int m_bPlayerWalking;
+    BOOL m_bPlayerWalking;
 #endif
     Vector m_vFacing;
     Vector m_vDesiredFacing;

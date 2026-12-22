@@ -1,6 +1,6 @@
 #include "swpattern.h"
 // PC 0x0068FCB0  Xbox 0x000A1A60
-float CSWRumbleMotorData::GetMagnitude(float fTime, int bLoop)
+float CSWRumbleMotorData::GetMagnitude(float fTime, BOOL bLoop)
 {
     if (!m_pfTimes || !m_pfMagnitudes)
     {
@@ -19,13 +19,13 @@ float CSWRumbleMotorData::GetMagnitude(float fTime, int bLoop)
         return 0.0f;
     }
 
-    int bFound = 0;
+    BOOL bFound = FALSE;
     for (int nSample = m_nCurrentSamplePoint;
          nSample < m_nNumSamplePoints - 1 && !bFound; ++nSample)
     {
         if (fTime >= m_pfTimes[nSample] && fTime < m_pfTimes[nSample + 1])
         {
-            bFound = 1;
+            bFound = TRUE;
             m_nCurrentSamplePoint = nSample;
         }
     }
@@ -34,7 +34,7 @@ float CSWRumbleMotorData::GetMagnitude(float fTime, int bLoop)
     {
         if (fTime >= m_pfTimes[nSample] && fTime < m_pfTimes[nSample + 1])
         {
-            bFound = 1;
+            bFound = TRUE;
             m_nCurrentSamplePoint = nSample;
         }
     }
@@ -52,13 +52,13 @@ float CSWRumbleMotorData::GetMagnitude(float fTime, int bLoop)
            m_pfMagnitudes[m_nCurrentSamplePoint];
 }
 // PC 0x0068FDD0  Xbox 0x000A1E20
-int CSWRumblePattern::GetMagnitudes(float fTime, float& fLeftMagnitude,
-                                    float& fRightMagnitude)
+BOOL CSWRumblePattern::GetMagnitudes(float fTime, float& fLeftMagnitude,
+                                     float& fRightMagnitude)
 {
     fLeftMagnitude = m_aMotorData[0].GetMagnitude(fTime, m_bLoop);
     fRightMagnitude = m_aMotorData[1].GetMagnitude(fTime, m_bLoop);
 
-    if (m_bLoop == 0)
+    if (m_bLoop == FALSE)
     {
         if (!(fTime < m_aMotorData[0].GetSampleTime(
                           m_aMotorData[0].m_nNumSamplePoints - 1)))
@@ -66,12 +66,12 @@ int CSWRumblePattern::GetMagnitudes(float fTime, float& fLeftMagnitude,
             if (!(fTime < m_aMotorData[1].GetSampleTime(
                               m_aMotorData[1].m_nNumSamplePoints - 1)))
             {
-                return 0;
+                return FALSE;
             }
         }
     }
 
-    return 1;
+    return TRUE;
 }
 
 #ifdef _XBOX

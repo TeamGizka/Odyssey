@@ -15,7 +15,7 @@ static inline void TraceFeatsCharGen();
 // PC 0x006F3D60  Xbox 0x0012BB00
 CSWGuiFeatsCharGen::CSWGuiFeatsCharGen(CSWGuiManager* pManager,
                                      CSWCCreature* pCreature,
-                                     int bLevelUp, int bBonusFeatSelection)
+                                     BOOL bLevelUp, BOOL bBonusFeatSelection)
     : CSWGuiPanel(pManager)
 {
     m_pManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
@@ -437,7 +437,7 @@ void CSWGuiFeatsCharGen::AddChosenFeat(unsigned short nFeat)
     }
     m_lAvailable.DelIndex(nIndex);
 
-    int bInsert = FALSE;
+    BOOL bInsert = FALSE;
     CExoString sName = g_pRules->GetFeat(nFeat)->GetNameText();
     int i = 0;
     while (!bInsert)
@@ -475,7 +475,7 @@ void CSWGuiFeatsCharGen::RemoveChosenFeat(unsigned short nFeat)
     m_nFeatsRemaining++;
 
     CSWCLevelUpStats* pStats = m_pCreature->m_pStats;
-    int bRemoved = FALSE;
+    BOOL bRemoved = FALSE;
     for (int i = 0; i < m_lChosen.num; i++)
     {
         if (!pStats->HasFeatPrereq(g_pRules->GetFeat(m_lChosen.element[i]),

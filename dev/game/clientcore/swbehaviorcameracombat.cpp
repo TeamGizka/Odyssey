@@ -169,9 +169,9 @@ int CSWBehaviorCameraCombat::SetTurn(float fTurn)
         g_pAppManager->GetClientExoApp()->GetClientOptions();
     if (pOptions->m_bMouseLook)
     {
-        bToggle = (bToggle == 0);
+        bToggle = (bToggle == FALSE);
     }
-    if (bToggle != 0)
+    if (bToggle != FALSE)
     {
         m_fTurn = fTurn;
     }
@@ -199,7 +199,7 @@ Vector CSWBehaviorCameraCombat::DetermineSafePosition(CSWCCreature* pCreature,
     float fPersonalSpace = CameraPersonalSpace;
     Vector vOffset =
         fPersonalSpace * normalize(cross(zaxis, vCurrent - vSafe));
-    int bHit = 0;
+    BOOL bHit = FALSE;
     float fDistance = 0.0f;
 
     Vector vProbe = vSafe + vOffset;
@@ -208,7 +208,7 @@ Vector CSWBehaviorCameraCombat::DetermineSafePosition(CSWCCreature* pCreature,
     if (((Gob*)m_pObject)->GetScene()->HitCheck(vCurrent, vProbe, &vHit,
                                                 &hitInfo))
     {
-        bHit = 1;
+        bHit = TRUE;
         fDistance = max(fDistance, magnitude(vHit - vProbe));
     }
 
@@ -218,7 +218,7 @@ Vector CSWBehaviorCameraCombat::DetermineSafePosition(CSWCCreature* pCreature,
     if (((Gob*)m_pObject)->GetScene()->HitCheck(vCurrent, vProbe, &vHit,
                                                 &hitInfo))
     {
-        bHit = 1;
+        bHit = TRUE;
         fDistance = max(fDistance, magnitude(vHit - vProbe));
     }
 
@@ -229,7 +229,7 @@ Vector CSWBehaviorCameraCombat::DetermineSafePosition(CSWCCreature* pCreature,
     if (((Gob*)m_pObject)->GetScene()->HitCheck(vCurrent, vProbe, &vHit,
                                                 &hitInfo))
     {
-        bHit = 1;
+        bHit = TRUE;
         fDistance = max(fDistance, magnitude(vHit - vProbe));
     }
 
@@ -239,7 +239,7 @@ Vector CSWBehaviorCameraCombat::DetermineSafePosition(CSWCCreature* pCreature,
     if (((Gob*)m_pObject)->GetScene()->HitCheck(vCurrent, vProbe, &vHit,
                                                 &hitInfo))
     {
-        bHit = 1;
+        bHit = TRUE;
         fDistance = max(fDistance, magnitude(vHit - vProbe));
     }
 
@@ -296,14 +296,14 @@ int CSWBehaviorCameraCombat::Control(float fTimeStep)
         }
     }
 
-    int bToggle = g_bMouseCameraRotateToggle;
+    BOOL bToggle = g_bMouseCameraRotateToggle;
     if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook)
     {
-        bToggle = (bToggle == 0);
+        bToggle = (bToggle == FALSE);
     }
-    if (bToggle != 0)
+    if (bToggle != FALSE)
     {
-        if (m_bMouseCameraRotateToggle == 0)
+        if (m_bMouseCameraRotateToggle == FALSE)
         {
 #ifndef _XBOX
             g_pGuiMan->StoreCurrentMousePosition();
@@ -312,17 +312,17 @@ int CSWBehaviorCameraCombat::Control(float fTimeStep)
             g_pAppManager->m_pClientExoApp->HideMouse(MOUSE_HIDE_CAMERA_ROTATE);
         }
     }
-    else if (m_bMouseCameraRotateToggle != 0)
+    else if (m_bMouseCameraRotateToggle != FALSE)
     {
 #ifndef _XBOX
         g_pGuiMan->RestoreOldMousePosition();
 #endif
-        m_bMouseCameraRotateToggle = 0;
+        m_bMouseCameraRotateToggle = FALSE;
         g_pAppManager->m_pClientExoApp->ShowMouse(MOUSE_HIDE_CAMERA_ROTATE);
     }
     if (g_pAppManager->m_pClientExoApp->GetInputClass() == INPUT_CLASS_GUI)
     {
-        m_bMouseCameraRotateToggle = 0;
+        m_bMouseCameraRotateToggle = FALSE;
         g_pAppManager->m_pClientExoApp->ShowMouse(MOUSE_HIDE_CAMERA_ROTATE);
     }
 #endif
@@ -455,18 +455,18 @@ float CSWBehaviorCameraCombat::GetNextYaw(const Vector& vDirection, float fYaw,
     if (fCurrent != fYaw)
     {
         float fStep = m_fRotation * fTimeStep;
-        int bForward;
+        BOOL bForward;
         if (fCurrent > fYaw)
         {
             fRemaining = fCurrent - fYaw;
             if (fRemaining > 180.0f)
             {
                 fRemaining = 360.0f - fRemaining;
-                bForward = 1;
+                bForward = TRUE;
             }
             else
             {
-                bForward = 0;
+                bForward = FALSE;
             }
         }
         else
@@ -475,11 +475,11 @@ float CSWBehaviorCameraCombat::GetNextYaw(const Vector& vDirection, float fYaw,
             if (fRemaining > 180.0f)
             {
                 fRemaining = 360.0f - fRemaining;
-                bForward = 0;
+                bForward = FALSE;
             }
             else
             {
-                bForward = 1;
+                bForward = TRUE;
             }
         }
         if (fRemaining > fStep)

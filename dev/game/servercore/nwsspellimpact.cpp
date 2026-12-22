@@ -131,13 +131,13 @@ void CSWSAreaOfEffectObject::LoadAreaEffect(int nAreaEffectId)
         m_sTag, m_nId);
 }
 // PC 0x00594B00  Xbox 0x0023BED0
-int CSWSAreaOfEffectObject::LoadEffect(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSAreaOfEffectObject::LoadEffect(CResGFF* pRes, CResStruct* pStruct)
 {
     if (NWSSPELLIMPACT_DEBUG)
     {
         EXOLOG("CSWSAreaOfEffectObject::LoadEffect() position %f %f %f\n", GetPosition().m_fX, GetPosition().m_fY, GetPosition().m_fZ);
     }
-    int bSuccess;
+    BOOL bSuccess;
     unsigned char nShape;
     float fRadius;
     float fWidth;
@@ -176,10 +176,10 @@ int CSWSAreaOfEffectObject::LoadEffect(CResGFF* pRes, CResStruct* pStruct)
     m_nLastHeartbeatTime =
         pRes->ReadFieldDWORD(pStruct, "LastHrtbtTime", bSuccess, 0);
 
-    return 1;
+    return TRUE;
 }
 // PC 0x00594D80  Xbox 0x0023C150
-int CSWSAreaOfEffectObject::SaveEffect(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSAreaOfEffectObject::SaveEffect(CResGFF* pRes, CResStruct* pStruct)
 {
     Vector vPosition;
     Vector vOrientation;
@@ -225,7 +225,7 @@ int CSWSAreaOfEffectObject::SaveEffect(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldFLOAT(pStruct, vOrientation.m_fY, "OrientationY");
     pRes->WriteFieldFLOAT(pStruct, vOrientation.m_fZ, "OrientationZ");
 
-    return 1;
+    return TRUE;
 }
 // PC 0x00594FF0  Xbox 0x0023C3C0
 void CSWSAreaOfEffectObject::SetCreator(unsigned long oidCreator)
@@ -265,7 +265,7 @@ void CSWSAreaOfEffectObject::SetCreator(unsigned long oidCreator)
     }
 }
 // PC 0x005950C0  Xbox 0x0023C490
-int CSWSAreaOfEffectObject::LineSegmentIntersectAreaOfEffect(
+BOOL CSWSAreaOfEffectObject::LineSegmentIntersectAreaOfEffect(
     Vector vStart, Vector vEnd)
 {
     if (m_nShape == SHAPE_CIRCLE)
@@ -274,7 +274,7 @@ int CSWSAreaOfEffectObject::LineSegmentIntersectAreaOfEffect(
         {
             float fOffset = GetPosition().m_fX - vEnd.m_fX;
             if (-m_fRadius > fOffset || fOffset > m_fRadius)
-                return 0;
+                return FALSE;
             float fMaximum = vStart.m_fY > vEnd.m_fY ?
                 vStart.m_fY : vEnd.m_fY;
             float fMinimum = vStart.m_fY < vEnd.m_fY ?
@@ -283,11 +283,11 @@ int CSWSAreaOfEffectObject::LineSegmentIntersectAreaOfEffect(
                                            fOffset * fOffset);
             if (GetPosition().m_fY - fHalfHeight <= fMinimum &&
                 GetPosition().m_fY - fHalfHeight >= fMaximum)
-                return 1;
+                return TRUE;
             if (fHalfHeight + GetPosition().m_fY <= fMinimum &&
                 fHalfHeight + GetPosition().m_fY >= fMaximum)
-                return 1;
-            return 0;
+                return TRUE;
+            return FALSE;
         }
 
         float fSlope = (vEnd.m_fY - vStart.m_fY) /
@@ -302,22 +302,22 @@ int CSWSAreaOfEffectObject::LineSegmentIntersectAreaOfEffect(
                    m_fRadius * m_fRadius;
         float fDiscriminant = fB * fB - fC * fA * 4.0f;
         if (fDiscriminant < 0.0f)
-            return 0;
+            return FALSE;
         float fRoot = sqrtf(fDiscriminant);
         float fFirstX = (float)((-fB - fRoot) / (fA + fA));
         float fSecondX = (float)((fRoot - fB) / (fA + fA));
         float fMaximum = vStart.m_fX > vEnd.m_fX ? vStart.m_fX : vEnd.m_fX;
         float fMinimum = vStart.m_fX < vEnd.m_fX ? vStart.m_fX : vEnd.m_fX;
         if (fMinimum >= fFirstX && fMaximum <= fFirstX)
-            return 1;
+            return TRUE;
         if (fMinimum >= fSecondX && fMaximum <= fSecondX)
-            return 1;
-        return 0;
+            return TRUE;
+        return FALSE;
     }
 
     CSWSArea* pArea = GetArea();
     if (pArea == NULL)
-        return 0;
+        return FALSE;
     for (int nCorner = 0; nCorner < 4; nCorner++)
     {
         int nNext = nCorner != 3 ? nCorner + 1 : 0;
@@ -328,9 +328,9 @@ int CSWSAreaOfEffectObject::LineSegmentIntersectAreaOfEffect(
                 m_pShapeVertices[nCorner].m_fY,
                 m_pShapeVertices[nNext].m_fX,
                 m_pShapeVertices[nNext].m_fY, &fHitX, &fHitY) == 1)
-            return 1;
+            return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00595560  Xbox 0x0023C990
 inline void CSWSCreature::AddToAreaOfEffectObjects(unsigned long oidObject)
@@ -452,7 +452,7 @@ void CSWSAreaOfEffectObject::AIUpdate()
 }
 // PC 0x00595F30  Xbox 0x0023D380
 void CSWSAreaOfEffectObject::AddToArea(CSWSArea* pArea, float fX, float fY,
-                                      float fZ, int bLoadingGame)
+                                      float fZ, BOOL bLoadingGame)
 {
     if (pArea != NULL)
     {
@@ -520,7 +520,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                 unsigned long oidSelf = m_nId;
                 int nInSubArea = pCreature->m_lstSubAreas.Contains(oidSelf);
 
-                int bInside;
+                BOOL bInside;
                 if (m_nShape == SHAPE_CIRCLE)
                 {
                     if (pvLastPosition != NULL)
@@ -726,7 +726,7 @@ void CSWSAreaOfEffectObject::EventHandler(unsigned long nEventId,
     }
     else if (nEventId == CServerAIMaster::EVENT_DESTROY_OBJECT)
     {
-        if (m_bDestroyable != 0)
+        if (m_bDestroyable != FALSE)
         {
             RemoveFromArea();
             delete this;
@@ -734,7 +734,7 @@ void CSWSAreaOfEffectObject::EventHandler(unsigned long nEventId,
     }
 }
 // PC 0x00595B60  Xbox 0x0023CFB0
-void CSWSAreaOfEffectObject::RemoveFromSubAreas(int bNotify)
+void CSWSAreaOfEffectObject::RemoveFromSubAreas(BOOL bNotify)
 {
     CSWSArea* pArea = GetArea();
     CGameObjectArray* pObjectArray =
@@ -778,7 +778,7 @@ void CSWSAreaOfEffectObject::RemoveFromSubAreas(int bNotify)
     }
 }
 // PC 0x00595450  Xbox 0x0023C830
-int CSWSAreaOfEffectObject::InAreaOfEffect(Vector vPosition)
+BOOL CSWSAreaOfEffectObject::InAreaOfEffect(Vector vPosition)
 {
     Vector vOffset = vPosition - GetPosition();
     int nCorner;
@@ -788,7 +788,7 @@ int CSWSAreaOfEffectObject::InAreaOfEffect(Vector vPosition)
     {
         if (m_nShape == SHAPE_CIRCLE)
         {
-            return 1;
+            return TRUE;
         }
 
         for (nCorner = 0; nCorner < 4; nCorner++)
@@ -798,14 +798,14 @@ int CSWSAreaOfEffectObject::InAreaOfEffect(Vector vPosition)
             Vector vEdge = m_pShapeVertices[nNext] - m_pShapeVertices[nCorner];
             if (cross(vEdge, vToPoint).m_fZ > 0.0f)
             {
-                return 0;
+                return FALSE;
             }
         }
 
-        return 1;
+        return TRUE;
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x005946E0  Xbox 0x0023BAB0
 Vector CSWSAreaOfEffectObject::GetPosition()

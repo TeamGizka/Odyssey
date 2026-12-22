@@ -147,7 +147,7 @@ void CSWSExpression::ClearGraph()
 CSWSExpression::CSWSExpression()
 {
     m_pList = NULL;
-    m_bCaseSensitive = 0;
+    m_bCaseSensitive = FALSE;
     m_nId = 0;
 }
 // PC 0x0059D9E0  Xbox 0x00245800
@@ -177,7 +177,7 @@ int CSWSExpression::ParseString(CExoString sPattern)
 {
     int nDepth = 0;
 
-    if (m_bCaseSensitive == 0)
+    if (m_bCaseSensitive == FALSE)
     {
         sPattern = sPattern.LowerCase();
     }
@@ -345,11 +345,11 @@ int CSWSExpression::ParseString(CExoString sPattern)
     return 0;
 }
 // PC 0x0059E170  Xbox 0x00245FE0
-int CSWSExpression::TestString(const CExoString& sString, int bCapture)
+BOOL CSWSExpression::TestString(const CExoString& sString, BOOL bCapture)
 {
     CExoString sText;
 
-    if (m_bCaseSensitive == 0)
+    if (m_bCaseSensitive == FALSE)
     {
         sText = sString.LowerCase();
     }
@@ -360,7 +360,7 @@ int CSWSExpression::TestString(const CExoString& sString, int bCapture)
 
     if (m_pList == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     CSWSExpressionNode* pNode = m_pList->m_pHead;
@@ -371,7 +371,7 @@ int CSWSExpression::TestString(const CExoString& sString, int bCapture)
     int nPos = 0;
     int nLength = sText.GetLength();
     int nTop = 0;
-    int bBacktrack = FALSE;
+    BOOL bBacktrack = FALSE;
 
     while (pNode != NULL)
     {
@@ -383,7 +383,7 @@ int CSWSExpression::TestString(const CExoString& sString, int bCapture)
             bBacktrack = TRUE;
             if (nPos == nLength)
             {
-                if (bCapture != 0)
+                if (bCapture != FALSE)
                 {
                     for (int j = 0; j < m_lstMatches.num; j++)
                     {
@@ -414,7 +414,7 @@ int CSWSExpression::TestString(const CExoString& sString, int bCapture)
 
                 delete lstStack[0];
                 ClearGraph();
-                return 1;
+                return TRUE;
             }
             break;
 
@@ -453,7 +453,7 @@ int CSWSExpression::TestString(const CExoString& sString, int bCapture)
                 {
                     delete lstStack[0];
                     ClearGraph();
-                    return 0;
+                    return FALSE;
                 }
             }
             else if (pNode->m_nVisits > 1)
@@ -496,7 +496,7 @@ int CSWSExpression::TestString(const CExoString& sString, int bCapture)
             {
                 delete lstStack[0];
                 ClearGraph();
-                return 0;
+                return FALSE;
             }
 
             lstStack.Add(pNode);
@@ -547,7 +547,7 @@ int CSWSExpression::TestString(const CExoString& sString, int bCapture)
                 {
                     delete pNode;
                     ClearGraph();
-                    return 0;
+                    return FALSE;
                 }
             } while (pNode->m_nType == EXPRESSION_NODE_LITERAL);
         }
@@ -559,5 +559,5 @@ int CSWSExpression::TestString(const CExoString& sString, int bCapture)
 
     delete lstStack[0];
     ClearGraph();
-    return 1;
+    return TRUE;
 }

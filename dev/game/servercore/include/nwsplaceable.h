@@ -78,19 +78,19 @@ public:
     unsigned char GetDisarmDC() { return m_nDisarmDC; }
     void SetFlagged(unsigned char bFlagged) { m_bTrapFlagged = bFlagged; }
     unsigned char GetFlagged() { return m_bTrapFlagged; }
-    int GetTrapFlag() { return m_nTrapFlag; }
+    BOOL GetTrapFlag() { return m_nTrapFlag; }
     CExoArrayList<unsigned long>* GetCreatureList() { return &m_lstTrapDetectedBy; }
     unsigned char GetBodyBag() { return m_nBodyBag; }
-    int GetGroundPile() { return m_bGroundPile; }
-    int GetIsBodyBag() { return m_bIsBodyBag; }
-    int GetIsCorpse() { return m_bIsCorpse; }
-    void SetLocked(int bLocked) { m_bLocked = bLocked; }
+    BOOL GetGroundPile() { return m_bGroundPile; }
+    BOOL GetIsBodyBag() { return m_bIsBodyBag; }
+    BOOL GetIsCorpse() { return m_bIsCorpse; }
+    void SetLocked(BOOL bLocked) { m_bLocked = bLocked; }
     virtual ~CSWSPlaceable();
     virtual CSWSPlaceable* AsSWSPlaceable()  // PC 0x00641DB0
     {
         return this;
     }
-    virtual int GetDead();
+    virtual BOOL GetDead();
     virtual void AIUpdate();
     virtual void EventHandler(unsigned long nEventId, unsigned long oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
@@ -115,33 +115,33 @@ public:
 
     void PostProcess();
     void RemoveFromArea();
-    int RemoveItem(CSWSItem* pItem);
-    int AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
-                    int bDisplayFeedback);
+    BOOL RemoveItem(CSWSItem* pItem);
+    BOOL AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
+                     BOOL bDisplayFeedback);
     CSWCPlaceable* GetClientPlaceable();
     Vector GetNearestActionPoint(const Vector& vPosition);
-    int AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
-                            const Vector& vTarget, unsigned long oidTarget,
-                            int bFake, unsigned char nProjectilePathType);
+    BOOL AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
+                             const Vector& vTarget, unsigned long oidTarget,
+                             BOOL bFake, unsigned char nProjectilePathType);
     int AIActionCastSpell(CSWSObjectActionNode* pNode);
-    void SetLightIsOn(int bLightIsOn);
-    int GetLightIsOn();
+    void SetLightIsOn(BOOL bLightIsOn);
+    BOOL GetLightIsOn();
     unsigned char GetBodyBagAppearance();
     int NoNonWalkPolys(const Vector& vStart, const Vector& vEnd,
                        const float& fDistance, const float& fWidth,
                        const float& fHeight, CWalkHitInfo* pWalkHitInfo);
     void SetOrientation(const Quaternion& qOrientation);
     void OnEndDialog(CSWSObject* pObject);
-    int GetItemCount(int bDropableOnly);
-    int LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, int bLoadState);
-    int LoadBodyBag(unsigned char nAppearance);
-    int SavePlaceable(CResGFF* pRes, CResStruct* pStruct);
-    void AddToArea(CSWSArea* pArea, const Vector& vPosition, int bLoadingGame);
-    void OpenInventory(unsigned long oidOpener, int bAnimate);
-    void CloseInventory(unsigned long oidCloser, int bUpdatePlayer);
+    int GetItemCount(BOOL bDropableOnly);
+    BOOL LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadState);
+    BOOL LoadBodyBag(unsigned char nAppearance);
+    BOOL SavePlaceable(CResGFF* pRes, CResStruct* pStruct);
+    void AddToArea(CSWSArea* pArea, const Vector& vPosition, BOOL bLoadingGame);
+    void OpenInventory(unsigned long oidOpener, BOOL bAnimate);
+    void CloseInventory(unsigned long oidCloser, BOOL bUpdatePlayer);
     void ClosePlaceableForAllPlayers();
-    int LoadFromTemplate(const CResRef& cResRef, int bLoadState);
-    int AcquireItemsFromObject(unsigned long oidSource, int bDropableOnly);
+    BOOL LoadFromTemplate(const CResRef& cResRef, BOOL bLoadState);
+    int AcquireItemsFromObject(unsigned long oidSource, BOOL bDropableOnly);
     void DropItemsIntoArea();
 
     CExoLocString m_lsLocName;
@@ -150,15 +150,15 @@ public:
     CExoLocString m_lsDescription;
     int m_nFaction;
     CResRef m_cConversation;
-    int m_bInterruptable;
-    int m_bGroundPile;
+    BOOL m_bInterruptable;
+    BOOL m_bGroundPile;
     unsigned char m_nHardness;
     char m_aUnmapped259[0x3];
     float m_fBearing;
-    int m_bLocked;
+    BOOL m_bLocked;
     CExoString m_sKeyName;
-    int m_bKeyRequired;
-    int m_bAutoRemoveKey;
+    BOOL m_bKeyRequired;
+    BOOL m_bAutoRemoveKey;
     unsigned char m_nOpenLockDC;
     unsigned char m_nCloseLockDC;
     unsigned char m_nTrapDetectDC;
@@ -166,11 +166,11 @@ public:
     int m_nTrapFlag;
     unsigned char m_nDisarmDC;
     char m_aUnmapped27D[0x3];
-    int m_bTrapDisarmable;
-    int m_bTrapDetectable;
-    int m_bTrapOneShot;
+    BOOL m_bTrapDisarmable;
+    BOOL m_bTrapDetectable;
+    BOOL m_bTrapOneShot;
 
-    int m_bTrapFlagged;
+    BOOL m_bTrapFlagged;
     unsigned char m_nTrapType;
     char m_aUnmapped291[0x3];
     CExoString m_sScripts[NUM_SCRIPTS];
@@ -179,14 +179,14 @@ public:
     unsigned char m_nReflexSave;
     char m_aUnmapped317[0x1];
     CExoArrayList<unsigned long> m_lstTrapDetectedBy;
-    int m_bHasInventory;
-    int m_bUseable;
+    BOOL m_bHasInventory;
+    BOOL m_bUseable;
     int m_n32C;
-    int m_bLockable;
-    int m_bDieWhenEmpty;
-    int m_bOpen;
-    int m_bPreciseUse;
-    int m_bHostile;
+    BOOL m_bLockable;
+    BOOL m_bDieWhenEmpty;
+    BOOL m_bOpen;
+    BOOL m_bPreciseUse;
+    BOOL m_bHostile;
     int m_nStaticBoundingBox;
     unsigned long m_nHeartbeatDay;
     unsigned long m_nHeartbeatTime;
@@ -211,23 +211,23 @@ public:
     void SetInventoryContainer(unsigned long oidContainer) { m_oidInventoryContainer = oidContainer; }
     CResRef m_cTemplateResRef;
     unsigned long m_EffectSpellId;
-    int m_bLightIsOn;
-    int m_bLightStateChanged;
+    BOOL m_bLightIsOn;
+    BOOL m_bLightStateChanged;
     unsigned char m_nBodyBag;
     char m_aUnmapped395[0x3];
-    int m_bStatic;
+    BOOL m_bStatic;
 
-    int m_bDynamic;
+    BOOL m_bDynamic;
     CSWPlaceableSurfaceMesh m_cSurfaceMesh;
     Quaternion m_qOrientation;
     int m_n438;
     int m_nComputerUseBonus;
-    int m_bIsBodyBag;
-    int m_bIsBodyBagVisible;
+    BOOL m_bIsBodyBag;
+    BOOL m_bIsBodyBagVisible;
     unsigned long m_oidBodyBagCreature;
-    int m_bIsCorpse;
+    BOOL m_bIsCorpse;
 
-    int m_bInventoryOpening;
+    BOOL m_bInventoryOpening;
 };
 
 #endif

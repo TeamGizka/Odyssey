@@ -11,16 +11,16 @@ public:
     float m_fFadeStart;
     float m_fFadeLength;
     float m_fFadeElapsed;
-    int m_bFadeIn;
+    BOOL m_bFadeIn;
     CSWGuiLabel m_lblMessage;
     unsigned long m_nFadeTime;
-    int IsFadeDone();
-    void SetFade(int, float, float, Vector const&);
+    BOOL IsFadeDone();
+    void SetFade(BOOL, float, float, Vector const&);
     virtual void Draw(float);
 #ifndef _XBOX
     virtual CSWGuiControl* HitCheckMouse(int, int);
 #else
-    int IsObscuring();
+    BOOL IsObscuring();
 #endif
     void SetMsg(unsigned long);
     void ResetFade();

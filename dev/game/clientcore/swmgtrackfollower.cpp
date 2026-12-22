@@ -194,7 +194,7 @@ int CSWTrackFollower::GetSoundFrequencyIsRandom(int nSound)
     return m_aSounds[nSound].m_bFrequencyIsRandom;
 }
 // PC 0x0066CA50  Xbox 0x000A60B0
-void CSWTrackFollower::SetSoundFrequencyIsRandom(int nSound, int bRandom)
+void CSWTrackFollower::SetSoundFrequencyIsRandom(int nSound, BOOL bRandom)
 {
     if (nSound >= 0 && nSound < 2)
     {
@@ -337,7 +337,7 @@ Vector CSWMiniPlayer::DoInertia(const Vector& vPrevious,
     return fScale * (-qOrientation * vChange);
 }
 // PC 0x0066CE60  Xbox 0x000A6530
-void CSWMiniPlayer::AdjustPosition(int nPosition, int bRelative)
+void CSWMiniPlayer::AdjustPosition(int nPosition, BOOL bRelative)
 {
     if (bRelative)
     {
@@ -492,7 +492,7 @@ void CSWMGObstacle::LoadScripts(CResGFF* pGFF, CResStruct* pStruct,
     CSWMiniGameObject::LoadScripts(pGFF, pStruct, structScripts);
 }
 
-int bDoAcceleration = 1;
+BOOL bDoAcceleration = TRUE;
 float fSpeed = 100.0f;
 float fLastSpeedSet = 100.0f;
 // PC 0x0066D240  Xbox 0x000A68F0
@@ -715,7 +715,7 @@ int CSWTrackFollower::AddModel(CAurObject* pModel, unsigned char bAttach)
     return (int)pModel;
 }
 // PC 0x0066E280  Xbox 0x000A7970
-int CSWTrackFollower::SetTrack(CAurObject* pTrack, int bPlayAnimation)
+int CSWTrackFollower::SetTrack(CAurObject* pTrack, BOOL bPlayAnimation)
 {
     if (pTrack != m_pTrack)
     {
@@ -724,7 +724,7 @@ int CSWTrackFollower::SetTrack(CAurObject* pTrack, int bPlayAnimation)
     return (int)m_pTrack;
 }
 // PC 0x0066D2F0  Xbox 0x000A69A0
-int CSWTrackFollower::ForceSetTrack(CAurObject* pTrack, int bPlayAnimation)
+int CSWTrackFollower::ForceSetTrack(CAurObject* pTrack, BOOL bPlayAnimation)
 {
     if (m_pTrack != 0 && m_pTrack != pTrack)
     {
@@ -856,9 +856,9 @@ void CSWTrackFollower::PlayAnimation(char* szAnimation, float fSpeed, int nFlags
     }
 }
 // PC 0x0066E2A0  Xbox 0x000A7990
-void CSWTrackFollower::OnDeath(int bScript)
+void CSWTrackFollower::OnDeath(BOOL bScript)
 {
-    if (bScript == 0)
+    if (bScript == FALSE)
     {
         CResRef resScript = GetScriptName(SCRIPT_DEATH);
         if (resScript.IsValid())
@@ -973,11 +973,11 @@ int CSWTrackFollower::AttachGuns(CAurObject* pObject)
     return nAttached;
 }
 // PC 0x0066E5C0  Xbox 0x000A7CD0
-void CSWTrackFollower::OnHitObstacle(int bScript)
+void CSWTrackFollower::OnHitObstacle(BOOL bScript)
 {
     int nModels;
     int i;
-    if (bScript == 0)
+    if (bScript == FALSE)
     {
         CResRef resScript = GetScriptName(8);
         if (resScript.IsValid())
@@ -1035,9 +1035,9 @@ int CSWTrackFollower::DoObstacleHitCheck(CSWMGObstacle* pObstacle)
     return 0;
 }
 // PC 0x0066E7A0  Xbox 0x000A7EB0
-void CSWTrackFollower::OnDamage(int bScript)
+void CSWTrackFollower::OnDamage(BOOL bScript)
 {
-    if (bScript == 0)
+    if (bScript == FALSE)
     {
         CResRef resScript = GetScriptName(5);
         if (resScript.IsValid())
@@ -1116,7 +1116,7 @@ CExoSoundSource* CSWTrackFollower::SetSoundName(int nSound,
     {
         if (m_apSoundSources[nSound] != 0)
         {
-            int bPlaying = m_apSoundSources[nSound]->IsHardwarePlayingSoundPleaseDontUseThis();
+            BOOL bPlaying = m_apSoundSources[nSound]->IsHardwarePlayingSoundPleaseDontUseThis();
             if (bPlaying)
             {
                 m_apSoundSources[nSound]->Stop();
@@ -1415,7 +1415,7 @@ CSWMiniPlayer::~CSWMiniPlayer()
 }
 // PC 0x0066EDA0  Xbox 0x000A84D0
 int CSWMiniPlayer::DoFollowerHitCheck(CExoArrayList<unsigned long>& lstEnemyIds,
-                                     int bRunScripts)
+                                     BOOL bRunScripts)
 {
     int nModels = m_lstModels.num;
     int nHits = 0;
@@ -1847,7 +1847,7 @@ int CSWTrackFollower::Load(CResGFF* pGFF, CResStruct* pStruct)
     {
         SafePointer<CAurObject> pModel = m_pModel;
     }
-    int bSuccess;
+    BOOL bSuccess;
     CResList listGunBanks;
     CResStruct structChild;
 

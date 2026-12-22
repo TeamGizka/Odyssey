@@ -22,7 +22,7 @@
 int g_nPartyUnused = 0;
 
 int FollowMode = -1;
-int g_bEnablePartySmoothing = 1;
+BOOL g_bEnablePartySmoothing = TRUE;
 // PC 0x004015A0  Xbox 0x0006C380
 CSWParty::~CSWParty()
 {
@@ -39,7 +39,7 @@ void CSWPartyMemberData::SetCombatMessage(unsigned long nMessage)
     }
 }
 // PC 0x00634620  Xbox 0x0006C3F0
-int CSWParty::IsPartyMember(unsigned long oidCreature)
+BOOL CSWParty::IsPartyMember(unsigned long oidCreature)
 {
     int nIndex;
 
@@ -47,11 +47,11 @@ int CSWParty::IsPartyMember(unsigned long oidCreature)
     {
         if (m_aPartyMemberData[nIndex].m_oidCreature == oidCreature)
         {
-            return 1;
+            return TRUE;
         }
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00634650  Xbox 0x0006C420
 CSWCCreature* CSWParty::RemoveCharacter(int nIndex)
@@ -349,7 +349,7 @@ int CSWPartyFollowDataArray::FindFurthestPartyMemeber_Current()
 }
 // PC 0x00634E00  Xbox 0x0006CC20
 float CSWPartyFollowDataArray::PointOnLineDistanceFromLeader(int nMember,
-                                                             int bSquared)
+                                                             BOOL bSquared)
 {
     CSWCCreature* pLeader = m_pParty->GetCharacter(0);
     Vector vDelta;
@@ -380,7 +380,7 @@ float CSWPartyFollowDataArray::AdvancePointOnPath(float fDistance, int nPathInde
     float fDistanceLeft = fDistance;
     int nCurrentIndex = nStartIndex;
     Vector vCurrent = vStart;
-    int bReachedEnd = 0;
+    BOOL bReachedEnd = FALSE;
     vPosition = vStart;
     while (fDistanceLeft > 0.0f && !bReachedEnd)
     {
@@ -410,11 +410,11 @@ float CSWPartyFollowDataArray::AdvancePointOnPath(float fDistance, int nPathInde
             }
             if (nCurrentIndex == m_nCurrentPathData - 1)
             {
-                bReachedEnd = 1;
+                bReachedEnd = TRUE;
             }
             if (nCurrentIndex == 99 && m_nCurrentPathData == 0)
             {
-                bReachedEnd = 1;
+                bReachedEnd = TRUE;
             }
         }
         fDistanceLeft -= fStep;
@@ -584,9 +584,9 @@ void CSWParty::SetLeader(int nIndex)
                 oidClientObject);
             g_pVirtualMachine->RunScript(&sScript, oidScriptObject,
                                          oidScriptObject != OBJECT_INVALID);
-            m_aPartyMemberData[0].m_bWaitingForLeader = 1;
-            m_aPartyMemberData[1].m_bWaitingForLeader = 1;
-            m_aPartyMemberData[2].m_bWaitingForLeader = 1;
+            m_aPartyMemberData[0].m_bWaitingForLeader = TRUE;
+            m_aPartyMemberData[1].m_bWaitingForLeader = TRUE;
+            m_aPartyMemberData[2].m_bWaitingForLeader = TRUE;
         }
 
         unsigned long oidCombatTarget = m_aPartyMemberData[0].m_oidCombatTarget;
@@ -627,7 +627,7 @@ void CSWParty::RecaulateFollowPoint()
     }
 }
 // PC 0x006350F0  Xbox 0x0006CF90
-int CSWPartyFollowDataArray::GetPointBackFromStart(float fDistance,
+BOOL CSWPartyFollowDataArray::GetPointBackFromStart(float fDistance,
                                                  Vector& vPosition,
                                                  int& nPositionIndex,
                                                  int nMember)
@@ -643,7 +643,7 @@ int CSWPartyFollowDataArray::GetPointBackFromStart(float fDistance,
     {
         nPositionIndex = 0;
         vPosition = Vector(0.0f, 0.0f, 0.0f);
-        return 0;
+        return FALSE;
     }
 
     Vector vCurrent = GetPathData(nPathIndex)->m_vPosition;
@@ -664,7 +664,7 @@ int CSWPartyFollowDataArray::GetPointBackFromStart(float fDistance,
         {
             nPositionIndex = nPathIndex;
             vPosition = vCurrent;
-            return 1;
+            return TRUE;
         }
 
         nPositionIndex = nPathIndex;
@@ -685,20 +685,20 @@ int CSWPartyFollowDataArray::GetPointBackFromStart(float fDistance,
         else
         {
             vPosition = vCurrent + fDistanceLeft * normalize(vDelta);
-            return 1;
+            return TRUE;
         }
     }
 
     if (nPointsLeft >= 0)
     {
-        return 1;
+        return TRUE;
     }
 
     vPosition = Vector(0.0f, 0.0f, 0.0f);
-    return 0;
+    return FALSE;
 }
 // PC 0x00635350  Xbox 0x0006D280
-int CSWParty::IsPartyTogether()
+BOOL CSWParty::IsPartyTogether()
 {
     CSWSCreature* pLeader;
     CSWSCreature* pMember;
@@ -709,7 +709,7 @@ int CSWParty::IsPartyTogether()
             g_pAppManager->m_pClientExoApp->GetPlayerCreatureId()));
     if (pLeader == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     pLeader->GetArea();
@@ -734,12 +734,12 @@ int CSWParty::IsPartyTogether()
             Vector vDelta = vLeaderPosition - vMemberPosition;
             if (vDelta * vDelta > SWPARTY_TOGETHER_DISTANCE_SQUARED)
             {
-                return 0;
+                return FALSE;
             }
         }
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x00635460  Xbox 0x0006D3B0
 CSWCCreature* CSWParty::GetPlayerCharacter()
@@ -943,12 +943,12 @@ CSWParty::CSWParty()
     m_vLastLeaderPosition = Vector(0.0f, 0.0f, 0.0f);
     m_nCharacters = 0;
     m_nPartyState = 0;
-    m_bPartyChanged = 0;
+    m_bPartyChanged = FALSE;
     m_nPartyFlags = 0;
     m_fRetreatTimer = 0.0f;
     m_aPartyMemberData[0].m_fFollowDistance = 0.0f;
     m_aPartyMemberData[1].m_fFollowDistance = 1.5f;
-    m_bApplyLeaderRanges = 1;
+    m_bApplyLeaderRanges = TRUE;
     m_fUpdateInterval = 0.5f;
     m_cFollowPaths.m_pParty = this;
     m_aPartyMemberData[2].m_fFollowDistance = 3.0f;
@@ -1077,11 +1077,11 @@ int CSWParty::AddCharacter(unsigned long oidCreature)
             }
         }
     }
-    m_bPartyChanged = 1;
+    m_bPartyChanged = TRUE;
     return nAddedIndex;
 }
 // PC 0x00636840  Xbox 0x0006E970
-int CSWParty::TestAndResetPath()
+BOOL CSWParty::TestAndResetPath()
 {
     int nPathIndex = m_cFollowPaths.m_nCurrentPathData - 1;
     if (nPathIndex < 0)
@@ -1140,9 +1140,9 @@ int CSWParty::TestAndResetPath()
 #endif
         }
         InvertFormation();
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006369D0  Xbox 0x0006EBB0
 void CSWParty::FollowStateChanged()
@@ -1394,7 +1394,7 @@ void CSWParty::Update(float fTime)
                               sColumn, &fSecondaryRange);
     }
 
-    int bRetreat = 0;
+    BOOL bRetreat = FALSE;
     for (int nMember = 1; nMember < m_nCharacters; ++nMember)
     {
         unsigned long oidClientCreature = m_aPartyMemberData[nMember].m_oidCreature;
@@ -1407,25 +1407,25 @@ void CSWParty::Update(float fTime)
             continue;
         }
 
-        int bInSafetyRange = pCreature->m_pFollowInfo->m_bInSafetyRange;
+        BOOL bInSafetyRange = pCreature->m_pFollowInfo->m_bInSafetyRange;
         CSWCCreature* pMember = GetCharacter(nMember);
         Vector vSeparation = pLeader->m_vPosition - pMember->m_vPosition;
         float fDistanceSquared = vSeparation * vSeparation;
         if (m_fRetreatTimer >= fSecondaryRange && fDistanceSquared >= fPrimaryRange)
         {
-            bRetreat = 1;
+            bRetreat = TRUE;
             g_pVirtualMachine->RunScript(&sRetreatScript, oidCreature,
                                          oidCreature != OBJECT_INVALID);
         }
 
-        int bInRange = fDistanceSquared <= 25.0;
+        BOOL bInRange = fDistanceSquared <= 25.0;
         if (!bInRange && bInSafetyRange)
         {
             CExoString sScript("k_hen_exit5m");
             g_pVirtualMachine->RunScript(&sScript, oidCreature,
                                          oidCreature != OBJECT_INVALID);
             CSWSCreaturePartyFollowInfo* pFollowInfo = pCreature->m_pFollowInfo;
-            pFollowInfo->m_bInSafetyRange = 0;
+            pFollowInfo->m_bInSafetyRange = FALSE;
         }
         else if (bInRange && !bInSafetyRange)
         {
@@ -1433,7 +1433,7 @@ void CSWParty::Update(float fTime)
             g_pVirtualMachine->RunScript(&sScript, oidCreature,
                                          oidCreature != OBJECT_INVALID);
             CSWSCreaturePartyFollowInfo* pFollowInfo = pCreature->m_pFollowInfo;
-            pFollowInfo->m_bInSafetyRange = 1;
+            pFollowInfo->m_bInSafetyRange = TRUE;
         }
     }
 
@@ -1443,7 +1443,7 @@ void CSWParty::Update(float fTime)
     }
 }
 // PC 0x00637630  Xbox 0x0006F920
-void CSWParty::Reset(const Vector& vPosition, float fFacing, int bFlag)
+void CSWParty::Reset(const Vector& vPosition, float fFacing, BOOL bFlag)
 {
     m_cFollowPaths.Reset(vPosition, fFacing);
     if (bFlag)
@@ -1490,7 +1490,7 @@ void CSWParty::Reset(const Vector& vPosition, float fFacing, int bFlag)
     }
 }
 // PC 0x00637890  Xbox 0x0006FBB0
-void CSWParty::ResetAllFollowData(const Vector& vPosition, float fFacing, int bFlag)
+void CSWParty::ResetAllFollowData(const Vector& vPosition, float fFacing, BOOL bFlag)
 {
     Reset(vPosition, fFacing, bFlag);
     ResetFollowData(0, vPosition);
@@ -1506,7 +1506,7 @@ void CSWParty::ResetAllFollowData(const Vector& vPosition, float fFacing, int bF
             pServerExoApp->ClientToServerObjectId(oidCreature));
         if (pCreature != NULL)
         {
-            pCreature->m_pPathfindInformation->m_bIgnoreCreatures = 0;
+            pCreature->m_pPathfindInformation->m_bIgnoreCreatures = FALSE;
             pCreature->m_pPathfindInformation->m_oidIgnoreCreature = OBJECT_INVALID;
             if (!g_pAppManager->GetServerExoApp()->TestSafeLocation(
                     pCreature->GetId(), pCreature->m_vPosition))

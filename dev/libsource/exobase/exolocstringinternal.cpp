@@ -1,7 +1,7 @@
 #include "exolocstringinternal.h"
 #include "exobase.h"
 // PC 0x005EC700  Xbox 0x00139130
-int CExoLocStringInternal::AddString(int nID, const CExoString& sString)
+BOOL CExoLocStringInternal::AddString(int nID, const CExoString& sString)
 {
     CExoLinkedListNode* pPos = m_lstStrings.GetHeadPos();
     ExoLocString_st* pEntry;
@@ -25,19 +25,19 @@ int CExoLocStringInternal::AddString(int nID, const CExoString& sString)
     if (pEntry != NULL)
     {
         pEntry->m_sString = sString;
-        return 1;
+        return TRUE;
     }
 
     ExoLocString_st* pNewEntry = new ExoLocString_st;
     if (pNewEntry == NULL)
     {
-        return 0;
+        return FALSE;
     }
     pNewEntry->m_nID = nID;
     pNewEntry->m_sString = sString;
     m_lstStrings.AddTail(pNewEntry);
     m_nCount++;
-    return 1;
+    return TRUE;
 }
 // PC 0x005EC7F0  Xbox 0x00139220
 int CExoLocStringInternal::Compare(const CExoLocString& lsString) const
@@ -69,12 +69,12 @@ int CExoLocStringInternal::Compare(const CExoLocString& lsString) const
     return 1;
 }
 // PC 0x005EC950  Xbox 0x00139390
-int CExoLocStringInternal::GetString(unsigned long nIndex, int* pnID,
-                                     CExoString* psString) const
+BOOL CExoLocStringInternal::GetString(unsigned long nIndex, int* pnID,
+                                      CExoString* psString) const
 {
     if (nIndex >= (unsigned long)m_nCount)
     {
-        return 0;
+        return FALSE;
     }
     CExoLinkedListNode* pPos = m_lstStrings.GetHeadPos();
     ExoLocString_st* pEntry = m_lstStrings.GetHead();
@@ -85,15 +85,15 @@ int CExoLocStringInternal::GetString(unsigned long nIndex, int* pnID,
         {
             *pnID = pEntry->m_nID;
             *psString = pEntry->m_sString;
-            return 1;
+            return TRUE;
         }
         pEntry = m_lstStrings.GetNext(pPos);
         nCurrent++;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x005EC9C0  Xbox 0x00139400
-int CExoLocStringInternal::GetString(int nID, CExoString* psString) const
+BOOL CExoLocStringInternal::GetString(int nID, CExoString* psString) const
 {
     CExoLinkedListNode* pPos = m_lstStrings.GetHeadPos();
     ExoLocString_st* pEntry;
@@ -116,10 +116,10 @@ int CExoLocStringInternal::GetString(int nID, CExoString* psString) const
     }
     if (pEntry == NULL)
     {
-        return 0;
+        return FALSE;
     }
     *psString = pEntry->m_sString;
-    return 1;
+    return TRUE;
 }
 // PC 0x005ECA20  Xbox 0x00139460
 int CExoLocStringInternal::GetStringLength(unsigned long nIndex) const
@@ -146,7 +146,7 @@ int CExoLocStringInternal::GetStringLength(unsigned long nIndex) const
 CExoLocStringInternal::CExoLocStringInternal()
 {
     m_nCount = 0;
-    m_bFetched = 0;
+    m_bFetched = FALSE;
 }
 // PC 0x005ECB10  Xbox 0x00139570
 void CExoLocStringInternal::ClearLocString()
@@ -196,7 +196,7 @@ CExoLocStringInternal::~CExoLocStringInternal()
     ClearLocString();
 }
 // PC 0x005ECBB0  Xbox 0x00139610
-int CExoLocStringInternal::Assign(CExoLocStringInternal* pInternal)
+BOOL CExoLocStringInternal::Assign(CExoLocStringInternal* pInternal)
 {
     ClearLocString();
 
@@ -220,7 +220,7 @@ int CExoLocStringInternal::Assign(CExoLocStringInternal* pInternal)
         ExoLocString_st* pNewEntry = new ExoLocString_st;
         if (pNewEntry == NULL)
         {
-            return 0;
+            return FALSE;
         }
         pNewEntry->m_nID = pEntry->m_nID;
         pNewEntry->m_sString = pEntry->m_sString;
@@ -229,5 +229,5 @@ int CExoLocStringInternal::Assign(CExoLocStringInternal* pInternal)
         pEntry = pInternal->m_lstStrings.GetNext(pPos);
     }
     m_bFetched = pInternal->m_bFetched;
-    return 1;
+    return TRUE;
 }

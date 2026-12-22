@@ -47,7 +47,7 @@ public:
     float m_fHeight;
 #ifndef _XBOX
     CSWRK4SplitAcceleration m_Acceleration;
-    int m_bMouseCameraRotateToggle;
+    BOOL m_bMouseCameraRotateToggle;
 #endif
 };
 

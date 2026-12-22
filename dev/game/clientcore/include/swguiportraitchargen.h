@@ -13,14 +13,14 @@ class CSWGuiQuickPanel;
 
 class CSWCCreature;
 
-extern int g_bDo3DGUIs;
+extern BOOL g_bDo3DGUIs;
 
 class CSWGuiPortraitCharGen : public CSWGuiPanel
 {
 public:
     CSWGuiPortraitCharGen(CSWGuiManager* pManager, CSWCCreature* pCreature);
     virtual void Draw(float fTimeStep);
-    virtual void HandleInputEvent(int nEvent, int bPressed);
+    virtual void HandleInputEvent(int nEvent, BOOL bPressed);
     virtual void OnPanelAdded();
 
     void SetParentPanel(CSWGuiPanel* pParent, int nParentType);

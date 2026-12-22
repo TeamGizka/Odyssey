@@ -2,7 +2,7 @@
 // PC 0x0070C690  Xbox 0x0014EDB0
 CResLIP::CResLIP()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nLIPSize = 0;
     m_pLIPData = 0;
 }
@@ -21,36 +21,36 @@ unsigned long CResLIP::GetLIPSize()
     return m_nLIPSize;
 }
 // Dead code: not in the PC executable
-int CResLIP::IsLoaded()
+BOOL CResLIP::IsLoaded()
 {
     return m_bServiced;
 }
 // PC 0x00710E60
-int CResLIP::OnResourceFreed()
+BOOL CResLIP::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nLIPSize = 0;
     m_pLIPData = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x005D4C60
-int CResLIP::OnResourceServiced()
+BOOL CResLIP::OnResourceServiced()
 {
     char* pData;
 
     pData = (char*)m_pResource;
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nLIPSize = m_nSize;
     m_pLIPData = pData;
-    m_bServiced = 1;
-    return 1;
+    m_bServiced = TRUE;
+    return TRUE;
 }

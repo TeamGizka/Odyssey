@@ -342,7 +342,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
     CItemRepository* pRepository;
     int nEntryIndex;
     int nItemClass;
-    int bCreateItem;
+    BOOL bCreateItem;
     unsigned long nItemCount;
     unsigned long nEntries;
     int nNextItemClass;
@@ -356,7 +356,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
 
     CExoArrayList<CSWGuiControl*> lControls;
     nEntryIndex = 0;
-    bCreateItem = 0;
+    bCreateItem = FALSE;
     nItemCount = 0;
     for (i = 0; i < pRepository->GetNumItems(); i++)
     {
@@ -375,7 +375,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
             CSWSItem* pItem;
             int nCurrentItemClass;
 
-            if (bCreateItem != 0)
+            if (bCreateItem != FALSE)
                 break;
             pItem = pRepository->ItemListGetItem(j);
             if (pItem != 0 && pItem->GetPlotObject() == 0)
@@ -594,13 +594,13 @@ void CSWGuiStore::PopulateStoreItemListBox()
     {
         int nEntryIndex;
         int nItemClass;
-        int bCreateItem;
+        BOOL bCreateItem;
         unsigned long nEntries;
         int nNextItemClass;
         unsigned long i;
         nItemClass = 0;
         nEntryIndex = 0;
-        bCreateItem = 0;
+        bCreateItem = FALSE;
         nEntries = 0;
         nNextItemClass = 0;
 
@@ -611,10 +611,10 @@ void CSWGuiStore::PopulateStoreItemListBox()
                 CSWSItem* pItem;
                 int nCurrentItemClass;
 
-                if (bCreateItem != 0)
+                if (bCreateItem != FALSE)
                     break;
                 pItem = pRepository->ItemListGetItem(i);
-                if (pItem != 0 && pItem->m_bPlotObject == 0)
+                if (pItem != 0 && pItem->m_bPlotObject == FALSE)
                 {
                     nCurrentItemClass = pItem->GetBaseItem()->GetStorePanelSort();
                     if (nCurrentItemClass == nItemClass)
@@ -656,7 +656,7 @@ void CSWGuiStore::PopulateStoreItemListBox()
 // PC 0x006C1660  Xbox 0x000F2450
 int CSWGuiStore::CreateItemEntry(int& nEntries,
                                  CExoArrayList<CSWGuiControl*>& lControls,
-                                 unsigned long oidItem, int bInventory)
+                                 unsigned long oidItem, BOOL bInventory)
 {
     CExoArrayList<CSWGuiStoreItemEntry*>* pEntries =
         bInventory ? &m_lInventoryEntries : &m_lStoreEntries;

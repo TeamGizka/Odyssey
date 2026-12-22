@@ -17,41 +17,41 @@ public:
     CFactionManager* GetFactionManager();
     int GetMemberList(unsigned long** ppMembers);
     int GetMemberCount() { return m_lstMembers.num; }
-    int GetCreatureInParty(unsigned long oidCreature);
-    int InviteMember(unsigned long oidCreature, unsigned long oidInvitedBy);
+    BOOL GetCreatureInParty(unsigned long oidCreature);
+    BOOL InviteMember(unsigned long oidCreature, unsigned long oidInvitedBy);
     void SendChatMessage(unsigned long nVolume, const CExoString& sMessage);
     int SendFactionUpdateList();
     void SendFactionUpdateAdd(unsigned long oidCreature);
     void SendFactionUpdateRemove(unsigned long oidCreature);
-    unsigned long GetWeakestMember(unsigned long oidArea, int bLineOfSight);
-    unsigned long GetStrongestMember(unsigned long oidArea, int bLineOfSight);
-    unsigned long GetMostDamagedMember(unsigned long oidArea, int bLineOfSight);
+    unsigned long GetWeakestMember(unsigned long oidArea, BOOL bLineOfSight);
+    unsigned long GetStrongestMember(unsigned long oidArea, BOOL bLineOfSight);
+    unsigned long GetMostDamagedMember(unsigned long oidArea, BOOL bLineOfSight);
     unsigned long GetLeastDamagedMember(unsigned long oidArea,
-                                        int bLineOfSight);
+                                        BOOL bLineOfSight);
     int GetGold();
     int GetAverageReputation(unsigned long oidCreature);
     int GetAverageGoodEvilAlignment();
     int GetAverageLevel();
     int GetAverageXP();
     int GetMostFrequentClass();
-    unsigned long GetWorstAC(unsigned long oidArea, int bLineOfSight);
-    unsigned long GetBestAC(unsigned long oidArea, int bLineOfSight);
+    unsigned long GetWorstAC(unsigned long oidArea, BOOL bLineOfSight);
+    unsigned long GetBestAC(unsigned long oidArea, BOOL bLineOfSight);
     unsigned long GetLeader();
-    int GetSingletonParty();
+    BOOL GetSingletonParty();
     unsigned long GetFactionMember(int nMember, int nFaction);
     void RemoveMember(unsigned long oidCreature);
-    int TransferLeadership(unsigned long oidCreature, unsigned long oidLeader);
-    void AddMember(unsigned long oidCreature, int bSilent);
+    BOOL TransferLeadership(unsigned long oidCreature, unsigned long oidLeader);
+    void AddMember(unsigned long oidCreature, BOOL bSilent);
     void AttemptJoin(unsigned long oidCreature);
-    int GetIsInvited(unsigned long oidCreature);
-    int AttemptRemove(unsigned long oidCreature, unsigned long oidLeader);
+    BOOL GetIsInvited(unsigned long oidCreature);
+    BOOL AttemptRemove(unsigned long oidCreature, unsigned long oidLeader);
 
     CExoArrayList<unsigned long> m_lstMembers;
     int m_nIndex;
     int m_nParentID;
     int m_nLastFactionMember;
     CExoString m_sName;
-    int m_bGlobal;
+    BOOL m_bGlobal;
 };
 
 #endif

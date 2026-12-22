@@ -16,8 +16,8 @@ public:
     virtual ~CSWCAnimBaseWield();
 
     virtual Gob* GetModel(unsigned char nSlot);
-    virtual int LoadModel(const CResRef& sResRef, unsigned char nType);
-    virtual int Wield(unsigned long nItemId, const CExoString& sAttach, unsigned char nHand, float fScale);
+    virtual BOOL LoadModel(const CResRef& sResRef, unsigned char nType);
+    virtual BOOL Wield(unsigned long nItemId, const CExoString& sAttach, unsigned char nHand, float fScale);
     virtual void HideWieldedItems(const CResRef& sRight, const CResRef& sLeft);
     virtual void ShowWieldedItems();
     virtual void HideHeadItem()  // PC 0x004015A0
@@ -26,17 +26,17 @@ public:
     virtual void ShowHeadItem()  // PC 0x004015A0
     {
     }
-    virtual void SetWieldLimited(int bLimited);
+    virtual void SetWieldLimited(BOOL bLimited);
     virtual void TurnOnShadows();
     virtual void TurnOffShadows();
-    virtual void UpdateSound(int bPlaying);
+    virtual void UpdateSound(BOOL bPlaying);
     virtual void EnableDistortion();
     virtual void DisableDistortion();
     virtual int SetAnimationInternal(CAurObject* pObject, unsigned short nAnimation, float fSpeed, int nFlags, float fBlend);
     virtual int SetAnimationOnSubObjectInternal(CAurObject* pObject, unsigned char nSubObject, unsigned short nAnimation, float fSpeed, int nFlags, float fBlend);
 
     Gob* GetItemAurObject(unsigned long nItemId, unsigned char nSlot);
-    int ItemIsValid(unsigned long nItemId);
+    BOOL ItemIsValid(unsigned long nItemId);
     void ReAttachWieldedObjects();
 
     CResRef m_resHiddenRight;
@@ -47,10 +47,10 @@ public:
     Gob* m_pHiddenLeftModel;
     unsigned long m_nRightItemId;
     unsigned long m_nLeftItemId;
-    int m_bWieldLimited;
-    int m_bItemsHidden;
-    int m_bHeadItemHidden;
-    int m_bTorchLit;
+    BOOL m_bWieldLimited;
+    BOOL m_bItemsHidden;
+    BOOL m_bHeadItemHidden;
+    BOOL m_bTorchLit;
     CExoSoundSource* m_pTorchSound;
 };
 

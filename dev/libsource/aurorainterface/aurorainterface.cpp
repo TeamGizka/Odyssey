@@ -519,7 +519,7 @@ CAuroraInterface::~CAuroraInterface()
 }
 // Dead code: not in the PC executable
 int CAuroraInterface::GetHighestPriorityTextureFormat(
-    CResRef resRef, int bDDS, int b4PC, int bTGA, int bTPC)
+    CResRef resRef, BOOL bDDS, int b4PC, BOOL bTGA, BOOL bTPC)
 {
     unsigned long nDDS = CExoResMan::TABLE_NONE;
     unsigned long n4PC = CExoResMan::TABLE_NONE;
@@ -734,14 +734,14 @@ int CAuroraInterface::SetTexturePack(unsigned char nPack,
     {
         EXOLOG("CAuroraInterface::SetTexturePack() compressed raster %p\n", GetCompressedRaster(NULL, NULL, NULL, NULL, NULL, NULL));
     }
-    int bSameTexturePack;
+    BOOL bSameTexturePack;
 
     if (nPack >= 4)
     {
         return 0;
     }
     bSameTexturePack = sName == GetCurrentTexturePack(nPack);
-    if (bSameTexturePack != 0)
+    if (bSameTexturePack != FALSE)
     {
         return 1;
     }
@@ -758,18 +758,18 @@ void CAuroraInterface::RequestModel(char* szName)
     {
         EXOLOG("CAuroraInterface::RequestModel() compressed raster %p\n", GetCompressedRaster(NULL, NULL, NULL, NULL, NULL, NULL));
     }
-    int bNew;
+    BOOL bNew;
     CExoLinkedListNode* pPosition;
     CAuroraModel* pModel;
 
-    bNew = 0;
+    bNew = FALSE;
     {
         CExoString sName(szName);
         pModel = GetModelInternal(sName, 1, &bNew, &pPosition);
     }
     if (pModel != NULL)
     {
-        if (bNew != 0)
+        if (bNew != FALSE)
         {
             if (pPosition != NULL)
             {

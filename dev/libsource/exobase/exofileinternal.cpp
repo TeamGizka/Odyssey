@@ -48,13 +48,13 @@ const CExoString& CExoAliasListInternal::GetAliasPath(const CExoString& sAlias,
         nLength = sAlias.GetLength();
     }
 
-    int bFound = 0;
+    BOOL bFound = FALSE;
     CExoAlias* pAlias = m_pAliasList;
     while (!bFound && pAlias != NULL)
     {
         if (pAlias->m_sAlias.ComparePrefixNoCase(sAlias, nLength) == TRUE)
         {
-            bFound = 1;
+            bFound = TRUE;
         }
         else
         {
@@ -193,13 +193,13 @@ unsigned long CExoFileInternal::Read(void* data, unsigned long size,
     int nAttempt = 0;
     if (m_pFile != NULL)
     {
-        int bRecovered = 0;
+        BOOL bRecovered = FALSE;
         long lOffset = ftell(m_pFile);
         unsigned long nBytesRead = size * fread(data, size, count, m_pFile);
         unsigned long nExpected = size * count;
         while (nBytesRead != count * size && ferror(m_pFile) && nAttempt < 10)
         {
-            bRecovered = 1;
+            bRecovered = TRUE;
             g_sErrorString.Format(
                 "%sFAILED READ (%s) - ATTEMPT %d - Asked for %d "
                 "bytes got %d bytes\n",
@@ -273,14 +273,14 @@ unsigned long CExoFileInternal::Write(const void* data, unsigned long size,  // 
     if (m_pFile != NULL)
     {
         long lOffset;
-        int bRecovered = 0;
+        BOOL bRecovered = FALSE;
         lOffset = ftell(m_pFile);
         unsigned long nBytesWritten = size * fwrite(data, size, count, m_pFile);
         unsigned long nExpected = size * count;
         while (nBytesWritten != count * size && ferror(m_pFile) &&
                nAttempt < 10)
         {
-            bRecovered = 1;
+            bRecovered = TRUE;
             g_sErrorString.Format(
                 "%sFAILED WRITE (%s) - ATTEMPT %d - Tried to write %d bytes at "
                 "position %d, actually wrote %d bytes\n",
@@ -370,14 +370,14 @@ void CExoAliasListInternal::Add(const CExoString& sAlias,
         sNewPath = sNewPath + "\\";
     }
 
-    int bFound = 0;
+    BOOL bFound = FALSE;
     CExoAlias* pPrev = NULL;
     CExoAlias* pAlias = m_pAliasList;
     while (!bFound && pAlias != NULL)
     {
         if (pAlias->m_sAlias > sNewAlias)
         {
-            bFound = 1;
+            bFound = TRUE;
         }
         else
         {
@@ -422,14 +422,14 @@ void CExoAliasListInternal::ChangePath(const CExoString& sAlias,
             sNewPath = sNewPath + "\\";
         }
 
-        int bFound = 0;
+        BOOL bFound = FALSE;
         CExoAlias* pAlias = m_pAliasList;
         while (!bFound && pAlias != NULL)
         {
             if (pAlias->m_sAlias == sNewAlias)
             {
                 pAlias->m_sPath = sNewPath;
-                bFound = 1;
+                bFound = TRUE;
             }
             else
             {

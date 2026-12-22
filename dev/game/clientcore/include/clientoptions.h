@@ -44,15 +44,15 @@ public:
     void SetEAXMode(unsigned char nMode) { m_nEAXMode = nMode; }
 
     enum { TEXTURE_QUALITY_COUNT = 4 };
-    void SetFullScreenEnabled(int bEnabled);
-    void SetAutoLevelUpNPCs(int bEnabled);
+    void SetFullScreenEnabled(BOOL bEnabled);
+    void SetAutoLevelUpNPCs(BOOL bEnabled);
     int SaveOptions();
     int LoadOptions();
     void ApplySoundOptions();
 #ifdef _XBOX
-    void SetMovieShown(const CResRef& sMovie, int bShown);
+    void SetMovieShown(const CResRef& sMovie, BOOL bShown);
 #else
-    void SetMovieShown(const CExoString& sMovie, int bShown);
+    void SetMovieShown(const CExoString& sMovie, BOOL bShown);
 #endif
     int GetMovieShown(const CResRef& sMovie);
     void SetDefaultGameplayOptions();
@@ -68,7 +68,7 @@ public:
     void SetCameraKeyboardAcceleration(float fAcceleration);
     float GetCameraKeyboardDeceleration();
     void SetCameraKeyboardDeceleration(float fDeceleration);
-    void SetEnableHardwareMouseCursor(int bEnabled);
+    void SetEnableHardwareMouseCursor(BOOL bEnabled);
     void SetShadows(unsigned long nShadows);
     void SetSoftShadows(unsigned long nSoftShadows);
     void SetGrass(unsigned long nGrass);
@@ -78,8 +78,8 @@ public:
     void SetAnisotropy(unsigned long nAnisotropy);
     void SetVSync(unsigned long nVSync);
     void SetToolTipTimeDelay(float fDelay);
-    void SetUseSmallFonts(int bSmallFonts);
-    void SetAlwaysRun(int bAlwaysRun);
+    void SetUseSmallFonts(BOOL bSmallFonts);
+    void SetAlwaysRun(BOOL bAlwaysRun);
     void ToggleCameraMode();
     void SetDefaultFeedbackOptions();
     int SetDefaultGraphicsOptions();
@@ -103,19 +103,19 @@ public:
 
     void SetGeometryFadeMode(unsigned char nMode);
     void SetNumShadowCastingLights(unsigned char nLights);
-    void SetVSyncEnabled(int bEnabled);
-    void SetAnisotropicFiltering(int bEnabled);
-    void SetShinyWater(int bEnabled);
-    void SetTruform(int bEnabled);
+    void SetVSyncEnabled(BOOL bEnabled);
+    void SetAnisotropicFiltering(BOOL bEnabled);
+    void SetShinyWater(BOOL bEnabled);
+    void SetTruform(BOOL bEnabled);
     void SetAntiAliasingMode(unsigned char nMode);
-    void SetGrassEnabled(int bEnabled);
-    void SetFastGrass(int bEnabled);
+    void SetGrassEnabled(BOOL bEnabled);
+    void SetFastGrass(BOOL bEnabled);
     void SetWindMode(unsigned char nMode);
     void SetGoreLevel(unsigned char nLevel) { m_nGoreLevel = nLevel; }
     void SetZoomSpeed(float fSpeed) { m_fCameraDistance = fSpeed; }
     void SetCameraTurnSpeed(float fSpeed) { m_fCameraHeight = fSpeed; }
-    void SetVisualEffectsHigh(int bEnabled) { m_bHighQualityPersistentVFX = bEnabled; }
-    void SetScreenEdgeCameraTurn(int bEnabled) { m_bPlaySounds = bEnabled; }
+    void SetVisualEffectsHigh(BOOL bEnabled) { m_bHighQualityPersistentVFX = bEnabled; }
+    void SetScreenEdgeCameraTurn(BOOL bEnabled) { m_bPlaySounds = bEnabled; }
     int GetShinyWaterSupported();
 #endif
 
@@ -193,7 +193,7 @@ public:
     unsigned int m_bAutopauseMineSighted : 1;
     unsigned int m_bGUIsInScreenShot : 1;
     float m_fGuiScale;
-    int m_bMouseTeleporting;
+    BOOL m_bMouseTeleporting;
     unsigned long m_nShadows;
     unsigned long m_nSoftShadows;
     unsigned long m_nGrass;
@@ -207,14 +207,14 @@ public:
     unsigned char m_nEAXMode;
     int m_nEAXFlags;
     unsigned char m_nMouseSensitivity;
-    int m_bReverseMouseButtons;
+    BOOL m_bReverseMouseButtons;
     unsigned char m_bEnableScreenShot;
     int m_nInputFlags;
     unsigned char m_nFontMode;
     float m_fCameraFollowRate;
     int m_nCheatFlags;
     int m_nDebugFlags;
-    int m_bEnableCheats;
+    BOOL m_bEnableCheats;
     float m_fKeyboardCameraDPS;
     float m_fKeyboardCameraAcceleration;
     float m_fKeyboardCameraDeceleration;
@@ -236,7 +236,7 @@ public:
     unsigned int m_bCombatMovement : 1;
     unsigned int m_nGameplayBits : 27;
     float m_fGuiScale;
-    int m_bMouseTeleporting;
+    BOOL m_bMouseTeleporting;
     unsigned int m_bHideUnequippable : 1;
     unsigned int m_bTutorialPopups : 1;
     unsigned int m_bSubtitles : 1;
@@ -275,7 +275,7 @@ public:
     unsigned char m_nEAXMode;
     int m_nEAXFlags;
     unsigned char m_nMouseSensitivity;
-    int m_bReverseMouseButtons;
+    BOOL m_bReverseMouseButtons;
     unsigned char m_bEnableScreenShot;
     unsigned int m_bGUIsInScreenShot : 1;
     unsigned int m_nScreenShotBits : 31;
@@ -307,7 +307,7 @@ public:
     float m_fCameraFollowRate;
     int m_nCheatFlags;
     int m_nDebugFlags;
-    int m_bEnableCheats;
+    BOOL m_bEnableCheats;
     float m_fKeyboardCameraDPS;
     float m_fKeyboardCameraAcceleration;
     float m_fKeyboardCameraDeceleration;

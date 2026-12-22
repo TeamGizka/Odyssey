@@ -20,7 +20,7 @@ CSWCAnimBaseTrigger::~CSWCAnimBaseTrigger()
     CSWCAnimBase::UnloadModel();
 }
 // PC 0x006E5FB0  Xbox 0x0011EBD0
-int CSWCAnimBaseTrigger::LoadModel(const CResRef& sResRef, unsigned char nType)
+BOOL CSWCAnimBaseTrigger::LoadModel(const CResRef& sResRef, unsigned char nType)
 {
     Gob* pModel;
     char szModel[20];
@@ -30,12 +30,12 @@ int CSWCAnimBaseTrigger::LoadModel(const CResRef& sResRef, unsigned char nType)
     m_pModel = pModel;
     if (pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     m_resLoadedModel = sResRef;
-    m_bPaletteReplaced = 0;
-    return 1;
+    m_bPaletteReplaced = FALSE;
+    return TRUE;
 }
 // PC 0x006E6040  Xbox 0x0011EC70
 CExoString CSWCAnimBaseTrigger::GetAnimationName(unsigned short nAnimation)

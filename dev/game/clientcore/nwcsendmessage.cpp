@@ -15,7 +15,7 @@
 
 char cheatreturnvalue[256];
 
-int g_bShowCheatResult = 1;
+BOOL g_bShowCheatResult = TRUE;
 CExoString g_returnCode;
 
 #ifndef _XBOX
@@ -103,10 +103,10 @@ char* setvideomode(char* szArgs)
 
 int equal(const Vector& vA, const Vector& vB);
 // PC 0x00677410  Xbox 0x00050490
-int CSWCMessage::SendPlayerToServerMessage(unsigned char nMajor,
-                                           unsigned char nMinor,
-                                           unsigned char* pData,
-                                           unsigned long nSize)
+BOOL CSWCMessage::SendPlayerToServerMessage(unsigned char nMajor,
+                                            unsigned char nMinor,
+                                            unsigned char* pData,
+                                            unsigned long nSize)
 {
     unsigned long nLength;
     unsigned char* pMessage;
@@ -125,7 +125,7 @@ int CSWCMessage::SendPlayerToServerMessage(unsigned char nMajor,
 
     if (pMessage == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     pMessage[0] = 'p';
@@ -141,18 +141,18 @@ int CSWCMessage::SendPlayerToServerMessage(unsigned char nMajor,
     return nResult;
 }
 // PC 0x00677490  Xbox 0x00050510
-int CSWCMessage::SendPlayerToServerModule_ModuleLoaded()
+BOOL CSWCMessage::SendPlayerToServerModule_ModuleLoaded()
 {
     return SendPlayerToServerMessage(3, 2, NULL, 0);
 }
 // PC 0x006774E0  Xbox 0x00050560
 #ifdef _XBOX
-int CSWCMessage::SendPlayerToServerModule_SaveGame(unsigned long nSlot,
+BOOL CSWCMessage::SendPlayerToServerModule_SaveGame(unsigned long nSlot,
                                                    const CExoString& sName)
 #else
-int CSWCMessage::SendPlayerToServerModule_SaveGame(unsigned long nSlot,
-                                                   const CExoString& sName,
-                                                   const CExoString& sPath)
+BOOL CSWCMessage::SendPlayerToServerModule_SaveGame(unsigned long nSlot,
+                                                    const CExoString& sName,
+                                                    const CExoString& sPath)
 #endif
 {
     unsigned char* pBuffer;
@@ -166,14 +166,14 @@ int CSWCMessage::SendPlayerToServerModule_SaveGame(unsigned long nSlot,
 #endif
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(3, 4, pBuffer, nSize);
 }
 // PC 0x00677560  Xbox 0x000505D0
-int CSWCMessage::SendPlayerToServerModule_LoadGame(unsigned long nSlot,
-                                                   const CExoString& sName,
-                                                   const CExoString& sPath)
+BOOL CSWCMessage::SendPlayerToServerModule_LoadGame(unsigned long nSlot,
+                                                    const CExoString& sName,
+                                                    const CExoString& sPath)
 {
     unsigned char* pBuffer;
     unsigned long nSize;
@@ -184,18 +184,18 @@ int CSWCMessage::SendPlayerToServerModule_LoadGame(unsigned long nSlot,
     WriteCExoString(sPath, 32);
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(3, 5, pBuffer, nSize);
 }
 // PC 0x006775E0  Xbox 0x00050650
-int CSWCMessage::SendPlayerToServerStatus_RequestStatus()
+BOOL CSWCMessage::SendPlayerToServerStatus_RequestStatus()
 {
     return SendPlayerToServerMessage(1, 0, NULL, 0);
 }
 // PC 0x00677630  Xbox 0x00050710
 int CSWCMessage::SendPlayerToServerGuiContainer_Close(
-    unsigned long oidContainer, int bTakeAll)
+    unsigned long oidContainer, BOOL bTakeAll)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 8;
@@ -210,9 +210,9 @@ int CSWCMessage::SendPlayerToServerGuiContainer_Close(
     return SendPlayerToServerMessage(0x19, 2, pBuffer, nSize);
 }
 // PC 0x006776A0  Xbox 0x00050780
-int CSWCMessage::SendPlayerToServerInput_CastSpell(
+BOOL CSWCMessage::SendPlayerToServerInput_CastSpell(
     unsigned long nSpell, unsigned char nMultiClass, unsigned char nDomainLevel,
-    unsigned char nMetaMagic, int bCheat, const Vector& vTarget,
+    unsigned char nMetaMagic, BOOL bCheat, const Vector& vTarget,
     unsigned long oidTarget)
 {
     float fLength;
@@ -231,7 +231,7 @@ int CSWCMessage::SendPlayerToServerInput_CastSpell(
     {
         nFlags += 2;
     }
-    if (bCheat != 0)
+    if (bCheat != FALSE)
     {
         nFlags += 4;
     }
@@ -252,12 +252,12 @@ int CSWCMessage::SendPlayerToServerInput_CastSpell(
     }
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(6, 0x12, pBuffer, nSize);
 }
 // PC 0x00677800  Xbox 0x000508F0
-int CSWCMessage::SendPlayerToServerInput_TogglePauseRequest()
+BOOL CSWCMessage::SendPlayerToServerInput_TogglePauseRequest()
 {
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
 
@@ -265,15 +265,15 @@ int CSWCMessage::SendPlayerToServerInput_TogglePauseRequest()
     {
         pServerExoApp->TogglePauseState(2);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x00677820  Xbox 0x00050910
-int CSWCMessage::SendPlayerToServerJournalMessage_QuestScreenOpen()
+BOOL CSWCMessage::SendPlayerToServerJournalMessage_QuestScreenOpen()
 {
     unsigned char* pMessage = new unsigned char[3];
     if (pMessage == 0)
     {
-        return 0;
+        return FALSE;
     }
     pMessage[0] = 112;
     pMessage[1] = 28;
@@ -305,12 +305,12 @@ int CSWCMessage::SendPlayerToServerInput_GiveItem(unsigned long oidItem,
     return SendPlayerToServerMessage(6, 0x24, pBuffer, nSize);
 }
 // PC 0x006778F0  Xbox 0x00051230
-int CSWCMessage::SendPlayerToServerArea_AreaLoaded()
+BOOL CSWCMessage::SendPlayerToServerArea_AreaLoaded()
 {
     return SendPlayerToServerMessage(4, 3, NULL, 0);
 }
 #ifndef _XBOX
-int CSWCMessage::SendPlayerToServerCheat_Resurrect()  // PC 0x00677940  Xbox 0x000512D0
+BOOL CSWCMessage::SendPlayerToServerCheat_Resurrect()  // PC 0x00677940  Xbox 0x000512D0
 {
     CResRef cSound("HEAL_PLAYER");
 
@@ -318,17 +318,17 @@ int CSWCMessage::SendPlayerToServerCheat_Resurrect()  // PC 0x00677940  Xbox 0x0
     return SendPlayerToServerMessage(15, 2, NULL, 0);
 }
 // Dead code: not in the PC executable
-int CSWCMessage::SendPlayerToServerCheat_ShowServerMem()
+BOOL CSWCMessage::SendPlayerToServerCheat_ShowServerMem()
 {
     return SendPlayerToServerMessage(15, 17, NULL, 0);
 }
 #endif
-int CSWCMessage::SendPlayerToServerCheat_Invulnerability()  // PC 0x006779D0
+BOOL CSWCMessage::SendPlayerToServerCheat_Invulnerability()  // PC 0x006779D0
 {
     return SendPlayerToServerMessage(15, 4, NULL, 0);
 }
 // PC 0x00677A20  Xbox 0x00051450
-int CSWCMessage::SendPlayerToServerGuiInventory_Status(int nStatus)
+BOOL CSWCMessage::SendPlayerToServerGuiInventory_Status(int nStatus)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 1;
@@ -337,13 +337,13 @@ int CSWCMessage::SendPlayerToServerGuiInventory_Status(int nStatus)
     WriteBYTE(nStatus == 1, 8);
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(13, 1, pBuffer, nSize);
 }
 // PC 0x00677A90  Xbox 0x000514C0
-int CSWCMessage::SendPlayerToServerInput_Attack(unsigned long oidTarget,
-                                                unsigned short nAction)
+BOOL CSWCMessage::SendPlayerToServerInput_Attack(unsigned long oidTarget,
+                                                 unsigned short nAction)
 {
     unsigned char* pBuffer = NULL;
     unsigned long nSize = 6;
@@ -353,15 +353,15 @@ int CSWCMessage::SendPlayerToServerInput_Attack(unsigned long oidTarget,
     WriteWORD(nAction, 16);
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(6, 2, pBuffer, nSize);
 }
 // PC 0x00677B10  Xbox 0x00051540
-int CSWCMessage::SendPlayerToServerInput_UseSkill(unsigned char nSkill,
-                                                  unsigned char nUseType,
-                                                  unsigned long oidTarget,
-                                                  const Vector& vTarget)
+BOOL CSWCMessage::SendPlayerToServerInput_UseSkill(unsigned char nSkill,
+                                                   unsigned char nUseType,
+                                                   unsigned long oidTarget,
+                                                   const Vector& vTarget)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 18;
@@ -375,16 +375,16 @@ int CSWCMessage::SendPlayerToServerInput_UseSkill(unsigned char nSkill,
     WriteFLOAT(vTarget.m_fZ, 1.0f, 32);
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(6, 7, pBuffer, nSize);
 }
 // PC 0x00677BD0  Xbox 0x00051600
-int CSWCMessage::SendPlayerToServerInput_UseItem(unsigned long oidItem,
-                                                 unsigned char nPropertyIndex,
-                                                 unsigned char nSubIndex,
-                                                 unsigned long oidTarget,
-                                                 const Vector& vTarget)
+BOOL CSWCMessage::SendPlayerToServerInput_UseItem(unsigned long oidItem,
+                                                  unsigned char nPropertyIndex,
+                                                  unsigned char nSubIndex,
+                                                  unsigned long oidTarget,
+                                                  const Vector& vTarget)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 21;
@@ -424,12 +424,12 @@ int CSWCMessage::SendPlayerToServerInput_UseItem(unsigned long oidItem,
     }
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(6, 9, pBuffer, nSize);
 }
 // PC 0x00677D10  Xbox 0x00051730
-int CSWCMessage::SendPlayerToServerInput_UseObject(unsigned long oidObject)
+BOOL CSWCMessage::SendPlayerToServerInput_UseObject(unsigned long oidObject)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 4;
@@ -438,13 +438,13 @@ int CSWCMessage::SendPlayerToServerInput_UseObject(unsigned long oidObject)
     WriteOBJECTIDClient(oidObject);
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(6, 11, pBuffer, nSize);
 }
 // Dead code: not in the PC executable
-int CSWCMessage::SendPlayerToServerParty_Action(unsigned long oidTarget,
-                                                int nAction)
+BOOL CSWCMessage::SendPlayerToServerParty_Action(unsigned long oidTarget,
+                                                 int nAction)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 4;
@@ -453,7 +453,7 @@ int CSWCMessage::SendPlayerToServerParty_Action(unsigned long oidTarget,
     WriteOBJECTIDClient(oidTarget);
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     switch (nAction)
     {
@@ -474,11 +474,11 @@ int CSWCMessage::SendPlayerToServerParty_Action(unsigned long oidTarget,
     case 8:
         return SendPlayerToServerMessage(0x0E, 2, NULL, 0);
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00677D70  Xbox 0x00051790
-int CSWCMessage::SendPlayerToServerInput_ChangeDoorState(unsigned long oidDoor,
-                                                         unsigned short nState)
+BOOL CSWCMessage::SendPlayerToServerInput_ChangeDoorState(unsigned long oidDoor,
+                                                          unsigned short nState)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 6;
@@ -488,13 +488,13 @@ int CSWCMessage::SendPlayerToServerInput_ChangeDoorState(unsigned long oidDoor,
     WriteWORD(nState, 16);
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(6, 3, pBuffer, nSize);
 }
 // PC 0x00677DE0  Xbox 0x00051800
-int CSWCMessage::SendPlayerToServerInput_UnlockObject(unsigned long oidObject,
-                                                      unsigned long oidKey)
+BOOL CSWCMessage::SendPlayerToServerInput_UnlockObject(unsigned long oidObject,
+                                                       unsigned long oidKey)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 8;
@@ -504,17 +504,17 @@ int CSWCMessage::SendPlayerToServerInput_UnlockObject(unsigned long oidObject,
     WriteOBJECTIDClient(oidKey);
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(6, 12, pBuffer, nSize);
 }
 // PC 0x00677E50  Xbox 0x00051870
-int CSWCMessage::SendPlayerToServerInput_AbortDriveControl()
+BOOL CSWCMessage::SendPlayerToServerInput_AbortDriveControl()
 {
     unsigned char* pMessage = new unsigned char[3];
     if (pMessage == 0)
     {
-        return 0;
+        return FALSE;
     }
     pMessage[0] = 112;
     pMessage[1] = 6;
@@ -526,7 +526,7 @@ int CSWCMessage::SendPlayerToServerInput_AbortDriveControl()
     return nResult;
 }
 // PC 0x00677EA0  Xbox 0x000518C0
-int CSWCMessage::SendPlayerToServerInput_Dialog(unsigned long oidObject)
+BOOL CSWCMessage::SendPlayerToServerInput_Dialog(unsigned long oidObject)
 {
     unsigned char* pBuffer;
     unsigned long nSize;
@@ -539,15 +539,15 @@ int CSWCMessage::SendPlayerToServerInput_Dialog(unsigned long oidObject)
         WriteOBJECTIDClient(oidObject);
         if (GetWriteMessage(&pBuffer, &nSize) == 0)
         {
-            return 0;
+            return FALSE;
         }
         return SendPlayerToServerMessage(6, 8, pBuffer, nSize);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x00677F30  Xbox 0x00051950
-int CSWCMessage::SendPlayerToServerInventory_Equip(unsigned long oidItem,
-                                                   unsigned long nSlot)
+BOOL CSWCMessage::SendPlayerToServerInventory_Equip(unsigned long oidItem,
+                                                    unsigned long nSlot)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 8;
@@ -557,13 +557,13 @@ int CSWCMessage::SendPlayerToServerInventory_Equip(unsigned long oidItem,
     WriteDWORD(nSlot, 32);
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(12, 1, pBuffer, nSize);
 }
 // PC 0x00677FA0  Xbox 0x00051BE0
-int CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
-    unsigned char* pData, unsigned long nSize, int bNewCharacter)
+BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
+    unsigned char* pData, unsigned long nSize, BOOL bNewCharacter)
 {
     unsigned long nLength;
     unsigned char* pBuffer;
@@ -578,20 +578,20 @@ int CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
     {
         return nResult;
     }
-    if (bNewCharacter == 0)
+    if (bNewCharacter == FALSE)
     {
         return SendPlayerToServerMessage(2, 1, pBuffer, nSize);
     }
     return SendPlayerToServerMessage(2, 0x13, pBuffer, nSize);
 }
 // PC 0x00678030  Xbox 0x00051C70
-int CSWCMessage::SendPlayerToServerLogin_LoginIFOCharacter()
+BOOL CSWCMessage::SendPlayerToServerLogin_LoginIFOCharacter()
 {
     return SendPlayerToServerMessage(2, 15, NULL, 0);
 }
 // PC 0x00678080  Xbox 0x00052760
-int CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
-    const CResRef& cResRef, int bNewCharacter)
+BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
+    const CResRef& cResRef, BOOL bNewCharacter)
 {
     unsigned long nSize;
     unsigned char* pData;
@@ -613,7 +613,7 @@ int CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
     if (pFile->FileOpened() == 0)
     {
         delete pFile;
-        return 0;
+        return FALSE;
     }
 
     nSize = pFile->GetSize();
@@ -631,8 +631,8 @@ static inline unsigned char LevelUpAbilityScore(CSWCLevelUpStats* pStats, int nA
     return pStats->m_aAbilities[nAbility];
 }
 // PC 0x00678280  Xbox 0x00052960
-int CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
-                                            CSWCLevelUpStats* pNewStats)
+BOOL CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
+                                             CSWCLevelUpStats* pNewStats)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 100;
@@ -643,7 +643,7 @@ int CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
     unsigned char i;
     unsigned short j;
     unsigned long nSkillMask;
-    int bFound;
+    BOOL bFound;
 
     CreateWriteMessage(100, RECIPIENT_UNSPECIFIED, 1);
     CSWCLevelUpStats& rNewStats = *pNewStats;
@@ -708,8 +708,8 @@ int CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
     for (j = 0; j < (unsigned short)pNewStats->GetNumFeats(); j++)
     {
         unsigned short nFeat = pNewStats->GetFeat(j);
-        int bAcquired = pOldStats->FeatAcquired(nFeat, NULL);
-        if (bAcquired == 0)
+        BOOL bAcquired = pOldStats->FeatAcquired(nFeat, NULL);
+        if (bAcquired == FALSE)
         {
             WriteWORD(nFeat, 16);
         }
@@ -722,16 +722,16 @@ int CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
         for (nSpell = 0; nSpell < pNewStats->GetNumberKnownSpells(nClass, 0); nSpell++)
         {
             unsigned long nKnown = pNewStats->GetKnownSpell(nClass, 0, nSpell);
-            bFound = 0;
+            bFound = FALSE;
             for (unsigned char nOther = 0; !bFound && nOther < pOldStats->GetNumberKnownSpells(nClass, 0);
                  nOther++)
             {
                 if (nKnown == pOldStats->GetKnownSpell(nClass, 0, nOther))
                 {
-                    bFound = 1;
+                    bFound = TRUE;
                 }
             }
-            if (bFound == 0)
+            if (bFound == FALSE)
             {
                 lstGained.Add(nKnown);
             }
@@ -741,7 +741,7 @@ int CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
              nSpell++)
         {
             unsigned long nKnown = pOldStats->GetKnownSpell(nClass, 0, nSpell);
-            bFound = 0;
+            bFound = FALSE;
             for (unsigned char nOther = 0; !bFound; nOther++)
             {
                 unsigned short nNewCount = pNewStats->GetNumberKnownSpells(nClass, 0);
@@ -749,10 +749,10 @@ int CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
                     break;
                 if (nKnown == pNewStats->GetKnownSpell(nClass, 0, nOther))
                 {
-                    bFound = 1;
+                    bFound = TRUE;
                 }
             }
-            if (bFound == 0)
+            if (bFound == FALSE)
             {
                 lstLost.Add(nKnown);
             }
@@ -772,14 +772,14 @@ int CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
 
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(29, 0, pBuffer, nSize);
 }
 
 #ifdef _XBOX
 // Xbox 0x000519C0
-int CSWCMessage::SendPlayerToServerInventory_Unequip(unsigned long oidItem, unsigned long oidRepository)
+BOOL CSWCMessage::SendPlayerToServerInventory_Unequip(unsigned long oidItem, unsigned long oidRepository)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 8;
@@ -789,7 +789,7 @@ int CSWCMessage::SendPlayerToServerInventory_Unequip(unsigned long oidItem, unsi
     WriteOBJECTIDClient(oidRepository);
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(12, 7, pBuffer, nSize);
 }
@@ -834,11 +834,11 @@ int CSWCMessage::SendPlayerToServerCheat_ComputeSafeLocation()
     return SendPlayerToServerMessage(15, 32, NULL, 0);
 }
 // Xbox 0x00051360
-int CSWCMessage::SendPlayerToServerCheat_PlayVisualEffect(unsigned long oidTarget,
-                                                          unsigned short nVisualEffect,
-                                                          float fDuration,
-                                                          unsigned long oidSource,
-                                                          unsigned char nType)
+BOOL CSWCMessage::SendPlayerToServerCheat_PlayVisualEffect(unsigned long oidTarget,
+                                                           unsigned short nVisualEffect,
+                                                           float fDuration,
+                                                           unsigned long oidSource,
+                                                           unsigned char nType)
 {
     unsigned char* pBuffer;
     unsigned long nSize;
@@ -851,12 +851,12 @@ int CSWCMessage::SendPlayerToServerCheat_PlayVisualEffect(unsigned long oidTarge
     WriteCHAR(nType, 8);
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(15, 10, pBuffer, nSize);
 }
 // Xbox 0x000513F0
-int CSWCMessage::SendPlayerToServerCheat_DebugMode(int bDebugMode)
+BOOL CSWCMessage::SendPlayerToServerCheat_DebugMode(int bDebugMode)
 {
     unsigned char* pBuffer;
     unsigned long nSize;
@@ -865,7 +865,7 @@ int CSWCMessage::SendPlayerToServerCheat_DebugMode(int bDebugMode)
     WriteBOOL(bDebugMode);
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(15, 21, pBuffer, nSize);
 }
@@ -951,13 +951,13 @@ ConsoleFunc ConFvisualeffect("visualeffect", visualeffect);
 #include "nwscreaturestats.h"
 #include "exotlktable.h"
 // PC 0x00677940  Xbox 0x000512D0
-int CSWCMessage::SendPlayerToServerCheat_Resurrect()
+BOOL CSWCMessage::SendPlayerToServerCheat_Resurrect()
 {
     g_pExoSound->PlayOneShotSound("HEAL_PLAYER", CExoSound::PRIORITY_GROUP_POWERED_ITEM, 0, 0, 0.0f, 0.0f);
     return SendPlayerToServerMessage(15, 2, NULL, 0);
 }
 // Xbox 0x000506A0
-int CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(unsigned long oidCreature, unsigned short nRace)
+BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(unsigned long oidCreature, unsigned short nRace)
 {
     unsigned char* pBuffer;
     unsigned long nSize;
@@ -968,14 +968,14 @@ int CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(unsigned long oidCreatu
     WriteWORD(nRace, 16);
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(5, 1, pBuffer, nSize);
 }
 // Xbox 0x00051A30
-int CSWCMessage::SendPlayerToServerItem_Add(unsigned long oidArea, const Vector& vPosition,
-                                            const CResRef& cResRef, unsigned char nA,
-                                            unsigned char nB, unsigned char nC)
+BOOL CSWCMessage::SendPlayerToServerItem_Add(unsigned long oidArea, const Vector& vPosition,
+                                             const CResRef& cResRef, unsigned char nA,
+                                             unsigned char nB, unsigned char nC)
 {
     unsigned char* pBuffer;
     unsigned long nSize;
@@ -992,7 +992,7 @@ int CSWCMessage::SendPlayerToServerItem_Add(unsigned long oidArea, const Vector&
     WriteCResRef(cResRef, 16);
     if (GetWriteMessage(&pBuffer, &nSize) == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(5, 1, pBuffer, nSize);
 }
@@ -1122,17 +1122,17 @@ char* giveforcepowers(char* szArgs)
     CExoString sKey;
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(pServerExoApp->GetPlayerCreatureId());
-    int bFound = 0;
+    BOOL bFound = FALSE;
 
     for (int i = 1; i < 1000; i++)
     {
         sKey.Format("power%d", i);
-        int bRead = cIni.ReadIniEntry(sValue, "d:\\forcepowers.ini", "Force Powers", sKey);
-        if (bRead != 1)
+        BOOL bRead = cIni.ReadIniEntry(sValue, "d:\\forcepowers.ini", "Force Powers", sKey);
+        if (bRead != TRUE)
         {
             break;
         }
-        bFound = 1;
+        bFound = TRUE;
         unsigned long nSpell = sValue.AsINT();
         if (!pCreature->m_pStats->HasSpell(0, nSpell, 1))
         {

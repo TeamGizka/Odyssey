@@ -87,18 +87,18 @@ static unsigned long s_nFilesWritten;
 static unsigned long s_nBytesWritten;
 static unsigned long s_nLastWriteTime;
 // Dead code: not in the PC executable
-int WriteFileToStream(FILE* pStream, CAppManagerFileEntry& entry)
+BOOL WriteFileToStream(FILE* pStream, CAppManagerFileEntry& entry)
 {
     FILE* pFile = fopen(entry.sName.CStr(), "rb");
     if (pFile == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (g_pAppManager->m_pLargeTempBuffer == NULL)
     {
         fclose(pFile);
-        return 0;
+        return FALSE;
     }
 
     char szName[32];
@@ -121,17 +121,17 @@ int WriteFileToStream(FILE* pStream, CAppManagerFileEntry& entry)
     s_nLastWriteTime = entry.nTime;
     s_nFilesWritten++;
     fwrite(&entry.nTime, sizeof(entry.nTime), 1, pStream);
-    return 1;
+    return TRUE;
 }
 // PC 0x004010C0  Xbox 0x00011270
 CSWReentrantServerStats::CSWReentrantServerStats()
 {
-    m_bOperationActive = 0;
+    m_bOperationActive = FALSE;
     m_nOperation = 0;
     m_nProgressTotal = 0;
     m_nProgress = 0;
-    m_bOperationStartPending = 0;
-    m_bOperationEndPending = 0;
+    m_bOperationStartPending = FALSE;
+    m_bOperationEndPending = FALSE;
 }
 
 static void DestroyAppObjects(CAppManager* pManager)
@@ -322,7 +322,7 @@ unsigned char CAppManager::GetCodeWord()
     CExoIni cIni;
     CExoString sValue;
     unsigned char nCodeWord = 0;
-    int bFound;
+    BOOL bFound;
 
     {
         CExoString sKey("CODEWORD");

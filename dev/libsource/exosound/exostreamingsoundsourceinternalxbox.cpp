@@ -9,7 +9,7 @@ CExoXboxStreamCommand::~CExoXboxStreamCommand()
 {
 }
 // Xbox 0x001551C0
-int CExoXboxStreamManager::QueueCommand(CExoXboxStreamCommand cCommand)
+BOOL CExoXboxStreamManager::QueueCommand(CExoXboxStreamCommand cCommand)
 {
     DWORD nNext = m_nCommandHead;
     DWORD nTail = m_nCommandTail;
@@ -29,7 +29,7 @@ int CExoXboxStreamManager::QueueCommand(CExoXboxStreamCommand cCommand)
                 cCommand.m_fParam4 == m_aCommands[nCommand].m_fParam4 &&
                 cCommand.m_sFileName == m_aCommands[nCommand].m_sFileName)
             {
-                return 1;
+                return TRUE;
             }
         }
         if (--nCommand < 0)
@@ -45,7 +45,7 @@ int CExoXboxStreamManager::QueueCommand(CExoXboxStreamCommand cCommand)
     }
     if (nNext == nTail)
     {
-        return 0;
+        return FALSE;
     }
     m_aCommands[nNext].m_nCommand = cCommand.m_nCommand;
     m_aCommands[nNext].m_fParam1 = cCommand.m_fParam1;
@@ -55,17 +55,17 @@ int CExoXboxStreamManager::QueueCommand(CExoXboxStreamCommand cCommand)
     m_aCommands[nNext].m_sFileName = cCommand.m_sFileName;
     m_aCommands[nNext].m_pStream = cCommand.m_pStream;
     m_nCommandHead = nNext;
-    return 1;
+    return TRUE;
 }
 // Xbox 0x00155350
-int CExoXboxStreamManager::GetNextCommand(CExoXboxStreamCommand& cCommand)
+BOOL CExoXboxStreamManager::GetNextCommand(CExoXboxStreamCommand& cCommand)
 {
     DWORD nNext = m_nCommandTail;
     if (m_nCommandHead == nNext)
     {
         cCommand.m_nCommand = CExoXboxStreamCommand::COMMAND_NONE;
         cCommand.m_pStream = NULL;
-        return 0;
+        return FALSE;
     }
 
     nNext++;
@@ -81,10 +81,10 @@ int CExoXboxStreamManager::GetNextCommand(CExoXboxStreamCommand& cCommand)
     cCommand.m_sFileName = m_aCommands[nNext].m_sFileName;
     cCommand.m_pStream = m_aCommands[nNext].m_pStream;
     m_nCommandTail = nNext;
-    return 1;
+    return TRUE;
 }
 // Xbox 0x001553E0
-int CExoXboxStreamManager::QueueDeletedStream(CExoXboxStream* pStream)
+BOOL CExoXboxStreamManager::QueueDeletedStream(CExoXboxStream* pStream)
 {
     DWORD nNext = m_nDeletedHead;
     DWORD nTail = m_nDeletedTail;
@@ -96,19 +96,19 @@ int CExoXboxStreamManager::QueueDeletedStream(CExoXboxStream* pStream)
     }
     if (nNext == nTail)
     {
-        return 0;
+        return FALSE;
     }
     m_apDeletedStreams[nNext] = pStream;
     m_nDeletedHead = nNext;
-    return 1;
+    return TRUE;
 }
 // Xbox 0x00155420
-int CExoXboxStreamManager::GetNextDeletedStream(CExoXboxStream** ppStream)
+BOOL CExoXboxStreamManager::GetNextDeletedStream(CExoXboxStream** ppStream)
 {
     if (m_nDeletedHead == m_nDeletedTail)
     {
         *ppStream = NULL;
-        return 0;
+        return FALSE;
     }
 
     DWORD nNext = m_nDeletedTail + 1;
@@ -119,7 +119,7 @@ int CExoXboxStreamManager::GetNextDeletedStream(CExoXboxStream** ppStream)
     *ppStream = m_apDeletedStreams[nNext];
     m_apDeletedStreams[nNext] = NULL;
     m_nDeletedTail = nNext;
-    return 1;
+    return TRUE;
 }
 // Xbox 0x001554E0
 CExoXboxStreamCommand::CExoXboxStreamCommand()
@@ -175,8 +175,8 @@ void CExoXboxStreamManager::ProcessCommand(CExoXboxStreamCommand cCommand)
     {
     case CExoXboxStreamCommand::COMMAND_PLAY:
     {
-        int bListed = m_lstStreams.Contains(pStream);
-        if (bListed == 0)
+        BOOL bListed = m_lstStreams.Contains(pStream);
+        if (bListed == FALSE)
         {
 
             unsigned int nResult = pStream->Play(sFileName, (unsigned short)fParam1, (int)fParam2, (int)fParam3,
@@ -188,7 +188,7 @@ void CExoXboxStreamManager::ProcessCommand(CExoXboxStreamCommand cCommand)
             else
             {
                 pStream->Stop(0);
-                pStream->m_bPlayFailed = 1;
+                pStream->m_bPlayFailed = TRUE;
             }
         }
         break;
@@ -198,14 +198,14 @@ void CExoXboxStreamManager::ProcessCommand(CExoXboxStreamCommand cCommand)
         if (m_lstStreams.Contains(pStream) != 0)
         {
             RemoveStream(pStream);
-            pStream->m_bPlaying = 0;
-            pStream->m_bPlayFailed = 1;
+            pStream->m_bPlaying = FALSE;
+            pStream->m_bPlayFailed = TRUE;
             pStream->Stop(0);
         }
         pStream->m_nMagic = CExoXboxStream::STREAM_MAGIC;
-        if (pStream->m_bDeleted == 0)
+        if (pStream->m_bDeleted == FALSE)
         {
-            pStream->m_bDeleted = 1;
+            pStream->m_bDeleted = TRUE;
             pStream->Stop(0);
             QueueDeletedStream(pStream);
         }
@@ -315,7 +315,7 @@ void CExoXboxStreamManager::ProcessCommand(CExoXboxStreamCommand cCommand)
         {
             RemoveStream(pPlaying);
             pPlaying->Stop(0);
-            pPlaying->m_bDeleted = 1;
+            pPlaying->m_bDeleted = TRUE;
             QueueDeletedStream(pPlaying);
         }
         break;
@@ -345,7 +345,7 @@ void CExoXboxStreamManager::Update()
     while (pPosition != NULL)
     {
         unsigned long nFadeDuration = pStream->m_nFadeDuration;
-        int bActive = pStream->IsActive();
+        BOOL bActive = pStream->IsActive();
 
         pStream->Process();
         if (fVolumeScale != fLastVolumeScale)
@@ -353,14 +353,14 @@ void CExoXboxStreamManager::Update()
             unsigned char nVolume = (unsigned char)pStream->m_nVolume;
             pStream->SetVolume(nVolume, 0, m_fVolumeScale, 0);
         }
-        if (pStream->m_bLooping != 1 && bActive != 1)
+        if (pStream->m_bLooping != 1 && bActive != TRUE)
         {
             CExoXboxStream* pFinished = pStream;
             pStream = m_lstStreams.GetNext(pPosition);
             RemoveStream(pFinished);
             pFinished->Stop(0);
         }
-        else if (nFadeDuration != 0 && bActive == 1 &&
+        else if (nFadeDuration != 0 && bActive == TRUE &&
                  nFadeDuration < (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000) -
                                      pStream->m_nFadeStartTime)
         {
@@ -407,7 +407,7 @@ CExoXboxStreamManager::CExoXboxStreamManager(CExoSoundInternal* pSoundInternal)
     Initialize();
 }
 // PC 0x005DC300  Xbox 0x00155D70
-int CExoStreamingSoundSourceInternal::IsPlaying()
+BOOL CExoStreamingSoundSourceInternal::IsPlaying()
 {
     return m_pStream->m_bPlaying;
 }
@@ -431,7 +431,7 @@ CExoStreamingSoundSourceInternal::CExoStreamingSoundSourceInternal(CExoSoundInte
     m_pSoundInternal = pSoundInternal;
     m_b3D = 0;
     m_bLooping = 0;
-    m_bReservedStream = 0;
+    m_bReservedStream = FALSE;
     m_nVolume = MAX_VOLUME;
     m_nPriorityGroup = CExoSoundPriorityGroup::MUSIC_GROUP;
     m_pStream = NULL;
@@ -465,11 +465,11 @@ CExoStreamingSoundSourceInternal::~CExoStreamingSoundSourceInternal()
     }
 }
 // PC 0x005DC330  Xbox 0x00155FA0
-void CExoStreamingSoundSourceInternal::SetLooping(int bLooping)
+void CExoStreamingSoundSourceInternal::SetLooping(BOOL bLooping)
 {
     int bPlaying = m_pStream->m_bPlaying;
     m_bLooping = bLooping;
-    if (bPlaying == 0)
+    if (bPlaying == FALSE)
     {
         m_pStream->SetLooping(bLooping);
         return;
@@ -478,7 +478,7 @@ void CExoStreamingSoundSourceInternal::SetLooping(int bLooping)
     CExoXboxStreamCommand cCommand;
     cCommand.m_nCommand = CExoXboxStreamCommand::COMMAND_SET_LOOPING;
     cCommand.m_pStream = m_pStream;
-    if (bLooping != 0)
+    if (bLooping != FALSE)
     {
         cCommand.m_fParam1 = 1.0f;
     }
@@ -488,12 +488,12 @@ void CExoStreamingSoundSourceInternal::SetLooping(int bLooping)
 void CExoStreamingSoundSourceInternal::Set3D(int b3D)
 {
     int bStopped = m_pStream->m_bStopped;
-    int bPlaying = m_pStream->m_bPlaying;
+    BOOL bPlaying = m_pStream->m_bPlaying;
 
-    if (bStopped != 0)
+    if (bStopped != FALSE)
     {
         m_b3D = b3D;
-        if (bPlaying == 0)
+        if (bPlaying == FALSE)
         {
             m_pStream->Set3D(b3D);
             return;
@@ -513,10 +513,10 @@ void CExoStreamingSoundSourceInternal::Set3D(int b3D)
 void CExoStreamingSoundSourceInternal::SetDistance(float fMaxVolumeDist, float fMinVolumeDist)
 {
     CExoXboxStream* pStream = m_pStream;
-    int bPlaying = pStream->m_bPlaying;
+    BOOL bPlaying = pStream->m_bPlaying;
     m_fMaxVolumeDist = fMaxVolumeDist;
     m_fMinVolumeDist = fMinVolumeDist;
-    if (bPlaying == 0)
+    if (bPlaying == FALSE)
     {
         pStream->m_fMaxVolumeDist = fMaxVolumeDist;
         pStream->m_fMinVolumeDist = fMinVolumeDist;
@@ -531,7 +531,7 @@ void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume, int nSli
     {
         m_nVolume = nVolume;
     }
-    if (bPlaying == 0)
+    if (bPlaying == FALSE)
     {
         m_pStream->SetVolume(nVolume, nSliderMode, fScale, 0);
         return;
@@ -554,7 +554,7 @@ void CExoStreamingSoundSourceInternal::Stop()
     int bPlaying = m_pStream->m_bPlaying;
 
     m_pSoundInternal->RemoveFromStreamingList(this);
-    if (bPlaying == 0)
+    if (bPlaying == FALSE)
     {
         m_pStream->Stop(bPlaying);
         return;
@@ -569,7 +569,7 @@ void CExoStreamingSoundSourceInternal::Stop()
 void CExoStreamingSoundSourceInternal::FadeAndStop(unsigned long nFadeTime)
 {
     int bPlaying = m_pStream->m_bPlaying;
-    if (bPlaying != 0)
+    if (bPlaying != FALSE)
     {
         CExoXboxStreamCommand cCommand;
         cCommand.m_nCommand = CExoXboxStreamCommand::COMMAND_FADE_AND_STOP;
@@ -583,7 +583,7 @@ void CExoStreamingSoundSourceInternal::FadeAndStop(unsigned long nFadeTime)
 void CExoStreamingSoundSourceInternal::Pause()
 {
     int bPlaying = m_pStream->m_bPlaying;
-    if (bPlaying == 0)
+    if (bPlaying == FALSE)
     {
         m_pStream->Pause();
         return;
@@ -598,7 +598,7 @@ void CExoStreamingSoundSourceInternal::Pause()
 void CExoStreamingSoundSourceInternal::Resume()
 {
     int bPlaying = m_pStream->m_bPlaying;
-    if (bPlaying == 0)
+    if (bPlaying == FALSE)
     {
         m_pStream->Resume();
         return;
@@ -614,7 +614,7 @@ void CExoStreamingSoundSourceInternal::SetPosition(const Vector& vPosition)
 {
     int bPlaying = m_pStream->m_bPlaying;
     m_vPosition = vPosition;
-    if (bPlaying == 0)
+    if (bPlaying == FALSE)
     {
         m_pStream->SetPosition(vPosition);
         return;
@@ -632,7 +632,7 @@ void CExoStreamingSoundSourceInternal::SetPosition(const Vector& vPosition)
 void CExoStreamingSoundSourceInternal::DoObstructionWork()
 {
     int bPlaying = m_pStream->m_bPlaying;
-    if (bPlaying != 0)
+    if (bPlaying != FALSE)
     {
         CExoXboxStreamCommand cCommand;
         cCommand.m_pStream = m_pStream;
@@ -647,7 +647,7 @@ void CExoStreamingSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityG
     CExoSoundInternal* pSoundInternal = m_pSoundInternal;
     CExoSoundPriorityGroup* pGroup = &pSoundInternal->m_pPriorityGroups[nPriorityGroup];
     CExoXboxStream* pStream = m_pStream;
-    int bPlaying = pStream->m_bPlaying;
+    BOOL bPlaying = pStream->m_bPlaying;
 
     if (pGroup != NULL)
     {
@@ -657,7 +657,7 @@ void CExoStreamingSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityG
     {
         pGroup = &pSoundInternal->m_pPriorityGroups[m_nPriorityGroup];
     }
-    if (bPlaying == 0)
+    if (bPlaying == FALSE)
     {
         pStream->SetPriorityGroup(m_nPriorityGroup);
     }
@@ -674,10 +674,10 @@ void CExoStreamingSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityG
     m_fMinVolumeDist = fMinVolumeDist;
 }
 // Xbox 0x001569C0
-void CExoStreamingSoundSourceInternal::SetReverbEnabled(int bEnabled)
+void CExoStreamingSoundSourceInternal::SetReverbEnabled(BOOL bEnabled)
 {
     int bPlaying = m_pStream->m_bPlaying;
-    if (bPlaying == 0)
+    if (bPlaying == FALSE)
     {
         m_pStream->m_bReverbEnabled = bEnabled;
     }
@@ -698,7 +698,7 @@ int CExoStreamingSoundSourceInternal::GetWithinRangeOfListener()
 void CExoStreamingSoundSourceInternal::SetPitchVariance(float fVariance)
 {
     int bPlaying = m_pStream->m_bPlaying;
-    if (bPlaying == 0)
+    if (bPlaying == FALSE)
     {
         m_pStream->SetPitchVariance(fVariance);
         return;
@@ -714,7 +714,7 @@ void CExoStreamingSoundSourceInternal::SetPitchVariance(float fVariance)
 void CExoStreamingSoundSourceInternal::SetFixedVariance(float fVariance)
 {
     int bPlaying = m_pStream->m_bPlaying;
-    if (bPlaying == 0)
+    if (bPlaying == FALSE)
     {
         m_pStream->SetFixedVariance(fVariance);
         return;
@@ -727,39 +727,39 @@ void CExoStreamingSoundSourceInternal::SetFixedVariance(float fVariance)
     GetSoundInternal()->m_pStreamManager->QueueCommand(cCommand);
 }
 // PC 0x005DCA30  Xbox 0x00156C60
-int CExoStreamingSoundSourceInternal::Play(CResRef const& cResRef, unsigned short nResourceType, int bVoice,
-                                           int bMusic, int bCached)
+BOOL CExoStreamingSoundSourceInternal::Play(CResRef const& cResRef, unsigned short nResourceType, BOOL bVoice,
+                                            BOOL bMusic, BOOL bCached)
 {
     int bDirect;
 
     if (!cResRef.IsValid())
     {
-        return 0;
+        return FALSE;
     }
 
-    int bPlaying = m_pStream->m_bPlaying;
+    BOOL bPlaying = m_pStream->m_bPlaying;
     m_resRef = cResRef;
     m_nResourceType = nResourceType;
     cResRef.CopyToString(m_sFileName);
-    if (bVoice != 0 && bMusic != 0 && bCached != 0)
+    if (bVoice != FALSE && bMusic != FALSE && bCached != FALSE)
     {
-        bDirect = 1;
-        bVoice = 0;
-        bCached = 0;
+        bDirect = TRUE;
+        bVoice = FALSE;
+        bCached = FALSE;
     }
     else
     {
-        bDirect = 0;
+        bDirect = FALSE;
     }
-    if (bCached != 0)
+    if (bCached != FALSE)
     {
         m_sFileName.Format("CACHE:STREAMMUSIC\\%s", m_sFileName.CStr());
     }
-    else if (bMusic != 0)
+    else if (bMusic != FALSE)
     {
         m_sFileName.Format("HD0:STREAMMUSIC\\%s", m_sFileName.CStr());
     }
-    else if (bVoice != 0)
+    else if (bVoice != FALSE)
     {
 
         if ((m_sFileName[0] == 'n' || m_sFileName[0] == 'N') && m_sFileName.GetLength() == 16 &&
@@ -791,21 +791,21 @@ int CExoStreamingSoundSourceInternal::Play(CResRef const& cResRef, unsigned shor
         m_sFileName.Format("HD0:STREAMSOUNDS\\%s", m_sFileName.CStr());
     }
     m_sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(m_sFileName, nResourceType);
-    if (bDirect != 0)
+    if (bDirect != FALSE)
     {
-        bVoice = 1;
-        bCached = 1;
+        bVoice = TRUE;
+        bCached = TRUE;
     }
-    if (bPlaying == 0)
+    if (bPlaying == FALSE)
     {
         if ((m_b3D != 0 && GetWithinRangeOfListener()) || m_b3D == 0)
         {
-            if (g_bSoundPaused != 0)
+            if (g_bSoundPaused != FALSE)
             {
                 m_pSoundInternal->GetPauseable(this);
             }
-            m_pStream->m_bPlaying = 1;
-            m_pStream->m_bPlayFailed = 0;
+            m_pStream->m_bPlaying = TRUE;
+            m_pStream->m_bPlayFailed = FALSE;
 
             CExoXboxStreamCommand cCommand;
             cCommand.m_nCommand = CExoXboxStreamCommand::COMMAND_PLAY;
@@ -817,13 +817,13 @@ int CExoStreamingSoundSourceInternal::Play(CResRef const& cResRef, unsigned shor
             cCommand.m_sFileName = m_sFileName;
             m_pSoundInternal->m_pStreamManager->QueueCommand(cCommand);
             m_pSoundInternal->AddToStreamingList(this);
-            return 1;
+            return TRUE;
         }
         if (m_bLooping != 0)
         {
             m_pSoundInternal->AddToNonPlayingStreamingLoopingList(this);
         }
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }

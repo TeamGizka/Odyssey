@@ -145,12 +145,12 @@ public:
     CResRef m_cProjectileSound;
     CExoSoundSource* m_pSound;
 
-    int m_bApplyImpactToTarget;
+    BOOL m_bApplyImpactToTarget;
     unsigned char m_nImpactType;
-    int m_bHasImpactSound;
-    int m_bImpactSoundStarted;
-    int m_bProjectileFinished;
-    int m_bUseModuleOrientation;
+    BOOL m_bHasImpactSound;
+    BOOL m_bImpactSoundStarted;
+    BOOL m_bProjectileFinished;
+    BOOL m_bUseModuleOrientation;
     unsigned long m_nProjectileType;
     int m_nProjectileDuration;
     int m_nSpellId;
@@ -164,7 +164,7 @@ public:
     unsigned char m_bSpiralCounterClockwise;
     unsigned char m_nOrientationType;
 
-    int m_bImpactAnimationStarted;
+    BOOL m_bImpactAnimationStarted;
 
     int m_nMuzzleFlashState;
     Gob* m_pMuzzleFlash;
@@ -182,8 +182,8 @@ public:
     }
 
     virtual void AIUpdate();
-    virtual int LoadModel(const CResRef& cModel, unsigned char nModel,
-                          unsigned char nFlags);
+    virtual BOOL LoadModel(const CResRef& cModel, unsigned char nModel,
+                           unsigned char nFlags);
     virtual void UnloadModel();
     virtual void UnloadModel(unsigned char nModel);
 
@@ -194,7 +194,7 @@ public:
     void MoveProjectileSpiral();
     void SetProjectileVelAndAccel(const Vector& vDirection);
     void SetProjectileSpellId(unsigned long nSpellId);
-    int SetAnimation(unsigned short nAnimation);
+    BOOL SetAnimation(unsigned short nAnimation);
     void SetSpawnCombatVisualOnImpact(unsigned char bSpawn, int nSpellId,
                                       short nEffect);
     void SetDesiredTargetObject(unsigned long nTargetId,
@@ -215,11 +215,11 @@ public:
     void SetBehaviorListReflected();
     void SetBehaviorListLinkedBurstUp();
     void SetBehaviorListTest();
-    void SetBehaviorListTripleBallistic(int bHit);
+    void SetBehaviorListTripleBallistic(BOOL bHit);
     void SetBehaviorListBounce();
     void SetBehaviorListDoubleBallistic();
     void SetProjectileType(unsigned long nType);
-    int UpdateCurrentBehavior();
+    BOOL UpdateCurrentBehavior();
     void MoveProjectileToPosition();
 };
 

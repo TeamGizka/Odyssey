@@ -56,7 +56,7 @@ public:
 #ifdef _XBOX
     void SetupGiveMode();
 #else
-    void SetupGiveMode(int);
+    void SetupGiveMode(BOOL);
 #endif
     void SetContainer(unsigned long, int);
 #ifndef _XBOX
@@ -140,14 +140,14 @@ public:
     CSWSItem* m_pComparedCopy;
     CExoString GetIcon(int);
     void SetDescription(CExoString const&);
-    int EquipItem(unsigned long, int, int);
-    int EquipItem(CSWSItem*, int, int);
+    BOOL EquipItem(unsigned long, int, int);
+    BOOL EquipItem(CSWSItem*, int, BOOL);
     void UnequipItem(unsigned long, int);
-    void ShowCantEquipMessage(int bShow, unsigned long nStrRef);
+    void ShowCantEquipMessage(BOOL bShow, unsigned long nStrRef);
 
     enum { CHARACTER_UNSET = -2, CHARACTER_PLAYER = -1 };
 
-    void UpdatePortraits(int bShow);
+    void UpdatePortraits(BOOL bShow);
     void OnSwitchRight(CSWGuiControl*);
     void OnSwitchLeft(CSWGuiControl*);
     CSWSItem* CopyItem(unsigned long);
@@ -156,7 +156,7 @@ public:
 
     int GetSlotItemIdIndex(int nSlot);
     void SetCharacter(CSWCCreature*);
-    void ShowDescription(int bShow);
+    void ShowDescription(BOOL bShow);
     void OnItemSelected(CSWGuiControl*);
     void CloseDescription();
     ~CSWGuiInGameEquip();
@@ -229,7 +229,7 @@ public:
     {
     }
     virtual void Initialize(CSWGuiText&, CSWGuiBorder&, CSWGuiBorder&, int,
-                            int);
+                            BOOL);
     int GetNumItems();
 
     unsigned long GetItem() { return m_oidItem; }
@@ -351,7 +351,7 @@ public:
     CExoString GetIcon(int);
     void SetDescription(CExoString const&);
     void SetCharacter(CSWCCreature*);
-    void ShowDescription(int bShow);
+    void ShowDescription(BOOL bShow);
     void OnItemSelected(CSWGuiControl*);
     void OnOKPressed(CSWGuiControl*);
     void CloseDescription();

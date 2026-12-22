@@ -53,12 +53,12 @@ void CAppManager::AllocLargeTempBuffer()
 
 CSWReentrantServerStats::CSWReentrantServerStats()
 {
-    m_bOperationActive = 0;
+    m_bOperationActive = FALSE;
     m_nOperation = 0;
     m_nProgressTotal = 0;
     m_nProgress = 0;
-    m_bOperationStartPending = 0;
-    m_bOperationEndPending = 0;
+    m_bOperationStartPending = FALSE;
+    m_bOperationEndPending = FALSE;
 }
 
 CAppManager::CAppManager()

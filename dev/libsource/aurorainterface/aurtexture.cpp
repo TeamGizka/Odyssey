@@ -18,9 +18,9 @@ unsigned char* CAuroraTexture::GetTextureDataPtr()
     return 0;
 }
 // PC 0x0070EBB0  Xbox 0x002F8E10
-int CAuroraTexture::GetTextureAttrib(unsigned long* pnWidth,
-                                     unsigned long* pnHeight,
-                                     unsigned char* pnDepth)
+BOOL CAuroraTexture::GetTextureAttrib(unsigned long* pnWidth,
+                                      unsigned long* pnHeight,
+                                      unsigned char* pnDepth)
 {
     if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
     {
@@ -28,7 +28,7 @@ int CAuroraTexture::GetTextureAttrib(unsigned long* pnWidth,
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x0070EBF0  Xbox 0x002F8E50
@@ -89,22 +89,22 @@ void CAuroraTexture::Unload()
     }
 }
 // PC 0x0070ECE0  Xbox 0x002F8ED0
-int CAuroraTexture::ReadTextureHeader(int* pnWidth, int* pnHeight, int* pnDepth)
+BOOL CAuroraTexture::ReadTextureHeader(int* pnWidth, int* pnHeight, int* pnDepth)
 {
     TGAHeader tgaHeader;
 
     if (m_pRes == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pRes->ReadRaw(sizeof(TGAHeader), (char*)&tgaHeader) == 0)
     {
-        return 0;
+        return FALSE;
     }
     *pnWidth = tgaHeader.nWidth;
     *pnHeight = tgaHeader.nHeight;
     *pnDepth = tgaHeader.nBitsPerPixel >> 3;
-    return 1;
+    return TRUE;
 }
 // PC 0x0070ED40  Xbox 0x002F8F20
 unsigned char* CAuroraTexture::GetPtrToResHelperInfo()
@@ -123,7 +123,7 @@ unsigned char* CAuroraTexture::GetPtrToResHelperInfo()
     return 0;
 }
 // PC 0x0070EFA0  Xbox 0x002F9180
-CAuroraTexture::CAuroraTexture(CResRef cResRef, int bRequest)
+CAuroraTexture::CAuroraTexture(CResRef cResRef, BOOL bRequest)
     : CResHelper<CResTGA, RESTYPE_TGA>()
 {
     SetResRef(cResRef, bRequest);

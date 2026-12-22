@@ -39,7 +39,7 @@ public:
 #ifndef _XBOX
     CSWGuiControl* HitCheckMouse(int nX, int nY);
 #endif
-    void UpdateColor(); void SetEditing(int bEditing);
+    void UpdateColor(); void SetEditing(BOOL bEditing);
     void SetUnchangable(); void SetDescription(const CExoString& sDescription);
     void SetEvents();
     void ResetToDefault();
@@ -56,10 +56,10 @@ public:
     CSWGuiInGameOptKeyMappings* m_pParent;
     int m_nAction;
     int m_nType;
-    int m_bChanged;
+    BOOL m_bChanged;
     int m_nNewKey;
     int m_nOriginalKey;
-    int m_bUnchangable;
+    BOOL m_bUnchangable;
     unsigned long m_nFilterFlags;
     int m_nPage;
     int m_nDescriptionStrRef;
@@ -80,8 +80,8 @@ public:
     virtual void HandleInputEvent(int nEvent, int nState);
     void FixFilterColors(CSWGuiControl* pControl);
     void FillListBox(int nFilter);
-    int IsKeyUsedAlready(unsigned long nKey, int nAction, int nType,
-                         unsigned long nFilterFlags);
+    BOOL IsKeyUsedAlready(unsigned long nKey, int nAction, int nType,
+                          unsigned long nFilterFlags);
     int OnDefaultClick(CSWGuiControl* pControl);
     void OnAcceptClick(CSWGuiControl* pControl);
     void OnFilterMove(CSWGuiControl* pControl);
@@ -95,7 +95,7 @@ public:
                     unsigned long nFilterFlags);
     virtual void Update(float fElapsed);
 
-    void SetCaptureKeyboardKeys(int bCapture);
+    void SetCaptureKeyboardKeys(BOOL bCapture);
 
     CExoArrayList<CSWGuiKeyMapButton*> m_aOptions;
     CSWGuiLabel m_lblTitle;
@@ -107,7 +107,7 @@ public:
     CSWGuiButton m_btnFilterMini;
     CSWGuiListBox m_lstEvents;
     int m_nFilter;
-    int m_bCapturing;
+    BOOL m_bCapturing;
     CSWGuiKeyMapButton* m_pCaptureButton;
 };
 

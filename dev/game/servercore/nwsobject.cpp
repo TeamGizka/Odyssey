@@ -141,7 +141,7 @@ void CScriptLocation::CopyScriptLocation(CScriptLocation* pLocation)
     }
 }
 // PC 0x004CA800  Xbox 0x001C1F70
-int CScriptLocation::LoadLocation(CResGFF* pRes, CResStruct* pStruct)
+BOOL CScriptLocation::LoadLocation(CResGFF* pRes, CResStruct* pStruct)
 {
     int bSuccess;
     Vector vOrientation;
@@ -158,10 +158,10 @@ int CScriptLocation::LoadLocation(CResGFF* pRes, CResStruct* pStruct)
     vPosition.m_fY = pRes->ReadFieldFLOAT(pStruct, "PositionY", bSuccess, 0.0f);
     vPosition.m_fZ = pRes->ReadFieldFLOAT(pStruct, "PositionZ", bSuccess, 0.0f);
     m_vPosition = vPosition;
-    return 1;
+    return TRUE;
 }
 // PC 0x004CA8E0  Xbox 0x001C2050
-int CScriptLocation::SaveLocation(CResGFF* pRes, CResStruct* pStruct)
+BOOL CScriptLocation::SaveLocation(CResGFF* pRes, CResStruct* pStruct)
 {
     pRes->WriteFieldFLOAT(pStruct, m_vOrientation.m_fX, "OrientationX");
     pRes->WriteFieldFLOAT(pStruct, m_vOrientation.m_fY, "OrientationY");
@@ -169,10 +169,10 @@ int CScriptLocation::SaveLocation(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldFLOAT(pStruct, m_vPosition.m_fX, "PositionX");
     pRes->WriteFieldFLOAT(pStruct, m_vPosition.m_fY, "PositionY");
     pRes->WriteFieldFLOAT(pStruct, m_vPosition.m_fZ, "PositionZ");
-    return 1;
+    return TRUE;
 }
 // PC 0x004CA960  Xbox 0x001C20D0
-int CLoopingVisualEffect::GetIsBeam(unsigned short nVisualEffectId)
+BOOL CLoopingVisualEffect::GetIsBeam(unsigned short nVisualEffectId)
 {
     return nVisualEffectId == 2037 || nVisualEffectId == 2038 ||
            nVisualEffectId == 6000 || nVisualEffectId == 2026 ||
@@ -184,7 +184,7 @@ int CLoopingVisualEffect::GetIsBeam(unsigned short nVisualEffectId)
            nVisualEffectId == 2065 || nVisualEffectId == 2066;
 }
 // PC 0x004CA9D0  Xbox 0x001C2140
-int CLoopingVisualEffect::GetIsBeam()
+BOOL CLoopingVisualEffect::GetIsBeam()
 {
     return GetIsBeam(m_nVisualEffectId);
 }
@@ -218,7 +218,7 @@ void CScriptTalent::CopyScriptTalent(CScriptTalent* pTalent)
     }
 }
 // PC 0x004CAA50  Xbox 0x001C21C0
-int CScriptTalent::SaveTalent(CResGFF* pRes, CResStruct* pStruct)
+BOOL CScriptTalent::SaveTalent(CResGFF* pRes, CResStruct* pStruct)
 {
     pRes->WriteFieldINT(pStruct, m_nID, "ID");
     pRes->WriteFieldINT(pStruct, m_nType, "Type");
@@ -227,10 +227,10 @@ int CScriptTalent::SaveTalent(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldINT(pStruct, m_nItemPropertyIndex, "ItemPropertyIndex");
     pRes->WriteFieldBYTE(pStruct, m_nCasterLevel, "CasterLevel");
     pRes->WriteFieldBYTE(pStruct, m_nMetaType, "MetaType");
-    return 1;
+    return TRUE;
 }
 // PC 0x004CAAF0  Xbox 0x001C2260
-int CScriptTalent::LoadTalent(CResGFF* pRes, CResStruct* pStruct)
+BOOL CScriptTalent::LoadTalent(CResGFF* pRes, CResStruct* pStruct)
 {
     int bSuccess;
 
@@ -242,10 +242,10 @@ int CScriptTalent::LoadTalent(CResGFF* pRes, CResStruct* pStruct)
         pRes->ReadFieldINT(pStruct, "ItemPropertyIndex", bSuccess, 0);
     m_nCasterLevel = pRes->ReadFieldBYTE(pStruct, "CasterLevel", bSuccess, 0);
     m_nMetaType = pRes->ReadFieldBYTE(pStruct, "MetaType", bSuccess, 0);
-    return 1;
+    return TRUE;
 }
 // PC 0x004CABB0  Xbox 0x001C2320
-int CScriptTalent::Equals(CScriptTalent* pTalent)
+BOOL CScriptTalent::Equals(CScriptTalent* pTalent)
 {
     return m_nType == pTalent->m_nType && m_nID == pTalent->m_nID &&
            m_nMultiClass == pTalent->m_nMultiClass &&
@@ -331,7 +331,7 @@ void CSWSObject::SetPortraitId(unsigned short nPortraitId)
     m_nPortraitId = nPortraitId;
 }
 // PC 0x004CAE60  Xbox 0x001C25D0
-int CSWSObject::AnimationStationary(unsigned short nAnimation)
+BOOL CSWSObject::AnimationStationary(unsigned short nAnimation)
 {
     return nAnimation != 10002 && nAnimation != 10003 && nAnimation != 10004 &&
            nAnimation != 10078 && nAnimation != 10079 && nAnimation != 10085 &&
@@ -339,9 +339,9 @@ int CSWSObject::AnimationStationary(unsigned short nAnimation)
            nAnimation != 10093 && nAnimation != 10094 && nAnimation != 10133;
 }
 // PC 0x004CAEC0  Xbox 0x001C2630
-short CSWSObject::GetCurrentHitPoints(int bBaseOnly)
+short CSWSObject::GetCurrentHitPoints(BOOL bBaseOnly)
 {
-    if (bBaseOnly == 1)
+    if (bBaseOnly == TRUE)
     {
         return m_nCurrentHitPoints;
     }
@@ -480,7 +480,7 @@ void CSWSObject::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
                 for (unsigned int i = 0; i < CSWSObjectActionNode::MAX_ACTION_PARAMETERS; i++)
                     anParamType[i] = 0;
 
-                int bSuccess;
+                BOOL bSuccess;
                 unsigned long nActionId = pRes->ReadFieldDWORD(&ActionStruct, "ActionId", bSuccess, 0);
                 unsigned short nGroupActionId = pRes->ReadFieldWORD(&ActionStruct, "GroupActionId", bSuccess, 0);
                 unsigned short nNumParams = pRes->ReadFieldWORD(&ActionStruct, "NumParams", bSuccess, 0);
@@ -573,7 +573,7 @@ void CSWSObject::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004CF160  Xbox 0x001C6A20
 int CSWSObject::DoDamageImmunity(CSWSCreature* pAttacker, int nDamage,
                                 unsigned short nDamageFlags,
-                                int bSuppressFeedback, int bAttackDamage)
+                                BOOL bSuppressFeedback, BOOL bAttackDamage)
 {
     int nImmunity = (char)GetDamageImmunityByFlags(nDamageFlags);
     int nRemainingDamage;
@@ -584,7 +584,7 @@ int CSWSObject::DoDamageImmunity(CSWSCreature* pAttacker, int nDamage,
 
     if (!bSuppressFeedback && nImmunity > 0)
     {
-        if (bAttackDamage == 1 && pAttacker != NULL)
+        if (bAttackDamage == TRUE && pAttacker != NULL)
         {
             CSWCCMessageData* pData = new CSWCCMessageData;
             pData->SetInteger(0, CSWSCreature::FEEDBACK_DAMAGE_IMMUNITY);
@@ -647,13 +647,13 @@ void CSWSObject::RemoveEffectTarget(unsigned long oidTarget)
         CExoArrayList<CGameEffect*>* pEffects =
             &pTarget->AsSWSObject()->m_lstEffects;
         unsigned long nEffects = pEffects->num;
-        int bFound = 0;
+        BOOL bFound = FALSE;
 
         for (unsigned long i = 0; i < nEffects && !bFound; i++)
         {
             if ((*pEffects)[i]->m_oidCreator == m_nId)
             {
-                bFound = 1;
+                bFound = TRUE;
             }
         }
         if (!bFound && m_lstEffectTargets.Contains(oidTarget) != 0)
@@ -663,9 +663,9 @@ void CSWSObject::RemoveEffectTarget(unsigned long oidTarget)
     }
 }
 // PC 0x004CF490  Xbox 0x001C6D40
-int CSWSObject::StartDialog(unsigned long oidTarget,
-                            const CExoString& sDialogResRef,
-                            int nConversationType)
+BOOL CSWSObject::StartDialog(unsigned long oidTarget,
+                             const CExoString& sDialogResRef,
+                             int nConversationType)
 {
     CGameObject* pTarget = NULL;
     unsigned long oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
@@ -681,7 +681,7 @@ int CSWSObject::StartDialog(unsigned long oidTarget,
         m_nDialogStartTime = 0;
         m_nDialogState = 0;
         m_nDialogPending = 0;
-        m_bNewDialog = 1;
+        m_bNewDialog = TRUE;
         m_nCameraAngle = 0;
         m_nCameraId = 0;
         m_nCameraAnimState = 0;
@@ -698,13 +698,13 @@ int CSWSObject::StartDialog(unsigned long oidTarget,
                 cDialogResRef = sDialogResRef;
             }
             if (cDialogResRef == "")
-                return 0;
+                return FALSE;
 
             CResGFF* pGFF = new CResGFF(RESTYPE_DLG, "DLG ", cDialogResRef);
-            if (pGFF->m_bLoaded == 0)
+            if (pGFF->m_bLoaded == FALSE)
             {
                 delete pGFF;
-                return 0;
+                return FALSE;
             }
             m_pDialog = new CSWSDialog;
             if (m_pDialog->LoadDialog(pGFF, 1) == 0)
@@ -712,7 +712,7 @@ int CSWSObject::StartDialog(unsigned long oidTarget,
                 delete m_pDialog;
                 m_pDialog = NULL;
                 delete pGFF;
-                return 0;
+                return FALSE;
             }
             delete pGFF;
             CSWSDialog* pDialog = m_pDialog;
@@ -724,13 +724,13 @@ int CSWSObject::StartDialog(unsigned long oidTarget,
         if (g_pAppManager->GetClientExoApp()->m_pcExoAppInternal->m_pClientOptions->m_nCameraMode ==
             CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED)
         {
-            g_bShowIndicator = 1;
+            g_bShowIndicator = TRUE;
             g_pAppManager->GetClientExoApp()->GetModule()->RestoreCamera();
             g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, 1);
         }
         if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(
                 oidTarget, &pTarget) != CGameObjectArray::SUCCESS)
-            return 0;
+            return FALSE;
 
         int nGender = CTlkTable::GENDER_MALE;
         unsigned long oidPC = pPlayer->m_oidPCObject;
@@ -761,17 +761,17 @@ int CSWSObject::StartDialog(unsigned long oidTarget,
             AsSWSCreature()->SetActivity(CSWSCreature::ACTIVITY_DIALOG, 1, 0);
         }
         m_pDialog->SetDialogOwner(this);
-        int bResult = SendDialogEntry(m_pDialog->GetStartEntry(this));
+        BOOL bResult = SendDialogEntry(m_pDialog->GetStartEntry(this));
         g_pAppManager->GetClientExoApp()->GetInGameGui()->HideContainerGui();
-        if (bResult != 0)
+        if (bResult != FALSE)
         {
             g_pAppManager->GetClientExoApp()->ClearEnemySighted();
         }
         else
         {
-            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bHoldWorldFadeInForDialog != 0)
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bHoldWorldFadeInForDialog != FALSE)
             {
-                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bHoldWorldFadeInForDialog = 0;
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bHoldWorldFadeInForDialog = FALSE;
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(
                     1, 0.0f, 1.0f, Vector());
             }
@@ -781,7 +781,7 @@ int CSWSObject::StartDialog(unsigned long oidTarget,
     }
     if (m_bDialogEnded != 0)
         g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalDialogState(0);
-    return 1;
+    return TRUE;
 }
 // PC 0x004CF8F0  Xbox 0x001C7200
 void CSWSObject::SetListenExpression(const CExoString& sPattern, int nNumber)
@@ -820,32 +820,32 @@ void CSWSObject::ClearMatchedExpressionStrings()
     m_lstMatchedStrings.SetSize(0);
 }
 // PC 0x004CFAC0  Xbox 0x001C73D0
-int CSWSObject::AddOpenDoorAction(unsigned long oidDoor, int bSuccess)
+BOOL CSWSObject::AddOpenDoorAction(unsigned long oidDoor, BOOL bSuccess)
 {
     if (m_bCommandable == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     AddAction(0x14, 0xffff, 3, &oidDoor, 1, &bSuccess, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    return 1;
+    return TRUE;
 }
 // PC 0x004CFB20  Xbox 0x001C7430
-int CSWSObject::AddCloseDoorAction(unsigned long oidDoor, int bSuccess)
+BOOL CSWSObject::AddCloseDoorAction(unsigned long oidDoor, BOOL bSuccess)
 {
     if (m_bCommandable == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     AddAction(0x15, 0xffff, 3, &oidDoor, 1, &bSuccess, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    return 1;
+    return TRUE;
 }
 // PC 0x004CFB80  Xbox 0x001C7490
-int CSWSObject::AddUnlockObjectAction(unsigned long oidObject,
-                                      unsigned long oidKey, int bInstant)
+BOOL CSWSObject::AddUnlockObjectAction(unsigned long oidObject,
+                                       unsigned long oidKey, int bInstant)
 {
     if (AsSWSCreature() != NULL)
     {
@@ -854,21 +854,21 @@ int CSWSObject::AddUnlockObjectAction(unsigned long oidObject,
         if (pStats->GetCanUseSkill(CSWRules::SKILL_SECURITY) == 0)
         {
             AsSWSCreature()->SendFeedbackMessage(CSWSCreature::FEEDBACK_CANNOT_USE_SKILL, NULL);
-            return 0;
+            return FALSE;
         }
     }
 
     if (m_bCommandable == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     AddAction(0x26, 0xffff, 3, &oidObject, 3, &oidKey, 1, &bInstant, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    return 1;
+    return TRUE;
 }
 // PC 0x004CFC20  Xbox 0x001C7530
-int CSWSObject::AddLockObjectAction(unsigned long oidObject)
+BOOL CSWSObject::AddLockObjectAction(unsigned long oidObject)
 {
     if (AsSWSCreature() != NULL)
     {
@@ -876,22 +876,22 @@ int CSWSObject::AddLockObjectAction(unsigned long oidObject)
 
         if (pStats->GetCanUseSkill(CSWRules::SKILL_SECURITY) == 0)
         {
-            return 0;
+            return FALSE;
         }
     }
 
     if (m_bCommandable == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     AddAction(0x27, 0xffff, 3, &oidObject, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    return 1;
+    return TRUE;
 }
 // PC 0x004CFCB0  Xbox 0x001C75C0
 CSWSObject::CSWSObject(unsigned char nObjectType, unsigned long oidObject,
-                       int bCharacterObject)
+                       BOOL bCharacterObject)
     : CGameObject(nObjectType, oidObject)
 {
     SetPosition(Vector(0.0f, 0.0f, 0.0f), 1, 0, 0);
@@ -918,13 +918,13 @@ CSWSObject::CSWSObject(unsigned char nObjectType, unsigned long oidObject,
     m_nReadyAnimation = ANIMATION_COMBAT_READY;
     m_nWaitFlags = 0;
     m_bCommandable = 1;
-    m_bListening = 0;
+    m_bListening = FALSE;
     m_sTag = "";
     m_nLastSpellCastMetaType = -1;
     m_nLastSpellCastMultiClass = -1;
-    m_bDestroyable = 1;
-    m_bRaiseable = 0;
-    m_bDeadSelectable = 0;
+    m_bDestroyable = TRUE;
+    m_bRaiseable = FALSE;
+    m_bDeadSelectable = FALSE;
     m_fSyncHeight = 1.0f;
     m_nAILevel = -1;
     m_oidLastSpeaker = OBJECT_INVALID;
@@ -934,14 +934,14 @@ CSWSObject::CSWSObject(unsigned char nObjectType, unsigned long oidObject,
     m_oidLastAttacker = OBJECT_INVALID;
     m_oidLastKiller = OBJECT_INVALID;
     m_oidLastDisturbed = OBJECT_INVALID;
-    m_bLastSpellCastSpontaneous = 0;
+    m_bLastSpellCastSpontaneous = FALSE;
     m_nLastSpellId = -1;
     m_nLastSpellLevel = 0;
     m_oidSpellTargetObject = OBJECT_INVALID;
     m_vSpellTargetPosition = Vector(0.0f, 0.0f, 0.0f);
-    m_bSafeProjectileBroadcast = 0;
+    m_bSafeProjectileBroadcast = FALSE;
     m_nLastSpellCastAtMeId = -1;
-    m_bLastSpellCastAtMeHarmful = 0;
+    m_bLastSpellCastAtMeHarmful = FALSE;
     m_oidLastSpellCaster = OBJECT_INVALID;
     m_oidInventoryDisturbItem = OBJECT_INVALID;
     m_nInventoryDisturbType = 0;
@@ -955,33 +955,33 @@ CSWSObject::CSWSObject(unsigned char nObjectType, unsigned long oidObject,
     m_nAttackType = 0;
     m_nAttackMode = 0;
     m_oidLastWeaponUsed = OBJECT_INVALID;
-    m_bPlotObject = 0;
+    m_bPlotObject = FALSE;
     m_nNextGroupId = 0;
     m_nLastGroupId = 0;
     m_pCurrentActionNode = NULL;
     m_nEffectIterator = 0;
-    m_bApplyingInnateEffect = 0;
-    m_bApplyingLinkedEffect = 0;
+    m_bApplyingInnateEffect = FALSE;
+    m_bApplyingLinkedEffect = FALSE;
     m_nPortraitId = 0xFFFF;
-    m_bOpenDoorStarted = 0;
+    m_bOpenDoorStarted = FALSE;
     m_nDialogReplyState = 0;
     m_nClientState = 0;
     m_aDirtyFlags[0] = 0;
-    m_bMin1HP = 0;
-    m_bDeleteNoFade = 0;
-    m_bKeepCorpse = 0;
+    m_bMin1HP = FALSE;
+    m_bDeleteNoFade = FALSE;
+    m_bKeepCorpse = FALSE;
     m_nFadeOutTime = 0;
-    m_bNewDialog = 0;
+    m_bNewDialog = FALSE;
     m_bDialogEnded = 0;
     m_nDialogStartDay = 0;
     m_nDialogStartTime = 0;
     m_nCameraAnimState = 0;
     m_nCameraAngle = 0;
     m_nCameraId = 0;
-    m_bPartyInteract = 0;
-    m_bDialogFaceSpeaker = 1;
+    m_bPartyInteract = FALSE;
+    m_bDialogFaceSpeaker = TRUE;
     m_pClientObject = NULL;
-    m_bDialogSoundStopped = 0;
+    m_bDialogSoundStopped = FALSE;
     pServerApp = g_pAppManager->m_pServerExoApp;
     pServerApp->GetWorldTimer()->GetWorldTime(&m_nAnimationStartDay, &m_nAnimationStartTime);
 }
@@ -1063,7 +1063,7 @@ void CSWSObject::LoadListenData(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList cExpressionList;
     CResStruct cExpressionStruct;
-    int bSuccess;
+    BOOL bSuccess;
     CExoString sPattern;
 
     if (pRes->GetList(&cExpressionList, pStruct, "ExpressionList") != 0)
@@ -1110,7 +1110,7 @@ void CSWSObject::RemoveEffect(CGameEffect* pEffect)
 // PC 0x004D09E0  Xbox 0x001C82F0
 int CSWSObject::DoDamageReduction(CSWSCreature* pAttacker, int nDamage,
                                  unsigned char nDamagePower,
-                                 int bSuppressFeedback, int bAttackDamage)
+                                 BOOL bSuppressFeedback, BOOL bAttackDamage)
 {
     int nReductionPower = 0;
     int nReduction = 0;
@@ -1123,7 +1123,7 @@ int CSWSObject::DoDamageReduction(CSWSCreature* pAttacker, int nDamage,
     }
     else
         nStart = 0;
-    int bFound = 0;
+    BOOL bFound = FALSE;
 
     if (m_lstEffects.num > 0)
     {
@@ -1141,7 +1141,7 @@ int CSWSObject::DoDamageReduction(CSWSCreature* pAttacker, int nDamage,
                     nEffectIndex = i;
                     nReduction = nAmount;
                     nReductionPower = nPower;
-                    bFound = 1;
+                    bFound = TRUE;
                 }
             }
         }
@@ -1175,7 +1175,7 @@ int CSWSObject::DoDamageReduction(CSWSCreature* pAttacker, int nDamage,
 
     if (FALSE)
     {
-        if (bAttackDamage == 1 && pAttacker != NULL)
+        if (bAttackDamage == TRUE && pAttacker != NULL)
         {
             CSWCCMessageData* pData = new CSWCCMessageData;
             pData->SetObjectID(0, m_nId);
@@ -1206,7 +1206,7 @@ int CSWSObject::DoDamageReduction(CSWSCreature* pAttacker, int nDamage,
     }
     if (!bSuppressFeedback && nDamagePower < nReductionPower)
     {
-        if (bAttackDamage == 1 && pAttacker != NULL)
+        if (bAttackDamage == TRUE && pAttacker != NULL)
         {
             CSWCCMessageData* pData = new CSWCCMessageData;
             pData->SetObjectID(0, m_nId);
@@ -1288,11 +1288,11 @@ int CSWSObject::DoDamageReduction(CSWSCreature* pAttacker, int nDamage,
 // PC 0x004D0E40  Xbox 0x001C8750
 int CSWSObject::DoDamageResistance(CSWSCreature* pAttacker, int nDamage,
                                   unsigned short nDamageFlags,
-                                  int bSuppressFeedback, int bAttackDamage,
-                                  int bRemainingDamage)
+                                  BOOL bSuppressFeedback, BOOL bAttackDamage,
+                                  BOOL bRemainingDamage)
 {
     int nResistance = 0;
-    int bVulnerable = 0;
+    BOOL bVulnerable = FALSE;
     int nDamageType = 0;
     int nBestEffect;
     if (m_lstEffects.num > 0)
@@ -1324,7 +1324,7 @@ int CSWSObject::DoDamageResistance(CSWSCreature* pAttacker, int nDamage,
                         }
                         int nVulnerability = pEffect->GetInteger(CSWSEffectListHandler::RESISTANCE_INTEGER_VULNERABILITY_TYPE);
                         if ((nDamageFlags & nVulnerability) != 0)
-                            bVulnerable = 1;
+                            bVulnerable = TRUE;
                     }
                 }
                 if (nTypeResistance > nResistance)
@@ -1360,7 +1360,7 @@ int CSWSObject::DoDamageResistance(CSWSCreature* pAttacker, int nDamage,
         }
         if (!bSuppressFeedback)
         {
-            if (bAttackDamage == 1 && pAttacker != NULL)
+            if (bAttackDamage == TRUE && pAttacker != NULL)
             {
                 CSWCCMessageData* pData = new CSWCCMessageData;
                 pData->SetObjectID(CSWCCMessageData::RESISTANCE_FEEDBACK_TARGET, m_nId);
@@ -1471,15 +1471,15 @@ int CSWSObject::DoSpellLevelAbsorption(CSWSObject* pCaster)  // PC 0x004D13A0  X
         CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpellId);
         if (pSpell != NULL)
         {
-            int bFromItem = pCaster->AsSWSCreature()->m_bCasterLevelOverride;
+            BOOL bFromItem = pCaster->AsSWSCreature()->m_bCasterLevelOverride;
             int nClass = CSWClass::CCLASS_INVALID;
-            if (bFromItem != 1)
+            if (bFromItem != TRUE)
             {
                 unsigned char nMultiClass = pCaster->m_nLastSpellCastMultiClass;
                 CSWSCreatureStats* pStats = pCaster->AsSWSCreature()->m_pStats;
                 nClass = pStats->GetClass(nMultiClass);
             }
-            if (bFromItem != 1 && nClass != CSWClass::CCLASS_INVALID)
+            if (bFromItem != TRUE && nClass != CSWClass::CCLASS_INVALID)
                 pSpell->GetSpellLevel(nClass);
             if (pSpell->m_nUserType != CSWSpell::USER_TYPE_FORCE_POWER)
                 return SPELL_RESISTANCE_UNRESOLVED;
@@ -1513,14 +1513,14 @@ int CSWSObject::DoSpellLevelAbsorption(CSWSObject* pCaster)  // PC 0x004D13A0  X
     return SPELL_RESISTANCE_UNRESOLVED;
 }
 #endif
-void CSWSObject::ApplyEffect(CGameEffect* pEffect, int bLoadingGame,  // PC 0x004D14F0  Xbox 0x001C8E00
-                           int bLoadingModule)
+void CSWSObject::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame,  // PC 0x004D14F0  Xbox 0x001C8E00
+                           BOOL bLoadingModule)
 {
     unsigned long nCurrentDay, nCurrentTime;
     g_pAppManager->GetServerExoApp()->GetWorldTimer()->GetWorldTime(
         &nCurrentDay, &nCurrentTime);
 
-    pEffect->m_bSkipOnLoad = m_bApplyingInnateEffect != 0 || pEffect->m_bExposed == 0;
+    pEffect->m_bSkipOnLoad = m_bApplyingInnateEffect != FALSE || pEffect->m_bExposed == FALSE;
     if (g_pAppManager->GetServerExoApp()->GetServerAIMaster()->OnEffectApplied(
             this, pEffect, bLoadingGame) != CSWSEffectListHandler::DELETE_EFFECT)
     {
@@ -1530,12 +1530,12 @@ void CSWSObject::ApplyEffect(CGameEffect* pEffect, int bLoadingGame,  // PC 0x00
              (pEffect->GetInteger(0) == VFX_ARD_LIGHT_YELLOW_10 ||
               pEffect->GetInteger(0) == VFX_ARD_LIGHT_YELLOW_20)))
         {
-            m_bApplyingLinkedEffect = 0;
+            m_bApplyingLinkedEffect = FALSE;
         }
 
         if ((pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_TEMPORARY &&
-            bLoadingGame == 0)
+            bLoadingGame == FALSE)
         {
             float fDuration = pEffect->m_fDuration;
             unsigned long nDurationDay =
@@ -1580,7 +1580,7 @@ void CSWSObject::ApplyEffect(CGameEffect* pEffect, int bLoadingGame,  // PC 0x00
         }
     }
     else if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_LINK &&
-             bLoadingModule == 1 && m_bApplyingLinkedEffect == 1)
+             bLoadingModule == TRUE && m_bApplyingLinkedEffect == TRUE)
     {
         RemoveEffectById(pEffect->m_nID);
     }
@@ -1590,7 +1590,7 @@ void CSWSObject::ApplyEffect(CGameEffect* pEffect, int bLoadingGame,  // PC 0x00
     }
 }
 // PC 0x004D06C0  Xbox 0x001C7FD0
-int CSWSObject::RemoveEffectById(unsigned __int64 nEffectId)
+BOOL CSWSObject::RemoveEffectById(unsigned __int64 nEffectId)
 {
     int bRemoved = FALSE;
     CServerAIMaster* pAIMaster =
@@ -1689,7 +1689,7 @@ void CSWSObject::RemoveEffectByType(unsigned long nSpellId, int nType,
     }
 }
 // PC 0x004D0940  Xbox 0x001C8250
-void CSWSObject::ClearAllEffects(int bKeepOwnEffects)
+void CSWSObject::ClearAllEffects(BOOL bKeepOwnEffects)
 {
     if (m_lstEffects.num != 0)
     {
@@ -1704,7 +1704,7 @@ void CSWSObject::ClearAllEffects(int bKeepOwnEffects)
                     CGameEffect::DURATION_TYPE_EQUIPPED &&
                 pEffect->m_nType !=
                     CSWSEffectListHandler::EFFECT_SETSTATE_INTERNAL &&
-                (bKeepOwnEffects == 0 || pEffect->m_oidCreator != m_nId))
+                (bKeepOwnEffects == FALSE || pEffect->m_oidCreator != m_nId))
             {
                 RemoveEffect(pEffect);
                 i = m_lstEffects.num;
@@ -1725,7 +1725,7 @@ void CSWSObject::UpdateEffectList(unsigned long nDay, unsigned long nTime)
         unsigned long nEffect = 0;
         while (nEffect < m_lstEffects.num)
         {
-            int bRestart = 0;
+            BOOL bRestart = FALSE;
             CGameEffect* pEffect = m_lstEffects[nEffect];
             if (pEffect->GetEffectType() == CSWSEffectListHandler::EFFECT_REGENERATE)
             {
@@ -1733,7 +1733,7 @@ void CSWSObject::UpdateEffectList(unsigned long nDay, unsigned long nTime)
                 unsigned long nLastTime = pEffect->GetInteger(3);
                 pTimer->SubtractWorldTimes(nDay, nTime, nLastDay, nLastTime,
                                            &nElapsedDay, &nElapsedTime);
-                int bRegenerate = 0;
+                BOOL bRegenerate = FALSE;
                 if (AsSWSCreature() != NULL)
                 {
                     if (!AsSWSCreature()->GetDead() && !AsSWSCreature()->GetDeadTemp())
@@ -1742,19 +1742,19 @@ void CSWSObject::UpdateEffectList(unsigned long nDay, unsigned long nTime)
                         {
                             if (AsSWSCreature()->GetStats()->m_nCurrentForcePoints <
                                 AsSWSCreature()->GetMaxForcePoints())
-                                bRegenerate = 1;
+                                bRegenerate = TRUE;
                         }
                         else
                         {
                             CSWSCreature* pCreature = AsSWSCreature();
                             if (pCreature->GetCurrentHitPoints(1) <
                                 AsSWSCreature()->GetMaxHitPoints(1))
-                                bRegenerate = 1;
+                                bRegenerate = TRUE;
                         }
                     }
                 }
                 else if (GetCurrentHitPoints(1) < GetMaxHitPoints(1) && !GetDead())
-                    bRegenerate = 1;
+                    bRegenerate = TRUE;
 
                 if (bRegenerate && nElapsedTime > (unsigned long)pEffect->GetInteger(1))
                 {
@@ -1768,7 +1768,7 @@ void CSWSObject::UpdateEffectList(unsigned long nDay, unsigned long nTime)
                     ApplyEffect(pHeal, 0, 0);
                     pEffect->SetInteger(2, nDay);
                     pEffect->SetInteger(3, nTime);
-                    bRestart = 1;
+                    bRestart = TRUE;
                 }
             }
             else if (pEffect->GetEffectType() == CSWSEffectListHandler::EFFECT_POISON)
@@ -1815,7 +1815,7 @@ void CSWSObject::UpdateEffectList(unsigned long nDay, unsigned long nTime)
                     AsSWSCreature() != NULL)
                 {
                     AsSWSCreature()->ApplyDiseasePayload(pEffect, nDay, nTime);
-                    bRestart = 1;
+                    bRestart = TRUE;
                 }
             }
             if ((pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
@@ -1825,7 +1825,7 @@ void CSWSObject::UpdateEffectList(unsigned long nDay, unsigned long nTime)
                 if (pTimer->CompareWorldTimes(nDay, nTime, nElapsedDay, nElapsedTime) == 1)
                 {
                     RemoveEffectById(pEffect->m_nID);
-                    bRestart = 1;
+                    bRestart = TRUE;
                 }
                 else
                     ++nEffect;
@@ -1886,7 +1886,7 @@ void CSWSObject::LoadEffectList(CResGFF* pRes, CResStruct* pStruct)
             CGameEffect* pEffect = new CGameEffect(0);
 
             pEffect->LoadGameEffect(pRes, &cEffectStruct);
-            if (pEffect->m_bSkipOnLoad == 1 ||
+            if (pEffect->m_bSkipOnLoad == TRUE ||
                 (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                     CGameEffect::DURATION_TYPE_EQUIPPED)
             {
@@ -1933,20 +1933,20 @@ unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,  // PC 0x
 
     CExoLinkedListNode* pPos = pNode;
     CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pNode);
-    int bFound = 0;
+    BOOL bFound = FALSE;
 
     while (pAction != NULL)
     {
         if (pAction->m_nGroupId == nGroupId)
         {
-            bFound = 1;
+            bFound = TRUE;
             if (GetAcceptableAction(pAction->m_nActionType) == 1)
             {
                 nActionType = pAction->m_nActionType;
                 *ppNode = pAction;
             }
         }
-        else if (bFound == 1)
+        else if (bFound == TRUE)
         {
             break;
         }
@@ -2086,7 +2086,7 @@ unsigned short CSWSObject::GetNewGroupID()
 }
 #endif
 void CSWSObject::SetGroupInterruptable(unsigned short nGroupId,  // PC 0x004CC790  Xbox 0x001C4040
-                                       int bInterruptable)
+                                       BOOL bInterruptable)
 {
     CExoLinkedListNode* pPos = m_lstActions.GetHeadPos();
     CSWSObjectActionNode* pAction = m_lstActions.GetHead();
@@ -2204,7 +2204,7 @@ void CSWSObject::AddActionToFront(
 
     pNode->m_nActionType = nActionType;
     nNewGroupId = nGroupId;
-    pNode->m_bInterruptable = 1;
+    pNode->m_bInterruptable = TRUE;
     if (nGroupId == ACTION_GROUP_NEW)
     {
         nNewGroupId = m_nNextGroupId;
@@ -2310,7 +2310,7 @@ void CSWSObject::DeleteCurrentAIAction()
     }
 }
 // PC 0x004CCD80  Xbox 0x001C4630
-void CSWSObject::ClearAllActions(int bClearAll)
+void CSWSObject::ClearAllActions(BOOL bClearAll)
 {
     if (RenderPartyFollow && AsSWSCreature() && AsSWSCreature()->m_bInParty)
         m_sTag.CStr();
@@ -2424,18 +2424,18 @@ void CSWSObject::SetOrientation(const Vector& vOrientation)
     SetDirtyFlag(DIRTY_ORIENTATION_INDEX);
 }
 // PC 0x004CD1A0  Xbox 0x001C4A50
-void CSWSObject::SetPosition(const Vector& vPosition, int bUpdateArea,
-                             int bUnused, int bNoDirty)
+void CSWSObject::SetPosition(const Vector& vPosition, BOOL bUpdateArea,
+                             BOOL bUnused, BOOL bNoDirty)
 {
     if (equal(m_vPosition, vPosition) == 0)
     {
-        if (bNoDirty == 0)
+        if (bNoDirty == FALSE)
         {
             m_aDirtyFlags[0] |= DIRTY_POSITION_MASK;
         }
         CSWSArea* pArea = GetArea();
         m_vPosition = vPosition;
-        if (bUpdateArea != 0)
+        if (bUpdateArea != FALSE)
         {
             if (AsSWSCreature() != NULL)
             {
@@ -2479,7 +2479,7 @@ int CSWSObject::IsFadingInDialog()
     return g_pAppManager->m_pClientExoApp->GetInGameGui()->IsFadingInDialog();
 }
 // PC 0x004CD2D0  Xbox 0x001C4B60
-int CSWSObject::IsDialogDelay()
+BOOL CSWSObject::IsDialogDelay()
 {
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
@@ -2487,11 +2487,11 @@ int CSWSObject::IsDialogDelay()
     if (g_pAppManager->GetClientExoApp()->GetCanSendDialog(
             GetId(), m_pDialog->GetCurrentPlayerId(), m_pDialog) == 0)
     {
-        return 1;
+        return TRUE;
     }
 
     unsigned long nWaitFlags = m_nWaitFlags;
-    int bDelay = 0;
+    BOOL bDelay = FALSE;
     g_pAppManager->GetServerExoApp()->GetWorldTimer()->GetWorldTime(
         &nCalendarDay, &nTimeOfDay);
 
@@ -2516,18 +2516,18 @@ int CSWSObject::IsDialogDelay()
         bDelay |= IsFadingInDialog();
     }
 
-    if (m_nDialogReplyState != 0 && m_pDialog->m_bSkippable != 0)
+    if (m_nDialogReplyState != 0 && m_pDialog->m_bSkippable != FALSE)
     {
         StopSoundPlayingInDialog();
         g_pAppManager->GetServerExoApp()->GetWorldTimer()->AddWorldTimes(
             nCalendarDay, nTimeOfDay, 0, 1, &m_nDialogDelayDay,
             &m_nDialogDelayTime);
-        return 0;
+        return FALSE;
     }
 
-    if (bDelay != 0)
+    if (bDelay != FALSE)
     {
-        return 1;
+        return TRUE;
     }
 
     return g_pAppManager->GetServerExoApp()->GetWorldTimer()->CompareWorldTimes(
@@ -2535,31 +2535,31 @@ int CSWSObject::IsDialogDelay()
                m_nDialogDelayTime) == -1;
 }
 // PC 0x004CD460  Xbox 0x001C4CF0
-int CSWSObject::SendDialogEntry(unsigned long nEntry)
+BOOL CSWSObject::SendDialogEntry(unsigned long nEntry)
 {
     if (m_pDialog == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (nEntry != 0xffffffff && (m_nDialogPending != 0 || IsDialogDelay() != 0))
     {
         m_nDialogReplyEntry = nEntry;
         m_nDialogState = 1;
-        return 1;
+        return TRUE;
     }
 
     m_nDialogReplyState = 0;
     unsigned long nResult = 0;
-    int bSent = m_pDialog->SendDialogEntry(this, 0xffffffff, nEntry, nResult);
+    BOOL bSent = m_pDialog->SendDialogEntry(this, 0xffffffff, nEntry, nResult);
 
     if (nResult == 10)
     {
         m_nDialogReplyEntry = nEntry;
         m_nDialogState = 1;
-        return 1;
+        return TRUE;
     }
-    if (bSent == 0)
+    if (bSent == FALSE)
     {
         if (m_pDialog != NULL)
         {
@@ -2569,16 +2569,16 @@ int CSWSObject::SendDialogEntry(unsigned long nEntry)
             m_nDialogState = 0;
             m_bDialogEnded = 1;
         }
-        return 0;
+        return FALSE;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004CD500  Xbox 0x001C4D90
-int CSWSObject::SendDialogReplies()
+BOOL CSWSObject::SendDialogReplies()
 {
     if (m_pDialog == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_nDialogPending != 0 || IsDialogDelay() != 0)
@@ -2598,19 +2598,19 @@ int CSWSObject::SendDialogReplies()
             m_bDialogEnded = 1;
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004CD580  Xbox 0x001C4E10
-int CSWSObject::UpdateDialog()
+BOOL CSWSObject::UpdateDialog()
 {
     if (m_oidDialogOwner == OBJECT_INVALID)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_oidDialogOwner != m_nId)
     {
-        return 0;
+        return FALSE;
     }
 
     g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateDialogLipSync();
@@ -2618,29 +2618,29 @@ int CSWSObject::UpdateDialog()
 
     if (m_nDialogPending != 0)
     {
-        return 1;
+        return TRUE;
     }
 
     if (IsDialogDelay() != 0 || m_nDialogState == 0)
     {
-        if (m_pDialog->m_bEndPending != 0 &&
+        if (m_pDialog->m_bEndPending != FALSE &&
             IsSoundPlayingInDialog() == 0)
         {
             StopDialog();
         }
-        return 1;
+        return TRUE;
     }
 
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bAnimatedCut == 0 &&
-        m_bDialogSoundStopped != 0 &&
+    if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bAnimatedCut == FALSE &&
+        m_bDialogSoundStopped != FALSE &&
         IsSoundPlayingInDialog() != 0)
     {
-        return 1;
+        return TRUE;
     }
 
     unsigned long nReplyEntry = m_nDialogReplyEntry;
     m_nDialogState = 0;
-    m_bDialogSoundStopped = 0;
+    m_bDialogSoundStopped = FALSE;
     if (nReplyEntry != 0xffffffff)
     {
         return SendDialogEntry(nReplyEntry);
@@ -2648,7 +2648,7 @@ int CSWSObject::UpdateDialog()
     return SendDialogReplies();
 }
 // PC 0x004CD660  Xbox 0x001C4EF0
-int CSWSObject::RemoveObjectFromDialog(unsigned long oidObject)
+BOOL CSWSObject::RemoveObjectFromDialog(unsigned long oidObject)
 {
     if (m_pDialog != NULL && m_nId != oidObject)
     {
@@ -2659,9 +2659,9 @@ int CSWSObject::RemoveObjectFromDialog(unsigned long oidObject)
         {
             return StopDialog();
         }
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004CD6C0  Xbox 0x001C4F50
 CSWSExpression* CSWSObject::GetListenExpressionObj(int nId)
@@ -2693,7 +2693,7 @@ int CSWSObject::TestListenExpression(const CExoString& sString)
 }
 // PC 0x004CD760  Xbox 0x001C5000
 void CSWSObject::BroadcastDialog(const CExoString& sString, float fRange,
-                                int bCheckVisibility)
+                                BOOL bCheckVisibility)
 {
     int nObjectIndex = -1;
     CSWSObject* pObject = NULL;
@@ -2720,9 +2720,9 @@ void CSWSObject::BroadcastDialog(const CExoString& sString, float fRange,
                 break;
             Vector vDelta = m_vPosition - vPosition;
             float fDistanceSquared = vDelta * vDelta;
-            if (fDistanceSquared <= fRange * fRange && pObject->m_bListening != 0)
+            if (fDistanceSquared <= fRange * fRange && pObject->m_bListening != FALSE)
             {
-                int bHeard = TRUE;
+                BOOL bHeard = TRUE;
                 if (pObject->AsSWSCreature() != NULL &&
                     AsSWSCreature() != NULL)
                 {
@@ -2731,7 +2731,7 @@ void CSWSObject::BroadcastDialog(const CExoString& sString, float fRange,
                     if (pVisible == NULL ||
                         pVisible->m_bHeard == 0)
                         continue;
-                    if (bCheckVisibility != 0 &&
+                    if (bCheckVisibility != FALSE &&
                         pVisible->m_bSeen == 0 &&
                         fDistanceSquared >= OBJECT_DIALOG_UNSEEN_HEARING_DISTANCE_SQUARED)
                         bHeard = FALSE;
@@ -2773,7 +2773,7 @@ void CSWSObject::BroadcastDialog(const CExoString& sString, float fRange,
     }
 }
 // PC 0x004CDAC0  Xbox 0x001C53A0
-int CSWSObject::HasSpellEffectApplied(unsigned long nSpellId)
+BOOL CSWSObject::HasSpellEffectApplied(unsigned long nSpellId)
 {
     if (nSpellId != -1)
     {
@@ -2783,11 +2783,11 @@ int CSWSObject::HasSpellEffectApplied(unsigned long nSpellId)
         {
             if (m_lstEffects[i]->m_nSpellId == nSpellId)
             {
-                return 1;
+                return TRUE;
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // Dead code: not in the PC executable
 void CSWSObject::RemoveEffectBySpellId(unsigned long nSpellId)
@@ -2952,8 +2952,8 @@ void CSWSObject::BroadcastSafeProjectile(
 void CSWSObject::SpellCastAndImpact(
     unsigned long nSpellId, const Vector& vTargetPosition,
     unsigned long oidTarget, unsigned char nMultiClass,
-    unsigned long oidItem, int bSpellCountered, int bCounteringSpell,
-    unsigned char nProjectilePathType, int bInstantSpell)
+    unsigned long oidItem, BOOL bSpellCountered, BOOL bCounteringSpell,
+    unsigned char nProjectilePathType, BOOL bInstantSpell)
 {
     CExoString sScript;
     CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpellId);
@@ -3006,7 +3006,7 @@ void CSWSObject::SpellCastAndImpact(
                 ->AddEventDeltaTime(0, m_nLastSpellProjectileTime, GetId(),
                     GetId(), CServerAIMaster::EVENT_SPELL_IMPACT, pScriptData);
         }
-        m_bSafeProjectileBroadcast = 1;
+        m_bSafeProjectileBroadcast = TRUE;
     }
 }
 // PC 0x004CE220  Xbox 0x001C5A90
@@ -3028,7 +3028,7 @@ unsigned long CSWSObject::SpawnBodyBag()
     if (GetArea() == NULL)
         return OBJECT_INVALID;
 
-    int bCorpse = 0;
+    BOOL bCorpse = FALSE;
     unsigned char nAppearance;
     if (pCreature != NULL)
     {
@@ -3048,7 +3048,7 @@ unsigned long CSWSObject::SpawnBodyBag()
                 nBodyBag = 0;
         }
         int nCorpse;
-        int bFoundCorpse;
+        BOOL bFoundCorpse;
         {
             CExoString sColumn("Corpse");
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -3079,11 +3079,11 @@ unsigned long CSWSObject::SpawnBodyBag()
         return OBJECT_INVALID;
     }
     pBodyBag->AcquireItemsFromObject(GetId(), 1);
-    pBodyBag->m_bIsBodyBag = 1;
+    pBodyBag->m_bIsBodyBag = TRUE;
     if (pCreature != NULL)
     {
         pBodyBag->m_oidBodyBagCreature = GetId();
-        pBodyBag->m_bIsBodyBagVisible = 0;
+        pBodyBag->m_bIsBodyBagVisible = FALSE;
     }
 
     CServerAIBodyBagInfo* pInfo = new CServerAIBodyBagInfo;
@@ -3100,7 +3100,7 @@ unsigned long CSWSObject::SpawnBodyBag()
     int nName;
     if (pCreature != NULL)
     {
-        int bFoundName;
+        BOOL bFoundName;
         {
             CExoString sColumn("Name");
             unsigned char nBodyBag = pCreature->m_nBodyBag;
@@ -3117,7 +3117,7 @@ unsigned long CSWSObject::SpawnBodyBag()
     }
     else if (pPlaceable != NULL)
     {
-        int bFoundName;
+        BOOL bFoundName;
         {
             CExoString sColumn("Name");
             unsigned char nBodyBag = pPlaceable->m_nBodyBag;
@@ -3138,13 +3138,13 @@ unsigned long CSWSObject::SpawnBodyBag()
     {
         CItemRepository* pRepository = pBodyBag->m_pcItemRepository;
         if (pRepository->m_lstItems.num <= 0u)
-            pBodyBag->m_bHasInventory = 0;
+            pBodyBag->m_bHasInventory = FALSE;
     }
     pBodyBag->m_bPlotObject = !bCorpse;
     pBodyBag->SetOrientation(YawPitchRoll(Yaw(m_vOrientation), Pitch(m_vOrientation), 0.0f));
     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
         0, BODY_BAG_SPAWN_DELAY, GetId(), GetArea()->GetId(), CServerAIMaster::EVENT_SPAWN_BODY_BAG, pInfo);
-    pBodyBag->m_bPartyInteract = 1;
+    pBodyBag->m_bPartyInteract = TRUE;
     return pBodyBag->GetId();
 }
 // PC 0x004CB120  Xbox 0x001C2860
@@ -3192,8 +3192,8 @@ void CSWSObject::SetDialogDelay(float fDelay)
         &m_nDialogDelayDay, &m_nDialogDelayTime);
 }
 // PC 0x004CB220  Xbox 0x001C2970
-int CSWSObject::RunDialogOneLiner(const CExoString& sDialogResRef,
-                                  unsigned long oidTokenTarget)
+BOOL CSWSObject::RunDialogOneLiner(const CExoString& sDialogResRef,
+                                   unsigned long oidTokenTarget)
 {
     CResRef cDialogResRef;
     CSWSDialog cDialog;
@@ -3217,22 +3217,22 @@ int CSWSObject::RunDialogOneLiner(const CExoString& sDialogResRef,
     if (!(cDialogResRef == ""))
     {
         CResGFF* pGFF = new CResGFF(RESTYPE_DLG, "DLG ", cDialogResRef);
-        if (pGFF->m_bLoaded == 0)
+        if (pGFF->m_bLoaded == FALSE)
         {
             delete pGFF;
-            return 0;
+            return FALSE;
         }
 
         if (cDialog.LoadDialog(pGFF, 0) == 0)
         {
             delete pGFF;
-            return 0;
+            return FALSE;
         }
         delete pGFF;
 
         if (cDialog.GetStartEntryOneLiner(this, lsText, cSound, cScript) == 0)
         {
-            return 0;
+            return FALSE;
         }
 
         CGameObject* pTarget;
@@ -3247,17 +3247,17 @@ int CSWSObject::RunDialogOneLiner(const CExoString& sDialogResRef,
             CSWSMessage::CHAT_TYPE_MULTILANG, GetId(), lsText, oidTokenTarget,
             nGender, NULL, 0, 0, cSound, OBJECT_INVALID, 0);
         cDialog.RunScript(this, cScript);
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004CB480  Xbox 0x001C2BD0
-int CSWSObject::ReplyDialog(unsigned long nEntry, unsigned long nReply,
-                            int bEscape, unsigned long oidSpeaker, int bSkip)
+BOOL CSWSObject::ReplyDialog(unsigned long nEntry, unsigned long nReply,
+                             BOOL bEscape, unsigned long oidSpeaker, BOOL bSkip)
 {
     if (m_pDialog == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_pDialog->HandleReply(nEntry, this, nReply, bEscape, oidSpeaker,
@@ -3272,10 +3272,10 @@ int CSWSObject::ReplyDialog(unsigned long nEntry, unsigned long nReply,
             m_bDialogEnded = 1;
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004CB4F0  Xbox 0x001C2C40
-int CSWSObject::StopDialog()
+BOOL CSWSObject::StopDialog()
 {
     CSWSObject* pOwner;
 
@@ -3287,7 +3287,7 @@ int CSWSObject::StopDialog()
 
     if (m_oidDialogOwner == OBJECT_INVALID)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_oidDialogOwner != m_nId)
@@ -3301,12 +3301,12 @@ int CSWSObject::StopDialog()
             pOwner->RemoveObjectFromDialog(m_nId);
             m_oidDialogOwner = OBJECT_INVALID;
         }
-        return 1;
+        return TRUE;
     }
 
     if (m_pDialog == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     m_pDialog->RunEndConversationScript(this, 0);
@@ -3316,12 +3316,12 @@ int CSWSObject::StopDialog()
     m_nDialogPending = 0;
     delete m_pDialog;
     m_pDialog = NULL;
-    return 1;
+    return TRUE;
 }
 // PC 0x004CB5A0  Xbox 0x001C2CF0
 void CSWSObject::StopSoundPlayingInDialog()
 {
-    m_bDialogSoundStopped = 1;
+    m_bDialogSoundStopped = TRUE;
     g_pAppManager->m_pClientExoApp->StopSoundPlayingInDialog();
 }
 // PC 0x004CB5C0  Xbox 0x001C2D10
@@ -3329,7 +3329,7 @@ unsigned long CSWSObject::GetNearestObjectByName(const CExoString& sName,
                                                float fDistance)
 {
     unsigned long oidNearest = OBJECT_INVALID;
-    int bDistanceLimit = fDistance != 0.0f;
+    BOOL bDistanceLimit = fDistance != 0.0f;
     float fNearestDistance = fDistance * fDistance;
     CSWSArea* pArea = GetArea();
     if (pArea == NULL || sName == "")
@@ -3339,8 +3339,8 @@ unsigned long CSWSObject::GetNearestObjectByName(const CExoString& sName,
 
     Vector vPosition = m_vPosition;
     unsigned long oidObject;
-    int bMore = pArea->GetFirstObjectInArea(oidObject);
-    while (bMore == 1)
+    BOOL bMore = pArea->GetFirstObjectInArea(oidObject);
+    while (bMore == TRUE)
     {
         CGameObject* pGameObject;
         if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(
@@ -3359,7 +3359,7 @@ unsigned long CSWSObject::GetNearestObjectByName(const CExoString& sName,
             if (!bDistanceLimit || fDistanceSquared <= fNearestDistance)
             {
                 oidNearest = pObject->GetId();
-                bDistanceLimit = 1;
+                bDistanceLimit = TRUE;
                 fNearestDistance = (float)sqrt(fDistanceSquared);
             }
         }
@@ -3412,7 +3412,7 @@ CScriptLocation CSWSObject::GetScriptLocation()
     return cLocation;
 }
 // PC 0x004CB810  Xbox 0x001C2F40
-int CSWSObject::GetDead()
+BOOL CSWSObject::GetDead()
 {
     if (AsSWSCreature() != NULL &&
         AsSWSCreature()->m_nAreaWaitState != 0)
@@ -3431,9 +3431,9 @@ int CSWSObject::GetDead()
     }
 }
 // PC 0x0063E7F0
-int CSWSObject::GetIsPCDying()
+BOOL CSWSObject::GetIsPCDying()
 {
-    return 0;
+    return FALSE;
 }
 // PC 0x004CB890  Xbox 0x001C2FC0
 void CSWSObject::BroadcastSpellData(CSWSpell* pSpell, CSWCCMessageData* pData)
@@ -3600,14 +3600,14 @@ Vector CSWSObject::CalculateSpellRangedMissTarget(unsigned long oidSource,
     return vResult;
 }
 // PC 0x004CC0C0  Xbox 0x001C3960
-void CSWSObject::SetLastHostileActor(unsigned long oidActor, int bForce)
+void CSWSObject::SetLastHostileActor(unsigned long oidActor, BOOL bForce)
 {
-    if (bForce == 1)
+    if (bForce == TRUE)
     {
         m_oidLastHostileActor = oidActor;
         return;
     }
-    if (m_bPlotObject == 1)
+    if (m_bPlotObject == TRUE)
     {
         m_oidLastHostileActor = OBJECT_INVALID;
         return;
@@ -3669,7 +3669,7 @@ void CSWSObject::SetDirtyFlag(unsigned long nFlag)
 #endif
 }
 // PC 0x004CC220  Xbox 0x001C3AE0
-int CSWSObject::IsDirtyFlagSet(unsigned long nFlag)
+BOOL CSWSObject::IsDirtyFlagSet(unsigned long nFlag)
 {
 #ifdef _XBOX
     unsigned long nWord = nFlag >> 5;
@@ -3699,7 +3699,7 @@ void CSWSObject::ClearDirtyFlag(unsigned long nFlag)
 void CSWSObject::SetCurrentHitPoints(int nHitPoints)
 {
     m_nCurrentHitPoints = nHitPoints;
-    if (m_bMin1HP != 0 && nHitPoints < 1)
+    if (m_bMin1HP != FALSE && nHitPoints < 1)
     {
         m_nCurrentHitPoints = 1;
     }
@@ -3752,27 +3752,27 @@ void CSWSObject::TimeStampCameraAnimation()
         g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
 }
 // PC 0x004CC390  Xbox 0x001C3C90
-int CSWSObject::ClearAction(CSWSObjectActionNode* pNode, int bRemove)
+BOOL CSWSObject::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
 {
     if (pNode->m_nActionType == 24)
     {
         g_pAppManager->m_pClientExoApp->GetInGameGui()->SetGlobalDialogState(0);
-        return 1;
+        return TRUE;
     }
     if (pNode->m_nActionType == 32)
     {
         m_nDialogPending = 0;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004CE680  Xbox 0x001C5ED0
-int CSWSObject::GetHasFeatEffectApplied(unsigned short nFeat)
+BOOL CSWSObject::GetHasFeatEffectApplied(unsigned short nFeat)
 {
     CSWFeat* pFeat = g_pRules->GetFeat(nFeat);
 
     if (pFeat == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned short nSpellId = pFeat->m_nSpellId;
@@ -3785,14 +3785,14 @@ int CSWSObject::GetHasFeatEffectApplied(unsigned short nFeat)
         {
             if (m_lstEffects[i]->m_nSpellId == nSpellId)
             {
-                return 1;
+                return TRUE;
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004CE6E0  Xbox 0x001C5F30
-void CSWSObject::ReportOverflow(int nType, int nTotal, int nLimit, int bCritical)
+void CSWSObject::ReportOverflow(int nType, int nTotal, int nLimit, BOOL bCritical)
 {
     if (g_pAppManager->m_pServerExoApp->GetDebugMode() == 1)
     {
@@ -3868,7 +3868,7 @@ void CSWSObject::SetFadeOutTime(unsigned long nFadeOutTime)
     m_nFadeOutTime = nFadeOutTime;
 }
 // PC 0x004CE920  Xbox 0x001C6170
-void CSWSObject::SetDeleteNoFade(int bDeleteNoFade)
+void CSWSObject::SetDeleteNoFade(BOOL bDeleteNoFade)
 {
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     CSWSPlayer* pPlayer = pServerExoApp->GetClientObjectByObjectId(
@@ -3895,7 +3895,7 @@ void CSWSObject::SetDeleteNoFade(int bDeleteNoFade)
     m_bDeleteNoFade = bDeleteNoFade;
 }
 // PC 0x004CE9A0  Xbox 0x001C61F0
-void CSWSObject::SetKeepCorpse(int bKeepCorpse)
+void CSWSObject::SetKeepCorpse(BOOL bKeepCorpse)
 {
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     CSWSPlayer* pPlayer = pServerExoApp->GetClientObjectByObjectId(
@@ -3940,7 +3940,7 @@ void CSWSObject::AddAction(
 
     pNode->m_nActionType = nActionType;
     nNewGroupId = nGroupId;
-    pNode->m_bInterruptable = 1;
+    pNode->m_bInterruptable = TRUE;
     if (nGroupId == ACTION_GROUP_NEW)
     {
         nNewGroupId = m_nNextGroupId;
@@ -4051,20 +4051,20 @@ unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,
 
     CExoLinkedListNode* pPos = m_lstActions.GetHeadPos();
     CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPos);
-    int bFound = 0;
+    BOOL bFound = FALSE;
 
     while (pAction != NULL)
     {
         if (pAction->m_nGroupId == nGroupId)
         {
-            bFound = 1;
+            bFound = TRUE;
             if (GetAcceptableAction(pAction->m_nActionType) == 1)
             {
                 nActionType = pAction->m_nActionType;
                 *ppNode = pAction;
             }
         }
-        else if (bFound == 1)
+        else if (bFound == TRUE)
         {
             break;
         }
@@ -4153,15 +4153,15 @@ int CSWSObject::DoSpellLevelAbsorption(CSWSObject* pCaster)
         CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpellId);
         if (pSpell != NULL)
         {
-            int bFromItem = pCaster->AsSWSCreature()->m_bCasterLevelOverride;
+            BOOL bFromItem = pCaster->AsSWSCreature()->m_bCasterLevelOverride;
             int nClass = CSWClass::CCLASS_INVALID;
-            if (bFromItem != 1)
+            if (bFromItem != TRUE)
             {
                 unsigned char nMultiClass = pCaster->m_nLastSpellCastMultiClass;
                 CSWSCreatureStats* pStats = pCaster->AsSWSCreature()->m_pStats;
                 nClass = pStats->GetClass(nMultiClass);
             }
-            if (bFromItem != 1 && nClass != CSWClass::CCLASS_INVALID)
+            if (bFromItem != TRUE && nClass != CSWClass::CCLASS_INVALID)
                 pSpell->GetSpellLevel(nClass);
             if (pSpell->m_nUserType != CSWSpell::USER_TYPE_FORCE_POWER)
                 return SPELL_RESISTANCE_UNRESOLVED;

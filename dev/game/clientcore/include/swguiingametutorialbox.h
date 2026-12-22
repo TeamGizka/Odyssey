@@ -13,7 +13,7 @@ public:
     unsigned long m_oidInstigator;
     unsigned long m_oidTarget;
     unsigned long m_nActionParam;
-    int m_bWasPausedByCombat;
+    BOOL m_bWasPausedByCombat;
     unsigned char m_nTutorialReason;
     unsigned char m_nMessageIndex;
     char gap_996[2];
@@ -40,7 +40,7 @@ public:
     int SetNextMessage();
     virtual void OnPanelAdded();
     virtual void HandleInputEvent(int nEvent, int nState);
-    int SetTutorialReason(unsigned char nReason);
+    BOOL SetTutorialReason(unsigned char nReason);
 };
 
 #endif

@@ -37,16 +37,16 @@ public:
 class CResBWM : public CRes
 {
 public:
-    int m_bServiced;
+    BOOL m_bServiced;
     unsigned long m_nBWMSize;
     unsigned char* m_pBWMData;
     _CSWWalkMeshHeader* m_pBWMHeader;
     unsigned char* GetBWMDataPtr();
     CResBWM();
     ~CResBWM();
-    virtual int OnResourceFreed();
+    virtual BOOL OnResourceFreed();
     virtual int OnResourceServiced();
-    int IsBinary();
+    BOOL IsBinary();
     unsigned long GetBWMSize();
     // PC 0x005CE010
     Vector GetAbsoluteUsePoint(int nIndex)

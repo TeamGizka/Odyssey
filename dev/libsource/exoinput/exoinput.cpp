@@ -343,7 +343,7 @@ void CExoInput::Configure()
     m_pExoInputInternal->Configure();
 }
 // PC 0x005DF510  Xbox 0x00139F70
-int CExoInput::GetActive()
+BOOL CExoInput::GetActive()
 {
     return m_pExoInputInternal->GetActive();
 }
@@ -358,7 +358,7 @@ void CExoInput::KeyboardModeOff()
     m_pExoInputInternal->KeyboardModeOff();
 }
 // PC 0x005ED700
-int CExoInput::GetKeyboardMode()
+BOOL CExoInput::GetKeyboardMode()
 {
     return m_pExoInputInternal->m_bKeyboardMode;
 }
@@ -379,7 +379,7 @@ CExoInput::~CExoInput()
     }
 }
 // PC 0x005DF540  Xbox 0x00139FA0
-void CExoInput::SetActive(int bActive)
+void CExoInput::SetActive(BOOL bActive)
 {
     m_pExoInputInternal->SetActive(bActive);
 }
@@ -457,17 +457,17 @@ void CExoInput::BufferEvent(void* pEvent)  // PC 0x005DF590
     m_pExoInputInternal->BufferEvent(pEvent);
 }
 // PC 0x005DF5A0
-int CExoInput::SetMouseMode(unsigned char nMode)
+BOOL CExoInput::SetMouseMode(unsigned char nMode)
 {
     return m_pExoInputInternal->SetMouseMode(nMode);
 }
 // PC 0x005DF5B0
-void CExoInput::RefreshMouseCursor(int bMouseDown)
+void CExoInput::RefreshMouseCursor(BOOL bMouseDown)
 {
     m_pExoInputInternal->RefreshMouseCursor(bMouseDown);
 }
 // PC 0x005DF5C0
-int CExoInput::SetMouseCursor(int nCursor, int bCentered, int bMouseDown)
+int CExoInput::SetMouseCursor(int nCursor, BOOL bCentered, BOOL bMouseDown)
 {
     return m_pExoInputInternal->SetMouseCursor(nCursor, bCentered, bMouseDown);
 }
@@ -547,7 +547,7 @@ unsigned char CExoInput::GetMouseMode()  // PC 0x005DF6E0
 }
 #endif
 // PC 0x005DF6F0
-int CExoInput::EventExists(unsigned long nEvent)
+BOOL CExoInput::EventExists(unsigned long nEvent)
 {
     if (EXOINPUT_DEBUG)
     {
@@ -563,7 +563,7 @@ int CExoInput::EventExists(unsigned long nEvent)
 }
 
 #ifndef _XBOX
-void CExoInput::SetCaptureKeyboardKeys(int bCapture)  // PC 0x005DF720
+void CExoInput::SetCaptureKeyboardKeys(BOOL bCapture)  // PC 0x005DF720
 {
     if (EXOINPUT_DEBUG)
     {

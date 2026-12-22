@@ -25,21 +25,21 @@
 #include "nwsarea.h"
 #include <float.h>
 // PC 0x006910D0  Xbox 0x000B92C0
-int CSWCTrigger::LoadModel(const CResRef& cModel, unsigned char nModel,
-                           unsigned char nFlags)
+BOOL CSWCTrigger::LoadModel(const CResRef& cModel, unsigned char nModel,
+                            unsigned char nFlags)
 {
     if (m_pAnimBase == NULL)
     {
         m_pAnimBase = new CSWCAnimBaseTrigger;
         if (m_pAnimBase == NULL)
         {
-            return 0;
+            return FALSE;
         }
     }
 
     if (m_pAnimBase->LoadModel(cModel, nModel) == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     Gob* pModel = static_cast<Gob*>(m_pAnimBase->GetModel(nModel));
@@ -49,7 +49,7 @@ int CSWCTrigger::LoadModel(const CResRef& cModel, unsigned char nModel,
         pModel->SetExternalDataType(CGameObject::OBJECT_TYPE_TRIGGER);
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x006825F0
 void CSWCTrigger::UnloadModel()
@@ -88,8 +88,8 @@ CSWCTrigger::CSWCTrigger()
     m_nLastUpdateTime = nTime;
     m_nNumVertices = 0;
     m_pvVertices = NULL;
-    m_bTrap = 0;
-    m_bAreaTransition = 0;
+    m_bTrap = FALSE;
+    m_bAreaTransition = FALSE;
     m_bDisplayed = 0;
     m_fHighlightFade = 0.0f;
     m_nInitialValue = 0;
@@ -121,13 +121,13 @@ CSWCTrigger::~CSWCTrigger()
 // PC 0x006913B0  Xbox 0x000B9590
 void CSWCTrigger::UpdateTriggerColor(int nMode)
 {
-    if (m_bTrap != 0)
+    if (m_bTrap != FALSE)
     {
         return;
     }
     Vector vColor;
     vColor.m_fZ = 1.0f;
-    if (m_bAreaTransition != 0)
+    if (m_bAreaTransition != FALSE)
     {
         vColor.m_fX = 0.0f;
         vColor.m_fY = 0.0f;
@@ -166,9 +166,9 @@ void CSWCTrigger::DisplayTrigger(int bDisplay)
     if (bDisplay != m_bDisplayed)
     {
         m_bDisplayed = bDisplay;
-        if (m_bTrap != 0)
+        if (m_bTrap != FALSE)
         {
-            if (m_bHostile != 0)
+            if (m_bHostile != FALSE)
             {
                 UpdateTriggerColor(0);
                 return;
@@ -176,7 +176,7 @@ void CSWCTrigger::DisplayTrigger(int bDisplay)
         }
         else
         {
-            if (m_bAreaTransition != 0)
+            if (m_bAreaTransition != FALSE)
             {
                 UpdateTriggerColor(2);
                 return;
@@ -189,7 +189,7 @@ void CSWCTrigger::DisplayTrigger(int bDisplay)
 void CSWCTrigger::SetCursor(unsigned char nTrigger)
 {
     int nCursor;
-    int bSuccess;
+    BOOL bSuccess;
     {
         CExoString sColumn("CursorID");
         CTwoDimArrays* p2DArrays = g_pRules->Get2DArrays();
@@ -308,7 +308,7 @@ void CSWCTrigger::AnimationUpdate()
     if (AnimationFireAndForget(m_nCurrentAnimation) == 1 &&
         (m_nAnimationTimer -= m_nTimeDelta) < 0)
     {
-        m_bFadeLocked = 1;
+        m_bFadeLocked = TRUE;
         m_nRemoveTimer = 500;
         m_nAnimationTimer = 0;
     }
@@ -333,8 +333,8 @@ void CSWCTrigger::AnimationUpdate()
     }
 }
 // PC 0x00691A30  Xbox 0x000B9CA0
-int CSWCTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
-                                             const Vector& vEnd, Vector* pvHit)
+BOOL CSWCTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
+                                              const Vector& vEnd, Vector* pvHit)
 {
     CSWCArea* pArea = m_pArea;
     int i;
@@ -357,12 +357,12 @@ int CSWCTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
                 pvHit->m_fX = fIntersectionY;
                 pvHit->m_fY = fIntersectionX;
                 pvHit->m_fZ = 0.0f;
-                return 1;
+                return TRUE;
             }
         }
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00691B00  Xbox 0x000B9D80
 unsigned char CSWCTrigger::GetReticlePoint(Vector& vPoint)
@@ -431,15 +431,15 @@ void CSWCTrigger::RemoveFromRenderList()
     }
 }
 // PC 0x00691E00  Xbox 0x000BA110
-void CSWCTrigger::SpecialDisplayTrigger(int bDisplay)
+void CSWCTrigger::SpecialDisplayTrigger(BOOL bDisplay)
 {
     Vector vColor;
-    if (m_bTrap != 0)
+    if (m_bTrap != FALSE)
     {
         return;
     }
     float fAlpha;
-    if (m_bAreaTransition != 0)
+    if (m_bAreaTransition != FALSE)
     {
         if (m_pPartTrigger == NULL)
         {
@@ -461,7 +461,7 @@ void CSWCTrigger::SpecialDisplayTrigger(int bDisplay)
         vColor.m_fZ = 0.0f;
         fAlpha = 0.35f;
     }
-    if (bDisplay == 0 && m_bDisplayed == 0)
+    if (bDisplay == FALSE && m_bDisplayed == 0)
     {
         fAlpha = 0.0f;
     }
@@ -471,7 +471,7 @@ void CSWCTrigger::SpecialDisplayTrigger(int bDisplay)
     AurPartTriggerSetHighlight(m_pPartTrigger, true, fFade, true);
 }
 // PC 0x00691F00  Xbox 0x000BA210
-void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, int nMenu,
+void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, BOOL nMenu,
                                    CExoArrayList<CSWGuiInterfaceAction>& lstActions)
 {
     int nAction = lstActions.num;
@@ -520,7 +520,7 @@ void CSWCTrigger::UpdateAreaTransitionDisplay()
 {
     CGuiInGame* pGuiInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
     CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
-    if (pGuiInGame == NULL || pPlayer == NULL || m_bAreaTransition == 0)
+    if (pGuiInGame == NULL || pPlayer == NULL || m_bAreaTransition == FALSE)
     {
         return;
     }
@@ -530,7 +530,7 @@ void CSWCTrigger::UpdateAreaTransitionDisplay()
 #ifdef _XBOX
     vDirection = pPlayer->m_vOrientation;
 #else
-    if (pGuiInGame->m_bCameraRelativeAreaTransition != 0)
+    if (pGuiInGame->m_bCameraRelativeAreaTransition != FALSE)
     {
         CAurCamera* pCamera = g_pAppManager->GetClientExoApp()->GetModuleCamera();
         vDirection = pCamera->GetOrientation().ydir();
@@ -553,7 +553,7 @@ void CSWCTrigger::UpdateAreaTransitionDisplay()
     }
 
     Gob* pHead = pPlayer->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
-    int bVisible = TRUE;
+    BOOL bVisible = TRUE;
     if (pHead != NULL)
     {
         vHit.m_fZ = vStart.m_fZ = pHead->GetPosition().m_fZ;
@@ -629,7 +629,7 @@ void CSWCTrigger::AIUpdate()
     }
     m_nTimeDelta = nDeltaTime;
 
-    if (m_bFadeLocked != 0)
+    if (m_bFadeLocked != FALSE)
     {
         if (m_nRemoveTimer <= m_nTimeDelta)
         {

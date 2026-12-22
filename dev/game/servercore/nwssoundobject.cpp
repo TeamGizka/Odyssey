@@ -21,7 +21,7 @@ CSWSSoundObject::CSWSSoundObject(unsigned long oidObject)
         EXOLOG("CSWSSoundObject::CSWSSoundObject() oid object %lu\n", oidObject);
     }
     m_bActive = 1;
-    m_bPositional = 1;
+    m_bPositional = TRUE;
     m_bLooping = 0;
     m_nVolume = 127;
     m_nVolumeVariation = 0;
@@ -34,9 +34,9 @@ CSWSSoundObject::CSWSSoundObject(unsigned long oidObject)
     m_nIntervalVariation = 0;
     m_fMinDistance = 10.0f;
     m_fMaxDistance = 20.0f;
-    m_bContinuous = 0;
+    m_bContinuous = FALSE;
     m_bRandomOrder = 0;
-    m_bRandomPosition = 0;
+    m_bRandomPosition = FALSE;
     m_fRandomRangeX = 0.0f;
     m_fRandomRangeY = 0.0f;
 }
@@ -97,7 +97,7 @@ void CSWSSoundObject::Save(CResGFF* pRes, CResStruct* pStruct)
     }
 }
 // PC 0x005C8950  Xbox 0x002471E0
-void CSWSSoundObject::AddToArea(CSWSArea* pArea, int bLoadingGame)
+void CSWSSoundObject::AddToArea(CSWSArea* pArea, BOOL bLoadingGame)
 {
     RemoveFromArea();
     if (pArea != NULL)
@@ -345,7 +345,7 @@ void CSWSSoundObject::ChangePosition(Vector vPosition)
     }
 }
 // PC 0x005C9040  Xbox 0x002478E0
-int CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     int bSuccess;
     Vector vPosition;
@@ -354,9 +354,9 @@ int CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
     CResRef resSound;
     int nSounds;
     int nSound;
-    int bActiveOld;
-    int bPositionalOld;
-    int bLoopingOld;
+    BOOL bActiveOld;
+    BOOL bPositionalOld;
+    BOOL bLoopingOld;
     int nVolumeOld;
     int nVolumeVariationOld;
     int nTimesOld;
@@ -366,10 +366,10 @@ int CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
     unsigned long nIntervalVariationOld;
     float fMinDistanceOld;
     float fMaxDistanceOld;
-    int bContinuousOld;
-    int bRandomOrderOld;
+    BOOL bContinuousOld;
+    BOOL bRandomOrderOld;
     float fFixedVarianceOld;
-    int bRandomPositionOld;
+    BOOL bRandomPositionOld;
     float fRandomRangeXOld;
     float fRandomRangeYOld;
 
@@ -446,7 +446,7 @@ int CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
 
                 resSound = pRes->ReadFieldCResRef(&stSound, "Sound", bSuccess,
                                                   cDefault);
-                if (bSuccess != 0)
+                if (bSuccess != FALSE)
                 {
                     m_lstSounds.Add(resSound);
                 }
@@ -460,10 +460,10 @@ int CSWSSoundObject::LoadFromTemplate(const CResRef& resTemplate)
 {
     CResGFF* pTemplate;
     CResStruct stTop;
-    int bSuccess;
+    BOOL bSuccess;
 
     pTemplate = new CResGFF(2035, "UTS ", (CResRef&)resTemplate);
-    if (pTemplate->m_bLoaded == 0)
+    if (pTemplate->m_bLoaded == FALSE)
     {
         delete pTemplate;
         return 0;

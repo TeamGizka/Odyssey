@@ -15,7 +15,7 @@ public:
     void SetRoomInfo(const CResRef& cResRef, const Vector& vPosition);
     void SetRoomEnvAudioProps(int nCount, CExoString* pasEnvAudio,
                              int* panEnvAudio, float* pafEnvAudioVolume);
-    void SetNoWalkMesh(int bNoWalkMesh);
+    void SetNoWalkMesh(BOOL bNoWalkMesh);
     int GetNoWalkMesh();
 
     Vector m_vPosition;
@@ -23,7 +23,7 @@ public:
     CResRef m_cResRef;
     int m_nEnvAudio;
     float m_fEnvAudioVolume;
-    int m_bNoWalkMesh;
+    BOOL m_bNoWalkMesh;
 };
 
 #endif

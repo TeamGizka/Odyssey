@@ -3,7 +3,7 @@
 // Dead code: not in the PC executable
 CResNSS::CResNSS()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nNSSSize = 0;
     m_pNSSData = NULL;
 }
@@ -22,36 +22,36 @@ unsigned long CResNSS::GetNSSSize()
     return m_nNSSSize;
 }
 // Dead code: not in the PC executable
-int CResNSS::IsLoaded()
+BOOL CResNSS::IsLoaded()
 {
     return m_bServiced;
 }
 // Dead code: not in the PC executable
-int CResNSS::OnResourceFreed()
+BOOL CResNSS::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nNSSSize = 0;
     m_pNSSData = 0;
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
-int CResNSS::OnResourceServiced()
+BOOL CResNSS::OnResourceServiced()
 {
     unsigned char* pData;
 
     pData = (unsigned char*)m_pResource;
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nNSSSize = m_nSize;
     m_pNSSData = pData;
-    m_bServiced = 1;
-    return 1;
+    m_bServiced = TRUE;
+    return TRUE;
 }

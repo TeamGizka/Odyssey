@@ -52,17 +52,17 @@ public:
     Vector GetPosition();
     void SetDuration(unsigned char nDurationType, float fDuration);
     void LoadAreaEffect(int nAreaEffectId);
-    int LoadEffect(CResGFF* pRes, CResStruct* pStruct);
-    int SaveEffect(CResGFF* pRes, CResStruct* pStruct);
+    BOOL LoadEffect(CResGFF* pRes, CResStruct* pStruct);
+    BOOL SaveEffect(CResGFF* pRes, CResStruct* pStruct);
     unsigned long GetCreator() { return m_oidCreator; }
     void SetCreator(unsigned long oidCreator);
-    int LineSegmentIntersectAreaOfEffect(Vector vStart, Vector vEnd);
-    int InAreaOfEffect(Vector vPosition);
+    BOOL LineSegmentIntersectAreaOfEffect(Vector vStart, Vector vEnd);
+    BOOL InAreaOfEffect(Vector vPosition);
     void SetTargetObjID(unsigned long oidTarget);
     void UpdateSubAreas(Vector* pvLastPosition);
-    void RemoveFromSubAreas(int bNotify);
+    void RemoveFromSubAreas(BOOL bNotify);
     void AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                  int bLoadingGame);
+                  BOOL bLoadingGame);
     void RemoveFromArea();
     void JumpToPoint(CSWSArea* pArea, const Vector& vPosition);
 

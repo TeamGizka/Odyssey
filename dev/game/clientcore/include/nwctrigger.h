@@ -39,11 +39,11 @@ public:
         return m_sName;
     }
     virtual void AIUpdate();
-    virtual int LoadModel(const CResRef& cModel, unsigned char nModel,
-                          unsigned char nFlags);
+    virtual BOOL LoadModel(const CResRef& cModel, unsigned char nModel,
+                           unsigned char nFlags);
     virtual void UnloadModel();
     virtual void UnloadModel(unsigned char nModel);
-    virtual int IsHostile()  // PC 0x006912E0  Xbox 0x000B94D0
+    virtual BOOL IsHostile()  // PC 0x006912E0  Xbox 0x000B94D0
     {
         return m_bHostile;
     }
@@ -58,22 +58,22 @@ public:
     unsigned char GetCenter(Vector& vCenter);
     void ActionMenuDisableMine(unsigned long nAction, CSWCCreature* pCreature);
     void ActionMenuRecoverMine(unsigned long nAction, CSWCCreature* pCreature);
-    void GetTargetActions(CSWCCreature* pCreature, int bFlag,
+    void GetTargetActions(CSWCCreature* pCreature, BOOL bFlag,
                           CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     void AnimationUpdate();
-    int LineSegmentIntersectTrigger(const Vector& vStart, const Vector& vEnd,
-                                    Vector* pvHit);
+    BOOL LineSegmentIntersectTrigger(const Vector& vStart, const Vector& vEnd,
+                                     Vector* pvHit);
     void AddToRenderList(int nMode);
     void RemoveFromRenderList();
-    void SpecialDisplayTrigger(int bDisplay);
+    void SpecialDisplayTrigger(BOOL bDisplay);
     void UpdateAreaTransitionDisplay();
 
     int m_nInitialValue;
     CExoString m_sName;
-    int m_bTrap;
-    int m_bAreaTransition;
-    int m_bDisplayed;
-    int m_bHostile;
+    BOOL m_bTrap;
+    BOOL m_bAreaTransition;
+    BOOL m_bDisplayed;
+    BOOL m_bHostile;
     float m_fHighlightFade;
     unsigned char m_aLinkedToModule[0x10];
     short m_nCursor;

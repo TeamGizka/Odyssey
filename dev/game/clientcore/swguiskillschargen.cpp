@@ -15,7 +15,7 @@
 #include "nwccreature.h"
 // PC 0x006F51D0  Xbox 0x0012D460
 CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
-                                       CSWCCreature* pCreature, int bLevelUp)
+                                       CSWCCreature* pCreature, BOOL bLevelUp)
     : CSWGuiPanel(pManager)
 {
     m_pCreature = pCreature;
@@ -359,8 +359,8 @@ void CSWGuiSkillsCharGen::OnMinusButton()
 // PC 0x006F6570  Xbox 0x0012E830
 void CSWGuiSkillsCharGen::OnPlusButton()
 {
-    int bEnoughPoints = 0;
-    int bBelowMaxRank = 0;
+    int bEnoughPoints = FALSE;
+    BOOL bBelowMaxRank = FALSE;
 
     unsigned long nWarning = 0;
     switch (m_nSelected)
@@ -388,7 +388,7 @@ void CSWGuiSkillsCharGen::OnPlusButton()
 
     int nMaxRank = m_pCreature->GetStats()->GetLevel() + 3;
     int nSkill = m_nSelected;
-    int bClassSkill = IsClassSkill(nSkill);
+    BOOL bClassSkill = IsClassSkill(nSkill);
     if (!bClassSkill)
     {
         nMaxRank /= 2;
@@ -398,17 +398,17 @@ void CSWGuiSkillsCharGen::OnPlusButton()
     if (nSkillPoints >= GetCreature()->GetStats()->GetSkillPointCostForSkillRank(
                                        nSkill, 1))
     {
-        bEnoughPoints = 1;
+        bEnoughPoints = TRUE;
     }
     nSkill = m_nSelected;
     CSWCCreature* pCreature = m_pCreature;
     if (pCreature->GetStats()->GetSkillRank(nSkill) <
         nMaxRank)
     {
-        bBelowMaxRank = 1;
+        bBelowMaxRank = TRUE;
     }
 
-    if (bBelowMaxRank != 1 || bEnoughPoints != 1)
+    if (bBelowMaxRank != TRUE || bEnoughPoints != TRUE)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
@@ -528,18 +528,18 @@ void CSWGuiSkillsCharGen::OnEnterPointsButton(CSWGuiControl* pControl)
 
     for (i = 0; i < 8; i++)
     {
-        int bDisabled = 0;
+        BOOL bDisabled = FALSE;
         if (!m_bAllSkills)
         {
             CSWSkill* pSkill = &g_pRules->m_pSkills[(unsigned short)i];
             if (!pSkill->m_bNPCCanUse)
             {
-                bDisabled = 1;
+                bDisabled = TRUE;
             }
             else if (m_bDroid &&
                      !pSkill->m_bDroidCanUse)
             {
-                bDisabled = 1;
+                bDisabled = TRUE;
             }
         }
 
@@ -725,7 +725,7 @@ void CSWGuiSkillsCharGen::SetDescription(const CExoString& sDescription)
 #endif
 }
 // PC 0x006F4B60  Xbox 0x0012CA90
-int CSWGuiSkillsCharGen::IsClassSkill(unsigned short nSkill)
+BOOL CSWGuiSkillsCharGen::IsClassSkill(unsigned short nSkill)
 {
     int nClass;
 
@@ -735,10 +735,10 @@ int CSWGuiSkillsCharGen::IsClassSkill(unsigned short nSkill)
         if (g_pRules->m_pClasses[(unsigned char)nClass]
                 .IsSkillClassSkill(nSkill) != 0)
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // Dead code: not in the PC executable
 void CSWGuiSkillsCharGen::CompletePanel()

@@ -13,7 +13,7 @@ class CResStruct;
 class CGameEffect
 {
 public:
-    CGameEffect(int bDynamic);
+    CGameEffect(BOOL bDynamic);
     CGameEffect(CGameEffect* pEffect);
     ~CGameEffect();
 
@@ -32,7 +32,7 @@ public:
     void SetCreator(unsigned long oidCreator);
     int GetEffectTypeScriptConstant();
     void LoadGameEffect(CResGFF* pRes, CResStruct* pStruct);
-    void CopyEffect(CGameEffect* pEffect, int bSkipIntegers);
+    void CopyEffect(CGameEffect* pEffect, BOOL bSkipIntegers);
     void UpdateLinked();
     void SetLinked(CGameEffect* pLeft, CGameEffect* pRight);
     CGameEffect& operator=(const CGameEffect& cEffect);
@@ -58,7 +58,7 @@ public:
     unsigned long m_nExpireTime;
     unsigned long m_oidCreator;
     unsigned long m_nSpellId;
-    int m_bExposed;
+    BOOL m_bExposed;
 
     int m_nCasterLevel;
     CGameEffect* m_pLinkLeft;
@@ -68,7 +68,7 @@ public:
     float m_fFloat[4];
     CExoString m_sString[6];
     unsigned long m_oidObject[4];
-    int m_bSkipOnLoad;
+    BOOL m_bSkipOnLoad;
 
     enum
     {

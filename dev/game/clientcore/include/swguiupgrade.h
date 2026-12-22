@@ -100,7 +100,7 @@ public:
     CSWGuiControl* m_pItemListControl;
     CSWGuiUpgradeItemSelect* m_pItemSelect;
     virtual void OnPanelRemoved();
-    void ShowItems(int);
+    void ShowItems(BOOL);
     void SetDescription(CExoString const&);
     virtual void Draw(float);
     void GetArmorModelAndTextureResRef(int, int, int, CExoString&, CExoString&);

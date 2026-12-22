@@ -42,7 +42,7 @@ public:
     unsigned char GetSpellsPerDayLeft(unsigned char nLevel);
     void AddKnownSpell(unsigned char nLevel, unsigned long nSpell);
     float GetMinSpellRange(const CExoString& sRange);
-    int HasSpell(unsigned char nLevel, unsigned long nSpell);
+    BOOL HasSpell(unsigned char nLevel, unsigned long nSpell);
     void RemoveKnownSpell(unsigned char nLevel, unsigned long nSpell);
     void GetMenuInfo(CExoArrayList<CSWGuiInterfaceAction>& lstActions,
                      unsigned long nType, unsigned long nForcePoints,
@@ -168,7 +168,7 @@ public:
         return m_pSkillRanks[nSkill];
     }
 
-    int GetCanUseSkill(unsigned short nSkill);
+    BOOL GetCanUseSkill(unsigned short nSkill);
     // PC 0x0060B330  Xbox 0x0003B140
     unsigned char GetSimpleAlignmentGoodEvil()
     {
@@ -183,7 +183,7 @@ public:
 
     void SetGender(unsigned char nGender) { m_nGender = nGender; }
     void SetPortraitId(unsigned short nPortraitId);
-    static int CheckCustomPortrait(CResRef* pResRef, int bFemale);
+    static BOOL CheckCustomPortrait(CResRef* pResRef, BOOL bFemale);
     void ClearKnownSpells(unsigned char nClass);
     void RemoveKnownSpell(unsigned char nClass, unsigned long nSpell);
     CExoString GetRaceString();
@@ -206,14 +206,14 @@ public:
 
     int GetBaseAttackBonus();
     int GetCombatModeAttackModifier(CSWCCreature* pCreature);
-    CExoString GetAttackBonusString(CSWCCreature* pCreature, int nAttack, int bOffHand);
-    CExoString GetGeneralDamageBonusString(CSWCCreature* pCreature, int bOffHand);
+    CExoString GetAttackBonusString(CSWCCreature* pCreature, int nAttack, BOOL bOffHand);
+    CExoString GetGeneralDamageBonusString(CSWCCreature* pCreature, BOOL bOffHand);
     int GetCombatModeDamageModifier(CSWCCreature* pCreature);
     unsigned long GetAlignmentStringRef(int nAlignment);
 
     enum { STRREF_ATTACK_BONUS_VERSUS = 0 };
     CExoString GetAlignmentString(int nAlignment);
-    CResRef GetPortrait(int bAlternate);
+    CResRef GetPortrait(BOOL bAlternate);
     void GetMenuInfo(CExoArrayList<CSWGuiInterfaceAction>& lstActions,
                      unsigned long nTarget, unsigned long nAction, int nFlag,
                      unsigned long nObject, float fDistance);
@@ -234,9 +234,9 @@ public:
     char GetSkillModifier(unsigned short nSkill);
     unsigned char GetSpellsPerDayLeft(unsigned char nClass,
                                       unsigned char nLevel);
-    int HasSpell(unsigned char nClass, unsigned long nSpell);
-    int HasFeat(unsigned short nFeat);
-    int FeatAcquired(unsigned short nFeat);
+    BOOL HasSpell(unsigned char nClass, unsigned long nSpell);
+    BOOL HasFeat(unsigned short nFeat);
+    BOOL FeatAcquired(unsigned short nFeat);
     void ClearFeats();
     void InitializeCombatInformation();
     unsigned char CalculateUnarmedDamageDice();
@@ -279,11 +279,11 @@ public:
     char m_nWillSave;
     char m_nReflexSave;
     unsigned char m_nUnknown5F;
-    int m_bUseMonkAttackTables;
+    BOOL m_bUseMonkAttackTables;
     unsigned char m_nBaseAttackBonus;
     unsigned char m_aUnknown65[3];
     CCombatInformation* m_pCombatInformation;
-    int m_bOwnsCombatInformation;
+    BOOL m_bOwnsCombatInformation;
     CSWPortrait m_cPortrait;
 
     short m_nGoodEvilAlignment;
@@ -299,7 +299,7 @@ public:
     unsigned char m_nAppearanceHead;
     unsigned char m_nDuplicatingHead;
     unsigned char m_aUnknown95[3];
-    int m_bUseBackupHead;
+    BOOL m_bUseBackupHead;
     unsigned char m_nTail;
     unsigned char m_nWings;
     unsigned char m_aUnknown9E[2];
@@ -338,42 +338,42 @@ public:
 
     CSWCLevelUpStats();
 
-    int FeatAcquired(unsigned short nFeat,
-                     CExoArrayList<unsigned short>* pList);
-    int HasFeatPrereq(CSWFeat* pFeat, CExoArrayList<unsigned short>* pList);
-    int HasSpellPrereq(CSWSpell* pSpell, CExoArrayList<unsigned long>* pList);
+    BOOL FeatAcquired(unsigned short nFeat,
+                      CExoArrayList<unsigned short>* pList);
+    BOOL HasFeatPrereq(CSWFeat* pFeat, CExoArrayList<unsigned short>* pList);
+    BOOL HasSpellPrereq(CSWSpell* pSpell, CExoArrayList<unsigned long>* pList);
 
     void CalcNumberFeats(unsigned char& nGeneral, unsigned char& nBonus);
     void SetSTRBase(unsigned char nValue);
-    void SetDEXBase(unsigned char nValue, int bUpdate);
+    void SetDEXBase(unsigned char nValue, BOOL bUpdate);
     void SetCONBase(unsigned char nValue);
     void SetINTBase(unsigned char nValue);
     void SetWISBase(unsigned char nValue);
     void SetCHABase(unsigned char nValue);
     unsigned char AddDefaultPackageFeats(int nClass,
                                          CExoArrayList<unsigned short>* pList,
-                                         int bNormal, int bBonus);
-    void AddDefaultPackageSkills(int nClass, int bAllSkills);
+                                         BOOL bNormal, BOOL bBonus);
+    void AddDefaultPackageSkills(int nClass, BOOL bAllSkills);
     void AddGrantedFeats(CExoArrayList<unsigned long>* pList);
-    int GetSkillPointCostForSkillRank(unsigned short nSkill, int bIncrease);
+    int GetSkillPointCostForSkillRank(unsigned short nSkill, BOOL bIncrease);
     int GetBaseAttackBonus();
     void SetSkillRankBase(unsigned short nSkill, char nRank);
     void SetFortSavingThrow();
     void SetWillSavingThrow();
     void SetReflexSavingThrow();
-    int IncreaseSkillRank(unsigned short nSkill);
+    BOOL IncreaseSkillRank(unsigned short nSkill);
     void DecreaseSkillRank(unsigned short nSkill, unsigned char nMinimum);
     void SetNormalBonusFlags(unsigned short nFeat, int& bNormal, int& bBonus);
     void SetClass(unsigned char nIndex, unsigned char nClass);
     void SetClassLevel(unsigned char nIndex, unsigned char nLevel);
     void ClearPackage();
-    int FeatRequirementsMet(unsigned short nFeat,
-                            CExoArrayList<unsigned short>* pList);
-    int CanChooseFeat(unsigned short nFeat, unsigned char nNormal,
-                      unsigned char nBonus,
-                      CExoArrayList<unsigned short>* pList);
-    int CanChooseSpell(unsigned long nSpell, unsigned char nMax,
-                       CExoArrayList<unsigned long>* pList);
+    BOOL FeatRequirementsMet(unsigned short nFeat,
+                             CExoArrayList<unsigned short>* pList);
+    BOOL CanChooseFeat(unsigned short nFeat, unsigned char nNormal,
+                       unsigned char nBonus,
+                       CExoArrayList<unsigned short>* pList);
+    BOOL CanChooseSpell(unsigned long nSpell, unsigned char nMax,
+                        CExoArrayList<unsigned long>* pList);
     unsigned char AddDefaultPackageSpells(CExoArrayList<unsigned long>* pList);
     void AddSkillPointsPerLevel();
     unsigned char ComputeNumberKnownSpellsLeft();

@@ -19,18 +19,18 @@ public:
     CFactionManager();
     ~CFactionManager();
 
-    int GetIsNPCFaction(int nFaction);
+    BOOL GetIsNPCFaction(int nFaction);
     void ResolveFactionName(const CExoString& sName, CSWSFaction* pFaction);
     void DeleteFaction(int nFaction);
     int GetFactionIdByName(const CExoString& sName);
     CSWSFaction* GetFaction(int nFaction);
     void SetNPCFactionReputation(int nFaction1, int nFaction2, int nReputation);
     int GetNPCFactionReputation(int nFaction1, int nFaction2);
-    int LoadFactions(int bAppend);
+    BOOL LoadFactions(BOOL bAppend);
     int LoadFactionsFromSaveGame(CResGFF* pRes, CResList* pList);
-    int SaveFactions(CResGFF* pRes, CResList* pList);
-    int SaveReputations(CResGFF* pRes, CResList* pList);
-    int LoadReputations();
+    BOOL SaveFactions(CResGFF* pRes, CResList* pList);
+    BOOL SaveReputations(CResGFF* pRes, CResList* pList);
+    BOOL LoadReputations();
     int LoadReputationsFromSaveGame(CResGFF* pRes, CResList* pList);
     void CreateDefaultFactions();
 

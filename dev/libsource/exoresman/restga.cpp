@@ -2,71 +2,71 @@
 // PC 0x007129A0  Xbox 0x00303590
 CResTGA::CResTGA()
 {
-    m_bDataOwned = 0;
-    m_bColorMapped = 0;
-    m_bRLE = 0;
-    m_bServiced = 0;
+    m_bDataOwned = FALSE;
+    m_bColorMapped = FALSE;
+    m_bRLE = FALSE;
+    m_bServiced = FALSE;
     m_nDataSize = 0;
     m_nRLESize = 0;
     m_pColorMap = 0;
     m_pTGAData = 0;
     m_pHeader = 0;
-    m_bAllocSuffix = 1;
+    m_bAllocSuffix = TRUE;
 }
 // PC 0x007129E0  Xbox 0x003035D0
 CResTGA::~CResTGA()
 {
 }
 // Dead code: not in the PC executable
-int CResTGA::CopyTGAData(unsigned char* pTGAData)
+BOOL CResTGA::CopyTGAData(unsigned char* pTGAData)
 {
-    if (m_bServiced == 0)
+    if (m_bServiced == FALSE)
     {
-        return 0;
+        return FALSE;
     }
     memcpy(pTGAData, m_pTGAData, m_nDataSize);
-    return 1;
+    return TRUE;
 }
 // PC 0x007129F0  Xbox 0x003035E0
-int CResTGA::GetTGAAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnDepth)
+BOOL CResTGA::GetTGAAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnDepth)
 {
     if (m_pHeader == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     *pnWidth = m_pHeader->nWidth;
     *pnHeight = m_pHeader->nHeight;
     *pnDepth = m_pHeader->nBitsPerPixel;
-    return 1;
+    return TRUE;
 }
 // PC 0x00712A30  Xbox 0x00303640
-int CResTGA::OnResourceFreed()
+BOOL CResTGA::OnResourceFreed()
 {
     if (m_bDataOwned && m_pTGAData)
     {
         delete m_pTGAData;
     }
 
-    m_bDataOwned = 0;
-    m_bColorMapped = 0;
-    m_bRLE = 0;
-    m_bServiced = 0;
+    m_bDataOwned = FALSE;
+    m_bColorMapped = FALSE;
+    m_bRLE = FALSE;
+    m_bServiced = FALSE;
     m_nDataSize = 0;
     m_nRLESize = 0;
     m_pColorMap = 0;
     m_pTGAData = 0;
     m_pHeader = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x00712A70  Xbox 0x00303680
-int CResTGA::ReadColorMappedRLETGA()
+BOOL CResTGA::ReadColorMappedRLETGA()
 {
     unsigned char* pSource = m_pTGAData;
     m_pTGAData = new unsigned char[m_nDataSize + 10];
     if (m_pTGAData == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nRead = 0;
@@ -93,78 +93,78 @@ int CResTGA::ReadColorMappedRLETGA()
         }
     }
 
-    m_bDataOwned = 1;
-    return 1;
+    m_bDataOwned = TRUE;
+    return TRUE;
 }
 // PC 0x00712CB0  Xbox 0x003038C0
-int CResTGA::OnResourceServiced()
+BOOL CResTGA::OnResourceServiced()
 {
     if (m_pResource == 0)
     {
-        return 0;
+        return FALSE;
     }
 
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
-        return 1;
+        return TRUE;
     }
 
     if (m_pHeader != 0)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pTGAData != 0)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pColorMap != 0)
     {
-        return 0;
+        return FALSE;
     }
 
     m_pHeader = (TGAHeader*) m_pResource;
     m_pColorMap = (unsigned char*) m_pResource + m_pHeader->nIDLength + 18;
     unsigned short nMapLength = m_pHeader->nColorMapLength;
-    int bResult;
+    BOOL bResult;
     switch (m_pHeader->nImageType)
     {
     case TGA_IMAGE_COLOR_MAPPED:
         m_nDataSize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_bColorMapped = 1;
-        bResult = 1;
+        m_bColorMapped = TRUE;
+        bResult = TRUE;
         break;
     case TGA_IMAGE_TRUE_COLOR:
     case TGA_IMAGE_GRAYSCALE:
         m_nDataSize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        bResult = 1;
+        bResult = TRUE;
         break;
     case TGA_IMAGE_RLE_COLOR_MAPPED:
         m_nRLESize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_bColorMapped = 1;
-        m_bRLE = 1;
+        m_bColorMapped = TRUE;
+        m_bRLE = TRUE;
         bResult = ReadColorMappedRLETGA();
         break;
     case TGA_IMAGE_RLE_TRUE_COLOR:
         m_nRLESize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_bRLE = 1;
+        m_bRLE = TRUE;
         bResult = ReadUnmappedRLETGA();
         break;
     default:
         m_pColorMap = 0;
         m_pHeader = 0;
-        return 0;
+        return FALSE;
     }
 
-    if (bResult == 0)
+    if (bResult == FALSE)
     {
         OnResourceFreed();
-        return 0;
+        return FALSE;
     }
 #ifndef _XBOX
     if (m_pHeader->nImageType != TGA_IMAGE_GRAYSCALE)
@@ -182,17 +182,17 @@ int CResTGA::OnResourceServiced()
         }
     }
 #endif
-    m_bServiced = 1;
-    return 1;
+    m_bServiced = TRUE;
+    return TRUE;
 }
 // PC 0x00712B00  Xbox 0x00303710
-int CResTGA::ReadUnmappedRLETGA()
+BOOL CResTGA::ReadUnmappedRLETGA()
 {
     unsigned char* pSource = m_pTGAData;
     m_pTGAData = new unsigned char[m_nDataSize + 10];
     if (m_pTGAData == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     int nRead = 0;
@@ -277,11 +277,11 @@ int CResTGA::ReadUnmappedRLETGA()
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 
-    m_bDataOwned = 1;
-    return 1;
+    m_bDataOwned = TRUE;
+    return TRUE;
 }
 // Dead code: not in the PC executable
 unsigned char* CResTGA::GetTGAColorMapPtr()
@@ -304,35 +304,35 @@ unsigned long CResTGA::GetTGASize()
     return m_nDataSize;
 }
 // Dead code: not in the PC executable
-int CResTGA::IsColorMapped()
+BOOL CResTGA::IsColorMapped()
 {
     return m_bColorMapped;
 }
 // Dead code: not in the PC executable
-int CResTGA::IsCompressed()
+BOOL CResTGA::IsCompressed()
 {
     return m_bRLE;
 }
 // Dead code: not in the PC executable
-int CResTGA::IsLoaded()
+BOOL CResTGA::IsLoaded()
 {
     return m_bServiced;
 }
 // Dead code: not in the PC executable
-int CResTGA::Write(const CExoString& sFileName)
+BOOL CResTGA::Write(const CExoString& sFileName)
 {
     CExoFile file(sFileName, RESTYPE_TGA, "wb");
     if (m_nDataSize == 0)
     {
-        return 0;
+        return FALSE;
     }
     if (!file.FileOpened())
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned char* pData = new unsigned char[m_nDataSize];
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
         memcpy(pData, m_pTGAData, m_nDataSize);
     }
@@ -355,5 +355,5 @@ int CResTGA::Write(const CExoString& sFileName)
     file.Write(m_pHeader, 18, 1);
     file.Write(pData, m_nDataSize, 1);
     delete[] pData;
-    return 1;
+    return TRUE;
 }

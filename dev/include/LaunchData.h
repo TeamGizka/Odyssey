@@ -194,7 +194,7 @@ public:
     __int64 m_nCurrentSessionStartFILETIME;
 };
 
-extern int g_bLowDiskMode;
+extern BOOL g_bLowDiskMode;
 extern unsigned char g_nBootFlags;
 extern __int64 g_nCurrentSessionStartFILETIME;
 // Xbox 0x000124A0

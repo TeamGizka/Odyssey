@@ -33,7 +33,7 @@ public:
     void UnpauseRumble();
     CExoString GetDisplayCharacterForKey(int nKey);
     unsigned char GetMouseMode();
-    int EventExists(unsigned long nEvent);
+    BOOL EventExists(unsigned long nEvent);
     int GetLastSetMouseDownState();
 
     enum EventClassSelector
@@ -48,11 +48,11 @@ public:
 
     void WriteEventToFile(unsigned long nTimeStamp, int nEvent,
                           CExoFile* pFile);
-    int GetActive();
-    void SetActive(int bActive);
+    BOOL GetActive();
+    void SetActive(BOOL bActive);
     void SetMousePos(int nX, int nY);
     CExoArrayList<CExoInputEvent> GetEvents(int& nEvents, int nEventClass);
-    void SetCaptureKeyboardKeys(int bCapture);
+    void SetCaptureKeyboardKeys(BOOL bCapture);
 
     int CreateNewEvent(unsigned long nEvent, int nType, int nClass,
                        unsigned long nControl, unsigned long nControl2);
@@ -78,13 +78,13 @@ public:
                            unsigned long nRate);
     void ClearEventRepeat(unsigned long nEvent);
     void CoolDownEvent(unsigned long nEvent, unsigned long nCoolDown);
-    int GetKeyboardMode();
+    BOOL GetKeyboardMode();
     void KeyboardModeOn();
     void KeyboardModeOff();
     void BufferEvent(void* pEvent);
-    int SetMouseMode(unsigned char nMode);
-    void RefreshMouseCursor(int bMouseDown);
-    int SetMouseCursor(int nCursor, int bCentered, int bMouseDown);
+    BOOL SetMouseMode(unsigned char nMode);
+    void RefreshMouseCursor(BOOL bMouseDown);
+    int SetMouseCursor(int nCursor, BOOL bCentered, BOOL bMouseDown);
     void HideMouse();
     void ShowMouse();
     void ClearAllInputEventDescriptions();

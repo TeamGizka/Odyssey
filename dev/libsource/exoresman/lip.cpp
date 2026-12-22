@@ -56,20 +56,20 @@ CLIP::~CLIP()
     m_pLipData = 0;
 }
 // PC 0x0070C590  Xbox 0x00149BF0
-int CLIP::LoadLip(CExoString sLip)
+BOOL CLIP::LoadLip(CExoString sLip)
 {
     CResRef resRef(sLip);
 
     SetResRef(resRef, 0);
     if (m_pRes->Demand() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     m_pLipData = m_pRes->GetLIPDataPtr();
     if (strncmp("LIP V1.0", m_pLipData, 8) != 0)
     {
-        return 0;
+        return FALSE;
     }
 
     m_pLipData += 8;
@@ -77,8 +77,8 @@ int CLIP::LoadLip(CExoString sLip)
     m_pLipData += 4;
     m_nEntryCount = ((LIPHeader*)(m_pLipData - 12))->m_nEntryCount;
     m_pLipData += 4;
-    m_bLipLoaded = 1;
-    return 1;
+    m_bLipLoaded = TRUE;
+    return TRUE;
 }
 // PC 0x005DE450
 int CLIP::UnloadLip()
@@ -87,7 +87,7 @@ int CLIP::UnloadLip()
     if (nResult != 0)
     {
         nResult = m_pRes->Release();
-        m_bLipLoaded = 0;
+        m_bLipLoaded = FALSE;
     }
     return nResult;
 }

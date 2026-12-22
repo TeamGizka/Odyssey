@@ -38,7 +38,7 @@ public:
         m_nFollowPathIndex = 0;
         m_oidCreature = OBJECT_INVALID;
         m_fFollowDistance = 1.0f;
-        m_bWaitingForLeader = 0;
+        m_bWaitingForLeader = FALSE;
     }
 
     unsigned long m_oidCreature;
@@ -62,11 +62,11 @@ public:
     float m_fOffsetScale;
     Vector m_vLastPosition;
 
-    int m_bUpdateLastPosition;
+    BOOL m_bUpdateLastPosition;
 
     unsigned long m_nFollowPathElapsedTime;
 
-    int m_bWaitingForLeader;
+    BOOL m_bWaitingForLeader;
 
     Vector m_vLeaderPosition;
     unsigned long m_oidCombatTarget;
@@ -78,7 +78,7 @@ public:
         m_nFormationPathIndex = 0;
         m_nStepCount = 0;
         m_fSpeed = 0.0f;
-        m_bUpdateLastPosition = 0;
+        m_bUpdateLastPosition = FALSE;
         m_vPosition = Vector(0.0f, 0.0f, 0.0f);
         m_vFollowPosition = Vector(0.0f, 0.0f, 0.0f);
         m_vFormationPosition = Vector(0.0f, 0.0f, 0.0f);
@@ -131,13 +131,13 @@ public:
     CSWPartyFollowData* GetPathData(int nIndex);
     int FindClosestPartyMemeber_Current();
     int FindFurthestPartyMemeber_Current();
-    float PointOnLineDistanceFromLeader(int nMember, int bSquared);
+    float PointOnLineDistanceFromLeader(int nMember, BOOL bSquared);
     float AdvancePointOnPath(float fDistance, int nPathIndex,
                            const Vector& vStart, int nStartIndex,
                            const Vector& vEnd, int nEndIndex, Vector& vPosition,
                            int& nPositionIndex);
-    int GetPointBackFromStart(float fDistance, Vector& vPosition,
-                              int& nPositionIndex, int nPathIndex);
+    BOOL GetPointBackFromStart(float fDistance, Vector& vPosition,
+                               int& nPositionIndex, int nPathIndex);
     CSWPartyFollowDataArray();
 
     void SmoothFollowPath();
@@ -158,7 +158,7 @@ public:
 
     CSWParty();
     ~CSWParty();
-    int IsPartyMember(unsigned long oidCreature);
+    BOOL IsPartyMember(unsigned long oidCreature);
     CSWCCreature* RemoveCharacter(int nIndex);
     int RemoveCharacter(unsigned long oidCreature);
     CSWCCreature* GetCharacter(int nIndex);
@@ -167,17 +167,17 @@ public:
     void InvertFormation();
     void SetFormation(int nFormation);
     float GetFollowRange();
-    int IsPartyTogether();
+    BOOL IsPartyTogether();
     void SetLeader(int nIndex);
     void RecaulateFollowPoint();
     Vector GetWorldFormationPosition(const Vector& vPosition,
                                      const Vector& vFacing, int nMember);
     void FollowStateChanged();
     int AddCharacter(unsigned long oidCreature);
-    int TestAndResetPath();
+    BOOL TestAndResetPath();
     void Update(float fTime);
-    void Reset(const Vector& vPosition, float fFacing, int bFlag);
-    void ResetAllFollowData(const Vector& vPosition, float fFacing, int bFlag);
+    void Reset(const Vector& vPosition, float fFacing, BOOL bFlag);
+    void ResetAllFollowData(const Vector& vPosition, float fFacing, BOOL bFlag);
 
     void ResetFollowData(int nMember, const Vector& vPosition)
     {
@@ -205,10 +205,10 @@ public:
 
     int m_nPartyState;
 
-    int m_bApplyLeaderRanges;
+    BOOL m_bApplyLeaderRanges;
     Vector m_vPartyPosition;
 
-    int m_bPartyChanged;
+    BOOL m_bPartyChanged;
     int m_nPartyFlags;
     float m_fUpdateInterval;
     CSWPartyMemberData m_aPartyMemberData[MAX_MEMBERS];

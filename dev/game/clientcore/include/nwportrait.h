@@ -17,7 +17,7 @@ public:
     CSWPortrait();
     ~CSWPortrait();
     CResRef GetPortrait(unsigned char nSize);
-    int SetPortraitId(unsigned short nPortraitId);
+    BOOL SetPortraitId(unsigned short nPortraitId);
 };
 
 #endif

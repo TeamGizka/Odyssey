@@ -112,7 +112,7 @@ static char* CMessageServerAdmin_Control_ChangeSAPassword = "SAPass";
 static char* CMessageServerAdmin_Control_ChangeGMPassword = "GMPass";
 static char* CMessageServerAdmin_Control_Say = "Say";
 // PC 0x00579890  Xbox 0x00273D70
-int CSWSMessage::SendServerToServerAdminMessage(
+BOOL CSWSMessage::SendServerToServerAdminMessage(
     unsigned long nPlayerId, const CExoString& sMessage)
 {
     unsigned long nSize = sMessage.GetLength() + 1;
@@ -120,7 +120,7 @@ int CSWSMessage::SendServerToServerAdminMessage(
 
     if (pMessage == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     pMessage[0] = 'S';

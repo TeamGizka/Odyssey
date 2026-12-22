@@ -20,7 +20,7 @@ public:
         STRREF_SAVING = 42528
     };
 
-    void SetSaving(int bSaving)
+    void SetSaving(BOOL bSaving)
     {
         m_lblLoading.m_cText.m_cParams.SetStrRef(
             bSaving ? STRREF_SAVING : STRREF_LOADING);

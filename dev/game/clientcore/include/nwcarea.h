@@ -62,16 +62,16 @@ public:
         return this;
     }
 
-    virtual int SetWind(unsigned char nWind);
-    virtual int SetGlobalLightDiffuse(int nLight, Vector vColor);
-    virtual int SetGlobalLightAmbient(int nLight, Vector vColor);
-    virtual int SetWeather(unsigned char nWeather, float fStrength);
-    virtual int SetFog(float fNear, float fFar, const Vector& vColor);
-    int SetFogColor(const Vector& vColor);
+    virtual BOOL SetWind(unsigned char nWind);
+    virtual BOOL SetGlobalLightDiffuse(int nLight, Vector vColor);
+    virtual BOOL SetGlobalLightAmbient(int nLight, Vector vColor);
+    virtual BOOL SetWeather(unsigned char nWeather, float fStrength);
+    virtual BOOL SetFog(float fNear, float fFar, const Vector& vColor);
+    BOOL SetFogColor(const Vector& vColor);
     void AttachmentFromServerArea(CSWSArea* pArea);
-    void RemovePlaceableObjectLight(unsigned long oidPlaceable, int bFlag);
+    void RemovePlaceableObjectLight(unsigned long oidPlaceable, BOOL bFlag);
     void UpdateShadowingLights();
-    int GetIsDark();
+    BOOL GetIsDark();
     void SetAsNight();
     void SetAsDay();
     void SetAsDawn();
@@ -80,23 +80,23 @@ public:
     void ForceBrightSunAndMoon();
     void UpdateSoundObjectsTimeOfDay();
     Gob* GetPlaceableObjectLight(unsigned long oidPlaceable);
-    int AddPlaceableObjectLight(unsigned long oidPlaceable,
-                                unsigned char nAppearance, Vector vPosition);
-    int AddPlaceableObjectStatic(unsigned long oidPlaceable,
-                                 unsigned char nAppearance, Vector vPosition,
-                                 Vector vOrientation);
+    BOOL AddPlaceableObjectLight(unsigned long oidPlaceable,
+                                 unsigned char nAppearance, Vector vPosition);
+    BOOL AddPlaceableObjectStatic(unsigned long oidPlaceable,
+                                  unsigned char nAppearance, Vector vPosition,
+                                  Vector vOrientation);
     void ClearAllMapPins();
     void UpdateDayNightCycle(float fTimeStep);
     void ClearTilePathNodes();
     void EmptyCAurObjectToHitCheckIgnoreList();
     void SetLightningDone();
     void UnloadArea();
-    int LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
-                 int bTransition);
-    void HiliteAreaObjects(int bHilite);
+    BOOL LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
+                  BOOL bTransition);
+    void HiliteAreaObjects(BOOL bHilite);
     void Update(float fTimeDelta);
     CSWSArea* GetServerArea();
-    int GetObjectsAtPositionVisible(const Vector& vPosition);
+    BOOL GetObjectsAtPositionVisible(const Vector& vPosition);
     CSWCMapPin* GetMapPin(unsigned long nReference, int nType);
     void AddMapPin(CSWCMapPin* pMapPin);
     void AddCorpse(unsigned long oidCorpse);
@@ -107,14 +107,14 @@ public:
     void StopWeather(unsigned char nWeather);
     void DetachFromServerArea();
     void StartSounds();
-    int ParentCorpseExists(unsigned long oidParent);
+    BOOL ParentCorpseExists(unsigned long oidParent);
     int GetSurfaceMaterial(Vector vPosition);
     int ApplyFireAndForgetVisualEffect(unsigned short nEffect,
                                        Vector vPosition);
-    int GetIsObjectCorpse(unsigned long oidObject);
+    BOOL GetIsObjectCorpse(unsigned long oidObject);
     int ClearLineOfSightOneWay(Vector vStart, Vector vEnd, Vector* pHit);
-    void ChangeTriggerDisplay(int bDisplay);
-    void DisplayAllTriggers(int bDisplay);
+    void ChangeTriggerDisplay(BOOL bDisplay);
+    void DisplayAllTriggers(BOOL bDisplay);
     CSWCRoom* GetRoom(int nRoom);
     CSWCRoom* GetRoom(const Vector& vPosition);
     CSWCRoom* GetRoom(const CExoString& sRoomName);
@@ -142,10 +142,10 @@ public:
     int m_nID;
     int m_nCreatorID;
     unsigned long m_nVersion;
-    int m_bDawning;
-    int m_bDusking;
-    int m_bDayNightTransitionStarted;
-    int m_bLightingChanged;
+    BOOL m_bDawning;
+    BOOL m_bDusking;
+    BOOL m_bDayNightTransitionStarted;
+    BOOL m_bLightingChanged;
     CExoArrayList<CSWCMapPin*> m_lstMapPins;
     CExoArrayList<unsigned long> m_lstSoundObjectIds;
     CSWCAmbientSound* m_pAmbientSound;
@@ -169,12 +169,12 @@ public:
     unsigned long m_nCalendarDay;
     unsigned long m_nTimeOfDay;
     CExoLinkedList<CAurObject> m_lstHitCheckIgnoreObjects;
-    int m_bHitCheckIgnoreChanged;
+    BOOL m_bHitCheckIgnoreChanged;
     CExoArrayList<unsigned long> m_lstObjectIds;
     CExoArrayList<CSWCPlaceableObjectLight*> m_lstPlaceableLights;
     CExoArrayList<unsigned long> m_lstDeferredDeleteIds;
-    int m_bLightCountChanged;
-    int m_bIsDark;
+    BOOL m_bLightCountChanged;
+    BOOL m_bIsDark;
 
 
     List<Vector> m_lstTilePathNodes;

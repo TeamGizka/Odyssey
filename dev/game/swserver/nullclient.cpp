@@ -22,13 +22,13 @@
 const int CExoSound::CEXOSOUND_MODE_GENERIC = 0;
 const int CExoSound::CEXOSOUND_MODE_PAUSE_ALL = 3;
 float DriveWalkThreshold = 0.6f;
-int g_bDisableSound = 1;
-int g_bEnableAurPostString = 0;
-int g_bLeftMouseDown = 0;
-int g_bLogConversations = 0;
-int g_bMouseCameraRotateToggle = 0;
-int g_bShiftActionState = 0;
-int g_bShowIndicator = 0;
+BOOL g_bDisableSound = TRUE;
+BOOL g_bEnableAurPostString = FALSE;
+BOOL g_bLeftMouseDown = FALSE;
+BOOL g_bLogConversations = FALSE;
+BOOL g_bMouseCameraRotateToggle = FALSE;
+BOOL g_bShiftActionState = FALSE;
+BOOL g_bShowIndicator = FALSE;
 int g_nJournalSortType = 0;
 int g_nSetMovieFrameRate = 0;
 unsigned long LockRenderDev = 0;
@@ -55,7 +55,7 @@ void CClientExoApp::BarkString(unsigned long, CExoString const&, CResRef const&,
 {
 }
 
-void CClientExoApp::ChangeCharacter(int, int)
+void CClientExoApp::ChangeCharacter(int, BOOL)
 {
 }
 
@@ -269,7 +269,7 @@ CWorldTimer* CClientExoApp::GetWorldTimer()
     return 0;
 }
 
-void CClientExoApp::HideLoadScreen(int, int)
+void CClientExoApp::HideLoadScreen(BOOL, BOOL)
 {
 }
 
@@ -324,32 +324,32 @@ void CClientExoApp::SetAutoPaused(int, unsigned char)
 {
 }
 
-void CClientExoApp::SetCanSendDialog(int)
+void CClientExoApp::SetCanSendDialog(BOOL)
 {
 }
 
-void CClientExoApp::SetDialogModelsSent(int)
+void CClientExoApp::SetDialogModelsSent(BOOL)
 {
 }
 
-void CClientExoApp::SetDialogSent(int)
+void CClientExoApp::SetDialogSent(BOOL)
 {
 }
 
-void CClientExoApp::SetEndGamePending(int, float, int)
+void CClientExoApp::SetEndGamePending(BOOL, float, BOOL)
 {
 }
 
-int CClientExoApp::SetGameOver(int)
+int CClientExoApp::SetGameOver(BOOL)
 {
     return 0;
 }
 
-void CClientExoApp::SetInputActive(int, int)
+void CClientExoApp::SetInputActive(BOOL, BOOL)
 {
 }
 
-void CClientExoApp::SetInputClass(int, int)
+void CClientExoApp::SetInputClass(int, BOOL)
 {
 }
 
@@ -361,7 +361,7 @@ void CClientExoApp::SetLastTarget(unsigned long, int)
 {
 }
 
-void CClientExoApp::SetLoadBarProgress(int, int)
+void CClientExoApp::SetLoadBarProgress(int, BOOL)
 {
 }
 
@@ -398,7 +398,7 @@ int CClientExoApp::SetPlayerCreature(unsigned long)
     return 0;
 }
 
-void CClientExoApp::ShowLoadScreen(int, int, int)
+void CClientExoApp::ShowLoadScreen(BOOL, BOOL, BOOL)
 {
 }
 
@@ -440,7 +440,7 @@ void CExoInput::PauseRumble()
 {
 }
 
-void CExoInput::SetActive(int)
+void CExoInput::SetActive(BOOL)
 {
 }
 
@@ -458,7 +458,7 @@ int CExoSound::PlayOneShotSound(CResRef const&, unsigned char, unsigned long, un
     return 0;
 }
 
-void CExoSound::SetMusicVolume(float, int)
+void CExoSound::SetMusicVolume(float, BOOL)
 {
 }
 
@@ -502,7 +502,7 @@ int CGuiInGame::GetMessageBufferSize()
     return 0;
 }
 
-int CGuiInGame::GetPartyAccessPanelUp(int)
+int CGuiInGame::GetPartyAccessPanelUp(BOOL)
 {
     return 0;
 }
@@ -516,63 +516,63 @@ void CGuiInGame::GetStatusSummary(CStatusSummary&)
 {
 }
 
-int CGuiInGame::HandleDialogEntry(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned char, CExoString const&, unsigned long, unsigned long*, unsigned short*, unsigned long, int, float, float, unsigned long, unsigned short, float, int, unsigned char, Vector const&, float, float, int)
+BOOL CGuiInGame::HandleDialogEntry(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned char, CExoString const&, unsigned long, unsigned long*, unsigned short*, unsigned long, int, float, float, unsigned long, unsigned short, float, int, unsigned char, Vector const&, float, float, int)
 {
-    return 0;
+    return FALSE;
 }
 
-int CGuiInGame::HandleDialogModels(unsigned long, unsigned long, unsigned long*, CResRef*, CResRef const&, CResRef const&)
+BOOL CGuiInGame::HandleDialogModels(unsigned long, unsigned long, unsigned long*, CResRef*, CResRef const&, CResRef const&)
 {
-    return 0;
+    return FALSE;
 }
 
-int CGuiInGame::HandleDialogReplies(unsigned long, unsigned long, unsigned char, CExoString*, unsigned long*, unsigned long*, unsigned long*, int*, float*, float*, unsigned long*, unsigned short*, float*, int*, unsigned char*, Vector*, float*, float*, unsigned long, unsigned long, unsigned long, unsigned long*, unsigned long**, unsigned short**, int)
+BOOL CGuiInGame::HandleDialogReplies(unsigned long, unsigned long, unsigned char, CExoString*, unsigned long*, unsigned long*, unsigned long*, int*, float*, float*, unsigned long*, unsigned short*, float*, int*, unsigned char*, Vector*, float*, float*, unsigned long, unsigned long, unsigned long, unsigned long*, unsigned long**, unsigned short**, int)
 {
-    return 0;
+    return FALSE;
 }
 
-int CGuiInGame::HandleDialogReplyChosen(unsigned long, unsigned long, unsigned long, CExoString const&, unsigned long, unsigned char, int)
+BOOL CGuiInGame::HandleDialogReplyChosen(unsigned long, unsigned long, unsigned long, CExoString const&, unsigned long, unsigned char, int)
 {
-    return 0;
+    return FALSE;
 }
 
-int CGuiInGame::HandleDialogSound(unsigned long, CResRef const&)
+BOOL CGuiInGame::HandleDialogSound(unsigned long, CResRef const&)
 {
-    return 0;
+    return FALSE;
 }
 
 void CGuiInGame::HideContainerGui()
 {
 }
 
-int CGuiInGame::InitializePlaceableCameras(int)
+BOOL CGuiInGame::InitializePlaceableCameras(int)
 {
-    return 0;
+    return FALSE;
 }
 
-int CGuiInGame::IsAnimationPlayingInDialog()
+BOOL CGuiInGame::IsAnimationPlayingInDialog()
 {
-    return 0;
+    return FALSE;
 }
 
-int CGuiInGame::IsCameraDialog()
+BOOL CGuiInGame::IsCameraDialog()
 {
-    return 0;
+    return FALSE;
 }
 
-int CGuiInGame::IsFadingInDialog()
+BOOL CGuiInGame::IsFadingInDialog()
 {
-    return 0;
+    return FALSE;
 }
 
-int CGuiInGame::IsGlobalFading()
+BOOL CGuiInGame::IsGlobalFading()
 {
-    return 0;
+    return FALSE;
 }
 
-int CGuiInGame::IsOnDialogNonDependantList(CExoString const&)
+BOOL CGuiInGame::IsOnDialogNonDependantList(CExoString const&)
 {
-    return 0;
+    return FALSE;
 }
 
 void CGuiInGame::MarkNoClickEvent(unsigned long)
@@ -595,7 +595,7 @@ void CGuiInGame::SetGlobalDialogState(int)
 {
 }
 
-int CGuiInGame::SetGlobalUnpauseableState(int)
+int CGuiInGame::SetGlobalUnpauseableState(BOOL)
 {
     return 0;
 }
@@ -628,9 +628,9 @@ void CGuiInGame::ShowGalaxyMapGui(int)
 {
 }
 
-int CGuiInGame::ShowLevelUpGUI(int)
+BOOL CGuiInGame::ShowLevelUpGUI(BOOL)
 {
-    return 0;
+    return FALSE;
 }
 
 void CGuiInGame::ShowPartySelection(CExoString const&, int, int, int)
@@ -678,9 +678,9 @@ CSWCRoom* CSWCArea::GetRoom(CExoString const&)
     return 0;
 }
 
-int CSWCArea::SetFogColor(Vector const&)
+BOOL CSWCArea::SetFogColor(Vector const&)
 {
-    return 0;
+    return FALSE;
 }
 
 void CSWCArea::StartSounds()
@@ -736,7 +736,7 @@ void CSWCCreature::SetCombatState(int)
 {
 }
 
-int CSWCCreature::SetInParty(int)
+int CSWCCreature::SetInParty(BOOL)
 {
     return 0;
 }
@@ -745,7 +745,7 @@ void CSWCCreature::SetLockOrientationToObject(unsigned long, int)
 {
 }
 
-void CSWCCreature::SetOverrideLightsaberState(int, int, int)
+void CSWCCreature::SetOverrideLightsaberState(BOOL, BOOL, BOOL)
 {
 }
 
@@ -762,23 +762,23 @@ CExoString CSWCCreatureStats::GetFullName()
     return CExoString();
 }
 
-void CSWCItem::PowerItem(int, int, int, int)
+void CSWCItem::PowerItem(BOOL, BOOL, BOOL, BOOL)
 {
 }
 
-int CSWCModule::IsCameraAnimated()
+BOOL CSWCModule::IsCameraAnimated()
 {
-    return 0;
+    return FALSE;
 }
 
-int CSWCModule::RestoreCamera()
+BOOL CSWCModule::RestoreCamera()
 {
-    return 0;
+    return FALSE;
 }
 
-int CSWCObject::AnimationFireAndForget(unsigned short)
+BOOL CSWCObject::AnimationFireAndForget(unsigned short)
 {
-    return 0;
+    return FALSE;
 }
 
 void CSWCObject::AttachmentFromServerObject(CSWSObject*)
@@ -914,7 +914,7 @@ void* CSWMiniGameObject::GetLastFollowerHit()
     return 0;
 }
 
-void CSWMiniGameObject::OnHitBullet(int)
+void CSWMiniGameObject::OnHitBullet(BOOL)
 {
 }
 
@@ -981,14 +981,14 @@ CSWCCreature* CSWParty::GetPlayerCharacter()
     return 0;
 }
 
-int CSWParty::IsPartyMember(unsigned long)
+BOOL CSWParty::IsPartyMember(unsigned long)
 {
-    return 0;
+    return FALSE;
 }
 
-int CSWParty::IsPartyTogether()
+BOOL CSWParty::IsPartyTogether()
 {
-    return 0;
+    return FALSE;
 }
 
 void CSWParty::RecaulateFollowPoint()
@@ -1018,9 +1018,9 @@ CSWPartyFollowData* CSWPartyFollowDataArray::GetPathData(int)
     return 0;
 }
 
-int CSWPartyFollowDataArray::GetPointBackFromStart(float, Vector&, int&, int)
+BOOL CSWPartyFollowDataArray::GetPointBackFromStart(float, Vector&, int&, int)
 {
-    return 0;
+    return FALSE;
 }
 
 void CSWPartyFollowDataArray::ProcessPoint(Vector const&, float, float)
@@ -1065,15 +1065,15 @@ int CSWTrackFollower::GetSoundVolume(int)
     return 0;
 }
 
-void CSWTrackFollower::OnDamage(int)
+void CSWTrackFollower::OnDamage(BOOL)
 {
 }
 
-void CSWTrackFollower::OnDeath(int)
+void CSWTrackFollower::OnDeath(BOOL)
 {
 }
 
-void CSWTrackFollower::OnHitObstacle(int)
+void CSWTrackFollower::OnHitObstacle(BOOL)
 {
 }
 
@@ -1096,7 +1096,7 @@ void CSWTrackFollower::SetSoundFrequency(int, int)
 {
 }
 
-void CSWTrackFollower::SetSoundFrequencyIsRandom(int, int)
+void CSWTrackFollower::SetSoundFrequencyIsRandom(int, BOOL)
 {
 }
 

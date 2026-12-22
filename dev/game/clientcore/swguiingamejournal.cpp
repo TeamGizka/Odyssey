@@ -14,14 +14,14 @@ static inline void TraceQuestEntry();
 #define SWGUIINGAMEJOURNAL_TRACE() TraceQuestEntry()
 
 int g_nJournalSortType = 0;
-int g_bOverrideJournalSortType = 0;
+BOOL g_bOverrideJournalSortType = FALSE;
 
 unsigned long CSWGuiInGameJournal::s_pnSortLabels[4] =
 {
     32173, 32174, 32175, 32176
 };
 // PC 0x00644740  Xbox 0x000E1300
-void CGuiInGame::SetJournalDone(int bDone)
+void CGuiInGame::SetJournalDone(BOOL bDone)
 {
     m_bJournalDone = bDone;
 }
@@ -33,15 +33,15 @@ inline int CSWCJournal::GetDoneSortBy()
 // PC 0x00644770
 inline void CSWCJournal::ClearActiveHasChanged()
 {
-    m_lstActive.m_bHasChanged = 0;
+    m_lstActive.m_bHasChanged = FALSE;
 }
 // PC 0x00644780
 inline void CSWCJournal::ClearDoneHasChanged()
 {
-    m_lstDone.m_bHasChanged = 0;
+    m_lstDone.m_bHasChanged = FALSE;
 }
 // PC 0x00644790  Xbox 0x000E1340
-inline void CSWGuiJournalItemEntry::SetEncouraged(int bEncouraged)
+inline void CSWGuiJournalItemEntry::SetEncouraged(BOOL bEncouraged)
 {
     if (m_bEncouraged != bEncouraged)
     {
@@ -332,9 +332,9 @@ void CSWGuiInGameJournal::Draw(float fElapsed)
 {
     CSWCJournal* pJournal = g_pAppManager->m_pClientExoApp->GetQuestJournal();
     if ((!g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone &&
-         pJournal->m_lstActive.m_bHasChanged != 0) ||
+         pJournal->m_lstActive.m_bHasChanged != FALSE) ||
         (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone &&
-         pJournal->m_lstDone.m_bHasChanged != 0))
+         pJournal->m_lstDone.m_bHasChanged != FALSE))
     {
         PopulateItemListBox();
     }
@@ -484,10 +484,10 @@ void CSWGuiInGameJournal::OnPanelAdded()
 {
     CSWCJournal* pJournal = g_pAppManager->m_pClientExoApp->GetQuestJournal();
     int nSortType = g_nJournalSortType;
-    if (g_bOverrideJournalSortType != 0)
+    if (g_bOverrideJournalSortType != FALSE)
     {
         nSortType = 0;
-        g_bOverrideJournalSortType = 0;
+        g_bOverrideJournalSortType = FALSE;
     }
     void (CSWCJournal::*pfnSetSortBy)(int);
     if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone)

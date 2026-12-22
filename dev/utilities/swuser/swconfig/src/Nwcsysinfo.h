@@ -51,7 +51,7 @@ bool GetDisplayMode(int& Width, int& Height, int& BitsPerPixel);
 bool GetRefreshRate(int& RefreshRate);
 
 bool GetSoundCardName(System::AnsiString& Name);
-int GetSoundCardNameAlt(System::AnsiString& Name);
+BOOL GetSoundCardNameAlt(System::AnsiString& Name);
 
 void GetDirectXVersion(System::AnsiString& Version,
                        System::AnsiString& Friendly);

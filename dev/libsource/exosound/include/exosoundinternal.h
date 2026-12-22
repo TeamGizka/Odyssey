@@ -25,7 +25,7 @@ class CAllowedSoundProvider
 public:
     int m_nProvider;
     float m_f2D3DBias;
-    int m_bHardware;
+    BOOL m_bHardware;
     int m_nEAX;
 };
 class CResRef;
@@ -58,7 +58,7 @@ public:
         m_fMinVolumeDist = fMin;
     }
 
-    int m_bInterrupt;
+    BOOL m_bInterrupt;
     unsigned char m_nMaxPlaying;
     unsigned char m_nPlaying;
     unsigned char m_nPriority;
@@ -79,9 +79,9 @@ public:
     LPDIRECTSOUNDBUFFER m_pBuffer;
 
 
-    int m_bReleasing;
+    BOOL m_bReleasing;
 
-    int m_bSourceGone;
+    BOOL m_bSourceGone;
 };
 
 class C3DVoice
@@ -89,8 +89,8 @@ class C3DVoice
 public:
     CExoSoundSourceInternal* m_pSource;
     LPDIRECTSOUNDBUFFER m_pBuffer;
-    int m_bReleasing;
-    int m_bSourceGone;
+    BOOL m_bReleasing;
+    BOOL m_bSourceGone;
 };
 
 class CExoXboxStream;
@@ -130,7 +130,7 @@ public:
     HSAMPLE m_hSample;
 
 
-    int m_bLocked;
+    BOOL m_bLocked;
 
     int m_nState;
 };
@@ -142,7 +142,7 @@ public:
     H3DSAMPLE m_hSample;
 
 
-    int m_bLocked;
+    BOOL m_bLocked;
 
     int m_nState;
 };
@@ -180,9 +180,9 @@ public:
 #ifdef _XBOX
 
 
-    int m_bEnvironmentEffects;
-    int m_bInitialized;
-    int m_bMuted;
+    BOOL m_bEnvironmentEffects;
+    BOOL m_bInitialized;
+    BOOL m_bMuted;
     unsigned char m_nCurrentEnvironment;
     float m_fVolumeScale;
     float m_fVolumeScaleStart;
@@ -242,10 +242,10 @@ public:
     int m_anSoundMode[10];
     int m_nSoundMode;
 #else
-    int m_bStreamingEnvironmentEffects;
-    int m_bNonStreamingEnvironmentEffects;
-    int m_bInitialized;
-    int m_bMuted;
+    BOOL m_bStreamingEnvironmentEffects;
+    BOOL m_bNonStreamingEnvironmentEffects;
+    BOOL m_bInitialized;
+    BOOL m_bMuted;
 
     unsigned char m_nCurrentEnvironment;
     char gap_11[3];
@@ -305,7 +305,7 @@ public:
     CExoArrayList<HPROVIDER> m_a3DProviders;
     HPROVIDER m_h3DProvider;
 
-    int m_bHardware;
+    BOOL m_bHardware;
     int m_nEAX;
     int m_nBestEAXAvailable;
 
@@ -314,7 +314,7 @@ public:
     unsigned long m_nLastRenderTime;
     int m_anSoundMode[10];
     int m_nSoundMode;
-    int m_bPaused;
+    BOOL m_bPaused;
 
 
     CExoStreamingSoundSource* m_p3DOneShotStream;
@@ -337,8 +337,8 @@ public:
     void Set2D3DBias(float fBias);
     float Get2D3DBias();
     Vector GetListenerPosition();
-    void EnableStreamingEnvironmentEffects(int bEnabled);
-    void EnableNonStreamingEnvironmentEffects(int bEnabled);
+    void EnableStreamingEnvironmentEffects(BOOL bEnabled);
+    void EnableNonStreamingEnvironmentEffects(BOOL bEnabled);
     int GetEAX();
     int GetBestEAXAvailable();
     void SetDesiredEnvironment(int nEnvironment);
@@ -347,13 +347,13 @@ public:
     int GetLostFocusPaused();
     unsigned char GetNumPriorityGroups() { return m_nPriorityGroups; }
     CExoSoundPriorityGroup* GetPriorityGroup(unsigned char nGroup);
-    float GetMusicVolume(int bTemporary);
-    float GetSoundEffectVolume(int bTemporary);
-    float GetDialogVolume(int bTemporary);
+    float GetMusicVolume(BOOL bTemporary);
+    float GetSoundEffectVolume(BOOL bTemporary);
+    float GetDialogVolume(BOOL bTemporary);
 
 
     void SetEnvironment(unsigned char);
-    void SetMusicVolume(float, int, int);
+    void SetMusicVolume(float, int, BOOL);
     void SetSoundEffectVolume(float, int);
     void SetDialogVolume(float, int);
     void MuteSound();
@@ -371,10 +371,10 @@ public:
     int GetSliderType(CExoStreamingSoundSourceInternal*);
 #endif
     float GetSliderVolume(int, int);
-    int GetPauseable(CExoSoundSourceInternal*);
-    int GetPauseable(CExoStreamingSoundSourceInternal*);
+    BOOL GetPauseable(CExoSoundSourceInternal*);
+    BOOL GetPauseable(CExoStreamingSoundSourceInternal*);
     void ShutDown();
-    int GetClosestRecentSound(Vector const&, Vector&, unsigned long&, float&);
+    BOOL GetClosestRecentSound(Vector const&, Vector&, unsigned long&, float&);
     void PlaySourceOn3DVoice(CExoSoundSourceInternal*, C3DVoice*);
     void PlaySourceOn2DVoice(CExoSoundSourceInternal*, C2DVoice*);
     int PlayOneShotSound(CResRef const&, unsigned char, unsigned long,
@@ -402,7 +402,7 @@ public:
 #ifdef _XBOX
     int PauseAllSounds();
 #else
-    int PauseAllSounds(int);
+    int PauseAllSounds(BOOL);
 #endif
     int ResumeAllSounds();
 #ifdef _XBOX
@@ -424,7 +424,7 @@ public:
 #ifdef _XBOX
 
 
-    int Initialize(const CExoString& s3DProvider, unsigned char n2DVoices, unsigned char n3DVoices);
+    BOOL Initialize(const CExoString& s3DProvider, unsigned char n2DVoices, unsigned char n3DVoices);
 
     HRESULT LoadEffectsImage(const char* pszFileName);
     DWORD ParseWaveData(void* pWaveFile, XBOXADPCMWAVEFORMAT* pFormat, void** ppData);
@@ -439,10 +439,10 @@ public:
     void SetEnvironmentEffectLevel(float fLevel);
     void SetRollOffFactor(float fFactor);
     void SetSpeakerType(char nSpeakerType);
-    void EnableEnvironmentEffects(int bEnabled);
+    void EnableEnvironmentEffects(BOOL bEnabled);
     LPDIRECTSOUND GetDirectSound();
 #else
-    int Initialize(unsigned char, unsigned char, int, int);
+    BOOL Initialize(unsigned char, unsigned char, int, int);
 #endif
 };
 
@@ -463,16 +463,16 @@ public:
     };
 
     virtual ~CExoSoundSourceInternal();
-    int IsPaused();
-    int Demand();
-    int Release();
+    BOOL IsPaused();
+    BOOL Demand();
+    BOOL Release();
     int ReleaseDemand();
     void DoObstructionWork();
     CExoSoundSourceInternal(CExoSoundInternal*);
-    int GetWithinRangeOfListener();
-    int IsPlaying();
-    void SetLooping(int);
-    int IsScalable();
+    BOOL GetWithinRangeOfListener();
+    BOOL IsPlaying();
+    void SetLooping(BOOL);
+    BOOL IsScalable();
     void Pause();
     void Resume();
     void ShutDownSource();
@@ -484,9 +484,9 @@ public:
     void CalculatePitchVarianceFrequency();
     void CalculateFixedVarianceFrequency();
 
-    unsigned int Play(int, int);
+    unsigned int Play(BOOL, BOOL);
     void SetVolume(unsigned char, int, float);
-    int SetFixedVariance(float);
+    BOOL SetFixedVariance(float);
     void SetPitchVariance(float);
     void SetPriorityGroup(unsigned char);
 
@@ -495,7 +495,7 @@ public:
 
     int GetPlayWhenFree();
 
-    int GetLooping();
+    BOOL GetLooping();
     void SetDistance(float fMaxDistance, float fMinDistance);
     unsigned long GetOneShotDelay();
     unsigned long GetDelayStart();
@@ -507,14 +507,14 @@ public:
 
     int m_b3D;
 #ifdef _XBOX
-    int m_bStreaming;
+    BOOL m_bStreaming;
 #else
     unsigned char m_aUnmapped20[4];
 #endif
-    int m_bLooping;
-    int m_bPlayWhenFree;
-    int m_bRetryPlay;
-    int m_bDemanded;
+    BOOL m_bLooping;
+    BOOL m_bPlayWhenFree;
+    BOOL m_bRetryPlay;
+    BOOL m_bDemanded;
     unsigned char m_nListType;
 
     unsigned char m_nPriorityGroup;
@@ -600,44 +600,44 @@ public:
     CExoXboxStream(CExoSoundInternal* pSoundInternal);
     ~CExoXboxStream();
 
-    int OpenWaveFile(XBOXADPCMWAVEFORMAT* pFormat, int bCached);
+    int OpenWaveFile(XBOXADPCMWAVEFORMAT* pFormat, BOOL bCached);
     int OpenWMAFile(XBOXADPCMWAVEFORMAT* pFormat);
-    DWORD GetPacketSize(XBOXADPCMWAVEFORMAT* pFormat, int bWMA);
+    DWORD GetPacketSize(XBOXADPCMWAVEFORMAT* pFormat, BOOL bWMA);
     int GetPendingPackets(DWORD* pnPending);
     HRESULT ReadPacket(DWORD nPacket);
     HRESULT SubmitPacket(DWORD nPacket);
-    void SetLooping(int bLooping);
+    void SetLooping(BOOL bLooping);
     void Set3D(int b3D);
-    int CreateStream(XBOXADPCMWAVEFORMAT* pFormat, int bWMA);
+    BOOL CreateStream(XBOXADPCMWAVEFORMAT* pFormat, BOOL bWMA);
     HRESULT Process();
-    int IsPlaying();
-    int IsActive();
-    void Stop(int bKeepPlaying);
+    BOOL IsPlaying();
+    BOOL IsActive();
+    void Stop(BOOL bKeepPlaying);
     void FadeAndStop(unsigned long nFadeTime);
     void Pause();
     void Resume();
     void SetPosition(const Vector& vPosition);
     void SetObstruction(float fObstruction);
     void CalculatePitchVarianceFrequency();
-    void SetVolume(unsigned char nVolume, int nSliderMode, float fScale, int bDirect);
+    void SetVolume(unsigned char nVolume, int nSliderMode, float fScale, BOOL bDirect);
     void SetPriorityGroup(unsigned char nPriorityGroup);
-    int SetFixedVariance(float fVariance);
+    BOOL SetFixedVariance(float fVariance);
     void SetPitchVariance(float fVariance);
-    int Play(const CExoString& sFileName, unsigned short nResourceType, int bVoice, int bMusic, int bCached,
-             int bPaused);
+    int Play(const CExoString& sFileName, unsigned short nResourceType, BOOL bVoice, BOOL bMusic, BOOL bCached,
+             BOOL bPaused);
 
-    int m_bPlaying;
-    int m_bPlayFailed;
+    BOOL m_bPlaying;
+    BOOL m_bPlayFailed;
     DWORD m_nMagic;
-    int m_bStopped;
+    BOOL m_bStopped;
     unsigned char m_nPriorityVolume;
     int m_nStartTime;
-    int m_bStarting;
-    int m_bLooping;
+    BOOL m_bStarting;
+    BOOL m_bLooping;
     unsigned char m_nSliderType;
     unsigned char m_nPriorityGroup;
     CResRef m_resRef;
-    int m_bPlayRequested;
+    BOOL m_bPlayRequested;
     CExoSoundInternal* m_pSoundInternal;
     CExoString m_sFileName;
     unsigned long m_nFadeDuration;
@@ -645,12 +645,12 @@ public:
     unsigned long m_nFadeStartTime;
     unsigned char m_aUnmapped50[0xC];
     int m_nPausePosition;
-    int m_bReverbChanged;
-    int m_bReverbEnabled;
+    BOOL m_bReverbChanged;
+    BOOL m_bReverbEnabled;
     int m_b3D;
-    int m_bPaused;
-    int m_bEndOfFile;
-    int m_bFinished;
+    BOOL m_bPaused;
+    BOOL m_bEndOfFile;
+    BOOL m_bFinished;
     CExoXboxStreamPacket m_aPackets[NUM_PACKETS];
     DWORD m_nBlockAlign;
     DWORD m_nFileLength;
@@ -667,13 +667,13 @@ public:
     XFileMediaObject* m_pFileObject;
     float m_fMaxVolumeDist;
     float m_fMinVolumeDist;
-    int m_bDeleted;
+    BOOL m_bDeleted;
     DWORD m_nSampleRate;
     DWORD m_nFixedRate;
     DWORD m_nPitchRate;
     float m_fFixedVariance;
     float m_fPitchVariance;
-    int m_bHasStartedStreaming;
+    BOOL m_bHasStartedStreaming;
 };
 
 
@@ -726,17 +726,17 @@ public:
 
     CExoXboxStreamManager(CExoSoundInternal* pSoundInternal);
 
-    int QueueCommand(CExoXboxStreamCommand cCommand);
-    int GetNextCommand(CExoXboxStreamCommand& cCommand);
-    int QueueDeletedStream(CExoXboxStream* pStream);
-    int GetNextDeletedStream(CExoXboxStream** ppStream);
+    BOOL QueueCommand(CExoXboxStreamCommand cCommand);
+    BOOL GetNextCommand(CExoXboxStreamCommand& cCommand);
+    BOOL QueueDeletedStream(CExoXboxStream* pStream);
+    BOOL GetNextDeletedStream(CExoXboxStream** ppStream);
     void ShutDown();
     void RemoveStream(CExoXboxStream* pStream);
     void ProcessCommand(CExoXboxStreamCommand cCommand);
     void Update();
     void Initialize();
 
-    int m_bShuttingDown;
+    BOOL m_bShuttingDown;
     CExoLinkedList<CExoXboxStream> m_lstStreams;
     CExoSoundInternal* m_pSoundInternal;
     HANDLE m_hEvent;
@@ -764,10 +764,10 @@ public:
     CExoSoundInternal* m_pSoundInternal;
     int m_nSourceId;
     unsigned short m_nResourceType;
-    int m_bLooping;
+    BOOL m_bLooping;
     unsigned char m_nPriorityGroup;
     int m_b3D;
-    int m_bReservedStream;
+    BOOL m_bReservedStream;
     int m_nVolume;
     Vector m_vPosition;
     float m_fMaxVolumeDist;
@@ -791,19 +791,19 @@ public:
     CExoStreamingSoundSourceInternal(CExoSoundInternal* pSoundInternal);
     ~CExoStreamingSoundSourceInternal();
     int GetPlayFailed();
-    int IsPlaying();
+    BOOL IsPlaying();
     int GetHasStartedStreaming();
-    void SetLooping(int);
+    void SetLooping(BOOL);
     void Stop();
     void Pause();
     void FadeAndStop(unsigned long);
     int GetWithinRangeOfListener();
     void DoObstructionWork();
     void SetVolume(unsigned char, int, float);
-    int Play(CResRef const&, unsigned short, int, int, int);
+    BOOL Play(CResRef const&, unsigned short, int, int, int);
     void SetPriorityGroup(unsigned char);
     void Resume();
-    void SetReverbEnabled(int bEnabled);
+    void SetReverbEnabled(BOOL bEnabled);
     void SetPitchVariance(float fVariance);
     void SetFixedVariance(float fVariance);
 };
@@ -818,10 +818,10 @@ public:
     enum { LEGACY_WAVE_HEADER_SIZE = 470 };
 
     HSTREAM m_hStream;
-    int m_bLooping;
+    BOOL m_bLooping;
     unsigned char m_nPriorityGroup;
     CResRef m_resRef;
-    int m_bPlaying;
+    BOOL m_bPlaying;
     CExoSoundInternal* m_pSoundInternal;
     CExoString m_sFileName;
     unsigned long m_nFadeDuration;
@@ -840,14 +840,14 @@ public:
     float m_fVolume;
     int m_b3D;
     Vector m_vPosition;
-    int m_bReverbEnabled;
-    int m_bReverbChanged;
+    BOOL m_bReverbEnabled;
+    BOOL m_bReverbChanged;
 
 
     Vector m_vObstructionListenerPosition;
     unsigned long m_nObstructionTime;
     float m_fOcclusion;
-    int SetReverbEnabled(int bEnabled);
+    int SetReverbEnabled(BOOL bEnabled);
 
 
     unsigned char GetPriorityGroup();
@@ -866,9 +866,9 @@ public:
     ~CExoStreamingSoundSourceInternal();
     void InitializeSource();
     int GetPlayFailed();
-    int IsPlaying();
-    void SetLooping(int);
-    int IsScalable();
+    BOOL IsPlaying();
+    void SetLooping(BOOL);
+    BOOL IsScalable();
     void Stop();
     void Pause();
     void FadeAndStop(unsigned long);
@@ -876,13 +876,13 @@ public:
     void Update3DStream();
     void DoObstructionWork();
     void SetVolume(unsigned char, int, float);
-    int Play(CResRef const&, unsigned short, int, int, int);
+    BOOL Play(CResRef const&, unsigned short, int, int, int);
     void SetPriorityGroup(unsigned char);
     void Resume();
 };
 #endif
 
-extern int g_bSoundPaused;
+extern BOOL g_bSoundPaused;
 
 
 
@@ -900,20 +900,20 @@ inline int CExoStreamingSoundSourceInternal::GetLooping()
 // PC 0x005D6000
 inline int CExoStreamingSoundSourceInternal::Get3D() { return m_b3D; }
 // PC 0x005A4C50
-inline int CExoSoundSourceInternal::GetLooping() { return m_bLooping; }
+inline BOOL CExoSoundSourceInternal::GetLooping() { return m_bLooping; }
 
 // PC 0x005D6010
-inline float CExoSoundInternal::GetMusicVolume(int bTemporary)
+inline float CExoSoundInternal::GetMusicVolume(BOOL bTemporary)
 {
     return bTemporary ? m_fTempMusicVolume : m_fMusicVolume;
 }
 // PC 0x005D6030
-inline float CExoSoundInternal::GetSoundEffectVolume(int bTemporary)
+inline float CExoSoundInternal::GetSoundEffectVolume(BOOL bTemporary)
 {
     return bTemporary ? m_fTempSoundEffectVolume : m_fSoundEffectVolume;
 }
 // PC 0x005D6050
-inline float CExoSoundInternal::GetDialogVolume(int bTemporary)
+inline float CExoSoundInternal::GetDialogVolume(BOOL bTemporary)
 {
     return bTemporary ? m_fTempDialogVolume : m_fDialogVolume;
 }

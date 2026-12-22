@@ -97,9 +97,9 @@ void CSWSTrigger::CreateNewGeometry(float fRadius, const Vector& vPosition,
     }
 }
 // PC 0x0058D4A0  Xbox 0x00203A70
-int CSWSTrigger::GetCanFireMineOnObject(unsigned long oidObject, int bForce)
+BOOL CSWSTrigger::GetCanFireMineOnObject(unsigned long oidObject, BOOL bForce)
 {
-    int bCanFire = 1;
+    int bCanFire = TRUE;
     CSWSCreature* pCreator =
         g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(m_oidCreator);
     CServerExoApp* pServerApp = GetServerExoApp();
@@ -116,7 +116,7 @@ int CSWSTrigger::GetCanFireMineOnObject(unsigned long oidObject, int bForce)
                             MAX_HOSTILE_REPUTATION ||
                         m_nFaction == pCreature->GetFactionId())
                     {
-                        bCanFire = 0;
+                        bCanFire = FALSE;
                     }
                 }
             }
@@ -124,19 +124,19 @@ int CSWSTrigger::GetCanFireMineOnObject(unsigned long oidObject, int bForce)
                          MAX_HOSTILE_REPUTATION ||
                      pCreature->GetFactionId() == m_nFaction)
             {
-                bCanFire = 0;
+                bCanFire = FALSE;
             }
         }
         if (pCreature->m_pStats->GetEffectImmunity(
                 CSWSEffectListHandler::IMMUNITY_TYPE_MINE, NULL))
         {
-            return 0;
+            return FALSE;
         }
     }
     return bCanFire;
 }
 // PC 0x0058D570  Xbox 0x00203B40
-void CSWSTrigger::OnEnterMine(int bForce)
+void CSWSTrigger::OnEnterMine(BOOL bForce)
 {
     CSWSCreature* pCreature =
         g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(m_oidLastEntered);
@@ -200,11 +200,11 @@ void CSWSTrigger::SetCreator(unsigned long oidCreator)
          GetServerExoApp()->GetPartyTable()->GetIsMember(
              oidCreator) != 0))
     {
-        m_bSetByPlayerParty = 1;
+        m_bSetByPlayerParty = TRUE;
     }
     else
     {
-        m_bSetByPlayerParty = 0;
+        m_bSetByPlayerParty = FALSE;
     }
 }
 // PC 0x0058C830  Xbox 0x00202BA0
@@ -225,11 +225,11 @@ int CSWSTrigger::GetTargetArea()
     return OBJECT_INVALID;
 }
 // PC 0x0058C8A0  Xbox 0x00202C10
-int CSWSTrigger::CalculateNearestPoint(const Vector& vPoint,
+BOOL CSWSTrigger::CalculateNearestPoint(const Vector& vPoint,
                                      Vector* pvNearestPoint)
 {
     Vector vNearest;
-    if (m_bMineTrigger != 0)
+    if (m_bMineTrigger != FALSE)
     {
         Vector vDirection;
         float fPrimaryRange;
@@ -301,7 +301,7 @@ int CSWSTrigger::CalculateNearestPoint(const Vector& vPoint,
         }
     }
     *pvNearestPoint = vNearest;
-    return 1;
+    return TRUE;
 }
 // PC 0x0058CC60  Xbox 0x00203140
 void CSWSTrigger::ComputeBoundingBox(float* pfMinimumX, float* pfMinimumY,
@@ -347,8 +347,8 @@ void CSWSTrigger::ComputeBoundingBox(float* pfMinimumX, float* pfMinimumY,
     *pfMaximumY = m_fBoundingMaxY;
 }
 // PC 0x0058CD80  Xbox 0x00203250
-int CSWSTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
-                                             const Vector& vEnd)
+BOOL CSWSTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
+                                              const Vector& vEnd)
 {
     CSWArea* pArea;
     int i;
@@ -371,11 +371,11 @@ int CSWSTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
                     m_pGeometry[nNextPoint].m_fX, m_pGeometry[nNextPoint].m_fY,
                     &fIntersectionY, &fIntersectionX) == 1)
             {
-                return 1;
+                return TRUE;
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0058EAE0  Xbox 0x00205170
 CSWSTrigger::CSWSTrigger(unsigned long oidId)
@@ -409,13 +409,13 @@ CSWSTrigger::CSWSTrigger(unsigned long oidId)
     m_oidLastLeft = OBJECT_INVALID;
     m_oidLastDisarmedBy = OBJECT_INVALID;
     m_nTriggerType = 0;
-    m_bMineTrigger = 0;
-    m_bTrapDetectable = 1;
-    m_bTrapDisarmable = 1;
-    m_bTrapFlagged = 0;
+    m_bMineTrigger = FALSE;
+    m_bTrapDetectable = TRUE;
+    m_bTrapDisarmable = TRUE;
+    m_bTrapFlagged = FALSE;
     m_sKeyName = "";
-    m_bAutoRemoveKey = 0;
-    m_bTrapOneShot = 1;
+    m_bAutoRemoveKey = FALSE;
+    m_bTrapOneShot = TRUE;
     m_nTrapType = 0xFF;
     m_nFaction = 0;
     m_nTrapDetectDC = 0;
@@ -437,20 +437,20 @@ CSWSTrigger::CSWSTrigger(unsigned long oidId)
     m_fHighlightHeight = 0.1f;
     m_nLoadScreenId = 0;
     m_nObjectIterator = 0;
-    m_bSetByPlayerParty = 0;
+    m_bSetByPlayerParty = FALSE;
     SetAnimation(TRAP_ANIMATION_ACTIVE);
 }
 // PC 0x0058ED70  Xbox 0x002053A0
-int CSWSTrigger::LoadFromTemplate(const CResRef& cResRef)
+BOOL CSWSTrigger::LoadFromTemplate(const CResRef& cResRef)
 {
     CResGFF* pRes = new CResGFF(2032, "UTT ", cResRef);
     CResStruct stTop;
-    int bSuccess;
+    BOOL bSuccess;
 
-    if (pRes->m_bLoaded == 0)
+    if (pRes->m_bLoaded == FALSE)
     {
         delete pRes;
-        return 0;
+        return FALSE;
     }
 
     pRes->GetTopLevelStruct(&stTop);
@@ -480,7 +480,7 @@ CSWSTrigger::~CSWSTrigger()
 }
 // PC 0x0058F030  Xbox 0x00205660
 void CSWSTrigger::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                            int bLoadingGame)
+                            BOOL bLoadingGame)
 {
     RemoveFromArea();
     if (pArea != NULL)
@@ -522,7 +522,7 @@ void CSWSTrigger::EventHandler(unsigned long nEventId, unsigned long oidCaller,
         CScriptEvent* pEvent = (CScriptEvent*)pEventData;
         if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER)
         {
-            int bForce = pEvent->GetInteger(0);
+            BOOL bForce = pEvent->GetInteger(0);
             m_oidLastEntered = pEvent->GetObjectID(0);
             CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()
                 ->GetCreatureByGameObjectID(pEvent->GetObjectID(0));
@@ -619,7 +619,7 @@ void CSWSTrigger::EventHandler(unsigned long nEventId, unsigned long oidCaller,
         else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_CLICK)
         {
             m_oidLastEntered = pEvent->GetObjectID(0);
-            int bNoClickScript = m_asScripts[SCRIPT_ONCLICK].IsEmpty();
+            BOOL bNoClickScript = m_asScripts[SCRIPT_ONCLICK].IsEmpty();
             if (!bNoClickScript)
                 bNoClickScript = m_asScripts[SCRIPT_ONCLICK] == "default";
             if (bNoClickScript && m_nTriggerType == TRIGGER_TYPE_AREA_TRANSITION)
@@ -664,11 +664,11 @@ void CSWSTrigger::AIUpdate()
         m_nLastHeartbeatTime = nNowTime;
     }
 
-    if (m_bMineTrigger != 0)
+    if (m_bMineTrigger != FALSE)
     {
         CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
         CSWSCreature* pPlayer = pServerApp->GetPlayerCreature();
-        if (m_bTrapFlagged == 0 &&
+        if (m_bTrapFlagged == FALSE &&
             (pPlayer == NULL ||
              (m_nFaction != pPlayer->m_pStats->m_nFactionId &&
               GetReputation(pPlayer->GetId(), 0) < MIN_FRIENDLY_REPUTATION &&
@@ -690,8 +690,8 @@ void CSWSTrigger::AIUpdate()
     RunActions(nNowDay, nNowTime, nTimer);
 }
 // PC 0x0058D8C0  Xbox 0x00203E90
-int CSWSTrigger::GetClosestPointWithinTrigger(const Vector& vPosition,
-                                              Vector* pvClosestPoint)
+BOOL CSWSTrigger::GetClosestPointWithinTrigger(const Vector& vPosition,
+                                               Vector* pvClosestPoint)
 {
     float fMinimumX;
     float fMinimumY;
@@ -722,12 +722,12 @@ int CSWSTrigger::GetClosestPointWithinTrigger(const Vector& vPosition,
     if (fClosestDistance < 1.0e10f)
     {
         *pvClosestPoint = vClosestPoint;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0058DA80  Xbox 0x002040C0
-int CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
 {
     int bSuccess;
 
@@ -806,7 +806,7 @@ int CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
         }
         m_asScripts[SCRIPT_ONTRAPTRIGGERED] = sTrapScript;
     }
-    int bTrapOneShot = m_bTrapOneShot;
+    BOOL bTrapOneShot = m_bTrapOneShot;
     m_bTrapOneShot = pRes->ReadFieldBYTE(pStruct, "TrapOneShot", bSuccess,
                                          bTrapOneShot);
 
@@ -816,7 +816,7 @@ int CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
         sLinkedTo =
             pRes->ReadFieldCExoString(pStruct, "LinkedTo", bSuccess, sDefault);
     }
-    if (bSuccess == 1)
+    if (bSuccess == TRUE)
     {
         m_sLinkedTo = sLinkedTo;
     }
@@ -828,13 +828,13 @@ int CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
         cLinkedToModule = pRes->ReadFieldCResRef(pStruct, "LinkedToModule",
                                                  bSuccess, cDefault);
     }
-    if (bSuccess == 1)
+    if (bSuccess == TRUE)
     {
         m_sLinkedToModule = cLinkedToModule.GetResRefStr();
     }
-    int bAutoRemoveKey = pRes->ReadFieldBYTE(pStruct, "AutoRemoveKey",
+    BOOL bAutoRemoveKey = pRes->ReadFieldBYTE(pStruct, "AutoRemoveKey",
                                              bSuccess, 0);
-    if (bSuccess == 1)
+    if (bSuccess == TRUE)
     {
         m_bAutoRemoveKey = bAutoRemoveKey;
     }
@@ -844,14 +844,14 @@ int CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
         CExoString sDefault("");
         sTag = pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, sDefault);
     }
-    if (bSuccess == 1)
+    if (bSuccess == TRUE)
     {
         SetTag(sTag);
     }
     m_lsName = pRes->ReadFieldCExoLocString(pStruct, "LocalizedName", bSuccess,
                                             CExoLocString());
     int nFaction = pRes->ReadFieldDWORD(pStruct, "Faction", bSuccess, 0);
-    if (bSuccess != 0)
+    if (bSuccess != FALSE)
     {
         m_nFaction = nFaction;
     }
@@ -860,10 +860,10 @@ int CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
         m_sKeyName =
             pRes->ReadFieldCExoString(pStruct, "KeyName", bSuccess, sDefault);
     }
-    int bTrapDisarmable = pRes->ReadFieldBYTE(pStruct, "TrapDisarmable",
+    BOOL bTrapDisarmable = pRes->ReadFieldBYTE(pStruct, "TrapDisarmable",
                                               bSuccess, 0);
     m_bTrapDisarmable = bTrapDisarmable;
-    int bTrapDetectable = pRes->ReadFieldBYTE(pStruct, "TrapDetectable",
+    BOOL bTrapDetectable = pRes->ReadFieldBYTE(pStruct, "TrapDetectable",
                                               bSuccess, 0);
     m_bTrapDetectable = bTrapDetectable;
 
@@ -889,7 +889,7 @@ int CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
         pStruct, "TransitionDestination", bSuccess, m_lsTransitionDestination);
 
     int nType = pRes->ReadFieldINT(pStruct, "Type", bSuccess, 0);
-    if (bSuccess == 1)
+    if (bSuccess == TRUE)
     {
         if (nType == 1)
         {
@@ -898,7 +898,7 @@ int CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
         }
         else if (nType == 2)
         {
-            m_bMineTrigger = 1;
+            m_bMineTrigger = TRUE;
             m_nCursor = 0;
         }
     }
@@ -911,7 +911,7 @@ int CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
     }
 
     Vector vPosition;
-    int bPositionSuccess = 0;
+    BOOL bPositionSuccess = FALSE;
     vPosition.m_fX = pRes->ReadFieldFLOAT(pStruct, "XPosition",
                                           bPositionSuccess, 0.0f);
     vPosition.m_fY = pRes->ReadFieldFLOAT(pStruct, "YPosition",
@@ -919,7 +919,7 @@ int CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
     vPosition.m_fZ = pRes->ReadFieldFLOAT(pStruct, "ZPosition",
                                           bPositionSuccess, 0.0f);
     Vector vOrientation;
-    int bOrientationSuccess = 0;
+    BOOL bOrientationSuccess = FALSE;
     vOrientation.m_fX = pRes->ReadFieldFLOAT(pStruct, "XOrientation",
                                              bOrientationSuccess, 0.0f);
     vOrientation.m_fY = pRes->ReadFieldFLOAT(pStruct, "YOrientation",
@@ -934,7 +934,7 @@ int CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
         vOrientation.Normalize();
     }
 
-    if (bOrientationSuccess == 1)
+    if (bOrientationSuccess == TRUE)
     {
         Quaternion qOldOrientation =
             YawPitchRoll(Yaw(m_vOrientation), 0.0f, 0.0f);
@@ -951,11 +951,11 @@ int CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
-    if (bPositionSuccess != 0)
+    if (bPositionSuccess != FALSE)
     {
         SetPosition(vPosition, 1, 1, 0);
     }
-    if (bOrientationSuccess != 0)
+    if (bOrientationSuccess != FALSE)
     {
         SetOrientation(vOrientation);
     }
@@ -966,16 +966,16 @@ int CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
         LoadTriggerGeometry(pRes, cGeometry);
     }
     m_nLoadScreenId = pRes->ReadFieldWORD(pStruct, "LoadScreenID", bSuccess, 0);
-    int bSetByPlayerParty = m_bSetByPlayerParty;
+    BOOL bSetByPlayerParty = m_bSetByPlayerParty;
     m_bSetByPlayerParty = pRes->ReadFieldBYTE(pStruct, "SetByPlayerParty",
                                               bSuccess, bSetByPlayerParty);
 
     g_pAppManager->GetServerExoApp()->GetModule()->AddObjectToLookupTable(
         m_sTag, GetId());
-    return 1;
+    return TRUE;
 }
 // PC 0x0058E660  Xbox 0x00204CE0
-int CSWSTrigger::SaveTrigger(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSTrigger::SaveTrigger(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList cList;
     CResStruct stPoint;
@@ -1043,7 +1043,7 @@ int CSWSTrigger::SaveTrigger(CResGFF* pRes, CResStruct* pStruct)
     {
         nType = 1;
     }
-    else if (m_bMineTrigger != 0)
+    else if (m_bMineTrigger != FALSE)
     {
         nType = 2;
     }
@@ -1072,7 +1072,7 @@ int CSWSTrigger::SaveTrigger(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldCExoLocString(pStruct, m_lsTransitionDestination,
                                   "TransitionDestination");
     pRes->WriteFieldBYTE(pStruct, m_bSetByPlayerParty, "SetByPlayerParty");
-    return 1;
+    return TRUE;
 }
 // PC 0x0058EE30  Xbox 0x00205460
 void CSWSTrigger::RemoveFromArea()
@@ -1120,16 +1120,16 @@ Vector CSWSTrigger::GetFacingPosition()
     return vFacing;
 }
 // PC 0x0058CE40  Xbox 0x00203310
-int CSWSTrigger::InTrigger(const Vector& vPosition)
+BOOL CSWSTrigger::InTrigger(const Vector& vPosition)
 {
-    if (m_bMineTrigger != 0)
+    if (m_bMineTrigger != FALSE)
     {
         Vector vOffset = vPosition - m_vPosition;
         if (vOffset * vOffset <= m_fTrapRadiusRange * m_fTrapRadiusRange)
         {
-            return 1;
+            return TRUE;
         }
-        return 0;
+        return FALSE;
     }
 
     int nIntersections = 0;
@@ -1197,7 +1197,7 @@ int CSWSTrigger::InTrigger(const Vector& vPosition)
 void CSWSTrigger::LoadTriggerGeometry(CResGFF* pRes, CResList& list)
 {
     CResStruct stPoint;
-    int bSuccess;
+    BOOL bSuccess;
     int i;
 
     m_nGeometryPointCount = pRes->GetListCount(&list);

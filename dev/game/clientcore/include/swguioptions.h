@@ -166,7 +166,7 @@ public:
     void SetNewOptions();
     void SetEAXText();
     void SetDescription(unsigned long nStrRef);
-    void EnableEAXControls(int bEnable);
+    void EnableEAXControls(BOOL bEnable);
     void OnEnterOption(CSWGuiControl* pControl);
     void OnDiscardChanges(CSWGuiControl* pControl);
     void OnEAXLeft(CSWGuiControl* pControl);
@@ -185,9 +185,9 @@ public:
     CSWGuiButton m_btnBack;
     CSWGuiButton m_btnDefault;
     CSWGuiButton m_btnCancel;
-    int m_bForceSoftware;
-    int m_bChanged;
-    int m_bDiscard;
+    BOOL m_bForceSoftware;
+    BOOL m_bChanged;
+    BOOL m_bDiscard;
 };
 
 class CSWGuiOptionsMouse : public CSWGuiPanel
@@ -230,7 +230,7 @@ public:
     CSWGuiListBox m_lbResolutions;
     CSWGuiButton m_btnAccept;
     CSWGuiButton m_btnBack;
-    int m_bResolutionChanged;
+    BOOL m_bResolutionChanged;
 };
 
 class CSWGuiOptionsGraphics : public CSWGuiPanel
@@ -265,7 +265,7 @@ public:
     CSWGuiButton m_btnAdvanced;
     CSWGuiButton m_btnBack;
     CSWGuiButton m_btnDefault;
-    int m_bReInitPending;
+    BOOL m_bReInitPending;
 };
 
 class CSWGuiOptionsGraphicsAdvanced : public CSWGuiPanel
@@ -317,11 +317,11 @@ public:
     int m_nMaxTexQual;
     int m_nAntiAlias;
     int m_nAnisotropy;
-    int m_bFrameBuffer;
-    int m_bVSync;
-    int m_bSoftShadows;
-    int m_bDiscard;
-    int m_bChanged;
+    BOOL m_bFrameBuffer;
+    BOOL m_bVSync;
+    BOOL m_bSoftShadows;
+    BOOL m_bDiscard;
+    BOOL m_bChanged;
     CSWGuiOptionsGraphics* m_pGraphics;
 };
 

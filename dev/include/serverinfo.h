@@ -24,8 +24,8 @@ class CPersistantWorldOptions
 public:
     CPersistantWorldOptions()
         : bVaultCharsOnly(0), bSaveCharsInSaveGame(1) {}
-    int bVaultCharsOnly;
-    int bSaveCharsInSaveGame;
+    BOOL bVaultCharsOnly;
+    BOOL bSaveCharsInSaveGame;
 };
 
 class CServerInfo
@@ -54,28 +54,28 @@ public:
 
     CExoString m_sXboxUnmapped028;
 #endif
-    int m_bAllowLocal;
-    int m_bAllowServer;
-    int m_bAllowVault;
-    int m_bFixedParties;
-    int m_bAllowFighter;
-    int m_bAllowBarbarian;
-    int m_bAllowRanger;
-    int m_bAllowPaladin;
-    int m_bAllowWizard;
-    int m_bAllowSorcerer;
-    int m_bAllowCleric;
-    int m_bAllowDruid;
-    int m_bAllowRogue;
-    int m_bAllowBard;
-    int m_bAllowMonk;
-    int m_bAllowHuman;
-    int m_bAllowElf;
-    int m_bAllowDwarf;
-    int m_bAllowGnome;
-    int m_bAllowHalfling;
-    int m_bAllowHalfOrc;
-    int m_bAllowHalfElf;
+    BOOL m_bAllowLocal;
+    BOOL m_bAllowServer;
+    BOOL m_bAllowVault;
+    BOOL m_bFixedParties;
+    BOOL m_bAllowFighter;
+    BOOL m_bAllowBarbarian;
+    BOOL m_bAllowRanger;
+    BOOL m_bAllowPaladin;
+    BOOL m_bAllowWizard;
+    BOOL m_bAllowSorcerer;
+    BOOL m_bAllowCleric;
+    BOOL m_bAllowDruid;
+    BOOL m_bAllowRogue;
+    BOOL m_bAllowBard;
+    BOOL m_bAllowMonk;
+    BOOL m_bAllowHuman;
+    BOOL m_bAllowElf;
+    BOOL m_bAllowDwarf;
+    BOOL m_bAllowGnome;
+    BOOL m_bAllowHalfling;
+    BOOL m_bAllowHalfOrc;
+    BOOL m_bAllowHalfElf;
     int m_nMaxPlayers;
     int m_nMaxParties;
     int m_nMaxItemPoints;
@@ -83,34 +83,34 @@ public:
     int m_nMinLevel;
     int m_nMaxLevel;
     int m_nPVP;
-    int m_bAllKillable;
-    int m_bNonPartyKillable;
-    int m_bRequireResurrection;
-    int m_bLoseStolenItems;
-    int m_bLoseItems;
-    int m_bLoseExp;
-    int m_bLoseGold;
+    BOOL m_bAllKillable;
+    BOOL m_bNonPartyKillable;
+    BOOL m_bRequireResurrection;
+    BOOL m_bLoseStolenItems;
+    BOOL m_bLoseItems;
+    BOOL m_bLoseExp;
+    BOOL m_bLoseGold;
     int m_nLoseGoldNum;
     int m_nLoseExpNum;
     int m_nLoseItemsNum;
-    int m_bPauseAndPlay;
+    BOOL m_bPauseAndPlay;
 #ifdef _XBOX
-    int m_bOnePartyOnly;
-    int m_bEnforceLegalCharacters;
+    BOOL m_bOnePartyOnly;
+    BOOL m_bEnforceLegalCharacters;
 #endif
-    int m_bItemLevelRestrictions;
-    int m_bResetOnVacant;
-    int m_bResetOnVictory;
-    int m_bResetOnFailure;
-    int m_bResetOnDeath;
-    int m_bResetOnPartyDeath;
-    int m_bAutoSaveAtIntervals;
-    int m_bAutoSaveAtSavePoints;
-    int m_bAutoSaveOnPlayerChange;
+    BOOL m_bItemLevelRestrictions;
+    BOOL m_bResetOnVacant;
+    BOOL m_bResetOnVictory;
+    BOOL m_bResetOnFailure;
+    BOOL m_bResetOnDeath;
+    BOOL m_bResetOnPartyDeath;
+    BOOL m_bAutoSaveAtIntervals;
+    BOOL m_bAutoSaveAtSavePoints;
+    BOOL m_bAutoSaveOnPlayerChange;
     int m_nAutoSaveInterval;
     CPersistantWorldOptions m_PersistantWorldOptions;
 
-    int m_bSuppressBaseServerVault;
+    BOOL m_bSuppressBaseServerVault;
     CExoString m_sModuleName;
 #ifdef _XBOX
 

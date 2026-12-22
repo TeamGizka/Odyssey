@@ -16,7 +16,7 @@ public:
     CSWVarTable();
 
     int GetLocalBoolean(int nIndex);
-    void SetLocalBoolean(int nIndex, int bValue);
+    void SetLocalBoolean(int nIndex, BOOL bValue);
     unsigned char GetLocalNumber(int nIndex);
     void SetLocalNumber(int nIndex, unsigned char nValue);
     void SaveVarTable(CResGFF* pRes, CResStruct* pStruct);
@@ -89,7 +89,7 @@ public:
     ~CSWSScriptVarTable();
 
     CSWSScriptVar* MatchIndex(const CExoString& sName, unsigned long nType,
-                              int bCreate);
+                              BOOL bCreate);
     void DeleteIndex(const CExoString& sName, unsigned long nType);
 
     int GetInt(const CExoString& sName);
@@ -98,7 +98,7 @@ public:
     unsigned long GetObject(const CExoString& sName);
     CScriptLocation GetLocation(const CExoString& sName);
 
-    void SetInt(const CExoString& sName, int nValue, int bLoading);
+    void SetInt(const CExoString& sName, int nValue, BOOL bLoading);
     void SetFloat(const CExoString& sName, float fValue);
     void SetString(const CExoString& sName, CExoString& sValue);
     void SetObject(const CExoString& sName, unsigned long oidValue);
@@ -154,24 +154,24 @@ public:
     int AddIdentifierString(const CExoString& sIdentifier);
     int FindIdentifierIndex(const CExoString& sIdentifier);
     int GetBit(unsigned char* pValues, int nIndex);
-    void SetBit(unsigned char* pValues, int nIndex, int bValue);
+    void SetBit(unsigned char* pValues, int nIndex, BOOL bValue);
     void GetValueBoolean(const CExoString& sIdentifier, int& bValue);
     void GetValueNumber(const CExoString& sIdentifier, char& cValue);
     void GetValueLocation(const CExoString& sIdentifier,
                           CScriptLocation& lValue);
     void GetValueString(const CExoString& sIdentifier, CExoString& sValue);
-    void SetValueBoolean(const CExoString& sIdentifier, int bValue);
+    void SetValueBoolean(const CExoString& sIdentifier, BOOL bValue);
     void SetValueNumber(const CExoString& sIdentifier, char cValue);
     void SetValueLocation(const CExoString& sIdentifier,
                           const CScriptLocation& lValue);
     void SetValueString(const CExoString& sIdentifier,
                         const CExoString& sValue);
-    void WriteTable(const CExoString& sFileName, int bWriteCatalogue);
+    void WriteTable(const CExoString& sFileName, BOOL bWriteCatalogue);
     void ReadTableWithoutCatalogue(CResGFF* pRes, CResStruct& sStruct);
     void ClearIdentifiers();
     void ClearValues();
     void ReadTableWithCatalogue(CResGFF* pRes, CResStruct& sStruct);
-    int ReadTable(const CExoString& sFileName);
+    BOOL ReadTable(const CExoString& sFileName);
     void Save(const CExoString& sDirectory);
     int Load();
     void ReadCatalogue(const CResRef& cResRef);

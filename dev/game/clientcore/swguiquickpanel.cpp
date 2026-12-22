@@ -237,9 +237,9 @@ void CSWGuiQuickPanel::OnPanelAdded()
 #endif
 }
 // PC 0x006F0280  Xbox 0x00128860
-void CSWGuiQuickPanel::HandleInputEvent(int nEvent, int bPressed)
+void CSWGuiQuickPanel::HandleInputEvent(int nEvent, BOOL bPressed)
 {
-    if (bPressed != 0)
+    if (bPressed != FALSE)
     {
         switch (nEvent)
         {

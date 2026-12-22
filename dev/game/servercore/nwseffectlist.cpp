@@ -270,7 +270,7 @@ CSWSEffectListHandler::~CSWSEffectListHandler()
 // PC 0x004D8320  Xbox 0x001F5C10
 int CSWSEffectListHandler::OnEffectApplied(CSWSObject* pObject,
                                            CGameEffect* pEffect,
-                                           int bLoadingModule)
+                                           BOOL bLoadingModule)
 {
     int nEffectType;
     EffectAppliedHandler pHandler;
@@ -298,7 +298,7 @@ int CSWSEffectListHandler::OnEffectRemoved(CSWSObject* pObject,
 // PC 0x004D83A0  Xbox 0x001F5CA0
 int CSWSEffectListHandler::OnApplyAssuredHit(CSWSObject* pObject,
                                              CGameEffect* pEffect,
-                                             int bLoadingModule)
+                                             BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     int nResult;
@@ -307,9 +307,9 @@ int CSWSEffectListHandler::OnApplyAssuredHit(CSWSObject* pObject,
     if (pObject != NULL && pObject->AsSWSCreature() != NULL)
     {
         pCreature = pObject->AsSWSCreature();
-        if (pEffect != NULL && pCreature->m_bAssuredHit == 0)
+        if (pEffect != NULL && pCreature->m_bAssuredHit == FALSE)
         {
-            pCreature->m_bAssuredHit = 1;
+            pCreature->m_bAssuredHit = TRUE;
             nResult = 0;
         }
     }
@@ -321,14 +321,14 @@ int CSWSEffectListHandler::OnRemoveAssuredHit(CSWSObject* pObject,
 {
     if (pObject != NULL && pObject->AsSWSCreature() != NULL)
     {
-        pObject->AsSWSCreature()->m_bAssuredHit = 0;
+        pObject->AsSWSCreature()->m_bAssuredHit = FALSE;
     }
     return 1;
 }
 // PC 0x004D8420  Xbox 0x001F5D20
 int CSWSEffectListHandler::OnApplyAssuredDeflection(CSWSObject* pObject,
                                                     CGameEffect* pEffect,
-                                                    int bLoadingModule)
+                                                    BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     int nResult;
@@ -337,13 +337,13 @@ int CSWSEffectListHandler::OnApplyAssuredDeflection(CSWSObject* pObject,
     if (pObject != NULL && pObject->AsSWSCreature() != NULL)
     {
         pCreature = pObject->AsSWSCreature();
-        if (pCreature->m_bAssuredDeflection == 0 &&
-            pCreature->m_bHasAssuredDeflection == 0 && pEffect != NULL)
+        if (pCreature->m_bAssuredDeflection == FALSE &&
+            pCreature->m_bHasAssuredDeflection == FALSE && pEffect != NULL)
         {
-            pCreature->m_bHasAssuredDeflection = 1;
+            pCreature->m_bHasAssuredDeflection = TRUE;
             if (pEffect->GetInteger(0) != 0)
             {
-                pCreature->m_bAssuredDeflection = 1;
+                pCreature->m_bAssuredDeflection = TRUE;
             }
             nResult = 0;
         }
@@ -356,15 +356,15 @@ int CSWSEffectListHandler::OnRemoveAssuredDeflection(CSWSObject* pObject,
 {
     if (pObject != NULL && pObject->AsSWSCreature() != NULL)
     {
-        pObject->AsSWSCreature()->m_bHasAssuredDeflection = 0;
-        pObject->AsSWSCreature()->m_bAssuredDeflection = 0;
+        pObject->AsSWSCreature()->m_bHasAssuredDeflection = FALSE;
+        pObject->AsSWSCreature()->m_bAssuredDeflection = FALSE;
     }
     return 1;
 }
 // PC 0x004D84D0  Xbox 0x001F5DD0
 int CSWSEffectListHandler::OnApplyAbilityIncrease(CSWSObject* pObject,
                                                   CGameEffect* pEffect,
-                                                  int bLoadingModule)
+                                                  BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     int nValue;
@@ -377,7 +377,7 @@ int CSWSEffectListHandler::OnApplyAbilityIncrease(CSWSObject* pObject,
     {
         pCreature = pObject->AsSWSCreature();
         nValue = pEffect->GetInteger(1);
-        if (bLoadingModule == 0 &&
+        if (bLoadingModule == FALSE &&
             (((CSWSObject*)pCreature)->GetDead() != 0 ||
              ((CSWSObject*)pCreature)->GetIsPCDying() != 0 ||
              pCreature->GetDeadTemp() != 0))
@@ -404,7 +404,7 @@ int CSWSEffectListHandler::OnRemoveAbilityIncrease(CSWSObject* pObject,
 // PC 0x004D8590  Xbox 0x001F5E90
 int CSWSEffectListHandler::OnApplyAbilityDecrease(CSWSObject* pObject,
                                                   CGameEffect* pEffect,
-                                                  int bLoadingModule)
+                                                  BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCreatureStats* pStats;
@@ -429,14 +429,14 @@ int CSWSEffectListHandler::OnApplyAbilityDecrease(CSWSObject* pObject,
             return 1;
         }
         nValue = pEffect->GetInteger(1);
-        if (bLoadingModule == 0 &&
+        if (bLoadingModule == FALSE &&
             (((CSWSObject*)pCreature)->GetDead() != 0 ||
              ((CSWSObject*)pCreature)->GetIsPCDying() != 0 ||
              pCreature->GetDeadTemp() != 0))
         {
             return 1;
         }
-        if (nValue < 1 || pCreature->m_bPlotObject != 0)
+        if (nValue < 1 || pCreature->m_bPlotObject != FALSE)
         {
             return 1;
         }
@@ -459,9 +459,9 @@ int CSWSEffectListHandler::OnRemoveAbilityDecrease(CSWSObject* pObject,
 // PC 0x004D8680  Xbox 0x001F5F80
 int CSWSEffectListHandler::OnApplySummonCreature(CSWSObject* pObject,
                                                   CGameEffect* pEffect,
-                                                  int bLoadingModule)
+                                                  BOOL bLoadingModule)
 {
-    if (bLoadingModule == 1)
+    if (bLoadingModule == TRUE)
         return 0;
 
     CSWSCreature* pSummoner = pObject->AsSWSCreature();
@@ -571,14 +571,14 @@ int CSWSEffectListHandler::OnRemoveSummonParty(CSWSObject* pObject,
     return 1;
 }
 // PC 0x004D8A40  Xbox 0x001F6360
-int CSWSEffectListHandler::OnApplySummonParty(CSWSObject* pObject,
+BOOL CSWSEffectListHandler::OnApplySummonParty(CSWSObject* pObject,
                                                CGameEffect* pEffect,
-                                               int bLoadingModule)
+                                               BOOL bLoadingModule)
 {
     if (g_pAppManager->GetClientExoApp()->GetSWParty()->m_nCharacters >=
         CSWParty::MAX_MEMBERS)
     {
-        return 1;
+        return TRUE;
     }
 
     CSWSCreature* pCreature = pObject->AsSWSCreature();
@@ -619,7 +619,7 @@ int CSWSEffectListHandler::OnApplySummonParty(CSWSObject* pObject,
                 fZ = vTargetPosition.m_fZ;
             }
             pCreature->AddToArea(pArea, fX, fY, fZ, 0, 0);
-            pCreature->m_bCreationScriptFired = 1;
+            pCreature->m_bCreationScriptFired = TRUE;
             g_pVirtualMachine->RunScript(
                 &pCreature->m_sScripts[CSWSCreature::SCRIPT_SPAWN],
                 pCreature->GetId(), 1);
@@ -630,12 +630,12 @@ int CSWSEffectListHandler::OnApplySummonParty(CSWSObject* pObject,
             delete pCreature;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004D8CB0  Xbox 0x001F65E0
 int CSWSEffectListHandler::OnApplySavingThrowIncrease(CSWSObject* pObject,
                                                       CGameEffect* pEffect,
-                                                      int bLoadingModule)
+                                                      BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
 
@@ -648,7 +648,7 @@ int CSWSEffectListHandler::OnApplySavingThrowIncrease(CSWSObject* pObject,
             {
                 return 1;
             }
-            pCreature->m_bUpdateCombatInformation = 1;
+            pCreature->m_bUpdateCombatInformation = TRUE;
         }
     }
     return 0;
@@ -656,7 +656,7 @@ int CSWSEffectListHandler::OnApplySavingThrowIncrease(CSWSObject* pObject,
 // PC 0x004D8D00  Xbox 0x001F6630
 int CSWSEffectListHandler::OnApplySavingThrowDecrease(CSWSObject* pObject,
                                                       CGameEffect* pEffect,
-                                                      int bLoadingModule)
+                                                      BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCreature* pCreator;
@@ -667,18 +667,18 @@ int CSWSEffectListHandler::OnApplySavingThrowDecrease(CSWSObject* pObject,
         pCreator = g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
             pEffect->m_oidCreator);
         if (pCreature->m_pStats->GetEffectImmunity(IMMUNITY_TYPE_SAVING_THROW_DECREASE, pCreator) != 0 ||
-            pEffect->GetInteger(0) < 1 || pCreature->m_bPlotObject != 0)
+            pEffect->GetInteger(0) < 1 || pCreature->m_bPlotObject != FALSE)
         {
             return 1;
         }
-        pCreature->m_bUpdateCombatInformation = 1;
+        pCreature->m_bUpdateCombatInformation = TRUE;
     }
     return 0;
 }
 // PC 0x004D8D80  Xbox 0x001F66B0
 int CSWSEffectListHandler::OnApplyACIncrease(CSWSObject* pObject,
                                              CGameEffect* pEffect,
-                                             int bLoadingModule)
+                                             BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     int nType;
@@ -742,7 +742,7 @@ int CSWSEffectListHandler::OnApplyACIncrease(CSWSObject* pObject,
 // PC 0x004D8F80  Xbox 0x001F68B0
 int CSWSEffectListHandler::OnApplyACDecrease(CSWSObject* pObject,
                                              CGameEffect* pEffect,
-                                             int bLoadingModule)
+                                             BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCreature* pCreator;
@@ -767,7 +767,7 @@ int CSWSEffectListHandler::OnApplyACDecrease(CSWSObject* pObject,
         nLawChaos = pEffect->GetInteger(3);
         nGoodEvil = pEffect->GetInteger(4);
         pEffect->GetInteger(5);
-        if (nPenalty < 1 || pCreature->m_bPlotObject != 0)
+        if (nPenalty < 1 || pCreature->m_bPlotObject != FALSE)
         {
             return 1;
         }
@@ -812,7 +812,7 @@ int CSWSEffectListHandler::OnApplyACDecrease(CSWSObject* pObject,
 // PC 0x004D9120  Xbox 0x001F6A50
 int CSWSEffectListHandler::OnApplyAttackIncrease(CSWSObject* pObject,
                                                  CGameEffect* pEffect,
-                                                 int bLoadingModule)
+                                                 BOOL bLoadingModule)
 {
     if (pObject->AsSWSCreature() != NULL && pEffect != NULL)
     {
@@ -820,14 +820,14 @@ int CSWSEffectListHandler::OnApplyAttackIncrease(CSWSObject* pObject,
         {
             return 1;
         }
-        pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+        pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
     }
     return 0;
 }
 // PC 0x004D9170  Xbox 0x001F6AD0
 int CSWSEffectListHandler::OnApplyAttackDecrease(CSWSObject* pObject,
                                                  CGameEffect* pEffect,
-                                                 int bLoadingModule)
+                                                 BOOL bLoadingModule)
 {
     CSWSCreature* pCreator;
     CSWSCreatureStats* pStats;
@@ -839,7 +839,7 @@ int CSWSEffectListHandler::OnApplyAttackDecrease(CSWSObject* pObject,
         {
             return 1;
         }
-        if (pObject->m_bPlotObject != 0)
+        if (pObject->m_bPlotObject != FALSE)
         {
             return 1;
         }
@@ -851,25 +851,25 @@ int CSWSEffectListHandler::OnApplyAttackDecrease(CSWSObject* pObject,
         {
             return 1;
         }
-        pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+        pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
     }
     return 0;
 }
 // PC 0x004D9200  Xbox 0x001F6B60
 int CSWSEffectListHandler::OnApplyDamageIncrease(CSWSObject* pObject,
                                                  CGameEffect* pEffect,
-                                                 int bLoadingModule)
+                                                 BOOL bLoadingModule)
 {
     if (pObject->AsSWSCreature() != NULL)
     {
-        pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+        pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
     }
     return 0;
 }
 // PC 0x004D9230  Xbox 0x001F6B90
 int CSWSEffectListHandler::OnApplyDamageDecrease(CSWSObject* pObject,
                                                  CGameEffect* pEffect,
-                                                 int bLoadingModule)
+                                                 BOOL bLoadingModule)
 {
     CSWSCreature* pCreator;
     CSWSCreatureStats* pStats;
@@ -885,7 +885,7 @@ int CSWSEffectListHandler::OnApplyDamageDecrease(CSWSObject* pObject,
         {
             return 1;
         }
-        pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+        pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
     }
     return 0;
 }
@@ -895,7 +895,7 @@ int CSWSEffectListHandler::OnRemoveSavingThrowIncrease(CSWSObject* pObject,
 {
     if (pObject->AsSWSCreature() != NULL)
     {
-        pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+        pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
     }
     return 1;
 }
@@ -905,7 +905,7 @@ int CSWSEffectListHandler::OnRemoveSavingThrowDecrease(CSWSObject* pObject,
 {
     if (pObject->AsSWSCreature() != NULL)
     {
-        pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+        pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
     }
     return 1;
 }
@@ -915,7 +915,7 @@ int CSWSEffectListHandler::OnRemoveAttackIncrease(CSWSObject* pObject,
 {
     if (pObject->AsSWSCreature() != NULL)
     {
-        pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+        pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
     }
     return 1;
 }
@@ -925,7 +925,7 @@ int CSWSEffectListHandler::OnRemoveAttackDecrease(CSWSObject* pObject,
 {
     if (pObject->AsSWSCreature() != NULL)
     {
-        pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+        pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
     }
     return 1;
 }
@@ -935,7 +935,7 @@ int CSWSEffectListHandler::OnRemoveDamageIncrease(CSWSObject* pObject,
 {
     if (pObject->AsSWSCreature() != NULL)
     {
-        pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+        pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
     }
     return 1;
 }
@@ -945,14 +945,14 @@ int CSWSEffectListHandler::OnRemoveDamageDecrease(CSWSObject* pObject,
 {
     if (pObject->AsSWSCreature() != NULL)
     {
-        pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+        pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
     }
     return 1;
 }
 // PC 0x004D92D0  Xbox 0x001F6C00
 int CSWSEffectListHandler::OnApplyTemporaryHitpoints(CSWSObject* pObject,
                                                      CGameEffect* pEffect,
-                                                     int bLoadingModule)
+                                                     BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     short nTemporaryHitPoints;
@@ -974,9 +974,9 @@ int CSWSEffectListHandler::OnRemoveTemporaryHitpoints(CSWSObject* pObject,
                                                       CGameEffect* pEffect)
 {
     CSWSCreature* pCreature;
-    int bWasPCDying;
-    int bWasDead;
-    int bWasDeadTemp;
+    BOOL bWasPCDying;
+    BOOL bWasDead;
+    BOOL bWasDeadTemp;
 
     if (pObject->AsSWSCreature() != NULL)
     {
@@ -1047,7 +1047,7 @@ int CSWSEffectListHandler::OnRemoveTemporaryHitpoints(CSWSObject* pObject,
 // PC 0x004D9620  Xbox 0x001F6F50
 int CSWSEffectListHandler::OnApplyDamageImmunityIncrease(CSWSObject* pObject,
                                                          CGameEffect* pEffect,
-                                                         int bLoadingModule)
+                                                         BOOL bLoadingModule)
 {
     int nDamageType;
     int nPercent;
@@ -1068,7 +1068,7 @@ int CSWSEffectListHandler::OnApplyDamageImmunityIncrease(CSWSObject* pObject,
 // PC 0x004D9680  Xbox 0x001F6FB0
 int CSWSEffectListHandler::OnApplyDamageImmunityDecrease(CSWSObject* pObject,
                                                          CGameEffect* pEffect,
-                                                         int bLoadingModule)
+                                                         BOOL bLoadingModule)
 {
     int nDamageType;
     int nPercent;
@@ -1085,7 +1085,7 @@ int CSWSEffectListHandler::OnApplyDamageImmunityDecrease(CSWSObject* pObject,
         {
             return 1;
         }
-        if (pObject->m_bPlotObject != 0)
+        if (pObject->m_bPlotObject != FALSE)
         {
             return 1;
         }
@@ -1110,13 +1110,13 @@ int CSWSEffectListHandler::OnApplyDamageImmunityDecrease(CSWSObject* pObject,
 // PC 0x004D9720  Xbox 0x001F7050
 int CSWSEffectListHandler::OnApplyEntangled(CSWSObject* pObject,
                                           CGameEffect* pEffect,
-                                          int bLoadingModule)
+                                          BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCreature* pCreator;
     CSWSCreatureStats* pStats;
-    int bImmune;
-    int bPlot;
+    BOOL bImmune;
+    BOOL bPlot;
     CSWCCMessageData* pMessageData;
     CSWCCMessageData* pCreatorMessageData;
     CGameEffect* pAttackEffect;
@@ -1131,7 +1131,7 @@ int CSWSEffectListHandler::OnApplyEntangled(CSWSObject* pObject,
         pStats = pCreature->m_pStats;
         bImmune = pStats->GetEffectImmunity(
             CSWSCreatureStats::IMMUNITY_TYPE_ENTANGLE, pCreator);
-        if (bImmune != 0)
+        if (bImmune != FALSE)
         {
             pMessageData = new CSWCCMessageData;
             pMessageData->SetObjectID(0, pObject->GetId());
@@ -1147,7 +1147,7 @@ int CSWSEffectListHandler::OnApplyEntangled(CSWSObject* pObject,
             return 1;
         }
         bPlot = pCreature->m_bPlotObject;
-        if (bPlot != 0)
+        if (bPlot != FALSE)
         {
             return 1;
         }
@@ -1190,7 +1190,7 @@ int CSWSEffectListHandler::OnRemoveEntangled(CSWSObject* pObject,
 // PC 0x004D99B0  Xbox 0x001F72F0
 int CSWSEffectListHandler::OnApplyKnockdown(CSWSObject* pObject,
                                            CGameEffect* pEffect,
-                                           int bLoadingModule)
+                                           BOOL bLoadingModule)
 {
     unsigned long oidCreator = pEffect->m_oidCreator;
     CSWSCreature* pCreature = pObject->AsSWSCreature();
@@ -1216,7 +1216,7 @@ int CSWSEffectListHandler::OnApplyKnockdown(CSWSObject* pObject,
                 CSWSCreature::FEEDBACK_KNOCKDOWN_IMMUNITY, pMessageData);
             return 1;
         }
-        if (pCreature->m_bPlotObject != 0)
+        if (pCreature->m_bPlotObject != FALSE)
         {
             return 1;
         }
@@ -1272,7 +1272,7 @@ int CSWSEffectListHandler::OnRemoveKnockdown(CSWSObject* pObject,
     }
 
     pCombatRound = pCreature->m_pcCombatRound;
-    if (pCombatRound->m_bRoundPaused != 0)
+    if (pCombatRound->m_bRoundPaused != FALSE)
     {
         pCombatRound->SetRoundPaused(0, OBJECT_INVALID);
         pCreature->m_pcCombatRound->SetPauseTimer(0, 0);
@@ -1291,7 +1291,7 @@ int CSWSEffectListHandler::OnRemoveKnockdown(CSWSObject* pObject,
 // PC 0x004D9CE0  Xbox 0x001F7670
 int CSWSEffectListHandler::OnApplyDisarm(CSWSObject* pObject,
                                        CGameEffect* pEffect,
-                                       int bLoadingModule)
+                                       BOOL bLoadingModule)
 {
     if (pObject->AsSWSCreature() != NULL)
     {
@@ -1327,7 +1327,7 @@ int CSWSEffectListHandler::OnApplyDisarm(CSWSObject* pObject,
                     }
                     return 1;
                 }
-                else if (pItem->m_bDestroyable == 1)
+                else if (pItem->m_bDestroyable == TRUE)
                 {
                     g_pAppManager->GetServerExoApp()->GetServerAIMaster()
                         ->AddEventDeltaTime(0, 0, pCreator->GetId(), pItem->GetId(),
@@ -1359,7 +1359,7 @@ int CSWSEffectListHandler::OnApplyDisarm(CSWSObject* pObject,
                         pItem->AddToArea(pCreature->GetArea(), vSafePosition.m_fX,
                             vSafePosition.m_fY, vSafePosition.m_fZ, 1);
                     }
-                    else if (pItem->m_bDestroyable == 1)
+                    else if (pItem->m_bDestroyable == TRUE)
                     {
                         g_pAppManager->GetServerExoApp()->GetServerAIMaster()
                             ->AddEventDeltaTime(0, 0, pCreator->GetId(), pItem->GetId(),
@@ -1374,7 +1374,7 @@ int CSWSEffectListHandler::OnApplyDisarm(CSWSObject* pObject,
 // PC 0x004DA050  Xbox 0x001F79F0
 int CSWSEffectListHandler::OnApplySetAIState(CSWSObject* pObject,
                                              CGameEffect* pEffect,
-                                             int bLoadingModule)
+                                             BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     short nAIStateFlags;
@@ -1393,7 +1393,7 @@ int CSWSEffectListHandler::OnApplySetAIState(CSWSObject* pObject,
 // PC 0x004DA090  Xbox 0x001F7A30
 int CSWSEffectListHandler::OnApplyDeaf(CSWSObject* pObject,
                                       CGameEffect* pEffect,
-                                      int bLoadingModule)
+                                      BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCreature* pCreator;
@@ -1401,7 +1401,7 @@ int CSWSEffectListHandler::OnApplyDeaf(CSWSObject* pObject,
     CSWCCMessageData* pCreatorMessageData;
     CGameEffect* pAIStateEffect;
     CGameEffect* pSpellFailureEffect;
-    int bPlot;
+    BOOL bPlot;
 
     if (pObject->AsSWSCreature() != NULL)
     {
@@ -1410,9 +1410,9 @@ int CSWSEffectListHandler::OnApplyDeaf(CSWSObject* pObject,
         pCreator = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
             oidCreator);
         CSWSCreatureStats* pStats = pCreature->m_pStats;
-        int bImmune = pStats->GetEffectImmunity(
+        BOOL bImmune = pStats->GetEffectImmunity(
             CSWSCreatureStats::IMMUNITY_TYPE_DEAFNESS, pCreator);
-        if (bImmune != 0)
+        if (bImmune != FALSE)
         {
             pMessageData = new CSWCCMessageData;
             pMessageData->SetObjectID(0, pObject->GetId());
@@ -1428,7 +1428,7 @@ int CSWSEffectListHandler::OnApplyDeaf(CSWSObject* pObject,
             return 1;
         }
         bPlot = pCreature->m_bPlotObject;
-        if (bPlot != 0)
+        if (bPlot != FALSE)
         {
             return 1;
         }
@@ -1446,14 +1446,14 @@ int CSWSEffectListHandler::OnApplyDeaf(CSWSObject* pObject,
 // PC 0x004DA260  Xbox 0x001F7C10
 int CSWSEffectListHandler::OnApplyEnemyAttackBonus(CSWSObject* pObject,
                                                    CGameEffect* pEffect,
-                                                   int bLoadingModule)
+                                                   BOOL bLoadingModule)
 {
     CSWSCreatureStats* pStats;
     char nEnemyAttackBonus;
 
     if (pObject->AsSWSCreature() != NULL)
     {
-        if (pObject->AsSWSCreature()->m_bPlotObject != 0)
+        if (pObject->AsSWSCreature()->m_bPlotObject != FALSE)
         {
             return 1;
         }
@@ -1470,7 +1470,7 @@ int CSWSEffectListHandler::OnApplyEnemyAttackBonus(CSWSObject* pObject,
 // PC 0x004DA2C0  Xbox 0x001F7C70
 int CSWSEffectListHandler::OnApplyArcaneSpellFailure(CSWSObject* pObject,
                                                      CGameEffect* pEffect,
-                                                     int bLoadingModule)
+                                                     BOOL bLoadingModule)
 {
     CSWSCreatureStats* pStats;
     unsigned char nFailure;
@@ -1482,7 +1482,7 @@ int CSWSEffectListHandler::OnApplyArcaneSpellFailure(CSWSObject* pObject,
         {
             if (pObject->AsSWSCreature() != NULL)
             {
-                pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+                pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
             }
             nFailure = pStats->m_nArcaneSpellFailure;
             pStats->SetArcaneSpellFailure(nFailure + pEffect->GetInteger(0));
@@ -1493,32 +1493,32 @@ int CSWSEffectListHandler::OnApplyArcaneSpellFailure(CSWSObject* pObject,
 // PC 0x004DA330  Xbox 0x001F7CF0
 int CSWSEffectListHandler::OnApplySetStateInternal(CSWSObject* pObject,
                                                  CGameEffect* pEffect,
-                                                 int bLoadingModule)
+                                                 BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CGameEffect* pAIStateEffect;
     CGameEffect* pVisualEffect;
     CGameEffect* pSaveEffect;
     int nState;
-    int bActionsCleared;
+    BOOL bActionsCleared;
     unsigned long nExpiryDay;
     unsigned long nExpiryTime;
 
     pCreature = pObject->AsSWSCreature();
-    bActionsCleared = 0;
+    bActionsCleared = FALSE;
     if (pCreature != NULL && pEffect != NULL)
     {
         nState = pEffect->GetInteger(0);
         pCreature->m_nLastHeartbeatDay = 0;
         pCreature->m_nLastHeartbeatTime = 1;
-        bActionsCleared = 0;
+        bActionsCleared = FALSE;
         if (nState != STATE_FORCE_PUSH)
         {
             pCreature->m_bCommandable = 1;
             pCreature->ClearAllActions(1);
             pCreature->m_pcCombatRound->RemoveAllActions();
             pCreature->m_bCommandable = 0;
-            bActionsCleared = 1;
+            bActionsCleared = TRUE;
         }
         switch (nState)
         {
@@ -1608,14 +1608,14 @@ int CSWSEffectListHandler::OnApplySetStateInternal(CSWSObject* pObject,
     unsigned long oidCreator = pEffect->m_oidCreator;
     CSWSCreature* pCreator = g_pAppManager->GetServerExoApp()
         ->GetCreatureByGameObjectID(oidCreator);
-    if (bActionsCleared == 0 && pCreator != NULL)
+    if (bActionsCleared == FALSE && pCreator != NULL)
     {
         CSWSCombatAttackData* pAttack = pCreator->m_pcCombatRound->GetAttack(
             pCreator->m_pcCombatRound->m_nCurrentAttack);
         if (pAttack != NULL)
         {
             pAttack->m_EffectBreakdown.m_nState = (unsigned char)nState;
-            pAttack->m_EffectBreakdown.m_bEffectApplied = 1;
+            pAttack->m_EffectBreakdown.m_bEffectApplied = TRUE;
             pCreator->SetAttackSummaryFeedbackEffectData(nState, pCreature->GetId());
         }
     }
@@ -1658,7 +1658,7 @@ int CSWSEffectListHandler::OnRemoveSetStateInternal(CSWSObject* pObject,  // PC 
 // PC 0x004DA910  Xbox 0x001F82D0
 int CSWSEffectListHandler::OnApplyMovementSpeedIncrease(CSWSObject* pObject,
                                                         CGameEffect* pEffect,
-                                                        int bLoadingModule)
+                                                        BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     float fFactor;
@@ -1679,7 +1679,7 @@ int CSWSEffectListHandler::OnApplyMovementSpeedIncrease(CSWSObject* pObject,
 // PC 0x004DA990  Xbox 0x001F8350
 int CSWSEffectListHandler::OnApplyMovementSpeedDecrease(CSWSObject* pObject,
                                                         CGameEffect* pEffect,
-                                                        int bLoadingModule)
+                                                        BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCreature* pCreator;
@@ -1691,7 +1691,7 @@ int CSWSEffectListHandler::OnApplyMovementSpeedDecrease(CSWSObject* pObject,
         pCreator = g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
             pEffect->m_oidCreator);
         if (pCreature->m_pStats->GetEffectImmunity(IMMUNITY_TYPE_MOVEMENT_SPEED_DECREASE, pCreator) != 0 ||
-            pEffect->GetInteger(0) >= 100 || pCreature->m_bPlotObject != 0)
+            pEffect->GetInteger(0) >= 100 || pCreature->m_bPlotObject != FALSE)
         {
             return 1;
         }
@@ -1704,14 +1704,14 @@ int CSWSEffectListHandler::OnApplyMovementSpeedDecrease(CSWSObject* pObject,
 // PC 0x004DAA40  Xbox 0x001F8400
 int CSWSEffectListHandler::OnApplyVisualEffect(CSWSObject* pObject,
                                                CGameEffect* pEffect,
-                                               int bLoadingModule)
+                                               BOOL bLoadingModule)
 {
     if (pObject == NULL || pEffect == NULL)
     {
         return 1;
     }
 
-    int bFireAndForget = 0;
+    BOOL bFireAndForget = FALSE;
     Vector vTargetPosition;
     unsigned long oidTarget = pObject->GetId();
     unsigned long oidCreator;
@@ -1727,9 +1727,9 @@ int CSWSEffectListHandler::OnApplyVisualEffect(CSWSObject* pObject,
     int nVisualEffect = pEffect->GetInteger(0);
     unsigned char nBeamType = (unsigned char)pEffect->GetInteger(1);
     unsigned char nBeamMode = VISUAL_EFFECT_TARGET_BODY;
-    int bMiss = pEffect->GetInteger(2);
+    BOOL bMiss = pEffect->GetInteger(2);
     float fDuration = pEffect->GetDuration();
-    if (bMiss == 1)
+    if (bMiss == TRUE)
     {
         oidTarget = OBJECT_INVALID;
         vTargetPosition = pObject->CalculateSpellRangedMissTarget(
@@ -1747,15 +1747,15 @@ int CSWSEffectListHandler::OnApplyVisualEffect(CSWSObject* pObject,
     if (pVisualEffects->GetCExoStringEntry(sVisualEffect, "Type_FD", &sType) == 1)
     {
         if (sType == "F")
-            bFireAndForget = 1;
+            bFireAndForget = TRUE;
     }
     if ((pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
             CGameEffect::DURATION_TYPE_INSTANTANEOUS ||
-        bMiss == 1)
+        bMiss == TRUE)
     {
-        bFireAndForget = 1;
+        bFireAndForget = TRUE;
     }
-    if (bFireAndForget == 1)
+    if (bFireAndForget == TRUE)
     {
         float fCheckDistance = CSWSArea::MAX_OBJECT_VISIBLE_DISTANCE + 2.0f;
         Vector vPosition = pObject->m_vPosition;
@@ -1808,7 +1808,7 @@ int CSWSEffectListHandler::OnRemoveVisualEffect(CSWSObject* pObject,
 // PC 0x004DADE0  Xbox 0x001F87C0
 int CSWSEffectListHandler::OnApplyAreaOfEffect(CSWSObject* pObject,
                                                CGameEffect* pEffect,
-                                               int bLoadingModule)
+                                               BOOL bLoadingModule)
 {
     CSWSAreaOfEffectObject* pAreaEffect;
     CSWSArea* pArea;
@@ -1872,7 +1872,7 @@ int CSWSEffectListHandler::OnRemoveAreaOfEffect(CSWSObject* pObject,
 }
 // PC 0x004DB090  Xbox 0x001F8A70
 int CSWSEffectListHandler::OnApplyBeam(CSWSObject* pObject,
-                                       CGameEffect* pEffect, int bLoadingModule)
+                                       CGameEffect* pEffect, BOOL bLoadingModule)
 {
     CGameEffect* pBeamEffect;
 
@@ -1891,9 +1891,9 @@ int CSWSEffectListHandler::OnApplyBeam(CSWSObject* pObject,
     return 0;
 }
 // PC 0x004DB180  Xbox 0x001F8B60
-int CSWSEffectListHandler::OnApplyForceResistanceIncrease(CSWSObject* pObject,
-                                                          CGameEffect* pEffect,
-                                                          int bLoadingModule)
+BOOL CSWSEffectListHandler::OnApplyForceResistanceIncrease(CSWSObject* pObject,
+                                                           CGameEffect* pEffect,
+                                                           BOOL bLoadingModule)
 {
     CSWSCreatureStats* pStats;
     int nResistance;
@@ -1909,25 +1909,25 @@ int CSWSEffectListHandler::OnApplyForceResistanceIncrease(CSWSObject* pObject,
         }
         else if (nResistance < 0)
         {
-            return 1;
+            return TRUE;
         }
         if (pObject->AsSWSCreature() != NULL)
         {
-            pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+            pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
         }
         nCurrent = pStats->GetForceResistance();
         if (nResistance > nCurrent)
         {
             pStats->SetForceResistance(nResistance);
         }
-        return 0;
+        return FALSE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004DB210  Xbox 0x001F8BF0
-int CSWSEffectListHandler::OnApplyForceResistanceDecrease(CSWSObject* pObject,
-                                                          CGameEffect* pEffect,
-                                                          int bLoadingModule)
+BOOL CSWSEffectListHandler::OnApplyForceResistanceDecrease(CSWSObject* pObject,
+                                                           CGameEffect* pEffect,
+                                                           BOOL bLoadingModule)
 {
     CSWSCreatureStats* pStats;
     CSWSCreature* pCreature;
@@ -1946,7 +1946,7 @@ int CSWSEffectListHandler::OnApplyForceResistanceDecrease(CSWSObject* pObject,
         if (pStats->GetEffectImmunity(IMMUNITY_TYPE_FORCE_RESISTANCE_DECREASE, pCreator) == 0)
         {
             nPenalty = pEffect->GetInteger(0);
-            if (nPenalty >= 0 && pObject->m_bPlotObject == 0)
+            if (nPenalty >= 0 && pObject->m_bPlotObject == FALSE)
             {
                 if (nPenalty > 128)
                 {
@@ -1954,23 +1954,23 @@ int CSWSEffectListHandler::OnApplyForceResistanceDecrease(CSWSObject* pObject,
                 }
                 if (pObject->AsSWSCreature() != NULL)
                 {
-                    pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+                    pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
                 }
                 if (pStats->m_nForceResistancePenalty <= nPenalty)
                 {
                     pStats->SetForceResistancePenalty(nPenalty);
                 }
-                return 0;
+                return FALSE;
             }
         }
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004DB2C0  Xbox 0x001F8CA0
 int CSWSEffectListHandler::OnApplyRegenerate(CSWSObject* pObject,
                                              CGameEffect* pEffect,
-                                             int bLoadingModule)
+                                             BOOL bLoadingModule)
 {
     CServerExoApp* pApp;
     unsigned long nCalendarDay;
@@ -1990,7 +1990,7 @@ inline unsigned short CGameEffect::GetSubType() { return m_nSubType; }
 // PC 0x004DF540  Xbox 0x001FCB40
 int CSWSEffectListHandler::OnApplyForceShield(CSWSObject* pObject,
                                              CGameEffect* pEffect,
-                                             int bLoadingModule)
+                                             BOOL bLoadingModule)
 {
     if (pObject != NULL && pObject->AsSWSCreature() != NULL &&
         pEffect != NULL)
@@ -2076,10 +2076,10 @@ int CSWSEffectListHandler::OnApplyForceShield(CSWSObject* pObject,
 // PC 0x004DFA40  Xbox 0x001FD060
 int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
                                          CGameEffect* pEffect,
-                                         int bLoadingModule)
+                                         BOOL bLoadingModule)
 {
     CExoString sDebug;
-    int bDeadTemp = 0;
+    BOOL bDeadTemp = FALSE;
     if (pObject != NULL && pObject->AsSWSCreature() != NULL)
         bDeadTemp = pObject->AsSWSCreature()->GetDeadTemp();
 
@@ -2105,9 +2105,9 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
             int nAnimationDelay = pEffect->GetInteger(APPLIED_DAMAGE_ANIMATION_DELAY);
             int nDamageFlags = pEffect->GetInteger(APPLIED_DAMAGE_FLAGS);
             pEffect->GetInteger(APPLIED_DAMAGE_POWER);
-            int bMelee = pEffect->GetInteger(APPLIED_DAMAGE_MELEE);
-            int bRanged = pEffect->GetInteger(APPLIED_DAMAGE_RANGED);
-            int bCombat = 0;
+            BOOL bMelee = pEffect->GetInteger(APPLIED_DAMAGE_MELEE);
+            BOOL bRanged = pEffect->GetInteger(APPLIED_DAMAGE_RANGED);
+            BOOL bCombat = FALSE;
             int nNumIntegers = pEffect->m_nNumIntegers;
             if (nNumIntegers > APPLIED_DAMAGE_COMBAT)
                 bCombat = pEffect->GetInteger(APPLIED_DAMAGE_COMBAT);
@@ -2124,7 +2124,7 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
                 pCreator = NULL;
                 if (pCreatorObject != NULL)
                     pCreator = pCreatorObject->AsSWSCreature();
-                int bWasDying = pCreature->GetIsPCDying();
+                BOOL bWasDying = pCreature->GetIsPCDying();
 
                 if (!bMelee)
                 {
@@ -2144,7 +2144,7 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
                 }
 
                 pCreature->m_oidLastDamager = oidCreator;
-                int bSetHostileActor = 1;
+                BOOL bSetHostileActor = TRUE;
                 if (pCreature->m_nPoisonState)
                 {
                     for (i = 0; i < pCreature->m_lstEffects.num; ++i)
@@ -2156,7 +2156,7 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
                             unsigned __int64 nEffectID = pEffect->m_nID;
                             if (nExistingID == nEffectID)
                             {
-                                bSetHostileActor = 0;
+                                bSetHostileActor = FALSE;
                                 break;
                             }
                         }
@@ -2189,7 +2189,7 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
                     {
                         int nSpellId = pCreature->m_nLastSpellId;
                         CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpellId);
-                        if (pSpell != NULL && pSpell->m_bUseConcentration == 1)
+                        if (pSpell != NULL && pSpell->m_bUseConcentration == TRUE)
                         {
                             int nRoll = g_pRules->RollDice(1, 20);
                             pCreature->GetNearestEnemy(4.0f, OBJECT_INVALID, OBJECT_INVALID);
@@ -2385,16 +2385,16 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
                 {
                     if (pObject->AsSWSDoor() != NULL)
                     {
-                        pObject->m_bPlotObject = 1;
-                        pObject->AsSWSDoor()->m_bLocked = 0;
+                        pObject->m_bPlotObject = TRUE;
+                        pObject->AsSWSDoor()->m_bLocked = FALSE;
                         pObject->AsSWSDoor()->OpenDoor(oidCreator);
                     }
                     else if (pObject->AsSWSPlaceable() != NULL)
                     {
                         if (pObject->AsSWSPlaceable()->m_bHasInventory)
                         {
-                            pObject->m_bPlotObject = 1;
-                            pObject->AsSWSPlaceable()->m_bLocked = 0;
+                            pObject->m_bPlotObject = TRUE;
+                            pObject->AsSWSPlaceable()->m_bLocked = FALSE;
                             unsigned long* poidOpener = new unsigned long;
                             if (poidOpener != NULL)
                             {
@@ -2431,7 +2431,7 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
 }
 // PC 0x004DB320  Xbox 0x001F8D00
 int CSWSEffectListHandler::OnApplyPoison(CSWSObject* pObject,
-                                         CGameEffect* pEffect, int bLoadingModule)
+                                         CGameEffect* pEffect, BOOL bLoadingModule)
 {
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
@@ -2441,7 +2441,7 @@ int CSWSEffectListHandler::OnApplyPoison(CSWSObject* pObject,
     CSWSCreature* pCreature = pObject->AsSWSCreature();
     if (pCreature != NULL)
     {
-        if (pCreature->m_bPlotObject != 0)
+        if (pCreature->m_bPlotObject != FALSE)
         {
             g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime( 0, 0, pEffect->GetCreator(), pCreature->GetId(), CServerAIMaster::EVENT_REMOVE_EFFECT, pEffect);
         }
@@ -2569,13 +2569,13 @@ int CSWSEffectListHandler::OnRemoveDisease(CSWSObject* pObject,
 {
     if (pObject != NULL && pObject->AsSWSCreature() != NULL)
     {
-        pObject->AsSWSCreature()->m_bDiseased = 0;
+        pObject->AsSWSCreature()->m_bDiseased = FALSE;
     }
     return 1;
 }
 // PC 0x004DB8A0  Xbox 0x001F9280
 int CSWSEffectListHandler::OnApplyLink(CSWSObject* pObject,
-                                       CGameEffect* pEffect, int bLoadingModule)
+                                       CGameEffect* pEffect, BOOL bLoadingModule)
 {
     CGameEffect* pLeftEffect;
     CGameEffect* pRightEffect;
@@ -2597,7 +2597,7 @@ int CSWSEffectListHandler::OnApplyLink(CSWSObject* pObject,
 // PC 0x004DB8F0  Xbox 0x001F92D0
 int CSWSEffectListHandler::OnApplyHasteInternal(CSWSObject* pObject,
                                                 CGameEffect* pEffect,
-                                                int bLoadingModule)
+                                                BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CGameEffect* pMovementEffect;
@@ -2617,8 +2617,8 @@ int CSWSEffectListHandler::OnApplyHasteInternal(CSWSObject* pObject,
         pAcEffect->SetInteger(5, DAMAGE_FLAG_PHYSICAL);
         pAcEffect->m_nType = EFFECT_AC_INCREASE;
         pObject->ApplyEffect(pAcEffect, bLoadingModule, 0);
-        pCreature->m_bSlowed = 0;
-        pCreature->m_bHasted = 1;
+        pCreature->m_bSlowed = FALSE;
+        pCreature->m_bHasted = TRUE;
     }
     return 0;
 }
@@ -2631,14 +2631,14 @@ int CSWSEffectListHandler::OnRemoveHasteInternal(CSWSObject* pObject,
     pCreature = pObject->AsSWSCreature();
     if (pCreature != NULL)
     {
-        pCreature->m_bHasted = 0;
+        pCreature->m_bHasted = FALSE;
     }
     return 1;
 }
 // PC 0x004DBA50  Xbox 0x001F9430
 int CSWSEffectListHandler::OnApplySlowInternal(CSWSObject* pObject,
                                                CGameEffect* pEffect,
-                                               int bLoadingModule)
+                                               BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CGameEffect* pMovementEffect;
@@ -2677,8 +2677,8 @@ int CSWSEffectListHandler::OnApplySlowInternal(CSWSObject* pObject,
         pNumAttacksEffect->m_nType = EFFECT_LIMIT_MOVEMENT_SPEED;
         pNumAttacksEffect->SetInteger(0, 0);
         pObject->ApplyEffect(pNumAttacksEffect, bLoadingModule, 0);
-        pCreature->m_bHasted = 0;
-        pCreature->m_bSlowed = 1;
+        pCreature->m_bHasted = FALSE;
+        pCreature->m_bSlowed = TRUE;
     }
     return 0;
 }
@@ -2691,14 +2691,14 @@ int CSWSEffectListHandler::OnRemoveSlowInternal(CSWSObject* pObject,
     pCreature = pObject->AsSWSCreature();
     if (pCreature != NULL)
     {
-        pCreature->m_bSlowed = 0;
+        pCreature->m_bSlowed = FALSE;
     }
     return 1;
 }
 // PC 0x004DBCE0  Xbox 0x001F96C0
 int CSWSEffectListHandler::OnApplyLight(CSWSObject* pObject,
                                         CGameEffect* pEffect,
-                                        int bLoadingModule)
+                                        BOOL bLoadingModule)
 {
     CGameEffect* pLightEffect;
 
@@ -2715,7 +2715,7 @@ int CSWSEffectListHandler::OnApplyLight(CSWSObject* pObject,
 // PC 0x004DBD90  Xbox 0x001F9770
 int CSWSEffectListHandler::OnApplyModifyNumAttacks(CSWSObject* pObject,
                                                      CGameEffect* pEffect,
-                                                     int bLoadingModule)
+                                                     BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCombatRound* pCombatRound;
@@ -2776,7 +2776,7 @@ int CSWSEffectListHandler::OnRemoveModifyNumAttacks(CSWSObject* pObject,
 }
 // PC 0x004DBE60  Xbox 0x001F9860
 int CSWSEffectListHandler::OnApplyCurse(CSWSObject* pObject,
-                                     CGameEffect* pEffect, int bLoadingModule)
+                                     CGameEffect* pEffect, BOOL bLoadingModule)
 {
     CSWSCreature* pCreature = pObject->AsSWSCreature();
     CSWSCreature* pCreator;
@@ -2784,7 +2784,7 @@ int CSWSEffectListHandler::OnApplyCurse(CSWSObject* pObject,
 
     if (pCreature != NULL)
     {
-        if (pCreature->m_bPlotObject != 0)
+        if (pCreature->m_bPlotObject != FALSE)
         {
             return 1;
         }
@@ -2855,7 +2855,7 @@ int CSWSEffectListHandler::OnApplyCurse(CSWSObject* pObject,
 // PC 0x004DC200  Xbox 0x001F9C10
 int CSWSEffectListHandler::OnApplySilence(CSWSObject* pObject,
                                          CGameEffect* pEffect,
-                                         int bLoadingModule)
+                                         BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCreature* pCreator;
@@ -2872,9 +2872,9 @@ int CSWSEffectListHandler::OnApplySilence(CSWSObject* pObject,
             g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                 oidCreator);
         CSWSCreatureStats* pStats = pCreature->m_pStats;
-        int bImmune = pStats->GetEffectImmunity(IMMUNITY_TYPE_SILENCE,
+        BOOL bImmune = pStats->GetEffectImmunity(IMMUNITY_TYPE_SILENCE,
                                                pCreator);
-        if (bImmune != 0)
+        if (bImmune != FALSE)
         {
             pMessageData = new CSWCCMessageData;
             pMessageData->SetObjectID(0, pObject->GetId());
@@ -2890,14 +2890,14 @@ int CSWSEffectListHandler::OnApplySilence(CSWSObject* pObject,
                 CSWSCreature::FEEDBACK_SILENCE_IMMUNITY, pMessageData);
             return 1;
         }
-        if (pCreature->m_bPlotObject != 0)
+        if (pCreature->m_bPlotObject != FALSE)
             return 1;
 
         pAIStateEffect = new CGameEffect(pEffect);
         pAIStateEffect->m_nType = EFFECT_SET_AI_STATE;
         pAIStateEffect->SetInteger(0, SILENCE_AI_STATE_MASK);
         pCreature->ApplyEffect(pAIStateEffect, bLoadingModule, 0);
-        pCreature->m_bSilenced = 1;
+        pCreature->m_bSilenced = TRUE;
     }
     return 0;
 }
@@ -2907,14 +2907,14 @@ int CSWSEffectListHandler::OnRemoveSilence(CSWSObject* pObject,
 {
     if (pObject->AsSWSCreature() != NULL)
     {
-        pObject->AsSWSCreature()->m_bSilenced = 0;
+        pObject->AsSWSCreature()->m_bSilenced = FALSE;
     }
     return 1;
 }
 // PC 0x004DC3B0  Xbox 0x001F9DD0
 int CSWSEffectListHandler::OnApplyTaunt(CSWSObject* pObject,
                                        CGameEffect* pEffect,
-                                       int bLoadingModule)
+                                       BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CGameEffect* pACEffect;
@@ -2923,10 +2923,10 @@ int CSWSEffectListHandler::OnApplyTaunt(CSWSObject* pObject,
     if (pObject->AsSWSCreature() != NULL)
     {
         pCreature = pObject->AsSWSCreature();
-        int bPlot = pCreature->m_bPlotObject;
-        if (bPlot == 0)
+        BOOL bPlot = pCreature->m_bPlotObject;
+        if (bPlot == FALSE)
         {
-            pCreature->m_bTaunted = 1;
+            pCreature->m_bTaunted = TRUE;
 
             pACEffect = new CGameEffect(pEffect);
             pACEffect->m_nType = EFFECT_AC_DECREASE;
@@ -2953,29 +2953,29 @@ int CSWSEffectListHandler::OnRemoveTaunt(CSWSObject* pObject,
 {
     if (pObject->AsSWSCreature() != NULL)
     {
-        pObject->AsSWSCreature()->m_bTaunted = 0;
+        pObject->AsSWSCreature()->m_bTaunted = FALSE;
     }
     return 1;
 }
 // PC 0x004DC530  Xbox 0x001F9F60
 int CSWSEffectListHandler::OnApplyLimitMovementSpeed(CSWSObject* pObject,
                                                      CGameEffect* pEffect,
-                                                     int bLoadingModule)
+                                                     BOOL bLoadingModule)
 {
     if (pObject->AsSWSCreature() != NULL)
     {
-        if (pObject->AsSWSCreature()->m_bPlotObject != 0)
+        if (pObject->AsSWSCreature()->m_bPlotObject != FALSE)
         {
             return 1;
         }
-        pObject->AsSWSCreature()->m_bLimitMovementSpeed = 1;
+        pObject->AsSWSCreature()->m_bLimitMovementSpeed = TRUE;
     }
     return 0;
 }
 // PC 0x004DC580  Xbox 0x001F9FB0
 int CSWSEffectListHandler::OnApplySkillIncrease(CSWSObject* pObject,
                                                 CGameEffect* pEffect,
-                                                int bLoadingModule)
+                                                BOOL bLoadingModule)
 {
     int nSkill;
     int nValue;
@@ -2995,7 +2995,7 @@ int CSWSEffectListHandler::OnApplySkillIncrease(CSWSObject* pObject,
 // PC 0x004DC5D0  Xbox 0x001FA000
 int CSWSEffectListHandler::OnApplySkillDecrease(CSWSObject* pObject,
                                                 CGameEffect* pEffect,
-                                                int bLoadingModule)
+                                                BOOL bLoadingModule)
 {
     int nSkill;
     int nValue;
@@ -3009,7 +3009,7 @@ int CSWSEffectListHandler::OnApplySkillDecrease(CSWSObject* pObject,
     nValue = pEffect->GetInteger(1);
     nRace = pEffect->GetInteger(2);
     nLawChaos = pEffect->GetInteger(3);
-    if (nValue < 0 || pObject->m_bPlotObject != 0 ||
+    if (nValue < 0 || pObject->m_bPlotObject != FALSE ||
         pObject->AsSWSCreature() == NULL)
     {
         return 1;
@@ -3023,7 +3023,7 @@ int CSWSEffectListHandler::OnApplySkillDecrease(CSWSObject* pObject,
 // PC 0x004DC660  Xbox 0x001FA090
 int CSWSEffectListHandler::OnApplyHitPointChangeWhenDying(CSWSObject* pObject,
                                                         CGameEffect* pEffect,
-                                                        int bLoadingModule)
+                                                        BOOL bLoadingModule)
 {
     CGameEffect* pDyingEffect;
 
@@ -3127,7 +3127,7 @@ int CSWSEffectListHandler::OnRemoveHitPointChangeWhenDying(CSWSObject* pObject,
 // PC 0x004DCA80  Xbox 0x001FA4B0
 int CSWSEffectListHandler::OnApplySpecialWalkAnimation(CSWSObject* pObject,
                                                        CGameEffect* pEffect,
-                                                       int bLoadingModule)
+                                                       BOOL bLoadingModule)
 {
     char nAnimation;
 
@@ -3151,7 +3151,7 @@ int CSWSEffectListHandler::OnRemoveDisguise(CSWSObject* pObject,
         return 1;
     }
     if (((CSWSObject*)pCreature)->GetDead() == 0 || pCreature->m_nAreaWaitState != 0 ||
-        pCreature->m_bDestroyable == 0)
+        pCreature->m_bDestroyable == FALSE)
     {
         if (pEffect->GetInteger(1) == 0)
         {
@@ -3172,7 +3172,7 @@ int CSWSEffectListHandler::OnRemoveDisguise(CSWSObject* pObject,
 // PC 0x004DCB40  Xbox 0x001FA570
 int CSWSEffectListHandler::OnApplyTimestop(CSWSObject* pObject,
                                            CGameEffect* pEffect,
-                                           int bLoadingModule)
+                                           BOOL bLoadingModule)
 {
     float fDuration;
     unsigned long nDurationDay;
@@ -3229,7 +3229,7 @@ int CSWSEffectListHandler::OnRemoveTimestop(CSWSObject* pObject,
 // PC 0x004DCCC0  Xbox 0x001FA6F0
 int CSWSEffectListHandler::OnApplyRacialType(CSWSObject* pObject,
                                              CGameEffect* pEffect,
-                                             int bLoadingModule)
+                                             BOOL bLoadingModule)
 {
     if (pObject->AsSWSCreature() == NULL)
     {
@@ -3240,7 +3240,7 @@ int CSWSEffectListHandler::OnApplyRacialType(CSWSObject* pObject,
 // PC 0x004DCD00  Xbox 0x001FA730
 int CSWSEffectListHandler::OnApplySeeInvisible(CSWSObject* pObject,
                                                CGameEffect* pEffect,
-                                               int bLoadingModule)
+                                               BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
 
@@ -3254,7 +3254,7 @@ int CSWSEffectListHandler::OnApplySeeInvisible(CSWSObject* pObject,
 // PC 0x004DCD30  Xbox 0x001FA760
 int CSWSEffectListHandler::OnApplyBlindness(CSWSObject* pObject,
                                            CGameEffect* pEffect,
-                                           int bLoadingModule)
+                                           BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCreature* pCreator;
@@ -3265,7 +3265,7 @@ int CSWSEffectListHandler::OnApplyBlindness(CSWSObject* pObject,
     CGameEffect* pVisualEffect;
     int nBlindness;
     int nMissChanceType;
-    int bPlot;
+    BOOL bPlot;
 
     if (pObject->AsSWSCreature() != NULL)
     {
@@ -3299,7 +3299,7 @@ int CSWSEffectListHandler::OnApplyBlindness(CSWSObject* pObject,
             return 1;
         }
         bPlot = pCreature->m_bPlotObject;
-        if (bPlot != 0)
+        if (bPlot != FALSE)
         {
             return 1;
         }
@@ -3346,21 +3346,21 @@ int CSWSEffectListHandler::OnApplyBlindness(CSWSObject* pObject,
 // PC 0x004DCFC0
 int CSWSEffectListHandler::OnApplyMissChance(CSWSObject* pObject,
                                              CGameEffect* pEffect,
-                                             int bLoadingModule)
+                                             BOOL bLoadingModule)
 {
     return pEffect->GetInteger(0) > 100 || pEffect->GetInteger(0) < 1;
 }
 // PC 0x004DCFC0  Xbox 0x001FAA00
 int CSWSEffectListHandler::OnApplyConcealment(CSWSObject* pObject,
                                           CGameEffect* pEffect,
-                                          int bLoadingModule)
+                                          BOOL bLoadingModule)
 {
     return pEffect->GetInteger(0) > 100 || pEffect->GetInteger(0) < 1;
 }
 // PC 0x004DCFF0  Xbox 0x001FAA30
 int CSWSEffectListHandler::OnApplyDarkness(CSWSObject* pObject,
                                            CGameEffect* pEffect,
-                                           int bLoadingModule)
+                                           BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CGameEffect* pDarkEffect;
@@ -3384,7 +3384,7 @@ int CSWSEffectListHandler::OnApplyDarkness(CSWSObject* pObject,
 // PC 0x004DD100  Xbox 0x001FAB40
 int CSWSEffectListHandler::OnApplyTurnResistance(CSWSObject* pObject,
                                                  CGameEffect* pEffect,
-                                                 int bLoadingModule)
+                                                 BOOL bLoadingModule)
 {
     return pObject == NULL || pObject->AsSWSCreature() == NULL ||
            pObject->AsSWSCreature()->m_pStats->m_bIsPC != 0;
@@ -3392,7 +3392,7 @@ int CSWSEffectListHandler::OnApplyTurnResistance(CSWSObject* pObject,
 // PC 0x004DD140  Xbox 0x001FAB80
 int CSWSEffectListHandler::OnApplyDisappearAppear(CSWSObject* pObject,
                                                   CGameEffect* pEffect,
-                                                  int bLoadingModule)
+                                                  BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CServerExoApp* pApp;
@@ -3416,7 +3416,7 @@ int CSWSEffectListHandler::OnApplyDisappearAppear(CSWSObject* pObject,
         pCreature->m_oidDisappearTarget = oidTarget;
         pCreature->m_vDisappearPosition =
             pObject->AsSWSCreature()->m_vPosition;
-        pCreature->m_bWorkRemainingCompleteSent = 0;
+        pCreature->m_bWorkRemainingCompleteSent = FALSE;
         pCreature->m_pcCombatRound->SetPauseTimer(0, 1);
         pCreature->m_pcCombatRound->SetRoundPaused(1, pObject->m_nId);
         pCreature->AddDisappearActions(1);
@@ -3481,7 +3481,7 @@ int CSWSEffectListHandler::OnRemoveDisappearAppear(CSWSObject* pObject,
 // PC 0x004DD470  Xbox 0x001FAEB0
 int CSWSEffectListHandler::OnApplyDisappear(CSWSObject* pObject,
                                             CGameEffect* pEffect,
-                                            int bLoadingModule)
+                                            BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CServerExoApp* pApp;
@@ -3508,7 +3508,7 @@ int CSWSEffectListHandler::OnApplyDisappear(CSWSObject* pObject,
 // PC 0x004DD4F0  Xbox 0x001FAF30
 int CSWSEffectListHandler::OnApplyAppear(CSWSObject* pObject,
                                        CGameEffect* pEffect,
-                                       int bLoadingModule)
+                                       BOOL bLoadingModule)
 {
     if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE)
     {
@@ -3521,7 +3521,7 @@ int CSWSEffectListHandler::OnApplyAppear(CSWSObject* pObject,
 // PC 0x004DD520  Xbox 0x001FAF60
 int CSWSEffectListHandler::OnApplyNegativeLevel(CSWSObject* pObject,
                                                 CGameEffect* pEffect,
-                                                int bLoadingModule)
+                                                BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCreature* pCreator;
@@ -3647,7 +3647,7 @@ int CSWSEffectListHandler::OnRemoveNegativeLevel(CSWSObject* pObject,
 // PC 0x004DD9D0  Xbox 0x001FB420
 int CSWSEffectListHandler::OnApplyWounding(CSWSObject* pObject,
                                            CGameEffect* pEffect,
-                                           int bLoadingModule)
+                                           BOOL bLoadingModule)
 {
     CGameEffect* pWoundEffect;
 
@@ -3672,8 +3672,8 @@ int CSWSEffectListHandler::OnRemoveWounding(CSWSObject* pObject,
                                             CGameEffect* pEffect)
 {
     CSWSCreature* pCreature;
-    int bDead;
-    int bDeadTemp;
+    BOOL bDead;
+    BOOL bDeadTemp;
     CGameEffect* pBloodEffect;
     CGameEffect* pDeathEffect;
     CGameEffect* pWoundEffect;
@@ -3738,7 +3738,7 @@ int CSWSEffectListHandler::OnRemoveWounding(CSWSObject* pObject,
 // PC 0x004DDD50  Xbox 0x001FB7B0
 int CSWSEffectListHandler::OnApplyVampiricRegeneration(CSWSObject* pObject,
                                                        CGameEffect* pEffect,
-                                                       int bLoadingModule)
+                                                       BOOL bLoadingModule)
 {
     CSWSCreature* pCreator;
     CGameEffect* pHealEffect;
@@ -3770,7 +3770,7 @@ int CSWSEffectListHandler::OnApplyVampiricRegeneration(CSWSObject* pObject,
 // PC 0x004DDE40  Xbox 0x001FB8A0
 int CSWSEffectListHandler::OnApplyTemporaryForce(CSWSObject* pObject,
                                                  CGameEffect* pEffect,
-                                                 int bLoadingModule)
+                                                 BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCreatureStats* pStats;
@@ -3813,7 +3813,7 @@ int CSWSEffectListHandler::OnRemoveTemporaryForce(CSWSObject* pObject,
 // PC 0x004DDEC0  Xbox 0x001FB920
 int CSWSEffectListHandler::OnApplyForceDrain(CSWSObject* pObject,
                                              CGameEffect* pEffect,
-                                             int bLoadingModule)
+                                             BOOL bLoadingModule)
 {
     CSWSCreatureStats* pStats;
     int nDrain;
@@ -3844,7 +3844,7 @@ int CSWSEffectListHandler::OnRemoveDroidStun(CSWSObject* pObject,
 // PC 0x004DDF40  Xbox 0x001FB990
 int CSWSEffectListHandler::OnApplyForceJump(CSWSObject* pObject,
                                            CGameEffect* pEffect,
-                                           int bLoadingModule)
+                                           BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCreature* pTarget;
@@ -3886,7 +3886,7 @@ int CSWSEffectListHandler::OnApplyForceJump(CSWSObject* pObject,
 // PC 0x004DE0A0  Xbox 0x001FBAF0
 int CSWSEffectListHandler::OnApplyForceJumpDelayed(CSWSObject* pObject,
                                                  CGameEffect* pEffect,
-                                                 int bLoadingModule)
+                                                 BOOL bLoadingModule)
 {
     CSWSCreature* pCreature = pObject->AsSWSCreature();
     if (pCreature != NULL)
@@ -3905,7 +3905,7 @@ int CSWSEffectListHandler::OnApplyForceJumpDelayed(CSWSObject* pObject,
                     pTarget->GetId(), vDestination))
             {
                 CSWSCombatRound* pCombatRound = pCreature->m_pcCombatRound;
-                int bEngaged = pCombatRound->m_bEngaged;
+                BOOL bEngaged = pCombatRound->m_bEngaged;
                 Vector vTargetDestination = pTarget->m_vPosition + vDirection *
                     pCreature->DesiredAttackRange(pTarget->GetId(), bEngaged);
                 vDestination = pTarget->m_vPosition;
@@ -3983,7 +3983,7 @@ int CSWSEffectListHandler::OnRemoveForcePush(CSWSObject* pObject,
 // PC 0x004DE4D0  Xbox 0x001FBF90
 int CSWSEffectListHandler::OnApplyDamageForcePoints(CSWSObject* pObject,
                                                     CGameEffect* pEffect,
-                                                    int bLoadingModule)
+                                                    BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     int nForcePoints;
@@ -4006,7 +4006,7 @@ int CSWSEffectListHandler::OnApplyDamageForcePoints(CSWSObject* pObject,
 // PC 0x004DE540  Xbox 0x001FC000
 int CSWSEffectListHandler::OnApplyHealForcePoints(CSWSObject* pObject,
                                                   CGameEffect* pEffect,
-                                                  int bLoadingModule)
+                                                  BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     int nForcePoints;
@@ -4031,14 +4031,14 @@ int CSWSEffectListHandler::OnApplyHealForcePoints(CSWSObject* pObject,
 // PC 0x004DE5B0  Xbox 0x001FC070
 int CSWSEffectListHandler::OnApplyBodyFuel(CSWSObject* pObject,
                                            CGameEffect* pEffect,
-                                           int bLoadingModule)
+                                           BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
 
     pCreature = pObject->AsSWSCreature();
     if (pCreature != NULL)
     {
-        pCreature->m_bBodyFuel = 1;
+        pCreature->m_bBodyFuel = TRUE;
     }
     return 0;
 }
@@ -4051,14 +4051,14 @@ int CSWSEffectListHandler::OnRemoveBodyFuel(CSWSObject* pObject,
     pCreature = pObject->AsSWSCreature();
     if (pCreature != NULL)
     {
-        pCreature->m_bBodyFuel = 0;
+        pCreature->m_bBodyFuel = FALSE;
     }
     return 1;
 }
 // PC 0x004DE5F0  Xbox 0x001FB980
 int CSWSEffectListHandler::OnApplyEffectImmunity(CSWSObject* pObject,
                                                  CGameEffect* pEffect,
-                                                 int bLoadingModule)
+                                                 BOOL bLoadingModule)
 {
     pObject->AsSWSCreature();
     return 0;
@@ -4066,7 +4066,7 @@ int CSWSEffectListHandler::OnApplyEffectImmunity(CSWSObject* pObject,
 // PC 0x004DE5F0
 int CSWSEffectListHandler::OnApplyDroidStun(CSWSObject* pObject,
                                             CGameEffect* pEffect,
-                                            int bLoadingModule)
+                                            BOOL bLoadingModule)
 {
     CSWSCreature* pCreature = pObject->AsSWSCreature();
     return 0;
@@ -4074,7 +4074,7 @@ int CSWSEffectListHandler::OnApplyDroidStun(CSWSObject* pObject,
 // PC 0x004DE5F0
 int CSWSEffectListHandler::OnApplyWhirlWind(CSWSObject* pObject,
                                             CGameEffect* pEffect,
-                                            int bLoadingModule)
+                                            BOOL bLoadingModule)
 {
     CSWSCreature* pCreature = pObject->AsSWSCreature();
     return 0;
@@ -4082,7 +4082,7 @@ int CSWSEffectListHandler::OnApplyWhirlWind(CSWSObject* pObject,
 // PC 0x004DE5F0
 int CSWSEffectListHandler::OnApplyBlasterDeflectionIncrease(CSWSObject* pObject,
                                                             CGameEffect* pEffect,
-                                                            int bLoadingModule)
+                                                            BOOL bLoadingModule)
 {
     CSWSCreature* pCreature = pObject->AsSWSCreature();
     return 0;
@@ -4090,7 +4090,7 @@ int CSWSEffectListHandler::OnApplyBlasterDeflectionIncrease(CSWSObject* pObject,
 // PC 0x004DE5F0
 int CSWSEffectListHandler::OnApplyBlasterDeflectionDecrease(CSWSObject* pObject,
                                                             CGameEffect* pEffect,
-                                                            int bLoadingModule)
+                                                            BOOL bLoadingModule)
 {
     CSWSCreature* pCreature = pObject->AsSWSCreature();
     return 0;
@@ -4098,7 +4098,7 @@ int CSWSEffectListHandler::OnApplyBlasterDeflectionDecrease(CSWSObject* pObject,
 // PC 0x004DE5F0
 int CSWSEffectListHandler::OnApplyHorrified(CSWSObject* pObject,
                                             CGameEffect* pEffect,
-                                            int bLoadingModule)
+                                            BOOL bLoadingModule)
 {
     CSWSCreature* pCreature = pObject->AsSWSCreature();
     return 0;
@@ -4106,7 +4106,7 @@ int CSWSEffectListHandler::OnApplyHorrified(CSWSObject* pObject,
 // PC 0x004DE5F0
 int CSWSEffectListHandler::OnApplyChoke(CSWSObject* pObject,
                                         CGameEffect* pEffect,
-                                        int bLoadingModule)
+                                        BOOL bLoadingModule)
 {
     CSWSCreature* pCreature = pObject->AsSWSCreature();
     return 0;
@@ -4114,7 +4114,7 @@ int CSWSEffectListHandler::OnApplyChoke(CSWSObject* pObject,
 // PC 0x004DE5F0
 int CSWSEffectListHandler::OnApplyPsychicStatic(CSWSObject* pObject,
                                                 CGameEffect* pEffect,
-                                                int bLoadingModule)
+                                                BOOL bLoadingModule)
 {
     CSWSCreature* pCreature = pObject->AsSWSCreature();
     return 0;
@@ -4122,12 +4122,12 @@ int CSWSEffectListHandler::OnApplyPsychicStatic(CSWSObject* pObject,
 // PC 0x004DE600  Xbox 0x001FC0D0
 int CSWSEffectListHandler::OnApplyLightsaberThrow(CSWSObject* pObject,
                                                   CGameEffect* pEffect,
-                                                  int bLoadingModule)
+                                                  BOOL bLoadingModule)
 {
     CSWSCreature* pCreature = pObject->AsSWSCreature();
     if (pCreature != NULL)
     {
-        pCreature->m_bLightsaberThrow = 1;
+        pCreature->m_bLightsaberThrow = TRUE;
         CSWInventory* pInventory = pCreature->m_pInventory;
         if (pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND) != NULL)
         {
@@ -4293,14 +4293,14 @@ int CSWSEffectListHandler::OnRemoveLightsaberThrow(CSWSObject* pObject,
     pCreature = pObject->AsSWSCreature();
     if (pCreature != NULL)
     {
-        pCreature->m_bLightsaberThrow = 0;
+        pCreature->m_bLightsaberThrow = FALSE;
     }
     return 1;
 }
 // PC 0x004DED00  Xbox 0x001FC880
 int CSWSEffectListHandler::OnApplyForceResisted(CSWSObject* pObject,
                                                 CGameEffect* pEffect,
-                                                int bLoadingModule)
+                                                BOOL bLoadingModule)
 {
     CGameEffect* pResistedEffect;
 
@@ -4322,7 +4322,7 @@ int CSWSEffectListHandler::OnApplyForceResisted(CSWSObject* pObject,
 // PC 0x004DEDE0  Xbox 0x001FC960
 int CSWSEffectListHandler::OnApplyForceFizzle(CSWSObject* pObject,
                                               CGameEffect* pEffect,
-                                              int bLoadingModule)
+                                              BOOL bLoadingModule)
 {
     CGameEffect* pFizzleEffect;
 
@@ -4432,49 +4432,49 @@ int CSWSEffectListHandler::OnRemovePureEvilPowers(CSWSObject* pObject,
 // PC 0x0066B360  Xbox 0x002F0ED0
 int CSWSEffectListHandler::OnApplyDamageResistance(CSWSObject* pObject,
                                                   CGameEffect* pEffect,
-                                                  int bLoadingModule)
+                                                  BOOL bLoadingModule)
 {
     return 0;
 }
 // PC 0x0066B360
 int CSWSEffectListHandler::OnApplyDamageReduction(CSWSObject* pObject,
                                                  CGameEffect* pEffect,
-                                                 int bLoadingModule)
+                                                 BOOL bLoadingModule)
 {
     return 0;
 }
 // PC 0x0066B360
 int CSWSEffectListHandler::OnApplySpellImmunity(CSWSObject* pObject,
                                                CGameEffect* pEffect,
-                                               int bLoadingModule)
+                                               BOOL bLoadingModule)
 {
     return 0;
 }
 // PC 0x0066B360
 int CSWSEffectListHandler::OnApplyDamageShield(CSWSObject* pObject,
                                               CGameEffect* pEffect,
-                                              int bLoadingModule)
+                                              BOOL bLoadingModule)
 {
     return 0;
 }
 // PC 0x0066B360
 int CSWSEffectListHandler::OnApplySpellLevelAbsorption(CSWSObject* pObject,
                                                       CGameEffect* pEffect,
-                                                      int bLoadingModule)
+                                                      BOOL bLoadingModule)
 {
     return 0;
 }
 // PC 0x0066B360
 int CSWSEffectListHandler::OnApplyBonusSpellOfLevel(CSWSObject* pObject,
                                                    CGameEffect* pEffect,
-                                                   int bLoadingModule)
+                                                   BOOL bLoadingModule)
 {
     return 0;
 }
 // PC 0x004DEE90
-int CSWSEffectListHandler::OnApplyPureGoodPowers(CSWSObject* pObject,
+BOOL CSWSEffectListHandler::OnApplyPureGoodPowers(CSWSObject* pObject,
                                               CGameEffect* pEffect,
-                                              int bLoadingModule)
+                                              BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCreatureStats* pStats;
@@ -4486,12 +4486,12 @@ int CSWSEffectListHandler::OnApplyPureGoodPowers(CSWSObject* pObject,
     pCreature = pObject->AsSWSCreature();
     if (pCreature == NULL)
     {
-        return 1;
+        return TRUE;
     }
     pStats = pCreature->m_pStats;
     if (pStats == NULL)
     {
-        return 1;
+        return TRUE;
     }
     unsigned long oidCreature = pCreature->m_nId;
     pPlayer = g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(
@@ -4542,12 +4542,12 @@ int CSWSEffectListHandler::OnApplyPureGoodPowers(CSWSObject* pObject,
     pBonusEffect->m_nType = EFFECT_EFFECT_ICON;
     pBonusEffect->SetInteger(0, ICON_PURE_GOOD_POWERS);
     pCreature->CSWSObject::ApplyEffect(pBonusEffect, 0, 0);
-    return 0;
+    return FALSE;
 }
 // PC 0x004DF160
-int CSWSEffectListHandler::OnApplyPureEvilPowers(CSWSObject* pObject,
+BOOL CSWSEffectListHandler::OnApplyPureEvilPowers(CSWSObject* pObject,
                                                 CGameEffect* pEffect,
-                                                int bLoadingModule)
+                                                BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCreatureStats* pStats;
@@ -4559,12 +4559,12 @@ int CSWSEffectListHandler::OnApplyPureEvilPowers(CSWSObject* pObject,
     pCreature = pObject->AsSWSCreature();
     if (pCreature == NULL)
     {
-        return 1;
+        return TRUE;
     }
     pStats = pCreature->m_pStats;
     if (pStats == NULL)
     {
-        return 1;
+        return TRUE;
     }
     unsigned long oidCreature = pCreature->m_nId;
     pPlayer = g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(
@@ -4613,7 +4613,7 @@ int CSWSEffectListHandler::OnApplyPureEvilPowers(CSWSObject* pObject,
     pBonusEffect->m_nType = EFFECT_EFFECT_ICON;
     pBonusEffect->SetInteger(0, ICON_PURE_EVIL_POWERS);
     pCreature->CSWSObject::ApplyEffect(pBonusEffect, 0, 0);
-    return 0;
+    return FALSE;
 }
 // PC 0x004DF410
 int CSWSEffectListHandler::OnRemoveBeam(CSWSObject* pObject,
@@ -4658,7 +4658,7 @@ int CSWSEffectListHandler::OnRemoveDisarm(CSWSObject* pObject,
     return 1;
 }
 // PC 0x004DF420  Xbox 0x001FCA10
-int CSWSEffectListHandler::IsEffectToIgnoreOnDeath(CGameEffect* pEffect)
+BOOL CSWSEffectListHandler::IsEffectToIgnoreOnDeath(CGameEffect* pEffect)
 {
     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
     EXOXBOXASSERT(p2DArrays->m_pRemoveFXOnDeath);
@@ -4671,23 +4671,23 @@ int CSWSEffectListHandler::IsEffectToIgnoreOnDeath(CGameEffect* pEffect)
         {
             if (pEffect->GetEffectTypeScriptConstant() == nEffectType)
             {
-                return 1;
+                return TRUE;
             }
             if (nEffectType == EFFECT_TYPE_BEAM &&
                 pEffect->m_nType == EFFECT_VISUALEFFECT &&
                 CLoopingVisualEffect::GetIsBeam(
                     (unsigned short)pEffect->GetInteger(0)))
             {
-                return 1;
+                return TRUE;
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004E0750  Xbox 0x001FDDC0
 int CSWSEffectListHandler::OnApplyHeal(CSWSObject* pObject,
                                       CGameEffect* pEffect,
-                                      int bLoadingModule)
+                                      BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     int nHeal;
@@ -4718,7 +4718,7 @@ int CSWSEffectListHandler::OnApplyHeal(CSWSObject* pObject,
             }
             else if (!pCreature->GetDead() && !pCreature->GetDeadTemp())
             {
-                int bWasDying = pCreature->GetIsPCDying();
+                BOOL bWasDying = pCreature->GetIsPCDying();
                 if (pCreature->GetCurrentHitPoints(1) + nHeal >
                     pCreature->GetMaxHitPoints(1))
                 {
@@ -4773,7 +4773,7 @@ int CSWSEffectListHandler::OnApplyHeal(CSWSObject* pObject,
                         nIndex++;
                     }
                 }
-                if (bWasDying == 1 && !pCreature->GetIsPCDying())
+                if (bWasDying == TRUE && !pCreature->GetIsPCDying())
                 {
                     CGameEffect* pRecovery = new CGameEffect(1);
                     pRecovery->m_nType = EFFECT_RESURRECTION;
@@ -4790,7 +4790,7 @@ int CSWSEffectListHandler::OnApplyHeal(CSWSObject* pObject,
 // PC 0x004E0AC0  Xbox 0x001FE120
 int CSWSEffectListHandler::OnApplyDeath(CSWSObject* pObject,
                                       CGameEffect* pEffect,
-                                      int bLoadingModule)
+                                      BOOL bLoadingModule)
 {
     unsigned long oidCreator = pEffect->GetCreator();
     if (pObject->m_bPlotObject)
@@ -4839,7 +4839,7 @@ int CSWSEffectListHandler::OnApplyDeath(CSWSObject* pObject,
             g_pAppManager->GetServerExoApp()->GetServerAIMaster()
                 ->AdjustTargetAndWitnessReputations(pCreature->GetId(),
                     oidCreator, CServerAIMaster::REPUTATION_ACTION_DEATH);
-            int bDestroy = pEffect->GetInteger(0);
+            BOOL bDestroy = pEffect->GetInteger(0);
             pEffect->GetInteger(1);
             pCreature->m_oidLastKiller = oidCreator;
             pCreature->ApplyDeathExperience();
@@ -4851,7 +4851,7 @@ int CSWSEffectListHandler::OnApplyDeath(CSWSObject* pObject,
                 pNeutral->AddMember(oidCreature, 0);
             }
             if (!pCreature->m_bDestroyable)
-                bDestroy = 0;
+                bDestroy = FALSE;
             pCreature->m_pcCombatRound->EndCombatRound(0);
             pCreature->GetCombatRound()->m_oidRoundTarget = OBJECT_INVALID;
             unsigned long oidScriptObject = pCreature->GetId();
@@ -4873,7 +4873,7 @@ int CSWSEffectListHandler::OnApplyDeath(CSWSObject* pObject,
                     pCreature->SetAnimation(CSWSObject::ANIMATION_IDLE);
                 }
             }
-            pCreature->m_bListening = 0;
+            pCreature->m_bListening = FALSE;
             pCreature->m_nAIStateFlags = 0;
             if (pCreature->GetCurrentHitPoints(1) > CSWSObject::DEAD_HIT_POINTS)
                 pCreature->SetCurrentHitPoints(CSWSObject::DEAD_HIT_POINTS);
@@ -4938,7 +4938,7 @@ int CSWSEffectListHandler::OnApplyDeath(CSWSObject* pObject,
                         {
                             pEncounter->RemoveFromActiveCreatureCount(
                                 pCreature->GetStats()->GetChallengeRating(), 0);
-                            pCreature->m_bEncounterCountRemoved = 1;
+                            pCreature->m_bEncounterCountRemoved = TRUE;
                         }
                     }
                 }
@@ -4963,7 +4963,7 @@ int CSWSEffectListHandler::OnApplyDeath(CSWSObject* pObject,
             if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bAutopausePartyKilled &&
                 pCreature->m_bInParty)
             {
-                int bLivingPartyMember = 0;
+                BOOL bLivingPartyMember = FALSE;
                 for (int i = 0; i < g_pAppManager->GetClientExoApp()->GetSWParty()->m_nCharacters; ++i)
                 {
                     CSWCCreature* pMember = g_pAppManager->GetClientExoApp()
@@ -4971,7 +4971,7 @@ int CSWSEffectListHandler::OnApplyDeath(CSWSObject* pObject,
                     if (pMember != NULL && pMember->GetServerCreature() != NULL)
                     {
                         if (!pMember->GetServerCreature()->GetDeadTemp())
-                            bLivingPartyMember = 1;
+                            bLivingPartyMember = TRUE;
                     }
                 }
                 if (bLivingPartyMember)
@@ -5027,14 +5027,14 @@ int CSWSEffectListHandler::OnApplyDeath(CSWSObject* pObject,
 // PC 0x004E13C0  Xbox 0x001FEA20
 int CSWSEffectListHandler::OnApplyResurrection(CSWSObject* pObject,
                                                CGameEffect* pEffect,
-                                               int bLoadingModule)
+                                               BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSPlayer* pPlayer;
     CGameEffect* pAppliedEffect;
     int nIndex;
 
-    if (pObject->m_bRaiseable == 0)
+    if (pObject->m_bRaiseable == FALSE)
     {
         return 1;
     }
@@ -5046,7 +5046,7 @@ int CSWSEffectListHandler::OnApplyResurrection(CSWSObject* pObject,
             pCreature->SetCurrentHitPoints(1);
         }
         pCreature->ClearAllActions(1);
-        pCreature->m_bListening = 1;
+        pCreature->m_bListening = TRUE;
         pCreature->m_nAIStateFlags = CSWSCreature::AI_STATE_ALL;
         pCreature->m_bCommandable = 1;
         pCreature->RecomputeAmbientAnimationState();
@@ -5408,7 +5408,7 @@ int CSWSEffectListHandler::OnRemoveArcaneSpellFailure(CSWSObject* pObject,
         }
         if (pObject->AsSWSCreature() != NULL)
         {
-            pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+            pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
         }
         pCreature->m_pStats->SetArcaneSpellFailure(nTotal);
     }
@@ -5417,7 +5417,7 @@ int CSWSEffectListHandler::OnRemoveArcaneSpellFailure(CSWSObject* pObject,
 // PC 0x004E1C20  Xbox 0x001FF270
 int CSWSEffectListHandler::OnApplySetState(CSWSObject* pObject,
                                           CGameEffect* pEffect,
-                                          int bLoadingModule)
+                                          BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCreature* pCreator;
@@ -5427,7 +5427,7 @@ int CSWSEffectListHandler::OnApplySetState(CSWSObject* pObject,
     CSWCCMessageData* pCreatorMessageData;
     CGameEffect* pAIStateEffect;
     CGameEffect* pStateEffect;
-    int bIgnoreImmunity;
+    BOOL bIgnoreImmunity;
     int nState;
     int nIndex;
     unsigned __int64 nEffectId;
@@ -5440,7 +5440,7 @@ int CSWSEffectListHandler::OnApplySetState(CSWSObject* pObject,
         if (pEffect != NULL)
         {
             bIgnoreImmunity = pEffect->GetInteger(1);
-            if (bIgnoreImmunity == 0 && pStats != NULL &&
+            if (bIgnoreImmunity == FALSE && pStats != NULL &&
                 pStats->GetEffectLinkImmunity(pEffect) != 0)
             {
                 return 1;
@@ -5472,7 +5472,7 @@ int CSWSEffectListHandler::OnApplySetState(CSWSObject* pObject,
                             CSWSCreature::FEEDBACK_SLEEP_IMMUNITY, pCreatorMessageData);
                         if (pAttack != NULL)
                         {
-                            pAttack->m_EffectBreakdown.m_bStateImmune = 1;
+                            pAttack->m_EffectBreakdown.m_bStateImmune = TRUE;
                         }
                     }
                     pObject->AsSWSCreature()->SendFeedbackMessage(
@@ -5482,7 +5482,7 @@ int CSWSEffectListHandler::OnApplySetState(CSWSObject* pObject,
             }
             else if (nState == STATE_HOLD)
             {
-                if (bIgnoreImmunity == 0 &&
+                if (bIgnoreImmunity == FALSE &&
                     (pStats->GetEffectImmunity(
                          CSWSCreatureStats::IMMUNITY_TYPE_PARALYSIS, pCreator) != 0 ||
                      pStats->HasFeat(CSWFeat::FEAT_FORCE_IMMUNITY_PARALYSIS) != 0))
@@ -5497,7 +5497,7 @@ int CSWSEffectListHandler::OnApplySetState(CSWSObject* pObject,
                             CSWSCreature::FEEDBACK_PARALYSIS_IMMUNITY, pCreatorMessageData);
                         if (pAttack != NULL)
                         {
-                            pAttack->m_EffectBreakdown.m_bStateImmune = 1;
+                            pAttack->m_EffectBreakdown.m_bStateImmune = TRUE;
                         }
                     }
                     pObject->AsSWSCreature()->SendFeedbackMessage(
@@ -5507,7 +5507,7 @@ int CSWSEffectListHandler::OnApplySetState(CSWSObject* pObject,
             }
             else if (nState == STATE_STUN)
             {
-                if (bIgnoreImmunity == 0 &&
+                if (bIgnoreImmunity == FALSE &&
                     (pStats->GetEffectImmunity(
                          CSWSCreatureStats::IMMUNITY_TYPE_STUN, pCreator) != 0 ||
                      pStats->HasFeat(CSWFeat::FEAT_FORCE_IMMUNITY_STUN) != 0 ||
@@ -5523,7 +5523,7 @@ int CSWSEffectListHandler::OnApplySetState(CSWSObject* pObject,
                             CSWSCreature::FEEDBACK_STUN_IMMUNITY, pCreatorMessageData);
                         if (pAttack != NULL)
                         {
-                            pAttack->m_EffectBreakdown.m_bStateImmune = 1;
+                            pAttack->m_EffectBreakdown.m_bStateImmune = TRUE;
                         }
                     }
                     pObject->AsSWSCreature()->SendFeedbackMessage(
@@ -5546,7 +5546,7 @@ int CSWSEffectListHandler::OnApplySetState(CSWSObject* pObject,
                             CSWSCreature::FEEDBACK_CONFUSED_IMMUNITY, pCreatorMessageData);
                         if (pAttack != NULL)
                         {
-                            pAttack->m_EffectBreakdown.m_bStateImmune = 1;
+                            pAttack->m_EffectBreakdown.m_bStateImmune = TRUE;
                         }
                     }
                     pObject->AsSWSCreature()->SendFeedbackMessage(
@@ -5569,7 +5569,7 @@ int CSWSEffectListHandler::OnApplySetState(CSWSObject* pObject,
                             CSWSCreature::FEEDBACK_FEAR_IMMUNITY, pCreatorMessageData);
                         if (pAttack != NULL)
                         {
-                            pAttack->m_EffectBreakdown.m_bStateImmune = 1;
+                            pAttack->m_EffectBreakdown.m_bStateImmune = TRUE;
                         }
                     }
                     pObject->AsSWSCreature()->SendFeedbackMessage(
@@ -5579,7 +5579,7 @@ int CSWSEffectListHandler::OnApplySetState(CSWSObject* pObject,
             }
             else if (nState == STATE_HORRIFIED)
             {
-                if (bIgnoreImmunity == 0 &&
+                if (bIgnoreImmunity == FALSE &&
                     pStats->HasFeat(CSWFeat::FEAT_FORCE_IMMUNITY_FEAR) != 0)
                 {
                     pMessageData = new CSWCCMessageData;
@@ -5592,7 +5592,7 @@ int CSWSEffectListHandler::OnApplySetState(CSWSObject* pObject,
                             CSWSCreature::FEEDBACK_HORRIFIED_IMMUNITY, pCreatorMessageData);
                         if (pAttack != NULL)
                         {
-                            pAttack->m_EffectBreakdown.m_bStateImmune = 1;
+                            pAttack->m_EffectBreakdown.m_bStateImmune = TRUE;
                         }
                     }
                     pObject->AsSWSCreature()->SendFeedbackMessage(
@@ -5626,7 +5626,7 @@ int CSWSEffectListHandler::OnApplySetState(CSWSObject* pObject,
                 pStateEffect->m_nSubType =
                     (pStateEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                     CGameEffect::DURATION_TYPE_INNATE;
-                pStateEffect->m_bExposed = 0;
+                pStateEffect->m_bExposed = FALSE;
                 pStateEffect->m_nType = EFFECT_SETSTATE_INTERNAL;
                 pStateEffect->m_nSpellId = pEffect->m_nSpellId;
                 pStateEffect->SetInteger(0, nState);
@@ -5696,7 +5696,7 @@ int CSWSEffectListHandler::OnRemoveSetState(CSWSObject* pObject,
                 pStateEffect->m_nSubType =
                     (pStateEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                     CGameEffect::DURATION_TYPE_PERMANENT;
-                pStateEffect->m_bExposed = 0;
+                pStateEffect->m_bExposed = FALSE;
                 pStateEffect->m_nType = EFFECT_SETSTATE_INTERNAL;
                 pStateEffect->SetInteger(0, nState);
                 pCreature->ApplyEffect(pStateEffect, 0, 0);
@@ -5830,7 +5830,7 @@ int CSWSEffectListHandler::OnRemoveForceResistanceIncrease(CSWSObject* pObject,
         }
         if (pObject->AsSWSCreature() != NULL)
         {
-            pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+            pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
         }
         pStats->SetForceResistance(nMaximum - nPenalty);
     }
@@ -5877,7 +5877,7 @@ int CSWSEffectListHandler::OnRemoveForceResistanceDecrease(CSWSObject* pObject,
         }
         if (pObject->AsSWSCreature() != NULL)
         {
-            pObject->AsSWSCreature()->m_bUpdateCombatInformation = 1;
+            pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
         }
         pStats->SetForceResistancePenalty(nMaximum);
     }
@@ -5886,11 +5886,11 @@ int CSWSEffectListHandler::OnRemoveForceResistanceDecrease(CSWSObject* pObject,
 // PC 0x004E2720  Xbox 0x001FFE60
 int CSWSEffectListHandler::OnApplyDisease(CSWSObject* pObject,
                                           CGameEffect* pEffect,
-                                          int bLoadingModule)
+                                          BOOL bLoadingModule)
 {
     if (pObject->AsSWSCreature() != NULL)
     {
-        if (bLoadingModule == 0)
+        if (bLoadingModule == FALSE)
         {
             if ((pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_INSTANTANEOUS)
@@ -5908,7 +5908,7 @@ int CSWSEffectListHandler::OnApplyDisease(CSWSObject* pObject,
 #endif
             CWorldTimer* pWorldTimer = g_pAppManager->GetServerExoApp()->GetWorldTimer();
             int nDisease = pEffect->GetInteger(0);
-            if (pObject->AsSWSCreature()->m_bPlotObject != 0)
+            if (pObject->AsSWSCreature()->m_bPlotObject != FALSE)
             {
                 return 1;
             }
@@ -5979,16 +5979,16 @@ int CSWSEffectListHandler::OnApplyDisease(CSWSObject* pObject,
 // PC 0x004E2A90  Xbox 0x00200200
 int CSWSEffectListHandler::OnApplyHasteOrSlow(CSWSObject* pObject,
                                               CGameEffect* pEffect,
-                                              int bLoadingModule)
+                                              BOOL bLoadingModule)
 {
     if (pObject->AsSWSCreature() != NULL)
     {
-        int bHaste = pEffect->GetEffectType() == EFFECT_HASTE;
+        BOOL bHaste = pEffect->GetEffectType() == EFFECT_HASTE;
         unsigned long oidCreator = pEffect->m_oidCreator;
         CSWSCreature* pCreator =
             g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                 oidCreator);
-        if (bHaste == 0)
+        if (bHaste == FALSE)
         {
             CSWSCreature* pCreature = pObject->AsSWSCreature();
             CSWSCreatureStats* pStats = pCreature->m_pStats;
@@ -6080,7 +6080,7 @@ int CSWSEffectListHandler::OnApplyHasteOrSlow(CSWSObject* pObject,
                      (unsigned short)~SUBTYPE_SUPERNATURAL) |
                     SUBTYPE_MAGICAL;
                 pInternalEffect->m_nSpellId = pEffect->m_nSpellId;
-                pInternalEffect->m_bExposed = 0;
+                pInternalEffect->m_bExposed = FALSE;
                 pInternalEffect->m_nType = nNewState > 0 ?
                     EFFECT_HASTE_INTERNAL : EFFECT_SLOW_INTERNAL;
                 pObject->ApplyEffect(pInternalEffect, bLoadingModule, 0);
@@ -6095,11 +6095,11 @@ int CSWSEffectListHandler::OnRemoveHasteOrSlow(CSWSObject* pObject,
 {
     if (pObject->AsSWSCreature() != NULL)
     {
-        pObject->AsSWSCreature()->m_bHasted = 0;
-        pObject->AsSWSCreature()->m_bSlowed = 0;
+        pObject->AsSWSCreature()->m_bHasted = FALSE;
+        pObject->AsSWSCreature()->m_bSlowed = FALSE;
 
         int nTotal = 0;
-        int bHaste = pEffect->GetEffectType() == EFFECT_HASTE;
+        BOOL bHaste = pEffect->GetEffectType() == EFFECT_HASTE;
         int nNumEffects = pObject->m_lstEffects.num;
         int nIndex;
         for (nIndex = 0; nIndex < nNumEffects; nIndex++)
@@ -6167,7 +6167,7 @@ int CSWSEffectListHandler::OnRemoveHasteOrSlow(CSWSObject* pObject,
                 pInternalEffect->m_nSubType =
                     (pInternalEffect->m_nSubType & (unsigned short)~SUBTYPE_SUPERNATURAL) |
                     SUBTYPE_MAGICAL;
-                pInternalEffect->m_bExposed = 0;
+                pInternalEffect->m_bExposed = FALSE;
                 pInternalEffect->m_nType = nNewState > 0 ?
                     EFFECT_HASTE_INTERNAL : EFFECT_SLOW_INTERNAL;
                 pObject->ApplyEffect(pInternalEffect, 0, 0);
@@ -6179,7 +6179,7 @@ int CSWSEffectListHandler::OnRemoveHasteOrSlow(CSWSObject* pObject,
 // PC 0x004E2F40  Xbox 0x002006C0
 int CSWSEffectListHandler::OnApplyVision(CSWSObject* pObject,
                                          CGameEffect* pEffect,
-                                         int bLoadingModule)
+                                         BOOL bLoadingModule)
 {
     CGameEffect* pVisionEffect;
 
@@ -6203,13 +6203,13 @@ int CSWSEffectListHandler::OnRemoveLimitMovementSpeed(CSWSObject* pObject,
     CGameEffect* pOther;
     int nCount;
     int nIndex;
-    int bLimited;
+    BOOL bLimited;
 
     if (pObject->AsSWSCreature() != NULL)
     {
         pList = &pObject->AsSWSCreature()->m_lstEffects;
         nCount = pList->num;
-        bLimited = 0;
+        bLimited = FALSE;
         if (nCount > 0)
         {
             for (nIndex = 0; nIndex < nCount; nIndex++)
@@ -6221,7 +6221,7 @@ int CSWSEffectListHandler::OnRemoveLimitMovementSpeed(CSWSObject* pObject,
                 }
                 if (pOther->m_nType == EFFECT_LIMIT_MOVEMENT_SPEED && pOther != pEffect)
                 {
-                    bLimited = 1;
+                    bLimited = TRUE;
                     break;
                 }
             }
@@ -6281,7 +6281,7 @@ int CSWSEffectListHandler::OnRemoveEffectIcon(CSWSObject* pObject,
     CGameEffect* pOther;
     unsigned short nIndex;
     unsigned char nIcon;
-    int bStillActive;
+    BOOL bStillActive;
 
     if (pObject->AsSWSCreature() != NULL)
     {
@@ -6319,23 +6319,23 @@ int CSWSEffectListHandler::OnRemoveEffectIcon(CSWSObject* pObject,
     return 1;
 }
 // PC 0x004E31D0  Xbox 0x00200960
-int CSWSEffectListHandler::OnApplyDisguise(CSWSObject* pObject,
+BOOL CSWSEffectListHandler::OnApplyDisguise(CSWSObject* pObject,
                                          CGameEffect* pEffect,
-                                         int bLoadingModule)
+                                         BOOL bLoadingModule)
 {
     CSWSCreature* pCreature = pObject->AsSWSCreature();
     if (pCreature == NULL)
     {
-        return 1;
+        return TRUE;
     }
     if (!bLoadingModule && pCreature->GetDead())
     {
-        return 1;
+        return TRUE;
     }
     CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_lstEffects;
     if (pEffects == NULL)
     {
-        return 1;
+        return TRUE;
     }
     int nNumEffects = pEffects->num;
     int nIndex;
@@ -6351,12 +6351,12 @@ int CSWSEffectListHandler::OnApplyDisguise(CSWSObject* pObject,
     }
     int nAppearance = pEffect->GetInteger(0);
     pCreature->Disguise(nAppearance, pEffect, bLoadingModule);
-    return 0;
+    return FALSE;
 }
 // PC 0x004E3BE0  Xbox 0x002013C0
 int CSWSEffectListHandler::OnApplyInvisibility(CSWSObject* pObject,
                                                CGameEffect* pGameEffect,
-                                               int bLoadingModule)
+                                               BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSModule* pModule;
@@ -6379,7 +6379,7 @@ int CSWSEffectListHandler::OnRemoveInvisibility(CSWSObject* pObject,
     CSWSCreature* pCreature;
     CGameEffect* pOther;
     CSWSModule* pModule;
-    int bStillInvisible;
+    BOOL bStillInvisible;
     int nIndex;
     unsigned long oidCreature;
 
@@ -6417,7 +6417,7 @@ int CSWSEffectListHandler::OnRemoveInvisibility(CSWSObject* pObject,
 // PC 0x004E3D10  Xbox 0x002014F0
 int CSWSEffectListHandler::OnApplySanctuary(CSWSObject* pObject,
                                             CGameEffect* pEffect,
-                                            int bLoadingModule)
+                                            BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CSWSCreature* pOther;
@@ -6480,8 +6480,8 @@ int CSWSEffectListHandler::OnRemoveSanctuary(CSWSObject* pObject,
     int nIndex;
     int nNumEffects;
     unsigned char nSanctuary;
-    int bStillInvisible;
-    int bStillSanctuary;
+    BOOL bStillInvisible;
+    BOOL bStillSanctuary;
     unsigned long oidCreature;
 
     if (pObject->AsSWSCreature() != NULL)
@@ -6569,7 +6569,7 @@ int CSWSEffectListHandler::OnRemoveSanctuary(CSWSObject* pObject,
 // PC 0x004E40D0  Xbox 0x002018C0
 int CSWSEffectListHandler::OnApplyDispelAllMagic(CSWSObject* pObject,
                                                CGameEffect* pEffect,
-                                               int bLoadingModule)
+                                               BOOL bLoadingModule)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetServerExoApp()->GetObjectArray();
@@ -6666,7 +6666,7 @@ int CSWSEffectListHandler::OnApplyDispelAllMagic(CSWSObject* pObject,
 // PC 0x004E43C0  Xbox 0x00201BB0
 int CSWSEffectListHandler::OnApplyDispelBestMagic(CSWSObject* pObject,
                                                 CGameEffect* pEffect,
-                                                int bLoadingModule)
+                                                BOOL bLoadingModule)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetServerExoApp()->GetObjectArray();
@@ -6680,11 +6680,11 @@ int CSWSEffectListHandler::OnApplyDispelBestMagic(CSWSObject* pObject,
         CSWSCreatureStats* pStats = pCreator->AsSWSCreature()->m_pStats;
         int nDispelLevel = pStats->GetLevel(0);
         CExoArrayList<unsigned __int64> lstResisted;
-        int bDispelled = 0;
-        int bFound;
+        BOOL bDispelled = FALSE;
+        BOOL bFound;
         do
         {
-            bFound = 0;
+            bFound = FALSE;
             int nBestEffect;
             for (int i = 0; i < pEffects->num && !bFound; i++)
             {
@@ -6709,13 +6709,13 @@ int CSWSEffectListHandler::OnApplyDispelBestMagic(CSWSObject* pObject,
                             if (pStats->GetLevel(0) > 0)
                             {
                                 nBestEffect = i;
-                                bFound = 1;
+                                bFound = TRUE;
                             }
                         }
                         else
                         {
                             nBestEffect = i;
-                            bFound = 1;
+                            bFound = TRUE;
                         }
                     }
                 }
@@ -6751,7 +6751,7 @@ int CSWSEffectListHandler::OnApplyDispelBestMagic(CSWSObject* pObject,
                         ->AddEventDeltaTime(0, 0, oidDispelCreator, oidTarget,
                                            CServerAIMaster::EVENT_REMOVE_EFFECT,
                                            pBestEffect);
-                    bDispelled = 1;
+                    bDispelled = TRUE;
                 }
                 else
                 {
@@ -6765,7 +6765,7 @@ int CSWSEffectListHandler::OnApplyDispelBestMagic(CSWSObject* pObject,
 // PC 0x004E46E0  Xbox 0x00201ED0
 int CSWSEffectListHandler::OnApplyBonusFeat(CSWSObject* pObject,
                                             CGameEffect* pEffect,
-                                            int bLoadingModule)
+                                            BOOL bLoadingModule)
 {
     unsigned short nFeat;
 
@@ -6832,7 +6832,7 @@ int CSWSEffectListHandler::OnRemoveSeeInvisible(CSWSObject* pObject,
 // PC 0x004E3320  Xbox 0x00200AB0
 int CSWSEffectListHandler::OnApplyUltraVision(CSWSObject* pObject,
                                               CGameEffect* pEffect,
-                                              int bLoadingModule)
+                                              BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CExoArrayList<CGameEffect*>* pEffects;
@@ -6954,7 +6954,7 @@ int CSWSEffectListHandler::OnRemoveUltraVision(CSWSObject* pObject,
 // PC 0x004E35B0  Xbox 0x00200D40
 int CSWSEffectListHandler::OnApplyTrueSeeing(CSWSObject* pObject,
                                            CGameEffect* pEffect,
-                                           int bLoadingModule)
+                                           BOOL bLoadingModule)
 {
     CSWSCreature* pCreature;
     CExoArrayList<CGameEffect*>* pEffects;
@@ -7078,7 +7078,7 @@ int CSWSEffectListHandler::OnRemoveBlindness(CSWSObject* pObject,
 // PC 0x004E3800  Xbox 0x00200FB0
 int CSWSEffectListHandler::OnApplyForcePush(CSWSObject* pObject,
                                           CGameEffect* pEffect,
-                                          int bLoadingModule)
+                                          BOOL bLoadingModule)
 {
     CSWSCreature* pCreature = pObject->AsSWSCreature();
     if (pCreature != NULL)
@@ -7089,9 +7089,9 @@ int CSWSEffectListHandler::OnApplyForcePush(CSWSObject* pObject,
         if (pCreator != NULL && pCreator->AsSWSObject() != NULL)
         {
             Vector vSource;
-            int bSourcePosition = pEffect->GetInteger(0);
-            int bIgnoreObstructions = 0;
-            if (bSourcePosition != 0)
+            BOOL bSourcePosition = pEffect->GetInteger(0);
+            BOOL bIgnoreObstructions = FALSE;
+            if (bSourcePosition != FALSE)
             {
                 vSource.m_fX = pEffect->GetFloat(0);
                 vSource.m_fY = pEffect->GetFloat(1);
@@ -7154,7 +7154,7 @@ int CSWSEffectListHandler::OnApplyForcePush(CSWSObject* pObject,
 // PC 0x004E4790  Xbox 0x00201F80
 int CSWSEffectListHandler::OnApplyEffectIcon(CSWSObject* pObject,
                                            CGameEffect* pEffect,
-                                           int bLoadingModule)
+                                           BOOL bLoadingModule)
 {
     if (pObject == NULL || pObject->AsSWSCreature() == NULL)
         return 1;

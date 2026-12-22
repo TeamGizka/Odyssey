@@ -220,16 +220,16 @@ void* CExoLinkedListInternal::RemoveTail()
     return pData;
 }
 // PC 0x005E9D40  Xbox 0x00135160
-int CExoLinkedListInternal::Contains(void* pData) const
+BOOL CExoLinkedListInternal::Contains(void* pData) const
 {
     CExoLinkedListNode* pNode = m_pHead;
     while (pNode)
     {
         if (pNode->m_pData == pData)
-            return 1;
+            return TRUE;
         pNode = pNode->m_pNext;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x005E9D70  Xbox 0x00135190
 CExoLinkedListNode* CExoLinkedListInternal::AddHead(void* pData)

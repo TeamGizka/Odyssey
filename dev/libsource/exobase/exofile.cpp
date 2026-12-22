@@ -104,17 +104,17 @@ CExoFile::~CExoFile()
     }
 }
 // Dead code: not in the PC executable
-int CExoFile::Eof()
+BOOL CExoFile::Eof()
 {
     return m_pInternal->Eof();
 }
 // PC 0x005E6A10  Xbox 0x00134BB0
-int CExoFile::FileOpened()
+BOOL CExoFile::FileOpened()
 {
     return m_pInternal->FileOpened();
 }
 // PC 0x005E6A20  Xbox 0x00134BC0
-int CExoFile::Flush()
+BOOL CExoFile::Flush()
 {
     return m_pInternal->Flush();
 }
@@ -129,17 +129,17 @@ unsigned long CExoFile::Write(const CExoString& text)
     return m_pInternal->Write(text);
 }
 // PC 0x005E6AA0  Xbox 0x00134C50
-int CExoFile::Seek(int offset, int origin)
+BOOL CExoFile::Seek(int offset, int origin)
 {
     return m_pInternal->Seek(offset, origin);
 }
 // PC 0x005E6AD0  Xbox 0x00134C80
-int CExoFile::SeekBeginning()
+BOOL CExoFile::SeekBeginning()
 {
     return m_pInternal->SeekBeginning();
 }
 // PC 0x005E6AF0  Xbox 0x00134CA0
-int CExoFile::SeekEnd()
+BOOL CExoFile::SeekEnd()
 {
     return m_pInternal->SeekEnd();
 }
@@ -164,32 +164,32 @@ inline unsigned long CExoFileInternal::Write(const CExoString& text)
 #endif
 }
 
-inline int CExoFileInternal::FileOpened()
+inline BOOL CExoFileInternal::FileOpened()
 {
     return m_pFile != 0;
 }
 
-inline int CExoFileInternal::Flush()
+inline BOOL CExoFileInternal::Flush()
 {
     return m_pFile ? (fflush(m_pFile) == 0) : 0;
 }
 
-inline int CExoFileInternal::Seek(int offset, int origin)
+inline BOOL CExoFileInternal::Seek(int offset, int origin)
 {
     return m_pFile ? (fseek(m_pFile, offset, origin) == 0) : 0;
 }
 
-inline int CExoFileInternal::SeekBeginning()
+inline BOOL CExoFileInternal::SeekBeginning()
 {
     return m_pFile ? (fseek(m_pFile, 0, 0) == 0) : 0;
 }
 
-inline int CExoFileInternal::SeekEnd()
+inline BOOL CExoFileInternal::SeekEnd()
 {
     return m_pFile ? (fseek(m_pFile, 0, 2) == 0) : 0;
 }
 
-inline int CExoFileInternal::Eof()
+inline BOOL CExoFileInternal::Eof()
 {
     return m_pFile ? feof(m_pFile) : 0;
 }

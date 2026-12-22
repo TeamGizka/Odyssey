@@ -18,7 +18,7 @@ CSWSAmbientSound::CSWSAmbientSound(unsigned long oidArea)
     m_oidArea = oidArea;
 }
 // PC 0x005C95F0  Xbox 0x00247E90
-int CSWSAmbientSound::Load(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSAmbientSound::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     int bSuccess;
 
@@ -41,7 +41,7 @@ int CSWSAmbientSound::Load(CResGFF* pRes, CResStruct* pStruct)
     return bSuccess;
 }
 // Dead code: not in the PC executable
-void CSWSAmbientSound::CacheSound(int nTrack, int bMusic)
+void CSWSAmbientSound::CacheSound(int nTrack, BOOL bMusic)
 {
     CExoString sResource;
     CExoString sFileName;
@@ -113,7 +113,7 @@ int CSWSAmbientSound::GetPlayersInArea(CExoArrayList<unsigned long>* pPlayerList
     return pPlayerList->num;
 }
 // PC 0x005C9900  Xbox 0x002481A0
-void CSWSAmbientSound::PlayMusic(int bPlay)
+void CSWSAmbientSound::PlayMusic(BOOL bPlay)
 {
     int i;
     int nPlayerCount;
@@ -181,7 +181,7 @@ void CSWSAmbientSound::SetMusicNightTrack(int nTrack)
     }
 }
 // PC 0x005C9B90  Xbox 0x00248430
-void CSWSAmbientSound::PlayBattleMusic(int bPlay)
+void CSWSAmbientSound::PlayBattleMusic(BOOL bPlay)
 {
     int i;
     int nPlayerCount;
@@ -217,7 +217,7 @@ void CSWSAmbientSound::SetBattleMusicTrack(int nTrack)
     }
 }
 // PC 0x005C9CD0  Xbox 0x00248570
-void CSWSAmbientSound::PlayAmbientSound(int bPlay)
+void CSWSAmbientSound::PlayAmbientSound(BOOL bPlay)
 {
     int i;
     int nPlayerCount;

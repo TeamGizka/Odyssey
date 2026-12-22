@@ -29,12 +29,12 @@ CSWSAreaMap::~CSWSAreaMap()
     }
 }
 // PC 0x00578C60  Xbox 0x0020F300
-void CSWSAreaMap::Initialize(int bEnabled, int nMapWidth, unsigned long nNorthAxis,
+void CSWSAreaMap::Initialize(BOOL bEnabled, int nMapWidth, unsigned long nNorthAxis,
                              float fWorldX1, float fWorldY1, float fWorldX2,
                              float fWorldY2, int nMapX1, int nMapY1,
                              int nMapX2, int nMapY2, int nZoom)
 {
-    if (bEnabled != 0)
+    if (bEnabled != FALSE)
     {
         if (nMapWidth > 88 || nMapWidth == 0)
         {
@@ -96,8 +96,8 @@ void CSWSAreaMap::Initialize(int bEnabled, int nMapWidth, unsigned long nNorthAx
     }
 }
 // PC 0x00578E00  Xbox 0x0020F490
-int CSWSAreaMap::GetMapPixelFromWorldCoord(Vector vPosition, int& nMapX,
-                                           int& nMapY)
+BOOL CSWSAreaMap::GetMapPixelFromWorldCoord(Vector vPosition, int& nMapX,
+                                            int& nMapY)
 {
     float fX = vPosition.m_fX;
     float fY = vPosition.m_fY;
@@ -121,11 +121,11 @@ int CSWSAreaMap::GetMapPixelFromWorldCoord(Vector vPosition, int& nMapX,
     nMapY = (int)((fY - m_fOffsetY) / m_fScaleY + 0.5f);
     if (nMapX >= 0 && nMapX <= 440 && nMapY >= 0 && nMapY <= 256)
     {
-        return 1;
+        return TRUE;
     }
     nMapX = -1;
     nMapY = -1;
-    return 0;
+    return FALSE;
 }
 // PC 0x00578ED0  Xbox 0x0020F550
 float CSWSAreaMap::GetMapRotateCCWFromWorldOrientation(Vector vOrientation)
@@ -143,19 +143,19 @@ float CSWSAreaMap::GetMapRotateCCWFromWorldOrientation(Vector vOrientation)
     return fAngle;
 }
 // PC 0x00578F10  Xbox 0x0020F5D0
-int CSWSAreaMap::GetGridPixelFromMapPixel(int nMapX, int nMapY, int& nGridX,
-                                          int& nGridY)
+BOOL CSWSAreaMap::GetGridPixelFromMapPixel(int nMapX, int nMapY, int& nGridX,
+                                           int& nGridY)
 {
     if (nMapX <= 440 && nMapX >= 0 && nMapY <= 256 && nMapY >= 0)
     {
         float fPixelsPerRow = 256.0f / m_nHeight;
         nGridX = (int)(nMapX / (440.0f / m_nWidth) + 0.5f);
         nGridY = (int)(nMapY / fPixelsPerRow + 0.5f);
-        return 1;
+        return TRUE;
     }
     nGridX = -1;
     nGridY = -1;
-    return 0;
+    return FALSE;
 }
 // PC 0x00578FA0  Xbox 0x0020F670
 void CSWSAreaMap::SetEntireMapExplored()
@@ -231,24 +231,24 @@ void CSWSAreaMap::SetPartyMemberWorldOrientation(int nMember,
     }
 }
 // PC 0x005791B0  Xbox 0x0020F840
-int CSWSAreaMap::GetPartyMemberMapLocation(int nMember, int& nMapX, int& nMapY)
+BOOL CSWSAreaMap::GetPartyMemberMapLocation(int nMember, int& nMapX, int& nMapY)
 {
     if (m_nExploredSize <= 0)
     {
-        return 0;
+        return FALSE;
     }
     if (nMember >= 3)
     {
-        return 0;
+        return FALSE;
     }
     int nX = m_nPartyMapX[nMember];
     if (nX == -1)
     {
-        return 0;
+        return FALSE;
     }
     nMapX = nX;
     nMapY = m_nPartyMapY[nMember];
-    return 1;
+    return TRUE;
 }
 // PC 0x005791F0  Xbox 0x0020F880
 float CSWSAreaMap::GetPartyMemberMapOrientation(int nMember)
@@ -264,12 +264,12 @@ float CSWSAreaMap::GetPartyMemberMapOrientation(int nMember)
     return m_fPartyOrientation[nMember];
 }
 // PC 0x00579210  Xbox 0x0020F8A0
-int CSWSAreaMap::IsWorldPointExplored(Vector vPosition)
+BOOL CSWSAreaMap::IsWorldPointExplored(Vector vPosition)
 {
     unsigned long nSize = m_nExploredSize;
     if (!(nSize > 0))
     {
-        return 0;
+        return FALSE;
     }
     int nMapX;
     int nMapY;
@@ -277,24 +277,24 @@ int CSWSAreaMap::IsWorldPointExplored(Vector vPosition)
     int nGridY = 0;
     if (!GetMapPixelFromWorldCoord(vPosition, nMapX, nMapY))
     {
-        return 0;
+        return FALSE;
     }
     if (!GetGridPixelFromMapPixel(nMapX, nMapY, nGridX, nGridY))
     {
-        return 0;
+        return FALSE;
     }
     int nIndex = nGridX + nGridY * (m_nWidth + 1);
     if (nIndex / 32 > (int)nSize)
     {
-        return 0;
+        return FALSE;
     }
     if ((m_pnExplored[nIndex / 32] & (1 << (nIndex % 32))) == 0)
     {
-        return 0;
+        return FALSE;
     }
     else
     {
-        return 1;
+        return TRUE;
     }
 }
 // PC 0x005792D0  Xbox 0x0020F960

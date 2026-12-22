@@ -46,7 +46,7 @@ unsigned char* CAuroraModel::GetPtrToResHelperInfo()
     return nMDLDataPtr - sizeof(SMDLDataTrailer);
 }
 // PC 0x00710300  Xbox 0x002FA550
-CAuroraModel::CAuroraModel(CResRef cResRef, int bRequest)
+CAuroraModel::CAuroraModel(CResRef cResRef, BOOL bRequest)
     : CResHelper<CResMDL, RESTYPE_MDL>()
 {
     SetResRef(cResRef, bRequest);

@@ -19,7 +19,7 @@ CSWCAnimBaseDoor::~CSWCAnimBaseDoor()
     UnloadModel();
 }
 // PC 0x006E5710  Xbox 0x0011EE60
-int CSWCAnimBaseDoor::LoadModel(const CResRef& sResRef, unsigned char nType)
+BOOL CSWCAnimBaseDoor::LoadModel(const CResRef& sResRef, unsigned char nType)
 {
     Gob* pModel;
     char szModel[20];
@@ -27,7 +27,7 @@ int CSWCAnimBaseDoor::LoadModel(const CResRef& sResRef, unsigned char nType)
 
     if (nType != 0xFF)
     {
-        return 0;
+        return FALSE;
     }
 
     sResRef.CopyToString(szModel);
@@ -36,18 +36,18 @@ int CSWCAnimBaseDoor::LoadModel(const CResRef& sResRef, unsigned char nType)
     if (pModel == 0)
     {
         sprintf(szError, "Cannot load door model '%s'.", szModel);
-        return 0;
+        return FALSE;
     }
 
     m_resLoadedModel = sResRef;
-    m_bPaletteReplaced = 0;
-    return 1;
+    m_bPaletteReplaced = FALSE;
+    return TRUE;
 }
 // PC 0x006E57B0  Xbox 0x0011EF30
-int CSWCAnimBaseDoor::SetAnimationInternal(CAurObject* pObject,
-                                           unsigned short nAnimation,
-                                           float fSpeed, int nFlags,
-                                           float fBlend)
+BOOL CSWCAnimBaseDoor::SetAnimationInternal(CAurObject* pObject,
+                                            unsigned short nAnimation,
+                                            float fSpeed, int nFlags,
+                                            float fBlend)
 {
     if (pObject != 0)
     {
@@ -66,7 +66,7 @@ int CSWCAnimBaseDoor::SetAnimationInternal(CAurObject* pObject,
         case DOOR_ANIMATION_BUSTED:
             static_cast<Gob*>(pObject)->PlayAnimation(sName.CStr(), fSpeed, 2,
                                                       fBlend);
-            return 1;
+            return TRUE;
         case 329:
         case 334:
         case 335:
@@ -80,13 +80,13 @@ int CSWCAnimBaseDoor::SetAnimationInternal(CAurObject* pObject,
         case 10216:
             static_cast<Gob*>(pObject)->PlayAnimation(sName.CStr(), fSpeed, 3,
                                                       fBlend);
-            return 1;
+            return TRUE;
         default:
             static_cast<Gob*>(pObject)->PlayAnimation("", 1.0f, 0, fBlend);
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006E59C0  Xbox 0x0011F130
 CExoString CSWCAnimBaseDoor::GetAnimationName(unsigned short nAnimation)

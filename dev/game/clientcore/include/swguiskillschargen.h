@@ -18,7 +18,7 @@ public:
         STRREF_CROSS_CLASS_SKILL_MAX_RANK = 42179
     };
     CSWGuiSkillsCharGen(CSWGuiManager* pManager, CSWCCreature* pCreature,
-                        int bLevelUp);
+                        BOOL bLevelUp);
     virtual ~CSWGuiSkillsCharGen();
 
     virtual void HandleInputEvent(int nEvent, int nState);
@@ -27,7 +27,7 @@ public:
     void HandleCancelButton();
     void OnExitPointsButton(CSWGuiControl* pControl);
     void SetDescription(const CExoString& sDescription);
-    int IsClassSkill(unsigned short nSkill);
+    BOOL IsClassSkill(unsigned short nSkill);
     void OnEnterPointsButton(CSWGuiControl* pControl);
     void ConfirmAccept(CSWGuiControl* pControl);
     void OnRecommendButton();

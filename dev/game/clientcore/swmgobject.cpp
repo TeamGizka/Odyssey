@@ -143,9 +143,9 @@ void* CSWMiniGameObject::GetLastFollowerHit()
     return pResult;
 }
 // PC 0x0066C190  Xbox 0x000B2E00
-void CSWMiniGameObject::OnHitBullet(int bScript)
+void CSWMiniGameObject::OnHitBullet(BOOL bScript)
 {
-    if (bScript == 0)
+    if (bScript == FALSE)
     {
         CResRef resScript = GetScriptName(1);
         if (resScript.IsValid())
@@ -178,9 +178,9 @@ void CSWMiniGameObject::OnHitBullet(int bScript)
     }
 }
 // PC 0x0066C2D0  Xbox 0x000B2F40
-void CSWMiniGameObject::OnHitFollower(int bScript)
+void CSWMiniGameObject::OnHitFollower(BOOL bScript)
 {
-    if (bScript == 0)
+    if (bScript == FALSE)
     {
         CResRef resScript = GetScriptName(2);
         if (resScript.IsValid())

@@ -252,45 +252,45 @@ public:
     int m_anAttachedModelFadeTime[3];
     unsigned long m_nHardCodedEffectTime;
     unsigned short m_anVisualEffect[3];
-    int m_bVisualEffectShown;
-    int m_bSelfIlluminationPulseDone;
-    int m_bAlphaDone;
-    int m_bFOVDone;
-    int m_bCessationDone;
-    int m_bVisualEffectStopped;
-    int m_bVisualEffectDone;
+    BOOL m_bVisualEffectShown;
+    BOOL m_bSelfIlluminationPulseDone;
+    BOOL m_bAlphaDone;
+    BOOL m_bFOVDone;
+    BOOL m_bCessationDone;
+    BOOL m_bVisualEffectStopped;
+    BOOL m_bVisualEffectDone;
     unsigned short m_nVisualEffect;
     unsigned char m_nVisualEffectState;
     unsigned char m_nAlphaState;
     char m_bPlayDurationAnimation;
     float m_fAlpha;
     float m_fAlphaTarget;
-    int m_bLightSourceDynamic;
+    BOOL m_bLightSourceDynamic;
     unsigned char m_nEffectType;
     char m_HardCodedEffectClass;
-    int m_bLightSourceShadows;
-    int m_bLightSourceApplied;
+    BOOL m_bLightSourceShadows;
+    BOOL m_bLightSourceApplied;
     float m_fSavedFOV;
     float m_fSavedCameraDistance;
     CExoSoundSource* m_pSoundSource;
-    int m_bRumblePerformed;
-    int m_bHardCodedEffectApplied;
+    BOOL m_bRumblePerformed;
+    BOOL m_bHardCodedEffectApplied;
 
-    int IsDone();
+    BOOL IsDone();
     void ApplySelfIlluminationPulse(unsigned short);
     void RemoveBeam(unsigned short);
     void SetEffectDone(CAurObject* pEffectModel);
     int GetHardCodedImpactLength(unsigned short nVisualEffect);
 
     int GetHardCodedCessationLength(unsigned short nVisualEffect);
-    int LoadAlpha(unsigned short);
-    int LoadBeam(unsigned short);
-    int LoadSpellVisual(unsigned short);
+    BOOL LoadAlpha(unsigned short);
+    BOOL LoadBeam(unsigned short);
+    BOOL LoadSpellVisual(unsigned short);
     int LoadModelAttachment(unsigned short);
     void UnloadHardCodedVisualEffect();
     char GetHardCodedEffectClass();
     char GetHardCodedEffectClass(unsigned short);
-    void EnableHardCodedEffectShadow(int);
+    void EnableHardCodedEffectShadow(BOOL);
     CSWCVisualEffectOnObject();
     void UnloadVisualEffect();
     void DetachVisualEffect();
@@ -309,11 +309,11 @@ public:
     void AttachVFXModelToTargetModel(CAurObject*, CAurObject*,
                                     CExoString const&);
     ~CSWCVisualEffectOnObject();
-    int LoadVisualEffect();
-    int LoadVisualEffect(unsigned short nEffect, int nNode,
-                         unsigned long oidObject, unsigned long oidCreator,
-                         unsigned long oidTarget, unsigned char nBeamFlag,
-                         unsigned char nFlags, Vector vOffset);
+    BOOL LoadVisualEffect();
+    BOOL LoadVisualEffect(unsigned short nEffect, int nNode,
+                          unsigned long oidObject, unsigned long oidCreator,
+                          unsigned long oidTarget, unsigned char nBeamFlag,
+                          unsigned char nFlags, Vector vOffset);
     void ApplyCheat(unsigned short);
     void ApplySpellVisual(unsigned short);
     void ApplyLightsaberThrow(unsigned short);
@@ -338,16 +338,16 @@ public:
     void UpdateSelfIlluminationPulse(unsigned long);
     void UpdateAlpha(unsigned long);
     void UpdateFOV(unsigned short, unsigned long);
-    int LoadLightSource(unsigned short);
+    BOOL LoadLightSource(unsigned short);
     void ReAttachVisualEffect();
     void ApplyHardCodedVisualEffect(unsigned short);
     void RemoveHardCodedVisualEffect(unsigned short);
-    int LoadHardCodedVisualEffect(unsigned short);
+    BOOL LoadHardCodedVisualEffect(unsigned short);
     void UpdateMotionBlur(unsigned long);
-    int ShowVisualEffect(int);
+    BOOL ShowVisualEffect(BOOL);
     void HideVisualEffect();
     void StartVisualEffect();
-    void StopVisualEffect(int);
+    void StopVisualEffect(BOOL);
 
     void DoVFXRumble();
     void KillVisualEffect();

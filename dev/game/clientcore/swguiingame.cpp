@@ -123,7 +123,7 @@ void CSWGuiToolTipPanel::PositionToolTip()  // PC 0x00624AF0
 }
 #endif
 // PC 0x00624BD0  Xbox 0x0004CF50
-void CSWGuiInGameMenu::SetActiveControlID(int nControl, int bActive)
+void CSWGuiInGameMenu::SetActiveControlID(int nControl, BOOL bActive)
 {
     SWGUIINGAME_TRACE();
     if (nControl >= 0 && nControl < m_lControls.num)
@@ -421,7 +421,7 @@ void CSWGuiMessageBox::HandleInputEvent(int nEvent, int nState)  // PC 0x006250F
     SWGUIINGAME_TRACE();
     if (nState != 0)
     {
-        int bClose = 0;
+        BOOL bClose = FALSE;
         switch (nEvent)
         {
         case GUIEVENT_CANCEL:
@@ -430,12 +430,12 @@ void CSWGuiMessageBox::HandleInputEvent(int nEvent, int nState)  // PC 0x006250F
                 m_bAccepted = 0;
             else
                 m_bAccepted = 1;
-            bClose = 1;
+            bClose = TRUE;
             break;
         case GUIEVENT_ACTIVATE:
         case GUIEVENT_ACCEPT:
             m_bAccepted = 1;
-            bClose = 1;
+            bClose = TRUE;
             break;
         case GUIEVENT_SCROLL_UP:
             m_lbMessage.HandleInputEvent(GUIEVENT_UP, 1);
@@ -862,7 +862,7 @@ void CSWGuiMessageBox::OnPanelRemoved()
     g_pGuiMan->RestoreOldMousePosition();
 #endif
 #ifndef _XBOX
-    m_bFocusOk = 0;
+    m_bFocusOk = FALSE;
 #endif
 }
 // PC 0x00625A40  Xbox 0x0004DAE0
@@ -925,7 +925,7 @@ void CSWGuiStatusSummary::DisplayStatus()
 
     for (int nStatus = 0; nStatus < GUI_STATUS_COUNT; nStatus++)
     {
-        int bShow = 0;
+        BOOL bShow = FALSE;
         switch (nStatus)
         {
         case GUI_STATUS_JOURNAL:
@@ -979,7 +979,7 @@ void CSWGuiStatusSummary::OnPanelAdded()
 
     int nTop = 10;
     int nWidth = 150;
-    int bJournal = 0;
+    BOOL bJournal = FALSE;
     CExoString sDescription;
     CSWGuiExtent cExtent;
 
@@ -987,9 +987,9 @@ void CSWGuiStatusSummary::OnPanelAdded()
 
     for (int nStatus = 0; nStatus < GUI_STATUS_COUNT; nStatus++)
     {
-        int bShow = 0;
-        int bFlash = 1;
-        int bSetDescription = 0;
+        BOOL bShow = FALSE;
+        BOOL bFlash = TRUE;
+        BOOL bSetDescription = FALSE;
         switch (nStatus)
         {
         case GUI_STATUS_JOURNAL:
@@ -1000,7 +1000,7 @@ void CSWGuiStatusSummary::OnPanelAdded()
             bShow = m_cStatusSummary.m_nCredits != 0 || m_cStatusSummary.m_bCreditsNet;
             if (bShow)
             {
-                bSetDescription = 1;
+                bSetDescription = TRUE;
                 if (m_cStatusSummary.m_nCredits >= 0)
                 {
                     g_pTlkTable->SetCustomToken(0, m_cStatusSummary.m_nCredits);
@@ -1019,7 +1019,7 @@ void CSWGuiStatusSummary::OnPanelAdded()
             bShow = m_cStatusSummary.m_nExperience != 0;
             if (bShow)
             {
-                bSetDescription = 1;
+                bSetDescription = TRUE;
                 g_pTlkTable->SetCustomToken(0, m_cStatusSummary.m_nExperience);
                 sDescription = g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_XP_RECEIVED);
             }
@@ -1028,7 +1028,7 @@ void CSWGuiStatusSummary::OnPanelAdded()
             bShow = m_cStatusSummary.m_nStealthExperience != 0;
             if (bShow)
             {
-                bSetDescription = 1;
+                bSetDescription = TRUE;
                 g_pTlkTable->SetCustomToken(0, m_cStatusSummary.m_nStealthExperience);
                 sDescription = g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_STEALTH_XP_RECEIVED);
             }
@@ -1045,10 +1045,10 @@ void CSWGuiStatusSummary::OnPanelAdded()
             bShow = m_cStatusSummary.m_nLightShift > 0 &&
                     m_cStatusSummary.m_nDarkShift > 0 &&
                     m_cStatusSummary.m_nLightShift != m_cStatusSummary.m_nDarkShift;
-            bFlash = 0;
+            bFlash = FALSE;
             if (bShow)
             {
-                bSetDescription = 1;
+                bSetDescription = TRUE;
                 if (m_cStatusSummary.m_nLightShift > m_cStatusSummary.m_nDarkShift)
                 {
                     sDescription = g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_NET_LIGHT_SHIFT);
@@ -1380,12 +1380,12 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager)
     m_pCallbackControl = 0;
     m_nPreviousInputClass = 0;
 #ifndef _XBOX
-    m_bFocusOk = 0;
+    m_bFocusOk = FALSE;
 #endif
     m_nOpenSound = 15;
 }
 // PC 0x00627130  Xbox 0x0004E700
-void CSWGuiMessageBox::SetAllowCancel(int bAllowCancel)
+void CSWGuiMessageBox::SetAllowCancel(BOOL bAllowCancel)
 {
     m_bAllowCancel = bAllowCancel;
     m_nOpenSound = bAllowCancel != 0 ? 15 : 2;

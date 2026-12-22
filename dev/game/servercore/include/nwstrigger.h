@@ -75,29 +75,29 @@ public:
     int GetTrapFlag() { return m_bMineTrigger; }
     int GetDisarmDC() { return m_nTrapDisarmDC; }
     unsigned long GetCreator() { return m_oidCreator; }
-    void SetFlagged(int bFlagged) { m_bTrapFlagged = bFlagged; }
-    int GetFlagged() { return m_bTrapFlagged; }
+    void SetFlagged(BOOL bFlagged) { m_bTrapFlagged = bFlagged; }
+    BOOL GetFlagged() { return m_bTrapFlagged; }
     CExoArrayList<unsigned long>* GetCreatureList() { return &m_lstTrapTargets; }
 
     CExoString* GetScriptName(int nScript);
     Vector GetFacingPosition();
     int GetTargetArea();
-    int CalculateNearestPoint(Vector const&, Vector*);
+    BOOL CalculateNearestPoint(Vector const&, Vector*);
     void ComputeBoundingBox(float*, float*, float*, float*);
-    int LineSegmentIntersectTrigger(Vector const&, Vector const&);
-    int InTrigger(Vector const&);
+    BOOL LineSegmentIntersectTrigger(Vector const&, Vector const&);
+    BOOL InTrigger(Vector const&);
     void LoadTriggerGeometry(CResGFF*, CResList&);
     void CreateNewGeometry(float, Vector const&, CSWSArea*);
-    int GetCanFireMineOnObject(unsigned long, int);
-    void OnEnterMine(int);
+    BOOL GetCanFireMineOnObject(unsigned long, int);
+    void OnEnterMine(BOOL);
     void SetCreator(unsigned long);
-    int GetClosestPointWithinTrigger(Vector const&, Vector*);
-    int LoadTrigger(CResGFF*, CResStruct*);
-    int SaveTrigger(CResGFF*, CResStruct*);
+    BOOL GetClosestPointWithinTrigger(Vector const&, Vector*);
+    BOOL LoadTrigger(CResGFF*, CResStruct*);
+    BOOL SaveTrigger(CResGFF*, CResStruct*);
     CSWSTrigger(unsigned long);
-    int LoadFromTemplate(CResRef const&);
+    BOOL LoadFromTemplate(CResRef const&);
     void RemoveFromArea();
-    void AddToArea(CSWSArea*, float, float, float, int);
+    void AddToArea(CSWSArea*, float, float, float, BOOL);
 
     CExoLocString m_lsName;
     CExoString m_sLinkedTo;
@@ -118,12 +118,12 @@ public:
     CExoArrayList<unsigned long> m_lstTrapTargets;
     int m_nTriggerType;
     int m_nFaction;
-    int m_bMineTrigger;
-    int m_bTrapDetectable;
-    int m_bTrapDisarmable;
-    int m_bTrapFlagged;
-    int m_bAutoRemoveKey;
-    int m_bTrapOneShot;
+    BOOL m_bMineTrigger;
+    BOOL m_bTrapDetectable;
+    BOOL m_bTrapDisarmable;
+    BOOL m_bTrapFlagged;
+    BOOL m_bAutoRemoveKey;
+    BOOL m_bTrapOneShot;
     unsigned char m_nTrapType;
     int m_nTrapDetectDC;
     int m_nTrapDisarmDC;
@@ -142,7 +142,7 @@ public:
 
     unsigned short m_nObjectIterator;
     CExoLocString m_lsTransitionDestination;
-    int m_bSetByPlayerParty;
+    BOOL m_bSetByPlayerParty;
 
     static float m_fTrapRadiusRange;
 

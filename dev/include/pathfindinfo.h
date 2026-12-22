@@ -166,9 +166,9 @@ public:
     float m_fStepScaleZ;
     float m_fHalfStep;
     float m_fHitDistance;
-    int m_bPathPointGridLeg;
+    BOOL m_bPathPointGridLeg;
     int m_nField_20;
-    int m_bReturnClosest;
+    BOOL m_bReturnClosest;
     int m_nMovementRate;
     unsigned long m_oidPathfindCreature;
     unsigned long m_oidPathfindTargetCreature;
@@ -181,7 +181,7 @@ public:
     float m_fTempStartZ;
     float m_fTempDistance;
     int m_nTempArea;
-    int m_bNewPathRequest;
+    BOOL m_bNewPathRequest;
     float m_fStartX;
     float m_fStartY;
     float m_fStartZ;
@@ -192,15 +192,15 @@ public:
     float m_fEndY;
     float m_fEndZ;
     int m_nEndArea;
-    int m_bPathReversed;
-    int m_bPlotFinished;
+    BOOL m_bPathReversed;
+    BOOL m_bPlotFinished;
     int m_nWayPointCount;
     float* m_pWayPoints;
     int m_nWayPointTempCount;
     float* m_pWayPointsTemp;
     int m_nCurrentWayPoint;
-    int m_bAreaPathFound;
-    int m_bAreaLegStarted;
+    BOOL m_bAreaPathFound;
+    BOOL m_bAreaLegStarted;
     int m_nAreaPathLength;
     int* m_pAreaPath;
     int* m_pAreaPathCost;
@@ -222,7 +222,7 @@ public:
     int* m_pFirstTileFValue2;
     int** m_ppFirstTileFValueAlternatives;
     int* m_pField_F4;
-    int m_bWayPointCut;
+    BOOL m_bWayPointCut;
     int m_nWayPointCutState;
     char m_nWayPointCutCount;
     int m_nWayPointCutRemaining;
@@ -247,8 +247,8 @@ public:
     int m_nGridDFSBestPathLength;
     int* m_pGridDFSBestPath;
     int m_nGridDFSBestDistance;
-    int m_bForceGridPath;
-    int m_bPartialPathSearch;
+    BOOL m_bForceGridPath;
+    BOOL m_bPartialPathSearch;
 
     int m_nDirectLineResult;
     char m_bField_1A0;
@@ -271,7 +271,7 @@ public:
     int m_nPathPointEndCount;
     float* m_pfPathPointEndPoints;
     float m_fPathPointDFSBestScore;
-    int m_bIgnoreCreatures;
+    BOOL m_bIgnoreCreatures;
     int m_nSmoothingStep;
     int m_nSmoothFirstCount;
     float* m_pfSmoothFirstPoints;
@@ -282,8 +282,8 @@ public:
     int m_nSmoothCurrentNode;
     int m_nSmoothIntermediateCount;
     float* m_pfSmoothIntermediatePoints;
-    int m_bForceLocationUpdate;
-    int m_bStopAtUseRange;
+    BOOL m_bForceLocationUpdate;
+    BOOL m_bStopAtUseRange;
     int m_nAvoidSide;
     // PC 0x0050E250  Xbox 0x001ABBB0
     void SetTargetPosition(const Vector& vPosition) { m_vTargetPosition = vPosition; }
@@ -293,7 +293,7 @@ public:
     int m_oidFoundEnemyCreature;
 
     int m_nBumpCount;
-    int m_bTimeout;
+    BOOL m_bTimeout;
     int m_nTimeoutDay;
     int m_nTimeoutTime;
 };
@@ -342,12 +342,12 @@ public:
     void ComputeHexPoints(const Vector& vCenter, const Vector& vDirection,
                          float fRadius);
     void Render();
-    int SideClearOfObstructions(unsigned long oidCreature, const Vector& vFrom,
-                                const Vector& vTo, unsigned long& oidBlocker);
-    int IsPathClear(unsigned long oidCreature, Vector* pPoints, int nPoints,
-                    unsigned long& oidBlocker);
+    BOOL SideClearOfObstructions(unsigned long oidCreature, const Vector& vFrom,
+                                 const Vector& vTo, unsigned long& oidBlocker);
+    BOOL IsPathClear(unsigned long oidCreature, Vector* pPoints, int nPoints,
+                     unsigned long& oidBlocker);
     int GetClosestPointTo(Vector& vPoint);
-    int IsPointInHex(const Vector& vPoint);
+    BOOL IsPointInHex(const Vector& vPoint);
     int FindEntryAndExit(CPathfindInformation* pInfo);
     Vector* FindPath_Left(int& nPoints);
     Vector* FindPath_Right(int& nPoints);
@@ -355,7 +355,7 @@ public:
     int PlotPathAroundCreature(CSWSCreature* pCreature,
                                CSWSCreature* pAvoidCreature);
 
-    int m_bAvoidLeft;
+    BOOL m_bAvoidLeft;
     Vector m_vHexPoints[6];
     int m_nEntrySegment;
     int m_nEntrySide;

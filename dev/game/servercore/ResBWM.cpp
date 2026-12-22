@@ -4,7 +4,7 @@
 // PC 0x005CEAB0  Xbox 0x00228C70
 CResBWM::CResBWM()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
 }
 // PC 0x005CEAD0  Xbox 0x00228C90
 CResBWM::~CResBWM()
@@ -28,7 +28,7 @@ int CResBWM::OnResourceServiced()
     {
         return nResult;
     }
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
         return 1;
     }
@@ -39,20 +39,20 @@ int CResBWM::OnResourceServiced()
     {
         m_pBWMHeader = NULL;
     }
-    m_bServiced = 1;
+    m_bServiced = TRUE;
     return 1;
 }
 // PC 0x00711010  Xbox 0x00228CA0
-int CResBWM::OnResourceFreed()
+BOOL CResBWM::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nBWMSize = 0;
     m_pBWMData = 0;
     m_pBWMHeader = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x005CEB30  Xbox 0x00228D10
-int CResBWM::IsBinary()
+BOOL CResBWM::IsBinary()
 {
     return strncmp((const char*)m_pBWMData, "BWM V1.0", 8) == 0;
 }

@@ -23,7 +23,7 @@ int CExoMoviePlayer::Initialize(void* pParam)  // PC 0x0063E7C0  Xbox 0x00303E20
     return 0;
 }
 // PC 0x0070C1E0
-int CExoMoviePlayer::CancelMovie(int nResult, int bForce)
+int CExoMoviePlayer::CancelMovie(int nResult, BOOL bForce)
 {
     return m_pInternal->CancelMovie(nResult, bForce);
 }
@@ -46,7 +46,7 @@ void CExoMoviePlayer::ShowFadePanel()
     m_pInternal->ShowFadePanel();
 }
 // Xbox 0x00303E70
-void CExoMoviePlayer::HideFadePanel(int bWait)
+void CExoMoviePlayer::HideFadePanel(BOOL bWait)
 {
     m_pInternal->HideFadePanel(bWait);
 }

@@ -28,11 +28,11 @@ public:
     CSWGuiDialog(CSWGuiManager* pManager);
 
     virtual void HandleInputEvent(int nEvent, int nState);
-    virtual int SelectReply(int nReply);
+    virtual BOOL SelectReply(int nReply);
     virtual void Reset();
     virtual void SetReplies(int nCount, CExoString* pReplies,
                             unsigned long* pReplyIndices, int nStartIndex,
-                            int bShowReplies);
+                            BOOL bShowReplies);
     virtual unsigned long SetOwner(unsigned long nOwner)  // PC 0x006A7C90  Xbox 0x000D4CE0
     {
         m_nOwner = nOwner;
@@ -51,8 +51,8 @@ public:
     int m_nSelectedReply;
     int m_nReplyCount;
 #ifdef _XBOX
-    int m_bDialogActive;
-    int m_bDialogWaiting;
+    BOOL m_bDialogActive;
+    BOOL m_bDialogWaiting;
 #endif
     CSWGuiLabel m_lblReply[MAX_REPLIES];
     unsigned long m_aReplyIndex[MAX_REPLIES];
@@ -62,7 +62,7 @@ public:
     Vector m_vReplyColor;
     CExoString m_sMessage;
 #ifdef _XBOX
-    int m_bDialogEnded;
+    BOOL m_bDialogEnded;
 #else
     unsigned long m_bDialogActive : 1;
     unsigned long m_bDialogWaiting : 1;
@@ -98,7 +98,7 @@ public:
     virtual void SetExtent(const CSWGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
 
-    int IsFadeDone();
+    BOOL IsFadeDone();
     int GetLetterboxChangeHeight(const float& fElapsed);
     int GetLetterboxChangeTop(const float& fElapsed);
     void SetExtentSpecial(CSWGuiExtent cExtent);
@@ -106,18 +106,18 @@ public:
     void SetBottom();
     CSWGuiManager* SetMiddle();
     void ResetFade();
-    void SetFade(int bFadeIn, float fDelay, float fLength,
+    void SetFade(BOOL bFadeIn, float fDelay, float fLength,
                  const Vector& vColor);
 
     CSWGuiZeroExtent m_cTarget;
     CSWGuiZeroExtent m_cStart;
     int m_nPosition;
-    int m_bDone;
+    BOOL m_bDone;
     CExoString m_sFadeText;
     float m_fFadeDelay;
     float m_fFadeLength;
     float m_fFadeTime;
-    int m_bFadeIn;
+    BOOL m_bFadeIn;
 };
 
 class CSWGuiDialogTop : public CSWGuiPanel
@@ -142,7 +142,7 @@ public:
     virtual void Reset();
     virtual void SetReplies(int nCount, CExoString* pReplies,
                             unsigned long* pReplyIndices, int nStartIndex,
-                            int bShowReplies);
+                            BOOL bShowReplies);
     virtual void ShowDialogMessage();
 
     CSWGuiDialogTop* m_pTop;
@@ -176,7 +176,7 @@ public:
     virtual void OnPanelRemoved();
     virtual void SetReplies(int nCount, CExoString* pReplies,
                             unsigned long* pReplyIndices, int nStartIndex,
-                            int bShowReplies);
+                            BOOL bShowReplies);
     virtual void SetDialogMessage(const CExoString& sMessage);
     SWGUI_PCVIRTUAL CExoString GetFullScreenBG();
 

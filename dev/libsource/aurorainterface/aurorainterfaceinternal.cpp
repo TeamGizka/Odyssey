@@ -5,7 +5,7 @@
 #include "math3d.h"
 // PC 0x0070DE20  Xbox 0x002F8080
 CAuroraModel* CAuroraInterface::GetModelResHelper(
-    const CExoString& sName, int bRequest, int* pbNew,
+    const CExoString& sName, BOOL bRequest, int* pbNew,
     CExoLinkedListNode** ppPosition)
 {
     CExoString sLowerName;
@@ -38,7 +38,7 @@ CAuroraModel* CAuroraInterface::GetModelResHelper(
                 {
                     *ppPosition = NULL;
                 }
-                if (bRequest != 0)
+                if (bRequest != FALSE)
                 {
                     return pModel;
                 }
@@ -91,7 +91,7 @@ CAuroraModel* CAuroraInterface::GetModelResHelper(
 }
 // PC 0x0070E080  Xbox 0x002F82E0
 CAuroraModel* CAuroraInterface::GetModelInternal(
-    const CExoString& sName, int bRequest, int* pbNew,
+    const CExoString& sName, BOOL bRequest, int* pbNew,
     CExoLinkedListNode** ppPosition)
 {
     CAuroraModel* pModel;
@@ -103,7 +103,7 @@ CAuroraModel* CAuroraInterface::GetModelInternal(
     {
         return NULL;
     }
-    if (bRequest == 0 && pModel->Load() == 0)
+    if (bRequest == FALSE && pModel->Load() == 0)
     {
         pRes = pModel->m_pRes;
         if (pRes == NULL || pRes->GetDemands() < 1)

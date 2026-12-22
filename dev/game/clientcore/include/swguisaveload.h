@@ -11,12 +11,12 @@ class CSWGuiManager;
 class CSWGuiLabel_vtbl;
 class CSWGuiSaveGameEditBox_vtbl;
 
-extern int g_bEnableLiveContentIgnore;
+extern BOOL g_bEnableLiveContentIgnore;
 
 class CSWGuiSaveLoad : public CSWGuiPanel
 {
 public:
-    CSWGuiSaveLoad(CSWGuiManager* pManager, int bSaveMode, int bExitToMainMenu);
+    CSWGuiSaveLoad(CSWGuiManager* pManager, BOOL bSaveMode, BOOL bExitToMainMenu);
     virtual ~CSWGuiSaveLoad();
     virtual void HandleInputEvent(int nEvent, int nState);
 
@@ -55,7 +55,7 @@ public:
     void ShowSaveError(unsigned long nStrRef);
     void OnSaveErrorDone(CSWGuiControl* pControl);
     void OnCorruptGameSelected(CSWGuiControl* pControl);
-    int LoadPCAutoSave();
+    BOOL LoadPCAutoSave();
     void SaveGameToSlot(CSWGuiControl* pControl);
 #endif
 
@@ -65,20 +65,20 @@ public:
     static const unsigned long STRREF_MAXIMUM_SAVES = 42490;
     void RemoveGame(CSWGuiControl* pControl);
     void ShowGame(CSWGuiControl* pControl);
-    int CopyGameToFutureGame(unsigned long nSaveGame,
-                             const CExoString& sSaveName);
+    BOOL CopyGameToFutureGame(unsigned long nSaveGame,
+                              const CExoString& sSaveName);
     void DisplayLoadError(unsigned long nStrRef);
     void LoadPCAutoSave(const CExoString& sModuleName);
     void DeleteGame(CSWGuiControl* pControl);
-    int UnpackGame(unsigned long nSaveGame, const CExoString& sSaveName,
-                   CSWGuiControl* pControl);
+    BOOL UnpackGame(unsigned long nSaveGame, const CExoString& sSaveName,
+                    CSWGuiControl* pControl);
     void LoadGame(CSWGuiControl* pControl);
 
     static const unsigned long STRREF_MISSING_LIVE_CONTENT = 0;
     static const int MISSING_LIVE_CONTENT_TOKEN = 0;
     void PromptForSaveName(CSWGuiControl* pControl);
     void HandleSaveButton(CSWGuiControl* pControl);
-    void SaveNamePanelClose(int bSave, CExoString sSaveName);
+    void SaveNamePanelClose(BOOL bSave, CExoString sSaveName);
 
     static const unsigned long STRREF_CONFIRM_OVERWRITE = 1591;
     static const unsigned long STRREF_SAVE_SPACE_REQUIRED = 47989;

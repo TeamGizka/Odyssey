@@ -135,7 +135,7 @@ void CSWGuiSkillFlow::SetExtent(const CSWGuiExtent& cExtent)
     m_cExtent = cExtent;
 }
 // PC 0x006CD4C0  Xbox 0x000EF8D0
-void CSWGuiSkillFlow::SetSkillSelected(unsigned char nSkill, int bSelected)
+void CSWGuiSkillFlow::SetSkillSelected(unsigned char nSkill, BOOL bSelected)
 {
     if (SWGUISKILLFLOWCHART_DEBUG)
     {
@@ -164,7 +164,7 @@ void CSWGuiSkillFlowChart::BuildSortedPowerList(
 {
     int nSpell;
     int i;
-    int bInserted;
+    BOOL bInserted;
     CSWSpell* pSpell;
     CSWSpell* pOther;
 
@@ -622,7 +622,7 @@ void CSWGuiSkillInfoBox::SetSkillList(const CExoArrayList<unsigned long>& lSkill
 }
 // PC 0x006CE0F0  Xbox 0x000F05C0
 void CSWGuiSkillFlowChart::CreatePowerChart(CSWSCreatureStats* pStats,
-                                          int bAllPowers)
+                                          BOOL bAllPowers)
 {
     if (SWGUISKILLFLOWCHART_DEBUG)
     {
@@ -633,14 +633,14 @@ void CSWGuiSkillFlowChart::CreatePowerChart(CSWSCreatureStats* pStats,
     CExoArrayList<unsigned long> aPowers;
     unsigned long nNextPower;
     unsigned long nAltPower;
-    int bContinue;
+    BOOL bContinue;
     int i;
     int j;
 
     ClearChart();
     BuildSortedPowerList(aPowers);
 
-    bContinue = 1;
+    bContinue = TRUE;
     for (i = 0; bContinue && i < aPowers.num; i++)
     {
         unsigned long nPower = aPowers[i];
@@ -651,7 +651,7 @@ void CSWGuiSkillFlowChart::CreatePowerChart(CSWSCreatureStats* pStats,
         }
         if (pSpell->GetPriority(0) > CSWSpell::POWER_PRIORITY_BASE)
         {
-            bContinue = 0;
+            bContinue = FALSE;
             continue;
         }
         if (!bAllPowers && !pStats->HasSpell(0, aPowers[i], 0))
@@ -708,7 +708,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWSCreatureStats* pStats)
     CExoArrayList<unsigned short> aFeats;
     unsigned long nNextFeat;
     unsigned long nAltFeat;
-    int bContinue;
+    BOOL bContinue;
     int i;
     int j;
 
@@ -717,7 +717,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWSCreatureStats* pStats)
     ClearChart();
     BuildSortedFeatList(aFeats);
 
-    bContinue = 1;
+    bContinue = TRUE;
     for (i = 0; bContinue && i < aFeats.num; i++)
     {
         pFeat = g_pRules->GetFeat(aFeats[i]);
@@ -727,7 +727,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWSCreatureStats* pStats)
         }
         if (pFeat->GetPrereqFeat1() != CSWFeat::FEAT_INVALID)
         {
-            bContinue = 0;
+            bContinue = FALSE;
             continue;
         }
         if (!pStats->HasFeat(aFeats[i]))
@@ -772,7 +772,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWSCreatureStats* pStats)
 }
 // PC 0x006CE570  Xbox 0x000F0A40
 void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
-                                           int bBonusFeats)
+                                           BOOL bBonusFeats)
 {
     if (SWGUISKILLFLOWCHART_DEBUG)
     {
@@ -785,7 +785,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
     unsigned long nNextFeat;
     unsigned long nAltFeat;
     unsigned char nLevel;
-    int bContinue;
+    BOOL bContinue;
     int i;
     int j;
 
@@ -794,7 +794,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
     ClearChart();
     BuildSortedFeatList(aFeats);
 
-    bContinue = 1;
+    bContinue = TRUE;
     for (i = 0; bContinue && i < aFeats.num; i++)
     {
         pFeat = g_pRules->GetFeat(aFeats[i]);
@@ -804,7 +804,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
         }
         if (pFeat->m_nPrereqFeat1 != CSWFeat::FEAT_INVALID)
         {
-            bContinue = 0;
+            bContinue = FALSE;
             continue;
         }
         if (!pStats->HasFeat(aFeats[i]) &&

@@ -45,11 +45,11 @@ public:
     int m_nState;
     int m_nFirstState;
     int m_anStateUsed[STATE_COUNT];
-    int m_bCanCancel;
+    BOOL m_bCanCancel;
     CSWGuiLevelUpPanel(CSWGuiManager* pManager, unsigned long nCreature);
     virtual void HandleInputEvent(int nEvent, int nState);
     virtual void OnPanelAdded();
-    void ChangeState(int bBack);
+    void ChangeState(BOOL bBack);
     void OnSelectPowersButton(CSWGuiControl* pControl);
     void OnSelectFeatsButton(CSWGuiControl* pControl);
     void OnSelectSkillsButton(CSWGuiControl* pControl);
@@ -59,9 +59,9 @@ public:
     void PowersSelectionCompleted();
 #ifndef _XBOX
     void OnCancelPressed(CSWGuiControl* pControl);
-    void SetCanCancel(int bCanCancel);
+    void SetCanCancel(BOOL bCanCancel);
 #else
-    void SetCanCancel(int bCanCancel) { m_bCanCancel = bCanCancel; }  // PC 0x006EE640
+    void SetCanCancel(BOOL bCanCancel) { m_bCanCancel = bCanCancel; }  // PC 0x006EE640
 #endif
     void PlayGame();
     void OnSelectAcceptButton(CSWGuiControl* pControl);

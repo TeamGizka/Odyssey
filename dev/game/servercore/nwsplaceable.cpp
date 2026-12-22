@@ -42,7 +42,7 @@ CSWSPlaceable::CSWSPlaceable(unsigned long oidSelf)
 {
     g_pAppManager->m_pServerExoApp->GetServerAIMaster()->AddObject(this, 0);
     m_n32C = 0;
-    m_bOpen = 0;
+    m_bOpen = FALSE;
     m_nHeartbeatDay = 0;
     m_nHeartbeatTime = 0;
     m_oidLastDisarmedBy = OBJECT_INVALID;
@@ -53,14 +53,14 @@ CSWSPlaceable::CSWSPlaceable(unsigned long oidSelf)
     m_oidLastClosedBy = OBJECT_INVALID;
     m_oidLastUsedBy = OBJECT_INVALID;
     m_pcItemRepository = new CItemRepository(m_nId, 0);
-    m_bTrapFlagged = 0;
-    m_bTrapDetectable = 1;
-    m_bTrapDisarmable = 1;
-    m_bTrapOneShot = 1;
+    m_bTrapFlagged = FALSE;
+    m_bTrapDetectable = TRUE;
+    m_bTrapDisarmable = TRUE;
+    m_bTrapOneShot = TRUE;
     m_nOpenLockDC = 0;
     m_nTrapType = -1;
-    m_bGroundPile = 0;
-    m_bDieWhenEmpty = 0;
+    m_bGroundPile = FALSE;
+    m_bDieWhenEmpty = FALSE;
     m_nInventoryIndex = 0;
     m_nInventoryContainerIndex = 0;
     m_oidInventoryContainer = CGameObjectArray::INVALIDOBJID;
@@ -68,49 +68,49 @@ CSWSPlaceable::CSWSPlaceable(unsigned long oidSelf)
     m_cTemplateResRef = "";
     m_EffectSpellId = -1;
     m_fBearing = 0.0f;
-    m_bLightIsOn = 1;
-    m_bLightStateChanged = 0;
+    m_bLightIsOn = TRUE;
+    m_bLightStateChanged = FALSE;
     m_bDynamic = 0;
     if (oidSelf == OBJECT_INVALID)
         m_bDynamic = 1;
     m_nBodyBag = 0;
     m_n438 = 0;
     m_nComputerUseBonus = 0;
-    m_bPreciseUse = 0;
-    m_bIsBodyBag = 0;
-    m_bIsBodyBagVisible = 1;
+    m_bPreciseUse = FALSE;
+    m_bIsBodyBag = FALSE;
+    m_bIsBodyBagVisible = TRUE;
     m_oidBodyBagCreature = OBJECT_INVALID;
-    m_bIsCorpse = 0;
-    m_bInventoryOpening = 0;
+    m_bIsCorpse = FALSE;
+    m_bInventoryOpening = FALSE;
 }
 // PC 0x00587A70  Xbox 0x0020A340
-int CSWSPlaceable::LoadFromTemplate(const CResRef& cResRef, int bLoadState)
+BOOL CSWSPlaceable::LoadFromTemplate(const CResRef& cResRef, BOOL bLoadState)
 {
     CResStruct stTop;
     CResGFF* pRes = new CResGFF(RESTYPE_UTP, "UTP ", cResRef);
 
-    if (pRes->m_bLoaded == 0)
+    if (pRes->m_bLoaded == FALSE)
     {
         delete pRes;
         CExoString sMessage;
         CExoString sResRef;
         cResRef.CopyToString(sResRef);
         sMessage.Format("Item template %s doesn't exist.\n", sResRef.CStr());
-        return 0;
+        return FALSE;
     }
     else
     {
         pRes->GetTopLevelStruct(&stTop);
         LoadPlaceable(pRes, &stTop, bLoadState);
         delete pRes;
-        return 1;
+        return TRUE;
     }
 }
 // PC 0x00588AB0  Xbox 0x00207D50
-int CSWSPlaceable::GetDead()
+BOOL CSWSPlaceable::GetDead()
 {
-    if (m_bPlotObject != 0)
-        return 0;
+    if (m_bPlotObject != FALSE)
+        return FALSE;
     return CSWSObject::GetDead();
 }
 // PC 0x005854B0  Xbox 0x00207DC0
@@ -145,45 +145,45 @@ CSWSPlaceable::~CSWSPlaceable()
     }
 }
 // PC 0x00585670  Xbox 0x00207F50
-int CSWSPlaceable::LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, int bLoadState)
+BOOL CSWSPlaceable::LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadState)
 {
     CExoString sScript;
-    int bSuccess;
+    BOOL bSuccess;
     SetTag(pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, ""));
     m_cTemplateResRef = pRes->ReadFieldCResRef(pStruct, "TemplateResRef", bSuccess, "");
     m_lsLocName = pRes->ReadFieldCExoLocString(pStruct, "LocName", bSuccess, CExoLocString());
-    int bAutoRemoveKey = pRes->ReadFieldBYTE(pStruct, "AutoRemoveKey", bSuccess, 0);
+    BOOL bAutoRemoveKey = pRes->ReadFieldBYTE(pStruct, "AutoRemoveKey", bSuccess, 0);
     m_bAutoRemoveKey = bAutoRemoveKey;
     m_nFaction = pRes->ReadFieldDWORD(pStruct, "Faction", bSuccess, 0);
-    int bInvulnerable = pRes->ReadFieldBYTE(pStruct, "Invulnerable", bSuccess, GetPlotObject());
+    BOOL bInvulnerable = pRes->ReadFieldBYTE(pStruct, "Invulnerable", bSuccess, GetPlotObject());
     if (!bSuccess)
         bInvulnerable = pRes->ReadFieldBYTE(pStruct, "Plot", bSuccess, GetPlotObject());
     m_bMin1HP = pRes->ReadFieldBYTE(pStruct, "Min1HP", bSuccess, GetMin1HP());
-    int bPartyInteract = pRes->ReadFieldBYTE(pStruct, "PartyInteract", bSuccess, 0);
+    BOOL bPartyInteract = pRes->ReadFieldBYTE(pStruct, "PartyInteract", bSuccess, 0);
     m_bPartyInteract = bPartyInteract;
     m_nOpenLockDC = pRes->ReadFieldBYTE(pStruct, "OpenLockDC", bSuccess, 0);
     m_sKeyName = pRes->ReadFieldCExoString(pStruct, "KeyName", bSuccess, "");
-    int bTrapDisarmable = pRes->ReadFieldBYTE(pStruct, "TrapDisarmable", bSuccess, 0);
+    BOOL bTrapDisarmable = pRes->ReadFieldBYTE(pStruct, "TrapDisarmable", bSuccess, 0);
     m_bTrapDisarmable = bTrapDisarmable;
-    int bTrapDetectable = pRes->ReadFieldBYTE(pStruct, "TrapDetectable", bSuccess, 0);
+    BOOL bTrapDetectable = pRes->ReadFieldBYTE(pStruct, "TrapDetectable", bSuccess, 0);
     m_bTrapDetectable = bTrapDetectable;
     m_nDisarmDC = pRes->ReadFieldBYTE(pStruct, "DisarmDC", bSuccess, 0);
     m_nTrapDetectDC = pRes->ReadFieldBYTE(pStruct, "TrapDetectDC", bSuccess, 0);
     int nTrapFlag = pRes->ReadFieldBYTE(pStruct, "TrapFlag", bSuccess, 0);
     m_nTrapFlag = nTrapFlag;
-    int bTrapOneShot = pRes->ReadFieldBYTE(pStruct, "TrapOneShot", bSuccess, 0);
+    BOOL bTrapOneShot = pRes->ReadFieldBYTE(pStruct, "TrapOneShot", bSuccess, 0);
     m_bTrapOneShot = bTrapOneShot;
     m_nTrapType = pRes->ReadFieldBYTE(pStruct, "TrapType", bSuccess, GetTrapType());
-    int bUseableValue = pRes->ReadFieldBYTE(pStruct, "Useable", bSuccess, 0);
+    BOOL bUseableValue = pRes->ReadFieldBYTE(pStruct, "Useable", bSuccess, 0);
     m_bUseable = bUseableValue;
-    int bStatic = pRes->ReadFieldBYTE(pStruct, "Static", bSuccess, 0);
+    BOOL bStatic = pRes->ReadFieldBYTE(pStruct, "Static", bSuccess, 0);
     if (!bSuccess)
     {
-        int bUseable = m_bUseable;
-        bStatic = bUseable != 1;
+        BOOL bUseable = m_bUseable;
+        bStatic = bUseable != TRUE;
     }
     if (m_bDynamic == 1)
-        bStatic = 0;
+        bStatic = FALSE;
     m_bStatic = bStatic;
     m_bPlotObject = bStatic == 1 ? 1 : bInvulnerable;
     m_nAppearance = pRes->ReadFieldDWORD(pStruct, "Appearance", bSuccess, 0);
@@ -194,12 +194,12 @@ int CSWSPlaceable::LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, int bLoadSt
     m_nFortSave = pRes->ReadFieldBYTE(pStruct, "Fort", bSuccess, 0);
     m_nWillSave = pRes->ReadFieldBYTE(pStruct, "Will", bSuccess, 0);
     m_nReflexSave = pRes->ReadFieldBYTE(pStruct, "Ref", bSuccess, 0);
-    int bLockable = pRes->ReadFieldBYTE(pStruct, "Lockable", bSuccess, 0);
+    BOOL bLockable = pRes->ReadFieldBYTE(pStruct, "Lockable", bSuccess, 0);
     m_bLockable = bLockable;
     SetLocked(pRes->ReadFieldBYTE(pStruct, "Locked", bSuccess, 0));
-    int bHasInventory = pRes->ReadFieldBYTE(pStruct, "HasInventory", bSuccess, 0);
+    BOOL bHasInventory = pRes->ReadFieldBYTE(pStruct, "HasInventory", bSuccess, 0);
     m_bHasInventory = bHasInventory;
-    int bKeyRequired = pRes->ReadFieldBYTE(pStruct, "KeyRequired", bSuccess, 0);
+    BOOL bKeyRequired = pRes->ReadFieldBYTE(pStruct, "KeyRequired", bSuccess, 0);
     m_bKeyRequired = bKeyRequired;
     m_nCloseLockDC = pRes->ReadFieldBYTE(pStruct, "CloseLockDC", bSuccess, 0);
     unsigned short nPortraitId = pRes->ReadFieldWORD(pStruct, "PortraitId", bSuccess, PORTRAIT_ID_INVALID);
@@ -209,10 +209,10 @@ int CSWSPlaceable::LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, int bLoadSt
         SetPortraitId(nPortraitId);
     m_cConversation = pRes->ReadFieldCResRef(pStruct, "Conversation", bSuccess, "");
     m_nBodyBag = pRes->ReadFieldBYTE(pStruct, "BodyBag", bSuccess, GetBodyBag());
-    int bDieWhenEmpty = pRes->ReadFieldBYTE(pStruct, "DieWhenEmpty", bSuccess, 0);
+    BOOL bDieWhenEmpty = pRes->ReadFieldBYTE(pStruct, "DieWhenEmpty", bSuccess, 0);
     m_bDieWhenEmpty = bDieWhenEmpty;
     pRes->ReadFieldBYTE(pStruct, "GroundPile", bSuccess, GetGroundPile());
-    m_bGroundPile = 1;
+    m_bGroundPile = TRUE;
     SetLightIsOn(pRes->ReadFieldBYTE(pStruct, "LightState", bSuccess, GetLightIsOn()));
     m_lsDescription = pRes->ReadFieldCExoLocString(pStruct, "Description", bSuccess, CExoLocString());
     pRes->ReadFieldCResRef(pStruct, "OnClosed", bSuccess, "").CopyToString(sScript);
@@ -254,7 +254,7 @@ int CSWSPlaceable::LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, int bLoadSt
         g_pRules->Get2DArrays()->m_pTraps->GetCExoStringEntry(GetTrapType(), "MineScript", &sMineScript);
         m_sScripts[SCRIPT_ONTRAPTRIGGERED] = sMineScript;
     }
-    int bIsBodyBag = pRes->ReadFieldBYTE(pStruct, "IsBodyBag", bSuccess, GetIsBodyBag());
+    BOOL bIsBodyBag = pRes->ReadFieldBYTE(pStruct, "IsBodyBag", bSuccess, GetIsBodyBag());
     m_bIsBodyBag = bIsBodyBag;
     m_bIsCorpse = pRes->ReadFieldBYTE(pStruct, "IsCorpse", bSuccess, GetIsCorpse());
     m_bOpen = pRes->ReadFieldBYTE(pStruct, "Open", bSuccess, 0);
@@ -318,10 +318,10 @@ int CSWSPlaceable::LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, int bLoadSt
     }
     g_pAppManager->GetServerExoApp()->GetModule()->AddObjectToLookupTable(m_sTag, GetId());
     PostProcess();
-    return 1;
+    return TRUE;
 }
 // PC 0x005864B0  Xbox 0x00208D90
-int CSWSPlaceable::LoadBodyBag(unsigned char nAppearance)
+BOOL CSWSPlaceable::LoadBodyBag(unsigned char nAppearance)
 {
     CExoLocString lsName;
     CExoString sScript;
@@ -342,16 +342,16 @@ int CSWSPlaceable::LoadBodyBag(unsigned char nAppearance)
     }
     SetTag("Body Bag");
     m_lsLocName = lsName;
-    m_bAutoRemoveKey = 0;
+    m_bAutoRemoveKey = FALSE;
     m_nFaction = 1;
-    m_bTrapDisarmable = 1;
-    m_bTrapDetectable = 1;
+    m_bTrapDisarmable = TRUE;
+    m_bTrapDetectable = TRUE;
     m_nDisarmDC = BODY_BAG_DISARM_DC;
     m_nTrapDetectDC = 0;
     m_nTrapFlag = 0;
-    m_bTrapOneShot = 1;
+    m_bTrapOneShot = TRUE;
     m_nTrapType = 0;
-    m_bPlotObject = 0;
+    m_bPlotObject = FALSE;
     m_nOpenLockDC = BODY_BAG_OPEN_LOCK_DC;
     {
         CExoString sEmpty("");
@@ -363,12 +363,12 @@ int CSWSPlaceable::LoadBodyBag(unsigned char nAppearance)
     m_nFortSave = BODY_BAG_FORTITUDE_SAVE;
     m_nWillSave = 0;
     m_nReflexSave = 0;
-    m_bLockable = 0;
+    m_bLockable = FALSE;
     m_nHardness = nAppearance == BODY_BAG_LOW_HARDNESS_APPEARANCE ? 1 : 5;
-    m_bLocked = 0;
-    m_bUseable = 1;
-    m_bHasInventory = 1;
-    m_bKeyRequired = 0;
+    m_bLocked = FALSE;
+    m_bUseable = TRUE;
+    m_bHasInventory = TRUE;
+    m_bKeyRequired = FALSE;
     m_nCloseLockDC = 0;
     SetPortrait("PO_PLC_B04_");
     {
@@ -442,31 +442,31 @@ int CSWSPlaceable::LoadBodyBag(unsigned char nAppearance)
         CExoString sEmpty("");
         m_sScripts[SCRIPT_ONENDDIALOGUE] = sEmpty;
     }
-    m_bStatic = 0;
+    m_bStatic = FALSE;
     SetAnimation(PLACEABLE_ANIMATION_BASE);
     g_pAppManager->GetServerExoApp()->GetModule()->AddObjectToLookupTable(m_sTag, GetId());
     PostProcess();
-    return 1;
+    return TRUE;
 }
 // PC 0x00584870  Xbox 0x00207090
 void CSWSPlaceable::PostProcess()
 {
     if (m_nHardness > 0)
     {
-        m_bApplyingInnateEffect = 1;
+        m_bApplyingInnateEffect = TRUE;
         CGameEffect* pEffect = new CGameEffect(1);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                               CGameEffect::DURATION_TYPE_PERMANENT;
         pEffect->SetInteger(0, CSWSEffectListHandler::DAMAGE_FLAG_ALL);
         pEffect->SetInteger(1, m_nHardness);
-        pEffect->m_bExposed = 0;
+        pEffect->m_bExposed = FALSE;
         ApplyEffect(pEffect, 0, 0);
-        m_bApplyingInnateEffect = 0;
+        m_bApplyingInnateEffect = FALSE;
     }
 }
 // PC 0x00586A70  Xbox 0x00209350
-int CSWSPlaceable::SavePlaceable(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSPlaceable::SavePlaceable(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList lstItems;
     CResStruct itemStruct;
@@ -597,11 +597,11 @@ int CSWSPlaceable::SavePlaceable(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldBYTE(pStruct, m_bIsBodyBag, "IsBodyBag");
     pRes->WriteFieldBYTE(pStruct, m_bIsBodyBagVisible, "IsBodyBagVisible");
     pRes->WriteFieldBYTE(pStruct, m_bIsCorpse, "IsCorpse");
-    return 1;
+    return TRUE;
 }
 // PC 0x00587170  Xbox 0x00209A50
 void CSWSPlaceable::AddToArea(CSWSArea* pArea, const Vector& vPosition,
-                            int bLoadingGame)
+                            BOOL bLoadingGame)
 {
     RemoveFromArea();
     if (pArea != NULL)
@@ -619,7 +619,7 @@ void CSWSPlaceable::AddToArea(CSWSArea* pArea, const Vector& vPosition,
             C2DA* pPlaceables = p2DArrays->m_pPlaceables;
             pPlaceables->GetINTEntry(nAppearance, sColumn, &nPreciseUse);
         }
-        int bPreciseUse = nPreciseUse == 1;
+        BOOL bPreciseUse = nPreciseUse == 1;
         m_bPreciseUse = bPreciseUse;
         {
             CExoString sColumn("Hostile");
@@ -628,7 +628,7 @@ void CSWSPlaceable::AddToArea(CSWSArea* pArea, const Vector& vPosition,
             C2DA* pPlaceables = p2DArrays->m_pPlaceables;
             pPlaceables->GetINTEntry(nAppearance, sColumn, &nHostile);
         }
-        int bHostile = nHostile == 1;
+        BOOL bHostile = nHostile == 1;
         m_bHostile = bHostile;
         {
             CExoString sColumn("ModelName");
@@ -705,21 +705,21 @@ void CSWSPlaceable::AIUpdate()
     RunActions(nCalendarDay, nTimeOfDay, nTimer);
 }
 // PC 0x00584AC0  Xbox 0x002072E0
-int CSWSPlaceable::RemoveItem(CSWSItem* pItem)
+BOOL CSWSPlaceable::RemoveItem(CSWSItem* pItem)
 {
     CItemRepository* pRepository = m_pcItemRepository;
     if (pRepository->GetItemInRepository(pItem, 0) == 1)
     {
         m_pcItemRepository->RemoveItem(pItem);
         pItem->SetPossessor(OBJECT_INVALID, 1, 1, OBJECT_INVALID);
-        return 1;
+        return TRUE;
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00584B10  Xbox 0x00207330
-int CSWSPlaceable::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
-                               int bDisplayFeedback)
+BOOL CSWSPlaceable::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
+                                BOOL bDisplayFeedback)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
@@ -728,7 +728,7 @@ int CSWSPlaceable::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
     unsigned long oidPreviousPossessor = OBJECT_INVALID;
 
     if ((*ppItem)->m_oidPossessor != oidPossessor)
-        return 0;
+        return FALSE;
 
     if (pObjectArray->GetGameObject(oidPossessor, &pPossessor) ==
             CGameObjectArray::SUCCESS && pPossessor != NULL)
@@ -742,7 +742,7 @@ int CSWSPlaceable::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
         else if (pPossessor->m_nObjectType == SW_OBJECT_TYPE_ITEM)
         {
             int nBaseItem = pPossessor->AsSWSItem()->m_nBaseItem;
-            if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_bIsContainer == 1)
+            if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_bIsContainer == TRUE)
             {
                 CSWSItem* pContainer = pPossessor->AsSWSItem();
                 pContainer->m_pRepository->RemoveItem(*ppItem);
@@ -757,9 +757,9 @@ int CSWSPlaceable::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
         pRepository->AddItem(ppItem, 1, 0, 1);
         if (*ppItem != NULL)
             (*ppItem)->SetPossessor(m_nId, 1, 1, oidPreviousPossessor);
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00584C20  Xbox 0x00207460
 Vector CSWSPlaceable::GetNearestActionPoint(const Vector& vPosition)
@@ -780,10 +780,10 @@ Vector CSWSPlaceable::GetNearestActionPoint(const Vector& vPosition)
     return vActionPoint;
 }
 // PC 0x00584DB0  Xbox 0x00207630
-int CSWSPlaceable::AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
-                                       const Vector& vTarget,
-                                       unsigned long oidTarget, int bFake,
-                                       unsigned char nProjectilePathType)
+BOOL CSWSPlaceable::AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
+                                        const Vector& vTarget,
+                                        unsigned long oidTarget, BOOL bFake,
+                                        unsigned char nProjectilePathType)
 {
     Vector vTargetPosition = vTarget;
     if (oidTarget != OBJECT_INVALID)
@@ -791,7 +791,7 @@ int CSWSPlaceable::AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
         CGameObject* pGameObject =
             g_pAppManager->m_pServerExoApp->GetGameObject(oidTarget);
         if (pGameObject == NULL)
-            return 0;
+            return FALSE;
         CSWSObject* pTarget = pGameObject->AsSWSObject();
         if (pTarget != NULL)
         {
@@ -799,7 +799,7 @@ int CSWSPlaceable::AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
             if (pArea == GetArea())
                 vTargetPosition = pTarget->m_vPosition;
             else
-                return 0;
+                return FALSE;
         }
     }
 
@@ -812,7 +812,7 @@ int CSWSPlaceable::AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
               &vTargetPosition.m_fX, ACTION_PARAM_FLOAT, &vTargetPosition.m_fY,
               ACTION_PARAM_FLOAT, &vTargetPosition.m_fZ, ACTION_PARAM_INTEGER,
               &nPathType, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    return 1;
+    return TRUE;
 }
 // PC 0x00584EC0  Xbox 0x00207740
 int CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
@@ -828,7 +828,7 @@ int CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
     int nZ = (int)pNode->m_apParam[5];
     int nProjectilePathType = (int)pNode->m_apParam[6];
     vTarget = Vector(*(float*)&nX, *(float*)&nY, *(float*)&nZ);
-    int bFake =
+    BOOL bFake =
         ((unsigned long)pNode->m_apParam[6] & SWSOBJECT_CAST_SPELL_FAKE_FLAG) != 0;
     unsigned char nSpellType = (unsigned char)nProjectilePathType == 0 ? 6 : 7;
     if (g_pRules->m_pSpellArray->GetSpell(nSpellId) == NULL)
@@ -837,7 +837,7 @@ int CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
     m_vSpellTargetPosition = vTarget;
     m_nLastSpellId = nSpellId;
     m_oidSpellTargetObject = oidTarget;
-    m_bSafeProjectileBroadcast = 0;
+    m_bSafeProjectileBroadcast = FALSE;
     CalculateLastSpellProjectileTime(nProjectilePathType);
     if (bFake)
     {
@@ -851,7 +851,7 @@ int CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
             BroadcastSafeProjectile(m_nId, oidTarget, m_vPosition, m_vSpellTargetPosition,
                 m_nLastSpellProjectileTime, nSpellType, nSpellId, 0,
                 nProjectilePathType, 0, 0);
-        m_bSafeProjectileBroadcast = 1;
+        m_bSafeProjectileBroadcast = TRUE;
     }
     else
         SpellCastAndImpact(nSpellId, vTarget, oidTarget, CASTING_CLASS_INNATE_FF,
@@ -859,7 +859,7 @@ int CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
     return ACTION_COMPLETE;
 }
 #ifndef _XBOX
-void CSWSPlaceable::SetLightIsOn(int bLightIsOn)  // PC 0x00585080  Xbox 0x00207910
+void CSWSPlaceable::SetLightIsOn(BOOL bLightIsOn)  // PC 0x00585080  Xbox 0x00207910
 {
     if (m_bLightIsOn != bLightIsOn)
     {
@@ -874,13 +874,13 @@ void CSWSPlaceable::SetLightIsOn(int bLightIsOn)  // PC 0x00585080  Xbox 0x00207
         }
         if (!bFailed)
         {
-            m_bLightStateChanged = 1;
+            m_bLightStateChanged = TRUE;
             m_bLightIsOn = bLightIsOn;
         }
     }
 }
 #endif
-int CSWSPlaceable::GetLightIsOn()  // PC 0x00585130  Xbox 0x002079E0
+BOOL CSWSPlaceable::GetLightIsOn()  // PC 0x00585130  Xbox 0x002079E0
 {
     int nLightColor;
     bool bFailed;
@@ -892,7 +892,7 @@ int CSWSPlaceable::GetLightIsOn()  // PC 0x00585130  Xbox 0x002079E0
         bFailed = !pPlaceables->GetINTEntry(nAppearance, sColumn, &nLightColor);
     }
     if (bFailed)
-        return 0;
+        return FALSE;
 
     return m_bLightIsOn;
 }
@@ -974,9 +974,9 @@ CSWCPlaceable* CSWSPlaceable::GetClientPlaceable()
     return NULL;
 }
 // PC 0x00587420  Xbox 0x00209D10
-void CSWSPlaceable::OpenInventory(unsigned long oidOpener, int bAnimate)
+void CSWSPlaceable::OpenInventory(unsigned long oidOpener, BOOL bAnimate)
 {
-    if (m_bOpen == 0 && m_bHasInventory != 0)
+    if (m_bOpen == FALSE && m_bHasInventory != FALSE)
     {
         if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nGlobalDialogState != 0)
         {
@@ -989,7 +989,7 @@ void CSWSPlaceable::OpenInventory(unsigned long oidOpener, int bAnimate)
         if (pPlayer != NULL)
         {
             unsigned int nItemCount = m_pcItemRepository->m_lstItems.num;
-            int bHasItems = nItemCount > 0;
+            BOOL bHasItems = nItemCount > 0;
             unsigned long oidObject = m_nId;
             GetServerExoApp()->GetSWSMessage()
                 ->SendServerToPlayerGuiContainerObject_Open(
@@ -1001,13 +1001,13 @@ void CSWSPlaceable::OpenInventory(unsigned long oidOpener, int bAnimate)
         GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
             0, 0, oidOpener, GetId(), CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
 
-        if (bAnimate != 0)
+        if (bAnimate != FALSE)
             SetAnimation(PLACEABLE_ANIMATION_OPEN);
-        m_bOpen = 1;
+        m_bOpen = TRUE;
     }
 }
 // PC 0x00587560  Xbox 0x00209E20
-void CSWSPlaceable::CloseInventory(unsigned long oidCloser, int bUpdatePlayer)
+void CSWSPlaceable::CloseInventory(unsigned long oidCloser, BOOL bUpdatePlayer)
 {
     if (m_bOpen)
     {
@@ -1034,19 +1034,19 @@ void CSWSPlaceable::CloseInventory(unsigned long oidCloser, int bUpdatePlayer)
         GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
             0, 0, oidCloser, GetId(), CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
         SetAnimation(PLACEABLE_ANIMATION_CLOSED);
-        m_bOpen = 0;
+        m_bOpen = FALSE;
         if (m_bHasInventory && m_bDieWhenEmpty && m_pcItemRepository->m_lstItems.num == 0)
         {
-            m_bUseable = 0;
+            m_bUseable = FALSE;
             GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                 0, 0, m_nId, m_nId, CServerAIMaster::EVENT_DESTROY_OBJECT, NULL);
         }
     }
 }
 // PC 0x00587710  Xbox 0x00209FD0
-int CSWSPlaceable::GetItemCount(int bDropableOnly)
+int CSWSPlaceable::GetItemCount(BOOL bDropableOnly)
 {
-    if (m_bHasInventory == 0)
+    if (m_bHasInventory == FALSE)
         return 0;
 
     CItemRepository* pRepository = m_pcItemRepository;
@@ -1061,7 +1061,7 @@ int CSWSPlaceable::GetItemCount(int bDropableOnly)
                 EXOLOG("CSWSPlaceable::GetItemCount() item %lu\n", pRepository->m_lstItems[i]);
             }
             if (pItem != NULL &&
-                (bDropableOnly == 0 || pItem->m_bDropable != 0))
+                (bDropableOnly == FALSE || pItem->m_bDropable != 0))
                 nCount++;
         }
     }
@@ -1143,7 +1143,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, unsigned long oidCaller
             CSWCCMessageData* pMessageData = new CSWCCMessageData;
             pMessageData->SetObjectID(0, oidCaller);
             pMessageData->SetObjectID(1, GetId());
-            if (g_bEnableCombatDebugging != 0)
+            if (g_bEnableCombatDebugging != FALSE)
             {
                 pMessageData->SetString(0, pAttackData->m_sAttackDebugText);
             }
@@ -1266,7 +1266,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, unsigned long oidCaller
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONHEARTBEAT], GetId(), 1);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_USED:
-            if (m_bUseable != 0)
+            if (m_bUseable != FALSE)
             {
                 m_oidLastUsedBy = oidCaller;
                 g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONUSED], GetId(), 1);
@@ -1290,7 +1290,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, unsigned long oidCaller
                 }
                 m_oidLastTriggeredBy = oidCaller;
                 g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONTRAPTRIGGERED], GetId(), 1);
-                if (m_bTrapOneShot != 0)
+                if (m_bTrapOneShot != FALSE)
                 {
                     m_nTrapFlag = 0;
                     if (GetArea() != NULL && &GetArea()->m_lstTrapObjectIds != NULL)
@@ -1349,7 +1349,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, unsigned long oidCaller
             m_oidLastSpellCaster = pScriptEvent->GetObjectID(0);
             m_nLastSpellCastAtMeId = pScriptEvent->GetInteger(0);
             m_bLastSpellCastAtMeHarmful = pScriptEvent->GetInteger(1);
-            if (m_bLastSpellCastAtMeHarmful != 0)
+            if (m_bLastSpellCastAtMeHarmful != FALSE)
             {
                 SetLastHostileActor(m_oidLastSpellCaster, 0);
                 unsigned long oidCaster = m_oidLastSpellCaster;
@@ -1458,7 +1458,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, unsigned long oidCaller
 }
 // PC 0x00588690  Xbox 0x0020AFE0
 int CSWSPlaceable::AcquireItemsFromObject(unsigned long oidSource,
-                                        int bDropableOnly)
+                                        BOOL bDropableOnly)
 {
     CSWSCreature* pCreature =
         g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(oidSource);
@@ -1480,7 +1480,7 @@ int CSWSPlaceable::AcquireItemsFromObject(unsigned long oidSource,
     else if (pPlaceable != NULL)
     {
         pRepository = pPlaceable->m_pcItemRepository;
-        bDropableOnly = 0;
+        bDropableOnly = FALSE;
     }
 
     int nCount = 0;
@@ -1494,7 +1494,7 @@ int CSWSPlaceable::AcquireItemsFromObject(unsigned long oidSource,
             CSWInventory* pInventory = pCreature->m_pInventory;
             pItem = pInventory->GetItemInSlot(1 << nSlot);
             if (pItem != NULL &&
-                (bDropableOnly == 0 || pItem->m_bDropable != 0))
+                (bDropableOnly == FALSE || pItem->m_bDropable != 0))
                 lstItems.Add(pItem);
         }
     }
@@ -1502,7 +1502,7 @@ int CSWSPlaceable::AcquireItemsFromObject(unsigned long oidSource,
     {
         pItem = pRepository->ItemListGetItem(i);
         if (pItem != NULL &&
-            (bDropableOnly == 0 || pItem->m_bDropable != 0))
+            (bDropableOnly == FALSE || pItem->m_bDropable != 0))
             lstItems.Add(pItem);
     }
     for (int j = 0; j < lstItems.num; j++)
@@ -1526,7 +1526,7 @@ int CSWSPlaceable::AcquireItemsFromObject(unsigned long oidSource,
 // PC 0x00589190  Xbox 0x00207440
 void CSWSPlaceable::DoDamage(int nDamage)
 {
-    if (m_bPlotObject == 0)
+    if (m_bPlotObject == FALSE)
     {
         CSWSObject::DoDamage(nDamage);
     }
@@ -1536,7 +1536,7 @@ void CSWSPlaceable::DropItemsIntoArea()
 {
     Vector vPosition;
 
-    if (m_bHasInventory != 0 && m_pcItemRepository != NULL)
+    if (m_bHasInventory != FALSE && m_pcItemRepository != NULL)
     {
         vPosition = *GetPosition();
         for (unsigned int i = 0; i < m_pcItemRepository->m_lstItems.num; i++)
@@ -1560,7 +1560,7 @@ static inline CServerExoApp* GetServerExoApp()
 
 #ifdef _XBOX
 // PC 0x00585080  Xbox 0x00207910
-void CSWSPlaceable::SetLightIsOn(int bLightIsOn)
+void CSWSPlaceable::SetLightIsOn(BOOL bLightIsOn)
 {
     int nLightColor;
     if (m_bLightIsOn == bLightIsOn ||
@@ -1568,7 +1568,7 @@ void CSWSPlaceable::SetLightIsOn(int bLightIsOn)
     {
         return;
     }
-    m_bLightStateChanged = 1;
+    m_bLightStateChanged = TRUE;
     m_bLightIsOn = bLightIsOn;
 }
 #endif

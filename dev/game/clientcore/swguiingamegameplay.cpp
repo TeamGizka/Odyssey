@@ -56,7 +56,7 @@ void CSWGuiInGameGameplay::OnAutoLevelUp(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected != 0)
     {
-        int bAutoLevelUp = !g_pAppManager->m_pClientExoApp->GetClientOptions()
+        BOOL bAutoLevelUp = !g_pAppManager->m_pClientExoApp->GetClientOptions()
                                 ->m_bAutoLevelUpNPCs;
         g_pAppManager->m_pClientExoApp->GetClientOptions()->SetAutoLevelUpNPCs(
             bAutoLevelUp);
@@ -67,7 +67,7 @@ void CSWGuiInGameGameplay::OnAutoSave(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected != 0)
     {
-        int bAutoSave =
+        BOOL bAutoSave =
             !g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bAutoSave;
         CClientOptions* pOptions =
             g_pAppManager->m_pClientExoApp->GetClientOptions();
@@ -79,7 +79,7 @@ void CSWGuiInGameGameplay::OnInvertCam(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected != 0)
     {
-        int bInvertCam =
+        BOOL bInvertCam =
             !g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook;
         CClientOptions* pOptions =
             g_pAppManager->m_pClientExoApp->GetClientOptions();
@@ -91,7 +91,7 @@ void CSWGuiInGameGameplay::OnReverse(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected != 0)
     {
-        int bReverse = !g_pAppManager->m_pClientExoApp->GetClientOptions()
+        BOOL bReverse = !g_pAppManager->m_pClientExoApp->GetClientOptions()
                             ->m_bReverseMinigameYAxis;
         CClientOptions* pOptions =
             g_pAppManager->m_pClientExoApp->GetClientOptions();
@@ -103,7 +103,7 @@ void CSWGuiInGameGameplay::OnCombatMovement(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected != 0)
     {
-        int bCombatMovement =
+        BOOL bCombatMovement =
             !g_pAppManager->m_pClientExoApp->GetClientOptions()
                  ->m_bCombatMovement;
         CClientOptions* pOptions =
@@ -116,7 +116,7 @@ void CSWGuiInGameGameplay::OnKeyMap(CSWGuiControl* pControl)
 {
 #ifndef _XBOX
     int bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected != FALSE)
     {
         CSWGuiInGameOptKeyMappings* pPanel =
             new CSWGuiInGameOptKeyMappings(GetManager());
@@ -128,7 +128,7 @@ void CSWGuiInGameGameplay::OnKeyMap(CSWGuiControl* pControl)
 void CSWGuiInGameGameplay::OnMouse(CSWGuiControl* pControl)
 {
     int bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected != FALSE)
     {
         CSWGuiOptionsMouse* pPanel = new CSWGuiOptionsMouse(GetManager());
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
@@ -138,7 +138,7 @@ void CSWGuiInGameGameplay::OnMouse(CSWGuiControl* pControl)
 void CSWGuiInGameGameplay::SetDifficultyText()
 {
     int nNameStrRef;
-    int bFound;
+    BOOL bFound;
     {
         CExoString sColumn("NAME");
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -205,7 +205,7 @@ void CSWGuiInGameGameplay::SetDescription(unsigned long nStrRef)
     CSWGuiControl* pControl = &m_lblDescription;
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
     pListBox->SetSelectedControl(&m_lblDescription, 0);
-    int bShowScrollIcon = pListBox->m_nContentHeight + pListBox->m_nPadding >
+    BOOL bShowScrollIcon = pListBox->m_nContentHeight + pListBox->m_nPadding >
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
                           pListBox->m_bHideScrollIcon == 0;
@@ -260,7 +260,7 @@ void CSWGuiInGameGameplay::SetUpOptions()
     if (pOptions != 0)
     {
         CSWGuiButtonToggle* pToggle;
-        int bValue;
+        BOOL bValue;
         m_nDifficulty = pOptions->m_nDifficulty;
         SetDifficultyText();
         bValue = pOptions->m_bAutoLevelUpNPCs;
@@ -417,23 +417,23 @@ CSWGuiInGameGameplay::CSWGuiInGameGameplay(CSWGuiManager* pManager)
     m_nDifficulty =
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficulty;
     SetDifficultyText();
-    unsigned int bAutoLevelUp =
+    unsigned BOOL bAutoLevelUp =
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bAutoLevelUpNPCs;
     CSWGuiButtonToggle* pToggle1 = m_cbAutoLevelUp.AsButtonToggle();
     pToggle1->m_bToggled = bAutoLevelUp;
-    unsigned int bAutoCenter =
+    unsigned BOOL bAutoCenter =
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook;
     CSWGuiButtonToggle* pToggle2 = m_cbInvertCam.AsButtonToggle();
     pToggle2->m_bToggled = bAutoCenter;
-    unsigned int bAutoSave =
+    unsigned BOOL bAutoSave =
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bAutoSave;
     CSWGuiButtonToggle* pToggle3 = m_cbAutoSave.AsButtonToggle();
     pToggle3->m_bToggled = bAutoSave;
-    unsigned int bReverse =
+    unsigned BOOL bReverse =
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bReverseMinigameYAxis;
     CSWGuiButtonToggle* pToggle4 = m_cbReverse.AsButtonToggle();
     pToggle4->m_bToggled = bReverse;
-    unsigned int bCombatMovement =
+    unsigned BOOL bCombatMovement =
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bCombatMovement;
     CSWGuiButtonToggle* pToggle5 = m_cbCombatMovement.AsButtonToggle();
     pToggle5->m_bToggled = bCombatMovement;

@@ -328,7 +328,7 @@ void CSWGuiPowersLevelUp::BuildAvailableList()
         }
 
         sName = pSpell->GetSpellNameText();
-        int bFound = FALSE;
+        BOOL bFound = FALSE;
         int i = 0;
         while (!bFound && i < m_lAvailable.num)
         {
@@ -387,7 +387,7 @@ void CSWGuiPowersLevelUp::InitiatePowers()
              nIndex < pStats->GetNumberKnownSpells(nClass, 0); nIndex++)
         {
             unsigned long nSpell = pStats->GetKnownSpell(nClass, 0, nIndex);
-            int bFound = FALSE;
+            BOOL bFound = FALSE;
             int i = 0;
             sName = g_pRules->m_pSpellArray->GetSpell(nSpell)
                         ->GetSpellNameText();
@@ -430,7 +430,7 @@ void CSWGuiPowersLevelUp::AddChosenPower(unsigned long nPower)
     }
     m_lAvailable.DelIndex(nIndex);
 
-    int bInsert = FALSE;
+    BOOL bInsert = FALSE;
     CExoString sName = g_pRules->m_pSpellArray->GetSpell(nPower)->GetSpellNameText();
     int i = 0;
     while (!bInsert)
@@ -469,7 +469,7 @@ void CSWGuiPowersLevelUp::RemoveChosenPower(unsigned long nPower)
     m_nPowersRemaining++;
 
     CSWCLevelUpStats* pStats = m_pCreature->m_pStats;
-    int bRemoved = FALSE;
+    BOOL bRemoved = FALSE;
     for (int i = 0; i < m_lChosen.num; i++)
     {
         int nSpell = m_lChosen.element[i];

@@ -16,7 +16,7 @@
 
 float g_fMaxLean = 5.0f;
 // PC 0x0060E760
-void CSWCAnimBase::SetWieldLimited(int bLimited)
+void CSWCAnimBase::SetWieldLimited(BOOL bLimited)
 {
 }
 // PC 0x0069CD80  Xbox 0x000C8B90
@@ -37,63 +37,63 @@ Gob* CSWCAnimBase::GetModel(unsigned char nSlot)
     return m_pModel;
 }
 // PC 0x0069CDC0  Xbox 0x000C8BD0
-int CSWCAnimBase::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
-                                 int bRemember)
+BOOL CSWCAnimBase::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
+                                  BOOL bRemember)
 {
     char sNewName[20];
     char sOldName[20];
 
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     sOld.CopyToString(sOldName);
     sNew.CopyToString(sNewName);
     strlwr(sNewName);
     strlwr(sOldName);
     m_pModel->ReplaceTexture(sOldName, sNewName);
-    if (bRemember != 0)
+    if (bRemember != FALSE)
     {
         m_resLoadedModel = sNew;
-        m_bPaletteReplaced = 0;
+        m_bPaletteReplaced = FALSE;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0069CE50  Xbox 0x000C8C80
-int CSWCAnimBase::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
-                                 const CResRef& sNew, int bRemember)
+BOOL CSWCAnimBase::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
+                                  const CResRef& sNew, BOOL bRemember)
 {
     char sNewName[20];
     char sOldName[20];
 
     if (m_pModel == 0 || nModel != 0xFF)
     {
-        return 0;
+        return FALSE;
     }
     sOld.CopyToString(sOldName);
     sNew.CopyToString(sNewName);
     strlwr(sNewName);
     strlwr(sOldName);
     m_pModel->ReplaceTexture(sOldName, sNewName);
-    if (bRemember != 0)
+    if (bRemember != FALSE)
     {
         m_resLoadedModel = sNew;
-        m_bPaletteReplaced = 0;
+        m_bPaletteReplaced = FALSE;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0069CEF0  Xbox 0x000C8D40
-int CSWCAnimBase::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
-                                 const CResRef& sNew, unsigned long nColor,
-                                 unsigned short* pnPalette, int nRemember,
-                                 unsigned long nOffset)
+BOOL CSWCAnimBase::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
+                                  const CResRef& sNew, unsigned long nColor,
+                                  unsigned short* pnPalette, int nRemember,
+                                  unsigned long nOffset)
 {
     char sOldName[20];
     char sNewName[20];
 
     if (m_pModel == 0 || nModel != 0xFF)
     {
-        return 0;
+        return FALSE;
     }
     sOld.CopyToString(sOldName);
     sNew.CopyToString(sNewName);
@@ -103,25 +103,25 @@ int CSWCAnimBase::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
     if (nRemember != 0)
     {
         m_resLoadedModel = sNew;
-        m_bPaletteReplaced = 1;
+        m_bPaletteReplaced = TRUE;
         m_nPaletteCount = nColor;
         m_nPaletteOffset = nOffset;
         memcpy(m_anPalette, &pnPalette[nOffset], 2 * nColor);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0069CFD0  Xbox 0x000C8E30
-int CSWCAnimBase::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
-                                 unsigned long nColor,
-                                 unsigned short* pnPalette, int nRemember,
-                                 unsigned long nOffset)
+BOOL CSWCAnimBase::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
+                                  unsigned long nColor,
+                                  unsigned short* pnPalette, int nRemember,
+                                  unsigned long nOffset)
 {
     char sOldName[20];
     char sNewName[20];
 
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     sOld.CopyToString(sOldName);
     sNew.CopyToString(sNewName);
@@ -131,44 +131,44 @@ int CSWCAnimBase::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
     if (nRemember != 0)
     {
         m_resLoadedModel = sNew;
-        m_bPaletteReplaced = 1;
+        m_bPaletteReplaced = TRUE;
         m_nPaletteCount = nColor;
         m_nPaletteOffset = nOffset;
         memcpy(m_anPalette, &pnPalette[nOffset], 2 * nColor);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0069D0A0  Xbox 0x000C8F10
-int CSWCAnimBase::RestoreTexture()
+BOOL CSWCAnimBase::RestoreTexture()
 {
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
-    if (m_bPaletteReplaced != 0)
+    if (m_bPaletteReplaced != FALSE)
     {
         CResRef sTexture("");
         ReplaceTexture(MODEL_SLOT_MAIN, sTexture, m_resLoadedModel,
                        m_nPaletteCount, m_anPalette, 0, m_nPaletteOffset);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0069D100  Xbox 0x000C8F70
-int CSWCAnimBase::RestoreTexture(unsigned char nModel)
+BOOL CSWCAnimBase::RestoreTexture(unsigned char nModel)
 {
     if (m_pModel == 0 || nModel != MODEL_SLOT_MAIN)
     {
-        return 0;
+        return FALSE;
     }
-    if (m_bPaletteReplaced != 0)
+    if (m_bPaletteReplaced != FALSE)
     {
         CResRef sTexture("");
         ReplaceTexture(MODEL_SLOT_MAIN, sTexture, m_resLoadedModel,
                        m_nPaletteCount, m_anPalette, 0, m_nPaletteOffset);
-        return 1;
+        return TRUE;
     }
     m_pModel->RestoreTexture();
-    return 1;
+    return TRUE;
 }
 // PC 0x0069D180  Xbox 0x000C8FF0
 float CSWCAnimBase::GetAnimationTime(unsigned short nAnimation)
@@ -205,73 +205,73 @@ float CSWCAnimBase::GetAnimationLength(unsigned short nAnimation)
     return 0.0f;
 }
 // PC 0x0069D320  Xbox 0x000C9190
-int CSWCAnimBase::GetOverlayAnimationPlaying(unsigned short nAnimation)
+BOOL CSWCAnimBase::GetOverlayAnimationPlaying(unsigned short nAnimation)
 {
     float fTime;
     float fLength;
 
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     CExoString sName = GetAnimationName(nAnimation);
     m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength);
     return fTime > 0.0f;
 }
 // PC 0x0069D3E0  Xbox 0x000C9250
-int CSWCAnimBase::GetOverlayAnimation(unsigned short nAnimation)
+BOOL CSWCAnimBase::GetOverlayAnimation(unsigned short nAnimation)
 {
     float fTime;
     float fLength;
 
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     CExoString sName = GetAnimationName(nAnimation);
     return m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength) != 0;
 }
 // PC 0x0069D490  Xbox 0x000C9300
-int CSWCAnimBase::AddAnimationFlagInternal(CAurObject* pObject, int nFlag)
+BOOL CSWCAnimBase::AddAnimationFlagInternal(CAurObject* pObject, int nFlag)
 {
     if (pObject == 0)
     {
-        return 0;
+        return FALSE;
     }
     pObject->AddAnimationFlag(nFlag);
-    return 1;
+    return TRUE;
 }
 // PC 0x0069D4C0  Xbox 0x000C9330
-int CSWCAnimBase::RemoveAnimationFlagInternal(CAurObject* pObject, int nFlag)
+BOOL CSWCAnimBase::RemoveAnimationFlagInternal(CAurObject* pObject, int nFlag)
 {
     if (pObject == 0)
     {
-        return 0;
+        return FALSE;
     }
     pObject->RemoveAnimationFlag(nFlag);
-    return 1;
+    return TRUE;
 }
 // PC 0x0069D4F0  Xbox 0x000C9360
-int CSWCAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed,
-                               int nFlags, float fBlend)
+BOOL CSWCAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed,
+                                int nFlags, float fBlend)
 {
     return SetAnimationInternal(m_pModel, nAnimation, fSpeed, nFlags, fBlend);
 }
 // PC 0x0069D520  Xbox 0x000C9390
-int CSWCAnimBase::SetAnimationOnSubObject(unsigned char nSubObject,
-                                          unsigned short nAnimation,
-                                          float fSpeed, int nFlags,
-                                          float fBlend)
+BOOL CSWCAnimBase::SetAnimationOnSubObject(unsigned char nSubObject,
+                                           unsigned short nAnimation,
+                                           float fSpeed, int nFlags,
+                                           float fBlend)
 {
     if (nSubObject != 0xFF)
     {
-        return 0;
+        return FALSE;
     }
     return SetAnimationInternal(m_pModel, nAnimation, fSpeed, nFlags, fBlend);
 }
 // PC 0x0069D540  Xbox 0x000C93B0
-int CSWCAnimBase::SetAnimationVisemes(float* pfWeights, float* pfTimes,
-                                      int nCount, float fLength)
+BOOL CSWCAnimBase::SetAnimationVisemes(float* pfWeights, float* pfTimes,
+                                       int nCount, float fLength)
 {
     if (m_pModel != 0)
     {
@@ -284,9 +284,9 @@ int CSWCAnimBase::SetAnimationVisemes(float* pfWeights, float* pfTimes,
         {
             m_pModel->StopOutOfOrderAnimation("talk");
         }
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0069D5A0  Xbox 0x000C9420
 int CSWCAnimBase::SetAnimationOnSubObjectInternal(CAurObject* pObject,
@@ -302,41 +302,41 @@ int CSWCAnimBase::SetAnimationOnSubObjectInternal(CAurObject* pObject,
     return SetAnimationInternal(pObject, nAnimation, fSpeed, nFlags, fBlend);
 }
 // PC 0x0069D5D0  Xbox 0x000C9450
-int CSWCAnimBase::SetOrientation(const Vector& vFacing)
+BOOL CSWCAnimBase::SetOrientation(const Vector& vFacing)
 {
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     m_pModel->SetOrientation(YawPitchRoll(Yaw(vFacing), 0.0f, 0.0f));
-    return 1;
+    return TRUE;
 }
 // PC 0x0069D640  Xbox 0x000C94D0
-int CSWCAnimBase::SetOrientation(const Quaternion& qOrientation)
+BOOL CSWCAnimBase::SetOrientation(const Quaternion& qOrientation)
 {
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     m_pModel->SetOrientation(qOrientation);
-    return 1;
+    return TRUE;
 }
 // PC 0x0069D690  Xbox 0x000C9530
-int CSWCAnimBase::SetPosition(const Vector& vPosition)
+BOOL CSWCAnimBase::SetPosition(const Vector& vPosition)
 {
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     m_pModel->SetPosition(vPosition);
-    return 1;
+    return TRUE;
 }
 // PC 0x0069D6E0  Xbox 0x000C9580
-void CSWCAnimBase::SetAlwaysRender(int bRender)
+void CSWCAnimBase::SetAlwaysRender(BOOL bRender)
 {
     if (m_pModel != 0)
     {
-        if (bRender != 0)
+        if (bRender != FALSE)
         {
             m_pModel->EnableAlwaysRender();
         }
@@ -347,11 +347,11 @@ void CSWCAnimBase::SetAlwaysRender(int bRender)
     }
 }
 // PC 0x0069D710  Xbox 0x000C95B0
-void CSWCAnimBase::SetInCutscene(int bCutscene)
+void CSWCAnimBase::SetInCutscene(BOOL bCutscene)
 {
     if (m_pModel != 0)
     {
-        if (bCutscene != 0)
+        if (bCutscene != FALSE)
         {
             m_pModel->EnableInCutscene();
         }
@@ -380,13 +380,13 @@ void CSWCAnimBase::UnloadModel(unsigned char nModel)
     }
 }
 // PC 0x0069D7B0  Xbox 0x000C9650
-int CSWCAnimBase::SetEnvMap(int nType, int bRemember, const CResRef& sMap)
+BOOL CSWCAnimBase::SetEnvMap(int nType, BOOL bRemember, const CResRef& sMap)
 {
     char sName[20];
 
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     if (nType != 0)
     {
@@ -397,22 +397,22 @@ int CSWCAnimBase::SetEnvMap(int nType, int bRemember, const CResRef& sMap)
     {
         m_pModel->SetEnvironmentMap("");
     }
-    if (bRemember != 0)
+    if (bRemember != FALSE)
     {
         m_resEnvMap = sMap;
         m_bEnvMap = nType;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0069D830  Xbox 0x000C96E0
-int CSWCAnimBase::SetEnvMap(unsigned char nModel, int nType, int bRemember,
-                            const CResRef& sMap)
+BOOL CSWCAnimBase::SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
+                             const CResRef& sMap)
 {
     char sName[20];
 
     if (m_pModel == 0 || nModel != 0xFF)
     {
-        return 0;
+        return FALSE;
     }
     if (nType != 0)
     {
@@ -423,23 +423,23 @@ int CSWCAnimBase::SetEnvMap(unsigned char nModel, int nType, int bRemember,
     {
         m_pModel->SetEnvironmentMap("");
     }
-    if (bRemember != 0)
+    if (bRemember != FALSE)
     {
         m_resEnvMap = sMap;
         m_bEnvMap = nType;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0069D8B0  Xbox 0x000C9780
-int CSWCAnimBase::RestoreEnvMap()
+BOOL CSWCAnimBase::RestoreEnvMap()
 {
     char sName[20];
 
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
-    if (m_bEnvMap != 0)
+    if (m_bEnvMap != FALSE)
     {
         m_resEnvMap.CopyToString(sName);
         m_pModel->SetEnvironmentMap(sName);
@@ -448,10 +448,10 @@ int CSWCAnimBase::RestoreEnvMap()
     {
         m_pModel->SetEnvironmentMap("");
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0069D910  Xbox 0x000C97F0
-int CSWCAnimBase::AnimationExists(unsigned short nAnimation)
+BOOL CSWCAnimBase::AnimationExists(unsigned short nAnimation)
 {
     float fTime;
     float fLength;
@@ -460,27 +460,27 @@ int CSWCAnimBase::AnimationExists(unsigned short nAnimation)
     sName = GetAnimationName(nAnimation);
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength);
     return fLength >= 0.0f;
 }
 // PC 0x0069DA00  Xbox 0x000C98E0
-int CSWCAnimBase::ApplyShadowBlob(const CExoString& sModel)
+BOOL CSWCAnimBase::ApplyShadowBlob(const CExoString& sModel)
 {
     m_pShadowBlob = static_cast<Gob*>(
         NewCAurObject((char*)sModel.CStr(), "shadowblob", 0, 0));
     if (m_pShadowBlob == 0)
     {
-        return 0;
+        return FALSE;
     }
     m_pShadowBlob->TurnOffShadows();
     if (m_pModel != 0)
     {
         m_pShadowBlob->AttachToObject(m_pModel, "root", Gob::ATTACH_NO_ORIENTATION);
-        m_bShadowBlobShown = 1;
+        m_bShadowBlobShown = TRUE;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0069DA70  Xbox 0x000C9950
 void CSWCAnimBase::RemoveShadowBlob()
@@ -491,18 +491,18 @@ void CSWCAnimBase::RemoveShadowBlob()
         m_pShadowBlob->AttachToScene((Scene*)0);
         delete m_pShadowBlob;
         m_pShadowBlob = 0;
-        m_bShadowBlobShown = 0;
+        m_bShadowBlobShown = FALSE;
     }
 }
 // PC 0x0069DAC0  Xbox 0x000C99A0
-void CSWCAnimBase::ShowShadowBlob(int bShow)
+void CSWCAnimBase::ShowShadowBlob(BOOL bShow)
 {
     if (m_pShadowBlob != 0)
     {
-        if (m_pModel != 0 && (bShow != 0 || m_bShadowBlobShown == 0))
+        if (m_pModel != 0 && (bShow != FALSE || m_bShadowBlobShown == FALSE))
         {
             m_pShadowBlob->AttachToObject(m_pModel, "root", Gob::ATTACH_NO_ORIENTATION);
-            m_bShadowBlobShown = 1;
+            m_bShadowBlobShown = TRUE;
         }
     }
 }
@@ -511,11 +511,11 @@ void CSWCAnimBase::HideShadowBlob()
 {
     if (m_pShadowBlob != 0)
     {
-        if (m_bShadowBlobShown != 0)
+        if (m_bShadowBlobShown != FALSE)
         {
             m_pShadowBlob->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
             m_pShadowBlob->AttachToScene((Scene*)0);
-            m_bShadowBlobShown = 0;
+            m_bShadowBlobShown = FALSE;
         }
     }
 }
@@ -572,38 +572,38 @@ void CSWCAnimBase::SetLean(float fLean)
     m_fLean = min(1.0f, max(-1.0f, fLean)) * g_fMaxLean;
 }
 // PC 0x0069DD90  Xbox 0x000C9B70
-int CSWCAnimBase::EnableBumpedOutShell(const CResRef& sShell, float fScale)
+BOOL CSWCAnimBase::EnableBumpedOutShell(const CResRef& sShell, float fScale)
 {
     char sName[20];
 
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     sShell.CopyToString(sName);
     strlwr(sName);
     m_pModel->EnableRenderBumpedOut(sName, fScale);
-    return 1;
+    return TRUE;
 }
 // PC 0x0069DDF0  Xbox 0x000C9BF0
-int CSWCAnimBase::DisableBumpedOutShell()
+BOOL CSWCAnimBase::DisableBumpedOutShell()
 {
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     m_pModel->DisableRenderBumpedOut();
-    return 1;
+    return TRUE;
 }
 // PC 0x0069DE10  Xbox 0x000C9C20
-int CSWCAnimBase::SetMotionBlur(int bBlur)
+BOOL CSWCAnimBase::SetMotionBlur(BOOL bBlur)
 {
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
-    m_pModel->SetMotionBlurred(bBlur != 0);
-    return 1;
+    m_pModel->SetMotionBlurred(bBlur != FALSE);
+    return TRUE;
 }
 // PC 0x0069DE40  Xbox 0x000C9C50
 int CSWCAnimBase::SetMaxMotionBlurLength(float fLength)
@@ -655,7 +655,7 @@ CSWCAnimBase::CSWCAnimBase()
     m_nAnimSet = 0;
     m_nOffHandType = 0;
     m_resLoadedModel = "";
-    m_bPaletteReplaced = 0;
+    m_bPaletteReplaced = FALSE;
     m_nPaletteCount = 0;
     m_nPaletteOffset = 0;
     memset(m_anPalette, 0, sizeof(m_anPalette));
@@ -665,57 +665,57 @@ CSWCAnimBase::CSWCAnimBase()
         m_abHilitePulse[i] = 0;
     }
     m_resEnvMap = "";
-    m_bEnvMap = 0;
+    m_bEnvMap = FALSE;
     m_fAlpha = 1.0f;
     m_nSpecialWalkAnimation = 0;
-    m_bRunLooksAwful = 0;
-    m_bUseable = 1;
+    m_bRunLooksAwful = FALSE;
+    m_bUseable = TRUE;
     m_pShadowBlob = 0;
-    m_bShadowBlobShown = 0;
+    m_bShadowBlobShown = FALSE;
     m_fLean = 0.0f;
     m_nPoweredAnimations = 0;
     m_qGroundTilt = Quaternion(zaxis, 0.0f);
 }
 // PC 0x006A03C0  Xbox 0x000CC500
-int CSWCAnimBase::SetOverlayAnimation(unsigned short nAnimation, int bLoop)
+BOOL CSWCAnimBase::SetOverlayAnimation(unsigned short nAnimation, BOOL bLoop)
 {
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     return SetOverlayAnimation(m_pModel, nAnimation, bLoop);
 }
 // PC 0x006A03E0  Xbox 0x000CC520
-int CSWCAnimBase::Hilite(const Vector& vColor, unsigned char nModel, int bPulse)
+BOOL CSWCAnimBase::Hilite(const Vector& vColor, unsigned char nModel, BOOL bPulse)
 {
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     if (nModel >= 5)
     {
-        return 0;
+        return FALSE;
     }
     m_avHilite[nModel] = vColor;
     m_abHiliteActive[nModel] = 1;
     m_abHilitePulse[nModel] = bPulse;
     RefreshHilite();
-    return 1;
+    return TRUE;
 }
 // PC 0x006A0440
-int CSWCAnimBase::UnHilite(unsigned char nModel)
+BOOL CSWCAnimBase::UnHilite(unsigned char nModel)
 {
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     if (nModel >= 5)
     {
-        return 0;
+        return FALSE;
     }
     m_abHiliteActive[nModel] = 0;
     RefreshHilite();
-    return 1;
+    return TRUE;
 }
 // PC 0x0069E140  Xbox 0x000C9FD0
 CSWCAnimBase::~CSWCAnimBase()
@@ -724,7 +724,7 @@ CSWCAnimBase::~CSWCAnimBase()
     UnloadModel();
 }
 // PC 0x0069E1F0  Xbox 0x000CA080
-int CSWCAnimBase::LoadModel(const CResRef& sResRef, unsigned char nType)
+BOOL CSWCAnimBase::LoadModel(const CResRef& sResRef, unsigned char nType)
 {
     Quaternion qOrientation;
     Vector vPosition;
@@ -732,14 +732,14 @@ int CSWCAnimBase::LoadModel(const CResRef& sResRef, unsigned char nType)
 
     if (nType != MODEL_SLOT_MAIN)
     {
-        return 0;
+        return FALSE;
     }
 
     sResRef.CopyToString(szModel);
     m_pModel = static_cast<Gob*>(NewCAurObject(szModel, "body", 0, 0));
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_pModel->GetPartLocalPosition("handconjure", &vPosition,
@@ -767,13 +767,13 @@ int CSWCAnimBase::LoadModel(const CResRef& sResRef, unsigned char nType)
     }
 
     m_resLoadedModel = sResRef;
-    m_bPaletteReplaced = 0;
+    m_bPaletteReplaced = FALSE;
     ShowShadowBlob(0);
-    return 1;
+    return TRUE;
 }
 // PC 0x0069E420  Xbox 0x000CA2A0
-int CSWCAnimBase::SetOverlayAnimation(CAurObject* pObject,
-                                      unsigned short nAnimation, int bLoop)
+BOOL CSWCAnimBase::SetOverlayAnimation(CAurObject* pObject,
+                                       unsigned short nAnimation, BOOL bLoop)
 {
     CExoString sName;
     unsigned short nFlags;
@@ -781,9 +781,9 @@ int CSWCAnimBase::SetOverlayAnimation(CAurObject* pObject,
 
     if (pObject == 0)
     {
-        return 0;
+        return FALSE;
     }
-    if (bLoop == 0)
+    if (bLoop == FALSE)
     {
         switch (nAnimation)
         {
@@ -833,7 +833,7 @@ int CSWCAnimBase::SetOverlayAnimation(CAurObject* pObject,
     }
     if (sName == "pause1")
     {
-        return 0;
+        return FALSE;
     }
     return static_cast<Gob*>(pObject)->PlayAnimation((char*)sName.CStr(),
                                                      fSpeed, nFlags, 0.0f);
@@ -913,7 +913,7 @@ int CSWCAnimBase::SetAnimationInternal(CAurObject* pObject,
                                        unsigned short nAnimation, float fSpeed,
                                        int nFlags, float fBlend)
 {
-    int bResult = 0;
+    int bResult = FALSE;
     CExoString sName = GetAnimationName(nAnimation);
 
     if (pObject != 0)
@@ -938,12 +938,12 @@ int CSWCAnimBase::SetAnimationInternal(CAurObject* pObject,
             }
             static_cast<Gob*>(pObject)->PlayAnimation(sName.CStr(), fSpeed,
                                                       nFlags, fBlend);
-            bResult = 1;
+            bResult = TRUE;
             break;
         default:
             static_cast<Gob*>(pObject)->PlayAnimation(sName.CStr(), fSpeed,
                                                       nFlags, fBlend);
-            bResult = 1;
+            bResult = TRUE;
             break;
         case 10029:
         case 10030:
@@ -962,18 +962,18 @@ int CSWCAnimBase::SetAnimationInternal(CAurObject* pObject,
         case 10155:
         case 10302:
             SetOverlayAnimation(pObject, nAnimation, 1);
-            bResult = 1;
+            bResult = TRUE;
             break;
         }
     }
     return bResult;
 }
 // PC 0x0069EB20  Xbox 0x000CAA30
-int CSWCAnimBase::SetAlpha(float fAlpha, unsigned char nModel)
+BOOL CSWCAnimBase::SetAlpha(float fAlpha, unsigned char nModel)
 {
     if (m_pModel == 0 || nModel != 0xFF)
     {
-        return 0;
+        return FALSE;
     }
     m_fAlpha = fAlpha;
     int i;
@@ -989,7 +989,7 @@ int CSWCAnimBase::SetAlpha(float fAlpha, unsigned char nModel)
     {
         m_pModel->SetColorShifting(Vector(1.0f, 1.0f, 1.0f), fAlpha, 1);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0069EC00  Xbox 0x000CAB10
 void CSWCAnimBase::RefreshHilite()
@@ -1028,7 +1028,7 @@ void CSWCAnimBase::RefreshHilite()
     }
 }
 // PC 0x0069EDC0  Xbox 0x000CADE0
-int CSWCAnimBase::GetBoundingRect(CAurObject* pObject, CSWGuiExtent& extent)
+BOOL CSWCAnimBase::GetBoundingRect(CAurObject* pObject, CSWGuiExtent& extent)
 {
     CAurCamera* pCamera = g_pAppManager->GetClientExoApp()->GetModuleCamera();
     if (pCamera != 0 && pObject != 0)
@@ -1063,7 +1063,7 @@ int CSWCAnimBase::GetBoundingRect(CAurObject* pObject, CSWGuiExtent& extent)
             avCorners[i] = vPosition + qOrientation * avCorners[i];
             if ((avCorners[i] - vCameraPosition) * vCameraDirection <= fNear)
             {
-                return 0;
+                return FALSE;
             }
             avCorners[i] = pCamera->MapToScreen(avCorners[i], true);
             fLeft = min(fLeft, avCorners[i].m_fX);
@@ -1077,9 +1077,9 @@ int CSWCAnimBase::GetBoundingRect(CAurObject* pObject, CSWGuiExtent& extent)
         extent.m_nTop = (int)(pManager->m_nHeight * fTop);
         extent.m_nWidth = (int)((fRight - fLeft) * pManager->m_nWidth);
         extent.m_nHeight = (int)((fBottom - fTop) * pManager->m_nHeight);
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0069F1E0  Xbox 0x000CB2E0
 unsigned char CSWCAnimBase::GetCenterPoint(Vector& vCenter)

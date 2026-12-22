@@ -8,16 +8,16 @@
 #include "guiingame.h"
 #include "swguifade.h"
 // PC 0x006244B0  Xbox 0x000D6560
-int CSWGuiFade::IsFadeDone()
+BOOL CSWGuiFade::IsFadeDone()
 {
     if (m_fFadeElapsed == 0.0f)
     {
-        return 1;
+        return TRUE;
     }
     return m_fFadeLength + m_fFadeStart < m_fFadeElapsed;
 }
 // PC 0x006244E0  Xbox 0x000D6590
-void CSWGuiFade::SetFade(int bFadeIn, float fFadeStart, float fFadeLength,
+void CSWGuiFade::SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength,
                          Vector const& vColor)
 {
     m_vColor = vColor;
@@ -25,7 +25,7 @@ void CSWGuiFade::SetFade(int bFadeIn, float fFadeStart, float fFadeLength,
     m_cExtent.m_nWidth = m_pManager->m_nWidth;
     m_cExtent.m_nHeight = m_pManager->m_nHeight;
 #endif
-    if (bFadeIn != 0)
+    if (bFadeIn != FALSE)
     {
         SetAlpha(1.0f);
     }
@@ -127,7 +127,7 @@ void CSWGuiFade::ResetFade()
     m_fFadeStart = 0.0f;
     m_fFadeLength = 0.0f;
     m_fFadeElapsed = 0.0f;
-    m_bFadeIn = 0;
+    m_bFadeIn = FALSE;
     m_nFadeTime = (__int64)g_pAppManager->m_pClientExoApp->m_pcExoAppInternal
                       ->m_pPauseTimer->GetSnapshotTime() /
                   1000;
@@ -159,7 +159,7 @@ CSWGuiFade::CSWGuiFade(CSWGuiManager* pManager)
 
 #ifdef _XBOX
 // Xbox 0x000D6730
-int CSWGuiFade::IsObscuring()
+BOOL CSWGuiFade::IsObscuring()
 {
     return m_fAlpha > 0.001f;
 }

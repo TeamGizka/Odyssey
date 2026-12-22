@@ -355,7 +355,7 @@ CLastUpdateObject::CLastUpdateObject()
 // PC 0x005CAC80  Xbox 0x00245370
 CSWSPlayerLastUpdateObject::CSWSPlayerLastUpdateObject()
 {
-    m_bCanLevelUp = 0;
+    m_bCanLevelUp = FALSE;
     m_pExtraSpells = NULL;
 }
 // PC 0x005CAD70  Xbox 0x00245460

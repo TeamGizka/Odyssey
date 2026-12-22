@@ -30,12 +30,12 @@ public:
 
     unsigned long Write(const char* text);
     unsigned long Write(const CExoString& text);
-    int FileOpened();
-    int Flush();
-    int Seek(int offset, int origin);
-    int SeekBeginning();
-    int SeekEnd();
-    int Eof();
+    BOOL FileOpened();
+    BOOL Flush();
+    BOOL Seek(int offset, int origin);
+    BOOL SeekBeginning();
+    BOOL SeekEnd();
+    BOOL Eof();
 
     FILE* m_pFile;
 #ifndef _XBOX

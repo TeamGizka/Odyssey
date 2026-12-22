@@ -5,24 +5,24 @@ static inline void TraceProjectileOrientation();
 static inline void TraceProjectileAnimation();
 #define NWCANIMBASEPROJECTILE_TRACE() TraceProjectileOrientation()
 // PC 0x006EA6A0  Xbox 0x001244A0
-int CSWCAnimBaseProjectile::SetOrientation(const Vector& vFacing)
+BOOL CSWCAnimBaseProjectile::SetOrientation(const Vector& vFacing)
 {
     NWCANIMBASEPROJECTILE_TRACE();
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
     if (vFacing.m_fX * vFacing.m_fX + vFacing.m_fY * vFacing.m_fY +
             vFacing.m_fZ * vFacing.m_fZ <=
         0.00001f)
     {
-        return 0;
+        return FALSE;
     }
 
     Vector vNormalized = normalize(vFacing);
     m_pModel->SetOrientation(
         YawPitchRoll(Yaw(vNormalized), Pitch(vNormalized), 0.0f));
-    return 1;
+    return TRUE;
 }
 // PC 0x006EA470  Xbox 0x00124250
 CSWCAnimBaseProjectile::CSWCAnimBaseProjectile()
@@ -35,8 +35,8 @@ CSWCAnimBaseProjectile::~CSWCAnimBaseProjectile()
     UnloadModel();
 }
 // PC 0x006EA4E0  Xbox 0x001242C0
-int CSWCAnimBaseProjectile::LoadModel(const CResRef& sResRef,
-                                      unsigned char nType)
+BOOL CSWCAnimBaseProjectile::LoadModel(const CResRef& sResRef,
+                                       unsigned char nType)
 {
     char sModel[20];
 
@@ -44,16 +44,16 @@ int CSWCAnimBaseProjectile::LoadModel(const CResRef& sResRef,
     m_pModel = static_cast<Gob*>(NewCAurObject(sModel, "projectile", 0, 0));
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     m_resLoadedModel = sResRef;
-    m_bPaletteReplaced = 0;
-    return 1;
+    m_bPaletteReplaced = FALSE;
+    return TRUE;
 }
 // PC 0x006EA550  Xbox 0x00124340
-int CSWCAnimBaseProjectile::SetAnimation(unsigned short nAnimation,
-                                         float fSpeed, int nFlags, float fBlend)
+BOOL CSWCAnimBaseProjectile::SetAnimation(unsigned short nAnimation,
+                                          float fSpeed, int nFlags, float fBlend)
 {
     if (fSpeed == 0.0f)
     {
@@ -64,22 +64,22 @@ int CSWCAnimBaseProjectile::SetAnimation(unsigned short nAnimation,
     {
     case 0:
         m_pModel->PlayAnimation("default", fSpeed, nFlags, fBlend);
-        return 1;
+        return TRUE;
     case 1:
         m_pModel->PlayAnimation("travel01", fSpeed, nFlags, fBlend);
-        return 1;
+        return TRUE;
     case 2:
         m_pModel->PlayAnimation("impact01", fSpeed, nFlags | 1, fBlend);
-        return 1;
+        return TRUE;
     case 3:
         m_pModel->PlayAnimation("throwout", fSpeed, nFlags, fBlend);
-        return 1;
+        return TRUE;
     case 4:
         m_pModel->PlayAnimation("throwback", fSpeed, nFlags, fBlend);
-        return 1;
+        return TRUE;
     default:
         m_pModel->PlayAnimation("", 1.0f, 0, fBlend);
-        return 1;
+        return TRUE;
     }
 }
 

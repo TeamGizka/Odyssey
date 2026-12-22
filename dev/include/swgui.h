@@ -463,7 +463,7 @@ public:
     virtual void OnPanelAdded();
     virtual void OnPanelRemoved();
 
-    void SetAllowCancel(int bAllowCancel);
+    void SetAllowCancel(BOOL bAllowCancel);
     void SetIcon(const CResRef& cIcon);
     void SetCallback(CSWGuiObject* pObject, CSWGuiHandler pHandler,
                     CSWGuiControl* pControl);

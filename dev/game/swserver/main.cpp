@@ -25,7 +25,7 @@
 #include "twodimarrays.h"
 #include "swserver.h"
 
-int g_bDo3DGUIs = 1;
+BOOL g_bDo3DGUIs = TRUE;
 char g_nClientServerMode = 0;
 
 HWND g_hWnd;
@@ -54,37 +54,37 @@ CTlkTable* g_pTlkTable = NULL;
 __int64 g_nCurrentSessionStartFILETIME = 0;
 
 HINSTANCE g_hInst;
-int g_bKillFocusWorked = 1;
-int g_bActivationDueToFullScreenMovie = 0;
-int g_bActivationDueToAnyMovie = 0;
+BOOL g_bKillFocusWorked = TRUE;
+BOOL g_bActivationDueToFullScreenMovie = FALSE;
+BOOL g_bActivationDueToAnyMovie = FALSE;
 DWORD g_nWindowDeactivationTickCount = 0;
-int g_bInReInitAurora = 0;
+BOOL g_bInReInitAurora = FALSE;
 int g_fullScreenDesired = 0;
-int g_bAllowWindowedMode = 0;
+BOOL g_bAllowWindowedMode = FALSE;
 int g_nPriorityClass = 0;
 int g_nResetPriority = 0;
 DWORD g_nSleeptime = 1;
-int g_bSwappingBuffers = 0;
+BOOL g_bSwappingBuffers = FALSE;
 int memoryused = 0;
 unsigned char g_nBitsPerPixel = 32;
 float g_ClientUpdateTime = 0.0f;
 float g_ServerUpdateTime = 0.0f;
 
-int g_bExitProgram;
+BOOL g_bExitProgram;
 int g_nMouseTrails;
 int g_nScreenSaverEnabled;
 
 HWND g_hRenderWnd;
-int g_bRenderWindowActive;
-int g_bHeadLightEnabled;
+BOOL g_bRenderWindowActive;
+BOOL g_bHeadLightEnabled;
 
 int g_nMovieResolutionDepth;
-int g_bMovieResolutionChanged;
+BOOL g_bMovieResolutionChanged;
 unsigned long g_nLastResolutionWidth;
 unsigned long g_nLastResolutionHeight;
 unsigned char g_nLastResolutionBitsPerPixel;
-int g_bMovieResolutionLocked;
-int g_bVideoModeSettingsDirty;
+BOOL g_bMovieResolutionLocked;
+BOOL g_bVideoModeSettingsDirty;
 
 void HandleLoadError(unsigned long nError)
 {
@@ -103,7 +103,7 @@ void SetClearColor(char* sColor)
 {
 }
 
-void UpdateScreen(float fElapsed, int bRunWorld, int bSkipRender)
+void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender)
 {
 }
 
@@ -113,8 +113,8 @@ void messagepump()
 
 static CExoCriticalSection* g_pInputCriticalSection = NULL;
 static char g_szInputLine[SWSERVER_INPUT_LINE_SIZE];
-static int g_bInputLineReady = FALSE;
-static int g_bInteractive = TRUE;
+static BOOL g_bInputLineReady = FALSE;
+static BOOL g_bInteractive = TRUE;
 static int g_nInstanceNumber = 0;
 static HANDLE g_hInputThread = NULL;
 
@@ -235,7 +235,7 @@ void ReleaseInstanceNumber()
     }
 }
 
-static int GetOptionParameter(int argc, int& i, const char* szOption)
+static BOOL GetOptionParameter(int argc, int& i, const char* szOption)
 {
     if (i + 1 >= argc)
     {
@@ -420,7 +420,7 @@ void ProcessKeyboardInput()
     CServerInfo* pServerInfo = pServer->GetServerInfo();
     CExoString sCommand(szCommand);
     CExoString sParameter(szParameter != NULL ? szParameter : "");
-    int bNeedsParameter = FALSE;
+    BOOL bNeedsParameter = FALSE;
 
     if (sCommand == "status")
     {
@@ -651,7 +651,7 @@ void ProcessKeyboardInput()
     }
 }
 
-int AdminLoadModule(char* szModule)
+BOOL AdminLoadModule(char* szModule)
 {
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
 
@@ -687,7 +687,7 @@ int AdminLoadModule(char* szModule)
     return TRUE;
 }
 
-int AdminLoadGame(int nSlot)
+BOOL AdminLoadGame(int nSlot)
 {
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     CExoArrayList<CExoString> lstSaves;
@@ -741,7 +741,7 @@ int AdminLoadGame(int nSlot)
     return TRUE;
 }
 
-int AdminSaveGame(int nSlot, CExoString sName, int bForce)
+BOOL AdminSaveGame(int nSlot, CExoString sName, BOOL bForce)
 {
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     CExoArrayList<CExoString> lstSaves;
@@ -853,7 +853,7 @@ static CSWSClient* FindClient(const CExoString& sPlayer)
     CNetLayer* pNetLayer = pServer->GetNetLayer();
     CExoLinkedList<CSWSClient>* pPlayerList = pServer->GetPlayerList();
     unsigned long nPlayerId = sPlayer.AsINT();
-    int bById = nPlayerId != 0 || sPlayer == "0";
+    BOOL bById = nPlayerId != 0 || sPlayer == "0";
 
     if (pPlayerList == NULL)
     {

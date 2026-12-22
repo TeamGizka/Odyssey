@@ -12,8 +12,8 @@ CSWSWaypoint::CSWSWaypoint(unsigned long oidWaypoint)
     : CSWSObject(CGameObject::OBJECT_TYPE_WAYPOINT, oidWaypoint, 0)
 {
     m_nAnimation = ANIMATION_COMBAT_READY;
-    m_bHasMapNote = 0;
-    m_bMapNoteEnabled = 0;
+    m_bHasMapNote = FALSE;
+    m_bMapNoteEnabled = FALSE;
 }
 // PC 0x004015A0
 void CSWSWaypoint::AIUpdate()
@@ -26,22 +26,22 @@ void CSWSWaypoint::EventHandler(unsigned long nEventId, unsigned long oidCaller,
 {
     if (nEventId == CServerAIMaster::EVENT_DESTROY_OBJECT)
     {
-        if (m_bDestroyable != 0)
+        if (m_bDestroyable != FALSE)
         {
             delete this;
         }
     }
 }
 // PC 0x005C7F30  Xbox 0x00246780
-int CSWSWaypoint::LoadWaypoint(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSWaypoint::LoadWaypoint(CResGFF* pRes, CResStruct* pStruct)
 {
     Vector vPosition;
     Vector vOrientation;
     CExoLocString lsMapNote;
-    int bSuccess;
-    int bLocalizedNameSuccess;
-    int bHasMapNote;
-    int bMapNoteEnabled;
+    BOOL bSuccess;
+    BOOL bLocalizedNameSuccess;
+    BOOL bHasMapNote;
+    BOOL bMapNoteEnabled;
 
     {
         CExoString sDefault("");
@@ -71,13 +71,13 @@ int CSWSWaypoint::LoadWaypoint(CResGFF* pRes, CResStruct* pStruct)
     SetOrientation(vOrientation);
 
     bHasMapNote = pRes->ReadFieldBYTE(pStruct, "HasMapNote", bSuccess, 0);
-    if (bSuccess != 0 && bHasMapNote != 0)
+    if (bSuccess != FALSE && bHasMapNote != FALSE)
     {
         bMapNoteEnabled =
             pRes->ReadFieldBYTE(pStruct, "MapNoteEnabled", bSuccess, 0);
         lsMapNote = pRes->ReadFieldCExoLocString(pStruct, "MapNote", bSuccess,
                                                  CExoLocString());
-        if (bSuccess != 0)
+        if (bSuccess != FALSE)
         {
             m_bHasMapNote = bHasMapNote;
             m_bMapNoteEnabled = bMapNoteEnabled;
@@ -87,10 +87,10 @@ int CSWSWaypoint::LoadWaypoint(CResGFF* pRes, CResStruct* pStruct)
 
     g_pAppManager->m_pServerExoApp->GetModule()->AddObjectToLookupTable(
         m_sTag, m_nId);
-    return 1;
+    return TRUE;
 }
 // PC 0x005C8230  Xbox 0x00246A80
-int CSWSWaypoint::SaveWaypoint(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSWaypoint::SaveWaypoint(CResGFF* pRes, CResStruct* pStruct)
 {
     pRes->WriteFieldCExoString(pStruct, GetTag(), "Tag");
     pRes->WriteFieldCExoLocString(pStruct, m_lsLocalizedName, "LocalizedName");
@@ -103,13 +103,13 @@ int CSWSWaypoint::SaveWaypoint(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldFLOAT(pStruct, vOrientation.m_fY, "YOrientation");
     pRes->WriteFieldFLOAT(pStruct, vOrientation.m_fZ, "ZOrientation");
     pRes->WriteFieldBYTE(pStruct, (unsigned char)m_bHasMapNote, "HasMapNote");
-    if (m_bHasMapNote != 0)
+    if (m_bHasMapNote != FALSE)
     {
         pRes->WriteFieldBYTE(pStruct, (unsigned char)m_bMapNoteEnabled,
                              "MapNoteEnabled");
         pRes->WriteFieldCExoLocString(pStruct, m_lsMapNote, "MapNote");
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005C8350  Xbox 0x00246BA0
 void CSWSWaypoint::RemoveFromArea()
@@ -123,11 +123,11 @@ void CSWSWaypoint::RemoveFromArea()
     SetPosition(vPosition, 1, 1, 0);
 }
 // PC 0x005C83B0  Xbox 0x00246C00
-int CSWSWaypoint::LoadFromTemplate(const CResRef& cResRef)
+BOOL CSWSWaypoint::LoadFromTemplate(const CResRef& cResRef)
 {
     CResGFF* pRes = new CResGFF(2058, "UTW ", cResRef);
 
-    if (pRes->m_bLoaded == 0)
+    if (pRes->m_bLoaded == FALSE)
     {
         delete pRes;
         CExoString sMessage;
@@ -135,14 +135,14 @@ int CSWSWaypoint::LoadFromTemplate(const CResRef& cResRef)
         cResRef.CopyToString(sResRef);
         sMessage.Format("Waypoint template %s doesn't exist.\n",
                         sResRef.CStr());
-        return 0;
+        return FALSE;
     }
 
     CResStruct stTop;
     pRes->GetTopLevelStruct(&stTop);
     LoadWaypoint(pRes, &stTop);
     delete pRes;
-    return 1;
+    return TRUE;
 }
 // PC 0x005C84E0  Xbox 0x00246D30
 CSWSWaypoint::~CSWSWaypoint()
@@ -160,7 +160,7 @@ CSWSWaypoint::~CSWSWaypoint()
 }
 // PC 0x005C8580  Xbox 0x00246DD0
 void CSWSWaypoint::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                             int bLoadingGame)
+                             BOOL bLoadingGame)
 {
     RemoveFromArea();
 

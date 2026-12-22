@@ -106,8 +106,8 @@ public:
     virtual int LoadMeshText(unsigned char* pData, unsigned long nDataSize);
 
     int LoadMesh(int nType);
-    int LoadMeshString(unsigned char** ppData, unsigned long* pnDataSize,
-                       unsigned char* pBuffer, unsigned long nBufferSize);
+    BOOL LoadMeshString(unsigned char** ppData, unsigned long* pnDataSize,
+                        unsigned char* pBuffer, unsigned long nBufferSize);
     void SetTriangleCount(int nCount);
     void SetVertexCount(int nCount);
     Vector WorldToLocal(const Vector& vPosition);
@@ -120,7 +120,7 @@ public:
     }
     Vector NormalLocalToWorld(const Vector& vPosition);
     void ComputeMeshNormals();
-    int GetMeshBoundingBox(Vector& vMin, Vector& vMax);
+    BOOL GetMeshBoundingBox(Vector& vMin, Vector& vMax);
     int GetMeshOutline(Vector& vFirst, Vector& vSecond, Vector& vThird,
                        Vector& vFourth);
     void GetTriangleVertices(int nTriangle, int* pnFirst, int* pnSecond,
@@ -131,8 +131,8 @@ public:
     int RenderMesh(int nFlag, unsigned long nColor, unsigned long nMask);
     int NoNonWalkPolysOnRoom(const Vector& vStart, const Vector& vEnd, float fMinHeight,
                              float fMaxHeight, float fRadius, CWalkHitInfo* pHitInfo);
-    int NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, float fMinHeight,
-                       float fMaxHeight, float fRadius, CWalkHitInfo* pHitInfo);
+    BOOL NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, float fMinHeight,
+                        float fMaxHeight, float fRadius, CWalkHitInfo* pHitInfo);
 
     int m_nType;
     int m_nMeshType;
@@ -143,7 +143,7 @@ public:
     Quaternion m_qOrientation;
     unsigned short m_nBinaryResType;
     unsigned short m_nTextResType;
-    int m_bBinary;
+    BOOL m_bBinary;
     int m_nVertexCount;
     Vector* m_pVertices;
     int m_nFaceCount;
@@ -160,7 +160,7 @@ public:
 class CSWPlaceableSurfaceMesh : public CSWCollisionMesh
 {
 public:
-    virtual int LoadMeshText(unsigned char*, unsigned long);
+    virtual BOOL LoadMeshText(unsigned char*, unsigned long);
     CSWPlaceableSurfaceMesh();
     ~CSWPlaceableSurfaceMesh();
     void SetUsePoint(int nIndex, const Vector& vPosition);

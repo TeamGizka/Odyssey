@@ -54,7 +54,7 @@ unsigned char* CAuroraVisibility::GetPtrToResHelperInfo()
     return nVISDataPtr - sizeof(SVISDataTrailer);
 }
 // PC 0x0070F270  Xbox 0x002F94D0
-CAuroraVisibility::CAuroraVisibility(CResRef cResRef, int bRequest)
+CAuroraVisibility::CAuroraVisibility(CResRef cResRef, BOOL bRequest)
     : CResHelper<CResVIS, RESTYPE_VIS>()
 {
     SetResRef(cResRef, bRequest);

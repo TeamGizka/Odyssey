@@ -14,7 +14,7 @@ CSWCRoom::~CSWCRoom()
 // PC 0x006460C0  Xbox 0x000B7270
 Gob* CSWCRoom::SpawnRoom(CAurScene* pScene)
 {
-    if (m_bNoWalkMesh != 0)
+    if (m_bNoWalkMesh != FALSE)
     {
         return 0;
     }

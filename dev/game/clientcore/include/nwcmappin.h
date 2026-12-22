@@ -20,10 +20,10 @@ public:
     {
     }
     // PC 0x0066B360
-    virtual int LoadModel(const CResRef& cModel, unsigned char nModel,
-                          unsigned char nFlags)
+    virtual BOOL LoadModel(const CResRef& cModel, unsigned char nModel,
+                           unsigned char nFlags)
     {
-        return 0;
+        return FALSE;
     }
     // PC 0x0060E760
     virtual void UnloadModel(unsigned char nModel)
@@ -34,7 +34,7 @@ public:
     {
     }
 
-    int m_bEnabled;
+    BOOL m_bEnabled;
     CExoString m_sText;
     unsigned long m_nReference;
     int m_nType;

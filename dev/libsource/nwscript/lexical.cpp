@@ -8,7 +8,7 @@ float CScriptCompilerInternal::ParseFloatFromTokenString()
     float fValue = 0.0f;
     float fSign = 1.0f;
     float fDecimalPlace = 1.0f;
-    int bDecimal = FALSE;
+    BOOL bDecimal = FALSE;
     char* pchToken = m_pchToken;
 
     for (int nCount = 0; nCount < m_nTokenCharacters; ++nCount, ++pchToken)

@@ -2,15 +2,15 @@
 // PC 0x00712EA0  Xbox 0x00303A80
 CResTPC::CResTPC()
 {
-    m_bCompressed = 0;
-    m_bServiced = 0;
+    m_bCompressed = FALSE;
+    m_bServiced = FALSE;
     m_nUncompressedSize = 0;
     m_nCompressedSize = 0;
     m_nRemainingSize = 0;
     m_pData = 0;
     m_pHeader = 0;
     m_pEnd = 0;
-    m_bAllocSuffix = 1;
+    m_bAllocSuffix = TRUE;
 }
 // PC 0x00712EE0  Xbox 0x00303AC0
 CResTPC::~CResTPC()
@@ -77,7 +77,7 @@ unsigned char* CResTPC::GetTPCTXIPtr()
 // PC 0x00712FB0  Xbox 0x00303B70
 int CResTPC::GetTPCSize()
 {
-    if (m_bCompressed != 0)
+    if (m_bCompressed != FALSE)
     {
         return m_nCompressedSize;
     }
@@ -92,30 +92,30 @@ int CResTPC::GetTPCTXISize()
     return m_nRemainingSize;
 }
 // Dead code: not in the PC executable
-int CResTPC::IsCompressed()
+BOOL CResTPC::IsCompressed()
 {
     return m_bCompressed;
 }
 // Dead code: not in the PC executable
-int CResTPC::IsLoaded()
+BOOL CResTPC::IsLoaded()
 {
     return m_bServiced;
 }
 // PC 0x00712FD0  Xbox 0x00303B80
-int CResTPC::OnResourceFreed()
+BOOL CResTPC::OnResourceFreed()
 {
-    m_bCompressed = 0;
-    m_bServiced = 0;
+    m_bCompressed = FALSE;
+    m_bServiced = FALSE;
     m_nUncompressedSize = 0;
     m_nCompressedSize = 0;
     m_nRemainingSize = 0;
     m_pData = 0;
     m_pHeader = 0;
     m_pEnd = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x00712FF0  Xbox 0x00303BA0
-int CResTPC::OnResourceServiced()
+BOOL CResTPC::OnResourceServiced()
 {
     TPCHeader* pTPC;
     int nFormat;
@@ -131,19 +131,19 @@ int CResTPC::OnResourceServiced()
 
     if (pTPC == 0)
     {
-        return 0;
+        return FALSE;
     }
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
-        return 1;
+        return TRUE;
     }
     if (m_pHeader != 0)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pData != 0)
     {
-        return 0;
+        return FALSE;
     }
 
     m_pHeader = pTPC;
@@ -196,7 +196,7 @@ int CResTPC::OnResourceServiced()
     }
     else
     {
-        m_bCompressed = 1;
+        m_bCompressed = TRUE;
         m_nUncompressedSize = 0;
         m_nCompressedSize = pTPC->m_nDataSize;
         if (nFormat == 3)
@@ -239,6 +239,6 @@ int CResTPC::OnResourceServiced()
         m_nRemainingSize = m_nSize - nDataSize - sizeof(TPCHeader);
     }
 
-    m_bServiced = 1;
-    return 1;
+    m_bServiced = TRUE;
+    return TRUE;
 }

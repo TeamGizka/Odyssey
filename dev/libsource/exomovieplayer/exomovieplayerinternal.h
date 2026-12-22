@@ -22,11 +22,11 @@ public:
 
     int Initialize(void* pParam);
     void CancelMovie();
-    int IsMoviePlaying();
-    int StartMovie(const CExoString& sMovie);
+    BOOL IsMoviePlaying();
+    BOOL StartMovie(const CExoString& sMovie);
     int PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies, int nMode);
     void ShowFadePanel();
-    void HideFadePanel(int bWait);
+    void HideFadePanel(BOOL bWait);
     void SetFadeMsg(unsigned long nStrRef);
 
 private:
@@ -38,15 +38,15 @@ public:
 
     enum { FADE_PANEL_HOLD_TIME = 4000 };
 
-    int m_bExitRequested;
+    BOOL m_bExitRequested;
     HANDLE m_hWakeEvent;
     CExoArrayList<CExoString> m_lstMovies;
-    int m_bCancelMovie;
+    BOOL m_bCancelMovie;
     int m_nPlaybackMode;
     XMVDecoder* m_pDecoder;
     XMVVIDEO_DESC m_VideoDesc;
     CExoString m_sCurrentMovie;
-    int m_bMoviePlaying;
+    BOOL m_bMoviePlaying;
     int m_nCurrentMovie;
     HANDLE m_hWorkerThread;
     unsigned long m_dwWorkerThreadId;
@@ -62,10 +62,10 @@ public:
     ~CExoMoviePlayerInternal();
 
     int ShutDown();
-    void OnDeactivation(int bToggleFullScreen);
-    int CancelMovie(int nResult, int bForce);
-    int IsMoviePlaying();
-    int StartMovie(const CExoString& sMovie);
+    void OnDeactivation(BOOL bToggleFullScreen);
+    int CancelMovie(int nResult, BOOL bForce);
+    BOOL IsMoviePlaying();
+    BOOL StartMovie(const CExoString& sMovie);
     int PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies, int nMode,
                     const CExoArrayList<int>* lstSkippable);
     void ShowFadePanel();
@@ -85,16 +85,16 @@ private:
     void FinishMovie();
 
 public:
-    int m_bExitRequested;
+    BOOL m_bExitRequested;
     HANDLE m_hWakeEvent;
     CExoArrayList<CExoString> m_lstMovies;
-    int m_bCancelMovie;
+    BOOL m_bCancelMovie;
     int m_nCancelResult;
-    int m_bDeactivated;
-    int m_bToggleFullScreen;
-    int m_bShuttingDown;
+    BOOL m_bDeactivated;
+    BOOL m_bToggleFullScreen;
+    BOOL m_bShuttingDown;
     CExoString m_sCurrentMovie;
-    int m_bMoviePlaying;
+    BOOL m_bMoviePlaying;
     int m_nCurrentMovie;
     HANDLE m_hWorkerThread;
     unsigned long m_dwWorkerThreadId;
@@ -105,7 +105,7 @@ public:
     HWND m_hMovieWnd;
     char m_aUnmapped54[12];
     int m_nCurrentFrame;
-    int m_bPaused;
+    BOOL m_bPaused;
     CExoString m_sMovieFileName;
     int m_nFrameRate;
     char m_rcMovie[16];
@@ -113,7 +113,7 @@ public:
     int m_nVideoOffsetY;
     int m_nPlaybackMode;
     CExoArrayList<int> m_lstSkippable;
-    int m_bSkippable;
+    BOOL m_bSkippable;
 };
 #endif
 

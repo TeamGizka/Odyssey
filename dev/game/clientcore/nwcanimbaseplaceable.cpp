@@ -19,8 +19,8 @@ CSWCAnimBasePlaceable::~CSWCAnimBasePlaceable()
     UnloadModel();
 }
 // PC 0x006E4EC0  Xbox 0x0011E3D0
-int CSWCAnimBasePlaceable::LoadModel(const CResRef& sResRef,
-                                     unsigned char nType)
+BOOL CSWCAnimBasePlaceable::LoadModel(const CResRef& sResRef,
+                                      unsigned char nType)
 {
     char szModel[20];
 
@@ -28,20 +28,20 @@ int CSWCAnimBasePlaceable::LoadModel(const CResRef& sResRef,
     m_pModel = static_cast<Gob*>(NewCAurObject(szModel, "placeable", 0, 0));
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     m_resLoadedModel = sResRef;
-    m_bPaletteReplaced = 0;
-    return 1;
+    m_bPaletteReplaced = FALSE;
+    return TRUE;
 }
 // PC 0x006E4F30  Xbox 0x0011E450
-int CSWCAnimBasePlaceable::SetAnimation(unsigned short nAnimation, float fSpeed,
-                                        int nFlags, float fBlend)
+BOOL CSWCAnimBasePlaceable::SetAnimation(unsigned short nAnimation, float fSpeed,
+                                         int nFlags, float fBlend)
 {
     if (m_pModel == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     CExoString sAnimation = GetAnimationName(nAnimation);
@@ -59,7 +59,7 @@ int CSWCAnimBasePlaceable::SetAnimation(unsigned short nAnimation, float fSpeed,
     case 10075:
     case 10076:
         m_pModel->PlayAnimation(sAnimation.CStr(), fSpeed, 0, fBlend);
-        return 0;
+        return FALSE;
     case 306:
     case 312:
     case 313:
@@ -100,7 +100,7 @@ int CSWCAnimBasePlaceable::SetAnimation(unsigned short nAnimation, float fSpeed,
         }
         break;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x006E51A0  Xbox 0x0011E6D0
 CExoString CSWCAnimBasePlaceable::GetAnimationName(unsigned short nAnimation)

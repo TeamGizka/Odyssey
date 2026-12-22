@@ -50,7 +50,7 @@ public:
     CSWGuiLabel m_lblRightArrow;
 #endif
     virtual void HandleInputEvent(int, int);
-    void SetActiveControlID(int nControl, int bActive);
+    void SetActiveControlID(int nControl, BOOL bActive);
     void OnShoulderLeft(CSWGuiControl* pControl);
     void OnShoulderRight(CSWGuiControl* pControl);
     virtual void Update(float);
@@ -182,7 +182,7 @@ public:
 
     void CreatePowerList();
 
-    void UpdateDescriptionListBox(int bShow);
+    void UpdateDescriptionListBox(BOOL bShow);
     void SetDescription(unsigned long nStrRef);
     void SetDescription(const CExoString& sText);
     int DisplayPowers();
@@ -298,7 +298,7 @@ public:
     void OnControlEntered(CSWGuiControl* pControl);
     void CreateItemEntry(CSWCCreature* pCreature, int& nItem,
                         CExoArrayList<CSWGuiControl*>& lControls,
-                        CSWSItem* pItem, int bSquadItem, int bEquipped);
+                        CSWSItem* pItem, BOOL bSquadItem, BOOL bEquipped);
     void CantEquip(CSWGuiControl* pControl);
     void NotUseable(CSWGuiControl* pControl);
     void NotUseableOnHawk(CSWGuiControl* pControl);
@@ -357,7 +357,7 @@ public:
         m_bEncouraged = 0;
     }
 
-    void SetEncouraged(int bEncouraged);
+    void SetEncouraged(BOOL bEncouraged);
 
     int m_nEntryIndex;
     unsigned long m_bEncouraged : 1;
@@ -418,7 +418,7 @@ public:
 };
 
 extern int g_nJournalSortType;
-extern int g_bOverrideJournalSortType;
+extern BOOL g_bOverrideJournalSortType;
 
 class CSWGuiControl;
 class CSWGuiManager;
@@ -477,7 +477,7 @@ public:
     virtual void HandleInputEvent(int nEvent, int nState);
     virtual void OnPanelAdded();
 
-    void SetText(unsigned long nStrRef, int bFading);
+    void SetText(unsigned long nStrRef, BOOL bFading);
     void UpdateScrolling(float fElapsed);
     void Initialize();
     void SetNextText();
@@ -496,8 +496,8 @@ public:
     int m_nPreviousInputClass;
     unsigned char m_nCurrentText;
     unsigned char m_aUnmapped5E1[3];
-    int m_bFading;
-    int m_bFadeIn;
+    BOOL m_bFading;
+    BOOL m_bFadeIn;
     unsigned char m_nTextCount;
     unsigned char m_aUnmapped5ED[3];
     float m_fScrollInterval;
@@ -539,7 +539,7 @@ public:
     void OnControlSelected(CSWGuiControl* pControl);
     void OnControlEntered(CSWGuiControl* pControl);
     void CreateItemEntry(CSWCCreature* pCreature, CSWSItem* pItem, ItemListEntry* pEntry,
-                        int bSquadItem, int bEquipped);
+                        BOOL bSquadItem, BOOL bEquipped);
     void CantEquip(CSWGuiControl* pControl);
     void NotUseable(CSWGuiControl* pControl);
     void FullHealth(CSWGuiControl* pControl);

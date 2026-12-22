@@ -42,7 +42,7 @@ CFactionManager::~CFactionManager()
     }
 }
 // PC 0x0052B280  Xbox 0x0023DA60
-int CFactionManager::GetIsNPCFaction(int nFaction)
+BOOL CFactionManager::GetIsNPCFaction(int nFaction)
 {
     return nFaction >= 1 && nFaction <= m_nNumFactions;
 }
@@ -134,7 +134,7 @@ int CFactionManager::GetFactionIdByName(const CExoString& sName)
     return 0;
 }
 // PC 0x0052B830  Xbox 0x0023E020
-int CFactionManager::SaveReputations(CResGFF* pRes, CResList* pList)
+BOOL CFactionManager::SaveReputations(CResGFF* pRes, CResList* pList)
 {
     CResStruct stRep;
     unsigned long nElement = 0;
@@ -153,7 +153,7 @@ int CFactionManager::SaveReputations(CResGFF* pRes, CResList* pList)
             }
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0052B3B0  Xbox 0x0023DB90
 CSWSFaction* CFactionManager::GetFaction(int nFaction)
@@ -205,7 +205,7 @@ int CFactionManager::GetNPCFactionReputation(int nFaction1, int nFaction2)
     return GetNPCFactionReputation(nFaction2, nFaction1);
 }
 // PC 0x0052B490  Xbox 0x0023DC70
-int CFactionManager::LoadFactions(int bAppend)
+BOOL CFactionManager::LoadFactions(BOOL bAppend)
 {
     CExoString sName;
     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -227,18 +227,18 @@ int CFactionManager::LoadFactions(int bAppend)
         }
         CSWSFaction* pFaction = new CSWSFaction;
         pFaction->m_sName = sName;
-        pFaction->m_bGlobal = 1;
+        pFaction->m_bGlobal = TRUE;
         pFaction->m_nParentID = -1;
         ResolveFactionName(sName, pFaction);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0052B5C0  Xbox 0x0023DDB0
 int CFactionManager::LoadFactionsFromSaveGame(CResGFF* pRes, CResList* pList)
 {
     CResStruct stFaction;
     CExoString sName;
-    int bSuccess = 1;
+    BOOL bSuccess = TRUE;
     int nCount = pRes->GetListCount(pList);
 
     for (int i = 0; i < nCount && bSuccess; i++)
@@ -251,12 +251,12 @@ int CFactionManager::LoadFactionsFromSaveGame(CResGFF* pRes, CResList* pList)
         }
         int nParentID =
             pRes->ReadFieldDWORD(&stFaction, "FactionParentID", bSuccess, 0);
-        int bGlobal =
+        BOOL bGlobal =
             pRes->ReadFieldWORD(&stFaction, "FactionGlobal", bSuccess, 0);
         if (!bSuccess)
         {
-            bGlobal = 1;
-            bSuccess = 1;
+            bGlobal = TRUE;
+            bSuccess = TRUE;
         }
         CSWSFaction* pFaction = new CSWSFaction;
         pFaction->m_sName = sName;
@@ -264,11 +264,11 @@ int CFactionManager::LoadFactionsFromSaveGame(CResGFF* pRes, CResList* pList)
         pFaction->m_nParentID = nParentID;
         ResolveFactionName(sName, pFaction);
     }
-    int bLoaded = LoadFactions(1);
+    BOOL bLoaded = LoadFactions(1);
     return bSuccess && bLoaded;
 }
 // PC 0x0052B790  Xbox 0x0023DF80
-int CFactionManager::SaveFactions(CResGFF* pRes, CResList* pList)
+BOOL CFactionManager::SaveFactions(CResGFF* pRes, CResList* pList)
 {
     CResStruct stFaction;
     for (int i = 0; i < m_nNumFactions + 1; i++)
@@ -281,13 +281,13 @@ int CFactionManager::SaveFactions(CResGFF* pRes, CResList* pList)
                               "FactionParentID");
         pRes->WriteFieldWORD(&stFaction, pFaction->m_bGlobal, "FactionGlobal");
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0052B9E0  Xbox 0x0023E1D0
-int CFactionManager::LoadReputations()
+BOOL CFactionManager::LoadReputations()
 {
     int nEntries = m_nNumFactions * (m_nNumFactions + 1);
-    int bSuccess = 1;
+    BOOL bSuccess = TRUE;
 
     if (m_pReputations != NULL)
     {
@@ -328,7 +328,7 @@ int CFactionManager::LoadReputationsFromSaveGame(CResGFF* pRes, CResList* pList)
     CResStruct stRep;
 
     LoadReputations();
-    bSuccess = 1;
+    bSuccess = TRUE;
     int nCount = pRes->GetListCount(pList);
     for (int i = 0; bSuccess && i <= nCount; i++)
     {

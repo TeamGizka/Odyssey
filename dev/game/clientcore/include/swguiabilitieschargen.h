@@ -70,7 +70,7 @@ class CSWGuiAbilitiesCharGen : public CSWGuiPanel
 {
 public:
     CSWGuiAbilitiesCharGen(CSWGuiManager* pManager, CSWCCreature* pCreature,
-                           int bLevelUp);
+                           BOOL bLevelUp);
     virtual ~CSWGuiAbilitiesCharGen();
 
     virtual void OnPanelAdded();
@@ -151,7 +151,7 @@ public:
     int m_aScore[6];
     int m_aMinimumScore[6];
     int m_nSelected;
-    int m_bLevelUp;
+    BOOL m_bLevelUp;
 };
 
 #endif

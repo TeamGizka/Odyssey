@@ -13,7 +13,7 @@ public:
     CSWGuiPartySelectionButton();
     virtual ~CSWGuiPartySelectionButton();
 
-    void SetSelected(int bSelected);
+    void SetSelected(BOOL bSelected);
     int GetSelected();
 
     void SetPartyData(void* pData)
@@ -21,7 +21,7 @@ public:
         m_nIndex = (int)pData;
     }
 
-    int m_bPartySelected;
+    BOOL m_bPartySelected;
 };
 #endif
 
@@ -64,7 +64,7 @@ public:
         LABEL_BEVEL_M = 6
     };
 
-    virtual void HandleInputEvent(int nEvent, int bPressed);
+    virtual void HandleInputEvent(int nEvent, BOOL bPressed);
     virtual void OnPanelAdded();
     virtual void OnPanelRemoved();
 
@@ -72,7 +72,7 @@ public:
     void UpdateCount();
     void AcceptParty();
     void ConfirmPartySelection(CSWGuiControl* pControl);
-    void SetAddRemoveLabel(int bAdd);
+    void SetAddRemoveLabel(BOOL bAdd);
     void OnToggled(CSWGuiControl* pControl);
     void OnDone(CSWGuiControl* pControl);
     void OnEnter(CSWGuiControl* pControl);
@@ -86,8 +86,8 @@ public:
 
     int m_nInputClass;
     int m_nSelectedCount;
-    int m_bForcedNPC;
-    int m_bPlaySound;
+    BOOL m_bForcedNPC;
+    BOOL m_bPlaySound;
     CExoString m_sRunScript;
     CSWGuiPartySelectionData m_aPartyMembers[9];
     CSWGuiLabel m_lblCount;

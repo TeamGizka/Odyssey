@@ -19,7 +19,7 @@ CExoDebugInternal::CExoDebugInternal()
     m_pLogFile = 0;
     m_pAuxiliaryLogFileOne = 0;
     m_pAuxiliaryLogFileTwo = 0;
-    m_bLogFilesOpen = 0;
+    m_bLogFilesOpen = FALSE;
 }
 // Dead code: not in the PC executable
 void CExoDebugInternal::Assert(int line, char* file, const char* message)
@@ -373,7 +373,7 @@ void CExoDebugInternal::CloseLogFiles()
             delete m_pScriptLogFile;
             m_pScriptLogFile = NULL;
         }
-        m_bLogFilesOpen = 0;
+        m_bLogFilesOpen = FALSE;
     }
 }
 // PC 0x005EC680  Xbox 0x00135C50

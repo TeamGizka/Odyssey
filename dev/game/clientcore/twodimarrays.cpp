@@ -575,12 +575,12 @@ int CTwoDimArrays::COL2DA_PLACEABLESOUNDS_LOCKED = -1;
 int CTwoDimArrays::COL2DA_PLACEABLESOUNDS_OPENED = -1;
 int CTwoDimArrays::COL2DA_PLACEABLESOUNDS_CLOSED = -1;
 int CTwoDimArrays::COL2DA_PLACEABLESOUNDS_DESTROYED = -1;
-int CTwoDimArrays::Load2DArrays_Appearance()  // PC 0x005C0270
+BOOL CTwoDimArrays::Load2DArrays_Appearance()  // PC 0x005C0270
 {
     m_pAppearance = new C2DA("Appearance", 0);
     if (m_pAppearance == 0 || m_pAppearance->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_APPEARANCETABLE_ABORTONPARRY =
@@ -720,15 +720,15 @@ int CTwoDimArrays::Load2DArrays_Appearance()  // PC 0x005C0270
         C2DA* p2DA = m_pAppearance;
         COL2DA_APPEARANCETABLE_WALKDIST = p2DA->GetColumnIndex(sColumn);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005C08F0
-int CTwoDimArrays::Load2DArrays_AppearanceSounds()
+BOOL CTwoDimArrays::Load2DArrays_AppearanceSounds()
 {
     m_pAppearanceSounds = new C2DA("AppearanceSndSet", 0);
     if (m_pAppearanceSounds == 0 || m_pAppearanceSounds->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_APPEARANCESOUNDS_ARMORTYPE =
@@ -758,39 +758,39 @@ int CTwoDimArrays::Load2DArrays_AppearanceSounds()
         C2DA* p2DA = m_pAppearanceSounds;
         COL2DA_APPEARANCESOUNDS_WEAPON = p2DA->GetColumnIndex(sColumn);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005C0AE0
-int CTwoDimArrays::Load2DArrays_Gender()
+BOOL CTwoDimArrays::Load2DArrays_Gender()
 {
     m_pGender = new C2DA("GENDER", 0);
     if (m_pGender == 0 || m_pGender->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_GENDER_GENDER = m_pGender->GetColumnIndex("GENDER");
-    return 1;
+    return TRUE;
 }
 // PC 0x005C0BB0
-int CTwoDimArrays::Load2DArrays_SurfaceMaterial()
+BOOL CTwoDimArrays::Load2DArrays_SurfaceMaterial()
 {
     m_pSurfaceMaterial = new C2DA("SURFACEMAT", 0);
     if (m_pSurfaceMaterial == 0 || m_pSurfaceMaterial->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_SURFACEMATERIAL_NAME = m_pSurfaceMaterial->GetColumnIndex("Name");
-    return 1;
+    return TRUE;
 }
 // PC 0x005C0C80
-int CTwoDimArrays::Load2DArrays_VisualEffect()
+BOOL CTwoDimArrays::Load2DArrays_VisualEffect()
 {
     m_pVisualEffect = new C2DA("visualeffects", 0);
     if (m_pVisualEffect == 0 || m_pVisualEffect->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_VISUALEFFECT_IMP_HEADCON_NODE =
@@ -855,16 +855,16 @@ int CTwoDimArrays::Load2DArrays_VisualEffect()
         C2DA* p2DA = m_pVisualEffect;
         COL2DA_VISUALEFFECT_SOUNDIMPACT = p2DA->GetColumnIndex(sColumn);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005C1010
-int CTwoDimArrays::Load2DArrays_PersistentVisualEffect()
+BOOL CTwoDimArrays::Load2DArrays_PersistentVisualEffect()
 {
     m_pVisualEffectsPersistent = new C2DA("VFX_Persistent", 0);
     if (m_pVisualEffectsPersistent == 0 ||
         m_pVisualEffectsPersistent->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_PERSISTENTVISUALEFFECT_DURATIONVFX =
@@ -980,15 +980,15 @@ int CTwoDimArrays::Load2DArrays_PersistentVisualEffect()
         COL2DA_PERSISTENTVISUALEFFECT_SOUNDONESHOTPERCENTAGE =
             p2DA->GetColumnIndex(sColumn);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005C1580
-int CTwoDimArrays::Load2DArrays_CreatureSpeed()
+BOOL CTwoDimArrays::Load2DArrays_CreatureSpeed()
 {
     m_pCreatureSpeed = new C2DA("CreatureSpeed", 0);
     if (m_pCreatureSpeed == 0 || m_pCreatureSpeed->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_CREATURESPEED_RUNRATE = m_pCreatureSpeed->GetColumnIndex("RUNRATE");
@@ -997,41 +997,41 @@ int CTwoDimArrays::Load2DArrays_CreatureSpeed()
         C2DA* p2DA = m_pCreatureSpeed;
         COL2DA_CREATURESPEED_WALKRATE = p2DA->GetColumnIndex(sColumn);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005C1690
-int CTwoDimArrays::Load2DArrays_DoorTypes()
+BOOL CTwoDimArrays::Load2DArrays_DoorTypes()
 {
     m_pDoorTypes = new C2DA("DoorTypes", 0);
     if (m_pDoorTypes == 0 || m_pDoorTypes->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_DOORTYPES_SOUNDAPPTYPE =
         m_pDoorTypes->GetColumnIndex("SoundAppType");
-    return 1;
+    return TRUE;
 }
 // PC 0x005C1760
-int CTwoDimArrays::Load2DArrays_GenericDoors()
+BOOL CTwoDimArrays::Load2DArrays_GenericDoors()
 {
     m_pGenericDoors = new C2DA("GenericDoors", 0);
     if (m_pGenericDoors == 0 || m_pGenericDoors->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_GENERICDOORS_SOUNDAPPTYPE =
         m_pGenericDoors->GetColumnIndex("SoundAppType");
-    return 1;
+    return TRUE;
 }
 // PC 0x005C1830
-int CTwoDimArrays::Load2DArrays_Placeables()
+BOOL CTwoDimArrays::Load2DArrays_Placeables()
 {
     m_pPlaceables = new C2DA("Placeables", 0);
     if (m_pPlaceables == 0 || m_pPlaceables->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     {
@@ -1049,15 +1049,15 @@ int CTwoDimArrays::Load2DArrays_Placeables()
         C2DA* p2DA = m_pPlaceables;
         COL2DA_PLACEABLES_IGNORESTATICHITCHECK = p2DA->GetColumnIndex(sColumn);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005C1980
-int CTwoDimArrays::Load2DArrays_PlaceableSounds()
+BOOL CTwoDimArrays::Load2DArrays_PlaceableSounds()
 {
     m_pPlaceableSounds = new C2DA("placeableobjsnds", 0);
     if (m_pPlaceableSounds == 0 || m_pPlaceableSounds->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_PLACEABLESOUNDS_ARMORTYPE =
@@ -1082,7 +1082,7 @@ int CTwoDimArrays::Load2DArrays_PlaceableSounds()
         C2DA* p2DA = m_pPlaceableSounds;
         COL2DA_PLACEABLESOUNDS_DESTROYED = p2DA->GetColumnIndex(sColumn);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005C1B40
 int CTwoDimArrays::Load2DArrays_AreaTransition()
@@ -1145,12 +1145,12 @@ int CTwoDimArrays::Load2DArrays_AmbientSound()
     return m_pAmbientSound != 0 && m_pAmbientSound->Load2DArray() != 0;
 }
 // PC 0x005C2180
-int CTwoDimArrays::Load2DArrays_FootstepSounds()
+BOOL CTwoDimArrays::Load2DArrays_FootstepSounds()
 {
     m_pFootstepSounds = new C2DA("FootstepSounds", 0);
     if (m_pFootstepSounds == 0 || m_pFootstepSounds->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_FOOTSTEPSOUNDS_PITCHOFFSET =
@@ -1160,20 +1160,20 @@ int CTwoDimArrays::Load2DArrays_FootstepSounds()
         C2DA* p2DA = m_pFootstepSounds;
         COL2DA_FOOTSTEPSOUNDS_ROLLING = p2DA->GetColumnIndex(sColumn);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005C2290
-int CTwoDimArrays::Load2DArrays_WeaponSounds()
+BOOL CTwoDimArrays::Load2DArrays_WeaponSounds()
 {
     m_pWeaponSounds = new C2DA("WeaponSounds", 0);
     if (m_pWeaponSounds == 0 || m_pWeaponSounds->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_WEAPONSOUNDS_PITCHOFFSET =
         m_pWeaponSounds->GetColumnIndex("PitchOffset");
-    return 1;
+    return TRUE;
 }
 // PC 0x005C2360
 int CTwoDimArrays::Load2DArrays_AmmunitionTypes()
@@ -1264,12 +1264,12 @@ int CTwoDimArrays::Load2DArrays_ExcitedDuration()
     return m_pExcitedDuration != 0 && m_pExcitedDuration->Load2DArray() != 0;
 }
 // PC 0x005C2C20
-int CTwoDimArrays::Load2DArrays_Regeneration()
+BOOL CTwoDimArrays::Load2DArrays_Regeneration()
 {
     m_pRegeneration = new C2DA("Regeneration", 0);
     if (m_pRegeneration == 0 || m_pRegeneration->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_REGENERATION_FORCEREGEN =
@@ -1279,7 +1279,7 @@ int CTwoDimArrays::Load2DArrays_Regeneration()
         C2DA* p2DA = m_pRegeneration;
         COL2DA_REGENERATION_HEALTHREGEN = p2DA->GetColumnIndex(sColumn);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005C2D40
 int CTwoDimArrays::Load2DArrays_XpBase()
@@ -1337,12 +1337,12 @@ int CTwoDimArrays::Load2DArrays_DamageHitVisual()
     return m_pDamageHitVisual != 0 && m_pDamageHitVisual->Load2DArray() != 0;
 }
 // PC 0x005C32E0
-int CTwoDimArrays::Load2DArrays_Animations()
+BOOL CTwoDimArrays::Load2DArrays_Animations()
 {
     m_pAnimations = new C2DA("Animations", 0);
     if (m_pAnimations == 0 || m_pAnimations->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_ANIMATIONS_ATTACK = m_pAnimations->GetColumnIndex("Attack");
@@ -1411,7 +1411,7 @@ int CTwoDimArrays::Load2DArrays_Animations()
         C2DA* p2DA = m_pAnimations;
         COL2DA_ANIMATIONS_WALKING = p2DA->GetColumnIndex(sColumn);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005C3670
 int CTwoDimArrays::Load2DArrays_BodyBag()
@@ -1420,12 +1420,12 @@ int CTwoDimArrays::Load2DArrays_BodyBag()
     return m_pBodyBag != 0 && m_pBodyBag->Load2DArray() != 0;
 }
 // PC 0x005C3710
-int CTwoDimArrays::Load2DArrays_ForceAdjust()
+BOOL CTwoDimArrays::Load2DArrays_ForceAdjust()
 {
     m_pForcePointAdjust = new C2DA("ForceAdjust", 0);
     if (m_pForcePointAdjust == 0 || m_pForcePointAdjust->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_FORCEADJUST_EVILCOST = m_pForcePointAdjust->GetColumnIndex("EvilCost");
@@ -1434,7 +1434,7 @@ int CTwoDimArrays::Load2DArrays_ForceAdjust()
         C2DA* p2DA = m_pForcePointAdjust;
         COL2DA_FORCEADJUST_GOODCOST = p2DA->GetColumnIndex(sColumn);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005C3830
 int CTwoDimArrays::Load2DArrays_GameEffects()
@@ -1473,12 +1473,12 @@ int CTwoDimArrays::Load2DArrays_CombatAnimations()
     return m_pCombatAnimations != 0 && m_pCombatAnimations->Load2DArray() != 0;
 }
 // PC 0x005C3BF0
-int CTwoDimArrays::Load2DArrays_DialogAnimations()
+BOOL CTwoDimArrays::Load2DArrays_DialogAnimations()
 {
     m_pDialogAnimations = new C2DA("DialogAnimations", 0);
     if (m_pDialogAnimations == 0 || m_pDialogAnimations->Load2DArray() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     COL2DA_DIALOGANIMATIONS_DIALOG =
@@ -1498,7 +1498,7 @@ int CTwoDimArrays::Load2DArrays_DialogAnimations()
         C2DA* p2DA = m_pDialogAnimations;
         COL2DA_DIALOGANIMATIONS_OVERLAY = p2DA->GetColumnIndex(sColumn);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005C3D70
 int CTwoDimArrays::Load2DArrays_NPC()
@@ -1573,57 +1573,57 @@ int CTwoDimArrays::Load2DArrays_Movies()
     return m_pMovies2DA != 0 && m_pMovies2DA->Load2DArray() != 0;
 }
 // PC 0x005C44F0
-int CTwoDimArrays::Load2DArrays_EffectIcon()
+BOOL CTwoDimArrays::Load2DArrays_EffectIcon()
 {
     m_pEffectIcon = new C2DA("EffectIcon", 0);
     if (m_pEffectIcon == 0)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pEffectIcon->Load2DArray() == 0)
     {
         delete m_pEffectIcon;
         m_pEffectIcon = 0;
-        return 0;
+        return FALSE;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005C45B0
-int CTwoDimArrays::Load2DArrays_RemoveFXOnDeath()
+BOOL CTwoDimArrays::Load2DArrays_RemoveFXOnDeath()
 {
     m_pRemoveFXOnDeath = new C2DA("removefxondeath", 0);
     if (m_pRemoveFXOnDeath == 0)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pRemoveFXOnDeath->Load2DArray() == 0)
     {
         delete m_pRemoveFXOnDeath;
         m_pRemoveFXOnDeath = 0;
-        return 0;
+        return FALSE;
     }
-    return 1;
+    return TRUE;
 }
 
 #ifndef _XBOX
-int CTwoDimArrays::Load2DArrays_TexPacks()  // PC 0x005C4670
+BOOL CTwoDimArrays::Load2DArrays_TexPacks()  // PC 0x005C4670
 {
     m_pTexPacks = new C2DA("TexPacks", 0);
     if (m_pTexPacks == 0)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pTexPacks->Load2DArray() == 0)
     {
         delete m_pTexPacks;
         m_pTexPacks = 0;
-        return 0;
+        return FALSE;
     }
-    return 1;
+    return TRUE;
 }
 #endif
 // PC 0x005C4730  Xbox 0x0011ACD0
-int CTwoDimArrays::LoadIPRPCostTables()
+BOOL CTwoDimArrays::LoadIPRPCostTables()
 {
     int bClientLoad;
     C2DA* pTable = new C2DA("IPRP_COSTTABLE", 0);
@@ -1639,11 +1639,11 @@ int CTwoDimArrays::LoadIPRPCostTables()
         for (int i = 0; i < m_nIPRPCostTableCount; i++)
         {
             m_ppIPRPCostTables[i] = 0;
-            bClientLoad = 1;
+            bClientLoad = TRUE;
             if (g_nClientServerMode == 1)
             {
                 pTable->GetINTEntry(i, "ClientLoad", &bClientLoad);
-                if (bClientLoad == 0)
+                if (bClientLoad == FALSE)
                 {
                     continue;
                 }
@@ -1657,17 +1657,17 @@ int CTwoDimArrays::LoadIPRPCostTables()
             if (m_ppIPRPCostTables[i]->Load2DArray() == 0)
             {
                 delete pTable;
-                return 0;
+                return FALSE;
             }
         }
 
         delete pTable;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x005C4940  Xbox 0x0011A850
-int CTwoDimArrays::UnLoadIPRPCostTables()
+BOOL CTwoDimArrays::UnLoadIPRPCostTables()
 {
     if (m_ppIPRPCostTables != 0)
     {
@@ -1683,7 +1683,7 @@ int CTwoDimArrays::UnLoadIPRPCostTables()
         delete[] m_ppIPRPCostTables;
         m_ppIPRPCostTables = 0;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x005C49A0  Xbox 0x0011A8B0
 C2DA* CTwoDimArrays::GetIPRPCostTable(unsigned char nTable)
@@ -1701,7 +1701,7 @@ C2DA* CTwoDimArrays::GetIPRPCostTable(unsigned char nTable)
     return pResult;
 }
 // PC 0x005C49C0  Xbox 0x0011AEE0
-int CTwoDimArrays::LoadIPRPParamTables()
+BOOL CTwoDimArrays::LoadIPRPParamTables()
 {
     C2DA* pTable = new C2DA("IPRP_PARAMTABLE", 0);
 
@@ -1723,14 +1723,14 @@ int CTwoDimArrays::LoadIPRPParamTables()
             if (m_ppIPRPParamTables[i]->Load2DArray() == 0)
             {
                 delete pTable;
-                return 0;
+                return FALSE;
             }
         }
 
         delete pTable;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x005C4B90  Xbox 0x0011A8E0
 int CTwoDimArrays::UnLoadIPRPParamTables()
@@ -1767,173 +1767,173 @@ C2DA* CTwoDimArrays::GetIPRPParamTable(unsigned char nTable)
     return pResult;
 }
 // PC 0x005C4C20  Xbox 0x0011B0B0
-int CTwoDimArrays::Load2DArrays()
+BOOL CTwoDimArrays::Load2DArrays()
 {
     LoadIPRPCostTables();
     LoadIPRPParamTables();
     if (Load2DArrays_Appearance() == 0)
-        return 0;
+        return FALSE;
     if (Load2DArrays_Gender() == 0)
-        return 0;
+        return FALSE;
     if (Load2DArrays_SurfaceMaterial() == 0)
-        return 0;
+        return FALSE;
     if (Load2DArrays_VisualEffect() == 0)
-        return 0;
+        return FALSE;
     if (Load2DArrays_PersistentVisualEffect() == 0)
-        return 0;
+        return FALSE;
     if (Load2DArrays_CreatureSpeed() == 0)
-        return 0;
+        return FALSE;
     if (Load2DArrays_DoorTypes() == 0)
-        return 0;
+        return FALSE;
     if (Load2DArrays_GenericDoors() == 0)
-        return 0;
+        return FALSE;
     if (Load2DArrays_Placeables() == 0)
-        return 0;
+        return FALSE;
     if (Load2DArrays_AreaTransition() == 0)
-        return 0;
+        return FALSE;
     if (Load2DArrays_IPRPMelee() == 0)
-        return 0;
+        return FALSE;
     if (Load2DArrays_ItemPropDef() == 0)
-        return 0;
+        return FALSE;
     if (Load2DArrays_Portrait() == 0)
-        return 0;
+        return FALSE;
     if (Load2DArrays_IPRPDamage() == 0)
-        return 0;
+        return FALSE;
     if (Load2DArrays_Traps() == 0)
-        return 0;
+        return FALSE;
     if (Load2DArrays_LightColor() == 0)
-        return 0;
+        return FALSE;
 
     if (g_nClientServerMode != 2)
     {
         if (Load2DArrays_Cursor() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_AmbientMusic() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_AmbientSound() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_FootstepSounds() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_AppearanceSounds() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_WeaponSounds() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_AmmunitionTypes() == 0)
-            return 0;
+            return FALSE;
 #ifndef _XBOX
         if (Load2DArrays_Keymap() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_BindableKey() == 0)
-            return 0;
+            return FALSE;
 #endif
         if (Load2DArrays_PlaceableSounds() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_CameraStyle() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_Tutorial() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_DifficultyOptions() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_Gamma() == 0)
-            return 0;
+            return FALSE;
     }
 
     if (g_nClientServerMode != 1)
     {
         if (Load2DArrays_StateScripts() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_Poison() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_Disease() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_RepAdjustments() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_FractionalCR() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_EncounterDifficulty() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_ExcitedDuration() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_Regeneration() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_XpBase() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_IPRPMonsterDamage() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_IPRPBonusCost() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_IPRPSRCost() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_IPRPNeg5Cost() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_Ranges() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_OnHit() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_OnHitDuration() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_DamageHitVisual() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_Animations() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_BodyBag() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_ForceAdjust() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_GameEffects() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_GameEffects() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_Repute() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_WeaponDischarge() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_DroidDischarge() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_PlotXP() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_CombatAnimations() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_DialogAnimations() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_NPC() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_Spells() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_Feat() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_Formations() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_GrenadeSound() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_Planetary() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_FeedBackText() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_ForceShields() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_Heads() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_ItemValues() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_VideoEffects() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_Movies() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_EffectIcon() == 0)
-            return 0;
+            return FALSE;
         if (Load2DArrays_RemoveFXOnDeath() == 0)
-            return 0;
+            return FALSE;
 #ifndef _XBOX
         if (Load2DArrays_TexPacks() == 0)
-            return 0;
+            return FALSE;
 #endif
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x005C5070  Xbox 0x0011A980
-int CTwoDimArrays::UnLoad2DArrays()
+BOOL CTwoDimArrays::UnLoad2DArrays()
 {
     UnLoadIPRPCostTables();
     UnLoadIPRPParamTables();
@@ -2067,5 +2067,5 @@ int CTwoDimArrays::UnLoad2DArrays()
     if (m_pTexPacks != 0)
         m_pTexPacks->Unload2DArray();
 #endif
-    return 1;
+    return TRUE;
 }

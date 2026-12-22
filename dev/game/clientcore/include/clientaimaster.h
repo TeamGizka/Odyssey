@@ -18,8 +18,8 @@ public:
 
     ~CClientAIList();
 
-    int AddObject(CSWCObject* pObject);
-    int RemoveObject(CSWCObject* pObject);
+    BOOL AddObject(CSWCObject* pObject);
+    BOOL RemoveObject(CSWCObject* pObject);
     CSWCObject* GetNextObject();
 
     int m_nCount;
@@ -35,8 +35,8 @@ public:
 
     void SetExoAppInternal(CClientExoAppInternal* pInternal);
 
-    int AddObject(CSWCObject* pObject);
-    int RemoveObject(CSWCObject* pObject);
+    BOOL AddObject(CSWCObject* pObject);
+    BOOL RemoveObject(CSWCObject* pObject);
     int UpdateState();
 
     CClientExoAppInternal* m_pExoAppInternal;

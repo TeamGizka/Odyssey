@@ -323,12 +323,12 @@ inline int CSWGuiListBox::IsOversized()
 }
 #endif
 // PC 0x006ABD20  Xbox 0x000E2E00
-void CSWGuiInGameAbilities::UpdateDescriptionListBox(int bShow)
+void CSWGuiInGameAbilities::UpdateDescriptionListBox(BOOL bShow)
 {
     m_lbDescription.ClearItems();
 
     CSWGuiExtent cExtent = m_lblDescription.m_cExtent;
-    if (bShow != 0)
+    if (bShow != FALSE)
     {
         cExtent.m_nHeight = m_lblDescription.m_cText.GetIdealHeight();
     }
@@ -370,8 +370,8 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
         (CSWServerInfo*)g_pAppManager->m_pServerExoApp->GetServerInfo();
     if (pInfo->m_bPartyPicking)
     {
-        int bSecond = 0;
-        int bFirst = 0;
+        BOOL bSecond = FALSE;
+        BOOL bFirst = FALSE;
         int nIndex = m_btnChange1.m_nIndex;
         char nStart = nIndex;
         if ((char)nIndex == -2)
@@ -381,7 +381,7 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
         int nNPC;
         for (nNPC = nStart; nNPC < 9; ++nNPC)
         {
-            if (bSecond != 0)
+            if (bSecond != FALSE)
             {
                 break;
             }
@@ -399,7 +399,7 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
                             pClient->ServerToClientObjectId(oidNPC));
                     if (pCreature != NULL)
                     {
-                        if (bFirst != 0)
+                        if (bFirst != FALSE)
                         {
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
@@ -412,7 +412,7 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
                                     *pPortrait, 0);
                             }
                             m_btnChange2.m_nIndex = nNPC;
-                            bSecond = 1;
+                            bSecond = TRUE;
                         }
                         else
                         {
@@ -427,15 +427,15 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
                                     *pPortrait, 0);
                             }
                             m_btnChange1.m_nIndex = nNPC;
-                            bFirst = 1;
+                            bFirst = TRUE;
                         }
                     }
                 }
             }
         }
-        if (m_nCharacterIndex != -1 && bSecond == 0)
+        if (m_nCharacterIndex != -1 && bSecond == FALSE)
         {
-            if (bFirst == 0)
+            if (bFirst == FALSE)
             {
                 {
                     CResRef* pPortrait =
@@ -452,7 +452,7 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
                                                                   0);
                 }
                 m_btnChange1.m_nIndex = -1;
-                bFirst = 1;
+                bFirst = TRUE;
             }
             else
             {
@@ -471,14 +471,14 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
                                                                   0);
                 }
                 m_btnChange2.m_nIndex = -1;
-                bSecond = 1;
+                bSecond = TRUE;
             }
         }
-        if (bSecond == 0)
+        if (bSecond == FALSE)
         {
             for (int nLow = 0; nLow < nStart; ++nLow)
             {
-                if (bSecond != 0)
+                if (bSecond != FALSE)
                 {
                     break;
                 }
@@ -496,7 +496,7 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
                                 pClient->ServerToClientObjectId(oidNPC));
                         if (pCreature != NULL)
                         {
-                            if (bFirst != 0)
+                            if (bFirst != FALSE)
                             {
                                 {
                                     CResRef* pPortrait =
@@ -511,7 +511,7 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
                                         .SetFillImage(*pPortrait, 0);
                                 }
                                 m_btnChange2.m_nIndex = nLow;
-                                bSecond = 1;
+                                bSecond = TRUE;
                             }
                             else
                             {
@@ -528,7 +528,7 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
                                         .SetFillImage(*pPortrait, 0);
                                 }
                                 m_btnChange1.m_nIndex = nLow;
-                                bFirst = 1;
+                                bFirst = TRUE;
                             }
                         }
                     }
@@ -589,7 +589,7 @@ void CSWGuiInGameAbilities::OnSwitchLeft(CSWGuiControl* pControl)  // PC 0x006AC
     if (pControl->m_bSelected != 0)
     {
         char nFirst = m_btnChange1.m_nIndex;
-        int bFound = 0;
+        BOOL bFound = FALSE;
         if (nFirst != -2)
         {
             m_btnChange2.m_cBorder.m_cParams.SetFillImage(
@@ -598,7 +598,7 @@ void CSWGuiInGameAbilities::OnSwitchLeft(CSWGuiControl* pControl)  // PC 0x006AC
                 m_btnChange1.m_cHilite.m_cParams.m_cFillImage, 0);
             m_btnChange2.m_nIndex = m_btnChange1.m_nIndex;
             int nNPC = nFirst - 1;
-            while (nNPC >= 0 && bFound == 0)
+            while (nNPC >= 0 && bFound == FALSE)
             {
                 if (nNPC != m_nCharacterIndex)
                 {
@@ -625,18 +625,18 @@ void CSWGuiInGameAbilities::OnSwitchLeft(CSWGuiControl* pControl)  // PC 0x006AC
                                     *pPortrait, 0);
                             }
                             m_btnChange1.m_nIndex = nNPC;
-                            bFound = 1;
+                            bFound = TRUE;
                         }
                     }
                 }
                 --nNPC;
             }
-            if (bFound == 0)
+            if (bFound == FALSE)
             {
                 if (m_nCharacterIndex == -1 ||
                     (char)m_btnChange2.m_nIndex == -1)
                 {
-                    for (int nHigh = 8; nHigh > nFirst && bFound == 0; --nHigh)
+                    for (int nHigh = 8; nHigh > nFirst && bFound == FALSE; --nHigh)
                     {
                         if (nHigh != m_nCharacterIndex)
                         {
@@ -668,7 +668,7 @@ void CSWGuiInGameAbilities::OnSwitchLeft(CSWGuiControl* pControl)  // PC 0x006AC
                                             .SetFillImage(*pPortrait, 0);
                                     }
                                     m_btnChange1.m_nIndex = nHigh;
-                                    bFound = 1;
+                                    bFound = TRUE;
                                 }
                             }
                         }
@@ -704,7 +704,7 @@ void CSWGuiInGameAbilities::OnSwitchRight(CSWGuiControl* pControl)  // PC 0x006A
     if (pControl->m_bSelected != 0)
     {
         char nSecond = m_btnChange2.m_nIndex;
-        int bFound = 0;
+        BOOL bFound = FALSE;
         if (nSecond != -2)
         {
             m_btnChange1.m_cBorder.m_cParams.SetFillImage(
@@ -713,7 +713,7 @@ void CSWGuiInGameAbilities::OnSwitchRight(CSWGuiControl* pControl)  // PC 0x006A
                 m_btnChange2.m_cHilite.m_cParams.m_cFillImage, 0);
             m_btnChange1.m_nIndex = m_btnChange2.m_nIndex;
             int nNPC = nSecond + 1;
-            while (nNPC < 9 && bFound == 0)
+            while (nNPC < 9 && bFound == FALSE)
             {
                 if (nNPC != m_nCharacterIndex)
                 {
@@ -740,13 +740,13 @@ void CSWGuiInGameAbilities::OnSwitchRight(CSWGuiControl* pControl)  // PC 0x006A
                                     *pPortrait, 0);
                             }
                             m_btnChange2.m_nIndex = nNPC;
-                            bFound = 1;
+                            bFound = TRUE;
                         }
                     }
                 }
                 ++nNPC;
             }
-            if (bFound == 0)
+            if (bFound == FALSE)
             {
                 if (m_nCharacterIndex != -1)
                 {
@@ -768,7 +768,7 @@ void CSWGuiInGameAbilities::OnSwitchRight(CSWGuiControl* pControl)  // PC 0x006A
                 }
                 else
                 {
-                    for (int nLow = 0; nLow < nSecond && bFound == 0; ++nLow)
+                    for (int nLow = 0; nLow < nSecond && bFound == FALSE; ++nLow)
                     {
                         if (nLow != m_nCharacterIndex)
                         {
@@ -800,7 +800,7 @@ void CSWGuiInGameAbilities::OnSwitchRight(CSWGuiControl* pControl)  // PC 0x006A
                                             .SetFillImage(*pPortrait, 0);
                                     }
                                     m_btnChange2.m_nIndex = nLow;
-                                    bFound = 1;
+                                    bFound = TRUE;
                                 }
                             }
                         }
@@ -1308,7 +1308,7 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
                 (CSWServerInfo*)g_pAppManager->m_pServerExoApp->GetServerInfo();
             if (pInfo->m_bPartyPicking)
             {
-                int bFound = 0;
+                BOOL bFound = FALSE;
                 int nNPC = m_nCharacterIndex + 1;
                 while (nNPC < 9 && !bFound)
                 {
@@ -1325,7 +1325,7 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
                         {
                             SetCharacter(pCreature);
                             m_nCharacterIndex = nNPC;
-                            bFound = 1;
+                            bFound = TRUE;
                         }
                     }
                     ++nNPC;

@@ -48,7 +48,7 @@ CSWCCreatureAppearance::CSWCCreatureAppearance(CSWCCreature* pCreature)
     m_bAlignmentDirty = 0;
     m_bTextureDirty = 0;
     m_bForceAnimate = 0;
-    m_bGroundTilt = 0;
+    m_bGroundTilt = FALSE;
 }
 // PC 0x004015A0
 CSWCCreatureAppearance::~CSWCCreatureAppearance()
@@ -65,7 +65,7 @@ int CSWCCreatureAppearance::RequestWingAppearance(CCAppearanceInfo* pAppearance)
     return 1;
 }
 // PC 0x006964C0  Xbox 0x000C1CB0
-int CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* pAppearance)
+BOOL CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* pAppearance)
 {
     CResRef cHeadModel;
     CResRef cHeadTexture;
@@ -73,7 +73,7 @@ int CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* pA
     CExoString sHEAD;
     CExoString sTexture;
     CExoString sEntry;
-    int bEnvMap;
+    BOOL bEnvMap;
     char sHeadNumber[4];
 
     if (pAppearance->m_nHead == 0 &&
@@ -84,7 +84,7 @@ int CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* pA
         m_pCreature->UpdateMonkVisuals();
         m_oidHeadItem = pAppearance->m_oidHeadItem;
         m_nHead = pAppearance->m_nHead;
-        return 1;
+        return TRUE;
     }
 
     {
@@ -97,11 +97,11 @@ int CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* pA
     if (sEntry.GetLength() > 0)
     {
         cEnvMap = sEntry;
-        bEnvMap = 1;
+        bEnvMap = TRUE;
     }
     else
     {
-        bEnvMap = 0;
+        bEnvMap = FALSE;
     }
 
     if (nType == CSWCAnimBase::ANIMATION_TYPE_BTYPE)
@@ -138,7 +138,7 @@ int CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* pA
         }
         if (sHEAD.IsEmpty())
         {
-            return 0;
+            return FALSE;
         }
         cHeadModel = sHEAD;
         cHeadTexture = sHEAD;
@@ -186,7 +186,7 @@ int CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* pA
         {
             m_pCreature->SetEnvMap(CSWCAnimBase::MODEL_SLOT_HEAD, 0, 1, "DEFAULT");
         }
-        return 1;
+        return TRUE;
     }
 
     m_pCreature->UnloadMonkVisuals();
@@ -197,7 +197,7 @@ int CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* pA
     m_bUseBackupHead = pAppearance->m_bUseBackupHead;
     if (!m_pCreature->LoadModel(cHeadModel, CSWCAnimBase::MODEL_SLOT_HEAD, nType))
     {
-        return 0;
+        return FALSE;
     }
 
     if (nType == CSWCAnimBase::ANIMATION_TYPE_HEAD ||
@@ -227,7 +227,7 @@ int CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* pA
                 pItem = pClientExoApp->GetItemByGameObjectID(pAppearance->m_oidHeadItem);
                 if (!pItem)
                 {
-                    return 0;
+                    return FALSE;
                 }
                 Gob* pHeadModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
                 Gob* pItemModel = pItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
@@ -256,7 +256,7 @@ int CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* pA
     m_bAlignmentDirty = 1;
     m_bHeadDirty = 0;
     m_bForceAnimate = g_pAppManager->m_pClientExoApp->GetPausedByCombat();
-    return 1;
+    return TRUE;
 }
 // PC 0x00696CA0  Xbox 0x000C2540
 char CSWCCreatureAppearance::GetGenderChar()
@@ -278,7 +278,7 @@ int CSWCCreatureAppearance::GetArmourClass()
     return 0;
 }
 // PC 0x00697A20  Xbox 0x000C3370
-int CSWCCreatureAppearance::CreateHeadAppearance(CCAppearanceInfo* pAppearance)
+BOOL CSWCCreatureAppearance::CreateHeadAppearance(CCAppearanceInfo* pAppearance)
 {
     CExoString sModelType;
 
@@ -292,13 +292,13 @@ int CSWCCreatureAppearance::CreateHeadAppearance(CCAppearanceInfo* pAppearance)
     {
         m_nHead = pAppearance->m_nHead;
         m_pCreature->UnloadModel(254);
-        return 1;
+        return TRUE;
     }
 
     return CreateHead(3, pAppearance);
 }
 // PC 0x00697B00  Xbox 0x000C3470
-int CSWCCreatureAppearance::CreateTailAppearance(CCAppearanceInfo* pAppearance)
+BOOL CSWCCreatureAppearance::CreateTailAppearance(CCAppearanceInfo* pAppearance)
 {
     CExoString sModelType;
 
@@ -315,15 +315,15 @@ int CSWCCreatureAppearance::CreateTailAppearance(CCAppearanceInfo* pAppearance)
         m_pCreature->UnloadModel(253);
     }
 
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
-int CSWCCreatureAppearance::CreateTail(unsigned char nType, CCAppearanceInfo* pAppearance)
+BOOL CSWCCreatureAppearance::CreateTail(unsigned char nType, CCAppearanceInfo* pAppearance)
 {
-    return 1;
+    return TRUE;
 }
 // PC 0x00697BC0  Xbox 0x000C3540
-int CSWCCreatureAppearance::CreateWingAppearance(CCAppearanceInfo* pAppearance)
+BOOL CSWCCreatureAppearance::CreateWingAppearance(CCAppearanceInfo* pAppearance)
 {
     CExoString sModelType;
 
@@ -340,12 +340,12 @@ int CSWCCreatureAppearance::CreateWingAppearance(CCAppearanceInfo* pAppearance)
         m_pCreature->UnloadModel(252);
     }
 
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
-int CSWCCreatureAppearance::CreateWing(unsigned char nType, CCAppearanceInfo* pAppearance)
+BOOL CSWCCreatureAppearance::CreateWing(unsigned char nType, CCAppearanceInfo* pAppearance)
 {
-    return 1;
+    return TRUE;
 }
 // PC 0x00697C80  Xbox 0x000C3610
 int CSWCCreatureAppearance::RequestBType(CCAppearanceInfo* pAppearance)
@@ -360,7 +360,7 @@ int CSWCCreatureAppearance::RequestBType(CCAppearanceInfo* pAppearance)
     return 1;
 }
 // PC 0x00697CE0  Xbox 0x000C3680
-int CSWCCreatureAppearance::CreateBTypeBody(unsigned char nType, CCAppearanceInfo* pAppearance)
+BOOL CSWCCreatureAppearance::CreateBTypeBody(unsigned char nType, CCAppearanceInfo* pAppearance)
 {
 
     CResRef cBodyModel;
@@ -369,7 +369,7 @@ int CSWCCreatureAppearance::CreateBTypeBody(unsigned char nType, CCAppearanceInf
     CExoString sRace;
     CExoString sENVMAP;
     CExoString sEntry;
-    int bEnvMap;
+    BOOL bEnvMap;
 
     {
         CExoString sColumn("RACE");
@@ -388,11 +388,11 @@ int CSWCCreatureAppearance::CreateBTypeBody(unsigned char nType, CCAppearanceInf
     if (sENVMAP.GetLength() > 0)
     {
         cEnvMap = sENVMAP;
-        bEnvMap = 1;
+        bEnvMap = TRUE;
     }
     else
     {
-        bEnvMap = 0;
+        bEnvMap = FALSE;
     }
 
     GetBTypeModelAndTextureResRef(pAppearance, &cBodyModel, &cBodyTexture);
@@ -402,7 +402,7 @@ int CSWCCreatureAppearance::CreateBTypeBody(unsigned char nType, CCAppearanceInf
         m_nTextureVar == pAppearance->m_nTextureVar &&
         m_nGender == pAppearance->m_nGender)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nBodyVariation = pAppearance->m_nBodyVariation;
@@ -416,7 +416,7 @@ int CSWCCreatureAppearance::CreateBTypeBody(unsigned char nType, CCAppearanceInf
     {
         pHeadModel->SetBehavior(0);
     }
-    int bQueuedCallback = m_pCreature->ClearQuededAnimationCallback();
+    BOOL bQueuedCallback = m_pCreature->ClearQuededAnimationCallback();
     m_pCreature->UnloadModel(CSWCAnimBase::MODEL_SLOT_MAIN);
     if (!m_pCreature->LoadModel(cBodyModel, CSWCAnimBase::MODEL_SLOT_MAIN, nType))
     {
@@ -424,7 +424,7 @@ int CSWCCreatureAppearance::CreateBTypeBody(unsigned char nType, CCAppearanceInf
         sprintf(sBuffer, "CSWCCreatureAppearance::CreateBTypeBody(): Failed to load model '%s'.",
                 cBodyModel.GetResRefStr());
         EXOLOG("%s\n", sBuffer);
-        return 0;
+        return FALSE;
     }
 
     Gob* pBodyModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
@@ -465,7 +465,7 @@ int CSWCCreatureAppearance::CreateBTypeBody(unsigned char nType, CCAppearanceInf
     }
     m_bAlignmentDirty = 1;
     m_bForceAnimate = g_pAppManager->m_pClientExoApp->GetPausedByCombat();
-    return 1;
+    return TRUE;
 }
 // PC 0x00698150  Xbox 0x000C3AE0
 void CSWCCreatureAppearance::SetAppearanceAlignment(short nAlignment)
@@ -484,8 +484,8 @@ void CSWCCreatureAppearance::SetAppearanceAlignment(short nAlignment)
 
     CExoString sHeadTexture;
     CExoString sBodyTexture;
-    int bHeadTexture = 0;
-    int bBodyTexture = 0;
+    BOOL bHeadTexture = FALSE;
+    BOOL bBodyTexture = FALSE;
     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
     C2DA* pAppearance2DA = p2DArrays->m_pAppearance;
 
@@ -608,7 +608,7 @@ void CSWCCreatureAppearance::SetAppearanceAlignment(short nAlignment)
     }
 }
 // PC 0x00698550  Xbox 0x000C3F10
-int CSWCCreatureAppearance::CreateSimple(unsigned char nType,
+BOOL CSWCCreatureAppearance::CreateSimple(unsigned char nType,
                                        CCAppearanceInfo* pAppearance)
 {
     CResRef cModel;
@@ -630,20 +630,20 @@ int CSWCCreatureAppearance::CreateSimple(unsigned char nType,
         pAppearance2DA->GetCExoStringEntry(pAppearance->m_nAppearance,
                                           sColumn, &sEntry);
     }
-    int bEnvMap;
+    BOOL bEnvMap;
     if (sEntry.GetLength() > 0)
     {
         cEnvMap = sEntry;
-        bEnvMap = 1;
+        bEnvMap = TRUE;
     }
     else
     {
-        bEnvMap = 0;
+        bEnvMap = FALSE;
     }
     cModel = sRace;
     if (m_nAppearance == pAppearance->m_nAppearance)
     {
-        return 1;
+        return TRUE;
     }
 
     List<CAurObject*> aModels;
@@ -660,12 +660,12 @@ int CSWCCreatureAppearance::CreateSimple(unsigned char nType,
         pItem->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
     }
     m_pCreature->UnloadMonkVisuals();
-    int bAnimationCallback = m_pCreature->ClearQuededAnimationCallback();
+    BOOL bAnimationCallback = m_pCreature->ClearQuededAnimationCallback();
     m_pCreature->UnloadModel(CSWCAnimBase::MODEL_SLOT_MAIN);
     m_pCreature->UpdateMonkVisuals();
     if (!m_pCreature->LoadModel(cModel, CSWCAnimBase::MODEL_SLOT_MAIN, nType))
     {
-        return 0;
+        return FALSE;
     }
     if (bAnimationCallback)
     {
@@ -717,7 +717,7 @@ int CSWCCreatureAppearance::CreateSimple(unsigned char nType,
     }
     if (nType != CSWCAnimBase::ANIMATION_TYPE_BTYPE)
     {
-        int bRaceTex;
+        BOOL bRaceTex;
         {
             CExoString sColumn("RaceTex");
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -735,7 +735,7 @@ int CSWCCreatureAppearance::CreateSimple(unsigned char nType,
     m_pCreature->UpdateWeaponClass();
     SwitchWeaponEvent(0, "AppearanceForceUpdate", m_pCreature);
     m_bForceAnimate = g_pAppManager->GetClientExoApp()->GetPausedByCombat();
-    return 1;
+    return TRUE;
 }
 // PC 0x00696D40  Xbox 0x000C25E0
 unsigned char CSWCCreatureAppearance::GetAnimType(const CExoString& sModelType)
@@ -998,7 +998,7 @@ void CSWCCreatureAppearance::GetBTypeModelAndTextureResRef(
 
     if (pTexture != 0)
     {
-        int bFound;
+        BOOL bFound;
         {
             CExoString sColumn(sTextureColumn);
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -1094,7 +1094,7 @@ void CSWCCreatureAppearance::ForceAnimate()
 int CSWCCreatureAppearance::RequestBodyAppearance(CCAppearanceInfo* pAppearance)
 {
     CExoString sModelType;
-    int bResult;
+    BOOL bResult;
 
     {
         CExoString sColumn("MODELTYPE");
@@ -1115,14 +1115,14 @@ int CSWCCreatureAppearance::RequestBodyAppearance(CCAppearanceInfo* pAppearance)
         bResult = RequestBType(pAppearance);
         break;
     default:
-        bResult = 0;
+        bResult = FALSE;
         break;
     }
 
     return bResult;
 }
 // PC 0x00698B10  Xbox 0x000C44F0
-int CSWCCreatureAppearance::CreateBodyAppearance(CCAppearanceInfo* pAppearance)
+BOOL CSWCCreatureAppearance::CreateBodyAppearance(CCAppearanceInfo* pAppearance)
 {
     CExoString sModelType;
 
@@ -1189,7 +1189,7 @@ int CSWCCreatureAppearance::CreateBodyAppearance(CCAppearanceInfo* pAppearance)
             CTwoDimArrays::COL2DA_APPEARANCETABLE_MODELTYPE, &sModelType);
     }
     unsigned char nAnimType = GetAnimType(sModelType);
-    int bResult;
+    BOOL bResult;
     switch (nAnimType)
     {
     case CSWCAnimBase::ANIMATION_TYPE_WIELD:
@@ -1200,7 +1200,7 @@ int CSWCCreatureAppearance::CreateBodyAppearance(CCAppearanceInfo* pAppearance)
         bResult = CreateBTypeBody(nAnimType, pAppearance);
         break;
     default:
-        bResult = 0;
+        bResult = FALSE;
         break;
     }
 

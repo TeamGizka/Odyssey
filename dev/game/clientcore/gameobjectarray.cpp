@@ -42,7 +42,7 @@ CGameObject::CGameObject(unsigned char nObjectType, unsigned long oidSelf)
     m_nObjectType = nObjectType;
 }
 // PC 0x004D7D80  Xbox 0x00092440
-CGameObjectArray::CGameObjectArray(int bExternal)
+CGameObjectArray::CGameObjectArray(BOOL bExternal)
 {
     m_bExternal = bExternal;
 
@@ -274,7 +274,7 @@ unsigned char CGameObjectArray::AddCharacterObjectAtPos(unsigned long oidObject,
 // PC 0x004D7FF0  Xbox 0x000926B0
 unsigned char CGameObjectArray::AddExternalObject(unsigned long& oidObject,
                                                   CGameObject* pObject,
-                                                  int bAscending)
+                                                  BOOL bAscending)
 {
     if (pObject == NULL)
     {
@@ -357,7 +357,7 @@ unsigned char CGameObjectArray::AddExternalObject(unsigned long& oidObject,
 // PC 0x004D80E0  Xbox 0x000927A0
 unsigned char CGameObjectArray::AddInternalObject(unsigned long& oidObject,
                                                   CGameObject* pObject,
-                                                  int bDescending)
+                                                  BOOL bDescending)
 {
     if (pObject == NULL)
     {

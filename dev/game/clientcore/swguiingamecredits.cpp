@@ -26,8 +26,8 @@ void CSWGuiInGameCredits::Initialize()
     m_fFadeTime = 0.0f;
     m_nPreviousInputClass = INPUT_CLASS_GUI;
     m_nCurrentText = 0;
-    m_bFading = 1;
-    m_bFadeIn = 1;
+    m_bFading = TRUE;
+    m_bFadeIn = TRUE;
     m_fScrollInterval = 0.0f;
     SetNextText();
     m_lblCredit.m_cText.m_cParams.SetAlignment(CSWGuiTextParams::ALIGNMENT_CENTER);
@@ -257,18 +257,18 @@ void CSWGuiInGameCredits::HandleInputEvent(int nEvent, int nState)
 // PC 0x0068F6F0  Xbox 0x001003C0
 void CSWGuiInGameCredits::SetNextText()
 {
-    int bLastText = 0;
+    int bLastText = FALSE;
     if (m_nCurrentText >= m_nTextCount - 1)
     {
-        m_bFading = 0;
+        m_bFading = FALSE;
 
         m_lblCredit.m_cText.m_cParams.SetAlignment(10);
         m_lblCredit.m_cText.m_cParams.m_fAlpha = 1.0f;
-        bLastText = 1;
+        bLastText = TRUE;
     }
 
     SetText(m_pText[m_nCurrentText], bLastText);
-    if (m_bFading == 0)
+    if (m_bFading == FALSE)
     {
 
         CSWGuiExtent cExtent = m_lblCredit.m_cExtent;
@@ -277,7 +277,7 @@ void CSWGuiInGameCredits::SetNextText()
     ++m_nCurrentText;
 }
 // PC 0x0068F3A0  Xbox 0x001001A0
-void CSWGuiInGameCredits::SetText(unsigned long nStrRef, int bLastText)
+void CSWGuiInGameCredits::SetText(unsigned long nStrRef, BOOL bLastText)
 {
     TraceCredits();
     CSWGuiExtent cExtent;
@@ -374,14 +374,14 @@ void CSWGuiInGameCredits::UpdateFading(float fElapsed)  // PC 0x0068F790  Xbox 0
     m_fFadeTime += fElapsed;
     if (m_fFadeTime >= 1.0f)
     {
-        if (m_bFadeIn != 0)
+        if (m_bFadeIn != FALSE)
         {
             if (m_fFadeTime >= fFadeInDuration)
             {
                 m_lblCredit.m_cText.m_cParams.m_fAlpha = 1.0f;
                 m_fFadeTime -= (int)(m_fFadeTime / fFadeInDuration) *
                     fFadeInDuration;
-                m_bFadeIn = 0;
+                m_bFadeIn = FALSE;
             }
             else
             {
@@ -393,7 +393,7 @@ void CSWGuiInGameCredits::UpdateFading(float fElapsed)  // PC 0x0068F790  Xbox 0
             m_lblCredit.m_cText.m_cParams.m_fAlpha = 0.0f;
             m_fFadeTime -= (int)(m_fFadeTime / fFadeOutDuration) *
                 fFadeOutDuration;
-            m_bFadeIn = 1;
+            m_bFadeIn = TRUE;
             SetNextText();
         }
         else
@@ -403,7 +403,7 @@ void CSWGuiInGameCredits::UpdateFading(float fElapsed)  // PC 0x0068F790  Xbox 0
     }
     else
     {
-        if (m_bFadeIn != 0)
+        if (m_bFadeIn != FALSE)
         {
             m_lblCredit.m_cText.m_cParams.m_fAlpha = m_fFadeTime;
         }
@@ -422,14 +422,14 @@ void CSWGuiInGameCredits::UpdateFading(float fElapsed)  // PC 0x0068F790  Xbox 0
     m_fFadeTime += fElapsed;
     if (m_fFadeTime >= 1.0f)
     {
-        if (m_bFadeIn != 0)
+        if (m_bFadeIn != FALSE)
         {
             m_lblCredit.m_cText.m_cParams.m_fAlpha = 1.0f;
             if (m_fFadeTime >= fFadeInDuration)
             {
                 m_fFadeTime -= (int)(m_fFadeTime / fFadeInDuration) *
                     fFadeInDuration;
-                m_bFadeIn = 0;
+                m_bFadeIn = FALSE;
             }
         }
         else
@@ -439,14 +439,14 @@ void CSWGuiInGameCredits::UpdateFading(float fElapsed)  // PC 0x0068F790  Xbox 0
             {
                 m_fFadeTime -= (int)(m_fFadeTime / fFadeOutDuration) *
                     fFadeOutDuration;
-                m_bFadeIn = 1;
+                m_bFadeIn = TRUE;
                 SetNextText();
             }
         }
     }
     else
     {
-        if (m_bFadeIn != 0)
+        if (m_bFadeIn != FALSE)
         {
             m_lblCredit.m_cText.m_cParams.m_fAlpha = m_fFadeTime;
         }
@@ -461,7 +461,7 @@ void CSWGuiInGameCredits::UpdateFading(float fElapsed)  // PC 0x0068F790  Xbox 0
 #ifdef _XBOX
 void CSWGuiInGameCredits::Draw(float fElapsed)  // PC 0x0068F880  Xbox 0x00100580
 {
-    if (m_bFading != 0)
+    if (m_bFading != FALSE)
     {
         UpdateFading(fElapsed);
     }
@@ -478,7 +478,7 @@ void CSWGuiInGameCredits::Draw(float fElapsed)  // PC 0x0068F880  Xbox 0x0010058
 
     if (pServerExoApp == NULL || pServerExoApp->GetPauseState(2) == 0)
     {
-        if (m_bFading != 0)
+        if (m_bFading != FALSE)
         {
             UpdateFading(fElapsed);
         }

@@ -369,7 +369,7 @@ int CScriptCompilerInternal::GetStructureField(const CExoString& sStructureName,
     return STRREF_CSCRIPTCOMPILER_ERROR_UNDEFINED_STRUCTURE;
 }
 // Dead code: not in the PC executable
-int CScriptCompilerInternal::FoundReturnStatementOnAllBranches(CScriptParseTreeNode* pNode)
+BOOL CScriptCompilerInternal::FoundReturnStatementOnAllBranches(CScriptParseTreeNode* pNode)
 {
     if (pNode == NULL)
     {

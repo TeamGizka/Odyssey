@@ -14,12 +14,12 @@ void CSWGuiLevelUpPanel::NewAbilityScores(int nStr, int nDex, int nCon,
     m_pParent->NewAbilityScores(nStr, nDex, nCon, nInt, nWis, nCha, nPoints);
 }
 // PC 0x006EE0E0  Xbox 0x00126A50
-void CSWGuiLevelUpPanel::ChangeState(int bBack)
+void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
 {
     int nStep;
 
 #ifdef _XBOX
-    if (bBack != 0 && m_bCanCancel != 0 && m_nState == m_nFirstState)
+    if (bBack != FALSE && m_bCanCancel != FALSE && m_nState == m_nFirstState)
     {
         m_pParent->CancelLevelUp();
         CSWGuiSkillInfoBox* pInfoBox =
@@ -31,11 +31,11 @@ void CSWGuiLevelUpPanel::ChangeState(int bBack)
         return;
     }
 #else
-    if (bBack != 0)
+    if (bBack != FALSE)
     {
         if (m_nState == m_nFirstState)
         {
-            if (m_bCanCancel != 0)
+            if (m_bCanCancel != FALSE)
             {
                 m_pParent->CancelLevelUp();
                 CSWGuiSkillInfoBox* pInfoBox =
@@ -52,7 +52,7 @@ void CSWGuiLevelUpPanel::ChangeState(int bBack)
 #endif
 
     BOOL bSearching = TRUE;
-    if (bBack != 0)
+    if (bBack != FALSE)
     {
         nStep = m_nState - 1;
     }
@@ -67,7 +67,7 @@ void CSWGuiLevelUpPanel::ChangeState(int bBack)
         {
             bSearching = FALSE;
         }
-        else if (bBack != 0)
+        else if (bBack != FALSE)
         {
             nStep--;
         }
@@ -161,7 +161,7 @@ void CSWGuiLevelUpPanel::ChangeState(int bBack)
         m_pParent->SetBackPromptEnabled(1);
     }
 #else
-    BOOL bEnable = (m_nState != m_nFirstState) || (m_bCanCancel != 0);
+    BOOL bEnable = (m_nState != m_nFirstState) || (m_bCanCancel != FALSE);
     m_btnBack.SetEnabled(bEnable);
     Vector* pColor = &CGuiInGame::COLOR_BLUE;
     if (!bEnable)
@@ -176,8 +176,8 @@ void CSWGuiLevelUpPanel::OnSelectPowersButton(CSWGuiControl* pControl)
 {
     CSWGuiPowersLevelUp* pPanel;
 
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected != FALSE)
     {
         pPanel =
             new CSWGuiPowersLevelUp(m_pManager, m_pCreature->GetObjectId());
@@ -192,8 +192,8 @@ void CSWGuiLevelUpPanel::OnSelectFeatsButton(CSWGuiControl* pControl)
     unsigned char nGeneralFeats;
     unsigned char nBonusFeats;
 
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected != FALSE)
     {
         nGeneralFeats = 0;
         nBonusFeats = 0;
@@ -209,8 +209,8 @@ void CSWGuiLevelUpPanel::OnSelectSkillsButton(CSWGuiControl* pControl)
 {
     CSWGuiSkillsCharGen* pPanel;
 
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected != FALSE)
     {
         pPanel = new CSWGuiSkillsCharGen(m_pManager, m_pCreature, 1);
         pPanel->m_pParentPanel = this;
@@ -222,8 +222,8 @@ void CSWGuiLevelUpPanel::OnSelectAbilitiesButton(CSWGuiControl* pControl)
 {
     CSWGuiAbilitiesCharGen* pPanel;
 
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected != FALSE)
     {
         pPanel = new CSWGuiAbilitiesCharGen(m_pManager, m_pCreature, 1);
         pPanel->m_pParentPanel = this;
@@ -286,7 +286,7 @@ void CSWGuiLevelUpPanel::ClearFeats()
 #ifndef _XBOX
 void CSWGuiLevelUpPanel::OnCancelPressed(CSWGuiControl* pControl)  // PC 0x006EE5F0
 {
-    if (m_bCanCancel != 0)
+    if (m_bCanCancel != FALSE)
     {
         m_pParent->ClearPowers();
         m_pParent->ClearFeats();
@@ -297,10 +297,10 @@ void CSWGuiLevelUpPanel::OnCancelPressed(CSWGuiControl* pControl)  // PC 0x006EE
     }
 }
 // PC 0x006EE640
-void CSWGuiLevelUpPanel::SetCanCancel(int bCanCancel)
+void CSWGuiLevelUpPanel::SetCanCancel(BOOL bCanCancel)
 {
     m_bCanCancel = bCanCancel;
-    BOOL bEnable = (m_nState != m_nFirstState) || (bCanCancel != 0);
+    BOOL bEnable = (m_nState != m_nFirstState) || (bCanCancel != FALSE);
     m_btnBack.SetEnabled(bEnable);
     Vector* pColor = &CGuiInGame::COLOR_BLUE;
     if (!bEnable)
@@ -320,7 +320,7 @@ void CSWGuiLevelUpPanel::OnPanelAdded()
 #ifdef _XBOX
     m_pParent->SetBackPromptEnabled(m_bCanCancel);
 #else
-    if (m_bCanCancel == 0)
+    if (m_bCanCancel == FALSE)
     {
         m_btnBack.SetEnabled(0);
         m_btnBack.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
@@ -377,7 +377,7 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     m_pManager = g_pAppManager->GetClientExoApp()->GetSWGuiManager();
     m_pCreature =
         g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(nCreature);
-    m_bCanCancel = 0;
+    m_bCanCancel = FALSE;
     nNumber = 0;
 
     StartLoadFromLayout("LEVELUPPNL");

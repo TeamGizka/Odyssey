@@ -75,30 +75,30 @@ public:
     CExoRawInputInternal(HINSTANCE hInstance, HWND hWnd);
     ~CExoRawInputInternal();
 
-    int GetJoystickBuffer(int nJoystick, CExoDeviceBuffer& buffer);
+    BOOL GetJoystickBuffer(int nJoystick, CExoDeviceBuffer& buffer);
     int GetLastState(unsigned long nDevice, unsigned long nControl);
     int GetControlThreshold(unsigned long nControl);
-    int IsDigital(unsigned long nDevice, unsigned long nControl);
+    BOOL IsDigital(unsigned long nDevice, unsigned long nControl);
     float GetMaxUseable(unsigned long nDevice, unsigned long nControl);
     float GetMinUseable(unsigned long nDevice, unsigned long nControl);
-    int GetKeyboardBuffer(CExoDeviceBuffer& buffer);
+    BOOL GetKeyboardBuffer(CExoDeviceBuffer& buffer);
     void KeyboardModeOn();
     void KeyboardModeOff();
-    void SetActive(int bActive);
+    void SetActive(BOOL bActive);
     CExoString GetDisplayCharacterDirectInputValue(unsigned long nKey);
     int ShutDownDirectInput();
     void ShutDownDirectInputMouse();
-    int InitializeDirectInputMouse();
-    int GetMouseState(CExoMouseState& state);
+    BOOL InitializeDirectInputMouse();
+    BOOL GetMouseState(CExoMouseState& state);
     void ClearKeyboardBuffer();
     void ClearMouseBuffer();
     void ClearJoystickBuffer(int nJoystick);
     int GetMainDeviceLost();
 
-    int m_bInitialized;
-    int m_bActive;
-    int m_bKeyboardMode;
-    int m_bInputEnabled;
+    BOOL m_bInitialized;
+    BOOL m_bActive;
+    BOOL m_bKeyboardMode;
+    BOOL m_bInputEnabled;
     int m_nLastKey;
     int m_nMouseButtons;
     int m_nJoysticks;
@@ -129,8 +129,8 @@ struct CExoGamepadDevice
 {
     XINPUT_GAMEPAD m_Gamepad;
     XINPUT_FEEDBACK m_Feedback;
-    int m_bLeftMotorOn;
-    int m_bRightMotorOn;
+    BOOL m_bLeftMotorOn;
+    BOOL m_bRightMotorOn;
     unsigned long m_nLeftDuration;
     unsigned long m_nRightDuration;
     unsigned long m_nLeftStartTime;
@@ -148,17 +148,17 @@ struct CExoGamepadState
     unsigned long m_nTime;
     unsigned long m_nResetHeldTime;
     float m_fLeftXDeadzone;
-    int m_bLeftXCalibrated;
+    BOOL m_bLeftXCalibrated;
     float m_fLeftYDeadzone;
-    int m_bLeftYCalibrated;
+    BOOL m_bLeftYCalibrated;
     int m_nLeftXMax;
     int m_nLeftXMin;
     int m_nLeftYMax;
     int m_nLeftYMin;
     float m_fRightXDeadzone;
-    int m_bRightXCalibrated;
+    BOOL m_bRightXCalibrated;
     float m_fRightYDeadzone;
-    int m_bRightYCalibrated;
+    BOOL m_bRightYCalibrated;
     int m_nRightXMax;
     int m_nRightXMin;
     int m_nRightYMax;
@@ -174,17 +174,17 @@ public:
     CExoRawInputInternal();
     ~CExoRawInputInternal();
 
-    int GetJoystickBuffer(int nJoystick, CExoDeviceBuffer& buffer);
+    BOOL GetJoystickBuffer(int nJoystick, CExoDeviceBuffer& buffer);
     int GetLastState(unsigned long nDevice, unsigned long nControl);
     int GetControlThreshold(unsigned long nControl);
-    int IsDigital(unsigned long nDevice, unsigned long nControl);
+    BOOL IsDigital(unsigned long nDevice, unsigned long nControl);
     float GetMaxUseable(unsigned long nDevice, unsigned long nControl);
     float GetMinUseable(unsigned long nDevice, unsigned long nControl);
-    int GetKeyboardBuffer(CExoDeviceBuffer& buffer);
+    BOOL GetKeyboardBuffer(CExoDeviceBuffer& buffer);
     int GetMouseBuffer(CExoDeviceBuffer& buffer);
     void KeyboardModeOn();
     void KeyboardModeOff();
-    void SetActive(int bActive);
+    void SetActive(BOOL bActive);
     void ClearKeyboardBuffer();
     void ClearMouseBuffer();
     void ClearJoystickBuffer(int nJoystick);
@@ -195,8 +195,8 @@ public:
     int SetAutoCalInfo(unsigned long nFlags);
     int SetPortBinding(unsigned long nBinding);
     void UpdateJoysticks();
-    int SetRumble(int nJoystick, float fLeft, float fRight,
-                  unsigned long nDuration);
+    BOOL SetRumble(int nJoystick, float fLeft, float fRight,
+                   unsigned long nDuration);
     void UpdateRumble();
     void PauseRumble();
     void UnpauseRumble();
@@ -208,16 +208,16 @@ public:
     int GetCheatCombo(unsigned char nCombo);
     int GetDebugOption();
 
-    int m_bInitialized;
-    int m_bActive;
-    int m_bKeyboardMode;
-    int m_bRumbleEnabled;
-    int m_bRumblePaused;
+    BOOL m_bInitialized;
+    BOOL m_bActive;
+    BOOL m_bKeyboardMode;
+    BOOL m_bRumbleEnabled;
+    BOOL m_bRumblePaused;
     unsigned long m_nRumblePauseTime;
-    int m_bAttemptingBind;
-    int m_bBindEvent;
-    int m_bBindEnded;
-    int m_bMainDeviceLost;
+    BOOL m_bAttemptingBind;
+    BOOL m_bBindEvent;
+    BOOL m_bBindEnded;
+    BOOL m_bMainDeviceLost;
     int m_nBindControl;
     int m_nBindValue;
     int m_nBindSequence;
@@ -233,7 +233,7 @@ public:
     int m_aRestorePorts[4];
     unsigned long m_nRestoreElapsed;
     unsigned long m_nRestoreTime;
-    int m_bRestorePorts;
+    BOOL m_bRestorePorts;
     int m_nCheatCombo;
     unsigned long m_nDebugOption;
 };

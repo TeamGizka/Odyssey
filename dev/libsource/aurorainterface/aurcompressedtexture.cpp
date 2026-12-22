@@ -17,7 +17,7 @@ unsigned char* CAuroraCompressedTexture::GetCompressedTextureDataPtr()
     return 0;
 }
 // PC 0x007103C0  Xbox 0x002FA610
-int CAuroraCompressedTexture::GetCompressedTextureAttrib(
+BOOL CAuroraCompressedTexture::GetCompressedTextureAttrib(
     unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnBpp,
     unsigned long* pnSize, float* pfAlpha)
 {
@@ -27,7 +27,7 @@ int CAuroraCompressedTexture::GetCompressedTextureAttrib(
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 // Dead code: not in the PC executable
@@ -92,7 +92,7 @@ unsigned char* CAuroraCompressedTexture::GetPtrToResHelperInfo()
     return (GetCompressedTextureDataPtr() - 26);
 }
 // PC 0x007106B0  Xbox 0x002FA910
-CAuroraCompressedTexture::CAuroraCompressedTexture(CResRef cResRef, int bRequest)
+CAuroraCompressedTexture::CAuroraCompressedTexture(CResRef cResRef, BOOL bRequest)
 {
     SetResRef(cResRef, bRequest);
 }

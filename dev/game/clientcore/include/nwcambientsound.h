@@ -39,14 +39,14 @@ public:
     CSWCAmbientSound(CSWCArea* pArea);
     ~CSWCAmbientSound();
 
-    virtual void PlayMusic(int bPlay);
+    virtual void PlayMusic(BOOL bPlay);
     virtual void SetMusicDelay(int nDelay);
     virtual void SetMusicDayTrack(int nTrack);
     virtual void SetMusicNightTrack(int nTrack);
-    virtual void PlayBattleMusic(int bPlay);
+    virtual void PlayBattleMusic(BOOL bPlay);
     virtual void SetBattleMusicTrack(int nTrack);
 
-    virtual void PlayAmbientSound(int bPlay);
+    virtual void PlayAmbientSound(BOOL bPlay);
     virtual void SetAmbientDayTrack(int nTrack);
     virtual void SetAmbientNightTrack(int nTrack);
 
@@ -65,14 +65,14 @@ public:
 
     void UpdateTimeOfDay();
 
-    void ReadInfo(int bMusic, int nRow, CSWCAmbientSoundTrack* pTrack);
+    void ReadInfo(BOOL bMusic, int nRow, CSWCAmbientSoundTrack* pTrack);
 
     void PlayStinger(CSWCAmbientSoundTrack* pTrack);
     void ResetLastUpdate();
     int GetTimeDiff();
 
-    void PlayTruncated(int bPlay, CSWCAmbientSoundPriority nPriority);
-    void StopSounds(int bMusicOnly);
+    void PlayTruncated(BOOL bPlay, CSWCAmbientSoundPriority nPriority);
+    void StopSounds(BOOL bMusicOnly);
     void StopAllMusic();
     void LoadFromMessage(CSWCMessage* pMessage);
 
@@ -91,11 +91,11 @@ public:
     CExoStreamingSoundSource* m_pMusicSource;
     CExoStreamingSoundSource* m_pAmbientSource;
     CSWCArea* m_pArea;
-    int m_bStarted;
-    int m_bAmbientEnabled;
-    int m_bSoundsStarted;
-    int m_bDaytime;
-    int m_bSoundEnabled;
+    BOOL m_bStarted;
+    BOOL m_bAmbientEnabled;
+    BOOL m_bSoundsStarted;
+    BOOL m_bDaytime;
+    BOOL m_bSoundEnabled;
 
     enum MusicPlayingType
     {
@@ -106,7 +106,7 @@ public:
     };
     int m_nMusicPlayingType;
     CExoStreamingSoundSource* m_pStingerSource;
-    int m_bAmbientFallback;
+    BOOL m_bAmbientFallback;
 };
 
 #endif

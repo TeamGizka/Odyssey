@@ -18,7 +18,7 @@ class CResStruct;
 class CSWGuiPazaakStart;
 
 extern CSWGuiManager* g_pGuiMan;
-extern int g_bPazaakShowNPCSideDeck;
+extern BOOL g_bPazaakShowNPCSideDeck;
 
 class CSWGuiPazaakCard : public CSWGuiButton
 {
@@ -50,7 +50,7 @@ public:
 
     void SetCard(CPazaakCard cCard);
 
-    void SetDimmed(int bDimmed)
+    void SetDimmed(BOOL bDimmed)
     {
         m_cBorder.m_cParams.m_vColor =
             bDimmed ? Vector(0.667f, 0.667f, 0.667f) : Vector(1.0f, 1.0f, 1.0f);
@@ -61,8 +61,8 @@ public:
 #ifndef _XBOX
     int m_nDownX;
     int m_nDownY;
-    int m_bDraggable;
-    int m_bSelectable;
+    BOOL m_bDraggable;
+    BOOL m_bSelectable;
 #endif
 };
 
@@ -77,10 +77,10 @@ public:
 
     virtual void Draw(float fElapsed);
 #ifndef _XBOX
-    SWGUI_PCVIRTUAL void SetEnabled(int bEnabled);
+    SWGUI_PCVIRTUAL void SetEnabled(BOOL bEnabled);
     void ActivateLabel(const Vector& vColor);
 #else
-    void SetActivated(int bActivated);
+    void SetActivated(BOOL bActivated);
 #endif
     // PC 0x0067CA50
     void StartFlash(const Vector& vColor)
@@ -91,7 +91,7 @@ public:
 
     float m_fFlashTimer;
 #ifdef _XBOX
-    int m_bActivated;
+    BOOL m_bActivated;
 #endif
     Vector m_vFlashColor;
 };
@@ -107,7 +107,7 @@ public:
     unsigned long GetHelpText();
     void ShowHelp(unsigned long nHelpStrRef, unsigned long nTitleStrRef,
                   unsigned long nButtonStrRef);
-    void SetBButtonEnabled(int bEnabled);
+    void SetBButtonEnabled(BOOL bEnabled);
     void ShowMultipleHelp(const unsigned long* pStrRefs, int nCount);
 
     int GetEnabled()
@@ -117,7 +117,7 @@ public:
 
     List<unsigned long> m_lHelp;
     int m_nHelpIndex;
-    int m_bEnabled;
+    BOOL m_bEnabled;
 #ifndef _XBOX
     CSWGuiControl* m_pPlacedAbove;
 #endif
@@ -129,25 +129,25 @@ public:
 
     enum { ChosenCardCount = 10 };
     CSWGuiPazaakStart(CSWGuiManager* pManager, int nWager, int nSideDeck,
-                      int bTutorial, unsigned long oidOpponent);
+                      BOOL bTutorial, unsigned long oidOpponent);
     virtual ~CSWGuiPazaakStart();
     virtual void HandleInputEvent(int nEvent, int nState);
     virtual void OnPanelAdded();
 
     void HandleWagerExit(int nWager);
     void HandleQuitDialog(CSWGuiControl* pControl);
-    int IsLeftSideActive();
-    int IsRightSideActive();
-    int IsAvailCardActive();
+    BOOL IsLeftSideActive();
+    BOOL IsRightSideActive();
+    BOOL IsAvailCardActive();
     int ClearSideDeck();
     void ShowDisabledButtons();
     void OnAvailCardEntered(CSWGuiControl* pControl); void OnChosenCardEntered(CSWGuiControl* pControl);
 #ifndef _XBOX
-    int AddChosenCard(int nAvail, int nSlot);
+    BOOL AddChosenCard(int nAvail, int nSlot);
 #else
-    int AddChosenCard(int nAvail);
+    BOOL AddChosenCard(int nAvail);
 #endif
-    int RemoveChosenCard(int nSlot);
+    BOOL RemoveChosenCard(int nSlot);
 #ifndef _XBOX
     void HandleAvailCardDrop(CSWGuiControl* pControl);
     void HandleChosenCardDrop(CSWGuiControl* pControl);
@@ -180,13 +180,13 @@ public:
     CPazaakCard m_aChosen[ChosenCardCount];
     CSWGuiPanel* m_pWagerPopup;
 #ifdef _XBOX
-    int m_bChosenActive;
+    BOOL m_bChosenActive;
 #endif
     CSWGuiControl* m_pChosenCards;
 #ifndef _XBOX
     CSWGuiControl* m_pAvailCards;
 #endif
-    int m_bSideDeckFull;
+    BOOL m_bSideDeckFull;
     CSWPazaak* m_pPazaak;
     CSWGuiMessageBox m_cMessageBox;
     CSWGuiTutorial m_cTutorial;
@@ -204,7 +204,7 @@ public:
         STATE_EXIT_GAME = 12
     };
 
-    CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak, int bTutorial,
+    CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak, BOOL bTutorial,
                      unsigned long oidOpponent);
     virtual ~CSWGuiPazaakGame();
     virtual void Draw(float fElapsed);
@@ -214,7 +214,7 @@ public:
     int RefreshDisplay();
     void ReconnectSidedeckButtons();
     void HandleQuitDialog(CSWGuiControl* pControl);
-    int SetHandEnabled(int bEnabled);
+    int SetHandEnabled(BOOL bEnabled);
     void CancelHandAction();
     void HandleXButton(CSWGuiControl* pControl);
     void HandleBlackButton(CSWGuiControl* pControl);

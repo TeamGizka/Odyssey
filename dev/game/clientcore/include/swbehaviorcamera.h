@@ -30,7 +30,7 @@ extern float DesiredOrientation;
 extern int CameraHorzAxisFlip;
 extern int CameraVertAxisFlip;
 extern float ScreenFramePercentage;
-extern int bCameraSlideBack;
+extern BOOL bCameraSlideBack;
 extern float fBorderScaleExponent;
 
 #define CAMERA_YAW_HALF_TURN_TOLERANCE 0.0001f
@@ -70,7 +70,7 @@ public:
 
     enum SavedCameraType { SAVED_ON_A_STICK = 0, SAVED_FREE_LOOK = 1 };
 
-    int m_bValid;
+    BOOL m_bValid;
     int m_nCameraType;
     Gob* m_pCamera;
     SafePointer<CAurObject> m_pTarget;
@@ -146,7 +146,7 @@ public:
     void ClearCombatCamera();
     Vector GetPosition();
     void SetPosition(Vector vPosition);
-    void ChangeTarget(CAurObject* pTarget, int bSnap);
+    void ChangeTarget(CAurObject* pTarget, BOOL bSnap);
     void SetLookAtTarget(CSWCObject* pTarget);
     void ResetLastPosition(Vector vPosition, Quaternion qOrientation);
     Vector Control_ComputeDesiredPosition(Vector vPosition);
@@ -179,9 +179,9 @@ public:
     Vector m_vLastPosition;
     int m_nStyle;
 
-    int m_bResetToTargetOrientation;
+    BOOL m_bResetToTargetOrientation;
 #ifndef _XBOX
-    int m_bPreserveLastYaw;
+    BOOL m_bPreserveLastYaw;
 #endif
     int m_nHeightMode;
     float m_fPitch;
@@ -189,7 +189,7 @@ public:
     Vector m_vLookAtOffset;
     unsigned long m_oidLookAt;
 
-    int m_bKeepFramingOnViewAngle;
+    BOOL m_bKeepFramingOnViewAngle;
     float m_fPreviousDistance;
     float m_fViewAngle;
     float m_fShakeYaw;
@@ -200,15 +200,15 @@ public:
     float m_fPositionInterpSpeed;
 
     float m_fOrientationInterpAmount;
-    int m_bFollowingMove;
+    BOOL m_bFollowingMove;
 #ifdef _XBOX
-    int m_bTargetTowardCamera;
+    BOOL m_bTargetTowardCamera;
 #else
     char m_aReservedA8[4];
 #endif
-    int m_bKeepManualYaw;
+    BOOL m_bKeepManualYaw;
 #ifndef _XBOX
-    int m_bMouseCameraRotateToggle;
+    BOOL m_bMouseCameraRotateToggle;
     CSWRK4SplitAcceleration m_integrator;
     float m_fTurn;
     float m_fTilt;

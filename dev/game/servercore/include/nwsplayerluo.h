@@ -89,7 +89,7 @@ public:
     unsigned long m_nGold;
     short m_nArmorClass;
     short m_nEncumbranceState;
-    int m_bCanLevelUp;
+    BOOL m_bCanLevelUp;
     int m_nLevel;
     unsigned long m_nExperience;
     unsigned short m_nGuiSkills;
@@ -149,7 +149,7 @@ public:
     unsigned long m_nAppearanceState;
     unsigned char m_nAppearanceVariant;
     char m_nUnknown21[3];
-    int m_bUpdated;
+    BOOL m_bUpdated;
 
     unsigned char m_nObjectType;
     char m_nUnknown29;
@@ -170,7 +170,7 @@ public:
     unsigned char m_nAIState;
     char m_nUnknown65;
     unsigned short m_nActivity;
-    int m_bCombatState;
+    BOOL m_bCombatState;
     unsigned char m_nStealthMode;
     char m_nUnknown6D[3];
     unsigned long m_oidAITarget;
@@ -195,23 +195,23 @@ public:
     short m_nTemporaryHitPoints;
     short m_nMaxHitPoints;
     char m_nUnknownC2[2];
-    int m_bFreeWill;
-    int m_bPartyLeader;
-    int m_bSingletonParty;
-    int m_bInvitedToParty;
+    BOOL m_bFreeWill;
+    BOOL m_bPartyLeader;
+    BOOL m_bSingletonParty;
+    BOOL m_bInvitedToParty;
     CExoArrayList<unsigned long> m_lstTrapDetectedBy;
-    int m_bTrapFlag;
-    int m_bTrapFlagged;
+    BOOL m_bTrapFlag;
+    BOOL m_bTrapFlagged;
     int GetTrapFlagged() { return m_bTrapFlagged; }
     int m_nFaction;
-    int m_bLocked;
-    int GetLocked() { return m_bLocked; }
-    int m_bPlotObject;
+    BOOL m_bLocked;
+    BOOL GetLocked() { return m_bLocked; }
+    BOOL m_bPlotObject;
     unsigned char m_nAIStateReputation;
     char m_nUnknownF5[3];
-    int m_bSeen;
-    int m_bHeard;
-    int m_bInvisible;
+    BOOL m_bSeen;
+    BOOL m_bHeard;
+    BOOL m_bInvisible;
     unsigned short m_nRace;
     char m_nUnknown106[2];
     CExoString m_sTag;
@@ -222,7 +222,7 @@ public:
     char m_nClassCount[2];
     short m_nGoodEvilAlignment;
     char m_nUnknown11A[2];
-    int m_bDeadSelectable;
+    BOOL m_bDeadSelectable;
     int m_nAreaWaitState;
 
     unsigned char m_nStrengthBase;
@@ -243,8 +243,8 @@ public:
     short m_nMaxForcePoints;
     unsigned char m_nSkillBase[8];
     unsigned char m_nSkill[8];
-    int m_bDeleteNoFade;
-    int m_bKeepCorpse;
+    BOOL m_bDeleteNoFade;
+    BOOL m_bKeepCorpse;
     unsigned long m_nFadeOutTime;
     CLastUpdateObjectRecord m_aRecords[CLastUpdateObjectRecord::NUM_RECORDS];
 };
@@ -255,7 +255,7 @@ public:
     CResRef m_cPortrait;
     unsigned short m_nPortraitId;
     char m_nUnknown12[2];
-    int m_bUpdated;
+    BOOL m_bUpdated;
     unsigned long m_oidObject;
     unsigned short m_nAIStateFlags;
     unsigned char m_nAIState;
@@ -269,18 +269,18 @@ public:
     unsigned short m_nMaxHitPoints;
     unsigned char m_nAIStateReputation;
     char m_nUnknown31[3];
-    int m_bCombatState;
+    BOOL m_bCombatState;
     unsigned char m_nStealthMode;
     char m_nUnknown39[3];
     unsigned long m_oidArea;
     Vector m_vPosition;
     int m_nAreaWaitState;
-    int m_bFreeWill;
-    int m_bPartyLeader;
-    int m_bSingletonParty;
-    int m_bInvitedToParty;
+    BOOL m_bFreeWill;
+    BOOL m_bPartyLeader;
+    BOOL m_bSingletonParty;
+    BOOL m_bInvitedToParty;
     int m_nPoisonState;
-    int m_bDiseased;
+    BOOL m_bDiseased;
     unsigned short m_nCurrentForcePoints;
     unsigned short m_nForcePoints;
     unsigned short m_nTemporaryForcePoints;

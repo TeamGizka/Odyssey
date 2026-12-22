@@ -37,7 +37,7 @@ public:
     virtual void SetPosition(const Vector& vPosition)  // PC 0x0066B310  Xbox 0x000BAF30
     {
         CSWCObject::SetPosition(vPosition);
-        if (m_bStreaming == 0 && m_pSoundSource != NULL)
+        if (m_bStreaming == FALSE && m_pSoundSource != NULL)
         {
             m_pSoundSource->SetPosition(vPosition, 0.0f);
         }
@@ -46,10 +46,10 @@ public:
             m_pStreamingSource->SetPosition(vPosition);
         }
     }
-    virtual int LoadModel(const CResRef& cModel, unsigned char nModel,  // PC 0x0066B360
-                          unsigned char nFlags)
+    virtual BOOL LoadModel(const CResRef& cModel, unsigned char nModel,  // PC 0x0066B360
+                           unsigned char nFlags)
     {
-        return 0;
+        return FALSE;
     }
     virtual void UnloadModel(unsigned char nModel)  // PC 0x0060E760
     {
@@ -59,15 +59,15 @@ public:
     }
 
     void LoadFromMessage(CSWCMessage* pMessage);
-    int AddToArea(CSWCArea* pArea, CGameObjectArray* pObjectArray);
+    BOOL AddToArea(CSWCArea* pArea, CGameObjectArray* pObjectArray);
     void ChangeVolume(int nVolume);
     void ChangePitchVariation(float fVariation);
     void ChangeFixedVariance(float fVariance);
     void ChangePosition(const Vector& vPosition);
     void SetIsActive(int bActive);
-    void SetPositional(int bPositional)
+    void SetPositional(BOOL bPositional)
     {
-        if (m_bStreaming == 0 && m_pSoundSource != NULL)
+        if (m_bStreaming == FALSE && m_pSoundSource != NULL)
         {
             m_pSoundSource->Set3D(bPositional);
         }
@@ -76,9 +76,9 @@ public:
             m_pStreamingSource->Set3D(bPositional);
         }
     }
-    void SetLooping(int bLooping)
+    void SetLooping(BOOL bLooping)
     {
-        if (m_bStreaming == 0 && m_pSoundSource != NULL)
+        if (m_bStreaming == FALSE && m_pSoundSource != NULL)
         {
             m_pSoundSource->SetLooping(bLooping);
         }
@@ -87,10 +87,10 @@ public:
             m_pStreamingSource->SetLooping(bLooping);
         }
     }
-    int GetLooping();
+    BOOL GetLooping();
     void SetDistance(float fMin, float fMax)
     {
-        if (m_bStreaming == 0 && m_pSoundSource != NULL)
+        if (m_bStreaming == FALSE && m_pSoundSource != NULL)
         {
             m_pSoundSource->SetDistance(fMin, fMax);
         }
@@ -113,18 +113,18 @@ public:
 
     CExoSoundSource* m_pSoundSource;
     CExoStreamingSoundSource* m_pStreamingSource;
-    int m_bPlaying;
+    BOOL m_bPlaying;
     int m_nVolume;
     int m_nVolumeVariation;
     int m_nTimeOfDay;
-    int m_bActiveNow;
+    BOOL m_bActiveNow;
     float m_fHeight;
     float m_fPitchVariation;
     int m_nHourMask;
     float m_fFixedVariance;
-    int m_bRestart;
+    BOOL m_bRestart;
     unsigned char m_nGeneratedType;
-    int m_bRandomPosition;
+    BOOL m_bRandomPosition;
     float m_fRandomRangeX;
     float m_fRandomRangeY;
     CExoArrayList<CResRef>* m_pSounds;
@@ -133,12 +133,12 @@ public:
     int m_nIntervalVariation;
     int m_nIntervalTimer;
     int m_nSoundTimer;
-    int m_bContinuous;
-    int m_bRandomOrder;
-    int m_bFirstSound;
+    BOOL m_bContinuous;
+    BOOL m_bRandomOrder;
+    BOOL m_bFirstSound;
     unsigned long m_nLastUpdateDay;
     unsigned long m_nLastUpdateTime;
-    int m_bStreaming;
+    BOOL m_bStreaming;
 };
 
 #endif

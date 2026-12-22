@@ -36,19 +36,19 @@ CSWCDoor::CSWCDoor()
     g_pAppManager->GetClientExoApp()->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
     m_nLastUpdateDay = nDay;
     m_nLastUpdateTime = nTime;
-    m_bLockable = 0;
-    m_bNoVisibleModel = 0;
-    m_bTrapDetected = 0;
-    m_bTrap = 0;
-    m_bLocked = 0;
-    m_bHilighted = 0;
-    m_bAreaTransition = 0;
-    m_bUseable = 1;
+    m_bLockable = FALSE;
+    m_bNoVisibleModel = FALSE;
+    m_bTrapDetected = FALSE;
+    m_bTrap = FALSE;
+    m_bLocked = FALSE;
+    m_bHilighted = FALSE;
+    m_bAreaTransition = FALSE;
+    m_bUseable = TRUE;
     m_nAppearanceType = INITIAL_APPEARANCE_TYPE;
     m_nGenericType = INITIAL_GENERIC_TYPE;
     m_sModel = "";
     m_nDoorData = 0;
-    m_bStatic = 0;
+    m_bStatic = FALSE;
 }
 // PC 0x006825F0
 void CSWCDoor::UnloadModel()
@@ -61,7 +61,7 @@ void CSWCDoor::UnloadModel()
     }
 }
 // PC 0x0060E760
-void CSWCDoor::HilightDoor(int)
+void CSWCDoor::HilightDoor(BOOL)
 {
 }
 // PC 0x00646650
@@ -73,9 +73,9 @@ void CSWCDoor::UnloadModel(unsigned char nModel)
     }
 }
 // PC 0x00683CC0  Xbox 0x000BFD40
-void CSWCDoor::SetIsAreaTransition(int bAreaTransition)
+void CSWCDoor::SetIsAreaTransition(BOOL bAreaTransition)
 {
-    if (bAreaTransition == 0)
+    if (bAreaTransition == FALSE)
     {
         Gob* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
         if (pModel != 0)
@@ -321,8 +321,8 @@ unsigned char CSWCDoor::GetState()
     return m_nState;
 }
 // PC 0x006842E0  Xbox 0x000C03F0
-int CSWCDoor::LoadModel(const CResRef& cModel, unsigned char nModel,
-                        unsigned char nFlags)
+BOOL CSWCDoor::LoadModel(const CResRef& cModel, unsigned char nModel,
+                         unsigned char nFlags)
 {
     if (m_pAnimBase == 0)
     {
@@ -330,12 +330,12 @@ int CSWCDoor::LoadModel(const CResRef& cModel, unsigned char nModel,
         m_pAnimBase->m_bUseable = m_bUseable;
         if (m_pAnimBase == 0)
         {
-            return 0;
+            return FALSE;
         }
     }
     if (m_pAnimBase->LoadModel(cModel, nModel) == 0)
     {
-        return 0;
+        return FALSE;
     }
     Gob* pModel = static_cast<Gob*>(m_pAnimBase->GetModel(nModel));
     if (pModel != 0)
@@ -346,7 +346,7 @@ int CSWCDoor::LoadModel(const CResRef& cModel, unsigned char nModel,
                                  MODEL_CALLBACK_DELAY, 0);
     }
     cModel.CopyToString(m_sModel);
-    return 1;
+    return TRUE;
 }
 #ifndef _XBOX
 void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 0x00684410  Xbox 0x000C05C0
@@ -472,7 +472,7 @@ void CSWCDoor::UpdateAreaTransitionDisplay()  // PC 0x00684660  Xbox 0x000C0890
         }
 
         Gob* pPlayerModel = pPlayer->GetModel(254, 1);
-        int bVisible = TRUE;
+        BOOL bVisible = TRUE;
         if (pPlayerModel != NULL)
         {
             vIntersection.m_fZ = vStart.m_fZ =

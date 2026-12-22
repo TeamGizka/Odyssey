@@ -35,7 +35,7 @@ void CSWSStore::AIUpdate()
 unsigned long CSWSStore::CalculateItemBuyPrice(CSWSItem* pItem,
                                                unsigned long oidCreature)
 {
-    if (pItem->m_bPlotObject != 0)
+    if (pItem->m_bPlotObject != FALSE)
     {
         return 0;
     }
@@ -54,7 +54,7 @@ unsigned long CSWSStore::CalculateItemBuyPrice(CSWSItem* pItem,
 unsigned long CSWSStore::CalculateItemSellPrice(CSWSItem* pItem,
                                                 unsigned long oidCreature)
 {
-    if (pItem->m_bPlotObject != 0)
+    if (pItem->m_bPlotObject != FALSE)
     {
         return 0;
     }
@@ -71,7 +71,7 @@ int CSWSStore::RemoveItem(CSWSItem* pItem)
     return m_pItemRepository->RemoveItem(pItem);
 }
 // PC 0x005C6BB0  Xbox 0x00213EB0
-int CSWSStore::GetItemInInventory(unsigned long oidItem)
+BOOL CSWSStore::GetItemInInventory(unsigned long oidItem)
 {
     CServerExoApp* pServerExoApp;
     CSWSItem* pItem;
@@ -98,7 +98,7 @@ CSWSStore::~CSWSStore()
     }
 }
 // PC 0x005C6CD0  Xbox 0x00213FD0
-int CSWSStore::SaveStore(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSStore::SaveStore(CResGFF* pRes, CResStruct* pStruct)
 {
     TraceStoreItems();
     pRes->WriteFieldCExoString(pStruct, m_sTag, "Tag");
@@ -136,11 +136,11 @@ int CSWSStore::SaveStore(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldFLOAT(pStruct, m_vOrientation.m_fX, "XOrientation");
     pRes->WriteFieldFLOAT(pStruct, m_vOrientation.m_fY, "YOrientation");
     pRes->WriteFieldFLOAT(pStruct, m_vOrientation.m_fZ, "ZOrientation");
-    return 1;
+    return TRUE;
 }
 // PC 0x005C6E80  Xbox 0x00214180
 int CSWSStore::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                         int bLoadingGame)
+                         BOOL bLoadingGame)
 {
     TraceStoreItems();
     int result = (int)pArea;
@@ -187,7 +187,7 @@ void CSWSStore::EventHandler(unsigned long nEventId, unsigned long oidCaller,
     }
 }
 // PC 0x005C6F70  Xbox 0x00214280
-int CSWSStore::SellItem(CSWSItem* pItem, CSWSCreature* pCreature)
+BOOL CSWSStore::SellItem(CSWSItem* pItem, CSWSCreature* pCreature)
 {
     TraceStoreItems();
     if (pItem->m_bInfinite)
@@ -210,10 +210,10 @@ int CSWSStore::SellItem(CSWSItem* pItem, CSWSCreature* pCreature)
         unsigned long oidCaller = m_nId;
         return pCreature->AcquireItem(&pItem, oidCaller, OBJECT_INVALID, 1);
     }
-    return 0;
+    return FALSE;
 }
 // Dead code: not in the PC executable
-int CSWSStore::RemoveItemFromInventory(CSWSItem* pItem)
+BOOL CSWSStore::RemoveItemFromInventory(CSWSItem* pItem)
 {
     return m_pItemRepository->RemoveItem(pItem);
 }
@@ -223,10 +223,10 @@ void CSWSStore::RemoveCustomer(CSWSPlayer* pPlayer)
     m_oidCustomer = OBJECT_INVALID;
 }
 // PC 0x005C7180  Xbox 0x002144F0
-int CSWSStore::LoadStore(CResGFF* pRes, CResStruct* pStruct, int bFromTemplate)
+BOOL CSWSStore::LoadStore(CResGFF* pRes, CResStruct* pStruct, BOOL bFromTemplate)
 {
     CResStruct cItemStruct;
-    int bSuccess;
+    BOOL bSuccess;
     SetTag(pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, ""));
     m_lsName = pRes->ReadFieldCExoLocString(pStruct, "LocName", bSuccess,
                                           CExoLocString());
@@ -244,7 +244,7 @@ int CSWSStore::LoadStore(CResGFF* pRes, CResStruct* pStruct, int bFromTemplate)
     CExoArrayList<CSWSItem*> lstItems;
     CResList cItemList;
     CSWSItem* pItem;
-    int bHasList = pRes->GetList(&cItemList, pStruct, "ItemList");
+    BOOL bHasList = pRes->GetList(&cItemList, pStruct, "ItemList");
     if (bHasList)
     {
         for (unsigned long nIndex = 0; nIndex < pRes->GetListCount(&cItemList);
@@ -276,7 +276,7 @@ int CSWSStore::LoadStore(CResGFF* pRes, CResStruct* pStruct, int bFromTemplate)
                     }
                     if (pItem != NULL)
                     {
-                        int bInfinite = pRes->ReadFieldBYTE(
+                        BOOL bInfinite = pRes->ReadFieldBYTE(
                             &cItemStruct, "Infinite", bSuccess, 0);
                         pItem->m_bInfinite = bInfinite;
                         unsigned long nCost = pItem->GetCost();
@@ -306,13 +306,13 @@ int CSWSStore::LoadStore(CResGFF* pRes, CResStruct* pStruct, int bFromTemplate)
     unsigned long oidStore = m_nId;
     g_pAppManager->GetServerExoApp()->GetModule()->AddObjectToLookupTable(
         m_sTag, oidStore);
-    return 1;
+    return TRUE;
 }
 // PC 0x005C7610  Xbox 0x00214980
-int CSWSStore::AcquireItem(CSWSItem* pItem)
+BOOL CSWSStore::AcquireItem(CSWSItem* pItem)
 {
-    if (pItem == NULL || pItem->m_bPlotObject != 0)
-        return 0;
+    if (pItem == NULL || pItem->m_bPlotObject != FALSE)
+        return FALSE;
 
     pItem->SetIdentified(1);
     unsigned long oidPossessor = pItem->m_oidPossessor;
@@ -342,13 +342,13 @@ int CSWSStore::AcquireItem(CSWSItem* pItem)
         if (pInventoryItem->m_bInfinite)
         {
             delete pItem;
-            return 1;
+            return TRUE;
         }
         else
         {
             ++pInventoryItem->m_nStackSize;
             delete pItem;
-            return 1;
+            return TRUE;
         }
     }
     else
@@ -358,7 +358,7 @@ int CSWSStore::AcquireItem(CSWSItem* pItem)
     }
 }
 // PC 0x005C70C0  Xbox 0x002143D0
-int CSWSStore::AddItemToInventory(CSWSItem** ppItem)
+BOOL CSWSStore::AddItemToInventory(CSWSItem** ppItem)
 {
     if (NWSSTORE_DEBUG)
     {
@@ -370,13 +370,13 @@ int CSWSStore::AddItemToInventory(CSWSItem** ppItem)
     if (pItem == NULL)
     {
         m_pItemRepository->AddItem(ppItem, 1, 0, 1);
-        return 1;
+        return TRUE;
     }
 
     if (pItem->GetCost() <= nCost)
     {
         m_pItemRepository->AddItem(ppItem, 1, 0, 1);
-        return 1;
+        return TRUE;
     }
     else
     {
@@ -391,34 +391,34 @@ int CSWSStore::AddItemToInventory(CSWSItem** ppItem)
                 if (pItem->GetCost() > nCost)
                 {
                     m_pItemRepository->InsertItem(*ppItem, nIndex);
-                    return 1;
+                    return TRUE;
                 }
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x005C7760  Xbox 0x00214AD0
-int CSWSStore::LoadFromTemplate(const CResRef& cResRef, int bFromTemplate)
+BOOL CSWSStore::LoadFromTemplate(const CResRef& cResRef, BOOL bFromTemplate)
 {
     CResStruct stTop;
     CResGFF* pRes = new CResGFF(RESTYPE_UTM, "UTM ", cResRef);
 
-    if (pRes->m_bLoaded == 0)
+    if (pRes->m_bLoaded == FALSE)
     {
         delete pRes;
         CExoString sMessage;
         CExoString sResRef;
         cResRef.CopyToString(sResRef);
         sMessage.Format("Store template %s doesn't exist.\n", sResRef.CStr());
-        return 0;
+        return FALSE;
     }
     else
     {
         pRes->GetTopLevelStruct(&stTop);
         LoadStore(pRes, &stTop, bFromTemplate);
         delete pRes;
-        return 1;
+        return TRUE;
     }
 }
 

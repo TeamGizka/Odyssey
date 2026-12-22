@@ -2,7 +2,7 @@
 // PC 0x005D4C30  Xbox 0x0015BA10
 CResNCS::CResNCS()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nNCSSize = 0;
     m_pNCSData = NULL;
 }
@@ -21,57 +21,57 @@ unsigned long CResNCS::GetNCSSize()
     return m_nNCSSize;
 }
 // Dead code: not in the PC executable
-int CResNCS::IsLoaded()
+BOOL CResNCS::IsLoaded()
 {
     return m_bServiced;
 }
 // PC 0x00710E60
-int CResNCS::OnResourceFreed()
+BOOL CResNCS::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nNCSSize = 0;
     m_pNCSData = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x005D4C60
-int CResNCS::OnResourceServiced()
+BOOL CResNCS::OnResourceServiced()
 {
     unsigned char* pData;
 
     pData = (unsigned char*)m_pResource;
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nNCSSize = m_nSize;
     m_pNCSData = pData;
-    m_bServiced = 1;
-    return 1;
+    m_bServiced = TRUE;
+    return TRUE;
 }
 // PC 0x005D4C60
-int CResMDX::OnResourceServiced()
+BOOL CResMDX::OnResourceServiced()
 {
     unsigned char* pData;
 
     pData = (unsigned char*)m_pResource;
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nMDXSize = m_nSize;
     m_pMDXData = pData;
-    m_bServiced = 1;
-    return 1;
+    m_bServiced = TRUE;
+    return TRUE;
 }

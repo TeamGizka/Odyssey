@@ -372,14 +372,14 @@ class CResNSS : public CRes
 public:
     CResNSS();
     virtual ~CResNSS();
-    virtual int OnResourceFreed();
-    virtual int OnResourceServiced();
+    virtual BOOL OnResourceFreed();
+    virtual BOOL OnResourceServiced();
 
     char* GetNSSDataPtr();
     unsigned long GetNSSSize();
-    int IsLoaded();
+    BOOL IsLoaded();
 
-    int m_bServiced;
+    BOOL m_bServiced;
     unsigned long m_nNSSSize;
     unsigned char* m_pNSSData;
 };
@@ -673,7 +673,7 @@ public:
     int DetermineLocationOfCode();
     int ResolveLabels();
     int GetStructureField(const CExoString& sStructureName, const CExoString& sFieldName);
-    int FoundReturnStatementOnAllBranches(CScriptParseTreeNode* pNode);
+    BOOL FoundReturnStatementOnAllBranches(CScriptParseTreeNode* pNode);
     void ClearAllSymbolLists();
     int CleanUpAfterCompile(int nReturnValue, CScriptParseTreeNode* pReturnTree);
     int AddSymbolToLabelList(const CExoString& sSymbolName, int nLocationPointer);
@@ -759,8 +759,8 @@ public:
 
     void TokenInitialize();
     void PushSRStack(int nState, int nRule, int nTerm, CScriptParseTreeNode* pCurrentTree);
-    int PopSRStack(int* pnState, int* pnRule, int* pnTerm, CScriptParseTreeNode** ppCurrentTree,
-                   CScriptParseTreeNode** ppReturnTree);
+    BOOL PopSRStack(int* pnState, int* pnRule, int* pnTerm, CScriptParseTreeNode** ppCurrentTree,
+                    CScriptParseTreeNode** ppReturnTree);
     void ModifySRStackReturnTree(CScriptParseTreeNode* pReturnTree);
     CScriptParseTreeNode* DuplicateScriptParseTree(CScriptParseTreeNode* pNode);
     void DeleteCompileStack();

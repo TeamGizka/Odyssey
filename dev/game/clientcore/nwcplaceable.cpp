@@ -31,16 +31,16 @@ CSWCPlaceable::CSWCPlaceable()
                                                                   &nTime);
     m_nLastUpdateDay = nDay;
     m_nLastUpdateTime = nTime;
-    m_bTrap = 0;
-    m_bTrapDetected = 0;
-    m_bPlotObject = 0;
-    m_bLockable = 0;
-    m_bLocked = 0;
-    m_bUseable = 0;
+    m_bTrap = FALSE;
+    m_bTrapDetected = FALSE;
+    m_bPlotObject = FALSE;
+    m_bLockable = FALSE;
+    m_bLocked = FALSE;
+    m_bUseable = FALSE;
     m_bSelectable = 1;
-    m_bTrapDisarmable = 1;
-    m_bHilighted = 0;
-    m_bHasDescription = 0;
+    m_bTrapDisarmable = TRUE;
+    m_bHilighted = FALSE;
+    m_bHasDescription = FALSE;
     m_nAppearance = -1;
     m_nTrapType = -1;
     m_nTrapDisarmDC = 0;
@@ -51,21 +51,21 @@ CSWCPlaceable::CSWCPlaceable()
     m_nHilightTime = 0;
 }
 // PC 0x006823F0  Xbox 0x000B7560
-int CSWCPlaceable::LoadModel(const CResRef& cModel, unsigned char nModel,
-                             unsigned char nFlags)
+BOOL CSWCPlaceable::LoadModel(const CResRef& cModel, unsigned char nModel,
+                              unsigned char nFlags)
 {
     if (m_pAnimBase == NULL)
     {
         m_pAnimBase = new CSWCAnimBasePlaceable;
         if (m_pAnimBase == NULL)
         {
-            return 0;
+            return FALSE;
         }
     }
 
     if (m_pAnimBase->LoadModel(cModel, nModel) == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     Gob* pModel = static_cast<Gob*>(m_pAnimBase->GetModel(nModel));
@@ -92,7 +92,7 @@ int CSWCPlaceable::LoadModel(const CResRef& cModel, unsigned char nModel,
         m_fHeadHitHeight = 1.5f;
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x006825F0
 void CSWCPlaceable::UnloadModel()
@@ -105,7 +105,7 @@ void CSWCPlaceable::UnloadModel()
     }
 }
 // PC 0x0060E760
-void CSWCPlaceable::HilightPlaceable(int)
+void CSWCPlaceable::HilightPlaceable(BOOL)
 {
 }
 // PC 0x00682620  Xbox 0x000B7760
@@ -146,7 +146,7 @@ void CSWCPlaceable::BashPlaceable(unsigned long oidUser,
     }
 }
 // PC 0x006826E0  Xbox 0x000B7820
-int CSWCPlaceable::LoadLight()
+BOOL CSWCPlaceable::LoadLight()
 {
 
     Vector vColor;
@@ -284,12 +284,12 @@ void CSWCPlaceable::UnloadLight()
     }
 }
 // PC 0x00682C60  Xbox 0x000B7DB0
-int CSWCPlaceable::ApplyShadowBlob()
+BOOL CSWCPlaceable::ApplyShadowBlob()
 {
     CExoString sShadowModel;
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     int nShadowSize;
@@ -303,7 +303,7 @@ int CSWCPlaceable::ApplyShadowBlob()
     }
     if (bFailed)
     {
-        return 1;
+        return TRUE;
     }
 
     switch (nShadowSize)
@@ -326,7 +326,7 @@ int CSWCPlaceable::ApplyShadowBlob()
     {
         m_pAnimBase->TurnOffShadows();
     }
-    int bResult = m_pAnimBase->ApplyShadowBlob(sShadowModel);
+    BOOL bResult = m_pAnimBase->ApplyShadowBlob(sShadowModel);
     if (!m_bShadowsVisible)
     {
         HideShadowBlob();
@@ -364,7 +364,7 @@ CSWSPlaceable* CSWCPlaceable::GetServerPlaceable()
 void CSWCPlaceable::SetAppearance(unsigned char nAppearance)
 {
     m_nAppearance = nAppearance;
-    int bHitCheck = 0;
+    BOOL bHitCheck = FALSE;
     {
         CExoString sColumn("HitCheck");
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -375,12 +375,12 @@ void CSWCPlaceable::SetAppearance(unsigned char nAppearance)
     Gob* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
     if (pModel != NULL)
     {
-        pModel->SetIgnoreHitCheck(bHitCheck == 0);
+        pModel->SetIgnoreHitCheck(bHitCheck == FALSE);
     }
 
     if (m_pAnimBase != NULL)
     {
-        int bNonCull;
+        BOOL bNonCull;
         CExoString sColumn("NonCull");
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* pPlaceables = p2DArrays->m_pPlaceables;
@@ -413,7 +413,7 @@ float CSWCPlaceable::GetCanSeeHeight()
 unsigned char CSWCPlaceable::GetReticlePoint(Vector& vPoint)
 {
     CSWSPlaceable* pPlaceable = GetServerPlaceable();
-    if (pPlaceable != NULL && pPlaceable->m_bIsCorpse != 0)
+    if (pPlaceable != NULL && pPlaceable->m_bIsCorpse != FALSE)
     {
         Gob* pModel = (Gob*)m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
         if (pModel != NULL)
@@ -542,7 +542,7 @@ void CSWCPlaceable::AnimationUpdate()
             m_nCurrentAnimation = nAnimation;
             if (m_bOutOfPlace)
             {
-                m_bOutOfPlace = 0;
+                m_bOutOfPlace = FALSE;
                 Vector vPosition = m_vPosition;
                 Vector vOrientation = m_vOrientation;
                 m_pAnimBase->SetPosition(vPosition);
@@ -553,14 +553,14 @@ void CSWCPlaceable::AnimationUpdate()
             }
             if (AnimationPlayOutOfPlace(nAnimation))
             {
-                m_bOutOfPlace = 1;
+                m_bOutOfPlace = TRUE;
                 Vector vPosition;
                 Quaternion qOrientation;
                 m_pAnimBase->SetPosition(vPosition);
                 m_pAnimBase->SetOrientation(qOrientation);
                 m_pAnimBase->SetAlwaysRender(1);
                 m_pAnimBase->SetInCutscene(1);
-                m_bPlayedOutOfPlace = 1;
+                m_bPlayedOutOfPlace = TRUE;
             }
             m_pAnimBase->SetAnimation(nAnimation, fSpeed, 1, 0.0f);
             m_nAnimationTimer = nLength;
@@ -574,7 +574,7 @@ void CSWCPlaceable::AnimationUpdate()
             {
                 CExoString sSound;
                 int nSoundAppType;
-                int bSound;
+                BOOL bSound;
                 {
                     int nAppearance = m_nAppearance;
                     CExoString sColumn("SoundAppType");
@@ -639,14 +639,14 @@ void CSWCPlaceable::AnimationUpdate()
     }
 }
 // PC 0x00683630  Xbox 0x000B8840
-int CSWCPlaceable::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
+BOOL CSWCPlaceable::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
 {
     if (GetServerObject() != NULL)
     {
         CSWSPlaceable* pPlaceable = GetServerObject()->AsSWSPlaceable();
-        if (pPlaceable != NULL && pPlaceable->m_bIsCorpse != 0)
+        if (pPlaceable != NULL && pPlaceable->m_bIsCorpse != FALSE)
         {
-            return 1;
+            return TRUE;
         }
     }
 

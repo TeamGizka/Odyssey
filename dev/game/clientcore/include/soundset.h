@@ -36,7 +36,7 @@ public:
     CSoundSet(const CResRef& cResRef);
     virtual ~CSoundSet();
 
-    int GetStrres(unsigned short nSound, STR_RES& strRes);
+    BOOL GetStrres(unsigned short nSound, STR_RES& strRes);
 };
 
 class CSoundSetList

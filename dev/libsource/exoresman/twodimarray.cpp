@@ -33,13 +33,13 @@ int C2DA::GetColumnIndex(const CExoString& sColumnLabel)
     return -1;
 }
 // PC 0x00413190  Xbox 0x001443D0
-int C2DA::GetCExoStringEntry(int nRow, int nColumn, CExoString* psEntry)
+BOOL C2DA::GetCExoStringEntry(int nRow, int nColumn, CExoString* psEntry)
 {
     if (nRow < 0 || nRow >= m_nNumRows || nColumn < 0 ||
         nColumn >= m_nNumColumns)
     {
         *psEntry = m_sDefault;
-        return 0;
+        return FALSE;
     }
 
     if (m_bPacked)
@@ -52,22 +52,22 @@ int C2DA::GetCExoStringEntry(int nRow, int nColumn, CExoString* psEntry)
     if (m_ppEntries[nRow][nColumn] == "")
     {
         *psEntry = "";
-        return 0;
+        return FALSE;
     }
 
     *psEntry = m_ppEntries[nRow][nColumn];
     return psEntry->GetLength() > 0;
 }
 // PC 0x00413270  Xbox 0x001444B0
-int C2DA::GetCExoStringEntry(int nRow, const CExoString& sColumn,
-                             CExoString* psEntry)
+BOOL C2DA::GetCExoStringEntry(int nRow, const CExoString& sColumn,
+                              CExoString* psEntry)
 {
     int nColumn = GetColumnIndex(sColumn);
 
     if (nRow < 0 || nRow >= m_nNumRows || nColumn == -1)
     {
         *psEntry = m_sDefault;
-        return 0;
+        return FALSE;
     }
 
     if (m_bPacked)
@@ -80,20 +80,20 @@ int C2DA::GetCExoStringEntry(int nRow, const CExoString& sColumn,
     if (m_ppEntries[nRow][nColumn] == "")
     {
         *psEntry = "";
-        return 0;
+        return FALSE;
     }
 
     *psEntry = m_ppEntries[nRow][nColumn];
     return psEntry->GetLength() > 0;
 }
 // PC 0x00413350  Xbox 0x00144590
-int C2DA::GetFLOATEntry(int nRow, int nColumn, float* pfEntry)
+BOOL C2DA::GetFLOATEntry(int nRow, int nColumn, float* pfEntry)
 {
     if (nRow < 0 || nRow >= m_nNumRows || nColumn < 0 ||
         nColumn >= m_nNumColumns)
     {
         *pfEntry = m_sDefault.AsFLOAT();
-        return 0;
+        return FALSE;
     }
 
     if (m_bPacked)
@@ -108,21 +108,21 @@ int C2DA::GetFLOATEntry(int nRow, int nColumn, float* pfEntry)
     if (m_ppEntries[nRow][nColumn] == "")
     {
         *pfEntry = 0.0f;
-        return 0;
+        return FALSE;
     }
 
     *pfEntry = m_ppEntries[nRow][nColumn].AsFLOAT();
-    return 1;
+    return TRUE;
 }
 // PC 0x00413430  Xbox 0x00144670
-int C2DA::GetFLOATEntry(int nRow, const CExoString& sColumn, float* pfEntry)
+BOOL C2DA::GetFLOATEntry(int nRow, const CExoString& sColumn, float* pfEntry)
 {
     int nColumn = GetColumnIndex(sColumn);
 
     if (nRow < 0 || nRow >= m_nNumRows || nColumn == -1)
     {
         *pfEntry = m_sDefault.AsFLOAT();
-        return 0;
+        return FALSE;
     }
 
     if (m_bPacked)
@@ -137,20 +137,20 @@ int C2DA::GetFLOATEntry(int nRow, const CExoString& sColumn, float* pfEntry)
     if (m_ppEntries[nRow][nColumn] == "")
     {
         *pfEntry = 0.0f;
-        return 0;
+        return FALSE;
     }
 
     *pfEntry = m_ppEntries[nRow][nColumn].AsFLOAT();
-    return 1;
+    return TRUE;
 }
 // PC 0x00413510  Xbox 0x00144750
-int C2DA::GetINTEntry(int nRow, int nColumn, int* pnEntry)
+BOOL C2DA::GetINTEntry(int nRow, int nColumn, int* pnEntry)
 {
     if (nRow < 0 || nRow >= m_nNumRows || nColumn < 0 ||
         nColumn >= m_nNumColumns)
     {
         *pnEntry = m_sDefault.AsINT();
-        return 0;
+        return FALSE;
     }
 
     if (m_bPacked)
@@ -165,7 +165,7 @@ int C2DA::GetINTEntry(int nRow, int nColumn, int* pnEntry)
     if (m_ppEntries[nRow][nColumn] == "")
     {
         *pnEntry = 0;
-        return 0;
+        return FALSE;
     }
 
     if (m_ppEntries[nRow][nColumn].GetLength() > 2 &&
@@ -174,21 +174,21 @@ int C2DA::GetINTEntry(int nRow, int nColumn, int* pnEntry)
          m_ppEntries[nRow][nColumn].CStr()[1] == 'X'))
     {
         sscanf(m_ppEntries[nRow][nColumn].CStr(), "%x", pnEntry);
-        return 1;
+        return TRUE;
     }
 
     *pnEntry = m_ppEntries[nRow][nColumn].AsINT();
-    return 1;
+    return TRUE;
 }
 // PC 0x00413660  Xbox 0x001448A0
-int C2DA::GetINTEntry(int nRow, const CExoString& sColumn, int* pnEntry)
+BOOL C2DA::GetINTEntry(int nRow, const CExoString& sColumn, int* pnEntry)
 {
     int nColumn = GetColumnIndex(sColumn);
 
     if (nRow < 0 || nRow >= m_nNumRows || nColumn == -1)
     {
         *pnEntry = m_sDefault.AsINT();
-        return 0;
+        return FALSE;
     }
 
     if (m_bPacked)
@@ -203,7 +203,7 @@ int C2DA::GetINTEntry(int nRow, const CExoString& sColumn, int* pnEntry)
     if (m_ppEntries[nRow][nColumn] == "")
     {
         *pnEntry = 0;
-        return 0;
+        return FALSE;
     }
 
     if (m_ppEntries[nRow][nColumn].GetLength() > 2 &&
@@ -212,22 +212,22 @@ int C2DA::GetINTEntry(int nRow, const CExoString& sColumn, int* pnEntry)
          m_ppEntries[nRow][nColumn].CStr()[1] == 'X'))
     {
         sscanf(m_ppEntries[nRow][nColumn].CStr(), "%x", pnEntry);
-        return 1;
+        return TRUE;
     }
 
     *pnEntry = m_ppEntries[nRow][nColumn].AsINT();
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
-int C2DA::SetBlankEntry(int nRow, int nColumn)
+BOOL C2DA::SetBlankEntry(int nRow, int nColumn)
 {
     if (nRow < 0 || nRow >= m_nNumRows || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        return 0;
+        return FALSE;
     }
 
     m_ppEntries[nRow][nColumn] = "";
-    return 1;
+    return TRUE;
 }
 // PC 0x004137B0  Xbox 0x001449F0
 unsigned long C2DA::GetNextLineLength(char* pData, unsigned long nSize)
@@ -247,13 +247,13 @@ unsigned long C2DA::GetNextLineLength(char* pData, unsigned long nSize)
     return nLength;
 }
 // PC 0x004137E0  Xbox 0x00144A20
-int C2DA::GetNextToken(char** ppData, unsigned long* pnSize, char* szToken,
-                       unsigned long* pnSkipped)
+BOOL C2DA::GetNextToken(char** ppData, unsigned long* pnSize, char* szToken,
+                        unsigned long* pnSkipped)
 {
     if (*pnSize == 0)
     {
         *szToken = 0;
-        return 0;
+        return FALSE;
     }
 
     char* pData = *ppData;
@@ -317,7 +317,7 @@ int C2DA::GetNextToken(char** ppData, unsigned long* pnSize, char* szToken,
     return nCount > 0;
 }
 // PC 0x00413CC0  Xbox 0x00145340
-C2DA::C2DA(CResRef cResRef, int bRequest)
+C2DA::C2DA(CResRef cResRef, BOOL bRequest)
 {
     m_ppEntries = NULL;
     m_pRowLabels = NULL;
@@ -325,8 +325,8 @@ C2DA::C2DA(CResRef cResRef, int bRequest)
     m_nNumRows = 0;
     m_nNumColumns = 0;
     m_sDefault = "";
-    m_bLoaded = 0;
-    m_bPacked = 0;
+    m_bLoaded = FALSE;
+    m_bPacked = FALSE;
     m_pEntryData = NULL;
     m_pEntryOffsets = NULL;
     m_pRowLabelOffsets = NULL;
@@ -340,8 +340,8 @@ C2DA::~C2DA()
     Unload2DArray();
 }
 // PC 0x00413DE0  Xbox 0x00145460
-int C2DA::GetCExoStringEntry(const CExoString& sRow, const CExoString& sColumn,
-                             CExoString* psEntry)
+BOOL C2DA::GetCExoStringEntry(const CExoString& sRow, const CExoString& sColumn,
+                              CExoString* psEntry)
 {
     int nRow = GetRowIndex(sRow);
     int nColumn = GetColumnIndex(sColumn);
@@ -349,7 +349,7 @@ int C2DA::GetCExoStringEntry(const CExoString& sRow, const CExoString& sColumn,
     if (nRow == -1 || nColumn == -1)
     {
         *psEntry = m_sDefault;
-        return 0;
+        return FALSE;
     }
 
     if (m_bPacked)
@@ -362,22 +362,22 @@ int C2DA::GetCExoStringEntry(const CExoString& sRow, const CExoString& sColumn,
     if (m_ppEntries[nRow][nColumn] == "")
     {
         *psEntry = "";
-        return 0;
+        return FALSE;
     }
 
     *psEntry = m_ppEntries[nRow][nColumn];
     return psEntry->GetLength() > 0;
 }
 // PC 0x00413EC0
-int C2DA::GetCExoStringEntry(const CExoString& sRow, int nColumn,
-                             CExoString* psEntry)
+BOOL C2DA::GetCExoStringEntry(const CExoString& sRow, int nColumn,
+                              CExoString* psEntry)
 {
     int nRow = GetRowIndex(sRow);
 
     if (nRow == -1 || nColumn < 0 || nColumn >= m_nNumColumns)
     {
         *psEntry = m_sDefault;
-        return 0;
+        return FALSE;
     }
 
     if (m_bPacked)
@@ -390,15 +390,15 @@ int C2DA::GetCExoStringEntry(const CExoString& sRow, int nColumn,
     if (m_ppEntries[nRow][nColumn] == "")
     {
         *psEntry = "";
-        return 0;
+        return FALSE;
     }
 
     *psEntry = m_ppEntries[nRow][nColumn];
     return psEntry->GetLength() > 0;
 }
 // PC 0x00413FA0  Xbox 0x00145540
-int C2DA::GetFLOATEntry(const CExoString& sRow, const CExoString& sColumn,
-                        float* pfEntry)
+BOOL C2DA::GetFLOATEntry(const CExoString& sRow, const CExoString& sColumn,
+                         float* pfEntry)
 {
     int nRow = GetRowIndex(sRow);
     int nColumn = GetColumnIndex(sColumn);
@@ -406,7 +406,7 @@ int C2DA::GetFLOATEntry(const CExoString& sRow, const CExoString& sColumn,
     if (nRow == -1 || nColumn == -1)
     {
         *pfEntry = m_sDefault.AsFLOAT();
-        return 0;
+        return FALSE;
     }
 
     if (m_bPacked)
@@ -421,21 +421,21 @@ int C2DA::GetFLOATEntry(const CExoString& sRow, const CExoString& sColumn,
     if (m_ppEntries[nRow][nColumn] == "")
     {
         *pfEntry = 0.0f;
-        return 0;
+        return FALSE;
     }
 
     *pfEntry = m_ppEntries[nRow][nColumn].AsFLOAT();
-    return 1;
+    return TRUE;
 }
 // PC 0x00414080
-int C2DA::GetFLOATEntry(const CExoString& sRow, int nColumn, float* pfEntry)
+BOOL C2DA::GetFLOATEntry(const CExoString& sRow, int nColumn, float* pfEntry)
 {
     int nRow = GetRowIndex(sRow);
 
     if (nRow == -1 || nColumn < 0 || nColumn >= m_nNumColumns)
     {
         *pfEntry = m_sDefault.AsFLOAT();
-        return 0;
+        return FALSE;
     }
 
     if (m_bPacked)
@@ -450,11 +450,11 @@ int C2DA::GetFLOATEntry(const CExoString& sRow, int nColumn, float* pfEntry)
         *pfEntry = m_ppEntries[nRow][nColumn].AsFLOAT();
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x00414110  Xbox 0x00145620
-int C2DA::GetINTEntry(const CExoString& sRow, const CExoString& sColumn,
-                      int* pnEntry)
+BOOL C2DA::GetINTEntry(const CExoString& sRow, const CExoString& sColumn,
+                       int* pnEntry)
 {
     int nRow = GetRowIndex(sRow);
     int nColumn = GetColumnIndex(sColumn);
@@ -462,7 +462,7 @@ int C2DA::GetINTEntry(const CExoString& sRow, const CExoString& sColumn,
     if (nRow == -1 || nColumn == -1)
     {
         *pnEntry = m_sDefault.AsINT();
-        return 0;
+        return FALSE;
     }
 
     if (m_bPacked)
@@ -477,7 +477,7 @@ int C2DA::GetINTEntry(const CExoString& sRow, const CExoString& sColumn,
     if (m_ppEntries[nRow][nColumn] == "")
     {
         *pnEntry = 0;
-        return 0;
+        return FALSE;
     }
 
     if (m_ppEntries[nRow][nColumn].GetLength() > 2 &&
@@ -486,21 +486,21 @@ int C2DA::GetINTEntry(const CExoString& sRow, const CExoString& sColumn,
          m_ppEntries[nRow][nColumn].CStr()[1] == 'X'))
     {
         sscanf(m_ppEntries[nRow][nColumn].CStr(), "%x", pnEntry);
-        return 1;
+        return TRUE;
     }
 
     *pnEntry = m_ppEntries[nRow][nColumn].AsINT();
-    return 1;
+    return TRUE;
 }
 // PC 0x00414260  Xbox 0x00145770
-int C2DA::GetINTEntry(const CExoString& sRow, int nColumn, int* pnEntry)
+BOOL C2DA::GetINTEntry(const CExoString& sRow, int nColumn, int* pnEntry)
 {
     int nRow = GetRowIndex(sRow);
 
     if (nRow == -1 || nColumn < 0 || nColumn >= m_nNumColumns)
     {
         *pnEntry = m_sDefault.AsINT();
-        return 0;
+        return FALSE;
     }
 
     if (m_bPacked)
@@ -515,7 +515,7 @@ int C2DA::GetINTEntry(const CExoString& sRow, int nColumn, int* pnEntry)
     if (m_ppEntries[nRow][nColumn] == "")
     {
         *pnEntry = 0;
-        return 0;
+        return FALSE;
     }
 
     if (m_ppEntries[nRow][nColumn].GetLength() > 2 &&
@@ -524,14 +524,14 @@ int C2DA::GetINTEntry(const CExoString& sRow, int nColumn, int* pnEntry)
          m_ppEntries[nRow][nColumn].CStr()[1] == 'X'))
     {
         sscanf(m_ppEntries[nRow][nColumn].CStr(), "%x", pnEntry);
-        return 1;
+        return TRUE;
     }
 
     *pnEntry = m_ppEntries[nRow][nColumn].AsINT();
-    return 1;
+    return TRUE;
 }
 // PC 0x004143B0  Xbox 0x001458C0
-int C2DA::Load2DArray()
+BOOL C2DA::Load2DArray()
 {
     unsigned long nSize;
     char* pData;
@@ -549,12 +549,12 @@ int C2DA::Load2DArray()
 
     if (!m_pRes->Demand())
     {
-        return 0;
+        return FALSE;
     }
 
     pData = (char*)m_pRes->Get2DADataPtr();
     nSize = m_pRes->Get2DASize();
-    int bPacked = m_pRes->m_bPacked;
+    BOOL bPacked = m_pRes->m_bPacked;
     m_bPacked = bPacked;
 
     SkipNewLines(&pData, &nSize);
@@ -611,9 +611,9 @@ int C2DA::Load2DArray()
 
     if (m_nNumColumns <= 0)
     {
-        m_bLoaded = 1;
+        m_bLoaded = TRUE;
         Unload2DArray();
-        return 0;
+        return FALSE;
     }
 
     if (m_bPacked)
@@ -663,9 +663,9 @@ int C2DA::Load2DArray()
 
         if (m_pColumnLabels == NULL)
         {
-            m_bLoaded = 1;
+            m_bLoaded = TRUE;
             Unload2DArray();
-            return 0;
+            return FALSE;
         }
 
         i = 0;
@@ -699,27 +699,27 @@ int C2DA::Load2DArray()
 
         if (m_nNumRows == 0)
         {
-            m_bLoaded = 1;
+            m_bLoaded = TRUE;
             m_pRes->Release();
-            return 1;
+            return TRUE;
         }
 
         m_pRowLabels = new CExoString[m_nNumRows];
 
         if (m_pRowLabels == NULL)
         {
-            m_bLoaded = 1;
+            m_bLoaded = TRUE;
             Unload2DArray();
-            return 0;
+            return FALSE;
         }
 
         m_ppEntries = new CExoString*[m_nNumRows];
 
         if (m_pRowLabels == NULL)
         {
-            m_bLoaded = 1;
+            m_bLoaded = TRUE;
             Unload2DArray();
-            return 0;
+            return FALSE;
         }
 
         for (i = 0; i < m_nNumRows; i++)
@@ -728,9 +728,9 @@ int C2DA::Load2DArray()
 
             if (m_ppEntries[i] == NULL)
             {
-                m_bLoaded = 1;
+                m_bLoaded = TRUE;
                 Unload2DArray();
-                return 0;
+                return FALSE;
             }
         }
 
@@ -775,8 +775,8 @@ int C2DA::Load2DArray()
         m_pRes->Release();
     }
 
-    m_bLoaded = 1;
-    return 1;
+    m_bLoaded = TRUE;
+    return TRUE;
 }
 // PC 0x004138B0  Xbox 0x00144AF0
 int C2DA::GetRowIndex(const CExoString& sRowLabel)
@@ -808,7 +808,7 @@ int C2DA::GetRowIndex(const CExoString& sRowLabel)
     return -1;
 }
 // PC 0x00413940  Xbox 0x00144B80
-int C2DA::SkipNewLines(char** ppData, unsigned long* pnSize)
+BOOL C2DA::SkipNewLines(char** ppData, unsigned long* pnSize)
 {
     unsigned long nSize = *pnSize;
     unsigned long nSkipped = 0;
@@ -901,8 +901,8 @@ void C2DA::Unload2DArray()
         m_nNumColumns = 0;
         m_sDefault = "";
         m_pRes->Release();
-        m_bLoaded = 0;
-        m_bPacked = 0;
+        m_bLoaded = FALSE;
+        m_bPacked = FALSE;
         m_pEntryData = NULL;
         m_pEntryOffsets = NULL;
         delete[] m_pRowLabelOffsets;
@@ -914,7 +914,7 @@ void C2DA::Unload2DArray()
 }
 // Dead code: not in the PC executable
 // Xbox 0x00144D20
-int C2DA::SaveBinary2da(char* sFileName)
+BOOL C2DA::SaveBinary2da(char* sFileName)
 {
     int nRow;
     int nColumn;
@@ -929,7 +929,7 @@ int C2DA::SaveBinary2da(char* sFileName)
 
     if (!m_bLoaded)
     {
-        return 0;
+        return FALSE;
     }
 
     nNumEntries = m_nNumRows * m_nNumColumns;
@@ -971,7 +971,7 @@ int C2DA::SaveBinary2da(char* sFileName)
         delete[] pStrings;
         delete[] pStringIndices;
         delete[] pStringOffsets;
-        return 0;
+        return FALSE;
     }
 
     pFile = fopen(sFileName, "wb");
@@ -980,7 +980,7 @@ int C2DA::SaveBinary2da(char* sFileName)
         delete[] pStrings;
         delete[] pStringIndices;
         delete[] pStringOffsets;
-        return 0;
+        return FALSE;
     }
 
     fprintf(pFile, "2DA ");
@@ -1026,216 +1026,216 @@ int C2DA::SaveBinary2da(char* sFileName)
     delete[] pStrings;
     delete[] pStringIndices;
     delete[] pStringOffsets;
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
-int C2DA::SetCExoStringEntry(int nRow, int nColumn, const CExoString& sValue)
+BOOL C2DA::SetCExoStringEntry(int nRow, int nColumn, const CExoString& sValue)
 {
     if (nRow < 0 || nRow >= m_nNumRows || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        return 0;
+        return FALSE;
     }
 
     m_ppEntries[nRow][nColumn] = sValue;
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
-int C2DA::SetCExoStringEntry(const CExoString& sRow, const CExoString& sColumn, const CExoString& sValue)
+BOOL C2DA::SetCExoStringEntry(const CExoString& sRow, const CExoString& sColumn, const CExoString& sValue)
 {
     int nRow = GetRowIndex(sRow);
     int nColumn = GetColumnIndex(sColumn);
 
     if (nRow == -1 || nColumn == -1)
     {
-        return 0;
+        return FALSE;
     }
 
     m_ppEntries[nRow][nColumn] = sValue;
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
-int C2DA::SetCExoStringEntry(int nRow, const CExoString& sColumn, const CExoString& sValue)
+BOOL C2DA::SetCExoStringEntry(int nRow, const CExoString& sColumn, const CExoString& sValue)
 {
     int nColumn = GetColumnIndex(sColumn);
 
     if (nRow < 0 || nRow >= m_nNumRows || nColumn == -1)
     {
-        return 0;
+        return FALSE;
     }
 
     m_ppEntries[nRow][nColumn] = sValue;
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
-int C2DA::SetCExoStringEntry(const CExoString& sRow, int nColumn, const CExoString& sValue)
+BOOL C2DA::SetCExoStringEntry(const CExoString& sRow, int nColumn, const CExoString& sValue)
 {
     int nRow = GetRowIndex(sRow);
 
     if (nRow == -1 || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        return 0;
+        return FALSE;
     }
 
     m_ppEntries[nRow][nColumn] = sValue;
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
-int C2DA::SetFLOATEntry(int nRow, int nColumn, float fValue)
-{
-    char szValue[32];
-
-    if (nRow < 0 || nRow >= m_nNumRows || nColumn < 0 || nColumn >= m_nNumColumns)
-    {
-        return 0;
-    }
-
-    sprintf(szValue, "%f", fValue);
-    m_ppEntries[nRow][nColumn] = szValue;
-    return 1;
-}
-// Dead code: not in the PC executable
-int C2DA::SetFLOATEntry(const CExoString& sRow, const CExoString& sColumn, float fValue)
-{
-    char szValue[32];
-    int nRow = GetRowIndex(sRow);
-    int nColumn = GetColumnIndex(sColumn);
-
-    if (nRow == -1 || nColumn == -1)
-    {
-        return 0;
-    }
-
-    sprintf(szValue, "%f", fValue);
-    m_ppEntries[nRow][nColumn] = szValue;
-    return 1;
-}
-// Dead code: not in the PC executable
-int C2DA::SetFLOATEntry(int nRow, const CExoString& sColumn, float fValue)
-{
-    char szValue[32];
-    int nColumn = GetColumnIndex(sColumn);
-
-    if (nRow < 0 || nRow >= m_nNumRows || nColumn == -1)
-    {
-        return 0;
-    }
-
-    sprintf(szValue, "%f", fValue);
-    m_ppEntries[nRow][nColumn] = szValue;
-    return 1;
-}
-// Dead code: not in the PC executable
-int C2DA::SetFLOATEntry(const CExoString& sRow, int nColumn, float fValue)
-{
-    char szValue[32];
-    int nRow = GetRowIndex(sRow);
-
-    if (nRow == -1 || nColumn < 0 || nColumn >= m_nNumColumns)
-    {
-        return 0;
-    }
-
-    sprintf(szValue, "%f", fValue);
-    m_ppEntries[nRow][nColumn] = szValue;
-    return 1;
-}
-// Dead code: not in the PC executable
-int C2DA::SetINTEntry(const CExoString& sRow, const CExoString& sColumn, int nValue)
-{
-    char szValue[32];
-    int nRow = GetRowIndex(sRow);
-    int nColumn = GetColumnIndex(sColumn);
-
-    if (nRow == -1 || nColumn == -1)
-    {
-        return 0;
-    }
-
-    sprintf(szValue, "%i", nValue);
-    m_ppEntries[nRow][nColumn] = szValue;
-    return 1;
-}
-// Dead code: not in the PC executable
-int C2DA::SetINTEntry(const CExoString& sRow, int nColumn, int nValue)
-{
-    char szValue[32];
-    int nRow = GetRowIndex(sRow);
-
-    if (nRow == -1 || nColumn < 0 || nColumn >= m_nNumColumns)
-    {
-        return 0;
-    }
-
-    sprintf(szValue, "%i", nValue);
-    m_ppEntries[nRow][nColumn] = szValue;
-    return 1;
-}
-// Dead code: not in the PC executable
-int C2DA::SetINTEntry(int nRow, int nColumn, int nValue)
+BOOL C2DA::SetFLOATEntry(int nRow, int nColumn, float fValue)
 {
     char szValue[32];
 
     if (nRow < 0 || nRow >= m_nNumRows || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        return 0;
+        return FALSE;
     }
 
-    sprintf(szValue, "%i", nValue);
+    sprintf(szValue, "%f", fValue);
     m_ppEntries[nRow][nColumn] = szValue;
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
-int C2DA::SetINTEntry(int nRow, const CExoString& sColumn, int nValue)
+BOOL C2DA::SetFLOATEntry(const CExoString& sRow, const CExoString& sColumn, float fValue)
+{
+    char szValue[32];
+    int nRow = GetRowIndex(sRow);
+    int nColumn = GetColumnIndex(sColumn);
+
+    if (nRow == -1 || nColumn == -1)
+    {
+        return FALSE;
+    }
+
+    sprintf(szValue, "%f", fValue);
+    m_ppEntries[nRow][nColumn] = szValue;
+    return TRUE;
+}
+// Dead code: not in the PC executable
+BOOL C2DA::SetFLOATEntry(int nRow, const CExoString& sColumn, float fValue)
 {
     char szValue[32];
     int nColumn = GetColumnIndex(sColumn);
 
     if (nRow < 0 || nRow >= m_nNumRows || nColumn == -1)
     {
-        return 0;
+        return FALSE;
+    }
+
+    sprintf(szValue, "%f", fValue);
+    m_ppEntries[nRow][nColumn] = szValue;
+    return TRUE;
+}
+// Dead code: not in the PC executable
+BOOL C2DA::SetFLOATEntry(const CExoString& sRow, int nColumn, float fValue)
+{
+    char szValue[32];
+    int nRow = GetRowIndex(sRow);
+
+    if (nRow == -1 || nColumn < 0 || nColumn >= m_nNumColumns)
+    {
+        return FALSE;
+    }
+
+    sprintf(szValue, "%f", fValue);
+    m_ppEntries[nRow][nColumn] = szValue;
+    return TRUE;
+}
+// Dead code: not in the PC executable
+BOOL C2DA::SetINTEntry(const CExoString& sRow, const CExoString& sColumn, int nValue)
+{
+    char szValue[32];
+    int nRow = GetRowIndex(sRow);
+    int nColumn = GetColumnIndex(sColumn);
+
+    if (nRow == -1 || nColumn == -1)
+    {
+        return FALSE;
     }
 
     sprintf(szValue, "%i", nValue);
     m_ppEntries[nRow][nColumn] = szValue;
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
-int C2DA::SetBlankEntry(const CExoString& sRow, const CExoString& sColumn)
+BOOL C2DA::SetINTEntry(const CExoString& sRow, int nColumn, int nValue)
+{
+    char szValue[32];
+    int nRow = GetRowIndex(sRow);
+
+    if (nRow == -1 || nColumn < 0 || nColumn >= m_nNumColumns)
+    {
+        return FALSE;
+    }
+
+    sprintf(szValue, "%i", nValue);
+    m_ppEntries[nRow][nColumn] = szValue;
+    return TRUE;
+}
+// Dead code: not in the PC executable
+BOOL C2DA::SetINTEntry(int nRow, int nColumn, int nValue)
+{
+    char szValue[32];
+
+    if (nRow < 0 || nRow >= m_nNumRows || nColumn < 0 || nColumn >= m_nNumColumns)
+    {
+        return FALSE;
+    }
+
+    sprintf(szValue, "%i", nValue);
+    m_ppEntries[nRow][nColumn] = szValue;
+    return TRUE;
+}
+// Dead code: not in the PC executable
+BOOL C2DA::SetINTEntry(int nRow, const CExoString& sColumn, int nValue)
+{
+    char szValue[32];
+    int nColumn = GetColumnIndex(sColumn);
+
+    if (nRow < 0 || nRow >= m_nNumRows || nColumn == -1)
+    {
+        return FALSE;
+    }
+
+    sprintf(szValue, "%i", nValue);
+    m_ppEntries[nRow][nColumn] = szValue;
+    return TRUE;
+}
+// Dead code: not in the PC executable
+BOOL C2DA::SetBlankEntry(const CExoString& sRow, const CExoString& sColumn)
 {
     int nRow = GetRowIndex(sRow);
     int nColumn = GetColumnIndex(sColumn);
 
     if (nRow == -1 || nColumn == -1)
     {
-        return 0;
+        return FALSE;
     }
 
     m_ppEntries[nRow][nColumn] = "";
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
-int C2DA::SetBlankEntry(int nRow, const CExoString& sColumn)
+BOOL C2DA::SetBlankEntry(int nRow, const CExoString& sColumn)
 {
     int nColumn = GetColumnIndex(sColumn);
 
     if (nRow < 0 || nRow >= m_nNumRows || nColumn == -1)
     {
-        return 0;
+        return FALSE;
     }
 
     m_ppEntries[nRow][nColumn] = "";
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
-int C2DA::SetBlankEntry(const CExoString& sRow, int nColumn)
+BOOL C2DA::SetBlankEntry(const CExoString& sRow, int nColumn)
 {
     int nRow = GetRowIndex(sRow);
 
     if (nRow == -1 || nColumn < 0 || nColumn >= m_nNumColumns)
     {
-        return 0;
+        return FALSE;
     }
 
     m_ppEntries[nRow][nColumn] = "";
-    return 1;
+    return TRUE;
 }

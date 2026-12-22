@@ -64,7 +64,7 @@ CExoString CExoImeUI::GetImeModeDescription(HWND hWnd)
     return sMode;
 }
 // PC 0x005DF800
-void CExoImeUI::GetResultString(HWND hWnd, int bReadClauses)
+void CExoImeUI::GetResultString(HWND hWnd, BOOL bReadClauses)
 {
     HIMC hContext = ImmGetContext(hWnd);
     if (hContext != 0)
@@ -181,23 +181,23 @@ void CExoImeUI::UpdateCandidateList(HWND hWnd, unsigned long nLists)
     ImmReleaseContext(hWnd, hContext);
 }
 // PC 0x005DFC40
-int CExoImeUI::HandleImeNotify(HWND hWnd, unsigned int nMsg, long nParam)
+BOOL CExoImeUI::HandleImeNotify(HWND hWnd, unsigned int nMsg, long nParam)
 {
     switch (nMsg)
     {
     case IMN_CHANGECANDIDATE:
     case IMN_OPENCANDIDATE:
         UpdateCandidateList(hWnd, nParam);
-        return 1;
+        return TRUE;
     case IMN_CLOSECANDIDATE:
         m_sCandidate = "";
         m_nFlags &= ~CANDIDATE_LIST_OPEN;
-        return 1;
+        return TRUE;
     case IMN_SETOPENSTATUS:
         UpdateOpenStatus(hWnd);
-        return 1;
+        return TRUE;
     default:
-        return 0;
+        return FALSE;
     }
 }
 // Dead code: not in the PC executable
@@ -229,7 +229,7 @@ void CExoImeUI::TurnImeOff(HWND hWnd)
 // Dead code: not in the PC executable
 void CExoImeUI::TurnImeOn(HWND hWnd)
 {
-    m_bKatakana = 0;
+    m_bKatakana = FALSE;
     HIMC hContext = ImmGetContext(hWnd);
     if (hContext != 0)
     {
@@ -254,11 +254,11 @@ void CExoImeUI::TurnImeOn(HWND hWnd)
             else
                 ActivateKeyboardLayout((HKL)HKL_NEXT, KLF_REORDER);
             ImmSetOpenStatus(hContext, TRUE);
-            if (m_bKatakana == 0)
+            if (m_bKatakana == FALSE)
                 nConversion |= IME_CMODE_KATAKANA | IME_CMODE_FULLSHAPE;
             else
                 nConversion = (nConversion & ~IME_CMODE_KATAKANA) | IME_CMODE_FULLSHAPE;
-            m_bKatakana = m_bKatakana == 0;
+            m_bKatakana = m_bKatakana == FALSE;
         }
         ImmSetConversionStatus(hContext, nConversion, nSentence);
         m_nCompositionActive = 1;

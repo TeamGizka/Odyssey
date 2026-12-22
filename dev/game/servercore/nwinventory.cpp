@@ -16,7 +16,7 @@ CSWInventory::~CSWInventory()
 {
 }
 // PC 0x005A4950  Xbox 0x001F4480
-int CSWInventory::GetItemInInventory(CSWSItem* pItem)
+BOOL CSWInventory::GetItemInInventory(CSWSItem* pItem)
 {
     unsigned long oidItem = OBJECT_INVALID;
 
@@ -29,11 +29,11 @@ int CSWInventory::GetItemInInventory(CSWSItem* pItem)
     {
         if (m_oidSlot[i] == oidItem)
         {
-            return 1;
+            return TRUE;
         }
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x005A4980  Xbox 0x001F44B0
 unsigned long CSWInventory::GetSlotFromItem(CSWSItem* pItem)

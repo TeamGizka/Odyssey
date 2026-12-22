@@ -12,13 +12,13 @@ struct CPazaakCard
 
     CPazaakCard()
     {
-        m_bFlipped = 0;
+        m_bFlipped = FALSE;
     }
 
     CPazaakCard(int nType)
     {
         m_nType = nType;
-        m_bFlipped = 0;
+        m_bFlipped = FALSE;
     }
 
     int GetCardValue()
@@ -27,7 +27,7 @@ struct CPazaakCard
         {
             return 0;
         }
-        if (m_nType >= 12 && m_nType < 18 && m_bFlipped != 0)
+        if (m_nType >= 12 && m_nType < 18 && m_bFlipped != FALSE)
         {
             return -s_pnPazaakCardValues[m_nType];
         }
@@ -37,7 +37,7 @@ struct CPazaakCard
     static int s_pnPazaakCardValues[];
 
     int m_nType;
-    int m_bFlipped;
+    BOOL m_bFlipped;
 };
 
 class CPazaakPlayer
@@ -50,7 +50,7 @@ public:
 
     CPazaakCard m_aSideDeck[4];
     CPazaakCard m_aBoard[9];
-    int m_bStanding;
+    BOOL m_bStanding;
     int m_nWins;
 };
 
@@ -88,11 +88,11 @@ public:
     }
 
     void ClearGameBoard();
-    int CanUsePlayerSidedeckCard(int nIndex);
-    int UsePlayerSidedeckCard(int nIndex);
+    BOOL CanUsePlayerSidedeckCard(int nIndex);
+    BOOL UsePlayerSidedeckCard(int nIndex);
     int DetermineWinner();
     int FindPotentialSidecardTotal(CPazaakPlayer& cPlayer, int* pnCard,
-                                   int bLowest);
+                                   BOOL bLowest);
     EAIState PlayAITurn(CPazaakPlayer& cSelf, CPazaakPlayer& cOpponent,
                         EAIState eState);
 

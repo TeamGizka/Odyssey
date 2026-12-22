@@ -53,7 +53,7 @@ unsigned char* CAuroraTXI::GetPtrToResHelperInfo()
     return nTXIDataPtr - sizeof(STXIResourcePrefix);
 }
 // PC 0x0070FD10  Xbox 0x002F9F70
-CAuroraTXI::CAuroraTXI(CResRef cResRef, int bRequest)
+CAuroraTXI::CAuroraTXI(CResRef cResRef, BOOL bRequest)
     : CResHelper<CResTXI, RESTYPE_TXI>()
 {
     SetResRef(cResRef, bRequest);

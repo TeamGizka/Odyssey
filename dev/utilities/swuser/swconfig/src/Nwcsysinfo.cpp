@@ -1882,7 +1882,7 @@ bool GetSoundCardName(System::AnsiString& Name)
     return GetSoundCardNameDS(Name);
 }
 
-int GetSoundCardNameAlt(System::AnsiString& Name)
+BOOL GetSoundCardNameAlt(System::AnsiString& Name)
 {
     TRegistry* r = new TRegistry;
     r->RootKey = HKEY_LOCAL_MACHINE;
@@ -1895,13 +1895,13 @@ int GetSoundCardNameAlt(System::AnsiString& Name)
         {
             Name = r->ReadString("DriverDesc");
             delete r;
-            return 1;
+            return TRUE;
         }
         if (r->ValueExists("DriverDescription"))
         {
             Name = r->ReadString("DriverDescription");
             delete r;
-            return 1;
+            return TRUE;
         }
     }
 
@@ -1921,21 +1921,21 @@ int GetSoundCardNameAlt(System::AnsiString& Name)
                     Name = r->ReadString("FriendlyName");
                     delete names;
                     delete r;
-                    return 1;
+                    return TRUE;
                 }
                 if (r->ValueExists("Description"))
                 {
                     Name = r->ReadString("Description");
                     delete names;
                     delete r;
-                    return 1;
+                    return TRUE;
                 }
             }
         }
         delete names;
     }
     delete r;
-    return 0;
+    return FALSE;
 }
 
 void GetDirectXVersion(System::AnsiString& Version,

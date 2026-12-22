@@ -107,49 +107,49 @@ public:
 
     virtual void AttachToScene(CAurScene* pScene);
     virtual Gob* GetModel(unsigned char nSlot);
-    virtual int LoadModel(const CResRef& sResRef, unsigned char nType);
-    virtual int ReplaceTexture(unsigned char nModel, const CResRef& sOld,
-                               const CResRef& sNew, int nFlags);
-    virtual int ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
-                               int nFlags);
-    virtual int ReplaceTexture(unsigned char nModel, const CResRef& sOld,
-                               const CResRef& sNew, unsigned long nColor,
-                               unsigned short* pnPalette, int nPaletteSize,
-                               unsigned long nFlags);
-    virtual int ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
-                               unsigned long nColor, unsigned short* pnPalette,
-                               int nPaletteSize, unsigned long nFlags);
-    virtual int RestoreTexture();
-    virtual int RestoreTexture(unsigned char nModel);
-    virtual int EnableBumpedOutShell(const CResRef& sShell, float fScale);
-    virtual int DisableBumpedOutShell();
-    virtual int SetMotionBlur(int bBlur);
+    virtual BOOL LoadModel(const CResRef& sResRef, unsigned char nType);
+    virtual BOOL ReplaceTexture(unsigned char nModel, const CResRef& sOld,
+                                const CResRef& sNew, BOOL nFlags);
+    virtual BOOL ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
+                                BOOL nFlags);
+    virtual BOOL ReplaceTexture(unsigned char nModel, const CResRef& sOld,
+                                const CResRef& sNew, unsigned long nColor,
+                                unsigned short* pnPalette, int nPaletteSize,
+                                unsigned long nFlags);
+    virtual BOOL ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
+                                unsigned long nColor, unsigned short* pnPalette,
+                                int nPaletteSize, unsigned long nFlags);
+    virtual BOOL RestoreTexture();
+    virtual BOOL RestoreTexture(unsigned char nModel);
+    virtual BOOL EnableBumpedOutShell(const CResRef& sShell, float fScale);
+    virtual BOOL DisableBumpedOutShell();
+    virtual BOOL SetMotionBlur(BOOL bBlur);
     virtual int SetMaxMotionBlurLength(float fLength);
     virtual float GetAnimationLength(unsigned short nAnimation);
     virtual float GetAnimationTime(unsigned short nAnimation);
     virtual CExoString GetAnimationName(unsigned short nAnimation);
-    virtual int SetOverlayAnimation(unsigned short nAnimation, int bLoop);
-    virtual int GetOverlayAnimation(unsigned short nAnimation);
-    virtual int GetOverlayAnimationPlaying(unsigned short nAnimation);
-    virtual int AnimationExists(unsigned short nAnimation);
-    virtual int SetAnimation(unsigned short nAnimation, float fSpeed,
-                             int nFlags, float fBlend);
-    virtual int SetAnimationOnSubObject(unsigned char nSubObject,
-                                        unsigned short nAnimation, float fSpeed,
-                                        int nFlags, float fBlend);
-    virtual int SetAnimationVisemes(float* pfWeights, float* pfTimes,
-                                    int nCount, float fLength);
-    virtual int SetOrientation(const Vector& vFacing);
-    virtual int SetOrientation(const Quaternion& qOrientation);
-    virtual int SetPosition(const Vector& vPosition);
-    virtual void SetAlwaysRender(int bRender);
-    virtual void SetInCutscene(int bCutscene);
+    virtual BOOL SetOverlayAnimation(unsigned short nAnimation, BOOL bLoop);
+    virtual BOOL GetOverlayAnimation(unsigned short nAnimation);
+    virtual BOOL GetOverlayAnimationPlaying(unsigned short nAnimation);
+    virtual BOOL AnimationExists(unsigned short nAnimation);
+    virtual BOOL SetAnimation(unsigned short nAnimation, float fSpeed,
+                              int nFlags, float fBlend);
+    virtual BOOL SetAnimationOnSubObject(unsigned char nSubObject,
+                                         unsigned short nAnimation, float fSpeed,
+                                         int nFlags, float fBlend);
+    virtual BOOL SetAnimationVisemes(float* pfWeights, float* pfTimes,
+                                     int nCount, float fLength);
+    virtual BOOL SetOrientation(const Vector& vFacing);
+    virtual BOOL SetOrientation(const Quaternion& qOrientation);
+    virtual BOOL SetPosition(const Vector& vPosition);
+    virtual void SetAlwaysRender(BOOL bRender);
+    virtual void SetInCutscene(BOOL bCutscene);
     virtual void UnloadModel();
     virtual void UnloadModel(unsigned char nModel);
-    virtual int Wield(unsigned long nItemId, const CExoString& sAttach,  // PC 0x00401590
+    virtual BOOL Wield(unsigned long nItemId, const CExoString& sAttach,  // PC 0x00401590
                             unsigned char nHand, float fScale)
     {
-        return 0;
+        return FALSE;
     }
     virtual void HideWieldedItems(const CResRef&, const CResRef&)  // PC 0x005B5E90
     {
@@ -163,15 +163,15 @@ public:
     virtual void ShowHeadItem()  // PC 0x004015A0
     {
     }
-    virtual void SetWieldLimited(int bLimited);
-    virtual int SetAlpha(float fAlpha, unsigned char nModel);
-    virtual int SetEnvMap(int nType, int nFlags, const CResRef& sMap);
-    virtual int SetEnvMap(unsigned char nModel, int nType, int nFlags,
-                          const CResRef& sMap);
-    virtual int RestoreEnvMap();
-    virtual int ApplyShadowBlob(const CExoString& sModel);
+    virtual void SetWieldLimited(BOOL bLimited);
+    virtual BOOL SetAlpha(float fAlpha, unsigned char nModel);
+    virtual BOOL SetEnvMap(int nType, BOOL nFlags, const CResRef& sMap);
+    virtual BOOL SetEnvMap(unsigned char nModel, int nType, BOOL nFlags,
+                           const CResRef& sMap);
+    virtual BOOL RestoreEnvMap();
+    virtual BOOL ApplyShadowBlob(const CExoString& sModel);
     virtual void RemoveShadowBlob();
-    virtual void ShowShadowBlob(int bShow);
+    virtual void ShowShadowBlob(BOOL bShow);
     virtual void HideShadowBlob();
     virtual void SetShadowBlobOrientation(const Quaternion& qOrientation);
     virtual void TurnOnShadows();
@@ -213,15 +213,15 @@ public:
                                                 unsigned short nAnimation,
                                                 float fSpeed, int nFlags,
                                                 float fBlend);
-    int SetOverlayAnimation(CAurObject* pObject, unsigned short nAnimation,
-                            int bLoop);
-    int AddAnimationFlagInternal(CAurObject* pObject, int nFlag);
-    int RemoveAnimationFlagInternal(CAurObject* pObject, int nFlag);
-    int GetBoundingRect(CAurObject* pObject, CSWGuiExtent& extent);
+    BOOL SetOverlayAnimation(CAurObject* pObject, unsigned short nAnimation,
+                             BOOL bLoop);
+    BOOL AddAnimationFlagInternal(CAurObject* pObject, int nFlag);
+    BOOL RemoveAnimationFlagInternal(CAurObject* pObject, int nFlag);
+    BOOL GetBoundingRect(CAurObject* pObject, CSWGuiExtent& extent);
 
     void RefreshHilite();
-    int Hilite(const Vector& vColor, unsigned char nModel, int bPulse);
-    int UnHilite(unsigned char nModel);
+    BOOL Hilite(const Vector& vColor, unsigned char nModel, BOOL bPulse);
+    BOOL UnHilite(unsigned char nModel);
 
     void SetGroundTilt(const Vector& vGroundNormal, const Vector& vFacing);
 
@@ -230,9 +230,9 @@ public:
     unsigned char m_nPaletteOffset;
     unsigned char m_nPaletteMask[2];
     CResRef m_resLoadedModel;
-    int m_bPaletteReplaced;
+    BOOL m_bPaletteReplaced;
     CResRef m_resEnvMap;
-    int m_bEnvMap;
+    BOOL m_bEnvMap;
     Vector m_avHilite[5];
     int m_abHiliteActive[5];
     int m_abHilitePulse[5];
@@ -260,9 +260,9 @@ public:
     unsigned char m_nOffHandType;
     unsigned char m_nSpecialWalkAnimation;
     unsigned char m_aUnmappedC9[3];
-    int m_bRunLooksAwful;
-    int m_bUseable;
-    int m_bShadowBlobShown;
+    BOOL m_bRunLooksAwful;
+    BOOL m_bUseable;
+    BOOL m_bShadowBlobShown;
     float m_fLean;
     int m_nPoweredAnimations;
     Quaternion m_qGroundTilt;
@@ -276,9 +276,9 @@ class CSWCAnimBaseDoor : public CSWCAnimBase
 public:
     CSWCAnimBaseDoor();
     ~CSWCAnimBaseDoor();
-    virtual int LoadModel(CResRef const&, unsigned char);
-    virtual int SetAnimationInternal(CAurObject*, unsigned short, float, int,
-                                     float);
+    virtual BOOL LoadModel(CResRef const&, unsigned char);
+    virtual BOOL SetAnimationInternal(CAurObject*, unsigned short, float, int,
+                                      float);
     virtual CExoString GetAnimationName(unsigned short);
     virtual unsigned short ServerToClientAnimation(unsigned short);
 };
@@ -290,8 +290,8 @@ class CSWCAnimBasePlaceable : public CSWCAnimBase
 public:
     CSWCAnimBasePlaceable();
     ~CSWCAnimBasePlaceable();
-    virtual int LoadModel(CResRef const&, unsigned char);
-    virtual int SetAnimation(unsigned short, float, int, float);
+    virtual BOOL LoadModel(CResRef const&, unsigned char);
+    virtual BOOL SetAnimation(unsigned short, float, int, float);
     virtual CExoString GetAnimationName(unsigned short);
     virtual unsigned short ServerToClientAnimation(unsigned short);
 };
@@ -303,9 +303,9 @@ class CSWCAnimBaseProjectile : public CSWCAnimBase
 public:
     CSWCAnimBaseProjectile();
     ~CSWCAnimBaseProjectile();
-    virtual int LoadModel(CResRef const&, unsigned char);
-    virtual int SetAnimation(unsigned short, float, int, float);
-    virtual int SetOrientation(Vector const&);
+    virtual BOOL LoadModel(CResRef const&, unsigned char);
+    virtual BOOL SetAnimation(unsigned short, float, int, float);
+    virtual BOOL SetOrientation(Vector const&);
 };
 
 class CResRef;
@@ -315,7 +315,7 @@ class CSWCAnimBaseTrigger : public CSWCAnimBase
 public:
     CSWCAnimBaseTrigger();
     ~CSWCAnimBaseTrigger();
-    virtual int LoadModel(CResRef const&, unsigned char);
+    virtual BOOL LoadModel(CResRef const&, unsigned char);
     virtual CExoString GetAnimationName(unsigned short);
     virtual unsigned short ServerToClientAnimation(unsigned short);
 };
@@ -330,26 +330,26 @@ public:
     virtual ~CSWCAnimBaseTW();
 
     virtual Gob* GetModel(unsigned char nSlot);
-    virtual int LoadModel(const CResRef& sResRef, unsigned char nType);
+    virtual BOOL LoadModel(const CResRef& sResRef, unsigned char nType);
     virtual void UnloadModel();
-    virtual int RestoreEnvMap();
-    virtual int ReplaceTexture(unsigned char nModel, const CResRef& sOld,
-                               const CResRef& sNew, int nFlags);
-    virtual int ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
-                               int nFlags);
-    virtual int ReplaceTexture(unsigned char nModel, const CResRef& sOld,
-                               const CResRef& sNew, unsigned long nColor,
-                               unsigned short* pnPalette, int nPaletteSize,
-                               unsigned long nFlags);
-    virtual int ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
-                               unsigned long nColor, unsigned short* pnPalette,
-                               int nPaletteSize, unsigned long nFlags);
-    virtual int RestoreTexture();
-    virtual int RestoreTexture(unsigned char nModel);
+    virtual BOOL RestoreEnvMap();
+    virtual BOOL ReplaceTexture(unsigned char nModel, const CResRef& sOld,
+                                const CResRef& sNew, BOOL nFlags);
+    virtual BOOL ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
+                                BOOL nFlags);
+    virtual BOOL ReplaceTexture(unsigned char nModel, const CResRef& sOld,
+                                const CResRef& sNew, unsigned long nColor,
+                                unsigned short* pnPalette, BOOL nPaletteSize,
+                                unsigned long nFlags);
+    virtual BOOL ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
+                                unsigned long nColor, unsigned short* pnPalette,
+                                BOOL nPaletteSize, unsigned long nFlags);
+    virtual BOOL RestoreTexture();
+    virtual BOOL RestoreTexture(unsigned char nModel);
     virtual void UnloadModel(unsigned char nModel);
-    virtual int SetEnvMap(int nType, int nFlags, const CResRef& sMap);
-    virtual int SetEnvMap(unsigned char nModel, int nType, int nFlags,
-                          const CResRef& sMap);
+    virtual BOOL SetEnvMap(int nType, BOOL nFlags, const CResRef& sMap);
+    virtual BOOL SetEnvMap(unsigned char nModel, int nType, BOOL nFlags,
+                           const CResRef& sMap);
     virtual int SetAnimationInternal(CAurObject* pObject,
                                      unsigned short nAnimation, float fSpeed,
                                      int nFlags, float fBlend);
@@ -366,13 +366,13 @@ public:
     unsigned char m_nWingsColor;
     unsigned char m_nWingsPaletteStart;
     CResRef m_sTailTexture;
-    int m_bTailTextureChanged;
+    BOOL m_bTailTextureChanged;
     CResRef m_sWingsTexture;
-    int m_bWingsTextureChanged;
+    BOOL m_bWingsTextureChanged;
     CResRef m_sTailEnvMap;
-    int m_bTailEnvMap;
+    BOOL m_bTailEnvMap;
     CResRef m_sWingsEnvMap;
-    int m_bWingsEnvMap;
+    BOOL m_bWingsEnvMap;
     Gob* m_pTail;
     Gob* m_pWings;
 };
@@ -384,9 +384,9 @@ class CSWCAnimBaseVisualEffect : public CSWCAnimBase
 public:
     CSWCAnimBaseVisualEffect();
     ~CSWCAnimBaseVisualEffect();
-    virtual int LoadModel(CResRef const&, unsigned char);
+    virtual BOOL LoadModel(CResRef const&, unsigned char);
     virtual CExoString GetAnimationName(unsigned short);
-    virtual int SetAnimationInternal(CAurObject*, unsigned short, float, int, float);
+    virtual BOOL SetAnimationInternal(CAurObject*, unsigned short, float, int, float);
 };
 
 enum RangedAttackAnimation

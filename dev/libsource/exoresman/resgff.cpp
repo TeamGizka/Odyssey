@@ -145,9 +145,9 @@ CResGFF::CResGFF()
     m_nListIndicesAlloc = 0;
     m_nListIndicesLost = 0;
     m_cFlags = 0;
-    m_bLoaded = 0;
-    m_bInResource = 0;
-    m_bDemanded = 0;
+    m_bLoaded = FALSE;
+    m_bInResource = FALSE;
+    m_bDemanded = FALSE;
     m_nStructAllocInc = STRUCT_STARTSIZE;
     m_nFieldAllocInc = FIELD_STARTSIZE;
     m_nLabelAllocInc = LABEL_STARTSIZE;
@@ -182,9 +182,9 @@ CResGFF::CResGFF(unsigned short nResType, char* szFileType,
     m_nLabelAllocInc = LABEL_STARTSIZE;
     m_nFieldDataAllocInc = DATAFIELD_STARTSIZE;
     m_cFlags = 0;
-    m_bLoaded = 0;
-    m_bInResource = 0;
-    m_bDemanded = 0;
+    m_bLoaded = FALSE;
+    m_bInResource = FALSE;
+    m_bDemanded = FALSE;
     memset(m_szFileType, 0, 4);
     strncpy(m_szFileType, szFileType, 4);
 
@@ -196,15 +196,15 @@ CResGFF::CResGFF(unsigned short nResType, char* szFileType,
     }
     else
     {
-        m_bDemanded = 1;
+        m_bDemanded = TRUE;
     }
 }
 // PC 0x00410740  Xbox 0x00146120
-int CResGFF::OnResourceServiced()
+BOOL CResGFF::OnResourceServiced()
 {
     if (m_pResource == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_pHeader != NULL && !m_bInResource)
@@ -233,7 +233,7 @@ int CResGFF::OnResourceServiced()
              ((unsigned char)m_szFileType[3] << 24)))
     {
         m_pHeader = NULL;
-        return 0;
+        return FALSE;
     }
     if (m_pHeader->m_nVersion != ((unsigned char)VERSION[0] |
              ((unsigned char)VERSION[1] << 8) |
@@ -241,7 +241,7 @@ int CResGFF::OnResourceServiced()
              ((unsigned char)VERSION[3] << 24)))
     {
         m_pHeader = NULL;
-        return 0;
+        return FALSE;
     }
 
     if (m_pHeader->m_nStructCount != 0)
@@ -269,14 +269,14 @@ int CResGFF::OnResourceServiced()
         m_pListIndices = pData + m_pHeader->m_nListIndicesOffset;
     }
 
-    m_bInResource = 1;
-    m_bLoaded = 1;
-    return 1;
+    m_bInResource = TRUE;
+    m_bLoaded = TRUE;
+    return TRUE;
 }
 // PC 0x00410880  Xbox 0x00146260
-int CResGFF::OnResourceFreed()
+BOOL CResGFF::OnResourceFreed()
 {
-    m_bLoaded = 0;
+    m_bLoaded = FALSE;
     if (m_bInResource)
     {
         m_pListIndices = NULL;
@@ -286,9 +286,9 @@ int CResGFF::OnResourceFreed()
         m_pFields = NULL;
         m_pStructs = NULL;
         m_pHeader = NULL;
-        m_bInResource = 0;
+        m_bInResource = FALSE;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004108C0  Xbox 0x001462A0
 void CResGFF::ReleaseResource()
@@ -299,9 +299,9 @@ void CResGFF::ReleaseResource()
         {
             Release();
             g_pExoResMan->ReleaseResObject(this);
-            m_bDemanded = 0;
+            m_bDemanded = FALSE;
         }
-        m_bInResource = 0;
+        m_bInResource = FALSE;
     }
 
     m_pHeader = NULL;
@@ -724,17 +724,17 @@ unsigned char* CResGFF::AddDataLayoutList(unsigned long nOldOffset,
     return NULL;
 }
 // Dead code: not in the PC executable
-int CResGFF::GetFileData(char* szFileName)
+BOOL CResGFF::GetFileData(char* szFileName)
 {
     if (m_pHeader != NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     FILE* pFile = fopen(szFileName, "rb");
     if (pFile == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     fseek(pFile, 0, SEEK_END);
@@ -744,7 +744,7 @@ int CResGFF::GetFileData(char* szFileName)
     if (fread(pData, nSize, 1, pFile) != 1)
     {
         delete[] pData;
-        return 0;
+        return FALSE;
     }
     fclose(pFile);
 
@@ -756,7 +756,7 @@ int CResGFF::GetFileData(char* szFileName)
     {
         m_pHeader = NULL;
         delete[] pData;
-        return 0;
+        return FALSE;
     }
 
     if (m_pHeader->m_nStructCount != 0)
@@ -784,10 +784,10 @@ int CResGFF::GetFileData(char* szFileName)
         m_pListIndices = pData + m_pHeader->m_nListIndicesOffset;
     }
 
-    m_bInResource = 1;
+    m_bInResource = TRUE;
     InitializeForWriting();
     delete[] pData;
-    return 1;
+    return TRUE;
 }
 // PC 0x004111C0  Xbox 0x00146BA0
 int CResGFF::GetElementType(CResStruct* pStructure)
@@ -810,18 +810,18 @@ int CResGFF::GetFieldCount(CResStruct* pStructure)
     return pStruct->m_nFieldCount;
 }
 // PC 0x00411240  Xbox 0x00146C20
-int CResGFF::GetTopLevelStruct(CResStruct* pStructure)
+BOOL CResGFF::GetTopLevelStruct(CResStruct* pStructure)
 {
     if (pStructure == NULL)
     {
-        return 0;
+        return FALSE;
     }
     pStructure->m_nStructIndex = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x00411260  Xbox 0x00146C40
-int CResGFF::CreateGFFFile(CResStruct* pStructure, const CExoString& sFileType,
-                           const CExoString& sVersion)
+BOOL CResGFF::CreateGFFFile(CResStruct* pStructure, const CExoString& sFileType,
+                            const CExoString& sVersion)
 {
     CExoString sGFFVersion(VERSION);
 
@@ -844,18 +844,18 @@ int CResGFF::CreateGFFFile(CResStruct* pStructure, const CExoString& sFileType,
         pStructure->m_nStructIndex = AddStruct(-1);
         if (pStructure->m_nStructIndex == -1)
         {
-            return 0;
+            return FALSE;
         }
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004113D0  Xbox 0x00146DB0
-int CResGFF::WriteGFFData(CExoFile& file, unsigned long& nSize)
+BOOL CResGFF::WriteGFFData(CExoFile& file, unsigned long& nSize)
 {
     if (m_pHeader == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     nSize = sizeof(CResGFFHeader);
@@ -875,38 +875,38 @@ int CResGFF::WriteGFFData(CExoFile& file, unsigned long& nSize)
     if (file.Write(m_pHeader, sizeof(CResGFFHeader), 1) !=
         sizeof(CResGFFHeader))
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nStructBytes = 12 * m_pHeader->m_nStructCount;
     if (file.Write(m_pStructs, nStructBytes, 1) != nStructBytes)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nFieldBytes = 12 * m_pHeader->m_nFieldCount;
     if (file.Write(m_pFields, nFieldBytes, 1) != nFieldBytes)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nLabelBytes = 16 * m_pHeader->m_nLabelCount;
     if (file.Write(m_pLabels, nLabelBytes, 1) != nLabelBytes)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nFieldDataBytes = m_pHeader->m_nFieldDataCount;
     if (file.Write(m_pFieldData, nFieldDataBytes, 1) != nFieldDataBytes)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nFieldIndicesBytes = m_pHeader->m_nFieldIndicesCount;
     if (file.Write(m_pFieldIndices, nFieldIndicesBytes, 1) !=
         nFieldIndicesBytes)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nListIndicesBytes = m_pHeader->m_nListIndicesCount;
@@ -1141,11 +1141,11 @@ unsigned long CResGFF::GetFieldSize(CResStruct* pStructure, char* szLabel,
     return 0;
 }
 // PC 0x004118C0  Xbox 0x001472B0
-int CResGFF::GetList(CResList* pList, CResStruct* pStructure, char* szLabel)
+BOOL CResGFF::GetList(CResList* pList, CResStruct* pStructure, char* szLabel)
 {
     if (pList == NULL || pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nField = GetFieldByLabel(pStructure, szLabel);
@@ -1156,9 +1156,9 @@ int CResGFF::GetList(CResList* pList, CResStruct* pStructure, char* szLabel)
     {
         pList->m_nStructIndex = pStructure->m_nStructIndex;
         strncpy(pList->m_szLabel, szLabel, 16);
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00411940  Xbox 0x00147330
 unsigned long CResGFF::GetListCount(CResList* pList)
@@ -1182,12 +1182,12 @@ unsigned long CResGFF::GetListCount(CResList* pList)
     return 0;
 }
 // PC 0x00411990  Xbox 0x00147380
-int CResGFF::GetListElement(CResStruct* pStructure, CResList* pList,
-                            unsigned long nIndex)
+BOOL CResGFF::GetListElement(CResStruct* pStructure, CResList* pList,
+                             unsigned long nIndex)
 {
     if (pStructure == NULL || pList == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nField =
@@ -1195,39 +1195,39 @@ int CResGFF::GetListElement(CResStruct* pStructure, CResList* pList,
     CResGFFField* pField = GetField((CResStruct*)pList, nField);
     if (pField == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (pField->m_nType != 15)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nSize;
     unsigned long* pIndices = (unsigned long*)GetDataLayoutList(pField, nSize);
     if (pIndices == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (nSize < 4 * nIndex + 8)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nStruct = pIndices[nIndex + 1];
     if (nIndex < *pIndices && nStruct < m_pHeader->m_nStructCount)
     {
         pStructure->m_nStructIndex = nStruct;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00411A10  Xbox 0x00147400
-int CResGFF::GetStructFromStruct(CResStruct* pNewStruct, CResStruct* pParent,
-                                 char* szLabel)
+BOOL CResGFF::GetStructFromStruct(CResStruct* pNewStruct, CResStruct* pParent,
+                                  char* szLabel)
 {
     if (pNewStruct == NULL || pParent == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nField = GetFieldByLabel(pParent, szLabel);
@@ -1235,9 +1235,9 @@ int CResGFF::GetStructFromStruct(CResStruct* pNewStruct, CResStruct* pParent,
     if (pField != NULL && pField->m_nType == 14)
     {
         pNewStruct->m_nStructIndex = pField->m_nDataOrDataOffset;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00411A60  Xbox 0x00147450
 unsigned char CResGFF::ReadFieldBYTE(CResStruct* pStructure, char* szLabel,
@@ -1721,11 +1721,11 @@ void* CResGFF::ReadFieldVOID(CResStruct* pStructure, void* pBuffer,
     return pDefault;
 }
 // PC 0x00412450  Xbox 0x00147E70
-int CResGFF::AddList(CResList* pList, CResStruct* pStructure, char* szLabel)
+BOOL CResGFF::AddList(CResList* pList, CResStruct* pStructure, char* szLabel)
 {
     if (pList == NULL || pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -1736,7 +1736,7 @@ int CResGFF::AddList(CResList* pList, CResStruct* pStructure, char* szLabel)
     CResGFFField* pField = AddField(pStructure, szLabel, 15);
     if (pField == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned char* pIndices =
@@ -1748,17 +1748,17 @@ int CResGFF::AddList(CResList* pList, CResStruct* pStructure, char* szLabel)
         *pCount = 0;
         pList->m_nStructIndex = pStructure->m_nStructIndex;
         strncpy(pList->m_szLabel, szLabel, 16);
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004124E0  Xbox 0x00147F10
-int CResGFF::AddListElement(CResStruct* pStructure, CResList* pList,
-                            unsigned long nStructType)
+BOOL CResGFF::AddListElement(CResStruct* pStructure, CResList* pList,
+                             unsigned long nStructType)
 {
     if (pList == NULL || pStructure == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -1771,36 +1771,36 @@ int CResGFF::AddListElement(CResStruct* pStructure, CResList* pList,
     CResGFFField* pField = GetField((CResStruct*)pList, nField);
     if (pField == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (pField->m_nType != 15)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nSize;
     unsigned long* pIndices = (unsigned long*)GetDataLayoutList(pField, nSize);
     if (pIndices == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (nSize < 4)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nCount = *pIndices;
     unsigned long nBytes = 4 * nCount + 4;
     if (nSize < nBytes)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned char* pNew = AddDataLayoutList(pField->m_nDataOrDataOffset,
                                             nBytes, 4 * nCount + 8);
     if (pNew == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     pField->m_nDataOrDataOffset = pNew - m_pListIndices;
@@ -1811,17 +1811,17 @@ int CResGFF::AddListElement(CResStruct* pStructure, CResList* pList,
         unsigned long* pEntry = (unsigned long*)(pNew + 4 * nCount + 4);
         *pListCount = nCount + 1;
         *pEntry = pStructure->m_nStructIndex;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004125B0  Xbox 0x00148000
-int CResGFF::AddStructToStruct(CResStruct* pNewStruct, CResStruct* pParent,
-                               char* szLabel, unsigned long nStructType)
+BOOL CResGFF::AddStructToStruct(CResStruct* pNewStruct, CResStruct* pParent,
+                                char* szLabel, unsigned long nStructType)
 {
     if (pNewStruct == NULL || pParent == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -1832,7 +1832,7 @@ int CResGFF::AddStructToStruct(CResStruct* pNewStruct, CResStruct* pParent,
     CResGFFField* pField = AddField(pParent, szLabel, 14);
     if (pField == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     int nStruct = AddStruct(nStructType);
@@ -1840,9 +1840,9 @@ int CResGFF::AddStructToStruct(CResStruct* pNewStruct, CResStruct* pParent,
     {
         pField->m_nDataOrDataOffset = nStruct;
         pNewStruct->m_nStructIndex = nStruct;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00412620  Xbox 0x00148070
 BOOL CResGFF::WriteFieldBYTE(CResStruct* pStructure, unsigned char nValue,
@@ -1850,7 +1850,7 @@ BOOL CResGFF::WriteFieldBYTE(CResStruct* pStructure, unsigned char nValue,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -1862,16 +1862,16 @@ BOOL CResGFF::WriteFieldBYTE(CResStruct* pStructure, unsigned char nValue,
     if (pField != NULL)
     {
         pField->m_nDataOrDataOffset = nValue;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00412670  Xbox 0x001480C0
 BOOL CResGFF::WriteFieldCHAR(CResStruct* pStructure, char cValue, char* szLabel)
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -1883,9 +1883,9 @@ BOOL CResGFF::WriteFieldCHAR(CResStruct* pStructure, char cValue, char* szLabel)
     if (pField != NULL)
     {
         pField->m_nDataOrDataOffset = cValue;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004126C0  Xbox 0x00148110
 BOOL CResGFF::WriteFieldWORD(CResStruct* pStructure, unsigned short wValue,
@@ -1893,7 +1893,7 @@ BOOL CResGFF::WriteFieldWORD(CResStruct* pStructure, unsigned short wValue,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -1905,9 +1905,9 @@ BOOL CResGFF::WriteFieldWORD(CResStruct* pStructure, unsigned short wValue,
     if (pField != NULL)
     {
         pField->m_nDataOrDataOffset = wValue;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00412710  Xbox 0x00148160
 BOOL CResGFF::WriteFieldSHORT(CResStruct* pStructure, short nValue,
@@ -1915,7 +1915,7 @@ BOOL CResGFF::WriteFieldSHORT(CResStruct* pStructure, short nValue,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -1927,9 +1927,9 @@ BOOL CResGFF::WriteFieldSHORT(CResStruct* pStructure, short nValue,
     if (pField != NULL)
     {
         pField->m_nDataOrDataOffset = nValue;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00412760  Xbox 0x001481B0
 BOOL CResGFF::WriteFieldDWORD(CResStruct* pStructure, unsigned long lValue,
@@ -1937,7 +1937,7 @@ BOOL CResGFF::WriteFieldDWORD(CResStruct* pStructure, unsigned long lValue,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -1949,16 +1949,16 @@ BOOL CResGFF::WriteFieldDWORD(CResStruct* pStructure, unsigned long lValue,
     if (pField != NULL)
     {
         pField->m_nDataOrDataOffset = lValue;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004127B0  Xbox 0x00148200
 BOOL CResGFF::WriteFieldINT(CResStruct* pStructure, int nValue, char* szLabel)
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -1970,9 +1970,9 @@ BOOL CResGFF::WriteFieldINT(CResStruct* pStructure, int nValue, char* szLabel)
     if (pField != NULL)
     {
         pField->m_nDataOrDataOffset = nValue;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00412800  Xbox 0x00148250
 BOOL CResGFF::WriteFieldDWORD64(CResStruct* pStructure, unsigned __int64 nValue,
@@ -1980,7 +1980,7 @@ BOOL CResGFF::WriteFieldDWORD64(CResStruct* pStructure, unsigned __int64 nValue,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -1991,18 +1991,18 @@ BOOL CResGFF::WriteFieldDWORD64(CResStruct* pStructure, unsigned __int64 nValue,
     CResGFFField* pField = AddField(pStructure, szLabel, 6);
     if (pField == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned __int64* pData = (unsigned __int64*)AddDataField(0xFFFFFFFF, 0, 8);
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     pField->m_nDataOrDataOffset = (unsigned char*)pData - m_pFieldData;
     *pData = nValue;
-    return 1;
+    return TRUE;
 }
 // PC 0x00412870  Xbox 0x001482C0
 BOOL CResGFF::WriteFieldFLOAT(CResStruct* pStructure, float fValue,
@@ -2010,7 +2010,7 @@ BOOL CResGFF::WriteFieldFLOAT(CResStruct* pStructure, float fValue,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -2022,9 +2022,9 @@ BOOL CResGFF::WriteFieldFLOAT(CResStruct* pStructure, float fValue,
     if (pField != NULL)
     {
         pField->m_fFloat = fValue;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004128C0  Xbox 0x00148310
 BOOL CResGFF::WriteFieldCResRef(CResStruct* pStructure, const CResRef& cValue,
@@ -2032,7 +2032,7 @@ BOOL CResGFF::WriteFieldCResRef(CResStruct* pStructure, const CResRef& cValue,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -2043,7 +2043,7 @@ BOOL CResGFF::WriteFieldCResRef(CResStruct* pStructure, const CResRef& cValue,
     CResGFFField* pField = AddField(pStructure, szLabel, 11);
     if (pField == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned char nLength = cValue.GetLength();
@@ -2064,9 +2064,9 @@ BOOL CResGFF::WriteFieldCResRef(CResStruct* pStructure, const CResRef& cValue,
             }
             pData[i] = c;
         }
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00412970  Xbox 0x001483D0
 BOOL CResGFF::WriteFieldCExoString(CResStruct* pStructure,
@@ -2074,7 +2074,7 @@ BOOL CResGFF::WriteFieldCExoString(CResStruct* pStructure,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -2085,7 +2085,7 @@ BOOL CResGFF::WriteFieldCExoString(CResStruct* pStructure,
     CResGFFField* pField = AddField(pStructure, szLabel, 10);
     if (pField == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long nLength = sValue.GetLength();
@@ -2096,21 +2096,21 @@ BOOL CResGFF::WriteFieldCExoString(CResStruct* pStructure,
         pField->m_nDataOrDataOffset = (unsigned char*)pData - m_pFieldData;
         *pData = nLength;
         memcpy(pData + 1, sValue.CStr(), nLength);
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00412A10  Xbox 0x00148480
 BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
                                       const CExoLocString& lsValue,
                                       char* szLabel)
 {
-    int bResult = 1;
+    int bResult = TRUE;
     CExoString sString;
 
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -2121,7 +2121,7 @@ BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
     CResGFFField* pField = AddField(pStructure, szLabel, 12);
     if (pField == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     int nSize = 8;
@@ -2133,7 +2133,7 @@ BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
     int* pData = (int*)AddDataField(0xFFFFFFFF, 0, nSize + 4);
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     pField->m_nDataOrDataOffset = (unsigned char*)pData - m_pFieldData;
@@ -2154,7 +2154,7 @@ BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
         {
             if (lsValue.GetString(nIndex, &nID, &sString, &nGender) == 0)
             {
-                bResult = 0;
+                bResult = FALSE;
                 nLength = 0;
                 nID = -1;
                 nGender = 0;
@@ -2184,7 +2184,7 @@ BOOL CResGFF::WriteFieldVOID(CResStruct* pStructure, const void* pData,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -2195,7 +2195,7 @@ BOOL CResGFF::WriteFieldVOID(CResStruct* pStructure, const void* pData,
     CResGFFField* pField = AddField(pStructure, szLabel, 13);
     if (pField == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned long* pDest = (unsigned long*)AddDataField(0xFFFFFFFF, 0,
@@ -2205,9 +2205,9 @@ BOOL CResGFF::WriteFieldVOID(CResStruct* pStructure, const void* pData,
         pField->m_nDataOrDataOffset = (unsigned char*)pDest - m_pFieldData;
         *pDest = nSize;
         memcpy(pDest + 1, pData, nSize);
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00412CA0  Xbox 0x00148710
 BOOL CResGFF::WriteFieldQuaternion(CResStruct* pStructure,
@@ -2215,7 +2215,7 @@ BOOL CResGFF::WriteFieldQuaternion(CResStruct* pStructure,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -2226,7 +2226,7 @@ BOOL CResGFF::WriteFieldQuaternion(CResStruct* pStructure,
     CResGFFField* pField = AddField(pStructure, szLabel, 16);
     if (pField == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     Quaternion* pData = (Quaternion*)AddDataField(0xFFFFFFFF, 0, 16);
@@ -2235,9 +2235,9 @@ BOOL CResGFF::WriteFieldQuaternion(CResStruct* pStructure,
         Quaternion qTemp = qValue;
         pField->m_nDataOrDataOffset = (unsigned char*)pData - m_pFieldData;
         *pData = qTemp;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00412D30  Xbox 0x001487A0
 BOOL CResGFF::WriteFieldVector(CResStruct* pStructure, const Vector& vValue,
@@ -2245,7 +2245,7 @@ BOOL CResGFF::WriteFieldVector(CResStruct* pStructure, const Vector& vValue,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -2256,7 +2256,7 @@ BOOL CResGFF::WriteFieldVector(CResStruct* pStructure, const Vector& vValue,
     CResGFFField* pField = AddField(pStructure, szLabel, 17);
     if (pField == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     Vector* pData = (Vector*)AddDataField(0xFFFFFFFF, 0, 12);
@@ -2265,17 +2265,17 @@ BOOL CResGFF::WriteFieldVector(CResStruct* pStructure, const Vector& vValue,
         Vector vTemp = vValue;
         pField->m_nDataOrDataOffset = (unsigned char*)pData - m_pFieldData;
         *pData = vTemp;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00413030  Xbox 0x00148AA0
-int CResGFF::WriteGFFFile(const CExoString& sFileName, unsigned short nResType)
+BOOL CResGFF::WriteGFFFile(const CExoString& sFileName, unsigned short nResType)
 {
     CExoFile file(sFileName, nResType, "wb");
     if (!file.FileOpened())
     {
-        return 0;
+        return FALSE;
     }
 
     Pack(0, 0);
@@ -2329,7 +2329,7 @@ void* CResGFF::GetDataLayoutField(CResGFFField* pField, unsigned long& nSize)
     return NULL;
 }
 // Dead code: not in the PC executable
-int CResGFF::IsDataInPlace(unsigned long nType)
+BOOL CResGFF::IsDataInPlace(unsigned long nType)
 {
     switch (nType)
     {
@@ -2341,9 +2341,9 @@ int CResGFF::IsDataInPlace(unsigned long nType)
     case 12:
     case 13:
     case 15:
-        return 0;
+        return FALSE;
     }
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
 void CResGFF::GetGFFFileInfo(CExoString* psFileType, CExoString* psFileVersion)
@@ -2460,7 +2460,7 @@ BOOL CResGFF::WriteFieldINT64(CResStruct* pStructure, __int64 nValue,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -2471,18 +2471,18 @@ BOOL CResGFF::WriteFieldINT64(CResStruct* pStructure, __int64 nValue,
     CResGFFField* pField = AddField(pStructure, szLabel, 7);
     if (pField == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     __int64* pData = (__int64*)AddDataField(0xFFFFFFFF, 0, 8);
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     pField->m_nDataOrDataOffset = (unsigned char*)pData - m_pFieldData;
     *pData = nValue;
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
 BOOL CResGFF::WriteFieldDOUBLE(CResStruct* pStructure, double fValue,
@@ -2490,7 +2490,7 @@ BOOL CResGFF::WriteFieldDOUBLE(CResStruct* pStructure, double fValue,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bInResource)
@@ -2501,17 +2501,17 @@ BOOL CResGFF::WriteFieldDOUBLE(CResStruct* pStructure, double fValue,
     CResGFFField* pField = AddField(pStructure, szLabel, 9);
     if (pField == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     double* pData = (double*)AddDataField(0xFFFFFFFF, 0, 8);
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     pField->m_nDataOrDataOffset = (unsigned char*)pData - m_pFieldData;
     *pData = fValue;
-    return 1;
+    return TRUE;
 }
 

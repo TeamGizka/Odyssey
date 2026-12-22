@@ -36,9 +36,9 @@ void CExoIniInternal::Destroy()
     m_sFile = "";
 }
 // PC 0x005EA6C0
-int CExoIniInternal::ReadIniEntry(CExoString& sValue, const CExoString& sFile,
-                                  const CExoString& sSection,
-                                  const CExoString& sEntry)
+BOOL CExoIniInternal::ReadIniEntry(CExoString& sValue, const CExoString& sFile,
+                                   const CExoString& sSection,
+                                   const CExoString& sEntry)
 {
     char sLine[512];
     char szFile[96];
@@ -62,7 +62,7 @@ int CExoIniInternal::ReadIniEntry(CExoString& sValue, const CExoString& sFile,
 
         if (pFile == NULL)
         {
-            return 0;
+            return FALSE;
         }
 
         while (fgets(sLine, 512, pFile) != NULL)
@@ -141,25 +141,25 @@ int CExoIniInternal::ReadIniEntry(CExoString& sValue, const CExoString& sFile,
                         sValue = sValue.Left(sValue.GetLength() - 1);
                     }
 
-                    return 1;
+                    return TRUE;
                 }
 
                 pKey = pSection->m_lstEntries.GetNext(pEntryPos);
             }
 
-            return 0;
+            return FALSE;
         }
 
         pSection = m_lstSections.GetNext(pSectionPos);
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x005EAB00
-int CExoIniInternal::WriteIniEntry(const CExoString& sValue,
-                                   const CExoString& sFile,
-                                   const CExoString& sSection,
-                                   const CExoString& sEntry)
+BOOL CExoIniInternal::WriteIniEntry(const CExoString& sValue,
+                                    const CExoString& sFile,
+                                    const CExoString& sSection,
+                                    const CExoString& sEntry)
 {
     char szFile[96];
     char szEntry[96];
@@ -189,7 +189,7 @@ int CExoIniInternal::WriteIniEntry(const CExoString& sValue,
 
             if (pFile == NULL)
             {
-                return 0;
+                return FALSE;
             }
         }
 
@@ -344,7 +344,7 @@ int CExoIniInternal::WriteIniEntry(const CExoString& sValue,
                       "from the network?",
                       szFile);
         sError.CStr();
-        return 0;
+        return FALSE;
     }
 
     pSection = m_lstSections.GetHead();
@@ -365,7 +365,7 @@ int CExoIniInternal::WriteIniEntry(const CExoString& sValue,
 
     fclose(pFile);
 
-    return 1;
+    return TRUE;
 }
 // PC 0x005EB500
 CExoIniInternal::~CExoIniInternal()

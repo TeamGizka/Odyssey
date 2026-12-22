@@ -52,15 +52,15 @@ public:
     ~CServerExoApp();
     void DestroyExoAppInternal();
 
-    virtual void PlayerListChange(unsigned long nPlayerId, int bAdded,
-                                  int bGuaranteed);
+    virtual void PlayerListChange(unsigned long nPlayerId, BOOL bAdded,
+                                  BOOL bGuaranteed);
     virtual int HandleMessage(unsigned long nPlayerId, unsigned char* pMessage,
-                              unsigned long nSize, int bGuaranteed);
+                              unsigned long nSize, BOOL bGuaranteed);
     virtual float GetFPS()  // PC 0x004AEC60  Xbox 0x0015EB60
     {
         return 100.0f;
     }
-    virtual int ContinueMessageProcessing();
+    virtual BOOL ContinueMessageProcessing();
     virtual CNetLayer* GetNetLayer();
 
     virtual void ShutDownToMainMenu();
@@ -68,7 +68,7 @@ public:
     virtual CConnectionLib* GetConnectionLib();
     virtual CExoLocString* GetModuleDescription();
     virtual int GetApplicationId();
-    virtual void SetApplicationIdsMatch(int bMatch)  // PC 0x0060E760
+    virtual void SetApplicationIdsMatch(BOOL bMatch)  // PC 0x0060E760
     {
     }
 
@@ -83,13 +83,13 @@ public:
     CSWPartyTable* GetPartyTable();
     CSWSModule* GetModule();
     CExoString GetModuleName();
-    int SaveGame(unsigned long nSlot, const CExoString& sName,
-                 CSWSPlayer* pPlayer, int bAutoSave);
-    int LoadGame(unsigned long nSlot, const CExoString& sName,
-                 const CExoString& sModule, CSWSPlayer* pPlayer);
-    int LoadCharacterStart(unsigned char nType, CSWSPlayer* pPlayer,
-                           CResRef cResRef, void* pData, unsigned long nSize);
-    int LoadCharacterFinish(CSWSPlayer* pPlayer, int bSuccess);
+    BOOL SaveGame(unsigned long nSlot, const CExoString& sName,
+                  CSWSPlayer* pPlayer, BOOL bAutoSave);
+    BOOL LoadGame(unsigned long nSlot, const CExoString& sName,
+                  const CExoString& sModule, CSWSPlayer* pPlayer);
+    BOOL LoadCharacterStart(unsigned char nType, CSWSPlayer* pPlayer,
+                            CResRef cResRef, void* pData, unsigned long nSize);
+    BOOL LoadCharacterFinish(CSWSPlayer* pPlayer, BOOL bSuccess);
     CSWSItem* GetItemByGameObjectID(unsigned long oidObject);
     CSWSCreature* GetCreatureByGameObjectID(unsigned long oidObject);
     CSWSModule* GetModuleByGameObjectID(unsigned long oidObject);
@@ -107,43 +107,43 @@ public:
     int GetPlayerLanguage(unsigned long nPlayerId);
     int GetModuleLanguage();
     CWorldTimer* GetActiveTimer(unsigned long nTimer);
-    int MainLoop();
-    void Shutdown(int bExit, int bSave);
-    int UnloadModule();
-    int LoadModule(const CExoString& sModule, CSWSPlayer* pPlayer);
-    int RunModule();
+    BOOL MainLoop();
+    void Shutdown(BOOL bExit, BOOL bSave);
+    BOOL UnloadModule();
+    BOOL LoadModule(const CExoString& sModule, CSWSPlayer* pPlayer);
+    BOOL RunModule();
     CExoString GetPlayerListString();
 
-    int SendCharacterQuery(CSWSPlayer* pPlayer);
-    int StartNewModule(const CExoString& sModule);
-    int LoadPrimaryPlayer(CSWSPlayer* pPlayer);
+    BOOL SendCharacterQuery(CSWSPlayer* pPlayer);
+    BOOL StartNewModule(const CExoString& sModule);
+    BOOL LoadPrimaryPlayer(CSWSPlayer* pPlayer);
     void OnCDChange();
     void OnExit();
     void OnGainFocus();
     void OnLostFocus();
     void OnVideoChange();
-    int IsOnActiveExclusionList(unsigned long oidObject);
-    int GetMoveToModulePending();
+    BOOL IsOnActiveExclusionList(unsigned long oidObject);
+    BOOL GetMoveToModulePending();
     CExoString GetMoveToModuleString();
-    int ExportAllPlayers();
+    BOOL ExportAllPlayers();
     CSWSPlayer* GetClientObjectByObjectId(unsigned long oidObject);
     CSWSPlayer* GetClientObjectByPlayerId(unsigned long nPlayerId,
                                           unsigned char nGroup);
-    int ValidatePlayerLogin(void* pPlayerData);
+    BOOL ValidatePlayerLogin(void* pPlayerData);
     void InitiateModuleForPlayer(void* pData);
     void MovePlayerToArea(void* pData);
-    int GetIsControlledByPlayer(unsigned long oidObject);
-    int GetFactionOfObject(unsigned long oidObject, int* pnFaction);
+    BOOL GetIsControlledByPlayer(unsigned long oidObject);
+    BOOL GetFactionOfObject(unsigned long oidObject, int* pnFaction);
     void SkipPastDialog(unsigned long oidObject);
-    int GetPauseState(unsigned char nPauseType);
-    void SetPauseState(unsigned char nPauseType, int bPause);
+    BOOL GetPauseState(unsigned char nPauseType);
+    void SetPauseState(unsigned char nPauseType, BOOL bPause);
     void AddToExclusionList(unsigned long oidObject, unsigned char nType);
     void RemoveFromExclusionList(unsigned long oidObject, unsigned char nType);
     CExoLinkedList<unsigned long>* GetActiveExclusionList();
     int ResolvePlayerByFirstName(const CExoString& sFirstName);
     int GetDifficultyOption(int nOption);
     void AddCharListRequest(unsigned long nPlayerId);
-    int IsOnExclusionList(unsigned long oidObject);
+    BOOL IsOnExclusionList(unsigned long oidObject);
     int GetFirstPCObject();
     int GetNextPCObject();
     unsigned long ClientToServerObjectId(unsigned long oidClient);
@@ -159,9 +159,9 @@ public:
                      int nFlags);
     int CreatureAcquireItem(unsigned long oidObject, const CResRef& cResRef);
 #ifdef _XBOX
-    int TestSafeLocation(unsigned long oidObject, Vector vPosition); int ComputeSafeLocation(Vector vPosition, float fRadius, unsigned long oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(Vector vPosition); int DebugValidatePath(unsigned long oidCreature, int bTempWayPoints); void SetHintTimers(unsigned long nHintTimer1, unsigned long nHintTimer2);
+    int TestSafeLocation(unsigned long oidObject, Vector vPosition); BOOL ComputeSafeLocation(Vector vPosition, float fRadius, unsigned long oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(Vector vPosition); int DebugValidatePath(unsigned long oidCreature, BOOL bTempWayPoints); void SetHintTimers(unsigned long nHintTimer1, unsigned long nHintTimer2);
 #else
-    int TestSafeLocation(unsigned long oidObject, const Vector& vPosition); int ComputeSafeLocation(const Vector& vPosition, float fRadius, unsigned long oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
+    int TestSafeLocation(unsigned long oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, unsigned long oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
 #endif
     int GetSurfaceMaterial(const CResRef& cAreaResRef, Vector vPosition,
                            int nRoomIndex);
@@ -180,13 +180,13 @@ public:
     int GetModulePreviouslyVisited(const CExoString& sModule);
     int ExecuteLoadModule(const CExoString& sModule);
     CServerInfo* GetServerInfo();
-    void SetMoveToModulePending(int bPending);
+    void SetMoveToModulePending(BOOL bPending);
     void SetMoveToModuleString(const CExoString& sModule);
-    void SetExportAllCharactersPending(int bPending);
-    int GetLoadingModule();
-    void SetLoadingModule(int bLoading);
-    void SetAutoSavePending(int bPending);
-    int GetAutoSavePending();
+    void SetExportAllCharactersPending(BOOL bPending);
+    BOOL GetLoadingModule();
+    void SetLoadingModule(BOOL bLoading);
+    void SetAutoSavePending(BOOL bPending);
+    BOOL GetAutoSavePending();
     void SetMoveToModuleStartWaypoint(const CExoString& sWaypoint);
     CExoString GetMoveToModuleStartWaypoint();
     CGameObjectArray* GetObjectArray();
@@ -199,11 +199,11 @@ public:
     CWorldTimer* GetTimestopTimer();
     CWorldTimer* GetPauseTimer();
     void SetDebugMode(int nDebugMode);
-    int GetDebugMode();
+    BOOL GetDebugMode();
     int IsInjured(unsigned long oidObject);
     CSWGlobalVariableTable* GetGlobalVariableTable();
     void SetCreatureFollowing(unsigned long oidCreature, unsigned long oidTarget,
-                              int bRun, const Vector& vDestination);
+                              BOOL bRun, const Vector& vDestination);
     int TestDirectLine(unsigned long oidObject, const CResRef& cAreaResRef,
                        const Vector& vStart, const Vector& vEnd,
                        const float& fDistance, float fWidth, int nFlags,
@@ -215,15 +215,15 @@ public:
     CFactionManager* GetFactionManager();
     void SetLastConversation(const CExoString& sConversation);
     CExoString GetLastConversation();
-    void SetActionConversation(int bActionConversation);
+    void SetActionConversation(BOOL bActionConversation);
     int GetActionConversation();
-    void SetIgnoreConversationStartRange(int bIgnore);
+    void SetIgnoreConversationStartRange(BOOL bIgnore);
     int GetIgnoreConversationStartRange();
     int GetLoadFromSaveGame();
-    void SetLoadFromSaveGame(int bLoadFromSaveGame);
+    void SetLoadFromSaveGame(BOOL bLoadFromSaveGame);
     int GetButtonMashCheck();
-    void SetButtonMashCheck(int bButtonMashCheck);
-    void SetDoingStartNewModule(int bDoingStartNewModule);
+    void SetButtonMashCheck(BOOL bButtonMashCheck);
+    void SetDoingStartNewModule(BOOL bDoingStartNewModule);
     void SetMoveToPausedCalendarDay(unsigned long nCalendarDay);
     unsigned long GetMoveToPausedCalendarDay();
     void SetMoveToPausedTimeOfDay(unsigned long nTimeOfDay);
@@ -241,7 +241,7 @@ public:
         return m_pcExoAppInternal;
     }
 
-    void SetReloadModuleWhenEmpty(int bReload);
+    void SetReloadModuleWhenEmpty(BOOL bReload);
     CExoString GetBannedListString();
     void AddIPToBannedList(CExoString sIP);
     void AddPlayerNameToBannedList(CExoString sPlayerName);

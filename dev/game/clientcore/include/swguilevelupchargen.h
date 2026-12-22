@@ -8,8 +8,8 @@ class CSWCCreature;
 class CSWGuiInGameCharacter;
 class CSWGuiLevelUpPanel;
 
-extern int g_bCreateAllGUIs;
-extern int g_bDo3DGUIs;
+extern BOOL g_bCreateAllGUIs;
+extern BOOL g_bDo3DGUIs;
 
 class CSWGuiLevelUpCharGen;
 
@@ -38,7 +38,7 @@ public:
     void HandleCancelButton();
     void CancelLevelUp();
 #ifdef _XBOX
-    void SetBackPromptEnabled(int bEnabled);
+    void SetBackPromptEnabled(BOOL bEnabled);
 #endif
 
     CSWCCreature* m_pCreature;

@@ -91,8 +91,8 @@ extern int RenderTest;
 
 extern int SmoothTime;
 
-extern int bDumpData;
-extern int g_bRenderClipWalkable;
+extern BOOL bDumpData;
+extern BOOL g_bRenderClipWalkable;
 
 #define AREA_DIRECT_LINE_HEIGHT_MARGIN 0.1f
 #define AREA_DIRECT_LINE_OBJECT_HEIGHT_RANGE 1000.0f
@@ -203,32 +203,32 @@ public:
     static const float MAX_OBJECT_CHATSHOUTSILENT_DISTANCE;
 
     virtual ~CSWSArea();
-    virtual int GetIsIDInExcludeList(unsigned long oidObject,
-                                     CExoArrayList<CGameObject*>* pExcludeList);
+    virtual BOOL GetIsIDInExcludeList(unsigned long oidObject,
+                                      CExoArrayList<CGameObject*>* pExcludeList);
     virtual CSWSArea* NWAreaAsSWSArea() { return this; }  // PC 0x00641DB0
-    virtual int HandleTransparentDoors(
+    virtual BOOL HandleTransparentDoors(
         const Vector& vStart, const Vector& vEnd, float fDistance, float fWidth,
-        float fHeight, unsigned long oidObject, unsigned long& oidHitObject, int bWalking,
-        CExoArrayList<CGameObject*>* pExcludeList, int bCheckObjects);
+        float fHeight, unsigned long oidObject, unsigned long& oidHitObject, BOOL bWalking,
+        CExoArrayList<CGameObject*>* pExcludeList, BOOL bCheckObjects);
     virtual CSWSArea* AsSWSArea() { return this; }  // PC 0x0050D340  Xbox 0x001D23C0
 
     float ComputePathDistance(int nPoints, float* pfPoints);
     int CountVisibleToPlayers(const Vector& vPosition, int nMaxCount);
-    int EvaluateOverlappingTargets(CPathfindInformation* pPathfind,
-                                   const Vector& vPosition,
-                                   unsigned long oidTarget,
-                                   const Vector& vTargetPosition,
-                                   float fDistance, int nFlags, int bCheckSize,
-                                   unsigned long* poidOverlap);
+    BOOL EvaluateOverlappingTargets(CPathfindInformation* pPathfind,
+                                    const Vector& vPosition,
+                                    unsigned long oidTarget,
+                                    const Vector& vTargetPosition,
+                                    float fDistance, int nFlags, BOOL bCheckSize,
+                                    unsigned long* poidOverlap);
     int SetHitInfoForCreature(const Vector& vCenter, float fRadius,
                               const Vector& vStart, const Vector& vEnd,
                               CWalkHitInfo* pWalkHitInfo);
     int CountAreaTransitionTriggers(unsigned long* poidTriggers, int nCount,
                                     unsigned long* poidExclude);
-    int NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
-                          CPathfindInformation* pPathfind, int nFlags,
-                          int nCount, unsigned long* poidIgnore, int bCheckSize,
-                          CWalkHitInfo* pWalkHitInfo);
+    BOOL NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
+                           CPathfindInformation* pPathfind, int nFlags,
+                           BOOL nCount, unsigned long* poidIgnore, BOOL bCheckSize,
+                           CWalkHitInfo* pWalkHitInfo);
     int GridDFSGenerateSuccessors(int nCost, int nRemainingCost,
                                   int nX, int nY, int nZ,
                                   CSWSAreaGridSuccessors** ppSuccessors);
@@ -241,60 +241,60 @@ public:
     int ComputeBestCorner(float fX1, float fY1, float fX2, float fY2, float fX3,
                           float fY3, float fX4, float fY4, float* pfX1,
                           float* pfY1, float* pfX2, float* pfY2);
-    int TestSafeLocationPoint(const Vector& vPosition,
-                              CPathfindInformation* pPathfind);
-    int ComputeNonVisibleLocation(const Vector& vPosition,
-                                  CPathfindInformation* pPathfind, int nFlags,
-                                  Vector* pvLocation, float fDistance);
-    int IntersectingLineSegment(const Vector& vStart, const Vector& vEnd,
-                                CExoArrayList<unsigned long>* pList);
-    int InSubAreas(const Vector& vPosition,
-                   CExoArrayList<unsigned long>* pList);
+    BOOL TestSafeLocationPoint(const Vector& vPosition,
+                               CPathfindInformation* pPathfind);
+    BOOL ComputeNonVisibleLocation(const Vector& vPosition,
+                                   CPathfindInformation* pPathfind, int nFlags,
+                                   Vector* pvLocation, float fDistance);
+    BOOL IntersectingLineSegment(const Vector& vStart, const Vector& vEnd,
+                                 CExoArrayList<unsigned long>* pList);
+    BOOL InSubAreas(const Vector& vPosition,
+                    CExoArrayList<unsigned long>* pList);
     int SmoothCornerOptimize(int nPoints, float* pfPoints, int* pnResultCount,
                              float** ppfResult);
     void SmoothSelectNodes(int nPoints, float* pfPoints, int* pnResultCount,
                            float** ppfResult, int nFlags, int nPass);
-    int SmoothSelectNodesRestartable(int nPoints, float* pfPoints,
-                                     int* pnResultCount, float** ppfResult,
-                                     int nFlags, int nPass, float fTolerance);
+    BOOL SmoothSelectNodesRestartable(int nPoints, float* pfPoints,
+                                      int* pnResultCount, float** ppfResult,
+                                      BOOL nFlags, BOOL nPass, float fTolerance);
     int GridDFSearch(int nDepth, int nCost, int nRemainingCost, int nX,
                      int nY, int nZ);
     int PathPointDFSearch(int nStart, float fX, float fY, unsigned long nFlags,
                           unsigned long nGoal);
-    int ComputeSafeLocationInDirection(const Vector& vPosition,
-                                       const Vector& vDirection,
-                                       float fDistance,
-                                       CPathfindInformation* pPathfind,
-                                       int nFlags, Vector* pvLocation);
-    int SmoothSelectionRestartable(int nPoints, float* pfPoints,
-                                   int* pnResultCount, float** ppfResult);
+    BOOL ComputeSafeLocationInDirection(const Vector& vPosition,
+                                        const Vector& vDirection,
+                                        float fDistance,
+                                        CPathfindInformation* pPathfind,
+                                        int nFlags, Vector* pvLocation);
+    BOOL SmoothSelectionRestartable(int nPoints, float* pfPoints,
+                                    int* pnResultCount, float** ppfResult);
     void SmoothSelection(int nPoints, float* pfPoints, int* pnResultCount,
                          float** ppfResult);
     int SmoothPointsOnPath();
-    int SmoothPointsOnPathRestartable();
+    BOOL SmoothPointsOnPathRestartable();
     int TestLineWalkable(float fStartX, float fStartY, float fEndX, float fEndY, float fZ);
     int PlotGridPath(CPathfindInformation* pPathfind, unsigned __int64 nFlags);
     int PlotPath(CPathfindInformation* pPathfind, unsigned __int64 nFlags);
     int RemoveInterTileExit(int nTileX, int nTileY, int nExitX, int nExitY);
-    int PlotSoundPath(CPathfindInformation* pPathfind);
+    BOOL PlotSoundPath(CPathfindInformation* pPathfind);
     int PlotPathPointPath(CPathfindInformation* pPathfind,
                           unsigned __int64 nFlags);
-    int NoNoneWalkPolysInStaticObject(unsigned long oidObject,
-                                      const Vector& vStart, const Vector& vEnd,
-                                      float fDistance, float fWidth,
-                                      float fHeight, unsigned long oidSource,
-                                      int bCheckDoors,
-                                      CWalkHitInfo* pWalkHitInfo);
+    BOOL NoNoneWalkPolysInStaticObject(unsigned long oidObject,
+                                       const Vector& vStart, const Vector& vEnd,
+                                       float fDistance, float fWidth,
+                                       float fHeight, unsigned long oidSource,
+                                       BOOL bCheckDoors,
+                                       CWalkHitInfo* pWalkHitInfo);
     void GridDFSTransTableInitialize();
-    int GridDFSTransTableGet(int nX, int nY, int* pnScore, int* pnTieBreak);
+    BOOL GridDFSTransTableGet(int nX, int nY, int* pnScore, int* pnTieBreak);
     void GridDFSTransTablePut(int nX, int nY, int nScore, int nTieBreak);
     int GridDFSTransTableHash(int nX, int nY);
     void PathPointDFSTransTableInitialize();
-    int PathPointDFSTransTableGet(float fX, float fY, float* pfScore,
-                                  float* pfTieBreak);
+    BOOL PathPointDFSTransTableGet(float fX, float fY, float* pfScore,
+                                   float* pfTieBreak);
     void PathPointDFSTransTablePut(float fX, float fY, float fScore,
                                    float fTieBreak);
-    int GetRoomIndex(const Vector& vPosition, int nFlags);
+    int GetRoomIndex(const Vector& vPosition, BOOL nFlags);
     int TestDirectLine(const Vector& vStart, const Vector& vEnd,
                        const float& fDistance, float fWidth, int nFlags,
                        CWalkHitInfo* pWalkHitInfo);
@@ -307,30 +307,30 @@ public:
         DIRECT_LINE_BLOCKED_OBJECT = -2,
         DIRECT_LINE_BLOCKED_CREATURE = -3
     };
-    float ComputeHeight(const Vector& vPosition, int nRoomIndex,
+    float ComputeHeight(const Vector& vPosition, BOOL nRoomIndex,
                         CSWSRoom** ppRoom);
     class CSWSRoom* GetRoom(const Vector& vPosition, int* pnFace);
     class CSWSRoom* GetRoom(int nRoomIndex);
-    int ComputeSafeLocation(const Vector& vPosition, float fRadius,
-                            CPathfindInformation* pPathfind, int bCheckLine,
-                            Vector* pSafePosition);
+    BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius,
+                             CPathfindInformation* pPathfind, BOOL bCheckLine,
+                             Vector* pSafePosition);
     static class CSWSRoom* LoadRooms(CLYT* pLayout);
-    int LoadCreatures(CResGFF* pRes, CResStruct* pStruct, int bLoadingGame,
-                      int bUseTemplates);
-    int LoadItems(CResGFF* pRes, CResStruct* pStruct, int nAreaId,
-                  int bLoadingGame);
-    int LoadEncounters(CResGFF* pRes, CResStruct* pStruct, int nAreaId,
-                       int bLoadingGame);
-    int LoadWaypoints(CResGFF* pRes, CResStruct* pStruct, int nAreaId,
-                      int bLoadingGame);
-    int LoadSounds(CResGFF* pRes, CResStruct* pStruct, int nAreaId,
-                   int bLoadingGame);
-    int LoadStores(CResGFF* pRes, CResStruct* pStruct, int nAreaId,
-                   int bLoadingGame);
-    int LoadAreaEffects(CResGFF* pRes, CResStruct* pStruct, int nAreaId,
-                        int bLoadingGame);
+    BOOL LoadCreatures(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
+                       BOOL bUseTemplates);
+    BOOL LoadItems(CResGFF* pRes, CResStruct* pStruct, BOOL nAreaId,
+                   BOOL bLoadingGame);
+    BOOL LoadEncounters(CResGFF* pRes, CResStruct* pStruct, BOOL nAreaId,
+                        BOOL bLoadingGame);
+    BOOL LoadWaypoints(CResGFF* pRes, CResStruct* pStruct, BOOL nAreaId,
+                       BOOL bLoadingGame);
+    BOOL LoadSounds(CResGFF* pRes, CResStruct* pStruct, BOOL nAreaId,
+                    BOOL bLoadingGame);
+    BOOL LoadStores(CResGFF* pRes, CResStruct* pStruct, BOOL nAreaId,
+                    BOOL bLoadingGame);
+    BOOL LoadAreaEffects(CResGFF* pRes, CResStruct* pStruct, BOOL nAreaId,
+                         BOOL bLoadingGame);
     int LoadMaps(CResGFF* pRes, CResStruct* pStruct);
-    int LoadPlaceableCameras(CResGFF* pRes, CResStruct* pStruct);
+    BOOL LoadPlaceableCameras(CResGFF* pRes, CResStruct* pStruct);
     int SaveProperties(CResGFF* pRes, CResStruct* pStruct);
     void SaveMaps(CResGFF* pRes, CResStruct* pStruct);
 
@@ -350,9 +350,9 @@ public:
     static const int GFF_CAMERA_DEFAULT_FIELD_OF_VIEW = 55;
     void SavePlaceableCameras(CResGFF* pRes, CResStruct* pStruct);
     int GetSurfaceMaterial(Vector vPosition);
-    int PositionWalkable(Vector vPosition);
+    BOOL PositionWalkable(Vector vPosition);
 
-    int TestPathPoint(float fPersonalSpace, int bVerbose);
+    int TestPathPoint(float fPersonalSpace, BOOL bVerbose);
     int GetDoorCrossed(const Vector& vStart, const Vector& vEnd);
     void InitializeRoomAudioParams(int nRoomCount);
     CSWCArea* GetClientArea();
@@ -362,18 +362,18 @@ public:
     int SetCurrentStealthXP(unsigned long nExperience);
     unsigned char GetNextTransitionPendingID();
     void SetFogColor(const Vector& vColor);
-    void SetTransitionPending(int bPending, unsigned char nId);
+    void SetTransitionPending(BOOL bPending, unsigned char nId);
 
     int GetPlayerRestrictMode() { return m_nPlayerRestrictMode; }
     void SetPlayerRestrictMode(int nRestrictMode);
-    int GetFirstObjectIndiceByX(int* pnIndex, float fX);
+    BOOL GetFirstObjectIndiceByX(int* pnIndex, float fX);
     int UpdatePositionInObjectsArray(CGameObject* pObject);
-    int GetFirstObjectInArea(unsigned long& oidObject);
-    int GetNextObjectInArea(unsigned long& oidObject);
+    BOOL GetFirstObjectInArea(unsigned long& oidObject);
+    BOOL GetNextObjectInArea(unsigned long& oidObject);
     void IncreaseAILevelPriority();
     void DecreaseAILevelPriority();
     int LoadRoomInfo(CResStruct* pStruct);
-    int LoadProperties(CResGFF* pRes, CResStruct* pStruct);
+    BOOL LoadProperties(CResGFF* pRes, CResStruct* pStruct);
     void SaveCreatures(CResGFF* pRes, CResStruct* pStruct,
                        CExoArrayList<unsigned long>& lstObjectIds);
     void SaveItems(CResGFF* pRes, CResStruct* pStruct,
@@ -395,50 +395,50 @@ public:
     void SaveAreaEffects(CResGFF* pRes, CResStruct* pStruct,
                          CExoArrayList<unsigned long>& lstObjectIds);
     void PlayVisualEffect(unsigned short nEffect, const Vector& vPosition);
-    void SetCurrentWeather(unsigned char nWeather, int bEnabled);
+    void SetCurrentWeather(unsigned char nWeather, BOOL bEnabled);
     void BudgeCreatures(const Vector& vCentre, const Vector& vMin,
                         const Vector& vMax, unsigned long oidObject,
-                        int bUseActionPoint);
+                        BOOL bUseActionPoint);
     int LoadPathPoints(CResStruct* pStruct);
     int NoNonWalkPolys(const Vector& vStart, const Vector& vEnd,
                        float fDistance, float fWidth, float fHeight,
                        unsigned long oidObject, CWalkHitInfo* pWalkHitInfo,
-                       int bCheckDoors);
+                       BOOL bCheckDoors);
     int NoNonWalkPolysInDoors(const Vector& vStart, const Vector& vEnd,
                                float fMinHeight, float fMaxHeight, float fRadius,
                                unsigned long oidObject, unsigned long& oidHitObject,
                                CExoArrayList<CGameObject*>* pExcludeList,
-                               int bWalking, int bCheckTransparentDoors);
+                               BOOL bWalking, BOOL bCheckTransparentDoors);
     int NoNonWalkPolysDetailed(const Vector& vStart, const Vector& vEnd,
                                float fDistance, float fWidth, float fHeight,
                                unsigned long oidObject, unsigned long& oidHitObject,
-                               int bWalking, CExoArrayList<CGameObject*>* pObjects,
-                               int bCheckObjects, CWalkHitInfo* pWalkHitInfo,
-                               int bCheckDoors);
+                               BOOL bWalking, CExoArrayList<CGameObject*>* pObjects,
+                               BOOL bCheckObjects, CWalkHitInfo* pWalkHitInfo,
+                               BOOL bCheckDoors);
     void ClearObjects();
     void AwardStealthXP(unsigned long oidObject);
     int EnforceNoPCHeadCloning(int nHead);
     unsigned char GetNumMinesSetByPlayerParty();
     int GetPlayerCanSetMines();
-    int AIUpdate();
+    BOOL AIUpdate();
     void IncrementPlayersInArea();
     void DecrementPlayersInArea();
 
     void SetTag(const CExoString& sTag) { m_sTag = sTag.LowerCase(); }
-    int LoadAreaHeader(CResStruct* pStruct);
-    int LoadDoors(CResGFF* pRes, CResStruct* pStruct, int nAreaId,
-                  int bLoadingGame);
-    int LoadTriggers(CResGFF* pRes, CResStruct* pStruct, int bLoadingGame,
-                     int bUseTemplates);
-    int LoadPlaceables(CResGFF* pRes, CResStruct* pStruct, int bLoadingGame,
-                       int bUseTemplates);
-    int PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
-                            CSWSPlayer* pPlayer);
+    BOOL LoadAreaHeader(CResStruct* pStruct);
+    BOOL LoadDoors(CResGFF* pRes, CResStruct* pStruct, BOOL nAreaId,
+                   BOOL bLoadingGame);
+    BOOL LoadTriggers(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
+                      BOOL bUseTemplates);
+    BOOL LoadPlaceables(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
+                        BOOL bUseTemplates);
+    BOOL PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
+                             CSWSPlayer* pPlayer);
     void UnloadArea();
-    int ClearLineOfSight(const Vector& vStart, const Vector& vEnd,
-                         Vector* pvHit, unsigned long* poidHit,
-                         unsigned long oidObject, unsigned long oidTarget,
-                         int bCheckTransparentDoors, int bCheckAllRooms);
+    BOOL ClearLineOfSight(const Vector& vStart, const Vector& vEnd,
+                          Vector* pvHit, unsigned long* poidHit,
+                          unsigned long oidObject, unsigned long oidTarget,
+                          BOOL bCheckTransparentDoors, BOOL bCheckAllRooms);
     void ApplyEffect(CGameEffect* pEffect, const Vector& vPosition,
                     const Vector& vOrientation);
     CSWSArea(const CResRef& cResRef, int nAreaId, unsigned long oidArea);
@@ -447,12 +447,12 @@ public:
                       unsigned long nTimeOfDay);
 
     enum { TRANSITION_FADE_DELAY = 500 };
-    int RemoveObjectFromArea(unsigned long oidObject);
-    int LoadGIT(int bLoadingGame);
+    BOOL RemoveObjectFromArea(unsigned long oidObject);
+    int LoadGIT(BOOL bLoadingGame);
     void SaveArea(CERFFile* pERFFile, const CExoString& sName);
     void SaveGIT(CERFFile* pERFFile, const CExoString& sName,
                 CExoArrayList<unsigned long>& lstPlayers);
-    int AddObjectToArea(unsigned long oidObject, int bLoadingGame);
+    BOOL AddObjectToArea(unsigned long oidObject, BOOL bLoadingGame);
 
     void AddSubArea(CSWSObject* pObject)
     {
@@ -463,7 +463,7 @@ public:
     {
         m_lstTriggerIds.Remove(pObject->GetId());
     }
-    int LoadArea(int bLoadingGame);
+    BOOL LoadArea(BOOL bLoadingGame);
     int ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
                               Vector& vResult);
 
@@ -491,19 +491,19 @@ public:
     CPathfindInformation* m_pAreaPathfindInformation;
     CSWSAreaGridTransEntry* m_pGridTransTable;
     char m_anGridSearchState[0x14];
-    int m_bGridSearchAborted;
+    BOOL m_bGridSearchAborted;
     int m_nGridSearchNodes;
     unsigned long m_oidEnteringObject;
     unsigned long m_oidExitingObject;
 
     int m_nCustomScriptEventId;
-    int m_bTransitionCounted;
+    BOOL m_bTransitionCounted;
     CSWSScriptVarTable m_lScriptVars;
     CSWVarTable m_lVarTable;
     CSWSAmbientSound* m_pAmbientSound;
 
     unsigned char m_nCurrentWeather;
-    int m_bWeatherStarted;
+    BOOL m_bWeatherStarted;
 
     unsigned long m_nWeatherCheckTimer;
 
@@ -516,17 +516,17 @@ public:
     unsigned char m_nLightingScheme;
 
     unsigned char m_nGridMaskBytes;
-    int m_bHeaderLoaded;
+    BOOL m_bHeaderLoaded;
     unsigned short m_nLoadScreenID;
     int m_nRoomCount;
     CSWSRoom* m_pRooms;
-    int m_bMiniGame;
+    BOOL m_bMiniGame;
     int m_nPathPointCount;
     CSWSAreaPathPoint* m_pPathPoints;
     int m_nPathConnectionCount;
     int* m_pPathConnections;
 
-    int m_bPathPointDFSAborted;
+    BOOL m_bPathPointDFSAborted;
     char m_nPathPointDFSDepth[0x4];
     CSWSAreaPathPointTransEntry* m_pPathPointTransTable;
     int m_nPathPointDFSExpansions;
@@ -541,13 +541,13 @@ public:
     CExoArrayList<CExoString> m_lstRoomAudioModelParts;
     CExoArrayList<CExoString> m_lstRoomAudioOmenEvents;
     CExoArrayList<CResRef> m_lstRoomAudioSounds;
-    int m_bUnescapable;
+    BOOL m_bUnescapable;
     int m_nPlayerRestrictMode;
     unsigned long m_nStealthXPMax;
     unsigned long m_nStealthXPCurrent;
     unsigned long m_nStealthXPLoss;
-    int m_bStealthXPEnabled;
-    int m_bTransitionPending;
+    BOOL m_bStealthXPEnabled;
+    BOOL m_bTransitionPending;
     char m_nNextTransitionPendingId;
     unsigned char m_nCurrentTransitionPendingId;
     char m_aUnmapped2CA[0x2];

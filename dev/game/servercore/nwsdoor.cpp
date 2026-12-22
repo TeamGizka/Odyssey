@@ -80,11 +80,11 @@ void CSWSDoor::AIUpdate()
     RunActions(nNowDay, nNowTime, nTimer);
 }
 // PC 0x00588AB0
-int CSWSDoor::GetDead()
+BOOL CSWSDoor::GetDead()
 {
-    if (m_bPlotObject != 0)
+    if (m_bPlotObject != FALSE)
     {
-        return 0;
+        return FALSE;
     }
     else
     {
@@ -92,7 +92,7 @@ int CSWSDoor::GetDead()
     }
 }
 // PC 0x00588AD0  Xbox 0x0020B400
-int CSWSDoor::SaveDoor(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSDoor::SaveDoor(CResGFF* pRes, CResStruct* pStruct)
 {
     pRes->WriteFieldDWORD(pStruct, (unsigned char)m_nAppearanceType, "Appearance");
     pRes->WriteFieldBYTE(pStruct, m_nGenericType, "GenericType");
@@ -205,10 +205,10 @@ int CSWSDoor::SaveDoor(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldCExoLocString(pStruct, m_locDescription, "Description");
     pRes->WriteFieldBYTE(pStruct, m_bStatic, "Static");
     pRes->WriteFieldCExoLocString(pStruct, m_locTransitionDestination, "TransitionDestination");
-    return 1;
+    return TRUE;
 }
 // PC 0x005890D0  Xbox 0x0020B9F0
-int CSWSDoor::GetIsLinked()
+BOOL CSWSDoor::GetIsLinked()
 {
     char nIsLinked;
     nIsLinked = m_IsLinked;
@@ -216,14 +216,14 @@ int CSWSDoor::GetIsLinked()
            (nIsLinked == DOOR_LINK_WAYPOINT);
 }
 // PC 0x005890F0  Xbox 0x0020BA10
-int CSWSDoor::NoNonWalkPolysInDoor(const Vector& vStart, const Vector& vEnd,
-                                   const float& fMinHeight, const float& fMaxHeight,
-                                   const float& fRadius, CWalkHitInfo* pHitInfo)
+BOOL CSWSDoor::NoNonWalkPolysInDoor(const Vector& vStart, const Vector& vEnd,
+                                    const float& fMinHeight, const float& fMaxHeight,
+                                    const float& fRadius, CWalkHitInfo* pHitInfo)
 {
     CSWCollisionMesh* pMesh = m_apCollisionMesh[(unsigned char)m_nOpenState];
     if (pMesh == 0)
     {
-        return 0;
+        return FALSE;
     }
     m_apCollisionMesh[(unsigned char)m_nOpenState]->m_vWorldPosition =
         m_vPosition;
@@ -236,7 +236,7 @@ int CSWSDoor::NoNonWalkPolysInDoor(const Vector& vStart, const Vector& vEnd,
 // PC 0x00589190
 void CSWSDoor::DoDamage(int nDamage)
 {
-    if (m_bPlotObject == 0)
+    if (m_bPlotObject == FALSE)
     {
         CSWSObject::DoDamage(nDamage);
     }
@@ -268,7 +268,7 @@ Vector CSWSDoor::GetActionPoint(int nAnimation, unsigned char nPoint)
     }
 }
 // PC 0x00589240  Xbox 0x0020BAB0
-Vector CSWSDoor::GetNearestActionPoint(const Vector& vPosition, int bClosed)
+Vector CSWSDoor::GetNearestActionPoint(const Vector& vPosition, BOOL bClosed)
 {
     Vector vNearestPoint;
     float fNearestDistance = DOOR_ACTION_POINT_INITIAL_DISTANCE_SQUARED;
@@ -372,7 +372,7 @@ int CSWSDoor::OpenDoor(unsigned long oidOpener)  // PC 0x00589C70  Xbox 0x0020C5
 }
 #endif
 // PC 0x0058A1F0  Xbox 0x0020CBB0
-int CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, int bLoadTemplate)
+BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
 {
     int bSuccess;
     m_nAppearanceType = pRes->ReadFieldDWORD(pStruct, "Appearance", bSuccess,
@@ -434,13 +434,13 @@ int CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, int bLoadTemplate)
         SetCurrentHitPoints(nHitPoints);
     {
         int nDefault = m_bPlotObject;
-        int bPlot = pRes->ReadFieldBYTE(pStruct, "Invulnerable", bSuccess, nDefault);
+        BOOL bPlot = pRes->ReadFieldBYTE(pStruct, "Invulnerable", bSuccess, nDefault);
         if (!bSuccess)
         {
             nDefault = m_bPlotObject;
             bPlot = pRes->ReadFieldBYTE(pStruct, "Plot", bSuccess, nDefault);
         }
-        int bStatic = pRes->ReadFieldBYTE(pStruct, "Static", bSuccess, 0);
+        BOOL bStatic = pRes->ReadFieldBYTE(pStruct, "Static", bSuccess, 0);
         m_bPlotObject = bStatic ? 1 : bPlot;
         m_bStatic = bStatic;
     }
@@ -633,7 +633,7 @@ int CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, int bLoadTemplate)
     m_locTransitionDestination = pRes->ReadFieldCExoLocString(pStruct, "TransitionDestination", bSuccess, m_locTransitionDestination);
     CResRef cModule;
     cModule = pRes->ReadFieldCResRef(pStruct, "LinkedToModule", bSuccess, "");
-    if (bSuccess == 1)
+    if (bSuccess == TRUE)
         m_sLinkedToModule = cModule.GetResRefStr();
     m_nLoadScreenId = pRes->ReadFieldWORD(pStruct, "LoadScreenID", bSuccess, 0);
     CExoString sModel;
@@ -646,7 +646,7 @@ int CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, int bLoadTemplate)
             C2DA* pDoorTypes = p2DArrays->m_pDoorTypes;
             pDoorTypes->GetCExoStringEntry(nAppearance, sColumn, &sModel);
         }
-        int bVisibleModel = 1;
+        BOOL bVisibleModel = TRUE;
         {
             CExoString sColumn("VisibleModel");
             unsigned char nAppearance = m_nAppearanceType;
@@ -655,7 +655,7 @@ int CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, int bLoadTemplate)
             pDoorTypes->GetINTEntry(nAppearance, sColumn, &bVisibleModel);
         }
         m_bAnimatable = bVisibleModel;
-        m_bPreciseUse = 0;
+        m_bPreciseUse = FALSE;
     }
     else
     {
@@ -666,7 +666,7 @@ int CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, int bLoadTemplate)
             C2DA* pDoorTypes = p2DArrays->m_pGenericDoors;
             pDoorTypes->GetCExoStringEntry(nAppearance, sColumn, &sModel);
         }
-        int bPreciseUse = 0;
+        BOOL bPreciseUse = FALSE;
         {
             CExoString sColumn("PreciseUse");
             unsigned char nAppearance = m_nGenericType;
@@ -674,7 +674,7 @@ int CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, int bLoadTemplate)
             C2DA* pDoorTypes = p2DArrays->m_pGenericDoors;
             pDoorTypes->GetINTEntry(nAppearance, sColumn, &bPreciseUse);
         }
-        int bUsePrecisePosition = bPreciseUse != 0;
+        BOOL bUsePrecisePosition = bPreciseUse != FALSE;
         m_bPreciseUse = bUsePrecisePosition;
     }
     for (int nMesh = CSWDoorSurfaceMesh::DOOR_STATE_CLOSED;
@@ -687,32 +687,32 @@ int CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, int bLoadTemplate)
         m_apCollisionMesh[nMesh]->ComputeMeshNormals();
     }
     PostProcess();
-    return 1;
+    return TRUE;
 }
 // PC 0x00589D40  Xbox 0x0020C6B0
 void CSWSDoor::PostProcess()
 {
     if (m_nHardness > 0)
     {
-        m_bApplyingInnateEffect = 1;
+        m_bApplyingInnateEffect = TRUE;
         CGameEffect* pEffect = new CGameEffect(1);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                               CGameEffect::DURATION_TYPE_PERMANENT;
-        pEffect->m_bExposed = 0;
+        pEffect->m_bExposed = FALSE;
         pEffect->SetInteger(0, CSWSEffectListHandler::DAMAGE_FLAG_ALL);
         pEffect->SetInteger(1, m_nHardness);
         ApplyEffect(pEffect, 0, 0);
-        m_bApplyingInnateEffect = 0;
+        m_bApplyingInnateEffect = FALSE;
     }
 
-    if (m_bAnimatable == 0)
+    if (m_bAnimatable == FALSE)
     {
         SetOpenState(OPEN_STATE_DESTROYED, 1);
-        m_bPlotObject = 1;
+        m_bPlotObject = TRUE;
     }
 
-    if (m_bStatic != 0)
+    if (m_bStatic != FALSE)
     {
         CExoString sStaticAnim;
         bool bNotFound;
@@ -751,31 +751,31 @@ CSWSDoor::CSWSDoor(unsigned long oidSelf)
     }
     m_nAppearanceType = 0;
     m_nGenericType = 0;
-    m_bAutoRemoveKey = 0;
+    m_bAutoRemoveKey = FALSE;
     m_nDisarmDC = 0;
     m_nTrapDetectDC = 0;
-    m_bTrapFlag = 0;
-    m_bTrapFlagged = 0;
+    m_bTrapFlag = FALSE;
+    m_bTrapFlagged = FALSE;
     m_nTrapType = TRAP_TYPE_NONE;
-    m_bTrapDetectable = 1;
-    m_bTrapDisarmable = 1;
-    m_bTrapOneShot = 1;
+    m_bTrapDetectable = TRUE;
+    m_bTrapDisarmable = TRUE;
+    m_bTrapOneShot = TRUE;
     m_fBearing = 0.0f;
     m_nFactionId = 0;
     m_nFortSave = 0;
     m_nReflexSave = 0;
     m_nWillSave = 0;
     m_sKeyName = "";
-    m_bKeyRequired = 0;
+    m_bKeyRequired = FALSE;
     m_nOpenLockDC = 0;
     m_nCloseLockDC = 0;
     m_nSecretDoorDC = 0;
     m_nHardness = 0;
-    m_bLocked = 0;
-    m_bLockable = 0;
+    m_bLocked = FALSE;
+    m_bLockable = FALSE;
     m_nOpenState = CSWSDoor::OPEN_STATE_CLOSED;
     m_nTargetOpenState = 0;
-    m_bAnimatable = 1;
+    m_bAnimatable = TRUE;
     m_nLastUpdateSeconds = 0;
     m_nLastUpdateMilliseconds = 0;
     m_IsLinked = 0;
@@ -785,15 +785,15 @@ CSWSDoor::CSWSDoor(unsigned long oidSelf)
     m_apCollisionMesh[CSWDoorSurfaceMesh::DOOR_STATE_OPEN2] = NULL;
     m_nOutlineVertices = 0;
     m_nLoadScreenId = 0;
-    m_bStatic = 0;
-    m_bPreciseUse = 0;
+    m_bStatic = FALSE;
+    m_bPreciseUse = FALSE;
 }
 // PC 0x00589600  Xbox 0x0020BEF0
-void CSWSDoor::SetOpenState(unsigned char nOpenState, int bImmediate)
+void CSWSDoor::SetOpenState(unsigned char nOpenState, BOOL bImmediate)
 {
     unsigned char nState;
 
-    if (m_bAnimatable == 0)
+    if (m_bAnimatable == FALSE)
     {
         nState = 3;
     }
@@ -802,7 +802,7 @@ void CSWSDoor::SetOpenState(unsigned char nOpenState, int bImmediate)
         nState = nOpenState;
     }
     m_nTargetOpenState = nState;
-    if (bImmediate == 0)
+    if (bImmediate == FALSE)
     {
         m_nOpenState = nState;
     }
@@ -944,11 +944,11 @@ int CSWSDoor::InDoor(Vector vPoint)  // PC 0x005897D0  Xbox 0x0020C0E0
     return nCrossings % 2 == 1;
 }
 #endif
-int CSWSDoor::GetMeshBoundingBox(Vector vPosition, Vector vOrientation,  // PC 0x00589980  Xbox 0x0020C240
-                                 Vector& vMinimum, Vector& vMaximum)
+BOOL CSWSDoor::GetMeshBoundingBox(Vector vPosition, Vector vOrientation,  // PC 0x00589980  Xbox 0x0020C240
+                                  Vector& vMinimum, Vector& vMaximum)
 {
     int nMesh;
-    int bSuccess;
+    BOOL bSuccess;
     Vector vBoundsMin;
     Vector vBoundsMax;
 
@@ -959,7 +959,7 @@ int CSWSDoor::GetMeshBoundingBox(Vector vPosition, Vector vOrientation,  // PC 0
     vBoundsMax.m_fX = 0.0f;
     vBoundsMax.m_fY = 0.0f;
     vBoundsMax.m_fZ = 0.0f;
-    bSuccess = 1;
+    bSuccess = TRUE;
     for (; nMesh <= CSWDoorSurfaceMesh::DOOR_STATE_OPEN2; ++nMesh)
     {
         m_apCollisionMesh[nMesh]->m_vWorldPosition = vPosition;
@@ -1057,7 +1057,7 @@ int CSWSDoor::LoadFromTemplate(CResRef const& cResRef)
     CResStruct topStruct;
     CResGFF* pRes = new CResGFF(0x7FA, "UTD ", cResRef);
 
-    if (pRes->m_bLoaded == 0)
+    if (pRes->m_bLoaded == FALSE)
     {
         delete pRes;
         return 0;
@@ -1115,7 +1115,7 @@ CSWSDoor::~CSWSDoor()
 }
 // PC 0x0058B6D0  Xbox 0x0020E080
 void CSWSDoor::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                         int bLoadingGame)
+                         BOOL bLoadingGame)
 {
     RemoveFromArea();
     if (pArea != NULL)
@@ -1221,7 +1221,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                 pAttacker->m_oidLastWeaponUsed = OBJECT_INVALID;
         }
         g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_MELEE_ATTACKED], m_nId, 1);
-        if (m_bTrapFlag == 1 && pAttacker != NULL)
+        if (m_bTrapFlag == TRUE && pAttacker != NULL)
         {
             Vector vDistance = pAttacker->m_vPosition - m_vPosition;
             if (vDistance * vDistance <= 16.0f)
@@ -1244,7 +1244,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                 g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_FAIL_TO_OPEN], m_nId, 1);
                 if (m_bLocked)
                 {
-                    int bFound = 0;
+                    BOOL bFound = FALSE;
                     CExoLinkedListNode* pPosition = m_lstActions.GetHeadPos();
                     while (pPosition != NULL)
                     {
@@ -1254,7 +1254,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                             unsigned long oidTarget = (unsigned long)pAction->m_apParam[0];
                             if (oidTarget == m_nId)
                             {
-                                bFound = 1;
+                                bFound = TRUE;
                                 break;
                             }
                         }
@@ -1285,7 +1285,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DISARM:
             if (m_bTrapFlag)
             {
-                m_bTrapFlag = 0;
+                m_bTrapFlag = FALSE;
                 m_oidLastDisarmedBy = oidCaller;
                 g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_DISARM], m_nId, 1);
             }
@@ -1299,7 +1299,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_MINE_TRIGGERED:
             {
-                int bForce = pEvent->GetInteger(0);
+                BOOL bForce = pEvent->GetInteger(0);
                 CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCaller);
                 if ((pCreature == NULL || !pCreature->m_pStats->GetEffectImmunity(
                          CSWSEffectListHandler::IMMUNITY_TYPE_MINE, NULL)) &&
@@ -1312,7 +1312,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                     g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_TRAP_TRIGGERED], m_nId, 1);
                     if (m_bTrapOneShot)
                     {
-                        m_bTrapFlag = 0;
+                        m_bTrapFlag = FALSE;
                         if (GetArea() != NULL && &GetArea()->m_lstTrapObjectIds != NULL)
                         {
                             unsigned long oidDoor = m_nId;
@@ -1502,15 +1502,15 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
 }
 // PC 0x0058C5F0  Xbox 0x0020F040
 int CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
-                              int bLoadTemplate)
+                              BOOL bLoadTemplate)
 {
-    int bSuccess = 1;
+    int bSuccess = TRUE;
 
-    if (bLoadTemplate != 0)
+    if (bLoadTemplate != FALSE)
     {
         CResRef cTemplate = pRes->ReadFieldCResRef(
             pStruct, "TemplateResRef", bLoadTemplate, "");
-        if (bLoadTemplate == 0 || LoadFromTemplate(cTemplate) == 0)
+        if (bLoadTemplate == FALSE || LoadFromTemplate(cTemplate) == 0)
         {
             return 0;
         }
@@ -1531,7 +1531,7 @@ int CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
     {
         bSuccess = LoadDoor(pRes, pStruct, 0);
     }
-    if (bSuccess != 0)
+    if (bSuccess != FALSE)
     {
         CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
         pServerApp->GetModule()->AddObjectToLookupTable(m_sTag, m_nId);

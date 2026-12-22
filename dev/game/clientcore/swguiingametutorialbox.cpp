@@ -56,11 +56,11 @@ int CSWGuiTutorialBox::TutorialReasonIsValid(unsigned char nReason)
 void CSWGuiTutorialBox::MessageBoxUnpause(CSWGuiControl* pControl)
 {
     SWGUIINGAMETUTORIALBOX_TRACE();
-    if (m_bWasPausedByCombat == 0)
+    if (m_bWasPausedByCombat == FALSE)
     {
         g_pAppManager->GetClientExoApp()->SetPausedByCombat(0, 2, 0);
     }
-    m_bWasPausedByCombat = 0;
+    m_bWasPausedByCombat = FALSE;
 }
 // PC 0x006AA260  Xbox 0x000DCEF0
 void CSWGuiTutorialBox::PerformCombatFeat(CSWGuiControl* pControl)
@@ -174,9 +174,9 @@ void CSWGuiTutorialBox::PerformAttack(CSWGuiControl* pControl)
 void CSWGuiTutorialBox::MessageBoxPause(CSWGuiControl* pControl)
 {
     SWGUIINGAMETUTORIALBOX_TRACE();
-    int bPaused = g_pAppManager->GetClientExoApp()->GetPausedByCombat();
+    BOOL bPaused = g_pAppManager->GetClientExoApp()->GetPausedByCombat();
     m_bWasPausedByCombat = bPaused;
-    if (bPaused == 0)
+    if (bPaused == FALSE)
     {
         g_pAppManager->GetClientExoApp()->SetPausedByCombat(1, 2, 0);
     }
@@ -232,7 +232,7 @@ int CSWGuiTutorialBox::SetNextMessage()
     C2DA* pTutorial = p2DArrays->m_pTutorial;
     if (pTutorial->GetINTEntry(m_nTutorialReason, sColumn, (int*)&nStrRef) != 0)
     {
-        int bFound;
+        BOOL bFound;
         sColumn.Format("Message%i", (unsigned char)m_nMessageIndex);
         int nNextStrRef;
         p2DArrays = g_pRules->Get2DArrays();
@@ -256,9 +256,9 @@ int CSWGuiTutorialBox::SetNextMessage()
                 m_nTutorialReason, sIconColumn, &sIconResRef);
         }
 #ifndef _XBOX
-        if (bFound != 0) { CResRef cIcon(sIconResRef); SetIcon(cIcon); }
+        if (bFound != FALSE) { CResRef cIcon(sIconResRef); SetIcon(cIcon); }
 #else
-        if (bFound != 0) SetIcon(sIconResRef);
+        if (bFound != FALSE) SetIcon(sIconResRef);
 #endif
         SetAllowCancel(0);
         SetMessage(nStrRef);
@@ -272,7 +272,7 @@ CSWGuiTutorialBox::CSWGuiTutorialBox(CSWGuiManager* pManager)
     m_oidInstigator = OBJECT_INVALID;
     m_oidTarget = OBJECT_INVALID;
     m_nActionParam = 0;
-    m_bWasPausedByCombat = 0;
+    m_bWasPausedByCombat = FALSE;
     m_nTutorialReason = 0xFF;
     m_nMessageIndex = 0;
 #ifdef _XBOX
@@ -316,7 +316,7 @@ void CSWGuiTutorialBox::HandleInputEvent(int nEvent, int nState)
     return CSWGuiMessageBox::HandleInputEvent(nEvent, nState);
 }
 // PC 0x006AA900  Xbox 0x000DD5E0
-int CSWGuiTutorialBox::SetTutorialReason(unsigned char nReason)
+BOOL CSWGuiTutorialBox::SetTutorialReason(unsigned char nReason)
 {
     m_nTutorialReason = nReason;
     m_nMessageIndex = 0;

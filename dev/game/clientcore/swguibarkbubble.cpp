@@ -36,7 +36,7 @@ CSWGuiBarkBubble::CSWGuiBarkBubble(CSWGuiManager* pManager)
     m_cInitialExtent = m_cExtent;
     m_fTimeLeft = 0.0f;
     m_pSoundSource = NULL;
-    m_bSoundStarted = 0;
+    m_bSoundStarted = FALSE;
     m_bForceVisible = 0;
     m_nStartTime = 0;
 }
@@ -53,7 +53,7 @@ CSWGuiBarkBubble::~CSWGuiBarkBubble()
 // PC 0x006A9920  Xbox 0x000D5C90
 void CSWGuiBarkBubble::SetBark(unsigned long oidSpeaker,
                                const CExoString& sBarkText,
-                               const CResRef& cSound, int bForceVisible)
+                               const CResRef& cSound, BOOL bForceVisible)
 {
     SWGUIBARKBUBBLE_TRACE();
     unsigned long oidPC =
@@ -146,10 +146,10 @@ void CSWGuiBarkBubble::Resume()
     }
 }
 // PC 0x006A9C60  Xbox 0x000D6000
-void CSWGuiBarkBubble::StopBark(int bStopSound)
+void CSWGuiBarkBubble::StopBark(BOOL bStopSound)
 {
     SWGUIBARKBUBBLE_TRACE();
-    if (bStopSound != 0)
+    if (bStopSound != FALSE)
     {
         if (m_pSoundSource != NULL)
         {
@@ -180,7 +180,7 @@ void CSWGuiBarkBubble::Draw(float fElapsed)
     }
     SetExtent(cExtent);
 
-    int bShowBark = 1;
+    BOOL bShowBark = TRUE;
     if (m_oidSpeaker != OBJECT_INVALID)
     {
         CSWCCreature* pCharacter =
@@ -192,7 +192,7 @@ void CSWGuiBarkBubble::Draw(float fElapsed)
             CSWCObject* pSpeaker = pClientExoApp->GetGameObject(m_oidSpeaker);
             if (pSpeaker == NULL || pSpeaker->AsSWCObject() == NULL)
             {
-                bShowBark = 0;
+                bShowBark = FALSE;
             }
             else if (!m_bForceVisible)
             {

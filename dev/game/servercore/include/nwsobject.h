@@ -171,9 +171,9 @@ public:
     CScriptLocation();
     ~CScriptLocation();
     void CopyScriptLocation(CScriptLocation* pLocation);
-    int LoadLocation(CResGFF* pRes, CResStruct* pStruct);
-    int SaveLocation(CResGFF* pRes, CResStruct* pStruct);
-    int Equals(CScriptLocation* pLocation)  // PC 0x0052BF80  Xbox 0x00162320
+    BOOL LoadLocation(CResGFF* pRes, CResStruct* pStruct);
+    BOOL SaveLocation(CResGFF* pRes, CResStruct* pStruct);
+    BOOL Equals(CScriptLocation* pLocation)  // PC 0x0052BF80  Xbox 0x00162320
     {
         return equal(m_vPosition, pLocation->m_vPosition) != 0 &&
                equal(m_vOrientation, pLocation->m_vOrientation) != 0;
@@ -192,8 +192,8 @@ class CSWSExpression;
 class CLoopingVisualEffect
 {
 public:
-    static int GetIsBeam(unsigned short nVisualEffectId);
-    int GetIsBeam();
+    static BOOL GetIsBeam(unsigned short nVisualEffectId);
+    BOOL GetIsBeam();
 
     unsigned short m_nVisualEffectId;
     unsigned long m_oidCreator;
@@ -214,9 +214,9 @@ public:
     CScriptTalent();
     ~CScriptTalent();
     void CopyScriptTalent(CScriptTalent* pTalent);
-    int SaveTalent(CResGFF* pRes, CResStruct* pStruct);
-    int LoadTalent(CResGFF* pRes, CResStruct* pStruct);
-    int Equals(CScriptTalent* pTalent);
+    BOOL SaveTalent(CResGFF* pRes, CResStruct* pStruct);
+    BOOL LoadTalent(CResGFF* pRes, CResStruct* pStruct);
+    BOOL Equals(CScriptTalent* pTalent);
 
     int m_nType;
     int m_nID;
@@ -263,7 +263,7 @@ public:
     void* m_apParam[MAX_ACTION_PARAMETERS];
     unsigned short m_nGroupId;
     unsigned short m_nNumParams;
-    int m_bInterruptable;
+    BOOL m_bInterruptable;
 };
 
 
@@ -483,7 +483,7 @@ public:
 
     enum { DIRTY_ANIMATION_INDEX = 0, DIRTY_ORIENTATION_INDEX = 2 };
 
-    CSWSObject(unsigned char nObjectType, unsigned long oidObject, int bCharacterObject);
+    CSWSObject(unsigned char nObjectType, unsigned long oidObject, BOOL bCharacterObject);
     unsigned long GetNearestObjectByName(const CExoString& sName,
                                          float fDistance);
 
@@ -491,7 +491,7 @@ public:
     virtual CSWSObject* AsSWSObject() { return this; }  // PC 0x00641DB0
 
     virtual void AIUpdate() = 0;
-    virtual int ClearAction(CSWSObjectActionNode* pNode, int bRemove);
+    virtual BOOL ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove);
     virtual void EventHandler(unsigned long nEventId, unsigned long oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay) = 0;
@@ -500,9 +500,9 @@ public:
     {
         return CResRef("");
     }
-    virtual int GetDialogInterruptable()  // PC 0x0063E7A0
+    virtual BOOL GetDialogInterruptable()  // PC 0x0063E7A0
     {
-        return 1;
+        return TRUE;
     }
     virtual unsigned char GetGender();
     virtual CExoLocString* GetFirstName()  // PC 0x004D0190  Xbox 0x001C7AB0
@@ -514,21 +514,21 @@ public:
     {
         return m_locLastName;
     }
-    virtual int GetDead();
+    virtual BOOL GetDead();
     // PC 0x004D01A0  Xbox 0x001C7AC0
-    virtual short GetMaxHitPoints(int bBaseOnly) { return (short)m_nMaxHitPoints; }
-    virtual short GetCurrentHitPoints(int bBaseOnly);
+    virtual short GetMaxHitPoints(BOOL bBaseOnly) { return (short)m_nMaxHitPoints; }
+    virtual short GetCurrentHitPoints(BOOL bBaseOnly);
     virtual void DoDamage(int nDamage);
     virtual int DoDamageReduction(CSWSCreature* pAttacker, int nDamage,
                                   unsigned char nDamagePower,
-                                  int bSuppressFeedback, int bAttackDamage);
+                                  BOOL bSuppressFeedback, BOOL bAttackDamage);
     virtual int DoDamageResistance(CSWSCreature* pAttacker, int nDamage,
                                    unsigned short nDamageFlags,
-                                   int bSuppressFeedback, int bAttackDamage,
-                                   int bRemainingDamage);
+                                   BOOL bSuppressFeedback, BOOL bAttackDamage,
+                                   BOOL bRemainingDamage);
     virtual int DoDamageImmunity(CSWSCreature* pAttacker, int nDamage,
                                  unsigned short nDamageFlags,
-                                 int bSuppressFeedback, int bAttackDamage);
+                                 BOOL bSuppressFeedback, BOOL bAttackDamage);
     virtual char GetDamageImmunity(unsigned char nType);
     virtual int GetDamageImmunityByFlags(unsigned short nFlags);
     virtual unsigned long GetEffectSpellId();
@@ -599,7 +599,7 @@ public:
     };
     int GetAnimation() { return m_nAnimation; }
 
-    int GetPlotObject() { return m_bPlotObject; }
+    BOOL GetPlotObject() { return m_bPlotObject; }
     int GetMin1HP() { return m_bMin1HP; }
     int GetPartyInteract() { return m_bPartyInteract; }
 
@@ -617,12 +617,12 @@ public:
     unsigned long SpawnBodyBag();
 
     enum { BODY_BAG_SPAWN_DELAY = 500 };
-    int GetIsPCDying();
+    BOOL GetIsPCDying();
     void UpdateEffectList(unsigned long nDay, unsigned long nTime);
     void ClearSpellEffectsOnOthers();
     void RunActions(unsigned long nDay, unsigned long nTime,
                    unsigned __int64 nTimer);
-    int TerminateAISliceAfterAction(unsigned long nAction);
+    BOOL TerminateAISliceAfterAction(unsigned long nAction);
 
     CScriptLocation GetScriptLocation();
 
@@ -635,7 +635,7 @@ public:
     void AddActionNodeParameter(CSWSObjectActionNode* pNode,
                                 unsigned long nIndex, unsigned long nType,
                                 void* pData);
-    int AnimationStationary(unsigned short nAnimation);
+    BOOL AnimationStationary(unsigned short nAnimation);
     int AnimationWalking(unsigned short nAnimation);
     void SetDamageImmunity(unsigned short nFlags, char nValue);
 
@@ -643,7 +643,7 @@ public:
 
     enum { DEAD_HIT_POINTS = -11 };
     int GetLastDamageAmountByFlags(int nFlags);
-    void SetLastHostileActor(unsigned long oidActor, int bForce);
+    void SetLastHostileActor(unsigned long oidActor, BOOL bForce);
     CSWSArea* GetArea();
     unsigned long GetAreaId() { return m_oidArea; }
     void SetArea(CSWSArea* pArea);
@@ -659,17 +659,17 @@ public:
         SPELL_PROJECTILE_FIXED_TIME = 2000,
         SPELL_PROJECTILE_EXTRA_DELAY = 2500
     };
-    int ReplyDialog(unsigned long nEntry, unsigned long nReply, int bEscape,
-                    unsigned long oidSpeaker, int bSkip);
-    int StopDialog();
-    int RunDialogOneLiner(const CExoString& sDialogResRef,
-                          unsigned long oidTokenTarget);
+    BOOL ReplyDialog(unsigned long nEntry, unsigned long nReply, BOOL bEscape,
+                     unsigned long oidSpeaker, BOOL bSkip);
+    BOOL StopDialog();
+    BOOL RunDialogOneLiner(const CExoString& sDialogResRef,
+                           unsigned long oidTokenTarget);
     int IsSoundPlayingInDialog();
     void StopSoundPlayingInDialog();
     int IsStuntAnimationPlayingInDialog();
     int IsFadingInDialog();
     void SetDialogOwner(unsigned long oidOwner);
-    int RemoveObjectFromDialog(unsigned long oidObject);
+    BOOL RemoveObjectFromDialog(unsigned long oidObject);
     void PlaySoundSet(class CSWSPlayer* pPlayer, unsigned char nVoiceChat);
     void SetDirtyFlag(unsigned long nFlag);
     void SetCurrentHitPoints(int nHitPoints);
@@ -677,16 +677,16 @@ public:
     void DetachFromClientObject();
     void DeleteDialog();
     void TimeStampCameraAnimation();
-    void ClearAllActions(int bClearAll);
-    void ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bLoadingModule);
-    int AddUseObjectAction(unsigned long oidObject);
-    int AddUnlockObjectAction(unsigned long oidObject, unsigned long oidKey,
-                              int bInstant);
-    int AddLockObjectAction(unsigned long oidObject);
-    int AddGiveItemActions(unsigned long oidItem, unsigned long oidTarget,
-                           int nQuantity, int bAddToQueue);
-    int AddTakeItemActions(unsigned long oidItem, unsigned long oidTarget,
-                           int bAddToQueue);
+    void ClearAllActions(BOOL bClearAll);
+    void ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, BOOL bLoadingModule);
+    BOOL AddUseObjectAction(unsigned long oidObject);
+    BOOL AddUnlockObjectAction(unsigned long oidObject, unsigned long oidKey,
+                               int bInstant);
+    BOOL AddLockObjectAction(unsigned long oidObject);
+    BOOL AddGiveItemActions(unsigned long oidItem, unsigned long oidTarget,
+                            int nQuantity, BOOL bAddToQueue);
+    BOOL AddTakeItemActions(unsigned long oidItem, unsigned long oidTarget,
+                            BOOL bAddToQueue);
 
     void SaveEffectList(CResGFF* pRes, CResStruct* pStruct);
     void SaveListenData(CResGFF* pRes, CResStruct* pStruct);
@@ -695,12 +695,12 @@ public:
 
 
     void AddEffectTarget(unsigned long oidTarget);
-    int SendDialogReplies();
-    int StartDialog(unsigned long oidObject, const CExoString& sDialogResRef,
-                    int nConversationType);
-    int IsDialogDelay();
-    int SendDialogEntry(unsigned long nEntry);
-    int UpdateDialog();
+    BOOL SendDialogReplies();
+    BOOL StartDialog(unsigned long oidObject, const CExoString& sDialogResRef,
+                     int nConversationType);
+    BOOL IsDialogDelay();
+    BOOL SendDialogEntry(unsigned long nEntry);
+    BOOL UpdateDialog();
     void SaveVarTable(CResGFF* pRes, CResStruct* pStruct);
     void LoadVarTable(CResGFF* pRes, CResStruct* pStruct);
     int SaveObjectState(CResGFF* pRes, CResStruct* pStruct);
@@ -711,8 +711,8 @@ public:
     void AddLoopingVisualEffect(unsigned short nVisualEffectId,
                                 unsigned long oidCreator,
                                 unsigned char nBeamFlag);
-    int AddOpenDoorAction(unsigned long oidDoor, int bSuccess);
-    int AddCloseDoorAction(unsigned long oidDoor, int bSuccess);
+    BOOL AddOpenDoorAction(unsigned long oidDoor, BOOL bSuccess);
+    BOOL AddCloseDoorAction(unsigned long oidDoor, BOOL bSuccess);
     void TestActionList();
     void AddAction(
         unsigned long nActionType, unsigned short nGroupId,
@@ -737,7 +737,7 @@ public:
         void* pParameter11, unsigned long nParamType12, void* pParameter12,
         unsigned long nParamType13, void* pParameter13);
     void RemoveEffect(CGameEffect* pEffect);
-    int RemoveEffectById(unsigned __int64 nEffectId);
+    BOOL RemoveEffectById(unsigned __int64 nEffectId);
     int DoSpellImmunity(CSWSObject* pCaster);
 
     enum SpellResistanceResult
@@ -749,7 +749,7 @@ public:
     void RemoveEffectByType(unsigned long nSpellId, int nType, int nInteger);
 
     unsigned long GetAcceptableAction(unsigned long nActionType);
-    unsigned short GetAQActionIDByID(unsigned short nActionType, int bSpecialAction);
+    unsigned short GetAQActionIDByID(unsigned short nActionType, BOOL bSpecialAction);
 
 
     unsigned short GetIDByAQActionID(unsigned short nAQActionID);
@@ -760,7 +760,7 @@ public:
     int DoSpellLevelAbsorption(CSWSObject* pCaster);
     enum { SPELL_RESISTANCE_RESISTED = 1 };
     int AIActionSpeak(CSWSObjectActionNode* pNode);
-    int AddDoCommandAction(void* pScriptSituation);
+    BOOL AddDoCommandAction(void* pScriptSituation);
     int AIActionBarkString(CSWSObjectActionNode* pNode);
     int AIActionPlaySound(CSWSObjectActionNode* pNode);
     int AIActionDoCommand(CSWSObjectActionNode* pNode);
@@ -778,7 +778,7 @@ public:
     static const int MAX_HOSTILE_REPUTATION = 10;
 
     static const int MIN_FRIENDLY_REPUTATION = 90;
-    int GetReputation(unsigned long oidObject, int bUseOriginalFaction);
+    int GetReputation(unsigned long oidObject, BOOL bUseOriginalFaction);
 
 
     enum
@@ -805,20 +805,20 @@ public:
     int GetNumActionGroups();
     void RemoveGroup(unsigned short nGroupId);
     unsigned short GetNewGroupID();
-    void SetGroupInterruptable(unsigned short nGroupId, int bInterruptable);
+    void SetGroupInterruptable(unsigned short nGroupId, BOOL bInterruptable);
     void DeleteCurrentAIAction();
     void SetOrientation(const Vector& vOrientation);
-    void SetPosition(const Vector& vPosition, int bUpdateArea, int bUnused,
-                     int bNoDirty);
+    void SetPosition(const Vector& vPosition, BOOL bUpdateArea, BOOL bUnused,
+                     BOOL bNoDirty);
     void RemoveLoopingVisualEffect(unsigned short nVisualEffectId);
 
     void AddMatchedExpressionString(const CExoString& sString);
     void ClearMatchedExpressionStrings();
     int TestListenExpression(const CExoString& sString);
     void BroadcastDialog(const CExoString& sString, float fRange,
-                         int bCheckVisibility);
+                         BOOL bCheckVisibility);
     CSWSExpression* GetListenExpressionObj(int nId);
-    int HasSpellEffectApplied(unsigned long nSpellId);
+    BOOL HasSpellEffectApplied(unsigned long nSpellId);
     void RemoveEffectBySpellId(unsigned long nSpellId);
     void BroadcastSafeProjectile(unsigned long oidSource, unsigned long oidTarget,
                                  const Vector& vStart, const Vector& vEnd,
@@ -834,7 +834,7 @@ public:
                                  unsigned char nSpellLevel,
                                  unsigned char nCasterLevel, int nDelay,
                                  int nVisualEffect);
-    int GetHasFeatEffectApplied(unsigned short nFeat);
+    BOOL GetHasFeatEffectApplied(unsigned short nFeat);
 
     CSWCObject* GetClientObject();
 
@@ -847,13 +847,13 @@ public:
     };
     void SpellCastAndImpact(unsigned long nSpellId, const Vector& vTargetPosition,
                             unsigned long oidTarget, unsigned char nMultiClass,
-                            unsigned long oidItem, int bSpellCountered,
-                            int bCounteringSpell,
+                            unsigned long oidItem, BOOL bSpellCountered,
+                            BOOL bCounteringSpell,
                             unsigned char nProjectilePathType,
-                            int bInstantSpell);
-    int IsDirtyFlagSet(unsigned long nFlag);
+                            BOOL bInstantSpell);
+    BOOL IsDirtyFlagSet(unsigned long nFlag);
     void ClearDirtyFlag(unsigned long nFlag);
-    void ReportOverflow(int nType, int nTotal, int nLimit, int bCritical);
+    void ReportOverflow(int nType, int nTotal, int nLimit, BOOL bCritical);
 
     CExoLocString m_locLastName;
     unsigned short m_nNextGroupId;
@@ -880,7 +880,7 @@ public:
     unsigned long m_nCameraTimeStamp;
     char m_nCameraVideoEffect[0x4];
     int m_nCameraAnimState;
-    int m_bNewDialog;
+    BOOL m_bNewDialog;
     int m_nAILevel;
     char m_aUnmapped7C[0x4];
     unsigned short m_nCurrentAction;
@@ -911,14 +911,14 @@ public:
     int m_nCurrentHitPoints;
     int m_nMaxHitPoints;
     int m_nTemporaryHitPoints;
-    int m_bCommandable;
+    BOOL m_bCommandable;
 
 
 
-    int m_bDestroyable;
-    int m_bRaiseable;
-    int m_bDeadSelectable;
-    int m_bPlotObject;
+    BOOL m_bDestroyable;
+    BOOL m_bRaiseable;
+    BOOL m_bDeadSelectable;
+    BOOL m_bPlotObject;
     CExoLinkedList<CSWSObjectActionNode> m_lstActions;
     CSWSScriptVarTable m_lScriptVars;
     CSWVarTable m_lVarTable;
@@ -926,7 +926,7 @@ public:
     CExoArrayList<CLoopingVisualEffect*> m_lstLoopingVisualEffects;
     CExoArrayList<unsigned long> m_lstEffectTargets;
 
-    int m_bApplyingLinkedEffect;
+    BOOL m_bApplyingLinkedEffect;
 
 
     int m_nSavingThrowSpellId;
@@ -953,7 +953,7 @@ public:
     CExoString m_sLastListenText;
     CExoArrayList<CSWSExpression*> m_lstExpressions;
     int m_nMatchedStringsNum;
-    int m_bListening;
+    BOOL m_bListening;
     CExoArrayList<CExoString*> m_lstMatchedStrings;
     char* m_pDamageImmunity;
     Vector m_vSpellTargetPosition;
@@ -964,8 +964,8 @@ public:
     unsigned long m_nLastSpellProjectileTime;
 
 
-    int m_bSafeProjectileBroadcast;
-    int m_bLastSpellCastSpontaneous;
+    BOOL m_bSafeProjectileBroadcast;
+    BOOL m_bLastSpellCastSpontaneous;
     unsigned char m_nLastSpellCastMultiClass;
 
 
@@ -973,35 +973,35 @@ public:
     char m_aUnmapped1D6[0x2];
     int m_oidLastSpellCaster;
     int m_nLastSpellCastAtMeId;
-    int m_bLastSpellCastAtMeHarmful;
+    BOOL m_bLastSpellCastAtMeHarmful;
 
     CSWSObjectActionNode* m_pCurrentActionNode;
 
     unsigned short m_nEffectIterator;
     char m_aUnmapped1EA[0x2];
-    int m_bApplyingInnateEffect;
+    BOOL m_bApplyingInnateEffect;
 
-    int m_bOpenDoorStarted;
+    BOOL m_bOpenDoorStarted;
     int m_nDialogReplyState;
     int m_nClientState;
     unsigned long m_aDirtyFlags[1];
-    int m_bMin1HP;
-    int m_bDeleteNoFade;
-    int m_bKeepCorpse;
+    BOOL m_bMin1HP;
+    BOOL m_bDeleteNoFade;
+    BOOL m_bKeepCorpse;
     unsigned long m_nFadeOutTime;
     char m_nFadeOutStartTime[0x4];
-    int m_bDialogEnded;
-    int m_bPartyInteract;
+    BOOL m_bDialogEnded;
+    BOOL m_bPartyInteract;
 
 
-    int m_bDialogFaceSpeaker;
-    int m_bDialogSoundStopped;
+    BOOL m_bDialogFaceSpeaker;
+    BOOL m_bDialogSoundStopped;
     CSWCObject* m_pClientObject;
-    void ClearAllEffects(int bKeepOwnEffects);
+    void ClearAllEffects(BOOL bKeepOwnEffects);
     void RemoveSomeEffectsOfDurationType(unsigned short nDurationType);
     void SetFadeOutTime(unsigned long nFadeOutTime);
-    void SetDeleteNoFade(int bDeleteNoFade);
-    void SetKeepCorpse(int bKeepCorpse);
+    void SetDeleteNoFade(BOOL bDeleteNoFade);
+    void SetKeepCorpse(BOOL bKeepCorpse);
     void SetListenExpression(const CExoString& sPattern, int nNumber);
 
 public:
@@ -1098,7 +1098,7 @@ public:
     {
         m_bListening = nListening;
     }
-    int IsListening()
+    BOOL IsListening()
     {
         return m_bListening;
     }
@@ -1134,8 +1134,8 @@ public:
 
     enum { GFF_STRUCT_ID = 0x6666 };
 
-    int SaveData(CResGFF* pRes, CResStruct* pStruct);
-    int LoadData(CResGFF* pRes, CResStruct* pStruct);
+    BOOL SaveData(CResGFF* pRes, CResStruct* pStruct);
+    BOOL LoadData(CResGFF* pRes, CResStruct* pStruct);
 
     int m_nSpellId;
     unsigned long m_oidCaster;
@@ -1224,7 +1224,7 @@ struct CEffectIconObject
 {
     short m_nIcon;
     CResRef m_sIconResRef;
-    int m_bGood;
+    BOOL m_bGood;
     unsigned short m_nPriority;
     int m_nGood;
 };
@@ -1309,25 +1309,25 @@ public:
     };
     CExoArrayList<CGameEffect*> GetFilteredEffectList(unsigned char nType);
 
-    CSWSCreature(unsigned long oidCreature, int bCharacterObject);
+    CSWSCreature(unsigned long oidCreature, BOOL bCharacterObject);
     ~CSWSCreature();
     short GetArmorClass();
     unsigned char GetBodyBagAppearance();
     virtual CSWSCreature* AsSWSCreature() { return this; }  // PC 0x00641DB0
     virtual void AIUpdate();
-    void SpawnInHeartbeatPerception(int bForce);
+    void SpawnInHeartbeatPerception(BOOL bForce);
     void UpdateMineCheck();
-    virtual int ClearAction(CSWSObjectActionNode* pNode, int bRemove);
+    virtual BOOL ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove);
     virtual void EventHandler(unsigned long nEventId, unsigned long oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
-    virtual int GetDead();
+    virtual BOOL GetDead();
     virtual void SetPortraitId(unsigned short nPortraitId);
     virtual void UpdateEffectPtrs();
     virtual void UpdateAttributesOnEffect(CGameEffect* pEffect);
-    void RemoveFromArea(int bLoading);
-    int AcquireItem(CSWSItem** ppItem, unsigned long oidCaller,
-                    unsigned long oidRepository, int bDisplayFeedback);
+    void RemoveFromArea(BOOL bLoading);
+    BOOL AcquireItem(CSWSItem** ppItem, unsigned long oidCaller,
+                     unsigned long oidRepository, BOOL bDisplayFeedback);
     void SetId(unsigned long oidCreature);
 
     enum ActivityMask
@@ -1357,7 +1357,7 @@ public:
         ACTIVITY_GROUP_ALL_LOW = 0xFF
     };
     void ClearActivities(int nActivity);
-    int GetActivity(int nActivity);
+    BOOL GetActivity(int nActivity);
     int GetLastInstantEquip(unsigned long nSlot);
     float GetMovementRateFactor();
     void SetMovementRateFactor(float fMovementRateFactor);
@@ -1371,16 +1371,16 @@ public:
         COMBAT_STATE_NOTIFY = 1,
         COMBAT_STATE_EQUIPMENT = 2
     };
-    void SetCombatState(int bCombatState, unsigned char bFeedback);
+    void SetCombatState(BOOL bCombatState, unsigned char bFeedback);
     void ClearHostileActionsVersus(CSWSCreature* pCreature);
-    int AddDisappearActions(int bRemoveFromArea);
-    int AddAppearActions();
+    BOOL AddDisappearActions(BOOL bRemoveFromArea);
+    BOOL AddAppearActions();
     void ResetUpdateTimes(unsigned long nDay, unsigned long nTime);
     void UpdateExcitedStateTimer();
     void SetExcitedState(unsigned char nState);
-    int IsInjured();
-    void AddToVisibleList(unsigned long oidObject, int bSeen, int bHeard,
-                          unsigned char nSanctuary, int bInvisible);
+    BOOL IsInjured();
+    void AddToVisibleList(unsigned long oidObject, BOOL bSeen, BOOL bHeard,
+                          unsigned char nSanctuary, BOOL bInvisible);
     void ClearVisibleList();
     void SetVisibilityList(CExoArrayList<CSWVisibilityNode*>* pList);
     void UpdateVisibleList(unsigned char nUpdateType);
@@ -1398,7 +1398,7 @@ public:
     int AIActionCombat(CSWSObjectActionNode* pNode);
     int AIActionDisarmMine(CSWSObjectActionNode* pNode);
     int AIActionDrive(CSWSObjectActionNode* pNode);
-    int DriveUpdateLocation(int bRun);
+    int DriveUpdateLocation(BOOL bRun);
     int AIActionDropItem(CSWSObjectActionNode* pNode);
     int AIActionExamineMine(CSWSObjectActionNode* pNode);
     int AIActionFlagMine(CSWSObjectActionNode* pNode);
@@ -1418,72 +1418,72 @@ public:
     enum { ACTION_MANAGER_DIALOG = 2, ACTION_MANAGER_REST = 8 };
     void RecomputeAmbientAnimationState();
     void RemoveFromVisibleList(unsigned long oidObject);
-    int CheckVisibleList(unsigned long oidObject);
-    int IsPartyVisible();
+    BOOL CheckVisibleList(unsigned long oidObject);
+    BOOL IsPartyVisible();
     CSWVisibilityNode* GetVisibleListElement(unsigned long oidObject);
     CSWSJournal* GetJournal();
     void LoadJournal(CResGFF* pRes, CResStruct* pStruct);
-    int WalkUpdateLocation_QuickWalk(int bRun);
+    int WalkUpdateLocation_QuickWalk(BOOL bRun);
     int WalkUpdateLocation_QuickWalk_FollowLeader();
     int WalkUpdateLocation_QuickWalk_ForcePushed();
     int WalkUpdateLocation_QuickWalk_FollowLeader_Offset(CSWPartyMemberData*,
         CSWPartyFollowDataArray*, float&, int);
     int WalkUpdateLocation_QuickWalk_FollowLeader_Following_Path(CSWPartyMemberData*,
-        CSWPartyFollowDataArray*, float&, int);
+        CSWPartyFollowDataArray*, float&, BOOL);
     int WalkUpdateLocation_QuickWalk_FollowLeader_Moving_To_Offset(CSWPartyMemberData*,
-        CSWPartyFollowDataArray*, float&, int);
-    int WalkUpdateLocationTestDistance(const Vector& vStart, const Vector& vEnd,
-                                       Vector* pvHitPosition, unsigned long* poidHitCreature);
-    int BumpFriends(CSWSCreature* pCreature, const Vector& vEnd, const Vector& vStart);
+        CSWPartyFollowDataArray*, float&, BOOL);
+    BOOL WalkUpdateLocationTestDistance(const Vector& vStart, const Vector& vEnd,
+                                        Vector* pvHitPosition, unsigned long* poidHitCreature);
+    BOOL BumpFriends(CSWSCreature* pCreature, const Vector& vEnd, const Vector& vStart);
     int WalkUpdateLocation();
-    int WalkUpdateLocationDistance(float fDistance, Vector* pPosition,
-                                   Vector* pDirection,
-                                   CExoArrayList<unsigned long>* pIntersectList);
+    BOOL WalkUpdateLocationDistance(float fDistance, Vector* pPosition,
+                                    Vector* pDirection,
+                                    CExoArrayList<unsigned long>* pIntersectList);
     int WalkUpdateLocation_QuickWalk_FollowLeader_TeleportForward(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, int bRun);
+        float& fDistance, BOOL bRun);
     int WalkUpdateLocation_QuickWalk_FollowLeader_OffsetWaitDest(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, int bRun);
+        float& fDistance, BOOL bRun);
     int WalkUpdateLocation_QuickWalk_FollowLeader_PathWaitDest(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, int bRun);
+        float& fDistance, BOOL bRun);
     int WalkUpdateLocation_QuickWalk_FollowLeader_ToOffsetWaitDest(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, int bRun);
+        float& fDistance, BOOL bRun);
     int WalkUpdateLocation_QuickWalk_FollowLeader_ToPathWaitDest(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, int bRun);
+        float& fDistance, BOOL bRun);
     int WalkUpdateLocation_QuickWalk_FollowLeader_Moving_To_Path(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, int bRun);
+        float& fDistance, BOOL bRun);
     int WalkUpdateLocation_QuickWalk_FollowLeader_FindPath(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, int bRun);
+        float& fDistance, BOOL bRun);
     int WalkUpdateLocation_QuickWalk_FollowLeader_WaitingForPath(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, int bRun);
+        float& fDistance, BOOL bRun);
     unsigned char CanUnEquipWeapon(CSWSItem* pItem);
-    void SetLockOrientationToObject(unsigned long oidTarget, int bForce);
+    void SetLockOrientationToObject(unsigned long oidTarget, BOOL bForce);
     void SetAnimation(int nAnimation);
-    void SetCombatMode(unsigned char nMode, int bUpdate);
+    void SetCombatMode(unsigned char nMode, BOOL bUpdate);
     void ActionManager(unsigned long nAction);
-    int AddDriveAction(unsigned short nGroupId, const Vector& vPosition,
-                       int nDirection, int nDriveMode, int nFlags,
-                       int nRepeat);
+    BOOL AddDriveAction(unsigned short nGroupId, const Vector& vPosition,
+                        int nDirection, int nDriveMode, int nFlags,
+                        int nRepeat);
     float ComputeSpellRange(CExoString sRange, unsigned long oidTarget);
-    int AddPathfindingWaitActionToFront(unsigned short nGroupId);
+    BOOL AddPathfindingWaitActionToFront(unsigned short nGroupId);
     void RemoveSpellActionFromRound();
     int UpdateSpecialAttacks();
     void ComputeAIState();
-    int TestAIStateAsMode(int nAIState);
+    BOOL TestAIStateAsMode(int nAIState);
     float CalculateDeathExperience();
     void ApplyDeathExperience();
 
 
     void DoCombatStep(unsigned char nStep, int nTime, unsigned long oidTarget);
-    int GetFlatFooted();
-    int GetFlanked(CSWSCreature* pTarget);
+    BOOL GetFlatFooted();
+    BOOL GetFlanked(CSWSCreature* pTarget);
 
 
     enum CombatStep
@@ -1506,9 +1506,9 @@ public:
     int GetFactionId() { return GetStats()->m_nFactionId; }
     void SetFactionId(int nFactionId) { m_pStats->m_nFactionId = nFactionId; }
 
-    int ResolveDefensiveEffects(CSWSObject* pTarget, int bTouchAttack);
-    int IsProjectileParryable(CSWSObject* pTarget, int bCheckWeapon,
-                             int bCheckShield, int& nForceShield, int nWeaponHand);
+    BOOL ResolveDefensiveEffects(CSWSObject* pTarget, BOOL bTouchAttack);
+    BOOL IsProjectileParryable(CSWSObject* pTarget, BOOL bCheckWeapon,
+                             BOOL bCheckShield, int& nForceShield, int nWeaponHand);
 
 
     CPathfindInformation* GetPathfindInformation() { return m_pPathfindInformation; }
@@ -1533,21 +1533,21 @@ public:
     void BroadcastDeflectBreakdown(unsigned long oidTarget,
                                    CSWCCMessageData* pMessageData);
     unsigned long GetDamageFlags();
-    int ReplyToInvitation(int nReply, unsigned long oidInviter);
-    int CancelAction(unsigned short nGroupId, unsigned short nActionId);
+    BOOL ReplyToInvitation(int nReply, unsigned long oidInviter);
+    BOOL CancelAction(unsigned short nGroupId, unsigned short nActionId);
     int RemoveAction(unsigned long nAction);
     void DumpToLog();
     int CalculateDamagePower(CSWSObject* pObject);
-    int AddMoveToPointAction(unsigned short nGroupId, const Vector& vPosition,
-                             unsigned long oidArea, unsigned long oidTarget,
-                             int bRun, float fRange, float fTimeout,
-                             int bUsePath, int nMovementRate, int nMovementOption,
-                             int bClientMoving, int bPartialPathSearch, int bUsePoint,
-                             const Vector& vOrientation,
-                             unsigned long nForceDay, unsigned long nForceTime,
-                             int bStopAtUseRange);
-    int AddDropItemActions(unsigned long oidItem, const Vector& vPosition,
-                           int bDropSingleItem);
+    BOOL AddMoveToPointAction(unsigned short nGroupId, const Vector& vPosition,
+                              unsigned long oidArea, unsigned long oidTarget,
+                              BOOL bRun, float fRange, float fTimeout,
+                              BOOL bUsePath, int nMovementRate, int nMovementOption,
+                              BOOL bClientMoving, BOOL bPartialPathSearch, BOOL bUsePoint,
+                              const Vector& vOrientation,
+                              unsigned long nForceDay, unsigned long nForceTime,
+                              BOOL bStopAtUseRange);
+    BOOL AddDropItemActions(unsigned long oidItem, const Vector& vPosition,
+                            BOOL bDropSingleItem);
 
 
 
@@ -1555,58 +1555,58 @@ public:
 
 
     enum { SPELL_ACTION_OPTION10_UNSET = -1, SPELL_ACTION_OPTION11_UNSET = 255 };
-    int AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
-                            int nSpellOption1, int nSpellOption2,
-                            int nSpellOption3, Vector vTarget,
-                            unsigned long oidTarget, int nSpellOption4,
-                            int nSpellOption5, int nSpellOption6,
-                            int nSpellOption7, unsigned char nSpellOption8,
-                            int nSpellOption9, int nSpellOption10,
-                            unsigned char nSpellOption11, int nSpellOption12);
+    BOOL AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
+                             int nSpellOption1, int nSpellOption2,
+                             BOOL nSpellOption3, Vector vTarget,
+                             unsigned long oidTarget, int nSpellOption4,
+                             BOOL nSpellOption5, BOOL nSpellOption6,
+                             BOOL nSpellOption7, unsigned char nSpellOption8,
+                             BOOL nSpellOption9, int nSpellOption10,
+                             unsigned char nSpellOption11, BOOL nSpellOption12);
 
-    int AddUseTalentOnObjectActions(int nTalentType, int nTalentId,
-                                    unsigned long oidTarget,
-                                    unsigned char nMultiClass,
-                                    unsigned long oidItem, int nItemProperty,
-                                    unsigned char nSpellOption11,
-                                    unsigned char nSpellOption2);
-    int AddUseTalentAtLocationActions(int nTalentType, int nTalentId,
-                                      const Vector& vTarget,
-                                      unsigned char nMultiClass,
-                                      unsigned long oidItem, int nItemProperty,
-                                      unsigned char nSpellOption11,
-                                      unsigned char nSpellOption2);
+    BOOL AddUseTalentOnObjectActions(int nTalentType, int nTalentId,
+                                     unsigned long oidTarget,
+                                     unsigned char nMultiClass,
+                                     unsigned long oidItem, int nItemProperty,
+                                     unsigned char nSpellOption11,
+                                     unsigned char nSpellOption2);
+    BOOL AddUseTalentAtLocationActions(int nTalentType, int nTalentId,
+                                       const Vector& vTarget,
+                                       unsigned char nMultiClass,
+                                       unsigned long oidItem, int nItemProperty,
+                                       unsigned char nSpellOption11,
+                                       unsigned char nSpellOption2);
     int UseItem(unsigned long oidItem, unsigned char nItemProperty,
                  unsigned char nItemOption, unsigned long oidTarget,
-                 const Vector& vTarget, unsigned long oidArea, int bItemOption);
+                 const Vector& vTarget, unsigned long oidArea, BOOL bItemOption);
     void RestoreItemProperties();
 
 
-    int AddItemCastSpellActions(unsigned long oidItem, int nItemProperty,
-                                int nItemOption, Vector vTarget,
-                                unsigned long oidTarget, int bItemOption,
-                                int bTargetLocation, int bCombatAction,
-                                int bInstant);
-    int AddMineActions(unsigned long oidMine, unsigned char nAction,
+    BOOL AddItemCastSpellActions(unsigned long oidItem, int nItemProperty,
+                                 int nItemOption, Vector vTarget,
+                                 unsigned long oidTarget, BOOL bItemOption,
+                                 BOOL bTargetLocation, BOOL bCombatAction,
+                                 BOOL bInstant);
+    BOOL AddMineActions(unsigned long oidMine, unsigned char nAction,
                         unsigned long oidTarget, const Vector& vTarget,
                         unsigned long oidArea);
-    int AddPickPocketActions(unsigned long oidTarget);
+    BOOL AddPickPocketActions(unsigned long oidTarget);
 
 
     enum { ITEM_PROPERTY_INVALID = -1 };
-    int AddPickUpItemActions(unsigned long oidItem, unsigned long oidRepository,
-                             unsigned char nPanel);
-    int TransferGold(unsigned long oidTarget, const Vector& vPosition,
-                     unsigned long nAmount);
+    BOOL AddPickUpItemActions(unsigned long oidItem, unsigned long oidRepository,
+                              unsigned char nPanel);
+    BOOL TransferGold(unsigned long oidTarget, const Vector& vPosition,
+                      unsigned long nAmount);
     int GetTotalEffectBonus(unsigned char nEffectType, CSWSObject* pObject,
-                            int& nCapped, int bElementalDamage, int bForceMax,
+                            int& nCapped, BOOL bElementalDamage, BOOL bForceMax,
                             unsigned char nSavingThrow, unsigned char nSpecificType,
-                            unsigned char nSkillType, unsigned char nAbilityScore, int bOffHand);
-    int IsCreature();
-    CItemRepository* GetItemRepository(int bParty);
-    int GetItemCount(int bDropableOnly, int bRepositoryOnly, int bNonPlotOnly);
+                            unsigned char nSkillType, unsigned char nAbilityScore, BOOL bOffHand);
+    BOOL IsCreature();
+    CItemRepository* GetItemRepository(BOOL bParty);
+    int GetItemCount(BOOL bDropableOnly, BOOL bRepositoryOnly, BOOL bNonPlotOnly);
     void SplitItem(CSWSItem* pItem, int nCount);
-    int EvaluateLock(CSWSObject* pObject, int bLocked);
+    BOOL EvaluateLock(CSWSObject* pObject, BOOL bLocked);
 
     void ActivityManager(unsigned long nAction);
 
@@ -1619,9 +1619,9 @@ public:
         ACTIVITY_ACTION_OBJECT_INTERACTION = 2,
         ACTIVITY_ACTION_COUNTERSPELL = 4
     };
-    int GetUseRange(unsigned long oidObject, Vector& vPosition,
-                    float& fRange, int bFlag);
-    int GetIsInUseRange(unsigned long oidObject, float fRange, int bFlag);
+    BOOL GetUseRange(unsigned long oidObject, Vector& vPosition,
+                     float& fRange, BOOL bFlag);
+    BOOL GetIsInUseRange(unsigned long oidObject, float fRange, BOOL bFlag);
     int AddCounterSpellActions(unsigned long oidTarget);
     int AIActionCounterSpell(CSWSObjectActionNode* pAction);
 
@@ -1644,16 +1644,16 @@ public:
     };
 
     enum { ANIMATION_STATE_MOVE_PENDING = 2 };
-    int AddMoveToPointActionToFront(
+    BOOL AddMoveToPointActionToFront(
         unsigned short nGroupId, const Vector& vPosition,
-        unsigned long oidArea, unsigned long oidTarget, int bRun,
-        float fRange, float fTimeout, int bUsePath, int nMovementRate,
-        int nMovementOption, int bClientMoving, int bPartialPathSearch, int bUsePoint,
+        unsigned long oidArea, unsigned long oidTarget, BOOL bRun,
+        float fRange, float fTimeout, BOOL bUsePath, int nMovementRate,
+        int nMovementOption, BOOL bClientMoving, BOOL bPartialPathSearch, BOOL bUsePoint,
         const Vector& vOrientation, unsigned long nForceDay,
-        unsigned long nForceTime, int bStopAtUseRange);
-    int IsLightsaberEquipped();
+        unsigned long nForceTime, BOOL bStopAtUseRange);
+    BOOL IsLightsaberEquipped();
     int ResolveMoveToForceJump(CSWSObject* pTarget, unsigned short& nFeat);
-    int HasTargetBeenDetected(unsigned long oidTarget, int bCheckHidden);
+    BOOL HasTargetBeenDetected(unsigned long oidTarget, BOOL bCheckHidden);
     void InitializeNewAttackTarget(unsigned long oidTarget,
                                    CSWSObjectActionNode* pAction);
     int GetWeaponImpactHits(int nWeapon);
@@ -1666,7 +1666,7 @@ public:
     int GetWeaponDischargeTime(int nWeapon, int nDischarge);
     int GetWeaponDischargeHand(int nWeapon, int nHand);
     void SetCombatReactionTime(int nAttack, int nTime, int nReactionDelay);
-    int CalculateMaxElementalDamage(CSWSObject* pObject, int bOffHand);
+    int CalculateMaxElementalDamage(CSWSObject* pObject, BOOL bOffHand);
     CGameEffect* CreateLinkedEffect(int nEffectType, int nEffectInteger,
                                     int nLinkedEffectType,
                                     int nLinkedEffectInteger);
@@ -1689,46 +1689,46 @@ public:
                                 CSWItemProperty* pItemProperty);
     Vector ResolveProjectileMissLocation(CSWSObject* pTarget);
     void ResolveRangedMiss(CSWSObject* pTarget);
-    int CalculateProjectileTimeToTarget(const Vector& vTarget, int bFast);
+    int CalculateProjectileTimeToTarget(const Vector& vTarget, BOOL bFast);
     void ResolveRangedHit(CSWSObject* pTarget);
 
     void ResolveRangedSpecialAttack(CSWSObject* pTarget, int bUseAttackResult);
     void ResolveRangedAnimations(CSWSObject* pTarget, int nAnimationLength,
-                                 int bForceReaction);
+                                 BOOL bForceReaction);
     void ResolveSafeProjectile(int nAttack, int nProjectileType,
-                               int bUseAttackResult, int nWeaponHand);
+                               BOOL bUseAttackResult, int nWeaponHand);
     void ResolvePostMeleeDamage(CSWSObject* pTarget);
 
     void SignalMeleeDamage(unsigned long oidTarget, int nAttacks);
 
-    void SignalDamage(int bRanged, unsigned long oidTarget);
+    void SignalDamage(BOOL bRanged, unsigned long oidTarget);
 
     void SignalRangedDamage(unsigned long oidTarget);
     void ResolveOnHitVisuals(CSWSObject* pTarget);
     void ResolveElementalDamage(CSWSObject* pTarget);
 
-    void ResolveOnHitEffect(CSWSObject* pTarget, int bOffHand, int bCritical);
+    void ResolveOnHitEffect(CSWSObject* pTarget, BOOL bOffHand, BOOL bCritical);
 
     enum { DEFAULT_ON_HIT_SAVE_DC = 20 };
     void ResolvePostRangedDamage(CSWSObject* pTarget);
 
-    void ResolveAttackRoll(CSWSObject* pTarget, int bUseAttackResult,
+    void ResolveAttackRoll(CSWSObject* pTarget, BOOL bUseAttackResult,
                            int nAttackResult);
     void ResolveSneakAttack(CSWSCreature* pTarget);
     int GetClientRangedAnimation(int nAttackType, int nOption1, int nOption2);
     void ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                                    CSWSObject* pTarget, int nImpactTime);
-    void ResolveDamage(CSWSObject* pTarget, int bUseDamage, int nDamage);
+    void ResolveDamage(CSWSObject* pTarget, BOOL bUseDamage, int nDamage);
     void ResolveMeleeAnimations(int nAttackNumber, int nTotalAttacks,
                                 CSWSObject* pTarget, int nAnimationLength,
-                                int bTimeAnimation);
+                                BOOL bTimeAnimation);
     void ResolveSituationalModifiers(CSWSCreature* pTarget);
     void ResolveDamageShields(CSWSCreature* pAttacker);
     int GetClientMeleeAnimation(unsigned long oidTarget, unsigned short nAnimation,
-                                int nAttackType, int bUseAttackResult,
+                                int nAttackType, BOOL bUseAttackResult,
                                 int nAttackResult);
     void ResolveMeleeAttack(CSWSObject* pTarget, int nAttacks, int nAnimation,
-                            int bUseAttackResult, int nAttackResult,
+                            BOOL bUseAttackResult, int nAttackResult,
                             int nAttackRollResult, int nDamage);
     int AIActionAnimalEmpathy(CSWSObjectActionNode* pAction);
     int AIActionRest(CSWSObjectActionNode* pAction);
@@ -1754,7 +1754,7 @@ public:
     int AIActionChangeFacingObject(CSWSObjectActionNode* pAction);
     int AIActionChangeFacingPoint(CSWSObjectActionNode* pAction);
     int AIActionOrientCamera(CSWSObjectActionNode* pAction);
-    int ForceMoveToPoint(CSWSForcedAction* pAction);
+    BOOL ForceMoveToPoint(CSWSForcedAction* pAction);
     int AIActionJumpToPoint(CSWSObjectActionNode* pAction);
     int AIActionJumpToObject(CSWSObjectActionNode* pAction);
 
@@ -1768,53 +1768,53 @@ public:
     float ComputeTotalWalkDistance();
     float ComputeSpeedFactor(float fDistance, int nTime);
     int SetAttackResult(int nAttackResult);
-    int IsAttackSuccessful(int nAttackResult);
-    int IsAttackMiss(int nAttackResult);
-    int IsAttackParried(int nAttackResult);
-    int IsAttackResultHit(int nAttackResult);
-    int IsAttackResultMiss(int nAttackResult);
-    int IsAttackResultParried(int nAttackResult);
+    BOOL IsAttackSuccessful(int nAttackResult);
+    BOOL IsAttackMiss(int nAttackResult);
+    BOOL IsAttackParried(int nAttackResult);
+    BOOL IsAttackResultHit(int nAttackResult);
+    BOOL IsAttackResultMiss(int nAttackResult);
+    BOOL IsAttackResultParried(int nAttackResult);
     unsigned long GetFirstAttacker();
     unsigned long GetNextAttacker();
     void ClearAttackerList();
-    int IsDebilitated();
+    BOOL IsDebilitated();
     void CancelAllCombatModes(int nUnknown);
-    void CreateNewAttackActions(int bFindNewTarget, int bCheckCleaveRange,
+    void CreateNewAttackActions(BOOL bFindNewTarget, BOOL bCheckCleaveRange,
                                 unsigned long oidKilledCreature);
     unsigned long GetNearestEnemy(float fRange, unsigned long oidRelativeTo,
                                   unsigned long oidExclude);
-    int AddAnimalEmpathyAction(unsigned long oidTarget);
-    int AddTauntActions(unsigned long oidTarget);
+    BOOL AddAnimalEmpathyAction(unsigned long oidTarget);
+    BOOL AddTauntActions(unsigned long oidTarget);
 
     unsigned long GetAttemptedAttackTarget() { return m_oidAttemptedAttackTarget; }
     unsigned long GetAttemptedSpellTarget() { return m_oidAttemptedSpellTarget; }
     int GetDeadTemp();
-    int ApplyPoisonDamage(int nPoison, CGameEffect* pEffect, int nSave, float fDamage);
-    int ApplyDiseasePayload(CGameEffect* pEffect, unsigned long nDay,
-                            unsigned long nTime);
-    int GetIsCreatureBumpable(CSWSCreature* pCreature);
+    BOOL ApplyPoisonDamage(int nPoison, CGameEffect* pEffect, BOOL nSave, float fDamage);
+    BOOL ApplyDiseasePayload(CGameEffect* pEffect, unsigned long nDay,
+                             unsigned long nTime);
+    BOOL GetIsCreatureBumpable(CSWSCreature* pCreature);
 
     void GetNearestObjects(float fHostileRange, float fRange,
                            CExoArrayList<unsigned long>& aForward,
                            CExoArrayList<unsigned long>& aNearest);
-    int CheckProficiencies(CSWSItem* pItem, unsigned long nSlot);
-    int CheckItemAlignmentRestrictions(CSWSItem* pItem);
-    int CheckItemClassRestrictions(CSWSItem* pItem);
-    int CheckItemRaceRestrictions(CSWSItem* pItem);
-    int CheckItemFeatRestrictions(CSWSItem* pItem);
-    int CheckUseMagicDeviceSkill(CSWSItem* pItem, int nRestrictionType);
-    int RunEquip(unsigned long oidItem, unsigned long nInventorySlot, int nFlags);
-    int RunUnequip(unsigned long oidItem, unsigned long oidTarget,
-                   int bMerge, CSWSItem** ppItem, int bInstant);
-    int RemoveItem(CSWSItem* pItem, int bMerge, int bDisplayFeedback,
-                   CSWSItem** ppItem);
+    BOOL CheckProficiencies(CSWSItem* pItem, unsigned long nSlot);
+    BOOL CheckItemAlignmentRestrictions(CSWSItem* pItem);
+    BOOL CheckItemClassRestrictions(CSWSItem* pItem);
+    BOOL CheckItemRaceRestrictions(CSWSItem* pItem);
+    BOOL CheckItemFeatRestrictions(CSWSItem* pItem);
+    BOOL CheckUseMagicDeviceSkill(CSWSItem* pItem, int nRestrictionType);
+    BOOL RunEquip(unsigned long oidItem, unsigned long nInventorySlot, BOOL nFlags);
+    BOOL RunUnequip(unsigned long oidItem, unsigned long oidTarget,
+                    BOOL bMerge, CSWSItem** ppItem, BOOL bInstant);
+    BOOL RemoveItem(CSWSItem* pItem, BOOL bMerge, BOOL bDisplayFeedback,
+                    CSWSItem** ppItem);
     unsigned char CanEquipMiscellaneous(CSWSItem* pItem, unsigned long* pnSlot,
-                                        int bCheckRestrictions, int bFeedback);
+                                        BOOL bCheckRestrictions, BOOL bFeedback);
     unsigned char CanEquipWeapon(CSWSItem* pItem, unsigned long* pnSlot,
-                                 int bCheckRestrictions, int bFeedback);
+                                 BOOL bCheckRestrictions, BOOL bFeedback);
     int AIActionSurrenderToEnemies(CSWSObjectActionNode* pAction);
-    void SurrenderToEnemies(int bKeepOwnEffects);
-    int HasAction(unsigned long nAction);
+    void SurrenderToEnemies(BOOL bKeepOwnEffects);
+    BOOL HasAction(unsigned long nAction);
     CSWSObjectActionNode* GetAction(unsigned long nAction);
     int GetNumInvited();
     void CleanInvitationLists();
@@ -1827,34 +1827,34 @@ public:
     static const unsigned long DISAPPEAR_ANIMATION_DURATION = 2000;
 
     static const unsigned long APPEAR_ANIMATION_DURATION = 2000;
-    int GetIsInInvitationsOffered(unsigned long oidCreature);
+    BOOL GetIsInInvitationsOffered(unsigned long oidCreature);
     void RemoveFromInvitationsOffered(unsigned long oidCreature);
-    int GetIsInInvitationsIgnored(unsigned long oidCreature);
+    BOOL GetIsInInvitationsIgnored(unsigned long oidCreature);
 
-    int GetInvitedToParty() { return m_bInvitedToParty; }
+    BOOL GetInvitedToParty() { return m_bInvitedToParty; }
 
 
     int GetIsPC() { return m_nAreaWaitState; }
-    void SetInvitedToParty(int bInvited);
+    void SetInvitedToParty(BOOL bInvited);
     void AddToInvitationsOffered(unsigned long oidCreature);
     void AddToInvitationsIgnored(unsigned long oidCreature);
-    short GetMaxHitPoints(int bBaseOnly);
+    short GetMaxHitPoints(BOOL bBaseOnly);
     short GetMaxForcePoints();
-    void SetBroadcastedAOOTo(int bBroadcastedAOO);
-    int GetUseMonkAbilities();
-    int IsSpellCastingAnimation(unsigned short nAnimation);
-    int UpdateSubareasOnJumpPosition(const Vector& vPosition,
-                                     unsigned long oidArea, int bRunScripts);
+    void SetBroadcastedAOOTo(BOOL bBroadcastedAOO);
+    BOOL GetUseMonkAbilities();
+    BOOL IsSpellCastingAnimation(unsigned short nAnimation);
+    BOOL UpdateSubareasOnJumpPosition(const Vector& vPosition,
+                                      unsigned long oidArea, BOOL bRunScripts);
 
 
     void AddToAreaOfEffectObjects(unsigned long oidObject);
-    int HandleSubAreaStateChanges(CExoArrayList<unsigned long>* pNewSubAreas,
-                                  CExoArrayList<unsigned long>* pOldSubAreas,
-                                  int bCheckTriggerType, int bRunScripts);
-    int UpdateSubareasOnMoveTo(const Vector& vFrom, const Vector& vTo,
-                               int bUseIntersectList,
-                               CExoArrayList<unsigned long>* pIntersectList,
-                               int bCheckTriggerType);
+    BOOL HandleSubAreaStateChanges(CExoArrayList<unsigned long>* pNewSubAreas,
+                                   CExoArrayList<unsigned long>* pOldSubAreas,
+                                   BOOL bCheckTriggerType, BOOL bRunScripts);
+    BOOL UpdateSubareasOnMoveTo(const Vector& vFrom, const Vector& vTo,
+                                BOOL bUseIntersectList,
+                                CExoArrayList<unsigned long>* pIntersectList,
+                                BOOL bCheckTriggerType);
 
 
     unsigned long GetId() { return m_nId; }
@@ -1901,18 +1901,18 @@ public:
     Vector m_vDisappearPosition;
 
 
-    int m_bWorkRemainingCompleteSent;
+    BOOL m_bWorkRemainingCompleteSent;
 
 
     CExoArrayList<unsigned long> m_lstAreaOfEffectObjects;
     CExoArrayList<unsigned long> m_lstSubAreas;
     unsigned long m_oidBlockingDoor;
     CPathfindInformation* m_pPathfindInformation;
-    int m_bUpdateCombatInformation;
+    BOOL m_bUpdateCombatInformation;
 
     int m_nCharacterSheetDisplayCount;
 
-    int m_bCreationScriptFired;
+    BOOL m_bCreationScriptFired;
     unsigned long m_nLastHeartbeatDay;
     unsigned long m_nLastHeartbeatTime;
 
@@ -1938,7 +1938,7 @@ public:
     unsigned long m_nMovementSpeedDebugTimer;
 
 
-    int m_bExcludeFromPartyUpdate;
+    BOOL m_bExcludeFromPartyUpdate;
     unsigned long m_nActionQueueUpdateDay;
     unsigned long m_nActionQueueUpdateTime;
     CSWActionNode m_aActionQueue[10];
@@ -1971,22 +1971,22 @@ public:
     unsigned long m_oidCounterSpellTarget;
     unsigned char m_nSilentMove;
     char m_aUnmapped4D9[3];
-    int m_bResolveInitiative;
-    int m_bCombatState;
+    BOOL m_bResolveInitiative;
+    BOOL m_bCombatState;
 
-    int GetCombatState() { return m_bCombatState; }
+    BOOL GetCombatState() { return m_bCombatState; }
 
 
     int m_nCombatStateTimer;
-    int m_bNewAttackTarget;
+    BOOL m_bNewAttackTarget;
 
 
-    int m_bHasArms;
-    int m_bHasLegs;
+    BOOL m_bHasArms;
+    BOOL m_bHasLegs;
 
 
     int m_nDisarmable;
-    int GetDisarmable() { return m_nDisarmable; }
+    BOOL GetDisarmable() { return m_nDisarmable; }
     int m_nCreatureSize;
 
     float m_fPreferredAttackDistance;
@@ -2006,7 +2006,7 @@ public:
     unsigned long m_oidSpellTarget;
     int m_nAttackMovementTimer;
     int m_nInjuredAnimationTimer;
-    int m_bTimedAnimation;
+    BOOL m_bTimedAnimation;
     int m_nTimedAnimationRemaining;
     unsigned long m_oidLastHostileTarget;
     int m_nCombatMode;
@@ -2032,17 +2032,17 @@ public:
     int m_nEffectPenaltySpell[EFFECT_STACK_COUNT];
     unsigned long m_oidEffectBonusCreator[EFFECT_STACK_COUNT];
     unsigned long m_oidEffectPenaltyCreator[EFFECT_STACK_COUNT];
-    int m_bSilenced;
-    int m_bHasted;
-    int m_bSlowed;
-    int m_bAssuredHit;
-    int m_bAssuredDeflection;
-    int m_bHasAssuredDeflection;
+    BOOL m_bSilenced;
+    BOOL m_bHasted;
+    BOOL m_bSlowed;
+    BOOL m_bAssuredHit;
+    BOOL m_bAssuredDeflection;
+    BOOL m_bHasAssuredDeflection;
 
     unsigned short m_nGuardStanceFeat;
     char m_aUnmapped8E2[0x8E4 - 0x8E2];
-    int m_bTaunted;
-    int m_bLimitMovementSpeed;
+    BOOL m_bTaunted;
+    BOOL m_bLimitMovementSpeed;
     unsigned char m_nVisionFlags;
     unsigned char m_bDebilitated;
     char m_aUnmapped8EE[0x8F0 - 0x8EE];
@@ -2053,10 +2053,10 @@ public:
     unsigned long m_oidLastPerceived;
 
 
-    int m_bLastPerceptionHeard;
-    int m_bLastPerceptionSeen;
-    int m_bLastPerceptionInaudible;
-    int m_bLastPerceptionVanished;
+    BOOL m_bLastPerceptionHeard;
+    BOOL m_bLastPerceptionSeen;
+    BOOL m_bLastPerceptionInaudible;
+    BOOL m_bLastPerceptionVanished;
     float m_fSpotCheckDistance;
     float m_fListenCheckDistance;
 
@@ -2066,7 +2066,7 @@ public:
     unsigned char m_nListenCheckRoll;
     CExoArrayList<CSWVisibilityNode*> m_lstVisibilityList;
     unsigned long m_oidInvitedBy;
-    int m_bInvitedToParty;
+    BOOL m_bInvitedToParty;
     unsigned long m_nInvitedToPartyDay;
     unsigned long m_nInvitedToPartyTime;
     CExoArrayList<CSWSInvitationDetails>* m_pInvitationsOffered;
@@ -2079,29 +2079,29 @@ public:
 
     CExoArrayList<unsigned long> m_lstCreatureRequests;
     unsigned long m_oidSpellCasterItem;
-    int m_bIgnoreSpellReadyCount;
+    BOOL m_bIgnoreSpellReadyCount;
 
 
-    int m_bCasterLevelOverride;
+    BOOL m_bCasterLevelOverride;
     int m_nCasterLevelOverride;
     int GetCasterLevelOverrideEnabled();
-    int m_bItemCastStarted;
-    int m_bPickPocketAnimationPlayed;
-    int m_bPickPocketTransferStarted;
+    BOOL m_bItemCastStarted;
+    BOOL m_bPickPocketAnimationPlayed;
+    BOOL m_bPickPocketTransferStarted;
 
-    int m_bHealAnimationPlayed;
-    int m_bMineActionStarted;
+    BOOL m_bHealAnimationPlayed;
+    BOOL m_bMineActionStarted;
 
-    int m_bUnlockObjectAnimationPlayed;
-    int m_bLockActionStarted;
-    int m_bDropAnimationPlayed;
-    int m_bPickupAnimationPlayed;
-    int m_bUseObjectAnimationPlayed;
+    BOOL m_bUnlockObjectAnimationPlayed;
+    BOOL m_bLockActionStarted;
+    BOOL m_bDropAnimationPlayed;
+    BOOL m_bPickupAnimationPlayed;
+    BOOL m_bUseObjectAnimationPlayed;
     int m_nRestStartDay;
     int m_nRestStartTime;
     int m_nRestHitPointsGained;
     int m_nRestForcePointsGained;
-    int m_bUnlockObjectFacingSet;
+    BOOL m_bUnlockObjectFacingSet;
     unsigned long m_anSkillCooldowns[8];
 
 
@@ -2119,16 +2119,16 @@ public:
     char m_aUnmapped9DB[1];
 
 
-    int m_bRestorePlotOnDownload;
+    BOOL m_bRestorePlotOnDownload;
     int m_nPoisonState;
 
-    int GetPoisoned() { return m_nPoisonState; }
+    BOOL GetPoisoned() { return m_nPoisonState; }
     void SetPoisoned(int nState, unsigned __int64 nEffectID)
     {
         m_nPoisonState = nState;
         m_nPoisonEffectID = nEffectID;
     }
-    int m_bDiseased;
+    BOOL m_bDiseased;
     unsigned __int64 m_nPoisonEffectID;
 
 
@@ -2161,23 +2161,23 @@ public:
 
     enum DialogStateMask { DIALOG_PAUSED = 4 };
     unsigned long m_bInDialog;
-    int m_bLightsaberThrow;
+    BOOL m_bLightsaberThrow;
     float m_fMovementRateFactor;
 
     float m_fClientPathTime;
     char m_nSpecialWalkAnimation;
     char m_aUnmappedA11[0xA14 - 0xA11];
 
-    int m_bUpdateMovingOrientation;
+    BOOL m_bUpdateMovingOrientation;
 
-    int m_bJumped;
+    BOOL m_bJumped;
     char m_nJumpTimer[0xA20 - 0xA1C];
 
     CExoArrayList<unsigned long>* m_pCreatureList;
     unsigned long m_oidSpawnedBy;
 
 
-    int m_bEncounterCountRemoved;
+    BOOL m_bEncounterCountRemoved;
 
     CSWInventory* GetInventory() { return m_pInventory; }
     CSWInventory* m_pInventory;
@@ -2200,10 +2200,10 @@ public:
     int m_nEquippedWeight;
 
 
-    int m_bComputeWeightCarried;
+    BOOL m_bComputeWeightCarried;
     int m_nEncumbranceState;
     int GetEncumbranceState() { return m_nEncumbranceState; }
-    int m_bPMIsDisguised;
+    BOOL m_bPMIsDisguised;
     unsigned short m_nPMAppearance;
     char m_aUnmappedA4E[2];
     CSWSCreatureAppearanceInfo m_cAppearanceInfo;
@@ -2212,7 +2212,7 @@ public:
     int m_nLastAttackedTime;
     CExoArrayList<unsigned long>* m_pAttackerList;
     int m_nNextAttacker;
-    int m_bInParty;
+    BOOL m_bInParty;
 
 
 
@@ -2230,10 +2230,10 @@ public:
 
     float m_fForcedMovementDistance;
     float m_fForcedMovementHeight;
-    int m_bRun;
-    int m_bBodyFuel;
+    BOOL m_bRun;
+    BOOL m_bBodyFuel;
 
-    int m_bVisibleListUpdatePending;
+    BOOL m_bVisibleListUpdatePending;
 
     int m_nAttackedPartyLeaderState;
     int m_nLastInstantEquipLeft;
@@ -2244,7 +2244,7 @@ public:
     float m_fLightsaberThrowRate;
 
 
-    int m_bForceEquipClothing;
+    BOOL m_bForceEquipClothing;
     int m_nStealthModeValue;
 
 
@@ -2253,11 +2253,11 @@ public:
 
     unsigned char GetItemUseState() { return m_nItemUseState; }
 
-    int m_bDisableInjuredAnim;
+    BOOL m_bDisableInjuredAnim;
     void AddPazaakCard(CSWSItem* pItem);
     int RemovePazaakCard(CSWSItem* pItem);
     CSWCCreature* GetClientCreature();
-    int CanUseItem(CSWSItem* pItem, int bIgnoreIdentifiedFlag);
+    BOOL CanUseItem(CSWSItem* pItem, BOOL bIgnoreIdentifiedFlag);
 
     static const int MAX_GOLD = 999999999;
     enum FeedbackMessage
@@ -2486,10 +2486,10 @@ public:
         UNLOCK_OBJECT_IMPOSSIBLE_DC = 60, ATTACK_MOVEMENT_TIMEOUT = 3000
     };
     void SetGold(int nGold);
-    int DecrementSpellReadyCount(unsigned long nSpell, unsigned char nClass,
-                                 unsigned char nSpellLevel,
-                                 unsigned char nMetamagic,
-                                 unsigned char nSpellLikeClass);
+    BOOL DecrementSpellReadyCount(unsigned long nSpell, unsigned char nClass,
+                                  unsigned char nSpellLevel,
+                                  unsigned char nMetamagic,
+                                  unsigned char nSpellLikeClass);
     int GetTotalACEffectBonus();
 
 
@@ -2500,10 +2500,10 @@ public:
 
 
     enum { ACTIVITY_INDEX_USE_OBJECT = 4 };
-    void SetActivity(int nActivity, int bValue, int nStealthModeValue);
+    void SetActivity(int nActivity, BOOL bValue, int nStealthModeValue);
     void ReadScriptsFromGff(CResGFF* pRes, CResStruct* pStruct);
     void ReadItemsFromGff(CResGFF* pRes, CResStruct* pStruct,
-                         int bReadObjectIds, int bLoadInventory, int bLoadFromTemplate);
+                         BOOL bReadObjectIds, BOOL bLoadInventory, BOOL bLoadFromTemplate);
     void PostProcess();
 
     void SetOriginalFactionId(int nFactionId)
@@ -2545,78 +2545,78 @@ public:
     void BroadcastVoiceChat(unsigned char nVoiceChat);
 
     enum { VOICE_CHAT_CRITICAL_HIT = 17 };
-    int SaveCreature(CResGFF* pRes, CResStruct* pStruct);
+    BOOL SaveCreature(CResGFF* pRes, CResStruct* pStruct);
     void SaveFollowInfo(CResGFF* pRes, CResStruct* pStruct);
 
 
 
     int GetInParty() { return m_bInParty; }
-    void SetInParty(int bInParty, int bUpdateAI);
-    int LoadCreature(CResGFF* pRes, CResStruct* pStruct, int nAreaId);
-    int LoadFromTemplate(const CResRef& cResRef, int bLoadFromTemplate);
+    void SetInParty(BOOL bInParty, BOOL bUpdateAI);
+    BOOL LoadCreature(CResGFF* pRes, CResStruct* pStruct, int nAreaId);
+    BOOL LoadFromTemplate(const CResRef& cResRef, BOOL bLoadFromTemplate);
     int ResolveInitiative();
     void RemoveEffect(CGameEffect* pEffect);
-    void AddToArea(CSWSArea* pArea, float fX, float fY, float fZ, int bLoadingGame,
-                   int bUpdateSubAreas);
+    void AddToArea(CSWSArea* pArea, float fX, float fY, float fZ, BOOL bLoadingGame,
+                   BOOL bUpdateSubAreas);
     void ReceiveExperience(int nExperience);
-    int EquipMostEffectiveArmor();
-    int EquipMostDamagingRangedWeapon(unsigned long oidTarget);
-    int EquipMostDamagingMeleeWeapon(unsigned long oidTarget, int nSlot,
-                                     int bOffHand);
+    BOOL EquipMostEffectiveArmor();
+    BOOL EquipMostDamagingRangedWeapon(unsigned long oidTarget);
+    BOOL EquipMostDamagingMeleeWeapon(unsigned long oidTarget, BOOL nSlot,
+                                      BOOL bOffHand);
     float DesiredAttackRange(unsigned long oidTarget, int nAttackType);
     float MaxAttackRange(unsigned long oidTarget, int nAttackType,
-                         int bOffHand);
+                         BOOL bOffHand);
     float MaxCleaveRange(unsigned long oidTarget, int nAttackType,
-                         int bOffHand);
+                         BOOL bOffHand);
     void ForceEquipClothing();
     void UnsummonMyself();
 
-    int GetIsWeaponEffective(unsigned long oidTarget, int bOffHand);
-    int UseLoreOnItem(unsigned long oidItem);
-    int LearnScroll(unsigned long oidItem);
+    BOOL GetIsWeaponEffective(unsigned long oidTarget, BOOL bOffHand);
+    BOOL UseLoreOnItem(unsigned long oidItem);
+    BOOL LearnScroll(unsigned long oidItem);
 
     unsigned char SavingThrowRoll(unsigned char nSaveType, unsigned short nDC,
                                   unsigned char nSaveVsType,
                                   unsigned long oidSaveVersus,
-                                  int bSendFeedback, unsigned short nFeat, int bFromCombat);
-    int AddEquipItemActions(CSWSItem* pItem, unsigned long nSlot, int bAddToFront,
-                            int bIgnoreCombatRound, int nEquipFlags, int nAttackFlags, int bSkipReplace);
+                                  BOOL bSendFeedback, unsigned short nFeat, BOOL bFromCombat);
+    BOOL AddEquipItemActions(CSWSItem* pItem, unsigned long nSlot, BOOL bAddToFront,
+                             BOOL bIgnoreCombatRound, int nEquipFlags, int nAttackFlags, BOOL bSkipReplace);
     void ProcessPendingCombatActions();
     int ReplaceEquipItemActions(CSWSItem* pItem, unsigned long nSlot,
-                               int bInstant, int nEquipFlags);
-    int AddUnequipActions(CSWSItem* pItem, unsigned long oidRepository, int bFront,
-                          int bInstant, int nFlags);
-    void AddGold(int nGold, int bFeedback);
-    void RemoveGold(int nGold, int bFeedback);
+                               BOOL bInstant, int nEquipFlags);
+    BOOL AddUnequipActions(CSWSItem* pItem, unsigned long oidRepository, BOOL bFront,
+                           BOOL bInstant, int nFlags);
+    void AddGold(int nGold, BOOL bFeedback);
+    void RemoveGold(int nGold, BOOL bFeedback);
     void CancelGoldTransfer(unsigned long oidGold);
 
 
     void UpdateAppearanceForEquippedItems();
-    int RequestBuy(unsigned long oidItem, unsigned long oidStore);
-    int RequestSell(unsigned long oidItem, unsigned long oidStore);
+    BOOL RequestBuy(unsigned long oidItem, unsigned long oidStore);
+    BOOL RequestSell(unsigned long oidItem, unsigned long oidStore);
     void CutWaypointPath();
     void SetInTransit(int bInTransit);
     int AddCutsceneAttackActions(unsigned long oidTarget, int nAnimation, int nAttackResult,
                                  int nDamage);
     int AddCutsceneMoveActions(unsigned long oidTarget, const Vector& vTarget,
-                               int bRun);
-    void CancelCombat(int bNotify);
+                               BOOL bRun);
+    void CancelCombat(BOOL bNotify);
     int GetTurnResistanceHD();
-    int AddAttackActions(unsigned long oidTarget, unsigned short nSpecialAttack, int nAttackFlags,
-                         int bNewAttackTarget, int bClearActions, int bAddToFront, int bQueueAction, int nActionType,
-                         int nAnimation, int nAnimationTime, int nAttacks, int bUseAttackResult,
-                         int nAttackResult, int nAttackRollResult, int nDamage);
+    BOOL AddAttackActions(unsigned long oidTarget, unsigned short nSpecialAttack, int nAttackFlags,
+                          BOOL bNewAttackTarget, BOOL bClearActions, BOOL bAddToFront, BOOL bQueueAction, int nActionType,
+                          int nAnimation, int nAnimationTime, int nAttacks, BOOL bUseAttackResult,
+                          int nAttackResult, int nAttackRollResult, int nDamage);
     void AdjustReputation(int nFaction, int nAdjustment);
     int GetStandardFactionReputation(int nStandardFaction);
     void SetStandardFactionReputation(int nStandardFaction, int nReputation);
     void SetFormation(unsigned long oidLeader, int nFormation, int nPosition);
-    int GetUserActionsPending();
+    BOOL GetUserActionsPending();
 
-    int GetBlind();
-    int Disguise(int nAppearance, CGameEffect* pEffect, int bKeepPosition);
+    BOOL GetBlind();
+    BOOL Disguise(int nAppearance, CGameEffect* pEffect, BOOL bKeepPosition);
     int UnDisguise(CGameEffect* pEffect);
     void UpdatePersonalSpace();
-    void UpdateAppearanceDependantInfo(int bUpdateModel);
+    void UpdateAppearanceDependantInfo(BOOL bUpdateModel);
     void BroadcastStealthDetectionData(CSWCCMessageData* pMessageData);
     void BroadcastMineDetectionData(CSWCCMessageData* pMessageData);
     float GetWalkRate();
@@ -2625,53 +2625,53 @@ public:
     void RemovePureEvilPowers();
     void AddPureGoodPowers();
     void AddPureEvilPowers();
-    int HasEffect(int nEffectType);
+    BOOL HasEffect(int nEffectType);
     void RemoveCombatInvisibilityEffects();
     int GetForceItemMask();
     void InstantUseItem(unsigned long oidItem);
-    void AutoCloseGUIPanels(int bForce);
+    void AutoCloseGUIPanels(BOOL bForce);
     void SetAmbientAnimationState(unsigned char nState);
-    int GetInvisible(CSWSObject* pObject);
+    BOOL GetInvisible(CSWSObject* pObject);
     void MergeItem(CSWSItem* pItem, CSWSItem* pMergeItem);
     int ValidNearestObjectType(CGameObject* pObject, int& bHostile);
-    void DoDamage(int nDamage, int bSuppressFeedback);
+    void DoDamage(int nDamage, BOOL bSuppressFeedback);
     void BroadcastSpellCast(unsigned long nSpell, int nCastResult,
                             unsigned char nClass, unsigned short nFeat,
                             unsigned long oidTarget);
     float GetSpotCheckDistance();
     float GetListenCheckDistance();
-    void ComputeArmourClass(CSWSItem* pItem, int bEquipping, int bLoading);
-    int UseFeat(unsigned short nFeat, unsigned short nAction,
-                unsigned long oidTarget, unsigned long nTime);
-    int UseSkill(unsigned char nSkill, unsigned char nSubSkill,
-                 unsigned long oidTarget, const Vector& vTarget,
-                 unsigned long oidArea, unsigned long oidItemUsed,
-                 int bInstant);
+    void ComputeArmourClass(CSWSItem* pItem, BOOL bEquipping, BOOL bLoading);
+    BOOL UseFeat(unsigned short nFeat, unsigned short nAction,
+                 unsigned long oidTarget, unsigned long nTime);
+    BOOL UseSkill(unsigned char nSkill, unsigned char nSubSkill,
+                  unsigned long oidTarget, const Vector& vTarget,
+                  unsigned long oidArea, unsigned long oidItemUsed,
+                  int bInstant);
     int CalculateSpellSaveDC(int nSpellId);
     unsigned char GetDetectMode();
     unsigned char GetStealthMode();
     void BroadcastSavingThrowData(CSWCCMessageData* pMessageData);
-    int GetCurrentlyFollowingLeader();
+    BOOL GetCurrentlyFollowingLeader();
     int RangeWeaponEquipped();
     void StartGuiTimingBar(unsigned long nTime, unsigned char nType);
     void StopGuiTimingBar();
     enum { REST_CANCEL_ACTION = 20 };
     void CancelRest(unsigned short nFeedback);
-    void Rest(int bRestingWithMaster);
+    void Rest(BOOL bRestingWithMaster);
     void RemoveSleepEffects();
     void RemoveBadEffects();
     int OnEndDialog(CSWSObject* pObject);
     void GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActions,
                          unsigned char nSpikeType);
     void SetLastInstantEquip(unsigned long nSlot, int nValue);
-    int AddHealActions(unsigned long oidTarget, unsigned long oidItem,
-                       int nItemProperty);
+    BOOL AddHealActions(unsigned long oidTarget, unsigned long oidItem,
+                        int nItemProperty);
     int GetPauseReadyAnimation();
     void UpdateCombatRoundTimer();
     int ResetCombatAnimations(int nElapsedTime);
     int ReplaceUnequipItemActions(CSWSItem* pItem, unsigned long nSlot,
-                                  int bUseActionQueue, int nFlags);
-    void BroadcastDamageDataToParty(CSWCCMessageData* pMessageData, int bHealing);
+                                  BOOL bUseActionQueue, int nFlags);
+    void BroadcastDamageDataToParty(CSWCCMessageData* pMessageData, BOOL bHealing);
 
     enum DamageBroadcastRangeLimit { DAMAGE_BROADCAST_RANGE_SQUARED = 900 };
     unsigned long GetLockOrientationToObject()  // PC 0x004F8280  Xbox 0x0017C060
@@ -2686,11 +2686,11 @@ public:
         }
         return m_pStats->m_cConversation;
     }
-    int GetDialogInterruptable()  // PC 0x004F82E0  Xbox 0x0017C0C0
+    BOOL GetDialogInterruptable()  // PC 0x004F82E0  Xbox 0x0017C0C0
     {
         if (m_pStats == NULL)
         {
-            return 0;
+            return FALSE;
         }
         return m_pStats->m_bInterruptable;
     }
@@ -2741,8 +2741,8 @@ public:
             m_pStats->m_cPortrait = CResRef(cResRef);
         }
     }
-    int UnequipItem(CSWSItem* pItem);
-    int ToggleMode(unsigned char nMode);
+    BOOL UnequipItem(CSWSItem* pItem);
+    BOOL ToggleMode(unsigned char nMode);
     int ComputeTotalWeightCarried();
 
     enum ModeToggle
@@ -2761,22 +2761,22 @@ public:
     enum EquipItemResult { EQUIP_ITEM_OK = 1, EQUIP_ITEM_REPLACE = 2,
                            EQUIP_ITEM_REPLACE_HANDS = 3 };
     unsigned char CanEquipItem(CSWSItem* pItem, unsigned long* pnSlot,
-                              int bCheckRestrictions, int bLoading, int bFeedback);
-    int EquipItem(unsigned long nSlot, CSWSItem* pItem,
-                  int bApplyProperties, int bLoading, int bInstant);
+                              BOOL bCheckRestrictions, BOOL bLoading, BOOL bFeedback);
+    BOOL EquipItem(unsigned long nSlot, CSWSItem* pItem,
+                   BOOL bApplyProperties, BOOL bLoading, BOOL bInstant);
     int LoadFollowInfo(CResGFF* pResGFF, CResStruct* pResStruct);
-    int DoListenDetection(CSWSCreature* pCreature, int bInvisible);
-    int DoSpotDetection(CSWSCreature* pCreature, int bInvisible);
-    int DoStealthDetection(CSWSCreature* pCreature, int bCheckSpot,
-                           int* pnSpotDetected, int* pnListenDetected,
-                           int bInvisible);
+    BOOL DoListenDetection(CSWSCreature* pCreature, BOOL bInvisible);
+    BOOL DoSpotDetection(CSWSCreature* pCreature, BOOL bInvisible);
+    BOOL DoStealthDetection(CSWSCreature* pCreature, BOOL bCheckSpot,
+                            int* pnSpotDetected, int* pnListenDetected,
+                            BOOL bInvisible);
     void UpdatePureGoodEvilPowers();
 
-    int ResolveRangedMissToParry(CSWSObject* pTarget, int bCheckWeapon,
+    int ResolveRangedMissToParry(CSWSObject* pTarget, BOOL bCheckWeapon,
                                  int nWeaponHand);
-    void ResolveRangedAttack(CSWSObject* pTarget, int nAttacks, int nAnimation, int bUseAttackResult,
+    void ResolveRangedAttack(CSWSObject* pTarget, int nAttacks, int nAnimation, BOOL bUseAttackResult,
                              int nAttackResult, int nAttackRollResult, int nDamage);
-    void ResolveAttack(unsigned long oidTarget, int nAttacks, int nAnimation, int bUseAttackResult,
+    void ResolveAttack(unsigned long oidTarget, int nAttacks, int nAnimation, BOOL bUseAttackResult,
                        int nAttackResult, int nAttackRollResult, int nDamage);
 
 public:
@@ -2785,7 +2785,7 @@ public:
     {
         m_bHealAnimationPlayed = nHealAnimationPlayed;
     }
-    int GetHealAnimationPlayed()
+    BOOL GetHealAnimationPlayed()
     {
         return m_bHealAnimationPlayed;
     }
@@ -2817,7 +2817,7 @@ public:
     {
         m_bHasArms = nHasArms;
     }
-    int GetHasArms()
+    BOOL GetHasArms()
     {
         return m_bHasArms;
     }
@@ -2825,7 +2825,7 @@ public:
     {
         m_bHasLegs = nHasLegs;
     }
-    int GetHasLegs()
+    BOOL GetHasLegs()
     {
         return m_bHasLegs;
     }
@@ -2873,7 +2873,7 @@ public:
     {
         m_bHasted = nHasted;
     }
-    int GetHasted()
+    BOOL GetHasted()
     {
         return m_bHasted;
     }
@@ -2881,7 +2881,7 @@ public:
     {
         m_bSlowed = nSlowed;
     }
-    int GetSlowed()
+    BOOL GetSlowed()
     {
         return m_bSlowed;
     }
@@ -2917,7 +2917,7 @@ public:
     {
         m_oidLastPerceived = nLastPerceived;
     }
-    int GetLastPerceptionHeard()
+    BOOL GetLastPerceptionHeard()
     {
         return m_bLastPerceptionHeard;
     }
@@ -2925,7 +2925,7 @@ public:
     {
         m_bLastPerceptionHeard = nLastPerceptionHeard;
     }
-    int GetLastPerceptionSeen()
+    BOOL GetLastPerceptionSeen()
     {
         return m_bLastPerceptionSeen;
     }
@@ -2933,7 +2933,7 @@ public:
     {
         m_bLastPerceptionSeen = nLastPerceptionSeen;
     }
-    int GetLastPerceptionInaudible()
+    BOOL GetLastPerceptionInaudible()
     {
         return m_bLastPerceptionInaudible;
     }
@@ -2941,7 +2941,7 @@ public:
     {
         m_bLastPerceptionInaudible = nLastPerceptionInaudible;
     }
-    int GetLastPerceptionVanished()
+    BOOL GetLastPerceptionVanished()
     {
         return m_bLastPerceptionVanished;
     }

@@ -22,7 +22,7 @@ CSWSJournal::~CSWSJournal()
 {
 }
 // PC 0x005C5630  Xbox 0x00205D70
-void CSWSJournal::SetPicture(const CExoString& sName, int nPicture, int bLoading)
+void CSWSJournal::SetPicture(const CExoString& sName, int nPicture, BOOL bLoading)
 {
 }
 // PC 0x005C5740  Xbox 0x00205D80
@@ -83,21 +83,21 @@ int CSWSJournal::GetState(const CExoString& sName)
 }
 // PC 0x005C5A40  Xbox 0x00206000
 void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
-                           int bLoading)
+                           BOOL bLoading)
 {
     SJournalEntry entry;
     int nNum = m_lstEntries.num;
-    int bFound = 0;
-    int bSuccess = 1;
+    BOOL bFound = FALSE;
+    BOOL bSuccess = TRUE;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CSWSPlayerJournalQuestUpdates update;
     CExoLocString lsString;
     CExoString sTag;
     unsigned short nFlags = 0;
-    int bCategoryMissing = 1;
+    BOOL bCategoryMissing = TRUE;
     int nEntry;
 
-    if (bLoading != 0)
+    if (bLoading != FALSE)
     {
         nFlags = CSWSPlayerJournalQuestUpdates::QUEST_QUIET;
     }
@@ -108,11 +108,11 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
         if (m_lstEntries.element[nIndex].m_sPlotID.CompareNoCase(sName))
         {
             nEntry = nIndex;
-            bFound = 1;
+            bFound = TRUE;
             break;
         }
     }
-    if (bFound == 0)
+    if (bFound == FALSE)
     {
         entry.m_sPlotID = sName.LowerCase();
         entry.m_nState = nState;
@@ -122,7 +122,7 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
     }
 
     CResGFF* pGFF = new CResGFF(RESTYPE_JRL, "JRL ", "Global");
-    if (pGFF->m_bLoaded == 0)
+    if (pGFF->m_bLoaded == FALSE)
     {
         delete pGFF;
         return;
@@ -147,7 +147,7 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
         }
         if (bSuccess && sTag != "" && sName.CompareNoCase(sTag))
         {
-            bCategoryMissing = 0;
+            bCategoryMissing = FALSE;
 
             if ((lsString = pGFF->ReadFieldCExoLocString(
                      &cCategory, "Name", bSuccess, CExoLocString())) !=
@@ -247,7 +247,7 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
                 }
             }
 
-            m_lstEntries.element[nEntry].m_bNew = (bLoading == 0);
+            m_lstEntries.element[nEntry].m_bNew = (bLoading == FALSE);
 
             CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
             int nPlayerCreatureId = pExoApp->GetPlayerCreatureId();
@@ -270,13 +270,13 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
                         m_lstEntries.element[nEntry].m_nPlanetID,
                         m_lstEntries.element[nEntry].m_nXP);
                 }
-                else if (pPlayer->m_pJournalGUI->m_bUpdateRequired == 0)
+                else if (pPlayer->m_pJournalGUI->m_bUpdateRequired == FALSE)
                 {
                     CExoArrayList<CSWSPlayerJournalQuestUpdates>* pUpdates =
                         &pPlayer->m_pJournalGUI->m_lstQuestUpdates;
                     if (pUpdates != NULL)
                     {
-                        int bQueued = 0;
+                        BOOL bQueued = FALSE;
                         int nCount = pUpdates->num;
                         int nUpdate = 0;
                         for (; nUpdate < nCount; nUpdate++)
@@ -284,7 +284,7 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
                             if (pUpdates->element[nUpdate].m_sTag.CompareNoCase(
                                     sName))
                             {
-                                if (bFound == 0)
+                                if (bFound == FALSE)
                                 {
                                     pUpdates->element[nUpdate].m_nQuest =
                                         CSWSPlayerJournalQuestUpdates::
@@ -298,13 +298,13 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
                                     pUpdates->element[nUpdate].m_nQuest |=
                                         nFlags;
                                 }
-                                bQueued = 1;
+                                bQueued = TRUE;
                                 break;
                             }
                         }
-                        if (bQueued == 0)
+                        if (bQueued == FALSE)
                         {
-                            if (bFound == 0)
+                            if (bFound == FALSE)
                             {
                                 update.m_nQuest |=
                                     CSWSPlayerJournalQuestUpdates::QUEST_NEW;
@@ -318,7 +318,7 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
                         }
                     }
                 }
-                if (bLoading == 0)
+                if (bLoading == FALSE)
                 {
                     pMessage->SendServerToPlayerJournalUpdated(
                         pPlayer, 1, m_lstEntries.element[nEntry].m_bCompleted,
@@ -331,14 +331,14 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
 
     delete pGFF;
 
-    if (bCategoryMissing != 0)
+    if (bCategoryMissing != FALSE)
     {
         CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
         int nPlayerCreatureId = pExoApp->GetPlayerCreatureId();
         CSWSPlayer* pPlayer = pExoApp->GetClientObjectByObjectId(
             nPlayerCreatureId);
         if (pPlayer != NULL && pPlayer->m_pJournalGUI != NULL &&
-            pPlayer->m_pJournalGUI->m_bFullUpdate != 0)
+            pPlayer->m_pJournalGUI->m_bFullUpdate != FALSE)
         {
             pMessage->SendServerToPlayerJournalAddQuest(
                 pPlayer, sName.LowerCase(), nState,
@@ -357,11 +357,11 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
 }
 // PC 0x005C63F0  Xbox 0x002069D0
 void CSWSJournal::SetDate(const CExoString& sName, unsigned long nDate,
-                          int bLoading)
+                          BOOL bLoading)
 {
     SJournalEntry entry;
     CSWSPlayerJournalQuestUpdates update;
-    int bFound = 0;
+    BOOL bFound = FALSE;
     int nIndex = 0;
     int nNum = m_lstEntries.num;
 
@@ -370,11 +370,11 @@ void CSWSJournal::SetDate(const CExoString& sName, unsigned long nDate,
         if (m_lstEntries[nIndex].m_sPlotID.CompareNoCase(sName))
         {
             m_lstEntries[nIndex].m_nDate = nDate;
-            bFound = 1;
+            bFound = TRUE;
             break;
         }
     }
-    if (bFound == 0)
+    if (bFound == FALSE)
     {
         entry.m_sPlotID = sName.LowerCase();
         entry.m_nDate = nDate;
@@ -386,20 +386,20 @@ void CSWSJournal::SetDate(const CExoString& sName, unsigned long nDate,
         pExoApp->GetClientObjectByObjectId(pExoApp->GetPlayerCreatureId());
     if (pPlayer != NULL)
     {
-        if (pPlayer->m_pJournalGUI->m_bUpdateRequired == 0)
+        if (pPlayer->m_pJournalGUI->m_bUpdateRequired == FALSE)
         {
             CExoArrayList<CSWSPlayerJournalQuestUpdates>* pUpdates =
                 &pPlayer->m_pJournalGUI->m_lstQuestUpdates;
             if (pUpdates != NULL)
             {
-                int bQueued = 0;
+                BOOL bQueued = FALSE;
                 int nUpdate = 0;
                 int nCount = pUpdates->num;
                 for (; nUpdate < nCount; nUpdate++)
                 {
                     if ((*pUpdates)[nUpdate].m_sTag.CompareNoCase(sName))
                     {
-                        if (bFound == 0)
+                        if (bFound == FALSE)
                         {
                             (*pUpdates)[nUpdate].m_nQuest =
                                 CSWSPlayerJournalQuestUpdates::QUEST_NEW;
@@ -412,22 +412,22 @@ void CSWSJournal::SetDate(const CExoString& sName, unsigned long nDate,
                             (*pUpdates)[nUpdate].m_nQuest |=
                                 CSWSPlayerJournalQuestUpdates::QUEST_DATE;
                         }
-                        if (bLoading != 0)
+                        if (bLoading != FALSE)
                         {
                             (*pUpdates)[nUpdate].m_nQuest |=
                                 CSWSPlayerJournalQuestUpdates::QUEST_QUIET;
                         }
-                        bQueued = 1;
+                        bQueued = TRUE;
                         break;
                     }
                 }
-                if (bQueued == 0)
+                if (bQueued == FALSE)
                 {
                     update.m_sTag = sName.LowerCase();
                     update.m_nQuest =
                         bFound != 0 ? CSWSPlayerJournalQuestUpdates::QUEST_DATE
                                     : CSWSPlayerJournalQuestUpdates::QUEST_NEW;
-                    if (bLoading != 0)
+                    if (bLoading != FALSE)
                     {
                         update.m_nQuest |=
                             CSWSPlayerJournalQuestUpdates::QUEST_QUIET;
@@ -440,11 +440,11 @@ void CSWSJournal::SetDate(const CExoString& sName, unsigned long nDate,
 }
 // PC 0x005C6650  Xbox 0x00206C30
 void CSWSJournal::SetTime(const CExoString& sName, unsigned long nTime,
-                          int bLoading)
+                          BOOL bLoading)
 {
     SJournalEntry entry;
     CSWSPlayerJournalQuestUpdates update;
-    int bFound = 0;
+    BOOL bFound = FALSE;
     int nIndex = 0;
     int nNum = m_lstEntries.num;
 
@@ -453,11 +453,11 @@ void CSWSJournal::SetTime(const CExoString& sName, unsigned long nTime,
         if (m_lstEntries[nIndex].m_sPlotID.CompareNoCase(sName))
         {
             m_lstEntries[nIndex].m_nTime = nTime;
-            bFound = 1;
+            bFound = TRUE;
             break;
         }
     }
-    if (bFound == 0)
+    if (bFound == FALSE)
     {
         entry.m_sPlotID = sName.LowerCase();
         entry.m_nTime = nTime;
@@ -469,20 +469,20 @@ void CSWSJournal::SetTime(const CExoString& sName, unsigned long nTime,
         pExoApp->GetClientObjectByObjectId(pExoApp->GetPlayerCreatureId());
     if (pPlayer != NULL)
     {
-        if (pPlayer->m_pJournalGUI->m_bUpdateRequired == 0)
+        if (pPlayer->m_pJournalGUI->m_bUpdateRequired == FALSE)
         {
             CExoArrayList<CSWSPlayerJournalQuestUpdates>* pUpdates =
                 &pPlayer->m_pJournalGUI->m_lstQuestUpdates;
             if (pUpdates != NULL)
             {
-                int bQueued = 0;
+                BOOL bQueued = FALSE;
                 int nUpdate = 0;
                 int nCount = pUpdates->num;
                 for (; nUpdate < nCount; nUpdate++)
                 {
                     if ((*pUpdates)[nUpdate].m_sTag.CompareNoCase(sName))
                     {
-                        if (bFound == 0)
+                        if (bFound == FALSE)
                         {
                             (*pUpdates)[nUpdate].m_nQuest =
                                 CSWSPlayerJournalQuestUpdates::QUEST_NEW;
@@ -495,22 +495,22 @@ void CSWSJournal::SetTime(const CExoString& sName, unsigned long nTime,
                             (*pUpdates)[nUpdate].m_nQuest |=
                                 CSWSPlayerJournalQuestUpdates::QUEST_TIME;
                         }
-                        if (bLoading != 0)
+                        if (bLoading != FALSE)
                         {
                             (*pUpdates)[nUpdate].m_nQuest |=
                                 CSWSPlayerJournalQuestUpdates::QUEST_QUIET;
                         }
-                        bQueued = 1;
+                        bQueued = TRUE;
                         break;
                     }
                 }
-                if (bQueued == 0)
+                if (bQueued == FALSE)
                 {
                     update.m_sTag = sName.LowerCase();
                     update.m_nQuest =
                         bFound != 0 ? CSWSPlayerJournalQuestUpdates::QUEST_TIME
                                     : CSWSPlayerJournalQuestUpdates::QUEST_NEW;
-                    if (bLoading != 0)
+                    if (bLoading != FALSE)
                     {
                         update.m_nQuest |=
                             CSWSPlayerJournalQuestUpdates::QUEST_QUIET;
@@ -533,7 +533,7 @@ void CSWSJournal::Destroy(const CExoString& sName)
     {
         if (m_lstEntries[nIndex].m_sPlotID.CompareNoCase(sName))
         {
-            int bCompleted = m_lstEntries[nIndex].m_bCompleted;
+            BOOL bCompleted = m_lstEntries[nIndex].m_bCompleted;
             lsName = m_lstEntries[nIndex].m_lsName;
             m_lstEntries.DelIndex(nIndex);
 
@@ -544,19 +544,19 @@ void CSWSJournal::Destroy(const CExoString& sName)
             {
                 return;
             }
-            int bFullUpdate = pPlayer->m_pJournalGUI->m_bFullUpdate;
-            if (bFullUpdate != 0)
+            BOOL bFullUpdate = pPlayer->m_pJournalGUI->m_bFullUpdate;
+            if (bFullUpdate != FALSE)
             {
                 pMessage->SendServerToPlayerJournalRemoveQuest(
                     pPlayer, sName.LowerCase());
             }
-            else if (pPlayer->m_pJournalGUI->m_bUpdateRequired == 0)
+            else if (pPlayer->m_pJournalGUI->m_bUpdateRequired == FALSE)
             {
                 CExoArrayList<CSWSPlayerJournalQuestUpdates>* pUpdates =
                     &pPlayer->m_pJournalGUI->m_lstQuestUpdates;
                 if (pUpdates != NULL)
                 {
-                    int bQueued = 0;
+                    BOOL bQueued = FALSE;
                     int nUpdate = 0;
                     int nCount = pUpdates->num;
                     for (; nUpdate < nCount; nUpdate++)
@@ -566,11 +566,11 @@ void CSWSJournal::Destroy(const CExoString& sName)
                         {
                             (*pUpdates)[nUpdate].m_nQuest =
                                 CSWSPlayerJournalQuestUpdates::QUEST_REMOVED;
-                            bQueued = 1;
+                            bQueued = TRUE;
                             break;
                         }
                     }
-                    if (bQueued == 0)
+                    if (bQueued == FALSE)
                     {
                         update.m_nQuest =
                             CSWSPlayerJournalQuestUpdates::QUEST_REMOVED;
@@ -579,7 +579,7 @@ void CSWSJournal::Destroy(const CExoString& sName)
                     }
                 }
             }
-            if (bFullUpdate == 0)
+            if (bFullUpdate == FALSE)
             {
                 pMessage->SendServerToPlayerJournalUpdated(pPlayer, 1,
                                                            bCompleted, lsName);

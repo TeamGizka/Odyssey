@@ -177,8 +177,8 @@ public:
     int m_nPartEnvMap;
     CResRef m_resDefaultIcon;
     CResRef m_resDefaultModel;
-    int m_bCanRotateIcon;
-    int m_bIsContainer;
+    BOOL m_bCanRotateIcon;
+    BOOL m_bIsContainer;
     int m_nGenderSpecific;
     unsigned char m_nInvSoundType;
     unsigned char m_aUnmapped79[3];
@@ -194,7 +194,7 @@ public:
     unsigned char m_nArmorCheckPen;
     unsigned char m_nAmmunitionType;
     unsigned char m_aUnmapped8F[0x90 - 0x8F];
-    int m_bPoweredItem;
+    BOOL m_bPoweredItem;
     CExoString m_sPoweredSnd;
     CExoString m_sPowerUpSnd;
     CExoString m_sPowerDownSnd;
@@ -217,8 +217,8 @@ public:
 
     int GetRequiredFeatCount();
     CResRef GetModelResRef(short nVariation, char cPrefix);
-    int GetIsTwoHanded();
-    int GetIsOneHanded();
+    BOOL GetIsTwoHanded();
+    BOOL GetIsOneHanded();
     CExoString GetNameText();
 
     void SetNameStrRef(int value) { m_nName = value; }
@@ -381,7 +381,7 @@ public:
 
     virtual ~CSWInventory();
 
-    int GetItemInInventory(CSWSItem* pItem);
+    BOOL GetItemInInventory(CSWSItem* pItem);
     unsigned long GetSlotFromItem(CSWSItem* pItem);
     unsigned long* GetSlotPointer(unsigned long nSlot);
     int RemoveItem(CSWSItem* pItem);

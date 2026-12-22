@@ -79,7 +79,7 @@ static CSWCRoom* AllocateRoomArray(int nCount)
     return new CSWCRoom[nCount];
 }
 // PC 0x00604BC0  Xbox 0x00034C60
-int CSWCArea::GetIsObjectCorpse(unsigned long oidObject)
+BOOL CSWCArea::GetIsObjectCorpse(unsigned long oidObject)
 {
     for (int i = 0; i < 4; i++)
     {
@@ -153,7 +153,7 @@ void CSWCArea::StartSounds()
     m_pAmbientSound->StartSounds();
 }
 // PC 0x00604DB0  Xbox 0x00034E40
-int CSWCArea::SetWeather(unsigned char nWeather, float fStrength)
+BOOL CSWCArea::SetWeather(unsigned char nWeather, float fStrength)
 {
 
     char* const sRainModel = "fx_rain";
@@ -291,7 +291,7 @@ int CSWCArea::SetWeather(unsigned char nWeather, float fStrength)
     return TRUE;
 }
 // PC 0x00605090  Xbox 0x00035140
-int CSWCArea::SetFogColor(const Vector& vColor)
+BOOL CSWCArea::SetFogColor(const Vector& vColor)
 {
     if (m_pScene == NULL)
     {
@@ -305,7 +305,7 @@ int CSWCArea::SetFogColor(const Vector& vColor)
     return TRUE;
 }
 // PC 0x00605160  Xbox 0x00035210
-int CSWCArea::SetGlobalLightDiffuse(int nLight, Vector vColor)
+BOOL CSWCArea::SetGlobalLightDiffuse(int nLight, Vector vColor)
 {
     char szCommand[128];
 
@@ -326,7 +326,7 @@ int CSWCArea::SetGlobalLightDiffuse(int nLight, Vector vColor)
     return TRUE;
 }
 // PC 0x006051F0  Xbox 0x000352C0
-int CSWCArea::SetGlobalLightAmbient(int nLight, Vector vColor)
+BOOL CSWCArea::SetGlobalLightAmbient(int nLight, Vector vColor)
 {
     char szCommand[128];
 
@@ -340,7 +340,7 @@ int CSWCArea::SetGlobalLightAmbient(int nLight, Vector vColor)
     return TRUE;
 }
 // PC 0x00605260  Xbox 0x00035350
-int CSWCArea::SetWind(unsigned char nWind)
+BOOL CSWCArea::SetWind(unsigned char nWind)
 {
     float fMaximumDeviation = 0.0f;
     float fVariation = 0.0f;
@@ -385,7 +385,7 @@ int CSWCArea::ClearLineOfSightOneWay(Vector vStart, Vector vEnd, Vector* pHit)
 
 
 // Dead code: not in the PC executable
-void CSWCArea::ChangeTriggerDisplay(int bDisplay)
+void CSWCArea::ChangeTriggerDisplay(BOOL bDisplay)
 {
     for (int i = m_lstRenderTriggerIds.num - 1; i >= 0; i--)
     {
@@ -400,7 +400,7 @@ void CSWCArea::ChangeTriggerDisplay(int bDisplay)
     }
 }
 // Dead code: not in the PC executable
-void CSWCArea::DisplayAllTriggers(int bDisplay)
+void CSWCArea::DisplayAllTriggers(BOOL bDisplay)
 {
     for (int i = m_lstRenderTriggerIds.num - 1; i >= 0; i--)
     {
@@ -447,7 +447,7 @@ void CSWCArea::UpdateShadowingLights()
     }
 }
 // PC 0x00605440  Xbox 0x000355A0
-int CSWCArea::GetIsDark()
+BOOL CSWCArea::GetIsDark()
 {
     if (m_pScene == NULL)
     {
@@ -464,7 +464,7 @@ int CSWCArea::GetIsDark()
                           vLight.m_fY * vLight.m_fY +
                           vLight.m_fZ * vLight.m_fZ;
     float fDark = darkvaluemultiplier * 1.732;
-    int bIsDark;
+    BOOL bIsDark;
     if (fLightSquared <= fDark * fDark)
     {
         bIsDark = TRUE;
@@ -485,9 +485,9 @@ int CSWCArea::GetIsDark()
     return bIsDark;
 }
 // PC 0x006054E0  Xbox 0x000356A0
-int CSWCArea::GetObjectsAtPositionVisible(const Vector& vPosition)
+BOOL CSWCArea::GetObjectsAtPositionVisible(const Vector& vPosition)
 {
-    return 1;
+    return TRUE;
 }
 // PC 0x006054F0  Xbox 0x000356B0
 CSWCRoom* CSWCArea::GetRoom(int nRoom)
@@ -518,7 +518,7 @@ CSWCRoom* CSWCArea::GetRoom(const CExoString& sRoomName)
     return pRoom;
 }
 // PC 0x00605870  Xbox 0x00035AC0
-int CSWCArea::SetFog(float fNear, float fFar, const Vector& vColor)
+BOOL CSWCArea::SetFog(float fNear, float fFar, const Vector& vColor)
 {
     if (NWCAREA_DEBUG)
     {
@@ -541,7 +541,7 @@ void CSWCArea::SetAsDay()
     {
         EXOLOG("CSWCArea::SetAsDay() server area %p\n", GetServerArea());
     }
-    if (m_bDayNightCycle == 0 && m_bIsNight != 0)
+    if (m_bDayNightCycle == FALSE && m_bIsNight != FALSE)
     {
         SetAsNight();
         return;
@@ -560,7 +560,7 @@ void CSWCArea::SetAsDay()
 // PC 0x006059C0  Xbox 0x00035C10
 void CSWCArea::SetAsNight()
 {
-    if (m_bDayNightCycle == 0 && m_bIsNight == 0)
+    if (m_bDayNightCycle == FALSE && m_bIsNight == FALSE)
     {
         SetAsDay();
         return;
@@ -616,7 +616,7 @@ void CSWCArea::UpdateSoundObjectsTimeOfDay()
     }
 }
 // PC 0x00605B50  Xbox 0x00035DA0
-void CSWCArea::RemovePlaceableObjectLight(unsigned long oidPlaceable, int bFlag)
+void CSWCArea::RemovePlaceableObjectLight(unsigned long oidPlaceable, BOOL bFlag)
 {
     if (NWCAREA_DEBUG)
     {
@@ -628,7 +628,7 @@ void CSWCArea::RemovePlaceableObjectLight(unsigned long oidPlaceable, int bFlag)
         CSWCPlaceableObjectLight* pLight = m_lstPlaceableLights[i];
         if (pLight != NULL && pLight->m_oidPlaceable == oidPlaceable)
         {
-            if (bFlag != 0)
+            if (bFlag != FALSE)
             {
                 Gob* pGob = m_lstPlaceableLights[i]->m_pLight;
                 if (pGob != NULL)
@@ -668,7 +668,7 @@ Gob* CSWCArea::GetPlaceableObjectLight(unsigned long oidPlaceable)
     return NULL;
 }
 // PC 0x00605C40  Xbox 0x00035E90
-void CSWCArea::HiliteAreaObjects(int bHilite)
+void CSWCArea::HiliteAreaObjects(BOOL bHilite)
 {
     if (NWCAREA_DEBUG)
     {
@@ -693,7 +693,7 @@ void CSWCArea::HiliteAreaObjects(int bHilite)
         case SW_OBJECT_TYPE_CREATURE:
         {
             CSWCCreature* pCreature = pObject->AsSWCCreature();
-            if (bHilite != 0)
+            if (bHilite != FALSE)
             {
                 if (pCreature ==
                     g_pAppManager->m_pClientExoApp->GetPlayerCreature())
@@ -721,7 +721,7 @@ void CSWCArea::HiliteAreaObjects(int bHilite)
             break;
         }
         case SW_OBJECT_TYPE_ITEM:
-            if (bHilite != 0)
+            if (bHilite != FALSE)
             {
                 pObject->Hilite(Vector(0.3f, 1.0f, 1.0f), 2, 0.0f, 1);
             }
@@ -731,7 +731,7 @@ void CSWCArea::HiliteAreaObjects(int bHilite)
             }
             break;
         case SW_OBJECT_TYPE_DOOR:
-            if (bHilite != 0)
+            if (bHilite != FALSE)
             {
                 pObject->Hilite(Vector(0.3f, 1.0f, 1.0f), 2, 0.0f, 1);
             }
@@ -741,7 +741,7 @@ void CSWCArea::HiliteAreaObjects(int bHilite)
             }
             break;
         case SW_OBJECT_TYPE_PLACEABLE:
-            if (bHilite != 0)
+            if (bHilite != FALSE)
             {
                 pObject->Hilite(Vector(0.3f, 1.0f, 1.0f), 2, 0.0f, 1);
             }
@@ -870,7 +870,7 @@ void CSWCArea::AddCorpse(unsigned long oidCorpse)
     }
 }
 // PC 0x006057B0  Xbox 0x00035970
-int CSWCArea::ParentCorpseExists(unsigned long oidParent)
+BOOL CSWCArea::ParentCorpseExists(unsigned long oidParent)
 {
     for (unsigned char i = 0; i < 4; i++)
     {
@@ -894,7 +894,7 @@ void CSWCArea::ForceBrightSunAndMoon()
     m_vNightDiffuseColor = vWhite;
     m_vDayDiffuseColor = vWhite;
     m_bSunFogOn = 0;
-    if (m_bIsNight != 0)
+    if (m_bIsNight != FALSE)
     {
         SetAsNight();
     }
@@ -922,12 +922,12 @@ CSWCArea::CSWCArea()
     m_vDayAmbientColor = Vector();
     m_vDayDiffuseColor = Vector();
     m_vSunColor = Vector();
-    m_bDawning = 0;
-    m_bDusking = 0;
-    m_bIsNight = 0;
+    m_bDawning = FALSE;
+    m_bDusking = FALSE;
+    m_bIsNight = FALSE;
     m_vDynAmbientColor = Vector();
-    m_bDayNightTransitionStarted = 0;
-    m_bLightingChanged = 1;
+    m_bDayNightTransitionStarted = FALSE;
+    m_bLightingChanged = TRUE;
     m_pAmbientSound = new CSWCAmbientSound(this);
     m_fLightningTimer = 0.0f;
     m_fLightningFlashTime = 0.0f;
@@ -942,9 +942,9 @@ CSWCArea::CSWCArea()
     g_pAppManager->GetClientExoApp()->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
     m_nCalendarDay = nDay;
     m_nTimeOfDay = nTime;
-    m_bHitCheckIgnoreChanged = 0;
-    m_bLightCountChanged = 0;
-    m_bIsDark = 0;
+    m_bHitCheckIgnoreChanged = FALSE;
+    m_bLightCountChanged = FALSE;
+    m_bIsDark = FALSE;
     m_pAreaGrid = 0;
     m_nGridX = GRID_COORDINATE_INVALID;
     m_nGridY = GRID_COORDINATE_INVALID;
@@ -964,8 +964,8 @@ void CSWCArea::ClearTilePathNodes()
     m_lstTilePathNodes.SetSize(0);
 }
 // PC 0x00607610  Xbox 0x00037B20
-int CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
-                       int bLoad)
+BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
+                        BOOL bLoad)
 {
     CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     if (pMessage == NULL)
@@ -1040,7 +1040,7 @@ int CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
     grassInfo.m_vDiffuse.m_fY = ((m_nGrassDiffuse >> 8) & 0xFF) * (1.0f / 255.0f);
     grassInfo.m_vDiffuse.m_fZ = ((m_nGrassDiffuse >> 16) & 0xFF) * (1.0f / 255.0f);
     memcpy(grassInfo.m_afProbability, m_fGrassProbability, sizeof(m_fGrassProbability));
-    int bGrass;
+    BOOL bGrass;
     for (int nMaterial = 0; nMaterial < 32; nMaterial++)
     {
         {
@@ -1055,7 +1055,7 @@ int CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
     m_nChanceLightning = pMessage->ReadBYTE(8);
     m_nWind = pMessage->ReadBYTE(8);
     unsigned char nWeather = pMessage->ReadBYTE(8);
-    int bWeather = pMessage->ReadBOOL();
+    BOOL bWeather = pMessage->ReadBOOL();
     m_fAlphaTest = pMessage->ReadFLOAT(1.0f, 32);
 
     CExoString* pasRoomNames = NULL;
@@ -1597,7 +1597,7 @@ void CSWCArea::Update(float fTimeDelta)
 
         if (m_pLightningEffect != NULL)
         {
-            int bStartFlash = TRUE;
+            BOOL bStartFlash = TRUE;
             if (m_fLightningFlashTime != 0.0f)
             {
                 if (m_fLightningFlashTime <= fTimeStep)
@@ -1695,7 +1695,7 @@ void CSWCArea::Update(float fTimeDelta)
     }
     if (m_bIsNight && m_bLightCountChanged)
     {
-        m_bLightCountChanged = 0;
+        m_bLightCountChanged = FALSE;
     }
 
     if (m_nWeatherDuration > 0)
@@ -1884,9 +1884,9 @@ void CSWCArea::UpdateDayNightCycle(float fTimeStep)
 // PC 0x00606C50  Xbox 0x00037020
 void CSWCArea::SetAsDusk()
 {
-    if (m_bDayNightCycle == 0)
+    if (m_bDayNightCycle == FALSE)
     {
-        if (m_bIsNight != 0)
+        if (m_bIsNight != FALSE)
         {
             SetAsNight();
         }
@@ -1909,9 +1909,9 @@ void CSWCArea::SetAsDusk()
 // PC 0x00606CF0  Xbox 0x000370C0
 void CSWCArea::SetAsDawn()
 {
-    if (m_bDayNightCycle == 0)
+    if (m_bDayNightCycle == FALSE)
     {
-        if (m_bIsNight != 0)
+        if (m_bIsNight != FALSE)
         {
             SetAsNight();
         }
@@ -1951,9 +1951,9 @@ void CSWCArea::ClearAllMapPins()
     m_lstMapPins.SetSize(0);
 }
 // PC 0x00606E30  Xbox 0x00037200
-int CSWCArea::AddPlaceableObjectLight(unsigned long oidPlaceable,
-                                      unsigned char nAppearance,
-                                      Vector vPosition)
+BOOL CSWCArea::AddPlaceableObjectLight(unsigned long oidPlaceable,
+                                       unsigned char nAppearance,
+                                       Vector vPosition)
 {
     Quaternion qOrientation;
     Vector vColor;
@@ -1973,7 +1973,7 @@ int CSWCArea::AddPlaceableObjectLight(unsigned long oidPlaceable,
         return TRUE;
     }
 
-    int bFound = FALSE;
+    BOOL bFound = FALSE;
     CSWCPlaceableObjectLight* pLight;
     int nCount = m_lstPlaceableLights.num;
     for (int i = 0; i < nCount; i++)
@@ -2067,7 +2067,7 @@ int CSWCArea::AddPlaceableObjectLight(unsigned long oidPlaceable,
     return TRUE;
 }
 // PC 0x006072D0  Xbox 0x000376A0
-int CSWCArea::AddPlaceableObjectStatic(unsigned long oidPlaceable,
+BOOL CSWCArea::AddPlaceableObjectStatic(unsigned long oidPlaceable,
                                       unsigned char nAppearance,
                                       Vector vPosition, Vector vOrientation)
 {
@@ -2124,13 +2124,13 @@ int CSWCArea::AddPlaceableObjectStatic(unsigned long oidPlaceable,
         Quaternion qOrientation = YawPitchRoll(Yaw(vOrientation), 0.0f, 0.0f);
     }
     pPlaceable->m_bPlotObject = TRUE;
-    pPlaceable->m_bUseable = 0;
-    pPlaceable->m_bTrapDisarmable = 0;
-    pPlaceable->m_bLockable = 0;
-    pPlaceable->m_bLocked = 0;
+    pPlaceable->m_bUseable = FALSE;
+    pPlaceable->m_bTrapDisarmable = FALSE;
+    pPlaceable->m_bLockable = FALSE;
+    pPlaceable->m_bLocked = FALSE;
     pPlaceable->m_bSelectable = 0;
-    pPlaceable->m_bHasDescription = 0;
-    pPlaceable->m_bTrapDetected = 0;
+    pPlaceable->m_bHasDescription = FALSE;
+    pPlaceable->m_bTrapDetected = FALSE;
     pPlaceable->SetAnimation(0, 0, 0);
     g_pAppManager->m_pClientExoApp->RemoveObjectFromHitcheckIgnoreList(
         oidPlaceable);

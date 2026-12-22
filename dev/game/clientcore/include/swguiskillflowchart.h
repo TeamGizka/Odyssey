@@ -117,7 +117,7 @@ public:
         STATUS_YELLOW = 6
     };
     unsigned int SkillHitCheckMouse(int nX, int nY);
-    void SetSkillSelected(unsigned char nSkill, int bSelected);
+    void SetSkillSelected(unsigned char nSkill, BOOL bSelected);
 
     void SetSkillInfo(unsigned char nIndex, unsigned long nSkill,
                       const CResRef& resIcon)
@@ -141,9 +141,9 @@ public:
     unsigned char GetSkillStatus(unsigned long nSkill);
     int SetTopLeft();
     int HandleInput(int nEvent);
-    void CreatePowerChart(CSWSCreatureStats* pStats, int bAllPowers);
+    void CreatePowerChart(CSWSCreatureStats* pStats, BOOL bAllPowers);
     void CreateFeatChart(CSWSCreatureStats* pStats);
-    void CreateFeatChart(CSWCCreatureStats* pStats, int bBonusFeats);
+    void CreateFeatChart(CSWCCreatureStats* pStats, BOOL bBonusFeats);
     void BuildSortedFeatList(CExoArrayList<unsigned short>& cFeats);
     void BuildSortedPowerList(CExoArrayList<unsigned long>& lstPowers);
 

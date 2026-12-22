@@ -2,7 +2,7 @@
 // PC 0x005DF3A0  Xbox 0x0014ED60
 CResLYT::CResLYT()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nLYTSize = 0;
     m_pLYTData = 0;
 }
@@ -21,33 +21,33 @@ int CResLYT::GetLYTSize()
     return m_nLYTSize;
 }
 // Dead code: not in the PC executable
-int CResLYT::IsLoaded()
+BOOL CResLYT::IsLoaded()
 {
     return m_bServiced;
 }
 // PC 0x00710E60
-int CResLYT::OnResourceFreed()
+BOOL CResLYT::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nLYTSize = 0;
     m_pLYTData = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x005D4C60
-int CResLYT::OnResourceServiced()
+BOOL CResLYT::OnResourceServiced()
 {
     if (m_pResource == 0)
     {
-        return 0;
+        return FALSE;
     }
 
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nLYTSize = m_nSize;
     m_pLYTData = (unsigned char*)m_pResource;
-    m_bServiced = 1;
-    return 1;
+    m_bServiced = TRUE;
+    return TRUE;
 }

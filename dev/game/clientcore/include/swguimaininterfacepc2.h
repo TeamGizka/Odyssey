@@ -81,7 +81,7 @@ public:
     short m_nScreenX;
     short m_nScreenY;
     void CreateEntry(unsigned long, CExoString const&, Vector const&, float);
-    int IncrementPosition();
+    BOOL IncrementPosition();
     virtual void Update(float);
 
     static CSWGuiMainInterface* m_pMainInterface;
@@ -111,10 +111,10 @@ public:
     float m_fFadeTimer;
     char m_nFadeSteps;
     char gap_715[3];
-    int m_bTarget;
+    BOOL m_bTarget;
     void Pulse();
     CSWGuiControl* HitCheckMouse(int, int);
-    int GetActive();
+    BOOL GetActive();
 #else
     CSWGuiExtent m_cArrowExtent;
     CSWGuiExtent m_cArrowBExtent;
@@ -142,17 +142,17 @@ public:
 #ifndef _XBOX
     void SetIcon(CResRef const&, CExoString const&, int, unsigned char);
 #else
-    void SetIcon(CResRef const& cIcon, int bEnabled, unsigned char nSlide);
+    void SetIcon(CResRef const& cIcon, BOOL bEnabled, unsigned char nSlide);
 #endif
     CSWGuiMainInterfaceAction();
 #ifndef _XBOX
-    void Show(int, int);
+    void Show(BOOL, BOOL);
 #else
-    void Show(int bActive, int bEmpty, int bArrow);
+    void Show(BOOL bActive, BOOL bEmpty, BOOL bArrow);
 #endif
     ~CSWGuiMainInterfaceAction();
 #ifndef _XBOX
-    void Initialize(CSWGuiMainInterface* pMainInterface, int nAction, int bTarget);
+    void Initialize(CSWGuiMainInterface* pMainInterface, int nAction, BOOL bTarget);
 #else
     void Initialize(CSWGuiMainInterface* pMainInterface, int nAction);
 #endif
@@ -188,7 +188,7 @@ public:
     unsigned int : 30;
     char IsTargetActionMenuControl(CSWGuiControl*);
     void ResetFont();
-    void SetFriend(int, int);
+    void SetFriend(BOOL, BOOL);
     void SetNameLabel(CExoString const&);
     void UpdateNameLabel(CSWCObject*);
     void Draw(float);
@@ -198,8 +198,8 @@ public:
     void PositionMenu(CSWCCreature*, CSWCObject*);
     void SelectNextAction(int nMenu);
     void SelectPrevAction(int nMenu);
-    void PopulateMenus(CSWCCreature*, int, CSWCObject*);
-    void DoTargetAction(int, int);
+    void PopulateMenus(CSWCCreature*, BOOL, CSWCObject*);
+    void DoTargetAction(int, BOOL);
     ~CSWGuiTargetActionMenu();
     CSWGuiTargetActionMenu();
     void Initialize(CSWGuiMainInterface* pMainInterface);
@@ -248,13 +248,13 @@ public:
     unsigned char m_nDebuffCount;
     char gap_EA2[2];
 #ifndef _XBOX
-    int m_bToolTipDirty;
+    BOOL m_bToolTipDirty;
 #else
     void SetDestination(int nPosition, int nCount, CSWGuiManager* pManager);
 #endif
     void Adjust(float);
-    void DrawStack(float fElapsed, int bLarge, int bBuff);
-    void DrawEffects(float fElapsed, int bLarge);
+    void DrawStack(float fElapsed, BOOL bLarge, BOOL bBuff);
+    void DrawEffects(float fElapsed, BOOL bLarge);
 
     enum PortraitState { PORTRAIT_DEAD = 1, PORTRAIT_DEBILITATED = 2,
                          PORTRAIT_LEVEL_UP = 4 };
@@ -277,22 +277,22 @@ public:
 #ifndef _XBOX
         m_nCurForce = nCurForce;
         m_nMaxForce = nMaxForce;
-        m_bToolTipDirty = 1;
+        m_bToolTipDirty = TRUE;
 #endif
     }
 #ifndef _XBOX
     void SetLevel(int nLevel)
     {
         m_nLevel = nLevel;
-        m_bToolTipDirty = 1;
+        m_bToolTipDirty = TRUE;
     }
     void SetXPNeeded(int nXPNeeded)
     {
         m_nXPNeeded = nXPNeeded;
-        m_bToolTipDirty = 1;
+        m_bToolTipDirty = TRUE;
     }
 #endif
-    void SetHealth(int nCurHealth, int nMaxHealth, int bAlive);
+    void SetHealth(int nCurHealth, int nMaxHealth, BOOL bAlive);
     void Show(int, unsigned char, unsigned char, unsigned char);
     void Initialize(CSWGuiMainInterface*, int);
     CSWGuiMainInterfaceChar();
@@ -314,7 +314,7 @@ public:
     unsigned char m_nStatusEffect;
     void Initialize(CSWGuiMainInterface*, unsigned char);
     void ShiftControl(int nOffset);
-    void Show(int bShow)
+    void Show(BOOL bShow)
     {
         if (bShow)
         {
@@ -434,7 +434,7 @@ public:
     CSWGuiLabel m_lblCmbtmodemsg;
     CSWGuiLabel m_cToolTipBackground;
     CSWGuiLabel m_cToolTip;
-    int m_bToolTipShown;
+    BOOL m_bToolTipShown;
 
     float m_fCombatMessageDuration;
     float m_fCombatMessageTime;
@@ -532,7 +532,7 @@ public:
     void GetActionIcon(CSWSCombatRound*, CSWSObjectActionNode*,
                       CSWSCombatRoundAction*, int&, CResRef&, CResRef&);
     void ShiftControl(CSWGuiControl& cControl, int nOffset);
-    void ShowActionQueue(int);
+    void ShowActionQueue(BOOL);
     void SetCombatMessage(unsigned long nMessage);
     void UpdatePortraits();
     void InitializeMap();
@@ -568,8 +568,8 @@ public:
     void UpdateActionQueue();
     void UpdateIndicator(float);
     void DrawMap(float);
-    void DoTargetAction(int, int);
-    void DoPersonalAction(int, int);
+    void DoTargetAction(int, BOOL);
+    void DoPersonalAction(int, BOOL);
     void OnActionUpArrowPressed(CSWGuiControl*);
     void OnActionDownArrowPressed(CSWGuiControl*); void OnClearOneButtonPressed(CSWGuiControl*); void OnClearAllButtonPressed(CSWGuiControl*);
 #ifndef _XBOX

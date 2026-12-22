@@ -36,9 +36,9 @@ CSWCItem::CSWCItem(unsigned long nBaseItem)
     m_nNumActiveProperties = 0;
     m_pActiveProperties = 0;
     m_bIdentified = 0;
-    m_bInContainer = 0;
+    m_bInContainer = FALSE;
     m_nStackSize = -1;
-    m_bCanUse = 0;
+    m_bCanUse = FALSE;
     m_nArmorClass = 0;
     m_nModelVariation = 1;
     m_oidVisibleOwner = OBJECT_INVALID;
@@ -49,10 +49,10 @@ CSWCItem::CSWCItem(unsigned long nBaseItem)
     m_nActivePropertyIndex = INVALID_ACTIVE_PROPERTY_INDEX;
     m_nBodyVariation = 0;
     m_pVisualEffect = 0;
-    m_bVisualEffectLoaded = 0;
+    m_bVisualEffectLoaded = FALSE;
     m_pPowerSound = 0;
-    m_bPowered = 0;
-    m_bPowerSoundPlaying = 0;
+    m_bPowered = FALSE;
+    m_bPowerSoundPlaying = FALSE;
 }
 
 #include "appmanager.h"
@@ -109,21 +109,21 @@ void CSWCItem::AIUpdate()
     m_nLastUpdateTime = nTime;
 }
 // PC 0x00646500  Xbox 0x0009F540
-int CSWCItem::LoadModel(const CResRef& cModel, unsigned char nModel,
-                        unsigned char nFlags)
+BOOL CSWCItem::LoadModel(const CResRef& cModel, unsigned char nModel,
+                         unsigned char nFlags)
 {
     if (m_pAnimBase == NULL)
     {
         m_pAnimBase = new CSWCAnimBase;
         if (m_pAnimBase == NULL)
         {
-            return 0;
+            return FALSE;
         }
     }
 
     if (GetAnimationBase()->LoadModel(cModel, nModel) == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     Gob* pModel = static_cast<Gob*>(GetAnimationBase()->GetModel(nModel));
@@ -139,7 +139,7 @@ int CSWCItem::LoadModel(const CResRef& cModel, unsigned char nModel,
         m_fHeadHitHeight = 0.5f;
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x00646600  Xbox 0x0009F650
 int CSWCItem::SetEquippedBy(CSWCCreature* pCreature)
@@ -258,17 +258,17 @@ enum
     ITEM_VISUAL_EFFECT_NEGATIVE = 7
 };
 // Dead code: not in the PC executable
-int CSWCItem::LoadVisualEffect(unsigned char nEffect)
+BOOL CSWCItem::LoadVisualEffect(unsigned char nEffect)
 {
     CExoString sModel;
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CSWBaseItem* pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(m_nBaseItem);
     if (pBaseItem == NULL)
     {
-        return 0;
+        return FALSE;
     }
     sModel = pBaseItem->m_sItemClass;
     switch (nEffect)
@@ -295,14 +295,14 @@ int CSWCItem::LoadVisualEffect(unsigned char nEffect)
         sModel = sModel + "_fxneg";
         break;
     default:
-        return 0;
+        return FALSE;
     }
     if (m_pAnimBase->LoadModel(CResRef(sModel), MODEL_SLOT_VISUAL_EFFECT) == 0)
     {
-        return 0;
+        return FALSE;
     }
-    m_bVisualEffectLoaded = 1;
-    return 1;
+    m_bVisualEffectLoaded = TRUE;
+    return TRUE;
 }
 // PC 0x00646830  Xbox 0x0009F8A0
 void CSWCItem::ShowVisualEffect()
@@ -375,7 +375,7 @@ void CSWCItem::SetArea(CSWCArea* pArea)
     {
         ShowVisualEffect();
     }
-    int bMoved = (pArea != NULL && m_pArea != pArea);
+    BOOL bMoved = (pArea != NULL && m_pArea != pArea);
     CSWCObject::SetArea(pArea);
     if (bMoved)
     {
@@ -447,7 +447,7 @@ void CSWCItem::UnloadModel()
     }
 }
 // PC 0x00646BA0  Xbox 0x0009FC20
-void CSWCItem::ResolveCreaturePoweredAnimations(int bPower)
+void CSWCItem::ResolveCreaturePoweredAnimations(BOOL bPower)
 {
     CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->
         GetCreatureByGameObjectID(m_oidEquippedBy);
@@ -552,7 +552,7 @@ void CSWCItem::SetOrientation(const Vector& vOrientation)
     UpdateOrientation(vNormal);
 }
 // PC 0x00646E70  Xbox 0x0009FEF0
-CExoString CSWCItem::GetName(int bFullName)
+CExoString CSWCItem::GetName(BOOL bFullName)
 {
     NWCITEM_TRACE();
     STR_RES strRes;
@@ -615,8 +615,8 @@ void CSWCItem::SetPosition(const Vector& vPosition)
     }
 }
 // PC 0x00647130  Xbox 0x000A0200
-void CSWCItem::PowerItem(int bPower, int bOverride, int bAnimate,
-                         int bSilent)
+void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
+                         BOOL bSilent)
 {
     NWCITEM_TRACE();
     CSWCArea* pModuleArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
@@ -626,11 +626,11 @@ void CSWCItem::PowerItem(int bPower, int bOverride, int bAnimate,
         return;
     }
     if (GetEquippedBy() != NULL &&
-        GetEquippedBy()->m_bOverrideLightsaberState == 1 && !bOverride)
+        GetEquippedBy()->m_bOverrideLightsaberState == TRUE && !bOverride)
     {
         return;
     }
-    if (bPower == 1 &&
+    if (bPower == TRUE &&
         g_pAppManager->m_pClientExoApp->GetAreaNotReadyToDisplay() == 1 &&
         !g_pAppManager->m_pClientExoApp->GetInGameGui()->IsGlobalFading())
     {
@@ -638,7 +638,7 @@ void CSWCItem::PowerItem(int bPower, int bOverride, int bAnimate,
         return;
     }
     ResolveCreaturePoweredAnimations(bPower);
-    if (g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_bPoweredItem != 1)
+    if (g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_bPoweredItem != TRUE)
     {
         return;
     }

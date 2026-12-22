@@ -55,9 +55,9 @@ CExoString CSWCMessage::ReadCExoLocStringClient(CResRef& cResRef,
         *pfLength = 0.0f;
     }
 
-    int bStringReference = ReadBOOL();
+    BOOL bStringReference = ReadBOOL();
 
-    if (bStringReference != 0)
+    if (bStringReference != FALSE)
     {
         STR_RES strRes;
         unsigned char nGender = ReadBYTE(8);

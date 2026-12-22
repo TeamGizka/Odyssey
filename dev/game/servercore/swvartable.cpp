@@ -19,14 +19,14 @@ int CSWVarTable::GetLocalBoolean(int nIndex)
     return m_nLocalBoolean[nIndex / 32] & (1 << (nIndex % 32));
 }
 // PC 0x0059B040  Xbox 0x001AB8E0
-void CSWVarTable::SetLocalBoolean(int nIndex, int bValue)
+void CSWVarTable::SetLocalBoolean(int nIndex, BOOL bValue)
 {
     if (nIndex < 0 || nIndex >= 96)
     {
         return;
     }
 
-    if (bValue != 0)
+    if (bValue != FALSE)
     {
         m_nLocalBoolean[nIndex / 32] |= 1 << (nIndex % 32);
     }
@@ -58,7 +58,7 @@ void CSWVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
     CResStruct sVarTable;
     CResList lstVariables;
     CResStruct sVariable;
-    int bSuccess;
+    BOOL bSuccess;
     int nCount;
     int i;
 

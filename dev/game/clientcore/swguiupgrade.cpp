@@ -504,12 +504,12 @@ void CSWGuiUpgradeItemSelect::FinishUpgrading()
         unsigned long nSlot = m_pUpgradeItem->m_nItemProperty;
         unsigned long oidCreature = m_pUpgradeItem->m_nItemId;
         CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidCreature);
-        int bCanEquip = 1;
+        BOOL bCanEquip = TRUE;
         if (!pCreature->CanEquipItem(pItem, &nSlot, 0, 0, 0))
         {
             pServer->GetPartyTable()->GetPartyItems()->AddItem(&pItem, 1, 0, 0);
             m_pUpgradeItem->SetItem(pItem->m_nId, 0, OBJECT_INVALID, 0);
-            bCanEquip = 0;
+            bCanEquip = FALSE;
         }
         if (m_bDualWield)
         {
@@ -575,7 +575,7 @@ void CSWGuiUpgradeItemSelect::FinishUpgrading()
     }
 }
 // PC 0x006C3EA0  Xbox 0x000FBF30
-void CSWUpgradeItemEntry::SetItem(unsigned long oidItem, int bShowItemSuffix,
+void CSWUpgradeItemEntry::SetItem(unsigned long oidItem, BOOL bShowItemSuffix,
                                   unsigned long nItemId, unsigned long nItemProperty)
 {
 
@@ -1043,7 +1043,7 @@ void CSWGuiUpgradeItemSelect::BuildItemList(CSWSCreature* pCreature,
     }
 }
 #ifndef _XBOX
-void CSWGuiUpgrade::ShowItems(int bShow)  // PC 0x006C2F80  Xbox 0x000FAA20
+void CSWGuiUpgrade::ShowItems(BOOL bShow)  // PC 0x006C2F80  Xbox 0x000FAA20
 {
 
     if (bShow)
@@ -1098,7 +1098,7 @@ void CSWGuiUpgrade::ShowItems(int bShow)  // PC 0x006C2F80  Xbox 0x000FAA20
     }
     else
     {
-        int bShowThreeSlots = 0;
+        BOOL bShowThreeSlots = FALSE;
         m_3dModel.SetShown(1);
         m_cSlotName.SetShown(1);
         m_cUpgradeCount.SetShown(1);
@@ -1139,7 +1139,7 @@ void CSWGuiUpgrade::ShowItems(int bShow)  // PC 0x006C2F80  Xbox 0x000FAA20
                 m_aUpgradeLabels4[i].SetShown(0);
             }
             SetActiveControl(&m_aUpgradeButtons4[0], 0);
-            bShowThreeSlots = 1;
+            bShowThreeSlots = TRUE;
             break;
         }
         for (int i = 0; i < 3; i++)
@@ -1262,7 +1262,7 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x006C6B60  Xbox 0x
     m_bItemListShown = 0;
     for (i = 0; i < NUM_UPGRADE_SLOTS; i++)
         m_apItemEntries[i] = 0;
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         CSWGuiScene* pScene = &m_3dModel.m_cScene;
         pScene->m_pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
@@ -1366,7 +1366,7 @@ void CSWGuiUpgrade::OnPanelAdded()
             if (m_pCrystalTable->GetCExoStringEntry(i, sColumn, &sModel)
                 && sModel.CompareNoCase(m_pSelectedItem->m_sTag))
             {
-                int bTemplate = m_pCrystalTable->GetCExoStringEntry(i, "Template", &sTemplate);
+                BOOL bTemplate = m_pCrystalTable->GetCExoStringEntry(i, "Template", &sTemplate);
                 if (bTemplate)
                 {
                     m_apItemEntries[UPGRADE_SLOT_COLOR_CRYSTAL] = new CSWSItem(OBJECT_INVALID);
@@ -1843,7 +1843,7 @@ void CSWGuiUpgrade::SetDescription(const CExoString& sDescription)
 // PC 0x006C33A0  Xbox 0x000FAF50
 void CSWGuiUpgrade::Draw(float fElapsed)
 {
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         Gob* pModel;
         if (m_nItemListMode == ITEMLIST_LIGHTSABER)
@@ -1887,7 +1887,7 @@ void CSWGuiUpgrade::GetArmorModelAndTextureResRef(
     {
         sModel = "";
     }
-    int bFound;
+    BOOL bFound;
     {
         CExoString sColumn(sTextureColumn);
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -1916,7 +1916,7 @@ void CSWGuiUpgrade::GetArmorModelAndTextureResRef(
 // PC 0x006C3630  Xbox 0x000FB1F0
 void CSWGuiUpgrade::Update3DView()
 {
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         CSWGui3DSceneView* pView = &m_3dModel;
         if (m_nItemListMode == ITEMLIST_LIGHTSABER)
@@ -2106,7 +2106,7 @@ void CSWGuiUpgrade::OnEnterAssemble(CSWGuiControl* pControl)  // Xbox 0x000FBA50
     m_cUpgrades.m_cText.m_cParams.SetText("");
 }
 // PC 0x006C2F80  Xbox 0x000FAA20
-void CSWGuiUpgrade::ShowItems(int bShow)
+void CSWGuiUpgrade::ShowItems(BOOL bShow)
 {
     if (bShow)
     {
@@ -2163,7 +2163,7 @@ void CSWGuiUpgrade::ShowItems(int bShow)
     }
     else
     {
-        int bShowThreeSlots = 0;
+        BOOL bShowThreeSlots = FALSE;
         m_3dModel.SetShown(1);
         m_cSlotName.SetShown(1);
         m_cUpgradeCount.SetShown(1);
@@ -2209,7 +2209,7 @@ void CSWGuiUpgrade::ShowItems(int bShow)
             }
             m_cAssemble.SetMoveToControl(0, &m_aUpgradeButtons3[1]);
             m_cAssemble.SetMoveToControl(2, &m_aUpgradeButtons3[1]);
-            bShowThreeSlots = 1;
+            bShowThreeSlots = TRUE;
             break;
         }
         for (int i = 0; i < 3; i++)

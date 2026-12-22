@@ -5,7 +5,7 @@
 #include "twodimarray.h"
 #include "soundset.h"
 // PC 0x00678820  Xbox 0x00092990
-int CSoundSet::GetStrres(unsigned short nSound, STR_RES& strRes)
+BOOL CSoundSet::GetStrres(unsigned short nSound, STR_RES& strRes)
 {
     SSFFileHeader* pHeader;
     unsigned long nStrRef;
@@ -13,20 +13,20 @@ int CSoundSet::GetStrres(unsigned short nSound, STR_RES& strRes)
     pHeader = (SSFFileHeader*)m_pRes->GetData();
     if (nSound <= 0)
     {
-        return 0;
+        return FALSE;
     }
     if (nSound >= 29)
     {
-        return 0;
+        return FALSE;
     }
     nStrRef = *(unsigned long*)((char*)pHeader + pHeader->m_nStrRefTableOffset +
                                 4 * nSound - 4);
     if (nStrRef != 0xFFFFFFFF)
     {
         g_pTlkTable->Fetch(nStrRef, strRes, CTlkTable::GENDER_MALE);
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00678880  Xbox 0x000929F0
 CSoundSetList::~CSoundSetList()

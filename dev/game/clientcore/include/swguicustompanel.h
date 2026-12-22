@@ -34,9 +34,9 @@ public:
     void HandleCancelButton();
     void HandleRandomName();
     void HandleDoneButton(CSWGuiControl* pControl);
-    virtual void HandleInputEvent(int nEvent, int bPressed);
+    virtual void HandleInputEvent(int nEvent, BOOL bPressed);
 #ifdef _XBOX
-    void SetInternational(int bInternational);
+    void SetInternational(BOOL bInternational);
     void OnEnterBackspace(CSWGuiControl* pControl);
     void OnExitBackspace(CSWGuiControl* pControl);
 #endif

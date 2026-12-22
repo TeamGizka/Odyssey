@@ -56,16 +56,16 @@ CSWCModule::CSWCModule()
     m_nModuleCameraId = 0;
     m_pInfo = NULL;
     m_nCameraType = CAMERA_UNINITIALIZED;
-    m_bCameraMoved = 0;
-    m_bCameraFollowTurning = 0;
-    m_bCameraFollowPaused = 0;
+    m_bCameraMoved = FALSE;
+    m_bCameraFollowTurning = FALSE;
+    m_bCameraFollowPaused = FALSE;
     m_vCameraOffset = Vector(0.0f, 0.0f, 1.0f);
     m_oidCameraTarget = CGameObjectArray::INVALIDOBJID;
     m_fCameraDistance = 0.0f;
     m_fCameraYaw = 0.0f;
     m_fCameraPitch = 0.0f;
     m_nCameraTurnPreference = 0;
-    m_bCameraCollisionChanged = 0;
+    m_bCameraCollisionChanged = FALSE;
     m_fCameraTilt = 0.0f;
     m_fCameraTurn = 0.0f;
     m_fCameraZoom = 0.0f;
@@ -81,32 +81,32 @@ CSWCModule::CSWCModule()
     m_nCameraMode = 0;
     m_nCameraModeTime = 0;
     m_nCameraModeDelay = 0;
-    m_bCameraModePending = 0;
-    m_bCameraModeChanged = 0;
+    m_bCameraModePending = FALSE;
+    m_bCameraModeChanged = FALSE;
     m_nCameraShakeTime = 0;
     m_nCameraShakeAmount = 0;
     m_nCameraShakeDelay = 0;
-    m_bCameraShakeChanged = 1;
+    m_bCameraShakeChanged = TRUE;
     m_nCameraBumpTime = 0;
     m_nCameraBumpDelay = 0;
-    m_bCameraBumpChanged = 1;
-    m_bPlayerWasIdle = 1;
-    m_bCameraTurnChanged = 0;
-    m_bCameraZoomChanged = 0;
-    m_bCameraTiltChanged = 0;
-    m_cameraSettings.m_bValid = 0;
+    m_bCameraBumpChanged = TRUE;
+    m_bPlayerWasIdle = TRUE;
+    m_bCameraTurnChanged = FALSE;
+    m_bCameraZoomChanged = FALSE;
+    m_bCameraTiltChanged = FALSE;
+    m_cameraSettings.m_bValid = FALSE;
     m_pAnimatedCamera = NULL;
     m_nLastCameraMode = CAMERA_UNINITIALIZED;
 }
 // PC 0x0063F5E0  Xbox 0x00062040
-inline int CSWCObject::IsModelLoaded()
+inline BOOL CSWCObject::IsModelLoaded()
 {
     if (m_pAnimBase != NULL &&
         m_pAnimBase->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN) != NULL)
     {
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0063F600  Xbox 0x00062060
 inline Vector CSWCameraOnAStick::GetPosition()
@@ -196,7 +196,7 @@ int CSWCModule::LoadModule()
     return 0;
 }
 // PC 0x0063F9D0  Xbox 0x000629E0
-void CSWCModule::SetCameraFollow(unsigned long oidTarget, int bSnap)
+void CSWCModule::SetCameraFollow(unsigned long oidTarget, BOOL bSnap)
 {
     CSWCCreature* pCreature;
     CSWCameraOnAStick* pOnAStick;
@@ -232,7 +232,7 @@ void CSWCModule::SetCameraFollow(unsigned long oidTarget, int bSnap)
                 pOnAStick->ChangeTarget(pCreature->GetCameraFollowPart(),
                                         bSnap);
                 m_oidCameraTarget = oidTarget;
-                if (bSnap == 0)
+                if (bSnap == FALSE)
                 {
                     pOnAStick->SetPosition(vPosition);
                     Vector vLast = vPosition;
@@ -353,14 +353,14 @@ void CSWCModule::TiltCamera(float fTilt)
                 }
             }
         }
-        int bChanged;
+        BOOL bChanged;
         if (fTilt != 0.0f)
         {
-            bChanged = 1;
+            bChanged = TRUE;
         }
         else
         {
-            bChanged = 0;
+            bChanged = FALSE;
         }
         m_bCameraMoved |= bChanged;
     }
@@ -494,7 +494,7 @@ void CSWCModule::TurnCamera(float fTurn, float fTimeStep)
         }
         if (fTurn != 0.0f)
         {
-            int bChanged = 1;
+            BOOL bChanged = TRUE;
             m_bCameraTurnChanged = bChanged;
             m_bCameraMoved |= bChanged;
         }
@@ -573,7 +573,7 @@ void CSWCModule::AcclTurnCamera(float fTurn, float fTimeStep)
         }
         if (fTurn != 0.0f)
         {
-            int bChanged = 1;
+            BOOL bChanged = TRUE;
             m_bCameraTurnChanged = bChanged;
             m_bCameraMoved |= bChanged;
         }
@@ -600,7 +600,7 @@ void CSWCModule::ZoomCamera(float fZoom)
     }
     if (fZoom != 0.0f)
     {
-        int bChanged = 1;
+        BOOL bChanged = TRUE;
         m_bCameraZoomChanged = bChanged;
         m_bCameraMoved |= bChanged;
     }
@@ -615,7 +615,7 @@ void CSWCModule::ScrollCamera(Vector vScroll)
         vPosition = m_pModuleCamera->GetPosition();
         vPosition += vScroll;
         m_pModuleCamera->SetPosition(vPosition);
-        m_bCameraMoved = 1;
+        m_bCameraMoved = TRUE;
     }
 }
 // PC 0x006402F0  Xbox 0x000631E0
@@ -737,7 +737,7 @@ void CSWCModule::UpdateCameraModeChaseCam()
     pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
     if (pScene != NULL && pPlayer != NULL)
     {
-        if (m_bCameraModeChanged != 0)
+        if (m_bCameraModeChanged != FALSE)
         {
             pBehavior = m_pModuleCamera->GetBehavior(-1);
             if (pBehavior != 0)
@@ -759,7 +759,7 @@ void CSWCModule::UpdateCameraModeChaseCam()
                     m_pModuleCamera->SetClipDist(fNear, 45.0f);
                     pFollowMode->m_fPitch = 50.0f;
                     pFollowMode->m_fDistance = 20.0f;
-                    m_bCameraModeChanged = 0;
+                    m_bCameraModeChanged = FALSE;
                 }
             }
         }
@@ -773,23 +773,23 @@ void CSWCModule::UpdateCameraModeChaseCam()
             pPlayer->GetCurrentAnimation() == 10086 ||
             pPlayer->GetCurrentAnimation() == 10087)
         {
-            if (m_bPlayerWasIdle != 0)
+            if (m_bPlayerWasIdle != FALSE)
             {
-                m_bCameraFollowPaused = 0;
-                m_bPlayerWasIdle = 0;
+                m_bCameraFollowPaused = FALSE;
+                m_bPlayerWasIdle = FALSE;
             }
         }
         else
         {
             m_vPlayerPosition = pPlayer->m_vPosition;
-            m_bPlayerWasIdle = 1;
+            m_bPlayerWasIdle = TRUE;
         }
-        if (m_bCameraMoved != 0)
+        if (m_bCameraMoved != FALSE)
         {
-            m_bCameraFollowPaused = 1;
-            m_bCameraFollowTurning = 0;
+            m_bCameraFollowPaused = TRUE;
+            m_bCameraFollowTurning = FALSE;
         }
-        if (m_bCameraFollowPaused == 0 && m_bCameraMoved == 0)
+        if (m_bCameraFollowPaused == FALSE && m_bCameraMoved == FALSE)
         {
             fCameraYaw = Yaw(m_pModuleCamera->GetOrientation());
             fDelta = Yaw(pPlayer->m_vOrientation) - fCameraYaw;
@@ -815,8 +815,8 @@ void CSWCModule::UpdateCameraModeChaseCam()
             if (fabs(fDelta) > 1.0)
             {
                 if (fabs(fDelta) > camerafollowangle &&
-                        m_bCameraFollowTurning == 0 ||
-                    m_bCameraFollowTurning != 0)
+                        m_bCameraFollowTurning == FALSE ||
+                    m_bCameraFollowTurning != FALSE)
                 {
                     if (fDelta > 90.0f)
                     {
@@ -830,13 +830,13 @@ void CSWCModule::UpdateCameraModeChaseCam()
                     {
                         pFollow->m_fTurn = camerafollowspeedfactor * fDelta;
                     }
-                    m_bCameraMoved = 1;
-                    m_bCameraFollowTurning = 1;
+                    m_bCameraMoved = TRUE;
+                    m_bCameraFollowTurning = TRUE;
                 }
             }
             else
             {
-                m_bCameraFollowTurning = 0;
+                m_bCameraFollowTurning = FALSE;
             }
         }
     }
@@ -849,7 +849,7 @@ void CSWCModule::UpdateCameraModeBG()
     float fNear;
     float fFar;
 
-    if (m_bCameraModeChanged != 0)
+    if (m_bCameraModeChanged != FALSE)
     {
         pBehavior = m_pModuleCamera->GetBehavior(-1);
         if (pBehavior != 0)
@@ -871,7 +871,7 @@ void CSWCModule::UpdateCameraModeBG()
                 m_pModuleCamera->SetClipDist(fNear, 45.0f);
                 pFollow->m_fDistance = 20.0f;
                 pFollow->m_fPitch = 50.0f;
-                m_bCameraModeChanged = 0;
+                m_bCameraModeChanged = FALSE;
             }
         }
     }
@@ -898,7 +898,7 @@ void CSWCModule::UpdateCameraModeEQ(float fTimeStep)
         {
             pFollow = NULL;
         }
-        if (m_bCameraModeChanged != 0 && pFollow != NULL)
+        if (m_bCameraModeChanged != FALSE && pFollow != NULL)
         {
             pFollow->m_fMinDistance = 6.0f;
             pFollow->m_fMaxDistance = 6.0f;
@@ -916,7 +916,7 @@ void CSWCModule::UpdateCameraModeEQ(float fTimeStep)
             m_pModuleCamera->SetClipDist(fNear, 45.0f);
             pFollow->m_fDistance = 6.0f;
             pFollow->m_fPitch = 62.0f;
-            m_bCameraModeChanged = 0;
+            m_bCameraModeChanged = FALSE;
         }
         if (pPlayer->GetCurrentAnimation() == 10002 ||
             pPlayer->GetCurrentAnimation() == 10003 ||
@@ -928,23 +928,23 @@ void CSWCModule::UpdateCameraModeEQ(float fTimeStep)
             pPlayer->GetCurrentAnimation() == 10086 ||
             pPlayer->GetCurrentAnimation() == 10087)
         {
-            if (m_bPlayerWasIdle != 0)
+            if (m_bPlayerWasIdle != FALSE)
             {
-                m_bCameraFollowPaused = 0;
-                m_bPlayerWasIdle = 0;
+                m_bCameraFollowPaused = FALSE;
+                m_bPlayerWasIdle = FALSE;
             }
         }
         else
         {
             m_vPlayerPosition = pPlayer->m_vPosition;
-            m_bPlayerWasIdle = 1;
+            m_bPlayerWasIdle = TRUE;
         }
-        if (m_bCameraMoved != 0)
+        if (m_bCameraMoved != FALSE)
         {
-            m_bCameraFollowPaused = 1;
-            m_bCameraFollowTurning = 0;
+            m_bCameraFollowPaused = TRUE;
+            m_bCameraFollowTurning = FALSE;
         }
-        if (m_bCameraFollowPaused == 0 && m_bCameraMoved == 0)
+        if (m_bCameraFollowPaused == FALSE && m_bCameraMoved == FALSE)
         {
             float fCameraYaw = m_pModuleCamera->GetYaw();
             float fPlayerYaw = Yaw(pPlayer->m_vOrientation);
@@ -1000,12 +1000,12 @@ void CSWCModule::UpdateCameraModeEQ(float fTimeStep)
                 {
                     pFollow->m_fTurn = camerafollowspeedfactor * fTurn;
                 }
-                m_bCameraMoved = 1;
-                m_bCameraFollowTurning = 1;
+                m_bCameraMoved = TRUE;
+                m_bCameraFollowTurning = TRUE;
             }
             else
             {
-                m_bCameraFollowTurning = 0;
+                m_bCameraFollowTurning = FALSE;
             }
         }
     }
@@ -1112,14 +1112,14 @@ float CSWCModule::SetAnimatedCamera(unsigned short nAnimation,
     return 0.0f;
 }
 // PC 0x006412B0  Xbox 0x00064230
-int CSWCModule::IsCameraAnimated()
+BOOL CSWCModule::IsCameraAnimated()
 {
     if (m_pAnimatedCamera != NULL)
     {
         return m_pAnimatedCamera->GetAnimation((char*)m_sAnimatedCamera.CStr(),
                                                NULL, NULL) != 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006412F0  Xbox 0x00064270
 void CSWCModule::SetDialogCamera(int nDialogType)
@@ -1145,7 +1145,7 @@ void CSWCModule::SetDialogCamera(int nDialogType)
     m_pModuleCamera->SetBehavior(pDialog);
 }
 // PC 0x006413C0  Xbox 0x00064340
-int CSWCModule::SetFreeLookCamera(unsigned long oidTarget)
+BOOL CSWCModule::SetFreeLookCamera(unsigned long oidTarget)
 {
     CSWCObject* pObject;
     CSWCCreature* pCreature;
@@ -1157,12 +1157,12 @@ int CSWCModule::SetFreeLookCamera(unsigned long oidTarget)
     pObject = pClientExoApp->GetGameObject(oidTarget);
     if (pObject == NULL)
     {
-        return 0;
+        return FALSE;
     }
     pCreature = pObject->AsSWCCreature();
     if (pCreature == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode == CClientOptions::CAMERA_MODE_ON_A_STICK)
     {
@@ -1184,7 +1184,7 @@ int CSWCModule::SetFreeLookCamera(unsigned long oidTarget)
     g_pAppManager->m_pClientExoApp->GetClientOptions()->SetCameraMode(5);
     m_pModuleCamera->SetBehavior(pFreeLook);
     m_nCameraType = 5;
-    return 1;
+    return TRUE;
 }
 // PC 0x00641540  Xbox 0x000644C0
 int CSWCModule::SetCombatCamera()
@@ -1210,7 +1210,7 @@ int CSWCModule::SetCombatCamera()
     return 1;
 }
 // PC 0x00641610  Xbox 0x00064580
-int CSWCModule::SetNavigateCamera()
+BOOL CSWCModule::SetNavigateCamera()
 {
     unsigned char nCameraMode;
     CSWCameraOnAStick* pOnAStick;
@@ -1228,13 +1228,13 @@ int CSWCModule::SetNavigateCamera()
         }
         else
         {
-            return 0;
+            return FALSE;
         }
     }
     pNavigate = new CSWCameraNavigate(m_pModuleCamera->AsCAurObject());
     g_pAppManager->m_pClientExoApp->GetClientOptions()->SetCameraMode(CClientOptions::CAMERA_MODE_NAVIGATE);
     m_pModuleCamera->SetBehavior(pNavigate);
-    return 1;
+    return TRUE;
 }
 // PC 0x006416F0  Xbox 0x00064660
 int CSWCModule::ShakeCamera(unsigned long nDelay, unsigned long nDuration)
@@ -1248,7 +1248,7 @@ int CSWCModule::ShakeCamera(unsigned long nDelay, unsigned long nDuration)
         m_nCameraShakeLength = nDuration;
         m_nCameraShakeDelay = nDelay;
         m_nCameraShakeAmount = 70;
-        m_bCameraShakeChanged = 1;
+        m_bCameraShakeChanged = TRUE;
         return nDelay;
     }
     return nResult;
@@ -1263,7 +1263,7 @@ int CSWCModule::BumpCamera(unsigned long nDelay)
     {
         m_nCameraBumpTime = 50;
         m_nCameraBumpDelay = nDelay;
-        m_bCameraBumpChanged = 1;
+        m_bCameraBumpChanged = TRUE;
         return nDelay;
     }
     return nResult;
@@ -1299,14 +1299,14 @@ void CSWCModule::UpdateCameraBumpAndShake(float fTimeDelta)
             {
                 m_nCameraBumpTime = 0;
                 m_nCameraBumpDelay = 0;
-                m_bCameraBumpChanged = 1;
+                m_bCameraBumpChanged = TRUE;
             }
             else if (m_nCameraShakeTime > 0)
             {
                 m_nCameraShakeTime = 0;
                 m_nCameraShakeDelay = 0;
                 m_nCameraShakeAmount = 0;
-                m_bCameraShakeChanged = 1;
+                m_bCameraShakeChanged = TRUE;
             }
         }
         nElapsed = (int)(fTimeDelta * 1000.0f);
@@ -1388,7 +1388,7 @@ void CSWCModule::UpdateCameraFollow(float fTimeDelta)
     int nCameraMode =
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode;
     if (nCameraMode == CClientOptions::CAMERA_MODE_DIALOG ||
-        m_bCameraCollisionChanged != 0 || m_pModuleCamera == NULL)
+        m_bCameraCollisionChanged != FALSE || m_pModuleCamera == NULL)
     {
         return;
     }
@@ -1457,7 +1457,7 @@ void CSWCModule::UpdateCameraFollow(float fTimeDelta)
     if (m_nLastCameraMode !=
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode)
     {
-        m_bCameraModeChanged = 1;
+        m_bCameraModeChanged = TRUE;
     }
     switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode)
     {
@@ -1515,7 +1515,7 @@ CSWCModule::~CSWCModule()
     }
 }
 // PC 0x00641DC0  Xbox 0x00064D80
-int CSWCModule::RestoreCamera()
+BOOL CSWCModule::RestoreCamera()
 {
     if (g_pAppManager->GetClientExoApp()->GetCombatMode())
     {
@@ -1527,13 +1527,13 @@ int CSWCModule::RestoreCamera()
         {
             pCombat->PutAtDesiredLocation();
         }
-        return 1;
+        return TRUE;
     }
     if (!m_cameraSettings.m_bValid)
     {
         g_pAppManager->GetClientExoApp()->GetClientOptions()->SetCameraMode(
             CAMERA_ON_A_STICK);
-        return 0;
+        return FALSE;
     }
 
     Vector vPosition;
@@ -1545,22 +1545,22 @@ int CSWCModule::RestoreCamera()
         qOrientation = static_cast<Gob*>(
             m_pModuleCamera->GetBehavior(-1)->m_pObject)->GetOrientation();
     }
-    int bResetOrientation = 0;
-    int bRestorePosition = 0;
+    BOOL bResetOrientation = FALSE;
+    BOOL bRestorePosition = FALSE;
     if (m_pModuleCamera->GetBehavior(-1) != NULL &&
         m_pModuleCamera->GetBehavior(-1)->GetType() == AUR_BEHAVIOR_CAMERA_DIALOG)
     {
-        bResetOrientation = 1;
+        bResetOrientation = TRUE;
     }
     if (m_pModuleCamera->GetBehavior(-1) != NULL &&
         m_pModuleCamera->GetBehavior(-1)->GetType() == AUR_BEHAVIOR_CAMERA_FREELOOK)
     {
-        bResetOrientation = 1;
+        bResetOrientation = TRUE;
     }
     if (m_pModuleCamera->GetBehavior(-1) != NULL &&
         m_pModuleCamera->GetBehavior(-1)->GetType() == AUR_BEHAVIOR_CAMERA_COMBAT)
     {
-        bRestorePosition = 1;
+        bRestorePosition = TRUE;
     }
 
     if ((m_nCameraType == CAMERA_ON_A_STICK ||
@@ -1638,10 +1638,10 @@ int CSWCModule::RestoreCamera()
         }
         g_pAppManager->GetClientExoApp()->GetClientOptions()->SetCameraMode(
             m_nCameraType);
-        return 1;
+        return TRUE;
     }
     EXOXBOXASSERT(0);
-    return 0;
+    return FALSE;
 }
 // PC 0x006422E0  Xbox 0x000652B0
 float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
@@ -1685,10 +1685,10 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
             float fNewZoom = fZoom;
             Vector vHit;
             Vector vReverseHit;
-            int bReverseMiss = 0;
-            int bClampDistance = 1;
+            BOOL bReverseMiss = FALSE;
+            BOOL bClampDistance = TRUE;
             float fCollisionDistance = 0.0f;
-            int bReturning = 0;
+            BOOL bReturning = FALSE;
             Vector vDirection;
             vDirection = normalize(vTarget - vInitialCamera);
             Vector vMaxPosition;
@@ -1725,7 +1725,7 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
                 {
                     hitInfo.Reset(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
                     hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
-                    int bHit;
+                    BOOL bHit;
                     if (useclearlineofsight)
                         bHit = !m_pInfo->ClearLineOfSightOneWay(vNext, vMaxPosition, &vHit);
                     else
@@ -1756,14 +1756,14 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
                         fOldDist = 0.0f;
                         break;
                     }
-                    bReverseMiss = 1;
+                    bReverseMiss = TRUE;
                 }
-                int bCanReturn = 0;
+                BOOL bCanReturn = FALSE;
                 if (!(fZoom > 0.0f))
-                    bCanReturn = 1;
+                    bCanReturn = TRUE;
                 hitInfo.Reset(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
                 hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
-                int bHit;
+                BOOL bHit;
                 if (useclearlineofsight)
                     bHit = !m_pInfo->ClearLineOfSightOneWay(vNext, vTarget, &vHit);
                 else
@@ -1830,7 +1830,7 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
                     {
                         fCollisionDistance = m_pModuleCamera->GetDist() +
                             (fOldDist - m_pModuleCamera->GetDist()) * fTimeDelta * 3.5f;
-                        bReturning = 1;
+                        bReturning = TRUE;
                         if (fCollisionDistance - fOldDist >= -CAMERA_COLLISION_DISTANCE_TOLERANCE)
                         {
                             fCollisionDistance = fOldDist;
@@ -1843,7 +1843,7 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
                 if ((fCollisionDistance == 0.0f && m_pModuleCamera->GetDist() < g_fMinDist) ||
                     (fCollisionDistance > 0.0f && g_fMinDist - fCollisionDistance >= CAMERA_COLLISION_DISTANCE_TOLERANCE))
                 {
-                    bClampDistance = 0;
+                    bClampDistance = FALSE;
                     if (fOldDist < g_fMinDist)
                         fOldDist = g_fMinDist;
                     fNewZoom = 0.0f;
@@ -1860,7 +1860,7 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
                     pFollow->m_fDistance = fCollisionDistance;
                     if (!bReturning)
                         fNewZoom = 0.0f;
-                    m_bCameraMoved = 1;
+                    m_bCameraMoved = TRUE;
                 }
                 if (m_pModuleCamera->GetDist() <= g_fMinDist && fNewZoom > 0.0f)
                     fNewZoom = 0.0f;
@@ -1875,7 +1875,7 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
 // PC 0x00644170  Xbox 0x00067400
 float CSWCModule::UpdateCameraCollision(float fTimeDelta, float fZoom)
 {
-    if (m_bCameraCollisionChanged != 0)
+    if (m_bCameraCollisionChanged != FALSE)
     {
         return fZoom;
     }
@@ -1926,9 +1926,9 @@ float CSWCModule::UpdatePushCameraCollision(float fTimeDelta, float fZoom)
             CHitInfo hitInfo(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
             float fNewZoom = fZoom;
             Vector vHit;
-            int bClampDistance = 1;
+            BOOL bClampDistance = TRUE;
             float fCollisionDistance = 0.0f;
-            int bReturning = 0;
+            BOOL bReturning = FALSE;
             Vector vDirection;
             vDirection = normalize(vTarget - vInitialCamera);
 
@@ -1957,12 +1957,12 @@ float CSWCModule::UpdatePushCameraCollision(float fTimeDelta, float fZoom)
             vNext = vCamera + qOrientation.zdir() * fDistance;
             vLastPos = vCamera;
 
-            int bCanReturn = 0;
+            BOOL bCanReturn = FALSE;
             if (!(fZoom > 0.0f))
-                bCanReturn = 1;
+                bCanReturn = TRUE;
             hitInfo.Reset(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
             hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
-            int bHit;
+            BOOL bHit;
             if (useclearlineofsight)
                 bHit = !m_pInfo->ClearLineOfSightOneWay(vTarget, vNext, &vHit);
             else
@@ -2008,7 +2008,7 @@ float CSWCModule::UpdatePushCameraCollision(float fTimeDelta, float fZoom)
                 {
                     fCollisionDistance = m_pModuleCamera->GetDist() +
                         (fOldDist - m_pModuleCamera->GetDist()) * fTimeDelta * 3.5f;
-                    bReturning = 1;
+                    bReturning = TRUE;
                     if (fCollisionDistance >= fOldDist)
                     {
                         fCollisionDistance = fOldDist;
@@ -2021,7 +2021,7 @@ float CSWCModule::UpdatePushCameraCollision(float fTimeDelta, float fZoom)
             if ((fCollisionDistance == 0.0f && m_pModuleCamera->GetDist() < g_fMinDist) ||
                 (fCollisionDistance > 0.0f && g_fMinDist - fCollisionDistance >= CAMERA_COLLISION_DISTANCE_TOLERANCE))
             {
-                bClampDistance = 0;
+                bClampDistance = FALSE;
                 if (fOldDist < g_fMinDist)
                     fOldDist = g_fMinDist;
                 fNewZoom = 0.0f;
@@ -2037,7 +2037,7 @@ float CSWCModule::UpdatePushCameraCollision(float fTimeDelta, float fZoom)
                     pFollow->m_fDistance = fCollisionDistance;
                     if (!bReturning)
                         fNewZoom = 0.0f;
-                    m_bCameraMoved = 1;
+                    m_bCameraMoved = TRUE;
                 }
                 if (m_pModuleCamera->GetDist() <= g_fMinDist && fNewZoom > 0.0f)
                     fNewZoom = 0.0f;
@@ -2050,7 +2050,7 @@ float CSWCModule::UpdatePushCameraCollision(float fTimeDelta, float fZoom)
     return fZoom;
 }
 // PC 0x006441D0  Xbox 0x00067460
-int CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
+BOOL CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
 {
     if (NWCMODULE_DEBUG)
     {
@@ -2079,22 +2079,22 @@ int CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
     {
         pFollow = NULL;
     }
-    m_bCameraFollowPaused = 1;
-    m_bCameraFollowTurning = 0;
+    m_bCameraFollowPaused = TRUE;
+    m_bCameraFollowTurning = FALSE;
     if (m_pInfo == NULL)
     {
-        return 0;
+        return FALSE;
     }
     pApp = g_pAppManager->m_pClientExoApp;
     pObject = pApp->GetGameObject(m_oidCameraTarget);
     if (pObject == NULL)
     {
-        return 0;
+        return FALSE;
     }
     pTarget = pObject->AsSWCObject();
     if (pTarget == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (pTarget->AsSWCCreature() != NULL)
     {
@@ -2110,18 +2110,18 @@ int CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
     }
     if (GetNextCameraPosition(fTimeDelta, &vPosition) == 0)
     {
-        return 0;
+        return FALSE;
     }
     pScene = m_pInfo->m_pScene;
     if (pScene == NULL)
     {
-        return 0;
+        return FALSE;
     }
     vTarget = pTarget->m_vPosition + m_vCameraOffset;
     hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
     if (pScene->HitCheck(vPosition, vTarget, &vHit, &hitInfo) == 0)
     {
-        return 0;
+        return FALSE;
     }
     vDirection = vPosition - vTarget;
     vDirection.m_fX = -vDirection.m_fX;
@@ -2133,7 +2133,7 @@ int CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
     {
         *pfYaw = m_pModuleCamera->GetYaw() + 180.0f;
         *pfPitch = m_pModuleCamera->GetPitch();
-        return 1;
+        return TRUE;
     }
     fTemp = vDirection.m_fX;
     vDirection.m_fX = vDirection.m_fY;
@@ -2145,7 +2145,7 @@ int CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
     {
         *pfYaw = m_pModuleCamera->GetYaw() - 90.0f;
         *pfPitch = m_pModuleCamera->GetPitch();
-        return 1;
+        return TRUE;
     }
     hitInfo.Reset(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
     hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
@@ -2153,9 +2153,9 @@ int CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
     {
         *pfYaw = m_pModuleCamera->GetYaw() + 90.0f;
         *pfPitch = m_pModuleCamera->GetPitch();
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00644650  Xbox 0x00067900
 void CSWCModule::Update(float fTimeDelta)
@@ -2169,7 +2169,7 @@ void CSWCModule::Update(float fTimeDelta)
     {
         if (m_pModuleCamera != NULL)
         {
-            if (m_bCameraCollisionChanged != 0)
+            if (m_bCameraCollisionChanged != FALSE)
             {
                 if (FindClearView(fTimeDelta, &fYaw, &fPitch) != 0)
                 {
@@ -2184,7 +2184,7 @@ void CSWCModule::Update(float fTimeDelta)
                         }
                     }
                 }
-                m_bCameraCollisionChanged = 0;
+                m_bCameraCollisionChanged = FALSE;
             }
             if (!g_pAppManager->m_pClientExoApp->m_pcExoAppInternal->GetActivePauseState())
             {

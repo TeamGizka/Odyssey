@@ -22,7 +22,7 @@ int CExoStreamingSoundSourceInternal::GetPlayFailed()
     return 0;
 }
 // PC 0x005DBB90
-int CExoStreamingSoundSourceInternal::SetReverbEnabled(int bEnabled)
+int CExoStreamingSoundSourceInternal::SetReverbEnabled(BOOL bEnabled)
 {
     int nResult;
 
@@ -30,7 +30,7 @@ int CExoStreamingSoundSourceInternal::SetReverbEnabled(int bEnabled)
     if (m_bReverbEnabled != bEnabled)
     {
         m_bReverbEnabled = bEnabled;
-        m_bReverbChanged = 1;
+        m_bReverbChanged = TRUE;
     }
     return nResult;
 }
@@ -51,13 +51,13 @@ CExoStreamingSoundSourceInternal::CExoStreamingSoundSourceInternal(
     m_nPausePosition = 0;
     m_nFadeDuration = 0;
     m_nFadeStartTime = 0;
-    m_bPlaying = 0;
+    m_bPlaying = FALSE;
     m_pFile = NULL;
     m_nVolume = CExoSound::CMAX_VOLUME;
     nSourceId = pSoundInternal->m_nNextSourceId;
     pSoundInternal->m_nNextSourceId = nSourceId + 1;
-    m_bReverbEnabled = 1;
-    m_bReverbChanged = 1;
+    m_bReverbEnabled = TRUE;
+    m_bReverbChanged = TRUE;
     m_nSourceId = nSourceId;
     m_b3D = 0;
     m_fMinDistance = 0.0f;
@@ -105,12 +105,12 @@ void CExoStreamingSoundSourceInternal::InitializeSource()
         EXOLOG("CExoStreamingSoundSourceInternal::InitializeSource() is scalable %d\n", IsScalable());
     }
     char szHeader[5];
-    if (g_bModifiedSound != 0)
+    if (g_bModifiedSound != FALSE)
     {
         CExoSoundInternal* pSound = m_pSoundInternal;
-        int bInitialized = pSound->m_bInitialized;
+        BOOL bInitialized = pSound->m_bInitialized;
         HDIGDRIVER hDig;
-        if (bInitialized == 0)
+        if (bInitialized == FALSE)
         {
             return;
         }
@@ -123,7 +123,7 @@ void CExoStreamingSoundSourceInternal::InitializeSource()
         {
             CExoString sWaveFile = m_sFileName.Left(m_sFileName.GetLength() - 3) + "wav";
             int nSize;
-            int bEmbeddedMP3 = 0;
+            BOOL bEmbeddedMP3 = FALSE;
 
             m_pFile = fopen(sWaveFile.CStr(), "rb");
             if (m_pFile != NULL)
@@ -145,7 +145,7 @@ void CExoStreamingSoundSourceInternal::InitializeSource()
                     {
                         fseek(m_pFile, nHeaderSize, SEEK_SET);
                         nSize -= nHeaderSize;
-                        bEmbeddedMP3 = 1;
+                        bEmbeddedMP3 = TRUE;
                     }
                     else
                     {
@@ -154,7 +154,7 @@ void CExoStreamingSoundSourceInternal::InitializeSource()
                     }
                 }
             }
-            if (bEmbeddedMP3 == 0)
+            if (bEmbeddedMP3 == FALSE)
             {
                 m_pFile = fopen(m_sFileName.CStr(), "rb");
                 if (m_pFile == NULL)
@@ -220,8 +220,8 @@ void CExoStreamingSoundSourceInternal::InitializeSource()
     else
     {
         CExoSoundInternal* pSound = m_pSoundInternal;
-        int bInitialized = pSound->m_bInitialized;
-        if (bInitialized != 0)
+        BOOL bInitialized = pSound->m_bInitialized;
+        if (bInitialized != FALSE)
         {
         m_pFile = NULL;
         HDIGDRIVER hDig;
@@ -255,20 +255,20 @@ void CExoStreamingSoundSourceInternal::InitializeSource()
     }
 }
 // PC 0x005DC300  Xbox 0x00155D70
-int CExoStreamingSoundSourceInternal::IsPlaying()
+BOOL CExoStreamingSoundSourceInternal::IsPlaying()
 {
     if (EXOSTREAMINGSOUNDSOURCEINTERNAL_DEBUG)
     {
         EXOLOG("CExoStreamingSoundSourceInternal::IsPlaying() is scalable %d\n", IsScalable());
     }
-    if (m_pSoundInternal->m_bInitialized != 0 && m_hStream != NULL)
+    if (m_pSoundInternal->m_bInitialized != FALSE && m_hStream != NULL)
     {
         return AIL_stream_status(m_hStream) - SMP_PLAYING == 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x005DC330  Xbox 0x00155FA0
-void CExoStreamingSoundSourceInternal::SetLooping(int bLooping)
+void CExoStreamingSoundSourceInternal::SetLooping(BOOL bLooping)
 {
     int nLoopCount;
 
@@ -287,7 +287,7 @@ void CExoStreamingSoundSourceInternal::SetLooping(int bLooping)
     }
 }
 // Dead code: not in the PC executable
-int CExoStreamingSoundSourceInternal::IsScalable()
+BOOL CExoStreamingSoundSourceInternal::IsScalable()
 {
     return m_nPriorityGroup == 4 || m_nPriorityGroup == 21;
 }
@@ -308,7 +308,7 @@ void CExoStreamingSoundSourceInternal::Stop()
     m_nFadeDuration = 0;
     m_nFadeStartTime = 0;
     m_nPausePosition = 0;
-    if (m_bPlaying != 0)
+    if (m_bPlaying != FALSE)
     {
         pSound->RemoveFromStreamingList(this);
     }
@@ -321,8 +321,8 @@ void CExoStreamingSoundSourceInternal::Stop()
 void CExoStreamingSoundSourceInternal::Pause()
 {
     CExoSoundInternal* pSound;
-    int bPlaying;
-    int bInitialized;
+    BOOL bPlaying;
+    BOOL bInitialized;
     CExoString sResRef;
 
     m_resRef.CopyToString(sResRef);
@@ -331,10 +331,10 @@ void CExoStreamingSoundSourceInternal::Pause()
     {
         pSound = m_pSoundInternal;
         bInitialized = pSound->m_bInitialized;
-        if (bInitialized != 0 && m_hStream != NULL)
+        if (bInitialized != FALSE && m_hStream != NULL)
         {
             bPlaying = IsPlaying();
-            if (bPlaying != 0)
+            if (bPlaying != FALSE)
             {
                 AIL_pause_stream(m_hStream, 1);
                 m_nPausePosition = AIL_stream_position(m_hStream);
@@ -345,7 +345,7 @@ void CExoStreamingSoundSourceInternal::Pause()
 // PC 0x005DC480  Xbox 0x001563D0
 void CExoStreamingSoundSourceInternal::FadeAndStop(unsigned long nDuration)
 {
-    if (m_pSoundInternal->m_bInitialized != 0 && IsPlaying())
+    if (m_pSoundInternal->m_bInitialized != FALSE && IsPlaying())
     {
         m_nFadeStartTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
         m_nFadeDuration = nDuration;
@@ -420,10 +420,10 @@ void CExoStreamingSoundSourceInternal::Update3DStream()
     fVolume = (float)pow((1.0f - m_fOcclusion) * fVolume, 0.6f);
     fVolume = !(0.0f > fVolume) ? (!(1.0f < fVolume) ? fVolume : 1.0f) : 0.0f;
     AIL_set_stream_volume_pan(m_hStream, fVolume, fPan);
-    if (m_bReverbChanged != 0)
+    if (m_bReverbChanged != FALSE)
     {
-        if (m_bReverbEnabled != 0 &&
-            m_pSoundInternal->m_bStreamingEnvironmentEffects != 0)
+        if (m_bReverbEnabled != FALSE &&
+            m_pSoundInternal->m_bStreamingEnvironmentEffects != FALSE)
         {
             float fReverbLevel = m_pSoundInternal->m_fReverbLevel;
             AIL_set_stream_reverb_levels(m_hStream, 1.0f,
@@ -433,7 +433,7 @@ void CExoStreamingSoundSourceInternal::Update3DStream()
         {
             AIL_set_stream_reverb_levels(m_hStream, 1.0f, 0.0f);
         }
-        m_bReverbChanged = 0;
+        m_bReverbChanged = FALSE;
     }
 }
 // PC 0x005DC930  Xbox 0x001561B0
@@ -462,7 +462,7 @@ void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume,
     {
         m_nVolume = nVolume;
     }
-    if (m_pSoundInternal->m_bInitialized != 0 && m_hStream != NULL)
+    if (m_pSoundInternal->m_bInitialized != FALSE && m_hStream != NULL)
     {
         if (m_pSoundInternal->GetMutable(this) == 0 && nSliderMode == 0)
         {
@@ -480,9 +480,9 @@ void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume,
     }
 }
 // PC 0x005DCA30  Xbox 0x00156C60
-int CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
-                                           unsigned short nResourceType,
-                                           int bVoice, int bMusic, int bCached)
+BOOL CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
+                                            unsigned short nResourceType,
+                                            BOOL bVoice, BOOL bMusic, BOOL bCached)
 {
     int nLoopCount;
 
@@ -495,11 +495,11 @@ int CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
         m_resRef = resRef;
         m_nResourceType = nResourceType;
         resRef.CopyToString(m_sFileName);
-        if (bMusic != 0)
+        if (bMusic != FALSE)
         {
             m_sFileName.Format("HD0:STREAMMUSIC\\%s", m_sFileName.CStr());
         }
-        else if (bVoice != 0)
+        else if (bVoice != FALSE)
         {
             if ((m_sFileName[0] == 'n' || m_sFileName[0] == 'N') &&
                 m_sFileName.GetLength() == 16 && m_sFileName[1] != '_')
@@ -544,7 +544,7 @@ int CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
     {
         Stop();
     }
-    if (m_pSoundInternal->m_bInitialized != 0 && m_hStream != NULL)
+    if (m_pSoundInternal->m_bInitialized != FALSE && m_hStream != NULL)
     {
         S32 nDuration;
         float fVolumeScale = m_pSoundInternal->m_fVolumeScale;
@@ -558,14 +558,14 @@ int CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
             &m_pSoundInternal->m_pPriorityGroups[m_nPriorityGroup];
         if (pGroup->m_nPlaying >= pGroup->m_nMaxPlaying)
         {
-            if (pGroup->m_bInterrupt == 0)
+            if (pGroup->m_bInterrupt == FALSE)
             {
                 if (m_bLooping != 0)
                 {
                     m_pSoundInternal->AddToNonPlayingStreamingLoopingList(this);
                     return nDuration;
                 }
-                return 0;
+                return FALSE;
             }
             m_pSoundInternal->InterruptPlayingStream(m_nPriorityGroup);
         }
@@ -576,17 +576,17 @@ int CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
         }
         if (m_pSoundInternal->AddToStreamingList(this) == 0)
         {
-            return 0;
+            return FALSE;
         }
         AIL_start_stream(m_hStream);
         if (m_pSoundInternal->m_bPaused != 0 ||
-            (g_bSoundPaused != 0 && m_pSoundInternal->GetPauseable(this) != 0))
+            (g_bSoundPaused != FALSE && m_pSoundInternal->GetPauseable(this) != 0))
         {
             Pause();
         }
         return nDuration;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x005DCD50  Xbox 0x00156890
 void CExoStreamingSoundSourceInternal::SetPriorityGroup(unsigned char nGroup)
@@ -618,10 +618,10 @@ void CExoStreamingSoundSourceInternal::Resume()
     int bPlaying;
     int nLoopCount;
 
-    if (m_pSoundInternal->m_bInitialized != 0 && m_hStream != NULL)
+    if (m_pSoundInternal->m_bInitialized != FALSE && m_hStream != NULL)
     {
         bPlaying = IsPlaying();
-        if (bPlaying == 0)
+        if (bPlaying == FALSE)
         {
             SetVolume(m_nVolume, 0, 1.0f);
             if (m_bLooping == 0)

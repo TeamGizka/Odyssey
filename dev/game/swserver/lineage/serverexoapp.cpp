@@ -46,7 +46,7 @@ static void AppendBannedList(CExoString& sList, const char* szTitle,
     }
 }
 
-void CServerExoApp::SetReloadModuleWhenEmpty(int bReload)
+void CServerExoApp::SetReloadModuleWhenEmpty(BOOL bReload)
 {
     s_bReloadModuleWhenEmpty = bReload;
 }

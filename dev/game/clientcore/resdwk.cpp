@@ -2,10 +2,10 @@
 // Dead code: not in the PC executable
 CResDWK::CResDWK()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nDWKSize = 0;
     m_pDWKData = 0;
-    m_bAllocPrefix = 1;
+    m_bAllocPrefix = TRUE;
 }
 // Dead code: not in the PC executable
 CResDWK::~CResDWK()
@@ -22,36 +22,36 @@ unsigned long CResDWK::GetDWKSize()
     return m_nDWKSize;
 }
 // Dead code: not in the PC executable
-int CResDWK::IsLoaded()
+BOOL CResDWK::IsLoaded()
 {
     return m_bServiced;
 }
 // Dead code: not in the PC executable
-int CResDWK::OnResourceFreed()
+BOOL CResDWK::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nDWKSize = 0;
     m_pDWKData = 0;
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
-int CResDWK::OnResourceServiced()
+BOOL CResDWK::OnResourceServiced()
 {
     unsigned char* pData;
 
     pData = (unsigned char*)m_pResource;
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
-    if (m_bServiced != 0)
+    if (m_bServiced != FALSE)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nDWKSize = m_nSize;
     m_pDWKData = pData;
-    m_bServiced = 1;
-    return 1;
+    m_bServiced = TRUE;
+    return TRUE;
 }

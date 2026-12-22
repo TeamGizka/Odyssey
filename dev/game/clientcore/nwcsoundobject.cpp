@@ -22,35 +22,35 @@ const int CSWCSoundObject::MAX_VOLUME = 127;
 CSWCSoundObject::CSWCSoundObject()
     : CSWCObject(CGameObject::OBJECT_TYPE_SOUND)
 {
-    m_bStreaming = 0;
+    m_bStreaming = FALSE;
     m_pSoundSource = NULL;
     m_pStreamingSource = NULL;
     m_nIntervalTimer = 0;
-    m_bPlaying = 1;
+    m_bPlaying = TRUE;
     m_nVolume = 127;
     m_nVolumeVariation = 0;
     m_nTimeOfDay = TIME_OF_DAY_ALWAYS;
     m_fPitchVariation = 0.0f;
     m_fFixedVariance = 1.0f;
     m_nHourMask = 0;
-    m_bActiveNow = 1;
+    m_bActiveNow = TRUE;
     m_nGeneratedType = 0;
     m_nInterval = 0;
     m_nIntervalVariation = 0;
-    m_bContinuous = 0;
+    m_bContinuous = FALSE;
     m_bRandomOrder = 0;
     m_pSounds = new CExoArrayList<CResRef>(0);
     m_nCurrentSound = 0;
-    m_bFirstSound = 0;
-    m_bRandomPosition = 0;
+    m_bFirstSound = FALSE;
+    m_bRandomPosition = FALSE;
     m_fRandomRangeX = 0.0f;
     m_fRandomRangeY = 0.0f;
-    m_bRestart = 0;
+    m_bRestart = FALSE;
 }
 // PC 0x0066AD00  Xbox 0x000BA850
 void CSWCSoundObject::ChangeVolume(int nVolume)
 {
-    if (m_bStreaming == 0)
+    if (m_bStreaming == FALSE)
     {
         m_pSoundSource->SetVolume(nVolume);
     }
@@ -85,14 +85,14 @@ void CSWCSoundObject::LoadFromMessage(CSWCMessage* pMessage)
     Vector vPosition;
 
     SetId(pMessage->ReadOBJECTIDClient());
-    int bActive = pMessage->ReadBOOL();
-    int bPositional = pMessage->ReadBOOL();
-    int bLooping = pMessage->ReadBOOL();
+    BOOL bActive = pMessage->ReadBOOL();
+    BOOL bPositional = pMessage->ReadBOOL();
+    BOOL bLooping = pMessage->ReadBOOL();
 
-    if (bLooping != 0)
+    if (bLooping != FALSE)
     {
         m_pStreamingSource = new CExoStreamingSoundSource;
-        m_bStreaming = 1;
+        m_bStreaming = TRUE;
     }
     else
     {
@@ -102,9 +102,9 @@ void CSWCSoundObject::LoadFromMessage(CSWCMessage* pMessage)
     SetPositional(bPositional);
     SetLooping(bLooping);
 
-    if (bLooping != 0)
+    if (bLooping != FALSE)
     {
-        if (bPositional != 0)
+        if (bPositional != FALSE)
         {
             m_pStreamingSource->SetLooping(1);
             m_pStreamingSource->Set3D(1);
@@ -121,7 +121,7 @@ void CSWCSoundObject::LoadFromMessage(CSWCMessage* pMessage)
     }
     else
     {
-        if (bPositional != 0)
+        if (bPositional != FALSE)
         {
             m_pSoundSource->SetPriorityGroup(
                 EXOSOUND_PRIORITY_SOUND_OBJECT_3D);
@@ -166,10 +166,10 @@ void CSWCSoundObject::LoadFromMessage(CSWCMessage* pMessage)
     {
         m_pSounds->Add(pMessage->ReadCResRef(16));
     }
-    m_bFirstSound = 1;
+    m_bFirstSound = TRUE;
     m_nSoundTimer = 0;
-    if (m_bContinuous != 0 && nSounds == 1 &&
-        m_bRandomPosition == 0 && m_nInterval == 0)
+    if (m_bContinuous != FALSE && nSounds == 1 &&
+        m_bRandomPosition == FALSE && m_nInterval == 0)
     {
         SetLooping(1);
     }
@@ -178,7 +178,7 @@ void CSWCSoundObject::LoadFromMessage(CSWCMessage* pMessage)
 // PC 0x0066AD40  Xbox 0x000BA890
 void CSWCSoundObject::ChangePitchVariation(float fVariation)
 {
-    if (m_bStreaming == 0)
+    if (m_bStreaming == FALSE)
     {
         m_pSoundSource->SetPitchVariance(fVariation);
         m_fPitchVariation = fVariation;
@@ -191,7 +191,7 @@ void CSWCSoundObject::ChangePitchVariation(float fVariation)
 // PC 0x0066AD80  Xbox 0x000BA8F0
 void CSWCSoundObject::ChangeFixedVariance(float fVariance)
 {
-    if (m_bStreaming == 0)
+    if (m_bStreaming == FALSE)
     {
         m_pSoundSource->SetFixedVariance(fVariance);
         m_fFixedVariance = fVariance;
@@ -207,7 +207,7 @@ void CSWCSoundObject::ChangePosition(const Vector& vPosition)
     Vector vSource = vPosition;
 
     vSource.m_fZ = vSource.m_fZ + m_fHeight;
-    if (m_bStreaming == 0)
+    if (m_bStreaming == FALSE)
     {
         m_pSoundSource->SetPosition(vSource, 0.0f);
     }
@@ -218,9 +218,9 @@ void CSWCSoundObject::ChangePosition(const Vector& vPosition)
     SetPosition(vSource);
 }
 
-inline int CSWCSoundObject::GetLooping()
+inline BOOL CSWCSoundObject::GetLooping()
 {
-    if (m_bStreaming == 0 && m_pSoundSource != NULL)
+    if (m_bStreaming == FALSE && m_pSoundSource != NULL)
     {
         return m_pSoundSource->GetLooping();
     }
@@ -228,7 +228,7 @@ inline int CSWCSoundObject::GetLooping()
     {
         return m_pStreamingSource->GetLooping();
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0066AE30  Xbox 0x000BA9D0
 void CSWCSoundObject::SetIsActive(int bActive)
@@ -237,14 +237,14 @@ void CSWCSoundObject::SetIsActive(int bActive)
     {
         m_nIntervalTimer = 0;
         m_bPlaying = bActive;
-        if (bActive != 0)
+        if (bActive != FALSE)
         {
-            int bLooping;
+            BOOL bLooping;
 
             bLooping = GetLooping();
-            if (bLooping != 0)
+            if (bLooping != FALSE)
             {
-                m_bRestart = 1;
+                m_bRestart = TRUE;
             }
         }
     }
@@ -309,7 +309,7 @@ void CSWCSoundObject::UpdateVolumeVariation()
             nVolume = MAX_VOLUME;
         }
         nFinal = (nVolume < 0) ? 0 : nVolume;
-        if (m_bStreaming == 0)
+        if (m_bStreaming == FALSE)
         {
             m_pSoundSource->SetVolume(nFinal);
         }
@@ -353,38 +353,38 @@ void CSWCSoundObject::ResetLastUpdate()
 void CSWCSoundObject::Play()
 {
     CResRef cResRef;
-    int bLooping;
+    BOOL bLooping;
 
-    if (!((m_bStreaming != 0 ||
+    if (!((m_bStreaming != FALSE ||
            m_pSoundSource->IsHardwarePlayingSoundPleaseDontUseThis() != 0) &&
-          (m_bStreaming == 0 || m_pStreamingSource->IsPlaying() != 0)))
+          (m_bStreaming == FALSE || m_pStreamingSource->IsPlaying() != 0)))
     {
         m_nSoundTimer = 0;
         m_nIntervalTimer = 0;
-        m_bFirstSound = 1;
+        m_bFirstSound = TRUE;
         ResetLastUpdate();
     }
-    if (m_bPlaying == 1)
+    if (m_bPlaying == TRUE)
     {
         return;
     }
     m_nIntervalTimer = 0;
-    m_bPlaying = 1;
+    m_bPlaying = TRUE;
     bLooping = GetLooping();
-    if (bLooping != 0)
+    if (bLooping != FALSE)
     {
-        m_bRestart = 1;
+        m_bRestart = TRUE;
     }
 }
 // PC 0x0066B130  Xbox 0x000BACF0
 void CSWCSoundObject::Stop()
 {
-    if (m_bPlaying != 0)
+    if (m_bPlaying != FALSE)
     {
         m_nIntervalTimer = 0;
-        m_bPlaying = 0;
+        m_bPlaying = FALSE;
     }
-    if (m_bStreaming == 0)
+    if (m_bStreaming == FALSE)
     {
         m_pSoundSource->Stop();
     }
@@ -398,12 +398,12 @@ void CSWCSoundObject::Stop()
 // PC 0x0066B190  Xbox 0x000BAD50
 void CSWCSoundObject::FadeAndStop(unsigned long nFadeTime)
 {
-    if (m_bPlaying != 0)
+    if (m_bPlaying != FALSE)
     {
         m_nIntervalTimer = 0;
-        m_bPlaying = 0;
+        m_bPlaying = FALSE;
     }
-    if (m_bStreaming == 0)
+    if (m_bStreaming == FALSE)
     {
         m_pSoundSource->Stop();
     }
@@ -415,30 +415,30 @@ void CSWCSoundObject::FadeAndStop(unsigned long nFadeTime)
     m_nIntervalTimer = 0;
 }
 // PC 0x0066B8A0  Xbox 0x000BB4B0
-int CSWCSoundObject::AddToArea(CSWCArea* pArea, CGameObjectArray* pObjectArray)
+BOOL CSWCSoundObject::AddToArea(CSWCArea* pArea, CGameObjectArray* pObjectArray)
 {
     CClientAIMaster* pAIMaster =
         g_pAppManager->GetClientExoApp()->GetClientAIMaster();
-    int bLooping;
+    BOOL bLooping;
 
     SetArea(pArea);
     pArea->m_lstSoundObjectIds.AddUnique(m_nId);
     if (pObjectArray->AddExternalObject(m_nId, (CGameObject*)this, 0) !=
         CGameObjectArray::SUCCESS)
     {
-        return 0;
+        return FALSE;
     }
     if (pAIMaster->AddObject(this) == 0)
     {
-        return 0;
+        return FALSE;
     }
     ResetLastUpdate();
     bLooping = GetLooping();
-    if (bLooping != 0 && m_bPlaying != 0)
+    if (bLooping != FALSE && m_bPlaying != FALSE)
     {
-        m_bRestart = 1;
+        m_bRestart = TRUE;
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0066B980  Xbox 0x000BB590
 void CSWCSoundObject::ShuffleList()
@@ -462,9 +462,9 @@ CResRef CSWCSoundObject::GetNextSound()
     TraceNextSound();
     CResRef cResRef;
 
-    if (m_bFirstSound != 0)
+    if (m_bFirstSound != FALSE)
     {
-        m_bFirstSound = 0;
+        m_bFirstSound = FALSE;
         m_nCurrentSound = 0;
         cResRef = m_pSounds->element[0];
     }
@@ -473,7 +473,7 @@ CResRef CSWCSoundObject::GetNextSound()
         m_nCurrentSound++;
         cResRef = m_pSounds->element[m_nCurrentSound];
     }
-    else if (m_bContinuous != 0)
+    else if (m_bContinuous != FALSE)
     {
         if (m_bRandomOrder != 0)
         {
@@ -493,9 +493,9 @@ void CSWCSoundObject::AIUpdate()
 {
     CResRef cResRef;
 
-    if (m_bPlaying == 0)
+    if (m_bPlaying == FALSE)
     {
-        if (m_bStreaming != 0)
+        if (m_bStreaming != FALSE)
         {
             if (m_pStreamingSource->IsPlaying() != 0)
             {
@@ -513,9 +513,9 @@ void CSWCSoundObject::AIUpdate()
     {
         UpdateTimeOfDay();
     }
-    if (m_bActiveNow == 0)
+    if (m_bActiveNow == FALSE)
     {
-        if (m_bStreaming == 0)
+        if (m_bStreaming == FALSE)
         {
             if (m_pSoundSource->IsHardwarePlayingSoundPleaseDontUseThis() != 0)
             {
@@ -529,15 +529,15 @@ void CSWCSoundObject::AIUpdate()
         return;
     }
 
-    int bLooping = GetLooping();
+    BOOL bLooping = GetLooping();
 
-    if (bLooping != 0)
+    if (bLooping != FALSE)
     {
-        if (m_bRestart != 0)
+        if (m_bRestart != FALSE)
         {
-            m_bRestart = 0;
-            m_bFirstSound = 1;
-            if (m_bStreaming == 0)
+            m_bRestart = FALSE;
+            m_bFirstSound = TRUE;
+            if (m_bStreaming == FALSE)
             {
                 m_pSoundSource->SetResRef(GetNextSound(), 0);
                 m_pSoundSource->SetVolume(m_nVolume);
@@ -549,10 +549,10 @@ void CSWCSoundObject::AIUpdate()
                 m_nSoundTimer = m_pStreamingSource->Play(GetNextSound(), 4, 0,
                                                         0, 0);
             }
-            if (m_nSoundTimer == 0 && m_bPlaying != 0)
+            if (m_nSoundTimer == 0 && m_bPlaying != FALSE)
             {
                 m_nIntervalTimer = 0;
-                m_bPlaying = 0;
+                m_bPlaying = FALSE;
             }
         }
         return;
@@ -589,15 +589,15 @@ void CSWCSoundObject::AIUpdate()
 
     if ((cResRef = GetNextSound()) == "0")
     {
-        if (m_bPlaying != 0)
+        if (m_bPlaying != FALSE)
         {
             m_nIntervalTimer = 0;
-            m_bPlaying = 0;
+            m_bPlaying = FALSE;
         }
         return;
     }
 
-    if (m_bStreaming == 0)
+    if (m_bStreaming == FALSE)
     {
         m_pSoundSource->SetResRef(cResRef, 0);
         m_pSoundSource->SetVolume(m_nVolume);
@@ -626,15 +626,15 @@ void CSWCSoundObject::AIUpdate()
         }
         else
         {
-            if (m_bPlaying != 0)
+            if (m_bPlaying != FALSE)
             {
                 m_nIntervalTimer = 0;
-                m_bPlaying = 0;
+                m_bPlaying = FALSE;
             }
             return;
         }
     }
-    if (m_bContinuous != 0 || m_nCurrentSound < m_pSounds->num - 1)
+    if (m_bContinuous != FALSE || m_nCurrentSound < m_pSounds->num - 1)
     {
         UpdateIntervalVariation();
     }

@@ -67,15 +67,15 @@ struct CGuiStringStruct
 struct CLiveContentStruct
 {
     CExoString m_sName;
-    int m_bCorrupt;
-    int m_bExists;
+    BOOL m_bCorrupt;
+    BOOL m_bExists;
 };
 
 struct CSWRumbleInstance
 {
     int m_nPattern;
     float m_fTime;
-    int m_bFirstUpdate;
+    BOOL m_bFirstUpdate;
 };
 
 struct CHostileHilite
@@ -105,10 +105,10 @@ class CSWCProjectile;
 class CSWCSoundObject;
 class CSWCTrigger;
 extern CExoInput* g_pExoInput;
-extern int g_bLeftMouseDown;
-extern int g_bMouseCameraRotateToggle;
+extern BOOL g_bLeftMouseDown;
+extern BOOL g_bMouseCameraRotateToggle;
 extern float g_fMouseSensitivity;
-extern int g_bShiftActionState;
+extern BOOL g_bShiftActionState;
 extern CSWGuiManager* g_pGuiMan;
 extern int g_nScreenWidth;
 extern int g_nScreenHeight;
@@ -161,7 +161,7 @@ struct CPlayBackEventNode
         nInputEvent = 0;
         nInputValue = 0;
         nPlayerId = 0;
-        bGuaranteed = 0;
+        bGuaranteed = FALSE;
         pMessage = NULL;
         nMessageSize = 0;
         fX = 0.0f;
@@ -181,7 +181,7 @@ struct CPlayBackEventNode
     int nInputEvent;
     int nInputValue;
     unsigned long nPlayerId;
-    int bGuaranteed;
+    BOOL bGuaranteed;
     unsigned char* pMessage;
     unsigned long nMessageSize;
     float fX;
@@ -194,7 +194,7 @@ struct CQueuedAnim
 {
     CExoString sAnimation;
     float fDuration;
-    int bLooping;
+    BOOL bLooping;
     unsigned short nAnimation;
 };
 
@@ -341,8 +341,8 @@ public:
 
     void DisableInput();
     void EnableInput();
-    int PerformXMouseMoveAction(int nX);
-    int PerformYMouseMoveAction(int nY);
+    BOOL PerformXMouseMoveAction(int nX);
+    BOOL PerformYMouseMoveAction(int nY);
     void HandleMouseClickInWorld();
 #ifndef _XBOX
     void PerformLButtonDownAction(int nArg);
@@ -355,22 +355,22 @@ public:
     void PerformMButtonDownAction();
     void PerformMButtonUpAction();
     void PerformZMouseMoveAction(int nZ);
-    void SetMouseCursor(int nCursor, int bCentered, int bMouseDown);
+    void SetMouseCursor(int nCursor, BOOL bCentered, BOOL bMouseDown);
     void RestoreMousePositionTo(int nX, int nY);
     void HideMouse(int nFlags);
     void ShowMouse(int nFlags);
-    int DismissInGameGUI();
+    BOOL DismissInGameGUI();
 #ifdef _XBOX
 
     void SetInputClass(int nClass);
-    void SetInputClass(int nClass, int) { SetInputClass(nClass); }  // PC 0x006200E0
+    void SetInputClass(int nClass, BOOL) { SetInputClass(nClass); }  // PC 0x006200E0
 #else
-    void SetInputClass(int nClass, int bHideInterface);
+    void SetInputClass(int nClass, BOOL bHideInterface);
 #endif
-    int ActionIconToMouseCursor(int nAction, int bMultipleActions);
-    CResRef ActionIconToCursorResref(int nAction, int bMultipleActions);
+    int ActionIconToMouseCursor(int nAction, BOOL bMultipleActions);
+    CResRef ActionIconToCursorResref(int nAction, BOOL bMultipleActions);
     void HandleMouseOver(unsigned long oidObject, const Vector& vPosition,
-                         int bForceUpdate);
+                         BOOL bForceUpdate);
 
     void GetDefaultActions();
     int SetDebugMode(int nDebugMode);
@@ -382,12 +382,12 @@ public:
     void DestroyWorldJournal();
     void DestroyQuestJournal();
     void JournalUpdated(int nType, int nIndex, const CExoString& sName);
-    int GetObjectName(unsigned long oidObject, CExoString& sName);
+    BOOL GetObjectName(unsigned long oidObject, CExoString& sName);
     void AddFeedbackMessage(unsigned short nType, CSWCCMessageData* pMessageData,
                             const CExoString& sMessage);
     void SetCharacterFile(unsigned long nDataSize, unsigned char* pCharacterData,
                          int nCharacterFileId);
-    void DisplayMainMenu(int bScanContent);
+    void DisplayMainMenu(BOOL bScanContent);
 #ifdef _XBOX
     void DisplayStartScreen();
     void ShutDownLegalScreen();
@@ -402,7 +402,7 @@ public:
     CSWCModule* GetModule();
     CSWCCreature* GetPlayerCreature();
 
-    int GetPlayerMovementInput();
+    BOOL GetPlayerMovementInput();
     CAurCamera* GetModuleCamera();
     CSWCPlayer* GetPlayerByGameObjectID(unsigned long oidObject);
     CSWCItem* GetItemByGameObjectID(unsigned long nId);
@@ -415,28 +415,28 @@ public:
     CSWCAreaOfEffectObject* GetAreaOfEffectByGameObjectID(
         unsigned long oidObject);
     CSWCSoundObject* GetSoundObjectByGameObjectID(unsigned long oidObject);
-    int GetPauseState(unsigned char nPauseType);
+    BOOL GetPauseState(unsigned char nPauseType);
     int GetControlledCharacterDead();
     CWorldTimer* GetActiveTimer(unsigned long nTimer);
     void AddToPauseExclusionList(unsigned long oidObject);
 #ifdef _XBOX
-    int SendSaveGameRequest(unsigned long nPlayerId,
-                            const CExoString& sSaveName);
+    BOOL SendSaveGameRequest(unsigned long nPlayerId,
+                             const CExoString& sSaveName);
 #else
-    int SendSaveGameRequest(unsigned long nPlayerId,
-                            const CExoString& sSaveName,
-                            const CExoString& sSaveDir);
+    BOOL SendSaveGameRequest(unsigned long nPlayerId,
+                             const CExoString& sSaveName,
+                             const CExoString& sSaveDir);
 #endif
-    int SendLoadGameRequest(unsigned long nPlayerId,
-                            const CExoString& sSaveName,
-                            const CExoString& sSaveDir);
+    BOOL SendLoadGameRequest(unsigned long nPlayerId,
+                             const CExoString& sSaveName,
+                             const CExoString& sSaveDir);
     CSWCPlayer* GetPlayerByPlayerID(unsigned long nPlayerId);
     void AttachPlayerGameObjectToArea();
     int InitializeInGameGUI();
 
     void InitializeClientOptions();
 #ifdef _XBOX
-    int AddPatchFiles(int bRemoveFirst);
+    int AddPatchFiles(BOOL bRemoveFirst);
 #endif
     void InitializeSoundOptions();
     void ServerModeChange(unsigned char nServerMode);
@@ -454,14 +454,14 @@ public:
     void SetHitcheckIgnoreList(List<CAurObject*>* pIgnoreList);
     int SetPlayerCreature(unsigned long oidObject);
     int HandleMessage(unsigned long nPlayerId, unsigned char* pMessage,
-                      unsigned long nSize, int bGuaranteed);
-    int ContinueMessageProcessing();
-    int Initialize();
+                      unsigned long nSize, BOOL bGuaranteed);
+    BOOL ContinueMessageProcessing();
+    BOOL Initialize();
     void ClearCameraInput();
-    int MainLoop();
+    BOOL MainLoop();
     void ProcessInput(float fElapsed);
     void UpdateSoundEngine();
-    CGuiAreaLoadscreen* StartLoadBar(int nType, char* sImage, int bShow);
+    CGuiAreaLoadscreen* StartLoadBar(int nType, char* sImage, BOOL bShow);
     void DoPassiveSelection(float fElapsed);
     int Uninitialize();
     int ReadVideoModeSettings(unsigned long* pnWidth, unsigned long* pnHeight,
@@ -470,15 +470,15 @@ public:
     unsigned long GetNearestVideoMode(unsigned long nWidth, unsigned long nHeight,
                                       unsigned char nBitsPerPixel, unsigned long nRefreshRate);
     unsigned long GetVideoMode(unsigned long nWidth, unsigned long nHeight, unsigned char nBitsPerPixel, unsigned long nRefreshRate);
-    void ReadAndSetVideoMode(int bStartup, int bFullScreen);
+    void ReadAndSetVideoMode(BOOL bStartup, BOOL bFullScreen);
     void UpdateCamera(float fDeltaTime);
 
     enum { CAMERA_TURN_INPUT = 0x11C, CAMERA_SCROLL_PIXELS = 40,
            CAMERA_EDGE_MIN_PIXELS = 2, CAPTURE_EVENTS_RECORD = 1 };
     void AddDownloadedResources();
-    int AttachPatchFiles(int bAttach);
+    BOOL AttachPatchFiles(BOOL bAttach);
 #ifndef _XBOX
-    int StartServices(int nServices, const CExoString& sModule,
+    int StartServices(BOOL nServices, const CExoString& sModule,
                       const CExoString& sLoadMusic, const CExoString& sLoadScreen,
                       unsigned long nPlayerId);
 #else
@@ -487,7 +487,7 @@ public:
     void SetEventDescriptions();
     void StopServices();
     enum DoDLResDirParam { DLRESDIR_ADD = 0, DLRESDIR_REMOVE = 1 };
-    void DoDownloadedResourceDirectories(DoDLResDirParam nParam, int bFlag);
+    void DoDownloadedResourceDirectories(DoDLResDirParam nParam, BOOL bFlag);
 
     enum InputContext
     {
@@ -515,15 +515,15 @@ public:
     void ShutDownToMainMenu();
     void ShowServerMem();
     void ShutDownLoadGameLoadBar();
-    int SetVideoMode(unsigned long nVideoMode);
-    int SetVideoMode(unsigned long nVideoMode, unsigned char nModeSelection);
+    BOOL SetVideoMode(unsigned long nVideoMode);
+    BOOL SetVideoMode(unsigned long nVideoMode, unsigned char nModeSelection);
     int SetTexturePack(unsigned char nTexturePack);
-    int SetTexturePack(unsigned char nTexturePack, int bApplyNow);
+    int SetTexturePack(unsigned char nTexturePack, BOOL bApplyNow);
     void LoadItemDropSoundList();
     CResRef GetItemDropSound(unsigned char nType);
     void EndLoadBar();
     void RestartMoviesIfNecessary();
-    void StartMenuMusic(int bCultTheme, int nVolume, int nPriorityGroup);
+    void StartMenuMusic(BOOL bCultTheme, int nVolume, int nPriorityGroup);
 
     enum { MENU_MUSIC_VOLUME = 127, MENU_MUSIC_PRIORITY_GROUP = 2 };
     void StopMenuMusic();
@@ -531,21 +531,21 @@ public:
     void StartLoadMusic();
     unsigned char GetActivePauseState();
     void QueryExitProgram();
-    void SetInputActive(int bActive, int bClearEvents);
+    void SetInputActive(BOOL bActive, BOOL bClearEvents);
     void TurnOffKeyboardModal();
     int IsPlayerCreature(CSWCCreature* pCreature);
-    void ShowLoadScreen(int bFade, int bPlayMusic, int bSaving);
+    void ShowLoadScreen(BOOL bFade, BOOL bPlayMusic, BOOL bSaving);
 #ifdef _XBOX
-    void HideLoadScreen(int bFade);
+    void HideLoadScreen(BOOL bFade);
 #else
-    void HideLoadScreen(int bFade, int bUpdateScreen);
+    void HideLoadScreen(BOOL bFade, BOOL bUpdateScreen);
 #endif
     int GetLoadScreenVisible();
     CExoString& SetPlayerCharacterName(const CExoString& sName);
     CExoString& GetPlayerCharacterName();
     int GetAreaNotReadyToDisplay() { return m_nAreaNotReadyToDisplay; }
-    int PlayLoadModuleMovies();
-    int PlayMovie(const CExoString& sMovie, int& nResult, int bAnyButtonSkips, int bNoMusic);
+    BOOL PlayLoadModuleMovies();
+    int PlayMovie(const CExoString& sMovie, int& nResult, BOOL bAnyButtonSkips, BOOL bNoMusic);
     void StallServerCode();
 #ifdef _XBOX
     int WaitForMovie();
@@ -553,36 +553,36 @@ public:
     int WaitForMovie(int nFlags);
 #endif
     void StopMovie();
-    int IsOnExclusionList(unsigned long oidObject);
+    BOOL IsOnExclusionList(unsigned long oidObject);
     void InitializeMoviePlayer();
     void UpdateMoviePlayer();
     void ShutDownMoviePlayer();
     int IsMoviePlaying();
-    int AddMovieToExoArrayList(const CExoString& sMovie,
-                               CExoArrayList<CExoString>& lstMovies);
+    BOOL AddMovieToExoArrayList(const CExoString& sMovie,
+                                CExoArrayList<CExoString>& lstMovies);
     int PlayMoviesInExoArrayList(CExoArrayList<CExoString>& lstMovies,
                                  int& nResult, int nWait, int nMode,
                                  CExoArrayList<int>* lstSkippable);
     int AddMoveToModuleMovie(const CExoString& sMovie);
     void IndicateObject(CSWCObject* pObject, int nFlags);
 
-    void ShowObject(CSWCObject* pObject, int bLookAt, int bMoveCamera,
-                   int bUserAction);
-    CSWCObject* SelectNearestObject(int bReverse, unsigned char nFilter);
+    void ShowObject(CSWCObject* pObject, BOOL bLookAt, BOOL bMoveCamera,
+                   BOOL bUserAction);
+    CSWCObject* SelectNearestObject(BOOL bReverse, unsigned char nFilter);
     void ResetDriveAcceleration();
     void BarkString(unsigned long oidObject, const CExoString& sText,
                    const CResRef& cSound, int nFlags);
     void StopSoundPlayingInDialog();
     int IsSoundPlayingInDialog();
     int GetPausedByCombat();
-    void SetPausedByCombat(int bPaused, unsigned char nPauseType, int bForce);
-    void ChangeCharacter(int nCharacter, int bPlaySound);
-    int SetGameOver(int bGameOver);
+    void SetPausedByCombat(BOOL bPaused, unsigned char nPauseType, BOOL bForce);
+    void ChangeCharacter(int nCharacter, BOOL bPlaySound);
+    int SetGameOver(BOOL bGameOver);
     void SetGameSpeed(float fSpeed);
     void RunDeathSequence();
     void UpdateDeathSequence();
     void SetLastPartyMemberTempKilled(unsigned long oidObject);
-    void SetCanSendDialog(int bCanSend);
+    void SetCanSendDialog(BOOL bCanSend);
     void SetCaptureEventPlayBackRate(int nRate);
     void SetCaptureEvents(const CExoString& sFileName);
     void SetCaptureEventPlayBack(const CExoString& sFileName);
@@ -590,13 +590,13 @@ public:
     void HurryDeathSequence();
     int GetCanSendDialog(unsigned long oidSpeaker, unsigned long oidListener,
                          CSWSDialog* pDialog);
-    int GetClientRangedAnimation(unsigned long oidAttacker, int nAttackType, int bOverride, int nOverrideAnimation);
+    int GetClientRangedAnimation(unsigned long oidAttacker, int nAttackType, BOOL bOverride, int nOverrideAnimation);
     int GetClientMeleeAnimation(unsigned long oidAttacker, unsigned long oidTarget,
-                                unsigned short nAnimation, int nAttack, int bOverride, int nOverrideAnimation);
+                                unsigned short nAnimation, int nAttack, BOOL bOverride, int nOverrideAnimation);
     void SetLoadScreenByModuleName(const CExoString& sModule);
 #ifdef _XBOX
 
-    void MountDownloadedContent(int bRemove, int bShowProgress);
+    void MountDownloadedContent(BOOL bRemove, BOOL bShowProgress);
     void AddCorruptContentMessage();
 #endif
 #ifdef _XBOX
@@ -604,18 +604,18 @@ public:
 #else
     int SetLoadMusic(const CExoString& sMusic);
 #endif
-    void SetLoadBarProgress(int nProgress, int bUpdateHint);
+    void SetLoadBarProgress(int nProgress, BOOL bUpdateHint);
     void DisplayOptionsLoadError();
     void UpdateLoadingScreenHint();
-    void SetLastTarget(unsigned long oidObject, int bChanged);
+    void SetLastTarget(unsigned long oidObject, BOOL bChanged);
     void SetRunScript(const CExoString& sScript);
     void UpdateRoom(const Vector& vPosition);
-    void StartPazaakGame(int nSideDeck, const CExoString& sEndScript, int nWager, int bTutorial,
+    void StartPazaakGame(int nSideDeck, const CExoString& sEndScript, int nWager, BOOL bTutorial,
                         unsigned long oidOpponent);
-    void EndPazaakGame(int nResult, int nWager, int bPlayAgain,
+    void EndPazaakGame(int nResult, int nWager, BOOL bPlayAgain,
                       unsigned long oidOpponent);
-    int CrownFutureLeader();
-    int PlayRumblePattern(int nPattern);
+    BOOL CrownFutureLeader();
+    BOOL PlayRumblePattern(int nPattern);
     int StopRumblePattern(int nPattern);
     void UpdateRumble(float fDeltaTime);
     void TogglePartyFollow();
@@ -637,7 +637,7 @@ public:
     };
     void AddFloatyText(unsigned long oidObject, unsigned char nType, int nValue);
     CExoString GetGUIString(unsigned long nStrRef);
-    void SetAutoPaused(int bAuto, unsigned char nPauseType);
+    void SetAutoPaused(BOOL bAuto, unsigned char nPauseType);
     void SetLoadScreenHint(unsigned long nHint);
     unsigned long GetLoadScreenHint();
     void EnableVideoEffect(int nEffect);
@@ -651,7 +651,7 @@ public:
     int SaveOptions();
     int LoadOptions();
     void DoQuickSave();
-    int ChangeCharacterToNextLivingPartyMember(int bCheckDead, int bPlaySound,
+    int ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
                                                unsigned char nPartyMembers);
 #ifdef _XBOX
     int ChangeCharacterToNextLivingPartyMember(int nA, int nB);
@@ -667,7 +667,7 @@ public:
     enum { CLIENT_VIDEO_EFFECT_DISABLED = -2, AUTO_PAUSE_TYPE_UNSET = 0xFF,
            TUTORIAL_REASON_UNSET = 0xFF };
     CExoString GetLoadMusicByModuleName(const CExoString& sModule);
-    void SetPauseState(unsigned char nPauseState, int bPause,
+    void SetPauseState(unsigned char nPauseState, BOOL bPause,
                       CExoLinkedList<unsigned long>* pExclusionList);
     void ClearPauseExclusionList();
 
@@ -680,7 +680,7 @@ public:
     void BusyWaitMuteSound();
     void SetMouseMode(unsigned char nMode);
 #ifndef _XBOX
-    void SetToolTipInstantMode(int bInstant);
+    void SetToolTipInstantMode(BOOL bInstant);
 #endif
     void CancelMovie();
     void FadeAndStopStreamingSoundSource(CExoStreamingSoundSource* pSource,
@@ -689,10 +689,10 @@ public:
     void StopCreditSequence();
     void PlayCharacterSelectSound(CSWCCreature* pCreature);
     void EnableMouseAtEndOfLoadModuleMovie();
-    void SetEvilEndingHackInProgress(int bInProgress);
+    void SetEvilEndingHackInProgress(BOOL bInProgress);
     int AddMovieToMovieQueue(const CExoString& sMovie, int nFlags);
     int PlayMovieQueue(int nFlags);
-    int IsValidResolution(unsigned long nWidth, unsigned long nHeight);
+    BOOL IsValidResolution(unsigned long nWidth, unsigned long nHeight);
     CExoString GetDisplayCharacterForKey(int nKey);
     int DontUseThisSetPlayerCreature(unsigned long oidObject);
     void UpdateHostileHilite(float fElapsedTime);
@@ -730,12 +730,12 @@ public:
     {
         CPazaakData()
         {
-            m_bIsRunning = 0;
+            m_bIsRunning = FALSE;
             m_nResult = 0;
             m_nWager = 0;
             m_nSideDeck = 0;
         }
-        int m_bIsRunning;
+        BOOL m_bIsRunning;
         CExoString m_sEndScript;
         int m_nWager;
         int m_nResult;
@@ -760,7 +760,7 @@ public:
     int m_nCameraScrollX;
     int m_nCameraScrollY;
     unsigned char m_nCameraScrollZ[4];
-    int m_bClientImeUI;
+    BOOL m_bClientImeUI;
     CExoImeUI* m_pImeUI;
 #ifdef _XBOX
     int m_nDriveMode;
@@ -771,7 +771,7 @@ public:
     int m_nDriveTimeHigh;
     int m_nDriveInputTimeLow;
     int m_nDriveInputTimeHigh;
-    int m_bDriveAborted;
+    BOOL m_bDriveAborted;
     int m_anKeyboardModal[7];
 #ifdef _XBOX
     float m_fLeftX;
@@ -791,7 +791,7 @@ public:
     unsigned short m_nServerMode;
     unsigned char m_aUnmapped14A[0x2];
     CSWCMessage* m_pSWCMessage;
-    int m_bScreenShot;
+    BOOL m_bScreenShot;
     int m_nScreenShot;
     char m_szScreenShot[SCREENSHOT_NAME_LENGTH];
     CExoLinkedList<CQueuedAnim> m_lstPlayerAnimations;
@@ -802,7 +802,7 @@ public:
     int m_nPlayerAnimationFlags;
     unsigned char m_nPlayerAnimationState;
     unsigned char m_aUnmapped17D[11];
-    int m_bSuppressLoadBar;
+    BOOL m_bSuppressLoadBar;
     int m_nLoadBarState;
     CExoLinkedList<unsigned long> m_lstHitcheckIgnore;
     int m_nDebugMode;
@@ -812,9 +812,9 @@ public:
     unsigned long m_nVideoMode;
     unsigned char m_nTexturePack;
     unsigned char m_aUnmapped1A5[3];
-    int m_bEndGamePending;
-    int m_bShowEndGameDeathMessage;
-    int m_bGuiGameSlow;
+    BOOL m_bEndGamePending;
+    BOOL m_bShowEndGameDeathMessage;
+    BOOL m_bGuiGameSlow;
     unsigned char* m_pCharacterFile;
     unsigned long m_nCharacterFileSize;
     int m_nCharacterFileId;
@@ -824,43 +824,43 @@ public:
     SPauseState m_PauseState;
     unsigned char m_aUnmapped1CD[0x3];
     CExoLinkedList<unsigned long>* m_pPauseExclusionList;
-    int m_bViewTriggers;
+    BOOL m_bViewTriggers;
     CExoArrayList<CExoString> m_aTextureNames;
     CExoString m_sTexturePack;
-    int m_bStartMenuMusicOnMovieEnd;
-    int m_bSendAreaLoadedMessageAfterMovie;
+    BOOL m_bStartMenuMusicOnMovieEnd;
+    BOOL m_bSendAreaLoadedMessageAfterMovie;
     unsigned char m_bMoviePending[4];
-    int m_bMovieDisabled;
-    int m_bSkipIntro;
-    int m_bEnableMouseAtEndOfLoadModuleMovie;
-    int m_bClientInitialized;
-    int m_bApplicationIdsMatch;
+    BOOL m_bMovieDisabled;
+    BOOL m_bSkipIntro;
+    BOOL m_bEnableMouseAtEndOfLoadModuleMovie;
+    BOOL m_bClientInitialized;
+    BOOL m_bApplicationIdsMatch;
     Vector m_vLastWalkToPoint;
     unsigned char m_aUnmapped218[8];
-    int m_bInStartNewModule;
+    BOOL m_bInStartNewModule;
     unsigned long m_oidLastDialogSpeaker;
-    int m_bCanSendDialog;
+    BOOL m_bCanSendDialog;
     int m_nCanSendDialogTime;
-    int m_bDialogSent;
-    int m_bDialogModelsSent;
+    BOOL m_bDialogSent;
+    BOOL m_bDialogModelsSent;
     CExoStreamingSoundSource* m_pMenuMusic;
     CExoStreamingSoundSource* m_pLoadMusic;
-    int m_bSaveStallEventSuppressed;
-    int m_bRenderTilePathNodes;
-    int m_bModuleServicesActive;
-    int m_bModuleServicesPending;
-    int m_bExitGame;
-    int m_bExitGamePending;
-    int m_bReachedMainMenu;
-    int m_bShowWalkToRingVFX;
+    BOOL m_bSaveStallEventSuppressed;
+    BOOL m_bRenderTilePathNodes;
+    BOOL m_bModuleServicesActive;
+    BOOL m_bModuleServicesPending;
+    BOOL m_bExitGame;
+    BOOL m_bExitGamePending;
+    BOOL m_bReachedMainMenu;
+    BOOL m_bShowWalkToRingVFX;
 #ifdef _XBOX
     unsigned char m_nCodeWord;
 #endif
 
     int m_nCharacterExportState;
-    int m_bShutDownToMainMenuPending;
-    int m_bOptionsPanelOpen;
-    int m_bAreaSoundsHeld;
+    BOOL m_bShutDownToMainMenuPending;
+    BOOL m_bOptionsPanelOpen;
+    BOOL m_bAreaSoundsHeld;
     CSWParty* m_pSWParty;
     CSWGuiManager* m_pSWGuiManager;
     CSWGuiLoadScreen* m_pGuiLoadScreen;
@@ -869,7 +869,7 @@ public:
     CSWGuiPanel* m_pStartupPanel;
     int m_nAreaNotReadyToDisplay;
     unsigned long m_oidReattachedCreature;
-    int m_bPlayerCharacterNameSet;
+    BOOL m_bPlayerCharacterNameSet;
     CExoString m_sPlayerCharacterName;
     int m_nControlType;
     CSWPlayerControl* m_pPlayerControl;
@@ -881,9 +881,9 @@ public:
 #ifndef _XBOX
     unsigned long m_oidLastClickedOnTarget;
 #endif
-    int m_bInputDisabled;
+    BOOL m_bInputDisabled;
     int m_nGameOver;
-    int m_bGameOverPending;
+    BOOL m_bGameOverPending;
 
     unsigned long m_nDeathSequenceLastTime;
     float m_fDeathSequenceElapsed;
@@ -896,20 +896,20 @@ public:
 #endif
     CExoString m_sLoadScreenImage;
     CExoString m_sLoadMusic;
-    int m_bShowLoadScreen;
+    BOOL m_bShowLoadScreen;
     int m_nLoadFromIFO;
     CExoArrayList<CHostileHilite> m_aHostileHilites;
     int m_nCombatMode;
-    int m_bEnemySighted;
+    BOOL m_bEnemySighted;
 #ifndef _XBOX
-    int m_bMineSighted;
+    BOOL m_bMineSighted;
 #endif
-    int m_bRunScript;
+    BOOL m_bRunScript;
     CExoString m_sRunScript;
     unsigned long m_oidFutureLeader;
 #ifdef _XBOX
 
-    int m_bMinGlobalRim;
+    BOOL m_bMinGlobalRim;
 #endif
     int m_nLoadingSaveGame;
     CExoArrayList<CSWRumblePattern> m_aRumblePatterns;
@@ -925,7 +925,7 @@ public:
     float m_fTargetChanging;
     SPauseFlags m_PauseFlags;
 #ifndef _XBOX
-    int m_bTogglePause;
+    BOOL m_bTogglePause;
     SAutoPauseFlags m_AutoPauseFlags;
 #endif
     unsigned char m_nTogglePauseType;
@@ -973,26 +973,26 @@ public:
     unsigned char m_nGamePlayHint;
     unsigned char m_nStoryHint;
     unsigned char m_aUnmapped492[0x2];
-    int m_bMainMenuTransition;
+    BOOL m_bMainMenuTransition;
     unsigned char m_nModuleResourcesLoaded;
     unsigned char m_aUnmapped499[3];
-    int m_bEndGameInputLocked;
+    BOOL m_bEndGameInputLocked;
     int m_nEndGameInputLockTime;
 #ifndef _XBOX
     unsigned long m_oidMouseOverTarget;
     Vector m_vMouseOverPosition;
 #endif
 #ifndef _XBOX
-    int m_bCharacterChangeInProgress;
-    int m_bCreditSequenceInProgress;
-    int m_bEvilEndingHackInProgress;
-    int m_bAllowHighMonitorFrequency;
+    BOOL m_bCharacterChangeInProgress;
+    BOOL m_bCreditSequenceInProgress;
+    BOOL m_bEvilEndingHackInProgress;
+    BOOL m_bAllowHighMonitorFrequency;
     int m_nSoundPausedByCombat;
 
     CExoArrayList<CSWGuiInterfaceAction> m_aDefaultActions;
 #else
 
-    int m_bMissingFilePending;
+    BOOL m_bMissingFilePending;
     unsigned char m_nMissingFileType[4];
 
     int m_nMouseX;
@@ -1041,9 +1041,9 @@ public:
     int GetTokenPair(unsigned char* pData, unsigned long nSize,
                      CExoString& sCategory, CExoString& sName,
                      CExoString& sValue);
-    int SendSysAdminToServerMessage(const CExoString& sMessage);
-    int HandleServerToSysAdminMessage(unsigned char* pData,
-                                      unsigned long nSize);
+    BOOL SendSysAdminToServerMessage(const CExoString& sMessage);
+    BOOL HandleServerToSysAdminMessage(unsigned char* pData,
+                                       unsigned long nSize);
 };
 
 #endif

@@ -94,7 +94,7 @@ CSWGuiLevelUpCharGen::CSWGuiLevelUpCharGen(CSWGuiManager* pManager,
     }
     CAurScene* pScene = m_viewModel.m_cScene.m_pScene;
     CAurCamera* pCamera = m_viewModel.m_cScene.m_pCamera;
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
         m_viewModel.m_cScene.AddModel("charrec_light", -1);
@@ -363,7 +363,7 @@ void CSWGuiLevelUpCharGen::BeginPlayGame()
     {
         g_pAppManager->m_pClientExoApp->SetPausedByCombat(0, 0, 0);
     }
-    if (g_bCreateAllGUIs == 0 && m_nInputClass != 2)
+    if (g_bCreateAllGUIs == FALSE && m_nInputClass != 2)
     {
         pPanel = m_pInGameCharacter;
         pPanel->m_bDeferredRemoval = 0;
@@ -476,7 +476,7 @@ void CSWGuiLevelUpCharGen::CancelLevelUp()
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
         pCharacter->AttachModel();
-        if (g_bCreateAllGUIs == 0 && m_nInputClass != 2)
+        if (g_bCreateAllGUIs == FALSE && m_nInputClass != 2)
         {
             pPanel = m_pInGameCharacter;
             pPanel->m_bDeferredRemoval = 0;
@@ -542,7 +542,7 @@ static inline void TraceLevelUpCharGen()
 }
 
 #ifdef _XBOX
-void CSWGuiLevelUpCharGen::SetBackPromptEnabled(int bEnabled)  // Xbox 0x00122350
+void CSWGuiLevelUpCharGen::SetBackPromptEnabled(BOOL bEnabled)  // Xbox 0x00122350
 {
     m_lblBack.m_bEnabled = bEnabled;
     m_lblB.m_bEnabled = bEnabled;

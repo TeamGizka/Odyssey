@@ -13,29 +13,29 @@ public:
     virtual ~CSWCAnimBaseHead();
 
     virtual Gob* GetModel(unsigned char nModel);
-    virtual int LoadModel(const CResRef& cModel, unsigned char nModel);
-    virtual int ReplaceTexture(unsigned char nModel, const CResRef& cOld,
-                               const CResRef& cNew, int bSave);
-    virtual int ReplaceTexture(const CResRef& cOld, const CResRef& cNew,
-                               int bSave);
-    virtual int ReplaceTexture(unsigned char nModel, const CResRef& cOld,
-                               const CResRef& cNew, unsigned long nCount,
-                               unsigned short* pParts, int bSave,
-                               unsigned long nStart);
-    virtual int ReplaceTexture(const CResRef& cOld, const CResRef& cNew,
-                               unsigned long nCount, unsigned short* pParts,
-                               int bSave, unsigned long nStart);
-    virtual int RestoreTexture();
-    virtual int RestoreTexture(unsigned char nModel);
+    virtual BOOL LoadModel(const CResRef& cModel, unsigned char nModel);
+    virtual BOOL ReplaceTexture(unsigned char nModel, const CResRef& cOld,
+                                const CResRef& cNew, BOOL bSave);
+    virtual BOOL ReplaceTexture(const CResRef& cOld, const CResRef& cNew,
+                                BOOL bSave);
+    virtual BOOL ReplaceTexture(unsigned char nModel, const CResRef& cOld,
+                                const CResRef& cNew, unsigned long nCount,
+                                unsigned short* pParts, BOOL bSave,
+                                unsigned long nStart);
+    virtual BOOL ReplaceTexture(const CResRef& cOld, const CResRef& cNew,
+                                unsigned long nCount, unsigned short* pParts,
+                                BOOL bSave, unsigned long nStart);
+    virtual BOOL RestoreTexture();
+    virtual BOOL RestoreTexture(unsigned char nModel);
     virtual int EnableBumpedOutShell(const CResRef& cTexture, float fHeight);
     virtual int DisableBumpedOutShell();
-    virtual int SetMotionBlur(int bBlur);
+    virtual int SetMotionBlur(BOOL bBlur);
     virtual void UnloadModel();
     virtual void UnloadModel(unsigned char nModel);
-    virtual int SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap);
-    virtual int SetEnvMap(unsigned char nModel, int nType, int nFlags,
-                          const CResRef& cEnvMap);
-    virtual int RestoreEnvMap();
+    virtual BOOL SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap);
+    virtual BOOL SetEnvMap(unsigned char nModel, int nType, int nFlags,
+                           const CResRef& cEnvMap);
+    virtual BOOL RestoreEnvMap();
     virtual void TurnOnShadows();
     virtual void TurnOffShadows();
     virtual void EnableDistortion();
@@ -51,7 +51,7 @@ public:
     unsigned char m_nPartStart;
     unsigned char m_nPartMask[2];
     CResRef m_cReplacedTexture;
-    int m_bTextureReplaced;
+    BOOL m_bTextureReplaced;
     CResRef m_cEnvMap;
     int m_nEnvMapType;
 

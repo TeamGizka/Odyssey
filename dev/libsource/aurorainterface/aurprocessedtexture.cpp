@@ -182,7 +182,7 @@ int CAuroraProcessedTexture::ReadProcessedTextureHeader(
     return 1;
 }
 // PC 0x0070F980  Xbox 0x002F9C20
-CAuroraProcessedTexture::CAuroraProcessedTexture(CResRef cResRef, int bRequest)
+CAuroraProcessedTexture::CAuroraProcessedTexture(CResRef cResRef, BOOL bRequest)
     : CResHelper<CResTPC, RESTYPE_TPC>()
 {
     SetResRef(cResRef, bRequest);

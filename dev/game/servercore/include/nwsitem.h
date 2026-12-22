@@ -162,7 +162,7 @@ public:
     unsigned char m_nParam1Value;
     unsigned char m_nChanceAppear;
     unsigned char m_aUnmapped0B[1];
-    int m_bUseable;
+    BOOL m_bUseable;
     unsigned char m_nUsesPerDay;
     unsigned char m_nUpgradeType;
     unsigned char m_aUnmapped12[2];
@@ -211,7 +211,7 @@ public:
     void SetNumActiveProperties(int nNumProperties);
     void SetNumPassiveProperties(int nNumProperties);
 
-    int ActiveProperty(unsigned short nPropertyType);
+    BOOL ActiveProperty(unsigned short nPropertyType);
     unsigned long GetDamageFlags();
     void GetPropertyDamageRange(unsigned short nCostValue,
                                 int& nMinDamage, int& nMaxDamage);
@@ -220,9 +220,9 @@ public:
     void AddProperty(unsigned short nPropertyType, unsigned short nSubtype,
                      unsigned short nCostValue, unsigned char nParam1Value,
                      CExoArrayList<CExoString>& aStrings);
-    void SetIdentified(int bIdentified);
+    void SetIdentified(BOOL bIdentified);
     void OpenInventory(unsigned long oidOpener);
-    void CloseInventory(unsigned long oidCloser, int bUpdatePlayer);
+    void CloseInventory(unsigned long oidCloser, BOOL bUpdatePlayer);
     void CloseItemForAllPlayers();
     CExoString GetPropertyDescription();
     int GetCost();
@@ -243,30 +243,30 @@ public:
     void DecrementUses(int nPropertyIndex, unsigned long oidUser);
     CSWItemProperty* GetPassiveProperty(int nIndex);
     int GetWeight();
-    void PowerItem(int bPower, int bAnimate, int bSilent);
+    void PowerItem(BOOL bPower, BOOL bAnimate, BOOL bSilent);
     int IsLightsaber();
     CSWSItem* SplitItem(int nCount);
-    int CopyItem(CSWSItem* pItem);
-    int CompareItem(CSWSItem* pItem);
-    int AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
-                    int bDisplayFeedback);
-    int MergeItem(CSWSItem* pItem);
-    int SaveContainerItems(CResGFF* pRes, CResStruct* pStruct);
+    BOOL CopyItem(CSWSItem* pItem);
+    BOOL CompareItem(CSWSItem* pItem);
+    BOOL AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
+                     BOOL bDisplayFeedback);
+    BOOL MergeItem(CSWSItem* pItem);
+    BOOL SaveContainerItems(CResGFF* pRes, CResStruct* pStruct);
     void ReadContainerItemsFromGff(CResGFF* pRes, CResStruct* pStruct);
-    int LoadFromTemplate(const CResRef& cResRef);
+    BOOL LoadFromTemplate(const CResRef& cResRef);
     void LoadDataFromGff(CResGFF* pRes, CResStruct* pStruct);
     unsigned char GetUpgradableType(C2DA* pTable);
     void RemoveFromArea();
     int AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                  int bLoadingGame);
-    int GetPropertyByTypeExists(unsigned short nPropertyType,
-                                unsigned short nSubtype);
-    int GetExistsHigherValuedProperty(unsigned short nPropertyType,
-                                      unsigned short nSubtype,
-                                      unsigned short nCostValue);
-    int GetPropertyByType(CSWItemProperty** ppProperty,
-                          unsigned short nPropertyType,
-                          unsigned short nSubtype);
+                  BOOL bLoadingGame);
+    BOOL GetPropertyByTypeExists(unsigned short nPropertyType,
+                                 unsigned short nSubtype);
+    BOOL GetExistsHigherValuedProperty(unsigned short nPropertyType,
+                                       unsigned short nSubtype,
+                                       unsigned short nCostValue);
+    BOOL GetPropertyByType(CSWItemProperty** ppProperty,
+                           unsigned short nPropertyType,
+                           unsigned short nSubtype);
 
     void GetPropertyChanceDurationDC(unsigned short nCostValue,
                                     unsigned char nParam1Value,
@@ -316,17 +316,17 @@ public:
     unsigned long m_bDeleting : 1;
     unsigned long m_nUnknown289Rest : 23;
     // PC 0x004EAD70
-    void SetDropable(int bDropable)
+    void SetDropable(BOOL bDropable)
     {
         m_bDropable = bDropable;
     }
-    void SetStolen(int bStolen);
-    void SetPickpocketable(int bPickpocketable);
-    void SetNonEquippable(int bNonEquippable);
-    void SetNewItem(int bNewItem);
+    void SetStolen(BOOL bStolen);
+    void SetPickpocketable(BOOL bPickpocketable);
+    void SetNonEquippable(BOOL bNonEquippable);
+    void SetNewItem(BOOL bNewItem);
     int GetUpgrades();
     // PC 0x004EADA0  Xbox 0x000FA570
-    int GetIsUpgradeActive(unsigned char nUpgradeType)
+    BOOL GetIsUpgradeActive(unsigned char nUpgradeType)
     {
         return nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
             ((UPGRADE_PROPERTY_MASK << nUpgradeType) & m_nUpgrades) != 0;
@@ -340,19 +340,19 @@ public:
     unsigned short m_nInventoryIndex;
     unsigned char m_aUnmapped29A[2];
 
-    int SaveItem(CResGFF* pRes, CResStruct* pStruct);
-    int LoadItem(CResGFF* pRes, CResStruct* pStruct);
+    BOOL SaveItem(CResGFF* pRes, CResStruct* pStruct);
+    BOOL LoadItem(CResGFF* pRes, CResStruct* pStruct);
     void GetSortedPropertyStrings(CExoArrayList<CExoString>& aStrings,
                                   CExoString& sString);
-    void SetPossessor(unsigned long oidPossessor, int bRunScripts, int bDisplayFeedback,
+    void SetPossessor(unsigned long oidPossessor, BOOL bRunScripts, BOOL bDisplayFeedback,
                       unsigned long oidRepository);
 
     void ApplyItemProperties(CSWSCreature* pCreature, unsigned long nSlot,
-                             int bLoading);
+                             BOOL bLoading);
     void RemoveItemProperties(CSWSCreature* pCreature, unsigned long nSlot);
     int ComputeArmorClass();
-    int SaveItemProperties(CResGFF* pResGFF, CResStruct* pResStruct);
-    int RestoreUsedActiveProperties(int bRestoreAll);
+    BOOL SaveItemProperties(CResGFF* pResGFF, CResStruct* pResStruct);
+    int RestoreUsedActiveProperties(BOOL bRestoreAll);
     unsigned short GetUsedActivePropertyUsesLeft(unsigned char nProperty);
     void UpdateUsedActiveProperties();
     void InitRepository(unsigned long oidOwner);
@@ -372,7 +372,7 @@ public:
 class CItemRepository
 {
 public:
-    CItemRepository(unsigned long oidOwner, int bPartyInventory);
+    CItemRepository(unsigned long oidOwner, BOOL bPartyInventory);
     ~CItemRepository();
     void ClearNewItems(CExoArrayList<unsigned long>* pNewItems);
     int ClearItems();
@@ -380,10 +380,10 @@ public:
     unsigned long ItemListGetItemObjectID(int nIndex);
     int CalculateContentsWeight();
     int SetParentId(unsigned long oidParent);
-    int RemoveItem(CSWSItem* pItem);
-    int AddItem(CSWSItem** ppItem, int bMergeItem, int bUpdatePossessor, int bNewItem);
+    BOOL RemoveItem(CSWSItem* pItem);
+    BOOL AddItem(CSWSItem** ppItem, BOOL bMergeItem, BOOL bUpdatePossessor, BOOL bNewItem);
     int GetNumItems() { return m_lstItems.num; }
-    int GetItemInRepository(CSWSItem* pItem, int bCheckContainers);
+    int GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers);
     void InsertItem(CSWSItem* pItem, int nIndex);
 
     unsigned long m_oidOwner;

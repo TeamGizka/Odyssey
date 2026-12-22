@@ -34,8 +34,8 @@ public:
     int WeldRoom(CSWSRoom& other, float fTolerance);
     void ComputeMeshNormals();
     int SetRoomAdjacency(CSWSRoom& other, int nEdge, int nOtherEdge);
-    int ClearLineOfSight(Vector vStart, Vector vEnd, Vector* pvHit,
-                         unsigned long* pnFace);
+    BOOL ClearLineOfSight(Vector vStart, Vector vEnd, Vector* pvHit,
+                          unsigned long* pnFace);
     Vector GetNormalOfPoint(int nFace);
 
     CSWRoomSurfaceMesh* m_pWalkMesh;

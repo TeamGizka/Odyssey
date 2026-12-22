@@ -28,8 +28,8 @@
 #include <float.h>
 
 
-int g_bEnableFogOfWar = 1;
-int g_bShowFogOfWar = 1;
+BOOL g_bEnableFogOfWar = TRUE;
+BOOL g_bShowFogOfWar = TRUE;
 // PC 0x006927B0
 void CSWGuiInGameMap::OnUpArrowPressed(CSWGuiControl* pControl)
 {
@@ -138,11 +138,11 @@ void CSWGuiInGameMap::ReturnToEbonHawk(CSWGuiControl* pControl)
         if (g_pAppManager->m_pClientExoApp->DismissInGameGUI())
         {
             g_pAppManager->m_pClientExoApp->GetInGameGui()
-                ->m_bTransitionScriptRunning = 1;
+                ->m_bTransitionScriptRunning = TRUE;
             CExoString sScript("k_sup_gohawk");
             g_pVirtualMachine->RunScript(&sScript, 0, 0);
             g_pAppManager->m_pClientExoApp->GetInGameGui()
-                ->m_bTransitionScriptRunning = 0;
+                ->m_bTransitionScriptRunning = FALSE;
         }
     }
 }
@@ -208,7 +208,7 @@ void CSWGuiInGameMap::OnPanelAdded()
 
     CSWSCreature* pPlayer =
         pServer->GetPlayerCreature();
-    int bUnescapable = pPlayer->GetArea()->m_bUnescapable;
+    BOOL bUnescapable = pPlayer->GetArea()->m_bUnescapable;
     if (bUnescapable)
     {
         m_nMessageStrRef = STRREF_FUNCTION_UNAVAILABLE;
@@ -355,7 +355,7 @@ CExoString CSWGuiMapHider::InitializeMapNotes(int nMapMode)
                 {
                     CSWSAreaMap* pAreaMap =
                         g_pAppManager->m_pServerExoApp->GetModule()->m_pAreaMap;
-                    int bExplored = pAreaMap->IsWorldPointExplored(pWaypoint->m_vPosition);
+                    BOOL bExplored = pAreaMap->IsWorldPointExplored(pWaypoint->m_vPosition);
                     if (bExplored)
                     {
                         m_pCurrentNote = m_lstMapNotes.m_pInternal->m_pHead;
@@ -423,11 +423,11 @@ CExoString CSWGuiMapHider::GetNextMapNote()
         if (pObject != 0 && pObject->AsSWSWaypoint() != 0)
         {
             CSWSWaypoint* pWaypoint = pObject->AsSWSWaypoint();
-            if (pWaypoint->m_bMapNoteEnabled != 0)
+            if (pWaypoint->m_bMapNoteEnabled != FALSE)
             {
                 CSWSAreaMap* pAreaMap =
                     g_pAppManager->m_pServerExoApp->GetModule()->m_pAreaMap;
-                int bExplored = pAreaMap->IsWorldPointExplored(pWaypoint->m_vPosition);
+                BOOL bExplored = pAreaMap->IsWorldPointExplored(pWaypoint->m_vPosition);
                 if (bExplored)
                 {
                     m_pCurrentNote = pPos;
@@ -774,7 +774,7 @@ void CSWGuiMapHider::Draw(float fElapsed)
                 {
                     break;
                 }
-                int bExplored = pMapData[nWord] & (1 << nBit);
+                BOOL bExplored = pMapData[nWord] & (1 << nBit);
                 if (!bExplored && g_bEnableFogOfWar)
                 {
                     m_pBlackDot->DrawBuffered(
@@ -965,7 +965,7 @@ CSWGuiInGameGalaxyMap::CSWGuiInGameGalaxyMap(CSWGuiManager* pManager)
 #endif
     for (int i = 0; i < PLANET_COUNT; i++)
     {
-        int bFound;
+        BOOL bFound;
         {
             CExoString sColumn("GUITag");
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -997,7 +997,7 @@ CSWGuiInGameGalaxyMap::CSWGuiInGameGalaxyMap(CSWGuiManager* pManager)
 
     CAurCamera* pCamera = m_cPlanetView.m_cScene.m_pCamera;
     CAurScene* pScene = m_cPlanetView.m_cScene.m_pScene;
-    if (g_bDo3DGUIs != 0)
+    if (g_bDo3DGUIs != FALSE)
     {
         pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0.0f, 0.0f, 0.0f, 1.0f));
         CAurObject* pModel = m_cPlanetView.m_cScene.AddModel("galaxy", -1);
@@ -1128,11 +1128,11 @@ void CSWGuiInGameGalaxyMap::HandleInputEvent(int nEvent, int nState)
             if (g_pVirtualMachine != 0)
             {
                 g_pAppManager->m_pClientExoApp->GetInGameGui()
-                    ->m_bTransitionScriptRunning = 1;
+                    ->m_bTransitionScriptRunning = TRUE;
                 CExoString sScript("k_sup_galaxymap");
                 g_pVirtualMachine->RunScript(&sScript, OBJECT_INVALID, 0);
                 g_pAppManager->m_pClientExoApp->GetInGameGui()
-                    ->m_bTransitionScriptRunning = 0;
+                    ->m_bTransitionScriptRunning = FALSE;
             }
             g_pAppManager->m_pClientExoApp->GetInGameGui()->HideGalaxyMapGui();
             break;
@@ -1252,7 +1252,7 @@ CSWGuiInGameMap::CSWGuiInGameMap(CSWGuiManager* pManager)
 #endif
 }
 // PC 0x006933A0  Xbox 0x000DF350
-void CSWGuiInGameGalaxyMap::DisplayPlanet(int nPlanet, int bZoom)
+void CSWGuiInGameGalaxyMap::DisplayPlanet(int nPlanet, BOOL bZoom)
 {
     CExoString sName;
     CExoString sDescription;
@@ -1273,7 +1273,7 @@ void CSWGuiInGameGalaxyMap::DisplayPlanet(int nPlanet, int bZoom)
             CExoString sModel;
             m_aPlanets[nPlanet].m_resModel.CopyToString(sModel);
             CAurCamera* pCamera = m_cPlanetBackView.m_cScene.m_pCamera;
-            if (g_bDo3DGUIs != 0)
+            if (g_bDo3DGUIs != FALSE)
             {
                 CAurObject* pModel = m_cPlanetBackView.m_cScene.AddModel(sModel, -1);
                 if (pModel != 0)

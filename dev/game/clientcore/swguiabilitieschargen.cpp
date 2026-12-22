@@ -43,7 +43,7 @@ int CSWGuiAbilitiesCharGen::DetermineCostToIncreaseScore(int nScore)
 // PC 0x006F7600  Xbox 0x0012FAD0
 CSWGuiAbilitiesCharGen::CSWGuiAbilitiesCharGen(CSWGuiManager* pManager,
                                                CSWCCreature* pCreature,
-                                               int bLevelUp)
+                                               BOOL bLevelUp)
     : CSWGuiPanel(pManager)
 {
     STR_RES strRes;
@@ -53,7 +53,7 @@ CSWGuiAbilitiesCharGen::CSWGuiAbilitiesCharGen(CSWGuiManager* pManager,
     StartLoadFromLayout("ABCHRGEN");
 
     InitControl(m_lblTitle, "MAIN_TITLE_LBL", 1);
-    if (bLevelUp != 0)
+    if (bLevelUp != FALSE)
     {
         m_lblTitle.m_cText.m_cParams.SetStrRef(0x42F);
     }
@@ -394,13 +394,13 @@ void CSWGuiAbilitiesCharGen::OnPlusButton()
 
     if (nRemaining > 0)
     {
-        int bLevelUp = m_bLevelUp;
+        BOOL bLevelUp = m_bLevelUp;
 
-        if (bLevelUp != 0 || m_aScore[m_nSelected] != 18)
+        if (bLevelUp != FALSE || m_aScore[m_nSelected] != 18)
         {
             int nScore = m_aScore[m_nSelected];
             int nCost = DetermineCostToIncreaseScore(nScore);
-            if (nRemaining - nCost >= 0 && (bLevelUp != 0 || nScore < 18))
+            if (nRemaining - nCost >= 0 && (bLevelUp != FALSE || nScore < 18))
             {
                 m_nPointsRemaining =
                     nRemaining - DetermineCostToIncreaseScore(nScore);

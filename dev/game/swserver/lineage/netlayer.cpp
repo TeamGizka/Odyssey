@@ -9,16 +9,16 @@ unsigned long CNetLayer::GetUDPRecievePort()
     return s_nUDPReceivePort;
 }
 
-int CNetLayer::StartProtocol(unsigned long nProtocol, unsigned long nAdapter,
-                             unsigned long nPort, int bServer)
+BOOL CNetLayer::StartProtocol(unsigned long nProtocol, unsigned long nAdapter,
+                              unsigned long nPort, BOOL bServer)
 {
     if (nPort == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     s_nUDPReceivePort = nPort;
-    return 1;
+    return TRUE;
 }
 
 int CNetLayer::EndProtocol(unsigned long nProtocol)
@@ -62,17 +62,17 @@ CExoString CNetLayer::GetSessionName()
     return m_sServerName;
 }
 
-int CNetLayer::DisconnectPlayer(unsigned long nPlayerId, unsigned long nStrRef,
-                                int bSendMessage)
+BOOL CNetLayer::DisconnectPlayer(unsigned long nPlayerId, unsigned long nStrRef,
+                                 BOOL bSendMessage)
 {
     if (m_cPlayerInfo.m_nPlayerId != (int)nPlayerId || m_pExoApp == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     m_pExoApp->PlayerListChange(nPlayerId, 0, 0);
     m_cPlayerInfo.m_sPlayerName = "";
-    return 1;
+    return TRUE;
 }
 
 CExoString CNetLayer::GetPlayerAddress(unsigned long nPlayerId)

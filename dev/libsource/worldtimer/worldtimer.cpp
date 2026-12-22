@@ -52,7 +52,7 @@ void CWorldTimer::SetSnapshotTime()
 {
     unsigned __int64 nSnapshotTime = m_nSnapshotTime;
     m_nPreviousSnapshotTime = nSnapshotTime;
-    if (m_bFixedSnapshotRate == 0)
+    if (m_bFixedSnapshotRate == FALSE)
     {
         unsigned __int64 nTimer =
             g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
@@ -173,9 +173,9 @@ unsigned long CWorldTimer::ConvertFromTimeOfDay(unsigned long nTimeOfDay,
 }
 // PC 0x004ADDE0  Xbox 0x00276CD0
 void CWorldTimer::SetWorldTime(unsigned long nCalendarDay,
-                               unsigned long nTimeOfDay, int bUpdateSnapshot)
+                               unsigned long nTimeOfDay, BOOL bUpdateSnapshot)
 {
-    if (bUpdateSnapshot == 1)
+    if (bUpdateSnapshot == TRUE)
     {
         SetSnapshotTime();
     }
@@ -512,7 +512,7 @@ void CWorldTimer::AdvanceToTime(int nHour, int nMinute, int nSecond,
 void CWorldTimer::SetWorldTime(unsigned long nYear, unsigned long nMonth,
                                unsigned long nDay, unsigned long nHour,
                                unsigned long nMinute, unsigned long nSecond,
-                               unsigned long nMillisecond, int bUpdateSnapshot)
+                               unsigned long nMillisecond, BOOL bUpdateSnapshot)
 {
     unsigned long nCalendarDay = ConvertToCalendarDay(nYear, nMonth, nDay);
     unsigned long nTimeOfDay =
@@ -540,7 +540,7 @@ int CWorldTimer::SubtractWorldTimes(unsigned long nDay1, unsigned long nTime1,
 // PC 0x004AE4C0  Xbox 0x002773C0
 CWorldTimer::CWorldTimer()
 {
-    m_bFixedSnapshotRate = 0;
+    m_bFixedSnapshotRate = FALSE;
     m_nMinutesPerHour = 5;
     m_nSecondsPerDay = 7200;
     m_nMillisecondsPerDay = 7200000;

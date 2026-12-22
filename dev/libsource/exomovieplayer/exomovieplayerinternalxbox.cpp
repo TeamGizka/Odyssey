@@ -10,7 +10,7 @@
 #include "exomovieplayerinternal.h"
 #include "swmain.h"
 
-extern int g_bMovieNotification;
+extern BOOL g_bMovieNotification;
 
 unsigned char ExoSoundMillibelsToVolume(long nMillibels, long nMinVolume);
 long ExoSoundVolumeToMillibels(unsigned char nVolume, long nMinVolume);
@@ -21,7 +21,7 @@ long ExoSoundVolumeToMillibels(unsigned char nVolume, long nMinVolume);
 #define MOVIE_VOLUME_SURROUND -1204
 #define MOVIE_MIXBIN_VOLUME(nDecibels)     (m_nPlaybackMode ? MOVIE_VOLUME_MIN :      ExoSoundVolumeToMillibels((unsigned char)(ExoSoundMillibelsToVolume(nDecibels, MOVIE_VOLUME_MIN) * fVolume),                               MOVIE_VOLUME_MIN))
 // PC 0x004053E0  Xbox 0x00303EC0
-int CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
+BOOL CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
 {
     if (!sMovie.IsEmpty())
     {
@@ -29,17 +29,17 @@ int CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
         if (FAILED(XMVDecoder_CreateDecoderForFile(0, m_sCurrentMovie.CStr(), &m_pDecoder)))
         {
             m_sCurrentMovie = "";
-            return 0;
+            return FALSE;
         }
-        m_bMoviePlaying = 1;
-        return 1;
+        m_bMoviePlaying = TRUE;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // Xbox 0x00303F20
 void CExoMoviePlayerInternal::SetFadeMsg(unsigned long nStrRef)
 {
-    if (m_pFadePanel != NULL && g_bMovieNotification != 0)
+    if (m_pFadePanel != NULL && g_bMovieNotification != FALSE)
     {
         m_pFadePanel->SetMsg(nStrRef);
         if (nStrRef != 0)
@@ -58,7 +58,7 @@ void CExoMoviePlayerInternal::FinishMovie()
         m_pDecoder = NULL;
     }
     m_nFinishTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
-    m_bMoviePlaying = 0;
+    m_bMoviePlaying = FALSE;
     m_critSect.LeaveCriticalSection();
 }
 // Xbox 0x00303FB0
@@ -113,7 +113,7 @@ void CExoMoviePlayerInternal::CancelMovie()
     if (m_pDecoder != NULL)
     {
         XMVDecoder_TerminatePlayback(m_pDecoder);
-        m_bCancelMovie = 1;
+        m_bCancelMovie = TRUE;
     }
 }
 // PC 0x00404E00  Xbox 0x003041B0
@@ -131,7 +131,7 @@ void CExoMoviePlayerInternal::ShowFadePanel()
     m_critSect.LeaveCriticalSection();
 }
 // Xbox 0x003042B0
-void CExoMoviePlayerInternal::HideFadePanel(int bWait)
+void CExoMoviePlayerInternal::HideFadePanel(BOOL bWait)
 {
     m_critSect.EnterCriticalSection();
     unsigned long nTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
@@ -159,7 +159,7 @@ DWORD WINAPI CExoMoviePlayerInternal::PlayMoviesAsync(LPVOID pParam)
     }
 
     WaitForSingleObject(self->m_hWakeEvent, INFINITE);
-    while (self->m_bExitRequested == 0)
+    while (self->m_bExitRequested == FALSE)
     {
         for (i = 0; i < self->m_lstMovies.num; i++)
         {
@@ -185,15 +185,15 @@ CExoMoviePlayerInternal::CExoMoviePlayerInternal()
 {
     m_pDecoder = NULL;
     m_sCurrentMovie = "";
-    m_bMoviePlaying = 0;
-    m_bExitRequested = 0;
+    m_bMoviePlaying = FALSE;
+    m_bExitRequested = FALSE;
     m_hWakeEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
     m_hWorkerThread = CreateThread(
         NULL, 0x8000,
         (LPTHREAD_START_ROUTINE)CExoMoviePlayerInternal::PlayMoviesAsync, this,
         0, (LPDWORD)&m_dwWorkerThreadId);
     m_nCurrentMovie = 0;
-    m_bCancelMovie = 0;
+    m_bCancelMovie = FALSE;
     m_pFadePanel = NULL;
     m_nFinishTime = -1;
 }
@@ -224,11 +224,11 @@ int CExoMoviePlayerInternal::PlayMoviesAsync(const CExoArrayList<CExoString>& ls
 {
     m_lstMovies = lstMovies;
     m_nPlaybackMode = nMode;
-    m_bMoviePlaying = 1;
+    m_bMoviePlaying = TRUE;
     return SetEvent(m_hWakeEvent);
 }
 // PC 0x00404DD0
-int CExoMoviePlayerInternal::IsMoviePlaying()
+BOOL CExoMoviePlayerInternal::IsMoviePlaying()
 {
     return m_bMoviePlaying;
 }
