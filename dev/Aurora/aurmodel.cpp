@@ -2780,7 +2780,8 @@ void PartDanglyBone::SetToDefaultPosition(const Vector& vPosition, const Quatern
     m_vBoneDirection = (qOrientation * pNode->m_qOrientation).xdir();
     m_qOrientation = pNode->m_qOrientation;
     SetupAnimationState(DANGLY_BONE_STATE_PHYSICAL, vPosition, qOrientation, false);
-    Vector vEnd = qOrientation * pNode->m_vPosition + vPosition + m_vBoneDirection * pNode->m_fLength;
+    float fLength = pNode->m_fLength;
+    Vector vEnd = qOrientation * pNode->m_vPosition + vPosition + m_vBoneDirection * fLength;
     Quaternion qWorld = qOrientation * pNode->m_qOrientation;
     for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
     {
