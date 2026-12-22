@@ -8310,7 +8310,7 @@ float CPlayerCreature::GetMaxDyingAnimLength()
                     float fLength = 0.0f;
                     int nAnimation = pCreature->m_pCombatAnimation->GetCurrentAnimationIndex();
                     int nStyle = pCreature->GetCurrentStyle();
-                    char* szAnimation = (char*)g_pAppBase->GetCombat()->GetMoveName(nAnimation, nStyle);
+                    char* szAnimation = (char*)(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_sAnim.CStr() : NULL);
                     if (pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
                     {
                         Gob* pModel = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
@@ -8329,12 +8329,15 @@ float CPlayerCreature::GetMaxDyingAnimLength()
                                 fLength = 0.0f;
                             }
                             nAnimation = g_pAppBase->GetCombat()->m_pCombatStyles->GetContinuingAnimation(nAnimation, nStyle);
-                            while (nAnimation != -1)
+                            if (nAnimation != -1)
                             {
-                                szAnimation = (char*)g_pAppBase->GetCombat()->GetMoveName(nAnimation, nStyle);
-                                pModel->GetAnimationInfo(szAnimation, &fTotal, NULL);
-                                fLength += fTotal;
-                                nAnimation = g_pAppBase->GetCombat()->m_pCombatStyles->GetContinuingAnimation(nAnimation, nStyle);
+                                while (nAnimation != -1)
+                                {
+                                    szAnimation = (char*)g_pAppBase->GetCombat()->GetMoveName(nAnimation, nStyle);
+                                    pModel->GetAnimationInfo(szAnimation, &fTotal, NULL);
+                                    fLength += fTotal;
+                                    nAnimation = g_pAppBase->GetCombat()->m_pCombatStyles->GetContinuingAnimation(nAnimation, nStyle);
+                                }
                             }
                         }
                     }
@@ -8809,9 +8812,6 @@ void CCamTransitionManager::NewCameraPointer(int nType)
     }
 }
 
-//
-//
-//
 //
 //
 //
