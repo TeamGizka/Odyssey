@@ -834,9 +834,9 @@ void RenderBumpedIrradiance(PartTriMesh* pPart)
         pMaterial = ((MdlNodeTriMesh*)pPart->m_pNode)->m_pNodeMaterial;
     }
     PartSkin* pSkin = pPart->AsPartSkin();
+    CAurTexture* pTexture = pMaterial->m_pTexture0;
     CAurTexture* pBumpMap = pMaterial->m_pBumpMap;
     CAurTexture* pEnvMap = pMaterial->m_pEnvMap;
-    CAurTexture* pTexture = pMaterial->m_pTexture0;
     CAurTexture* pRimLightMap = currentscene->m_pRimLightMap;
     Gob* pGob = (Gob*)pPart->m_pAurObject;
 
