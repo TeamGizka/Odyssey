@@ -856,11 +856,15 @@ void CCutsceneCamera::Pan(float fDegrees, float fTime, int bPauseConversation, i
     {
         if (bRelative)
         {
-            m_pCamera->SetOrientation(Quaternion(m_pCamera->GetUpDir(), fDegrees * DEG_TO_RAD) * m_pCamera->GetOrientation());
+            Quaternion qOrientation = m_pCamera->GetOrientation();
+            Quaternion qPan(m_pCamera->GetUpDir(), fDegrees * DEG_TO_RAD);
+            m_pCamera->SetOrientation(qPan * qOrientation);
         }
         else
         {
-            m_pCamera->SetOrientation(Quaternion(zaxis, fDegrees * DEG_TO_RAD) * m_pCamera->GetOrientation());
+            Quaternion qOrientation = m_pCamera->GetOrientation();
+            Quaternion qPan(zaxis, fDegrees * DEG_TO_RAD);
+            m_pCamera->SetOrientation(qPan * qOrientation);
         }
     }
     else
