@@ -2078,14 +2078,13 @@ void CCombatAnimation::PlayBlockingAnimation(CCombatAnimationElement& cElement)
     if (m_pCreature->GetStatus(STATUS_KNOCKED_BACK))
     {
         m_cAdvAnimQueue.RemoveAllNotOfType(COMBAT_ANIM_TYPE_GETUP, FALSE, FALSE, TRUE);
-        QueueCombatAnimation(cElement, FALSE);
     }
     else
     {
         m_pCreature->ReorientToCombatTarget(NULL, TRUE, TRUE);
         m_cAdvAnimQueue.RemoveAllExceptHeadAndFollowUps(FALSE, FALSE);
-        QueueCombatAnimation(cElement, FALSE);
     }
+    QueueCombatAnimation(cElement, FALSE);
 }
 // PC 0x00444530
 BOOL CCombatAnimation::StartStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel, unsigned int nStyleIndex, int bInstant)
