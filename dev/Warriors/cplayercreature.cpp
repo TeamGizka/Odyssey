@@ -461,7 +461,7 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     // a new game with an old player starts with a martial style
     if (g_pAppBase->GetCampaign()->m_nLoadType == CAMPAIGN_LOAD_JADEMASTER)
     {
-        for (m_nCurrentStyleIndex = 0; m_nCurrentStyleIndex < m_lStyles.num; m_nCurrentStyleIndex++)
+        for (m_nCurrentStyleIndex = 0; m_nCurrentStyleIndex < m_lStyles.GetSize(); m_nCurrentStyleIndex++)
         {
             if (m_lStyles[m_nCurrentStyleIndex]->IsValid() &&
                 (m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_THOUSAND_CUTS || m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_LEAPING_TIGER ||
@@ -470,7 +470,7 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
                 break;
             }
         }
-        if (m_nCurrentStyleIndex == m_lStyles.num)
+        if (m_lStyles.num == m_nCurrentStyleIndex)
         {
             RenderSystem::Log("JADE MASTER LOAD: Player knows no martial styles?!?\n");
             m_nCurrentStyleIndex = 0;
@@ -520,7 +520,7 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
         CResStruct cMapStruct;
         if (pRes->GetStructFromStruct(&cMapStruct, pStruct, "Map"))
         {
-            for (unsigned int nSlot = 0; nSlot < STYLEMAPPING_NUM_SLOTS; nSlot++)
+            for (int nSlot = 0; nSlot < STYLEMAPPING_NUM_SLOTS; nSlot++)
             {
                 CExoString sLabel("Map");
                 sLabel += CExoString(nSlot + 1);
