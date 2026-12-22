@@ -1627,7 +1627,7 @@ void PartDanglyBone::Draw(bool bRenderChildren)
 void SetBeaming()
 {
     D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE);
-    Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, 15);
+    D3DRender::SetColorMask(TRUE, TRUE, TRUE, TRUE);
     D3DRender::Disable(Aurora::ENABLE_LIGHTING);
     D3DRender::SetColorv(Homogenize(projectioncolor, projectionalpha));
     Dx9State::SetRenderState(D3DRS_STENCILWRITEMASK, 0);

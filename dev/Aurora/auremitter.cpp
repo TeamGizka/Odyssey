@@ -854,7 +854,7 @@ void PartEmitter::SetupRenderProperties(bool* pbRestore)
                                     Aurora::TEXPARAM_CLAMP_TO_EDGE);
     if (pNode->IsDistortion())
     {
-        Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, 0);
+        D3DRender::SetColorMask(FALSE, FALSE, FALSE, FALSE);
         D3DRender::SetStencilFunc(Aurora::CMP_GREATER, 1, 1);
         D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_REPLACE);
         D3DRender::SetStencilMask(1);
@@ -886,7 +886,7 @@ void PartEmitter::RestoreRenderProperties(bool bRestore)
     }
     if (pNode->IsDistortion())
     {
-        Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, 15);
+        D3DRender::SetColorMask(TRUE, TRUE, TRUE, TRUE);
         D3DRender::SetStencilMask(0);
         D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
     }

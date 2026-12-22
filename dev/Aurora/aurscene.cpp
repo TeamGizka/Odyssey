@@ -49,7 +49,7 @@ float Scene::binsize;
 static bool g_bRimLightFadeEnabled = true;
 int enableshadowblur = 1;
 static bool g_bLogBuckets = false;
-const int systemmemoryshadows = 1;
+
 Scene* currentscene = 0;
 float alphatest;
 List<Scene*> Scenes;
@@ -1437,7 +1437,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         Gob* pGob = lstCasters.m_pList[i];
         D3DRender::Clear(0, NULL, D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
         D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
-        Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, 0);
+        D3DRender::SetColorMask(FALSE, FALSE, FALSE, FALSE);
         D3DRender::SetStencilFunc(Aurora::CMP_ALWAYS, 15, 15);
         D3DRender::SetStencilMask(255);
         D3DRender::EnablePixelShaders(2, true, NULL, NULL, NULL, NULL);
@@ -1452,12 +1452,12 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         D3DRender::SetVertexShaderConstant(17, 0.0f, 0.0f, 1.0f / 255.0f, 0.0f);
         D3DRender::SetVertexShaderConstant(16, 0.0f, 0.0f, 1.0f, 0.0f);
         D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
-        Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, 0);
+        D3DRender::SetColorMask(FALSE, FALSE, FALSE, FALSE);
         D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
         ProjectDynamicShadow(pGob, &light);
         D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
-        Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
-                                                         D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
+        D3DRender::SetColorMask(TRUE, TRUE, TRUE, TRUE);
+
         D3DRender::SetStencilFunc(Aurora::CMP_LESS, (1 << (nStencil - 1)) - 1, 0xFFFFFFFF);
         D3DRender::SetStencilMask(0);
         D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
@@ -2374,7 +2374,7 @@ void Scene::DoHighlightTriggers(bool bAdditive)
         D3DRender::SetStencilMask(TRIGGER_STENCIL_WRITE_MASK);
         D3DRender::Enable(Aurora::ENABLE_STENCIL_TEST);
         D3DRender::SetDepthMask(FALSE);
-        Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, 0);
+        D3DRender::SetColorMask(FALSE, FALSE, FALSE, FALSE);
         D3DRender::SetStencilFunc(Aurora::CMP_ALWAYS, TRIGGER_STENCIL_MASK, TRIGGER_STENCIL_MASK);
         D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_INCREMENT, Aurora::STENCIL_KEEP);
         Dx9State::SetRenderState(D3DRS_CULLMODE, cullTranslationTable[0]);
@@ -2383,8 +2383,8 @@ void Scene::DoHighlightTriggers(bool bAdditive)
         Dx9State::SetRenderState(D3DRS_CULLMODE, cullTranslationTable[1]);
         lstTriggers.m_pList[i]->DrawVolume();
         Dx9State::SetRenderState(D3DRS_CULLMODE, cullTranslationTable[1]);
-        Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN | D3DCOLORWRITEENABLE_BLUE |
-                                                          D3DCOLORWRITEENABLE_ALPHA);
+        D3DRender::SetColorMask(TRUE, TRUE, TRUE, TRUE);
+
 
         // The whole view is filled where the stencil says that the volume is.
         List<Vector> lstVertices;
@@ -2486,7 +2486,7 @@ void Scene::RenderShadows()
                 fShadowRadius = pLight->m_fRadius;
             fShadowRadiusHack = fShadowRadius;
             D3DRender::SetVertexShaderConstant(13, 1.0f, 0.0f, 0.0f, fShadowRadiusHack);
-            if (systemmemoryshadows)
+            if (gpushadows)
             {
                 Vector vLight = -CurrentCamera->m_qOrientation * (pLight->m_vWorldPosition - CurrentCamera->m_vPosition);
                 D3DRender::SetVertexShaderConstant(14, vLight.m_fX, vLight.m_fY, vLight.m_fZ, 1.0f);
