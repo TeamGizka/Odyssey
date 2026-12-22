@@ -2624,7 +2624,6 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
             cRoom.m_vOceanMaximum = Vector(fX, fY, fZ);
         }
     }
-    // The camera of the room, on a track when it has points
     CCameraParameters* pCameraParameters = new CCameraParameters;
     CBezierTrack* pBezierTrack = NULL;
     sEntry = "CamPointCount";
@@ -2633,12 +2632,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         CBezierTrack* pTrack = new CBezierTrack;
         pBezierTrack = pTrack;
         int nCount = sValue.AsINT();
-        Vector vPoint;
-        Vector vStartControl;
-        Vector vEndControl;
-        Vector vIn;
-        Vector vOut;
-        Vector vLastPoint;
+        Vector vPoint, vStartControl, vEndControl, vIn, vOut, vLastPoint;
         for (int i = 0; i < nCount; i++)
         {
             sEntry.Format("CamPoint%d", i);
@@ -2756,24 +2750,28 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
     sEntry = "FootstepDust";
     if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
     {
-        cRoom.m_cFootstepDust = CResRef(sValue);
+        CResRef cFootstep(sValue);
+        cRoom.m_cFootstepDust = cFootstep;
     }
     else
     {
         CExoString sFootstep;
         g_pRules->Get2DArrays()->GetSurfaceMaterialTable()->GetCExoStringEntry(SURFACE_MATERIAL_DIRT, "Footstep", &sFootstep);
-        cRoom.m_cFootstepDust = CResRef(sFootstep);
+        CResRef cFootstep(sFootstep);
+        cRoom.m_cFootstepDust = cFootstep;
     }
     sEntry = "FootstepSplash";
     if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
     {
-        cRoom.m_cFootstepSplash = CResRef(sValue);
+        CResRef cFootstep(sValue);
+        cRoom.m_cFootstepSplash = cFootstep;
     }
     else
     {
         CExoString sFootstep;
         g_pRules->Get2DArrays()->GetSurfaceMaterialTable()->GetCExoStringEntry(SURFACE_MATERIAL_WATER, "Footstep", &sFootstep);
-        cRoom.m_cFootstepSplash = CResRef(sFootstep);
+        CResRef cFootstep(sFootstep);
+        cRoom.m_cFootstepSplash = cFootstep;
     }
     sEntry = "Raining";
     if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
@@ -2782,6 +2780,8 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         cRoom.SetRain(cRain);
     }
 }
+//
+//
 //
 //
 //
