@@ -372,11 +372,15 @@ void CGuiControl::Update(float fElapsed)
 // PC 0x0051E8E0
 CGuiObject* CGuiControl::HitCheckMouse(int nX, int nY)
 {
-    if (g_psDebugHitNames || !m_bIgnoreMouse)
+    if (g_psDebugHitNames)
     {
         return CGuiObject::HitCheckMouse(nX, nY);
     }
-    return NULL;
+    if (m_bIgnoreMouse)
+    {
+        return NULL;
+    }
+    return CGuiObject::HitCheckMouse(nX, nY);
 }
 // PC 0x0051E900
 void CGuiControl::Load(CGuiObject* pParent, CResGFF* pGFF,
@@ -582,10 +586,6 @@ void CGuiListBox::SetTopVisible(short nTopItem, bool bOrganize)
         }
     }
 }
-//
-//
-//
-//
 //
 //
 //
