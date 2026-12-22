@@ -1,1 +1,3 @@
 build/
+# artwork taken from your own executable by scripts/extract_res.py
+dev/Main/res/
