@@ -183,7 +183,6 @@ int CRandomRewards::CreateTreasure(int nWeight, CGameObject* pObject)
 void CRandomRewards::CreatePowerup(CGameObject* pObject)
 {
     int nRoll = g_pExoBase->Random() % 100;
-    BOOL bCreated = FALSE;
     unsigned int nDifficulty = g_pAppBase->GetGameOptions()->m_nCombatDifficulty;
     if (nDifficulty >= GAME_DIFFICULTY_HARD)
     {
@@ -227,12 +226,13 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
     C2DA* pChanceTable = g_pRules->m_p2DArrays->Get2DA(TWODA_DIFFMODIFY);
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     int nHealthRoll = g_pExoBase->Random() % 100;
+    BOOL bCreated = FALSE;
     int nMax;
     int nPercent;
     int nPowerups;
 
     BOOL bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_HEALTH_MAX, &nMax);
-    BOOL bAllowed = TRUE;
+    bool bAllowed = true;
     if (g_pAppBase->GetGameOptions()->m_nCombatDifficulty)
     {
         bAllowed = (int)pPlayer->m_fHealth < nMax;
@@ -272,7 +272,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
     if (!bCreated)
     {
         int nChiRoll = g_pExoBase->Random() % 100;
-        bAllowed = TRUE;
+        bAllowed = true;
         bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_MAX, &nMax);
         if (g_pAppBase->m_pGameOptions->m_nCombatDifficulty)
         {
