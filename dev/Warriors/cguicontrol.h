@@ -619,8 +619,8 @@ public:
     };
 
     CGuiScrollBar();
-//
-//
+    int GetTopArrowOn();
+    int GetBottomArrowOn();
 //
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void HandleInputEvent(int nEvent, long nParam);

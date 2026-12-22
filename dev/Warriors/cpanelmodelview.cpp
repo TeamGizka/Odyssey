@@ -518,7 +518,7 @@ void CPanelModelView::SetBorder(CExoString sBorder)
 void CPanelModelView::SetOffsetOfModel()
 {
     int nRow = 0;
-    if (m_pModelData != NULL && m_cSceneView.GetScene()->m_pRooms != NULL)
+    if (m_pModelData != NULL && m_cSceneView.GetScene()->GetRooms() != NULL)
     {
         m_pModelData->m_fOffset = 0.0f;
         CExoString sModel = m_pModelData->m_sModel;

@@ -434,6 +434,7 @@ public:
     int AddModel(CAurObject* pModel, int nModel, int bAttach);
     int RemoveModel(int nModel, int bDestroy);
     int FindLayout(CExoString& sLayout);
+    int GetFreeLayoutIndex();
     void ReferenceLayout(CExoString& sLayout);
     int LoadLayout(CExoString& sLayout);
     CRoom* ActivateCameraParms();
@@ -452,6 +453,7 @@ public:
         }
         return NULL;
     }
+    CRoom* GetRooms() { return m_pRooms; }  // name inferred: no symbol in the Android or Mac builds
 
     static CExoString m_szActiveLayouts[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
     static int m_nActiveLayoutRefCount[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
