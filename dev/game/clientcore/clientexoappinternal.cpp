@@ -3080,7 +3080,7 @@ void CClientExoAppInternal::DoPassiveSelection(float fDeltaTime)
     m_PauseFlags.m_Bits.m_bLastTargetChanged = 0;
 }
 // PC 0x005FB050  Xbox 0x00028B80
-CSWCObject* CClientExoAppInternal::SelectNearestObject(BOOL bReverse,
+CSWCObject* CClientExoAppInternal::SelectNearestObject(BOOL bNext,
                                                        unsigned char nFilter)
 {
     ShowTutorialWindow(8, OBJECT_INVALID, OBJECT_INVALID, 0);
@@ -3142,7 +3142,7 @@ CSWCObject* CClientExoAppInternal::SelectNearestObject(BOOL bReverse,
                                             TestNearestStruct)) >= 0 &&
         nIndex < m_aNearestObjects.num)
     {
-        if (bReverse)
+        if (bNext)
         {
             if (nIndex != 0)
                 nIndex--;
@@ -3157,7 +3157,7 @@ CSWCObject* CClientExoAppInternal::SelectNearestObject(BOOL bReverse,
                 nIndex = 0;
         }
     }
-    else if (bReverse)
+    else if (bNext)
     {
         nIndex = m_aNearestObjects.num - 1;
     }
@@ -3199,7 +3199,7 @@ CSWCObject* CClientExoAppInternal::SelectNearestObject(BOOL bReverse,
         if (!bKeep)
         {
             m_aNearestObjects.DelIndex(nIndex);
-            if (bReverse)
+            if (bNext)
             {
                 nIndex--;
                 if (nIndex < 0 || nIndex >= m_aNearestObjects.num)
@@ -3210,7 +3210,7 @@ CSWCObject* CClientExoAppInternal::SelectNearestObject(BOOL bReverse,
                 nIndex = 0;
             }
         }
-        else if (bReverse)
+        else if (bNext)
         {
             nIndex--;
             if (nIndex < 0 || nIndex >= m_aNearestObjects.num)
