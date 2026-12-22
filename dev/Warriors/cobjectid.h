@@ -81,9 +81,9 @@ public:
         Set(nArea, nObjectType, nIndex, bDeleted, bPersistant, nWrap);
     }
 
-    CObjectId& operator=(const CObjectId& oid)
+    CObjectId& operator=(unsigned long nId)
     {
-        m_nId = oid.m_nId;
+        m_nId = nId;
         return *this;
     }
 

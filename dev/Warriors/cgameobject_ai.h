@@ -188,7 +188,7 @@ public:
     void SetConversation(const CResRef& cDialog) { m_cConversation = cDialog; }
     unsigned long GetConversationSpeaker() { if (m_pConversation) { return m_pConversation->m_oidSpeaker; } return 0xFFFFFFFF; }
     unsigned long GetConversationListener() { if (m_pConversation) { return m_pConversation->m_oidListener; } return 0xFFFFFFFF; }
-    void SetConversationResumeCount(int nResumeCountRequired) { m_bInConversation = nResumeCountRequired > 0 ? nResumeCountRequired : 0; }
+    void SetConversationResumeCount(int nResumeCountRequired) { if (nResumeCountRequired > 0) { m_bInConversation = nResumeCountRequired; } else { m_bInConversation = 0; } }
     CResRef GetCurrentConversationResRef() { if (m_pConversation) { return m_pConversation->m_cResRef; } return CResRef(""); }
     BOOL UpdateConversation();
     void DisplayFloatingText(CExoLocString sText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, int bQueue, float& fDuration, int bShowPanel, int bBark, int bSkippable, int bVisible, int bAutoSkip);

@@ -406,7 +406,7 @@ void CPlayerCreature::Clean()
 void CPlayerCreature::Init()
 {
     CCreature::Init();
-    m_oidReserved2024 = CObjectId();
+    m_oidReserved2024 = CObjectId::INVALID_ID;
     if (m_pJournal == NULL)
     {
         m_pJournal = new CJournal(this);

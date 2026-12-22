@@ -2453,20 +2453,24 @@ void VertexProgram::EnableNullShader()
 // PC 0x0063E4C0
 int VertexProgram::GetMaxNumBonesPerSkin()
 {
-    return cm_bScreenSpaceShaders ? 48 : 17;
+    if (cm_bScreenSpaceShaders)
+    {
+        return 48;
+    }
+    return 17;
 }
 
 // PC 0x0063E4D0
 int VertexProgram::GetStartingConstantForBone(int nBone)
 {
-    int nMaxBone = GetMaxNumBonesPerSkin();
+    int nLastBone = GetMaxNumBonesPerSkin() - 1;
     if (nBone < 0)
     {
         nBone = 0;
     }
-    else if (nBone > nMaxBone - 1)
+    else if (nBone > nLastBone)
     {
-        nBone = nMaxBone - 1;
+        nBone = nLastBone;
     }
     return nBone * 3;
 }

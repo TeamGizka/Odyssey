@@ -1131,8 +1131,8 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
 // PC 0x0044F0E0
 void CConversation::SetPlayerReplyEmotion(unsigned long nReply)
 {
-    g_pAppBase->m_pCampaign->GetPlayerCreature()->SetEmotion((ECreatureEmotions)m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nIndex].m_nEmotion, TRUE, 0.25f);
-    //
+    unsigned long nIndex = m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nIndex;
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->SetEmotion((ECreatureEmotions)m_pReplies[nIndex].m_nEmotion, TRUE, 0.25f);
 }
 
 // PC 0x0044F140

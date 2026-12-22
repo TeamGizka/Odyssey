@@ -64,8 +64,8 @@ inline int AurVertexProgramsNVAvailable()
 
     if (returnval == -1)
     {
-        returnval = (existingextensions & NV_VERTEX_PROGRAMS_BIT) ==
-                    NV_VERTEX_PROGRAMS_BIT;
+        unsigned int nBits = NV_VERTEX_PROGRAMS_BIT;
+        returnval = (nBits & existingextensions) == nBits;
     }
 
     return returnval;
@@ -77,8 +77,8 @@ inline int AurVertexProgramsARBAvailable()
 
     if (returnval == -1)
     {
-        returnval = (existingextensions & GL_ARB_VERTEX_PROGRAM_BIT) ==
-                    GL_ARB_VERTEX_PROGRAM_BIT;
+        unsigned int nBits = GL_ARB_VERTEX_PROGRAM_BIT;
+        returnval = (nBits & existingextensions) == nBits;
     }
 
     return returnval;
