@@ -1269,19 +1269,21 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     m_btnExit.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiJournal::OnEnter);
     m_btnExit.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiJournal::OnExit);
 
-    m_lbTasks.m_bActivateSelection = FALSE;
-    m_lbTasks.SetClickSelectItems(TRUE);
+    CGuiListBox& cTasks = m_lbTasks;
+    cTasks.m_bActivateSelection = FALSE;
+    cTasks.SetClickSelectItems(TRUE);
     m_lbQuests.SetClickSelectItems(TRUE);
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CGuiJournal::OnListUp);
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CGuiJournal::OnListDown);
     AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CGuiJournal::OnPageUp);
     AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CGuiJournal::OnPageDown);
-    pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR)->SetVisible(TRUE);
+    CManagerWarriors* pWarriorsManager = pManager->AsWarriorsManager();
+    pWarriorsManager->GetPanel(PANEL_HELP_BAR)->SetVisible(TRUE);
     AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, pManager->GetPanel(PANEL_IN_GAME_LOOP), (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
     m_pManager->AsWarriorsManager()->SetHelpBarText(130268);
 
     InitControl(m_lbQuests, "ListBoxQuests", TRUE);
-    InitControl(m_lbTasks, "ListBoxTasks", TRUE);
+    InitControl(cTasks, "ListBoxTasks", TRUE);
     InitControl(m_lblDescription, "LabelDescription", TRUE);
     InitControl(m_lbDesc, "ListboxDesc", TRUE);
     InitControl(m_lblFilter, "LabelFilter", TRUE);
@@ -1300,7 +1302,8 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     }
     StopLoadFromLayout();
 
-    m_lblDescription.m_bEnabled = FALSE;
+    CGuiLabel& cDescription = m_lblDescription;
+    cDescription.m_bEnabled = FALSE;
     AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CGuiJournal::OnLeftRightButton);
     AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CGuiJournal::OnLeftRightButton);
     m_bLoaded = TRUE;

@@ -42,11 +42,14 @@ CPanelPcStyleMap::CPanelPcStyleMap(CManagerWarriors* pManager)
     m_btnDone.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnDoneButton);
     m_btnDone.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnDoneButton);
     m_btnDone.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnEnter);
-    m_lbStyleIcons.AddEvent(GUIEVENT_SLIDER_CHANGED, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnListScroll);
-    m_lbQuickMaps.AddEvent(GUIEVENT_SLIDER_CHANGED, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnListScroll);
-    m_lbStyleIcons.m_bActivateSelection = TRUE;
-    m_lbStyleNames.m_bActivateSelection = TRUE;
-    m_lbQuickMaps.m_bActivateSelection = TRUE;
+    CGuiListBox& cStyleIcons = m_lbStyleIcons;
+    cStyleIcons.AddEvent(GUIEVENT_SLIDER_CHANGED, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnListScroll);
+    CGuiListBox& cQuickMaps = m_lbQuickMaps;
+    cQuickMaps.AddEvent(GUIEVENT_SLIDER_CHANGED, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnListScroll);
+    cStyleIcons.m_bActivateSelection = TRUE;
+    CGuiListBox& cStyleNames = m_lbStyleNames;
+    cStyleNames.m_bActivateSelection = TRUE;
+    cQuickMaps.m_bActivateSelection = TRUE;
     m_lbQuickIcons.m_bActivateSelection = TRUE;
     m_lbQuickNames.m_bActivateSelection = TRUE;
     StopLoadFromLayout();
@@ -54,7 +57,7 @@ CPanelPcStyleMap::CPanelPcStyleMap(CManagerWarriors* pManager)
     m_nSelectedSlot = STYLEMAP_NO_SELECTION;
     FillStyleLists();
     FillQuickLists();
-    SetActiveControl(&m_lbStyleNames, FALSE);
+    SetActiveControl(&cStyleNames, FALSE);
 }
 
 // PC 0x0057A640
@@ -586,9 +589,6 @@ void CPanelPcStyleMap::OnQuickActivate(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
 //
 //
 //

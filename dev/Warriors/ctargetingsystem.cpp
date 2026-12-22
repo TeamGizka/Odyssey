@@ -182,7 +182,8 @@ int CTargetingSystem::GetCombatTargetValidity(CCreature* pTarget, int bCheckArea
         pObserver = pTarget;
         pObserved = m_pCreature;
     }
-    unsigned char nReputation = g_pRules->GetReputation(pObserver->GetCGameObject_AI()->m_nFaction, pObserved->GetCGameObject_AI()->m_nFaction);
+    CGameObject_AI* pAI = pObserved->GetCGameObject_AI();
+    unsigned char nReputation = g_pRules->GetReputation(pObserver->GetCGameObject_AI()->m_nFaction, pAI->m_nFaction);
     if (nReputation == REPUTATION_FRIENDLY)
     {
         return TARGET_VALIDITY_FRIENDLY;
