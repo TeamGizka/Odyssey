@@ -266,8 +266,8 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
         m_pEntries[i].m_sCameraEntry = pGFF->ReadFieldCExoString(&cEntry, "CameraEntry", bSuccess, "").LowerCase();
         m_pEntries[i].m_sScript = pGFF->ReadFieldCResRef(&cEntry, "Script", bSuccess, "").GetResRefStr();
         m_pEntries[i].m_sScriptCamReplies = pGFF->ReadFieldCResRef(&cEntry, "ScriptCamReplies", bSuccess, "camscrrepdef").GetResRefStr();
-        m_pEntries[i].m_sCameraReplies = pGFF->ReadFieldCExoString(&cEntry, "CameraReplies", bSuccess, CExoString("")).LowerCase();
-        m_pEntries[i].m_sVoiceOver = pGFF->ReadFieldCExoString(&cEntry, "VoiceOver", bSuccess, CExoString(""));
+        m_pEntries[i].m_sCameraReplies = pGFF->ReadFieldCExoString(&cEntry, "CameraReplies", bSuccess, "").LowerCase();
+        m_pEntries[i].m_sVoiceOver = pGFF->ReadFieldCExoString(&cEntry, "VoiceOver", bSuccess, "");
         m_pEntries[i].m_bSkippable = pGFF->ReadFieldBYTE(&cEntry, "Skippable", bSuccess, TRUE);
 
         pGFF->GetList(&lSubList, &cEntry, "RepliesList");
@@ -354,13 +354,13 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
 
     pGFF->GetList(&lSubList, &cTopLevel, "StartingList");
     m_nStartingEntries = pGFF->GetListCount(&lSubList);
-    if (m_nStartingEntries)
+    if (!m_nStartingEntries)
     {
-        m_pStartingEntries = new CConversationLink[m_nStartingEntries];
+        m_pStartingEntries = NULL;
     }
     else
     {
-        m_pStartingEntries = NULL;
+        m_pStartingEntries = new CConversationLink[m_nStartingEntries];
     }
     for (i = 0; i < m_nStartingEntries; i++)
     {
