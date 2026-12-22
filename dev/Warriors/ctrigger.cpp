@@ -1407,14 +1407,20 @@ BOOL CCombatAreaInfo::IsHostileInCombatArea(int bCheckTargets)
             {
                 if (nValidity == TARGET_VALIDITY_VALID)
                 {
-                    return TRUE;
+                    bHostile = TRUE;
+                    break;
                 }
             }
-            else if ((pCreature->GetStatus(STATUS_KNOCKED_DOWN) || pOther->GetStatus(STATUS_KNOCKED_DOWN)) &&
+            else if ((pOther->GetStatus(STATUS_KNOCKED_DOWN) || pCreature->GetStatus(STATUS_KNOCKED_DOWN)) &&
                      pOther->IsActive() && pCreature->IsActive())
             {
-                return TRUE;
+                bHostile = TRUE;
+                break;
             }
+        }
+        if (bHostile)
+        {
+            break;
         }
     }
 }
