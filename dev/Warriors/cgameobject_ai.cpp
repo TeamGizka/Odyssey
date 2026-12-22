@@ -2929,8 +2929,8 @@ BOOL CGameObject_AI::AIUpdate()
     unsigned long nElapsed;
     pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
     pWorldTimer->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay, &nElapsedDays, &nElapsed);
-    m_nAIUpdateDifference = (unsigned long)(m_fTimeFactor * nElapsed);
-
+    double fTimeFactor = m_fTimeFactor;
+    m_nAIUpdateDifference = (unsigned long)(fTimeFactor * nElapsed);
     UpdateFloatingTextDuration();
 
     // Tell a creature when the player comes into and goes out of its sight
