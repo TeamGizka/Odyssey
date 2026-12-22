@@ -464,7 +464,7 @@ public:
     Vector* m_pHeadModelPartIllumination; // +1000
     float m_fIlluminationDuration;      // +1004
     Vector m_vIlluminationColor;        // +1008
-    CObjectId m_oidBlockingDoor;         // +1020
+    unsigned long m_oidBlockingDoor;     // +1020
     CPathInfo m_cPathInfo;              // +1024
     int m_nPathUpdates;                  // +1100, updates of the location since the path was found
     float m_fAnimationSpeed;             // +1104

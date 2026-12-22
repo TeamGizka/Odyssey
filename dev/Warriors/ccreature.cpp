@@ -7205,7 +7205,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
             case SCRIPTEVENT_TYPE_BLOCKED:
                 if (!AsCPlayerCreature())
                 {
-                    m_oidBlockingDoor = oidCaller;
+                    m_oidBlockingDoor = oidCaller.m_nId;
                     pScript = GetScript(SCRIPT_CREATURE_ON_BLOCKED);
                     if (pScript)
                     {

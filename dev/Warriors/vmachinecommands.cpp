@@ -7418,7 +7418,7 @@ int CVirtualMachineCommands::ExecuteCommandGetBlockingDoor(int nCommandId, int n
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL && pObject->AsCCreature() != NULL)
     {
-        oidDoor = pObject->AsCCreature()->m_oidBlockingDoor.m_nId;
+        oidDoor = pObject->AsCCreature()->m_oidBlockingDoor;
     }
     return pVirtualMachine->StackPushObject(oidDoor) ? 0 : VM_ERROR_STACK_PUSH;
 }
