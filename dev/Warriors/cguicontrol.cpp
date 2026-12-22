@@ -1264,174 +1264,174 @@ int CGuiSlider::GetValueFromPosition(int nPosition)
 // PC 0x00524410
 void CGuiSlider::HandleInputEvent(int nEvent, long nParam)
 {
-    bool bChanged = false;
+    BOOL bChanged = FALSE;
 
     if (nEvent >= GUIEVENT_MOUSE_FIRST && nEvent <= GUIEVENT_MOUSE_LAST)
     {
         CGuiMouseInfo* pMouse = (CGuiMouseInfo*)nParam;
-        int nY = pMouse->m_nY;
         int nX = pMouse->m_nX;
+        int nY = pMouse->m_nY;
         pMouse->GetGUILocalCoords(m_pParent, nX, nY);
 
         CGuiObject* pCapture = m_pParent->m_pMouseCapture;
         if (pCapture && pCapture->AsCGuiControl() && m_nDragOffset >= 0)
         {
-            if (nEvent != GUIEVENT_MOUSE_ENTER)
+            if (nEvent == GUIEVENT_MOUSE_ENTER)
             {
-                if (nEvent == GUIEVENT_MOUSE_UP)
+                int nValue = m_nCurValue;
+                int nNewValue;
+                if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
                 {
-                    m_nDragOffset = -1;
-                }
-                CGuiNavigable::HandleInputEvent(nEvent, nParam);
-                return;
-            }
-
-            int nValue = m_nCurValue;
-            int nNewValue;
-            if (m_cExtent.m_nHeight <= m_cExtent.m_nWidth)
-            {
-                if (nY >= m_cExtent.m_nTop - 30 &&
-                    nY <= m_cExtent.m_nTop + m_cExtent.m_nHeight + 30)
-                {
-                    nNewValue = GetValueFromPosition(nX - m_nDragOffset);
-                }
-                else
-                {
-                    nNewValue = m_nDragStartValue;
-                }
-            }
-            else
-            {
-                if (nX >= m_cExtent.m_nLeft - 30 &&
-                    nX <= m_cExtent.m_nLeft + m_cExtent.m_nWidth + 30)
-                {
-                    nNewValue = GetValueFromPosition(nY - m_nDragOffset);
-                }
-                else
-                {
-                    nNewValue = m_nDragStartValue;
-                }
-            }
-            if (nValue != nNewValue)
-            {
-                SetCurValue(nNewValue);
-                bChanged = true;
-            }
-            if (m_nCurValue != nValue)
-            {
-                m_pParent->HandleInputEvent(GUIEVENT_SLIDER_CHANGED, m_nCurValue);
-                nValue = m_nCurValue;
-
-                int nEventCount = m_lEvents.num;
-                for (int i = 0; i < nEventCount; i++)
-                {
-                    CGuiControlEvent* pEvent = &m_lEvents[i];
-                    if (pEvent->m_nEvent == GUIEVENT_SLIDER_CHANGED &&
-                        pEvent->m_pHandler != NULL)
+                    if (nX >= m_cExtent.m_nLeft - 30 &&
+                        nX <= m_cExtent.m_nLeft + m_cExtent.m_nWidth + 30)
                     {
-                        m_nEvent = GUIEVENT_SLIDER_CHANGED;
-                        m_nEventParam = nValue;
-                        (pEvent->m_pObject->*pEvent->m_pHandler)(this, nValue);
-                        break;
+                        nNewValue = GetValueFromPosition(nY - m_nDragOffset);
+                    }
+                    else
+                    {
+                        nNewValue = m_nDragStartValue;
                     }
                 }
+                else
+                {
+                    if (nY >= m_cExtent.m_nTop - 30 &&
+                        nY <= m_cExtent.m_nTop + m_cExtent.m_nHeight + 30)
+                    {
+                        nNewValue = GetValueFromPosition(nX - m_nDragOffset);
+                    }
+                    else
+                    {
+                        nNewValue = m_nDragStartValue;
+                    }
+                }
+                if (m_nCurValue != nNewValue)
+                {
+                    SetCurValue(nNewValue);
+                    bChanged = TRUE;
+                }
+                if (m_nCurValue != nValue)
+                {
+                    m_pParent->HandleInputEvent(GUIEVENT_SLIDER_CHANGED, m_nCurValue);
+                    CGuiControl::HandleInputEvent(GUIEVENT_SLIDER_CHANGED, m_nCurValue);
+                }
+            }
+            else if (nEvent == GUIEVENT_MOUSE_UP)
+            {
+                m_nDragOffset = -1;
             }
         }
         else if (nEvent == GUIEVENT_MOUSE_WHEEL)
         {
             int nValue = m_nCurValue;
-            SetCurValue(nValue + pMouse->m_nWheel);
+            SetCurValue(pMouse->m_nWheel + nValue);
             bChanged = nValue != m_nCurValue;
             pMouse->m_bWheelEvent = FALSE;
         }
-        else
+        else if (nEvent == GUIEVENT_MOUSE_DOWN && m_cThumb.m_cExtent.Contains(nX, nY))
         {
-            if (nEvent == GUIEVENT_MOUSE_DOWN && m_cExtent.Contains(nX, nY))
+            m_nDragStartValue = m_nCurValue;
+            if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
             {
-                m_nDragStartValue = m_nCurValue;
-                if (m_cExtent.m_nHeight <= m_cExtent.m_nWidth)
-                {
-                    m_nDragOffset = nX - m_cThumb.m_cExtent.m_nLeft;
-                }
-                else
-                {
-                    m_nDragOffset = nY - m_cThumb.m_cExtent.m_nTop;
-                }
-                pMouse->m_bLeftClick = FALSE;
+                m_nDragOffset = nY - m_cThumb.m_cExtent.m_nTop;
             }
-            CGuiNavigable::HandleInputEvent(nEvent, nParam);
-            return;
+            else
+            {
+                m_nDragOffset = nX - m_cThumb.m_cExtent.m_nLeft;
+            }
+            pMouse->m_bLeftClick = FALSE;
         }
     }
-    else
+    else if (nParam == 1 || nParam == -1)
     {
-        if (nParam != 1 && nParam != -1)
+        if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
         {
-            CGuiNavigable::HandleInputEvent(nEvent, nParam);
-            return;
-        }
-        if (m_cExtent.m_nHeight <= m_cExtent.m_nWidth)
-        {
-            if (nEvent == GUIEVENT_LEFT)
+            switch (nEvent)
             {
+            case GUIEVENT_UP:
                 bChanged = m_nCurValue != 0;
                 SetCurValue(m_nCurValue - 1);
-            }
-            else if (nEvent == GUIEVENT_RIGHT)
-            {
+                break;
+            case GUIEVENT_DOWN:
                 bChanged = m_nCurValue != m_nMaxValue;
                 SetCurValue(m_nCurValue + 1);
-            }
-            else
-            {
-                CGuiNavigable::HandleInputEvent(nEvent, nParam);
-                return;
+                break;
             }
         }
         else
         {
-            if (nEvent == GUIEVENT_DOWN)
+            switch (nEvent)
             {
-                bChanged = m_nCurValue != m_nMaxValue;
-                SetCurValue(m_nCurValue + 1);
-            }
-            else if (nEvent == GUIEVENT_UP)
-            {
+            case GUIEVENT_LEFT:
                 bChanged = m_nCurValue != 0;
                 SetCurValue(m_nCurValue - 1);
-            }
-            else
-            {
-                CGuiNavigable::HandleInputEvent(nEvent, nParam);
-                return;
+                break;
+            case GUIEVENT_RIGHT:
+                bChanged = m_nCurValue != m_nMaxValue;
+                SetCurValue(m_nCurValue + 1);
+                break;
             }
         }
     }
 
     if (bChanged && m_pParent)
     {
-        CGuiPanel* pPanel;
+        CGuiManager* pManager = NULL;
         if (m_pParent->AsCGuiPanel())
         {
-            pPanel = m_pParent->AsCGuiPanel();
+            CGuiPanel* pPanel = m_pParent->AsCGuiPanel();
+            pManager = pPanel->GetManager();
         }
         else if (m_pParent->AsCGuiListBox())
         {
             CGuiListBox* pListBox = m_pParent->AsCGuiListBox();
-            pPanel = pListBox->m_pParent->AsCGuiPanel();
+            CGuiPanel* pPanel = pListBox->m_pParent->AsCGuiPanel();
+            pManager = pPanel->GetManager();
         }
-        else
+        if (pManager)
         {
-            CGuiNavigable::HandleInputEvent(nEvent, nParam);
-            return;
-        }
-        if (pPanel->GetManager())
-        {
-            pPanel->GetManager()->PlayGuiSound(m_nSlideSound);
+            pManager->PlayGuiSound(m_nSlideSound);
         }
     }
     CGuiNavigable::HandleInputEvent(nEvent, nParam);
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00522080
 CGuiProgressBar::CGuiProgressBar()
 {

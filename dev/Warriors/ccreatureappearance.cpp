@@ -420,12 +420,12 @@ int CCreatureAppearance::CreateBodyAppearance(int nAppearance)
 // PC 0x00451120
 int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
 {
+    int nAnimGroupsBlocked;
     CResRef cModel;
     CExoString sModel;
     if (nHead < 0)
     {
-        // The head comes from the neck of the body: the first that fits, or any of them
-        int nNeckSocket;
+        int nNeckSocket; // The head comes from the neck of the body: the first that fits, or any of them
         g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(m_nAppearance, "NeckSocketType", &nNeckSocket);
         if (nNeckSocket > 0)
         {
@@ -486,7 +486,7 @@ int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
             m_nHeadAppearance = nHead;
             if (nHead >= 0)
             {
-                int nAnimGroupsBlocked = 0;
+                nAnimGroupsBlocked = 0;
                 g_pRules->Get2DArrays()->GetHeadsTable()->GetINTEntry(m_nHeadAppearance, "AnimGroupsBlocked", &nAnimGroupsBlocked);
                 m_nAnimGroupsBlocked |= nAnimGroupsBlocked;
             }
