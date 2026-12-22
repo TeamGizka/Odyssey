@@ -63,6 +63,12 @@ public:
     BOOL IsCombatOnly();
     BOOL GetIsPermanent();
     BOOL CheckIsUsed();
+    void CleanOutList();
+    BOOL DamageProtection(unsigned char nType);
+    int GetEffectID(int nEffect);
+    int GetEffectValue(int nEffect);
+    int GetEffectCurValue(int nEffect);
+    void SetEffectCurValue(int nEffect, int nValue);
     void OnEquip(CPlayerCreature* pPlayer, int nSlot);
     void OnUnequip(CPlayerCreature* pPlayer, int nSlot);
 
@@ -80,6 +86,21 @@ public:
             m_sModel = sModel;
         }
     }
+
+    // the 2DA setters of LoadGem2DA, K2 CSWBaseItem form (names inferred: no symbol in the Android or Mac builds)
+    void SetItemId(int nItemId) { m_nItemId = nItemId; }
+    void SetGemId(int nGemId) { m_nGemId = nGemId; }
+    void SetPrice(int nPrice) { m_nPrice = nPrice; }
+    void SetNameStrRef(unsigned long nStrRef) { m_nNameStrRef = nStrRef; }
+    void SetDescStrRef(unsigned long nStrRef) { m_nDescStrRef = nStrRef; }
+    void SetIcon(CResRef cIcon) { m_cIcon = cIcon; }
+    void SetLevel(int nLevel) { m_nLevel = nLevel; }
+    void SetUpgradeCost(int nUpgradeCost) { m_nUpgradeCost = nUpgradeCost; }
+    void SetUpgrade(int nUpgrade) { m_nUpgrade = nUpgrade; }
+    void SetUniqueSet(int nUniqueSet) { m_nUniqueSet = nUniqueSet; }
+    void SetMinAlignment(int nMinAlignment) { m_nMinAlignment = nMinAlignment; }
+    void SetMaxAlignment(int nMaxAlignment) { m_nMaxAlignment = nMaxAlignment; }
+    void SetAlignmentStrRef(unsigned long nStrRef) { m_nAlignmentStrRef = nStrRef; }
 
     int m_nItemId;                          // +4
     int m_nGemId;                           // +8
@@ -116,6 +137,8 @@ public:
     void AddEffect(C2DA* p2DA, int nRow, int nColumn);
     void AddEffect(C2DA* p2DA, int nRow, char* szColumn);
     BOOL GetGemByIndex(int nIndex, CGem* pGem);
+    int GetItemIdByGemId(int nGemId);
+    int GetNumGems() { return m_lGems.num; }  // name inferred (K2 GetNumFeats form)
 
     CExoArrayList<CGem> m_lGems;            // +0
 };

@@ -835,35 +835,35 @@ void CGemRepository::LoadGem2DA()
             int nGemId;
             int nValue;
             pItems->GetINTEntry(nItem, ITEMS_COLUMN_GEMID, &nGemId);
-            if (m_lGems.num > nGemId)
+            if (nGemId < GetNumGems())
             {
-                m_lGems[nGemId].m_nGemId = nGemId;
-                m_lGems[nGemId].m_nItemId = nItem;
+                m_lGems[nGemId].SetGemId(nGemId);
+                m_lGems[nGemId].SetItemId(nItem);
                 pItems->GetINTEntry(nItem, ITEMS_COLUMN_COST, &nValue);
-                m_lGems[nGemId].m_nPrice = nValue;
+                m_lGems[nGemId].SetPrice(nValue);
                 pItems->GetCExoStringEntry(nItem, ITEMS_COLUMN_MODEL, &sValue);
                 m_lGems[nGemId].SetModel(sValue);
                 pItems->GetINTEntry(nItem, ITEMS_COLUMN_NAME, &nValue);
-                m_lGems[nGemId].m_nNameStrRef = nValue;
+                m_lGems[nGemId].SetNameStrRef(nValue);
                 pItems->GetINTEntry(nItem, ITEMS_COLUMN_DESCRIPTION, &nValue);
-                m_lGems[nGemId].m_nDescStrRef = nValue;
+                m_lGems[nGemId].SetDescStrRef(nValue);
                 pItems->GetCExoStringEntry(nItem, ITEMS_COLUMN_ICON, &sValue);
-                m_lGems[nGemId].m_cIcon = CResRef(sValue);
+                m_lGems[nGemId].SetIcon(sValue);
 
                 pGems2DA->GetINTEntry(nGemId, "Level", &nValue);
-                m_lGems[nGemId].m_nLevel = nValue;
+                m_lGems[nGemId].SetLevel(nValue);
                 pGems2DA->GetINTEntry(nGemId, "UpgradeCost", &nValue);
-                m_lGems[nGemId].m_nUpgradeCost = nValue;
+                m_lGems[nGemId].SetUpgradeCost(nValue);
                 pGems2DA->GetINTEntry(nGemId, "Upgrade", &nValue);
-                m_lGems[nGemId].m_nUpgrade = nValue;
+                m_lGems[nGemId].SetUpgrade(nValue);
                 pGems2DA->GetINTEntry(nGemId, "UniqueSet", &nValue);
-                m_lGems[nGemId].m_nUniqueSet = nValue;
+                m_lGems[nGemId].SetUniqueSet(nValue);
                 pGems2DA->GetINTEntry(nGemId, "MinAlignment", &nValue);
-                m_lGems[nGemId].m_nMinAlignment = nValue;
+                m_lGems[nGemId].SetMinAlignment(nValue);
                 pGems2DA->GetINTEntry(nGemId, "MaxAlignment", &nValue);
-                m_lGems[nGemId].m_nMaxAlignment = nValue;
+                m_lGems[nGemId].SetMaxAlignment(nValue);
                 pGems2DA->GetINTEntry(nGemId, "AlignmentSRTREF", &nValue);
-                m_lGems[nGemId].m_nAlignmentStrRef = nValue;
+                m_lGems[nGemId].SetAlignmentStrRef(nValue);
 
                 AddEffect(pGems2DA, nGemId, "Effect0");
                 AddEffect(pGems2DA, nGemId, "Effect1");
