@@ -5,7 +5,7 @@ class CAurCamera;
 class CResRef;
 class CSWCArea;
 class CSWMiniGame;
-class Gob;
+class CAurObject;
 #include "exobase.h"
 #include "exoresman.h"
 #include "math3d.h"
@@ -122,7 +122,7 @@ public:
     int m_nCameraModeTime;
     int m_nCameraModeDelay;
     BOOL m_bCameraModePending;
-    char m_nCameraMode;
+    unsigned char m_nCameraMode;
     unsigned char m_nLastCameraMode;
     BOOL m_bCameraModeChanged;
     int m_nCameraShakeTime;
@@ -138,7 +138,7 @@ public:
     BOOL m_bCameraZoomChanged;
     BOOL m_bCameraTiltChanged;
     CCameraSettings m_cameraSettings;
-    Gob* m_pAnimatedCamera;
+    CAurObject* m_pAnimatedCamera;
     CExoString m_sAnimatedCamera;
 #ifdef _XBOX
 

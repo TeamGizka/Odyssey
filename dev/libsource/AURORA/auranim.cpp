@@ -151,7 +151,7 @@ unsigned char LookAtAnimation::IsActive()
 // PC 0x00481860  Xbox 0x002D72E0
 void LookAtAnimation::Deactivate()
 {
-    m_bDeactivated = 1;
+    m_bDeactivated = true;
 }
 // PC 0x00481870  Xbox 0x002D72F0
 void Gob::EndLookAtAnimate()
@@ -375,7 +375,7 @@ void LookAtAnimation::Control()
     }
     else if (!m_bRestoringOrientation)
     {
-        m_bRestoringOrientation = 1;
+        m_bRestoringOrientation = true;
         Quaternion& qLocal = m_pHeadPart->m_qOrientation;
         m_pStartOrientation[0] = qLocal.m_fX;
         m_pStartOrientation[1] = qLocal.m_fY;
@@ -1732,7 +1732,7 @@ LookAtAnimation::LookAtAnimation(CAurObject* pTarget, Part* pPart, Gob* pGob,
     m_fMaxDistance = fMaxDelta < 0.0f ? -fMaxDelta : fMaxDelta;
     m_pEndOrientation = 0;
     m_pStartOrientation = 0;
-    m_bRestoringOrientation = 0;
+    m_bRestoringOrientation = false;
     BuildAnimation();
 }
 // PC 0x00486090  Xbox 0x002DB580
@@ -2367,7 +2367,7 @@ CustomAnimation::CustomAnimation()  // Xbox 0x002D72B0
 {
     m_pTree = 0;
     m_pOutOfOrderRun = 0;
-    m_bDeactivated = 0;
+    m_bDeactivated = false;
 }
 #endif
 

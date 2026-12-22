@@ -202,7 +202,7 @@ void CSWCModule::SetCameraFollow(unsigned long oidTarget, BOOL bSnap)
     CSWCameraOnAStick* pOnAStick;
     CSWCObject* pObject;
     CSWCObject* pFollowed;
-    Gob* pModel;
+    CAurObject* pModel;
     CAurBehaviorCameraFollow* pFollow;
     CAurBehavior* pBehavior;
     unsigned long oidPrevious;
@@ -638,7 +638,7 @@ int CSWCModule::GetNextCameraPosition(float fTimeStep, Vector* pPosition)
     {
         return 0;
     }
-    Gob* pModel = pFollowed->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+    CAurObject* pModel = pFollowed->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
     if (pModel == NULL)
     {
         return 0;
@@ -1020,8 +1020,8 @@ void CSWCModule::LoadAnimatedCamera(const CResRef& cAnimatedCamera)
             CExoString sModel;
 
             cAnimatedCamera.CopyToString(sModel);
-            m_pAnimatedCamera = static_cast<Gob*>(
-                NewCAurObject((char*)sModel.CStr(), "", 0, 0));
+            m_pAnimatedCamera =
+                NewCAurObject((char*)sModel.CStr(), "", 0, 0);
             EXOXBOXASSERT(m_pAnimatedCamera);
         }
     }
@@ -1406,7 +1406,7 @@ void CSWCModule::UpdateCameraFollow(float fTimeDelta)
         {
             return;
         }
-        Gob* pModel = pFollowed->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+        CAurObject* pModel = pFollowed->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
         if (pModel == NULL)
         {
             return;
@@ -1540,10 +1540,10 @@ BOOL CSWCModule::RestoreCamera()
     Quaternion qOrientation;
     if (m_pModuleCamera->GetBehavior(-1) != NULL)
     {
-        vPosition = static_cast<Gob*>(
-            m_pModuleCamera->GetBehavior(-1)->m_pObject)->GetPosition();
-        qOrientation = static_cast<Gob*>(
-            m_pModuleCamera->GetBehavior(-1)->m_pObject)->GetOrientation();
+        vPosition =
+            m_pModuleCamera->GetBehavior(-1)->m_pObject->GetPosition();
+        qOrientation =
+            m_pModuleCamera->GetBehavior(-1)->m_pObject->GetOrientation();
     }
     BOOL bResetOrientation = FALSE;
     BOOL bRestorePosition = FALSE;

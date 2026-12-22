@@ -1845,14 +1845,14 @@ void CSWGuiUpgrade::Draw(float fElapsed)
 {
     if (g_bDo3DGUIs != FALSE)
     {
-        Gob* pModel;
+        CAurObject* pModel;
         if (m_nItemListMode == ITEMLIST_LIGHTSABER)
         {
-            pModel = (Gob*)m_3dModelLs.m_cScene.GetModel(1);
+            pModel = m_3dModelLs.m_cScene.GetModel(1);
         }
         else
         {
-            pModel = (Gob*)m_3dModel.m_cScene.GetModel(1);
+            pModel = m_3dModel.m_cScene.GetModel(1);
         }
         if (pModel != 0 && pModel->GetBehavior(-1) == 0)
         {
@@ -1963,12 +1963,12 @@ void CSWGuiUpgrade::Update3DView()
         }
 
         CAurCamera* pCamera = pView->m_cScene.m_pCamera;
-        Gob* pRoom = (Gob*)pScene->GetModel(0);
+        CAurObject* pRoom = pScene->GetModel(0);
         if (pRoom->GetPart((char*)sCameraHook.CStr()) == 0)
             sCameraHook = "camerahook";
         pCamera->AttachToObject(pScene->GetModel(0), sCameraHook.CStr(), Gob::ATTACH_NORMAL);
         pCamera->SetViewAngle(22.726f);
-        Gob* pModel = (Gob*)pScene->AddModel(sModel, -1);
+        CAurObject* pModel = pScene->AddModel(sModel, -1);
         if (pModel != 0)
         {
             if (!sTexture.IsEmpty())

@@ -137,7 +137,7 @@ WinMain@16
 ?GetVISDataPtr@CResVIS@@QAEPAEXZ
 ?GetNCSDataPtr@CResNCS@@QAEPADXZ
 ?GetMDLDataPtr@CResMDL@@QAEPAEXZ
-?Get2DADataPtr@CRes2DA@@QAEPAXXZ
+?Get2DADataPtr@CRes2DA@@QAEPAEXZ
 ?GetTXIDataPtr@CResTXI@@QAEPAXXZ
 ?FinishMovie@CExoMoviePlayerInternal@@AAEXXZ
 ?ShowFadePanel@CExoMoviePlayerInternal@@QAEXXZ
@@ -2152,7 +2152,7 @@ AurSetAntiAliasingMode
 ??1?$List@PAVMdlNode@@@@QAE@XZ
 ??1?$List@PAVPartTrigger@@@@QAE@XZ
 ??1?$List@PAVCAurTriangleBin@@@@QAE@XZ
-??1?$List@H@@QAE@XZ
+??1?$List@PAX@@QAE@XZ
 ??1?$List@PAVPartTriMesh@@@@QAE@XZ
 ??1?$List@VVector@@@@QAE@XZ
 ??1?$List@PAV?$SafePointer@VCAurObject@@@@@@QAE@XZ
@@ -6797,7 +6797,7 @@ AurSetAntiAliasingMode
 ?Allocate@?$CExoArrayList@H@@QAEXH@Z
 ?Allocate@?$CExoArrayList@PAVCSWSExpression@@@@QAEXH@Z
 ?allocate@?$List@PAV?$SafePointer@VCAurTexture@@@@@@QAEXH@Z
-?allocate@?$List@H@@QAEXH@Z
+?allocate@?$List@PAX@@QAEXH@Z
 ?allocate@?$List@PAVCAurTriangleBin@@@@QAEXH@Z
 ?allocate@?$List@PAVPartLight@@@@QAEXH@Z
 ?Allocate@?$CExoArrayList@PAVCExoString@@@@QAEXH@Z
@@ -7533,7 +7533,7 @@ AurSetAntiAliasingMode
 ?GetMapPin@CSWCArea@@QAEPAVCSWCMapPin@@KH@Z
 ?UpdateSoundObjectsTimeOfDay@CSWCArea@@QAEXXZ
 ?RemovePlaceableObjectLight@CSWCArea@@QAEXKH@Z
-?GetPlaceableObjectLight@CSWCArea@@QAEPAVGob@@K@Z
+?GetPlaceableObjectLight@CSWCArea@@QAEPAVCAurObject@@K@Z
 ?HiliteAreaObjects@CSWCArea@@QAEXH@Z
 ?RestartMiniGame@CSWCArea@@QAEPAVCSWMiniGame@@XZ
 ?GetRoom@CSWCArea@@QAEPAVCSWCRoom@@ABVVector@@@Z
@@ -7828,7 +7828,7 @@ AurSetAntiAliasingMode
 ??1CSWCCreature@@UAE@XZ
 ?UpdateAttackData@CSWCCreature@@QAEHPAGPAVCSWCCombatAttackData@@@Z
 ?PlayHitSound@CSWCCreature@@QAEHPAVCSWCCombatAttackData@@H@Z
-?GetModel@CSWCCreature@@UAEPAVGob@@EH@Z
+?GetModel@CSWCCreature@@UAEPAVCAurObject@@EH@Z
 ?CreateNewSpellLikeAbilityList@CSWCCreature@@QAEXXZ
 ?DeleteSpellLikeAbilityList@CSWCCreature@@QAEXXZ
 ?CanSee@CSWCCreature@@QAEHPAVCSWCObject@@@Z
@@ -8241,7 +8241,7 @@ AurSetAntiAliasingMode
 ?GetCurrentAnimation@CSWCObject@@QAEGXZ
 ?GetScene@Gob@@UAEPAVCAurScene@@XZ
 ?GetAnimationBase@CSWCObject@@QAEPAVCSWCAnimBase@@XZ
-?GetModel@CSWCObject@@UAEPAVGob@@EH@Z
+?GetModel@CSWCObject@@UAEPAVCAurObject@@EH@Z
 ?ReplaceTexture@CSWCObject@@QAEHEABVCResRef@@0H@Z
 ?ReplaceTexture@CSWCObject@@QAEHABVCResRef@@0H@Z
 ?GetAnimationLength@CSWCObject@@QAEMG@Z
@@ -8600,7 +8600,7 @@ AurSetAntiAliasingMode
 ?OnPanelRemoved@CSWGuiInGameJournal@@UAEXXZ
 ??0CSWCRoom@@QAE@XZ
 ??1CSWCRoom@@UAE@XZ
-?SpawnRoom@CSWCRoom@@QAEPAVGob@@PAVCAurScene@@@Z
+?SpawnRoom@CSWCRoom@@QAEPAVCAurObject@@PAVCAurScene@@@Z
 ?PlayAnimation@CSWCRoom@@QAEXG@Z
 ??0CSWCItem@@QAE@K@Z
 ?AsSWSItem@CSWSItem@@UAEPAV1@XZ
@@ -8935,7 +8935,7 @@ AurSetAntiAliasingMode
 ?LoadScripts@CSWMGObstacle@@UAEXPAVCResGFF@@PAVCResStruct@@AAV3@@Z
 ?Allocate@?$CExoArrayList@VSWMGKeyInfo@@@@QAEXH@Z
 ?GetGunBank@CSWTrackFollower@@QAEPAVCSWMGTargettingGunBank@@H@Z
-?GetModel@CSWTrackFollower@@QAEPAVGob@@H@Z
+?GetModel@CSWTrackFollower@@QAEPAVCAurObject@@H@Z
 ?RemoveModel@CSWTrackFollower@@QAEPAVCAurObject@@PAV2@@Z
 ?ForceSetTrack@CSWTrackFollower@@QAEHPAVCAurObject@@H@Z
 ?Stop@CSWTrackFollower@@QAEXXZ
@@ -9625,7 +9625,7 @@ AurSetAntiAliasingMode
 ??_GCSWAnimBase@@UAEPAXI@Z
 ??_ECSWAnimBase@@UAEPAXI@Z
 ??0CSWCAnimBaseHeadWield@@QAE@XZ
-?GetModel@CSWCAnimBaseHeadWield@@UAEPAVGob@@E@Z
+?GetModel@CSWCAnimBaseHeadWield@@UAEPAVCAurObject@@E@Z
 ?LoadModel@CSWCAnimBaseHeadWield@@UAEHABVCResRef@@E@Z
 ?ReplaceTexture@CSWCAnimBaseHeadWield@@UAEHEABVCResRef@@0H@Z
 ?ReplaceTexture@CSWCAnimBaseHeadWield@@UAEHABVCResRef@@0H@Z
@@ -9661,7 +9661,7 @@ AurSetAntiAliasingMode
 ?EnableDistortion@CSWCAnimBaseHeadWield@@UAEXXZ
 ?DisableDistortion@CSWCAnimBaseHeadWield@@UAEXXZ
 ??_ECSWCAnimBaseHeadWield@@$4PPPPPPPM@A@AEPAXI@Z
-?GetModel@CSWCAnimBaseHeadWield@@$4PPPPPPPM@A@AEPAVGob@@E@Z
+?GetModel@CSWCAnimBaseHeadWield@@$4PPPPPPPM@A@AEPAVCAurObject@@E@Z
 ?LoadModel@CSWCAnimBaseHeadWield@@$4PPPPPPPM@A@AEHABVCResRef@@E@Z
 ?ReplaceTexture@CSWCAnimBaseHeadWield@@$4PPPPPPPM@A@AEHABVCResRef@@0KPAGHK@Z
 ?ReplaceTexture@CSWCAnimBaseHeadWield@@$4PPPPPPPM@A@AEHEABVCResRef@@0KPAGHK@Z
@@ -9726,7 +9726,7 @@ AurSetAntiAliasingMode
 ?AddAnimationFlag@CSWCAnimBase@@UAEHH@Z
 ?RemoveAnimationFlag@CSWCAnimBase@@UAEHH@Z
 ?SetAnimationInternal@CSWCAnimBaseWield@@UAEHPAVCAurObject@@GMHM@Z
-?GetItemAurObject@CSWCAnimBaseWield@@QAEPAVGob@@KE@Z
+?GetItemAurObject@CSWCAnimBaseWield@@QAEPAVCAurObject@@KE@Z
 ?ItemIsValid@CSWCAnimBaseWield@@QAEHK@Z
 ?HideWieldedItems@CSWCAnimBaseWield@@UAEXABVCResRef@@0@Z
 ?EnableDistortion@CSWCAnimBaseWield@@UAEXXZ
@@ -9739,15 +9739,15 @@ AurSetAntiAliasingMode
 ?SetAnimationInternal@CSWCAnimBaseWield@@$4PPPPPPPM@A@AEHPAVCAurObject@@GMHM@Z
 ??_ECSWCAnimBaseWield@@UAEPAXI@Z
 ??_GCSWCAnimBaseWield@@UAEPAXI@Z
-?GetModel@CSWCAnimBaseWield@@UAEPAVGob@@E@Z
+?GetModel@CSWCAnimBaseWield@@UAEPAVCAurObject@@E@Z
 ?Wield@CSWCAnimBaseWield@@UAEHKABVCExoString@@EM@Z
 ?ReAttachWieldedObjects@CSWCAnimBaseWield@@QAEXXZ
-?GetModel@CSWCAnimBaseWield@@$4PPPPPPPM@A@AEPAVGob@@E@Z
+?GetModel@CSWCAnimBaseWield@@$4PPPPPPPM@A@AEPAVCAurObject@@E@Z
 ?Wield@CSWCAnimBaseWield@@$4PPPPPPPM@A@AEHKABVCExoString@@EM@Z
 ?LoadModel@CSWCAnimBaseWield@@UAEHABVCResRef@@E@Z
 ?LoadModel@CSWCAnimBaseWield@@$4PPPPPPPM@A@AEHABVCResRef@@E@Z
 ??1CSWCAnimBaseHead@@UAE@XZ
-?GetModel@CSWCAnimBaseHead@@UAEPAVGob@@E@Z
+?GetModel@CSWCAnimBaseHead@@UAEPAVCAurObject@@E@Z
 ?LoadModel@CSWCAnimBaseHead@@UAEHABVCResRef@@E@Z
 ?ReplaceTexture@CSWCAnimBaseHead@@UAEHABVCResRef@@0H@Z
 ?ReplaceTexture@CSWCAnimBaseHead@@UAEHEABVCResRef@@0H@Z
@@ -9768,7 +9768,7 @@ AurSetAntiAliasingMode
 ?EnableDistortion@CSWCAnimBaseHead@@UAEXXZ
 ?DisableDistortion@CSWCAnimBaseHead@@UAEXXZ
 ??_ECSWCAnimBaseHead@@$4PPPPPPPM@A@AEPAXI@Z
-?GetModel@CSWCAnimBaseHead@@$4PPPPPPPM@A@AEPAVGob@@E@Z
+?GetModel@CSWCAnimBaseHead@@$4PPPPPPPM@A@AEPAVCAurObject@@E@Z
 ?LoadModel@CSWCAnimBaseHead@@$4PPPPPPPM@A@AEHABVCResRef@@E@Z
 ?ReplaceTexture@CSWCAnimBaseHead@@$4PPPPPPPM@A@AEHABVCResRef@@0KPAGHK@Z
 ?ReplaceTexture@CSWCAnimBaseHead@@$4PPPPPPPM@A@AEHEABVCResRef@@0KPAGHK@Z
@@ -9792,7 +9792,7 @@ AurSetAntiAliasingMode
 ?SetHeadItem@CSWCAnimBaseHead@@$4PPPPPPPM@A@AEXK@Z
 ??_GCSWCAnimBaseHead@@UAEPAXI@Z
 ??_ECSWCAnimBaseHead@@UAEPAXI@Z
-?GetModel@CSWCAnimBaseTW@@UAEPAVGob@@E@Z
+?GetModel@CSWCAnimBaseTW@@UAEPAVCAurObject@@E@Z
 ?LoadModel@CSWCAnimBaseTW@@UAEHABVCResRef@@E@Z
 ?ReplaceTexture@CSWCAnimBaseTW@@UAEHABVCResRef@@0H@Z
 ?ReplaceTexture@CSWCAnimBaseTW@@UAEHEABVCResRef@@0H@Z
@@ -9812,7 +9812,7 @@ AurSetAntiAliasingMode
 ??_GCSWCAnimBaseTW@@UAEPAXI@Z
 ??_ECSWCAnimBaseTW@@UAEPAXI@Z
 ?AttachToScene@CSWCAnimBase@@UAEXPAVCAurScene@@@Z
-?GetModel@CSWCAnimBase@@UAEPAVGob@@E@Z
+?GetModel@CSWCAnimBase@@UAEPAVCAurObject@@E@Z
 ?ReplaceTexture@CSWCAnimBase@@UAEHABVCResRef@@0H@Z
 ?ReplaceTexture@CSWCAnimBase@@UAEHEABVCResRef@@0H@Z
 ?ReplaceTexture@CSWCAnimBase@@UAEHEABVCResRef@@0KPAGHK@Z

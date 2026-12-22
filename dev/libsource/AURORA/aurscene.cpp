@@ -221,12 +221,12 @@ static void ClearStencilBuffer()
 // PC 0x0044F3A0  Xbox 0x002A29D0
 void Scene::EnableAnimations()
 {
-    m_bAnimating = 1;
+    m_bAnimating = true;
 }
 // PC 0x0044F3B0  Xbox 0x002A29E0
 void Scene::DisableAnimations()
 {
-    m_bAnimating = 0;
+    m_bAnimating = false;
 }
 // PC 0x0044F3C0  Xbox 0x002A29F0
 char Scene::IsAnimating()
@@ -901,8 +901,8 @@ void CHitInfo::Reset(int nType, int nFlags, int nMask)
     m_lIgnoreObjects.m_nCount = 0;
     m_nResult = 0;
     m_bIgnoreCharacters = 0;
-    m_bIgnoreFaded = 1;
-    m_bUseIgnoreHitCheck = 0;
+    m_bIgnoreFaded = true;
+    m_bUseIgnoreHitCheck = false;
     m_bSkipStatic = 0;
 #ifndef _XBOX
     m_bHitEmitterBounds = 0;
@@ -1633,7 +1633,7 @@ void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vMinimum,
         GLRender::UnlockPool(nVertexPool);
 #endif
         lstBins[nX][nY]->AddTriangle(face, pAABB, pNode);
-        m_bBinsPopulated = 1;
+        m_bBinsPopulated = true;
     }
 #ifdef _XBOX
     nVertexPool = pNode->m_pModel->AsModel()->m_nVertexPool;
@@ -3427,8 +3427,8 @@ Scene::Scene(char* sName)
 
     m_pBSPRoot = 0;
 
-    m_bAnimating = 1;
-    m_bBinsPopulated = 0;
+    m_bAnimating = true;
+    m_bBinsPopulated = false;
     m_nSceneFlags = 0;
     m_fSceneScale = 1.0f;
     m_lstPendingObjects.m_nCount = 0;

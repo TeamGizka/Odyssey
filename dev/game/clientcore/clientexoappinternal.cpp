@@ -2095,7 +2095,7 @@ void CClientExoAppInternal::AddCreatureModelDirectlyToIgnoreList(
 
     if (pCreature != NULL)
     {
-        Gob* pModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+        CAurObject* pModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
         if (pModel != NULL)
         {
             pIgnoreList->Add(pModel);
@@ -2163,7 +2163,7 @@ void CClientExoAppInternal::AddItemModelDirectlyToIgnoreList(
         for (unsigned char nModel = CSWCAnimBase::MODEL_SLOT_MAIN;
              nModel >= 251; nModel--)
         {
-            Gob* pModel = pItem->GetModel(nModel, 1);
+            CAurObject* pModel = pItem->GetModel(nModel, 1);
 
             if (pModel != NULL)
             {
@@ -2185,7 +2185,7 @@ void CClientExoAppInternal::AddSimpleObjectModelDirectlyToIgnoreList(
 
         if (pObject != NULL)
         {
-            Gob* pModel = pObject->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+            CAurObject* pModel = pObject->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
 
             if (pModel != NULL)
             {

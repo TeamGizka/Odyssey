@@ -18,7 +18,7 @@ unsigned long* CRes2DA::Get2DAHeaderPtr()
     return (unsigned long*)m_p2DAHeader;
 }
 // PC 0x00404DD0
-void* CRes2DA::Get2DADataPtr()
+unsigned char* CRes2DA::Get2DADataPtr()
 {
     return m_p2DAData;
 }
@@ -74,7 +74,7 @@ BOOL CRes2DA::OnResourceServiced()
         return FALSE;
     }
 
-    m_p2DAData = pData + 2;
+    m_p2DAData = (unsigned char*)(pData + 2);
     m_bLoaded = TRUE;
     return TRUE;
 }

@@ -172,7 +172,7 @@ public:
     CSWSPlayerContainerGUI* m_pContainerGUI;
     CSWSPlayerLastUpdateObject* m_pPlayerLUO;
     BOOL m_bAlwaysRun;
-    char m_nCharacterType;
+    unsigned char m_nCharacterType;
     CResRef m_cServerCharacter;
     char m_nServerCharacterState[7];
     BOOL m_bModuleInfoSucceeded;

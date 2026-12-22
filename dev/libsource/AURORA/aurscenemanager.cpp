@@ -298,17 +298,17 @@ void LightPartTriMesh(PartTriMesh* pPart, List<PartLight*> lstLights, Scene* pSc
 
     if (lstLights.m_nCount == 0 && equal(pPart->m_vSelfIllumColor, Vector()))
     {
-        if (pPart->m_bColors == 1)
+        if (pPart->m_bColors == true)
         {
             unsigned long nOldColorPool = pPart->m_nColorPool;
             GLRender::DeletePool(nOldColorPool);
             pPart->m_nColorPool = RequestPoolManager::INVALID_POOL;
-            pPart->m_bColors = 0;
+            pPart->m_bColors = false;
             pPart->m_pVertexPrimitive->Rebuild();
         }
         return;
     }
-    if (pPart->m_bColors == 0)
+    if (!pPart->m_bColors)
     {
         if (pMesh->m_nVertexCount != 0)
         {
@@ -317,7 +317,7 @@ void LightPartTriMesh(PartTriMesh* pPart, List<PartLight*> lstLights, Scene* pSc
                                   nColorBytes,
                                   RequestPoolManager::POOL_STATIC | RequestPoolManager::POOL_COLOR,
                                   0, &pPart->m_nColorPool);
-            pPart->m_bColors = 1;
+            pPart->m_bColors = true;
             pPart->m_pVertexPrimitive->Rebuild();
         }
         else

@@ -484,7 +484,7 @@ static RenderVertexC* GetInverseWalkMeshColors()
 bool StaticPartNeedsMat(PartTriMesh* pPart, MdlNodeTriMesh* pNode,
                         bool& bHasTileData, bool& bTileMaterial)
 {
-    if (pPart->m_bColors == 0)
+    if (!pPart->m_bColors)
     {
         if (pPart->m_pTileData != 0)
         {
@@ -3918,7 +3918,7 @@ void Gob::Render(bool bRenderLast)
         Vector vCamera = CurrentCamera->m_vPosition;
         Vector vFocus = currentscene->m_vSceneFocus;
         CHitInfo hitInfo(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
-        hitInfo.m_bIgnoreFaded = 0;
+        hitInfo.m_bIgnoreFaded = false;
         if (HitCheck(vCamera, vFocus, &vFocus, &hitInfo))
             m_fOcclusionAlpha -= DeltaT / fadeToZeroTime;
         else
@@ -3930,7 +3930,7 @@ void Gob::Render(bool bRenderLast)
     DoEvent("GetCreatureRadius", &m_fCreatureRadius);
     DoEvent("GetPath", &m_PathInfo);
     countgobs++;
-    m_bRendered = 1;
+    m_bRendered = true;
     GLRender_PushCurrentMatrix();
 #ifdef _XBOX
     Transform(m_vPosition, m_qOrientation, 1);

@@ -313,7 +313,7 @@ BOOL CSWCVisualEffect::LoadModel(const CResRef& cModel, unsigned char nModel,
                                  unsigned char nFlags)
 {
     char szError[256];
-    Gob* pModel;
+    CAurObject* pModel;
 
     if (m_pAnimBase == NULL)
     {
@@ -332,7 +332,7 @@ BOOL CSWCVisualEffect::LoadModel(const CResRef& cModel, unsigned char nModel,
                 cModel.GetResRefStr());
         return FALSE;
     }
-    pModel = static_cast<Gob*>(m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT));
+    pModel = m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
     if (pModel == NULL)
     {
         return FALSE;

@@ -29,9 +29,9 @@ void CSWBehaviorCameraDialog::SetShot(int nShot, Vector vPosition,
     if (nShot == FIXED_CAMERA_SHOT)
     {
         m_nActiveShot = 0;
-        if (((Gob*)m_pObject)->AsCAurCamera() != 0)
+        if (m_pObject->AsCAurCamera() != 0)
         {
-            ((Gob*)m_pObject)->AsCAurCamera()->SetViewAngle(fCameraYaw);
+            m_pObject->AsCAurCamera()->SetViewAngle(fCameraYaw);
         }
         m_nShot = FIXED_CAMERA_SHOT;
         m_vCameraPosition = vPosition;
@@ -224,7 +224,7 @@ void CSWBehaviorCameraDialog::GetCameraParameters(unsigned long nShot,
                     hitInfo.m_lIgnoreObjects.Add(pHead);
                 }
             }
-            if (((Gob*)m_pObject)->GetScene()->HitCheck(
+            if (m_pObject->GetScene()->HitCheck(
                     vLookAt, vPosition, &vHit, &hitInfo))
             {
                 vPosition = vHit - 0.1f * normalize(vHit - vLookAt);
@@ -283,8 +283,8 @@ int CSWBehaviorCameraDialog::GetSideUnobstructed()
 {
     Vector vHookPosition;
     Quaternion qOrientation;
-    Vector vFirst = ((Gob*)(CAurObject*)m_pFirstObject)->GetPosition();
-    Vector vSecond = ((Gob*)(CAurObject*)m_pSecondObject)->GetPosition();
+    Vector vFirst = ((CAurObject*)m_pFirstObject)->GetPosition();
+    Vector vSecond = ((CAurObject*)m_pSecondObject)->GetPosition();
     vFirst.m_fZ += 0.1f;
     vSecond.m_fZ += 0.1f;
     Vector vMiddle = 0.5f * (vSecond - vFirst) + vFirst;
@@ -294,12 +294,12 @@ int CSWBehaviorCameraDialog::GetSideUnobstructed()
     {
         vFirst.m_fZ += m_fFirstHeight;
         vSecond.m_fZ += m_fSecondHeight;
-        if (((Gob*)(CAurObject*)m_pFirstObject)->GetPartPosition(
+        if (((CAurObject*)m_pFirstObject)->GetPartPosition(
                 "CAMERAHOOK", &vHookPosition, &qOrientation))
         {
             vFirst = vHookPosition;
         }
-        if (((Gob*)(CAurObject*)m_pSecondObject)->GetPartPosition(
+        if (((CAurObject*)m_pSecondObject)->GetPartPosition(
                 "CAMERAHOOK", &vHookPosition, &qOrientation))
         {
             vSecond = vHookPosition;
@@ -337,51 +337,51 @@ int CSWBehaviorCameraDialog::GetSideUnobstructed()
 
     GetCameraParameters(TWO_PERSON_CAMERA_SHOT, 2, vFirst, vSecond,
                         vPosition, qOrientation);
-    int nSecondSideHits = ((Gob*)m_pObject)->GetScene()->HitCheck(
+    int nSecondSideHits = m_pObject->GetScene()->HitCheck(
         vMiddle, vPosition, &vHit, &hitInfo);
     hitInfo.ClearOutput();
     if (!m_nDialogType)
     {
-        nSecondSideHits += ((Gob*)m_pObject)->GetScene()->HitCheck(
+        nSecondSideHits += m_pObject->GetScene()->HitCheck(
             vFirst, vPosition, &vHit, &hitInfo);
         hitInfo.ClearOutput();
-        nSecondSideHits += ((Gob*)m_pObject)->GetScene()->HitCheck(
+        nSecondSideHits += m_pObject->GetScene()->HitCheck(
             vSecond, vPosition, &vHit, &hitInfo);
         hitInfo.ClearOutput();
     }
     GetCameraParameters(OVER_SHOULDER_CAMERA_SHOT, 2, vFirst, vSecond,
                         vPosition, qOrientation);
-    nSecondSideHits += ((Gob*)m_pObject)->GetScene()->HitCheck(
+    nSecondSideHits += m_pObject->GetScene()->HitCheck(
         vFirst, vPosition, &vHit, &hitInfo);
     hitInfo.ClearOutput();
     GetCameraParameters(OVER_SHOULDER_CAMERA_SHOT, 1, vSecond, vFirst,
                         vPosition, qOrientation);
-    nSecondSideHits += ((Gob*)m_pObject)->GetScene()->HitCheck(
+    nSecondSideHits += m_pObject->GetScene()->HitCheck(
         vSecond, vPosition, &vHit, &hitInfo);
     hitInfo.ClearOutput();
 
     GetCameraParameters(TWO_PERSON_CAMERA_SHOT, 1, vFirst, vSecond,
                         vPosition, qOrientation);
-    int nFirstSideHits = ((Gob*)m_pObject)->GetScene()->HitCheck(
+    int nFirstSideHits = m_pObject->GetScene()->HitCheck(
         vMiddle, vPosition, &vHit, &hitInfo);
     hitInfo.ClearOutput();
     if (!m_nDialogType)
     {
-        nFirstSideHits += ((Gob*)m_pObject)->GetScene()->HitCheck(
+        nFirstSideHits += m_pObject->GetScene()->HitCheck(
             vFirst, vPosition, &vHit, &hitInfo);
         hitInfo.ClearOutput();
-        nFirstSideHits += ((Gob*)m_pObject)->GetScene()->HitCheck(
+        nFirstSideHits += m_pObject->GetScene()->HitCheck(
             vSecond, vPosition, &vHit, &hitInfo);
         hitInfo.ClearOutput();
     }
     GetCameraParameters(OVER_SHOULDER_CAMERA_SHOT, 1, vFirst, vSecond,
                         vPosition, qOrientation);
-    nFirstSideHits += ((Gob*)m_pObject)->GetScene()->HitCheck(
+    nFirstSideHits += m_pObject->GetScene()->HitCheck(
         vFirst, vPosition, &vHit, &hitInfo);
     hitInfo.ClearOutput();
     GetCameraParameters(OVER_SHOULDER_CAMERA_SHOT, 2, vSecond, vFirst,
                         vPosition, qOrientation);
-    nFirstSideHits += ((Gob*)m_pObject)->GetScene()->HitCheck(
+    nFirstSideHits += m_pObject->GetScene()->HitCheck(
         vSecond, vPosition, &vHit, &hitInfo);
     hitInfo.ClearOutput();
     if (nSecondSideHits > nFirstSideHits)
@@ -466,8 +466,8 @@ int CSWBehaviorCameraDialog::Control(float fTimeStep)
             {
                 GetCameraParameters(
                     m_nShot, nSide,
-                    ((Gob*)(CAurObject*)m_pFirstObject)->GetPosition(),
-                    ((Gob*)(CAurObject*)m_pSecondObject)->GetPosition(),
+                    ((CAurObject*)m_pFirstObject)->GetPosition(),
+                    ((CAurObject*)m_pSecondObject)->GetPosition(),
                     vShotPosition, qOrientation);
             }
         }
@@ -476,20 +476,20 @@ int CSWBehaviorCameraDialog::Control(float fTimeStep)
             Vector vHookPosition;
             Quaternion qHookOrientation;
 
-            Vector vFirst = ((Gob*)(CAurObject*)m_pFirstObject)->GetPosition();
-            Vector vSecond = ((Gob*)(CAurObject*)m_pSecondObject)->GetPosition();
+            Vector vFirst = ((CAurObject*)m_pFirstObject)->GetPosition();
+            Vector vSecond = ((CAurObject*)m_pSecondObject)->GetPosition();
             vFirst.m_fZ += 0.1f;
             vFirst.m_fZ += m_fFirstHeight;
             vSecond.m_fZ += 0.1f;
             vSecond.m_fZ += m_fSecondHeight;
 
-            if (((Gob*)(CAurObject*)m_pFirstObject)
+            if (((CAurObject*)m_pFirstObject)
                     ->GetPartPosition("CAMERAHOOK", &vHookPosition,
                                       &qHookOrientation))
             {
                 vFirst = vHookPosition;
             }
-            if (((Gob*)(CAurObject*)m_pSecondObject)
+            if (((CAurObject*)m_pSecondObject)
                     ->GetPartPosition("CAMERAHOOK", &vHookPosition,
                                       &qHookOrientation))
             {
@@ -503,11 +503,11 @@ int CSWBehaviorCameraDialog::Control(float fTimeStep)
         vPosition = vShotPosition;
     }
 
-    ((Gob*)m_pObject)->SetPosition(vPosition);
+    m_pObject->SetPosition(vPosition);
     qOrientation = YawPitchRoll(Yaw(qOrientation) + m_fYawOffset,
                                 Pitch(qOrientation) + m_fPitchOffset,
                                 Roll(qOrientation));
-    ((Gob*)m_pObject)->SetOrientation(qOrientation);
+    m_pObject->SetOrientation(qOrientation);
 
     return 1;
 }
@@ -533,9 +533,9 @@ void CSWBehaviorCameraDialog::SetShot(unsigned long oidFirst,
     }
 
     m_nActiveShot = 0;
-    if (((Gob*)m_pObject)->AsCAurCamera())
+    if (m_pObject->AsCAurCamera())
     {
-        ((Gob*)m_pObject)->AsCAurCamera()->SetViewAngle(DEFAULT_DIALOG_VIEW_ANGLE);
+        m_pObject->AsCAurCamera()->SetViewAngle(DEFAULT_DIALOG_VIEW_ANGLE);
     }
 
     CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidFirst);
@@ -641,8 +641,8 @@ void CSWBehaviorCameraDialog::SetShot(unsigned long oidFirst,
         }
     }
 
-    Vector vFirst = ((Gob*)(CAurObject*)m_pFirstObject)->GetPosition();
-    Vector vSecond = ((Gob*)(CAurObject*)m_pSecondObject)->GetPosition();
+    Vector vFirst = ((CAurObject*)m_pFirstObject)->GetPosition();
+    Vector vSecond = ((CAurObject*)m_pSecondObject)->GetPosition();
     vFirst.m_fZ += 0.1f;
     vSecond.m_fZ += 0.1f;
     Vector vMiddle = 0.5f * (vSecond - vFirst) + vFirst;
@@ -652,20 +652,20 @@ void CSWBehaviorCameraDialog::SetShot(unsigned long oidFirst,
     if (m_nDialogType)
     {
         GetCameraParameters(nShot, nSide,
-                            ((Gob*)(CAurObject*)m_pFirstObject)->GetPosition(),
-                            ((Gob*)(CAurObject*)m_pSecondObject)->GetPosition(),
+                            ((CAurObject*)m_pFirstObject)->GetPosition(),
+                            ((CAurObject*)m_pSecondObject)->GetPosition(),
                             vPosition, qOrientation);
     }
     else
     {
         vFirst.m_fZ += m_fFirstHeight;
         vSecond.m_fZ += m_fSecondHeight;
-        if (((Gob*)(CAurObject*)m_pFirstObject)->GetPartPosition(
+        if (((CAurObject*)m_pFirstObject)->GetPartPosition(
                 "CAMERAHOOK", &vHookPosition, &qHookOrientation))
         {
             vFirst = vHookPosition;
         }
-        if (((Gob*)(CAurObject*)m_pSecondObject)->GetPartPosition(
+        if (((CAurObject*)m_pSecondObject)->GetPartPosition(
                 "CAMERAHOOK", &vHookPosition, &qHookOrientation))
         {
             vSecond = vHookPosition;
@@ -676,22 +676,22 @@ void CSWBehaviorCameraDialog::SetShot(unsigned long oidFirst,
     int nHits;
     if (nShot == TWO_PERSON_CAMERA_SHOT)
     {
-        nHits = ((Gob*)m_pObject)->GetScene()->HitCheck(vMiddle, vPosition,
+        nHits = m_pObject->GetScene()->HitCheck(vMiddle, vPosition,
                                                       &vHit, &hitInfo);
         hitInfo.ClearOutput();
         if (!m_nDialogType)
         {
-            nHits += ((Gob*)m_pObject)->GetScene()->HitCheck(vFirst, vPosition,
+            nHits += m_pObject->GetScene()->HitCheck(vFirst, vPosition,
                                                            &vHit, &hitInfo);
             hitInfo.ClearOutput();
-            nHits += ((Gob*)m_pObject)->GetScene()->HitCheck(vSecond, vPosition,
+            nHits += m_pObject->GetScene()->HitCheck(vSecond, vPosition,
                                                            &vHit, &hitInfo);
             hitInfo.ClearOutput();
         }
     }
     else
     {
-        nHits = ((Gob*)m_pObject)->GetScene()->HitCheck(vFirst, vPosition,
+        nHits = m_pObject->GetScene()->HitCheck(vFirst, vPosition,
                                                       &vHit, &hitInfo);
         hitInfo.ClearOutput();
     }

@@ -11,7 +11,7 @@ class Vector;
 
 class CSWCCreature;
 class CSWItemProperty;
-class Gob;
+class CAurObject;
 
 class CSWCItem : public CSWItem, public CSWCObject
 {
@@ -101,7 +101,7 @@ public:
     BOOL m_bCanUse;
 
     CExoString m_sName;
-    Gob* m_pVisualEffect;
+    CAurObject* m_pVisualEffect;
     BOOL m_bVisualEffectLoaded;
     BOOL m_bPowered;
     BOOL m_bPowerSoundPlaying;

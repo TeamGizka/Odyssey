@@ -936,7 +936,7 @@ void RenderSkinnedVP(VertexPrimitiveSkinned* pPrimitive)
             tbones.m_nCount = 0;
             GatherBones(pPart, tbones, qbones, Vector(), Quaternion());
             Gob* pGob = pPrimitive->m_pPart->m_pAurObject;
-            pGob->m_bRendered = 0;
+            pGob->m_bRendered = false;
         }
 
         pPart = pSkin;

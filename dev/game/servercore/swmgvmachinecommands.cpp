@@ -81,7 +81,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastEventModelName(
     if (pObject != NULL && pObject->m_pModel.m_pObject != NULL)
     {
 
-        sModelName = static_cast<Gob*>(pObject->m_pModel.m_pObject)->GetModelName();
+        sModelName = pObject->m_pModel.m_pObject->GetModelName();
     }
     if (g_pVirtualMachine->StackPushString(sModelName.CStr()) == 0)
     {

@@ -112,12 +112,12 @@ public:
     unsigned char m_nWillSave;
     unsigned char m_nOpenLockDC;
     unsigned char m_nCloseLockDC;
-    char m_nSecretDoorDC;
+    unsigned char m_nSecretDoorDC;
     unsigned char m_nHardness;
     char gap_2C3[1];
     BOOL m_bLocked;
     BOOL m_bLockable;
-    char m_nOpenState;
+    unsigned char m_nOpenState;
     char m_nTargetOpenState;
     char gap_2CE[2];
     CExoString m_sKeyName;

@@ -28,7 +28,7 @@ public:
     Vector m_vDiffuse;
     Vector m_vAmbient;
     float m_afProbability[NUM_GRASS_PROBABILITIES];
-    char m_bInUse;
+    bool m_bInUse;
     CAurGrassInfo();
 };
 

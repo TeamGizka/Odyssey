@@ -379,7 +379,7 @@ int ImageGetS3TCSize(int nWidth, int nHeight, int nFormat)
 // PC 0x0045E2E0  Xbox 0x002CC260
 int ImageReadTGAHeader(FILE* pFile, int* pnWidth, int* pnHeight, int* pnBPP)
 {
-    TGAHeader header;
+    ExoTGAHeader_st header;
 
     fread(&header, 18, 1, pFile);
     *pnWidth = header.nWidth;

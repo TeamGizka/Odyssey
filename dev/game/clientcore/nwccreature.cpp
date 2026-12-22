@@ -481,7 +481,7 @@ void SwitchWeaponEvent(CAurObject* pObject, char* sEvent, void* pData)
         {
             if (pRightItem != NULL)
             {
-                Gob* pModel = pRightItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+                CAurObject* pModel = pRightItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
                 pRightItem->SetEquippedBy(pCreature);
                 pRightItem->m_oidVisibleOwner = pCreature->GetId();
                 if (pModel != NULL)
@@ -508,7 +508,7 @@ void SwitchWeaponEvent(CAurObject* pObject, char* sEvent, void* pData)
             }
             else
             {
-                Gob* pModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHTHAND, 1);
+                CAurObject* pModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHTHAND, 1);
                 if (pModel != NULL)
                 {
                     pPreviousItem = (CSWCItem*)pModel->GetExternalData();
@@ -529,7 +529,7 @@ void SwitchWeaponEvent(CAurObject* pObject, char* sEvent, void* pData)
         {
             if (pLeftItem != NULL)
             {
-                Gob* pModel = pLeftItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+                CAurObject* pModel = pLeftItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
                 pLeftItem->SetEquippedBy(pCreature);
                 pLeftItem->m_oidVisibleOwner = pCreature->GetId();
                 if (pModel != NULL)
@@ -556,7 +556,7 @@ void SwitchWeaponEvent(CAurObject* pObject, char* sEvent, void* pData)
             }
             else
             {
-                Gob* pModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFTHAND, 1);
+                CAurObject* pModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFTHAND, 1);
                 if (pModel != NULL)
                 {
                     pPreviousItem = (CSWCItem*)pModel->GetExternalData();
@@ -1312,7 +1312,7 @@ void CSWCCreature::UpdateWeaponClass()
             CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType());
             if (oidLeftHand == OBJECT_INVALID)
             {
-                switch ((unsigned char)pBaseItem->m_nWeaponWield)
+                switch (pBaseItem->m_nWeaponWield)
                 {
                 case CSWBaseItem::WEAPON_WIELD_ONE_HANDED_1:
                     bLightsaber = CSWCAnimBase::WIELD_CLASS_1;
@@ -1342,7 +1342,7 @@ void CSWCCreature::UpdateWeaponClass()
                 if (pItem != NULL)
                 {
                     pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType());
-                    switch ((unsigned char)pBaseItem->m_nWeaponWield)
+                    switch (pBaseItem->m_nWeaponWield)
                     {
                     case CSWBaseItem::WEAPON_WIELD_ONE_HANDED_2:
                         bLightsaber = CSWCAnimBase::WIELD_CLASS_DUAL_2;
@@ -1376,7 +1376,7 @@ void CSWCCreature::UpdateVisibleWeapons(unsigned long nSlot, CSWCItem* pItem, BO
             {
                 BOOL bDrawBlocked = m_bWeaponDrawBlocked;
                 CSWCItem* pVisibleItem = NULL;
-                Gob* pModel = GetModel(nModelSlot, 1);
+                CAurObject* pModel = GetModel(nModelSlot, 1);
                 if (pModel != NULL && pModel->GetExternalDataType() == Gob::EXTERNAL_DATA_TYPE_CLIENT_ITEM)
                     pVisibleItem = (CSWCItem*)pModel->GetExternalData();
 
@@ -1853,7 +1853,7 @@ void CSWCCreature::LoadMonkVisuals()
         }
 
         BOOL bEvil = m_pStats->GetSimpleAlignmentGoodEvil() == ALIGNMENT_SIMPLE_EVIL;
-        m_pMonkVisual = (Gob*)NewCAurObject(bEvil ? "vfx_monkeyes" : "vfx_monkeyes01",
+        m_pMonkVisual = NewCAurObject(bEvil ? "vfx_monkeyes" : "vfx_monkeyes01",
                                       "monkeyes", NULL, NULL);
         m_bMonkEyesLoaded = bEvil;
         m_bMonkEyes01Loaded = !bEvil;
@@ -1886,20 +1886,20 @@ void CSWCCreature::LoadSpecialAttacks(unsigned char nType)
     case SPECIAL_ATTACK_VISUAL_KI_2:
         if (m_apAttachedModels[SPECIAL_ATTACK_VISUAL_KI_1] == NULL)
             m_apAttachedModels[SPECIAL_ATTACK_VISUAL_KI_1] =
-                (Gob*)NewCAurObject("vcm_monkki", "kistrike", NULL, NULL);
+                NewCAurObject("vcm_monkki", "kistrike", NULL, NULL);
         if (m_apAttachedModels[SPECIAL_ATTACK_VISUAL_KI_2] == NULL)
             m_apAttachedModels[SPECIAL_ATTACK_VISUAL_KI_2] =
-                (Gob*)NewCAurObject("vcm_monkki", "kistrike", NULL, NULL);
+                NewCAurObject("vcm_monkki", "kistrike", NULL, NULL);
         break;
     case SPECIAL_ATTACK_VISUAL_STUN:
         if (m_apAttachedModels[SPECIAL_ATTACK_VISUAL_STUN] == NULL)
             m_apAttachedModels[SPECIAL_ATTACK_VISUAL_STUN] =
-                (Gob*)NewCAurObject("vcm_monkstun", "stunfist", NULL, NULL);
+                NewCAurObject("vcm_monkstun", "stunfist", NULL, NULL);
         break;
     case SPECIAL_ATTACK_VISUAL_QUIVER:
         if (m_apAttachedModels[SPECIAL_ATTACK_VISUAL_QUIVER] == NULL)
             m_apAttachedModels[SPECIAL_ATTACK_VISUAL_QUIVER] =
-                (Gob*)NewCAurObject("vcm_monkquiv", "quivpalm", NULL, NULL);
+                NewCAurObject("vcm_monkquiv", "quivpalm", NULL, NULL);
         break;
     }
 
@@ -2685,7 +2685,7 @@ unsigned short CSWCCreature::ResolveReactionAnimation(unsigned short nAnimation,
 // PC 0x00613BA0  Xbox 0x00043F00
 void CSWCCreature::EquipToInventorySlot(unsigned long nSlot, CSWCItem* pItem)
 {
-    Gob* pModel;
+    CAurObject* pModel;
     unsigned long oidItem;
     if (pItem != NULL)
     {
@@ -3530,7 +3530,7 @@ void GetPersonalRadius(CAurObject* pObject, char* sProperty, void* pData)
 {
     float fRadius = 0.0f;
     CSWCCreature* pCreature = static_cast<CSWCCreature*>(
-        static_cast<Gob*>(pObject)->GetExternalData());
+        pObject->GetExternalData());
 
     if (pCreature != NULL)
     {
@@ -3545,7 +3545,7 @@ void GetCreatureRadius(CAurObject* pObject, char* sProperty, void* pData)
 {
     float fRadius = 0.0f;
     CSWCCreature* pCreature = static_cast<CSWCCreature*>(
-        static_cast<Gob*>(pObject)->GetExternalData());
+        pObject->GetExternalData());
     if (pCreature != NULL)
     {
         g_pRules->m_p2DArrays->m_pAppearance->GetFLOATEntry(
@@ -4069,7 +4069,7 @@ BOOL CSWCCreature::PlayHitSound(CSWCCombatAttackData* pAttackData, BOOL bQueued)
     return FALSE;
 }
 // PC 0x006179C0  Xbox 0x00048170
-Gob* CSWCCreature::GetModel(unsigned char nModel, BOOL bForceAppearanceUpdate)
+CAurObject* CSWCCreature::GetModel(unsigned char nModel, BOOL bForceAppearanceUpdate)
 {
     CSWCAnimBase* pAnimBase = m_pAnimBase;
 
@@ -4083,7 +4083,7 @@ Gob* CSWCCreature::GetModel(unsigned char nModel, BOOL bForceAppearanceUpdate)
         ReAttachCamera();
     }
 
-    return (Gob*)m_pAnimBase->GetModel(nModel);
+    return m_pAnimBase->GetModel(nModel);
 }
 // PC 0x00617A20  Xbox 0x000481D0
 void CSWCCreature::CreateNewSpellLikeAbilityList()
@@ -4117,7 +4117,7 @@ BOOL CSWCCreature::CanSee(CSWCObject* pObject)
     DefaultHitInfo.m_bIgnoreCharacters = 1;
     DefaultHitInfo.m_lIgnoreObjects.m_nCount = 0;
     DefaultHitInfo.m_lIgnoreObjects.Add(GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1));
-    Gob* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
+    CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
     if (pModel != NULL)
         DefaultHitInfo.m_lIgnoreObjects.Add(pModel);
     DefaultHitInfo.m_lIgnoreObjects.Add(pObject->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1));
@@ -4134,7 +4134,7 @@ BOOL CSWCCreature::CanSee(CSWCObject* pObject)
                             NULL, &DefaultHitInfo);
         if (nHit == CHitInfo::HIT_GOB)
         {
-            CSWCObject* pHitObject = (CSWCObject*)((Gob*)(CAurObject*)
+            CSWCObject* pHitObject = (CSWCObject*)((CAurObject*)
                 DefaultHitInfo.m_pOutputObject)->GetExternalData();
             if (pHitObject == NULL)
                 nHit = CHitInfo::HIT_STATIC;
@@ -4597,8 +4597,8 @@ int CSWCCreature::LookAt(unsigned long oidTarget, float fTime)
         m_bPlayedOutOfPlace || GetAppearance() == NULL)
         return 0;
 
-    Gob* pHead = GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 0);
-    Gob* pBody = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 0);
+    CAurObject* pHead = GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 0);
+    CAurObject* pBody = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 0);
     if (pHead == NULL && pBody == NULL)
         return 0;
 
@@ -5267,7 +5267,7 @@ void CSWCCreature::SetQuededAnimationCallback()
 {
     if (m_pQueuedAnimationCallback == NULL)
     {
-        Gob* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
         m_pQueuedAnimationCallback = pModel->RegisterCallBack(
             QueuedCallbackFunction, "*", AsSWCObject(), 9999.0f, false);
     }
@@ -5275,7 +5275,7 @@ void CSWCCreature::SetQuededAnimationCallback()
 // PC 0x0060F1A0  Xbox 0x0003F410
 BOOL CSWCCreature::ClearQuededAnimationCallback()
 {
-    Gob* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+    CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
     if (m_pQueuedAnimationCallback == NULL || pModel == NULL)
     {
         return FALSE;
@@ -6204,7 +6204,7 @@ void CSWCCreature::CGPauseCycle(float fTimeStep, BOOL bInitialize)
                 }
                 m_nAmbientPauseDelay = (rand() % 201 + 100) * 100;
                 int nStartPercent = rand() % 100;
-                Gob* pModel = m_pAnimBase->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
+                CAurObject* pModel = m_pAnimBase->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
                 if (pModel != NULL)
                 {
                     pModel->GetAnimation((char*)sPause.CStr(), &fAnimationTime,
@@ -6238,7 +6238,7 @@ void CSWCCreature::CGPauseCycle(float fTimeStep, BOOL bInitialize)
                     case CG_GESTURE_PAUSE_SHORT: sGesture = "pausesh"; break;
                     case CG_GESTURE_PAUSE_3: sGesture = "pause3"; break;
                     }
-                    Gob* pModel = m_pAnimBase->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
+                    CAurObject* pModel = m_pAnimBase->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
                     if (pModel != NULL)
                     {
                         pModel->GetAnimation((char*)sGesture.CStr(), &fAnimationTime,
@@ -6429,13 +6429,13 @@ int CSWCCreature::GetInterfaceTargetType(CSWCObject* pTarget)
 unsigned char CSWCCreature::GetReticlePoint(Vector& vPoint)
 {
     unsigned char nResult = RETICLE_POINT_UNAVAILABLE;
-    Gob* pModel = m_pAnimBase->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
+    CAurObject* pModel = m_pAnimBase->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
     if (pModel != NULL)
     {
         Part* pPart = pModel->GetPart("head_g");
         if (pPart == NULL)
         {
-            Gob* pHead = m_pAnimBase->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD);
+            CAurObject* pHead = m_pAnimBase->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD);
             if (pHead != NULL)
             {
                 pPart = pHead->GetPart("head_g");
@@ -6528,7 +6528,7 @@ void CSWCCreature::Setup3DScene(CSWGui3DSceneView& cView,
     else
         sAnimation = "neutral";
 
-    Gob* pModel = GetAnimationBase()->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
+    CAurObject* pModel = GetAnimationBase()->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
     if (pModel != NULL && bAnimate)
         pModel->PlayAnimation(sAnimation.CStr(), 1.0f,
                               Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f);
@@ -6537,7 +6537,7 @@ void CSWCCreature::Setup3DScene(CSWGui3DSceneView& cView,
         pModel->PlayAnimation(sAnimation.CStr(), 1.0f,
                               Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f);
 
-    pModel = (Gob*)cView.m_cScene.GetModel(0);
+    pModel = cView.m_cScene.GetModel(0);
     if (pModel != NULL)
     {
         float fLength;
@@ -6598,7 +6598,7 @@ int CSWCCreature::GetFreeLookVideoEffect()
 // PC 0x00610550  Xbox 0x00040790
 void CSWCCreature::UnRegisterCallbacks()
 {
-    Gob* pModel = static_cast<Gob*>(m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT));
+    CAurObject* pModel = m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
     if (pModel != NULL)
     {
         for (int nIndex = 0; nIndex < 17; ++nIndex)
@@ -7406,7 +7406,7 @@ void CSWCCreature::AnimationUpdate()
 // PC 0x0061AB40  Xbox 0x0004C170
 void CSWCCreature::RegisterCallbacks()
 {
-    Gob* pModel = static_cast<Gob*>(m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT));
+    CAurObject* pModel = m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
     if (pModel != NULL)
     {
         m_apAnimationCallbacks[CALLBACK_FOOTSTEP] = pModel->RegisterCallBack(
@@ -7709,7 +7709,7 @@ BOOL CSWCCreature::LoadModel(const CResRef& cModel, unsigned char nModel,
         nModel == CSWCAnimBase::MODEL_TAIL ||
         nModel == CSWCAnimBase::MODEL_WINGS)
     {
-        Gob* pModel = m_pAnimBase->GetModel(nModel);
+        CAurObject* pModel = m_pAnimBase->GetModel(nModel);
         pModel->SetExternalData(this);
         pModel->SetExternalDataType(CGameObject::OBJECT_TYPE_CREATURE);
         if (nModel == CSWCAnimBase::MODEL_SLOT_MAIN)

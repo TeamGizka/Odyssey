@@ -25,7 +25,7 @@ BOOL CSWCAnimBasePlaceable::LoadModel(const CResRef& sResRef,
     char szModel[20];
 
     sResRef.CopyToString(szModel);
-    m_pModel = static_cast<Gob*>(NewCAurObject(szModel, "placeable", 0, 0));
+    m_pModel = NewCAurObject(szModel, "placeable", 0, 0);
     if (m_pModel == 0)
     {
         return FALSE;

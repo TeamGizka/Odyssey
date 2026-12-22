@@ -17,7 +17,7 @@ CSWBehaviorAttachSound::CSWBehaviorAttachSound(CAurObject* pObject,
 int CSWBehaviorAttachSound::Control(float fTimeStep)
 {
     int nResult = CAurBehaviorAttach::Control(fTimeStep);
-    Vector vPosition = ((Gob*)m_pObject)->GetPosition();
+    Vector vPosition = m_pObject->GetPosition();
     m_pSoundSource->SetPosition(vPosition);
     return nResult;
 }

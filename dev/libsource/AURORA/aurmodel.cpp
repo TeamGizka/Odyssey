@@ -17,9 +17,9 @@
 #define AURMODEL_DEBUG 0
 
 
-int PartTriMesh::m_nNextPartID = 1;
+unsigned int PartTriMesh::m_nNextPartID = 1;
 
-int PartProjection::m_nNextProjectionID = 1;
+unsigned int PartProjection::m_nNextProjectionID = 1;
 int countmaxfaces = 0;
 bool PartTriMesh::m_bMaterialHasChanged = true;
 
@@ -1172,7 +1172,7 @@ PartTriMesh::PartTriMesh(MdlNode* pNode)
     m_nColorPool = -1;
     m_nTexCoordPool = -1;
     m_pMaterial = new Material;
-    m_bColors = 0;
+    m_bColors = false;
     m_bFog = 1;
     m_nPartID = m_nNextPartID++;
     Model* pModel = pNode->m_pModel->AsModel();
@@ -1215,10 +1215,10 @@ PartTriMesh::~PartTriMesh()
         delete m_pVertexPrimitive;
     }
 
-    if (m_bColors == 1)
+    if (m_bColors == true)
     {
         unsigned int nPool = m_nColorPool;
-        m_bColors = 0;
+        m_bColors = false;
         GLRender::DeletePool(nPool);
         m_nColorPool = RequestPoolManager::INVALID_POOL;
     }
@@ -2751,7 +2751,7 @@ void Gob::InheritExternal(CAurObject* pSource)
 // PC 0x0043F270  Xbox 0x002955A0
 void Gob::SetProcessFlag()
 {
-    m_bProcessFlag = 1;
+    m_bProcessFlag = true;
 }
 // PC 0x0043F280  Xbox 0x002955B0
 int Gob::SetPartPosition(char* sPart, Vector vPosition,
@@ -2945,7 +2945,7 @@ void Gob::ProcessGob()
         TreeSetGeometryFlags(m_pRootPart);
         m_bHasTransparency = TreeHasTransparency(m_pRootPart);
         GetMinimumSphere();
-        m_bProcessFlag = 0;
+        m_bProcessFlag = false;
     }
 }
 // PC 0x004448C0  Xbox 0x002995B0
@@ -2954,7 +2954,7 @@ void CreateReferenceObjects(Gob* pGob, Part* pPart)
     PartReference* pReference = pPart->AsPartReference();
     if (pReference)
     {
-        pReference->m_pReferenceObject = (Gob*)NewCAurObject(
+        pReference->m_pReferenceObject = NewCAurObject(
             pReference->m_pMdlNode->AsMdlNodeReference()->m_sRefModel, 0, 0, 0);
         if (pReference->m_pReferenceObject)
         {
@@ -3181,7 +3181,7 @@ int Gob::ReplaceTexture(char* sOld, char* sNew)
 #ifdef _XBOX
     SetProcessFlag();
 #else
-    m_bProcessFlag = 1;
+    m_bProcessFlag = true;
 #endif
     return 1;
 }
@@ -3230,7 +3230,7 @@ int Gob::ReplaceTexture(char* sOld, char* sNew, int nCount,  // PC 0x00446720  X
 #ifdef _XBOX
     SetProcessFlag();
 #else
-    m_bProcessFlag = 1;
+    m_bProcessFlag = true;
 #endif
     return 1;
 }
@@ -3265,7 +3265,7 @@ int Gob::ReplaceTextureSubtree(char* sPart, char* sTexture, int nNumTXI,
 #ifdef _XBOX
     SetProcessFlag();
 #else
-    m_bProcessFlag = 1;
+    m_bProcessFlag = true;
 #endif
     return 1;
 }
@@ -3389,7 +3389,7 @@ TileData::TileData()
     m_fBaseHeightFadeAlpha = 1.0f;
     m_fFadeAlpha = 1.0f;
     m_nFadeControl = 0;
-    m_bFade = 0;
+    m_bFade = false;
     m_vMinimum = Vector(AUR_TILE_UNSET_BOUND, AUR_TILE_UNSET_BOUND,
                         AUR_TILE_UNSET_BOUND);
     m_vMaximum = Vector(AUR_TILE_UNSET_BOUND, AUR_TILE_UNSET_BOUND,
@@ -3492,7 +3492,7 @@ Gob::Gob(char* sName)
     m_pExternalData = 0;
     m_pTileData = 0;
     m_nExternalDataType = 0;
-    m_bProcessFlag = 0;
+    m_bProcessFlag = false;
     m_bForceAnimated = false;
     m_bInViewVolume = true;
     m_bAnimating = false;
@@ -3591,7 +3591,7 @@ int Gob::Append(char* sModel, char* sPart)
 #ifdef _XBOX
     SetProcessFlag();
 #else
-    m_bProcessFlag = 1;
+    m_bProcessFlag = true;
 #endif
     CreateReferenceObjects(this, pPart);
     DoEvent("_EmitterTarget", 0);
@@ -3698,7 +3698,7 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 #ifdef _XBOX
     pGob->SetProcessFlag();
 #else
-    pGob->m_bProcessFlag = 1;
+    pGob->m_bProcessFlag = true;
 #endif
     pGob->Animate(0.0f);
     return pGob;
@@ -4056,7 +4056,7 @@ int Gob::Amputate(char* sPart)
 #ifdef _XBOX
     SetProcessFlag();
 #else
-    m_bProcessFlag = 1;
+    m_bProcessFlag = true;
 #endif
     return 1;
 }

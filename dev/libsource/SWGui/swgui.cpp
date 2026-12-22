@@ -396,7 +396,7 @@ void CSWGuiManager::SetSoftwareMouseCursor(int nCursor, int bCentered,  // PC 0x
     m_resCursor = g_asMouseCursorNames[nCursor];
     if (m_pMouseCursor != NULL)
     {
-        ((Gob*)m_pMouseCursor)->ReplaceTexture("", m_resCursor.GetResRefStr());
+        m_pMouseCursor->ReplaceTexture("", m_resCursor.GetResRefStr());
         if (bCentered != m_bCursorCentered)
         {
             char* sAnimation = "center";
@@ -405,9 +405,9 @@ void CSWGuiManager::SetSoftwareMouseCursor(int nCursor, int bCentered,  // PC 0x
             {
                 sAnimation = "default";
             }
-            ((Gob*)m_pMouseCursor)->PlayAnimation(sAnimation, 1.0f, 0, 0);
+            m_pMouseCursor->PlayAnimation(sAnimation, 1.0f, 0, 0);
             m_pMouseCursor->AnimateExternal(1.0f);
-            ((Gob*)m_pMouseCursor)->PlayAnimation("", 0.0f,
+            m_pMouseCursor->PlayAnimation("", 0.0f,
                                                   Gob::ANIMATION_FLAG_STOP, 0);
         }
     }
@@ -1013,18 +1013,18 @@ int CSWGuiManager::ActivateSoftwareMouse()  // PC 0x0040B060
     {
         return 0;
     }
-    ((Gob*)m_pMouseCursor)->ReplaceTexture("", m_resCursor.GetResRefStr());
+    m_pMouseCursor->ReplaceTexture("", m_resCursor.GetResRefStr());
     m_pMouseScene->GetCamera()->SetPosition(
         Vector(m_nWidth * 0.5f * 0.01f, m_nHeight * 0.5f * 0.01f, m_nWidth * 5.8f / 640.0f));
     m_pMouseCursor->SetPosition(
         Vector(m_nMouseX * 0.01f, (m_nHeight - m_nMouseY) * 0.01f, 0.0f));
     if (m_bCursorCentered)
     {
-        ((Gob*)m_pMouseCursor)->PlayAnimation("center", 1.0f, 0, 0);
+        m_pMouseCursor->PlayAnimation("center", 1.0f, 0, 0);
         m_pMouseCursor->AnimateExternal(1.0f);
-        ((Gob*)m_pMouseCursor)->PlayAnimation("", 0.0f, Gob::ANIMATION_FLAG_STOP, 0);
+        m_pMouseCursor->PlayAnimation("", 0.0f, Gob::ANIMATION_FLAG_STOP, 0);
     }
-    ((Gob*)m_pMouseCursor)->SetIllumination(Vector(1.0f, 1.0f, 1.0f), 1);
+    m_pMouseCursor->SetIllumination(Vector(1.0f, 1.0f, 1.0f), 1);
     return 1;
 }
 #endif
@@ -1365,7 +1365,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040C1E0
     m_nMouseY = nY;
     if (m_pMouseCursor != NULL)
     {
-        ((Gob*)m_pMouseCursor)
+        m_pMouseCursor
             ->SetPosition(Vector((float)nX * 0.01f,
                                  (float)(m_nHeight - nY) * 0.01f, 0.0f));
     }

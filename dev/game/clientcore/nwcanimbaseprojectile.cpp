@@ -41,7 +41,7 @@ BOOL CSWCAnimBaseProjectile::LoadModel(const CResRef& sResRef,
     char sModel[20];
 
     sResRef.CopyToString(sModel);
-    m_pModel = static_cast<Gob*>(NewCAurObject(sModel, "projectile", 0, 0));
+    m_pModel = NewCAurObject(sModel, "projectile", 0, 0);
     if (m_pModel == 0)
     {
         return FALSE;

@@ -16,7 +16,7 @@ public:
     CSWCAnimBaseHeadWield();
     virtual ~CSWCAnimBaseHeadWield();
 
-    virtual Gob* GetModel(unsigned char nModel);
+    virtual CAurObject* GetModel(unsigned char nModel);
     virtual BOOL LoadModel(const CResRef& sModel, unsigned char nModel);
     virtual BOOL ReplaceTexture(unsigned char nModel, const CResRef& sOld,
                                 const CResRef& sNew, int nFlags);

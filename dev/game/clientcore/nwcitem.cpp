@@ -126,7 +126,7 @@ BOOL CSWCItem::LoadModel(const CResRef& cModel, unsigned char nModel,
         return FALSE;
     }
 
-    Gob* pModel = static_cast<Gob*>(GetAnimationBase()->GetModel(nModel));
+    CAurObject* pModel = GetAnimationBase()->GetModel(nModel);
     if (pModel != NULL)
     {
         pModel->SetExternalData(this);
@@ -309,10 +309,10 @@ void CSWCItem::ShowVisualEffect()
 {
     if (m_pAnimBase != NULL)
     {
-        Gob* pModel = GetModel(CSWCAnimBase::MODEL_WINGS, 1);
+        CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_WINGS, 1);
         if (pModel != NULL)
         {
-            Gob* pHead = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+            CAurObject* pHead = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
             if (pHead != NULL)
             {
                 pModel->AttachToObject(pHead, "root", Gob::ATTACH_NORMAL);
@@ -325,7 +325,7 @@ inline void CSWCItem::HideVisualEffect()
 {
     if (m_pAnimBase != NULL)
     {
-        Gob* pModel = GetModel(CSWCAnimBase::MODEL_WINGS, 1);
+        CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_WINGS, 1);
         if (pModel != NULL)
         {
             pModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
@@ -342,7 +342,7 @@ void CSWCItem::SpawnVisualEffect(const CExoString& sModel,
         delete m_pVisualEffect;
         m_pVisualEffect = NULL;
     }
-    m_pVisualEffect = (Gob*)NewCAurObject((char*)sModel.CStr(),
+    m_pVisualEffect = NewCAurObject((char*)sModel.CStr(),
                                          "specialattack", NULL, NULL);
     if (m_pVisualEffect != NULL)
     {

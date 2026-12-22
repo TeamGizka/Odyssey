@@ -999,7 +999,7 @@ void CSWCAreaOfEffectObject::SetPosition(const Vector& vPosition)
     {
         for (int i = 0; i < m_nNumInstances; i++)
         {
-            Gob* pModel = m_pAnimBase[i].GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
+            CAurObject* pModel = m_pAnimBase[i].GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
             if (pModel != NULL)
             {
                 Vector vModelPosition;

@@ -511,9 +511,9 @@ public:
     char m_nWisdomModifier;
     unsigned char m_nCharismaBase;
     char m_nCharismaModifier;
-    unsigned char m_nACNaturalBase;
-    unsigned char m_nACArmorBase;
-    unsigned char m_nACShieldBase;
+    char m_nACNaturalBase;
+    char m_nACArmorBase;
+    char m_nACShieldBase;
     char m_nACArmorMod;
     char m_nACArmorNeg;
     char m_nACDeflectionMod;

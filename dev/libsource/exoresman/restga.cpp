@@ -122,7 +122,7 @@ BOOL CResTGA::OnResourceServiced()
         return FALSE;
     }
 
-    m_pHeader = (TGAHeader*) m_pResource;
+    m_pHeader = (ExoTGAHeader_st*) m_pResource;
     m_pColorMap = (unsigned char*) m_pResource + m_pHeader->nIDLength + TGA_HEADER_SIZE;
     unsigned short nMapLength = m_pHeader->nColorMapLength;
     BOOL bResult;
@@ -294,7 +294,7 @@ unsigned char* CResTGA::GetTGADataPtr()
     return m_pTGAData;
 }
 // Dead code: not in the PC executable
-TGAHeader* CResTGA::GetTGAHeaderPtr()
+ExoTGAHeader_st* CResTGA::GetTGAHeaderPtr()
 {
     return m_pHeader;
 }

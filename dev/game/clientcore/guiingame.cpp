@@ -4261,7 +4261,7 @@ BOOL CGuiInGame::LoadStuntModelsForDialog()
                 m_pStuntModelResRefs[nModel].CopyToString(sModel);
                 if (sModel[0] != 0)
                 {
-                    Gob* pModel = pClientObject->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 0);
+                    CAurObject* pModel = pClientObject->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 0);
                     if (pModel == 0)
                         return FALSE;
                     pModel->LoadAddInAnimations(sModel);
@@ -4290,13 +4290,13 @@ void CGuiInGame::UnloadStuntModelsForDialog()
             CSWCObject* pClientObject = pObject->AsSWCObject();
             if (pClientObject != 0)
             {
-                Gob* pModel = pClientObject->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 0);
+                CAurObject* pModel = pClientObject->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 0);
                 if (pModel != 0)
                 {
                     pModel->PlayAnimation(0, 1.0f, 0, 0.0f);
                     pModel->RemoveAddInAnimations();
                 }
-                Gob* pHeadModel = pClientObject->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 0);
+                CAurObject* pHeadModel = pClientObject->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 0);
                 if (pHeadModel != 0)
                 {
                     pHeadModel->PlayAnimation(0, 1.0f, 0, 0.0f);

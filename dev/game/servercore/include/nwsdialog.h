@@ -223,11 +223,11 @@ public:
                          unsigned long nDelay, BOOL bSound, unsigned long nFlag);
     void SetDialogWaitFlags(CSWSObject* pObject, unsigned long nWaitFlags);
 
-    int m_nEntries;
+    unsigned long m_nEntries;
     CSWSDialogEntry* m_pEntries;
-    int m_nReplies;
+    unsigned long m_nReplies;
     CSWSDialogReply* m_pReplies;
-    int m_nStartingEntries;
+    unsigned long m_nStartingEntries;
     CSWSDialogLinkEntry* m_pStartingEntries;
     CResRef m_cEndConversationScript;
     CResRef m_cEndConversationAbortedScript;
@@ -256,7 +256,7 @@ public:
     int m_nConversationType;
 
     unsigned long m_oidLastEntrySpeaker;
-    int m_oidLastReplySpeaker;
+    unsigned long m_oidLastReplySpeaker;
     int m_nPseudoRandomCameraAngle;
     int m_nPseudoRandomCameraStep;
     BOOL m_bPseudoRandomCameraDirection;
@@ -280,7 +280,7 @@ class CSWSDialogEntry : public CSWSDialogNode
 public:
     CSWSDialogEntry();
 
-    int m_nReplies;
+    unsigned long m_nReplies;
     CSWSDialogLinkReply* m_pReplies;
 };
 
@@ -289,7 +289,7 @@ class CSWSDialogReply : public CSWSDialogNode
 public:
     CSWSDialogReply();
 
-    int m_nEntries;
+    unsigned long m_nEntries;
     CSWSDialogLinkEntry* m_pEntries;
     int m_nReplyIndex;
 };

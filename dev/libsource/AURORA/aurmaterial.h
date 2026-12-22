@@ -8,7 +8,7 @@ class MdlNode;
 class Part;
 class Plane;
 class Vector;
-class VertexPrimitiveFlat;
+class VertexPrimitive;
 #include "auremitter.h"
 #include "math3d.h"
 #include <aurlist.h>
@@ -87,13 +87,13 @@ public:
     Vector m_vMaximum;
 
     Vector m_vSelfIllumColor;
-    VertexPrimitiveFlat* m_pVertexPrimitive;
+    VertexPrimitive* m_pVertexPrimitive;
 
     unsigned long m_nColorPool;
 
     unsigned long m_nTexCoordPool;
 
-    char m_bColors;
+    bool m_bColors;
 
     char m_bFog;
     TileData* m_pTileData;
@@ -109,7 +109,7 @@ public:
 
     enum { MAX_SHADOW_INDICES = 4096 };
     static unsigned short m_VertexIndices[];
-    static int m_nNextPartID;
+    static unsigned int m_nNextPartID;
 };
 
 class Material

@@ -80,7 +80,7 @@ public:
     int GetWidth() { return m_nWidth; }
     int GetHeight() { return m_nHeight; }
 
-    int m_nFlags;
+    unsigned long m_nFlags;
 
     int m_nWidth;
     int m_nHeight;

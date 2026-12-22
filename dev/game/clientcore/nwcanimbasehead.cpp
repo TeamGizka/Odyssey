@@ -33,7 +33,7 @@ CSWCAnimBaseHead::~CSWCAnimBaseHead()
     UnloadModel();
 }
 // PC 0x0069B060  Xbox 0x000C6BF0
-Gob* CSWCAnimBaseHead::GetModel(unsigned char nModel)
+CAurObject* CSWCAnimBaseHead::GetModel(unsigned char nModel)
 {
     switch (nModel)
     {
@@ -66,7 +66,7 @@ BOOL CSWCAnimBaseHead::LoadModel(const CResRef& cModel, unsigned char nModel)
         return CSWCAnimBaseTW::LoadModel(cModel, nModel) != 0;
     case ANIM_MODEL_HEAD:
         cModel.CopyToString(szModel);
-        m_pHeadModel = (Gob*)NewCAurObject(szModel, "head", 0, 0);
+        m_pHeadModel = NewCAurObject(szModel, "head", 0, 0);
         if (m_pHeadModel == NULL)
         {
             return FALSE;

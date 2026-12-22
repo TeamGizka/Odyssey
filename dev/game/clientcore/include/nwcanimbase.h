@@ -118,7 +118,7 @@ public:
     virtual ~CSWCAnimBase();
 
     virtual void AttachToScene(CAurScene* pScene);
-    virtual Gob* GetModel(unsigned char nSlot);
+    virtual CAurObject* GetModel(unsigned char nSlot);
     virtual BOOL LoadModel(const CResRef& sResRef, unsigned char nType);
     virtual BOOL ReplaceTexture(unsigned char nModel, const CResRef& sOld,
                                 const CResRef& sNew, BOOL nFlags);
@@ -248,8 +248,8 @@ public:
     Vector m_avHilite[5];
     int m_abHiliteActive[5];
     int m_abHilitePulse[5];
-    Gob* m_pModel;
-    Gob* m_pShadowBlob;
+    CAurObject* m_pModel;
+    CAurObject* m_pShadowBlob;
     float m_fAlpha;
     unsigned char m_nAnimationType;
 
@@ -341,7 +341,7 @@ public:
     CSWCAnimBaseTW();
     virtual ~CSWCAnimBaseTW();
 
-    virtual Gob* GetModel(unsigned char nSlot);
+    virtual CAurObject* GetModel(unsigned char nSlot);
     virtual BOOL LoadModel(const CResRef& sResRef, unsigned char nType);
     virtual void UnloadModel();
     virtual BOOL RestoreEnvMap();
@@ -385,8 +385,8 @@ public:
     BOOL m_bTailEnvMap;
     CResRef m_sWingsEnvMap;
     BOOL m_bWingsEnvMap;
-    Gob* m_pTail;
-    Gob* m_pWings;
+    CAurObject* m_pTail;
+    CAurObject* m_pWings;
 };
 
 class CAurObject;

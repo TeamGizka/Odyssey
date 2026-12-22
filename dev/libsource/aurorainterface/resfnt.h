@@ -32,7 +32,7 @@ public:
     unsigned long m_nRLESize;
     unsigned char* m_pColorMap;
     unsigned char* m_pTGAData;
-    TGAHeader* m_pHeader;
+    ExoTGAHeader_st* m_pHeader;
     unsigned long* m_pFNTData;
     unsigned char* m_pImageEnd;
 };

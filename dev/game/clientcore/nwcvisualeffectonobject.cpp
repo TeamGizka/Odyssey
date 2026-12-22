@@ -61,8 +61,8 @@ void CSWCVisualEffectOnObject::RemoveBeam(unsigned short nVisualEffect)
 {
     if (m_pEffectModel != 0)
     {
-        static_cast<Gob*>(m_pEffectModel)->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-        static_cast<Gob*>(m_pEffectModel)->AttachToScene(0);
+        m_pEffectModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+        m_pEffectModel->AttachToScene(0);
     }
 }
 // PC 0x006A05E0  Xbox 0x000CCAE0
@@ -104,7 +104,7 @@ int CSWCVisualEffectOnObject::GetHardCodedImpactLength(
     }
     if (m_pEffectModel != 0 && nVisualEffect == 1201)
     {
-        static_cast<Gob*>(m_pEffectModel)
+        m_pEffectModel
             ->GetAnimation("impact", &fTime, &fLength);
         return fLength * 1000.0f;
     }
@@ -165,8 +165,8 @@ BOOL CSWCVisualEffectOnObject::LoadBeam(unsigned short nVisualEffect)
     {
         return FALSE;
     }
-    static_cast<Gob*>(m_pEffectModel)->SetLightPriority(Gob::LIGHT_PRIORITY_VISUAL_EFFECT);
-    static_cast<Gob*>(m_pEffectModel)->DisableFog();
+    m_pEffectModel->SetLightPriority(Gob::LIGHT_PRIORITY_VISUAL_EFFECT);
+    m_pEffectModel->DisableFog();
     return TRUE;
 }
 // PC 0x006A0800  Xbox 0x000CCD00
@@ -210,8 +210,8 @@ void CSWCVisualEffectOnObject::UnloadHardCodedVisualEffect()
 {
     if (m_pEffectModel != 0)
     {
-        static_cast<Gob*>(m_pEffectModel)->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-        static_cast<Gob*>(m_pEffectModel)->AttachToScene(0);
+        m_pEffectModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+        m_pEffectModel->AttachToScene(0);
         delete m_pEffectModel;
         m_pEffectModel = 0;
     }
@@ -409,8 +409,8 @@ void CSWCVisualEffectOnObject::DetachVisualEffect()
     {
         if (m_apAttachedModels[i] != 0)
         {
-            static_cast<Gob*>(m_apAttachedModels[i])->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-            static_cast<Gob*>(m_apAttachedModels[i])->AttachToScene(0);
+            m_apAttachedModels[i]->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+            m_apAttachedModels[i]->AttachToScene(0);
         }
     }
     if (m_pEffectModel != 0)
@@ -432,8 +432,8 @@ void CSWCVisualEffectOnObject::DetachVisualEffect()
                 }
             }
         }
-        static_cast<Gob*>(m_pEffectModel)->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-        static_cast<Gob*>(m_pEffectModel)->AttachToScene(0);
+        m_pEffectModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+        m_pEffectModel->AttachToScene(0);
     }
 }
 // PC 0x006A0D30  Xbox 0x000CD320
@@ -443,10 +443,10 @@ void CSWCVisualEffectOnObject::AttachBeam()
     CSWCObject* pCreator = GetSourceCSWCObject();
     if (pTarget != 0 && pCreator != 0 && m_pEffectModel != 0)
     {
-        static_cast<Gob*>(m_pEffectModel)->AttachToObject(
+        m_pEffectModel->AttachToObject(
             pCreator->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1),
             (char*)m_sBeamTargetNode.CStr(), 0);
-        static_cast<Gob*>(m_pEffectModel)->ReattachReference(
+        m_pEffectModel->ReattachReference(
             pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1),
             (char*)m_sBeamSourceNode.CStr());
     }
@@ -474,7 +474,7 @@ void CSWCVisualEffectOnObject::AttachLight()
     {
         return;
     }
-    Gob* pTargetModel = pTarget->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+    CAurObject* pTargetModel = pTarget->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
     if (pTargetModel == 0)
     {
         return;
@@ -508,7 +508,7 @@ void CSWCVisualEffectOnObject::AttachLight()
         qOrientation = Quaternion();
         vPosition = Vector();
     }
-    static_cast<Gob*>(m_pEffectModel)->SetPartLocalPosition("root", vPosition, qOrientation);
+    m_pEffectModel->SetPartLocalPosition("root", vPosition, qOrientation);
     if (pPlaceable != 0)
     {
         sAttachNode = pPlaceable->m_sModel + "_ground";
@@ -521,7 +521,7 @@ void CSWCVisualEffectOnObject::AttachLight()
     {
         sAttachNode = "root";
     }
-    static_cast<Gob*>(m_pEffectModel)->AttachToObject(
+    m_pEffectModel->AttachToObject(
         pTargetModel, (char*)sAttachNode.CStr(), Gob::ATTACH_NORMAL);
     CSWCCreature* pCreature = pTarget->AsSWCCreature();
     if (pCreature != 0 && pCreature == g_pAppManager->GetClientExoApp()->GetPlayerCreature())
@@ -767,16 +767,16 @@ void CSWCVisualEffectOnObject::AttachVFXModelToTargetModel(
     {
         Quaternion qOrientation;
         Vector vPosition;
-        static_cast<Gob*>(pEffectModel)->AttachToObject(
+        pEffectModel->AttachToObject(
             pTargetModel, (char*)sNode.CStr(), Gob::ATTACH_NO_ORIENTATION);
-        static_cast<Gob*>(pEffectModel)->GetPartPosition(
+        pEffectModel->GetPartPosition(
             "root", &vPosition, &qOrientation);
-        static_cast<Gob*>(pEffectModel)->SetPartPosition(
+        pEffectModel->SetPartPosition(
             "root", vPosition, Quaternion());
     }
     else
     {
-        static_cast<Gob*>(pEffectModel)->AttachToObject(
+        pEffectModel->AttachToObject(
             pTargetModel, (char*)sNode.CStr(), Gob::ATTACH_NORMAL);
     }
 }
@@ -1136,14 +1136,14 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
     }
     if (pSource != 0)
     {
-        Gob* pSourceModel = pSource->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pSourceModel = pSource->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
         if (pSourceModel != 0 &&
             pSourceModel->GetPart((char*)m_sBeamTargetNode.CStr()) == 0)
         {
             m_sBeamTargetNode = "root";
         }
     }
-    Gob* pTargetModel = pTarget->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+    CAurObject* pTargetModel = pTarget->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
     if (pTargetModel != 0 &&
         pTargetModel->GetPart((char*)m_sBeamSourceNode.CStr()) == 0)
     {
@@ -1174,9 +1174,9 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
         if (m_apAttachedModels[0] != 0)
         {
             m_bSelfIlluminationPulseDone = FALSE;
-            static_cast<Gob*>(m_apAttachedModels[0])->SetLightPriority(
+            m_apAttachedModels[0]->SetLightPriority(
                 Gob::LIGHT_PRIORITY_VISUAL_EFFECT);
-            static_cast<Gob*>(m_apAttachedModels[0])->DisableFog();
+            m_apAttachedModels[0]->DisableFog();
         }
     }
     if (sImpImpactNode.GetLength() > 0)
@@ -1186,9 +1186,9 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
         if (m_apAttachedModels[1] != 0)
         {
             m_bAlphaDone = FALSE;
-            static_cast<Gob*>(m_apAttachedModels[1])->SetLightPriority(
+            m_apAttachedModels[1]->SetLightPriority(
                 Gob::LIGHT_PRIORITY_VISUAL_EFFECT);
-            static_cast<Gob*>(m_apAttachedModels[1])->DisableFog();
+            m_apAttachedModels[1]->DisableFog();
         }
     }
     if (sImpHeadconNode.GetLength() > 0)
@@ -1198,9 +1198,9 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
         if (m_apAttachedModels[2] != 0)
         {
             m_bFOVDone = FALSE;
-            static_cast<Gob*>(m_apAttachedModels[2])->SetLightPriority(
+            m_apAttachedModels[2]->SetLightPriority(
                 Gob::LIGHT_PRIORITY_VISUAL_EFFECT);
-            static_cast<Gob*>(m_apAttachedModels[2])->DisableFog();
+            m_apAttachedModels[2]->DisableFog();
         }
     }
     m_nHardCodedEffectTime = 0;
@@ -1301,7 +1301,7 @@ void CSWCVisualEffectOnObject::ApplySpellVisual(unsigned short nVisualEffect)
             Vector vPosition;
             CSWCObject* pCreator = GetSourceCSWCObject();
             CSWCObject* pTarget = GetTargetCSWCObject();
-            static_cast<Gob*>(m_pEffectModel)->GetPartPosition(
+            m_pEffectModel->GetPartPosition(
                 "root", &vPosition, &qOrientation);
             if (pCreator != 0 && pTarget != 0)
             {
@@ -1314,21 +1314,21 @@ void CSWCVisualEffectOnObject::ApplySpellVisual(unsigned short nVisualEffect)
                 vDirection = normalize(vDirection);
                 qOrientation = YawPitchRoll(Yaw(vDirection), 0.0f, 0.0f);
             }
-            static_cast<Gob*>(m_pEffectModel)->SetPartPosition(
+            m_pEffectModel->SetPartPosition(
                 "root", vPosition, qOrientation);
             pTarget = GetTargetCSWCObject();
-            static_cast<Gob*>(m_pEffectModel)->AttachToObject(
+            m_pEffectModel->AttachToObject(
                 pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1),
                 (char*)m_sBeamSourceNode.CStr(), Gob::ATTACH_NO_ORIENTATION);
         }
         else
         {
             CSWCObject* pTarget = GetTargetCSWCObject();
-            static_cast<Gob*>(m_pEffectModel)->AttachToObject(
+            m_pEffectModel->AttachToObject(
                 pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1),
                 (char*)m_sBeamSourceNode.CStr(), 0);
         }
-        static_cast<Gob*>(m_pEffectModel)->PlayAnimation(
+        m_pEffectModel->PlayAnimation(
             "impact", 1.0f, AnimRun::FLAG_SUPPRESS_KEY_REPORTS, 0.0f);
     }
 }
@@ -1696,7 +1696,7 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
     {
         fSpeed = -0.31f;
     }
-    static_cast<Gob*>(m_pEffectModel)->PlayAnimation(
+    m_pEffectModel->PlayAnimation(
         sAnimation.CStr(), fSpeed,
         Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f);
     if (m_pEffectModel != 0)
@@ -1708,11 +1708,11 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
     CSWCCreature* pPlayerCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
     if (pCreature != 0 && pCreature == pPlayerCreature)
     {
-        static_cast<Gob*>(m_pEffectModel)->SetLightPriority(LIGHT_PRIORITY_PLAYER);
+        m_pEffectModel->SetLightPriority(LIGHT_PRIORITY_PLAYER);
     }
     else
     {
-        static_cast<Gob*>(m_pEffectModel)->SetLightPriority(LIGHT_PRIORITY_OTHER_OBJECT);
+        m_pEffectModel->SetLightPriority(LIGHT_PRIORITY_OTHER_OBJECT);
     }
 }
 
@@ -1753,7 +1753,7 @@ void CSWCVisualEffectOnObject::ApplyAlpha(unsigned short nVisualEffect)
 int CSWCVisualEffectOnObject::ApplyBeam(unsigned short nVisualEffect)  // PC 0x006A3FD0  Xbox 0x000D0620
 {
     AttachBeam();
-    return static_cast<Gob*>(m_pEffectModel)
+    return m_pEffectModel
         ->PlayAnimation("cast01", 1.0f, 0, 0.0f);
 }
 // PC 0x006A4000  Xbox 0x000D0650
@@ -1972,7 +1972,7 @@ void CSWCVisualEffectOnObject::ApplyModelAttachment(
     if (m_pEffectModel != 0)
     {
         CSWCObject* pObject = GetTargetCSWCObject();
-        static_cast<Gob*>(m_pEffectModel)->AttachToObject(
+        m_pEffectModel->AttachToObject(
             pObject->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1),
             (char*)m_sBeamSourceNode.CStr(), 0);
     }
@@ -2080,8 +2080,8 @@ void CSWCVisualEffectOnObject::RemoveLightSource(unsigned short nVisualEffect)
                 }
             }
         }
-        static_cast<Gob*>(m_pEffectModel)->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-        static_cast<Gob*>(m_pEffectModel)->AttachToScene(0);
+        m_pEffectModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+        m_pEffectModel->AttachToScene(0);
     }
 }
 // PC 0x006A4920  Xbox 0x000D0FF0
@@ -2305,7 +2305,7 @@ BOOL CSWCVisualEffectOnObject::LoadLightSource(unsigned short nVisualEffect)
     {
         return FALSE;
     }
-    static_cast<Gob*>(m_pEffectModel)->SetLightPriority(Gob::LIGHT_PRIORITY_VISUAL_EFFECT);
+    m_pEffectModel->SetLightPriority(Gob::LIGHT_PRIORITY_VISUAL_EFFECT);
     return TRUE;
 }
 // Dead code: not in the PC executable
@@ -2438,7 +2438,7 @@ void CSWCVisualEffectOnObject::ReAttachVisualEffect()
         }
         else
         {
-            static_cast<Gob*>(m_pEffectModel)->AttachToObject(
+            m_pEffectModel->AttachToObject(
                 pTargetModel, (char*)m_sBeamSourceNode.CStr(), Gob::ATTACH_NORMAL);
         }
     }
@@ -2791,7 +2791,7 @@ BOOL CSWCVisualEffectOnObject::ShowVisualEffect(BOOL bForce)
         {
             sAttachNode = "root";
         }
-        static_cast<Gob*>(m_pEffectModel)->AttachToObject(
+        m_pEffectModel->AttachToObject(
             pTargetModel, (char*)sAttachNode.CStr(), Gob::ATTACH_NORMAL);
     }
     m_bVisualEffectShown = TRUE;
@@ -2835,15 +2835,15 @@ void CSWCVisualEffectOnObject::HideVisualEffect()
         {
             if (m_apAttachedModels[i] != 0)
             {
-                static_cast<Gob*>(m_apAttachedModels[i])
+                m_apAttachedModels[i]
                     ->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-                static_cast<Gob*>(m_apAttachedModels[i])->AttachToScene(0);
+                m_apAttachedModels[i]->AttachToScene(0);
             }
         }
         if (m_pEffectModel != 0)
         {
-            static_cast<Gob*>(m_pEffectModel)->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-            static_cast<Gob*>(m_pEffectModel)->AttachToScene(0);
+            m_pEffectModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+            m_pEffectModel->AttachToScene(0);
         }
         if (m_nVisualEffectState == VISUAL_EFFECT_IMPACT)
         {
@@ -2890,18 +2890,18 @@ void CSWCVisualEffectOnObject::StartVisualEffect()
         if (m_apAttachedModels[i] != 0)
         {
             bDone = FALSE;
-            if (static_cast<Gob*>(m_apAttachedModels[i])->PlayAnimation(
+            if (m_apAttachedModels[i]->PlayAnimation(
                     "impact", 1.0f, 1, 0.0f))
             {
                 m_anAttachedModelAnimationState[i] = VISUAL_EFFECT_IMPACT;
-                static_cast<Gob*>(m_apAttachedModels[i])->GetAnimation(
+                m_apAttachedModels[i]->GetAnimation(
                     "impact", &fTime, &fLength);
                 m_anAttachedModelAnimationTime[i] = fLength * 1000.0f;
             }
             else if (m_bPlayDurationAnimation == 1)
             {
                 m_anAttachedModelAnimationState[i] = VISUAL_EFFECT_DURATION;
-                static_cast<Gob*>(m_apAttachedModels[i])->PlayAnimation(
+                m_apAttachedModels[i]->PlayAnimation(
                     "duration", 1.0f, 0, 0.0f);
             }
             else
@@ -3053,9 +3053,9 @@ void CSWCVisualEffectOnObject::StopVisualEffect(BOOL bDone)
         m_anAttachedModelAnimationTime[i] = 0;
         if (m_apAttachedModels[i] != 0)
         {
-            static_cast<Gob*>(m_apAttachedModels[i])->GetAnimation(
+            m_apAttachedModels[i]->GetAnimation(
                 "cessation", &fTime, &fLength);
-            if (static_cast<Gob*>(m_apAttachedModels[i])->PlayAnimation(
+            if (m_apAttachedModels[i]->PlayAnimation(
                     "cessation", 1.0f, 1, 0.0f))
             {
                 m_anAttachedModelAnimationState[i] = VISUAL_EFFECT_CESSATION;
@@ -3306,7 +3306,7 @@ void CSWCVisualEffectOnObject::Update(unsigned long nTimeElapsed)
                     else
                     {
                         m_anAttachedModelAnimationState[i] = VISUAL_EFFECT_DURATION;
-                        static_cast<Gob*>(m_apAttachedModels[i])->PlayAnimation(
+                        m_apAttachedModels[i]->PlayAnimation(
                             "duration", 1.0f, 0, 0.0f);
                     }
                 }

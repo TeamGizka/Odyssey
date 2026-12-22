@@ -754,12 +754,12 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
         if (pLeftItem != NULL)
         {
             BOOL bInLeftHand = FALSE;
-            Gob* pLeftModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFTHAND, 1);
+            CAurObject* pLeftModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFTHAND, 1);
             if (pLeftModel == pLeftItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1))
             {
                 bInLeftHand = TRUE;
             }
-            Gob* pRightModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHTHAND, 1);
+            CAurObject* pRightModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHTHAND, 1);
             if (pRightModel != pLeftItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1) &&
                 !bInLeftHand)
             {
@@ -789,12 +789,12 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
         if (pRightItem != NULL)
         {
             BOOL bInLeftHand = FALSE;
-            Gob* pLeftModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFTHAND, 1);
+            CAurObject* pLeftModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFTHAND, 1);
             if (pLeftModel == pRightItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1))
             {
                 bInLeftHand = TRUE;
             }
-            Gob* pRightModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHTHAND, 1);
+            CAurObject* pRightModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHTHAND, 1);
             if (pRightModel != pRightItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1) &&
                 !bInLeftHand)
             {
@@ -5471,7 +5471,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
             CSWCArea* pArea = pModule->GetArea();
             if (pArea != NULL && pCreature->m_oidArea == pArea->m_nId)
             {
-                Gob* pModel = pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 0);
+                CAurObject* pModel = pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 0);
                 if (pModel != NULL)
                 {
                     CAurScene* pScene = pArea->m_pScene;
@@ -7551,7 +7551,7 @@ int CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
         }
 
         Quaternion qOrientation;
-        Gob* pModel = NULL;
+        CAurObject* pModel = NULL;
         if (bHookFound)
         {
             pModel = pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
@@ -8283,7 +8283,7 @@ BOOL CSWCMessage::HandleServerToPlayerCheat_DoNasty()
         {
             delete pCreature->m_pBloodEffect;
         }
-        pCreature->m_pBloodEffect = (Gob*)NewCAurObject(
+        pCreature->m_pBloodEffect = NewCAurObject(
             "VWP_L_Blood_nast", "blood", NULL, NULL);
         if (pCreature->m_pBloodEffect == NULL)
         {

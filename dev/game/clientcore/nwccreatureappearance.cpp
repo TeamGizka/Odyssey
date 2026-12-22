@@ -209,7 +209,7 @@ BOOL CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* p
             CSWCItem* pItem = pClientExoApp->GetItemByGameObjectID(m_oidHeadItem);
             if (pItem)
             {
-                Gob* pItemModel = pItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+                CAurObject* pItemModel = pItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
                 if (pItemModel)
                 {
                     pItemModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
@@ -229,8 +229,8 @@ BOOL CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* p
                 {
                     return FALSE;
                 }
-                Gob* pHeadModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
-                Gob* pItemModel = pItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+                CAurObject* pHeadModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
+                CAurObject* pItemModel = pItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
                 if (pItemModel)
                 {
                     pItemModel->AttachToObject(pHeadModel, "GoggleHook", Gob::ATTACH_NORMAL);
@@ -411,7 +411,7 @@ BOOL CSWCCreatureAppearance::CreateBTypeBody(unsigned char nType, CCAppearanceIn
     m_bUseBodyVariation = pAppearance->m_bUseBodyVariation;
     m_nGender = pAppearance->m_nGender;
 
-    Gob* pHeadModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
+    CAurObject* pHeadModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
     if (pHeadModel)
     {
         pHeadModel->SetBehavior(0);
@@ -427,7 +427,7 @@ BOOL CSWCCreatureAppearance::CreateBTypeBody(unsigned char nType, CCAppearanceIn
         return FALSE;
     }
 
-    Gob* pBodyModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+    CAurObject* pBodyModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
     if (pBodyModel)
     {
         pBodyModel->SetPosition(m_pCreature->m_vPosition);
@@ -460,7 +460,7 @@ BOOL CSWCCreatureAppearance::CreateBTypeBody(unsigned char nType, CCAppearanceIn
     SwitchWeaponEvent(0, "AppearanceForceUpdate", m_pCreature);
     if (pHeadModel)
     {
-        Gob* pMainModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+        CAurObject* pMainModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
         pHeadModel->AttachToObject(pMainModel, "HeadHook", Gob::ATTACH_NORMAL);
     }
     m_bAlignmentDirty = 1;
@@ -647,7 +647,7 @@ BOOL CSWCCreatureAppearance::CreateSimple(unsigned char nType,
     }
 
     List<CAurObject*> aModels;
-    Gob* pItem = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHT_ITEM, 1);
+    CAurObject* pItem = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHT_ITEM, 1);
     if (pItem != 0)
     {
         pItem->AttachToScene(0);
@@ -875,7 +875,7 @@ float CSWCCreatureAppearance::GetHeight()
 {
     Vector vPosition;
     Quaternion qOrientation;
-    Gob* pModel = m_pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+    CAurObject* pModel = m_pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
 
     if (pModel != 0)
     {
@@ -899,7 +899,7 @@ float CSWCCreatureAppearance::GetHeight()
 // PC 0x00697460  Xbox 0x000C2D00
 CAurObject* CSWCCreatureAppearance::GetCameraFollowPart()
 {
-    Gob* pModel = m_pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+    CAurObject* pModel = m_pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
     Part* pPart = pModel->GetPart("CAMERAHOOK");
 
     if (pPart != 0)
@@ -912,14 +912,14 @@ CAurObject* CSWCCreatureAppearance::GetCameraFollowPart()
 // PC 0x006974A0  Xbox 0x000C2D40
 int CSWCCreatureAppearance::GetFollowingBody()
 {
-    Gob* pModel = m_pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+    CAurObject* pModel = m_pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
 
     return pModel->GetPart("CAMERAHOOK") != 0;
 }
 // PC 0x006974D0  Xbox 0x000C2D70
 float CSWCCreatureAppearance::GetHeadHeightOffset()
 {
-    Gob* pModel = m_pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+    CAurObject* pModel = m_pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
 
     if (pModel != NULL)
     {
@@ -1032,7 +1032,7 @@ void CSWCCreatureAppearance::ForceAnimate()
 {
     if (m_bForceAnimate)
     {
-        Gob* pModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+        CAurObject* pModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
         if (pModel != 0)
         {
             pModel->EnableForceAnimations();

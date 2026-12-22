@@ -478,7 +478,7 @@ class CScriptCompilerIdListEntry
 {
 public:
     CExoString m_psIdentifier;
-    int m_nIdentifierLength;
+    unsigned long m_nIdentifierLength;
     int m_nIdentifierType;
     int m_nReturnType;
     BOOL m_bImplementationInPlace;

@@ -156,7 +156,7 @@ public:
     short m_nSoundSetFile;
     unsigned long m_oidObject;
     Vector m_vPosition;
-    int m_oidArea;
+    unsigned long m_oidArea;
 
     Vector m_vOrientation;
     int m_nAnimation;

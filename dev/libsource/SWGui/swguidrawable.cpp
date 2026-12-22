@@ -365,7 +365,7 @@ int CSWGuiScene::AddModel(CAurObject* pModel, int nModel, int bAttach)
 
     if (bAttach != 0)
     {
-        ((Gob*)pModel)->AttachToScene((Scene*)m_pScene);
+        pModel->AttachToScene((Scene*)m_pScene);
     }
 
     return 1;

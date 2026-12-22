@@ -68,7 +68,7 @@ BOOL CSWCPlaceable::LoadModel(const CResRef& cModel, unsigned char nModel,
         return FALSE;
     }
 
-    Gob* pModel = static_cast<Gob*>(m_pAnimBase->GetModel(nModel));
+    CAurObject* pModel = m_pAnimBase->GetModel(nModel);
     if (pModel != NULL)
     {
         pModel->SetExternalData(this);
@@ -186,7 +186,7 @@ BOOL CSWCPlaceable::LoadLight()
     {
         sLightNode = "impact";
     }
-    Gob* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+    CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
     if (pModel == NULL)
     {
         return FALSE;
@@ -196,8 +196,8 @@ BOOL CSWCPlaceable::LoadLight()
         Quaternion qOrientation;
         Vector vRootPosition;
         Vector vOffset;
-        m_pLight = static_cast<Gob*>(
-            NewCAurObject("fx_placeable01", "placeablelight", NULL, NULL));
+        m_pLight =
+            NewCAurObject("fx_placeable01", "placeablelight", NULL, NULL);
         if (m_pLight == NULL)
         {
             return FALSE;
@@ -372,7 +372,7 @@ void CSWCPlaceable::SetAppearance(unsigned char nAppearance)
         pPlaceables->GetINTEntry(nAppearance, sColumn, &bHitCheck);
     }
 
-    Gob* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+    CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
     if (pModel != NULL)
     {
         pModel->SetIgnoreHitCheck(bHitCheck == FALSE);
@@ -415,7 +415,7 @@ unsigned char CSWCPlaceable::GetReticlePoint(Vector& vPoint)
     CSWSPlaceable* pPlaceable = GetServerPlaceable();
     if (pPlaceable != NULL && pPlaceable->m_bIsCorpse != FALSE)
     {
-        Gob* pModel = (Gob*)m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
+        CAurObject* pModel = m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
         if (pModel != NULL)
         {
             Part* pRoot = pModel->GetPart("rootdummy");

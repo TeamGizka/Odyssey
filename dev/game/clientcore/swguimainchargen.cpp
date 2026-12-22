@@ -292,7 +292,7 @@ void CSWGuiMainCharGen::Draw(float fTimeStep)
     {
         CAurObject* pHead = m_pCreature->GetAnimationBase()->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
         CAurScene* pScene = m_viewModel.m_cScene.m_pScene;
-        if (((Gob*)pHead)->GetScene() != pScene)
+        if (pHead->GetScene() != pScene)
         {
             m_pCreature->AttachToScene(m_viewModel.m_cScene.m_pScene);
             CAurBehaviorAttachTranslate* pNode =

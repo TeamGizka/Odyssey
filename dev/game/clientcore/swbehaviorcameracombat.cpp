@@ -64,7 +64,7 @@ CSWBehaviorCameraCombat::CSWBehaviorCameraCombat(CAurObject* pObject)
                            &fViewAngle);
     }
 
-    static_cast<Gob*>(m_pObject)->AsCAurCamera()->SetViewAngle(fViewAngle);
+    m_pObject->AsCAurCamera()->SetViewAngle(fViewAngle);
 
 #ifndef _XBOX
     m_Acceleration.m_fMaximumVelocity =
@@ -129,7 +129,7 @@ Vector CSWBehaviorCameraCombat::CalculateDesiredLocation(  // PC 0x006D14E0  Xbo
 float CSWBehaviorCameraCombat::GetNextYaw(const Vector& vDirection, float fYaw,
                                           float fTimeStep, float& fTurn)
 {
-    Quaternion qOrientation = ((Gob*)m_pObject)->GetOrientation();
+    Quaternion qOrientation = m_pObject->GetOrientation();
     if (Yaw(qOrientation) != fYaw)
     {
         CClientOptions* pOptions =
@@ -147,7 +147,7 @@ float CSWBehaviorCameraCombat::GetNextYaw(const Vector& vDirection, float fYaw,
 Vector CSWBehaviorCameraCombat::GetNextPosition(const Vector& vTarget,
                                                 float fTimeStep, float fSpeed)
 {
-    Vector vDelta = vTarget - ((Gob*)m_pObject)->GetPosition();
+    Vector vDelta = vTarget - m_pObject->GetPosition();
     Vector vResult = vTarget;
     if (fTimeStep > 0.001f)
     {
@@ -156,7 +156,7 @@ Vector CSWBehaviorCameraCombat::GetNextPosition(const Vector& vTarget,
         {
             float fScale = sqrt(fDistanceSquared) / fTimeStep * fSpeed;
             vResult = normalize(vDelta) * fScale +
-                      ((Gob*)m_pObject)->GetPosition();
+                      m_pObject->GetPosition();
         }
     }
     return vResult;
@@ -204,8 +204,8 @@ Vector CSWBehaviorCameraCombat::DetermineSafePosition(CSWCCreature* pCreature,
 
     Vector vProbe = vSafe + vOffset;
     hitInfo.ClearOutput();
-    hitInfo.m_bUseIgnoreHitCheck = 1;
-    if (((Gob*)m_pObject)->GetScene()->HitCheck(vCurrent, vProbe, &vHit,
+    hitInfo.m_bUseIgnoreHitCheck = true;
+    if (m_pObject->GetScene()->HitCheck(vCurrent, vProbe, &vHit,
                                                 &hitInfo))
     {
         bHit = TRUE;
@@ -214,8 +214,8 @@ Vector CSWBehaviorCameraCombat::DetermineSafePosition(CSWCCreature* pCreature,
 
     vProbe = vSafe - vOffset;
     hitInfo.ClearOutput();
-    hitInfo.m_bUseIgnoreHitCheck = 1;
-    if (((Gob*)m_pObject)->GetScene()->HitCheck(vCurrent, vProbe, &vHit,
+    hitInfo.m_bUseIgnoreHitCheck = true;
+    if (m_pObject->GetScene()->HitCheck(vCurrent, vProbe, &vHit,
                                                 &hitInfo))
     {
         bHit = TRUE;
@@ -225,8 +225,8 @@ Vector CSWBehaviorCameraCombat::DetermineSafePosition(CSWCCreature* pCreature,
     vOffset = Vector(0.0f, 0.0f, 1.0f) * CameraPersonalSpace;
     vProbe = vSafe + vOffset;
     hitInfo.ClearOutput();
-    hitInfo.m_bUseIgnoreHitCheck = 1;
-    if (((Gob*)m_pObject)->GetScene()->HitCheck(vCurrent, vProbe, &vHit,
+    hitInfo.m_bUseIgnoreHitCheck = true;
+    if (m_pObject->GetScene()->HitCheck(vCurrent, vProbe, &vHit,
                                                 &hitInfo))
     {
         bHit = TRUE;
@@ -235,8 +235,8 @@ Vector CSWBehaviorCameraCombat::DetermineSafePosition(CSWCCreature* pCreature,
 
     vProbe = vSafe - vOffset;
     hitInfo.ClearOutput();
-    hitInfo.m_bUseIgnoreHitCheck = 1;
-    if (((Gob*)m_pObject)->GetScene()->HitCheck(vCurrent, vProbe, &vHit,
+    hitInfo.m_bUseIgnoreHitCheck = true;
+    if (m_pObject->GetScene()->HitCheck(vCurrent, vProbe, &vHit,
                                                 &hitInfo))
     {
         bHit = TRUE;
@@ -288,10 +288,10 @@ int CSWBehaviorCameraCombat::Control(float fTimeStep)
     {
         if (m_pObject != 0 && pPlayerCharacter != 0)
         {
-            Vector vA = ((Gob*)m_pObject)->GetPosition();
-            Vector vB = ((Gob*)m_pObject)->GetPosition();
-            Vector vC = ((Gob*)m_pObject)->GetPosition();
-            magnitude(((Gob*)m_pObject)->GetPosition() -
+            Vector vA = m_pObject->GetPosition();
+            Vector vB = m_pObject->GetPosition();
+            Vector vC = m_pObject->GetPosition();
+            magnitude(m_pObject->GetPosition() -
                       pPlayerCharacter->m_vPosition);
         }
     }
@@ -347,8 +347,8 @@ int CSWBehaviorCameraCombat::Control(float fTimeStep)
         Vector vNextPosition = GetNextPosition(vSafe, fTurn, fTimeStep);
         Quaternion qOrientation = YawPitchRoll(
             fNextYaw + m_fYawOffset, m_fPitch + m_fPitchOffset, 0.0f);
-        ((Gob*)m_pObject)->SetOrientation(qOrientation);
-        ((Gob*)m_pObject)->SetPosition(vNextPosition);
+        m_pObject->SetOrientation(qOrientation);
+        m_pObject->SetPosition(vNextPosition);
     }
     return 1;
 }
@@ -378,8 +378,8 @@ void CSWBehaviorCameraCombat::PutAtDesiredLocation()
             Vector vSafe = DetermineSafePosition(pPlayerCharacter, vNewPosition,
                                                  vPlayerPosition);
             Quaternion qOrientation = YawPitchRoll(fYaw, m_fPitch, 0.0f);
-            ((Gob*)m_pObject)->SetOrientation(qOrientation);
-            ((Gob*)m_pObject)->SetPosition(vSafe);
+            m_pObject->SetOrientation(qOrientation);
+            m_pObject->SetPosition(vSafe);
         }
     }
 }
@@ -448,7 +448,7 @@ Vector CSWBehaviorCameraCombat::CalculateDesiredLocation(
 float CSWBehaviorCameraCombat::GetNextYaw(const Vector& vDirection, float fYaw,
                                           float fTimeStep, float& fTurn)
 {
-    Quaternion qOrientation = ((Gob*)m_pObject)->GetOrientation();
+    Quaternion qOrientation = m_pObject->GetOrientation();
     float fCurrent = Yaw(qOrientation);
     float fResult = fYaw;
     float fRemaining = 0.0f;

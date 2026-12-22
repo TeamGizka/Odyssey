@@ -81,7 +81,7 @@ public:
     BOOL m_bHilighted;
     int m_nHilightTime;
     CExoString m_sModel;
-    Gob* m_pLight;
+    CAurObject* m_pLight;
 #ifdef _XBOX
 
     void MenuActionUseItem(unsigned long oidItem, CSWCCreature* pCreature);

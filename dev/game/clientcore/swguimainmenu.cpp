@@ -708,9 +708,9 @@ CSWGuiMainMenu::CSWGuiMainMenu(CSWGuiManager* pManager)
         CAurObject* pModel = m_view3D.m_cScene.AddModel("mainmenu", -1);
         if (pModel != 0)
         {
-            ((Gob*)pModel)->PlayAnimation("default", 1.0f, 0, 0);
+            pModel->PlayAnimation("default", 1.0f, 0, 0);
 #ifndef _XBOX
-            ((Gob*)pModel)->Animate(1.0f);
+            pModel->Animate(1.0f);
 #endif
             pCamera->AttachToObject(pModel, "camerahook", Gob::ATTACH_NORMAL);
             pCamera->SetViewAngle(22.726f);

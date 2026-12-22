@@ -115,8 +115,8 @@ void CSWCameraOnAStick::ResetLastPosition(Vector vPosition,
     m_vDesiredPosition = vPosition;
     m_vLastPosition = vPosition;
     m_qLastOrientation = qOrientation;
-    static_cast<Gob*>(m_pObject)->SetPosition(vPosition);
-    static_cast<Gob*>(m_pObject)->SetOrientation(qOrientation);
+    m_pObject->SetPosition(vPosition);
+    m_pObject->SetOrientation(qOrientation);
 }
 // PC 0x00637CC0  Xbox 0x000AE0F0
 int CSWCameraOnAStick::CameraFreeStyleControl(float fTimeStep)
@@ -126,21 +126,21 @@ int CSWCameraOnAStick::CameraFreeStyleControl(float fTimeStep)
     {
         if (m_fTurn != 0.0f)
         {
-            static_cast<Gob*>(m_pObject)->SetPosition(
+            m_pObject->SetPosition(
                 fTimeStep * Vector(1.0f, 0.0f, 0.0f) * m_fTurn +
-                static_cast<Gob*>(m_pObject)->GetPosition());
+                m_pObject->GetPosition());
         }
         if (m_fTilt < 0.0f)
         {
-            static_cast<Gob*>(m_pObject)->SetPosition(
+            m_pObject->SetPosition(
                 fTimeStep * Vector(0.0f, -1.0f, 0.0f) +
-                static_cast<Gob*>(m_pObject)->GetPosition());
+                m_pObject->GetPosition());
         }
         if (m_fTilt > 0.0f)
         {
-            static_cast<Gob*>(m_pObject)->SetPosition(
+            m_pObject->SetPosition(
                 fTimeStep * Vector(0.0f, 1.0f, 0.0f) +
-                static_cast<Gob*>(m_pObject)->GetPosition());
+                m_pObject->GetPosition());
         }
     }
     if (CameraFreeStyleMode == CAMERA_FREE_STYLE_ROTATE)
@@ -159,21 +159,21 @@ int CSWCameraOnAStick::CameraFreeStyleControl(float fTimeStep)
         {
             TPitch -= 0.1f;
         }
-        static_cast<Gob*>(m_pObject)->SetOrientation(YawPitchRoll(TYaw, TPitch, 0.0f));
+        m_pObject->SetOrientation(YawPitchRoll(TYaw, TPitch, 0.0f));
     }
     if (CameraFreeStyleMode == CAMERA_FREE_STYLE_RAISE)
     {
         if (m_fTilt < 0.0f)
         {
-            static_cast<Gob*>(m_pObject)->SetPosition(
+            m_pObject->SetPosition(
                 fTimeStep * Vector(0.0f, 0.0f, 1.0f) +
-                static_cast<Gob*>(m_pObject)->GetPosition());
+                m_pObject->GetPosition());
         }
         if (m_fTilt > 0.0f)
         {
-            static_cast<Gob*>(m_pObject)->SetPosition(
+            m_pObject->SetPosition(
                 fTimeStep * Vector(0.0f, 0.0f, -1.0f) +
-                static_cast<Gob*>(m_pObject)->GetPosition());
+                m_pObject->GetPosition());
         }
     }
     m_fTurn = 0.0f;
@@ -366,7 +366,7 @@ int CSWCameraNavigate::Control(float fTimeStep)
         m_fTilt *= CAMERA_NAVIGATE_HS_TILT_SCALE;
         m_fTurn *= CAMERA_NAVIGATE_HS_TURN_SCALE;
 
-        Quaternion qOrientation = static_cast<Gob*>(m_pObject)->GetOrientation();
+        Quaternion qOrientation = m_pObject->GetOrientation();
         qOrientation = YawPitchRoll(fTimeStep * m_fTurn, 0.0f, 0.0f) * qOrientation;
         m_fTurn = 0.0f;
         qOrientation = qOrientation * YawPitchRoll(0.0f, -90.0f, 0.0f);
@@ -385,7 +385,7 @@ int CSWCameraNavigate::Control(float fTimeStep)
         Quaternion qMovement = qOrientation;
         qOrientation = qOrientation * YawPitchRoll(0.0f, 90.0f, 0.0f);
         qOrientation = normalize(qOrientation);
-        static_cast<Gob*>(m_pObject)->SetOrientation(qOrientation);
+        m_pObject->SetOrientation(qOrientation);
 
         Vector vMovement;
         vMovement.m_fX = m_fStrafe;
@@ -396,16 +396,16 @@ int CSWCameraNavigate::Control(float fTimeStep)
         if (vMovement.m_fX != 0.0f || vMovement.m_fY != 0.0f)
         {
             vMovement = (qMovement * vMovement) * fTimeStep;
-            static_cast<Gob*>(m_pObject)->SetPosition(
-                vMovement + static_cast<Gob*>(m_pObject)->GetPosition());
+            m_pObject->SetPosition(
+                vMovement + m_pObject->GetPosition());
         }
         return 1;
     }
 
-    float fYaw = Yaw(static_cast<Gob*>(m_pObject)->GetOrientation());
-    float fPitch = Pitch(static_cast<Gob*>(m_pObject)->GetOrientation());
+    float fYaw = Yaw(m_pObject->GetOrientation());
+    float fPitch = Pitch(m_pObject->GetOrientation());
     float fDirection = 1.0f;
-    float fDot = static_cast<Gob*>(m_pObject)->GetOrientation().zdir() *
+    float fDot = m_pObject->GetOrientation().zdir() *
         Vector(0.0f, 0.0f, 1.0f);
     if (fDot >= 0.0f)
     {
@@ -416,7 +416,7 @@ int CSWCameraNavigate::Control(float fTimeStep)
     fPitch = max(0.0f, fPitch + fDirection * m_fTilt * fTimeStep);
     m_fTilt = 0.0f;
     Quaternion qMovement = YawPitchRoll(
-        fYaw, fPitch - 90.0f, Roll(static_cast<Gob*>(m_pObject)->GetOrientation()));
+        fYaw, fPitch - 90.0f, Roll(m_pObject->GetOrientation()));
     Vector vMovement;
     vMovement.m_fX = m_fStrafe;
     vMovement.m_fY = fDirection * m_fSpeed;
@@ -424,25 +424,25 @@ int CSWCameraNavigate::Control(float fTimeStep)
     if (vMovement.m_fX != 0.0f || vMovement.m_fY != 0.0f)
     {
         vMovement = (qMovement * vMovement) * fTimeStep;
-        static_cast<Gob*>(m_pObject)->SetPosition(
-            vMovement + static_cast<Gob*>(m_pObject)->GetPosition());
+        m_pObject->SetPosition(
+            vMovement + m_pObject->GetPosition());
     }
-    static_cast<Gob*>(m_pObject)->SetOrientation(YawPitchRoll(
-        fYaw, fPitch, Roll(static_cast<Gob*>(m_pObject)->GetOrientation())));
+    m_pObject->SetOrientation(YawPitchRoll(
+        fYaw, fPitch, Roll(m_pObject->GetOrientation())));
     return 1;
 }
 // PC 0x00638E80  Xbox 0x000AF380
 void CSWCameraOnAStick::SetCameraForScreenShot()
 {
-    Gob* pTarget = static_cast<Gob*>(m_pTarget.m_pObject);
+    CAurObject* pTarget = m_pTarget.m_pObject;
     Vector vDirection =
-        pTarget->GetPosition() - static_cast<Gob*>(m_pObject)->GetPosition();
+        pTarget->GetPosition() - m_pObject->GetPosition();
     Pitch(vDirection);
     vDirection.m_fZ = 0.0f;
     if (vDirection.m_fY * vDirection.m_fY + vDirection.m_fX * vDirection.m_fX >
         0.0f)
     {
-        static_cast<Gob*>(m_pObject)->SetOrientation(
+        m_pObject->SetOrientation(
             YawPitchRoll(Yaw(normalize(vDirection)), m_fPresetPitch, 0.0f));
     }
 }
@@ -470,17 +470,17 @@ void CSWCameraOnAStick::Control_CheckAndUpdateCameraStyle()
 void CSWCameraOnAStick::Control_SetCameraInintalState()
 {
     Quaternion qTarget =
-        static_cast<Gob*>(m_pTarget.m_pObject)->GetOrientation();
+        m_pTarget.m_pObject->GetOrientation();
     m_qLastOrientation = YawPitchRoll(
         Yaw(normalize(qTarget.zdir())) + m_fShakeYaw,
         m_fPresetPitch + m_fShakeYaw, 0.0f);
-    static_cast<Gob*>(m_pObject)->SetOrientation(m_qLastOrientation);
+    m_pObject->SetOrientation(m_qLastOrientation);
 
     Vector vPosition =
-        static_cast<Gob*>(m_pTarget.m_pObject)->GetPosition();
+        m_pTarget.m_pObject->GetPosition();
     vPosition.m_fZ += 1.5f;
     vPosition -= qTarget.ydir();
-    static_cast<Gob*>(m_pObject)->SetPosition(vPosition);
+    m_pObject->SetPosition(vPosition);
     m_vDesiredPosition = m_vInitialPosition = m_vLastPosition = vPosition;
 }
 
@@ -494,7 +494,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
 
     this->m_fOrientationInterpAmount = 0.0f;
     this->m_bPreserveLastYaw = TRUE;
-    vCameraPos = static_cast<Gob*>(m_pTarget.m_pObject)->GetPosition();
+    vCameraPos = m_pTarget.m_pObject->GetPosition();
     fMouseSenSetting = g_pAppManager->m_pClientExoApp->GetClientOptions()->GetMouseSenSetting();
     Quaternion qResult = qOrientation;
     if (this->m_fTurn == 0.0f && this->m_fTurnAcceleration == 0.0f)
@@ -505,7 +505,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
         if (pTarget != NULL)
         {
             Vector vDirection = pTarget->m_vPosition -
-                static_cast<Gob*>(m_pTarget.m_pObject)->GetPosition();
+                m_pTarget.m_pObject->GetPosition();
             Vector vSide = cross(zaxis, qResult.ydir());
             float fDot = vSide * vDirection;
             float fYawOffset = CAMERA_LOOK_AT_YAW_OFFSET;
@@ -616,7 +616,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
         }
     }
     m_fTurn = 0.0f;
-    m_vInitialPosition = static_cast<Gob*>(m_pTarget.m_pObject)->GetPosition();
+    m_vInitialPosition = m_pTarget.m_pObject->GetPosition();
     if (DesiredOrientation >= 0.0f)
     {
         qResult = YawPitchRoll(DesiredOrientation, 0.0f, 0.0f);
@@ -628,11 +628,11 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
 // PC 0x00639760  Xbox 0x000AFDF0
 Quaternion CSWCameraOnAStick::Control_SetCameraOrientation(float fTimeStep)
 {
-    Gob* pTarget = static_cast<Gob*>(m_pTarget.m_pObject);
+    CAurObject* pTarget = m_pTarget.m_pObject;
     Vector vDirection =
-        pTarget->GetPosition() - static_cast<Gob*>(m_pObject)->GetPosition();
+        pTarget->GetPosition() - m_pObject->GetPosition();
     vDirection.m_fZ = 0.0f;
-    float fPitch = Pitch(static_cast<Gob*>(m_pObject)->GetOrientation());
+    float fPitch = Pitch(m_pObject->GetOrientation());
     if (fabs(m_fTilt) > 1.0f)
     {
         m_fTilt = m_fTilt * 0.013333334f;
@@ -709,7 +709,7 @@ Vector CSWCameraOnAStick::Control_ComputeNewCameraPosition(
     {
         m_bResetToTargetOrientation = FALSE;
         m_qLastOrientation =
-            static_cast<Gob*>(m_pTarget.m_pObject)->GetOrientation();
+            m_pTarget.m_pObject->GetOrientation();
         fDeltaYaw = Yaw(m_qLastOrientation);
     }
     if (fDeltaYaw > 360.0f)
@@ -751,11 +751,11 @@ void CSWCameraOnAStick::SetLookAtTarget(CSWCObject* pTarget)
     {
         m_oidLookAt = pTarget->m_nId;
         m_vLookAtOffset =
-            normalize(static_cast<Gob*>(m_pTarget.m_pObject)->GetPosition() -
+            normalize(m_pTarget.m_pObject->GetPosition() -
                       pTarget->m_vPosition) *
             m_fDist;
         m_vLookAtOffset +=
-            static_cast<Gob*>(m_pTarget.m_pObject)->GetPosition();
+            m_pTarget.m_pObject->GetPosition();
         m_vLookAtOffset.m_fZ = m_fHeight + m_fPitch + m_vLookAtOffset.m_fZ;
     }
 }
@@ -769,16 +769,16 @@ int CSWCameraFreeLook::Control(float fTimeStep)
 #endif
         Vector vPosition;
         Quaternion qOrientation;
-        if (!static_cast<Gob*>(m_pTarget.m_pObject)
+        if (!m_pTarget.m_pObject
                  ->GetPartPosition("FreeLookHook", &vPosition, &qOrientation) &&
-            !static_cast<Gob*>(m_pTarget.m_pObject)
+            !m_pTarget.m_pObject
                  ->GetPartPosition("CameraHook", &vPosition, &qOrientation))
         {
-            static_cast<Gob*>(m_pTarget.m_pObject)
+            m_pTarget.m_pObject
                 ->GetPartPosition("root", &vPosition, &qOrientation);
             vPosition.m_fZ += 2.0f;
         }
-        static_cast<Gob*>(m_pObject)->SetPosition(vPosition);
+        m_pObject->SetPosition(vPosition);
 #ifdef _XBOX
         if (m_fTiltInput != 0.0f)
         {
@@ -806,7 +806,7 @@ int CSWCameraFreeLook::Control(float fTimeStep)
         m_fPitch -= (m_fPitch > 180.0f) ? 360 : 0;
         m_fPitch = (m_fPitch < -m_fLookDown) ? -m_fLookDown : m_fPitch;
         m_fPitch = (m_fPitch > m_fLookUp) ? m_fLookUp : m_fPitch;
-        static_cast<Gob*>(m_pObject)->SetOrientation(
+        m_pObject->SetOrientation(
             YawPitchRoll(Yaw(qOrientation) + m_fYawOffset,
                          m_fPitch + 90.0f + m_fPitchOffset, 0.0f));
     }
@@ -816,7 +816,7 @@ int CSWCameraFreeLook::Control(float fTimeStep)
 CSWCameraOnAStick::CSWCameraOnAStick(CAurObject* pObject, CAurObject* pTarget)
     : CSWBehaviorCamera(pObject)
 {
-    m_pCamera = static_cast<Gob*>(pObject);
+    m_pCamera = pObject;
     AddDependency(pTarget);
     m_pTarget = pTarget;
     m_pCombatTarget = NULL;
@@ -834,15 +834,15 @@ CSWCameraOnAStick::CSWCameraOnAStick(CAurObject* pObject, CAurObject* pTarget)
 #endif
 
     Quaternion qTarget =
-        static_cast<Gob*>(m_pTarget.m_pObject)->GetOrientation();
+        m_pTarget.m_pObject->GetOrientation();
     m_qLastOrientation = YawPitchRoll(
         Yaw(normalize(qTarget.zdir())), m_fPresetPitch, 0.0f);
-    static_cast<Gob*>(m_pObject)->SetOrientation(m_qLastOrientation);
+    m_pObject->SetOrientation(m_qLastOrientation);
 
-    Vector vPosition = static_cast<Gob*>(m_pTarget.m_pObject)->GetPosition();
+    Vector vPosition = m_pTarget.m_pObject->GetPosition();
     vPosition.m_fZ += CAMERA_TARGET_HEIGHT_OFFSET;
     vPosition -= qTarget.ydir();
-    static_cast<Gob*>(m_pObject)->SetPosition(vPosition);
+    m_pObject->SetPosition(vPosition);
     m_vDesiredPosition = m_vInitialPosition = m_vLastPosition = vPosition;
 
     m_bResetToTargetOrientation = TRUE;
@@ -885,9 +885,9 @@ void CSWCameraOnAStick::ChangeTarget(CAurObject* pTarget, BOOL bSnap)
     Quaternion qCamera;
     Vector vDirection;
 
-    qTarget = static_cast<Gob*>(m_pTarget.m_pObject)->GetOrientation();
-    qCamera = static_cast<Gob*>(m_pObject)->GetOrientation();
-    static_cast<Gob*>(m_pObject)->SetOrientation(
+    qTarget = m_pTarget.m_pObject->GetOrientation();
+    qCamera = m_pObject->GetOrientation();
+    m_pObject->SetOrientation(
         YawPitchRoll(Yaw(qTarget), Pitch(qCamera), Roll(qCamera)));
 
     vDirection = -qTarget.ydir();
@@ -896,7 +896,7 @@ void CSWCameraOnAStick::ChangeTarget(CAurObject* pTarget, BOOL bSnap)
 
     Vector vPosition =
         vDirection * m_fDist +
-        static_cast<Gob*>(m_pTarget.m_pObject)->GetPosition();
+        m_pTarget.m_pObject->GetPosition();
     vPosition.m_fZ = m_fHeight;
     m_vLastPosition = m_vInitialPosition = vPosition;
 }
@@ -923,13 +923,13 @@ CSWCameraOnAStick::CSWCameraOnAStick(CCameraSettings& settings)
 #endif
 
     Quaternion qTarget =
-        static_cast<Gob*>(m_pTarget.m_pObject)->GetOrientation();
+        m_pTarget.m_pObject->GetOrientation();
     m_qLastOrientation =
         YawPitchRoll(Yaw(normalize(qTarget.zdir())), m_fPresetPitch, 0.0f);
-    static_cast<Gob*>(m_pObject)->SetOrientation(qTarget);
+    m_pObject->SetOrientation(qTarget);
 
     Vector vPosition =
-        static_cast<Gob*>(m_pTarget.m_pObject)->GetPosition();
+        m_pTarget.m_pObject->GetPosition();
     vPosition.m_fZ += CAMERA_TARGET_HEIGHT_OFFSET;
     vPosition -= qTarget.ydir();
     m_vDesiredPosition = m_vInitialPosition = m_vLastPosition = vPosition;
@@ -982,30 +982,30 @@ Vector CSWCameraOnAStick::Control_HitCheckCamera(Vector vPosition)
 
         Vector vProbeRight = vPosition + vOffset;
         hitInfo.ClearOutput();
-        hitInfo.m_bUseIgnoreHitCheck = 1;
-        CAurScene* pSceneRight = static_cast<Gob*>(m_pObject)->GetScene();
+        hitInfo.m_bUseIgnoreHitCheck = true;
+        CAurScene* pSceneRight = m_pObject->GetScene();
         BOOL bHitRight = pSceneRight->HitCheck(
             vStart, vProbeRight, &vHitRight, &hitInfo) != 0;
 
         Vector vProbeLeft = vPosition - vOffset;
         hitInfo.ClearOutput();
-        hitInfo.m_bUseIgnoreHitCheck = 1;
-        CAurScene* pSceneLeft = static_cast<Gob*>(m_pObject)->GetScene();
+        hitInfo.m_bUseIgnoreHitCheck = true;
+        CAurScene* pSceneLeft = m_pObject->GetScene();
         BOOL bHitLeft = pSceneLeft->HitCheck(
             vStart, vProbeLeft, &vHitLeft, &hitInfo) != 0;
 
         Vector vVertical = Vector(0.0f, 0.0f, 1.0f) * CameraPersonalSpace;
         Vector vProbeUp = vPosition + vVertical;
         hitInfo.ClearOutput();
-        hitInfo.m_bUseIgnoreHitCheck = 1;
-        CAurScene* pSceneUp = static_cast<Gob*>(m_pObject)->GetScene();
+        hitInfo.m_bUseIgnoreHitCheck = true;
+        CAurScene* pSceneUp = m_pObject->GetScene();
         BOOL bHitUp = pSceneUp->HitCheck(
             vStart, vProbeUp, &vHitUp, &hitInfo) != 0;
 
         Vector vProbeDown = vPosition - vVertical;
         hitInfo.ClearOutput();
-        hitInfo.m_bUseIgnoreHitCheck = 1;
-        CAurScene* pSceneDown = static_cast<Gob*>(m_pObject)->GetScene();
+        hitInfo.m_bUseIgnoreHitCheck = true;
+        CAurScene* pSceneDown = m_pObject->GetScene();
         BOOL bHitDown = pSceneDown->HitCheck(
             vStart, vProbeDown, &vHitDown, &hitInfo) != 0;
 
@@ -1033,7 +1033,7 @@ Vector CSWCameraOnAStick::Control_HitCheckCamera(Vector vPosition)
             Vector vCorrection = fDistance * normalize(vDelta);
             vSafe -= vCorrection;
             vCorrection =
-                normalize(static_cast<Gob*>(m_pTarget.m_pObject)->GetOrientation().zdir()) *
+                normalize(m_pTarget.m_pObject->GetOrientation().zdir()) *
                 ((fDistance / fTargetDistance) *
                  (CameraPersonalSpace + CAMERA_COLLISION_LIFT_CLEARANCE));
             vSafe += vCorrection;
@@ -1132,8 +1132,8 @@ void CSWCameraDeath::SetTarget(CAurObject* pTarget)
     {
         AddDependency(pTarget);
         Vector vDirection =
-            normalize(static_cast<Gob*>(pTarget)->GetPosition() -
-                      static_cast<Gob*>(m_pObject)->GetPosition());
+            normalize(pTarget->GetPosition() -
+                      m_pObject->GetPosition());
         m_yaw = Yaw(vDirection);
         m_height = 0.75f;
     }
@@ -1149,7 +1149,7 @@ int CSWCameraDeath::Control(float fTimeStep)
     }
 
     EXOXBOXASSERT((CAurObject*)pObject);
-    if (static_cast<Gob*>((CAurObject*)pObject)->GetBehavior(-1) != this)
+    if (((CAurObject*)pObject)->GetBehavior(-1) != this)
     {
         return 1;
     }
@@ -1168,7 +1168,7 @@ int CSWCameraDeath::Control(float fTimeStep)
             m_yaw -= 360.0f;
         }
 
-        float fYaw = Yaw(static_cast<Gob*>(m_pObject)->GetOrientation());
+        float fYaw = Yaw(m_pObject->GetOrientation());
         while (fYaw + 360.0f < m_yaw)
         {
             fYaw += 360.0f;
@@ -1178,7 +1178,7 @@ int CSWCameraDeath::Control(float fTimeStep)
         {
             fDesiredPitch += 360.0f;
         }
-        float fPitch = Pitch(static_cast<Gob*>(m_pObject)->GetOrientation());
+        float fPitch = Pitch(m_pObject->GetOrientation());
         while (fPitch < fDesiredPitch)
         {
             fPitch += 360.0f;
@@ -1188,11 +1188,11 @@ int CSWCameraDeath::Control(float fTimeStep)
         Quaternion qOrientation = YawPitchRoll(fNewYaw, fNewPitch, 0.0f);
 
         float fDistance = magnitude(
-            static_cast<Gob*>((CAurObject*)m_pTarget)->GetPosition() -
-            static_cast<Gob*>(m_pObject)->GetPosition());
+            ((CAurObject*)m_pTarget)->GetPosition() -
+            m_pObject->GetPosition());
         fDistance = (m_desiredDistance - fDistance) * m_logDistance
                     + fDistance;
-        Vector vTarget = static_cast<Gob*>((CAurObject*)m_pTarget)->GetPosition()
+        Vector vTarget = ((CAurObject*)m_pTarget)->GetPosition()
                          + Vector(0.0f, 0.0f, m_height);
         Vector vPosition = fDistance * qOrientation.zdir() + vTarget;
         Vector vHit;
@@ -1201,15 +1201,15 @@ int CSWCameraDeath::Control(float fTimeStep)
         hitInfo.m_lIgnoreObjects.Add(m_pTarget);
         hitInfo.ClearOutput();
         Vector vOffset = normalize(vPosition - vTarget) * CAMERA_COLLISION_CLEARANCE;
-        hitInfo.m_bUseIgnoreHitCheck = 1;
-        BOOL bHit = static_cast<Gob*>(m_pObject)->GetScene()->HitCheck(
+        hitInfo.m_bUseIgnoreHitCheck = true;
+        BOOL bHit = m_pObject->GetScene()->HitCheck(
             vTarget, vPosition + vOffset, &vHit, &hitInfo) != 0;
         if (bHit)
         {
             vPosition = CAMERA_COLLISION_CLEARANCE * hitInfo.m_vOutputNormal + vHit;
         }
-        static_cast<Gob*>(m_pObject)->SetPosition(vPosition);
-        static_cast<Gob*>(m_pObject)->SetOrientation(qOrientation);
+        m_pObject->SetPosition(vPosition);
+        m_pObject->SetOrientation(qOrientation);
     }
     return 1;
 }
@@ -1233,7 +1233,7 @@ int CSWCameraOnAStick::Control(float fTimeStep)
         }
         if (m_pTarget.m_pObject == NULL)
         {
-            static_cast<Gob*>(m_pObject)->SetBehavior(NULL);
+            m_pObject->SetBehavior(NULL);
             return 1;
         }
         if (m_vInitialPosition.m_fX >= FLT_MAX)
@@ -1242,26 +1242,26 @@ int CSWCameraOnAStick::Control(float fTimeStep)
         }
         m_qLastOrientation = Control_UpdateCameraDesiredOrientation(
             m_qLastOrientation, fTimeStep);
-        Vector vPosition = static_cast<Gob*>(m_pObject)->GetPosition();
+        Vector vPosition = m_pObject->GetPosition();
         Vector vTargetPosition = GetTargetHeadPosition();
         Vector vDesiredPosition = Control_ComputeDesiredPosition(vTargetPosition);
         m_fPositionInterpSpeed = Control_AccelerateInterp(
             m_fPositionInterpSpeed, CameraInterpAmt1, m_fOrientationInterpAmount,
-            static_cast<Gob*>(m_pObject)->GetPosition(), vDesiredPosition, fTimeStep);
+            m_pObject->GetPosition(), vDesiredPosition, fTimeStep);
         vDesiredPosition = Control_HitCheckCamera(Control_ComputeNewCameraPosition(
             vDesiredPosition, vPosition, vTargetPosition, fTimeStep));
 #ifndef _XBOX
         if (RenderQA && m_pObject)
         {
             SW_CAMERA_QA_REPORT("Camera position (%f, %f, %f), target distance %f",
-                static_cast<Gob*>(m_pObject)->GetPosition().m_fX,
-                static_cast<Gob*>(m_pObject)->GetPosition().m_fY,
-                static_cast<Gob*>(m_pObject)->GetPosition().m_fZ,
-                magnitude(static_cast<Gob*>(m_pObject)->GetPosition() - vTargetPosition));
+                m_pObject->GetPosition().m_fX,
+                m_pObject->GetPosition().m_fY,
+                m_pObject->GetPosition().m_fZ,
+                magnitude(m_pObject->GetPosition() - vTargetPosition));
         }
 #endif
-        static_cast<Gob*>(m_pObject)->SetPosition(vDesiredPosition);
-        static_cast<Gob*>(m_pObject)->SetOrientation(Control_SetCameraOrientation(fTimeStep));
+        m_pObject->SetPosition(vDesiredPosition);
+        m_pObject->SetOrientation(Control_SetCameraOrientation(fTimeStep));
         if (m_bResetToTargetOrientation)
         {
             m_bResetToTargetOrientation = FALSE;
@@ -1279,7 +1279,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     Quaternion qOrientation, float fTimeStep)
 {
     Vector vTargetMove =
-        static_cast<Gob*>(m_pTarget.m_pObject)->GetPosition() - m_vInitialPosition;
+        m_pTarget.m_pObject->GetPosition() - m_vInitialPosition;
     Quaternion qResult = qOrientation;
     if (fabs(m_fTurn) > 1.0f)
     {
@@ -1306,7 +1306,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
             if (pTarget != NULL)
             {
                 Vector vDirection = pTarget->m_vPosition -
-                    static_cast<Gob*>(m_pTarget.m_pObject)->GetPosition();
+                    m_pTarget.m_pObject->GetPosition();
                 Vector vSide = cross(zaxis, qResult.ydir());
                 float fDot = vSide * vDirection;
                 float fYawOffset = CAMERA_LOOK_AT_YAW_OFFSET;
@@ -1330,8 +1330,8 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     }
 
     Vector vCameraOffset =
-        static_cast<Gob*>(m_pObject)->GetPosition() - m_vInitialPosition;
-    static_cast<Gob*>(m_pTarget.m_pObject)->GetOrientation();
+        m_pObject->GetPosition() - m_vInitialPosition;
+    m_pTarget.m_pObject->GetOrientation();
     BOOL bTowardCamera;
     if ((vTargetMove.m_fX != 0.0f || vTargetMove.m_fY != 0.0f ||
          vTargetMove.m_fZ != 0.0f) &&
@@ -1386,8 +1386,8 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
         if (m_fTurn == 0.0f && !bStickCentered && !bLookAt)
         {
             Vector vToTarget =
-                static_cast<Gob*>(m_pTarget.m_pObject)->GetPosition() -
-                static_cast<Gob*>(m_pObject)->GetPosition();
+                m_pTarget.m_pObject->GetPosition() -
+                m_pObject->GetPosition();
             vToTarget.m_fZ = 0.0f;
             qResult = YawPitchRoll(Yaw(vToTarget), 0.0f, 0.0f);
         }
@@ -1403,10 +1403,10 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     if (bSnapToFacing &&
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook)
     {
-        qResult = static_cast<Gob*>(m_pTarget.m_pObject)->GetOrientation();
+        qResult = m_pTarget.m_pObject->GetOrientation();
     }
 
-    m_vInitialPosition = static_cast<Gob*>(m_pTarget.m_pObject)->GetPosition();
+    m_vInitialPosition = m_pTarget.m_pObject->GetPosition();
     float fInterp;
     if (m_fTurn == 0.0f && !bStickCentered)
     {

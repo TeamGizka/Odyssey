@@ -936,7 +936,7 @@ public:
     BOOL m_bPendingEffectRemoval;
 
 
-    int m_nSavingThrowSpellId;
+    unsigned long m_nSavingThrowSpellId;
 
 
     int m_nCustomScriptEventId;
@@ -965,7 +965,7 @@ public:
     char* m_pDamageImmunity;
     Vector m_vLastSpellTarget;
     unsigned long m_oidLastSpellTarget;
-    int m_nLastSpellId;
+    unsigned long m_nLastSpellId;
     char m_nLastSpellLevel;
     char m_aUnmapped1C5[0x3];
     unsigned long m_nLastSpellProjectileTime;
@@ -2115,7 +2115,7 @@ public:
     CSWSCombatRound* GetCombatRound() { return m_pcCombatRound; }
     CSWSCombatRound* m_pcCombatRound;
     CSWSJournal* m_pJournal;
-    int m_nGold;
+    unsigned long m_nGold;
     int m_nAreaWaitState;
 
 

@@ -122,7 +122,7 @@ public:
 
     CExoLinkedListNode* m_pHead;
     CExoLinkedListNode* m_pTail;
-    int m_nCount;
+    unsigned long m_nCount;
 };
 
 

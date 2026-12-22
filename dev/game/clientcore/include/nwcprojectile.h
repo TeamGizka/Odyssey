@@ -9,7 +9,6 @@
 
 class CAurObject;
 class CExoSoundSource;
-class Gob;
 class CSWCAnimBaseProjectile;
 
 #define PROJECTILE_ORIENTATION_MIN_DIRECTION_SQUARED 0.00001f
@@ -153,13 +152,13 @@ public:
     BOOL m_bFaceCamera;
     unsigned long m_nProjectileType;
     int m_nProjectileDuration;
-    int m_nSpellId;
+    unsigned long m_nSpellId;
     Vector m_vVelocity;
     Vector m_vAcceleration;
-    int m_nTravelTime;
+    unsigned long m_nTravelTime;
     CExoLinkedList<CProjectileBehavior> m_lstBehaviors;
     CProjectileBehavior* m_pCurrentBehavior;
-    Gob* m_pReferenceObject;
+    CAurObject* m_pReferenceObject;
 
     unsigned char m_bSpiralCounterClockwise;
     unsigned char m_nOrientationType;
@@ -167,7 +166,7 @@ public:
     BOOL m_bImpactAnimationStarted;
 
     int m_nMuzzleFlashState;
-    Gob* m_pMuzzleFlash;
+    CAurObject* m_pMuzzleFlash;
     Vector m_vSourcePosition;
     int m_nSourceDuration;
     float m_fSourceDistance;

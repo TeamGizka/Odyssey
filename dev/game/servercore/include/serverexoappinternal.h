@@ -311,7 +311,7 @@ public:
     enum { LOAD_GAME_ERROR_COPY_MODULE = 5 };
     unsigned char m_aUnmapped0[0x10004];
     CServerInfo* m_pServerInfo;
-    unsigned short m_nServerMode;
+    short m_nServerMode;
     char m_aUnmapped1000A[2];
 
     CSWVirtualMachineCommands* m_pVirtualMachineCommands;

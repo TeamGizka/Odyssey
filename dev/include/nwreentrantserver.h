@@ -27,9 +27,9 @@ public:
     ~CSWReentrantServerStats();
 
     BOOL m_bOperationActive;
-    int m_nOperation;
-    int m_nProgress;
-    int m_nProgressTotal;
+    unsigned long m_nOperation;
+    unsigned long m_nProgress;
+    unsigned long m_nProgressTotal;
     BOOL m_bOperationStartPending;
     BOOL m_bOperationEndPending;
     CExoString m_sName;
@@ -38,7 +38,7 @@ public:
 
     unsigned long m_nResourceType;
     unsigned char m_aUnmapped[4];
-    int m_nError;
+    unsigned long m_nError;
 };
 
 #endif

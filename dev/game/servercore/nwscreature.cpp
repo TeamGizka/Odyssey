@@ -5087,7 +5087,7 @@ BOOL CSWSCreature::RequestBuy(unsigned long oidItem, unsigned long oidStore)
         SendFeedbackMessage(FEEDBACK_CANNOT_SELL_CONTAINER, NULL);
         return FALSE;
     }
-    if ((unsigned long)m_nGold < pStore->CalculateItemSellPrice(pItem, m_nId))
+    if (m_nGold < pStore->CalculateItemSellPrice(pItem, m_nId))
     {
         SendFeedbackMessage(FEEDBACK_NOT_ENOUGH_GOLD, NULL);
         return FALSE;

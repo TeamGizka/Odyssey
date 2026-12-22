@@ -315,7 +315,6 @@ class CSWMiniEnemy;
 class CSWMiniGameObject;
 class CSWMiniPlayer;
 class CSWTrackFollower;
-class Gob;
 
 enum SWMiniGameObjectType
 {
@@ -406,7 +405,6 @@ public:
 
 class CAurCamera;
 class CAurObject;
-class Gob;
 class CExoSoundSource;
 class CExoStreamingSoundSource;
 class CExoString;
@@ -448,7 +446,7 @@ public:
 class SWMGFollowerModel
 {
 public:
-    Gob* m_pModel;
+    CAurObject* m_pModel;
     unsigned char m_bAttached;
 };
 
@@ -557,7 +555,7 @@ public:
     }
 
     CSWMGTargettingGunBank* GetGunBank(int nGunBank);
-    Gob* GetModel(int nIndex);
+    CAurObject* GetModel(int nIndex);
     CAurObject* RemoveModel(CAurObject* pModel);
     void UpdateGunBanks();
     int DoBulletHitCheck(CAurObject* pBullet);
@@ -581,7 +579,7 @@ public:
                     CResStruct& structSounds);
 
     CSWMiniGame* m_pMiniGame;
-    Gob* m_pTrack;
+    CAurObject* m_pTrack;
     CExoArrayList<SWMGFollowerModel> m_lstModels;
     CExoArrayList<CSWMGGunBank*> m_lstGunBanks;
     int m_nNumLoops;
@@ -618,7 +616,7 @@ public:
     {
         if (m_pModel != 0)
         {
-            ((Gob*)(CAurObject*)m_pModel)->PlayAnimation(szAnimation, fSpeed, nFlags,
+            m_pModel->PlayAnimation(szAnimation, fSpeed, nFlags,
                                                           0.0f);
         }
     }
@@ -678,7 +676,7 @@ public:
     Vector m_vTunnelInfinite;
     Vector m_vOrigin;
     Vector m_vTargetOffset;
-    Gob* m_pCameraHook;
+    CAurObject* m_pCameraHook;
     unsigned char m_bCameraHookAttached;
     char gap_225[3];
 
@@ -686,7 +684,7 @@ public:
     Vector m_vInitialHook;
 
     Quaternion m_qInitialHook;
-    Gob* GetCameraHook()
+    CAurObject* GetCameraHook()
     {
         return m_pCameraHook;
     }

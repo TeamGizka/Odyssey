@@ -12,7 +12,7 @@ public:
     CSWCAnimBaseHead();
     virtual ~CSWCAnimBaseHead();
 
-    virtual Gob* GetModel(unsigned char nModel);
+    virtual CAurObject* GetModel(unsigned char nModel);
     virtual BOOL LoadModel(const CResRef& cModel, unsigned char nModel);
     virtual BOOL ReplaceTexture(unsigned char nModel, const CResRef& cOld,
                                 const CResRef& cNew, BOOL bSave);
@@ -55,7 +55,7 @@ public:
     CResRef m_cEnvMap;
     int m_nEnvMapType;
 
-    Gob* m_pHeadModel;
+    CAurObject* m_pHeadModel;
     unsigned long m_nHeadItem;
 };
 

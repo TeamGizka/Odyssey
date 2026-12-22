@@ -42,7 +42,7 @@ BOOL CSWCTrigger::LoadModel(const CResRef& cModel, unsigned char nModel,
         return FALSE;
     }
 
-    Gob* pModel = static_cast<Gob*>(m_pAnimBase->GetModel(nModel));
+    CAurObject* pModel = m_pAnimBase->GetModel(nModel);
     if (pModel != NULL)
     {
         pModel->SetExternalData(this);
@@ -368,7 +368,7 @@ BOOL CSWCTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
 unsigned char CSWCTrigger::GetReticlePoint(Vector& vPoint)
 {
     int nResult;
-    Gob* pModel = (Gob*)m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
+    CAurObject* pModel = m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
     if (pModel != NULL)
     {
         Quaternion qOrientation;
@@ -552,7 +552,7 @@ void CSWCTrigger::UpdateAreaTransitionDisplay()
         return;
     }
 
-    Gob* pHead = pPlayer->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
+    CAurObject* pHead = pPlayer->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
     BOOL bVisible = TRUE;
     if (pHead != NULL)
     {

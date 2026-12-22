@@ -82,12 +82,12 @@ void CSWGuiPortraitCharGen::UpdatePortraitButton()
             CAurObject* pHead = m_pCreature->GetAnimationBase()->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
             if (pHead != 0)
             {
-                ((Gob*)pHead)->PlayAnimation("pause1", 1.0f, 2, 0);
+                pHead->PlayAnimation("pause1", 1.0f, 2, 0);
             }
             CAurObject* pBody = m_pCreature->GetAnimationBase()->GetModel(254);
             if (pBody != 0)
             {
-                ((Gob*)pBody)->PlayAnimation("pause1", 1.0f, 2, 0);
+                pBody->PlayAnimation("pause1", 1.0f, 2, 0);
             }
         }
     }
@@ -123,7 +123,7 @@ void CSWGuiPortraitCharGen::Draw(float fTimeStep)
     {
         CAurObject* pHead = m_pCreature->GetAnimationBase()->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
         CAurScene* pScene = m_viewHead.m_cScene.m_pScene;
-        if (((Gob*)pHead)->GetScene() != pScene)
+        if (pHead->GetScene() != pScene)
         {
             pScene = m_viewHead.m_cScene.m_pScene;
             m_pCreature->AttachToScene(pScene);
@@ -154,16 +154,16 @@ void CSWGuiPortraitCharGen::Draw(float fTimeStep)
             }
             if (pFace != 0)
             {
-                ((Gob*)pFace)->AddAnimationFlag(1);
-                ((Gob*)pFace)->PlayAnimation(sAnimation.CStr(), 1.0f, 33, 0);
-                ((Gob*)pFace)->PlayAnimation(sIdle.CStr(), 1.0f, 96, 0);
+                pFace->AddAnimationFlag(1);
+                pFace->PlayAnimation(sAnimation.CStr(), 1.0f, 33, 0);
+                pFace->PlayAnimation(sIdle.CStr(), 1.0f, 96, 0);
             }
             CAurObject* pEyes = m_pCreature->GetAnimationBase()->GetModel(254);
             if (pEyes != 0)
             {
-                ((Gob*)pEyes)->AddAnimationFlag(1);
-                ((Gob*)pEyes)->PlayAnimation(sAnimation.CStr(), 1.0f, 33, 0);
-                ((Gob*)pEyes)->PlayAnimation(sIdle.CStr(), 1.0f, 96, 0);
+                pEyes->AddAnimationFlag(1);
+                pEyes->PlayAnimation(sAnimation.CStr(), 1.0f, 33, 0);
+                pEyes->PlayAnimation(sIdle.CStr(), 1.0f, 96, 0);
             }
             m_fBlinkTimer = (rand() % 300) * 0.01f + 1.0f;
         }
@@ -361,7 +361,7 @@ CSWGuiPortraitCharGen::CSWGuiPortraitCharGen(CSWGuiManager* pManager,
         pLight = m_viewHead.m_cScene.AddModel("cghead_light", -1);
         if (pLight != 0)
         {
-            ((Gob*)pLight)->PlayAnimation("default", 1.0f, 0, 0);
+            pLight->PlayAnimation("default", 1.0f, 0, 0);
             pCamera->AttachToObject(pLight, sCameraHook.CStr(), Gob::ATTACH_TRANSLATE);
             pCamera->SetViewAngle(22.726f);
         }

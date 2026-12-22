@@ -40,7 +40,7 @@ public:
     Vector m_vNormal;
     Vector m_vColor;
     unsigned char m_nFlags;
-    char m_nType;
+    unsigned char m_nType;
     NodeVertexAnim* AsNodeVertexAnim();
     NodeVertexDangly* AsNodeVertexDangly();
     NodeVertex(Vector*, Vector*, Vector*, Vector*, Vector*, Vector*, Vector*);
@@ -85,7 +85,7 @@ public:
 
     int m_bStatic;
 
-    char m_bRebuild;
+    bool m_bRebuild;
     VertexPrimitive(Part* pPart);
 
     virtual ~VertexPrimitive();
@@ -105,7 +105,7 @@ public:
 
     virtual void DeleteArrayPool();
 #endif
-    virtual void Rebuild() { m_bRebuild = 1; }  // PC 0x0043E880  Xbox 0x002D0AB0
+    virtual void Rebuild() { m_bRebuild = true; }  // PC 0x0043E880  Xbox 0x002D0AB0
 };
 
 class VertexPrimitiveFlat : public VertexPrimitive

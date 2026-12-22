@@ -43,8 +43,8 @@ public:
     signed char m_nCharismaBonus;
     signed char m_nDexterityModifierBonus;
     signed char m_nFortitudeSave;
-    signed char m_nWillSave;
-    signed char m_nReflexSave;
+    char m_nWillSave;
+    char m_nReflexSave;
     short m_n42;
     short m_n44;
     long m_nExperience;

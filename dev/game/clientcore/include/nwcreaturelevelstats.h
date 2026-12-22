@@ -37,7 +37,7 @@ public:
     char m_nAbilityIncrease;
 
     unsigned char m_nHitDie;
-    char m_nClass;
+    unsigned char m_nClass;
     char m_nForceDie;
 };
 

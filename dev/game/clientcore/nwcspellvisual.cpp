@@ -164,8 +164,8 @@ BOOL CSWCSpellCastVisual::LoadConjureVisual(
     cHeadVisual.CopyToString(sVisual);
     if (sVisual.GetLength() > 0)
     {
-        m_pHeadConjureVisual = static_cast<Gob*>(
-            NewCAurObject((char*)sVisual.CStr(), "conjurevisual", 0, 0));
+        m_pHeadConjureVisual =
+            NewCAurObject((char*)sVisual.CStr(), "conjurevisual", 0, 0);
         if (m_pHeadConjureVisual != 0)
         {
             m_bHeadConjureFaded = FALSE;
@@ -179,8 +179,8 @@ BOOL CSWCSpellCastVisual::LoadConjureVisual(
     cHandVisual.CopyToString(sVisual);
     if (sVisual.GetLength() > 0)
     {
-        m_pHandConjureVisual = static_cast<Gob*>(
-            NewCAurObject((char*)sVisual.CStr(), "conjurevisual", 0, 0));
+        m_pHandConjureVisual =
+            NewCAurObject((char*)sVisual.CStr(), "conjurevisual", 0, 0);
         if (m_pHandConjureVisual != 0)
         {
             m_bHandConjureFaded = FALSE;
@@ -194,8 +194,8 @@ BOOL CSWCSpellCastVisual::LoadConjureVisual(
     cGroundVisual.CopyToString(sVisual);
     if (sVisual.GetLength() > 0)
     {
-        m_pGroundConjureVisual = static_cast<Gob*>(
-            NewCAurObject((char*)sVisual.CStr(), "conjuregroundvisual", 0, 0));
+        m_pGroundConjureVisual =
+            NewCAurObject((char*)sVisual.CStr(), "conjuregroundvisual", 0, 0);
         if (m_pGroundConjureVisual != 0)
         {
             m_bGroundConjureFaded = FALSE;
@@ -213,7 +213,7 @@ BOOL CSWCSpellCastVisual::LoadConjureVisual(
     qOrientation.m_fX = 0.0f;
     qOrientation.m_fW = 1.0f;
     Vector vPosition;
-    Gob* pModel = pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+    CAurObject* pModel = pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
     if (pModel == 0 ||
         pModel->GetPartPosition("handconjure", &vPosition, &qOrientation) == 0)
     {
@@ -245,7 +245,7 @@ BOOL CSWCSpellCastVisual::LoadCastVisual(CResRef cHeadVisual,
     if (strlen(sVisual) != 0)
     {
         m_pHeadCastVisual =
-            static_cast<Gob*>(NewCAurObject(sVisual, "castvisual", 0, 0));
+            NewCAurObject(sVisual, "castvisual", 0, 0);
         if (m_pHeadCastVisual != 0)
         {
             m_pHeadCastVisual->AttachToObject(pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1),
@@ -257,7 +257,7 @@ BOOL CSWCSpellCastVisual::LoadCastVisual(CResRef cHeadVisual,
     if (strlen(sVisual) != 0)
     {
         m_pHandCastVisual =
-            static_cast<Gob*>(NewCAurObject(sVisual, "castvisual", 0, 0));
+            NewCAurObject(sVisual, "castvisual", 0, 0);
         if (m_pHandCastVisual != 0)
         {
             m_pHandCastVisual->AttachToObject(pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1),
@@ -269,7 +269,7 @@ BOOL CSWCSpellCastVisual::LoadCastVisual(CResRef cHeadVisual,
     if (strlen(sVisual) != 0)
     {
         m_pGroundCastVisual =
-            static_cast<Gob*>(NewCAurObject(sVisual, "castgroundvisual", 0, 0));
+            NewCAurObject(sVisual, "castgroundvisual", 0, 0);
         if (m_pGroundCastVisual != 0)
         {
             m_pGroundCastVisual->AttachToObject(pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1),
