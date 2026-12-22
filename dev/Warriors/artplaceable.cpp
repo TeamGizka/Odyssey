@@ -917,7 +917,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                 {
                     pCaller->SetLockOrientation(FALSE);
                 }
-                GetCGameObject_AI()->m_oidDelayedConversation.m_nId = oidCaller.GetId();
+                GetCGameObject_AI()->m_oidDelayedConversation = oidCaller.GetId();
                 GetCGameObject_AI()->SetConversation(pEvent->GetString(0));
                 GetCGameObject_AI()->m_bConversationOneLiner = pEvent->GetInteger(1);
                 pScript = GetScript(SCRIPT_PLACEABLE_ON_DIALOGUE);

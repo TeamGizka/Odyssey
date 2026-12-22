@@ -237,7 +237,7 @@ public:
     BOOL AI_RemoveObjectFromConversation(unsigned long oidObject) { if (!GetCGameObject_AI()) { return TRUE; } return GetCGameObject_AI()->RemoveObjectFromConversation(oidObject); }
     
     // PC 0x004186E0
-    unsigned long GetConversationOwner() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_oidConversationOwner.m_nId; } return 0xFFFFFFFF; }
+    unsigned long GetConversationOwner() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_oidConversationOwner; } return 0xFFFFFFFF; }
     // PC 0x00479DF0
     void SetConversationResumeCount(int nResumeCountRequired) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationResumeCount(nResumeCountRequired); } }
     // PC 0x00401040
@@ -250,7 +250,7 @@ public:
     // PC 0x00479B50
     void Effects_ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bDelayed) { if (GetCGameObject_Effects()) { GetCGameObject_Effects()->ApplyEffect(pEffect, bLoadingGame, bDelayed); } }
     // PC 0x00479D60
-    unsigned long GetDelayedConversation() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_oidDelayedConversation.m_nId; } return 0xFFFFFFFF; }
+    unsigned long GetDelayedConversation() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_oidDelayedConversation; } return 0xFFFFFFFF; }
     CResRef GetConversationResRef() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_cConversation; } return CResRef(""); }
     // PC 0x00479DD0
     int GetConversationOneLiner() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_bConversationOneLiner; } return TRUE; }

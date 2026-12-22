@@ -122,7 +122,7 @@ CAIActionNode::~CAIActionNode()
 CGameObject_AI::CGameObject_AI()
 {
     m_nAILevel = -1;
-    m_oidDelayedConversation = CObjectId::INVALID_ID;
+    m_oidDelayedConversation = OBJECT_INVALID;
     m_pParent = NULL;
     m_nFaction = AI_FACTION_UNASSIGNED;
     m_nPriorActivation = 0;
@@ -133,7 +133,7 @@ CGameObject_AI::CGameObject_AI()
     m_oidLockOnTarget = CObjectId::INVALID_ID;
     m_pConversation = NULL;
     m_oidConversationOwner = CObjectId::INVALID_ID;
-    m_oidOwnerForCamera = CObjectId::INVALID_ID;
+    m_oidOwnerForCamera = OBJECT_INVALID;
     m_bInConversation = FALSE;
     m_bConversationAutoFace = TRUE;
     m_nPlayerReplyAnimation = 0;
@@ -1616,13 +1616,13 @@ unsigned long CGameObject_AI::AIActionPauseConversation(CAIActionNode* pNode)
     }
 
     int nPauses = (int)pNode->m_apParam[0];
-    if (m_oidConversationOwner.m_nId == m_pParent->m_oidSelf.m_nId)
+    if (m_oidConversationOwner == m_pParent->m_oidSelf.m_nId)
     {
         m_bInConversation = nPauses <= 0 ? 0 : nPauses;
         return CGameObject::ACTION_COMPLETE;
     }
 
-    CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner.GetId());
+    CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner);
     if (pOwner)
     {
         pOwner->SetConversationResumeCount(nPauses);
@@ -2583,7 +2583,7 @@ unsigned long CGameObject_AI::AIActionResumeConversation(CAIActionNode* pNode)
         return CGameObject::ACTION_FAILED;
     }
     int nResumes = (int)pNode->m_apParam[0];
-    if (m_oidConversationOwner.GetId() == m_pParent->m_oidSelf.m_nId)
+    if (m_oidConversationOwner == m_pParent->m_oidSelf.m_nId)
     {
         if (nResumes > 0)
         {
@@ -2592,7 +2592,7 @@ unsigned long CGameObject_AI::AIActionResumeConversation(CAIActionNode* pNode)
     }
     else
     {
-        CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner.GetId());
+        CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner);
         if (pOwner)
         {
             pOwner->AI_ResumeConversation(nResumes);
@@ -3018,13 +3018,13 @@ BOOL CGameObject_AI::StopConversation()
         }
     }
 
-    if (m_oidConversationOwner.m_nId == OBJECT_INVALID)
+    if (m_oidConversationOwner == OBJECT_INVALID)
     {
         return FALSE;
     }
-    if (m_oidConversationOwner.m_nId != m_pParent->m_oidSelf.m_nId)
+    if (m_oidConversationOwner != m_pParent->m_oidSelf.m_nId)
     {
-        CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner.GetId());
+        CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner);
         if (pOwner)
         {
             pOwner->AI_RemoveObjectFromConversation(m_pParent->m_oidSelf.m_nId);
@@ -3267,7 +3267,7 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     m_pConversation->SetOwnerForCamera(m_oidOwnerForCamera);
     m_oidOwnerForCamera = OBJECT_INVALID;
     pTarget->SetConversationOwner(GetParent()->m_oidSelf.m_nId);
-    m_oidConversationOwner = GetParent()->m_oidSelf;
+    m_oidConversationOwner = GetParent()->m_oidSelf.m_nId;
     if (pTarget->AsCPlayerCreature())
     {
         pTarget->AsCCreature()->SetAnimation(ANIMATION_CONVERSATION_LISTEN, 1.0f, 0, 0.0f, NULL);
@@ -3578,7 +3578,7 @@ BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, un
             cConversation.RunScript(m_pParent, sScript);
             if (pSpeaker->GetCGameObject_AI())
             {
-                pSpeaker->GetCGameObject_AI()->m_oidConversationOwner.m_nId = 0xFFFFFFFF;
+                pSpeaker->GetCGameObject_AI()->m_oidConversationOwner = 0xFFFFFFFF;
             }
             g_pExoSound->UnacquireVOSoundBank(&m_pVOSoundBank);
         }
@@ -3613,14 +3613,14 @@ BOOL CGameObject_AI::ReplyConversation(int nReply, unsigned long oidSpeaker, int
 // PC 0x004DF120
 BOOL CGameObject_AI::UpdateConversation()
 {
-    if (m_oidConversationOwner.m_nId == OBJECT_INVALID)
+    if (m_oidConversationOwner == OBJECT_INVALID)
     {
         return FALSE;
     }
 
-    if (m_oidConversationOwner.GetId() != GetParent()->m_oidSelf.m_nId)
+    if (m_oidConversationOwner != GetParent()->m_oidSelf.m_nId)
     {
-        CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner.GetId());
+        CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner);
         if (pOwner == NULL)
         {
             StopConversation();

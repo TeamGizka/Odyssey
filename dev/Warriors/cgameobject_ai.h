@@ -210,15 +210,15 @@ public:
     unsigned long m_nAnimationStartCalendarDay; // +56
     unsigned long m_nAnimationStartTimeOfDay;   // +60
     Vector m_vLockOrientation;              // +64
-    CObjectId m_oidSpellTarget;             // +76
+    unsigned long m_oidSpellTarget;         // +76
     int m_nSpellId;                         // +80
     CObjectId m_oidLockOnTarget;            // +84
     int m_bLockOrientation;                 // +88
-    CObjectId m_oidDelayedConversation;     // +92
+    unsigned long m_oidDelayedConversation; // +92
     CResRef m_cConversation;                // +96
     int m_bConversationOneLiner;            // +112
     CConversation* m_pConversation;         // +116
-    CObjectId m_oidConversationOwner;       // +120
+    unsigned long m_oidConversationOwner;   // +120
     int m_nConversationEntry;               // +124
     int m_nConversationReply;               // +128
     int m_nConversationState;               // +132

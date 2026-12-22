@@ -534,7 +534,7 @@ void CCutsceneCamera::SetPauseConversationStateOn(unsigned int nState)
             SetPauseConversationStateOff(nState);
         }
         CGameObject* pOwner = m_pOwner;
-        unsigned long oidOwner = pOwner->GetCGameObject_AI() ? pOwner->GetCGameObject_AI()->m_oidConversationOwner.m_nId : 0xFFFFFFFF;
+        unsigned long oidOwner = pOwner->GetCGameObject_AI() ? pOwner->GetCGameObject_AI()->m_oidConversationOwner : 0xFFFFFFFF;
         if (oidOwner == m_pOwner->m_oidSelf.m_nId)
         {
             if (m_pOwner->GetCGameObject_AI()->m_bInConversation > 0)

@@ -578,7 +578,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
                 pCaller->SetLockOrientation(FALSE);
             }
             CGameObject_AI* pAI = GetCGameObject_AI();
-            pAI->m_oidDelayedConversation = oidCaller;
+            pAI->m_oidDelayedConversation = oidCaller.m_nId;
             GetCGameObject_AI()->SetConversation(pEvent->GetString(0));
             GetCGameObject_AI()->m_bConversationOneLiner = pEvent->GetInteger(1);
             pScript = GetScript(SCRIPT_ONDIALOGUE);

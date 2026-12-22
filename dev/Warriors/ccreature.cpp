@@ -3684,10 +3684,10 @@ int CCreature::PlayAnimationBySpeed(int nAnimation, int bLoop)
         return FALSE;
     }
 
-    if (GetCGameObject_AI()->m_oidConversationOwner.m_nId != CObjectId::INVALID_OID.m_nId)
+    if (GetCGameObject_AI()->m_oidConversationOwner != CObjectId::INVALID_OID.m_nId)
     {
 
-        CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(GetCGameObject_AI()->m_oidConversationOwner.m_nId));
+        CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(GetCGameObject_AI()->m_oidConversationOwner));
         if (pOwner && pOwner->GetCGameObject_AI() && pOwner->GetCGameObject_AI()->m_pConversation)
         {
             if (!(pOwner->GetCGameObject_AI()->m_bInConversation > 0))
@@ -7278,7 +7278,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                     {
                         pCaller->SetLockOrientation(FALSE);
                     }
-                    GetCGameObject_AI()->m_oidDelayedConversation.m_nId = oidCaller.GetId();
+                    GetCGameObject_AI()->m_oidDelayedConversation = oidCaller.GetId();
                     GetCGameObject_AI()->SetConversation(pEvent->GetString(0));
                     GetCGameObject_AI()->m_bConversationOneLiner = pEvent->GetInteger(1);
                     pScript = GetScript(SCRIPT_CREATURE_ON_CONVERSATION);
@@ -18651,7 +18651,7 @@ void CCreature::CastSpell(int nSpell, CObjectId oidTarget, int nMove, int nStyle
         }
         if (GetCGameObject_AI())
         {
-            GetCGameObject_AI()->m_oidSpellTarget = oidTarget;
+            GetCGameObject_AI()->m_oidSpellTarget = oidTarget.m_nId;
         }
     }
 

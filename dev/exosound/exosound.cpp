@@ -1658,7 +1658,7 @@ void CExoSound::Update(CAurCamera* pCamera, int bPaused)
             Vector vPlayer = pPlayer->m_cPositional.GetPosition();
             vListener = pCamera->GetPosition();
             vPlayer.m_fZ += LISTENER_HEIGHT;
-            unsigned long oidConversation = pPlayer->GetCGameObject_AI() ? pPlayer->GetCGameObject_AI()->m_oidConversationOwner.m_nId : OBJECT_INVALID;
+            unsigned long oidConversation = pPlayer->GetCGameObject_AI() ? pPlayer->GetCGameObject_AI()->m_oidConversationOwner : OBJECT_INVALID;
             bInConversation = oidConversation != OBJECT_INVALID;
             g_bInConversation = bInConversation;
             if (pCamera->GetBehavior(-1) != NULL && pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA && !bInConversation)

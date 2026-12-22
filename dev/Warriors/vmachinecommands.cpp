@@ -7955,7 +7955,7 @@ int CVirtualMachineCommands::ExecuteCommandGetConversationResref(int nCommandId,
     }
     if (oidObject == OBJECT_INVALID)
     {
-        oidObject = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCGameObject_AI()->m_oidConversationOwner.m_nId;
+        oidObject = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCGameObject_AI()->m_oidConversationOwner;
     }
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject != NULL && pObject->GetCGameObject_AI() != NULL)
@@ -9456,7 +9456,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastSpeaker(int nCommandId, int nP
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
     if (pObject != NULL)
     {
-        oidSpeaker = pObject->GetCGameObject_AI() ? pObject->GetCGameObject_AI()->m_oidDelayedConversation.m_nId : OBJECT_INVALID;
+        oidSpeaker = pObject->GetCGameObject_AI() ? pObject->GetCGameObject_AI()->m_oidDelayedConversation : OBJECT_INVALID;
     }
     return pVirtualMachine->StackPushObject(oidSpeaker) ? 0 : VM_ERROR_STACK_PUSH;
 }
@@ -12339,7 +12339,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectConversationResref(int nComm
     }
     if (oidObject == OBJECT_INVALID)
     {
-        oidObject = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCGameObject_AI()->m_oidConversationOwner.m_nId;
+        oidObject = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCGameObject_AI()->m_oidConversationOwner;
     }
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject != NULL && pObject->GetCGameObject_AI() != NULL)
@@ -13632,7 +13632,7 @@ int CVirtualMachineCommands::ExecuteCommandGetSpellTargetLoc(int nCommandId, int
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
         if (pObject != NULL && pObject->AsCCreature() != NULL)
         {
-            oidTarget = pObject->GetCGameObject_AI() ? pObject->GetCGameObject_AI()->m_oidSpellTarget.m_nId : CObjectId::INVALID_ID;
+            oidTarget = pObject->GetCGameObject_AI() ? pObject->GetCGameObject_AI()->m_oidSpellTarget : CObjectId::INVALID_ID;
             CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
             if (pTarget != NULL)
             {
