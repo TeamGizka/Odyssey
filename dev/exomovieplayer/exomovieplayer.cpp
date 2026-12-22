@@ -884,7 +884,7 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
         int nFullVolume = BINK_FULL_VOLUME;
         float fVolume = nMovieVolume * 0.01f;
         if (fVolume > MOVIE_VOLUME_LOUD)
-            nFullVolume = MOVIE_VOLUME_AMPLIFY * fVolume * BINK_FULL_VOLUME;
+            nFullVolume = (MOVIE_VOLUME_AMPLIFY * fVolume) * BINK_FULL_VOLUME;
         int nVolume = nFullVolume * fVolume;
         if (SettingsSerializer::GetSetting("Sound", "NoSound", 0, false, true))
             nVolume = 0;

@@ -3640,7 +3640,7 @@ void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* 
             case SWING_SOUND_APPEARANCE_3:
                 {
                     CExoString sCue;
-                    g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(((CCreature*)pUserData)->GetAppearanceType(), CExoString("SwingSound"), &sCue);
+                    g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(((CCreature*)pUserData)->GetAppearanceType(), "SwingSound", &sCue);
                     sCue = sCue + CExoString(nSwing - (SWING_SOUND_APPEARANCE_1 - 1));
                     ((CCreature*)pUserData)->m_cSoundSource.PlayOneShotCue(sCue, -1);
                     g_pExoSound->m_cSoundLimiter.Increment(SOUND_LIMITER_SWING);
