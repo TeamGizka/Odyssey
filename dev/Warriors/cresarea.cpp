@@ -18,7 +18,6 @@ CSoundEnvironment::~CSoundEnvironment()
 // PC 0x004A6130
 BOOL CResArea::ParseFile(void* pData)
 {
-    CResStruct cSound;
     int bSuccess;
     CResStruct cTopLevel;
     CResStruct cScripts;
@@ -81,6 +80,7 @@ BOOL CResArea::ParseFile(void* pData)
             m_pSoundEnvironments[nEnvironment].m_pAmbientSounds = NULL;
 
             CResList cSounds;
+            CResStruct cSound;
             m_pSoundEnvironments[nEnvironment].m_nAmbientSounds = 0;
             if (GetList(&cSounds, &cElement, "AmbientSoundsLis"))
             {
@@ -95,7 +95,7 @@ BOOL CResArea::ParseFile(void* pData)
                     m_pSoundEnvironments[nEnvironment].m_pAmbientSounds = NULL;
                 }
 
-                for (unsigned unsigned int nSound = 0; nSound < m_pSoundEnvironments[nEnvironment].m_nAmbientSounds; nSound++)
+                for (unsigned int nSound = 0; nSound < m_pSoundEnvironments[nEnvironment].m_nAmbientSounds; nSound++)
                 {
                     GetListElement(&cSound, &cSounds, nSound);
                     m_pSoundEnvironments[nEnvironment].m_pAmbientSounds[nSound].m_sSoundCue = ReadFieldCExoString(&cSound, "SoundCue", bSuccess, "");
@@ -121,7 +121,7 @@ BOOL CResArea::ParseFile(void* pData)
         {
             m_pEnvironmentTriggers = new CSoundEnvironmentTrigger[m_nEnvironmentTriggers];
         }
-        for (unsigned unsigned int nTrigger = 0; nTrigger < m_nEnvironmentTriggers; nTrigger++)
+        for (unsigned int nTrigger = 0; nTrigger < m_nEnvironmentTriggers; nTrigger++)
         {
             GetListElement(&cElement, &cList, nTrigger);
             m_pEnvironmentTriggers[nTrigger].m_nIndex = ReadFieldDWORD(&cElement, "Index", bSuccess, 0);

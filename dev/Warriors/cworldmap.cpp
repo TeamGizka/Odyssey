@@ -1127,8 +1127,8 @@ void CPanelWorldMap::DisplayAreaMap(int bShow, int bAnimate, int nArea)
                 }
             }
             m_btnLegend.m_cEventScheduler.AddEventFade(0.3f, 1.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_btnLegend.SetMouseFlags(FALSE, TRUE);
             m_btnLegend.SetHilightFlags(FALSE, TRUE, FALSE);
+            m_btnLegend.SetMouseFlags(FALSE, TRUE);
             m_btnBack.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnToggle);
             m_btnBack.SetMoveToControl(GUI_NAVIGATE_RIGHT, &m_btnLegend);
             m_btnToggle.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnLegend);
