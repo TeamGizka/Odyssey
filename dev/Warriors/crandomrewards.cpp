@@ -248,7 +248,24 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
         {
             CExoString sClass;
             pChanceTable->GetCExoStringEntry(nDifficulty, POWERUPCHANCE_COLUMN_HEALTH_CLASS, &sClass);
-            g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
+            int nItem = 0;
+            g_pRules->m_p2DArrays->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
+            if (nItem > 0 && nPowerups > 0)
+            {
+                g_pRules->m_p2DArrays->Get2DA(TWODA_POWERUPS)->GetINTEntry(g_pExoBase->Random() % nPowerups + 1, sClass, &nItem);
+
+                CGroundPile* pGroundPile = new CGroundPile;
+                Vector vPosition;
+                Vector vOrientation;
+                if (pObject->GetPositional())
+                {
+                    vPosition = pObject->GetCGameObject_Positional()->m_vPosition;
+                    vOrientation = pObject->GetCGameObject_Positional()->m_vOrientation;
+                }
+                pGroundPile->Init(nItem, 1, vPosition, vOrientation, 0, 0xFFFFFFFF);
+                pGroundPile->Activate();
+                bCreated = TRUE;
+            }
         }
     }
 

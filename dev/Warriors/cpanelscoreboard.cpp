@@ -333,13 +333,12 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
         m_plblScores[i].Initialize(cScoreExtent, &m_lblProtoScore);
         if (nFormat == SCORE_FORMAT_MILLISECONDS)
         {
-            int nRest = cScoreList.m_lEntries.element[i]->m_nScore % SCORE_MILLISECONDS_PER_MINUTE;
-            sText.Format("%d", cScoreList.m_lEntries.element[i]->m_nScore / SCORE_MILLISECONDS_PER_MINUTE);
+            int nScore = cScoreList.m_lEntries[i]->m_nScore;
+            sText.Format("%d", nScore / SCORE_MILLISECONDS_PER_MINUTE);
             g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
-            int nSeconds = nRest / 60;
-            nRest = nRest % 60;
-            sText.Format("%d", nSeconds);
+            sText.Format("%d", nScore % SCORE_MILLISECONDS_PER_MINUTE / 60);
             g_pExoBase->GetTlkTable()->SetCustomToken(1, sText);
+            int nRest = nScore % SCORE_MILLISECONDS_PER_MINUTE % 60;
             sText.Format("%d", nRest);
             g_pExoBase->GetTlkTable()->SetCustomToken(2, nRest);
             sText.Format("%d", cScoreList.m_lEntries[i]->m_nScore);
@@ -347,13 +346,12 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
         }
         else if (nFormat == SCORE_FORMAT_SECONDS)
         {
-            int nRest = cScoreList.m_lEntries.element[i]->m_nScore % SCORE_SECONDS_PER_HOUR;
-            sText.Format("%d", cScoreList.m_lEntries.element[i]->m_nScore / SCORE_SECONDS_PER_HOUR);
+            int nScore = cScoreList.m_lEntries[i]->m_nScore;
+            sText.Format("%d", nScore / SCORE_SECONDS_PER_HOUR);
             g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
-            int nSeconds = nRest / 60;
-            nRest = nRest % 60;
-            sText.Format("%d", nSeconds);
+            sText.Format("%d", nScore % SCORE_SECONDS_PER_HOUR / 60);
             g_pExoBase->GetTlkTable()->SetCustomToken(1, sText);
+            int nRest = nScore % SCORE_SECONDS_PER_HOUR % 60;
             sText.Format("%d", nRest);
             g_pExoBase->GetTlkTable()->SetCustomToken(2, nRest);
             sText.Format("%d", cScoreList.m_lEntries[i]->m_nScore);
@@ -361,7 +359,7 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
         }
         else
         {
-            sText.Format("%d", cScoreList.m_lEntries.element[i]->m_nScore);
+            sText.Format("%d", cScoreList.m_lEntries[i]->m_nScore);
             m_plblScores[i].m_cText.m_cParams.SetText(sText);
         }
         m_plblScores[i].SetExtent(cScoreExtent);

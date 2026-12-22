@@ -2382,84 +2382,84 @@ BOOL CCombatAIQueue::VerifyNextMovePosition(CCreature* pCreature)
     if (nMove >= 0 && nMove < pStyleTree->GetStyleStorage(nStyle)->GetNumMoves())
     {
         CMoveStorage* pMove = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove);
-        unsigned int nAnimation = pMove->m_nAnimation;
+        int nAnimation = pMove->m_nAnimation;
         if (pStyleTree->GetStyleStorage(nStyle)->m_bUseDefault)
         {
             nAnimation += pStyleTree->m_pSharedAnimStorage->m_nNumMoves;
         }
-        if (nAnimation < COMBAT_MAX_ANIMATION)
+        if (nAnimation >= 0 && nAnimation < COMBAT_MAX_ANIMATION)
         {
             float fMaxRange = pCombatAI->GetMoveMaxRange(nAnimation, nStyle);
             float fMinRange = pCombatAI->GetMoveMinRange(nAnimation, nStyle);
             float fDistance = pCombatAI->m_fTargetDistance;
-            if (fDistance <= fMaxRange)
+            if (fDistance > fMaxRange)
             {
-                if (fMinRange - 0.5f > fDistance)
+                float fCloser = 0.0f;
+                if (pCombatAI->ThrowCoin(0.5f))
                 {
-                    pCombatAI->MoveAway(fMinRange - fDistance);
-                    m_bMovedAway = TRUE;
-                    m_bMoveExecuted = FALSE;
-                    return TRUE;
-                }
-                if (fMaxRange > 10.0f && pCreature->m_pAppearance && pCombatAI->m_pTarget && pCombatAI->m_pTarget->m_pAppearance)
-                {
-                    float fHeight = pCreature->m_pAppearance->GetHeight();
-                    Vector vStart = pCreature->m_cPositional.m_vPosition;
-                    vStart.m_fZ += fHeight;
-                    Vector vEnd = pCombatAI->m_pTarget->m_cPositional.m_vPosition;
-                    vEnd.m_fZ += pCombatAI->m_pTarget->m_pAppearance->GetHeight();
-                    CWalkHitInfo cHitInfo;
-                    cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_LINE_OF_SIGHT;
-                    cHitInfo.m_bIgnoreHeight = FALSE;
-                    float fWidth = pCreature->GetPersonalSpace();
-                    if (g_pAppBase->GetCampaign()->GetActiveArea()->TestDirectLine(vStart, vEnd, fWidth, fHeight, &cHitInfo, pCreature->m_oidSelf, FALSE) != 1 &&
-                        cHitInfo.m_oidBlocker != pCombatAI->m_pTarget->m_oidSelf.m_nId)
+                    float fRandom = rand() * RAND_SCALE;
+                    if (fRandom > 0.0f)
                     {
-                        pCombatAI->MoveCloser(fDistance - fMinRange);
-                        pCombatAI->m_bCheckLineOfSight = TRUE;
+                        fCloser = fRandom * 4.0f;
                     }
                 }
-                if (!pCombatAI->m_bCheckLineOfSight && !pCombatAI->m_nMoveDirection)
+                pCombatAI->MoveCloser(fDistance - fMaxRange + fCloser);
+                return TRUE;
+            }
+            if (fMinRange - 0.5f > fDistance)
+            {
+                pCombatAI->MoveAway(fMinRange - fDistance);
+                m_bMovedAway = TRUE;
+                m_bMoveExecuted = FALSE;
+                return TRUE;
+            }
+            if (fMaxRange > 10.0f && pCreature->m_pAppearance && pCombatAI->m_pTarget && pCombatAI->m_pTarget->m_pAppearance)
+            {
+                float fHeight = pCreature->m_pAppearance->GetHeight();
+                Vector vStart = pCreature->m_cPositional.m_vPosition;
+                vStart.m_fZ += fHeight;
+                Vector vEnd = pCombatAI->m_pTarget->m_cPositional.m_vPosition;
+                vEnd.m_fZ += pCombatAI->m_pTarget->m_pAppearance->GetHeight();
+                CWalkHitInfo cHitInfo;
+                cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_LINE_OF_SIGHT;
+                cHitInfo.m_bIgnoreHeight = FALSE;
+                float fWidth = pCreature->GetPersonalSpace();
+                if (g_pAppBase->GetCampaign()->GetActiveArea()->TestDirectLine(vStart, vEnd, fWidth, fHeight, &cHitInfo, pCreature->m_oidSelf, FALSE) != 1 &&
+                    cHitInfo.m_oidBlocker != pCombatAI->m_pTarget->m_oidSelf.m_nId)
                 {
-                    CCreature* pClosest = pCombatAI->GetClosestCreature(1.5f);
-                    if (pClosest)
+                    pCombatAI->MoveCloser(fDistance - fMinRange);
+                    pCombatAI->m_bCheckLineOfSight = TRUE;
+                }
+            }
+            if (!pCombatAI->m_bCheckLineOfSight && !pCombatAI->m_nMoveDirection)
+            {
+                CCreature* pClosest = pCombatAI->GetClosestCreature(1.5f);
+                if (pClosest)
+                {
+                    int nValidity = pCreature->m_cTargetingSystem.GetCombatTargetValidity(pClosest, TRUE);
+                    if (nValidity == TARGET_VALIDITY_FRIENDLY || nValidity == TARGET_VALIDITY_NEUTRAL)
                     {
-                        int nValidity = pCreature->m_cTargetingSystem.GetCombatTargetValidity(pClosest, TRUE);
-                        if (nValidity == TARGET_VALIDITY_FRIENDLY || nValidity == TARGET_VALIDITY_NEUTRAL)
+                        if (!pCombatAI->m_bInitial && pCombatAI->ThrowCoin(0.5f))
                         {
-                            if (!pCombatAI->m_bInitial && pCombatAI->ThrowCoin(0.5f))
-                            {
-                                m_lElements.DelIndex(m_lElements.GetSize() - 1);
-                                return FALSE;
-                            }
-                            float fAway = fastmag(pClosest->m_cPositional.m_vPosition - pCreature->m_cPositional.m_vPosition);
-                            fAway = rand() * RAND_SCALE * fAway + 0.5f;
-                            switch (pCombatAI->FindTargetOrientation(pClosest->m_cPositional.m_vPosition, pCreature->GetOrientation(), TRUE))
-                            {
-                                case COMBATAI_ORIENTATION_LEFT:
-                                    pCombatAI->Rotate(pCreature->GetPersonalSpace() + fAway, FALSE);
-                                    break;
-                                case COMBATAI_ORIENTATION_RIGHT:
-                                    pCombatAI->Rotate(pCreature->GetPersonalSpace() + fAway, TRUE);
-                                    break;
-                            }
-                            pCombatAI->m_nMoveDirection = 1;
+                            m_lElements.DelIndex(m_lElements.GetSize() - 1);
+                            return FALSE;
                         }
+                        float fAway = fastmag(pClosest->m_cPositional.m_vPosition - pCreature->m_cPositional.m_vPosition);
+                        fAway = rand() * RAND_SCALE * fAway + 0.5f;
+                        switch (pCombatAI->FindTargetOrientation(pClosest->m_cPositional.m_vPosition, pCreature->GetOrientation(), TRUE))
+                        {
+                            case COMBATAI_ORIENTATION_LEFT:
+                                pCombatAI->Rotate(pCreature->GetPersonalSpace() + fAway, FALSE);
+                                break;
+                            case COMBATAI_ORIENTATION_RIGHT:
+                                pCombatAI->Rotate(pCreature->GetPersonalSpace() + fAway, TRUE);
+                                break;
+                        }
+                        pCombatAI->m_nMoveDirection = 1;
                     }
                 }
-                return FALSE;
             }
-            float fCloser = 0.0f;
-            if (pCombatAI->ThrowCoin(0.5f))
-            {
-                float fRandom = rand() * RAND_SCALE;
-                if (fRandom > 0.0f)
-                {
-                    fCloser = fRandom * 4.0f;
-                }
-            }
-            pCombatAI->MoveCloser(fDistance - fMaxRange + fCloser);
-            return TRUE;
+            return FALSE;
         }
     }
     m_lElements.num = 0;
