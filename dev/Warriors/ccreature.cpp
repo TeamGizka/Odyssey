@@ -4265,8 +4265,7 @@ BOOL CCreature::SafePoint(const Vector& vPoint, int bIgnoreActions, unsigned lon
 // PC 0x004BC330
 BOOL CCreature::GetIsInUseRange(unsigned long oidObject, float fRange, int bUnused, int bNoLineOfSight)
 {
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
-    CGameObject* pObject = pCampaign->GetGameObject(CObjectId(oidObject));
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject));
     Vector vUsePosition;
     float fUseRange = 0.0f;
     if (pObject && pObject->GetArea())
@@ -4286,8 +4285,8 @@ BOOL CCreature::GetIsInUseRange(unsigned long oidObject, float fRange, int bUnus
             vEnd.m_fZ += 1.0f;
             if (bNoLineOfSight || pObject->GetArea()->ClearLineOfSight(vStart, vEnd, &vHit))
             {
-                vStart.m_fZ = 0.0f;
                 vEnd.m_fZ = 0.0f;
+                vStart.m_fZ = 0.0f;
                 Vector vDelta = vEnd - vStart;
                 fRange += fUseRange;
                 fRange *= fRange;
@@ -4309,6 +4308,7 @@ BOOL CCreature::GetIsInUseRange(unsigned long oidObject, float fRange, int bUnus
 
     return FALSE;
 }
+//
 
 // PC 0x004BC540
 void CCreature::ResolveBlockVisualEffects()

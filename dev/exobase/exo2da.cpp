@@ -1550,6 +1550,7 @@ BOOL C2DA::Load2DArray()
 // PC 0x00659180
 BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
 {
+    int nColumns = 0;
     CExoString sDefault("");
     char szToken[256];
     unsigned int nSkipped;
@@ -1579,14 +1580,14 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
 
         if (szToken[0] == ':')
         {
-            if (strlen(szToken + 1) > 0)
-            {
-                sDefault = szToken + 1;
-            }
-            else
+            if (strlen(szToken + 1) < 1)
             {
                 GetNextToken(&pLine, &nLineSize, szToken, &nSkipped);
                 sDefault = szToken;
+            }
+            else
+            {
+                sDefault = szToken + 1;
             }
         }
         else
@@ -1602,7 +1603,6 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
     pLine = pData;
     nLineSize = GetNextLineLength(pData, nSize);
 
-    int nColumns = 0;
 
     while (GetNextToken(&pLine, &nLineSize, szToken, &nSkipped))
     {
@@ -1688,7 +1688,7 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
         m_nNumRows = 0;
 
         char* pTableStart = pData;
-        unsigned int nTableSize = nSize;
+        nLineSize = nSize;
 
         while (nSize != 0)
         {
@@ -1700,7 +1700,7 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
         }
 
         pData = pTableStart;
-        nSize = nTableSize;
+        nSize = nLineSize;
 
         if (m_nNumRows == 0)
         {
@@ -1733,9 +1733,9 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
             unsigned int nLength = GetNextLineLength(pData, nSize);
 
             nLineSize = nSize;
-            pLine = pData;
+            pTableStart = pData;
 
-            if (!GetNextToken(&pLine, &nLineSize, szToken, &nSkipped))
+            if (!GetNextToken(&pTableStart, &nLineSize, szToken, &nSkipped))
             {
                 //
                 //
@@ -1790,7 +1790,7 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
 
             for (int nEntry = 0; nEntry < m_nNumColumns; nEntry++)
             {
-                if (GetNextToken(&pLine, &nLineSize, szToken, &nSkipped))
+                if (GetNextToken(&pTableStart, &nLineSize, szToken, &nSkipped))
                 {
                     if (strcmp(szToken, "****") == 0)
                     {

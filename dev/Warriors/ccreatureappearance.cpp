@@ -347,7 +347,7 @@ int CCreatureAppearance::CreateBodyAppearance(int nAppearance)
     }
     pTable->GetCExoStringEntry(nAppearance, "MODELA", &sModel);
     cModel = sModel;
-    EXOASSERTMSG(cModel.IsValid(), (CExoString("CCreatureAppearance::CreateBodyAppearance(): Bad appearance index ") + CExoString(nAppearance)).CStr());
+    EXOASSERTMSG(cModel.IsValid(), (CExoString("CCreatureAppearance::CreateBodyAppearance(): Bad appearance index ") + nAppearance).CStr());
 
     m_pAnimBase->UnloadModel(MODEL_BODY);
     BOOL bLoaded = m_pAnimBase->LoadModel(cModel, MODEL_BODY);

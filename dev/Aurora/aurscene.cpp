@@ -2987,6 +2987,7 @@ Scene::Scene(char* sName)
 
     m_pOceanMaterial = 0;
     m_bOceanEnabled = false;
+    m_fOceanTiling = 0.25f;
     m_afOceanWaveHeights[0] = 0.0f;
     m_afOceanWaveHeights[1] = 0.0f;
     m_afOceanWaveHeights[2] = 0.0f;
@@ -3011,7 +3012,6 @@ Scene::Scene(char* sName)
     m_fOceanClipFar = 40.0f;
     m_fOceanPlaneHeight = 0.0f;
     m_fOceanFresnel = 1.0f;
-    m_fOceanTiling = 0.25f;
     m_fOceanUVDirX = 0.8f;
     m_fOceanUVDirY = 0.7f;
     m_fOceanUVSpeed = 0.3f;
