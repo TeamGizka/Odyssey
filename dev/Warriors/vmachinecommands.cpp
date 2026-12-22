@@ -12100,29 +12100,29 @@ int CVirtualMachineCommands::ExecuteCommandGetMovementRate(int nCommandId, int n
     return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
+int CVirtualMachineCommands::ExecuteCommandGetIsEncounterCreature(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidCreature;
+
+    if (!pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCreature);
+    if (pObject != NULL)
+    {
+        pObject->AsCCreature();
+    }
+    return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
 // PC 0x00485E20
 int CVirtualMachineCommands::ExecuteCommandGetMusicState(int nCommandId, int nParameters)
 {
     return g_pAppBase->GetVirtualMachine()->StackPushInteger(g_pExoSound->m_nMusicState) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -17901,6 +17901,23 @@ int CVirtualMachineCommands::ExecuteCommandMoviePlay(int nCommandId, int nParame
     return 0;
 }
 
+int CVirtualMachineCommands::ExecuteCommandMoviePlayBlocking(int nCommandId, int nParameters)
+{
+    CExoString sMovie;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopString(&sMovie))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CExoString sSecondMovie;
+    if (nParameters > 1 && !g_pAppBase->GetVirtualMachine()->StackPopString(&sSecondMovie))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    g_pAppBase->PlayBlockingMovie(sMovie, sSecondMovie);
+    return 0;
+}
+
 // PC 0x0048F4A0
 int CVirtualMachineCommands::ExecuteCommandMovieStop(int nCommandId, int nParameters)
 {
@@ -18396,23 +18413,6 @@ int CVirtualMachineCommands::ExecuteCommandPlaySoundSet(int nCommandId, int nPar
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 // PC 0x004A0270
@@ -26714,6 +26714,30 @@ int CVirtualMachineCommands::ExecuteCommandConsoleCommand(int nCommandId, int nP
     return 0;
 }
 
+int CVirtualMachineCommands::ExecuteCommandCutsceneLoadRim(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sRim;
+
+    if (!pVirtualMachine->StackPopString(&sRim))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandCutsceneUnloadRim(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sRim;
+
+    if (!pVirtualMachine->StackPopString(&sRim))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    return 0;
+}
+
 // PC 0x00499DA0
 int CVirtualMachineCommands::ExecuteCommandCutsceneSetOrientation(int nCommandId, int nParameters)
 {
@@ -26933,30 +26957,6 @@ int CVirtualMachineCommands::ExecuteCommandGetOwner(int nCommandId, int nParamet
     return pVirtualMachine->StackPushObject(oidOwner) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -30591,8 +30591,8 @@ void CVirtualMachineCommands::InitializeCommands()
     m_pCommands[COMMAND_CUTSCENE_GET_POSITION] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetPositionOrientation;
     m_pCommands[COMMAND_CUTSCENE_GET_SPEAKER] = &CVirtualMachineCommands::ExecuteCommandCutsceneGetSpeakerListener;
     m_pCommands[COMMAND_CUTSCENE_LOAD_CAMERA] = &CVirtualMachineCommands::ExecuteCommandCutsceneLoadWaypoint;
-    m_pCommands[COMMAND_CUTSCENE_LOAD_RIM] = &CVirtualMachineCommands::ExecuteCommandConsoleCommand;
-    m_pCommands[COMMAND_CUTSCENE_UNLOAD_RIM] = &CVirtualMachineCommands::ExecuteCommandConsoleCommand;
+    m_pCommands[COMMAND_CUTSCENE_LOAD_RIM] = &CVirtualMachineCommands::ExecuteCommandCutsceneLoadRim;
+    m_pCommands[COMMAND_CUTSCENE_UNLOAD_RIM] = &CVirtualMachineCommands::ExecuteCommandCutsceneUnloadRim;
     m_pCommands[COMMAND_CUTSCENE_MOVE_TO_OBJECT] = &CVirtualMachineCommands::ExecuteCommandCutsceneMoveToObject;
     m_pCommands[COMMAND_CUTSCENE_MOVE_TO_POSITION] = &CVirtualMachineCommands::ExecuteCommandCutsceneMoveToPosition;
     m_pCommands[COMMAND_CUTSCENE_ORBIT_OBJECT] = &CVirtualMachineCommands::ExecuteCommandCutsceneOrbitObject;
@@ -30816,7 +30816,7 @@ void CVirtualMachineCommands::InitializeCommands()
     m_pCommands[COMMAND_GET_IS_DAY] = &CVirtualMachineCommands::ExecuteCommandGetIsTimeOfDay;
     m_pCommands[COMMAND_GET_IS_DAWN] = &CVirtualMachineCommands::ExecuteCommandGetIsTimeOfDay;
     m_pCommands[COMMAND_GET_IS_DUSK] = &CVirtualMachineCommands::ExecuteCommandGetIsTimeOfDay;
-    m_pCommands[COMMAND_GET_IS_ENCOUNTER_CREATURE] = &CVirtualMachineCommands::ExecuteCommandGetMovementRate;
+    m_pCommands[COMMAND_GET_IS_ENCOUNTER_CREATURE] = &CVirtualMachineCommands::ExecuteCommandGetIsEncounterCreature;
     m_pCommands[COMMAND_GET_IS_FRIEND] = &CVirtualMachineCommands::ExecuteCommandGetEmotions;
     m_pCommands[COMMAND_GET_IS_IN_COMBAT] = &CVirtualMachineCommands::ExecuteCommandGetIsInCombat;
     m_pCommands[COMMAND_GET_IS_IN_CONVERSATION] = &CVirtualMachineCommands::ExecuteCommandGetIsInConversation;
@@ -30993,7 +30993,7 @@ void CVirtualMachineCommands::InitializeCommands()
     m_pCommands[COMMAND_MAP_STYLE_TO_QUICK_SLOT] = &CVirtualMachineCommands::ExecuteCommandMapStyleToQuickBar;
     m_pCommands[COMMAND_PAUSE_MOVIE] = &CVirtualMachineCommands::ExecuteCommandMoviePause;
     m_pCommands[COMMAND_PLAY_MOVIE] = &CVirtualMachineCommands::ExecuteCommandMoviePlay;
-    m_pCommands[COMMAND_PLAY_MOVIE_BLOCKING] = &CVirtualMachineCommands::ExecuteCommandMoviePlay;
+    m_pCommands[COMMAND_PLAY_MOVIE_BLOCKING] = &CVirtualMachineCommands::ExecuteCommandMoviePlayBlocking;
     m_pCommands[COMMAND_STOP_MOVIE] = &CVirtualMachineCommands::ExecuteCommandMovieStop;
     m_pCommands[COMMAND_OBJECT_TO_STRING] = &CVirtualMachineCommands::ExecuteCommandObjectToString;
     m_pCommands[COMMAND_OCEAN_ENABLE] = &CVirtualMachineCommands::ExecuteCommandOceanEnable;

@@ -1361,6 +1361,7 @@ public:
     int ExecuteCommandGetMGStats(int nCommandId, int nParameters);
     int ExecuteCommandGetMinHealth(int nCommandId, int nParameters);
     int ExecuteCommandGetMovementRate(int nCommandId, int nParameters);
+    int ExecuteCommandGetIsEncounterCreature(int nCommandId, int nParameters);
     int ExecuteCommandGetMusicState(int nCommandId, int nParameters);
     int ExecuteCommandGetNearestObject(int nCommandId, int nParameters);
     int ExecuteCommandGetNumberOfStyles(int nCommandId, int nParameters);
@@ -1526,6 +1527,7 @@ public:
     int ExecuteCommandMath(int nCommandId, int nParameters);
     int ExecuteCommandMoviePause(int nCommandId, int nParameters);
     int ExecuteCommandMoviePlay(int nCommandId, int nParameters);
+    int ExecuteCommandMoviePlayBlocking(int nCommandId, int nParameters);
     int ExecuteCommandMovieStop(int nCommandId, int nParameters);
     int ExecuteCommandObjectToString(int nCommandId, int nParameters);
     int ExecuteCommandOceanEnable(int nCommandId, int nParameters);
@@ -1713,6 +1715,8 @@ public:
     int ExecuteCommandCutsceneSetZoom(int nCommandId, int nParameters);
     int ExecuteCommandCutsceneLoadWaypoint(int nCommandId, int nParameters);
     int ExecuteCommandConsoleCommand(int nCommandId, int nParameters);
+    int ExecuteCommandCutsceneLoadRim(int nCommandId, int nParameters);
+    int ExecuteCommandCutsceneUnloadRim(int nCommandId, int nParameters);
     int ExecuteCommandCutsceneSetOrientation(int nCommandId, int nParameters);
     int ExecuteCommandCutsceneCameraAnimation(int nCommandId, int nParameters);
     int ExecuteCommandCutsceneStuntAnimation(int nCommandId, int nParameters);
