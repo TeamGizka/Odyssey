@@ -1465,13 +1465,17 @@ void BuildCubicSpline(int nPoints, const float* pValues, const float* pTimes,
     for (i = 0; i < nPoints - 1; i++)
     {
         float fStep = pTimes[i + 1] - pTimes[i];
+        float fStartSquared = pTimes[i] * pTimes[i];
+        float fEndSquared = pTimes[i + 1] * pTimes[i + 1];
+        float fStartCubed = fStartSquared * pTimes[i];
+        float fEndCubed = fEndSquared * pTimes[i + 1];
 
         lstA[i] = (pValues[i] * pTimes[i + 1] - pValues[i + 1] * pTimes[i]) / fStep +
-                  (pTimes[i + 1] * pTimes[i + 1] * pTimes[i + 1] / fStep - fStep * pTimes[i + 1]) * (lstSecond[i] / 6.0f) +
-                  (fStep * pTimes[i] - pTimes[i] * pTimes[i] * pTimes[i] / fStep) * (lstSecond[i + 1] / 6.0f);
+                  (fEndCubed / fStep - fStep * pTimes[i + 1]) * (lstSecond[i] / 6.0f) +
+                  (fStep * pTimes[i] - fStartCubed / fStep) * (lstSecond[i + 1] / 6.0f);
         lstB[i] = (pValues[i + 1] - pValues[i]) / fStep +
-                  (fStep - 3.0f * pTimes[i + 1] * pTimes[i + 1] / fStep) * (lstSecond[i] / 6.0f) +
-                  (3.0f * pTimes[i] * pTimes[i] / fStep - fStep) * (lstSecond[i + 1] / 6.0f);
+                  (fStep - 3.0f * fEndSquared / fStep) * (lstSecond[i] / 6.0f) +
+                  (3.0f * fStartSquared / fStep - fStep) * (lstSecond[i + 1] / 6.0f);
         lstC[i] = 0.5f * (lstSecond[i] * pTimes[i + 1] - lstSecond[i + 1] * pTimes[i]) / fStep;
         lstD[i] = (lstSecond[i + 1] - lstSecond[i]) / (6.0f * fStep);
     }
