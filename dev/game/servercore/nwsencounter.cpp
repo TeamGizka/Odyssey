@@ -233,7 +233,7 @@ void CSWSEncounter::TallyEnemyRadiusPoints()
             {
                 while (nIndex < pArea->m_aGameObjects.num)
                 {
-                    unsigned long oidCreature = pArea->m_aGameObjects[nIndex];
+                    OBJECT_ID oidCreature = pArea->m_aGameObjects[nIndex];
                     pCreature =
                         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCreature);
                     if (pCreature == NULL)
@@ -435,7 +435,7 @@ BOOL CSWSEncounter::GetInActivateArea(const Vector& vPosition)  // Xbox 0x0027A3
 }
 #endif
 // PC 0x0056B950 GOG 0x0056BA80 Xbox 0x0027A520
-BOOL CSWSEncounter::GetInActivateAreaList(unsigned long oidObject)
+BOOL CSWSEncounter::GetInActivateAreaList(OBJECT_ID oidObject)
 {
     int nIndex;
 
@@ -449,11 +449,11 @@ BOOL CSWSEncounter::GetInActivateAreaList(unsigned long oidObject)
     return FALSE;
 }
 // PC 0x0056B990 GOG 0x0056BAC0 Xbox 0x0027A560
-void CSWSEncounter::AddToActivateAreaList(unsigned long oidObject)
+void CSWSEncounter::AddToActivateAreaList(OBJECT_ID oidObject)
 {
     int nIndex;
-    unsigned long* pOldList;
-    unsigned long* pNewList;
+    OBJECT_ID* pOldList;
+    OBJECT_ID* pNewList;
 
     for (nIndex = 0; nIndex < m_nActivateAreaListSize; nIndex++)
     {
@@ -471,7 +471,7 @@ void CSWSEncounter::AddToActivateAreaList(unsigned long oidObject)
     {
         pOldList = m_pActivateAreaList;
         m_nAreaListMaxSize += ENCOUNTER_AREA_LIST_INCREMENT;
-        pNewList = new unsigned long[m_nAreaListMaxSize];
+        pNewList = new OBJECT_ID[m_nAreaListMaxSize];
         for (nIndex = 0; nIndex <= m_nActivateAreaListSize; nIndex++)
         {
             pNewList[nIndex] = pOldList[nIndex];
@@ -482,7 +482,7 @@ void CSWSEncounter::AddToActivateAreaList(unsigned long oidObject)
     }
 }
 // PC 0x0056BA70 GOG 0x0056BBA0 Xbox 0x0027A640
-int CSWSEncounter::RemoveFromActivateAreaList(unsigned long oidObject)
+int CSWSEncounter::RemoveFromActivateAreaList(OBJECT_ID oidObject)
 {
     int nRemoved;
     int nIndex;
@@ -680,13 +680,13 @@ void CSWSEncounter::SetDifficulty(int nDifficulty)
     m_nDifficulty = (int)fDifficulty;
 }
 // PC 0x0056C1D0 GOG 0x0056C300 Xbox 0x0027ACA0
-void CSWSEncounter::UpdateActivateAreaList(unsigned long oidObject)
+void CSWSEncounter::UpdateActivateAreaList(OBJECT_ID oidObject)
 {
     CSWSArea* pArea = GetArea();
     int nIndex;
     int nAreaIndex;
     CSWSCreature* pCreature;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
 
     if (pArea != NULL)
     {
@@ -1036,7 +1036,7 @@ void CSWSEncounter::SpawnCreatureFromSpawnList()
     if (m_nSpawnPointCount > 0)
     {
         bUseSpawnPoint = TRUE;
-        unsigned long oidEntered = m_oidLastEntered;
+        OBJECT_ID oidEntered = m_oidLastEntered;
         CSWSCreature* pEntered =
             g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                 oidEntered);
@@ -1382,7 +1382,7 @@ BOOL CSWSEncounter::ReadEncounterFromGff(CResGFF* pRes, CResStruct* pStruct,
             {
                 delete[] m_pActivateAreaList;
             }
-            m_pActivateAreaList = new unsigned long[m_nAreaListMaxSize];
+            m_pActivateAreaList = new OBJECT_ID[m_nAreaListMaxSize];
             for (nIndex = 0; nIndex < m_nActivateAreaListSize; nIndex++)
             {
                 if (pRes->GetListElement(&stArea, &lstArea, 3))
@@ -1416,7 +1416,7 @@ BOOL CSWSEncounter::ReadEncounterFromGff(CResGFF* pRes, CResStruct* pStruct,
     return TRUE;
 }
 // PC 0x0056E420 GOG 0x0056E550 Xbox 0x0027CD90
-void CSWSEncounter::SpawnIfAppropriate(unsigned long oidObject,
+void CSWSEncounter::SpawnIfAppropriate(OBJECT_ID oidObject,
                                        float fChallengeRating)
 {
     if (m_bActive != 0 && m_bStarted != 1)
@@ -1469,7 +1469,7 @@ void CSWSEncounter::SetActive(BOOL bActive)
     }
 }
 // PC 0x0056E5D0 GOG 0x0056E700 Xbox 0x0027CF10
-CSWSEncounter::CSWSEncounter(unsigned long oidEncounter)
+CSWSEncounter::CSWSEncounter(OBJECT_ID oidEncounter)
     : CSWSObject(SW_OBJECT_TYPE_ENCOUNTER, oidEncounter, 0)
 {
     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(this, 0);
@@ -1487,7 +1487,7 @@ CSWSEncounter::CSWSEncounter(unsigned long oidEncounter)
     m_nNumEncounterListEntries = 0;
     m_pEncounterList = NULL;
     m_nAreaListMaxSize = 16;
-    m_pActivateAreaList = new unsigned long[m_nAreaListMaxSize];
+    m_pActivateAreaList = new OBJECT_ID[m_nAreaListMaxSize];
     m_nActivateAreaListSize = 0;
     m_bNewEntry = FALSE;
     m_pvActivateVertices = NULL;
@@ -1539,7 +1539,7 @@ CSWSEncounter::~CSWSEncounter()
     CSWSModule* pModule = g_pAppManager->m_pServerExoApp->GetModule();
     if (pModule != NULL)
     {
-        unsigned long oidObject = m_nId;
+        OBJECT_ID oidObject = m_nId;
         pModule->RemoveObjectFromLookupTable(m_sTag, oidObject);
     }
 
@@ -1684,7 +1684,7 @@ void CSWSEncounter::AIUpdate()
 }
 // PC 0x0056ECE0 GOG 0x0056EE10 Xbox 0x0027D5D0
 void CSWSEncounter::EventHandler(unsigned long nEventId,
-                                 unsigned long oidCaller, void* pEventData,
+                                 OBJECT_ID oidCaller, void* pEventData,
                                  unsigned long nCalendarDay,
                                  unsigned long nTimeOfDay)
 {

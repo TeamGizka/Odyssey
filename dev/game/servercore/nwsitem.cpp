@@ -55,7 +55,7 @@ inline int CSWSItem::GetUpgrades() { return m_nUpgrades; }
 inline char CSWSItem::GetModelVariation() { return m_nModelVariation; }
 
 // PC 0x0055B6F0 GOG 0x0055B810 Xbox 0x001EC070
-CSWSItem::CSWSItem(unsigned long oidItem)
+CSWSItem::CSWSItem(OBJECT_ID oidItem)
     : CSWSObject(CGameObject::OBJECT_TYPE_ITEM, oidItem, 0)
 {
     m_pItemRepository = NULL;
@@ -99,14 +99,14 @@ CSWSItem::CSWSItem(unsigned long oidItem)
     memset(m_anUpgradeSlot, 0, sizeof(m_anUpgradeSlot));
 }
 // PC 0x0055B890 GOG 0x0055B9B0 Xbox 0x001EC1F0
-void CSWSItem::SetPossessor(unsigned long oidPossessor, BOOL bRunScripts,
-                          BOOL bDisplayFeedback, unsigned long oidOldPossessor)
+void CSWSItem::SetPossessor(OBJECT_ID oidPossessor, BOOL bRunScripts,
+                          BOOL bDisplayFeedback, OBJECT_ID oidOldPossessor)
 {
-    unsigned long oidNewCreature = CGameObjectArray::INVALIDOBJID;
-    unsigned long oidOldCreature = CGameObjectArray::INVALIDOBJID;
-    unsigned long oidNewPlaceable = CGameObjectArray::INVALIDOBJID;
-    unsigned long oidOldPlaceable = CGameObjectArray::INVALIDOBJID;
-    unsigned long oidModule = g_pAppManager->GetServerExoApp()->GetModule()->GetId();
+    OBJECT_ID oidNewCreature = CGameObjectArray::INVALIDOBJID;
+    OBJECT_ID oidOldCreature = CGameObjectArray::INVALIDOBJID;
+    OBJECT_ID oidNewPlaceable = CGameObjectArray::INVALIDOBJID;
+    OBJECT_ID oidOldPlaceable = CGameObjectArray::INVALIDOBJID;
+    OBJECT_ID oidModule = g_pAppManager->GetServerExoApp()->GetModule()->GetId();
 
     if (m_oidPossessor == oidPossessor)
     {
@@ -138,7 +138,7 @@ void CSWSItem::SetPossessor(unsigned long oidPossessor, BOOL bRunScripts,
             else if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_ITEM)
             {
                 CSWSItem* pItem = pObject->AsSWSItem();
-                unsigned long oidContainerPossessor = pItem->m_oidPossessor;
+                OBJECT_ID oidContainerPossessor = pItem->m_oidPossessor;
                 if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(
                         oidContainerPossessor, &pObject) == CGameObjectArray::SUCCESS &&
                     pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE)
@@ -159,7 +159,7 @@ void CSWSItem::SetPossessor(unsigned long oidPossessor, BOOL bRunScripts,
             else if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_ITEM)
             {
                 CSWSItem* pItem = pObject->AsSWSItem();
-                unsigned long oidContainerPossessor = pItem->m_oidPossessor;
+                OBJECT_ID oidContainerPossessor = pItem->m_oidPossessor;
                 if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(
                         oidContainerPossessor, &pObject) == CGameObjectArray::SUCCESS &&
                     pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE)
@@ -235,7 +235,7 @@ void CSWSItem::SetPossessor(unsigned long oidPossessor, BOOL bRunScripts,
             g_pAppManager->GetServerExoApp()->GetPlaceableByGameObjectID(oidOldPlaceable);
         if (pPlaceable != NULL && pPlaceable->m_bDieWhenEmpty == FALSE)
         {
-            unsigned long oidDisturber = CGameObjectArray::INVALIDOBJID;
+            OBJECT_ID oidDisturber = CGameObjectArray::INVALIDOBJID;
             if (oidNewCreature != CGameObjectArray::INVALIDOBJID)
                 oidDisturber = oidNewCreature;
             else if (oidNewPlaceable != CGameObjectArray::INVALIDOBJID)
@@ -257,7 +257,7 @@ void CSWSItem::SetPossessor(unsigned long oidPossessor, BOOL bRunScripts,
             g_pAppManager->GetServerExoApp()->GetPlaceableByGameObjectID(oidNewPlaceable);
         if (pPlaceable != NULL && pPlaceable->m_bDieWhenEmpty == FALSE)
         {
-            unsigned long oidDisturber = CGameObjectArray::INVALIDOBJID;
+            OBJECT_ID oidDisturber = CGameObjectArray::INVALIDOBJID;
             if (oidOldCreature != CGameObjectArray::INVALIDOBJID)
                 oidDisturber = oidOldCreature;
             else if (oidOldPlaceable != CGameObjectArray::INVALIDOBJID)
@@ -1549,12 +1549,12 @@ int CItemRepository::FindItemWithBaseItemType(unsigned char nItemType, int nInde
 {
     int nItem;
     int nMatches = 0;
-    unsigned long oidItem;
+    OBJECT_ID oidItem;
     CSWSItem* pItem;
     CSWBaseItem* pBaseItem;
     CItemRepository* pRepository;
     CServerExoApp* pServerExoApp;
-    int oidFound;
+    OBJECT_ID oidFound;
 
     for (nItem = 0; nItem < m_lstItems.num; nItem++)
     {
@@ -1589,13 +1589,13 @@ int CItemRepository::FindItemWithBaseItemType(unsigned char nItemType, int nInde
     return OBJECT_INVALID;
 }
 // PC 0x0055F130 GOG 0x0055F2A0 Xbox 0x001EF280
-unsigned long CItemRepository::FindItemWithTag(const CExoString& sTag)
+OBJECT_ID CItemRepository::FindItemWithTag(const CExoString& sTag)
 {
     int nItem;
     CSWSItem* pItem;
     CItemRepository* pRepository;
     CServerExoApp* pServerExoApp;
-    int oidItem;
+    OBJECT_ID oidItem;
 
     for (nItem = 0; nItem < m_lstItems.num; nItem++)
     {
@@ -1682,7 +1682,7 @@ BOOL CItemRepository::RemoveItem(CSWSItem* pItem)
     return FALSE;
 }
 // PC 0x0055F2B0 GOG 0x0055F420 Xbox 0x001EF400
-void CItemRepository::ClearNewItems(CExoArrayList<unsigned long>& lstNewItems)
+void CItemRepository::ClearNewItems(CExoArrayList<OBJECT_ID>& lstNewItems)
 {
     CServerExoApp* pServerExoApp;
     CSWSItem* pItem;
@@ -1707,7 +1707,7 @@ int CItemRepository::GetMatchingItemCount(CSWSItem* pItem)
     BOOL bFound = FALSE;
     for (nIndex = 0; nIndex < m_lstItems.num; nIndex++)
     {
-        unsigned long oidItem = m_lstItems[nIndex];
+        OBJECT_ID oidItem = m_lstItems[nIndex];
         pMatch = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
         if (pMatch != NULL && pMatch->m_nBaseItem == pItem->m_nBaseItem &&
             pMatch->m_nModelVariation == pItem->m_nModelVariation &&
@@ -1747,7 +1747,7 @@ CSWSItem* CItemRepository::ItemListGetItem(int nIndex)
     return pItem;
 }
 // PC 0x0055F3E0 GOG 0x0055F550 Xbox 0x001EF530
-unsigned long CItemRepository::ItemListGetItemObjectID(int nIndex)
+OBJECT_ID CItemRepository::ItemListGetItemObjectID(int nIndex)
 {
     if (nIndex < 0 || nIndex >= m_lstItems.num)
     {
@@ -1776,7 +1776,7 @@ int CItemRepository::CalculateContentsWeight()
     return nWeight;
 }
 // PC 0x0055F450 GOG 0x0055F5C0 Xbox 0x001EF5A0
-int CItemRepository::SetParentId(unsigned long oidParent)
+int CItemRepository::SetParentId(OBJECT_ID oidParent)
 {
     int nItems;
     int i;
@@ -1800,7 +1800,7 @@ int CItemRepository::SetParentId(unsigned long oidParent)
     return nItems;
 }
 // PC 0x0055F4A0 GOG 0x0055F610 Xbox 0x001EF5F0
-void CSWSItem::OpenInventory(unsigned long oidOpener)
+void CSWSItem::OpenInventory(OBJECT_ID oidOpener)
 {
     if (NWSITEM_DEBUG)
     {
@@ -1818,7 +1818,7 @@ void CSWSItem::OpenInventory(unsigned long oidOpener)
         {
             unsigned int nItemCount = m_pItemRepository->m_lstItems.num;
             BOOL bHasItems = nItemCount > 0;
-            unsigned long oidObject = GetId();
+            OBJECT_ID oidObject = GetId();
             g_pAppManager->GetServerExoApp()->GetSWSMessage()
                 ->SendServerToPlayerGuiContainerObject_Open(
                     pPlayer, oidObject, bHasItems);
@@ -3561,7 +3561,7 @@ BOOL CSWSItem::SaveContainerItems(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 // PC 0x00567B10 GOG 0x00567C40 Xbox 0x001F5B20
-CItemRepository::CItemRepository(unsigned long oidOwner, BOOL bPartyInventory)
+CItemRepository::CItemRepository(OBJECT_ID oidOwner, BOOL bPartyInventory)
     : m_lstItems(0)
 {
     m_oidOwner = oidOwner;
@@ -3591,7 +3591,7 @@ BOOL CItemRepository::AddItem(CSWSItem** ppItem, BOOL bMergeItem,
 {
     CGameObject* pOwner;
     CSWSItem* pContainer;
-    unsigned long oidPossessor;
+    OBJECT_ID oidPossessor;
     CSWSCreature* pCreature;
     CSWSItem* pItem;
     CSWSPlayer* pPlayer;
@@ -3684,7 +3684,7 @@ BOOL CItemRepository::AddItem(CSWSItem** ppItem, BOOL bMergeItem,
     {
         for (nItem = 0; nItem < m_lstItems.num; nItem++)
         {
-            unsigned long oidItem = m_lstItems[nItem];
+            OBJECT_ID oidItem = m_lstItems[nItem];
             pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
             if (pItem != NULL)
             {
@@ -3754,7 +3754,7 @@ BOOL CItemRepository::AddItem(CSWSItem** ppItem, BOOL bMergeItem,
         nItem = 0;
         while (nItem < m_lstItems.num)
         {
-            unsigned long oidItem = m_lstItems[nItem];
+            OBJECT_ID oidItem = m_lstItems[nItem];
             pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
             if (pItem != NULL && m_bPartyInventory)
             {
@@ -3806,7 +3806,7 @@ BOOL CItemRepository::AddItem(CSWSItem** ppItem, BOOL bMergeItem,
     return TRUE;
 }
 // PC 0x005680F0 GOG 0x00568220 Xbox 0x001F60E0
-void CSWSItem::CloseInventory(unsigned long oidCloser, BOOL bUpdatePlayer)
+void CSWSItem::CloseInventory(OBJECT_ID oidCloser, BOOL bUpdatePlayer)
 {
     if (m_bInventoryOpen)
     {
@@ -3931,7 +3931,7 @@ void CSWSItem::CloseItemForAllPlayers()
     }
 }
 // PC 0x005685B0 GOG 0x005686E0 Xbox 0x001F6550
-BOOL CSWSItem::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
+BOOL CSWSItem::AcquireItem(CSWSItem** ppItem, OBJECT_ID oidPossessor,
                            BOOL bDisplayFeedback)
 {
     CGameObjectArray* pObjectArray =
@@ -3996,7 +3996,7 @@ BOOL CSWSItem::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
     return bResult;
 }
 // PC 0x00568730 GOG 0x00568860 Xbox 0x001F66D0
-void CSWSItem::DecrementUses(int nPropertyIndex, unsigned long oidUser)
+void CSWSItem::DecrementUses(int nPropertyIndex, OBJECT_ID oidUser)
 {
 
     if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDebugFlags != 0)
@@ -4432,7 +4432,7 @@ void CSWSItem::AddAttackModifierProperties(CExoString& sString)
 // PC 0x00569620 GOG 0x00569750 Xbox 0x001F6D70
 CSWSItem::~CSWSItem()
 {
-    unsigned long oidClient =
+    OBJECT_ID oidClient =
         g_pAppManager->GetClientExoApp()->ServerToClientObjectId(GetId());
     CSWCItem* pClientItem =
         g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidClient);
@@ -4469,7 +4469,7 @@ CSWSItem::~CSWSItem()
     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->RemoveObject(this);
 }
 // PC 0x005697C0 GOG 0x005698F0 Xbox 0x001F6EC0
-void CSWSItem::EventHandler(unsigned long nEventId, unsigned long oidCaller,
+void CSWSItem::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                            void* pEventData, unsigned long nCalendarDay,
                            unsigned long nTimeOfDay)
 {
@@ -4480,7 +4480,7 @@ void CSWSItem::EventHandler(unsigned long nEventId, unsigned long oidCaller,
     }
     else if (nEventId == CServerAIMaster::EVENT_DECREMENT_STACKSIZE)
     {
-        unsigned long oidPossessor = m_oidPossessor;
+        OBJECT_ID oidPossessor = m_oidPossessor;
         CSWSCreature* pCreature =
             g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidPossessor);
         if (m_nStackSize > 1)
@@ -4498,7 +4498,7 @@ void CSWSItem::EventHandler(unsigned long nEventId, unsigned long oidCaller,
         if (m_bDestroyable != FALSE)
         {
             CloseItemForAllPlayers();
-            unsigned long oidPossessor = m_oidPossessor;
+            OBJECT_ID oidPossessor = m_oidPossessor;
             CGameObject* pPossessor =
                 g_pAppManager->GetServerExoApp()->GetGameObject(oidPossessor);
             if (pPossessor != NULL)
@@ -4540,7 +4540,7 @@ void CSWSItem::EventHandler(unsigned long nEventId, unsigned long oidCaller,
     }
 }
 // PC 0x00569A00 GOG 0x00569B30 Xbox 0x001F7100
-void CSWSItem::InitRepository(unsigned long oidOwner)
+void CSWSItem::InitRepository(OBJECT_ID oidOwner)
 {
     if (m_pItemRepository != NULL)
     {
@@ -4560,7 +4560,7 @@ void CSWSItem::ReadContainerItemsFromGff(CResGFF* pRes, CResStruct* pStruct)
     CResStruct itemStruct;
     BOOL bObjectIdSuccess;
     BOOL bFieldSuccess;
-    unsigned long oidItem;
+    OBJECT_ID oidItem;
 #ifndef _XBOX
     CSWSItem* pNewItem;
 #endif

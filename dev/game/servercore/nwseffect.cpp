@@ -75,13 +75,13 @@ void CGameEffect::SetFloat(int nIndex, float fValue)
     m_nParamFloat[nIndex] = fValue;
 }
 // PC 0x00540D40 GOG 0x00540E60 Xbox 0x0020E4D0
-unsigned long CGameEffect::GetObjectID(int nIndex)
+OBJECT_ID CGameEffect::GetObjectID(int nIndex)
 {
     EXOXBOXASSERT(nIndex >= 0 && nIndex < 4);
     return m_oidParamObjectID[nIndex];
 }
 // PC 0x00540D50 GOG 0x00540E70 Xbox 0x0020E4F0
-void CGameEffect::SetObjectID(int nIndex, unsigned long oidValue)
+void CGameEffect::SetObjectID(int nIndex, OBJECT_ID oidValue)
 {
     EXOXBOXASSERT(nIndex >= 0 && nIndex < 4);
     m_oidParamObjectID[nIndex] = oidValue;
@@ -131,7 +131,7 @@ int CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     unsigned long nExpireTime = m_nExpireTime;
     pRes->WriteFieldDWORD(pStruct, nExpireDay, "ExpireDay");
     pRes->WriteFieldDWORD(pStruct, nExpireTime, "ExpireTime");
-    unsigned long oidCreator = m_oidCreator;
+    OBJECT_ID oidCreator = m_oidCreator;
     pRes->WriteFieldDWORD(pStruct, oidCreator, "CreatorId");
     unsigned long nSpellId = m_nSpellId;
     pRes->WriteFieldDWORD(pStruct, nSpellId, "SpellId");
@@ -190,7 +190,7 @@ int CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     return result;
 }
 // PC 0x00541060 GOG 0x00541180 Xbox 0x0020E840
-void CGameEffect::SetCreator(unsigned long oidCreator)
+void CGameEffect::SetCreator(OBJECT_ID oidCreator)
 {
     CGameObject* pObject =
         g_pAppManager->m_pServerExoApp->GetGameObject(oidCreator);
@@ -938,7 +938,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     if (pRes->GetList(&list, pStruct, "ObjectList") == 1)
     {
         unsigned int m = 0;
-        unsigned long* pObject = m_oidParamObjectID;
+        OBJECT_ID* pObject = m_oidParamObjectID;
         for (; m < 4; m++, pObject++)
         {
             pRes->GetListElement(&element, &list, m);

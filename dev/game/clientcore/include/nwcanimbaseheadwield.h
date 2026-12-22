@@ -46,7 +46,7 @@ public:
     virtual void SetInCutscene(BOOL bInCutscene);
     virtual void UnloadModel(unsigned char nModel);
     virtual void UnloadModel();
-    virtual BOOL Wield(unsigned long nObject, const CExoString& sSlot,
+    virtual BOOL Wield(OBJECT_ID nObject, const CExoString& sSlot,
                        unsigned char nModel, float fScale);
     virtual void HideWieldedItems(const CResRef& sRight, const CResRef& sLeft);
     virtual void ShowWieldedItems();
@@ -73,7 +73,7 @@ public:
     virtual void HideHeadItem();
     virtual void ShowHeadItem();
     virtual int GetBoundingRect(CSWGuiExtent& extent);
-    virtual void SetHeadItem(unsigned long nItem);
+    virtual void SetHeadItem(OBJECT_ID nItem);
 };
 
 #endif

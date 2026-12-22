@@ -80,7 +80,7 @@ CSWSObject* CServerAIList::GetObjectAtPosition(int nPosition)
         return NULL;
     }
 
-    unsigned long oidObject = element[nPosition];
+    OBJECT_ID oidObject = element[nPosition];
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     CGameObject* pGameObject = pServerExoApp->GetGameObject(oidObject);
 
@@ -108,7 +108,7 @@ CSWSObject* CServerAIList::GetNextObject()
         m_nPosition = 0;
     }
 
-    unsigned long oidObject = element[m_nPosition];
+    OBJECT_ID oidObject = element[m_nPosition];
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     CGameObject* pGameObject = pServerExoApp->GetGameObject(oidObject);
 
@@ -124,8 +124,8 @@ CSWSObject* CServerAIList::GetNextObject()
 // Dead code: not in the PC executable
 BOOL CServerAIMaster::GetPendingEvent(unsigned long* pnCalendarDay,
                                       unsigned long* pnTimeOfDay,
-                                      unsigned long* poidCaller,
-                                      unsigned long* poidObject,
+                                      OBJECT_ID* poidCaller,
+                                      OBJECT_ID* poidObject,
                                       unsigned long* pnEventId,
                                       void** ppEventData)
 {
@@ -168,7 +168,7 @@ BOOL CServerAIMaster::EventPending(unsigned long nCalendarDay,
 }
 
 // PC 0x004DC9A0 GOG 0x004DCD90 Xbox 0x001721D0
-void LogEventAddGetObject(unsigned long oidObject, CExoString& sName,
+void LogEventAddGetObject(OBJECT_ID oidObject, CExoString& sName,
                           CExoString& sType)
 {
     CSWSObject* pObject = NULL;
@@ -275,7 +275,7 @@ void LogEventAddGetObject(unsigned long oidObject, CExoString& sName,
 
 
 // PC 0x004DCBC0 GOG 0x004DCFB0 Xbox 0x001723F0
-static void LogEventAdd(unsigned long oidCaller, unsigned long oidObject,
+static void LogEventAdd(OBJECT_ID oidCaller, OBJECT_ID oidObject,
                         unsigned long nEventId, void* pEventData)
 {
     CScriptEvent* pScriptEvent = (CScriptEvent*)pEventData;
@@ -540,7 +540,7 @@ int CServerAIMaster::OnItemPropertyRemoved(CSWSItem* pItem,
                                                          pCreature, nIndex);
 }
 // PC 0x004DD570 GOG 0x004DCCB0 Xbox 0x001720F0
-BOOL CServerAIList::RemoveObject(unsigned long oidObject)
+BOOL CServerAIList::RemoveObject(OBJECT_ID oidObject)
 {
     if (Contains(oidObject) != 0)
     {
@@ -574,13 +574,13 @@ BOOL CServerAIMaster::RemoveObject(CSWSObject* pObject)
     return FALSE;
 }
 
-void LogEventAddGetObject(unsigned long oidObject, CExoString& sName,
+void LogEventAddGetObject(OBJECT_ID oidObject, CExoString& sName,
                           CExoString& sType);
 // PC 0x004DD610 GOG 0x004DD730 Xbox 0x00172AF0
 BOOL CServerAIMaster::AddEventAbsoluteTime(unsigned long nCalendarDay,
                                   unsigned long nTimeOfDay,
-                                  unsigned long oidCaller,
-                                  unsigned long oidObject,
+                                  OBJECT_ID oidCaller,
+                                  OBJECT_ID oidObject,
                                   unsigned long nEventId, void* pEventData)
 {
     if (g_bLogEventAdd != FALSE)
@@ -920,7 +920,7 @@ CServerAIList::CServerAIList()
 }
 
 // Dead code: not in the PC executable
-BOOL CServerAIList::AddObject(unsigned long oidObject)  // Xbox 0x002C2710
+BOOL CServerAIList::AddObject(OBJECT_ID oidObject)  // Xbox 0x002C2710
 {
     AddUnique(oidObject);
     return TRUE;
@@ -971,8 +971,8 @@ BOOL CServerAIMaster::SetAILevel(CSWSObject* pObject, int nAILevel)
 }
 // PC 0x004DE130 GOG 0x004DE250 Xbox 0x00173160
 BOOL CServerAIMaster::AddEventDeltaTime(
-    unsigned long nDayDelta, unsigned long nTimeDelta, unsigned long oidCaller,
-    unsigned long oidObject, unsigned long nEventId, void* pEventData)
+    unsigned long nDayDelta, unsigned long nTimeDelta, OBJECT_ID oidCaller,
+    OBJECT_ID oidObject, unsigned long nEventId, void* pEventData)
 {
     unsigned long nNowTime;
     unsigned long nNowDay;
@@ -1300,8 +1300,8 @@ void CServerAIMaster::UpdateState()
             {
                 unsigned long nCalendarDay;
                 unsigned long nTimeOfDay;
-                unsigned long oidCaller;
-                unsigned long oidObject;
+                OBJECT_ID oidCaller;
+                OBJECT_ID oidObject;
                 unsigned long nEventId;
                 void* pEventData;
 
@@ -1511,7 +1511,7 @@ CServerAIMaster::~CServerAIMaster()
 
 // PC 0x006009E0 GOG 0x006009C0 Xbox 0x0021F550
 void CServerAIMaster::AdjustTargetAndWitnessReputations(
-    unsigned long oidTarget, unsigned long oidActor, int nAction)
+    OBJECT_ID oidTarget, OBJECT_ID oidActor, int nAction)
 {
 }
 

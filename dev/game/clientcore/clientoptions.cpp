@@ -628,7 +628,7 @@ void CClientOptions::SetFrameBuffer(unsigned long nFrameBuffer)  // PC 0x0066D4D
                 {
                     pCreature->DeleteVisualEffect(8002);
                     Vector vOffset;
-                    pCreature->AddVisualEffect(8000, 0, 2130706432, 2130706432,
+                    pCreature->AddVisualEffect(8000, 0, OBJECT_INVALID, OBJECT_INVALID,
                                                0, 0, vOffset);
                 }
             }
@@ -649,7 +649,7 @@ void CClientOptions::SetFrameBuffer(unsigned long nFrameBuffer)  // PC 0x0066D4D
                 {
                     pCreature->DeleteVisualEffect(8000);
                     Vector vOffset;
-                    pCreature->AddVisualEffect(8002, 0, 2130706432, 2130706432,
+                    pCreature->AddVisualEffect(8002, 0, OBJECT_INVALID, OBJECT_INVALID,
                                                0, 0, vOffset);
                 }
             }
@@ -1545,7 +1545,7 @@ void CClientOptions::SetWindMode(unsigned char nMode)  // Xbox 0x0005F170
     {
         CSWCObject* pObject;
         CSWCCreature* pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
-        unsigned long oidPlayer;
+        OBJECT_ID oidPlayer;
         if (pPlayer != NULL)
         {
             oidPlayer = pPlayer->m_nId;

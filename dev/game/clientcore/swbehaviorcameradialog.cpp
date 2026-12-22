@@ -44,8 +44,8 @@ void CSWBehaviorCameraDialog::ApplyCameraShot()
     m_pObject->SetOrientation(m_qCameraOrientation);
 }
 // PC 0x0070FF30 GOG 0x0070FC80 Xbox 0x00109D10
-int CSWBehaviorCameraDialog::GetLineOfActionSide(unsigned long oidFirst,
-                                                 unsigned long oidSecond)
+int CSWBehaviorCameraDialog::GetLineOfActionSide(OBJECT_ID oidFirst,
+                                                 OBJECT_ID oidSecond)
 {
     for (int i = 0; i < 4; i++)
     {
@@ -406,8 +406,8 @@ int CSWBehaviorCameraDialog::GetSideUnobstructed()
     }
 }
 // PC 0x00711C50 GOG 0x007119A0 Xbox 0x0010BD30
-int CSWBehaviorCameraDialog::AddCalculatedLineOfAction(unsigned long oidFirst,
-                                                       unsigned long oidSecond)
+int CSWBehaviorCameraDialog::AddCalculatedLineOfAction(OBJECT_ID oidFirst,
+                                                       OBJECT_ID oidSecond)
 {
     int i;
     int nSide;
@@ -524,8 +524,8 @@ int CSWBehaviorCameraDialog::Control(float fTimeStep)
     return 1;
 }
 // PC 0x00711FF0 GOG 0x00711D40 Xbox 0x0010C0D0
-void CSWBehaviorCameraDialog::SetShot(unsigned long oidFirst,
-                                     unsigned long oidSecond,
+void CSWBehaviorCameraDialog::SetShot(OBJECT_ID oidFirst,
+                                     OBJECT_ID oidSecond,
                                      int const& nShot,
                                      float const& fFirstHeight,
                                      float const& fSecondHeight,

@@ -38,7 +38,7 @@ public:
     virtual void TurnOffShadows();
     virtual void EnableDistortion();
     virtual void DisableDistortion();
-    virtual void SetHeadItem(unsigned long nItemId)  // PC 0x006F36B0 GOG 0x006F3EB0 Xbox 0x000C2E30
+    virtual void SetHeadItem(OBJECT_ID nItemId)  // PC 0x006F36B0 GOG 0x006F3EB0 Xbox 0x000C2E30
     {
         m_nHeadItem = nItemId;
     }
@@ -53,7 +53,7 @@ public:
     int m_nEnvMapType;
 
     CAurObject* m_pHeadModel;
-    unsigned long m_nHeadItem;
+    OBJECT_ID m_nHeadItem;
 };
 
 #endif

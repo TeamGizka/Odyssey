@@ -17,7 +17,7 @@
 #define NWSSTORE_DEBUG 0
 
 // PC 0x00570AE0 GOG 0x00570C10 Xbox 0x0025DC60
-CSWSStore::CSWSStore(unsigned long oidStore)
+CSWSStore::CSWSStore(OBJECT_ID oidStore)
     : CSWSObject(CGameObject::OBJECT_TYPE_STORE, oidStore, 0)
 {
     m_nInventoryIndex = 0;
@@ -34,7 +34,7 @@ void CSWSStore::AIUpdate()
 
 // Dead code: not in the PC executable
 int CSWSStore::CalculateItemBuyPrice(CSWSItem* pItem,
-                                               unsigned long oidCreature)
+                                               OBJECT_ID oidCreature)
 {
     if (pItem->m_bPlotObject != FALSE)
     {
@@ -54,7 +54,7 @@ int CSWSStore::CalculateItemBuyPrice(CSWSItem* pItem,
 
 // Dead code: not in the PC executable
 int CSWSStore::CalculateItemSellPrice(CSWSItem* pItem,
-                                                unsigned long oidCreature)
+                                                OBJECT_ID oidCreature)
 {
     if (pItem->m_bPlotObject != FALSE)
     {
@@ -73,7 +73,7 @@ int CSWSStore::RemoveItem(CSWSItem* pItem)
     return m_pItemRepository->RemoveItem(pItem);
 }
 // PC 0x00570BE0 GOG 0x00570D10 Xbox 0x0025DC20
-BOOL CSWSStore::GetItemInInventory(unsigned long oidItem)
+BOOL CSWSStore::GetItemInInventory(OBJECT_ID oidItem)
 {
     CServerExoApp* pServerExoApp;
     CSWSItem* pItem;
@@ -95,7 +95,7 @@ CSWSStore::~CSWSStore()
     CSWSModule* pModule = g_pAppManager->m_pServerExoApp->GetModule();
     if (pModule != NULL)
     {
-        unsigned long oidObject = m_nId;
+        OBJECT_ID oidObject = m_nId;
         pModule->RemoveObjectFromLookupTable(m_sTag, oidObject);
     }
 }
@@ -169,7 +169,7 @@ void CSWSStore::RemoveFromArea()
 {
 }
 // PC 0x00570F10 GOG 0x00571040 Xbox 0x0025DFC0
-void CSWSStore::EventHandler(unsigned long nEventId, unsigned long oidCaller,
+void CSWSStore::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                              void* pEventData, unsigned long nCalendarDay,
                              unsigned long nTimeOfDay)
 {
@@ -208,18 +208,18 @@ BOOL CSWSStore::SellItem(CSWSItem* pItem, CSWSCreature* pCreature)
         pNewItem->CopyItem(pItem);
         pNewItem->m_bInfinite = 0;
         pNewItem->m_nStackSize = 1;
-        unsigned long oidCaller = m_nId;
+        OBJECT_ID oidCaller = m_nId;
         return pCreature->AcquireItem(&pNewItem, oidCaller, OBJECT_INVALID, 1);
     }
     else if (pItem->m_nStackSize > 1)
     {
         CSWSItem* pSplitItem = pItem->SplitItem(1);
-        unsigned long oidCaller = m_nId;
+        OBJECT_ID oidCaller = m_nId;
         return pCreature->AcquireItem(&pSplitItem, oidCaller, OBJECT_INVALID, 1);
     }
     else if (m_pItemRepository->RemoveItem(pItem))
     {
-        unsigned long oidCaller = m_nId;
+        OBJECT_ID oidCaller = m_nId;
         return pCreature->AcquireItem(&pItem, oidCaller, OBJECT_INVALID, 1);
     }
     return FALSE;
@@ -272,7 +272,7 @@ BOOL CSWSStore::LoadStore(CResGFF* pRes, CResStruct* pStruct, BOOL bFromTemplate
         {
             pItem = NULL;
             pRes->GetListElement(&cItemStruct, &cItemList, nIndex);
-            unsigned long oidItem = pRes->ReadFieldDWORD(
+            OBJECT_ID oidItem = pRes->ReadFieldDWORD(
                 &cItemStruct, "ObjectId", bSuccess, OBJECT_INVALID);
             if (g_pAppManager->GetServerExoApp()->GetGameObject(oidItem) == NULL)
             {
@@ -319,11 +319,11 @@ BOOL CSWSStore::LoadStore(CResGFF* pRes, CResStruct* pStruct, BOOL bFromTemplate
     {
         if (AddItemToInventory(&lstItems[i]) && pItem != NULL)
         {
-            unsigned long oidStore = m_nId;
+            OBJECT_ID oidStore = m_nId;
             lstItems[i]->SetPossessor(oidStore, 1, 1, OBJECT_INVALID);
         }
     }
-    unsigned long oidStore = m_nId;
+    OBJECT_ID oidStore = m_nId;
     g_pAppManager->GetServerExoApp()->GetModule()->AddObjectToLookupTable(
         m_sTag, oidStore);
     return TRUE;
@@ -335,7 +335,7 @@ BOOL CSWSStore::AcquireItem(CSWSItem* pItem, BOOL bAppend)
         return FALSE;
 
     pItem->SetIdentified(1);
-    unsigned long oidPossessor = pItem->m_oidPossessor;
+    OBJECT_ID oidPossessor = pItem->m_oidPossessor;
     CGameObject* pPossessor = g_pAppManager->m_pServerExoApp->GetGameObject(
         oidPossessor);
     if (pPossessor != NULL)

@@ -47,7 +47,7 @@ CSWSPlayer::~CSWSPlayer()
     m_pPlayerLUO = NULL;
 }
 // PC 0x0059D660 GOG 0x0059D6D0 Xbox 0x001E0B70
-void CSWSPlayerCharSheetGUI::SetCreatureDisplayed(unsigned long oidCreature)
+void CSWSPlayerCharSheetGUI::SetCreatureDisplayed(OBJECT_ID oidCreature)
 {
     if (m_oidCreatureDisplayed != oidCreature)
     {
@@ -80,7 +80,7 @@ void CSWSPlayerInventoryGUI::SetOpen(BOOL bOpen)
 }
 
 // Dead code: not in the PC executable
-void CSWSPlayerContainerGUI::SetOpen(CSWSPlayer* pPlayer, unsigned long oidContainer,
+void CSWSPlayerContainerGUI::SetOpen(CSWSPlayer* pPlayer, OBJECT_ID oidContainer,
                                      BOOL bOpen)
 {
     if (m_oidContainer != oidContainer)
@@ -242,7 +242,7 @@ CSWSPlayerLastUpdateObject* CSWSPlayer::CreateNewPlayerLastUpdateObject()
     return m_pPlayerLUO;
 }
 // PC 0x0059DC50 GOG 0x0059DCC0 Xbox 0x001E1050
-BOOL CSWSPlayer::PermittedToDisplayCharacterSheet(unsigned long oidCreature)
+BOOL CSWSPlayer::PermittedToDisplayCharacterSheet(OBJECT_ID oidCreature)
 {
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     if (pServerExoApp == NULL)
@@ -269,7 +269,7 @@ unsigned long CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPl
 {
     int nUpdate = 0;
     BOOL bOtherCreature = FALSE;
-    unsigned long oidCreature = m_oidCreatureDisplayed;
+    OBJECT_ID oidCreature = m_oidCreatureDisplayed;
     CSWSCreature* pCreature =
         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCreature);
     if (pCreature == NULL)
@@ -449,7 +449,7 @@ unsigned long CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPl
         }
         if (bOtherCreature == TRUE)
         {
-            unsigned long oidCreature = pCreature->m_nId;
+            OBJECT_ID oidCreature = pCreature->m_nId;
             if (pPlayer->GetGameObject() != NULL &&
                 pPlayer->GetGameObject()->m_nId != oidCreature)
             {
@@ -461,7 +461,7 @@ unsigned long CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPl
     return nUpdate;
 }
 // PC 0x0059E2E0 GOG 0x0059E350 Xbox 0x001E1670
-CLastUpdateObject* CSWSPlayer::GetLastUpdateObject(unsigned long oidObject)
+CLastUpdateObject* CSWSPlayer::GetLastUpdateObject(OBJECT_ID oidObject)
 {
     CExoLinkedListNode* pNode = m_pActiveObjectsLastUpdate->GetHeadPos();
 
@@ -551,7 +551,7 @@ BOOL CSWSPlayer::PackCreatureIntoMessage()
 // PC 0x0059E700 GOG 0x0059E770 Xbox 0x001E1A10
 void CSWSPlayer::SetGameObject(CSWSObject* pObject)
 {
-    unsigned long oidOldObject = m_oidNWSObject;
+    OBJECT_ID oidOldObject = m_oidNWSObject;
     CSWSArea* pOldArea = NULL;
     CSWSArea* pNewArea = NULL;
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
@@ -566,7 +566,7 @@ void CSWSPlayer::SetGameObject(CSWSObject* pObject)
     }
     if (pObject != NULL)
     {
-        unsigned long oidNewObject = pObject->m_nId;
+        OBJECT_ID oidNewObject = pObject->m_nId;
         m_oidNWSObject = oidNewObject;
         pServer = g_pAppManager->m_pServerExoApp;
         if (pServer != NULL)
@@ -693,12 +693,12 @@ int CSWSPlayer::LoadCharacterFromIFO(unsigned long nPlayerIndex,
         return 0;
     }
 
-    unsigned long oidCreature = pRes->ReadFieldDWORD(
+    OBJECT_ID oidCreature = pRes->ReadFieldDWORD(
         &stPlayer, "ObjectId", bSuccess, OBJECT_INVALID);
     CSWSCreature* pCreature = new CSWSCreature(oidCreature, 1);
     SetGameObject((CSWSObject*)pCreature);
     m_oidPCObject = pCreature->GetId();
-    unsigned long oidArea = pRes->ReadFieldDWORD(
+    OBJECT_ID oidArea = pRes->ReadFieldDWORD(
         &stPlayer, "AreaId", bSuccess, 0);
     pCreature->SetInParty(1, 1);
     if (pCreature->m_pStats->ReadStatsFromGff(
@@ -780,7 +780,7 @@ int CSWSPlayer::LoadServerCharacter(CResRef cResRef)
     CSWSObject* pCreature =
         (CSWSObject*)new CSWSCreature(OBJECT_INVALID, 1);
     SetGameObject(pCreature);
-    unsigned long oidCreature = pCreature->m_nId;
+    OBJECT_ID oidCreature = pCreature->m_nId;
     m_oidPCObject = oidCreature;
     m_nCharacterType = CHARACTER_TYPE_SERVER;
 

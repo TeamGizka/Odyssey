@@ -74,7 +74,7 @@ void CClientExoApp::JournalUpdated(int nType, int nIndex,
     m_pcExoAppInternal->JournalUpdated(nType, nIndex, sName);
 }
 // PC 0x00638580 GOG 0x00638470 Xbox 0x0001A210
-BOOL CClientExoApp::GetObjectName(unsigned long oidObject, CExoString& sName)
+BOOL CClientExoApp::GetObjectName(OBJECT_ID oidObject, CExoString& sName)
 {
     return m_pcExoAppInternal->GetObjectName(oidObject, sName);
 }
@@ -213,7 +213,7 @@ CSWCCreature* CClientExoApp::GetPlayerCreature()
     return m_pcExoAppInternal->GetPlayerCreature();
 }
 // PC 0x00638780 GOG 0x00638670 Xbox 0x0001A3A0
-unsigned long CClientExoApp::GetPlayerCreatureId()
+OBJECT_ID CClientExoApp::GetPlayerCreatureId()
 {
     return m_pcExoAppInternal->m_nPlayerCreatureId;
 }
@@ -228,61 +228,61 @@ CGameObjectArray* CClientExoApp::GetGameObjectArray()
     return m_pcExoAppInternal->m_pGameObjectArray;
 }
 // PC 0x006387B0 GOG 0x006386A0 Xbox 0x0001A3D0
-CSWCObject* CClientExoApp::GetGameObject(unsigned long oidObject)
+CSWCObject* CClientExoApp::GetGameObject(OBJECT_ID oidObject)
 {
     return (CSWCObject*)m_pcExoAppInternal->GetGameObject(oidObject);
 }
 // PC 0x006387E0 GOG 0x006386D0 Xbox 0x0001A400
-CSWCPlayer* CClientExoApp::GetPlayerByGameObjectID(unsigned long oidObject)
+CSWCPlayer* CClientExoApp::GetPlayerByGameObjectID(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetPlayerByGameObjectID(oidObject);
 }
 // PC 0x006387F0 GOG 0x006386E0 Xbox 0x0001A410
-CSWCItem* CClientExoApp::GetItemByGameObjectID(unsigned long nId)
+CSWCItem* CClientExoApp::GetItemByGameObjectID(OBJECT_ID nId)
 {
     return m_pcExoAppInternal->GetItemByGameObjectID(nId);
 }
 // PC 0x00638800 GOG 0x006386F0 Xbox 0x0001A420
-CSWCCreature* CClientExoApp::GetCreatureByGameObjectID(unsigned long nId)
+CSWCCreature* CClientExoApp::GetCreatureByGameObjectID(OBJECT_ID nId)
 {
     return m_pcExoAppInternal->GetCreatureByGameObjectID(nId);
 }
 // PC 0x00638810 GOG 0x00638700 Xbox 0x0001A430
-CSWCArea* CClientExoApp::GetAreaByGameObjectID(unsigned long oidObject)
+CSWCArea* CClientExoApp::GetAreaByGameObjectID(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetAreaByGameObjectID(oidObject);
 }
 // PC 0x00638820 GOG 0x00638710 Xbox 0x0001A440
-CSWCTrigger* CClientExoApp::GetTriggerByGameObjectID(unsigned long oidObject)
+CSWCTrigger* CClientExoApp::GetTriggerByGameObjectID(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetTriggerByGameObjectID(oidObject);
 }
 // PC 0x00638830 GOG 0x00638720 Xbox 0x0001A450
 CSWCProjectile* CClientExoApp::GetProjectileByGameObjectID(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetProjectileByGameObjectID(oidObject);
 }
 // PC 0x00638840 GOG 0x00638730 Xbox 0x0001A460
 CSWCPlaceable* CClientExoApp::GetPlaceableByGameObjectID(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetPlaceableByGameObjectID(oidObject);
 }
 // PC 0x00638850 GOG 0x00638740 Xbox 0x0001A470
-CSWCDoor* CClientExoApp::GetDoorByGameObjectID(unsigned long oidObject)
+CSWCDoor* CClientExoApp::GetDoorByGameObjectID(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetDoorByGameObjectID(oidObject);
 }
 // PC 0x00638860 GOG 0x00638750 Xbox 0x0001A480
 CSWCAreaOfEffectObject* CClientExoApp::GetAreaOfEffectByGameObjectID(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetAreaOfEffectByGameObjectID(oidObject);
 }
 // PC 0x00638870 GOG 0x00638760 Xbox 0x0001A490
 CSWCSoundObject* CClientExoApp::GetSoundObjectByGameObjectID(
-    unsigned long oidObject)
+    OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->GetSoundObjectByGameObjectID(oidObject);
 }
@@ -304,7 +304,7 @@ BOOL CClientExoApp::GetPauseState(unsigned char nPauseType)
 }
 // PC 0x006388A0 GOG 0x00638790 Xbox 0x0001A4C0
 void CClientExoApp::SetPauseState(unsigned char nPauseState, BOOL bPause,
-                                 CExoLinkedList<unsigned long>* pExclusionList)
+                                 CExoLinkedList<OBJECT_ID>* pExclusionList)
 {
     m_pcExoAppInternal->SetPauseState(nPauseState, bPause,
                                              pExclusionList);
@@ -316,7 +316,7 @@ void CClientExoApp::ReprocessExclusionList()
     m_pcExoAppInternal->ReprocessExclusionList();
 }
 // PC 0x006388B0 GOG 0x006387A0 Xbox 0x0001A4D0
-CWorldTimer* CClientExoApp::GetActiveTimer(unsigned long nTimer)
+CWorldTimer* CClientExoApp::GetActiveTimer(OBJECT_ID nTimer)
 {
     return m_pcExoAppInternal->GetActiveTimer(nTimer);
 }
@@ -328,7 +328,7 @@ void CClientExoApp::ClearPauseExclusionList()
 }
 
 // Dead code: not in the PC executable
-void CClientExoApp::AddToPauseExclusionList(unsigned long oidObject)
+void CClientExoApp::AddToPauseExclusionList(OBJECT_ID oidObject)
 {
     m_pcExoAppInternal->AddToPauseExclusionList(oidObject);
 }
@@ -417,12 +417,12 @@ void CClientExoApp::ServerModeChange(unsigned char nServerMode)
     m_pcExoAppInternal->ServerModeChange(nServerMode);
 }
 // PC 0x006389A0 GOG 0x00638890 Xbox 0x0001A5B0
-void CClientExoApp::AddObjectToHitcheckIgnoreList(unsigned long oidObject)
+void CClientExoApp::AddObjectToHitcheckIgnoreList(OBJECT_ID oidObject)
 {
     m_pcExoAppInternal->AddObjectToHitcheckIgnoreList(oidObject);
 }
 // PC 0x006389B0 GOG 0x006388A0 Xbox 0x0001A5C0
-void CClientExoApp::RemoveObjectFromHitcheckIgnoreList(unsigned long oidObject)
+void CClientExoApp::RemoveObjectFromHitcheckIgnoreList(OBJECT_ID oidObject)
 {
     m_pcExoAppInternal->RemoveObjectFromHitcheckIgnoreList(oidObject);
 }
@@ -432,7 +432,7 @@ void CClientExoApp::EmptyHitcheckIgnoreList()
     m_pcExoAppInternal->EmptyHitcheckIgnoreList();
 }
 // PC 0x006389D0 GOG 0x006388C0 Xbox 0x0001A5E0
-int CClientExoApp::SetPlayerCreature(unsigned long oidObject)
+int CClientExoApp::SetPlayerCreature(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->SetPlayerCreature(oidObject);
 }
@@ -465,7 +465,7 @@ BOOL CClientExoApp::MainLoop()
     return m_pcExoAppInternal->MainLoop();
 }
 // PC 0x00638A30 GOG 0x00638920 Xbox 0x0001A630
-int CClientExoApp::CreatureAcquireItem(unsigned long oidObject,
+int CClientExoApp::CreatureAcquireItem(OBJECT_ID oidObject,
                                        const CResRef& cResRef)
 {
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
@@ -710,20 +710,20 @@ CGuiAreaLoadscreen* CClientExoApp::StartLoadBar(int nType, char* sImage, BOOL bS
 }
 // PC 0x00638BF0 GOG 0x00638AE0 Xbox 0x0001A760
 void CClientExoApp::AddObjectModelDirectlyToIgnoreList(
-    unsigned long oidObject, List<CAurObject*>* pIgnoreList)
+    OBJECT_ID oidObject, List<CAurObject*>* pIgnoreList)
 {
     m_pcExoAppInternal->AddObjectModelDirectlyToIgnoreList(oidObject,
                                                                   pIgnoreList);
 }
 
 // Dead code: not in the PC executable
-unsigned long CClientExoApp::GetLastDialogSpeaker()
+OBJECT_ID CClientExoApp::GetLastDialogSpeaker()
 {
     return m_pcExoAppInternal->m_oidLastDialogSpeaker;
 }
 
 // Dead code: not in the PC executable
-void CClientExoApp::SetLastDialogSpeaker(unsigned long oidSpeaker)
+void CClientExoApp::SetLastDialogSpeaker(OBJECT_ID oidSpeaker)
 {
     m_pcExoAppInternal->m_oidLastDialogSpeaker = oidSpeaker;
 }
@@ -815,7 +815,7 @@ CSWGuiManager* CClientExoApp::GetSWGuiManager()
     return m_pcExoAppInternal->m_pSWGuiManager;
 }
 // PC 0x00638CB0 GOG 0x00638BA0 Xbox 0x0001A810
-unsigned long CClientExoApp::ServerToClientObjectId(unsigned long oidServer)
+OBJECT_ID CClientExoApp::ServerToClientObjectId(OBJECT_ID oidServer)
 {
     return m_pcExoAppInternal->ServerToClientObjectId(oidServer);
 }
@@ -935,7 +935,7 @@ void CClientExoApp::IndicateObject(CSWCObject* pObject, int nFlags)
     m_pcExoAppInternal->IndicateObject(pObject, nFlags);
 }
 // PC 0x00638DE0 GOG 0x00638CE0 Xbox 0x0001A930
-int CClientExoApp::ReattachCreatureToScene(unsigned long oidObject)
+int CClientExoApp::ReattachCreatureToScene(OBJECT_ID oidObject)
 {
     return oidObject != m_pcExoAppInternal->m_oidReattachedCreature;
 }
@@ -945,7 +945,7 @@ void CClientExoApp::ResetDriveAcceleration()
     m_pcExoAppInternal->ResetDriveAcceleration();
 }
 // PC 0x00638E10 GOG 0x00638D10 Xbox 0x0001A960
-void CClientExoApp::BarkString(unsigned long oidObject, const CExoString& sText,
+void CClientExoApp::BarkString(OBJECT_ID oidObject, const CExoString& sText,
                               const CResRef& cSound, int nFlags)
 {
     m_pcExoAppInternal->BarkString(oidObject, sText, cSound, nFlags);
@@ -1018,7 +1018,7 @@ void CClientExoApp::SetGameSpeed(float fSpeed)
     m_pcExoAppInternal->SetGameSpeed(fSpeed);
 }
 // PC 0x00638ED0 GOG 0x00638DD0 Xbox 0x0001AA20
-void CClientExoApp::SetLastPartyMemberTempKilled(unsigned long oidObject)
+void CClientExoApp::SetLastPartyMemberTempKilled(OBJECT_ID oidObject)
 {
     m_pcExoAppInternal->SetLastPartyMemberTempKilled(oidObject);
 }
@@ -1034,7 +1034,7 @@ void CClientExoApp::SetCanSendDialog(BOOL bCanSend)
     m_pcExoAppInternal->SetCanSendDialog(bCanSend);
 }
 // PC 0x00638EF0 GOG 0x00638DF0 Xbox 0x0001AA40
-int CClientExoApp::GetCanSendDialog(unsigned long oidSpeaker, unsigned long oidListener,
+int CClientExoApp::GetCanSendDialog(OBJECT_ID oidSpeaker, OBJECT_ID oidListener,
                                     CSWSDialog* pDialog)
 {
     return m_pcExoAppInternal->GetCanSendDialog(oidSpeaker, oidListener, pDialog);
@@ -1062,13 +1062,13 @@ int CClientExoApp::GetDialogModelsSent()
     return m_pcExoAppInternal->m_bDialogModelsSent;
 }
 // PC 0x00638F20 GOG 0x00638E20 Xbox 0x0001AA70
-int CClientExoApp::GetClientRangedAnimation(unsigned long oidAttacker, int nAttackType, BOOL bOverride,
+int CClientExoApp::GetClientRangedAnimation(OBJECT_ID oidAttacker, int nAttackType, BOOL bOverride,
                                             int nOverrideAnimation)
 {
     return m_pcExoAppInternal->GetClientRangedAnimation(oidAttacker, nAttackType, 0, 0);
 }
 // PC 0x00638F40 GOG 0x00638E40 Xbox 0x0001AA90
-int CClientExoApp::GetClientMeleeAnimation(unsigned long oidAttacker, unsigned long oidTarget,
+int CClientExoApp::GetClientMeleeAnimation(OBJECT_ID oidAttacker, OBJECT_ID oidTarget,
                                            unsigned short nAnimation, int nAttack, BOOL bOverride,
                                            int nOverrideAnimation)
 {
@@ -1105,7 +1105,7 @@ int CClientExoApp::GetLoadFromIFO()
     return m_pcExoAppInternal->m_nLoadFromIFO;
 }
 // PC 0x00638FD0 GOG 0x00638ED0 Xbox 0x0001AB10
-void CClientExoApp::SetLastTarget(unsigned long oidObject, BOOL bChanged)
+void CClientExoApp::SetLastTarget(OBJECT_ID oidObject, BOOL bChanged)
 {
     m_pcExoAppInternal->SetLastTarget(oidObject, bChanged);
 }
@@ -1134,13 +1134,13 @@ void CClientExoApp::UpdateRoom(const Vector& vPosition)
 }
 // PC 0x00639010 GOG 0x00638F10 Xbox 0x0001AB50
 void CClientExoApp::StartPazaakGame(int nSideDeck, const CExoString& sEndScript, int nWager, BOOL bTutorial,
-                                   unsigned long oidOpponent)
+                                   OBJECT_ID oidOpponent)
 {
     m_pcExoAppInternal->StartPazaakGame(nSideDeck, sEndScript, nWager, bTutorial, oidOpponent);
 }
 // PC 0x00639020 GOG 0x00638F20 Xbox 0x0001AB60
 void CClientExoApp::EndPazaakGame(int nResult, int nWager, BOOL bPlayAgain,
-                                 unsigned long oidOpponent)
+                                 OBJECT_ID oidOpponent)
 {
     m_pcExoAppInternal->EndPazaakGame(nResult, nWager, bPlayAgain,
                                              oidOpponent);
@@ -1156,13 +1156,13 @@ int CClientExoApp::GetPazaakResults(int* pnResult, int* pnWager)
     return nWager;
 }
 // PC 0x00639050 GOG 0x00638F50 Xbox 0x0001AB90
-void CClientExoApp::SetFutureLeader(unsigned long oidObject)
+void CClientExoApp::SetFutureLeader(OBJECT_ID oidObject)
 {
     m_pcExoAppInternal->m_oidFutureLeader = oidObject;
 }
 
 // Dead code: not in the PC executable
-unsigned long CClientExoApp::GetFutureLeader()
+OBJECT_ID CClientExoApp::GetFutureLeader()
 {
     return m_pcExoAppInternal->m_oidFutureLeader;
 }
@@ -1211,7 +1211,7 @@ void CClientExoApp::PlayerFlourishWeapons()
     m_pcExoAppInternal->PlayerFlourishWeapons();
 }
 // PC 0x006390F0 GOG 0x00638FF0 Xbox 0x0001AC30
-void CClientExoApp::AddFloatyText(unsigned long oidObject, unsigned char nType,
+void CClientExoApp::AddFloatyText(OBJECT_ID oidObject, unsigned char nType,
                                int nValue)
 {
     m_pcExoAppInternal->AddFloatyText(oidObject, nType, nValue);
@@ -1267,8 +1267,8 @@ void CClientExoApp::DelayNextEnemyAutoPause()
     m_pcExoAppInternal->DelayNextEnemyAutoPause();
 }
 // PC 0x006391A0 GOG 0x006390A0 Xbox 0x0001ACE0
-int CClientExoApp::ShowTutorialWindow(unsigned char nTutorial, unsigned long nX,
-                                      unsigned long nY, unsigned long nActionParam)
+int CClientExoApp::ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID nX,
+                                      OBJECT_ID nY, unsigned long nActionParam)
 {
     return m_pcExoAppInternal->ShowTutorialWindow(nTutorial, nX, nY, nActionParam);
 }
@@ -1525,13 +1525,13 @@ void CClientExoApp::EnableMouseAtEndOfLoadModuleMovie()  // PC 0x006394C0 GOG 0x
     m_pcExoAppInternal->EnableMouseAtEndOfLoadModuleMovie();
 }
 #ifndef _XBOX
-void CClientExoApp::SetLastClickedOnTarget(unsigned long oidObject)  // PC 0x006394D0 GOG 0x006393D0
+void CClientExoApp::SetLastClickedOnTarget(OBJECT_ID oidObject)  // PC 0x006394D0 GOG 0x006393D0
 {
     m_pcExoAppInternal->m_oidLastClickedOnTarget = oidObject;
 }
 
 // Dead code: not in the PC executable
-unsigned long CClientExoApp::GetLastClickedOnTarget()
+OBJECT_ID CClientExoApp::GetLastClickedOnTarget()
 {
     return m_pcExoAppInternal->m_oidLastClickedOnTarget;
 }
@@ -1648,7 +1648,7 @@ void CClientExoApp::SetSuperModelSet(unsigned char nSuperModelSet)
 }
 #endif
 // Dead code: not in the PC executable
-int CClientExoApp::DontUseThisSetPlayerCreature(unsigned long oidObject)
+int CClientExoApp::DontUseThisSetPlayerCreature(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->DontUseThisSetPlayerCreature(oidObject);
 }

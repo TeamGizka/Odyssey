@@ -31,7 +31,7 @@ class CSWSTagNode
 {
 public:
     char m_sTag[36];
-    unsigned long m_oidObject;
+    OBJECT_ID m_oidObject;
 };
 
 class NWPlayerListItem_st
@@ -156,7 +156,7 @@ public:
         NUM_SCRIPTS
     };
 
-    void EventHandler(unsigned long nEventId, unsigned long oidCaller,
+    void EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                       void* pEventData, unsigned long nCalendarDay,
                       unsigned long nTimeOfDay);
     BOOL AIUpdate();
@@ -164,7 +164,7 @@ public:
     BOOL ComputeInterAreaPath(CPathfindInformation* pPathfind);
     unsigned long GenerateInterAreaDFSSuccessors(int nArea,
                                        CPathfindInformation* pPathfind,
-                                       unsigned long** ppSuccessors);
+                                       OBJECT_ID** ppSuccessors);
     BOOL InterAreaDFS(int nArea, int nDepth, CPathfindInformation* pPathfind);
     unsigned long PlotInterAreaPath(CPathfindInformation* pPathfind,
                           unsigned long nFlags);
@@ -176,14 +176,14 @@ public:
                     unsigned long nDeltaTime);
     void TimeStopSanityCheck();
     int FindTagPositionInTable(char* sTag);
-    BOOL AddObjectToLookupTable(const CExoString& sTag, unsigned long oidObject);
+    BOOL AddObjectToLookupTable(const CExoString& sTag, OBJECT_ID oidObject);
     BOOL RemoveObjectFromLookupTable(const CExoString& sTag,
-                                     unsigned long oidObject);
-    unsigned long FindObjectByTagOrdinal(const CExoString& sTag,
+                                     OBJECT_ID oidObject);
+    OBJECT_ID FindObjectByTagOrdinal(const CExoString& sTag,
+                                     unsigned long nNth);
+    OBJECT_ID FindObjectByTagTypeOrdinal(const CExoString& sTag,
+                                         int nObjectType,
                                          unsigned long nNth);
-    unsigned long FindObjectByTagTypeOrdinal(const CExoString& sTag,
-                                             int nObjectType,
-                                             unsigned long nNth);
     unsigned long GetPrimaryPlayerIndex();
     unsigned long GetPlayerIndexInPlayerList(CSWSPlayer* pPlayer);
     CSWSArea* GetArea();
@@ -225,10 +225,10 @@ public:
     BOOL SaveModuleFinish(CExoString& sPath, CExoString& sName);
     BOOL SavePlayers(CResGFF* pRes, CResStruct* pStruct,
                      const CExoString& sPath,
-                     CExoArrayList<unsigned long>& lstPlayers);
+                     CExoArrayList<OBJECT_ID>& lstPlayers);
     BOOL SaveModuleIFOFinish(CResGFF* pRes, CResStruct* pStruct,
                              CERFFile* pERFFile, CExoString& sPath,
-                             CExoArrayList<unsigned long>& lstPlayers);
+                             CExoArrayList<OBJECT_ID>& lstPlayers);
 
     BOOL SaveStatic(CERFFile* pERFFile, const CExoString& sFileType,
                     unsigned short nResType, BOOL bIsGFF);
@@ -236,21 +236,21 @@ public:
     void PackPlayerCharacterListIntoMessage(CSWSPlayer* pPlayer,
         CExoArrayList<NWPlayerCharacterList_st*>& lstCharacters);
     void UnloadModule();
-    void AddObjectToLimbo(unsigned long oidObject);
+    void AddObjectToLimbo(OBJECT_ID oidObject);
     
     void SaveLimboCreatures(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadLimboCreatures(CResGFF* pRes, CResStruct* pStruct,
                             BOOL bIsSaveGame);
-    void RemoveObjectFromLimbo(unsigned long oidObject);
-    BOOL IsObjectInLimbo(unsigned long oidObject);
+    void RemoveObjectFromLimbo(OBJECT_ID oidObject);
+    BOOL IsObjectInLimbo(OBJECT_ID oidObject);
     void CleanUpLimboList();
-    unsigned long GetWaypoint(const CExoString& sTag);
+    OBJECT_ID GetWaypoint(const CExoString& sTag);
 
     CExoLinkedList<NWModuleExpansion_st> m_lstModuleExpansion;
     CExoLinkedList<NWModuleCutScene_st> m_lstModuleCutScene;
 
     CResRef m_cAreaResRef;
-    unsigned long m_oidArea;
+    OBJECT_ID m_oidArea;
     BOOL m_bAIUpdate;
     CExoLinkedList<NWPlayerListItem_st> m_lstPlayers;
     CExoLocString m_sDescription;
@@ -269,27 +269,27 @@ public:
     unsigned long m_nLastHeartbeatScriptTimeOfDay;
     CExoArrayList<CSWSTagNode> m_aTagLookupTable;
 
-    CExoArrayList<unsigned long> m_pInvisibleCreaturesList;
+    CExoArrayList<OBJECT_ID> m_pInvisibleCreaturesList;
     int m_nUserDefinedEvent;
-    unsigned long m_oidClientEnter;
-    unsigned long m_oidClientLeave;
-    unsigned long m_oidAcquiredItem;
-    unsigned long m_oidItemAcquirer;
-    unsigned long m_oidUnacquiredItem;
-    unsigned long m_oidItemUnacquirer;
-    unsigned long m_oidRestingPlayer;
+    OBJECT_ID m_oidClientEnter;
+    OBJECT_ID m_oidClientLeave;
+    OBJECT_ID m_oidAcquiredItem;
+    OBJECT_ID m_oidItemAcquirer;
+    OBJECT_ID m_oidUnacquiredItem;
+    OBJECT_ID m_oidItemUnacquirer;
+    OBJECT_ID m_oidRestingPlayer;
     unsigned char m_bRestCancelled;
-    unsigned long m_oidDeadPlayer;
-    unsigned long m_oidDyingPlayer;
-    unsigned long m_oidRespawningPlayer;
-    unsigned long m_oidActivatedItem;
-    unsigned long m_oidItemActivator;
-    unsigned long m_oidActivatedTarget;
-    unsigned long m_oidActivatedTarget2;
+    OBJECT_ID m_oidDeadPlayer;
+    OBJECT_ID m_oidDyingPlayer;
+    OBJECT_ID m_oidRespawningPlayer;
+    OBJECT_ID m_oidActivatedItem;
+    OBJECT_ID m_oidItemActivator;
+    OBJECT_ID m_oidActivatedTarget;
+    OBJECT_ID m_oidActivatedTarget2;
     Vector m_vActivatedLocation;
-    unsigned long m_oidLevelingPlayer;
-    unsigned long m_oidItemEquippedBy;
-    unsigned long m_oidEquippedItem;
+    OBJECT_ID m_oidLevelingPlayer;
+    OBJECT_ID m_oidItemEquippedBy;
+    OBJECT_ID m_oidEquippedItem;
     unsigned char m_nMinutesPerHour;
     unsigned char m_nDawnHour;
     unsigned char m_nDuskHour;
@@ -310,11 +310,11 @@ public:
     BOOL m_bIsSaveGame;
     CExoArrayList<CWorldJournalEntry> m_pWorldJournal;
     BOOL m_bModuleLoadFinished;
-    CExoArrayList<unsigned long> m_aGameObjectsLimbo;
+    CExoArrayList<OBJECT_ID> m_aGameObjectsLimbo;
     CERFFile* m_pOutFile;
     CResStruct* m_pERFStruct;
     CResGFF* m_pResIFO;
-    CExoArrayList<unsigned long>* m_apPlayers;
+    CExoArrayList<OBJECT_ID>* m_apPlayers;
     CExoString m_sTag;
     BOOL m_bIsNWMFile;
     CExoString m_sNWMResName;
@@ -326,7 +326,7 @@ public:
     CSWSAreaMap* GetAreaMap() { return m_pAreaMap; }
 
     CSWSAreaMap* m_pAreaMap;
-    unsigned long m_oidAreaCached;
+    OBJECT_ID m_oidAreaCached;
     CSWSArea* m_pAreaCached;
 
 public:

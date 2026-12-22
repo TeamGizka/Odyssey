@@ -77,8 +77,8 @@ void CSWGuiTutorialBox::MessageBoxUnpause(CSWGuiControl* pControl)
     m_bWasPausedByCombat = FALSE;
 }
 // PC 0x00734BE0 GOG 0x00734830 Xbox 0x000EA730
-int CSWGuiTutorialBox::SetTutorialInstigator(unsigned long oidInstigator,
-                                             unsigned long oidTarget,
+int CSWGuiTutorialBox::SetTutorialInstigator(OBJECT_ID oidInstigator,
+                                             OBJECT_ID oidTarget,
                                              unsigned long nActionParam)
 {
     m_oidInstigator = oidInstigator;

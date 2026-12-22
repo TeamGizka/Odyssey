@@ -85,8 +85,8 @@ public:
     void SetOffHandCriticalMultiplier(unsigned char nValue) { m_nOffHandCriticalMultiplier = nValue; }
     void SetOffHandCriticalRange(unsigned char nValue) { m_nOffHandCriticalRange = nValue; }
     void SetOffHandWeaponEquipped(BOOL nValue) { m_nOffHandWeaponEquipped = nValue; }
-    void SetLeftEquipped(unsigned long nValue) { m_oidLeftEquipped = nValue; }
-    void SetRightEquipped(unsigned long nValue) { m_oidRightEquipped = nValue; }
+    void SetLeftEquipped(OBJECT_ID nValue) { m_oidLeftEquipped = nValue; }
+    void SetRightEquipped(OBJECT_ID nValue) { m_oidRightEquipped = nValue; }
     void SetDamageDice(unsigned char nValue) { m_nDamageDice = nValue; }
     void SetDamageDie(unsigned char nValue) { m_nDamageDie = nValue; }
 
@@ -165,12 +165,12 @@ public:
         return m_nOffHandCriticalMultiplier;
     }
 
-    unsigned long GetLeftEquipped()
+    OBJECT_ID GetLeftEquipped()
     {
         return m_oidLeftEquipped;
     }
 
-    unsigned long GetRightEquipped()
+    OBJECT_ID GetRightEquipped()
     {
         return m_oidRightEquipped;
     }
@@ -192,8 +192,8 @@ public:
     unsigned char m_nOffHandCriticalMultiplier;
     CExoArrayList<CCombatInformationNode*> m_pAttackList;
     CExoArrayList<CCombatInformationNode*> m_pDamageList;
-    unsigned long m_oidRightEquipped;
-    unsigned long m_oidLeftEquipped;
+    OBJECT_ID m_oidRightEquipped;
+    OBJECT_ID m_oidLeftEquipped;
     CExoString m_sRightString;
     CExoString m_sLeftString;
     unsigned char m_nDamageDice;

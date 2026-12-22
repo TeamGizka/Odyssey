@@ -270,7 +270,7 @@ int NearestObjectCompare(void* pObjectId, CNearestStruct cNearest)  // Xbox 0x00
 // PC 0x0066FF40 GOG 0x0066FCE0 Xbox 0x0001F3E0
 int TestNearestStruct(void* pObjectId, CNearestStruct cNearest)
 {
-    return (unsigned long)pObjectId == cNearest.m_oidObject;
+    return (OBJECT_ID)pObjectId == cNearest.m_oidObject;
 }
 // PC 0x0066FF50 GOG 0x0066FCF0
 int CClientExoAppInternal::ActionIconToMouseCursor(int nAction, BOOL bMultipleActions)
@@ -324,7 +324,7 @@ void CClientExoAppInternal::ReadPlayBackInputEvents()
     unsigned long nPlayerId;
     BOOL bGuaranteed;
     unsigned long nMessageSize;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
     float fX, fY, fZ;
     BOOL bConnection = FALSE;
     int nNewLines = 0;
@@ -720,7 +720,7 @@ void CClientExoAppInternal::GetDefaultActions()  // PC 0x00670B10 GOG 0x006708B0
     else
         pServerPlayer = NULL;
     CSWGuiMainInterface* pMainInterface = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMainInterface;
-    unsigned long oidTarget = pMainInterface->m_nTargetId;
+    OBJECT_ID oidTarget = pMainInterface->m_nTargetId;
     CSWCObject* pGameObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidTarget);
     if (pPlayer != NULL)
     {
@@ -792,10 +792,10 @@ void CClientExoAppInternal::GetDefaultActions()  // PC 0x00670B10 GOG 0x006708B0
                                 m_aDefaultActions[0].m_pfnAction = (PFNMENUACTION)&CSWCPlaceable::UsePlaceable;
                                 m_aDefaultActions[0].m_oidTarget = pTarget->GetId();
                                 m_aDefaultActions[0].m_resIcon = "i_openplace";
-                                unsigned long oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
+                                OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
                                 CSWSPlayer* pServerPC = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayer);
-                                unsigned long oidServerPC = pServerPC->m_oidPCObject;
-                                unsigned long oidPC = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidServerPC);
+                                OBJECT_ID oidServerPC = pServerPC->m_oidPCObject;
+                                OBJECT_ID oidPC = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidServerPC);
                                 CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidPC);
                                 if (pObject != NULL && pObject->AsSWCCreature() != NULL)
                                 {
@@ -820,10 +820,10 @@ void CClientExoAppInternal::GetDefaultActions()  // PC 0x00670B10 GOG 0x006708B0
                                 m_aDefaultActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCPlaceable::BashPlaceable;
                                 m_aDefaultActions[nAction].m_oidTarget = pTarget->GetId();
                                 m_aDefaultActions[nAction].m_resIcon = "i_attack";
-                                unsigned long oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
+                                OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
                                 CSWSPlayer* pServerPC = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayer);
-                                unsigned long oidServerPC = pServerPC->m_oidPCObject;
-                                unsigned long oidPC = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidServerPC);
+                                OBJECT_ID oidServerPC = pServerPC->m_oidPCObject;
+                                OBJECT_ID oidPC = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidServerPC);
                                 CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidPC);
                                 if (pObject != NULL && pObject->AsSWCCreature() != NULL)
                                 {
@@ -1511,7 +1511,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
 }
 #endif
 #ifndef _XBOX
-void CClientExoAppInternal::HandleMouseOver(unsigned long oidObject,  // PC 0x00672810 GOG 0x006725B0
+void CClientExoAppInternal::HandleMouseOver(OBJECT_ID oidObject,  // PC 0x00672810 GOG 0x006725B0
                                           const Vector& vPosition,
                                           BOOL bForceUpdate)
 {
@@ -1629,7 +1629,7 @@ void CClientExoAppInternal::PlayBackInputEvents()
                     vPosition.m_fX = pEvent->fX;
                     vPosition.m_fY = pEvent->fY;
                     vPosition.m_fZ = pEvent->fZ;
-                    unsigned long oidObject = pEvent->oidObject;
+                    OBJECT_ID oidObject = pEvent->oidObject;
                     CGameObject* pObject;
                     CGameObjectArray* pObjectArray =
                         g_pAppManager->m_pClientExoApp->GetGameObjectArray();
@@ -1839,7 +1839,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                 if (nTargetControl == 1)
                 {
                     Vector vPosition;
-                    unsigned long oidTarget = m_nLastTarget;
+                    OBJECT_ID oidTarget = m_nLastTarget;
                     HandleMouseOver(oidTarget, vPosition, 1);
                 }
                 else
@@ -1866,7 +1866,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                 int nMouseY = g_pGuiMan->m_nHeight - nScreenMouseY;
 #endif
                 EmptyHitcheckIgnoreList();
-                unsigned long oidPlayer = m_nPlayerCreatureId;
+                OBJECT_ID oidPlayer = m_nPlayerCreatureId;
                 AddObjectToHitcheckIgnoreList(oidPlayer);
                 CSWCObject* pHitObject = NULL;
                 BOOL bRetry;
@@ -1935,7 +1935,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                 {
                     if (pHitObject->AsSWCCreature()->m_oidParentCorpse != OBJECT_INVALID)
                     {
-                        unsigned long oidParent = pHitObject->AsSWCCreature()->m_oidParentCorpse;
+                        OBJECT_ID oidParent = pHitObject->AsSWCCreature()->m_oidParentCorpse;
                         CGameObject* pParent = g_pAppManager->GetClientExoApp()->GetGameObject(oidParent);
                         if (pParent != NULL && pParent->AsSWCObject() != NULL)
                             pHitObject = pParent->AsSWCObject();

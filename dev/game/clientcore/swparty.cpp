@@ -56,7 +56,7 @@ void CSWPartyMemberData::SetCombatMessage(unsigned long nMessage)
     }
 }
 // PC 0x00689E70 GOG 0x00689BE0 Xbox 0x0006AB50
-BOOL CSWParty::IsPartyMember(unsigned long oidCreature)
+BOOL CSWParty::IsPartyMember(OBJECT_ID oidCreature)
 {
     int nIndex;
 
@@ -78,7 +78,7 @@ CSWCCreature* CSWParty::RemoveCharacter(int nIndex)
         return NULL;
     }
 
-    unsigned long oidCreature = m_aPartyMemberData[nIndex].m_oidCreature;
+    OBJECT_ID oidCreature = m_aPartyMemberData[nIndex].m_oidCreature;
     CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
         oidCreature);
 
@@ -96,7 +96,7 @@ CSWCCreature* CSWParty::RemoveCharacter(int nIndex)
 // PC 0x00689F30 GOG 0x00689CA0 Xbox 0x0006AC10
 CSWCCreature* CSWParty::GetCharacter(int nIndex)
 {
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     CClientExoApp* pClientExoApp;
 
     if (0 <= nIndex && nIndex < m_nCharacters)
@@ -191,7 +191,7 @@ Vector CSWParty::GetWorldFormationPosition(const Vector& vPosition,
     return vWorldPosition;
 }
 // PC 0x0068A340 GOG 0x0068A0B0 Xbox 0x0006B0B0
-int CSWParty::GetIndex(unsigned long oidCreature)
+int CSWParty::GetIndex(OBJECT_ID oidCreature)
 {
     int nIndex;
 
@@ -209,7 +209,7 @@ int CSWParty::GetIndex(unsigned long oidCreature)
     return -1;
 }
 // PC 0x0068A370 GOG 0x0068A0E0 Xbox 0x0006B0E0
-int CSWParty::RemoveCharacter(unsigned long oidCreature)
+int CSWParty::RemoveCharacter(OBJECT_ID oidCreature)
 {
     int nIndex;
 
@@ -471,10 +471,10 @@ float CSWPartyFollowDataArray::AdvancePointOnPath(float fDistance, int nPathInde
 // PC 0x0068AEC0 GOG 0x0068AC30 Xbox 0x0006BDF0
 void CSWParty::SetLeader(int nIndex)
 {
-    unsigned long oidOldLeader = m_aPartyMemberData[0].m_oidCreature;
+    OBJECT_ID oidOldLeader = m_aPartyMemberData[0].m_oidCreature;
     CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
     CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
-    unsigned long oidLeader = OBJECT_INVALID;
+    OBJECT_ID oidLeader = OBJECT_INVALID;
     float fLeaderPrimaryRange;
     float fLeaderSecondaryRange;
     float fMemberPrimaryRange;
@@ -493,7 +493,7 @@ void CSWParty::SetLeader(int nIndex)
     {
         for (int nMember = 0; nMember < MAX_MEMBERS; ++nMember)
         {
-            unsigned long oidMember = m_aPartyMemberData[nMember].m_oidCreature;
+            OBJECT_ID oidMember = m_aPartyMemberData[nMember].m_oidCreature;
             CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(
                 pServer->ClientToServerObjectId(oidMember));
             if (pCreature != NULL && pCreature->GetStats()->m_bIsPC)
@@ -517,7 +517,7 @@ void CSWParty::SetLeader(int nIndex)
         return;
     }
 
-    unsigned long oidCreature = OBJECT_INVALID;
+    OBJECT_ID oidCreature = OBJECT_INVALID;
     if (GetCharacter(0) != NULL && GetCharacter(0)->GetServerCreature() != NULL)
     {
         oidCreature = GetCharacter(0)->GetServerCreature()->m_oidAttackTarget;
@@ -527,12 +527,12 @@ void CSWParty::SetLeader(int nIndex)
 
     while ((oidCreature = m_aPartyMemberData[0].m_oidCreature) != oidLeader)
     {
-        unsigned long oidFirst = m_aPartyMemberData[0].m_oidCreature;
-        unsigned long oidFirstTarget = m_aPartyMemberData[0].m_oidCombatTarget;
+        OBJECT_ID oidFirst = m_aPartyMemberData[0].m_oidCreature;
+        OBJECT_ID oidFirstTarget = m_aPartyMemberData[0].m_oidCombatTarget;
         int nMember;
         for (nMember = 0; nMember < MAX_MEMBERS - 1; ++nMember)
         {
-            unsigned long oidNext = m_aPartyMemberData[nMember + 1].m_oidCreature;
+            OBJECT_ID oidNext = m_aPartyMemberData[nMember + 1].m_oidCreature;
             m_aPartyMemberData[nMember].m_oidCreature = oidNext;
             m_aPartyMemberData[nMember].m_oidCombatTarget =
                 m_aPartyMemberData[nMember + 1].m_oidCombatTarget;
@@ -583,7 +583,7 @@ void CSWParty::SetLeader(int nIndex)
         }
 
         CSWSPlayer* pPlayer = (CSWSPlayer*)pServer->GetPlayerList()->GetHead();
-        unsigned long oidFirstCreature = m_aPartyMemberData[0].m_oidCreature;
+        OBJECT_ID oidFirstCreature = m_aPartyMemberData[0].m_oidCreature;
         CSWSCreature* pServerLeader = pServer->GetCreatureByGameObjectID(
             pServer->ClientToServerObjectId(oidFirstCreature));
         pServer->GetPartyTable()->SetLeader(pServer->ClientToServerObjectId(oidLeader));
@@ -625,8 +625,8 @@ void CSWParty::SetLeader(int nIndex)
         if (oidOldLeader != m_aPartyMemberData[0].m_oidCreature)
         {
             CExoString sScript("k_hen_leadchng");
-            unsigned long oidClientObject = m_aPartyMemberData[0].m_oidCreature;
-            unsigned long oidScriptObject = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(
+            OBJECT_ID oidClientObject = m_aPartyMemberData[0].m_oidCreature;
+            OBJECT_ID oidScriptObject = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(
                 oidClientObject);
             g_pVirtualMachine->RunScript(&sScript, oidScriptObject,
                                          oidScriptObject != OBJECT_INVALID);
@@ -635,7 +635,7 @@ void CSWParty::SetLeader(int nIndex)
             m_aPartyMemberData[2].m_bWaitingForLeader = TRUE;
         }
 
-        unsigned long oidCombatTarget = m_aPartyMemberData[0].m_oidCombatTarget;
+        OBJECT_ID oidCombatTarget = m_aPartyMemberData[0].m_oidCombatTarget;
         g_pAppManager->GetClientExoApp()->SetLastTarget(oidCombatTarget, 0);
         if (pLeader != NULL)
         {
@@ -787,8 +787,8 @@ BOOL CSWParty::IsPartyInCombat()
     CSWSCreature* pMember;
     int nIndex;
 
-    unsigned long oidPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreatureId();
-    unsigned long oidServer = g_pAppManager->m_pServerExoApp->ClientToServerObjectId(oidPlayer);
+    OBJECT_ID oidPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreatureId();
+    OBJECT_ID oidServer = g_pAppManager->m_pServerExoApp->ClientToServerObjectId(oidPlayer);
     pLeader = g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(oidServer);
     if (pLeader == NULL)
     {
@@ -889,8 +889,8 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
         nEndIndex += 100;
     }
 
-    unsigned long oidLeader = m_pParty->m_aPartyMemberData[0].m_oidCreature;
-    unsigned long oidServerLeader =
+    OBJECT_ID oidLeader = m_pParty->m_aPartyMemberData[0].m_oidCreature;
+    OBJECT_ID oidServerLeader =
         g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidLeader);
     CSWSCreature* pLeader =
         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidServerLeader);
@@ -901,11 +901,11 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
 
     CResRef cMemberAreaResRef;
     CWalkHitInfo cMemberWalkHitInfo;
-    unsigned long oidServerMember1 =
+    OBJECT_ID oidServerMember1 =
         g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidLeader);
     CSWSCreature* pMember1 =
         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidServerLeader);
-    unsigned long oidServerMember2 =
+    OBJECT_ID oidServerMember2 =
         g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidLeader);
     CSWSCreature* pMember2 =
         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidServerLeader);
@@ -918,7 +918,7 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
             oidLeader, cMemberAreaResRef, pMember1->m_vPosition,
             m_aPathData[nEndIndex].m_vPosition, fDistance, fWidth, 1,
             &cMemberWalkHitInfo);
-        unsigned long oidBlocker =
+        OBJECT_ID oidBlocker =
             g_pAppManager->GetClientExoApp()->ServerToClientObjectId(
                 cMemberWalkHitInfo.m_oidBlocker);
         if (nResult == CSWSArea::DIRECT_LINE_BLOCKED_CREATURE)
@@ -943,7 +943,7 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
             oidLeader, cMemberAreaResRef, pMember2->m_vPosition,
             m_aPathData[nEndIndex].m_vPosition, fDistance, fWidth, 1,
             &cMemberWalkHitInfo);
-        unsigned long oidBlocker =
+        OBJECT_ID oidBlocker =
             g_pAppManager->GetClientExoApp()->ServerToClientObjectId(
                 cMemberWalkHitInfo.m_oidBlocker);
         if (nResult == CSWSArea::DIRECT_LINE_BLOCKED_CREATURE)
@@ -1005,7 +1005,7 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
             nLineResult = CSWSArea::DIRECT_LINE_CLEAR;
         }
 
-        unsigned long oidBlocker =
+        OBJECT_ID oidBlocker =
             g_pAppManager->GetClientExoApp()->ServerToClientObjectId(cWalkHitInfo.m_oidBlocker);
         if (nLineResult == CSWSArea::DIRECT_LINE_BLOCKED_CREATURE)
         {
@@ -1162,7 +1162,7 @@ CSWParty::CSWParty()
     m_aPartyMemberData[2].m_fFollowDistance = 3.0f;
 }
 // PC 0x0068C100 GOG 0x0068BE70 Xbox 0x0006D300
-int CSWParty::AddCharacter(unsigned long oidCreature)
+int CSWParty::AddCharacter(OBJECT_ID oidCreature)
 {
     int nAddedIndex = -1;
     if (oidCreature == OBJECT_INVALID)
@@ -1258,7 +1258,7 @@ int CSWParty::AddCharacter(unsigned long oidCreature)
         }
         else
         {
-            unsigned long oidFirstCreature = m_aPartyMemberData[0].m_oidCreature;
+            OBJECT_ID oidFirstCreature = m_aPartyMemberData[0].m_oidCreature;
             if (!pServer->GetPartyTable()->GetIsLeader(
                     pServer->ClientToServerObjectId(oidFirstCreature)) &&
                 pCreature->GetStats()->m_bIsPC)
@@ -1276,7 +1276,7 @@ int CSWParty::AddCharacter(unsigned long oidCreature)
         }
         else
         {
-            unsigned long oidFirstCreature = m_aPartyMemberData[0].m_oidCreature;
+            OBJECT_ID oidFirstCreature = m_aPartyMemberData[0].m_oidCreature;
             if (!pServer->GetPartyTable()->GetIsLeader(
                     pServer->ClientToServerObjectId(oidFirstCreature)) &&
                 pCreature->GetStats()->m_bIsPC)
@@ -1411,8 +1411,8 @@ void CSWPartyFollowDataArray::ProcessPoint(const Vector& vPosition, float fFacin
     AurDrawLine(vPosition + Vector(0.0f, 0.0f, SWPARTY_DEBUG_LINE_HEIGHT_STEP),
                      vPosition - vDelta + Vector(0.0f, 0.0f, SWPARTY_DEBUG_LINE_HEIGHT_STEP), 0);
 
-    unsigned long oidLeader = m_pParty->m_aPartyMemberData[0].m_oidCreature;
-    unsigned long oidServerLeader =
+    OBJECT_ID oidLeader = m_pParty->m_aPartyMemberData[0].m_oidCreature;
+    OBJECT_ID oidServerLeader =
         g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidLeader);
     CSWSCreature* pLeader =
         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidServerLeader);
@@ -1519,10 +1519,10 @@ void CSWPartyFollowDataArray::ProcessPoint(const Vector& vPosition, float fFacin
                 }
             }
 
-            unsigned long oidMember = m_pParty->m_aPartyMemberData[1].m_oidCreature;
+            OBJECT_ID oidMember = m_pParty->m_aPartyMemberData[1].m_oidCreature;
             if (oidMember != OBJECT_INVALID)
             {
-                unsigned long oidServerMember =
+                OBJECT_ID oidServerMember =
                     g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidMember);
                 CSWSCreature* pMember =
                     g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidServerMember);
@@ -1537,7 +1537,7 @@ void CSWPartyFollowDataArray::ProcessPoint(const Vector& vPosition, float fFacin
             oidMember = m_pParty->m_aPartyMemberData[2].m_oidCreature;
             if (oidMember != OBJECT_INVALID)
             {
-                unsigned long oidServerMember =
+                OBJECT_ID oidServerMember =
                     g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidMember);
                 CSWSCreature* pMember =
                     g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidServerMember);
@@ -1561,7 +1561,7 @@ void CSWParty::Update(float fTime)
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     if (pLeader != NULL && pServerExoApp != NULL && nDialogState == 0)
     {
-        unsigned long oidServerLeader = pServerExoApp->ClientToServerObjectId(pLeader->GetId());
+        OBJECT_ID oidServerLeader = pServerExoApp->ClientToServerObjectId(pLeader->GetId());
         CSWSCreature* pServerLeader = pServerExoApp->GetCreatureByGameObjectID(oidServerLeader);
         BOOL bFury = FALSE;
         BOOL bForceSight = FALSE;
@@ -1676,8 +1676,8 @@ void CSWParty::Update(float fTime)
     BOOL bRetreat = FALSE;
     for (int nMember = 1; nMember < m_nCharacters; ++nMember)
     {
-        unsigned long oidClientCreature = m_aPartyMemberData[nMember].m_oidCreature;
-        unsigned long oidCreature =
+        OBJECT_ID oidClientCreature = m_aPartyMemberData[nMember].m_oidCreature;
+        OBJECT_ID oidCreature =
             g_pAppManager->m_pServerExoApp->ClientToServerObjectId(oidClientCreature);
         CSWSCreature* pCreature =
             g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(oidCreature);
@@ -1724,7 +1724,7 @@ void CSWParty::Update(float fTime)
 static inline BOOL ComputeSafeLocation(CServerExoApp* pServerExoApp, CSWSCreature* pCreature, const Vector& vPosition, Vector* pvSafePosition)
 {
     CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
-    unsigned long oidArea = pCreature->m_oidArea;
+    OBJECT_ID oidArea = pCreature->m_oidArea;
     return pServerExoApp->GetAreaByGameObjectID(oidArea)->ComputeSafeLocation(vPosition, 2.0f, pPathfind, 1, pvSafePosition);
 }
 // PC 0x0068D610 GOG 0x0068D380 Xbox 0x0006EAE0
@@ -1740,7 +1740,7 @@ void CSWParty::Reset(const Vector& vPosition, float fFacing, BOOL bFlag)
 
         Vector vSafePosition(0.0f, 0.0f, 0.0f);
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-        unsigned long oidCreature = m_aPartyMemberData[0].m_oidCreature;
+        OBJECT_ID oidCreature = m_aPartyMemberData[0].m_oidCreature;
         CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(
             pServerExoApp->ClientToServerObjectId(oidCreature));
         if (pCreature != NULL)
@@ -1775,7 +1775,7 @@ void CSWParty::ResetAllFollowData(const Vector& vPosition, float fFacing, BOOL b
     for (int nCreature = 0; nCreature < MAX_MEMBERS; ++nCreature)
     {
         EXOXBOXASSERT(nCreature >= 0 && nCreature < 3);
-        unsigned long oidCreature = m_aPartyMemberData[nCreature].m_oidCreature;
+        OBJECT_ID oidCreature = m_aPartyMemberData[nCreature].m_oidCreature;
         CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
         CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(
             pServerExoApp->ClientToServerObjectId(oidCreature));

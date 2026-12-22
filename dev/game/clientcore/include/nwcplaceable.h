@@ -53,11 +53,11 @@ public:
 
     void AddFireAndForgetAnimation(unsigned short nAnimation, void* pData,
                                   unsigned short nFlags);
-    void UsePlaceable(unsigned long oidUser, CSWCCreature* pCreature);
-    void BashPlaceable(unsigned long oidUser, CSWCCreature* pCreature);
+    void UsePlaceable(OBJECT_ID oidUser, CSWCCreature* pCreature);
+    void BashPlaceable(OBJECT_ID oidUser, CSWCCreature* pCreature);
     BOOL LoadLight();
     void UnloadLight();
-    void ActionMenuSecurity(unsigned long oidUser, CSWCCreature* pCreature);
+    void ActionMenuSecurity(OBJECT_ID oidUser, CSWCCreature* pCreature);
     void GetTargetActions(CSWCCreature* pCreature, int nMenu,
                           CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     CSWSPlaceable* GetServerPlaceable();
@@ -90,14 +90,14 @@ public:
     CExoString m_sModel;
     CAurObject* m_pLight;
 
-    void MenuActionUseItem(unsigned long oidItem, CSWCCreature* pCreature);
-    void MenuActionSetPlaceableMine(unsigned long oidItem, CSWCCreature* pCreature);
+    void MenuActionUseItem(OBJECT_ID oidItem, CSWCCreature* pCreature);
+    void MenuActionSetPlaceableMine(OBJECT_ID oidItem, CSWCCreature* pCreature);
     void GetUseItems(CSWCCreature* pCreature, CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     void GetPlaceableInterfaceMines(CSWCCreature* pCreature,
                                     CExoArrayList<CSWGuiInterfaceAction>& lstActions);
-    int ActionMenuExamine(unsigned long oidTarget, CSWCCreature* pCreature);
-    int ActionMenuGiveItem(unsigned long oidTarget, CSWCCreature* pCreature);
-    int MenuActionUseComputerSpike(unsigned long oidTarget, CSWCCreature* pCreature);
+    int ActionMenuExamine(OBJECT_ID oidTarget, CSWCCreature* pCreature);
+    int ActionMenuGiveItem(OBJECT_ID oidTarget, CSWCCreature* pCreature);
+    int MenuActionUseComputerSpike(OBJECT_ID oidTarget, CSWCCreature* pCreature);
     void SetMineIcon(unsigned char nIcon);
 };
 

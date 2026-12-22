@@ -134,13 +134,13 @@ public:
     unsigned short m_nActionType;
     int m_nParameter;
     Vector m_vLocation;
-    unsigned long m_oidTarget;
+    OBJECT_ID m_oidTarget;
 };
 
 class CSWSCreaturePartyFollowInfo
 {
 public:
-    unsigned long m_oidFollowObject;
+    OBJECT_ID m_oidFollowObject;
     Vector m_vFollowLocation;
     Vector m_vLastLeaderPosition;
     Vector m_vLastFollowerPosition;
@@ -150,7 +150,7 @@ public:
     unsigned long m_nTimeElapsed;
 
     BOOL m_bInSafetyRange;
-    unsigned long GetFollowObject() { return m_oidFollowObject; }
+    OBJECT_ID GetFollowObject() { return m_oidFollowObject; }
     float GetMaxSpeed() { return m_fMaxSpeed; }
     int GetStickToPosition() { return m_bStickToPosition; }
     unsigned long GetResult() { return m_nResult; }

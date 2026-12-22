@@ -36,7 +36,7 @@ public:
 
     BOOL m_bEnabled;
     CExoString m_sText;
-    unsigned long m_nReference;
+    OBJECT_ID m_nReference;
     int m_nType;
 };
 

@@ -179,8 +179,8 @@ Vector* CAvoidCreature::FindPath(int& nPoints)
     return FindPath_Right(nPoints);
 }
 // PC 0x0061C2E0 GOG 0x0061C2C0 Xbox 0x00170D60
-BOOL CAvoidCreature::IsPathClear(unsigned long oidCreature, Vector* pPoints,
-                                 int nPoints, unsigned long& oidBlocker)
+BOOL CAvoidCreature::IsPathClear(OBJECT_ID oidCreature, Vector* pPoints,
+                                 int nPoints, OBJECT_ID& oidBlocker)
 {
     oidBlocker = OBJECT_INVALID;
     Vector vFrom = pPoints[0];
@@ -622,10 +622,10 @@ Vector* CAvoidCreature::FindPath_Right(int& nPoints)
     return pPath;
 }
 // PC 0x0061B330 GOG 0x0061B310 Xbox 0x0016EFC0
-BOOL CAvoidCreature::SideClearOfObstructions(unsigned long oidCreature,
+BOOL CAvoidCreature::SideClearOfObstructions(OBJECT_ID oidCreature,
                                              const Vector& vFrom,
                                              const Vector& vTo,
-                                             unsigned long& oidBlocker)
+                                             OBJECT_ID& oidBlocker)
 {
     oidBlocker = OBJECT_INVALID;
     CWalkHitInfo cHitInfo;
@@ -760,8 +760,8 @@ int CAvoidCreature::PlotPathAroundCreature(CSWSCreature* pCreature,
     pCreature->GetPathfindInformation()->SetBlockingCreature(pAvoidCreature->GetId());
     pCreature->GetPathfindInformation()->m_vBlockingCreaturePosition = pAvoidCreature->m_vPosition;
 
-    unsigned long oidFirstBlocker = OBJECT_INVALID;
-    unsigned long oidSecondBlocker = OBJECT_INVALID;
+    OBJECT_ID oidFirstBlocker = OBJECT_INVALID;
+    OBJECT_ID oidSecondBlocker = OBJECT_INVALID;
     int nFirstPoints = 0;
     int nSecondPoints = 0;
     CExoString sFailureScript("k_def_pathfail01");

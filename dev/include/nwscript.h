@@ -344,7 +344,7 @@ class CVirtualMachineCmdImplementer
 public:
 
     int m_nCommandContext;
-    unsigned long m_oidObject;
+    OBJECT_ID m_oidObject;
 
     enum GameDefinedStructureType
     {
@@ -377,9 +377,9 @@ public:
     CVirtualMachine();
     ~CVirtualMachine();
 
-    BOOL RunScript(CExoString* psScript, unsigned long nObjectId,
+    BOOL RunScript(CExoString* psScript, OBJECT_ID nObjectId,
                    int nInstructionLimit);
-    BOOL RunScriptSituation(void* pScript, unsigned long nObjectId,
+    BOOL RunScriptSituation(void* pScript, OBJECT_ID nObjectId,
                             BOOL bOneInstruction);
     BOOL GetRunScriptReturnValue(int* pnType, void** ppValue);
     void SetCommandImplementer(CVirtualMachineCmdImplementer* pImplementer);
@@ -393,8 +393,8 @@ public:
     BOOL StackPushString(const CExoString& sValue);
     BOOL StackPopEngineStructure(int nType, void** ppValue);
     BOOL StackPushEngineStructure(int nType, void* pValue);
-    BOOL StackPopObject(unsigned long* pnValue);
-    BOOL StackPushObject(unsigned long nValue);
+    BOOL StackPopObject(OBJECT_ID* pnValue);
+    BOOL StackPushObject(OBJECT_ID nValue);
     int StackPopCommand(void** ppCommand);
     BOOL SaveScriptSituation(void* pScript, CResGFF* pGFF, CResStruct* pStruct);
     BOOL LoadScriptSituation(void** ppScript, CResGFF* pGFF,

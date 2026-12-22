@@ -8,7 +8,7 @@
 #include "serveraimaster.h"
 #include "nwswaypoint.h"
 // PC 0x0056F3B0 GOG 0x0056F4E0 Xbox 0x00281030
-CSWSWaypoint::CSWSWaypoint(unsigned long oidWaypoint)
+CSWSWaypoint::CSWSWaypoint(OBJECT_ID oidWaypoint)
     : CSWSObject(CGameObject::OBJECT_TYPE_WAYPOINT, oidWaypoint, 0)
 {
     m_nAnimation = ANIMATION_COMBAT_READY;
@@ -20,7 +20,7 @@ void CSWSWaypoint::AIUpdate()
 {
 }
 // PC 0x0056F450 GOG 0x0056F580 Xbox 0x002810A0
-void CSWSWaypoint::EventHandler(unsigned long nEventId, unsigned long oidCaller,
+void CSWSWaypoint::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                                 void* pEventData, unsigned long nCalendarDay,
                                 unsigned long nTimeOfDay)
 {
@@ -159,7 +159,7 @@ CSWSWaypoint::~CSWSWaypoint()
     CSWSModule* pModule = g_pAppManager->m_pServerExoApp->GetModule();
     if (pModule != NULL)
     {
-        unsigned long oid = m_nId;
+        OBJECT_ID oid = m_nId;
         pModule->RemoveObjectFromLookupTable(m_sTag, oid);
     }
 }

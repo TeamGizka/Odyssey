@@ -77,11 +77,11 @@ class CSWGuiFloatyText : public CSWGuiBlackenedLabel
 public:
     float m_fTimeLeft;
     float m_fDuration;
-    unsigned long m_oidObject;
+    OBJECT_ID m_oidObject;
     unsigned char m_bActive;
     short m_nScreenX;
     short m_nScreenY;
-    void CreateEntry(unsigned long, CExoString const&, Vector const&, float);
+    void CreateEntry(OBJECT_ID, CExoString const&, Vector const&, float);
     BOOL IncrementPosition();
     virtual void Update(float);
 
@@ -444,9 +444,9 @@ public:
         CANCEL_ITEM_SELECT_HEIGHT = 96
     };
 #ifndef _XBOX
-    unsigned long m_nTargetId;
+    OBJECT_ID m_nTargetId;
 
-    unsigned long m_oidPlayerCharacter;
+    OBJECT_ID m_oidPlayerCharacter;
     float m_fActionDescriptionTimer;
 
     unsigned long m_nActionDescription;
@@ -474,7 +474,7 @@ public:
     CSWGuiLabel m_lblReticle;
 
     CSWGuiLabel m_lblStickyReticle;
-    unsigned long m_oidStickyTarget;
+    OBJECT_ID m_oidStickyTarget;
     float m_fTargetUpdateDelay;
     CExoArrayList<CSWGuiFloatyText*> m_lFloatyText;
 
@@ -531,14 +531,14 @@ public:
     CAurGUIImageInternal* m_pBlackDot;
     BOOL m_bSelectingUseItemTarget;
     int m_nUseItemTargetMember;
-    unsigned long m_oidUseItemPending;
+    OBJECT_ID m_oidUseItemPending;
     CSWGuiButton m_btnCancelPartyItemSelect;
     float m_fFormMessageTime;
     unsigned long m_nFormMessage;
     BOOL m_bPersonalActionScrolled;
 #else
-    unsigned long m_nTargetId;
-    unsigned long m_oidPlayerCharacter;
+    OBJECT_ID m_nTargetId;
+    OBJECT_ID m_oidPlayerCharacter;
     float m_fActionDescriptionTimer;
     unsigned long m_nActionDescription;
     CExoArrayList<CSWGuiInterfaceAction> m_aPersonalActionLists[NUM_PERSONAL_MENUS];
@@ -595,7 +595,7 @@ public:
     int m_nQueuedAction;
     BOOL m_bSelectingUseItemTarget;
     int m_nUseItemTargetMember;
-    unsigned long m_oidUseItemPending;
+    OBJECT_ID m_oidUseItemPending;
     CSWGuiLabel m_lblHelp;
     CSWGuiExtent m_cActionDescriptionBackgroundExtent;
     CSWGuiMainInterfaceStatus m_aEffects[GUI_STATUS_COUNT];
@@ -606,7 +606,7 @@ public:
     int m_nLeaderNPC;
 #endif
     void SetActionDescription(CExoString const&);
-    int SetTarget(unsigned long, int);
+    int SetTarget(OBJECT_ID, int);
     void ShowActionIcon(int&, CResRef const&, CResRef const&, int, int);
     void OnDefaultActionFocus(CSWGuiControl*);
     void DisplayToolTipMessage();
@@ -695,7 +695,7 @@ public:
     ~CSWGuiMainInterface();
 #endif
     virtual void Draw(float);
-    void AddFloatyText(unsigned long, CExoString const&, Vector const&, float);
+    void AddFloatyText(OBJECT_ID, CExoString const&, Vector const&, float);
     void OnDefaultActionLeft(CSWGuiControl*);
     CSWGuiMainInterface(CSWGuiManager*);
 #ifdef _XBOX

@@ -366,7 +366,7 @@ void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
 }
 // PC 0x0075D5B0 GOG 0x0075D3D0 Xbox 0x0013A900
 CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
-                                       unsigned long nCreature)
+                                       OBJECT_ID nCreature)
     : CSWGuiPanel(pManager)
 {
     CExoString sName;

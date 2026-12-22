@@ -90,15 +90,15 @@ public:
     int m_nPreviousGold;
     int m_nGold;
     int m_nSelectedEntry;
-    unsigned long m_nStoreId;
-    unsigned long m_nCreatureId;
+    OBJECT_ID m_nStoreId;
+    OBJECT_ID m_nCreatureId;
     unsigned char m_nFilter;
     unsigned char m_bInventoryDirty;
 #ifdef _XBOX
     enum { NUM_ITEM_ROWS = 8 };
     struct ItemListEntry
     {
-        unsigned long m_oidItem;
+        OBJECT_ID m_oidItem;
         CSWGuiHandler m_pHandler;
         char m_nCharacter;
     };
@@ -137,7 +137,7 @@ public:
     void BuyItemCallback(CSWGuiControl*);
     void SellItem(CSWSItem*);
     void SellItemCallback(CSWGuiControl*);
-    int CreateItemEntry(int&, CExoArrayList<CSWGuiControl*>&, unsigned long,
+    int CreateItemEntry(int&, CExoArrayList<CSWGuiControl*>&, OBJECT_ID,
                         int, int nCharacter);
     void OnControlInvAButton(CSWGuiControl*);
     void OnControlStoreAButton(CSWGuiControl*);

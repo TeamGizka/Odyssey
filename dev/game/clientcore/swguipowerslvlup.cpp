@@ -13,7 +13,7 @@
 #include "swguiskillflowchartinl.h"
 // PC 0x00763590 GOG 0x007633B0 Xbox 0x0013DBA0
 CSWGuiPowersLevelUp::CSWGuiPowersLevelUp(CSWGuiManager* pManager,
-                                         unsigned long nCreature)
+                                         OBJECT_ID nCreature)
     : CSWGuiPanel(pManager)
 {
     m_pManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();

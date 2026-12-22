@@ -29,7 +29,7 @@ public:
     virtual ~CSWSAreaOfEffectObject();
     virtual CSWSAreaOfEffectObject* AsSWSAreaOfEffectObject() { return this; }  // PC 0x00698BD0 GOG 0x00698980 Xbox 0x0025DD00
     virtual void AIUpdate();
-    virtual void EventHandler(unsigned long nEventId, unsigned long oidCaller,
+    virtual void EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
     virtual unsigned long GetEffectSpellId()  // PC 0x00571A40 GOG 0x00571B70 Xbox 0x00278D90
@@ -41,7 +41,7 @@ public:
         m_EffectSpellId = nSpellId;
     }
 
-    CSWSAreaOfEffectObject(unsigned long oidObject);
+    CSWSAreaOfEffectObject(OBJECT_ID oidObject);
     void SetShape(unsigned char nShape, float fWidth, float fLength);
 
     float GetRadius()
@@ -54,11 +54,11 @@ public:
     void LoadAreaEffect(int nAreaEffectId);
     BOOL LoadEffect(CResGFF* pRes, CResStruct* pStruct);
     BOOL SaveEffect(CResGFF* pRes, CResStruct* pStruct);
-    unsigned long GetCreator() { return m_oidCreator; }
-    void SetCreator(unsigned long oidCreator);
+    OBJECT_ID GetCreator() { return m_oidCreator; }
+    void SetCreator(OBJECT_ID oidCreator);
     BOOL LineSegmentIntersectAreaOfEffect(Vector vStart, Vector vEnd);
     BOOL InAreaOfEffect(Vector vPosition);
-    void SetTargetObjID(unsigned long oidTarget);
+    void SetTargetObjID(OBJECT_ID oidTarget);
     void UpdateSubAreas(Vector* pvLastPosition);
     void RemoveFromSubAreas(BOOL bNotify);
     void AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
@@ -74,10 +74,10 @@ public:
     float m_fWidth;
     float m_fLength;
     Vector* m_pVertices;
-    unsigned long m_oidCreator;
-    unsigned long m_oidLinkedToObj;
-    unsigned long m_oidLastEntered;
-    unsigned long m_oidLastLeft;
+    OBJECT_ID m_oidCreator;
+    OBJECT_ID m_oidLinkedToObj;
+    OBJECT_ID m_oidLastEntered;
+    OBJECT_ID m_oidLastLeft;
     int m_nSpellSaveDC;
     int m_nSpellLevel;
 
@@ -89,19 +89,19 @@ public:
 
 public:
 
-    void SetLastEntered(unsigned long nLastEntered)
+    void SetLastEntered(OBJECT_ID nLastEntered)
     {
         m_oidLastEntered = nLastEntered;
     }
-    unsigned long GetLastEntered()
+    OBJECT_ID GetLastEntered()
     {
         return m_oidLastEntered;
     }
-    unsigned long GetLastLeft()
+    OBJECT_ID GetLastLeft()
     {
         return m_oidLastLeft;
     }
-    void SetLastLeft(unsigned long nLastLeft)
+    void SetLastLeft(OBJECT_ID nLastLeft)
     {
         m_oidLastLeft = nLastLeft;
     }

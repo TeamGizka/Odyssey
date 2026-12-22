@@ -140,7 +140,7 @@ void CSWCObject::SetPopUpBubbleDefaultText(const CExoString& sText)
 {
 }
 // PC 0x005EE1C0 GOG 0x005EE1A0 Xbox 0x00149D70
-void CSWCObject::SetPopUpBubbleDefaultCreatureID(unsigned long oidCreature)
+void CSWCObject::SetPopUpBubbleDefaultCreatureID(OBJECT_ID oidCreature)
 {
 }
 // PC 0x00692D80 GOG 0x00692AF0 Xbox 0x00091960
@@ -1230,7 +1230,7 @@ void CSWCObject::SetDesiredFadeState(unsigned char nState, BOOL bFade,
                 }
                 else if (nShadowMode == CClientOptions::OBJECT_SHADOWS_PLAYER)
                 {
-                    unsigned long oidObject = m_nId;
+                    OBJECT_ID oidObject = m_nId;
                     if (oidObject == g_pAppManager->GetClientExoApp()->GetPlayerCreatureId())
                     {
                         TurnOnShadows();
@@ -1261,7 +1261,7 @@ void CSWCObject::SetDesiredFadeState(unsigned char nState, BOOL bFade,
                 }
                 else if (nShadowMode == CClientOptions::OBJECT_SHADOWS_PLAYER)
                 {
-                    unsigned long oidObject = m_nId;
+                    OBJECT_ID oidObject = m_nId;
                     if (oidObject == g_pAppManager->GetClientExoApp()->GetPlayerCreatureId())
                     {
                         TurnOffShadows();
@@ -1384,7 +1384,7 @@ void CSWCObject::SetWind(BOOL bEnabled, float fStrength)
     }
 }
 // PC 0x0065B730 GOG 0x00693EF0 Xbox 0x00092C60
-int CSWCObject::BarkBubble(unsigned long nStrRef, const CExoString& sText,
+int CSWCObject::BarkBubble(OBJECT_ID nStrRef, const CExoString& sText,
                            const CResRef& cSound, BOOL nFlags)
 {
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
@@ -1406,8 +1406,8 @@ void CSWCObject::GetFeedbackInfo(CExoString& sFeedback, unsigned long& nTime)
 }
 // PC 0x00694700 GOG 0x006944A0 Xbox 0x00093250
 BOOL CSWCObject::AddVisualEffect(unsigned short nEffect, int nNode,
-                               unsigned long oidCreator,
-                               unsigned long oidTarget,
+                               OBJECT_ID oidCreator,
+                               OBJECT_ID oidTarget,
                                unsigned char nBeamFlag, unsigned char nFlags,
                                const Vector& vOffset)
 {
@@ -1866,7 +1866,7 @@ void CSWCObject::SetFadeState(unsigned char nState)
                 }
                 else if (nShadowMode == CClientOptions::OBJECT_SHADOWS_PLAYER)
                 {
-                    unsigned long oidObject = m_nId;
+                    OBJECT_ID oidObject = m_nId;
                     if (oidObject == g_pAppManager->m_pClientExoApp->GetPlayerCreatureId())
                     {
                         TurnOnShadows();
@@ -1899,7 +1899,7 @@ void CSWCObject::SetFadeState(unsigned char nState)
                 }
                 else if (nShadowMode == CClientOptions::OBJECT_SHADOWS_PLAYER)
                 {
-                    unsigned long oidObject = m_nId;
+                    OBJECT_ID oidObject = m_nId;
                     if (oidObject == g_pAppManager->m_pClientExoApp->GetPlayerCreatureId())
                     {
                         TurnOffShadows();
@@ -1996,7 +1996,7 @@ void QueuedCallbackFunction(CAurObject* pObject, char* sEvent, void* pUserData)
 }
 #ifndef _XBOX
 // PC 0x006952C0 GOG 0x00695060
-void CSWCObject::MenuActionUseSecuritySpike(unsigned long oidItem, CSWCCreature* pCreature)
+void CSWCObject::MenuActionUseSecuritySpike(OBJECT_ID oidItem, CSWCCreature* pCreature)
 {
     if (pCreature != NULL)
     {
@@ -2062,14 +2062,14 @@ int CSWCObject::DisableBumpedOutShell()
 void CSWCObject::ClearAllActions()
 {
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-    unsigned long nServerId = pServerExoApp->ClientToServerObjectId(GetId());
+    OBJECT_ID nServerId = pServerExoApp->ClientToServerObjectId(GetId());
     pServerExoApp->ClearAllActions(nServerId);
 }
 // PC 0x00694220 GOG 0x00693FC0 Xbox 0x00092D50
 void CSWCObject::ClearAllQueuedCombatActions()
 {
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-    unsigned long nServerId = pServerExoApp->ClientToServerObjectId(m_nId);
+    OBJECT_ID nServerId = pServerExoApp->ClientToServerObjectId(m_nId);
     pServerExoApp->ClearAllQueuedCombatActions(nServerId);
 }
 // PC 0x00694240 GOG 0x00693FE0 Xbox 0x00092D70
@@ -2086,7 +2086,7 @@ CSWSObject* CSWCObject::GetServerObject()
         {
             return NULL;
         }
-        unsigned long nServerId = m_nId;
+        OBJECT_ID nServerId = m_nId;
         nServerId = pServerExoApp->ClientToServerObjectId(nServerId);
         pServerExoApp = g_pAppManager->m_pServerExoApp;
         CGameObject* pObject = pServerExoApp->GetGameObject(nServerId);
@@ -2200,7 +2200,7 @@ float CSWCObject::GetStickyMouseThreshhold()  // PC 0x00694510 GOG 0x006942B0
 
 #ifdef _XBOX
 
-void CSWCObject::MenuActionUseSecuritySpike(unsigned long oidItem, CSWCCreature* pCreature)  // Xbox 0x00093DF0
+void CSWCObject::MenuActionUseSecuritySpike(OBJECT_ID oidItem, CSWCCreature* pCreature)  // Xbox 0x00093DF0
 {
     if (pCreature != NULL)
     {

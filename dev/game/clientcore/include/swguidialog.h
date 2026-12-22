@@ -33,7 +33,7 @@ public:
     virtual void SetReplies(int nCount, CExoString* pReplies,
                             unsigned long* pReplyIndices, int nStartIndex,
                             BOOL bShowReplies);
-    virtual unsigned long SetOwner(unsigned long nOwner)  // PC 0x0070E380 GOG 0x0070E110 Xbox 0x000E8A60
+    virtual OBJECT_ID SetOwner(OBJECT_ID nOwner)  // PC 0x0070E380 GOG 0x0070E110 Xbox 0x000E8A60
     {
         m_nOwner = nOwner;
         return nOwner;
@@ -52,7 +52,7 @@ public:
     int m_nReplyCount;
     CSWGuiLabel m_lblReply[MAX_REPLIES];
     unsigned long m_aReplyIndex[MAX_REPLIES];
-    unsigned long m_nOwner;
+    OBJECT_ID m_nOwner;
     CSWGuiListBox m_lbReplies;
     CSWGuiLabel m_lblMessage;
     Vector m_vReplyColor;

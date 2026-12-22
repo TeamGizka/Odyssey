@@ -108,7 +108,7 @@ void CSWGuiScriptSelect::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_ACTIVATE:
         case GUIEVENT_ACCEPT:
         {
-            unsigned long oid = m_oidCreature;
+            OBJECT_ID oid = m_oidCreature;
             CSWSCreature* pCreature =
                 g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(oid);
             if (pCreature != 0)
@@ -140,7 +140,7 @@ void CSWGuiScriptSelect::HandleInputEvent(int nEvent, int nState)
 }
 
 // Dead code: not in the PC executable
-void CSWGuiScriptSelect::SetCreatureID(unsigned long oidCreature)
+void CSWGuiScriptSelect::SetCreatureID(OBJECT_ID oidCreature)
 {
     CSWSCreature* pCreature =
         g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(oidCreature);

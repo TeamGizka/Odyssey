@@ -1561,8 +1561,8 @@ int CSWSCreatureStats::GetAttackModifierVersus(CSWSCreature* pTarget)
 #endif
             if (pMember != NULL)
             {
-                unsigned long oidClient = pMember->m_oidCreature;
-                unsigned long oidMember = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidClient);
+                OBJECT_ID oidClient = pMember->m_oidCreature;
+                OBJECT_ID oidMember = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidClient);
                 if (oidMember != GetCreature()->GetId())
                 {
                     CSWSCreature* pAlly = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidMember);
@@ -1757,7 +1757,7 @@ int CSWSCreatureStats::GetAttackModifierVersus(CSWSCreature* pTarget)
                 {
                     continue;
                 }
-                unsigned long oidNPC = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetNPCObject(i, 0, 1);
+                OBJECT_ID oidNPC = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetNPCObject(i, 0, 1);
                 if (oidNPC == OBJECT_INVALID)
                 {
                     continue;
@@ -1822,7 +1822,7 @@ int CSWSCreatureStats::GetAttackModifierVersus(CSWSCreature* pTarget)
                 {
                     continue;
                 }
-                unsigned long oidNPC = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetNPCObject(i, 0, 1);
+                OBJECT_ID oidNPC = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetNPCObject(i, 0, 1);
                 if (oidNPC == OBJECT_INVALID)
                 {
                     continue;
@@ -3097,7 +3097,7 @@ void CSWSCreatureStats::ModifyAlignment(short nAdjustment, BOOL bNoPartyUpdate)
 
             for (int i = 0; i < 12; i++)
             {
-                unsigned long oidNPC = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetNPCObject(i, 0, 1);
+                OBJECT_ID oidNPC = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetNPCObject(i, 0, 1);
                 if (oidNPC != OBJECT_INVALID)
                 {
                     CSWSCreature* pNPC = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidNPC);
@@ -3651,7 +3651,7 @@ char CSWSCreatureStats::GetSkillRank(unsigned char nSkill, CSWSObject* pTarget,
             nRank += (char)(m_nArmorCheckPenalty + m_nShieldCheckPenalty);
         }
 
-        unsigned long oidDialogOwner = m_pCreature->m_oidDialogOwner;
+        OBJECT_ID oidDialogOwner = m_pCreature->m_oidDialogOwner;
         CSWSPlaceable* pPlaceable = g_pAppManager->GetServerExoApp()
             ->GetPlaceableByGameObjectID(oidDialogOwner);
 
@@ -4486,7 +4486,7 @@ inline int CSWSItem::GetActiveProperties() { return m_nActiveProperties; }
 // PC 0x005F6980 GOG 0x005F6960 Xbox 0x001C2AF0
 int CSWSCreatureStats::GetCreatureTalentRandomPowerFromItem(
     int nFilter, int nSelection, int& nTalentType, int& nTalent,
-    unsigned char& nClass, unsigned long& oidItem, int& nItemProperty,
+    unsigned char& nClass, OBJECT_ID& oidItem, int& nItemProperty,
     int nExclusion, int nExcludedPower)
 {
     CSWSItem* pItem;
@@ -4499,7 +4499,7 @@ int CSWSCreatureStats::GetCreatureTalentRandomPowerFromItem(
     int nSlot;
     BOOL bFound = FALSE;
     CExoArrayList<int>* pPowers = new CExoArrayList<int>(0);
-    CExoArrayList<unsigned long>* pItems = new CExoArrayList<unsigned long>(0);
+    CExoArrayList<OBJECT_ID>* pItems = new CExoArrayList<OBJECT_ID>(0);
     CExoArrayList<int>* pProperties = new CExoArrayList<int>(0);
     int nMaxCR = TALENT_INITIAL_MAX_CR;
 
@@ -4545,7 +4545,7 @@ int CSWSCreatureStats::GetCreatureTalentRandomPowerFromItem(
                                         delete pItems;
                                         delete pProperties;
                                         pPowers = new CExoArrayList<int>(0);
-                                        pItems = new CExoArrayList<unsigned long>(0);
+                                        pItems = new CExoArrayList<OBJECT_ID>(0);
                                         pProperties = new CExoArrayList<int>(0);
                                         pPowers->Add(nPower);
                                         pItems->Add(pItem->GetId());
@@ -4611,7 +4611,7 @@ int CSWSCreatureStats::GetCreatureTalentRandomPowerFromItem(
                                             delete pItems;
                                             delete pProperties;
                                             pPowers = new CExoArrayList<int>(0);
-                                            pItems = new CExoArrayList<unsigned long>(0);
+                                            pItems = new CExoArrayList<OBJECT_ID>(0);
                                             pProperties = new CExoArrayList<int>(0);
                                             pPowers->Add(nPower);
                                             pItems->Add(pItem->GetId());
@@ -4730,8 +4730,8 @@ int CSWSCreatureStats::ValidateLevelUp(CSWLevelStats* pLevelStats)
             if (pEvent)
             {
                 pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_LEVEL_UP;
-                unsigned long oidModule = pModule->m_nId;
-                unsigned long oidCreature = m_pCreature->m_nId;
+                OBJECT_ID oidModule = pModule->m_nId;
+                OBJECT_ID oidCreature = m_pCreature->m_nId;
                 CServerExoApp* pApp = g_pAppManager->m_pServerExoApp;
                 pApp->GetServerAIMaster()->AddEventAbsoluteTime(
                     0, 0, oidCreature, oidModule,
@@ -5619,7 +5619,7 @@ int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
         {
             if (pRes->GetListElement(&cPerceptionStruct, &lPerceptionList, nPerception))
             {
-                unsigned long oidObject = pRes->ReadFieldDWORD(&cPerceptionStruct,
+                OBJECT_ID oidObject = pRes->ReadFieldDWORD(&cPerceptionStruct,
                     "ObjectId", bSuccess, 0);
                 unsigned char nData = pRes->ReadFieldBYTE(&cPerceptionStruct,
                     "PerceptionData", bSuccess, 0);
@@ -5879,7 +5879,7 @@ void CSWSCreatureStats::SaveStats(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x005FDC20 GOG 0x005FDC00 Xbox 0x001C9720
 BOOL CSWSCreatureStats::GetCreatureTalentRandom(
     int nFilter, int nSelection, int& nTalentType, int& nTalent,
-    unsigned char& nClass, unsigned long& oidItem, int& nItemProperty,
+    unsigned char& nClass, OBJECT_ID& oidItem, int& nItemProperty,
     unsigned char& nCasterLevel, int nExclusion, int nExcludedTalentType,
     int nExcludedTalent)
 {
@@ -6474,7 +6474,7 @@ void CSWSCreatureStats::AutoLevelup(BOOL bFeedback)
     {
         for (int i = 0; i < 12; i++)
         {
-            unsigned long oidNPC = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetNPCObject(i, 0, 1);
+            OBJECT_ID oidNPC = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetNPCObject(i, 0, 1);
             if (oidNPC != OBJECT_INVALID)
             {
                 CSWSCreature* pNPC = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidNPC);
@@ -6488,7 +6488,7 @@ void CSWSCreatureStats::AutoLevelup(BOOL bFeedback)
 
     if (bFeedback)
     {
-        unsigned long oidCreature = m_pCreature->GetId();
+        OBJECT_ID oidCreature = m_pCreature->GetId();
         CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
         pClient->AddFloatyText(pClient->ServerToClientObjectId(oidCreature),
                              CClientExoApp::FLOATY_TEXT_LEVEL, GetLevel(0));
@@ -6955,7 +6955,7 @@ int CSWSCreatureStats::GetEffectLinkImmunity(CGameEffect* pEffect)
                             nFeedback = CSWSCreature::FEEDBACK_CONFUSED_IMMUNITY;
                         if (nFeedback != 0)
                         {
-                            unsigned long oidCreator = pEffect->m_oidCreator;
+                            OBJECT_ID oidCreator = pEffect->m_oidCreator;
                             CSWSCreature* pCreator =
                                 g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                                     oidCreator);
@@ -8504,7 +8504,7 @@ BOOL CSWSCreatureStats::GetHasPowerFromItem(int nPower)
 }
 // PC 0x005F0450 GOG 0x005F0430 Xbox 0x001BCCF0
 BOOL CSWSCreatureStats::GetItemDetailsForPower(int nPower,
-    unsigned long& oidItem, int& nItemProperty)
+    OBJECT_ID& oidItem, int& nItemProperty)
 {
     CSWSItem* pItem;
     int nProperty;

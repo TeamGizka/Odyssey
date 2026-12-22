@@ -10,7 +10,7 @@ int CScriptEvent::GetInteger(int nIndex)
     return 0;
 }
 // PC 0x0053F1E0 GOG 0x0052BAB0 Xbox 0x00090B20
-unsigned long CScriptEvent::GetObjectID(int nIndex)
+OBJECT_ID CScriptEvent::GetObjectID(int nIndex)
 {
     if (nIndex < m_lstObjectIDs.num)
         return m_lstObjectIDs[nIndex];
@@ -187,7 +187,7 @@ void CScriptEvent::SetFloat(int nIndex, float fValue)
     m_lstFloats[nIndex] = fValue;
 }
 // PC 0x00540520 GOG 0x0052C1B0 Xbox 0x000910E0
-void CScriptEvent::SetObjectID(int nIndex, unsigned long oidObject)
+void CScriptEvent::SetObjectID(int nIndex, OBJECT_ID oidObject)
 {
     if (nIndex >= m_lstObjectIDs.num)
     {
@@ -249,7 +249,7 @@ BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
     unsigned long i;
     int nValue;
     float fValue;
-    unsigned long nOID;
+    OBJECT_ID nOID;
 
     m_nType = pRes->ReadFieldWORD(pStruct, "EventType", bSuccess, 0);
 

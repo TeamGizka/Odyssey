@@ -36,10 +36,10 @@ public:
     void SetDisableRegen(BOOL bDisable) { m_bDisableRegen = bDisable; }
     int GetInfluence(int nNPC);
     int SetInfluence(int nNPC, int nInfluence);
-    int SetPUPObject(int nPUP, unsigned long oidPUP);
+    int SetPUPObject(int nPUP, OBJECT_ID oidPUP);
     BOOL GetIsPuppet(int nPUP);
     BOOL KillPUPObject(int nPUP, BOOL bFade);
-    int GetPUPID(unsigned long oidObject);
+    int GetPUPID(OBJECT_ID oidObject);
     void ClearPuppets();
     int ClearPuppet(int nPUP);
 #ifdef _XBOX
@@ -49,27 +49,27 @@ public:
 #endif
     CExoString GetPCFirstName();
     CExoString GetPCLastName();
-    unsigned long GetNextPC();
-    void SaveMemberByObject(int nNPC, unsigned long oidMember);
+    OBJECT_ID GetNextPC();
+    void SaveMemberByObject(int nNPC, OBJECT_ID oidMember);
     void SavePuppet(int nPUP, BOOL bClearActions);
-    void SavePuppetByObject(int nPUP, unsigned long oidPuppet);
-    BOOL AddPuppet(int nPUP, unsigned long oidPuppet);
+    void SavePuppetByObject(int nPUP, OBJECT_ID oidPuppet);
+    BOOL AddPuppet(int nPUP, OBJECT_ID oidPuppet);
     int AddPUP(int nPUP, CSWSCreature* pCreature);
     int AddPUP(int nPUP, const CExoString& sTemplate);
-    unsigned long GetPUPObject(int nPUP, BOOL bLoad, BOOL bResurrect);
+    OBJECT_ID GetPUPObject(int nPUP, BOOL bLoad, BOOL bResurrect);
     int SpawnPUP(int nPUP, BOOL bUsePosition, const Vector& vPosition,
                  const Vector& vOrientation, BOOL bResurrect);
     CSWSCreature* GetPUPOwner(int nPUP);
     BOOL RemovePuppet(int nPUP);
     BOOL AssignPUP(int nPUP, int nNPC);
     unsigned char GetNumNPCAvailable();
-    int SetNPCObject(int nNPC, unsigned long oidNPC);
+    int SetNPCObject(int nNPC, OBJECT_ID oidNPC);
     BOOL GetIsMember(int nNPC);
-    BOOL GetIsMember(unsigned long oidObject);
-    BOOL GetIsAvailable(unsigned long oidObject);
+    BOOL GetIsMember(OBJECT_ID oidObject);
+    BOOL GetIsAvailable(OBJECT_ID oidObject);
     unsigned char GetNPCSelectability(int nNPC);
     int SetNPCSelectability(int nNPC, unsigned char nSelectability);
-    int GetNPCID(unsigned long oidObject);
+    int GetNPCID(OBJECT_ID oidObject);
 #ifdef _XBOX
     void AddGameInProgress();
 #else
@@ -82,8 +82,8 @@ public:
     int ClearMembers();
 #endif
     int ClearMember(int nNPC);
-    BOOL GetIsLeader(unsigned long oidObject);
-    void SetLeader(unsigned long oidObject);
+    BOOL GetIsLeader(OBJECT_ID oidObject);
+    void SetLeader(OBJECT_ID oidObject);
     void SetPartyFollowState(int nFollowState);
     int SetReturnStrref(int nReturnFlag, unsigned long nStrref,
                         unsigned long nTitleStrref);
@@ -96,11 +96,11 @@ public:
     void AutoLevelUpNPCs();
     BOOL KillNPCObject(int nNPC, BOOL bFade);
     BOOL RemoveMember(int nNPC);
-    BOOL AddMember(int nNPC, unsigned long oidMember);
+    BOOL AddMember(int nNPC, OBJECT_ID oidMember);
     void TransferInventory(CSWSCreature* pCreature);
     int AddNPC(int nNPC, CSWSCreature* pCreature);
     int AddNPC(int nNPC, const CExoString& sTemplate);
-    unsigned long GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect);
+    OBJECT_ID GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect);
     void DistributeExperience(int nExperience, BOOL bFeedback);
     int SpawnNPC(int nNPC, BOOL bUseSpawnPoint, const Vector& vPosition,
                  const Vector& vOrientation, BOOL bResurrect);
@@ -137,7 +137,7 @@ public:
     int m_nNumPuppets;
     int m_anMembers[2];
     int m_anPuppets[MAX_PUPPETS];
-    unsigned long m_aoidNPC[MAX_NPCS];
+    OBJECT_ID m_aoidNPC[MAX_NPCS];
     int m_abNPCAvailable[MAX_NPCS];
     unsigned char m_anNPCSelectability[MAX_NPCS];
     int m_abPlanetAvailable[GALAXY_MAP_NUM_POINTS];
@@ -148,7 +148,7 @@ public:
     int m_nLeader;
     int m_nControlledNPC;
     int m_anNPCInfluence[MAX_NPCS];
-    unsigned long m_aoidPuppet[MAX_PUPPETS];
+    OBJECT_ID m_aoidPuppet[MAX_PUPPETS];
     int m_abPuppetAvailable[MAX_PUPPETS];
     unsigned char m_anPuppetSelectability[MAX_PUPPETS];
     int m_nGameInProgress;

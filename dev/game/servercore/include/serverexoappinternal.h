@@ -148,7 +148,7 @@ public:
     BOOL ValidatePlayerLogin(void* pPlayerData);
     BOOL LoadCharacterFinish(CSWSPlayer* pPlayer, BOOL bSuccess);
     BOOL LoadPrimaryPlayer(CSWSPlayer* pPlayer);
-    CGameObject* GetGameObject(unsigned long oidObject);
+    CGameObject* GetGameObject(OBJECT_ID oidObject);
 
 
 
@@ -156,24 +156,24 @@ public:
 
     CWorldTimer* GetWorldTimer() { return m_pWorldTimer; }
     CGameObjectArray* GetObjectArray() { return m_pObjectArray; }
-    CSWSItem* GetItemByGameObjectID(unsigned long oidObject);
-    CSWSCreature* GetCreatureByGameObjectID(unsigned long oidObject);
-    CSWSModule* GetModuleByGameObjectID(unsigned long oidObject);
-    CSWSArea* GetAreaByGameObjectID(unsigned long oidObject);
-    CSWSTrigger* GetTriggerByGameObjectID(unsigned long oidObject);
-    CSWSPlaceable* GetPlaceableByGameObjectID(unsigned long oidObject);
-    CSWSStore* GetStoreByGameObjectID(unsigned long oidObject);
-    CSWSDoor* GetDoorByGameObjectID(unsigned long oidObject);
+    CSWSItem* GetItemByGameObjectID(OBJECT_ID oidObject);
+    CSWSCreature* GetCreatureByGameObjectID(OBJECT_ID oidObject);
+    CSWSModule* GetModuleByGameObjectID(OBJECT_ID oidObject);
+    CSWSArea* GetAreaByGameObjectID(OBJECT_ID oidObject);
+    CSWSTrigger* GetTriggerByGameObjectID(OBJECT_ID oidObject);
+    CSWSPlaceable* GetPlaceableByGameObjectID(OBJECT_ID oidObject);
+    CSWSStore* GetStoreByGameObjectID(OBJECT_ID oidObject);
+    CSWSDoor* GetDoorByGameObjectID(OBJECT_ID oidObject);
     CSWSAreaOfEffectObject* GetAreaOfEffectByGameObjectID(
-        unsigned long oidObject);
-    CSWSWaypoint* GetWaypointByGameObjectID(unsigned long oidObject);
-    CSWSEncounter* GetEncounterByGameObjectID(unsigned long oidObject);
-    CSWSSoundObject* GetSoundObjectByGameObjectID(unsigned long oidObject);
+        OBJECT_ID oidObject);
+    CSWSWaypoint* GetWaypointByGameObjectID(OBJECT_ID oidObject);
+    CSWSEncounter* GetEncounterByGameObjectID(OBJECT_ID oidObject);
+    CSWSSoundObject* GetSoundObjectByGameObjectID(OBJECT_ID oidObject);
     int GetPlayerLanguage(unsigned long nPlayerId);
     int GetModuleLanguage();
     BOOL AddPendingAuthorization(unsigned long nPlayerId);
     BOOL RemovePendingAuthorization(unsigned long nPlayerId);
-    CWorldTimer* GetActiveTimer(unsigned long nTimer);
+    CWorldTimer* GetActiveTimer(OBJECT_ID nTimer);
     int HandleMessage(unsigned long nPlayerId, unsigned char* pMessage,
                       unsigned long nSize, BOOL bGuaranteed);
     BOOL Initialize();
@@ -213,12 +213,12 @@ public:
     unsigned long ValidateCreateServerCharacter(CSWSPlayer* pPlayer, void* pData, unsigned long nSize);
     int StoreCurrentModule();
     void UpdateClientGameObjects(BOOL bForce);
-    void MarkUpdateClientsForObject(unsigned long oidObject);
+    void MarkUpdateClientsForObject(OBJECT_ID oidObject);
     void UpdateClientGameObjectsForPlayer(CSWSPlayer* pPlayer, BOOL bForce,
                                           unsigned __int64 nTime);
-    void UpdateClientsForObject(unsigned long oidObject);
+    void UpdateClientsForObject(OBJECT_ID oidObject);
     BOOL SendCharacterQuery(CSWSPlayer* pPlayer);
-    CSWSPlayer* GetClientObjectByObjectId(unsigned long oidObject);
+    CSWSPlayer* GetClientObjectByObjectId(OBJECT_ID oidObject);
     CSWSPlayer* GetClientObjectByPlayerId(unsigned long nPlayerId,
                                           unsigned char nGroup);
     void InitiateModuleForPlayer(void* pData);
@@ -230,38 +230,38 @@ public:
     void OnGainFocus();
     void OnLostFocus();
     void OnVideoChange();
-    BOOL GetFactionOfObject(unsigned long oidObject, int* pnFaction);
+    BOOL GetFactionOfObject(OBJECT_ID oidObject, int* pnFaction);
     void TogglePauseState(unsigned char nPauseType);
-    void SkipPastDialog(unsigned long oidObject);
+    void SkipPastDialog(OBJECT_ID oidObject);
     BOOL GetPauseState(unsigned char nPauseType);
     unsigned char GetActivePauseState();
     void SetPauseState(unsigned char nPauseType, BOOL bPause);
     void ReprocessExclusionListActions(unsigned char nPauseType);
-    void AddToExclusionList(unsigned long oidObject, unsigned char nType);
-    void RemoveFromExclusionList(unsigned long oidObject, unsigned char nType);
-    CExoLinkedList<unsigned long>* GetActiveExclusionList();
-    BOOL IsOnActiveExclusionList(unsigned long oidObject);
-    BOOL IsOnExclusionList(unsigned long oidObject);
+    void AddToExclusionList(OBJECT_ID oidObject, unsigned char nType);
+    void RemoveFromExclusionList(OBJECT_ID oidObject, unsigned char nType);
+    CExoLinkedList<OBJECT_ID>* GetActiveExclusionList();
+    BOOL IsOnActiveExclusionList(OBJECT_ID oidObject);
+    BOOL IsOnExclusionList(OBJECT_ID oidObject);
     unsigned long ResolvePlayerByFirstName(const CExoString& sFirstName);
-    unsigned long GetPlayerIDByGameObjectID(unsigned long oidObject);
+    unsigned long GetPlayerIDByGameObjectID(OBJECT_ID oidObject);
     int GetDifficultyOption(int nOption);
     void AddCharListRequest(unsigned long nPlayerId);
-    unsigned long GetFirstPCObject();
-    unsigned long GetNextPCObject();
-    unsigned long ClientToServerObjectId(unsigned long oidClient);
+    OBJECT_ID GetFirstPCObject();
+    OBJECT_ID GetNextPCObject();
+    OBJECT_ID ClientToServerObjectId(OBJECT_ID oidClient);
 #ifdef _XBOX
-    int DebugValidatePath(unsigned long oidCreature, BOOL bTempWayPoints); int DebugValidatePath_Point(CSWSArea* pArea, Vector vPoint); int DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart, Vector vEnd);
+    int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); int DebugValidatePath_Point(CSWSArea* pArea, Vector vPoint); int DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart, Vector vEnd);
 #else
-    int DebugValidatePath(unsigned long oidCreature, BOOL bTempWayPoints); int DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint); int DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, const Vector& vStart, const Vector& vEnd);
+    int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); int DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint); int DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, const Vector& vStart, const Vector& vEnd);
 #endif
     int GetPlayerCreatureId();
-    void UpDatePlayerPosition(unsigned long oidObject, const Vector& vPosition,
+    void UpDatePlayerPosition(OBJECT_ID oidObject, const Vector& vPosition,
                               const Vector& vOrientation);
-    void UpdateSubareasOnMoveTo(unsigned long oidObject, const Vector& vFrom,
+    void UpdateSubareasOnMoveTo(OBJECT_ID oidObject, const Vector& vFrom,
                                 const Vector& vTo);
-    BOOL IsActionsPending(unsigned long oidObject);
-    int CreatureAcquireItem(unsigned long oidObject, const CResRef& cResRef);
-    int TestSafeLocation(unsigned long oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, unsigned long oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
+    BOOL IsActionsPending(OBJECT_ID oidObject);
+    int CreatureAcquireItem(OBJECT_ID oidObject, const CResRef& cResRef);
+    int TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
     void ClearLastModuleFound();
     void ClearAreaCache();
     int ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
@@ -287,7 +287,7 @@ public:
 #else
     void DoPCAutosave(const CExoString& sModule, C2DA* p2DA);
 #endif
-    int IsInjured(unsigned long oidObject);
+    int IsInjured(OBJECT_ID oidObject);
     BOOL UpdateAutoSaveTimer();
     int AutoSaveOnEnteringModule(const CExoString& sModule, C2DA* p2DA);
     BOOL UpdateLogHeartbeatTimer(unsigned __int64 nTime);
@@ -326,12 +326,12 @@ public:
     CFactionManager* m_pFactionManager;
     CConnectionLib* m_pConnectionLib;
     CGameObjectArray* m_pObjectArray;
-    unsigned long m_oidModule;
+    OBJECT_ID m_oidModule;
     CExoLinkedList<CSWSClient>* m_pPlayerList;
     CExoLinkedList<CSWSClient>* m_pSysAdminList;
     int m_nDebugMode;
-    CExoLinkedList<unsigned long>* m_pTimestopExclusionList;
-    CExoLinkedList<unsigned long>* m_pPauseExclusionList;
+    CExoLinkedList<OBJECT_ID>* m_pTimestopExclusionList;
+    CExoLinkedList<OBJECT_ID>* m_pPauseExclusionList;
     SPauseState m_PauseState;
     BOOL m_bDoingStartNewModule;
     BOOL m_bMoveToModulePending;
@@ -371,9 +371,9 @@ public:
     CExoString m_sLastConversation;
     int m_nActionConversation;
     BOOL m_bIgnoreConversationStartRange;
-    unsigned long m_oidLastModuleFound;
+    OBJECT_ID m_oidLastModuleFound;
     CSWSModule* m_pLastModuleFound;
-    unsigned long m_oidAreaCache;
+    OBJECT_ID m_oidAreaCache;
     CSWSArea* m_pAreaCache;
 
 
@@ -392,7 +392,7 @@ public:
 #pragma pack(pop)
 #endif
 
-inline CGameObject* CServerExoAppInternal::GetGameObject(unsigned long oidObject)
+inline CGameObject* CServerExoAppInternal::GetGameObject(OBJECT_ID oidObject)
 {
     CGameObject* pObject = NULL;
     m_pObjectArray->GetGameObject(oidObject, &pObject);

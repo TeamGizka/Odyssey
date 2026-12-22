@@ -63,14 +63,14 @@ public:
     CObjectLookupTable();
     ~CObjectLookupTable();
 
-    unsigned long AddID(unsigned long nID);
-    unsigned long GetIDFromIndex(unsigned long nIndex);
-    unsigned long GetIndexFromID(unsigned long nID);
+    unsigned long AddID(OBJECT_ID nID);
+    OBJECT_ID GetIDFromIndex(unsigned long nIndex);
+    unsigned long GetIndexFromID(OBJECT_ID nID);
     void Touch(unsigned long nIndex);
     void GetUpdate(void* pData, unsigned long* pSize);
     void Update(void* pData, unsigned long nSize);
 
-    unsigned long* m_pTable;
+    OBJECT_ID* m_pTable;
     unsigned long m_nFirst;
     unsigned long m_nNext;
     unsigned long m_nReserved;
@@ -86,9 +86,9 @@ public:
     void ClearAll();
     BOOL RemovePlayer(unsigned long nPlayerId);
     BOOL Touch(unsigned long nIndex, unsigned long nPlayerId);
-    BOOL AddID(unsigned long nID, unsigned long* pIndex, unsigned long nPlayerId);
-    unsigned long GetIDFromIndex(unsigned long nIndex, unsigned long nPlayerId);
-    unsigned long GetIndexFromID(unsigned long nID, unsigned long nPlayerId);
+    BOOL AddID(OBJECT_ID nID, unsigned long* pIndex, unsigned long nPlayerId);
+    OBJECT_ID GetIDFromIndex(unsigned long nIndex, unsigned long nPlayerId);
+    unsigned long GetIndexFromID(OBJECT_ID nID, unsigned long nPlayerId);
 
     CObjectLookupTable* m_apTables[96];
     unsigned long m_nTables;

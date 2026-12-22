@@ -1152,7 +1152,7 @@ void CSWMiniGame::DoHitCheck()
                     g_pAppManager->GetClientExoApp()->GetGameObjectArray();
                     CSWSArea* pArea =
                         g_pAppManager->GetServerExoApp()->GetModule()->GetArea();
-                    unsigned long oidObject;
+                    OBJECT_ID oidObject;
                     BOOL bMore = pArea->GetFirstObjectInArea(oidObject);
                     while (bMore)
                     {
@@ -1162,7 +1162,7 @@ void CSWMiniGame::DoHitCheck()
                         if (pBehavior == NULL)
                             break;
 
-                        unsigned long oidClient = g_pAppManager->GetClientExoApp()
+                        OBJECT_ID oidClient = g_pAppManager->GetClientExoApp()
                             ->ServerToClientObjectId(oidObject);
                         CSWCObject* pObject =
                             g_pAppManager->GetClientExoApp()->GetGameObject(

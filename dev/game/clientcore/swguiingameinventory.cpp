@@ -52,7 +52,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // PC 0x
         CSWGuiControl* pSelected = m_lbxItems.GetSelectedControl();
         if (pSelected != 0)
         {
-            unsigned long oidItem =
+            OBJECT_ID oidItem =
                 static_cast<CSWGuiInGameItemEntry*>(pSelected)->m_oidItem;
             if (oidItem != OBJECT_INVALID)
             {
@@ -546,7 +546,7 @@ void CSWGuiInGameInventory::OnControlEntered(CSWGuiControl* pControl)
     int bSelected = pControl->m_bSelected;
     if (bSelected != FALSE)
     {
-        unsigned long oidItem = static_cast<CSWGuiInGameItemEntry*>(pControl)->m_oidItem;
+        OBJECT_ID oidItem = static_cast<CSWGuiInGameItemEntry*>(pControl)->m_oidItem;
         if (oidItem != OBJECT_INVALID)
         {
             CSWSItem* pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidItem);
@@ -1324,7 +1324,7 @@ void CSWGuiInGameInventory::OnControlEntered(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected != 0)
     {
-        unsigned long oidItem = static_cast<CSWGuiInGameItemEntry*>(pControl)->m_oidItem;
+        OBJECT_ID oidItem = static_cast<CSWGuiInGameItemEntry*>(pControl)->m_oidItem;
         if (oidItem != OBJECT_INVALID)
         {
             CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
@@ -1397,7 +1397,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // Xbox 
 {
     if (pControl->m_bSelected != 0)
     {
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiInGameItemEntry*>(pControl)->m_oidItem;
         if (oidItem != OBJECT_INVALID)
         {

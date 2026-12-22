@@ -30,7 +30,7 @@ class CAurObject;
 
 struct CSWCPlaceableObjectLight
 {
-    unsigned long m_oidPlaceable;
+    OBJECT_ID m_oidPlaceable;
     CAurObject* m_pLight;
 };
 
@@ -68,7 +68,7 @@ public:
     virtual BOOL SetFog(float fNear, float fFar, const Vector& vColor);
     BOOL SetFogColor(const Vector& vColor);
     void AttachmentFromServerArea(CSWSArea* pArea);
-    void RemovePlaceableObjectLight(unsigned long oidPlaceable, BOOL bFlag);
+    void RemovePlaceableObjectLight(OBJECT_ID oidPlaceable, BOOL bFlag);
     void UpdateShadowingLights();
     BOOL GetIsDark();
     void SetAsNight();
@@ -78,10 +78,10 @@ public:
     CSWMiniGame* RestartMiniGame();
     void ForceBrightSunAndMoon();
     void UpdateSoundObjectsTimeOfDay();
-    CAurObject* GetPlaceableObjectLight(unsigned long oidPlaceable);
-    BOOL AddPlaceableObjectLight(unsigned long oidPlaceable,
+    CAurObject* GetPlaceableObjectLight(OBJECT_ID oidPlaceable);
+    BOOL AddPlaceableObjectLight(OBJECT_ID oidPlaceable,
                                  int nAppearance, Vector vPosition);
-    BOOL AddPlaceableObjectStatic(unsigned long oidPlaceable,
+    BOOL AddPlaceableObjectStatic(OBJECT_ID oidPlaceable,
                                   int nAppearance, Vector vPosition,
                                   Vector vOrientation);
     void ClearAllMapPins();
@@ -96,23 +96,23 @@ public:
     void Update(float fTimeDelta);
     CSWSArea* GetServerArea();
     BOOL GetObjectsAtPositionVisible(const Vector& vPosition);
-    CSWCMapPin* GetMapPin(unsigned long nReference, int nType);
+    CSWCMapPin* GetMapPin(OBJECT_ID nReference, int nType);
     void AddMapPin(CSWCMapPin* pMapPin);
-    void RemoveMapPin(unsigned long nReference);
+    void RemoveMapPin(OBJECT_ID nReference);
     void LoadBorder();
-    void AddCorpse(unsigned long oidCorpse);
-    int TestDirectLine(unsigned long oidObject, const Vector& vStart,
+    void AddCorpse(OBJECT_ID oidCorpse);
+    int TestDirectLine(OBJECT_ID oidObject, const Vector& vStart,
                        const Vector& vEnd, const float& fDistance, float fWidth,
                        int nFlags, CWalkHitInfo* pWalkHitInfo);
     void StartWeather(unsigned char nWeather);
     void StopWeather(unsigned char nWeather);
     void DetachFromServerArea();
     void StartSounds();
-    BOOL ParentCorpseExists(unsigned long oidParent);
+    BOOL ParentCorpseExists(OBJECT_ID oidParent);
     int GetSurfaceMaterial(Vector vPosition);
     int ApplyFireAndForgetVisualEffect(unsigned short nEffect,
                                        Vector vPosition);
-    BOOL GetIsObjectCorpse(unsigned long oidObject);
+    BOOL GetIsObjectCorpse(OBJECT_ID oidObject);
     int ClearLineOfSightOneWay(Vector vStart, Vector vEnd, Vector* pHit);
     void ChangeTriggerDisplay(BOOL bDisplay);
     void DisplayAllTriggers(BOOL bDisplay);
@@ -123,7 +123,7 @@ public:
 
     CResRef m_cAreaResRef;
 
-    CExoArrayList<unsigned long> m_lstRenderTriggerIds;
+    CExoArrayList<OBJECT_ID> m_lstRenderTriggerIds;
     Vector m_vMoonAmbientColor;
     Vector m_vMoonDiffuseColor;
     Vector m_vMoonFogColor;
@@ -147,7 +147,7 @@ public:
     BOOL m_bDayNightTransitionStarted;
     BOOL m_bLightingChanged;
     CExoArrayList<CSWCMapPin*> m_lstMapPins;
-    CExoArrayList<unsigned long> m_lstSoundObjectIds;
+    CExoArrayList<OBJECT_ID> m_lstSoundObjectIds;
     CSWCAmbientSound* m_pAmbientSound;
 #ifdef _XBOX
     CSWCAmbientSound* GetAmbientSound() { return m_pAmbientSound; }
@@ -169,9 +169,9 @@ public:
     unsigned long m_nTimeOfDay;
     CExoLinkedList<CAurObject> m_lstHitCheckIgnoreObjects;
     float m_fHitCheckIgnoreTimer;
-    CExoArrayList<unsigned long> m_lstObjectIds;
+    CExoArrayList<OBJECT_ID> m_lstObjectIds;
     CExoArrayList<CSWCPlaceableObjectLight*> m_lstPlaceableLights;
-    CExoArrayList<unsigned long> m_lstDeferredDeleteIds;
+    CExoArrayList<OBJECT_ID> m_lstDeferredDeleteIds;
     BOOL m_bLightCountChanged;
     BOOL m_bIsDark;
 
@@ -186,7 +186,7 @@ public:
     int m_nRoomCount;
     CSWCRoom* m_pRooms;
     CSWMiniGame* m_pMiniGame;
-    unsigned long m_anCorpseObjectIds[4];
+    OBJECT_ID m_anCorpseObjectIds[4];
     unsigned char m_nCorpseReadIndex;
     unsigned char m_nCorpseWriteIndex;
     CSWSArea* m_pServerArea;

@@ -99,7 +99,7 @@ void CSWSTrigger::CreateNewGeometry(float fRadius, const Vector& vPosition,
     }
 }
 // PC 0x00584860 GOG 0x005848E0 Xbox 0x0021D010
-BOOL CSWSTrigger::GetCanFireMineOnObject(unsigned long oidObject, BOOL bForce)
+BOOL CSWSTrigger::GetCanFireMineOnObject(OBJECT_ID oidObject, BOOL bForce)
 {
     int bCanFire = TRUE;
     if (NWSTRIGGER_DEBUG)
@@ -168,7 +168,7 @@ void CSWSTrigger::OnEnterMine(BOOL bForce)
     {
         if (GetCanFireMineOnObject(pCreature->m_nId, bForce))
         {
-            unsigned long oidKey =
+            OBJECT_ID oidKey =
                 pCreature->GetItemRepository(1)->FindItemWithTag(m_sKeyName);
             if (oidKey == OBJECT_INVALID)
             {
@@ -228,7 +228,7 @@ CSWCTrigger* CSWSTrigger::GetClientTrigger()
     return NULL;
 }
 // PC 0x00584B40 GOG 0x00584BC0 Xbox 0x0021D2F0
-void CSWSTrigger::SetCreator(unsigned long oidCreator)
+void CSWSTrigger::SetCreator(OBJECT_ID oidCreator)
 {
     if (NWSTRIGGER_DEBUG)
     {
@@ -248,13 +248,13 @@ void CSWSTrigger::SetCreator(unsigned long oidCreator)
     }
 }
 // PC 0x00583B40 GOG 0x00583BC0 Xbox 0x0021C1B0
-unsigned long CSWSTrigger::GetTargetArea()
+OBJECT_ID CSWSTrigger::GetTargetArea()
 {
     if (m_nTriggerType != 0)
     {
         CGameObject* pObject;
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-        unsigned long oidWaypoint = pServerExoApp->GetModule()->GetWaypoint(m_sLinkedTo);
+        OBJECT_ID oidWaypoint = pServerExoApp->GetModule()->GetWaypoint(m_sLinkedTo);
         pServerExoApp = g_pAppManager->m_pServerExoApp;
         if (pServerExoApp->GetObjectArray()->GetGameObject(
                 oidWaypoint, &pObject) == CGameObjectArray::SUCCESS)
@@ -452,7 +452,7 @@ BOOL CSWSTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
     return FALSE;
 }
 // PC 0x005862D0 GOG 0x00586350 Xbox 0x0021EA20
-CSWSTrigger::CSWSTrigger(unsigned long oidId)
+CSWSTrigger::CSWSTrigger(OBJECT_ID oidId)
     : CSWSObject(CGameObject::OBJECT_TYPE_TRIGGER, oidId, 0)
 {
     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(this, 0);
@@ -550,7 +550,7 @@ CSWSTrigger::~CSWSTrigger()
     CSWSModule* pModule = g_pAppManager->m_pServerExoApp->GetModule();
     if (pModule != NULL)
     {
-        unsigned long oidObject = m_nId;
+        OBJECT_ID oidObject = m_nId;
         pModule->RemoveObjectFromLookupTable(m_sTag, oidObject);
     }
 }
@@ -576,7 +576,7 @@ void CSWSTrigger::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
     }
 }
 // PC 0x00586930 GOG 0x005869B0 Xbox 0x0021EFC0
-void CSWSTrigger::EventHandler(unsigned long nEventId, unsigned long oidCaller,
+void CSWSTrigger::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                               void* pEventData, unsigned long nDay,
                               unsigned long nTime)
 {
@@ -1161,7 +1161,7 @@ void CSWSTrigger::RemoveFromArea()
         GetArea()->RemoveSubArea(this);
         if (GetArea()->m_pTrapList.Contains(m_nId) == 1)
         {
-            unsigned long oidObject = m_nId;
+            OBJECT_ID oidObject = m_nId;
             CSWSArea* pTrapArea = GetArea();
             pTrapArea->m_pTrapList.Remove(oidObject);
         }

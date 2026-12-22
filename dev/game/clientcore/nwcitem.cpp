@@ -116,7 +116,7 @@ void CSWCItem::AIUpdate()
             g_pAppManager->GetClientExoApp()->GetClientAIMaster();
         pAIMaster->m_lstObjects.RemoveObject(pObject);
         CGameObject* pGameObject;
-        unsigned long nId = m_nId;
+        OBJECT_ID nId = m_nId;
         if (g_pAppManager->GetClientExoApp()->GetGameObjectArray()->Delete(
                 nId, &pGameObject) == CGameObjectArray::SUCCESS &&
             pGameObject != NULL)
@@ -205,7 +205,7 @@ void CSWCItem::SetEquippedBy(CSWCCreature* pCreature)
     }
     else
     {
-        m_oidEquippedBy = 2130706432;
+        m_oidEquippedBy = OBJECT_INVALID;
         if (pModel != NULL)
         {
             pModel->EnableHologram(0);
@@ -216,7 +216,7 @@ void CSWCItem::SetEquippedBy(CSWCCreature* pCreature)
 // PC 0x0069CF30 GOG 0x0069CCE0 Xbox 0x0009F200
 CSWCCreature* CSWCItem::GetEquippedBy()
 {
-    unsigned long nEquippedBy = m_oidEquippedBy;
+    OBJECT_ID nEquippedBy = m_oidEquippedBy;
     if (nEquippedBy == OBJECT_INVALID)
     {
         return NULL;

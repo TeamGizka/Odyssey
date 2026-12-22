@@ -90,7 +90,7 @@ unsigned long CSWInventory::FindSlot(unsigned long nBaseItem)
 // PC 0x005ECFD0 GOG 0x005ECFB0 Xbox 0x0020E130
 BOOL CSWInventory::GetItemInInventory(CSWSItem* pItem)
 {
-    unsigned long oidItem = OBJECT_INVALID;
+    OBJECT_ID oidItem = OBJECT_INVALID;
 
     if (pItem != NULL)
     {
@@ -110,7 +110,7 @@ BOOL CSWInventory::GetItemInInventory(CSWSItem* pItem)
 // PC 0x005ED000 GOG 0x005ECFE0 Xbox 0x0020E160
 unsigned long CSWInventory::GetSlotFromItem(CSWSItem* pItem)
 {
-    unsigned long oidItem = OBJECT_INVALID;
+    OBJECT_ID oidItem = OBJECT_INVALID;
 
     if (pItem != NULL)
     {
@@ -130,7 +130,7 @@ unsigned long CSWInventory::GetSlotFromItem(CSWSItem* pItem)
 // PC 0x005ED1D0 GOG 0x005ED1B0 Xbox 0x0020E330
 CSWSItem* CSWInventory::GetItemInSlot(unsigned long nSlot)
 {
-    unsigned long* pSlot = GetSlotPointer(nSlot);
+    OBJECT_ID* pSlot = GetSlotPointer(nSlot);
 
     if (pSlot != NULL)
     {
@@ -141,7 +141,7 @@ CSWSItem* CSWInventory::GetItemInSlot(unsigned long nSlot)
     return NULL;
 }
 // PC 0x005ED040 GOG 0x005ED020 Xbox 0x0020E1A0
-unsigned long* CSWInventory::GetSlotPointer(unsigned long nSlot)
+OBJECT_ID* CSWInventory::GetSlotPointer(unsigned long nSlot)
 {
     switch (nSlot)
     {
@@ -171,7 +171,7 @@ unsigned long* CSWInventory::GetSlotPointer(unsigned long nSlot)
 // PC 0x005ED150 GOG 0x005ED130 Xbox 0x0020E2B0
 int CSWInventory::RemoveItem(CSWSItem* pItem)
 {
-    unsigned long oidItem = OBJECT_INVALID;
+    OBJECT_ID oidItem = OBJECT_INVALID;
 
     if (pItem != NULL)
     {
@@ -192,7 +192,7 @@ int CSWInventory::RemoveItem(CSWSItem* pItem)
 // PC 0x005ED190 GOG 0x005ED170 Xbox 0x0020E2F0
 void CSWInventory::PutItemInSlot(unsigned long nSlot, CSWSItem* pItem)
 {
-    unsigned long* pSlot = GetSlotPointer(nSlot);
+    OBJECT_ID* pSlot = GetSlotPointer(nSlot);
     if (pSlot != NULL)
     {
         *pSlot = pItem->m_nId;

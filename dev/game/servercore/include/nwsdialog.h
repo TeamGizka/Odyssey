@@ -17,7 +17,7 @@ class CSWSDialogPlayer
 public:
 
     unsigned long m_nPlayerId;
-    unsigned long m_oidPlayer;
+    OBJECT_ID m_oidPlayer;
     unsigned char m_nGender;
 };
 class CSWSDialogEntry;
@@ -173,7 +173,7 @@ class CSWSDialogSpeaker
 public:
     CSWSDialogSpeaker();
 
-    unsigned long m_oidSpeaker;
+    OBJECT_ID m_oidSpeaker;
     CExoString m_sSpeaker;
 };
 
@@ -212,17 +212,17 @@ public:
     BOOL SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId);
     BOOL SendDialogEntry(CSWSObject* pOwner, unsigned long nReply,
                          unsigned long nEntry, unsigned long& nResult);
-    void ClearDialogOwnerInObject(unsigned long oidObject);
+    void ClearDialogOwnerInObject(OBJECT_ID oidObject);
     void AddJournalEntry(const CExoString& sPlotID, unsigned long nState,
                          unsigned long nPlayerId);
-    BOOL RemovePlayer(unsigned long oidPlayer);
+    BOOL RemovePlayer(OBJECT_ID oidPlayer);
 
     void AddPlayer(CSWSDialogPlayer* pPlayer);
     void RunEndConversationScript(CSWSObject* pOwner, BOOL bAborted);
     void Cleanup();
     int SetDialogOwner(CSWSObject* pOwner);
-    unsigned long GetCurrentPlayerId();
-    unsigned long GetDialogModel(int nStunt, int& bNonDependant);
+    OBJECT_ID GetCurrentPlayerId();
+    OBJECT_ID GetDialogModel(int nStunt, int& bNonDependant);
 
     unsigned long GetStartEntry(CSWSObject* pOwner);
     CSWSObject* GetSpeaker(CSWSObject* pOwner, const CExoString& sSpeaker);
@@ -246,22 +246,22 @@ public:
     void InitializePseudoRandomAlienVOVariation(CResGFF* pResGFF);
     int AssignPseudoRandomCameraAngle();
     int SendDialogModels(CSWSObject* pOwner, unsigned long oidPlayer);
-    int SendDialogEntryNode(unsigned long nPlayerId, unsigned long oidTarget,
-                            unsigned long oidSpeaker, unsigned long oidListener,
-                            unsigned long oidCamera, unsigned char nGender,
+    int SendDialogEntryNode(unsigned long nPlayerId, OBJECT_ID oidTarget,
+                            OBJECT_ID oidSpeaker, OBJECT_ID oidListener,
+                            OBJECT_ID oidCamera, unsigned char nGender,
                             CSWSObject* pOwner, CSWSDialogEntry& entry,
                             unsigned long& nResult);
     CExoString GetExoStringFromLocString(CExoLocString& locString,
                                          unsigned char nGender);
-    BOOL SendDialogReplyNode(unsigned long oidPlayer, unsigned long oidTarget,
+    BOOL SendDialogReplyNode(unsigned long oidPlayer, OBJECT_ID oidTarget,
                              unsigned char nGender, CSWSDialogReply* pReplies,
                              unsigned long nReplyCount,
                              unsigned long nReplyOffset, unsigned long nEntry,
                              BOOL bShowAll);
     void ReEquipHItemForDialog();
     void ReEquipItemsForDialog();
-    void UnequipItemsForDialog(unsigned long oidObject);
-    void UnequipHItemForDialog(unsigned long oidObject);
+    void UnequipItemsForDialog(OBJECT_ID oidObject);
+    void UnequipHItemForDialog(OBJECT_ID oidObject);
     float SetDialogDelay(CSWSObject* pObject, CExoLocString& lsText,
                          unsigned long nDelay, BOOL bSound, unsigned long nFlag);
     void SetDialogWaitFlags(CSWSObject* pObject, unsigned long nWaitFlags);
@@ -290,16 +290,16 @@ public:
     int m_nCurrentEntry;
     int m_nSelectedReply;
     char m_nCurrentPlayerGender;
-    unsigned long m_oidLastObject;
-    unsigned long m_oidDialogOwner;
+    OBJECT_ID m_oidLastObject;
+    OBJECT_ID m_oidDialogOwner;
     CSWSDialogSpeaker* m_pSpeakerMap;
     unsigned long m_nSpeakerMap;
 
     BOOL m_bMultiPCDialogViewOnly;
     int m_nConversationType;
 
-    unsigned long m_oidLastEntrySpeaker;
-    unsigned long m_oidLastReplySpeaker;
+    OBJECT_ID m_oidLastEntrySpeaker;
+    OBJECT_ID m_oidLastReplySpeaker;
     int m_nPseudoRandomCameraAngle;
     int m_nPseudoRandomCameraStep;
     BOOL m_bPseudoRandomCameraDirection;
@@ -316,8 +316,8 @@ public:
     BOOL m_bComputerConversation;
     int m_nAlienRaceOwner;
     CSWCObject* m_pEmotionObject;
-    CExoLinkedList<unsigned long> m_lstUnequippedItems;
-    CExoLinkedList<unsigned long> m_lstUnequippedHeadItems;
+    CExoLinkedList<OBJECT_ID> m_lstUnequippedItems;
+    CExoLinkedList<OBJECT_ID> m_lstUnequippedHeadItems;
     int m_nOwnerAILevel;
 
     unsigned long m_nAnimationRetryDelay;

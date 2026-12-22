@@ -83,9 +83,9 @@ public:
         m_oidContainer = CGameObjectArray::INVALIDOBJID;
     }
 
-    void SetOpen(CSWSPlayer* pPlayer, unsigned long oidContainer, BOOL bOpen);
+    void SetOpen(CSWSPlayer* pPlayer, OBJECT_ID oidContainer, BOOL bOpen);
 
-    unsigned long m_oidContainer;
+    OBJECT_ID m_oidContainer;
     BOOL m_bOpen;
 };
 
@@ -130,7 +130,7 @@ public:
                                  unsigned long& nExperience);
     CSWSPlayerLastUpdateObject* CreateNewPlayerLastUpdateObject();
     CSWSObject* GetGameObject();
-    unsigned long GetPCObject();
+    OBJECT_ID GetPCObject();
     CSWSPlayerInventoryGUI* GetInventoryGUIInfo() { return m_pInventoryGUI; }
     CSWSPlayerContainerGUI* GetContainerGUIInfo() { return m_pContainerGUI; }
     BOOL SaveServerCharacter();
@@ -141,8 +141,8 @@ public:
     int LoadServerCharacter(CResRef cResRef);
     void ClearPlayerOnDestroyGame();
     CExoString GetPlayerName();
-    BOOL PermittedToDisplayCharacterSheet(unsigned long oidCreature);
-    CLastUpdateObject* GetLastUpdateObject(unsigned long oidObject);
+    BOOL PermittedToDisplayCharacterSheet(OBJECT_ID oidCreature);
+    CLastUpdateObject* GetLastUpdateObject(OBJECT_ID oidObject);
     void ClearPlayerLastUpdateObject();
     void SetGameObject(CSWSObject* pObject);
 
@@ -153,15 +153,15 @@ public:
 
     BOOL m_bFloatyEffects;
     char m_nAreaLoadState;
-    unsigned long m_oidNWSObject;
+    OBJECT_ID m_oidNWSObject;
 
 #ifdef _XBOX
 
     int m_nXboxAlign2C;
 #endif
     unsigned long m_anLastGameObjectUpdateTime[2];
-    unsigned long m_oidLastControlledObject;
-    unsigned long m_oidPCObject;
+    OBJECT_ID m_oidLastControlledObject;
+    OBJECT_ID m_oidPCObject;
     BOOL m_bIsAllowedToSave;
     BOOL m_bModuleCharacterLoaded;
     int m_nModulePlayerIndex;
@@ -196,7 +196,7 @@ public:
     {
         return m_nCharacterType;
     }
-    void SetPCObject(unsigned long nPCObject)
+    void SetPCObject(OBJECT_ID nPCObject)
     {
         m_oidPCObject = nPCObject;
     }
@@ -218,7 +218,7 @@ public:
         UPDATE_COMBAT_INFORMATION = 0x40, UPDATE_SKILL_RANKS = 0x80,
         UPDATE_FEAT_LISTS = 0x200, UPDATE_ARMOR_CLASS = 0x400
     };
-    unsigned long m_oidCreatureDisplayed;
+    OBJECT_ID m_oidCreatureDisplayed;
     char m_nActivePanel;
     CSWCreatureStatsUpdate* m_pLastStatsUpdate;
     int m_nUpdateRequired;
@@ -233,7 +233,7 @@ public:
     {
         delete m_pLastStatsUpdate;
     }
-    void SetCreatureDisplayed(unsigned long oidCreature);
+    void SetCreatureDisplayed(OBJECT_ID oidCreature);
     unsigned long ComputeCharacterSheetUpdateRequired(CSWSPlayer*);
 };
 

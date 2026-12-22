@@ -58,7 +58,7 @@ public:
 
     enum { TRAP_TYPE_NONE = -1, TRAP_RECOVER_ROLL_BASE = 20 };
 
-    CSWSDoor(unsigned long oidSelf);
+    CSWSDoor(OBJECT_ID oidSelf);
 
     void SetLocked(BOOL bLocked) { m_bLocked = bLocked; }
 
@@ -77,7 +77,7 @@ public:
     static const unsigned long STRREF_BLAST_SUCCESS = 128534;
     static const unsigned long STRREF_BLAST_FEEDBACK = 128535;
     BOOL GetDisarmable() { return m_bTrapDisarmable; }
-    CExoArrayList<unsigned long>* GetCreatureList() { return &m_poidCreatures; }
+    CExoArrayList<OBJECT_ID>* GetCreatureList() { return &m_poidCreatures; }
     CExoLocString& GetTransitionDestination()
     {
         return m_locTransitionDestination;
@@ -88,7 +88,7 @@ public:
         return this;
     }
     virtual void AIUpdate();
-    virtual void EventHandler(unsigned long nEventId, unsigned long oidCaller,
+    virtual void EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
     // PC 0x00580E10 GOG 0x00580E90 Xbox 0x002268C0
@@ -131,7 +131,7 @@ public:
     CExoString m_sKeyName;
     BOOL m_bKeyRequired;
 
-    CExoArrayList<unsigned long> m_poidCreatures;
+    CExoArrayList<OBJECT_ID> m_poidCreatures;
     BOOL m_bTrapFlag;
 
     unsigned char m_nDisarmDC;
@@ -147,14 +147,14 @@ public:
     BOOL m_bVisibleModel;
     int m_nLastUpdateSeconds;
     int m_nLastUpdateMilliseconds;
-    unsigned long m_oidLastLockedBy;
+    OBJECT_ID m_oidLastLockedBy;
 
-    unsigned long m_oidLastUnlockedBy;
-    unsigned long m_oidLastOpener;
-    unsigned long m_oidLastCloser;
+    OBJECT_ID m_oidLastUnlockedBy;
+    OBJECT_ID m_oidLastOpener;
+    OBJECT_ID m_oidLastCloser;
 
-    unsigned long m_oidLastTriggeredBy;
-    unsigned long m_oidLastDisarmedBy;
+    OBJECT_ID m_oidLastTriggeredBy;
+    OBJECT_ID m_oidLastDisarmedBy;
     CSWDoorSurfaceMesh* m_apCollisionMesh[3];
     Vector m_vMoveToPosition;
     Vector m_vMoveToNormal;
@@ -164,7 +164,7 @@ public:
     char m_nLinkedToFlags;
     CExoString m_sLinkedTo;
     CExoString m_sLinkedToModule;
-    unsigned long m_oidLinkedObject;
+    OBJECT_ID m_oidLinkedObject;
     CExoLocString m_locName;
     CExoLocString m_locDescription;
     short m_nLoadScreenId;
@@ -189,7 +189,7 @@ public:
     void SetOrientation(Quaternion);
     int InDoor(Vector);
     BOOL GetMeshBoundingBox(Vector, Vector, Vector&, Vector&);
-    int OpenDoor(unsigned long);
+    int OpenDoor(OBJECT_ID);
     void PostProcess();
     BOOL LoadDoor(CResGFF*, CResStruct*, BOOL);
     int LoadFromTemplate(CResRef const&);

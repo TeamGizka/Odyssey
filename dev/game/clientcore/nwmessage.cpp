@@ -25,7 +25,7 @@ void CSWCCMessageData::SetInteger(int nIndex, int nValue)
     m_lstIntegers.element[nIndex] = nValue;
 }
 // PC 0x00540520 GOG 0x0052C1B0 Xbox 0x000910E0
-void CSWCCMessageData::SetObjectID(int nIndex, unsigned long oidValue)
+void CSWCCMessageData::SetObjectID(int nIndex, OBJECT_ID oidValue)
 {
     if (nIndex >= m_lstObjectIDs.num)
     {
@@ -345,7 +345,7 @@ float CSWCCMessageData::GetFloat(int nIndex)
     return 0.0f;
 }
 // PC 0x0053F1E0 GOG 0x0052BAB0 Xbox 0x00090B20
-unsigned long CSWCCMessageData::GetObjectID(int nIndex)
+OBJECT_ID CSWCCMessageData::GetObjectID(int nIndex)
 {
     if (nIndex < m_lstObjectIDs.num)
     {

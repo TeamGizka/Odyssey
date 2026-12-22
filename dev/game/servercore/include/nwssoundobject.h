@@ -10,14 +10,14 @@ class CSWCSoundObject;
 class CSWSSoundObject : public CSWSObject
 {
 public:
-    CSWSSoundObject(unsigned long oidObject);
+    CSWSSoundObject(OBJECT_ID oidObject);
     virtual ~CSWSSoundObject();
 
     virtual void AIUpdate();
     // PC 0x00698BD0 GOG 0x00698980 Xbox 0x0025DD00
     virtual CSWSSoundObject* AsSWSSoundObject() { return this; }
 
-    virtual void EventHandler(unsigned long nEventId, unsigned long oidCaller,
+    virtual void EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
     void Save(CResGFF* pRes, CResStruct* pStruct);
@@ -30,7 +30,7 @@ public:
     void FadeAndStop(unsigned long nFadeTime);
     void ChangeVolume(int nVolume);
     void ChangePosition(Vector vPosition);
-    CExoArrayList<unsigned long> GetPeopleInSoundRange();
+    CExoArrayList<OBJECT_ID> GetPeopleInSoundRange();
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     int LoadFromTemplate(const CResRef& resTemplate);
     void ChangePitchVariation(float fVariation);

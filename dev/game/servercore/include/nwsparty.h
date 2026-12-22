@@ -10,43 +10,43 @@ class CSWSFaction
 {
 public:
     CSWSFaction();
-    CSWSFaction(unsigned long oidCreature);
+    CSWSFaction(OBJECT_ID oidCreature);
     ~CSWSFaction();
 
     void Initialise();
     CFactionManager* GetFactionManager();
-    unsigned long GetMemberList(unsigned long** ppMembers);
+    unsigned long GetMemberList(OBJECT_ID** ppMembers);
     int GetMemberCount() { return m_lstMembers.num; }
-    BOOL GetCreatureInParty(unsigned long oidCreature);
-    BOOL InviteMember(unsigned long oidCreature, unsigned long oidInvitedBy);
-    void SendChatMessage(unsigned long nVolume, const CExoString& sMessage);
+    BOOL GetCreatureInParty(OBJECT_ID oidCreature);
+    BOOL InviteMember(OBJECT_ID oidCreature, OBJECT_ID oidInvitedBy);
+    void SendChatMessage(OBJECT_ID nVolume, const CExoString& sMessage);
     int SendFactionUpdateList();
-    void SendFactionUpdateAdd(unsigned long oidCreature);
-    void SendFactionUpdateRemove(unsigned long oidCreature);
-    unsigned long GetWeakestMember(unsigned long oidArea, BOOL bLineOfSight);
-    unsigned long GetStrongestMember(unsigned long oidArea, BOOL bLineOfSight);
-    unsigned long GetMostDamagedMember(unsigned long oidArea, BOOL bLineOfSight);
-    unsigned long GetLeastDamagedMember(unsigned long oidArea,
-                                        BOOL bLineOfSight);
+    void SendFactionUpdateAdd(OBJECT_ID oidCreature);
+    void SendFactionUpdateRemove(OBJECT_ID oidCreature);
+    OBJECT_ID GetWeakestMember(OBJECT_ID oidArea, BOOL bLineOfSight);
+    OBJECT_ID GetStrongestMember(OBJECT_ID oidArea, BOOL bLineOfSight);
+    OBJECT_ID GetMostDamagedMember(OBJECT_ID oidArea, BOOL bLineOfSight);
+    OBJECT_ID GetLeastDamagedMember(OBJECT_ID oidArea,
+                                    BOOL bLineOfSight);
     int GetGold();
-    int GetAverageReputation(unsigned long oidCreature);
+    int GetAverageReputation(OBJECT_ID oidCreature);
     int GetAverageGoodEvilAlignment();
     int GetAverageLevel();
     int GetAverageXP();
     int GetMostFrequentClass();
-    unsigned long GetWorstAC(unsigned long oidArea, BOOL bLineOfSight);
-    unsigned long GetBestAC(unsigned long oidArea, BOOL bLineOfSight);
-    unsigned long GetLeader();
+    OBJECT_ID GetWorstAC(OBJECT_ID oidArea, BOOL bLineOfSight);
+    OBJECT_ID GetBestAC(OBJECT_ID oidArea, BOOL bLineOfSight);
+    OBJECT_ID GetLeader();
     BOOL GetSingletonParty();
-    unsigned long GetFactionMember(int nMember, int nFaction);
-    void RemoveMember(unsigned long oidCreature);
-    BOOL TransferLeadership(unsigned long oidCreature, unsigned long oidLeader);
-    void AddMember(unsigned long oidCreature, BOOL bSilent);
-    void AttemptJoin(unsigned long oidCreature);
-    BOOL GetIsInvited(unsigned long oidCreature);
-    BOOL AttemptRemove(unsigned long oidCreature, unsigned long oidLeader);
+    OBJECT_ID GetFactionMember(int nMember, int nFaction);
+    void RemoveMember(OBJECT_ID oidCreature);
+    BOOL TransferLeadership(OBJECT_ID oidCreature, OBJECT_ID oidLeader);
+    void AddMember(OBJECT_ID oidCreature, BOOL bSilent);
+    void AttemptJoin(OBJECT_ID oidCreature);
+    BOOL GetIsInvited(OBJECT_ID oidCreature);
+    BOOL AttemptRemove(OBJECT_ID oidCreature, OBJECT_ID oidLeader);
 
-    CExoArrayList<unsigned long> m_lstMembers;
+    CExoArrayList<OBJECT_ID> m_lstMembers;
     int m_nFactionId;
     int m_nParentFactionId;
     int m_nLastFactionMember;

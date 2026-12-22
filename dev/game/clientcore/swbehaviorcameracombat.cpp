@@ -282,7 +282,7 @@ int CSWBehaviorCameraCombat::Control(float fTimeStep)
     CSWParty* pSWParty = g_pAppManager->m_pClientExoApp->GetSWParty();
     CSWCCreature* pPlayerCharacter = pSWParty->GetPlayerCharacter();
     CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
-    unsigned long nLastTarget = pApp->GetLastTarget();
+    OBJECT_ID nLastTarget = pApp->GetLastTarget();
     CSWCObject* pGameObject = pApp->GetGameObject(nLastTarget);
 #ifndef _XBOX
     if (RenderQA != 0)
@@ -359,7 +359,7 @@ void CSWBehaviorCameraCombat::PutAtDesiredLocation()
     CSWParty* pSWParty = g_pAppManager->m_pClientExoApp->GetSWParty();
     CSWCCreature* pPlayerCharacter = pSWParty->GetPlayerCharacter();
     CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
-    unsigned long nLastTarget = pApp->GetLastTarget();
+    OBJECT_ID nLastTarget = pApp->GetLastTarget();
     CSWCObject* pGameObject = pApp->GetGameObject(nLastTarget);
     g_pAppManager->m_pClientExoApp->GetModuleCamera();
     if (pPlayerCharacter != 0 && pGameObject != 0)

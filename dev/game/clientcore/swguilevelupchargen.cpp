@@ -472,7 +472,7 @@ void CSWGuiLevelUpCharGen::HandleCancelButton()
 }
 // PC 0x00758490 GOG 0x00758230 Xbox 0x00135DD0
 CSWGuiLevelUpCharGen::CSWGuiLevelUpCharGen(CSWGuiManager* pManager,
-                                         unsigned long nCreature,
+                                         OBJECT_ID nCreature,
                                          CSWCCreature* pCreature)
     : CSWGuiPanel(pManager)
 {

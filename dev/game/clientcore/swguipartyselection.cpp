@@ -517,7 +517,7 @@ void CSWGuiPartySelection::AcceptParty(BOOL bCancelled)
             }
             Vector vSpawnOrientation;
             Vector vSpawnPosition;
-            unsigned long oidCreature = pPartyTable->SpawnNPC(
+            OBJECT_ID oidCreature = pPartyTable->SpawnNPC(
                 nNPC, 1, vSpawnPosition, vSpawnOrientation, 1);
             pServer->ComputeSafeLocation(vPosition, 5.0f, oidCreature, 1, &vPosition);
             CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidCreature);
@@ -847,7 +847,7 @@ void CSWGuiPartySelection::OnPanelAdded()  // Xbox 0x000F1470
         {
             if (nFirstAvailable == -1)
                 nFirstAvailable = nNPC;
-            unsigned long oidNPC = pPartyTable->GetNPCObject(nNPC, 0, 1);
+            OBJECT_ID oidNPC = pPartyTable->GetNPCObject(nNPC, 0, 1);
             CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidNPC);
             if (pCreature != 0)
             {
@@ -866,7 +866,7 @@ void CSWGuiPartySelection::OnPanelAdded()  // Xbox 0x000F1470
             m_aPartyMembers[nNPC].m_bSelectable = 1;
             if (pPartyTable->GetIsMember(nNPC))
             {
-                unsigned long oidClient = pClient->ServerToClientObjectId(oidNPC);
+                OBJECT_ID oidClient = pClient->ServerToClientObjectId(oidNPC);
                 m_aPartyMembers[nNPC].m_nPartyIndex = pParty->GetIndex(oidClient);
                 if (m_aPartyMembers[nNPC].m_nPartyIndex == -1)
                 {
@@ -997,7 +997,7 @@ void CSWGuiPartySelection::OnPanelAdded()
         {
             if (nFirstAvailable == -1)
                 nFirstAvailable = nNPC;
-            unsigned long oidNPC = pPartyTable->GetNPCObject(nNPC, 0, 1);
+            OBJECT_ID oidNPC = pPartyTable->GetNPCObject(nNPC, 0, 1);
             CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidNPC);
             if (pCreature != 0)
             {
@@ -1016,7 +1016,7 @@ void CSWGuiPartySelection::OnPanelAdded()
             m_aPartyMembers[nNPC].m_bSelectable = 1;
             if (pPartyTable->GetIsMember(nNPC))
             {
-                unsigned long oidClient = pClient->ServerToClientObjectId(oidNPC);
+                OBJECT_ID oidClient = pClient->ServerToClientObjectId(oidNPC);
                 m_aPartyMembers[nNPC].m_nPartyIndex = pParty->GetIndex(oidClient);
                 if (m_aPartyMembers[nNPC].m_nPartyIndex == -1)
                 {

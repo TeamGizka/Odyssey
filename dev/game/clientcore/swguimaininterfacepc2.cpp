@@ -899,7 +899,7 @@ void CSWGuiMainInterface::SetActionDescription(const CExoString& sDescription)  
 }
 #endif
 // PC 0x006DDDD0 GOG 0x006DD490
-int CSWGuiMainInterface::SetTarget(unsigned long nTargetId, int nFlags)
+int CSWGuiMainInterface::SetTarget(OBJECT_ID nTargetId, int nFlags)
 {
     if (m_nTargetId != nTargetId)
     {
@@ -1063,8 +1063,8 @@ void CSWGuiMainInterface::GetActionIcon(
         break;
     case CSWSObject::ACTION_ITEM_CAST_SPELL:
         {
-            unsigned long oidItem =
-                (unsigned long)pAction->m_pParameter[CSWSObjectActionNode::ITEM_SPELL_ITEM_PARAMETER];
+            OBJECT_ID oidItem =
+                (OBJECT_ID)pAction->m_pParameter[CSWSObjectActionNode::ITEM_SPELL_ITEM_PARAMETER];
             CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
             if (pItem != NULL)
             {
@@ -1690,7 +1690,7 @@ void CSWGuiMainInterface::ResetFont()  // PC 0x006DF3D0 GOG 0x006DD600
 }
 #endif
 // PC 0x006DF410 GOG 0x006E1310 Xbox 0x000D9020
-void CSWGuiFloatyText::CreateEntry(unsigned long oidObject,
+void CSWGuiFloatyText::CreateEntry(OBJECT_ID oidObject,
                                    const CExoString& sText,
                                    const Vector& vColor, float fDuration)
 {
@@ -4964,8 +4964,8 @@ void CSWGuiMainInterface::Draw(float fElapsed)
         m_fFormMessageTime = 0.0f;
         m_nFormMessage = 0;
         CSWCCreature* pCharacter = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(m_nUseItemTargetMember);
-        unsigned long oidItem = m_oidUseItemPending;
-        unsigned long oidServer = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidItem);
+        OBJECT_ID oidItem = m_oidUseItemPending;
+        OBJECT_ID oidServer = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidItem);
         CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidServer);
         CSWSCreature* pServerCharacter = pCharacter->GetServerCreature();
         CExoString sText;
@@ -5042,8 +5042,8 @@ void CSWGuiMainInterface::Draw(float fElapsed)
                 nMember = 1;
             }
             CSWCCreature* pCharacter = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(nMember);
-            unsigned long oidItem = m_oidUseItemPending;
-            unsigned long oidServer = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidItem);
+            OBJECT_ID oidItem = m_oidUseItemPending;
+            OBJECT_ID oidServer = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidItem);
             CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidServer);
             CSWSCreature* pServerCharacter = pCharacter->GetServerCreature();
             if (pServerCharacter->CanUseItem(pItem, 0, 1))
@@ -5195,7 +5195,7 @@ void CSWGuiTargetActionMenu::Initialize(CSWGuiMainInterface* pMainInterface)  //
 #endif
 
 // PC 0x006E4EB0 GOG 0x006E44C0 Xbox 0x000DECF0
-void CSWGuiMainInterface::AddFloatyText(unsigned long oidObject,
+void CSWGuiMainInterface::AddFloatyText(OBJECT_ID oidObject,
                                         const CExoString& sText,
                                         const Vector& vColor, float fDuration)
 {

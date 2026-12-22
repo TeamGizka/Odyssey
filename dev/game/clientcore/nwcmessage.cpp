@@ -16,18 +16,18 @@ public:
     {
     }
 
-    unsigned long GetObjectID() const
+    OBJECT_ID GetObjectID() const
     {
-        return *(unsigned long*)m_pData;
+        return *(OBJECT_ID*)m_pData;
     }
 
 private:
     unsigned char* m_pData;
 };
 // PC 0x006EC090 GOG 0x006EBD50 Xbox 0x000BED30
-unsigned long CSWCMessage::ReadOBJECTIDClient()
+OBJECT_ID CSWCMessage::ReadOBJECTIDClient()
 {
-    unsigned long oidObject = (m_nReadIndex + sizeof(unsigned long) > m_nReadBufferSize)
+    OBJECT_ID oidObject = (m_nReadIndex + sizeof(unsigned long) > m_nReadBufferSize)
         ? 0
         : CSWCMessageObjectID(m_pnReadBuffer + m_nReadIndex).GetObjectID();
     ByteSwap(&oidObject);
@@ -35,7 +35,7 @@ unsigned long CSWCMessage::ReadOBJECTIDClient()
     return oidObject;
 }
 // PC 0x006EC0C0 GOG 0x0052BED0 Xbox 0x00090ED0
-void CSWCMessage::WriteOBJECTIDClient(unsigned long oidObject)
+void CSWCMessage::WriteOBJECTIDClient(OBJECT_ID oidObject)
 {
     if (m_nWriteIndex + sizeof(oidObject) > m_nWriteBufferSize)
         ExtendWriteBuffer(sizeof(oidObject));

@@ -114,7 +114,7 @@ CSWSModule::CSWSModule(const CExoString& sModuleName, BOOL bRequest, BOOL bIsSav
     m_oidAreaCached = OBJECT_INVALID;
 }
 // PC 0x00506390 GOG 0x004FE420 Xbox 0x001B5270
-void CSWSModule::EventHandler(unsigned long nEventId, unsigned long oidCaller,
+void CSWSModule::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay)
 {
@@ -299,7 +299,7 @@ BOOL CSWSModule::ComputeInterAreaPath(CPathfindInformation* pPathfind)
 }
 // PC 0x00506710 GOG 0x004FE7A0 Xbox 0x001B55F0
 unsigned long CSWSModule::GenerateInterAreaDFSSuccessors(
-    int nArea, CPathfindInformation* pPathfind, unsigned long** ppSuccessors)
+    int nArea, CPathfindInformation* pPathfind, OBJECT_ID** ppSuccessors)
 {
     CSWSArea* pArea = GetArea();
     if (pArea == NULL)
@@ -312,7 +312,7 @@ unsigned long CSWSModule::GenerateInterAreaDFSSuccessors(
     {
         return 0;
     }
-    *ppSuccessors = new unsigned long[nCount];
+    *ppSuccessors = new OBJECT_ID[nCount];
     return pArea->CountAreaTransitionTriggers(
         *ppSuccessors, pPathfind->GetAreaListCount(), pPathfind->GetAreaList());
 }
@@ -524,7 +524,7 @@ unsigned long CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
                 if (bRenderAi)
                 {
 
-                    unsigned long oidCreature = pPathfind->m_oidSelf;
+                    OBJECT_ID oidCreature = pPathfind->m_oidSelf;
                     if (pArea == NULL && oidCreature != 0)
                         return CSWSObject::ACTION_FAILED;
                     g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
@@ -699,7 +699,7 @@ void CSWSModule::SavePrimaryPlayerInfo(CSWSCreature* pCreature,
         BOOL bIsPrimaryPlayer = pPlayer->m_bIsAllowedToSave;
         pGFF->WriteFieldBYTE(pStruct, bIsPrimaryPlayer,
                              "Mod_IsPrimaryPlr");
-        unsigned long oidPlayer = pCreature->m_nId;
+        OBJECT_ID oidPlayer = pCreature->m_nId;
         pGFF->WriteFieldDWORD(pStruct, oidPlayer, "ObjectId");
         pCreature->SaveCreature(pGFF, pStruct);
         sFileName = sPath + "\\" + "Player";
@@ -781,7 +781,7 @@ BOOL CSWSModule::InterAreaDFS(int nArea, int nDepth,
             return FALSE;
         }
     }
-    unsigned long* pSuccessors = NULL;
+    OBJECT_ID* pSuccessors = NULL;
     int nCount = GenerateInterAreaDFSSuccessors(nArea, pPathfind, &pSuccessors);
     CGameObjectArray* pArray = g_pAppManager->m_pServerExoApp->GetObjectArray();
     for (int i = 0; i < nCount; i++)
@@ -845,7 +845,7 @@ BOOL CSWSModule::InterAreaDFS(int nArea, int nDepth,
 unsigned long CSWSModule::LoadModuleInProgress(int nAreasLoaded, int nAreasToLoad)
 {
     CSWSArea* pArea;
-    unsigned long oidArea;
+    OBJECT_ID oidArea;
 
     if (m_bIsSaveGame)
     {
@@ -1040,7 +1040,7 @@ int CSWSModule::DoUpdate()
     m_bAIUpdate = TRUE;
 }
 // PC 0x00507F90 GOG 0x00500040 Xbox 0x001B6980
-unsigned long CSWSModule::GetWaypoint(const CExoString& sTag)
+OBJECT_ID CSWSModule::GetWaypoint(const CExoString& sTag)
 {
     return FindObjectByTagTypeOrdinal(sTag, CGameObject::OBJECT_TYPE_WAYPOINT,
                                       0);
@@ -1051,7 +1051,7 @@ unsigned long CSWSModule::PlotInterAreaPath(CPathfindInformation* pPathfind,
 {
     int nResult;
     int nCount;
-    unsigned long* pNewList;
+    OBJECT_ID* pNewList;
     int* pStart;
     int i;
 
@@ -1087,7 +1087,7 @@ unsigned long CSWSModule::PlotInterAreaPath(CPathfindInformation* pPathfind,
         if (pPathfind->m_nAreaPathLength > 1)
         {
             nCount = pPathfind->m_nAreaListCount;
-            pNewList = new unsigned long[nCount + 1];
+            pNewList = new OBJECT_ID[nCount + 1];
             for (i = 0; i < nCount; i++)
             {
                 pNewList[i] = pPathfind->m_pAreaList[i];
@@ -1124,7 +1124,7 @@ unsigned long CSWSModule::PlotPath(CPathfindInformation* pPathfind, unsigned lon
 {
     int nResult;
     int nSavedField;
-    unsigned long oidCreature;
+    OBJECT_ID oidCreature;
     CSWSCreature* pCreature;
 
     if (pPathfind == NULL)
@@ -1178,7 +1178,7 @@ void CSWSModule::SaveModuleStart(CExoString& sPath, CExoString& sName)
 
     m_pOutFile = new CERFFile;
     EXOXBOXASSERT(m_pOutFile);
-    m_apPlayers = new CExoArrayList<unsigned long>(0);
+    m_apPlayers = new CExoArrayList<OBJECT_ID>(0);
     m_pOutFile->Create(sName);
     m_pOutFile->SetVersion("MOD V1.0");
     m_pOutFile->WriteHeader();
@@ -1235,13 +1235,13 @@ BOOL CSWSModule::SaveModuleIFOStart(CResGFF* pRes, CResStruct* pStruct)
         pRes->WriteFieldCExoString(pStruct, m_sNWMResName, "Mod_NWMResName");
     pRes->WriteFieldCExoString(pStruct, m_cHak.GetResRefStr(), "Mod_Hak");
     pRes->WriteFieldDWORD64(pStruct, CGameEffect::m_nNextID, "Mod_Effect_NxtId");
-    unsigned long oidNext0 = pObjectArray->m_nNextCharArrayID[0];
+    OBJECT_ID oidNext0 = pObjectArray->m_nNextCharArrayID[0];
     pRes->WriteFieldDWORD(pStruct, oidNext0, "Mod_NextCharId0");
-    unsigned long oidNext1 = pObjectArray->m_nNextCharArrayID[1];
+    OBJECT_ID oidNext1 = pObjectArray->m_nNextCharArrayID[1];
     pRes->WriteFieldDWORD(pStruct, oidNext1, "Mod_NextCharId1");
-    unsigned long oidNext2 = pObjectArray->m_nNextObjectId[0];
+    OBJECT_ID oidNext2 = pObjectArray->m_nNextObjectId[0];
     pRes->WriteFieldDWORD(pStruct, oidNext2, "Mod_NextObjId0");
-    unsigned long oidNext3 = pObjectArray->m_nNextObjectId[1];
+    OBJECT_ID oidNext3 = pObjectArray->m_nNextObjectId[1];
     pRes->WriteFieldDWORD(pStruct, oidNext3, "Mod_NextObjId1");
     pRes->WriteFieldCExoString(pStruct, m_sTag, "Mod_Tag");
     pRes->WriteFieldCResRef(pStruct, m_pEntryInfo->m_cEntryArea, "Mod_Entry_Area");
@@ -1420,7 +1420,7 @@ void CSWSModule::SaveLimboCreatures(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x00509A30 GOG 0x00501AE0 Xbox 0x001B82A0
 BOOL CSWSModule::SaveModuleIFOFinish(CResGFF* pRes, CResStruct* pStruct,
                                      CERFFile* pERFFile, CExoString& sPath,
-                                     CExoArrayList<unsigned long>& lstPlayers)
+                                     CExoArrayList<OBJECT_ID>& lstPlayers)
 {
     CExoString sFileName;
     CExoString sDirectory;
@@ -1435,7 +1435,7 @@ BOOL CSWSModule::SaveModuleIFOFinish(CResGFF* pRes, CResStruct* pStruct,
 // PC 0x00508A00 GOG 0x00500AB0 Xbox 0x001B73A0
 BOOL CSWSModule::SavePlayers(CResGFF* pRes, CResStruct* pStruct,
                              const CExoString& sPath,
-                             CExoArrayList<unsigned long>& lstPlayers)
+                             CExoArrayList<OBJECT_ID>& lstPlayers)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetServerExoApp()->GetObjectArray();
@@ -1529,7 +1529,7 @@ BOOL CSWSModule::SavePlayers(CResGFF* pRes, CResStruct* pStruct,
                     g_pExoResMan->ReleaseResObject(pModule);
                     return FALSE;
                 }
-                unsigned long oidPlayer = pModule->ReadFieldDWORD(&cOldPlayerStruct,
+                OBJECT_ID oidPlayer = pModule->ReadFieldDWORD(&cOldPlayerStruct,
                     "ObjectId", bSuccess, OBJECT_INVALID);
                 sPlayerName = pModule->ReadFieldCExoString(&cOldPlayerStruct,
                     "Mod_CommntyName", bSuccess, -1);
@@ -1617,7 +1617,7 @@ unsigned long CSWSModule::GetPrimaryPlayerIndex()
 #include "nwsmoduleinl.h"
 // PC 0x00508CB0 GOG 0x00500D60 Xbox 0x001B7620
 BOOL CSWSModule::AddObjectToLookupTable(const CExoString& sTag,
-                                        unsigned long oidObject)
+                                        OBJECT_ID oidObject)
 {
     CExoString sTagCopy = sTag;
     int nIndex = FindTagPositionInTable((char*)sTagCopy.CStr());
@@ -1660,7 +1660,7 @@ int CSWSModule::FindTagPositionInTable(char* sTag)
 }
 // PC 0x00507170 GOG 0x004FF200 Xbox 0x001B5EC0
 BOOL CSWSModule::RemoveObjectFromLookupTable(const CExoString& sTag,
-                                             unsigned long oidObject)
+                                             OBJECT_ID oidObject)
 {
     CExoString sTagCopy = sTag;
     int nIndex = FindTagPositionInTable((char*)sTagCopy.CStr());
@@ -1679,8 +1679,8 @@ BOOL CSWSModule::RemoveObjectFromLookupTable(const CExoString& sTag,
     return FALSE;
 }
 // PC 0x00507260 GOG 0x004FF2F0 Xbox 0x001B5F70
-unsigned long CSWSModule::FindObjectByTagOrdinal(const CExoString& sTag,
-                                                 unsigned long nNth)
+OBJECT_ID CSWSModule::FindObjectByTagOrdinal(const CExoString& sTag,
+                                             unsigned long nNth)
 {
     CExoString sTagCopy = sTag;
     int nIndex = nNth + FindTagPositionInTable((char*)sTagCopy.CStr());
@@ -1694,9 +1694,9 @@ unsigned long CSWSModule::FindObjectByTagOrdinal(const CExoString& sTag,
 }
 
 // PC 0x00507330 GOG 0x004FF3C0 Xbox 0x001B6000
-unsigned long CSWSModule::FindObjectByTagTypeOrdinal(const CExoString& sTag,
-                                                     int nObjectType,
-                                                     unsigned long nNth)
+OBJECT_ID CSWSModule::FindObjectByTagTypeOrdinal(const CExoString& sTag,
+                                                 int nObjectType,
+                                                 unsigned long nNth)
 {
     CGameObject* pObject;
     CExoString sTagLower = sTag.LowerCase();
@@ -1843,7 +1843,7 @@ void CSWSModule::UpdateTime(unsigned long nDay, unsigned long nTime,
     }
 }
 // PC 0x00507670 GOG 0x004FF700 Xbox 0x001B6310
-void CSWSModule::RemoveObjectFromLimbo(unsigned long oidObject)
+void CSWSModule::RemoveObjectFromLimbo(OBJECT_ID oidObject)
 {
     for (int nIndex = m_aGameObjectsLimbo.num - 1; nIndex >= 0; nIndex--)
     {
@@ -1855,7 +1855,7 @@ void CSWSModule::RemoveObjectFromLimbo(unsigned long oidObject)
     }
 }
 // PC 0x005076D0 GOG 0x004FF760 Xbox 0x001B6370
-BOOL CSWSModule::IsObjectInLimbo(unsigned long oidObject)
+BOOL CSWSModule::IsObjectInLimbo(OBJECT_ID oidObject)
 {
     for (int nIndex = m_aGameObjectsLimbo.num - 1; nIndex >= 0; nIndex--)
     {
@@ -2107,7 +2107,7 @@ BOOL CSWSModule::LoadLimboCreatures(CResGFF* pRes, CResStruct* pStruct,
                 pRes->GetElementType(&cCreatureStruct) ==
                     GFF_STRUCT_LIMBO_CREATURE)
             {
-                unsigned long oidCreature = pRes->ReadFieldDWORD(
+                OBJECT_ID oidCreature = pRes->ReadFieldDWORD(
                     &cCreatureStruct, "ObjectId", bSuccess, OBJECT_INVALID);
                 CSWSCreature* pCreature = new CSWSCreature(oidCreature, 0);
 
@@ -2151,7 +2151,7 @@ BOOL CSWSModule::LoadLimboCreatures(CResGFF* pRes, CResStruct* pStruct,
     return TRUE;
 }
 // PC 0x00509280 GOG 0x00501330 Xbox 0x001B7B70
-void CSWSModule::AddObjectToLimbo(unsigned long oidObject)
+void CSWSModule::AddObjectToLimbo(OBJECT_ID oidObject)
 {
     for (int i = 0; i < m_aGameObjectsLimbo.num; i++)
     {
@@ -2558,7 +2558,7 @@ BOOL CSWSModule::SaveModuleFinish(CExoString& sPath, CExoString& sName)
 void CSWSModule::TimeStopSanityCheck()
 {
     int bTimeStop = FALSE;
-    CExoLinkedList<unsigned long>* pExclusionList =
+    CExoLinkedList<OBJECT_ID>* pExclusionList =
         g_pAppManager->m_pServerExoApp->GetActiveExclusionList();
     CExoLinkedListNode* pPos = pExclusionList->GetHeadPos();
 
@@ -2566,7 +2566,7 @@ void CSWSModule::TimeStopSanityCheck()
     {
         CSWSCreature* pCreature =
             g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
-                (unsigned long)pExclusionList->GetAtPos(pPos));
+                (OBJECT_ID)pExclusionList->GetAtPos(pPos));
         if (pCreature != NULL)
         {
             for (int i = 0; i < pCreature->m_appliedEffects.num; i++)

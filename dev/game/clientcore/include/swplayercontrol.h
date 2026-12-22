@@ -54,7 +54,7 @@ public:
     static const int SWDRIVE_UP;
     static const int SWDRIVE_DOWN;
     CSWPlayerControl();
-    CSWPlayerControl(unsigned long oidPlayer, CAurCamera* pCamera);
+    CSWPlayerControl(OBJECT_ID oidPlayer, CAurCamera* pCamera);
     // PC 0x005EE1C0 GOG 0x005EE1A0 Xbox 0x00149D70
     virtual void UpDown(float fValue)
     {
@@ -124,10 +124,10 @@ public:
 
     int Initialize();
     void SetEnabled(BOOL bEnabled);
-    void SetPlayer(unsigned long oidPlayer);
+    void SetPlayer(OBJECT_ID oidPlayer);
     int SetCamera(CAurCamera* pCamera);
 
-    unsigned long m_oidPlayer;
+    OBJECT_ID m_oidPlayer;
     CAurCamera* m_pCamera;
     BOOL m_bEnabled;
 };
@@ -136,7 +136,7 @@ class CSWPlayerControlCamRelative : public CSWPlayerControl
 {
 public:
     CSWPlayerControlCamRelative();
-    CSWPlayerControlCamRelative(unsigned long oidPlayer, CAurCamera* pCamera);
+    CSWPlayerControlCamRelative(OBJECT_ID oidPlayer, CAurCamera* pCamera);
     void SetMaxSpeed(float fSpeed);
     void SetAcceleration(float fAcceleration);
 #ifndef _XBOX

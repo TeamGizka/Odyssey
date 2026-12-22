@@ -201,11 +201,11 @@ public:
         UPGRADABLE_TYPE_ARMOR = 4
     };
 
-    CSWSItem(unsigned long oidItem);
+    CSWSItem(OBJECT_ID oidItem);
     virtual ~CSWSItem();
     virtual CSWSItem* AsSWSItem() { return this; }  // PC 0x0069CC00 GOG 0x0069C9B0 Xbox 0x001EC1D0
     virtual void AIUpdate();
-    virtual void EventHandler(unsigned long nEventId, unsigned long oidCaller,
+    virtual void EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
     virtual CExoLocString& GetFirstName()  // PC 0x0056E8E0 GOG 0x0056EA10 Xbox 0x001EC1E0
@@ -225,8 +225,8 @@ public:
                      unsigned short nCostValue, unsigned char nParam1Value,
                      CExoArrayList<CExoString>& aStrings);
     void SetIdentified(BOOL bIdentified);
-    void OpenInventory(unsigned long oidOpener);
-    void CloseInventory(unsigned long oidCloser, BOOL bUpdatePlayer);
+    void OpenInventory(OBJECT_ID oidOpener);
+    void CloseInventory(OBJECT_ID oidCloser, BOOL bUpdatePlayer);
     void CloseItemForAllPlayers();
     CExoString GetPropertyDescription();
     CExoString GetPropertiesOnlyDescription();
@@ -260,7 +260,7 @@ public:
     enum { TLK_STRREF_ATTACK_MODIFIER_SUFFIX = 114160 };
     enum { GUI_STRREF_CNPC_REQUIRED = 130590, GUI_STRREF_CNPC_REQUIREMENT = 102045 };
     CSWItemProperty* GetActiveProperty(int nIndex);
-    void DecrementUses(int nPropertyIndex, unsigned long oidUser);
+    void DecrementUses(int nPropertyIndex, OBJECT_ID oidUser);
     CSWItemProperty* GetPassiveProperty(int nIndex);
     int GetWeight();
     void PowerItem(BOOL bPower, BOOL bAnimate, BOOL bSilent);
@@ -268,7 +268,7 @@ public:
     CSWSItem* SplitItem(int nCount);
     BOOL CopyItem(CSWSItem* pItem);
     BOOL CompareItem(CSWSItem* pItem);
-    BOOL AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
+    BOOL AcquireItem(CSWSItem** ppItem, OBJECT_ID oidPossessor,
                      BOOL bDisplayFeedback);
     BOOL MergeItem(CSWSItem* pItem);
     BOOL SaveContainerItems(CResGFF* pRes, CResStruct* pStruct);
@@ -321,8 +321,8 @@ public:
     char m_nBodyVariation;
     char m_nTextureVar;
     void ShowModel();
-    unsigned long GetPossessor() { return m_oidPossessor; }
-    unsigned long m_oidPossessor;
+    OBJECT_ID GetPossessor() { return m_oidPossessor; }
+    OBJECT_ID m_oidPossessor;
     CItemRepository* m_pItemRepository;
     CExoLocString m_sDescIdentified;
     CExoLocString m_sDescription;
@@ -372,8 +372,8 @@ public:
     BOOL LoadItem(CResGFF* pRes, CResStruct* pStruct);
     void GetSortedPropertyStrings(CExoArrayList<CExoString>& aStrings,
                                   CExoString& sString);
-    void SetPossessor(unsigned long oidPossessor, BOOL bRunScripts, BOOL bDisplayFeedback,
-                      unsigned long oidRepository);
+    void SetPossessor(OBJECT_ID oidPossessor, BOOL bRunScripts, BOOL bDisplayFeedback,
+                      OBJECT_ID oidRepository);
 
     void ApplyItemProperties(CSWSCreature* pCreature, unsigned long nSlot,
                              BOOL bLoading);
@@ -383,7 +383,7 @@ public:
     int RestoreUsedActiveProperties(BOOL bRestoreAll);
     unsigned short GetUsedActivePropertyUsesLeft(unsigned char nProperty);
     void UpdateUsedActiveProperties();
-    void InitRepository(unsigned long oidOwner);
+    void InitRepository(OBJECT_ID oidOwner);
 
 public:
 
@@ -400,26 +400,26 @@ public:
 class CItemRepository
 {
 public:
-    CItemRepository(unsigned long oidOwner, BOOL bPartyInventory);
+    CItemRepository(OBJECT_ID oidOwner, BOOL bPartyInventory);
     ~CItemRepository();
-    void ClearNewItems(CExoArrayList<unsigned long>& lstNewItems);
+    void ClearNewItems(CExoArrayList<OBJECT_ID>& lstNewItems);
     int ClearItems();
     CSWSItem* ItemListGetItem(int nIndex);
-    unsigned long ItemListGetItemObjectID(int nIndex);
+    OBJECT_ID ItemListGetItemObjectID(int nIndex);
     int CalculateContentsWeight();
-    int SetParentId(unsigned long oidParent);
+    int SetParentId(OBJECT_ID oidParent);
     BOOL RemoveItem(CSWSItem* pItem);
     BOOL AddItem(CSWSItem** ppItem, BOOL bMergeItem, BOOL bUpdatePossessor, BOOL bNewItem);
     int GetNumItems() { return m_lstItems.num; }
     int GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers);
     void InsertItem(CSWSItem* pItem, int nIndex);
 
-    unsigned long m_oidOwner;
+    OBJECT_ID m_oidOwner;
     unsigned long m_nNewItems;
     unsigned long m_bPartyInventory : 1;
-    CExoArrayList<unsigned long> m_lstItems;
+    CExoArrayList<OBJECT_ID> m_lstItems;
     int FindItemWithBaseItemType(unsigned char nItemType, int nIndex);
-    unsigned long FindItemWithTag(const CExoString& sTag);
+    OBJECT_ID FindItemWithTag(const CExoString& sTag);
     int GetMatchingItemCount(CSWSItem* pItem);
 };
 

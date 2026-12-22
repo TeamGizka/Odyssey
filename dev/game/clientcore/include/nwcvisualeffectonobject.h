@@ -242,9 +242,9 @@ public:
     CExoString m_sBeamTargetNode;
     CExoString m_sBeamSourceNode;
     Vector m_vOffset;
-    unsigned long m_oidTarget;
-    unsigned long m_oidSource;
-    unsigned long m_oidOwner;
+    OBJECT_ID m_oidTarget;
+    OBJECT_ID m_oidSource;
+    OBJECT_ID m_oidOwner;
     unsigned long m_anAttachedModelAnimationTime[3];
     unsigned short m_anAttachedModelAnimationState[3];
     unsigned long m_anVisualEffectModelAnimationTime[3];
@@ -316,8 +316,8 @@ public:
     ~CSWCVisualEffectOnObject();
     BOOL LoadVisualEffect();
     BOOL LoadVisualEffect(unsigned short nEffect, int nNode,
-                          unsigned long oidTarget, unsigned long oidSource,
-                          unsigned long oidOwner, unsigned char nBeamFlag,
+                          OBJECT_ID oidTarget, OBJECT_ID oidSource,
+                          OBJECT_ID oidOwner, unsigned char nBeamFlag,
                           unsigned char nFlags, Vector vOffset);
     void ApplyCheat(unsigned short);
     void ApplySpellVisual(unsigned short);

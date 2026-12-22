@@ -141,7 +141,7 @@ void CSWCAnimBaseHeadWield::UnloadModel(unsigned char nModel)
     }
 }
 // PC 0x006F3A90 GOG 0x006F3670
-BOOL CSWCAnimBaseHeadWield::Wield(unsigned long nObject,
+BOOL CSWCAnimBaseHeadWield::Wield(OBJECT_ID nObject,
                                   const CExoString& sSlot,
                                   unsigned char nModel, float fScale)
 {
@@ -445,7 +445,7 @@ void CSWCAnimBaseHeadWield::DisableDistortion()
     return CSWCAnimBaseWield::DisableDistortion();
 }
 // PC 0x006F4290 GOG 0x006F40C0 Xbox 0x000C3020
-void CSWCAnimBaseHeadWield::SetHeadItem(unsigned long nItem)
+void CSWCAnimBaseHeadWield::SetHeadItem(OBJECT_ID nItem)
 {
     CSWCAnimBaseHead::SetHeadItem(nItem);
 }

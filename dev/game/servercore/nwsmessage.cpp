@@ -8,11 +8,11 @@
 #include "nwmessage.h"
 #define NWSMESSAGE_DEBUG 0
 // PC 0x005A0AF0 GOG 0x005A0B60 Xbox 0x0027DC00
-unsigned long CSWSMessage::ReadOBJECTIDServer()
+OBJECT_ID CSWSMessage::ReadOBJECTIDServer()
 {
     unsigned long nOldIndex = m_nReadIndex;
     unsigned long nNewIndex = nOldIndex + 4;
-    unsigned long oidObject;
+    OBJECT_ID oidObject;
 
     if (nNewIndex > m_nReadBufferSize)
     {
@@ -27,7 +27,7 @@ unsigned long CSWSMessage::ReadOBJECTIDServer()
     return oidObject;
 }
 // PC 0x005A0B20 GOG 0x005A0B90 Xbox 0x0027DC30
-void CSWSMessage::WriteOBJECTIDServer(unsigned long oidObject)
+void CSWSMessage::WriteOBJECTIDServer(OBJECT_ID oidObject)
 {
     if (m_nWriteIndex + 4 > m_nWriteBufferSize)
     {
@@ -37,7 +37,7 @@ void CSWSMessage::WriteOBJECTIDServer(unsigned long oidObject)
     {
         oidObject |= CGameObjectArray::LISTTYPE_MASK;
     }
-    unsigned long* pValue = (unsigned long*)(m_pnWriteBuffer + m_nWriteIndex);
+    OBJECT_ID* pValue = (OBJECT_ID*)(m_pnWriteBuffer + m_nWriteIndex);
     *pValue = oidObject;
     m_nWriteIndex += 4;
     m_nTotalBytesWritten += 4;

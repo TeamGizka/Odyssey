@@ -65,7 +65,7 @@ CSWGuiInGameAreaTransition::CSWGuiInGameAreaTransition(CSWGuiManager* pManager)
 }
 
 // PC 0x00734400 GOG 0x00734110 Xbox 0x00106AE0
-void CSWGuiInGameAreaTransition::SetTransitionObject(unsigned long oidObject,
+void CSWGuiInGameAreaTransition::SetTransitionObject(OBJECT_ID oidObject,
                                                      const Vector& vPosition)
 {
     if (m_oidTransitionObject != oidObject)

@@ -114,7 +114,7 @@ void CSWGuiSwoopUpgrade::CancelPanel()
     }
 }
 // PC 0x00733EB0 GOG 0x00733BC0 Xbox 0x0011BD10
-CSWGuiUpgradeSelection::CSWGuiUpgradeSelection(CSWGuiManager* pManager, unsigned long oidCharacter)
+CSWGuiUpgradeSelection::CSWGuiUpgradeSelection(CSWGuiManager* pManager, OBJECT_ID oidCharacter)
     : CSWGuiPanel(pManager)
 {
 #ifdef _XBOX
@@ -189,7 +189,7 @@ CSWGuiUpgradeSelection::CSWGuiUpgradeSelection(CSWGuiManager* pManager, unsigned
     m_bDisableUpgrade = FALSE;
 }
 // PC 0x00723C90 GOG 0x007239A0 Xbox 0x0010CD30
-unsigned long CSWGuiUpgradeItemSelect::GetUpgradeItemId()
+OBJECT_ID CSWGuiUpgradeItemSelect::GetUpgradeItemId()
 {
     if (m_pUpgradeItem != 0)
     {
@@ -768,7 +768,7 @@ void CSWGuiUpgrade::OnUpgradeSelected(CSWGuiControl* pControl)
         }
         pOldItem = 0;
     }
-    unsigned long oidItem = pEntry->m_oidItem;
+    OBJECT_ID oidItem = pEntry->m_oidItem;
     CSWSItem* pItem = pServer->GetItemByGameObjectID(oidItem);
     if (pItem != 0)
     {
@@ -864,7 +864,7 @@ void CSWGuiUpgradeItemSelect::HandleInputEvent(int nEvent, int nState)
     return CSWGuiPanel::HandleInputEvent(nEvent, nState);
 }
 // PC 0x007297E0 GOG 0x007294F0 Xbox 0x00113340
-CSWUpgradeItemEntry* CSWGuiUpgrade::CreateItemEntry(unsigned long oidItem, int nUpgradeIndex,
+CSWUpgradeItemEntry* CSWGuiUpgrade::CreateItemEntry(OBJECT_ID oidItem, int nUpgradeIndex,
                                                     BOOL bDisabled)
 {
     int nWidth = m_lbItems.m_cItemExtent.m_nWidth -
@@ -956,12 +956,12 @@ void CSWGuiUpgradeItemSelect::OnUpgradableSelected(CSWGuiControl* pControl)
         {
             m_pUpgradeItem = (CSWUpgradeItemEntry*)pControl;
         }
-        unsigned long oidItem = m_pUpgradeItem->m_oidItem;
+        OBJECT_ID oidItem = m_pUpgradeItem->m_oidItem;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(oidItem);
         m_bDualWield = 0;
         if (m_pUpgradeItem->m_bShowItemSuffix)
         {
-            unsigned long oidCreature = m_pUpgradeItem->m_nItemId;
+            OBJECT_ID oidCreature = m_pUpgradeItem->m_nItemId;
             CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidCreature);
             if (m_pUpgradeItem->m_nItemProperty == INVENTORY_SLOT_RIGHTHAND ||
                 m_pUpgradeItem->m_nItemProperty == INVENTORY_SLOT_LEFTHAND)
@@ -1316,10 +1316,10 @@ void CSWGuiCreateItem::OnControlStoreAButton(CSWGuiControl* pControl)
                 pMessageBox, 1, 1);
             return;
         }
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
-        unsigned long oidServer = pServer->ClientToServerObjectId(oidItem);
+        OBJECT_ID oidServer = pServer->ClientToServerObjectId(oidItem);
         CSWSItem* pItem = pServer->GetItemByGameObjectID(oidServer);
         if (pItem != 0)
         {
@@ -1423,10 +1423,10 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
 
     if (pControl->m_bSelected != 0)
     {
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         pServer = g_pAppManager->m_pServerExoApp;
-        unsigned long oidServer = pServer->ClientToServerObjectId(oidItem);
+        OBJECT_ID oidServer = pServer->ClientToServerObjectId(oidItem);
         CSWSItem* pItem = pServer->GetItemByGameObjectID(oidServer);
         if (pItem != 0)
         {
@@ -1641,7 +1641,7 @@ void CSWGuiCreateItem::SellItemCallback(CSWGuiControl* pControl)
 
     if (pInGame->m_pMessageBox->m_bAccepted)
     {
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
@@ -1702,7 +1702,7 @@ void CSWGuiCreateItem::ShowSellGUI()
 }
 // PC 0x00732880 GOG 0x00732590
 CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
-                                   unsigned long oidCreature)
+                                   OBJECT_ID oidCreature)
     : CSWGuiPanel(pManager)
 {
 #ifdef _XBOX
@@ -1779,7 +1779,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     CSWSCreature* pCreature;
     if (oidCreature == OBJECT_INVALID)
     {
-        unsigned long oidPC =
+        OBJECT_ID oidPC =
             pServer->GetPlayerList()->GetHead()->AsSWSPlayer()->m_oidPCObject;
         pCreature = pServer->GetCreatureByGameObjectID(oidPC);
     }
@@ -1858,7 +1858,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     CSWSCreature* pCreature;
     if (oidCreature == OBJECT_INVALID)
     {
-        unsigned long oidPC =
+        OBJECT_ID oidPC =
             pServer->GetPlayerList()->GetHead()->AsSWSPlayer()->m_oidPCObject;
         pCreature = pServer->GetCreatureByGameObjectID(oidPC);
     }
@@ -2095,10 +2095,10 @@ void CSWGuiCreateMedicalItem::OnControlStoreAButton(CSWGuiControl* pControl)
         }
         else
         {
-            unsigned long oidItem =
+            OBJECT_ID oidItem =
                 static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
             CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
-            unsigned long oidServer = pServer->ClientToServerObjectId(oidItem);
+            OBJECT_ID oidServer = pServer->ClientToServerObjectId(oidItem);
             CSWSItem* pItem = pServer->GetItemByGameObjectID(oidServer);
             if (pItem != 0)
             {
@@ -2163,7 +2163,7 @@ void CSWGuiCreateMedicalItem::OnControlEntered(CSWGuiControl* pControl)
 
     if (pControl->m_bSelected != 0)
     {
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
@@ -2462,7 +2462,7 @@ void CSWGuiCreateMedicalItem::SellItemCallback(CSWGuiControl* pControl)
 
     if (pInGame->m_pMessageBox->m_bAccepted)
     {
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
@@ -2650,7 +2650,7 @@ void CSWGuiUpgradeItemSelect::OnPanelAdded()
         if (m_pPresetItem != 0)
         {
             CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
-            unsigned long oidPossessor = m_pPresetItem->m_oidPossessor;
+            OBJECT_ID oidPossessor = m_pPresetItem->m_oidPossessor;
             CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidPossessor);
             int nSlot = pCreature->m_pInventory->GetSlotFromItem(m_pPresetItem);
             m_pUpgradeItem = new CSWUpgradeItemEntry;
@@ -2837,8 +2837,8 @@ void CSWGuiSwoopUpgrade::OnControlEntered(CSWGuiControl* pControl)
     }
 }
 // PC 0x00725940 GOG 0x00725650 Xbox 0x0010E360
-void CSWUpgradeItemEntry::SetItem(unsigned long oidItem, BOOL bShowItemSuffix,
-                                  unsigned long nItemId, unsigned long nItemProperty)
+void CSWUpgradeItemEntry::SetItem(OBJECT_ID oidItem, BOOL bShowItemSuffix,
+                                  OBJECT_ID nItemId, unsigned long nItemProperty)
 {
 
     CResRef cIcon;
@@ -2947,7 +2947,7 @@ void CSWGuiUpgrade::OnSlotSelected(CSWGuiControl* pControl)
                     sTemplate = sTemplate.LowerCase();
                     if (sTemplate != m_apItemEntries[UPGRADE_SLOT_COLOR_CRYSTAL]->m_sTag)
                     {
-                        unsigned long oidItem = pRepository->FindItemWithTag(sTemplate);
+                        OBJECT_ID oidItem = pRepository->FindItemWithTag(sTemplate);
                         if (oidItem != OBJECT_INVALID)
                             aControls.Add(CreateItemEntry(oidItem, i, 0));
                     }
@@ -2968,7 +2968,7 @@ void CSWGuiUpgrade::OnSlotSelected(CSWGuiControl* pControl)
                     if (nUpgradeType == UPGRADE_TABLE_TYPE_POWER_CRYSTAL)
                     {
                         m_pUpgradeTable->GetCExoStringEntry(i, "Template", &sTemplate);
-                        unsigned long oidItem = pRepository->FindItemWithTag(sTemplate.LowerCase());
+                        OBJECT_ID oidItem = pRepository->FindItemWithTag(sTemplate.LowerCase());
                         if (oidItem != OBJECT_INVALID &&
                             (m_apItemEntries[nOtherSlot] == 0 || i != m_anUpgradeProperties[nOtherSlot]) &&
                             (m_apItemEntries[nSlot] == 0 || i != m_anUpgradeProperties[nSlot]))
@@ -2991,7 +2991,7 @@ void CSWGuiUpgrade::OnSlotSelected(CSWGuiControl* pControl)
                     if (nUpgradeType == nSlotUpgradeType)
                     {
                         m_pUpgradeTable->GetCExoStringEntry(i, "Template", &sTemplate);
-                        unsigned long oidItem = pRepository->FindItemWithTag(sTemplate.LowerCase());
+                        OBJECT_ID oidItem = pRepository->FindItemWithTag(sTemplate.LowerCase());
                         if (oidItem != OBJECT_INVALID &&
                             (m_apItemEntries[nOtherSlot] == 0 || i != m_anUpgradeProperties[nOtherSlot]) &&
                             (m_apItemEntries[nSlot] == 0 || i != m_anUpgradeProperties[nSlot]))
@@ -3030,7 +3030,7 @@ void CSWGuiUpgrade::OnSlotSelected(CSWGuiControl* pControl)
                     if (nUpgradeType == nSlotUpgradeType)
                     {
                         m_pUpgradeTable->GetCExoStringEntry(i, "Template", &sTemplate);
-                        unsigned long oidItem = pRepository->FindItemWithTag(sTemplate.LowerCase());
+                        OBJECT_ID oidItem = pRepository->FindItemWithTag(sTemplate.LowerCase());
                         if (oidItem != OBJECT_INVALID &&
                             (m_apItemEntries[nOtherSlot] == 0 || i != m_anUpgradeProperties[nOtherSlot]) &&
                             (m_apItemEntries[nSlot] == 0 || i != m_anUpgradeProperties[nSlot]))
@@ -3072,7 +3072,7 @@ void CSWGuiUpgrade::OnSlotSelected(CSWGuiControl* pControl)
             }
             else
             {
-                unsigned long oidItem = pRepository->FindItemWithTag(m_asUpgradeTemplates[nSlot]);
+                OBJECT_ID oidItem = pRepository->FindItemWithTag(m_asUpgradeTemplates[nSlot]);
                 CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
                 const unsigned long& nUpgradeLevel = m_pSelectedItem->m_nUpgradeLevel;
                 if (pItem == 0 || (unsigned long)pItem->m_nUpgradeLevel >= nUpgradeLevel)
@@ -3296,7 +3296,7 @@ void CSWGuiSwoopUpgrade::OnUpgradeSelected(CSWGuiControl* pControl)
         }
         pOldItem = 0;
     }
-    unsigned long oidItem = pEntry->m_oidItem;
+    OBJECT_ID oidItem = pEntry->m_oidItem;
     CSWSItem* pItem = pServer->GetItemByGameObjectID(oidItem);
     if (pItem != 0)
     {
@@ -3362,7 +3362,7 @@ void CSWGuiSwoopUpgrade::CloseItems(CSWGuiControl* pControl)
     }
 }
 // PC 0x0072C490 GOG 0x0072C1A0 Xbox 0x00112220
-CSWUpgradeItemEntry* CSWGuiSwoopUpgrade::CreateItemEntry(unsigned long oidItem, int nUpgradeIndex)
+CSWUpgradeItemEntry* CSWGuiSwoopUpgrade::CreateItemEntry(OBJECT_ID oidItem, int nUpgradeIndex)
 {
     int nWidth = m_lbItems.m_cItemExtent.m_nWidth -
                  2 * m_lbItems.m_nPadding;
@@ -3617,7 +3617,7 @@ void CSWGuiUpgradeSelection::PopulateItemList()
     pTable->Load2DArray();
     SetDescription("");
     CSWSPlayer* pPlayer = pServer->GetPlayerList()->GetHead()->AsSWSPlayer();
-    unsigned long oidPC = pPlayer->m_oidPCObject;
+    OBJECT_ID oidPC = pPlayer->m_oidPCObject;
     CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidPC);
     if (pCreature->m_bPlayerCreated != FALSE)
     {
@@ -3665,7 +3665,7 @@ void CSWGuiUpgradeSelection::PopulateItemList()
                 pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
                                  (CSWGuiHandler)&CSWGuiUpgradeSelection::OnItemSelected);
 #endif
-                unsigned long oidItem = pItem->m_nId;
+                OBJECT_ID oidItem = pItem->m_nId;
                 pEntry->SetItem(oidItem, 0, OBJECT_INVALID, 0);
                 aItems.Add(pEntry);
             }
@@ -3721,7 +3721,7 @@ void CSWGuiUpgradeItemSelect::BuildUpgradeList()
                  2 * pListBox->m_nPadding;
     C2DA* pTable = new C2DA("upgrade", 0);
     pTable->Load2DArray();
-    unsigned long oidPC = pServer->GetPlayerList()->GetHead()->AsSWSPlayer()->m_oidPCObject;
+    OBJECT_ID oidPC = pServer->GetPlayerList()->GetHead()->AsSWSPlayer()->m_oidPCObject;
     CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidPC);
     BuildItemList(pCreature, aItems, pTable);
     for (unsigned int i = 0; i < CSWPartyTable::MAX_NPCS; i++)
@@ -3748,7 +3748,7 @@ void CSWGuiUpgradeItemSelect::BuildUpgradeList()
                              (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
             pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
                              (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
-            unsigned long oidItem = pItem->m_nId;
+            OBJECT_ID oidItem = pItem->m_nId;
             pEntry->SetItem(oidItem, 0, OBJECT_INVALID, 0);
             aItems.Add(pEntry);
         }
@@ -3825,7 +3825,7 @@ void CSWGuiUpgradeItemSelect::FinishUpgrading()
     if (m_pUpgradeItem->m_bShowItemSuffix)
     {
         unsigned long nSlot = m_pUpgradeItem->m_nItemProperty;
-        unsigned long oidCreature = m_pUpgradeItem->m_nItemId;
+        OBJECT_ID oidCreature = m_pUpgradeItem->m_nItemId;
         CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidCreature);
         pCreature->SetCombatState(1, 2, 0);
         BOOL bCanEquip = TRUE;
@@ -4283,7 +4283,7 @@ void CSWGuiSwoopUpgrade::OnAssemble(CSWGuiControl* pControl)
 // PC 0x0072F2B0 GOG 0x0072EFC0 Xbox 0x00117670
 int CSWGuiCreateItem::CreateItemEntry(int& nEntries,
                                       CExoArrayList<CSWGuiControl*>& lControls,
-                                      unsigned long oidItem, int bInventory,
+                                      OBJECT_ID oidItem, int bInventory,
                                       CExoString sTemplate)
 {
     CExoArrayList<CSWGuiStoreItemEntry*>* pEntries =
@@ -4479,7 +4479,7 @@ void CSWGuiCreateItem::OnControlInvAButton(CSWGuiControl* pControl)
     {
         if (pControl->m_nEvent == CSWGuiControl::EVENT_CONFIRM)
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
@@ -4670,7 +4670,7 @@ void CSWGuiCreateItem::ShowBuyGUI()
 }
 // PC 0x00733480 GOG 0x00733190 Xbox 0x0011C770
 CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
-                                                 unsigned long oidCreature)
+                                                 OBJECT_ID oidCreature)
     : CSWGuiPanel(pManager)
 {
 #ifdef _XBOX
@@ -4733,7 +4733,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     CSWSCreature* pCreature;
     if (oidCreature == OBJECT_INVALID)
     {
-        unsigned long oidPC =
+        OBJECT_ID oidPC =
             pServer->GetPlayerList()->GetHead()->AsSWSPlayer()->m_oidPCObject;
         pCreature = pServer->GetCreatureByGameObjectID(oidPC);
     }
@@ -4808,7 +4808,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     CSWSCreature* pCreature;
     if (oidCreature == OBJECT_INVALID)
     {
-        unsigned long oidPC =
+        OBJECT_ID oidPC =
             pServer->GetPlayerList()->GetHead()->AsSWSPlayer()->m_oidPCObject;
         pCreature = pServer->GetCreatureByGameObjectID(oidPC);
     }
@@ -5058,7 +5058,7 @@ void CSWGuiUpgrade::OnPanelAdded()
             }
             else
             {
-                unsigned long oidItem = g_pAppManager->m_pServerExoApp->GetPartyTable()
+                OBJECT_ID oidItem = g_pAppManager->m_pServerExoApp->GetPartyTable()
                     ->GetPartyItems()->FindItemWithTag(m_asUpgradeTemplates[nSlot]);
                 if (oidItem != OBJECT_INVALID)
                 {
@@ -5284,7 +5284,7 @@ void CSWGuiCreateItem::BuyItemCallback(CSWGuiControl* pControl)
 
     if (pInGame->m_pMessageBox->m_bAccepted)
     {
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
@@ -5300,7 +5300,7 @@ void CSWGuiCreateMedicalItem::OnControlInvAButton(CSWGuiControl* pControl)
     {
         if (pControl->m_nEvent == CSWGuiControl::EVENT_CONFIRM)
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
@@ -5487,7 +5487,7 @@ void CSWGuiCreateMedicalItem::BuyItemCallback(CSWGuiControl* pControl)
 
     if (pInGame->m_pMessageBox->m_bAccepted)
     {
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
@@ -5552,7 +5552,7 @@ void CSWGuiCreateMedicalItem::SetDescription(const CExoString& sDescription)
 // PC 0x0072FBA0 GOG 0x0072F8B0 Xbox 0x00118090
 int CSWGuiCreateMedicalItem::CreateItemEntry(int& nEntries,
                                       CExoArrayList<CSWGuiControl*>& lControls,
-                                      unsigned long oidItem, int bInventory,
+                                      OBJECT_ID oidItem, int bInventory,
                                       CExoString sTemplate)
 {
     CExoArrayList<CSWGuiStoreItemEntry*>* pEntries =
@@ -5820,7 +5820,7 @@ void CSWGuiSwoopUpgrade::OnSlotSelected(CSWGuiControl* pControl)
                     sTemplate = sTemplate.LowerCase();
                     if (sTemplate != m_apItemEntries[1]->m_sTag)
                     {
-                        unsigned long oidItem = pRepository->FindItemWithTag(sTemplate);
+                        OBJECT_ID oidItem = pRepository->FindItemWithTag(sTemplate);
                         if (oidItem != OBJECT_INVALID)
                             aControls.Add(CreateItemEntry(oidItem, i));
                     }
@@ -5840,7 +5840,7 @@ void CSWGuiSwoopUpgrade::OnSlotSelected(CSWGuiControl* pControl)
                     if (nUpgradeGroup == nSlot)
                     {
                         m_pUpgradeTable->GetCExoStringEntry(i, "template", &sTemplate);
-                        unsigned long oidItem = pRepository->FindItemWithTag(sTemplate.LowerCase());
+                        OBJECT_ID oidItem = pRepository->FindItemWithTag(sTemplate.LowerCase());
                         if (oidItem != OBJECT_INVALID &&
                             (m_apItemEntries[nOtherSlot] == 0 || i != m_anUpgradeProperties[nOtherSlot]) &&
                             (m_apItemEntries[nSlot] == 0 || i != m_anUpgradeProperties[nSlot]))
@@ -5862,7 +5862,7 @@ void CSWGuiSwoopUpgrade::OnSlotSelected(CSWGuiControl* pControl)
                     if (nUpgradeGroup == nGroup)
                     {
                         m_pUpgradeTableEx->GetCExoStringEntry(i, "template", &sTemplate);
-                        unsigned long oidItem = pRepository->FindItemWithTag(sTemplate.LowerCase());
+                        OBJECT_ID oidItem = pRepository->FindItemWithTag(sTemplate.LowerCase());
                         if (oidItem != OBJECT_INVALID &&
                             (m_apItemEntries[nOtherSlot] == 0 || i != m_anUpgradeProperties[nOtherSlot]) &&
                             (m_apItemEntries[nSlot] == 0 || i != m_anUpgradeProperties[nSlot]))
@@ -5892,7 +5892,7 @@ void CSWGuiSwoopUpgrade::OnSlotSelected(CSWGuiControl* pControl)
                 if (nUpgradeGroup == nSlot)
                 {
                     m_pUpgradeTable->GetCExoStringEntry(i, "template", &sTemplate);
-                    unsigned long oidItem = pRepository->FindItemWithTag(sTemplate.LowerCase());
+                    OBJECT_ID oidItem = pRepository->FindItemWithTag(sTemplate.LowerCase());
                     if (oidItem != OBJECT_INVALID &&
                         (m_apItemEntries[nOtherSlot] == 0 || i != m_anUpgradeProperties[nOtherSlot]) &&
                         (m_apItemEntries[nSlot] == 0 || i != m_anUpgradeProperties[nSlot]))

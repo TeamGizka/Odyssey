@@ -387,12 +387,12 @@ public:
     unsigned long FindSlot(unsigned long nBaseItem);
     BOOL GetItemInInventory(CSWSItem* pItem);
     unsigned long GetSlotFromItem(CSWSItem* pItem);
-    unsigned long* GetSlotPointer(unsigned long nSlot);
+    OBJECT_ID* GetSlotPointer(unsigned long nSlot);
     int RemoveItem(CSWSItem* pItem);
     void PutItemInSlot(unsigned long nSlot, CSWSItem* pItem);
     CSWSItem* GetItemInSlot(unsigned long nSlot);
 
-    unsigned long m_oidSlot[20];
+    OBJECT_ID m_oidSlot[20];
 };
 
 #endif

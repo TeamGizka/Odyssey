@@ -11,14 +11,14 @@
 #include "swguiabilitieschargen.h"
 #include "nwsparty.h"
 // PC 0x00601E60 GOG 0x00601E40 Xbox 0x00263A40
-unsigned long CSWSFaction::GetMemberList(unsigned long** ppMembers)
+unsigned long CSWSFaction::GetMemberList(OBJECT_ID** ppMembers)
 {
     *ppMembers = m_lstMembers.element;
     return m_lstMembers.num;
 }
 // PC 0x00601E70 GOG 0x00601E50 Xbox 0x00263A50
-BOOL CSWSFaction::InviteMember(unsigned long oidCreature,
-                               unsigned long oidInvitedBy)
+BOOL CSWSFaction::InviteMember(OBJECT_ID oidCreature,
+                               OBJECT_ID oidInvitedBy)
 {
     g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CSWSCreature* pCreature =
@@ -38,9 +38,9 @@ BOOL CSWSFaction::InviteMember(unsigned long oidCreature,
     return FALSE;
 }
 // PC 0x00601EE0 GOG 0x00601EC0 Xbox 0x00263AC0
-BOOL CSWSFaction::GetCreatureInParty(unsigned long oidCreature)
+BOOL CSWSFaction::GetCreatureInParty(OBJECT_ID oidCreature)
 {
-    unsigned long* pElement = m_lstMembers.element;
+    OBJECT_ID* pElement = m_lstMembers.element;
     int nNumMembers = m_lstMembers.num;
     int i;
     for (i = 0; i < nNumMembers; ++i)
@@ -68,7 +68,7 @@ CSWSFaction::~CSWSFaction()
 {
 }
 // PC 0x00601FE0 GOG 0x00601FC0 Xbox 0x00263B10
-void CSWSFaction::SendChatMessage(unsigned long nVolume,
+void CSWSFaction::SendChatMessage(OBJECT_ID nVolume,
                                   const CExoString& sMessage)
 {
     CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
@@ -109,7 +109,7 @@ int CSWSFaction::SendFactionUpdateList()
     return nResult;
 }
 // PC 0x006020A0 GOG 0x00602080 Xbox 0x00263BD0
-void CSWSFaction::SendFactionUpdateAdd(unsigned long oidCreature)
+void CSWSFaction::SendFactionUpdateAdd(OBJECT_ID oidCreature)
 {
     CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
     CSWSMessage* pMessage = pExoApp->GetSWSMessage();
@@ -129,7 +129,7 @@ void CSWSFaction::SendFactionUpdateAdd(unsigned long oidCreature)
     }
 }
 // PC 0x00602100 GOG 0x006020E0 Xbox 0x00263C30
-void CSWSFaction::SendFactionUpdateRemove(unsigned long oidCreature)
+void CSWSFaction::SendFactionUpdateRemove(OBJECT_ID oidCreature)
 {
     CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
     CSWSMessage* pMessage = pExoApp->GetSWSMessage();
@@ -148,8 +148,8 @@ void CSWSFaction::SendFactionUpdateRemove(unsigned long oidCreature)
     }
 }
 // PC 0x00602160 GOG 0x00602140 Xbox 0x00263C90
-unsigned long CSWSFaction::GetWeakestMember(unsigned long oidSource,
-                                            BOOL bMustBeVisible)
+OBJECT_ID CSWSFaction::GetWeakestMember(OBJECT_ID oidSource,
+                                        BOOL bMustBeVisible)
 {
     int i;
     unsigned char nLevel;
@@ -157,7 +157,7 @@ unsigned long CSWSFaction::GetWeakestMember(unsigned long oidSource,
     CSWSCreature* pCreature;
     CSWSCreature* pSource;
     int nLowestLevel = 999;
-    unsigned long oidWeakest = OBJECT_INVALID;
+    OBJECT_ID oidWeakest = OBJECT_INVALID;
 
     for (i = 0; i < m_lstMembers.num; ++i)
     {
@@ -171,7 +171,7 @@ unsigned long CSWSFaction::GetWeakestMember(unsigned long oidSource,
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
                 {
                     Vector vHit(0.0f, 0.0f, 0.0f);
-                    unsigned long oidHit;
+                    OBJECT_ID oidHit;
                     pExoApp = g_pAppManager->m_pServerExoApp;
                     pSource = pExoApp->GetCreatureByGameObjectID(oidSource);
                     if (pSource != NULL && pCreature->GetArea() != NULL &&
@@ -195,8 +195,8 @@ unsigned long CSWSFaction::GetWeakestMember(unsigned long oidSource,
     return oidWeakest;
 }
 // PC 0x006022A0 GOG 0x00602280 Xbox 0x00263DD0
-unsigned long CSWSFaction::GetStrongestMember(unsigned long oidSource,
-                                              BOOL bMustBeVisible)
+OBJECT_ID CSWSFaction::GetStrongestMember(OBJECT_ID oidSource,
+                                          BOOL bMustBeVisible)
 {
     int i;
     unsigned char nLevel;
@@ -204,7 +204,7 @@ unsigned long CSWSFaction::GetStrongestMember(unsigned long oidSource,
     CSWSCreature* pCreature;
     CSWSCreature* pSource;
     int nHighestLevel = 0;
-    unsigned long oidStrongest = OBJECT_INVALID;
+    OBJECT_ID oidStrongest = OBJECT_INVALID;
 
     for (i = 0; i < m_lstMembers.num; ++i)
     {
@@ -218,7 +218,7 @@ unsigned long CSWSFaction::GetStrongestMember(unsigned long oidSource,
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
                 {
                     Vector vHit(0.0f, 0.0f, 0.0f);
-                    unsigned long oidHit;
+                    OBJECT_ID oidHit;
                     pExoApp = g_pAppManager->m_pServerExoApp;
                     pSource = pExoApp->GetCreatureByGameObjectID(oidSource);
                     if (pSource != NULL && pCreature->GetArea() != NULL &&
@@ -242,7 +242,7 @@ unsigned long CSWSFaction::GetStrongestMember(unsigned long oidSource,
     return oidStrongest;
 }
 // PC 0x006023E0 GOG 0x006023C0 Xbox 0x00263F10
-unsigned long CSWSFaction::GetMostDamagedMember(unsigned long oidSource,
+OBJECT_ID CSWSFaction::GetMostDamagedMember(OBJECT_ID oidSource,
                                                  BOOL bMustBeVisible)
 {
     int i;
@@ -251,7 +251,7 @@ unsigned long CSWSFaction::GetMostDamagedMember(unsigned long oidSource,
     CSWSCreature* pCreature;
     CSWSCreature* pSource;
     int nMostDamage = -1;
-    unsigned long oidMostDamaged = OBJECT_INVALID;
+    OBJECT_ID oidMostDamaged = OBJECT_INVALID;
 
     for (i = 0; i < m_lstMembers.num; ++i)
     {
@@ -267,7 +267,7 @@ unsigned long CSWSFaction::GetMostDamagedMember(unsigned long oidSource,
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
                 {
                     Vector vHit(0.0f, 0.0f, 0.0f);
-                    unsigned long oidHit;
+                    OBJECT_ID oidHit;
                     pExoApp = g_pAppManager->m_pServerExoApp;
                     pSource = pExoApp->GetCreatureByGameObjectID(oidSource);
                     if (pSource != NULL && pCreature->GetArea() != NULL &&
@@ -291,8 +291,8 @@ unsigned long CSWSFaction::GetMostDamagedMember(unsigned long oidSource,
     return oidMostDamaged;
 }
 // PC 0x00602570 GOG 0x00602550 Xbox 0x002640A0
-unsigned long CSWSFaction::GetLeastDamagedMember(unsigned long oidSource,
-                                                 BOOL bMustBeVisible)
+OBJECT_ID CSWSFaction::GetLeastDamagedMember(OBJECT_ID oidSource,
+                                             BOOL bMustBeVisible)
 {
     int i;
     int nDamage;
@@ -300,7 +300,7 @@ unsigned long CSWSFaction::GetLeastDamagedMember(unsigned long oidSource,
     CSWSCreature* pCreature;
     CSWSCreature* pSource;
     int nLeastDamage = 999;
-    unsigned long oidLeastDamaged = OBJECT_INVALID;
+    OBJECT_ID oidLeastDamaged = OBJECT_INVALID;
 
     for (i = 0; i < m_lstMembers.num; ++i)
     {
@@ -315,7 +315,7 @@ unsigned long CSWSFaction::GetLeastDamagedMember(unsigned long oidSource,
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
                 {
                     Vector vHit(0.0f, 0.0f, 0.0f);
-                    unsigned long oidHit;
+                    OBJECT_ID oidHit;
                     pExoApp = g_pAppManager->m_pServerExoApp;
                     pSource = pExoApp->GetCreatureByGameObjectID(oidSource);
                     if (pSource != NULL && pCreature->GetArea() != NULL &&
@@ -349,7 +349,7 @@ int CSWSFaction::GetGold()
     return 0;
 }
 // PC 0x00602730 GOG 0x00602710 Xbox 0x00264260
-int CSWSFaction::GetAverageReputation(unsigned long oidCreature)
+int CSWSFaction::GetAverageReputation(OBJECT_ID oidCreature)
 {
     int nTotalReputation = 0;
     CSWSObject* pCreature;
@@ -511,8 +511,8 @@ int CSWSFaction::GetMostFrequentClass()
     return nBestClass;
 }
 // PC 0x00602A60 GOG 0x00602A40 Xbox 0x002645B0
-unsigned long CSWSFaction::GetWorstAC(unsigned long oidSource,
-                                      BOOL bMustBeVisible)
+OBJECT_ID CSWSFaction::GetWorstAC(OBJECT_ID oidSource,
+                                  BOOL bMustBeVisible)
 {
     int i;
     short nAC;
@@ -520,7 +520,7 @@ unsigned long CSWSFaction::GetWorstAC(unsigned long oidSource,
     CSWSCreature* pCreature;
     CSWSCreature* pSource;
     short nWorstAC = 999;
-    unsigned long oidWeakest = OBJECT_INVALID;
+    OBJECT_ID oidWeakest = OBJECT_INVALID;
 
     for (i = 0; i < m_lstMembers.num; ++i)
     {
@@ -535,7 +535,7 @@ unsigned long CSWSFaction::GetWorstAC(unsigned long oidSource,
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
                 {
                     Vector vHit(0.0f, 0.0f, 0.0f);
-                    unsigned long oidHit;
+                    OBJECT_ID oidHit;
                     pExoApp = g_pAppManager->m_pServerExoApp;
                     pSource = pExoApp->GetCreatureByGameObjectID(oidSource);
                     if (pSource != NULL && pCreature->GetArea() != NULL &&
@@ -559,8 +559,8 @@ unsigned long CSWSFaction::GetWorstAC(unsigned long oidSource,
     return oidWeakest;
 }
 // PC 0x00602BA0 GOG 0x00602B80 Xbox 0x002646F0
-unsigned long CSWSFaction::GetBestAC(unsigned long oidSource,
-                                     BOOL bMustBeVisible)
+OBJECT_ID CSWSFaction::GetBestAC(OBJECT_ID oidSource,
+                                 BOOL bMustBeVisible)
 {
     int i;
     short nAC;
@@ -568,7 +568,7 @@ unsigned long CSWSFaction::GetBestAC(unsigned long oidSource,
     CSWSCreature* pCreature;
     CSWSCreature* pSource;
     short nBestAC = 0;
-    unsigned long oidBest = OBJECT_INVALID;
+    OBJECT_ID oidBest = OBJECT_INVALID;
 
     for (i = 0; i < m_lstMembers.num; ++i)
     {
@@ -583,7 +583,7 @@ unsigned long CSWSFaction::GetBestAC(unsigned long oidSource,
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
                 {
                     Vector vHit(0.0f, 0.0f, 0.0f);
-                    unsigned long oidHit;
+                    OBJECT_ID oidHit;
                     pExoApp = g_pAppManager->m_pServerExoApp;
                     pSource = pExoApp->GetCreatureByGameObjectID(oidSource);
                     if (pSource != NULL && pCreature->GetArea() != NULL &&
@@ -607,7 +607,7 @@ unsigned long CSWSFaction::GetBestAC(unsigned long oidSource,
     return oidBest;
 }
 // PC 0x00602E70 GOG 0x00602E50 Xbox 0x002649C0
-CSWSFaction::CSWSFaction(unsigned long oidCreature)
+CSWSFaction::CSWSFaction(OBJECT_ID oidCreature)
 {
     CSWSCreature* pCreature =
         g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(oidCreature);
@@ -675,7 +675,7 @@ CFactionManager* CSWSFaction::GetFactionManager()
     return NULL;
 }
 // PC 0x00603040 GOG 0x00603020 Xbox 0x00264B80
-void CSWSFaction::RemoveMember(unsigned long oidCreature)
+void CSWSFaction::RemoveMember(OBJECT_ID oidCreature)
 {
     CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
     CSWSCreature* pCreature = pExoApp->GetCreatureByGameObjectID(oidCreature);
@@ -713,8 +713,8 @@ void CSWSFaction::RemoveMember(unsigned long oidCreature)
     }
 }
 // PC 0x00603150 GOG 0x00603130 Xbox 0x00264C50
-BOOL CSWSFaction::TransferLeadership(unsigned long oidCreature,
-                                     unsigned long oidLeader)
+BOOL CSWSFaction::TransferLeadership(OBJECT_ID oidCreature,
+                                     OBJECT_ID oidLeader)
 {
     if (GetLeader() == oidLeader)
     {
@@ -725,12 +725,12 @@ BOOL CSWSFaction::TransferLeadership(unsigned long oidCreature,
     return FALSE;
 }
 // PC 0x00602CE0 GOG 0x00602CC0 Xbox 0x00264830
-unsigned long CSWSFaction::GetLeader()
+OBJECT_ID CSWSFaction::GetLeader()
 {
     CServerExoApp* pExoApp;
     CSWSCreature* pCreature;
     int i;
-    unsigned long oidLeader = OBJECT_INVALID;
+    OBJECT_ID oidLeader = OBJECT_INVALID;
     CFactionManager* pFactionManager = GetFactionManager();
     if (pFactionManager != NULL)
     {
@@ -795,7 +795,7 @@ BOOL CSWSFaction::GetSingletonParty()
     return TRUE;
 }
 #ifndef _XBOX
-unsigned long CSWSFaction::GetFactionMember(int nMember, int nFaction)  // PC 0x00602E00 GOG 0x00602DE0
+OBJECT_ID CSWSFaction::GetFactionMember(int nMember, int nFaction)  // PC 0x00602E00 GOG 0x00602DE0
 {
     int i;
     CServerExoApp* pExoApp;
@@ -818,14 +818,14 @@ unsigned long CSWSFaction::GetFactionMember(int nMember, int nFaction)  // PC 0x
     return OBJECT_INVALID;
 }
 #endif
-void CSWSFaction::AddMember(unsigned long oidCreature, BOOL bSilent)  // PC 0x00603190 GOG 0x00603170 Xbox 0x00264C90
+void CSWSFaction::AddMember(OBJECT_ID oidCreature, BOOL bSilent)  // PC 0x00603190 GOG 0x00603170 Xbox 0x00264C90
 {
     CSWSCreature* pCreature;
     CSWSFaction* pOldFaction;
     CSWSMessage* pMessage;
     CSWSPlayer* pPlayer;
     CServerExoApp* pExoApp;
-    unsigned long* pElement;
+    OBJECT_ID* pElement;
     int nNumMembers;
     int i;
 
@@ -867,7 +867,7 @@ void CSWSFaction::AddMember(unsigned long oidCreature, BOOL bSilent)  // PC 0x00
 }
 
 // Dead code: not in the PC executable
-void CSWSFaction::AttemptJoin(unsigned long oidCreature)
+void CSWSFaction::AttemptJoin(OBJECT_ID oidCreature)
 {
     if (GetIsInvited(oidCreature))
     {
@@ -876,7 +876,7 @@ void CSWSFaction::AttemptJoin(unsigned long oidCreature)
 }
 
 // Dead code: not in the PC executable
-BOOL CSWSFaction::GetIsInvited(unsigned long oidCreature)
+BOOL CSWSFaction::GetIsInvited(OBJECT_ID oidCreature)
 {
     CSWSCreature* pLeader =
         g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(GetLeader());
@@ -887,8 +887,8 @@ BOOL CSWSFaction::GetIsInvited(unsigned long oidCreature)
     return FALSE;
 }
 // PC 0x00603240 GOG 0x00603220 Xbox 0x00264D40
-BOOL CSWSFaction::AttemptRemove(unsigned long oidCreature,
-                                unsigned long oidLeader)
+BOOL CSWSFaction::AttemptRemove(OBJECT_ID oidCreature,
+                                OBJECT_ID oidLeader)
 {
     if (m_lstMembers.num <= 1 ||
         (oidCreature != oidLeader && GetLeader() != oidLeader))
@@ -901,7 +901,7 @@ BOOL CSWSFaction::AttemptRemove(unsigned long oidCreature,
 
 #ifdef _XBOX
 
-unsigned long CSWSFaction::GetFactionMember(int nMember, int nFaction)  // Xbox 0x00264950
+OBJECT_ID CSWSFaction::GetFactionMember(int nMember, int nFaction)  // Xbox 0x00264950
 {
     int i;
     CServerExoApp* pExoApp;

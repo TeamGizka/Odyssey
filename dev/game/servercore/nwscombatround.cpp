@@ -225,7 +225,7 @@ CSWSCombatAttackData::~CSWSCombatAttackData()
 {
 }
 // PC 0x0052B480 GOG 0x0052B560 Xbox 0x0022E570
-void CSWSCombatRound::StartCombatRound(unsigned long oidTarget, BOOL bEngaged,
+void CSWSCombatRound::StartCombatRound(OBJECT_ID oidTarget, BOOL bEngaged,
                                        BOOL bMaster, unsigned short nFeat,
                                        BOOL bUseAttackResult)
 {
@@ -358,7 +358,7 @@ void CSWSCombatRound::EndCombatRound(BOOL bNotify)
     }
 
     BOOL bTargetDead = FALSE;
-    unsigned long oidNextTarget = OBJECT_INVALID;
+    OBJECT_ID oidNextTarget = OBJECT_INVALID;
     if (m_oidRoundTarget != OBJECT_INVALID)
     {
         CGameObject* pTarget = g_pAppManager->GetServerExoApp()->GetGameObject(m_oidRoundTarget);
@@ -392,7 +392,7 @@ void CSWSCombatRound::EndCombatRound(BOOL bNotify)
     m_pBaseCreature->SetAnimation(CSWSObject::ANIMATION_COMBAT_READY);
     ClearAllAttacks();
 
-    unsigned long oidTarget = m_pBaseCreature->m_oidAttemptedAttackTarget;
+    OBJECT_ID oidTarget = m_pBaseCreature->m_oidAttemptedAttackTarget;
     CGameObject* pTarget = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
     if (pTarget == NULL)
         m_pBaseCreature->SetAttemptedAttackTarget(OBJECT_INVALID);
@@ -433,7 +433,7 @@ void CSWSCombatRound::EndCombatRound(BOOL bNotify)
     CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
     if (pPlayer != NULL)
     {
-        unsigned long oidPlayer = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(pPlayer->GetId());
+        OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(pPlayer->GetId());
         if (m_pBaseCreature->GetId() == oidPlayer)
             bPlayerCharacter = TRUE;
     }
@@ -507,7 +507,7 @@ void CSWSCombatRound::IncrementTimer(int nAmount)
         m_bMaster == FALSE)
     {
         CExoString sDebug;
-        unsigned long oidMaster = m_oidMaster;
+        OBJECT_ID oidMaster = m_oidMaster;
         CGameObject* pGameObject =
             g_pAppManager->m_pServerExoApp->GetGameObject(oidMaster);
         if (pGameObject == NULL)
@@ -521,7 +521,7 @@ void CSWSCombatRound::IncrementTimer(int nAmount)
         }
         else
         {
-            unsigned long oidFoundMaster = pGameObject->m_nId;
+            OBJECT_ID oidFoundMaster = pGameObject->m_nId;
             CSWSCreature* pCreature = m_pBaseCreature;
             sDebug.Format("CSWSCombatRound::IncrementTimer - %s Master IS "
                           "found (%x) and round has expired (%d %d); Resetting",
@@ -1199,7 +1199,7 @@ void CSWSCombatRound::DecrementRoundLength(int nAmount, BOOL bClamp)
 }
 
 // Dead code: not in the PC executable
-BOOL CSWSCombatRound::CheckActionLength(unsigned long oidAction, int nLength)
+BOOL CSWSCombatRound::CheckActionLength(OBJECT_ID oidAction, int nLength)
 {
     if (m_bRoundPaused == TRUE && m_oidRoundPausedBy != oidAction)
     {
@@ -1431,7 +1431,7 @@ void CSWSCombatRound::SignalCombatRoundStarted()
 }
 
 // Dead code: not in the PC executable
-void CSWSCombatRound::StartCombatRoundCast(int nSpellId, int nRound, unsigned long oidTarget,
+void CSWSCombatRound::StartCombatRoundCast(int nSpellId, int nRound, OBJECT_ID oidTarget,
                                            BOOL bEngaged, BOOL bMaster)
 {
     if (m_bRoundStarted == FALSE)
@@ -1483,7 +1483,7 @@ void CSWSCombatRound::AddSpellAction()
     }
 }
 // PC 0x00528C30 GOG 0x00528CB0 Xbox 0x0022BDE0
-void CSWSCombatRound::AddCutsceneAttackAction(unsigned long oidTarget,
+void CSWSCombatRound::AddCutsceneAttackAction(OBJECT_ID oidTarget,
                                               int nAnimation, int nAttackResult, int nDamage)
 {
     CSWSCombatRoundAction* pAction = new CSWSCombatRoundAction;
@@ -1504,7 +1504,7 @@ void CSWSCombatRound::AddCutsceneAttackAction(unsigned long oidTarget,
     }
 }
 // PC 0x00528CD0 GOG 0x00528D50 Xbox 0x0022BE80
-void CSWSCombatRound::AddAttackAction(unsigned long oidTarget,
+void CSWSCombatRound::AddAttackAction(OBJECT_ID oidTarget,
                                       unsigned short nSpecialAttack,
                                       int nAttackFlags, int nActionTime,
                                       int nNumAttacks)
@@ -1557,7 +1557,7 @@ void CSWSCombatRound::AddAttackAction(unsigned long oidTarget,
     }
 }
 // PC 0x00528E20 GOG 0x00528EA0 Xbox 0x0022BFE0
-void CSWSCombatRound::AddStanceAction(int nNumAttacks, unsigned long oidTarget,
+void CSWSCombatRound::AddStanceAction(int nNumAttacks, OBJECT_ID oidTarget,
                                       int nAttackFlags)
 {
     CSWSCombatRoundAction* pAction = new CSWSCombatRoundAction;
@@ -1573,7 +1573,7 @@ void CSWSCombatRound::AddStanceAction(int nNumAttacks, unsigned long oidTarget,
 // PC 0x00528E90 GOG 0x00528F10 Xbox 0x0022C060
 void CSWSCombatRound::AddSWSpellAction(unsigned long oidCreator, int nMultiClass,
                                        int nSpellLevel, int nMetamagic, BOOL bOverride,
-                                       Vector vTarget, unsigned long oidItem,
+                                       Vector vTarget, OBJECT_ID oidItem,
                                        BOOL bTargetLocation, BOOL bFake,
                                        unsigned char nProjectilePath, BOOL bInstant,
                                        int nFeat, unsigned char nSpellLikeClass,
@@ -1617,9 +1617,9 @@ void CSWSCombatRound::AddSwitchWeaponsAction()
     AddAction(pAction, ACTION_POSITION_BY_TIME);
 }
 // PC 0x00528FC0 GOG 0x00529040 Xbox 0x0022C1A0
-void CSWSCombatRound::AddSWItemSpellAction(unsigned long oidCreator, int nItemProperty,
+void CSWSCombatRound::AddSWItemSpellAction(OBJECT_ID oidCreator, int nItemProperty,
                                            int nItemOption, Vector vTarget,
-                                           unsigned long oidItem, BOOL bTargetLocation,
+                                           OBJECT_ID oidItem, BOOL bTargetLocation,
                                            int nAttackFlags)
 {
     CSWSCombatRoundAction* pAction = new CSWSCombatRoundAction;
@@ -1641,7 +1641,7 @@ void CSWSCombatRound::AddSWItemSpellAction(unsigned long oidCreator, int nItemPr
     AddAction(pAction, -1);
 }
 // PC 0x00529060 GOG 0x005290E0 Xbox 0x0022C250
-void CSWSCombatRound::AddCutsceneMoveActions(unsigned long oidTarget,
+void CSWSCombatRound::AddCutsceneMoveActions(OBJECT_ID oidTarget,
                                              Vector vTarget, BOOL bRun)
 {
     CSWSCombatRoundAction* pAction = new CSWSCombatRoundAction;
@@ -1679,7 +1679,7 @@ void CSWSCombatRound::RemoveSpellAction()
 }
 
 // Dead code: not in the PC executable
-void CSWSCombatRound::AddParryAttack(unsigned long oidTarget)
+void CSWSCombatRound::AddParryAttack(OBJECT_ID oidTarget)
 {
     CExoLinkedListNode* pPos = m_pScheduledActions->GetHeadPos();
     int nActionTimer;
@@ -1734,7 +1734,7 @@ void CSWSCombatRound::AddParryIndex()
 }
 
 // Dead code: not in the PC executable
-void CSWSCombatRound::AddCleaveAttack(unsigned long oidTarget)
+void CSWSCombatRound::AddCleaveAttack(OBJECT_ID oidTarget)
 {
     CExoLinkedListNode* pPos = m_pScheduledActions->GetHeadPos();
     int nActionTimer;
@@ -1771,7 +1771,7 @@ void CSWSCombatRound::AddCleaveAttack(unsigned long oidTarget)
 }
 
 // Dead code: not in the PC executable
-void CSWSCombatRound::AddAttackOfOpportunity(unsigned long oidTarget)
+void CSWSCombatRound::AddAttackOfOpportunity(OBJECT_ID oidTarget)
 {
     if (m_bRoundStarted != FALSE)
     {
@@ -1811,7 +1811,7 @@ void CSWSCombatRound::AddAttackOfOpportunity(unsigned long oidTarget)
     m_nAdditAttacks++;
 }
 // PC 0x00529160 GOG 0x005291E0 Xbox 0x0022C350
-void CSWSCombatRound::AddEquipAction(unsigned long oidItem, unsigned long nSlot,
+void CSWSCombatRound::AddEquipAction(OBJECT_ID oidItem, unsigned long nSlot,
                                      int nEquipFlags, int nAttackFlags)
 {
     if (g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidItem) != NULL)
@@ -1847,8 +1847,8 @@ void CSWSCombatRound::AddEquipAction(unsigned long oidItem, unsigned long nSlot,
     }
 }
 // PC 0x00529210 GOG 0x00529290 Xbox 0x0022C400
-void CSWSCombatRound::AddUnequipAction(unsigned long oidItem,
-                                       unsigned long nSlot, int nEquipFlags)
+void CSWSCombatRound::AddUnequipAction(OBJECT_ID oidItem,
+                                       OBJECT_ID nSlot, int nEquipFlags)
 {
     CSWSItem* pItem =
         g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidItem);
@@ -1885,7 +1885,7 @@ void CSWSCombatRound::AddUnequipAction(unsigned long oidItem,
 }
 
 // Dead code: not in the PC executable
-void CSWSCombatRound::AddCombatStepAction(unsigned long nTime, unsigned long oidTarget)
+void CSWSCombatRound::AddCombatStepAction(unsigned long nTime, OBJECT_ID oidTarget)
 {
     CSWSCombatRoundAction* pAction = new CSWSCombatRoundAction;
     pAction->m_nActionType = 4;
@@ -1934,7 +1934,7 @@ int CSWSCombatRound::GetWeaponAttackType()
     return m_pBaseCreature->m_pInventory->GetItemInSlot(INVENTORY_SLOT_CREATUREWEAPON1) != NULL ? 3 : 0;
 }
 // PC 0x00529380 GOG 0x00529400 Xbox 0x0022C570
-void CSWSCombatRound::UpdateAttackTargetForAllActions(unsigned long oidTarget)
+void CSWSCombatRound::UpdateAttackTargetForAllActions(OBJECT_ID oidTarget)
 {
     if (m_pScheduledActions != NULL)
     {
@@ -2166,7 +2166,7 @@ void CSWSCombatRound::SetSpellCastRound(int nSpellId, int nRound)
     m_pBaseCreature->m_nCombatSpellId = nSpellId;
 }
 // PC 0x00527BB0 GOG 0x00527C10 Xbox 0x0022AD70
-void CSWSCombatRound::SetRoundPaused(BOOL bPaused, unsigned long oidPauser)
+void CSWSCombatRound::SetRoundPaused(BOOL bPaused, OBJECT_ID oidPauser)
 {
     m_bRoundPaused = bPaused;
     m_oidRoundPausedBy = oidPauser;
@@ -2203,7 +2203,7 @@ void CSWSCombatRound::SetPauseTimer(int nTime, BOOL bInfinite)
     }
 }
 // PC 0x00527C30 GOG 0x00527C90 Xbox 0x0022ADF0
-BOOL CSWSCombatRound::CheckActionLengthAtTime(unsigned long oidAction,
+BOOL CSWSCombatRound::CheckActionLengthAtTime(OBJECT_ID oidAction,
                                               int nLength, int nTime)
 {
     if (m_bRoundPaused == TRUE && m_oidRoundPausedBy != oidAction &&
@@ -2318,7 +2318,7 @@ void CSWSCombatRound::SetCurrentAttack(unsigned char nCurrentAttack)
     m_nCurrentAttack = nCurrentAttack;
 }
 // PC 0x00527DD0 GOG 0x00527E30 Xbox 0x0022AFB0
-int CSWSCombatRound::ResolveChoreographedState(unsigned long oidTarget)
+int CSWSCombatRound::ResolveChoreographedState(OBJECT_ID oidTarget)
 {
     BOOL bResult = FALSE;
     CSWItem* pItem =
@@ -2369,7 +2369,7 @@ int CSWSCombatRound::ResolveChoreographedState(unsigned long oidTarget)
     return bResult;
 }
 // PC 0x00527F20 GOG 0x00527F80 Xbox 0x0022B100
-int CSWSCombatRound::ResolveEngagedState(unsigned long oidTarget)
+int CSWSCombatRound::ResolveEngagedState(OBJECT_ID oidTarget)
 {
     BOOL bResult = FALSE;
 
@@ -2384,7 +2384,7 @@ int CSWSCombatRound::ResolveEngagedState(unsigned long oidTarget)
             bResult = TRUE;
         }
 
-        unsigned long oidBaseCreature = m_pBaseCreature->m_nId;
+        OBJECT_ID oidBaseCreature = m_pBaseCreature->m_nId;
         if (pCreature->m_oidAttemptedAttackTarget == oidBaseCreature ||
             pCreature->m_oidAttemptedSpellTarget == oidBaseCreature)
         {
@@ -2437,7 +2437,7 @@ int CSWSCombatRound::ResolveEngagedState(unsigned long oidTarget)
     return bResult;
 }
 // PC 0x00528050 GOG 0x005280B0 Xbox 0x0022B230
-int CSWSCombatRound::ResolveMasterState(unsigned long oidTarget, int& bMaster)
+int CSWSCombatRound::ResolveMasterState(OBJECT_ID oidTarget, int& bMaster)
 {
     BOOL bResult = FALSE;
 
@@ -2513,7 +2513,7 @@ BOOL CSWSCombatRound::HasCreatureWeapons()
 }
 
 // Dead code: not in the PC executable
-BOOL CSWSCombatRound::GetCombatStepRequired(unsigned long oidTarget)
+BOOL CSWSCombatRound::GetCombatStepRequired(OBJECT_ID oidTarget)
 {
     CGameObject* pObject = g_pAppManager->m_pServerExoApp->GetGameObject(oidTarget);
     if (pObject == NULL || pObject->AsSWSObject() == NULL ||

@@ -154,7 +154,7 @@ int CSWSArea::UpdatePositionInObjectsArray(CGameObject* pObject)
                    CGameObjectArray::SUCCESS &&
                ((CSWSObject*)pGameObject)->m_vPosition.m_fX < fX)
         {
-            unsigned long oidSwap = m_aGameObjects[i + 1];
+            OBJECT_ID oidSwap = m_aGameObjects[i + 1];
             m_aGameObjects[i + 1] = m_aGameObjects[i];
             m_aGameObjects[i] = oidSwap;
             i++;
@@ -175,7 +175,7 @@ int CSWSArea::UpdatePositionInObjectsArray(CGameObject* pObject)
             {
                 break;
             }
-            unsigned long oidSwap = m_aGameObjects[i - 1];
+            OBJECT_ID oidSwap = m_aGameObjects[i - 1];
             m_aGameObjects[i - 1] = m_aGameObjects[i];
             m_aGameObjects[i] = oidSwap;
         }
@@ -183,7 +183,7 @@ int CSWSArea::UpdatePositionInObjectsArray(CGameObject* pObject)
     return 1;
 }
 // PC 0x004E22D0 GOG 0x004E23F0 Xbox 0x001E52E0
-BOOL CSWSArea::GetFirstObjectInArea(unsigned long& oidObject)
+BOOL CSWSArea::GetFirstObjectInArea(OBJECT_ID& oidObject)
 {
     int nObjectCount;
 
@@ -197,7 +197,7 @@ BOOL CSWSArea::GetFirstObjectInArea(unsigned long& oidObject)
     return TRUE;
 }
 // PC 0x004E2300 GOG 0x004E2420 Xbox 0x001E5310
-BOOL CSWSArea::GetNextObjectInArea(unsigned long& oidObject)
+BOOL CSWSArea::GetNextObjectInArea(OBJECT_ID& oidObject)
 {
     int nObjectCount;
     int nObjectIndex;
@@ -342,7 +342,7 @@ void CSWSArea::IncreaseAILevelPriority()
 
     for (; i < m_aGameObjects.num; i++)
     {
-        unsigned long oidObject = m_aGameObjects[i];
+        OBJECT_ID oidObject = m_aGameObjects[i];
 
         if (pObjectArray->GetGameObject(oidObject, &pGameObject) ==
                 CGameObjectArray::SUCCESS &&
@@ -397,10 +397,10 @@ float __stdcall GetObstructionFactor(Vector vStart, Vector vEnd)  // PC 0x004E82
     if (pArea == NULL)
         return 0.0f;
 
-    unsigned long oidHitObject = OBJECT_INVALID;
+    OBJECT_ID oidHitObject = OBJECT_INVALID;
     Vector vHitPosition;
     unsigned long nElapsedTime = 0;
-    unsigned long oidExclude = OBJECT_INVALID;
+    OBJECT_ID oidExclude = OBJECT_INVALID;
     while (!pArea->ClearLineOfSight(vStart, vEnd, &vHitPosition,
                &oidHitObject, oidExclude, OBJECT_INVALID, 0, 0) &&
            nElapsedTime < AREA_SOUND_OBSTRUCTION_TIME_LIMIT)
@@ -431,7 +431,7 @@ float __stdcall GetObstructionFactor(Vector vStart, Vector vEnd)  // PC 0x004E82
     return fObstruction;
 }
 // PC 0x004E8520 GOG 0x004E85F0 Xbox 0x001EAEF0
-CSWSArea::CSWSArea(const CResRef& cResRef, int nAreaId, unsigned long oidArea)
+CSWSArea::CSWSArea(const CResRef& cResRef, int nAreaId, OBJECT_ID oidArea)
     : CGameObject(CGameObject::OBJECT_TYPE_AREA, oidArea)
 {
     m_pVersionInfo = new CSWSAreaVersionInfo;
@@ -499,7 +499,7 @@ CSWSArea::CSWSArea(const CResRef& cResRef, int nAreaId, unsigned long oidArea)
     m_pClientArea = NULL;
 }
 // PC 0x004E95C0 GOG 0x004E9690 Xbox 0x001EBD70
-BOOL CSWSArea::AddObjectToArea(unsigned long oidObject, BOOL bLoadingGame)
+BOOL CSWSArea::AddObjectToArea(OBJECT_ID oidObject, BOOL bLoadingGame)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
@@ -543,7 +543,7 @@ BOOL CSWSArea::AddObjectToArea(unsigned long oidObject, BOOL bLoadingGame)
             pEvent->SetInteger(0,
                 g_pAppManager->m_pServerExoApp->GetLoadFromSaveGame());
             CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
-            unsigned long oidArea = m_nId;
+            OBJECT_ID oidArea = m_nId;
             pServer->GetServerAIMaster()->AddEventDeltaTime(
                 0, 0, oidObject, oidArea, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
         }
@@ -579,7 +579,7 @@ BOOL CSWSArea::LoadArea(BOOL bLoadingGame)
     LoadPathPoints(&cTopLevelStruct);
     m_pRes->Release();
 
-    unsigned long oidArea = m_nId;
+    OBJECT_ID oidArea = m_nId;
     CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
     pServerApp->GetModule()->AddObjectToLookupTable(m_sTag, oidArea);
 
@@ -656,7 +656,7 @@ CSWSArea::~CSWSArea()
     g_pAppManager->GetServerExoApp()->ClearAreaCache();
 }
 // PC 0x004E8CB0 GOG 0x004E8D80 Xbox 0x001EB570
-void CSWSArea::EventHandler(unsigned long nEventId, unsigned long oidCaller,
+void CSWSArea::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                            void* pEventData, unsigned long nCalendarDay,
                            unsigned long nTimeOfDay)
 {
@@ -793,7 +793,7 @@ void CSWSArea::EventHandler(unsigned long nEventId, unsigned long oidCaller,
     }
 }
 // PC 0x004E9230 GOG 0x004E9300 Xbox 0x001EBA50
-BOOL CSWSArea::RemoveObjectFromArea(unsigned long oidObject)
+BOOL CSWSArea::RemoveObjectFromArea(OBJECT_ID oidObject)
 {
     if (m_aGameObjects.Contains(oidObject))
     {
@@ -821,7 +821,7 @@ BOOL CSWSArea::RemoveObjectFromArea(unsigned long oidObject)
             CScriptEvent* pEvent = new CScriptEvent;
             pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_EXIT;
             CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
-            unsigned long oidArea = m_nId;
+            OBJECT_ID oidArea = m_nId;
             pServer->GetServerAIMaster()->AddEventDeltaTime(
                 0, 0, oidObject, oidArea, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
         }
@@ -847,7 +847,7 @@ void CSWSArea::DecreaseAILevelPriority()
 
     for (int i = 0; i < m_aGameObjects.num; i++)
     {
-        unsigned long oidObject = m_aGameObjects[i];
+        OBJECT_ID oidObject = m_aGameObjects[i];
 
         if (pObjectArray->GetGameObject(oidObject, (CGameObject**)&pObject) ==
                 CGameObjectArray::SUCCESS &&
@@ -1202,7 +1202,7 @@ BOOL CSWSArea::LoadCreatures(CResGFF* pRes, CResStruct* pStruct,
             }
             else
             {
-                unsigned long oidCreature = pRes->ReadFieldDWORD(
+                OBJECT_ID oidCreature = pRes->ReadFieldDWORD(
                     &cStruct, "ObjectId", bSuccess, OBJECT_INVALID);
                 pCreature = new CSWSCreature(oidCreature, 0);
                 if (pCreature == NULL)
@@ -1254,7 +1254,7 @@ BOOL CSWSArea::LoadItems(CResGFF* pRes, CResStruct* pStruct,
             if (pRes->GetListElement(&cStruct, &cList, i) != 0 &&
                 pRes->GetElementType(&cStruct) == GFF_STRUCT_ITEM)
             {
-                unsigned long oidItem = pRes->ReadFieldDWORD(
+                OBJECT_ID oidItem = pRes->ReadFieldDWORD(
                     &cStruct, "ObjectId", bObjectIdRead, OBJECT_INVALID);
                 CSWSItem* pItem = new CSWSItem(oidItem);
 
@@ -1316,7 +1316,7 @@ BOOL CSWSArea::LoadEncounters(CResGFF* pRes, CResStruct* pStruct,
             if (pRes->GetListElement(&cStruct, &cList, i) != 0 &&
                 pRes->GetElementType(&cStruct) == 7)
             {
-                unsigned long oidEncounter = pRes->ReadFieldDWORD(
+                OBJECT_ID oidEncounter = pRes->ReadFieldDWORD(
                     &cStruct, "ObjectId", bSuccess, OBJECT_INVALID);
                 CSWSEncounter* pEncounter = new CSWSEncounter(oidEncounter);
 
@@ -1397,7 +1397,7 @@ BOOL CSWSArea::LoadWaypoints(CResGFF* pRes, CResStruct* pStruct,
             if (pRes->GetListElement(&cStruct, &cList, i) != 0 &&
                 pRes->GetElementType(&cStruct) == 5)
             {
-                unsigned long oidWaypoint = pRes->ReadFieldDWORD(
+                OBJECT_ID oidWaypoint = pRes->ReadFieldDWORD(
                     &cStruct, "ObjectId", bSuccess, OBJECT_INVALID);
                 CSWSWaypoint* pWaypoint = new CSWSWaypoint(oidWaypoint);
 
@@ -1448,7 +1448,7 @@ BOOL CSWSArea::LoadSounds(CResGFF* pRes, CResStruct* pStruct,
             if (pRes->GetListElement(&cStruct, &cList, i) != 0 &&
                 pRes->GetElementType(&cStruct) == GFF_STRUCT_SOUND)
             {
-                unsigned long oidSound = pRes->ReadFieldDWORD(
+                OBJECT_ID oidSound = pRes->ReadFieldDWORD(
                     &cStruct, "ObjectId", bSuccess, OBJECT_INVALID);
                 CSWSSoundObject* pSound = new CSWSSoundObject(oidSound);
 
@@ -1503,8 +1503,8 @@ BOOL CSWSArea::LoadStores(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
                 continue;
             }
 
-            unsigned long oidStore = pRes->ReadFieldDWORD(&cStruct, "ObjectId",
-                                                          bSuccess, OBJECT_INVALID);
+            OBJECT_ID oidStore = pRes->ReadFieldDWORD(&cStruct, "ObjectId",
+                                                      bSuccess, OBJECT_INVALID);
             CSWSStore* pStore = new CSWSStore(oidStore);
 
             if (pStore == NULL)
@@ -1576,7 +1576,7 @@ BOOL CSWSArea::LoadAreaEffects(CResGFF* pRes, CResStruct* pStruct,
             if (pRes->GetListElement(&cStruct, &cList, i) != 0 &&
                 pRes->GetElementType(&cStruct) == 13)
             {
-                unsigned long oidEffect = pRes->ReadFieldDWORD(
+                OBJECT_ID oidEffect = pRes->ReadFieldDWORD(
                     &cStruct, "ObjectId", bSuccess, OBJECT_INVALID);
                 CSWSAreaOfEffectObject* pEffect =
                     new CSWSAreaOfEffectObject(oidEffect);
@@ -1770,7 +1770,7 @@ BOOL CSWSArea::LoadDoors(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
                 continue;
             }
 
-            unsigned long oidDoor = pRes->ReadFieldDWORD(
+            OBJECT_ID oidDoor = pRes->ReadFieldDWORD(
                 &cStruct, "ObjectId", bSuccess, OBJECT_INVALID);
             CSWSDoor* pDoor = new CSWSDoor(oidDoor);
             if (pDoor == NULL)
@@ -1877,7 +1877,7 @@ BOOL CSWSArea::LoadTriggers(CResGFF* pRes, CResStruct* pStruct,
                 pRes->GetElementType(&cStruct) != GFF_STRUCT_TRIGGER)
                 continue;
 
-            unsigned long oidTrigger = pRes->ReadFieldDWORD(
+            OBJECT_ID oidTrigger = pRes->ReadFieldDWORD(
                 &cStruct, "ObjectId", bObjectIdSuccess, OBJECT_INVALID);
             CSWSTrigger* pTrigger = new CSWSTrigger(oidTrigger);
             if (pTrigger == NULL)
@@ -1960,7 +1960,7 @@ BOOL CSWSArea::LoadPlaceables(CResGFF* pRes, CResStruct* pStruct,
                 continue;
             }
 
-            unsigned long oidPlaceable = pRes->ReadFieldDWORD(
+            OBJECT_ID oidPlaceable = pRes->ReadFieldDWORD(
                 &cStruct, "ObjectId", bSuccess, OBJECT_INVALID);
             CSWSPlaceable* pPlaceable = new CSWSPlaceable(oidPlaceable);
             if (pPlaceable == NULL)
@@ -2017,12 +2017,12 @@ BOOL CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
     CExoString sMessage;
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetServerExoApp()->GetObjectArray();
-    CExoArrayList<unsigned long> lstWaypoints;
+    CExoArrayList<OBJECT_ID> lstWaypoints;
     CExoArrayList<unsigned long> lstObjects;
     CExoString sVariable;
     CExoString sMapNote;
     CExoArrayList<int> lstMapPins;
-    CExoArrayList<unsigned long> lstSounds;
+    CExoArrayList<OBJECT_ID> lstSounds;
     CGameObject* pObject;
     int i;
 
@@ -2287,23 +2287,23 @@ void CSWSArea::SaveArea(CERFFile* pERFFile, const CExoString& sName)
 }
 // PC 0x004E6F70 GOG 0x004E7040 Xbox 0x001E9B70
 void CSWSArea::SaveGIT(CERFFile* pERFFile, const CExoString& sName,
-                       CExoArrayList<unsigned long>& lstPlayers)
+                       CExoArrayList<OBJECT_ID>& lstPlayers)
 {
 
     CExoString sFileName;
     int i = 0;
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
-    CExoArrayList<unsigned long> lstCreatures;
-    CExoArrayList<unsigned long> lstItems;
-    CExoArrayList<unsigned long> lstDoors;
-    CExoArrayList<unsigned long> lstTriggers;
-    CExoArrayList<unsigned long> lstEncounters;
-    CExoArrayList<unsigned long> lstWaypoints;
-    CExoArrayList<unsigned long> lstSounds;
-    CExoArrayList<unsigned long> lstPlaceables;
-    CExoArrayList<unsigned long> lstStores;
-    CExoArrayList<unsigned long> lstAreaEffects;
+    CExoArrayList<OBJECT_ID> lstCreatures;
+    CExoArrayList<OBJECT_ID> lstItems;
+    CExoArrayList<OBJECT_ID> lstDoors;
+    CExoArrayList<OBJECT_ID> lstTriggers;
+    CExoArrayList<OBJECT_ID> lstEncounters;
+    CExoArrayList<OBJECT_ID> lstWaypoints;
+    CExoArrayList<OBJECT_ID> lstSounds;
+    CExoArrayList<OBJECT_ID> lstPlaceables;
+    CExoArrayList<OBJECT_ID> lstStores;
+    CExoArrayList<OBJECT_ID> lstAreaEffects;
     CGameObject* pGameObject;
 
     CResGFF* pRes = new CResGFF;
@@ -2521,7 +2521,7 @@ int CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
     return bFailed;
 }
 #endif
-unsigned long CSWSArea::GetDoorCrossed(const Vector& vStart, const Vector& vEnd)  // PC 0x004E1500 GOG 0x004E1620 Xbox 0x001E4850
+OBJECT_ID CSWSArea::GetDoorCrossed(const Vector& vStart, const Vector& vEnd)  // PC 0x004E1500 GOG 0x004E1620 Xbox 0x001E4850
 {
     Vector vRaisedStart = vStart;
     Vector vRaisedEnd = vEnd;
@@ -2535,7 +2535,7 @@ unsigned long CSWSArea::GetDoorCrossed(const Vector& vStart, const Vector& vEnd)
                          m_pvStaticBoundingBoxes[i * 2],
                          m_pvStaticBoundingBoxes[i * 2 + 1]))
         {
-            unsigned long oidDoor = m_poidStaticBBObjectIds[i];
+            OBJECT_ID oidDoor = m_poidStaticBBObjectIds[i];
             CSWSDoor* pDoor =
                 g_pAppManager->m_pServerExoApp->GetDoorByGameObjectID(oidDoor);
 
@@ -2601,7 +2601,7 @@ BOOL CSWSArea::LoadProperties(CResGFF* pRes, CResStruct* pStruct)
 }
 // PC 0x004E27A0 GOG 0x004E28C0 Xbox 0x001E5770
 void CSWSArea::SaveCreatures(CResGFF* pRes, CResStruct* pStruct,
-                             CExoArrayList<unsigned long>& lstObjectIds)
+                             CExoArrayList<OBJECT_ID>& lstObjectIds)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
@@ -2635,7 +2635,7 @@ void CSWSArea::SaveCreatures(CResGFF* pRes, CResStruct* pStruct,
 }
 // PC 0x004E2880 GOG 0x004E29A0 Xbox 0x001E5860
 void CSWSArea::SaveItems(CResGFF* pRes, CResStruct* pStruct,
-                         CExoArrayList<unsigned long>& lstObjectIds)
+                         CExoArrayList<OBJECT_ID>& lstObjectIds)
 {
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     CGameObjectArray* pObjectArray = pServerExoApp->GetObjectArray();
@@ -2663,7 +2663,7 @@ void CSWSArea::SaveItems(CResGFF* pRes, CResStruct* pStruct,
 }
 // PC 0x004E2940 GOG 0x004E2A60 Xbox 0x001E5930
 void CSWSArea::SaveDoors(CResGFF* pRes, CResStruct* pStruct,
-                         CExoArrayList<unsigned long>& lstObjectIds)
+                         CExoArrayList<OBJECT_ID>& lstObjectIds)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
@@ -2691,7 +2691,7 @@ void CSWSArea::SaveDoors(CResGFF* pRes, CResStruct* pStruct,
 }
 // PC 0x004E2A00 GOG 0x004E2B20 Xbox 0x001E5A00
 void CSWSArea::SaveTriggers(CResGFF* pRes, CResStruct* pStruct,
-                            CExoArrayList<unsigned long>& lstObjectIds)
+                            CExoArrayList<OBJECT_ID>& lstObjectIds)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
@@ -2719,7 +2719,7 @@ void CSWSArea::SaveTriggers(CResGFF* pRes, CResStruct* pStruct,
 }
 // PC 0x004E2AC0 GOG 0x004E2BE0 Xbox 0x001E5AD0
 void CSWSArea::SaveEncounters(CResGFF* pRes, CResStruct* pStruct,
-                              CExoArrayList<unsigned long>& lstObjectIds)
+                              CExoArrayList<OBJECT_ID>& lstObjectIds)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
@@ -2748,7 +2748,7 @@ void CSWSArea::SaveEncounters(CResGFF* pRes, CResStruct* pStruct,
 }
 // PC 0x004E2B80 GOG 0x004E2CA0 Xbox 0x001E5BA0
 void CSWSArea::SaveWaypoints(CResGFF* pRes, CResStruct* pStruct,
-                             CExoArrayList<unsigned long>& lstObjectIds)
+                             CExoArrayList<OBJECT_ID>& lstObjectIds)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
@@ -2777,7 +2777,7 @@ void CSWSArea::SaveWaypoints(CResGFF* pRes, CResStruct* pStruct,
 }
 // PC 0x004E2C40 GOG 0x004E2D60 Xbox 0x001E5C70
 void CSWSArea::SaveSounds(CResGFF* pRes, CResStruct* pStruct,
-                          CExoArrayList<unsigned long>& lstObjectIds)
+                          CExoArrayList<OBJECT_ID>& lstObjectIds)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
@@ -2805,7 +2805,7 @@ void CSWSArea::SaveSounds(CResGFF* pRes, CResStruct* pStruct,
 }
 // PC 0x004E2D00 GOG 0x004E2E20 Xbox 0x001E5D40
 void CSWSArea::SavePlaceables(CResGFF* pRes, CResStruct* pStruct,
-                              CExoArrayList<unsigned long>& lstObjectIds)
+                              CExoArrayList<OBJECT_ID>& lstObjectIds)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
@@ -2838,7 +2838,7 @@ void CSWSArea::SavePlaceables(CResGFF* pRes, CResStruct* pStruct,
 }
 // PC 0x004E2DD0 GOG 0x004E2EF0 Xbox 0x001E5E20
 void CSWSArea::SaveStores(CResGFF* pRes, CResStruct* pStruct,
-                          CExoArrayList<unsigned long>& lstObjectIds)
+                          CExoArrayList<OBJECT_ID>& lstObjectIds)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
@@ -2866,7 +2866,7 @@ void CSWSArea::SaveStores(CResGFF* pRes, CResStruct* pStruct,
 }
 // PC 0x004E2E90 GOG 0x004E2FB0 Xbox 0x001E5EF0
 void CSWSArea::SaveAreaEffects(CResGFF* pRes, CResStruct* pStruct,
-                               CExoArrayList<unsigned long>& lstObjectIds)
+                               CExoArrayList<OBJECT_ID>& lstObjectIds)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
@@ -2943,7 +2943,7 @@ void CSWSArea::PlayVisualEffect(unsigned short nEffect, const Vector& vPosition)
     }
 }
 // PC 0x004E3140 GOG 0x004E3260 Xbox 0x001E61B0
-BOOL CSWSArea::GetIsIDInExcludeList(unsigned long oidObject,
+BOOL CSWSArea::GetIsIDInExcludeList(OBJECT_ID oidObject,
                                     CExoArrayList<CGameObject*>* pExcludeList)
 {
     if (pExcludeList != NULL && pExcludeList->num > 0)
@@ -3042,10 +3042,10 @@ void CSWSArea::SetCurrentWeather(unsigned char nWeather, BOOL bEnabled)
 }
 // PC 0x004E32B0 GOG 0x004E33D0 Xbox 0x001E6320
 void CSWSArea::BudgeCreatures(const Vector& vCentre, const Vector& vMin,
-                             const Vector& vMax, unsigned long oidObject,
+                             const Vector& vMax, OBJECT_ID oidObject,
                              BOOL bUseActionPoint)
 {
-    CExoArrayList<unsigned long>* pObjects = &m_aGameObjects;
+    CExoArrayList<OBJECT_ID>* pObjects = &m_aGameObjects;
     int nIndex = 0;
     GetFirstObjectIndiceByX(&nIndex,
         vCentre.m_fX - vMin.m_fX - AREA_BUDGE_SEARCH_MARGIN);
@@ -3178,17 +3178,17 @@ int CSWSArea::LoadPathPoints(CResStruct* pStruct)
 // PC 0x004E3800 GOG 0x004E3920 Xbox 0x001E6860
 int CSWSArea::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd,
                              float fDistance, float fWidth, float fHeight,
-                             unsigned long oidObject,
+                             OBJECT_ID oidObject,
                              CWalkHitInfo* pWalkHitInfo, BOOL bCheckDoors)
 {
     return NoNonWalkPolysDetailed(vStart, vEnd, fDistance, fWidth, fHeight,
-                                  oidObject, (unsigned long&)bCheckDoors, 0, 0, 0, pWalkHitInfo,
+                                  oidObject, (OBJECT_ID&)bCheckDoors, 0, 0, 0, pWalkHitInfo,
                                   bCheckDoors);
 }
 // PC 0x004E1680 GOG 0x004E17A0 Xbox 0x001E4A10
 int CSWSArea::NoNonWalkPolysDetailed(
     const Vector& vStart, const Vector& vEnd, float fMinHeight, float fMaxHeight,
-    float fRadius, unsigned long oidObject, unsigned long& oidHitObject,
+    float fRadius, OBJECT_ID oidObject, OBJECT_ID& oidHitObject,
     BOOL bWalking, CExoArrayList<CGameObject*>* pExcludeList,
     BOOL bCheckTransparentDoors, CWalkHitInfo* pWalkHitInfo, BOOL bCheckDoors)
 {
@@ -3313,7 +3313,7 @@ CSWCArea* CSWSArea::GetClientArea()
     if (m_pClientArea == NULL)
     {
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
-        unsigned long oidServerArea = m_nId;
+        OBJECT_ID oidServerArea = m_nId;
 
         m_pClientArea = pClientExoApp->GetAreaByGameObjectID(
             pClientExoApp->ServerToClientObjectId(oidServerArea));
@@ -3440,11 +3440,11 @@ void CSWSArea::ClearObjects()
     m_aGameObjects.num = 0;
 }
 // PC 0x004E38A0 GOG 0x004E39C0 Xbox 0x001E6900
-void CSWSArea::AwardStealthXP(unsigned long oidObject)
+void CSWSArea::AwardStealthXP(OBJECT_ID oidObject)
 {
     if (NWSAREA_DEBUG)
     {
-        unsigned long oidObjectInArea;
+        OBJECT_ID oidObjectInArea;
         EXOLOG("CSWSArea::AwardStealthXP() object in area %d\n", GetFirstObjectInArea(oidObjectInArea));
     }
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
@@ -3474,7 +3474,7 @@ int CSWSArea::EnforceNoPCHeadCloning(int nHead)
     int nObjects;
     for (int i = 0; i < (nObjects = m_aGameObjects.num); i++)
     {
-        unsigned long oidObject = m_aGameObjects[i];
+        OBJECT_ID oidObject = m_aGameObjects[i];
         CSWSCreature* pCreature = g_pAppManager->m_pServerExoApp
             ->GetCreatureByGameObjectID(oidObject);
         if (pCreature != NULL)
@@ -3529,7 +3529,7 @@ int CSWSArea::GetPlayerCanSetMines()
 // PC 0x004E7750 GOG 0x004E7820 Xbox 0x001EA290
 BOOL CSWSArea::HandleTransparentDoors(
     const Vector& vStart, const Vector& vEnd, float fDistance, float fWidth,
-    float fHeight, unsigned long oidObject, unsigned long& oidHitObject,
+    float fHeight, OBJECT_ID oidObject, OBJECT_ID& oidHitObject,
     BOOL bWalking, CExoArrayList<CGameObject*>* pExcludeList, BOOL bCheckObjects)
 {
     if (oidHitObject != OBJECT_INVALID)
@@ -3571,7 +3571,7 @@ BOOL CSWSArea::HandleTransparentDoors(
 // PC 0x004E78A0 GOG 0x004E7970 Xbox 0x001EA3A0
 BOOL CSWSArea::ClearLineOfSight(
     const Vector& vStart, const Vector& vEnd, Vector* pvHit,
-    unsigned long* poidHit, unsigned long oidObject, unsigned long oidTarget,
+    OBJECT_ID* poidHit, OBJECT_ID oidObject, OBJECT_ID oidTarget,
     BOOL bCheckTransparentDoors, BOOL bCheckAllRooms)
 {
     Vector vRoomHit;
@@ -3633,7 +3633,7 @@ BOOL CSWSArea::ClearLineOfSight(
     return bClear;
 }
 
-inline void CSWSObject::AddEffectTarget(unsigned long oidTarget)
+inline void CSWSObject::AddEffectTarget(OBJECT_ID oidTarget)
 {
     m_lstEffectTargets.AddUnique(oidTarget);
 }
@@ -3703,7 +3703,7 @@ void CSWSArea::ApplyEffect(CGameEffect* pEffect, const Vector& vPosition,
 // PC 0x004E7F80 GOG 0x004E8050 Xbox 0x001EA9C0
 int CSWSArea::NoNonWalkPolysInDoors(
     const Vector& vStart, const Vector& vEnd, float fMinHeight, float fMaxHeight,
-    float fRadius, unsigned long oidObject, unsigned long& oidHitObject,
+    float fRadius, OBJECT_ID oidObject, OBJECT_ID& oidHitObject,
     CExoArrayList<CGameObject*>* pExcludeList, BOOL bWalking,
     BOOL bCheckTransparentDoors)
 {
@@ -3748,7 +3748,7 @@ int CSWSArea::NoNonWalkPolysInDoors(
                 (fMaxHeight > vMax.m_fZ && fMinHeight > vMax.m_fZ))
                 continue;
 
-            unsigned long oidDoor = m_poidStaticBBObjectIds[i];
+            OBJECT_ID oidDoor = m_poidStaticBBObjectIds[i];
             CGameObject* pObject =
                 g_pAppManager->GetServerExoApp()->GetGameObject(oidDoor);
             if (pObject != NULL && pObject->AsSWSDoor() != NULL &&

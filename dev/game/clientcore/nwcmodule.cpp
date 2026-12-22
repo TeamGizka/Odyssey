@@ -206,7 +206,7 @@ int CSWCModule::LoadModule()
     return 0;
 }
 // PC 0x006967E0 GOG 0x00696590 Xbox 0x00061CC0
-void CSWCModule::SetCameraFollow(unsigned long oidTarget, BOOL bSnap)
+void CSWCModule::SetCameraFollow(OBJECT_ID oidTarget, BOOL bSnap)
 {
     CSWCCreature* pCreature;
     CSWCameraOnAStick* pOnAStick;
@@ -215,7 +215,7 @@ void CSWCModule::SetCameraFollow(unsigned long oidTarget, BOOL bSnap)
     CAurObject* pModel;
     CAurBehaviorCameraFollow* pFollow;
     CAurBehavior* pBehavior;
-    unsigned long oidPrevious;
+    OBJECT_ID oidPrevious;
 
     if (g_pAppManager->m_pClientExoApp->GetCombatMode() == 0)
     {
@@ -1092,7 +1092,7 @@ void CSWCModule::UnloadAnimatedCamera()
 }
 // PC 0x00697E30 GOG 0x00697BE0 Xbox 0x00063230
 float CSWCModule::SetAnimatedCamera(unsigned short nAnimation,
-                                    float fFieldOfView, unsigned long oidTarget)
+                                    float fFieldOfView, OBJECT_ID oidTarget)
 {
     unsigned char nCameraMode;
     CAurCamera* pCamera;
@@ -1200,7 +1200,7 @@ void CSWCModule::SetDialogCamera(int nDialogType)
     m_pModuleCamera->SetBehavior(pDialog);
 }
 // PC 0x006981E0 GOG 0x00697F90 Xbox 0x00063570
-BOOL CSWCModule::SetFreeLookCamera(unsigned long oidTarget)
+BOOL CSWCModule::SetFreeLookCamera(OBJECT_ID oidTarget)
 {
     CSWCObject* pObject;
     CSWCCreature* pCreature;

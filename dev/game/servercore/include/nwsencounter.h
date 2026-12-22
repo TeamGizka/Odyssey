@@ -89,7 +89,7 @@ public:
 
     CSWSEncounter(unsigned int oidEncounter);
 
-    CSWSEncounter(unsigned long oidEncounter);
+    CSWSEncounter(OBJECT_ID oidEncounter);
     virtual ~CSWSEncounter();
     virtual CSWSEncounter* AsSWSEncounter() { return this; }  // PC 0x00698BD0 GOG 0x00698980 Xbox 0x0025DD00
     virtual void AIUpdate();
@@ -97,15 +97,15 @@ public:
     BOOL LineSegmentIntersectActivateArea(const Vector& vStart,
                                           const Vector& vEnd);
     BOOL GetInActivateArea(const Vector& vPosition);
-    BOOL GetInActivateAreaList(unsigned long oidObject);
-    void AddToActivateAreaList(unsigned long oidObject);
-    int RemoveFromActivateAreaList(unsigned long oidObject);
+    BOOL GetInActivateAreaList(OBJECT_ID oidObject);
+    void AddToActivateAreaList(OBJECT_ID oidObject);
+    int RemoveFromActivateAreaList(OBJECT_ID oidObject);
     void LoadEncounterSpawnPoints(CResGFF* pRes, CResList& lstSpawnPoints);
     BOOL LoadEncounterGeometry(CResGFF* pRes, CResList& lstGeometry);
     void ReadEncounterScriptsFromGff(CResGFF* pRes, CResStruct* pStruct);
     void SetDifficulty(int nDifficulty);
     void PadOutCreatureCount(CEncounterListEntry* pEntries, int& nCount);
-    void UpdateActivateAreaList(unsigned long oidObject);
+    void UpdateActivateAreaList(OBJECT_ID oidObject);
     void BuildInitialSpawnList(CEncounterListEntry* pEntries, int& nCount);
     BOOL SaveEncounter(CResGFF* pRes, CResStruct* pStruct);
     float CalculatePointsFromCR(float fChallengeRating);
@@ -124,9 +124,9 @@ public:
     BOOL LoadEncounter(CResGFF* pRes, CResStruct* pStruct);
     int LoadFromTemplate(const CResRef& cResRef, BOOL bLoadPosition,
                          Vector* pvPosition);
-    void SpawnIfAppropriate(unsigned long oidObject, float fMultiplier);
+    void SpawnIfAppropriate(OBJECT_ID oidObject, float fMultiplier);
     void SetActive(BOOL bActive);
-    virtual void EventHandler(unsigned long nEventId, unsigned long oidCaller,
+    virtual void EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
     void RemoveFromActiveCreatureCount(float fChallengeRating, int bAddToPool);
@@ -155,7 +155,7 @@ public:
     BOOL m_bStarted;
     BOOL m_bExhausted;
     int m_nAreaListMaxSize;
-    unsigned long* m_pActivateAreaList;
+    OBJECT_ID* m_pActivateAreaList;
     int m_nActivateAreaListSize;
     BOOL m_bNewEntry;
     Vector* m_pvActivateVertices;
@@ -179,8 +179,8 @@ public:
     float m_fAreaPoints;
     float m_fSpawnPool;
     float m_fSpawnPoolActive;
-    unsigned long m_oidLastEntered;
-    unsigned long m_oidLastLeft;
+    OBJECT_ID m_oidLastEntered;
+    OBJECT_ID m_oidLastLeft;
     CExoString m_asScripts[5];
     CExoArrayList<float>* m_plstFractionalCR;
     int m_nCustomScriptId;
@@ -193,11 +193,11 @@ public:
 
 public:
 
-    unsigned long GetLastEntered()
+    OBJECT_ID GetLastEntered()
     {
         return m_oidLastEntered;
     }
-    unsigned long GetLastLeft()
+    OBJECT_ID GetLastLeft()
     {
         return m_oidLastLeft;
     }
@@ -213,11 +213,11 @@ public:
     {
         return m_nDifficultyIndex;
     }
-    void SetLastEntered(unsigned long nLastEntered)
+    void SetLastEntered(OBJECT_ID nLastEntered)
     {
         m_oidLastEntered = nLastEntered;
     }
-    void SetLastLeft(unsigned long nLastLeft)
+    void SetLastLeft(OBJECT_ID nLastLeft)
     {
         m_oidLastLeft = nLastLeft;
     }

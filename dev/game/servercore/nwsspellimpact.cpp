@@ -23,7 +23,7 @@
 #define NWSSPELLIMPACT_DEBUG 0
 #define AREA_OF_EFFECT_VERTEX_COUNT 4
 // PC 0x005718F0 GOG 0x00571A20 Xbox 0x00278C60
-CSWSAreaOfEffectObject::CSWSAreaOfEffectObject(unsigned long oidObject)
+CSWSAreaOfEffectObject::CSWSAreaOfEffectObject(OBJECT_ID oidObject)
     : CSWSObject(SW_OBJECT_TYPE_AREA_OF_EFFECT, oidObject, 0)
 {
     unsigned long nCalendarDay;
@@ -232,7 +232,7 @@ BOOL CSWSAreaOfEffectObject::SaveEffect(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 // PC 0x00572460 GOG 0x00572590 Xbox 0x00278B90
-void CSWSAreaOfEffectObject::SetCreator(unsigned long oidCreator)
+void CSWSAreaOfEffectObject::SetCreator(OBJECT_ID oidCreator)
 {
     if (NWSSPELLIMPACT_DEBUG)
     {
@@ -337,12 +337,12 @@ BOOL CSWSAreaOfEffectObject::LineSegmentIntersectAreaOfEffect(
     return FALSE;
 }
 // PC 0x00572990 GOG 0x00572AC0 Xbox 0x00279240
-inline void CSWSCreature::AddToAreaOfEffectObjects(unsigned long oidObject)
+inline void CSWSCreature::AddToAreaOfEffectObjects(OBJECT_ID oidObject)
 {
     m_aLinkedAreaOfEffectObjects.Add(oidObject);
 }
 // PC 0x005729D0 GOG 0x00572B00 Xbox 0x00279280
-void CSWSAreaOfEffectObject::SetTargetObjID(unsigned long oidTarget)
+void CSWSAreaOfEffectObject::SetTargetObjID(OBJECT_ID oidTarget)
 {
     CGameObject* pObject;
 
@@ -353,7 +353,7 @@ void CSWSAreaOfEffectObject::SetTargetObjID(unsigned long oidTarget)
                 m_oidLinkedToObj, &pObject) == CGameObjectArray::SUCCESS &&
             pObject != NULL)
         {
-            unsigned long oidSelf = m_nId;
+            OBJECT_ID oidSelf = m_nId;
             CSWSCreature* pCreature = pObject->AsSWSCreature();
             pCreature->m_aLinkedAreaOfEffectObjects.Remove(oidSelf);
         }
@@ -365,7 +365,7 @@ void CSWSAreaOfEffectObject::SetTargetObjID(unsigned long oidTarget)
             oidTarget, &pObject) == CGameObjectArray::SUCCESS &&
         pObject != NULL)
     {
-        unsigned long oidSelf = m_nId;
+        OBJECT_ID oidSelf = m_nId;
         pObject->AsSWSCreature()->AddToAreaOfEffectObjects(oidSelf);
     }
 }
@@ -431,7 +431,7 @@ void CSWSAreaOfEffectObject::AIUpdate()
         }
         else
         {
-            unsigned long oidSelf = m_nId;
+            OBJECT_ID oidSelf = m_nId;
             CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
             pServer->GetServerAIMaster()->
                 AddEventDeltaTime(0, 0, oidSelf, oidSelf,
@@ -521,7 +521,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
             if (pObject->m_nObjectType == SW_OBJECT_TYPE_CREATURE)
             {
                 CSWSCreature* pCreature = pObject->AsSWSCreature();
-                unsigned long oidSelf = m_nId;
+                OBJECT_ID oidSelf = m_nId;
                 int nInSubArea = pCreature->m_aInSubAreas.Contains(oidSelf);
 
                 BOOL bInside;
@@ -550,7 +550,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                                 pEvent->m_nType =
                                     CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER;
                                 pEvent->SetObjectID(0, pCreature->GetId());
-                                unsigned long oidCreature = pCreature->m_nId;
+                                OBJECT_ID oidCreature = pCreature->m_nId;
                                 CAppManager* pAppManager = g_pAppManager;
                                 pAppManager->m_pServerExoApp->GetServerAIMaster()->
                                     AddEventDeltaTime(0, 0, oidCreature, m_nId,
@@ -599,7 +599,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                     CScriptEvent* pEvent = new CScriptEvent;
                     pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER;
                     pEvent->SetObjectID(0, pCreature->m_nId);
-                    unsigned long oidCreature = pCreature->GetId();
+                    OBJECT_ID oidCreature = pCreature->GetId();
                     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
                     pServer->GetServerAIMaster()->
                         AddEventDeltaTime(0, 0, oidCreature, GetId(),
@@ -613,7 +613,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                     CScriptEvent* pEvent = new CScriptEvent;
                     pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_EXIT;
                     pEvent->SetObjectID(0, pCreature->m_nId);
-                    unsigned long oidCreature = pCreature->m_nId;
+                    OBJECT_ID oidCreature = pCreature->m_nId;
                     CAppManager* pAppManager = g_pAppManager;
                     pAppManager->GetServerExoApp()->GetServerAIMaster()->
                         AddEventDeltaTime(0, 0, oidCreature, m_nId,
@@ -679,7 +679,7 @@ CSWSAreaOfEffectObject::~CSWSAreaOfEffectObject()
         if (pServer->GetObjectArray()->GetGameObject(
                 m_oidLinkedToObj, &pObject) == CGameObjectArray::SUCCESS)
         {
-            unsigned long oidSelf = m_nId;
+            OBJECT_ID oidSelf = m_nId;
             CSWSCreature* pCreature = pObject->AsSWSCreature();
             pCreature->m_aLinkedAreaOfEffectObjects.Remove(oidSelf);
         }
@@ -695,13 +695,13 @@ CSWSAreaOfEffectObject::~CSWSAreaOfEffectObject()
     CSWSModule* pModule = g_pAppManager->m_pServerExoApp->GetModule();
     if (pModule != NULL)
     {
-        unsigned long oidSelf = m_nId;
+        OBJECT_ID oidSelf = m_nId;
         pModule->RemoveObjectFromLookupTable(m_sTag, oidSelf);
     }
 }
 // PC 0x00573910 GOG 0x00573A40 Xbox 0x0027A140
 void CSWSAreaOfEffectObject::EventHandler(unsigned long nEventId,
-                                          unsigned long oidCaller,
+                                          OBJECT_ID oidCaller,
                                           void* pEventData,
                                           unsigned long nCalendarDay,
                                           unsigned long nTimeOfDay)
@@ -754,7 +754,7 @@ void CSWSAreaOfEffectObject::RemoveFromSubAreas(BOOL bNotify)
             CSWSCreature* pCreature = pObject->AsSWSCreature();
             if (InAreaOfEffect(pCreature->m_vPosition))
             {
-                unsigned long oidSelf = m_nId;
+                OBJECT_ID oidSelf = m_nId;
                 if (pCreature->m_aInSubAreas.Contains(oidSelf))
                 {
                     pCreature->m_aInSubAreas.Remove(oidSelf);
@@ -764,7 +764,7 @@ void CSWSAreaOfEffectObject::RemoveFromSubAreas(BOOL bNotify)
                     if (!bNotify)
                     {
                         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
-                        unsigned long oidCreature = pCreature->m_nId;
+                        OBJECT_ID oidCreature = pCreature->m_nId;
                         pServer->GetServerAIMaster()->
                             AddEventDeltaTime(0, 0, oidCreature,
                                               m_nId,

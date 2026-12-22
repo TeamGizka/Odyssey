@@ -30,7 +30,7 @@ public:
         STRREF_POWER_LOCKED = 111634
     };
 
-    CSWGuiPowersLevelUp(CSWGuiManager* pManager, unsigned long nCreature);
+    CSWGuiPowersLevelUp(CSWGuiManager* pManager, OBJECT_ID nCreature);
     virtual ~CSWGuiPowersLevelUp();
 
 #ifndef _XBOX

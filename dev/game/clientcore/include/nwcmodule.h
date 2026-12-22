@@ -50,7 +50,7 @@ public:
 #else
     CExoString GetModuleTitle();
 #endif
-    void SetCameraFollow(unsigned long oidTarget, BOOL bSnap);
+    void SetCameraFollow(OBJECT_ID oidTarget, BOOL bSnap);
     void TiltCamera(float fTilt);
     void AcclTiltCamera(float fTilt);
     void TurnCamera(float fTurn, float fTimeStep);
@@ -66,11 +66,11 @@ public:
     void LoadAnimatedCamera(const CResRef& cAnimatedCamera);
     void UnloadAnimatedCamera();
     float SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView,
-                            unsigned long oidTarget);
+                            OBJECT_ID oidTarget);
     BOOL IsCameraAnimated();
     int CanUpdate();
     void SetDialogCamera(int nDialogType);
-    BOOL SetFreeLookCamera(unsigned long oidTarget);
+    BOOL SetFreeLookCamera(OBJECT_ID oidTarget);
     int SetCombatCamera();
     BOOL SetNavigateCamera();
     int ShakeCamera(unsigned long nDelay, unsigned long nDuration);
@@ -101,7 +101,7 @@ public:
     Vector m_vPlayerPosition;
     Vector m_vCameraPosition;
     Vector m_vViewFollowOffset;
-    unsigned long m_oidCameraTarget;
+    OBJECT_ID m_oidCameraTarget;
     float m_fCameraDistance;
     float m_fCameraYaw;
     float m_fCameraPitch;

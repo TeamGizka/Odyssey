@@ -12,10 +12,10 @@ class CAurTexture;
 struct CSWCameraLineOfAction
 {
 
-    static const unsigned long EMPTY_OBJECT_ID = -1;
+    static const OBJECT_ID EMPTY_OBJECT_ID = -1;
 
-    unsigned long m_oidFirst;
-    unsigned long m_oidSecond;
+    OBJECT_ID m_oidFirst;
+    OBJECT_ID m_oidSecond;
     int m_nSide;
 };
 
@@ -50,8 +50,8 @@ public:
     int m_nCameraState;
     Vector m_vCameraPosition;
     Quaternion m_qCameraOrientation;
-    unsigned long m_oidFirst;
-    unsigned long m_oidSecond;
+    OBJECT_ID m_oidFirst;
+    OBJECT_ID m_oidSecond;
     SafePointer<CAurObject> m_pFirstObject;
     SafePointer<CAurObject> m_pSecondObject;
     CSWCameraLineOfAction m_aLineOfAction[4];
@@ -68,14 +68,14 @@ public:
     void SetShot(int nShot, Vector vPosition, Quaternion qOrientation,
                  float fCameraYaw);
     void ApplyCameraShot();
-    int GetLineOfActionSide(unsigned long oidFirst, unsigned long oidSecond);
+    int GetLineOfActionSide(OBJECT_ID oidFirst, OBJECT_ID oidSecond);
     void GetCameraParameters(unsigned long nShot, unsigned long nSide,
                             Vector vFirst, Vector vSecond, Vector& vPosition,
                             Quaternion& qOrientation);
     int GetSideUnobstructed();
-    int AddCalculatedLineOfAction(unsigned long oidFirst,
-                                  unsigned long oidSecond);
-    void SetShot(unsigned long oidFirst, unsigned long oidSecond,
+    int AddCalculatedLineOfAction(OBJECT_ID oidFirst,
+                                  OBJECT_ID oidSecond);
+    void SetShot(OBJECT_ID oidFirst, OBJECT_ID oidSecond,
                 int const& nShot, float const& fFirstHeight,
                 float const& fSecondHeight, float fCameraYaw);
 };

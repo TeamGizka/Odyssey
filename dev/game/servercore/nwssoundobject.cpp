@@ -13,7 +13,7 @@
 #define NWSSOUNDOBJECT_DEBUG 0
 
 // PC 0x00570470 GOG 0x005705A0 Xbox 0x00281F60
-CSWSSoundObject::CSWSSoundObject(unsigned long oidObject)
+CSWSSoundObject::CSWSSoundObject(OBJECT_ID oidObject)
     : CSWSObject(CGameObject::OBJECT_TYPE_SOUND, oidObject, 0), m_lstSounds(0)
 {
     m_bActive = 1;
@@ -153,7 +153,7 @@ void CSWSSoundObject::AIUpdate()
 }
 // PC 0x0056FB90 GOG 0x0056FCC0 Xbox 0x00281710
 void CSWSSoundObject::EventHandler(unsigned long nEventId,
-                                   unsigned long oidCaller, void* pEventData,
+                                   OBJECT_ID oidCaller, void* pEventData,
                                    unsigned long nCalendarDay,
                                    unsigned long nTimeOfDay)
 {
@@ -346,9 +346,9 @@ void CSWSSoundObject::ChangePosition(Vector vPosition)
 }
 
 // Dead code: not in the PC executable
-CExoArrayList<unsigned long> CSWSSoundObject::GetPeopleInSoundRange()
+CExoArrayList<OBJECT_ID> CSWSSoundObject::GetPeopleInSoundRange()
 {
-    CExoArrayList<unsigned long> lstPeople;
+    CExoArrayList<OBJECT_ID> lstPeople;
     return lstPeople;
 }
 // PC 0x00570580 GOG 0x005706B0 Xbox 0x00282090
@@ -494,8 +494,8 @@ void CSWSSoundObject::RemoveFromArea()
 // Dead code: not in the PC executable
 CSWCSoundObject* CSWSSoundObject::GetClientSoundObject()
 {
-    unsigned long oidSelf = m_nId;
+    OBJECT_ID oidSelf = m_nId;
     CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
-    unsigned long oidClient = pApp->ServerToClientObjectId(oidSelf);
+    OBJECT_ID oidClient = pApp->ServerToClientObjectId(oidSelf);
     return g_pAppManager->m_pClientExoApp->GetSoundObjectByGameObjectID(oidClient);
 }

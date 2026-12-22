@@ -177,7 +177,7 @@ public:
 
     enum { ChosenCardCount = 10, AvailCardCount = 24 };
     CSWGuiPazaakStart(CSWGuiManager* pManager, int nWager, int nSideDeck,
-                      BOOL bTutorial, unsigned long oidOpponent);
+                      BOOL bTutorial, OBJECT_ID oidOpponent);
     virtual ~CSWGuiPazaakStart();
     virtual void HandleInputEvent(int nEvent, int nState);
     virtual void OnPanelAdded();
@@ -257,7 +257,7 @@ public:
     };
 
     CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak, BOOL bTutorial,
-                     unsigned long oidOpponent);
+                     OBJECT_ID oidOpponent);
     virtual ~CSWGuiPazaakGame();
     virtual void Draw(float fElapsed);
     virtual void HandleInputEvent(int nEvent, int nState);

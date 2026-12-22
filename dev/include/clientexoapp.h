@@ -149,7 +149,7 @@ public:
     virtual CNetLayer* GetNetLayer();
     virtual void ShutDownToMainMenu();
     void ShowServerMem();
-    void AddToPauseExclusionList(unsigned long oidObject);
+    void AddToPauseExclusionList(OBJECT_ID oidObject);
     void ClearPauseExclusionList();
     void ReprocessExclusionList();
     void CleanUpModuleServices();
@@ -192,15 +192,15 @@ public:
     CGuiInGame* GetInGameGui();
     CSWGuiStore* GetStorePanel();
     CSWGuiManager* GetSWGuiManager();
-    CSWCCreature* GetCreatureByGameObjectID(unsigned long nId);
+    CSWCCreature* GetCreatureByGameObjectID(OBJECT_ID nId);
     CSWCAreaOfEffectObject* GetAreaOfEffectByGameObjectID(
-        unsigned long oidObject);
-    CSWCSoundObject* GetSoundObjectByGameObjectID(unsigned long oidObject);
+        OBJECT_ID oidObject);
+    CSWCSoundObject* GetSoundObjectByGameObjectID(OBJECT_ID oidObject);
     CSWCWorldJournal* GetWorldJournal();
     BOOL GetInStartNewModule();
     void SetInStartNewModule(BOOL bInStartNewModule);
-    CSWCDoor* GetDoorByGameObjectID(unsigned long oidObject);
-    CSWCPlaceable* GetPlaceableByGameObjectID(unsigned long oidObject);
+    CSWCDoor* GetDoorByGameObjectID(OBJECT_ID oidObject);
+    CSWCPlaceable* GetPlaceableByGameObjectID(OBJECT_ID oidObject);
     void SetPausedByCombat(BOOL bPaused, unsigned char nPauseType, BOOL bForce);
 
     enum AutoPauseReason
@@ -221,9 +221,9 @@ public:
     void PlayerFlourishWeapons();
     CWorldTimer* GetWorldTimer();
     CWorldTimer* GetPauseTimer();
-    CSWCObject* GetGameObject(unsigned long oidObject);
-    unsigned long ServerToClientObjectId(unsigned long oidServer);
-    void BarkString(unsigned long oidObject, const CExoString& sText,
+    CSWCObject* GetGameObject(OBJECT_ID oidObject);
+    OBJECT_ID ServerToClientObjectId(OBJECT_ID oidServer);
+    void BarkString(OBJECT_ID oidObject, const CExoString& sText,
                    const CResRef& cSound, int nFlags);
     void StopSoundPlayingInDialog();
     int IsSoundPlayingInDialog();
@@ -242,7 +242,7 @@ public:
     CSWParty* GetSWParty();
     int GetPlayerMovementInput();
     CSWCCreature* GetPlayerCreature();
-    unsigned long GetPlayerCreatureId();
+    OBJECT_ID GetPlayerCreatureId();
 
     enum { GUI_STRREF_ITEM_PROPERTY_HEADING = 0x609, GUI_STRREF_NONE = 363,
            GUI_STRREF_ATTACK = 375, GUI_STRREF_DAMAGE = 31385,
@@ -269,8 +269,8 @@ public:
     int GetCharacterChangeInProgress();
 
     enum { TUTORIAL_MAP = 13 };
-    int ShowTutorialWindow(unsigned char nTutorial, unsigned long nX,
-                           unsigned long nY, unsigned long nActionParam);
+    int ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID nX,
+                           OBJECT_ID nY, unsigned long nActionParam);
     int SaveOptions();
 #ifdef _XBOX
     int LoadOptions();
@@ -302,8 +302,8 @@ public:
     void ShowMouse(int nFlags);
     void HideMouse(int nFlags);
     int GetLastTarget();
-    unsigned long GetLastDialogSpeaker();
-    void SetLastDialogSpeaker(unsigned long oidSpeaker);
+    OBJECT_ID GetLastDialogSpeaker();
+    void SetLastDialogSpeaker(OBJECT_ID oidSpeaker);
     CAurCamera* GetModuleCamera();
     int ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
                                                unsigned char nPartyMembers);
@@ -317,10 +317,10 @@ public:
 #else
     void SetInputClass(int nClass, BOOL bHideInterface);
 #endif
-    CSWCItem* GetItemByGameObjectID(unsigned long nId);
-    int CreatureAcquireItem(unsigned long oidObject, const CResRef& cResRef);
+    CSWCItem* GetItemByGameObjectID(OBJECT_ID nId);
+    int CreatureAcquireItem(OBJECT_ID oidObject, const CResRef& cResRef);
     void EndPazaakGame(int nResult, int nWager, BOOL bPlayAgain,
-                      unsigned long oidOpponent);
+                      OBJECT_ID oidOpponent);
     int SetVideoMode(unsigned long nVideoMode);
     int IsValidResolution(unsigned long nWidth, unsigned long nHeight);
     int GetAllowHighMonitorFrequency();
@@ -391,20 +391,20 @@ public:
     void LookUpAndPerformRumbleWithCutOff(int nEntry, unsigned char nTable,
                                           const Vector& vPosition);
     void JournalUpdated(int nType, int nIndex, const CExoString& sName);
-    BOOL GetObjectName(unsigned long oidObject, CExoString& sName);
+    BOOL GetObjectName(OBJECT_ID oidObject, CExoString& sName);
     void SetCharacterFile(unsigned long nDataSize, unsigned char* pCharacterData,
                           int nCharacterFileId);
     void UnloadModule();
     CSWCModule* CreateModule();
     CWorldTimer* GetAnimationTimer();
-    CSWCPlayer* GetPlayerByGameObjectID(unsigned long oidObject);
-    CSWCArea* GetAreaByGameObjectID(unsigned long oidObject);
-    CSWCTrigger* GetTriggerByGameObjectID(unsigned long oidObject);
-    CSWCProjectile* GetProjectileByGameObjectID(unsigned long oidObject);
+    CSWCPlayer* GetPlayerByGameObjectID(OBJECT_ID oidObject);
+    CSWCArea* GetAreaByGameObjectID(OBJECT_ID oidObject);
+    CSWCTrigger* GetTriggerByGameObjectID(OBJECT_ID oidObject);
+    CSWCProjectile* GetProjectileByGameObjectID(OBJECT_ID oidObject);
     BOOL GetPauseState(unsigned char nPauseType);
     void SetPauseState(unsigned char nPauseState, BOOL bPause,
-                      CExoLinkedList<unsigned long>* pExclusionList);
-    CWorldTimer* GetActiveTimer(unsigned long nTimer);
+                      CExoLinkedList<OBJECT_ID>* pExclusionList);
+    CWorldTimer* GetActiveTimer(OBJECT_ID nTimer);
 #ifdef _XBOX
     BOOL SendSaveGameRequest(unsigned long nPlayerId,
                              const CExoString& sSaveName);
@@ -424,13 +424,13 @@ public:
     void AttachPlayerGameObjectToArea();
     int InitializeInGameGUI();
     void ServerModeChange(unsigned char nServerMode);
-    int WalkPlayerToPoint(float fX, float fY, float fZ, BOOL bRun, unsigned long oidTarget);
-    void AddObjectToHitcheckIgnoreList(unsigned long oidObject);
-    void AddObjectModelDirectlyToIgnoreList(unsigned long oidObject,
+    int WalkPlayerToPoint(float fX, float fY, float fZ, BOOL bRun, OBJECT_ID oidTarget);
+    void AddObjectToHitcheckIgnoreList(OBJECT_ID oidObject);
+    void AddObjectModelDirectlyToIgnoreList(OBJECT_ID oidObject,
                                            List<CAurObject*>* pIgnoreList);
-    void RemoveObjectFromHitcheckIgnoreList(unsigned long oidObject);
+    void RemoveObjectFromHitcheckIgnoreList(OBJECT_ID oidObject);
     void EmptyHitcheckIgnoreList();
-    int SetPlayerCreature(unsigned long oidObject);
+    int SetPlayerCreature(OBJECT_ID oidObject);
     virtual void SetApplicationIdsMatch(BOOL bMatch);
     CSoundSetList* GetSoundSetList();
     CResRef GetItemDropSound(unsigned char nType);
@@ -447,7 +447,7 @@ public:
     int AddMoveToModuleMovie(const CExoString& sMovie);
     CExoArrayList<CExoString>* GetMoveToModuleMovies();
     void IndicateObject(CSWCObject* pObject, int nFlags);
-    int ReattachCreatureToScene(unsigned long oidObject);
+    int ReattachCreatureToScene(OBJECT_ID oidObject);
     void ResetDriveAcceleration();
     void EnableInput();
     int DismissInGameGUI();
@@ -456,32 +456,32 @@ public:
     void SetGuiGameSlow(BOOL bSlow);
     void RunDeathSequence();
     int GetGameOver();
-    void SetLastPartyMemberTempKilled(unsigned long oidObject);
+    void SetLastPartyMemberTempKilled(OBJECT_ID oidObject);
     void SetCanSendDialog(BOOL bCanSend);
-    int GetCanSendDialog(unsigned long oidSpeaker, unsigned long oidListener,
+    int GetCanSendDialog(OBJECT_ID oidSpeaker, OBJECT_ID oidListener,
                          CSWSDialog* pDialog);
     void SetDialogSent(BOOL bSent);
     int GetDialogSent();
     void SetDialogModelsSent(BOOL bSent);
     int GetDialogModelsSent();
-    int GetClientRangedAnimation(unsigned long oidAttacker, int nAttackType, BOOL bOverride, int nOverrideAnimation);
-    int GetClientMeleeAnimation(unsigned long oidAttacker, unsigned long oidTarget,
+    int GetClientRangedAnimation(OBJECT_ID oidAttacker, int nAttackType, BOOL bOverride, int nOverrideAnimation);
+    int GetClientMeleeAnimation(OBJECT_ID oidAttacker, OBJECT_ID oidTarget,
                                 unsigned short nAnimation, int nAttack, BOOL bOverride, int nOverrideAnimation);
     void SetLoadFromIFO(BOOL bValue);
     int GetLoadFromIFO();
-    void SetLastTarget(unsigned long oidObject, BOOL bChanged);
+    void SetLastTarget(OBJECT_ID oidObject, BOOL bChanged);
     void SetRunScript(const CExoString& sScript);
     void UpdateRoom(const Vector& vPosition);
     void StartPazaakGame(int nSideDeck, const CExoString& sEndScript, int nWager, BOOL bTutorial,
-                        unsigned long oidOpponent);
-    void SetFutureLeader(unsigned long oidObject);
-    unsigned long GetFutureLeader();
+                        OBJECT_ID oidOpponent);
+    void SetFutureLeader(OBJECT_ID oidObject);
+    OBJECT_ID GetFutureLeader();
     int GetEndGamePending();
     int PlayRumblePattern(int nPattern);
     int StopRumblePattern(int nPattern);
     void TogglePartyFollow();
     void SetCombatMode(int nMode);
-    void AddFloatyText(unsigned long oidObject, unsigned char nType, int nValue);
+    void AddFloatyText(OBJECT_ID oidObject, unsigned char nType, int nValue);
 
     enum { FLOATY_TEXT_DAMAGE = 0, FLOATY_TEXT_MISS = 2, FLOATY_TEXT_XP = 3,
            FLOATY_TEXT_LEVEL = 4 };
@@ -519,8 +519,8 @@ public:
                                          unsigned long nFadeTime);
     void StartCreditSequence(const Vector& vColor, const CExoString& sMusic);
     void StopCreditSequence();
-    void SetLastClickedOnTarget(unsigned long oidObject);
-    unsigned long GetLastClickedOnTarget();
+    void SetLastClickedOnTarget(OBJECT_ID oidObject);
+    OBJECT_ID GetLastClickedOnTarget();
     int AddMovieToMovieQueue(const CExoString& sMovie, int nFlags);
     int PlayMovieQueue(int nFlags);
     void PauseAllSoundsForMovieLostFocus();
@@ -533,7 +533,7 @@ public:
     unsigned char GetSuperModelSet();
     void SetSuperModelSet(unsigned char nSuperModelSet);
 #endif
-    int DontUseThisSetPlayerCreature(unsigned long oidObject);
+    int DontUseThisSetPlayerCreature(OBJECT_ID oidObject);
     void HandleExitGameButton();
     void RemoveMoveToModuleMovies();
     CClientExoAppInternal* GetExoAppInternal()
@@ -553,7 +553,7 @@ extern int g_nHSMode;
 extern BOOL g_bLogConversations;
 extern BOOL g_bShowFogOfWar;
 
-extern unsigned long LockRenderDev;
+extern OBJECT_ID LockRenderDev;
 int LoadScreenUpdate(int nStep, int nSteps, int nStart, int nRange);
 
 #endif

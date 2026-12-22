@@ -706,7 +706,7 @@ void addlevel()
             g_pAppManager->m_pServerExoApp->GetClientObjectByPlayerId(0, 1);
         if (pPlayer != NULL)
         {
-            unsigned long oidCreature = pPlayer->m_oidPCObject;
+            OBJECT_ID oidCreature = pPlayer->m_oidPCObject;
             CSWSCreature* pCreature =
                 g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
                     oidCreature);

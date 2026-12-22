@@ -149,7 +149,7 @@ public:
     virtual void OnPanelAdded();
     void OnControlEntered(CSWGuiControl*);
     void OnUpgradeSelected(CSWGuiControl*);
-    CSWUpgradeItemEntry* CreateItemEntry(unsigned long, int, BOOL bDisabled);
+    CSWUpgradeItemEntry* CreateItemEntry(OBJECT_ID, int, BOOL bDisabled);
     void InsertUpgrade(CSWSItem*, int);
     void VerifyUpgrade(CSWGuiControl*);
     void OnAssemble(CSWGuiControl*);
@@ -241,7 +241,7 @@ public:
     void OnControlEntered(CSWGuiControl*);
     void OnUpgradeSelected(CSWGuiControl*);
     void CloseItems(CSWGuiControl*);
-    CSWUpgradeItemEntry* CreateItemEntry(unsigned long, int);
+    CSWUpgradeItemEntry* CreateItemEntry(OBJECT_ID, int);
     void OnSlotSelected(CSWGuiControl*);
     CSWGuiSwoopUpgrade(CSWGuiManager*);
 
@@ -278,7 +278,7 @@ public:
     unsigned long m_bDualWield : 1;
     unsigned long m_bLeftHandItem : 1;
     unsigned long m_bSecondWeaponSet : 1;
-    unsigned long m_oidOtherWeapon;
+    OBJECT_ID m_oidOtherWeapon;
 
     BOOL m_bExitAfterUpgrade;
     unsigned long m_nPresetItemCount;
@@ -292,7 +292,7 @@ public:
     void SetDescription(CExoString const&);
     virtual void HandleInputEvent(int, int);
     void OnUpgradableSelected(CSWGuiControl*);
-    inline unsigned long GetUpgradeItemId();
+    inline OBJECT_ID GetUpgradeItemId();
     inline unsigned long GetUpgradeItemProperty();
     int GetUpgradeItemEquipped();
     ~CSWGuiUpgradeItemSelect();
@@ -329,8 +329,8 @@ public:
     CSWGuiListBox m_lbUpgradelist;
     CSWGuiListBox m_lbDescription;
     CSWGuiLabel m_lblDescription;
-    unsigned long m_oidItem;
-    unsigned long m_oidCharacter;
+    OBJECT_ID m_oidItem;
+    OBJECT_ID m_oidCharacter;
     int m_anUpgradable[4];
     int m_nFilter;
     CSWGuiUpgradeItemSelect* m_pItemSelect;
@@ -340,8 +340,8 @@ public:
     BOOL m_bDisableItemCreation;
     BOOL m_bDisableUpgrade;
     CExoString m_sOverride2DA;
-    void SetItem(unsigned long oidItem) { m_oidItem = oidItem; }
-    void SetCharacter(unsigned long oidCharacter) { m_oidCharacter = oidCharacter; }
+    void SetItem(OBJECT_ID oidItem) { m_oidItem = oidItem; }
+    void SetCharacter(OBJECT_ID oidCharacter) { m_oidCharacter = oidCharacter; }
     void SetDisableItemCreation(BOOL bDisableItemCreation) { m_bDisableItemCreation = bDisableItemCreation; }
     void SetDisableUpgrade(BOOL bDisableUpgrade) { m_bDisableUpgrade = bDisableUpgrade; }
     // PC 0x0067CB20 GOG 0x0067C8F0 Xbox 0x00055140
@@ -366,7 +366,7 @@ public:
     void PopulateItemList();
     virtual void OnPanelAdded();
     void OnFilterPicked(CSWGuiControl*);
-    CSWGuiUpgradeSelection(CSWGuiManager*, unsigned long oidCharacter);
+    CSWGuiUpgradeSelection(CSWGuiManager*, OBJECT_ID oidCharacter);
 };
 
 #ifdef _XBOX
@@ -375,7 +375,7 @@ public:
 
 struct CItemSlotData
 {
-    unsigned long m_oidItem;
+    OBJECT_ID m_oidItem;
     CSWGuiHandler m_pfnHandler;
 };
 #endif
@@ -446,8 +446,8 @@ public:
     int m_nPreviousComponents;
     int m_nComponents;
     int m_nSelectedEntry;
-    unsigned long m_nStoreId;
-    unsigned long m_nCreatureId;
+    OBJECT_ID m_nStoreId;
+    OBJECT_ID m_nCreatureId;
     float m_fRepairFactor;
     BOOL m_bAlternateList;
     CSWSStore* m_pStore;
@@ -495,7 +495,7 @@ public:
     void OnAcceptPicked(CSWGuiControl*);
     ~CSWGuiCreateItem();
     virtual void OnPanelRemoved();
-    int CreateItemEntry(int&, CExoArrayList<CSWGuiControl*>&, unsigned long,
+    int CreateItemEntry(int&, CExoArrayList<CSWGuiControl*>&, OBJECT_ID,
                         int, CExoString);
     void PopulateStoreItemListBox();
     void ShowBuyGUI();
@@ -513,7 +513,7 @@ public:
     void SelectPreviousItem();
     void SelectNextItem();
 #endif
-    CSWGuiCreateItem(CSWGuiManager*, unsigned long);
+    CSWGuiCreateItem(CSWGuiManager*, OBJECT_ID);
     virtual void OnPanelAdded();
 };
 
@@ -578,11 +578,11 @@ public:
     int m_nPreviousChemicals;
     int m_nChemicals;
     int m_nSelectedEntry;
-    unsigned long m_nStoreId;
-    unsigned long m_nCreatureId;
+    OBJECT_ID m_nStoreId;
+    OBJECT_ID m_nCreatureId;
     float m_fRepairFactor;
     BOOL m_bAlternateList;
-    unsigned long m_oidCreature;
+    OBJECT_ID m_oidCreature;
     CSWSStore* m_pStore;
     int m_nCreateFilter;
     BOOL m_bBuyMode;
@@ -607,7 +607,7 @@ public:
     void OnAcceptPicked(CSWGuiControl*);
     ~CSWGuiCreateMedicalItem();
     virtual void OnPanelRemoved();
-    int CreateItemEntry(int&, CExoArrayList<CSWGuiControl*>&, unsigned long,
+    int CreateItemEntry(int&, CExoArrayList<CSWGuiControl*>&, OBJECT_ID,
                         int, CExoString);
     void PopulateStoreItemListBox();
     void ShowBuyGUI();
@@ -620,7 +620,7 @@ public:
     void OnControlXButton(CSWGuiControl*);
 #endif
     void InitializeStoreType();
-    CSWGuiCreateMedicalItem(CSWGuiManager*, unsigned long);
+    CSWGuiCreateMedicalItem(CSWGuiManager*, OBJECT_ID);
     virtual void OnPanelAdded();
 };
 
@@ -632,8 +632,8 @@ public:
     static const int COUNT_HEIGHT = 19;
 
     static const unsigned long STRREF_EQUIPPED = 32346;
-    unsigned long m_oidItem;
-    unsigned long m_nItemId;
+    OBJECT_ID m_oidItem;
+    OBJECT_ID m_nItemId;
     unsigned long m_nItemProperty;
     unsigned int m_bShowItemSuffix : 1;
     unsigned int m_bDisabled : 1;
@@ -655,7 +655,7 @@ public:
     virtual void SetExtent(CSWGuiExtent const&);
     virtual void Draw(float);
     CSWUpgradeItemEntry();
-    void SetItem(unsigned long, int, unsigned long, unsigned long);
+    void SetItem(OBJECT_ID, int, OBJECT_ID, unsigned long);
 };
 
 #endif

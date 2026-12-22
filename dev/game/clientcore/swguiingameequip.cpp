@@ -383,10 +383,10 @@ void CSWGuiInGameEquip::OnItemSelected(CSWGuiControl* pControl)  // Xbox 0x000FB
 {
     if (pControl->m_bSelected)
     {
-        unsigned long oidItem = ((CSWGuiInGameItemEntry*)pControl)->m_oidItem;
+        OBJECT_ID oidItem = ((CSWGuiInGameItemEntry*)pControl)->m_oidItem;
         if (oidItem != OBJECT_INVALID)
         {
-            unsigned long oidServer = g_pAppManager->GetServerExoApp()
+            OBJECT_ID oidServer = g_pAppManager->GetServerExoApp()
                 ->ClientToServerObjectId(oidItem);
             CSWSItem* pItem = g_pAppManager->GetServerExoApp()
                 ->GetItemByGameObjectID(oidServer);
@@ -829,7 +829,7 @@ void CSWGuiInGameEquip::UpdateInventory()  // Xbox 0x000FE4A0
     CResRef resIcon;
     BOOL bDoubleWeapon = FALSE;
     BOOL bUnarmed = FALSE;
-    unsigned long oidItem;
+    OBJECT_ID oidItem;
     Vector vStatTextColor = m_vStatTextColor;
 
     m_aSlotLabels[LEFTHAND_ITEM_INDEX].m_cBorder.m_cParams.SetFillImage(
@@ -1625,7 +1625,7 @@ BOOL CSWGuiInGameEquip::EquipItem(CSWSItem* pItem, int nSlot, BOOL bClearActions
             CSWSItem* pOther = pRepository->ItemListGetItem(i);
             if (pItem->CompareItem(pOther) != 0)
             {
-                unsigned long oidItem = pOther->m_nId;
+                OBJECT_ID oidItem = pOther->m_nId;
                 return EquipItem(oidItem, nSlot, bClearActions);
             }
         }
@@ -1703,7 +1703,7 @@ CSWGuiContainer::CSWGuiContainer(CSWGuiManager* pManager)
     CenterPanel();
 }
 // PC 0x007186F0 GOG 0x007183E0 Xbox 0x000FF630
-void CSWGuiContainer::SetContainer(unsigned long oidContainer, int nType)
+void CSWGuiContainer::SetContainer(OBJECT_ID oidContainer, int nType)
 {
 #ifdef _XBOX
     m_lGiveItems.RemoveAll();
@@ -1733,7 +1733,7 @@ void CSWGuiContainer::SetContainer(unsigned long oidContainer, int nType)
 
     for (unsigned long nItem = 0; nItem < pRepository->GetNumItems(); ++nItem)
     {
-        unsigned long oidItem = pClient->ServerToClientObjectId(
+        OBJECT_ID oidItem = pClient->ServerToClientObjectId(
             pRepository->ItemListGetItemObjectID(nItem));
 #ifdef _XBOX
         m_lContainerItems.Add(oidItem);
@@ -1818,7 +1818,7 @@ void CSWGuiContainer::SetupGiveMode(BOOL bRestoreSelection)
 
     for (unsigned long nItem = 0; nItem < pRepository->GetNumItems(); ++nItem)
     {
-        unsigned long oidItem = pClient->ServerToClientObjectId(
+        OBJECT_ID oidItem = pClient->ServerToClientObjectId(
             pRepository->ItemListGetItemObjectID(nItem));
         CSWSItem* pItem = pRepository->ItemListGetItem(nItem);
         if (pItem != NULL && pItem->m_bPlotObject == FALSE)
@@ -1891,12 +1891,12 @@ void CSWGuiContainer::Update(float fElapsed)  // PC 0x00718DB0 GOG 0x00718AA0 Xb
 #ifndef _XBOX
 #ifndef _XBOX
 // PC 0x00714220 GOG 0x00713F10
-BOOL CSWGuiInGameEquip::EquipItem(unsigned long oidItem, int nSlot,
+BOOL CSWGuiInGameEquip::EquipItem(OBJECT_ID oidItem, int nSlot,
                                   BOOL bClearActions)
 {
     CGameObject* pObject = 0;
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
-    unsigned long oidServer =
+    OBJECT_ID oidServer =
         pServer->ClientToServerObjectId(oidItem);
     pServer = g_pAppManager->m_pServerExoApp;
     if (pServer->GetObjectArray()->GetGameObject(
@@ -1930,7 +1930,7 @@ BOOL CSWGuiInGameEquip::EquipItem(unsigned long oidItem, int nSlot,
                                                1, 0, 0, bClearActions == FALSE);
                 if (pCreature->m_bCombatState != FALSE)
                 {
-                    unsigned long oidTarget =
+                    OBJECT_ID oidTarget =
                         pCreature->m_pcCombatRound->m_oidRoundTarget;
                     if (oidTarget != OBJECT_INVALID)
                     {
@@ -1948,7 +1948,7 @@ BOOL CSWGuiInGameEquip::EquipItem(unsigned long oidItem, int nSlot,
 }
 #endif
 // PC 0x00714380 GOG 0x00714070
-void CSWGuiInGameEquip::UnequipItem(unsigned long oidItem, BOOL bClearActions)
+void CSWGuiInGameEquip::UnequipItem(OBJECT_ID oidItem, BOOL bClearActions)
 {
     CSWSItem* pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(
         g_pAppManager->m_pServerExoApp->ClientToServerObjectId(oidItem));
@@ -1972,7 +1972,7 @@ void CSWGuiInGameEquip::UnequipItem(unsigned long oidItem, BOOL bClearActions)
             }
             if (pCreature->m_bCombatState != FALSE)
             {
-                unsigned long oidTarget =
+                OBJECT_ID oidTarget =
                     pCreature->m_pcCombatRound->m_oidRoundTarget;
                 if (oidTarget != OBJECT_INVALID)
                 {
@@ -2009,12 +2009,12 @@ CSWGuiStoreItemEntry::CSWGuiStoreItemEntry()
 #ifndef _XBOX
 
 // PC 0x00714560 GOG 0x00714250
-CSWSItem* CSWGuiInGameEquip::CopyItem(unsigned long oidItem)
+CSWSItem* CSWGuiInGameEquip::CopyItem(OBJECT_ID oidItem)
 {
     CSWSItem* pCopy = 0;
     CGameObject* pObject = 0;
     CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
-    unsigned long oidServer =
+    OBJECT_ID oidServer =
         pServer->ClientToServerObjectId(oidItem);
 
     pServer = g_pAppManager->GetServerExoApp();
@@ -2041,10 +2041,10 @@ void CSWGuiInGameEquip::UpdatePortraits(BOOL bShow)
 }
 
 // PC 0x00714620 GOG 0x00714310
-int CSWGuiInGameEquip::ItemExists(unsigned long oidItem)
+int CSWGuiInGameEquip::ItemExists(OBJECT_ID oidItem)
 {
     CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
-    unsigned long oidServer = pServer->ClientToServerObjectId(oidItem);
+    OBJECT_ID oidServer = pServer->ClientToServerObjectId(oidItem);
     CGameObject* pObject;
 
     pServer = g_pAppManager->GetServerExoApp();
@@ -2291,7 +2291,7 @@ void CSWGuiInGameEquip::OnNextNPCClicked(CSWGuiControl* pControl)
                 sTag = "visasmarr";
                 break;
             }
-            unsigned long oidNPC =
+            OBJECT_ID oidNPC =
                 g_pAppManager->GetServerExoApp()->GetModule()->FindObjectByTagOrdinal(sTag.LowerCase(), 0);
             CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
             pCreature = pClient->GetCreatureByGameObjectID(pClient->ServerToClientObjectId(oidNPC));
@@ -2481,11 +2481,11 @@ void CSWGuiInGameEquip::OnPanelAdded()
 #endif
 // PC 0x00714AB0 GOG 0x007147A0
 #ifndef _XBOX
-void CSWGuiInGameItemEntry::SetItem(unsigned long oidItem, int bEquipped,
+void CSWGuiInGameItemEntry::SetItem(OBJECT_ID oidItem, int bEquipped,
                                    int bUnavailable)
 #else
 // Xbox 0x000FBF50
-void CSWGuiInGameItemEntry::SetItem(unsigned long oidItem, BOOL bEquipped,
+void CSWGuiInGameItemEntry::SetItem(OBJECT_ID oidItem, BOOL bEquipped,
                                    BOOL bUnavailable, const Vector& vTextColor,
                                    const Vector& vBorderColor, const Vector& vHilightColor)
 #endif
@@ -2977,8 +2977,8 @@ void CSWGuiContainer::GiveItem(CSWGuiControl* pControl)
         }
 #endif
 
-        unsigned long oidContainer = m_oidContainer;
-        unsigned long oidItem =
+        OBJECT_ID oidContainer = m_oidContainer;
+        OBJECT_ID oidItem =
             static_cast<CSWGuiInGameItemEntry*>(pControl)->m_oidItem;
         CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
         pClient->GetSWParty()->GetPlayerCharacter()->PerformGiveItem(
@@ -2996,7 +2996,7 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x00717070 GOG 0x00716D60
     BOOL bDoubleWeapon = FALSE;
     BOOL bUnarmed = FALSE;
     Vector vColor = CGuiInGame::COLOR_NEW_TEXT;
-    unsigned long oidItem;
+    OBJECT_ID oidItem;
 
     m_aSlotLabels[LEFTHAND_ITEM_INDEX].m_cBorder.m_cParams.SetFillImage(
         GetIcon(LEFTHAND_ITEM_INDEX), 0);
@@ -3228,7 +3228,7 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x00717070 GOG 0x00716D60
 
     if (m_nPendingSlot)
     {
-        unsigned long oidPending = m_oidPendingItem;
+        OBJECT_ID oidPending = m_oidPendingItem;
         BOOL bPending = oidPending != m_pCreature->GetEquippedItemID(m_nPendingSlot);
         if (bPending)
         {
@@ -3447,7 +3447,7 @@ void CSWGuiStoreItemEntry::SetColors(Vector vBorderColor, Vector vTextColor,
     m_cHilite.m_cParams.m_vColor = vHiliteColor;
     m_cIconHilite.m_cParams.m_vColor = vHiliteColor;
 }
-void CSWGuiStoreItemEntry::SetItem(unsigned long oidItem, BOOL bUpdate, int nCharacter)  // PC 0x00715900 GOG 0x007155F0 Xbox 0x000FCC00
+void CSWGuiStoreItemEntry::SetItem(OBJECT_ID oidItem, BOOL bUpdate, int nCharacter)  // PC 0x00715900 GOG 0x007155F0 Xbox 0x000FCC00
 {
     CResRef cIcon;
     CExoString sName;
@@ -3616,11 +3616,11 @@ void CSWGuiInGameEquip::OnItemSelected(CSWGuiControl* pControl)
         }
 
         CSWGuiInGameItemEntry* pEntry = (CSWGuiInGameItemEntry*)pControl;
-        unsigned long oidItem = pEntry->m_oidItem;
-        unsigned long oidEquipped = m_pCreature->GetEquippedItemID(m_nSelectedSlot);
+        OBJECT_ID oidItem = pEntry->m_oidItem;
+        OBJECT_ID oidEquipped = m_pCreature->GetEquippedItemID(m_nSelectedSlot);
         if (oidItem != OBJECT_INVALID)
         {
-            unsigned long oidServer = g_pAppManager->GetServerExoApp()
+            OBJECT_ID oidServer = g_pAppManager->GetServerExoApp()
                 ->ClientToServerObjectId(oidItem);
             CSWSItem* pItem = g_pAppManager->GetServerExoApp()
                 ->GetItemByGameObjectID(oidServer);
@@ -3882,7 +3882,7 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
                 if (m_oidDescribed != 0)
                 {
-                    unsigned long oidEquipped =
+                    OBJECT_ID oidEquipped =
                         m_aoidEquippedItems[MapGlobalSlotToGuiSlot(m_nSelectedSlot)];
                     if (m_oidDescribed != oidEquipped)
                     {
@@ -4075,8 +4075,8 @@ void CSWGuiInGameEquip::OnOKPressed(CSWGuiControl* pControl)
     if (pEntry->m_bSelected)
     {
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-        unsigned long oidItem = pEntry->GetItem();
-        unsigned long oidEquipped = m_pCreature->GetEquippedItemID(m_nSelectedSlot);
+        OBJECT_ID oidItem = pEntry->GetItem();
+        OBJECT_ID oidEquipped = m_pCreature->GetEquippedItemID(m_nSelectedSlot);
         unsigned char nCanUse = pEntry->GetCanUse();
         if (m_nSelectedSlot == INVENTORY_SLOT_RIGHTHAND)
         {

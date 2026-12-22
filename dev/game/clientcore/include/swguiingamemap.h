@@ -23,7 +23,7 @@ public:
     void ClearMapNotes();
     CExoString InitializeMapNotes(int nMapMode);
     CExoString GetPrevMapNote();
-    void SetMapNote(unsigned long oidNote);
+    void SetMapNote(OBJECT_ID oidNote);
     CExoString GetNextMapNote();
 
     CAurGUIImageInternal* m_pBlackDot;

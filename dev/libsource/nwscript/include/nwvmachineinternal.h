@@ -74,7 +74,7 @@ enum VirtualMachineError
 union CVirtualMachineStackValue
 {
     int m_nInteger;
-    unsigned long m_oidObject;
+    OBJECT_ID m_oidObject;
     float m_fFloat;
     void* m_pEngineStructure;
     CExoString* m_pString;
@@ -190,10 +190,10 @@ public:
     int ReadScriptFile(CExoString* psScript);
     int SetUpScriptSituation(CVirtualMachineScript* pScript);
 
-    BOOL RunScript(CExoString* psScript, unsigned long nObjectId,
+    BOOL RunScript(CExoString* psScript, OBJECT_ID nObjectId,
                    BOOL bValidObjectRunScript);
     BOOL RunScriptSituation(CVirtualMachineScript* pScript,
-                            unsigned long nObjectId, BOOL bOneInstruction);
+                            OBJECT_ID nObjectId, BOOL bOneInstruction);
     BOOL GetRunScriptReturnValue(int* pnType, void** ppValue);
     void SetCommandImplementer(CVirtualMachineCmdImplementer* pImplementer);
     BOOL StackPopInteger(int* pnValue);
@@ -206,8 +206,8 @@ public:
     BOOL StackPushString(const CExoString& sValue);
     BOOL StackPopEngineStructure(int nType, void** ppValue);
     BOOL StackPushEngineStructure(int nType, void* pValue);
-    BOOL StackPopObject(unsigned long* pnValue);
-    BOOL StackPushObject(unsigned long nValue);
+    BOOL StackPopObject(OBJECT_ID* pnValue);
+    BOOL StackPushObject(OBJECT_ID nValue);
     int StackPopCommand(CVirtualMachineScript** ppCommand);
     int SaveScriptSituation(CVirtualMachineScript* pScript, CResGFF* pGFF,
                             CResStruct* pStruct);
@@ -227,7 +227,7 @@ public:
 #endif
     CVirtualMachineScript m_aScripts[VM_MAX_SCRIPTS];
     int m_abValidObjectRunScript[VM_MAX_SCRIPTS];
-    unsigned long m_aoidObjectRunScript[VM_MAX_SCRIPTS];
+    OBJECT_ID m_aoidObjectRunScript[VM_MAX_SCRIPTS];
     CVirtualMachineStack m_cStack;
     int m_nReturnStackPointer;
     int m_anReturnStack[128];

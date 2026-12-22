@@ -47,7 +47,7 @@ public:
     BOOL m_bCanCancel;
     BOOL m_bShowGrantedFeats;
     BOOL m_bShowGrantedPowers;
-    CSWGuiLevelUpPanel(CSWGuiManager* pManager, unsigned long nCreature);
+    CSWGuiLevelUpPanel(CSWGuiManager* pManager, OBJECT_ID nCreature);
     virtual void HandleInputEvent(int nEvent, int nState);
     virtual void OnPanelAdded();
     void ChangeState(BOOL bBack);

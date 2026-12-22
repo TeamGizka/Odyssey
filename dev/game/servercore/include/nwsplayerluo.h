@@ -19,7 +19,7 @@ public:
     }
 
     enum { ALLOCATION_INCREMENT = 32 };
-    unsigned long m_oidObject;
+    OBJECT_ID m_oidObject;
     float m_fDistance;
     unsigned long m_nCategory;
 };
@@ -27,7 +27,7 @@ public:
 class CSWSPlayerLUOInventoryItem
 {
 public:
-    unsigned long m_oidItem;
+    OBJECT_ID m_oidItem;
 
     unsigned long m_nStackSize;
     unsigned long m_nCost;
@@ -44,7 +44,7 @@ public:
     void ClearContainer();
     void ClearStore();
     CSWSItem* ItemListGetItem(CExoLinkedListNode* pNode, unsigned char nList);
-    unsigned long ItemListGetItemObjectID(CExoLinkedListNode* pNode, unsigned char nList);
+    OBJECT_ID ItemListGetItemObjectID(CExoLinkedListNode* pNode, unsigned char nList);
     CSWSPlayerLUOInventoryItem* ItemListGetUpdateItem(CExoLinkedListNode* pNode,
                                                       unsigned char nList);
     void ItemListSetStart(CExoLinkedListNode*& pNode, unsigned char nList);
@@ -53,13 +53,13 @@ public:
     void ItemListGetPrev(CExoLinkedListNode*& pNode, unsigned char nList);
     unsigned long ItemListGetNumber(unsigned char nList);
     void ItemListRemove(CExoLinkedListNode* pNode, unsigned char nList);
-    void ItemListAddHead(unsigned long oidItem, unsigned char nList,
+    void ItemListAddHead(OBJECT_ID oidItem, unsigned char nList,
                          unsigned long nStackSize, unsigned long nCost);
 
-    unsigned long m_oidSlot[20];
+    OBJECT_ID m_oidSlot[20];
     int m_nStackSizes[20];
     CExoLinkedList<CSWSPlayerLUOInventoryItem> m_pOldRepositoryItems;
-    unsigned long m_oidRepository;
+    OBJECT_ID m_oidRepository;
     CExoLinkedList<CSWSPlayerLUOInventoryItem> m_pOldContainerItems;
     CExoLinkedList<CSWSPlayerLUOInventoryItem> m_lstOverflow;
 };
@@ -116,7 +116,7 @@ public:
 
     enum { NUM_RECORDS = 36, UNSET_VALUE = 255 };
 
-    unsigned long m_oidItem;
+    OBJECT_ID m_oidItem;
     unsigned char m_nObjectType;
     int m_nINTParam1;
     unsigned short m_nUseCount;
@@ -131,10 +131,10 @@ public:
     CLastUpdateObject();
     ~CLastUpdateObject();
 
-    unsigned long m_oidAppearanceLeftHand;
-    unsigned long m_oidAppearanceRightHand;
-    unsigned long m_oidAppearanceArmour;
-    unsigned long m_oidAppearanceHead;
+    OBJECT_ID m_oidAppearanceLeftHand;
+    OBJECT_ID m_oidAppearanceRightHand;
+    OBJECT_ID m_oidAppearanceArmour;
+    OBJECT_ID m_oidAppearanceHead;
     unsigned short m_nAppearance;
     unsigned char m_nAppearancePart0;
     unsigned char m_nAppearancePart1;
@@ -151,9 +151,9 @@ public:
 
     unsigned char m_nObjectType;
     unsigned short m_nSoundSetFile;
-    unsigned long m_oidObject;
+    OBJECT_ID m_oidObject;
     Vector m_vPosition;
-    unsigned long m_oidArea;
+    OBJECT_ID m_oidArea;
 
     Vector m_vOrientation;
     int m_nAnimation;
@@ -167,9 +167,9 @@ public:
     unsigned short m_nActivity;
     BOOL m_bCombatState;
     unsigned char m_nStealthMode;
-    unsigned long m_oidAITarget;
-    unsigned long m_oidLockOrientationToObject;
-    unsigned long m_oidAttackTarget;
+    OBJECT_ID m_oidAITarget;
+    OBJECT_ID m_oidLockOrientationToObject;
+    OBJECT_ID m_oidAttackTarget;
     CResRef m_resRef;
 
     unsigned short m_nPortraitId;
@@ -192,7 +192,7 @@ public:
     BOOL m_bPartyLeader;
     BOOL m_bSingletonParty;
     BOOL m_bInvitedToParty;
-    CExoArrayList<unsigned long> m_lstTrapDetectedBy;
+    CExoArrayList<OBJECT_ID> m_lstTrapDetectedBy;
     BOOL m_bTrapFlag;
     BOOL m_bTrapFlagged;
     int GetTrapFlagged() { return m_bTrapFlagged; }  // Xbox 0x001FB640
@@ -248,11 +248,11 @@ public:
     CResRef m_cPortrait;
     unsigned short m_nPortraitId;
     BOOL m_bUpdated;
-    unsigned long m_oidObject;
+    OBJECT_ID m_oidObject;
     unsigned short m_nAIState;
     unsigned char m_nAIStateAction;
     unsigned short m_nActivity;
-    unsigned long m_oidAITarget;
+    OBJECT_ID m_oidAITarget;
     unsigned short m_nCurrentHitPoints;
     unsigned short m_nBaseMaxHitPoints;
     unsigned short m_nTemporaryHitPoints;
@@ -260,7 +260,7 @@ public:
     unsigned char m_nAIStateReputation;
     BOOL m_bCombatState;
     unsigned char m_nStealthMode;
-    unsigned long m_oidArea;
+    OBJECT_ID m_oidArea;
     Vector m_vPosition;
     int m_nAreaWaitState;
     BOOL m_bFreeWill;

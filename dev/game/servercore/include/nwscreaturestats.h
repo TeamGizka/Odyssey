@@ -272,7 +272,7 @@ public:
     BOOL HasSpell(unsigned char nSpellLevel, unsigned long nSpell,
                   BOOL bCheckForcePoints);
     BOOL GetHasPowerFromItem(int nPower);
-    BOOL GetItemDetailsForPower(int nPower, unsigned long& oidItem,
+    BOOL GetItemDetailsForPower(int nPower, OBJECT_ID& oidItem,
                                 int& nItemProperty);
     void AddKnownSpell(unsigned char nClass, unsigned long nSpell);
     void AddFeat(unsigned short nFeat);
@@ -461,7 +461,7 @@ public:
     static const int TALENT_INITIAL_MAX_CR = -100;
     BOOL GetCreatureTalentRandom(int nFilter, int nSelection,
                                  int& nTalentType, int& nTalent,
-                                 unsigned char& nClass, unsigned long& oidItem,
+                                 unsigned char& nClass, OBJECT_ID& oidItem,
                                  int& nItemProperty, unsigned char& nCasterLevel,
                                  int nExclusion, int nExcludedTalentType,
                                  int nExcludedTalent);
@@ -473,7 +473,7 @@ public:
     int GetCreatureTalentRandomPowerFromItem(int nFilter, int nSelection,
                                              int& nTalentType, int& nTalent,
                                              unsigned char& nClass,
-                                             unsigned long& oidItem,
+                                             OBJECT_ID& oidItem,
                                              int& nItemProperty,
                                              int nExclusion, int nExcludedPower);
     BOOL GetCreatureTalentRandomFeat(int nFilter, int nSelection,

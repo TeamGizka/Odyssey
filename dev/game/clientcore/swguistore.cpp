@@ -49,7 +49,7 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
                 return;
         }
 #endif
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
@@ -205,7 +205,7 @@ void CSWGuiStore::OnControlEntered(CSWGuiControl* pControl)
 #endif
     if (pControl->m_bSelected != 0)
     {
-        unsigned long oidItem = static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
+        OBJECT_ID oidItem = static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(pServer->ClientToServerObjectId(oidItem));
         if (pItem != 0)
@@ -387,7 +387,7 @@ void CSWGuiStore::BuyItemCallback(CSWGuiControl* pControl)
 
     if (pInGame->m_pMessageBox->m_bAccepted)
     {
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
@@ -411,7 +411,7 @@ void CSWGuiStore::OnControlStoreAButton(CSWGuiControl* pControl)
                 return;
         }
 #endif
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
@@ -527,7 +527,7 @@ void CSWGuiStore::SellItemCallback(CSWGuiControl* pControl)
 
     if (pInGame->m_pMessageBox->m_bAccepted)
     {
-        unsigned long oidItem =
+        OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSItem* pItem = pServer->GetItemByGameObjectID(
@@ -1212,7 +1212,7 @@ void CSWGuiStore::PopulateStoreItemListBox()
 // PC 0x00722710 GOG 0x00722420
 int CSWGuiStore::CreateItemEntry(int& nEntries,
                                  CExoArrayList<CSWGuiControl*>& lControls,
-                                 unsigned long oidItem, BOOL bInventory,
+                                 OBJECT_ID oidItem, BOOL bInventory,
                                  int nCharacter)
 {
     CExoArrayList<CSWGuiStoreItemEntry*>* pEntries =

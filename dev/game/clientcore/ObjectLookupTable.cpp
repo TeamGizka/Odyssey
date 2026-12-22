@@ -6,7 +6,7 @@
 // Dead code: not in the PC executable
 CObjectLookupTable::CObjectLookupTable()
 {
-    m_pTable = new unsigned long[OBJECT_LOOKUP_TABLE_SIZE];
+    m_pTable = new OBJECT_ID[OBJECT_LOOKUP_TABLE_SIZE];
 
     for (unsigned long i = 0; i < OBJECT_LOOKUP_TABLE_SIZE; i++)
     {
@@ -28,7 +28,7 @@ CObjectLookupTable::~CObjectLookupTable()
 }
 
 // Dead code: not in the PC executable
-unsigned long CObjectLookupTable::AddID(unsigned long nID)
+unsigned long CObjectLookupTable::AddID(OBJECT_ID nID)
 {
     if (m_nFirst == m_nNext || m_nFirst == 0xFFFFFFFF)
     {
@@ -56,13 +56,13 @@ unsigned long CObjectLookupTable::AddID(unsigned long nID)
 }
 
 // Dead code: not in the PC executable
-unsigned long CObjectLookupTable::GetIDFromIndex(unsigned long nIndex)  // Xbox 0x0014A270
+OBJECT_ID CObjectLookupTable::GetIDFromIndex(unsigned long nIndex)  // Xbox 0x0014A270
 {
     return m_pTable[nIndex];
 }
 
 // Dead code: not in the PC executable
-unsigned long CObjectLookupTable::GetIndexFromID(unsigned long nID)
+unsigned long CObjectLookupTable::GetIndexFromID(OBJECT_ID nID)
 {
     if (m_nFirst != 0xFFFFFFFF)
     {
@@ -91,7 +91,7 @@ unsigned long CObjectLookupTable::GetIndexFromID(unsigned long nID)
 // Dead code: not in the PC executable
 void CObjectLookupTable::Touch(unsigned long nIndex)
 {
-    unsigned long nID = m_pTable[nIndex];
+    OBJECT_ID nID = m_pTable[nIndex];
 
     if (m_nFirst != m_nNext || nIndex < m_nFirst)
     {
@@ -265,7 +265,7 @@ BOOL CObjectTableManager::Touch(unsigned long nIndex, unsigned long nPlayerId)
 }
 
 // Dead code: not in the PC executable
-BOOL CObjectTableManager::AddID(unsigned long nID, unsigned long* pIndex, unsigned long nPlayerId)
+BOOL CObjectTableManager::AddID(OBJECT_ID nID, unsigned long* pIndex, unsigned long nPlayerId)
 {
     *pIndex = 0xFFFFFFFF;
 
@@ -293,7 +293,7 @@ BOOL CObjectTableManager::AddID(unsigned long nID, unsigned long* pIndex, unsign
 }
 
 // Dead code: not in the PC executable
-unsigned long CObjectTableManager::GetIDFromIndex(unsigned long nIndex, unsigned long nPlayerId)
+OBJECT_ID CObjectTableManager::GetIDFromIndex(unsigned long nIndex, unsigned long nPlayerId)
 {
     if (nPlayerId == 0xFFFFFFFF)
     {
@@ -309,7 +309,7 @@ unsigned long CObjectTableManager::GetIDFromIndex(unsigned long nIndex, unsigned
 }
 
 // Dead code: not in the PC executable
-unsigned long CObjectTableManager::GetIndexFromID(unsigned long nID, unsigned long nPlayerId)
+unsigned long CObjectTableManager::GetIndexFromID(OBJECT_ID nID, unsigned long nPlayerId)
 {
     if (nPlayerId == 0xFFFFFFFF)
     {

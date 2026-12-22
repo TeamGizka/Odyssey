@@ -776,8 +776,8 @@ void CSWCVisualEffectOnObject::AttachVFXModelToTargetModel(
 }
 // PC 0x00701B50 GOG 0x00701870 Xbox 0x000D1EB0
 BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
-    unsigned short nEffect, int bImpactOnly, unsigned long oidTarget,
-    unsigned long oidSource, unsigned long oidOwner,
+    unsigned short nEffect, int bImpactOnly, OBJECT_ID oidTarget,
+    OBJECT_ID oidSource, OBJECT_ID oidOwner,
     unsigned char nSourceHook, unsigned char nTargetHook, Vector vOffset)
 {
     CExoString sTypeFd;

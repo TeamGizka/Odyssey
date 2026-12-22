@@ -1418,7 +1418,7 @@ CSWGuiWagerPopup::CSWGuiWagerPopup(CSWGuiManager* pManager,
 #endif
     CSWCCreature* pPlayer =
         g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
-    unsigned long oidServer =
+    OBJECT_ID oidServer =
         g_pAppManager->GetServerExoApp()->ClientToServerObjectId(pPlayer->GetObjectId());
     CSWSCreature* pCreature =
         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidServer);
@@ -1437,7 +1437,7 @@ CSWGuiWagerPopup::CSWGuiWagerPopup(CSWGuiManager* pManager,
 // PC 0x006D8CD0 GOG 0x006D89C0
 CSWGuiPazaakStart::CSWGuiPazaakStart(CSWGuiManager* pManager, int nWager,
                                      int nSideDeck, BOOL bTutorial,
-                                     unsigned long oidOpponent)
+                                     OBJECT_ID oidOpponent)
     : CSWGuiPanel(pManager),
       m_cMessageBox(pManager),
       m_cTutorial(pManager)
@@ -1972,7 +1972,7 @@ void CSWGuiPazaakStart::ShowDisabledButtons()  // Xbox 0x00095B10
 #endif
 // PC 0x006D7950 GOG 0x006D7480 Xbox 0x00099F00
 CSWGuiPazaakGame::CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak,
-                                   BOOL bTutorial, unsigned long oidOpponent)
+                                   BOOL bTutorial, OBJECT_ID oidOpponent)
     : CSWGuiPanel(pManager),
       m_cMessageBox(pManager),
       m_cTutorial(pManager)

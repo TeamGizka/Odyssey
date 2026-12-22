@@ -70,7 +70,7 @@ public:
     {
         int m_nValue;
         float m_fValue;
-        unsigned long m_oidValue;
+        OBJECT_ID m_oidValue;
         CExoString* m_psValue;
         CScriptLocation* m_plValue;
     };
@@ -95,13 +95,13 @@ public:
     int GetInt(const CExoString& sName);
     float GetFloat(const CExoString& sName);
     CExoString GetString(const CExoString& sName);
-    unsigned long GetObject(const CExoString& sName);
+    OBJECT_ID GetObject(const CExoString& sName);
     CScriptLocation GetLocation(const CExoString& sName);
 
     void SetInt(const CExoString& sName, int nValue, BOOL bLoading);
     void SetFloat(const CExoString& sName, float fValue);
     void SetString(const CExoString& sName, CExoString& sValue);
-    void SetObject(const CExoString& sName, unsigned long oidValue);
+    void SetObject(const CExoString& sName, OBJECT_ID oidValue);
     void SetLocation(const CExoString& sName, CScriptLocation lLocation);
 
     void DestroyInt(const CExoString& sName);
