@@ -1210,36 +1210,35 @@ int CCutsceneCamera::CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit, 
                 }
             }
         }
-        if (bPlaceablesClear && bCreaturesClear && bRoomClear)
+        if (!bPlaceablesClear || !bCreaturesClear || !bRoomClear)
         {
-            return CAMERA_HIT_NONE;
-        }
-        if (!bPlaceablesClear)
-        {
-            fPlaceableDistance = fastmag(vStart - vPlaceableHit);
-        }
-        if (!bCreaturesClear)
-        {
-            fCreatureDistance = fastmag(vStart - vCreatureHit);
-        }
-        if (!bRoomClear)
-        {
-            fRoomDistance = fastmag(vStart - vRoomHit);
-        }
-        if (fPlaceableDistance < fCreatureDistance && fPlaceableDistance < fRoomDistance)
-        {
-            vHit = vPlaceableHit;
-            return CAMERA_HIT_PLACEABLE;
-        }
-        else if (fCreatureDistance < fPlaceableDistance && fCreatureDistance < fRoomDistance)
-        {
-            vHit = vCreatureHit;
-            return CAMERA_HIT_CREATURE;
-        }
-        else
-        {
-            vHit = vRoomHit;
-            nHit = CAMERA_HIT_ROOM;
+            if (!bPlaceablesClear)
+            {
+                fPlaceableDistance = fastmag(vStart - vPlaceableHit);
+            }
+            if (!bCreaturesClear)
+            {
+                fCreatureDistance = fastmag(vStart - vCreatureHit);
+            }
+            if (!bRoomClear)
+            {
+                fRoomDistance = fastmag(vStart - vRoomHit);
+            }
+            if (fPlaceableDistance < fCreatureDistance && fPlaceableDistance < fRoomDistance)
+            {
+                vHit = vPlaceableHit;
+                nHit = CAMERA_HIT_PLACEABLE;
+            }
+            else if (fCreatureDistance < fPlaceableDistance && fCreatureDistance < fRoomDistance)
+            {
+                vHit = vCreatureHit;
+                nHit = CAMERA_HIT_CREATURE;
+            }
+            else
+            {
+                vHit = vRoomHit;
+                nHit = CAMERA_HIT_ROOM;
+            }
         }
     }
     return nHit;

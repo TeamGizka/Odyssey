@@ -11275,29 +11275,29 @@ void CCreature::UpdateState()
         float fHealSpeed = GetCurrentStyleDescriptor()->m_fHealSpeed;
         float fRate = GetHealthBase() * (fHealSpeed * 0.01f);
         float fHeal = g_pAppBase->GetFrameTime() * fRate;
-        float fCost = GetCurrentStyleDescriptor()->m_fChiHealCost * fHeal;
+        float fChiHealCost = GetCurrentStyleDescriptor()->m_fChiHealCost;
+        float fCost = fChiHealCost * fHeal;
         if (GetChi() > 0 && GetHealth() < GetHealthBase() && !GetIsStunnedOrKnockedDown() && GetHealth() >= 1.0f)
         {
-            fHeal += m_fStateTimer;
-            m_fStateTimer = fHeal;
-            fCost += m_fStateTime;
-            m_fStateTime = fCost;
-            if (fHeal >= 1.0f && fCost >= 1.0f)
+            float fTotal = fHeal + m_fStateTimer;
+            m_fStateTimer = fTotal;
+            m_fStateTime += fCost;
+            if (fTotal >= 1.0f && m_fStateTime >= 1.0f)
             {
                 // Heal in whole points and keep the rest
-                fHeal = floorf(fHeal);
-                fCost = floorf(m_fStateTime);
-                if (GetChi() < fCost)
+                float fAmount = floor(fTotal);
+                float fChiCost = floor(m_fStateTime);
+                if (GetChi() < fChiCost)
                 {
                     float fChi = (float)GetChi();
-                    fHeal = floorf(fChi * fHeal / fCost);
-                    fCost = fChi;
+                    fAmount = floor((fChi * fAmount) / fChiCost);
+                    fChiCost = fChi;
                 }
-                SetHealth(GetHealth() + fHeal, FALSE);
-                SetChi(GetChi() - fCost, FALSE);
-                UpdateHenchmanHealth(fHeal);
-                m_fStateTimer -= fHeal;
-                m_fStateTime -= fCost;
+                SetHealth(GetHealth() + fAmount, FALSE);
+                SetChi(GetChi() - fChiCost, FALSE);
+                UpdateHenchmanHealth(fAmount);
+                m_fStateTimer -= fAmount;
+                m_fStateTime -= fChiCost;
             }
             if (!m_nReserved1304)
             {

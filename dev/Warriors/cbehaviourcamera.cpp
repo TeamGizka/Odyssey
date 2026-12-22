@@ -649,32 +649,31 @@ int CCameraKingdom::CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit)
                 }
             }
         }
-        if (bPlaceablesClear && bRoomClear)
+        if (!bPlaceablesClear || !bRoomClear)
         {
-            return CAMERA_HIT_NONE;
-        }
-        if (!bPlaceablesClear)
-        {
-            fPlaceableDistance = fastmag(vStart - vPlaceableHit);
-        }
-        if (!bRoomClear)
-        {
-            fRoomDistance = fastmag(vStart - vRoomHit);
-        }
-        if (fPlaceableDistance < FLT_MAX && fPlaceableDistance < fRoomDistance)
-        {
-            vHit = vPlaceableHit;
-            return CAMERA_HIT_PLACEABLE;
-        }
-        else if (FLT_MAX < fPlaceableDistance && FLT_MAX < fRoomDistance)
-        {
-            vHit = vCreatureHit;
-            return CAMERA_HIT_CREATURE;
-        }
-        else
-        {
-            vHit = vRoomHit;
-            nHit = CAMERA_HIT_ROOM;
+            if (!bPlaceablesClear)
+            {
+                fPlaceableDistance = fastmag(vStart - vPlaceableHit);
+            }
+            if (!bRoomClear)
+            {
+                fRoomDistance = fastmag(vStart - vRoomHit);
+            }
+            if (fPlaceableDistance < FLT_MAX && fPlaceableDistance < fRoomDistance)
+            {
+                vHit = vPlaceableHit;
+                nHit = CAMERA_HIT_PLACEABLE;
+            }
+            else if (FLT_MAX < fPlaceableDistance && FLT_MAX < fRoomDistance)
+            {
+                vHit = vCreatureHit;
+                nHit = CAMERA_HIT_CREATURE;
+            }
+            else
+            {
+                vHit = vRoomHit;
+                nHit = CAMERA_HIT_ROOM;
+            }
         }
     }
     return nHit;
