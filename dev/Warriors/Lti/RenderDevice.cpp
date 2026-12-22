@@ -43,7 +43,6 @@
 //
 //
 //
-//
 //  A graphics adapter and the device made on it.
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -84,7 +83,8 @@ RenderDevice::RenderDevice(UINT nAdapter)
     m_nModes = 0;
     m_pCurMode = NULL;
     m_pD3DDevice = NULL;
-    m_bWindowed = FALSE; m_dwModeFlagsUnused = 0;
+    m_bWindowed = FALSE;
+    m_dwModeFlagsUnused = 0;
     m_dwDeviceFlags = 0;
     memset(&m_cPresent, 0, sizeof(m_cPresent));
     m_cPresent.BackBufferCount = 1;

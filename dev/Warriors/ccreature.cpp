@@ -4252,7 +4252,8 @@ BOOL CCreature::SafePoint(const Vector& vPoint, int bIgnoreActions, unsigned lon
                  pPlayer->AsCCreature()->GetCGameObject_AI()->GetCurrentActionId() != ACTION_JUMPTOPOINT &&
                  !(pPlayer->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_NO_COLLIDE))))
             {
-                CCreature* pPlayerCreature = pPlayer->AsCCreature(); vDistance = pPlayerCreature->m_cPositional.m_vPosition - vPoint;
+                CCreature* pPlayerCreature = pPlayer->AsCCreature();
+                vDistance = pPlayerCreature->m_cPositional.m_vPosition - vPoint;
                 float fRange = pPlayer->AsCCreature()->GetPersonalSpace() + m_fPersonalSpace;
                 bSafe = vDistance * vDistance > fRange * fRange - SAFE_POINT_TOLERANCE;
             }
@@ -4402,7 +4403,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
 }
 
 
-//
 //
 //
 //
