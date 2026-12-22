@@ -175,36 +175,36 @@ public:
     {
         return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle);
     }
-    unsigned int GetStyleNameStrRef(unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nNameStrRef : 0; }  // PC 0x0046B3A0
-    unsigned int GetStyleDescriptionStrRef(unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nDescriptionStrRef : 0; }  // PC 0x0046B3E0
-    CResRef& GetStyleIcon(unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_cIcon : m_pCombatStyles->m_cDefaultResRef; }  // PC 0x0046B420
-    int GetStyleDuration(unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nDuration : 0; }
+    unsigned int GetStyleNameStrRef(unsigned int nStyle) { return m_pCombatStyles->GetStyleNameStrRef(nStyle); }  // PC 0x0046B3A0
+    unsigned int GetStyleDescriptionStrRef(unsigned int nStyle) { return m_pCombatStyles->GetStyleDescriptionStrRef(nStyle); }  // PC 0x0046B3E0
+    CResRef& GetStyleIcon(unsigned int nStyle) { return m_pCombatStyles->GetStyleIcon(nStyle); }  // PC 0x0046B420
+    int GetStyleDuration(unsigned int nStyle) { return m_pCombatStyles->GetStyleDuration(nStyle); }
     void CombatCameraUpdate();
     void SelectNextCombatTarget(int bLeft);
     int GetNextTarget(class CCombatTargetInfo** ppTargets, int nNumTargets, int nCurrent, const Vector& vCenter, bool bClockwise, int bWideRange);
     float GetStyleHealRate(unsigned int nStyle)
     {
-        return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_fHealRate : 0.0f;
+        return m_pCombatStyles->GetStyleHealRate(nStyle);
     }
     float GetStyleChiHealCost(unsigned int nStyle)
     {
-        return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_fChiHealCost : 0.0f;
+        return m_pCombatStyles->GetStyleChiHealCost(nStyle);
     }
     int GetStyleWeaponCount(unsigned int nStyle)
     {
-        return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nWeaponCount : 0;
+        return m_pCombatStyles->GetStyleWeaponCount(nStyle);
     }
     CResRef& GetStyleWeapon(unsigned int nStyle)
     {
-        return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_cWeapon : m_pCombatStyles->m_cDefaultResRef;
+        return m_pCombatStyles->GetStyleWeapon(nStyle);
     }
     int GetStyleSecondaryWeaponCount(unsigned int nStyle)
     {
-        return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nSecondaryWeaponCount : 0;
+        return m_pCombatStyles->GetStyleSecondaryWeaponCount(nStyle);
     }
     CResRef& GetStyleSecondaryWeapon(unsigned int nStyle)
     {
-        return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_cSecondaryWeaponModel : m_pCombatStyles->m_cDefaultResRef;
+        return m_pCombatStyles->GetStyleSecondaryWeapon(nStyle);
     }
     // PC 0x00436940
     int GetMoveSpellId(int nAnimation, unsigned int nStyle)
