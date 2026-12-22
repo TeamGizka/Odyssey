@@ -514,7 +514,7 @@ public:
     BOOL UnHilite(unsigned char nMode);
     virtual BOOL Hilite(const Vector& vColor, unsigned char nModel, float fSpeed,
                         BOOL bPulse);
-    int GetCreatureLight(BOOL bRequireEnabled);
+    CAurObject* GetCreatureLight(BOOL bRequireEnabled);
     float GetHeadTurnHorizontal();
     float GetHeadTurnVertical();
     void SetNewLoopingCreatureSound(const CExoString& sSound);

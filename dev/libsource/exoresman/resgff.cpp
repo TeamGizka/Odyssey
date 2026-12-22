@@ -2418,7 +2418,7 @@ BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
     }
 
     int nSize = 8;
-    for (unsigned long i = 0; i < (unsigned long)lsValue.GetStringCount(); i++)
+    for (unsigned long i = 0; i < lsValue.GetStringCount(); i++)
     {
         nSize += lsValue.GetStringLength(i) + 8;
     }
@@ -2441,7 +2441,7 @@ BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
     unsigned long nLength;
     int nID;
     unsigned char nGender;
-    if ((unsigned long)lsValue.GetStringCount() > 0)
+    if (lsValue.GetStringCount() > 0)
     {
         while (1)
         {
@@ -2463,7 +2463,7 @@ BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
             memcpy(pData, sString.CStr(), nLength);
             pData = (int*)((char*)pData + nLength);
             nIndex++;
-            if (nIndex >= (unsigned long)lsValue.GetStringCount())
+            if (nIndex >= lsValue.GetStringCount())
             {
                 break;
             }

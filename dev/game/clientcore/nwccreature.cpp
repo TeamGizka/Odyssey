@@ -5914,7 +5914,7 @@ void CSWCCreature::ForceAppearanceUpdate()
     }
 }
 // PC 0x00661B80 GOG 0x00661990 Xbox 0x00040D80
-int CSWCCreature::GetCreatureLight(BOOL bRequireEnabled)
+CAurObject* CSWCCreature::GetCreatureLight(BOOL bRequireEnabled)
 {
     CExoLinkedListNode* pPosition = m_lstVisualEffects.GetHeadPos();
     CSWCVisualEffectOnObject* pEffect = m_lstVisualEffects.GetHead();
@@ -5928,7 +5928,7 @@ int CSWCCreature::GetCreatureLight(BOOL bRequireEnabled)
             pEffect->m_bLightSourceApplied != FALSE &&
             (bRequireEnabled == FALSE || pEffect->m_bLightSourceDynamic != FALSE))
         {
-            return reinterpret_cast<int>(pEffect->m_pEffectModel);
+            return pEffect->m_pEffectModel;
         }
         pEffect = m_lstVisualEffects.GetNext(pPosition);
     }

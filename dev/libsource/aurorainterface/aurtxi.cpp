@@ -1,6 +1,6 @@
 #include "aurora.h"
 // PC 0x007838F0 GOG 0x007833D0 Xbox 0x0032FEC0
-int CAuroraTXI::GetTXIDataSize()
+unsigned long CAuroraTXI::GetTXIDataSize()
 {
     if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
     {
@@ -13,7 +13,7 @@ unsigned char* CAuroraTXI::GetTXIDataPtr()
 {
     if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
     {
-        return (unsigned char*)m_pRes->GetTXIDataPtr();
+        return m_pRes->GetTXIDataPtr();
     }
     return 0;
 }
@@ -27,7 +27,7 @@ int CAuroraTXI::Load()
         return 0;
     }
     pPrefix =
-        (STXIResourcePrefix*)((unsigned char*)m_pRes->GetTXIDataPtr() - 6);
+        (STXIResourcePrefix*)(m_pRes->GetTXIDataPtr() - 6);
     pPrefix->pOwner = this;
     pPrefix->nType = RESTYPE_TXI;
     return 1;

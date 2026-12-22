@@ -1,6 +1,6 @@
 #include "aurora.h"
 // PC 0x007838F0 GOG 0x007833D0 Xbox 0x0032FEC0
-int CAuroraModel::GetModelDataSize()
+unsigned long CAuroraModel::GetModelDataSize()
 {
     if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
     {

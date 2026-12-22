@@ -49,7 +49,7 @@ unsigned long* CRes4PC::Get4PCHeaderPtr()
 }
 
 // Dead code: not in the PC executable
-int CRes4PC::Get4PCSize()
+unsigned long CRes4PC::Get4PCSize()
 {
     return m_n4PCSize;
 }

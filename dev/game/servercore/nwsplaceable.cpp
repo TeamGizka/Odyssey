@@ -501,7 +501,7 @@ BOOL CSWSPlaceable::SavePlaceable(CResGFF* pRes, CResStruct* pStruct)
     CResList lstItems;
     CResStruct itemStruct;
     pRes->WriteFieldCExoString(pStruct, m_sTag, "Tag");
-    pRes->WriteFieldCExoLocString(pStruct, *GetFirstName(), "LocName");
+    pRes->WriteFieldCExoLocString(pStruct, GetFirstName(), "LocName");
     pRes->WriteFieldBYTE(pStruct, m_bAutoRemoveKey, "AutoRemoveKey");
     pRes->WriteFieldDWORD(pStruct, m_nFaction, "Faction");
     pRes->WriteFieldBYTE(pStruct, m_bPlotObject, "Plot");

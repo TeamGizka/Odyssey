@@ -2543,7 +2543,7 @@ BOOL CSWSCombatRound::GetCombatStepRequired(unsigned long oidTarget)
     return FALSE;
 }
 // PC 0x005281A0 GOG 0x00528200 Xbox 0x0022B380
-int CSWSCombatRound::GetTotalAttacks()
+unsigned char CSWSCombatRound::GetTotalAttacks()
 {
     return m_nOnHandAttacks + m_nOffHandAttacks;
 }

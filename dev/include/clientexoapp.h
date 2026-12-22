@@ -347,7 +347,7 @@ public:
     BOOL GetDisableMovies();
     BOOL GetDisableIntroMovies();
     CExoString GetEndMovie();
-    void SetEndMovie(CExoString& sMovie);
+    void SetEndMovie(const CExoString& sMovie);
     void QueryExitProgram();
     BOOL GetQuitClicked();
     void SetQuitClicked(BOOL bQuitClicked);

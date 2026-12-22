@@ -99,9 +99,9 @@ public:
 
     void SetDialogResref(CResRef cResRef) { m_crDialogResRef = cResRef; }
     // PC 0x00580E40 GOG 0x00580EC0 Xbox 0x002268F0
-    virtual CExoLocString* GetFirstName()
+    virtual CExoLocString& GetFirstName()
     {
-        return &m_locName;
+        return m_locName;
     }
     virtual BOOL GetDead();
     virtual void DoDamage(int nDamage);

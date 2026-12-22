@@ -2414,7 +2414,7 @@ void CSWSCreature::ResolveRangedAttack(CSWSObject* pTarget, int nAttacks,
         int nDischargeShots = GetWeaponDischargeShots(nRangedAnimation);
         int nShotsRemaining = nDischargeShots;
         GetWeaponHitShots(nRangedAnimation);
-        int nAttacksRemaining = (unsigned char)m_pcCombatRound->GetTotalAttacks();
+        int nAttacksRemaining = m_pcCombatRound->GetTotalAttacks();
         int nAttack = 0;
         BOOL bAnyHit = FALSE;
         for (int nShot = 0; nShot < nDischargeShots; nShot++)

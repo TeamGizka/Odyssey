@@ -1486,7 +1486,7 @@ void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
     while (pPosition != NULL)
     {
         if (pCurrent->m_bVisualEffectDone == FALSE &&
-            (unsigned char)pCurrent->GetHardCodedEffectClass() == nEffectClass)
+            pCurrent->GetHardCodedEffectClass() == nEffectClass)
         {
             if (pCurrent->m_nPriority == 0)
             {
@@ -1516,7 +1516,7 @@ void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
     while (pPosition != NULL)
     {
         if (pCurrent->m_bVisualEffectDone == FALSE &&
-            (unsigned char)pCurrent->GetHardCodedEffectClass() == nEffectClass &&
+            pCurrent->GetHardCodedEffectClass() == nEffectClass &&
             pCurrent->m_nPriority != 0)
         {
             if (pCurrent == pHighestPriority)

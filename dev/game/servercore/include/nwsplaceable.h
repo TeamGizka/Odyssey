@@ -105,9 +105,9 @@ public:
     virtual void EventHandler(unsigned long nEventId, unsigned long oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
-    virtual CExoLocString* GetFirstName()  // PC 0x00587F40 GOG 0x00587FC0 Xbox 0x0021EC90
+    virtual CExoLocString& GetFirstName()  // PC 0x00587F40 GOG 0x00587FC0 Xbox 0x0021EC90
     {
-        return &m_lsLocName;
+        return m_lsLocName;
     }
     virtual CResRef GetDialogResref()  // PC 0x00587F50 GOG 0x00587FD0 Xbox 0x002217A0
     {

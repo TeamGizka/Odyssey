@@ -634,7 +634,7 @@ void CSWPartyTable::CreateParty()
                 CExoString sFirstName;
                 CExoString sLastName;
                 CExoString sFullName;
-                pPlayer->GetFirstName()->GetString(0, &sFirstName, 0);
+                pPlayer->GetFirstName().GetString(0, &sFirstName, 0);
                 pPlayer->GetLastName().GetString(0, &sLastName, 0);
                 if (sLastName.m_sString != NULL && (int)strlen(sLastName.m_sString) > 0)
                 {

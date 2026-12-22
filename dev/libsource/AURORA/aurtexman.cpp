@@ -311,7 +311,7 @@ bool CAurTexture::IsCubeMap()
     return false;
 }
 // PC 0x00420260 GOG 0x00420270 Xbox 0x00295170
-unsigned char CAurTexture::IsFullyLoaded()
+bool CAurTexture::IsFullyLoaded()
 {
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
     if (pTexture != NULL)
@@ -320,7 +320,7 @@ unsigned char CAurTexture::IsFullyLoaded()
     }
     else
     {
-        return 0;
+        return false;
     }
 }
 // PC 0x00420280 GOG 0x00420290 Xbox 0x00295190
@@ -359,7 +359,7 @@ void CAurTexture::SetTxiLoaded(bool bLoaded)
     }
 }
 // PC 0x004202E0 GOG 0x004202F0 Xbox 0x002951F0
-char* CAurTexture::GetTxiData()
+unsigned char* CAurTexture::GetTxiData()
 {
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
     if (pTexture != NULL)
@@ -372,7 +372,7 @@ char* CAurTexture::GetTxiData()
     }
 }
 // PC 0x00420300 GOG 0x00420310 Xbox 0x00295210
-void CAurTexture::SetTxiData(char* pData, int nSize)
+void CAurTexture::SetTxiData(unsigned char* pData, int nSize)
 {
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
     if (pTexture != NULL && pData != NULL && nSize > 0)
@@ -382,7 +382,7 @@ void CAurTexture::SetTxiData(char* pData, int nSize)
             delete[] pTexture->m_pTxiData;
             pTexture->m_pTxiData = NULL;
         }
-        pTexture->m_pTxiData = new char[nSize];
+        pTexture->m_pTxiData = new unsigned char[nSize];
         memcpy(pTexture->m_pTxiData, pData, nSize);
         pTexture->m_nTxiSize = nSize;
     }
@@ -689,7 +689,7 @@ int CAurTexture::GetNumY()
     }
 }
 
-unsigned char CAurTexture::GetMipMap()  // Xbox 0x00295670
+bool CAurTexture::GetMipMap()  // Xbox 0x00295670
 {
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
     if (pTexture != NULL)
@@ -698,11 +698,11 @@ unsigned char CAurTexture::GetMipMap()  // Xbox 0x00295670
     }
     else
     {
-        return 0;
+        return false;
     }
 }
 // PC 0x004207D0 GOG 0x004207E0 Xbox 0x00295690
-unsigned char CAurTexture::GetFilter()
+bool CAurTexture::GetFilter()
 {
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
     if (pTexture != NULL)
@@ -711,7 +711,7 @@ unsigned char CAurTexture::GetFilter()
     }
     else
     {
-        return 0;
+        return false;
     }
 }
 // PC 0x004207F0 GOG 0x00420800 Xbox 0x002956B0
@@ -780,7 +780,7 @@ int CAurTexture::GetCompressedSize()
     }
 }
 // PC 0x00420890 GOG 0x004208A0 Xbox 0x00295750
-int CAurTexture::GetCompressionFormat()
+Aurora::AuroraTextureFormats CAurTexture::GetCompressionFormat()
 {
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
     if (pTexture != NULL && pTexture->m_nCompressedSize != 0)
@@ -789,7 +789,7 @@ int CAurTexture::GetCompressionFormat()
     }
     else
     {
-        return 7;
+        return Aurora::TEXTURE_FORMAT_DXT1;
     }
 }
 // PC 0x004208C0 GOG 0x004208D0 Xbox 0x00295780
@@ -3778,7 +3778,7 @@ void CAurTextureBasic::Init(char* sName)
     }
     else
     {
-        unsigned char* pData = (unsigned char*)GetTxiData();
+        unsigned char* pData = GetTxiData();
         int nSize = GetTxiSize();
         char sLine[8192];
         if (pData != NULL && nSize > 0)

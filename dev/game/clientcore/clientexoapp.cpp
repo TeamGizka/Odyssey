@@ -662,7 +662,7 @@ BOOL CClientExoApp::GetLoadBarState()
 }
 
 // Dead code: not in the PC executable
-void CClientExoApp::SetEndMovie(CExoString& sMovie)
+void CClientExoApp::SetEndMovie(const CExoString& sMovie)
 {
     m_pcExoAppInternal->m_sTexturePack = sMovie;
 }

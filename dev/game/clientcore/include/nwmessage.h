@@ -454,7 +454,7 @@ public:
     unsigned long PeekAtWriteMessageSize();
 
     unsigned char ReadBit(unsigned char nBit);
-    unsigned __int64 ReadBits(int nBits);
+    __int64 ReadBits(int nBits);
     __int64 ReadSigned(int nBits);
     unsigned __int64 ReadUnsigned(int nBits);
     void WriteBit(unsigned char bValue);

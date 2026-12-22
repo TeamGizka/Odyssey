@@ -1,6 +1,6 @@
 #include "aurora.h"
 // PC 0x00782C40 GOG 0x00782A50 Xbox 0x0032FAF0
-int CAuroraTexture::GetTextureDataSize()
+unsigned long CAuroraTexture::GetTextureDataSize()
 {
     if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
     {

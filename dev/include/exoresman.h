@@ -327,7 +327,7 @@ public:
                       int* pnFormat);
     unsigned char* Get4PCDataPtr();
     unsigned long* Get4PCHeaderPtr();
-    int Get4PCSize();
+    unsigned long Get4PCSize();
     BOOL IsLoaded();
 
     BOOL m_bLoaded;
@@ -631,7 +631,7 @@ public:
     virtual ~CResTXI();
     virtual BOOL OnResourceFreed();
     virtual BOOL OnResourceServiced();
-    void* GetTXIDataPtr();
+    unsigned char* GetTXIDataPtr();
     unsigned long GetTXISize();
     BOOL IsLoaded();
 

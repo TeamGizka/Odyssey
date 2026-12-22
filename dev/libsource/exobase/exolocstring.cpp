@@ -38,7 +38,7 @@ BOOL CExoLocString::GetString(unsigned long nIndex, int* pnID,
     return bFound;
 }
 // PC 0x006317B0 GOG 0x006316A0 Xbox 0x00168B90
-int CExoLocString::GetStringCount() const
+unsigned long CExoLocString::GetStringCount() const
 {
     return m_pExoLocStringInternal->m_nCount;
 }

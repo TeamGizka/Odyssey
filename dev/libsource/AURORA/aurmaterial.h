@@ -126,12 +126,12 @@ public:
     int BindTexture2();
     int BindTexture3();
     int BindBumpMap();
-    int BindBumpyShinyMap();
-    int BindEnvMap();
-    int GetTextureTID();
+    unsigned int BindBumpyShinyMap();
+    unsigned int BindEnvMap();
+    unsigned int GetTextureTID();
     int GetBumpMapTID();
-    int GetBumpyShinyMapTID();
-    int GetEnvMapTID();
+    unsigned int GetBumpyShinyMapTID();
+    unsigned int GetEnvMapTID();
     int SetDownSampling(int nMax);
     int BumpMapIsSpecular();
     int BumpMapIsDiffuse();

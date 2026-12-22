@@ -212,7 +212,7 @@ void Scene::DisableAnimations()
     m_bAnimating = false;
 }
 // PC 0x004634D0 GOG 0x004635E0 Xbox 0x002C2320
-char Scene::IsAnimating()
+bool Scene::IsAnimating()
 {
     return m_bAnimating;
 }
@@ -841,16 +841,16 @@ void Scene::SetObjectScale(CAurObject* pObject, float fScale)  // PC 0x00463E30 
 #endif
 extern List<Scene*> Scenes;
 // PC 0x00463E50 GOG 0x00463F60 Xbox 0x002C2BE0
-unsigned char Scene::SetGeomFadeProperties(int nProperties)
+bool Scene::SetGeomFadeProperties(int nProperties)
 {
     if (nProperties != ENABLE_FADE && nProperties != DISABLE_FADE &&
         nProperties != ALWAYS_FADE)
     {
-        return 0;
+        return false;
     }
 
     geomFadeEnabled = nProperties;
-    return 1;
+    return true;
 }
 // PC 0x00463E80 GOG 0x00463F90 Xbox 0x002C2C10
 float Scene::GetObjectScale(CAurObject* pObject)

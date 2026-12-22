@@ -292,8 +292,8 @@ public:
     BOOL LoadSpellVisual(unsigned short);
     int LoadModelAttachment(unsigned short);
     void UnloadHardCodedVisualEffect();
-    char GetHardCodedEffectClass();
-    char GetHardCodedEffectClass(unsigned short);
+    unsigned char GetHardCodedEffectClass();
+    unsigned char GetHardCodedEffectClass(unsigned short);
     void EnableHardCodedEffectShadow(BOOL);
     CSWCVisualEffectOnObject();
     void UnloadVisualEffect();

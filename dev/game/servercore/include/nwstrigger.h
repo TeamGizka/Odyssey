@@ -52,9 +52,9 @@ public:
     {
         return this;
     }
-    virtual CExoLocString* GetFirstName()  // PC 0x00587F40 GOG 0x00587FC0 Xbox 0x0021EC90
+    virtual CExoLocString& GetFirstName()  // PC 0x00587F40 GOG 0x00587FC0 Xbox 0x0021EC90
     {
-        return &m_lsLocalizedName;
+        return m_lsLocalizedName;
     }
     virtual ~CSWSTrigger();
     virtual void AIUpdate();

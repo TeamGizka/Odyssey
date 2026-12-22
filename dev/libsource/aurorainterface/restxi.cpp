@@ -12,7 +12,7 @@ CResTXI::~CResTXI()
 {
 }
 // PC 0x00404CF0 GOG 0x00404CF0 Xbox 0x00161340
-void* CResTXI::GetTXIDataPtr()
+unsigned char* CResTXI::GetTXIDataPtr()
 {
     return m_pTXIData;
 }

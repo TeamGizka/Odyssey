@@ -7702,7 +7702,7 @@ void CSWSCreatureStats::SetClassNegativeLevels(unsigned char nClass,
     }
 }
 // PC 0x005EDCB0 GOG 0x005EDC90 Xbox 0x001BA650
-int CSWSCreatureStats::CalcStatModifier(unsigned char nScore)
+char CSWSCreatureStats::CalcStatModifier(unsigned char nScore)
 {
     int nModifier;
 

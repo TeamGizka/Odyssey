@@ -195,7 +195,7 @@ int Material::BindBumpMap()
 }
 
 // Dead code: not in the PC executable
-int Material::BindBumpyShinyMap()  // Xbox 0x0031B7A0
+unsigned int Material::BindBumpyShinyMap()  // Xbox 0x0031B7A0
 {
     PurgeBadTexture(m_pEnvMap);
 
@@ -203,7 +203,7 @@ int Material::BindBumpyShinyMap()  // Xbox 0x0031B7A0
     return AurTextureGetTID(AsTexture(m_pEnvMap));
 }
 // PC 0x004AB520 GOG 0x004AB5E0 Xbox 0x0031B7A0
-int Material::BindEnvMap()
+unsigned int Material::BindEnvMap()
 {
     PurgeBadTexture(m_pEnvMap);
 
@@ -211,7 +211,7 @@ int Material::BindEnvMap()
     return AurTextureGetTID(AsTexture(m_pEnvMap));
 }
 // PC 0x004AB570 GOG 0x004AB630 Xbox 0x0031B7F0
-int Material::GetTextureTID()
+unsigned int Material::GetTextureTID()
 {
     return AurTextureGetTID(AsTexture(m_pTexture0));
 }
@@ -223,13 +223,13 @@ int Material::GetBumpMapTID()
 }
 
 // Dead code: not in the PC executable
-int Material::GetBumpyShinyMapTID()
+unsigned int Material::GetBumpyShinyMapTID()
 {
     return AurTextureGetTID(AsTexture(m_pEnvMap));
 }
 
 // Dead code: not in the PC executable
-int Material::GetEnvMapTID()
+unsigned int Material::GetEnvMapTID()
 {
     return AurTextureGetTID(AsTexture(m_pEnvMap));
 }
@@ -336,7 +336,7 @@ void Material::Init(char* sName)
 {
     char sLine[8192];
     char* pLine;
-    char* pData;
+    unsigned char* pData;
     int nSize = 0;
     int nLeft;
     int nLength;

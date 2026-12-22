@@ -487,7 +487,7 @@ BOOL CSWSDoor::SaveDoor(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldBYTE(pStruct, m_bUseTweakColor, "UseTweakColor");
     pRes->WriteFieldDWORD(pStruct, m_nTweakColor, "TweakColor");
     pRes->WriteFieldBYTE(pStruct, m_nPCLevelAtSpawn, "PCLevelAtSpawn");
-    pRes->WriteFieldCExoLocString(pStruct, *GetFirstName(), "LocName");
+    pRes->WriteFieldCExoLocString(pStruct, GetFirstName(), "LocName");
     pRes->WriteFieldCExoLocString(pStruct, m_locDescription, "Description");
     pRes->WriteFieldBYTE(pStruct, m_bStatic, "Static");
     pRes->WriteFieldCExoLocString(pStruct, m_locTransitionDestination, "TransitionDestination");

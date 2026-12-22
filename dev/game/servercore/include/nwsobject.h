@@ -517,9 +517,9 @@ public:
         return TRUE;
     }
     virtual unsigned char GetGender();
-    virtual CExoLocString* GetFirstName()  // PC 0x004FA110 GOG 0x00509900 Xbox 0x001A8610
+    virtual CExoLocString& GetFirstName()  // PC 0x004FA110 GOG 0x00509900 Xbox 0x001A8610
     {
-        return &m_locLastName;
+        return m_locLastName;
     }
     // PC 0x004FA110 GOG 0x00509900 Xbox 0x001A8610
     virtual CExoLocString& GetLastName()
@@ -1135,7 +1135,7 @@ public:
     {
         m_nCustomScriptEventId = nCustomScriptEventId;
     }
-    int GetLastSpellId()
+    unsigned long GetLastSpellId()
     {
         return m_nLastSpellId;
     }
@@ -2796,13 +2796,13 @@ public:
         }
         return m_pStats->m_nGender;
     }
-    CExoLocString* GetFirstName()  // PC 0x0051A380 GOG 0x0051A3E0 Xbox 0x0018EF90
+    CExoLocString& GetFirstName()  // PC 0x0051A380 GOG 0x0051A3E0 Xbox 0x0018EF90
     {
         if (m_pStats == NULL)
         {
-            return &m_locLastName;
+            return m_locLastName;
         }
-        return &m_pStats->m_lsFirstName;
+        return m_pStats->m_lsFirstName;
     }
     CExoLocString& GetLastName()  // PC 0x0051A3A0 GOG 0x0051A400 Xbox 0x0018EFB0
     {

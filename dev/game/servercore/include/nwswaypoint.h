@@ -21,9 +21,9 @@ public:
     virtual void EventHandler(unsigned long nEventId, unsigned long oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
-    virtual CExoLocString* GetFirstName()  // PC 0x0056F440 GOG 0x0056F570 Xbox 0x00281090
+    virtual CExoLocString& GetFirstName()  // PC 0x0056F440 GOG 0x0056F570 Xbox 0x00281090
     {
-        return &m_lsLocalizedName;
+        return m_lsLocalizedName;
     }
 
     int GetMapNoteEnabled() { return m_bMapNoteEnabled; }

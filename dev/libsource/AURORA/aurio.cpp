@@ -205,23 +205,23 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,  // Xbox 0x0032DA7
 MaxTree* Input::InputBinary::Read(void* pModelResource,  // Xbox 0x0032DC20
                                  void* pVertexResource, bool bLite)
 {
-    unsigned char* pData = (unsigned char*)AurResGetDataBytes(4, pModelResource);
+    unsigned char* pData = AurResGetDataBytes(4, pModelResource);
     if (pData == 0)
     {
         return 0;
     }
     m_nModelDataSize = *(unsigned long*)pData;
     AurResFreeDataBytes(pModelResource, pData);
-    pData = (unsigned char*)AurResGetDataBytes(4, pModelResource);
+    pData = AurResGetDataBytes(4, pModelResource);
     m_nVertexDataSize = *(unsigned long*)pData;
     AurResFreeDataBytes(pModelResource, pData);
 
-    unsigned char* pModelData = (unsigned char*)AurResGetDataBytes(m_nModelDataSize, pModelResource);
+    unsigned char* pModelData = AurResGetDataBytes(m_nModelDataSize, pModelResource);
     AurResFreeDataBytes(pModelResource, pModelData);
 
     if (m_nVertexDataSize > 0)
     {
-        pData = (unsigned char*)AurResGetDataBytes(m_nVertexDataSize, pVertexResource);
+        pData = AurResGetDataBytes(m_nVertexDataSize, pVertexResource);
     }
     else
     {
@@ -294,18 +294,18 @@ MaxTree* Input::InputBinary::ResetLite(unsigned char* pModelData,  // Xbox 0x003
 MaxTree* Input::InputBinary::Read(void* pModelResource,
                                  void* pVertexResource, bool bLite)
 {
-    unsigned char* pData = (unsigned char*)AurResGetDataBytes(4, pModelResource);
+    unsigned char* pData = AurResGetDataBytes(4, pModelResource);
     if (pData == 0)
     {
         return 0;
     }
     m_nModelDataSize = *(unsigned long*)pData;
     AurResFreeDataBytes(pModelResource, pData);
-    pData = (unsigned char*)AurResGetDataBytes(4, pModelResource);
+    pData = AurResGetDataBytes(4, pModelResource);
     m_nVertexDataSize = *(unsigned long*)pData;
     AurResFreeDataBytes(pModelResource, pData);
 
-    pData = (unsigned char*)AurResGetDataBytes(m_nModelDataSize, pModelResource);
+    pData = AurResGetDataBytes(m_nModelDataSize, pModelResource);
     unsigned char* pModelData = new unsigned char[m_nModelDataSize];
     memcpy(pModelData, pData, m_nModelDataSize);
     AurResFreeDataBytes(pModelResource, pData);
@@ -313,7 +313,7 @@ MaxTree* Input::InputBinary::Read(void* pModelResource,
     unsigned char* pVertexData = 0;
     if (m_nVertexDataSize > 0)
     {
-        pData = (unsigned char*)AurResGetDataBytes(m_nVertexDataSize, pVertexResource);
+        pData = AurResGetDataBytes(m_nVertexDataSize, pVertexResource);
     }
     else
     {
@@ -1208,7 +1208,7 @@ MaxTree* Input::Read(char* sFileName)  // Xbox 0x0032DD60
     {
         return 0;
     }
-    unsigned char* pData = (unsigned char*)AurResGetDataBytes(4, pModelResource);
+    unsigned char* pData = AurResGetDataBytes(4, pModelResource);
     if (pData == 0)
     {
         return 0;
@@ -1253,7 +1253,7 @@ MaxTree* Input::Read(FILE* pModelFile, FILE* pVertexFile)  // Xbox 0x0032DE80
     {
         return 0;
     }
-    unsigned char* pData = (unsigned char*)AurResGetDataBytes(4, pModelResource);
+    unsigned char* pData = AurResGetDataBytes(4, pModelResource);
     if (pData == 0)
     {
         return 0;

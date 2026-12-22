@@ -470,7 +470,7 @@ public:
     unsigned short GetSpecialAttack(int nAttack);
     BOOL HasCreatureWeapons();
     BOOL GetCombatStepRequired(unsigned long oidTarget);
-    int GetTotalAttacks();
+    unsigned char GetTotalAttacks();
     unsigned short GetSpecialAttackID(int nAttack);
     void SetBonusEffectAttacks(int nAttacks);
     int GetActualBonusEffectAttacks();

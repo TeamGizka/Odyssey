@@ -72,7 +72,7 @@ unsigned char MdlNodeEmitter::IsAffectedByWind()
 }
 
 // Dead code: not in the PC executable
-unsigned char MdlNodeEmitter::IsRandom()
+bool MdlNodeEmitter::IsRandom()
 {
 #ifdef _XBOX
     unsigned char bRandom = m_EmitterFlags.m_bRandom;
@@ -2096,10 +2096,10 @@ ChunkyParticle::ChunkyParticle(PartEmitter* pEmitter, float fTime)
 }
 
 #ifdef _XBOX
-unsigned char MdlNodeEmitter::IsBouncing() { unsigned char bBouncing = m_EmitterFlags.m_bBouncing; return bBouncing; }
+bool MdlNodeEmitter::IsBouncing() { unsigned char bBouncing = m_EmitterFlags.m_bBouncing; return bBouncing; }
 #else
 // Dead code: not in the PC executable
-unsigned char MdlNodeEmitter::IsBouncing() { return (unsigned char)m_EmitterFlags.m_bBouncing; }
+bool MdlNodeEmitter::IsBouncing() { return (unsigned char)m_EmitterFlags.m_bBouncing; }
 #endif
 inline void PartEmitter::SetLastOrigin(Vector v) { m_vLastOrigin = v; }
 inline void LightningEmitter::SetTargetDirection(Vector v) { m_vTargetDirection = v; }
@@ -2750,13 +2750,13 @@ void SingleEmitter::Update(float fTimeStep)
 }
 
 // Dead code: not in the PC executable
-unsigned char MdlNodeEmitter::IsPointToPoint()
+bool MdlNodeEmitter::IsPointToPoint()
 {
     return (unsigned char)m_EmitterFlags.m_bPointToPoint;
 }
 
 // Dead code: not in the PC executable
-unsigned char MdlNodeEmitter::IsPointToPointSel()
+bool MdlNodeEmitter::IsPointToPointSel()
 {
     return (unsigned char)m_EmitterFlags.m_bPointToPointSel;
 }
@@ -3992,7 +3992,7 @@ PartEmitter::~PartEmitter()
 }
 
 // Dead code: not in the PC executable
-unsigned char MdlNodeEmitter::IsInheritingVelocity()
+bool MdlNodeEmitter::IsInheritingVelocity()
 {
 #ifdef _XBOX
     unsigned char bInheritingVelocity = m_EmitterFlags.m_bInheritingVelocity;
@@ -4041,25 +4041,25 @@ unsigned char MdlNodeEmitter::IsRandomOrder()
     return bRandomOrder;
 }
 
-unsigned char MdlNodeEmitter::IsInheriting()
+bool MdlNodeEmitter::IsInheriting()
 {
     unsigned char bInheriting = m_EmitterFlags.m_bInheriting;
     return bInheriting;
 }
 
-unsigned char MdlNodeEmitter::IsInheritingLocal()
+bool MdlNodeEmitter::IsInheritingLocal()
 {
     unsigned char bInheritingLocal = m_EmitterFlags.m_bInheritingLocal;
     return bInheritingLocal;
 }
 
-unsigned char MdlNodeEmitter::IsInheritingPart()
+bool MdlNodeEmitter::IsInheritingPart()
 {
     unsigned char bInheritingPart = m_EmitterFlags.m_bInheritingPart;
     return bInheritingPart;
 }
 
-unsigned char MdlNodeEmitter::IsSplat()
+bool MdlNodeEmitter::IsSplat()
 {
     unsigned char bSplat = m_EmitterFlags.m_bSplat;
     return bSplat;
@@ -5072,7 +5072,7 @@ void PartEmitter::RenderStandard()  // Xbox 0x002EF170
 #endif
 
 // Dead code: not in the PC executable
-unsigned char MdlNodeEmitter::IsTinted()
+bool MdlNodeEmitter::IsTinted()
 {
     unsigned char bTinted = m_EmitterFlags.m_bTinted;
     return bTinted;

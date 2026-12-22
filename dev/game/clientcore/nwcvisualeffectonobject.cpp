@@ -313,12 +313,12 @@ void CSWCVisualEffectOnObject::DoVFXRumble()
     }
 }
 // PC 0x00700EF0 GOG 0x007008D0 Xbox 0x000D0FA0
-char CSWCVisualEffectOnObject::GetHardCodedEffectClass()
+unsigned char CSWCVisualEffectOnObject::GetHardCodedEffectClass()
 {
     return m_HardCodedEffectClass;
 }
 // PC 0x00700F00 GOG 0x007008E0 Xbox 0x000D0FB0
-char CSWCVisualEffectOnObject::GetHardCodedEffectClass(
+unsigned char CSWCVisualEffectOnObject::GetHardCodedEffectClass(
     unsigned short nVisualEffect)
 {
     if (nVisualEffect < 200)

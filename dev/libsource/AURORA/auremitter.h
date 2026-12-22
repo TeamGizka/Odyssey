@@ -324,32 +324,32 @@ public:
     Part* InternalCreateInstance(Gob* pGob);
     MdlNode* InternalConJoin();
     unsigned char IsAffectedByWind();
-    unsigned char IsPointToPoint();
-    unsigned char IsPointToPointSel();
-    unsigned char IsInheritingVelocity();
-    unsigned char IsRandom();
-    unsigned char IsTinted();
+    bool IsPointToPoint();
+    bool IsPointToPointSel();
+    bool IsInheritingVelocity();
+    bool IsRandom();
+    bool IsTinted();
     unsigned char UsesDepthTexture();
 #ifdef _XBOX
-    unsigned char IsSplat();
+    bool IsSplat();
     unsigned char IsDepthTexture();
 #endif
 
 #ifdef _XBOX
-    unsigned char IsInheriting();
+    bool IsInheriting();
 #else
-    unsigned char IsInheriting() { return (unsigned char)m_EmitterFlags.m_bInheriting; }
+    bool IsInheriting() { return (unsigned char)m_EmitterFlags.m_bInheriting; }
 #endif
-    unsigned char IsBouncing();
+    bool IsBouncing();
 #ifdef _XBOX
-    unsigned char IsInheritingLocal();
+    bool IsInheritingLocal();
 #else
-    unsigned char IsInheritingLocal() { return (unsigned char)m_EmitterFlags.m_bInheritingLocal; }
+    bool IsInheritingLocal() { return (unsigned char)m_EmitterFlags.m_bInheritingLocal; }
 #endif
 #ifdef _XBOX
-    unsigned char IsInheritingPart();
+    bool IsInheritingPart();
 #else
-    unsigned char IsInheritingPart() { return (unsigned char)m_EmitterFlags.m_bInheritingPart; }
+    bool IsInheritingPart() { return (unsigned char)m_EmitterFlags.m_bInheritingPart; }
 #endif
 
 #ifdef _XBOX

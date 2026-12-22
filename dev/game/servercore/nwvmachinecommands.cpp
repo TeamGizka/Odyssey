@@ -10708,7 +10708,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetName(int nCommand, int nArgs)
         if (pObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
         {
             CSWSMessage::GetLocStringServer(
-                (unsigned long)-1, *pObject->AsSWSObject()->GetFirstName(),
+                (unsigned long)-1, pObject->AsSWSObject()->GetFirstName(),
                 pObject->AsSWSObject()->GetLastName(), sName, 0);
         }
     }
