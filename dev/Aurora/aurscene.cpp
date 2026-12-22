@@ -49,7 +49,7 @@ float Scene::binsize;
 static bool g_bRimLightFadeEnabled = true;
 int enableshadowblur = 1;
 static bool g_bLogBuckets = false;
-
+const int hitcheckflare = 1;
 Scene* currentscene = 0;
 float alphatest;
 List<Scene*> Scenes;
@@ -3710,7 +3710,7 @@ void Scene::RenderLensFlares()
             continue;
         if ((vToLight / fLightDistance) * CurrentCamera->GetLookDir() < LENS_FLARE_MINIMUM_FACING)
             continue;
-        if (pNode->m_bFlareHitCheck == 1)
+        if (hitcheckflare && pNode->m_bFlareHitCheck == 1)
         {
             CHitInfo hitInfo(0, 0);
             hitInfo.m_nResult = 1;
