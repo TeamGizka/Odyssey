@@ -932,15 +932,18 @@ void CCombatAreaInfo::StopSubCombat()
 // PC 0x004FD000
 void CCombatAreaInfo::ActivateSubCombatEnd()
 {
-    if (!m_bSubCombatActive)
+    if (!GetSubCombatActive())
     {
         return;
     }
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidTrigger);
-    CResRef* pScript;
+    CResRef* pScript = NULL;
     CPlayerCreature* pPlayer;
-    if (pObject && pObject->AsCTrigger() &&
-        (pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND)) != NULL && pScript->IsValid())
+    if (pObject && pObject->AsCTrigger())
+    {
+        pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND);
+    }
+    if (pScript && pScript->IsValid())
     {
         m_bSubCombatActive = FALSE;
         SetParticipantsCombatAI(FALSE);
@@ -978,11 +981,12 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
         pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidTrigger);
         if (pObject && pObject->AsCTrigger())
         {
-            pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND)->CopyToString(sScript);
+            pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND);
+            pScript->CopyToString(sScript);
         }
         if (!sScript.IsEmpty())
         {
-            g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidTrigger.m_nId, TRUE);
+            g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidTrigger.GetId(), TRUE);
         }
     }
     else
@@ -1028,10 +1032,6 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
     }
 }
 
-//
-//
-//
-//
 //
 //
 //

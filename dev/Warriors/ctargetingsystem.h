@@ -27,6 +27,7 @@ class CGameObject;
 #define TARGET_TYPE_BACKGROUND          2
 
 // The targets a follower prefers
+#define TARGET_CLASS_NONE               0
 #define TARGET_CLASS_PLAYER_TARGET      1
 #define TARGET_CLASS_OTHER              2
 

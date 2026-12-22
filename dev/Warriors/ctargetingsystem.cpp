@@ -381,20 +381,26 @@ BOOL CTargetingSystem::IsValidTargetClass(CCreature* pTarget)
         return FALSE;
     }
     BOOL bValid = TRUE;
-    switch (m_nFavoredTargetClass)
+    CPlayerCreature* pPlayer;
+    if (m_nFavoredTargetClass != TARGET_CLASS_NONE)
     {
-    case TARGET_CLASS_PLAYER_TARGET:
-        if (pTarget->GetId() != g_pAppBase->GetCampaign()->GetPlayerCreature()->GetMainCombatTarget())
+        switch (m_nFavoredTargetClass)
         {
-            bValid = FALSE;
+        case TARGET_CLASS_PLAYER_TARGET:
+            pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            if (pTarget->GetId() != pPlayer->GetMainCombatTarget())
+            {
+                bValid = FALSE;
+            }
+            break;
+        case TARGET_CLASS_OTHER:
+            pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            if (pTarget->GetId() == pPlayer->GetMainCombatTarget())
+            {
+                bValid = FALSE;
+            }
+            break;
         }
-        break;
-    case TARGET_CLASS_OTHER:
-        if (pTarget->GetId() == g_pAppBase->GetCampaign()->GetPlayerCreature()->GetMainCombatTarget())
-        {
-            bValid = FALSE;
-        }
-        break;
     }
     return bValid;
 }

@@ -8995,9 +8995,9 @@ int CCreature::SetOverrideBodyMaterial(int nMaterial)
         return TRUE;
     }
     C2DA* pBodyMaterials = g_pRules->Get2DArrays()->Get2DA(TWODA_BODYMATERIALS);
-    if (pBodyMaterials && GetAnimBase())
+    if (pBodyMaterials)
     {
-        Gob* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+        Gob* pModel = GetAnimBase() ? GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) : NULL;
         if (pModel)
         {
             CExoString sBody;
@@ -9005,7 +9005,7 @@ int CCreature::SetOverrideBodyMaterial(int nMaterial)
             List<char*> lstMaterials;
             List<unsigned int> lstParts;
             CExoString sColumn("Body");
-            sColumn = sColumn + CExoString(m_nOverrideBody);
+            sColumn = sColumn + m_nOverrideBody;
             pBodyMaterials->GetCExoStringEntry(GetAppearanceType(), sColumn, &sBody);
             if (!sBody.IsEmpty())
             {
@@ -9013,7 +9013,7 @@ int CCreature::SetOverrideBodyMaterial(int nMaterial)
                 lstMaterials.Add(sBody.CStr());
             }
             sColumn = "Cloth_Misc";
-            sColumn = sColumn + CExoString(GetOverrideBody());
+            sColumn = sColumn + GetOverrideBody();
             pBodyMaterials->GetCExoStringEntry(GetAppearanceType(), sColumn, &sCloth);
             if (!sCloth.IsEmpty())
             {
@@ -9048,7 +9048,7 @@ int CCreature::SetOverrideHeadMaterial(int nMaterial)
         {
             return TRUE;
         }
-        sColumn = sColumn + CExoString(m_nOverrideBody);
+        sColumn = sColumn + m_nOverrideBody;
         pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
         pBodyMaterials->GetCExoStringEntry(GetAppearanceType(), sColumn, &sMaterial);
     }
@@ -9060,7 +9060,7 @@ int CCreature::SetOverrideHeadMaterial(int nMaterial)
         {
             return TRUE;
         }
-        sColumn = sColumn + CExoString(m_nOverrideHead);
+        sColumn = sColumn + m_nOverrideHead;
         pHeadMaterials->GetCExoStringEntry(GetHeadType(), sColumn, &sMaterial);
     }
     if (pModel && !sMaterial.IsEmpty())
