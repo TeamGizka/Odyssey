@@ -1211,9 +1211,9 @@ int CCombatAIQueue::CalculateDesiredPosition(CCreature* pCreature)
     }
     float fDistance = m_lElements[m_lElements.num - 1].m_fDistance;
     int nMove = m_lElements[m_lElements.num - 1].m_nMove;
-    Vector vDirection = pCreature->m_cPositional.m_vOrientation;
     Vector vSide(0.0f, 0.0f, 0.0f);
     Vector vPosition;
+    Vector vDirection = pCreature->m_cPositional.m_vOrientation;
     vDirection.FastNormalize();
     CCombatAI* pCombatAI = pCreature->m_pCombatAI;
     if (nMove != COMBATAI_MOVE_TO_POSITION && pCreature->m_pAppearance->m_fWalkSpeed * g_pAppBase->m_fFrameTime > fDistance)
@@ -1248,7 +1248,15 @@ int CCombatAIQueue::CalculateDesiredPosition(CCreature* pCreature)
             if (&pCreature->GetArea()->m_cGrid)
             {
                 Vector vTarget = m_lElements[m_lElements.num - 1].m_vPosition;
-                CObjectId oidTarget = pCreature->GetMainCombatTarget() != CObjectId::INVALID_OID ? pCreature->GetMainCombatTarget() : pCreature->GetBackgroundCombatTarget();
+                CObjectId oidTarget;
+                if (pCreature->GetMainCombatTarget() != CObjectId::INVALID_OID)
+                {
+                    oidTarget = pCreature->GetMainCombatTarget();
+                }
+                else
+                {
+                    oidTarget = pCreature->GetBackgroundCombatTarget();
+                }
                 float fRange = 10.0f;
                 if (pCreature->GetIsNeutral())
                 {
@@ -1273,7 +1281,7 @@ int CCombatAIQueue::CalculateDesiredPosition(CCreature* pCreature)
         default:
             return FALSE;
     }
-    Vector& vElement = m_lElements[m_lElements.num - 1].m_vPosition;
+    Vector vElement = m_lElements[m_lElements.num - 1].m_vPosition;
     if (vElement.m_fX != 0.0f && vElement.m_fY != 0.0f)
     {
         vPosition = vElement;
