@@ -3627,8 +3627,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
     nFlags &= ~AnimRun::FLAG_OUT_OF_ORDER;
     if ((nFlags & ANIMATION_FLAG_REMOVE_QUEUED) || (nFlags & ANIMATION_FLAG_STOP))
     {
-        int bStop = nFlags & ANIMATION_FLAG_STOP;
-        if (!bStop || (sName != 0 && *sName != 0))
+        if (!(nFlags & ANIMATION_FLAG_STOP) || (sName != 0 && *sName != 0))
         {
             SafePointer<CAurObject> pThis(this);
             bool bNullCalled = g_bPlayAnimationNullCalled;
@@ -3639,7 +3638,7 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
                 {
                 }
                 AnimRun* pRun = m_lstAnimRuns[nIndex];
-                if ((bStop || (pRun->m_nFlags & ANIMATION_FLAG_QUEUE)) &&
+                if (((nFlags & ANIMATION_FLAG_STOP) || (pRun->m_nFlags & ANIMATION_FLAG_QUEUE)) &&
                     (sName == 0 || *sName == 0 || _stricmp(pRun->m_pAnimation->m_sName, sName) == 0))
                 {
                     AnimRun* pOldRun = m_lstAnimRuns[nIndex];
