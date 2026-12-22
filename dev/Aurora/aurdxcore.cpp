@@ -3013,7 +3013,7 @@ void D3DRender::CopyTextureToTextureMemory(const void* pImage, D3DLOCKED_RECT* p
     else if (nFormat == Aurora::TEXTURE_FORMAT_BGRA)
     {
         const unsigned char* pSource = (const unsigned char*)pImage;
-        for (unsigned int y = 0; y < nHeight; y++)
+        for (int y = 0; y < nHeight; y++)
         {
             for (int x = 0; x < nWidth; x++)
             {
@@ -3040,7 +3040,7 @@ void D3DRender::CopyTextureToTextureMemory(const void* pImage, D3DLOCKED_RECT* p
     }
     else
     {
-        sprintf(szMessage, "texture format: %d not implemented", nFormat);
+        safesprintf(szMessage, 256, "texture format: %d not implemented", nFormat);
     }
 }
 // PC 0x005C8650
