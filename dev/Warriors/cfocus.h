@@ -77,6 +77,7 @@ public:
 
     CObjectId m_oidOwner;                   // +20
     float m_fTimeFactor;                    // +24
+    float GetTimeFactor() { return m_fTimeFactor; }
     float m_fDamage;                        // +28
     float m_fSwing;                         // +32
     float m_fDazed;                         // +36

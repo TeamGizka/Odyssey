@@ -454,19 +454,18 @@ int CCreature::AIActionCheckMoveToObjectRadius(CAIActionNode* pNode)
 int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
 {
     int nResult = ACTION_COMPLETE;
-    if (GetStatus(STATUS_STUNNED) || GetStatus(STATUS_KNOCKED_DOWN))
+    BOOL bKnockedDown = GetIsStunnedOrKnockedDown() && GetKnockbackInfo()->m_nGetUpType != GETUP_TYPE_BACK && GetKnockbackInfo()->m_nGetUpType != GETUP_TYPE_FRONT;
+    if (bKnockedDown)
     {
-        if (m_pKnockbackInfo->m_nGetUpType != GETUP_TYPE_BACK && m_pKnockbackInfo->m_nGetUpType != GETUP_TYPE_FRONT)
-        {
-            return nResult;
-        }
+        return nResult;
     }
     Vector vPoint;
     vPoint.m_fX = *(float*)&pNode->m_apParam[0];
     vPoint.m_fY = *(float*)&pNode->m_apParam[1];
     vPoint.m_fZ = *(float*)&pNode->m_apParam[2];
     float fSpeed = *(float*)&pNode->m_apParam[3];
-    if (m_pKnockbackInfo->m_nGetUpAnimation != -1 && !m_pCombatAnimation->IsAnimationPlaying())
+    int nGetUpAnimation = GetKnockbackInfo()->m_nGetUpAnimation;
+    if (nGetUpAnimation != -1 && !m_pCombatAnimation->IsAnimationPlaying())
     {
         nResult = ACTION_COMPLETE;
     }
@@ -478,9 +477,8 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
         {
             fFrameTime = PUSHBACK_FRAME_TIME;
         }
-        float fStep = fFrameTime * fSpeed;
         Vector vStart = m_cPositional.m_vPosition;
-        float fDistance = fStep;
+        float fDistance = fFrameTime * fSpeed;
         CAurObject* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
         if (pModel)
         {
@@ -491,55 +489,68 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
             float fScale;
             if (g_pAppBase->GetFocusCreature() != CObjectId::INVALID_OID && pModel->GetCurrentAnimationState(&sAnimation, &fTime, &fLength, &nFlags, &fScale))
             {
-                fDistance = m_fTimeFactor * fScale * fDistance;
+                fDistance = GetTimeFactor() * fScale * fDistance;
             }
         }
         if (GetStatus(STATUS_HELPLESS))
         {
             if (g_pAppBase->GetFocusCreature() == CObjectId::INVALID_OID)
             {
-                fDistance = fStep;
+                fDistance = fFrameTime * fSpeed;
             }
             else
             {
-                fDistance = m_cFocus.m_fTimeFactor * fFrameTime * fSpeed;
+                fDistance = m_cFocus.GetTimeFactor() * fFrameTime * fSpeed;
             }
         }
         vPosition = m_cPositional.m_vPosition + fastnormalize(vPoint - m_cPositional.m_vPosition) * fDistance;
-        if (!SetPrecalculatedPosition(vPosition, NULL) || fastmag(vStart - m_cPositional.m_vPosition) < fDistance - fDistance * PUSHBACK_BLOCKED_PART)
+        if (!SetPrecalculatedPosition(vPosition, NULL))
         {
             nResult = ACTION_FAILED;
         }
         else
         {
-            Vector vDirection = m_pKnockbackInfo->m_vDirection;
-            vPosition = vPoint - m_cPositional.m_vPosition;
-            if (vPosition * vPosition >= PUSHBACK_REACHED_DISTANCE && vDirection * vPosition >= 0.0f)
+            float fMoved = fastmag(vStart - m_cPositional.m_vPosition);
+            float fMinDistance = fDistance - fDistance * PUSHBACK_BLOCKED_PART;
+            if (fMoved < fMinDistance)
             {
-                nResult = ACTION_IN_PROGRESS;
+                nResult = ACTION_FAILED;
+            }
+            else
+            {
+                Vector vDirection = GetKnockbackInfo()->m_vDirection;
+                vPosition = vPoint - m_cPositional.m_vPosition;
+                if (vPosition * vPosition < PUSHBACK_REACHED_DISTANCE || vDirection * vPosition < 0.0f)
+                {
+                    nResult = ACTION_COMPLETE;
+                }
+                else
+                {
+                    nResult = ACTION_IN_PROGRESS;
+                }
             }
         }
     }
     if (nResult == ACTION_COMPLETE || nResult == ACTION_FAILED)
     {
-        if (nResult == ACTION_FAILED && m_pKnockbackInfo->m_nGetUpType == GETUP_TYPE_BACK && !GetIsStunnedOrKnockedDown() && GetHealth() > 0.0f)
+        if (nResult == ACTION_FAILED && GetKnockbackInfo()->m_nGetUpType == GETUP_TYPE_BACK && !GetIsStunnedOrKnockedDown() && GetHealth() > 0.0f)
         {
             CCrustEffect::Create(PUSHBACK_CRUST_EFFECT, m_oidSelf, EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
             m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
-            m_pKnockbackInfo->SetMoving(FALSE);
+            GetKnockbackInfo()->SetMoving(FALSE);
             m_pCombatAnimation->FinishKnockdownAnimation();
-            float fMoved = fastmag(m_cPositional.m_vPosition - m_pKnockbackInfo->m_vStartPosition);
+            float fMoved = fastmag(m_cPositional.m_vPosition - GetKnockbackInfo()->m_vStartPosition);
             if (fMoved <= PUSHBACK_WALL_DISTANCE)
             {
-                if (m_pKnockbackInfo->GetWallFactor() > 1.0f || (m_pKnockbackInfo->GetWallFactor() <= 1.0f && fMoved <= m_pKnockbackInfo->GetWallFactor() * 0.2f))
+                if (GetKnockbackInfo()->GetWallFactor() > 1.0f || (GetKnockbackInfo()->GetWallFactor() <= 1.0f && fMoved <= GetKnockbackInfo()->GetWallFactor() * 0.2f))
                 {
-                    m_pKnockbackInfo->m_bMoving = TRUE;
+                    GetKnockbackInfo()->m_bMoving = TRUE;
                 }
             }
         }
         SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, -1, 2.0f);
         SetStatus(STATUS_DAMAGE_REACTION, FALSE, -1, 2.0f);
-        if (m_pKnockbackInfo->m_nGetUpType == GETUP_TYPE_NONE)
+        if (GetKnockbackInfo()->m_nGetUpType == GETUP_TYPE_NONE)
         {
             CCrustEffect::Finish(m_oidSelf, PUSHBACK_CRUST_EFFECT, FALSE);
         }
@@ -547,17 +558,6 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
     return nResult;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

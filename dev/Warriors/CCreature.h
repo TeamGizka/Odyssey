@@ -528,7 +528,9 @@ public:
     int m_bLookAtAllowed;                // +1376
     CExoString m_sLookAtNode;           // +1380
     float m_fTimeFactor;                 // +1392
+    float GetTimeFactor() { return m_fTimeFactor; }
     CKnockbackInfo* m_pKnockbackInfo;    // +1396
+    CKnockbackInfo* GetKnockbackInfo() { return m_pKnockbackInfo; }
     class CRingOutInfo* m_pRingOutInfo;  // +1400
     int m_nReserved1404;                 // +1404
     unsigned char m_pReserved1408[4]; // +1408, not named yet
@@ -638,8 +640,6 @@ inline int CCreature::GetChi() { return (int)m_fChi; }
 inline int CCreature::GetDrunk() { return (int)m_fDrunk; }
 // PC 0x00404E40
 inline int CCreature::GetHealth() { return (int)m_fHealth; }
-//
-//
 //
 //
 //
