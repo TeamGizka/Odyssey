@@ -195,6 +195,7 @@ public:
 
     CGameObject* m_pParent; CGameObject* GetParent() const { return m_pParent; }                 // +0
     int m_nAILevel;                         // +4
+    int GetAILevel() { return m_nAILevel; }
     int m_nFaction;                         // +8
     unsigned long m_nPriorActivation;       // +12
     CAIActionNode* m_pCurrentActionNode;    // +16
