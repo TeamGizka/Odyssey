@@ -535,24 +535,23 @@ void CGuiJournal::OnTaskSelect(CGuiControl* pControl, long nParam)
         lsSeparator.m_sString = "";
         if (lsTask.GetString(m_nGender) == lsSeparator.GetString(0))
         {
-            int nItem;
             if (m_nSelectedTask > nSelected)
             {
-                nItem = nSelected - 1;
+                m_lbTasks.SetSelectedControl(nSelected - 1, FALSE);
             }
             else
             {
-                nItem = nSelected + 1;
+                m_lbTasks.SetSelectedControl(nSelected + 1, FALSE);
             }
-            m_lbTasks.SetSelectedControl(nItem, FALSE);
             return;
         }
         m_nSelectedTask = nSelected;
         CExoLocString lsQuest;
         if (m_lbQuests.GetSelectedControl() != NULL)
         {
+            CGuiLabel* pQuestLabel = (CGuiLabel*)m_lbQuests.GetSelectedControl();
             lsQuest.m_dwStringRef = STRREF_INVALID;
-            lsQuest.m_sString = ((CGuiLabel*)m_lbQuests.GetSelectedControl())->m_cText.m_cParams.m_sText;
+            lsQuest.m_sString = pQuestLabel->m_cText.m_cParams.m_sText;
         }
         CQuest* pQuest = m_pJournal->GetQuestByName(lsQuest);
         if (pQuest != NULL)
@@ -1026,8 +1025,9 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
             return;
         }
 
+        CGuiLabel* pQuestLabel = (CGuiLabel*)m_lbQuests.GetSelectedControl();
         lsQuest.m_dwStringRef = STRREF_INVALID;
-        lsQuest.m_sString = ((CGuiLabel*)m_lbQuests.GetSelectedControl())->m_cText.m_cParams.m_sText;
+        lsQuest.m_sString = pQuestLabel->m_cText.m_cParams.m_sText;
         CQuest* pQuest = m_pJournal->GetQuestByName(lsQuest);
         if (pQuest == NULL)
         {

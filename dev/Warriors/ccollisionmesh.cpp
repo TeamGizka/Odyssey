@@ -2579,17 +2579,17 @@ void CCollisionMesh::CreateNewMaterialIDs()
         int nSurface;
         if (m_pAurRoom && m_pAurRoom->m_pWalkMesh && m_pAurRoom->m_pWalkMesh->m_pNode)
         {
-            nSurface = ((MdlNodeAABB*)m_pAurRoom->m_pWalkMesh->m_pNode)->m_lFaces.m_pList[nFace].m_nSurfaceType;
+            nSurface = GetWalkMeshNode()->m_lFaces.m_pList[nFace].m_nSurfaceType;
         }
         else
         {
             nSurface = GetTriangleMaterial(nFace);
         }
 
-        int nWalkCheck = 0;
-        int nLineOfSight = 0;
-        int nDrivable = 0;
         int nWalk = 0;
+        int nDrivable = 0;
+        int nLineOfSight = 0;
+        int nWalkCheck = 0;
         pSurfaceMaterials->GetINTEntry(nSurface, "WalkCheck", &nWalkCheck);
         nWalkCheck *= m_nWalkCheckMaterialMask;
         pSurfaceMaterials->GetINTEntry(nSurface, "LineOfSight", &nLineOfSight);

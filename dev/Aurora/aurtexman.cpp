@@ -943,14 +943,14 @@ CAurTextureBasic* BinaryFindTexture(const char* sName)
                 CAurTextureBasic* pTexture = CAurTextureBasic::m_OrderedTextureList[i];
                 if (pTexture->m_nHashID != nHash)
                 {
-                    break;
+                    return NULL;
                 }
                 if (stricmp(sName, pTexture->m_sName) == 0)
                 {
                     return pTexture;
                 }
             }
-            break;
+            return NULL;
         }
         if (nHash < nOrder)
         {
