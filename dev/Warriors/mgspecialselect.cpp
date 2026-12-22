@@ -14,16 +14,16 @@
 // PC 0x005916D0
 void CPanelMGSpecialSelect::OnGo(CGuiControl* pControl, long nParam)
 {
-    int nWeapon1 = m_bSlotUsed[0] ? m_btnSpecial[0].GetUserData() : -1;
-    int nWeapon2 = m_bSlotUsed[1] ? m_btnSpecial[1].GetUserData() : -1;
-    int nWeapon3 = m_bSlotUsed[2] ? m_btnSpecial[2].GetUserData() : -1;
+    int anWeapons[MG_SPECIAL_SLOTS];
+    for (int i = 0; i < MG_SPECIAL_SLOTS; i++)
+        anWeapons[i] = m_bSlotUsed[i] ? m_btnSpecial[i].GetUserData() : -1;
     CGameOptions* pOptions = g_pAppBase->m_pGameOptions;
-    pOptions->m_anMGSpecial[0] = nWeapon1;
-    pOptions->m_anMGSpecial[1] = nWeapon2;
-    pOptions->m_anMGSpecial[2] = nWeapon3;
+    for (int j = 0; j < MG_SPECIAL_SLOTS; j++)
+        pOptions->m_anMGSpecial[j] = anWeapons[j];
     g_pAppBase->GetGameOptions()->SaveToDisk();
-    g_pAppBase->GetCampaign()->ActivateMiniGame(m_nMissionGroup, m_sAreaTag, m_sWaypoint, m_bReserved10992, m_nReserved10996, m_bFromMenu, nWeapon1, nWeapon2, nWeapon3);
+    g_pAppBase->GetCampaign()->ActivateMiniGame(m_nMissionGroup, m_sAreaTag, m_sWaypoint, m_bReserved10992, m_nReserved10996, m_bFromMenu, anWeapons[0], anWeapons[1], anWeapons[2]);
 }
+//
 
 // PC 0x00591790
 int CPanelMGSpecialSelect::IsSpecialActive()
