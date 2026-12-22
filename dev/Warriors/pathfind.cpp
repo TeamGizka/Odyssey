@@ -972,13 +972,14 @@ CPathNode::CPathNode()
 void CPathList::AddNode(CPathNode* pNode, int bAtHead)
 {
     m_nNodes++;
-    if (m_pHead && !bAtHead && (unsigned short)(pNode->m_nCost + pNode->m_nEstimate) > m_pHead->m_nCost + m_pHead->m_nEstimate)
+    unsigned short nCost;
+    if (m_pHead && !bAtHead && (nCost = pNode->m_nCost + pNode->m_nEstimate) > m_pHead->m_nCost + m_pHead->m_nEstimate)
     {
         CPathNode* pPrevious = m_pHead;
         CPathNode* pNext;
         for (pNext = m_pHead->m_pNext; pNext != NULL; pNext = pNext->m_pNext)
         {
-            if ((unsigned short)(pNode->m_nCost + pNode->m_nEstimate) <= pNext->m_nCost + pNext->m_nEstimate)
+            if (nCost <= pNext->m_nCost + pNext->m_nEstimate)
             {
                 break;
             }
@@ -1108,7 +1109,6 @@ CPathInfo::CPathInfo()
     m_fArriveDistanceSquared = 0.025f;
 }
 
-//
 //
 //
 //
