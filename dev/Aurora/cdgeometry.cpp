@@ -99,27 +99,20 @@ void CCdParallelogram::GetDistanceSqr(const Vector& vPoint, bool* pbInside, floa
     Vector vPrevious;
     float afDistances[4];
 
-    vDelta = vPoint - m_vVertices[0];
-    afDistances[0] = vDelta * vDelta;
-    vDelta = vPoint - m_vVertices[1];
-    afDistances[1] = vDelta * vDelta;
-    vDelta = vPoint - m_vVertices[2];
-    afDistances[2] = vDelta * vDelta;
-    vDelta = vPoint - m_vVertices[3];
-    afDistances[3] = vDelta * vDelta;
+    int i;
+    for (i = 0; i < 4; i++)
+    {
+        vDelta = vPoint - m_vVertices[i];
+        afDistances[i] = vDelta * vDelta;
+    }
 
     int nNearest = 0;
-    if (afDistances[1] < afDistances[0])
+    for (i = 1; i < 4; i++)
     {
-        nNearest = 1;
-    }
-    if (afDistances[2] < afDistances[nNearest])
-    {
-        nNearest = 2;
-    }
-    if (afDistances[3] < afDistances[nNearest])
-    {
-        nNearest = 3;
+        if (afDistances[i] < afDistances[nNearest])
+        {
+            nNearest = i;
+        }
     }
 
     const Vector& vCorner = m_vVertices[nNearest];
