@@ -3,8 +3,11 @@
 
 #include <math.h>
 #include <xmmintrin.h>
+#include <iosfwd>
 
 const float VECTOR_EPSILON = 0.000001f;
+
+class Vector4;
 
 inline void SinCos(float fAngle, float* pfSin, float* pfCos)
 {
@@ -29,6 +32,7 @@ public:
         y = fY;
         z = fZ;
     }
+    Vector3(const Vector4& vOther);
 
     Vector3& operator=(const Vector3& vOther)
     {
@@ -70,6 +74,7 @@ public:
 
     static float Distance(const Vector3& vFirst, const Vector3& vSecond);
     bool IsEqual(const Vector3& vOther) const;
+    void ByteSwap();
 
     float x;
     float y;
@@ -79,12 +84,40 @@ public:
 
 Vector3 operator*(const Vector3& vVector, float fScale);
 Vector3 operator/(const Vector3& vVector, float fScale);
+bool operator==(const Vector3& vFirst, const Vector3& vSecond);
+bool operator!=(const Vector3& vFirst, const Vector3& vSecond);
 Vector3 AngleToVector(float fAngle);
+Vector3 SphericalToCartesian(float fRadius, float fTheta, float fPhi);
+Vector3 SphericalToCartesian(const Vector3& vSpherical);
+Vector3 CartesianToSpherical(const Vector3& vVector);
+float AngleBetween(const Vector3& vFirst, const Vector3& vSecond);
+float AngleBetweenDegrees(const Vector3& vFirst, const Vector3& vSecond);
+float AngleBetween2D(const Vector3& vFirst, const Vector3& vSecond);
+float AngleBetween2DDegrees(const Vector3& vFirst, const Vector3& vSecond);
+float SignedAngleBetween2D(const Vector3& vFirst, const Vector3& vSecond);
+float SignedAngleBetween2DDegrees(const Vector3& vFirst, const Vector3& vSecond);
+std::wstringstream& operator<<(std::wstringstream& sStream, const Vector3& vVector);
+void ByteSwap(Vector3* a_pValues, int a_nCount);
 
 __declspec(align(16)) class Vector4
 {
 public:
     Vector4() {}
+    Vector4(float fX, float fY, float fZ, float fW);
+    Vector4(const Vector3& vVector, float fW);
+    Vector4(const Vector4& vOther)
+    {
+        x = vOther.x;
+        y = vOther.y;
+        z = vOther.z;
+        w = vOther.w;
+    }
+
+    void Set(float fX, float fY, float fZ, float fW);
+    Vector4& DivideByW();
+    Vector4& Homogenize();
+    void ByteSwap();
+    static const Vector4& GetZero();
 
     float x;
     float y;
@@ -108,12 +141,22 @@ public:
     float GetPitch() const;
     Vector3 GetDirection() const;
     static Quaternion FromAngles(float fFacing, float fPitch, float fRoll);
+    void ByteSwap();
 
     float x;
     float y;
     float z;
     float w;
 };
+
+Vector4 operator+(const Vector4& vFirst, const Vector4& vSecond);
+Vector4 operator-(const Vector4& vFirst, const Vector4& vSecond);
+Vector4 operator/(const Vector4& vVector, float fScale);
+bool operator==(const Vector4& vFirst, const Vector4& vSecond);
+bool operator!=(const Vector4& vFirst, const Vector4& vSecond);
+float Dot(const Vector4& vFirst, const Vector4& vSecond);
+void ByteSwap(Vector4* a_pValues, int a_nCount);
+void ByteSwap(Quaternion* a_pValues, int a_nCount);
 
 class Plane
 {
