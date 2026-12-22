@@ -1285,10 +1285,10 @@ void CPanelCharacterLevelUp::OnUpControl(CGuiControl* pControl, long nParam)
 // PC 0x0055F660
 void CPanelCharacterLevelUp::DoRecommended()
 {
+    m_nPointsRemaining += m_nBodyAdded + m_nMindAdded + m_nSpiritAdded;
     int nBody = m_nBody;
     int nMind = m_nMind;
     int nSpirit = m_nSpirit;
-    m_nPointsRemaining += m_nSpiritAdded + (m_nBodyAdded + m_nMindAdded);
     m_nBodyAdded = 0;
     m_nMindAdded = 0;
     m_nSpiritAdded = 0;
