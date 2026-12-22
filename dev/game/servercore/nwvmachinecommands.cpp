@@ -178,24 +178,24 @@ BOOL CSWVirtualMachineCommands::SaveGameDefinedStructure(int nType, void* pStruc
                                                    CResGFF* pRes,
                                                    CResStruct* pParent)
 {
-    CResStruct sStruct;
-    pRes->AddStructToStruct(&sStruct, pParent, "GameDefinedStrct", nType);
+    CResStruct cStruct;
+    pRes->AddStructToStruct(&cStruct, pParent, "GameDefinedStrct", nType);
     if (nType == 0)
     {
-        ((CGameEffect*)pStructure)->SaveGameEffect(pRes, &sStruct);
+        ((CGameEffect*)pStructure)->SaveGameEffect(pRes, &cStruct);
         return TRUE;
     }
     if (nType == 1)
     {
-        return ((CScriptEvent*)pStructure)->SaveEvent(pRes, &sStruct);
+        return ((CScriptEvent*)pStructure)->SaveEvent(pRes, &cStruct);
     }
     if (nType == 2)
     {
-        return ((CScriptLocation*)pStructure)->SaveLocation(pRes, &sStruct);
+        return ((CScriptLocation*)pStructure)->SaveLocation(pRes, &cStruct);
     }
     if (nType == 3)
     {
-        return ((CScriptTalent*)pStructure)->SaveTalent(pRes, &sStruct);
+        return ((CScriptTalent*)pStructure)->SaveTalent(pRes, &cStruct);
     }
     return FALSE;
 }
@@ -205,32 +205,32 @@ BOOL CSWVirtualMachineCommands::LoadGameDefinedStructure(int nType,
                                                    CResGFF* pRes,
                                                    CResStruct* pParent)
 {
-    CResStruct sStruct;
-    pRes->GetStructFromStruct(&sStruct, pParent, "GameDefinedStrct");
+    CResStruct cStruct;
+    pRes->GetStructFromStruct(&cStruct, pParent, "GameDefinedStrct");
     if (nType == 0)
     {
         CGameEffect* pEffect = new CGameEffect(1);
         *ppStructure = pEffect;
-        pEffect->LoadGameEffect(pRes, &sStruct);
+        pEffect->LoadGameEffect(pRes, &cStruct);
         return TRUE;
     }
     if (nType == 1)
     {
         CScriptEvent* pEvent = new CScriptEvent;
         *ppStructure = pEvent;
-        return pEvent->LoadEvent(pRes, &sStruct);
+        return pEvent->LoadEvent(pRes, &cStruct);
     }
     if (nType == 2)
     {
         CScriptLocation* pLocation = new CScriptLocation;
         *ppStructure = pLocation;
-        return pLocation->LoadLocation(pRes, &sStruct);
+        return pLocation->LoadLocation(pRes, &cStruct);
     }
     if (nType == 3)
     {
         CScriptTalent* pTalent = new CScriptTalent;
         *ppStructure = pTalent;
-        return pTalent->LoadTalent(pRes, &sStruct);
+        return pTalent->LoadTalent(pRes, &cStruct);
     }
     return FALSE;
 }
@@ -364,14 +364,14 @@ int CSWVirtualMachineCommands::ExecuteCommandActionDoCommand(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandActionEquipMostDamagingMelee(
     int nCommand, int nArgs)
 {
-    int nSlot;
-    unsigned long oidTarget;
+    int bOffHand;
+    unsigned long oidVersus;
 
-    if (g_pVirtualMachine->StackPopObject(&oidTarget) == 0)
+    if (g_pVirtualMachine->StackPopObject(&oidVersus) == 0)
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nSlot) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&bOffHand) == 0)
     {
         return -2001;
     }
@@ -380,7 +380,7 @@ int CSWVirtualMachineCommands::ExecuteCommandActionEquipMostDamagingMelee(
         pServerExoApp->GetCreatureByGameObjectID(m_oidObject);
     if (pCreature != NULL)
     {
-        pCreature->EquipMostDamagingMeleeWeapon(oidTarget, nSlot, 0);
+        pCreature->EquipMostDamagingMeleeWeapon(oidVersus, bOffHand, 0);
     }
     return 0;
 }
@@ -388,8 +388,8 @@ int CSWVirtualMachineCommands::ExecuteCommandActionEquipMostDamagingMelee(
 int CSWVirtualMachineCommands::ExecuteCommandActionEquipMostDamagingRanged(
     int nCommand, int nArgs)
 {
-    unsigned long oidTarget;
-    if (g_pVirtualMachine->StackPopObject(&oidTarget) == 0)
+    unsigned long oidVersus;
+    if (g_pVirtualMachine->StackPopObject(&oidVersus) == 0)
     {
         return -2001;
     }
@@ -398,9 +398,9 @@ int CSWVirtualMachineCommands::ExecuteCommandActionEquipMostDamagingRanged(
     CSWSCreature* pCreature =
         pServerExoApp->GetCreatureByGameObjectID(m_oidObject);
     if (pCreature != NULL &&
-        pCreature->EquipMostDamagingRangedWeapon(oidTarget) == 0)
+        pCreature->EquipMostDamagingRangedWeapon(oidVersus) == 0)
     {
-        pCreature->EquipMostDamagingMeleeWeapon(oidTarget, 0, 0);
+        pCreature->EquipMostDamagingMeleeWeapon(oidVersus, 0, 0);
     }
     return 0;
 }
@@ -460,28 +460,28 @@ int CSWVirtualMachineCommands::ExecuteCommandActionFollowObject(
     int nCommand, int nArgs)
 {
 
-    unsigned long oidTarget;
+    unsigned long oidFollow;
     BOOL bRun = TRUE;
-    float fDistance = 0.0f;
+    float fFollowDistance = 0.0f;
 
-    if (g_pVirtualMachine->StackPopObject(&oidTarget) == 0)
+    if (g_pVirtualMachine->StackPopObject(&oidFollow) == 0)
     {
         return ERROR_STACK_POP;
     }
-    if (g_pVirtualMachine->StackPopFloat(&fDistance) == 0)
+    if (g_pVirtualMachine->StackPopFloat(&fFollowDistance) == 0)
     {
         return ERROR_STACK_POP;
     }
-    if (oidTarget != OBJECT_INVALID)
+    if (oidFollow != OBJECT_INVALID)
     {
         CSWSCreature* pCreature =
             g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(m_oidObject);
         CGameObject* pTarget =
-            g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
+            g_pAppManager->GetServerExoApp()->GetGameObject(oidFollow);
         CSWSObject* pTargetObject = pTarget->AsSWSObject();
-        Vector vOffset(fDistance * pTargetObject->m_vOrientation.m_fX,
-            fDistance * pTargetObject->m_vOrientation.m_fY,
-            fDistance * pTargetObject->m_vOrientation.m_fZ);
+        Vector vOffset(fFollowDistance * pTargetObject->m_vOrientation.m_fX,
+            fFollowDistance * pTargetObject->m_vOrientation.m_fY,
+            fFollowDistance * pTargetObject->m_vOrientation.m_fZ);
         Vector vDestination = pTarget->AsSWSObject()->m_vPosition + vOffset;
 
         if (pCreature != NULL)
@@ -520,7 +520,7 @@ int CSWVirtualMachineCommands::ExecuteCommandActionFollowObject(
         BOOL bStarted = FALSE;
         EXOXBOXASSERT(vDestination.m_fX <= 100000.0f && vDestination.m_fX >= -100000.0f && vDestination.m_fY <= 100000.0f && vDestination.m_fY >= -100000.0f);
         pCreature->AddAction(CSWSObject::ACTION_FORCE_FOLLOW_OBJECT, CSWSObject::ACTION_GROUP_NEW,
-            CSWSObject::ACTION_PARAM_OBJECT, &oidTarget,
+            CSWSObject::ACTION_PARAM_OBJECT, &oidFollow,
             CSWSObject::ACTION_PARAM_INTEGER, &bRun,
             CSWSObject::ACTION_PARAM_FLOAT, &vDestination.m_fX,
             CSWSObject::ACTION_PARAM_FLOAT, &vDestination.m_fY,
@@ -529,7 +529,7 @@ int CSWVirtualMachineCommands::ExecuteCommandActionFollowObject(
             CSWSObject::ACTION_PARAM_FLOAT, &vPosition.m_fY,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
         pCreature->AddAction(CSWSObject::ACTION_CHECK_FORCE_FOLLOW_OBJECT, CSWSObject::ACTION_GROUP_NEW,
-            CSWSObject::ACTION_PARAM_OBJECT, &oidTarget,
+            CSWSObject::ACTION_PARAM_OBJECT, &oidFollow,
             CSWSObject::ACTION_PARAM_INTEGER, &bRun,
             CSWSObject::ACTION_PARAM_FLOAT, &vDestination.m_fX,
             CSWSObject::ACTION_PARAM_FLOAT, &vDestination.m_fY,
@@ -635,7 +635,7 @@ int CSWVirtualMachineCommands::ExecuteCommandActionJumpToPoint(
     unsigned long oidArea;
     Vector vPosition(-1.0f, -1.0f, -1.0f);
     Vector vOrientation;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     if (g_pVirtualMachine->StackPopEngineStructure(STRUCTURE_LOCATION,
                                                   (void**)&pLocation) == 0)
@@ -662,22 +662,22 @@ int CSWVirtualMachineCommands::ExecuteCommandActionJumpToPoint(
     {
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
         if (pServerExoApp->GetObjectArray()->GetGameObject(m_oidObject,
-                                                           &pGameObject) ==
+                                                           &pObject) ==
                 CGameObjectArray::SUCCESS &&
-            pGameObject->AsSWSCreature() != NULL &&
-            pGameObject->AsSWSCreature()->m_bCommandable != 0)
+            pObject->AsSWSCreature() != NULL &&
+            pObject->AsSWSCreature()->m_bCommandable != 0)
         {
-            CSWSArea* pArea = pGameObject->AsSWSCreature()->GetArea();
-            CGameObject* pAreaGameObject =
-                pArea != NULL ? (CGameObject*)pArea : NULL;
-            oidArea = pAreaGameObject->GetId();
-            if (pAreaGameObject->m_nObjectType ==
+            CSWSArea* pCreatureArea = pObject->AsSWSCreature()->GetArea();
+            CGameObject* pArea =
+                pCreatureArea != NULL ? (CGameObject*)pCreatureArea : NULL;
+            oidArea = pArea->GetId();
+            if (pArea->m_nObjectType ==
                 CGameObject::OBJECT_TYPE_AREA)
             {
                 float fTimeout = 20.0f;
                 if (nCommand == COMMAND_ACTION_JUMP_TO_POINT)
                 {
-                    ((CSWSObject*)pGameObject)->AddAction(
+                    ((CSWSObject*)pObject)->AddAction(
                         CSWSObject::ACTION_JUMP_TO_POINT,
                         CSWSObject::ACTION_GROUP_NEW,
                         CSWSObject::ACTION_PARAM_FLOAT, &vPosition.m_fX,
@@ -692,7 +692,7 @@ int CSWVirtualMachineCommands::ExecuteCommandActionJumpToPoint(
                         0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
                     return 0;
                 }
-                ((CSWSObject*)pGameObject)->AddActionToFront(
+                ((CSWSObject*)pObject)->AddActionToFront(
                     CSWSObject::ACTION_JUMP_TO_POINT,
                     CSWSObject::ACTION_GROUP_NEW,
                     CSWSObject::ACTION_PARAM_FLOAT, &vPosition.m_fX,
@@ -715,7 +715,7 @@ int CSWVirtualMachineCommands::ExecuteCommandActionLockActions(int nCommand,
                                                                int nArgs)
 {
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     unsigned long oidTarget;
 
     if (g_pVirtualMachine->StackPopObject(&oidTarget) == 0)
@@ -723,18 +723,18 @@ int CSWVirtualMachineCommands::ExecuteCommandActionLockActions(int nCommand,
         return -2001;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pGameObject = pServerExoApp->GetGameObject(m_oidObject);
-    if (pGameObject != NULL && pGameObject->AsSWSObject() != NULL)
+    pObject = pServerExoApp->GetGameObject(m_oidObject);
+    if (pObject != NULL && pObject->AsSWSObject() != NULL)
     {
         if (nCommand == 483)
         {
-            pGameObject->AsSWSObject()->AddUnlockObjectAction(oidTarget,
+            pObject->AsSWSObject()->AddUnlockObjectAction(oidTarget,
                                                               OBJECT_INVALID, 0);
             return 0;
         }
         if (nCommand == 484)
         {
-            pGameObject->AsSWSObject()->AddLockObjectAction(oidTarget);
+            pObject->AsSWSObject()->AddLockObjectAction(oidTarget);
         }
     }
     return 0;
@@ -1362,7 +1362,7 @@ int CSWVirtualMachineCommands::ExecuteCommandActionUseTalent(int nCommand,
         int nTalentId = pTalent->m_nID;
         unsigned char nMultiClass = pTalent->m_nMultiClass;
         unsigned long oidItem = pTalent->m_oidItem;
-        int nItemProperty = pTalent->m_nItemPropertyIndex;
+        int nItemPropertyIndex = pTalent->m_nItemPropertyIndex;
         unsigned char nCasterLevel = pTalent->m_nCasterLevel;
         unsigned char nMetaType = pTalent->m_nMetaType;
 
@@ -1380,7 +1380,7 @@ int CSWVirtualMachineCommands::ExecuteCommandActionUseTalent(int nCommand,
                 }
                 pCreature->AddUseTalentOnObjectActions(
                     nTalentType, nTalentId, oidTarget, nMultiClass, oidItem,
-                    nItemProperty, nCasterLevel, nMetaType);
+                    nItemPropertyIndex, nCasterLevel, nMetaType);
             }
             else if (nCommand == COMMAND_ACTION_USE_TALENT_AT_LOCATION)
             {
@@ -1392,7 +1392,7 @@ int CSWVirtualMachineCommands::ExecuteCommandActionUseTalent(int nCommand,
                 }
                 pCreature->AddUseTalentAtLocationActions(
                     nTalentType, nTalentId, pLocation->m_vPosition,
-                    nMultiClass, oidItem, nItemProperty, nCasterLevel,
+                    nMultiClass, oidItem, nItemPropertyIndex, nCasterLevel,
                     nMetaType);
                 delete pLocation;
             }
@@ -1549,8 +1549,8 @@ int CSWVirtualMachineCommands::ExecuteCommandAddToParty(int nCommand, int nArgs)
     unsigned long oidPC;
     unsigned long oidPartyLeader;
     CServerExoApp* pServerExoApp;
-    CSWSCreature* pCreature;
-    CSWSCreature* pCreature2;
+    CSWSCreature* pLeader;
+    CSWSCreature* pPC;
     CSWSFaction* pFaction;
 
     if (g_pVirtualMachine->StackPopObject(&oidPC) == 0)
@@ -1562,14 +1562,14 @@ int CSWVirtualMachineCommands::ExecuteCommandAddToParty(int nCommand, int nArgs)
         return -2001;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pCreature =
+    pLeader =
         (CSWSCreature*)pServerExoApp->GetCreatureByGameObjectID(oidPartyLeader);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pCreature2 = pServerExoApp->GetCreatureByGameObjectID((unsigned int)oidPC);
-    if (pCreature != NULL && pCreature->m_nAreaWaitState != 0 &&
-        pCreature2 != 0 && pCreature2->m_nAreaWaitState != 0)
+    pPC = pServerExoApp->GetCreatureByGameObjectID((unsigned int)oidPC);
+    if (pLeader != NULL && pLeader->m_nAreaWaitState != 0 &&
+        pPC != 0 && pPC->m_nAreaWaitState != 0)
     {
-        pFaction = pCreature->GetFaction();
+        pFaction = pLeader->GetFaction();
         if (pFaction != NULL)
         {
             pFaction->AddMember((unsigned int)oidPC, 0);
@@ -1752,17 +1752,17 @@ int CSWVirtualMachineCommands::ExecuteCommandAdjustAlignment(int nCommand, int n
 int CSWVirtualMachineCommands::ExecuteCommandAdjustReputation(int nCommand,
                                                               int nArgs)
 {
-    unsigned long oidResult;
+    unsigned long oidTarget;
     unsigned long oidSourceFactionMember;
     int nAdjustment;
     CServerExoApp* pServerExoApp;
-    CSWSCreature* pCreature;
-    CSWSCreature* pCreature2;
-    int nResult;
+    CSWSCreature* pSource;
+    CSWSCreature* pTarget;
+    int nFactionId;
 
-    oidResult = OBJECT_INVALID;
+    oidTarget = OBJECT_INVALID;
     oidSourceFactionMember = OBJECT_INVALID;
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    if (g_pVirtualMachine->StackPopObject(&oidTarget) == 0)
     {
         return -2001;
     }
@@ -1775,18 +1775,18 @@ int CSWVirtualMachineCommands::ExecuteCommandAdjustReputation(int nCommand,
         return -2001;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pCreature = pServerExoApp->GetCreatureByGameObjectID(oidSourceFactionMember);
-    if (pCreature == 0 || pCreature->m_bPlotObject == FALSE)
+    pSource = pServerExoApp->GetCreatureByGameObjectID(oidSourceFactionMember);
+    if (pSource == 0 || pSource->m_bPlotObject == FALSE)
     {
         pServerExoApp = g_pAppManager->m_pServerExoApp;
-        pCreature2 =
-            (CSWSCreature*)pServerExoApp->GetCreatureByGameObjectID(oidResult);
-        if (pCreature2 != NULL)
+        pTarget =
+            (CSWSCreature*)pServerExoApp->GetCreatureByGameObjectID(oidTarget);
+        if (pTarget != NULL)
         {
             pServerExoApp = g_pAppManager->m_pServerExoApp;
-            if (pServerExoApp->GetFactionOfObject(oidSourceFactionMember, &nResult) == 1)
+            if (pServerExoApp->GetFactionOfObject(oidSourceFactionMember, &nFactionId) == 1)
             {
-                pCreature2->AdjustReputation(nResult, nAdjustment);
+                pTarget->AdjustReputation(nFactionId, nAdjustment);
             }
         }
     }
@@ -2025,19 +2025,19 @@ int CSWVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommand,
 // PC 0x005B0880 GOG 0x005B08F0 Xbox 0x00231440
 int CSWVirtualMachineCommands::ExecuteCommandAttack(int nCommand, int nArgs)
 {
-    int nResult;
-    unsigned long oidResult;
+    int bPassive;
+    unsigned long oidTarget;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
 
-    nResult = 0;
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    bPassive = 0;
+    if (g_pVirtualMachine->StackPopObject(&oidTarget) == 0)
     {
         return -2001;
     }
     if (nArgs >= 2)
     {
-        if (g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+        if (g_pVirtualMachine->StackPopInteger(&bPassive) == 0)
         {
             return -2001;
         }
@@ -2047,7 +2047,7 @@ int CSWVirtualMachineCommands::ExecuteCommandAttack(int nCommand, int nArgs)
         (CSWSCreature*)pServerExoApp->GetCreatureByGameObjectID(m_oidObject);
     if (pCreature != NULL)
     {
-        pCreature->AddAttackActions(oidResult, 0, 0, nResult, 0, 0, 0, 1, 10009,
+        pCreature->AddAttackActions(oidTarget, 0, 0, bPassive, 0, 0, 0, 1, 10009,
                                     1500, 1, 0, 0, 4, 0);
     }
     return 0;
@@ -2056,22 +2056,22 @@ int CSWVirtualMachineCommands::ExecuteCommandAttack(int nCommand, int nArgs)
 int CSWVirtualMachineCommands::ExecuteCommandCutsceneAttack(int nCommand,
                                                             int nArgs)
 {
-    unsigned long oidResult;
-    int nResult;
+    unsigned long oidTarget;
+    int nAnimation;
     int nAttackResult;
     int nDamage;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
 
-    oidResult = OBJECT_INVALID;
-    nResult = 0;
+    oidTarget = OBJECT_INVALID;
+    nAnimation = 0;
     nAttackResult = 0;
     nDamage = 0;
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    if (g_pVirtualMachine->StackPopObject(&oidTarget) == 0)
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&nAnimation) == 0)
     {
         return -2001;
     }
@@ -2088,7 +2088,7 @@ int CSWVirtualMachineCommands::ExecuteCommandCutsceneAttack(int nCommand,
         (CSWSCreature*)pServerExoApp->GetCreatureByGameObjectID(m_oidObject);
     if (pCreature != NULL)
     {
-        pCreature->AddCutsceneAttackActions(oidResult, nResult, nAttackResult,
+        pCreature->AddCutsceneAttackActions(oidTarget, nAnimation, nAttackResult,
                                             nDamage);
     }
     return 0;
@@ -2301,7 +2301,7 @@ int CSWVirtualMachineCommands::ExecuteCommandCastSpell(int nCommand, int nArgs)
 
     int nSpell;
     BOOL bLocation = FALSE;
-    BOOL bInstantSpell = FALSE;
+    BOOL bInstant = FALSE;
     int nDomainLevel;
     BOOL bCheat;
     int nMetaMagic;
@@ -2349,7 +2349,7 @@ int CSWVirtualMachineCommands::ExecuteCommandCastSpell(int nCommand, int nArgs)
     if ((nCommand == COMMAND_ACTION_CAST_SPELL_AT_OBJECT ||
          nCommand == COMMAND_ACTION_CAST_SPELL_AT_LOCATION) && nArgs >= 7)
     {
-        if (g_pVirtualMachine->StackPopInteger(&bInstantSpell) == 0)
+        if (g_pVirtualMachine->StackPopInteger(&bInstant) == 0)
             return ERROR_STACK_POP;
     }
     if (nSpell > g_pRules->m_pSpellArray->GetNumSpells() || nSpell < 0)
@@ -2389,7 +2389,7 @@ int CSWVirtualMachineCommands::ExecuteCommandCastSpell(int nCommand, int nArgs)
         if (pCreature != NULL)
             pCreature->AddCastSpellActions(nSpell, 0, 0, 0, 0,
                 lTarget.m_vPosition, oidTarget, 0, bLocation, 0, 1,
-                (unsigned char)nProjectilePath, bInstantSpell,
+                (unsigned char)nProjectilePath, bInstant,
                 CSWSCreature::SPELL_ACTION_OPTION10_UNSET,
                 CSWSCreature::SPELL_ACTION_OPTION11_UNSET, 0);
         else if (pPlaceable != NULL)
@@ -2438,7 +2438,7 @@ int CSWVirtualMachineCommands::ExecuteCommandCastSpell(int nCommand, int nArgs)
         }
         pCreature->AddCastSpellActions(nSpell, nMultiClass, nDomainLevel, 0, 0,
             lTarget.m_vPosition, oidTarget, 0, bLocation, 0, 0,
-            (unsigned char)nProjectilePath, bInstantSpell,
+            (unsigned char)nProjectilePath, bInstant,
             CSWSCreature::SPELL_ACTION_OPTION10_UNSET, nCasterLevel, 0);
         return 0;
     }
@@ -2905,7 +2905,7 @@ int CSWVirtualMachineCommands::ExecuteCommandDistanceConversions(int nCommand,
                                                                  int nArgs)
 {
     float fDistance;
-    float fResult;
+    float fMeters;
 
     if (g_pVirtualMachine->StackPopFloat(&fDistance) == 0)
     {
@@ -2915,14 +2915,14 @@ int CSWVirtualMachineCommands::ExecuteCommandDistanceConversions(int nCommand,
     switch (nCommand)
     {
     case 218:
-        fResult = fDistance * 0.3048f;
+        fMeters = fDistance * 0.3048f;
         break;
     case 219:
-        fResult = fDistance * 0.91439998f;
+        fMeters = fDistance * 0.91439998f;
         break;
     }
 
-    return g_pVirtualMachine->StackPushFloat(fResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fMeters) != 0 ? 0 : -2000;
 }
 // PC 0x005B21E0 GOG 0x005B2250 Xbox 0x00232CB0
 int CSWVirtualMachineCommands::ExecuteCommandDoDoorAction(int nCommand, int nArgs)
@@ -3019,7 +3019,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectAbilityDecrease(int nCommand,
 {
     int nAbility;
     int nModifyBy;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -3035,26 +3035,26 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectAbilityDecrease(int nCommand,
     {
         nAbility = CSWSEffectListHandler::EFFECT_ABILITY_STRENGTH;
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_ABILITY_DECREASE;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_ABILITY_DECREASE;
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nAbility);
-    pGameEffect->SetInteger(1, nModifyBy);
+    pEffect->SetInteger(0, nAbility);
+    pEffect->SetInteger(1, nModifyBy);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B2670 GOG 0x005B26E0 Xbox 0x002330F0
@@ -3063,7 +3063,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectAbilityIncrease(int nCommand,
 {
     int nAbilityToIncrease;
     int nModifyBy;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -3080,26 +3080,26 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectAbilityIncrease(int nCommand,
     {
         nAbilityToIncrease = CSWSEffectListHandler::EFFECT_ABILITY_STRENGTH;
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_ABILITY_INCREASE;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_ABILITY_INCREASE;
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nAbilityToIncrease);
-    pGameEffect->SetInteger(1, nModifyBy);
+    pEffect->SetInteger(0, nAbilityToIncrease);
+    pEffect->SetInteger(1, nModifyBy);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B27E0 GOG 0x005B2850 Xbox 0x00233210
@@ -3108,8 +3108,8 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectACDecrease(int nCommand,
 {
     int nValue;
     int nModifyType;
-    int nResult;
-    CGameEffect* pGameEffect;
+    int nDamageType;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -3121,8 +3121,8 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectACDecrease(int nCommand,
     {
         return -2001;
     }
-    nResult = CSWSEffectListHandler::DAMAGE_FLAG_PHYSICAL;
-    if (nArgs >= 3 && g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+    nDamageType = CSWSEffectListHandler::DAMAGE_FLAG_PHYSICAL;
+    if (nArgs >= 3 && g_pVirtualMachine->StackPopInteger(&nDamageType) == 0)
     {
         return -2001;
     }
@@ -3130,28 +3130,28 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectACDecrease(int nCommand,
     {
         nModifyType = 0;
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_AC_DECREASE;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_AC_DECREASE;
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nModifyType);
-    pGameEffect->SetInteger(1, nValue);
-    pGameEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
-    pGameEffect->SetInteger(5, nResult);
+    pEffect->SetInteger(0, nModifyType);
+    pEffect->SetInteger(1, nValue);
+    pEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
+    pEffect->SetInteger(5, nDamageType);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B29A0 GOG 0x005B2A10 Xbox 0x00233380
@@ -3160,8 +3160,8 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectACIncrease(int nCommand,
 {
     int nValue;
     int nModifyType;
-    int nResult;
-    CGameEffect* pGameEffect;
+    int nDamageType;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -3173,8 +3173,8 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectACIncrease(int nCommand,
     {
         return -2001;
     }
-    nResult = CSWSEffectListHandler::DAMAGE_FLAG_PHYSICAL;
-    if (nArgs >= 3 && g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+    nDamageType = CSWSEffectListHandler::DAMAGE_FLAG_PHYSICAL;
+    if (nArgs >= 3 && g_pVirtualMachine->StackPopInteger(&nDamageType) == 0)
     {
         return -2001;
     }
@@ -3182,28 +3182,28 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectACIncrease(int nCommand,
     {
         nModifyType = 0;
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_AC_INCREASE;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_AC_INCREASE;
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nModifyType);
-    pGameEffect->SetInteger(1, nValue);
-    pGameEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
-    pGameEffect->SetInteger(5, nResult);
+    pEffect->SetInteger(0, nModifyType);
+    pEffect->SetInteger(1, nValue);
+    pEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
+    pEffect->SetInteger(5, nDamageType);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B2B60 GOG 0x005B2BD0 Xbox 0x002334F0
@@ -3215,7 +3215,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectAreaEffect(int nCommand,
     CExoString sOnEnterScript;
     CExoString sHeartbeatScript;
     CExoString sOnExitScript;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CGameObject* pGameObject;
 
     if (g_pVirtualMachine->StackPopInteger(&nAreaEffectId) == 0 ||
@@ -3226,18 +3226,18 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectAreaEffect(int nCommand,
         return ERROR_STACK_POP;
     }
 
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_AREA_OF_EFFECT;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_AREA_OF_EFFECT;
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nAreaEffectId);
-    pGameEffect->SetFloat(0, 0.0f);
-    pGameEffect->SetFloat(1, 0.0f);
-    pGameEffect->SetFloat(2, 0.0f);
-    pGameEffect->SetString(0, sOnEnterScript);
-    pGameEffect->SetString(1, sHeartbeatScript);
-    pGameEffect->SetString(2, sOnExitScript);
+    pEffect->SetInteger(0, nAreaEffectId);
+    pEffect->SetFloat(0, 0.0f);
+    pEffect->SetFloat(1, 0.0f);
+    pEffect->SetFloat(2, 0.0f);
+    pEffect->SetString(0, sOnEnterScript);
+    pEffect->SetString(1, sHeartbeatScript);
+    pEffect->SetString(2, sOnExitScript);
 
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     if (pServerExoApp->GetObjectArray()
@@ -3245,14 +3245,14 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectAreaEffect(int nCommand,
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
     if (g_pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT,
-                                                  pGameEffect) == 0)
+                                                  pEffect) == 0)
     {
         return ERROR_STACK_PUSH;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B2DE0 GOG 0x005B2E50 Xbox 0x002336E0
@@ -3261,7 +3261,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectAttackDecrease(int nCommand,
 {
     int nPenalty;
     int nModifierType;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -3278,27 +3278,27 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectAttackDecrease(int nCommand,
     {
         nModifierType = CSWSEffectListHandler::ATTACK_BONUS_MISC;
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_ATTACK_DECREASE;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_ATTACK_DECREASE;
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nPenalty);
-    pGameEffect->SetInteger(1, nModifierType);
-    pGameEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
+    pEffect->SetInteger(0, nPenalty);
+    pEffect->SetInteger(1, nModifierType);
+    pEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B2F60 GOG 0x005B2FD0 Xbox 0x00233820
@@ -3307,7 +3307,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectAttackIncrease(int nCommand,
 {
     int nBonus;
     int nModifierType;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -3324,27 +3324,27 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectAttackIncrease(int nCommand,
     {
         nModifierType = CSWSEffectListHandler::ATTACK_BONUS_MISC;
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_ATTACK_INCREASE;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_ATTACK_INCREASE;
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nBonus);
-    pGameEffect->SetInteger(1, nModifierType);
-    pGameEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
+    pEffect->SetInteger(0, nBonus);
+    pEffect->SetInteger(1, nModifierType);
+    pEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B30E0 GOG 0x005B3150 Xbox 0x00233960
@@ -3355,7 +3355,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectBeam(int nCommand, int nArgs)
     unsigned long oidEffector;
     int nBodyPart;
     BOOL bMissEffect = FALSE;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
 
     if (g_pVirtualMachine->StackPopInteger(&nBeamVisualEffect) == 0)
     {
@@ -3373,28 +3373,28 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectBeam(int nCommand, int nArgs)
     {
         return ERROR_STACK_POP;
     }
-    pGameEffect = new CGameEffect(1);
+    pEffect = new CGameEffect(1);
     if (CLoopingVisualEffect::GetIsBeam(nBeamVisualEffect) == 0)
     {
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
     }
     else
     {
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_BEAM;
-        pGameEffect->SetCreator(m_oidObject);
-        pGameEffect->SetInteger(0, nBeamVisualEffect);
-        pGameEffect->SetInteger(1, nBodyPart);
-        pGameEffect->SetInteger(2, bMissEffect);
-        pGameEffect->SetObjectID(0, oidEffector);
-        pGameEffect->m_nSubType =
-            (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_BEAM;
+        pEffect->SetCreator(m_oidObject);
+        pEffect->SetInteger(0, nBeamVisualEffect);
+        pEffect->SetInteger(1, nBodyPart);
+        pEffect->SetInteger(2, bMissEffect);
+        pEffect->SetObjectID(0, oidEffector);
+        pEffect->m_nSubType =
+            (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
             SUBTYPE_MAGICAL;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return ERROR_STACK_PUSH;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B3270 GOG 0x005B32E0 Xbox 0x00233AB0
@@ -3439,16 +3439,16 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectCrush(int nCommand, int nArgs
 int CSWVirtualMachineCommands::ExecuteCommandEffectComplex(int nCommand, int nArgs)
 {
 
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CGameObject* pGameObject;
     CServerExoApp* pServerExoApp;
 
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
     switch (nCommand)
     {
     case COMMAND_EFFECT_ENTANGLE:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_ENTANGLE;
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_ENTANGLE;
         break;
     case COMMAND_EFFECT_DEATH:
         {
@@ -3461,37 +3461,37 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectComplex(int nCommand, int nAr
             {
                 return ERROR_STACK_POP;
             }
-            pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_DEATH;
-            pGameEffect->SetInteger(0, bSpectacularDeath);
-            pGameEffect->SetInteger(1, bDisplayFeedback);
-            pGameEffect->SetInteger(2, bNoFadeAway);
+            pEffect->m_nType = CSWSEffectListHandler::EFFECT_DEATH;
+            pEffect->SetInteger(0, bSpectacularDeath);
+            pEffect->SetInteger(1, bDisplayFeedback);
+            pEffect->SetInteger(2, bNoFadeAway);
         }
         break;
     case COMMAND_EFFECT_KNOCKDOWN:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_KNOCKDOWN;
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_KNOCKDOWN;
         break;
     case COMMAND_EFFECT_PARALYZE:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
-        pGameEffect->SetInteger(0, CSWSEffectListHandler::STATE_HOLD);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
+        pEffect->SetInteger(0, CSWSEffectListHandler::STATE_HOLD);
         break;
     case COMMAND_EFFECT_SLEEP:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
-        pGameEffect->SetInteger(0, CSWSEffectListHandler::STATE_SLEEP);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
+        pEffect->SetInteger(0, CSWSEffectListHandler::STATE_SLEEP);
         break;
     case COMMAND_EFFECT_CONFUSED:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
-        pGameEffect->SetInteger(0, CSWSEffectListHandler::STATE_CONFUSION);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
+        pEffect->SetInteger(0, CSWSEffectListHandler::STATE_CONFUSION);
         break;
     case COMMAND_EFFECT_FRIGHTENED:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
-        pGameEffect->SetInteger(0, CSWSEffectListHandler::STATE_FEAR);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
+        pEffect->SetInteger(0, CSWSEffectListHandler::STATE_FEAR);
         break;
     case COMMAND_EFFECT_STUNNED:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
-        pGameEffect->SetInteger(0, CSWSEffectListHandler::STATE_STUN);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
+        pEffect->SetInteger(0, CSWSEffectListHandler::STATE_STUN);
         break;
     case COMMAND_EFFECT_HASTE:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_HASTE;
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_HASTE;
         break;
     case COMMAND_EFFECT_REGENERATE:
         {
@@ -3506,13 +3506,13 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectComplex(int nCommand, int nAr
                 return ERROR_STACK_POP;
             }
             int nInterval = (int)(fIntervalSeconds * EFFECT_MILLISECONDS_PER_SECOND);
-            pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_REGENERATE;
-            pGameEffect->SetInteger(0, nAmount);
-            pGameEffect->SetInteger(1, nInterval);
+            pEffect->m_nType = CSWSEffectListHandler::EFFECT_REGENERATE;
+            pEffect->SetInteger(0, nAmount);
+            pEffect->SetInteger(1, nInterval);
         }
         break;
     case COMMAND_EFFECT_ASSURED_HIT:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_ASSUREDHIT;
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_ASSUREDHIT;
         break;
     case COMMAND_EFFECT_ASSURED_DEFLECTION:
         {
@@ -3521,18 +3521,18 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectComplex(int nCommand, int nAr
             {
                 return ERROR_STACK_POP;
             }
-            pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_ASSUREDDEFLECTION;
-            pGameEffect->SetInteger(0, bReturn);
+            pEffect->m_nType = CSWSEffectListHandler::EFFECT_ASSUREDDEFLECTION;
+            pEffect->SetInteger(0, bReturn);
         }
         break;
     int nInteger2;
     case COMMAND_EFFECT_TIME_STOP:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_TIMESTOP;
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_TIMESTOP;
         break;
     case COMMAND_EFFECT_DISPEL_MAGIC_BEST:
         {
             int nCasterLevel;
-            pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_DISPEL_BEST_MAGIC;
+            pEffect->m_nType = CSWSEffectListHandler::EFFECT_DISPEL_BEST_MAGIC;
             if (g_pVirtualMachine->StackPopInteger(&nCasterLevel) == 0)
             {
                 return ERROR_STACK_POP;
@@ -3542,7 +3542,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectComplex(int nCommand, int nAr
     case COMMAND_EFFECT_DISPEL_MAGIC_ALL:
         {
             int nCasterLevel;
-            pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_DISPEL_ALL_MAGIC;
+            pEffect->m_nType = CSWSEffectListHandler::EFFECT_DISPEL_ALL_MAGIC;
             if (g_pVirtualMachine->StackPopInteger(&nCasterLevel) == 0)
             {
                 return ERROR_STACK_POP;
@@ -3556,67 +3556,67 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectComplex(int nCommand, int nAr
             {
                 return ERROR_STACK_POP;
             }
-            pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_DISGUISE;
-            pGameEffect->SetInteger(0, nDisguise);
-            pGameEffect->SetInteger(1, 0);
+            pEffect->m_nType = CSWSEffectListHandler::EFFECT_DISGUISE;
+            pEffect->SetInteger(0, nDisguise);
+            pEffect->SetInteger(1, 0);
         }
         break;
     case COMMAND_EFFECT_FORCE_RESISTED:
         {
             unsigned long oidSource = OBJECT_INVALID;
-            pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_FORCERESISTED;
+            pEffect->m_nType = CSWSEffectListHandler::EFFECT_FORCERESISTED;
             if (g_pVirtualMachine->StackPopObject(&oidSource) == 0)
             {
                 return ERROR_STACK_POP;
             }
-            pGameEffect->SetObjectID(0, oidSource);
+            pEffect->SetObjectID(0, oidSource);
         }
         break;
     case COMMAND_EFFECT_FORCE_FIZZLE:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_FORCEFIZZLE;
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_FORCEFIZZLE;
         break;
     case COMMAND_EFFECT_DROID_CONFUSED:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
-        pGameEffect->SetInteger(0, CSWSEffectListHandler::STATE_DROID_CONFUSED);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
+        pEffect->SetInteger(0, CSWSEffectListHandler::STATE_DROID_CONFUSED);
         break;
     case COMMAND_EFFECT_MIND_TRICK:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
-        pGameEffect->SetInteger(0, CSWSEffectListHandler::STATE_MIND_TRICK_18);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
+        pEffect->SetInteger(0, CSWSEffectListHandler::STATE_MIND_TRICK_18);
         break;
     case COMMAND_EFFECT_DROID_SCRAMBLE:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
-        pGameEffect->SetInteger(0, CSWSEffectListHandler::STATE_MIND_TRICK_19);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
+        pEffect->SetInteger(0, CSWSEffectListHandler::STATE_MIND_TRICK_19);
         break;
     case COMMAND_EFFECT_CUTSCENE_HORRIFIED:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
-        pGameEffect->SetInteger(0, CSWSEffectListHandler::STATE_HORRIFIED);
-        pGameEffect->SetInteger(1, 1);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
+        pEffect->SetInteger(0, CSWSEffectListHandler::STATE_HORRIFIED);
+        pEffect->SetInteger(1, 1);
         break;
     case COMMAND_EFFECT_CUTSCENE_PARALYZE:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
-        pGameEffect->SetInteger(0, CSWSEffectListHandler::STATE_HOLD);
-        pGameEffect->SetInteger(1, 1);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
+        pEffect->SetInteger(0, CSWSEffectListHandler::STATE_HOLD);
+        pEffect->SetInteger(1, 1);
         break;
     case COMMAND_EFFECT_CUTSCENE_STUNNED:
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
-        pGameEffect->SetInteger(0, CSWSEffectListHandler::STATE_STUN);
-        pGameEffect->SetInteger(1, 1);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
+        pEffect->SetInteger(0, CSWSEffectListHandler::STATE_STUN);
+        pEffect->SetInteger(1, 1);
         break;
     }
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if (pServerExoApp->GetObjectArray()->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS && pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return ERROR_STACK_PUSH;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B3A50 GOG 0x005B3AC0 Xbox 0x00234200
@@ -3624,32 +3624,32 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectConcealment(int nCommand,
                                                                int nArgs)
 {
     int nPercentage;
-    CGameEffect* pGameEffect2;
+    CGameEffect* pEffect;
 
     if (g_pVirtualMachine->StackPopInteger(&nPercentage) == 0)
     {
         return -2001;
     }
-    pGameEffect2 = new CGameEffect(1);
+    pEffect = new CGameEffect(1);
     if (nPercentage < 1 || nPercentage > 100)
     {
-        pGameEffect2->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
     }
     else
     {
-        pGameEffect2->SetCreator(m_oidObject);
-        pGameEffect2->m_nSubType =
-            (pGameEffect2->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+        pEffect->SetCreator(m_oidObject);
+        pEffect->m_nSubType =
+            (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
             SUBTYPE_MAGICAL;
-        pGameEffect2->m_nType = CSWSEffectListHandler::EFFECT_CONCEALMENT;
-        pGameEffect2->SetInteger(0, nPercentage);
-        pGameEffect2->SetInteger(1, (unsigned char)g_pRules->m_nNumRaces);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_CONCEALMENT;
+        pEffect->SetInteger(0, nPercentage);
+        pEffect->SetInteger(1, (unsigned char)g_pRules->m_nNumRaces);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect2) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect2;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B3B90 GOG 0x005B3C00 Xbox 0x002342E0
@@ -3659,7 +3659,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamage(int nCommand, int nArg
     int nDamageAmount;
     int nDamageType;
     int nDamagePower;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CGameObject* pGameObject;
     CServerExoApp* pServerExoApp;
 
@@ -3703,33 +3703,33 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamage(int nCommand, int nArg
     {
         nDamagePower = CSWSEffectListHandler::DAMAGE_POWER_NORMAL;
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE;
-    pGameEffect->SetNumIntegers(21);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE;
+    pEffect->SetNumIntegers(21);
     for (int nDamageIndex = 0; nDamageIndex < 15; ++nDamageIndex)
     {
-        pGameEffect->SetInteger(nDamageIndex, -1);
+        pEffect->SetInteger(nDamageIndex, -1);
     }
-    pGameEffect->SetInteger(Log_Base2(nDamageType), nDamageAmount);
-    pGameEffect->SetInteger(14, nDamageAmount);
-    pGameEffect->SetInteger(16, 1000);
-    pGameEffect->SetInteger(17, nDamageType);
-    pGameEffect->SetInteger(18, nDamagePower);
+    pEffect->SetInteger(Log_Base2(nDamageType), nDamageAmount);
+    pEffect->SetInteger(14, nDamageAmount);
+    pEffect->SetInteger(16, 1000);
+    pEffect->SetInteger(17, nDamageType);
+    pEffect->SetInteger(18, nDamagePower);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if (pServerExoApp->GetObjectArray()
             ->GetGameObject(m_oidObject, &pGameObject) == CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return ERROR_STACK_PUSH;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B3E00 GOG 0x005B3E70 Xbox 0x002344F0
@@ -3738,7 +3738,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageDecrease(int nCommand,
 {
     int nPenalty;
     int nDamageType;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -3759,27 +3759,27 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageDecrease(int nCommand,
     {
         nDamageType = CSWSEffectListHandler::DAMAGE_FLAG_UNIVERSAL;
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_DECREASE;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_DECREASE;
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nPenalty);
-    pGameEffect->SetInteger(1, nDamageType);
-    pGameEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
+    pEffect->SetInteger(0, nPenalty);
+    pEffect->SetInteger(1, nDamageType);
+    pEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B3FA0 GOG 0x005B4010 Xbox 0x00234640
@@ -3787,7 +3787,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageImmunityDecrease(
     int nCommand, int nArgs)
 {
     CGameEffect* pEffect;
-    int nAmount;
+    int nPercentImmunity;
     int nDamageType;
 
     pEffect = new CGameEffect(1);
@@ -3796,20 +3796,20 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageImmunityDecrease(
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nAmount) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&nPercentImmunity) == 0)
     {
         return -2001;
     }
-    if (nAmount <= 100)
+    if (nPercentImmunity <= 100)
     {
-        if (nAmount < -100)
+        if (nPercentImmunity < -100)
         {
-            nAmount = -100;
+            nPercentImmunity = -100;
         }
     }
     else
     {
-        nAmount = 100;
+        nPercentImmunity = 100;
     }
     if (nDamageType < 0 ||
         nDamageType > CSWSEffectListHandler::DAMAGE_FLAG_POISON)
@@ -3821,7 +3821,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageImmunityDecrease(
         SUBTYPE_MAGICAL;
     pEffect->SetCreator(m_oidObject);
     pEffect->SetInteger(0, nDamageType);
-    pEffect->SetInteger(1, nAmount);
+    pEffect->SetInteger(1, nPercentImmunity);
     if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
@@ -3834,7 +3834,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageImmunityIncrease(
     int nCommand, int nArgs)
 {
     CGameEffect* pEffect;
-    int nAmount;
+    int nPercentImmunity;
     int nDamageType;
 
     pEffect = new CGameEffect(1);
@@ -3843,20 +3843,20 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageImmunityIncrease(
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nAmount) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&nPercentImmunity) == 0)
     {
         return -2001;
     }
-    if (nAmount <= 100)
+    if (nPercentImmunity <= 100)
     {
-        if (nAmount < 0)
+        if (nPercentImmunity < 0)
         {
-            nAmount = 0;
+            nPercentImmunity = 0;
         }
     }
     else
     {
-        nAmount = 100;
+        nPercentImmunity = 100;
     }
     if (nDamageType < 0 ||
         nDamageType > CSWSEffectListHandler::DAMAGE_FLAG_POISON)
@@ -3868,7 +3868,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageImmunityIncrease(
         SUBTYPE_MAGICAL;
     pEffect->SetCreator(m_oidObject);
     pEffect->SetInteger(0, nDamageType);
-    pEffect->SetInteger(1, nAmount);
+    pEffect->SetInteger(1, nPercentImmunity);
     if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
@@ -3882,7 +3882,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageIncrease(int nCommand,
 {
     int nBonus;
     int nDamageType;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -3903,27 +3903,27 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageIncrease(int nCommand,
     {
         nDamageType = CSWSEffectListHandler::DAMAGE_FLAG_UNIVERSAL;
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_INCREASE;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_INCREASE;
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nBonus);
-    pGameEffect->SetInteger(1, nDamageType);
-    pGameEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
+    pEffect->SetInteger(0, nBonus);
+    pEffect->SetInteger(1, nDamageType);
+    pEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B4400 GOG 0x005B4470 Xbox 0x002349D0
@@ -3933,7 +3933,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageReduction(int nCommand,
     int nAmount;
     int nDamagePower;
     int nLimit;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -3956,27 +3956,27 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageReduction(int nCommand,
     }
     nAmount = (nAmount < 0) ? 0 : nAmount;
     nLimit = (nLimit < 0) ? 0 : nLimit;
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_REDUCTION;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_REDUCTION;
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nAmount);
-    pGameEffect->SetInteger(1, nDamagePower);
-    pGameEffect->SetInteger(2, nLimit);
+    pEffect->SetInteger(0, nAmount);
+    pEffect->SetInteger(1, nDamagePower);
+    pEffect->SetInteger(2, nLimit);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B45B0 GOG 0x005B4620 Xbox 0x00234B40
@@ -3986,7 +3986,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageResistance(
     int nDamageType;
     int nAmount;
     int nLimit;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -4007,45 +4007,45 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageResistance(
     {
         nDamageType = CSWSEffectListHandler::DAMAGE_FLAG_UNIVERSAL;
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE;
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nDamageType);
-    pGameEffect->SetInteger(1, nAmount);
-    pGameEffect->SetInteger(2, nLimit);
+    pEffect->SetInteger(0, nDamageType);
+    pEffect->SetInteger(1, nAmount);
+    pEffect->SetInteger(2, nLimit);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B4740 GOG 0x005B47B0 Xbox 0x00234C90
 int CSWVirtualMachineCommands::ExecuteCommandEffectForceShield(int nCommand,
                                                                int nArgs)
 {
-    int nResult;
+    int nShield;
     CGameEffect* pGameEffect2;
 
-    nResult = 0;
-    if (g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+    nShield = 0;
+    if (g_pVirtualMachine->StackPopInteger(&nShield) == 0)
     {
         return -2001;
     }
     pGameEffect2 = new CGameEffect(1);
     pGameEffect2->SetCreator(m_oidObject);
     pGameEffect2->m_nType = CSWSEffectListHandler::EFFECT_FORCESHIELD;
-    pGameEffect2->SetInteger(0, nResult);
+    pGameEffect2->SetInteger(0, nShield);
     if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect2) == 0)
     {
         return -2000;
@@ -4060,7 +4060,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageShield(int nCommand,
     int nDamageAmount;
     int nRandomAmount;
     int nDamageType;
-    CGameEffect* pGameEffect2;
+    CGameEffect* pEffect;
 
     if (g_pVirtualMachine->StackPopInteger(&nDamageAmount) == 0)
     {
@@ -4087,20 +4087,20 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectDamageShield(int nCommand,
     {
         nDamageType = CSWSEffectListHandler::DAMAGE_FLAG_UNIVERSAL;
     }
-    pGameEffect2 = new CGameEffect(1);
-    pGameEffect2->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_SHIELD;
-    pGameEffect2->SetCreator(m_oidObject);
-    pGameEffect2->m_nSubType =
-        (pGameEffect2->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_SHIELD;
+    pEffect->SetCreator(m_oidObject);
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect2->SetInteger(0, nDamageAmount);
-    pGameEffect2->SetInteger(1, nRandomAmount);
-    pGameEffect2->SetInteger(2, nDamageType);
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect2) == 0)
+    pEffect->SetInteger(0, nDamageAmount);
+    pEffect->SetInteger(1, nRandomAmount);
+    pEffect->SetInteger(2, nDamageType);
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect2;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B49D0 GOG 0x005B4A40 Xbox 0x00234E80
@@ -4133,17 +4133,17 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectFactionModifier(int nCommand,
 // PC 0x005B4AF0 GOG 0x005B4B60 Xbox 0x00234F60
 int CSWVirtualMachineCommands::ExecuteCommandEffectForceBody(int nCommand, int nArgs)
 {
-    int nBonus;
+    int nLevel;
     CGameEffect* pGameEffect;
     CGameObject* pGameObject;
 
-    if (g_pVirtualMachine->StackPopInteger(&nBonus) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&nLevel) == 0)
     {
         return -2001;
     }
     pGameEffect = new CGameEffect(1);
     pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_FORCE_BODY;
-    pGameEffect->SetInteger(0, nBonus);
+    pGameEffect->SetInteger(0, nLevel);
     if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
@@ -4298,7 +4298,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectForceDrain(int nCommand,
 // PC 0x005B5180 GOG 0x005B51F0 Xbox 0x00235450
 int CSWVirtualMachineCommands::ExecuteCommandEffectHeal(int nCommand, int nArgs)
 {
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -4310,18 +4310,18 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectHeal(int nCommand, int nArgs)
     {
         return -2001;
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
     if (nArgs > 0)
     {
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_HEAL;
-        pGameEffect->SetInteger(0, nArgs);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_HEAL;
+        pEffect->SetInteger(0, nArgs);
     }
     else
     {
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
@@ -4329,28 +4329,28 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectHeal(int nCommand, int nArgs)
             CGameObjectArray::SUCCESS &&
         pGameObject->AsSWSCreature() != 0)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B52E0 GOG 0x005B5350 Xbox 0x00235550
 int CSWVirtualMachineCommands::ExecuteCommandEffectHitPointChangeWhenDying(
     int nCommand, int nArgs)
 {
-    float fChange;
+    float fHitPointChangePerRound;
     CGameEffect* pEffect;
 
-    if (g_pVirtualMachine->StackPopFloat(&fChange) == 0)
+    if (g_pVirtualMachine->StackPopFloat(&fHitPointChangePerRound) == 0)
     {
         return -2001;
     }
     pEffect = new CGameEffect(1);
-    if (fChange == 0.0f)
+    if (fHitPointChangePerRound == 0.0f)
     {
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
     }
@@ -4362,7 +4362,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectHitPointChangeWhenDying(
         pEffect->m_nSubType =
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
             CGameEffect::DURATION_TYPE_INSTANTANEOUS;
-        pEffect->SetFloat(0, fChange);
+        pEffect->SetFloat(0, fHitPointChangePerRound);
     }
     if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
@@ -4404,45 +4404,45 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectInvisibility(int nCommand,
                                                                 int nArgs)
 {
     int nInvisibilityType;
-    CGameEffect* pGameEffect2;
+    CGameEffect* pEffect;
 
     if (g_pVirtualMachine->StackPopInteger(&nInvisibilityType) == 0)
     {
         return -2001;
     }
-    pGameEffect2 = new CGameEffect(1);
+    pEffect = new CGameEffect(1);
     if (nInvisibilityType == 1 || nInvisibilityType == 2 ||
         nInvisibilityType == 4)
     {
-        pGameEffect2->SetCreator(m_oidObject);
-        pGameEffect2->m_nType = CSWSEffectListHandler::EFFECT_INVISIBILITY;
-        pGameEffect2->m_nSubType =
-            (pGameEffect2->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+        pEffect->SetCreator(m_oidObject);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_INVISIBILITY;
+        pEffect->m_nSubType =
+            (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
             SUBTYPE_MAGICAL;
-        pGameEffect2->SetInteger(0, nInvisibilityType);
-        pGameEffect2->SetInteger(1, (unsigned char)g_pRules->m_nNumRaces);
+        pEffect->SetInteger(0, nInvisibilityType);
+        pEffect->SetInteger(1, (unsigned char)g_pRules->m_nNumRaces);
     }
     else
     {
-        pGameEffect2->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect2) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect2;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B5690 GOG 0x005B5700 Xbox 0x00235810
 int CSWVirtualMachineCommands::ExecuteCommandEffectLinkEffects(int nCommand,
                                                                int nArgs)
 {
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CGameEffect* pGameEffect2;
     CGameEffect* pGameEffect3;
 
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_LINK;
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_LINK;
     if (g_pVirtualMachine->StackPopEngineStructure(STRUCTURE_EFFECT, (void**)&pGameEffect2) ==
         0)
     {
@@ -4453,39 +4453,39 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectLinkEffects(int nCommand,
     {
         return -2000;
     }
-    pGameEffect->SetLinked((CGameEffect*)pGameEffect2, pGameEffect3);
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect->SetLinked((CGameEffect*)pGameEffect2, pGameEffect3);
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetCreator(m_oidObject);
-    pGameEffect->UpdateLinked();
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    pEffect->SetCreator(m_oidObject);
+    pEffect->UpdateLinked();
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B57A0 GOG 0x005B5810 Xbox 0x002358E0
 int CSWVirtualMachineCommands::ExecuteCommandEffectMissChance(int nCommand,
                                                               int nArgs)
 {
-    int nChance;
+    int nPercentage;
     CGameEffect* pEffect;
 
-    if (g_pVirtualMachine->StackPopInteger(&nChance) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&nPercentage) == 0)
     {
         return -2001;
     }
     pEffect = new CGameEffect(1);
-    if (nChance >= 1 && nChance <= 100)
+    if (nPercentage >= 1 && nPercentage <= 100)
     {
         pEffect->m_nSubType =
             (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
             SUBTYPE_MAGICAL;
         pEffect->SetCreator(m_oidObject);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_CONCEALMENT;
-        pEffect->SetInteger(0, nChance);
+        pEffect->SetInteger(0, nPercentage);
         pEffect->SetInteger(1, CSWSEffectListHandler::MISS_CHANCE_TYPE_NORMAL);
     }
     else
@@ -4504,38 +4504,38 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectModifyAttacks(int nCommand,
                                                                  int nArgs)
 {
     int nAttacks;
-    CGameEffect* pGameEffect2;
+    CGameEffect* pEffect;
 
     if (g_pVirtualMachine->StackPopInteger(&nAttacks) == 0)
     {
         return -2001;
     }
-    pGameEffect2 = new CGameEffect(1);
+    pEffect = new CGameEffect(1);
     if (nAttacks > 5)
     {
-        pGameEffect2->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
     }
     else
     {
-        pGameEffect2->m_nType = CSWSEffectListHandler::EFFECT_MODIFYNUMATTACKS;
-        pGameEffect2->SetCreator(m_oidObject);
-        pGameEffect2->m_nSubType =
-            (pGameEffect2->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_MODIFYNUMATTACKS;
+        pEffect->SetCreator(m_oidObject);
+        pEffect->m_nSubType =
+            (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
             SUBTYPE_MAGICAL;
-        pGameEffect2->SetInteger(0, nAttacks);
+        pEffect->SetInteger(0, nAttacks);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect2) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect2;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B59F0 GOG 0x005B5A60 Xbox 0x00235A90
 int CSWVirtualMachineCommands::ExecuteCommandEffectMovementSpeedDecrease(
     int nCommand, int nArgs)
 {
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -4547,33 +4547,33 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectMovementSpeedDecrease(
     {
         return -2001;
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType =
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType =
         CSWSEffectListHandler::EFFECT_MOVEMENT_SPEED_DECREASE;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nArgs);
+    pEffect->SetInteger(0, nArgs);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B5B30 GOG 0x005B5BA0 Xbox 0x00235B80
 int CSWVirtualMachineCommands::ExecuteCommandEffectMovementSpeedIncrease(
     int nCommand, int nArgs)
 {
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -4585,26 +4585,26 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectMovementSpeedIncrease(
     {
         return -2001;
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType =
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType =
         CSWSEffectListHandler::EFFECT_MOVEMENT_SPEED_INCREASE;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nArgs);
+    pEffect->SetInteger(0, nArgs);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B5C70 GOG 0x005B5CE0 Xbox 0x00235C70
@@ -4612,31 +4612,31 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectPoison(int nCommand,
                                                           int nArgs)
 {
     int nPoisonType;
-    CGameEffect* pGameEffect2;
+    CGameEffect* pEffect;
 
     if (g_pVirtualMachine->StackPopInteger(&nPoisonType) == 0)
     {
         return -2001;
     }
-    pGameEffect2 = new CGameEffect(1);
-    pGameEffect2->m_nSubType =
-        (pGameEffect2->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect2->SetCreator(m_oidObject);
-    pGameEffect2->m_nType = CSWSEffectListHandler::EFFECT_POISON;
-    pGameEffect2->SetInteger(0, nPoisonType);
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect2) == 0)
+    pEffect->SetCreator(m_oidObject);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_POISON;
+    pEffect->SetInteger(0, nPoisonType);
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect2;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B5D70 GOG 0x005B5DE0 Xbox 0x00235D20
 int CSWVirtualMachineCommands::ExecuteCommandEffectResurrection(int nCommand,
                                                                 int nArgs)
 {
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
     int nHitPointPercent;
@@ -4645,39 +4645,39 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectResurrection(int nCommand,
     {
         return -2001;
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_RESURRECTION;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_RESURRECTION;
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nHitPointPercent);
+    pEffect->SetInteger(0, nHitPointPercent);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B5EA0 GOG 0x005B5F10 Xbox 0x00235E10
 int CSWVirtualMachineCommands::ExecuteCommandEffectSavingThrowDecrease(
     int nCommand, int nArgs)
 {
-    int nResult;
+    int nSaveType;
     int nSave;
     int nValue;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
-    nResult = 0;
+    nSaveType = 0;
     if (g_pVirtualMachine->StackPopInteger(&nSave) == 0)
     {
         return -2001;
@@ -4692,47 +4692,47 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectSavingThrowDecrease(
     }
     if (nArgs > 2)
     {
-        if (g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+        if (g_pVirtualMachine->StackPopInteger(&nSaveType) == 0)
         {
             return -2001;
         }
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SAVING_THROW_DECREASE;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_SAVING_THROW_DECREASE;
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nValue);
-    pGameEffect->SetInteger(1, nSave);
-    pGameEffect->SetInteger(2, nResult);
-    pGameEffect->SetInteger(3, (unsigned char)g_pRules->m_nNumRaces);
+    pEffect->SetInteger(0, nValue);
+    pEffect->SetInteger(1, nSave);
+    pEffect->SetInteger(2, nSaveType);
+    pEffect->SetInteger(3, (unsigned char)g_pRules->m_nNumRaces);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B6050 GOG 0x005B60C0 Xbox 0x00235F80
 int CSWVirtualMachineCommands::ExecuteCommandEffectSavingThrowIncrease(
     int nCommand, int nArgs)
 {
-    int nResult;
+    int nSaveType;
     int nSave;
     int nValue;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
-    nResult = 0;
+    nSaveType = 0;
     if (g_pVirtualMachine->StackPopInteger(&nSave) == 0)
     {
         return -2001;
@@ -4747,52 +4747,52 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectSavingThrowIncrease(
     }
     if (nArgs > 2)
     {
-        if (g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+        if (g_pVirtualMachine->StackPopInteger(&nSaveType) == 0)
         {
             return -2001;
         }
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SAVING_THROW_INCREASE;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_SAVING_THROW_INCREASE;
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nValue);
-    pGameEffect->SetInteger(1, nSave);
-    pGameEffect->SetInteger(2, nResult);
-    pGameEffect->SetInteger(3, (unsigned char)g_pRules->m_nNumRaces);
+    pEffect->SetInteger(0, nValue);
+    pEffect->SetInteger(1, nSave);
+    pEffect->SetInteger(2, nSaveType);
+    pEffect->SetInteger(3, (unsigned char)g_pRules->m_nNumRaces);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B6200 GOG 0x005B6270 Xbox 0x002360F0
 int CSWVirtualMachineCommands::ExecuteCommandEffectSeeInvisible(int nCommand,
                                                                 int nArgs)
 {
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
 
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SEEINVISIBLE;
-    pGameEffect->SetCreator(m_oidObject);
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_SEEINVISIBLE;
+    pEffect->SetCreator(m_oidObject);
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B62D0 GOG 0x005B6340 Xbox 0x00236170
@@ -4801,7 +4801,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectSkillDecrease(int nCommand,
 {
     int nSkill;
     int nValue;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -4815,21 +4815,21 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectSkillDecrease(int nCommand,
         {
             return -2001;
         }
-        pGameEffect = new CGameEffect(1);
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SKILL_DECREASE;
-        pGameEffect->m_nSubType =
-            (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+        pEffect = new CGameEffect(1);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_SKILL_DECREASE;
+        pEffect->m_nSubType =
+            (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
             SUBTYPE_MAGICAL;
         if (nSkill > 0 && nSkill < (unsigned char)g_pRules->m_nNumSkills ||
             nSkill == 255)
         {
-            pGameEffect->SetInteger(0, nSkill);
-            pGameEffect->SetInteger(1, nValue);
-            pGameEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
+            pEffect->SetInteger(0, nSkill);
+            pEffect->SetInteger(1, nValue);
+            pEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
         }
         else
         {
-            pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
+            pEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
         }
         pServerExoApp = g_pAppManager->m_pServerExoApp;
         if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
@@ -4837,9 +4837,9 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectSkillDecrease(int nCommand,
                 CGameObjectArray::SUCCESS &&
             pGameObject != NULL)
         {
-            pGameEffect->SetCreator(m_oidObject);
+            pEffect->SetCreator(m_oidObject);
         }
-        return g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) != 0
+        return g_pVirtualMachine->StackPushEngineStructure(0, pEffect) != 0
                    ? 0
                    : -2000;
     }
@@ -4850,7 +4850,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectSkillIncrease(int nCommand,
 {
     int nSkill;
     int nValue;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -4864,21 +4864,21 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectSkillIncrease(int nCommand,
         {
             return -2001;
         }
-        pGameEffect = new CGameEffect(1);
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_SKILL_INCREASE;
-        pGameEffect->m_nSubType =
-            (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+        pEffect = new CGameEffect(1);
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_SKILL_INCREASE;
+        pEffect->m_nSubType =
+            (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
             SUBTYPE_MAGICAL;
         if (nSkill > 0 && nSkill < (unsigned char)g_pRules->m_nNumSkills ||
             nSkill == 255)
         {
-            pGameEffect->SetInteger(0, nSkill);
-            pGameEffect->SetInteger(1, nValue);
-            pGameEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
+            pEffect->SetInteger(0, nSkill);
+            pEffect->SetInteger(1, nValue);
+            pEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
         }
         else
         {
-            pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
+            pEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
         }
         pServerExoApp = g_pAppManager->m_pServerExoApp;
         if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
@@ -4886,9 +4886,9 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectSkillIncrease(int nCommand,
                 CGameObjectArray::SUCCESS &&
             pGameObject != NULL)
         {
-            pGameEffect->SetCreator(m_oidObject);
+            pEffect->SetCreator(m_oidObject);
         }
-        return g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) != 0
+        return g_pVirtualMachine->StackPushEngineStructure(0, pEffect) != 0
                    ? 0
                    : -2000;
     }
@@ -4932,7 +4932,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectSpellLevelAbsorption(
     int nMaxSpellLevelAbsorbed;
     int nTotalSpellLevelsAbsorbed;
     int nSpellSchool;
-    CGameEffect* pGameEffect2;
+    CGameEffect* pEffect;
 
     if (g_pVirtualMachine->StackPopInteger(&nMaxSpellLevelAbsorbed) == 0)
     {
@@ -4946,36 +4946,36 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectSpellLevelAbsorption(
     {
         return -2001;
     }
-    pGameEffect2 = new CGameEffect(1);
+    pEffect = new CGameEffect(1);
     if (nMaxSpellLevelAbsorbed > 9 || nMaxSpellLevelAbsorbed < -1)
     {
-        pGameEffect2->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
     }
     else
     {
-        pGameEffect2->m_nType =
+        pEffect->m_nType =
             CSWSEffectListHandler::EFFECT_SPELL_LEVEL_ABSORPTION;
-        pGameEffect2->m_nSubType =
-            (pGameEffect2->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+        pEffect->m_nSubType =
+            (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
             SUBTYPE_MAGICAL;
-        pGameEffect2->SetCreator(m_oidObject);
-        pGameEffect2->SetInteger(0, nMaxSpellLevelAbsorbed);
-        pGameEffect2->SetInteger(1, nTotalSpellLevelsAbsorbed);
-        pGameEffect2->SetInteger(2, nSpellSchool);
+        pEffect->SetCreator(m_oidObject);
+        pEffect->SetInteger(0, nMaxSpellLevelAbsorbed);
+        pEffect->SetInteger(1, nTotalSpellLevelsAbsorbed);
+        pEffect->SetInteger(2, nSpellSchool);
     }
     if (nTotalSpellLevelsAbsorbed == 0)
     {
-        pGameEffect2->SetInteger(3, 1);
+        pEffect->SetInteger(3, 1);
     }
     else
     {
-        pGameEffect2->SetInteger(3, 0);
+        pEffect->SetInteger(3, 0);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect2) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect2;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B6860 GOG 0x005B68D0 Xbox 0x002365E0
@@ -5076,7 +5076,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectTemporaryHP(int nCommand,
                                                                int nArgs)
 {
     int nHitPoints;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
@@ -5084,19 +5084,19 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectTemporaryHP(int nCommand,
     {
         return -2001;
     }
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
     if (nHitPoints > 0)
     {
-        pGameEffect->m_nType =
+        pEffect->m_nType =
             CSWSEffectListHandler::EFFECT_TEMPORARY_HITPOINTS;
-        pGameEffect->SetInteger(0, nHitPoints);
+        pEffect->SetInteger(0, nHitPoints);
     }
     else
     {
-        pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
+        pEffect->m_nType = CSWSEffectListHandler::EFFECT_INVALIDEFFECT;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
@@ -5104,52 +5104,52 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectTemporaryHP(int nCommand,
             CGameObjectArray::SUCCESS &&
         pGameObject->AsSWSCreature() != 0)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B6D20 GOG 0x005B6D90 Xbox 0x00236940
 int CSWVirtualMachineCommands::ExecuteCommandEffectTrueSeeing(int nCommand,
                                                               int nArgs)
 {
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
 
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_TRUESEEING;
-    pGameEffect->SetCreator(m_oidObject);
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_TRUESEEING;
+    pEffect->SetCreator(m_oidObject);
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B6DF0 GOG 0x005B6E60 Xbox 0x002369C0
 int CSWVirtualMachineCommands::ExecuteCommandEffectVisualEffect(int nCommand,
                                                                 int nArgs)
 {
-    int nResult;
+    int bMissEffect;
     int nVisualEffectId;
-    CGameEffect* pGameEffect;
+    CGameEffect* pEffect;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
 
-    nResult = 0;
+    bMissEffect = 0;
     if (g_pVirtualMachine->StackPopInteger(&nVisualEffectId) == 0)
     {
         return -2001;
     }
     if (nArgs >= 2)
     {
-        if (g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+        if (g_pVirtualMachine->StackPopInteger(&bMissEffect) == 0)
         {
             return -2001;
         }
@@ -5162,26 +5162,26 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectVisualEffect(int nCommand,
         nVisualEffectId = VISUAL_EFFECT_FRAME_BUFFER_FALLBACK;
     }
 #endif
-    pGameEffect = new CGameEffect(1);
-    pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
-    pGameEffect->m_nSubType =
-        (pGameEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
+    pEffect = new CGameEffect(1);
+    pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
+    pEffect->m_nSubType =
+        (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
         SUBTYPE_MAGICAL;
-    pGameEffect->SetInteger(0, nVisualEffectId);
-    pGameEffect->SetInteger(2, nResult);
+    pEffect->SetInteger(0, nVisualEffectId);
+    pEffect->SetInteger(2, bMissEffect);
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
                 ->GetGameObject(m_oidObject, &pGameObject) ==
             CGameObjectArray::SUCCESS &&
         pGameObject != NULL)
     {
-        pGameEffect->SetCreator(m_oidObject);
+        pEffect->SetCreator(m_oidObject);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(0, pEffect) == 0)
     {
         return -2000;
     }
-    delete pGameEffect;
+    delete pEffect;
     return 0;
 }
 // PC 0x005B6F80 GOG 0x005B6FF0 Xbox 0x00236AE0
@@ -5242,16 +5242,16 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectForcePushTargeted(
     int nCommand, int nArgs)
 {
     CScriptLocation* pLocation;
-    int nForce;
+    int nIgnoreTestDirectLine;
     CGameEffect* pEffect;
 
     pLocation = NULL;
-    nForce = 0;
+    nIgnoreTestDirectLine = 0;
     if (g_pVirtualMachine->StackPopEngineStructure(STRUCTURE_LOCATION, (void**)&pLocation) == 0)
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nForce) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&nIgnoreTestDirectLine) == 0)
     {
         return -2001;
     }
@@ -5259,7 +5259,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectForcePushTargeted(
     pEffect->m_nType = CSWSEffectListHandler::EFFECT_FORCEPUSHED;
     pEffect->SetCreator(m_oidObject);
     pEffect->SetInteger(0, 1);
-    pEffect->SetInteger(1, nForce);
+    pEffect->SetInteger(1, nIgnoreTestDirectLine);
     pEffect->SetFloat(0, pLocation->m_vPosition.m_fX);
     pEffect->SetFloat(1, pLocation->m_vPosition.m_fY);
     pEffect->SetFloat(2, pLocation->m_vPosition.m_fZ);
@@ -5461,17 +5461,17 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectPsychicStatic(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandEffectLightsaberThrow(int nCommand,
                                                                    int nArgs)
 {
-    unsigned long oidResult;
+    unsigned long oidTarget1;
     unsigned long oidTarget2;
     unsigned long oidTarget3;
-    int nResult;
+    int nAdvancedDamage;
     CGameEffect* pGameEffect;
 
-    oidResult = OBJECT_INVALID;
+    oidTarget1 = OBJECT_INVALID;
     oidTarget2 = OBJECT_INVALID;
     oidTarget3 = OBJECT_INVALID;
-    nResult = 0;
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    nAdvancedDamage = 0;
+    if (g_pVirtualMachine->StackPopObject(&oidTarget1) == 0)
     {
         return -2001;
     }
@@ -5491,14 +5491,14 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectLightsaberThrow(int nCommand,
     }
     if (nArgs >= 4)
     {
-        if (g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+        if (g_pVirtualMachine->StackPopInteger(&nAdvancedDamage) == 0)
         {
             return -2001;
         }
     }
     pGameEffect = new CGameEffect(1);
     pGameEffect->m_nType = CSWSEffectListHandler::EFFECT_LIGHTSABERTHROW;
-    pGameEffect->SetObjectID(0, oidResult);
+    pGameEffect->SetObjectID(0, oidTarget1);
     pGameEffect->SetObjectID(1, oidTarget2);
     pGameEffect->SetObjectID(2, oidTarget3);
     if (g_pVirtualMachine->StackPushEngineStructure(0, pGameEffect) == 0)
@@ -5529,7 +5529,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEquipItem(int nCommand, int nArgs)
     BOOL bInstant;
     unsigned long oidCaller;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pCreatureObject;
     CGameObject* pItemObject;
     CSWSCreature* pCreature;
     CSWSItem* pItem;
@@ -5558,9 +5558,9 @@ int CSWVirtualMachineCommands::ExecuteCommandEquipItem(int nCommand, int nArgs)
         {
             pServerExoApp = g_pAppManager->m_pServerExoApp;
             if (pServerExoApp->GetObjectArray()->GetGameObject(
-                    oidCaller, &pGameObject) == CGameObjectArray::SUCCESS)
+                    oidCaller, &pCreatureObject) == CGameObjectArray::SUCCESS)
             {
-                pCreature = pGameObject->AsSWSCreature();
+                pCreature = pCreatureObject->AsSWSCreature();
                 if (pCreature != NULL)
                 {
                     pServerExoApp = g_pAppManager->m_pServerExoApp;
@@ -5645,11 +5645,11 @@ int CSWVirtualMachineCommands::ExecuteCommandEventSpellCastAt(int nCommand,
                                                               int nArgs)
 {
     CScriptEvent* pEvent = new CScriptEvent;
-    unsigned long oidObject;
+    unsigned long oidCaster;
     int nSpell;
-    int nEventType = 1;
+    int bHarmful = 1;
 
-    if (g_pVirtualMachine->StackPopObject(&oidObject) == 0)
+    if (g_pVirtualMachine->StackPopObject(&oidCaster) == 0)
     {
         delete pEvent;
         return -2001;
@@ -5661,7 +5661,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEventSpellCastAt(int nCommand,
     }
     if (nArgs > 2)
     {
-        if (g_pVirtualMachine->StackPopInteger(&nEventType) == 0)
+        if (g_pVirtualMachine->StackPopInteger(&bHarmful) == 0)
         {
             delete pEvent;
             return -2001;
@@ -5669,8 +5669,8 @@ int CSWVirtualMachineCommands::ExecuteCommandEventSpellCastAt(int nCommand,
     }
     pEvent->m_nType = 2;
     pEvent->SetInteger(0, nSpell);
-    pEvent->SetInteger(1, nEventType);
-    pEvent->SetObjectID(0, oidObject);
+    pEvent->SetInteger(1, bHarmful);
+    pEvent->SetObjectID(0, oidCaster);
     if (g_pVirtualMachine->StackPushEngineStructure(1, pEvent) == 0)
     {
         delete pEvent;
@@ -5706,13 +5706,13 @@ int CSWVirtualMachineCommands::ExecuteCommandExecuteScript(int nCommand,
                                                            int nArgs)
 {
     CExoString sScript;
-    unsigned long oidObject;
+    unsigned long oidTarget;
 
     if (g_pVirtualMachine->StackPopString(&sScript) == 0)
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopObject(&oidObject) == 0)
+    if (g_pVirtualMachine->StackPopObject(&oidTarget) == 0)
     {
         return -2001;
     }
@@ -5727,7 +5727,7 @@ int CSWVirtualMachineCommands::ExecuteCommandExecuteScript(int nCommand,
     }
     if (m_nCommandContext == 1)
     {
-        g_pVirtualMachine->RunScript(&sScript, oidObject, 1);
+        g_pVirtualMachine->RunScript(&sScript, oidTarget, 1);
     }
     else
     {
@@ -6024,7 +6024,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAC(int nCommand, int nArgs)
     int nArmorClass = -1;
     int nForFutureUse = 0;
     unsigned long oidObject;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     if (g_pVirtualMachine->StackPopObject(&oidObject) == 0)
     {
@@ -6041,14 +6041,14 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAC(int nCommand, int nArgs)
         }
 
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-        if (pServerExoApp->GetObjectArray()->GetGameObject(oidObject, &pGameObject) ==
+        if (pServerExoApp->GetObjectArray()->GetGameObject(oidObject, &pObject) ==
                 CGameObjectArray::SUCCESS &&
-            pGameObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
+            pObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
         {
-            switch (pGameObject->m_nObjectType)
+            switch (pObject->m_nObjectType)
             {
             case SW_OBJECT_TYPE_CREATURE:
-                nArmorClass = pGameObject->AsSWSCreature()->GetArmorClass();
+                nArmorClass = pObject->AsSWSCreature()->GetArmorClass();
                 break;
             case SW_OBJECT_TYPE_ITEM:
             case SW_OBJECT_TYPE_PLACEABLE:
@@ -6064,7 +6064,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAC(int nCommand, int nArgs)
 int CSWVirtualMachineCommands::ExecuteCommandGetAlignment(int nCommand, int nArgs)
 {
     unsigned long oidCreature;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     int nAlignment = -1;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
@@ -6074,11 +6074,11 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAlignment(int nCommand, int nArg
         return ERROR_STACK_POP;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    if (pServerExoApp->GetObjectArray()->GetGameObject(oidCreature, &pGameObject) ==
+    if (pServerExoApp->GetObjectArray()->GetGameObject(oidCreature, &pObject) ==
             CGameObjectArray::SUCCESS &&
-        pGameObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
+        pObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
     {
-        pCreature = pGameObject->AsSWSCreature();
+        pCreature = pObject->AsSWSCreature();
         CSWSCreatureStats* pStats = pCreature->m_pStats;
         switch (nCommand)
         {
@@ -6145,7 +6145,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetArea(int nCommand, int nArgs)
 {
 
     unsigned long oidTarget;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     CExoString sString;
     unsigned long oidArea = CGameObjectArray::INVALIDOBJID;
 
@@ -6154,21 +6154,21 @@ int CSWVirtualMachineCommands::ExecuteCommandGetArea(int nCommand, int nArgs)
         return ERROR_STACK_POP;
     }
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-    if (pServerExoApp->GetObjectArray()->GetGameObject(oidTarget, &pGameObject) ==
+    if (pServerExoApp->GetObjectArray()->GetGameObject(oidTarget, &pObject) ==
             CGameObjectArray::SUCCESS &&
-        pGameObject != NULL)
+        pObject != NULL)
     {
-        if (pGameObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
+        if (pObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
         {
-            CSWSArea* pArea = ((CSWSObject*)pGameObject)->GetArea();
+            CSWSArea* pArea = ((CSWSObject*)pObject)->GetArea();
             if (pArea != NULL)
             {
                 oidArea = pArea->GetId();
             }
         }
-        else if (pGameObject->m_nObjectType == CGameObject::OBJECT_TYPE_AREA)
+        else if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_AREA)
         {
-            oidArea = pGameObject->GetId();
+            oidArea = pObject->GetId();
         }
     }
     if (g_pVirtualMachine->StackPushObject(oidArea) == 0)
@@ -6199,7 +6199,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAttackTarget(int nCommand,
                                                              int nArgs)
 {
     unsigned long oidCreature;
-    unsigned long oidResult;
+    unsigned long oidTarget;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
 
@@ -6207,48 +6207,48 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAttackTarget(int nCommand,
     {
         return -2001;
     }
-    oidResult = OBJECT_INVALID;
+    oidTarget = OBJECT_INVALID;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pCreature = pServerExoApp->GetCreatureByGameObjectID(oidCreature);
     if (pCreature != 0)
     {
-        oidResult = pCreature->m_oidAttackTarget;
+        oidTarget = pCreature->m_oidAttackTarget;
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidTarget) != 0 ? 0 : -2000;
 }
 // PC 0x005B90C0 GOG 0x005B9130 Xbox 0x002383C0
 int CSWVirtualMachineCommands::ExecuteCommandGetAttemptedAttackTarget(
     int nCommand, int nArgs)
 {
-    unsigned long oidResult;
+    unsigned long oidTarget;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
 
-    oidResult = OBJECT_INVALID;
+    oidTarget = OBJECT_INVALID;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pCreature = pServerExoApp->GetCreatureByGameObjectID(m_oidObject);
     if (pCreature != 0)
     {
-        oidResult = pCreature->m_oidAttemptedAttackTarget;
+        oidTarget = pCreature->m_oidAttemptedAttackTarget;
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidTarget) != 0 ? 0 : -2000;
 }
 // PC 0x005B9110 GOG 0x005B9180 Xbox 0x00238410
 int CSWVirtualMachineCommands::ExecuteCommandGetAttemptedSpellTarget(
     int nCommand, int nArgs)
 {
-    unsigned long oidResult;
+    unsigned long oidTarget;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
 
-    oidResult = OBJECT_INVALID;
+    oidTarget = OBJECT_INVALID;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pCreature = pServerExoApp->GetCreatureByGameObjectID(m_oidObject);
     if (pCreature != 0)
     {
-        oidResult = pCreature->m_oidAttemptedSpellTarget;
+        oidTarget = pCreature->m_oidAttemptedSpellTarget;
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidTarget) != 0 ? 0 : -2000;
 }
 // PC 0x005B9160 GOG 0x005B91D0 Xbox 0x00238460
 int CSWVirtualMachineCommands::ExecuteCommandGetAttemptedMovementTarget(
@@ -6294,7 +6294,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetBaseItemType(int nCommand,
                                                              int nArgs)
 {
     unsigned long oidItem;
-    int nResult;
+    int nBaseItem;
     CServerExoApp* pServerExoApp;
     CSWSItem* pItem;
 
@@ -6302,14 +6302,14 @@ int CSWVirtualMachineCommands::ExecuteCommandGetBaseItemType(int nCommand,
     {
         return -2001;
     }
-    nResult = 256;
+    nBaseItem = 256;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pItem = pServerExoApp->GetItemByGameObjectID(oidItem);
     if (pItem != NULL)
     {
-        nResult = pItem->m_nBaseItem;
+        nBaseItem = pItem->m_nBaseItem;
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nBaseItem) != 0 ? 0 : -2000;
 }
 // PC 0x005B9270 GOG 0x005B92E0 Xbox 0x00238570
 int CSWVirtualMachineCommands::ExecuteCommandGetBattleTrack(int nCommand,
@@ -6337,25 +6337,25 @@ int CSWVirtualMachineCommands::ExecuteCommandGetBattleTrack(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandGetBlockingDoor(int nCommand,
                                                              int nArgs)
 {
-    unsigned long oidResult;
+    unsigned long oidDoor;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
 
-    oidResult = OBJECT_INVALID;
+    oidDoor = OBJECT_INVALID;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pCreature = pServerExoApp->GetCreatureByGameObjectID(m_oidObject);
     if (pCreature != 0)
     {
-        oidResult = pCreature->m_oidBlockingDoor;
+        oidDoor = pCreature->m_oidBlockingDoor;
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidDoor) != 0 ? 0 : -2000;
 }
 // PC 0x005B9330 GOG 0x005B93A0 Xbox 0x00238630
 int CSWVirtualMachineCommands::ExecuteCommandGetCasterLevel(int nCommand,
                                                             int nArgs)
 {
     unsigned long oidCreature;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     int nCasterLevel = 0;
 
     if (g_pVirtualMachine->StackPopObject(&oidCreature) == 0)
@@ -6363,10 +6363,10 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCasterLevel(int nCommand,
         return ERROR_STACK_POP;
     }
     if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(
-            oidCreature, &pGameObject) == CGameObjectArray::SUCCESS)
+            oidCreature, &pObject) == CGameObjectArray::SUCCESS)
     {
-        CSWSCreature* pCreature = pGameObject->AsSWSCreature();
-        CSWSPlaceable* pPlaceable = pGameObject->AsSWSPlaceable();
+        CSWSCreature* pCreature = pObject->AsSWSCreature();
+        CSWSPlaceable* pPlaceable = pObject->AsSWSPlaceable();
         int nSpellId;
 
         if (pCreature != NULL)
@@ -6374,12 +6374,12 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCasterLevel(int nCommand,
             nSpellId = pCreature->m_nLastSpellId;
         }
         else if (pPlaceable == NULL &&
-                 pGameObject->AsSWSAreaOfEffectObject() != NULL)
+                 pObject->AsSWSAreaOfEffectObject() != NULL)
         {
             nSpellId =
-                pGameObject->AsSWSAreaOfEffectObject()->GetEffectSpellId();
+                pObject->AsSWSAreaOfEffectObject()->GetEffectSpellId();
             unsigned long oidCreator =
-                pGameObject->AsSWSAreaOfEffectObject()->m_oidCreator;
+                pObject->AsSWSAreaOfEffectObject()->m_oidCreator;
             pCreature = g_pAppManager->GetServerExoApp()
                             ->GetCreatureByGameObjectID(oidCreator);
             pPlaceable = g_pAppManager->GetServerExoApp()
@@ -6513,14 +6513,14 @@ int CSWVirtualMachineCommands::ExecuteCommandGetClassInformation(int nCommand,
         }
         else if (nCommand == COMMAND_GET_LEVEL_BY_CLASS)
         {
-            int nClass = 0;
-            while (nClass < CSWSCreatureStats::MAX_CLASSES)
+            int nMultiClass = 0;
+            while (nMultiClass < CSWSCreatureStats::MAX_CLASSES)
             {
-                if (pCreature->m_pStats->GetClass(nClass) == nClassPosition)
+                if (pCreature->m_pStats->GetClass(nMultiClass) == nClassPosition)
                 {
-                    nResult = pCreature->m_pStats->GetClassLevel(nClass, 0);
+                    nResult = pCreature->m_pStats->GetClassLevel(nMultiClass, 0);
                 }
-                ++nClass;
+                ++nMultiClass;
             }
         }
     }
@@ -6536,10 +6536,10 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCommandable(int nCommand,
 {
     unsigned long oidObject;
     CServerExoApp* pServerExoApp;
-    int nResult;
+    int bCommandable;
 
     oidObject = m_oidObject;
-    nResult = 0;
+    bCommandable = 0;
     if (nArgs >= 1 && g_pVirtualMachine->StackPopObject(&oidObject) == 0)
     {
         return -2001;
@@ -6549,9 +6549,9 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCommandable(int nCommand,
             ->GetGameObject(oidObject, (CGameObject**)&nArgs) ==
         CGameObjectArray::SUCCESS)
     {
-        nResult = ((CSWSObject*)nArgs)->m_bCommandable;
+        bCommandable = ((CSWSObject*)nArgs)->m_bCommandable;
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bCommandable) != 0 ? 0 : -2000;
 }
 // PC 0x005B9720 GOG 0x005B9790 Xbox 0x00238A20
 int CSWVirtualMachineCommands::ExecuteCommandGetCreatureHasTalent(int nCommand,
@@ -6593,12 +6593,12 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCreatureHasTalent(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandGetCreatureSize(int nCommand,
                                                              int nArgs)
 {
-    int nResult;
+    int nSize;
     unsigned long oidCreature;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
 
-    nResult = 0;
+    nSize = 0;
     if (g_pVirtualMachine->StackPopObject(&oidCreature) == 0)
     {
         return -2001;
@@ -6607,9 +6607,9 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCreatureSize(int nCommand,
     pCreature = pServerExoApp->GetCreatureByGameObjectID(oidCreature);
     if (pCreature != 0)
     {
-        nResult = pCreature->m_nCreatureSize;
+        nSize = pCreature->m_nCreatureSize;
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nSize) != 0 ? 0 : -2000;
 }
 // PC 0x005B9840 GOG 0x005B98B0 Xbox 0x00238B40
 int CSWVirtualMachineCommands::ExecuteCommandGetCreatureTalent(int nCommand,
@@ -6667,7 +6667,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCreatureTalent(int nCommand,
         }
     }
 
-    CScriptTalent talent;
+    CScriptTalent cTalent;
     pServerExoApp = g_pAppManager->GetServerExoApp();
     pCreature = pServerExoApp->GetCreatureByGameObjectID(oidCreature);
     if (pCreature != 0)
@@ -6692,18 +6692,18 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCreatureTalent(int nCommand,
                 nCategory, -1, nTalentType, nTalent, nMultiClass, oidItem,
                 nItemPropertyIndex, nCasterLevel, nInclusion, -1, -1);
         }
-        talent.m_nID = nTalent;
-        talent.m_nType = nTalentType;
-        talent.m_nMultiClass = nMultiClass;
-        talent.m_oidItem = oidItem;
-        talent.m_nItemPropertyIndex = nItemPropertyIndex;
-        talent.m_nCasterLevel = nCasterLevel;
+        cTalent.m_nID = nTalent;
+        cTalent.m_nType = nTalentType;
+        cTalent.m_nMultiClass = nMultiClass;
+        cTalent.m_oidItem = oidItem;
+        cTalent.m_nItemPropertyIndex = nItemPropertyIndex;
+        cTalent.m_nCasterLevel = nCasterLevel;
     }
     else
     {
-        talent.m_nID = -1;
+        cTalent.m_nID = -1;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(STRUCTURE_TALENT, &talent) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(STRUCTURE_TALENT, &cTalent) == 0)
     {
         return ERROR_STACK_PUSH;
     }
@@ -6715,30 +6715,30 @@ int CSWVirtualMachineCommands::ExecuteCommandGetDamageDealtByType(int nCommand,
 {
     int nResult;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
-    CSWSObject* pObject;
+    CGameObject* pObject;
+    CSWSObject* pSWSObject;
     int nDamageType;
-    char cResult;
+    char nObjectType;
 
-    pObject = NULL;
+    pSWSObject = NULL;
     nResult = 0;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pGameObject = pServerExoApp->GetGameObject(m_oidObject);
-    if (pGameObject != NULL && pGameObject->AsSWSObject() != 0)
+    pObject = pServerExoApp->GetGameObject(m_oidObject);
+    if (pObject != NULL && pObject->AsSWSObject() != 0)
     {
-        pObject = (CSWSObject*)pGameObject->AsSWSObject();
+        pSWSObject = (CSWSObject*)pObject->AsSWSObject();
     }
     if (g_pVirtualMachine->StackPopInteger(&nDamageType) == 0)
     {
         return -2001;
     }
-    if (pObject != NULL && nDamageType > 0 &&
+    if (pSWSObject != NULL && nDamageType > 0 &&
         nDamageType < CSWSEffectListHandler::DAMAGE_FLAG_BASE_DAMAGE)
     {
-        cResult = pObject->m_nObjectType;
-        if (cResult == 5 || cResult == 9 || cResult == 10)
+        nObjectType = pSWSObject->m_nObjectType;
+        if (nObjectType == 5 || nObjectType == 9 || nObjectType == 10)
         {
-            nResult = pObject->GetLastDamageAmountByFlags(nDamageType);
+            nResult = pSWSObject->GetLastDamageAmountByFlags(nDamageType);
         }
     }
     return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
@@ -6944,7 +6944,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetDistanceToObject(int nCommand, i
 
     float fDistance = -1.0f;
     unsigned long oidTarget;
-    CGameObject* pCaller;
+    CGameObject* pSource;
     CGameObject* pTarget;
 
     if (g_pVirtualMachine->StackPopObject(&oidTarget) == 0)
@@ -6954,11 +6954,11 @@ int CSWVirtualMachineCommands::ExecuteCommandGetDistanceToObject(int nCommand, i
     if (m_nCommandContext == COMMAND_CONTEXT_SERVER)
     {
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-        if (pServerExoApp->GetObjectArray()->GetGameObject(m_oidObject, &pCaller) ==
+        if (pServerExoApp->GetObjectArray()->GetGameObject(m_oidObject, &pSource) ==
             CGameObjectArray::SUCCESS)
         {
-            Vector vCallerPosition = ((CSWSObject*)pCaller)->m_vPosition;
-            CSWSArea* pCallerArea = ((CSWSObject*)pCaller)->GetArea();
+            Vector vCallerPosition = ((CSWSObject*)pSource)->m_vPosition;
+            CSWSArea* pCallerArea = ((CSWSObject*)pSource)->GetArea();
             pServerExoApp = g_pAppManager->m_pServerExoApp;
             if (pServerExoApp->GetObjectArray()->GetGameObject(
                     oidTarget, &pTarget) == CGameObjectArray::SUCCESS &&
@@ -7290,7 +7290,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFacing(int nCommand, int nArgs)
 
     float fFacing = -1.0f;
     unsigned long oidTarget;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     Vector vOrientation;
 
     if (g_pVirtualMachine->StackPopObject(&oidTarget) == 0)
@@ -7298,12 +7298,12 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFacing(int nCommand, int nArgs)
         return ERROR_STACK_POP;
     }
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-    if (pServerExoApp->GetObjectArray()->GetGameObject(oidTarget, &pGameObject) ==
+    if (pServerExoApp->GetObjectArray()->GetGameObject(oidTarget, &pObject) ==
             CGameObjectArray::SUCCESS &&
-        pGameObject != NULL &&
-        pGameObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
+        pObject != NULL &&
+        pObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
     {
-        vOrientation = ((CSWSObject*)pGameObject)->m_vOrientation;
+        vOrientation = ((CSWSObject*)pObject)->m_vOrientation;
         vOrientation.m_fZ = 0.0f;
         Vector vNormalized = normalize(vOrientation);
         fFacing = (float)atan2(vOrientation.m_fY, vOrientation.m_fX) *
@@ -7320,7 +7320,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageGoodEvilAlignment(
     int nCommand, int nArgs)
 {
     int nResult;
-    unsigned long oidResult;
+    unsigned long oidFactionMember;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
     int nFactionId;
@@ -7329,13 +7329,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageGoodEvilAlignment(
     CSWSFaction* pFaction;
 
     nResult = -1;
-    oidResult = OBJECT_INVALID;
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    oidFactionMember = OBJECT_INVALID;
+    if (g_pVirtualMachine->StackPopObject(&oidFactionMember) == 0)
     {
         return -2001;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pCreature = pServerExoApp->GetCreatureByGameObjectID(oidResult);
+    pCreature = pServerExoApp->GetCreatureByGameObjectID(oidFactionMember);
     if (pCreature != 0)
     {
         nFactionId = pCreature->m_pStats->m_nFactionId;
@@ -7375,7 +7375,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageLevel(
     int nCommand, int nArgs)
 {
     int nResult;
-    unsigned long oidResult;
+    unsigned long oidFactionMember;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
     int nFactionId;
@@ -7384,13 +7384,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageLevel(
     CSWSFaction* pFaction;
 
     nResult = -1;
-    oidResult = OBJECT_INVALID;
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    oidFactionMember = OBJECT_INVALID;
+    if (g_pVirtualMachine->StackPopObject(&oidFactionMember) == 0)
     {
         return -2001;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pCreature = pServerExoApp->GetCreatureByGameObjectID(oidResult);
+    pCreature = pServerExoApp->GetCreatureByGameObjectID(oidFactionMember);
     if (pCreature != 0)
     {
         nFactionId = pCreature->m_pStats->m_nFactionId;
@@ -7494,7 +7494,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageXP(int nCommand,
                                                                  int nArgs)
 {
     int nResult;
-    unsigned long oidResult;
+    unsigned long oidFactionMember;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
     int nFactionId;
@@ -7503,13 +7503,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageXP(int nCommand,
     CSWSFaction* pFaction;
 
     nResult = -1;
-    oidResult = OBJECT_INVALID;
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    oidFactionMember = OBJECT_INVALID;
+    if (g_pVirtualMachine->StackPopObject(&oidFactionMember) == 0)
     {
         return -2001;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pCreature = pServerExoApp->GetCreatureByGameObjectID(oidResult);
+    pCreature = pServerExoApp->GetCreatureByGameObjectID(oidFactionMember);
     if (pCreature != 0)
     {
         nFactionId = pCreature->m_pStats->m_nFactionId;
@@ -7550,7 +7550,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionBestAC(int nCommand,
 {
     unsigned long oidResult;
     unsigned long oidFactionMember;
-    int nResult;
+    int bMustBeVisible;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
     CServerExoAppInternal* pServerExoAppInternal;
@@ -7563,8 +7563,8 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionBestAC(int nCommand,
     {
         return -2001;
     }
-    nResult = 1;
-    if (nArgs == 2 && g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+    bMustBeVisible = 1;
+    if (nArgs == 2 && g_pVirtualMachine->StackPopInteger(&bMustBeVisible) == 0)
     {
         return -2001;
     }
@@ -7598,7 +7598,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionBestAC(int nCommand,
 #endif
             {
                 oidResult = pFactionManager->GetFaction(nFactionId)->GetBestAC(
-                    oidFactionMember, nResult);
+                    oidFactionMember, bMustBeVisible);
             }
         }
     }
@@ -7612,14 +7612,14 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionBestAC(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandGetFactionEqual(int nCommand,
                                                              int nArgs)
 {
-    int nResult;
+    int bResult;
     unsigned long oidFirstObject;
     unsigned long oidSecondObject;
     int nSecondFactionId;
     int nFirstFactionId;
     CServerExoApp* pServerExoApp;
 
-    nResult = false;
+    bResult = false;
     if (g_pVirtualMachine->StackPopObject(&oidFirstObject) == 0)
     {
         return -2001;
@@ -7636,11 +7636,11 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionEqual(int nCommand,
         {
             if (nFirstFactionId == nSecondFactionId)
             {
-                nResult = 1;
+                bResult = 1;
             }
         }
     }
-    if (g_pVirtualMachine->StackPushInteger(nResult) == 0)
+    if (g_pVirtualMachine->StackPushInteger(bResult) == 0)
     {
         return -2000;
     }
@@ -7651,7 +7651,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionGold(int nCommand,
                                                             int nArgs)
 {
     int nResult;
-    unsigned long oidResult;
+    unsigned long oidFactionMember;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
     int nFactionId;
@@ -7660,13 +7660,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionGold(int nCommand,
     CSWSFaction* pFaction;
 
     nResult = -1;
-    oidResult = OBJECT_INVALID;
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    oidFactionMember = OBJECT_INVALID;
+    if (g_pVirtualMachine->StackPopObject(&oidFactionMember) == 0)
     {
         return -2001;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pCreature = pServerExoApp->GetCreatureByGameObjectID(oidResult);
+    pCreature = pServerExoApp->GetCreatureByGameObjectID(oidFactionMember);
     if (pCreature != 0)
     {
         nFactionId = pCreature->m_pStats->m_nFactionId;
@@ -7707,7 +7707,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionLeastDamagedMember(
 {
     unsigned long oidResult;
     unsigned long oidFactionMember;
-    int nResult;
+    int bMustBeVisible;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
     CServerExoAppInternal* pServerExoAppInternal;
@@ -7720,8 +7720,8 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionLeastDamagedMember(
     {
         return -2001;
     }
-    nResult = 1;
-    if (nArgs == 2 && g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+    bMustBeVisible = 1;
+    if (nArgs == 2 && g_pVirtualMachine->StackPopInteger(&bMustBeVisible) == 0)
     {
         return -2001;
     }
@@ -7755,7 +7755,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionLeastDamagedMember(
 #endif
             {
                 oidResult = pFactionManager->GetFaction(nFactionId)
-                                ->GetLeastDamagedMember(oidFactionMember, nResult);
+                                ->GetLeastDamagedMember(oidFactionMember, bMustBeVisible);
             }
         }
     }
@@ -7800,7 +7800,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionMember(int nCommand,
     BOOL bPCOnly = TRUE;
     unsigned long oidResult = OBJECT_INVALID;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     if (g_pVirtualMachine->StackPopObject(&oidMemberOfFaction) == 0)
     {
@@ -7814,7 +7814,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionMember(int nCommand,
     {
         pServerExoApp = g_pAppManager->GetServerExoApp();
         if (pServerExoApp->GetObjectArray()->GetGameObject(
-                oidMemberOfFaction, &pGameObject) == CGameObjectArray::SUCCESS)
+                oidMemberOfFaction, &pObject) == CGameObjectArray::SUCCESS)
         {
             CServerExoAppInternal* pServer =
                 g_pAppManager->GetServerExoApp()->m_pcExoAppInternal;
@@ -7851,7 +7851,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionMostDamagedMember(
 {
     unsigned long oidResult;
     unsigned long oidFactionMember;
-    int nResult;
+    int bMustBeVisible;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
     CServerExoAppInternal* pServerExoAppInternal;
@@ -7864,8 +7864,8 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionMostDamagedMember(
     {
         return -2001;
     }
-    nResult = 1;
-    if (nArgs == 2 && g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+    bMustBeVisible = 1;
+    if (nArgs == 2 && g_pVirtualMachine->StackPopInteger(&bMustBeVisible) == 0)
     {
         return -2001;
     }
@@ -7900,7 +7900,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionMostDamagedMember(
             {
                 oidResult =
                     pFactionManager->GetFaction(nFactionId)->GetMostDamagedMember(
-                        oidFactionMember, nResult);
+                        oidFactionMember, bMustBeVisible);
             }
         }
     }
@@ -7915,7 +7915,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionMostFrequentClass(
     int nCommand, int nArgs)
 {
     int nResult;
-    unsigned long oidResult;
+    unsigned long oidFactionMember;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
     int nFactionId;
@@ -7924,13 +7924,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionMostFrequentClass(
     CSWSFaction* pFaction;
 
     nResult = -1;
-    oidResult = OBJECT_INVALID;
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    oidFactionMember = OBJECT_INVALID;
+    if (g_pVirtualMachine->StackPopObject(&oidFactionMember) == 0)
     {
         return -2001;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pCreature = pServerExoApp->GetCreatureByGameObjectID(oidResult);
+    pCreature = pServerExoApp->GetCreatureByGameObjectID(oidFactionMember);
     if (pCreature != 0)
     {
         nFactionId = pCreature->m_pStats->m_nFactionId;
@@ -7971,7 +7971,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionStrongestMember(
 {
     unsigned long oidResult;
     unsigned long oidFactionMember;
-    int nResult;
+    int bMustBeVisible;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
     CServerExoAppInternal* pServerExoAppInternal;
@@ -7984,8 +7984,8 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionStrongestMember(
     {
         return -2001;
     }
-    nResult = 1;
-    if (nArgs == 2 && g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+    bMustBeVisible = 1;
+    if (nArgs == 2 && g_pVirtualMachine->StackPopInteger(&bMustBeVisible) == 0)
     {
         return -2001;
     }
@@ -8020,7 +8020,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionStrongestMember(
             {
                 oidResult =
                     pFactionManager->GetFaction(nFactionId)->GetStrongestMember(
-                        oidFactionMember, nResult);
+                        oidFactionMember, bMustBeVisible);
             }
         }
     }
@@ -8036,7 +8036,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionWeakestMember(
 {
     unsigned long oidResult;
     unsigned long oidFactionMember;
-    int nResult;
+    int bMustBeVisible;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
     CServerExoAppInternal* pServerExoAppInternal;
@@ -8049,8 +8049,8 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionWeakestMember(
     {
         return -2001;
     }
-    nResult = 1;
-    if (nArgs == 2 && g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+    bMustBeVisible = 1;
+    if (nArgs == 2 && g_pVirtualMachine->StackPopInteger(&bMustBeVisible) == 0)
     {
         return -2001;
     }
@@ -8085,7 +8085,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionWeakestMember(
             {
                 oidResult =
                     pFactionManager->GetFaction(nFactionId)->GetWeakestMember(
-                        oidFactionMember, nResult);
+                        oidFactionMember, bMustBeVisible);
             }
         }
     }
@@ -8101,7 +8101,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionWorstAC(int nCommand,
 {
     unsigned long oidResult;
     unsigned long oidFactionMember;
-    int nResult;
+    int bMustBeVisible;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
     CServerExoAppInternal* pServerExoAppInternal;
@@ -8114,8 +8114,8 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionWorstAC(int nCommand,
     {
         return -2001;
     }
-    nResult = 1;
-    if (nArgs == 2 && g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+    bMustBeVisible = 1;
+    if (nArgs == 2 && g_pVirtualMachine->StackPopInteger(&bMustBeVisible) == 0)
     {
         return -2001;
     }
@@ -8149,7 +8149,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionWorstAC(int nCommand,
 #endif
             {
                 oidResult = pFactionManager->GetFaction(nFactionId)->GetWorstAC(
-                    oidFactionMember, nResult);
+                    oidFactionMember, bMustBeVisible);
             }
         }
     }
@@ -8307,18 +8307,18 @@ int CSWVirtualMachineCommands::ExecuteCommandGetGlobalString(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandGetGoingToBeAttackedBy(
     int nCommand, int nArgs)
 {
-    unsigned long oidCreature;
+    unsigned long oidTarget;
     unsigned long oidAttacker;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
 
     oidAttacker = OBJECT_INVALID;
-    if (g_pVirtualMachine->StackPopObject(&oidCreature) == 0)
+    if (g_pVirtualMachine->StackPopObject(&oidTarget) == 0)
     {
         return -2000;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pCreature = pServerExoApp->GetCreatureByGameObjectID(oidCreature);
+    pCreature = pServerExoApp->GetCreatureByGameObjectID(oidTarget);
     if (pCreature != 0)
     {
         oidAttacker = pCreature->m_oidGoingToBeAttackedBy;
@@ -8378,7 +8378,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetGoldPieceValue(int nCommand,
     int nResult;
     unsigned long oidItem;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     CSWSItem* pItem;
 
     nResult = 0;
@@ -8388,11 +8388,11 @@ int CSWVirtualMachineCommands::ExecuteCommandGetGoldPieceValue(int nCommand,
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)(CGameObjectArray*)pServerExoApp->GetObjectArray()
-                ->GetGameObject(oidItem, &pGameObject) ==
+                ->GetGameObject(oidItem, &pObject) ==
             CGameObjectArray::SUCCESS &&
-        pGameObject->AsSWSItem() != 0)
+        pObject->AsSWSItem() != 0)
     {
-        pItem = (CSWSItem*)pGameObject->AsSWSItem();
+        pItem = (CSWSItem*)pObject->AsSWSItem();
         nResult = pItem->GetCost();
     }
     return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
@@ -8450,10 +8450,10 @@ int CSWVirtualMachineCommands::ExecuteCommandGetChemicalPieceValue(int nCommand,
 // PC 0x005BBB20 GOG 0x005BBB90 Xbox 0x0023AD70
 int CSWVirtualMachineCommands::ExecuteCommandGetHasFeat(int nCommand, int nArgs)
 {
-    int nResult = 0;
+    int bHasFeat = 0;
     int nFeat;
     unsigned long oidCreature;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
 
@@ -8469,21 +8469,21 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHasFeat(int nCommand, int nArgs)
         }
         pServerExoApp = g_pAppManager->m_pServerExoApp;
         if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
-                    ->GetGameObject(oidCreature, &pGameObject) ==
+                    ->GetGameObject(oidCreature, &pObject) ==
                 CGameObjectArray::SUCCESS &&
-            pGameObject->AsSWSCreature() != NULL)
+            pObject->AsSWSCreature() != NULL)
         {
-            pCreature = pGameObject->AsSWSCreature();
+            pCreature = pObject->AsSWSCreature();
             if (nCommand != COMMAND_GET_FEAT_ACQUIRED)
             {
-                nResult = pCreature->GetStats()->GetFeatRemainingUses(nFeat) > 0;
+                bHasFeat = pCreature->GetStats()->GetFeatRemainingUses(nFeat) > 0;
             }
             else
             {
-                nResult = pCreature->GetStats()->HasFeat(nFeat);
+                bHasFeat = pCreature->GetStats()->HasFeat(nFeat);
             }
         }
-        return g_pVirtualMachine->StackPushInteger(nResult) != 0
+        return g_pVirtualMachine->StackPushInteger(bHasFeat) != 0
                    ? 0 : ERROR_STACK_PUSH;
     }
 }
@@ -8491,13 +8491,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHasFeat(int nCommand, int nArgs)
 int CSWVirtualMachineCommands::ExecuteCommandGetHasFeatEffect(int nCommand,
                                                               int nArgs)
 {
-    int nResult;
+    int bResult;
     int nFeat;
     unsigned long oidObject;
     CServerExoApp* pServerExoApp;
     CSWSObject* pObject;
 
-    nResult = 0;
+    bResult = 0;
     if (g_pVirtualMachine->StackPopInteger(&nFeat) == 0)
     {
         return -2001;
@@ -8515,9 +8515,9 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHasFeatEffect(int nCommand,
                 CGameObjectArray::SUCCESS &&
             pObject->AsSWSObject() != 0)
         {
-            nResult = pObject->GetHasFeatEffectApplied(nFeat);
+            bResult = pObject->GetHasFeatEffectApplied(nFeat);
         }
-        return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
     }
 }
 // PC 0x005BBC90 GOG 0x005BBD00 Xbox 0x0023AEE0
@@ -8557,10 +8557,10 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHasInventory(int nCommand, int n
 // PC 0x005BBD40 GOG 0x005BBDB0 Xbox 0x0023AF90
 int CSWVirtualMachineCommands::ExecuteCommandGetHasSkill(int nCommand, int nArgs)
 {
-    int nResult = 0;
+    int bHasSkill = 0;
     int nSkill;
     unsigned long oidCreature;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
     CSWSCreatureStats* pStats;
@@ -8576,18 +8576,18 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHasSkill(int nCommand, int nArgs
             return ERROR_STACK_POP;
         }
         pServerExoApp = g_pAppManager->m_pServerExoApp;
-        if (pServerExoApp->GetObjectArray()->GetGameObject(oidCreature, &pGameObject) ==
+        if (pServerExoApp->GetObjectArray()->GetGameObject(oidCreature, &pObject) ==
                 CGameObjectArray::SUCCESS &&
-            pGameObject->AsSWSCreature() != NULL)
+            pObject->AsSWSCreature() != NULL)
         {
-            pCreature = pGameObject->AsSWSCreature();
+            pCreature = pObject->AsSWSCreature();
             pStats = pCreature->m_pStats;
             if (pStats->GetCanUseSkill(nSkill) == 1)
             {
-                nResult = 1;
+                bHasSkill = 1;
             }
         }
-        return g_pVirtualMachine->StackPushInteger(nResult) != 0
+        return g_pVirtualMachine->StackPushInteger(bHasSkill) != 0
             ? 0 : ERROR_STACK_PUSH;
     }
 }
@@ -8631,13 +8631,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHasSpell(int nCommand, int nArgs
 int CSWVirtualMachineCommands::ExecuteCommandGetHasSpellEffect(int nCommand,
                                                                int nArgs)
 {
-    int nResult;
+    int bResult;
     int nSpell;
     unsigned long oidObject;
     CServerExoApp* pServerExoApp;
     CSWSObject* pObject;
 
-    nResult = 0;
+    bResult = 0;
     if (g_pVirtualMachine->StackPopInteger(&nSpell) == 0)
     {
         return -2001;
@@ -8655,9 +8655,9 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHasSpellEffect(int nCommand,
                 CGameObjectArray::SUCCESS &&
             pObject->AsSWSObject() != 0)
         {
-            nResult = pObject->HasSpellEffectApplied(nSpell);
+            bResult = pObject->HasSpellEffectApplied(nSpell);
         }
-        return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
     }
 }
 // PC 0x005BBF40 GOG 0x005BBFB0 Xbox 0x0023B190
@@ -8666,7 +8666,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHitDice(int nCommand, int nArgs)
     unsigned long oidCreature;
     int nHitDice = 0;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     CSWSCreature* pCreature;
 
     if (g_pVirtualMachine->StackPopObject(&oidCreature) == 0)
@@ -8675,11 +8675,11 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHitDice(int nCommand, int nArgs)
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)pServerExoApp->GetObjectArray()
-            ->GetGameObject(oidCreature, &pGameObject) ==
+            ->GetGameObject(oidCreature, &pObject) ==
             CGameObjectArray::SUCCESS &&
-        pGameObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
+        pObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
     {
-        pCreature = pGameObject->AsSWSCreature();
+        pCreature = pObject->AsSWSCreature();
         if (pCreature != NULL)
         {
             CSWSCreatureStats* pStats = pCreature->m_pStats;
@@ -8695,7 +8695,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHitpoints(int nCommand,
     unsigned long oidObject;
     int nHitPoints = 0;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     if (g_pVirtualMachine->StackPopObject(&oidObject) == 0)
     {
@@ -8703,30 +8703,30 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHitpoints(int nCommand,
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if (pServerExoApp->GetObjectArray()->GetGameObject(oidObject,
-                                                       &pGameObject) ==
+                                                       &pObject) ==
             CGameObjectArray::SUCCESS &&
-        pGameObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
+        pObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
     {
         if (nCommand == COMMAND_GET_CURRENT_HIT_POINTS)
         {
-            if (pGameObject->AsSWSCreature() != NULL)
+            if (pObject->AsSWSCreature() != NULL)
             {
-                nHitPoints = pGameObject->AsSWSCreature()->GetCurrentHitPoints(0);
+                nHitPoints = pObject->AsSWSCreature()->GetCurrentHitPoints(0);
             }
             else
             {
-                nHitPoints = pGameObject->AsSWSObject()->GetCurrentHitPoints(0);
+                nHitPoints = pObject->AsSWSObject()->GetCurrentHitPoints(0);
             }
         }
         else
         {
-            if (pGameObject->AsSWSCreature() != NULL)
+            if (pObject->AsSWSCreature() != NULL)
             {
-                nHitPoints = pGameObject->AsSWSCreature()->GetMaxHitPoints(1);
+                nHitPoints = pObject->AsSWSCreature()->GetMaxHitPoints(1);
             }
             else
             {
-                nHitPoints = pGameObject->AsSWSObject()->GetMaxHitPoints(1);
+                nHitPoints = pObject->AsSWSObject()->GetMaxHitPoints(1);
             }
         }
     }
@@ -8806,18 +8806,18 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInventoryDisturbItem(
 {
     unsigned long oidItem;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
-    CSWSObject* pObject;
+    CGameObject* pObject;
+    CSWSObject* pSWSObject;
 
     oidItem = CGameObjectArray::INVALIDOBJID;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pGameObject = pServerExoApp->GetGameObject(m_oidObject);
-    if (pGameObject != NULL)
+    pObject = pServerExoApp->GetGameObject(m_oidObject);
+    if (pObject != NULL)
     {
-        pObject = pGameObject->AsSWSObject();
-        if (pObject != NULL)
+        pSWSObject = pObject->AsSWSObject();
+        if (pSWSObject != NULL)
         {
-            oidItem = pObject->m_oidInventoryDisturbItem;
+            oidItem = pSWSObject->m_oidInventoryDisturbItem;
         }
     }
     return g_pVirtualMachine->StackPushObject(oidItem) != 0 ? 0 : -2000;
@@ -8826,61 +8826,61 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInventoryDisturbItem(
 int CSWVirtualMachineCommands::ExecuteCommandGetInventoryDisturbType(
     int nCommand, int nArgs)
 {
-    int nResult;
+    int nDisturbType;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
-    CSWSObject* pObject;
+    CGameObject* pObject;
+    CSWSObject* pSWSObject;
 
-    nResult = 0;
+    nDisturbType = 0;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pGameObject = pServerExoApp->GetGameObject(m_oidObject);
-    if (pGameObject != NULL)
+    pObject = pServerExoApp->GetGameObject(m_oidObject);
+    if (pObject != NULL)
     {
-        pObject = (CSWSObject*)pGameObject->AsSWSObject();
-        if (pObject != 0)
+        pSWSObject = (CSWSObject*)pObject->AsSWSObject();
+        if (pSWSObject != 0)
         {
-            nResult = pObject->m_nInventoryDisturbType;
+            nDisturbType = pSWSObject->m_nInventoryDisturbType;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nDisturbType) != 0 ? 0 : -2000;
 }
 // PC 0x005BC290 GOG 0x005BC300 Xbox 0x0023B4E0
 int CSWVirtualMachineCommands::ExecuteCommandGetIsDawn(int nCommand, int nArgs)
 {
-    int nResult;
+    int bResult;
     CServerExoApp* pServerExoApp;
     CSWSModule* pModule;
 
-    nResult = false;
+    bResult = false;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pModule = pServerExoApp->GetModule();
     if (pModule != 0)
     {
         if (pModule->m_nTimeDawnDusk == CSWSModule::TIME_DAWN)
         {
-            nResult = 1;
+            bResult = 1;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
 }
 // PC 0x005BC2D0 GOG 0x005BC340 Xbox 0x0023B520
 int CSWVirtualMachineCommands::ExecuteCommandGetIsDay(int nCommand, int nArgs)
 {
-    int nResult;
+    int bResult;
     CServerExoApp* pServerExoApp;
     CSWSModule* pModule;
 
-    nResult = false;
+    bResult = false;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pModule = pServerExoApp->GetModule();
     if (pModule != 0)
     {
         if (pModule->m_nTimeDawnDusk == CSWSModule::TIME_DAY)
         {
-            nResult = 1;
+            bResult = 1;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
 }
 // PC 0x005BC310 GOG 0x005BC380 Xbox 0x0023B560
 int CSWVirtualMachineCommands::ExecuteCommandGetIsDoorActionPossible(int nCommand, int nArgs)
@@ -8984,21 +8984,21 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsDoorActionPossible(int nComman
 // PC 0x005BC5E0 GOG 0x005BC650 Xbox 0x0023B830
 int CSWVirtualMachineCommands::ExecuteCommandGetIsDusk(int nCommand, int nArgs)
 {
-    int nResult;
+    int bResult;
     CServerExoApp* pServerExoApp;
     CSWSModule* pModule;
 
-    nResult = false;
+    bResult = false;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pModule = pServerExoApp->GetModule();
     if (pModule != 0)
     {
         if (pModule->m_nTimeDawnDusk == CSWSModule::TIME_DUSK)
         {
-            nResult = 1;
+            bResult = 1;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
 }
 // PC 0x005BC620 GOG 0x005BC690 Xbox 0x0023B870
 int CSWVirtualMachineCommands::ExecuteCommandGetIsEncounterCreature(
@@ -9111,21 +9111,21 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsInCombat(int nCommand,
 // PC 0x005BC830 GOG 0x005BC8A0 Xbox 0x0023BA80
 int CSWVirtualMachineCommands::ExecuteCommandGetIsNight(int nCommand, int nArgs)
 {
-    int nResult;
+    int bResult;
     CServerExoApp* pServerExoApp;
     CSWSModule* pModule;
 
-    nResult = false;
+    bResult = false;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pModule = pServerExoApp->GetModule();
     if (pModule != 0)
     {
         if (pModule->m_nTimeDawnDusk == CSWSModule::TIME_NIGHT)
         {
-            nResult = 1;
+            bResult = 1;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
 }
 // PC 0x005BC870 GOG 0x005BC8E0 Xbox 0x0023BAC0
 int CSWVirtualMachineCommands::ExecuteCommandGetIsOpen(int nCommand, int nArgs)
@@ -9162,7 +9162,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsRacialTypePlayable(int nComman
     BOOL bPlayable = false;
     unsigned long oidCreature;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     if (g_pVirtualMachine->StackPopObject(&oidCreature) == 0)
     {
@@ -9170,12 +9170,12 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsRacialTypePlayable(int nComman
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
-            ->GetGameObject(oidCreature, &pGameObject) ==
+            ->GetGameObject(oidCreature, &pObject) ==
         CGameObjectArray::SUCCESS)
     {
-        if (pGameObject->m_nObjectType == SW_OBJECT_TYPE_CREATURE)
+        if (pObject->m_nObjectType == SW_OBJECT_TYPE_CREATURE)
         {
-            nRace = pGameObject->AsSWSCreature()->m_pStats->m_nRace;
+            nRace = pObject->AsSWSCreature()->m_pStats->m_nRace;
         }
         else
         {
@@ -9277,7 +9277,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemACValue(int nCommand,
                                                           int nArgs)
 {
     unsigned long oidItem;
-    int nArmorClass;
+    int nAC;
     CServerExoApp* pServerExoApp;
     CSWSItem* pItem;
 
@@ -9285,12 +9285,12 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemACValue(int nCommand,
     {
         return -2001;
     }
-    nArmorClass = 0;
+    nAC = 0;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pItem = pServerExoApp->GetItemByGameObjectID(oidItem);
     if (pItem != NULL)
     {
-        nArmorClass = pItem->m_nBaseAC;
+        nAC = pItem->m_nBaseAC;
         int nProperty = 0;
         if (pItem->m_nPassiveProperties > 0)
         {
@@ -9300,14 +9300,14 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemACValue(int nCommand,
                 if (pProperty != NULL &&
                     pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS)
                 {
-                    nArmorClass += pProperty->m_nCostValue;
+                    nAC += pProperty->m_nCostValue;
                 }
                 ++nProperty;
             }
             while (nProperty < pItem->m_nPassiveProperties);
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nArmorClass) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nAC) != 0 ? 0 : -2000;
 }
 // PC 0x005BCC30 GOG 0x005BCCA0 Xbox 0x0023BE80
 int CSWVirtualMachineCommands::ExecuteCommandGetItemHasItemProperty(int nCommand,
@@ -9365,7 +9365,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemInSlot(int nCommand,
 {
     int nInventorySlot;
     unsigned long oidCreature;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
     CSWInventory* pInventory;
@@ -9383,10 +9383,10 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemInSlot(int nCommand,
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     unsigned long oidItem = CGameObjectArray::INVALIDOBJID;
     if (pServerExoApp->GetObjectArray()->GetGameObject(oidCreature,
-                                                     &pGameObject) ==
+                                                     &pObject) ==
         CGameObjectArray::SUCCESS)
     {
-        pCreature = pGameObject->AsSWSCreature();
+        pCreature = pObject->AsSWSCreature();
         if (pCreature != NULL)
         {
             pInventory = pCreature->m_pInventory;
@@ -9494,7 +9494,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemPossessor(int nCommand,
 
     unsigned long oidItem;
     unsigned long oidPossessor;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     CGameObject* pPossessor;
 
     if (g_pVirtualMachine->StackPopObject(&oidItem) == 0)
@@ -9504,10 +9504,10 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemPossessor(int nCommand,
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     oidPossessor = CGameObjectArray::INVALIDOBJID;
     if (pServerExoApp->GetObjectArray()->GetGameObject(
-            oidItem, &pGameObject) == CGameObjectArray::SUCCESS &&
-        pGameObject->AsSWSItem() != NULL)
+            oidItem, &pObject) == CGameObjectArray::SUCCESS &&
+        pObject->AsSWSItem() != NULL)
     {
-        oidPossessor = pGameObject->AsSWSItem()->m_oidPossessor;
+        oidPossessor = pObject->AsSWSItem()->m_oidPossessor;
     }
     pPossessor = g_pAppManager->m_pServerExoApp->GetGameObject(oidPossessor);
     if (pPossessor != NULL && pPossessor->AsSWSItem() != NULL)
@@ -9564,7 +9564,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastAttacker(int nCommand,
     unsigned long oidObject = OBJECT_INVALID;
     unsigned long oidAttacker;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     oidAttacker = OBJECT_INVALID;
     if (g_pVirtualMachine->StackPopObject(&oidObject) == 0)
@@ -9572,10 +9572,10 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastAttacker(int nCommand,
         return -2001;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pGameObject = pServerExoApp->GetGameObject(oidObject);
-    if (pGameObject != NULL && pGameObject->AsSWSObject() != NULL)
+    pObject = pServerExoApp->GetGameObject(oidObject);
+    if (pObject != NULL && pObject->AsSWSObject() != NULL)
     {
-        oidAttacker = pGameObject->AsSWSObject()->m_oidLastAttacker;
+        oidAttacker = pObject->AsSWSObject()->m_oidLastAttacker;
     }
     return g_pVirtualMachine->StackPushObject(oidAttacker) != 0 ? 0 : -2000;
 }
@@ -9763,24 +9763,24 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastClosedBy(int nCommand,
                                                              int nArgs)
 {
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
-    unsigned long oidCloser;
+    CGameObject* pObject;
+    unsigned long oidClosedBy;
 
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pGameObject = pServerExoApp->GetGameObject(m_oidObject);
-    oidCloser = OBJECT_INVALID;
-    if (pGameObject != NULL)
+    pObject = pServerExoApp->GetGameObject(m_oidObject);
+    oidClosedBy = OBJECT_INVALID;
+    if (pObject != NULL)
     {
-        if (pGameObject->AsSWSPlaceable() != NULL)
+        if (pObject->AsSWSPlaceable() != NULL)
         {
-            oidCloser = pGameObject->AsSWSPlaceable()->m_oidLastClosedBy;
+            oidClosedBy = pObject->AsSWSPlaceable()->m_oidLastClosedBy;
         }
-        else if (pGameObject->AsSWSDoor() != NULL)
+        else if (pObject->AsSWSDoor() != NULL)
         {
-            oidCloser = pGameObject->AsSWSDoor()->m_oidLastCloser;
+            oidClosedBy = pObject->AsSWSDoor()->m_oidLastCloser;
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidCloser) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidClosedBy) != 0 ? 0 : -2000;
 }
 // PC 0x005BD730 GOG 0x005BD7A0 Xbox 0x0023C810
 int CSWVirtualMachineCommands::ExecuteCommandGetLastCombatFeatUsed(int nCommand,
@@ -9811,18 +9811,18 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastDamager(int nCommand,
 {
     unsigned long oidDamager;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
-    CSWSObject* pObject;
+    CGameObject* pObject;
+    CSWSObject* pSWSObject;
 
     oidDamager = OBJECT_INVALID;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pGameObject = pServerExoApp->GetGameObject(m_oidObject);
-    if (pGameObject != NULL && pGameObject->AsSWSObject() != NULL)
+    pObject = pServerExoApp->GetGameObject(m_oidObject);
+    if (pObject != NULL && pObject->AsSWSObject() != NULL)
     {
-        pObject = pGameObject->AsSWSObject();
-        if (pObject != NULL)
+        pSWSObject = pObject->AsSWSObject();
+        if (pSWSObject != NULL)
         {
-            oidDamager = pObject->m_oidLastDamager;
+            oidDamager = pSWSObject->m_oidLastDamager;
         }
     }
     return g_pVirtualMachine->StackPushObject(oidDamager) != 0 ? 0 : -2000;
@@ -9989,23 +9989,23 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastHostileActor(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandGetLastKiller(int nCommand,
                                                            int nArgs)
 {
-    unsigned long oidResult;
+    unsigned long oidKiller;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
-    CSWSObject* pObject;
+    CGameObject* pObject;
+    CSWSObject* pSWSObject;
 
-    oidResult = OBJECT_INVALID;
+    oidKiller = OBJECT_INVALID;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pGameObject = pServerExoApp->GetGameObject(m_oidObject);
-    if (pGameObject != NULL && pGameObject->AsSWSObject() != 0)
+    pObject = pServerExoApp->GetGameObject(m_oidObject);
+    if (pObject != NULL && pObject->AsSWSObject() != 0)
     {
-        pObject = (CSWSObject*)pGameObject->AsSWSObject();
-        if (pObject != 0)
+        pSWSObject = (CSWSObject*)pObject->AsSWSObject();
+        if (pSWSObject != 0)
         {
-            oidResult = pObject->m_oidLastKiller;
+            oidKiller = pSWSObject->m_oidLastKiller;
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidKiller) != 0 ? 0 : -2000;
 }
 // PC 0x005BDB20 GOG 0x005BDB90 Xbox 0x0023CC00
 int CSWVirtualMachineCommands::ExecuteCommandGetLastLocked(int nCommand,
@@ -10041,21 +10041,21 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastOpenedBy(int nCommand,
                                                              int nArgs)
 {
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     unsigned long oidOpener;
 
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pGameObject = pServerExoApp->GetGameObject(m_oidObject);
+    pObject = pServerExoApp->GetGameObject(m_oidObject);
     oidOpener = OBJECT_INVALID;
-    if (pGameObject != NULL)
+    if (pObject != NULL)
     {
-        if (pGameObject->AsSWSPlaceable() != NULL)
+        if (pObject->AsSWSPlaceable() != NULL)
         {
-            oidOpener = pGameObject->AsSWSPlaceable()->m_oidLastOpenedBy;
+            oidOpener = pObject->AsSWSPlaceable()->m_oidLastOpenedBy;
         }
-        else if (pGameObject->AsSWSDoor() != NULL)
+        else if (pObject->AsSWSDoor() != NULL)
         {
-            oidOpener = pGameObject->AsSWSDoor()->m_oidLastOpener;
+            oidOpener = pObject->AsSWSDoor()->m_oidLastOpener;
         }
     }
     return g_pVirtualMachine->StackPushObject(oidOpener) != 0 ? 0 : -2000;
@@ -10075,19 +10075,19 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastPerceived(int nCommand,
                                                                int nArgs)
 {
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
-    unsigned long oidLastPerceived;
+    CGameObject* pObject;
+    unsigned long oidPerceived;
 
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     ((CGameObjectArray*)pServerExoApp->GetObjectArray())
-        ->GetGameObject(m_oidObject, &pGameObject);
-    oidLastPerceived = CGameObjectArray::INVALIDOBJID;
-    if (pGameObject->AsSWSCreature() != NULL)
+        ->GetGameObject(m_oidObject, &pObject);
+    oidPerceived = CGameObjectArray::INVALIDOBJID;
+    if (pObject->AsSWSCreature() != NULL)
     {
-        oidLastPerceived =
-            pGameObject->AsSWSCreature()->m_oidLastPerception;
+        oidPerceived =
+            pObject->AsSWSCreature()->m_oidLastPerception;
     }
-    return g_pVirtualMachine->StackPushObject(oidLastPerceived) != 0 ? 0
+    return g_pVirtualMachine->StackPushObject(oidPerceived) != 0 ? 0
                                                                      : -2000;
 }
 // PC 0x005BDCD0 GOG 0x005BDD40 Xbox 0x0023CDB0
@@ -10149,20 +10149,20 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastPerception(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandGetLastSpeaker(int nCommand,
                                                              int nArgs)
 {
-    unsigned long oidLastSpeaker = OBJECT_INVALID;
-    CGameObject* pGameObject;
+    unsigned long oidSpeaker = OBJECT_INVALID;
+    CGameObject* pObject;
     CServerExoApp* pServerExoApp;
 
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if (pServerExoApp->GetObjectArray()->GetGameObject(m_oidObject,
-                                                        &pGameObject) ==
+                                                        &pObject) ==
             CGameObjectArray::SUCCESS &&
-        pGameObject->AsSWSCreature() != NULL)
+        pObject->AsSWSCreature() != NULL)
     {
-        oidLastSpeaker =
-            pGameObject->AsSWSCreature()->m_oidLastSpeaker;
+        oidSpeaker =
+            pObject->AsSWSCreature()->m_oidLastSpeaker;
     }
-    return g_pVirtualMachine->StackPushObject(oidLastSpeaker) != 0 ? 0
+    return g_pVirtualMachine->StackPushObject(oidSpeaker) != 0 ? 0
                                                                     : -2000;
 }
 // PC 0x005BDEB0 GOG 0x005BDF20 Xbox 0x0023CF90
@@ -10221,21 +10221,21 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastUsedBy(int nCommand,
                                                            int nArgs)
 {
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
-    unsigned long oidUser;
+    CGameObject* pObject;
+    unsigned long oidLastUser;
 
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pGameObject = pServerExoApp->GetGameObject(m_oidObject);
-    oidUser = OBJECT_INVALID;
-    if (pGameObject->AsSWSPlaceable() != NULL)
+    pObject = pServerExoApp->GetGameObject(m_oidObject);
+    oidLastUser = OBJECT_INVALID;
+    if (pObject->AsSWSPlaceable() != NULL)
     {
-        oidUser = pGameObject->AsSWSPlaceable()->m_oidLastUsedBy;
+        oidLastUser = pObject->AsSWSPlaceable()->m_oidLastUsedBy;
     }
-    else if (pGameObject->AsSWSDoor() != NULL)
+    else if (pObject->AsSWSDoor() != NULL)
     {
-        oidUser = pGameObject->AsSWSDoor()->m_oidLastOpener;
+        oidLastUser = pObject->AsSWSDoor()->m_oidLastOpener;
     }
-    return g_pVirtualMachine->StackPushObject(oidUser) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidLastUser) != 0 ? 0 : -2000;
 }
 // PC 0x005BE000 GOG 0x005BE070 Xbox 0x0023D0E0
 int CSWVirtualMachineCommands::ExecuteCommandGetLastWeaponUsed(int nCommand,
@@ -10384,22 +10384,22 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLocalValue(int nCommand,
 // PC 0x005BE260 GOG 0x005BE2D0 Xbox 0x0023D340
 int CSWVirtualMachineCommands::ExecuteCommandGetLocation(int nCommand, int nArgs)
 {
-    unsigned long oidTarget;
-    CGameObject* pGameObject;
+    unsigned long oidObject;
+    CGameObject* pObject;
     CScriptLocation lLocation;
     CServerExoApp* pServerExoApp;
 
-    if (g_pVirtualMachine->StackPopObject(&oidTarget) == 0)
+    if (g_pVirtualMachine->StackPopObject(&oidObject) == 0)
     {
         return ERROR_STACK_POP;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    if (pServerExoApp->GetObjectArray()->GetGameObject(oidTarget, &pGameObject) ==
+    if (pServerExoApp->GetObjectArray()->GetGameObject(oidObject, &pObject) ==
             CGameObjectArray::SUCCESS &&
-        pGameObject != NULL &&
-        pGameObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
+        pObject != NULL &&
+        pObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
     {
-        lLocation = ((CSWSObject*)pGameObject)->GetScriptLocation();
+        lLocation = ((CSWSObject*)pObject)->GetScriptLocation();
     }
     if (g_pVirtualMachine->StackPushEngineStructure(STRUCTURE_LOCATION,
                                                    &lLocation) == 0)
@@ -10413,7 +10413,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLocked(int nCommand, int nArgs)
 {
     int bLocked = FALSE;
     unsigned long oidTarget;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     if (g_pVirtualMachine->StackPopObject(&oidTarget) == 0)
     {
@@ -10421,15 +10421,15 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLocked(int nCommand, int nArgs)
     }
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     if (pServerExoApp->GetObjectArray()->GetGameObject(
-            oidTarget, &pGameObject) == CGameObjectArray::SUCCESS)
+            oidTarget, &pObject) == CGameObjectArray::SUCCESS)
     {
-        if (pGameObject->AsSWSDoor() != NULL)
+        if (pObject->AsSWSDoor() != NULL)
         {
-            bLocked = pGameObject->AsSWSDoor()->m_bLocked;
+            bLocked = pObject->AsSWSDoor()->m_bLocked;
         }
-        else if (pGameObject->AsSWSPlaceable() != NULL)
+        else if (pObject->AsSWSPlaceable() != NULL)
         {
-            bLocked = pGameObject->AsSWSPlaceable()->m_bLocked;
+            bLocked = pObject->AsSWSPlaceable()->m_bLocked;
         }
     }
     return g_pVirtualMachine->StackPushInteger(bLocked) != 0
@@ -10563,32 +10563,32 @@ int CSWVirtualMachineCommands::ExecuteCommandGetMatchedStringsNum(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandGetMetaMagicFeat(int nCommand,
                                                               int nArgs)
 {
-    unsigned char nResult;
+    unsigned char nMetaType;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
-    CSWSObject* pObject;
+    CGameObject* pObject;
+    CSWSObject* pSWSObject;
 
-    nResult = -1;
+    nMetaType = -1;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pGameObject = pServerExoApp->GetGameObject(m_oidObject);
-    if (pGameObject != NULL && pGameObject->AsSWSObject() != 0)
+    pObject = pServerExoApp->GetGameObject(m_oidObject);
+    if (pObject != NULL && pObject->AsSWSObject() != 0)
     {
-        pObject = (CSWSObject*)pGameObject->AsSWSObject();
-        if (pObject != 0)
+        pSWSObject = (CSWSObject*)pObject->AsSWSObject();
+        if (pSWSObject != 0)
         {
-            nResult = pObject->m_nLastSpellCastMetaType;
+            nMetaType = pSWSObject->m_nLastSpellCastMetaType;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nMetaType) != 0 ? 0 : -2000;
 }
 // PC 0x005BE800 GOG 0x005BE870 Xbox 0x0023D830
 int CSWVirtualMachineCommands::ExecuteCommandGetModule(int nCommand, int nArgs)
 {
-    unsigned long oidResult;
+    unsigned long oidModule;
     CServerExoApp* pServerExoApp;
     CSWSModule* pModule;
 
-    oidResult = OBJECT_INVALID;
+    oidModule = OBJECT_INVALID;
     if (g_pAppManager != NULL)
     {
         pServerExoApp = g_pAppManager->m_pServerExoApp;
@@ -10597,11 +10597,11 @@ int CSWVirtualMachineCommands::ExecuteCommandGetModule(int nCommand, int nArgs)
             pModule = pServerExoApp->GetModule();
             if (pModule != 0)
             {
-                oidResult = pModule->m_nId;
+                oidModule = pModule->m_nId;
             }
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidModule) != 0 ? 0 : -2000;
 }
 // PC 0x005BE840 GOG 0x005BE8B0 Xbox 0x0023D870
 int CSWVirtualMachineCommands::ExecuteCommandGetModuleItemStuff(int nCommand,
@@ -10666,7 +10666,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetMovementRate(int nCommand,
                                                              int nArgs)
 {
     unsigned long oidCreature;
-    int nRate;
+    int nMovementRate;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
     CSWSCreatureStats* pStats;
@@ -10677,16 +10677,16 @@ int CSWVirtualMachineCommands::ExecuteCommandGetMovementRate(int nCommand,
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pCreature = pServerExoApp->GetCreatureByGameObjectID(oidCreature);
-    nRate = 0;
+    nMovementRate = 0;
     if (pCreature != 0)
     {
         pStats = pCreature->m_pStats;
         if (pStats != 0)
         {
-            nRate = pStats->m_nMovementRate;
+            nMovementRate = pStats->m_nMovementRate;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nRate) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nMovementRate) != 0 ? 0 : -2000;
 }
 // PC 0x005BEA70 GOG 0x005BEAE0 Xbox 0x0023DA60
 int CSWVirtualMachineCommands::ExecuteCommandGetName(int nCommand, int nArgs)
@@ -10694,7 +10694,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetName(int nCommand, int nArgs)
 
     CExoString sName;
     unsigned long oidObject;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     if (g_pVirtualMachine->StackPopObject(&oidObject) == 0)
     {
@@ -10702,14 +10702,14 @@ int CSWVirtualMachineCommands::ExecuteCommandGetName(int nCommand, int nArgs)
     }
 
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-    if (pServerExoApp->GetObjectArray()->GetGameObject(oidObject, &pGameObject) ==
+    if (pServerExoApp->GetObjectArray()->GetGameObject(oidObject, &pObject) ==
         CGameObjectArray::SUCCESS)
     {
-        if (pGameObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
+        if (pObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
         {
             CSWSMessage::GetLocStringServer(
-                (unsigned long)-1, *pGameObject->AsSWSObject()->GetFirstName(),
-                pGameObject->AsSWSObject()->GetLastName(), sName, 0);
+                (unsigned long)-1, *pObject->AsSWSObject()->GetFirstName(),
+                pObject->AsSWSObject()->GetLastName(), sName, 0);
         }
     }
 
@@ -10748,7 +10748,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetNumStackedItems(int nCommand,
     unsigned long oidItem;
     CServerExoApp* pServerExoApp;
     CSWSItem* pItem;
-    int nResult;
+    int nStackSize;
 
     if (g_pVirtualMachine->StackPopObject(&oidItem) == 0)
     {
@@ -10758,13 +10758,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetNumStackedItems(int nCommand,
     pItem = pServerExoApp->GetItemByGameObjectID(oidItem);
     if (pItem != NULL)
     {
-        nResult = pItem->m_nStackSize;
+        nStackSize = pItem->m_nStackSize;
     }
     else
     {
-        nResult = -1;
+        nStackSize = -1;
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nStackSize) != 0 ? 0 : -2000;
 }
 // PC 0x005BEC70 GOG 0x005BECE0 Xbox 0x0023DC10
 int CSWVirtualMachineCommands::ExecuteCommandGetObjectByTag(int nCommand,
@@ -10907,7 +10907,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetObjectType(int nCommand,
     int nResult;
     unsigned long oidTarget;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     unsigned char nObjectType;
 
     nResult = 0;
@@ -10917,10 +10917,10 @@ int CSWVirtualMachineCommands::ExecuteCommandGetObjectType(int nCommand,
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
-            ->GetGameObject(oidTarget, &pGameObject) ==
+            ->GetGameObject(oidTarget, &pObject) ==
         CGameObjectArray::SUCCESS)
     {
-        nObjectType = pGameObject->m_nObjectType;
+        nObjectType = pObject->m_nObjectType;
         if (nObjectType > (unsigned char)CGameObject::OBJECT_TYPE_AREA)
         {
             switch (nObjectType)
@@ -10970,9 +10970,9 @@ int CSWVirtualMachineCommands::ExecuteCommandGetObjectValid(int nCommand,
     unsigned long oidObject;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
-    int nResult;
+    int bValid;
 
-    nResult = 0;
+    bValid = 0;
     if (g_pVirtualMachine->StackPopObject(&oidObject) == 0)
     {
         return -2001;
@@ -10981,9 +10981,9 @@ int CSWVirtualMachineCommands::ExecuteCommandGetObjectValid(int nCommand,
     pGameObject = pServerExoApp->GetGameObject(oidObject);
     if (pGameObject != NULL)
     {
-        nResult = 1;
+        bValid = 1;
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bValid) != 0 ? 0 : -2000;
 }
 // PC 0x005BF170 GOG 0x005BF1E0 Xbox 0x0023E090
 int CSWVirtualMachineCommands::ExecuteCommandGetObjectVisibility(int nCommand,
@@ -10993,7 +10993,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetObjectVisibility(int nCommand,
     unsigned long oidSource;
     CGameObject* pSource;
     CSWVisibilityNode* pNode;
-    int nResult = 0;
+    int bResult = 0;
 
     if (g_pVirtualMachine->StackPopObject(&oidTarget) == 0)
     {
@@ -11014,7 +11014,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetObjectVisibility(int nCommand,
             pNode = pSource->AsSWSCreature()->GetVisibleListElement(oidTarget);
             if (pNode != NULL)
             {
-                nResult = pNode->m_bSeen;
+                bResult = pNode->m_bSeen;
             }
         }
         else if (nCommand == COMMAND_GET_OBJECT_HEARD)
@@ -11022,12 +11022,12 @@ int CSWVirtualMachineCommands::ExecuteCommandGetObjectVisibility(int nCommand,
             pNode = pSource->AsSWSCreature()->GetVisibleListElement(oidTarget);
             if (pNode != NULL)
             {
-                nResult = pNode->m_bHeard;
+                bResult = pNode->m_bHeard;
             }
         }
     }
 
-    if (g_pVirtualMachine->StackPushInteger(nResult) != 0)
+    if (g_pVirtualMachine->StackPushInteger(bResult) != 0)
         return 0;
     return ERROR_STACK_PUSH;
 }
@@ -11365,42 +11365,42 @@ int CSWVirtualMachineCommands::ExecuteCommandGetPartyMemberCount(int nCommand,
 // PC 0x005BF9A0 GOG 0x005BFA10 Xbox 0x0023E900
 int CSWVirtualMachineCommands::ExecuteCommandGetPC(int nCommand, int nArgs)
 {
-    unsigned long oidPlayer;
+    unsigned long oidPC;
 
-    oidPlayer = OBJECT_INVALID;
+    oidPC = OBJECT_INVALID;
     if (nCommand == 548)
     {
         g_pAppManager->m_pServerExoApp->GetPartyTable()->m_nNextPCIndex = 0;
         g_pAppManager->m_pClientExoApp->GetSWParty();
-        oidPlayer = g_pAppManager->m_pServerExoApp->GetFirstPCObject();
+        oidPC = g_pAppManager->m_pServerExoApp->GetFirstPCObject();
     }
     else if (nCommand == 549)
     {
-        oidPlayer = g_pAppManager->m_pServerExoApp->GetPartyTable()->GetNextPC();
+        oidPC = g_pAppManager->m_pServerExoApp->GetPartyTable()->GetNextPC();
     }
-    return g_pVirtualMachine->StackPushObject(oidPlayer) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidPC) != 0 ? 0 : -2000;
 }
 // PC 0x005BFA20 GOG 0x005BFA90 Xbox 0x0023E980
 int CSWVirtualMachineCommands::ExecuteCommandGetPCLevellingUp(int nCommand,
                                                               int nArgs)
 {
-    unsigned long oidPlayer;
+    unsigned long oidPC;
     CSWSModule* pModule;
 
-    oidPlayer = OBJECT_INVALID;
+    oidPC = OBJECT_INVALID;
     pModule = g_pAppManager->m_pServerExoApp->GetModule();
     if (pModule != NULL)
     {
-        oidPlayer = pModule->m_oidLevelingPlayer;
+        oidPC = pModule->m_oidLevelingPlayer;
     }
-    return g_pVirtualMachine->StackPushObject(oidPlayer) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidPC) != 0 ? 0 : -2000;
 }
 // PC 0x005BFA60 GOG 0x005BFAD0 Xbox 0x0023E9C0
 int CSWVirtualMachineCommands::ExecuteCommandGetPlaceableIllumination(
     int nCommand, int nArgs)
 {
     unsigned long oidPlaceable;
-    int nResult;
+    int bIlluminated;
     CServerExoApp* pServerExoApp;
     CSWSPlaceable* pPlaceable;
 
@@ -11408,15 +11408,15 @@ int CSWVirtualMachineCommands::ExecuteCommandGetPlaceableIllumination(
     {
         return -2001;
     }
-    nResult = 0;
+    bIlluminated = 0;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pPlaceable =
         (CSWSPlaceable*)pServerExoApp->GetPlaceableByGameObjectID(oidPlaceable);
     if (pPlaceable != NULL)
     {
-        nResult = pPlaceable->GetLightIsOn();
+        bIlluminated = pPlaceable->GetLightIsOn();
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bIlluminated) != 0 ? 0 : -2000;
 }
 // PC 0x005BFAC0 GOG 0x005BFB30 Xbox 0x0023EA20
 int CSWVirtualMachineCommands::ExecuteCommandGetPlotFlag(int nCommand,
@@ -11425,17 +11425,17 @@ int CSWVirtualMachineCommands::ExecuteCommandGetPlotFlag(int nCommand,
     unsigned long oidObject;
     BOOL bPlot = FALSE;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     if (g_pVirtualMachine->StackPopObject(&oidObject) == 0)
     {
         return -2001;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pGameObject = pServerExoApp->GetGameObject(oidObject);
-    if (pGameObject != NULL && pGameObject->AsSWSObject() != NULL)
+    pObject = pServerExoApp->GetGameObject(oidObject);
+    if (pObject != NULL && pObject->AsSWSObject() != NULL)
     {
-        if (pGameObject->AsSWSObject()->m_bPlotObject != FALSE)
+        if (pObject->AsSWSObject()->m_bPlotObject != FALSE)
         {
             bPlot = TRUE;
         }
@@ -11446,7 +11446,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetPlotFlag(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandGetPosition(int nCommand, int nArgs)
 {
     unsigned long oidTarget;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     Vector vPosition;
     CServerExoApp* pServerExoApp;
 
@@ -11455,12 +11455,12 @@ int CSWVirtualMachineCommands::ExecuteCommandGetPosition(int nCommand, int nArgs
         return ERROR_STACK_POP;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    if (pServerExoApp->GetObjectArray()->GetGameObject(oidTarget, &pGameObject) ==
+    if (pServerExoApp->GetObjectArray()->GetGameObject(oidTarget, &pObject) ==
             CGameObjectArray::SUCCESS &&
-        pGameObject != NULL &&
-        pGameObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
+        pObject != NULL &&
+        pObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
     {
-        vPosition = ((CSWSObject*)pGameObject)->m_vPosition;
+        vPosition = ((CSWSObject*)pObject)->m_vPosition;
     }
     return g_pVirtualMachine->StackPushVector(vPosition) != 0 ? 0 : ERROR_STACK_PUSH;
 }
@@ -11471,7 +11471,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetRacialType(int nCommand,
     int nRace = 0;
     unsigned long oidCreature;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     if (g_pVirtualMachine->StackPopObject(&oidCreature) == 0)
     {
@@ -11479,12 +11479,12 @@ int CSWVirtualMachineCommands::ExecuteCommandGetRacialType(int nCommand,
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
-            ->GetGameObject(oidCreature, &pGameObject) ==
+            ->GetGameObject(oidCreature, &pObject) ==
         CGameObjectArray::SUCCESS)
     {
-        if (pGameObject->m_nObjectType == SW_OBJECT_TYPE_CREATURE)
+        if (pObject->m_nObjectType == SW_OBJECT_TYPE_CREATURE)
         {
-            nRace = pGameObject->AsSWSCreature()->m_pStats->m_nRace;
+            nRace = pObject->AsSWSCreature()->m_pStats->m_nRace;
         }
         else
         {
@@ -11637,7 +11637,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetReputation(int nCommand,
     unsigned long oidSource;
     unsigned long oidTarget;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     nResult = -1;
     if (g_pVirtualMachine->StackPopObject(&oidSource) == 0)
@@ -11652,10 +11652,10 @@ int CSWVirtualMachineCommands::ExecuteCommandGetReputation(int nCommand,
         }
         pServerExoApp = g_pAppManager->m_pServerExoApp;
         if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
-                ->GetGameObject(oidTarget, &pGameObject) ==
+                ->GetGameObject(oidTarget, &pObject) ==
             CGameObjectArray::SUCCESS)
         {
-            nResult = ((CSWSObject*)pGameObject->AsSWSObject())
+            nResult = ((CSWSObject*)pObject->AsSWSObject())
                           ->GetReputation(oidSource, 0);
         }
         return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
@@ -11705,7 +11705,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSkillRank(int nCommand, int nArg
 {
     int nSkill;
     unsigned long oidCreature;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
     int nResult;
@@ -11720,11 +11720,11 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSkillRank(int nCommand, int nArg
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     nResult = -1;
-    if (pServerExoApp->GetObjectArray()->GetGameObject(oidCreature, &pGameObject) ==
+    if (pServerExoApp->GetObjectArray()->GetGameObject(oidCreature, &pObject) ==
             CGameObjectArray::SUCCESS &&
-        pGameObject->AsSWSCreature() != NULL)
+        pObject->AsSWSCreature() != NULL)
     {
-        pCreature = pGameObject->AsSWSCreature();
+        pCreature = pObject->AsSWSCreature();
         if (nCommand == COMMAND_GET_SKILL_RANK_BASE)
         {
             nResult = pCreature->GetStats()->GetSkillRank(nSkill, NULL, 1);
@@ -11824,18 +11824,18 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSpellCast(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandGetSpellCasterItem(int nCommand,
                                                                 int nArgs)
 {
-    unsigned long oidResult;
+    unsigned long oidItem;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
-    oidResult = OBJECT_INVALID;
+    oidItem = OBJECT_INVALID;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pGameObject = pServerExoApp->GetGameObject(m_oidObject);
-    if (pGameObject != NULL && pGameObject->AsSWSCreature() != NULL)
+    pObject = pServerExoApp->GetGameObject(m_oidObject);
+    if (pObject != NULL && pObject->AsSWSCreature() != NULL)
     {
-        oidResult = pGameObject->AsSWSCreature()->m_oidLastSpellCastItem;
+        oidItem = pObject->AsSWSCreature()->m_oidLastSpellCastItem;
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidItem) != 0 ? 0 : -2000;
 }
 // PC 0x005C0340 GOG 0x005C03B0 Xbox 0x0023F260
 int CSWVirtualMachineCommands::ExecuteCommandGetSpellForcePointCost(int nCommand, int nArgs)
@@ -11922,16 +11922,16 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSpellBaseForcePointCost(int nCom
 int CSWVirtualMachineCommands::ExecuteCommandGetSpellId(int nCommand,
                                                        int nArgs)
 {
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     int nSpellId = -1;
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
 
     if (pServerExoApp->GetObjectArray()->GetGameObject(m_oidObject,
-                                                     &pGameObject) ==
+                                                     &pObject) ==
             CGameObjectArray::SUCCESS &&
-        pGameObject->AsSWSCreature() != NULL)
+        pObject->AsSWSCreature() != NULL)
     {
-        nSpellId = pGameObject->AsSWSCreature()->m_nLastSpellId;
+        nSpellId = pObject->AsSWSCreature()->m_nLastSpellId;
     }
     return g_pVirtualMachine->StackPushInteger(nSpellId) != 0
                ? 0 : ERROR_STACK_PUSH;
@@ -12068,10 +12068,10 @@ int CSWVirtualMachineCommands::ExecuteCommandGetStrByStrRef(int nCommand,
     {
         return ERROR_STACK_POP;
     }
-    STR_RES cResult;
-    g_pTlkTable->Fetch(nStrRef, cResult, CTlkTable::GENDER_MALE);
-    CExoString sResult(cResult.m_sString);
-    if (g_pVirtualMachine->StackPushString(sResult) == 0)
+    STR_RES strRes;
+    g_pTlkTable->Fetch(nStrRef, strRes, CTlkTable::GENDER_MALE);
+    CExoString sText(strRes.m_sString);
+    if (g_pVirtualMachine->StackPushString(sText) == 0)
     {
         return ERROR_STACK_PUSH;
     }
@@ -12327,24 +12327,24 @@ int CSWVirtualMachineCommands::ExecuteCommandGetTotalDamageDealt(int nCommand,
                                                                int nArgs)
 {
     int nResult;
-    CGameObject* pGameObject;
-    CSWSObject* pObject;
+    CGameObject* pObject;
+    CSWSObject* pSWSObject;
     int nDamageType;
 
     nResult = 0;
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pGameObject = pServerExoApp->GetGameObject(m_oidObject);
-    if (pGameObject != NULL && pGameObject->AsSWSObject() != NULL)
+    pObject = pServerExoApp->GetGameObject(m_oidObject);
+    if (pObject != NULL && pObject->AsSWSObject() != NULL)
     {
-        pObject = pGameObject->AsSWSObject();
-        if (pObject != NULL)
+        pSWSObject = pObject->AsSWSObject();
+        if (pSWSObject != NULL)
         {
             for (nDamageType = 0; nDamageType < CSWSObject::LAST_DAMAGE_TYPE_COUNT;
                  ++nDamageType)
             {
-                if (pObject->GetLastDamageAmountByFlags(1 << nDamageType) > 0)
+                if (pSWSObject->GetLastDamageAmountByFlags(1 << nDamageType) > 0)
                 {
-                    nResult += pObject->GetLastDamageAmountByFlags(1 << nDamageType);
+                    nResult += pSWSObject->GetLastDamageAmountByFlags(1 << nDamageType);
                 }
             }
         }
@@ -12377,28 +12377,28 @@ int CSWVirtualMachineCommands::ExecuteCommandGetUserDefinedEventNumber(
     int nCommand, int nArgs)
 {
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     int nEventNumber;
 
     nEventNumber = -1;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
-            ->GetGameObject(m_oidObject, &pGameObject) ==
+            ->GetGameObject(m_oidObject, &pObject) ==
         CGameObjectArray::SUCCESS)
     {
-        switch (pGameObject->m_nObjectType)
+        switch (pObject->m_nObjectType)
         {
         case SW_OBJECT_TYPE_MODULE:
-            nEventNumber = pGameObject->AsSWSModule()->m_nUserDefinedEvent;
+            nEventNumber = pObject->AsSWSModule()->m_nUserDefinedEvent;
             break;
         case SW_OBJECT_TYPE_AREA:
-            nEventNumber = pGameObject->AsSWSArea()->m_nCustomScriptEventId;
+            nEventNumber = pObject->AsSWSArea()->m_nCustomScriptEventId;
             break;
         case SW_OBJECT_TYPE_ENCOUNTER:
-            nEventNumber = pGameObject->AsSWSEncounter()->m_nCustomScriptId;
+            nEventNumber = pObject->AsSWSEncounter()->m_nCustomScriptId;
             break;
         default:
-            nEventNumber = ((CSWSObject*)pGameObject)->m_nCustomScriptEventId;
+            nEventNumber = ((CSWSObject*)pObject)->m_nCustomScriptEventId;
             break;
         }
     }
@@ -12558,30 +12558,30 @@ int CSWVirtualMachineCommands::ExecuteCommandGetWillSavingThrow(int nCommand,
 // PC 0x005C18A0 GOG 0x005C1910 Xbox 0x00240390
 int CSWVirtualMachineCommands::ExecuteCommandGetXP(int nCommand, int nArgs)
 {
-    int nResult;
+    int nXP;
     unsigned long oidCreature;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     CSWSCreature* pCreature;
 
-    nResult = 0;
+    nXP = 0;
     if (g_pVirtualMachine->StackPopObject(&oidCreature) == 0)
     {
         return -2001;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
-                ->GetGameObject(oidCreature, &pGameObject) ==
+                ->GetGameObject(oidCreature, &pObject) ==
             CGameObjectArray::SUCCESS &&
-        pGameObject != NULL)
+        pObject != NULL)
     {
-        pCreature = (CSWSCreature*)pGameObject->AsSWSCreature();
+        pCreature = (CSWSCreature*)pObject->AsSWSCreature();
         if (pCreature != 0)
         {
-            nResult = pCreature->m_pStats->m_nExperience;
+            nXP = pCreature->m_pStats->m_nExperience;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nXP) != 0 ? 0 : -2000;
 }
 // PC 0x005C1930 GOG 0x005C19A0 Xbox 0x00240420
 int CSWVirtualMachineCommands::ExecuteCommandGiveGoldToCreature(int nCommand,
@@ -12590,7 +12590,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGiveGoldToCreature(int nCommand,
     unsigned long oidCreature;
     int nGP;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     CSWSCreature* pCreature;
     CSWSCreature* pCreature2;
     CClientExoApp* pClientExoApp;
@@ -12607,11 +12607,11 @@ int CSWVirtualMachineCommands::ExecuteCommandGiveGoldToCreature(int nCommand,
     {
         pServerExoApp = g_pAppManager->m_pServerExoApp;
         if ((unsigned char)(CGameObjectArray*)pServerExoApp->GetObjectArray()
-                    ->GetGameObject(oidCreature, &pGameObject) ==
+                    ->GetGameObject(oidCreature, &pObject) ==
                 CGameObjectArray::SUCCESS &&
-            pGameObject != NULL)
+            pObject != NULL)
         {
-            pCreature = (CSWSCreature*)pGameObject->AsSWSCreature();
+            pCreature = (CSWSCreature*)pObject->AsSWSCreature();
             pCreature2 = pCreature;
             if (pCreature != NULL)
             {
@@ -12632,7 +12632,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGiveXPToCreature(int nCommand,
 {
     unsigned long oidCreature;
     int nXpAmount;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     CSWSCreature* pCreature;
     CServerExoApp* pServerExoApp;
     CClientExoApp* pClientExoApp;
@@ -12650,11 +12650,11 @@ int CSWVirtualMachineCommands::ExecuteCommandGiveXPToCreature(int nCommand,
         int nExperience = nXpAmount;
         pServerExoApp = g_pAppManager->m_pServerExoApp;
         if ((unsigned char)pServerExoApp->GetObjectArray()
-                    ->GetGameObject(oidCreature, &pGameObject) ==
+                    ->GetGameObject(oidCreature, &pObject) ==
                 CGameObjectArray::SUCCESS &&
-            pGameObject != NULL)
+            pObject != NULL)
         {
-            pCreature = pGameObject->AsSWSCreature();
+            pCreature = pObject->AsSWSCreature();
             if (pCreature != NULL)
             {
                 if (pCreature->m_bInParty != FALSE)
@@ -12819,7 +12819,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIsAIState(int nCommand,
     unsigned long oidObject;
     BOOL bValue;
     CServerExoApp* pServerExoApp;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     bValue = TRUE;
     if (g_pVirtualMachine->StackPopObject(&oidObject) == 0)
@@ -12827,18 +12827,18 @@ int CSWVirtualMachineCommands::ExecuteCommandIsAIState(int nCommand,
         return ERROR_STACK_POP;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pGameObject = pServerExoApp->GetGameObject(oidObject);
-    if (pGameObject != NULL)
+    pObject = pServerExoApp->GetGameObject(oidObject);
+    if (pObject != NULL)
     {
-        if (pGameObject->AsSWSCreature() != NULL)
+        if (pObject->AsSWSCreature() != NULL)
         {
-            bValue = pGameObject->AsSWSCreature()->GetDead() ||
-                     pGameObject->AsSWSCreature()->GetIsPCDying() ||
-                     pGameObject->AsSWSCreature()->GetDeadTemp();
+            bValue = pObject->AsSWSCreature()->GetDead() ||
+                     pObject->AsSWSCreature()->GetIsPCDying() ||
+                     pObject->AsSWSCreature()->GetDeadTemp();
         }
         else
         {
-            bValue = ((CSWSObject*)pGameObject)->GetDead();
+            bValue = ((CSWSObject*)pObject)->GetDead();
         }
     }
     return g_pVirtualMachine->StackPushInteger(bValue) != 0
@@ -12880,20 +12880,20 @@ int CSWVirtualMachineCommands::ExecuteCommandIsAvailableNPC(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandIsEffectValid(int nCommand, int nArgs)
 {
     CGameEffect* pEffect = NULL;
-    int nResult;
+    int bValid;
 
     if (g_pVirtualMachine->StackPopEngineStructure(STRUCTURE_EFFECT, (void**)&pEffect) == 0)
     {
         return -2001;
     }
-    nResult = 1;
+    bValid = 1;
     if (pEffect == NULL || pEffect->m_nType == CSWSEffectListHandler::EFFECT_INVALIDEFFECT)
     {
-        nResult = 0;
+        bValid = 0;
     }
     else if (pEffect->m_bExposed == FALSE)
     {
-        nResult = 0;
+        bValid = 0;
     }
     if ((pEffect->m_nSubType & (unsigned short)CGameEffect::DURATION_MASK) != CGameEffect::DURATION_TYPE_INSTANTANEOUS
         && (pEffect->m_nSubType & (unsigned short)CGameEffect::DURATION_MASK) != CGameEffect::DURATION_TYPE_TEMPORARY
@@ -12901,9 +12901,9 @@ int CSWVirtualMachineCommands::ExecuteCommandIsEffectValid(int nCommand, int nAr
         && (pEffect->m_nSubType & (unsigned short)CGameEffect::DURATION_MASK) != CGameEffect::DURATION_TYPE_EQUIPPED
         && (pEffect->m_nSubType & (unsigned short)CGameEffect::DURATION_MASK) != CGameEffect::DURATION_TYPE_INNATE)
     {
-        nResult = 0;
+        bValid = 0;
     }
-    if (g_pVirtualMachine->StackPushInteger(nResult) == 0)
+    if (g_pVirtualMachine->StackPushInteger(bValid) == 0)
     {
         return -2000;
     }
@@ -13267,17 +13267,17 @@ int CSWVirtualMachineCommands::ExecuteCommandLocationAccess(int nCommand,
         return ERROR_STACK_POP;
     }
 
-    int nResult = 1;
+    int bSuccess = 1;
     switch (nCommand)
     {
     case COMMAND_GET_POSITION_FROM_LOCATION:
-        nResult = g_pVirtualMachine->StackPushVector(pLocation->m_vPosition);
+        bSuccess = g_pVirtualMachine->StackPushVector(pLocation->m_vPosition);
         break;
     case COMMAND_GET_FACING_FROM_LOCATION:
         {
             float fFacing = (float)atan2(pLocation->m_vOrientation.m_fY,
                                         pLocation->m_vOrientation.m_fX) * RAD_TO_DEG;
-            nResult = g_pVirtualMachine->StackPushFloat(fFacing);
+            bSuccess = g_pVirtualMachine->StackPushFloat(fFacing);
         }
         break;
     }
@@ -13285,7 +13285,7 @@ int CSWVirtualMachineCommands::ExecuteCommandLocationAccess(int nCommand,
     {
         delete pLocation;
     }
-    if (nResult != 0)
+    if (bSuccess != 0)
         return 0;
     return ERROR_STACK_PUSH;
 }
@@ -13475,7 +13475,7 @@ int CSWVirtualMachineCommands::ExecuteCommandMoveToObject(int nCommand,
     float fUseRange = 0.5f;
     float fRange = 1.0f;
     float fTimeout = 0.0f;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     if (g_pVirtualMachine->StackPopObject(&oidMoveTo) == 0)
     {
         return ERROR_STACK_POP;
@@ -13512,7 +13512,7 @@ int CSWVirtualMachineCommands::ExecuteCommandMoveToObject(int nCommand,
     {
         CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
         if (pServerExoApp->GetObjectArray()->GetGameObject(m_oidObject,
-                                                           &pGameObject) ==
+                                                           &pObject) ==
                 CGameObjectArray::SUCCESS)
         {
             CGameObject* pMoveTo;
@@ -13520,11 +13520,11 @@ int CSWVirtualMachineCommands::ExecuteCommandMoveToObject(int nCommand,
             if (pServerExoApp->GetObjectArray()->GetGameObject(oidMoveTo,
                                                                &pMoveTo) ==
                     CGameObjectArray::SUCCESS &&
-                pGameObject->AsSWSCreature() != NULL &&
-                pGameObject->AsSWSCreature()->m_bCommandable != 0)
+                pObject->AsSWSCreature() != NULL &&
+                pObject->AsSWSCreature()->m_bCommandable != 0)
             {
                 Vector vUsePosition;
-                pGameObject->AsSWSCreature()->GetUseRange(
+                pObject->AsSWSCreature()->GetUseRange(
                     oidMoveTo, vUsePosition, fUseRange, 0);
                 fRange = fRange > fUseRange ? fRange : fUseRange;
                 Vector vDestination = ((CSWSObject*)pMoveTo)->m_vPosition;
@@ -13534,11 +13534,11 @@ int CSWVirtualMachineCommands::ExecuteCommandMoveToObject(int nCommand,
                 if (pArea != NULL)
                 {
                     BOOL bCheckRange = TRUE;
-                    pGameObject->AsSWSCreature()->AddMoveToPointAction(
+                    pObject->AsSWSCreature()->AddMoveToPointAction(
                         CSWSObject::ACTION_GROUP_NEW, vDestination,
                         pArea->GetId(), oidMoveTo, bRun, fRange, fTimeout,
                         0, 0, 0, 0, 0, 0, Vector(), 0, 0, 0);
-                    ((CSWSObject*)pGameObject)->AddAction(
+                    ((CSWSObject*)pObject)->AddAction(
                         CSWSObject::ACTION_CHECK_MOVE_TO_OBJECT_RADIUS,
                         CSWSObject::ACTION_GROUP_LAST,
                         CSWSObject::ACTION_PARAM_OBJECT, &oidMoveTo,
@@ -13548,10 +13548,10 @@ int CSWVirtualMachineCommands::ExecuteCommandMoveToObject(int nCommand,
                         CSWSObject::ACTION_PARAM_INTEGER, &bCheckRange,
                         0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0,
                         NULL, 0, NULL, 0, NULL);
-                    if (pGameObject->AsSWSPlaceable() != NULL &&
-                        pGameObject->AsSWSPlaceable()->m_bPreciseUse != FALSE)
+                    if (pObject->AsSWSPlaceable() != NULL &&
+                        pObject->AsSWSPlaceable()->m_bPreciseUse != FALSE)
                     {
-                        ((CSWSObject*)pGameObject)->AddAction(
+                        ((CSWSObject*)pObject)->AddAction(
                             CSWSObject::ACTION_CHANGE_FACING_OBJECT,
                             CSWSObject::ACTION_GROUP_LAST,
                             CSWSObject::ACTION_PARAM_OBJECT, &oidMoveTo,
@@ -13572,7 +13572,7 @@ int CSWVirtualMachineCommands::ExecuteCommandMoveToPoint(int nCommand,
     CScriptLocation* pLocation;
     BOOL bRun = FALSE;
     float fTimeout = 30.0f;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     if (g_pVirtualMachine->StackPopEngineStructure(STRUCTURE_LOCATION,
                                                   (void**)&pLocation) == 0)
@@ -13598,26 +13598,26 @@ int CSWVirtualMachineCommands::ExecuteCommandMoveToPoint(int nCommand,
     {
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
         if (pServerExoApp->GetObjectArray()->GetGameObject(m_oidObject,
-                                                            &pGameObject) ==
+                                                            &pObject) ==
                 CGameObjectArray::SUCCESS &&
-            pGameObject->AsSWSCreature() != NULL)
+            pObject->AsSWSCreature() != NULL)
         {
-            CSWSArea* pArea = pGameObject->AsSWSCreature()->GetArea();
+            CSWSArea* pArea = pObject->AsSWSCreature()->GetArea();
             if (pArea != NULL)
             {
-                unsigned long oidTarget = CGameObjectArray::INVALIDOBJID;
+                unsigned long oidMoveTo = CGameObjectArray::INVALIDOBJID;
                 if (nCommand == COMMAND_ACTION_MOVE_TO_LOCATION)
                 {
-                    pGameObject->AsSWSCreature()->AddMoveToPointAction(
+                    pObject->AsSWSCreature()->AddMoveToPointAction(
                         CSWSObject::ACTION_GROUP_NEW, pLocation->m_vPosition,
-                        pArea->GetId(), oidTarget, bRun,
+                        pArea->GetId(), oidMoveTo, bRun,
                         0.0f, 0.0f, 0, 0, 0, 0, 0, 0, Vector(), 0, 0, 0);
                 }
                 else if (nCommand == COMMAND_ACTION_FORCE_MOVE_TO_LOCATION)
                 {
-                    pGameObject->AsSWSCreature()->AddMoveToPointAction(
+                    pObject->AsSWSCreature()->AddMoveToPointAction(
                         CSWSObject::ACTION_GROUP_NEW, pLocation->m_vPosition,
-                        pArea->GetId(), oidTarget, bRun,
+                        pArea->GetId(), oidMoveTo, bRun,
                         0.0f, fTimeout, 0, 0, 0, 0, 0, 0, Vector(), 0, 0, 0);
                 }
                 if (pLocation != NULL)
@@ -13636,20 +13636,20 @@ int CSWVirtualMachineCommands::ExecuteCommandMoveToPoint(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandMusicBackground(int nCommand,
                                                              int nArgs)
 {
-    int nResult;
-    unsigned long oidResult;
+    int nValue;
+    unsigned long oidArea;
     CServerExoApp* pServerExoApp;
     CSWSArea* pArea;
     BOOL bStreamingMusicForMovie;
 
-    nResult = 0;
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    nValue = 0;
+    if (g_pVirtualMachine->StackPopObject(&oidArea) == 0)
     {
         return -2001;
     }
     if (nArgs > 1)
     {
-        if (g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+        if (g_pVirtualMachine->StackPopInteger(&nValue) == 0)
         {
             return -2001;
         }
@@ -13663,7 +13663,7 @@ int CSWVirtualMachineCommands::ExecuteCommandMusicBackground(int nCommand,
         }
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pArea = pServerExoApp->GetAreaByGameObjectID(oidResult);
+    pArea = pServerExoApp->GetAreaByGameObjectID(oidArea);
     if (pArea == NULL)
     {
         return 0;
@@ -13677,14 +13677,14 @@ int CSWVirtualMachineCommands::ExecuteCommandMusicBackground(int nCommand,
         pArea->m_pAmbientSound->PlayMusic(0);
         return 0;
     case 427:
-        pArea->m_pAmbientSound->SetMusicDelay(nResult);
+        pArea->m_pAmbientSound->SetMusicDelay(nValue);
         return 0;
     case 428:
-        pArea->m_pAmbientSound->SetMusicDayTrack(nResult,
+        pArea->m_pAmbientSound->SetMusicDayTrack(nValue,
                                                  bStreamingMusicForMovie);
         return 0;
     case 429:
-        pArea->m_pAmbientSound->SetMusicNightTrack(nResult,
+        pArea->m_pAmbientSound->SetMusicNightTrack(nValue,
                                                    bStreamingMusicForMovie);
         return 0;
     default:
@@ -13695,25 +13695,25 @@ int CSWVirtualMachineCommands::ExecuteCommandMusicBackground(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandMusicBattle(int nCommand,
                                                          int nArgs)
 {
-    int nResult;
-    unsigned long oidResult;
+    int nValue;
+    unsigned long oidArea;
     CServerExoApp* pServerExoApp;
     CSWSArea* pArea;
 
-    nResult = 0;
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    nValue = 0;
+    if (g_pVirtualMachine->StackPopObject(&oidArea) == 0)
     {
         return -2001;
     }
     if (nArgs > 1)
     {
-        if (g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+        if (g_pVirtualMachine->StackPopInteger(&nValue) == 0)
         {
             return -2001;
         }
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pArea = pServerExoApp->GetAreaByGameObjectID(oidResult);
+    pArea = pServerExoApp->GetAreaByGameObjectID(oidArea);
     if (pArea != NULL)
     {
         switch (nCommand)
@@ -13725,7 +13725,7 @@ int CSWVirtualMachineCommands::ExecuteCommandMusicBattle(int nCommand,
             pArea->m_pAmbientSound->PlayBattleMusic(0);
             break;
         case 432:
-            pArea->m_pAmbientSound->SetBattleMusicTrack(nResult);
+            pArea->m_pAmbientSound->SetBattleMusicTrack(nValue);
             return 0;
         default:
             break;
@@ -14632,9 +14632,9 @@ int CSWVirtualMachineCommands::ExecuteCommandPrintObject(int nCommand,
                                                          int nArgs)
 {
     int nResult;
-    unsigned long oidResult;
+    unsigned long oidObject;
 
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    if (g_pVirtualMachine->StackPopObject(&oidObject) == 0)
     {
         return -2001;
     }
@@ -14693,16 +14693,16 @@ int CSWVirtualMachineCommands::ExecuteCommandPrintString(int nCommand, int nArgs
 int CSWVirtualMachineCommands::ExecuteCommandPrintVector(int nCommand,
                                                          int nArgs)
 {
-    int nResult;
-    Vector vResult;
+    int bPrepend;
+    Vector vVector;
 
-    if (g_pVirtualMachine->StackPopVector(&vResult) == 0)
+    if (g_pVirtualMachine->StackPopVector(&vVector) == 0)
     {
         return -2001;
     }
     if (nArgs >= 2)
     {
-        if (g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+        if (g_pVirtualMachine->StackPopInteger(&bPrepend) == 0)
         {
             return -2001;
         }
@@ -15206,33 +15206,33 @@ int CSWVirtualMachineCommands::ExecuteCommandSavingThrow(int nCommand, int nArgs
 int CSWVirtualMachineCommands::ExecuteCommandSendMessageToPC(int nCommand,
                                                              int nArgs)
 {
-    CExoString sResult;
-    unsigned long oidResult;
+    CExoString sMessage;
+    unsigned long oidPC;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
-    CSWCCMessageData* pSWCCMessageData;
+    CSWCCMessageData* pMessageData;
 
     if (nArgs != 2)
     {
         EXOXBOXASSERT(0);
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    if (g_pVirtualMachine->StackPopObject(&oidPC) == 0)
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopString(&sResult) == 0)
+    if (g_pVirtualMachine->StackPopString(&sMessage) == 0)
     {
         return -2001;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pCreature =
-        (CSWSCreature*)pServerExoApp->GetCreatureByGameObjectID(oidResult);
+        (CSWSCreature*)pServerExoApp->GetCreatureByGameObjectID(oidPC);
     if (pCreature != NULL)
     {
-        pSWCCMessageData = new CSWCCMessageData();
-        pSWCCMessageData->SetString(0, sResult);
-        pCreature->SendFeedbackMessage(CSWSCreature::FEEDBACK_CUSTOM_STRING, pSWCCMessageData);
+        pMessageData = new CSWCCMessageData();
+        pMessageData->SetString(0, sMessage);
+        pCreature->SendFeedbackMessage(CSWSCreature::FEEDBACK_CUSTOM_STRING, pMessageData);
     }
     return 0;
 }
@@ -15368,7 +15368,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetCommandable(int nCommand,
                                                             int nArgs)
 {
     unsigned long oidTarget;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     BOOL bCommandable;
     CServerExoApp* pServerExoApp;
 
@@ -15384,11 +15384,11 @@ int CSWVirtualMachineCommands::ExecuteCommandSetCommandable(int nCommand,
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if ((unsigned char)((CGameObjectArray*)pServerExoApp->GetObjectArray())
-            ->GetGameObject(oidTarget, &pGameObject) ==
+            ->GetGameObject(oidTarget, &pObject) ==
             CGameObjectArray::SUCCESS &&
-        pGameObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
+        pObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
     {
-        ((CSWSObject*)pGameObject)->m_bCommandable = bCommandable != FALSE;
+        ((CSWSObject*)pObject)->m_bCommandable = bCommandable != FALSE;
     }
     return 0;
 }
@@ -15422,45 +15422,45 @@ int CSWVirtualMachineCommands::ExecuteCommandSetCurrentForm(int nCommand, int nA
 int CSWVirtualMachineCommands::ExecuteCommandSetEncounterData(int nCommand,
                                                               int nArgs)
 {
-    unsigned long oidResult;
-    int nResult;
+    unsigned long oidEncounter;
+    int nValue;
     CServerExoApp* pServerExoApp;
     CSWSEncounter* pEncounter;
 
-    oidResult = OBJECT_INVALID;
-    if (g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+    oidEncounter = OBJECT_INVALID;
+    if (g_pVirtualMachine->StackPopInteger(&nValue) == 0)
     {
         return -2001;
     }
     if (nArgs > 1)
     {
-        if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+        if (g_pVirtualMachine->StackPopObject(&oidEncounter) == 0)
         {
             return -2001;
         }
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pEncounter = pServerExoApp->GetEncounterByGameObjectID(oidResult);
+    pEncounter = pServerExoApp->GetEncounterByGameObjectID(oidEncounter);
     if (pEncounter != NULL)
     {
         if (nCommand == 277)
         {
-            pEncounter->SetActive(nResult);
+            pEncounter->SetActive(nValue);
             return 0;
         }
         else if (nCommand == 296)
         {
-            pEncounter->SetDifficulty(nResult);
+            pEncounter->SetDifficulty(nValue);
             return 0;
         }
         else if (nCommand == 279)
         {
-            pEncounter->m_nRespawns = nResult;
+            pEncounter->m_nRespawns = nValue;
             return 0;
         }
         else if (nCommand == 281)
         {
-            pEncounter->m_nCurrentSpawns = nResult;
+            pEncounter->m_nCurrentSpawns = nValue;
         }
     }
     return 0;
@@ -15858,7 +15858,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetLocked(int nCommand, int nArgs)
 {
     int bLocked = FALSE;
     unsigned long oidTarget;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     if (g_pVirtualMachine->StackPopObject(&oidTarget) == 0)
     {
@@ -15870,15 +15870,15 @@ int CSWVirtualMachineCommands::ExecuteCommandSetLocked(int nCommand, int nArgs)
     }
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     if (pServerExoApp->GetObjectArray()->GetGameObject(
-            oidTarget, &pGameObject) == CGameObjectArray::SUCCESS)
+            oidTarget, &pObject) == CGameObjectArray::SUCCESS)
     {
-        if (pGameObject->AsSWSDoor() != NULL)
+        if (pObject->AsSWSDoor() != NULL)
         {
-            pGameObject->AsSWSDoor()->SetLocked(bLocked);
+            pObject->AsSWSDoor()->SetLocked(bLocked);
         }
-        else if (pGameObject->AsSWSPlaceable() != NULL)
+        else if (pObject->AsSWSPlaceable() != NULL)
         {
-            pGameObject->AsSWSPlaceable()->SetLocked(bLocked);
+            pObject->AsSWSPlaceable()->SetLocked(bLocked);
         }
     }
     return 0;
@@ -15984,12 +15984,12 @@ int CSWVirtualMachineCommands::ExecuteCommandSetRestrictMode(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandSetReturnStrref(int nCommand,
                                                              int nArgs)
 {
-    int nResult;
+    int nReturnQueryStrRef;
     int nStrRef;
     BOOL bShow;
     CServerExoApp* pServerExoApp;
 
-    nResult = 0;
+    nReturnQueryStrRef = 0;
     if (g_pVirtualMachine->StackPopInteger(&bShow) == 0)
     {
         return -2001;
@@ -16000,14 +16000,14 @@ int CSWVirtualMachineCommands::ExecuteCommandSetReturnStrref(int nCommand,
     }
     if (nArgs > 2)
     {
-        if (g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+        if (g_pVirtualMachine->StackPopInteger(&nReturnQueryStrRef) == 0)
         {
             return -2001;
         }
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pServerExoApp->GetPartyTable()->SetReturnStrref(bShow, nStrRef,
-                                                    nResult);
+                                                    nReturnQueryStrRef);
     return 0;
 }
 // PC 0x005C6F20 GOG 0x005C6F90 Xbox 0x002451A0
@@ -16142,7 +16142,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetXP(int nCommand, int nArgs)
 {
     unsigned long oidCreature;
     int nXpAmount;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
     CSWSCreature* pCreature;
 
     if (g_pVirtualMachine->StackPopObject(&oidCreature) == 0)
@@ -16158,11 +16158,11 @@ int CSWVirtualMachineCommands::ExecuteCommandSetXP(int nCommand, int nArgs)
         unsigned long nExperience = nXpAmount;
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
         if ((unsigned char)pServerExoApp->GetObjectArray()
-                    ->GetGameObject(oidCreature, &pGameObject) ==
+                    ->GetGameObject(oidCreature, &pObject) ==
                 CGameObjectArray::SUCCESS &&
-            pGameObject != NULL)
+            pObject != NULL)
         {
-            pCreature = pGameObject->AsSWSCreature();
+            pCreature = pObject->AsSWSCreature();
             if (pCreature != NULL)
             {
                 pCreature->m_pStats->SetExperience(nExperience, 1);
@@ -16570,7 +16570,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSpeakOneLinerConversation(
     unsigned long oidTokenTarget = OBJECT_INVALID;
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     if (nArgs >= 1 && g_pVirtualMachine->StackPopString(&sDialogResRef) == 0)
     {
@@ -16581,11 +16581,11 @@ int CSWVirtualMachineCommands::ExecuteCommandSpeakOneLinerConversation(
         return ERROR_STACK_PUSH;
     }
     if (m_nCommandContext == COMMAND_CONTEXT_SERVER &&
-        pObjectArray->GetGameObject(m_oidObject, &pGameObject) ==
+        pObjectArray->GetGameObject(m_oidObject, &pObject) ==
             CGameObjectArray::SUCCESS &&
-        pGameObject->AsSWSObject() != NULL)
+        pObject->AsSWSObject() != NULL)
     {
-        pGameObject->AsSWSObject()->RunDialogOneLiner(sDialogResRef,
+        pObject->AsSWSObject()->RunDialogOneLiner(sDialogResRef,
                                                      oidTokenTarget);
     }
     return 0;
@@ -17027,15 +17027,15 @@ int CSWVirtualMachineCommands::ExecuteCommandTalentAccess(int nCommand,
         return ERROR_STACK_POP;
     }
 
-    int nResult = 1;
+    int bResult = 1;
     int nCategory = 0;
     switch (nCommand)
     {
     case COMMAND_GET_TYPE_FROM_TALENT:
-        nResult = g_pVirtualMachine->StackPushInteger(pTalent->m_nType);
+        bResult = g_pVirtualMachine->StackPushInteger(pTalent->m_nType);
         break;
     case COMMAND_GET_ID_FROM_TALENT:
-        nResult = g_pVirtualMachine->StackPushInteger(pTalent->m_nID);
+        bResult = g_pVirtualMachine->StackPushInteger(pTalent->m_nID);
         break;
     case COMMAND_GET_CATEGORY_FROM_TALENT:
 
@@ -17057,14 +17057,14 @@ int CSWVirtualMachineCommands::ExecuteCommandTalentAccess(int nCommand,
                 nCategory = pFeat->m_nCategory;
             }
         }
-        nResult = g_pVirtualMachine->StackPushInteger(nCategory);
+        bResult = g_pVirtualMachine->StackPushInteger(nCategory);
         break;
     }
     if (pTalent != NULL)
     {
         delete pTalent;
     }
-    if (nResult != 0)
+    if (bResult != 0)
         return 0;
     return ERROR_STACK_PUSH;
 }
@@ -17121,20 +17121,20 @@ int CSWVirtualMachineCommands::ExecuteCommandTestString(int nCommand, int nArgs)
 int CSWVirtualMachineCommands::ExecuteCommandUnequipItem(int nCommand,
                                                          int nArgs)
 {
-    int nResult;
-    unsigned long oidResult;
+    int bInstant;
+    unsigned long oidItem;
     CServerExoApp* pServerExoApp;
     CGameObject* pGameObject;
     CGameObject* pGameObject2;
 
-    nResult = 0;
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    bInstant = 0;
+    if (g_pVirtualMachine->StackPopObject(&oidItem) == 0)
     {
         return -2001;
     }
     if (nArgs >= 2)
     {
-        if (g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+        if (g_pVirtualMachine->StackPopInteger(&bInstant) == 0)
         {
             return -2001;
         }
@@ -17149,13 +17149,13 @@ int CSWVirtualMachineCommands::ExecuteCommandUnequipItem(int nCommand,
             pServerExoApp = g_pAppManager->m_pServerExoApp;
             if ((unsigned char)((CGameObjectArray*)
                                     pServerExoApp->GetObjectArray())
-                    ->GetGameObject(oidResult, &pGameObject2) ==
+                    ->GetGameObject(oidItem, &pGameObject2) ==
                 CGameObjectArray::SUCCESS)
             {
                 ((CSWSCreature*)pGameObject->AsSWSCreature())
                     ->AddUnequipActions((CSWSItem*)pGameObject2->AsSWSItem(),
                                         CGameObjectArray::INVALIDOBJID, 0, 0,
-                                        nResult);
+                                        bInstant);
             }
         }
     }
@@ -17164,15 +17164,15 @@ int CSWVirtualMachineCommands::ExecuteCommandUnequipItem(int nCommand,
 // PC 0x005C8CC0 GOG 0x005C8D30 Xbox 0x00246BC0
 int CSWVirtualMachineCommands::ExecuteCommandVector(int nCommand, int nArgs)
 {
-    Vector vResult;
+    Vector vVector;
 
-    if (g_pVirtualMachine->StackPopFloat(&vResult.m_fX) == 0 ||
-        g_pVirtualMachine->StackPopFloat(&vResult.m_fY) == 0 ||
-        g_pVirtualMachine->StackPopFloat(&vResult.m_fZ) == 0)
+    if (g_pVirtualMachine->StackPopFloat(&vVector.m_fX) == 0 ||
+        g_pVirtualMachine->StackPopFloat(&vVector.m_fY) == 0 ||
+        g_pVirtualMachine->StackPopFloat(&vVector.m_fZ) == 0)
     {
         return ERROR_STACK_POP;
     }
-    return g_pVirtualMachine->StackPushVector(vResult) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushVector(vVector) != 0 ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C8D60 GOG 0x005C8DD0 Xbox 0x00246C60
 int CSWVirtualMachineCommands::ExecuteCommandVectorConversions(int nCommand,
@@ -17498,7 +17498,7 @@ int CSWVirtualMachineCommands::ExecuteCommandVersusEffect(int nCommand, int nArg
 int CSWVirtualMachineCommands::ExecuteCommandWait(int nCommand, int nArgs)
 {
     float fSeconds;
-    CGameObject* pGameObject;
+    CGameObject* pObject;
 
     if (g_pVirtualMachine->StackPopFloat(&fSeconds) == 0)
     {
@@ -17508,13 +17508,13 @@ int CSWVirtualMachineCommands::ExecuteCommandWait(int nCommand, int nArgs)
     {
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
         if (pServerExoApp->GetObjectArray()->GetGameObject(m_oidObject,
-                                                        &pGameObject) ==
+                                                        &pObject) ==
                 CGameObjectArray::SUCCESS &&
-            pGameObject->AsSWSObject() != NULL &&
-            pGameObject->AsSWSObject()->m_bCommandable != 0)
+            pObject->AsSWSObject() != NULL &&
+            pObject->AsSWSObject()->m_bCommandable != 0)
         {
 
-            pGameObject->AsSWSObject()->AddAction(30,
+            pObject->AsSWSObject()->AddAction(30,
                 CSWSObject::ACTION_GROUP_NEW, CSWSObject::ACTION_PARAM_FLOAT,
                 &fSeconds, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
@@ -17936,16 +17936,16 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAttacker(int nCommand, int nArgs
 int CSWVirtualMachineCommands::ExecuteCommandSetFormation(int nCommand,
                                                           int nArgs)
 {
-    unsigned long oidResult;
+    unsigned long oidAnchor;
     unsigned long oidCreature;
     int nFormationPattern;
     int nPosition;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
 
-    oidResult = OBJECT_INVALID;
+    oidAnchor = OBJECT_INVALID;
     oidCreature = OBJECT_INVALID;
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    if (g_pVirtualMachine->StackPopObject(&oidAnchor) == 0)
     {
         return -2001;
     }
@@ -17966,7 +17966,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetFormation(int nCommand,
         (CSWSCreature*)pServerExoApp->GetCreatureByGameObjectID(oidCreature);
     if (pCreature != NULL)
     {
-        pCreature->SetFormation(oidResult, nFormationPattern, nPosition);
+        pCreature->SetFormation(oidAnchor, nFormationPattern, nPosition);
     }
     return 0;
 }
@@ -17974,20 +17974,20 @@ int CSWVirtualMachineCommands::ExecuteCommandSetFormation(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandGetIsDebilitated(int nCommand,
                                                               int nArgs)
 {
-    unsigned long oidResult;
+    unsigned long oidCreature;
     int nResult;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
 
-    oidResult = OBJECT_INVALID;
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    oidCreature = OBJECT_INVALID;
+    if (g_pVirtualMachine->StackPopObject(&oidCreature) == 0)
     {
         return -2001;
     }
     nResult = 0;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pCreature =
-        (CSWSCreature*)pServerExoApp->GetCreatureByGameObjectID(oidResult);
+        (CSWSCreature*)pServerExoApp->GetCreatureByGameObjectID(oidCreature);
     if (pCreature != NULL)
     {
         nResult = pCreature->IsDebilitated(FALSE);
@@ -18087,14 +18087,14 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSubScreenID(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandCancelCombat(int nCommand,
                                                           int nArgs)
 {
-    unsigned long oidResult;
+    unsigned long oidCreature;
     int nResult;
     CServerExoApp* pServerExoApp;
     CSWSCreature* pCreature;
 
-    oidResult = OBJECT_INVALID;
+    oidCreature = OBJECT_INVALID;
     nResult = 0;
-    if (g_pVirtualMachine->StackPopObject(&oidResult) == 0)
+    if (g_pVirtualMachine->StackPopObject(&oidCreature) == 0)
     {
         return -2001;
     }
@@ -18107,7 +18107,7 @@ int CSWVirtualMachineCommands::ExecuteCommandCancelCombat(int nCommand,
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     pCreature =
-        (CSWSCreature*)pServerExoApp->GetCreatureByGameObjectID(oidResult);
+        (CSWSCreature*)pServerExoApp->GetCreatureByGameObjectID(oidCreature);
     if (pCreature != NULL)
     {
         pCreature->CancelCombat(nResult);
@@ -18132,12 +18132,12 @@ int CSWVirtualMachineCommands::ExecuteCommandPauseGame(int nCommand, int nArgs)
 int CSWVirtualMachineCommands::ExecuteCommandGetItemStackSize(int nCommand,
                                                               int nArgs)
 {
-    int nResult;
+    int nStackSize;
     unsigned long oidItem;
     CServerExoApp* pServerExoApp;
     CSWSItem* pItem;
 
-    nResult = 0;
+    nStackSize = 0;
     if (g_pVirtualMachine->StackPopObject(&oidItem) == 0)
     {
         return -2001;
@@ -18146,9 +18146,9 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemStackSize(int nCommand,
     pItem = pServerExoApp->GetItemByGameObjectID(oidItem);
     if (pItem != NULL)
     {
-        nResult = pItem->m_nStackSize;
+        nStackSize = pItem->m_nStackSize;
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nStackSize) != 0 ? 0 : -2000;
 }
 // PC 0x005CA1E0 GOG 0x005CA250 Xbox 0x00248060
 int CSWVirtualMachineCommands::ExecuteCommandShowGalaxyMapGui(int nCommand,
@@ -18295,16 +18295,16 @@ int CSWVirtualMachineCommands::ExecuteCommandGetButtonMashCheck(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandSetButtonMashCheck(int nCommand,
                                                                 int nArgs)
 {
-    int nResult;
+    int nCheck;
     CServerExoApp* pServerExoApp;
 
-    nResult = 0;
-    if (g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+    nCheck = 0;
+    if (g_pVirtualMachine->StackPopInteger(&nCheck) == 0)
     {
         return -2001;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pServerExoApp->SetButtonMashCheck(nResult);
+    pServerExoApp->SetButtonMashCheck(nCheck);
     return 0;
 }
 // PC 0x005CA4B0 GOG 0x005CA520 Xbox 0x00248330
@@ -19405,18 +19405,18 @@ int CSWVirtualMachineCommands::ExecuteCommandSetMaxHitPoints(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandNoClicksFor(int nCommand,
                                                          int nArgs)
 {
-    float fResult;
+    float fDuration;
     unsigned long oidResult;
     CClientExoApp* pClientExoApp;
 
-    fResult = 0.0;
-    if (g_pVirtualMachine->StackPopFloat(&fResult) == 0)
+    fDuration = 0.0;
+    if (g_pVirtualMachine->StackPopFloat(&fDuration) == 0)
     {
         return -2000;
     }
-    if (fResult > 0.0f)
+    if (fDuration > 0.0f)
     {
-        oidResult = (int)(fResult * 1000.0f);
+        oidResult = (int)(fDuration * 1000.0f);
         pClientExoApp = g_pAppManager->m_pClientExoApp;
         pClientExoApp->GetInGameGui()->MarkNoClickEvent(oidResult);
     }
@@ -19449,14 +19449,14 @@ int CSWVirtualMachineCommands::ExecuteCommandSuppressStatusSummaryEntry(
 int CSWVirtualMachineCommands::ExecuteCommandGetCheatCode(int nCommand,
                                                            int nArgs)
 {
-    int nResult;
+    int nCode;
 
-    if (g_pVirtualMachine->StackPopInteger(&nResult) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&nCode) == 0)
     {
         return -2000;
     }
 #ifdef _XBOX
-    return g_pVirtualMachine->StackPushInteger(g_pExoInput->GetCheatCombo(nResult)) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(g_pExoInput->GetCheatCombo(nCode)) != 0 ? 0 : -2000;
 #else
     return g_pVirtualMachine->StackPushInteger(0) != 0 ? 0 : -2000;
 #endif
@@ -19549,19 +19549,19 @@ int CSWVirtualMachineCommands::ExecuteCommandSetAvailableNPCID(int nCommand,
                                                                int nArgs)
 {
     int nNPC;
-    unsigned long oidOidNPC;
+    unsigned long oidNPC;
     CServerExoApp* pServerExoApp;
 
     if (g_pVirtualMachine->StackPopInteger(&nNPC) == 0)
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopObject(&oidOidNPC) == 0)
+    if (g_pVirtualMachine->StackPopObject(&oidNPC) == 0)
     {
         return -2001;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pServerExoApp->GetPartyTable()->SetNPCObject(nNPC, oidOidNPC);
+    pServerExoApp->GetPartyTable()->SetNPCObject(nNPC, oidNPC);
     return 0;
 }
 // PC 0x005CBF80 GOG 0x005CBFF0 Xbox 0x00249C10
@@ -19850,16 +19850,16 @@ int CSWVirtualMachineCommands::ExecuteCommandPlayMovieQueue(int nCommand,
 int CSWVirtualMachineCommands::ExecuteCommandYavinHackCloseDoor(int nCommand,
                                                                 int nArgs)
 {
-    unsigned long oididDoor;
+    unsigned long oidDoor;
     CServerExoApp* pServerExoApp;
     CSWSDoor* pDoor;
 
-    if (g_pVirtualMachine->StackPopObject(&oididDoor) == 0)
+    if (g_pVirtualMachine->StackPopObject(&oidDoor) == 0)
     {
         return -2001;
     }
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pDoor = pServerExoApp->GetDoorByGameObjectID(oididDoor);
+    pDoor = pServerExoApp->GetDoorByGameObjectID(oidDoor);
     if (pDoor != NULL)
     {
         pDoor->SetOpenState(CSWSDoor::OPEN_STATE_CLOSED, 0);
@@ -21016,7 +21016,7 @@ int CSWVirtualMachineCommands::ExecuteCommandDoTouchAttack(int nCommand, int nAr
     }
 
     int nResult = CSWCCMessageData::TOUCH_ATTACK_MISS;
-    BOOL bFeedback = TRUE;
+    BOOL bDisplayFeedback = TRUE;
     unsigned char nAttackResult = 0;
     unsigned char nConcealment = 0;
     unsigned long oidTarget;
@@ -21033,7 +21033,7 @@ int CSWVirtualMachineCommands::ExecuteCommandDoTouchAttack(int nCommand, int nAr
     {
         if (nArgs >= 2)
         {
-            if (g_pVirtualMachine->StackPopInteger(&bFeedback) == 0)
+            if (g_pVirtualMachine->StackPopInteger(&bDisplayFeedback) == 0)
                 return ERROR_STACK_POP;
         }
         CGameObjectArray* pObjectArray = g_pAppManager->GetServerExoApp()->GetObjectArray();
@@ -21056,9 +21056,9 @@ int CSWVirtualMachineCommands::ExecuteCommandDoTouchAttack(int nCommand, int nAr
                         CSWSCombatRound* pCurrentRound = pAttacker->AsSWSCreature()->m_pcCombatRound;
                         int nCurrentAttack = pCurrentRound->m_nCurrentAttack;
                         CSWSCombatRound* pCombatRound = pAttacker->AsSWSCreature()->m_pcCombatRound;
-                        CSWSCombatAttackData* pAttack = pCombatRound->GetAttack(nCurrentAttack);
-                        nAttackResult = pAttack->m_nAttackResult;
-                        nConcealment = pAttack->m_nConcealment;
+                        CSWSCombatAttackData* pAttackData = pCombatRound->GetAttack(nCurrentAttack);
+                        nAttackResult = pAttackData->m_nAttackResult;
+                        nConcealment = pAttackData->m_nConcealment;
                     }
                     else if (nRoll != CSWRules::ATTACK_ROLL_AUTOMATIC_MISS && (nAttackBonus + nRoll >= nArmorClass || nRoll == CSWRules::ATTACK_ROLL_AUTOMATIC_HIT))
                     {
@@ -21086,8 +21086,8 @@ int CSWVirtualMachineCommands::ExecuteCommandDoTouchAttack(int nCommand, int nAr
                 nResult = CSWCCMessageData::TOUCH_ATTACK_MISS;
         }
         else
-            bFeedback = FALSE;
-        if (bFeedback == TRUE)
+            bDisplayFeedback = FALSE;
+        if (bDisplayFeedback == TRUE)
         {
             CSWCCMessageData* pMessageData = new CSWCCMessageData;
             pMessageData->SetObjectID(CSWCCMessageData::TOUCH_ATTACK_ATTACKER, m_oidObject);
@@ -21251,7 +21251,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
 
     unsigned long oidPersistentObject = OBJECT_INVALID;
     unsigned long oidResult = OBJECT_INVALID;
-    int nObjectType;
+    int nObjectFilter;
     int nPersistentZone;
     int nIndex;
     CGameObject* pGameObject;
@@ -21260,7 +21260,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
 
     if (nArgs > 0 && g_pVirtualMachine->StackPopObject(&oidPersistentObject) == 0)
         return ERROR_STACK_POP;
-    if (nArgs > 1 && g_pVirtualMachine->StackPopInteger(&nObjectType) == 0)
+    if (nArgs > 1 && g_pVirtualMachine->StackPopInteger(&nObjectFilter) == 0)
         return ERROR_STACK_POP;
     if (nArgs > 2 && g_pVirtualMachine->StackPopInteger(&nPersistentZone) == 0)
         return ERROR_STACK_POP;
@@ -21301,29 +21301,29 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
                     if ((unsigned char)pServer->GetObjectArray()->GetGameObject(
                             pArea->m_aGameObjects[nIndex], &pObject) == CGameObjectArray::SUCCESS && pObject != NULL)
                     {
-                        int nResidentType = pObject->m_nObjectType;
+                        int nObjectType = pObject->m_nObjectType;
                         if (
-                        (nObjectType == OBJECT_TYPE_CREATURE &&
-                         nResidentType == SW_OBJECT_TYPE_CREATURE) ||
-                        (nObjectType == OBJECT_TYPE_ITEM &&
-                         nResidentType == SW_OBJECT_TYPE_ITEM) ||
-                        (nObjectType == OBJECT_TYPE_TRIGGER &&
-                         nResidentType == SW_OBJECT_TYPE_TRIGGER) ||
-                        (nObjectType == OBJECT_TYPE_DOOR &&
-                         nResidentType == SW_OBJECT_TYPE_DOOR) ||
-                        (nObjectType == OBJECT_TYPE_AREA_OF_EFFECT &&
-                         nResidentType == SW_OBJECT_TYPE_AREA_OF_EFFECT) ||
-                        (nObjectType == OBJECT_TYPE_WAYPOINT &&
-                         nResidentType == SW_OBJECT_TYPE_WAYPOINT) ||
-                        (nObjectType == OBJECT_TYPE_PLACEABLE &&
-                         nResidentType == SW_OBJECT_TYPE_PLACEABLE) ||
-                        (nObjectType == OBJECT_TYPE_STORE &&
-                         nResidentType == SW_OBJECT_TYPE_STORE) ||
-                        (nObjectType == OBJECT_TYPE_ENCOUNTER &&
-                         nResidentType == SW_OBJECT_TYPE_ENCOUNTER) ||
-                        (nObjectType == OBJECT_TYPE_SOUND &&
-                         nResidentType == SW_OBJECT_TYPE_SOUND) ||
-                        nObjectType == OBJECT_TYPE_ALL
+                        (nObjectFilter == OBJECT_TYPE_CREATURE &&
+                         nObjectType == SW_OBJECT_TYPE_CREATURE) ||
+                        (nObjectFilter == OBJECT_TYPE_ITEM &&
+                         nObjectType == SW_OBJECT_TYPE_ITEM) ||
+                        (nObjectFilter == OBJECT_TYPE_TRIGGER &&
+                         nObjectType == SW_OBJECT_TYPE_TRIGGER) ||
+                        (nObjectFilter == OBJECT_TYPE_DOOR &&
+                         nObjectType == SW_OBJECT_TYPE_DOOR) ||
+                        (nObjectFilter == OBJECT_TYPE_AREA_OF_EFFECT &&
+                         nObjectType == SW_OBJECT_TYPE_AREA_OF_EFFECT) ||
+                        (nObjectFilter == OBJECT_TYPE_WAYPOINT &&
+                         nObjectType == SW_OBJECT_TYPE_WAYPOINT) ||
+                        (nObjectFilter == OBJECT_TYPE_PLACEABLE &&
+                         nObjectType == SW_OBJECT_TYPE_PLACEABLE) ||
+                        (nObjectFilter == OBJECT_TYPE_STORE &&
+                         nObjectType == SW_OBJECT_TYPE_STORE) ||
+                        (nObjectFilter == OBJECT_TYPE_ENCOUNTER &&
+                         nObjectType == SW_OBJECT_TYPE_ENCOUNTER) ||
+                        (nObjectFilter == OBJECT_TYPE_SOUND &&
+                         nObjectType == SW_OBJECT_TYPE_SOUND) ||
+                        nObjectFilter == OBJECT_TYPE_ALL
                         )
                         {
                             bFound = true;
@@ -21353,13 +21353,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
         {
             if (nPersistentZone != PERSISTENT_ZONE_ACTIVE)
                 return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
-            CSWSAreaOfEffectObject* pAreaEffect = pGameObject->AsSWSAreaOfEffectObject();
+            CSWSAreaOfEffectObject* pAreaOfEffect = pGameObject->AsSWSAreaOfEffectObject();
             CSWSAreaOfEffectObject* pAreaObject = pGameObject->AsSWSAreaOfEffectObject();
             CSWSArea* pArea = pAreaObject->GetArea();
             if (pArea != NULL)
             {
-                fMinX = pAreaEffect->GetPosition().m_fX - pAreaEffect->GetRadius();
-                fMaxX = pAreaEffect->GetPosition().m_fX + pAreaEffect->GetRadius();
+                fMinX = pAreaOfEffect->GetPosition().m_fX - pAreaOfEffect->GetRadius();
+                fMaxX = pAreaOfEffect->GetPosition().m_fX + pAreaOfEffect->GetRadius();
                 if (nCommand == COMMAND_GET_FIRST_IN_PERSISTENT_OBJECT)
                 {
                     if (pArea->GetFirstObjectIndiceByX(&nIndex, fMinX) == 0)
@@ -21367,7 +21367,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
                 }
                 else
                 {
-                    nIndex = pAreaEffect->m_nObjectIterator;
+                    nIndex = pAreaOfEffect->m_nObjectIterator;
                     if (nIndex == pArea->m_aGameObjects.num)
                         return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
                 }
@@ -21379,45 +21379,45 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
                     if ((unsigned char)pServer->GetObjectArray()->GetGameObject(
                             pArea->m_aGameObjects[nIndex], &pObject) == CGameObjectArray::SUCCESS && pObject != NULL)
                     {
-                        int nResidentType = pObject->m_nObjectType;
+                        int nObjectType = pObject->m_nObjectType;
                         if (
-                        (nObjectType == OBJECT_TYPE_CREATURE &&
-                         nResidentType == SW_OBJECT_TYPE_CREATURE) ||
-                        (nObjectType == OBJECT_TYPE_ITEM &&
-                         nResidentType == SW_OBJECT_TYPE_ITEM) ||
-                        (nObjectType == OBJECT_TYPE_TRIGGER &&
-                         nResidentType == SW_OBJECT_TYPE_TRIGGER) ||
-                        (nObjectType == OBJECT_TYPE_DOOR &&
-                         nResidentType == SW_OBJECT_TYPE_DOOR) ||
-                        (nObjectType == OBJECT_TYPE_AREA_OF_EFFECT &&
-                         nResidentType == SW_OBJECT_TYPE_AREA_OF_EFFECT) ||
-                        (nObjectType == OBJECT_TYPE_WAYPOINT &&
-                         nResidentType == SW_OBJECT_TYPE_WAYPOINT) ||
-                        (nObjectType == OBJECT_TYPE_PLACEABLE &&
-                         nResidentType == SW_OBJECT_TYPE_PLACEABLE) ||
-                        (nObjectType == OBJECT_TYPE_STORE &&
-                         nResidentType == SW_OBJECT_TYPE_STORE) ||
-                        (nObjectType == OBJECT_TYPE_ENCOUNTER &&
-                         nResidentType == SW_OBJECT_TYPE_ENCOUNTER) ||
-                        (nObjectType == OBJECT_TYPE_SOUND &&
-                         nResidentType == SW_OBJECT_TYPE_SOUND) ||
-                        nObjectType == OBJECT_TYPE_ALL
+                        (nObjectFilter == OBJECT_TYPE_CREATURE &&
+                         nObjectType == SW_OBJECT_TYPE_CREATURE) ||
+                        (nObjectFilter == OBJECT_TYPE_ITEM &&
+                         nObjectType == SW_OBJECT_TYPE_ITEM) ||
+                        (nObjectFilter == OBJECT_TYPE_TRIGGER &&
+                         nObjectType == SW_OBJECT_TYPE_TRIGGER) ||
+                        (nObjectFilter == OBJECT_TYPE_DOOR &&
+                         nObjectType == SW_OBJECT_TYPE_DOOR) ||
+                        (nObjectFilter == OBJECT_TYPE_AREA_OF_EFFECT &&
+                         nObjectType == SW_OBJECT_TYPE_AREA_OF_EFFECT) ||
+                        (nObjectFilter == OBJECT_TYPE_WAYPOINT &&
+                         nObjectType == SW_OBJECT_TYPE_WAYPOINT) ||
+                        (nObjectFilter == OBJECT_TYPE_PLACEABLE &&
+                         nObjectType == SW_OBJECT_TYPE_PLACEABLE) ||
+                        (nObjectFilter == OBJECT_TYPE_STORE &&
+                         nObjectType == SW_OBJECT_TYPE_STORE) ||
+                        (nObjectFilter == OBJECT_TYPE_ENCOUNTER &&
+                         nObjectType == SW_OBJECT_TYPE_ENCOUNTER) ||
+                        (nObjectFilter == OBJECT_TYPE_SOUND &&
+                         nObjectType == SW_OBJECT_TYPE_SOUND) ||
+                        nObjectFilter == OBJECT_TYPE_ALL
                         )
                         {
                             Vector vPosition = ((CSWSObject*)pObject)->m_vPosition;
                             if (vPosition.m_fX > fMaxX)
                             {
-                                pAreaEffect->m_nObjectIterator = 0;
+                                pAreaOfEffect->m_nObjectIterator = 0;
                                 return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
                             }
                             if (pObject->AsSWSCreature() != NULL)
                                 pObject->AsSWSCreature()->GetDeadTemp();
-                            if (pAreaEffect->InAreaOfEffect(vPosition) &&
+                            if (pAreaOfEffect->InAreaOfEffect(vPosition) &&
                                 !pObject->AsSWSObject()->GetDead() &&
                                 !pObject->AsSWSCreature()->GetDeadTemp())
                             {
                                 oidResult = pArea->m_aGameObjects[nIndex];
-                                pAreaEffect->m_nObjectIterator = nIndex + 1;
+                                pAreaOfEffect->m_nObjectIterator = nIndex + 1;
                                 bFound = true;
                             }
                             else
@@ -21466,29 +21466,29 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
                     if ((unsigned char)pServer->GetObjectArray()->GetGameObject(
                             pArea->m_aGameObjects[nIndex], &pObject) == CGameObjectArray::SUCCESS && pObject != NULL)
                     {
-                        int nResidentType = pObject->m_nObjectType;
+                        int nObjectType = pObject->m_nObjectType;
                         if (
-                        (nObjectType == OBJECT_TYPE_CREATURE &&
-                         nResidentType == SW_OBJECT_TYPE_CREATURE) ||
-                        (nObjectType == OBJECT_TYPE_ITEM &&
-                         nResidentType == SW_OBJECT_TYPE_ITEM) ||
-                        (nObjectType == OBJECT_TYPE_TRIGGER &&
-                         nResidentType == SW_OBJECT_TYPE_TRIGGER) ||
-                        (nObjectType == OBJECT_TYPE_DOOR &&
-                         nResidentType == SW_OBJECT_TYPE_DOOR) ||
-                        (nObjectType == OBJECT_TYPE_AREA_OF_EFFECT &&
-                         nResidentType == SW_OBJECT_TYPE_AREA_OF_EFFECT) ||
-                        (nObjectType == OBJECT_TYPE_WAYPOINT &&
-                         nResidentType == SW_OBJECT_TYPE_WAYPOINT) ||
-                        (nObjectType == OBJECT_TYPE_PLACEABLE &&
-                         nResidentType == SW_OBJECT_TYPE_PLACEABLE) ||
-                        (nObjectType == OBJECT_TYPE_STORE &&
-                         nResidentType == SW_OBJECT_TYPE_STORE) ||
-                        (nObjectType == OBJECT_TYPE_ENCOUNTER &&
-                         nResidentType == SW_OBJECT_TYPE_ENCOUNTER) ||
-                        (nObjectType == OBJECT_TYPE_SOUND &&
-                         nResidentType == SW_OBJECT_TYPE_SOUND) ||
-                        nObjectType == OBJECT_TYPE_ALL
+                        (nObjectFilter == OBJECT_TYPE_CREATURE &&
+                         nObjectType == SW_OBJECT_TYPE_CREATURE) ||
+                        (nObjectFilter == OBJECT_TYPE_ITEM &&
+                         nObjectType == SW_OBJECT_TYPE_ITEM) ||
+                        (nObjectFilter == OBJECT_TYPE_TRIGGER &&
+                         nObjectType == SW_OBJECT_TYPE_TRIGGER) ||
+                        (nObjectFilter == OBJECT_TYPE_DOOR &&
+                         nObjectType == SW_OBJECT_TYPE_DOOR) ||
+                        (nObjectFilter == OBJECT_TYPE_AREA_OF_EFFECT &&
+                         nObjectType == SW_OBJECT_TYPE_AREA_OF_EFFECT) ||
+                        (nObjectFilter == OBJECT_TYPE_WAYPOINT &&
+                         nObjectType == SW_OBJECT_TYPE_WAYPOINT) ||
+                        (nObjectFilter == OBJECT_TYPE_PLACEABLE &&
+                         nObjectType == SW_OBJECT_TYPE_PLACEABLE) ||
+                        (nObjectFilter == OBJECT_TYPE_STORE &&
+                         nObjectType == SW_OBJECT_TYPE_STORE) ||
+                        (nObjectFilter == OBJECT_TYPE_ENCOUNTER &&
+                         nObjectType == SW_OBJECT_TYPE_ENCOUNTER) ||
+                        (nObjectFilter == OBJECT_TYPE_SOUND &&
+                         nObjectType == SW_OBJECT_TYPE_SOUND) ||
+                        nObjectFilter == OBJECT_TYPE_ALL
                         )
                         {
                             vPosition = ((CSWSObject*)pObject)->m_vPosition;
@@ -21538,14 +21538,14 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemInInventory(int nCommand,
         return ERROR_STACK_POP;
     }
 
-    CGameObject* pGameObject =
+    CGameObject* pObject =
         g_pAppManager->GetServerExoApp()->GetGameObject(oidObject);
-    if (pGameObject != NULL)
+    if (pObject != NULL)
     {
         CItemRepository* pRepository = NULL;
-        if (pGameObject->AsSWSCreature() != NULL)
+        if (pObject->AsSWSCreature() != NULL)
         {
-            CSWSCreature* pCreature = pGameObject->AsSWSCreature();
+            CSWSCreature* pCreature = pObject->AsSWSCreature();
             pRepository = pCreature->GetItemRepository(TRUE);
             pMainRepository = pRepository;
             if (nCommand == COMMAND_GET_FIRST_ITEM_IN_INVENTORY)
@@ -21574,9 +21574,9 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemInInventory(int nCommand,
                 }
             }
         }
-        else if (pGameObject->AsSWSPlaceable() != NULL)
+        else if (pObject->AsSWSPlaceable() != NULL)
         {
-            CSWSPlaceable* pPlaceable = pGameObject->AsSWSPlaceable();
+            CSWSPlaceable* pPlaceable = pObject->AsSWSPlaceable();
             pRepository = pPlaceable->m_pcItemRepository;
             pMainRepository = pRepository;
             if (nCommand == COMMAND_GET_FIRST_ITEM_IN_INVENTORY)
@@ -21605,19 +21605,19 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemInInventory(int nCommand,
                 }
             }
         }
-        else if (pGameObject->AsSWSItem() != NULL)
+        else if (pObject->AsSWSItem() != NULL)
         {
             nItemIndex = 0;
-            pRepository = pGameObject->AsSWSItem()->m_pItemRepository;
+            pRepository = pObject->AsSWSItem()->m_pItemRepository;
             if (nCommand != COMMAND_GET_FIRST_ITEM_IN_INVENTORY)
             {
-                nItemIndex = pGameObject->AsSWSItem()->m_nInventoryIndex;
+                nItemIndex = pObject->AsSWSItem()->m_nInventoryIndex;
             }
-            pGameObject->AsSWSItem()->m_nInventoryIndex = nItemIndex + 1;
+            pObject->AsSWSItem()->m_nInventoryIndex = nItemIndex + 1;
         }
-        else if (pGameObject->AsSWSStore() != NULL)
+        else if (pObject->AsSWSStore() != NULL)
         {
-            CSWSStore* pStore = pGameObject->AsSWSStore();
+            CSWSStore* pStore = pObject->AsSWSStore();
             unsigned short nStoreIndex;
             if (nCommand == COMMAND_GET_FIRST_ITEM_IN_INVENTORY)
                 nStoreIndex = 0;
@@ -21632,19 +21632,19 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemInInventory(int nCommand,
                 pRepository != pMainRepository)
             {
                 pRepository = pMainRepository;
-                if (pGameObject->AsSWSCreature() != NULL)
+                if (pObject->AsSWSCreature() != NULL)
                 {
-                    nItemIndex = pGameObject->AsSWSCreature()->GetInventoryIndex();
-                    pGameObject->AsSWSCreature()->SetInventoryIndex(nItemIndex + 1);
-                    pGameObject->AsSWSCreature()->SetInventoryContainer(CGameObjectArray::INVALIDOBJID);
-                    pGameObject->AsSWSCreature()->SetInventoryContainerIndex(0);
+                    nItemIndex = pObject->AsSWSCreature()->GetInventoryIndex();
+                    pObject->AsSWSCreature()->SetInventoryIndex(nItemIndex + 1);
+                    pObject->AsSWSCreature()->SetInventoryContainer(CGameObjectArray::INVALIDOBJID);
+                    pObject->AsSWSCreature()->SetInventoryContainerIndex(0);
                 }
-                else if (pGameObject->AsSWSPlaceable() != NULL)
+                else if (pObject->AsSWSPlaceable() != NULL)
                 {
-                    nItemIndex = pGameObject->AsSWSPlaceable()->GetInventoryIndex();
-                    pGameObject->AsSWSPlaceable()->SetInventoryIndex(nItemIndex + 1);
-                    pGameObject->AsSWSPlaceable()->SetInventoryContainer(CGameObjectArray::INVALIDOBJID);
-                    pGameObject->AsSWSPlaceable()->SetInventoryContainerIndex(0);
+                    nItemIndex = pObject->AsSWSPlaceable()->GetInventoryIndex();
+                    pObject->AsSWSPlaceable()->SetInventoryIndex(nItemIndex + 1);
+                    pObject->AsSWSPlaceable()->SetInventoryContainer(CGameObjectArray::INVALIDOBJID);
+                    pObject->AsSWSPlaceable()->SetInventoryContainerIndex(0);
                 }
             }
             if ((unsigned int)pRepository->GetNumItems() > nItemIndex)
@@ -21656,15 +21656,15 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemInInventory(int nCommand,
                         GetBaseItem(pItem->GetBaseItemType());
                     if (pBaseItem != NULL && pBaseItem->m_bContainer)
                     {
-                        if (pGameObject->AsSWSCreature() != NULL)
+                        if (pObject->AsSWSCreature() != NULL)
                         {
-                            pGameObject->AsSWSCreature()->SetInventoryContainer(pItem->GetId());
-                            pGameObject->AsSWSCreature()->SetInventoryContainerIndex(0);
+                            pObject->AsSWSCreature()->SetInventoryContainer(pItem->GetId());
+                            pObject->AsSWSCreature()->SetInventoryContainerIndex(0);
                         }
-                        else if (pGameObject->AsSWSPlaceable() != NULL)
+                        else if (pObject->AsSWSPlaceable() != NULL)
                         {
-                            pGameObject->AsSWSPlaceable()->SetInventoryContainer(pItem->GetId());
-                            pGameObject->AsSWSPlaceable()->SetInventoryContainerIndex(0);
+                            pObject->AsSWSPlaceable()->SetInventoryContainer(pItem->GetId());
+                            pObject->AsSWSPlaceable()->SetInventoryContainerIndex(0);
                         }
                     }
                     oidItem = pItem->GetId();
