@@ -6197,8 +6197,7 @@ unsigned long SOUNDAPI_GetStatus(unsigned long nSound)
         nResult = SOUNDSTATUS_LOADED;
         if (g_bNoSound == TRUE)
         {
-            unsigned long nLength = pSample->m_nLength;
-            if (GetTickCount() <= nLength + pSample->m_nStartTime)
+            if (GetTickCount() <= pSample->m_nStartTime + pSample->m_nLength)
             {
                 nResult |= SOUNDSTATUS_PLAYING;
                 if (nStatus & DSBSTATUS_LOOPING)
@@ -6227,6 +6226,7 @@ unsigned long SOUNDAPI_GetStatus(unsigned long nSound)
     }
     return nResult;
 }
+//
 //
 //
 //

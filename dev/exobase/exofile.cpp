@@ -44,7 +44,7 @@ CExoAliasList::CExoAliasList()
 // PC 0x0065BA70
 void CExoAliasList::Add(const CExoString& sAlias, const CExoString& sPath)
 {
-    if (sAlias == "")
+    if (sPath == "")
     {
         return;
     }
