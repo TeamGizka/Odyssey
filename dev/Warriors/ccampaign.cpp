@@ -776,9 +776,9 @@ void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocStr
 
     lsText.m_nTlkFlags = 0;
     BOOL bFound = FALSE;
+    int nEntry = 0;
     if (lsSpeaker.m_dwStringRef == TUTORIAL_SPEAKER_STRREF)
     {
-        int nEntry = 0;
         while (nEntry < m_aConversationHistory.num && !bFound)
         {
             CConversationHistoryEntry* pHistory = m_aConversationHistory[nEntry];
@@ -786,24 +786,24 @@ void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocStr
             nEntry++;
         }
     }
-    if (bFound)
+    if (!bFound)
     {
-        return;
+        if (m_aConversationHistory.num >= CAMPAIGN_MAX_CONVERSATION_HISTORY)
+        {
+            m_aConversationHistory[m_nConversationHistoryStart]->m_lsSpeaker = lsSpeaker;
+            m_aConversationHistory[m_nConversationHistoryStart]->m_lsText = lsText;
+            m_aConversationHistory[m_nConversationHistoryStart]->m_cSoundBank = cSoundBank;
+            m_nConversationHistoryStart = (m_nConversationHistoryStart + 1) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
+        }
+        else
+        {
+            CConversationHistoryEntry* pEntry = new CConversationHistoryEntry;
+            pEntry->m_lsSpeaker = lsSpeaker;
+            pEntry->m_lsText = lsText;
+            pEntry->m_cSoundBank = cSoundBank;
+            m_aConversationHistory.Add(pEntry);
+        }
     }
-
-    if (m_aConversationHistory.num >= CAMPAIGN_MAX_CONVERSATION_HISTORY)
-    {
-        m_aConversationHistory[m_nConversationHistoryStart]->m_lsSpeaker = lsSpeaker;
-        m_aConversationHistory[m_nConversationHistoryStart]->m_lsText = lsText;
-        m_aConversationHistory[m_nConversationHistoryStart]->m_cSoundBank = cSoundBank;
-        m_nConversationHistoryStart = (m_nConversationHistoryStart + 1) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
-        return;
-    }
-    CConversationHistoryEntry* pEntry = new CConversationHistoryEntry;
-    pEntry->m_lsSpeaker = lsSpeaker;
-    pEntry->m_lsText = lsText;
-    pEntry->m_cSoundBank = cSoundBank;
-    m_aConversationHistory.Add(pEntry);
 }
 
 // PC 0x004246D0
