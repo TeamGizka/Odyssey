@@ -3510,6 +3510,7 @@ BOOL CCombatAI::ReactToTargetCombo()
                 CleanMovementVariables();
                 m_pCombatQueue->m_lElements.num = 0;
                 DoBlock(FALSE);
+                m_pCombatQueue->SendNextElementToCombatAnimationSystem(m_pCreature);
             }
             else
             {
@@ -3524,8 +3525,8 @@ BOOL CCombatAI::ReactToTargetCombo()
                 {
                     DoEvasion(COMBATAI_EVADE_RIGHT);
                 }
+                m_pCombatQueue->SendNextElementToCombatAnimationSystem(m_pCreature);
             }
-            m_pCombatQueue->SendNextElementToCombatAnimationSystem(m_pCreature);
             bResult = TRUE;
         }
         if (!m_pCreature->m_pAppearance->m_bCanSkipBlock)
