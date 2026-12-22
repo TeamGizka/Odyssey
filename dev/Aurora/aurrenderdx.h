@@ -334,7 +334,7 @@ public:
     static void SetCurrentStageTID(unsigned int nStage, unsigned int nTID);
     static void SetActiveTexture(unsigned int nStage) { cm_uiCurrentStage = nStage; } static unsigned int GetCurrentTID();
     static void SetFrontFace(int nWinding); static void SetPolygonRenderMode(int nFace, Aurora::AuroraFillModes nFillMode);
-    static void SetStencilMask(unsigned int nMask); static void SetDepthFunc(Aurora::AuroraCompareFuncs nFunc); static void SetDepthMask(int bWrite);
+    static void SetStencilMask(unsigned int nMask); static void SetDepthFunc(Aurora::AuroraCompareFuncs nFunc); static void SetDepthMask(int bWrite); static void SetColorMask(unsigned char bRed, unsigned char bGreen, unsigned char bBlue, unsigned char bAlpha);
     static void SetStencilOp(Aurora::AuroraStencilOps nFail, Aurora::AuroraStencilOps nZFail, Aurora::AuroraStencilOps nPass);
     static void SetStencilFunc(Aurora::AuroraCompareFuncs nFunc, int nReference, unsigned int nMask);
     static void SetAlphaFunc(Aurora::AuroraCompareFuncs nFunc, float fReference);

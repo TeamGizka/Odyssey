@@ -49,7 +49,7 @@ float Scene::binsize;
 static bool g_bRimLightFadeEnabled = true;
 int enableshadowblur = 1;
 static bool g_bLogBuckets = false;
-
+const int systemmemoryshadows = 1;
 Scene* currentscene = 0;
 float alphatest;
 List<Scene*> Scenes;
@@ -2473,7 +2473,7 @@ void Scene::RenderShadows()
         if (lstCasters.m_nCount)
         {
             D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
-            Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, 0);
+            D3DRender::SetColorMask(FALSE, FALSE, FALSE, FALSE);
             D3DVIEWPORT9 viewport;
             D3DRender::cm_lpd3dDevice->GetViewport(&viewport);
             D3DRender::EnablePixelShaders(2, true, NULL, NULL, NULL, NULL);
@@ -2486,8 +2486,11 @@ void Scene::RenderShadows()
                 fShadowRadius = pLight->m_fRadius;
             fShadowRadiusHack = fShadowRadius;
             D3DRender::SetVertexShaderConstant(13, 1.0f, 0.0f, 0.0f, fShadowRadiusHack);
-            Vector vLight = -CurrentCamera->m_qOrientation * (pLight->m_vWorldPosition - CurrentCamera->m_vPosition);
-            D3DRender::SetVertexShaderConstant(14, vLight.m_fX, vLight.m_fY, vLight.m_fZ, 1.0f);
+            if (systemmemoryshadows)
+            {
+                Vector vLight = -CurrentCamera->m_qOrientation * (pLight->m_vWorldPosition - CurrentCamera->m_vPosition);
+                D3DRender::SetVertexShaderConstant(14, vLight.m_fX, vLight.m_fY, vLight.m_fZ, 1.0f);
+            }
             D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
             for (int i = 0; i < lstCasters.m_nCount; i++)
                 ProjectDynamicShadow(lstCasters.m_pList[i], pLight);
@@ -2497,8 +2500,7 @@ void Scene::RenderShadows()
             D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
             D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
             D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_DEPTHBIAS, 0);
-            Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
-                                                             D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
+            D3DRender::SetColorMask(TRUE, TRUE, TRUE, TRUE);
             D3DRender::SetStencilMask(0);
             float fScaleX = 1.0f / ((float)g_nScreenWidth * 0.5f);
             float fScaleY = 1.0f / ((float)g_nScreenHeight * 0.5f);
@@ -2649,8 +2651,6 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
         RenderSystem::SaveStencilBuffer();
         g_SaveShadowStencil = false;
     }
-
-//
     IDirect3DDevice9* pDevice = D3DRender::cm_lpd3dDevice;
     IDirect3DSurface9* pBackBuffer;
     IDirect3DSurface9* pDepthBuffer;

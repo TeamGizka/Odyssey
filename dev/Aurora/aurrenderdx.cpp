@@ -188,11 +188,11 @@ __forceinline void D3DRender::SetDepthMask(int bWrite)
     Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, bWrite);
 }
 //
-//
-//
-//
-//
-//
+inline void D3DRender::SetColorMask(unsigned char bRed, unsigned char bGreen, unsigned char bBlue, unsigned char bAlpha)
+{
+    Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, (bRed ? D3DCOLORWRITEENABLE_RED : 0) | (bGreen ? D3DCOLORWRITEENABLE_GREEN : 0) |
+                                                     (bBlue ? D3DCOLORWRITEENABLE_BLUE : 0) | (bAlpha ? D3DCOLORWRITEENABLE_ALPHA : 0));
+}
 //
 //
 //
