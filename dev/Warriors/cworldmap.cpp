@@ -1005,17 +1005,17 @@ void CPanelWorldMap::AreaUpdate()
 CGuiExtent CPanelWorldMap::GetMaxScreenSize(int nArea)
 {
     int nWorldWidth = m_lAreas[nArea]->m_cWorldExtent.m_nWidth;
-    float fHeight = (float)m_lAreas[nArea]->m_cWorldExtent.m_nHeight;
-    float fScale = s_cMapCoords.m_nWidth / (float)nWorldWidth;
-    float fScaleY = s_cMapCoords.m_nHeight / fHeight;
-    fScale = min(fScale, fScaleY);
+    int nWorldHeight = m_lAreas[nArea]->m_cWorldExtent.m_nHeight;
+    float fScale = min(s_cMapCoords.m_nWidth / (float)nWorldWidth, s_cMapCoords.m_nHeight / (float)nWorldHeight);
 
-    int nHeight = (int)(fHeight * fScale);
-    int nWidth = (int)(nWorldWidth * fScale);
-    return CGuiExtent(s_cMapCoords.m_nLeft + (s_cMapCoords.m_nWidth >> 1) - (nWidth >> 1),
-                      s_cMapCoords.m_nTop + (s_cMapCoords.m_nHeight >> 1) - (nHeight >> 1),
-                      nWidth, nHeight);
+    CGuiExtent cExtent;
+    cExtent.m_nWidth = (int)(nWorldWidth * fScale);
+    cExtent.m_nHeight = (int)(nWorldHeight * fScale);
+    cExtent.m_nLeft = s_cMapCoords.m_nLeft + (s_cMapCoords.m_nWidth >> 1) - (cExtent.m_nWidth >> 1);
+    cExtent.m_nTop = s_cMapCoords.m_nTop + (s_cMapCoords.m_nHeight >> 1) - (cExtent.m_nHeight >> 1);
+    return cExtent;
 }
+//
 
 // PC 0x0058F7E0
 void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
