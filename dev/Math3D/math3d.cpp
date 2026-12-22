@@ -466,10 +466,8 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vStart,
     Vector vSum(0.0f, 0.0f, 0.0f);
     for (int i = 0; i < nVertices - 2; i++)
     {
-        int nNext = (i + 1) % nVertices;
-        int nAfter = (i + 2) % nVertices;
-        vSum = vSum + cross(pVertices[nNext] - pVertices[i],
-                            pVertices[nAfter] - pVertices[nNext]);
+        vSum += cross(pVertices[i + 1] - pVertices[i],
+                      pVertices[i + 2] - pVertices[i]);
     }
     float fMagnitude = magnitude(vSum);
     if (fMagnitude < 1e-8f)
@@ -478,10 +476,9 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vStart,
     }
     Vector vNormal = vSum * (1.0f / fMagnitude);
     float fDistance = -(vNormal * pVertices[0]);
-    float fStart, fEnd;
-    if ((fStart = vNormal.m_fX * vStart.m_fX +
-                  (vNormal.m_fY * vStart.m_fY + vNormal.m_fZ * vStart.m_fZ) + fDistance) < 0.0f ||
-        (fEnd = vNormal * vEnd + fDistance) > 0.0f || fStart == fEnd)
+    float fStart = vNormal * vStart + fDistance;
+    float fEnd = vNormal * vEnd + fDistance;
+    if (fStart < 0.0f || fEnd > 0.0f || fStart == fEnd)
     {
         return 0;
     }
