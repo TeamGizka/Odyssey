@@ -47,10 +47,16 @@ public:
     void Initialize(CObjectId oidCreature);
     int SetCreatureVariables(CObjectId oidCreature, CObjectId oidTarget, int bInitial);
     void SetInitialProbabilities();
-    int SetAttackPattern(int nPattern); void SetCreature(unsigned long oidCreature, CCreature* pCreature) { m_oidCreature.m_nId = oidCreature; m_pCreature = pCreature; }
+    int SetAttackPattern(int nPattern);
+    void SetCreature(unsigned long oidCreature, CCreature* pCreature)
+    {
+        m_oidCreature.m_nId = oidCreature;
+        m_pCreature = pCreature;
+    }
     int SetAvoidState(int nState, int bAvoid);
     BOOL GetIsMoving(int bIncludeRotate);
-    void CleanMovementVariables(); BOOL ShouldMoveToPowerUp();
+    void CleanMovementVariables();
+    BOOL ShouldMoveToPowerUp();
     int FindTargetOrientation(Vector vTarget, Vector vPosition, int bSideOnly);
     void MoveCloser(float fDistance);
     void MoveAway(float fDistance);
@@ -61,7 +67,8 @@ public:
     void SetNeutralStatus(unsigned short nStatus, int bSet, unsigned int nFlag);
     void BuildCDF(float* pfProbabilities, float* pfCDF, int nCount);
     int SelectIndexUsingCDF(float* pfCDF, int nCount);
-    BOOL DoFastAttack(); BOOL ReactToTargetCombo();
+    BOOL DoFastAttack();
+    BOOL ReactToTargetCombo();
     BOOL DoFastBlock();
     BOOL IAmBeingDamaged();
     void ResetCombatAnimation();
@@ -77,7 +84,9 @@ public:
     void UpdateProbabilities(float* pfProbabilities);
     int DoBlock(int bMoveAway);
     int DoIdle();
-    void FleeFromClosestCreature(); BOOL MoveAwayFromClosestCreature(); void AvoidObstacle();
+    void FleeFromClosestCreature();
+    BOOL MoveAwayFromClosestCreature();
+    void AvoidObstacle();
     BOOL CheckAdvancedEvasionRules();
     int DoAttack(int nMove);
     void TakeCombatDecision();
@@ -87,7 +96,9 @@ public:
     void MoveToPosition(Vector vPosition, int nMove);
     void DoEvasion(int nDirection);
     int DoMove();
-    void HandleReflexiveBGCombat(); void HandleReflexiveTargetCombat(); void HandleReflexiveNonTargetCombat();
+    void HandleReflexiveBGCombat();
+    void HandleReflexiveTargetCombat();
+    void HandleReflexiveNonTargetCombat();
     BOOL DoQuickAttackToBreakSlam();
     float GetMoveMinRange(int nAnimation, int nStyle);
     float GetMoveMaxRange(int nAnimation, int nStyle);
@@ -123,7 +134,8 @@ public:
     int m_abAvoidCombatState[6];            // +96
     int m_nReserved120;                     // +120, not named yet
     int m_nAggressiveness;                  // +124
-    CCombatAIQueue* m_pCombatQueue; CCombatAIQueue* GetCombatQueue() const { return m_pCombatQueue; }         // +128
+    CCombatAIQueue* m_pCombatQueue;         // +128
+    CCombatAIQueue* GetCombatQueue() const { return m_pCombatQueue; }
     CExoArrayList<CExoArrayList<int> > m_lAttackingMoves; // +132, the moves of each damage range
     int m_nDamageRangeLow;                  // +144
     int m_nDamageRangeHigh;                 // +148

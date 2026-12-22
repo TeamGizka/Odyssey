@@ -82,7 +82,18 @@ public:
     int operator==(const CGameEffect& cEffect) const;
 
     int GetInteger(int nStorageLocation);
-    void SetInteger(int nStorageLocation, int nValue); void SetUnblockable(int bUnblockable) { if (bUnblockable) { m_nSubType |= SUBTYPE_MAGICAL; } else { m_nSubType &= ~SUBTYPE_MAGICAL; } } // PC 0x00423B00
+    void SetInteger(int nStorageLocation, int nValue);
+    void SetUnblockable(int bUnblockable) // PC 0x00423B00
+    {
+        if (bUnblockable)
+        {
+            m_nSubType |= SUBTYPE_MAGICAL;
+        }
+        else
+        {
+            m_nSubType &= ~SUBTYPE_MAGICAL;
+        }
+    }
     float GetFloat(int nStorageLocation);
     void SetFloat(int nStorageLocation, float fValue);
     const CObjectId& GetObjectID(int nStorageLocation);
@@ -110,14 +121,17 @@ public:
     unsigned __int64 GetID() const { return m_nID; }
     unsigned short GetType() const { return m_nType; }
     unsigned short GetDurationType() const { return m_nSubType & DURATION_MASK; }
-    unsigned short GetSubType() const { return m_nSubType & SUBTYPE_MASK; } void SetSubType(unsigned short nSubType) { m_nSubType = nSubType | (m_nSubType & ~SUBTYPE_MASK); }
+    unsigned short GetSubType() const { return m_nSubType & SUBTYPE_MASK; }
+    void SetSubType(unsigned short nSubType) { m_nSubType = nSubType | (m_nSubType & ~SUBTYPE_MASK); }
     void SetDurationType(unsigned short nDurationType) { m_nSubType = nDurationType | (m_nSubType & ~DURATION_MASK); }
     // PC 0x00479B10
     BOOL IsTemporaryDuration() const
     {
         return (m_nSubType & DURATION_MASK) == DURATION_TYPE_TEMPORARY || (m_nSubType & DURATION_MASK) == DURATION_TYPE_TEMPORARY2 || (m_nSubType & DURATION_MASK) == DURATION_TYPE_HEARTBEAT || (m_nSubType & DURATION_MASK) == DURATION_TYPE_HEARTBEAT2;
     }
-    float GetDuration() const { return m_fDuration; } float GetDelay() const { return m_fDelay; } float GetHeartbeatInterval() const { return m_fHeartbeatInterval; }
+    float GetDuration() const { return m_fDuration; }
+    float GetDelay() const { return m_fDelay; }
+    float GetHeartbeatInterval() const { return m_fHeartbeatInterval; }
     const CObjectId& GetCreator() const { return m_oidCreator; }
 
     unsigned __int64 m_nID;                             // +0
@@ -127,7 +141,8 @@ public:
     unsigned long m_nExpiryCalendarDay;                 // +16
     unsigned long m_nExpiryTimeOfDay;                   // +20
     CObjectId m_oidCreator;                             // +24
-    unsigned long m_nSpellId; unsigned long GetSpellId() const { return m_nSpellId; }                    // +28
+    unsigned long m_nSpellId;               // +28
+    unsigned long GetSpellId() const { return m_nSpellId; }
     int m_nEffectiveDamage;                             // +32
     BOOL m_bExpose;                                     // +36
     BOOL m_bShowIcon;                                   // +40
@@ -144,15 +159,19 @@ public:
     unsigned long m_nHeartbeatCalendarDay;              // +204
     unsigned long m_nHeartbeatTimeOfDay;                // +208
     int m_n2DAEffect;                                   // +212
-    int m_nRowIndex; int GetRowIndex() { return m_nRowIndex; }                                    // +216
-    int m_nGemSlot; int GetGemSlot() const { return m_nGemSlot; }                                     // +220, the amulet slot of the gem that gave the effect
+    int m_nRowIndex;                        // +216
+    int GetRowIndex() { return m_nRowIndex; }
+    int m_nGemSlot;                         // +220, the amulet slot of the gem that gave the effect
+    int GetGemSlot() const { return m_nGemSlot; }
     float m_fDelay;                                     // +224
     unsigned long m_nDelayCalendarDay;                  // +228
     unsigned long m_nDelayTimeOfDay;                    // +232
     BOOL m_bScripted;                                   // +236
-    float m_fOverrideDuration; float GetOverrideDuration() const { return m_fOverrideDuration; }                          // +240
+    float m_fOverrideDuration;              // +240
+    float GetOverrideDuration() const { return m_fOverrideDuration; }
     BOOL m_bImmediatePulse;                             // +244
-    unsigned long m_nManagedFloatyID; unsigned long GetManagedFloatyID() const { return m_nManagedFloatyID; }                   // +248
+    unsigned long m_nManagedFloatyID;       // +248
+    unsigned long GetManagedFloatyID() const { return m_nManagedFloatyID; }
     BOOL m_bKeepBlockEffect;                            // +252
 
 private:

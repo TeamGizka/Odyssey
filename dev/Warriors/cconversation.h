@@ -144,17 +144,36 @@ public:
 
     void ClearConversationOwnerInObject(unsigned long oidObject);
     BOOL LoadConversation(CResGFF* pGFF, int bLoadReplies);
-    BOOL RemovePlayer(unsigned long oidPlayer); BOOL HasPlayer() { return m_oidPlayer != 0xFFFFFFFF; }
+    BOOL RemovePlayer(unsigned long oidPlayer);
+    BOOL HasPlayer() { return m_oidPlayer != 0xFFFFFFFF; }
     void SetOwnerForCamera(unsigned long oidOwner);
     CGameObject* GetObject(CGameObject* pOwner, int nIndex, int bSpeaker);
     BOOL CheckScript(CGameObject* pObject, const CExoString& sScript, int bReverseCond, int nDesignerNumber);
     void RunScript(CGameObject* pObject, const CExoString& sScript);
     // PC 0x004D8E10
-    void RunEndConversationScript(CGameObject* pOwner) { CExoString sScript(m_cEndConversation.GetResRefStr()); RunScript(pOwner, sScript); }
+    void RunEndConversationScript(CGameObject* pOwner)
+    {
+        CExoString sScript(m_cEndConversation.GetResRefStr());
+        RunScript(pOwner, sScript);
+    }
     // PC 0x00479930
-    CExoString GetCameraTagEntry() { if (m_pEntries && m_nCurrentEntry < m_nEntries) { return m_pEntries[m_nCurrentEntry].m_sCameraEntry; } return CExoString(""); }
+    CExoString GetCameraTagEntry()
+    {
+        if (m_pEntries && m_nCurrentEntry < m_nEntries)
+        {
+            return m_pEntries[m_nCurrentEntry].m_sCameraEntry;
+        }
+        return CExoString("");
+    }
     // PC 0x00479980
-    CExoString GetCameraTagReplies() { if (m_pEntries && m_nCurrentEntry < m_nEntries) { return m_pEntries[m_nCurrentEntry].m_sCameraReplies; } return CExoString(""); }
+    CExoString GetCameraTagReplies()
+    {
+        if (m_pEntries && m_nCurrentEntry < m_nEntries)
+        {
+            return m_pEntries[m_nCurrentEntry].m_sCameraReplies;
+        }
+        return CExoString("");
+    }
     int GetStartEntry(CGameObject* pOwner);
     BOOL GetStartEntryOneLiner(CGameObject* pOwner, unsigned long& oidSpeaker, CExoLocString& lsText, CExoString& sVoiceOver, CExoString& sScriptEntry, CExoString& sScript, CConversationAnimation** ppAnimations, unsigned long& nAnimations);
     static float CalculateTextDuration(const CExoLocString& lsText, unsigned long oidSpeaker, unsigned char nGender, unsigned long nMinimum);
@@ -181,7 +200,8 @@ public:
     BOOL m_bEndOfConversation;              // +52
     unsigned long m_nCurrentEntry;          // +56
     unsigned char m_nCurrentPlayerGender;   // +60
-    unsigned long m_oidCurrentPlayer; unsigned long GetCurrentPlayer() const { return m_oidPlayer != 0xFFFFFFFF ? m_oidCurrentPlayer : 0xFFFFFFFF; }       // +64
+    unsigned long m_oidCurrentPlayer;       // +64
+    unsigned long GetCurrentPlayer() const { return m_oidPlayer != 0xFFFFFFFF ? m_oidCurrentPlayer : 0xFFFFFFFF; }
     unsigned long m_oidConversationOwner;   // +68
     CConversationTag* m_pTags;              // +72
     unsigned long m_nTags;                  // +76

@@ -3,7 +3,8 @@
 
 #include "exobase.h"
 
-class CCombat; class CActionTrigger;
+class CCombat;
+class CActionTrigger;
 
 // The monitored button events of the combat input
 #define COMBATINPUT_EVENT_BLOCK         21
@@ -32,8 +33,16 @@ class CCombat; class CActionTrigger;
 class CCombatInputEventStorage
 {
 public:
-    void Clear() { m_nEvent = COMBATINPUT_NO_EVENT; m_nButton = COMBATINPUT_NO_EVENT; }
-    CCombatInputEventStorage() { m_nEvent = COMBATINPUT_NO_EVENT; m_nButton = COMBATINPUT_NO_EVENT; }
+    void Clear()
+    {
+        m_nEvent = COMBATINPUT_NO_EVENT;
+        m_nButton = COMBATINPUT_NO_EVENT;
+    }
+    CCombatInputEventStorage()
+    {
+        m_nEvent = COMBATINPUT_NO_EVENT;
+        m_nButton = COMBATINPUT_NO_EVENT;
+    }
 
     int m_nEvent;                           // +0
     int m_nButton;                          // +4
@@ -45,7 +54,9 @@ public:
     CCombatInput(CCombat* pCombat);
 
     void FireMonitoredButtonEvent(int nEvent, int nMove);
-    void Reset(); void SoftReset(); void HandleInputEvent(CActionTrigger* pTrigger);
+    void Reset();
+    void SoftReset();
+    void HandleInputEvent(CActionTrigger* pTrigger);
     void Update();
     BOOL HasPendingEvents()
     {

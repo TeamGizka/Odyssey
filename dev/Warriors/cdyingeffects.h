@@ -19,7 +19,9 @@
 class CDeathType
 {
 public:
-    int m_bKeepBody; int m_nFadeStart; int m_nFadeTime; // +0, the columns of the table
+    int m_bKeepBody;                        // +0, the columns of the table
+    int m_nFadeStart;                       // +4
+    int m_nFadeTime;                        // +8
     int m_nEffect;                          // +12
     int m_nEffectParameter;                 // +16
     int m_nOnDie;                           // +20

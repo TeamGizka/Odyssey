@@ -52,7 +52,8 @@ public:
     ~CCombat();
 
     void Update();
-    void ResetCombatSystem(); int GetSignalBlockBroken() { return m_bSignalBlockBroken; }
+    void ResetCombatSystem();
+    int GetSignalBlockBroken() { return m_bSignalBlockBroken; }
     BOOL CheckSelectNewTarget();
     // PC 0x0043F600
     void StopCollisionCheck(CObjectId oidAttacker) { m_pCombatCD->StopCollisionCheck(oidAttacker); }
@@ -177,7 +178,10 @@ public:
     unsigned int GetStyleNameStrRef(unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nNameStrRef : 0; }  // PC 0x0046B3A0
     unsigned int GetStyleDescriptionStrRef(unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nDescriptionStrRef : 0; }  // PC 0x0046B3E0
     CResRef& GetStyleIcon(unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_cIcon : m_pCombatStyles->m_cDefaultResRef; }  // PC 0x0046B420
-    int GetStyleDuration(unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nDuration : 0; } void CombatCameraUpdate(); void SelectNextCombatTarget(int bLeft); int GetNextTarget(class CCombatTargetInfo** ppTargets, int nNumTargets, int nCurrent, const Vector& vCenter, bool bClockwise, int bWideRange);
+    int GetStyleDuration(unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nDuration : 0; }
+    void CombatCameraUpdate();
+    void SelectNextCombatTarget(int bLeft);
+    int GetNextTarget(class CCombatTargetInfo** ppTargets, int nNumTargets, int nCurrent, const Vector& vCenter, bool bClockwise, int bWideRange);
     float GetStyleHealRate(unsigned int nStyle)
     {
         return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_fHealRate : 0.0f;
@@ -268,9 +272,11 @@ public:
     int m_nReserved0;                       // +0, not named yet
     int m_nReserved4;                       // +4, not named yet
     CCombatInput* m_pCombatInput;           // +8
-    CCombatStyles* m_pCombatStyles; CCombatStyles* GetCombatStyles() const { return m_pCombatStyles; }         // +12
+    CCombatStyles* m_pCombatStyles;         // +12
+    CCombatStyles* GetCombatStyles() const { return m_pCombatStyles; }
     CCombatCD* m_pCombatCD;                 // +16
-    CCutsceneMoveSystem* m_pCutsceneMoveSystem; CCutsceneMoveSystem* GetCutsceneMoveSystem() { return m_pCutsceneMoveSystem; } // +20
+    CCutsceneMoveSystem* m_pCutsceneMoveSystem; // +20
+    CCutsceneMoveSystem* GetCutsceneMoveSystem() { return m_pCutsceneMoveSystem; }
     CExoString m_sReserved24;               // +24, not named yet
     int m_nReserved36;                      // +36, not named yet
     int m_nMonitoredButton;                 // +40

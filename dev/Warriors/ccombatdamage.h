@@ -108,7 +108,8 @@ public:
     int m_nDirection;                       // +80, KNOCKBACK_DIRECTION_
     float m_fAnimLength;                    // +84
     int m_bMoving;                          // +88
-    float m_fWallFactor; float GetWallFactor() const { return m_fWallFactor; }                    // +92
+    float m_fWallFactor;                    // +92
+    float GetWallFactor() const { return m_fWallFactor; }
 };
 
 ///////////////////////////////////////////////////////////////////////////////

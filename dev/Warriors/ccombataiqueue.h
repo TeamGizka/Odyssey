@@ -34,13 +34,16 @@ public:
 
     BOOL CheckClearEvasion(CCreature* pCreature, int nMove);
     int ValidOrientation(CCreature* pCreature);
-    int GetMove(int nIndex); void SendNextElementToCombatAnimationSystem(CCreature* pCreature);
+    int GetMove(int nIndex);
+    void SendNextElementToCombatAnimationSystem(CCreature* pCreature);
     int GetType(int nIndex);
-    void RemoveAll(); BOOL CanQueueMove(CCreature* pCreature);
+    void RemoveAll();
+    BOOL CanQueueMove(CCreature* pCreature);
     void RemoveAllOfType(int nType);
     void AddElement(int nMove, int nType, float fDistance, Vector vPosition);
     void CleanCombatQueue();
-    int CalculateDesiredPosition(CCreature* pCreature); BOOL VerifyNextMovePosition(CCreature* pCreature);
+    int CalculateDesiredPosition(CCreature* pCreature);
+    BOOL VerifyNextMovePosition(CCreature* pCreature);
 
     CExoArrayList<CCombatAIElement> m_lElements;    // +0
     int m_bMoveExecuted;                    // +12
