@@ -618,7 +618,6 @@ public:
     int m_nDialogReplyRow;
     OBJECT_ID m_oidPostDialogCharacterSwitch;
     unsigned char m_aTutorialWindowsShown[6];
-    unsigned char m_aUnknownBAE[2];
 #ifdef _XBOX
 
     BOOL m_bCreditSequenceInProgress;

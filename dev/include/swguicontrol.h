@@ -29,8 +29,6 @@ class CSWGuiManager;
 class CSWGuiMessageBox;
 class CSWGuiTimedControl;
 class CSWGuiInterfaceAction;
-class CSWGuiLabel_vtbl;
-class CSWGuiSaveGameEditBox_vtbl;
 typedef void (CSWGuiObject::*PFNGUIEVENT)(CSWGuiControl* pControl);
 
 #define CONTROL_LABEL         4

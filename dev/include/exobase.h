@@ -1028,6 +1028,8 @@ class CExoMoviePlayer
 public:
     CExoMoviePlayer();
     ~CExoMoviePlayer();
+    void PauseMovie();
+    void UnpauseMovie();
 
 #ifdef _XBOX
     void CancelMovie();
@@ -1074,6 +1076,9 @@ public:
     void Set3D(int b3D);
     void SetPriorityGroup(unsigned char nGroup);
     void SetPosition(const Vector& vPosition, float fRadius);
+    Vector GetPosition();
+    void GetDistance(float* pfMinDistance, float* pfMaxDistance);
+    float GetPitchVariance();
     int Play();
     void Stop();
     int SetFixedVariance(float fVariance);
@@ -1148,6 +1153,9 @@ public:
     void SetEnvironmentEffectLevel(float fLevel);
 #endif
     ~CExoSound();
+    void Test2D3DBias();
+    void SetEnvironment(unsigned char nEnvironment);
+    float GetEnvironmentEffectLevel();
     int Play3DOneShotSound(const CResRef& cResRef, Vector vPosition,
                            float fRadius, unsigned char nGroup,
                            unsigned long nOneShotDelay, unsigned char nVolume, float fFixedVariance,

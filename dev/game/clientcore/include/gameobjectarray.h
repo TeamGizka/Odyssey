@@ -5,7 +5,7 @@
 
 
 
-#define OBJECT_INVALID 0x7F000000UL
+#define OBJECT_INVALID 0x7F000000
 
 
 

@@ -8,8 +8,6 @@ class CResGFF;
 class CResStruct;
 class CSWGuiControl;
 class CSWGuiManager;
-class CSWGuiLabel_vtbl;
-class CSWGuiSaveGameEditBox_vtbl;
 
 extern BOOL g_bEnableLiveContentIgnore;
 

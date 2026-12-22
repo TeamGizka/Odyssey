@@ -180,7 +180,6 @@ public:
     C2DA** m_ppIPRPParamTables;
     unsigned char m_nNumIPRPCostTables;
     unsigned char m_nIPRPParamTableCount;
-    unsigned char m_aUnknown0A[2];
     C2DA* m_pAppearance;
     C2DA* m_pGender;
     C2DA* m_pSurfaceMaterial;

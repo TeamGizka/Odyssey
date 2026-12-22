@@ -336,7 +336,6 @@ public:
     void AddNewChar(char* szChar);
 
     short m_nMaxLength;
-    unsigned char m_aUnknown72[2];
     unsigned long m_bCaretVisible : 1;
     unsigned long : 31;
     CExoString m_sText;

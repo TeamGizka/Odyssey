@@ -12,7 +12,6 @@ class CSWGuiSkillInfoBox;
 class CSWGuiMessageBox;
 class CGuiInGameMessage;
 class CGuiInGameDialogMessage;
-class CSWGuiLabel_vtbl;
 #include "math3d.h"
 #include "swguicustompanel.h"
 

@@ -188,7 +188,6 @@ public:
     BOOL m_bOffHandWeaponEquipped;
     unsigned char m_nOffHandCriticalRange;
     unsigned char m_nOffHandCriticalMultiplier;
-    unsigned char m_aUnmapped12[2];
     CExoArrayList<CCombatInformationNode*> m_pAttackList;
     CExoArrayList<CCombatInformationNode*> m_pDamageList;
     OBJECT_ID m_oidRightEquipped;
@@ -197,7 +196,6 @@ public:
     CExoString m_sLeftString;
     unsigned char m_nDamageDice;
     unsigned char m_nDamageDie;
-    unsigned char m_aUnmapped46[2];
 };
 
 class CSWRules

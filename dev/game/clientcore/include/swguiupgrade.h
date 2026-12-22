@@ -11,7 +11,6 @@ class CSWGuiManager;
 class CSWGuiText;
 class CSWSCreature;
 class CSWSItem;
-class CSWGuiText_vtbl;
 class CSWGuiUpgradeItemSelect;
 class CSWGuiUpgradeSelection;
 class CSWUpgradeItemEntry;

@@ -10,8 +10,6 @@ class CSWCObject;
 class CSWGuiControl;
 class CSWGuiExtent;
 class CSWGuiManager;
-class CSWGuiCharButton_vtbl;
-class CSWGuiProgressBar_vtbl;
 class CSWGuiMainInterfaceChar;
 class CSWGuiMainInterface;
 class CAurGUIImageInternal;
