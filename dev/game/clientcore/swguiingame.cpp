@@ -247,7 +247,7 @@ void CSWGuiInGameMessages::ShowDialogMessages()
     CExoString sTitle;
     sTitle = g_pTlkTable->GetSimpleString(STRREF_MESSAGES) +
         " - " + g_pTlkTable->GetSimpleString(STRREF_DIALOG);
-    m_lblTitle.m_cText.m_cParams.SetText(sTitle);
+    m_lblMessages.m_cText.m_cParams.SetText(sTitle);
 #endif
 }
 // PC 0x006277C0
@@ -411,7 +411,7 @@ void CSWGuiInGameMessages::ShowFeedbackMessages()
     CExoString sTitle;
     sTitle = g_pTlkTable->GetSimpleString(STRREF_MESSAGES) +
         " - " + g_pTlkTable->GetSimpleString(STRREF_FEEDBACK);
-    m_lblTitle.m_cText.m_cParams.SetText(sTitle);
+    m_lblMessages.m_cText.m_cParams.SetText(sTitle);
 #endif
 }
 
@@ -1181,7 +1181,7 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
     StartLoadFromLayout("messages");
     CSWGuiListBox* pMessages = &m_lbMessages;
     InitControl(*pMessages, "LB_MESSAGES", 1);
-    InitControl(m_lblTitle, "LBL_MESSAGES", 1);
+    InitControl(m_lblMessages, "LBL_MESSAGES", 1);
 #ifdef _XBOX
     InitControl(m_lblStart, "LBL_START", 1);
     InitControl(m_lblExit, "LBL_EXIT", 1);
@@ -1192,7 +1192,7 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
     InitControl(m_lbDialog, "LB_DIALOG", 1);
     CSWGuiButton* pShow = &m_btnSwitch;
     InitControl(*pShow, "BTN_SHOW", 1);
-    InitControl(m_btnBack, "BTN_EXIT", 1);
+    InitControl(m_btnExit, "BTN_EXIT", 1);
 #endif
     StopLoadFromLayout();
 
@@ -1220,7 +1220,7 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
     pShow->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                     (PFNGUIEVENT)&CSWGuiPanel::OnXButtonPressed);
     pShow->m_bFocusable = 0;
-    CSWGuiButton* pExit = &m_btnBack;
+    CSWGuiButton* pExit = &m_btnExit;
     pExit->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                     (PFNGUIEVENT)&CSWGuiPanel::OnBButtonPressed);
     pExit->m_bFocusable = 0;

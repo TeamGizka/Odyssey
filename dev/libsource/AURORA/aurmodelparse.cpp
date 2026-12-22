@@ -2135,7 +2135,7 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
         if (stricmp("lightmapped", firstword(sField)) == 0)
             Parse(sField + 11, m_bLightMapped);
         if (stricmp("m_bIsBackgroundGeometry", firstword(sField)) == 0)
-            Parse(sField + 23, m_bBackground);
+            Parse(sField + 23, m_bIsBackgroundGeometry);
 
         if (stricmp("selfillumcolor", firstword(sField)) == 0)
             AddGenericControllerSingle(firstword(sField), sField + 14,
@@ -2270,7 +2270,7 @@ void MdlNodeAABB::InternalParseField(char* sField)
     {
         if (stricmp("aabb", firstword(sField)) == 0)
         {
-            Parse(sField + 4, m_pAABBData);
+            Parse(sField + 4, m_pAABB);
         }
     }
 

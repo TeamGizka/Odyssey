@@ -228,7 +228,7 @@ BOOL CFactionManager::LoadFactions(BOOL bAppend)
         CSWSFaction* pFaction = new CSWSFaction;
         pFaction->m_sName = sName;
         pFaction->m_bGlobal = TRUE;
-        pFaction->m_nParentID = -1;
+        pFaction->m_nParentFactionId = -1;
         ResolveFactionName(sName, pFaction);
     }
     return TRUE;
@@ -261,7 +261,7 @@ int CFactionManager::LoadFactionsFromSaveGame(CResGFF* pRes, CResList* pList)
         CSWSFaction* pFaction = new CSWSFaction;
         pFaction->m_sName = sName;
         pFaction->m_bGlobal = bGlobal;
-        pFaction->m_nParentID = nParentID;
+        pFaction->m_nParentFactionId = nParentID;
         ResolveFactionName(sName, pFaction);
     }
     BOOL bLoaded = LoadFactions(1);
@@ -277,7 +277,7 @@ BOOL CFactionManager::SaveFactions(CResGFF* pRes, CResList* pList)
         pRes->AddListElement(&stFaction, pList, i);
         pRes->WriteFieldCExoString(&stFaction, pFaction->m_sName,
                                    "FactionName");
-        pRes->WriteFieldDWORD(&stFaction, pFaction->m_nParentID,
+        pRes->WriteFieldDWORD(&stFaction, pFaction->m_nParentFactionId,
                               "FactionParentID");
         pRes->WriteFieldWORD(&stFaction, pFaction->m_bGlobal, "FactionGlobal");
     }

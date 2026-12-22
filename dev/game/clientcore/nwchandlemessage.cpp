@@ -6499,7 +6499,7 @@ int CSWCMessage::HandleServerToPlayerActiveItemProperties(unsigned long oidItem)
             }
             if (pItem != NULL)
             {
-                pItem->GetActiveProperty(i)->m_nPropertyType = nPropertyType;
+                pItem->GetActiveProperty(i)->m_nPropertyName = nPropertyType;
                 pItem->GetActiveProperty(i)->m_nSubtype = nSubtype;
                 pItem->GetActiveProperty(i)->m_nCostValue = nCostValue;
                 pItem->GetActiveProperty(i)->m_nParam1 = nParam1;
@@ -9911,7 +9911,7 @@ BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Item(unsigned long oidItem)
         {
             {
                 CExoString sColumn = "STRINGREF";
-                unsigned short nPropertyType = pProperty->m_nPropertyType;
+                unsigned short nPropertyType = pProperty->m_nPropertyName;
                 pItemProps->GetINTEntry(nPropertyType, sColumn, &nStringRef);
             }
             g_pTlkTable->Fetch(nStringRef, strRes, CTlkTable::GENDER_MALE);

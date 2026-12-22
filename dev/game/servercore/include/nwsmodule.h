@@ -40,7 +40,7 @@ public:
     CExoString m_sPlayerName;
     CExoLocString m_lsFirstName;
     CExoLocString m_lsLastName;
-    int m_nPlayerType;
+    int m_bIsPrimaryPlayer;
 };
 
 class CSWSModuleEntryInfo
@@ -305,7 +305,7 @@ public:
     unsigned long m_nMonth;
     unsigned long m_nDay;
     unsigned long m_nCurrentHour;
-    unsigned long m_nTime2;
+    unsigned long m_nTimeIntoTransition;
     unsigned char m_nTimeDawnDusk;
     char m_aUnmapped1BD[3];
     unsigned long m_nLastUpdateDay;
@@ -321,7 +321,7 @@ public:
     CExoArrayList<unsigned long>* m_plstPlayers;
     CExoString m_sTag;
     BOOL m_bIsNWMFile;
-    CExoString m_sSaveName;
+    CExoString m_sNWMResName;
 
     int m_nResourceCount;
     unsigned char m_nPlayerPathfindRule;

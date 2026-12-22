@@ -189,7 +189,7 @@ void CExoKeyTable::DestroyTable()
 
             if (pKeyEntry == NULL)
             {
-                if (m_pKeyTable[i].m_pRes->m_nDemandCount > 0)
+                if (m_pKeyTable[i].m_pRes->m_nDemands > 0)
                 {
                     CExoString sResRef;
                     char sMessage[256];
@@ -215,7 +215,7 @@ void CExoKeyTable::DestroyTable()
                 m_pKeyTable[i].m_pRes->m_pKeyEntry = pKeyEntry;
                 m_pKeyTable[i].m_pRes = NULL;
 
-                if (pKeyEntry->m_pRes->m_nDemandCount > 0)
+                if (pKeyEntry->m_pRes->m_nDemands > 0)
                 {
                     pKeyEntry->m_pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
                 }
@@ -2067,7 +2067,7 @@ void CExoKeyTable::RebuildTable()
 
                     if (pKeyEntry == NULL)
                     {
-                        if (pOldTable[i].m_pRes->m_nDemandCount > 0)
+                        if (pOldTable[i].m_pRes->m_nDemands > 0)
                         {
                             pOldTable[i].m_pRes->m_nFlags |= RES_STATUS_ORPHANED;
                         }
@@ -2085,7 +2085,7 @@ void CExoKeyTable::RebuildTable()
                         pOldTable[i].m_pRes = NULL;
                         pKeyEntry->m_pRes->m_pKeyEntry = pKeyEntry;
 
-                        if (pKeyEntry->m_pRes->m_nDemandCount > 0)
+                        if (pKeyEntry->m_pRes->m_nDemands > 0)
                         {
                             pKeyEntry->m_pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
                         }
@@ -2114,7 +2114,7 @@ void CExoKeyTable::RebuildTable()
 
                     if (pRes != NULL && pKeyTable->m_nId < m_nId)
                     {
-                        if (pRes->m_nDemandCount > 0)
+                        if (pRes->m_nDemands > 0)
                         {
                             pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
                         }

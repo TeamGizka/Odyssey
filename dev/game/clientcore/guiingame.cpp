@@ -2383,7 +2383,7 @@ void CGuiInGame::SetPlaceableCamera(int nCamera, int nPlaceableID,
 {
     if (nCamera < m_nPlaceableCameras)
     {
-        m_aPlaceableCameras[nCamera].m_nPlaceableID = nPlaceableID;
+        m_aPlaceableCameras[nCamera].m_nCameraID = nPlaceableID;
         m_aPlaceableCameras[nCamera].m_vPosition = vPosition;
         m_aPlaceableCameras[nCamera].m_qOrientation = qOrientation;
         m_aPlaceableCameras[nCamera].m_fPitch = fPitch;
@@ -3080,7 +3080,7 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
             int nIndex;
             for (nIndex = 0; nIndex < m_nPlaceableCameras; nIndex++)
             {
-                if (m_aPlaceableCameras[nIndex].m_nPlaceableID == nCamera)
+                if (m_aPlaceableCameras[nIndex].m_nCameraID == nCamera)
                 {
                     bFound = TRUE;
                     break;
@@ -4010,7 +4010,7 @@ void CGuiInGame::SetComputerCameraShot(int nCamera, unsigned long oidTarget,
             int nIndex;
             for (nIndex = 0; nIndex < m_nPlaceableCameras; nIndex++)
             {
-                if (m_aPlaceableCameras[nIndex].m_nPlaceableID == nCamera)
+                if (m_aPlaceableCameras[nIndex].m_nCameraID == nCamera)
                 {
                     bFound = TRUE;
                     break;
@@ -5711,7 +5711,7 @@ void CGuiInGame::SetShotFromScript(int nCamera, int nVideoEffect)
                 int nIndex;
                 for (nIndex = 0; nIndex < m_nPlaceableCameras; nIndex++)
                 {
-                    if (m_aPlaceableCameras[nIndex].m_nPlaceableID == nCamera)
+                    if (m_aPlaceableCameras[nIndex].m_nCameraID == nCamera)
                     {
                         bFound = TRUE;
                         break;

@@ -393,9 +393,9 @@ void CSWMiniGame::Go()
     if (m_pImpactSound != NULL)
     {
 #ifdef _XBOX
-        m_pImpactSound->Play(m_cAmbientSoundResRef, 11, 0, 1, 0);
+        m_pImpactSound->Play(m_cMusicResRef, 11, 0, 1, 0);
 #else
-        m_pImpactSound->Play(m_cAmbientSoundResRef, 8, 0, 1, 0);
+        m_pImpactSound->Play(m_cMusicResRef, 8, 0, 1, 0);
 #endif
     }
 }
@@ -847,7 +847,7 @@ int CSWMiniGame::Load()
         m_nDOF = nDOF;
     {
         CResRef resDefault("");
-        m_cAmbientSoundResRef = m_pRes->ReadFieldCResRef(&structMiniGame, "Music",
+        m_cMusicResRef = m_pRes->ReadFieldCResRef(&structMiniGame, "Music",
                                                        bSuccess, resDefault);
     }
     SetClipDist(m_pRes->ReadFieldFLOAT(&structMiniGame, "Near_Clip", bSuccess, 0.1f),

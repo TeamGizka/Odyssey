@@ -745,7 +745,7 @@ BOOL CSWSPlaceable::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
         else if (pPossessor->m_nObjectType == SW_OBJECT_TYPE_ITEM)
         {
             int nBaseItem = pPossessor->AsSWSItem()->m_nBaseItem;
-            if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_bIsContainer == TRUE)
+            if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_bContainer == TRUE)
             {
                 CSWSItem* pContainer = pPossessor->AsSWSItem();
                 pContainer->m_pRepository->RemoveItem(*ppItem);

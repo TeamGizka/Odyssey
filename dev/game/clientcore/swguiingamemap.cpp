@@ -960,8 +960,8 @@ CSWGuiInGameGalaxyMap::CSWGuiInGameGalaxyMap(CSWGuiManager* pManager)
     InitControl(m_lblAccept, "LBL_ACCEPT", 1);
     InitControl(m_lblBack, "LBL_BACK", 1);
 #else
-    InitControl(m_btnNext, "BTN_ACCEPT", 1);
-    InitControl(m_btnPrev, "BTN_BACK", 1);
+    InitControl(m_btnAccept, "BTN_ACCEPT", 1);
+    InitControl(m_btnBack, "BTN_BACK", 1);
 #endif
     for (int i = 0; i < PLANET_COUNT; i++)
     {
@@ -987,12 +987,12 @@ CSWGuiInGameGalaxyMap::CSWGuiInGameGalaxyMap(CSWGuiManager* pManager)
     }
     StopLoadFromLayout();
 #ifndef _XBOX
-    m_btnPrev.SetFocusable(0);
-    m_btnPrev.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnBack.SetFocusable(0);
+    m_btnBack.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
-    m_btnNext.SetFocusable(0);
-    m_btnNext.AddEvent(CSWGuiControl::EVENT_SELECT, this,
-                       (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
+    m_btnAccept.SetFocusable(0);
+    m_btnAccept.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+                         (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
 #endif
 
     CAurCamera* pCamera = m_cPlanetView.m_cScene.m_pCamera;
@@ -1207,7 +1207,7 @@ CSWGuiInGameMap::CSWGuiInGameMap(CSWGuiManager* pManager)
     InitControl(m_lblStart, "LBL_START", 1);
     InitControl(m_lblUp, "LBL_UP", 1);
     InitControl(m_lblDown, "LBL_DOWN", 1);
-    InitControl(m_lblNoteTitle, "LBL_COMPASS", 1);
+    InitControl(m_lblCompass, "LBL_COMPASS", 1);
     StopLoadFromLayout();
 
     m_imgMap.SetExtent(CSWGuiExtent(0, 0, 512, 256));
@@ -1216,7 +1216,7 @@ CSWGuiInGameMap::CSWGuiInGameMap(CSWGuiManager* pManager)
     m_bReturnButton = 1;
     m_nMessageStrRef = 0;
 #else
-    InitControl(m_lblNoteTitle, "LBL_COMPASS", 1);
+    InitControl(m_lblCompass, "LBL_COMPASS", 1);
     InitControl(m_btnReturn, "BTN_RETURN", 1);
     InitControl(m_btnPrtySlct, "BTN_PRTYSLCT", 1);
     InitControl(m_btnExit, "BTN_EXIT", 1);

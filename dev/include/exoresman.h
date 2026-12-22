@@ -267,7 +267,7 @@ public:
     int Request();
     void SetID(unsigned long nResId);
 
-    unsigned short m_nDemandCount;
+    unsigned short m_nDemands;
     unsigned short m_nRequestCount;
     unsigned long m_nResId;
     unsigned long m_nFlags;
@@ -331,7 +331,7 @@ public:
 
     BOOL m_bLoaded;
     int m_n4PCSize;
-    unsigned char* m_pData;
+    unsigned char* m_p4PCData;
     unsigned long* m_pHeader;
 };
 
@@ -359,7 +359,7 @@ public:
 
     BOOL m_bServiced;
     int m_nDDSSize;
-    unsigned char* m_pData;
+    unsigned char* m_pDDSData;
     unsigned long* m_pHeader;
 };
 
@@ -617,7 +617,7 @@ public:
     BOOL m_bLoaded;
     int m_nUncompressedSize;
     int m_nCompressedSize;
-    int m_nRemainingSize;
+    int m_nTXISize;
     unsigned char* m_pData;
     TPCHeader* m_pHeader;
     unsigned char* m_pTXI;
@@ -704,12 +704,12 @@ public:
     BOOL m_bCompressed;
     BOOL m_bLoaded;
     BOOL m_bModifiedWav;
-    unsigned long m_nDataSize;
+    unsigned long m_nWaveSize;
 #else
     BOOL m_bCompressed;
     BOOL m_bModifiedWav;
     BOOL m_bLoaded;
-    unsigned long m_nDataSize;
+    unsigned long m_nWaveSize;
     int m_nUnknown38;
 #endif
 };

@@ -196,7 +196,7 @@ BOOL CSWSDoor::SaveDoor(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldBYTE(pStruct, m_bTrapOneShot, "TrapOneShot");
     pRes->WriteFieldBYTE(pStruct, m_bLocked, "Locked");
     pRes->WriteFieldBYTE(pStruct, m_bLockable, "Lockable");
-    pRes->WriteFieldBYTE(pStruct, m_IsLinked, "LinkedToFlags");
+    pRes->WriteFieldBYTE(pStruct, m_nLinkedToFlags, "LinkedToFlags");
     pRes->WriteFieldCExoString(pStruct, m_sLinkedTo, "LinkedTo");
     CResRef cModule((char*)m_sLinkedToModule.CStr());
     pRes->WriteFieldCResRef(pStruct, cModule, "LinkedToModule");
@@ -211,7 +211,7 @@ BOOL CSWSDoor::SaveDoor(CResGFF* pRes, CResStruct* pStruct)
 BOOL CSWSDoor::GetIsLinked()
 {
     char nIsLinked;
-    nIsLinked = m_IsLinked;
+    nIsLinked = m_nLinkedToFlags;
     return (nIsLinked == DOOR_LINK_DOOR) ||
            (nIsLinked == DOOR_LINK_WAYPOINT);
 }
@@ -323,7 +323,7 @@ Vector CSWSDoor::GetNearestActionPoint(const Vector& vPosition, BOOL bClosed)
 CSWSObject* CSWSDoor::GetLinkedObject()
 {
     CSWSObject* pLinkedObject = 0;
-    if (m_IsLinked == DOOR_LINK_DOOR || m_IsLinked == DOOR_LINK_WAYPOINT)
+    if (m_nLinkedToFlags == DOOR_LINK_DOOR || m_nLinkedToFlags == DOOR_LINK_WAYPOINT)
     {
         CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
         pLinkedObject = pServerApp->GetDoorByGameObjectID(m_oidLinkedObject);
@@ -628,7 +628,7 @@ BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
         int nDefault = m_bLockable;
         m_bLockable = pRes->ReadFieldBYTE(pStruct, "Lockable", bSuccess, nDefault);
     }
-    m_IsLinked = pRes->ReadFieldBYTE(pStruct, "LinkedToFlags", bSuccess, 0);
+    m_nLinkedToFlags = pRes->ReadFieldBYTE(pStruct, "LinkedToFlags", bSuccess, 0);
     m_sLinkedTo = pRes->ReadFieldCExoString(pStruct, "LinkedTo", bSuccess, "");
     m_locTransitionDestination = pRes->ReadFieldCExoLocString(pStruct, "TransitionDestination", bSuccess, m_locTransitionDestination);
     CResRef cModule;
@@ -778,7 +778,7 @@ CSWSDoor::CSWSDoor(unsigned long oidSelf)
     m_bVisibleModel = TRUE;
     m_nLastUpdateSeconds = 0;
     m_nLastUpdateMilliseconds = 0;
-    m_IsLinked = 0;
+    m_nLinkedToFlags = 0;
     m_oidLinkedObject = OBJECT_INVALID;
     m_apCollisionMesh[CSWDoorSurfaceMesh::DOOR_STATE_CLOSED] = NULL;
     m_apCollisionMesh[CSWDoorSurfaceMesh::DOOR_STATE_OPEN1] = NULL;
@@ -1249,7 +1249,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                     while (pPosition != NULL)
                     {
                         CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPosition);
-                        if (pAction != NULL && pAction->m_nActionType == ACTION_OPEN_DOOR)
+                        if (pAction != NULL && pAction->m_nActionId == ACTION_OPEN_DOOR)
                         {
                             unsigned long oidTarget = (unsigned long)pAction->m_pParameter[0];
                             if (oidTarget == m_nId)
@@ -1519,7 +1519,7 @@ int CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
             m_locTransitionDestination);
         m_sLinkedTo = pRes->ReadFieldCExoString(
             pStruct, "LinkedTo", bLoadTemplate, "");
-        m_IsLinked = pRes->ReadFieldBYTE(
+        m_nLinkedToFlags = pRes->ReadFieldBYTE(
             pStruct, "LinkedToFlags", bLoadTemplate, 0);
         CExoString sModule;
         CResRef cModule = pRes->ReadFieldCResRef(

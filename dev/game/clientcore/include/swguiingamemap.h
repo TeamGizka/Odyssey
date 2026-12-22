@@ -81,9 +81,9 @@ public:
     CSWGuiLabel m_lblExit;
     CSWGuiLabel m_lblUp;
     CSWGuiLabel m_lblDown;
-    CSWGuiLabel m_lblNoteTitle;
+    CSWGuiLabel m_lblCompass;
 #else
-    CSWGuiLabel m_lblNoteTitle;
+    CSWGuiLabel m_lblCompass;
     CSWGuiButton m_btnReturn;
     CSWGuiButton m_btnPrtySlct;
     CSWGuiButton m_btnExit;
@@ -136,8 +136,8 @@ public:
     CSWGuiButton m_aPlanetButtons[PLANET_COUNT];
     CSWGuiLabel m_lblPlanetName;
     CSWGuiLabel m_lblDesc;
-    CSWGuiButton m_btnNext;
-    CSWGuiButton m_btnPrev;
+    CSWGuiButton m_btnAccept;
+    CSWGuiButton m_btnBack;
 #endif
     CSWGui3DSceneView m_cPlanetView;
     CSWGui3DSceneView m_cPlanetBackView;

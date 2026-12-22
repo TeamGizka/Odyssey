@@ -448,12 +448,12 @@ CSWGuiSkillInfoBox::CSWGuiSkillInfoBox(CSWGuiManager* pManager)
     }
 #endif
     InitControl(m_lbSkills, "LB_SKILLS", 1);
-    InitControl(m_lblTitle, "LBL_MESSAGE", 1);
+    InitControl(m_lblMessage, "LBL_MESSAGE", 1);
 #ifdef _XBOX
     InitControl(m_lblA, "LBL_A", 1);
     InitControl(m_lblOk, "LBL_OK", 1);
 #else
-    InitControl(m_btnExit, "BTN_OK", 1);
+    InitControl(m_btnOk, "BTN_OK", 1);
 #endif
     StopLoadFromLayout();
 
@@ -470,8 +470,8 @@ CSWGuiSkillInfoBox::CSWGuiSkillInfoBox(CSWGuiManager* pManager)
                                      pProto->m_cHilite, nWidth);
     }
 #ifndef _XBOX
-    m_btnExit.SetFocusable(0);
-    m_btnExit.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnOk.SetFocusable(0);
+    m_btnOk.AddEvent(GUIEVENT_ACTIVATE, this,
                      (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
 #endif
     CenterPanel();

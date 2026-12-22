@@ -110,7 +110,7 @@ public:
 class CPlaceableCamera
 {
 public:
-    int m_nPlaceableID;
+    int m_nCameraID;
     Vector m_vPosition;
     Quaternion m_qOrientation;
 

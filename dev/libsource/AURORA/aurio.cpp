@@ -533,9 +533,9 @@ void Input::InputBinary::ResetAABB(MdlNodeAABB* pNode,
                                    unsigned char* pVertexData)
 {
 #ifdef _XBOX
-    pNode->m_pAABBData =
-        (AABB*)(pModelData + (unsigned int)pNode->m_pAABBData);
-    ResetAABBTree(pNode->m_pAABBData, pModelData, pVertexData);
+    pNode->m_pAABB =
+        (AABB*)(pModelData + (unsigned int)pNode->m_pAABB);
+    ResetAABBTree(pNode->m_pAABB, pModelData, pVertexData);
 #endif
     pNode->m_pfnGenVertices = MdlNodeTriMeshGenVertices;
     pNode->m_pfnRemoveTemporaryArrays = MdlNodeTriMeshRemoveTemporaryArrays;
@@ -933,9 +933,9 @@ void Input::InputBinary::ResetMdlNode(MdlNode* pNode,
     if (pNode->m_nNodeType == MdlNode::MDLNODE_AABB_ID)
     {
         MdlNodeAABB* pAABB = (MdlNodeAABB*)pNode;
-        pAABB->m_pAABBData =
-            (AABB*)(pModelData + (unsigned int)pAABB->m_pAABBData);
-        ResetAABBTree(pAABB->m_pAABBData, pModelData, pVertexData);
+        pAABB->m_pAABB =
+            (AABB*)(pModelData + (unsigned int)pAABB->m_pAABB);
+        ResetAABBTree(pAABB->m_pAABB, pModelData, pVertexData);
         pAABB->m_pfnGenVertices = MdlNodeTriMeshGenVertices;
         pAABB->m_pfnRemoveTemporaryArrays = MdlNodeTriMeshRemoveTemporaryArrays;
         ResetTriMeshParts(pAABB, pModelData, pVertexData);

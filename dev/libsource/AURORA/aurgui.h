@@ -263,7 +263,7 @@ public:
     List<int> m_lstLineWidth;
     List<int> m_lstLineLength;
 #ifndef _XBOX
-    float m_fScale;
+    float m_fFontScale;
 #endif
     short m_nCursorIndex;
     unsigned char m_nAlignmentBits : 8;

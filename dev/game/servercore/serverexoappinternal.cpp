@@ -3667,7 +3667,7 @@ BOOL CServerExoAppInternal::MainLoop()
                         if ((unsigned short)nType == RESTYPE_RSV)
                         {
                             pModule->m_bIsNWMFile = TRUE;
-                            pModule->m_sSaveName = sModuleName;
+                            pModule->m_sNWMResName = sModuleName;
                         }
                         unsigned long nError = pModule->LoadModuleStart(
                             sModuleName, bLoadingSaveGame);

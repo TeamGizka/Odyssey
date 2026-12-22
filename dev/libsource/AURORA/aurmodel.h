@@ -609,7 +609,7 @@ public:
 
     bool m_bRotateTexture;
 
-    bool m_bBackground;
+    bool m_bIsBackgroundGeometry;
 
     bool m_bShadow;
     bool m_bBeaming;
@@ -966,7 +966,7 @@ inline bool Gob::HasHitFilterOverride()
 class MdlNodeAABB : public MdlNodeTriMesh
 {
 public:
-    AABB* m_pAABBData; Part* InternalCreateInstance(Gob*);
+    AABB* m_pAABB; Part* InternalCreateInstance(Gob*);
     ~MdlNodeAABB(); MdlNodeAABB(char*);
     void InternalParseField(char*);
 #ifdef _XBOX

@@ -1093,9 +1093,9 @@ void CServerAIMaster::UpdateState()
                 CSWSObjectActionNode* pAction = pCreature->m_lstActions.GetHead();
 
                 if ((pAction != NULL &&
-                     (pAction->m_nActionType ==
+                     (pAction->m_nActionId ==
                           CSWSObject::ACTION_MOVE_TO_POINT ||
-                      pAction->m_nActionType ==
+                      pAction->m_nActionId ==
                           CSWSObject::ACTION_FOLLOW_LEADER)) ||
                     pObject->AsSWSCreature()->m_nAnimationState ==
                         CSWSCreature::ANIMATION_STATE_FORCE_PUSH ||

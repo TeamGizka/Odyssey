@@ -66,7 +66,7 @@ CGameObjectArray::CGameObjectArray(BOOL bExternal)
     for (int i = 0; i < 2; i++)
     {
         m_nNextObjectId[i] = 0;
-        m_nPrevObjectId[i] = MAXCHAROBJID;
+        m_nNextCharArrayID[i] = MAXCHAROBJID;
     }
 }
 // PC 0x004D7E10  Xbox 0x000924D0
@@ -121,11 +121,11 @@ unsigned char CGameObjectArray::AddObjectAtPos(unsigned long oidObject,
                 {
                     return BAD_ID;
                 }
-                if (m_nPrevObjectId[nList] >= nId)
+                if (m_nNextCharArrayID[nList] >= nId)
                 {
-                    m_nPrevObjectId[nList] = nId - 1;
+                    m_nNextCharArrayID[nList] = nId - 1;
                 }
-                nNewId = m_nPrevObjectId[nList];
+                nNewId = m_nNextCharArrayID[nList];
             }
             else
             {
@@ -224,9 +224,9 @@ unsigned char CGameObjectArray::AddCharacterObjectAtPos(unsigned long oidObject,
     {
         return BAD_ID;
     }
-    if (m_nPrevObjectId[nList] >= nId)
+    if (m_nNextCharArrayID[nList] >= nId)
     {
-        m_nPrevObjectId[nList] = nId - 1;
+        m_nNextCharArrayID[nList] = nId - 1;
     }
 
     CGameObjectArrayNode* pNew = new CGameObjectArrayNode;
@@ -294,9 +294,9 @@ unsigned char CGameObjectArray::AddExternalObject(unsigned long& oidObject,
         {
             return BAD_ID;
         }
-        if (m_nPrevObjectId[1] >= nId)
+        if (m_nNextCharArrayID[1] >= nId)
         {
-            m_nPrevObjectId[1] = nId - 1;
+            m_nNextCharArrayID[1] = nId - 1;
         }
     }
     else
@@ -366,8 +366,8 @@ unsigned char CGameObjectArray::AddInternalObject(unsigned long& oidObject,
 
     if (bDescending)
     {
-        EXOXBOXASSERT(m_nPrevObjectId[0] > OBJECT_INVALID + 1);
-        oidObject = m_nPrevObjectId[0]--;
+        EXOXBOXASSERT(m_nNextCharArrayID[0] > OBJECT_INVALID + 1);
+        oidObject = m_nNextCharArrayID[0]--;
     }
     else
     {

@@ -2166,7 +2166,7 @@ void CAurTextureBasic::ParseField(char* sField)
     }
     if (stricmp("downsamplemax", firstword(sField)) == 0)
     {
-        Parse(sField + 13, m_nMaxLevel);
+        Parse(sField + 13, m_nDownsampleMax);
     }
     if (stricmp("downsamplemin", firstword(sField)) == 0)
     {
@@ -2700,7 +2700,7 @@ CAurFontInfo::CAurFontInfo() : m_lstUpperLeft(0), m_lstLowerRight(0)
     m_fBaselineHeight = 0.0f;
     m_fTextureWidth = 0.0f;
     m_fSpacingR = 0.0f;
-    m_fLineSpacing = 0.0f;
+    m_fSpacingB = 0.0f;
 }
 // PC 0x00422210  Xbox 0x00281880
 void CAurFontInfo::ParseField(char* sField)
@@ -2727,7 +2727,7 @@ void CAurFontInfo::ParseField(char* sField)
     }
     if (stricmp("spacingB", firstword(sField)) == 0)
     {
-        Parse(sField + 8, m_fLineSpacing);
+        Parse(sField + 8, m_fSpacingB);
     }
     if (stricmp("upperleftcoords", firstword(sField)) == 0)
     {
@@ -2876,12 +2876,12 @@ void AurTextureMemCheck(List<CAurTextureBasic*>& lstTextures, int nBudget,
                 if (pTexture->CanReduceLevel())
 #else
                 int nShift = pTexture->m_nLevel - pTexture->m_nUploadedLevels;
-                if (pTexture->m_nLevel < pTexture->m_nMaxLevel &&
+                if (pTexture->m_nLevel < pTexture->m_nDownsampleMax &&
                     (pTexture->m_nWidth >> nShift) > 2 &&
                     (pTexture->m_nHeight >> nShift) > 2)
 #endif
                 {
-                    int nLevelsLeft = pTexture->m_nMaxLevel - pTexture->m_nLevel;
+                    int nLevelsLeft = pTexture->m_nDownsampleMax - pTexture->m_nLevel;
                     pTexture->GetMemoryUsage(&stats);
                     if (stats.m_nTotal > nWorstSize ||
                         (stats.m_nTotal == nWorstSize && nLevelsLeft > nWorstLevels))
@@ -2907,7 +2907,7 @@ void AurTextureMemCheck(List<CAurTextureBasic*>& lstTextures, int nBudget,
             pWorst->RaiseLevel(1);
 #else
             pWorst->m_nLevel =
-                min(pWorst->m_nLevel + 1, pWorst->m_nMaxLevel);
+                min(pWorst->m_nLevel + 1, pWorst->m_nDownsampleMax);
             if (pWorst->m_nLevel != pWorst->m_nUploadedLevels)
             {
                 pWorst->m_bMemoryDirty = 1;
@@ -3338,7 +3338,7 @@ void CAurTextureBasic::AsNormalizeVectorCubeMap()
 {
     unsigned int* pTextureIDs = m_pTextureIDs;
     m_nLevel = 0;
-    m_nMaxLevel = 0;
+    m_nDownsampleMax = 0;
     m_nDownsampleMin = 0;
     m_bSpecial = 1;
     m_nBPP = 3;
@@ -3365,7 +3365,7 @@ void CAurTextureBasic::AsNormalizeVectorCubeMap()  // PC 0x00420C20  Xbox 0x0028
 {
     unsigned int* pTextureIDs = m_pTextureIDs;
     m_nLevel = 0;
-    m_nMaxLevel = 0;
+    m_nDownsampleMax = 0;
     m_nDownsampleMin = 0;
     m_bSpecial = 1;
     m_nBPP = 3;
@@ -3807,7 +3807,7 @@ CAurTextureBasic::CAurTextureBasic(char* sName, char* sExtra)
     m_fEnvMapAlpha = 1.0f;
     m_fDiffuseBumpIntensity = 1.0f;
     m_fSpecularBumpIntensity = 1.0f;
-    m_nMaxLevel = 15;
+    m_nDownsampleMax = 15;
     m_nDownsampleMin = 0;
     m_nLevel = 0;
     m_nUploadedLevels = 0;
@@ -4160,7 +4160,7 @@ void CAurTexture::SetReference(CAurTexture* pTexture)
 int CAurTextureBasic::CanDownSampleFurther()
 {
     int nShift = m_nLevel - m_nUploadedLevels;
-    if (m_nLevel < m_nMaxLevel && (m_nWidth >> nShift) > 2 && (m_nHeight >> nShift) > 2)
+    if (m_nLevel < m_nDownsampleMax && (m_nWidth >> nShift) > 2 && (m_nHeight >> nShift) > 2)
     {
         return 1;
     }
@@ -4169,7 +4169,7 @@ int CAurTextureBasic::CanDownSampleFurther()
 // Dead code: not in the PC executable
 void CAurTextureBasic::SetNewDownSampleLevel(int nLevels)
 {
-    m_nLevel = min(m_nLevel + nLevels, m_nMaxLevel);
+    m_nLevel = min(m_nLevel + nLevels, m_nDownsampleMax);
     if (m_nLevel != m_nUploadedLevels)
     {
         m_bMemoryDirty = 1;
@@ -4366,7 +4366,7 @@ void CAurTexture::SetReferencedTexture(CAurTexture* pTexture)
 int CAurTextureBasic::CanReduceLevel()
 {
     int nShift = m_nLevel - m_nUploadedLevels;
-    if (m_nLevel < m_nMaxLevel && (m_nWidth >> nShift) > 2 && (m_nHeight >> nShift) > 2)
+    if (m_nLevel < m_nDownsampleMax && (m_nWidth >> nShift) > 2 && (m_nHeight >> nShift) > 2)
     {
         return 1;
     }
@@ -4375,7 +4375,7 @@ int CAurTextureBasic::CanReduceLevel()
 // Xbox 0x00281040
 void CAurTextureBasic::RaiseLevel(int nLevels)
 {
-    m_nLevel = min(m_nLevel + nLevels, m_nMaxLevel);
+    m_nLevel = min(m_nLevel + nLevels, m_nDownsampleMax);
     if (m_nLevel != m_nUploadedLevels)
     {
         m_bMemoryDirty = 1;

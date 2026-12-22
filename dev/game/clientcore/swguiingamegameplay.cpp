@@ -261,7 +261,7 @@ void CSWGuiInGameGameplay::SetUpOptions()
     {
         CSWGuiButtonToggle* pToggle;
         BOOL bValue;
-        m_nDifficulty = pOptions->m_nDifficulty;
+        m_nDifficulty = pOptions->m_nDifficultyLevel;
         SetDifficultyText();
         bValue = pOptions->m_bAutoLevelUpNPCs;
         pToggle = m_cbAutoLevelUp.AsButtonToggle();
@@ -303,7 +303,7 @@ void CSWGuiInGameGameplay::OnDifficultyLeft(CSWGuiControl* pControl)
         if (m_nDifficulty > 0)
         {
             char nStored = --m_nDifficulty;
-            g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficulty =
+            g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficultyLevel =
                 nStored;
             SetDifficultyText();
 #ifdef _XBOX
@@ -330,7 +330,7 @@ void CSWGuiInGameGameplay::OnDifficultyRight(CSWGuiControl* pControl)
             ++m_nDifficulty;
             CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
             char nStored = m_nDifficulty;
-            pClient->GetClientOptions()->m_nDifficulty = nStored;
+            pClient->GetClientOptions()->m_nDifficultyLevel = nStored;
             SetDifficultyText();
 #ifdef _XBOX
             FlashLabel(&m_lblDiffRight);
@@ -415,7 +415,7 @@ CSWGuiInGameGameplay::CSWGuiInGameGameplay(CSWGuiManager* pManager)
 
     SetActiveControl(&m_btnDifficulty, 0);
     m_nDifficulty =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficulty;
+        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficultyLevel;
     SetDifficultyText();
     unsigned BOOL bAutoLevelUp =
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bAutoLevelUpNPCs;

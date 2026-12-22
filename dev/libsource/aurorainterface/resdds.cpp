@@ -4,7 +4,7 @@ CResDDS::CResDDS()
 {
     m_bServiced = FALSE;
     m_nDDSSize = 0;
-    m_pData = 0;
+    m_pDDSData = 0;
     m_pHeader = 0;
     m_bAllocPrefix = TRUE;
 }
@@ -19,20 +19,20 @@ BOOL CResDDS::CopyDDSData(unsigned char* pDDSData)
     {
         return FALSE;
     }
-    memcpy(pDDSData, m_pData, m_nDDSSize);
+    memcpy(pDDSData, m_pDDSData, m_nDDSSize);
     return TRUE;
 }
 // PC 0x00404DD0
 unsigned char* CResDDS::GetDDSDataPtr()
 {
-    return m_pData;
+    return m_pDDSData;
 }
 // PC 0x00711010
 BOOL CResDDS::OnResourceFreed()
 {
     m_bServiced = FALSE;
     m_nDDSSize = 0;
-    m_pData = 0;
+    m_pDDSData = 0;
     m_pHeader = 0;
     return TRUE;
 }
@@ -81,12 +81,12 @@ BOOL CResDDS::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_pData != 0)
+    if (m_pDDSData != 0)
     {
         return FALSE;
     }
     m_pHeader = (unsigned long*)pResource;
-    m_pData = pResource + 20;
+    m_pDDSData = pResource + 20;
     m_bServiced = TRUE;
     return TRUE;
 }

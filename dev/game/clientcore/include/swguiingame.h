@@ -71,7 +71,7 @@ public:
 
     CSWGuiListBox m_lbMessages;
     CSWGuiListBox m_lbDialog;
-    CSWGuiLabel m_lblTitle;
+    CSWGuiLabel m_lblMessages;
 #ifdef _XBOX
     CSWGuiLabel m_lblStart; CSWGuiLabel m_lblExit;
     CSWGuiLabel m_lblX; CSWGuiLabel m_lblXDesc;
@@ -79,7 +79,7 @@ public:
     CSWGuiLabelHilight* m_pMessageLabels;
     CSWGuiLabelHilight* m_pDialogLabels;
 #ifndef _XBOX
-    CSWGuiButton m_btnSwitch; CSWGuiButton m_btnBack;
+    CSWGuiButton m_btnSwitch; CSWGuiButton m_btnExit;
 #endif
     void ToggleMessages();
     void ShowDialogMessages();

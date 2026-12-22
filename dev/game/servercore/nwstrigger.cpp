@@ -848,8 +848,8 @@ BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
     {
         SetTag(sTag);
     }
-    m_lsName = pRes->ReadFieldCExoLocString(pStruct, "LocalizedName", bSuccess,
-                                            CExoLocString());
+    m_lsLocalizedName = pRes->ReadFieldCExoLocString(pStruct, "LocalizedName", bSuccess,
+                                                     CExoLocString());
     int nFaction = pRes->ReadFieldDWORD(pStruct, "Faction", bSuccess, 0);
     if (bSuccess != FALSE)
     {
@@ -1023,7 +1023,7 @@ BOOL CSWSTrigger::SaveTrigger(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldCResRef(pStruct, cModule, "LinkedToModule");
     pRes->WriteFieldBYTE(pStruct, m_bAutoRemoveKey, "AutoRemoveKey");
     pRes->WriteFieldCExoString(pStruct, m_sTag, "Tag");
-    pRes->WriteFieldCExoLocString(pStruct, m_lsName, "LocalizedName");
+    pRes->WriteFieldCExoLocString(pStruct, m_lsLocalizedName, "LocalizedName");
     pRes->WriteFieldDWORD(pStruct, m_nFaction, "Faction");
     pRes->WriteFieldBYTE(pStruct, m_nCursor, "Cursor");
     pRes->WriteFieldCExoString(pStruct, m_sKeyName, "KeyName");

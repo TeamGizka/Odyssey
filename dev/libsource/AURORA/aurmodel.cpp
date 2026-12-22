@@ -976,7 +976,7 @@ MdlNodeAABB::~MdlNodeAABB()
     if (m_nNodeType != 0)
         DestructorDispatch();
     m_nNodeType = 0;
-    delete m_pAABBData;
+    delete m_pAABB;
 }
 // PC 0x00449200  Xbox 0x0029CD30
 Part* CreateInstanceTreeR(MdlNode* pNode, Gob* pGob)
@@ -2026,7 +2026,7 @@ int PartAABB::HitCheckGeom(const Vector& vStart, Vector& vEnd,
     aabb_direction_heuristic |= (1 << (vStart.m_fX < vEnd.m_fX ? AABB::POSITIVE_X : AABB::NEGATIVE_X));
     aabb_direction_heuristic |= (1 << (vStart.m_fY < vEnd.m_fY ? AABB::POSITIVE_Y : AABB::NEGATIVE_Y));
     aabb_direction_heuristic |= (1 << (vStart.m_fZ < vEnd.m_fZ ? AABB::POSITIVE_Z : AABB::NEGATIVE_Z));
-    int nHit = HitCheckAABBnode(m_pNode->AsMdlNodeAABB()->m_pAABBData,
+    int nHit = HitCheckAABBnode(m_pNode->AsMdlNodeAABB()->m_pAABB,
                                vStart, vEnd, fScale);
     if (nHit && pHit)
         *pHit = vEnd;
@@ -3862,7 +3862,7 @@ MdlNodeTriMesh::MdlNodeTriMesh(char* sName)
     m_bShadow = true;
     m_bRender = true;
     m_bLightMapped = false;
-    m_bBackground = false;
+    m_bIsBackgroundGeometry = false;
     m_bRotateTexture = false;
     m_vDiffuse = defaultdiffuse;
     m_vAmbient = defaultambient;
@@ -3893,7 +3893,7 @@ MdlNode* MdlNodeTriMesh::InternalConJoin()
 MdlNodeAABB::MdlNodeAABB(char* sName)
     : MdlNodeTriMesh(sName)
 {
-    m_pAABBData = 0;
+    m_pAABB = 0;
     m_bRender = 0;
     m_bShadow = 0;
     m_nNodeType = MDL_NODE_HEADER | MDL_NODE_TRIMESH | MDL_NODE_AABB;

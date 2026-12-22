@@ -53,7 +53,7 @@ public:
     }
     virtual CExoLocString* GetFirstName()  // PC 0x0058ED60
     {
-        return &m_lsName;
+        return &m_lsLocalizedName;
     }
     virtual ~CSWSTrigger();
     virtual void AIUpdate();
@@ -99,7 +99,7 @@ public:
     void RemoveFromArea();
     void AddToArea(CSWSArea*, float, float, float, BOOL);
 
-    CExoLocString m_lsName;
+    CExoLocString m_lsLocalizedName;
     CExoString m_sLinkedTo;
     CExoString m_sLinkedToModule;
     unsigned char m_nLinkedToFlags;

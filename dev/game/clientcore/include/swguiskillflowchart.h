@@ -46,16 +46,16 @@ public:
                       unsigned char nState);
     void SetMessage(unsigned long nStrRef)
     {
-        m_lblTitle.m_cText.m_cParams.SetStrRef(nStrRef);
+        m_lblMessage.m_cText.m_cParams.SetStrRef(nStrRef);
     }
 
     CSWGuiListBox m_lbSkills;
-    CSWGuiLabel m_lblTitle;
+    CSWGuiLabel m_lblMessage;
 #ifdef _XBOX
     CSWGuiLabel m_lblA;
     CSWGuiLabel m_lblOk;
 #else
-    CSWGuiButton m_btnExit;
+    CSWGuiButton m_btnOk;
 #endif
 
     enum { MAX_SKILL_ENTRIES = 10 };

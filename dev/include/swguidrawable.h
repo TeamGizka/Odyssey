@@ -183,7 +183,7 @@ public:
     float m_fRotation;
     float m_fHilightAlpha;
     Vector m_vColor;
-    unsigned long m_nFillMode : 2;
+    unsigned long m_nFillStyle : 2;
     unsigned long m_bPulsing : 1;
     unsigned long m_bLowAlpha : 1;
     unsigned long m_bHighAlpha : 1;
