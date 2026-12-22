@@ -612,6 +612,8 @@ void CCombat::CombatCameraUpdate()
 //
 //
 //
+//
+//
 
 // PC 0x00434B90
 void CCombat::SelectNextCombatTarget(int bLeft)
