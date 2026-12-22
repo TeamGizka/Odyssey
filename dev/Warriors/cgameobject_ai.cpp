@@ -2839,7 +2839,8 @@ BOOL CGameObject_AI::ClearAction(CAIActionNode* pNode, int bForceClear)
         if (m_pParent->AsCCreature())
         {
             CGameObject* pParent = m_pParent;
-            pParent->AsCCreature()->SetOrientation(pParent->AsCCreature()->m_cPositional.m_vOrientation, TRUE, FALSE, 360.0f);
+            CCreature* pCreature = pParent->AsCCreature();
+            pParent->AsCCreature()->SetOrientation(pCreature->m_cPositional.m_vOrientation, TRUE, FALSE, 360.0f);
         }
         break;
     }
@@ -2849,7 +2850,6 @@ BOOL CGameObject_AI::ClearAction(CAIActionNode* pNode, int bForceClear)
         VM_DEBUG_PRINTF("ORIENTATION LOCK: ClearAction unlock %x (was %x)\n", m_pParent->m_oidSelf.m_nId, GetLockOnTarget().m_nId);
         SetLockOrientationToObject(CObjectId::INVALID_ID);
     }
-
     if (bForceClear == TRUE)
     {
         m_nStartActionCalendarDay = 0;

@@ -549,8 +549,8 @@ CharInfo* CFontCache::PutInCache(const CharPair& cPair)
     pCallback->m_nBitmapSize = 4;
     pCallback->m_pFontCache = this;
     pCallback->m_pFontInfoData = NULL;
-    pCallback->m_cPair = cPair;
     pCallback->m_pBitmapData = NULL;
+    pCallback->m_cPair = cPair;
     pCallback->m_nState = 0;
 
     Resource cResource;
@@ -563,10 +563,10 @@ CharInfo* CFontCache::PutInCache(const CharPair& cPair)
     {
         ListNode* pNode = (ListNode*)malloc(sizeof(ListNode));
         pNode->m_pPrev = NULL;
-        pNode->m_pPrev = NULL;
         CharInfo* pNewInfo = &m_mapChars.find(cPair)->second;
         pNode->m_pData = pNewInfo;
         pNewInfo->m_pListNode = pNode;
+        pNode->m_pPrev = NULL;
         if (m_lstCache.m_pHead == NULL)
         {
             pNode->m_pNext = NULL;
