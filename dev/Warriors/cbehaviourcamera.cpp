@@ -964,8 +964,10 @@ void CCameraKingdom::OrbitCam(float fTurn, float fLook)
 void CCameraKingdom::FinishOrbitCam(float fDegrees)
 {
     m_bOrbiting = TRUE;
-    Quaternion qTurn(zaxis, fDegrees);
-    Vector vPosition = qTurn * (m_pCamera->GetPosition() - m_vTargetPosition) + m_vTargetPosition;
+    const Vector& vAxis = zaxis;
+    Quaternion qTurn(vAxis, fDegrees);
+    CAurObject* pCamera = m_pCamera;
+    Vector vPosition = qTurn * (pCamera->GetPosition() - m_vTargetPosition) + m_vTargetPosition;
     float fHeight = GetCameraGroundHeight(m_pTarget->GetPosition());
     vPosition.m_fZ = fHeight + KINGDOM_CAMERA_MAX_HEIGHT;
     m_vOrbitPosition = vPosition;
