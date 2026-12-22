@@ -2550,16 +2550,17 @@ void CArtPlaceable::Update()
     }
     else if (m_vGlowColor.m_fX > 0.0f)
     {
-        m_vGlowColor.m_fY = m_vGlowColor.m_fZ = m_vGlowColor.m_fX -= s_fGlowStep;
+        Vector& vGlowColor = m_vGlowColor;
+        vGlowColor.m_fY = vGlowColor.m_fZ = vGlowColor.m_fX -= s_fGlowStep;
         if (m_vGlowColor.m_fX >= 0.0f)
         {
             m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->SetColorShifting(m_vGlowColor, m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetModAlpha(), TRUE);
         }
         else
         {
-            m_vGlowColor.m_fX = 0.0f;
-            m_vGlowColor.m_fY = 0.0f;
-            m_vGlowColor.m_fZ = 0.0f;
+            vGlowColor.m_fX = 0.0f;
+            vGlowColor.m_fY = 0.0f;
+            vGlowColor.m_fZ = 0.0f;
             m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->SetColorShifting(m_vGlowColor, m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetModAlpha(), TRUE);
             m_nGlowDirection = 1;
         }
