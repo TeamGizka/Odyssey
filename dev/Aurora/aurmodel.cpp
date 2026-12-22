@@ -1052,7 +1052,8 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
                     {
                     case PART_BOUNDS_BOX:
                     {
-                        float fSizeSquared = magnitudesqr(vPartMaximum - vPartMinimum);
+                        Vector vSize = vPartMaximum - vPartMinimum;
+                        float fSizeSquared = vSize * vSize;
                         if (fSizeSquared > 0.04f)
                         {
                             GetRotatedAABB(matrix, vPartMinimum, vPartMaximum, vLocalMinimum, vLocalMaximum);
@@ -1064,8 +1065,8 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
                             vLocalMinimum = (vPartMinimum + vPartMaximum) / 2.0f - Vector(fRadius, fRadius, fRadius);
                             vLocalMaximum = vLocalMinimum + Vector(fSize, fSize, fSize);
                         }
-                        vLocalMinimum = vPosition + vLocalMinimum;
-                        vLocalMaximum = vPosition + vLocalMaximum;
+                        vLocalMinimum += vPosition;
+                        vLocalMaximum += vPosition;
                         vMinimum = VectorMin(vMinimum, vLocalMinimum);
                         vMaximum = VectorMax(vMaximum, vLocalMaximum);
                         break;
