@@ -71,7 +71,10 @@ public:
     {
     }
 
-    virtual int Run();
+    virtual void Run()
+    {
+        Execute(1000.0f);
+    }
     virtual int Execute(float a_fTimeSlice) = 0;
     virtual Task* Dequeue(TaskQueue* a_pQueue);
     virtual int GetThreadCount()

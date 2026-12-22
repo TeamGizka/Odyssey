@@ -38,6 +38,10 @@ public:
     }
 
     static ThreadManager* GetInstance();
+    static bool HasInstance()
+    {
+        return s_pInstance != NULL;
+    }
     static void DestroyInstance();
 
     bool ClearShutdown();
