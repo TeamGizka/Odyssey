@@ -1838,8 +1838,13 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
             CExoFile cInFile(sFileName, 0xFFFF, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
             nSize = cInFile.GetSize();
             char* pData = new char[nSize];
-            if (cInFile.Read(pData, nSize, 1) != nSize || cFile.Write(&nSize, 4, 1) != 4 ||
-                cFile.Write(pData, nSize, 1) != nSize)
+            if (cInFile.Read(pData, nSize, 1) != nSize || cFile.Write(&nSize, 4, 1) != 4)
+            {
+                delete[] pData;
+                g_pExoSound->DeactivateUpdateThread();
+                return FALSE;
+            }
+            if (cFile.Write(pData, nSize, 1) != nSize)
             {
                 delete[] pData;
                 g_pExoSound->DeactivateUpdateThread();
@@ -1970,7 +1975,7 @@ BOOL CCampaign::SaveJadeMaster()
     CExoString sInProgress;
     sInProgress.Format("SCRATCH:%s\\", CAMPAIGN_INPROGRESS);
     sInProgress = g_pExoBase->GetExoAliasList()->ResolveFileName(sInProgress, 0xFFFF, FALSE);
-    CExoString sImage = sDirectory + "\\SaveImage.tga";
+    CExoString sImage = sDirectory + CExoString("\\SaveImage.tga");
     AurSaveGameSnapshot(sImage.CStr(), 512, true);
 
     unsigned int nFiles = 0;
@@ -2005,8 +2010,13 @@ BOOL CCampaign::SaveJadeMaster()
             CExoFile cInFile(sFileName, 0xFFFF, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
             nSize = cInFile.GetSize();
             char* pData = new char[nSize];
-            if (cInFile.Read(pData, nSize, 1) != nSize || cFile.Write(&nSize, 4, 1) != 4 ||
-                cFile.Write(pData, nSize, 1) != nSize)
+            if (cInFile.Read(pData, nSize, 1) != nSize || cFile.Write(&nSize, 4, 1) != 4)
+            {
+                delete[] pData;
+                g_pExoSound->DeactivateUpdateThread();
+                return FALSE;
+            }
+            if (cFile.Write(pData, nSize, 1) != nSize)
             {
                 delete[] pData;
                 g_pExoSound->DeactivateUpdateThread();
@@ -2690,16 +2700,6 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
