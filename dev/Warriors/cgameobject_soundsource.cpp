@@ -516,19 +516,23 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
     }
 
     pCue->Init();
-    if (pVOSoundBank && pVOSoundBank->m_pSoundBank && pVOSoundBank->m_pSoundBank->ActivateSoundAndWaveBanks())
+    if (pVOSoundBank && pVOSoundBank->m_pSoundBank)
     {
-        sCueName = pVOSoundBank->m_pSoundBank->m_sName + sCue;
         CSoundBank* pSoundBank = pVOSoundBank->m_pSoundBank;
+        if (pSoundBank->ActivateSoundAndWaveBanks())
+        {
+        sCueName = pVOSoundBank->m_pSoundBank->m_sName + sCue;
         sCueName = sCueName.LowerCase();
 
         int nCue = -1;
         if (g_pAppBase->GetCampaign()->GetPlayerCreature() &&
             g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender() == GENDER_FEMALE)
         {
-            for (int i = 0; i < pSoundBank->m_pData->m_lCues.num; i++)
+            CSoundBankData* pData = pSoundBank->GetData();
+            for (int i = 0; i < pData->m_lCues.num; i++)
             {
-                if (!_stricmp((sCueName + CExoString("f")).CStr(), pSoundBank->m_pData->m_lCues[i]->m_pCueData->m_sName.CStr()))
+                _PCSoundCue* pSoundCue = pData->m_lCues[i];
+                if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), (sCueName + CExoString("f")).CStr()))
                 {
                     nCue = i;
                     break;
@@ -537,9 +541,11 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
         }
         if (nCue == -1)
         {
-            for (int i = 0; i < pSoundBank->m_pData->m_lCues.num; i++)
+            CSoundBankData* pData = pSoundBank->GetData();
+            for (int i = 0; i < pData->m_lCues.num; i++)
             {
-                if (!_stricmp(pSoundBank->m_pData->m_lCues[i]->m_pCueData->m_sName.CStr(), sCueName.CStr()))
+                _PCSoundCue* pSoundCue = pData->m_lCues[i];
+                if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), sCueName.CStr()))
                 {
                     nCue = i;
                     break;
@@ -575,7 +581,8 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
             CSoundSource* pSource = pCue->m_pSource->m_pVoice->m_pSoundSource;
             if (pSource == NULL)
             {
-                SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ);
+                Vector vPosition = m_vPosition;
+                SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
                 pSource = this;
             }
 
@@ -591,6 +598,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
             {
                 pCue->Init();
             }
+        }
         }
     }
     return nResult;

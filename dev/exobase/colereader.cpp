@@ -294,7 +294,7 @@ void COleReader::Initialize()
         return;
     }
 
-    bool bReadOk = true;
+    BOOL bReadOk = TRUE;
     int i;
     for (i = 0; i < m_nBBDNumBlocks; i++)
     {
