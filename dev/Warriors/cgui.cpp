@@ -461,7 +461,8 @@ void CGuiPanel::Draw(float fElapsed)
     if (m_fAlpha > 0.0f)
     {
         int nControls = m_lControls.num;
-        if (AurGUISetupViewport(m_cExtent.m_nLeft, m_cExtent.m_nTop, m_cExtent.m_nWidth, m_cExtent.m_nHeight,
+        CGuiExtent cExtent = m_cExtent;
+        if (AurGUISetupViewport(cExtent.m_nLeft, cExtent.m_nTop, cExtent.m_nWidth, cExtent.m_nHeight,
                                 m_vColor, false, m_fAlpha))
         {
             DrawBeforeAllControls(fElapsed);
@@ -470,7 +471,7 @@ void CGuiPanel::Draw(float fElapsed)
             {
                 if (m_lControls[i] != NULL)
                 {
-                    if (m_lControls[i]->m_bEnabled)
+                    if (m_lControls[i]->GetEnabled())
                     {
                         m_lControls[i]->Draw(fElapsed);
                     }
@@ -485,7 +486,6 @@ void CGuiPanel::Draw(float fElapsed)
         }
     }
 }
-//
 //
 //
 //

@@ -244,6 +244,7 @@ public:
               const CExoString& sName);
     void Load(CGuiObject* pParent, CResGFF* pGFF, CResList& lControls,
               const CExoString& sName);
+    int GetEnabled() { return m_bEnabled; }
     void SetEnabledFlag(int bEnabled) { m_bEnabled = bEnabled; }
     void SetMouseFlags(int bIgnoreMouse, int bMouseClicks)
     {
@@ -330,7 +331,6 @@ class CGuiNavigable : public CGuiControl
 {
 public:
     CGuiNavigable();
-//
 //
 //
 //
