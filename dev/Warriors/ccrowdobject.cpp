@@ -413,7 +413,7 @@ Vector CCrowdVehicle::SteerContainment(int bReverse)
         if (&pArea->m_cGrid)
         {
             Vector vAhead;
-            vAhead = m_vPosition + (m_vOrientation + m_vSide * fSign);
+            vAhead = m_vPosition + (m_vOrientation + m_vSide * 1.0f * fSign);
             nCell = pArea->m_cGrid.GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, FALSE);
             if (nCell != (unsigned long)-1)
             {
