@@ -778,10 +778,12 @@ void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocStr
     BOOL bFound = FALSE;
     if (lsSpeaker.m_dwStringRef == TUTORIAL_SPEAKER_STRREF)
     {
-        for (int nEntry = 0; nEntry < m_aConversationHistory.num && !bFound; nEntry++)
+        int nEntry = 0;
+        while (nEntry < m_aConversationHistory.num && !bFound)
         {
             CConversationHistoryEntry* pHistory = m_aConversationHistory[nEntry];
             bFound = pHistory->m_lsSpeaker.m_dwStringRef == TUTORIAL_SPEAKER_STRREF && pHistory->m_lsText.m_dwStringRef == lsText.m_dwStringRef;
+            nEntry++;
         }
     }
     if (bFound)
@@ -1066,8 +1068,6 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
         UpdateScreen(FALSE, bPresent); \
     }
 
-//
-//
 //
 //
 //
