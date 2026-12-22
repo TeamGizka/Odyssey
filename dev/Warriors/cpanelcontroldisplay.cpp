@@ -3337,7 +3337,7 @@ void CPanelControllerDisplay::OnDown(CGuiControl* pControl, long nParam)
         if (m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
         {
             m_bPassInputToControl = FALSE;
-            if (m_lbAction.GetNumItems() - 1 == m_lbAction.GetSelectedItem())
+            if (m_lbAction.GetSelectedItem() == m_lbAction.GetNumItems() - 1)
             {
                 if (nParam == -1)
                 {

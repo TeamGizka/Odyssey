@@ -2676,15 +2676,16 @@ int CEffectListHandler::OnRemoveEffectCountdownEffect(CGameObject* pObject, CGam
         {
             if (bKeepRowIndex)
             {
-                pNewEffect->m_nRowIndex = pEffect->m_nRowIndex;
+                pNewEffect->m_nRowIndex = pEffect->GetRowIndex();
             }
-            pNewEffect->m_nSpellId = pEffect->m_nSpellId;
+            pNewEffect->m_nSpellId = pEffect->GetSpellId();
             int nParameter = sParameter.AsINT();
             pNewEffect->SetInteger(0, nParameter);
             int nValue = pEffect->GetInteger(1);
             pNewEffect->SetInteger(1, nValue);
             pNewEffect->SetInteger(2, pEffect->GetInteger(2));
-            pNewEffect->m_bScripted = pEffect->m_bScripted;
+            BOOL bScripted = pEffect->m_bScripted;
+            pNewEffect->m_bScripted = bScripted;
             if (pObject->AsCCreature() != NULL)
             {
                 pObject->AsCCreature()->ApplyEffect(pNewEffect, FALSE, FALSE);
@@ -2867,7 +2868,6 @@ int CEffectListHandler::OnRemoveEffectResurrection(CGameObject* pObject, CGameEf
     return DELETE_EFFECT;
 }
 
-//
 //
 //
 //

@@ -252,7 +252,8 @@ void CPanelConversationReply::SetReplies(const CExoLocString* pReplies, const un
             pTlkTable->ParseStrInternal(sText);
             pLabel->m_cText.m_cParams.SetText(sText);
         }
-        pLabel->m_nReplyIndex = pReplyIndices[i];
+        unsigned long nReplyIndex = pReplyIndices[i];
+        pLabel->m_nReplyIndex = nReplyIndex;
         int nBorder = pLabel->m_cHilite.m_cParams.GetBorderDim();
         int nHeight = pLabel->m_cText.GetIdealHeight(-1) + nBorder * 2 + 5;
         cExtent.m_nHeight = nHeight;
@@ -2421,7 +2422,6 @@ void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
         }
     }
 }
-//
 //
 //
 //
