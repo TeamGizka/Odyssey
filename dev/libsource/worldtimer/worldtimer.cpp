@@ -433,11 +433,11 @@ unsigned long CWorldTimer::GetCalendarDayFromSeconds(float fSeconds)
     }
     unsigned long nCalendarDay = 0;
     float fTime = fSeconds;
-    do
+    while (fTime >= fSecondsPerDay)
     {
         fTime -= fSecondsPerDay;
         nCalendarDay++;
-    } while (fTime >= fSecondsPerDay);
+    }
     return nCalendarDay;
 }
 // PC 0x004AE200  Xbox 0x002770F0
@@ -453,10 +453,10 @@ unsigned long CWorldTimer::GetTimeOfDayFromSeconds(float fSeconds)
         return (int)(fSeconds * 1000.0f);
     }
     float fTime = fSeconds;
-    do
+    while (fTime >= fSecondsPerDay)
     {
         fTime -= fSecondsPerDay;
-    } while (fTime >= fSecondsPerDay);
+    }
     return (int)(fTime * 1000.0f);
 }
 // PC 0x004AE260  Xbox 0x00277160

@@ -135,18 +135,13 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
         fRandom = rand() / 32767.0f;
         if (rand() % 12 <= nCount || (nLength > 0 && nCount == nLength - 1))
         {
-            nThird = 0;
-            if (nLetterCount > 0)
+            for (nThird = 0; nThird < nLetterCount; nThird++)
             {
-                do
+                if (fRandom < m_pRes->GetEndTripleLetterProb()[nFirst][nSecond][nThird])
                 {
-                    if (fRandom < m_pRes->GetEndTripleLetterProb()[nFirst][nSecond][nThird])
-                    {
-                        bDone = TRUE;
-                        break;
-                    }
-                    nThird++;
-                } while (nThird < nLetterCount);
+                    bDone = TRUE;
+                    break;
+                }
             }
             if (!bDone)
             {

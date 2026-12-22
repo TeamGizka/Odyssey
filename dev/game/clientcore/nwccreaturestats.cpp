@@ -848,35 +848,23 @@ inline BOOL CSWCCreatureStats::FeatAcquired(unsigned short nFeat)
     }
     int nLeft = m_lstFeats.num;
     int nCount = 0;
-    if (nLeft > 0)
+    for (int j = 0; j < nLeft; j++)
     {
-        unsigned short* pFeat = m_lstFeats.element;
-        do
+        if (m_lstFeats.element[j] == nFeat)
         {
-            if (*pFeat == nFeat)
-            {
-                nCount++;
-            }
-            pFeat++;
-            nLeft--;
-        } while (nLeft != 0);
+            nCount++;
+        }
     }
     if (nCount == 0)
     {
         nLeft = m_lstBonusFeats.num;
         int nBonusCount = 0;
-        if (nLeft > 0)
+        for (int i = 0; i < nLeft; i++)
         {
-            unsigned short* pFeat = m_lstBonusFeats.element;
-            do
+            if (m_lstBonusFeats.element[i] == nFeat)
             {
-                if (*pFeat == nFeat)
-                {
-                    nBonusCount++;
-                }
-                pFeat++;
-                nLeft--;
-            } while (nLeft != 0);
+                nBonusCount++;
+            }
         }
         if (nBonusCount != 0)
         {
@@ -2014,26 +2002,23 @@ unsigned char CSWCLevelUpStats::AddDefaultPackageSpells(
         {
             nSide = CSWClass::SPELL_RECOMMEND_DARK;
         }
-        if (nChosen < nSpells)
+        while (nChosen < nSpells)
         {
-            do
+            unsigned short nSpell;
+            if (i > nNumSpells)
             {
-                unsigned short nSpell;
-                if (i > nNumSpells)
+                break;
+            }
+            nSpell = (unsigned short)pClass->GetRecommendedSpell(nSide, i);
+            if (nSpell != CSWSpell::SPELL_INVALID)
+            {
+                if (CanChooseSpell(nSpell, nSpells, pList))
                 {
-                    break;
+                    pList->Add(nSpell);
+                    nChosen++;
                 }
-                nSpell = (unsigned short)pClass->GetRecommendedSpell(nSide, i);
-                if (nSpell != CSWSpell::SPELL_INVALID)
-                {
-                    if (CanChooseSpell(nSpell, nSpells, pList))
-                    {
-                        pList->Add(nSpell);
-                        nChosen++;
-                    }
-                    i++;
-                }
-            } while (nChosen < nSpells);
+                i++;
+            }
         }
         return nSpells;
     }
@@ -2111,19 +2096,12 @@ BOOL CSWCCreatureStats::HasFeat(unsigned short nFeat)
         EXOLOG("CSWCCreatureStats::HasFeat() unarmed damage dice %d\n", CalculateUnarmedDamageDice());
     }
     int nCount = m_lstFeats.num;
-    int nIndex = 0;
-    if (nCount > 0)
+    for (int nIndex = 0; nIndex < nCount; nIndex++)
     {
-        unsigned short* pFeat = m_lstFeats.element;
-        do
+        if (m_lstFeats.element[nIndex] == nFeat)
         {
-            if (*pFeat == nFeat)
-            {
-                return TRUE;
-            }
-            nIndex++;
-            pFeat++;
-        } while (nIndex < nCount);
+            return TRUE;
+        }
     }
     return FALSE;
 }

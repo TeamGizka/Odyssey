@@ -955,33 +955,68 @@ CSWGuiOptionsResolution::CSWGuiOptionsResolution(CSWGuiManager* pManager)  // PC
     if (pProtoItem != NULL)
     {
         CSWGuiButton* pProto = pProtoItem->AsButton();
-        if (EnumDisplaySettings(0, 0, &cDevMode))
+        while (EnumDisplaySettings(0, nMode, &cDevMode))
         {
-            do
+            if (cDevMode.dmDisplayFrequency ==
+                    CAuroraInterface::VIDEO_REFRESH_DEFAULT ||
+                cDevMode.dmDisplayFrequency ==
+                    CAuroraInterface::VIDEO_REFRESH_DEFAULT_ALTERNATE)
             {
-                if (cDevMode.dmDisplayFrequency ==
-                        CAuroraInterface::VIDEO_REFRESH_DEFAULT ||
-                    cDevMode.dmDisplayFrequency ==
-                        CAuroraInterface::VIDEO_REFRESH_DEFAULT_ALTERNATE)
+                if (cDevMode.dmBitsPerPel ==
+                        CClientExoAppInternal::VIDEO_BITS_PER_PIXEL &&
+                    g_pAppManager->GetClientExoApp()
+                            ->IsValidResolution(
+                                cDevMode.dmPelsWidth,
+                                cDevMode.dmPelsHeight) != 0)
                 {
-                    if (cDevMode.dmBitsPerPel ==
-                            CClientExoAppInternal::VIDEO_BITS_PER_PIXEL &&
-                        g_pAppManager->GetClientExoApp()
-                                ->IsValidResolution(
-                                    cDevMode.dmPelsWidth,
-                                    cDevMode.dmPelsHeight) != 0)
+                    CSWGuiButton* pButton = new CSWGuiButton;
+                    pButton->Initialize(pProto->m_cExtent, pProto);
+                    sText.Format("%d x %d", cDevMode.dmPelsWidth,
+                                 cDevMode.dmPelsHeight);
+                    pButton->m_cText.m_cParams.SetText(sText);
+                    pButton->m_nIndex = nMode;
+                    pButton->AddEvent(
+                        GUIEVENT_ACTIVATE, this,
+                        (CSWGuiHandler)&CSWGuiOptionsResolution::
+                            OnResolutionChosen);
+                    lstControls.Add(pButton);
+                    if (cDevMode.dmPelsWidth == g_nScreenWidth &&
+                        cDevMode.dmPelsHeight == g_nScreenHeight)
                     {
-                        CSWGuiButton* pButton = new CSWGuiButton;
-                        pButton->Initialize(pProto->m_cExtent, pProto);
-                        sText.Format("%d x %d", cDevMode.dmPelsWidth,
-                                     cDevMode.dmPelsHeight);
-                        pButton->m_cText.m_cParams.SetText(sText);
-                        pButton->m_nIndex = nMode;
-                        pButton->AddEvent(
-                            GUIEVENT_ACTIVATE, this,
-                            (CSWGuiHandler)&CSWGuiOptionsResolution::
-                                OnResolutionChosen);
-                        lstControls.Add(pButton);
+                        pSelected = pButton;
+                    }
+                }
+            }
+            else
+            {
+                if (cDevMode.dmBitsPerPel ==
+                        CClientExoAppInternal::VIDEO_BITS_PER_PIXEL &&
+                    cDevMode.dmDisplayFrequency >=
+                        CClientExoAppInternal::VIDEO_REFRESH_RATE &&
+                    g_pAppManager->GetClientExoApp()
+                            ->IsValidResolution(
+                                cDevMode.dmPelsWidth,
+                                cDevMode.dmPelsHeight) != 0 &&
+                    (g_pAppManager->GetClientExoApp()->GetAllowHighMonitorFrequency() !=
+                         0 ||
+                     (float)cDevMode.dmDisplayFrequency <=
+                         (float)CClientExoAppInternal::VIDEO_MAX_STANDARD_REFRESH_RATE))
+                {
+                    CSWGuiButton* pButton = new CSWGuiButton;
+                    pButton->Initialize(pProto->m_cExtent, pProto);
+                    sText.Format("%d x %d @ %d Hz", cDevMode.dmPelsWidth,
+                                 cDevMode.dmPelsHeight,
+                                 cDevMode.dmDisplayFrequency);
+                    pButton->m_cText.m_cParams.SetText(sText);
+                    pButton->m_nIndex = nMode;
+                    pButton->AddEvent(
+                        GUIEVENT_ACTIVATE, this,
+                        (CSWGuiHandler)&CSWGuiOptionsResolution::
+                            OnResolutionChosen);
+                    lstControls.Add(pButton);
+                    if (cDevMode.dmDisplayFrequency ==
+                        g_nDesiredFullScreenRefreshRate)
+                    {
                         if (cDevMode.dmPelsWidth == g_nScreenWidth &&
                             cDevMode.dmPelsHeight == g_nScreenHeight)
                         {
@@ -989,46 +1024,8 @@ CSWGuiOptionsResolution::CSWGuiOptionsResolution(CSWGuiManager* pManager)  // PC
                         }
                     }
                 }
-                else
-                {
-                    if (cDevMode.dmBitsPerPel ==
-                            CClientExoAppInternal::VIDEO_BITS_PER_PIXEL &&
-                        cDevMode.dmDisplayFrequency >=
-                            CClientExoAppInternal::VIDEO_REFRESH_RATE &&
-                        g_pAppManager->GetClientExoApp()
-                                ->IsValidResolution(
-                                    cDevMode.dmPelsWidth,
-                                    cDevMode.dmPelsHeight) != 0 &&
-                        (g_pAppManager->GetClientExoApp()->GetAllowHighMonitorFrequency() !=
-                             0 ||
-                         (float)cDevMode.dmDisplayFrequency <=
-                             (float)CClientExoAppInternal::VIDEO_MAX_STANDARD_REFRESH_RATE))
-                    {
-                        CSWGuiButton* pButton = new CSWGuiButton;
-                        pButton->Initialize(pProto->m_cExtent, pProto);
-                        sText.Format("%d x %d @ %d Hz", cDevMode.dmPelsWidth,
-                                     cDevMode.dmPelsHeight,
-                                     cDevMode.dmDisplayFrequency);
-                        pButton->m_cText.m_cParams.SetText(sText);
-                        pButton->m_nIndex = nMode;
-                        pButton->AddEvent(
-                            GUIEVENT_ACTIVATE, this,
-                            (CSWGuiHandler)&CSWGuiOptionsResolution::
-                                OnResolutionChosen);
-                        lstControls.Add(pButton);
-                        if (cDevMode.dmDisplayFrequency ==
-                            g_nDesiredFullScreenRefreshRate)
-                        {
-                            if (cDevMode.dmPelsWidth == g_nScreenWidth &&
-                                cDevMode.dmPelsHeight == g_nScreenHeight)
-                            {
-                                pSelected = pButton;
-                            }
-                        }
-                    }
-                }
-                nMode++;
-            } while (EnumDisplaySettings(0, nMode, &cDevMode));
+            }
+            nMode++;
         }
         m_lbResolutions.AddControls(lstControls, 0, 1, 0);
         if (pSelected != NULL)

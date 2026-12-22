@@ -186,22 +186,19 @@ void CSWSSoundObject::Play()
     {
         pNode = pPlayerList->GetHeadPos();
         pNext = pNode;
-        if (pNode != NULL)
+        while (pNext != NULL)
         {
-            do
+            pPlayer = (CSWSPlayer*)pPlayerList->GetAtPos(pNode);
+            if (pPlayer != NULL && pPlayer->GetGameObject() != NULL)
             {
-                pPlayer = (CSWSPlayer*)pPlayerList->GetAtPos(pNode);
-                if (pPlayer != NULL && pPlayer->GetGameObject() != NULL)
+                if (pPlayer->GetGameObject()->AsSWSCreature() != NULL)
                 {
-                    if (pPlayer->GetGameObject()->AsSWSCreature() != NULL)
-                    {
-                        pMessage->SendServerToPlayerSoundObject_Play(pPlayer,
-                                                                     m_nId);
-                    }
+                    pMessage->SendServerToPlayerSoundObject_Play(pPlayer,
+                                                                 m_nId);
                 }
-                pPlayerList->GetNext(pNext);
-                pNode = pNext;
-            } while (pNext != NULL);
+            }
+            pPlayerList->GetNext(pNext);
+            pNode = pNext;
         }
     }
 }
@@ -221,22 +218,19 @@ void CSWSSoundObject::Stop()
     {
         pNode = pPlayerList->GetHeadPos();
         pNext = pNode;
-        if (pNode != NULL)
+        while (pNext != NULL)
         {
-            do
+            pPlayer = (CSWSPlayer*)pPlayerList->GetAtPos(pNode);
+            if (pPlayer != NULL && pPlayer->GetGameObject() != NULL)
             {
-                pPlayer = (CSWSPlayer*)pPlayerList->GetAtPos(pNode);
-                if (pPlayer != NULL && pPlayer->GetGameObject() != NULL)
+                if (pPlayer->GetGameObject()->AsSWSCreature() != NULL)
                 {
-                    if (pPlayer->GetGameObject()->AsSWSCreature() != NULL)
-                    {
-                        pMessage->SendServerToPlayerSoundObject_Stop(pPlayer,
-                                                                     m_nId);
-                    }
+                    pMessage->SendServerToPlayerSoundObject_Stop(pPlayer,
+                                                                 m_nId);
                 }
-                pPlayerList->GetNext(pNext);
-                pNode = pNext;
-            } while (pNext != NULL);
+            }
+            pPlayerList->GetNext(pNext);
+            pNode = pNext;
         }
     }
 }
@@ -322,24 +316,21 @@ void CSWSSoundObject::ChangePosition(Vector vPosition)
         {
             pNode = pPlayerList->GetHeadPos();
             pNext = pNode;
-            if (pNode != NULL)
+            while (pNext != NULL)
             {
-                do
+                pPlayer = (CSWSPlayer*)pPlayerList->GetAtPos(pNode);
+                if (pPlayer != NULL && pPlayer->GetGameObject() != NULL)
                 {
-                    pPlayer = (CSWSPlayer*)pPlayerList->GetAtPos(pNode);
-                    if (pPlayer != NULL && pPlayer->GetGameObject() != NULL)
+                    if (pPlayer->GetGameObject()->AsSWSCreature() !=
+                        NULL)
                     {
-                        if (pPlayer->GetGameObject()->AsSWSCreature() !=
-                            NULL)
-                        {
-                            pMessage
-                                ->SendServerToPlayerSoundObject_ChangePosition(
-                                    pPlayer, m_nId, vPosition);
-                        }
+                        pMessage
+                            ->SendServerToPlayerSoundObject_ChangePosition(
+                                pPlayer, m_nId, vPosition);
                     }
-                    pPlayerList->GetNext(pNext);
-                    pNode = pNext;
-                } while (pNext != NULL);
+                }
+                pPlayerList->GetNext(pNext);
+                pNode = pNext;
             }
         }
     }

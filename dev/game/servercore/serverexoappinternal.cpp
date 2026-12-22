@@ -355,7 +355,7 @@ BOOL CServerExoAppInternal::StorePlayerCharacters()
     pNode = pPlayerList->GetHeadPos();
     if (pNode != NULL)
     {
-        do
+        while (pNode != NULL)
         {
             pPlayer = pPlayerList->GetAtPos(pNode)->AsSWSPlayer();
             if (pPlayer != NULL)
@@ -373,7 +373,7 @@ BOOL CServerExoAppInternal::StorePlayerCharacters()
                 }
             }
             pPlayerList->GetNext(pNode);
-        } while (pNode != NULL);
+        }
         if (nStored > 0)
         {
             CExoString sFileName;

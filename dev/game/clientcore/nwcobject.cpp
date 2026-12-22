@@ -1052,14 +1052,9 @@ void CSWCObject::RemoveTopFireForgetAnimation()
 // PC 0x0063CAB0  Xbox 0x00096E80
 void CSWCObject::RemoveAllFireForgetAnimations()
 {
-    int nIndex = 0;
-    if (m_nFireForgetCapacity > 0)
+    for (int nIndex = 0; nIndex < m_nFireForgetCapacity; nIndex++)
     {
-        do
-        {
-            RemoveTopFireForgetAnimation();
-            nIndex++;
-        } while (nIndex < m_nFireForgetCapacity);
+        RemoveTopFireForgetAnimation();
     }
 }
 // PC 0x0063CAD0  Xbox 0x00096EA0

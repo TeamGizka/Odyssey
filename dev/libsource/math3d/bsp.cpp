@@ -285,63 +285,60 @@ void BSPTraverseVolumeApprox(BSPNode* pNode, const Vector& vPoint,
     bool bPositiveRejected = false;
 
     int i = planes.m_nCount;
-    if (i != 0)
+    while (i != 0)
     {
-        do
+        i--;
+        int nSide = RFaceSplitTest(pNode->m_lstVertices, planes[i]);
+        if (nSide == BSP_FACE_SPLIT)
         {
-            i--;
-            int nSide = RFaceSplitTest(pNode->m_lstVertices, planes[i]);
-            if (nSide == BSP_FACE_SPLIT)
-            {
-                pNode->m_lstPositivePlanes.Add(planes[i]);
-                pNode->m_lstNegativePlanes.Add(planes[i]);
-            }
+            pNode->m_lstPositivePlanes.Add(planes[i]);
+            pNode->m_lstNegativePlanes.Add(planes[i]);
+        }
 
-            bool bSameNormal = planes[i].m_vNormal * pNode->m_Plane.m_vNormal > 0.0f;
-            if (nSide == BSP_FACE_NEGATIVE)
+        bool bSameNormal = planes[i].m_vNormal * pNode->m_Plane.m_vNormal > 0.0f;
+        if (nSide == BSP_FACE_NEGATIVE)
+        {
+            if (bSameNormal)
             {
-                if (bSameNormal)
+                if (!bPositiveRejected)
                 {
-                    if (!bPositiveRejected)
-                    {
-                        pNode->m_lstPositivePlanes.Add(planes[i]);
-                    }
-                }
-                else
-                {
-                    if (!bNegativeRejected)
-                    {
-                        pNode->m_lstNegativePlanes.Add(planes[i]);
-                    }
-                }
-            }
-            else if (nSide == BSP_FACE_POSITIVE)
-            {
-                if (bSameNormal)
-                {
-                    bPositiveRejected = true;
-                    if (bNegativeRejected)
-                    {
-                        return;
-                    }
-                    pNode->m_lstNegativePlanes.Add(planes[i]);
-                }
-                else
-                {
-                    bNegativeRejected = true;
-                    if (bPositiveRejected)
-                    {
-                        return;
-                    }
                     pNode->m_lstPositivePlanes.Add(planes[i]);
                 }
             }
-
-            if (bPositiveRejected && bNegativeRejected)
+            else
             {
-                return;
+                if (!bNegativeRejected)
+                {
+                    pNode->m_lstNegativePlanes.Add(planes[i]);
+                }
             }
-        } while (i != 0);
+        }
+        else if (nSide == BSP_FACE_POSITIVE)
+        {
+            if (bSameNormal)
+            {
+                bPositiveRejected = true;
+                if (bNegativeRejected)
+                {
+                    return;
+                }
+                pNode->m_lstNegativePlanes.Add(planes[i]);
+            }
+            else
+            {
+                bNegativeRejected = true;
+                if (bPositiveRejected)
+                {
+                    return;
+                }
+                pNode->m_lstPositivePlanes.Add(planes[i]);
+            }
+        }
+
+        if (bPositiveRejected && bNegativeRejected)
+        {
+            return;
+        }
     }
 
     float fDistance =

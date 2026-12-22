@@ -57,30 +57,26 @@ bool CAurInternal::GetValidMode(unsigned long* pnWidth, unsigned long* pnHeight,
     selectedMode.dmSize = sizeof(selectedMode);
     nModeNumber = 0;
     bFoundMode = false;
-    if (EnumDisplaySettingsA(NULL, 0, &displayMode))
+    while (EnumDisplaySettingsA(NULL, nModeNumber, &displayMode))
     {
-        do
+        if (displayMode.dmPelsWidth <= *pnWidth &&
+            displayMode.dmPelsHeight <= *pnHeight &&
+            displayMode.dmBitsPerPel <= *pnBitsPerPixel &&
+            displayMode.dmDisplayFrequency <= *pnRefreshRate &&
+            displayMode.dmPelsWidth >= selectedMode.dmPelsWidth &&
+            displayMode.dmPelsHeight >= selectedMode.dmPelsHeight &&
+            displayMode.dmBitsPerPel >= selectedMode.dmBitsPerPel &&
+            (displayMode.dmDisplayFrequency >= selectedMode.dmDisplayFrequency ||
+             displayMode.dmPelsWidth != selectedMode.dmPelsWidth ||
+             displayMode.dmPelsHeight != selectedMode.dmPelsHeight ||
+             displayMode.dmBitsPerPel != selectedMode.dmBitsPerPel))
         {
-            if (displayMode.dmPelsWidth <= *pnWidth &&
-                displayMode.dmPelsHeight <= *pnHeight &&
-                displayMode.dmBitsPerPel <= *pnBitsPerPixel &&
-                displayMode.dmDisplayFrequency <= *pnRefreshRate &&
-                displayMode.dmPelsWidth >= selectedMode.dmPelsWidth &&
-                displayMode.dmPelsHeight >= selectedMode.dmPelsHeight &&
-                displayMode.dmBitsPerPel >= selectedMode.dmBitsPerPel &&
-                (displayMode.dmDisplayFrequency >= selectedMode.dmDisplayFrequency ||
-                 displayMode.dmPelsWidth != selectedMode.dmPelsWidth ||
-                 displayMode.dmPelsHeight != selectedMode.dmPelsHeight ||
-                 displayMode.dmBitsPerPel != selectedMode.dmBitsPerPel))
-            {
-                selectedMode = displayMode;
-                bFoundMode = true;
-            }
-            memset(&displayMode, 0, sizeof(displayMode));
-            displayMode.dmSize = sizeof(displayMode);
-            nModeNumber++;
-        } while (EnumDisplaySettingsA(NULL, nModeNumber, &displayMode));
-
+            selectedMode = displayMode;
+            bFoundMode = true;
+        }
+        memset(&displayMode, 0, sizeof(displayMode));
+        displayMode.dmSize = sizeof(displayMode);
+        nModeNumber++;
     }
     if (!bFoundMode)
     {
@@ -407,27 +403,24 @@ int CAurInternalGL::Initialize(HWND hApplicationWindow, HWND hRenderWindow,  // 
         memset(&displayMode, 0, sizeof(displayMode));
         displayMode.dmSize = sizeof(displayMode);
         DWORD nModeNumber = 0;
-        if (EnumDisplaySettingsA(NULL, 0, &displayMode))
+        while (EnumDisplaySettingsA(NULL, nModeNumber, &displayMode))
         {
-            do
+            if (displayMode.dmPelsWidth == nWidth &&
+                displayMode.dmPelsHeight == nHeight &&
+                displayMode.dmBitsPerPel == nBitsPerPixel &&
+                displayMode.dmDisplayFrequency == nRefreshRate)
             {
-                if (displayMode.dmPelsWidth == nWidth &&
-                    displayMode.dmPelsHeight == nHeight &&
-                    displayMode.dmBitsPerPel == nBitsPerPixel &&
-                    displayMode.dmDisplayFrequency == nRefreshRate)
-                {
-                    if (ChangeDisplaySettingsA(&displayMode, CDS_TEST) !=
-                        DISP_CHANGE_SUCCESSFUL)
-                        return 0;
-                    memcpy(m_cDisplayMode, &displayMode, sizeof(displayMode));
-                    ChangeDisplaySettingsA(&displayMode, CDS_FULLSCREEN);
-                    m_bDisplayModeChanged = 1;
-                    break;
-                }
-                memset(&displayMode, 0, sizeof(displayMode));
-                nModeNumber++;
-                displayMode.dmSize = sizeof(displayMode);
-            } while (EnumDisplaySettingsA(NULL, nModeNumber, &displayMode));
+                if (ChangeDisplaySettingsA(&displayMode, CDS_TEST) !=
+                    DISP_CHANGE_SUCCESSFUL)
+                    return 0;
+                memcpy(m_cDisplayMode, &displayMode, sizeof(displayMode));
+                ChangeDisplaySettingsA(&displayMode, CDS_FULLSCREEN);
+                m_bDisplayModeChanged = 1;
+                break;
+            }
+            memset(&displayMode, 0, sizeof(displayMode));
+            nModeNumber++;
+            displayMode.dmSize = sizeof(displayMode);
         }
         if (m_bDisplayModeChanged == 0)
             bFullScreen = 0;

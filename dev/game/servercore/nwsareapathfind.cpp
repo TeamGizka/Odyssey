@@ -1145,7 +1145,7 @@ BOOL CSWSArea::TestSafeLocationPoint(const Vector& vPosition,
     {
         return FALSE;
     }
-    do
+    while (!bFinished)
     {
         Vector vClippedStart;
         Vector vClippedEnd;
@@ -1182,7 +1182,7 @@ BOOL CSWSArea::TestSafeLocationPoint(const Vector& vPosition,
         {
             break;
         }
-    } while (!bFinished);
+    }
 
     OBJECT_ID oidObject = pPathfind->m_oidIgnoreDoor;
     if (!NoNonWalkPolys(vStart, vEnd, fMinHeight, fMaxHeight, fRadius,

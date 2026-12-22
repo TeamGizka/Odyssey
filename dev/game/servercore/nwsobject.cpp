@@ -2318,20 +2318,17 @@ void CSWSObject::ClearAllActions(BOOL bClearAll)
     if (m_bCommandable == TRUE)
     {
         CExoLinkedListNode* pPosition = m_lQueuedActions.GetHeadPos();
-        if (pPosition != NULL)
+        while (pPosition != NULL)
         {
-            do
+            CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPosition);
+            CExoLinkedListNode* pCurrent = pPosition;
+            m_lQueuedActions.GetNext(pPosition);
+            if (ClearAction(pAction, pAction == m_lQueuedActions.GetHead()) == TRUE)
             {
-                CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPosition);
-                CExoLinkedListNode* pCurrent = pPosition;
-                m_lQueuedActions.GetNext(pPosition);
-                if (ClearAction(pAction, pAction == m_lQueuedActions.GetHead()) == TRUE)
-                {
-                    CSWSObjectActionNode* pRemoved = m_lQueuedActions.Remove(pCurrent);
-                    if (pRemoved != NULL)
-                        delete pRemoved;
-                }
-            } while (pPosition != NULL);
+                CSWSObjectActionNode* pRemoved = m_lQueuedActions.Remove(pCurrent);
+                if (pRemoved != NULL)
+                    delete pRemoved;
+            }
         }
 
         if (AsSWSCreature() != NULL)

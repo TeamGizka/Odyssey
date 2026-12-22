@@ -87,17 +87,13 @@ void CSWGuiPartySelection::OnPanelRemoved()
 {
     CSWPartyTable* pPartyTable =
         g_pAppManager->GetServerExoApp()->GetPartyTable();
-    int nNPC = 0;
-    CSWGuiPartySelectionData* pData = m_aPartyMembers;
-    do
+    for (int nNPC = 0; nNPC < 9; nNPC++)
     {
-        if (pData->m_bSpawned == 0)
+        if (m_aPartyMembers[nNPC].m_bSpawned == 0)
         {
             pPartyTable->KillNPCObject(nNPC, TRUE);
         }
-        nNPC++;
-        pData++;
-    } while (nNPC < 9);
+    }
 #ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
 #endif

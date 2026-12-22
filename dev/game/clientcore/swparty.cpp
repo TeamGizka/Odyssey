@@ -209,16 +209,9 @@ void CSWParty::ClearParty()
     CSWPartyMemberData* pPartyMember;
     int nIndex;
 
-    nIndex = 0;
-    if (m_nCharacters > 0)
+    for (nIndex = 0; nIndex < m_nCharacters; nIndex++)
     {
-        pPartyMember = m_aPartyMemberData;
-        do
-        {
-            pPartyMember->m_oidCreature = OBJECT_INVALID;
-            nIndex++;
-            pPartyMember++;
-        } while (nIndex < m_nCharacters);
+        m_aPartyMemberData[nIndex].m_oidCreature = OBJECT_INVALID;
     }
 
     m_nCharacters = 0;

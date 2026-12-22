@@ -1955,12 +1955,9 @@ void CSWGuiPanel::InitControl(CSWGuiControl& cControl, const CExoString& sName,
             }
             else
             {
-                if (nIndex > m_lControls.num)
+                while (nIndex > m_lControls.num)
                 {
-                    do
-                    {
-                        m_lControls.Add(NULL);
-                    } while (nIndex > m_lControls.num);
+                    m_lControls.Add(NULL);
                 }
                 m_lControls.Add(&cControl);
             }
@@ -2181,19 +2178,14 @@ void CSWGuiManager::HandleInputEvent(int nEvent, int nState)
         {
             lPanels.element[nIndex] = m_lPanels.element[nIndex];
         }
-        nIndex = 0;
-        if (lPanels.num > 0)
+        for (nIndex = 0; nIndex < lPanels.num; nIndex++)
         {
-            do
-            {
-                CSWGuiPanel* pPanel = lPanels.element[nIndex];
+            CSWGuiPanel* pPanel = lPanels.element[nIndex];
 
-                if (m_lPanels.IndexOf(pPanel) != -1)
-                {
-                    pPanel->HandleInputEvent(nEvent, nState);
-                }
-                nIndex++;
-            } while (nIndex < lPanels.num);
+            if (m_lPanels.IndexOf(pPanel) != -1)
+            {
+                pPanel->HandleInputEvent(nEvent, nState);
+            }
         }
     }
 #ifdef _XBOX

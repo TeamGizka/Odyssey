@@ -598,18 +598,15 @@ Vector* CAvoidCreature::FindPath_Left(int& nPoints)
     nPoints = 1;
     aPoints[nPoints] = m_vHexPoints[nSide];
     nPoints = 2;
-    if (nSide != (m_nExitSide + 1) % 6)
+    while (nSide != (m_nExitSide + 1) % 6)
     {
-        do
+        nSide = (nSide - 1) % 6;
+        if (nSide < 0)
         {
-            nSide = (nSide - 1) % 6;
-            if (nSide < 0)
-            {
-                nSide = 5;
-            }
-            aPoints[nPoints] = m_vHexPoints[nSide];
-            nPoints++;
-        } while (nSide != (m_nExitSide + 1) % 6);
+            nSide = 5;
+        }
+        aPoints[nPoints] = m_vHexPoints[nSide];
+        nPoints++;
     }
     aPoints[nPoints] = m_vExitPoint;
     nPoints++;

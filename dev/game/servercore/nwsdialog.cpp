@@ -425,16 +425,11 @@ void CSWSDialog::InitializePsuedoRandomCameraAngles(CResGFF* pResGFF)
     pResGFF->GetResRef(cResRef, nType);
     cResRef.CopyToString(sResRef);
 
-    int nIndex = 0;
-    if (sResRef.GetLength() > 0)
+    for (int nIndex = 0; nIndex < sResRef.GetLength(); nIndex++)
     {
-        do
-        {
-            int nCharacter = sResRef[nIndex];
-            int nPower = (unsigned __int64)pow(10.0, (double)nIndex) + 1;
-            nHash += nPower * nCharacter;
-            nIndex++;
-        } while (nIndex < sResRef.GetLength());
+        int nCharacter = sResRef[nIndex];
+        int nPower = (unsigned __int64)pow(10.0, (double)nIndex) + 1;
+        nHash += nPower * nCharacter;
     }
 
     m_nPseudoRandomCameraAngle = nHash % 19;
@@ -1435,29 +1430,26 @@ void CSWSDialog::RunEndConversationScript(CSWSObject* pObject, BOOL bAborted)
                 if (!bAborted)
                 {
                     i = 0;
-                    if (pArea->m_aGameObjects.num > 0)
+                    while (i < pArea->m_aGameObjects.num)
                     {
-                        do
+                        OBJECT_ID oidObject =
+                            pArea->m_aGameObjects[i];
+                        i++;
+                        pObjectArray->GetGameObject(oidObject,
+                                                    &pGameObject);
+                        if (pGameObject != NULL)
                         {
-                            OBJECT_ID oidObject =
-                                pArea->m_aGameObjects[i];
-                            i++;
-                            pObjectArray->GetGameObject(oidObject,
-                                                        &pGameObject);
-                            if (pGameObject != NULL)
+                            if (pGameObject->AsSWSCreature() != NULL)
                             {
-                                if (pGameObject->AsSWSCreature() != NULL)
-                                {
-                                    pGameObject->AsSWSCreature()
-                                        ->OnEndDialog(pDialogObject);
-                                }
-                                else if (pGameObject->AsSWSPlaceable() != NULL)
-                                {
-                                    pGameObject->AsSWSPlaceable()->OnEndDialog(
-                                        pDialogObject);
-                                }
+                                pGameObject->AsSWSCreature()
+                                    ->OnEndDialog(pDialogObject);
                             }
-                        } while (i < pArea->m_aGameObjects.num);
+                            else if (pGameObject->AsSWSPlaceable() != NULL)
+                            {
+                                pGameObject->AsSWSPlaceable()->OnEndDialog(
+                                    pDialogObject);
+                            }
+                        }
                     }
                 }
                 else

@@ -2119,138 +2119,131 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004041
     g_pAppManager->GetClientExoApp()->BeginIntro();
     g_pAppManager->GetClientExoApp()->DisplayMainMenu(TRUE);
 
-    if (!g_bExitProgram)
+    while (!g_bExitProgram)
     {
-        do
+        memoryused = (int)(262144.0f - memoryfree);
+
+        if (PeekMessageA(&msg, NULL, 0, 0, PM_NOREMOVE))
         {
-            memoryused = (int)(262144.0f - memoryfree);
-
-            if (PeekMessageA(&msg, NULL, 0, 0, PM_NOREMOVE))
+            if (!GetMessageA(&msg, NULL, 0, 0))
+                break;
+            TranslateMessage(&msg);
+            DispatchMessageA(&msg);
+        }
+        else
+        {
+            if (g_nResetPriority != 0)
             {
-                if (!GetMessageA(&msg, NULL, 0, 0))
-                    break;
-                TranslateMessage(&msg);
-                DispatchMessageA(&msg);
-            }
-            else
-            {
-                if (g_nResetPriority != 0)
-                {
-                    g_nResetPriority = 0;
-                    if (g_nPriorityClass == 2)
-                        SetPriorityClass(GetCurrentProcess(),
-                                         REALTIME_PRIORITY_CLASS);
-                    if (g_nPriorityClass == 1)
-                        SetPriorityClass(GetCurrentProcess(),
-                                         HIGH_PRIORITY_CLASS);
-                    else
-                        SetPriorityClass(GetCurrentProcess(),
-                                         NORMAL_PRIORITY_CLASS);
-                }
-
-                if (g_nReInitializing != 0)
-                {
-                    if (g_pAppManager->GetClientExoApp()->m_pcExoAppInternal
-                            ->m_bEvilEndingHackInProgress)
-                        ReInitAurora(640, 480, 32, g_nReInitializing == 2, TRUE);
-                    else
-                        ReInitAurora(g_nScreenWidth, g_nScreenHeight,
-                                     g_nBitsPerPixel, g_nReInitializing == 2,
-                                     TRUE);
-                }
-
-                if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0)
-                    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT |
-                            GL_STENCIL_BUFFER_BIT);
-                if (g_bHeadLightEnabled)
-                    AurEnableHeadLight();
+                g_nResetPriority = 0;
+                if (g_nPriorityClass == 2)
+                    SetPriorityClass(GetCurrentProcess(),
+                                     REALTIME_PRIORITY_CLASS);
+                if (g_nPriorityClass == 1)
+                    SetPriorityClass(GetCurrentProcess(),
+                                     HIGH_PRIORITY_CLASS);
                 else
-                    AurDisableHeadLight();
+                    SetPriorityClass(GetCurrentProcess(),
+                                     NORMAL_PRIORITY_CLASS);
+            }
 
-                g_nStartTimer =
-                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
-                g_bExitProgram |= g_pAppManager->GetClientExoApp()->MainLoop();
-                g_nEndTimer =
-                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
-                g_ClientUpdateTime =
-                    (float)(g_nEndTimer - g_nStartTimer) * 0.001f;
+            if (g_nReInitializing != 0)
+            {
+                if (g_pAppManager->GetClientExoApp()->m_pcExoAppInternal
+                        ->m_bEvilEndingHackInProgress)
+                    ReInitAurora(640, 480, 32, g_nReInitializing == 2, TRUE);
+                else
+                    ReInitAurora(g_nScreenWidth, g_nScreenHeight,
+                                 g_nBitsPerPixel, g_nReInitializing == 2,
+                                 TRUE);
+            }
 
-                g_nStartTimer =
-                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
-                for (int i = 0; i < 1; i++)
-                {
-                    if (g_pAppManager->m_pServerExoApp != NULL)
-                    {
-                        g_bExitProgram =
-                            g_pAppManager->m_pServerExoApp->MainLoop() |
-                            g_bExitProgram;
-                        if (g_pAppManager->m_pReentrantServerStats
-                                ->m_bOperationActive == TRUE)
-                            break;
-                    }
-                }
-                g_nEndTimer =
-                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
-                g_ServerUpdateTime =
-                    (float)(g_nEndTimer - g_nStartTimer) * 0.001f;
+            if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0)
+                glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT |
+                        GL_STENCIL_BUFFER_BIT);
+            if (g_bHeadLightEnabled)
+                AurEnableHeadLight();
+            else
+                AurDisableHeadLight();
 
-                if (g_cConsole.m_bActive)
-                {
-                    AurPostString(">", 0, 0, 5.0f);
-                    AurPostString(g_cConsole.m_szLine, 2, 0, 5.0f);
-                }
-                if (g_cConsole.m_bSubmitted)
-                {
-                    char* sResult = FuncInterp(g_cConsole.m_szLine);
+            g_nStartTimer =
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
+            g_bExitProgram |= g_pAppManager->GetClientExoApp()->MainLoop();
+            g_nEndTimer =
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
+            g_ClientUpdateTime =
+                (float)(g_nEndTimer - g_nStartTimer) * 0.001f;
 
-                    AurPostString(sResult, 0, 1, 5.0f);
-                    g_cConsole.m_szLine[0] = 0;
-                    g_cConsole.m_nCursorPos = 0;
-                    g_cConsole.m_bSubmitted = FALSE;
-                }
-                if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0)
-                    AurRenderStrings();
-                if (g_cConsole.m_bActive)
+            g_nStartTimer =
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
+            for (int i = 0; i < 1; i++)
+            {
+                if (g_pAppManager->m_pServerExoApp != NULL)
                 {
-                    glColor4f(0.7f, 0.7f, 0.3f, 1.0f);
-                    AurPrintString("_", g_cConsole.m_nCursorPos + 2, 0);
-                }
-                if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0 &&
-                    g_nReInitializing == 0)
-                {
-                    g_bSwappingBuffers = TRUE;
-                    HDC hDC = GetDC(g_hRenderWnd);
-                    SwapBuffers(hDC);
-                    ReleaseDC(g_hRenderWnd, hDC);
-                    g_bSwappingBuffers = FALSE;
-                }
-                g_pAppManager->GetClientExoApp()
-                    ->EnableMouseAtEndOfLoadModuleMovie();
-                if (g_bNiceClient)
-                    Sleep(g_nSleeptime);
-
-                if (displayFPS > 0.0f)
-                {
-                    float fTargetMs = 1000.0f / displayFPS;
-
-                    g_nFpsCheckTimer =
-                        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
-                    if ((float)(g_nFpsCheckTimer - g_nFpsFrameTimer) * 0.001f <
-                        fTargetMs)
-                    {
-                        do
-                        {
-                            g_nFpsCheckTimer = g_pExoBase->m_pcExoTimers
-                                                   ->GetHighResolutionTimer();
-                        } while ((float)(g_nFpsCheckTimer - g_nFpsFrameTimer) *
-                                     0.001f <
-                                 fTargetMs);
-                    }
-                    g_nFpsFrameTimer =
-                        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
+                    g_bExitProgram =
+                        g_pAppManager->m_pServerExoApp->MainLoop() |
+                        g_bExitProgram;
+                    if (g_pAppManager->m_pReentrantServerStats
+                            ->m_bOperationActive == TRUE)
+                        break;
                 }
             }
-        } while (!g_bExitProgram);
+            g_nEndTimer =
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
+            g_ServerUpdateTime =
+                (float)(g_nEndTimer - g_nStartTimer) * 0.001f;
+
+            if (g_cConsole.m_bActive)
+            {
+                AurPostString(">", 0, 0, 5.0f);
+                AurPostString(g_cConsole.m_szLine, 2, 0, 5.0f);
+            }
+            if (g_cConsole.m_bSubmitted)
+            {
+                char* sResult = FuncInterp(g_cConsole.m_szLine);
+
+                AurPostString(sResult, 0, 1, 5.0f);
+                g_cConsole.m_szLine[0] = 0;
+                g_cConsole.m_nCursorPos = 0;
+                g_cConsole.m_bSubmitted = FALSE;
+            }
+            if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0)
+                AurRenderStrings();
+            if (g_cConsole.m_bActive)
+            {
+                glColor4f(0.7f, 0.7f, 0.3f, 1.0f);
+                AurPrintString("_", g_cConsole.m_nCursorPos + 2, 0);
+            }
+            if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0 &&
+                g_nReInitializing == 0)
+            {
+                g_bSwappingBuffers = TRUE;
+                HDC hDC = GetDC(g_hRenderWnd);
+                SwapBuffers(hDC);
+                ReleaseDC(g_hRenderWnd, hDC);
+                g_bSwappingBuffers = FALSE;
+            }
+            g_pAppManager->GetClientExoApp()
+                ->EnableMouseAtEndOfLoadModuleMovie();
+            if (g_bNiceClient)
+                Sleep(g_nSleeptime);
+
+            if (displayFPS > 0.0f)
+            {
+                float fTargetMs = 1000.0f / displayFPS;
+
+                g_nFpsCheckTimer =
+                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
+                while ((float)(g_nFpsCheckTimer - g_nFpsFrameTimer) *
+                                 0.001f <
+                             fTargetMs)
+                {
+                    g_nFpsCheckTimer = g_pExoBase->m_pcExoTimers
+                                           ->GetHighResolutionTimer();
+                }
+                g_nFpsFrameTimer =
+                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
+            }
+        }
     }
 
     g_pAppManager->DestroyServer();

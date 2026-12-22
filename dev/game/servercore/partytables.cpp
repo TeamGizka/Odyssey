@@ -1055,20 +1055,15 @@ int CSWPartyTable::SetSelectedPlanet(int nPlanet)
 // PC 0x00563B90  Xbox 0x00165260
 void CSWPartyTable::AutoLevelUpNPCs()
 {
-    int i = 0;
-    if (m_nNumMembers > 0)
+    for (int i = 0; i < m_nNumMembers; i++)
     {
-        do
+        CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
+        CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(
+            m_aoidNPC[m_anMembers[i]]);
+        if (pCreature != NULL && pCreature->m_pStats->CanLevelUp())
         {
-            CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
-            CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(
-                m_aoidNPC[m_anMembers[i]]);
-            if (pCreature != NULL && pCreature->m_pStats->CanLevelUp())
-            {
-                pCreature->m_pStats->AutoLevelup(TRUE);
-            }
-            i++;
-        } while (i < m_nNumMembers);
+            pCreature->m_pStats->AutoLevelup(TRUE);
+        }
     }
 }
 // PC 0x00563BF0  Xbox 0x001652C0
@@ -1103,20 +1098,15 @@ void CSWPartyTable::UnstealthParty(int nStealthModeValue)
         }
     }
 
-    unsigned char nMember = 0;
-    if (m_nNumMembers > 0)
+    for (unsigned char nMember = 0; nMember < m_nNumMembers; nMember++)
     {
-        do
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
+        CSWSCreature* pMember = pServer->GetCreatureByGameObjectID(
+            m_aoidNPC[m_anMembers[nMember]]);
+        if (pMember != NULL)
         {
-            CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
-            CSWSCreature* pMember = pServer->GetCreatureByGameObjectID(
-                m_aoidNPC[m_anMembers[nMember]]);
-            if (pMember != NULL)
-            {
-                pMember->SetActivity(CSWSCreature::ACTIVITY_STEALTH, FALSE, nStealthModeValue);
-            }
-            nMember++;
-        } while (nMember < m_nNumMembers);
+            pMember->SetActivity(CSWSCreature::ACTIVITY_STEALTH, FALSE, nStealthModeValue);
+        }
     }
 }
 // PC 0x00563CF0  Xbox 0x001653C0
