@@ -345,11 +345,12 @@ public:
         {
             CStyleGroup* pStyleGroup = m_cStyleTree.GetStyleGroup(nStyle);
             pStyleGroup->m_nStuntModelCount--;
-            if (pStyleGroup->m_nStuntModelCount > 0)
+            if (pStyleGroup->m_nStuntModelCount <= 0)
             {
-                return TRUE;
+                pStyleGroup->m_nStuntModelCount = 0;
+                return FALSE;
             }
-            pStyleGroup->m_nStuntModelCount = 0;
+            return TRUE;
         }
         return FALSE;
     }

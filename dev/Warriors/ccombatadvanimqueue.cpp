@@ -203,11 +203,14 @@ void CCombatAdvAnimQueue::RemoveAllExceptHeadAndFollowUps(int bTransitions, int 
         {
             if (bTransitions)
             {
-                m_aQueue[nIndex].SetRemoved(TRUE);
+                bRemove = TRUE;
             }
-            bRemove = FALSE;
+            else
+            {
+                bRemove = FALSE;
+            }
         }
-        else if (bRemove)
+        if (bRemove)
         {
             m_aQueue[nIndex].SetRemoved(TRUE);
             bRemove = FALSE;
@@ -267,7 +270,14 @@ void CCombatAdvAnimQueue::RemoveAllNonComboNonBlockExceptHead()
     BOOL bPastCombo = FALSE;
     for (; nIndex != m_nHead; nIndex = WrapIndex(nIndex + 1))
     {
-        if (bPastCombo || !m_aQueue[nIndex].m_bCombo)
+        if (bPastCombo)
+        {
+            if (m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_BLOCK && m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_TRANSITION)
+            {
+                m_aQueue[nIndex].SetRemoved(TRUE);
+            }
+        }
+        else if (!m_aQueue[nIndex].m_bCombo)
         {
             bPastCombo = TRUE;
             if (m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_BLOCK && m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_TRANSITION)

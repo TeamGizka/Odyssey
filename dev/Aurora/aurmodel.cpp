@@ -1647,7 +1647,7 @@ int Gob::ISRShouldTestVisibility()
 {
     return GetObjectFlags(GOB_FLAG_TEST_VISIBILITY) && !GetObjectFlags(GOB_FLAG_IN_CUTSCENE) &&
            !GetObjectFlags(GOB_FLAG_CUTSCENE_ACTOR) && !IsAlternateShadowCaster() && !IsAllRooms() &&
-           !(m_pModel && (char)m_pModel->m_Classification.m_bSelector);
+           m_pModel && !IsSelector();
 }
 // PC 0x005A18B0
 void Gob::ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum)

@@ -203,7 +203,6 @@ void CVisualEffect::ApplyMotionBlur()
 // PC 0x00512060
 BOOL CVisualEffect::Reapply_IncrementReferenceCount(unsigned int nDuration)
 {
-    BOOL bResult = TRUE;
     if (nDuration == 0)
     {
         m_nReferenceCount++;
@@ -231,12 +230,13 @@ BOOL CVisualEffect::Reapply_IncrementReferenceCount(unsigned int nDuration)
             }
             break;
         default:
-            bResult = FALSE;
-            break;
+            return FALSE;
         }
     }
-    return bResult;
+    return TRUE;
 }
+//
+//
 
 // PC 0x005120E0
 Vector CVisualEffect::GetPosition()
