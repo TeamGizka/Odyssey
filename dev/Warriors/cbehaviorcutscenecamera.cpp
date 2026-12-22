@@ -550,13 +550,7 @@ void CCutsceneCamera::SetPauseConversationStateOn(unsigned int nState)
 // PC 0x00419A40
 void CCutsceneCamera::TargetPosition(Vector vPosition, float fTime, int bPauseConversation)
 {
-    Vector vTarget = vPosition;
-    Vector vCamera = m_pCamera->GetPosition();
-    Vector vDirection = vTarget - vCamera;
-    m_vTargetPosition = vPosition;
-    float fYaw = Yaw(normalize(vDirection));
-    float fPitch = Pitch(vDirection);
-    m_qDesiredOrientation = CAurCamera::GetLookAtOrientation(vDirection, zaxis);
+    SetDesiredTargetOrientation(vPosition, CUTSCENE_TRACK_LOOK_AT);
     if (fTime <= 0.0f)
     {
         m_pCamera->SetOrientation(m_qDesiredOrientation);
@@ -1249,8 +1243,8 @@ int CCutsceneCamera::CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit, 
 void CCutsceneCommandQueue::AddWaypoint(CObjectId oidWaypoint, float fTime)
 {
     CCutsceneCommand* pCommand = new CCutsceneCommand;
-    pCommand->m_oidWaypoint = oidWaypoint;
     pCommand->m_nType = 0;
+    pCommand->m_oidWaypoint = oidWaypoint;
     pCommand->m_fTime = fTime;
     m_lCommands.AddTail(pCommand);
 }
