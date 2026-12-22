@@ -470,7 +470,7 @@ bool MdlNodeWeaponTrail::IsSplines()
 void PartCloth::Move(Vector& vPosition, Quaternion& qOrientation)
 {
     MdlNodeCloth* pNode = (MdlNodeCloth*)m_pNode;
-    Vector vVertex(0.0f, 0.0f, 0.0f);
+    Vector vVertex;
     for (int i = 0; i < pNode->m_nVertexCount; i++)
     {
         vVertex = pNode->m_pVertexPositions[i];
