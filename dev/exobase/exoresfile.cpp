@@ -4083,25 +4083,19 @@ unsigned int CExoResourceImageFile::ReadResource(unsigned int nID, void* pData, 
 {
     if (m_bLoaded && pData != NULL)
     {
-
-    CExoResourceImageFileHeader* pHeader = (CExoResourceImageFileHeader*)m_pImageFile;
-    unsigned int nItemID = nID & 0x3FFF;
-
-    if (nItemID >= pHeader->m_nEntryCount)
-    {
-        return 0;
+        CExoResourceImageFileHeader* pHeader = (CExoResourceImageFileHeader*)m_pImageFile;
+        unsigned int nItemID = nID & 0x3FFF;
+        if (nItemID >= pHeader->m_nEntryCount)
+        {
+            return 0;
+        }
+        CExoResourceImageFileEntry* pEntry =
+            *(CExoResourceImageFileEntry**)(m_pImageFile + ((CExoResourceImageFileHeader*)m_pImageFile)->m_nEntryOffset + nItemID * 4);
+        unsigned int nRead = (pEntry->m_nSize < nSize) ? pEntry->m_nSize : nSize;
+        memcpy(pData, (unsigned char*)pHeader + pEntry->m_nOffset, nRead);
+        return nRead;
     }
-
-    CExoResourceImageFileEntry* pEntry =
-        *(CExoResourceImageFileEntry**)(m_pImageFile + ((CExoResourceImageFileHeader*)m_pImageFile)->m_nEntryOffset + nItemID * 4);
-    if (pEntry->m_nSize < nSize)
-    {
-        nSize = pEntry->m_nSize;
-    }
-    memcpy(pData, (unsigned char*)pHeader + pEntry->m_nOffset, nSize);
-    return nSize;
-}
-return 0;
+    return 0;
 }
 
 // PC 0x00661520
