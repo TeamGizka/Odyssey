@@ -51,7 +51,7 @@ void CSWCameraOnAStick::Message(char* sMessage)
 {
     if (stricmp("m_fDist", firstword(sMessage)) == 0)
     {
-        Parse(sMessage + 7, m_fDistance);
+        Parse(sMessage + 7, m_fDist);
     }
     if (stricmp("m_fSpeed", firstword(sMessage)) == 0)
     {
@@ -77,7 +77,7 @@ void CSWCameraOnAStick::Message(char* sMessage)
 // PC 0x0068DC00 GOG 0x0068D970 Xbox 0x000ADF00
 Vector CSWCameraOnAStick::Control_ComputeDesiredPosition(Vector vPosition)
 {
-    Vector vOffset = Vector(0.0f, 1.0f, 0.0f) * m_fDistance;
+    Vector vOffset = Vector(0.0f, 1.0f, 0.0f) * m_fDist;
     vOffset = m_qLastOrientation * vOffset;
     Vector vDesiredPosition = vPosition - vOffset;
     return vDesiredPosition;
@@ -196,7 +196,7 @@ void CSWCameraOnAStick::SetCameraStyle(int nStyle)
         if (p2DA == NULL)
         {
             m_nStyle = -1;
-            m_fDistance = 6.25f;
+            m_fDist = 6.25f;
             m_fSpeed = 20.0f;
             m_fPresetPitch = 80.0f;
             m_fHeight = 3.5f;
@@ -204,7 +204,7 @@ void CSWCameraOnAStick::SetCameraStyle(int nStyle)
         else if (nStyle <= p2DA->m_nNumRows)
         {
             m_nStyle = nStyle;
-            p2DA->GetFLOATEntry(m_nStyle, "DISTANCE", &m_fDistance);
+            p2DA->GetFLOATEntry(m_nStyle, "DISTANCE", &m_fDist);
             p2DA->GetFLOATEntry(m_nStyle, "SPEED", &m_fSpeed);
             p2DA->GetFLOATEntry(m_nStyle, "PITCH", &m_fPresetPitch);
 #ifdef _XBOX
@@ -235,7 +235,7 @@ void CSWCameraOnAStick::SetCameraStyle(int nStyle)
                 fViewAngle = 55.0f;
             }
             m_pCamera->AsCAurCamera()->SetViewAngle(fViewAngle);
-            m_fPreviousDistance = m_fDistance;
+            m_fPreviousDistance = m_fDist;
             m_fViewAngle = fViewAngle;
         }
     }
@@ -299,31 +299,31 @@ void CSWCameraDeath::Message(char* sMessage)
 {
     if (stricmp("m_yaw", firstword(sMessage)) == 0)
     {
-        Parse(sMessage + 5, m_fYaw);
+        Parse(sMessage + 5, m_yaw);
     }
     if (stricmp("m_speedYaw", firstword(sMessage)) == 0)
     {
-        Parse(sMessage + 10, m_fSpeedYaw);
+        Parse(sMessage + 10, m_speedYaw);
     }
     if (stricmp("m_desiredPitch", firstword(sMessage)) == 0)
     {
-        Parse(sMessage + 14, m_fDesiredPitch);
+        Parse(sMessage + 14, m_desiredPitch);
     }
     if (stricmp("m_desiredDistance", firstword(sMessage)) == 0)
     {
-        Parse(sMessage + 17, m_fDesiredDistance);
+        Parse(sMessage + 17, m_desiredDistance);
     }
     if (stricmp("m_logYaw", firstword(sMessage)) == 0)
     {
-        Parse(sMessage + 8, m_fLogYaw);
+        Parse(sMessage + 8, m_logYaw);
     }
     if (stricmp("m_logPitch", firstword(sMessage)) == 0)
     {
-        Parse(sMessage + 10, m_fLogPitch);
+        Parse(sMessage + 10, m_logPitch);
     }
     if (stricmp("m_logDistance", firstword(sMessage)) == 0)
     {
-        Parse(sMessage + 13, m_fLogDistance);
+        Parse(sMessage + 13, m_logDistance);
     }
 }
 // PC 0x0068E870 GOG 0x0068E5E0 Xbox 0x000AEB30
@@ -824,8 +824,8 @@ Vector CSWCameraOnAStick::Control_ComputeNewCameraPosition(
 #endif
 
     Quaternion qNewOrientation(zaxis, fDeltaYaw * DEG_TO_RAD);
-    float fDistance = magnitude(vOffset) - m_fDistance;
-    fDistance = fDistance - CameraInterpDistAmt * fDistance + m_fDistance;
+    float fDistance = magnitude(vOffset) - m_fDist;
+    fDistance = fDistance - CameraInterpDistAmt * fDistance + m_fDist;
     vDesiredPosition = fDistance * Vector(0.0f, 1.0f, 0.0f);
     vDesiredPosition = qNewOrientation * vDesiredPosition;
     vPosition = vTargetPosition - vDesiredPosition;
@@ -842,7 +842,7 @@ void CSWCameraOnAStick::SetLookAtTarget(CSWCObject* pTarget)
         m_vLookAtOffset =
             normalize(static_cast<Gob*>((CAurObject*)m_pTarget)->GetPosition() -
                       pTarget->m_vPosition) *
-            m_fDistance;
+            m_fDist;
         m_vLookAtOffset +=
             static_cast<Gob*>((CAurObject*)m_pTarget)->GetPosition();
         m_vLookAtOffset.m_fZ = m_fHeight + m_fPitch + m_vLookAtOffset.m_fZ;
@@ -991,7 +991,7 @@ void CSWCameraOnAStick::ChangeTarget(CAurObject* pTarget, BOOL bSnap)
 
     Vector vPosition =
         static_cast<Gob*>(m_pTarget.m_pObject)->GetPosition() +
-        m_fDistance * vDirection;
+        m_fDist * vDirection;
     vPosition.m_fZ = m_fHeight;
     m_vLastPosition = m_vInitialPosition = vPosition;
 }
@@ -1209,16 +1209,16 @@ CSWCameraFreeLook::CSWCameraFreeLook(CCameraSettings& settings)
 CSWCameraDeath::CSWCameraDeath(CAurObject* pObject, CAurObject* pTarget)
     : CSWBehaviorCamera(pObject)
 {
-    m_fYaw = 0.0f;
-    m_fLogYaw = 0.5f;
-    m_fSpeedYaw = 30.0f;
-    m_fLogPitch = 0.01f;
-    m_fDesiredPitch = 90.0f;
-    m_fLogDistance = 0.5f;
-    m_fDesiredDistance = 3.0f;
-    m_fHeight = 0.75f;
-    m_fDesiredHeight = 0.0f;
-    m_fLogHeight = 0.01f;
+    m_yaw = 0.0f;
+    m_logYaw = 0.5f;
+    m_speedYaw = 30.0f;
+    m_logPitch = 0.01f;
+    m_desiredPitch = 90.0f;
+    m_logDistance = 0.5f;
+    m_desiredDistance = 3.0f;
+    m_height = 0.75f;
+    m_desiredHeight = 0.0f;
+    m_logHeight = 0.01f;
     m_pTarget = NULL;
     SetTarget(pTarget);
 }
@@ -1244,8 +1244,8 @@ void CSWCameraDeath::SetTarget(CAurObject* pTarget)
         Vector vDirection =
             normalize(static_cast<Gob*>(pTarget)->GetPosition() -
                       static_cast<Gob*>(m_pObject)->GetPosition());
-        m_fYaw = Yaw(vDirection);
-        m_fHeight = 0.75f;
+        m_yaw = Yaw(vDirection);
+        m_height = 0.75f;
     }
     m_pTarget = pTarget;
 }
@@ -1266,24 +1266,24 @@ int CSWCameraDeath::Control(float fTimeStep)
 
     if (m_pTarget != NULL)
     {
-        m_fHeight = (m_fDesiredHeight - m_fHeight) * m_fLogHeight
-                        + m_fHeight;
-        m_fYaw += fTimeStep * m_fSpeedYaw;
-        if (m_fYaw < 0.0f)
+        m_height = (m_desiredHeight - m_height) * m_logHeight
+                        + m_height;
+        m_yaw += fTimeStep * m_speedYaw;
+        if (m_yaw < 0.0f)
         {
-            m_fYaw += 360.0f;
+            m_yaw += 360.0f;
         }
-        else if (m_fYaw >= 360.0f)
+        else if (m_yaw >= 360.0f)
         {
-            m_fYaw -= 360.0f;
+            m_yaw -= 360.0f;
         }
 
         float fYaw = Yaw(static_cast<Gob*>(m_pObject)->GetOrientation());
-        while (fYaw + 360.0f < m_fYaw)
+        while (fYaw + 360.0f < m_yaw)
         {
             fYaw += 360.0f;
         }
-        float fDesiredPitch = 90.0f - m_fDesiredPitch;
+        float fDesiredPitch = 90.0f - m_desiredPitch;
         if (fDesiredPitch < 0.0f)
         {
             fDesiredPitch += 360.0f;
@@ -1293,17 +1293,17 @@ int CSWCameraDeath::Control(float fTimeStep)
         {
             fPitch += 360.0f;
         }
-        float fNewYaw = (m_fYaw - fYaw) * m_fLogYaw + fYaw;
-        float fNewPitch = (fDesiredPitch - fPitch) * m_fLogPitch + fPitch;
+        float fNewYaw = (m_yaw - fYaw) * m_logYaw + fYaw;
+        float fNewPitch = (fDesiredPitch - fPitch) * m_logPitch + fPitch;
         Quaternion qOrientation = YawPitchRoll(fNewYaw, fNewPitch, 0.0f);
 
         float fDistance = magnitude(
             static_cast<Gob*>((CAurObject*)m_pTarget)->GetPosition() -
             static_cast<Gob*>(m_pObject)->GetPosition());
-        fDistance = (m_fDesiredDistance - fDistance) * m_fLogDistance
+        fDistance = (m_desiredDistance - fDistance) * m_logDistance
                     + fDistance;
         Vector vTarget = static_cast<Gob*>((CAurObject*)m_pTarget)->GetPosition()
-                         + Vector(0.0f, 0.0f, m_fHeight);
+                         + Vector(0.0f, 0.0f, m_height);
         Vector vPosition = fDistance * qOrientation.zdir() + vTarget;
         Vector vHit;
         CHitInfo hitInfo(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
@@ -1330,7 +1330,7 @@ int CSWCameraOnAStick::Control(float fTimeStep)
     if (m_bKeepFramingOnViewAngle)
     {
         float fFraming = tan(m_fViewAngle * 0.0087266462f) * m_fPreviousDistance;
-        m_fDistance = fFraming /
+        m_fDist = fFraming /
             (float)tan(m_pCamera->AsCAurCamera()->GetViewAngle() * 0.0087266462f);
     }
     Control_CheckAndUpdateCameraStyle();
