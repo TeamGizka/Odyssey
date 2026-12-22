@@ -440,41 +440,25 @@ void CPanelOptionsController::SetupDefaultControls()
     ResetActionButtons();
     if (m_nMode == CONTROL_MODE_COMBAT)
     {
-        m_aActionButtons[0].m_nUserData = 0;
-        m_aActionButtons[0].m_cText.m_cParams.SetStrRef(m_aCombatActions[0].m_nStrRef);
-        m_aActionButtons[1].m_nUserData = 2;
-        m_aActionButtons[1].m_cText.m_cParams.SetStrRef(m_aCombatActions[2].m_nStrRef);
-        m_aActionButtons[2].m_nUserData = 1;
-        m_aActionButtons[2].m_cText.m_cParams.SetStrRef(m_aCombatActions[1].m_nStrRef);
-        m_aActionButtons[3].m_nUserData = 5;
-        m_aActionButtons[3].m_cText.m_cParams.SetStrRef(m_aCombatActions[5].m_nStrRef);
-        m_aActionButtons[6].m_nUserData = 7;
-        m_aActionButtons[6].m_cText.m_cParams.SetStrRef(m_aCombatActions[7].m_nStrRef);
-        m_aActionButtons[7].m_nUserData = 6;
-        m_aActionButtons[7].m_cText.m_cParams.SetStrRef(m_aCombatActions[6].m_nStrRef);
-        m_aActionButtons[5].m_nUserData = 3;
-        m_aActionButtons[5].m_cText.m_cParams.SetStrRef(m_aCombatActions[3].m_nStrRef);
-        m_aActionButtons[4].m_nUserData = 4;
-        m_aActionButtons[4].m_cText.m_cParams.SetStrRef(m_aCombatActions[4].m_nStrRef);
+        SetAction(CONTROL_MODE_COMBAT, 0, 0);
+        SetAction(CONTROL_MODE_COMBAT, 1, 2);
+        SetAction(CONTROL_MODE_COMBAT, 2, 1);
+        SetAction(CONTROL_MODE_COMBAT, 3, 5);
+        SetAction(CONTROL_MODE_COMBAT, 6, 7);
+        SetAction(CONTROL_MODE_COMBAT, 7, 6);
+        SetAction(CONTROL_MODE_COMBAT, 5, 3);
+        SetAction(CONTROL_MODE_COMBAT, 4, 4);
     }
     else
     {
-        m_aActionButtons[0].m_nUserData = 0;
-        m_aActionButtons[0].m_cText.m_cParams.SetStrRef(m_aExploreActions[0].m_nStrRef);
-        m_aActionButtons[1].m_nUserData = 2;
-        m_aActionButtons[1].m_cText.m_cParams.SetStrRef(m_aExploreActions[2].m_nStrRef);
-        m_aActionButtons[2].m_nUserData = 9;
-        m_aActionButtons[2].m_cText.m_cParams.SetStrRef(m_aExploreActions[9].m_nStrRef);
-        m_aActionButtons[3].m_nUserData = 7;
-        m_aActionButtons[3].m_cText.m_cParams.SetStrRef(m_aExploreActions[7].m_nStrRef);
-        m_aActionButtons[6].m_nUserData = 5;
-        m_aActionButtons[6].m_cText.m_cParams.SetStrRef(m_aExploreActions[5].m_nStrRef);
-        m_aActionButtons[7].m_nUserData = 6;
-        m_aActionButtons[7].m_cText.m_cParams.SetStrRef(m_aExploreActions[6].m_nStrRef);
-        m_aActionButtons[5].m_nUserData = 1;
-        m_aActionButtons[5].m_cText.m_cParams.SetStrRef(m_aExploreActions[1].m_nStrRef);
-        m_aActionButtons[4].m_nUserData = 3;
-        m_aActionButtons[4].m_cText.m_cParams.SetStrRef(m_aExploreActions[3].m_nStrRef);
+        SetAction(CONTROL_MODE_EXPLORE, 0, 0);
+        SetAction(CONTROL_MODE_EXPLORE, 1, 2);
+        SetAction(CONTROL_MODE_EXPLORE, 2, 9);
+        SetAction(CONTROL_MODE_EXPLORE, 3, 7);
+        SetAction(CONTROL_MODE_EXPLORE, 6, 5);
+        SetAction(CONTROL_MODE_EXPLORE, 7, 6);
+        SetAction(CONTROL_MODE_EXPLORE, 5, 1);
+        SetAction(CONTROL_MODE_EXPLORE, 4, 3);
     }
     DrawButtons();
 }
