@@ -67,6 +67,7 @@ BOOL CAuroraProcessedTexture::LoadTexture()
     float fAlphaBlending;
     float fBumpMapScale;
     char nMipMapCount;
+    int nSize = 0;
 
     if (!m_pRes->Demand())
     {
@@ -85,7 +86,6 @@ BOOL CAuroraProcessedTexture::LoadTexture()
         m_pRes->Release();
         return FALSE;
     }
-    int nSize;
     if (nCompressedSize != 0)
     {
         nSize = nCompressedSize;
