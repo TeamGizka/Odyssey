@@ -75,7 +75,7 @@ public:
         DEFAULT_MODULE_SAVE_SIZE = 2500000
     };
 
-    void SetEstimatedSaveSize(const CExoString& sModuleName, unsigned short nModuleType);
+    void SetEstimatedSaveSize(const CExoString& sModuleName, RESTYPE nModuleType);
 
     enum
     {
@@ -179,7 +179,7 @@ public:
     BOOL Initialize();
     BOOL CopyModuleToCurrentGame(const CExoString& sSource,
                                  const CExoString& sDestination,
-                                 unsigned short nFlags);
+                                 RESTYPE nFlags);
     void Uninitialize();
     void UpdateWindowTitle();
     BOOL MainLoop();

@@ -409,7 +409,7 @@ BOOL CServerExoAppInternal::Initialize()
 // PC 0x004EA410 GOG 0x004E9D10 Xbox 0x002533C0
 BOOL CServerExoAppInternal::CopyModuleToCurrentGame(
     const CExoString& sSource, const CExoString& sDestination,
-    unsigned short nFlags)
+    RESTYPE nFlags)
 {
     int nResult = CopyFile(sSource.CStr(), sDestination.CStr(), FALSE);
 
@@ -451,7 +451,7 @@ void CServerExoAppInternal::InitiateModuleForPlayer(void* pData)  // PC 0x004EA4
         pCreature = new CSWSCreature(OBJECT_INVALID, TRUE);
         OBJECT_ID oidCreature = pCreature->GetId();
         pCreature->m_pPathfindInformation->m_oidSelf = oidCreature;
-        pPlayer->SetGameObject((CSWSObject*)pCreature);
+        pPlayer->SetGameObject(pCreature);
     }
     else
     {
@@ -4100,7 +4100,7 @@ BOOL CServerExoAppInternal::LoadCharacterStart(
 }
 // PC 0x004EFDF0 GOG 0x004EE8C0 Xbox 0x0025AC30
 inline void CServerExoAppInternal::SetEstimatedSaveSize(
-    const CExoString& sModuleName, unsigned short nModuleType)
+    const CExoString& sModuleName, RESTYPE nModuleType)
 {
     CExoArrayList<CExoString> lstFiles;
     CExoString sModule;

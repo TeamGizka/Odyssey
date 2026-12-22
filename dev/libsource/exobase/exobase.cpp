@@ -36,13 +36,13 @@ int CExoBase::GetDirectorySize(const CExoString& sPath)
 // Dead code: not in the PC executable
 int CExoBase::GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList,
                                         const CExoString& sDir,
-                                        unsigned short nResType, BOOL bSorted)
+                                        RESTYPE nResType, BOOL bSorted)
 {
     return m_pcExoBaseInternal->GetAugmentedDirectoryList(pList, sDir, nResType,
                                                           bSorted);
 }
 // PC 0x00631F90 GOG 0x00631E80 Xbox 0x001494E0
-const CExoString& CExoBase::GetResourceExtension(unsigned short resourceType)
+const CExoString& CExoBase::GetResourceExtension(RESTYPE resourceType)
 {
     return m_pcExoBaseInternal->GetResourceExtension(resourceType);
 }

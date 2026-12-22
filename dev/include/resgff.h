@@ -110,7 +110,7 @@ public:
     enum { FIELD_FLOAT = 8, FIELD_INDEX_INVALID = 0xFFFFFFFF };
 
     CResGFF();
-    CResGFF(unsigned short nResType, char* szFileType, const CResRef& cResRef);
+    CResGFF(RESTYPE nResType, char* szFileType, const CResRef& cResRef);
     virtual ~CResGFF();
 
     virtual BOOL OnResourceFreed();
@@ -222,7 +222,7 @@ public:
                           char* szLabel);
 
     void Pack(unsigned char nFlag, unsigned long nSize);
-    BOOL WriteGFFFile(const CExoString& sFileName, unsigned short nResType);
+    BOOL WriteGFFFile(const CExoString& sFileName, RESTYPE nResType);
     unsigned long ByteSwap(unsigned long nValue);
     unsigned __int64 ByteSwap64(unsigned __int64 nValue);
     unsigned char* GetDataLayoutField(CResGFFField* pField, unsigned long& nSize);

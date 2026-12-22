@@ -255,7 +255,7 @@ public:
 
     unsigned short GetMaxStackSize() { return m_nMaxStackSize; }
     void SetCostMultiplier(float value) { m_fCostMultiplier = value; }
-    void SetDescription(unsigned long value) { m_nDescription = value; }
+    void SetDescription(STRREF value) { m_nDescription = value; }
     void SetInvSoundType(unsigned char value) { m_nInvSoundType = value; }
     void SetMaxProps(unsigned char value) { m_nMaxProps = value; }
     void SetMinProps(unsigned char value) { m_nMinProps = value; }

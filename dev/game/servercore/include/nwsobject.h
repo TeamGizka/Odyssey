@@ -2573,7 +2573,7 @@ public:
     int GetEffectIconCount() { return m_lstEffectIcons.num; }
     void SendFeedbackMessage(unsigned short nMessage,
                              CSWCCMessageData* pMessageData);
-    void DisplayFloatyDataToSelf(unsigned long nData);
+    void DisplayFloatyDataToSelf(STRREF nData);
 
 
     enum { ACTIVITY_INDEX_USE_OBJECT = 4 };

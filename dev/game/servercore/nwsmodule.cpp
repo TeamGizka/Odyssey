@@ -918,7 +918,7 @@ void CSWSModule::PostProcess()
 }
 // PC 0x00506C00 GOG 0x004FEC90 Xbox 0x001B5A40
 BOOL CSWSModule::SaveStatic(CERFFile* pERFFile, const CExoString& sFileType,
-                            unsigned short nResType, BOOL bIsGFF)
+                            RESTYPE nResType, BOOL bIsGFF)
 {
     int bCreated = FALSE;
     BOOL bSuccess = TRUE;
@@ -1910,8 +1910,8 @@ void CSWSModule::AddWorldJournalEntry(int nIndex, const CExoString& sText,
     }
 }
 // PC 0x00508F00 GOG 0x00500FB0 Xbox 0x001B7830
-void CSWSModule::AddWorldJournalEntryStrref(unsigned long nIndex,
-                                            unsigned long nStrRef,
+void CSWSModule::AddWorldJournalEntryStrref(STRREF nIndex,
+                                            STRREF nStrRef,
                                             unsigned long nCalendarDay,
                                             unsigned long nTimeOfDay)
 {
@@ -1992,7 +1992,7 @@ void CSWSModule::DeleteWorldJournalEntry(int nIndex)
     }
 }
 // PC 0x00509100 GOG 0x005011B0 Xbox 0x001B7A30
-void CSWSModule::DeleteWorldJournalEntryStrref(unsigned long nStrRef)
+void CSWSModule::DeleteWorldJournalEntryStrref(STRREF nStrRef)
 {
     CSWSMessage* pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
 

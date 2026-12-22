@@ -196,7 +196,7 @@ void CTlkTable::SetCustomToken(int nToken, const CExoString& sValue)
     m_nCustomTokenCount++;
 }
 // PC 0x0041FAB0 GOG 0x0041FAC0 Xbox 0x00156F60
-BOOL CTlkTable::Fetch(unsigned long nStrRef, STR_RES& pResult,
+BOOL CTlkTable::Fetch(STRREF nStrRef, STR_RES& pResult,
                       unsigned char nGender)
 {
     int nResult;
@@ -274,7 +274,7 @@ BOOL CTlkTable::OpenFile(const CExoString& sResRef)
     return TRUE;
 }
 // PC 0x0041FE60 GOG 0x0041FE70 Xbox 0x001572B0
-CExoString CTlkTable::GetSimpleString(unsigned long nStrRef)
+CExoString CTlkTable::GetSimpleString(STRREF nStrRef)
 {
     STR_RES strRes;
 

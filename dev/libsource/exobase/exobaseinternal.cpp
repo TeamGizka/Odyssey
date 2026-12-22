@@ -315,7 +315,7 @@ int CExoBaseInternal::GetDirectorySize(const CExoString& sDir)  // PC 0x00633100
 }
 // PC 0x006332F0 GOG 0x006331E0 Xbox 0x0014AC40
 const CExoString& CExoBaseInternal::GetResourceExtension(
-    unsigned short resourceType)
+    RESTYPE resourceType)
 {
     for (int i = 0; i < m_nResTypes; i++)
     {
@@ -690,7 +690,7 @@ static inline int GetListCount(const CExoArrayList<CExoString>* pList);
 // PC 0x006346E0 GOG 0x006345D0 Xbox 0x0014C570
 BOOL CExoBaseInternal::GetDirectoryList(CExoArrayList<CExoString>* pList,
                                         const CExoString& sDir,
-                                        unsigned short nResType,
+                                        RESTYPE nResType,
                                         BOOL bDirectories, int nSortMode)
 {
     CExoString sPath;
@@ -951,7 +951,7 @@ BOOL CExoBaseInternal::CheckForCD()
 // Dead code: not in the PC executable
 int CExoBaseInternal::GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList,
                                                 const CExoString& sDir,
-                                                unsigned short nResType,
+                                                RESTYPE nResType,
                                                 BOOL bSorted)
 {
     CExoString sFile;

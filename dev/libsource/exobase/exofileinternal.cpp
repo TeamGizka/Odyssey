@@ -66,7 +66,7 @@ const CExoString& CExoAliasListInternal::GetAliasPath(const CExoString& sAlias,
 }
 // PC 0x006370B0 GOG 0x00636FB0 Xbox 0x0014D070
 CExoString CExoAliasListInternal::ResolveFileName(const CExoString& sName,
-                                                  unsigned short nResType) const
+                                                  RESTYPE nResType) const
 {
     CExoString sResult;
     int nPos = sName.Find(':', 0);
@@ -108,7 +108,7 @@ CExoString CExoAliasListInternal::ResolveFileName(const CExoString& sName,
 }
 // PC 0x00637250 GOG 0x00637150 Xbox 0x0014C9B0
 CExoFileInternal::CExoFileInternal(const CExoString& path,
-                                   unsigned short resourceType,
+                                   RESTYPE resourceType,
                                    const CExoString& mode)
 {
     CExoString sFileName;

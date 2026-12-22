@@ -107,7 +107,7 @@ public:
     BOOL AddFile(const CExoString& sResRef, int nContentPackage);
     BOOL RemoveFile(int nContentPackage);
     BOOL Fetch(unsigned long nStrRef, STR_RES& pResult, unsigned char nGender);
-    CExoString GetSimpleString(unsigned long nStrRef);
+    CExoString GetSimpleString(STRREF nStrRef);
     void ClearCustomTokens();
     void SetCustomToken(int nToken, const CExoString& sValue);
     void ParseStr(CExoString& sText);

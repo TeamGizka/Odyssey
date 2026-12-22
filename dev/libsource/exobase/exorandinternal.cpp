@@ -65,17 +65,17 @@ void CExoRandInternal::ReSeed(unsigned long nSeed0, unsigned long nSeed1,
 // PC 0x00638010 GOG 0x00637F00 Xbox 0x0014D4C0
 void CExoRandInternal::Add(unsigned char* pData, int nLength)
 {
-    if (m_nBufferLength + nLength < 128)
+    if (m_nBufferLength + nLength < BUFFER_SIZE)
     {
         memcpy(m_pBuffer + m_nBufferLength, pData, nLength);
         m_nBufferLength += nLength;
     }
     else
     {
-        memcpy(m_pBuffer + m_nBufferLength, pData, 128 - m_nBufferLength);
-        memcpy(m_pBuffer, pData + (128 - m_nBufferLength),
-               m_nBufferLength + nLength - 128);
-        m_nBufferLength += nLength - 128;
+        memcpy(m_pBuffer + m_nBufferLength, pData, BUFFER_SIZE - m_nBufferLength);
+        memcpy(m_pBuffer, pData + (BUFFER_SIZE - m_nBufferLength),
+               m_nBufferLength + nLength - BUFFER_SIZE);
+        m_nBufferLength += nLength - BUFFER_SIZE;
     }
 }
 
@@ -135,8 +135,8 @@ void CExoRandInternal::SignalEvent(unsigned long nEvent)
 // PC 0x00638090 GOG 0x00637F80 Xbox 0x0014D540
 CExoString CExoRandInternal::GetString(unsigned short nLength)
 {
-    unsigned short nBlocks = 128 / nLength;
-    unsigned short nRemainder = 128 % nLength;
+    unsigned short nBlocks = BUFFER_SIZE / nLength;
+    unsigned short nRemainder = BUFFER_SIZE % nLength;
     unsigned char* pString = new unsigned char[nLength + 1];
     CExoString sString;
 
@@ -191,17 +191,17 @@ CExoString CExoRandInternal::GetString(unsigned short nLength)
 
     pString[nLength] = 0;
     int nAddLength = nLength;
-    if (m_nBufferLength + nAddLength < 128)
+    if (m_nBufferLength + nAddLength < BUFFER_SIZE)
     {
         memcpy(m_pBuffer + m_nBufferLength, pString, nAddLength);
         m_nBufferLength += nAddLength;
     }
     else
     {
-        memcpy(m_pBuffer + m_nBufferLength, pString, 128 - m_nBufferLength);
-        memcpy(m_pBuffer, pString + (128 - m_nBufferLength),
-               m_nBufferLength + nAddLength - 128);
-        m_nBufferLength += nAddLength - 128;
+        memcpy(m_pBuffer + m_nBufferLength, pString, BUFFER_SIZE - m_nBufferLength);
+        memcpy(m_pBuffer, pString + (BUFFER_SIZE - m_nBufferLength),
+               m_nBufferLength + nAddLength - BUFFER_SIZE);
+        m_nBufferLength += nAddLength - BUFFER_SIZE;
     }
     sString = (char*)pString;
     delete pString;
@@ -210,13 +210,13 @@ CExoString CExoRandInternal::GetString(unsigned short nLength)
 // PC 0x00638270 GOG 0x00638160
 void CExoRandInternal::GenSeed()
 {
-    unsigned char aStackData[128];
+    unsigned char aStackData[BUFFER_SIZE];
 #ifndef _XBOX
     SYSTEM_INFO sSystemInfo;
 #endif
     LARGE_INTEGER nPerformanceCount;
 
-    memcpy(m_pBuffer, aStackData, 128);
+    memcpy(m_pBuffer, aStackData, BUFFER_SIZE);
     if (QueryPerformanceCounter(&nPerformanceCount))
         Add((unsigned char*)&nPerformanceCount, sizeof(nPerformanceCount));
 #ifndef _XBOX
@@ -247,7 +247,7 @@ CExoRandInternal::CExoRandInternal()
     m_anFeedbackShift[2] = 7;
     m_anFeedbackShift[3] = 15;
     m_nBufferLength = 0;
-    m_pBuffer = new unsigned char[128];
+    m_pBuffer = new unsigned char[BUFFER_SIZE];
 
     GenSeed();
 

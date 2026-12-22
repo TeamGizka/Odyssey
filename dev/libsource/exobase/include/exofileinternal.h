@@ -13,7 +13,7 @@
 class CExoFileInternal
 {
 public:
-    CExoFileInternal(const CExoString& path, unsigned short resourceType,
+    CExoFileInternal(const CExoString& path, RESTYPE resourceType,
                      const CExoString& mode);
     ~CExoFileInternal();
     unsigned long GetOffset();
@@ -66,7 +66,7 @@ public:
     void Delete(const CExoString& sAlias);
     const CExoString& GetAliasPath(const CExoString& sAlias, int nLength) const;
     CExoString ResolveFileName(const CExoString& sName,
-                               unsigned short nResType) const;
+                               RESTYPE nResType) const;
 
     CExoString m_sDefault;
     CExoAlias* m_pAliasList;

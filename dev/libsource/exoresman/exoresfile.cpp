@@ -28,7 +28,7 @@ int CExoResFile::CloseAsyncFile()
     return 1;
 }
 // PC 0x0040F5F0 GOG 0x0040F5A0 Xbox 0x0015F4D0
-CExoStringList* CExoKeyTable::GetKeysOfType(unsigned short nType)
+CExoStringList* CExoKeyTable::GetKeysOfType(RESTYPE nType)
 {
     if (nType == RESTYPE_INVALID)
     {
@@ -65,7 +65,7 @@ CExoStringList* CExoKeyTable::GetKeysOfType(unsigned short nType)
 }
 
 // Dead code: not in the PC executable
-CRes* CExoKeyTable::GetRes(const CResRef& resRef, unsigned short nType)
+CRes* CExoKeyTable::GetRes(const CResRef& resRef, RESTYPE nType)
 {
     CKeyTableEntry* pEntry = FindKey(resRef, nType);
 
@@ -79,7 +79,7 @@ CRes* CExoKeyTable::GetRes(const CResRef& resRef, unsigned short nType)
 
 // Dead code: not in the PC executable
 unsigned long CExoKeyTable::GetResID(const CResRef& resRef,
-                                     unsigned short nType)
+                                     RESTYPE nType)
 {
     CKeyTableEntry* pEntry = FindKey(resRef, nType);
 
@@ -93,7 +93,7 @@ unsigned long CExoKeyTable::GetResID(const CResRef& resRef,
 
 // Dead code: not in the PC executable
 BOOL CExoKeyTable::GetTableEntry(unsigned long nIndex, CResRef& resRef,
-                                 unsigned short& nType)
+                                 RESTYPE& nType)
 {
     if (m_pEntries != NULL && nIndex < m_nTableEntries)
     {
@@ -279,7 +279,7 @@ void CExoKeyTable::DestroyTable()
 // PC 0x0040DDC0 GOG 0x0040DD70 Xbox 0x0015DE40
 int CExoKeyTable::GetTableIndex(unsigned long& nIndex,
                                           const CResRef& resRef,
-                                          unsigned short nType)
+                                          RESTYPE nType)
 {
     if (m_pEntries == NULL)
     {
@@ -299,7 +299,7 @@ int CExoKeyTable::GetTableIndex(unsigned long& nIndex,
     return 0;
 }
 // PC 0x0040DE30 GOG 0x0040DDE0 Xbox 0x0015DEB0
-unsigned long CExoKeyTable::Hash(const CResRef& resRef, unsigned short nType)
+unsigned long CExoKeyTable::Hash(const CResRef& resRef, RESTYPE nType)
 {
     unsigned long nHash = 0;
     unsigned long i = 0;
@@ -1417,7 +1417,7 @@ static CKeyTableEntry* AllocateKeyTableEntries(unsigned long nCount)
 }
 // PC 0x0040F520 GOG 0x0040F4D0 Xbox 0x0015F400
 CKeyTableEntry* CExoKeyTable::FindKey(const CResRef& resRef,
-                                      unsigned short nType)
+                                      RESTYPE nType)
 {
     CKeyTableEntry* pEntry = NULL;
     BOOL bWrapped = FALSE;

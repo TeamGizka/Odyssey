@@ -98,7 +98,7 @@ public:
 
     void SetVersion(char* sVersion);
     BOOL AddResource(CExoString& sFileName);
-    BOOL AddResource(char* sResRef, unsigned short nResType, CRes* pRes);
+    BOOL AddResource(char* sResRef, RESTYPE nResType, CRes* pRes);
     BOOL RemoveResource(CExoString& sResRef, unsigned short nResType);
     BOOL RemoveResource(CERFRes* pRes);
     BOOL AddString(CERFString* pString);
@@ -112,7 +112,7 @@ public:
     BOOL Finish();
     BOOL Write(CExoString& sFileName);
     void RecalculateOffsets();
-    BOOL ReadModuleDescription(const CExoString& sFileName, unsigned short nLanguage,
+    BOOL ReadModuleDescription(const CExoString& sFileName, RESTYPE nLanguage,
                                unsigned long* pnStrRef, CExoString* psDescription);
 #ifdef _XBOX
     int ReadHeaderVariance(const CExoString& sFileName,

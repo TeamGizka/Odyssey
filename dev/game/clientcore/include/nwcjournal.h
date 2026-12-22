@@ -104,10 +104,10 @@ public:
     void SortList();
     int SortItemsByName(int nFirst, int nSecond, BOOL bNoTie);
     int SortItemsByDate(int nFirst, int nSecond, BOOL bNoTie);
-    void DeleteEntryStrRef(unsigned long nId);
+    void DeleteEntryStrRef(STRREF nId);
     void DeleteEntry(unsigned long nId);
     void DeleteAllEntries();
-    void AddEntryStrRef(unsigned long nName, unsigned long nText,
+    void AddEntryStrRef(STRREF nName, STRREF nText,
                         unsigned long nCalendarDay, unsigned long nTimeOfDay);
     void AddEntry(unsigned long nId, const CExoString& sText,
                   const CExoString& sName, unsigned long nCalendarDay,
