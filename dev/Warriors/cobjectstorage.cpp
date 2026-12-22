@@ -991,12 +991,12 @@ CGameObject* CObjectStorageLists::GetNextAvailGameObject()
 
     unsigned int nListSize = m_nStaticList + m_nDynamicList;
     CObjectId oid;
-    unsigned int nSlot;
-
-    for (nSlot = m_nStaticList; nSlot < nListSize; nSlot++)
+    unsigned int nSlot = nListSize;
+    for (unsigned int nObject = m_nStaticList; nObject < nListSize; nObject++)
     {
-        if (m_pObjects[nSlot]->GetId().m_nId & CObjectId::MASK_DELETED)
+        if (m_pObjects[nObject]->GetId().m_nId & CObjectId::MASK_DELETED)
         {
+            nSlot = nObject;
             break;
         }
     }

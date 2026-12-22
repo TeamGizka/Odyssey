@@ -1613,30 +1613,36 @@ CArtPlaceable::~CArtPlaceable()
 // PC 0x004AB840
 BOOL CArtPlaceable::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersect)
 {
+    BOOL bResult = FALSE;
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-    if (pArea == NULL)
-        return FALSE;
-    CExoArrayList<CObjectId> lEntered;
-    CExoArrayList<CObjectId> lExited;
-    lExited = m_pTriggerList->m_lTriggers;
-    BOOL bAllowed = TRUE;
-    if (pArea->ResolveSubAreaTransitions(vTo, &lExited, &lEntered))
+    if (pArea != NULL)
     {
-        int i;
-        for (i = 0; i < lExited.num; i++)
+        CExoArrayList<CObjectId> lEntered;
+        CExoArrayList<CObjectId> lExited;
+        lExited = m_pTriggerList->m_lTriggers;
+        BOOL bAllowed = TRUE;
+        BOOL bTransition = pArea->ResolveSubAreaTransitions(vTo, &lExited, &lEntered);
+        if (bTransition)
         {
-            if (!g_pAppBase->GetCampaign()->GetGameObject(lExited[i])->AsCTrigger()->IsExitable(GetId()))
-                bAllowed = FALSE;
+            int i;
+            for (i = 0; i < lExited.num; i++)
+            {
+                CTrigger* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(lExited[i])->AsCTrigger();
+                if (!pTrigger->IsExitable(GetId()))
+                    bAllowed = FALSE;
+            }
+            for (i = 0; i < lEntered.num; i++)
+            {
+                CTrigger* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(lEntered[i])->AsCTrigger();
+                if (!pTrigger->IsEnterable(GetId()))
+                    bAllowed = FALSE;
+            }
+            if (bAllowed)
+                m_pTriggerList->HandleSubAreaStateChanges(&lEntered, &lExited);
         }
-        for (i = 0; i < lEntered.num; i++)
-        {
-            if (!g_pAppBase->GetCampaign()->GetGameObject(lEntered[i])->AsCTrigger()->IsEnterable(GetId()))
-                bAllowed = FALSE;
-        }
-        if (bAllowed)
-            m_pTriggerList->HandleSubAreaStateChanges(&lEntered, &lExited);
+        bResult = bAllowed;
     }
-    return bAllowed;
+    return bResult;
 }
 
 // PC 0x004AB450
@@ -1909,12 +1915,6 @@ void CArtPlaceable::Hilite()
     }
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //

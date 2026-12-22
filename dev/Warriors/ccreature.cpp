@@ -16261,46 +16261,47 @@ BOOL CCreature::UpdateSubareasOnJumpPosition(Vector vPosition, CObjectId oidArea
 // PC 0x004C0750
 BOOL CCreature::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersect)
 {
+    BOOL bResult = FALSE;
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-    if (pArea == NULL)
+    if (pArea != NULL)
     {
-        return FALSE;
-    }
+        CExoArrayList<CObjectId> lEntered;
+        CExoArrayList<CObjectId> lExited;
+        lExited = m_pTriggerList->m_lTriggers;
 
-    CExoArrayList<CObjectId> lEntered;
-    CExoArrayList<CObjectId> lExited;
-    lExited = m_pTriggerList->m_lTriggers;
-
-    BOOL bAllowed = TRUE;
-    BOOL bTransition = pArea->ResolveSubAreaTransitions(vTo, &lExited, &lEntered);
-    if ((!bNoIntersect && pArea->ResolveSubAreaTransitionsIntersect(vFrom, vTo, &lExited, &lEntered)) || bTransition)
-    {
-        int i;
-        for (i = 0; i < lExited.num; i++)
+        BOOL bAllowed = TRUE;
+        BOOL bTransition = pArea->ResolveSubAreaTransitions(vTo, &lExited, &lEntered);
+        if ((!bNoIntersect && pArea->ResolveSubAreaTransitionsIntersect(vFrom, vTo, &lExited, &lEntered)) || bTransition)
         {
-            if (g_pAppBase->GetCampaign()->GetGameObject(lExited[i]))
+            int i;
+            for (i = 0; i < lExited.num; i++)
             {
-                if (!g_pAppBase->GetCampaign()->GetGameObject(lExited[i])->AsCTrigger()->IsExitable(GetId()))
+                if (g_pAppBase->GetCampaign()->GetGameObject(lExited[i]))
+                {
+                    CTrigger* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(lExited[i])->AsCTrigger();
+                    if (!pTrigger->IsExitable(GetId()))
+                    {
+                        bAllowed = FALSE;
+                    }
+                }
+            }
+            for (i = 0; i < lEntered.num; i++)
+            {
+                CTrigger* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(lEntered[i])->AsCTrigger();
+                if (!pTrigger->IsEnterable(GetId()))
                 {
                     bAllowed = FALSE;
                 }
             }
-        }
-        for (i = 0; i < lEntered.num; i++)
-        {
-            if (!g_pAppBase->GetCampaign()->GetGameObject(lEntered[i])->AsCTrigger()->IsEnterable(GetId()))
+            if (bAllowed)
             {
-                bAllowed = FALSE;
+                m_pTriggerList->HandleSubAreaStateChanges(&lEntered, &lExited);
             }
         }
-        if (bAllowed)
-        {
-            m_pTriggerList->HandleSubAreaStateChanges(&lEntered, &lExited);
-        }
-        return bAllowed;
+        bResult = bAllowed;
     }
 
-    return TRUE;
+    return bResult;
 }
 
 // PC 0x004C1BA0

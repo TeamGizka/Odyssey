@@ -875,12 +875,8 @@ void TriangleGradient(Vector* pGradient, Vector& vFirst, Vector& vSecond, float 
     List<float*> lstRows;
     bool bSolved = false;
     float afMatrix[6];
-    afMatrix[0] = vFirst.m_fX;
-    afMatrix[1] = vFirst.m_fY;
-    afMatrix[2] = vFirst.m_fZ;
-    afMatrix[3] = vSecond.m_fX;
-    afMatrix[4] = vSecond.m_fY;
-    afMatrix[5] = vSecond.m_fZ;
+    memcpy(&afMatrix[0], &vFirst, sizeof(Vector));
+    memcpy(&afMatrix[3], &vSecond, sizeof(Vector));
     float afValues[2];
     afValues[0] = fFirst;
     afValues[1] = fSecond;
@@ -889,7 +885,22 @@ void TriangleGradient(Vector* pGradient, Vector& vFirst, Vector& vSecond, float 
     {
         *pGradient = Vector(1.0f, 0.0f, 0.0f);
     }
-    else if (lstRows.m_nCount <= 1)
+    else if (lstRows.m_nCount > 1)
+    {
+        if (fFirst != 0.0f)
+        {
+            *pGradient = vFirst / fFirst;
+        }
+        else if (fSecond != 0.0f)
+        {
+            *pGradient = vSecond / fSecond;
+        }
+        else
+        {
+            *pGradient = Vector(1.0f, 0.0f, 0.0f);
+        }
+    }
+    else
     {
         Vector vFree(lstRows[0][0], lstRows[0][1], lstRows[0][2]);
         float fScale = -(vNormal * vSolution);
@@ -899,18 +910,6 @@ void TriangleGradient(Vector* pGradient, Vector& vFirst, Vector& vSecond, float 
             fScale = fScale / fDenominator;
         }
         *pGradient = vFree * fScale + vSolution;
-    }
-    else if (fFirst != 0.0f)
-    {
-        *pGradient = vFirst / fFirst;
-    }
-    else if (fSecond != 0.0f)
-    {
-        *pGradient = vSecond / fSecond;
-    }
-    else
-    {
-        *pGradient = Vector(1.0f, 0.0f, 0.0f);
     }
     for (int i = 0; i < lstRows.m_nCount; i++)
     {
