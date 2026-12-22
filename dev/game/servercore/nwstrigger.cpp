@@ -42,11 +42,11 @@ void CSWSTrigger::CreateNewGeometry(float fRadius, const Vector& vPosition,
                                     CSWSArea* pArea)
 {
     m_nPolygonPointCount = 4;
-    m_nGeometryPointCount = 4;
-    if (m_pGeometry != NULL)
+    m_nVertices = 4;
+    if (m_pvVertices != NULL)
     {
-        delete[] m_pGeometry;
-        m_pGeometry = NULL;
+        delete[] m_pvVertices;
+        m_pvVertices = NULL;
     }
     if (m_pPolygonPointOrder != NULL)
     {
@@ -56,42 +56,42 @@ void CSWSTrigger::CreateNewGeometry(float fRadius, const Vector& vPosition,
 
     if (pArea != NULL)
     {
-        m_pGeometry = new Vector[4];
+        m_pvVertices = new Vector[4];
         m_pPolygonPointOrder = new unsigned long[4];
 
-        m_pGeometry[0].m_fX = m_vPosition.m_fX - fRadius;
-        m_pGeometry[0].m_fY = m_vPosition.m_fY + fRadius;
-        m_pGeometry[0].m_fZ = pArea->ComputeHeight(m_pGeometry[0], 1, NULL);
-        if (m_pGeometry[0].m_fZ == 0.0f)
+        m_pvVertices[0].m_fX = m_vPosition.m_fX - fRadius;
+        m_pvVertices[0].m_fY = m_vPosition.m_fY + fRadius;
+        m_pvVertices[0].m_fZ = pArea->ComputeHeight(m_pvVertices[0], 1, NULL);
+        if (m_pvVertices[0].m_fZ == 0.0f)
         {
-            m_pGeometry[0].m_fZ = m_vPosition.m_fZ;
+            m_pvVertices[0].m_fZ = m_vPosition.m_fZ;
         }
         m_pPolygonPointOrder[0] = 0;
 
-        m_pGeometry[1].m_fX = m_vPosition.m_fX - fRadius;
-        m_pGeometry[1].m_fY = m_vPosition.m_fY - fRadius;
-        m_pGeometry[1].m_fZ = pArea->ComputeHeight(m_pGeometry[1], 1, NULL);
-        if (m_pGeometry[1].m_fZ == 0.0f)
+        m_pvVertices[1].m_fX = m_vPosition.m_fX - fRadius;
+        m_pvVertices[1].m_fY = m_vPosition.m_fY - fRadius;
+        m_pvVertices[1].m_fZ = pArea->ComputeHeight(m_pvVertices[1], 1, NULL);
+        if (m_pvVertices[1].m_fZ == 0.0f)
         {
-            m_pGeometry[1].m_fZ = m_vPosition.m_fZ;
+            m_pvVertices[1].m_fZ = m_vPosition.m_fZ;
         }
         m_pPolygonPointOrder[1] = 1;
 
-        m_pGeometry[2].m_fX = m_vPosition.m_fX + fRadius;
-        m_pGeometry[2].m_fY = m_vPosition.m_fY - fRadius;
-        m_pGeometry[2].m_fZ = pArea->ComputeHeight(m_pGeometry[2], 1, NULL);
-        if (m_pGeometry[2].m_fZ == 0.0f)
+        m_pvVertices[2].m_fX = m_vPosition.m_fX + fRadius;
+        m_pvVertices[2].m_fY = m_vPosition.m_fY - fRadius;
+        m_pvVertices[2].m_fZ = pArea->ComputeHeight(m_pvVertices[2], 1, NULL);
+        if (m_pvVertices[2].m_fZ == 0.0f)
         {
-            m_pGeometry[2].m_fZ = m_vPosition.m_fZ;
+            m_pvVertices[2].m_fZ = m_vPosition.m_fZ;
         }
         m_pPolygonPointOrder[2] = 2;
 
-        m_pGeometry[3].m_fX = m_vPosition.m_fX + fRadius;
-        m_pGeometry[3].m_fY = m_vPosition.m_fY + fRadius;
-        m_pGeometry[3].m_fZ = pArea->ComputeHeight(m_pGeometry[3], 1, NULL);
-        if (m_pGeometry[3].m_fZ == 0.0f)
+        m_pvVertices[3].m_fX = m_vPosition.m_fX + fRadius;
+        m_pvVertices[3].m_fY = m_vPosition.m_fY + fRadius;
+        m_pvVertices[3].m_fZ = pArea->ComputeHeight(m_pvVertices[3], 1, NULL);
+        if (m_pvVertices[3].m_fZ == 0.0f)
         {
-            m_pGeometry[3].m_fZ = m_vPosition.m_fZ;
+            m_pvVertices[3].m_fZ = m_vPosition.m_fZ;
         }
         m_pPolygonPointOrder[3] = 3;
     }
@@ -229,7 +229,7 @@ BOOL CSWSTrigger::CalculateNearestPoint(const Vector& vPoint,
                                      Vector* pvNearestPoint)
 {
     Vector vNearest;
-    if (m_bMineTrigger != FALSE)
+    if (m_bTrap != FALSE)
     {
         Vector vDirection;
         float fPrimaryRange;
@@ -270,8 +270,8 @@ BOOL CSWSTrigger::CalculateNearestPoint(const Vector& vPoint,
                 int nPoint = m_pPolygonPointOrder[i];
                 int nNextPoint = i != nPointCount - 1 ? i + 1 : 0;
                 nNextPoint = m_pPolygonPointOrder[nNextPoint];
-                Vector* pStart = &m_pGeometry[nPoint];
-                Vector* pEnd = &m_pGeometry[nNextPoint];
+                Vector* pStart = &m_pvVertices[nPoint];
+                Vector* pEnd = &m_pvVertices[nNextPoint];
                 Vector vOffset = vPoint - *pStart;
                 Vector vDirection = *pEnd - *pStart;
                 float fProjection = (vOffset * vDirection) /
@@ -313,15 +313,15 @@ void CSWSTrigger::ComputeBoundingBox(float* pfMinimumX, float* pfMinimumY,
     if (m_fBoundingMinX == m_fBoundingMaxX &&
         m_fBoundingMinY == m_fBoundingMaxY)
     {
-        pPoint = m_pGeometry;
+        pPoint = m_pvVertices;
         m_fBoundingMinX = pPoint->m_fX;
         m_fBoundingMinY = pPoint->m_fY;
         m_fBoundingMaxX = pPoint->m_fX;
         m_fBoundingMaxY = pPoint->m_fY;
         i = 1;
-        for (; i < m_nGeometryPointCount; i++)
+        for (; i < m_nVertices; i++)
         {
-            pPoint = &m_pGeometry[i];
+            pPoint = &m_pvVertices[i];
             if (pPoint->m_fX < m_fBoundingMinX)
             {
                 m_fBoundingMinX = pPoint->m_fX;
@@ -367,8 +367,8 @@ BOOL CSWSTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
             nNextPoint = m_pPolygonPointOrder[nNextPoint];
             if (pArea->IntersectLineSegments(
                     vStart.m_fX, vStart.m_fY, vEnd.m_fX, vEnd.m_fY,
-                    m_pGeometry[nPoint].m_fX, m_pGeometry[nPoint].m_fY,
-                    m_pGeometry[nNextPoint].m_fX, m_pGeometry[nNextPoint].m_fY,
+                    m_pvVertices[nPoint].m_fX, m_pvVertices[nPoint].m_fY,
+                    m_pvVertices[nNextPoint].m_fX, m_pvVertices[nNextPoint].m_fY,
                     &fIntersectionY, &fIntersectionX) == 1)
             {
                 return TRUE;
@@ -398,8 +398,8 @@ CSWSTrigger::CSWSTrigger(unsigned long oidId)
     }
 
     m_sLinkedTo = "";
-    m_nGeometryPointCount = 0;
-    m_pGeometry = NULL;
+    m_nVertices = 0;
+    m_pvVertices = NULL;
     m_nGeometryInitialValue1 = 0;
     m_nGeometryInitialValue2 = 0;
     m_nPolygonPointCount = 0;
@@ -409,7 +409,7 @@ CSWSTrigger::CSWSTrigger(unsigned long oidId)
     m_oidLastLeft = OBJECT_INVALID;
     m_oidLastDisarmedBy = OBJECT_INVALID;
     m_nTriggerType = 0;
-    m_bMineTrigger = FALSE;
+    m_bTrap = FALSE;
     m_bTrapDetectable = TRUE;
     m_bTrapDisarmable = TRUE;
     m_bTrapFlagged = FALSE;
@@ -461,7 +461,7 @@ BOOL CSWSTrigger::LoadFromTemplate(const CResRef& cResRef)
 // PC 0x0058EEF0  Xbox 0x00205520
 CSWSTrigger::~CSWSTrigger()
 {
-    delete[] m_pGeometry;
+    delete[] m_pvVertices;
     delete[] m_pPolygonPointOrder;
 
     if (GetArea() != NULL)
@@ -495,7 +495,7 @@ void CSWSTrigger::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
         SetPosition(Vector(fX, fY, fZ), 0, 1, 0);
         GetArea()->AddObjectToArea(m_nId, bLoadingGame);
         CSWSArea* pTriggerArea = GetArea();
-        pTriggerArea->m_lstTriggerIds.Add(m_nId);
+        pTriggerArea->m_aSubAreas.Add(m_nId);
         ComputeBoundingBox(&fMinimumX, &fMinimumY, &fMaximumX, &fMaximumY);
     }
 }
@@ -591,7 +591,7 @@ void CSWSTrigger::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                     pArea->SetTransitionPending(0, 0);
                 }
             }
-            else if (m_bMineTrigger)
+            else if (m_bTrap)
             {
                 OnEnterMine(bForce);
             }
@@ -646,7 +646,7 @@ void CSWSTrigger::AIUpdate()
     unsigned long nDiffDay;
     unsigned long nDiffTime;
 
-    nTimer = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    nTimer = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     {
         CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
         pServerApp->GetWorldTimer()->GetWorldTime(&nNowDay, &nNowTime);
@@ -664,7 +664,7 @@ void CSWSTrigger::AIUpdate()
         m_nLastHeartbeatTime = nNowTime;
     }
 
-    if (m_bMineTrigger != FALSE)
+    if (m_bTrap != FALSE)
     {
         CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
         CSWSCreature* pPlayer = pServerApp->GetPlayerCreature();
@@ -672,7 +672,7 @@ void CSWSTrigger::AIUpdate()
             (pPlayer == NULL ||
              (m_nFaction != pPlayer->m_pStats->m_nFactionId &&
               GetReputation(pPlayer->GetId(), 0) < MIN_FRIENDLY_REPUTATION &&
-              m_lstTrapTargets.Contains(pPlayer->GetId()) == 0)))
+              m_poidCreatures.Contains(pPlayer->GetId()) == 0)))
         {
             if (m_nAnimation != TRAP_ANIMATION_ACTIVE)
             {
@@ -898,7 +898,7 @@ BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
         }
         else if (nType == 2)
         {
-            m_bMineTrigger = TRUE;
+            m_bTrap = TRUE;
             m_nCursor = 0;
         }
     }
@@ -940,13 +940,13 @@ BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
             YawPitchRoll(Yaw(m_vOrientation), 0.0f, 0.0f);
         Quaternion qNewOrientation =
             YawPitchRoll(Yaw(vOrientation), 0.0f, 0.0f);
-        if (m_nGeometryPointCount > 0)
+        if (m_nVertices > 0)
         {
-            for (int i = 0; i < m_nGeometryPointCount; i++)
+            for (int i = 0; i < m_nVertices; i++)
             {
-                m_pGeometry[i] =
+                m_pvVertices[i] =
                     vPosition + qNewOrientation * (-qOldOrientation *
-                                                   (m_pGeometry[i] - m_vPosition));
+                                                   (m_pvVertices[i] - m_vPosition));
             }
         }
     }
@@ -1043,7 +1043,7 @@ BOOL CSWSTrigger::SaveTrigger(CResGFF* pRes, CResStruct* pStruct)
     {
         nType = 1;
     }
-    else if (m_bMineTrigger != FALSE)
+    else if (m_bTrap != FALSE)
     {
         nType = 2;
     }
@@ -1060,10 +1060,10 @@ BOOL CSWSTrigger::SaveTrigger(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldFLOAT(pStruct, vVector.m_fZ, "ZOrientation");
     vPosition = m_vPosition;
     pRes->AddList(&cList, pStruct, "Geometry");
-    for (i = 0; i < m_nGeometryPointCount; i++)
+    for (i = 0; i < m_nVertices; i++)
     {
         pRes->AddListElement(&stPoint, &cList, 3);
-        vPoint = m_pGeometry[i] - vPosition;
+        vPoint = m_pvVertices[i] - vPosition;
         pRes->WriteFieldFLOAT(&stPoint, vPoint.m_fX, "PointX");
         pRes->WriteFieldFLOAT(&stPoint, vPoint.m_fY, "PointY");
         pRes->WriteFieldFLOAT(&stPoint, vPoint.m_fZ, "PointZ");
@@ -1085,11 +1085,11 @@ void CSWSTrigger::RemoveFromArea()
     {
         GetArea()->RemoveObjectFromArea(m_nId);
         GetArea()->RemoveSubArea(this);
-        if (GetArea()->m_lstTrapObjectIds.Contains(m_nId) == 1)
+        if (GetArea()->m_pTrapList.Contains(m_nId) == 1)
         {
             unsigned long oidObject = m_nId;
             CSWSArea* pTrapArea = GetArea();
-            pTrapArea->m_lstTrapObjectIds.Remove(oidObject);
+            pTrapArea->m_pTrapList.Remove(oidObject);
         }
     }
     SetArea(NULL);
@@ -1122,7 +1122,7 @@ Vector CSWSTrigger::GetFacingPosition()
 // PC 0x0058CE40  Xbox 0x00203310
 BOOL CSWSTrigger::InTrigger(const Vector& vPosition)
 {
-    if (m_bMineTrigger != FALSE)
+    if (m_bTrap != FALSE)
     {
         Vector vOffset = vPosition - m_vPosition;
         if (vOffset * vOffset <= m_fTrapRadiusRange * m_fTrapRadiusRange)
@@ -1139,8 +1139,8 @@ BOOL CSWSTrigger::InTrigger(const Vector& vPosition)
         int nPoint = m_pPolygonPointOrder[i];
         int nNextPoint = i != nPoints - 1 ? i + 1 : 0;
         nNextPoint = m_pPolygonPointOrder[nNextPoint];
-        Vector* pNextPoint = &m_pGeometry[nNextPoint];
-        Vector* pPoint = &m_pGeometry[nPoint];
+        Vector* pNextPoint = &m_pvVertices[nNextPoint];
+        Vector* pPoint = &m_pvVertices[nPoint];
 
         if (pNextPoint->m_fX != pPoint->m_fX)
         {
@@ -1200,12 +1200,12 @@ void CSWSTrigger::LoadTriggerGeometry(CResGFF* pRes, CResList& list)
     BOOL bSuccess;
     int i;
 
-    m_nGeometryPointCount = pRes->GetListCount(&list);
-    m_nPolygonPointCount = m_nGeometryPointCount;
-    if (m_pGeometry != NULL)
+    m_nVertices = pRes->GetListCount(&list);
+    m_nPolygonPointCount = m_nVertices;
+    if (m_pvVertices != NULL)
     {
-        delete[] m_pGeometry;
-        m_pGeometry = NULL;
+        delete[] m_pvVertices;
+        m_pvVertices = NULL;
     }
     if (m_pPolygonPointOrder != NULL)
     {
@@ -1213,9 +1213,9 @@ void CSWSTrigger::LoadTriggerGeometry(CResGFF* pRes, CResList& list)
         m_pPolygonPointOrder = NULL;
     }
 
-    m_pGeometry = new Vector[m_nGeometryPointCount];
-    m_pPolygonPointOrder = new unsigned long[m_nGeometryPointCount];
-    for (i = 0; i < m_nGeometryPointCount; i++)
+    m_pvVertices = new Vector[m_nVertices];
+    m_pPolygonPointOrder = new unsigned long[m_nVertices];
+    for (i = 0; i < m_nVertices; i++)
     {
         if (pRes->GetListElement(&stPoint, &list, i) != 0 &&
             pRes->GetElementType(&stPoint) == 3)
@@ -1228,7 +1228,7 @@ void CSWSTrigger::LoadTriggerGeometry(CResGFF* pRes, CResList& list)
                 pRes->ReadFieldFLOAT(&stPoint, "PointY", bSuccess, 0.0f);
             vPoint.m_fZ =
                 pRes->ReadFieldFLOAT(&stPoint, "PointZ", bSuccess, 0.0f);
-            m_pGeometry[i] = vPoint + m_vPosition;
+            m_pvVertices[i] = vPoint + m_vPosition;
             m_pPolygonPointOrder[i] = i;
         }
     }

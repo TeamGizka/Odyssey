@@ -359,8 +359,8 @@ public:
     int m_nType;
     int m_nFlags;
 
-    List<CAurObject*> m_lstHits;
-    int m_nMask;
+    List<CAurObject*> m_lIgnoreObjects;
+    int m_nOptions;
     int m_nOutputFlags;
     Vector m_vOutputPosition;
     Vector m_vOutputVector;

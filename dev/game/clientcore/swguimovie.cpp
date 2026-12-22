@@ -125,7 +125,7 @@ void CSWGuiTitleMovies::PopulateMovies()
     for (int i = 1; i < CTlkTable::NUM_CONTENT_PKGS; i++)
     {
         sAlias.Format("live%d", i);
-        if (g_pExoBase->m_pExoAliasList->GetAliasPath(sAlias, 0).GetLength() > 0)
+        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength() > 0)
         {
             sAlias = sAlias + ":movies";
 #ifdef _XBOX

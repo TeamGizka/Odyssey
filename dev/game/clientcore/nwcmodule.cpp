@@ -54,12 +54,12 @@ CSWCModule::CSWCModule()
     m_vCameraPosition = Vector(0.0f, 0.0f, 0.0f);
     m_pModuleCamera = NULL;
     m_nModuleCameraId = 0;
-    m_pInfo = NULL;
+    m_pArea = NULL;
     m_nCameraType = CAMERA_UNINITIALIZED;
     m_bCameraMoved = FALSE;
     m_bCameraFollowTurning = FALSE;
     m_bCameraFollowPaused = FALSE;
-    m_vCameraOffset = Vector(0.0f, 0.0f, 1.0f);
+    m_vViewFollowOffset = Vector(0.0f, 0.0f, 1.0f);
     m_oidCameraTarget = CGameObjectArray::INVALIDOBJID;
     m_fCameraDistance = 0.0f;
     m_fCameraYaw = 0.0f;
@@ -134,8 +134,8 @@ int CSWCModule::LoadModule()
 {
     CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
 
-    m_pInfo = new CSWCArea;
-    if (m_pInfo != NULL)
+    m_pArea = new CSWCArea;
+    if (m_pArea != NULL)
     {
         if (m_pModuleCamera == NULL)
         {
@@ -143,8 +143,8 @@ int CSWCModule::LoadModule()
         }
         if (m_pModuleCamera == NULL)
         {
-            delete m_pInfo;
-            m_pInfo = NULL;
+            delete m_pArea;
+            m_pArea = NULL;
             return 0;
         }
 
@@ -170,8 +170,8 @@ int CSWCModule::LoadModule()
             {
                 delete m_pModuleCamera;
                 m_pModuleCamera = NULL;
-                delete m_pInfo;
-                m_pInfo = NULL;
+                delete m_pArea;
+                m_pArea = NULL;
                 return 0;
             }
         }
@@ -190,8 +190,8 @@ int CSWCModule::LoadModule()
 
         delete m_pModuleCamera;
         m_pModuleCamera = NULL;
-        delete m_pInfo;
-        m_pInfo = NULL;
+        delete m_pArea;
+        m_pArea = NULL;
     }
     return 0;
 }
@@ -285,7 +285,7 @@ void CSWCModule::SetCameraFollow(unsigned long oidTarget, BOOL bSnap)
                                         pFollow->m_fYaw = m_fCameraYaw;
                                         pFollow->m_fPitch = m_fCameraPitch;
                                     }
-                                    pFollow->m_vOffset = m_vCameraOffset;
+                                    pFollow->m_vOffset = m_vViewFollowOffset;
                                 }
                             }
                             pApp = g_pAppManager->m_pClientExoApp;
@@ -655,7 +655,7 @@ int CSWCModule::GetNextCameraPosition(float fTimeStep, Vector* pPosition)
     float fSpring = 1.0f - powf(0.5f, fTimeStep * 750.0f);
     Vector vPosition;
     vPosition = (1.0f - fSpring) * m_vCameraPosition +
-                fSpring * (m_vCameraOffset + pModel->GetPosition());
+                fSpring * (m_vViewFollowOffset + pModel->GetPosition());
     qTarget = YawPitchRoll(fYaw, fPitch, 0.0f);
     Quaternion qOrientation;
     qOrientation = normalize(
@@ -672,7 +672,7 @@ void CSWCModule::SetTimeOfDayState(unsigned char nState, unsigned long nTime)
     CSWCArea* pCurrentArea;
     int nHours;
 
-    pArea = m_pInfo;
+    pArea = m_pArea;
     if (pArea != NULL)
     {
         switch (nState)
@@ -685,22 +685,22 @@ void CSWCModule::SetTimeOfDayState(unsigned char nState, unsigned long nTime)
             break;
         case 3:
             pArea->SetAsNight();
-            m_pInfo->SetAsDawn();
+            m_pArea->SetAsDawn();
             break;
         case 4:
             pArea->SetAsDay();
-            m_pInfo->SetAsDusk();
+            m_pArea->SetAsDusk();
             break;
         }
     }
     if (m_nTimeOfDayState != nState)
     {
-        pCurrentArea = m_pInfo;
+        pCurrentArea = m_pArea;
         m_nTimeOfDayState = nState;
         if (pCurrentArea != NULL)
         {
             pCurrentArea->UpdateSoundObjectsTimeOfDay();
-            m_pInfo->m_pAmbientSound->UpdateTimeOfDay();
+            m_pArea->m_pAmbientSound->UpdateTimeOfDay();
         }
     }
     nHours = m_nTimeOfDayHour;
@@ -730,9 +730,9 @@ void CSWCModule::UpdateCameraModeChaseCam()
         pFollow = NULL;
     }
     pScene = NULL;
-    if (m_pInfo != NULL)
+    if (m_pArea != NULL)
     {
-        pScene = m_pInfo->m_pScene;
+        pScene = m_pArea->m_pScene;
     }
     pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
     if (pScene != NULL && pPlayer != NULL)
@@ -753,8 +753,8 @@ void CSWCModule::UpdateCameraModeChaseCam()
                     g_fMaxDist = 20.0f;
                     g_fMinPitch = 1.0f;
                     g_fMaxPitch = 50.0f;
-                    m_vCameraOffset = Vector(0.0f, 0.0f, 1.0f);
-                    pFollowMode->m_vOffset = m_vCameraOffset;
+                    m_vViewFollowOffset = Vector(0.0f, 0.0f, 1.0f);
+                    pFollowMode->m_vOffset = m_vViewFollowOffset;
                     m_pModuleCamera->GetClipDist(fNear, fFar);
                     m_pModuleCamera->SetClipDist(fNear, 45.0f);
                     pFollowMode->m_fPitch = 50.0f;
@@ -865,8 +865,8 @@ void CSWCModule::UpdateCameraModeBG()
                 g_fMaxDist = 20.0f;
                 g_fMinPitch = 1.0f;
                 g_fMaxPitch = 50.0f;
-                m_vCameraOffset = Vector(0.0f, 0.0f, 1.0f);
-                pFollow->m_vOffset = m_vCameraOffset;
+                m_vViewFollowOffset = Vector(0.0f, 0.0f, 1.0f);
+                pFollow->m_vOffset = m_vViewFollowOffset;
                 m_pModuleCamera->GetClipDist(fNear, fFar);
                 m_pModuleCamera->SetClipDist(fNear, 45.0f);
                 pFollow->m_fDistance = 20.0f;
@@ -880,9 +880,9 @@ void CSWCModule::UpdateCameraModeBG()
 void CSWCModule::UpdateCameraModeEQ(float fTimeStep)
 {
     CAurScene* pScene = NULL;
-    if (m_pInfo != NULL)
+    if (m_pArea != NULL)
     {
-        pScene = m_pInfo->m_pScene;
+        pScene = m_pArea->m_pScene;
     }
     CSWCCreature* pPlayer =
         g_pAppManager->GetClientExoApp()->GetPlayerCreature();
@@ -908,8 +908,8 @@ void CSWCModule::UpdateCameraModeEQ(float fTimeStep)
             g_fMaxDist = 6.0f;
             g_fMinPitch = 1.0f;
             g_fMaxPitch = 62.0f;
-            m_vCameraOffset = Vector(0.0f, 0.0f, 2.0f);
-            pFollow->m_vOffset = m_vCameraOffset;
+            m_vViewFollowOffset = Vector(0.0f, 0.0f, 2.0f);
+            pFollow->m_vOffset = m_vViewFollowOffset;
             float fNear;
             float fFar;
             m_pModuleCamera->GetClipDist(fNear, fFar);
@@ -1065,7 +1065,7 @@ float CSWCModule::SetAnimatedCamera(unsigned short nAnimation,
         }
         pCamera = m_pModuleCamera;
         pCamera->SetClipDist(0.1f, 10000.0f);
-        pScene = m_pInfo->m_pScene;
+        pScene = m_pArea->m_pScene;
         m_pAnimatedCamera->AttachToScene((Scene*)pScene);
         pObject = g_pAppManager->m_pClientExoApp->GetGameObject(oidTarget);
         if (pObject != NULL)
@@ -1375,7 +1375,7 @@ CSWMiniGame* CSWCModule::GetMiniGame()
 {
     CSWCArea* pArea;
 
-    pArea = m_pInfo;
+    pArea = m_pArea;
     if (pArea != NULL)
     {
         return pArea->m_pMiniGame;
@@ -1497,11 +1497,11 @@ void CSWCModule::UpdateCameraFollow(float fTimeDelta)
 CSWCModule::~CSWCModule()
 {
     m_sModuleTitle = "";
-    if (m_pInfo != NULL)
+    if (m_pArea != NULL)
     {
-        m_pInfo->UnloadArea();
-        delete m_pInfo;
-        m_pInfo = NULL;
+        m_pArea->UnloadArea();
+        delete m_pArea;
+        m_pArea = NULL;
     }
     if (m_pModuleCamera != NULL)
     {
@@ -1662,9 +1662,9 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
     }
 
     CAurScene* pScene = NULL;
-    if (m_pInfo != NULL)
+    if (m_pArea != NULL)
     {
-        pScene = m_pInfo->m_pScene;
+        pScene = m_pArea->m_pScene;
     }
     CSWCCreature* pCreature =
         g_pAppManager->GetClientExoApp()->GetPlayerCreature();
@@ -1676,7 +1676,7 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
         vInitialCamera = m_pModuleCamera->GetPosition();
         Vector vTarget;
         vTarget = pCreature->m_vPosition;
-        vTarget = vTarget + m_vCameraOffset;
+        vTarget = vTarget + m_vViewFollowOffset;
         Vector vDifference;
         vDifference = vTarget - vInitialCamera;
         if (vDifference * vDifference > 0.0f)
@@ -1727,7 +1727,7 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
                     hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
                     BOOL bHit;
                     if (useclearlineofsight)
-                        bHit = !m_pInfo->ClearLineOfSightOneWay(vNext, vMaxPosition, &vHit);
+                        bHit = !m_pArea->ClearLineOfSightOneWay(vNext, vMaxPosition, &vHit);
                     else
                         bHit = pScene->HitCheck(vNext, vMaxPosition, &vHit, &hitInfo);
                     if (bHit)
@@ -1736,7 +1736,7 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
                         hitInfo.Reset(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
                         hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
                         if (useclearlineofsight)
-                            bHit = !m_pInfo->ClearLineOfSightOneWay(vHit, vNext, &vReverseHit);
+                            bHit = !m_pArea->ClearLineOfSightOneWay(vHit, vNext, &vReverseHit);
                         else
                             bHit = pScene->HitCheck(vHit, vNext, &vReverseHit, &hitInfo);
                     }
@@ -1745,7 +1745,7 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
                         hitInfo.Reset(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
                         hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
                         if (useclearlineofsight)
-                            bHit = !m_pInfo->ClearLineOfSightOneWay(vMaxPosition, vNext, &vReverseHit);
+                            bHit = !m_pArea->ClearLineOfSightOneWay(vMaxPosition, vNext, &vReverseHit);
                         else
                             bHit = pScene->HitCheck(vMaxPosition, vNext, &vReverseHit, &hitInfo);
                     }
@@ -1765,7 +1765,7 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
                 hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
                 BOOL bHit;
                 if (useclearlineofsight)
-                    bHit = !m_pInfo->ClearLineOfSightOneWay(vNext, vTarget, &vHit);
+                    bHit = !m_pArea->ClearLineOfSightOneWay(vNext, vTarget, &vHit);
                 else
                     bHit = pScene->HitCheck(vNext, vTarget, &vHit, &hitInfo);
                 if (bHit)
@@ -1774,7 +1774,7 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
                     hitInfo.Reset(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
                     hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
                     if (useclearlineofsight)
-                        bHit = !m_pInfo->ClearLineOfSightOneWay(vHit, vNext, &vReverseHit);
+                        bHit = !m_pArea->ClearLineOfSightOneWay(vHit, vNext, &vReverseHit);
                     else
                         bHit = pScene->HitCheck(vHit, vNext, &vReverseHit, &hitInfo);
                 }
@@ -1783,7 +1783,7 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
                     hitInfo.Reset(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
                     hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
                     if (useclearlineofsight)
-                        bHit = !m_pInfo->ClearLineOfSightOneWay(vTarget, vNext, &vReverseHit);
+                        bHit = !m_pArea->ClearLineOfSightOneWay(vTarget, vNext, &vReverseHit);
                     else
                         bHit = pScene->HitCheck(vTarget, vNext, &vReverseHit, &hitInfo);
                 }
@@ -1805,14 +1805,14 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
                     if (m_pModuleCamera->GetDist() < fOldDist)
                     {
                         if (useclearlineofsight)
-                            bHit = !m_pInfo->ClearLineOfSightOneWay(vNext, vLimit, &vHit);
+                            bHit = !m_pArea->ClearLineOfSightOneWay(vNext, vLimit, &vHit);
                         else
                             bHit = pScene->HitCheck(vNext, vLimit, &vHit, &hitInfo);
                     }
                     else
                     {
                         if (useclearlineofsight)
-                            bHit = !m_pInfo->ClearLineOfSightOneWay(vLimit, vNext, &vHit);
+                            bHit = !m_pArea->ClearLineOfSightOneWay(vLimit, vNext, &vHit);
                         else
                             bHit = pScene->HitCheck(vLimit, vNext, &vHit, &hitInfo);
                     }
@@ -1904,9 +1904,9 @@ float CSWCModule::UpdatePushCameraCollision(float fTimeDelta, float fZoom)
     }
 
     CAurScene* pScene = NULL;
-    if (m_pInfo != NULL)
+    if (m_pArea != NULL)
     {
-        pScene = m_pInfo->m_pScene;
+        pScene = m_pArea->m_pScene;
     }
     CSWCCreature* pCreature =
         g_pAppManager->GetClientExoApp()->GetPlayerCreature();
@@ -1918,7 +1918,7 @@ float CSWCModule::UpdatePushCameraCollision(float fTimeDelta, float fZoom)
         vInitialCamera = m_pModuleCamera->GetPosition();
         Vector vTarget;
         vTarget = pCreature->m_vPosition;
-        vTarget = vTarget + m_vCameraOffset;
+        vTarget = vTarget + m_vViewFollowOffset;
         Vector vDifference;
         vDifference = vTarget - vInitialCamera;
         if (vDifference * vDifference > 0.0f)
@@ -1964,7 +1964,7 @@ float CSWCModule::UpdatePushCameraCollision(float fTimeDelta, float fZoom)
             hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
             BOOL bHit;
             if (useclearlineofsight)
-                bHit = !m_pInfo->ClearLineOfSightOneWay(vTarget, vNext, &vHit);
+                bHit = !m_pArea->ClearLineOfSightOneWay(vTarget, vNext, &vHit);
             else
                 bHit = pScene->HitCheck(vTarget, vNext, &vHit, &hitInfo);
             if (bHit)
@@ -1983,14 +1983,14 @@ float CSWCModule::UpdatePushCameraCollision(float fTimeDelta, float fZoom)
                 if (m_pModuleCamera->GetDist() < fOldDist)
                 {
                     if (useclearlineofsight)
-                        bHit = !m_pInfo->ClearLineOfSightOneWay(vNext, vLimit, &vHit);
+                        bHit = !m_pArea->ClearLineOfSightOneWay(vNext, vLimit, &vHit);
                     else
                         bHit = pScene->HitCheck(vNext, vLimit, &vHit, &hitInfo);
                 }
                 else
                 {
                     if (useclearlineofsight)
-                        bHit = !m_pInfo->ClearLineOfSightOneWay(vLimit, vNext, &vHit);
+                        bHit = !m_pArea->ClearLineOfSightOneWay(vLimit, vNext, &vHit);
                     else
                         bHit = pScene->HitCheck(vLimit, vNext, &vHit, &hitInfo);
                 }
@@ -2081,7 +2081,7 @@ BOOL CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
     }
     m_bCameraFollowPaused = TRUE;
     m_bCameraFollowTurning = FALSE;
-    if (m_pInfo == NULL)
+    if (m_pArea == NULL)
     {
         return FALSE;
     }
@@ -2112,12 +2112,12 @@ BOOL CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
     {
         return FALSE;
     }
-    pScene = m_pInfo->m_pScene;
+    pScene = m_pArea->m_pScene;
     if (pScene == NULL)
     {
         return FALSE;
     }
-    vTarget = pTarget->m_vPosition + m_vCameraOffset;
+    vTarget = pTarget->m_vPosition + m_vViewFollowOffset;
     hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
     if (pScene->HitCheck(vPosition, vTarget, &vHit, &hitInfo) == 0)
     {
@@ -2165,7 +2165,7 @@ void CSWCModule::Update(float fTimeDelta)
     CAurBehavior* pBehavior;
     CAurBehaviorCameraFollow* pFollow;
 
-    if (m_pInfo != NULL)
+    if (m_pArea != NULL)
     {
         if (m_pModuleCamera != NULL)
         {
@@ -2190,7 +2190,7 @@ void CSWCModule::Update(float fTimeDelta)
             {
                 m_fTimeOfDay = fTimeDelta + m_fTimeOfDay;
             }
-            m_pInfo->Update(fTimeDelta);
+            m_pArea->Update(fTimeDelta);
             if (g_pAppManager->m_pClientExoApp->GetSWGuiManager()->m_nBackgroundPanels <= 0)
             {
                 m_pModuleCamera->RenderScene();

@@ -34,7 +34,7 @@ CTwoDimArrays::CTwoDimArrays()
     m_pRanges = 0;
     m_pItemPropDef = 0;
     m_ppIPRPCostTables = 0;
-    m_nIPRPCostTableCount = 0;
+    m_nNumIPRPCostTables = 0;
     m_ppIPRPParamTables = 0;
     m_nIPRPParamTableCount = 0;
     m_pAmbientMusic = 0;
@@ -248,7 +248,7 @@ CTwoDimArrays::~CTwoDimArrays()
     m_pItemPropDef = 0;
     delete[] m_ppIPRPCostTables;
     m_ppIPRPCostTables = 0;
-    m_nIPRPCostTableCount = 0;
+    m_nNumIPRPCostTables = 0;
     delete[] m_ppIPRPParamTables;
     m_ppIPRPParamTables = 0;
     m_nIPRPParamTableCount = 0;
@@ -1631,12 +1631,12 @@ BOOL CTwoDimArrays::LoadIPRPCostTables()
     if (pTable != 0 && pTable->Load2DArray() != 0)
     {
         int nTableCount = pTable->m_nNumRows;
-        m_nIPRPCostTableCount = nTableCount;
+        m_nNumIPRPCostTables = nTableCount;
 
         CExoString sResRef;
-        m_ppIPRPCostTables = new C2DA*[m_nIPRPCostTableCount];
+        m_ppIPRPCostTables = new C2DA*[m_nNumIPRPCostTables];
 
-        for (int i = 0; i < m_nIPRPCostTableCount; i++)
+        for (int i = 0; i < m_nNumIPRPCostTables; i++)
         {
             m_ppIPRPCostTables[i] = 0;
             bClientLoad = TRUE;
@@ -1671,7 +1671,7 @@ BOOL CTwoDimArrays::UnLoadIPRPCostTables()
 {
     if (m_ppIPRPCostTables != 0)
     {
-        for (int i = 0; i < m_nIPRPCostTableCount; i++)
+        for (int i = 0; i < m_nNumIPRPCostTables; i++)
         {
             if (m_ppIPRPCostTables[i] != 0)
             {
@@ -1690,7 +1690,7 @@ C2DA* CTwoDimArrays::GetIPRPCostTable(unsigned char nTable)
 {
     C2DA* pResult = 0;
 
-    if (nTable < m_nIPRPCostTableCount)
+    if (nTable < m_nNumIPRPCostTables)
     {
         if (m_ppIPRPCostTables != 0)
         {

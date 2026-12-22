@@ -71,7 +71,7 @@ public:
 
     BOOL GetTrapped() { return m_bTrapFlag; }
     BOOL GetDisarmable() { return m_bTrapDisarmable; }
-    CExoArrayList<unsigned long>* GetCreatureList() { return &m_lstTrapDetectedBy; }
+    CExoArrayList<unsigned long>* GetCreatureList() { return &m_poidCreatures; }
     CExoLocString& GetTransitionDestination()
     {
         return m_locTransitionDestination;
@@ -123,7 +123,7 @@ public:
     CExoString m_sKeyName;
     BOOL m_bKeyRequired;
 
-    CExoArrayList<unsigned long> m_lstTrapDetectedBy;
+    CExoArrayList<unsigned long> m_poidCreatures;
     BOOL m_bTrapFlag;
 
     unsigned char m_nDisarmDC;

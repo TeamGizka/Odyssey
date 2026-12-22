@@ -518,13 +518,13 @@ void Material::LoadTextures(Part* pPart)
 
     if (pTriMesh != 0)
     {
-        PartTriMeshData* pData = (PartTriMeshData*)pTriMesh->m_pNode;
+        PartTriMeshData* pData = (PartTriMeshData*)pTriMesh->m_pMdlNode;
         sTexture0 = pData->m_sTexture0;
         sTexture1 = pData->m_sTexture1;
     }
     else if (pEmitter != 0)
     {
-        sTexture0 = ((MdlNodeEmitter*)pEmitter->m_pNode)->m_sTexture;
+        sTexture0 = ((MdlNodeEmitter*)pEmitter->m_pMdlNode)->m_sTexture;
     }
     else
     {

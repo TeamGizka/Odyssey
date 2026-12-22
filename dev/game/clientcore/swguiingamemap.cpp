@@ -180,7 +180,7 @@ void CSWGuiInGameMap::OnXButton(CSWGuiControl* pControl)
 void CSWGuiInGameMap::OnPanelAdded()
 {
     CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
-    CSWCArea* pClientArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo;
+    CSWCArea* pClientArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     CExoString sAreaName = pClientArea->m_sAreaName;
     m_lblArea.m_cText.m_cParams.SetText(sAreaName);
 
@@ -261,10 +261,10 @@ void CSWGuiInGameMap::OnPanelAdded()
         CSWSArea* pArea = pPlayerCreature->GetArea();
         int nIndex;
         pArea->GetFirstObjectIndiceByX(&nIndex, fMinX);
-        for (; m_bPartySelection && nIndex < pArea->m_lstObjectIds.num; nIndex++)
+        for (; m_bPartySelection && nIndex < pArea->m_aGameObjects.num; nIndex++)
         {
             CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()
-                ->GetCreatureByGameObjectID(pArea->m_lstObjectIds.element[nIndex]);
+                ->GetCreatureByGameObjectID(pArea->m_aGameObjects.element[nIndex]);
             if (pCreature != NULL)
             {
                 for (i = 0; i < g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters(); i++)
@@ -338,9 +338,9 @@ CExoString CSWGuiMapHider::InitializeMapNotes(int nMapMode)
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
     CSWSArea* pArea = g_pAppManager->m_pServerExoApp->GetModule()->GetArea();
-    for (int i = 0; i < pArea->m_lstObjectIds.num; i++)
+    for (int i = 0; i < pArea->m_aGameObjects.num; i++)
     {
-        unsigned long oidObject = pArea->m_lstObjectIds.element[i];
+        unsigned long oidObject = pArea->m_aGameObjects.element[i];
         CGameObject* pObject;
         if (pObjectArray->GetGameObject(oidObject, &pObject) ==
             CGameObjectArray::SUCCESS)

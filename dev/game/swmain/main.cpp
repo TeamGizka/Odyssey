@@ -2168,15 +2168,15 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004041
                     AurDisableHeadLight();
 
                 g_nStartTimer =
-                    g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
                 g_bExitProgram |= g_pAppManager->m_pClientExoApp->MainLoop();
                 g_nEndTimer =
-                    g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
                 g_ClientUpdateTime =
                     (float)(g_nEndTimer - g_nStartTimer) * 0.001f;
 
                 g_nStartTimer =
-                    g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
                 for (int i = 0; i < 1; ++i)
                 {
                     if (g_pAppManager->m_pServerExoApp != NULL)
@@ -2190,7 +2190,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004041
                     }
                 }
                 g_nEndTimer =
-                    g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
                 g_ServerUpdateTime =
                     (float)(g_nEndTimer - g_nStartTimer) * 0.001f;
 
@@ -2234,20 +2234,20 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004041
                     float fTargetMs = 1000.0f / displayFPS;
 
                     g_nFpsCheckTimer =
-                        g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+                        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
                     if ((float)(g_nFpsCheckTimer - g_nFpsFrameTimer) * 0.001f <
                         fTargetMs)
                     {
                         do
                         {
-                            g_nFpsCheckTimer = g_pExoBase->m_pExoTimers
+                            g_nFpsCheckTimer = g_pExoBase->m_pcExoTimers
                                                    ->GetHighResolutionTimer();
                         } while ((float)(g_nFpsCheckTimer - g_nFpsFrameTimer) *
                                      0.001f <
                                  fTargetMs);
                     }
                     g_nFpsFrameTimer =
-                        g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+                        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
                 }
             }
         } while (g_bExitProgram == FALSE);
@@ -2822,7 +2822,7 @@ int main()
         else if (cParams.m_nModuleTrans ==
                  KOTOR_LAUNCH_DATA::MODULETRANS_LOADGAME)
         {
-            g_pExoBase->m_pExoAliasList->ChangePath("SAVES",
+            g_pExoBase->m_pcExoAliasList->ChangePath("SAVES",
                                                 cParams.GetXboxSavePath());
 
             CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
@@ -2922,12 +2922,12 @@ int main()
         else
             AurDisableHeadLight();
 
-        g_nStartTimer = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+        g_nStartTimer = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
         g_bExitProgram |= g_pAppManager->m_pClientExoApp->MainLoop();
-        g_nEndTimer = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+        g_nEndTimer = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
         g_ClientUpdateTime = (float)(g_nEndTimer - g_nStartTimer) * 0.001f;
 
-        g_nStartTimer = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+        g_nStartTimer = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
         for (int i = 0; i < 1; ++i)
         {
             if (g_pAppManager->m_pServerExoApp != NULL)
@@ -2942,7 +2942,7 @@ int main()
                 }
             }
         }
-        g_nEndTimer = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+        g_nEndTimer = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
         g_ServerUpdateTime = (float)(g_nEndTimer - g_nStartTimer) * 0.001f;
 
         if (g_cConsole.m_bActive != 0)
@@ -2975,19 +2975,19 @@ int main()
             float fTargetMs = 1000.0f / displayFPS;
 
             g_nFpsCheckTimer =
-                g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
             if ((float)(g_nFpsCheckTimer - g_nFpsFrameTimer) * 0.001f <
                 fTargetMs)
             {
                 do
                 {
                     g_nFpsCheckTimer =
-                        g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+                        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
                 } while ((float)(g_nFpsCheckTimer - g_nFpsFrameTimer) * 0.001f <
                          fTargetMs);
             }
             g_nFpsFrameTimer =
-                g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
         }
     }
 

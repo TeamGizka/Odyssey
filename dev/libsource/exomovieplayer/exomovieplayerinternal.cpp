@@ -427,7 +427,7 @@ BOOL CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
         {
             m_sMovieFileName.Format("MOVIES:%s", m_sMovieFileName.CStr());
         }
-        m_sMovieFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(
+        m_sMovieFileName = g_pExoBase->m_pcExoAliasList->ResolveFileName(
             m_sMovieFileName, RESTYPE_BIK);
     }
     else
@@ -446,8 +446,8 @@ BOOL CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
         sMessage = "CExoMoviePlayerInternal::CExoMoviePlayerInternal()  Can't "
                    "open movie: ";
         sMessage = sMessage + m_sMovieFileName;
-        g_pExoBase->m_pExoDebug->Warning(1083, "exomovieplayerinternal.cpp",
-                                         sMessage.CStr());
+        g_pExoBase->m_pcExoDebug->Warning(1083, "exomovieplayerinternal.cpp",
+                                          sMessage.CStr());
         ShutDown();
         m_bMoviePlaying = FALSE;
         return FALSE;
@@ -598,7 +598,7 @@ int CExoMoviePlayerInternal::PlayMoviesAsync(const CExoArrayList<CExoString>& ls
         m_lstSkippable = *pSkippable;
         if (m_lstMovies.num > m_lstSkippable.num)
         {
-            g_pExoBase->m_pExoDebug->Warning(1619, "exomovieplayerinternal.cpp",
+            g_pExoBase->m_pcExoDebug->Warning(1619, "exomovieplayerinternal.cpp",
                 "CExoMoviePlayerInternal::PlayMoviesAsync(): More movies specified than skippable flags.");
         }
     }

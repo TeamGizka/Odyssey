@@ -30,7 +30,7 @@ CExoLinkedListNode* CExoLinkedListInternal::AddAfter(
 {
     if (!pPosition)
     {
-        g_pExoBase->m_pExoDebug->Warning(
+        g_pExoBase->m_pcExoDebug->Warning(
             147, "exolinkedlistinternal.cpp",
             "CExoLinkedListInternal::AddAfter() Position parameter is NULL");
         return 0;
@@ -55,7 +55,7 @@ CExoLinkedListNode* CExoLinkedListInternal::AddBefore(
 {
     if (!pPosition)
     {
-        g_pExoBase->m_pExoDebug->Warning(
+        g_pExoBase->m_pcExoDebug->Warning(
 #ifdef _XBOX
             193, "exolinkedlistinternal.cpp",
 #else
@@ -83,7 +83,7 @@ void* CExoLinkedListInternal::GetAtPos(CExoLinkedListNode* pPosition) const
 {
     if (!pPosition)
     {
-        g_pExoBase->m_pExoDebug->Warning(
+        g_pExoBase->m_pcExoDebug->Warning(
 #ifdef _XBOX
             238, "exolinkedlistinternal.cpp",
 #else
@@ -99,7 +99,7 @@ void* CExoLinkedListInternal::GetNext(CExoLinkedListNode*& pPosition) const
 {
     if (!pPosition)
     {
-        g_pExoBase->m_pExoDebug->Warning(
+        g_pExoBase->m_pcExoDebug->Warning(
 #ifdef _XBOX
             257, "exolinkedlistinternal.cpp",
 #else
@@ -122,7 +122,7 @@ void* CExoLinkedListInternal::GetPrev(CExoLinkedListNode*& pPosition) const
 {
     if (!pPosition)
     {
-        g_pExoBase->m_pExoDebug->Warning(
+        g_pExoBase->m_pcExoDebug->Warning(
 #ifdef _XBOX
             283, "exolinkedlistinternal.cpp",
 #else
@@ -145,7 +145,7 @@ void* CExoLinkedListInternal::Remove(CExoLinkedListNode* pPosition)
 {
     if (!pPosition)
     {
-        g_pExoBase->m_pExoDebug->Warning(
+        g_pExoBase->m_pcExoDebug->Warning(
 #ifdef _XBOX
             309, "exolinkedlistinternal.cpp",
 #else
@@ -175,7 +175,7 @@ void* CExoLinkedListInternal::RemoveHead()
     CExoLinkedListNode* pNode = m_pHead;
     if (!pNode)
     {
-        g_pExoBase->m_pExoDebug->Warning(
+        g_pExoBase->m_pcExoDebug->Warning(
 #ifdef _XBOX
             359, "exolinkedlistinternal.cpp",
 #else
@@ -200,7 +200,7 @@ void* CExoLinkedListInternal::RemoveTail()
     CExoLinkedListNode* pNode = m_pTail;
     if (!pNode)
     {
-        g_pExoBase->m_pExoDebug->Warning(
+        g_pExoBase->m_pcExoDebug->Warning(
 #ifdef _XBOX
             397, "exolinkedlistinternal.cpp",
 #else

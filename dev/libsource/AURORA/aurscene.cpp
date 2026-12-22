@@ -255,8 +255,8 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
     if (pEmitter1->m_pAurObject && pEmitter2->m_pAurObject &&
         pEmitter1->m_pAurObject == pEmitter2->m_pAurObject)
     {
-        MdlNodeEmitter* pNode1 = pEmitter1->m_pNode->AsMdlNodeEmitter();
-        MdlNodeEmitter* pNode2 = pEmitter2->m_pNode->AsMdlNodeEmitter();
+        MdlNodeEmitter* pNode1 = pEmitter1->m_pMdlNode->AsMdlNodeEmitter();
+        MdlNodeEmitter* pNode2 = pEmitter2->m_pMdlNode->AsMdlNodeEmitter();
         return pNode1->m_nRenderOrder - pNode2->m_nRenderOrder;
     }
 
@@ -356,7 +356,7 @@ void SetPartTextureRotate(Part* pPart, int nRotation)
     PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
     if (pTriMesh)
     {
-        if (((MdlNodeTriMesh*)pTriMesh->m_pNode)->m_bRotateTexture)
+        if (((MdlNodeTriMesh*)pTriMesh->m_pMdlNode)->m_bRotateTexture)
             pTriMesh->RotateTexture(nRotation * TILE_ROTATION_DEGREES);
     }
     for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
@@ -599,7 +599,7 @@ void CollapsePartTree(Gob* pGob, Part* pPart, List<Part*>& lstParts,
         PartReference* pReference = pCurrentPart->AsPartReference();
         if (pReference && pRoom && pScene)
         {
-            char* sRefModel = ((MdlNodeReference*)pReference->m_pNode)->m_sRefModel;
+            char* sRefModel = ((MdlNodeReference*)pReference->m_pMdlNode)->m_sRefModel;
             Gob* pReferenceObject = (Gob*)NewCAurObject(sRefModel, "", 0, 0);
             if (pReferenceObject)
             {
@@ -615,7 +615,7 @@ void CollapsePartTree(Gob* pGob, Part* pPart, List<Part*>& lstParts,
         for (int j = 0; j < pCurrentPart->m_lstChildren.m_nCount; j++)
         {
             Part* pChild = pCurrentPart->m_lstChildren[j];
-            if (pGob && stricmp(pChild->m_pNode->TranslateNodeName(), sAnimatedPart) == 0)
+            if (pGob && stricmp(pChild->m_pMdlNode->TranslateNodeName(), sAnimatedPart) == 0)
             {
                 pAnimatedPart = pChild;
             }
@@ -864,7 +864,7 @@ void ExpandReferenceParts(Part* pPart)
     PartReference* pReference = pPart->AsPartReference();
     if (pReference)
     {
-        MdlNodeReference* pNode = (MdlNodeReference*)pReference->m_pNode;
+        MdlNodeReference* pNode = (MdlNodeReference*)pReference->m_pMdlNode;
         Model* pModel = FindModel(pNode->m_sRefModel);
         pReference->m_lstChildren.Add(
             CreateInstanceTree(pModel->m_pRootNode, 0));
@@ -897,8 +897,8 @@ void CHitInfo::Reset(int nType, int nFlags, int nMask)
 {
     m_nType = nType;
     m_nFlags = nFlags;
-    m_nMask = nMask;
-    m_lstHits.m_nCount = 0;
+    m_nOptions = nMask;
+    m_lIgnoreObjects.m_nCount = 0;
     m_nResult = 0;
     m_bIgnoreCharacters = 0;
     m_bIgnoreFaded = 1;
@@ -1456,28 +1456,28 @@ bool ProcessTilePart(TileData* pTile, Part* pPart, char* sName)
     char sPartName[64];
     strcpy(sPartName, sName);
     strcat(sPartName, "ml1");
-    if (stricmp(pPart->m_pNode->TranslateNodeName(), sPartName) == 0)
+    if (stricmp(pPart->m_pMdlNode->TranslateNodeName(), sPartName) == 0)
     {
         pTile->m_pMainLight = pPart->AsPartLight();
         return true;
     }
     strcpy(sPartName, sName);
     strcat(sPartName, "ml2");
-    if (stricmp(pPart->m_pNode->TranslateNodeName(), sPartName) == 0)
+    if (stricmp(pPart->m_pMdlNode->TranslateNodeName(), sPartName) == 0)
     {
         pTile->m_pSourceLight = pPart->AsPartLight();
         return true;
     }
     strcpy(sPartName, sName);
     strcat(sPartName, "sl1");
-    if (stricmp(pPart->m_pNode->TranslateNodeName(), sPartName) == 0)
+    if (stricmp(pPart->m_pMdlNode->TranslateNodeName(), sPartName) == 0)
     {
         pTile->m_pFlamePart1 = pPart;
         return true;
     }
     strcpy(sPartName, sName);
     strcat(sPartName, "sl2");
-    if (stricmp(pPart->m_pNode->TranslateNodeName(), sPartName) == 0)
+    if (stricmp(pPart->m_pMdlNode->TranslateNodeName(), sPartName) == 0)
     {
         pTile->m_pFlamePart2 = pPart;
         return true;
@@ -1571,7 +1571,7 @@ int Scene::SetCurrentRoom(int nRoom)
 void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vMinimum,
                            List<List<CAurTriangleBin*> >& lstBins)
 {
-    MdlNodeTriMesh* pNode = pAABB->m_pNode->AsMdlNodeTriMesh();
+    MdlNodeTriMesh* pNode = pAABB->m_pMdlNode->AsMdlNodeTriMesh();
     Vector vPosition;
     Quaternion qOrientation;
     pAABB->GetWorld(vPosition, qOrientation);
@@ -1799,12 +1799,12 @@ CAurObject* Scene::HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit,
             continue;
 
 #ifdef _XBOX
-        if (!pHitInfo->m_lstHits.Contains(pGob))
+        if (!pHitInfo->m_lIgnoreObjects.Contains(pGob))
 #else
         int nFound = 0;
-        for (int j = 0; j < pHitInfo->m_lstHits.m_nCount; j++)
+        for (int j = 0; j < pHitInfo->m_lIgnoreObjects.m_nCount; j++)
         {
-            if (pHitInfo->m_lstHits.m_pList[j] == pGob)
+            if (pHitInfo->m_lIgnoreObjects.m_pList[j] == pGob)
                 nFound++;
         }
         if (!nFound)
@@ -3313,7 +3313,7 @@ Gob* Scene::SpawnRoom(char* sName, const Vector& vPosition,
             if (!pTriMesh->AsPartAnimMesh())
             {
                 ComputePartBBox(pTriMesh);
-                if (!pTriMesh->m_pNode->AsMdlNodeTriMesh()->m_bIsBackgroundGeometry)
+                if (!pTriMesh->m_pMdlNode->AsMdlNodeTriMesh()->m_bIsBackgroundGeometry)
                 {
                     pRoom->m_vMaximum = VectorMax(pRoom->m_vMaximum, pTriMesh->m_vMaximum);
                     pRoom->m_vMinimum = VectorMin(pRoom->m_vMinimum, pTriMesh->m_vMinimum);
@@ -3715,13 +3715,13 @@ void Scene::RenderLensFlares()
         {
             PartLight* pLight = lights.m_pList[i];
             Vector vToLight = pLight->m_vWorldPosition - CurrentCamera->m_vPosition;
-            if (!(magnitude(vToLight) > ((MdlNodeLight*)pLight->m_pNode)->m_fFlareRadius))
+            if (!(magnitude(vToLight) > ((MdlNodeLight*)pLight->m_pMdlNode)->m_fFlareRadius))
             {
                 if (hitcheckflare)
                 {
                     static Vector impact;
                     CHitInfo* pHitInfo = new CHitInfo(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
-                    pHitInfo->m_nMask = 0;
+                    pHitInfo->m_nOptions = 0;
                     pHitInfo->m_nResult = 1;
                     int nHit = reverseflarehit ?
                         HitCheck(CurrentCamera->m_vPosition, pLight->m_vWorldPosition,
@@ -3752,7 +3752,7 @@ void Scene::RenderLensFlares()
 
                 }
 
-                MdlNodeLight* pNode = (MdlNodeLight*)pLight->m_pNode;
+                MdlNodeLight* pNode = (MdlNodeLight*)pLight->m_pMdlNode;
                 Vector vDirection = -CurrentCamera->m_qOrientation *
                                     (pLight->m_vWorldPosition - CurrentCamera->m_vPosition);
                 float fDistance = magnitude(vDirection);
@@ -4188,7 +4188,7 @@ void SetPartLightShadowing(Part* pPart, int bShadow)
     PartLight* pLight = pPart->AsPartLight();
     if (pLight)
     {
-        MdlNodeLight* pNode = (MdlNodeLight*)pLight->m_pNode;
+        MdlNodeLight* pNode = (MdlNodeLight*)pLight->m_pMdlNode;
         if (pNode->m_bAffectDynamic || pNode->m_nDynamicType)
             pLight->m_bShadow = bShadow;
     }

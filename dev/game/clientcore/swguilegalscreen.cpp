@@ -22,7 +22,7 @@ CSWGuiLegalScreen::~CSWGuiLegalScreen()
 // Dead code: not in the PC executable
 void CSWGuiLegalScreen::SetImage(const CResRef& cImage)
 {
-    CExoTimers* pTimers = g_pExoBase->m_pExoTimers;
+    CExoTimers* pTimers = g_pExoBase->m_pcExoTimers;
 
     if (m_nShowTime != 0)
     {

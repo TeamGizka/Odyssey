@@ -199,8 +199,8 @@ void CSWBehaviorCameraDialog::GetCameraParameters(unsigned long nShot,
             Vector vHit;
             CHitInfo hitInfo(0, ~CHitInfo::HIT_TRIGGER, 0);
             hitInfo.m_nType = 0;
-            hitInfo.m_lstHits.Add(m_pFirstObject);
-            hitInfo.m_lstHits.Add(m_pSecondObject);
+            hitInfo.m_lIgnoreObjects.Add(m_pFirstObject);
+            hitInfo.m_lIgnoreObjects.Add(m_pSecondObject);
             CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(
                 m_oidFirst);
             if (pObject && pObject->AsSWCObject() &&
@@ -210,7 +210,7 @@ void CSWBehaviorCameraDialog::GetCameraParameters(unsigned long nShot,
                     ->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD);
                 if (pHead)
                 {
-                    hitInfo.m_lstHits.Add(pHead);
+                    hitInfo.m_lIgnoreObjects.Add(pHead);
                 }
             }
             pObject = g_pAppManager->GetClientExoApp()->GetGameObject(m_oidSecond);
@@ -221,7 +221,7 @@ void CSWBehaviorCameraDialog::GetCameraParameters(unsigned long nShot,
                     ->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD);
                 if (pHead)
                 {
-                    hitInfo.m_lstHits.Add(pHead);
+                    hitInfo.m_lIgnoreObjects.Add(pHead);
                 }
             }
             if (((Gob*)m_pObject)->GetScene()->HitCheck(
@@ -309,8 +309,8 @@ int CSWBehaviorCameraDialog::GetSideUnobstructed()
     Vector vHit;
     CHitInfo hitInfo(0, ~CHitInfo::HIT_TRIGGER, 0);
     hitInfo.m_nType = 0;
-    hitInfo.m_lstHits.Add(m_pFirstObject);
-    hitInfo.m_lstHits.Add(m_pSecondObject);
+    hitInfo.m_lIgnoreObjects.Add(m_pFirstObject);
+    hitInfo.m_lIgnoreObjects.Add(m_pSecondObject);
     CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(
         m_oidFirst);
     if (pObject && pObject->AsSWCObject() &&
@@ -320,7 +320,7 @@ int CSWBehaviorCameraDialog::GetSideUnobstructed()
             CSWCAnimBase::MODEL_SLOT_HEAD);
         if (pHead)
         {
-            hitInfo.m_lstHits.Add(pHead);
+            hitInfo.m_lIgnoreObjects.Add(pHead);
         }
     }
     pObject = g_pAppManager->GetClientExoApp()->GetGameObject(m_oidSecond);
@@ -331,7 +331,7 @@ int CSWBehaviorCameraDialog::GetSideUnobstructed()
             CSWCAnimBase::MODEL_SLOT_HEAD);
         if (pHead)
         {
-            hitInfo.m_lstHits.Add(pHead);
+            hitInfo.m_lIgnoreObjects.Add(pHead);
         }
     }
 
@@ -615,8 +615,8 @@ void CSWBehaviorCameraDialog::SetShot(unsigned long oidFirst,
     Vector vHit;
     CHitInfo hitInfo(0, ~CHitInfo::HIT_TRIGGER, 0);
     hitInfo.m_nType = 0;
-    hitInfo.m_lstHits.Add(m_pFirstObject);
-    hitInfo.m_lstHits.Add(m_pSecondObject);
+    hitInfo.m_lIgnoreObjects.Add(m_pFirstObject);
+    hitInfo.m_lIgnoreObjects.Add(m_pSecondObject);
 
     pObject = g_pAppManager->GetClientExoApp()->GetGameObject(m_oidFirst);
     if (pObject && pObject->AsSWCObject() &&
@@ -626,7 +626,7 @@ void CSWBehaviorCameraDialog::SetShot(unsigned long oidFirst,
             CSWCAnimBase::MODEL_SLOT_HEAD);
         if (pHead)
         {
-            hitInfo.m_lstHits.Add(pHead);
+            hitInfo.m_lIgnoreObjects.Add(pHead);
         }
     }
     pObject = g_pAppManager->GetClientExoApp()->GetGameObject(m_oidSecond);
@@ -637,7 +637,7 @@ void CSWBehaviorCameraDialog::SetShot(unsigned long oidFirst,
             CSWCAnimBase::MODEL_SLOT_HEAD);
         if (pHead)
         {
-            hitInfo.m_lstHits.Add(pHead);
+            hitInfo.m_lIgnoreObjects.Add(pHead);
         }
     }
 

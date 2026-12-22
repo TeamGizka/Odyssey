@@ -137,10 +137,10 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
     Model* pModel = (Model*)pModelData;
     pModel->m_pModelResource = pResource;
     pModel->m_nType = pModel->GetType() | MaxTree::BINARY_TYPE_FLAG;
-    pModel->m_pParentModel = FindModel(pModel->m_sSuperModel);
-    if (pModel->m_pParentModel)
+    pModel->m_pSuperModel = FindModel(pModel->m_sSuperModel);
+    if (pModel->m_pSuperModel)
     {
-        pModel->m_pParentModel->AddRef(pModel);
+        pModel->m_pSuperModel->AddRef(pModel);
     }
     pModel->ResetFreeLists();
 
@@ -271,10 +271,10 @@ MaxTree* Input::InputBinary::ResetLite(unsigned char* pModelData,
                                       void* pResource)
 {
     Model* pModel = (Model*)pModelData;
-    pModel->m_pParentModel = FindModel(pModel->m_sSuperModel);
-    if (pModel->m_pParentModel)
+    pModel->m_pSuperModel = FindModel(pModel->m_sSuperModel);
+    if (pModel->m_pSuperModel)
     {
-        pModel->m_pParentModel->AddRef(pModel);
+        pModel->m_pSuperModel->AddRef(pModel);
     }
     pModel->ResetFreeLists();
 
@@ -345,10 +345,10 @@ MaxTree* Input::InputBinary::ResetLite(unsigned char* pModelData,
                                       void* pResource)
 {
     Model* pModel = (Model*)pModelData;
-    pModel->m_pParentModel = FindModel(pModel->m_sSuperModel);
-    if (pModel->m_pParentModel)
+    pModel->m_pSuperModel = FindModel(pModel->m_sSuperModel);
+    if (pModel->m_pSuperModel)
     {
-        pModel->m_pParentModel->AddRef(pModel);
+        pModel->m_pSuperModel->AddRef(pModel);
     }
     pModel->ResetFreeLists();
 

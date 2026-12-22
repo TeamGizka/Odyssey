@@ -242,20 +242,20 @@ BOOL CSWSMessage::ComputeLastUpdate_GuiKnownSpells(CSWSCreature* pCreature,
                 if (nSpell == pStats->GetKnownSpell(nClass, nLevel, nCurrent[nLevel]))
                     nCurrent[nLevel]++;
                 else
-                    pLastUpdate->m_aSpellsRemoved[nClass].Add(nSpell);
+                    pLastUpdate->m_lstKnownSpellsToDelete[nClass].Add(nSpell);
             }
         }
         for (nLevel = 0; nLevel < 1; nLevel++)
         {
             for (unsigned char nNew = nCurrent[nLevel];
                  nNew < pStats->GetNumberKnownSpells(nClass, nLevel); nNew++)
-                pLastUpdate->m_aSpellsAdded[nClass].Add(
+                pLastUpdate->m_lstKnownSpellsToAdd[nClass].Add(
                     pStats->GetKnownSpell(nClass, nLevel, nNew));
         }
     }
     for (nClass = 0; nClass < 2; nClass++)
-        if (pLastUpdate->m_aSpellsAdded[nClass].num != 0 ||
-            pLastUpdate->m_aSpellsRemoved[nClass].num != 0)
+        if (pLastUpdate->m_lstKnownSpellsToAdd[nClass].num != 0 ||
+            pLastUpdate->m_lstKnownSpellsToDelete[nClass].num != 0)
             return TRUE;
     return FALSE;
 }
@@ -265,16 +265,16 @@ void CSWSMessage::ComputeLastUpdate_StoreUpdateSpellLikeAbility(
 {
     CSWSCreatureStats* pStats = pCreature->m_pStats;
     CExoArrayList<CSWSStats_SpellLikeAbility>* pLastAbilities =
-        pLastUpdateObject->m_pExtraSpells;
+        pLastUpdateObject->m_pSpellLikeAbilityList;
     CExoArrayList<CSWSStats_SpellLikeAbility>* pAbilities =
-        pStats->m_pSpellLikeAbilities;
+        pStats->m_pSpellLikeAbilityList;
     int nCount = pAbilities->num;
     if (pLastAbilities == NULL)
     {
         CExoArrayList<CSWSStats_SpellLikeAbility>* pNewAbilities =
             new CExoArrayList<CSWSStats_SpellLikeAbility>(0);
-        pLastUpdateObject->m_pExtraSpells = pNewAbilities;
-        pLastAbilities = pLastUpdateObject->m_pExtraSpells;
+        pLastUpdateObject->m_pSpellLikeAbilityList = pNewAbilities;
+        pLastAbilities = pLastUpdateObject->m_pSpellLikeAbilityList;
     }
     if (nCount != 0)
         pLastAbilities->SetSize(nCount);
@@ -1096,7 +1096,7 @@ void CSWSMessage::TestPlayerUpdateDifferences(CSWSPlayer* pPlayer,
         if (pCreature->GetGold() != pPlayerLastUpdate->m_nGold ||
             pPlayerLastUpdate->m_nArmorClass != pCreature->GetArmorClass() ||
             pPlayerLastUpdate->m_nEncumbranceState != pCreature->m_nEncumbranceState ||
-            pCreature->m_bComputeWeightCarried == TRUE ||
+            pCreature->m_bLastPickupFailed == TRUE ||
             pPlayerLastUpdate->m_nExperience != pCreature->m_pStats->m_nExperience ||
             pPlayerLastUpdate->m_bCanLevelUp != pCreature->m_pStats->CanLevelUp() ||
             pPlayerLastUpdate->m_nLevel != pCreature->m_pStats->GetLevel(0))
@@ -1228,14 +1228,14 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
         {
             for (int nClass = 0; nClass < CSWSCreatureStats::MAX_CLASSES; nClass++)
             {
-                int nSpellsRemoved = pPlayerLastUpdate->m_aSpellsRemoved[nClass].num;
+                int nSpellsRemoved = pPlayerLastUpdate->m_lstKnownSpellsToDelete[nClass].num;
                 WriteWORD(nSpellsRemoved, 16);
-                for (unsigned char i = 0; i < pPlayerLastUpdate->m_aSpellsRemoved[nClass].num; i++)
-                    WriteDWORD(pPlayerLastUpdate->m_aSpellsRemoved[nClass][i], 32);
-                int nSpellsAdded = pPlayerLastUpdate->m_aSpellsAdded[nClass].num;
+                for (unsigned char i = 0; i < pPlayerLastUpdate->m_lstKnownSpellsToDelete[nClass].num; i++)
+                    WriteDWORD(pPlayerLastUpdate->m_lstKnownSpellsToDelete[nClass][i], 32);
+                int nSpellsAdded = pPlayerLastUpdate->m_lstKnownSpellsToAdd[nClass].num;
                 WriteWORD(nSpellsAdded, 16);
-                for (unsigned char i = 0; i < pPlayerLastUpdate->m_aSpellsAdded[nClass].num; i++)
-                    WriteDWORD(pPlayerLastUpdate->m_aSpellsAdded[nClass][i], 32);
+                for (unsigned char i = 0; i < pPlayerLastUpdate->m_lstKnownSpellsToAdd[nClass].num; i++)
+                    WriteDWORD(pPlayerLastUpdate->m_lstKnownSpellsToAdd[nClass][i], 32);
             }
         }
         if (nUpdateMask & PLAYER_UPDATE_RESERVED_SPELL_LISTS)
@@ -1698,7 +1698,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
         if (pLastUpdateObject->m_nAIStateFlags != pCreature->m_nAIStateFlags ||
             pLastUpdateObject->m_nAIState != pCreature->m_nAIState ||
             pLastUpdateObject->m_nActivity != (unsigned short)pCreature->m_nActivity ||
-            pLastUpdateObject->m_oidAITarget != pCreature->m_oidAITarget ||
+            pLastUpdateObject->m_oidAITarget != pCreature->m_oidAIStateActee ||
             pLastUpdateObject->m_nAIStateReputation != nReputation ||
             pLastUpdateObject->m_bCombatState != pCreature->m_bCombatState ||
             pLastUpdateObject->m_nStealthMode != pCreature->m_nStealthMode)
@@ -1707,7 +1707,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
         if (!CompareVisualEffectLists(&pLastUpdateObject->m_lstLoopingVisualEffects,
                                       &pCreature->m_lstLoopingVisualEffects))
             nUpdateMask |= OBJECT_UPDATE_VISUAL_EFFECTS;
-        if (pObject->m_fSyncHeight != pLastUpdateObject->m_fAnimationSpeed ||
+        if (pObject->m_fAnimSpeed != pLastUpdateObject->m_fAnimationSpeed ||
             pLastUpdateObject->m_nAnimation != pCreature->m_nAnimation)
             nUpdateMask |= OBJECT_UPDATE_ANIMATION;
 
@@ -1721,7 +1721,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
         CPathfindInformation* pPath = pCreature->m_pPathfindInformation;
         BOOL bCharacterDetailsChanged = FALSE;
         int nClass;
-        for (nClass = 0; nClass < pCreature->m_pStats->m_nClassCount; nClass++)
+        for (nClass = 0; nClass < pCreature->m_pStats->m_nNumMultiClasses; nClass++)
         {
             if (pCreature->m_pStats->GetClass(nClass) != pLastUpdateObject->m_nClass[nClass] ||
                 pCreature->m_pStats->GetClassLevel(nClass, 0) != pLastUpdateObject->m_nClassLevel[nClass])
@@ -1749,7 +1749,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
                 Vector vDestination(pWayPoints[2 * nWayPoints - 2],
                                     pWayPoints[2 * nWayPoints - 1], 0.0f);
                 Vector vDifference;
-                vDifference = vDestination - pLastUpdateObject->m_vPathDestination;
+                vDifference = vDestination - pLastUpdateObject->m_vWalkTo;
                 float fDistanceSquared = vDifference * vDifference;
                 if (fDistanceSquared >= OBJECT_UPDATE_DISTANCE_SQUARED ||
                     pPath->m_bForceLocationUpdate != FALSE)
@@ -1758,7 +1758,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
                     nUpdateMask |= OBJECT_UPDATE_LOCATION | OBJECT_UPDATE_ORIENTATION | OBJECT_UPDATE_ANIMATION;
                 }
             }
-            if (pCreature->m_bUpdateMovingOrientation == TRUE &&
+            if (pCreature->m_bDriveMode == TRUE &&
                 pLastUpdateObject->m_vOrientation * pCreature->m_vOrientation < OBJECT_UPDATE_ORIENTATION_COSINE)
                 nUpdateMask |= OBJECT_UPDATE_LOCATION | OBJECT_UPDATE_ORIENTATION;
         }
@@ -1810,7 +1810,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
                 if (pPlayerCreature->GetId() == pVisibleCreature->GetId())
                 {
                     CSWSModule* pModule = g_pAppManager->GetServerExoApp()->GetModule();
-                    if (pModule != NULL && pModule->m_lstInvisibleCreatures.Contains(pVisibleCreature->GetId()) != pLastUpdateObject->m_bInvisible)
+                    if (pModule != NULL && pModule->m_pInvisibleCreaturesList.Contains(pVisibleCreature->GetId()) != pLastUpdateObject->m_bInvisible)
                         nUpdateMask |= OBJECT_UPDATE_PERCEPTION;
                 }
                 else
@@ -1833,7 +1833,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
         if (pLastUpdateObject->m_nPortraitId != pObject->GetPortraitId() ||
             pLastUpdateObject->m_resRef != pObject->GetPortrait())
             nUpdateMask |= OBJECT_UPDATE_PORTRAIT;
-        if (bPlayerObject && pLastUpdateObject->m_nClientSidePathType != pPath->m_nMovementRate)
+        if (bPlayerObject && pLastUpdateObject->m_nPlayerPathNumber != pPath->m_nMovementRate)
             nUpdateMask |= OBJECT_UPDATE_LOCATION | OBJECT_UPDATE_ORIENTATION | OBJECT_UPDATE_ANIMATION;
         if (pLastUpdateObject->m_bDeleteNoFade != pCreature->m_bDeleteNoFade ||
             pLastUpdateObject->m_nFadeOutTime != pCreature->m_nFadeOutTime ||
@@ -1846,7 +1846,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
         pObject->m_nObjectType == CGameObject::OBJECT_TYPE_AREAOFEFFECTOBJECT ||
         pObject->m_nObjectType == CGameObject::OBJECT_TYPE_PLACEABLE)
     {
-        if (pObject->m_fSyncHeight != pLastUpdateObject->m_fAnimationSpeed)
+        if (pObject->m_fAnimSpeed != pLastUpdateObject->m_fAnimationSpeed)
             nUpdateMask |= OBJECT_UPDATE_ANIMATION;
         if (pLastUpdateObject->m_nAnimation != pObject->m_nAnimation)
             nUpdateMask |= OBJECT_UPDATE_ANIMATION;
@@ -1871,7 +1871,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
             else
             {
                 CExoArrayList<unsigned long>* pTrapDetectedBy =
-                    &pObject->AsSWSDoor()->m_lstTrapDetectedBy;
+                    &pObject->AsSWSDoor()->m_poidCreatures;
                 if (!CompareCreatureLists(pTrapDetectedBy, &pLastUpdateObject->m_lstTrapDetectedBy))
                     nUpdateMask |= OBJECT_UPDATE_TRAP_STATE;
             }
@@ -1886,7 +1886,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
             else
             {
                 CExoArrayList<unsigned long>* pTrapDetectedBy =
-                    &pObject->AsSWSPlaceable()->m_lstTrapDetectedBy;
+                    &pObject->AsSWSPlaceable()->m_poidCreatures;
                 if (!CompareCreatureLists(pTrapDetectedBy, &pLastUpdateObject->m_lstTrapDetectedBy))
                     nUpdateMask |= OBJECT_UPDATE_TRAP_STATE;
             }
@@ -1969,7 +1969,7 @@ BOOL CSWSMessage::ComputeLastUpdate_GuiFeats(CSWSCreature* pCreature,
         CFeatUseListEntry* pLastFeatUse = pLastUpdate->m_lstFeatUses[i];
         CFeatUseListEntry* pFeatUse = (*pFeatUses)[i];
         if (pFeatUse->m_nFeat != pLastFeatUse->m_nFeat ||
-            pFeatUse->m_nUses != pLastFeatUse->m_nUses)
+            pFeatUse->m_nUsedToday != pLastFeatUse->m_nUsedToday)
         {
             return TRUE;
         }
@@ -1982,9 +1982,9 @@ int CSWSMessage::ComputeLastUpdate_CompareSpellLikeAbility(
 {
     int nChanges = 0;
     CExoArrayList<CSWSStats_SpellLikeAbility>* pLastAbilities =
-        pLastUpdateObject->m_pExtraSpells;
+        pLastUpdateObject->m_pSpellLikeAbilityList;
     CExoArrayList<CSWSStats_SpellLikeAbility>* pAbilities =
-        pCreature->m_pStats->m_pSpellLikeAbilities;
+        pCreature->m_pStats->m_pSpellLikeAbilityList;
     int nCount = pAbilities->num;
     int nLastCount = 0;
     if (pLastAbilities != NULL)
@@ -2013,15 +2013,15 @@ void CSWSMessage::ComputeLastUpdate_WriteSpellLikeAbility(
     WriteWORD(ComputeLastUpdate_CompareSpellLikeAbility(pCreature,
                                                       pLastUpdateObject), 16);
     CExoArrayList<CSWSStats_SpellLikeAbility>* pLastAbilities =
-        pLastUpdateObject->m_pExtraSpells;
+        pLastUpdateObject->m_pSpellLikeAbilityList;
 
-    int nCount = pCreature->m_pStats->m_pSpellLikeAbilities->num;
+    int nCount = pCreature->m_pStats->m_pSpellLikeAbilityList->num;
     int nLastCount = 0;
     if (pLastAbilities != NULL)
         nLastCount = pLastAbilities->num;
     CSWSCreatureStats * pStats = pCreature->m_pStats;
     CExoArrayList<CSWSStats_SpellLikeAbility>* pAbilities =
-        pStats->m_pSpellLikeAbilities;
+        pStats->m_pSpellLikeAbilityList;
     if (nLastCount != nCount)
     {
         WriteBYTE(SPELL_LIKE_ABILITY_SIZE, 8);
@@ -2817,7 +2817,7 @@ BOOL CSWSMessage::TestObjectVisible(CSWSObject* pObject,
         pPlayerObject->AsSWSCreature() != NULL)
     {
         bInArea = FALSE;
-        vPlayerPosition = pPlayerObject->AsSWSCreature()->m_vDisappearPosition;
+        vPlayerPosition = pPlayerObject->AsSWSCreature()->m_vDesiredAreaLocation;
     }
     float fX = vObjectPosition.m_fX - vPlayerPosition.m_fX;
     float fY = vObjectPosition.m_fY - vPlayerPosition.m_fY;
@@ -2880,7 +2880,7 @@ BOOL CSWSMessage::TestObjectVisible(CSWSObject* pObject,
             CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()
                 ->GetClientObjectByObjectId(pPlayerObject->GetId());
             bVisible = TRUE;
-            if (pObject->AsSWSTrigger()->m_bMineTrigger != FALSE)
+            if (pObject->AsSWSTrigger()->m_bTrap != FALSE)
             {
                 if (pObject->AsSWSTrigger()->m_bTrapFlagged != FALSE)
                 {
@@ -2899,7 +2899,7 @@ BOOL CSWSMessage::TestObjectVisible(CSWSObject* pObject,
                     {
                         unsigned long oidPlayer = pPlayerObject->GetId();
                         CSWSTrigger* pTrigger = pObject->AsSWSTrigger();
-                        if (pTrigger->m_lstTrapTargets.Contains(oidPlayer))
+                        if (pTrigger->m_poidCreatures.Contains(oidPlayer))
                         {
                             bVisible = TRUE;
                         }
@@ -2960,7 +2960,7 @@ void CSWSMessage::DeleteLastUpdateObjectsInOtherAreas(CSWSPlayer* pPlayer)
                      pPlayerObject->GetArea() == NULL &&
                      pPlayerObject->AsSWSCreature() != NULL &&
                      pGameObject->AsSWSObject()->GetArea()->GetId() ==
-                         pPlayerObject->AsSWSCreature()->m_oidDisappearTarget)
+                         pPlayerObject->AsSWSCreature()->m_oidDesiredArea)
             {
                 bKeep = TRUE;
             }
@@ -3170,7 +3170,7 @@ void CSWSMessage::AddItemAppearanceToMessage(CSWSItem* pItem)
 
     nBaseItem = pItem->m_nBaseItem;
     WriteDWORD(nBaseItem, 32);
-    pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(nBaseItem);
+    pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
 #ifdef _XBOX
     if (pBaseItem == NULL)
     {
@@ -3286,7 +3286,7 @@ BOOL CSWSMessage::ComputeInventoryUpdateRequired(CSWSPlayer* pPlayer,
                 }
                 return pItem->m_nStackSize !=
                        pPlayer->m_pInventoryGUI->m_pLastUpdateObject
-                           ->m_nSlotIndex[nSlot];
+                           ->m_nStackSizes[nSlot];
             }
             if (pPlayer->m_pInventoryGUI->m_pLastUpdateObject
                     ->m_oidSlot[nSlot] != CGameObjectArray::INVALIDOBJID)
@@ -3376,7 +3376,7 @@ BOOL CSWSMessage::ComputeLastUpdate_GuiKnownSpellUses(
     CSWSCreature* pCreature,
     CSWSPlayerLastUpdateObject* pLastUpdateObject)
 {
-    for (int nClass = 0; nClass < pCreature->m_pStats->m_nClassCount; nClass++)
+    for (int nClass = 0; nClass < pCreature->m_pStats->m_nNumMultiClasses; nClass++)
     {
         if (CSWClass::IsJedi(int(pCreature->m_pStats->GetClass(nClass))))
         {
@@ -3479,7 +3479,7 @@ unsigned short CSWSMessage::ComputeLastUpdate_PlayerState(
     {
         nState |= PLAYER_STATE_ASSOCIATE_6;
     }
-    if (pCreature->m_bLimitMovementSpeed == TRUE)
+    if (pCreature->m_bForcedWalk == TRUE)
     {
         nState |= PLAYER_STATE_CREATURE_8E8;
     }
@@ -3639,7 +3639,7 @@ CSWSPlayerLUOSortedObjectList* CSWSMessage::SortObjectsForGameObjectUpdate(
             if (pModule != NULL)
             {
                 pArea = pModule->GetArea();
-                vPlayerPosition = pCreature->m_vDisappearPosition;
+                vPlayerPosition = pCreature->m_vDesiredAreaLocation;
             }
         }
     }
@@ -3829,7 +3829,7 @@ void CSWSMessage::TestPartyObjectUpdateDifferences(CSWSPlayer* pPlayer,
             if ((*ppLastUpdateObject)->m_nAIStateFlags != pCreature->m_nAIStateFlags ||
                 (*ppLastUpdateObject)->m_nAIState != pCreature->m_nAIState ||
                 (*ppLastUpdateObject)->m_nActivity != (unsigned short)pCreature->m_nActivity ||
-                (*ppLastUpdateObject)->m_oidAITarget != pCreature->m_oidAITarget ||
+                (*ppLastUpdateObject)->m_oidAITarget != pCreature->m_oidAIStateActee ||
                 (*ppLastUpdateObject)->m_nAIStateReputation != nAIStateReputation ||
                 (*ppLastUpdateObject)->m_bCombatState != pCreature->m_bCombatState ||
                 (*ppLastUpdateObject)->m_nStealthMode != pCreature->m_nStealthMode)
@@ -4237,8 +4237,8 @@ void CSWSMessage::WriteGameObjUpdate_CharacterSheet(CSWSPlayer* pPlayer,
                                                   unsigned long nUpdateMask)
 {
     CSWSPlayerCharSheetGUI* pGUI = pPlayer->m_pCharSheetGUI;
-    CSWCreatureStatsUpdate* pLastStats = pGUI->m_pStatsUpdate;
-    unsigned long oidCreature = pGUI->m_oidCreature;
+    CSWCreatureStatsUpdate* pLastStats = pGUI->m_pLastStatsUpdate;
+    unsigned long oidCreature = pGUI->m_oidCreatureDisplayed;
     CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->
         GetCreatureByGameObjectID(oidCreature);
     CSWSCreatureStats* pStats = pCreature->m_pStats;
@@ -4285,7 +4285,7 @@ void CSWSMessage::WriteGameObjUpdate_CharacterSheet(CSWSPlayer* pPlayer,
     if (nUpdateMask & CSWSPlayerCharSheetGUI::UPDATE_COMBAT_INFORMATION)
     {
         CCombatInformation* pCombat = pStats->m_pCombatInformation;
-        CExoArrayList<CCombatInformationNode*>* pAttacks = &pCombat->m_lstAttacks;
+        CExoArrayList<CCombatInformationNode*>* pAttacks = &pCombat->m_pAttackList;
         WriteBYTE(pCombat->GetNumAttacks(), 3);
         WriteCHAR(pCombat->GetOnHandAttackMod(), 8);
         WriteCHAR(pCombat->GetOnHandDamageMod(), 8);
@@ -4329,10 +4329,10 @@ void CSWSMessage::WriteGameObjUpdate_CharacterSheet(CSWSPlayer* pPlayer,
         }
         else
             WriteBYTE(0, 8);
-        CExoArrayList<CCombatInformationNode*>* pDamage = &pCombat->m_lstDamage;
+        CExoArrayList<CCombatInformationNode*>* pDamage = &pCombat->m_pDamageList;
         if (pDamage != NULL)
         {
-            WriteBYTE(pCombat->m_lstDamage.num, 8);
+            WriteBYTE(pCombat->m_pDamageList.num, 8);
             for (int nDamage = 0; nDamage < pDamage->num; nDamage++)
             {
                 WriteCHAR((*pDamage)[nDamage]->m_nModifier, 8);
@@ -4361,10 +4361,10 @@ void CSWSMessage::WriteGameObjUpdate_CharacterSheet(CSWSPlayer* pPlayer,
         WriteSHORT(pCreature->GetArmorClass(), 16);
     if (nUpdateMask & CSWSPlayerCharSheetGUI::UPDATE_SKILL_RANKS)
     {
-        WriteDWORD(pLastStats->m_nSkillUpdates, g_pRules->m_nNumSkills);
+        WriteDWORD(pLastStats->m_nSkillUpdateFlag, g_pRules->m_nNumSkills);
         for (unsigned char nSkill = 0; nSkill < g_pRules->m_nNumSkills; nSkill++)
         {
-            if (pLastStats->m_nSkillUpdates &
+            if (pLastStats->m_nSkillUpdateFlag &
                 (CSWCreatureStatsUpdate::SKILL_UPDATE_BIT << nSkill))
             {
                 WriteCHAR(pStats->GetSkillRank(nSkill, NULL, 0), 8);
@@ -4528,15 +4528,15 @@ void CSWSMessage::WriteGameObjUpdate_WorkRemaining(CSWSObject* pObject,
                                                    int nCompleteStage)
 {
     CSWSCreature* pCreature = pObject->AsSWSCreature();
-    if (pCreature != NULL && (pArea == NULL || pCreature->m_bWorkRemainingCompleteSent == FALSE) &&
-        (nStagesCompleted != nCompleteStage || pCreature->m_bWorkRemainingCompleteSent == FALSE))
+    if (pCreature != NULL && (pArea == NULL || pCreature->m_bDesiredAreaUpdateComplete == FALSE) &&
+        (nStagesCompleted != nCompleteStage || pCreature->m_bDesiredAreaUpdateComplete == FALSE))
     {
         WriteBYTE(0x57, 8);
         WriteBYTE(nStagesCompleted, 8);
         WriteBYTE(nCompleteStage, 8);
         if (nStagesCompleted == nCompleteStage)
         {
-            pCreature->m_bWorkRemainingCompleteSent = TRUE;
+            pCreature->m_bDesiredAreaUpdateComplete = TRUE;
         }
     }
 }
@@ -4561,7 +4561,7 @@ void CSWSMessage::StoreValuesInLastUpdatePartyObject(
         pLastUpdateObject->m_nAIStateFlags = pCreature->m_nAIStateFlags;
         pLastUpdateObject->m_nAIState = pCreature->m_nAIState;
         pLastUpdateObject->m_nActivity = pCreature->m_nActivity;
-        pLastUpdateObject->m_oidAITarget = pCreature->m_oidAITarget;
+        pLastUpdateObject->m_oidAITarget = pCreature->m_oidAIStateActee;
         pLastUpdateObject->m_nAIStateReputation =
             pPlayerCreature->GetAIStateReputation(pCreature->GetId());
         pLastUpdateObject->m_bCombatState = pCreature->m_bCombatState;
@@ -4815,7 +4815,7 @@ BOOL CSWSMessage::SendServerToPlayerMessage(unsigned long nPlayerId,
     {
         nSize = 3;
         pMessage = new unsigned char[3];
-        m_nRecipient = 0xFFFFFFFF;
+        m_dwPlayerID = 0xFFFFFFFF;
     }
     if (pMessage == NULL)
     {
@@ -4824,7 +4824,7 @@ BOOL CSWSMessage::SendServerToPlayerMessage(unsigned long nPlayerId,
     pMessage[0] = 80;
     pMessage[1] = nMajor;
     pMessage[2] = nMinor;
-    EXOXBOXASSERT(m_nRecipient == 0xFFFFFFFF || (nPlayerId != CNetLayer::PLAYERID_ALL_PLAYERS && nPlayerId != CNetLayer::PLAYERID_ALL_SERVERADMINS && m_nRecipient == nPlayerId));
+    EXOXBOXASSERT(m_dwPlayerID == 0xFFFFFFFF || (nPlayerId != CNetLayer::PLAYERID_ALL_PLAYERS && nPlayerId != CNetLayer::PLAYERID_ALL_SERVERADMINS && m_dwPlayerID == nPlayerId));
     nResult =
         g_pAppManager->m_pServerExoApp->GetNetLayer()->SendMessageToPlayer(
             nPlayerId, pMessage, nSize, 0);
@@ -5005,14 +5005,14 @@ void CSWSMessage::UpdateLastUpdateInventory(CSWSPlayer* pPlayer,
                 pPlayer->m_pInventoryGUI->m_pLastUpdateObject
                     ->m_oidSlot[nSlot] = pItem->m_nId;
                 pPlayer->m_pInventoryGUI->m_pLastUpdateObject
-                    ->m_nSlotIndex[nSlot] = pItem->m_nStackSize;
+                    ->m_nStackSizes[nSlot] = pItem->m_nStackSize;
             }
             else
             {
                 pPlayer->m_pInventoryGUI->m_pLastUpdateObject
                     ->m_oidSlot[nSlot] = CGameObjectArray::INVALIDOBJID;
                 pPlayer->m_pInventoryGUI->m_pLastUpdateObject
-                    ->m_nSlotIndex[nSlot] = -1;
+                    ->m_nStackSizes[nSlot] = -1;
             }
         }
     }
@@ -6241,7 +6241,7 @@ BOOL CSWSMessage::HasValidString(CExoLocString& lsString, unsigned char nGender)
         return FALSE;
     }
     nPlayerLanguage =
-        g_pAppManager->GetServerExoApp()->GetPlayerLanguage(m_nRecipient);
+        g_pAppManager->GetServerExoApp()->GetPlayerLanguage(m_dwPlayerID);
     nModuleLanguage = g_pAppManager->GetServerExoApp()->GetModuleLanguage();
 
     if (!lsString.GetStringLoc(nPlayerLanguage, &sString, nGender) &&
@@ -6557,7 +6557,7 @@ BOOL CSWSMessage::SendServerToPlayerPlayModuleCharacterListResponse(
         }
 
         CSWSCreatureStats* pStats = pCreature->m_pStats;
-        unsigned char nClassCount = pStats->m_nClassCount;
+        unsigned char nClassCount = pStats->m_nNumMultiClasses;
         WriteBYTE(nClassCount, 8);
         for (int nMultiClass = 0; nMultiClass < nClassCount; nMultiClass++)
         {
@@ -6750,9 +6750,9 @@ CLastUpdateObject* CSWSMessage::CreateNewLastUpdateObject(CSWSPlayer* pPlayer,
     else if (nObjectType == CGameObject::OBJECT_TYPE_TRIGGER)
     {
         WriteCExoLocStringServer(*pObject->AsSWSTrigger()->GetFirstName(), 0);
-        WriteBOOL(pObject->AsSWSTrigger()->m_bMineTrigger);
+        WriteBOOL(pObject->AsSWSTrigger()->m_bTrap);
         WriteBOOL(pObject->AsSWSTrigger()->m_nTriggerType);
-        if (pObject->AsSWSTrigger()->m_bMineTrigger)
+        if (pObject->AsSWSTrigger()->m_bTrap)
         {
             WriteBYTE(CSWSTrigger::CURSOR_MINE, 8);
         }
@@ -6760,7 +6760,7 @@ CLastUpdateObject* CSWSMessage::CreateNewLastUpdateObject(CSWSPlayer* pPlayer,
         {
             WriteBYTE(pObject->AsSWSTrigger()->GetCursor(), 8);
         }
-        if (pObject->AsSWSTrigger()->m_bMineTrigger)
+        if (pObject->AsSWSTrigger()->m_bTrap)
         {
             WriteBOOL(pObject->GetReputation(pPlayer->GetGameObject()->GetId(), 0) <
                     CSWSObject::MIN_FRIENDLY_REPUTATION &&
@@ -6792,7 +6792,7 @@ void CSWSMessage::WriteGameObjUpdate_MajorGUIPanels(CSWSPlayer* pPlayer)
     CSWSObject* pObject = pPlayer->GetGameObject();
     if (pObject != NULL && pObject->AsSWSCreature() != NULL)
     {
-        CSWSPlayerLastUpdateObject* pPlayerUpdate = pPlayer->m_pLastUpdateObject;
+        CSWSPlayerLastUpdateObject* pPlayerUpdate = pPlayer->m_pPlayerLUO;
         CLastUpdateObject* pObjectUpdate = pPlayer->GetLastUpdateObject(pObject->GetId());
         if (pObjectUpdate != NULL)
         {
@@ -6833,7 +6833,7 @@ void CSWSMessage::WriteGameObjUpdate_MajorGUIPanels(CSWSPlayer* pPlayer)
                     if (pContainer->m_nObjectType == CGameObject::OBJECT_TYPE_ITEM)
                     {
                         CSWSItem* pItem = pContainer->AsSWSItem();
-                        pRepository = pItem->m_pRepository;
+                        pRepository = pItem->m_pItemRepository;
                     }
                     unsigned char nObjectType = pContainer->m_nObjectType;
                     if (nObjectType == CGameObject::OBJECT_TYPE_PLACEABLE)
@@ -6928,7 +6928,7 @@ void CSWSMessage::StoreValuesInLastPlayerUpdateObject(CSWSPlayer* pPlayer,
             pPlayerLastUpdate->m_bCanLevelUp = pCreature->GetStats()->CanLevelUp();
             pPlayerLastUpdate->m_nLevel = pCreature->GetStats()->GetLevel(0);
             pPlayerLastUpdate->m_nExperience = pCreature->GetStats()->m_nExperience;
-            pCreature->m_bComputeWeightCarried = FALSE;
+            pCreature->m_bLastPickupFailed = FALSE;
         }
         if (nUpdateMask & PLAYER_UPDATE_GUI_SKILLS)
             pPlayerLastUpdate->m_nGuiSkills = ComputeLastUpdate_GuiSkills(pCreature);
@@ -6953,7 +6953,7 @@ void CSWSMessage::StoreValuesInLastPlayerUpdateObject(CSWSPlayer* pPlayer,
             {
                 CFeatUseListEntry* pEntry = new CFeatUseListEntry;
                 pEntry->m_nFeat = (*pFeatUses)[i]->m_nFeat;
-                pEntry->m_nUses = (*pFeatUses)[i]->m_nUses;
+                pEntry->m_nUsedToday = (*pFeatUses)[i]->m_nUsedToday;
                 pPlayerLastUpdate->m_lstFeatUses.Add(pEntry);
             }
         }
@@ -7139,7 +7139,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
     BOOL bAnimation = nUpdateMask & OBJECT_UPDATE_ANIMATION;
     if (nUpdateMask & OBJECT_UPDATE_ANIMATION)
     {
-        float fSyncHeight = pObject->m_fSyncHeight;
+        float fSyncHeight = pObject->m_fAnimSpeed;
         WriteFLOAT(fSyncHeight, 1.0f, 32);
     }
     if (bAnimation)
@@ -7200,25 +7200,25 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
                 }
                 else
                 {
-                    unsigned long oidItem = pCreature->m_oidSpellCasterItem;
+                    unsigned long oidItem = pCreature->m_oidLastSpellCastItem;
                     WriteOBJECTIDServer(oidItem);
                 }
             }
             if (nAnimation == 10017 || nAnimation == 10018 || nAnimation == 10019 ||
                 nAnimation == 10020 || nAnimation == 10061 || nAnimation == 10401)
             {
-                if (pCreature->m_oidSpellTargetObject != OBJECT_INVALID)
+                if (pCreature->m_oidLastSpellTarget != OBJECT_INVALID)
                 {
                     WriteBYTE(1, 8);
-                    unsigned long oidTarget = pCreature->m_oidSpellTargetObject;
+                    unsigned long oidTarget = pCreature->m_oidLastSpellTarget;
                     WriteOBJECTIDServer(oidTarget);
                 }
                 else
                 {
                     WriteBYTE(2, 8);
-                    WriteFLOAT(pCreature->m_vSpellTargetPosition.m_fX, 1.0f, 32);
-                    WriteFLOAT(pCreature->m_vSpellTargetPosition.m_fY, 1.0f, 32);
-                    WriteFLOAT(pCreature->m_vSpellTargetPosition.m_fZ, 1.0f, 32);
+                    WriteFLOAT(pCreature->m_vLastSpellTarget.m_fX, 1.0f, 32);
+                    WriteFLOAT(pCreature->m_vLastSpellTarget.m_fY, 1.0f, 32);
+                    WriteFLOAT(pCreature->m_vLastSpellTarget.m_fZ, 1.0f, 32);
                 }
                 unsigned long nProjectileTime = pCreature->m_nLastSpellProjectileTime;
                 WriteDWORD(nProjectileTime, 32);
@@ -7330,7 +7330,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
         BOOL bPlot = FALSE;
         if (pObject->AsSWSTrigger() != NULL)
         {
-            if (pObject->AsSWSTrigger()->m_bMineTrigger)
+            if (pObject->AsSWSTrigger()->m_bTrap)
             {
                 if (pObject->GetReputation(pPlayer->GetGameObject()->GetId(), 0) < CSWSObject::MIN_FRIENDLY_REPUTATION)
                     if (pObject->AsSWSTrigger()->GetFactionId() !=
@@ -7348,7 +7348,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
             if ((unsigned char)pObject->AsSWSDoor()->m_bTrapFlagged ||
                 pObject->GetReputation(pPlayer->GetGameObject()->GetId(), 0) >= CSWSObject::MIN_FRIENDLY_REPUTATION ||
                 pObject->AsSWSDoor()->GetFactionId() == pPlayer->GetGameObject()->AsSWSCreature()->GetFactionId() ||
-                pObject->AsSWSDoor()->m_lstTrapDetectedBy.Contains(pPlayer->GetGameObject()->AsSWSCreature()->m_nId))
+                pObject->AsSWSDoor()->m_poidCreatures.Contains(pPlayer->GetGameObject()->AsSWSCreature()->m_nId))
             {
                 if (pObject->AsSWSDoor()->m_bTrapFlag)
                     bTrap = TRUE;
@@ -7371,7 +7371,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
             if ((unsigned char)pObject->AsSWSPlaceable()->m_bTrapFlagged ||
                 pObject->GetReputation(pPlayer->GetGameObject()->GetId(), 0) >= CSWSObject::MIN_FRIENDLY_REPUTATION ||
                 pObject->AsSWSPlaceable()->GetFactionId() == pPlayer->GetGameObject()->AsSWSCreature()->GetFactionId() ||
-                pObject->AsSWSPlaceable()->m_lstTrapDetectedBy.Contains(pPlayer->GetGameObject()->AsSWSCreature()->m_nId))
+                pObject->AsSWSPlaceable()->m_poidCreatures.Contains(pPlayer->GetGameObject()->AsSWSCreature()->m_nId))
             {
                 if (pObject->AsSWSPlaceable()->m_nTrapFlag)
                     bTrap = TRUE;
@@ -7394,9 +7394,9 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
         unsigned char nPathType = pCreature->m_pPathfindInformation->m_nMovementRate;
         if (pObject->m_nId == pPlayerObject->m_nId)
         {
-            if (nPathType != 0 && pCreature->m_bJumped == TRUE)
+            if (nPathType != 0 && pCreature->m_bJumpedRecently == TRUE)
             {
-                pCreature->m_bJumped = FALSE;
+                pCreature->m_bJumpedRecently = FALSE;
                 nPathType = 0;
             }
         }
@@ -7419,8 +7419,8 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
                 WriteWORD(nPoints, 16);
                 if (nPoints > 0)
                 {
-                    WriteBOOL(pCreature->m_bUpdateMovingOrientation);
-                    if (pCreature->m_bUpdateMovingOrientation)
+                    WriteBOOL(pCreature->m_bDriveMode);
+                    if (pCreature->m_bDriveMode)
                     {
                     float fPathTime = (float)(pCreature->m_fClientPathTime * 1.0f);
                     WriteFLOAT(fPathTime, 1.0f, 32);
@@ -7464,7 +7464,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
         WriteBOOL(nStealthValue);
         WriteBOOL(bCombat);
         if (nState == 2)
-            WriteOBJECTIDServer(pCreature->m_oidAITarget);
+            WriteOBJECTIDServer(pCreature->m_oidAIStateActee);
     }
     if (nUpdateMask & OBJECT_UPDATE_MOVEMENT_RATES)
     {
@@ -7525,7 +7525,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
                 WriteBOOL(1);
                 CSWSModule* pModule = g_pAppManager->GetServerExoApp()->GetModule();
                 if (pModule != NULL)
-                    WriteBOOL(pModule->m_lstInvisibleCreatures.Contains(pObject->GetId()));
+                    WriteBOOL(pModule->m_pInvisibleCreaturesList.Contains(pObject->GetId()));
                 else
                     WriteBOOL(0);
             }
@@ -7571,8 +7571,8 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
         WriteBYTE(pCreature->m_pStats->m_nGender, 8);
         WriteSHORT(pCreature->m_pStats->m_nGoodEvilAlignment, 16);
         WriteBOOL(pObject->m_bDeadSelectable);
-        WriteBYTE(pCreature->m_pStats->m_nClassCount, 8);
-        for (int i = 0; i < pCreature->m_pStats->m_nClassCount; i++)
+        WriteBYTE(pCreature->m_pStats->m_nNumMultiClasses, 8);
+        for (int i = 0; i < pCreature->m_pStats->m_nNumMultiClasses; i++)
         {
             WriteBYTE(pCreature->m_pStats->GetClass(i), 8);
             WriteBYTE(pCreature->m_pStats->GetClassLevel(i, 0), 8);
@@ -7621,7 +7621,7 @@ void CSWSMessage::UpdateLastUpdateObject(
         if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_DOOR)
         {
             CExoArrayList<unsigned long>* pTrapDetectedBy =
-                &pObject->AsSWSDoor()->m_lstTrapDetectedBy;
+                &pObject->AsSWSDoor()->m_poidCreatures;
             AssignCreatureLists(pTrapDetectedBy, &pLastUpdateObject->m_lstTrapDetectedBy);
             pLastUpdateObject->m_bTrapFlag = pObject->AsSWSDoor()->m_bTrapFlag;
             pLastUpdateObject->m_bTrapFlagged =
@@ -7632,7 +7632,7 @@ void CSWSMessage::UpdateLastUpdateObject(
         else if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_PLACEABLE)
         {
             CExoArrayList<unsigned long>* pTrapDetectedBy =
-                &pObject->AsSWSPlaceable()->m_lstTrapDetectedBy;
+                &pObject->AsSWSPlaceable()->m_poidCreatures;
             AssignCreatureLists(pTrapDetectedBy, &pLastUpdateObject->m_lstTrapDetectedBy);
             pLastUpdateObject->m_bTrapFlag = pObject->AsSWSPlaceable()->m_nTrapFlag;
             pLastUpdateObject->m_bTrapFlagged =
@@ -7661,14 +7661,14 @@ void CSWSMessage::UpdateLastUpdateObject(
     {
         CSWSCreature* pCreature = pObject->AsSWSCreature();
         if (nUpdateMask & OBJECT_UPDATE_ANIMATION)
-            pLastUpdateObject->m_nClientSidePathType =
+            pLastUpdateObject->m_nPlayerPathNumber =
                 pCreature->m_pPathfindInformation->m_nMovementRate;
         if (nUpdateMask & OBJECT_UPDATE_AI_STATE)
         {
             pLastUpdateObject->m_nAIStateFlags = pCreature->m_nAIStateFlags;
             pLastUpdateObject->m_nAIState = pCreature->m_nAIState;
             pLastUpdateObject->m_nActivity = pCreature->m_nActivity;
-            pLastUpdateObject->m_oidAITarget = pCreature->m_oidAITarget;
+            pLastUpdateObject->m_oidAITarget = pCreature->m_oidAIStateActee;
             pLastUpdateObject->m_bCombatState = pCreature->m_bCombatState;
             pLastUpdateObject->m_nStealthMode = pCreature->m_nStealthMode;
             if (pPlayer != NULL && pPlayer->GetGameObject() != NULL &&
@@ -7684,7 +7684,7 @@ void CSWSMessage::UpdateLastUpdateObject(
             CPathfindInformation* pPath = pCreature->m_pPathfindInformation;
             unsigned short nPoints = pPath->m_nWayPointCount / 2;
             if (pPath->m_pWayPoints != NULL && nPoints != 0)
-                pLastUpdateObject->m_vPathDestination = Vector(
+                pLastUpdateObject->m_vWalkTo = Vector(
                     pPath->m_pWayPoints[(nPoints - 1) * 2],
                     pPath->m_pWayPoints[(nPoints - 1) * 2 + 1], 0.0f);
         }
@@ -7727,7 +7727,7 @@ void CSWSMessage::UpdateLastUpdateObject(
                 {
                     CSWSModule* pModule = g_pAppManager->GetServerExoApp()->GetModule();
                     if (pModule != NULL)
-                        pLastUpdateObject->m_bInvisible = pModule->m_lstInvisibleCreatures.Contains(pCreature->GetId());
+                        pLastUpdateObject->m_bInvisible = pModule->m_pInvisibleCreaturesList.Contains(pCreature->GetId());
                 }
                 else
                 {
@@ -8154,7 +8154,7 @@ BOOL CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer,
     unsigned long nMessageSize;
     unsigned char* pMessage;
 
-    g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     pPlayerObject = pPlayer->GetGameObject();
     pArea = NULL;
     if (pPlayerObject != NULL)
@@ -8170,7 +8170,7 @@ BOOL CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer,
     CreateWriteMessage(GAME_OBJECT_UPDATE_BUFFER_SIZE, pPlayer->GetPlayerId(), 1);
     bMessageFull = FALSE;
     DeleteLastUpdateObjectsInOtherAreas(pPlayer);
-    g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     if (PeekAtWriteMessageSize() < GAME_OBJECT_UPDATE_SIZE_LIMIT)
     {
         nStage = GAME_OBJECT_STAGE_PLAYER;

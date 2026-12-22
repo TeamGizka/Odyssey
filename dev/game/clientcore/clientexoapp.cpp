@@ -520,7 +520,7 @@ void CClientExoApp::RestartMoviesIfNecessary()  // PC 0x005ED980
 // PC 0x005ED990  Xbox 0x0001B7F0
 unsigned long CClientExoApp::GetApplicationId()
 {
-    return g_pAppManager->m_nAppId;
+    return g_pAppManager->m_nApplicationId;
 }
 // PC 0x005ED9A0  Xbox 0x0001B800
 void CClientExoApp::AddObjectModelDirectlyToIgnoreList(

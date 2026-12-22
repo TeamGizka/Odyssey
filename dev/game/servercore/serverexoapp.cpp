@@ -711,7 +711,7 @@ int CServerExoApp::TestDirectLine(unsigned long oidObject,
         m_pcExoAppInternal->GetCreatureByGameObjectID(oidServer);
     if (pCreature != NULL && pArea != NULL)
     {
-        pArea->m_pPathfindInformation = pCreature->m_pPathfindInformation;
+        pArea->m_pSearchInfo = pCreature->m_pPathfindInformation;
         return pArea->TestDirectLine(vStart, vEnd, fDistance, fWidth, nFlags,
                                      pWalkHitInfo);
     }
@@ -854,7 +854,7 @@ void CServerExoApp::Uninitialize()
 // PC 0x005ED990
 unsigned long CServerExoApp::GetApplicationId()
 {
-    return g_pAppManager->m_nAppId;
+    return g_pAppManager->m_nApplicationId;
 }
 
 #ifdef _XBOX

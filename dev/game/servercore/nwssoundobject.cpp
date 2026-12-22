@@ -49,7 +49,7 @@ void CSWSSoundObject::Save(CResGFF* pRes, CResStruct* pStruct)
 {
     if (NWSSOUNDOBJECT_DEBUG)
     {
-        EXOLOG("CSWSSoundObject::Save() actions count %lu\n", m_lstActions.Count());
+        EXOLOG("CSWSSoundObject::Save() actions count %lu\n", m_lQueuedActions.Count());
     }
     CResList lstSounds;
     CResStruct stSound;
@@ -113,7 +113,7 @@ void CSWSSoundObject::PackIntoMessage(CSWSMessage* pMessage)
 {
     if (NWSSOUNDOBJECT_DEBUG)
     {
-        EXOLOG("CSWSSoundObject::PackIntoMessage() actions count %lu\n", m_lstActions.Count());
+        EXOLOG("CSWSSoundObject::PackIntoMessage() actions count %lu\n", m_lQueuedActions.Count());
     }
     Vector vPosition = m_vPosition;
     float fValue;

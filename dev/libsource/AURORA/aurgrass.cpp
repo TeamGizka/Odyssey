@@ -36,7 +36,7 @@ void AurGrassClearInfo()
 // PC 0x004A67B0
 void CAurTriangleBin::FinishGeometry()
 {
-    m_vMaximum = (m_vBoundingBoxMinimum + m_vBoundingBoxMaximum) / 2.0f;
+    m_vCenter = (m_vBoundingBoxMinimum + m_vBoundingBoxMaximum) / 2.0f;
     m_fRadius = magnitude(m_vBoundingBoxMinimum - m_vBoundingBoxMaximum) * 0.5f;
 }
 // PC 0x004A6840  Xbox 0x002B61A0
@@ -475,7 +475,7 @@ void CAurTriangleBin::AddTriangle(const MaxFace& face, PartTriMesh* pTriMesh,
         m_vBoundingBoxMaximum = VectorMax(m_vBoundingBoxMaximum, v1);
         m_vBoundingBoxMinimum = VectorMin(m_vBoundingBoxMinimum, v2);
         m_vBoundingBoxMaximum = VectorMax(m_vBoundingBoxMaximum, v2);
-        m_vMaximum = (m_vBoundingBoxMinimum + m_vBoundingBoxMaximum) * 0.5f;
+        m_vCenter = (m_vBoundingBoxMinimum + m_vBoundingBoxMaximum) * 0.5f;
     }
 }
 // PC 0x004A82B0  Xbox 0x002B7980
@@ -642,7 +642,7 @@ void CAurTriangleBin::CreateArrays()  // PC 0x004A87C0  Xbox 0x002B7D30
             Vector vTopLeft(-0.5f * fQuadSize, 0.0f, fQuadSize);
             MaxFace* pFace = m_lstTriangles[i].m_pFace;
             PartTriMesh* pTriMesh = m_lstTriangles[i].m_pTriMesh;
-            MdlNodeTriMesh* pNode = pTriMesh->m_pNode->AsMdlNodeTriMesh();
+            MdlNodeTriMesh* pNode = pTriMesh->m_pMdlNode->AsMdlNodeTriMesh();
             Vector vLight;
             unsigned char nRed = 0, nGreen = 0, nBlue = 0, nAlpha = 127;
             for (int j = 0; j < nGrass; ++j)
@@ -924,7 +924,7 @@ void CAurTriangleBin::CreateArrays()
                 ((((int)(pFace->m_vNormal.m_fZ * 511.0f) << 11) |
                   ((int)(pFace->m_vNormal.m_fY * 1023.0f) & 0x7ff)) << 11) |
                 ((int)(pFace->m_vNormal.m_fX * 1023.0f) & 0x7ff);
-            MdlNodeTriMesh* pNode = pTriMesh->m_pNode->AsMdlNodeTriMesh();
+            MdlNodeTriMesh* pNode = pTriMesh->m_pMdlNode->AsMdlNodeTriMesh();
             Vector vLight(0.0f, 0.0f, 0.0f);
             unsigned char nRed = 0, nGreen = 0, nBlue = 0, nAlpha = 127;
             for (int j = 0; j < nGrass; ++j)

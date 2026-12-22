@@ -456,7 +456,7 @@ public:
     unsigned long m_nWriteFragmentsIndex;
     unsigned long m_nTotalBytesWritten;
     unsigned long m_nWriteFragmentsBitPos;
-    BOOL m_bWritingMessage;
+    BOOL m_bInWriteMessage;
     unsigned char* m_pReadBuffer;
     unsigned long m_nReadBufferSize;
     unsigned long m_nReadIndex;
@@ -468,7 +468,7 @@ public:
 #ifndef _XBOX
     unsigned char m_aUnknown46[2];
 #endif
-    int m_nMsgType; unsigned long m_nRecipient;
+    int m_nMsgType; unsigned long m_dwPlayerID;
 };
 
 class CSWCCMessageData

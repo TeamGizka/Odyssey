@@ -79,7 +79,7 @@ public:
     void SetFlagged(unsigned char bFlagged) { m_bTrapFlagged = bFlagged; }
     unsigned char GetFlagged() { return m_bTrapFlagged; }
     BOOL GetTrapFlag() { return m_nTrapFlag; }
-    CExoArrayList<unsigned long>* GetCreatureList() { return &m_lstTrapDetectedBy; }
+    CExoArrayList<unsigned long>* GetCreatureList() { return &m_poidCreatures; }
     unsigned char GetBodyBag() { return m_nBodyBag; }
     BOOL GetGroundPile() { return m_bGroundPile; }
     BOOL GetIsBodyBag() { return m_bIsBodyBag; }
@@ -178,7 +178,7 @@ public:
     unsigned char m_nWillSave;
     unsigned char m_nReflexSave;
     char m_aUnmapped317[0x1];
-    CExoArrayList<unsigned long> m_lstTrapDetectedBy;
+    CExoArrayList<unsigned long> m_poidCreatures;
     BOOL m_bHasInventory;
     BOOL m_bUseable;
     int m_n32C;
@@ -188,8 +188,8 @@ public:
     BOOL m_bPreciseUse;
     BOOL m_bHostile;
     int m_nStaticBoundingBox;
-    unsigned long m_nHeartbeatDay;
-    unsigned long m_nHeartbeatTime;
+    unsigned long m_nLastHeartbeatScriptCalendarDay;
+    unsigned long m_nLastHeartbeatScriptTimeOfDay;
     unsigned long m_oidLastOpenedBy;
     unsigned long m_oidLastClosedBy;
     unsigned long m_oidLastUsedBy;

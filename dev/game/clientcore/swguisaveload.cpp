@@ -209,7 +209,7 @@ CSWGuiSaveLoad::CSWGuiSaveLoad(CSWGuiManager* pManager, BOOL bSaveMode,
     pProto->m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
 #ifdef _XBOX
 
-    g_pExoBase->m_pExoAliasList->Add("SAVES", "U:\\");
+    g_pExoBase->m_pcExoAliasList->Add("SAVES", "U:\\");
     UpdateFreeBlocks();
 #endif
     m_bSaveMode = bSaveMode;
@@ -711,7 +711,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
     sDirectory = CExoString("SAVES:") + sSaveDirectory;
     g_pExoResMan->AddResourceDirectory(sDirectory);
 
-    CExoString sCorruptFile = g_pExoBase->m_pExoAliasList->ResolveFileName(
+    CExoString sCorruptFile = g_pExoBase->m_pcExoAliasList->ResolveFileName(
         sDirectory + "\\" + "CORRUPT", 0);
     CExoFile cCorruptFile(
         sDirectory + "\\" + "CORRUPT", 0, "rb");
@@ -754,7 +754,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
             sAlias.Format("LIVE%d", nContent);
             CExoString sContentName = pGFF->ReadFieldCExoString(
                 &cStruct, (char*)sAlias.CStr(), bSuccess, sAlias);
-            if (g_pExoBase->m_pExoAliasList->GetAliasPath(sAlias, 0).GetLength() == 0 &&
+            if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength() == 0 &&
                 (nLiveContent & (1 << (nContent - 1))))
             {
                 m_bDataLoaded = 1;
@@ -1139,10 +1139,10 @@ BOOL CSWGuiSaveLoad::UnpackGame(unsigned long nSaveGame,  // PC 0x006CAAF0  Xbox
 {
     if (CopyGameToFutureGame(nSaveGame, sSaveName) != 0)
     {
-        CExoString sCurrentPath = g_pExoBase->m_pExoAliasList->ResolveFileName(
+        CExoString sCurrentPath = g_pExoBase->m_pcExoAliasList->ResolveFileName(
             "GAMEINPROGRESS:", 0xFFFF);
         CExoString sFuturePath =
-            g_pExoBase->m_pExoAliasList->ResolveFileName("FUTUREGAME:", RESTYPE_INVALID);
+            g_pExoBase->m_pcExoAliasList->ResolveFileName("FUTUREGAME:", RESTYPE_INVALID);
 
         g_pExoResMan->NukeDirectory("GAMEINPROGRESS:", 1, 1);
         sFuturePath = sFuturePath.Left(sFuturePath.GetLength() - 1);
@@ -1411,7 +1411,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
         g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalUnpauseableState(1);
         if (pEntry->m_bRebootAutoSave)
         {
-            g_pExoBase->m_pExoAliasList->ChangePath(CExoString("SAVES"), pEntry->m_sSaveDirectory);
+            g_pExoBase->m_pcExoAliasList->ChangePath(CExoString("SAVES"), pEntry->m_sSaveDirectory);
             pClientExoApp->SetLoadScreenByModuleName(pEntry->m_sLastModule);
             pClientExoApp->SetLoadMusic(CExoString(""));
             pClientExoApp->ShowLoadScreen(0, 1, 0);
@@ -1435,7 +1435,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
         }
         else if (m_bExitToMainMenu)
         {
-            g_pExoBase->m_pExoAliasList->ChangePath(CExoString("SAVES"), pEntry->m_sSaveDirectory);
+            g_pExoBase->m_pcExoAliasList->ChangePath(CExoString("SAVES"), pEntry->m_sSaveDirectory);
             pClientExoApp->SetLoadScreenByModuleName(pEntry->m_sLastModule);
             pClientExoApp->SetLoadMusic(CExoString(""));
             pClientExoApp->ShowLoadScreen(0, 1, 0);
@@ -1599,13 +1599,13 @@ void CSWGuiSaveLoad::RemoveGame(CSWGuiControl* pControl)
         mbstowcs(wszTitle, pEntry->m_sXboxTitle.CStr(), 128);
         if (XDeleteSaveGame("U:\\", wszTitle) == ERROR_PATH_NOT_FOUND)
         {
-            g_pExoBase->m_pExoAliasList->ChangePath("SAVES", "U:\\");
+            g_pExoBase->m_pcExoAliasList->ChangePath("SAVES", "U:\\");
             g_pExoResMan->NukeDirectory(
                 CExoString("Saves:") +
                     pEntry->m_sSaveDirectory.Right(pEntry->m_sSaveDirectory.GetLength() - 3),
                 1, 1);
         }
-        g_pExoBase->m_pExoAliasList->ChangePath("SAVES", "U:\\");
+        g_pExoBase->m_pcExoAliasList->ChangePath("SAVES", "U:\\");
         int nIndex = m_lbSaveGames.m_nSelectedItem;
         PopulateGameList();
         int nLastIndex = m_lbSaveGames.m_lItems.num - 1;
@@ -1718,7 +1718,7 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
     if (pControl->m_bSelected)
     {
         CSWGuiSaveLoadEntry* pEntry = (CSWGuiSaveLoadEntry*)pControl;
-        g_pExoBase->m_pExoAliasList->ChangePath("SAVES", pEntry->m_sSaveDirectory);
+        g_pExoBase->m_pcExoAliasList->ChangePath("SAVES", pEntry->m_sSaveDirectory);
         if (!pEntry->m_bEmptySlot && pEntry->m_nSaveGame != 0)
         {
             unsigned char abSignature[XCALCSIG_SIGNATURE_SIZE];
@@ -1731,8 +1731,8 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
                 pEntry->m_bBadSave = 1;
                 pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
                     (CSWGuiEventHandler)&CSWGuiSaveLoad::OnCorruptGameSelected);
-                g_pExoBase->m_pExoDebug->WriteToScriptLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory);
-                g_pExoBase->m_pExoDebug->FlushScriptLogFile();
+                g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+                g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
             }
         }
         if (pEntry->m_bDataLoaded && !pEntry->m_bBadSave)
@@ -1850,13 +1850,13 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
     {
         m_bDataLoaded = 1;
         m_bBadSave = 1;
-        g_pExoBase->m_pExoDebug->WriteToScriptLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory);
-        g_pExoBase->m_pExoDebug->FlushScriptLogFile();
+        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+        g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
         g_pExoResMan->RemoveResourceDirectory(sDirectory);
         return;
     }
 
-    CExoString sCorruptFile = g_pExoBase->m_pExoAliasList->ResolveFileName(
+    CExoString sCorruptFile = g_pExoBase->m_pcExoAliasList->ResolveFileName(
         sDirectory + "\\" + "CORRUPT", 0);
     CExoFile cCorruptFile(
         sDirectory + "\\" + "CORRUPT", 0, "rb");
@@ -1890,7 +1890,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
             sAlias.Format("LIVE%d", nContent);
             CExoString sContentName = pGFF->ReadFieldCExoString(
                 &cStruct, (char*)sAlias.CStr(), bSuccess, sAlias);
-            if (g_pExoBase->m_pExoAliasList->GetAliasPath(sAlias, 0).GetLength() == 0 &&
+            if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength() == 0 &&
                 (nLiveContent & (1 << (nContent - 1))))
             {
                 m_bDataLoaded = 1;
@@ -1988,7 +1988,7 @@ void CSWGuiSaveLoad::SaveGameToSlot(CSWGuiControl* pControl)
         pEntry->m_bNewSlot = 0;
         g_pAppManager->m_pClientExoApp->BusyWaitMuteSound();
         g_pAppManager->m_pClientExoApp->BusyWaitMuteSound();
-        g_pExoBase->m_pExoAliasList->ChangePath("SAVES", pEntry->m_sSaveDirectory);
+        g_pExoBase->m_pcExoAliasList->ChangePath("SAVES", pEntry->m_sSaveDirectory);
         if (pEntry->m_nSaveGame == XBOX_SAVE_SLOT_AUTO)
         {
             if (!g_pExoResMan->FileCopy("HD0:AutoSaveImage", "SAVES:SaveImage",
@@ -2062,8 +2062,8 @@ BOOL CSWGuiSaveLoad::CopyGameToFutureGame(unsigned long nSaveGame,
     pERF->Read(sFileName, aHeaderSignature);
     if (!g_pExoResMan->VerifySignatureFile(sSavePath + "\\" + "SAVE_HEADER", aHeaderSignature))
     {
-        g_pExoBase->m_pExoDebug->WriteToScriptLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory);
-        g_pExoBase->m_pExoDebug->FlushScriptLogFile();
+        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+        g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
         delete pERF;
         return FALSE;
     }
@@ -2079,22 +2079,22 @@ BOOL CSWGuiSaveLoad::CopyGameToFutureGame(unsigned long nSaveGame,
     XCalculateSignatureEnd(hSignature, &cDataSignature);
     if (!g_pExoResMan->VerifySignatureFile(sSavePath + "\\" + "SAVE_DATA", (unsigned char*)&cDataSignature))
     {
-        g_pExoBase->m_pExoDebug->WriteToScriptLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory);
-        g_pExoBase->m_pExoDebug->FlushScriptLogFile();
+        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+        g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
         return FALSE;
     }
     g_pExoResMan->CreateSignatureFile(sSavePath + "\\" + "GLOBALVARS", 0, 0, aGlobalsSignature, 0);
     if (!g_pExoResMan->VerifySignatureFile(sSavePath + "\\" + "SAVE_VARS", aGlobalsSignature))
     {
-        g_pExoBase->m_pExoDebug->WriteToScriptLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory);
-        g_pExoBase->m_pExoDebug->FlushScriptLogFile();
+        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+        g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
         return FALSE;
     }
     g_pExoResMan->CreateSignatureFile(sSavePath + "\\" + "PARTYTABLE", 0, 0, aPartySignature, 0);
     if (!g_pExoResMan->VerifySignatureFile(sSavePath + "\\" + "SAVE_PARTY", aPartySignature))
     {
-        g_pExoBase->m_pExoDebug->WriteToScriptLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory);
-        g_pExoBase->m_pExoDebug->FlushScriptLogFile();
+        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+        g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
         return FALSE;
     }
     delete pERF;
@@ -2107,8 +2107,8 @@ BOOL CSWGuiSaveLoad::CopyGameToFutureGame(unsigned long nSaveGame,
     cCorruptFile.Flush();                                                                             \
     g_pAppManager->m_pReentrantServerStats->StartStallEvent(1);                                       \
     g_pAppManager->m_pReentrantServerStats->m_nError = 4;                                         \
-    g_pExoBase->m_pExoDebug->WriteToScriptLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory);          \
-    g_pExoBase->m_pExoDebug->FlushScriptLogFile()
+    g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);          \
+    g_pExoBase->m_pcExoDebug->FlushScriptLogFile()
 // Xbox 0x001123F0
 BOOL CSWGuiSaveLoad::LoadPCAutoSave()
 {
@@ -2288,8 +2288,8 @@ void CSWGuiSaveLoad::PopulateGameList()
     {
         memset(szSaveName, 0, sizeof(szSaveName));
         g_pExoBase->WcsToMbs(szSaveName, cFindData.szSaveGameName, 127);
-        CExoString sSavesPath = g_pExoBase->m_pExoAliasList->GetAliasPath(CExoString("SAVES"), 0);
-        g_pExoBase->m_pExoAliasList->ChangePath("SAVES", CExoString(cFindData.szSaveGameDirectory));
+        CExoString sSavesPath = g_pExoBase->m_pcExoAliasList->GetAliasPath(CExoString("SAVES"), 0);
+        g_pExoBase->m_pcExoAliasList->ChangePath("SAVES", CExoString(cFindData.szSaveGameDirectory));
         lDirectories.RemoveAll(0);
         g_pExoBase->GetDirectoryList(&lDirectories, "SAVES:", RESTYPE_INVALID, 1, 1);
         if (lDirectories.num > 0)
@@ -2299,7 +2299,7 @@ void CSWGuiSaveLoad::PopulateGameList()
             pEntry->m_sSaveDirectory = CExoString(cFindData.szSaveGameDirectory);
             pEntry->LoadData(lDirectories[0]);
             pEntry->SetXboxTitle(CExoString(szSaveName));
-            g_pExoBase->m_pExoAliasList->ChangePath(CExoString("SAVES"), sSavesPath);
+            g_pExoBase->m_pcExoAliasList->ChangePath(CExoString("SAVES"), sSavesPath);
             if (m_bSaveMode && pEntry->m_nSaveGame == XBOX_SAVE_SLOT_AUTO)
             {
                 delete pEntry;

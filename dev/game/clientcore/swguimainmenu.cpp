@@ -488,7 +488,7 @@ void CSWGuiMainMenu::PopulateModules()
     for (int nPkg = 1; nPkg < CTlkTable::NUM_CONTENT_PKGS; ++nPkg)
     {
         sPath.Format("live%d", nPkg);
-        if (g_pExoBase->m_pExoAliasList->GetAliasPath(sPath, 0).GetLength() > 0)
+        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sPath, 0).GetLength() > 0)
         {
             sPath = sPath + ":modules";
             g_pExoBase->GetDirectoryList(&lstMods, sPath, RESTYPE_MOD, 0, 1);

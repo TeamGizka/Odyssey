@@ -75,7 +75,7 @@ public:
     BOOL RestoreCamera();
 
     CAurCamera* GetCamera() { return m_pModuleCamera; }
-    CSWCArea* GetArea() { return m_pInfo; }
+    CSWCArea* GetArea() { return m_pArea; }
     unsigned char GetDawnHour() { return m_nDawnHour; }
     unsigned char GetDuskHour() { return m_nDuskHour; }
     float UpdateNormalCameraCollision(float fTimeDelta, float fZoom);
@@ -91,10 +91,10 @@ public:
     CExoString m_sModuleName;
     CAurCamera* m_pModuleCamera;
     int m_nModuleCameraId;
-    CSWCArea* m_pInfo;
+    CSWCArea* m_pArea;
     Vector m_vPlayerPosition;
     Vector m_vCameraPosition;
-    Vector m_vCameraOffset;
+    Vector m_vViewFollowOffset;
     unsigned long m_oidCameraTarget;
     float m_fCameraDistance;
     float m_fCameraYaw;
@@ -143,7 +143,7 @@ public:
     CExoString m_sAnimatedCamera;
 #ifdef _XBOX
 
-    void SetCameraOffset(Vector vOffset) { m_vCameraOffset = vOffset; }
+    void SetCameraOffset(Vector vOffset) { m_vViewFollowOffset = vOffset; }
 #endif
 };
 

@@ -630,7 +630,7 @@ int CSWCAreaOfEffectObject::SetEnvMap(int nType, int nFlags,
     {
         if (pModule != NULL)
         {
-            CSWCArea* pArea = pModule->m_pInfo;
+            CSWCArea* pArea = pModule->m_pArea;
             if (pArea != NULL)
             {
                 pArea->GetDefaultEnvMap().CopyToString(sEnvMap);
@@ -667,9 +667,9 @@ BOOL CSWCAreaOfEffectObject::SetEnvMap(unsigned char nModel, int nType,
     CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
     if (cEnvMap == "DEFAULT")
     {
-        if (pModule != NULL && pModule->m_pInfo != NULL)
+        if (pModule != NULL && pModule->m_pArea != NULL)
         {
-            pModule->m_pInfo->GetDefaultEnvMap().CopyToString(sEnvMap);
+            pModule->m_pArea->GetDefaultEnvMap().CopyToString(sEnvMap);
         }
         if (sEnvMap.GetLength() == 0)
         {
@@ -877,7 +877,7 @@ int CSWCAreaOfEffectObject::SetInstanceRandomPosition(unsigned char nInstance)
     vPosition = vPosition + m_vPosition;
     CHitInfo cHitInfo(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
     Vector vHit;
-    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
+    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
     CAurScene* pScene = pArea->m_pScene;
     cHitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
     cHitInfo.m_nFlags = g_pAppManager->m_pClientExoApp->GetHitCheckMaterialMask();
@@ -973,7 +973,7 @@ void CSWCAreaOfEffectObject::SetPosition(const Vector& vPosition)
     Vector vHit;
     Vector vStart;
     Vector vEnd;
-    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     CAurScene* pScene = pArea->m_pScene;
     if (m_pVisualEffect != NULL)
     {

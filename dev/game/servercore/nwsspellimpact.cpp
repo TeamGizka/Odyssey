@@ -38,7 +38,7 @@ CSWSAreaOfEffectObject::CSWSAreaOfEffectObject(unsigned long oidObject)
     m_nLastHeartbeatTime = 0;
     m_nLastHeartbeatDay = 0;
     m_nShape = SHAPE_CIRCLE;
-    m_pShapeVertices = NULL;
+    m_pVertices = NULL;
     m_EffectSpellId = -1;
 
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
@@ -79,7 +79,7 @@ void CSWSAreaOfEffectObject::SetShape(unsigned char nShape, float fWidth,
         fHalfLength = fLength * 0.5f;
         m_fRadius =
             (float)sqrt(fHalfLength * fHalfLength + fHalfWidth * fHalfWidth);
-        m_pShapeVertices = new Vector[AREA_OF_EFFECT_VERTEX_COUNT];
+        m_pVertices = new Vector[AREA_OF_EFFECT_VERTEX_COUNT];
         m_oidLinkedToObj = OBJECT_INVALID;
         break;
     }
@@ -324,10 +324,10 @@ BOOL CSWSAreaOfEffectObject::LineSegmentIntersectAreaOfEffect(
         float fHitX, fHitY;
         if (pArea->IntersectLineSegments(
                 vStart.m_fX, vStart.m_fY, vEnd.m_fX, vEnd.m_fY,
-                m_pShapeVertices[nCorner].m_fX,
-                m_pShapeVertices[nCorner].m_fY,
-                m_pShapeVertices[nNext].m_fX,
-                m_pShapeVertices[nNext].m_fY, &fHitX, &fHitY) == 1)
+                m_pVertices[nCorner].m_fX,
+                m_pVertices[nCorner].m_fY,
+                m_pVertices[nNext].m_fX,
+                m_pVertices[nNext].m_fY, &fHitX, &fHitY) == 1)
             return TRUE;
     }
     return FALSE;
@@ -335,7 +335,7 @@ BOOL CSWSAreaOfEffectObject::LineSegmentIntersectAreaOfEffect(
 // PC 0x00595560  Xbox 0x0023C990
 inline void CSWSCreature::AddToAreaOfEffectObjects(unsigned long oidObject)
 {
-    m_lstAreaOfEffectObjects.Add(oidObject);
+    m_aLinkedAreaOfEffectObjects.Add(oidObject);
 }
 // PC 0x005955A0  Xbox 0x0023C9D0
 void CSWSAreaOfEffectObject::SetTargetObjID(unsigned long oidTarget)
@@ -351,7 +351,7 @@ void CSWSAreaOfEffectObject::SetTargetObjID(unsigned long oidTarget)
         {
             unsigned long oidSelf = m_nId;
             CSWSCreature* pCreature = pObject->AsSWSCreature();
-            pCreature->m_lstAreaOfEffectObjects.Remove(oidSelf);
+            pCreature->m_aLinkedAreaOfEffectObjects.Remove(oidSelf);
         }
     }
 
@@ -376,7 +376,7 @@ void CSWSAreaOfEffectObject::AIUpdate()
     unsigned long nHeartbeatDay;
     unsigned long nHeartbeatTime;
 
-    nTimer = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    nTimer = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     {
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         pServer->GetWorldTimer()->GetWorldTime(
@@ -459,21 +459,21 @@ void CSWSAreaOfEffectObject::AddToArea(CSWSArea* pArea, float fX, float fY,
         SetArea(pArea);
         SetPosition(Vector(fX, fY, fZ), 0, 1, 0);
 
-        if (m_nShape == SHAPE_RECTANGLE && m_pShapeVertices != NULL)
+        if (m_nShape == SHAPE_RECTANGLE && m_pVertices != NULL)
         {
             Vector vForward = normalize(m_vOrientation);
             Vector vSide(-vForward.m_fY, vForward.m_fX, vForward.m_fZ);
 
             float fWidth = m_fWidth;
-            m_pShapeVertices[0] = vForward * m_fLength + vSide * fWidth;
-            m_pShapeVertices[1] = vForward * m_fLength - vSide * m_fWidth;
-            m_pShapeVertices[2] = -vForward * m_fLength - vSide * m_fWidth;
-            m_pShapeVertices[3] = -vForward * m_fLength + vSide * m_fWidth;
+            m_pVertices[0] = vForward * m_fLength + vSide * fWidth;
+            m_pVertices[1] = vForward * m_fLength - vSide * m_fWidth;
+            m_pVertices[2] = -vForward * m_fLength - vSide * m_fWidth;
+            m_pVertices[3] = -vForward * m_fLength + vSide * m_fWidth;
 
             for (int nCorner = 0; nCorner < AREA_OF_EFFECT_VERTEX_COUNT; nCorner++)
             {
-                m_pShapeVertices[nCorner] =
-                    m_pShapeVertices[nCorner] / 2.0f + GetPosition();
+                m_pVertices[nCorner] =
+                    m_pVertices[nCorner] / 2.0f + GetPosition();
             }
         }
 
@@ -506,11 +506,11 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
 
     GetArea()->GetFirstObjectIndiceByX(&nStartIndex, fMinX - m_fRadius);
 
-    for (int nObject = nStartIndex; nObject < pArea->m_lstObjectIds.num;
+    for (int nObject = nStartIndex; nObject < pArea->m_aGameObjects.num;
          nObject++)
     {
         CGameObject* pObject;
-        if (pObjectArray->GetGameObject(pArea->m_lstObjectIds[nObject],
+        if (pObjectArray->GetGameObject(pArea->m_aGameObjects[nObject],
                                         &pObject) == CGameObjectArray::SUCCESS &&
             pObject->AsSWSObject() != NULL)
         {
@@ -518,7 +518,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
             {
                 CSWSCreature* pCreature = pObject->AsSWSCreature();
                 unsigned long oidSelf = m_nId;
-                int nInSubArea = pCreature->m_lstSubAreas.Contains(oidSelf);
+                int nInSubArea = pCreature->m_aInSubAreas.Contains(oidSelf);
 
                 BOOL bInside;
                 if (m_nShape == SHAPE_CIRCLE)
@@ -541,7 +541,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                                 nInSubArea == 0)
                             {
 
-                                pCreature->m_lstSubAreas.AddUnique(m_nId);
+                                pCreature->m_aInSubAreas.AddUnique(m_nId);
                                 CScriptEvent* pEvent = new CScriptEvent;
                                 pEvent->m_nType =
                                     CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER;
@@ -591,7 +591,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
 
                 if (bInside && nInSubArea == 0)
                 {
-                    pCreature->m_lstSubAreas.AddUnique(GetId());
+                    pCreature->m_aInSubAreas.AddUnique(GetId());
                     CScriptEvent* pEvent = new CScriptEvent;
                     pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER;
                     pEvent->SetObjectID(0, pCreature->m_nId);
@@ -605,7 +605,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
 
                 if (!bInside && nInSubArea != 0)
                 {
-                    pCreature->m_lstSubAreas.Remove(m_nId);
+                    pCreature->m_aInSubAreas.Remove(m_nId);
                     CScriptEvent* pEvent = new CScriptEvent;
                     pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_EXIT;
                     pEvent->SetObjectID(0, pCreature->m_nId);
@@ -656,10 +656,10 @@ void CSWSAreaOfEffectObject::JumpToPoint(CSWSArea* pArea,
     {
         if (GetArea() == pArea)
         {
-            pCreature->m_lstSubAreas.Remove(m_nId);
+            pCreature->m_aInSubAreas.Remove(m_nId);
             RemoveFromSubAreas(0);
             SetPosition(vPosition, 1, 1, 0);
-            pCreature->m_lstSubAreas.AddUnique(m_nId);
+            pCreature->m_aInSubAreas.AddUnique(m_nId);
             UpdateSubAreas(NULL);
         }
     }
@@ -677,14 +677,14 @@ CSWSAreaOfEffectObject::~CSWSAreaOfEffectObject()
         {
             unsigned long oidSelf = m_nId;
             CSWSCreature* pCreature = pObject->AsSWSCreature();
-            pCreature->m_lstAreaOfEffectObjects.Remove(oidSelf);
+            pCreature->m_aLinkedAreaOfEffectObjects.Remove(oidSelf);
         }
     }
 
     RemoveFromArea();
-    if (m_pShapeVertices != NULL)
+    if (m_pVertices != NULL)
     {
-        delete [] m_pShapeVertices;
+        delete [] m_pVertices;
     }
 
     g_pAppManager->m_pServerExoApp->GetServerAIMaster()->RemoveObject(this);
@@ -741,9 +741,9 @@ void CSWSAreaOfEffectObject::RemoveFromSubAreas(BOOL bNotify)
         g_pAppManager->m_pServerExoApp->GetObjectArray();
     CGameObject* pObject;
 
-    for (int nObject = 0; nObject < pArea->m_lstObjectIds.num; nObject++)
+    for (int nObject = 0; nObject < pArea->m_aGameObjects.num; nObject++)
     {
-        if (pObjectArray->GetGameObject(pArea->m_lstObjectIds[nObject],
+        if (pObjectArray->GetGameObject(pArea->m_aGameObjects[nObject],
                                         &pObject) == CGameObjectArray::SUCCESS &&
             pObject->m_nObjectType == SW_OBJECT_TYPE_CREATURE)
         {
@@ -751,9 +751,9 @@ void CSWSAreaOfEffectObject::RemoveFromSubAreas(BOOL bNotify)
             if (InAreaOfEffect(pCreature->m_vPosition))
             {
                 unsigned long oidSelf = m_nId;
-                if (pCreature->m_lstSubAreas.Contains(oidSelf))
+                if (pCreature->m_aInSubAreas.Contains(oidSelf))
                 {
-                    pCreature->m_lstSubAreas.Remove(oidSelf);
+                    pCreature->m_aInSubAreas.Remove(oidSelf);
                     CScriptEvent* pEvent = new CScriptEvent;
                     pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_EXIT;
                     pEvent->SetObjectID(0, pCreature->m_nId);
@@ -794,8 +794,8 @@ BOOL CSWSAreaOfEffectObject::InAreaOfEffect(Vector vPosition)
         for (nCorner = 0; nCorner < AREA_OF_EFFECT_VERTEX_COUNT; nCorner++)
         {
             nNext = nCorner == 3 ? 0 : nCorner + 1;
-            Vector vToPoint = vPosition - m_pShapeVertices[nCorner];
-            Vector vEdge = m_pShapeVertices[nNext] - m_pShapeVertices[nCorner];
+            Vector vToPoint = vPosition - m_pVertices[nCorner];
+            Vector vEdge = m_pVertices[nNext] - m_pVertices[nCorner];
             if (cross(vEdge, vToPoint).m_fZ > 0.0f)
             {
                 return FALSE;

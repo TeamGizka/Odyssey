@@ -41,9 +41,9 @@ public:
     CSWSFaction* m_pHostile1;
     CSWSFaction* m_pHostile2;
     CSWSFaction* m_pPlayer;
-    int m_nNumFactions;
-    CExoArrayList<int>* m_pReputations;
-    CExoArrayList<CSWSFaction*>* m_pFactions;
+    int m_nNPCFactionCount;
+    CExoArrayList<int>* m_pNPCReputations;
+    CExoArrayList<CSWSFaction*>* m_pFactionList;
 };
 
 #endif

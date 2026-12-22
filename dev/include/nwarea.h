@@ -86,24 +86,24 @@ public:
     int m_nHeight;
     int m_nStaticObjectAlloc;
     int m_nStaticObjectCount;
-    unsigned long* m_pStaticObjectIds;
+    unsigned long* m_poidStaticObjectsObjectIds;
 
 
 
-    int* m_pStaticObjectTriangleStarts;
-    int* m_pStaticObjectTriangleCounts;
-    int* m_pStaticObjectVertexStarts;
-    int* m_pStaticObjectVertexCounts;
+    int* m_pnStaticObjectsTriangleStart;
+    int* m_pnStaticObjectsTriangleCount;
+    int* m_pnStaticObjectsVertexStart;
+    int* m_pnStaticObjectsVertexCount;
     int m_nStaticTriangleAlloc;
     int m_nStaticTriangleCount;
-    int* m_pStaticTriangles;
+    int* m_pnStaticObjectTriangles;
     int m_nStaticVertexAlloc;
     int m_nStaticObjectVertexCount;
-    Vector* m_pStaticVertices;
+    Vector* m_pvStaticObjectVertices;
     int m_nBoundingBoxAlloc;
-    int m_nBoundingBoxCount;
-    Vector* m_pBoundingBoxes;
-    unsigned long* m_pBoundingBoxIds;
+    int m_nStaticBoundingBoxesFilled;
+    Vector* m_pvStaticBoundingBoxes;
+    unsigned long* m_poidStaticBBObjectIds;
     Vector m_vFogColor;
     float m_fFogNear;
     float m_fFogFar;

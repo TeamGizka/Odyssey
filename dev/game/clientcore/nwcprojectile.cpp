@@ -419,13 +419,13 @@ void CSWCProjectile::SetProjectileSpellId(unsigned long nSpellId)
         m_nSpellId = nSpellId;
         if (nSpellId == 11000)
         {
-            m_cProjectileSound = "c_cow_dead";
+            m_cImpactSound = "c_cow_dead";
         }
         else
         {
             m_cFlightSound = pSpell->m_resProjectileSound;
-            m_cProjectileSound = pSpell->m_resProjectileSound;
-            m_bUseModuleOrientation = FALSE;
+            m_cImpactSound = pSpell->m_resProjectileSound;
+            m_bFaceCamera = FALSE;
             m_nOrientationType = pSpell->m_nProjectileOrientation;
         }
     }
@@ -1045,7 +1045,7 @@ CSWCProjectile::CSWCProjectile()
     m_bHasImpactSound = TRUE;
     m_bImpactSoundStarted = FALSE;
     m_bProjectileFinished = FALSE;
-    m_bUseModuleOrientation = FALSE;
+    m_bFaceCamera = FALSE;
     m_nProjectileType = 0;
     m_vVelocity = Vector();
     m_vAcceleration = Vector();
@@ -1085,7 +1085,7 @@ CSWCProjectile::~CSWCProjectile()
 // PC 0x006D5B10  Xbox 0x00106C70
 void CSWCProjectile::SetBehaviorListTripleBallistic(BOOL bHit)
 {
-    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     CAurScene* pScene = pArea->m_pScene;
     int nSoundRow1 = -1;
     int nSoundRow2 = -1;
@@ -1270,7 +1270,7 @@ void CSWCProjectile::SetBehaviorListBounce()
     Vector vStart;
     Vector vDirection = m_vDesiredPosition - m_vPosition;
     hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
-    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     CAurScene* pScene = pArea->m_pScene;
     unsigned char nCount = 3;
     vPositions[2] = m_vDesiredPosition;
@@ -1392,7 +1392,7 @@ void CSWCProjectile::SetBehaviorListDoubleBallistic()
         }
     }
 
-    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     CAurScene* pScene = pArea->m_pScene;
     CProjectileBehavior* pBehavior = new CProjectileBehavior;
     pBehavior->m_vStartPosition = vPosition;
@@ -1613,9 +1613,9 @@ BOOL CSWCProjectile::UpdateCurrentBehavior()
             pProjectile->SetProjectileSpellId(m_nSpellId);
             pProjectile->LoadModel(pSpell->m_resProjectileModel, CSWCObject::MODEL_SLOT_DEFAULT, 0);
             CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
-            if (pModule != NULL && pModule->m_pInfo != NULL)
+            if (pModule != NULL && pModule->m_pArea != NULL)
             {
-                CAurScene* pScene = pModule->m_pInfo->m_pScene;
+                CAurScene* pScene = pModule->m_pArea->m_pScene;
                 pProjectile->AttachToScene(pScene);
             }
             pProjectile->SetPosition(m_vPosition);
@@ -1830,7 +1830,7 @@ void CSWCProjectile::AIUpdate()
         {
             Quaternion qCamera = g_pAppManager->GetClientExoApp()->GetModule()->
                 GetCamera()->GetOrientation();
-            if (m_bUseModuleOrientation)
+            if (m_bFaceCamera)
             {
                 Vector vOrientation(cos((Yaw(qCamera) - 90.0f) * DEG_TO_RAD),
                                     sin((Yaw(qCamera) - 90.0f) * DEG_TO_RAD), 0.0f);
@@ -1910,8 +1910,8 @@ void CSWCProjectile::AIUpdate()
                     delete m_pSound;
                     m_pSound = NULL;
                 }
-                if (m_cProjectileSound.IsValid() == 1)
-                    g_pExoSound->Play3DOneShotSound(m_cProjectileSound, m_vPosition,
+                if (m_cImpactSound.IsValid() == 1)
+                    g_pExoSound->Play3DOneShotSound(m_cImpactSound, m_vPosition,
                         0.0f, CExoSound::PRIORITY_GROUP_PROJECTILE, 0, 0, 0.0f, 0.0f);
                 if (m_bApplyImpactToTarget)
                 {
@@ -1941,7 +1941,7 @@ void CSWCProjectile::AIUpdate()
                                 CSWCItem* pShield = g_pAppManager->GetClientExoApp()->
                                     GetItemByGameObjectID(pTarget->AsSWCCreature()->
                                         GetEquippedItemID(INVENTORY_SLOT_LEFTHAND));
-                                if (pShield != NULL && g_pRules->m_pBaseItems->
+                                if (pShield != NULL && g_pRules->m_pBaseItemArray->
                                     GetBaseItem(pShield->GetBaseItemType())->m_nWeaponWield == 0)
                                 {
                                     if (pTarget->m_bOtherTexture == FALSE)

@@ -203,14 +203,14 @@ void CPathfindInformation::HandlePathfindError(int nError, char* szMessage)
 // PC 0x005CEB70  Xbox 0x0015BA60
 void CPathfindInformation::DeleteFirstTileFValueAlternatives()
 {
-    if (m_ppFirstTileFValueAlternatives != 0)
+    if (m_pcFirstTileFValueComputedAlternatives != 0)
     {
         for (int i = 0; i < m_nFirstTileCount; i++)
         {
-            if (m_ppFirstTileFValueAlternatives[i] != 0)
+            if (m_pcFirstTileFValueComputedAlternatives[i] != 0)
             {
-                delete m_ppFirstTileFValueAlternatives[i];
-                m_ppFirstTileFValueAlternatives[i] = 0;
+                delete m_pcFirstTileFValueComputedAlternatives[i];
+                m_pcFirstTileFValueComputedAlternatives[i] = 0;
             }
         }
         if (m_pFirstTileFValue != 0)
@@ -224,8 +224,8 @@ void CPathfindInformation::DeleteFirstTileFValueAlternatives()
             m_pFirstTileFValue2 = 0;
         }
         m_nFirstTileCount = 0;
-        delete m_ppFirstTileFValueAlternatives;
-        m_ppFirstTileFValueAlternatives = 0;
+        delete m_pcFirstTileFValueComputedAlternatives;
+        m_pcFirstTileFValueComputedAlternatives = 0;
     }
 }
 
@@ -237,7 +237,7 @@ const int CAvoidCreature::AVOIDCREATURE_ENDINHEX = -2;
 // Dead code: not in the PC executable
 void CPathfindInformation::ResetIntraTileSearchData()
 {
-    if (m_ppFirstTileFValueAlternatives != 0)
+    if (m_pcFirstTileFValueComputedAlternatives != 0)
     {
         DeleteFirstTileFValueAlternatives();
     }
@@ -257,7 +257,7 @@ void CPathfindInformation::GetFirstTileFValueAlternatives(
 {
     *pnFValue = m_pFirstTileFValue[nTile];
     *pnFValue2 = m_pFirstTileFValue2[nTile];
-    *ppSuccessors = m_ppFirstTileFValueAlternatives[nTile];
+    *ppSuccessors = m_pcFirstTileFValueComputedAlternatives[nTile];
 }
 // Dead code: not in the PC executable
 void CPathfindInformation::SetFirstTileFValueAlternatives(
@@ -266,20 +266,20 @@ void CPathfindInformation::SetFirstTileFValueAlternatives(
 {
     m_pFirstTileFValue[nTile] = nFValue;
     m_pFirstTileFValue2[nTile] = nFValue2;
-    m_ppFirstTileFValueAlternatives[nTile] = pSuccessors;
+    m_pcFirstTileFValueComputedAlternatives[nTile] = pSuccessors;
 }
 // Dead code: not in the PC executable
 void CPathfindInformation::CreateFirstTileFValueAlternatives(int nCount)
 {
-    if (m_ppFirstTileFValueAlternatives != 0)
+    if (m_pcFirstTileFValueComputedAlternatives != 0)
     {
         DeleteFirstTileFValueAlternatives();
     }
-    m_ppFirstTileFValueAlternatives =
+    m_pcFirstTileFValueComputedAlternatives =
         new int*[nCount];
     for (int i = 0; i < nCount; i++)
     {
-        m_ppFirstTileFValueAlternatives[i] = 0;
+        m_pcFirstTileFValueComputedAlternatives[i] = 0;
     }
     m_pFirstTileFValue = new int[nCount];
     m_pFirstTileFValue2 = new int[nCount];
@@ -288,15 +288,15 @@ void CPathfindInformation::CreateFirstTileFValueAlternatives(int nCount)
 // PC 0x005CEC10  Xbox 0x0015BB00
 void CPathfindInformation::FlipStartEndPoints()
 {
-    float fTemp = m_fStartX;
-    m_fStartX = m_fEndX;
-    m_fEndX = fTemp;
-    fTemp = m_fStartY;
-    m_fStartY = m_fEndY;
-    m_fEndY = fTemp;
-    fTemp = m_fStartZ;
-    m_fStartZ = m_fEndZ;
-    m_fEndZ = fTemp;
+    float fTemp = m_fNewPointEndX;
+    m_fNewPointEndX = m_fNewPointStartX;
+    m_fNewPointStartX = fTemp;
+    fTemp = m_fNewPointEndY;
+    m_fNewPointEndY = m_fNewPointStartY;
+    m_fNewPointStartY = fTemp;
+    fTemp = m_fNewPointEndZ;
+    m_fNewPointEndZ = m_fNewPointStartZ;
+    m_fNewPointStartZ = fTemp;
 
     int nArea = m_nStartArea;
     m_nStartArea = m_nEndArea;
@@ -305,17 +305,17 @@ void CPathfindInformation::FlipStartEndPoints()
 // PC 0x005CEC50  Xbox 0x0015BB50
 void CPathfindInformation::FlipTempEndPoints()
 {
-    float fTemp = m_fStartX;
-    m_fStartX = m_fTempStartX;
+    float fTemp = m_fNewPointEndX;
+    m_fNewPointEndX = m_fTempStartX;
     m_fTempStartX = fTemp;
-    fTemp = m_fStartY;
-    m_fStartY = m_fTempStartY;
+    fTemp = m_fNewPointEndY;
+    m_fNewPointEndY = m_fTempStartY;
     m_fTempStartY = fTemp;
-    fTemp = m_fStartZ;
-    m_fStartZ = m_fTempStartZ;
+    fTemp = m_fNewPointEndZ;
+    m_fNewPointEndZ = m_fTempStartZ;
     m_fTempStartZ = fTemp;
-    fTemp = m_fStartDistance;
-    m_fStartDistance = m_fTempDistance;
+    fTemp = m_fPointTolerance;
+    m_fPointTolerance = m_fTempDistance;
     m_fTempDistance = fTemp;
 
     int nArea = m_nStartArea;
@@ -327,11 +327,11 @@ void CPathfindInformation::ComputeStepTolerance()
 {
     if (m_fPersonalSpace != 0.0f)
     {
-        m_nStepTolerance = (int)(m_fStartDistance / m_fPersonalSpace);
+        m_nStepTolerance = (int)(m_fPointTolerance / m_fPersonalSpace);
     }
     else
     {
-        m_nStepTolerance = (int)m_fStartDistance;
+        m_nStepTolerance = (int)m_fPointTolerance;
     }
 }
 // PC 0x005CECC0  Xbox 0x0015C800
@@ -419,7 +419,7 @@ void CPathfindInformation::Shutdown()
     {
         delete m_pTileCost;
     }
-    if (m_ppFirstTileFValueAlternatives != 0)
+    if (m_pcFirstTileFValueComputedAlternatives != 0)
     {
         DeleteFirstTileFValueAlternatives();
     }
@@ -944,33 +944,33 @@ void CPathfindInformation::ResetInterAreaSearchData()
     {
         delete m_pAreaList;
     }
-    m_bPathReversed = FALSE;
-    m_bPathPointGridLeg = FALSE;
-    m_nField_20 = 0;
-    m_bReturnClosest = FALSE;
+    m_bReversePoints = FALSE;
+    m_bUnsmoothedPath = FALSE;
+    m_bInterTileOnly = 0;
+    m_bGenerateClosestPointPath = FALSE;
     m_nAreaListCount = 0;
     m_pAreaList = 0;
-    m_bPlotFinished = TRUE;
+    m_bFullComplete = TRUE;
     ResetInterAreaPathSearchData();
 }
 // PC 0x005D0EC0  Xbox 0x0015E450
 void CPathfindInformation::ResetAtEndOfPath()
 {
-    m_bForceGridPath = FALSE;
+    m_bUsePlotGridPath = FALSE;
     m_nField_40 = 0;
     m_fTempStartX = 0;
     m_fTempStartY = 0;
     m_fTempStartZ = 0;
     m_nTempArea = 0;
     m_bNewPathRequest = FALSE;
-    m_fStartX = 0;
-    m_fStartY = 0;
-    m_fStartZ = 0;
-    m_fStartDistance = 0;
+    m_fNewPointEndX = 0;
+    m_fNewPointEndY = 0;
+    m_fNewPointEndZ = 0;
+    m_fPointTolerance = 0;
     m_nStartArea = 0;
-    m_fEndX = 0;
-    m_fEndY = 0;
-    m_fEndZ = 0;
+    m_fNewPointStartX = 0;
+    m_fNewPointStartY = 0;
+    m_fNewPointStartZ = 0;
     m_nEndArea = 0;
     ResetInterAreaSearchData();
 }
@@ -980,32 +980,32 @@ void CPathfindInformation::Initialize()
     m_fPersonalSpace = 0.6f;
     m_fCreaturePersonalSpace = 0.6f;
     m_fCameraSpace = 0.6f;
-    m_nPathFlags = 0;
+    m_bClientMoving = 0;
     m_fHeight = 0.5f;
-    m_bPathPointGridLeg = FALSE;
-    m_nField_20 = 0;
-    m_bReturnClosest = FALSE;
-    m_bForceGridPath = FALSE;
-    m_oidPathfindCreature = OBJECT_INVALID;
-    m_oidPathfindTargetCreature = OBJECT_INVALID;
+    m_bUnsmoothedPath = FALSE;
+    m_bInterTileOnly = 0;
+    m_bGenerateClosestPointPath = FALSE;
+    m_bUsePlotGridPath = FALSE;
+    m_oidSelf = OBJECT_INVALID;
+    m_oidMovingTo = OBJECT_INVALID;
     m_nField_40 = 0;
     m_fTempStartX = 0.0f;
     m_fTempStartY = 0.0f;
     m_fTempStartZ = 0.0f;
     m_nTempArea = 0;
     m_bNewPathRequest = FALSE;
-    m_fStartX = 0.0f;
-    m_fStartY = 0.0f;
-    m_fStartZ = 0.0f;
-    m_fStartDistance = 0.0f;
+    m_fNewPointEndX = 0.0f;
+    m_fNewPointEndY = 0.0f;
+    m_fNewPointEndZ = 0.0f;
+    m_fPointTolerance = 0.0f;
     m_nStepTolerance = 0;
     m_nStartArea = 0;
-    m_fEndX = 0.0f;
-    m_fEndY = 0.0f;
-    m_fEndZ = 0.0f;
+    m_fNewPointStartX = 0.0f;
+    m_fNewPointStartY = 0.0f;
+    m_fNewPointStartZ = 0.0f;
     m_nEndArea = 0;
-    m_bPathReversed = FALSE;
-    m_bPlotFinished = TRUE;
+    m_bReversePoints = FALSE;
+    m_bFullComplete = TRUE;
     m_nWayPointCount = 0;
     m_pWayPoints = 0;
     m_nWayPointTempCount = 0;
@@ -1028,7 +1028,7 @@ void CPathfindInformation::Initialize()
     m_nField_DC = 0;
     m_nField_E0 = 0;
     m_nFirstTileCount = 0;
-    m_ppFirstTileFValueAlternatives = 0;
+    m_pcFirstTileFValueComputedAlternatives = 0;
     m_pField_F4 = 0;
     m_pFirstTileFValue = 0;
     m_pFirstTileFValue2 = 0;
@@ -1061,8 +1061,8 @@ void CPathfindInformation::Initialize()
     m_nPathPointDFSBestPathLength = 0;
     m_pPathPointDFSBestPath = 0;
     m_nPathPointState = 1;
-    m_bForceGridPath = FALSE;
-    m_bPartialPathSearch = FALSE;
+    m_bUsePlotGridPath = FALSE;
+    m_bWalkStraightLineOnly = FALSE;
     m_bField_1A0 = 0;
     m_bIgnoreCreatures = FALSE;
     m_pfSmoothIntermediatePoints = 0;

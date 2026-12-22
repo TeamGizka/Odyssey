@@ -1170,7 +1170,7 @@ BOOL CSWGuiInGameEquip::EquipItem(unsigned long oidItem, int nSlot,
     {
         CSWSCreature* pCreature = m_pCreature->GetServerCreature();
         if (pCreature != 0 &&
-            (g_pRules->m_pBaseItems
+            (g_pRules->m_pBaseItemArray
                  ->GetBaseItem(pObject->AsSWSItem()->GetBaseItemType())
                  ->GetEquipableSlots() &
              nSlot) != 0)

@@ -37,7 +37,7 @@ public:
     BOOL SeekEnd();
     BOOL Eof();
 
-    FILE* m_pFile;
+    FILE* m_pFileHandle;
 #ifndef _XBOX
     CExoString m_sFileName;
     CExoString m_sMode;
@@ -50,9 +50,9 @@ inline unsigned long CExoFileInternal::Write(const void* data,
                                              unsigned long size,
                                              unsigned long count)
 {
-    if (m_pFile != NULL)
+    if (m_pFileHandle != NULL)
     {
-        return size * fwrite(data, size, count, m_pFile);
+        return size * fwrite(data, size, count, m_pFileHandle);
     }
     return 0;
 }

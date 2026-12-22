@@ -36,7 +36,7 @@ CSWCItem::CSWCItem(unsigned long nBaseItem)
     m_nNumActiveProperties = 0;
     m_pActiveProperties = 0;
     m_bIdentified = 0;
-    m_bInContainer = FALSE;
+    m_bInRepository = FALSE;
     m_nStackSize = -1;
     m_bCanUse = FALSE;
     m_nArmorClass = 0;
@@ -80,7 +80,7 @@ void CSWCItem::AIUpdate()
         CSWCObject* pObject = this;
         CClientAIMaster* pAIMaster =
             g_pAppManager->GetClientExoApp()->GetClientAIMaster();
-        pAIMaster->m_aiList.RemoveObject(pObject);
+        pAIMaster->m_lstObjects.RemoveObject(pObject);
         CGameObject* pGameObject;
         unsigned long nId = m_nId;
         if (g_pAppManager->GetClientExoApp()->GetGameObjectArray()->Delete(
@@ -220,7 +220,7 @@ void CSWCItem::PlayDropSound()
     else
     {
         unsigned char nSoundType =
-            g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_nInvSoundType;
+            g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_nInvSoundType;
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
         cSound = pClientExoApp->GetItemDropSound(nSoundType);
     }
@@ -244,7 +244,7 @@ int CSWCItem::GetActivePropertySpellID(int nIndex)
 void CSWCItem::SetStackSize(int nStackSize)
 {
     m_nStackSize = nStackSize;
-    g_pRules->m_pBaseItems->GetBaseItem(m_nBaseItem);
+    g_pRules->m_pBaseItemArray->GetBaseItem(m_nBaseItem);
 }
 
 enum
@@ -265,12 +265,12 @@ BOOL CSWCItem::LoadVisualEffect(unsigned char nEffect)
     {
         return FALSE;
     }
-    CSWBaseItem* pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(m_nBaseItem);
+    CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(m_nBaseItem);
     if (pBaseItem == NULL)
     {
         return FALSE;
     }
-    sModel = pBaseItem->m_sItemClass;
+    sModel = pBaseItem->m_ItemClassResRefChunk;
     switch (nEffect)
     {
     case ITEM_VISUAL_EFFECT_ACID:
@@ -415,12 +415,12 @@ void CSWCItem::UpdateOrientation(const Vector& vNormal)
     float fRoll = 0.0f;
     float fPitch = 0.0f;
 
-    if (g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_nRotateOnGround ==
+    if (g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_nRotateOnGround ==
         CSWBaseItem::GROUND_ROTATION_ROLL)
     {
         fRoll = 90.0f;
     }
-    else if (g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_nRotateOnGround ==
+    else if (g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_nRotateOnGround ==
              CSWBaseItem::GROUND_ROTATION_PITCH)
     {
         fPitch = 90.0f;
@@ -569,7 +569,7 @@ CExoString CSWCItem::GetName(BOOL bFullName)
     }
 
     int nNameStrRef =
-        g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_nName;
+        g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_nName;
     g_pTlkTable->Fetch(nNameStrRef, strRes, CTlkTable::GENDER_MALE);
     sName = strRes.m_sString;
 
@@ -619,7 +619,7 @@ void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
                          BOOL bSilent)
 {
     NWCITEM_TRACE();
-    CSWCArea* pModuleArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
+    CSWCArea* pModuleArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
     CSWMiniGame* pMiniGame = pModuleArea->m_pMiniGame;
     if (pMiniGame != NULL)
     {
@@ -638,7 +638,7 @@ void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
         return;
     }
     ResolveCreaturePoweredAnimations(bPower);
-    if (g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_bPoweredItem != TRUE)
+    if (g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_bPoweredItem != TRUE)
     {
         return;
     }
@@ -651,7 +651,7 @@ void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
         if (m_pPowerSound == NULL)
         {
             m_pPowerSound = new CExoSoundSource(
-                g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_sPoweredSnd);
+                g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_sPoweredSnd);
             m_pPowerSound->Set3D(1);
             m_pPowerSound->SetPosition(vPosition, 0.0f);
         }
@@ -691,7 +691,7 @@ void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
                 if (!bSilent)
                 {
                     g_pExoSound->Play3DOneShotSound(
-                        g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_sPowerUpSnd,
+                        g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_sPowerUpSnd,
                         vPosition, 0.0f, CExoSound::PRIORITY_GROUP_POWERED_ITEM,
                         0, 0, 0.0f, 0.0f);
                 }
@@ -699,7 +699,7 @@ void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
             else if (!bSilent)
             {
                 g_pExoSound->Play3DOneShotSound(
-                    g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_sPowerDownSnd,
+                    g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_sPowerDownSnd,
                     vPosition, 0.0f, CExoSound::PRIORITY_GROUP_POWERED_ITEM,
                     0, 0, 0.0f, 0.0f);
             }

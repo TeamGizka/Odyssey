@@ -233,9 +233,9 @@ VertexPrimitiveFlat::VertexPrimitiveFlat(PartTriMesh* pPart)
         AurPrintf("VertexPrimitiveFlat::VertexPrimitiveFlat() part %p\n", pPart);
     }
 #ifdef _XBOX
-    m_pNode = (MdlNodeTriMesh*)m_pPart->m_pNode;
+    m_pNode = (MdlNodeTriMesh*)m_pPart->m_pMdlNode;
 #else
-    m_pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+    m_pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
 #endif
     short nVertices = m_pNode->m_nVertexCount;
     if (nVertices == 0)
@@ -306,13 +306,13 @@ unsigned char* VertexPrimitiveFlat::ReconnectArraysVAR(unsigned char* pData)
     TraceVertexArrays();
 #ifdef _XBOX
     PartTriMesh* pMesh = GetPartTriMesh();
-    pMesh->m_pNode->AsMdlNodeTriMesh();
+    pMesh->m_pMdlNode->AsMdlNodeTriMesh();
     return pData;
 #else
     int nVertices = m_pNode->m_nVertexCount;
     PartTriMesh* pMesh = GetPartTriMesh();
     MdlNodeTriMesh* pNode =
-        pMesh->m_pNode->AsMdlNodeTriMesh();
+        pMesh->m_pMdlNode->AsMdlNodeTriMesh();
 
     if (pMesh->m_bColors != 0)
     {

@@ -65,7 +65,7 @@ void CSWSItem::SetNumPassiveProperties(int nNumProperties)
 CSWSItem::CSWSItem(unsigned long oidItem)
     : CSWSObject(CGameObject::OBJECT_TYPE_ITEM, oidItem, 0)
 {
-    m_pRepository = NULL;
+    m_pItemRepository = NULL;
     m_bInventoryOpen = 0;
     g_pAppManager->m_pServerExoApp->GetServerAIMaster()->AddObject(
         this, CServerAIMaster::AI_LEVEL_ITEM);
@@ -343,7 +343,7 @@ int CItemRepository::FindItemWithBaseItemType(unsigned char nItemType, int nInde
         pItem = pServerExoApp->GetItemByGameObjectID(oidItem);
         if (pItem != NULL)
         {
-            pRepository = pItem->m_pRepository;
+            pRepository = pItem->m_pItemRepository;
             if (pRepository != NULL)
             {
                 oidFound = pRepository->FindItemWithBaseItemType(nItemType, nIndex);
@@ -388,7 +388,7 @@ unsigned long CItemRepository::FindItemWithTag(const CExoString& sTag)
                 return pItem->m_nId;
             }
 
-            pRepository = pItem->m_pRepository;
+            pRepository = pItem->m_pItemRepository;
             if (pRepository != NULL)
             {
                 oidItem = pRepository->FindItemWithTag(sTag);
@@ -423,10 +423,10 @@ int CItemRepository::GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers)
         if (bCheckContainers != FALSE && pRepositoryItem != NULL)
         {
             int nBaseItem = pRepositoryItem->m_nBaseItem;
-            pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(nBaseItem);
+            pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
             if (pBaseItem != NULL && pBaseItem->m_bContainer != FALSE)
             {
-                pSubRepository = pRepositoryItem->m_pRepository;
+                pSubRepository = pRepositoryItem->m_pItemRepository;
                 if (pSubRepository != NULL &&
                     pSubRepository->GetItemInRepository(pItem, bCheckContainers) != 0)
                 {
@@ -766,14 +766,14 @@ void CSWSItem::OpenInventory(unsigned long oidOpener)
     if (m_bInventoryOpen != 0)
         return;
 
-    BOOL bIsContainer = g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_bContainer;
+    BOOL bIsContainer = g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_bContainer;
     if (bIsContainer != FALSE)
     {
         CSWSPlayer* pPlayer =
             g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidOpener);
         if (pPlayer != NULL)
         {
-            unsigned int nItemCount = m_pRepository->m_lstItems.num;
+            unsigned int nItemCount = m_pItemRepository->m_lstItems.num;
             BOOL bHasItems = nItemCount > 0;
             unsigned long oidObject = GetId();
             g_pAppManager->GetServerExoApp()->GetSWSMessage()
@@ -791,7 +791,7 @@ void CSWSItem::OpenInventory(unsigned long oidOpener)
 // PC 0x005562A0  Xbox 0x001D6510
 int CSWSItem::GetWeight()
 {
-    CItemRepository* pRepository = m_pRepository;
+    CItemRepository* pRepository = m_pItemRepository;
     int nWeight;
     int nStackSize;
 
@@ -964,8 +964,8 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
         sString = sString + "0\n";
     else
     {
-        int nNumDice = g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_nNumDice;
-        int nDieToRoll = g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_nDieToRoll;
+        int nNumDice = g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_nNumDice;
+        int nDieToRoll = g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_nDieToRoll;
         int nMinimum = nNumDice;
         int nMaximum = nNumDice * nDieToRoll;
         CExoString sDamageType;
@@ -1445,11 +1445,11 @@ void CSWSItem::CloseInventory(unsigned long oidCloser, BOOL bUpdatePlayer)
             if (pPlayer != NULL)
             {
                 CSWSCreature* pCreature = pPlayer->GetGameObject()->AsSWSCreature();
-                while (m_pRepository->m_lstItems.num > 0u)
+                while (m_pItemRepository->m_lstItems.num > 0u)
                 {
-                    unsigned int nItemCount = m_pRepository->m_lstItems.num;
-                    CSWSItem* pItem = m_pRepository->ItemListGetItem(nItemCount - 1);
-                    m_pRepository->RemoveItem(pItem);
+                    unsigned int nItemCount = m_pItemRepository->m_lstItems.num;
+                    CSWSItem* pItem = m_pItemRepository->ItemListGetItem(nItemCount - 1);
+                    m_pItemRepository->RemoveItem(pItem);
                     pCreature->GetItemRepository(1)->AddItem(&pItem, 1, 0, 1);
                 }
             }
@@ -1469,8 +1469,8 @@ BOOL CSWSItem::CopyItem(CSWSItem* pItem)
     {
         return FALSE;
     }
-    if (pItem->m_pRepository != NULL &&
-        (unsigned int)pItem->m_pRepository->GetNumItems() > 0)
+    if (pItem->m_pItemRepository != NULL &&
+        (unsigned int)pItem->m_pItemRepository->GetNumItems() > 0)
     {
         return FALSE;
     }
@@ -1480,9 +1480,9 @@ BOOL CSWSItem::CopyItem(CSWSItem* pItem)
     m_sLocalizedName = pItem->m_sLocalizedName;
     m_sTag = pItem->m_sTag;
     m_oidPossessor = pItem->GetPossessor();
-    if (pItem->m_pRepository != NULL)
+    if (pItem->m_pItemRepository != NULL)
     {
-        m_pRepository = new CItemRepository(GetId(), 0);
+        m_pItemRepository = new CItemRepository(GetId(), 0);
     }
     int nProperty;
     m_nModelVariation = pItem->m_nModelVariation;
@@ -1536,7 +1536,7 @@ void CSWSItem::CloseItemForAllPlayers()
     int nBaseItem;
 
     nBaseItem = m_nBaseItem;
-    pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(nBaseItem);
+    pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
     if (pBaseItem != NULL && pBaseItem->m_bContainer != FALSE)
     {
         pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
@@ -1579,7 +1579,7 @@ BOOL CSWSItem::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
         oidPossessor = (*ppItem)->m_oidPossessor;
     }
 
-    pRepository = m_pRepository;
+    pRepository = m_pItemRepository;
     pPossessor = g_pAppManager->m_pServerExoApp->GetGameObject(oidPossessor);
     if (pPossessor != NULL)
     {
@@ -1593,16 +1593,16 @@ BOOL CSWSItem::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
             pPossessor->AsSWSPlaceable()->RemoveItem(*ppItem);
         }
         else if (pPossessor->m_nObjectType == SW_OBJECT_TYPE_ITEM &&
-                 pPossessor->AsSWSItem()->m_pRepository != NULL)
+                 pPossessor->AsSWSItem()->m_pItemRepository != NULL)
         {
             CSWSItem* pItem = pPossessor->AsSWSItem();
-            pItem->m_pRepository->RemoveItem(*ppItem);
+            pItem->m_pItemRepository->RemoveItem(*ppItem);
         }
     }
     else if (pContainer != NULL &&
-             g_pRules->m_pBaseItems->GetBaseItem((*ppItem)->GetBaseItemType())
+             g_pRules->m_pBaseItemArray->GetBaseItem((*ppItem)->GetBaseItemType())
                  ->m_bContainer &&
-             g_pRules->m_pBaseItems->GetBaseItem(pContainer->GetBaseItemType())
+             g_pRules->m_pBaseItemArray->GetBaseItem(pContainer->GetBaseItemType())
                  ->m_bContainer)
     {
         return FALSE;
@@ -2761,7 +2761,7 @@ BOOL CSWSItem::SaveItem(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldDWORD(pStruct, GetCost(), "Cost");
     pRes->WriteFieldDWORD(pStruct, m_nAddCost, "AddCost");
     pRes->WriteFieldBYTE(pStruct, m_bPlotObject, "Plot");
-    if (g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_bContainer != FALSE)
+    if (g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_bContainer != FALSE)
     {
         SaveContainerItems(pRes, pStruct);
     }
@@ -2784,10 +2784,10 @@ BOOL CSWSItem::SaveContainerItems(CResGFF* pRes, CResStruct* pStruct)
     CResStruct itemStruct;
 
     pRes->AddList(&list, pStruct, "ItemList");
-    for (int i = 0; (unsigned int)i < m_pRepository->m_lstItems.num; i++)
+    for (int i = 0; (unsigned int)i < m_pItemRepository->m_lstItems.num; i++)
     {
         pRes->AddListElement(&itemStruct, &list, i);
-        m_pRepository->ItemListGetItem(i)->SaveItem(pRes, &itemStruct);
+        m_pItemRepository->ItemListGetItem(i)->SaveItem(pRes, &itemStruct);
     }
 
     return TRUE;
@@ -3109,7 +3109,7 @@ BOOL CSWSItem::MergeItem(CSWSItem* pItem)
     if (CompareItem(pItem))
     {
         CSWBaseItem* pBaseItem =
-            g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType());
+            g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType());
         if (m_nStackSize + pItem->m_nStackSize > pBaseItem->GetMaxStackSize())
         {
             int nOldStackSize = m_nStackSize;
@@ -3148,7 +3148,7 @@ unsigned long CSWSItem::GetDamageFlags()
     CSWBaseItem* pBaseItem;
 
     nBaseItem = m_nBaseItem;
-    pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(nBaseItem);
+    pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
     if (pBaseItem == NULL)
     {
         return 8;
@@ -3703,10 +3703,10 @@ CSWSItem::~CSWSItem()
     if (pModule != NULL)
         pModule->RemoveObjectFromLookupTable(m_sTag, GetId());
 
-    if (m_pRepository != NULL)
+    if (m_pItemRepository != NULL)
     {
-        delete m_pRepository;
-        m_pRepository = NULL;
+        delete m_pItemRepository;
+        m_pItemRepository = NULL;
     }
     if (m_pActiveProperties != NULL)
     {
@@ -3745,7 +3745,7 @@ void CSWSItem::EventHandler(unsigned long nEventId, unsigned long oidCaller,
 
         if (pCreature != NULL && pCreature->m_pInventory->GetItemInInventory(this))
             pCreature->m_nEquippedWeight -=
-                g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_nTenthLBS;
+                g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_nTenthLBS;
     }
     else if (nEventId == CServerAIMaster::EVENT_DESTROY_OBJECT)
     {
@@ -3768,8 +3768,8 @@ void CSWSItem::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                 else if (pPossessor->m_nObjectType == CGameObject::OBJECT_TYPE_ITEM)
                 {
                     CSWSItem* pItem = pPossessor->AsSWSItem();
-                    if (pItem->m_pRepository->GetItemInRepository(this, 0) == 1)
-                        pItem->m_pRepository->RemoveItem(this);
+                    if (pItem->m_pItemRepository->GetItemInRepository(this, 0) == 1)
+                        pItem->m_pItemRepository->RemoveItem(this);
                     SetPossessor(OBJECT_INVALID, 1, 1, OBJECT_INVALID);
                 }
                 else if (pPossessor->m_nObjectType == CGameObject::OBJECT_TYPE_PLACEABLE)
@@ -3822,7 +3822,7 @@ void CSWSItem::LoadDataFromGff(CResGFF* pRes, CResStruct* pStruct)
     switch (g_pRules->GetBaseItemArray()->GetBaseItem(GetBaseItemType())->m_nModelType)
     {
     case BASEITEM_MODEL_TYPE_BODY_VARIATION:
-        m_nBodyVariation = g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_nBodyVar;
+        m_nBodyVariation = g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_nBodyVar;
         m_nTextureVar = pRes->ReadFieldBYTE(pStruct, "TextureVar", bSuccess, 1);
         break;
     }
@@ -3833,7 +3833,7 @@ void CSWSItem::LoadDataFromGff(CResGFF* pRes, CResStruct* pStruct)
     BOOL bDeleting = pRes->ReadFieldBYTE(pStruct, "DELETING", bSuccess, m_bDeleting);
     m_bDeleting = bDeleting;
     m_nAddCost = pRes->ReadFieldDWORD(pStruct, "AddCost", bSuccess, m_nAddCost);
-    if (g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_bContainer)
+    if (g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_bContainer)
         ReadContainerItemsFromGff(pRes, pStruct);
     m_bPlotObject = pRes->ReadFieldBYTE(pStruct, "Plot", bSuccess, GetPlotObject());
 
@@ -3962,15 +3962,15 @@ void CSWSItem::LoadDataFromGff(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x0055F050  Xbox 0x001DF0B0
 void CSWSItem::InitRepository(unsigned long oidOwner)
 {
-    if (m_pRepository != NULL)
+    if (m_pItemRepository != NULL)
     {
-        delete m_pRepository;
-        m_pRepository = NULL;
+        delete m_pItemRepository;
+        m_pItemRepository = NULL;
     }
     EXOXBOXASSERT(g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType()));
-    if (g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType())->m_bContainer)
+    if (g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_bContainer)
     {
-        m_pRepository = new CItemRepository(oidOwner, 0);
+        m_pItemRepository = new CItemRepository(oidOwner, 0);
     }
 }
 // PC 0x0055F0F0  Xbox 0x001DF170
@@ -3984,7 +3984,7 @@ void CSWSItem::ReadContainerItemsFromGff(CResGFF* pRes, CResStruct* pStruct)
     CSWSItem* pNewItem;
     unsigned long i;
 
-    if (m_pRepository == NULL)
+    if (m_pItemRepository == NULL)
     {
         return;
     }
@@ -4015,7 +4015,7 @@ void CSWSItem::ReadContainerItemsFromGff(CResGFF* pRes, CResStruct* pStruct)
 
             pRes->ReadFieldBYTE(&itemStruct, "Repos_PosX", bFieldSuccess, CSWItemProperty::UPGRADE_TYPE_NONE);
             pRes->ReadFieldBYTE(&itemStruct, "Repos_Posy", bFieldSuccess, CSWItemProperty::UPGRADE_TYPE_NONE);
-            if (m_pRepository->AddItem(&pItem, 1, 0, 1) && pItem != NULL)
+            if (m_pItemRepository->AddItem(&pItem, 1, 0, 1) && pItem != NULL)
             {
                 pItem->SetPossessor(m_nId, 1, 0, OBJECT_INVALID);
             }

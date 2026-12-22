@@ -321,7 +321,7 @@ public:
     void EnterCriticalSection();
     void LeaveCriticalSection();
 
-    CExoCriticalSectionInternal* m_pInternal;
+    CExoCriticalSectionInternal* m_pcExoCriticalSectionInternal;
 };
 
 
@@ -377,7 +377,7 @@ public:
     void NoLog(...) {}
 
     CExoString m_sLogDirectory;
-    CExoDebugInternal* m_pInternal;
+    CExoDebugInternal* m_pcExoDebugInternal;
     BOOL m_bEnabled;
 };
 
@@ -417,7 +417,7 @@ public:
     BOOL SeekEnd();
     BOOL Eof();
 
-    CExoFileInternal* m_pInternal;
+    CExoFileInternal* m_pcExoFileInternal;
 };
 
 
@@ -479,7 +479,7 @@ public:
     BOOL WriteIniEntry(const CExoString&, const CExoString&, const CExoString&,
                        const CExoString&);
 
-    CExoIniInternal* m_pInternal;
+    CExoIniInternal* m_pcExoIniInternal;
 };
 
 
@@ -548,7 +548,7 @@ public:
     CExoString ResolveFileName(const CExoString& sAlias,
                                unsigned short nResType) const;
 
-    CExoAliasListInternal* m_pInternal;
+    CExoAliasListInternal* m_pcExoAliasListInternal;
 };
 
 
@@ -844,12 +844,12 @@ public:
     int WcsToMbs(char* sDest, const wchar_t* sSource, unsigned long nLength);
     BOOL CheckForCD();
 
-    CExoIni* m_pExoIni;
-    CExoTimers* m_pExoTimers;
-    CExoDebug* m_pExoDebug;
-    CExoAliasList* m_pExoAliasList;
+    CExoIni* m_pcExoIni;
+    CExoTimers* m_pcExoTimers;
+    CExoDebug* m_pcExoDebug;
+    CExoAliasList* m_pcExoAliasList;
     CExoRand* m_pExoRand;
-    CExoBaseInternal* m_pInternal;
+    CExoBaseInternal* m_pcExoBaseInternal;
 };
 
 extern CExoBase* g_pExoBase;
@@ -857,9 +857,9 @@ extern CExoBase* g_pExoBase;
 
 
 #ifdef _DEBUG
-#define EXOLOG g_pExoBase->m_pExoDebug->Log
+#define EXOLOG g_pExoBase->m_pcExoDebug->Log
 #else
-#define EXOLOG g_pExoBase->m_pExoDebug->NoLog
+#define EXOLOG g_pExoBase->m_pcExoDebug->NoLog
 #endif
 
 
@@ -889,9 +889,9 @@ public:
                                   const CExoString& sDir,
                                   unsigned short nResType, BOOL bSorted);
 
-    int m_nResourceTypeCount;
+    int m_nResTypes;
     unsigned short* m_pResourceTypes;
-    CExoString* m_pResourceExtensions;
+    CExoString* m_psResTypeNames;
 
 private:
     void CreateResourceExtensionTable();
@@ -939,7 +939,7 @@ public:
     void GetCurrentTimestamp(CExoString& timestamp);
     void WriteToScriptLogFile(const CExoString& text);
 
-    BOOL m_bLogFilesOpen;
+    BOOL m_bFilesOpen;
     CExoFile* m_pLogFile;
     CExoFile* m_pScriptLogFile;
     CExoFile* m_pAuxiliaryLogFileOne;
@@ -1183,7 +1183,7 @@ public:
                                   float* pfMinDistance);
     int GetLostFocusPaused();
 
-    CExoSoundInternal* m_pInternal;
+    CExoSoundInternal* m_pcExoSoundInternal;
 
     static const int CEXOSOUND_MODE_LOSTFOCUS;
     static const int CEXOSOUND_MODE_GAINFOCUS;
@@ -1265,7 +1265,7 @@ public:
 #endif
     void SetPosition(const Vector& vPosition);
 
-    CExoStreamingSoundSourceInternal* m_pInternal;
+    CExoStreamingSoundSourceInternal* m_pcExoStreamingSoundSourceInternal;
 };
 
 void GetGameVersionInfo();

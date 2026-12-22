@@ -1097,7 +1097,7 @@ BOOL CSWSMessage::HandlePlayerToServerCharacterSheetMessage(CSWSPlayer* pPlayer,
                 pPlayer->m_nPlayerId, oidCreature);
             oidCreature = OBJECT_INVALID;
         }
-        oidDisplayedCreature = pPlayer->m_pCharSheetGUI->m_oidCreature;
+        oidDisplayedCreature = pPlayer->m_pCharSheetGUI->m_oidCreatureDisplayed;
         pCreature = g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
             oidDisplayedCreature);
         if (pCreature != NULL)
@@ -1111,10 +1111,10 @@ BOOL CSWSMessage::HandlePlayerToServerCharacterSheetMessage(CSWSPlayer* pPlayer,
             pCreature->m_nCharacterSheetDisplayCount++;
         }
         pPlayer->m_pCharSheetGUI->SetCreatureDisplayed(oidCreature);
-        pPlayer->m_pCharSheetGUI->m_nUpdateType = nPanel;
+        pPlayer->m_pCharSheetGUI->m_nActivePanel = nPanel;
         if (nPanel == 0xFF)
         {
-            pPlayer->m_pCharSheetGUI->m_pStatsUpdate->ClearEffectIcons();
+            pPlayer->m_pCharSheetGUI->m_pLastStatsUpdate->ClearEffectIcons();
         }
     }
     return TRUE;
@@ -1217,16 +1217,16 @@ BOOL CSWSMessage::HandlePlayerToServerInputWalkToWaypoint(CSWSPlayer* pPlayer)
             pPlayer->GetGameObject()->AsSWSCreature()->m_pPathfindInformation;
         Vector vDestination;
         unsigned long oidDestinationArea;
-        if (pPathfind->m_bPathReversed == FALSE)
+        if (pPathfind->m_bReversePoints == FALSE)
         {
-            vDestination = Vector(pPathfind->m_fStartX, pPathfind->m_fStartY,
-                                  pPathfind->m_fStartZ);
+            vDestination = Vector(pPathfind->m_fNewPointEndX, pPathfind->m_fNewPointEndY,
+                                  pPathfind->m_fNewPointEndZ);
             oidDestinationArea = pPathfind->m_nStartArea;
         }
         else
         {
-            vDestination = Vector(pPathfind->m_fEndX, pPathfind->m_fEndY,
-                                  pPathfind->m_fEndZ);
+            vDestination = Vector(pPathfind->m_fNewPointStartX, pPathfind->m_fNewPointStartY,
+                                  pPathfind->m_fNewPointStartZ);
             oidDestinationArea = pPathfind->m_nEndArea;
         }
 
@@ -1240,7 +1240,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputWalkToWaypoint(CSWSPlayer* pPlayer)
         pPathfind->ResetAtEndOfPath();
         if (nClientMoving == 1)
         {
-            pPathfind->m_bForceGridPath = TRUE;
+            pPathfind->m_bUsePlotGridPath = TRUE;
         }
     }
 
@@ -1251,7 +1251,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputWalkToWaypoint(CSWSPlayer* pPlayer)
         Vector vDelta = pCreature->m_vPosition - vWaypoint;
         if (vDelta * vDelta < 2.25f && pCreature->m_nAIState == 2)
         {
-            unsigned long oidAITarget = pCreature->m_oidAITarget;
+            unsigned long oidAITarget = pCreature->m_oidAIStateActee;
             Vector vCross;
             Vector vToWaypoint;
             Vector vToTarget;
@@ -1332,16 +1332,16 @@ BOOL CSWSMessage::HandlePlayerToServerGroupInputWalkToWaypoint(
     CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
     Vector vDestination;
     unsigned long oidDestinationArea;
-    if (pPathfind->m_bPathReversed == FALSE)
+    if (pPathfind->m_bReversePoints == FALSE)
     {
-        vDestination = Vector(pPathfind->m_fStartX, pPathfind->m_fStartY,
-                              pPathfind->m_fStartZ);
+        vDestination = Vector(pPathfind->m_fNewPointEndX, pPathfind->m_fNewPointEndY,
+                              pPathfind->m_fNewPointEndZ);
         oidDestinationArea = pPathfind->m_nStartArea;
     }
     else
     {
-        vDestination = Vector(pPathfind->m_fEndX, pPathfind->m_fEndY,
-                              pPathfind->m_fEndZ);
+        vDestination = Vector(pPathfind->m_fNewPointStartX, pPathfind->m_fNewPointStartY,
+                              pPathfind->m_fNewPointStartZ);
         oidDestinationArea = pPathfind->m_nEndArea;
     }
 
@@ -1356,7 +1356,7 @@ BOOL CSWSMessage::HandlePlayerToServerGroupInputWalkToWaypoint(
     Vector vOffset = pCreature->m_vPosition - vWaypoint;
     if (vOffset * vOffset < 2.25f && pCreature->m_nAIState == 2)
     {
-        unsigned long oidAITarget = pCreature->m_oidAITarget;
+        unsigned long oidAITarget = pCreature->m_oidAIStateActee;
         Vector vCross;
         Vector vToWaypoint;
         Vector vToTarget;
@@ -1487,7 +1487,7 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
                 oidItem, &pGameObject) == CGameObjectArray::SUCCESS &&
             pGameObject->AsSWSItem() != NULL)
         {
-            if (nSlot & g_pRules->m_pBaseItems->GetBaseItem(
+            if (nSlot & g_pRules->m_pBaseItemArray->GetBaseItem(
                     pGameObject->AsSWSItem()->GetBaseItemType())->m_nEquipableSlots)
             {
                 pCreature->ClearAllActions(1);
@@ -1528,7 +1528,7 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
         BOOL bOtherItemEquipped = FALSE;
         if (pItem != NULL && pInventory->GetItemInInventory(pItem))
         {
-            CSWBaseItem* pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(pItem->GetBaseItemType());
+            CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType());
             if (pBaseItem != NULL)
             {
                 for (int i = 0; i < CSWInventory::EQUIPMENT_SLOT_COUNT; ++i)
@@ -1545,7 +1545,7 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
             bOtherItemEquipped = TRUE;
         else if (pInventory->GetItemInInventory(pOtherItem))
         {
-            CSWBaseItem* pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(pOtherItem->GetBaseItemType());
+            CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pOtherItem->GetBaseItemType());
             if (pBaseItem != NULL)
             {
                 for (int i = 0; i < CSWInventory::EQUIPMENT_SLOT_COUNT; ++i)
@@ -1572,11 +1572,11 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
             (pCreature->GetItemRepository(1)->GetItemInRepository(pOtherItem, 1) ||
              pInventory->GetItemInInventory(pOtherItem)))
         {
-            if (g_pRules->m_pBaseItems->GetBaseItem(pOtherItem->GetBaseItemType())->m_nWeaponType)
+            if (g_pRules->m_pBaseItemArray->GetBaseItem(pOtherItem->GetBaseItemType())->m_nWeaponType)
                 pCreature->AddEquipItemActions(pOtherItem, INVENTORY_SLOT_LEFTHAND, 1, 0, 0, 1, 0);
             else
             {
-                CSWBaseItem* pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(pOtherItem->GetBaseItemType());
+                CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pOtherItem->GetBaseItemType());
                 if (pBaseItem == NULL)
                     return FALSE;
                 for (int i = 0; i < CSWInventory::TOTAL_SLOT_COUNT; ++i)
@@ -1592,10 +1592,10 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
         if (pCreature->GetItemRepository(1)->GetItemInRepository(pItem, 1) ||
             pInventory->GetItemInInventory(pItem))
         {
-            CSWBaseItem* pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(pItem->GetBaseItemType());
+            CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType());
             if (pBaseItem == NULL)
                 return FALSE;
-            if (g_pRules->m_pBaseItems->GetBaseItem(pItem->GetBaseItemType())->m_nWeaponType &&
+            if (g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType())->m_nWeaponType &&
                 (pBaseItem->m_nEquipableSlots & INVENTORY_SLOT_RIGHTHAND))
                 pCreature->AddEquipItemActions(pItem, INVENTORY_SLOT_RIGHTHAND, 1, 0, 0, 1, 0);
             else
@@ -1837,7 +1837,7 @@ BOOL CSWSMessage::HandlePlayerToServerModuleMessage(CSWSPlayer* pPlayer, unsigne
         if (pPlayer->m_nAreaLoadState == CSWSPlayer::AREA_LOAD_PENDING &&
             g_pAppManager->m_pServerExoApp->GetServerMode() == CServerExoAppInternal::SERVER_MODE_RUNNING)
         {
-            pPlayer->m_bModuleLoaded = TRUE;
+            pPlayer->m_bModuleInfoSucceeded = TRUE;
             g_pAppManager->m_pServerExoApp->InitiateModuleForPlayer(pPlayer);
             bResult = SendServerToPlayerPlayerList_Add(
                           CNetLayer::PLAYERID_ALL_PLAYERS, pPlayer) & 1;
@@ -2046,7 +2046,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputAbortDriveControl(CSWSPlayer* pPlayer
         if (pCreature != NULL && pCreature->m_bCommandable == 1)
         {
             CExoLinkedList<CSWSObjectActionNode>* pActionList =
-                &pCreature->m_lstActions;
+                &pCreature->m_lQueuedActions;
             if (pActionList != NULL)
             {
                 CSWSObjectActionNode* pAction = pActionList->GetHead();
@@ -2617,7 +2617,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         CExoArrayList<CGameEffect*>* pEffects = NULL;
         CSWSCreature* pTarget = g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(oidCreature);
         if (pTarget && !pTarget->m_nInTransit)
-            pEffects = &pTarget->m_lstEffects;
+            pEffects = &pTarget->m_appliedEffects;
         if (pEffects != NULL)
         {
             for (int i = 0; i < pEffects->num; ++i)
@@ -3091,7 +3091,7 @@ BOOL CSWSMessage::HandlePlayerToServerPlayModuleCharacterList_Stop(
 {
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1) != 0))
     {
-        pPlayer->m_nPlayModuleCharacterListState = 0;
+        pPlayer->m_bPlayModuleListingCharacters = 0;
         return TRUE;
     }
     return FALSE;
@@ -3146,14 +3146,14 @@ BOOL CSWSMessage::HandlePlayerToServerLevelUpMessage(CSWSPlayer* pPlayer,
         unsigned char nFirstCount = ReadBYTE(8);
         while (nFirstCount != 0)
         {
-            pLevelStats->m_lstSpellsAdded[0].Add(ReadDWORD(32));
+            pLevelStats->m_pAddedKnownSpellList[0].Add(ReadDWORD(32));
             --nFirstCount;
         }
 
         unsigned char nSecondCount = ReadBYTE(8);
         while (nSecondCount != 0)
         {
-            pLevelStats->m_lstSpellsRemoved[0].Add(ReadDWORD(32));
+            pLevelStats->m_pRemovedKnownSpellList[0].Add(ReadDWORD(32));
             --nSecondCount;
         }
 
@@ -3234,7 +3234,7 @@ BOOL CSWSMessage::HandlePlayerToServerPlayModuleCharacterList_Start(
             }
             pPlayerList->GetNext(pNext);
         }
-        pPlayer->m_nPlayModuleCharacterListState = 1;
+        pPlayer->m_bPlayModuleListingCharacters = 1;
         return TRUE;
     }
     return FALSE;

@@ -247,10 +247,10 @@ public:
     int m_nSelectedReply;
     char m_nCurrentPlayerGender;
     char m_aUnmapped79[0x3];
-    unsigned long m_oidCurrentPlayer;
+    unsigned long m_oidLastObject;
     unsigned long m_oidDialogOwner;
-    CSWSDialogSpeaker* m_pSpeakers;
-    unsigned long m_nSpeakers;
+    CSWSDialogSpeaker* m_pSpeakerMap;
+    unsigned long m_nSpeakerMap;
 
     BOOL m_bMultiPCDialogViewOnly;
     int m_nConversationType;

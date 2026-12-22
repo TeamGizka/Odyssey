@@ -17,7 +17,7 @@ void ExoFree(void* pMemory)
 // PC 0x005E9370  Xbox 0x00134D90
 CExoDebug::CExoDebug()
 {
-    m_pInternal = new CExoDebugInternal;
+    m_pcExoDebugInternal = new CExoDebugInternal;
     m_bEnabled = 0;
 }
 // Dead code: not in the PC executable
@@ -35,17 +35,17 @@ void CExoDebug::FlushLogFile()
 // PC 0x005E93E0  Xbox 0x00134E00
 void CExoDebug::FlushScriptLogFile()
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->FlushScriptLogFile();
+        m_pcExoDebugInternal->FlushScriptLogFile();
     }
 }
 // Dead code: not in the PC executable
 void CExoDebug::FlushResourcesLogFile()
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->FlushResourcesLogFile();
+        m_pcExoDebugInternal->FlushResourcesLogFile();
     }
 }
 // Dead code: not in the PC executable
@@ -71,17 +71,17 @@ unsigned long CExoDebug::GetCurrentMemoryAllocations()
 // PC 0x005E93F0  Xbox 0x00134E10
 void CExoDebug::OpenLogFiles(const CExoString& path)
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->OpenLogFiles(path);
+        m_pcExoDebugInternal->OpenLogFiles(path);
     }
 }
 // PC 0x005E9400  Xbox 0x00134E20
 void CExoDebug::Warning(int line, char* file, const char* message)
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->Warning(line, file, message);
+        m_pcExoDebugInternal->Warning(line, file, message);
     }
 }
 // Dead code: not in the PC executable
@@ -95,9 +95,9 @@ void CExoDebug::WriteToLogFile(const CExoString& text)
 // Dead code: not in the PC executable
 void CExoDebug::WriteToResourcesLogFile(const CExoString& text)
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->WriteToResourcesLogFile(text);
+        m_pcExoDebugInternal->WriteToResourcesLogFile(text);
     }
 }
 // Dead code: not in the PC executable
@@ -107,18 +107,18 @@ void CExoDebug::WriteToSoundLogFile(const CExoString& text)
 // Dead code: not in the PC executable
 void CExoDebug::WriteToResourceTrackingFile(const CExoString& text)
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->WriteToResourceTrackingFile(text);
+        m_pcExoDebugInternal->WriteToResourceTrackingFile(text);
     }
 }
 // Dead code: not in the PC executable
 void CExoDebug::WriteResourceToScreen(const CExoString& text, int nColumn,
                                       int nRow, float fDuration)
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->WriteResourceToScreen(text, nColumn, nRow, fDuration);
+        m_pcExoDebugInternal->WriteResourceToScreen(text, nColumn, nRow, fDuration);
     }
 }
 // Dead code: not in the PC executable
@@ -126,9 +126,9 @@ void CExoDebug::Assert(int line, char* file, const char* message)
 {
     CExoString sAssert;
 
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->Assert(line, file, message);
+        m_pcExoDebugInternal->Assert(line, file, message);
     }
 
     if (message == NULL)
@@ -148,26 +148,26 @@ void CExoDebug::Assert(int line, char* file, const char* message)
 // PC 0x005E9410  Xbox 0x00134E30
 void CExoDebug::GetCurrentTimestamp(CExoString& timestamp)
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->GetCurrentTimestamp(timestamp);
+        m_pcExoDebugInternal->GetCurrentTimestamp(timestamp);
     }
 }
 // PC 0x005E9420  Xbox 0x00134E40
 void CExoDebug::WriteToScriptLogFile(const CExoString& text)
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->WriteToScriptLogFile(text);
+        m_pcExoDebugInternal->WriteToScriptLogFile(text);
     }
 }
 // PC 0x005E9430  Xbox 0x00134E50
 CExoDebug::~CExoDebug()
 {
-    if (m_pInternal != NULL)
+    if (m_pcExoDebugInternal != NULL)
     {
-        delete m_pInternal;
-        m_pInternal = NULL;
+        delete m_pcExoDebugInternal;
+        m_pcExoDebugInternal = NULL;
     }
 }
 

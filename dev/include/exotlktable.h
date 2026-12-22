@@ -67,7 +67,7 @@ public:
     unsigned long m_nHash;
     CExoString m_sToken;
     int m_nType;
-    unsigned long m_nStringRefs[4];
+    unsigned long m_nStrRef[4];
     unsigned long m_nTokenValue;
 
 };
@@ -124,12 +124,12 @@ public:
     };
 
     CTlkFile* m_aFiles[14];
-    unsigned char m_nCurGender;
-    CTlkTableToken* m_pLanguageTokens;
+    unsigned char m_currentGender;
+    CTlkTableToken* m_pTokens;
     int m_nLanguageTokenCount;
     SCustomToken* m_pCustomTokens;
     int m_nCustomTokenCount;
-    BOOL m_bParsing;
+    BOOL m_bRemove;
     BOOL m_bDebugMode;
 
 protected:

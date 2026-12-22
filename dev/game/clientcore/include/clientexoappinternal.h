@@ -753,8 +753,8 @@ public:
     unsigned char m_aUnmappedA9[3];
 
     float m_fCameraZoom;
-    float m_fCameraTilt;
-    float m_fCameraTurn;
+    float m_fCameraYawDelta;
+    float m_fCameraPitchDelta;
     Vector m_vCameraPosition;
     Vector m_vCameraTarget;
     int m_nCameraScrollX;
@@ -804,7 +804,7 @@ public:
     unsigned char m_aUnmapped17D[11];
     BOOL m_bSuppressLoadBar;
     int m_nLoadBarState;
-    CExoLinkedList<unsigned long> m_lstHitcheckIgnore;
+    CExoLinkedList<unsigned long> m_lstHitcheckIgnoreList;
     int m_nDebugMode;
     unsigned char m_nDebugFlags[4];
     int m_nDebugTarget;

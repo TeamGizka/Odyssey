@@ -178,7 +178,7 @@ public:
 
     C2DA** m_ppIPRPCostTables;
     C2DA** m_ppIPRPParamTables;
-    unsigned char m_nIPRPCostTableCount;
+    unsigned char m_nNumIPRPCostTables;
     unsigned char m_nIPRPParamTableCount;
     unsigned char m_aUnknown0A[2];
     C2DA* m_pAppearance;

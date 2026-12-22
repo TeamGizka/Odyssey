@@ -106,7 +106,7 @@ MaxFace_PostProcess::MaxFace_PostProcess()
     m_pFaces = 0;
     m_pFaceIndices = 0;
     m_pFaceRemap = 0;
-    m_nFaces = 0;
+    m_nSmoothGroup = 0;
     m_nFaceIndices = 0;
 }
 // PC 0x0043E0F0  Xbox 0x00294830
@@ -127,7 +127,7 @@ MaxFace_PostProcess::~MaxFace_PostProcess()
         delete[] m_pFaceRemap;
     }
 
-    m_nFaces = 0;
+    m_nSmoothGroup = 0;
     m_nFaceIndices = 0;
 }
 // PC 0x0043E130  Xbox 0x00294870
@@ -177,10 +177,10 @@ void MaxTree::operator delete(void* pMemory)
     {
         pTree->FreeTheFreeList();
         Model* pModel = (Model*)pTree;
-        if (pModel->m_pParentModel)
+        if (pModel->m_pSuperModel)
         {
-            pModel->m_pParentModel->DelRef(pModel);
-            pModel->m_pParentModel = 0;
+            pModel->m_pSuperModel->DelRef(pModel);
+            pModel->m_pSuperModel = 0;
         }
         pTree->m_pfnDestructor(pTree);
         if (pTree->AsModel()->m_pVertexResource)
@@ -295,10 +295,10 @@ void Model::InternalDestructor()
     if (Models.Contains(this))
         Models.Remove(this);
 
-    if (m_pParentModel)
+    if (m_pSuperModel)
     {
-        m_pParentModel->DelRef(this);
-        m_pParentModel = 0;
+        m_pSuperModel->DelRef(this);
+        m_pSuperModel = 0;
     }
 
     int i = m_lAnimations.m_nCount;
@@ -895,7 +895,7 @@ Part* FindPart(Part* pPart, char* sName)
     if (sName == 0)
         return 0;
 
-    if (stricmp(pPart->m_pNode->TranslateNodeName(), sName) == 0)
+    if (stricmp(pPart->m_pMdlNode->TranslateNodeName(), sName) == 0)
         return pPart;
 
     for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
@@ -1142,7 +1142,7 @@ Part::Part(MdlNode* pNode)
     : m_lstChildren(0)
 {
     m_fScale = 1.0f;
-    m_pNode = pNode;
+    m_pMdlNode = pNode;
     m_pParent = 0;
     m_pAurObject = 0;
     m_nInstanceState = 0;
@@ -1581,8 +1581,8 @@ int Gob::LoadAddInAnimations(char* sName)
 void Part::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum, float fScale)
 {
     PartTriMesh* pPart = AsPartTriMesh();
-    if (pPart && (pPart->m_pNode->AsMdlNodeLightsaber() ||
-                  pPart->m_pNode->AsMdlNodeTriMesh()->m_nVertexCount == 0))
+    if (pPart && (pPart->m_pMdlNode->AsMdlNodeLightsaber() ||
+                  pPart->m_pMdlNode->AsMdlNodeTriMesh()->m_nVertexCount == 0))
         pPart = 0;
 
     float fLocalScale = fScale * m_fScale;
@@ -1591,7 +1591,7 @@ void Part::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum, float fScal
         Vector vPosition;
         Quaternion qOrientation;
         pPart->GetWorld(vPosition, qOrientation);
-        MdlNodeTriMesh* pNode = pPart->m_pNode->AsMdlNodeTriMesh();
+        MdlNodeTriMesh* pNode = pPart->m_pMdlNode->AsMdlNodeTriMesh();
         int nVertexPool = pNode->m_pModel->AsModel()->m_nVertexPool;
         int nBuffer = (int)GLRender::LockPool(
             nVertexPool, 0, 0,
@@ -1717,7 +1717,7 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd,
         return 0;
 
     int nHit = 0;
-    if (pInfo->m_nMask)
+    if (pInfo->m_nOptions)
     {
         static Vector old;
         old = vEnd;
@@ -1869,7 +1869,7 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd,
 int PartAnimMesh::HitCheckGeom(Vector const& vStart, Vector& vEnd,
                                Vector* pHit, CHitInfo*, float fScale)
 {
-    MdlNodeAnimMesh* pNode = m_pNode->AsMdlNodeAnimMesh();
+    MdlNodeAnimMesh* pNode = m_pMdlNode->AsMdlNodeAnimMesh();
     return AnimMeshHitCheck(this, pNode, vStart, vEnd, pHit, fScale);
 }
 inline void DebugValidatePartMaterial(Part* pPart, char* sName);
@@ -2021,12 +2021,12 @@ int PartAABB::HitCheckGeom(const Vector& vStart, Vector& vEnd,
                            Vector* pHit, CHitInfo* pInfo, float fScale)
 {
     aabb_direction_heuristic = 0;
-    aabb_mesh = m_pNode->AsMdlNodeTriMesh();
+    aabb_mesh = m_pMdlNode->AsMdlNodeTriMesh();
     aabb_hitinfo = pInfo;
     aabb_direction_heuristic |= (1 << (vStart.m_fX < vEnd.m_fX ? AABB::POSITIVE_X : AABB::NEGATIVE_X));
     aabb_direction_heuristic |= (1 << (vStart.m_fY < vEnd.m_fY ? AABB::POSITIVE_Y : AABB::NEGATIVE_Y));
     aabb_direction_heuristic |= (1 << (vStart.m_fZ < vEnd.m_fZ ? AABB::POSITIVE_Z : AABB::NEGATIVE_Z));
-    int nHit = HitCheckAABBnode(m_pNode->AsMdlNodeAABB()->m_pAABB,
+    int nHit = HitCheckAABBnode(m_pMdlNode->AsMdlNodeAABB()->m_pAABB,
                                vStart, vEnd, fScale);
     if (nHit && pHit)
         *pHit = vEnd;
@@ -2115,8 +2115,8 @@ void PartInitMaterial(Gob* pGob, Part* pPart, char* sName)
     PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
     if (pTriMesh)
     {
-        if (pTriMesh->m_pNode->AsMdlNodeTriMesh()->m_bAnimateUV &&
-            pTriMesh->m_pNode->AsMdlNodeTriMesh()->m_nTexCoord0Offset !=
+        if (pTriMesh->m_pMdlNode->AsMdlNodeTriMesh()->m_bAnimateUV &&
+            pTriMesh->m_pMdlNode->AsMdlNodeTriMesh()->m_nTexCoord0Offset !=
                 MdlNodeTriMesh::NO_VERTEX_ARRAY_OFFSET && pGob)
         {
             pGob->m_bAnimateUV = 1;
@@ -2184,7 +2184,7 @@ void PartTriMesh::GetMinimumSphere(Vector& vPosition, float& fRadius)
 {
     Part::GetMinimumSphere(vPosition, fRadius);
 
-    MdlNodeTriMesh* pNode = m_pNode->AsMdlNodeTriMesh();
+    MdlNodeTriMesh* pNode = m_pMdlNode->AsMdlNodeTriMesh();
     float fMeshRadius = pNode->m_fSphereRadius;
     Vector vMeshCenter = pNode->m_vSphereCenter;
 #ifdef _XBOX
@@ -2238,7 +2238,7 @@ void PartTriMesh::GetMinimumSphere(Vector& vPosition, float& fRadius)
 int PartSetCanDownSample(Part* pPart, char bCanDownSample)
 {
     int nChanged = 0;
-    MdlNodeTriMesh* pMesh = pPart->m_pNode->AsMdlNodeTriMesh();
+    MdlNodeTriMesh* pMesh = pPart->m_pMdlNode->AsMdlNodeTriMesh();
     if (pMesh != 0 && pMesh->m_sTexture0[0] != 0 &&
         strcmp("NULL", pMesh->m_sTexture0) != 0)
     {
@@ -2955,7 +2955,7 @@ void CreateReferenceObjects(Gob* pGob, Part* pPart)
     if (pReference)
     {
         pReference->m_pReferenceObject = (Gob*)NewCAurObject(
-            pReference->m_pNode->AsMdlNodeReference()->m_sRefModel, 0, 0, 0);
+            pReference->m_pMdlNode->AsMdlNodeReference()->m_sRefModel, 0, 0, 0);
         if (pReference->m_pReferenceObject)
         {
             pReference->m_pReferenceObject->AttachToObject(pGob, pReference->Name(), Gob::ATTACH_NORMAL);
@@ -3193,7 +3193,7 @@ int Gob::RestoreTexture()
     for (int i = 0; i < lParts.m_nCount; i++)
     {
         PartTriMesh* pPart = lParts[i];
-        MdlNodeTriMesh* pNode = pPart->m_pNode->AsMdlNodeTriMesh();
+        MdlNodeTriMesh* pNode = pPart->m_pMdlNode->AsMdlNodeTriMesh();
         pPart->m_pMaterial->ReplaceTexture(0, pNode->m_sTexture0);
     }
     return 1;
@@ -3223,7 +3223,7 @@ int Gob::ReplaceTexture(char* sOld, char* sNew, int nCount,  // PC 0x00446720  X
     {
         PartTriMesh* pPart = lParts[i];
         pPart->m_pMaterial->ReplaceTexture(sOldTexture, sNew,
-            pPart->m_pNode->TranslateNodeName(), anTXI, nCount);
+            pPart->m_pMdlNode->TranslateNodeName(), anTXI, nCount);
         if (m_pEnvironmentMap)
             ((CAurTexture*)lParts[i]->m_pMaterial->m_pTexture0.m_pObject)->SetIsEnvironmentMapped(true);
     }
@@ -3312,9 +3312,9 @@ void Gob::ReattachReference(CAurObject* pObject, char* sPart)
         Part* pPart = lstParts[0];
         PartReference* pReference = pPart->AsPartReference();
         if (pReference &&
-            (pReference->m_pNode->m_nNodeType & (MDL_NODE_HEADER | MDL_NODE_REFERENCE)) ==
+            (pReference->m_pMdlNode->m_nNodeType & (MDL_NODE_HEADER | MDL_NODE_REFERENCE)) ==
                 (MDL_NODE_HEADER | MDL_NODE_REFERENCE) &&
-            ((MdlNodeReference*)pReference->m_pNode)->m_bReattachable &&
+            ((MdlNodeReference*)pReference->m_pMdlNode)->m_bReattachable &&
             pReference->m_pReferenceObject)
         {
             if (pObject)
@@ -3670,7 +3670,7 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
     if (pModelZ)
         AUR_MODEL_ADDREF(pModelZ, pGob);
     pGob->m_pRootPart = CreateInstanceTree(pModel->m_pRootNode, pGob);
-    pGob->m_pRootPart->m_pNode->ProcessSkinSeams();
+    pGob->m_pRootPart->m_pMdlNode->ProcessSkinSeams();
     pGob->m_pRootPart->m_pAurObject = pGob;
     if (pModelX)
     {
@@ -3949,7 +3949,7 @@ void ModelDestructor(void* pModel)
 Model::Model(char* sName) : MaxTree(sName)
 {
     m_nType = MAXTREE_MODEL_ID;
-    m_pParentModel = 0;
+    m_pSuperModel = 0;
     Classification classification = { 0 };
     m_Classification = classification;
     m_nModelOptions = 0;
@@ -4097,7 +4097,7 @@ bool AurControlPart(char* sCommand)
     {
         return false;
     }
-    MdlNode* pNode = pPart->m_pNode->ConJoinDispatch();
+    MdlNode* pNode = pPart->m_pMdlNode->ConJoinDispatch();
     pNode->ParseFieldDispatch(skipspace(sCommand + nChars));
     pNode->ControlDispatch(pPart, 0.0f, 0.0f, 1.0f);
     delete pNode;
@@ -4108,7 +4108,7 @@ bool AurControlPart(char* sCommand)
         (pGob = FindGob(sGob)) != 0 &&
         (pPart = pGob->GetPart(sPart)) != 0)
     {
-        MdlNode* pNode = pPart->m_pNode->ConJoinDispatch();
+        MdlNode* pNode = pPart->m_pMdlNode->ConJoinDispatch();
         pNode->ParseFieldDispatch(skipspace(sCommand + nChars));
         pNode->ControlDispatch(pPart, 0.0f, 0.0f, 1.0f);
         delete pNode;
@@ -4362,11 +4362,11 @@ void ExposeParts(Gob* pGob, Part* pPart)
     {
         return;
     }
-    sprintf(sName, "%s.%s.position", pGob->m_sName, pPart->m_pNode->TranslateNodeName());
+    sprintf(sName, "%s.%s.position", pGob->m_sName, pPart->m_pMdlNode->TranslateNodeName());
     new ConsoleFunc(sName, &pPart->m_vPosition);
-    sprintf(sName, "%s.%s.orientation", pGob->m_sName, pPart->m_pNode->TranslateNodeName());
+    sprintf(sName, "%s.%s.orientation", pGob->m_sName, pPart->m_pMdlNode->TranslateNodeName());
     new ConsoleFunc(sName, &pPart->m_qOrientation);
-    sprintf(sName, "%s.%s.controlmode", pGob->m_sName, pPart->m_pNode->TranslateNodeName());
+    sprintf(sName, "%s.%s.controlmode", pGob->m_sName, pPart->m_pMdlNode->TranslateNodeName());
     new ConsoleFunc(sName, &pPart->m_nInstanceState);
     for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
     {
@@ -4606,7 +4606,7 @@ const char* controlpart(char* sCommand)
     {
         return "no part by that name";
     }
-    MdlNode* pNode = pPart->m_pNode->ConJoinDispatch();
+    MdlNode* pNode = pPart->m_pMdlNode->ConJoinDispatch();
     pNode->ParseFieldDispatch(skipspace(sCommand + nChars));
     pNode->ControlDispatch(pPart, 0.0f, 0.0f, 1.0f);
     delete pNode;
@@ -4672,7 +4672,7 @@ void Gob::ReattachReference(CAurObject* pObject, char* sPart)  // PC 0x00446EE0 
         Part* pPart = lstParts[0];
         PartReference* pReference = pPart->AsPartReference();
         MdlNodeReference* pReferenceNode;
-        if (pReference && (pReferenceNode = pReference->m_pNode->AsMdlNodeReference()) != 0 &&
+        if (pReference && (pReferenceNode = pReference->m_pMdlNode->AsMdlNodeReference()) != 0 &&
             pReferenceNode->m_bReattachable &&
             pReference->m_pReferenceObject)
         {

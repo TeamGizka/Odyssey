@@ -47,7 +47,7 @@ public:
     BOOL AttemptRemove(unsigned long oidCreature, unsigned long oidLeader);
 
     CExoArrayList<unsigned long> m_lstMembers;
-    int m_nIndex;
+    int m_nFactionId;
     int m_nParentFactionId;
     int m_nLastFactionMember;
     CExoString m_sName;

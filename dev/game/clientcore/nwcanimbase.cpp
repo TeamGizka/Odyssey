@@ -54,7 +54,7 @@ BOOL CSWCAnimBase::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
     m_pModel->ReplaceTexture(sOldName, sNewName);
     if (bRemember != FALSE)
     {
-        m_resLoadedModel = sNew;
+        m_resTexture = sNew;
         m_bPaletteReplaced = FALSE;
     }
     return TRUE;
@@ -77,7 +77,7 @@ BOOL CSWCAnimBase::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
     m_pModel->ReplaceTexture(sOldName, sNewName);
     if (bRemember != FALSE)
     {
-        m_resLoadedModel = sNew;
+        m_resTexture = sNew;
         m_bPaletteReplaced = FALSE;
     }
     return TRUE;
@@ -102,7 +102,7 @@ BOOL CSWCAnimBase::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
     m_pModel->ReplaceTexture(sOldName, sNewName, nColor, pnPalette, nOffset);
     if (nRemember != 0)
     {
-        m_resLoadedModel = sNew;
+        m_resTexture = sNew;
         m_bPaletteReplaced = TRUE;
         m_nPaletteCount = nColor;
         m_nPaletteOffset = nOffset;
@@ -130,7 +130,7 @@ BOOL CSWCAnimBase::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
     m_pModel->ReplaceTexture(sOldName, sNewName, nColor, pnPalette, nOffset);
     if (nRemember != 0)
     {
-        m_resLoadedModel = sNew;
+        m_resTexture = sNew;
         m_bPaletteReplaced = TRUE;
         m_nPaletteCount = nColor;
         m_nPaletteOffset = nOffset;
@@ -148,7 +148,7 @@ BOOL CSWCAnimBase::RestoreTexture()
     if (m_bPaletteReplaced != FALSE)
     {
         CResRef sTexture("");
-        ReplaceTexture(MODEL_SLOT_MAIN, sTexture, m_resLoadedModel,
+        ReplaceTexture(MODEL_SLOT_MAIN, sTexture, m_resTexture,
                        m_nPaletteCount, m_anPalette, 0, m_nPaletteOffset);
     }
     return TRUE;
@@ -163,7 +163,7 @@ BOOL CSWCAnimBase::RestoreTexture(unsigned char nModel)
     if (m_bPaletteReplaced != FALSE)
     {
         CResRef sTexture("");
-        ReplaceTexture(MODEL_SLOT_MAIN, sTexture, m_resLoadedModel,
+        ReplaceTexture(MODEL_SLOT_MAIN, sTexture, m_resTexture,
                        m_nPaletteCount, m_anPalette, 0, m_nPaletteOffset);
         return TRUE;
     }
@@ -654,7 +654,7 @@ CSWCAnimBase::CSWCAnimBase()
     m_nWieldClass = CSWCAnimBase::WIELD_CLASS_NONE;
     m_nAnimSet = 0;
     m_nOffHandType = 0;
-    m_resLoadedModel = "";
+    m_resTexture = "";
     m_bPaletteReplaced = FALSE;
     m_nPaletteCount = 0;
     m_nPaletteOffset = 0;
@@ -766,7 +766,7 @@ BOOL CSWCAnimBase::LoadModel(const CResRef& sResRef, unsigned char nType)
                       "correct.", szModel);
     }
 
-    m_resLoadedModel = sResRef;
+    m_resTexture = sResRef;
     m_bPaletteReplaced = FALSE;
     ShowShadowBlob(0);
     return TRUE;
@@ -1005,7 +1005,7 @@ void CSWCAnimBase::RefreshHilite()
                 m_pModel->SetColorShifting(m_avHilite[i], m_fAlpha, 1);
                 if (m_abHilitePulse[i] != 0 &&
                     g_pAppManager->m_pClientExoApp->GetModule() != 0 &&
-                    g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo != 0)
+                    g_pAppManager->m_pClientExoApp->GetModule()->m_pArea != 0)
                 {
 
                     g_pAppManager->m_pClientExoApp->GetModule();
@@ -1019,7 +1019,7 @@ void CSWCAnimBase::RefreshHilite()
             m_pModel->SetIllumination(Vector(0.0f, 0.0f, 0.0f), 1);
             m_pModel->SetColorShifting(Vector(1.0f, 1.0f, 1.0f), m_fAlpha, 1);
             if (g_pAppManager->m_pClientExoApp->GetModule() != 0 &&
-                g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo != 0)
+                g_pAppManager->m_pClientExoApp->GetModule()->m_pArea != 0)
             {
 
                 g_pAppManager->m_pClientExoApp->GetModule();

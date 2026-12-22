@@ -80,7 +80,7 @@ CSWSExpressionNode* CSWSExpression::NewNode(int nType)
 {
     if (NWSEXPRESSION_DEBUG)
     {
-        EXOLOG("CSWSExpression::NewNode() add node %d\n", m_pList->AddNode(NULL));
+        EXOLOG("CSWSExpression::NewNode() add node %d\n", m_pGraph->AddNode(NULL));
     }
     CSWSExpressionNode* pNode = new CSWSExpressionNode;
     pNode->m_nType = nType;
@@ -91,7 +91,7 @@ void CSWSExpression::ClearAlternate(CSWSExpressionNode* pNode)
 {
     if (NWSEXPRESSION_DEBUG)
     {
-        m_pList->DeleteAlternate(pNode);
+        m_pGraph->DeleteAlternate(pNode);
     }
     for (; pNode != NULL; pNode = pNode->m_pNext)
     {
@@ -130,7 +130,7 @@ void CSWSExpressionList::DeleteList()
 // PC 0x0059D960  Xbox 0x00245780
 void CSWSExpression::ClearGraph()
 {
-    CSWSExpressionNode* pNode = m_pList->m_pHead;
+    CSWSExpressionNode* pNode = m_pGraph->m_pHead;
 
     while (pNode != NULL)
     {
@@ -146,31 +146,31 @@ void CSWSExpression::ClearGraph()
 // PC 0x0059D990  Xbox 0x002457B0
 CSWSExpression::CSWSExpression()
 {
-    m_pList = NULL;
+    m_pGraph = NULL;
     m_bCaseSensitive = FALSE;
     m_nId = 0;
 }
 // PC 0x0059D9E0  Xbox 0x00245800
 CSWSExpression::~CSWSExpression()
 {
-    if (m_pList != NULL)
+    if (m_pGraph != NULL)
     {
-        m_pList->DeleteList();
-        if (m_pList != NULL)
+        m_pGraph->DeleteList();
+        if (m_pGraph != NULL)
         {
-            delete m_pList;
+            delete m_pGraph;
         }
     }
 
-    for (int i = 0; i < m_lstMatches.num; i++)
+    for (int i = 0; i < m_aStored.num; i++)
     {
-        if (m_lstMatches[i] != NULL)
+        if (m_aStored[i] != NULL)
         {
-            delete m_lstMatches[i];
+            delete m_aStored[i];
         }
     }
 
-    m_lstMatches.SetSize(0);
+    m_aStored.SetSize(0);
 }
 // PC 0x0059DAB0  Xbox 0x002458D0
 int CSWSExpression::ParseString(CExoString sPattern)
@@ -187,12 +187,12 @@ int CSWSExpression::ParseString(CExoString sPattern)
         return 1;
     }
 
-    if (m_pList != NULL)
+    if (m_pGraph != NULL)
     {
-        m_pList->DeleteList();
-        if (m_pList != NULL)
+        m_pGraph->DeleteList();
+        if (m_pGraph != NULL)
         {
-            delete m_pList;
+            delete m_pGraph;
         }
     }
 
@@ -340,7 +340,7 @@ int CSWSExpression::ParseString(CExoString sPattern)
         lstLists[0]->AddNode(NewNode(EXPRESSION_NODE_END));
     }
 
-    m_pList = lstLists[0];
+    m_pGraph = lstLists[0];
     m_sParsedString = sPattern;
     return 0;
 }
@@ -358,12 +358,12 @@ BOOL CSWSExpression::TestString(const CExoString& sString, BOOL bCapture)
         sText = sString;
     }
 
-    if (m_pList == NULL)
+    if (m_pGraph == NULL)
     {
         return FALSE;
     }
 
-    CSWSExpressionNode* pNode = m_pList->m_pHead;
+    CSWSExpressionNode* pNode = m_pGraph->m_pHead;
     CExoArrayList<CSWSExpressionNode*> lstStack;
 
     lstStack.Add(NewNode(EXPRESSION_NODE_ALTERNATIVE_END));
@@ -385,18 +385,18 @@ BOOL CSWSExpression::TestString(const CExoString& sString, BOOL bCapture)
             {
                 if (bCapture != FALSE)
                 {
-                    for (int j = 0; j < m_lstMatches.num; j++)
+                    for (int j = 0; j < m_aStored.num; j++)
                     {
-                        if (m_lstMatches[j] != NULL)
+                        if (m_aStored[j] != NULL)
                         {
-                            delete m_lstMatches[j];
+                            delete m_aStored[j];
                         }
                     }
-                    m_lstMatches.SetSize(0);
+                    m_aStored.SetSize(0);
 
                     int nStart = 0;
 
-                    m_lstMatches.Add(new CExoString(sString));
+                    m_aStored.Add(new CExoString(sString));
 
                     for (int k = 1; k < lstStack.num; k++)
                     {
@@ -405,7 +405,7 @@ BOOL CSWSExpression::TestString(const CExoString& sString, BOOL bCapture)
                         {
                             int nCount = pStacked->GetEnd() - nStart;
 
-                            m_lstMatches.Add(new CExoString(
+                            m_aStored.Add(new CExoString(
                                 sString.CStr() + nStart, nCount));
                             nStart = lstStack[k]->m_nEnd;
                         }

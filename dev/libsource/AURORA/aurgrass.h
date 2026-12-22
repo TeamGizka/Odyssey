@@ -50,7 +50,7 @@ public:
     int m_nGrassInfo;
     Vector m_vBoundingBoxMinimum;
     Vector m_vBoundingBoxMaximum;
-    Vector m_vMaximum;
+    Vector m_vCenter;
 
     float* m_pVertices;
     float* m_pCurrentVertices;

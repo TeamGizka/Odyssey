@@ -97,13 +97,13 @@ public:
     BOOL SetCExoStringEntry(const CExoString& sRow, int nColumn, const CExoString& sValue);
     BOOL SetCExoStringEntry(int nRow, const CExoString& sColumn, const CExoString& sValue);
 
-    CExoString m_sDefault;
+    CExoString m_sDefaultValue;
     int m_nNumRows;
     int m_nNumColumns;
     BOOL m_bLoaded;
-    CExoString* m_pRowLabels;
-    CExoString* m_pColumnLabels;
-    CExoString** m_ppEntries;
+    CExoString* m_pRowLabel;
+    CExoString* m_pColumnLabel;
+    CExoString** m_pArrayData;
     BOOL m_bPacked;
     char* m_pEntryData;
     unsigned short* m_pEntryOffsets;

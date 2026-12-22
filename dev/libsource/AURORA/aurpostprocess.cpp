@@ -637,7 +637,7 @@ void MdlNodeTriMesh::ProcessVerts()
 
     for (int nFace = 0; nFace < m_pPostProcess->m_lFaces.m_nCount; nFace++)
     {
-        int nSmoothingGroup = m_pPostProcess->m_lFaces[nFace].m_nFaces;
+        int nSmoothingGroup = m_pPostProcess->m_lFaces[nFace].m_nSmoothGroup;
         for (int nCorner = 0; nCorner < 3; nCorner++)
         {
             if (MaxFace_PostProcess::texindices1.m_nCount != 0)
@@ -668,7 +668,7 @@ void MdlNodeTriMesh::ProcessVerts()
                 MaxFace_PostProcess& otherFace = pPostProcess->m_lFaces[nOtherFace];
                 int nOtherCorner = FindFaceCorner(otherFace, nPosition);
                 if (nOtherCorner >= 0 &&
-                    (nOtherFace == nFace || (nSmoothingGroup & otherFace.m_nFaces) != 0))
+                    (nOtherFace == nFace || (nSmoothingGroup & otherFace.m_nSmoothGroup) != 0))
                 {
                     Vector vFirst = pPostProcess->m_lPositions[otherFace.m_pFaces[0]];
                     Vector vSecond = pPostProcess->m_lPositions[otherFace.m_pFaces[1]];
@@ -681,14 +681,14 @@ void MdlNodeTriMesh::ProcessVerts()
                         break;
                 }
                 if (nOtherCorner >= 0 &&
-                    (nOtherFace == nFace || (nSmoothingGroup & m_pPostProcess->m_lFaces[nOtherFace].m_nFaces) != 0))
+                    (nOtherFace == nFace || (nSmoothingGroup & m_pPostProcess->m_lFaces[nOtherFace].m_nSmoothGroup) != 0))
                 {
                     Vector vFirst = m_pPostProcess->m_lPositions[m_pPostProcess->m_lFaces[nOtherFace].m_pFaces[0]];
                     Vector vSecond = m_pPostProcess->m_lPositions[m_pPostProcess->m_lFaces[nOtherFace].m_pFaces[1]];
                     Vector vThird = m_pPostProcess->m_lPositions[m_pPostProcess->m_lFaces[nOtherFace].m_pFaces[2]];
 #endif
                     vNormal = vNormal + cross(vSecond - vFirst, vThird - vSecond);
-                    if (nFace > nOtherFace && m_pPostProcess->m_lFaces[nOtherFace].m_nFaces == nSmoothingGroup)
+                    if (nFace > nOtherFace && m_pPostProcess->m_lFaces[nOtherFace].m_nSmoothGroup == nSmoothingGroup)
                     {
                         m_pPostProcess->m_lFaces[nFace].m_pFaceRemap[nCorner] =
                             m_pPostProcess->m_lFaces[nOtherFace].m_pFaceRemap[nOtherCorner];
@@ -946,7 +946,7 @@ void MdlNodeTriMesh::CalculateTangentSpaceBasis()
                 m_lFaces[nFace].m_anVertexIndices[nCorner]])->m_vPosition;
             List<int> lstFaces;
             lstFaces.Add(nFace);
-            int nSmoothingGroups = m_pPostProcess->m_lFaces[nFace].m_nFaces;
+            int nSmoothingGroups = m_pPostProcess->m_lFaces[nFace].m_nSmoothGroup;
             for (int nOtherFace = 0; nOtherFace < m_lFaces.m_nCount; nOtherFace++)
             {
                 if (nOtherFace != nFace)
@@ -956,7 +956,7 @@ void MdlNodeTriMesh::CalculateTangentSpaceBasis()
                         Vector vOtherPosition = ((NodeVertex*)m_pPostProcess->m_lstVertices[
                             m_lFaces[nOtherFace].m_anVertexIndices[nOtherCorner]])->m_vPosition;
                         if (equal(vPosition, vOtherPosition) &&
-                            (nSmoothingGroups & m_pPostProcess->m_lFaces[nOtherFace].m_nFaces))
+                            (nSmoothingGroups & m_pPostProcess->m_lFaces[nOtherFace].m_nSmoothGroup))
                             lstFaces.Add(nOtherFace);
                     }
                 }

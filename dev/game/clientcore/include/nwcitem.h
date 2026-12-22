@@ -93,7 +93,7 @@ public:
     unsigned long m_oidEquippedBy;
 
     unsigned long m_oidVisibleOwner;
-    BOOL m_bInContainer;
+    BOOL m_bInRepository;
     unsigned short m_anItemPropertyUsesLeft[8];
     unsigned char m_nActivePropertyIndex;
     int m_nCost;

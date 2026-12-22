@@ -19,7 +19,7 @@ CExoDebugInternal::CExoDebugInternal()
     m_pLogFile = 0;
     m_pAuxiliaryLogFileOne = 0;
     m_pAuxiliaryLogFileTwo = 0;
-    m_bLogFilesOpen = FALSE;
+    m_bFilesOpen = FALSE;
 }
 // Dead code: not in the PC executable
 void CExoDebugInternal::Assert(int line, char* file, const char* message)
@@ -49,7 +49,7 @@ void CExoDebugInternal::Assert(int line, char* file, const char* message)
 // Dead code: not in the PC executable
 void CExoDebugInternal::FlushErrorFile()
 {
-    if (m_bLogFilesOpen)
+    if (m_bFilesOpen)
     {
         m_pAuxiliaryLogFileOne->Flush();
     }
@@ -57,7 +57,7 @@ void CExoDebugInternal::FlushErrorFile()
 // Dead code: not in the PC executable
 void CExoDebugInternal::FlushLogFile()
 {
-    if (m_bLogFilesOpen)
+    if (m_bFilesOpen)
     {
         m_pLogFile->Flush();
     }
@@ -65,7 +65,7 @@ void CExoDebugInternal::FlushLogFile()
 // Dead code: not in the PC executable
 void CExoDebugInternal::FlushResourcesLogFile()
 {
-    if (m_bLogFilesOpen)
+    if (m_bFilesOpen)
     {
         m_pAuxiliaryLogFileTwo->Flush();
     }
@@ -73,7 +73,7 @@ void CExoDebugInternal::FlushResourcesLogFile()
 // Dead code: not in the PC executable
 void CExoDebugInternal::FlushSoundLogFile()
 {
-    if (m_bLogFilesOpen)
+    if (m_bFilesOpen)
     {
         m_pAuxiliaryLogFileThree->Flush();
     }
@@ -81,7 +81,7 @@ void CExoDebugInternal::FlushSoundLogFile()
 // Dead code: not in the PC executable
 void CExoDebugInternal::FlushResourceTrackingFile()
 {
-    if (m_bLogFilesOpen)
+    if (m_bFilesOpen)
     {
         m_pAuxiliaryLogFileFour->Flush();
     }
@@ -162,7 +162,7 @@ void CExoDebugInternal::InitializeAssertFile()
 // Dead code: not in the PC executable
 void CExoDebugInternal::WriteToErrorFile(const CExoString& text)
 {
-    if (m_bLogFilesOpen)
+    if (m_bFilesOpen)
     {
         m_pAuxiliaryLogFileOne->Write(text);
     }
@@ -170,7 +170,7 @@ void CExoDebugInternal::WriteToErrorFile(const CExoString& text)
 // Dead code: not in the PC executable
 void CExoDebugInternal::WriteToLogFile(const CExoString& text)
 {
-    if (m_bLogFilesOpen)
+    if (m_bFilesOpen)
     {
         m_pLogFile->Write(text);
     }
@@ -178,7 +178,7 @@ void CExoDebugInternal::WriteToLogFile(const CExoString& text)
 // Dead code: not in the PC executable
 void CExoDebugInternal::WriteToResourcesLogFile(const CExoString& text)
 {
-    if (m_bLogFilesOpen)
+    if (m_bFilesOpen)
     {
         m_pAuxiliaryLogFileTwo->Write(text);
     }
@@ -186,7 +186,7 @@ void CExoDebugInternal::WriteToResourcesLogFile(const CExoString& text)
 // Dead code: not in the PC executable
 void CExoDebugInternal::WriteToSoundLogFile(const CExoString& text)
 {
-    if (m_bLogFilesOpen)
+    if (m_bFilesOpen)
     {
         m_pAuxiliaryLogFileThree->Write(text);
         FlushSoundLogFile();
@@ -195,7 +195,7 @@ void CExoDebugInternal::WriteToSoundLogFile(const CExoString& text)
 // Dead code: not in the PC executable
 void CExoDebugInternal::WriteToResourceTrackingFile(const CExoString& text)
 {
-    if (m_bLogFilesOpen)
+    if (m_bFilesOpen)
     {
         m_pAuxiliaryLogFileFour->Write(text);
         FlushResourceTrackingFile();
@@ -321,7 +321,7 @@ void CExoDebugInternal::GetCurrentTimestamp(CExoString& timestamp)
 // PC 0x005EC5A0  Xbox 0x00135B70
 void CExoDebugInternal::WriteToScriptLogFile(const CExoString& text)
 {
-    if (m_bLogFilesOpen)
+    if (m_bFilesOpen)
     {
         m_pScriptLogFile->Write(text);
     }
@@ -329,7 +329,7 @@ void CExoDebugInternal::WriteToScriptLogFile(const CExoString& text)
 // PC 0x005EC5B0  Xbox 0x00135B80
 void CExoDebugInternal::FlushScriptLogFile()
 {
-    if (m_bLogFilesOpen)
+    if (m_bFilesOpen)
     {
         m_pScriptLogFile->Flush();
     }
@@ -341,7 +341,7 @@ void CExoDebugInternal::OpenLogFiles(const CExoString& path)
 // PC 0x005EC5C0  Xbox 0x00135B90
 void CExoDebugInternal::CloseLogFiles()
 {
-    if (m_bLogFilesOpen)
+    if (m_bFilesOpen)
     {
         if (m_pLogFile)
         {
@@ -373,7 +373,7 @@ void CExoDebugInternal::CloseLogFiles()
             delete m_pScriptLogFile;
             m_pScriptLogFile = NULL;
         }
-        m_bLogFilesOpen = FALSE;
+        m_bFilesOpen = FALSE;
     }
 }
 // PC 0x005EC680  Xbox 0x00135C50

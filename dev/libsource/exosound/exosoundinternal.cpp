@@ -64,7 +64,7 @@ inline unsigned long CExoSoundSourceInternal::GetOneShotDelay()
 // PC 0x005D6510
 inline unsigned long CExoSoundSourceInternal::GetDelayStart()
 {
-    return m_nDelayStart;
+    return m_nOneShotDelayStart;
 }
 // PC 0x005D6520
 inline unsigned char CExoSoundSourceInternal::GetVolume()
@@ -170,7 +170,7 @@ CExoSoundInternal::CExoSoundInternal()  // PC 0x005D86E0  Xbox 0x00150C60
     m_h3DProvider = NULL;
     m_bInitialized = FALSE;
     m_pPriorityGroups = NULL;
-    m_nPriorityGroups = 0;
+    m_nNumPriorityGroups = 0;
     m_nNextSourceId = 0;
     LoadPriorityGroups();
 
@@ -200,7 +200,7 @@ CExoSoundInternal::CExoSoundInternal()  // PC 0x005D86E0  Xbox 0x00150C60
     m_nDesiredEnvironment = 0;
     m_fDesiredAmbientScale = 1.0f;
     m_nLastRenderTime =
-        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
 
     m_pOcclusionPosition = NULL;
     m_nOcclusionIdleFrames = 0;
@@ -226,12 +226,12 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)  // PC 0x005D8
     CExoLinkedListNode* pStartPosition = m_pOcclusionPosition;
     BOOL bFirstPass = TRUE;
     unsigned long nLastTime =
-        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
     CExoLinkedListNode* pPosition;
     ++m_nOcclusionIdleFrames;
     if (m_pOcclusionPosition == NULL)
     {
-        m_pOcclusionPosition = m_lstPlaying.GetHeadPos();
+        m_pOcclusionPosition = m_lstPlayingList.GetHeadPos();
         m_nOcclusionList = OCCLUSION_LIST_PLAYING;
     }
     if (m_pOcclusionPosition == NULL)
@@ -256,14 +256,14 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)  // PC 0x005D8
                     break;
                 }
                 m_nOcclusionIdleFrames = 0;
-                CExoSoundSourceInternal* pSource = m_lstPlaying.GetAtPos(pPosition);
+                CExoSoundSourceInternal* pSource = m_lstPlayingList.GetAtPos(pPosition);
                 if (pSource != NULL && pSource->IsPlaying() &&
                     pSource->m_b3D && !pSource->m_bPlayWhenFree)
                 {
                     Vector vSourcePosition = pSource->m_vPosition;
                     Vector vListenerPosition = m_vListenerPosition;
                     unsigned long nObstructionTime =
-                        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+                        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
                     float fObstruction = 0.0f;
                     if (GetClosestRecentSound(vSourcePosition, vListenerPosition,
                                               nObstructionTime, fObstruction))
@@ -288,12 +288,12 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)  // PC 0x005D8
                             m_nMaxObstructionQueries = m_nObstructionQueries;
                         }
                     }
-                    g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
                     pSource->DoObstructionWork();
                 }
-                m_lstPlaying.GetNext(pPosition);
+                m_lstPlayingList.GetNext(pPosition);
                 unsigned long nTime =
-                    g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
                 m_nOcclusionTime += nTime - nLastTime;
                 nLastTime = nTime;
                 if (pStartPosition == pPosition)
@@ -310,10 +310,10 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)  // PC 0x005D8
             else
             {
                 m_nOcclusionList = OCCLUSION_LIST_STREAMING;
-                m_pOcclusionPosition = m_lstStreaming.GetHeadPos();
+                m_pOcclusionPosition = m_lstStreamingList.GetHeadPos();
             }
             unsigned long nTime =
-                g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
             m_nOcclusionTime += nTime - nLastTime;
             nLastTime = nTime;
         }
@@ -333,13 +333,13 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)  // PC 0x005D8
                 }
                 m_nOcclusionIdleFrames = 0;
                 CExoStreamingSoundSourceInternal* pSource =
-                    m_lstStreaming.GetAtPos(pPosition);
+                    m_lstStreamingList.GetAtPos(pPosition);
                 if (pSource != NULL && pSource->IsPlaying() && pSource->m_b3D)
                 {
                     Vector vSourcePosition = pSource->m_vPosition;
                     Vector vListenerPosition = m_vListenerPosition;
                     unsigned long nObstructionTime =
-                        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+                        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
                     float fObstruction = 0.0f;
                     if (GetClosestRecentSound(vSourcePosition, vListenerPosition,
                                               nObstructionTime, fObstruction))
@@ -364,12 +364,12 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)  // PC 0x005D8
                             m_nMaxObstructionQueries = m_nObstructionQueries;
                         }
                     }
-                    g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
                     pSource->DoObstructionWork();
                 }
-                m_lstStreaming.GetNext(pPosition);
+                m_lstStreamingList.GetNext(pPosition);
                 unsigned long nTime =
-                    g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
                 m_nOcclusionTime += nTime - nLastTime;
                 nLastTime = nTime;
                 if (pStartPosition == pPosition)
@@ -382,14 +382,14 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)  // PC 0x005D8
             if (pPosition == NULL)
             {
                 m_nOcclusionList = OCCLUSION_LIST_PLAYING;
-                m_pOcclusionPosition = m_lstPlaying.GetHeadPos();
+                m_pOcclusionPosition = m_lstPlayingList.GetHeadPos();
             }
             else
             {
                 m_pOcclusionPosition = pPosition;
             }
             unsigned long nTime =
-                g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
             m_nOcclusionTime += nTime - nLastTime;
             nLastTime = nTime;
         }
@@ -505,7 +505,7 @@ void CExoSoundInternal::SetEnvironment(unsigned char nEnvironment)  // PC 0x005D
 // Dead code: not in the PC executable
 int ApplySpeakerSettings(int nSpeakerType, BOOL bReleaseDevice)
 {
-    CExoSoundInternal* pInternal = g_pExoSound->m_pInternal;
+    CExoSoundInternal* pInternal = g_pExoSound->m_pcExoSoundInternal;
     int nResult = 0;
     if (pInternal->m_h3DProvider != 0)
     {
@@ -533,7 +533,7 @@ int ApplySpeakerSettings(int nSpeakerType, BOOL bReleaseDevice)
 // Dead code: not in the PC executable
 void GetListenerFactors(float* pfRolloffFactor, float* pfDistanceFactor)
 {
-    CExoSoundInternal* pInternal = g_pExoSound->m_pInternal;
+    CExoSoundInternal* pInternal = g_pExoSound->m_pcExoSoundInternal;
     if (pInternal->m_h3DProvider != 0)
     {
         *pfRolloffFactor = AIL_3D_rolloff_factor(pInternal->m_h3DProvider);
@@ -590,7 +590,7 @@ void CExoSoundInternal::MuteSound()  // PC 0x005D6A10
         m_bMuted = TRUE;
         m_nMuteFadeTime = 500;
         m_nMuteStartTime =
-            (unsigned long)g_pExoBase->m_pExoTimers->GetHighResolutionTimer() /
+            (unsigned long)g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() /
             1000;
     }
 }
@@ -605,7 +605,7 @@ void CExoSoundInternal::UnMuteSound()  // PC 0x005D6A50
         m_bMuted = FALSE;
         m_nUnMuteFadeTime = 500;
         m_nMuteStartTime =
-            (unsigned long)g_pExoBase->m_pExoTimers->GetHighResolutionTimer() /
+            (unsigned long)g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() /
             1000;
     }
 }
@@ -737,21 +737,21 @@ BOOL CExoSoundInternal::GetPauseable(CExoStreamingSoundSourceInternal* pSource)
 #ifndef _XBOX
 void CExoSoundInternal::ShutDown()  // PC 0x005D6D30  Xbox 0x0014F230
 {
-    CExoLinkedListNode* pPosition = m_lstStreaming.GetHeadPos();
-    CExoStreamingSoundSourceInternal* pStream = m_lstStreaming.GetHead();
+    CExoLinkedListNode* pPosition = m_lstStreamingList.GetHeadPos();
+    CExoStreamingSoundSourceInternal* pStream = m_lstStreamingList.GetHead();
 
     while (pPosition != NULL)
     {
-        m_lstStreaming.GetNext(pPosition);
+        m_lstStreamingList.GetNext(pPosition);
         pStream->Stop();
         if (pPosition != NULL)
         {
-            pStream = m_lstStreaming.GetAtPos(pPosition);
+            pStream = m_lstStreamingList.GetAtPos(pPosition);
         }
     }
-    while (m_lstPlaying.GetHeadPos() != NULL)
+    while (m_lstPlayingList.GetHeadPos() != NULL)
     {
-        CExoSoundSourceInternal* pSource = m_lstPlaying.GetHead();
+        CExoSoundSourceInternal* pSource = m_lstPlayingList.GetHead();
         if (pSource->m_bPlayWhenFree == FALSE)
         {
             CExoString sMessage;
@@ -759,7 +759,7 @@ void CExoSoundInternal::ShutDown()  // PC 0x005D6D30  Xbox 0x0014F230
             sMessage.Format("CExoSoundSource %s not freed", sMessage.CStr());
 
 #ifdef _DEBUG
-            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, sMessage.CStr());
+            g_pExoBase->m_pcExoDebug->Warning(__LINE__, __FILE__, sMessage.CStr());
 #endif
         }
         delete pSource;
@@ -811,11 +811,11 @@ BOOL CExoSoundInternal::GetClosestRecentSound(
     Vector vSoundPosition = vPosition;
     Vector vCurrentListenerPosition = vListenerPosition;
     unsigned long nCurrentTime = nTime;
-    CExoLinkedListNode* pPosition = m_lstPlaying.GetHeadPos();
+    CExoLinkedListNode* pPosition = m_lstPlayingList.GetHeadPos();
 
     while (pPosition != NULL)
     {
-        CExoSoundSourceInternal* pSource = m_lstPlaying.GetAtPos(pPosition);
+        CExoSoundSourceInternal* pSource = m_lstPlayingList.GetAtPos(pPosition);
         if (pSource != NULL && pSource->m_b3D != 0)
         {
             Vector vRecentSoundPosition = pSource->m_vPosition;
@@ -832,14 +832,14 @@ BOOL CExoSoundInternal::GetClosestRecentSound(
                 return TRUE;
             }
         }
-        m_lstPlaying.GetNext(pPosition);
+        m_lstPlayingList.GetNext(pPosition);
     }
 
-    pPosition = m_lstStreaming.GetHeadPos();
+    pPosition = m_lstStreamingList.GetHeadPos();
     while (pPosition != NULL)
     {
         CExoStreamingSoundSourceInternal* pSource =
-            m_lstStreaming.GetAtPos(pPosition);
+            m_lstStreamingList.GetAtPos(pPosition);
         if (pSource != NULL && pSource->m_b3D != 0)
         {
             Vector vRecentSoundPosition = pSource->m_vPosition;
@@ -856,7 +856,7 @@ BOOL CExoSoundInternal::GetClosestRecentSound(
                 return TRUE;
             }
         }
-        m_lstStreaming.GetNext(pPosition);
+        m_lstStreamingList.GetNext(pPosition);
     }
     return FALSE;
 }
@@ -916,7 +916,7 @@ void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  /
     Vector vSourcePosition = pSource->m_vPosition;
     Vector vListenerPosition = m_vListenerPosition;
     unsigned long nTime =
-        (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() /
+        (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() /
                         1000);
     float fObstruction = 0.0f;
 
@@ -941,7 +941,7 @@ void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  /
     }
     pSource->DoObstructionWork();
     m_nOcclusionTime += (unsigned long)(
-        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000) - nTime;
+        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000) - nTime;
     AIL_resume_3D_sample(p3DVoice->m_hSample);
 }
 #endif
@@ -952,7 +952,7 @@ void CExoSoundInternal::PlaySourceOn2DVoice(CExoSoundSourceInternal* pSource,  /
 {
     if (EXOSOUNDINTERNAL_DEBUG)
     {
-        EXOLOG("CExoSoundInternal::PlaySourceOn2DVoice() playing %d\n", m_lstPlaying.Contains(pSource));
+        EXOLOG("CExoSoundInternal::PlaySourceOn2DVoice() playing %d\n", m_lstPlayingList.Contains(pSource));
     }
     int nLoopCount = pSource->m_bLooping == 0;
 
@@ -1127,8 +1127,8 @@ int CExoSoundInternal::Play3DOneShotSound(CResRef const& sResRef,  // PC 0x005D7
 CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // PC 0x005D78F0  Xbox 0x0014FE70
     CExoSoundSourceInternal* pSource)
 {
-    CExoLinkedListNode* pPosition = m_lstPlaying.GetHeadPos();
-    CExoSoundSourceInternal* pCurrent = m_lstPlaying.GetHead();
+    CExoLinkedListNode* pPosition = m_lstPlayingList.GetHeadPos();
+    CExoSoundSourceInternal* pCurrent = m_lstPlayingList.GetHead();
 
     while (pPosition != NULL)
     {
@@ -1136,10 +1136,10 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // PC 0x005D78F0 
         {
             if (pPosition == m_pOcclusionPosition)
             {
-                m_lstPlaying.GetNext(m_pOcclusionPosition);
+                m_lstPlayingList.GetNext(m_pOcclusionPosition);
                 if (m_pOcclusionPosition == NULL)
                 {
-                    m_pOcclusionPosition = m_lstStreaming.GetHeadPos();
+                    m_pOcclusionPosition = m_lstStreamingList.GetHeadPos();
                     m_nOcclusionList = OCCLUSION_LIST_STREAMING;
                     if (m_pOcclusionPosition == NULL)
                     {
@@ -1150,11 +1150,11 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // PC 0x005D78F0 
             }
             break;
         }
-        pCurrent = m_lstPlaying.GetNext(pPosition);
+        pCurrent = m_lstPlayingList.GetNext(pPosition);
     }
     pPosition = pSource->m_pListNode;
-    m_lstPlaying.GetNext(pPosition);
-    m_lstPlaying.Remove(pSource->m_pListNode);
+    m_lstPlayingList.GetNext(pPosition);
+    m_lstPlayingList.Remove(pSource->m_pListNode);
     pSource->m_nListType = CExoSoundSourceInternal::LIST_NONE;
     pSource->m_pListNode = NULL;
     CExoSoundPriorityGroup* pGroup =
@@ -1208,8 +1208,8 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromDelayedOneShotList(  // PC 0x00
 {
     CExoLinkedListNode* pNext = pSource->m_pListNode;
 
-    m_lstDelayedOneShots.GetNext(pNext);
-    m_lstDelayedOneShots.Remove(pSource->m_pListNode);
+    m_lstDelayedOneShotList.GetNext(pNext);
+    m_lstDelayedOneShotList.Remove(pSource->m_pListNode);
     pSource->m_nListType = CExoSoundSourceInternal::LIST_NONE;
     pSource->m_pListNode = NULL;
     return pNext;
@@ -1226,10 +1226,10 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(  // PC 0x005D7AB
     {
         if (pPosition == m_pOcclusionPosition)
         {
-            m_lstStreaming.GetNext(m_pOcclusionPosition);
+            m_lstStreamingList.GetNext(m_pOcclusionPosition);
             if (m_pOcclusionPosition == NULL)
             {
-                m_pOcclusionPosition = m_lstPlaying.GetHeadPos();
+                m_pOcclusionPosition = m_lstPlayingList.GetHeadPos();
                 m_nOcclusionList = OCCLUSION_LIST_PLAYING;
                 if (m_pOcclusionPosition == NULL)
                 {
@@ -1238,8 +1238,8 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(  // PC 0x005D7AB
                 }
             }
         }
-        m_lstStreaming.GetNext(pPosition);
-        m_lstStreaming.Remove((CExoLinkedListNode*)pSource->m_bPlaying);
+        m_lstStreamingList.GetNext(pPosition);
+        m_lstStreamingList.Remove((CExoLinkedListNode*)pSource->m_bPlaying);
         pSource->m_bPlaying = FALSE;
         CExoSoundPriorityGroup* pGroup =
             m_pPriorityGroups + pSource->m_nPriorityGroup;
@@ -1253,7 +1253,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(  // PC 0x005D7AB
 void CExoSoundInternal::AddToPlayingList(CExoSoundSourceInternal* pSource)
 {
     pSource->m_nListType = 1;
-    pSource->m_pListNode = m_lstPlaying.AddHead(pSource);
+    pSource->m_pListNode = m_lstPlayingList.AddHead(pSource);
     CExoSoundPriorityGroup* pGroup =
         m_pPriorityGroups + pSource->m_nPriorityGroup;
 
@@ -1413,7 +1413,7 @@ CExoLinkedListNode* CExoSoundInternal::AddToDelayedOneShotList(
     CExoSoundSourceInternal* pSource)
 {
     pSource->m_nListType = 3;
-    pSource->m_pListNode = m_lstDelayedOneShots.AddHead(pSource);
+    pSource->m_pListNode = m_lstDelayedOneShotList.AddHead(pSource);
     return pSource->m_pListNode;
 }
 // PC 0x005D7BD0  Xbox 0x001501D0
@@ -1430,8 +1430,8 @@ void CExoSoundInternal::LoadPriorityGroups()
         delete pTable; EXOXBOXASSERT(0);
         return;
     }
-    m_nPriorityGroups = (unsigned char)pTable->GetNumRows();
-    m_pPriorityGroups = new CExoSoundPriorityGroup[m_nPriorityGroups];
+    m_nNumPriorityGroups = (unsigned char)pTable->GetNumRows();
+    m_pPriorityGroups = new CExoSoundPriorityGroup[m_nNumPriorityGroups];
     for (unsigned char i = 0; i < GetNumPriorityGroups(); i++)
     {
         if (pTable->GetINTEntry(i, "Priority", &nValue))
@@ -1496,8 +1496,8 @@ void CExoSoundInternal::InterruptPlayingSound(unsigned char nPriorityGroup)
     CExoSoundSourceInternal* pSource;
     void* pData;
 
-    pPosition = m_lstPlaying.GetHeadPos();
-    pData = m_lstPlaying.GetHead();
+    pPosition = m_lstPlayingList.GetHeadPos();
+    pData = m_lstPlayingList.GetHead();
     pSource = (CExoSoundSourceInternal*)pData;
 
     while (pPosition != NULL)
@@ -1529,7 +1529,7 @@ void CExoSoundInternal::InterruptPlayingSound(unsigned char nPriorityGroup)
             }
             return;
         }
-        pSource = m_lstPlaying.GetNext(pPosition);
+        pSource = m_lstPlayingList.GetNext(pPosition);
     }
 }
 
@@ -1540,8 +1540,8 @@ void CExoSoundInternal::InterruptPlayingStream(unsigned char nPriorityGroup)  //
     CExoStreamingSoundSourceInternal* pCurrent;
     void* pData;
 
-    pPosition = m_lstStreaming.GetHeadPos();
-    pData = m_lstStreaming.GetHead();
+    pPosition = m_lstStreamingList.GetHeadPos();
+    pData = m_lstStreamingList.GetHead();
     pCurrent = (CExoStreamingSoundSourceInternal*)pData;
 
     while (pPosition != NULL)
@@ -1555,7 +1555,7 @@ void CExoSoundInternal::InterruptPlayingStream(unsigned char nPriorityGroup)  //
             }
             break;
         }
-        pCurrent = m_lstStreaming.GetNext(pPosition);
+        pCurrent = m_lstStreamingList.GetNext(pPosition);
     }
 }
 #endif
@@ -1568,18 +1568,18 @@ void CExoSoundInternal::ApplyNewVolume(int nTemporary)  // PC 0x005D8110  Xbox 0
     CExoSoundSourceInternal* pSource;
     void* pData;
 
-    pPosition = m_lstStreaming.GetHeadPos();
-    pStream = m_lstStreaming.GetHead();
+    pPosition = m_lstStreamingList.GetHeadPos();
+    pStream = m_lstStreamingList.GetHead();
     while (pPosition != NULL)
     {
         if (pStream != NULL)
         {
             pStream->SetVolume(pStream->m_nVolume, nTemporary, 1.0f);
         }
-        pStream = m_lstStreaming.GetNext(pPosition);
+        pStream = m_lstStreamingList.GetNext(pPosition);
     }
-    pPosition = m_lstPlaying.GetHeadPos();
-    pData = m_lstPlaying.GetHead();
+    pPosition = m_lstPlayingList.GetHeadPos();
+    pData = m_lstPlayingList.GetHead();
     pSource = (CExoSoundSourceInternal*)pData;
     while (pPosition != NULL)
     {
@@ -1604,15 +1604,15 @@ void CExoSoundInternal::ApplyNewVolume(int nTemporary)  // PC 0x005D8110  Xbox 0
                 }
             }
         }
-        pSource = m_lstPlaying.GetNext(pPosition);
+        pSource = m_lstPlayingList.GetNext(pPosition);
     }
 }
 #endif
 // PC 0x005D8220
 void CExoSoundInternal::StopAllOneShots()
 {
-    CExoLinkedListNode* pPosition = m_lstPlaying.GetHeadPos();
-    void* pData = m_lstPlaying.GetHead();
+    CExoLinkedListNode* pPosition = m_lstPlayingList.GetHeadPos();
+    void* pData = m_lstPlayingList.GetHead();
     CExoSoundSourceInternal* pSource = (CExoSoundSourceInternal*)pData;
 
     while (pPosition != NULL)
@@ -1635,7 +1635,7 @@ void CExoSoundInternal::StopAllOneShots()
                 }
                 if (pPosition != NULL)
                 {
-                    pSource = m_lstPlaying.GetAtPos(pPosition);
+                    pSource = m_lstPlayingList.GetAtPos(pPosition);
                 }
                 else
                 {
@@ -1644,7 +1644,7 @@ void CExoSoundInternal::StopAllOneShots()
             }
             else
             {
-                pSource = m_lstPlaying.GetNext(pPosition);
+                pSource = m_lstPlayingList.GetNext(pPosition);
             }
         }
     }
@@ -1659,8 +1659,8 @@ int CExoSoundInternal::PauseAllSounds(BOOL bPauseAll)  // PC 0x005D82C0
     void* pData;
 
     g_bSoundPaused = TRUE;
-    pPosition = m_lstStreaming.GetHeadPos();
-    pData = m_lstStreaming.GetHead();
+    pPosition = m_lstStreamingList.GetHeadPos();
+    pData = m_lstStreamingList.GetHead();
     pStream = (CExoStreamingSoundSourceInternal*)pData;
     while (pPosition != NULL)
     {
@@ -1668,10 +1668,10 @@ int CExoSoundInternal::PauseAllSounds(BOOL bPauseAll)  // PC 0x005D82C0
         {
             pStream->Pause();
         }
-        pStream = m_lstStreaming.GetNext(pPosition);
+        pStream = m_lstStreamingList.GetNext(pPosition);
     }
-    pPosition = m_lstPlaying.GetHeadPos();
-    pData = m_lstPlaying.GetHead();
+    pPosition = m_lstPlayingList.GetHeadPos();
+    pData = m_lstPlayingList.GetHead();
     pSource = (CExoSoundSourceInternal*)pData;
     while (pPosition != NULL)
     {
@@ -1679,7 +1679,7 @@ int CExoSoundInternal::PauseAllSounds(BOOL bPauseAll)  // PC 0x005D82C0
         {
             pSource->Pause();
         }
-        pSource = m_lstPlaying.GetNext(pPosition);
+        pSource = m_lstPlayingList.GetNext(pPosition);
     }
     return 1;
 }
@@ -1692,19 +1692,19 @@ int CExoSoundInternal::ResumeAllSounds()
     CExoSoundSourceInternal* pSource;
 
     g_bSoundPaused = FALSE;
-    pPosition = m_lstStreaming.GetHeadPos();
-    pStream = m_lstStreaming.GetHead();
+    pPosition = m_lstStreamingList.GetHeadPos();
+    pStream = m_lstStreamingList.GetHead();
     while (pPosition != NULL)
     {
         pStream->Resume();
-        pStream = m_lstStreaming.GetNext(pPosition);
+        pStream = m_lstStreamingList.GetNext(pPosition);
     }
-    pPosition = m_lstPlaying.GetHeadPos();
-    pSource = m_lstPlaying.GetHead();
+    pPosition = m_lstPlayingList.GetHeadPos();
+    pSource = m_lstPlayingList.GetHead();
     while (pPosition != NULL)
     {
         pSource->Resume();
-        pSource = m_lstPlaying.GetNext(pPosition);
+        pSource = m_lstPlayingList.GetNext(pPosition);
     }
     return 1;
 }
@@ -1715,7 +1715,7 @@ int CExoSoundInternal::AddToStreamingList(  // PC 0x005D8470
 {
     unsigned int nMaximum = m_n2DVoices - (m_n2DVoices >> 1);
 
-    if (m_lstStreaming.Count() >= nMaximum)
+    if (m_lstStreamingList.Count() >= nMaximum)
     {
         CExoSoundPriorityGroup* pSourceGroup =
             m_pPriorityGroups + pSource->m_nPriorityGroup;
@@ -1724,16 +1724,16 @@ int CExoSoundInternal::AddToStreamingList(  // PC 0x005D8470
 
         if (pSourceGroup != NULL)
         {
-            CExoLinkedListNode* pPosition = m_lstStreaming.GetHeadPos();
+            CExoLinkedListNode* pPosition = m_lstStreamingList.GetHeadPos();
             CExoStreamingSoundSourceInternal* pCurrent =
-                m_lstStreaming.GetHead();
+                m_lstStreamingList.GetHead();
             while (pPosition != NULL)
             {
                 if (pCurrent->m_bLooping == 0)
                 {
                     pCurrent =
                         (CExoStreamingSoundSourceInternal*)
-                            m_lstStreaming.GetNext(pPosition);
+                            m_lstStreamingList.GetNext(pPosition);
                     continue;
                 }
                 else
@@ -1751,7 +1751,7 @@ int CExoSoundInternal::AddToStreamingList(  // PC 0x005D8470
                     }
                 }
                 pCurrent = (CExoStreamingSoundSourceInternal*)
-                               m_lstStreaming.GetNext(pPosition);
+                               m_lstStreamingList.GetNext(pPosition);
             }
             if (pInterruptSource != NULL)
             {
@@ -1771,7 +1771,7 @@ int CExoSoundInternal::AddToStreamingList(  // PC 0x005D8470
             return 0;
         }
     }
-    pSource->m_bPlaying = (int)m_lstStreaming.AddHead(pSource);
+    pSource->m_bPlaying = (int)m_lstStreamingList.AddHead(pSource);
     CExoSoundPriorityGroup* pGroup =
         m_pPriorityGroups + pSource->m_nPriorityGroup;
 
@@ -1933,7 +1933,7 @@ CExoSoundInternal::~CExoSoundInternal()  // PC 0x005D9400  Xbox 0x00150E90
 void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
 {
     unsigned long nRenderMS = (unsigned long)
-        (g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        (g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
     unsigned long nRenderDeltaMS = nRenderMS - m_nLastRenderTime;
     m_nLastRenderTime = nRenderMS;
     float fElapsedSec = min((float)nRenderDeltaMS / 1000.0f, 0.1f);
@@ -1969,9 +1969,9 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
 
 
     BOOL bRemoved = FALSE;
-    CExoLinkedListNode* pPos = m_lstStreaming.GetHeadPos();
+    CExoLinkedListNode* pPos = m_lstStreamingList.GetHeadPos();
     CExoStreamingSoundSourceInternal* pStreamingSoundSource =
-        m_lstStreaming.GetHead();
+        m_lstStreamingList.GetHead();
     while (pPos != NULL)
     {
         if (!pStreamingSoundSource->IsPlaying() && !g_bSoundPaused)
@@ -1979,23 +1979,23 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
             RemoveFromStreamingList(pStreamingSoundSource);
             break;
         }
-        pStreamingSoundSource = m_lstStreaming.GetNext(pPos);
+        pStreamingSoundSource = m_lstStreamingList.GetNext(pPos);
     }
 
-    pPos = m_lstStreaming.GetHeadPos();
-    pStreamingSoundSource = m_lstStreaming.GetHead();
+    pPos = m_lstStreamingList.GetHeadPos();
+    pStreamingSoundSource = m_lstStreamingList.GetHead();
     while (pPos != NULL)
     {
         if (pStreamingSoundSource->Get3D() &&
             pStreamingSoundSource->GetLooping() &&
             !pStreamingSoundSource->GetWithinRangeOfListener())
         {
-            m_lstStreaming.GetNext(pPos);
+            m_lstStreamingList.GetNext(pPos);
             pStreamingSoundSource->Stop();
             AddToNonPlayingStreamingLoopingList(pStreamingSoundSource);
             if (pPos != NULL)
             {
-                pStreamingSoundSource = m_lstStreaming.GetAtPos(pPos);
+                pStreamingSoundSource = m_lstStreamingList.GetAtPos(pPos);
             }
             continue;
         }
@@ -2003,7 +2003,7 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
         {
             pStreamingSoundSource->Update3DStream();
         }
-        pStreamingSoundSource = m_lstStreaming.GetNext(pPos);
+        pStreamingSoundSource = m_lstStreamingList.GetNext(pPos);
     }
 
     pPos = m_lstNonPlayingStreamingLooping.GetHeadPos();
@@ -2012,7 +2012,7 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
     while (pPos != NULL)
     {
         pGroup = GetPriorityGroup(pStreamingSoundSource->GetPriorityGroup());
-        if (m_lstStreaming.Count() >=
+        if (m_lstStreamingList.Count() >=
                 GetNumber2DVoices() - GetNumber2DVoices() / 2 ||
             (pGroup != NULL && pGroup->GetPlaying() >= pGroup->GetMaxPlaying()))
         {
@@ -2043,7 +2043,7 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
         return;
     }
     unsigned long nTimeStamp = (unsigned long)
-        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
     unsigned long nElapsed;
     unsigned long nOneShotDelayMS;
     unsigned long nStartMS;
@@ -2068,8 +2068,8 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
             {
                 m_nMuteFadeTime = 0;
                 m_nMuteStartTime = 0;
-                pPos = m_lstStreaming.GetHeadPos();
-                pStreamingSoundSource = m_lstStreaming.GetHead();
+                pPos = m_lstStreamingList.GetHeadPos();
+                pStreamingSoundSource = m_lstStreamingList.GetHead();
                 while (pPos != NULL)
                 {
                     if (pStreamingSoundSource->GetFadeDuration() != 0)
@@ -2079,12 +2079,12 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
                         if (pPos != NULL)
                         {
                             pStreamingSoundSource =
-                                m_lstStreaming.GetAtPos(pPos);
+                                m_lstStreamingList.GetAtPos(pPos);
                         }
                     }
                     else
                     {
-                        pStreamingSoundSource = m_lstStreaming.GetNext(pPos);
+                        pStreamingSoundSource = m_lstStreamingList.GetNext(pPos);
                     }
                 }
             }
@@ -2112,9 +2112,9 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
         }
     }
 
-    nTimeStamp = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
-    pPos = m_lstDelayedOneShots.GetHeadPos();
-    CExoSoundSourceInternal* pSoundSource = m_lstDelayedOneShots.GetHead();
+    nTimeStamp = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
+    pPos = m_lstDelayedOneShotList.GetHeadPos();
+    CExoSoundSourceInternal* pSoundSource = m_lstDelayedOneShotList.GetHead();
     while (pPos != NULL)
     {
         nOneShotDelayMS = pSoundSource->GetOneShotDelay();
@@ -2141,24 +2141,24 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
                 if (pPos != NULL)
                 {
 
-                    pSoundSource = m_lstPlaying.GetAtPos(pPos);
+                    pSoundSource = m_lstPlayingList.GetAtPos(pPos);
                 }
             }
             else
             {
-                pSoundSource = m_lstDelayedOneShots.GetNext(pPos);
+                pSoundSource = m_lstDelayedOneShotList.GetNext(pPos);
             }
         }
         else
         {
-            pSoundSource = m_lstDelayedOneShots.GetNext(pPos);
+            pSoundSource = m_lstDelayedOneShotList.GetNext(pPos);
         }
     }
 
     if (!m_bMuted)
     {
-        pPos = m_lstStreaming.GetHeadPos();
-        pStreamingSoundSource = m_lstStreaming.GetHead();
+        pPos = m_lstStreamingList.GetHeadPos();
+        pStreamingSoundSource = m_lstStreamingList.GetHead();
         while (pPos != NULL)
         {
             if (m_fVolumeScale != m_fVolumeScaleStart)
@@ -2187,7 +2187,7 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
                         if (pPos != NULL)
                         {
                             pStreamingSoundSource =
-                                m_lstStreaming.GetAtPos(pPos);
+                                m_lstStreamingList.GetAtPos(pPos);
                         }
                     }
                     else
@@ -2197,23 +2197,23 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
                             (char)(((double)nElapsed / nFadeTimeLengthMS) *
                                 pStreamingSoundSource->GetVolume());
                         pStreamingSoundSource->SetVolume(nVolume, 1, 1.0f);
-                        pStreamingSoundSource = m_lstStreaming.GetNext(pPos);
+                        pStreamingSoundSource = m_lstStreamingList.GetNext(pPos);
                     }
                 }
                 else
                 {
-                    pStreamingSoundSource = m_lstStreaming.GetNext(pPos);
+                    pStreamingSoundSource = m_lstStreamingList.GetNext(pPos);
                 }
             }
             else
             {
-                pStreamingSoundSource = m_lstStreaming.GetNext(pPos);
+                pStreamingSoundSource = m_lstStreamingList.GetNext(pPos);
             }
         }
     }
 
-    pPos = m_lstPlaying.GetHeadPos();
-    pSoundSource = m_lstPlaying.GetHead();
+    pPos = m_lstPlayingList.GetHeadPos();
+    pSoundSource = m_lstPlayingList.GetHead();
     while (pPos != NULL)
     {
         if (!pSoundSource->IsPlaying())
@@ -2233,7 +2233,7 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
             }
             if (pPos != NULL)
             {
-                pSoundSource = m_lstPlaying.GetAtPos(pPos);
+                pSoundSource = m_lstPlayingList.GetAtPos(pPos);
             }
         }
         else if (!pSoundSource->GetWithinRangeOfListener())
@@ -2264,7 +2264,7 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
             }
             if (pPos != NULL)
             {
-                pSoundSource = m_lstPlaying.GetAtPos(pPos);
+                pSoundSource = m_lstPlayingList.GetAtPos(pPos);
             }
         }
         else
@@ -2274,7 +2274,7 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
                 pSoundSource->SetVolume(
                     pSoundSource->GetVolume(), 0, m_fVolumeScale);
             }
-            pSoundSource = m_lstPlaying.GetNext(pPos);
+            pSoundSource = m_lstPlayingList.GetNext(pPos);
         }
     }
 
@@ -2383,8 +2383,8 @@ BOOL CExoSoundInternal::Initialize(unsigned char n2DVoices,  // PC 0x005DA8A0
 
     if (m_h3DProvider != NULL)
     {
-        pPosition = m_lstStreaming.GetHeadPos();
-        pStream = m_lstStreaming.GetHead();
+        pPosition = m_lstStreamingList.GetHeadPos();
+        pStream = m_lstStreamingList.GetHead();
         while (pPosition != NULL)
         {
             if (pStream->IsPlaying())
@@ -2396,11 +2396,11 @@ BOOL CExoSoundInternal::Initialize(unsigned char n2DVoices,  // PC 0x005DA8A0
                 AIL_close_stream(pStream->m_hStream);
                 pStream->m_hStream = NULL;
             }
-            pStream = m_lstStreaming.GetNext(pPosition);
+            pStream = m_lstStreamingList.GetNext(pPosition);
         }
 
-        CExoLinkedListNode* pPlayingPosition = m_lstPlaying.GetHeadPos();
-        CExoSoundSourceInternal* pSource = m_lstPlaying.GetHead();
+        CExoLinkedListNode* pPlayingPosition = m_lstPlayingList.GetHeadPos();
+        CExoSoundSourceInternal* pSource = m_lstPlayingList.GetHead();
         while (pPlayingPosition != NULL)
         {
             if (pSource != NULL)
@@ -2428,7 +2428,7 @@ BOOL CExoSoundInternal::Initialize(unsigned char n2DVoices,  // PC 0x005DA8A0
                 }
                 if (pPlayingPosition != NULL)
                 {
-                    pSource = m_lstPlaying.GetAtPos(pPlayingPosition);
+                    pSource = m_lstPlayingList.GetAtPos(pPlayingPosition);
                 }
             }
         }
@@ -2574,13 +2574,13 @@ BOOL CExoSoundInternal::Initialize(unsigned char n2DVoices,  // PC 0x005DA8A0
             CExoSoundSourceInternal* pSource = lstRestart.RemoveHead();
             pSource->Play(1, 1);
         }
-        pPosition = m_lstStreaming.GetHeadPos();
-        pStream = m_lstStreaming.GetHead();
+        pPosition = m_lstStreamingList.GetHeadPos();
+        pStream = m_lstStreamingList.GetHead();
         while (pPosition != NULL)
         {
             pStream->InitializeSource();
             pStream->Resume();
-            pStream = m_lstStreaming.GetNext(pPosition);
+            pStream = m_lstStreamingList.GetNext(pPosition);
         }
         return TRUE;
     }
@@ -2696,7 +2696,7 @@ CExoSoundInternal::CExoSoundInternal()  // PC 0x005D86E0  Xbox 0x00150C60
     m_p2DVoices = NULL;
     m_bInitialized = FALSE;
     m_pPriorityGroups = NULL;
-    m_nPriorityGroups = 0;
+    m_nNumPriorityGroups = 0;
     m_nNextSourceId = 0;
     LoadPriorityGroups();
 
@@ -2723,7 +2723,7 @@ CExoSoundInternal::CExoSoundInternal()  // PC 0x005D86E0  Xbox 0x00150C60
     m_nDesiredEnvironment = 0;
     m_fDesiredAmbientScale = 1.0f;
     m_nLastRenderTime =
-        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
 
     m_pOcclusionPosition = NULL;
     m_nOcclusionIdleFrames = 0;
@@ -2766,7 +2766,7 @@ inline void CExoSoundInternal::MuteSound()  // PC 0x005D6A10
         m_bMuted = TRUE;
         m_nMuteFadeTime = 500;
         m_nMuteStartTime =
-            (unsigned long)g_pExoBase->m_pExoTimers->GetHighResolutionTimer() /
+            (unsigned long)g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() /
             1000;
     }
 }
@@ -2781,7 +2781,7 @@ inline void CExoSoundInternal::UnMuteSound()  // PC 0x005D6A50
         m_bMuted = FALSE;
         m_nUnMuteFadeTime = 500;
         m_nMuteStartTime =
-            (unsigned long)g_pExoBase->m_pExoTimers->GetHighResolutionTimer() /
+            (unsigned long)g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() /
             1000;
     }
 }
@@ -2832,9 +2832,9 @@ float CExoSoundInternal::GetSliderVolume(int nSlider, int nTemporary)  // PC 0x0
 void CExoSoundInternal::ShutDown()  // PC 0x005D6D30  Xbox 0x0014F230
 {
     m_pStreamManager->ShutDown();
-    while (!m_lstPlaying.IsEmpty())
+    while (!m_lstPlayingList.IsEmpty())
     {
-        CExoSoundSourceInternal* pSource = m_lstPlaying.GetHead();
+        CExoSoundSourceInternal* pSource = m_lstPlayingList.GetHead();
         if (pSource->m_bPlayWhenFree == FALSE)
         {
             CExoString sMessage;
@@ -2920,7 +2920,7 @@ void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  /
     Vector vSourcePosition = pSource->m_vPosition;
     Vector vListenerPosition = m_vListenerPosition;
     unsigned long nTime =
-        (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() /
+        (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() /
                         1000);
     float fObstruction = 0.0f;
 
@@ -2945,7 +2945,7 @@ void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  /
     }
     pSource->DoObstructionWork();
     m_nOcclusionTime += (unsigned long)(
-        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000) - nTime;
+        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000) - nTime;
     m_pDirectSound->CommitDeferredSettings();
     if (pSource->m_pData != NULL)
     {
@@ -3057,8 +3057,8 @@ int CExoSoundInternal::Play3DOneShotSound(CResRef const& sResRef,
 CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // PC 0x005D78F0  Xbox 0x0014FE70
     CExoSoundSourceInternal* pSource)
 {
-    CExoLinkedListNode* pPosition = m_lstPlaying.GetHeadPos();
-    CExoSoundSourceInternal* pCurrent = m_lstPlaying.GetHead();
+    CExoLinkedListNode* pPosition = m_lstPlayingList.GetHeadPos();
+    CExoSoundSourceInternal* pCurrent = m_lstPlayingList.GetHead();
 
     while (pPosition != NULL)
     {
@@ -3066,10 +3066,10 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // PC 0x005D78F0 
         {
             if (pPosition == m_pOcclusionPosition)
             {
-                m_lstPlaying.GetNext(m_pOcclusionPosition);
+                m_lstPlayingList.GetNext(m_pOcclusionPosition);
                 if (m_pOcclusionPosition == NULL)
                 {
-                    m_pOcclusionPosition = m_lstStreaming.GetHeadPos();
+                    m_pOcclusionPosition = m_lstStreamingList.GetHeadPos();
                     m_nOcclusionList = OCCLUSION_LIST_STREAMING;
                     if (m_pOcclusionPosition == NULL)
                     {
@@ -3080,12 +3080,12 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // PC 0x005D78F0 
             }
             break;
         }
-        pCurrent = m_lstPlaying.GetNext(pPosition);
+        pCurrent = m_lstPlayingList.GetNext(pPosition);
     }
     pPosition = pSource->m_pListNode;
-    m_lstPlaying.GetAtPos(pPosition);
-    m_lstPlaying.GetNext(pPosition);
-    m_lstPlaying.Remove(pSource->m_pListNode);
+    m_lstPlayingList.GetAtPos(pPosition);
+    m_lstPlayingList.GetNext(pPosition);
+    m_lstPlayingList.Remove(pSource->m_pListNode);
     pSource->m_nListType = CExoSoundSourceInternal::LIST_NONE;
     pSource->m_pListNode = NULL;
     CExoSoundPriorityGroup* pGroup =
@@ -3117,9 +3117,9 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromDelayedOneShotList(  // PC 0x00
 {
     CExoLinkedListNode* pNext = pSource->m_pListNode;
 
-    m_lstDelayedOneShots.GetAtPos(pNext);
-    m_lstDelayedOneShots.GetNext(pNext);
-    m_lstDelayedOneShots.Remove(pSource->m_pListNode);
+    m_lstDelayedOneShotList.GetAtPos(pNext);
+    m_lstDelayedOneShotList.GetNext(pNext);
+    m_lstDelayedOneShotList.Remove(pSource->m_pListNode);
     pSource->m_nListType = CExoSoundSourceInternal::LIST_NONE;
     pSource->m_pListNode = NULL;
     return pNext;
@@ -3131,8 +3131,8 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromDelayedOneShotList(  // PC 0x00
 CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(
     CExoStreamingSoundSourceInternal* pSource)
 {
-    CExoLinkedListNode* pPosition = m_lstStreaming.GetHeadPos();
-    CExoStreamingSoundSourceInternal* pCurrent = m_lstStreaming.GetHead();
+    CExoLinkedListNode* pPosition = m_lstStreamingList.GetHeadPos();
+    CExoStreamingSoundSourceInternal* pCurrent = m_lstStreamingList.GetHead();
 
     while (pPosition != NULL)
     {
@@ -3140,10 +3140,10 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(
         {
             if (pPosition == m_pOcclusionPosition)
             {
-                m_lstStreaming.GetNext(m_pOcclusionPosition);
+                m_lstStreamingList.GetNext(m_pOcclusionPosition);
                 if (m_pOcclusionPosition == NULL)
                 {
-                    m_pOcclusionPosition = m_lstPlaying.GetHeadPos();
+                    m_pOcclusionPosition = m_lstPlayingList.GetHeadPos();
                     m_nOcclusionList = OCCLUSION_LIST_PLAYING;
                     if (m_pOcclusionPosition == NULL)
                     {
@@ -3154,22 +3154,22 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(
             }
             break;
         }
-        pCurrent = m_lstStreaming.GetNext(pPosition);
+        pCurrent = m_lstStreamingList.GetNext(pPosition);
     }
-    pPosition = m_lstStreaming.GetHeadPos();
-    pCurrent = m_lstStreaming.GetHead();
+    pPosition = m_lstStreamingList.GetHeadPos();
+    pCurrent = m_lstStreamingList.GetHead();
     while (pPosition != NULL)
     {
         if (pCurrent == pSource)
         {
-            m_lstStreaming.Remove(pPosition);
+            m_lstStreamingList.Remove(pPosition);
             CExoSoundPriorityGroup* pGroup =
                 m_pPriorityGroups + pCurrent->m_nPriorityGroup;
 
             pGroup->m_nPlaying = pGroup->m_nPlaying - 1;
             break;
         }
-        pCurrent = m_lstStreaming.GetNext(pPosition);
+        pCurrent = m_lstStreamingList.GetNext(pPosition);
     }
     return NULL;
 }
@@ -3318,18 +3318,18 @@ void CExoSoundInternal::ApplyNewVolume(int nTemporary)  // PC 0x005D8110  Xbox 0
     CExoSoundSourceInternal* pSource;
     void* pData;
 
-    pPosition = m_lstStreaming.GetHeadPos();
-    pStream = m_lstStreaming.GetHead();
+    pPosition = m_lstStreamingList.GetHeadPos();
+    pStream = m_lstStreamingList.GetHead();
     while (pPosition != NULL)
     {
         if (pStream != NULL)
         {
             pStream->SetVolume(pStream->m_nVolume, nTemporary, 1.0f);
         }
-        pStream = m_lstStreaming.GetNext(pPosition);
+        pStream = m_lstStreamingList.GetNext(pPosition);
     }
-    pPosition = m_lstPlaying.GetHeadPos();
-    pData = m_lstPlaying.GetHead();
+    pPosition = m_lstPlayingList.GetHeadPos();
+    pData = m_lstPlayingList.GetHead();
     pSource = (CExoSoundSourceInternal*)pData;
     while (pPosition != NULL)
     {
@@ -3337,7 +3337,7 @@ void CExoSoundInternal::ApplyNewVolume(int nTemporary)  // PC 0x005D8110  Xbox 0
         {
             pSource->SetVolume(pSource->m_nVolume, nTemporary, 1.0f);
         }
-        pSource = m_lstPlaying.GetNext(pPosition);
+        pSource = m_lstPlayingList.GetNext(pPosition);
     }
 }
 #endif
@@ -3351,8 +3351,8 @@ int CExoSoundInternal::PauseAllSounds()  // Xbox 0x00151C80
     void* pData;
 
     g_bSoundPaused = TRUE;
-    pPosition = m_lstStreaming.GetHeadPos();
-    pData = m_lstStreaming.GetHead();
+    pPosition = m_lstStreamingList.GetHeadPos();
+    pData = m_lstStreamingList.GetHead();
     pStream = (CExoStreamingSoundSourceInternal*)pData;
     while (pPosition != NULL)
     {
@@ -3360,10 +3360,10 @@ int CExoSoundInternal::PauseAllSounds()  // Xbox 0x00151C80
         {
             pStream->Pause();
         }
-        pStream = m_lstStreaming.GetNext(pPosition);
+        pStream = m_lstStreamingList.GetNext(pPosition);
     }
-    pPosition = m_lstPlaying.GetHeadPos();
-    pData = m_lstPlaying.GetHead();
+    pPosition = m_lstPlayingList.GetHeadPos();
+    pData = m_lstPlayingList.GetHead();
     pSource = (CExoSoundSourceInternal*)pData;
     while (pPosition != NULL)
     {
@@ -3371,7 +3371,7 @@ int CExoSoundInternal::PauseAllSounds()  // Xbox 0x00151C80
         {
             pSource->Pause();
         }
-        pSource = m_lstPlaying.GetNext(pPosition);
+        pSource = m_lstPlayingList.GetNext(pPosition);
     }
     return 1;
 }
@@ -3381,7 +3381,7 @@ int CExoSoundInternal::PauseAllSounds()  // Xbox 0x00151C80
 void CExoSoundInternal::AddToStreamingList(  // Xbox 0x00150980
     CExoStreamingSoundSourceInternal* pSource)
 {
-    m_lstStreaming.AddHead(pSource);
+    m_lstStreamingList.AddHead(pSource);
     CExoSoundPriorityGroup* pGroup =
         m_pPriorityGroups + pSource->m_nPriorityGroup;
 
@@ -3525,7 +3525,7 @@ CExoSoundInternal::~CExoSoundInternal()  // PC 0x005D9400  Xbox 0x00150E90
 // PC 0x005D9590  Xbox 0x00151F00
 void CExoSoundInternal::Render()
 {
-    unsigned __int64 nStartTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    unsigned __int64 nStartTime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
 
     Sleep(1);
     DeleteStoppedStreams();
@@ -3535,7 +3535,7 @@ void CExoSoundInternal::Render()
     }
 
     unsigned long nRenderMS = (unsigned long)
-        (g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        (g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
     unsigned long nRenderDeltaMS = nRenderMS - m_nLastRenderTime;
     m_nLastRenderTime = nRenderMS;
     float fElapsedSec = min((float)nRenderDeltaMS / 1000.0f, 0.1f);
@@ -3571,9 +3571,9 @@ void CExoSoundInternal::Render()
     m_pStreamManager->m_fVolumeScale = m_fVolumeScale;
     DirectSoundDoWork();
 
-    CExoLinkedListNode* pPos = m_lstStreaming.GetHeadPos();
+    CExoLinkedListNode* pPos = m_lstStreamingList.GetHeadPos();
     CExoStreamingSoundSourceInternal* pStreamingSoundSource =
-        m_lstStreaming.GetHead();
+        m_lstStreamingList.GetHead();
     while (pPos != NULL)
     {
         if (!pStreamingSoundSource->IsPlaying())
@@ -3581,23 +3581,23 @@ void CExoSoundInternal::Render()
             RemoveFromStreamingList(pStreamingSoundSource);
             break;
         }
-        pStreamingSoundSource = m_lstStreaming.GetNext(pPos);
+        pStreamingSoundSource = m_lstStreamingList.GetNext(pPos);
     }
 
-    pPos = m_lstStreaming.GetHeadPos();
-    pStreamingSoundSource = m_lstStreaming.GetHead();
+    pPos = m_lstStreamingList.GetHeadPos();
+    pStreamingSoundSource = m_lstStreamingList.GetHead();
     while (pPos != NULL)
     {
         if (pStreamingSoundSource->Get3D() &&
             pStreamingSoundSource->GetLooping() &&
             !pStreamingSoundSource->GetWithinRangeOfListener())
         {
-            m_lstStreaming.GetNext(pPos);
+            m_lstStreamingList.GetNext(pPos);
             pStreamingSoundSource->Stop();
             AddToNonPlayingStreamingLoopingList(pStreamingSoundSource);
             continue;
         }
-        pStreamingSoundSource = m_lstStreaming.GetNext(pPos);
+        pStreamingSoundSource = m_lstStreamingList.GetNext(pPos);
     }
 
     pPos = m_lstNonPlayingStreamingLooping.GetHeadPos();
@@ -3623,7 +3623,7 @@ void CExoSoundInternal::Render()
     }
 
     unsigned long nTimeStamp = (unsigned long)
-        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
     unsigned long nElapsed;
     unsigned long nOneShotDelayMS;
     unsigned long nStartMS;
@@ -3671,9 +3671,9 @@ void CExoSoundInternal::Render()
         }
     }
 
-    nTimeStamp = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
-    pPos = m_lstDelayedOneShots.GetHeadPos();
-    CExoSoundSourceInternal* pSoundSource = m_lstDelayedOneShots.GetHead();
+    nTimeStamp = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
+    pPos = m_lstDelayedOneShotList.GetHeadPos();
+    CExoSoundSourceInternal* pSoundSource = m_lstDelayedOneShotList.GetHead();
     while (pPos != NULL)
     {
         nOneShotDelayMS = pSoundSource->GetOneShotDelay();
@@ -3699,22 +3699,22 @@ void CExoSoundInternal::Render()
                 }
                 if (pPos != NULL)
                 {
-                    pSoundSource = m_lstPlaying.GetAtPos(pPos);
+                    pSoundSource = m_lstPlayingList.GetAtPos(pPos);
                 }
             }
             else
             {
-                pSoundSource = m_lstDelayedOneShots.GetNext(pPos);
+                pSoundSource = m_lstDelayedOneShotList.GetNext(pPos);
             }
         }
         else
         {
-            pSoundSource = m_lstDelayedOneShots.GetNext(pPos);
+            pSoundSource = m_lstDelayedOneShotList.GetNext(pPos);
         }
     }
 
-    pPos = m_lstPlaying.GetHeadPos();
-    pSoundSource = m_lstPlaying.GetHead();
+    pPos = m_lstPlayingList.GetHeadPos();
+    pSoundSource = m_lstPlayingList.GetHead();
     while (pPos != NULL)
     {
         if (!pSoundSource->IsPlaying())
@@ -3734,7 +3734,7 @@ void CExoSoundInternal::Render()
             }
             if (pPos != NULL)
             {
-                pSoundSource = m_lstPlaying.GetAtPos(pPos);
+                pSoundSource = m_lstPlayingList.GetAtPos(pPos);
             }
         }
         else if (!pSoundSource->GetWithinRangeOfListener())
@@ -3765,7 +3765,7 @@ void CExoSoundInternal::Render()
             }
             if (pPos != NULL)
             {
-                pSoundSource = m_lstPlaying.GetAtPos(pPos);
+                pSoundSource = m_lstPlayingList.GetAtPos(pPos);
             }
         }
         else
@@ -3775,7 +3775,7 @@ void CExoSoundInternal::Render()
                 pSoundSource->SetVolume(
                     pSoundSource->GetVolume(), 0, m_fVolumeScale);
             }
-            pSoundSource = m_lstPlaying.GetNext(pPos);
+            pSoundSource = m_lstPlayingList.GetNext(pPos);
         }
     }
 
@@ -3869,7 +3869,7 @@ void CExoSoundInternal::Render()
     m_pDirectSound->CommitDeferredSettings();
     OcclusionRender(nRenderDeltaMS);
     g_fSoundRenderTime = (float)(int)
-        (g_pExoBase->m_pExoTimers->GetHighResolutionTimer() - nStartTime) * 0.001f;
+        (g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() - nStartTime) * 0.001f;
 }
 #endif
 
@@ -4087,12 +4087,12 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)
     CExoLinkedListNode* pStartPosition = m_pOcclusionPosition;
     BOOL bFirstPass = TRUE;
     unsigned long nLastTime =
-        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
     CExoLinkedListNode* pPosition;
     ++m_nOcclusionIdleFrames;
     if (m_pOcclusionPosition == NULL)
     {
-        m_pOcclusionPosition = m_lstPlaying.GetHeadPos();
+        m_pOcclusionPosition = m_lstPlayingList.GetHeadPos();
         m_nOcclusionList = OCCLUSION_LIST_PLAYING;
     }
     if (m_pOcclusionPosition == NULL)
@@ -4129,7 +4129,7 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)
                     break;
                 }
                 m_nOcclusionIdleFrames = 0;
-                CExoSoundSourceInternal* pSource = m_lstPlaying.GetAtPos(pPosition);
+                CExoSoundSourceInternal* pSource = m_lstPlayingList.GetAtPos(pPosition);
                 if (pSource != NULL && pSource->IsPlaying() &&
                     pSource->m_b3D && !pSource->m_bPlayWhenFree)
                 {
@@ -4137,7 +4137,7 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)
                     Vector vSourcePosition = pSource->m_vPosition;
                     Vector vListenerPosition = m_vListenerPosition;
                     unsigned long nObstructionTime =
-                        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+                        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
                     float fObstruction = 0.0f;
                     if (GetClosestRecentSound(vSourcePosition, vListenerPosition,
                                               nObstructionTime, fObstruction))
@@ -4163,12 +4163,12 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)
                         }
                     }
                     nObstructionTotal +=
-                        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000 - nObstructionTime;
+                        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000 - nObstructionTime;
                     pSource->DoObstructionWork();
                 }
-                m_lstPlaying.GetNext(pPosition);
+                m_lstPlayingList.GetNext(pPosition);
                 unsigned long nTime =
-                    g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
                 m_nOcclusionTime += nTime - nLastTime;
                 nLastTime = nTime;
                 if (pStartPosition == pPosition)
@@ -4185,10 +4185,10 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)
             else
             {
                 m_nOcclusionList = OCCLUSION_LIST_STREAMING;
-                m_pOcclusionPosition = m_lstStreaming.GetHeadPos();
+                m_pOcclusionPosition = m_lstStreamingList.GetHeadPos();
             }
             unsigned long nTime =
-                g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
             m_nOcclusionTime += nTime - nLastTime;
             nLastTime = nTime;
         }
@@ -4208,14 +4208,14 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)
                 }
                 m_nOcclusionIdleFrames = 0;
                 CExoStreamingSoundSourceInternal* pSource =
-                    m_lstStreaming.GetAtPos(pPosition);
+                    m_lstStreamingList.GetAtPos(pPosition);
                 if (pSource != NULL && pSource->IsPlaying() && pSource->m_b3D)
                 {
                     ++nSources;
                     Vector vSourcePosition = pSource->m_vPosition;
                     Vector vListenerPosition = m_vListenerPosition;
                     unsigned long nObstructionTime =
-                        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+                        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
                     float fObstruction = 0.0f;
                     if (GetClosestRecentSound(vSourcePosition, vListenerPosition,
                                               nObstructionTime, fObstruction))
@@ -4241,12 +4241,12 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)
                         }
                     }
                     nObstructionTotal +=
-                        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000 - nObstructionTime;
+                        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000 - nObstructionTime;
                     pSource->DoObstructionWork();
                 }
-                m_lstStreaming.GetNext(pPosition);
+                m_lstStreamingList.GetNext(pPosition);
                 unsigned long nTime =
-                    g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
                 m_nOcclusionTime += nTime - nLastTime;
                 nLastTime = nTime;
                 if (pStartPosition == pPosition)
@@ -4259,14 +4259,14 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)
             if (pPosition == NULL)
             {
                 m_nOcclusionList = OCCLUSION_LIST_PLAYING;
-                m_pOcclusionPosition = m_lstPlaying.GetHeadPos();
+                m_pOcclusionPosition = m_lstPlayingList.GetHeadPos();
             }
             else
             {
                 m_pOcclusionPosition = pPosition;
             }
             unsigned long nTime =
-                g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
             m_nOcclusionTime += nTime - nLastTime;
             nLastTime = nTime;
         }

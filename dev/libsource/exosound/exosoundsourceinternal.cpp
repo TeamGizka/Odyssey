@@ -55,7 +55,7 @@ int CExoSoundSourceInternal::ReleaseDemand()
     m_pData = 0;
     if (m_bDemanded != FALSE)
     {
-        m_pSound->DetachReleasingVoices(this);
+        m_pSoundInternal->DetachReleasingVoices(this);
         m_bDemanded = FALSE;
         return m_pRes->Release() != 0;
     }
@@ -99,7 +99,7 @@ void CExoSoundSourceInternal::DoObstructionWork()  // PC 0x005DAEB0  Xbox 0x0015
 #ifdef _XBOX
 CExoSoundSourceInternal::CExoSoundSourceInternal(CExoSoundInternal* pSound)  // PC 0x005DAF50  Xbox 0x001542E0
 {
-    m_pSound = pSound;
+    m_pSoundInternal = pSound;
     m_fMaxVolumeDist = 10.0f;
     m_pListNode = 0;
     m_b3D = 0;
@@ -115,7 +115,7 @@ CExoSoundSourceInternal::CExoSoundSourceInternal(CExoSoundInternal* pSound)  // 
     m_nGroupVolume = pSound->m_pPriorityGroups[CExoSound::PRIORITY_GROUP_DEFAULT].m_nVolume;
     m_bDemanded = FALSE;
     m_nOneShotDelay = 0;
-    m_nDelayStart = 0;
+    m_nOneShotDelayStart = 0;
     m_nDuration = 0;
     m_fPitchVariance = 0.0f;
     m_fFixedVariance = 0.0f;
@@ -132,7 +132,7 @@ CExoSoundSourceInternal::CExoSoundSourceInternal(CExoSoundInternal* pSound)  // 
 #else
 CExoSoundSourceInternal::CExoSoundSourceInternal(CExoSoundInternal* pSound)  // PC 0x005DAF50  Xbox 0x001542E0
 {
-    m_pSound = pSound;
+    m_pSoundInternal = pSound;
     m_pListNode = 0;
     m_b3D = 0;
     m_bLooping = 0;
@@ -150,7 +150,7 @@ CExoSoundSourceInternal::CExoSoundSourceInternal(CExoSoundInternal* pSound)  // 
     m_fFixedVariance = 0.0f;
     m_bDemanded = FALSE;
     m_nOneShotDelay = 0;
-    m_nDelayStart = 0;
+    m_nOneShotDelayStart = 0;
     m_nDuration = 0;
     int nSourceId = pSound->m_nNextSourceId++;
     m_nSourceId = nSourceId;
@@ -181,7 +181,7 @@ BOOL CExoSoundSourceInternal::GetWithinRangeOfListener()
     }
 
     Vector vPosition = m_vPosition;
-    Vector* pListenerPosition = &m_pSound->m_vListenerPosition;
+    Vector* pListenerPosition = &m_pSoundInternal->m_vListenerPosition;
     Vector vListenerPosition = *pListenerPosition;
     return magnitude(vListenerPosition - vPosition) <= m_fMinVolumeDist;
 }
@@ -192,7 +192,7 @@ BOOL CExoSoundSourceInternal::IsPlaying()  // PC 0x005DB0E0  Xbox 0x00154510
     DWORD nStatus = 0;
 
     EXOSOUNDSOURCE_TRACE();
-    if (m_pSound != 0 && m_pSound->m_bInitialized != FALSE)
+    if (m_pSoundInternal != 0 && m_pSoundInternal->m_bInitialized != FALSE)
     {
         if (m_p3DVoice != 0 && m_p3DVoice->m_pSource != 0)
         {
@@ -220,7 +220,7 @@ BOOL CExoSoundSourceInternal::IsPlaying()  // PC 0x005DB0E0  Xbox 0x00154510
     {
         EXOLOG("CExoSoundSourceInternal::IsPlaying() in range %d\n", GetWithinRangeOfListener());
     }
-    if (m_pSound->m_bInitialized != FALSE)
+    if (m_pSoundInternal->m_bInitialized != FALSE)
     {
         if (m_p3DVoice != 0 && m_p3DVoice->m_hSample != 0)
         {
@@ -250,7 +250,7 @@ void CExoSoundSourceInternal::SetLooping(BOOL bLooping)
 #ifdef _XBOX
 void CExoSoundSourceInternal::Pause()  // PC 0x005DB150  Xbox 0x00154590
 {
-    if (m_pSound->m_bInitialized != FALSE)
+    if (m_pSoundInternal->m_bInitialized != FALSE)
     {
         if (IsPlaying() != 0)
         {
@@ -270,7 +270,7 @@ void CExoSoundSourceInternal::Pause()  // PC 0x005DB150  Xbox 0x00154590
 #else
 void CExoSoundSourceInternal::Pause()  // PC 0x005DB150  Xbox 0x00154590
 {
-    if (m_pSound->m_bInitialized != FALSE)
+    if (m_pSoundInternal->m_bInitialized != FALSE)
     {
         if (IsPlaying() != 0)
         {
@@ -294,7 +294,7 @@ void CExoSoundSourceInternal::Pause()  // PC 0x005DB150  Xbox 0x00154590
 void CExoSoundSourceInternal::Resume()  // PC 0x005DB1C0  Xbox 0x00154600
 {
     EXOSOUNDSOURCE_TRACE();
-    if (m_pSound->m_bInitialized != FALSE)
+    if (m_pSoundInternal->m_bInitialized != FALSE)
     {
         if (m_p3DVoice != 0 && m_p3DVoice->m_pSource != 0)
         {
@@ -334,18 +334,18 @@ void CExoSoundSourceInternal::Resume()  // PC 0x005DB1C0  Xbox 0x00154600
     {
         EXOLOG("CExoSoundSourceInternal::Resume() is paused %d\n", IsPaused());
     }
-    if (m_pSound->m_bInitialized != FALSE)
+    if (m_pSoundInternal->m_bInitialized != FALSE)
     {
         if (m_p3DVoice != 0 && m_p3DVoice->m_hSample != 0)
         {
-            m_pSound->PlaySourceOn3DVoice(this, m_p3DVoice);
+            m_pSoundInternal->PlaySourceOn3DVoice(this, m_p3DVoice);
             m_nRestartPosition = 0;
         }
         else
         {
             if (m_p2DVoice != 0 && m_p2DVoice->m_hSample != 0)
             {
-                m_pSound->PlaySourceOn2DVoice(this, m_p2DVoice);
+                m_pSoundInternal->PlaySourceOn2DVoice(this, m_p2DVoice);
             }
             m_nRestartPosition = 0;
         }
@@ -362,30 +362,30 @@ void CExoSoundSourceInternal::ShutDownSource()
     EXOSOUNDSOURCE_TRACE();
     if (m_nListType == CEXOSOUND_PLAYINGLIST)
     {
-        m_pSound->RemoveFromPlayingList(this);
+        m_pSoundInternal->RemoveFromPlayingList(this);
     }
     else if (m_nListType == LIST_NONPLAYING_LOOPING)
     {
-        m_pSound->RemoveFromNonPlayingLoopingList(this);
+        m_pSoundInternal->RemoveFromNonPlayingLoopingList(this);
     }
     else if (m_nListType == CEXOSOUND_DELAYEDONESHOTLIST)
     {
-        m_pSound->RemoveFromDelayedOneShotList(this);
+        m_pSoundInternal->RemoveFromDelayedOneShotList(this);
     }
 
-    if (m_pSound->m_bInitialized != FALSE &&
+    if (m_pSoundInternal->m_bInitialized != FALSE &&
         ((m_p3DVoice != 0 && m_p3DVoice->m_pSource != 0) || (m_p2DVoice != 0 && m_p2DVoice->m_pSource != 0)))
     {
         if (m_p3DVoice != 0)
         {
             if (m_p3DVoice->m_pBuffer != 0)
             {
-                if (m_pSound->IsReleasing3DVoice(m_p3DVoice) == 0)
+                if (m_pSoundInternal->IsReleasing3DVoice(m_p3DVoice) == 0)
                 {
                     m_p3DVoice->m_pBuffer->Stop();
                     if (m_p3DVoice->m_pSource->IsPlaying())
                     {
-                        m_pSound->AddReleasing3DVoice(m_p3DVoice);
+                        m_pSoundInternal->AddReleasing3DVoice(m_p3DVoice);
                         bReleaseDemand = FALSE;
                     }
                     else
@@ -399,12 +399,12 @@ void CExoSoundSourceInternal::ShutDownSource()
         }
         else if (m_p2DVoice->m_pBuffer != 0)
         {
-            if (m_pSound->IsReleasing2DVoice(m_p2DVoice) == 0)
+            if (m_pSoundInternal->IsReleasing2DVoice(m_p2DVoice) == 0)
             {
                 m_p2DVoice->m_pBuffer->Stop();
                 if (m_p2DVoice->m_pSource->IsPlaying())
                 {
-                    m_pSound->AddReleasing2DVoice(m_p2DVoice);
+                    m_pSoundInternal->AddReleasing2DVoice(m_p2DVoice);
                     bReleaseDemand = FALSE;
                 }
                 else
@@ -432,18 +432,18 @@ void CExoSoundSourceInternal::ShutDownSource()  // PC 0x005DB210  Xbox 0x001546C
     }
     if (m_nListType == 1)
     {
-        m_pSound->RemoveFromPlayingList(this);
+        m_pSoundInternal->RemoveFromPlayingList(this);
     }
     else if (m_nListType == LIST_NONPLAYING_LOOPING)
     {
-        m_pSound->RemoveFromNonPlayingLoopingList(this);
+        m_pSoundInternal->RemoveFromNonPlayingLoopingList(this);
     }
     else if (m_nListType == 3)
     {
-        m_pSound->RemoveFromDelayedOneShotList(this);
+        m_pSoundInternal->RemoveFromDelayedOneShotList(this);
     }
 
-    if (m_pSound->m_bInitialized != FALSE)
+    if (m_pSoundInternal->m_bInitialized != FALSE)
     {
         if (m_p3DVoice != 0 && m_p3DVoice->m_hSample != 0)
         {
@@ -519,7 +519,7 @@ BOOL CExoSoundSourceInternal::IsPaused()
     DWORD nPosition = 0;
     LPDIRECTSOUNDBUFFER pBuffer;
 
-    if (m_pSound->m_bInitialized == FALSE)
+    if (m_pSoundInternal->m_bInitialized == FALSE)
     {
         return FALSE;
     }
@@ -554,11 +554,11 @@ void CExoSoundSourceInternal::SetOneShotDelay(unsigned long nDelay)  // PC 0x005
     {
         EXOLOG("CExoSoundSourceInternal::SetOneShotDelay() playing %d\n", IsPlaying());
     }
-    if (m_pSound->m_bInitialized != FALSE)
+    if (m_pSoundInternal->m_bInitialized != FALSE)
     {
         m_nOneShotDelay = nDelay;
-        m_nDelayStart = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
-        m_pSound->AddToDelayedOneShotList(this);
+        m_nOneShotDelayStart = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
+        m_pSoundInternal->AddToDelayedOneShotList(this);
     }
 }
 
@@ -569,7 +569,7 @@ void CExoSoundSourceInternal::StoreRestartSoundPosition()  // PC 0x005DB380
     {
         EXOLOG("CExoSoundSourceInternal::StoreRestartSoundPosition() playing %d\n", IsPlaying());
     }
-    if (m_pSound->m_bInitialized != FALSE)
+    if (m_pSoundInternal->m_bInitialized != FALSE)
     {
         if (m_b3D != 0)
         {
@@ -592,8 +592,8 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
 {
     m_bRetryPlay = FALSE;
     m_nOneShotDelay = 0;
-    m_nDelayStart = 0;
-    if (m_pSound->m_bInitialized == FALSE)
+    m_nOneShotDelayStart = 0;
+    if (m_pSoundInternal->m_bInitialized == FALSE)
     {
         if (m_bPlayWhenFree != FALSE)
         {
@@ -609,7 +609,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
         {
             if (m_nListType == LIST_NONE)
             {
-                m_pSound->AddToNonPlayingLoopingList(this);
+                m_pSoundInternal->AddToNonPlayingLoopingList(this);
                 return 1;
             }
             m_pData = 0;
@@ -667,7 +667,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
         if (m_pData == 0)
         {
             m_pData = 0;
-            m_nDataSize = m_pSound->ParseWaveData(m_pRes->GetData(), &m_wfxFormat, &m_pData);
+            m_nDataSize = m_pSoundInternal->ParseWaveData(m_pRes->GetData(), &m_wfxFormat, &m_pData);
         }
         if (m_nDataSize == 0)
         {
@@ -701,7 +701,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
     }
 
     unsigned int nDuration = m_nDuration;
-    CExoSoundPriorityGroup* pGroup = m_pSound->m_pPriorityGroups + m_nPriorityGroup;
+    CExoSoundPriorityGroup* pGroup = m_pSoundInternal->m_pPriorityGroups + m_nPriorityGroup;
     if (pGroup->m_nPlaying >= pGroup->m_nMaxPlaying)
     {
         if (bNoInterrupt != FALSE || pGroup->m_bInterrupt == FALSE)
@@ -712,7 +712,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
             {
                 if (m_nListType == LIST_NONE)
                 {
-                    m_pSound->AddToNonPlayingLoopingList(this);
+                    m_pSoundInternal->AddToNonPlayingLoopingList(this);
                 }
             }
             else if (m_bPlayWhenFree != FALSE)
@@ -722,11 +722,11 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
             }
             return nDuration;
         }
-        m_pSound->InterruptPlayingSound(m_nPriorityGroup);
+        m_pSoundInternal->InterruptPlayingSound(m_nPriorityGroup);
     }
     if (m_b3D != 0)
     {
-        C3DVoice* p3DVoice = m_pSound->GetFree3DVoice(m_nPriorityGroup);
+        C3DVoice* p3DVoice = m_pSoundInternal->GetFree3DVoice(m_nPriorityGroup);
         if (p3DVoice == 0)
         {
             ReleaseDemand();
@@ -735,7 +735,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
             {
                 if (m_nListType == LIST_NONE)
                 {
-                    m_pSound->AddToNonPlayingLoopingList(this);
+                    m_pSoundInternal->AddToNonPlayingLoopingList(this);
                 }
             }
             else if (m_bPlayWhenFree != FALSE)
@@ -755,11 +755,11 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
             }
             return nDuration;
         }
-        m_pSound->PlaySourceOn3DVoice(this, p3DVoice);
+        m_pSoundInternal->PlaySourceOn3DVoice(this, p3DVoice);
     }
     else
     {
-        C2DVoice* p2DVoice = m_pSound->GetFree2DVoice(m_nPriorityGroup);
+        C2DVoice* p2DVoice = m_pSoundInternal->GetFree2DVoice(m_nPriorityGroup);
         if (p2DVoice == 0)
         {
             ReleaseDemand();
@@ -768,7 +768,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
             {
                 if (m_nListType == LIST_NONE)
                 {
-                    m_pSound->AddToNonPlayingLoopingList(this);
+                    m_pSoundInternal->AddToNonPlayingLoopingList(this);
                 }
             }
             else if (m_bPlayWhenFree != FALSE)
@@ -788,14 +788,14 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
             }
             return nDuration;
         }
-        m_pSound->PlaySourceOn2DVoice(this, p2DVoice);
+        m_pSoundInternal->PlaySourceOn2DVoice(this, p2DVoice);
     }
     if (m_nListType == LIST_NONPLAYING_LOOPING)
     {
-        m_pSound->RemoveFromNonPlayingLoopingList(this);
+        m_pSoundInternal->RemoveFromNonPlayingLoopingList(this);
     }
-    m_pSound->AddToPlayingList(this);
-    if (g_bSoundPaused != FALSE && m_pSound->GetPauseable(this) != 0)
+    m_pSoundInternal->AddToPlayingList(this);
+    if (g_bSoundPaused != FALSE && m_pSoundInternal->GetPauseable(this) != 0)
     {
         Pause();
     }
@@ -809,8 +809,8 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
 
     m_bRetryPlay = FALSE;
     m_nOneShotDelay = 0;
-    m_nDelayStart = 0;
-    if (m_pSound->m_bInitialized == FALSE)
+    m_nOneShotDelayStart = 0;
+    if (m_pSoundInternal->m_bInitialized == FALSE)
     {
         if (m_bPlayWhenFree != FALSE)
         {
@@ -890,7 +890,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
         {
             if (m_nListType == LIST_NONE)
             {
-                m_pSound->AddToNonPlayingLoopingList(this);
+                m_pSoundInternal->AddToNonPlayingLoopingList(this);
             }
             return m_nDuration;
         }
@@ -900,7 +900,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
         }
         return m_nDuration;
     }
-    CExoSoundPriorityGroup* pGroup = m_pSound->m_pPriorityGroups + m_nPriorityGroup;
+    CExoSoundPriorityGroup* pGroup = m_pSoundInternal->m_pPriorityGroups + m_nPriorityGroup;
     if (pGroup->m_nPlaying >= pGroup->m_nMaxPlaying)
     {
         if (bNoInterrupt != FALSE || pGroup->m_bInterrupt == FALSE)
@@ -910,7 +910,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
             {
                 if (m_nListType == LIST_NONE)
                 {
-                    m_pSound->AddToNonPlayingLoopingList(this);
+                    m_pSoundInternal->AddToNonPlayingLoopingList(this);
                 }
             }
             else if (m_bPlayWhenFree != FALSE)
@@ -920,10 +920,10 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
             return m_nDuration;
         }
         unsigned char nPriorityGroup = m_nPriorityGroup;
-        m_pSound->InterruptPlayingSound(nPriorityGroup);
+        m_pSoundInternal->InterruptPlayingSound(nPriorityGroup);
     }
     int b3D = m_b3D;
-    CExoSoundInternal* pSound = m_pSound;
+    CExoSoundInternal* pSound = m_pSoundInternal;
     if (b3D != 0)
     {
         unsigned char nPriorityGroup = m_nPriorityGroup;
@@ -936,7 +936,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
             {
                 if (m_nListType == LIST_NONE)
                 {
-                    m_pSound->AddToNonPlayingLoopingList(this);
+                    m_pSoundInternal->AddToNonPlayingLoopingList(this);
                 }
             }
             else if (m_bPlayWhenFree != FALSE)
@@ -953,7 +953,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
             }
             return m_nDuration;
         }
-        m_pSound->PlaySourceOn3DVoice(this, p3DVoice);
+        m_pSoundInternal->PlaySourceOn3DVoice(this, p3DVoice);
     }
     else
     {
@@ -967,7 +967,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
             {
                 if (m_nListType == LIST_NONE)
                 {
-                    m_pSound->AddToNonPlayingLoopingList(this);
+                    m_pSoundInternal->AddToNonPlayingLoopingList(this);
                 }
             }
             else if (m_bPlayWhenFree != FALSE)
@@ -984,15 +984,15 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
             }
             return m_nDuration;
         }
-        m_pSound->PlaySourceOn2DVoice(this, p2DVoice);
+        m_pSoundInternal->PlaySourceOn2DVoice(this, p2DVoice);
     }
     if (m_nListType == LIST_NONPLAYING_LOOPING)
     {
-        m_pSound->RemoveFromNonPlayingLoopingList(this);
+        m_pSoundInternal->RemoveFromNonPlayingLoopingList(this);
     }
-    m_pSound->AddToPlayingList(this);
-    if (m_pSound->m_bPaused != 0 ||
-        (g_bSoundPaused != FALSE && m_pSound->GetPauseable(this) != 0))
+    m_pSoundInternal->AddToPlayingList(this);
+    if (m_pSoundInternal->m_bPaused != 0 ||
+        (g_bSoundPaused != FALSE && m_pSoundInternal->GetPauseable(this) != 0))
     {
         Pause();
     }
@@ -1014,17 +1014,17 @@ void CExoSoundSourceInternal::SetVolume(unsigned char nVolume, int nSliderMode, 
     {
         m_nVolume = nVolume;
     }
-    int nSliderType = m_pSound->GetSliderType(this);
-    if (m_pSound->GetMutable(this) != 0 && nSliderMode == 0)
+    int nSliderType = m_pSoundInternal->GetSliderType(this);
+    if (m_pSoundInternal->GetMutable(this) != 0 && nSliderMode == 0)
     {
-        float fFirst = m_pSound->GetSliderVolume(nSliderType, 1);
-        nMode = m_pSound->GetSliderVolume(nSliderType, 0) != fFirst;
+        float fFirst = m_pSoundInternal->GetSliderVolume(nSliderType, 1);
+        nMode = m_pSoundInternal->GetSliderVolume(nSliderType, 0) != fFirst;
     }
-    float fSlider = m_pSound->GetSliderVolume(nSliderType, nMode);
+    float fSlider = m_pSoundInternal->GetSliderVolume(nSliderType, nMode);
     float fVolumeScale = !IsScalable() ? 1.0f : fScale;
     float fVolume = (float)m_nGroupVolume * (float)nVolume * fSlider * fVolumeScale * (1.0f / 127.0f);
     long nMillibels = ExoSoundVolumeToMillibels((int)fVolume, EXOSOUND_MIN_VOLUME);
-    if (m_pSound->m_bInitialized != FALSE)
+    if (m_pSoundInternal->m_bInitialized != FALSE)
     {
         if (m_b3D != 0)
         {
@@ -1048,21 +1048,21 @@ void CExoSoundSourceInternal::SetVolume(unsigned char nVolume, int nSliderMode, 
         CalculatePitchVarianceFrequency();
     }
     int nMode = nSliderMode;
-    int nSliderType = m_pSound->GetSliderType(this);
+    int nSliderType = m_pSoundInternal->GetSliderType(this);
     if (nSliderMode == 0)
     {
         m_nVolume = nVolume;
     }
-    if (m_pSound->GetMutable(this) == 0 && nSliderMode == 0)
+    if (m_pSoundInternal->GetMutable(this) == 0 && nSliderMode == 0)
     {
-        float fFirst = m_pSound->GetSliderVolume(nSliderType, 1);
-        nMode = m_pSound->GetSliderVolume(nSliderType, 0) != fFirst;
+        float fFirst = m_pSoundInternal->GetSliderVolume(nSliderType, 1);
+        nMode = m_pSoundInternal->GetSliderVolume(nSliderType, 0) != fFirst;
     }
-    float fSlider = m_pSound->GetSliderVolume(nSliderType, nMode);
+    float fSlider = m_pSoundInternal->GetSliderVolume(nSliderType, nMode);
     float fVolumeScale = !IsScalable() ? 1.0f : fScale;
     int nBase =
         (int)((float)m_nGroupVolume * nVolume * fVolumeScale * (1.0f / 127.0f));
-    CExoSoundInternal* pSound = m_pSound;
+    CExoSoundInternal* pSound = m_pSoundInternal;
     if (pSound->m_bInitialized != FALSE)
     {
         if (m_b3D != 0)
@@ -1101,7 +1101,7 @@ BOOL CExoSoundSourceInternal::SetFixedVariance(float fVariance)  // PC 0x005DB98
 {
     if (fVariance <= 2.0f && fVariance >= 0.5f)
     {
-        CExoSoundInternal* pSound = m_pSound;
+        CExoSoundInternal* pSound = m_pSoundInternal;
         m_fFixedVariance = fVariance;
         m_fPitchVariance = 0.0f;
         if (pSound->m_bInitialized != FALSE)
@@ -1130,7 +1130,7 @@ BOOL CExoSoundSourceInternal::SetFixedVariance(float fVariance)  // PC 0x005DB98
 {
     if (fVariance <= 2.0f && fVariance >= 0.5f)
     {
-        CExoSoundInternal* pSound = m_pSound;
+        CExoSoundInternal* pSound = m_pSoundInternal;
         m_fFixedVariance = fVariance;
         m_fPitchVariance = 0.0f;
         if (pSound->m_bInitialized != FALSE)
@@ -1162,7 +1162,7 @@ BOOL CExoSoundSourceInternal::SetFixedVariance(float fVariance)  // PC 0x005DB98
 // PC 0x005DBB20  Xbox 0x001550F0
 void CExoSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityGroup)
 {
-    CExoSoundInternal* pSound = m_pSound;
+    CExoSoundInternal* pSound = m_pSoundInternal;
     if (pSound->m_bInitialized != FALSE)
     {
         CExoSoundPriorityGroup* pGroup =
@@ -1188,7 +1188,7 @@ void CExoSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityGroup)
 #else
 void CExoSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityGroup)  // PC 0x005DBB20  Xbox 0x001550F0
 {
-    CExoSoundInternal* pSound = m_pSound;
+    CExoSoundInternal* pSound = m_pSoundInternal;
     if (pSound->m_bInitialized != FALSE)
     {
         m_nPriorityGroup = nPriorityGroup;
@@ -1211,7 +1211,7 @@ void CExoSoundSourceInternal::SetPitchVariance(float fVariance)  // PC 0x005DBA4
 {
     float fPitchVariance = min(1.0f, max(0.0f, fVariance));
 
-    CExoSoundInternal* pSound = m_pSound;
+    CExoSoundInternal* pSound = m_pSoundInternal;
     m_fPitchVariance = fPitchVariance;
     m_fFixedVariance = 0.0f;
     if (pSound->m_bInitialized != FALSE)
@@ -1237,7 +1237,7 @@ void CExoSoundSourceInternal::SetPitchVariance(float fVariance)  // PC 0x005DBA4
 {
     float fPitchVariance = min(1.0f, max(0.0f, fVariance));
 
-    CExoSoundInternal* pSound = m_pSound;
+    CExoSoundInternal* pSound = m_pSoundInternal;
     m_fPitchVariance = fPitchVariance;
     m_fFixedVariance = 0.0f;
     if (pSound->m_bInitialized != FALSE)

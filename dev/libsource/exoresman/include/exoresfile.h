@@ -22,7 +22,7 @@ class CExoPackedFile
 public:
     CExoPackedFile()
     {
-        m_bFileOpened = FALSE;
+        m_bLoaded = FALSE;
         m_bHeaderLoaded = FALSE;
     }
 
@@ -62,7 +62,7 @@ public:
     CExoFile* m_pAsyncFile;
     int m_nRefCount;
     int m_nAsyncRefCount;
-    BOOL m_bFileOpened;
+    BOOL m_bLoaded;
     BOOL m_bAsyncFileOpened;
     BOOL m_bHeaderLoaded;
 };

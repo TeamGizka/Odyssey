@@ -36,17 +36,17 @@ CSWRace::CSWRace()
     m_nWisdomAdjust = 0;
     m_nConstitutionAdjust = 0;
     m_nEnduranceAdjust = 0;
-    m_pFirstLevelGrantedFeats = 0;
+    m_lstFeatTable = 0;
     m_nFavoredClass = -1;
     m_bPlayerRace = FALSE;
 }
 // PC 0x005C78D0  Xbox 0x000CC600
 CSWRace::~CSWRace()
 {
-    if (m_pFirstLevelGrantedFeats != 0)
+    if (m_lstFeatTable != 0)
     {
-        delete m_pFirstLevelGrantedFeats;
-        m_pFirstLevelGrantedFeats = 0;
+        delete m_lstFeatTable;
+        m_lstFeatTable = 0;
     }
 }
 // Dead code: not in the PC executable
@@ -103,24 +103,24 @@ void CSWRace::LoadFeatsTable(const CExoString& sTable)
         sError = sError + " 2DA file";
     }
 
-    if (m_pFirstLevelGrantedFeats != 0)
+    if (m_lstFeatTable != 0)
     {
-        delete m_pFirstLevelGrantedFeats;
-        m_pFirstLevelGrantedFeats = 0;
+        delete m_lstFeatTable;
+        m_lstFeatTable = 0;
     }
 
     int nNumRows = p2DA->GetNumRows();
     m_nFirstLevelGrantedFeatCount = nNumRows;
-    m_pFirstLevelGrantedFeats =
+    m_lstFeatTable =
         new unsigned short[m_nFirstLevelGrantedFeatCount];
 
     for (int i = 0; i < m_nFirstLevelGrantedFeatCount; i++)
     {
         int nFeatIndex;
-        m_pFirstLevelGrantedFeats[i] = 0;
+        m_lstFeatTable[i] = 0;
         if (p2DA->GetINTEntry(i, "FeatIndex", &nFeatIndex))
         {
-            m_pFirstLevelGrantedFeats[i] = nFeatIndex;
+            m_lstFeatTable[i] = nFeatIndex;
         }
     }
 
@@ -129,7 +129,7 @@ void CSWRace::LoadFeatsTable(const CExoString& sTable)
 // PC 0x005C7CC0  Xbox 0x000CC830
 BOOL CSWRace::IsFirstLevelGrantedFeat(unsigned short nFeat)
 {
-    unsigned short* pFeats = m_pFirstLevelGrantedFeats;
+    unsigned short* pFeats = m_lstFeatTable;
     if (pFeats == 0)
     {
         return FALSE;

@@ -977,7 +977,7 @@ static void SetInstanceAlias(const char* szAlias, int nInstance)
     }
 
     CExoString sAlias(szAlias);
-    CExoString sPath = g_pExoBase->m_pExoAliasList->GetAliasPath(sAlias, FALSE);
+    CExoString sPath = g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, FALSE);
     CExoString sInstancePath;
 
     if (sPath.GetLength() == 0)
@@ -987,7 +987,7 @@ static void SetInstanceAlias(const char* szAlias, int nInstance)
 
     sInstancePath.Format("%s.%d/", sPath.Left(sPath.GetLength() - 1).CStr(), nInstance);
 
-    g_pExoBase->m_pExoAliasList->Add(sAlias, sInstancePath);
+    g_pExoBase->m_pcExoAliasList->Add(sAlias, sInstancePath);
     CreateDirectoryA(sInstancePath.CStr(), NULL);
 }
 
@@ -1070,14 +1070,14 @@ int main(int argc, char** argv)
     g_bExitProgram = FALSE;
     while (!g_bExitProgram)
     {
-        unsigned __int64 nFrameTimerStart = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+        unsigned __int64 nFrameTimerStart = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
 
         if (g_pAppManager->m_pServerExoApp->MainLoop())
         {
             g_bExitProgram = TRUE;
         }
 
-        unsigned __int64 nFrameTimerEnd = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+        unsigned __int64 nFrameTimerEnd = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
         g_ServerUpdateTime = (float)(__int64)(nFrameTimerEnd - nFrameTimerStart) * 0.001f;
 
         Sleep(g_nSleeptime);

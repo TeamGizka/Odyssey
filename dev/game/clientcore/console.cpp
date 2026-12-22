@@ -396,11 +396,11 @@ void restartminigame()
 {
     if (GetCheatsTurnedOn() != 0)
     {
-        if (g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo->m_pMiniGame !=
+        if (g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->m_pMiniGame !=
             NULL)
         {
             g_pAppManager->m_pClientExoApp->GetModule()
-                ->m_pInfo->RestartMiniGame();
+                ->m_pArea->RestartMiniGame();
         }
     }
 }
@@ -417,7 +417,7 @@ void bright()
                 CSWCModule* pModule = pClient->GetModule();
                 if (pModule != NULL)
                 {
-                    CSWCArea* pArea = pModule->m_pInfo;
+                    CSWCArea* pArea = pModule->m_pArea;
                     if (pArea != NULL)
                     {
                         pArea->ForceBrightSunAndMoon();
@@ -697,7 +697,7 @@ void addlevel()
                     oidCreature);
             if (pCreature != NULL)
             {
-                for (int i = 0; i < pCreature->m_pStats->m_nClassCount; i++)
+                for (int i = 0; i < pCreature->m_pStats->m_nNumMultiClasses; i++)
                 {
                     if (CSWClass::IsJedi(int(pCreature->m_pStats->GetClass(i))))
                     {

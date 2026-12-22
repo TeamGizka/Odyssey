@@ -25,7 +25,7 @@ void CSWGuiCreateItemMenu::HandleInputEvent(int nEvent, int nState)
             }
             else if (m_nSelectedSubType == 0)
             {
-                m_nSelectedSubType = g_pRules->m_pBaseItems->m_nNumBaseItems;
+                m_nSelectedSubType = g_pRules->m_pBaseItemArray->m_nNumBaseItems;
             }
             if (m_pManager != NULL)
             {
@@ -36,7 +36,7 @@ void CSWGuiCreateItemMenu::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_DOWN:
         case GUIEVENT_DOWN_ALTERNATE:
         {
-            int nBaseItems = g_pRules->m_pBaseItems->m_nNumBaseItems;
+            int nBaseItems = g_pRules->m_pBaseItemArray->m_nNumBaseItems;
             int nSelection = m_nSelectedSubType;
             if (nSelection < nBaseItems)
             {
@@ -139,7 +139,7 @@ CSWGuiCreateItemMenu::CSWGuiCreateItemMenu(CSWGuiManager* pManager)
 
     CExoArrayList<CSWGuiControl*> aControls;
     pPrototype = m_lbOptions.m_pProtoItem;
-    nBaseItems = g_pRules->m_pBaseItems->m_nNumBaseItems;
+    nBaseItems = g_pRules->m_pBaseItemArray->m_nNumBaseItems;
     aControls.SetSize(nBaseItems + 1);
 
     {
@@ -154,9 +154,9 @@ CSWGuiCreateItemMenu::CSWGuiCreateItemMenu(CSWGuiManager* pManager)
     {
         CExoString sText;
 
-        if (g_pRules->m_pBaseItems->GetBaseItem(i - 1)->m_nName != 0)
+        if (g_pRules->m_pBaseItemArray->GetBaseItem(i - 1)->m_nName != 0)
         {
-            sText = g_pRules->m_pBaseItems->GetBaseItem(i - 1)->GetNameText();
+            sText = g_pRules->m_pBaseItemArray->GetBaseItem(i - 1)->GetNameText();
         }
         else
         {

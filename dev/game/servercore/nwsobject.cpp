@@ -63,7 +63,7 @@ inline unsigned long CSWSDialog::GetCurrentPlayerId()
 {
     if (m_lstPlayers.GetHeadPos() != NULL)
     {
-        return m_oidCurrentPlayer;
+        return m_oidLastObject;
     }
     return OBJECT_INVALID;
 }
@@ -110,10 +110,10 @@ int CSWSObject::SaveObjectState(CResGFF* pRes, CResStruct* pStruct)
 // Dead code: not in the PC executable
 void CSWSObject::TestActionList()
 {
-    CExoLinkedListNode* pPos = m_lstActions.GetHeadPos();
-    if (m_lstActions.GetHead() != NULL)
+    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
+    if (m_lQueuedActions.GetHead() != NULL)
     {
-        while (m_lstActions.GetNext(pPos) != NULL)
+        while (m_lQueuedActions.GetNext(pPos) != NULL)
         {
         }
     }
@@ -594,7 +594,7 @@ int CSWSObject::DoDamageImmunity(CSWSCreature* pAttacker, int nDamage,
             CSWSCombatAttackData* pAttack =
                 pAttacker->m_pcCombatRound->GetAttack(
                     pAttacker->m_pcCombatRound->m_nCurrentAttack);
-            pAttack->m_lstFeedbackMessages.Add(pData);
+            pAttack->m_alstPendingFeedback.Add(pData);
         }
         else
         {
@@ -645,7 +645,7 @@ void CSWSObject::RemoveEffectTarget(unsigned long oidTarget)
         m_lstEffectTargets.num > 0)
     {
         CExoArrayList<CGameEffect*>* pEffects =
-            &pTarget->AsSWSObject()->m_lstEffects;
+            &pTarget->AsSWSObject()->m_appliedEffects;
         unsigned long nEffects = pEffects->num;
         BOOL bFound = FALSE;
 
@@ -675,12 +675,12 @@ BOOL CSWSObject::StartDialog(unsigned long oidTarget,
 
     if (m_pDialog == NULL)
     {
-        m_nDialogDelayDay = 0;
-        m_nDialogDelayTime = 0;
+        m_nDialogDelayCalendar = 0;
+        m_nDialogDelayTimeOfDay = 0;
         m_nDialogStartDay = 0;
         m_nDialogStartTime = 0;
-        m_nDialogState = 0;
-        m_nDialogPending = 0;
+        m_bDialogStored = 0;
+        m_bDialogPaused = 0;
         m_bNewDialog = TRUE;
         m_nCameraAngle = 0;
         m_nCameraId = 0;
@@ -744,7 +744,7 @@ BOOL CSWSObject::StartDialog(unsigned long oidTarget,
         pDialogPlayer->m_oidPlayer = oidTarget;
         pDialogPlayer->m_nGender = nGender;
         m_pDialog->AddPlayer(pDialogPlayer);
-        m_pDialog->m_oidCurrentPlayer = oidTarget;
+        m_pDialog->m_oidLastObject = oidTarget;
         m_pDialog->m_nCurrentPlayerGender = nGender;
         pTargetObject->SetDialogOwner(GetId());
         if (pTargetObject->AsSWSCreature() != NULL)
@@ -801,23 +801,23 @@ void CSWSObject::AddMatchedExpressionString(const CExoString& sString)
 {
     CExoString* pString = new CExoString(sString);
 
-    m_lstMatchedStrings.Add(pString);
+    m_aExpressionStrings.Add(pString);
 }
 // PC 0x004CFA50  Xbox 0x001C7360
 void CSWSObject::ClearMatchedExpressionStrings()
 {
-    for (int i = 0; i < m_lstMatchedStrings.num; i++)
+    for (int i = 0; i < m_aExpressionStrings.num; i++)
     {
-        CExoString* pString = m_lstMatchedStrings[i];
+        CExoString* pString = m_aExpressionStrings[i];
 
         if (pString != NULL)
         {
             delete pString;
-            m_lstMatchedStrings[i] = NULL;
+            m_aExpressionStrings[i] = NULL;
         }
     }
 
-    m_lstMatchedStrings.SetSize(0);
+    m_aExpressionStrings.SetSize(0);
 }
 // PC 0x004CFAC0  Xbox 0x001C73D0
 BOOL CSWSObject::AddOpenDoorAction(unsigned long oidDoor, BOOL bSuccess)
@@ -897,8 +897,8 @@ CSWSObject::CSWSObject(unsigned char nObjectType, unsigned long oidObject,
     SetPosition(Vector(0.0f, 0.0f, 0.0f), 1, 0, 0);
     SetOrientation(Vector(1.0f, 0.0f, 0.0f));
     m_nAnimation = ANIMATION_IDLE;
-    m_nActionStartDay = 0;
-    m_nActionStartTime = 0;
+    m_nStartActionCalendarDay = 0;
+    m_nStartActionTimeOfDay = 0;
     m_fMovementRate = 1.0f;
     m_nCurrentActionState = 0;
 
@@ -914,7 +914,7 @@ CSWSObject::CSWSObject(unsigned char nObjectType, unsigned long oidObject,
     m_pDialog = NULL;
     m_oidDialogOwner = CGameObjectArray::INVALIDOBJID;
     m_oidArea = CGameObjectArray::INVALIDOBJID;
-    m_nDialogPending = 0;
+    m_bDialogPaused = 0;
     m_nReadyAnimation = ANIMATION_COMBAT_READY;
     m_nWaitFlags = 0;
     m_bCommandable = 1;
@@ -925,7 +925,7 @@ CSWSObject::CSWSObject(unsigned char nObjectType, unsigned long oidObject,
     m_bDestroyable = TRUE;
     m_bRaiseable = FALSE;
     m_bDeadSelectable = FALSE;
-    m_fSyncHeight = 1.0f;
+    m_fAnimSpeed = 1.0f;
     m_nAILevel = -1;
     m_oidLastSpeaker = OBJECT_INVALID;
     m_oidDialogOwner = OBJECT_INVALID;
@@ -937,9 +937,9 @@ CSWSObject::CSWSObject(unsigned char nObjectType, unsigned long oidObject,
     m_bLastSpellCastSpontaneous = FALSE;
     m_nLastSpellId = -1;
     m_nLastSpellLevel = 0;
-    m_oidSpellTargetObject = OBJECT_INVALID;
-    m_vSpellTargetPosition = Vector(0.0f, 0.0f, 0.0f);
-    m_bSafeProjectileBroadcast = FALSE;
+    m_oidLastSpellTarget = OBJECT_INVALID;
+    m_vLastSpellTarget = Vector(0.0f, 0.0f, 0.0f);
+    m_bLastSpellCast = FALSE;
     m_nLastSpellCastAtMeId = -1;
     m_bLastSpellCastAtMeHarmful = FALSE;
     m_oidLastSpellCaster = OBJECT_INVALID;
@@ -954,16 +954,16 @@ CSWSObject::CSWSObject(unsigned char nObjectType, unsigned long oidObject,
         m_pLastDamageAmounts[j] = -1;
     m_nAttackType = 0;
     m_nAttackMode = 0;
-    m_oidLastWeaponUsed = OBJECT_INVALID;
+    m_oidLastWeaponAttackedWith = OBJECT_INVALID;
     m_bPlotObject = FALSE;
     m_nNextGroupId = 0;
     m_nLastGroupId = 0;
     m_pCurrentActionNode = NULL;
     m_nEffectIterator = 0;
-    m_bApplyingInnateEffect = FALSE;
-    m_bApplyingLinkedEffect = FALSE;
+    m_bApplyingPostProcessEffects = FALSE;
+    m_bPendingEffectRemoval = FALSE;
     m_nPortraitId = 0xFFFF;
-    m_bOpenDoorStarted = FALSE;
+    m_bOpenDoorAnimationPlayed = FALSE;
     m_nDialogReplyState = 0;
     m_nClientState = 0;
     m_aDirtyFlags[0] = 0;
@@ -1033,10 +1033,10 @@ CSWSObject::~CSWSObject()
     CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
     pServerApp->GetObjectArray()->Delete(m_nId);
 
-    int nEffects = m_lstEffects.num;
+    int nEffects = m_appliedEffects.num;
     for (int j = nEffects - 1; j >= 0; j--)
-        delete m_lstEffects[j];
-    m_lstEffects.SetSize(0);
+        delete m_appliedEffects[j];
+    m_appliedEffects.SetSize(0);
 
     if (m_pDamageImmunity != NULL)
     {
@@ -1049,8 +1049,8 @@ CSWSObject::~CSWSObject()
         m_pLastDamageAmounts = NULL;
     }
 
-    while (!m_lstActions.IsEmpty())
-        delete m_lstActions.RemoveHead();
+    while (!m_lQueuedActions.IsEmpty())
+        delete m_lQueuedActions.RemoveHead();
 
     if (m_pClientObject != NULL)
     {
@@ -1087,7 +1087,7 @@ void CSWSObject::RemoveEffect(CGameEffect* pEffect)
     if (pAIMaster->OnEffectRemoved(this, pEffect) ==
         CSWSEffectListHandler::DELETE_EFFECT)
     {
-        m_lstEffects.DelIndex(m_lstEffects.IndexOf(pEffect));
+        m_appliedEffects.DelIndex(m_appliedEffects.IndexOf(pEffect));
 
         CGameObject* pCreator =
             g_pAppManager->m_pServerExoApp->GetGameObject(pEffect->m_oidCreator);
@@ -1119,18 +1119,18 @@ int CSWSObject::DoDamageReduction(CSWSCreature* pAttacker, int nDamage,
     if (AsSWSCreature() != NULL)
     {
         CSWSCreatureStats* pStats = AsSWSCreature()->m_pStats;
-        nStart = pStats->m_nDamageReductionEffectIndex;
+        nStart = pStats->m_nDamageReductionPtr;
     }
     else
         nStart = 0;
     BOOL bFound = FALSE;
 
-    if (m_lstEffects.num > 0)
+    if (m_appliedEffects.num > 0)
     {
-        for (int i = nStart; i < m_lstEffects.num; ++i)
+        for (int i = nStart; i < m_appliedEffects.num; ++i)
         {
-            CGameEffect* pEffect = m_lstEffects.element[i];
-            if (m_lstEffects[i]->m_nType > CSWSEffectListHandler::EFFECT_DAMAGE_REDUCTION)
+            CGameEffect* pEffect = m_appliedEffects.element[i];
+            if (m_appliedEffects[i]->m_nType > CSWSEffectListHandler::EFFECT_DAMAGE_REDUCTION)
                 break;
             if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_DAMAGE_REDUCTION)
             {
@@ -1154,20 +1154,20 @@ int CSWSObject::DoDamageReduction(CSWSCreature* pAttacker, int nDamage,
         return nDamage;
     }
 
-    int nRemaining = m_lstEffects[nEffectIndex]->GetInteger(2);
+    int nRemaining = m_appliedEffects[nEffectIndex]->GetInteger(2);
     if (nRemaining != 0)
     {
         if (nRemaining - nDamage > 0)
         {
             if (!bSuppressFeedback)
-                m_lstEffects[nEffectIndex]->SetInteger(2, nRemaining - nDamage);
+                m_appliedEffects[nEffectIndex]->SetInteger(2, nRemaining - nDamage);
         }
         else
         {
             nReduction = nRemaining;
             if (!bSuppressFeedback)
             {
-                unsigned __int64 nEffectId = m_lstEffects[nEffectIndex]->m_nID;
+                unsigned __int64 nEffectId = m_appliedEffects[nEffectIndex]->m_nID;
                 RemoveEffectById(nEffectId);
             }
         }
@@ -1183,7 +1183,7 @@ int CSWSObject::DoDamageReduction(CSWSCreature* pAttacker, int nDamage,
             pData->SetInteger(1, min(nDamage, nReduction));
             CSWSCombatRound* pCombatRound = pAttacker->m_pcCombatRound;
             pCombatRound->GetAttack(pCombatRound->m_nCurrentAttack)
-                ->m_lstFeedbackMessages.Add(pData);
+                ->m_alstPendingFeedback.Add(pData);
         }
         else
         {
@@ -1225,14 +1225,14 @@ int CSWSObject::DoDamageReduction(CSWSCreature* pAttacker, int nDamage,
                     pData->SetInteger(2, 0);
                 }
                 CSWSCombatRound* pCombatRound = pAttacker->m_pcCombatRound;
-                pCombatRound->GetAttack(nAttack)->m_lstFeedbackMessages.Add(pData);
+                pCombatRound->GetAttack(nAttack)->m_alstPendingFeedback.Add(pData);
             }
             else
             {
                 pData->SetInteger(0, CSWSCreature::FEEDBACK_DAMAGE_REDUCTION);
                 pData->SetInteger(1, min(nDamage, nReduction));
                 CSWSCombatRound* pCombatRound = pAttacker->m_pcCombatRound;
-                pCombatRound->GetAttack(nAttack)->m_lstFeedbackMessages.Add(pData);
+                pCombatRound->GetAttack(nAttack)->m_alstPendingFeedback.Add(pData);
             }
         }
         else
@@ -1295,7 +1295,7 @@ int CSWSObject::DoDamageResistance(CSWSCreature* pAttacker, int nDamage,
     BOOL bVulnerable = FALSE;
     int nDamageType = 0;
     int nBestEffect;
-    if (m_lstEffects.num > 0)
+    if (m_appliedEffects.num > 0)
     {
         for (int i = 0; i < CSWSCombatAttackData::DAMAGE_COUNT; i++)
         {
@@ -1308,10 +1308,10 @@ int CSWSObject::DoDamageResistance(CSWSCreature* pAttacker, int nDamage,
                     j = AsSWSCreature()->GetStats()->m_nDamageResistanceEffectIndex;
                 else
                     j = 0;
-                for (; j < m_lstEffects.num; j++)
+                for (; j < m_appliedEffects.num; j++)
                 {
-                    CGameEffect* pEffect = m_lstEffects.element[j];
-                    if (m_lstEffects[j]->m_nType > CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE)
+                    CGameEffect* pEffect = m_appliedEffects.element[j];
+                    if (m_appliedEffects[j]->m_nType > CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE)
                         break;
                     if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE)
                     {
@@ -1339,21 +1339,21 @@ int CSWSObject::DoDamageResistance(CSWSCreature* pAttacker, int nDamage,
     }
     if (nResistance != 0)
     {
-        int nLimit = m_lstEffects[nBestEffect]->GetInteger(CSWSEffectListHandler::RESISTANCE_INTEGER_LIMIT);
+        int nLimit = m_appliedEffects[nBestEffect]->GetInteger(CSWSEffectListHandler::RESISTANCE_INTEGER_LIMIT);
         int nScaledDamage = nDamage * (bVulnerable + 1);
         if (nLimit != 0)
         {
             if (nLimit - nScaledDamage > 0)
             {
                 if (!bSuppressFeedback)
-                    m_lstEffects[nBestEffect]->SetInteger(CSWSEffectListHandler::RESISTANCE_INTEGER_LIMIT, nLimit - nScaledDamage);
+                    m_appliedEffects[nBestEffect]->SetInteger(CSWSEffectListHandler::RESISTANCE_INTEGER_LIMIT, nLimit - nScaledDamage);
             }
             else
             {
                 nResistance = nLimit;
                 if (!bSuppressFeedback)
                 {
-                    unsigned __int64 nEffectId = m_lstEffects[nBestEffect]->m_nID;
+                    unsigned __int64 nEffectId = m_appliedEffects[nBestEffect]->m_nID;
                     RemoveEffectById(nEffectId);
                 }
             }
@@ -1379,14 +1379,14 @@ int CSWSObject::DoDamageResistance(CSWSCreature* pAttacker, int nDamage,
                         pData->SetInteger(CSWCCMessageData::RESISTANCE_FEEDBACK_REMAINING, 0);
                     }
                     CSWSCombatRound* pCombatRound = pAttacker->m_pcCombatRound;
-                    pCombatRound->GetAttack(nAttack)->m_lstFeedbackMessages.Add(pData);
+                    pCombatRound->GetAttack(nAttack)->m_alstPendingFeedback.Add(pData);
                 }
                 else
                 {
                     pData->SetInteger(CSWCCMessageData::RESISTANCE_FEEDBACK_MESSAGE, CSWSCreature::FEEDBACK_DAMAGE_RESISTED);
                     pData->SetInteger(CSWCCMessageData::RESISTANCE_FEEDBACK_ABSORBED, min(nScaledDamage, nResistance));
                     CSWSCombatRound* pCombatRound = pAttacker->m_pcCombatRound;
-                    pCombatRound->GetAttack(nAttack)->m_lstFeedbackMessages.Add(pData);
+                    pCombatRound->GetAttack(nAttack)->m_alstPendingFeedback.Add(pData);
                 }
             }
             else
@@ -1465,7 +1465,7 @@ int CSWSObject::DoDamageResistance(CSWSCreature* pAttacker, int nDamage,
 int CSWSObject::DoSpellLevelAbsorption(CSWSObject* pCaster)  // PC 0x004D13A0  Xbox 0x001C8CA0
 {
     if (pCaster != NULL && pCaster->AsSWSCreature() != NULL &&
-        m_lstEffects.num > 0)
+        m_appliedEffects.num > 0)
     {
         int nSpellId = pCaster->m_nLastSpellId;
         CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpellId);
@@ -1488,20 +1488,20 @@ int CSWSObject::DoSpellLevelAbsorption(CSWSObject* pCaster)  // PC 0x004D13A0  X
             CSWSCreature* pCreature = AsSWSCreature();
             CSWSCreatureStats* pStats = pCreature->m_pStats;
             int i = pStats->m_nSpellLevelAbsorptionEffectIndex;
-            while (i < m_lstEffects.num)
+            while (i < m_appliedEffects.num)
             {
-                if (m_lstEffects[i]->GetEffectType() >
+                if (m_appliedEffects[i]->GetEffectType() >
                     CSWSEffectListHandler::EFFECT_SPELL_LEVEL_ABSORPTION)
                     break;
                 ++i;
             }
             if (nAbsorbIndex != -1 && pStats != NULL)
-                RemoveEffectById(m_lstEffects[nAbsorbIndex]->m_nID);
+                RemoveEffectById(m_appliedEffects[nAbsorbIndex]->m_nID);
             pStats = AsSWSCreature()->m_pStats;
             i = pStats->m_nSpellLevelAbsorptionEffectIndex;
-            while (i < m_lstEffects.num)
+            while (i < m_appliedEffects.num)
             {
-                if (m_lstEffects[i]->GetEffectType() >
+                if (m_appliedEffects[i]->GetEffectType() >
                     CSWSEffectListHandler::EFFECT_SPELL_LEVEL_ABSORPTION)
                     break;
                 ++i;
@@ -1520,7 +1520,7 @@ void CSWSObject::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame,  // PC 0x0
     g_pAppManager->GetServerExoApp()->GetWorldTimer()->GetWorldTime(
         &nCurrentDay, &nCurrentTime);
 
-    pEffect->m_bSkipOnLoad = m_bApplyingInnateEffect != FALSE || pEffect->m_bExposed == FALSE;
+    pEffect->m_bSkipOnLoad = m_bApplyingPostProcessEffects != FALSE || pEffect->m_bExposed == FALSE;
     if (g_pAppManager->GetServerExoApp()->GetServerAIMaster()->OnEffectApplied(
             this, pEffect, bLoadingGame) != CSWSEffectListHandler::DELETE_EFFECT)
     {
@@ -1530,7 +1530,7 @@ void CSWSObject::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame,  // PC 0x0
              (pEffect->GetInteger(0) == VFX_ARD_LIGHT_YELLOW_10 ||
               pEffect->GetInteger(0) == VFX_ARD_LIGHT_YELLOW_20)))
         {
-            m_bApplyingLinkedEffect = FALSE;
+            m_bPendingEffectRemoval = FALSE;
         }
 
         if ((pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
@@ -1553,12 +1553,12 @@ void CSWSObject::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame,  // PC 0x0
         }
 
         int nIndex;
-        for (nIndex = 0; nIndex < m_lstEffects.num; nIndex++)
+        for (nIndex = 0; nIndex < m_appliedEffects.num; nIndex++)
         {
-            if (pEffect->m_nType < m_lstEffects[nIndex]->m_nType)
+            if (pEffect->m_nType < m_appliedEffects[nIndex]->m_nType)
                 break;
         }
-        m_lstEffects.Insert(pEffect, nIndex);
+        m_appliedEffects.Insert(pEffect, nIndex);
         if (m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE)
         {
             UpdateEffectPtrs();
@@ -1580,7 +1580,7 @@ void CSWSObject::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame,  // PC 0x0
         }
     }
     else if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_LINK &&
-             bLoadingModule == TRUE && m_bApplyingLinkedEffect == TRUE)
+             bLoadingModule == TRUE && m_bPendingEffectRemoval == TRUE)
     {
         RemoveEffectById(pEffect->m_nID);
     }
@@ -1597,9 +1597,9 @@ BOOL CSWSObject::RemoveEffectById(unsigned __int64 nEffectId)
         g_pAppManager->m_pServerExoApp->GetServerAIMaster();
 
     int i = 0;
-    while (i < m_lstEffects.num)
+    while (i < m_appliedEffects.num)
     {
-        CGameEffect* pEffect = m_lstEffects[i];
+        CGameEffect* pEffect = m_appliedEffects[i];
 
         if (pEffect->m_nID == nEffectId)
         {
@@ -1609,7 +1609,7 @@ BOOL CSWSObject::RemoveEffectById(unsigned __int64 nEffectId)
             if (pAIMaster->OnEffectRemoved(this, pEffect) ==
                 CSWSEffectListHandler::DELETE_EFFECT)
             {
-                m_lstEffects.Remove(pEffect);
+                m_appliedEffects.Remove(pEffect);
                 if (m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE)
                 {
                     UpdateEffectPtrs();
@@ -1642,13 +1642,13 @@ BOOL CSWSObject::RemoveEffectById(unsigned __int64 nEffectId)
 // PC 0x004D0820  Xbox 0x001C8130
 void CSWSObject::RemoveEffectByCreator(unsigned long oidCreator)
 {
-    if (m_lstEffects.num > 0)
+    if (m_appliedEffects.num > 0)
     {
-        for (int i = 0; i < m_lstEffects.num; i++)
+        for (int i = 0; i < m_appliedEffects.num; i++)
         {
-            if (m_lstEffects[i]->m_oidCreator == oidCreator)
+            if (m_appliedEffects[i]->m_oidCreator == oidCreator)
             {
-                RemoveEffect(m_lstEffects[i]);
+                RemoveEffect(m_appliedEffects[i]);
             }
         }
     }
@@ -1658,9 +1658,9 @@ void CSWSObject::RemoveSomeEffectsOfDurationType(unsigned short nDurationType)
 {
     unsigned long nRemoved = 0;
 
-    for (unsigned long i = 0; i < m_lstEffects.num; i++)
+    for (unsigned long i = 0; i < m_appliedEffects.num; i++)
     {
-        CGameEffect* pEffect = m_lstEffects[i];
+        CGameEffect* pEffect = m_appliedEffects[i];
 
         if ((pEffect->m_nSubType & CGameEffect::DURATION_MASK) == nDurationType)
         {
@@ -1677,25 +1677,25 @@ void CSWSObject::RemoveSomeEffectsOfDurationType(unsigned short nDurationType)
 void CSWSObject::RemoveEffectByType(unsigned long nSpellId, int nType,
                                     int nInteger)
 {
-    for (int i = 0; i < m_lstEffects.num; i++)
+    for (int i = 0; i < m_appliedEffects.num; i++)
     {
-        CGameEffect* pEffect = m_lstEffects.element[i];
+        CGameEffect* pEffect = m_appliedEffects.element[i];
 
         if (pEffect->m_nSpellId == nSpellId && pEffect->m_nType == nType &&
             pEffect->GetInteger(0) == nInteger)
         {
-            RemoveEffect(m_lstEffects.element[i]);
+            RemoveEffect(m_appliedEffects.element[i]);
         }
     }
 }
 // PC 0x004D0940  Xbox 0x001C8250
 void CSWSObject::ClearAllEffects(BOOL bKeepOwnEffects)
 {
-    if (m_lstEffects.num != 0)
+    if (m_appliedEffects.num != 0)
     {
-        for (int i = m_lstEffects.num - 1; i >= 0; i--)
+        for (int i = m_appliedEffects.num - 1; i >= 0; i--)
         {
-            CGameEffect* pEffect = m_lstEffects.element[i];
+            CGameEffect* pEffect = m_appliedEffects.element[i];
 
             if (pEffect != NULL &&
                 (pEffect->m_nSubType & CGameEffect::DURATION_MASK) !=
@@ -1707,7 +1707,7 @@ void CSWSObject::ClearAllEffects(BOOL bKeepOwnEffects)
                 (bKeepOwnEffects == FALSE || pEffect->m_oidCreator != m_nId))
             {
                 RemoveEffect(pEffect);
-                i = m_lstEffects.num;
+                i = m_appliedEffects.num;
             }
         }
         m_bCommandable = 1;
@@ -1720,13 +1720,13 @@ void CSWSObject::UpdateEffectList(unsigned long nDay, unsigned long nTime)
     unsigned long nElapsedTime = 0;
     CWorldTimer* pTimer = g_pAppManager->GetServerExoApp()->GetActiveTimer(GetId());
 
-    if (m_lstEffects.num != 0)
+    if (m_appliedEffects.num != 0)
     {
         unsigned long nEffect = 0;
-        while (nEffect < m_lstEffects.num)
+        while (nEffect < m_appliedEffects.num)
         {
             BOOL bRestart = FALSE;
-            CGameEffect* pEffect = m_lstEffects[nEffect];
+            CGameEffect* pEffect = m_appliedEffects[nEffect];
             if (pEffect->GetEffectType() == CSWSEffectListHandler::EFFECT_REGENERATE)
             {
                 unsigned long nLastDay = pEffect->GetInteger(2);
@@ -1856,14 +1856,14 @@ void CSWSObject::ClearSpellEffectsOnOthers()
             else
             {
                 CSWSObject* pTarget = pObject->AsSWSObject();
-                for (int j = 0; j < pTarget->m_lstEffects.num; j++)
+                for (int j = 0; j < pTarget->m_appliedEffects.num; j++)
                 {
-                    if (pTarget->m_lstEffects[j]->m_oidCreator == m_nId &&
-                        (pTarget->m_lstEffects[j]->m_nSubType & CGameEffect::SUBTYPE_MASK) ==
+                    if (pTarget->m_appliedEffects[j]->m_oidCreator == m_nId &&
+                        (pTarget->m_appliedEffects[j]->m_nSubType & CGameEffect::SUBTYPE_MASK) ==
                             SUBTYPE_MAGICAL)
                     {
                         pObject->AsSWSObject()->RemoveEffectById(
-                            pTarget->m_lstEffects[j]->m_nID);
+                            pTarget->m_appliedEffects[j]->m_nID);
                         j = 0;
                     }
                 }
@@ -1923,7 +1923,7 @@ unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,  // PC 0x
                                               CSWSObjectActionNode** ppNode)
 {
     *ppNode = NULL;
-    CExoLinkedListNode* pNode = m_lstActions.GetHeadPos();
+    CExoLinkedListNode* pNode = m_lQueuedActions.GetHeadPos();
     unsigned short nActionType = 0xffff;
 
     if (pNode == NULL)
@@ -1932,7 +1932,7 @@ unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,  // PC 0x
     }
 
     CExoLinkedListNode* pPos = pNode;
-    CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pNode);
+    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pNode);
     BOOL bFound = FALSE;
 
     while (pAction != NULL)
@@ -1950,14 +1950,14 @@ unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,  // PC 0x
         {
             break;
         }
-        pAction = m_lstActions.GetNext(pPos);
+        pAction = m_lQueuedActions.GetNext(pPos);
     }
     return nActionType;
 }
 // PC 0x004CC5C0  Xbox 0x001C3E60
 CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)
 {
-    CExoLinkedListNode* pNode = m_lstActions.GetHeadPos();
+    CExoLinkedListNode* pNode = m_lQueuedActions.GetHeadPos();
     int nGroup = 0;
 
     if (pNode == NULL)
@@ -1966,7 +1966,7 @@ CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)
     }
 
     CExoLinkedListNode* pPos = pNode;
-    CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pNode);
+    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pNode);
     unsigned short nGroupId = pAction->m_nGroupActionId;
 
     if (nIndex == 0)
@@ -1985,7 +1985,7 @@ CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)
         {
             break;
         }
-        pAction = m_lstActions.GetNext(pPos);
+        pAction = m_lQueuedActions.GetNext(pPos);
         if (pAction == NULL)
         {
             return NULL;
@@ -1997,13 +1997,13 @@ CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)
 CSWSObjectActionNode* CSWSObject::GetNodeById(unsigned short nNodeId)  // PC 0x004CC630  Xbox 0x001C3EE0
 {
 #ifdef _XBOX
-    if (m_lstActions.GetHeadPos() == NULL) return NULL;
-    CExoLinkedListNode* pPos = m_lstActions.GetHeadPos(); CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPos);
+    if (m_lQueuedActions.GetHeadPos() == NULL) return NULL;
+    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos(); CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
 #else
-    CExoLinkedListNode* pNode = m_lstActions.GetHeadPos();
+    CExoLinkedListNode* pNode = m_lQueuedActions.GetHeadPos();
     if (pNode == NULL) { return NULL; }
     CExoLinkedListNode* pPos = pNode;
-    CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pNode);
+    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pNode);
 #endif
 
     while (pPos != NULL)
@@ -2012,7 +2012,7 @@ CSWSObjectActionNode* CSWSObject::GetNodeById(unsigned short nNodeId)  // PC 0x0
         {
             return pAction;
         }
-        pAction = m_lstActions.GetNext(pPos);
+        pAction = m_lQueuedActions.GetNext(pPos);
     }
     return NULL;
 }
@@ -2020,13 +2020,13 @@ CSWSObjectActionNode* CSWSObject::GetNodeById(unsigned short nNodeId)  // PC 0x0
 int CSWSObject::GetNumActionGroups()
 {
 #ifdef _XBOX
-    if (m_lstActions.GetHeadPos() == NULL) return 0;
-    CExoLinkedListNode* pPos = m_lstActions.GetHeadPos(); CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPos);
+    if (m_lQueuedActions.GetHeadPos() == NULL) return 0;
+    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos(); CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
 #else
-    CExoLinkedListNode* pNode = m_lstActions.GetHeadPos();
+    CExoLinkedListNode* pNode = m_lQueuedActions.GetHeadPos();
     if (pNode == NULL) { return 0; }
     CExoLinkedListNode* pPos = pNode;
-    CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pNode);
+    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pNode);
 #endif
     int nGroups = pAction != NULL;
     unsigned short nGroupId = pAction->m_nGroupActionId;
@@ -2038,19 +2038,19 @@ int CSWSObject::GetNumActionGroups()
             nGroupId = pAction->m_nGroupActionId;
             nGroups++;
         }
-        pAction = m_lstActions.GetNext(pPos);
+        pAction = m_lQueuedActions.GetNext(pPos);
     }
     return nGroups;
 }
 #ifndef _XBOX
 void CSWSObject::RemoveGroup(unsigned short nGroupId)  // PC 0x004CC6F0  Xbox 0x001C3FB0
 {
-    CExoLinkedListNode* pNode = m_lstActions.GetHeadPos();
+    CExoLinkedListNode* pNode = m_lQueuedActions.GetHeadPos();
 
     if (pNode != NULL)
     {
         CExoLinkedListNode* pPos = pNode;
-        CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pNode);
+        CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pNode);
 
         while (pPos != NULL)
         {
@@ -2058,8 +2058,8 @@ void CSWSObject::RemoveGroup(unsigned short nGroupId)  // PC 0x004CC6F0  Xbox 0x
             if (pAction->m_nGroupActionId == nGroupId)
             {
                 CSWSObjectActionNode* pRemove = pAction;
-                pAction = m_lstActions.GetNext(pPos);
-                m_lstActions.Remove(pNode);
+                pAction = m_lQueuedActions.GetNext(pPos);
+                m_lQueuedActions.Remove(pNode);
                 if (pRemove != NULL)
                 {
                     delete pRemove;
@@ -2067,7 +2067,7 @@ void CSWSObject::RemoveGroup(unsigned short nGroupId)  // PC 0x004CC6F0  Xbox 0x
             }
             else
             {
-                pAction = m_lstActions.GetNext(pPos);
+                pAction = m_lQueuedActions.GetNext(pPos);
             }
         }
     }
@@ -2088,8 +2088,8 @@ unsigned short CSWSObject::GetNewGroupID()
 void CSWSObject::SetGroupInterruptable(unsigned short nGroupId,  // PC 0x004CC790  Xbox 0x001C4040
                                        BOOL bInterruptable)
 {
-    CExoLinkedListNode* pPos = m_lstActions.GetHeadPos();
-    CSWSObjectActionNode* pAction = m_lstActions.GetHead();
+    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
+    CSWSObjectActionNode* pAction = m_lQueuedActions.GetHead();
 
     while (pAction != NULL)
     {
@@ -2097,7 +2097,7 @@ void CSWSObject::SetGroupInterruptable(unsigned short nGroupId,  // PC 0x004CC79
         {
             pAction->m_bInterruptable = bInterruptable;
         }
-        pAction = m_lstActions.GetNext(pPos);
+        pAction = m_lQueuedActions.GetNext(pPos);
     }
 }
 // PC 0x004CC7E0  Xbox 0x001C4090
@@ -2105,10 +2105,10 @@ void CSWSObject::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList ActionList;
     pRes->AddList(&ActionList, pStruct, "ActionList");
-    CExoLinkedListNode* pPosition = m_lstActions.GetHeadPos();
+    CExoLinkedListNode* pPosition = m_lQueuedActions.GetHeadPos();
     while (pPosition != NULL)
     {
-        CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPosition);
+        CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPosition);
         CResStruct ActionStruct;
         pRes->AddListElement(&ActionStruct, &ActionList, 0);
         pRes->WriteFieldDWORD(&ActionStruct, pAction->m_nActionId, "ActionId");
@@ -2145,7 +2145,7 @@ void CSWSObject::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
                 }
             }
         }
-        m_lstActions.GetNext(pPosition);
+        m_lQueuedActions.GetNext(pPosition);
     }
 }
 // PC 0x004CC9D0  Xbox 0x001C4280
@@ -2154,13 +2154,13 @@ void CSWSObject::SaveEffectList(CResGFF* pRes, CResStruct* pStruct)
     CResList cEffectList;
     CResStruct cEffectStruct;
 
-    if (m_lstEffects.num > 0)
+    if (m_appliedEffects.num > 0)
     {
         pRes->AddList(&cEffectList, pStruct, "EffectList");
-        for (int i = 0; i < m_lstEffects.num; i++)
+        for (int i = 0; i < m_appliedEffects.num; i++)
         {
             pRes->AddListElement(&cEffectStruct, &cEffectList, 2);
-            m_lstEffects[i]->SaveGameEffect(pRes, &cEffectStruct);
+            m_appliedEffects[i]->SaveGameEffect(pRes, &cEffectStruct);
         }
     }
 }
@@ -2289,18 +2289,18 @@ void CSWSObject::AddActionToFront(
             }
         }
     }
-    m_lstActions.AddHead(pNode);
+    m_lQueuedActions.AddHead(pNode);
 
     TestActionList();
 }
 // PC 0x004CCD30  Xbox 0x001C45E0
 void CSWSObject::DeleteCurrentAIAction()
 {
-    if (!m_lstActions.IsEmpty())
+    if (!m_lQueuedActions.IsEmpty())
     {
-        if (ClearAction(m_lstActions.GetHead(), 1) == 1)
+        if (ClearAction(m_lQueuedActions.GetHead(), 1) == 1)
         {
-            CSWSObjectActionNode* pAction = m_lstActions.RemoveHead();
+            CSWSObjectActionNode* pAction = m_lQueuedActions.RemoveHead();
 
             if (pAction != NULL)
             {
@@ -2317,17 +2317,17 @@ void CSWSObject::ClearAllActions(BOOL bClearAll)
 
     if (m_bCommandable == 1)
     {
-        CExoLinkedListNode* pPosition = m_lstActions.GetHeadPos();
+        CExoLinkedListNode* pPosition = m_lQueuedActions.GetHeadPos();
         if (pPosition != NULL)
         {
             do
             {
-                CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPosition);
+                CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPosition);
                 CExoLinkedListNode* pCurrent = pPosition;
-                m_lstActions.GetNext(pPosition);
-                if (ClearAction(pAction, pAction == m_lstActions.GetHead()) == 1)
+                m_lQueuedActions.GetNext(pPosition);
+                if (ClearAction(pAction, pAction == m_lQueuedActions.GetHead()) == 1)
                 {
-                    CSWSObjectActionNode* pRemoved = m_lstActions.Remove(pCurrent);
+                    CSWSObjectActionNode* pRemoved = m_lQueuedActions.Remove(pCurrent);
                     if (pRemoved != NULL)
                         delete pRemoved;
                 }
@@ -2374,14 +2374,14 @@ void CSWSObject::DoDamage(int nDamage)
 int CSWSObject::DoSpellImmunity(CSWSObject* pCaster)
 {
     int nSpellId = pCaster->m_nLastSpellId;
-    if (AsSWSCreature() != NULL && m_lstEffects.num > 0)
+    if (AsSWSCreature() != NULL && m_appliedEffects.num > 0)
     {
         CSWSCreatureStats* pStats = AsSWSCreature()->m_pStats;
-        for (int i = pStats->m_nSpellImmunityEffectIndex;
-             i < m_lstEffects.num; i++)
+        for (int i = pStats->m_nSpellImmunityPtr;
+             i < m_appliedEffects.num; i++)
         {
-            CGameEffect* pEffect = m_lstEffects.element[i];
-            if (m_lstEffects[i]->m_nType > CSWSEffectListHandler::EFFECT_SPELL_IMMUNITY)
+            CGameEffect* pEffect = m_appliedEffects.element[i];
+            if (m_appliedEffects[i]->m_nType > CSWSEffectListHandler::EFFECT_SPELL_IMMUNITY)
             {
                 break;
             }
@@ -2509,7 +2509,7 @@ BOOL CSWSObject::IsDialogDelay()
                       ->IsCameraAnimated();
         CGuiInGame* pGui = g_pAppManager->GetClientExoApp()->GetInGameGui();
         unsigned __int64 nTime =
-            g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+            g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     }
     if (nWaitFlags & DIALOG_WAIT_FLAG_FADE)
     {
@@ -2520,8 +2520,8 @@ BOOL CSWSObject::IsDialogDelay()
     {
         StopSoundPlayingInDialog();
         g_pAppManager->GetServerExoApp()->GetWorldTimer()->AddWorldTimes(
-            nCalendarDay, nTimeOfDay, 0, 1, &m_nDialogDelayDay,
-            &m_nDialogDelayTime);
+            nCalendarDay, nTimeOfDay, 0, 1, &m_nDialogDelayCalendar,
+            &m_nDialogDelayTimeOfDay);
         return FALSE;
     }
 
@@ -2531,8 +2531,8 @@ BOOL CSWSObject::IsDialogDelay()
     }
 
     return g_pAppManager->GetServerExoApp()->GetWorldTimer()->CompareWorldTimes(
-               nCalendarDay, nTimeOfDay, m_nDialogDelayDay,
-               m_nDialogDelayTime) == -1;
+               nCalendarDay, nTimeOfDay, m_nDialogDelayCalendar,
+               m_nDialogDelayTimeOfDay) == -1;
 }
 // PC 0x004CD460  Xbox 0x001C4CF0
 BOOL CSWSObject::SendDialogEntry(unsigned long nEntry)
@@ -2542,10 +2542,10 @@ BOOL CSWSObject::SendDialogEntry(unsigned long nEntry)
         return FALSE;
     }
 
-    if (nEntry != 0xffffffff && (m_nDialogPending != 0 || IsDialogDelay() != 0))
+    if (nEntry != 0xffffffff && (m_bDialogPaused != 0 || IsDialogDelay() != 0))
     {
         m_nDialogReplyEntry = nEntry;
-        m_nDialogState = 1;
+        m_bDialogStored = 1;
         return TRUE;
     }
 
@@ -2556,7 +2556,7 @@ BOOL CSWSObject::SendDialogEntry(unsigned long nEntry)
     if (nResult == 10)
     {
         m_nDialogReplyEntry = nEntry;
-        m_nDialogState = 1;
+        m_bDialogStored = 1;
         return TRUE;
     }
     if (bSent == FALSE)
@@ -2564,9 +2564,9 @@ BOOL CSWSObject::SendDialogEntry(unsigned long nEntry)
         if (m_pDialog != NULL)
         {
             m_pDialog->RunEndConversationScript(this, 0);
-            m_nDialogDelayDay = 0;
-            m_nDialogDelayTime = 0;
-            m_nDialogState = 0;
+            m_nDialogDelayCalendar = 0;
+            m_nDialogDelayTimeOfDay = 0;
+            m_bDialogStored = 0;
             m_bDialogEnded = 1;
         }
         return FALSE;
@@ -2581,9 +2581,9 @@ BOOL CSWSObject::SendDialogReplies()
         return FALSE;
     }
 
-    if (m_nDialogPending != 0 || IsDialogDelay() != 0)
+    if (m_bDialogPaused != 0 || IsDialogDelay() != 0)
     {
-        m_nDialogState = 1;
+        m_bDialogStored = 1;
         m_nDialogReplyEntry = -1;
     }
     else
@@ -2592,9 +2592,9 @@ BOOL CSWSObject::SendDialogReplies()
         if (m_pDialog->SendDialogReplies(this, 0xffffffff) == 0)
         {
             m_pDialog->RunEndConversationScript(this, 0);
-            m_nDialogDelayDay = 0;
-            m_nDialogDelayTime = 0;
-            m_nDialogState = 0;
+            m_nDialogDelayCalendar = 0;
+            m_nDialogDelayTimeOfDay = 0;
+            m_bDialogStored = 0;
             m_bDialogEnded = 1;
         }
     }
@@ -2616,12 +2616,12 @@ BOOL CSWSObject::UpdateDialog()
     g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateDialogLipSync();
     m_pDialog->ClearAllPlayerHostileActions();
 
-    if (m_nDialogPending != 0)
+    if (m_bDialogPaused != 0)
     {
         return TRUE;
     }
 
-    if (IsDialogDelay() != 0 || m_nDialogState == 0)
+    if (IsDialogDelay() != 0 || m_bDialogStored == 0)
     {
         if (m_pDialog->m_bEndPending != FALSE &&
             IsSoundPlayingInDialog() == 0)
@@ -2639,7 +2639,7 @@ BOOL CSWSObject::UpdateDialog()
     }
 
     unsigned long nReplyEntry = m_nDialogReplyEntry;
-    m_nDialogState = 0;
+    m_bDialogStored = 0;
     m_bDialogSoundStopped = FALSE;
     if (nReplyEntry != 0xffffffff)
     {
@@ -2706,9 +2706,9 @@ void CSWSObject::BroadcastDialog(const CExoString& sString, float fRange,
         pArea->GetFirstObjectIndiceByX(&nObjectIndex, m_vPosition.m_fX - fRange);
         while (nObjectIndex >= 0)
         {
-            if (nObjectIndex >= pArea->m_lstObjectIds.num)
+            if (nObjectIndex >= pArea->m_aGameObjects.num)
                 break;
-            unsigned long oidObject = pArea->m_lstObjectIds[nObjectIndex++];
+            unsigned long oidObject = pArea->m_aGameObjects[nObjectIndex++];
             if (pObjectArray->GetGameObject(oidObject, (CGameObject**)&pObject) !=
                 CGameObjectArray::SUCCESS)
                 break;
@@ -2755,14 +2755,14 @@ void CSWSObject::BroadcastDialog(const CExoString& sString, float fRange,
                     CScriptEvent* pEvent = new CScriptEvent;
                     pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_DIALOGUE;
                     pEvent->SetInteger(0,
-                        pObject->GetListenExpressionObj(nExpression)->m_lstMatches.num);
+                        pObject->GetListenExpressionObj(nExpression)->m_aStored.num);
                     pEvent->SetInteger(1, nExpression);
                     for (int i = 1;
-                         i < pObject->GetListenExpressionObj(nExpression)->m_lstMatches.num;
+                         i < pObject->GetListenExpressionObj(nExpression)->m_aStored.num;
                          i++)
                     {
                         pEvent->SetString(i,
-                            *pObject->GetListenExpressionObj(nExpression)->m_lstMatches.element[i]);
+                            *pObject->GetListenExpressionObj(nExpression)->m_aStored.element[i]);
                     }
                     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                         0, 0, GetId(), oidObject,
@@ -2777,11 +2777,11 @@ BOOL CSWSObject::HasSpellEffectApplied(unsigned long nSpellId)
 {
     if (nSpellId != -1)
     {
-        int nEffects = m_lstEffects.num;
+        int nEffects = m_appliedEffects.num;
 
         for (int i = 0; i < nEffects; i++)
         {
-            if (m_lstEffects[i]->m_nSpellId == nSpellId)
+            if (m_appliedEffects[i]->m_nSpellId == nSpellId)
             {
                 return TRUE;
             }
@@ -2794,11 +2794,11 @@ void CSWSObject::RemoveEffectBySpellId(unsigned long nSpellId)
 {
     if (nSpellId != -1)
     {
-        for (int i = 0; i < m_lstEffects.num; i++)
+        for (int i = 0; i < m_appliedEffects.num; i++)
         {
-            if (m_lstEffects[i]->m_nSpellId == nSpellId)
+            if (m_appliedEffects[i]->m_nSpellId == nSpellId)
             {
-                RemoveEffect(m_lstEffects[i]);
+                RemoveEffect(m_appliedEffects[i]);
             }
         }
     }
@@ -2812,9 +2812,9 @@ void CSWSObject::BroadcastSafeProjectile(
 {
     if (GetArea() != NULL)
     {
-        if (&GetArea()->m_lstObjectIds != NULL)
+        if (&GetArea()->m_aGameObjects != NULL)
         {
-            CExoArrayList<unsigned long>* pObjects = &GetArea()->m_lstObjectIds;
+            CExoArrayList<unsigned long>* pObjects = &GetArea()->m_aGameObjects;
             for (int i = 0; i < pObjects->num; i++)
             {
                 CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
@@ -2892,7 +2892,7 @@ void CSWSObject::BroadcastSafeProjectile(
     CSWSArea* pArea = GetArea();
     if (pArea != NULL)
     {
-        CExoArrayList<unsigned long>* pObjects = &pArea->m_lstObjectIds;
+        CExoArrayList<unsigned long>* pObjects = &pArea->m_aGameObjects;
         if (pObjects != NULL)
         {
             for (int i = 0; i < pObjects->num; i++)
@@ -2961,7 +2961,7 @@ void CSWSObject::SpellCastAndImpact(
     {
         unsigned char nSpellType = nProjectilePathType ?
             SPELL_PROJECTILE_TYPE_CUSTOM_PATH : SPELL_PROJECTILE_TYPE_NORMAL;
-        if (!m_bSafeProjectileBroadcast)
+        if (!m_bLastSpellCast)
         {
             if (!bInstantSpell && AsSWSCreature() != NULL)
             {
@@ -2988,7 +2988,7 @@ void CSWSObject::SpellCastAndImpact(
                     nSpellType, nSpellId, 0, nProjectilePathType, 0, 0);
             else
                 BroadcastSafeProjectile(GetId(), oidTarget, m_vPosition,
-                    m_vSpellTargetPosition, m_nLastSpellProjectileTime,
+                    m_vLastSpellTarget, m_nLastSpellProjectileTime,
                     nSpellType, nSpellId, 0, nProjectilePathType, 0, 0);
 
             CSWSSpellScriptData* pScriptData = new CSWSSpellScriptData;
@@ -3006,7 +3006,7 @@ void CSWSObject::SpellCastAndImpact(
                 ->AddEventDeltaTime(0, m_nLastSpellProjectileTime, GetId(),
                     GetId(), CServerAIMaster::EVENT_SPELL_IMPACT, pScriptData);
         }
-        m_bSafeProjectileBroadcast = TRUE;
+        m_bLastSpellCast = TRUE;
     }
 }
 // PC 0x004CE220  Xbox 0x001C5A90
@@ -3189,7 +3189,7 @@ void CSWSObject::SetDialogDelay(float fDelay)
     pServerExoApp->GetWorldTimer()->AddWorldTimes(
         m_nDialogStartDay, m_nDialogStartTime, 0,
         (unsigned __int64)(CWorldTimer::MILLISECONDS_IN_SECOND * fDelay),
-        &m_nDialogDelayDay, &m_nDialogDelayTime);
+        &m_nDialogDelayCalendar, &m_nDialogDelayTimeOfDay);
 }
 // PC 0x004CB220  Xbox 0x001C2970
 BOOL CSWSObject::RunDialogOneLiner(const CExoString& sDialogResRef,
@@ -3266,9 +3266,9 @@ BOOL CSWSObject::ReplyDialog(unsigned long nEntry, unsigned long nReply,
         if (m_pDialog != NULL)
         {
             m_pDialog->RunEndConversationScript(this, 0);
-            m_nDialogDelayDay = 0;
-            m_nDialogDelayTime = 0;
-            m_nDialogState = 0;
+            m_nDialogDelayCalendar = 0;
+            m_nDialogDelayTimeOfDay = 0;
+            m_bDialogStored = 0;
             m_bDialogEnded = 1;
         }
     }
@@ -3310,10 +3310,10 @@ BOOL CSWSObject::StopDialog()
     }
 
     m_pDialog->RunEndConversationScript(this, 0);
-    m_nDialogDelayDay = 0;
-    m_nDialogDelayTime = 0;
-    m_nDialogState = 0;
-    m_nDialogPending = 0;
+    m_nDialogDelayCalendar = 0;
+    m_nDialogDelayTimeOfDay = 0;
+    m_bDialogStored = 0;
+    m_bDialogPaused = 0;
     delete m_pDialog;
     m_pDialog = NULL;
     return TRUE;
@@ -3484,16 +3484,16 @@ void CSWSObject::CalculateLastSpellProjectileTime(unsigned char nProjectileType)
         return;
     }
 
-    if (m_oidSpellTargetObject != CGameObjectArray::INVALIDOBJID)
+    if (m_oidLastSpellTarget != CGameObjectArray::INVALIDOBJID)
     {
         CGameObject* pTarget;
         CGameObjectArray* pArray = g_pAppManager->m_pServerExoApp->GetObjectArray();
         if (pArray->GetGameObject(
-                m_oidSpellTargetObject, &pTarget) == CGameObjectArray::SUCCESS)
+                m_oidLastSpellTarget, &pTarget) == CGameObjectArray::SUCCESS)
             vDistance = ((CSWSObject*)pTarget)->m_vPosition - m_vPosition;
     }
     else
-        vDistance = m_vSpellTargetPosition - m_vPosition;
+        vDistance = m_vLastSpellTarget - m_vPosition;
 
     float fSpeed = (float)log(magnitude(vDistance)) * 3.0f + 2.0f;
     if (nProjectileType == 0)
@@ -3749,7 +3749,7 @@ void CSWSObject::TimeStampCameraAnimation()
 {
     m_nCameraAnimState = 0;
     m_nCameraTimeStamp =
-        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
 }
 // PC 0x004CC390  Xbox 0x001C3C90
 BOOL CSWSObject::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
@@ -3761,7 +3761,7 @@ BOOL CSWSObject::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
     }
     if (pNode->m_nActionId == 32)
     {
-        m_nDialogPending = 0;
+        m_bDialogPaused = 0;
     }
     return TRUE;
 }
@@ -3779,11 +3779,11 @@ BOOL CSWSObject::GetHasFeatEffectApplied(unsigned short nFeat)
 
     if (nSpellId != -1)
     {
-        int nEffects = m_lstEffects.num;
+        int nEffects = m_appliedEffects.num;
 
         for (int i = 0; i < nEffects; i++)
         {
-            if (m_lstEffects[i]->m_nSpellId == nSpellId)
+            if (m_appliedEffects[i]->m_nSpellId == nSpellId)
             {
                 return TRUE;
             }
@@ -4025,7 +4025,7 @@ void CSWSObject::AddAction(
             }
         }
     }
-    m_lstActions.AddTail(pNode);
+    m_lQueuedActions.AddTail(pNode);
 
     TestActionList();
 }
@@ -4044,13 +4044,13 @@ unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,
     *ppNode = NULL;
     unsigned short nActionType = 0xffff;
 
-    if (m_lstActions.GetHeadPos() == NULL)
+    if (m_lQueuedActions.GetHeadPos() == NULL)
     {
         return 0xffff;
     }
 
-    CExoLinkedListNode* pPos = m_lstActions.GetHeadPos();
-    CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPos);
+    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
+    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
     BOOL bFound = FALSE;
 
     while (pAction != NULL)
@@ -4068,7 +4068,7 @@ unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,
         {
             break;
         }
-        pAction = m_lstActions.GetNext(pPos);
+        pAction = m_lQueuedActions.GetNext(pPos);
     }
     return nActionType;
 }
@@ -4077,13 +4077,13 @@ CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)
 {
     int nGroup = 0;
 
-    if (m_lstActions.GetHeadPos() == NULL)
+    if (m_lQueuedActions.GetHeadPos() == NULL)
     {
         return NULL;
     }
 
-    CExoLinkedListNode* pPos = m_lstActions.GetHeadPos();
-    CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPos);
+    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
+    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
     unsigned short nGroupId = pAction->m_nGroupActionId;
 
     if (nIndex == 0)
@@ -4102,7 +4102,7 @@ CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)
         {
             break;
         }
-        pAction = m_lstActions.GetNext(pPos);
+        pAction = m_lQueuedActions.GetNext(pPos);
         if (pAction == NULL)
         {
             return NULL;
@@ -4115,10 +4115,10 @@ void CSWSObject::RemoveGroup(unsigned short nGroupId)
 {
     CExoLinkedListNode* pNode;
 
-    if (m_lstActions.GetHeadPos() != NULL)
+    if (m_lQueuedActions.GetHeadPos() != NULL)
     {
-        CExoLinkedListNode* pPos = m_lstActions.GetHeadPos();
-        CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPos);
+        CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
+        CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
 
         while (pPos != NULL)
         {
@@ -4126,8 +4126,8 @@ void CSWSObject::RemoveGroup(unsigned short nGroupId)
             if (pAction->m_nGroupActionId == nGroupId)
             {
                 CSWSObjectActionNode* pRemove = pAction;
-                pAction = m_lstActions.GetNext(pPos);
-                m_lstActions.Remove(pNode);
+                pAction = m_lQueuedActions.GetNext(pPos);
+                m_lQueuedActions.Remove(pNode);
                 if (pRemove != NULL)
                 {
                     delete pRemove;
@@ -4135,7 +4135,7 @@ void CSWSObject::RemoveGroup(unsigned short nGroupId)
             }
             else
             {
-                pAction = m_lstActions.GetNext(pPos);
+                pAction = m_lQueuedActions.GetNext(pPos);
             }
         }
     }
@@ -4144,7 +4144,7 @@ void CSWSObject::RemoveGroup(unsigned short nGroupId)
 int CSWSObject::DoSpellLevelAbsorption(CSWSObject* pCaster)
 {
     if (pCaster == NULL || pCaster->AsSWSCreature() == NULL ||
-        m_lstEffects.num <= 0)
+        m_appliedEffects.num <= 0)
     {
         return SPELL_RESISTANCE_UNRESOLVED;
     }
@@ -4170,20 +4170,20 @@ int CSWSObject::DoSpellLevelAbsorption(CSWSObject* pCaster)
             CSWSCreature* pCreature = AsSWSCreature();
             CSWSCreatureStats* pStats = pCreature->m_pStats;
             int i = pStats->m_nSpellLevelAbsorptionEffectIndex;
-            while (i < m_lstEffects.num)
+            while (i < m_appliedEffects.num)
             {
-                if (m_lstEffects[i]->GetEffectType() >
+                if (m_appliedEffects[i]->GetEffectType() >
                     CSWSEffectListHandler::EFFECT_SPELL_LEVEL_ABSORPTION)
                     break;
                 ++i;
             }
             if (nAbsorbIndex != -1 && pStats != NULL)
-                RemoveEffectById(m_lstEffects[nAbsorbIndex]->m_nID);
+                RemoveEffectById(m_appliedEffects[nAbsorbIndex]->m_nID);
             pStats = AsSWSCreature()->m_pStats;
             i = pStats->m_nSpellLevelAbsorptionEffectIndex;
-            while (i < m_lstEffects.num)
+            while (i < m_appliedEffects.num)
             {
-                if (m_lstEffects[i]->GetEffectType() >
+                if (m_appliedEffects[i]->GetEffectType() >
                     CSWSEffectListHandler::EFFECT_SPELL_LEVEL_ABSORPTION)
                     break;
                 ++i;

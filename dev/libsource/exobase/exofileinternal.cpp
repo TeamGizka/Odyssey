@@ -79,7 +79,7 @@ CExoString CExoAliasListInternal::ResolveFileName(const CExoString& sName,
     {
         return "";
     }
-    if (g_pExoBase->m_pExoAliasList->GetAliasPath(sName, nPos).GetLength() == 0)
+    if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sName, nPos).GetLength() == 0)
     {
         return "";
     }
@@ -94,7 +94,7 @@ CExoString CExoAliasListInternal::ResolveFileName(const CExoString& sName,
         {
             sResult.Format(
                 "%s%s.%s",
-                g_pExoBase->m_pExoAliasList->GetAliasPath(sName, nAliasLength)
+                g_pExoBase->m_pcExoAliasList->GetAliasPath(sName, nAliasLength)
                     .CStr(),
                 sName.CStr() + nPos + 1,
                 g_pExoBase->GetResourceExtension(nResType).CStr());
@@ -103,7 +103,7 @@ CExoString CExoAliasListInternal::ResolveFileName(const CExoString& sName,
         {
             sResult.Format(
                 "%s%s",
-                g_pExoBase->m_pExoAliasList->GetAliasPath(sName, nAliasLength)
+                g_pExoBase->m_pcExoAliasList->GetAliasPath(sName, nAliasLength)
                     .CStr(),
                 sName.CStr() + nPos + 1);
         }
@@ -118,48 +118,48 @@ CExoFileInternal::CExoFileInternal(const CExoString& path,
 #ifdef _XBOX
     CExoString sFileName;
 
-    m_pFile = NULL;
+    m_pFileHandle = NULL;
     sFileName =
-        g_pExoBase->m_pExoAliasList->ResolveFileName(path, resourceType);
-    m_pFile = fopen(sFileName.CStr(), mode.CStr());
+        g_pExoBase->m_pcExoAliasList->ResolveFileName(path, resourceType);
+    m_pFileHandle = fopen(sFileName.CStr(), mode.CStr());
 #else
-    m_pFile = NULL;
+    m_pFileHandle = NULL;
     m_sMode = mode;
     m_sFileName =
-        g_pExoBase->m_pExoAliasList->ResolveFileName(path, resourceType);
-    m_pFile = fopen(m_sFileName.CStr(), mode.CStr());
+        g_pExoBase->m_pcExoAliasList->ResolveFileName(path, resourceType);
+    m_pFileHandle = fopen(m_sFileName.CStr(), mode.CStr());
 #endif
 }
 // PC 0x005EB900  Xbox 0x00138930
 CExoFileInternal::~CExoFileInternal()
 {
-    if (m_pFile)
+    if (m_pFileHandle)
     {
-        fclose(m_pFile);
-        m_pFile = NULL;
+        fclose(m_pFileHandle);
+        m_pFileHandle = NULL;
     }
 }
 // PC 0x005EB970  Xbox 0x00138950
 unsigned long CExoFileInternal::GetOffset()
 {
-    if (m_pFile != NULL)
+    if (m_pFileHandle != NULL)
     {
-        return ftell(m_pFile);
+        return ftell(m_pFileHandle);
     }
     return 0;
 }
 // PC 0x005EB990  Xbox 0x00138970
 int CExoFileInternal::GetSize()
 {
-    if (m_pFile != NULL)
+    if (m_pFileHandle != NULL)
     {
-        fflush(m_pFile);
-        long lOffset = ftell(m_pFile);
+        fflush(m_pFileHandle);
+        long lOffset = ftell(m_pFileHandle);
         if (lOffset >= 0)
         {
-            fseek(m_pFile, 0, SEEK_END);
-            unsigned long nSize = ftell(m_pFile);
-            fseek(m_pFile, lOffset, SEEK_SET);
+            fseek(m_pFileHandle, 0, SEEK_END);
+            unsigned long nSize = ftell(m_pFileHandle);
+            fseek(m_pFileHandle, lOffset, SEEK_SET);
             return nSize;
         }
     }
@@ -168,10 +168,10 @@ int CExoFileInternal::GetSize()
 // PC 0x005EB9F0  Xbox 0x001389D0
 unsigned long CExoFileInternal::Read(CExoString* text, unsigned long count)
 {
-    if (m_pFile != NULL)
+    if (m_pFileHandle != NULL)
     {
         char* pBuffer = new char[count + 1];
-        unsigned long nBytesRead = fread(pBuffer, 1, count, m_pFile);
+        unsigned long nBytesRead = fread(pBuffer, 1, count, m_pFileHandle);
         pBuffer[nBytesRead] = 0;
         *text = pBuffer;
         operator delete(pBuffer);
@@ -184,20 +184,20 @@ unsigned long CExoFileInternal::Read(void* data, unsigned long size,
                                      unsigned long count)
 {
 #ifdef _XBOX
-    if (m_pFile != NULL)
+    if (m_pFileHandle != NULL)
     {
-        return size * fread(data, size, count, m_pFile);
+        return size * fread(data, size, count, m_pFileHandle);
     }
     return 0;
 #else
     int nAttempt = 0;
-    if (m_pFile != NULL)
+    if (m_pFileHandle != NULL)
     {
         BOOL bRecovered = FALSE;
-        long lOffset = ftell(m_pFile);
-        unsigned long nBytesRead = size * fread(data, size, count, m_pFile);
+        long lOffset = ftell(m_pFileHandle);
+        unsigned long nBytesRead = size * fread(data, size, count, m_pFileHandle);
         unsigned long nExpected = size * count;
-        while (nBytesRead != count * size && ferror(m_pFile) && nAttempt < 10)
+        while (nBytesRead != count * size && ferror(m_pFileHandle) && nAttempt < 10)
         {
             bRecovered = TRUE;
             g_sErrorString.Format(
@@ -206,20 +206,20 @@ unsigned long CExoFileInternal::Read(void* data, unsigned long size,
                 m_sFileName.CStr(), g_sErrorString.CStr(), nAttempt, nExpected,
                 nBytesRead);
             Sleep(500);
-            if (m_pFile != NULL)
+            if (m_pFileHandle != NULL)
             {
-                fclose(m_pFile);
+                fclose(m_pFileHandle);
             }
             else
             {
                 g_sErrorString.Format("%sFile handle was null\n",
                                       g_sErrorString.CStr(), nAttempt);
             }
-            m_pFile = fopen(m_sFileName.CStr(), m_sMode.CStr());
-            if (m_pFile != NULL)
+            m_pFileHandle = fopen(m_sFileName.CStr(), m_sMode.CStr());
+            if (m_pFileHandle != NULL)
             {
-                fseek(m_pFile, lOffset, SEEK_SET);
-                nBytesRead = size * fread(data, size, count, m_pFile);
+                fseek(m_pFileHandle, lOffset, SEEK_SET);
+                nBytesRead = size * fread(data, size, count, m_pFileHandle);
             }
             else
             {
@@ -247,7 +247,7 @@ unsigned long CExoFileInternal::Read(void* data, unsigned long size,
 void CExoFileInternal::ReadAsync(void* data, unsigned long size,
                                  unsigned long count)
 {
-    g_AsyncFileThread.Read(data, size, count, m_pFile);
+    g_AsyncFileThread.Read(data, size, count, m_pFileHandle);
 }
 // PC 0x005EBC50  Xbox 0x00138F30
 int CExoFileInternal::ReadAsyncComplete()
@@ -259,9 +259,9 @@ int CExoFileInternal::ReadAsyncComplete()
 // Xbox 0x00138AB0
 unsigned long CExoFileInternal::Write(const char* text)
 {
-    if (m_pFile != NULL)
+    if (m_pFileHandle != NULL)
     {
-        return fwrite(text, 1, strlen(text), m_pFile);
+        return fwrite(text, 1, strlen(text), m_pFileHandle);
     }
     return 0;
 }
@@ -270,14 +270,14 @@ unsigned long CExoFileInternal::Write(const void* data, unsigned long size,  // 
                                       unsigned long count)
 {
     int nAttempt = 0;
-    if (m_pFile != NULL)
+    if (m_pFileHandle != NULL)
     {
         long lOffset;
         BOOL bRecovered = FALSE;
-        lOffset = ftell(m_pFile);
-        unsigned long nBytesWritten = size * fwrite(data, size, count, m_pFile);
+        lOffset = ftell(m_pFileHandle);
+        unsigned long nBytesWritten = size * fwrite(data, size, count, m_pFileHandle);
         unsigned long nExpected = size * count;
-        while (nBytesWritten != count * size && ferror(m_pFile) &&
+        while (nBytesWritten != count * size && ferror(m_pFileHandle) &&
                nAttempt < 10)
         {
             bRecovered = TRUE;
@@ -287,20 +287,20 @@ unsigned long CExoFileInternal::Write(const void* data, unsigned long size,  // 
                 m_sFileName.CStr(), g_sErrorString.CStr(), nAttempt, nExpected,
                 lOffset, nBytesWritten);
             Sleep(500);
-            if (m_pFile != NULL)
+            if (m_pFileHandle != NULL)
             {
-                fclose(m_pFile);
+                fclose(m_pFileHandle);
             }
             else
             {
                 g_sErrorString.Format("%sFile handle was null\n",
                                       g_sErrorString.CStr());
             }
-            m_pFile = fopen(m_sFileName.CStr(), m_sMode.CStr());
-            if (m_pFile != NULL)
+            m_pFileHandle = fopen(m_sFileName.CStr(), m_sMode.CStr());
+            if (m_pFileHandle != NULL)
             {
-                fseek(m_pFile, lOffset, SEEK_SET);
-                nBytesWritten = size * fwrite(data, size, count, m_pFile);
+                fseek(m_pFileHandle, lOffset, SEEK_SET);
+                nBytesWritten = size * fwrite(data, size, count, m_pFileHandle);
             }
             else
             {

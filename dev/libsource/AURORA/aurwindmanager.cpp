@@ -47,7 +47,7 @@ PointSourceWind::PointSourceWind()
     m_vPosition = vPosition;
 
     m_fParameter0 = 0.0f;
-    m_fParameter1 = 0.0f;
+    m_fTimeRemaining = 0.0f;
     m_fParameter2 = 0.0f;
 }
 // PC 0x004015A0
@@ -276,8 +276,8 @@ void WindManager::updateTimer(float fTime)
 
     for (int i = 0; i < m_lstPointSourceWinds.m_nCount; i++)
     {
-        m_lstPointSourceWinds[i].m_fParameter1 -= fTime;
-        if (m_lstPointSourceWinds[i].m_fParameter1 < 0.0f)
+        m_lstPointSourceWinds[i].m_fTimeRemaining -= fTime;
+        if (m_lstPointSourceWinds[i].m_fTimeRemaining < 0.0f)
         {
 #ifdef _XBOX
             m_lstPointSourceWinds.DelIndex(i);
@@ -343,7 +343,7 @@ PointSourceWind::PointSourceWind(Vector vPosition, float fParameter0, float fPar
 {
     m_vPosition = vPosition;
     m_fParameter0 = fParameter0;
-    m_fParameter1 = fParameter1;
+    m_fTimeRemaining = fParameter1;
     m_fParameter2 = fParameter2;
 }
 #endif

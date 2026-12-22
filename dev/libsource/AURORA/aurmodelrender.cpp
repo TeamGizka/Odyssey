@@ -296,7 +296,7 @@ inline
 #endif
 int IsTriMeshRenderable(PartTriMesh* pPart)
 {
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
     if (pPart->m_fAlpha <= 0.001f)
         return 0;
     if (cullnonrenderable && !pNode->m_bRender)
@@ -547,7 +547,7 @@ void PartAABB::Draw(bool bRenderChildren)
         static RenderVertexC* walkMeshColorToken = GetWalkMeshColors();
         static RenderVertexC* inverseWalkMeshColorToken = GetInverseWalkMeshColors();
 
-        MdlNodeAABB* pNode = (MdlNodeAABB*)m_pNode;
+        MdlNodeAABB* pNode = (MdlNodeAABB*)m_pMdlNode;
         GLRender_Disable(ENABLE_TEXTURE_2D);
         GLRender_Disable(ENABLE_LIGHTING);
         GLRender_SetColor4f(0.0f, 0.0f, 0.0f, 0.0f);
@@ -619,7 +619,7 @@ void PartLightsaber::Draw(bool bRenderChildren)  // PC 0x00471860  Xbox 0x002AF2
 {
     if (lightsaberrender != 0)
     {
-        MdlNodeLightsaber* pNode = m_pNode->AsMdlNodeLightsaber();
+        MdlNodeLightsaber* pNode = m_pMdlNode->AsMdlNodeLightsaber();
         Vector vVertex;
         Vector vWorldPosition;
         Quaternion qWorldOrientation;
@@ -966,7 +966,7 @@ void DynamicPartCalculateMaterial(Gob* pGob, Vector& vColor,
 void PartTriMesh::Mat()
 {
     AURMODELRENDER_TRACE();
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pMdlNode;
     static Vector vLastDiffuse(-1.0f, -1.0f, -1.0f);
     static Vector vLastAmbient(-1.0f, -1.0f, -1.0f);
     static Vector vLastIllumination(-1.0f, -1.0f, -1.0f);
@@ -1429,7 +1429,7 @@ void RenderLightMappedNoShaders(VertexPrimitiveFlat* pPrimitive)
     }
 
     PartTriMesh* pPart = pPrimitive->m_pPart->AsPartTriMesh();
-    MdlNodeTriMesh* pNode = pPart->m_pNode->AsMdlNodeTriMesh();
+    MdlNodeTriMesh* pNode = pPart->m_pMdlNode->AsMdlNodeTriMesh();
     unsigned long nOffset;
     int nCount;
     unsigned long nPool;
@@ -1914,7 +1914,7 @@ void RenderEMBM(VertexPrimitiveFlat* pPrimitive)
         return;
     }
     PartTriMesh* pPart = pPrimitive->m_pPart->AsPartTriMesh();
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
     GLRender_Enable(ENABLE_BLEND);
     GLRender_Disable(ENABLE_ALPHA_TEST);
     bool bLightMapped = false;
@@ -2086,7 +2086,7 @@ void RenderShadowTriMesh(VertexPrimitiveFlat* pPrimitive)
 #ifndef _XBOX
 int PartTriMesh::GetRenderPath()
 {
-    MdlNodeTriMesh* pNode = m_pNode->AsMdlNodeTriMesh();
+    MdlNodeTriMesh* pNode = m_pMdlNode->AsMdlNodeTriMesh();
     unsigned char bHasBumpMap = m_pMaterial->HasBumpMap();
     unsigned char bHasNormalMap = m_pMaterial->HasNormalMap();
     unsigned char bHasBumpyShinyMap = m_pMaterial->HasBumpyShinyMap();
@@ -2364,8 +2364,8 @@ void Gob::PartDraw(Part* pPart, bool bRenderLast)
         float fScale = pPart->m_fScale;
         GLRender::Scale(fScale, fScale, fScale);
         PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
-        if (!pTriMesh || !pPart->m_pNode ||
-            ((MdlNodeTriMesh*)pPart->m_pNode)->m_bRender)
+        if (!pTriMesh || !pPart->m_pMdlNode ||
+            ((MdlNodeTriMesh*)pPart->m_pMdlNode)->m_bRender)
         {
             pPart->Mat();
             pPart->Draw(bRenderLast);
@@ -2413,7 +2413,7 @@ static inline void PopMatrix()
 void PartTriMesh::Project(const Vector& vPoint, float fDistance,
                           const Plane& plane, CAurShadowData* pShadowData)
 {
-    if (m_pNode->AsMdlNodeLightsaber())
+    if (m_pMdlNode->AsMdlNodeLightsaber())
         return;
 
     MdlNodeTriMesh* pNode = m_pVertexPrimitive->m_pNode;
@@ -2492,7 +2492,7 @@ void PartTriMesh::Project(const Vector& vPoint, float fDistance,
         }
     }
 
-    MdlNodeTriMesh* pMesh = m_pNode->AsMdlNodeTriMesh();
+    MdlNodeTriMesh* pMesh = m_pMdlNode->AsMdlNodeTriMesh();
     unsigned long nOffset = pMesh->m_nVertexDataOffset;
     int nVertices = pMesh->m_nVertexCount + 1;
     unsigned long nPool = pMesh->m_pModel->AsModel()->m_nVertexPool;
@@ -2552,7 +2552,7 @@ void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance,
         {
             int bBeaming = FALSE;
             PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
-            MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+            MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
             if (pTriMesh)
                 bBeaming = pNode->m_bBeaming;
             if (bBeaming)
@@ -2690,7 +2690,7 @@ void RenderLightMappedBumpDiffuse(VertexPrimitiveFlat* pPrimitive)
         MdlNodeTriMesh* pNode = 0;
         if (pPart != 0)
         {
-            pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+            pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
         }
         Vector vDiffuse;
 
@@ -2785,7 +2785,7 @@ void RenderLightMappedBumpSpecular(VertexPrimitiveFlat* pPrimitive)
         GLRender_Disable(ENABLE_FOG);
         MdlNodeTriMesh* pNode = 0;
         if (pPart != 0)
-            pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+            pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
         Vector vSpecular;
         Vector vDiffuse;
 
@@ -2894,7 +2894,7 @@ void RenderDiffuseBumpMappedPass(VertexPrimitiveFlat* pPrimitive)
     MdlNodeTriMesh* pNode = 0;
     if (pTriMesh != 0)
     {
-        pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+        pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
     }
     Vector vDiffuse;
     Vector vSpecular;
@@ -2984,7 +2984,7 @@ void RenderSpecularBumpMappedPass(VertexPrimitiveFlat* pPrimitive)
     MdlNodeTriMesh* pNode = 0;
     if (pPart != 0)
     {
-        pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+        pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
     }
     Vector vSpecular;
     Vector vDiffuse;
@@ -3228,7 +3228,7 @@ void RenderBumpMapped(VertexPrimitiveFlat* pPrimitive)
         MdlNodeTriMesh* pNode = 0;
         if (pPart != 0)
         {
-            pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+            pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
         }
         Vector vSpecular;
         Vector vDiffuse;
@@ -3465,7 +3465,7 @@ void RenderNormalMapped(VertexPrimitiveFlat* pPrimitive)  // PC 0x00477050
         PartTriMesh* pPart = pPrimitive->m_pPart->AsPartTriMesh();
         if (pPart)
         {
-            pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+            pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
         }
         Vector vSpecular;
         Vector vDiffuse;
@@ -3600,7 +3600,7 @@ void PartTriMesh::Draw(bool bMotionBlurred)
         return;
     }
 
-    MdlNodeTriMesh* pNode = m_pNode->AsMdlNodeTriMesh();
+    MdlNodeTriMesh* pNode = m_pMdlNode->AsMdlNodeTriMesh();
     unsigned char bHasBumpMap = m_pMaterial->HasBumpMap();
     unsigned char bHasBumpyShinyMap = m_pMaterial->HasBumpyShinyMap();
     unsigned char bHasTangentBases = pNode->HasTangentBases();
@@ -3702,7 +3702,7 @@ void PartTriMesh::Draw(bool bRenderChildren)  // PC 0x00477830  Xbox 0x002B50D0
         return;
     }
 
-    MdlNodeTriMesh* pNode = m_pNode->AsMdlNodeTriMesh();
+    MdlNodeTriMesh* pNode = m_pMdlNode->AsMdlNodeTriMesh();
     m_pMaterial->HasBumpMap();
     m_pMaterial->HasBumpyShinyMap();
     pNode->HasTangentBases();
@@ -3802,7 +3802,7 @@ void PartDanglyMesh::Draw(bool bRenderChildren)
 {
     if (renderdangly != 0)
     {
-        m_pNode->AsMdlNodeDanglyMesh();
+        m_pMdlNode->AsMdlNodeDanglyMesh();
         PartTriMesh::Draw(bRenderChildren);
     }
 }
@@ -3835,7 +3835,7 @@ void PartSkin::Project(const Vector& vPosition, float fDistance,
     GLRender_EnableClientState(CLIENT_STATE_SKIN_WEIGHT);
     GLRender_EnableClientState(CLIENT_STATE_BONE_INDEX);
     PartSkin* pSkin = m_pVertexPrimitive->m_pPart->AsPartSkin();
-    MdlNodeSkin* pNode = (MdlNodeSkin*)pSkin->m_pNode;
+    MdlNodeSkin* pNode = (MdlNodeSkin*)pSkin->m_pMdlNode;
     pSkin->AsPartTriMesh();
     m_pVertexPrimitive->SetupVertexArraysStandard();
     Matrix mRotation;

@@ -42,7 +42,7 @@ enum { DEFAULT_CRITICAL_HIT_ROLL = 20, INVALID_FACTION = -1,
 int CSWSCreatureStats::GetFavoredEnemyBonus(CSWSCreature* pCreature)
 {
 
-    for (int nClass = 0; nClass < m_nClassCount; nClass++)
+    for (int nClass = 0; nClass < m_nNumMultiClasses; nClass++)
     {
     }
     return 0;
@@ -92,7 +92,7 @@ CSWSCreatureStats_ClassInfo::CSWSCreatureStats_ClassInfo()
     m_nClassState[2] = 1;
 
     memset(m_nSpellsPerDayLeft, 0, sizeof(m_nSpellsPerDayLeft));
-    memset(m_nAdditionalSpellCounts, 0, sizeof(m_nAdditionalSpellCounts));
+    memset(m_nMaxSpellsPerDayLeft, 0, sizeof(m_nMaxSpellsPerDayLeft));
     memset(m_nSpellCounts, 0, sizeof(m_nSpellCounts));
 }
 // PC 0x005A76E0  Xbox 0x001A0200
@@ -116,7 +116,7 @@ int CSWSCreatureStats::GetMeleeAttackBonus(BOOL bOffHand, BOOL bIncludeBase,
     }
 
     if (pWeapon != NULL &&
-        g_pRules->m_pBaseItems->GetBaseItem(pWeapon->GetBaseItemType())->m_nRangedWeapon > 0)
+        g_pRules->m_pBaseItemArray->GetBaseItem(pWeapon->GetBaseItemType())->m_nRangedWeapon > 0)
     {
         return 0;
     }
@@ -159,11 +159,11 @@ int CSWSCreatureStats::GetMeleeAttackBonus(BOOL bOffHand, BOOL bIncludeBase,
         if (!bOffHand)
         {
             if (pOtherWeapon != NULL &&
-                g_pRules->m_pBaseItems->GetBaseItem(pOtherWeapon->GetBaseItemType())->m_nWeaponType != 0)
+                g_pRules->m_pBaseItemArray->GetBaseItem(pOtherWeapon->GetBaseItemType())->m_nWeaponType != 0)
             {
                 nTwoWeaponPenalty = -6;
                 if (m_pCreature->GetRelativeWeaponSize(pOtherWeapon) == -1 ||
-                    g_pRules->m_pBaseItems->GetBaseItem(pOtherWeapon->GetBaseItemType())->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
+                    g_pRules->m_pBaseItemArray->GetBaseItem(pOtherWeapon->GetBaseItemType())->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
                 {
                     nTwoWeaponPenalty = -4;
                 }
@@ -230,7 +230,7 @@ int CSWSCreatureStats::GetMeleeDamageBonus(BOOL bOffHand)
     {
         pItem = m_pCreature->m_pInventory->GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
         if (pItem == NULL ||
-            g_pRules->m_pBaseItems->GetBaseItem(pItem->GetBaseItemType())->m_nWeaponWield !=
+            g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType())->m_nWeaponWield !=
                 CSWBaseItem::WIELD_DOUBLE_WEAPON)
         {
             pItem = NULL;
@@ -242,7 +242,7 @@ int CSWSCreatureStats::GetMeleeDamageBonus(BOOL bOffHand)
     }
 
     if (pItem != NULL &&
-        g_pRules->m_pBaseItems->GetBaseItem(pItem->GetBaseItemType())->m_nRangedWeapon > 0)
+        g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType())->m_nRangedWeapon > 0)
     {
         return 0;
     }
@@ -262,7 +262,7 @@ int CSWSCreatureStats::GetMeleeDamageBonus(BOOL bOffHand)
         BOOL bTwoHanded = FALSE;
         if (pItem != NULL)
         {
-            CSWBaseItem* pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(pItem->GetBaseItemType());
+            CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType());
             if (pBaseItem->m_nWeaponSize - m_pCreature->m_nCreatureSize == 1 &&
                 pBaseItem->m_nWeaponWield != CSWBaseItem::WIELD_DOUBLE_WEAPON)
             {
@@ -299,7 +299,7 @@ int CSWSCreatureStats::GetRangedAttackBonus(BOOL bOffHand, BOOL bIncludeBase,
         INVENTORY_SLOT_RIGHTHAND);
 
     if (pWeapon != NULL &&
-        g_pRules->m_pBaseItems->GetBaseItem(pWeapon->GetBaseItemType())->m_nRangedWeapon <= 0)
+        g_pRules->m_pBaseItemArray->GetBaseItem(pWeapon->GetBaseItemType())->m_nRangedWeapon <= 0)
     {
         return 0;
     }
@@ -320,11 +320,11 @@ int CSWSCreatureStats::GetRangedAttackBonus(BOOL bOffHand, BOOL bIncludeBase,
     if (!bOffHand)
     {
         if (pOffHand != NULL &&
-            g_pRules->m_pBaseItems->GetBaseItem(pOffHand->GetBaseItemType())->m_nWeaponType != 0)
+            g_pRules->m_pBaseItemArray->GetBaseItem(pOffHand->GetBaseItemType())->m_nWeaponType != 0)
         {
             nTwoWeaponPenalty = -6;
             if (m_pCreature->GetRelativeWeaponSize(pWeapon) <= -1 ||
-                g_pRules->m_pBaseItems->GetBaseItem(pWeapon->GetBaseItemType())->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
+                g_pRules->m_pBaseItemArray->GetBaseItem(pWeapon->GetBaseItemType())->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
             {
                 nTwoWeaponPenalty = -4;
             }
@@ -390,7 +390,7 @@ int CSWSCreatureStats::GetRangedAttackBonus(BOOL bOffHand, BOOL bIncludeBase,
 CSWSCreatureStats::CSWSCreatureStats(CSWSCreature* pCreature)
 {
     m_lstLevelStats.Add(new CSWLevelStats);
-    m_nClassCount = 1;
+    m_nNumMultiClasses = 1;
     m_nStartingPackage = 0;
     m_cConversation = "";
     m_bInterruptable = TRUE;
@@ -404,13 +404,13 @@ CSWSCreatureStats::CSWSCreatureStats(CSWSCreature* pCreature)
     m_nSubraceIndex = 0;
     SetClassLevel(0, 1);
     SetClass(0, 0);
-    m_nClassCount = MAX_CLASSES;
+    m_nNumMultiClasses = MAX_CLASSES;
     for (int nClass = 1; nClass < MAX_CLASSES; nClass++)
     {
         SetClassLevel(nClass, 0);
         SetClass(nClass, CSWClass::CCLASS_INVALID);
     }
-    m_nClassCount = 1;
+    m_nNumMultiClasses = 1;
     m_nSkillPoints = 0;
     m_nArmorCheckPenalty = 0;
     m_nShieldCheckPenalty = 0;
@@ -422,42 +422,42 @@ CSWSCreatureStats::CSWSCreatureStats(CSWSCreature* pCreature)
     m_nCriticalHitRoll = DEFAULT_CRITICAL_HIT_ROLL;
     m_nCriticalHitMultiplier = 0;
     m_nACArmorBonus = 0;
-    m_nACArmorPenalty = 0;
+    m_nACArmorNeg = 0;
     m_nACShieldBonus = 0;
-    m_nACShieldPenalty = 0;
-    m_nACDodgeBonus = 0;
-    m_nACDodgePenalty = 0;
+    m_nACShieldNeg = 0;
+    m_nACDodgeMod = 0;
+    m_nACDodgeNeg = 0;
     m_nACDeflectionBonus = 0;
-    m_nACDeflectionPenalty = 0;
-    m_nACNaturalBonus = 0;
-    m_nACNaturalPenalty = 0;
+    m_nACDeflectionNeg = 0;
+    m_nACNaturalMod = 0;
+    m_nACNaturalNeg = 0;
     m_nACNaturalBase = 0;
     m_nACArmorBase = 0;
     m_nACShieldBase = 0;
     m_nEnemyAttackBonus = 0;
-    m_nACEffectIndex = 0;
-    m_nAttackEffectIndex = 0;
-    m_nDamageReductionEffectIndex = 0;
+    m_nACVersusPtr = 0;
+    m_nAttackBonusPtr = 0;
+    m_nDamageReductionPtr = 0;
     m_nDamageResistanceEffectIndex = 0;
-    m_nDamageIncreaseEffectIndex = 0;
-    m_nSetAIStateEffectIndex = 0;
+    m_nDamageBonusPtr = 0;
+    m_nAIStatePtr = 0;
     m_nTemporaryHitPointsEffectIndex = 0;
-    m_nEffectIconEffectIndex = 0;
+    m_nEffectIconPtr = 0;
     m_nSanctuaryEffectIndex = 0;
-    m_nInvisibilityEffectIndex = 0;
-    m_nAbilityEffectIndex = 0;
+    m_nInvisibilityPtr = 0;
+    m_nAbilityPtr = 0;
     m_nForceResistanceEffectIndex = 0;
-    m_nSeeInvisibleEffectIndex = 0;
-    m_nTrueSeeingEffectIndex = 0;
+    m_nSeeInvisiblePtr = 0;
+    m_nUltraVisionPtr = 0;
     m_nMissChanceEffectIndex = 0;
     m_nConcealmentEffectIndex = 0;
-    m_nBlindnessEffectIndex = 0;
+    m_nBlindnessPtr = 0;
     m_nSpecialWalkEffectIndex = 0;
     m_nSpellLevelAbsorptionEffectIndex = 0;
-    m_nSpellImmunityEffectIndex = 0;
-    m_nDamageShieldEffectIndex = 0;
-    m_nSkillDecreaseEffectIndex = 0;
-    m_nSavingThrowEffectIndex = 0;
+    m_nSpellImmunityPtr = 0;
+    m_nDamageShieldPtr = 0;
+    m_nSkillBonusPtr = 0;
+    m_nSavingThrowBonusPtr = 0;
     m_nHasteEffectIndex = 0;
     m_nImmunityEffectIndex = 0;
     m_nBaseAttackBonus = 0;
@@ -504,7 +504,7 @@ CSWSCreatureStats::CSWSCreatureStats(CSWSCreature* pCreature)
     m_fChallengeRating = 0.0f;
     CExoArrayList<CSWSStats_SpellLikeAbility>* pAbilities =
         new CExoArrayList<CSWSStats_SpellLikeAbility>(0);
-    m_pSpellLikeAbilities = pAbilities;
+    m_pSpellLikeAbilityList = pAbilities;
     m_nForcePoints = 0;
     m_nCurrentForcePoints = 0;
     m_nTemporaryForcePoints = 0;
@@ -533,10 +533,10 @@ CSWSCreatureStats::~CSWSCreatureStats()
         }
     }
 
-    if (m_pSpellLikeAbilities != NULL)
+    if (m_pSpellLikeAbilityList != NULL)
     {
-        delete m_pSpellLikeAbilities;
-        m_pSpellLikeAbilities = NULL;
+        delete m_pSpellLikeAbilityList;
+        m_pSpellLikeAbilityList = NULL;
     }
 
     if (m_pCombatInformation != NULL)
@@ -566,16 +566,16 @@ short CSWSCreatureStats::GetArmorClassVersus(CSWSCreature* pTarget,
     if (!bTouchAttack)
     {
         GetACNaturalBase();
-        char nNaturalPenalty = m_nACNaturalPenalty;
+        char nNaturalPenalty = m_nACNaturalNeg;
         unsigned char nNaturalBase = m_nACNaturalBase;
-        char nNaturalBonus = m_nACNaturalBonus;
-        char nArmorPenalty = m_nACArmorPenalty;
+        char nNaturalBonus = m_nACNaturalMod;
+        char nArmorPenalty = m_nACArmorNeg;
         nNaturalAC = (char)(nNaturalBase +
                            (nNaturalBonus - nNaturalPenalty));
         unsigned char nArmorBase = m_nACArmorBase;
         nArmorAC = (char)(nArmorBase + (m_nACArmorBonus - nArmorPenalty));
         nShieldAC = (char)(m_nACShieldBase +
-                          (m_nACShieldBonus - m_nACShieldPenalty));
+                          (m_nACShieldBonus - m_nACShieldNeg));
     }
     nAC += nNaturalAC + nArmorAC + nShieldAC;
     pAttack->m_Flags.m_nArmorModifier = nArmorAC;
@@ -611,7 +611,7 @@ short CSWSCreatureStats::GetArmorClassVersus(CSWSCreature* pTarget,
         if (pVisibility != NULL &&
             pVisibility->m_bSeen)
         {
-            nDodgeMod = (char)min(SW_MAX_AC_DODGE_BONUS, m_nACDodgeBonus - m_nACDodgePenalty);
+            nDodgeMod = (char)min(SW_MAX_AC_DODGE_BONUS, m_nACDodgeMod - m_nACDodgeNeg);
             nDexMod = GetDEXMod(1);
             if (g_bEnableCombatDebugging)
             {
@@ -663,11 +663,11 @@ short CSWSCreatureStats::GetArmorClassVersus(CSWSCreature* pTarget,
     int nRace = pTarget->m_pStats->m_nRace;
     unsigned long nDamageFlags = pTarget->GetDamageFlags();
     CSWSCreature* pCreature = m_pCreature;
-    if (pCreature->m_lstEffects.num > 0)
+    if (pCreature->m_appliedEffects.num > 0)
     {
-        for (int nEffect = m_nACEffectIndex; nEffect < pCreature->m_lstEffects.num; nEffect++)
+        for (int nEffect = m_nACVersusPtr; nEffect < pCreature->m_appliedEffects.num; nEffect++)
         {
-            CGameEffect* pEffect = pCreature->m_lstEffects[nEffect];
+            CGameEffect* pEffect = pCreature->m_appliedEffects[nEffect];
             if (pEffect->GetEffectType() != CSWSEffectListHandler::EFFECT_AC_INCREASE &&
                 pEffect->GetEffectType() != CSWSEffectListHandler::EFFECT_AC_DECREASE)
                 break;
@@ -693,33 +693,33 @@ short CSWSCreatureStats::GetArmorClassVersus(CSWSCreature* pTarget,
             {
                 if (nType == CSWSEffectListHandler::AC_DODGE)
                 {
-                    if (pCreature->m_lstEffects[nEffect]->GetEffectType() == CSWSEffectListHandler::EFFECT_AC_INCREASE)
+                    if (pCreature->m_appliedEffects[nEffect]->GetEffectType() == CSWSEffectListHandler::EFFECT_AC_INCREASE)
                         nDodgeBonus += nBonus;
                     else
                         nDodgeBonus -= nBonus;
                 }
                 if (nType == CSWSEffectListHandler::AC_NATURAL)
                 {
-                    if (pCreature->m_lstEffects[nEffect]->GetEffectType() == CSWSEffectListHandler::EFFECT_AC_INCREASE)
+                    if (pCreature->m_appliedEffects[nEffect]->GetEffectType() == CSWSEffectListHandler::EFFECT_AC_INCREASE)
                         nNaturalBonus += nBonus;
                     else
                         nNaturalBonus -= nBonus;
                 }
-                if (pCreature->m_lstEffects[nEffect]->GetEffectType() == CSWSEffectListHandler::EFFECT_AC_INCREASE)
+                if (pCreature->m_appliedEffects[nEffect]->GetEffectType() == CSWSEffectListHandler::EFFECT_AC_INCREASE)
                 {
                     if (!bTouchAttack && nType == CSWSEffectListHandler::AC_ARMOUR_BONUS && nBonus > nArmorBonus)
                         nArmorBonus = nBonus;
                 }
                 else if (!bTouchAttack && nType == CSWSEffectListHandler::AC_ARMOUR_BONUS && nBonus > nArmorPenalty)
                     nArmorPenalty = nBonus;
-                if (pCreature->m_lstEffects[nEffect]->GetEffectType() == CSWSEffectListHandler::EFFECT_AC_INCREASE)
+                if (pCreature->m_appliedEffects[nEffect]->GetEffectType() == CSWSEffectListHandler::EFFECT_AC_INCREASE)
                 {
                     if (!bTouchAttack && nType == CSWSEffectListHandler::AC_SHIELD_BONUS && nBonus > nShieldBonus)
                         nShieldBonus = nBonus;
                 }
                 else if (!bTouchAttack && nType == CSWSEffectListHandler::AC_SHIELD_BONUS && nBonus > nShieldPenalty)
                     nShieldPenalty = nBonus;
-                if (pCreature->m_lstEffects[nEffect]->GetEffectType() == CSWSEffectListHandler::EFFECT_AC_INCREASE)
+                if (pCreature->m_appliedEffects[nEffect]->GetEffectType() == CSWSEffectListHandler::EFFECT_AC_INCREASE)
                 {
                     if (nType == CSWSEffectListHandler::AC_DEFLECTION && nBonus > nDeflectionBonus)
                         nDeflectionBonus = nBonus;
@@ -820,7 +820,7 @@ void CSWSCreatureStats::UpdateCombatInformation()
                     pNode->m_nVersusRace = pEffect->GetInteger(CSWSEffectListHandler::ATTACK_INTEGER_RACIAL_GROUP);
                 if (pEffect->GetInteger(CSWSEffectListHandler::ATTACK_INTEGER_ALIGNMENT_GROUP2) != 0)
                     pNode->m_nVersusGoodEvil = pEffect->GetInteger(CSWSEffectListHandler::ATTACK_INTEGER_ALIGNMENT_GROUP2);
-                m_pCombatInformation->m_lstAttacks.Add(pNode);
+                m_pCombatInformation->m_pAttackList.Add(pNode);
             }
         }
     }
@@ -871,7 +871,7 @@ void CSWSCreatureStats::UpdateCombatInformation()
                 if (pEffect->GetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_ALIGNMENT_GROUP2) != 0)
                     pNode->m_nVersusGoodEvil = pEffect->GetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_ALIGNMENT_GROUP2);
                 CCombatInformation& cInfo = *m_pCombatInformation;
-                cInfo.m_lstDamage.Add(pNode);
+                cInfo.m_pDamageList.Add(pNode);
             }
         }
     }
@@ -879,9 +879,9 @@ void CSWSCreatureStats::UpdateCombatInformation()
     m_pCombatInformation->SetNumAttacks(1);
     CSWSItem* pOnHand = GetCreature()->GetInventory()->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
     CSWSItem* pOffHand = GetCreature()->GetInventory()->GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
-    if (pOffHand != NULL && g_pRules->m_pBaseItems->GetBaseItem(pOffHand->GetBaseItemType())->m_nWeaponType != 0)
+    if (pOffHand != NULL && g_pRules->m_pBaseItemArray->GetBaseItem(pOffHand->GetBaseItemType())->m_nWeaponType != 0)
         m_pCombatInformation->SetOffHandWeaponEquipped(1);
-    else if (pOnHand != NULL && g_pRules->m_pBaseItems->GetBaseItem(pOnHand->GetBaseItemType())->m_nWeaponWield != CSWBaseItem::WIELD_DOUBLE_WEAPON)
+    else if (pOnHand != NULL && g_pRules->m_pBaseItemArray->GetBaseItem(pOnHand->GetBaseItemType())->m_nWeaponWield != CSWBaseItem::WIELD_DOUBLE_WEAPON)
         m_pCombatInformation->SetOffHandWeaponEquipped(0);
 
     if (pOffHand != NULL)
@@ -889,7 +889,7 @@ void CSWSCreatureStats::UpdateCombatInformation()
     else
         m_pCombatInformation->SetLeftEquipment(OBJECT_INVALID);
 
-    if (pOnHand != NULL && g_pRules->m_pBaseItems->GetBaseItem(pOnHand->GetBaseItemType())->m_nRangedWeapon > 0)
+    if (pOnHand != NULL && g_pRules->m_pBaseItemArray->GetBaseItem(pOnHand->GetBaseItemType())->m_nRangedWeapon > 0)
     {
         m_pCombatInformation->SetOnHandAttackMod(GetRangedAttackBonus(0, 0, 0));
         m_pCombatInformation->SetOnHandDamageMod(GetRangedDamageBonus());
@@ -927,13 +927,13 @@ int CSWSCreatureStats::GetRangedDamageBonus()
 
     if (pItem != NULL)
     {
-        if (g_pRules->m_pBaseItems->GetBaseItem(pItem->GetBaseItemType())->m_nRangedWeapon <= 0)
+        if (g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType())->m_nRangedWeapon <= 0)
         {
             return 0;
         }
 
         int nStrengthBonus = 0;
-        if (g_pRules->m_pBaseItems->GetBaseItem(pItem->GetBaseItemType())->m_nWeaponWield == CSWBaseItem::WEAPON_WIELD_THROWN)
+        if (g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType())->m_nWeaponWield == CSWBaseItem::WEAPON_WIELD_THROWN)
         {
             nStrengthBonus = m_nStrengthModifier;
         }
@@ -974,7 +974,7 @@ int CSWSCreatureStats::GetAttackModifierVersus(CSWSCreature* pTarget)
     if (pWeapon != NULL)
     {
         CSWBaseItem* pBaseItem =
-            g_pRules->m_pBaseItems->GetBaseItem(pWeapon->GetBaseItemType());
+            g_pRules->m_pBaseItemArray->GetBaseItem(pWeapon->GetBaseItemType());
     }
 
     if (nWeaponAttackType != CSWSCombatRound::WEAPON_ATTACK_LEFTHAND &&
@@ -1016,7 +1016,7 @@ int CSWSCreatureStats::GetAttackModifierVersus(CSWSCreature* pTarget)
         if (pOffHand != NULL)
         {
             CSWBaseItem* pBaseItem =
-                g_pRules->m_pBaseItems->GetBaseItem(pOffHand->GetBaseItemType());
+                g_pRules->m_pBaseItemArray->GetBaseItem(pOffHand->GetBaseItemType());
             if (pBaseItem != NULL && pBaseItem->m_nWeaponWield != CSWBaseItem::WIELD_DOUBLE_WEAPON)
             {
                 pOffHand = NULL;
@@ -1027,12 +1027,12 @@ int CSWSCreatureStats::GetAttackModifierVersus(CSWSCreature* pTarget)
     {
         pAttack->m_AttackBreakdown.m_nOffHand = 0;
         if (pOffHand != NULL &&
-            g_pRules->m_pBaseItems->GetBaseItem(pOffHand->GetBaseItemType())->m_nWeaponType != 0)
+            g_pRules->m_pBaseItemArray->GetBaseItem(pOffHand->GetBaseItemType())->m_nWeaponType != 0)
         {
             nBaseTwoWeaponPenalty = -6;
             nTwoWeaponPenalty = -6;
             if (GetCreature()->GetRelativeWeaponSize(pOffHand) == -1 ||
-                g_pRules->m_pBaseItems->GetBaseItem(pOffHand->GetBaseItemType())->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
+                g_pRules->m_pBaseItemArray->GetBaseItem(pOffHand->GetBaseItemType())->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
             {
                 nWeaponSizeBonus = 2;
                 nTwoWeaponPenalty = -4;
@@ -1266,7 +1266,7 @@ char CSWSCreatureStats::GetDamageBonus(CSWSCreature* pTarget, BOOL bOffHand, BOO
     if (pMainHand != NULL)
     {
         CSWBaseItem* pBaseItem =
-            g_pRules->m_pBaseItems->GetBaseItem(pMainHand->GetBaseItemType());
+            g_pRules->m_pBaseItemArray->GetBaseItem(pMainHand->GetBaseItemType());
         if (pBaseItem->m_nWeaponSize - m_pCreature->m_nCreatureSize == 1 &&
             pBaseItem->m_nWeaponWield != CSWBaseItem::WIELD_DOUBLE_WEAPON)
             bTwoHanded = TRUE;
@@ -1455,8 +1455,8 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
             }
             else
             {
-                nNumDice = g_pRules->m_pBaseItems->GetBaseItem(pWeapon->GetBaseItemType())->GetNumDice();
-                nDie = g_pRules->m_pBaseItems->GetBaseItem(pWeapon->GetBaseItemType())->GetDieToRoll();
+                nNumDice = g_pRules->m_pBaseItemArray->GetBaseItem(pWeapon->GetBaseItemType())->GetNumDice();
+                nDie = g_pRules->m_pBaseItemArray->GetBaseItem(pWeapon->GetBaseItemType())->GetDieToRoll();
                 short nMaximum = nNumDice * nDie;
                 if (bCritical)
                 {
@@ -1510,7 +1510,7 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
             else
             {
                 nNumDice = g_pRules->GetBaseItemArray()->GetBaseItem(pWeapon->GetBaseItemType())->GetNumDice();
-                nDie = g_pRules->m_pBaseItems->GetBaseItem(pWeapon->GetBaseItemType())->GetDieToRoll();
+                nDie = g_pRules->m_pBaseItemArray->GetBaseItem(pWeapon->GetBaseItemType())->GetDieToRoll();
             }
             nDamage = nNumDice * nDie;
         }
@@ -1683,9 +1683,9 @@ void CSWSCreatureStats::GetTotalDamageRange(CSWSCreature* pCreature,
 
     if (pCreature != NULL && pItem != NULL)
     {
-        CSWBaseItem* pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(pItem->GetBaseItemType());
+        CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType());
         nMinDamage = pBaseItem->m_nNumDice;
-        pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(pItem->GetBaseItemType());
+        pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType());
         nMaxDamage = nMinDamage * pBaseItem->m_nDieToRoll;
 
         if (pItem->GetBaseItem()->m_nRangedWeapon <= 0)
@@ -1927,7 +1927,7 @@ unsigned long CSWSCreatureStats::GetExpNeededForLevelUp()
 char CSWSCreatureStats::GetBaseFortSavingThrow()
 {
     char nBonus = 0;
-    for (int nClassIndex = 0; nClassIndex < m_nClassCount; ++nClassIndex)
+    for (int nClassIndex = 0; nClassIndex < m_nNumMultiClasses; ++nClassIndex)
     {
         CSWClass* pClass = &g_pRules->m_pClasses[GetClass((unsigned char)nClassIndex)];
         if (pClass != NULL)
@@ -1954,7 +1954,7 @@ char CSWSCreatureStats::GetBaseFortSavingThrow()
 char CSWSCreatureStats::GetBaseWillSavingThrow()
 {
     unsigned char nBonus = 0;
-    for (int nClassIndex = 0; nClassIndex < m_nClassCount; ++nClassIndex)
+    for (int nClassIndex = 0; nClassIndex < m_nNumMultiClasses; ++nClassIndex)
     {
         CSWClass* pClass = &g_pRules->m_pClasses[GetClass((unsigned char)nClassIndex)];
         if (pClass != NULL)
@@ -1981,7 +1981,7 @@ char CSWSCreatureStats::GetBaseWillSavingThrow()
 char CSWSCreatureStats::GetBaseReflexSavingThrow()
 {
     char nBonus = 0;
-    for (int nClassIndex = 0; nClassIndex < m_nClassCount; ++nClassIndex)
+    for (int nClassIndex = 0; nClassIndex < m_nNumMultiClasses; ++nClassIndex)
     {
         CSWClass* pClass = &g_pRules->m_pClasses[GetClass((unsigned char)nClassIndex)];
         if (pClass != NULL)
@@ -2089,7 +2089,7 @@ void CSWSCreatureStats::ReadSpellsFromGff(CResGFF* pRes, CResStruct* pStruct)
     BOOL bSuccess;
     if (pRes->GetList(&lClassList, pStruct, "ClassList"))
     {
-        for (int nClass = 0; nClass < m_nClassCount; ++nClass)
+        for (int nClass = 0; nClass < m_nNumMultiClasses; ++nClass)
         {
             if (pRes->GetListElement(&cClassStruct, &lClassList, nClass))
             {
@@ -2185,7 +2185,7 @@ void CSWSCreatureStats::SaveClassInfo(CResGFF* pRes, CResStruct* pStruct)
             pRes->WriteFieldBYTE(&cLevelStatStruct, pLevelStats->GetHitDie(), "LvlStatHitDie");
             pRes->WriteFieldBYTE(&cLevelStatStruct, pLevelStats->GetForceDie(), "LvlStatForce");
             pRes->WriteFieldBYTE(&cLevelStatStruct, pLevelStats->GetClass(), "LvlStatClass");
-            unsigned short nKnownSpells = (unsigned char)pLevelStats->m_lstSpellsAdded[0].num;
+            unsigned short nKnownSpells = (unsigned char)pLevelStats->m_pAddedKnownSpellList[0].num;
             if (nKnownSpells)
             {
                 CExoString sList;
@@ -2198,7 +2198,7 @@ void CSWSCreatureStats::SaveClassInfo(CResGFF* pRes, CResStruct* pStruct)
                         pLevelStats->GetKnownSpell(0, nSpell), "Spell");
                 }
             }
-            unsigned short nRemovedSpells = (unsigned char)pLevelStats->m_lstSpellsRemoved[0].num;
+            unsigned short nRemovedSpells = (unsigned char)pLevelStats->m_pRemovedKnownSpellList[0].num;
             if (nRemovedSpells)
             {
                 CExoString sList;
@@ -2247,18 +2247,18 @@ void CSWSCreatureStats::SaveClassInfo(CResGFF* pRes, CResStruct* pStruct)
             pRes->WriteFieldWORD(&cFeatStruct, GetFeat(nFeat), "Feat");
         }
     }
-    if (m_pSpellLikeAbilities->num > 0)
+    if (m_pSpellLikeAbilityList->num > 0)
     {
         pRes->AddList(&lSpecAbilityList, pStruct, "SpecAbilityList");
-        for (int nAbility = 0; nAbility < m_pSpellLikeAbilities->num; ++nAbility)
+        for (int nAbility = 0; nAbility < m_pSpellLikeAbilityList->num; ++nAbility)
         {
             pRes->AddListElement(&cAbilityStruct, &lSpecAbilityList, GFF_SPECIAL_ABILITY);
             pRes->WriteFieldWORD(&cAbilityStruct,
-                m_pSpellLikeAbilities->element[nAbility].m_nSpell, "Spell");
+                m_pSpellLikeAbilityList->element[nAbility].m_nSpell, "Spell");
             pRes->WriteFieldBYTE(&cAbilityStruct,
-                m_pSpellLikeAbilities->element[nAbility].m_nSpellFlags, "SpellFlags");
+                m_pSpellLikeAbilityList->element[nAbility].m_nSpellFlags, "SpellFlags");
             pRes->WriteFieldBYTE(&cAbilityStruct,
-                m_pSpellLikeAbilities->element[nAbility].m_nLevel, "SpellCasterLevel");
+                m_pSpellLikeAbilityList->element[nAbility].m_nLevel, "SpellCasterLevel");
         }
     }
 }
@@ -2336,7 +2336,7 @@ void CSWSCreatureStats::SetExperience(unsigned long nExperience, BOOL bUseThresh
 // PC 0x005AF6A0  Xbox 0x001A8030
 void CSWSCreatureStats::AddExperience(unsigned long nExperience)
 {
-    unsigned char nClassCount = m_nClassCount;
+    unsigned char nClassCount = m_nNumMultiClasses;
     if (nClassCount > 1)
     {
         double fPenalty = 0.0;
@@ -2405,7 +2405,7 @@ BOOL CSWSCreatureStats::GetCanUseSkill(unsigned char nSkill)
 
     if (g_pRules->m_pSkills[nBaseSkill].m_bUntrained)
     {
-        for (unsigned char nClassIndex = 0; nClassIndex < m_nClassCount; nClassIndex++)
+        for (unsigned char nClassIndex = 0; nClassIndex < m_nNumMultiClasses; nClassIndex++)
         {
             if (g_pRules->m_pClasses[GetClass(nClassIndex)].IsSkillUseable(nSkill))
             {
@@ -2657,7 +2657,7 @@ void CSWSCreatureStats::AddFeat(unsigned short nFeat)
             {
                 CFeatUseListEntry* pFeatUse = new CFeatUseListEntry;
                 pFeatUse->m_nFeat = nFeat;
-                pFeatUse->m_nUses = 0;
+                pFeatUse->m_nUsedToday = 0;
                 m_lstFeatUses.Add(pFeatUse);
             }
         }
@@ -2713,7 +2713,7 @@ unsigned char CSWSCreatureStats::GetEffectiveCRForPotentialLevel()
         if (g_pRules != NULL)
         {
             nEffectiveCR = 0;
-            for (unsigned char nMultiClass = 0; nMultiClass < m_nClassCount; ++nMultiClass)
+            for (unsigned char nMultiClass = 0; nMultiClass < m_nNumMultiClasses; ++nMultiClass)
             {
                 CSWClass* pClass = &g_pRules->m_pClasses[GetClass(nMultiClass)];
                 unsigned char nClassLevel = GetClassLevel(nMultiClass, 0);
@@ -2765,7 +2765,7 @@ unsigned char CSWSCreatureStats::GetFeatRemainingUses(unsigned short nFeat)
 
         if (bFound && pFeatUse != NULL)
         {
-            unsigned char nRemainingUses = pFeat->m_nUsesPerDay - pFeatUse->m_nUses;
+            unsigned char nRemainingUses = pFeat->m_nUsesPerDay - pFeatUse->m_nUsedToday;
             return min(max(nRemainingUses, 0), CSWFeat::MAX_FEAT_USES);
         }
         return CSWFeat::MAX_FEAT_USES;
@@ -2780,7 +2780,7 @@ void CSWSCreatureStats::ResetFeatRemainingUses()
         CFeatUseListEntry* pFeatUse = m_lstFeatUses[i];
         if (pFeatUse != NULL)
         {
-            pFeatUse->m_nUses = 0;
+            pFeatUse->m_nUsedToday = 0;
         }
     }
 }
@@ -2792,7 +2792,7 @@ void CSWSCreatureStats::DecrementFeatRemainingUses(unsigned short nFeat)
         CFeatUseListEntry* pFeatUse = m_lstFeatUses[i];
         if (pFeatUse->m_nFeat == nFeat)
         {
-            ++pFeatUse->m_nUses;
+            ++pFeatUse->m_nUsedToday;
         }
     }
 }
@@ -2831,14 +2831,14 @@ unsigned char CSWSCreatureStats_ClassInfo::GetMaxSpellsPerDayLeft(unsigned char 
     {
         return 0;
     }
-    return m_nAdditionalSpellCounts[nSpellLevel];
+    return m_nMaxSpellsPerDayLeft[nSpellLevel];
 }
 // Dead code: not in the PC executable
 void CSWSCreatureStats_ClassInfo::SetMaxSpellsPerDayLeft(unsigned char nSpellLevel, unsigned char nSpells)
 {
     if (nSpellLevel < NUM_SPELL_LEVELS)
     {
-        m_nAdditionalSpellCounts[nSpellLevel] = nSpells;
+        m_nMaxSpellsPerDayLeft[nSpellLevel] = nSpells;
     }
 }
 // Dead code: not in the PC executable
@@ -2866,7 +2866,7 @@ unsigned long CSWSCreatureStats::GetKnownSpell(unsigned char nClass,
                                      unsigned char nSpellLevel,
                                      unsigned char nSpellIndex)
 {
-    if (nClass >= m_nClassCount)
+    if (nClass >= m_nNumMultiClasses)
     {
         return -1;
     }
@@ -2905,7 +2905,7 @@ void CSWSCreatureStats::RemoveFeat(unsigned short nFeat)
 void CSWSCreatureStats::AddKnownSpell(unsigned char nClass,
                                       unsigned long nSpell)
 {
-    if (nClass < m_nClassCount)
+    if (nClass < m_nNumMultiClasses)
     {
         if (g_pRules->m_pSpellArray->GetSpell(nSpell) != NULL)
         {
@@ -2949,7 +2949,7 @@ BOOL CSWSCreatureStats::GetCreatureHasTalent(int nTalentType, int nTalent)
         }
 
         BOOL bHasTalent = FALSE;
-        for (unsigned char nClass = 0; nClass < m_nClassCount; nClass++)
+        for (unsigned char nClass = 0; nClass < m_nNumMultiClasses; nClass++)
         {
             if (CSWClass::IsJedi(GetClass(nClass)))
             {
@@ -2994,7 +2994,7 @@ void CSWSCreatureStats::LevelUp(CSWLevelStats* pLevelStats, BOOL bStoreLevelStat
     if (bStoreLevelStats)
         m_lstLevelStats.Add(pLevelStats);
 
-    for (unsigned char i = 0; i < m_nClassCount; ++i)
+    for (unsigned char i = 0; i < m_nNumMultiClasses; ++i)
     {
         if (GetClass(i) == (unsigned char)pLevelStats->m_nClass)
         {
@@ -3005,8 +3005,8 @@ void CSWSCreatureStats::LevelUp(CSWLevelStats* pLevelStats, BOOL bStoreLevelStat
     }
     if (bNewClass)
     {
-        ++m_nClassCount;
-        nClass = m_nClassCount - 1;
+        ++m_nNumMultiClasses;
+        nClass = m_nNumMultiClasses - 1;
         SetClass(nClass, pLevelStats->m_nClass);
         SetClassLevel(nClass, 1);
     }
@@ -3048,10 +3048,10 @@ void CSWSCreatureStats::LevelUp(CSWLevelStats* pLevelStats, BOOL bStoreLevelStat
     m_nSkillPoints = pLevelStats->m_nSkillPoints;
     for (unsigned char nFeat = 0; nFeat < (unsigned short)pLevelStats->m_lstFeats.num; ++nFeat)
         AddFeat(pLevelStats->m_lstFeats[nFeat]);
-    for (unsigned char nSpell = 0; nSpell < (unsigned char)pLevelStats->m_lstSpellsRemoved[0].num; ++nSpell)
-        RemoveKnownSpell(nClass, pLevelStats->m_lstSpellsRemoved[0][nSpell]);
-    for (unsigned char nSpell = 0; nSpell < (unsigned char)pLevelStats->m_lstSpellsAdded[0].num; ++nSpell)
-        AddKnownSpell(nClass, pLevelStats->m_lstSpellsAdded[0][nSpell]);
+    for (unsigned char nSpell = 0; nSpell < (unsigned char)pLevelStats->m_pRemovedKnownSpellList[0].num; ++nSpell)
+        RemoveKnownSpell(nClass, pLevelStats->m_pRemovedKnownSpellList[0][nSpell]);
+    for (unsigned char nSpell = 0; nSpell < (unsigned char)pLevelStats->m_pAddedKnownSpellList[0].num; ++nSpell)
+        AddKnownSpell(nClass, pLevelStats->m_pAddedKnownSpellList[0][nSpell]);
 
     CSWSCreature* pCreature = m_pCreature;
     pCreature->SetCurrentHitPoints(pCreature->GetMaxHitPoints(1));
@@ -3078,7 +3078,7 @@ void CSWSCreatureStats::LevelDown(CSWLevelStats* pLevelStats)
     {
         if (nClass == CLASS_TYPE_INVALID)
         {
-            --m_nClassCount;
+            --m_nNumMultiClasses;
             SetClass(nClass, 0);
         }
         else
@@ -3090,7 +3090,7 @@ void CSWSCreatureStats::LevelDown(CSWLevelStats* pLevelStats)
     if ((GetClassLevel(nClass, 0) < 1 && nClass == CLASS_TYPE_INVALID) ||
         GetNumClasses() != nNumClasses)
     {
-        --m_nClassCount;
+        --m_nNumMultiClasses;
         SetClass(nClass, 0);
     }
 #endif
@@ -3128,15 +3128,15 @@ void CSWSCreatureStats::LevelDown(CSWLevelStats* pLevelStats)
         RemoveFeat(pLevelStats->m_lstFeats[nFeat]);
     }
     for (unsigned char nSpell = 0;
-         nSpell < (unsigned char)pLevelStats->m_lstSpellsAdded[0].num; ++nSpell)
+         nSpell < (unsigned char)pLevelStats->m_pAddedKnownSpellList[0].num; ++nSpell)
     {
-        RemoveKnownSpell(nClass, pLevelStats->m_lstSpellsAdded[0][nSpell]);
+        RemoveKnownSpell(nClass, pLevelStats->m_pAddedKnownSpellList[0][nSpell]);
     }
     for (unsigned char nRemovedSpell = 0;
-         nRemovedSpell < (unsigned char)pLevelStats->m_lstSpellsRemoved[0].num;
+         nRemovedSpell < (unsigned char)pLevelStats->m_pRemovedKnownSpellList[0].num;
          ++nRemovedSpell)
     {
-        AddKnownSpell(nClass, pLevelStats->m_lstSpellsRemoved[0][nRemovedSpell]);
+        AddKnownSpell(nClass, pLevelStats->m_pRemovedKnownSpellList[0][nRemovedSpell]);
     }
     m_lstLevelStats.Remove(pLevelStats);
     delete pLevelStats;
@@ -3243,14 +3243,14 @@ int CSWSCreatureStats::GetCreatureTalentRandomSpecialAbility(
     CExoArrayList<int>* pTalents = new CExoArrayList<int>(0);
     CExoArrayList<int>* pLevels = new CExoArrayList<int>(0);
     int nMaxCR = TALENT_INITIAL_MAX_CR;
-    if (m_pSpellLikeAbilities->num > 0)
+    if (m_pSpellLikeAbilityList->num > 0)
     {
-        for (int nAbility = 0; nAbility < m_pSpellLikeAbilities->num; ++nAbility)
+        for (int nAbility = 0; nAbility < m_pSpellLikeAbilityList->num; ++nAbility)
         {
-            int nSpell = (*m_pSpellLikeAbilities)[nAbility].m_nSpell;
-            if ((*m_pSpellLikeAbilities)[nAbility].m_nSpellFlags)
+            int nSpell = (*m_pSpellLikeAbilityList)[nAbility].m_nSpell;
+            if ((*m_pSpellLikeAbilityList)[nAbility].m_nSpellFlags)
             {
-                unsigned char nLevel = (*m_pSpellLikeAbilities)[nAbility].m_nLevel;
+                unsigned char nLevel = (*m_pSpellLikeAbilityList)[nAbility].m_nLevel;
                 CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpell);
                 if (pSpell != NULL &&
                     CheckPowerSuitability(nSpell, pSpell, nFilter, nSelection,
@@ -3568,7 +3568,7 @@ int CSWSCreatureStats::GetCreatureTalentRandomPower(
     unsigned char& nClass, int nExclusion, int nExcludedPower)
 {
     int bFound = FALSE;
-    for (int nClassIndex = 0; nClassIndex < m_nClassCount; ++nClassIndex)
+    for (int nClassIndex = 0; nClassIndex < m_nNumMultiClasses; ++nClassIndex)
     {
             unsigned char nClassType = GetClass((unsigned char)nClassIndex);
             if (CSWClass::IsJedi((int)nClassType) != 0)
@@ -3659,7 +3659,7 @@ inline int CSWSCreatureStats::GetNumBonusFeats()
 BOOL CSWSCreatureStats::CanChooseSpell(unsigned long nSpell, unsigned char nMax,
                                    CExoArrayList<unsigned long>* pList)
 {
-    unsigned char nClass = m_nClassCount - 1;
+    unsigned char nClass = m_nNumMultiClasses - 1;
     CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpell);
     if (pSpell == NULL)
     {
@@ -3756,7 +3756,7 @@ BOOL CSWSCreatureStats::FeatRequirementsMet(unsigned short nFeat,  // PC 0x005AF
         unsigned char i = 0;
         while (!bSpellLevelMet)
         {
-            if (i >= m_nClassCount)
+            if (i >= m_nNumMultiClasses)
             {
                 break;
             }
@@ -4056,10 +4056,10 @@ int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
         CResList lSpellsPerDayList;
         if (pRes->GetListCount(&lClassList) == 0)
             return LOAD_STATS_EMPTY_CLASS_LIST;
-        m_nClassCount = pRes->GetListCount(&lClassList);
-        if (m_nClassCount > MAX_CLASSES)
-            m_nClassCount = MAX_CLASSES;
-        for (unsigned char nClassIndex = 0; nClassIndex < m_nClassCount; ++nClassIndex)
+        m_nNumMultiClasses = pRes->GetListCount(&lClassList);
+        if (m_nNumMultiClasses > MAX_CLASSES)
+            m_nNumMultiClasses = MAX_CLASSES;
+        for (unsigned char nClassIndex = 0; nClassIndex < m_nNumMultiClasses; ++nClassIndex)
         {
             if (pRes->GetListElement(&cClassStruct, &lClassList, nClassIndex))
             {
@@ -4092,7 +4092,7 @@ int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
                             if (nSpellLevel < CSWSCreatureStats_ClassInfo::NUM_SPELL_LEVELS)
                             {
                                 m_aClassInfo[nClassIndex].m_nSpellsPerDayLeft[nSpellLevel] = nSpells;
-                                m_aClassInfo[nClassIndex].m_nAdditionalSpellCounts[nSpellLevel] = nSpells;
+                                m_aClassInfo[nClassIndex].m_nMaxSpellsPerDayLeft[nSpellLevel] = nSpells;
                             }
                         }
                     }
@@ -4100,15 +4100,15 @@ int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
             }
         }
 
-        if (m_nClassCount > 2 && GetClass(2) == CSWClass::CCLASS_INVALID)
-            m_nClassCount = 2;
-        if (m_nClassCount > 1 && GetClass(1) == CSWClass::CCLASS_INVALID)
-            m_nClassCount = 1;
+        if (m_nNumMultiClasses > 2 && GetClass(2) == CSWClass::CCLASS_INVALID)
+            m_nNumMultiClasses = 2;
+        if (m_nNumMultiClasses > 1 && GetClass(1) == CSWClass::CCLASS_INVALID)
+            m_nNumMultiClasses = 1;
     }
     else if (GetClassLevel(0, 0) == 0)
         return LOAD_STATS_MISSING_CLASS;
-    if ((m_nClassCount > 1 && GetClass(0) == GetClass(1)) ||
-        (m_nClassCount > 2 && (GetClass(0) == GetClass(2) ||
+    if ((m_nNumMultiClasses > 1 && GetClass(0) == GetClass(1)) ||
+        (m_nNumMultiClasses > 2 && (GetClass(0) == GetClass(2) ||
                               GetClass(1) == GetClass(2))))
         return LOAD_STATS_INVALID_CLASS;
     m_nWillSaveBonus = pRes->ReadFieldSHORT(pStruct, "willbonus", bSuccess,
@@ -4157,7 +4157,7 @@ int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
                                 int nSpellId = pRes->ReadFieldWORD(&cSpellStruct,
                                     "Spell", bSuccess, (unsigned short)CSWSpell::SPELL_INVALID);
                                 if (nSpellId != CSWSpell::SPELL_INVALID)
-                                    pLevelStats->m_lstSpellsAdded[nSpellLevel].Add(nSpellId);
+                                    pLevelStats->m_pAddedKnownSpellList[nSpellLevel].Add(nSpellId);
                             }
                         }
                     }
@@ -4173,7 +4173,7 @@ int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
                                 int nSpellId = pRes->ReadFieldWORD(&cSpellStruct,
                                     "Spell", bSuccess, (unsigned short)CSWSpell::SPELL_INVALID);
                                 if (nSpellId != CSWSpell::SPELL_INVALID)
-                                    pLevelStats->m_lstSpellsRemoved[nSpellLevel].Add(nSpellId);
+                                    pLevelStats->m_pRemovedKnownSpellList[nSpellLevel].Add(nSpellId);
                             }
                         }
                     }
@@ -4865,7 +4865,7 @@ void CSWSCreatureStats::AutoLevelup(BOOL bFeedback)
                     GetSimpleAlignmentGoodEvil() != ALIGNMENT_EVIL, nRecommended);
                 if (nSpell != -1 && CanChooseSpell(nSpell, nLeft, &lstSpells))
                 {
-                    pLevelStats->m_lstSpellsAdded[0].Add(nSpell);
+                    pLevelStats->m_pAddedKnownSpellList[0].Add(nSpell);
                     lstSpells.Add(nSpell);
                     --nLeft;
                 }
@@ -4893,7 +4893,7 @@ unsigned short CSWSCreatureStats::GetNumberKnownSpells(
     {
         EXOLOG("CSWSCreatureStats::GetNumberKnownSpells() feats contains %d\n", m_lstFeats.Contains(0));
     }
-    if (nClass >= m_nClassCount)
+    if (nClass >= m_nNumMultiClasses)
     {
         return 0;
     }
@@ -4928,13 +4928,13 @@ BOOL CSWSCreatureStats::CanLevelUp()
 void CSWSCreatureStats::SetSpellLikeAbilityReady(
     unsigned long nSpell, unsigned char bReady, unsigned char nClass)
 {
-    for (int nIndex = 0; nIndex < m_pSpellLikeAbilities->num; ++nIndex)
+    for (int nIndex = 0; nIndex < m_pSpellLikeAbilityList->num; ++nIndex)
     {
-        if ((*m_pSpellLikeAbilities)[nIndex].m_nSpell == nSpell &&
-            (*m_pSpellLikeAbilities)[nIndex].m_nSpellFlags != bReady &&
-            (*m_pSpellLikeAbilities)[nIndex].m_nLevel == nClass)
+        if ((*m_pSpellLikeAbilityList)[nIndex].m_nSpell == nSpell &&
+            (*m_pSpellLikeAbilityList)[nIndex].m_nSpellFlags != bReady &&
+            (*m_pSpellLikeAbilityList)[nIndex].m_nLevel == nClass)
         {
-            (*m_pSpellLikeAbilities)[nIndex].m_nSpellFlags = bReady;
+            (*m_pSpellLikeAbilityList)[nIndex].m_nSpellFlags = bReady;
             break;
         }
     }
@@ -4942,9 +4942,9 @@ void CSWSCreatureStats::SetSpellLikeAbilityReady(
 // Dead code: not in the PC executable
 void CSWSCreatureStats::ResetSpellLikeAbilities()
 {
-    for (int nIndex = 0; nIndex < m_pSpellLikeAbilities->num; ++nIndex)
+    for (int nIndex = 0; nIndex < m_pSpellLikeAbilityList->num; ++nIndex)
     {
-        (*m_pSpellLikeAbilities)[nIndex].m_nSpellFlags = 1;
+        (*m_pSpellLikeAbilityList)[nIndex].m_nSpellFlags = 1;
     }
 }
 // PC 0x005A68E0  Xbox 0x0019F430
@@ -4953,7 +4953,7 @@ BOOL CSWSCreatureStats::GetIsInSpellLikeAbilityList(unsigned long nSpell)
     CExoArrayList<CSWSStats_SpellLikeAbility>* pAbilities;
     int i = 0;
 
-    pAbilities = m_pSpellLikeAbilities;
+    pAbilities = m_pSpellLikeAbilityList;
     if (pAbilities->num > 0)
     {
         while ((*pAbilities)[i].m_nSpell != nSpell ||
@@ -5016,7 +5016,7 @@ BOOL CSWSCreatureStats::GetEffectImmunity(unsigned char nImmunityType,
         nCreatorAlignment = -1;
     }
 
-    CExoArrayList<CGameEffect*>* pEffects = &m_pCreature->m_lstEffects;
+    CExoArrayList<CGameEffect*>* pEffects = &m_pCreature->m_appliedEffects;
     for (int i = m_nImmunityEffectIndex; i < pEffects->num; ++i)
     {
         CGameEffect* pEffect = (*pEffects)[i];
@@ -5136,14 +5136,14 @@ int CSWSCreatureStats::GetEffectLinkImmunity(CGameEffect* pEffect)
 // PC 0x005A6D80  Xbox 0x0019F8E0
 void CSWSCreatureStats::AdjustSpellUsesPerDay()
 {
-    for (unsigned char nMultiClass = 0; nMultiClass < m_nClassCount; ++nMultiClass)
+    for (unsigned char nMultiClass = 0; nMultiClass < m_nNumMultiClasses; ++nMultiClass)
     {
         if (CSWClass::IsJedi((int)GetClass(nMultiClass)))
         {
-            unsigned char nOldSpellGain = m_aClassInfo[nMultiClass].m_nAdditionalSpellCounts[0];
+            unsigned char nOldSpellGain = m_aClassInfo[nMultiClass].m_nMaxSpellsPerDayLeft[0];
             unsigned char nSpellGain = GetSpellGainWithBonus(nMultiClass, 0);
             char nChange = nSpellGain - nOldSpellGain;
-            m_aClassInfo[nMultiClass].m_nAdditionalSpellCounts[0] = nSpellGain;
+            m_aClassInfo[nMultiClass].m_nMaxSpellsPerDayLeft[0] = nSpellGain;
             if (nChange < 0)
             {
                 if (nChange < m_aClassInfo[nMultiClass].m_nSpellsPerDayLeft[0])
@@ -5162,11 +5162,11 @@ void CSWSCreatureStats::AdjustSpellUsesPerDay()
 unsigned char CSWSCreatureStats::GetSpellLikeAbilityCasterLevel(
     unsigned long nSpell)
 {
-    for (int nIndex = 0; nIndex < m_pSpellLikeAbilities->num; ++nIndex)
+    for (int nIndex = 0; nIndex < m_pSpellLikeAbilityList->num; ++nIndex)
     {
-        if ((*m_pSpellLikeAbilities)[nIndex].m_nSpell == nSpell)
+        if ((*m_pSpellLikeAbilityList)[nIndex].m_nSpell == nSpell)
         {
-            return (*m_pSpellLikeAbilities)[nIndex].m_nLevel;
+            return (*m_pSpellLikeAbilityList)[nIndex].m_nLevel;
         }
     }
     return 0xFF;
@@ -5292,7 +5292,7 @@ int CSWSCreatureStats::GetUnarmedDamageRoll(CSWSObject* pTarget)
 BOOL CSWSCreatureStats::HasSpell(unsigned char nSpellLevel,
                                unsigned long nSpell, BOOL bCheckForcePoints)
 {
-    unsigned char nClassCount = m_nClassCount;
+    unsigned char nClassCount = m_nNumMultiClasses;
     BOOL bHasSpell = FALSE;
     BOOL bResult = FALSE;
     for (unsigned char nClass = 0; nClass < nClassCount; ++nClass)
@@ -5335,7 +5335,7 @@ void CSWSCreatureStats::CalcLevelUpNumberFeats(unsigned char nClass,
                                              unsigned char& nNormalFeats,
                                              unsigned char& nBonusFeats)
 {
-    unsigned char nMultiClass = m_nClassCount - 1;
+    unsigned char nMultiClass = m_nNumMultiClasses - 1;
     CSWClass* pClass = &g_pRules->m_pClasses[GetClassLeveledUpIn()];
     unsigned char nLevel = GetClassLevel(nMultiClass, 0) + 1;
 
@@ -5370,7 +5370,7 @@ void CSWSCreatureStats::SetNormalBonusFlags(unsigned short nFeat,
 // PC 0x005A4E90  Xbox 0x0019D8F0
 unsigned char CSWSCreatureStats::GetClass(unsigned char nClass)
 {
-    if (nClass >= m_nClassCount)
+    if (nClass >= m_nNumMultiClasses)
     {
         return 0xFF;
     }
@@ -5422,7 +5422,7 @@ int CSWSCreatureStats::ResolveSpecialAttackAttackBonus(CSWSCreature* pTarget)
 // Dead code: not in the PC executable
 unsigned char CSWSCreatureStats::GetIsClass(unsigned char nClass)
 {
-    for (unsigned char nMultiClass = 0; nMultiClass < m_nClassCount; ++nMultiClass)
+    for (unsigned char nMultiClass = 0; nMultiClass < m_nNumMultiClasses; ++nMultiClass)
     {
         if (GetClass(nMultiClass) == nClass)
         {
@@ -5470,7 +5470,7 @@ int CSWSCreatureStats::ResolveSpecialAttackDamageBonus(CSWSCreature* pTarget)
 unsigned char CSWSCreatureStats::GetClassLevel(unsigned char nClass,
                                                BOOL bExcludeNegativeLevels)
 {
-    if (nClass >= m_nClassCount)
+    if (nClass >= m_nNumMultiClasses)
     {
         return 0;
     }
@@ -5493,7 +5493,7 @@ unsigned char CSWSCreatureStats::GetClassLevel(unsigned char nClass,
 // PC 0x005A50E0  Xbox 0x0019DB40
 unsigned char CSWSCreatureStats::GetClassNegativeLevels(unsigned char nClass)
 {
-    if (nClass >= m_nClassCount)
+    if (nClass >= m_nNumMultiClasses)
     {
         return 0;
     }
@@ -5520,7 +5520,7 @@ int CSWSCreatureStats::GetCriticalHitRoll(BOOL bOffHand)
         CSWSItem* pWeapon = m_pCreature->m_pInventory->GetItemInSlot(
             INVENTORY_SLOT_RIGHTHAND);
         if (bOffHand && pWeapon != NULL &&
-            g_pRules->m_pBaseItems->GetBaseItem(pWeapon->GetBaseItemType())->m_nWeaponWield != 3)
+            g_pRules->m_pBaseItemArray->GetBaseItem(pWeapon->GetBaseItemType())->m_nWeaponWield != 3)
         {
             pWeapon = m_pCreature->m_pInventory->GetItemInSlot(
                 INVENTORY_SLOT_LEFTHAND);
@@ -5538,7 +5538,7 @@ int CSWSCreatureStats::GetCriticalHitRoll(BOOL bOffHand)
         }
         else
         {
-            nThreat = g_pRules->m_pBaseItems->GetBaseItem(pWeapon->GetBaseItemType())->m_nCritThreat;
+            nThreat = g_pRules->m_pBaseItemArray->GetBaseItem(pWeapon->GetBaseItemType())->m_nCritThreat;
             CSWItemProperty* pProperty = NULL;
             if (pWeapon->GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_KEEN, 0))
             {
@@ -5588,7 +5588,7 @@ int CSWSCreatureStats::GetCriticalHitMultiplier(BOOL bOffHand)
         pWeapon = GetCreature()->GetInventory()->GetItemInSlot(
             INVENTORY_SLOT_RIGHTHAND);
         if (pWeapon != NULL &&
-            g_pRules->m_pBaseItems->GetBaseItem(pWeapon->GetBaseItemType())->m_nWeaponWield !=
+            g_pRules->m_pBaseItemArray->GetBaseItem(pWeapon->GetBaseItemType())->m_nWeaponWield !=
                 CSWBaseItem::WIELD_DOUBLE_WEAPON)
         {
             pWeapon = GetCreature()->GetInventory()->GetItemInSlot(
@@ -5604,7 +5604,7 @@ int CSWSCreatureStats::GetCriticalHitMultiplier(BOOL bOffHand)
     if (pWeapon != NULL)
     {
         nCriticalHitMultiplier =
-            g_pRules->m_pBaseItems->GetBaseItem(pWeapon->GetBaseItemType())->m_nCritHitMult;
+            g_pRules->m_pBaseItemArray->GetBaseItem(pWeapon->GetBaseItemType())->m_nCritHitMult;
     }
 
     return nCriticalHitMultiplier;
@@ -5667,7 +5667,7 @@ CExoString CSWSCreatureStats::GetRaceString()
 // PC 0x005A53B0  Xbox 0x0019DE10
 CExoString CSWSCreatureStats::GetClassString(unsigned char nClass)
 {
-    if (nClass >= m_nClassCount)
+    if (nClass >= m_nNumMultiClasses)
     {
         return CExoString("");
     }
@@ -5682,7 +5682,7 @@ CExoString CSWSCreatureStats::GetClassString(unsigned char nClass)
 void CSWSCreatureStats::SetClass(unsigned char nMultiClass,
                                  unsigned char nClass)
 {
-    if (nMultiClass < m_nClassCount)
+    if (nMultiClass < m_nNumMultiClasses)
     {
         m_aClassInfo[nMultiClass].m_nClass = nClass;
     }
@@ -5727,7 +5727,7 @@ inline void CSWSCreatureStats::RemoveKnownSpell(unsigned char nClass,
 void CSWSCreatureStats::SetClassNegativeLevels(unsigned char nClass,
                                                unsigned char nLevels)
 {
-    if (nClass < m_nClassCount)
+    if (nClass < m_nNumMultiClasses)
     {
         m_aClassInfo[nClass].m_nNegativeLevels = nLevels;
     }
@@ -5805,7 +5805,7 @@ unsigned char CSWSCreatureStats::GetSpellUsesLeft(
     unsigned long nSpell, unsigned char nMultiClass,
     unsigned char nSpellLevel, unsigned char nSpellIndex)
 {
-    if (nMultiClass >= m_nClassCount)
+    if (nMultiClass >= m_nNumMultiClasses)
     {
         return 0;
     }
@@ -5853,7 +5853,7 @@ BOOL CSWSCreatureStats::UnReadySpell(unsigned long nSpell)
 // Dead code: not in the PC executable
 void CSWSCreatureStats::DecrementSpellsPerDayLeft(unsigned char nMultiClass, unsigned char nSpellLevel)
 {
-    if (nMultiClass < m_nClassCount)
+    if (nMultiClass < m_nNumMultiClasses)
     {
         m_aClassInfo[nMultiClass].DecrementSpellsPerDayLeft(nSpellLevel);
     }
@@ -5861,7 +5861,7 @@ void CSWSCreatureStats::DecrementSpellsPerDayLeft(unsigned char nMultiClass, uns
 // Dead code: not in the PC executable
 void CSWSCreatureStats::IncrementSpellsPerDayLeft(unsigned char nMultiClass, unsigned char nSpellLevel)
 {
-    if (nMultiClass < m_nClassCount)
+    if (nMultiClass < m_nNumMultiClasses)
     {
         m_aClassInfo[nMultiClass].IncrementSpellsPerDayLeft(nSpellLevel);
     }
@@ -5869,7 +5869,7 @@ void CSWSCreatureStats::IncrementSpellsPerDayLeft(unsigned char nMultiClass, uns
 // Dead code: not in the PC executable
 void CSWSCreatureStats::ResetSpellsPerDayLeft(unsigned char nMultiClass, unsigned char nSpellLevel)
 {
-    if (nMultiClass < m_nClassCount)
+    if (nMultiClass < m_nNumMultiClasses)
     {
         m_aClassInfo[nMultiClass].ResetSpellsPerDayLeft(nSpellLevel, GetSpellGainWithBonus(nMultiClass, nSpellLevel));
     }
@@ -5878,7 +5878,7 @@ void CSWSCreatureStats::ResetSpellsPerDayLeft(unsigned char nMultiClass, unsigne
 unsigned char CSWSCreatureStats::GetSpellsPerDayLeft(unsigned char nMultiClass,
                                                      unsigned char nSpellLevel)
 {
-    if (nMultiClass >= m_nClassCount)
+    if (nMultiClass >= m_nNumMultiClasses)
     {
         return 0;
     }
@@ -6169,7 +6169,7 @@ BOOL CSWSCreatureStats::HasForcePowerRequirments(unsigned long nSpell)
             return FALSE;
         }
     }
-    for (int nClass = 0; nClass < m_nClassCount; nClass++)
+    for (int nClass = 0; nClass < m_nNumMultiClasses; nClass++)
     {
         unsigned char nSpellLevel = pSpell->GetSpellLevel(GetClass(nClass));
         if (nSpellLevel != CSWSpell::SPELL_LEVEL_INVALID && nSpellLevel > GetClassLevel(nClass, 0))
@@ -6182,19 +6182,19 @@ BOOL CSWSCreatureStats::HasForcePowerRequirments(unsigned long nSpell)
 // PC 0x005A5D10  Xbox 0x0019E7B0
 void CSWSCreatureStats::AddClass(unsigned char nClass, unsigned char nLevel)
 {
-    if (m_nClassCount < MAX_CLASSES)
+    if (m_nNumMultiClasses < MAX_CLASSES)
     {
-        ++m_nClassCount;
+        ++m_nNumMultiClasses;
     }
 
-    unsigned char nMultiClass = m_nClassCount - 1;
-    if (nMultiClass < m_nClassCount)
+    unsigned char nMultiClass = m_nNumMultiClasses - 1;
+    if (nMultiClass < m_nNumMultiClasses)
     {
         m_aClassInfo[nMultiClass].m_nClass = nClass;
     }
 
-    nMultiClass = m_nClassCount - 1;
-    if (nMultiClass < m_nClassCount)
+    nMultiClass = m_nNumMultiClasses - 1;
+    if (nMultiClass < m_nNumMultiClasses)
     {
         m_aClassInfo[nMultiClass].m_nLevel = nLevel;
     }
@@ -6356,7 +6356,7 @@ unsigned char CSWSCreatureStats::GetLevel(BOOL bExcludeNegativeLevels)
 {
     int nLevel = 0;
 
-    for (int nClassIndex = 0; nClassIndex < m_nClassCount; ++nClassIndex)
+    for (int nClassIndex = 0; nClassIndex < m_nNumMultiClasses; ++nClassIndex)
     {
         nLevel += m_pCreature->m_pStats->GetClassLevel(
             (unsigned char)nClassIndex, bExcludeNegativeLevels);
@@ -6367,7 +6367,7 @@ unsigned char CSWSCreatureStats::GetLevel(BOOL bExcludeNegativeLevels)
 // PC 0x005A6060  Xbox 0x0019EBB0
 BOOL CSWSCreatureStats::GetIsJedi()
 {
-    for (int nClassIndex = 0; nClassIndex < m_nClassCount; nClassIndex++)
+    for (int nClassIndex = 0; nClassIndex < m_nNumMultiClasses; nClassIndex++)
     {
         int nClass = GetClass((unsigned char)nClassIndex);
         if (nClass == CSWClass::CCLASS_JEDIGUARDIAN ||
@@ -6385,7 +6385,7 @@ int CSWSCreatureStats::GetBaseAttackBonus()
 {
     int nBonus = 0;
 
-    for (int nClassIndex = 0; nClassIndex < m_nClassCount; ++nClassIndex)
+    for (int nClassIndex = 0; nClassIndex < m_nNumMultiClasses; ++nClassIndex)
     {
         unsigned char nLevel = GetClassLevel((unsigned char)nClassIndex, 0);
         CSWClass* pClass = &g_pRules->m_pClasses[GetClass((unsigned char)nClassIndex)];
@@ -6450,7 +6450,7 @@ CSWLevelStats* CSWSCreatureStats::GetLevelStats(unsigned char nLevel)
 // Dead code: not in the PC executable
 BOOL CSWSCreatureStats::GetHasLostClassAbilities(unsigned char nMultiClass)
 {
-    if (nMultiClass >= m_nClassCount)
+    if (nMultiClass >= m_nNumMultiClasses)
     {
         return FALSE;
     }
@@ -6459,7 +6459,7 @@ BOOL CSWSCreatureStats::GetHasLostClassAbilities(unsigned char nMultiClass)
 // Dead code: not in the PC executable
 void CSWSCreatureStats::SetHasLostClassAbilities(unsigned char nMultiClass, BOOL bLostClassAbilities)
 {
-    if (nMultiClass < m_nClassCount)
+    if (nMultiClass < m_nNumMultiClasses)
     {
         m_aClassInfo[nMultiClass].m_nClassData = bLostClassAbilities;
     }
@@ -6508,7 +6508,7 @@ BOOL CSWSCreatureStats::HasSpellPrereq(CSWSpell* pSpell,
             return FALSE;
         }
     }
-    return GetLevel(0) >= pSpell->GetSpellLevel(GetClass(m_nClassCount - 1));
+    return GetLevel(0) >= pSpell->GetSpellLevel(GetClass(m_nNumMultiClasses - 1));
 }
 // PC 0x005A7230  Xbox 0x0019FDB0
 BOOL CSWSCreatureStats::HasFeatPrereq(CSWFeat* pFeat,
@@ -6576,7 +6576,7 @@ BOOL CSWSCreatureStats::GetHasPowerFromItem(int nPower)
         {
             CSWSItem* pItem = pRepository->ItemListGetItem(nItem);
             if (pItem != NULL &&
-                g_pRules->m_pBaseItems->GetBaseItem(pItem->GetBaseItemType())->m_nEquipableSlots == 0 &&
+                g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType())->m_nEquipableSlots == 0 &&
                 pItem->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0))
             {
                 for (int nProperty = 0; nProperty < pItem->m_nActiveProperties; ++nProperty)
@@ -6632,7 +6632,7 @@ BOOL CSWSCreatureStats::GetItemDetailsForPower(int nPower,
             {
                 pItem = pRepository->ItemListGetItem(nItem);
                 if (pItem != NULL &&
-                    g_pRules->m_pBaseItems->GetBaseItem(pItem->GetBaseItemType())->m_nEquipableSlots == 0 &&
+                    g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType())->m_nEquipableSlots == 0 &&
                     pItem->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0))
                 {
                     for (nProperty = 0; nProperty < pItem->m_nActiveProperties; ++nProperty)

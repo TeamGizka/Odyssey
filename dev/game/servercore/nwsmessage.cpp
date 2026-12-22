@@ -55,7 +55,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
         return;
     }
     nPlayerLanguage =
-        g_pAppManager->m_pServerExoApp->GetPlayerLanguage(m_nRecipient);
+        g_pAppManager->m_pServerExoApp->GetPlayerLanguage(m_dwPlayerID);
     nModuleLanguage = g_pAppManager->m_pServerExoApp->GetModuleLanguage();
 
     if (lsString.GetStringLoc(nPlayerLanguage, &sString, nGender))

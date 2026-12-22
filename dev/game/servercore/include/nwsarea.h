@@ -456,12 +456,12 @@ public:
 
     void AddSubArea(CSWSObject* pObject)
     {
-        m_lstTriggerIds.Add(pObject->GetId());
+        m_aSubAreas.Add(pObject->GetId());
     }
 
     void RemoveSubArea(CGameObject* pObject)
     {
-        m_lstTriggerIds.Remove(pObject->GetId());
+        m_aSubAreas.Remove(pObject->GetId());
     }
     BOOL LoadArea(BOOL bLoadingGame);
     int ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
@@ -470,11 +470,11 @@ public:
     unsigned short GetLoadScreenID() { return m_nLoadScreenID; }
 
     int m_nPlayersInArea;
-    CExoArrayList<unsigned long> m_lstTrapObjectIds;
+    CExoArrayList<unsigned long> m_pTrapList;
 
     int m_nObjectByNameIndex;
-    unsigned long m_nLastHeartbeatDay;
-    unsigned long m_nLastHeartbeatTime;
+    unsigned long m_nLastHeartbeatScriptCalendarDay;
+    unsigned long m_nLastHeartbeatScriptTimeOfDay;
     CExoLinkedList<NWAreaExpansion_st> m_lstExpansions;
     CExoString m_sComments;
     CExoLocString m_lsName;
@@ -484,10 +484,10 @@ public:
     int m_nChanceFog;
     int m_nModSpotCheck;
     int m_nModListenCheck;
-    CExoArrayList<unsigned long> m_lstObjectIds;
+    CExoArrayList<unsigned long> m_aGameObjects;
     int m_nObjectIterator;
-    CExoArrayList<unsigned long> m_lstTriggerIds;
-    CPathfindInformation* m_pPathfindInformation;
+    CExoArrayList<unsigned long> m_aSubAreas;
+    CPathfindInformation* m_pSearchInfo;
     CPathfindInformation* m_pAreaPathfindInformation;
     CSWSAreaGridTransEntry* m_pGridTransTable;
     char m_anGridSearchState[0x14];
@@ -497,7 +497,7 @@ public:
     unsigned long m_oidExitingObject;
 
     int m_nCustomScriptEventId;
-    BOOL m_bTransitionCounted;
+    BOOL m_bInterAreaDFSVisited;
     CSWSScriptVarTable m_lScriptVars;
     CSWVarTable m_lVarTable;
     CSWSAmbientSound* m_pAmbientSound;
@@ -510,7 +510,7 @@ public:
     unsigned long m_nLastAIUpdateDay;
     unsigned long m_nLastAIUpdateTime;
 
-    unsigned char m_nWeatherOverride;
+    unsigned char m_nOverrideWeatherType;
 
     unsigned char m_nActiveWeather;
     unsigned char m_nLightingScheme;

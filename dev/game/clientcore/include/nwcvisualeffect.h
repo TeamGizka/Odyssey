@@ -52,7 +52,7 @@ public:
     BOOL m_bGroundEffect;
     BOOL m_bAttachWhenFinished;
     BOOL m_bNoExpirationDelay;
-    BOOL m_bShadows;
+    BOOL m_bAnimateWhilePaused;
 
     static CExoLinkedList<CAurObject> m_lstCachedVFX;
 };

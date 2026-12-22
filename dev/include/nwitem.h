@@ -173,7 +173,7 @@ public:
     unsigned char m_aUnmapped31[3];
     float m_fMaxAttackRange;
     float m_fPrefAttackDist;
-    char m_sItemClass[12];
+    char m_ItemClassResRefChunk[12];
     int m_nPartEnvMap;
     CResRef m_resDefaultIcon;
     CResRef m_resDefaultModel;
@@ -288,7 +288,7 @@ public:
     void SetDexBonus(char value) { m_nDexBonus = value; }
     void SetItemClass(const char* sClass)
     {
-        strncpy(m_sItemClass, sClass, 11);
+        strncpy(m_ItemClassResRefChunk, sClass, 11);
     }
 
     static const int INVALID_STAT_REF = -1;

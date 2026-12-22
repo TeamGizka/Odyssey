@@ -447,7 +447,7 @@ void CExoXboxStream::FadeAndStop(unsigned long nFadeTime)
     }
     if (m_pStream != NULL)
     {
-        m_nFadeStartTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+        m_nFadeStartTime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
         m_nFadeDuration = nFadeTime - EXOSOUND_MIN_FADE_TIME;
 
         DSENVELOPEDESC cEnvelope = { 0 };

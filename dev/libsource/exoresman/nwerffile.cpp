@@ -75,10 +75,10 @@ int CERFFile::ReadHeaderVariance(const CExoString& sFileName, void* pSignature)
             {
                 XCalculateSignatureUpdate(hSignature, (BYTE*)pString, 4);
                 XCalculateSignatureUpdate(hSignature, (BYTE*)pString->m_pText,
-                                          pString->m_nLength);
+                                          pString->m_nSize);
             }
 
-            m_lstStrings.AddTail(pString);
+            m_lstStringList.AddTail(pString);
         }
 
         for (unsigned long j = 0; j < m_nEntryCount; j++)
@@ -89,15 +89,15 @@ int CERFFile::ReadHeaderVariance(const CExoString& sFileName, void* pSignature)
             if (pSignature != NULL && hSignature != INVALID_HANDLE_VALUE)
             {
                 XCalculateSignatureUpdate(hSignature, (BYTE*)pKey, 16);
-                XCalculateSignatureUpdate(hSignature, (BYTE*)&pKey->m_nResId,
+                XCalculateSignatureUpdate(hSignature, (BYTE*)&pKey->m_nID,
                                           4);
-                XCalculateSignatureUpdate(hSignature, (BYTE*)&pKey->m_nResType,
+                XCalculateSignatureUpdate(hSignature, (BYTE*)&pKey->m_nType,
                                           2);
                 XCalculateSignatureUpdate(hSignature, (BYTE*)&pKey->m_nUnused,
                                           2);
             }
 
-            m_lstKeys.AddTail(pKey);
+            m_lstKeyList.AddTail(pKey);
         }
 
         for (unsigned long k = 0; k < m_nEntryCount; k++)
@@ -111,7 +111,7 @@ int CERFFile::ReadHeaderVariance(const CExoString& sFileName, void* pSignature)
                 XCalculateSignatureUpdate(hSignature, (BYTE*)&pRes->m_nSize, 4);
             }
 
-            m_lstResources.AddTail(pRes);
+            m_lstResList.AddTail(pRes);
         }
     }
 
@@ -135,21 +135,21 @@ int CERFFile::ReadHeaderVariance(const CExoString& sFileName)  // PC 0x005DD3C0
         {
             CERFString* pString = new CERFString;
             pString->Read(file);
-            m_lstStrings.AddTail(pString);
+            m_lstStringList.AddTail(pString);
         }
 
         for (unsigned long j = 0; j < m_nEntryCount; j++)
         {
             CERFKey* pKey = new CERFKey;
             pKey->Read(file);
-            m_lstKeys.AddTail(pKey);
+            m_lstKeyList.AddTail(pKey);
         }
 
         for (unsigned long k = 0; k < m_nEntryCount; k++)
         {
             CERFRes* pRes = new CERFRes;
             pRes->Read(file);
-            m_lstResources.AddTail(pRes);
+            m_lstResList.AddTail(pRes);
         }
     }
 
@@ -159,35 +159,35 @@ int CERFFile::ReadHeaderVariance(const CExoString& sFileName)  // PC 0x005DD3C0
 // PC 0x005DD5A0  Xbox 0x0014A500
 BOOL CERFFile::WriteStringTable()
 {
-    CExoFile* pFile = m_pFile;
+    CExoFile* pFile = m_pOutFile;
 
     if (pFile != NULL)
     {
-        unsigned long nCount = m_lstStrings.Count();
+        unsigned long nCount = m_lstStringList.Count();
         unsigned long nSize = 0;
         unsigned long nStart = pFile->GetOffset();
 
-        CExoLinkedListNode* pNode = m_lstStrings.GetHeadPos();
+        CExoLinkedListNode* pNode = m_lstStringList.GetHeadPos();
 
         while (pNode != NULL)
         {
-            CERFString* pString = m_lstStrings.GetAtPos(pNode);
-            nSize = pString->m_nLength + 8;
-            pString->Write(*m_pFile);
-            m_lstStrings.GetNext(pNode);
+            CERFString* pString = m_lstStringList.GetAtPos(pNode);
+            nSize = pString->m_nSize + 8;
+            pString->Write(*m_pOutFile);
+            m_lstStringList.GetNext(pNode);
         }
 
-        unsigned long nEnd = m_pFile->GetOffset();
-        m_pFile->Seek(8, 0);
-        m_pFile->Write(&nCount, 4, 1);
-        m_pFile->Write(&nSize, 4, 1);
-        int nPos = m_pFile->GetOffset() + 4;
-        m_pFile->Seek(nPos, 0);
+        unsigned long nEnd = m_pOutFile->GetOffset();
+        m_pOutFile->Seek(8, 0);
+        m_pOutFile->Write(&nCount, 4, 1);
+        m_pOutFile->Write(&nSize, 4, 1);
+        int nPos = m_pOutFile->GetOffset() + 4;
+        m_pOutFile->Seek(nPos, 0);
         m_nStringTablePos = nStart;
-        m_pFile->Write(&nStart, 4, 1);
-        m_nKeyListPos = nEnd;
-        m_pFile->Write(&nEnd, 4, 1);
-        m_pFile->SeekEnd();
+        m_pOutFile->Write(&nStart, 4, 1);
+        m_nKeyOffset = nEnd;
+        m_pOutFile->Write(&nEnd, 4, 1);
+        m_pOutFile->SeekEnd();
         return TRUE;
     }
 
@@ -202,9 +202,9 @@ BOOL CERFFile::Reset()
     }
     memset(this, 0, 160);
 
-    while (!m_lstStrings.IsEmpty())
+    while (!m_lstStringList.IsEmpty())
     {
-        CERFString* pString = m_lstStrings.RemoveHead();
+        CERFString* pString = m_lstStringList.RemoveHead();
 
         if (pString != NULL)
         {
@@ -212,9 +212,9 @@ BOOL CERFFile::Reset()
         }
     }
 
-    while (!m_lstKeys.IsEmpty())
+    while (!m_lstKeyList.IsEmpty())
     {
-        CERFKey* pKey = m_lstKeys.RemoveHead();
+        CERFKey* pKey = m_lstKeyList.RemoveHead();
 
         if (pKey != NULL)
         {
@@ -222,9 +222,9 @@ BOOL CERFFile::Reset()
         }
     }
 
-    while (!m_lstResources.IsEmpty())
+    while (!m_lstResList.IsEmpty())
     {
-        CERFRes* pRes = m_lstResources.RemoveHead();
+        CERFRes* pRes = m_lstResList.RemoveHead();
 
         if (pRes != NULL)
         {
@@ -243,8 +243,8 @@ CERFFile::~CERFFile()
 BOOL CERFString::Write(CExoFile& file)
 {
     file.Write(this, 4, 1);
-    file.Write(&m_nLength, 4, 1);
-    file.Write(m_pText, m_nLength, 1);
+    file.Write(&m_nSize, 4, 1);
+    file.Write(m_pText, m_nSize, 1);
     return TRUE;
 }
 // PC 0x005DD710  Xbox 0x0014AF90
@@ -258,15 +258,15 @@ void CERFFile::ExportFilesFromERF(const CExoString& sFileName,
     if (file.FileOpened())
     {
         CExoString sPath;
-        CExoLinkedListNode* pKeyPos = m_lstKeys.GetHeadPos();
-        CExoLinkedListNode* pResPos = m_lstResources.GetHeadPos();
+        CExoLinkedListNode* pKeyPos = m_lstKeyList.GetHeadPos();
+        CExoLinkedListNode* pResPos = m_lstResList.GetHeadPos();
 
         for (unsigned long i = 0; i < m_nEntryCount; i++)
         {
-            CERFKey* pKey = m_lstKeys.GetAtPos(pKeyPos);
-            CERFRes* pRes = m_lstResources.GetAtPos(pResPos);
-            sPath = sDirectory + pKey->m_sResRef;
-            CExoFile* pOut = new CExoFile(sPath, pKey->m_nResType, "wb");
+            CERFKey* pKey = m_lstKeyList.GetAtPos(pKeyPos);
+            CERFRes* pRes = m_lstResList.GetAtPos(pResPos);
+            sPath = sDirectory + pKey->m_sName;
+            CExoFile* pOut = new CExoFile(sPath, pKey->m_nType, "wb");
             pRes->CopyToFile(&file, pOut, hSignature);
             pOut->Flush();
 
@@ -276,8 +276,8 @@ void CERFFile::ExportFilesFromERF(const CExoString& sFileName,
             }
 
             delete pOut;
-            m_lstKeys.GetNext(pKeyPos);
-            m_lstResources.GetNext(pResPos);
+            m_lstKeyList.GetNext(pKeyPos);
+            m_lstResList.GetNext(pResPos);
         }
 
         if (pfnProgress != NULL)
@@ -295,16 +295,16 @@ inline CERFKey::~CERFKey()
         CExoFile* pFile = NULL;
         Write(*pFile);
     }
-    m_nResId = 0;
-    m_nResType = -1;
-    memset(m_sResRef, 0, 16);
+    m_nID = 0;
+    m_nType = -1;
+    memset(m_sName, 0, 16);
 }
 // Dead code: not in the PC executable
 BOOL CERFKey::Reset()
 {
-    m_nResId = 0;
-    m_nResType = -1;
-    memset(m_sResRef, 0, 16);
+    m_nID = 0;
+    m_nType = -1;
+    memset(m_sName, 0, 16);
     return TRUE;
 }
 // PC 0x005DD990  Xbox 0x0014A690
@@ -342,8 +342,8 @@ BOOL CERFRes::Reset()
 CERFFile::CERFFile()
 {
     memset(this, 0, 160);
-    m_pFile = NULL;
-    m_nNumEntries = 0;
+    m_pOutFile = NULL;
+    m_nEntries = 0;
     m_nCurEntry = 0;
 }
 // PC 0x005DDA50  Xbox 0x0014A7D0
@@ -353,29 +353,29 @@ BOOL CERFFile::SetNumEntries(unsigned long nEntries)
     CERFKey key;
     unsigned long nFiller;
 
-    if (m_pFile != NULL)
+    if (m_pOutFile != NULL)
     {
-        m_nNumEntries = nEntries;
+        m_nEntries = nEntries;
         m_nCurEntry = 0;
-        m_pFile->Seek(16, 0);
-        m_pFile->Write(&nEntries, 4, 1);
-        m_pFile->Seek(m_nKeyListPos, 0);
+        m_pOutFile->Seek(16, 0);
+        m_pOutFile->Write(&nEntries, 4, 1);
+        m_pOutFile->Seek(m_nKeyOffset, 0);
 
         for (unsigned long i = 0; i < nEntries; i++)
         {
-            m_pFile->Write(&key, 24, 1);
+            m_pOutFile->Write(&key, 24, 1);
         }
 
-        m_nResourceListPos = m_pFile->GetOffset();
-        m_pFile->Seek(28, 0);
-        m_pFile->Write(&m_nResourceListPos, 4, 1);
-        m_pFile->SeekEnd();
+        m_nResOffset = m_pOutFile->GetOffset();
+        m_pOutFile->Seek(28, 0);
+        m_pOutFile->Write(&m_nResOffset, 4, 1);
+        m_pOutFile->SeekEnd();
         nFiller = ERF_RESOURCE_PLACEHOLDER;
 
         for (unsigned long j = 0; j < nEntries; j++)
         {
-            m_pFile->Write(&nFiller, 4, 1);
-            m_pFile->Write(&nFiller, 4, 1);
+            m_pOutFile->Write(&nFiller, 4, 1);
+            m_pOutFile->Write(&nFiller, 4, 1);
         }
 
         return TRUE;
@@ -388,9 +388,9 @@ BOOL CERFFile::WriteResource(const CExoString& sFileName, void* hSignature)
 {
     if (NWERFFILE_DEBUG)
     {
-        EXOLOG("CERFFile::WriteResource() set entries %d\n", SetNumEntries(m_nNumEntries));
+        EXOLOG("CERFFile::WriteResource() set entries %d\n", SetNumEntries(m_nEntries));
     }
-    if (m_nCurEntry < m_nNumEntries && m_pFile != NULL)
+    if (m_nCurEntry < m_nEntries && m_pOutFile != NULL)
     {
         CERFKey key;
         CERFRes res;
@@ -406,8 +406,8 @@ BOOL CERFFile::WriteResource(const CExoString& sFileName, void* hSignature)
 
         unsigned long nType = g_pExoBase->GetResTypeFromExtension(sExtension);
         key.SetName(sName);
-        key.m_nResId = m_nCurEntry;
-        key.m_nResType = nType;
+        key.m_nID = m_nCurEntry;
+        key.m_nType = nType;
 
 #ifdef _XBOX
 
@@ -421,7 +421,7 @@ BOOL CERFFile::WriteResource(const CExoString& sFileName, void* hSignature)
         }
 
         void* pTemp = pApp->m_pLargeTempBuffer;
-        unsigned long nOffset = m_pFile->GetOffset();
+        unsigned long nOffset = m_pOutFile->GetOffset();
 
         while (nRemaining > 0)
         {
@@ -433,26 +433,26 @@ BOOL CERFFile::WriteResource(const CExoString& sFileName, void* hSignature)
                 XCalculateSignatureUpdate((HANDLE)hSignature,
                                           (unsigned char*)pTemp, nChunk);
             }
-            m_pFile->Write(pTemp, nChunk, 1);
+            m_pOutFile->Write(pTemp, nChunk, 1);
             nRemaining -= nChunk;
         }
 #else
         unsigned long nSize = pIn->GetSize();
         void* pData = new char[nSize + 1];
-        unsigned long nOffset = m_pFile->GetOffset();
+        unsigned long nOffset = m_pOutFile->GetOffset();
         pIn->Read(pData, nSize, 1);
-        m_pFile->Write(pData, nSize, 1);
+        m_pOutFile->Write(pData, nSize, 1);
 #endif
-        m_pFile->Seek(m_nResourceListPos + m_nCurEntry * 8, 0);
-        m_pFile->Write(&nOffset, 4, 1);
-        m_pFile->Write(&nSize, 4, 1);
-        m_pFile->SeekEnd();
+        m_pOutFile->Seek(m_nResOffset + m_nCurEntry * 8, 0);
+        m_pOutFile->Write(&nOffset, 4, 1);
+        m_pOutFile->Write(&nSize, 4, 1);
+        m_pOutFile->SeekEnd();
 
         delete pIn;
 
-        m_pFile->Seek(m_nKeyListPos + m_nCurEntry * 24, 0);
-        key.Write(*m_pFile);
-        m_pFile->SeekEnd();
+        m_pOutFile->Seek(m_nKeyOffset + m_nCurEntry * 24, 0);
+        key.Write(*m_pOutFile);
+        m_pOutFile->SeekEnd();
         m_nCurEntry++;
         return TRUE;
     }
@@ -485,15 +485,15 @@ BOOL CERFFile::AddResource(CExoString& sFileName)
         unsigned short nResType =
             g_pExoBase->GetResTypeFromExtension(sExtension);
         pKey->SetName(sName);
-        pKey->m_nResId = m_nEntryCount;
-        pKey->m_nResType = nResType;
+        pKey->m_nID = m_nEntryCount;
+        pKey->m_nType = nResType;
 
         pRes->m_nSize = pFile->GetSize();
         pRes->m_pData = new char[pRes->m_nSize];
         pFile->Read(pRes->m_pData, 1, pRes->m_nSize);
 
-        m_lstKeys.AddTail(pKey);
-        m_lstResources.AddTail(pRes);
+        m_lstKeyList.AddTail(pKey);
+        m_lstResList.AddTail(pRes);
         m_nEntryCount++;
         delete pFile;
         return TRUE;
@@ -507,16 +507,16 @@ BOOL CERFFile::AddResource(char* sResRef, unsigned short nResType, CRes* pRes)
     CERFKey* pKey = new CERFKey;
     CERFRes* pERFRes = new CERFRes;
 
-    memcpy(pKey->m_sResRef, sResRef, 16);
-    pKey->m_nResId = m_nEntryCount;
-    pKey->m_nResType = nResType;
+    memcpy(pKey->m_sName, sResRef, 16);
+    pKey->m_nID = m_nEntryCount;
+    pKey->m_nType = nResType;
 
     pERFRes->m_nSize = pRes->GetSize();
     pERFRes->m_pData = new char[pERFRes->m_nSize];
     memcpy(pERFRes->m_pData, pRes->GetData(), pERFRes->m_nSize);
 
-    m_lstKeys.AddTail(pKey);
-    m_lstResources.AddTail(pERFRes);
+    m_lstKeyList.AddTail(pKey);
+    m_lstResList.AddTail(pERFRes);
     m_nEntryCount++;
     return TRUE;
 }
@@ -524,26 +524,26 @@ BOOL CERFFile::AddResource(char* sResRef, unsigned short nResType, CRes* pRes)
 BOOL CERFFile::RemoveResource(CExoString& sResRef, unsigned short nResType)
 {
     int bRemoved = FALSE;
-    CExoLinkedListNode* pPos = m_lstKeys.GetHeadPos();
+    CExoLinkedListNode* pPos = m_lstKeyList.GetHeadPos();
 
     while (pPos != NULL)
     {
-        CERFKey* pKey = m_lstKeys.GetAtPos(pPos);
+        CERFKey* pKey = m_lstKeyList.GetAtPos(pPos);
 
-        if (pKey->m_nResType == nResType &&
-            CExoString(pKey->m_sResRef) == sResRef)
+        if (pKey->m_nType == nResType &&
+            CExoString(pKey->m_sName) == sResRef)
         {
-            CERFRes* pRes = m_lstResources.GetAtPos(pPos);
+            CERFRes* pRes = m_lstResList.GetAtPos(pPos);
             delete pKey;
             delete pRes;
-            m_lstKeys.Remove(pPos);
-            m_lstResources.Remove(pPos);
+            m_lstKeyList.Remove(pPos);
+            m_lstResList.Remove(pPos);
             m_nEntryCount--;
             bRemoved = TRUE;
             break;
         }
 
-        m_lstResources.GetNext(pPos);
+        m_lstResList.GetNext(pPos);
     }
 
     return bRemoved;
@@ -561,7 +561,7 @@ BOOL CERFFile::AddString(CERFString* pString)
 
     CExoString sText = pString->GetText();
     pNewString->SetText(sText);
-    m_lstStrings.AddTail(pNewString);
+    m_lstStringList.AddTail(pNewString);
     return TRUE;
 }
 // PC 0x005DCE50  Xbox 0x00149D10
@@ -610,13 +610,13 @@ BOOL CERFFile::Read(const CExoString& sFileName)
 // PC 0x005DCFC0  Xbox 0x00149EB0
 BOOL CERFFile::Create(CExoString& sFileName)
 {
-    m_pFile = new CExoFile(sFileName, RESTYPE_SAV, "wb");
-    return m_pFile->FileOpened() != 0;
+    m_pOutFile = new CExoFile(sFileName, RESTYPE_SAV, "wb");
+    return m_pOutFile->FileOpened() != 0;
 }
 // PC 0x005DD080  Xbox 0x00149F70
 BOOL CERFFile::WriteHeader()
 {
-    if (m_pFile != NULL)
+    if (m_pOutFile != NULL)
     {
         time_t tTime = time(NULL);
         struct tm* pTime = localtime(&tTime);
@@ -629,7 +629,7 @@ BOOL CERFFile::WriteHeader()
             m_nBuildDay = pTime->tm_yday;
         }
 
-        m_pFile->Write(this, 160, 1);
+        m_pOutFile->Write(this, 160, 1);
         return TRUE;
     }
 
@@ -638,9 +638,9 @@ BOOL CERFFile::WriteHeader()
 // PC 0x005DD0E0  Xbox 0x00149FD0
 BOOL CERFFile::Finish()
 {
-    m_pFile->Flush();
-    delete m_pFile;
-    m_pFile = NULL;
+    m_pOutFile->Flush();
+    delete m_pOutFile;
+    m_pOutFile = NULL;
     return TRUE;
 }
 // Dead code: not in the PC executable
@@ -674,39 +674,39 @@ BOOL CERFFile::Write(CExoString& sFileName)
         file.Write(&m_nDescriptionStrRef, 4, 1);
         file.Write(m_aReserved, 116, 1);
 
-        CExoLinkedListNode* pPos = m_lstStrings.GetHeadPos();
+        CExoLinkedListNode* pPos = m_lstStringList.GetHeadPos();
 
         while (pPos != NULL)
         {
-            m_lstStrings.GetAtPos(pPos)->Write(file);
-            m_lstStrings.GetNext(pPos);
+            m_lstStringList.GetAtPos(pPos)->Write(file);
+            m_lstStringList.GetNext(pPos);
         }
 
-        pPos = m_lstKeys.GetHeadPos();
+        pPos = m_lstKeyList.GetHeadPos();
 
         while (pPos != NULL)
         {
-            m_lstKeys.GetAtPos(pPos)->Write(file);
-            m_lstKeys.GetNext(pPos);
+            m_lstKeyList.GetAtPos(pPos)->Write(file);
+            m_lstKeyList.GetNext(pPos);
         }
 
         unsigned long nValue = ERF_RESOURCE_FILLER;
 
-        for (unsigned long i = 0; i < m_lstResources.Count(); i++)
+        for (unsigned long i = 0; i < m_lstResList.Count(); i++)
         {
             file.Write(&nValue, 4, 1);
             file.Write(&nValue, 4, 1);
         }
 
-        pPos = m_lstResources.GetHeadPos();
+        pPos = m_lstResList.GetHeadPos();
         nValue = 0;
 
         while (pPos != NULL)
         {
-            m_lstResources.GetAtPos(pPos)->Write(file,
-                                                 m_nOffsetToResourceList +
+            m_lstResList.GetAtPos(pPos)->Write(file,
+                                               m_nOffsetToResourceList +
                                                      nValue);
-            m_lstResources.GetNext(pPos);
+            m_lstResList.GetNext(pPos);
             nValue += 8;
         }
 
@@ -718,22 +718,22 @@ BOOL CERFFile::Write(CExoString& sFileName)
 // Dead code: not in the PC executable
 void CERFFile::RecalculateOffsets()
 {
-    m_nEntryCount = m_lstKeys.Count();
-    m_nLanguageCount = m_lstStrings.Count();
+    m_nEntryCount = m_lstKeyList.Count();
+    m_nLanguageCount = m_lstStringList.Count();
 
     unsigned long nSize = 0;
-    CExoLinkedListNode* pPos = m_lstStrings.GetHeadPos();
+    CExoLinkedListNode* pPos = m_lstStringList.GetHeadPos();
 
     while (pPos != NULL)
     {
-        nSize += m_lstStrings.GetAtPos(pPos)->m_nLength + 8;
-        m_lstStrings.GetNext(pPos);
+        nSize += m_lstStringList.GetAtPos(pPos)->m_nSize + 8;
+        m_lstStringList.GetNext(pPos);
     }
 
     m_nLocStringSize = nSize;
     m_nOffsetToLocStrings = 160;
     m_nOffsetToKeyList = m_nOffsetToLocStrings + m_nLocStringSize;
-    m_nOffsetToResourceList = m_nOffsetToKeyList + m_lstKeys.Count() * 24;
+    m_nOffsetToResourceList = m_nOffsetToKeyList + m_lstKeyList.Count() * 24;
 }
 // Dead code: not in the PC executable
 BOOL CERFFile::ReadModuleDescription(const CExoString& sFileName,
@@ -781,7 +781,7 @@ BOOL CERFFile::ReadModuleDescription(const CExoString& sFileName,
         char* pText = new char[nLength];
         pFile->Read(pText, 1, nLength);
         pStrings[i].m_nLanguageId = nLanguageId;
-        pStrings[i].m_nLength = nLength;
+        pStrings[i].m_nSize = nLength;
         pStrings[i].m_pText = pText;
     }
 
@@ -825,8 +825,8 @@ BOOL CERFKey::Read(CExoFile& file)
 {
     EXOXBOXASSERT(file.FileOpened());
     file.Read(this, 16, 1);
-    file.Read(&m_nResId, 4, 1);
-    file.Read(&m_nResType, 2, 1);
+    file.Read(&m_nID, 4, 1);
+    file.Read(&m_nType, 2, 1);
     file.Read(&m_nUnused, 2, 1);
     return TRUE;
 }
@@ -835,8 +835,8 @@ BOOL CERFKey::Write(CExoFile& file)
 {
     EXOXBOXASSERT(file.FileOpened());
     file.Write(this, 16, 1);
-    file.Write(&m_nResId, 4, 1);
-    file.Write(&m_nResType, 2, 1);
+    file.Write(&m_nID, 4, 1);
+    file.Write(&m_nType, 2, 1);
     file.Write(&m_nUnused, 2, 1);
     return TRUE;
 }
@@ -884,12 +884,12 @@ BOOL CERFFile::WriteResource(char* sResRef, unsigned short nResType, CRes* pRes,
 {
     if (NWERFFILE_DEBUG)
     {
-        EXOLOG("CERFFile::WriteResource() set entries %d\n", SetNumEntries(m_nNumEntries));
+        EXOLOG("CERFFile::WriteResource() set entries %d\n", SetNumEntries(m_nEntries));
     }
     CERFKey key;
     CERFRes res;
 
-    if (m_nCurEntry >= m_nNumEntries || m_pFile == NULL)
+    if (m_nCurEntry >= m_nEntries || m_pOutFile == NULL)
     {
         return FALSE;
     }
@@ -897,12 +897,12 @@ BOOL CERFFile::WriteResource(char* sResRef, unsigned short nResType, CRes* pRes,
     CExoString sName(sResRef);
     memset(&key, 0, 16);
     memcpy(&key, sName.CStr(), sName.GetLength());
-    key.m_nResId = m_nCurEntry;
-    key.m_nResType = nResType;
+    key.m_nID = m_nCurEntry;
+    key.m_nType = nResType;
 
     if (bIsGFF != FALSE)
     {
-        unsigned long nOffset = m_pFile->GetOffset();
+        unsigned long nOffset = m_pOutFile->GetOffset();
         CResGFF* pGFF = (CResGFF*)pRes;
         pGFF->Pack(0, 0);
         pGFF->GetTotalSize();
@@ -915,10 +915,10 @@ BOOL CERFFile::WriteResource(char* sResRef, unsigned short nResType, CRes* pRes,
         }
 #endif
         unsigned long nSize;
-        pGFF->WriteGFFData(*m_pFile, nSize);
-        m_pFile->Seek(m_nResourceListPos + m_nCurEntry * 8, 0);
-        m_pFile->Write(&nOffset, 4, 1);
-        m_pFile->Write(&nSize, 4, 1);
+        pGFF->WriteGFFData(*m_pOutFile, nSize);
+        m_pOutFile->Seek(m_nResOffset + m_nCurEntry * 8, 0);
+        m_pOutFile->Write(&nOffset, 4, 1);
+        m_pOutFile->Write(&nSize, 4, 1);
     }
     else
     {
@@ -934,12 +934,12 @@ BOOL CERFFile::WriteResource(char* sResRef, unsigned short nResType, CRes* pRes,
         }
 #endif
         res.m_pData = pData;
-        res.Write(*m_pFile, m_nResourceListPos + m_nCurEntry * 8);
+        res.Write(*m_pOutFile, m_nResOffset + m_nCurEntry * 8);
     }
 
-    m_pFile->Seek(m_nKeyListPos + m_nCurEntry * 24, 0);
-    key.Write(*m_pFile);
-    m_pFile->SeekEnd();
+    m_pOutFile->Seek(m_nKeyOffset + m_nCurEntry * 24, 0);
+    key.Write(*m_pOutFile);
+    m_pOutFile->SeekEnd();
     m_nCurEntry++;
     return TRUE;
 }
@@ -964,13 +964,13 @@ BOOL CERFString::Reset()
     }
 
     m_nLanguageId = 0;
-    m_nLength = 0;
+    m_nSize = 0;
     return TRUE;
 }
 // Dead code: not in the PC executable
 CExoString CERFString::GetText()
 {
-    return CExoString(m_pText, m_nLength);
+    return CExoString(m_pText, m_nSize);
 }
 // PC 0x005DD240  Xbox 0x0014A0D0
 int CERFString::SetText(CExoString& sText)
@@ -980,18 +980,18 @@ int CERFString::SetText(CExoString& sText)
         delete m_pText;
     }
 
-    m_nLength = sText.GetLength();
+    m_nSize = sText.GetLength();
 #ifdef _XBOX
-    m_pText = new char[m_nLength + 1];
+    m_pText = new char[m_nSize + 1];
     EXOXBOXASSERT(m_pText);
-    int nLength = m_nLength;
+    int nLength = m_nSize;
 #else
-    char* pText = new char[m_nLength + 1];
-    int nLength = m_nLength;
+    char* pText = new char[m_nSize + 1];
+    int nLength = m_nSize;
     m_pText = pText;
 #endif
     memcpy(m_pText, sText.CStr(), nLength);
-    m_pText[m_nLength] = 0;
+    m_pText[m_nSize] = 0;
     return nLength;
 }
 // PC 0x005DD2B0  Xbox 0x0014A140
@@ -1000,8 +1000,8 @@ BOOL CERFString::Read(CExoFile& file)
     CExoString sText;
 
     file.Read(this, 4, 1);
-    file.Read(&m_nLength, 4, 1);
-    file.Read(sText, m_nLength);
+    file.Read(&m_nSize, 4, 1);
+    file.Read(sText, m_nSize);
     SetText(sText);
     return TRUE;
 }

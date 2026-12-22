@@ -6,13 +6,13 @@ class CSWAmbientSound
 public:
     CSWAmbientSound()
     {
-        m_bMusicEnabled = TRUE;
+        m_bMusicPlaying = TRUE;
         m_nMusicDelay = 5000;
         m_nMusicDayTrack = 2;
         m_nMusicNightTrack = 3;
-        m_bBattleMusic = FALSE;
+        m_bBattlePlaying = FALSE;
         m_nBattleMusicTrack = 1;
-        m_bAmbientPlaying = TRUE;
+        m_bSoundPlaying = TRUE;
         m_nAmbientDayTrack = 1;
         m_nAmbientNightTrack = 2;
         m_nAmbientDayVolume = 0;
@@ -31,13 +31,13 @@ public:
     virtual void SetAmbientDayTrack(int nTrack) = 0;
     virtual void SetAmbientNightTrack(int nTrack) = 0;
 
-    BOOL m_bMusicEnabled;
+    BOOL m_bMusicPlaying;
     int m_nMusicDelay;
     int m_nMusicDayTrack;
     int m_nMusicNightTrack;
-    BOOL m_bBattleMusic;
+    BOOL m_bBattlePlaying;
     int m_nBattleMusicTrack;
-    BOOL m_bAmbientPlaying;
+    BOOL m_bSoundPlaying;
     int m_nAmbientDayTrack;
     int m_nAmbientNightTrack;
     unsigned char m_nAmbientDayVolume;

@@ -25,7 +25,7 @@ public:
     enum { CLOCK_HOURS = 12 };
 
     CSWTlkTable() { m_nPlayerId = 0; }
-    CGameObject* m_pObject;
+    CGameObject* m_pTokenObject;
     unsigned int m_bFlag : 1;
     unsigned int : 31;
 
@@ -37,8 +37,8 @@ public:
     void ParseStr(CExoString& sText, CGameObject* pObject, int nGender,
                   int nFlags)
     {
-        m_pObject = pObject;
-        m_nCurGender = GetObjectGender();
+        m_pTokenObject = pObject;
+        m_currentGender = GetObjectGender();
         m_bFlag = nFlags;
         CTlkTable::ParseStr(sText);
     }

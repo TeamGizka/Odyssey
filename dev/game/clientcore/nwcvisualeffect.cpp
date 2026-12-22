@@ -57,7 +57,7 @@ CSWCVisualEffect::CSWCVisualEffect(BOOL bAddToGameObjectArray)
     m_bGroundEffect = FALSE;
     m_bAttachWhenFinished = FALSE;
     m_bNoExpirationDelay = FALSE;
-    m_bShadows = FALSE;
+    m_bAnimateWhilePaused = FALSE;
     m_nEffect = INVALID_EFFECT;
 }
 // PC 0x00690980  Xbox 0x000B4040
@@ -342,7 +342,7 @@ BOOL CSWCVisualEffect::LoadModel(const CResRef& cModel, unsigned char nModel,
     pModel->SetLightPriority(Gob::LIGHT_PRIORITY_VISUAL_EFFECT);
     Vector vColor(1.0f, 1.0f, 1.0f);
     Hilite(vColor, 3, 0, 0);
-    if (m_bShadows != FALSE)
+    if (m_bAnimateWhilePaused != FALSE)
     {
         pModel->EnableForceAnimations();
     }
@@ -414,7 +414,7 @@ void CSWCVisualEffect::SetAnimation(unsigned short nAnimation)
         {
             m_nAnimationDelay =
                 (unsigned long)m_pAnimBase->GetAnimationLength(1);
-            if (m_bShadows != FALSE)
+            if (m_bAnimateWhilePaused != FALSE)
             {
                 m_pAnimBase->SetAnimation(1, fSpeed, 0, 0);
             }
@@ -457,7 +457,7 @@ void CSWCVisualEffect::SetAnimation(unsigned short nAnimation)
         {
             m_nAnimationDelay =
                 (unsigned long)m_pAnimBase->GetAnimationLength(3);
-            if (m_bShadows != FALSE)
+            if (m_bAnimateWhilePaused != FALSE)
             {
                 m_pAnimBase->SetAnimation(3, fSpeed, 0, 0);
             }
@@ -542,7 +542,7 @@ void CSWCVisualEffect::SetPosition(const Vector& vPosition)
     }
     if (m_bGroundEffect != FALSE)
     {
-        CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
+        CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
         CAurScene* pScene = pArea->m_pScene;
         if (pScene != NULL)
         {

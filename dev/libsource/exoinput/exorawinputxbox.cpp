@@ -64,7 +64,7 @@ int CExoRawInputInternal::GetMainDeviceLost()
 void CExoRawInputInternal::ClearJoystickBuffer(int nJoystick)
 {
     unsigned long nTime =
-        (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
 
     memset(&m_pStates[nJoystick].m_State, 0, sizeof(XINPUT_STATE));
     m_pStates[nJoystick].m_nTime = nTime;
@@ -456,7 +456,7 @@ void CExoRawInputInternal::UpdateJoysticks()
     if (m_bRestorePorts)
     {
         unsigned long nTime = (unsigned long)(
-            g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+            g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
         unsigned long nElapsed = nTime - m_nRestoreTime;
         m_nRestoreTime = nTime;
         m_nRestoreElapsed += nElapsed;
@@ -590,7 +590,7 @@ BOOL CExoRawInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,
             m_pDevices[nPort].m_bLeftMotorOn = TRUE;
             m_pDevices[nPort].m_nLeftDuration = nDuration;
             m_pDevices[nPort].m_nLeftStartTime = (unsigned long)(
-                g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
         }
 
         if (fRight == 0.0f || !m_pDevices[nPort].m_bHasRightMotor)
@@ -626,7 +626,7 @@ BOOL CExoRawInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,
             m_pDevices[nPort].m_bRightMotorOn = TRUE;
             m_pDevices[nPort].m_nRightDuration = nDuration;
             m_pDevices[nPort].m_nRightStartTime = (unsigned long)(
-                g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
         }
 
         XInputSetState(m_pDevices[nPort].m_hDevice, &m_pDevices[nPort].m_Feedback);
@@ -638,7 +638,7 @@ BOOL CExoRawInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,
 void CExoRawInputInternal::UpdateRumble()
 {
     unsigned long nTime =
-        (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
 
     if (!m_bRumblePaused)
     {
@@ -757,7 +757,7 @@ void CExoRawInputInternal::PauseRumble()
     if (!m_bRumblePaused)
     {
         m_nRumblePauseTime = (unsigned long)(
-            g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+            g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
         for (int i = 0; i < m_nJoysticks; i++)
         {
             int nPort = m_aPorts[i];
@@ -779,7 +779,7 @@ void CExoRawInputInternal::UnpauseRumble()
     {
         m_bRumblePaused = FALSE;
         unsigned long nTime = (unsigned long)(
-            g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+            g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
         for (int i = 0; i < m_nJoysticks; i++)
         {
             int nPort = m_aPorts[i];
@@ -835,7 +835,7 @@ CExoRawInputInternal::CExoRawInputInternal()
     m_bBindEnded = TRUE;
     m_nRestoreElapsed = 0;
     m_nRestoreTime = (unsigned long)(
-        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
     m_bRumbleEnabled = TRUE;
     m_bRumblePaused = FALSE;
     m_nRumblePauseTime = 0;
@@ -884,7 +884,7 @@ int CExoRawInputInternal::SetPortBinding(unsigned long nBinding)
     m_bRestorePorts = TRUE;
     m_bBindEnded = FALSE;
     m_nRestoreTime = (unsigned long)(
-        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
 
     int nPorts = (int)nBinding;
     for (int nSlot = 0; nSlot < 4; nSlot++)
@@ -922,7 +922,7 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
 
     CExoGamepadState* pState = &m_pStates[nPort];
     unsigned long nTime =
-        (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
 
     for (unsigned char nAnalog = 0; nAnalog < 8; nAnalog++)
     {

@@ -384,7 +384,7 @@ void CSWSCreature::ResolveSneakAttack(CSWSCreature* pTarget)
             pMessage->SetObjectID(0, pTarget->GetId());
             pMessage->SetInteger(0, FEEDBACK_SNEAK_ATTACK_IMMUNITY);
             CSWSCombatRound* pCombatRound = m_pcCombatRound;
-            pCombatRound->GetAttack(nAttack)->m_lstFeedbackMessages.Add(pMessage);
+            pCombatRound->GetAttack(nAttack)->m_alstPendingFeedback.Add(pMessage);
         }
     }
 }
@@ -472,7 +472,7 @@ void CSWSCreature::ResolvePostRangedDamage(CSWSObject* pTarget)
                 pMessage->m_nType = CSWCCMessageData::DATA_TYPE_FEEDBACK;
                 pMessage->SetInteger(CSWCCMessageData::FEEDBACK_MESSAGE,
                                      FEEDBACK_WEAPON_INEFFECTIVE);
-                pAttack->m_lstFeedbackMessages.Add(pMessage);
+                pAttack->m_alstPendingFeedback.Add(pMessage);
                 m_pcCombatRound->m_bWeaponSucks = TRUE;
             }
         }
@@ -525,7 +525,7 @@ BOOL CSWSCreature::ResolveDefensiveEffects(CSWSObject* pTarget, BOOL bRangedAtta
             nRoll += (char)(pStats->m_nArmorCheckPenalty + pStats->m_nShieldCheckPenalty);
             pAttack->m_DeflectBreakdown.m_nArmorCheckPenalty = pCreature->m_pStats->m_nArmorCheckPenalty +
                                       pCreature->m_pStats->m_nShieldCheckPenalty;
-            CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_lstEffects;
+            CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_appliedEffects;
             if (pEffects != NULL)
             {
                 int nEffectBonus = 0;
@@ -703,7 +703,7 @@ unsigned char CSWSCreature::SavingThrowRoll(unsigned char nSaveType, unsigned sh
     {
         CSWSCombatRound* pCombatRound = pSaveVersus->m_pcCombatRound;
         pCombatRound->GetAttack(pCombatRound->m_nCurrentAttack)
-            ->m_lstFeedbackMessages.Add(pData);
+            ->m_alstPendingFeedback.Add(pData);
     }
 
     nTotal += nEffectBonus + nSaveBonus;
@@ -1176,7 +1176,7 @@ void CSWSCreature::ApplyOnHitAbilityDamage(CSWSObject* pObject,
                 pData->SetFloat(0, 30.0f);
                 nCurrentAttack = m_pcCombatRound->m_nCurrentAttack;
                 m_pcCombatRound->GetAttack(nCurrentAttack)
-                    ->m_lstFeedbackMessages.Add(pData);
+                    ->m_alstPendingFeedback.Add(pData);
             }
         }
     }
@@ -1283,7 +1283,7 @@ unsigned long CSWSCreature::GetFirstAttacker()
     CSWSArea* pArea = GetArea();
     if (pArea != NULL)
     {
-        CExoArrayList<unsigned long>* pObjects = &pArea->m_lstObjectIds;
+        CExoArrayList<unsigned long>* pObjects = &pArea->m_aGameObjects;
 
         if (m_pAttackerList != NULL)
         {
@@ -1613,7 +1613,7 @@ void CSWSCreature::ResolveAttackRoll(CSWSObject* pTarget, BOOL bUseAttackResult,
                             CSWCCMessageData* pMessage = new CSWCCMessageData;
                             pMessage->SetObjectID(0, pCreature->GetId());
                             pMessage->SetInteger(0, FEEDBACK_CRITICAL_HITS_IMMUNITY);
-                            pAttack->m_lstFeedbackMessages.Add(pMessage);
+                            pAttack->m_alstPendingFeedback.Add(pMessage);
                             pAttack->m_nAttackResult = ATTACK_RESULT_HIT_SUCCESSFUL;
                         }
                         else
@@ -2030,7 +2030,7 @@ void CSWSCreature::ResolveAttack(unsigned long oidTarget, int nAttacks, int nAni
     BOOL bRanged = FALSE;
     if (pItem != NULL)
     {
-        bRanged = g_pRules->m_pBaseItems->GetBaseItem(pItem->GetBaseItemType())
+        bRanged = g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType())
                       ->m_nRangedWeapon > 0;
     }
     if (bRanged)
@@ -2228,11 +2228,11 @@ int CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pAction)
                 oidArea = pTargetArea->GetId();
             else
             {
-                if (pTarget->AsSWSCreature() == NULL || m_oidSpawnedBy != OBJECT_INVALID)
+                if (pTarget->AsSWSCreature() == NULL || m_oidEncounter != OBJECT_INVALID)
                     goto AttackFailed;
                 CSWSCreature* pTargetCreature = pTarget->AsSWSCreature();
-                oidArea = pTargetCreature->m_oidDisappearTarget;
-                vTarget = pTarget->AsSWSCreature()->m_vDisappearPosition;
+                oidArea = pTargetCreature->m_oidDesiredArea;
+                vTarget = pTarget->AsSWSCreature()->m_vDesiredAreaLocation;
             }
 
             if (!bLineOfSight ||
@@ -3039,7 +3039,7 @@ void CSWSCreature::SignalRangedDamage(unsigned long oidTarget)
             CServerAIMaster::EVENT_ON_MELEE_ATTACKED, pAttack);
     }
     int nEffect;
-    CExoArrayList<CSWCCMessageData*>& lstFeedback = pAttack->m_lstFeedbackMessages;
+    CExoArrayList<CSWCCMessageData*>& lstFeedback = pAttack->m_alstPendingFeedback;
     for (nEffect = 0; nEffect < lstFeedback.num; ++nEffect)
     {
         pAIMaster->AddEventDeltaTime(0, nTime, GetId(), oidTarget,
@@ -3261,7 +3261,7 @@ void CSWSCreature::SignalMeleeDamage(unsigned long oidTarget, int nAttacks)
             pAIMaster->AddEventDeltaTime(0, nTime, GetId(), oidTarget,
                                        CServerAIMaster::EVENT_APPLY_EFFECT, pDamage);
             int nEffect;
-            CExoArrayList<CSWCCMessageData*>& lstFeedback = pAttack->m_lstFeedbackMessages;
+            CExoArrayList<CSWCCMessageData*>& lstFeedback = pAttack->m_alstPendingFeedback;
             for (nEffect = 0; nEffect < lstFeedback.num; ++nEffect)
             {
                 pAIMaster->AddEventDeltaTime(0, nTime, GetId(), oidTarget,
@@ -3583,7 +3583,7 @@ int CSWSCreature::ResolveMoveToForceJump(CSWSObject* pTarget,
         Vector vDifference = m_vPosition - pTarget->m_vPosition;
         if (vDifference * vDifference >= 100.0f)
         {
-            GetPathfindInformation()->m_oidPathfindTargetCreature =
+            GetPathfindInformation()->m_oidMovingTo =
                 pTarget->GetId();
             float fDistance = GetPathfindInformation()->m_fPersonalSpace;
             CResRef cAreaResRef("");
@@ -3620,8 +3620,8 @@ void CSWSCreature::ResolveDamageShields(CSWSCreature* pAttacker)
 {
     int nNumDice;
     int nDie;
-    CExoArrayList<CGameEffect*>* pEffects = &m_lstEffects;
-    int nEffect = GetStats()->m_nDamageShieldEffectIndex;
+    CExoArrayList<CGameEffect*>* pEffects = &m_appliedEffects;
+    int nEffect = GetStats()->m_nDamageShieldPtr;
 
     if (pAttacker != NULL)
     {
@@ -3883,16 +3883,16 @@ void CSWSCreature::DoCombatStep(unsigned char nStep, int nTime,
 
                 fPersonalSpace = GetPathfindInformation()->m_fCreaturePersonalSpace;
                 float fHalfStep = GetPathfindInformation()->m_fHeight;
-                GetArea()->m_pPathfindInformation = GetPathfindInformation();
+                GetArea()->m_pSearchInfo = GetPathfindInformation();
                 unsigned long oidOldTarget =
-                    GetPathfindInformation()->m_oidPathfindTargetCreature;
-                GetPathfindInformation()->m_oidPathfindTargetCreature = OBJECT_INVALID;
+                    GetPathfindInformation()->m_oidMovingTo;
+                GetPathfindInformation()->m_oidMovingTo = OBJECT_INVALID;
                 if (GetArea()->TestDirectLine(m_vPosition, vNewPosition,
                     fPersonalSpace, fHalfStep, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR)
                 {
                     bClear = TRUE;
                 }
-                GetPathfindInformation()->m_oidPathfindTargetCreature = oidOldTarget;
+                GetPathfindInformation()->m_oidMovingTo = oidOldTarget;
                 if (!(vNewPosition.m_fX < 0.0f ||
                     vNewPosition.m_fX > GetArea()->m_nWidth * 10.0f ||
                     vNewPosition.m_fY < 0.0f ||

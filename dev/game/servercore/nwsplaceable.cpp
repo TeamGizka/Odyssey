@@ -46,8 +46,8 @@ CSWSPlaceable::CSWSPlaceable(unsigned long oidSelf)
     g_pAppManager->m_pServerExoApp->GetServerAIMaster()->AddObject(this, 0);
     m_n32C = 0;
     m_bOpen = FALSE;
-    m_nHeartbeatDay = 0;
-    m_nHeartbeatTime = 0;
+    m_nLastHeartbeatScriptCalendarDay = 0;
+    m_nLastHeartbeatScriptTimeOfDay = 0;
     m_oidLastDisarmedBy = OBJECT_INVALID;
     m_oidLastLockedBy = OBJECT_INVALID;
     m_oidLastUnlockedBy = OBJECT_INVALID;
@@ -456,7 +456,7 @@ void CSWSPlaceable::PostProcess()
 {
     if (m_nHardness > 0)
     {
-        m_bApplyingInnateEffect = TRUE;
+        m_bApplyingPostProcessEffects = TRUE;
         CGameEffect* pEffect = new CGameEffect(1);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
@@ -465,7 +465,7 @@ void CSWSPlaceable::PostProcess()
         pEffect->SetInteger(1, m_nHardness);
         pEffect->m_bExposed = FALSE;
         ApplyEffect(pEffect, 0, 0);
-        m_bApplyingInnateEffect = FALSE;
+        m_bApplyingPostProcessEffects = FALSE;
     }
 }
 // PC 0x00586A70  Xbox 0x00209350
@@ -687,7 +687,7 @@ void CSWSPlaceable::AIUpdate()
     unsigned long nTimeOfDay;
     unsigned long nDifferenceDay;
     unsigned long nDifferenceTime;
-    unsigned __int64 nTimer = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    unsigned __int64 nTimer = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
 
     {
         CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
@@ -695,14 +695,14 @@ void CSWSPlaceable::AIUpdate()
     }
     CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
     pServerApp->GetWorldTimer()->SubtractWorldTimes(
-        nCalendarDay, nTimeOfDay, m_nHeartbeatDay, m_nHeartbeatTime,
+        nCalendarDay, nTimeOfDay, m_nLastHeartbeatScriptCalendarDay, m_nLastHeartbeatScriptTimeOfDay,
         &nDifferenceDay, &nDifferenceTime);
     if (nDifferenceTime >= HEARTBEAT_INTERVAL)
     {
-        if (m_nHeartbeatTime != 0 && GetDead() == 0)
+        if (m_nLastHeartbeatScriptTimeOfDay != 0 && GetDead() == 0)
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONHEARTBEAT], m_nId, 1);
-        m_nHeartbeatDay = nCalendarDay;
-        m_nHeartbeatTime = nTimeOfDay;
+        m_nLastHeartbeatScriptCalendarDay = nCalendarDay;
+        m_nLastHeartbeatScriptTimeOfDay = nTimeOfDay;
     }
     UpdateEffectList(nCalendarDay, nTimeOfDay);
     RunActions(nCalendarDay, nTimeOfDay, nTimer);
@@ -745,10 +745,10 @@ BOOL CSWSPlaceable::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
         else if (pPossessor->m_nObjectType == SW_OBJECT_TYPE_ITEM)
         {
             int nBaseItem = pPossessor->AsSWSItem()->m_nBaseItem;
-            if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_bContainer == TRUE)
+            if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_bContainer == TRUE)
             {
                 CSWSItem* pContainer = pPossessor->AsSWSItem();
-                pContainer->m_pRepository->RemoveItem(*ppItem);
+                pContainer->m_pItemRepository->RemoveItem(*ppItem);
             }
         }
     }
@@ -837,10 +837,10 @@ unsigned long CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
     if (g_pRules->m_pSpellArray->GetSpell(nSpellId) == NULL)
         return ACTION_FAILED;
 
-    m_vSpellTargetPosition = vTarget;
+    m_vLastSpellTarget = vTarget;
     m_nLastSpellId = nSpellId;
-    m_oidSpellTargetObject = oidTarget;
-    m_bSafeProjectileBroadcast = FALSE;
+    m_oidLastSpellTarget = oidTarget;
+    m_bLastSpellCast = FALSE;
     CalculateLastSpellProjectileTime(nProjectilePathType);
     if (bFake)
     {
@@ -851,10 +851,10 @@ unsigned long CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
                 m_nLastSpellProjectileTime, nSpellType, nSpellId, 0,
                 nProjectilePathType, 0, 0);
         else
-            BroadcastSafeProjectile(m_nId, oidTarget, m_vPosition, m_vSpellTargetPosition,
+            BroadcastSafeProjectile(m_nId, oidTarget, m_vPosition, m_vLastSpellTarget,
                 m_nLastSpellProjectileTime, nSpellType, nSpellId, 0,
                 nProjectilePathType, 0, 0);
-        m_bSafeProjectileBroadcast = TRUE;
+        m_bLastSpellCast = TRUE;
     }
     else
         SpellCastAndImpact(nSpellId, vTarget, oidTarget, CASTING_CLASS_INNATE_FF,
@@ -1199,11 +1199,11 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, unsigned long oidCaller
             pAttacker->RemoveCombatInvisibilityEffects();
             if (pWeapon != NULL)
             {
-                pAttacker->m_oidLastWeaponUsed = pWeapon->GetId();
+                pAttacker->m_oidLastWeaponAttackedWith = pWeapon->GetId();
             }
             else
             {
-                pAttacker->m_oidLastWeaponUsed = OBJECT_INVALID;
+                pAttacker->m_oidLastWeaponAttackedWith = OBJECT_INVALID;
             }
         }
         g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_ONMELEEATTACKED), m_nId, 1);
@@ -1258,14 +1258,14 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, unsigned long oidCaller
                 m_oidLastDisarmedBy = oidCaller;
                 g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONDISARM], GetId(), 1);
             }
-            if (m_lstTrapDetectedBy.num > 0)
+            if (m_poidCreatures.num > 0)
             {
-                m_lstTrapDetectedBy.SetSize(0);
+                m_poidCreatures.SetSize(0);
             }
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_HEARTBEAT:
-            m_nHeartbeatDay = nCalendarDay;
-            m_nHeartbeatTime = nTimeOfDay;
+            m_nLastHeartbeatScriptCalendarDay = nCalendarDay;
+            m_nLastHeartbeatScriptTimeOfDay = nTimeOfDay;
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONHEARTBEAT], GetId(), 1);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_USED:
@@ -1296,27 +1296,27 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, unsigned long oidCaller
                 if (m_bTrapOneShot != FALSE)
                 {
                     m_nTrapFlag = 0;
-                    if (GetArea() != NULL && &GetArea()->m_lstTrapObjectIds != NULL)
+                    if (GetArea() != NULL && &GetArea()->m_pTrapList != NULL)
                     {
                         unsigned long oidPlaceable = GetId();
                         CSWSArea* pArea = GetArea();
-                        if (pArea->m_lstTrapObjectIds.Contains(oidPlaceable) == 1)
+                        if (pArea->m_pTrapList.Contains(oidPlaceable) == 1)
                         {
                             unsigned long oidObject = GetId();
                             CSWSArea* pTrapArea = GetArea();
-                            pTrapArea->m_lstTrapObjectIds.Remove(oidObject);
+                            pTrapArea->m_pTrapList.Remove(oidObject);
                         }
                     }
                 }
-                if (m_lstTrapDetectedBy.num > 0)
+                if (m_poidCreatures.num > 0)
                 {
-                    m_lstTrapDetectedBy.SetSize(0);
+                    m_poidCreatures.SetSize(0);
                 }
                 break;
             }
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DIALOGUE:
             m_oidLastSpeaker = oidCaller;
-            m_nMatchedStringsNum = pScriptEvent->GetInteger(1);
+            m_nMatchedPos = pScriptEvent->GetInteger(1);
             m_sLastListenText = pScriptEvent->GetString(0);
             g_pAppManager->GetServerExoApp()->SetLastConversation(pScriptEvent->GetString(0));
             m_nConversationType = pScriptEvent->GetInteger(2);
@@ -1426,7 +1426,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, unsigned long oidCaller
         if (pSpellData != NULL && pSpellData->m_oidCaster == oidCaller)
         {
             m_nLastSpellId = pSpellData->m_nSpellId;
-            m_oidSpellTargetObject = pSpellData->m_oidTarget;
+            m_oidLastSpellTarget = pSpellData->m_oidTarget;
             SetSpellTargetPosition(pSpellData->m_vTargetPosition);
             if (pSpellData->m_oidTarget != OBJECT_INVALID)
             {

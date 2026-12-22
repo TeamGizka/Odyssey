@@ -611,12 +611,12 @@ CExoInputInternal::CExoInputInternal(HINSTANCE hInstance, HWND hWnd)  // PC 0x00
             }
 
             m_nLastTime = (unsigned long)(
-                g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
             m_nCheatCombos = 0;
             m_nMouseMode = 0;
             m_nMouseX = -1;
             m_nMouseY = -1;
-            m_bMouseWarped = FALSE;
+            m_bIgnoreMouseMotion = FALSE;
             m_nCursor = -1;
             m_bCursorCentered = 0;
             m_nLastSetMouseDownState = 0;
@@ -971,9 +971,9 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
     switch (pMessage->message)
     {
     case WM_MOUSEMOVE:
-        if (m_bMouseWarped != FALSE)
+        if (m_bIgnoreMouseMotion != FALSE)
         {
-            m_bMouseWarped = FALSE;
+            m_bIgnoreMouseMotion = FALSE;
         }
         else
         {
@@ -983,7 +983,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         return TRUE;
 
     case WM_LBUTTONDOWN:
-        if (m_bMouseWarped == FALSE)
+        if (m_bIgnoreMouseMotion == FALSE)
         {
             int nX = (short)LOWORD(pMessage->lParam);
             int nY = (short)HIWORD(pMessage->lParam);
@@ -994,7 +994,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         }
         else
         {
-            m_bMouseWarped = FALSE;
+            m_bIgnoreMouseMotion = FALSE;
         }
         nDevice = CExoInput::INPUTDEVICE_MOUSE;
         nValue = CExoInput::MOUSE_BUTTON_PRESSED;
@@ -1002,7 +1002,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_LBUTTONDBLCLK:
-        if (m_bMouseWarped == FALSE)
+        if (m_bIgnoreMouseMotion == FALSE)
         {
             int nX = (short)LOWORD(pMessage->lParam);
             int nY = (short)HIWORD(pMessage->lParam);
@@ -1013,7 +1013,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         }
         else
         {
-            m_bMouseWarped = FALSE;
+            m_bIgnoreMouseMotion = FALSE;
         }
         nDevice = CExoInput::INPUTDEVICE_MOUSE;
         nValue = CExoInput::MOUSE_BUTTON_DOUBLE_CLICK;
@@ -1021,7 +1021,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_LBUTTONUP:
-        if (m_bMouseWarped == FALSE)
+        if (m_bIgnoreMouseMotion == FALSE)
         {
             int nX = (short)LOWORD(pMessage->lParam);
             int nY = (short)HIWORD(pMessage->lParam);
@@ -1032,7 +1032,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         }
         else
         {
-            m_bMouseWarped = FALSE;
+            m_bIgnoreMouseMotion = FALSE;
         }
         nDevice = CExoInput::INPUTDEVICE_MOUSE;
         nValue = CExoInput::MOUSE_BUTTON_RELEASED;
@@ -1040,7 +1040,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_RBUTTONDOWN:
-        if (m_bMouseWarped == FALSE)
+        if (m_bIgnoreMouseMotion == FALSE)
         {
             int nX = (short)LOWORD(pMessage->lParam);
             int nY = (short)HIWORD(pMessage->lParam);
@@ -1051,7 +1051,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         }
         else
         {
-            m_bMouseWarped = FALSE;
+            m_bIgnoreMouseMotion = FALSE;
         }
         nDevice = CExoInput::INPUTDEVICE_MOUSE;
         nValue = CExoInput::MOUSE_BUTTON_PRESSED;
@@ -1059,7 +1059,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_RBUTTONDBLCLK:
-        if (m_bMouseWarped == FALSE)
+        if (m_bIgnoreMouseMotion == FALSE)
         {
             int nX = (short)LOWORD(pMessage->lParam);
             int nY = (short)HIWORD(pMessage->lParam);
@@ -1070,7 +1070,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         }
         else
         {
-            m_bMouseWarped = FALSE;
+            m_bIgnoreMouseMotion = FALSE;
         }
         nDevice = CExoInput::INPUTDEVICE_MOUSE;
         nValue = CExoInput::MOUSE_BUTTON_DOUBLE_CLICK;
@@ -1078,7 +1078,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_RBUTTONUP:
-        if (m_bMouseWarped == FALSE)
+        if (m_bIgnoreMouseMotion == FALSE)
         {
             int nX = (short)LOWORD(pMessage->lParam);
             int nY = (short)HIWORD(pMessage->lParam);
@@ -1089,7 +1089,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         }
         else
         {
-            m_bMouseWarped = FALSE;
+            m_bIgnoreMouseMotion = FALSE;
         }
         nDevice = CExoInput::INPUTDEVICE_MOUSE;
         nValue = CExoInput::MOUSE_BUTTON_RELEASED;
@@ -1097,7 +1097,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_MOUSEWHEEL:
-        if (m_bMouseWarped == FALSE)
+        if (m_bIgnoreMouseMotion == FALSE)
         {
             int nX = (short)LOWORD(pMessage->lParam);
             int nY = (short)HIWORD(pMessage->lParam);
@@ -1108,7 +1108,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         }
         else
         {
-            m_bMouseWarped = FALSE;
+            m_bIgnoreMouseMotion = FALSE;
         }
         nDevice = CExoInput::INPUTDEVICE_MOUSE;
         nValue = (short)HIWORD(pMessage->wParam);
@@ -1116,7 +1116,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_MBUTTONDOWN:
-        if (m_bMouseWarped == FALSE)
+        if (m_bIgnoreMouseMotion == FALSE)
         {
             int nX = LOWORD(pMessage->lParam);
             int nY = HIWORD(pMessage->lParam);
@@ -1127,7 +1127,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         }
         else
         {
-            m_bMouseWarped = FALSE;
+            m_bIgnoreMouseMotion = FALSE;
         }
         nDevice = CExoInput::INPUTDEVICE_MOUSE;
         nValue = CExoInput::MOUSE_BUTTON_PRESSED;
@@ -1135,7 +1135,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_MBUTTONUP:
-        if (m_bMouseWarped == FALSE)
+        if (m_bIgnoreMouseMotion == FALSE)
         {
             int nX = LOWORD(pMessage->lParam);
             int nY = HIWORD(pMessage->lParam);
@@ -1146,7 +1146,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         }
         else
         {
-            m_bMouseWarped = FALSE;
+            m_bIgnoreMouseMotion = FALSE;
         }
         nDevice = CExoInput::INPUTDEVICE_MOUSE;
         nValue = CExoInput::MOUSE_BUTTON_RELEASED;
@@ -1332,7 +1332,7 @@ void CExoInputInternal::SetMousePos(int nX, int nY)
     pt.y = g_nScreenHeight - nY - 1;
     ClientToScreen(g_hRenderWnd, &pt);
     SetCursorPos(pt.x, pt.y);
-    m_bMouseWarped = TRUE;
+    m_bIgnoreMouseMotion = TRUE;
     for (int i = 0; i < m_lstOutput.num; i++)
     {
         CExoInputEvent* pEvent = &m_lstOutput[i];
@@ -1428,9 +1428,9 @@ CExoArrayList<CExoInputEvent> CExoInputInternal::GetEvents(int& nEvents, int nEv
     if (nEventClass >= 6)
     {
 #ifdef _XBOX
-        g_pExoBase->m_pExoDebug->Warning(1381, "exoinputinternal.cpp",
+        g_pExoBase->m_pcExoDebug->Warning(1381, "exoinputinternal.cpp",
 #else
-        g_pExoBase->m_pExoDebug->Warning(1483, "exoinputinternal.cpp",
+        g_pExoBase->m_pcExoDebug->Warning(1483, "exoinputinternal.cpp",
 #endif
             "CExoInputInternal::GetEvents() Invalid InputClass parameter");
         return CExoArrayList<CExoInputEvent>();
@@ -1666,7 +1666,7 @@ CExoArrayList<CExoInputEvent> CExoInputInternal::GetEvents(int& nEvents, int nEv
     m_nMouseY = -1;
 #endif
 
-    unsigned long nTime = (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+    unsigned long nTime = (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
     unsigned long nElapsed = nTime - m_nLastTime;
     m_nLastTime = nTime;
     CExoLinkedListNode* pPosition = m_llCoolDown.GetHeadPos();
@@ -1935,7 +1935,7 @@ CExoInputInternal::CExoInputInternal()
             }
 
             m_nLastTime = (unsigned long)(
-                g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
             m_nCheatCombos = 0;
         }
     }

@@ -223,7 +223,7 @@ public:
     unsigned char m_nMouseMode;
     int m_nMouseX;
     int m_nMouseY;
-    BOOL m_bMouseWarped;
+    BOOL m_bIgnoreMouseMotion;
     int m_nMouseMinX;
     int m_nMouseMinY;
     int m_nMouseMaxX;

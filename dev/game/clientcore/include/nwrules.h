@@ -189,8 +189,8 @@ public:
     unsigned char m_nOffHandCriticalRange;
     unsigned char m_nOffHandCriticalMultiplier;
     unsigned char m_aUnmapped12[2];
-    CExoArrayList<CCombatInformationNode*> m_lstAttacks;
-    CExoArrayList<CCombatInformationNode*> m_lstDamage;
+    CExoArrayList<CCombatInformationNode*> m_pAttackList;
+    CExoArrayList<CCombatInformationNode*> m_pDamageList;
     unsigned long m_oidRightEquipped;
     unsigned long m_oidLeftEquipped;
     CExoString m_sRightString;
@@ -238,7 +238,7 @@ public:
 
     CTwoDimArrays* Get2DArrays() { return m_p2DArrays; }
 
-    CSWBaseItemArray* GetBaseItemArray() { return m_pBaseItems; }
+    CSWBaseItemArray* GetBaseItemArray() { return m_pBaseItemArray; }
 
     void LoadClassInfo();
     void LoadRaceInfo();
@@ -295,7 +295,7 @@ public:
 
     float m_afPrimaryRange[6];
     float m_afSecondaryRange[6];
-    CSWBaseItemArray* m_pBaseItems;
+    CSWBaseItemArray* m_pBaseItemArray;
     int m_anExperience[EXPERIENCE_TABLE_LAST_INDEX + 1];
     CSWSpellArray* m_pSpellArray;
     CSWFeat* m_pFeats;

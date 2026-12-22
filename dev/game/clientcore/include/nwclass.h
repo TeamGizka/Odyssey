@@ -267,7 +267,7 @@ struct CSWClass
     unsigned long m_nNamePluralStrRef;
     unsigned long m_nDescriptionStrRef;
     CExoString m_sIcon;
-    unsigned char m_aAttackBonus[60];
+    unsigned char m_lstBaseAttackBonus[60];
     unsigned char m_nHitDie;
     unsigned char m_nForceDie;
     unsigned char m_nSkillPointBase;
@@ -281,9 +281,9 @@ struct CSWClass
     unsigned char m_aSpellGain[20];
     unsigned char m_aBonusFeatGain[MAX_FEAT_GAIN_LEVELS];
     unsigned char m_aFeatGain[MAX_FEAT_GAIN_LEVELS];
-    CSWClassSkill* m_pSkills;
+    CSWClassSkill* m_lstSkillTable;
     unsigned short m_nNumSkills;
-    CSWClassFeat* m_pFeats;
+    CSWClassFeat* m_lstFeatTable;
     unsigned short m_nNumFeats;
     CSWClassSpell* m_pSpells;
     unsigned short m_nNumSpells;

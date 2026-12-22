@@ -111,7 +111,7 @@ void CSWPlayerControlCamRelative::SetAcceleration(float fAcceleration)
 void CSWPlayerControlCamRelative::Init()
 {
     m_fTurnRate = 480.0f;
-    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
+    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
     int nRow = pArea->m_nCameraStyle;
     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
     EXOXBOXASSERT(p2DArrays->m_pCameraStyle);

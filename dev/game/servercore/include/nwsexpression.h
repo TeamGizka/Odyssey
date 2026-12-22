@@ -77,9 +77,9 @@ public:
     BOOL TestString(const CExoString& sString, BOOL bCapture);
 
     int m_nId;
-    CExoArrayList<CExoString*> m_lstMatches;
+    CExoArrayList<CExoString*> m_aStored;
     BOOL m_bCaseSensitive;
-    CSWSExpressionList* m_pList;
+    CSWSExpressionList* m_pGraph;
     CExoString m_sParsedString;
 };
 

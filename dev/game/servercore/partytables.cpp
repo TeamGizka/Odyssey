@@ -588,10 +588,10 @@ BOOL CSWPartyTable::LoadTableInfo()
 
         pGFF->GetList(&lstItems, &stTop, "PT_COST_MULT_LIST");
         for (int nBaseItem = 0;
-             nBaseItem < g_pRules->m_pBaseItems->m_nNumBaseItems; nBaseItem++)
+             nBaseItem < g_pRules->m_pBaseItemArray->m_nNumBaseItems; nBaseItem++)
         {
             pGFF->GetListElement(&stEntry, &lstItems, nBaseItem);
-            CSWBaseItem* pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(nBaseItem);
+            CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
             pBaseItem->m_fCostMultiplier =
                 pGFF->ReadFieldFLOAT(&stEntry, "PT_COST_MULT_VALUE", bSuccess,
                                      1.0f);
@@ -1573,11 +1573,11 @@ void CSWPartyTable::SaveTableInfo(const CExoString& sAlias)
 
         pGFF->AddList(&lstItems, &stTop, "PT_COST_MULT_LIST");
         for (int nBaseItem = 0;
-             nBaseItem < g_pRules->m_pBaseItems->m_nNumBaseItems; nBaseItem++)
+             nBaseItem < g_pRules->m_pBaseItemArray->m_nNumBaseItems; nBaseItem++)
         {
             pGFF->AddListElement(&stEntry, &lstItems, 0);
             float fCostMultiplier =
-                g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_fCostMultiplier;
+                g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_fCostMultiplier;
             pGFF->WriteFieldFLOAT(&stEntry, fCostMultiplier, "PT_COST_MULT_VALUE");
         }
 

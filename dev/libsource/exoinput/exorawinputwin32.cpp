@@ -81,7 +81,7 @@ void CExoRawInputInternal::ClearJoystickBuffer(int nJoystick)
 {
     memset(&m_pJoystickStates[nJoystick], 0, sizeof(DIJOYSTATE));
     m_pJoystickStates[nJoystick].m_nTime =
-        (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
 }
 // PC 0x005E30E0  Xbox 0x0013D550
 BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
@@ -149,7 +149,7 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
     else
     {
         CExoJoystickState* pState = &m_pJoystickStates[nJoystick];
-        unsigned long nTime = (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        unsigned long nTime = (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
 
         for (int i = 0; i != 32; i++)
         {

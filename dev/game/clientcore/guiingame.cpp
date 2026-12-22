@@ -3628,8 +3628,8 @@ void CGuiInGame::UpdateAreaTransitionGUI()  // PC 0x00632180
         CSWCModule* pModule;
         CSWSArea* pServerArea;
         if (g_pAppManager->m_pClientExoApp->GetModule() != 0 &&
-            (pModule = g_pAppManager->m_pClientExoApp->GetModule())->m_pInfo != 0 &&
-            (pServerArea = pModule->m_pInfo->GetServerArea()) != 0 &&
+            (pModule = g_pAppManager->m_pClientExoApp->GetModule())->m_pArea != 0 &&
+            (pServerArea = pModule->m_pArea->GetServerArea()) != 0 &&
             m_bShowPauseGui == GUISTATE_MAIN_INTERFACE)
         {
             Vector vPosition = m_pAreaTransition->m_vTransitionPosition;
@@ -5581,8 +5581,8 @@ void CGuiInGame::ShowSoloModeQuery(int nQuery)
         if (g_pAppManager->m_pClientExoApp->GetModule())
         {
             CSWCModule* pModule;
-            if ((pModule = g_pAppManager->m_pClientExoApp->GetModule())->m_pInfo != 0)
-                pServerArea = pModule->m_pInfo->GetServerArea();
+            if ((pModule = g_pAppManager->m_pClientExoApp->GetModule())->m_pArea != 0)
+                pServerArea = pModule->m_pArea->GetServerArea();
         }
 
         if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nGlobalDialogState ||
@@ -5757,9 +5757,9 @@ void CGuiInGame::HideAreaTransition()
     if (g_pAppManager->m_pClientExoApp->GetModule() != 0)
     {
         CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
-        if (pModule->m_pInfo != 0)
+        if (pModule->m_pArea != 0)
         {
-            CSWSArea* pServerArea = pModule->m_pInfo->GetServerArea();
+            CSWSArea* pServerArea = pModule->m_pArea->GetServerArea();
             if (pServerArea != 0 && pServerArea->m_bTransitionPending != FALSE)
             {
                 if (m_pGuiManager->PanelExists(m_pAreaTransition) != 0)
@@ -6547,9 +6547,9 @@ BOOL CGuiInGame::UnpackQuickSaveGame(unsigned long nSaveGame,
 {
     if (CopyQuickSaveGameToFutureGame(nSaveGame, sSaveName))
     {
-        CExoString sCurrentPath = g_pExoBase->m_pExoAliasList->ResolveFileName(
+        CExoString sCurrentPath = g_pExoBase->m_pcExoAliasList->ResolveFileName(
             "GAMEINPROGRESS:", 0xFFFF);
-        CExoString sFuturePath = g_pExoBase->m_pExoAliasList->ResolveFileName(
+        CExoString sFuturePath = g_pExoBase->m_pcExoAliasList->ResolveFileName(
             "FUTUREGAME:", 0xFFFF);
         g_pExoResMan->NukeDirectory("GAMEINPROGRESS:", 1, 1);
         sFuturePath = sFuturePath.Left(sFuturePath.GetLength() - 1);
@@ -7156,8 +7156,8 @@ void CGuiInGame::UpdateAreaTransitionGUI(unsigned long oidArea,
     CSWCModule* pModule;
     CSWSArea* pServerArea;
     if (g_pAppManager->m_pClientExoApp->GetModule() != 0 &&
-        (pModule = g_pAppManager->m_pClientExoApp->GetModule())->m_pInfo != 0 &&
-        (pServerArea = pModule->m_pInfo->GetServerArea()) != 0 &&
+        (pModule = g_pAppManager->m_pClientExoApp->GetModule())->m_pArea != 0 &&
+        (pServerArea = pModule->m_pArea->GetServerArea()) != 0 &&
         oidArea != OBJECT_INVALID &&
         m_bShowPauseGui == GUISTATE_MAIN_INTERFACE)
     {
@@ -7216,7 +7216,7 @@ void CGuiInGame::StartCreditSequence(const Vector& vColor, const CExoString& sMu
                 m_pGuiManager->AddPanel(pCredits, CSWGuiManager::PANEL_MODE_MODAL, 1);
             }
             pCredits->m_vColor = vColor;
-            g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo->GetAmbientSound()->StopSounds(0);
+            g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->GetAmbientSound()->StopSounds(0);
             if (m_pCreditsMusic != 0)
             {
                 delete m_pCreditsMusic;

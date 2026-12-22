@@ -543,11 +543,11 @@ unsigned long CSWSObject::AIActionPauseDialog(CSWSObjectActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    m_nDialogPending = 1;
+    m_bDialogPaused = 1;
     if (AsSWSCreature() != NULL)
     {
         CSWSCreature* pCreature2 = AsSWSCreature();
-        pCreature2->m_bInDialog |= CSWSCreature::DIALOG_PAUSED;
+        pCreature2->m_nActivitiesLocked |= CSWSCreature::DIALOG_PAUSED;
     }
     return ACTION_COMPLETE;
 }
@@ -566,12 +566,12 @@ unsigned long CSWSObject::AIActionResumeDialog(CSWSObjectActionNode* pNode)
     }
     else
     {
-        m_nDialogPending = 0;
+        m_bDialogPaused = 0;
         if (AsSWSCreature() != NULL)
         {
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
             CSWSCreature* pCreature = AsSWSCreature();
-            pCreature->m_bInDialog &= ~CSWSCreature::DIALOG_PAUSED;
+            pCreature->m_nActivitiesLocked &= ~CSWSCreature::DIALOG_PAUSED;
             AsSWSCreature()->SetActivity(CSWSCreature::ACTIVITY_STEALTH, 0, 0);
         }
         return ACTION_COMPLETE;
@@ -658,7 +658,7 @@ unsigned long CSWSObject::AIActionWait(CSWSObjectActionNode* pNode)
         &nCurrentDay, &nCurrentTime);
     pServer = g_pAppManager->m_pServerExoApp;
     pServer->GetWorldTimer()->SubtractWorldTimes(
-        nCurrentDay, nCurrentTime, m_nActionStartDay, m_nActionStartTime,
+        nCurrentDay, nCurrentTime, m_nStartActionCalendarDay, m_nStartActionTimeOfDay,
         &nElapsedDay, &nElapsedTime);
     if (nElapsedTime < (unsigned long)(fWaitDuration * 1000.0f))
     {
@@ -761,7 +761,7 @@ unsigned long CSWSObject::AIActionGiveItem(CSWSObjectActionNode* pNode)
     else if (pTarget->m_nObjectType == SW_OBJECT_TYPE_ITEM)
     {
         int nBaseItem = pTarget->AsSWSItem()->m_nBaseItem;
-        if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_bContainer == TRUE)
+        if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_bContainer == TRUE)
         {
             unsigned long oidPossessor = pItem->m_oidPossessor;
             pTarget->AsSWSItem()->AcquireItem(&pItem, oidPossessor,
@@ -900,7 +900,7 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
             if (AsSWSCreature() != NULL)
             {
                 AsSWSCreature()->StopGuiTimingBar();
-                AsSWSCreature()->m_bLockActionStarted = FALSE;
+                AsSWSCreature()->m_bLockAnimationPlayed = FALSE;
             }
             return ACTION_FAILED;
         }
@@ -939,9 +939,9 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
             }
         }
 
-        if (AsSWSCreature() != NULL && !AsSWSCreature()->m_bLockActionStarted)
+        if (AsSWSCreature() != NULL && !AsSWSCreature()->m_bLockAnimationPlayed)
         {
-            AsSWSCreature()->m_bLockActionStarted = TRUE;
+            AsSWSCreature()->m_bLockAnimationPlayed = TRUE;
             int nAnimation;
             BOOL bLooping = TRUE;
             if (pGameObject->m_nObjectType == CGameObject::OBJECT_TYPE_DOOR)
@@ -965,7 +965,7 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
         if (AsSWSCreature() != NULL && AsSWSCreature()->EvaluateLock(pObject, 1) == 1)
         {
             AsSWSCreature()->StopGuiTimingBar();
-            AsSWSCreature()->m_bLockActionStarted = FALSE;
+            AsSWSCreature()->m_bLockAnimationPlayed = FALSE;
             return ACTION_COMPLETE;
         }
 
@@ -985,12 +985,12 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
                         if (pData != NULL)
                         {
                             AsSWSCreature()->StopGuiTimingBar();
-                            AsSWSCreature()->m_bLockActionStarted = FALSE;
+                            AsSWSCreature()->m_bLockAnimationPlayed = FALSE;
                         }
                         else
                         {
                             AsSWSCreature()->StopGuiTimingBar();
-                            AsSWSCreature()->m_bLockActionStarted = FALSE;
+                            AsSWSCreature()->m_bLockAnimationPlayed = FALSE;
                         }
                     }
                     return ACTION_FAILED;
@@ -1005,7 +1005,7 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
                     {
                         AsSWSCreature()->SendFeedbackMessage(CSWSCreature::FEEDBACK_OBJECT_KEY_REQUIRED, NULL);
                         AsSWSCreature()->StopGuiTimingBar();
-                        AsSWSCreature()->m_bLockActionStarted = FALSE;
+                        AsSWSCreature()->m_bLockAnimationPlayed = FALSE;
                     }
                     return ACTION_FAILED;
                 }
@@ -1027,12 +1027,12 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
                         if (pData != NULL)
                         {
                             AsSWSCreature()->StopGuiTimingBar();
-                            AsSWSCreature()->m_bLockActionStarted = FALSE;
+                            AsSWSCreature()->m_bLockAnimationPlayed = FALSE;
                         }
                         else
                         {
                             AsSWSCreature()->StopGuiTimingBar();
-                            AsSWSCreature()->m_bLockActionStarted = FALSE;
+                            AsSWSCreature()->m_bLockAnimationPlayed = FALSE;
                         }
                     }
                     return ACTION_FAILED;
@@ -1047,7 +1047,7 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
                     {
                         AsSWSCreature()->SendFeedbackMessage(CSWSCreature::FEEDBACK_OBJECT_KEY_REQUIRED, NULL);
                         AsSWSCreature()->StopGuiTimingBar();
-                        AsSWSCreature()->m_bLockActionStarted = FALSE;
+                        AsSWSCreature()->m_bLockAnimationPlayed = FALSE;
                     }
                     return ACTION_FAILED;
                 }
@@ -1129,14 +1129,14 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
         if (AsSWSCreature() != NULL)
         {
             AsSWSCreature()->StopGuiTimingBar();
-            AsSWSCreature()->m_bLockActionStarted = FALSE;
+            AsSWSCreature()->m_bLockAnimationPlayed = FALSE;
         }
         return ACTION_COMPLETE;
     }
     if (AsSWSCreature() != NULL)
     {
         AsSWSCreature()->StopGuiTimingBar();
-        AsSWSCreature()->m_bLockActionStarted = FALSE;
+        AsSWSCreature()->m_bLockAnimationPlayed = FALSE;
     }
     return ACTION_FAILED;
 }
@@ -1518,10 +1518,10 @@ unsigned long CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
     BOOL bDone = FALSE;
     if (fDuration >= 30.0)
     {
-        while (!m_lstActions.IsEmpty() && bDone == FALSE)
+        while (!m_lQueuedActions.IsEmpty() && bDone == FALSE)
         {
             bDone = TRUE;
-            CSWSObjectActionNode* pAction = m_lstActions.RemoveHead();
+            CSWSObjectActionNode* pAction = m_lQueuedActions.RemoveHead();
             if (pAction != NULL && pAction->m_nActionId == ACTION_PLAY_ANIMATION)
             {
                 int nActionAnimation = (int)pAction->m_pParameter[0];
@@ -1534,12 +1534,12 @@ unsigned long CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
                 }
                 else
                 {
-                    m_lstActions.AddHead(pAction);
+                    m_lQueuedActions.AddHead(pAction);
                 }
             }
             else
             {
-                m_lstActions.AddHead(pAction);
+                m_lQueuedActions.AddHead(pAction);
             }
         }
     }
@@ -1598,13 +1598,13 @@ unsigned long CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
 
     if (nElapsedTime < (unsigned long)fAnimationLength)
     {
-        m_fSyncHeight = fSpeed;
+        m_fAnimSpeed = fSpeed;
         SetAnimation((unsigned short)nAnimation);
         return ACTION_IN_PROGRESS;
     }
     if (AsSWSCreature() != NULL)
     {
-        m_fSyncHeight = 1.0f;
+        m_fAnimSpeed = 1.0f;
         SetAnimation(ANIMATION_COMBAT_READY);
     }
     return ACTION_COMPLETE;
@@ -1636,7 +1636,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0
                 CSWSDoor* pDoor = pObject->AsSWSDoor();
                 if (pDoor == NULL)
                 {
-                    m_bOpenDoorStarted = FALSE;
+                    m_bOpenDoorAnimationPlayed = FALSE;
                     return ACTION_FAILED;
                 }
                 CSWSArea* pArea = ((CSWSObject*)pObject)->GetArea();
@@ -1668,7 +1668,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0
                         ACTION_GROUP_LAST, vPosition,
                         pObject->AsSWSObject()->m_oidArea, OBJECT_INVALID,
                         bRun, fRange, 0.0f, 0, 0, 0, 0, 0, 0, vOrientation, 0, 0, 0);
-                    m_bOpenDoorStarted = TRUE;
+                    m_bOpenDoorAnimationPlayed = TRUE;
                     return ACTION_COMPLETE;
                 }
                 else
@@ -1694,22 +1694,22 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0
                         unsigned long oidSelf = m_nId;
                         g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                             0, 0, oidSelf, oidDoor, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-                        m_bOpenDoorStarted = FALSE;
+                        m_bOpenDoorAnimationPlayed = FALSE;
                         return ACTION_FAILED;
                     }
                     SetLockOrientationToObject(oidDoor);
-                    if (!m_bOpenDoorStarted)
+                    if (!m_bOpenDoorAnimationPlayed)
                     {
                         AsSWSCreature()->AddActionToFront(
                             ACTION_OPEN_DOOR, ACTION_GROUP_NEW,
                             ACTION_PARAM_OBJECT, &oidDoor, ACTION_PARAM_INTEGER, &bRun,
                             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-                        m_bOpenDoorStarted = TRUE;
+                        m_bOpenDoorAnimationPlayed = TRUE;
                         return ACTION_COMPLETE;
                     }
                 }
             }
-            m_bOpenDoorStarted = FALSE;
+            m_bOpenDoorAnimationPlayed = FALSE;
             g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                 0, 0, m_nId, oidDoor, CServerAIMaster::EVENT_OPEN_OBJECT, NULL);
             float fDelay = 0.5f;
@@ -1719,7 +1719,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0
             return ACTION_COMPLETE;
         }
     }
-    m_bOpenDoorStarted = FALSE;
+    m_bOpenDoorAnimationPlayed = FALSE;
     return ACTION_FAILED;
 }
 #endif
@@ -2235,7 +2235,7 @@ unsigned long CSWSObject::AIActionUseObject(CSWSObjectActionNode* pNode)
                             {
                                 pPlaceable->OpenInventory(GetId(), 0);
                                 pPlaceable->m_bInventoryOpening = FALSE;
-                                pPlaceable->m_fSyncHeight = 1.0f;
+                                pPlaceable->m_fAnimSpeed = 1.0f;
                             }
                             else
                             {
@@ -2315,7 +2315,7 @@ unsigned long CSWSObject::AIActionUseObject(CSWSObjectActionNode* pNode)
                         {
                             pPlaceable->OpenInventory(GetId(), 0);
                             pPlaceable->m_bInventoryOpening = FALSE;
-                            pPlaceable->m_fSyncHeight = 1.0f;
+                            pPlaceable->m_fAnimSpeed = 1.0f;
                         }
                         else
                         {
@@ -2423,23 +2423,23 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
             AsSWSCreature()->GetCombatRound()->m_nTimer;
 
         }
-        if (!m_lstActions.IsEmpty())
+        if (!m_lQueuedActions.IsEmpty())
         {
-            CExoLinkedListNode* pPosition = m_lstActions.GetHeadPos();
+            CExoLinkedListNode* pPosition = m_lQueuedActions.GetHeadPos();
             sActions = " ";
             while (pPosition != NULL)
             {
                 CExoString sAction;
-                CSWSObjectActionNode* pNode = m_lstActions.GetAtPos(pPosition);
+                CSWSObjectActionNode* pNode = m_lQueuedActions.GetAtPos(pPosition);
                 sAction.Format(" %d(%d)", pNode->m_nActionId, pNode->m_nGroupActionId);
                 sActions = sActions + sAction;
-                m_lstActions.GetNext(pPosition);
+                m_lQueuedActions.GetNext(pPosition);
             }
             sActions.CStr();
 
         }
     }
-    if (!m_lstActions.IsEmpty())
+    if (!m_lQueuedActions.IsEmpty())
     {
         unsigned long oidSelf = GetId();
         CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
@@ -2455,13 +2455,13 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
     }
     do
     {
-        if (!m_lstActions.IsEmpty())
+        if (!m_lQueuedActions.IsEmpty())
         {
-            CSWSObjectActionNode* pNode = m_lstActions.RemoveHead();
-            if (m_nActionStartDay == 0 && m_nActionStartTime == 0)
+            CSWSObjectActionNode* pNode = m_lQueuedActions.RemoveHead();
+            if (m_nStartActionCalendarDay == 0 && m_nStartActionTimeOfDay == 0)
             {
-                m_nActionStartDay = nDay;
-                m_nActionStartTime = nTime;
+                m_nStartActionCalendarDay = nDay;
+                m_nStartActionTimeOfDay = nTime;
             }
             m_pCurrentActionNode = pNode;
             nAction = pNode->m_nActionId;
@@ -2758,9 +2758,9 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
             m_nLastUpdateDay = nDay;
             m_nLastUpdateTime = nTime;
             if (nResult == ACTION_IN_DELAY)
-                m_lstActions.AddTail(pNode);
+                m_lQueuedActions.AddTail(pNode);
             else if (nResult == ACTION_IN_PROGRESS)
-                m_lstActions.AddHead(pNode);
+                m_lQueuedActions.AddHead(pNode);
             else
             {
                 if ((unsigned long)GetLockOrientationToObject() != OBJECT_INVALID &&
@@ -2770,8 +2770,8 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
                     SetLockOrientationToObject(OBJECT_INVALID);
                 }
                 delete pNode;
-                m_nActionStartDay = 0;
-                m_nActionStartTime = 0;
+                m_nStartActionCalendarDay = 0;
+                m_nStartActionTimeOfDay = 0;
             }
         }
         else if (AsSWSCreature() != NULL)
@@ -2791,44 +2791,44 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
             pInfo->m_vBlockingCreaturePosition = Vector(0.0f, 0.0f, 0.0f);
         }
         if (nResult == ACTION_IN_PROGRESS ||
-            g_pExoBase->m_pExoTimers->GetHighResolutionTimer() - nTimer > AI_TIME_SLICE ||
+            g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() - nTimer > AI_TIME_SLICE ||
             TerminateAISliceAfterAction(nAction) == 1)
             bDone = TRUE;
-    } while (!m_lstActions.IsEmpty() && !bDone);
+    } while (!m_lQueuedActions.IsEmpty() && !bDone);
 
-    if ((unsigned long)m_lstActions.Count() > ACTION_QUEUE_WARNING_LIMIT)
+    if ((unsigned long)m_lQueuedActions.Count() > ACTION_QUEUE_WARNING_LIMIT)
     {
-        ReportOverflow(CSWSCreature::FEEDBACK_ACTION_LIST_OVERFLOW, m_lstActions.Count(),
+        ReportOverflow(CSWSCreature::FEEDBACK_ACTION_LIST_OVERFLOW, m_lQueuedActions.Count(),
                        ACTION_QUEUE_WARNING_LIMIT, 0);
-        if ((unsigned long)m_lstActions.Count() > ACTION_QUEUE_CLEAR_LIMIT)
+        if ((unsigned long)m_lQueuedActions.Count() > ACTION_QUEUE_CLEAR_LIMIT)
         {
-            ReportOverflow(CSWSCreature::FEEDBACK_ACTION_LIST_ERASED, m_lstActions.Count(),
+            ReportOverflow(CSWSCreature::FEEDBACK_ACTION_LIST_ERASED, m_lQueuedActions.Count(),
                            ACTION_QUEUE_CLEAR_LIMIT, 1);
             BOOL bClear = TRUE;
-            while (!m_lstActions.IsEmpty() && bClear == TRUE)
+            while (!m_lQueuedActions.IsEmpty() && bClear == TRUE)
             {
-                CSWSObjectActionNode* pNode = m_lstActions.RemoveHead();
+                CSWSObjectActionNode* pNode = m_lQueuedActions.RemoveHead();
                 if (ClearAction(pNode, 1) == 1)
                     delete pNode;
                 else
                 {
                     bClear = FALSE;
-                    m_lstActions.AddHead(pNode);
+                    m_lQueuedActions.AddHead(pNode);
                 }
             }
-            if ((unsigned long)m_lstActions.Count() > ACTION_QUEUE_DELETE_LIMIT)
+            if ((unsigned long)m_lQueuedActions.Count() > ACTION_QUEUE_DELETE_LIMIT)
             {
-                while (!m_lstActions.IsEmpty())
-                    delete m_lstActions.RemoveHead();
+                while (!m_lQueuedActions.IsEmpty())
+                    delete m_lQueuedActions.RemoveHead();
             }
         }
     }
-    if (m_lstEffects.num > EFFECT_WARNING_LIMIT)
+    if (m_appliedEffects.num > EFFECT_WARNING_LIMIT)
     {
-        ReportOverflow(CSWSCreature::FEEDBACK_EFFECT_LIST_OVERFLOW, m_lstEffects.num, EFFECT_WARNING_LIMIT, 0);
-        if (m_lstEffects.num > EFFECT_REMOVE_LIMIT)
+        ReportOverflow(CSWSCreature::FEEDBACK_EFFECT_LIST_OVERFLOW, m_appliedEffects.num, EFFECT_WARNING_LIMIT, 0);
+        if (m_appliedEffects.num > EFFECT_REMOVE_LIMIT)
         {
-            ReportOverflow(CSWSCreature::FEEDBACK_EFFECT_LIST_ERASED, m_lstEffects.num, EFFECT_REMOVE_LIMIT, 1);
+            ReportOverflow(CSWSCreature::FEEDBACK_EFFECT_LIST_ERASED, m_appliedEffects.num, EFFECT_REMOVE_LIMIT, 1);
             RemoveSomeEffectsOfDurationType(CGameEffect::DURATION_TYPE_TEMPORARY);
             RemoveSomeEffectsOfDurationType(CGameEffect::DURATION_TYPE_PERMANENT);
         }
@@ -2950,7 +2950,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)
         if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(
                 oidDoor, &pObject) != CGameObjectArray::SUCCESS)
         {
-            m_bOpenDoorStarted = FALSE;
+            m_bOpenDoorAnimationPlayed = FALSE;
             return ACTION_FAILED;
         }
         {
@@ -2959,7 +2959,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)
                 CSWSDoor* pDoor = pObject->AsSWSDoor();
                 if (pDoor == NULL)
                 {
-                    m_bOpenDoorStarted = FALSE;
+                    m_bOpenDoorAnimationPlayed = FALSE;
                     return ACTION_FAILED;
                 }
                 CSWSArea* pArea = ((CSWSObject*)pObject)->GetArea();
@@ -2991,7 +2991,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)
                         ACTION_GROUP_LAST, vPosition,
                         pObject->AsSWSObject()->m_oidArea, OBJECT_INVALID,
                         bRun, fRange, 0.0f, 0, 0, 0, 0, 0, 0, vOrientation, 0, 0, 0);
-                    m_bOpenDoorStarted = TRUE;
+                    m_bOpenDoorAnimationPlayed = TRUE;
                     return ACTION_COMPLETE;
                 }
                 else
@@ -3017,22 +3017,22 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)
                         unsigned long oidSelf = m_nId;
                         g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                             0, 0, oidSelf, oidDoor, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-                        m_bOpenDoorStarted = FALSE;
+                        m_bOpenDoorAnimationPlayed = FALSE;
                         return ACTION_FAILED;
                     }
                     SetLockOrientationToObject(oidDoor);
-                    if (!m_bOpenDoorStarted)
+                    if (!m_bOpenDoorAnimationPlayed)
                     {
                         AsSWSCreature()->AddActionToFront(
                             ACTION_OPEN_DOOR, ACTION_GROUP_NEW,
                             ACTION_PARAM_OBJECT, &oidDoor, ACTION_PARAM_INTEGER, &bRun,
                             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-                        m_bOpenDoorStarted = TRUE;
+                        m_bOpenDoorAnimationPlayed = TRUE;
                         return ACTION_COMPLETE;
                     }
                 }
             }
-            m_bOpenDoorStarted = FALSE;
+            m_bOpenDoorAnimationPlayed = FALSE;
             g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                 0, 0, m_nId, oidDoor, CServerAIMaster::EVENT_OPEN_OBJECT, NULL);
             float fDelay = 0.5f;
@@ -3042,7 +3042,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)
             return ACTION_COMPLETE;
         }
     }
-    m_bOpenDoorStarted = FALSE;
+    m_bOpenDoorAnimationPlayed = FALSE;
     return ACTION_FAILED;
 }
 // PC 0x0057C870  Xbox 0x001E80B0

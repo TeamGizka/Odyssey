@@ -392,7 +392,7 @@ public:
     CExoArrayList<CGameEffect*> m_lstEffects;
     CExoArrayList<unsigned long> m_lstSpellImpacts;
 
-    CExoArrayList<CSWCCMessageData*> m_lstFeedbackMessages;
+    CExoArrayList<CSWCCMessageData*> m_alstPendingFeedback;
     CExoArrayList<CSWSCombatSubAttack> m_lstSubAttacks;
 
     BOOL m_bUseAttackResult;

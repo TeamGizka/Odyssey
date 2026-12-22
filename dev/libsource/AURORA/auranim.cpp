@@ -430,9 +430,9 @@ Animation* FindAnimation(Model* pModel, char* sName)
             return pModel->m_lAnimations[i];
         }
     }
-    if (pModel->m_pParentModel != NULL)
+    if (pModel->m_pSuperModel != NULL)
     {
-        return FindAnimation(pModel->m_pParentModel, sName);
+        return FindAnimation(pModel->m_pSuperModel, sName);
     }
 
     char sDefaultAnimation[] = "default";
@@ -444,9 +444,9 @@ Animation* FindAnimation(Model* pModel, char* sName)
             return pModel->m_lAnimations[i];
         }
     }
-    if (pModel->m_pParentModel != NULL)
+    if (pModel->m_pSuperModel != NULL)
     {
-        return FindAnimation(pModel->m_pParentModel, sDefaultAnimation);
+        return FindAnimation(pModel->m_pSuperModel, sDefaultAnimation);
     }
     return NULL;
 }
@@ -768,7 +768,7 @@ void NewController::Control(Part* pPart, MdlNode* pNode, float fTime,
         GetFloatValue(fPreviousTime, pNode, value);
         if (m_nNumKeys != NODE_OFFSET_NONE)
         {
-            value += *(float*)((char*)pPart->m_pNode + m_nNumKeys);
+            value += *(float*)((char*)pPart->m_pMdlNode + m_nNumKeys);
         }
         if (fTime < ANIMATION_TRANSITION_TIME_LIMIT)
         {
@@ -790,7 +790,7 @@ void NewController::Control(Part* pPart, MdlNode* pNode, float fTime,
         GetVectorValue(fPreviousTime, pNode, value);
         if (m_nNumKeys != NODE_OFFSET_NONE)
         {
-            pBaseValue = (Vector*)((char*)pPart->m_pNode + m_nNumKeys);
+            pBaseValue = (Vector*)((char*)pPart->m_pMdlNode + m_nNumKeys);
             value += *pBaseValue;
         }
         if (fTime < ANIMATION_TRANSITION_TIME_LIMIT)
@@ -833,7 +833,7 @@ void ProceduralAnimateHierarchy(Part* pPart)
     PartTriMesh* pMesh = pPart->AsPartTriMesh();
     if (pMesh && pMesh->m_nTexCoordPool != RequestPoolManager::INVALID_POOL)
     {
-        MdlNodeTriMesh* pNode = pMesh->m_pNode->AsMdlNodeTriMesh();
+        MdlNodeTriMesh* pNode = pMesh->m_pMdlNode->AsMdlNodeTriMesh();
         if (pNode->m_bAnimateUV && pNode->m_nTexCoord0Offset != MdlNodeTriMesh::NO_VERTEX_ARRAY_OFFSET)
         {
             unsigned long nPool = pMesh->m_nTexCoordPool;
@@ -902,7 +902,7 @@ void AnimateHierarchy(Part* pPart, MdlNode* pNode, float fTime,
     }
 
     if (!bAnimate && pPart &&
-        pPart->m_pNode == pPart->m_pNode->m_pModel->AsModel()->m_pBinaryData)
+        pPart->m_pMdlNode == pPart->m_pMdlNode->m_pModel->AsModel()->m_pBinaryData)
     {
         bAnimate = true;
     }
@@ -969,7 +969,7 @@ void PartDanglyMesh::Animate(float fTimeStep)
     else if (fTimeStep < DANGLY_MIN_TIME_STEP)
         fTimeStep = DANGLY_MIN_TIME_STEP;
 
-    MdlNodeDanglyMesh* pNode = (MdlNodeDanglyMesh*)m_pNode;
+    MdlNodeDanglyMesh* pNode = (MdlNodeDanglyMesh*)m_pMdlNode;
     static Vector tempCoord;
     static Vector nodevertex;
     static Vector vertex;
@@ -1051,7 +1051,7 @@ void PartDanglyMesh::Animate(float fTimeStep)
             }
         }
     }
-    unsigned long nPool = m_pNode->m_pModel->AsModel()->m_nVertexPool;
+    unsigned long nPool = m_pMdlNode->m_pModel->AsModel()->m_nVertexPool;
     unsigned char* pBuffer = (unsigned char*)GLRender::LockPool(
         nPool, 0, 0,
         RequestPoolManager::POOL_LOCK_WRITE);
@@ -1061,7 +1061,7 @@ void PartDanglyMesh::Animate(float fTimeStep)
             i * pNode->m_nVertexStride + pNode->m_nPositionOffset);
         *pPosition = m_pVertexPositions[i];
     }
-    nPool = m_pNode->m_pModel->AsModel()->m_nVertexPool;
+    nPool = m_pMdlNode->m_pModel->AsModel()->m_nVertexPool;
     GLRender::UnlockPool(nPool);
     m_vLastPosition = vWorldPosition;
     m_qLastOrientation = qWorldOrientation;
@@ -1117,7 +1117,7 @@ float FindAnimScale(Model* pModel, Animation* pAnimation)
     while (!pModel->m_lAnimations.Contains(pAnimation))
     {
         fScale *= pModel->m_fAnimationScale;
-        pModel = pModel->m_pParentModel;
+        pModel = pModel->m_pSuperModel;
     }
 #else
     while (1)
@@ -1137,7 +1137,7 @@ float FindAnimScale(Model* pModel, Animation* pAnimation)
         }
 
         fScale *= pModel->m_fAnimationScale;
-        pModel = pModel->m_pParentModel;
+        pModel = pModel->m_pSuperModel;
     }
 #endif
 
@@ -1152,7 +1152,7 @@ void Gob::Reset()
         pRun->m_fScale = FindAnimScale(m_pModel, FindAnimation(m_pModel, pRun->m_pAnimation->m_sName));
     }
     position_scale_factor = 1.0f;
-    AnimateHierarchy(m_pRootPart, m_pRootPart->m_pNode, 0.0f, 0.0f, 1.0f, false);
+    AnimateHierarchy(m_pRootPart, m_pRootPart->m_pMdlNode, 0.0f, 0.0f, 1.0f, false);
 }
 // Dead code: not in the PC executable
 float Gob::SetAnimationTime(char* sName, float fTime)
@@ -2331,7 +2331,7 @@ void Gob::ResetAnimationScales()
         pRun->m_fScale = FindAnimScale(m_pModel, FindAnimation(m_pModel, pRun->m_pAnimation->m_sName));
     }
     position_scale_factor = 1.0f;
-    AnimateHierarchy(m_pRootPart, m_pRootPart->m_pNode, 0.0f, 0.0f, 1.0f, false);
+    AnimateHierarchy(m_pRootPart, m_pRootPart->m_pMdlNode, 0.0f, 0.0f, 1.0f, false);
 }
 // Xbox 0x002DA0C0
 const char* resetgob(char* sCommand)

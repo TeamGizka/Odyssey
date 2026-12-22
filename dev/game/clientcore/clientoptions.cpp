@@ -670,7 +670,7 @@ CClientOptions::CClientOptions()  // PC 0x0061DB60  Xbox 0x00060270
     m_nCameraMode = CClientOptions::CAMERA_MODE_ON_A_STICK;
     m_nCameraStyle = 1;
     m_nAmbientSoundOptions = DEFAULT_AMBIENT_SOUND_OPTIONS;
-    m_nGeometryFadeMode = 0;
+    m_nHideFadeGeometryMode = 0;
     m_nGoreLevel = 2;
     m_bVideoOption = 1;
     m_bAutoDetectVideo = 0;
@@ -1219,14 +1219,14 @@ void CClientOptions::SetMovieShown(const CResRef& sMovie, BOOL bShown)
 // Xbox 0x0005EFB0
 void CClientOptions::SetGeometryFadeMode(unsigned char nMode)
 {
-    if (m_nGeometryFadeMode != nMode)
+    if (m_nHideFadeGeometryMode != nMode)
     {
         if (g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
             g_pAppManager->m_pClientExoApp->GetModule()->GetArea() != NULL)
         {
             g_pAppManager->m_pClientExoApp->GetModule()->GetArea()->SetGeometryFadeMode(nMode);
         }
-        m_nGeometryFadeMode = nMode;
+        m_nHideFadeGeometryMode = nMode;
     }
 }
 // Xbox 0x0005F060
@@ -1364,7 +1364,7 @@ CClientOptions::CClientOptions()
     m_nCameraStyle = 1;
     m_nCameraMode = CClientOptions::CAMERA_MODE_ON_A_STICK;
     m_nAmbientSoundOptions = DEFAULT_AMBIENT_SOUND_OPTIONS;
-    m_nGeometryFadeMode = 0;
+    m_nHideFadeGeometryMode = 0;
     m_nGoreLevel = 2;
     m_nXboxUnmappedBit0 = 1;
     m_nXboxUnmappedBit1 = 0;

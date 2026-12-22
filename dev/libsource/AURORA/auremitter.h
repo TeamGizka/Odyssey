@@ -141,7 +141,7 @@ public:
                                        float fScale);
     virtual void GetMinimumSphere(Vector& vPosition, float& fRadius);
 
-    MdlNode* m_pNode;
+    MdlNode* m_pMdlNode;
     Vector m_vPosition;
     Quaternion m_qOrientation;
 

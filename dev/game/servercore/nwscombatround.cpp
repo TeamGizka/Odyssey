@@ -430,9 +430,9 @@ void CSWSCombatRound::EndCombatRound(BOOL bNotify)
         m_pBaseCreature->SetCombatMode(0, 1);
     }
 
-    CExoLinkedListNode* pAction = m_pBaseCreature->m_lstActions.GetHeadPos();
+    CExoLinkedListNode* pAction = m_pBaseCreature->m_lQueuedActions.GetHeadPos();
     if (pAction != NULL && bNotify &&
-        m_pBaseCreature->m_lstActions.GetAtPos(pAction)->m_nActionId == CSWSObject::ACTION_MOVE_TO_POINT)
+        m_pBaseCreature->m_lQueuedActions.GetAtPos(pAction)->m_nActionId == CSWSObject::ACTION_MOVE_TO_POINT)
     {
         bRunEndRoundScript = FALSE;
     }
@@ -462,7 +462,7 @@ void CSWSCombatRound::EndCombatRound(BOOL bNotify)
     if (m_bSpellCastRound)
     {
         m_pBaseCreature->m_nLastForcePowerUsed = m_pBaseCreature->m_nCombatSpellId;
-        m_pBaseCreature->m_bIgnoreSpellReadyCount = FALSE;
+        m_pBaseCreature->m_bLastSpellUnReadied = FALSE;
         m_bSpellCastRound = FALSE;
     }
     if (m_pBaseCreature->m_nLastSpecialAttack != 0)
@@ -480,8 +480,8 @@ void CSWSCombatRound::IncrementTimer(int nAmount)
     if (m_bRoundStarted != FALSE && m_nTimer >= m_nRoundLength &&
         m_bSpellCastRound != FALSE)
     {
-        if (m_pBaseCreature->m_lstActions.GetHead() == NULL ||
-            m_pBaseCreature->m_lstActions.GetHead()->m_nActionId != 15)
+        if (m_pBaseCreature->m_lQueuedActions.GetHead() == NULL ||
+            m_pBaseCreature->m_lQueuedActions.GetHead()->m_nActionId != 15)
         {
             EndCombatRound(1);
         }
@@ -606,7 +606,7 @@ CSWSItem* CSWSCombatRound::GetCurrentAttackWeapon(int nAttackType)
         CSWItem* pItem =
             (CSWItem*)m_pBaseCreature->m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
         if (pItem != NULL &&
-            g_pRules->m_pBaseItems->GetBaseItem(pItem->GetBaseItemType())
+            g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType())
                     ->m_nWeaponWield == 3)
         {
             return (CSWSItem*)pItem;
@@ -1017,7 +1017,7 @@ void CSWSCombatAttackData::ClearAttackData()
     }
     m_lstEffects.num = 0;
     m_lstSpellImpacts.num = 0;
-    m_lstFeedbackMessages.num = 0;
+    m_alstPendingFeedback.num = 0;
     m_lstSubAttacks.num = 0;
     m_bUseAttackResult = FALSE;
     m_nForcedAttackResult = 0;
@@ -2040,14 +2040,14 @@ int CSWSCombatRound::CalculateOffHandAttacks()
         m_pBaseCreature->m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
     if (pItem != NULL)
     {
-        CSWBaseItem* pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(pItem->GetBaseItemType());
+        CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType());
         if (pBaseItem->m_nWeaponSize - m_pBaseCreature->m_nCreatureSize <= 0)
         {
             CSWSItem* pOffItem =
                 m_pBaseCreature->m_pInventory->GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
             if (pOffItem != NULL &&
-                g_pRules->m_pBaseItems->GetBaseItem(pOffItem->GetBaseItemType())->m_nWeaponType != 0 &&
-                g_pRules->m_pBaseItems->GetBaseItem(pOffItem->GetBaseItemType())->m_nWeaponWield != 0)
+                g_pRules->m_pBaseItemArray->GetBaseItem(pOffItem->GetBaseItemType())->m_nWeaponType != 0 &&
+                g_pRules->m_pBaseItemArray->GetBaseItem(pOffItem->GetBaseItemType())->m_nWeaponWield != 0)
             {
                 bOffHand = TRUE;
             }

@@ -56,7 +56,7 @@ class CServerAIList : public CExoArrayList<unsigned long>
 public:
     CServerAIList()  // PC 0x004B0770  Xbox 0x00160190
     {
-        m_nCurrent = 0;
+        m_nPosition = 0;
     }
 
     BOOL RemoveObject(unsigned long oidObject);
@@ -77,7 +77,7 @@ public:
         return -1;
     }
 
-    int m_nCurrent;
+    int m_nPosition;
     BOOL AddObject(unsigned long oidObject);
 };
 
@@ -174,8 +174,8 @@ public:
     void AppendToScriptsRun(const CExoString& sScript);
 
     CServerExoAppInternal* m_pExoAppInternal;
-    CServerAIList m_aAILists[5];
-    CExoLinkedList<CServerAIEventNode> m_lstEvents;
+    CServerAIList m_apGameAIList[5];
+    CExoLinkedList<CServerAIEventNode> m_lEventQueue;
     CSWSEffectListHandler* m_pEffectHandler;
     CSWSItemPropertyHandler* m_pItemPropertyHandler;
     CExoString m_sLastEvent;

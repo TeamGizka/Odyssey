@@ -234,7 +234,7 @@ void CSWCameraOnAStick::SetCameraStyle(int nStyle)
 void CSWCameraOnAStick::UpdateCameraStyle()
 {
     SetCameraStyle(g_pAppManager->m_pClientExoApp->GetModule()
-                       ->m_pInfo->m_nCameraStyle);
+                       ->m_pArea->m_nCameraStyle);
 }
 // PC 0x006383B0  Xbox 0x000AE820
 void CSWCameraOnAStick::ClearLookAtTarget()
@@ -252,7 +252,7 @@ void CSWCameraFreeLook::UpdateCamraStyle()
         m_fRotateSpeed = 60.0f;
         m_fTiltSpeed = 60.0f;
     }
-    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
+    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
     int nRow = pArea->m_nCameraStyle;
 #ifdef _XBOX
     p2DA->GetFLOATEntry(nRow, "FL_TiltSpeed", &m_fRotateSpeed);
@@ -822,7 +822,7 @@ CSWCameraOnAStick::CSWCameraOnAStick(CAurObject* pObject, CAurObject* pTarget)
     m_pCombatTarget = NULL;
     m_nStyle = CAMERA_STYLE_UNINITIALIZED;
     SetCameraStyle(g_pAppManager->m_pClientExoApp->GetModule()
-                       ->m_pInfo->m_nCameraStyle);
+                       ->m_pArea->m_nCameraStyle);
     m_vPlayerOrientation = Vector(0.0f, 0.0f, 0.0f);
     m_nOrientationState = 0;
     m_fMaximumDistance = 100.0f;
@@ -964,7 +964,7 @@ Vector CSWCameraOnAStick::Control_HitCheckCamera(Vector vPosition)
     int nChecks = 1;
     hitInfo.m_bIgnoreCharacters = 1;
     BOOL bContinue = TRUE;
-    hitInfo.m_lstHits.Add(m_pTarget);
+    hitInfo.m_lIgnoreObjects.Add(m_pTarget);
     while (bContinue && nChecks-- > 0)
     {
         hitInfo.ClearOutput();
@@ -1198,7 +1198,7 @@ int CSWCameraDeath::Control(float fTimeStep)
         Vector vHit;
         CHitInfo hitInfo(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
         hitInfo.m_bIgnoreCharacters = 1;
-        hitInfo.m_lstHits.Add(m_pTarget);
+        hitInfo.m_lIgnoreObjects.Add(m_pTarget);
         hitInfo.ClearOutput();
         Vector vOffset = normalize(vPosition - vTarget) * CAMERA_COLLISION_CLEARANCE;
         hitInfo.m_bUseIgnoreHitCheck = 1;

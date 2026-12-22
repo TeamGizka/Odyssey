@@ -309,7 +309,7 @@ public:
     unsigned short m_nFireForgetCapacity;
     CSWCFireForgetAnimation* m_pFireForgetAnimations;
     unsigned char m_nFireForgetCount;
-    int m_nAnimationTimer;
+    int m_nFireForgetTimeLeft;
     CSWCAnimBase* m_pAnimBase;
     CExoLinkedList<CSWCVisualEffectOnObject> m_lstVisualEffects;
 
