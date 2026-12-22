@@ -1694,7 +1694,7 @@ BOOL CObjectStorage::LoadAreaSave(CResGFF* pRes, const CExoString& sArea)
     {
         CPlayerCreature* pPlayer = m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature();
         pPlayer->m_sMiniGameAreaTag = sPendingArea;
-        m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->m_sMiniGameWaypoint = sPendingWaypoint;
+        m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->SetMiniGameWaypoint(sPendingWaypoint);
         m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->m_sAreaFromTag = sPendingAreaFrom;
     }
     return TRUE;

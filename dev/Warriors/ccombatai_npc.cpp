@@ -1797,7 +1797,7 @@ int CCombatAI::DoAttack(int nMove)
                                 for (int nNear = 0; nNear < nInRange; nNear++)
                                 {
                                     CCreature* pNear = g_pAppBase->GetCampaign()->GetCreature(CObjectId(pInRange[nNear]));
-                                    int nValidity = m_pCreature->m_cTargetingSystem.GetCombatTargetValidity(pNear, TRUE);
+                                    int nValidity = pNear->GetTargetingSystem()->GetCombatTargetValidity(m_pCreature, TRUE);
                                     if (pNear && pNear != m_pCreature && (nValidity == TARGET_VALIDITY_FRIENDLY || nValidity == TARGET_VALIDITY_NEUTRAL))
                                     {
                                         bAllowed = FALSE;

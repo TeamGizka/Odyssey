@@ -1499,7 +1499,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
     int nStraightLine = -1;
     int nAnimation = -1;
     CPathEngine* pPathEngine = g_pAppBase->GetCampaign()->m_pPathEngine;
-    CGrid* pGrid = &g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid;
+    CGrid* pGrid = g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid();
     if (!GetIsStunnedOrKnockedDown())
     {
         if (pNode->m_nNumParams >= 3)
@@ -2054,7 +2054,7 @@ int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
         vDirection = vPosition - m_cPositional.m_vPosition;
         float fDistance = magnitude(vDirection);
         vDirection = normalize(vDirection);
-        CGrid* pGrid = &pArea->m_cGrid;
+        CGrid* pGrid = pArea->GetGrid();
         if (pGrid)
         {
             CWalkHitInfo cHitInfo;
