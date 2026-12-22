@@ -1459,7 +1459,7 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
     {
         CArea* pArea = pObject->GetArea();
         m_pParent->AsCCreature()->GetUseRange(oidDoor, vPosition, fRange);
-        if (m_pParent->GetArea() != pObject->GetArea() || !m_pParent->AsCCreature()->GetIsInUseRange(oidDoor, 0.0f, 0, 0))
+        if (GetParent()->GetArea() != pObject->GetArea() || !m_pParent->AsCCreature()->GetIsInUseRange(oidDoor, 0.0f, 0, 0))
         {
             AddActionToFront(ACTION_OPENDOOR, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidDoor, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
             m_pParent->AsCCreature()->AddMoveToPointActionToFront(ACTION_GROUP_LAST, vPosition, OBJECT_INVALID, 0, fRange, 0, -1, -1);
@@ -1494,7 +1494,7 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
         return CGameObject::ACTION_FAILED;
     }
 
-    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidDoor, CAIMaster::EVENT_OPEN_OBJECT, CAIVariantData());
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, GetParent()->m_oidSelf, oidDoor, CAIMaster::EVENT_OPEN_OBJECT, CAIVariantData());
     float fDelay = 0.5f;
     int nSemaphores = 0x7FFFFFFF;
     AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
