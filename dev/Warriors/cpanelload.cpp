@@ -637,10 +637,14 @@ void CPanelSave::OnSelectButton(CGuiControl* pControl, long nParam)
             m_sOldSaveName = pButton->m_sSaveName;
             m_sFileName = pButton->m_sFileName;
             CreateNewSaveName();
-            unsigned int nStrRef = 0;
-            if (!m_sOldSaveName.IsEmpty())
+            unsigned int nStrRef;
+            if (m_sOldSaveName.IsEmpty())
             {
-                g_pExoBase->m_pTlkTable->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
+                nStrRef = 0;
+            }
+            else
+            {
+                g_pExoBase->GetTlkTable()->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
                 nStrRef = STRREF_OVERWRITE_CONFIRM;
             }
             char szDrive[16];
@@ -672,6 +676,7 @@ void CPanelSave::OnSelectButton(CGuiControl* pControl, long nParam)
                 pPanel->SetTextLabel(STRREF_DISK_FULL);
                 pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnNoConfirmation);
                 pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnNoConfirmation);
+                return;
             }
             else if (nNumFiles + SAVE_FILES_NEEDED > SAVE_MAX_GAMES)
             {
@@ -681,6 +686,7 @@ void CPanelSave::OnSelectButton(CGuiControl* pControl, long nParam)
                 pPanel->SetTextLabel(STRREF_TOO_MANY_FILES);
                 pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnNoConfirmation);
                 pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelSave::OnNoConfirmation);
+                return;
             }
             else if (nStrRef > 0)
             {
