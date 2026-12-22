@@ -70,7 +70,8 @@ public:
     void DeactivateParticipantsCombat();
 
     int m_bActive;                          // +0
-    int m_bSubCombatActive; int GetSubCombatActive() { return m_bSubCombatActive; } // +4
+    int m_bSubCombatActive;                 // +4
+    int GetSubCombatActive() { return m_bSubCombatActive; }
     int m_bEnterable;                       // +8
     int m_bExitable;                        // +12
     int m_bInvulnerable;                    // +16
@@ -78,13 +79,15 @@ public:
     CObjectId m_oidTrigger;                 // +24
     int m_nCombatOverride;                  // +28
     int m_bStartActive;                     // +32
-    int m_bSubCombat; int GetSubCombat() { return m_bSubCombat; } // +36
+    int m_bSubCombat;                       // +36
+    int GetSubCombat() { return m_bSubCombat; }
     CExoArrayList<CObjectId> m_lParticipants; // +40
     CResRef m_cEnterScript;                 // +52
     CResRef m_cExitScript;                  // +68
     float m_fInitialCameraAngle;            // +84
     CRandomRewards m_cRandomRewards;        // +88
-    int m_nCombatMusicState; int GetCombatMusicState() { return m_nCombatMusicState; } // +156
+    int m_nCombatMusicState;                // +156
+    int GetCombatMusicState() { return m_nCombatMusicState; }
     int m_bFlatCombat;                      // +160, from isflat_combat.2da
 };
 
@@ -131,10 +134,24 @@ public:
     CObjectId GetLastExited() { return m_oidLastExited; }
     CObjectId GetLastDisarmed() { return m_oidLastDisarmed; }
     // PC 0x0040EE10
-    BOOL InTrigger(const Vector& vPosition) { if (!IsActive()) { return FALSE; } return m_cGeometry.InTrigger(vPosition); }
+    BOOL InTrigger(const Vector& vPosition)
+    {
+        if (!IsActive())
+        {
+            return FALSE;
+        }
+        return m_cGeometry.InTrigger(vPosition);
+    }
     // PC 0x004B60B0
     BOOL CalculateNearestPoint(Vector vPoint, Vector* pvNearest) { return m_cGeometry.CalculateNearestPoint(vPoint, pvNearest); }
-    BOOL IntersectTrigger(const Vector& vStart, const Vector& vEnd, Vector* pvIntersection, Vector* pvNormal) { if (!IsActive()) { return FALSE; } return m_cGeometry.IntersectTrigger(vStart, vEnd, pvIntersection, pvNormal); }
+    BOOL IntersectTrigger(const Vector& vStart, const Vector& vEnd, Vector* pvIntersection, Vector* pvNormal)
+    {
+        if (!IsActive())
+        {
+            return FALSE;
+        }
+        return m_cGeometry.IntersectTrigger(vStart, vEnd, pvIntersection, pvNormal);
+    }
     CExoString& GetLinkedToTag();
     CExoString& GetLinkedToArea();
     CExoLocString& GetAreaTransitionText();
@@ -152,7 +169,8 @@ public:
     CObjectId m_oidLastDisarmed;            // +400
     int m_bHilited;                         // +404
     CTriggerGeometry m_cGeometry;           // +408
-    CCombatAreaInfo* m_pCombatAreaInfo; CCombatAreaInfo* GetCombatAreaInfo() const { return m_pCombatAreaInfo; }     // +440
+    CCombatAreaInfo* m_pCombatAreaInfo;     // +440
+    CCombatAreaInfo* GetCombatAreaInfo() const { return m_pCombatAreaInfo; }
     int m_nRandomEncounter;                 // +444
 };
 
@@ -180,30 +198,12 @@ public:
     int GetCombatAreaCount(int bActiveOnly);
     int GetCombatActiveAreaCount(CObjectId oidExclude);
     void TimeStopAllCombatAreas(int bStop);
-    void SetOwner(const CObjectId& oidOwner) { m_oidOwner.m_nId = oidOwner.m_nId; } void SetTriggers(CExoArrayList<CObjectId> lTriggers) { m_lTriggers = lTriggers; }
+    void SetOwner(const CObjectId& oidOwner) { m_oidOwner.m_nId = oidOwner.m_nId; }
+    void SetTriggers(CExoArrayList<CObjectId> lTriggers) { m_lTriggers = lTriggers; }
 
     CExoArrayList<CObjectId> m_lTriggers;   // +0
     CObjectId m_oidOwner;                   // +12
 };
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -355,8 +355,10 @@ inline BOOL CTrigger::GetIsDetectable() { EXOASSERTMSG(m_pStaticCResObject, "CTr
 //
 inline BOOL CTrigger::GetIsDisarmable() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsDisarmable() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bDisarmable; }
 //
-//
-//
-inline BOOL CTrigger::GetIsHenchmanData() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsHenchmanData() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bHenchmanData; }
+inline BOOL CTrigger::GetIsHenchmanData()
+{
+    EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsHenchmanData() Static CResObject NULL");
+    return ((CResTrigger*)m_pStaticCResObject)->m_bHenchmanData;
+}
 
 #endif

@@ -161,8 +161,22 @@ public:
         return this;
     }
     virtual void HandleInputEvent(int nEvent, long nParam);
-    virtual void CaptureMouse(CGuiObject* pObject) { m_pMouseCapture = pObject; if (m_pParent != NULL) { m_pParent->CaptureMouse(this); } }
-    virtual void ReleaseMouse(CGuiObject* pObject) { m_pMouseCapture = NULL; if (m_pParent != NULL) { m_pParent->ReleaseMouse(this); } }
+    virtual void CaptureMouse(CGuiObject* pObject)
+    {
+        m_pMouseCapture = pObject;
+        if (m_pParent != NULL)
+        {
+            m_pParent->CaptureMouse(this);
+        }
+    }
+    virtual void ReleaseMouse(CGuiObject* pObject)
+    {
+        m_pMouseCapture = NULL;
+        if (m_pParent != NULL)
+        {
+            m_pParent->ReleaseMouse(this);
+        }
+    }
     virtual CGuiObject* HitCheckMouse(int nX, int nY);
     virtual int GetIdealHeight()
     {
@@ -230,12 +244,32 @@ public:
               const CExoString& sName);
     void Load(CGuiObject* pParent, CResGFF* pGFF, CResList& lControls,
               const CExoString& sName);
-    void SetEnabledFlag(int bEnabled) { m_bEnabled = bEnabled; } void SetMouseFlags(int bIgnoreMouse, int bMouseClicks) { m_bIgnoreMouse = bIgnoreMouse; m_bMouseClicks = bMouseClicks; } void SetMouseEnabled(int bEnabled) { m_bIgnoreMouse = !bEnabled; m_bMouseClicks = bEnabled; m_bHilightOnOver = FALSE; m_bSelectable = bEnabled; } void SetHilightFlags(int bIgnoreMouse, int bHilightOnOver, int bSelectable) { m_bIgnoreMouse = bIgnoreMouse; m_bHilightOnOver = bHilightOnOver; m_bSelectable = bSelectable; }
+    void SetEnabledFlag(int bEnabled) { m_bEnabled = bEnabled; }
+    void SetMouseFlags(int bIgnoreMouse, int bMouseClicks)
+    {
+        m_bIgnoreMouse = bIgnoreMouse;
+        m_bMouseClicks = bMouseClicks;
+    }
+    void SetMouseEnabled(int bEnabled)
+    {
+        m_bIgnoreMouse = !bEnabled;
+        m_bMouseClicks = bEnabled;
+        m_bHilightOnOver = FALSE;
+        m_bSelectable = bEnabled;
+    }
+    void SetHilightFlags(int bIgnoreMouse, int bHilightOnOver, int bSelectable)
+    {
+        m_bIgnoreMouse = bIgnoreMouse;
+        m_bHilightOnOver = bHilightOnOver;
+        m_bSelectable = bSelectable;
+    }
 
     int GetUserData()
     {
         return m_nUserData;
-    } void SetUserData(int nUserData) { m_nUserData = nUserData; } void AddEventFade(float fFrom, float fTo, float fStep, float fDuration, float fDelay, GuiEventType nType) { m_cEventScheduler.AddEventFade(fFrom, fTo, fStep, fDuration, fDelay, nType); }
+    }
+    void SetUserData(int nUserData) { m_nUserData = nUserData; }
+    void AddEventFade(float fFrom, float fTo, float fStep, float fDuration, float fDelay, GuiEventType nType) { m_cEventScheduler.AddEventFade(fFrom, fTo, fStep, fDuration, fDelay, nType); }
     int GetID() const { return m_nID; }
     CGuiObject* GetParent() { return m_pParent; }
 
@@ -266,8 +300,23 @@ public:
 class CGui3DSceneView : public CGuiControl
 {
 public:
-    CGui3DSceneView() { m_bIgnoreMouse = TRUE; m_bMouseClicks = FALSE; m_bHilightOnOver = FALSE; m_bSelectable = FALSE; m_pScene = NULL; ResetScene(); }
-    virtual ~CGui3DSceneView() { if (m_pScene != NULL) { delete m_pScene; } m_pScene = NULL; }
+    CGui3DSceneView()
+    {
+        m_bIgnoreMouse = TRUE;
+        m_bMouseClicks = FALSE;
+        m_bHilightOnOver = FALSE;
+        m_bSelectable = FALSE;
+        m_pScene = NULL;
+        ResetScene();
+    }
+    virtual ~CGui3DSceneView()
+    {
+        if (m_pScene != NULL)
+        {
+            delete m_pScene;
+        }
+        m_pScene = NULL;
+    }
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
     void ResetScene();
@@ -320,7 +369,9 @@ public:
     virtual CGuiLabel* AsLabel()
     {
         return this;
-    } void SetEdgeImage(const CResRef& cImage) { m_cBorder.m_cParams.SetEdgeImage(cImage); } void SetCornerImage(const CResRef& cImage) { m_cBorder.m_cParams.SetCornerImage(cImage); }
+    }
+    void SetEdgeImage(const CResRef& cImage) { m_cBorder.m_cParams.SetEdgeImage(cImage); }
+    void SetCornerImage(const CResRef& cImage) { m_cBorder.m_cParams.SetCornerImage(cImage); }
     virtual void Initialize(const CGuiExtent& cExtent,
                             const CGuiTextParams& cText,
                             const CGuiBorderParams& cBorder);
@@ -712,7 +763,8 @@ public:
 
     CGuiControl* GetControl(int nIndex);
     CGuiControl* GetSelectedControl();
-    void ClearItems(); void ClearItem(int nIndex);
+    void ClearItems();
+    void ClearItem(int nIndex);
     void SetOwnsItems(int bOwnsItems) { m_bOwnsItems = bOwnsItems; }
     void AddControls(CExoArrayList<CGuiControl*>& lControls, int bOwnsItems,
                      int bRestoreExtents, int bUnequalItems,
@@ -749,7 +801,13 @@ public:
     {
         return m_cItemExtent.m_nWidth - 2 * m_nPadding;
     }
-    void SetPadding(int nPadding); void SetClipItems(int bClipItems) { m_bClipItems = bClipItems; } void SetAutoScroll(float fDelay, float fRepeat) { m_fAutoScrollRepeat = fRepeat; m_fAutoScrollDelay = fDelay; }
+    void SetPadding(int nPadding);
+    void SetClipItems(int bClipItems) { m_bClipItems = bClipItems; }
+    void SetAutoScroll(float fDelay, float fRepeat)
+    {
+        m_fAutoScrollRepeat = fRepeat;
+        m_fAutoScrollDelay = fDelay;
+    }
     void LoadProtoItem(CResGFF* pGFF, CResStruct& cStruct);
 
     int m_bMouseScrolling;
@@ -788,7 +846,8 @@ public:
     short m_nSelectedItem;
     short m_nTopVisibleItem;
     short m_nBottomVisibleItem;
-    CGuiControl* m_pProtoItem; CGuiControl* GetProtoItem() { return m_pProtoItem; }
+    CGuiControl* m_pProtoItem;
+    CGuiControl* GetProtoItem() { return m_pProtoItem; }
     Vector m_vColor;
     float m_fAutoScrollTime;
     float m_fAutoScrollDelay;
@@ -860,65 +919,6 @@ public:
     virtual void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cText,
                             const CGuiBorderParams& cBorder, const CGuiBorderParams& cHilite)
     {
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

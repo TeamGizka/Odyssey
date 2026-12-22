@@ -145,7 +145,8 @@ public:
     BOOL RestoreVisibilityGraph();
     BOOL PreloadRoom(CResRef& cRoom);
     BOOL UnloadRoom(CResRef& cRoom);
-    CExoArrayList<CGroundPile*>& GetGroundPiles() { return m_lGroundPiles; } BOOL HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom);
+    CExoArrayList<CGroundPile*>& GetGroundPiles() { return m_lGroundPiles; }
+    BOOL HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom);
 
     BOOL NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, CObjectId oidIgnore, int bIgnorePlayer, int bIgnoreHenchmen, CObjectId* pBlocker, int bTestOnly, CWalkHitInfo* pHitInfo);
     CRoom* GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo, CRoom* pHint);
@@ -164,7 +165,10 @@ public:
 
     // PC 0x00479FA0
     void SetFogColour(Vector vColour) { m_vFogColour = vColour; }
-    void ApplyGridPatch(CGridPatch* pPatch) { m_cGrid.ApplyGridPatch(pPatch); } CAurScene* GetScene() { return m_pScene; } void AddGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Add(pGroundPile); } void RemoveGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Remove(pGroundPile); }
+    void ApplyGridPatch(CGridPatch* pPatch) { m_cGrid.ApplyGridPatch(pPatch); }
+    CAurScene* GetScene() { return m_pScene; }
+    void AddGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Add(pGroundPile); }
+    void RemoveGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Remove(pGroundPile); }
     // PC 0x0040EEB0
     CRoom* GetRoom(int nRoom)
     {
@@ -215,7 +219,8 @@ public:
     CExoArrayList<CGroundPile*> m_lGroundPiles; // +556
     CExoArrayList<CEngineAnimation*> m_lEngineAnimations; // +568
     CAreaAmbients* m_pAreaAmbients;         // +580
-    C2DA* m_pRewardsTable; C2DA* GetRewardsTable() { return m_pRewardsTable; } // +584
+    C2DA* m_pRewardsTable;                  // +584
+    C2DA* GetRewardsTable() { return m_pRewardsTable; }
     C2DA* m_pTreasureTable;                 // +588
     int m_bMusicOverride;                   // +592
     unsigned short m_nMusicOverride;        // +596
@@ -295,23 +300,18 @@ public:
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 extern int g_bArtistOverride;
 extern CResRef g_cOverrideLayout;
 // PC 0x00423B60
-inline CResRef* CArea::GetLayout() { if (g_bArtistOverride) { return &g_cOverrideLayout; } EXOASSERTMSG(m_pStaticCResObject, "CArea::GetLayout() Static CResObject NULL"); return &((CResArea*)m_pStaticCResObject)->m_cLayout; }
-//
-//
+inline CResRef* CArea::GetLayout()
+{
+    if (g_bArtistOverride)
+    {
+        return &g_cOverrideLayout;
+    }
+    EXOASSERTMSG(m_pStaticCResObject, "CArea::GetLayout() Static CResObject NULL");
+    return &((CResArea*)m_pStaticCResObject)->m_cLayout;
+}
 //
 //
 inline CResRef* CArea::GetOnCreateScript() { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetOnCreateScript() Static CResObject NULL"); return ((CResArea*)m_pStaticCResObject)->m_cScripts.m_apScripts[SCRIPT_AREA_ON_CREATE]; }
