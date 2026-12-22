@@ -307,12 +307,14 @@ int Callback::CallbackFontInfo()
             bQueued = FALSE;
         }
         free(m_pFontInfoData);
-        CFontCache::m_iOutstandingResourceRequests--;
-        return bQueued;
     }
-    free(m_pFontInfoData);
+    else
+    {
+        free(m_pFontInfoData);
+        bQueued = FALSE;
+    }
     CFontCache::m_iOutstandingResourceRequests--;
-    return FALSE;
+    return bQueued;
 }
 
 // PC 0x00646270

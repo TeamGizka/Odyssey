@@ -5478,8 +5478,6 @@ void ModelDestructor(void* pModel)
 Model::Model(char* sName)
     : MaxTree(sName)
 {
-    m_vBoundingMin = Vector(-5.0f, -5.0f, -1.0f);
-    m_vBoundingMax = Vector(5.0f, 5.0f, 10.0f);
     m_nType = MAXTREE_MODEL_ID;
     m_pSupermodel = 0;
     Classification classification = { 0 };
@@ -5488,6 +5486,8 @@ Model::Model(char* sName)
     m_fRadius = 7.0f;
     m_nReferenceCount = 0;
     m_fAnimationScale = 1.0f;
+    m_vBoundingMin = Vector(-5.0f, -5.0f, -1.0f);
+    m_vBoundingMax = Vector(5.0f, 5.0f, 10.0f);
     m_nShadowMode = Gob::GOB_SHADOWS_FULL;
     InsertModel(this);
     m_sSuperModel[0] = 0;

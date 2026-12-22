@@ -737,10 +737,10 @@ void CGuiPanel::StartLoadFromLayout(const CResRef& cLayout)
         }
         else
         {
-            CGuiBorderParams& cParams = m_pBackground->m_cParams;
-
-            cParams.SetFillImage(pGFF->ReadFieldCResRef(&cStruct, "BACKGROUND",
-                                                        bSuccess, ""));
+            m_pBackground->GetParams().SetFillImage(pGFF->ReadFieldCResRef(&cStruct,
+                                                                           "BACKGROUND",
+                                                                           bSuccess,
+                                                                           ""));
         }
         SetAlpha(pGFF->ReadFieldFLOAT(&cStruct, "ALPHA", bSuccess, 1.0f));
         pGFF->GetList(&m_lLayoutControls, &cStruct, "CONTROLS");
