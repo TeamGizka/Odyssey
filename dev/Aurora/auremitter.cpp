@@ -295,9 +295,7 @@ void Particle::SetRandomPosition(float fWidth, float fHeight)
 // PC 0x00630360
 void Particle::inheritVelocity(float fTime)
 {
-    Vector vSlide;
-    Quaternion& qOrientation = m_pEmitter->m_qLastOrientation;
-    Vector vForward = qOrientation.zdir();
+    Vector vForward = m_pEmitter->m_qLastOrientation.zdir();
     Vector vTurn = m_pEmitter->m_vDirection - vForward;
     Vector vOffset = m_pEmitter->m_vOrigin - m_vPosition;
     float fScale;
@@ -313,10 +311,10 @@ void Particle::inheritVelocity(float fTime)
 
     float fDistance = vOffset * vOffset;
 
-    vSlide = vTurn * fDistance * fScale;
+    vTurn = vTurn * fDistance * fScale;
     Vector vStep = (m_pEmitter->m_vOrigin - m_pEmitter->m_vLastOrigin) * fScale;
 
-    m_vDrift = vStep + vSlide;
+    m_vDrift = vStep + vTurn;
     m_fSpeed = m_vDrift * m_vDrift;
 
     if (m_fSpeed != 0.0f)
