@@ -502,7 +502,7 @@ BOOL CERFFile::AddResource(CExoString& sFileName)
     return FALSE;
 }
 // Dead code: not in the PC executable
-BOOL CERFFile::AddResource(char* sResRef, unsigned short nResType, CRes* pRes)
+BOOL CERFFile::AddResource(char* sResRef, RESTYPE nResType, CRes* pRes)
 {
     CERFKey* pKey = new CERFKey;
     CERFRes* pERFRes = new CERFRes;
@@ -737,7 +737,7 @@ void CERFFile::RecalculateOffsets()
 }
 // Dead code: not in the PC executable
 BOOL CERFFile::ReadModuleDescription(const CExoString& sFileName,
-                                     unsigned short nLanguage,
+                                     RESTYPE nLanguage,
                                      unsigned long* pnStrRef,
                                      CExoString* psDescription)
 {

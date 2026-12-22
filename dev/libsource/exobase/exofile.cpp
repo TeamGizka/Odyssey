@@ -38,12 +38,12 @@ const CExoString& CExoAliasList::GetAliasPath(const CExoString& sAlias,
 }
 // PC 0x005E68A0  Xbox 0x00134A30
 CExoString CExoAliasList::ResolveFileName(const CExoString& sAlias,
-                                          unsigned short nResType) const
+                                          RESTYPE nResType) const
 {
     return m_pcExoAliasListInternal->ResolveFileName(sAlias, nResType);
 }
 // PC 0x005E68D0  Xbox 0x00134A60
-CExoFile::CExoFile(const CExoString& path, unsigned short resourceType,
+CExoFile::CExoFile(const CExoString& path, RESTYPE resourceType,
                    const CExoString& mode)
 {
     m_pcExoFileInternal = new CExoFileInternal(path, resourceType, mode);

@@ -11175,7 +11175,7 @@ void CSWSCreature::SetInvitedToParty(BOOL bInvited)
                                            &m_nInvitedToPartyTimeOfDay);
 }
 // PC 0x004EF560  Xbox 0x00172F90
-void CSWSCreature::DisplayFloatyDataToSelf(unsigned long nData)
+void CSWSCreature::DisplayFloatyDataToSelf(STRREF nData)
 {
     CSWSPlayer* pPlayer =
         g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(m_nId);

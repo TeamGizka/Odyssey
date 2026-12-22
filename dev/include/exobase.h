@@ -26,6 +26,8 @@ void ExoXboxRestart();
 
 
 typedef unsigned long OBJECT_ID;
+typedef unsigned short RESTYPE;
+typedef unsigned long STRREF;
 
 class CExoString
 {
@@ -394,7 +396,7 @@ class CExoString;
 class CExoFile
 {
 public:
-    CExoFile(const CExoString& path, unsigned short resourceType,
+    CExoFile(const CExoString& path, RESTYPE resourceType,
              const CExoString& mode);
     ~CExoFile();
     BOOL FileOpened();
@@ -457,7 +459,7 @@ private:
 
 public:
     CExoLocStringInternal* m_pExoLocStringInternal;
-    unsigned long m_dwStringRef;
+    STRREF m_dwStringRef;
 
     static const float TIME_PER_CHARACTER_SPOKEN;
 };
@@ -546,7 +548,7 @@ public:
     void Delete(const CExoString& sAlias);
     const CExoString& GetAliasPath(const CExoString& sAlias, int nLength) const;
     CExoString ResolveFileName(const CExoString& sAlias,
-                               unsigned short nResType) const;
+                               RESTYPE nResType) const;
 
     CExoAliasListInternal* m_pcExoAliasListInternal;
 };
@@ -834,7 +836,7 @@ public:
 #endif
     int GetDirectorySize(const CExoString& sPath);
     int GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const CExoString& sDir, unsigned short nResType, BOOL bSorted);
-    const CExoString& GetResourceExtension(unsigned short resourceType);
+    const CExoString& GetResourceExtension(RESTYPE resourceType);
     unsigned short GetResTypeFromExtension(const CExoString& extension);
     void LoadAliases(const CExoString& sFile);
     void ShutDown();
@@ -876,7 +878,7 @@ public:
     void AddAlias(const CExoString& sFile, const CExoString& sAlias,
                   const CExoString& sDefault, const CExoString& sXboxDefault);
     int GetDirectorySize(const CExoString& sPath);
-    const CExoString& GetResourceExtension(unsigned short resourceType);
+    const CExoString& GetResourceExtension(RESTYPE resourceType);
     unsigned short GetResTypeFromExtension(const CExoString& extension);
     void LoadAliases(const CExoString& sFile);
     void ShutDown();
@@ -953,6 +955,8 @@ class CExoString;
 class CExoRandInternal
 {
 public:
+    static const unsigned short BUFFER_SIZE = 128;
+
     CExoRandInternal();
 
     ~CExoRandInternal();

@@ -192,11 +192,11 @@ public:
                               const CExoString& sTag,
                               unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
-    void AddWorldJournalEntryStrref(unsigned long nIndex, unsigned long nStrRef,
+    void AddWorldJournalEntryStrref(STRREF nIndex, STRREF nStrRef,
                                     unsigned long nCalendarDay,
                                     unsigned long nTimeOfDay);
     void DeleteWorldJournalAllEntries();
-    void DeleteWorldJournalEntryStrref(unsigned long nStrRef);
+    void DeleteWorldJournalEntryStrref(STRREF nStrRef);
     void DeleteWorldJournalEntry(int nIndex);
     void SetTag(const CExoString& sTag)  // PC 0x004C3060  Xbox 0x00195FC0
     {

@@ -433,7 +433,7 @@ CSWCWorldJournal::~CSWCWorldJournal()
 {
 }
 // PC 0x00676E60  Xbox 0x00091E60
-void CSWCWorldJournal::DeleteEntryStrRef(unsigned long nStrRef)
+void CSWCWorldJournal::DeleteEntryStrRef(STRREF nStrRef)
 {
     int nCount = m_lstEntries.num;
     for (int i = 0; i < nCount; i++)
@@ -593,8 +593,8 @@ BOOL CSWCJournal::HasNewEntries()
     return FALSE;
 }
 // PC 0x00677130  Xbox 0x00092130
-void CSWCWorldJournal::AddEntryStrRef(unsigned long nNameStrRef,
-                                      unsigned long nTextStrRef,
+void CSWCWorldJournal::AddEntryStrRef(STRREF nNameStrRef,
+                                      STRREF nTextStrRef,
                                       unsigned long nCalendarDay,
                                       unsigned long nTimeOfDay)
 {

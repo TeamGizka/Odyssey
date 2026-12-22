@@ -465,7 +465,7 @@ void CExoResMan::Dump(CRes* pRes, BOOL bFlag)
     }
 }
 // PC 0x00408BC0  Xbox 0x001416C0
-BOOL CExoResMan::Exists(const CResRef& cResRef, unsigned short nType,
+BOOL CExoResMan::Exists(const CResRef& cResRef, RESTYPE nType,
                         unsigned long* pnTableType)
 {
     CExoKeyTable* pTable = NULL;
@@ -481,7 +481,7 @@ BOOL CExoResMan::Exists(const CResRef& cResRef, unsigned short nType,
     return bExists;
 }
 // PC 0x00408C00  Xbox 0x00141700
-BOOL CExoResMan::Exists(const CResRef& cResRef, unsigned short nType,
+BOOL CExoResMan::Exists(const CResRef& cResRef, RESTYPE nType,
                         unsigned long nTableType)
 {
     CExoLinkedList<CExoKeyTable>* pList = NULL;
@@ -513,7 +513,7 @@ BOOL CExoResMan::Exists(const CResRef& cResRef, unsigned short nType,
     return FALSE;
 }
 // PC 0x00408C60  Xbox 0x00141760
-CExoStringList* CExoResMan::GetResOfType(unsigned short nType, CRes* pRes)
+CExoStringList* CExoResMan::GetResOfType(RESTYPE nType, CRes* pRes)
 {
     EXOXBOXASSERT(pRes);
     CExoKeyTable* pTable = GetTable(pRes);
@@ -937,7 +937,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004094A0  Xbox 0x00142430
 }
 #endif
 // Dead code: not in the PC executable
-BOOL CExoResMan::GetNewResRef(const CResRef& cResRef, unsigned short nType,
+BOOL CExoResMan::GetNewResRef(const CResRef& cResRef, RESTYPE nType,
                               CResRef& cNewResRef)
 {
     char szResRef[20];
@@ -1435,7 +1435,7 @@ CExoStringList* CExoResMan::GetResOfTypeFromTable(
     return pList;
 }
 // PC 0x00407390  Xbox 0x00140110
-CExoStringList* CExoResMan::GetResOfType(unsigned short nType,
+CExoStringList* CExoResMan::GetResOfType(RESTYPE nType,
                                          BOOL bEncapsulatedOnly)
 {
     CExoStringList* pList = GetResOfTypeFromTable(m_lstEncapsulated, nType);
@@ -1492,7 +1492,7 @@ CExoStringList* CExoResMan::GetResOfType(unsigned short nType,
     return GetResOfTypeFromTable(m_lstKeyTables, nType);
 }
 // PC 0x004074D0  Xbox 0x00140250
-CRes* CExoResMan::GetResObject(const CResRef& cResRef, unsigned short nType)
+CRes* CExoResMan::GetResObject(const CResRef& cResRef, RESTYPE nType)
 {
     CExoKeyTable* pTable = NULL;
     CKeyTableEntry* pEntry = NULL;
@@ -1562,7 +1562,7 @@ CRes* CExoResMan::GetResObject(const CResRef& cResRef, unsigned short nType)
     return NULL;
 }
 // PC 0x00407680  Xbox 0x00140400
-void CExoResMan::SetResObject(const CResRef& cResRef, unsigned short nType,
+void CExoResMan::SetResObject(const CResRef& cResRef, RESTYPE nType,
                               CRes* pRes)
 {
     CExoKeyTable* pTable;
@@ -1580,7 +1580,7 @@ void CExoResMan::SetResObject(const CResRef& cResRef, unsigned short nType,
     }
 }
 // Dead code: not in the PC executable
-unsigned long CExoResMan::GetResID(const CResRef& cResRef, unsigned short nType)
+unsigned long CExoResMan::GetResID(const CResRef& cResRef, RESTYPE nType)
 {
     CExoKeyTable* pTable = NULL;
     CKeyTableEntry* pEntry = NULL;
@@ -2512,7 +2512,7 @@ unsigned short CExoResMan::GetResTypeFromFile(const CExoString& sFileName)
     return g_pExoBase->GetResTypeFromExtension(sExtension);
 }
 // PC 0x00406720  Xbox 0x0013E660
-BOOL CExoResMan::GetIsStaticType(unsigned short nType)
+BOOL CExoResMan::GetIsStaticType(RESTYPE nType)
 {
     switch (nType)
     {
@@ -2633,7 +2633,7 @@ BOOL CExoResMan::FileCopy(const CExoString& sSource, const CExoString& sDest,
     return FALSE;
 }
 // PC 0x00406B20  Xbox 0x0013EA60
-BOOL CExoResMan::RemoveFile(const CExoString& sFileName, unsigned short nType)
+BOOL CExoResMan::RemoveFile(const CExoString& sFileName, RESTYPE nType)
 {
     CExoString sFullPath;
     struct stat stStatus;

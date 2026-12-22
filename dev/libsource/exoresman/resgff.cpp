@@ -157,7 +157,7 @@ CResGFF::CResGFF()
     memset(m_szFileType, 0, 4);
 }
 // PC 0x00410630  Xbox 0x00146000
-CResGFF::CResGFF(unsigned short nResType, char* szFileType,
+CResGFF::CResGFF(RESTYPE nResType, char* szFileType,
                  const CResRef& cResRef)
 {
     m_nDataLayoutFieldAllocInc = DATALAYOUTFIELD_STARTSIZE;
@@ -2265,7 +2265,7 @@ BOOL CResGFF::WriteFieldVector(CResStruct* pStructure, const Vector& vValue,
     return FALSE;
 }
 // PC 0x00413030  Xbox 0x00148AA0
-BOOL CResGFF::WriteGFFFile(const CExoString& sFileName, unsigned short nResType)
+BOOL CResGFF::WriteGFFFile(const CExoString& sFileName, RESTYPE nResType)
 {
     CExoFile file(sFileName, nResType, "wb");
     if (!file.FileOpened())
