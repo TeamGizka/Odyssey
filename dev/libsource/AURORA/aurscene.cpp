@@ -1205,7 +1205,7 @@ void Scene::DoHighlightTriggers(bool bHighlight)
         GLRender_Disable(ENABLE_TEXTURE_2D);
         GLRender_Disable(ENABLE_LIGHTING);
         GLRender_Disable(ENABLE_ALPHA_TEST);
-        for (int i = 0; i < triggerbucket.m_nCount; ++i)
+        for (int i = 0; i < triggerbucket.m_nCount; i++)
         {
             PartTrigger* pTrigger = triggerbucket[i];
             bool bHighlighted = pTrigger->m_bHighlighted;
@@ -1213,7 +1213,7 @@ void Scene::DoHighlightTriggers(bool bHighlight)
                 lstTriggers.Add(pTrigger);
         }
 
-        for (int i = 0; i < lstTriggers.m_nCount; ++i)
+        for (int i = 0; i < lstTriggers.m_nCount; i++)
         {
 #ifdef _XBOX
             ClearStencilBuffer();

@@ -78,7 +78,7 @@ void CSWGuiInGameAreaTransition::Draw(float fElapsed)
     CSWGuiExtent extent = m_cExtent;
     CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
 
-    if (pClientApp->GetInGameGui()->GetBarkBubbleVisible(nBarkBubbleTop) != 0)
+    if (pClientApp->GetInGameGui()->GetBarkBubbleVisible(nBarkBubbleTop))
     {
         extent.m_nTop = nBarkBubbleTop;
     }
@@ -89,7 +89,7 @@ void CSWGuiInGameAreaTransition::Draw(float fElapsed)
     SetExtent(extent);
 
     CSWParty* pParty = g_pAppManager->m_pClientExoApp->GetSWParty();
-    if (pParty->IsPartyTogether() != 0)
+    if (pParty->IsPartyTogether())
     {
         m_lblTextBackground.m_cBorder.m_cParams.m_vColor =
             CGuiInGame::ENABLED_ICON_COLOR;

@@ -185,7 +185,7 @@ void CSWSMessage::SendServerToServerAdminModuleList(unsigned long nPlayerId)
 
     {
         CExoString sDirectory("MODULES:");
-        g_pExoBase->GetDirectoryList(&lstModules, sDirectory, RESTYPE_MOD, 0, 0);
+        g_pExoBase->GetDirectoryList(&lstModules, sDirectory, RESTYPE_MOD, FALSE, 0);
     }
 
     int i;
@@ -202,7 +202,7 @@ void CSWSMessage::SendServerToServerAdminModuleList(unsigned long nPlayerId)
 
     {
         CExoString sDirectory("NWMFILES:");
-        g_pExoBase->GetDirectoryList(&lstModules, sDirectory, RESTYPE_NWM, 0, 0);
+        g_pExoBase->GetDirectoryList(&lstModules, sDirectory, RESTYPE_NWM, FALSE, 0);
     }
 
     for (; i < lstModules.num; i++)

@@ -562,11 +562,11 @@ void GLRender::MakeLookUpTexture(float fGamma)
     {
         unsigned char* pPixels = new unsigned char[256 * 256 * 2];
         unsigned char* pPixel = pPixels;
-        for (int i = 0; i < 256; ++i)
+        for (int i = 0; i < 256; i++)
         {
             unsigned char nGamma =
                 (unsigned char)(pow(i / 255.0, fGamma) * 255.99);
-            for (int j = 0; j < 256; ++j)
+            for (int j = 0; j < 256; j++)
             {
                 float fValue = j / 255.0f;
                 *pPixel++ = (unsigned char)(fValue * 255.99001f);
@@ -1708,11 +1708,11 @@ void GLRender::MakeNormalizationCubeMap(int nSize)
     glTexParameteri(GL_TEXTURE_CUBE_MAP_ARB, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE_EXT);
     glTexParameteri(GL_TEXTURE_CUBE_MAP_ARB, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_CUBE_MAP_ARB, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    for (int nFace = 0; nFace < 6; ++nFace)
+    for (int nFace = 0; nFace < 6; nFace++)
     {
-        for (int y = 0; y < nSize; ++y)
+        for (int y = 0; y < nSize; y++)
         {
-            for (int x = 0; x < nSize; ++x)
+            for (int x = 0; x < nSize; x++)
             {
                 float normal[3];
                 CalculateCubeMapNormal(nFace, nSize, x, y, normal);
@@ -1744,7 +1744,7 @@ void GLRender::RenderSquares(unsigned long nPool)
         int nVertexData = pPoolManager->GetPool(nPool);
         glBegin(GL_LINE_LOOP);
         glColor4ubv((const GLubyte*)(nVertexData + 12));
-        for (int i = 0; i < 4; ++i)
+        for (int i = 0; i < 4; i++)
         {
             glVertex3fv((const GLfloat*)nVertexData);
             nVertexData += 16;
@@ -1814,7 +1814,7 @@ void GLRender::ConvertHeightFieldAndLoadNormalMapTexture(
 
     while (nWidth > 1 || nHeight > 1)
     {
-        ++nLevel;
+        nLevel++;
         int nNewWidth = nWidth >> 1;
         int nNewHeight = nHeight >> 1;
         if (nNewWidth == 0)
@@ -1973,7 +1973,7 @@ void GLRender::RenderShadowArray(int nVertices, int nEdges, int nPool)
     unsigned short* indices = pIndex;
     int nNear = nVertices * 2;
     int nFar = nNear + 1;
-    for (int i = 0; i < nEdges; ++i)
+    for (int i = 0; i < nEdges; i++)
     {
         int nFirst = m_UsedVertices[PartTriMesh::m_VertexIndices[i * 2]] * 2 - 2;
         int nSecond = m_UsedVertices[PartTriMesh::m_VertexIndices[i * 2 + 1]] * 2 - 2;
@@ -2068,7 +2068,7 @@ int GLRender::BuildShadowArray(const Vector& vLight, const float& fRadius,
     static Vector light2temp;
     static Vector scratch[2];
     int nUsed = 0;
-    for (int i = 0; i < nVertices; ++i)
+    for (int i = 0; i < nVertices; i++)
     {
         if (m_UsedVertices[i] == SHADOW_VERTEX_USED)
             m_UsedVertices[i] = ++nUsed;
@@ -2076,7 +2076,7 @@ int GLRender::BuildShadowArray(const Vector& vLight, const float& fRadius,
     int nSize = nUsed * sizeof(scratch);
     cm_pUserShadowData = (float*)AllocateShadowMemory(nSize + sizeof(scratch));
     char* pShadowData = (char*)cm_pUserShadowData;
-    for (int iVertex = 0; iVertex < nVertices; ++iVertex)
+    for (int iVertex = 0; iVertex < nVertices; iVertex++)
     {
         int nOffset = m_UsedVertices[iVertex] * 6 - 6;
         if (m_UsedVertices[iVertex] > 0)
@@ -2368,7 +2368,7 @@ void GLRender::InitializeFrameBufferModifications()
             unsigned int nRed[FRAMEBUFFER_LOOKUP_SIZE];
             unsigned int nGreen[FRAMEBUFFER_LOOKUP_SIZE];
             unsigned int nBlue[FRAMEBUFFER_LOOKUP_SIZE];
-            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; ++i)
+            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; i++)
             {
                 if (i < FRAMEBUFFER_RED_THRESHOLD)
                     nRed[i] = 0;
@@ -2378,7 +2378,7 @@ void GLRender::InitializeFrameBufferModifications()
                     nRed[i] = (unsigned int)(fLookup * AUR_FRAMEBUFFER_CHANNEL_MAX * AUR_FRAMEBUFFER_LOOKUP_GAIN);
                 }
             }
-            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; ++i)
+            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; i++)
             {
                 if (i < FRAMEBUFFER_GREEN_THRESHOLD)
                     nGreen[i] = 0;
@@ -2388,7 +2388,7 @@ void GLRender::InitializeFrameBufferModifications()
                     nGreen[i] = (unsigned int)(fLookup * AUR_FRAMEBUFFER_CHANNEL_MAX * AUR_FRAMEBUFFER_LOOKUP_GAIN) << FRAMEBUFFER_GREEN_SHIFT;
                 }
             }
-            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; ++i)
+            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; i++)
             {
                 if (i < FRAMEBUFFER_BLUE_THRESHOLD)
                     nBlue[i] = 0;
@@ -2554,7 +2554,7 @@ void GLRender::InitializeFrameBufferModifications()
             AurGetVertexProgramARBError(szForceDistortProg);
 
             unsigned int nOverbrightenRed[FRAMEBUFFER_LOOKUP_SIZE];
-            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; ++i)
+            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; i++)
             {
                 float fIntensity = i / AUR_FRAMEBUFFER_CHANNEL_MAX;
                 if (fIntensity < AUR_FRAMEBUFFER_OVERBRIGHTEN_THRESHOLD)
@@ -2565,7 +2565,7 @@ void GLRender::InitializeFrameBufferModifications()
                 nOverbrightenRed[i] = (unsigned int)(fIntensity * AUR_FRAMEBUFFER_CHANNEL_MAX);
             }
             unsigned int nOverbrightenGreen[FRAMEBUFFER_LOOKUP_SIZE];
-            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; ++i)
+            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; i++)
             {
                 float fIntensity = i / AUR_FRAMEBUFFER_CHANNEL_MAX;
                 if (fIntensity < AUR_FRAMEBUFFER_OVERBRIGHTEN_THRESHOLD)
@@ -2579,7 +2579,7 @@ void GLRender::InitializeFrameBufferModifications()
                 nOverbrightenGreen[i] = (unsigned int)(fIntensity * AUR_FRAMEBUFFER_CHANNEL_MAX) << FRAMEBUFFER_GREEN_SHIFT;
             }
             unsigned int nOverbrightenBlue[FRAMEBUFFER_LOOKUP_SIZE];
-            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; ++i)
+            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; i++)
             {
                 float fIntensity = i / AUR_FRAMEBUFFER_CHANNEL_MAX;
                 if (fIntensity < AUR_FRAMEBUFFER_OVERBRIGHTEN_THRESHOLD)
@@ -2630,7 +2630,7 @@ void GLRender::InitializeFrameBufferModifications()
             unsigned int nRed[FRAMEBUFFER_LOOKUP_SIZE];
             unsigned int nGreen[FRAMEBUFFER_LOOKUP_SIZE];
             unsigned int nBlue[FRAMEBUFFER_LOOKUP_SIZE];
-            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; ++i)
+            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; i++)
             {
                 if (i < FRAMEBUFFER_RED_THRESHOLD)
                     nRed[i] = 0;
@@ -2640,7 +2640,7 @@ void GLRender::InitializeFrameBufferModifications()
                     nRed[i] = (unsigned int)(fLookup * AUR_FRAMEBUFFER_CHANNEL_MAX * AUR_FRAMEBUFFER_LOOKUP_GAIN);
                 }
             }
-            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; ++i)
+            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; i++)
             {
                 if (i < FRAMEBUFFER_GREEN_THRESHOLD)
                     nGreen[i] = 0;
@@ -2650,7 +2650,7 @@ void GLRender::InitializeFrameBufferModifications()
                     nGreen[i] = (unsigned int)(fLookup * AUR_FRAMEBUFFER_CHANNEL_MAX * AUR_FRAMEBUFFER_LOOKUP_GAIN) << FRAMEBUFFER_GREEN_SHIFT;
                 }
             }
-            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; ++i)
+            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; i++)
             {
                 if (i < FRAMEBUFFER_BLUE_THRESHOLD)
                     nBlue[i] = 0;
@@ -2811,7 +2811,7 @@ void GLRender::InitializeFrameBufferModifications()
             AurGetVertexProgramARBError(szForceDistortProg);
 
             unsigned int nOverbrightenRed[FRAMEBUFFER_LOOKUP_SIZE];
-            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; ++i)
+            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; i++)
             {
                 float fIntensity = i / AUR_FRAMEBUFFER_CHANNEL_MAX;
                 if (fIntensity < AUR_FRAMEBUFFER_OVERBRIGHTEN_THRESHOLD)
@@ -2825,7 +2825,7 @@ void GLRender::InitializeFrameBufferModifications()
                 nOverbrightenRed[i] = (unsigned int)(fIntensity * AUR_FRAMEBUFFER_CHANNEL_MAX);
             }
             unsigned int nOverbrightenGreen[FRAMEBUFFER_LOOKUP_SIZE];
-            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; ++i)
+            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; i++)
             {
                 float fIntensity = i / AUR_FRAMEBUFFER_CHANNEL_MAX;
                 if (fIntensity < AUR_FRAMEBUFFER_OVERBRIGHTEN_THRESHOLD)
@@ -2839,7 +2839,7 @@ void GLRender::InitializeFrameBufferModifications()
                 nOverbrightenGreen[i] = (unsigned int)(fIntensity * AUR_FRAMEBUFFER_CHANNEL_MAX) << FRAMEBUFFER_GREEN_SHIFT;
             }
             unsigned int nOverbrightenBlue[FRAMEBUFFER_LOOKUP_SIZE];
-            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; ++i)
+            for (int i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; i++)
             {
                 float fIntensity = i / AUR_FRAMEBUFFER_CHANNEL_MAX;
                 if (fIntensity < AUR_FRAMEBUFFER_OVERBRIGHTEN_THRESHOLD)
@@ -3412,7 +3412,7 @@ void GLRender::MipmapFilterATI(HDC hDC, HGLRC hContext, float fWidth,
     FrameBufferModificationPixelShadersATI(FRAMEBUFFER_SHADER_COPY, 0, 0, 0, 0);
     glEnable(GL_BLEND);
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? 1.0f : 0.0f;
@@ -3455,7 +3455,7 @@ void GLRender::MipmapFilter(HDC hDC, HGLRC hContext, float fWidth,
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     FrameBufferModificationPixelShaders(FRAMEBUFFER_SHADER_COPY, 0, 0, 0, 0);
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? 1.0f : 0.0f;
@@ -3544,7 +3544,7 @@ void GLRender::BloomFilterATI(HDC hDC, HGLRC hContext, float fWidth,
     float fInverseSize = 1.0f / fSourceSize;
     for (int nSample = 0; nSample < 25; nSample += 4)
     {
-        for (int nStage = 0; nStage < 4; ++nStage)
+        for (int nStage = 0; nStage < 4; nStage++)
         {
             float color[4];
             if (bSoftShadows)
@@ -3567,7 +3567,7 @@ void GLRender::BloomFilterATI(HDC hDC, HGLRC hContext, float fWidth,
                 glSetFragmentShaderConstantATI(GL_CON_3_ATI, color);
         }
         glBegin(GL_QUADS);
-        for (int i = 0; i < 4; ++i)
+        for (int i = 0; i < 4; i++)
         {
             glColor4f(1.0f, 1.0f, 1.0f, multiplier);
             glActiveTextureARB(GL_TEXTURE0_ARB);
@@ -3599,7 +3599,7 @@ void GLRender::BloomFilterATI(HDC hDC, HGLRC hContext, float fWidth,
         }
         glEnd();
         if (nColumn + 4 > 4)
-            ++nRow;
+            nRow++;
         nColumn = (nColumn + 4) % 5;
     }
     glActiveTextureARB(GL_TEXTURE0_ARB);
@@ -3689,7 +3689,7 @@ void GLRender::BloomFilter(HDC hDC, HGLRC hContext, float fWidth,
     float fInverseSize = 1.0f / fSourceSize;
     for (int nSample = 0; nSample < 25; nSample += 4)
     {
-        for (int nStage = 0; nStage < 4; ++nStage)
+        for (int nStage = 0; nStage < 4; nStage++)
         {
             float color[4];
             if (bSoftShadows)
@@ -3712,7 +3712,7 @@ void GLRender::BloomFilter(HDC hDC, HGLRC hContext, float fWidth,
                 glCombinerStageParameterfvNV(GL_COMBINER2_NV, GL_CONSTANT_COLOR0_NV, color);
         }
         glBegin(GL_QUADS);
-        for (int i = 0; i < 4; ++i)
+        for (int i = 0; i < 4; i++)
         {
             glColor4f(1.0f, 1.0f, 1.0f, multiplier);
             glActiveTextureARB(GL_TEXTURE0_ARB);
@@ -3743,7 +3743,7 @@ void GLRender::BloomFilter(HDC hDC, HGLRC hContext, float fWidth,
         }
         glEnd();
         if (nColumn + 4 > 4)
-            ++nRow;
+            nRow++;
         nColumn = (nColumn + 4) % 5;
     }
     glActiveTextureARB(GL_TEXTURE0_ARB);
@@ -3813,7 +3813,7 @@ void GLRender::BloomFilterFromTexture(HDC hDC, HGLRC hContext, float fWidth,
     glEnable(GL_BLEND);
     for (int nSample = 0; nSample < 25; nSample += 4)
     {
-        for (int nStage = 0; nStage < 4; ++nStage)
+        for (int nStage = 0; nStage < 4; nStage++)
         {
             float color[4];
             color[3] = color[2] = color[1] = color[0] =
@@ -3828,7 +3828,7 @@ void GLRender::BloomFilterFromTexture(HDC hDC, HGLRC hContext, float fWidth,
                 glCombinerStageParameterfvNV(GL_COMBINER2_NV, GL_CONSTANT_COLOR0_NV, color);
         }
         glBegin(GL_QUADS);
-        for (int i = 0; i < 4; ++i)
+        for (int i = 0; i < 4; i++)
         {
             glColor4f(1.0f, 1.0f, 1.0f, multiplier);
             glActiveTextureARB(GL_TEXTURE0_ARB);
@@ -3859,7 +3859,7 @@ void GLRender::BloomFilterFromTexture(HDC hDC, HGLRC hContext, float fWidth,
         }
         glEnd();
         if (nColumn + 4 > 4)
-            ++nRow;
+            nRow++;
         nColumn = (nColumn + 4) % 5;
     }
     glActiveTextureARB(GL_TEXTURE0_ARB);
@@ -3908,7 +3908,7 @@ void GLRender::RenderOverlayConvolutionATI(unsigned int nTexture)
     float fMaxS = (float)g_nScreenWidth / (float)cm_nScreenWidthPow2;
     float fMaxT = (float)g_nScreenHeight / (float)cm_nScreenHeightPow2;
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? fMaxT : 0.0f;
@@ -3956,7 +3956,7 @@ void GLRender::RenderOverlayConvolutionATI(unsigned int nTexture)
     FrameBufferModificationPixelShadersATI(FRAMEBUFFER_SHADER_COPY, 0, 0, 0, 0);
     glDrawBuffer(GL_BACK);
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? 1.0f : 0.0f;
@@ -3996,7 +3996,7 @@ void GLRender::RenderOverlayConvolution(unsigned int nTexture)
     FrameBufferModificationPixelShaders(FRAMEBUFFER_SHADER_CONVOLUTION,
         nTexture, cm_nRedTexture, cm_nGreenTexture, cm_nBlueTexture);
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? (float)g_nScreenHeight : 0.0f;
@@ -4042,7 +4042,7 @@ void GLRender::RenderOverlayConvolution(unsigned int nTexture)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     FrameBufferModificationPixelShaders(FRAMEBUFFER_SHADER_COPY, 0, 0, 0, 0);
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? 1.0f : 0.0f;
@@ -4137,7 +4137,7 @@ void GLRender::FinishSoftShadowsATI()
     float fMaxS = (float)g_nScreenWidth / (float)cm_nScreenWidthPow2;
     float fMaxT = (float)g_nScreenHeight / (float)cm_nScreenHeightPow2;
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? fMaxT : 0.0f;
@@ -4170,7 +4170,7 @@ void GLRender::FinishSoftShadowsATI()
     glDisable(GL_DEPTH_TEST);
     glDepthMask(GL_FALSE);
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? fMaxT : 0.0f;
@@ -4227,7 +4227,7 @@ void GLRender::FinishSoftShadowsATI()
     glBindTexture(GL_TEXTURE_2D, cm_nSoftShadowTargetRenderTexture);
     wglBindTexImageARB(cm_hSoftShadowTargetPBuffer, WGL_FRONT_LEFT_ARB);
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? 1.0f : 0.0f;
@@ -4287,7 +4287,7 @@ void GLRender::FinishSoftShadows()
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? (float)g_nScreenHeight : 0.0f;
@@ -4322,7 +4322,7 @@ void GLRender::FinishSoftShadows()
     glDisable(GL_DEPTH_TEST);
     glDepthMask(GL_FALSE);
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? (float)g_nScreenHeight : 0.0f;
@@ -4361,7 +4361,7 @@ void GLRender::FinishSoftShadows()
     glBindTexture(GL_TEXTURE_2D, cm_nSoftShadowRenderTexture);
     wglBindTexImageARB(cm_hSoftShadowPBuffer, WGL_FRONT_LEFT_ARB);
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? 1.0f : 0.0f;
@@ -4562,7 +4562,7 @@ int RequestPoolManagerVBO::RequestPoolGeneric(int nType, int nSize, int nUsage)
     m_lstPoolTypes.Add(GL_ARRAY_BUFFER_ARB);
 
     for (unsigned int nPool = m_nPoolCount + 1;
-         nPool < (unsigned int)(2 * m_nPoolCount); ++nPool)
+         nPool < (unsigned int)(2 * m_nPoolCount); nPool++)
     {
         m_lstFreePools.Add(nPool);
         m_lstPoolLocks.Add(0);
@@ -4641,7 +4641,7 @@ int RequestPoolManagerSys::RequestPoolGeneric(int nType, int nSize, int nUsage)
     m_lstPoolLocks.Add(0);
 
     for (unsigned int nPool = m_nPoolCount + 1;
-         nPool < (unsigned int)(2 * m_nPoolCount); ++nPool)
+         nPool < (unsigned int)(2 * m_nPoolCount); nPool++)
     {
         m_lstFreePools.Add(nPool);
         m_lstPoolLocks.Add(0);
@@ -6489,7 +6489,7 @@ void GLRender::DrawTriangles(List<MaxFace>& lFaces, RenderVertexV* pVertices,
     glBegin(GL_TRIANGLES);
 
     Vector vFirst, vSecond, vThird;
-    for (int i = 0; i < lFaces.m_nCount; ++i)
+    for (int i = 0; i < lFaces.m_nCount; i++)
     {
         glColor4ubv(pColors[lFaces.m_pList[i].m_nSurfaceType].color);
         const Vector& vFirstPosition = pVertices[lFaces.m_pList[i].m_anVertexIndices[0]].position;
@@ -6573,7 +6573,7 @@ void GLRender::RenderObjectsVTQuad(unsigned long nPool, int nVertices)
         glBegin(GL_QUADS);
         RenderVertexVT* pVertices =
             (RenderVertexVT*)manRef->GetPool(nPool);
-        for (int i = 0; i < nVertices; ++i)
+        for (int i = 0; i < nVertices; i++)
         {
             glTexCoord2f(pVertices[i].u, pVertices[i].v);
             glVertex3fv(pVertices[i].position);
@@ -6603,7 +6603,7 @@ void GLRender::RenderObjectsVTC(Aurora::AuroraPrimitiveTypes nPrimitive,
         glBegin(primTypeTranslationTable[nPrimitive]);
         RenderVertexVTC* pVertices =
             (RenderVertexVTC*)manRef->GetPool(nPool);
-        for (int i = 0; i < nVertices; ++i)
+        for (int i = 0; i < nVertices; i++)
         {
             glColor4ubv(pVertices[i].color);
             glTexCoord2f(pVertices[i].u, pVertices[i].v);
@@ -6631,7 +6631,7 @@ void GLRender::RenderObjectsVTCQuadUP(RenderVertexVTC* pVertices, int nVertices)
     else
     {
         glBegin(GL_QUADS);
-        for (int i = 0; i < nVertices; ++i)
+        for (int i = 0; i < nVertices; i++)
         {
             glColor4ubv(pVertices[i].color);
             glTexCoord2f(pVertices[i].u, pVertices[i].v);
@@ -6662,7 +6662,7 @@ void GLRender::RenderObjectsVTCQuad(unsigned long nPool, int nVertices)
         glBegin(GL_QUADS);
         RenderVertexVTC* pVertices =
             (RenderVertexVTC*)manRef->GetPool(nPool);
-        for (int i = 0; i < nVertices; ++i)
+        for (int i = 0; i < nVertices; i++)
         {
             glColor4ubv(pVertices[i].color);
             glTexCoord2f(pVertices[i].u, pVertices[i].v);
@@ -6688,7 +6688,7 @@ void GLRender::RenderObjectsVTQuadUP(RenderVertexVT* pVertices, int nVertices)
     else
     {
         glBegin(GL_QUADS);
-        for (int i = 0; i < nVertices; ++i)
+        for (int i = 0; i < nVertices; i++)
         {
             glTexCoord2f(pVertices[i].u, pVertices[i].v);
             glVertex3fv(pVertices[i].position);
@@ -6714,7 +6714,7 @@ void GLRender::RenderObjectsVCUP(Aurora::AuroraPrimitiveTypes nPrimitive,
     else
     {
         glBegin(primTypeTranslationTable[nPrimitive]);
-        for (int i = 0; i < nVertices; ++i)
+        for (int i = 0; i < nVertices; i++)
         {
             glColor4ubv(pVertices[i].color);
             glVertex3fv(pVertices[i].position);
@@ -6739,7 +6739,7 @@ void SpitLetters(char* szString)
 int ImposterManager::AllocateImposterRecord(int nVertices, float* pVertices)
 {
     int nRecord;
-    for (nRecord = 0; nRecord < m_nImposters; ++nRecord)
+    for (nRecord = 0; nRecord < m_nImposters; nRecord++)
     {
         if (!m_pImposters[nRecord].m_bAllocated)
         {
@@ -6872,7 +6872,7 @@ void GLRender::Shutdown(int bReleaseRenderer)
     {
         if (AurATIFrameBufferModificationsAvailable())
         {
-            for (int i = 0; i < CONVOLUTION_BUFFER_COUNT; ++i)
+            for (int i = 0; i < CONVOLUTION_BUFFER_COUNT; i++)
             {
                 wglMakeContextCurrentARB(cm_hConvolutionHDC[i],
                                         cm_hConvolutionHDC[i],
@@ -6902,7 +6902,7 @@ void GLRender::Shutdown(int bReleaseRenderer)
         }
         else
         {
-            for (int i = 0; i < CONVOLUTION_BUFFER_COUNT; ++i)
+            for (int i = 0; i < CONVOLUTION_BUFFER_COUNT; i++)
             {
                 wglMakeCurrent(cm_hConvolutionHDC[i], cm_hConvolutionHGLRC[i]);
                 glDeleteTextures(1, &cm_nConvolutionRenderTexture[i]);
@@ -6971,7 +6971,7 @@ void GLRender::RenderDrawableSquares()
     glDisable(GL_TEXTURE_2D);
     glDisable(GL_DEPTH_TEST);
 
-    for (int i = 0; i < cm_listSquaresToRender.m_nCount; ++i)
+    for (int i = 0; i < cm_listSquaresToRender.m_nCount; i++)
     {
         RenderSquares(cm_listSquaresToRender.m_pList[i]);
     }
@@ -7012,7 +7012,7 @@ void GLRender::RenderOverlayFilmNoiseATI(unsigned int nTexture, bool bScanLines)
     float fMaxS = (float)g_nScreenWidth / (float)cm_nScreenWidthPow2;
     float fMaxT = (float)g_nScreenHeight / (float)cm_nScreenHeightPow2;
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         glActiveTextureARB(GL_TEXTURE0_ARB);
@@ -7065,7 +7065,7 @@ void GLRender::RenderOverlayFilmNoise(unsigned int nTexture, bool bScanLines)
     FrameBufferModificationPixelShaders(FRAMEBUFFER_SHADER_FILM_NOISE, 0, 0, 0,
                                         0);
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         glActiveTextureARB(GL_TEXTURE0_ARB);
@@ -7140,7 +7140,7 @@ void GLRender::RenderForceDistortionATI(unsigned int nTexture)
     float fMaxS = (float)g_nScreenWidth / (float)cm_nScreenWidthPow2;
     float fMaxT = (float)g_nScreenHeight / (float)cm_nScreenHeightPow2;
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         glActiveTextureARB(GL_TEXTURE0_ARB);
@@ -7218,7 +7218,7 @@ void GLRender::RenderForceDistortion(unsigned int nTexture)
     glActiveTextureARB(GL_TEXTURE0_ARB);
     glDisable(GL_LIGHTING);
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         glActiveTextureARB(GL_TEXTURE0_ARB);
@@ -7271,7 +7271,7 @@ void GLRender::RenderFrameToTextureATI(unsigned int nTexture)
     float fMaxS = (float)g_nScreenWidth / (float)cm_nScreenWidthPow2;
     float fMaxT = (float)g_nScreenHeight / (float)cm_nScreenHeightPow2;
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? fMaxT : 0.0f;
@@ -7306,7 +7306,7 @@ void GLRender::RenderFrameToTexture(unsigned int nTexture)
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ZERO);
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? (float)g_nScreenHeight : 0.0f;
@@ -7360,7 +7360,7 @@ void GLRender::RenderAccumulationBlurATI(unsigned int nTexture)
     float fMaxS = (float)g_nScreenWidth / (float)cm_nScreenWidthPow2;
     float fMaxT = (float)g_nScreenHeight / (float)cm_nScreenHeightPow2;
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 0.0f, 1.0f, 1.0f);
         glActiveTextureARB(GL_TEXTURE0_ARB);
@@ -7422,7 +7422,7 @@ void GLRender::RenderAccumulationBlur(unsigned int nTexture)
         Homogenize(Vector(1.0f, 1.0f, 1.0f) - vAccumulation, 0.0f));
     glDisable(GL_LIGHTING);
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 0.0f, 1.0f, 1.0f);
         glActiveTextureARB(GL_TEXTURE0_ARB);
@@ -7456,7 +7456,7 @@ void GLRender::RenderOverlayOverbrighten(unsigned int nTexture)
                                         cm_nOverbrightenGreen,
                                         cm_nOverbrightenBlue);
     glBegin(GL_QUADS);
-    for (unsigned int i = 0; i < 4; ++i)
+    for (unsigned int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? (float)g_nScreenHeight : 0.0f;
@@ -7482,7 +7482,7 @@ void GLRender::RenderOverlayOverbrightenATI(unsigned int nTexture)
     float fMaxS = (float)g_nScreenWidth / (float)cm_nScreenWidthPow2;
     float fMaxT = (float)g_nScreenHeight / (float)cm_nScreenHeightPow2;
     glBegin(GL_QUADS);
-    for (unsigned int i = 0; i < 4; ++i)
+    for (unsigned int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? fMaxT : 0.0f;
@@ -7553,7 +7553,7 @@ void GLRender::RenderSaturationAdjustmentATI(unsigned int nTexture)
     glBegin(GL_QUADS);
     float fMaxS = (float)g_nScreenWidth / (float)cm_nScreenWidthPow2;
     float fMaxT = (float)g_nScreenHeight / (float)cm_nScreenHeightPow2;
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? fMaxT : 0.0f;
@@ -7618,7 +7618,7 @@ void GLRender::RenderSaturationAdjustment(unsigned int nTexture)
     glCombinerStageParameterfvNV(GL_COMBINER2_NV, GL_CONSTANT_COLOR0_NV,
                                  Homogenize(vBlue, 0.0f));
     glBegin(GL_QUADS);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         float t = (i == 0 || i == 3) ? (float)g_nScreenHeight : 0.0f;

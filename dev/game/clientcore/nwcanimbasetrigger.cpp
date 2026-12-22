@@ -28,7 +28,7 @@ BOOL CSWCAnimBaseTrigger::LoadModel(const CResRef& sResRef, unsigned char nType)
     sResRef.CopyToString(szModel);
     pModel = NewCAurObject(szModel, "trigger", 0, 0);
     m_pModel = pModel;
-    if (pModel == 0)
+    if (pModel == NULL)
     {
         return FALSE;
     }
@@ -46,9 +46,9 @@ CExoString CSWCAnimBaseTrigger::GetAnimationName(unsigned short nAnimation)
     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
     C2DA* pAnimations = p2DArrays->m_pAnimations;
 
-    if (pAnimations->GetCExoStringEntry(nClientAnimation,
+    if (!pAnimations->GetCExoStringEntry(nClientAnimation,
                                         CTwoDimArrays::COL2DA_ANIMATIONS_NAME,
-                                        &sName) == 0)
+                                        &sName))
     {
         sName = "";
     }

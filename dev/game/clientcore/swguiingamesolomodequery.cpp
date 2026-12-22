@@ -23,27 +23,27 @@ void CSWGuiInGameSoloModeQuery::Draw(float fElapsed)
 {
     CSWCCreature* pPlayerCreature =
         g_pAppManager->m_pClientExoApp->GetPlayerCreature();
-    CSWSCreature* pServerCreature = 0;
-    if (pPlayerCreature != 0)
+    CSWSCreature* pServerCreature = NULL;
+    if (pPlayerCreature != NULL)
     {
         pServerCreature = pPlayerCreature->GetServerCreature();
     }
 
-    CSWSArea* pServerArea = 0;
-    if (g_pAppManager->m_pClientExoApp->GetModule() != 0)
+    CSWSArea* pServerArea = NULL;
+    if (g_pAppManager->m_pClientExoApp->GetModule() != NULL)
     {
         CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
-        if (pModule->m_pArea != 0)
+        if (pModule->m_pArea != NULL)
         {
             pServerArea = pModule->m_pArea->GetServerArea();
         }
     }
 
     if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nGlobalDialogState != 0 ||
-        (pServerArea != 0 && pServerArea->m_bTransitionPending != FALSE) ||
+        (pServerArea != NULL && pServerArea->m_bTransitionPending) ||
         g_pAppManager->m_pClientExoApp->GetAreaNotReadyToDisplay() != 0 ||
-        (pServerCreature != 0 &&
-         (pServerCreature->GetDead() != 0 || pServerCreature->GetDeadTemp() != 0)))
+        (pServerCreature != NULL &&
+         (pServerCreature->GetDead() || pServerCreature->GetDeadTemp() != 0)))
     {
         SetModal(0);
     }
@@ -66,7 +66,7 @@ void CSWGuiInGameSoloModeQuery::HandleInputEvent(int nEvent, int nState)
             CSWCCreature* pPlayerCreature =
                 g_pAppManager->m_pClientExoApp->GetPlayerCreature();
             g_pAppManager->m_pClientExoApp->TogglePartyFollow();
-            if (pPlayerCreature != 0 && m_nQuery != 0)
+            if (pPlayerCreature != NULL && m_nQuery != 0)
             {
                 pPlayerCreature->PerformSkill(2, 0, pPlayerCreature->m_nId);
             }
@@ -90,7 +90,7 @@ void CSWGuiInGameSoloModeQuery::SetQueryText(int nQuery)
     {
         SetMessage(37890);
     }
-    else if (g_pAppManager->m_pServerExoApp->GetPartyTable()->m_bSoloMode != FALSE)
+    else if (g_pAppManager->m_pServerExoApp->GetPartyTable()->m_bSoloMode)
     {
         if (g_pAppManager->m_pClientExoApp->GetPlayerCreature()->m_bRunning)
         {

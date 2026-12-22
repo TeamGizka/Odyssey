@@ -48,13 +48,13 @@ CSWGuiInGameCredits::CSWGuiInGameCredits(CSWGuiManager* pManager)  // Xbox 0x001
 
     m_nTextCount = 0;
     m_pText = NULL;
-    C2DA* pCredits = new C2DA("credits", 0);
+    C2DA* pCredits = new C2DA("credits", FALSE);
     if (pCredits->Load2DArray())
     {
         int nNumRows = pCredits->m_nNumRows;
         m_nTextCount = nNumRows;
         m_pText = new unsigned long[m_nTextCount];
-        for (unsigned char nRow = 0; nRow < m_nTextCount; ++nRow)
+        for (unsigned char nRow = 0; nRow < m_nTextCount; nRow++)
         {
             if (pCredits->GetINTEntry(nRow, "Name", &nName))
             {
@@ -138,13 +138,13 @@ CSWGuiInGameCredits::CSWGuiInGameCredits(CSWGuiManager* pManager,  // PC 0x0068F
 
     m_nTextCount = 0;
     m_pText = NULL;
-    C2DA* pCredits = new C2DA("credits", 0);
+    C2DA* pCredits = new C2DA("credits", FALSE);
     if (pCredits->Load2DArray())
     {
         int nNumRows = pCredits->m_nNumRows;
         m_nTextCount = nNumRows;
         m_pText = new unsigned long[m_nTextCount];
-        for (unsigned char nRow = 0; nRow < m_nTextCount; ++nRow)
+        for (unsigned char nRow = 0; nRow < m_nTextCount; nRow++)
         {
 
             if (pCredits->GetINTEntry(nRow, "Name", &nName))
@@ -216,7 +216,7 @@ void CSWGuiInGameCredits::OnPanelAdded()
 #ifndef _XBOX
     g_pAppManager->m_pClientExoApp->HideMouse(CLIENT_MOUSE_HIDE_EVIL_ENDING);
 #endif
-    g_pAppManager->m_pClientExoApp->GetInGameGui()->SetGlobalUnpauseableState(1);
+    g_pAppManager->m_pClientExoApp->GetInGameGui()->SetGlobalUnpauseableState(TRUE);
     m_nPreviousInputClass = g_pAppManager->m_pClientExoApp->GetInputClass();
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
@@ -224,7 +224,7 @@ void CSWGuiInGameCredits::OnPanelAdded()
 #ifdef _XBOX
     g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
 #else
-    g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, 1);
+    g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, TRUE);
 #endif
 #ifndef _XBOX
     m_pMusic = new CExoStreamingSoundSource;
@@ -232,7 +232,7 @@ void CSWGuiInGameCredits::OnPanelAdded()
     {
         m_pMusic->SetPriorityGroup(4);
         CResRef cResRef((char*)m_sMusic.CStr());
-        m_pMusic->Play(cResRef, 8, 0, 1, 0);
+        m_pMusic->Play(cResRef, 8, FALSE, 1, FALSE);
     }
 #endif
 }
@@ -268,13 +268,13 @@ void CSWGuiInGameCredits::SetNextText()
     }
 
     SetText(m_pText[m_nCurrentText], bLastText);
-    if (m_bFading == FALSE)
+    if (!m_bFading)
     {
 
         CSWGuiExtent cExtent = m_lblCredit.m_cExtent;
         m_fScrollInterval = creditsscrollduration / cExtent.m_nHeight;
     }
-    ++m_nCurrentText;
+    m_nCurrentText++;
 }
 // PC 0x0068F3A0  Xbox 0x001001A0
 void CSWGuiInGameCredits::SetText(unsigned long nStrRef, BOOL bLastText)
@@ -295,7 +295,7 @@ void CSWGuiInGameCredits::SetText(unsigned long nStrRef, BOOL bLastText)
         int nPaddingLines = (int)((float)m_lblCredit.m_cExtent.m_nHeight /
             ((float)m_lblCredit.m_cText.GetFontHeight() * m_cExtent.m_nHeight / 480.0f)) + 1;
         sPadding = "";
-        for (int i = 0; i < nPaddingLines; ++i)
+        for (int i = 0; i < nPaddingLines; i++)
         {
             sPadding = sPadding + "\n";
         }
@@ -374,7 +374,7 @@ void CSWGuiInGameCredits::UpdateFading(float fElapsed)  // PC 0x0068F790  Xbox 0
     m_fFadeTime += fElapsed;
     if (m_fFadeTime >= 1.0f)
     {
-        if (m_bFadeIn != FALSE)
+        if (m_bFadeIn)
         {
             if (m_fFadeTime >= fFadeInDuration)
             {
@@ -403,7 +403,7 @@ void CSWGuiInGameCredits::UpdateFading(float fElapsed)  // PC 0x0068F790  Xbox 0
     }
     else
     {
-        if (m_bFadeIn != FALSE)
+        if (m_bFadeIn)
         {
             m_lblCredit.m_cText.m_cParams.m_fAlpha = m_fFadeTime;
         }
@@ -422,7 +422,7 @@ void CSWGuiInGameCredits::UpdateFading(float fElapsed)  // PC 0x0068F790  Xbox 0
     m_fFadeTime += fElapsed;
     if (m_fFadeTime >= 1.0f)
     {
-        if (m_bFadeIn != FALSE)
+        if (m_bFadeIn)
         {
             m_lblCredit.m_cText.m_cParams.m_fAlpha = 1.0f;
             if (m_fFadeTime >= fFadeInDuration)
@@ -446,7 +446,7 @@ void CSWGuiInGameCredits::UpdateFading(float fElapsed)  // PC 0x0068F790  Xbox 0
     }
     else
     {
-        if (m_bFadeIn != FALSE)
+        if (m_bFadeIn)
         {
             m_lblCredit.m_cText.m_cParams.m_fAlpha = m_fFadeTime;
         }
@@ -461,7 +461,7 @@ void CSWGuiInGameCredits::UpdateFading(float fElapsed)  // PC 0x0068F790  Xbox 0
 #ifdef _XBOX
 void CSWGuiInGameCredits::Draw(float fElapsed)  // PC 0x0068F880  Xbox 0x00100580
 {
-    if (m_bFading != FALSE)
+    if (m_bFading)
     {
         UpdateFading(fElapsed);
     }
@@ -476,9 +476,9 @@ void CSWGuiInGameCredits::Draw(float fElapsed)  // PC 0x0068F880  Xbox 0x0010058
 {
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
 
-    if (pServerExoApp == NULL || pServerExoApp->GetPauseState(2) == 0)
+    if (pServerExoApp == NULL || !pServerExoApp->GetPauseState(2))
     {
-        if (m_bFading != FALSE)
+        if (m_bFading)
         {
             UpdateFading(fElapsed);
         }

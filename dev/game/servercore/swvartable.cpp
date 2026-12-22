@@ -26,7 +26,7 @@ void CSWVarTable::SetLocalBoolean(int nIndex, BOOL bValue)
         return;
     }
 
-    if (bValue != FALSE)
+    if (bValue)
     {
         m_nLocalBoolean[nIndex / 32] |= 1 << (nIndex % 32);
     }

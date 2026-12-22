@@ -6,7 +6,7 @@
 // PC 0x005A4930  Xbox 0x001F4430
 CSWInventory::CSWInventory()
 {
-    for (int i = 0; i < TOTAL_SLOT_COUNT; ++i)
+    for (int i = 0; i < TOTAL_SLOT_COUNT; i++)
     {
         m_oidSlot[i] = 0;
     }

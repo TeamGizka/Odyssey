@@ -65,7 +65,7 @@ void CClientOptions::SetAutoLevelUpNPCs(BOOL bEnabled)
     if (m_bAutoLevelUpNPCs)
     {
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-        if (pServerExoApp != 0)
+        if (pServerExoApp != NULL)
         {
             pServerExoApp->GetPartyTable()->AutoLevelUpNPCs();
         }
@@ -210,9 +210,9 @@ int CClientOptions::SaveOptions()
 // PC 0x0061D1C0  Xbox 0x0005F5E0
 void CClientOptions::ApplySoundOptions()
 {
-    if (g_pExoSound != 0)
+    if (g_pExoSound != NULL)
     {
-        g_pExoSound->SetMusicVolume(m_nMusicVolume * 0.01f, 0);
+        g_pExoSound->SetMusicVolume(m_nMusicVolume * 0.01f, FALSE);
         g_pExoSound->SetDialogVolume(m_nVoiceVolume * 0.01f);
         g_pExoSound->SetSoundEffectVolume(m_nSoundEffectsVolume * 0.01f);
     }
@@ -229,7 +229,7 @@ void CClientOptions::SetMovieShown(const CExoString& sMovie, BOOL bShown)  // PC
     {
         char* pDot = strrchr(sMovie.CStr(), '.');
         char* pSlash = strrchr(sMovie.CStr(), '\\');
-        if (pDot == 0 || pSlash == 0)
+        if (pDot == NULL || pSlash == NULL)
         {
             return;
         }
@@ -252,7 +252,7 @@ void CClientOptions::SetMovieShown(const CExoString& sMovie, BOOL bShown)  // PC
         return;
     }
     int nBit = nRow - 8 * nByte;
-    if (bShown != FALSE)
+    if (bShown)
     {
         m_aMoviesShown[nByte] = (1 << nBit) | m_aMoviesShown[nByte];
     }
@@ -268,7 +268,7 @@ int CClientOptions::GetMovieShown(const CResRef& sMovie)
 {
     CExoString sName;
     sMovie.CopyToString(sName);
-    if (sName.CompareNoCase(g_sUnlockedMovie) != 0)
+    if (sName.CompareNoCase(g_sUnlockedMovie))
     {
         return 1;
     }
@@ -418,10 +418,10 @@ void CClientOptions::SetCameraKeyboardDeceleration(float fDeceleration)
 // PC 0x0061D670
 void CClientOptions::SetEnableHardwareMouseCursor(BOOL bEnabled)
 {
-    if (g_pAppManager != 0)
+    if (g_pAppManager != NULL)
     {
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
-        if (pClientExoApp != 0)
+        if (pClientExoApp != NULL)
         {
             if (bEnabled)
             {
@@ -493,13 +493,13 @@ void CClientOptions::SetFrameBuffer(unsigned long nFrameBuffer)  // PC 0x0061D75
     if (nFrameBuffer != 0)
     {
         AurEnableFrameBufferEffects();
-        if (pParty != 0)
+        if (pParty != NULL)
         {
             for (unsigned char i = 0; i < pParty->m_nCharacters; i++)
             {
                 CSWCCreature* pCreature = pParty->GetCharacter(i);
-                if (pCreature != 0 &&
-                    pCreature->HasVisualEffectApplied(8002) != 0 &&
+                if (pCreature != NULL &&
+                    pCreature->HasVisualEffectApplied(8002) &&
                     (unsigned char)
                             AurCheckFrameBufferModificationsAvailable() != 0)
                 {
@@ -514,13 +514,13 @@ void CClientOptions::SetFrameBuffer(unsigned long nFrameBuffer)  // PC 0x0061D75
     else
     {
         AurDisableFrameBufferEffects();
-        if (pParty != 0)
+        if (pParty != NULL)
         {
             for (unsigned char i = 0; i < pParty->m_nCharacters; i++)
             {
                 CSWCCreature* pCreature = pParty->GetCharacter(i);
-                if (pCreature != 0 &&
-                    pCreature->HasVisualEffectApplied(8000) != 0 &&
+                if (pCreature != NULL &&
+                    pCreature->HasVisualEffectApplied(8000) &&
                     (unsigned char)
                             AurCheckFrameBufferModificationsAvailable() != 0)
                 {
@@ -556,7 +556,7 @@ void CClientOptions::SetVSync(unsigned long nVSync)
 void CClientOptions::SetToolTipTimeDelay(float fDelay)
 {
     m_fGuiScale = fDelay;
-    if (g_pGuiMan != 0)
+    if (g_pGuiMan != NULL)
     {
         g_pGuiMan->m_fToolTipDelay = fDelay;
     }
@@ -567,7 +567,7 @@ void CClientOptions::SetUseSmallFonts(BOOL bSmallFonts)
 {
     m_bUseSmallFonts = bSmallFonts;
     m_nFontMode = (bSmallFonts == FALSE) + 1;
-    if (g_pGuiMan != 0)
+    if (g_pGuiMan != NULL)
     {
 #ifndef _XBOX
         g_pGuiMan->UpdateAllFonts();
@@ -686,7 +686,7 @@ CClientOptions::CClientOptions()  // PC 0x0061DB60  Xbox 0x00060270
     m_nFontMode = 2;
     m_fCameraFollowRate = 5.0f;
     m_fGuiScale = 1.0f;
-    if (g_pGuiMan != 0)
+    if (g_pGuiMan != NULL)
     {
 #ifndef _XBOX
         g_pGuiMan->m_fToolTipDelay = 1.0f;
@@ -1078,7 +1078,7 @@ void CClientOptions::LoadFromGFF(CResGFF* pGFF, CResStruct* pStruct)
     m_nMovieVolume = pGFF->ReadFieldBYTE(pStruct, "VolumeMovie", bSuccess, nDefault);
     if (g_pExoSound != NULL)
     {
-        g_pExoSound->SetMusicVolume(m_nMusicVolume * 0.01f, 0);
+        g_pExoSound->SetMusicVolume(m_nMusicVolume * 0.01f, FALSE);
         g_pExoSound->SetDialogVolume(m_nVoiceVolume * 0.01f);
         g_pExoSound->SetSoundEffectVolume(m_nSoundEffectsVolume * 0.01f);
     }
@@ -1177,7 +1177,7 @@ void CClientOptions::SetOptionsData(const KOTOR_LAUNCH_OPTIONS_DATA* pData)
     m_nMovieVolume = pData->m_nVolumeMovie;
     if (g_pExoSound != NULL)
     {
-        g_pExoSound->SetMusicVolume(m_nMusicVolume * 0.01f, 0);
+        g_pExoSound->SetMusicVolume(m_nMusicVolume * 0.01f, FALSE);
         g_pExoSound->SetDialogVolume(m_nVoiceVolume * 0.01f);
         g_pExoSound->SetSoundEffectVolume(m_nSoundEffectsVolume * 0.01f);
     }
@@ -1198,7 +1198,7 @@ void CClientOptions::SetMovieShown(const CResRef& sMovie, BOOL bShown)
         if (nByte < 11)
         {
             unsigned char nBit = nRow - 8 * nByte;
-            if (bShown != FALSE)
+            if (bShown)
             {
                 m_aMoviesShown[nByte] |= (1 << nBit);
             }
@@ -1328,10 +1328,10 @@ void CClientOptions::SetWindMode(unsigned char nMode)
                             {
                             case 0:
                             case WIND_PLAYER:
-                                pObject->SetWind(0, 0.0f);
+                                pObject->SetWind(FALSE, 0.0f);
                                 break;
                             case WIND_ALL:
-                                pObject->SetWind(1, creaturewindintensity);
+                                pObject->SetWind(TRUE, creaturewindintensity);
                                 break;
                             }
                         }
@@ -1344,11 +1344,11 @@ void CClientOptions::SetWindMode(unsigned char nMode)
             switch (nMode)
             {
             case 0:
-                pObject->SetWind(0, 0.0f);
+                pObject->SetWind(FALSE, 0.0f);
                 break;
             case WIND_PLAYER:
             case WIND_ALL:
-                pObject->SetWind(1, creaturewindintensity);
+                pObject->SetWind(TRUE, creaturewindintensity);
                 break;
             }
         }

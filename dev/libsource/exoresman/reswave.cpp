@@ -62,10 +62,10 @@ void* CResWave::GetData()
 #else
 BOOL CResWave::OnResourceFreed()  // PC 0x005DF1F0  Xbox 0x00303540
 {
-    if (m_bCompressed != FALSE)
+    if (m_bCompressed)
     {
         AIL_mem_free_lock(m_pResource);
-        m_pResource = 0;
+        m_pResource = NULL;
     }
 
     m_bLoaded = FALSE;
@@ -197,7 +197,7 @@ BOOL CResWave::OnResourceServiced()
 // PC 0x005DF360
 void* CResWave::GetData()
 {
-    if (m_bCompressed == FALSE && m_bModifiedWav == TRUE)
+    if (!m_bCompressed && m_bModifiedWav == TRUE)
     {
         return (CLegacyWaveHeader*) m_pResource + 1;
     }

@@ -56,7 +56,7 @@ int CSWGuiTutorialBox::TutorialReasonIsValid(unsigned char nReason)
 void CSWGuiTutorialBox::MessageBoxUnpause(CSWGuiControl* pControl)
 {
     SWGUIINGAMETUTORIALBOX_TRACE();
-    if (m_bWasPausedByCombat == FALSE)
+    if (!m_bWasPausedByCombat)
     {
         g_pAppManager->GetClientExoApp()->SetPausedByCombat(0, 2, 0);
     }
@@ -68,8 +68,8 @@ void CSWGuiTutorialBox::PerformCombatFeat(CSWGuiControl* pControl)
     CSWCCreature* pCreature =
         g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
             m_oidInstigator);
-    MessageBoxUnpause(0);
-    if (pCreature != 0)
+    MessageBoxUnpause(NULL);
+    if (pCreature != NULL)
     {
         pCreature->PerformCombatFeat(m_nActionParam, pCreature);
     }
@@ -80,12 +80,12 @@ void CSWGuiTutorialBox::PerformForcePower(CSWGuiControl* pControl)
     CSWCCreature* pCreature =
         g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
             m_oidInstigator);
-    MessageBoxUnpause(0);
-    if (pCreature != 0)
+    MessageBoxUnpause(NULL);
+    if (pCreature != NULL)
     {
         Vector vTarget;
         pCreature->PerformCastSpell(m_nActionParam, pCreature->m_nId, vTarget,
-                                    (unsigned char)m_oidTarget, 0, 0, 0);
+                                    (unsigned char)m_oidTarget, 0, 0, FALSE);
     }
 }
 // PC 0x006AA350  Xbox 0x000DCFE0
@@ -97,8 +97,8 @@ void CSWGuiTutorialBox::PerformUseGrenade(CSWGuiControl* pControl)
     CSWCCreature* pTarget =
         g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
             m_oidTarget);
-    MessageBoxUnpause(0);
-    if (pInstigator != 0)
+    MessageBoxUnpause(NULL);
+    if (pInstigator != NULL)
     {
         pInstigator->PerformUseHostileItem(m_nActionParam, pTarget);
     }
@@ -109,8 +109,8 @@ void CSWGuiTutorialBox::PerformSetMine(CSWGuiControl* pControl)
     CSWCCreature* pCreature =
         g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
             m_oidInstigator);
-    MessageBoxUnpause(0);
-    if (pCreature != 0)
+    MessageBoxUnpause(NULL);
+    if (pCreature != NULL)
     {
         pCreature->PerformUseItem(m_oidTarget, 0, OBJECT_INVALID,
                                   pCreature->m_vPosition);
@@ -119,7 +119,7 @@ void CSWGuiTutorialBox::PerformSetMine(CSWGuiControl* pControl)
 // PC 0x006AA440  Xbox 0x000DD0D0
 void CSWGuiTutorialBox::PerformPlayerFlourishWeapons(CSWGuiControl* pControl)
 {
-    MessageBoxUnpause(0);
+    MessageBoxUnpause(NULL);
     g_pAppManager->m_pClientExoApp->PlayerFlourishWeapons();
 }
 // PC 0x006AA480  Xbox 0x000DD110
@@ -128,14 +128,14 @@ void CSWGuiTutorialBox::PerformBash(CSWGuiControl* pControl)
     CSWCCreature* pCreature =
         g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
             m_oidInstigator);
-    MessageBoxUnpause(0);
-    if (pCreature != 0)
+    MessageBoxUnpause(NULL);
+    if (pCreature != NULL)
     {
         if (m_nActionParam != 0)
         {
             CSWCDoor* pDoor = (CSWCDoor*)g_pAppManager->GetClientExoApp()
                                   ->GetDoorByGameObjectID(m_oidTarget);
-            if (pDoor != 0)
+            if (pDoor != NULL)
             {
                 pDoor->MenuActionBash(0, pCreature);
             }
@@ -145,7 +145,7 @@ void CSWGuiTutorialBox::PerformBash(CSWGuiControl* pControl)
             CSWCPlaceable* pPlaceable =
                 g_pAppManager->GetClientExoApp()->GetPlaceableByGameObjectID(
                     m_oidTarget);
-            if (pPlaceable != 0)
+            if (pPlaceable != NULL)
             {
                 pPlaceable->BashPlaceable(0, pCreature);
             }
@@ -158,13 +158,13 @@ void CSWGuiTutorialBox::PerformAttack(CSWGuiControl* pControl)
     CSWCCreature* pCreature =
         g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
             m_oidInstigator);
-    MessageBoxUnpause(0);
-    if (pCreature != 0)
+    MessageBoxUnpause(NULL);
+    if (pCreature != NULL)
     {
         CSWCCreature* pTarget =
             g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
                 m_oidTarget);
-        if (pTarget != 0)
+        if (pTarget != NULL)
         {
             pTarget->ActionMenuAttack(0, pCreature);
         }
@@ -176,7 +176,7 @@ void CSWGuiTutorialBox::MessageBoxPause(CSWGuiControl* pControl)
     SWGUIINGAMETUTORIALBOX_TRACE();
     BOOL bPaused = g_pAppManager->GetClientExoApp()->GetPausedByCombat();
     m_bWasPausedByCombat = bPaused;
-    if (bPaused == FALSE)
+    if (!bPaused)
     {
         g_pAppManager->GetClientExoApp()->SetPausedByCombat(1, 2, 0);
     }
@@ -184,7 +184,7 @@ void CSWGuiTutorialBox::MessageBoxPause(CSWGuiControl* pControl)
 // PC 0x006AA590  Xbox 0x000DD220
 void CSWGuiTutorialBox::PerformNonCombatXButton(CSWGuiControl* pControl)
 {
-    MessageBoxUnpause(0);
+    MessageBoxUnpause(NULL);
 #ifdef _XBOX
     g_pAppManager->m_pClientExoApp->GetInGameGui()
         ->m_pMainInterface->OnNonCombatXButton();
@@ -195,7 +195,7 @@ void CSWGuiTutorialBox::PerformNonCombatXButton(CSWGuiControl* pControl)
 // PC 0x006AA590  Xbox 0x000DD270
 void CSWGuiTutorialBox::PerformCombatXButton(CSWGuiControl* pControl)
 {
-    MessageBoxUnpause(0);
+    MessageBoxUnpause(NULL);
 #ifdef _XBOX
     CGuiInGame* pInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
     pInGame->m_pMainInterface->OnCombatXButton(GUIEVENT_TOGGLE_MODE);
@@ -206,17 +206,17 @@ void CSWGuiTutorialBox::PerformCombatXButton(CSWGuiControl* pControl)
 // PC 0x006AA5D0  Xbox 0x000DD2C0
 void CSWGuiTutorialBox::PerformCombatYButton(CSWGuiControl* pControl)
 {
-    MessageBoxUnpause(0);
+    MessageBoxUnpause(NULL);
     g_pAppManager->m_pClientExoApp->GetInGameGui()
         ->m_pMainInterface->OnCombatYButton();
 }
 // PC 0x006AA620  Xbox 0x000DD310
 void CSWGuiTutorialBox::PerformReturnToBase(CSWGuiControl* pControl)
 {
-    MessageBoxUnpause(0);
+    MessageBoxUnpause(NULL);
     ((CSWGuiInGameMap*)g_pAppManager->m_pClientExoApp->GetInGameGui()
          ->GetGuiInGameScreenPanel(6))
-        ->OnXButton(0);
+        ->OnXButton(NULL);
 }
 // PC 0x006AA670  Xbox 0x000DD360
 int CSWGuiTutorialBox::SetNextMessage()
@@ -226,11 +226,11 @@ int CSWGuiTutorialBox::SetNextMessage()
     CExoString sIconResRef;
     unsigned long nStrRef = 0;
     sColumn.Format("Message%i", (unsigned char)m_nMessageIndex);
-    ++m_nMessageIndex;
+    m_nMessageIndex++;
     CTwoDimArrays* p2DArrays = g_pRules->Get2DArrays();
     EXOXBOXASSERT(p2DArrays->m_pTutorial);
     C2DA* pTutorial = p2DArrays->m_pTutorial;
-    if (pTutorial->GetINTEntry(m_nTutorialReason, sColumn, (int*)&nStrRef) != 0)
+    if (pTutorial->GetINTEntry(m_nTutorialReason, sColumn, (int*)&nStrRef))
     {
         BOOL bFound;
         sColumn.Format("Message%i", (unsigned char)m_nMessageIndex);
@@ -239,7 +239,7 @@ int CSWGuiTutorialBox::SetNextMessage()
         EXOXBOXASSERT(p2DArrays->m_pTutorial);
         pTutorial = p2DArrays->m_pTutorial;
         if (pTutorial->GetINTEntry(
-                m_nTutorialReason, sColumn, &nNextStrRef) != 0)
+                m_nTutorialReason, sColumn, &nNextStrRef))
         {
             SetOkButtonMessage(38623);
         }
@@ -256,11 +256,11 @@ int CSWGuiTutorialBox::SetNextMessage()
                 m_nTutorialReason, sIconColumn, &sIconResRef);
         }
 #ifndef _XBOX
-        if (bFound != FALSE) { CResRef cIcon(sIconResRef); SetIcon(cIcon); }
+        if (bFound) { CResRef cIcon(sIconResRef); SetIcon(cIcon); }
 #else
-        if (bFound != FALSE) SetIcon(sIconResRef);
+        if (bFound) SetIcon(sIconResRef);
 #endif
-        SetAllowCancel(0);
+        SetAllowCancel(FALSE);
         SetMessage(nStrRef);
     }
     return nStrRef;
@@ -287,7 +287,7 @@ CSWGuiTutorialBox::CSWGuiTutorialBox(CSWGuiManager* pManager)
 void CSWGuiTutorialBox::OnPanelAdded()
 {
     CSWGuiMessageBox::OnPanelAdded();
-    MessageBoxPause(0);
+    MessageBoxPause(NULL);
 }
 // PC 0x006AA8A0  Xbox 0x000DD580
 void CSWGuiTutorialBox::HandleInputEvent(int nEvent, int nState)
@@ -328,54 +328,54 @@ BOOL CSWGuiTutorialBox::SetTutorialReason(unsigned char nReason)
     {
     case 0:
         CSWGuiMessageBox::SetCallback(
-            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformCombatFeat, 0);
+            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformCombatFeat, NULL);
         return TRUE;
     case 1:
         CSWGuiMessageBox::SetCallback(
-            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformUseGrenade, 0);
+            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformUseGrenade, NULL);
         return TRUE;
     case 2:
         CSWGuiMessageBox::SetCallback(
-            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformSetMine, 0);
+            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformSetMine, NULL);
         return TRUE;
     case 3:
     case 4:
         CSWGuiMessageBox::SetCallback(
-            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformForcePower, 0);
+            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformForcePower, NULL);
         return TRUE;
     case 0x1F:
         CSWGuiMessageBox::SetCallback(
             this,
-            (CSWGuiHandler)&CSWGuiTutorialBox::PerformPlayerFlourishWeapons, 0);
+            (CSWGuiHandler)&CSWGuiTutorialBox::PerformPlayerFlourishWeapons, NULL);
         return TRUE;
     case CClientExoApp::TUTORIAL_BASH:
         CSWGuiMessageBox::SetCallback(
-            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformBash, 0);
+            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformBash, NULL);
         return TRUE;
     case 0x22:
         CSWGuiMessageBox::SetCallback(
-            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformAttack, 0);
+            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformAttack, NULL);
         return TRUE;
     case 0x1D:
         CSWGuiMessageBox::SetCallback(
             this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformNonCombatXButton,
-            0);
+            NULL);
         return TRUE;
     case 0x1E:
         CSWGuiMessageBox::SetCallback(
-            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformCombatXButton, 0);
+            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformCombatXButton, NULL);
         return TRUE;
     case 0x20:
         CSWGuiMessageBox::SetCallback(
-            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformCombatYButton, 0);
+            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformCombatYButton, NULL);
         return TRUE;
     case 0x27:
         CSWGuiMessageBox::SetCallback(
-            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformReturnToBase, 0);
+            this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformReturnToBase, NULL);
         return TRUE;
     default:
         CSWGuiMessageBox::SetCallback(
-            this, (CSWGuiHandler)&CSWGuiTutorialBox::MessageBoxUnpause, 0);
+            this, (CSWGuiHandler)&CSWGuiTutorialBox::MessageBoxUnpause, NULL);
         return TRUE;
     }
 }

@@ -28,7 +28,7 @@ unsigned char* CAuroraProcessedTexture::GetProcessedTextureDataPtr()
     {
         return m_pRes->GetTPCDataPtr();
     }
-    return 0;
+    return NULL;
 }
 // PC 0x0070F3B0  Xbox 0x002F9610
 int CAuroraProcessedTexture::GetProcessedTextureDataSize()
@@ -46,7 +46,7 @@ unsigned char* CAuroraProcessedTexture::GetProcessedTextureTXIPtr()
     {
         return m_pRes->GetTPCTXIPtr();
     }
-    return 0;
+    return NULL;
 }
 // PC 0x0070F410  Xbox 0x002F9670
 int CAuroraProcessedTexture::GetProcessedTextureTXISize()
@@ -109,7 +109,7 @@ int CAuroraProcessedTexture::Load()
             nMipHeight /= CResTPC::TPC_CUBE_FACE_COUNT;
         }
         nSize = nCompressedSize;
-        for (int nMipMap = 0; nMipMap < nMipMapCount - 1; ++nMipMap)
+        for (int nMipMap = 0; nMipMap < nMipMapCount - 1; nMipMap++)
         {
             nMipWidth >>= 1;
             nMipHeight >>= 1;
@@ -167,7 +167,7 @@ int CAuroraProcessedTexture::ReadProcessedTextureHeader(
     {
         *pnDataSize = 0;
         *pnCompressedSize = 0;
-        for (int nMipMap = 0; nMipMap < header.m_nMipMapCount; ++nMipMap)
+        for (int nMipMap = 0; nMipMap < header.m_nMipMapCount; nMipMap++)
         {
             *pnDataSize += *pnEncoding * nHeight * nWidth;
             nWidth >>= 1;
@@ -196,7 +196,7 @@ unsigned char* CAuroraProcessedTexture::GetPtrToResHelperInfo()
 {
     if (m_pRes == NULL || m_pRes->GetDemands() < 1)
     {
-        return 0;
+        return NULL;
     }
     unsigned char* nData = GetProcessedTextureDataPtr();
     return GetProcessedTextureTXISize() + GetTextureSize() + nData + 4;
@@ -238,7 +238,7 @@ int CAuroraProcessedTexture::GetTextureSize()
             nFaces = 6;
             nMipHeight /= 6;
         }
-        for (int nMipMap = 0; nMipMap < nMipMapCount - 1; ++nMipMap)
+        for (int nMipMap = 0; nMipMap < nMipMapCount - 1; nMipMap++)
         {
             nMipWidth >>= 1;
             nMipHeight >>= 1;

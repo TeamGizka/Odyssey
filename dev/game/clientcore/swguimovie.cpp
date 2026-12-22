@@ -24,8 +24,8 @@ void CSWGuiTitleMovies::HandleInputEvent(int nEvent, int nState)
         {
         case 40:
         case 46:
-            g_pAppManager->m_pClientExoApp->SetStartMenuMusicOnMovieEnd(1);
-            g_pAppManager->m_pClientExoApp->StartMenuMusic(1, 127, 2);
+            g_pAppManager->m_pClientExoApp->SetStartMenuMusicOnMovieEnd(TRUE);
+            g_pAppManager->m_pClientExoApp->StartMenuMusic(TRUE, 127, 2);
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             m_pManager->PopModalPanel();
 #ifdef _XBOX
@@ -117,9 +117,9 @@ void CSWGuiTitleMovies::PopulateMovies()
     CSWGuiExtent cExtent = m_lbxMovies.m_cItemExtent;
 
 #ifdef _XBOX
-    g_pExoBase->GetDirectoryList(&lMovies, "MOVIES:", 13, 0, 0);
+    g_pExoBase->GetDirectoryList(&lMovies, "MOVIES:", 13, FALSE, 0);
 #else
-    g_pExoBase->GetDirectoryList(&lMovies, "MOVIES:", RESTYPE_BIK, 0, 0);
+    g_pExoBase->GetDirectoryList(&lMovies, "MOVIES:", RESTYPE_BIK, FALSE, 0);
 #endif
     CExoString sAlias;
     for (int i = 1; i < CTlkTable::NUM_CONTENT_PKGS; i++)
@@ -129,9 +129,9 @@ void CSWGuiTitleMovies::PopulateMovies()
         {
             sAlias = sAlias + ":movies";
 #ifdef _XBOX
-            g_pExoBase->GetDirectoryList(&lMovies, sAlias, 13, 0, 0);
+            g_pExoBase->GetDirectoryList(&lMovies, sAlias, 13, FALSE, 0);
 #else
-            g_pExoBase->GetDirectoryList(&lMovies, sAlias, RESTYPE_BIK, 0, 0);
+            g_pExoBase->GetDirectoryList(&lMovies, sAlias, RESTYPE_BIK, FALSE, 0);
 #endif
         }
     }

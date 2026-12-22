@@ -61,7 +61,7 @@ CResRef CSoundSetList::GetSoundSet(unsigned short nSoundSet)
 // PC 0x00678B20  Xbox 0x00092CB0
 CSoundSet::CSoundSet(const CResRef& cResRef)
 {
-    SetResRef(cResRef, 0);
+    SetResRef(cResRef, FALSE);
 }
 // PC 0x00678BA0  Xbox 0x00092D30
 CSoundSet::~CSoundSet()
@@ -84,10 +84,10 @@ CSoundSetList::CSoundSetList()
     m_pStrRefs = NULL;
     m_nCount = 0;
 
-    pSoundSet = new C2DA("SoundSet", 0);
+    pSoundSet = new C2DA("SoundSet", FALSE);
     if (pSoundSet != NULL && pSoundSet->Load2DArray())
     {
-        pSoundSetType = new C2DA("SoundSetType", 0);
+        pSoundSetType = new C2DA("SoundSetType", FALSE);
         if (pSoundSetType == NULL)
         {
             delete pSoundSet;

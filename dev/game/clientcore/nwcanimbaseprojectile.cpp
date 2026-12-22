@@ -8,7 +8,7 @@ static inline void TraceProjectileAnimation();
 BOOL CSWCAnimBaseProjectile::SetOrientation(const Vector& vFacing)
 {
     NWCANIMBASEPROJECTILE_TRACE();
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -42,7 +42,7 @@ BOOL CSWCAnimBaseProjectile::LoadModel(const CResRef& sResRef,
 
     sResRef.CopyToString(sModel);
     m_pModel = NewCAurObject(sModel, "projectile", 0, 0);
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }

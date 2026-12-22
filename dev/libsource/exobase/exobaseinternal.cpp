@@ -336,7 +336,7 @@ int CExoBaseInternal::GetDirectorySize(const CExoString& sDir)  // PC 0x005E7820
 const CExoString& CExoBaseInternal::GetResourceExtension(
     unsigned short resourceType)
 {
-    for (int i = 0; i < m_nResTypes; ++i)
+    for (int i = 0; i < m_nResTypes; i++)
     {
         if (m_pResourceTypes[i] == resourceType)
             return m_psResTypeNames[i];
@@ -351,7 +351,7 @@ const CExoString& CExoBaseInternal::GetResourceExtension(
 unsigned short CExoBaseInternal::GetResTypeFromExtension(
     const CExoString& extension)
 {
-    for (int i = 0; i < m_nResTypes; ++i)
+    for (int i = 0; i < m_nResTypes; i++)
     {
         if (m_psResTypeNames[i].CompareNoCase(extension))
             return m_pResourceTypes[i];
@@ -710,7 +710,7 @@ BOOL CExoBaseInternal::GetDirectoryList(CExoArrayList<CExoString>* pList,
 
     sExtension = g_pExoBase->GetResourceExtension(nResType);
 
-    if (sExtension == "" || bDirectories != FALSE)
+    if (sExtension == "" || bDirectories)
     {
         sExtension = "*";
     }
@@ -740,7 +740,7 @@ BOOL CExoBaseInternal::GetDirectoryList(CExoArrayList<CExoString>* pList,
 
             CExoString sLower = sFile.LowerCase();
 
-            if (bDirectories != FALSE)
+            if (bDirectories)
             {
                 if ((sFindData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
                     strcmp(sFile.CStr(), ".") != 0 &&

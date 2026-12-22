@@ -15,19 +15,19 @@ int CSWVirtualMachineCommands::ExecuteCommandAurPostString(int nCommand,
     float fLife;
     CExoString sString;
 
-    if (g_pVirtualMachine->StackPopString(&sString) == 0)
+    if (!g_pVirtualMachine->StackPopString(&sString))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nX) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&nX))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nY) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&nY))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopFloat(&fLife) == 0)
+    if (!g_pVirtualMachine->StackPopFloat(&fLife))
     {
         return -2001;
     }
@@ -60,7 +60,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastEvent(int nCommand,
     {
         sEvent = pObject->m_sName;
     }
-    if (g_pVirtualMachine->StackPushString(sEvent.CStr()) == 0)
+    if (!g_pVirtualMachine->StackPushString(sEvent.CStr()))
     {
         return -2000;
     }
@@ -83,7 +83,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastEventModelName(
 
         sModelName = pObject->m_pModel.m_pObject->GetModelName();
     }
-    if (g_pVirtualMachine->StackPushString(sModelName.CStr()) == 0)
+    if (!g_pVirtualMachine->StackPushString(sModelName.CStr()))
     {
         return -2000;
     }
@@ -99,7 +99,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetObjectByName(int nCommand,
     CSWMiniGameObject* pObject;
 
     nObjectId = 0xFF;
-    if (g_pVirtualMachine->StackPopString(&sName) == 0)
+    if (!g_pVirtualMachine->StackPopString(&sName))
     {
         return -2001;
     }
@@ -110,7 +110,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetObjectByName(int nCommand,
     {
         nObjectId = pObject->m_nObjectId;
     }
-    if (g_pVirtualMachine->StackPushObject(nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPushObject(nObjectId))
     {
         return -2000;
     }
@@ -129,23 +129,23 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_PlayAnimation(int nCommand,
     CClientExoApp* pApp;
     CSWMiniGameObject* pObject;
 
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopString(&sAnimation) == 0)
+    if (!g_pVirtualMachine->StackPopString(&sAnimation))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&bLooping) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&bLooping))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&bQueue) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&bQueue))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&bOverlay) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&bOverlay))
     {
         return -2001;
     }
@@ -154,15 +154,15 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_PlayAnimation(int nCommand,
         nObjectId, 0);
     if (pObject != NULL)
     {
-        if (bLooping == FALSE)
+        if (!bLooping)
         {
             nFlags |= 1;
         }
-        if (bOverlay != FALSE)
+        if (bOverlay)
         {
             nFlags |= 8;
         }
-        if (bQueue != FALSE)
+        if (bQueue)
         {
             nFlags |= 0x20;
         }
@@ -194,14 +194,14 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastBulletInfo(
             nValue = pObject->m_bullet.m_nTargetType;
             break;
         case 595:
-            if (pObject->AsFollower() != 0)
+            if (pObject->AsFollower() != NULL)
             {
                 pFollower = (CSWTrackFollower*)pObject->AsFollower();
                 nValue = pFollower->m_lastBulletFired.m_nDamage;
             }
             break;
         case 596:
-            if (pObject->AsFollower() != 0)
+            if (pObject->AsFollower() != NULL)
             {
                 pFollower = (CSWTrackFollower*)pObject->AsFollower();
                 nValue = pFollower->m_lastBulletFired.m_nTargetType;
@@ -243,11 +243,11 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_AdjustFollowerHitPoints(
     CClientExoApp* pApp;
     CSWTrackFollower* pFollower;
 
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nHitPoints) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&nHitPoints))
     {
         return -2001;
     }
@@ -285,24 +285,24 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_DefaultImplementations(
     switch (nCommand)
     {
     case 591:
-        pObject->OnHitBullet(1);
+        pObject->OnHitBullet(TRUE);
         break;
     case 592:
-        if (pObject->AsFollower() != 0)
+        if (pObject->AsFollower() != NULL)
         {
-            ((CSWTrackFollower*)pObject->AsFollower())->OnHitObstacle(1);
+            ((CSWTrackFollower*)pObject->AsFollower())->OnHitObstacle(TRUE);
         }
         break;
     case 598:
-        if (pObject->AsFollower() != 0)
+        if (pObject->AsFollower() != NULL)
         {
-            ((CSWTrackFollower*)pObject->AsFollower())->OnDeath(1);
+            ((CSWTrackFollower*)pObject->AsFollower())->OnDeath(TRUE);
         }
         break;
     case 605:
-        if (pObject->AsFollower() != 0)
+        if (pObject->AsFollower() != NULL)
         {
-            ((CSWTrackFollower*)pObject->AsFollower())->OnDamage(1);
+            ((CSWTrackFollower*)pObject->AsFollower())->OnDamage(TRUE);
         }
         break;
     }
@@ -357,7 +357,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetObjectName(int nCommand,
     CClientExoApp* pApp;
     CSWMiniGameObject* pObject;
 
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
@@ -368,7 +368,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetObjectName(int nCommand,
     {
         sName = pObject->GetName();
     }
-    if (g_pVirtualMachine->StackPushString(sName) == 0)
+    if (!g_pVirtualMachine->StackPushString(sName))
     {
         return -2000;
     }
@@ -385,7 +385,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_IsSomething(int nCommand,
     CSWTrackFollower* pFollower;
 
     bResult = FALSE;
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
@@ -397,30 +397,30 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_IsSomething(int nCommand,
         switch (nCommand)
         {
         case 599:
-            if (pObject->AsFollower() != 0)
+            if (pObject->AsFollower() != NULL)
             {
                 bResult = TRUE;
             }
             break;
         case 600:
-            if (pObject->AsPlayer() != 0)
+            if (pObject->AsPlayer() != NULL)
             {
                 bResult = TRUE;
             }
             break;
         case 601:
-            if (pObject->AsEnemy() != 0)
+            if (pObject->AsEnemy() != NULL)
             {
                 bResult = TRUE;
             }
             break;
         case 603:
-            if (pObject->AsObstacle() != 0)
+            if (pObject->AsObstacle() != NULL)
             {
                 bResult = TRUE;
             }
         case 602:
-            if (pObject->AsEnemy() != 0)
+            if (pObject->AsEnemy() != NULL)
             {
                 CSWMiniEnemy* pEnemy = (CSWMiniEnemy*)pObject->AsEnemy();
                 if (pEnemy->m_bTrigger != 0)
@@ -460,11 +460,11 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_RemoveAnimation(int nCommand,
     CClientExoApp* pApp;
     CSWMiniGameObject* pObject;
 
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopString(&sAnimation) == 0)
+    if (!g_pVirtualMachine->StackPopString(&sAnimation))
     {
         return -2001;
     }
@@ -513,11 +513,11 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetCameraClipping(
 
     pApp = g_pAppManager->m_pClientExoApp;
     pMiniGame = pApp->GetMiniGame();
-    if (g_pVirtualMachine->StackPopFloat(&fNear) == 0)
+    if (!g_pVirtualMachine->StackPopFloat(&fNear))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopFloat(&fFar) == 0)
+    if (!g_pVirtualMachine->StackPopFloat(&fFar))
     {
         return -2001;
     }
@@ -585,7 +585,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetMiniGameObjects(
     pApp = g_pAppManager->m_pClientExoApp;
     pMiniGame = pApp->GetMiniGame();
     nObjectId = 0xFF;
-    if (g_pVirtualMachine->StackPopInteger(&nEntry) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&nEntry))
     {
         return -2001;
     }
@@ -617,7 +617,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerIntInfo(
     CSWTrackFollower* pFollower;
 
     nValue = 0;
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
@@ -655,7 +655,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_StartInvulnerability(
     CClientExoApp* pApp;
     CSWTrackFollower* pFollower;
 
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
@@ -678,7 +678,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerFloatInfo(
     CSWTrackFollower* pFollower;
 
     fValue = 0.0f;
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
@@ -708,7 +708,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerPosition(
     CClientExoApp* pApp;
     CSWTrackFollower* pFollower;
 
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
@@ -730,11 +730,11 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetFollowerIntInfo(
     CClientExoApp* pApp;
     CSWTrackFollower* pFollower;
 
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nValue) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&nValue))
     {
         return -2001;
     }
@@ -764,11 +764,11 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetFollowerFloatInfo(
     CClientExoApp* pApp;
     CSWTrackFollower* pFollower;
 
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopFloat(&fValue) == 0)
+    if (!g_pVirtualMachine->StackPopFloat(&fValue))
     {
         return -2001;
     }
@@ -800,11 +800,11 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankStringInfo(
     CSWTrackFollower* pFollower;
     CSWMGTargettingGunBank* pGunBank;
 
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nGunBank) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&nGunBank))
     {
         return -2001;
     }
@@ -827,7 +827,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankStringInfo(
             }
         }
     }
-    if (g_pVirtualMachine->StackPushString(sModel) == 0)
+    if (!g_pVirtualMachine->StackPushString(sModel))
     {
         return -2000;
     }
@@ -845,13 +845,13 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankIntInfo(
     CSWMGTargettingGunBank* pGunBank;
 
     nValue = 0;
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
     else
     {
-        if (g_pVirtualMachine->StackPopInteger(&nGunBank) == 0)
+        if (!g_pVirtualMachine->StackPopInteger(&nGunBank))
         {
             return -2001;
         }
@@ -892,13 +892,13 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankFloatInfo(
     CSWMGTargettingGunBank* pGunBank;
 
     fValue = 0.0f;
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
     else
     {
-        if (g_pVirtualMachine->StackPopInteger(&nGunBank) == 0)
+        if (!g_pVirtualMachine->StackPopInteger(&nGunBank))
         {
             return -2001;
         }
@@ -939,13 +939,13 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetTargettingGunBankFloatInfo(
     CSWMGTargettingGunBank* pGunBank;
 
     fValue = 0.0f;
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
     else
     {
-        if (g_pVirtualMachine->StackPopInteger(&nGunBank) == 0)
+        if (!g_pVirtualMachine->StackPopInteger(&nGunBank))
         {
             return -2001;
         }
@@ -988,15 +988,15 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetGunBankStringInfo(
     CSWTrackFollower* pFollower;
     CSWMGTargettingGunBank* pGunBank;
 
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nGunBank) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&nGunBank))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopString(&sModel) == 0)
+    if (!g_pVirtualMachine->StackPopString(&sModel))
     {
         return -2001;
     }
@@ -1036,15 +1036,15 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetGunBankIntInfo(
     CSWTrackFollower* pFollower;
     CSWMGTargettingGunBank* pGunBank;
 
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nGunBank) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&nGunBank))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nValue) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&nValue))
     {
         return -2001;
     }
@@ -1080,15 +1080,15 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetGunBankFloatInfo(
     CSWTrackFollower* pFollower;
     CSWMGTargettingGunBank* pGunBank;
 
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nGunBank) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&nGunBank))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopFloat(&fValue) == 0)
+    if (!g_pVirtualMachine->StackPopFloat(&fValue))
     {
         return -2001;
     }
@@ -1127,15 +1127,15 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetTargettingGunBankFloatInfo(
     CSWTrackFollower* pFollower;
     CSWMGTargettingGunBank* pGunBank;
 
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nGunBank) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&nGunBank))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopFloat(&fValue) == 0)
+    if (!g_pVirtualMachine->StackPopFloat(&fValue))
     {
         return -2001;
     }
@@ -1183,7 +1183,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastBulletHitPart(
     {
         sPart = pObject->m_sLastBulletHitPart;
     }
-    if (g_pVirtualMachine->StackPushString(sPart) == 0)
+    if (!g_pVirtualMachine->StackPushString(sPart))
     {
         return -2000;
     }
@@ -1257,7 +1257,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetPlayerFloatInfo(
     CClientExoApp* pApp;
     CSWMiniPlayer* pPlayer;
 
-    if (g_pVirtualMachine->StackPopFloat(&fValue) == 0)
+    if (!g_pVirtualMachine->StackPopFloat(&fValue))
     {
         return -2001;
     }
@@ -1290,7 +1290,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetPlayerVectorInfo(
     Vector vValue;
     CSWMiniPlayer* pPlayer;
 
-    if (g_pVirtualMachine->StackPopVector(&vValue) == 0)
+    if (!g_pVirtualMachine->StackPopVector(&vValue))
     {
         return -2001;
     }
@@ -1328,13 +1328,13 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetSoundProperty(int nCommand,
     CSWTrackFollower* pFollower;
 
     nValue = 0;
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
     else
     {
-        if (g_pVirtualMachine->StackPopInteger(&nSound) == 0)
+        if (!g_pVirtualMachine->StackPopInteger(&nSound))
         {
             return -2001;
         }
@@ -1369,15 +1369,15 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetSoundProperty(int nCommand,
     CClientExoApp* pApp;
     CSWTrackFollower* pFollower;
 
-    if (g_pVirtualMachine->StackPopObject(&nObjectId) == 0)
+    if (!g_pVirtualMachine->StackPopObject(&nObjectId))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nSound) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&nSound))
     {
         return -2001;
     }
-    if (g_pVirtualMachine->StackPopInteger(&nValue) == 0)
+    if (!g_pVirtualMachine->StackPopInteger(&nValue))
     {
         return -2001;
     }
@@ -1409,7 +1409,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetLateralAccelPerSec(
     float fAccel;
     CClientExoApp* pApp;
 
-    if (g_pVirtualMachine->StackPopFloat(&fValue) == 0)
+    if (!g_pVirtualMachine->StackPopFloat(&fValue))
     {
         return -2001;
     }

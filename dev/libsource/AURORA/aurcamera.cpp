@@ -268,7 +268,7 @@ void Camera::RenderScene()
                 m_nViewPortY >= g_nScreenHeight ||
                 m_nViewPortY + m_nViewPortHeight < 0)
             {
-                ++m_pScene->m_nAnimationFrame;
+                m_pScene->m_nAnimationFrame++;
                 return;
             }
             GLRender::SetViewPort(m_nViewPortX, m_nViewPortY,
@@ -336,7 +336,7 @@ void Camera::RenderScene()
         {
             GLRender::SetViewTransform(m_vPosition, m_qOrientation);
         }
-        for (int i = 0; i < VIEW_PLANE_COUNT; ++i)
+        for (int i = 0; i < VIEW_PLANE_COUNT; i++)
         {
             m_lstViewVolume[i].m_vNormal =
                 m_qOrientation * m_lstViewVolume[i].m_vNormal;
@@ -381,7 +381,7 @@ int Camera::HitCheck(int nX, int nY, Vector* pHit, CHitInfo* pInfo)
     }
 
     GLint aViewport[4];
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         aViewport[i] = (&m_nViewPortX)[i];
     }
@@ -413,7 +413,7 @@ Vector Camera::MouseDir(int nX, int nY)
         AurPrintf("Camera::MouseDir() hit check %d\n", Camera::HitCheck(nX, nY, NULL, NULL));
     }
     GLint aViewport[4];
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         aViewport[i] = (&m_nViewPortX)[i];
     }
@@ -442,7 +442,7 @@ Vector Camera::MapToScreen(Vector vPoint, bool bNormalize)
     }
 
     GLint aViewport[4];
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         aViewport[i] = (&m_nViewPortX)[i];
     }
@@ -608,7 +608,7 @@ int Camera::SceneBoundaryCheck(const Vector& vStart, const Vector& vEnd,
     int nHighest = 0;
     float fHighest = 0.0f;
 
-    for (int i = 0; i < VIEW_SIDE_PLANE_COUNT; ++i)
+    for (int i = 0; i < VIEW_SIDE_PLANE_COUNT; i++)
     {
         Vector vDirection;
         vDirection = cross(

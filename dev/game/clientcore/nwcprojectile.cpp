@@ -199,9 +199,9 @@ void CSWCProjectile::SetProjectileVelAndAccel(const Vector& vDirection)
             Vector vPosition;
             Quaternion qOrientation;
             CSWCObject* pObject = (CSWCObject*)pTarget;
-            if (pObject->GetModel(255, 1) != NULL)
+            if (pObject->GetModel(255, TRUE) != NULL)
             {
-                if (!pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1)->GetPartPosition(
+                if (!pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)->GetPartPosition(
                         (char*)m_sImpactHook.CStr(), &vPosition, &qOrientation))
                 {
                     vPosition = pObject->m_vPosition;
@@ -337,17 +337,17 @@ void CSWCProjectile::SetProjectileVelAndAccel(const Vector& vDirection)
                     Vector vPosition;
                     Quaternion qOrientation;
                     CSWCObject* pObject = (CSWCObject*)pLinkedTarget;
-                    if (pObject->GetModel(255, 1) != NULL)
+                    if (pObject->GetModel(255, TRUE) != NULL)
                     {
-                        if (pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1)->GetPartPosition(
+                        if (pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)->GetPartPosition(
                                 (char*)m_sImpactHook.CStr(), &vPosition, &qOrientation))
                         {
-                            pModel->ReattachReference(pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1),
+                            pModel->ReattachReference(pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE),
                                                       (char*)m_sImpactHook.CStr());
                         }
                         else
                         {
-                            pModel->ReattachReference(pObject->GetModel(255, 1), "root");
+                            pModel->ReattachReference(pObject->GetModel(255, TRUE), "root");
                         }
                     }
                 }
@@ -435,7 +435,7 @@ BOOL CSWCProjectile::SetAnimation(unsigned short nAnimation)
 {
     int nResult = 0;
     if (m_pAnimBase != NULL &&
-        m_pAnimBase->SetAnimation(nAnimation, 1.0f, nResult, 0.0f) != 0)
+        m_pAnimBase->SetAnimation(nAnimation, 1.0f, nResult, 0.0f))
     {
         m_nCurrentAnimation = nAnimation;
         nResult = 1;
@@ -1054,7 +1054,7 @@ CSWCProjectile::CSWCProjectile()
     m_pSound = NULL;
     m_nDesiredPositionTimer = 0;
     m_nTravelTime = 0;
-    g_pAppManager->GetClientExoApp()->GetGameObjectArray()->AddInternalObject(m_nId, this, 0);
+    g_pAppManager->GetClientExoApp()->GetGameObjectArray()->AddInternalObject(m_nId, this, FALSE);
     g_pAppManager->GetClientExoApp()->GetClientAIMaster()->AddObject(this);
     m_pCurrentBehavior = NULL;
     m_nSpellId = 0;
@@ -1351,7 +1351,7 @@ void CSWCProjectile::SetBehaviorListBounce()
         nDurations[1] = 3 * m_nTravelTime / 10;
         nDurations[0] = m_nTravelTime - nDurations[1];
     }
-    for (unsigned char n = 0; n < nCount; ++n)
+    for (unsigned char n = 0; n < nCount; n++)
     {
         CProjectileBehavior* pBehavior = new CProjectileBehavior;
         pBehavior->m_vStartPosition = vPositions[n];
@@ -1511,10 +1511,10 @@ void CSWCProjectile::SetProjectileType(unsigned long nType)
         SetBehaviorListTest();
         break;
     case PROJECTILE_PATH_TYPE_TRIPLE_BALLISTIC_HIT:
-        SetBehaviorListTripleBallistic(1);
+        SetBehaviorListTripleBallistic(TRUE);
         break;
     case PROJECTILE_PATH_TYPE_TRIPLE_BALLISTIC_MISS:
-        SetBehaviorListTripleBallistic(0);
+        SetBehaviorListTripleBallistic(FALSE);
         break;
     case PROJECTILE_PATH_TYPE_DOUBLE_BALLISTIC:
         SetBehaviorListDoubleBallistic();
@@ -1578,7 +1578,7 @@ BOOL CSWCProjectile::UpdateCurrentBehavior()
             CProjectileBehavior::TYPE_HIGH_BALLISTIC_TRANSITION)
         {
             SetAnimation(PROJECTILE_ANIMATION_DEFAULT);
-            GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1)->AnimateExternal(1.0f);
+            GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)->AnimateExternal(1.0f);
             if (m_pCurrentBehavior->m_nTargetId == CGameObjectArray::INVALIDOBJID)
             {
                 SetPosition(m_pCurrentBehavior->m_vStartPosition);
@@ -1595,12 +1595,12 @@ BOOL CSWCProjectile::UpdateCurrentBehavior()
                                 m_pCurrentBehavior->m_vStartPosition);
                 }
             }
-            GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1)->AnimateExternal(1.0f);
+            GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)->AnimateExternal(1.0f);
             SetAnimation(PROJECTILE_ANIMATION_TRAVEL);
         }
 
         for (unsigned char nSpawn = 0;
-             nSpawn < m_pCurrentBehavior->m_nSpawnCount; ++nSpawn)
+             nSpawn < m_pCurrentBehavior->m_nSpawnCount; nSpawn++)
         {
             int nSpellId = m_nSpellId;
             CSWSpellArray* pSpellArray = g_pRules->m_pSpellArray;
@@ -1671,7 +1671,7 @@ void CSWCProjectile::MoveProjectileToPosition()
                 m_pCurrentBehavior->m_nTargetId, &pGameObject) == CGameObjectArray::SUCCESS)
         {
             CSWCObject* pTarget = (CSWCObject*)pGameObject;
-            if (pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1) != NULL)
+            if (pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE) != NULL)
             {
                 CAurObject* pModel = pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
                 if (!pModel->GetPartPosition(m_sImpactHook.CStr(), &vTarget, &qTarget))
@@ -1726,7 +1726,7 @@ void CSWCProjectile::MoveProjectileToPosition()
                 m_pCurrentBehavior->m_nTargetId, &pGameObject) == CGameObjectArray::SUCCESS)
         {
             CSWCObject* pTarget = (CSWCObject*)pGameObject;
-            if (pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1) != NULL)
+            if (pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE) != NULL)
             {
                 CAurObject* pModel = pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
                 if (!pModel->GetPartPosition(m_sImpactHook.CStr(), &vTarget, &qTarget))
@@ -1867,7 +1867,7 @@ void CSWCProjectile::AIUpdate()
                     {
                         m_pSound->SetPriorityGroup(CExoSound::PRIORITY_GROUP_PROJECTILE);
                         m_pSound->Set3D(1);
-                        m_pSound->SetLooping(1);
+                        m_pSound->SetLooping(TRUE);
                         m_pSound->SetPosition(m_vPosition, 1.5f);
                         m_pSound->Play();
                     }
@@ -1893,7 +1893,7 @@ void CSWCProjectile::AIUpdate()
                             unsigned short nAnimation = rand() % 2 ?
                                 CREATURE_ANIMATION_PROJECTILE_PARRY_1 :
                                 CREATURE_ANIMATION_PROJECTILE_PARRY_2;
-                            pCreature->GetAnimationBase()->SetOverlayAnimation(nAnimation, 1);
+                            pCreature->GetAnimationBase()->SetOverlayAnimation(nAnimation, TRUE);
                             m_bImpactAnimationStarted = TRUE;
                         }
                     }
@@ -1910,7 +1910,7 @@ void CSWCProjectile::AIUpdate()
                     delete m_pSound;
                     m_pSound = NULL;
                 }
-                if (m_cImpactSound.IsValid() == 1)
+                if (m_cImpactSound.IsValid() == TRUE)
                     g_pExoSound->Play3DOneShotSound(m_cImpactSound, m_vPosition,
                         0.0f, CExoSound::PRIORITY_GROUP_PROJECTILE, 0, 0, 0.0f, 0.0f);
                 if (m_bApplyImpactToTarget)
@@ -1930,8 +1930,8 @@ void CSWCProjectile::AIUpdate()
                         case IMPACT_TARGET:
                             if (pTarget->GetAnimationBase() != NULL)
                             {
-                                if (pTarget->m_bOtherTexture == FALSE)
-                                    pTargetModel = pTarget->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+                                if (!pTarget->m_bOtherTexture)
+                                    pTargetModel = pTarget->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
                                 else
                                     m_nProjectileDuration = 0;
                             }
@@ -1944,8 +1944,8 @@ void CSWCProjectile::AIUpdate()
                                 if (pShield != NULL && g_pRules->m_pBaseItemArray->
                                     GetBaseItem(pShield->GetBaseItemType())->m_nWeaponWield == 0)
                                 {
-                                    if (pTarget->m_bOtherTexture == FALSE)
-                                        pTargetModel = pShield->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+                                    if (!pTarget->m_bOtherTexture)
+                                        pTargetModel = pShield->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
                                     else
                                         m_nProjectileDuration = 0;
                                 }

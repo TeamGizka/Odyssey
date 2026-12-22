@@ -39,7 +39,7 @@ void CSWGuiLegalScreen::SetImage(const CResRef& cImage)
             fAlpha -= (float)(nTime - nLastTime) / LEGALSCREEN_FADE_TIME;
             nLastTime = nTime;
             SetAlpha(fAlpha);
-            UpdateScreen(1.0f / 30.0f, 0, 0);
+            UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
             Sleep(LEGALSCREEN_FRAME_SLEEP);
         }
     }
@@ -50,7 +50,7 @@ void CSWGuiLegalScreen::SetImage(const CResRef& cImage)
     if (cImage.IsValid())
     {
         float fAlpha = 0.0f;
-        UpdateScreen(1.0f / 30.0f, 0, 0);
+        UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
         unsigned long nLastTime = pTimers->GetLowResolutionTimer();
         do
         {
@@ -58,7 +58,7 @@ void CSWGuiLegalScreen::SetImage(const CResRef& cImage)
             fAlpha += (float)(nTime - nLastTime) / LEGALSCREEN_FADE_TIME;
             nLastTime = nTime;
             SetAlpha(fAlpha);
-            UpdateScreen(1.0f / 30.0f, 0, 0);
+            UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
             Sleep(LEGALSCREEN_FRAME_SLEEP);
         } while (fAlpha < 0.99f);
     }

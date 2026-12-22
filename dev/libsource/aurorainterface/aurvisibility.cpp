@@ -15,7 +15,7 @@ unsigned char* CAuroraVisibility::GetVisibilityDataPtr()
     {
         return m_pRes->GetVISDataPtr();
     }
-    return 0;
+    return NULL;
 }
 // PC 0x0070F060  Xbox 0x002F92A0
 int CAuroraVisibility::Load()
@@ -48,7 +48,7 @@ unsigned char* CAuroraVisibility::GetPtrToResHelperInfo()
 
     if (m_pRes == NULL || m_pRes->GetDemands() < 1)
     {
-        return 0;
+        return NULL;
     }
     nVISDataPtr = GetVisibilityDataPtr();
     return nVISDataPtr - sizeof(SVISDataTrailer);

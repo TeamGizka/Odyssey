@@ -21,7 +21,7 @@ class CPersistantWorldOptions
 {
 public:
     CPersistantWorldOptions()
-        : bVaultCharsOnly(0), bSaveCharsInSaveGame(1) {}
+        : bVaultCharsOnly(FALSE), bSaveCharsInSaveGame(TRUE) {}
     BOOL bVaultCharsOnly;
     BOOL bSaveCharsInSaveGame;
 };

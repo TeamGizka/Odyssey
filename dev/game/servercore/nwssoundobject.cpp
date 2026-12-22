@@ -20,9 +20,9 @@ CSWSSoundObject::CSWSSoundObject(OBJECT_ID oidObject)
     {
         EXOLOG("CSWSSoundObject::CSWSSoundObject() oid object %lu\n", oidObject);
     }
-    m_bActive = 1;
+    m_bActive = TRUE;
     m_bPositional = TRUE;
-    m_bLooping = 0;
+    m_bLooping = FALSE;
     m_nVolume = 127;
     m_nVolumeVariation = 0;
     m_nTimes = 3;
@@ -35,7 +35,7 @@ CSWSSoundObject::CSWSSoundObject(OBJECT_ID oidObject)
     m_fMinDistance = 10.0f;
     m_fMaxDistance = 20.0f;
     m_bContinuous = FALSE;
-    m_bRandomOrder = 0;
+    m_bRandomOrder = FALSE;
     m_bRandomPosition = FALSE;
     m_fRandomRangeX = 0.0f;
     m_fRandomRangeY = 0.0f;
@@ -179,7 +179,7 @@ void CSWSSoundObject::Play()
     CExoLinkedListNode* pNext;
     CSWSPlayer* pPlayer;
 
-    m_bActive = 1;
+    m_bActive = TRUE;
     pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
     if (pMessage != NULL && pPlayerList != NULL)
@@ -214,7 +214,7 @@ void CSWSSoundObject::Stop()
     CExoLinkedListNode* pNext;
     CSWSPlayer* pPlayer;
 
-    m_bActive = 0;
+    m_bActive = FALSE;
     pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
     if (pMessage != NULL && pPlayerList != NULL)
@@ -245,7 +245,7 @@ void CSWSSoundObject::FadeAndStop(unsigned long nFadeTime)
 {
     CSWCSoundObject* pSoundObject;
 
-    m_bActive = 0;
+    m_bActive = FALSE;
     pSoundObject = GetClientSoundObject();
     if (pSoundObject != NULL)
     {
@@ -315,7 +315,7 @@ void CSWSSoundObject::ChangePosition(Vector vPosition)
 
     if (equal(vPosition, m_vPosition) == 0)
     {
-        SetPosition(vPosition, 1, 1, 0);
+        SetPosition(vPosition, TRUE, TRUE, FALSE);
         pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
         pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
         if (pMessage != NULL && pPlayerList != NULL)
@@ -434,13 +434,13 @@ BOOL CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
     vPosition.m_fX = pRes->ReadFieldFLOAT(pStruct, "XPosition", bSuccess, 0.0f);
     vPosition.m_fY = pRes->ReadFieldFLOAT(pStruct, "YPosition", bSuccess, 0.0f);
     vPosition.m_fZ = pRes->ReadFieldFLOAT(pStruct, "ZPosition", bSuccess, 0.0f);
-    SetPosition(vPosition, 1, 1, 0);
-    if (pRes->GetList(&lstSounds, pStruct, "Sounds") != 0)
+    SetPosition(vPosition, TRUE, TRUE, FALSE);
+    if (pRes->GetList(&lstSounds, pStruct, "Sounds"))
     {
         nSounds = pRes->GetListCount(&lstSounds);
         for (nSound = 0; nSound < nSounds; nSound++)
         {
-            if (pRes->GetListElement(&stSound, &lstSounds, nSound) != 0)
+            if (pRes->GetListElement(&stSound, &lstSounds, nSound))
             {
                 CResRef cDefault("");
 
@@ -463,7 +463,7 @@ int CSWSSoundObject::LoadFromTemplate(const CResRef& resTemplate)
     BOOL bSuccess;
 
     pTemplate = new CResGFF(2035, "UTS ", (CResRef&)resTemplate);
-    if (pTemplate->m_bLoaded == FALSE)
+    if (!pTemplate->m_bLoaded)
     {
         delete pTemplate;
         return 0;

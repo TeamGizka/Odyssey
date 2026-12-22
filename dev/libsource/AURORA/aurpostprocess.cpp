@@ -175,7 +175,7 @@ int MdlNode::CreateSkinNodeList(List<MdlNodeTriMesh*>& lstNodes)
         if (m_lChildren[i]->AsMdlNodeLightsaber() == 0)
         {
             if (m_lChildren[i]->AsMdlNodeTriMesh() != 0 &&
-                m_lChildren[i]->AsMdlNodeTriMesh()->m_bRender != 0)
+                m_lChildren[i]->AsMdlNodeTriMesh()->m_bRender)
             {
                 lstNodes.Add(m_lChildren[i]->AsMdlNodeTriMesh());
                 if (m_lChildren[i]->AsMdlNodeSkin() != 0)

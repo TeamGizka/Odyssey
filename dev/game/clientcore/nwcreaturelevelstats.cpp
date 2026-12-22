@@ -23,7 +23,7 @@ void CSWLevelStats::SetSkillRankChange(unsigned short nSkill, char nChange)
 // PC 0x005CB150  Xbox 0x002442D0
 void CSWLevelStats::AddFeat(unsigned short nFeat)
 {
-    if (m_lstFeats.Contains(nFeat) == 0)
+    if (!m_lstFeats.Contains(nFeat))
     {
         m_lstFeats.Add(nFeat);
     }

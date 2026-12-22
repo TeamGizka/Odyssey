@@ -113,7 +113,7 @@ void CSWGuiInGamePause::SetPauseReason(unsigned char nReason)  // PC 0x006C00C0 
 #ifndef _XBOX
 void CSWGuiInGamePause::OnPanelAdded()  // PC 0x006C02F0  Xbox 0x000F5230
 {
-    if (g_pAppManager->m_pClientExoApp->GetMiniGame() != 0)
+    if (g_pAppManager->m_pClientExoApp->GetMiniGame() != NULL)
     {
         m_cExtent.m_nLeft = (m_pManager->m_nWidth - m_cExtent.m_nWidth) / 2;
         m_cExtent.m_nTop = (m_pManager->m_nHeight - m_cExtent.m_nHeight) / 2;
@@ -184,7 +184,7 @@ CSWGuiInGamePause::CSWGuiInGamePause(CSWGuiManager* pManager)
 // PC 0x006C02F0  Xbox 0x000F5230
 void CSWGuiInGamePause::OnPanelAdded()
 {
-    if (g_pAppManager->m_pClientExoApp->GetMiniGame() != 0)
+    if (g_pAppManager->m_pClientExoApp->GetMiniGame() != NULL)
     {
         m_cExtent.m_nLeft = (m_pManager->m_nWidth - m_cExtent.m_nWidth) / 2;
         m_cExtent.m_nTop = (m_pManager->m_nHeight - m_cExtent.m_nHeight) / 2;

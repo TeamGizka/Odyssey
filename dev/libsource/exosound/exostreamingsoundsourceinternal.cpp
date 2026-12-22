@@ -46,7 +46,7 @@ CExoStreamingSoundSourceInternal::CExoStreamingSoundSourceInternal(
     int nSourceId;
 
     m_pSoundInternal = pSoundInternal;
-    m_bLooping = 0;
+    m_bLooping = FALSE;
     m_hStream = NULL;
     m_nPausePosition = 0;
     m_nFadeDuration = 0;
@@ -59,7 +59,7 @@ CExoStreamingSoundSourceInternal::CExoStreamingSoundSourceInternal(
     m_bReverbEnabled = TRUE;
     m_bReverbChanged = TRUE;
     m_nSourceId = nSourceId;
-    m_b3D = 0;
+    m_b3D = FALSE;
     m_fMinDistance = 0.0f;
     m_fMaxDistance = 0.0f;
     m_fVolume = -1.0f;
@@ -105,12 +105,12 @@ void CExoStreamingSoundSourceInternal::InitializeSource()
         EXOLOG("CExoStreamingSoundSourceInternal::InitializeSource() is scalable %d\n", IsScalable());
     }
     char szHeader[5];
-    if (g_bModifiedSound != FALSE)
+    if (g_bModifiedSound)
     {
         CExoSoundInternal* pSound = m_pSoundInternal;
         BOOL bInitialized = pSound->m_bInitialized;
         HDIGDRIVER hDig;
-        if (bInitialized == FALSE)
+        if (!bInitialized)
         {
             return;
         }
@@ -154,7 +154,7 @@ void CExoStreamingSoundSourceInternal::InitializeSource()
                     }
                 }
             }
-            if (bEmbeddedMP3 == FALSE)
+            if (!bEmbeddedMP3)
             {
                 m_pFile = fopen(m_sFileName.CStr(), "rb");
                 if (m_pFile == NULL)
@@ -221,7 +221,7 @@ void CExoStreamingSoundSourceInternal::InitializeSource()
     {
         CExoSoundInternal* pSound = m_pSoundInternal;
         BOOL bInitialized = pSound->m_bInitialized;
-        if (bInitialized != FALSE)
+        if (bInitialized)
         {
         m_pFile = NULL;
         HDIGDRIVER hDig;
@@ -261,7 +261,7 @@ BOOL CExoStreamingSoundSourceInternal::IsPlaying()
     {
         EXOLOG("CExoStreamingSoundSourceInternal::IsPlaying() is scalable %d\n", IsScalable());
     }
-    if (m_pSoundInternal->m_bInitialized != FALSE && m_hStream != NULL)
+    if (m_pSoundInternal->m_bInitialized && m_hStream != NULL)
     {
         return AIL_stream_status(m_hStream) - SMP_PLAYING == 0;
     }
@@ -275,7 +275,7 @@ void CExoStreamingSoundSourceInternal::SetLooping(BOOL bLooping)
     m_bLooping = bLooping;
     if (IsPlaying())
     {
-        if (m_bLooping == 0)
+        if (!m_bLooping)
         {
             nLoopCount = 1;
         }
@@ -308,7 +308,7 @@ void CExoStreamingSoundSourceInternal::Stop()
     m_nFadeDuration = 0;
     m_nFadeStartTime = 0;
     m_nPausePosition = 0;
-    if (m_bPlaying != FALSE)
+    if (m_bPlaying)
     {
         pSound->RemoveFromStreamingList(this);
     }
@@ -326,15 +326,15 @@ void CExoStreamingSoundSourceInternal::Pause()
     CExoString sResRef;
 
     m_resRef.CopyToString(sResRef);
-    if (sResRef.CompareNoCase("evil_ending") == 0 ||
+    if (!sResRef.CompareNoCase("evil_ending") ||
         g_pAppManager->m_pClientExoApp->GetCreditSequenceInProgress() != 0)
     {
         pSound = m_pSoundInternal;
         bInitialized = pSound->m_bInitialized;
-        if (bInitialized != FALSE && m_hStream != NULL)
+        if (bInitialized && m_hStream != NULL)
         {
             bPlaying = IsPlaying();
-            if (bPlaying != FALSE)
+            if (bPlaying)
             {
                 AIL_pause_stream(m_hStream, 1);
                 m_nPausePosition = AIL_stream_position(m_hStream);
@@ -345,7 +345,7 @@ void CExoStreamingSoundSourceInternal::Pause()
 // PC 0x005DC480  Xbox 0x001563D0
 void CExoStreamingSoundSourceInternal::FadeAndStop(unsigned long nDuration)
 {
-    if (m_pSoundInternal->m_bInitialized != FALSE && IsPlaying())
+    if (m_pSoundInternal->m_bInitialized && IsPlaying())
     {
         m_nFadeStartTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
         m_nFadeDuration = nDuration;
@@ -354,7 +354,7 @@ void CExoStreamingSoundSourceInternal::FadeAndStop(unsigned long nDuration)
 // PC 0x005DC4D0  Xbox 0x001569E0
 int CExoStreamingSoundSourceInternal::GetWithinRangeOfListener()
 {
-    if (m_b3D == 0)
+    if (!m_b3D)
     {
         return 1;
     }
@@ -373,7 +373,7 @@ void CExoStreamingSoundSourceInternal::Update3DStream()
     {
         return;
     }
-    if (m_b3D == 0 || !(m_fVolume > 0.0f) || !(m_fMaxDistance > 0.0f) ||
+    if (!m_b3D || !(m_fVolume > 0.0f) || !(m_fMaxDistance > 0.0f) ||
         !(m_fMinDistance < m_fMaxDistance))
     {
         return;
@@ -420,10 +420,10 @@ void CExoStreamingSoundSourceInternal::Update3DStream()
     fVolume = (float)pow((1.0f - m_fOcclusion) * fVolume, 0.6f);
     fVolume = !(0.0f > fVolume) ? (!(1.0f < fVolume) ? fVolume : 1.0f) : 0.0f;
     AIL_set_stream_volume_pan(m_hStream, fVolume, fPan);
-    if (m_bReverbChanged != FALSE)
+    if (m_bReverbChanged)
     {
-        if (m_bReverbEnabled != FALSE &&
-            m_pSoundInternal->m_bStreamingEnvironmentEffects != FALSE)
+        if (m_bReverbEnabled &&
+            m_pSoundInternal->m_bStreamingEnvironmentEffects)
         {
             float fReverbLevel = m_pSoundInternal->m_fReverbLevel;
             AIL_set_stream_reverb_levels(m_hStream, 1.0f,
@@ -462,7 +462,7 @@ void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume,
     {
         m_nVolume = nVolume;
     }
-    if (m_pSoundInternal->m_bInitialized != FALSE && m_hStream != NULL)
+    if (m_pSoundInternal->m_bInitialized && m_hStream != NULL)
     {
         if (m_pSoundInternal->GetMutable(this) == 0 && nSliderMode == 0)
         {
@@ -495,11 +495,11 @@ BOOL CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
         m_resRef = resRef;
         m_nResourceType = nResourceType;
         resRef.CopyToString(m_sFileName);
-        if (bMusic != FALSE)
+        if (bMusic)
         {
             m_sFileName.Format("HD0:STREAMMUSIC\\%s", m_sFileName.CStr());
         }
-        else if (bVoice != FALSE)
+        else if (bVoice)
         {
             if ((m_sFileName[0] == 'n' || m_sFileName[0] == 'N') &&
                 m_sFileName.GetLength() == 16 && m_sFileName[1] != '_')
@@ -544,7 +544,7 @@ BOOL CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
     {
         Stop();
     }
-    if (m_pSoundInternal->m_bInitialized != FALSE && m_hStream != NULL)
+    if (m_pSoundInternal->m_bInitialized && m_hStream != NULL)
     {
         S32 nDuration;
         float fVolumeScale = m_pSoundInternal->m_fVolumeScale;
@@ -558,9 +558,9 @@ BOOL CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
             &m_pSoundInternal->m_pPriorityGroups[m_nPriorityGroup];
         if (pGroup->m_nPlaying >= pGroup->m_nMaxPlaying)
         {
-            if (pGroup->m_bInterrupt == FALSE)
+            if (!pGroup->m_bInterrupt)
             {
-                if (m_bLooping != 0)
+                if (m_bLooping)
                 {
                     m_pSoundInternal->AddToNonPlayingStreamingLoopingList(this);
                     return nDuration;
@@ -569,7 +569,7 @@ BOOL CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
             }
             m_pSoundInternal->InterruptPlayingStream(m_nPriorityGroup);
         }
-        if (m_bLooping != 0 && GetWithinRangeOfListener() == 0)
+        if (m_bLooping && GetWithinRangeOfListener() == 0)
         {
             m_pSoundInternal->AddToNonPlayingStreamingLoopingList(this);
             return nDuration;
@@ -579,8 +579,8 @@ BOOL CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
             return FALSE;
         }
         AIL_start_stream(m_hStream);
-        if (m_pSoundInternal->m_bPaused != 0 ||
-            (g_bSoundPaused != FALSE && m_pSoundInternal->GetPauseable(this) != 0))
+        if (m_pSoundInternal->m_bPaused ||
+            (g_bSoundPaused && m_pSoundInternal->GetPauseable(this)))
         {
             Pause();
         }
@@ -618,13 +618,13 @@ void CExoStreamingSoundSourceInternal::Resume()
     int bPlaying;
     int nLoopCount;
 
-    if (m_pSoundInternal->m_bInitialized != FALSE && m_hStream != NULL)
+    if (m_pSoundInternal->m_bInitialized && m_hStream != NULL)
     {
         bPlaying = IsPlaying();
         if (bPlaying == FALSE)
         {
             SetVolume(m_nVolume, 0, 1.0f);
-            if (m_bLooping == 0)
+            if (!m_bLooping)
             {
                 nLoopCount = 1;
             }

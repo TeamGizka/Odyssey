@@ -289,7 +289,7 @@ void BSPTraverseVolumeApprox(BSPNode* pNode, const Vector& vPoint,
     {
         do
         {
-            --i;
+            i--;
             int nSide = RFaceSplitTest(pNode->m_lstVertices, planes[i]);
             if (nSide == BSP_FACE_SPLIT)
             {

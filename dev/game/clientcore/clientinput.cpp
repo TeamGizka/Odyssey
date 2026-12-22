@@ -112,7 +112,7 @@ void CClientExoAppInternal::PerformLButtonDownAction(int nArg)  // PC 0x0061F880
     if (g_pExoInput != NULL)
     {
 #ifndef _XBOX
-        g_pExoInput->RefreshMouseCursor(1);
+        g_pExoInput->RefreshMouseCursor(TRUE);
 #endif
     }
     if (m_pSWGuiManager != NULL)
@@ -379,7 +379,7 @@ void CClientExoAppInternal::ReadPlayBackInputEvents()
         }
         if (cType == CPlayBackEventNode::MESSAGE)
         {
-            if (bConnection == FALSE)
+            if (!bConnection)
             {
                 bConnection = TRUE;
                 CPlayBackEventNode* pEvent = new CPlayBackEventNode;
@@ -525,11 +525,11 @@ void CClientExoAppInternal::SetInputClass(int nClass, BOOL bHideInterface)
             if (GetPlayerCreature() != NULL)
                 GetPlayerCreature()->SwitchMode(CSWCCreature::MODE_SWDRIVE);
             if (m_pPlayerControl != NULL)
-                m_pPlayerControl->SetEnabled(1);
+                m_pPlayerControl->SetEnabled(TRUE);
             ShowMouse(MOUSE_HIDE_MINIGAME);
             if (m_pGuiInGame != NULL)
                 m_pGuiInGame->SetSWGuiStatus(
-                    CGuiInGame::GUISTATUS_RESTORE_MAIN_INTERFACE, 1);
+                    CGuiInGame::GUISTATUS_RESTORE_MAIN_INTERFACE, TRUE);
             m_pGuiInGame->m_pPartySelection = 0;
             break;
 
@@ -542,7 +542,7 @@ void CClientExoAppInternal::SetInputClass(int nClass, BOOL bHideInterface)
             {
                 if (bHideInterface)
                     m_pGuiInGame->SetSWGuiStatus(
-                        CGuiInGame::GUISTATUS_HIDE_MAIN_INTERFACE, 1);
+                        CGuiInGame::GUISTATUS_HIDE_MAIN_INTERFACE, TRUE);
                 ShowMouse(MOUSE_HIDE_MINIGAME);
             }
             m_pGuiInGame->m_pPartySelection = 1;
@@ -557,13 +557,13 @@ void CClientExoAppInternal::SetInputClass(int nClass, BOOL bHideInterface)
                 IndicateObject(NULL, 0);
                 HideMouse(MOUSE_HIDE_MINIGAME);
                 if (m_pGuiInGame != NULL)
-                    m_pGuiInGame->SetSWGuiStatus(CGuiInGame::GUISTATUS_DIALOG, 0);
+                    m_pGuiInGame->SetSWGuiStatus(CGuiInGame::GUISTATUS_DIALOG, FALSE);
                 pMiniGame->SetCamera(m_pModule->GetCamera());
                 pMiniGame->Go();
             }
             else
             {
-                SetInputClass(nOldClass, 1);
+                SetInputClass(nOldClass, TRUE);
             }
             break;
         }
@@ -574,12 +574,12 @@ void CClientExoAppInternal::SetInputClass(int nClass, BOOL bHideInterface)
 BOOL CClientExoAppInternal::DismissInGameGUI()  // PC 0x00620320
 {
 #ifdef _XBOX
-    if (m_pGuiInGame->HideSWInGameGui() != 0)
+    if (m_pGuiInGame->HideSWInGameGui())
 #else
-    if (m_pGuiInGame->HideSWInGameGui(0) != 0)
+    if (m_pGuiInGame->HideSWInGameGui(FALSE))
 #endif
     {
-        SetInputClass(INPUT_CLASS_GAME, 1);
+        SetInputClass(INPUT_CLASS_GAME, TRUE);
         return TRUE;
     }
     return FALSE;
@@ -594,7 +594,7 @@ void CClientExoAppInternal::PerformLButtonUpAction()  // PC 0x00620530
     if (g_pExoInput != NULL)
     {
 #ifndef _XBOX
-        g_pExoInput->RefreshMouseCursor(0);
+        g_pExoInput->RefreshMouseCursor(FALSE);
 #endif
     }
     if (m_pSWGuiManager != NULL)
@@ -674,7 +674,7 @@ void CClientExoAppInternal::HandleMouseClickInWorld()  // PC 0x00620350
         else
         {
             if (m_oidMouseOverTarget != OBJECT_INVALID)
-                SetLastTarget(m_oidMouseOverTarget, 0);
+                SetLastTarget(m_oidMouseOverTarget, FALSE);
             if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMainInterface != NULL)
                 g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMainInterface->PopulateMenus();
         }
@@ -762,7 +762,7 @@ void CClientExoAppInternal::GetDefaultActions()  // PC 0x00620620
                                     if (pPlayer->GetId() != oidPC && pPC->m_bInParty &&
                                         pPC->GetServerCreature() != NULL && pPC->GetServerCreature()->GetDeadTemp() &&
                                         pTarget->AsSWCPlaceable()->GetServerPlaceable() != NULL &&
-                                        pTarget->AsSWCPlaceable()->GetServerPlaceable()->m_bPartyInteract == FALSE)
+                                        !pTarget->AsSWCPlaceable()->GetServerPlaceable()->m_bPartyInteract)
                                     {
                                         m_aDefaultActions[0].m_bEnabled = 0;
                                         m_aDefaultActions[0].m_nDisabledReason = CSWGuiInterfaceAction::DISABLED_REASON_DEAD;
@@ -770,7 +770,7 @@ void CClientExoAppInternal::GetDefaultActions()  // PC 0x00620620
                                 }
                                 nAction = 1;
                             }
-                            if (pTarget->AsSWCPlaceable()->m_bPlotObject == FALSE && nRestrictMode == 0 &&
+                            if (!pTarget->AsSWCPlaceable()->m_bPlotObject && nRestrictMode == 0 &&
                                 pTarget->AsSWCPlaceable()->m_bLocked)
                             {
                                 m_aDefaultActions.SetSize(nAction + 1);
@@ -790,7 +790,7 @@ void CClientExoAppInternal::GetDefaultActions()  // PC 0x00620620
                                     if (pPlayer->GetId() != oidPC && pPC->m_bInParty &&
                                         pPC->GetServerCreature() != NULL && pPC->GetServerCreature()->GetDeadTemp() &&
                                         pTarget->AsSWCPlaceable()->GetServerPlaceable() != NULL &&
-                                        pTarget->AsSWCPlaceable()->GetServerPlaceable()->m_bPartyInteract == FALSE)
+                                        !pTarget->AsSWCPlaceable()->GetServerPlaceable()->m_bPartyInteract)
                                     {
                                         m_aDefaultActions[nAction].m_bEnabled = 0;
                                         m_aDefaultActions[nAction].m_nDisabledReason = CSWGuiInterfaceAction::DISABLED_REASON_DEAD;
@@ -800,7 +800,7 @@ void CClientExoAppInternal::GetDefaultActions()  // PC 0x00620620
                         }
                         else
                         {
-                            if (pTarget->AsSWCPlaceable()->m_bUseable && pPlaceable != NULL && pPlaceable->m_bIsCorpse == FALSE)
+                            if (pTarget->AsSWCPlaceable()->m_bUseable && pPlaceable != NULL && !pPlaceable->m_bIsCorpse)
                             {
                                 m_aDefaultActions.SetSize(nAction + 1);
                                 m_aDefaultActions[0].m_sName = g_pAppManager->GetClientExoApp()->GetGUIString(CClientExoApp::GUI_STRING_USE);
@@ -810,7 +810,7 @@ void CClientExoAppInternal::GetDefaultActions()  // PC 0x00620620
                                 m_aDefaultActions[0].m_resIcon = "i_useplace";
                                 nAction = 1;
                             }
-                            if (pTarget->AsSWCPlaceable()->m_bPlotObject == FALSE && nRestrictMode == 0)
+                            if (!pTarget->AsSWCPlaceable()->m_bPlotObject && nRestrictMode == 0)
                             {
                                 m_aDefaultActions.SetSize(nAction + 1);
                                 m_aDefaultActions[nAction].m_sName = g_pAppManager->GetClientExoApp()->GetGUIString(CClientExoApp::GUI_STRING_BASH);
@@ -826,7 +826,7 @@ void CClientExoAppInternal::GetDefaultActions()  // PC 0x00620620
                         CSWSDoor* pDoor = pTarget->AsSWCDoor()->GetServerDoor();
                         int nRestrictMode = pTarget->m_pArea->GetServerArea()->m_nPlayerRestrictMode;
                         CExoString sText;
-                        if (pTarget->AsSWCDoor()->GetIsOpen() == 0 && pTarget->AsSWCDoor()->m_bStatic == FALSE)
+                        if (!pTarget->AsSWCDoor()->GetIsOpen() && !pTarget->AsSWCDoor()->m_bStatic)
                         {
                             m_aDefaultActions.SetSize(nAction + 1);
                             m_aDefaultActions[0].m_sName = g_pAppManager->GetClientExoApp()->GetGUIString(CClientExoApp::GUI_STRING_OPEN);
@@ -834,7 +834,7 @@ void CClientExoAppInternal::GetDefaultActions()  // PC 0x00620620
                             m_aDefaultActions[0].m_pfnAction = (PFNMENUACTION)&CSWCDoor::ToggleDoorState;
                             m_aDefaultActions[0].m_oidTarget = pTarget->GetId();
                             m_aDefaultActions[0].m_resIcon = "i_opendoor";
-                            if (pTarget->AsSWCDoor()->m_bLocked == FALSE && nRestrictMode == 0 && pTarget->AsSWCDoor()->m_bLockable)
+                            if (!pTarget->AsSWCDoor()->m_bLocked && nRestrictMode == 0 && pTarget->AsSWCDoor()->m_bLockable)
                             {
                                 m_aDefaultActions.SetSize(nAction + 2);
                                 m_aDefaultActions[1].m_sName = g_pAppManager->GetClientExoApp()->GetGUIString(CClientExoApp::GUI_STRING_BASH);
@@ -941,11 +941,11 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             else
             {
-                ChangeCharacterToNextLivingPartyMember(0, 1, 1);
+                ChangeCharacterToNextLivingPartyMember(FALSE, TRUE, 1);
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->ChangeCharacter();
             }
             g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_WORLD_ACTION);
@@ -959,7 +959,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             else if (m_pGuiInGame != NULL && m_pGuiInGame->m_pPartySelection == 0)
                 m_pGuiInGame->ShowSoloModeQuery(0);
@@ -975,7 +975,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
                 bRestoredCamera = TRUE;
             }
             if (!GetControlledCharacterDead())
@@ -986,16 +986,16 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
                 {
                     if (m_pGuiInGame->m_bShowPauseGui == CGuiInGame::GUISTATE_HIDDEN)
                     {
-                        if (m_pGuiInGame->HideSWInGameGui(0))
+                        if (m_pGuiInGame->HideSWInGameGui(FALSE))
                         {
-                            SetInputClass(INPUT_CLASS_GAME, 1);
+                            SetInputClass(INPUT_CLASS_GAME, TRUE);
                             bHandled = TRUE;
                         }
                     }
                     else if (m_nInputClass == INPUT_CLASS_GAME &&
                              m_pGuiInGame->ShowSWInGameGui(CGuiInGame::SCREEN_OPTIONS))
                     {
-                        SetInputClass(INPUT_CLASS_GUI, 1);
+                        SetInputClass(INPUT_CLASS_GUI, TRUE);
                         g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_OPTIONS, OBJECT_INVALID, OBJECT_INVALID, 0);
                         bHandled = TRUE;
                     }
@@ -1009,7 +1009,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
                 else
                 {
                 CSWGuiMessageBox* pMessageBox = m_pGuiInGame->m_pMessageBox;
-                pMessageBox->SetAllowCancel(0);
+                pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetCallback(NULL, NULL, NULL);
                 pMessageBox->SetMessage(STRREF_PLAYER_DEAD);
                 m_pSWGuiManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
@@ -1046,10 +1046,10 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             BOOL bPaused = GetPausedByCombat();
-            SetPausedByCombat(!bPaused, PAUSE_REASON_INPUT, 0);
+            SetPausedByCombat(!bPaused, PAUSE_REASON_INPUT, FALSE);
             if (g_pAppManager->GetClientExoApp()->GetAutoPaused())
                 g_pAppManager->GetClientExoApp()->SetAutoPaused(0, 0);
             if (!bPaused && g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_PAUSE, OBJECT_INVALID, OBJECT_INVALID, 0))
@@ -1063,7 +1063,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
         {
             g_bShowIndicator = TRUE;
             GetModule()->RestoreCamera();
-            SetInputClass(INPUT_CLASS_GAME, 1);
+            SetInputClass(INPUT_CLASS_GAME, TRUE);
         }
         break;
     case INPUT_EVENT_FREE_LOOK:
@@ -1081,19 +1081,19 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
                 if (g_nHSMode != 1)
                 {
                     GetModule()->SetFreeLookCamera(m_pSWParty->GetPlayerCharacter()->GetId());
-                    SetInputClass(INPUT_CLASS_FREE_LOOK, 1);
+                    SetInputClass(INPUT_CLASS_FREE_LOOK, TRUE);
                 }
                 else
                 {
                     GetModule()->SetNavigateCamera();
-                    ++g_nHSMode;
+                    g_nHSMode++;
                 }
             }
             else if (m_pClientOptions->m_nCameraMode == CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED)
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
         }
         break;
@@ -1108,7 +1108,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
         {
             g_bShowIndicator = TRUE;
             GetModule()->RestoreCamera();
-            SetInputClass(INPUT_CLASS_GAME, 1);
+            SetInputClass(INPUT_CLASS_GAME, TRUE);
         }
         break;
     case INPUT_EVENT_NEXT_TARGET:
@@ -1119,13 +1119,13 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             else
             {
-                SelectNearestObject(1, m_nCombatMode == 0 ? 0 : 2);
+                SelectNearestObject(TRUE, m_nCombatMode == 0 ? 0 : 2);
                 if (m_nCombatMode != 0 && m_pClientOptions->m_bAutopauseNewTargetSelected)
-                    SetAutoPaused(1, AUTOPAUSE_NEW_TARGET);
+                    SetAutoPaused(TRUE, AUTOPAUSE_NEW_TARGET);
             }
         }
         break;
@@ -1137,13 +1137,13 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             else
             {
-                SelectNearestObject(0, m_nCombatMode == 0 ? 0 : 2);
+                SelectNearestObject(FALSE, m_nCombatMode == 0 ? 0 : 2);
                 if (m_nCombatMode != 0 && m_pClientOptions->m_bAutopauseNewTargetSelected)
-                    SetAutoPaused(1, AUTOPAUSE_NEW_TARGET);
+                    SetAutoPaused(TRUE, AUTOPAUSE_NEW_TARGET);
             }
         }
         break;
@@ -1161,7 +1161,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             if (!GetControlledCharacterDead())
             {
@@ -1172,14 +1172,14 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
                     {
                         if (m_pGuiInGame->m_nLastGuiPanel == nScreen)
                         {
-                            if (m_pGuiInGame->HideSWInGameGui(0))
-                                SetInputClass(INPUT_CLASS_GAME, 1);
+                            if (m_pGuiInGame->HideSWInGameGui(FALSE))
+                                SetInputClass(INPUT_CLASS_GAME, TRUE);
                         }
                         else
                             m_pGuiInGame->SwitchToSWInGameGui(nScreen);
                     }
                     else if (m_pGuiInGame->ShowSWInGameGui(nScreen))
-                        SetInputClass(INPUT_CLASS_GUI, 1);
+                        SetInputClass(INPUT_CLASS_GUI, TRUE);
                 }
             }
             else if (m_nGameOver)
@@ -1204,7 +1204,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
         }
         break;
     case INPUT_EVENT_QUICK_LOAD:
-        if (nValue != 0 && g_pAppManager->m_pReentrantServerStats->m_bOperationActive == FALSE)
+        if (nValue != 0 && !g_pAppManager->m_pReentrantServerStats->m_bOperationActive)
         {
             g_pExoInput->ClearEvents();
             g_bLeftMouseDown = FALSE;
@@ -1224,10 +1224,10 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             BOOL bPaused = GetPausedByCombat();
-            SetPausedByCombat(!bPaused, PAUSE_REASON_INPUT, 0);
+            SetPausedByCombat(!bPaused, PAUSE_REASON_INPUT, FALSE);
             if (g_pAppManager->GetClientExoApp()->GetAutoPaused())
                 g_pAppManager->GetClientExoApp()->SetAutoPaused(0, 0);
             if (!bPaused && g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_PAUSE, OBJECT_INVALID, OBJECT_INVALID, 0))
@@ -1266,9 +1266,9 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
     case INPUT_EVENT_TOOLTIPS:
 #ifndef _XBOX
         if (nValue != 0)
-            SetToolTipInstantMode(1);
+            SetToolTipInstantMode(TRUE);
         else
-            SetToolTipInstantMode(0);
+            SetToolTipInstantMode(FALSE);
 #endif
         break;
     case GUIEVENT_ACTIVATE_FRIENDLY_POWER:
@@ -1284,7 +1284,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 CGuiInGame* pGuiInGame =
                     g_pAppManager->GetClientExoApp()->GetInGameGui();
-                pGuiInGame->m_pMainInterface->DoPersonalAction(0, 1);
+                pGuiInGame->m_pMainInterface->DoPersonalAction(0, TRUE);
             }
         }
         break;
@@ -1301,7 +1301,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 CGuiInGame* pGuiInGame =
                     g_pAppManager->GetClientExoApp()->GetInGameGui();
-                pGuiInGame->m_pMainInterface->DoPersonalAction(1, 1);
+                pGuiInGame->m_pMainInterface->DoPersonalAction(1, TRUE);
             }
         }
         break;
@@ -1318,7 +1318,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 CGuiInGame* pGuiInGame =
                     g_pAppManager->GetClientExoApp()->GetInGameGui();
-                pGuiInGame->m_pMainInterface->DoPersonalAction(3, 1);
+                pGuiInGame->m_pMainInterface->DoPersonalAction(3, TRUE);
             }
         }
         break;
@@ -1335,7 +1335,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 CGuiInGame* pGuiInGame =
                     g_pAppManager->GetClientExoApp()->GetInGameGui();
-                pGuiInGame->m_pMainInterface->DoPersonalAction(2, 1);
+                pGuiInGame->m_pMainInterface->DoPersonalAction(2, TRUE);
             }
         }
         break;
@@ -1352,7 +1352,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 CGuiInGame* pGuiInGame =
                     g_pAppManager->GetClientExoApp()->GetInGameGui();
-                pGuiInGame->m_pMainInterface->DoTargetAction(0, 1);
+                pGuiInGame->m_pMainInterface->DoTargetAction(0, TRUE);
             }
         }
         break;
@@ -1369,7 +1369,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 CGuiInGame* pGuiInGame =
                     g_pAppManager->GetClientExoApp()->GetInGameGui();
-                pGuiInGame->m_pMainInterface->DoTargetAction(1, 1);
+                pGuiInGame->m_pMainInterface->DoTargetAction(1, TRUE);
             }
         }
         break;
@@ -1386,7 +1386,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 CGuiInGame* pGuiInGame =
                     g_pAppManager->GetClientExoApp()->GetInGameGui();
-                pGuiInGame->m_pMainInterface->DoTargetAction(2, 1);
+                pGuiInGame->m_pMainInterface->DoTargetAction(2, TRUE);
             }
         }
         break;
@@ -1453,7 +1453,7 @@ void CClientExoAppInternal::HandleMouseOver(OBJECT_ID oidObject,  // PC 0x006222
          m_pGuiInGame->m_nGlobalDialogState == 1 ||
          m_pClientOptions->m_nCameraMode == CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED))
     {
-        SetMouseCursor(CSWGuiManager::CURSOR_DEFAULT, 0, 0);
+        SetMouseCursor(CSWGuiManager::CURSOR_DEFAULT, FALSE, FALSE);
         return;
     }
 
@@ -1462,7 +1462,7 @@ void CClientExoAppInternal::HandleMouseOver(OBJECT_ID oidObject,  // PC 0x006222
 #else
     CSWGuiControl* pMouseOverControl = NULL;
 #endif
-    if (bForceUpdate == FALSE &&
+    if (!bForceUpdate &&
         (oidObject == OBJECT_INVALID || m_nLastTarget == OBJECT_INVALID ||
          oidObject == g_pAppManager->m_pClientExoApp->GetPlayerCreatureId() ||
          pMouseOverControl != NULL || m_nLastTarget != m_oidMouseOverTarget))
@@ -1472,13 +1472,13 @@ void CClientExoAppInternal::HandleMouseOver(OBJECT_ID oidObject,  // PC 0x006222
                                       TestNearestStruct) != -1 &&
             pMouseOverControl == NULL)
         {
-            SetMouseCursor(CSWGuiManager::CURSOR_UNSELECTED_TARGET, 0, 0);
+            SetMouseCursor(CSWGuiManager::CURSOR_UNSELECTED_TARGET, FALSE, FALSE);
             return;
         }
 #ifdef _XBOX
-        SetMouseCursor(CSWGuiManager::CURSOR_DEFAULT, 0, 0);
+        SetMouseCursor(CSWGuiManager::CURSOR_DEFAULT, FALSE, FALSE);
 #else
-        SetMouseCursor(CSWGuiManager::CURSOR_DEFAULT, 0,
+        SetMouseCursor(CSWGuiManager::CURSOR_DEFAULT, FALSE,
                        g_pExoInput->GetLastSetMouseDownState());
 #endif
     }
@@ -1497,7 +1497,7 @@ void CClientExoAppInternal::HandleMouseOver(OBJECT_ID oidObject,  // PC 0x006222
         if (m_oidMouseOverTarget != OBJECT_INVALID &&
             m_oidMouseOverTarget != m_pGuiInGame->m_pMainInterface->m_nTargetId)
         {
-            SetMouseCursor(CSWGuiManager::CURSOR_UNSELECTED_TARGET, 0, 0);
+            SetMouseCursor(CSWGuiManager::CURSOR_UNSELECTED_TARGET, FALSE, FALSE);
             return;
         }
         if (pAction != NULL)
@@ -1505,7 +1505,7 @@ void CClientExoAppInternal::HandleMouseOver(OBJECT_ID oidObject,  // PC 0x006222
             nCursor = ActionIconToMouseCursor(pAction->m_nAction,
                                                bMultipleActions);
         }
-        SetMouseCursor(nCursor, 0, bMouseDown);
+        SetMouseCursor(nCursor, FALSE, bMouseDown);
     }
 }
 #endif
@@ -1742,7 +1742,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x006227E0  Xbo
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             else if (bGuiEvent)
             {
@@ -1783,12 +1783,12 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x006227E0  Xbo
                 {
                     Vector vPosition;
                     OBJECT_ID oidTarget = m_nLastTarget;
-                    HandleMouseOver(oidTarget, vPosition, 1);
+                    HandleMouseOver(oidTarget, vPosition, TRUE);
                 }
                 else
                 {
                     Vector vPosition;
-                    HandleMouseOver(OBJECT_INVALID, vPosition, 0);
+                    HandleMouseOver(OBJECT_INVALID, vPosition, FALSE);
                 }
                 int nLastTarget = m_nLastTarget;
                 CSWGuiMainInterface* pMainInterface = m_pGuiInGame->m_pMainInterface;
@@ -1933,11 +1933,11 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x006227E0  Xbo
                     }
                     else
                         m_pGuiInGame->GetMainInterface()->m_oidStickyTarget = OBJECT_INVALID;
-                    HandleMouseOver(pHitObject->GetId(), vHitPosition, 0);
+                    HandleMouseOver(pHitObject->GetId(), vHitPosition, FALSE);
                 }
                 else if (GetModule()->GetMiniGame() || GetPlayerCreature() == NULL)
                 {
-                    HandleMouseOver(OBJECT_INVALID, vHitPosition, 0);
+                    HandleMouseOver(OBJECT_INVALID, vHitPosition, FALSE);
                     CSWGuiMainInterface* pMainInterface = m_pGuiInGame->m_pMainInterface;
                     pMainInterface->m_oidStickyTarget = OBJECT_INVALID;
                 }
@@ -2023,14 +2023,14 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x006227E0  Xbo
                         m_pGuiInGame->GetMainInterface()->m_oidStickyTarget =
                             pNearest != NULL ? pNearest->GetId() : OBJECT_INVALID;
                     HandleMouseOver(pNearest != NULL ? pNearest->GetId() : OBJECT_INVALID,
-                                    vHitPosition, 0);
+                                    vHitPosition, FALSE);
                 }
             }
         }
         else if (m_pGuiInGame != NULL && m_pGuiInGame->m_pMainInterface != NULL)
         {
             Vector vPosition;
-            HandleMouseOver(OBJECT_INVALID, vPosition, 0);
+            HandleMouseOver(OBJECT_INVALID, vPosition, FALSE);
             CSWGuiMainInterface* pMainInterface = m_pGuiInGame->m_pMainInterface;
             pMainInterface->m_oidStickyTarget = OBJECT_INVALID;
         }
@@ -2099,9 +2099,9 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x006227E0  Xbo
                 fUpDown = -1.0f;
 #ifndef _XBOX
             if (g_pExoInput->PollInput(265, 0) != 0.0f)
-                m_pPlayerControl->SetPlayerWalking(1);
+                m_pPlayerControl->SetPlayerWalking(TRUE);
             else
-                m_pPlayerControl->SetPlayerWalking(0);
+                m_pPlayerControl->SetPlayerWalking(FALSE);
 #endif
             if (pCharacter != NULL)
             {
@@ -2131,7 +2131,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x006227E0  Xbo
                                 if (m_pPlayerControl->GetCurSpeed() > 0.25f)
                                 {
                                     pCharacter->ClearAllActions();
-                                    pCharacter->AbortFireForgetAnimation(0);
+                                    pCharacter->AbortFireForgetAnimation(FALSE);
                                     pCharacter->SetLockOrientationToObject(OBJECT_INVALID, 0);
                                     pCharacter->SetEngagedState(0);
                                     CSWCameraOnAStick* pCamera = (CSWCameraOnAStick*)
@@ -2296,7 +2296,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             else
             {
@@ -2313,7 +2313,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             else if (m_pGuiInGame != NULL && m_pGuiInGame->m_pPartySelection == 0)
                 m_pGuiInGame->ShowSoloModeQuery(0);
@@ -2326,7 +2326,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             if (!GetControlledCharacterDead())
             {
@@ -2352,7 +2352,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)
                 else
                 {
                     CSWGuiMessageBox* pMessageBox = m_pGuiInGame->m_pMessageBox;
-                    pMessageBox->SetAllowCancel(0);
+                    pMessageBox->SetAllowCancel(FALSE);
                     pMessageBox->SetCallback(NULL, NULL, NULL);
                     pMessageBox->SetMessage(STRREF_PLAYER_DEAD);
                     m_pSWGuiManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
@@ -2369,10 +2369,10 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             BOOL bPaused = GetPausedByCombat();
-            SetPausedByCombat(!bPaused, PAUSE_REASON_INPUT, 0);
+            SetPausedByCombat(!bPaused, PAUSE_REASON_INPUT, FALSE);
             if (g_pAppManager->GetClientExoApp()->GetAutoPaused())
                 g_pAppManager->GetClientExoApp()->SetAutoPaused(0, 0);
             if (bPaused || !g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_PAUSE, OBJECT_INVALID, OBJECT_INVALID, 0))
@@ -2384,7 +2384,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)
         {
             g_bShowIndicator = TRUE;
             GetModule()->RestoreCamera();
-            SetInputClass(INPUT_CLASS_GAME, 1);
+            SetInputClass(INPUT_CLASS_GAME, TRUE);
         }
         break;
     case INPUT_EVENT_FREE_LOOK:
@@ -2409,14 +2409,14 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)
                 else
                 {
                     GetModule()->SetNavigateCamera();
-                    ++g_nHSMode;
+                    g_nHSMode++;
                 }
             }
             else if (m_pClientOptions->m_nCameraMode == CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED)
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
         }
         break;
@@ -2429,7 +2429,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)
         {
             g_bShowIndicator = TRUE;
             GetModule()->RestoreCamera();
-            SetInputClass(INPUT_CLASS_GAME, 1);
+            SetInputClass(INPUT_CLASS_GAME, TRUE);
         }
         break;
     case INPUT_EVENT_NEXT_TARGET:
@@ -2439,13 +2439,13 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             else
             {
-                SelectNearestObject(1, m_nCombatMode == 0 ? 0 : 2);
+                SelectNearestObject(TRUE, m_nCombatMode == 0 ? 0 : 2);
                 if (m_nCombatMode != 0 && m_pClientOptions->m_bAutopauseNewTargetSelected)
-                    SetAutoPaused(1, AUTOPAUSE_NEW_TARGET);
+                    SetAutoPaused(TRUE, AUTOPAUSE_NEW_TARGET);
             }
         }
         break;
@@ -2456,13 +2456,13 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)
             {
                 g_bShowIndicator = TRUE;
                 GetModule()->RestoreCamera();
-                SetInputClass(INPUT_CLASS_GAME, 1);
+                SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             else
             {
-                SelectNearestObject(0, m_nCombatMode == 0 ? 0 : 2);
+                SelectNearestObject(FALSE, m_nCombatMode == 0 ? 0 : 2);
                 if (m_nCombatMode != 0 && m_pClientOptions->m_bAutopauseNewTargetSelected)
-                    SetAutoPaused(1, AUTOPAUSE_NEW_TARGET);
+                    SetAutoPaused(TRUE, AUTOPAUSE_NEW_TARGET);
             }
         }
         break;
@@ -2591,7 +2591,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)
                 {
                     g_bShowIndicator = TRUE;
                     GetModule()->RestoreCamera();
-                    SetInputClass(INPUT_CLASS_GAME, 1);
+                    SetInputClass(INPUT_CLASS_GAME, TRUE);
                 }
                 else if (m_pGuiInGame->m_bShowPauseGui == CGuiInGame::GUISTATE_MAIN_INTERFACE ||
                          m_nInputClass == INPUT_CLASS_GUI ||
@@ -2657,7 +2657,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)
                                 if (m_pPlayerControl->GetCurSpeed() > 0.25f)
                                 {
                                     pCharacter->ClearAllActions();
-                                    pCharacter->AbortFireForgetAnimation(0);
+                                    pCharacter->AbortFireForgetAnimation(FALSE);
                                     pCharacter->SetLockOrientationToObject(OBJECT_INVALID, 0);
                                     pCharacter->SetEngagedState(0);
                                     CSWCameraOnAStick* pCamera = (CSWCameraOnAStick*)
@@ -2804,10 +2804,10 @@ void CClientExoAppInternal::SetInputClass(int nClass)
             if (GetPlayerCreature() != NULL)
                 GetPlayerCreature()->SwitchMode(CSWCCreature::MODE_SWDRIVE);
             if (m_pPlayerControl != NULL)
-                m_pPlayerControl->SetEnabled(1);
+                m_pPlayerControl->SetEnabled(TRUE);
             if (m_pGuiInGame != NULL)
                 m_pGuiInGame->SetSWGuiStatus(
-                    CGuiInGame::GUISTATUS_RESTORE_MAIN_INTERFACE, 1);
+                    CGuiInGame::GUISTATUS_RESTORE_MAIN_INTERFACE, TRUE);
             break;
 
         case INPUT_CLASS_DIALOG:
@@ -2821,7 +2821,7 @@ void CClientExoAppInternal::SetInputClass(int nClass)
             {
                 IndicateObject(NULL, 0);
                 if (m_pGuiInGame != NULL)
-                    m_pGuiInGame->SetSWGuiStatus(CGuiInGame::GUISTATUS_DIALOG, 0);
+                    m_pGuiInGame->SetSWGuiStatus(CGuiInGame::GUISTATUS_DIALOG, FALSE);
                 if (GetPlayerCreature() != NULL)
                 {
                     GetPlayerCreature()->AttachToScene(NULL);

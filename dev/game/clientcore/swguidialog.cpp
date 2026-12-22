@@ -24,7 +24,7 @@ static inline void TraceDialog();
 // PC 0x006A6D70  Xbox 0x000D3550
 void CSWGuiDialog::EndDialog()
 {
-    m_bDialogEnded = 1;
+    m_bDialogEnded = TRUE;
 }
 // PC 0x006A6D80  Xbox 0x000D3560
 int CSWGuiDialog::GetReplyIndex(int nReply)
@@ -103,24 +103,24 @@ void CSWGuiDialog::SetDialogMessage(const CExoString& sMessage)
     m_lbReplies.SetVisible(0);
     m_lblMessage.SetVisible(0);
     m_sMessage = sMessage;
-    if (m_bDialogEnded != 0 &&
+    if (m_bDialogEnded &&
         ((CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui())
-                ->IsCameraDialog() != 0)
+                ->IsCameraDialog())
     {
-        m_bDialogEnded = 0;
-        m_bDialogWaiting = 1;
+        m_bDialogEnded = FALSE;
+        m_bDialogWaiting = TRUE;
     }
     else
     {
         ShowDialogMessage();
     }
-    m_bDialogActive = 1;
+    m_bDialogActive = TRUE;
 }
 // PC 0x006A70A0  Xbox 0x000D36C0
 void CSWGuiDialog::ShowDialogMessage()
 {
     SWGUIDIALOG_TRACE();
-    m_bDialogWaiting = 0;
+    m_bDialogWaiting = FALSE;
     if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bSubtitles ||
         g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nDialogScrollWait !=
             0)
@@ -137,7 +137,7 @@ BOOL CSWGuiDialog::SelectReply(int nReply)
     if (nReply < m_nReplyCount)
     {
         CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
-        pApp->GetInGameGui()->SetDialogSelection(nReply, m_nReplyCount, 1);
+        pApp->GetInGameGui()->SetDialogSelection(nReply, m_nReplyCount, TRUE);
         g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateDialog();
         return TRUE;
     }
@@ -202,14 +202,14 @@ void CSWGuiDialog::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_UP_ALTERNATE:
             if (m_nSelectedReply > 0)
             {
-                --m_nSelectedReply;
+                m_nSelectedReply--;
             }
             break;
         case GUIEVENT_DOWN:
         case GUIEVENT_DOWN_ALTERNATE:
             if (m_nSelectedReply < m_nReplyCount - 1)
             {
-                ++m_nSelectedReply;
+                m_nSelectedReply++;
             }
             break;
 #ifndef _XBOX
@@ -312,7 +312,7 @@ void CSWGuiDialogLetterbox::SetExtent(const CSWGuiExtent& cExtent)
 void CSWGuiDialogLetterbox::SetTop()
 {
     SWGUIDIALOG_TRACE();
-    if (m_pManager == 0)
+    if (m_pManager == NULL)
     {
         m_pManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
     }
@@ -342,7 +342,7 @@ void CSWGuiDialogLetterbox::SetTop()
 void CSWGuiDialogLetterbox::SetBottom()
 {
     SWGUIDIALOG_TRACE();
-    if (m_pManager == 0)
+    if (m_pManager == NULL)
     {
         m_pManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
     }
@@ -392,7 +392,7 @@ void CSWGuiDialogLetterbox::SetFade(BOOL bFadeIn, float fDelay, float fLength,
 {
     SWGUIDIALOG_TRACE();
     m_vColor = vColor;
-    if (bFadeIn != FALSE)
+    if (bFadeIn)
     {
         SetAlpha(1.0f);
     }
@@ -607,7 +607,7 @@ CSWGuiDialogCinematic::CSWGuiDialogCinematic(CSWGuiManager* pManager)
     SetExtent(cExtent);
 
     CSWGuiLabel* pProto = (CSWGuiLabel*)m_lbReplies.m_pProtoItem;
-    for (int i = 0; i < 20; ++i)
+    for (int i = 0; i < 20; i++)
     {
         int nReplyWidth = cReplies.m_cItemExtent.m_nWidth - 2 * cReplies.m_nPadding;
         CSWGuiExtent cReplyExtent;
@@ -772,7 +772,7 @@ CSWGuiDialogComputer::CSWGuiDialogComputer(CSWGuiManager* pManager)
     m_pSound = new CExoSoundSource("computer_lp_04");
     if (m_pSound)
     {
-        m_pSound->SetLooping(1);
+        m_pSound->SetLooping(TRUE);
         m_pSound->SetVolume(30);
     }
 
@@ -784,7 +784,7 @@ CSWGuiDialogComputer::CSWGuiDialogComputer(CSWGuiManager* pManager)
     InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
 #endif
     InitControl(m_lblObscure, "LBL_OBSCURE", 1);
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         sControl.Format("LBL_STATIC%d", i + 1);
         InitControl(m_lblStatic[i], sControl, 1);
@@ -814,7 +814,7 @@ CSWGuiDialogComputer::CSWGuiDialogComputer(CSWGuiManager* pManager)
 
     {
         CSWGuiLabel* pProto = (CSWGuiLabel*)m_lbReplies.m_pProtoItem;
-        for (int i = 0; i < 20; ++i)
+        for (int i = 0; i < 20; i++)
         {
             int nReplyWidth = cReplies.m_cItemExtent.m_nWidth - 2 * cReplies.m_nPadding;
             CSWGuiExtent cExtent;
@@ -872,7 +872,7 @@ void CSWGuiDialogComputer::UpdateSkills()
     CSWCCreature* pCreature =
         g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
     CItemRepository* pRepository =
-        pCreature->GetServerCreature()->GetItemRepository(1);
+        pCreature->GetServerCreature()->GetItemRepository(TRUE);
     int nSpikes = 0;
     int nRepairParts = 0;
     for (unsigned int i = 0; i < pRepository->GetNumItems(); i++)
@@ -898,7 +898,7 @@ void CSWGuiDialogComputer::UpdateSkills()
 void CSWGuiDialogComputer::SetType(unsigned char nType)
 {
     TraceDialog();
-    C2DA* pTypes = new C2DA("comptypes", 0);
+    C2DA* pTypes = new C2DA("comptypes", FALSE);
     if (!pTypes->Load2DArray())
     {
         return;
@@ -927,7 +927,7 @@ void CSWGuiDialogComputer::SetReplies(int nCount, CExoString* pReplies,
 {
     CSWGuiDialog::SetReplies(nCount, pReplies, pReplyIndices, nStartIndex,
                              bShowReplies);
-    if (bShowReplies != FALSE)
+    if (bShowReplies)
     {
         m_lblMessage.SetVisible(1);
     }
@@ -964,7 +964,7 @@ void CSWGuiDialogComputer::SetDialogMessage(const CExoString& sMessage)
 CSWGuiDialogComputerCamera::CSWGuiDialogComputerCamera(CSWGuiManager* pManager)
     : CSWGuiDialog(pManager)
 {
-    m_pTop = 0;
+    m_pTop = NULL;
 #ifdef _XBOX
     StartLoadFromLayout("computercamera");
     InitControl(m_lblCameraTitle, "LBL_A", 1);
@@ -1004,9 +1004,9 @@ CSWGuiDialog::CSWGuiDialog(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
     m_nOwner = OBJECT_INVALID;
-    m_bDialogActive = 1;
-    m_bDialogWaiting = 0;
-    m_bDialogEnded = 1;
+    m_bDialogActive = TRUE;
+    m_bDialogWaiting = FALSE;
+    m_bDialogEnded = TRUE;
     Reset();
 }
 // PC 0x006A86A0  Xbox 0x000D46F0
@@ -1072,7 +1072,7 @@ void CSWGuiDialog::SetReplies(int nCount, CExoString* pReplies,
         m_lbReplies.SetShowScrollBar(nBottom < nNum - 1);
 #endif
     }
-    m_bDialogActive = 0;
+    m_bDialogActive = FALSE;
 #ifndef _XBOX
     m_pManager->HandleMouseMove(m_pManager->m_nMouseX,
                                 m_pManager->m_nMouseY);
@@ -1101,7 +1101,7 @@ CSWGuiDialogLetterbox::CSWGuiDialogLetterbox(CSWGuiManager* pManager)
 // PC 0x006A8A60  Xbox 0x000D49E0
 CSWGuiManager* CSWGuiDialogLetterbox::SetMiddle()
 {
-    if (m_pManager == 0)
+    if (m_pManager == NULL)
     {
         m_pManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
     }

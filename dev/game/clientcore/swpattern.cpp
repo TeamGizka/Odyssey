@@ -21,7 +21,7 @@ float CSWRumbleMotorData::GetMagnitude(float fTime, BOOL bLoop)
 
     BOOL bFound = FALSE;
     for (int nSample = m_nCurrentSamplePoint;
-         nSample < m_nNumSamplePoints - 1 && !bFound; ++nSample)
+         nSample < m_nNumSamplePoints - 1 && !bFound; nSample++)
     {
         if (fTime >= m_pfTimes[nSample] && fTime < m_pfTimes[nSample + 1])
         {
@@ -30,7 +30,7 @@ float CSWRumbleMotorData::GetMagnitude(float fTime, BOOL bLoop)
         }
     }
 
-    for (nSample = 0; nSample < m_nCurrentSamplePoint && !bFound; ++nSample)
+    for (nSample = 0; nSample < m_nCurrentSamplePoint && !bFound; nSample++)
     {
         if (fTime >= m_pfTimes[nSample] && fTime < m_pfTimes[nSample + 1])
         {
@@ -58,7 +58,7 @@ BOOL CSWRumblePattern::GetMagnitudes(float fTime, float& fLeftMagnitude,
     fLeftMagnitude = m_aMotorData[0].GetMagnitude(fTime, m_bLoop);
     fRightMagnitude = m_aMotorData[1].GetMagnitude(fTime, m_bLoop);
 
-    if (m_bLoop == FALSE)
+    if (!m_bLoop)
     {
         if (!(fTime < m_aMotorData[0].GetSampleTime(
                           m_aMotorData[0].m_nNumSamplePoints - 1)))

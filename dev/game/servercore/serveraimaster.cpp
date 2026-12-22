@@ -100,7 +100,7 @@ int CServerAIMaster::OnItemPropertyRemoved(CSWSItem* pItem,
 // PC 0x004AF330  Xbox 0x0015F1D0
 BOOL CServerAIList::RemoveObject(OBJECT_ID oidObject)
 {
-    if (Contains(oidObject) != 0)
+    if (Contains(oidObject))
     {
         int nIndex = IndexOf(oidObject);
 
@@ -561,7 +561,7 @@ BOOL CServerAIMaster::AddEventAbsoluteTime(unsigned long nCalendarDay,
                                   OBJECT_ID oidObject,
                                   unsigned long nEventId, void* pEventData)
 {
-    if (g_bLogEventAdd != FALSE)
+    if (g_bLogEventAdd)
     {
         LogEventAdd(oidCaller, oidObject, nEventId, pEventData);
     }
@@ -749,7 +749,7 @@ BOOL CServerAIMaster::LoadEventQueue(CResGFF* pRes, CResStruct* pStruct)
     CResList lstEvents;
     CResStruct sEvent;
 
-    if (pRes->GetList(&lstEvents, pStruct, "EventQueue") != 0)
+    if (pRes->GetList(&lstEvents, pStruct, "EventQueue"))
     {
         for (unsigned int i = 0; i < pRes->GetListCount(&lstEvents); i++)
         {
@@ -761,7 +761,7 @@ BOOL CServerAIMaster::LoadEventQueue(CResGFF* pRes, CResStruct* pStruct)
 
             pRes->GetListElement(&sEvent, &lstEvents, i);
 
-            if (pNode->LoadNode(pRes, &sEvent) != 0)
+            if (pNode->LoadNode(pRes, &sEvent))
             {
                 m_lEventQueue.AddTail(pNode);
             }
@@ -812,7 +812,7 @@ BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
     case CServerAIMaster::EVENT_ON_MELEE_ATTACKED:
     case CServerAIMaster::EVENT_BROADCAST_SAFE_PROJECTILE:
         m_pEventData = NULL;
-        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData") != 0)
+        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData"))
         {
             CSWSCombatAttackData* pAttackData = new CSWSCombatAttackData;
             m_pEventData = pAttackData;
@@ -821,7 +821,7 @@ BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
         return TRUE;
     case CServerAIMaster::EVENT_REMOVE_FROM_AREA:
         m_pEventData = NULL;
-        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData") != 0)
+        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData"))
         {
             m_pEventData =
                 (void*)pRes->ReadFieldBYTE(&sEventData, "Value", bSuccess, 0);
@@ -829,7 +829,7 @@ BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
         return TRUE;
     case CServerAIMaster::EVENT_BROADCAST_AOO:
         m_pEventData = NULL;
-        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData") != 0)
+        if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData"))
         {
             m_pEventData =
                 (void*)pRes->ReadFieldDWORD(&sEventData, "Value", bSuccess, 0);
@@ -1105,7 +1105,7 @@ void CServerAIMaster::UpdateState()
                         CSWSCreature::ANIMATION_STATE_FORCE_JUMP_TARGET)
                 {
                     if (pObject->AsSWSCreature()->WalkUpdateLocation_QuickWalk(
-                            0) == CSWSObject::ACTION_COMPLETE)
+                            FALSE) == CSWSObject::ACTION_COMPLETE)
                     {
                         pObject->AsSWSCreature()->m_nAnimationState = 1;
                     }
@@ -1200,7 +1200,7 @@ void CServerAIMaster::UpdateState()
                 {
                     pObject->ReportOverflow(
                         CSWSCreature::FEEDBACK_AI_UPDATE_TIME_OVERFLOW,
-                        nElapsed, AI_UPDATE_OVERFLOW_TIME, 0);
+                        nElapsed, AI_UPDATE_OVERFLOW_TIME, FALSE);
                 }
 
                 nNow = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();

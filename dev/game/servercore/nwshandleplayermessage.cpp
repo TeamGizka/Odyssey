@@ -78,7 +78,7 @@ BOOL CSWSMessage::HandlePlayerToServerQuickChatMessage(CSWSPlayer* pPlayer,
     {
         return FALSE;
     }
-    if (MessageReadUnderflow(1) != 0)
+    if (MessageReadUnderflow(1))
     {
         return FALSE;
     }
@@ -104,7 +104,7 @@ BOOL CSWSMessage::HandlePlayerToServerChatMessage(CSWSPlayer* pPlayer,
     }
     if (nMinor == CHAT_TELL)
     {
-        if (ReadBOOL() == 0)
+        if (!ReadBOOL())
         {
             nTargetPlayerId = ReadDWORD(32);
         }
@@ -120,7 +120,7 @@ BOOL CSWSMessage::HandlePlayerToServerChatMessage(CSWSPlayer* pPlayer,
         nTargetPlayerId = -1;
     }
     sMessage = ReadCExoString(32);
-    if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
+    if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
     }
@@ -167,13 +167,13 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
     if (nMinor == CSWCMessage::CHEAT_DEBUG_MODE)
     {
         BOOL bDebugMode = ReadBOOL();
-        if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
+        if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         {
             return FALSE;
         }
         CNetLayerPlayerInfo* pPlayerInfo =
             pNetLayer->GetPlayerInfo(pPlayer->GetPlayerId());
-        if (pPlayerInfo->m_bAuthorized == FALSE)
+        if (!pPlayerInfo->m_bAuthorized)
         {
             return TRUE;
         }
@@ -195,7 +195,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
                 if (pServerCreature != NULL)
                 {
                     BOOL bPlot = pServerCreature->m_bPlotObject == FALSE;
-                    for (int nMember = 0; nMember < nMembers; ++nMember)
+                    for (int nMember = 0; nMember < nMembers; nMember++)
                     {
                         pCharacter = g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(nMember);
                         if (pCharacter != NULL)
@@ -220,13 +220,13 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_RESURRECTION;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
             CGameEffect::DURATION_TYPE_INSTANTANEOUS;
-        pObject->ApplyEffect(pEffect, 0, 0);
+        pObject->ApplyEffect(pEffect, FALSE, FALSE);
         pEffect = new CGameEffect(1);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_HEAL;
-        pEffect->SetInteger(0, pObject->GetMaxHitPoints(1));
+        pEffect->SetInteger(0, pObject->GetMaxHitPoints(TRUE));
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
             CGameEffect::DURATION_TYPE_INSTANTANEOUS;
-        pObject->ApplyEffect(pEffect, 0, 0);
+        pObject->ApplyEffect(pEffect, FALSE, FALSE);
         if (pObject->AsSWSCreature() != NULL)
         {
             CSWSCreatureStats* pStats = pObject->AsSWSCreature()->GetStats();
@@ -234,7 +234,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         }
         return TRUE;
     }
-    if (g_pAppManager->GetServerExoApp()->GetDebugMode() == 0)
+    if (!g_pAppManager->GetServerExoApp()->GetDebugMode())
     {
         ClearReadMessage();
         return TRUE;
@@ -245,10 +245,10 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         if (pPlayer->GetGameObject() != NULL)
         {
             CSWSCreatureStats* pStats = pPlayer->GetGameObject()->AsSWSCreature()->GetStats();
-            if (pStats->GetLevel(0) < 20)
+            if (pStats->GetLevel(FALSE) < 20)
             {
                 pPlayer->GetGameObject()->AsSWSCreature()->GetStats()->SetExperience(
-                    pPlayer->GetGameObject()->AsSWSCreature()->GetStats()->GetExpNeededForLevelUp(), 1);
+                    pPlayer->GetGameObject()->AsSWSCreature()->GetStats()->GetExpNeededForLevelUp(), TRUE);
             }
         }
         return FALSE;
@@ -319,7 +319,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
                 Vector vPosition(fX, fY, fZ);
                 Vector vSafePosition;
                 if (!pArea->ComputeSafeLocation(vPosition, 20.0f,
-                        pCreature->GetPathfindInformation(), 1, &vSafePosition))
+                        pCreature->GetPathfindInformation(), TRUE, &vSafePosition))
                     vSafePosition = vPosition;
                 fX = vSafePosition.m_fX;
                 fY = vSafePosition.m_fY;
@@ -365,13 +365,13 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         pPathfind->m_fPersonalSpace = 0.1f;
         pPathfind->ComputeStepTolerance();
         if (pArea->ComputeSafeLocation(pCreature->m_vPosition, 10.0f,
-                pCreature->GetPathfindInformation(), 1, &vPosition))
+                pCreature->GetPathfindInformation(), TRUE, &vPosition))
         {
             Vector vDifference = vPosition - pCreature->m_vPosition;
             if (vDifference.m_fY * vDifference.m_fY + vDifference.m_fZ * vDifference.m_fZ +
                     vDifference.m_fX * vDifference.m_fX > 0.01f)
             {
-                pCreature->ClearAllActions(1);
+                pCreature->ClearAllActions(TRUE);
                 pCreature->AddAction(CSWSObject::ACTION_JUMP_TO_POINT,
                     CSWSObject::ACTION_GROUP_NEW,
                     CSWSObject::ACTION_PARAM_FLOAT, &vPosition.m_fX,
@@ -405,7 +405,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         pEffect->SetCreator(oidCreator);
         pEffect->SetInteger(0, 1);
         pEffect->SetInteger(1, 1);
-        pObject->AsSWSObject()->ApplyEffect(pEffect, 0, 0);
+        pObject->AsSWSObject()->ApplyEffect(pEffect, FALSE, FALSE);
         return TRUE;
     }
     if (nMinor == MESSAGE_CHEAT_TOGGLE_COMBAT_DEBUGGING)
@@ -457,10 +457,10 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
             bTargetLocation = TRUE;
         }
         pCreature->ActionManager(ACTION_MANAGER_SPELL);
-        pCreature->AddCastSpellActions(nSpell, 255, 0, 0, 0, vTarget,
-            oidTarget, 0, bTargetLocation, 0, 0, 0, 0,
+        pCreature->AddCastSpellActions(nSpell, 255, 0, 0, FALSE, vTarget,
+            oidTarget, 0, bTargetLocation, FALSE, FALSE, 0, FALSE,
             CSWSCreature::SPELL_ACTION_OPTION10_UNSET,
-            CSWSCreature::SPELL_ACTION_OPTION11_UNSET, 0);
+            CSWSCreature::SPELL_ACTION_OPTION11_UNSET, FALSE);
         return TRUE;
     }
     if (nMinor == MESSAGE_CHEAT_TOGGLE_FLOATY_EFFECTS)
@@ -524,7 +524,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         cItem = ReadCResRef(16);
         if (MessageReadOverflow(1) || MessageReadUnderflow(1))
             return FALSE;
-        CSWSCreature* pGoon = new CSWSCreature(OBJECT_INVALID, 0);
+        CSWSCreature* pGoon = new CSWSCreature(OBJECT_INVALID, FALSE);
         pGoon->m_cAppearanceInfo.m_nAppearance = nAppearance;
         pGoon->m_cAppearanceInfo.m_nAppearancePart0 = 0;
         pGoon->m_cAppearanceInfo.m_nAppearancePart1 = 0;
@@ -554,7 +554,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
             {
                 fX = vSpawn.m_fX;
                 fY = vSpawn.m_fY;
-                fZ = pArea->ComputeHeight(vSpawn, 1, NULL);
+                fZ = pArea->ComputeHeight(vSpawn, TRUE, NULL);
                 sMessage.Format("My spider sense tells me the goon is hiding at (%d, %d, %d).",
                     (int)fX, (int)fY, (int)fZ);
                 pPlayer->GetGameObject()->AsSWSCreature()->AddAction(
@@ -581,7 +581,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
             {
                 fX = vSpawn.m_fX;
                 fY = vSpawn.m_fY;
-                fZ = pArea->ComputeHeight(vSpawn, 1, NULL);
+                fZ = pArea->ComputeHeight(vSpawn, TRUE, NULL);
                 sMessage.Format("The goon couldn't find a place to hide, he's at (%d, %d, %d)",
                     (int)fX, (int)fY, (int)fZ);
                 pPlayer->GetGameObject()->AsSWSCreature()->AddAction(
@@ -595,13 +595,13 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
             pGoon->SetScript(CSWSCreature::SCRIPT_ATTACKED, "b_attacked");
             pGoon->SetScript(CSWSCreature::SCRIPT_DAMAGED, "b_damage");
             pGoon->SetScript(CSWSCreature::SCRIPT_DEATH, "b_death");
-            pGoon->AddToArea(pArea, fX, fY, fZ, 0, 0);
+            pGoon->AddToArea(pArea, fX, fY, fZ, FALSE, FALSE);
             if (g_pExoResMan->Exists(cItem, RESTYPE_UTI, (unsigned long*)NULL))
             {
                 CSWSItem* pItem = new CSWSItem(OBJECT_INVALID);
                 pItem->LoadFromTemplate(cItem);
-                pItem->SetPosition(Vector(fX, fY, fZ), 1, 1, 0);
-                pItem->AddToArea(pArea, fX, fY, fZ, 1);
+                pItem->SetPosition(Vector(fX, fY, fZ), TRUE, TRUE, FALSE);
+                pItem->AddToArea(pArea, fX, fY, fZ, TRUE);
             }
             return TRUE;
         }
@@ -648,7 +648,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
                         if (pCreature == NULL && oidSelf != 0)
                             return FALSE;
                         pEffect->SetObjectID(0, oidSelf);
-                        pTarget->ApplyEffect(pEffect, 0, 0);
+                        pTarget->ApplyEffect(pEffect, FALSE, FALSE);
                         pClient = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(pTarget->GetId());
                         if (pClient != NULL)
                         {
@@ -691,7 +691,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
                 CSWSCreature* pTarget = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidObject);
                 if (pTarget != NULL && pTarget->GetId() != pCreature->GetId())
                 {
-                    for (int i = 0; i < rand() % 3; ++i)
+                    for (int i = 0; i < rand() % 3; i++)
                     {
                         pEffect = new CGameEffect(1);
                         pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
@@ -770,7 +770,7 @@ BOOL CSWSMessage::HandlePlayerToServerDialogMessage(CSWSPlayer* pPlayer,  // PC 
         nReplyIndex = ReadDWORD(32);
         bEscape = (unsigned char)ReadBYTE(8) != 0;
         nEntryId = ReadDWORD(32);
-        if (!MessageReadOverflow(1) && MessageReadUnderflow(1) == 0)
+        if (!MessageReadOverflow(1) && !MessageReadUnderflow(1))
         {
             pServerExoApp = g_pAppManager->m_pServerExoApp;
             nResult = pServerExoApp->GetObjectArray()->GetGameObject(
@@ -830,9 +830,9 @@ BOOL CSWSMessage::HandlePlayerToServerGameObjectUpdate(CSWSPlayer* pPlayer,  // 
             pItem->LoadFromTemplate(resTemplate);
             if (nModelVariation != 0)
                 pItem->m_nModelVariation = nModelVariation;
-            pItem->SetPosition(Vector(fX, fY, fZ), 1, 1, 0);
+            pItem->SetPosition(Vector(fX, fY, fZ), TRUE, TRUE, FALSE);
             CSWSArea* pArea = pModule->GetArea();
-            pItem->AddToArea(pArea, fX, fY, fZ, 1);
+            pItem->AddToArea(pArea, fX, fY, fZ, TRUE);
         }
         return TRUE;
     }
@@ -985,7 +985,7 @@ BOOL CSWSMessage::HandlePlayerToServerGameObjectUpdate(CSWSPlayer* pPlayer,  // 
         pEffect->SetFloat(1, fY);
         pEffect->SetFloat(2, fZ);
         pEffect->SetString(0, sTemplate);
-        pPlayer->GetGameObject()->ApplyEffect(pEffect, 0, 0);
+        pPlayer->GetGameObject()->ApplyEffect(pEffect, FALSE, FALSE);
         return TRUE;
     }
     case PLAYER_OBJECT_EFFECT_M:
@@ -1008,7 +1008,7 @@ BOOL CSWSMessage::HandlePlayerToServerGameObjectUpdate(CSWSPlayer* pPlayer,  // 
         pEffect->SetFloat(1, fY);
         pEffect->SetFloat(2, fZ);
         pEffect->SetString(0, sTemplate);
-        pPlayer->GetGameObject()->ApplyEffect(pEffect, 0, 0);
+        pPlayer->GetGameObject()->ApplyEffect(pEffect, FALSE, FALSE);
         return TRUE;
     }
     default:
@@ -1023,7 +1023,7 @@ BOOL CSWSMessage::HandlePlayerToServerGuiInventoryMessage(CSWSPlayer* pPlayer,
                                                           unsigned char nMinor)
 {
     unsigned char nOpen = ReadBYTE(8);
-    if (!(MessageReadOverflow(1) || MessageReadUnderflow(1) != 0))
+    if (!(MessageReadOverflow(1) || MessageReadUnderflow(1)))
     {
         if (nMinor == MESSAGE_GUI_INVENTORY_STATUS)
         {
@@ -1048,7 +1048,7 @@ BOOL CSWSMessage::HandlePlayerToServerGuiContainerMessage(CSWSPlayer* pPlayer,
     {
         oidContainer = ReadOBJECTIDServer();
         bUpdatePlayer = ReadBOOL();
-        if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
+        if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         {
             return FALSE;
         }
@@ -1084,13 +1084,13 @@ BOOL CSWSMessage::HandlePlayerToServerCharacterSheetMessage(CSWSPlayer* pPlayer,
 
     nPanel = ReadCHAR(8);
     oidCreature = ReadOBJECTIDServer();
-    if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
+    if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
     }
     if (nMinor == MESSAGE_GUI_CHARACTER_SHEET_STATUS)
     {
-        if (pPlayer->PermittedToDisplayCharacterSheet(oidCreature) == 0)
+        if (!pPlayer->PermittedToDisplayCharacterSheet(oidCreature))
         {
             nPanel = 0xFF;
             SendServerToPlayerGUICharacterSheet_NotPermitted(
@@ -1135,7 +1135,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputDriveControl(CSWSPlayer* pPlayer)
     nDirection = ReadWORD(12);
     nDriveMode = ReadBYTE(8);
     nFlags = ReadBYTE(8);
-    if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
+    if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
     }
@@ -1150,15 +1150,15 @@ BOOL CSWSMessage::HandlePlayerToServerInputDriveControl(CSWSPlayer* pPlayer)
     {
         return TRUE;
     }
-    if (pCreature->m_nInTransit != FALSE)
+    if (pCreature->m_nInTransit)
     {
         return FALSE;
     }
-    if (pCreature->m_bCommandable == 1)
+    if (pCreature->m_bCommandable == TRUE)
     {
-        pCreature->SetCombatMode(0, 1);
+        pCreature->SetCombatMode(0, TRUE);
         pCreature->m_pcCombatRound->ClearAllSpecialAttacks();
-        pCreature->ClearAllActions(1);
+        pCreature->ClearAllActions(TRUE);
         pCreature->ActionManager(CSWSCreature::ACTION_MANAGER_REST);
         pCreature->AddDriveAction(0xFFFF, vPosition, nDirection, nDriveMode,
                                   nFlags, 2);
@@ -1175,9 +1175,9 @@ BOOL CSWSMessage::HandlePlayerToServerInputCancelGuiTimingEvent(
         return FALSE;
     }
     CSWSObject* pCreature = (CSWSObject*)pObject->AsSWSCreature();
-    if (pCreature != NULL && pCreature->m_bCommandable == 1)
+    if (pCreature != NULL && pCreature->m_bCommandable == TRUE)
     {
-        pCreature->ClearAllActions(1);
+        pCreature->ClearAllActions(TRUE);
     }
     return TRUE;
 }
@@ -1194,7 +1194,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputWalkToWaypoint(CSWSPlayer* pPlayer)
     unsigned char nClientMoving = ReadBYTE(8);
     OBJECT_ID oidTarget = ReadOBJECTIDServer();
 
-    if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
+    if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
     }
@@ -1217,7 +1217,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputWalkToWaypoint(CSWSPlayer* pPlayer)
             pPlayer->GetGameObject()->AsSWSCreature()->m_pPathfindInformation;
         Vector vDestination;
         OBJECT_ID oidDestinationArea;
-        if (pPathfind->m_bReversePoints == FALSE)
+        if (!pPathfind->m_bReversePoints)
         {
             vDestination = Vector(pPathfind->m_fNewPointEndX, pPathfind->m_fNewPointEndY,
                                   pPathfind->m_fNewPointEndZ);
@@ -1266,8 +1266,8 @@ BOOL CSWSMessage::HandlePlayerToServerInputWalkToWaypoint(CSWSPlayer* pPlayer)
             {
                 return TRUE;
             }
-            pCreature->m_pcCombatRound->SetRoundPaused(1, pCreature->m_nId);
-            pCreature->m_pcCombatRound->SetPauseTimer(500, 0);
+            pCreature->m_pcCombatRound->SetRoundPaused(TRUE, pCreature->m_nId);
+            pCreature->m_pcCombatRound->SetPauseTimer(500, FALSE);
             vToTarget = normalize(pTarget->m_vPosition - pCreature->m_vPosition);
             vToWaypoint = normalize(vWaypoint - pCreature->m_vPosition);
             vToWaypoint.m_fZ = vToTarget.m_fZ;
@@ -1297,7 +1297,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputWalkToWaypoint(CSWSPlayer* pPlayer)
     }
 
     CSWSCreature* pCreature = pObject->AsSWSCreature();
-    if (pCreature != NULL && pCreature->m_bCommandable == 1)
+    if (pCreature != NULL && pCreature->m_bCommandable == TRUE)
     {
         unsigned short nGroupId = CSWSObject::ACTION_GROUP_NEW;
         pCreature->ComputeAIState();
@@ -1305,13 +1305,13 @@ BOOL CSWSMessage::HandlePlayerToServerInputWalkToWaypoint(CSWSPlayer* pPlayer)
         {
             nGroupId = CSWSObject::ACTION_GROUP_LAST;
         }
-        pObject->AsSWSCreature()->SetCombatMode(0, 1);
+        pObject->AsSWSCreature()->SetCombatMode(0, TRUE);
         pObject->AsSWSCreature()->m_pcCombatRound->ClearAllSpecialAttacks();
         pObject->AsSWSCreature()->ActionManager(CSWSCreature::ACTION_MANAGER_REST);
         pObject->AsSWSCreature()->AddMoveToPointAction(
             nGroupId, Vector(fPositionX, fPositionY, fPositionZ), oidArea,
             oidTarget, bRun, 0.0f, 0.0f, bUsePath, nMovementRate, 0,
-            nClientMoving, 0, 0, Vector(), 0, 0, 0);
+            nClientMoving, FALSE, FALSE, Vector(), 0, 0, FALSE);
     }
     return TRUE;
 }
@@ -1332,7 +1332,7 @@ BOOL CSWSMessage::HandlePlayerToServerGroupInputWalkToWaypoint(
     CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
     Vector vDestination;
     OBJECT_ID oidDestinationArea;
-    if (pPathfind->m_bReversePoints == FALSE)
+    if (!pPathfind->m_bReversePoints)
     {
         vDestination = Vector(pPathfind->m_fNewPointEndX, pPathfind->m_fNewPointEndY,
                               pPathfind->m_fNewPointEndZ);
@@ -1371,8 +1371,8 @@ BOOL CSWSMessage::HandlePlayerToServerGroupInputWalkToWaypoint(
         {
             return TRUE;
         }
-        pCreature->m_pcCombatRound->SetRoundPaused(1, pCreature->m_nId);
-        pCreature->m_pcCombatRound->SetPauseTimer(500, 0);
+        pCreature->m_pcCombatRound->SetRoundPaused(TRUE, pCreature->m_nId);
+        pCreature->m_pcCombatRound->SetPauseTimer(500, FALSE);
         vToTarget = normalize(pTarget->m_vPosition - pCreature->m_vPosition);
         vToWaypoint = normalize(vWaypoint - pCreature->m_vPosition);
         vToWaypoint.m_fZ = vToTarget.m_fZ;
@@ -1400,14 +1400,14 @@ BOOL CSWSMessage::HandlePlayerToServerGroupInputWalkToWaypoint(
         return TRUE;
     }
 
-    if (pCreature->m_bCommandable == 1)
+    if (pCreature->m_bCommandable == TRUE)
     {
-        pCreature->ClearAllActions(1);
+        pCreature->ClearAllActions(TRUE);
         pCreature->ActionManager(CSWSCreature::ACTION_MANAGER_REST);
         pCreature->AddMoveToPointAction(CSWSObject::ACTION_GROUP_NEW,
             Vector(fPositionX, fPositionY, fPositionZ), oidArea, oidTarget,
-            bRun, fRange, 0.0f, bUsePath, nMovementRate, 0, 0, 0, 0,
-            Vector(), 0, 0, 0);
+            bRun, fRange, 0.0f, bUsePath, nMovementRate, 0, FALSE, FALSE, FALSE,
+            Vector(), 0, 0, FALSE);
         pCreature->m_pPathfindInformation->ResetAtEndOfPath();
         pCreature->AddAction(CSWSObject::ACTION_CHECK_MOVE_TO_POINT_RADIUS,
             CSWSObject::ACTION_GROUP_NEW,
@@ -1490,14 +1490,14 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
             if (nSlot & g_pRules->m_pBaseItemArray->GetBaseItem(
                     pGameObject->AsSWSItem()->GetBaseItemType())->m_nEquipableSlots)
             {
-                pCreature->ClearAllActions(1);
+                pCreature->ClearAllActions(TRUE);
                 pCreature->m_pcCombatRound->RemoveAllActions();
                 pCreature->AddEquipItemActions(pGameObject->AsSWSItem(),
-                                               nSlot, 0, 1, 0, 1, 0);
+                                               nSlot, FALSE, TRUE, 0, 1, FALSE);
                 OBJECT_ID oidAttack = pCreature->m_pcCombatRound->m_oidRoundTarget;
                 if (oidAttack != OBJECT_INVALID)
-                    pCreature->AddAttackActions(oidAttack, 0, 0, 0, 0, 0, 0,
-                                                1, 10009, 1500, 1, 0, 0, 4, 0);
+                    pCreature->AddAttackActions(oidAttack, 0, 0, FALSE, FALSE, FALSE, FALSE,
+                                                1, 10009, 1500, 1, FALSE, 0, 4, 0);
                 return TRUE;
             }
         }
@@ -1531,7 +1531,7 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
             CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType());
             if (pBaseItem != NULL)
             {
-                for (int i = 0; i < CSWInventory::EQUIPMENT_SLOT_COUNT; ++i)
+                for (int i = 0; i < CSWInventory::EQUIPMENT_SLOT_COUNT; i++)
                 {
                     if (((1 << i) & pBaseItem->m_nEquipableSlots) &&
                         pInventory->GetSlotFromItem(pItem) == (1 << i) &&
@@ -1548,7 +1548,7 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
             CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pOtherItem->GetBaseItemType());
             if (pBaseItem != NULL)
             {
-                for (int i = 0; i < CSWInventory::EQUIPMENT_SLOT_COUNT; ++i)
+                for (int i = 0; i < CSWInventory::EQUIPMENT_SLOT_COUNT; i++)
                 {
                     if (((1 << i) & pBaseItem->m_nEquipableSlots) &&
                         pInventory->GetSlotFromItem(pOtherItem) == (1 << i))
@@ -1558,38 +1558,38 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
         }
         if (pItem == NULL)
             return FALSE;
-        if (!pCreature->GetItemRepository(1)->GetItemInRepository(pItem, 1) &&
+        if (!pCreature->GetItemRepository(TRUE)->GetItemInRepository(pItem, TRUE) &&
             !pInventory->GetItemInInventory(pItem))
             return FALSE;
         if (bItemEquipped && bOtherItemEquipped)
         {
-            pCreature->AddUnequipActions(pItem, CGameObjectArray::INVALIDOBJID, 1, 0, 0);
+            pCreature->AddUnequipActions(pItem, CGameObjectArray::INVALIDOBJID, TRUE, FALSE, 0);
             if (pOtherItem != NULL)
-                pCreature->AddUnequipActions(pOtherItem, CGameObjectArray::INVALIDOBJID, 1, 0, 0);
+                pCreature->AddUnequipActions(pOtherItem, CGameObjectArray::INVALIDOBJID, TRUE, FALSE, 0);
             return TRUE;
         }
         if (pOtherItem != NULL &&
-            (pCreature->GetItemRepository(1)->GetItemInRepository(pOtherItem, 1) ||
+            (pCreature->GetItemRepository(TRUE)->GetItemInRepository(pOtherItem, TRUE) ||
              pInventory->GetItemInInventory(pOtherItem)))
         {
             if (g_pRules->m_pBaseItemArray->GetBaseItem(pOtherItem->GetBaseItemType())->m_nWeaponType)
-                pCreature->AddEquipItemActions(pOtherItem, INVENTORY_SLOT_LEFTHAND, 1, 0, 0, 1, 0);
+                pCreature->AddEquipItemActions(pOtherItem, INVENTORY_SLOT_LEFTHAND, TRUE, FALSE, 0, 1, FALSE);
             else
             {
                 CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pOtherItem->GetBaseItemType());
                 if (pBaseItem == NULL)
                     return FALSE;
-                for (int i = 0; i < CSWInventory::TOTAL_SLOT_COUNT; ++i)
+                for (int i = 0; i < CSWInventory::TOTAL_SLOT_COUNT; i++)
                 {
                     if ((1 << i) & pBaseItem->m_nEquipableSlots)
                     {
-                        pCreature->AddEquipItemActions(pOtherItem, 1 << i, 1, 0, 0, 1, 0);
+                        pCreature->AddEquipItemActions(pOtherItem, 1 << i, TRUE, FALSE, 0, 1, FALSE);
                         break;
                     }
                 }
             }
         }
-        if (pCreature->GetItemRepository(1)->GetItemInRepository(pItem, 1) ||
+        if (pCreature->GetItemRepository(TRUE)->GetItemInRepository(pItem, TRUE) ||
             pInventory->GetItemInInventory(pItem))
         {
             CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType());
@@ -1597,14 +1597,14 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
                 return FALSE;
             if (g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType())->m_nWeaponType &&
                 (pBaseItem->m_nEquipableSlots & INVENTORY_SLOT_RIGHTHAND))
-                pCreature->AddEquipItemActions(pItem, INVENTORY_SLOT_RIGHTHAND, 1, 0, 0, 1, 0);
+                pCreature->AddEquipItemActions(pItem, INVENTORY_SLOT_RIGHTHAND, TRUE, FALSE, 0, 1, FALSE);
             else
             {
-                for (int i = 0; i < CSWInventory::TOTAL_SLOT_COUNT; ++i)
+                for (int i = 0; i < CSWInventory::TOTAL_SLOT_COUNT; i++)
                 {
                     if ((1 << i) & pBaseItem->m_nEquipableSlots)
                     {
-                        pCreature->AddEquipItemActions(pItem, 1 << i, 1, 0, 0, 1, 0);
+                        pCreature->AddEquipItemActions(pItem, 1 << i, TRUE, FALSE, 0, 1, FALSE);
                         break;
                     }
                 }
@@ -1615,9 +1615,9 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
             CSWSItem* pRightHand = pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
             CSWSItem* pLeftHand = pInventory->GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
             if (pRightHand != NULL && pRightHand->m_nId != pItem->m_nId)
-                pCreature->AddUnequipActions(pRightHand, CGameObjectArray::INVALIDOBJID, 1, 0, 0);
+                pCreature->AddUnequipActions(pRightHand, CGameObjectArray::INVALIDOBJID, TRUE, FALSE, 0);
             if (pLeftHand != NULL && pLeftHand->m_nId != pOtherItem->m_nId)
-                pCreature->AddUnequipActions(pLeftHand, CGameObjectArray::INVALIDOBJID, 1, 0, 0);
+                pCreature->AddUnequipActions(pLeftHand, CGameObjectArray::INVALIDOBJID, TRUE, FALSE, 0);
         }
         return TRUE;
     }
@@ -1652,13 +1652,13 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
                 oidItem, &pGameObject) == CGameObjectArray::SUCCESS &&
             pGameObject->AsSWSItem() != NULL)
         {
-            pCreature->ClearAllActions(1);
+            pCreature->ClearAllActions(TRUE);
             pCreature->m_pcCombatRound->RemoveAllActions();
-            pCreature->AddUnequipActions(pGameObject->AsSWSItem(), oidRepository, 0, 1, 0);
+            pCreature->AddUnequipActions(pGameObject->AsSWSItem(), oidRepository, FALSE, TRUE, 0);
             OBJECT_ID oidAttack = pCreature->m_pcCombatRound->m_oidRoundTarget;
             if (oidAttack != OBJECT_INVALID)
-                pCreature->AddAttackActions(oidAttack, 0, 0, 0, 0, 0, 0,
-                                            1, 10009, 1500, 1, 0, 0, 4, 0);
+                pCreature->AddAttackActions(oidAttack, 0, 0, FALSE, FALSE, FALSE, FALSE,
+                                            1, 10009, 1500, 1, FALSE, 0, 4, 0);
             return TRUE;
         }
         CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
@@ -1680,7 +1680,7 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
         if (pCreature != NULL)
         {
             pCreature->ActionManager(CSWSCreature::ACTION_MANAGER_DIALOG);
-            pCreature->AddDropItemActions(oidItem, vPosition, 0);
+            pCreature->AddDropItemActions(oidItem, vPosition, FALSE);
             return TRUE;
         }
         CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
@@ -1728,7 +1728,7 @@ BOOL CSWSMessage::HandlePlayerToServerLoginMessage(CSWSPlayer* pPlayer,
     if (nMinor == LOGIN_SERVER_CHARACTER || nMinor == LOGIN_MODULE_CHARACTER || nMinor == LOGIN_SERVER_PLAYER_CHARACTER)
     {
         CResRef resCharacter = ReadCResRef(16);
-        if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
+        if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         {
             return FALSE;
         }
@@ -1738,7 +1738,7 @@ BOOL CSWSMessage::HandlePlayerToServerLoginMessage(CSWSPlayer* pPlayer,
     }
     else if (nMinor == LOGIN_DEFAULT_MODULE_CHARACTER)
     {
-        if (MessageReadUnderflow(1) != 0 || MessageReadOverflow(1))
+        if (MessageReadUnderflow(1) || MessageReadOverflow(1))
         {
             return FALSE;
         }
@@ -1757,7 +1757,7 @@ BOOL CSWSMessage::HandlePlayerToServerLoginMessage(CSWSPlayer* pPlayer,
     {
         unsigned long nSize = ReadDWORD(32);
         void* pData = ReadVOIDPtr(nSize);
-        if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
+        if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         {
             return FALSE;
         }
@@ -1768,7 +1768,7 @@ BOOL CSWSMessage::HandlePlayerToServerLoginMessage(CSWSPlayer* pPlayer,
     else if (nMinor == MESSAGE_LOGIN_FINISH)
     {
         BOOL bSuccess = ReadBOOL();
-        if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
+        if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         {
             return FALSE;
         }
@@ -1792,7 +1792,7 @@ BOOL CSWSMessage::HandlePlayerToServerCharListMessage(CSWSPlayer* pPlayer,
     {
     case MESSAGE_CHARLIST_REQUEST:
     {
-        if (MessageReadUnderflow(1) != 0)
+        if (MessageReadUnderflow(1))
         {
             return FALSE;
         }
@@ -1809,7 +1809,7 @@ BOOL CSWSMessage::HandlePlayerToServerCharListMessage(CSWSPlayer* pPlayer,
     {
         nResponse = ReadBYTE(8);
         resFile = ReadCResRef(16);
-        if (MessageReadUnderflow(1) == 0)
+        if (!MessageReadUnderflow(1))
         {
             return SendServerToPlayerUpdateCharResponse(pPlayer, nResponse,
                                                         resFile);
@@ -1852,10 +1852,10 @@ BOOL CSWSMessage::HandlePlayerToServerModuleMessage(CSWSPlayer* pPlayer, unsigne
 #ifndef _XBOX
         sSaveGameName = ReadCExoString(32); g_pAppManager->GetServerExoApp()->SetSaveGameName(sSaveGameName);
 #endif
-        if (MessageReadUnderflow(1) == 0 && pPlayer->GetIsAllowedToSave() != 0)
+        if (!MessageReadUnderflow(1) && pPlayer->GetIsAllowedToSave())
         {
             CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-            return pServerExoApp->SaveGame(nSlot, sName, pPlayer, 0);
+            return pServerExoApp->SaveGame(nSlot, sName, pPlayer, FALSE);
         }
         return FALSE;
     }
@@ -1864,17 +1864,17 @@ BOOL CSWSMessage::HandlePlayerToServerModuleMessage(CSWSPlayer* pPlayer, unsigne
         unsigned long nSlot = ReadDWORD(32);
         sName = ReadCExoString(32);
         sModule = ReadCExoString(32);
-        if (MessageReadUnderflow(1) == 0 &&
-            pPlayer->GetIsAllowedToSave() != 0 &&
-            g_pAppManager->m_pServerExoApp->GetLoadingModule() != 1)
+        if (!MessageReadUnderflow(1) &&
+            pPlayer->GetIsAllowedToSave() &&
+            g_pAppManager->m_pServerExoApp->GetLoadingModule() != TRUE)
         {
-            g_pAppManager->m_pServerExoApp->SetLoadingModule(1);
+            g_pAppManager->m_pServerExoApp->SetLoadingModule(TRUE);
             SendServerToPlayerModule_Loading(pPlayer);
             CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
             return pServerExoApp->LoadGame(nSlot, sName, sModule, pPlayer);
         }
     }
-    else if (nMinor == MODULE_RUN && MessageReadUnderflow(1) == 0)
+    else if (nMinor == MODULE_RUN && !MessageReadUnderflow(1))
     {
         g_pAppManager->m_pServerExoApp->RunModule();
         return TRUE;
@@ -1905,13 +1905,13 @@ BOOL CSWSMessage::HandlePlayerToServerAreaMessage(CSWSPlayer* pPlayer,
                            CNetLayer::PLAYERID_ALL_PLAYERS, pPlayer) &
                        1;
             bSuccess &= SendServerToPlayerPlayerList_All(pPlayer);
-            if (g_pAppManager->m_pServerExoApp->GetPauseState(1) == 1)
+            if (g_pAppManager->m_pServerExoApp->GetPauseState(1) == TRUE)
             {
-                SendServerToPlayerModule_SetPauseState(1, 1);
+                SendServerToPlayerModule_SetPauseState(1, TRUE);
             }
-            if (g_pAppManager->m_pServerExoApp->GetPauseState(2) == 1)
+            if (g_pAppManager->m_pServerExoApp->GetPauseState(2) == TRUE)
             {
-                SendServerToPlayerModule_SetPauseState(2, 1);
+                SendServerToPlayerModule_SetPauseState(2, TRUE);
             }
         }
         return bSuccess;
@@ -1948,7 +1948,7 @@ BOOL CSWSMessage::HandlePlayerToServerMapPinSetMapPinAt(CSWSPlayer* pPlayer)
     vPosition.m_fY = ReadFLOAT(1.0f, 32);
     vPosition.m_fZ = ReadFLOAT(1.0f, 32);
     sNote = ReadCExoString(32);
-    if (MessageReadUnderflow(1) != 0)
+    if (MessageReadUnderflow(1))
     {
         return FALSE;
     }
@@ -1969,7 +1969,7 @@ BOOL CSWSMessage::HandlePlayerToServerMapPinSetMapPinAt(CSWSPlayer* pPlayer)
     }
     CExoString sCount("NW_TOTAL_MAP_PINS");
     nMapPin = pVariables->GetInt(sCount) + 1;
-    pVariables->SetInt(sCount, nMapPin, 0);
+    pVariables->SetInt(sCount, nMapPin, FALSE);
     sVariable.Format("NW_MAP_PIN_NTRY_%i", nMapPin);
     pVariables->SetString(sVariable, sNote);
     sVariable.Format("NW_MAP_PIN_XPOS_%i", nMapPin);
@@ -1997,7 +1997,7 @@ BOOL CSWSMessage::HandlePlayerToServerMapPinDestroyMapPin(CSWSPlayer* pPlayer)
         return FALSE;
     }
     nMapPin = ReadINT(32);
-    if (MessageReadUnderflow(1) != 0)
+    if (MessageReadUnderflow(1))
     {
         return FALSE;
     }
@@ -2035,7 +2035,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputAbortDriveControl(CSWSPlayer* pPlayer
     {
         return FALSE;
     }
-    if (MessageReadUnderflow(1) != 0)
+    if (MessageReadUnderflow(1))
     {
         return FALSE;
     }
@@ -2043,7 +2043,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputAbortDriveControl(CSWSPlayer* pPlayer
     if (pObject != NULL)
     {
         CSWSObject* pCreature = (CSWSObject*)pObject->AsSWSCreature();
-        if (pCreature != NULL && pCreature->m_bCommandable == 1)
+        if (pCreature != NULL && pCreature->m_bCommandable == TRUE)
         {
             CExoLinkedList<CSWSObjectActionNode>* pActionList =
                 &pCreature->m_lQueuedActions;
@@ -2097,8 +2097,8 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         unsigned short nAction = ReadWORD(16);
         if (MessageReadOverflow(1) || MessageReadUnderflow(1) || !pCreature)
             return FALSE;
-        pCreature->AddAttackActions(oidTarget, nAction, 1, 0, 0, 0, 0,
-                                    1, 10009, 1500, 1, 0, 0, 4, 0);
+        pCreature->AddAttackActions(oidTarget, nAction, 1, FALSE, FALSE, FALSE, FALSE,
+                                    1, 10009, 1500, 1, FALSE, 0, 4, 0);
         if (pCreature->m_oidAttemptedAttackTarget != oidTarget)
             pCreature->m_oidAttemptedMoveToTarget = oidTarget;
         return TRUE;
@@ -2134,9 +2134,9 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         OBJECT_ID oidItem = ReadOBJECTIDServer();
         unsigned char nProperty = ReadBYTE(8);
         unsigned char nOption = ReadBOOL() ? ReadBYTE(8) : 0;
-        OBJECT_ID oidTarget = ReadBOOL() == 1 ? ReadOBJECTIDServer() :
+        OBJECT_ID oidTarget = ReadBOOL() == TRUE ? ReadOBJECTIDServer() :
             CGameObjectArray::INVALIDOBJID;
-        if (ReadBOOL() == 1)
+        if (ReadBOOL() == TRUE)
         {
             vTarget.m_fX = ReadFLOAT(1.0f, 32);
             vTarget.m_fY = ReadFLOAT(1.0f, 32);
@@ -2148,7 +2148,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
             if (!pCreature->m_bCombatState)
                 pCreature->ActionManager(ACTION_MANAGER_SPELL);
             if (!pCreature->UseItem(oidItem, nProperty, nOption, oidTarget,
-                                    vTarget, oidArea, 1))
+                                    vTarget, oidArea, TRUE))
                 pCreature->SendFeedbackMessage(CSWSCreature::FEEDBACK_ITEM_NO_USES, NULL);
         }
         return FALSE;
@@ -2165,7 +2165,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
             CSWSItem* pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidItem);
             CSWSPlaceable* pPlaceable = g_pAppManager->m_pServerExoApp->GetPlaceableByGameObjectID(oidPlaceable);
             if (pGiver && pItem && pPlaceable)
-                pGiver->AddGiveItemActions(oidItem, oidPlaceable, nCount, 0);
+                pGiver->AddGiveItemActions(oidItem, oidPlaceable, nCount, FALSE);
         }
         return FALSE;
     }
@@ -2252,11 +2252,11 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
             pCreature->ActionManager(CSWSCreature::ACTION_MANAGER_DIALOG);
             if (nAction == 10021)
             {
-                pCreature->AddOpenDoorAction(oidDoor, 0);
+                pCreature->AddOpenDoorAction(oidDoor, FALSE);
             }
             else
             {
-                pCreature->AddCloseDoorAction(oidDoor, 0);
+                pCreature->AddCloseDoorAction(oidDoor, FALSE);
             }
             return TRUE;
         }
@@ -2313,7 +2313,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
             !pCreature || !pCreature->m_bCommandable)
             return FALSE;
         if (pCreature->m_nActivity & CSWSCreature::ACTIVITY_REST)
-            pCreature->ClearAllActions(1);
+            pCreature->ClearAllActions(TRUE);
         if (pCreature->m_nId == oidTarget)
         {
             pCreature->AddActionToFront(CSWSObject::ACTION_PLAY_ANIMATION,
@@ -2368,7 +2368,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         if (pCreature && pCreature->m_bCommandable)
         {
             if (!pCreature->GetActivity(CSWSCreature::ACTIVITY_REST))
-                pCreature->Rest(0);
+                pCreature->Rest(FALSE);
         }
         else
             pCreature->SendFeedbackMessage(CSWSCreature::FEEDBACK_REST_CANT_UNDER_THIS_EFFECT, NULL);
@@ -2413,9 +2413,9 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
                 if (pCreature->m_bCombatState != TRUE)
                     pCreature->ActionManager(ACTION_MANAGER_SPELL);
                 pCreature->AddCastSpellActions(nSpell, nClass, nLevel, nIndex,
-                    bItemSpell, vTarget, oidTarget, 1, bTargetLocation, 1, 0, 0, 0,
+                    bItemSpell, vTarget, oidTarget, 1, bTargetLocation, TRUE, FALSE, 0, FALSE,
                     CSWSCreature::SPELL_ACTION_OPTION10_UNSET,
-                    CSWSCreature::SPELL_ACTION_OPTION11_UNSET, 0);
+                    CSWSCreature::SPELL_ACTION_OPTION11_UNSET, FALSE);
             }
         }
         return FALSE;
@@ -2535,11 +2535,11 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
                 if (pPlaceable != NULL)
                 {
                     pPlaceable->RemoveItem(pMergeItem);
-                    if (!pCreature->GetItemRepository(1)->AddItem(&pMergeItem, 0, 0, 1))
-                        pPlaceable->m_pcItemRepository->AddItem(&pMergeItem, 0, 0, 1);
+                    if (!pCreature->GetItemRepository(TRUE)->AddItem(&pMergeItem, FALSE, FALSE, TRUE))
+                        pPlaceable->m_pcItemRepository->AddItem(&pMergeItem, FALSE, FALSE, TRUE);
                     else
                     {
-                        pMergeItem->SetPossessor(pCreature->m_nId, 1, 0,
+                        pMergeItem->SetPossessor(pCreature->m_nId, TRUE, FALSE,
                                                 OBJECT_INVALID);
                         bCanMerge = TRUE;
                     }
@@ -2549,7 +2549,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         if (bCanMerge != TRUE)
             return FALSE;
         pCreature->MergeItem(pItem, pMergeItem);
-        pItem->SetPossessor(pCreature->m_nId, 1, 0, OBJECT_INVALID);
+        pItem->SetPossessor(pCreature->m_nId, TRUE, FALSE, OBJECT_INVALID);
         return FALSE;
     }
     case MESSAGE_INPUT_SPLIT_ITEM:
@@ -2601,8 +2601,8 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
                 BOOL bDeadTemp = FALSE;
                 if (pControlled->AsSWSCreature())
                     bDeadTemp = pControlled->AsSWSCreature()->GetDeadTemp();
-                if (pControlled->m_bCommandable && pControlled->GetIsPCDying() != 1 &&
-                    pControlled->GetDead() != 1 && bDeadTemp != TRUE &&
+                if (pControlled->m_bCommandable && pControlled->GetIsPCDying() != TRUE &&
+                    pControlled->GetDead() != TRUE && bDeadTemp != TRUE &&
                     (!pCreature || !pCreature->m_nInTransit))
                     pControlled->SetOrientation(vOrientation);
             }
@@ -2620,7 +2620,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
             pEffects = &pTarget->m_appliedEffects;
         if (pEffects != NULL)
         {
-            for (int i = 0; i < pEffects->num; ++i)
+            for (int i = 0; i < pEffects->num; i++)
             {
                 if ((*pEffects)[i]->m_nType ==
                     CSWSEffectListHandler::EFFECT_DISGUISE)
@@ -2669,7 +2669,7 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
             {
                 pFaction->RemoveMember(oidCreature);
                 OBJECT_ID* pMembers = pFaction->m_lstMembers.element;
-                for (int i = 0; i < pFaction->GetMemberCount(); ++i)
+                for (int i = 0; i < pFaction->GetMemberCount(); i++)
                 {
                     CSWSCreature* pMember = g_pAppManager->GetServerExoApp()->
                         GetCreatureByGameObjectID(pMembers[i]);
@@ -2704,10 +2704,10 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
         if (pTarget != NULL && pClient != NULL && pCreature != NULL &&
             pFaction != NULL)
         {
-            if (pFaction->AttemptRemove(oidCreature, pCreature->GetId()) == 1)
+            if (pFaction->AttemptRemove(oidCreature, pCreature->GetId()) == TRUE)
             {
                 OBJECT_ID* pMembers = pFaction->m_lstMembers.element;
-                for (int i = 0; i < pFaction->GetMemberCount(); ++i)
+                for (int i = 0; i < pFaction->GetMemberCount(); i++)
                 {
                     CSWSCreature* pMember = g_pAppManager->GetServerExoApp()->
                         GetCreatureByGameObjectID(pMembers[i]);
@@ -2745,7 +2745,7 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
         {
             pFaction->TransferLeadership(oidCreature, pCreature->GetId());
             OBJECT_ID* pMembers = pFaction->m_lstMembers.element;
-            for (int i = 0; i < pFaction->GetMemberCount(); ++i)
+            for (int i = 0; i < pFaction->GetMemberCount(); i++)
             {
                 CSWSCreature* pMember = g_pAppManager->GetServerExoApp()->
                     GetCreatureByGameObjectID(pMembers[i]);
@@ -2782,7 +2782,7 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
                 pCreature->SendFeedbackMessage(
                     CSWSCreature::FEEDBACK_PARTY_ALREADY_INVOLVED, pData);
             }
-            else if (pTarget->GetIsInInvitationsIgnored(pCreature->GetId()) == 1)
+            else if (pTarget->GetIsInInvitationsIgnored(pCreature->GetId()) == TRUE)
             {
                 CSWCCMessageData* pData = new CSWCCMessageData;
                 pData->SetObjectID(0, oidCreature);
@@ -2802,7 +2802,7 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
                 if (g_pAppManager->GetServerExoApp()->
                         GetClientObjectByObjectId(oidCreature) != NULL &&
                     pFaction != NULL &&
-                    pFaction->InviteMember(oidCreature, pCreature->GetId()) == 1)
+                    pFaction->InviteMember(oidCreature, pCreature->GetId()) == TRUE)
                 {
                     CSWCCMessageData* pData = new CSWCCMessageData;
                     pData->SetObjectID(0, pCreature->GetId());
@@ -2829,7 +2829,7 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
         g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidInviter);
         CSWSCreature* pCreature = pPlayer->GetGameObject()->AsSWSCreature();
         if (pCreature != NULL &&
-            pCreature->ReplyToInvitation(2, pInviter->GetId()) == 1)
+            pCreature->ReplyToInvitation(2, pInviter->GetId()) == TRUE)
         {
             CSWCCMessageData* pData = new CSWCCMessageData;
             pData->SetObjectID(0, pInviter->GetId());
@@ -2863,11 +2863,11 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
                 GetCreatureByGameObjectID(oidInviter);
             if (pInviter != NULL)
             {
-                if (pCreature->ReplyToInvitation(0, pInviter->GetId()) == 1)
+                if (pCreature->ReplyToInvitation(0, pInviter->GetId()) == TRUE)
                 {
                     OBJECT_ID* pMembers =
                         pInviter->GetFaction()->m_lstMembers.element;
-                    for (int i = 0; i < pInviter->GetFaction()->GetMemberCount(); ++i)
+                    for (int i = 0; i < pInviter->GetFaction()->GetMemberCount(); i++)
                     {
                         CSWSCreature* pMember = g_pAppManager->GetServerExoApp()->
                             GetCreatureByGameObjectID(pMembers[i]);
@@ -2901,7 +2901,7 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
             GetClientObjectByObjectId(oidInviter);
         if (pInviter != NULL && pClient != NULL && pCreature != NULL)
         {
-            if (pCreature->ReplyToInvitation(1, pInviter->GetId()) == 1)
+            if (pCreature->ReplyToInvitation(1, pInviter->GetId()) == TRUE)
             {
                 CSWCCMessageData* pData = new CSWCCMessageData;
                 pData->SetObjectID(0, pInviter->GetId());
@@ -2992,7 +2992,7 @@ BOOL CSWSMessage::HandlePlayerToServerMapPinChangePin(CSWSPlayer* pPlayer)
     vPosition.m_fZ = ReadFLOAT(1.0f, 32);
     sNote = ReadCExoString(32);
     nMapPin = ReadDWORD(32);
-    if (MessageReadUnderflow(1) != 0)
+    if (MessageReadUnderflow(1))
     {
         return FALSE;
     }
@@ -3078,9 +3078,9 @@ BOOL CSWSMessage::HandlePlayerToServerShutDownServer(CSWSPlayer* pPlayer,
         return FALSE;
     }
     BOOL bSave = ReadBOOL();
-    if (!(MessageReadOverflow(1) || MessageReadUnderflow(1) != 0))
+    if (!(MessageReadOverflow(1) || MessageReadUnderflow(1)))
     {
-        g_pAppManager->m_pServerExoApp->Shutdown(bSave == FALSE, 1);
+        g_pAppManager->m_pServerExoApp->Shutdown(bSave == FALSE, TRUE);
         return TRUE;
     }
     return FALSE;
@@ -3089,9 +3089,9 @@ BOOL CSWSMessage::HandlePlayerToServerShutDownServer(CSWSPlayer* pPlayer,
 BOOL CSWSMessage::HandlePlayerToServerPlayModuleCharacterList_Stop(
     CSWSPlayer* pPlayer)
 {
-    if (!(MessageReadOverflow(1) || MessageReadUnderflow(1) != 0))
+    if (!(MessageReadOverflow(1) || MessageReadUnderflow(1)))
     {
-        pPlayer->m_bPlayModuleListingCharacters = 0;
+        pPlayer->m_bPlayModuleListingCharacters = FALSE;
         return TRUE;
     }
     return FALSE;
@@ -3116,7 +3116,7 @@ BOOL CSWSMessage::HandlePlayerToServerLevelUpMessage(CSWSPlayer* pPlayer,
 
         CSWLevelStats* pLevelStats = new CSWLevelStats;
         pLevelStats->m_nClass = ReadBYTE(8);
-        if ((pCreature->m_pStats->GetLevel(0) + 1) % 4 == 0)
+        if ((pCreature->m_pStats->GetLevel(FALSE) + 1) % 4 == 0)
         {
             pLevelStats->m_nAbilityIncrease = ReadBYTE(8);
         }
@@ -3140,36 +3140,36 @@ BOOL CSWSMessage::HandlePlayerToServerLevelUpMessage(CSWSPlayer* pPlayer,
         while (nFeatCount != 0)
         {
             pLevelStats->AddFeat(ReadWORD(16));
-            --nFeatCount;
+            nFeatCount--;
         }
 
         unsigned char nFirstCount = ReadBYTE(8);
         while (nFirstCount != 0)
         {
             pLevelStats->m_pAddedKnownSpellList[0].Add(ReadDWORD(32));
-            --nFirstCount;
+            nFirstCount--;
         }
 
         unsigned char nSecondCount = ReadBYTE(8);
         while (nSecondCount != 0)
         {
             pLevelStats->m_pRemovedKnownSpellList[0].Add(ReadDWORD(32));
-            --nSecondCount;
+            nSecondCount--;
         }
 
-        if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
+        if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         {
             return FALSE;
         }
 
         BOOL bValid = pCreature->m_pStats->ValidateLevelUp(pLevelStats);
-        if (bValid == FALSE)
+        if (!bValid)
         {
             delete pLevelStats;
         }
         nResult = SendServerToPlayerLevelUp_Confirmation(pPlayer->m_nPlayerId,
                                                          bValid);
-        if (pCreature->m_pStats->CanLevelUp() != 0)
+        if (pCreature->m_pStats->CanLevelUp())
         {
             pCreature->SendFeedbackMessage(CSWSCreature::FEEDBACK_LEVEL_UP, NULL);
         }
@@ -3211,7 +3211,7 @@ BOOL CSWSMessage::HandlePlayerToServerPlayModuleCharacterList_Start(
     OBJECT_ID oidOther;
     CSWSMessage* pMessage;
 
-    if (!(MessageReadOverflow(1) || MessageReadUnderflow(1) != 0))
+    if (!(MessageReadOverflow(1) || MessageReadUnderflow(1)))
     {
         pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
         pNode = pPlayerList->GetHeadPos();
@@ -3228,13 +3228,13 @@ BOOL CSWSMessage::HandlePlayerToServerPlayModuleCharacterList_Start(
                     {
                         pMessage
                             ->SendServerToPlayerPlayModuleCharacterListResponse(
-                                pPlayer->m_nPlayerId, oidOther, 1);
+                                pPlayer->m_nPlayerId, oidOther, TRUE);
                     }
                 }
             }
             pPlayerList->GetNext(pNext);
         }
-        pPlayer->m_bPlayModuleListingCharacters = 1;
+        pPlayer->m_bPlayModuleListingCharacters = TRUE;
         return TRUE;
     }
     return FALSE;
@@ -3269,7 +3269,7 @@ BOOL CSWSMessage::HandlePlayerToServerJournalMessage(CSWSPlayer* pPlayer,
     {
         sTag = ReadCExoString(32);
         sText = ReadCExoString(32);
-        if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
+        if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         {
             return FALSE;
         }
@@ -3288,13 +3288,13 @@ BOOL CSWSMessage::HandlePlayerToServerJournalMessage(CSWSPlayer* pPlayer,
     {
         int nIndex = ReadINT(32);
         BOOL bStrRef = ReadBOOL();
-        if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
+        if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         {
             return FALSE;
         }
         if (pModule != NULL)
         {
-            if (bStrRef != FALSE)
+            if (bStrRef)
             {
                 pModule->DeleteWorldJournalEntryStrref(nIndex);
             }
@@ -3452,7 +3452,7 @@ int CSWSMessage::HandlePlayerToServerMessage(unsigned long nPlayerId,
                       "responsible!",
                       sMessageType.CStr(), nMinor);
     }
-    if (MessageReadUnderflow(0) != 0)
+    if (MessageReadUnderflow(0))
     {
         sError.Format("Server message UNDERFLOW in %s (0x%.2X)\nFIX this or "
                       "dream up something nasty to do to the person "

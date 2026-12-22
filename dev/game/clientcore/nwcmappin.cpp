@@ -6,7 +6,7 @@ CSWCMapPin::CSWCMapPin()
     : CSWCObject(CGameObject::OBJECT_TYPE_WAYPOINT)
 {
     m_nCurrentAnimation = CREATURE_ANIMATION_PAUSE_READY;
-    m_bEnabled = 0;
+    m_bEnabled = FALSE;
     m_nType = 0;
 }
 // PC 0x006925B0  Xbox 0x000C10F0

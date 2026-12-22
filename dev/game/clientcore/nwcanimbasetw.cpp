@@ -23,15 +23,15 @@ BOOL CSWCAnimBaseTW::LoadModel(const CResRef& sResRef, unsigned char nType)
     switch (nType)
     {
     case MODEL_SLOT_MAIN:
-        if (CSWCAnimBase::LoadModel(sResRef, MODEL_SLOT_MAIN) == 0)
+        if (!CSWCAnimBase::LoadModel(sResRef, MODEL_SLOT_MAIN))
         {
             return FALSE;
         }
-        if (m_pTail != 0)
+        if (m_pTail != NULL)
         {
             m_pTail->AttachToObject(m_pModel, "tail", Gob::ATTACH_NORMAL);
         }
-        if (m_pWings != 0)
+        if (m_pWings != NULL)
         {
             m_pWings->AttachToObject(m_pModel, "wings", Gob::ATTACH_NORMAL);
         }
@@ -39,7 +39,7 @@ BOOL CSWCAnimBaseTW::LoadModel(const CResRef& sResRef, unsigned char nType)
     case MODEL_TAIL:
         sResRef.CopyToString(szModel);
         m_pTail = NewCAurObject(szModel, "tail", 0, 0);
-        if (m_pTail == 0)
+        if (m_pTail == NULL)
         {
             return FALSE;
         }
@@ -50,7 +50,7 @@ BOOL CSWCAnimBaseTW::LoadModel(const CResRef& sResRef, unsigned char nType)
     case MODEL_WINGS:
         sResRef.CopyToString(szModel);
         m_pWings = NewCAurObject(szModel, "wings", 0, 0);
-        if (m_pWings == 0)
+        if (m_pWings == NULL)
         {
             return FALSE;
         }
@@ -70,27 +70,27 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
     char szNew[20];
     char szOld[20];
 
-    if (m_pTail != 0)
+    if (m_pTail != NULL)
     {
         sOld.CopyToString(szOld);
         sNew.CopyToString(szNew);
         strlwr(szNew);
         strlwr(szOld);
         m_pTail->ReplaceTexture(szOld, szNew);
-        if (bStore != FALSE)
+        if (bStore)
         {
             m_sTailTexture = sNew;
             m_bTailTextureChanged = FALSE;
         }
     }
-    if (m_pWings != 0)
+    if (m_pWings != NULL)
     {
         sOld.CopyToString(szOld);
         sNew.CopyToString(szNew);
         strlwr(szNew);
         strlwr(szOld);
         m_pWings->ReplaceTexture(szOld, szNew);
-        if (bStore != FALSE)
+        if (bStore)
         {
             m_sWingsTexture = sNew;
             m_bWingsTextureChanged = FALSE;
@@ -107,7 +107,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
 
     if (nModel == MODEL_TAIL)
     {
-        if (m_pTail == 0)
+        if (m_pTail == NULL)
         {
             return FALSE;
         }
@@ -116,7 +116,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
         strlwr(szOld);
         strlwr(szNew);
         m_pTail->ReplaceTexture(szOld, szNew);
-        if (bStore == FALSE)
+        if (!bStore)
         {
             return TRUE;
         }
@@ -126,7 +126,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
     }
     if (nModel == MODEL_WINGS)
     {
-        if (m_pWings == 0)
+        if (m_pWings == NULL)
         {
             return FALSE;
         }
@@ -135,7 +135,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
         strlwr(szOld);
         strlwr(szNew);
         m_pWings->ReplaceTexture(szOld, szNew);
-        if (bStore != FALSE)
+        if (bStore)
         {
             m_sWingsTexture = sNew;
             m_bWingsTextureChanged = FALSE;
@@ -155,7 +155,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
 
     if (nModel == MODEL_TAIL)
     {
-        if (m_pTail == 0)
+        if (m_pTail == NULL)
         {
             return FALSE;
         }
@@ -164,7 +164,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
         strlwr(szOld);
         strlwr(szNew);
         m_pTail->ReplaceTexture(szOld, szNew, nColor, pnPalette, nPaletteStart);
-        if (bStore != FALSE)
+        if (bStore)
         {
             m_sTailTexture = sNew;
             m_bTailTextureChanged = TRUE;
@@ -176,7 +176,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
     }
     if (nModel == MODEL_WINGS)
     {
-        if (m_pWings == 0)
+        if (m_pWings == NULL)
         {
             return FALSE;
         }
@@ -186,7 +186,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
         strlwr(szNew);
         m_pWings->ReplaceTexture(szOld, szNew, nColor, pnPalette,
                                  nPaletteStart);
-        if (bStore != FALSE)
+        if (bStore)
         {
             m_sWingsTexture = sNew;
             m_bWingsTextureChanged = TRUE;
@@ -210,7 +210,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
     char szNew[20];
     char szOld[20];
 
-    if (m_pTail != 0)
+    if (m_pTail != NULL)
     {
         sOld.CopyToString(szOld);
         pCurrentTexture = &sNew;
@@ -219,7 +219,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
         strlwr(szNew);
         pnCurrentPalette = pnPalette;
         m_pTail->ReplaceTexture(szOld, szNew, nColor, pnPalette, nPaletteStart);
-        if (bStore != FALSE)
+        if (bStore)
         {
             m_sTailTexture = sNew;
             m_bTailTextureChanged = TRUE;
@@ -233,7 +233,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
         pnCurrentPalette = pnPalette;
         pCurrentTexture = &sNew;
     }
-    if (m_pWings != 0)
+    if (m_pWings != NULL)
     {
         sOld.CopyToString(szOld);
         pCurrentTexture->CopyToString(szNew);
@@ -241,7 +241,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
         strlwr(szNew);
         m_pWings->ReplaceTexture(szOld, szNew, nColor, pnPalette,
                                  nPaletteStart);
-        if (bStore != FALSE)
+        if (bStore)
         {
             m_sWingsTexture = *pCurrentTexture;
             m_bWingsTextureChanged = TRUE;
@@ -261,17 +261,17 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
 BOOL CSWCAnimBaseTW::RestoreTexture()
 {
 
-    if (m_pTail != 0 && m_bTailTextureChanged != FALSE)
+    if (m_pTail != NULL && m_bTailTextureChanged)
     {
         CResRef sTexture("");
         ReplaceTexture(253, sTexture, m_sTailTexture, m_nTailPaletteCount,
-                       m_aTailPalette, 0, m_nTailPaletteStart);
+                       m_aTailPalette, FALSE, m_nTailPaletteStart);
     }
-    if (m_pWings != 0 && m_bWingsTextureChanged != FALSE)
+    if (m_pWings != NULL && m_bWingsTextureChanged)
     {
         CResRef sTexture("");
         ReplaceTexture(252, sTexture, m_sWingsTexture, m_nWingsPaletteCount,
-                       m_aWingsPalette, 0, m_nWingsPaletteStart);
+                       m_aWingsPalette, FALSE, m_nWingsPaletteStart);
     }
     return CSWCAnimBase::RestoreTexture();
 }
@@ -283,13 +283,13 @@ BOOL CSWCAnimBaseTW::RestoreTexture(unsigned char nModel)
     if (nModel == MODEL_TAIL)
     {
         pModel = m_pTail;
-        if (pModel != 0)
+        if (pModel != NULL)
         {
-            if (m_bTailTextureChanged != FALSE)
+            if (m_bTailTextureChanged)
             {
                 CResRef sTexture("");
                 ReplaceTexture(MODEL_TAIL, sTexture, m_sTailTexture, m_nTailPaletteCount,
-                               m_aTailPalette, 0, m_nTailPaletteStart);
+                               m_aTailPalette, FALSE, m_nTailPaletteStart);
                 return TRUE;
             }
             pModel->RestoreTexture();
@@ -300,13 +300,13 @@ BOOL CSWCAnimBaseTW::RestoreTexture(unsigned char nModel)
     if (nModel == MODEL_WINGS)
     {
         pModel = m_pWings;
-        if (pModel != 0)
+        if (pModel != NULL)
         {
-            if (m_bWingsTextureChanged != FALSE)
+            if (m_bWingsTextureChanged)
             {
                 CResRef sTexture("");
                 ReplaceTexture(MODEL_WINGS, sTexture, m_sWingsTexture, m_nWingsPaletteCount,
-                               m_aWingsPalette, 0, m_nWingsPaletteStart);
+                               m_aWingsPalette, FALSE, m_nWingsPaletteStart);
                 return TRUE;
             }
             pModel->RestoreTexture();
@@ -319,17 +319,17 @@ BOOL CSWCAnimBaseTW::RestoreTexture(unsigned char nModel)
 // PC 0x0069C5D0  Xbox 0x000C8380
 void CSWCAnimBaseTW::UnloadModel()
 {
-    if (m_pTail != 0)
+    if (m_pTail != NULL)
     {
-        m_pTail->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+        m_pTail->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
         delete m_pTail;
-        m_pTail = 0;
+        m_pTail = NULL;
     }
-    if (m_pWings != 0)
+    if (m_pWings != NULL)
     {
-        m_pWings->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+        m_pWings->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
         delete m_pWings;
-        m_pWings = 0;
+        m_pWings = NULL;
     }
     CSWCAnimBase::UnloadModel();
 }
@@ -338,21 +338,21 @@ void CSWCAnimBaseTW::UnloadModel(unsigned char nModel)
 {
     if (nModel == MODEL_TAIL)
     {
-        if (m_pTail != 0)
+        if (m_pTail != NULL)
         {
-            m_pTail->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+            m_pTail->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
             delete m_pTail;
-            m_pTail = 0;
+            m_pTail = NULL;
             return;
         }
     }
     else if (nModel == MODEL_WINGS)
     {
-        if (m_pWings != 0)
+        if (m_pWings != NULL)
         {
-            m_pWings->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+            m_pWings->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
             delete m_pWings;
-            m_pWings = 0;
+            m_pWings = NULL;
             return;
         }
     }
@@ -366,27 +366,27 @@ BOOL CSWCAnimBaseTW::SetEnvMap(int nType, BOOL bStore, const CResRef& sMap)
     if (nType != 0)
     {
         sMap.CopyToString(szEnvMap);
-        if (m_pTail != 0)
+        if (m_pTail != NULL)
         {
             m_pTail->SetEnvironmentMap(szEnvMap);
         }
-        if (m_pWings != 0)
+        if (m_pWings != NULL)
         {
             m_pWings->SetEnvironmentMap(szEnvMap);
         }
     }
     else
     {
-        if (m_pTail != 0)
+        if (m_pTail != NULL)
         {
             m_pTail->SetEnvironmentMap("");
         }
-        if (m_pWings != 0)
+        if (m_pWings != NULL)
         {
             m_pWings->SetEnvironmentMap("");
         }
     }
-    if (bStore != FALSE)
+    if (bStore)
     {
         m_sTailEnvMap = sMap;
         m_bTailEnvMap = nType;
@@ -405,7 +405,7 @@ BOOL CSWCAnimBaseTW::SetEnvMap(unsigned char nModel, int nType, BOOL bStore,
     if (nModel == MODEL_TAIL)
     {
         pModel = m_pTail;
-        if (pModel != 0)
+        if (pModel != NULL)
         {
             if (nType != 0)
             {
@@ -416,7 +416,7 @@ BOOL CSWCAnimBaseTW::SetEnvMap(unsigned char nModel, int nType, BOOL bStore,
             {
                 pModel->SetEnvironmentMap("");
             }
-            if (bStore != FALSE)
+            if (bStore)
             {
                 m_sTailEnvMap = sMap;
                 m_bTailEnvMap = nType;
@@ -428,7 +428,7 @@ BOOL CSWCAnimBaseTW::SetEnvMap(unsigned char nModel, int nType, BOOL bStore,
     if (nModel == MODEL_WINGS)
     {
         pModel = m_pWings;
-        if (pModel != 0)
+        if (pModel != NULL)
         {
             if (nType != 0)
             {
@@ -439,7 +439,7 @@ BOOL CSWCAnimBaseTW::SetEnvMap(unsigned char nModel, int nType, BOOL bStore,
             {
                 pModel->SetEnvironmentMap("");
             }
-            if (bStore != FALSE)
+            if (bStore)
             {
                 m_sWingsEnvMap = sMap;
                 m_bWingsEnvMap = nType;
@@ -454,9 +454,9 @@ BOOL CSWCAnimBaseTW::RestoreEnvMap()
 {
     char szEnvMap[20];
 
-    if (m_pTail != 0)
+    if (m_pTail != NULL)
     {
-        if (m_bTailEnvMap != FALSE)
+        if (m_bTailEnvMap)
         {
             m_sTailEnvMap.CopyToString(szEnvMap);
             m_pTail->SetEnvironmentMap(szEnvMap);
@@ -466,9 +466,9 @@ BOOL CSWCAnimBaseTW::RestoreEnvMap()
             m_pTail->SetEnvironmentMap("");
         }
     }
-    if (m_pWings != 0)
+    if (m_pWings != NULL)
     {
-        if (m_bWingsEnvMap != FALSE)
+        if (m_bWingsEnvMap)
         {
             m_sWingsEnvMap.CopyToString(szEnvMap);
             m_pWings->SetEnvironmentMap(szEnvMap);
@@ -487,10 +487,10 @@ int CSWCAnimBaseTW::SetAnimationInternal(CAurObject* pObject,
     {
         fSpeed = 1.0f;
     }
-    if (m_pTail != 0 || m_pWings != 0)
+    if (m_pTail != NULL || m_pWings != NULL)
     {
         CExoString sAnimation = GetAnimationName(nAnimation);
-        if (m_pTail != 0)
+        if (m_pTail != NULL)
         {
             if (m_pTail->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags,
                                        fBlend) == 0)
@@ -498,7 +498,7 @@ int CSWCAnimBaseTW::SetAnimationInternal(CAurObject* pObject,
                 m_pTail->PlayAnimation("default", fSpeed, nFlags, fBlend);
             }
         }
-        if (m_pWings != 0)
+        if (m_pWings != NULL)
         {
             if (m_pWings->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags,
                                         fBlend) == 0)
@@ -526,7 +526,7 @@ int CSWCAnimBaseTW::SetAnimationOnSubObjectInternal(CAurObject* pObject,
     }
     else if (nModel == MODEL_TAIL)
     {
-        if (m_pTail == 0)
+        if (m_pTail == NULL)
         {
             return 0;
         }
@@ -540,7 +540,7 @@ int CSWCAnimBaseTW::SetAnimationOnSubObjectInternal(CAurObject* pObject,
     }
     else if (nModel == MODEL_WINGS)
     {
-        if (m_pWings != 0)
+        if (m_pWings != NULL)
         {
             int nResult = m_pWings->PlayAnimation(sAnimation.CStr(), fSpeed,
                                                   nFlags, fBlend);
@@ -557,8 +557,8 @@ int CSWCAnimBaseTW::SetAnimationOnSubObjectInternal(CAurObject* pObject,
 CSWCAnimBaseTW::CSWCAnimBaseTW()
 {
     m_nAnimationType = ANIMATION_TYPE_TAIL_WINGS;
-    m_pTail = 0;
-    m_pWings = 0;
+    m_pTail = NULL;
+    m_pWings = NULL;
     m_sTailTexture = "";
     m_bTailTextureChanged = FALSE;
     m_nTailPaletteCount = 0;

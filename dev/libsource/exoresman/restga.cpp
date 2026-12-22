@@ -8,9 +8,9 @@ CResTGA::CResTGA()
     m_bLoaded = FALSE;
     m_nDataSize = 0;
     m_nRLESize = 0;
-    m_pColorMap = 0;
-    m_pTGAData = 0;
-    m_pHeader = 0;
+    m_pColorMap = NULL;
+    m_pTGAData = NULL;
+    m_pHeader = NULL;
     m_bAllocSuffix = TRUE;
 }
 // PC 0x007129E0  Xbox 0x003035D0
@@ -20,7 +20,7 @@ CResTGA::~CResTGA()
 // Dead code: not in the PC executable
 BOOL CResTGA::CopyTGAData(unsigned char* pTGAData)
 {
-    if (m_bLoaded == FALSE)
+    if (!m_bLoaded)
     {
         return FALSE;
     }
@@ -30,7 +30,7 @@ BOOL CResTGA::CopyTGAData(unsigned char* pTGAData)
 // PC 0x007129F0  Xbox 0x003035E0
 BOOL CResTGA::GetTGAAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnDepth)
 {
-    if (m_pHeader == 0)
+    if (m_pHeader == NULL)
     {
         return FALSE;
     }
@@ -54,9 +54,9 @@ BOOL CResTGA::OnResourceFreed()
     m_bLoaded = FALSE;
     m_nDataSize = 0;
     m_nRLESize = 0;
-    m_pColorMap = 0;
-    m_pTGAData = 0;
-    m_pHeader = 0;
+    m_pColorMap = NULL;
+    m_pTGAData = NULL;
+    m_pHeader = NULL;
     return TRUE;
 }
 // PC 0x00712A70  Xbox 0x00303680
@@ -64,7 +64,7 @@ BOOL CResTGA::ReadColorMappedRLETGA()
 {
     unsigned char* pSource = m_pTGAData;
     m_pTGAData = new unsigned char[m_nDataSize + 10];
-    if (m_pTGAData == 0)
+    if (m_pTGAData == NULL)
     {
         return FALSE;
     }
@@ -99,25 +99,25 @@ BOOL CResTGA::ReadColorMappedRLETGA()
 // PC 0x00712CB0  Xbox 0x003038C0
 BOOL CResTGA::OnResourceServiced()
 {
-    if (m_pResource == 0)
+    if (m_pResource == NULL)
     {
         return FALSE;
     }
 
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }
 
-    if (m_pHeader != 0)
+    if (m_pHeader != NULL)
     {
         return FALSE;
     }
-    if (m_pTGAData != 0)
+    if (m_pTGAData != NULL)
     {
         return FALSE;
     }
-    if (m_pColorMap != 0)
+    if (m_pColorMap != NULL)
     {
         return FALSE;
     }
@@ -157,11 +157,11 @@ BOOL CResTGA::OnResourceServiced()
         break;
     default:
         m_pColorMap = 0;
-        m_pHeader = 0;
+        m_pHeader = NULL;
         return FALSE;
     }
 
-    if (bResult == FALSE)
+    if (!bResult)
     {
         OnResourceFreed();
         return FALSE;
@@ -190,7 +190,7 @@ BOOL CResTGA::ReadUnmappedRLETGA()
 {
     unsigned char* pSource = m_pTGAData;
     m_pTGAData = new unsigned char[m_nDataSize + 10];
-    if (m_pTGAData == 0)
+    if (m_pTGAData == NULL)
     {
         return FALSE;
     }
@@ -332,7 +332,7 @@ BOOL CResTGA::Write(const CExoString& sFileName)
     }
 
     unsigned char* pData = new unsigned char[m_nDataSize];
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         memcpy(pData, m_pTGAData, m_nDataSize);
     }

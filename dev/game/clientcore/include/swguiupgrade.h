@@ -256,7 +256,7 @@ public:
 
 inline int CSWGuiUpgradeItemSelect::GetUpgradeItemEquipped()
 {
-    if (m_pUpgradeItem != 0)
+    if (m_pUpgradeItem != NULL)
     {
         return m_pUpgradeItem->m_bShowItemSuffix;
     }

@@ -219,7 +219,7 @@ BOOL CFactionManager::LoadFactions(BOOL bAppend)
         CExoArrayList<CSWSFaction*>* pFactionList = m_pFactionList;
         i = pFactionList->num;
     }
-    for (; i < nNumRows; ++i)
+    for (; i < nNumRows; i++)
     {
         {
             CExoString sLabel("LABEL");
@@ -264,7 +264,7 @@ int CFactionManager::LoadFactionsFromSaveGame(CResGFF* pRes, CResList* pList)
         pFaction->m_nParentFactionId = nParentID;
         ResolveFactionName(sName, pFaction);
     }
-    BOOL bLoaded = LoadFactions(1);
+    BOOL bLoaded = LoadFactions(TRUE);
     return bSuccess && bLoaded;
 }
 // PC 0x0052B790  Xbox 0x0023DF80

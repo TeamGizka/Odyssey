@@ -35,7 +35,7 @@ unsigned char* CAuroraInterface::GetLayeredRaster(char* szName, int* pnWidth,
     }
     if (pTexture == NULL)
     {
-        return 0;
+        return NULL;
     }
     pTexture->GetTextureAttrib((unsigned long*)&nWidth,
                                (unsigned long*)&nHeight,
@@ -60,7 +60,7 @@ unsigned char* CAuroraInterface::GetRaster(char* szName, int* pnWidth, int* pnHe
     }
     if (pTexture == NULL)
     {
-        return 0;
+        return NULL;
     }
     pTexture->GetTextureAttrib((unsigned long*)&nWidth,
                                (unsigned long*)&nHeight, &nBitsPerPixel);
@@ -164,7 +164,7 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
 
     if (szExtension == NULL || pnSize == NULL)
     {
-        return 0;
+        return NULL;
     }
     szActualExtension = szExtension;
     if (*szExtension == '.')
@@ -238,7 +238,7 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
             return pVisibility->GetVisibilityDataPtr();
         }
     }
-    return 0;
+    return NULL;
 }
 // PC 0x0070CBD0  Xbox 0x002F72D0
 void CAuroraInterface::ReleaseResource(void* pResource, int nSize)
@@ -347,7 +347,7 @@ int CAuroraInterface::LoadTexturePack(unsigned char nPack,
     {
         return 0;
     }
-    if (g_pExoResMan->AddEncapsulatedResourceFile(sName, 2) == 0)
+    if (!g_pExoResMan->AddEncapsulatedResourceFile(sName, 2))
     {
         return 0;
     }
@@ -366,7 +366,7 @@ int CAuroraInterface::UnloadTexturePack(unsigned char nPack)
     sName = m_pCurrentTexturePack[nPack];
     if (sName.GetLength() != 0)
     {
-        if (g_pExoResMan->RemoveEncapsulatedResourceFile(sName) == 0)
+        if (!g_pExoResMan->RemoveEncapsulatedResourceFile(sName))
         {
             return 0;
         }
@@ -620,10 +620,10 @@ unsigned char* CAuroraInterface::GetCompressedRaster(char* szName, int* pnWidth,
     int nHeight;
     int nDataSize;
     float fAlpha;
-    if (GetHighestPriorityTextureFormat(szName, 1, 1, 1, 0) !=
+    if (GetHighestPriorityTextureFormat(szName, TRUE, 1, TRUE, FALSE) !=
         RESTYPE_DDS)
     {
-        return 0;
+        return NULL;
     }
     {
         CExoString sName(szName);
@@ -631,7 +631,7 @@ unsigned char* CAuroraInterface::GetCompressedRaster(char* szName, int* pnWidth,
     }
     if (pTexture == NULL)
     {
-        return 0;
+        return NULL;
     }
     pTexture->GetCompressedTextureAttrib(
         (unsigned long*)&nWidth, (unsigned long*)&nHeight, &nBitsPerPixel,
@@ -655,10 +655,10 @@ unsigned char* CAuroraInterface::GetProcessedRaster(char* szName, int* pnWidth,
         EXOLOG("CAuroraInterface::GetProcessedRaster() compressed raster %p\n", GetCompressedRaster(NULL, NULL, NULL, NULL, NULL, NULL));
     }
     CAuroraProcessedTexture* pTexture;
-    if (GetHighestPriorityTextureFormat(szName, 1, 1, 1, 1) !=
+    if (GetHighestPriorityTextureFormat(szName, TRUE, 1, TRUE, TRUE) !=
         RESTYPE_TPC)
     {
-        return 0;
+        return NULL;
     }
     {
         CExoString sName(szName);
@@ -666,7 +666,7 @@ unsigned char* CAuroraInterface::GetProcessedRaster(char* szName, int* pnWidth,
     }
     if (pTexture == NULL)
     {
-        return 0;
+        return NULL;
     }
     pTexture->GetProcessedTextureAttrib(pnWidth, pnHeight, pnBpp, pnSize,
                                         pnTXISize, pnMips, pfAlpha, pnFormat);
@@ -704,10 +704,10 @@ unsigned char* CAuroraInterface::Get16BitRaster(char* szName, int* pnWidth, int*
     int nHeight;
     float fAlpha;
     int nTextureFormat;
-    if (GetHighestPriorityTextureFormat(szName, 0, 1, 1, 0) !=
+    if (GetHighestPriorityTextureFormat(szName, FALSE, 1, TRUE, FALSE) !=
         RESTYPE_4PC)
     {
-        return 0;
+        return NULL;
     }
     {
         CExoString sName(szName);
@@ -715,7 +715,7 @@ unsigned char* CAuroraInterface::Get16BitRaster(char* szName, int* pnWidth, int*
     }
     if (pTexture == NULL)
     {
-        return 0;
+        return NULL;
     }
     pTexture->GetTextureAttrib((unsigned long*)&nWidth,
                                (unsigned long*)&nHeight, &fAlpha,
@@ -741,7 +741,7 @@ int CAuroraInterface::SetTexturePack(unsigned char nPack,
         return 0;
     }
     bSameTexturePack = sName == GetCurrentTexturePack(nPack);
-    if (bSameTexturePack != FALSE)
+    if (bSameTexturePack)
     {
         return 1;
     }
@@ -769,7 +769,7 @@ void CAuroraInterface::RequestModel(char* szName)
     }
     if (pModel != NULL)
     {
-        if (bNew != FALSE)
+        if (bNew)
         {
             if (pPosition != NULL)
             {

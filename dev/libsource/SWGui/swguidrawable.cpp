@@ -601,25 +601,25 @@ void CSWGuiBorder::FillTile(int nHeight, int nWidth, int nX, int nY,
             nWidth -= nWidthExtra * nColumns;
             int nHeightRemainder = nHeight;
             int nDrawX = nX;
-            for (int nColumn = 0; nColumn < nColumns; ++nColumn)
+            for (int nColumn = 0; nColumn < nColumns; nColumn++)
             {
                 int nTileWidth = nImageWidth + nWidthExtra;
                 if (nWidth != 0)
                 {
-                    --nWidth;
-                    ++nTileWidth;
+                    nWidth--;
+                    nTileWidth++;
                 }
                 if (nRows != 0)
                 {
                     nHeight = nHeightRemainder;
                     int nDrawY = nY;
-                    for (int nRow = 0; nRow < nRows; ++nRow)
+                    for (int nRow = 0; nRow < nRows; nRow++)
                     {
                         int nTileHeight = nImageHeight + nHeightExtra;
                         if (nHeight != 0)
                         {
-                            --nHeight;
-                            ++nTileHeight;
+                            nHeight--;
+                            nTileHeight++;
                         }
                         m_pFillImage->Draw(nDrawX, nDrawY, nTileWidth,
                                           nTileHeight, 0, fRotation, vColor,
@@ -638,13 +638,13 @@ void CSWGuiBorder::FillTile(int nHeight, int nWidth, int nX, int nY,
         else if (nRows != 0)
         {
             int nDrawY = nY;
-            for (int nRow = 0; nRow < nRows; ++nRow)
+            for (int nRow = 0; nRow < nRows; nRow++)
             {
                 int nTileHeight = nImageHeight + nHeightExtra;
                 if (nHeight != 0)
                 {
-                    --nHeight;
-                    ++nTileHeight;
+                    nHeight--;
+                    nTileHeight++;
                 }
                 m_pFillImage->Draw(nX, nDrawY, nWidth, nTileHeight,
                                   0, fRotation, vColor, fAlpha);
@@ -767,9 +767,9 @@ void CSWGuiBorder::Draw(float fElapsed)
         int nRight = m_cExtent.m_nWidth + m_cExtent.m_nLeft - nCornerWidth;
         int nBottom = m_cExtent.m_nTop + m_cExtent.m_nHeight - nCornerHeight;
         if (nRows == 0 && m_cExtent.m_nHeight % 2 != 0)
-            --nBottom;
+            nBottom--;
         if (nColumns == 0 && m_cExtent.m_nWidth % 2 != 0)
-            --nRight;
+            nRight--;
         nBottomHeight = m_cExtent.m_nTop + m_cExtent.m_nHeight - nBottom;
         nRightWidth = m_cExtent.m_nWidth + m_cExtent.m_nLeft - nRight;
 
@@ -784,13 +784,13 @@ void CSWGuiBorder::Draw(float fElapsed)
 
         if (m_pEdgeImage != NULL)
         {
-            for (int nColumn = 0; nColumn < nColumns; ++nColumn)
+            for (int nColumn = 0; nColumn < nColumns; nColumn++)
             {
                 int nTileWidth = nEdgeWidth + nWidthExtra;
                 if (nWidth != 0)
                 {
-                    ++nTileWidth;
-                    --nWidth;
+                    nTileWidth++;
+                    nWidth--;
                 }
                 m_pEdgeImage->DrawBuffered(nX, m_cExtent.m_nTop,
                     nTileWidth, nCornerHeight, 0, 0.0f, m_cParams.m_vColor, fBorderAlpha);
@@ -798,13 +798,13 @@ void CSWGuiBorder::Draw(float fElapsed)
                     nTileWidth, nBottomHeight, 0, 180.0f, m_cParams.m_vColor, fBorderAlpha);
                 nX += nTileWidth;
             }
-            for (int nRow = 0; nRow < nRows; ++nRow)
+            for (int nRow = 0; nRow < nRows; nRow++)
             {
                 int nTileHeight = nEdgeWidth + nHeightExtra;
                 if (nHeight != 0)
                 {
-                    ++nTileHeight;
-                    --nHeight;
+                    nTileHeight++;
+                    nHeight--;
                 }
                 m_pEdgeImage->DrawBuffered(m_cExtent.m_nLeft, nY,
                     nCornerWidth, nTileHeight, 0, 90.0f, m_cParams.m_vColor, fBorderAlpha);

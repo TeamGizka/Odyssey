@@ -222,7 +222,7 @@ int CScriptCompilerInternal::GenerateIdentifierList()
             m_pcIdentifierList[m_nOccupiedIdentifiers].m_nBinaryDestinationStart = -1;
             m_pcIdentifierList[m_nOccupiedIdentifiers].m_nBinaryDestinationFinish = -1;
 
-            ++m_nOccupiedIdentifiers;
+            m_nOccupiedIdentifiers++;
             if (m_nOccupiedIdentifiers >= CSCRIPTCOMPILER_MAX_IDENTIFIERS)
             {
                 return STRREF_CSCRIPTCOMPILER_ERROR_IDENTIFIER_LIST_FULL;
@@ -263,7 +263,7 @@ int CScriptCompilerInternal::GenerateIdentifierList()
         if (m_nIdentifierListState == CSCRIPTCOMPILER_IDENT_STATE_DEFINE_NUM_ENGINE_STRUCTURE)
         {
             int nValue = 0;
-            for (nCount = 0; nCount < m_nTokenCharacters; ++nCount)
+            for (nCount = 0; nCount < m_nTokenCharacters; nCount++)
             {
                 nValue = nValue * 10 + (m_pchToken[nCount] - '0');
             }
@@ -286,7 +286,7 @@ int CScriptCompilerInternal::GenerateIdentifierList()
             }
 
             m_pbEngineDefinedStructureValid = new BOOL[nValue];
-            for (int nStructure = 0; nStructure < nValue; ++nStructure)
+            for (int nStructure = 0; nStructure < nValue; nStructure++)
             {
                 m_pbEngineDefinedStructureValid[nStructure] = FALSE;
             }
@@ -301,7 +301,7 @@ int CScriptCompilerInternal::GenerateIdentifierList()
             return 0;
         }
 
-        if (m_bCompileIdentifierConstants == FALSE &&
+        if (!m_bCompileIdentifierConstants &&
             m_nIdentifierListState == CSCRIPTCOMPILER_IDENT_STATE_BEFORE_CONSTANT_IDENTIFIER)
         {
             return 0;
@@ -335,11 +335,11 @@ int CScriptCompilerInternal::GenerateIdentifierList()
         if (m_pchToken[nCount] == '-')
         {
             nSign *= -1;
-            ++nCount;
+            nCount++;
         }
 
         int nValue = 0;
-        for (; nCount < m_nTokenCharacters; ++nCount)
+        for (; nCount < m_nTokenCharacters; nCount++)
         {
             nValue = nValue * 10 + (m_pchToken[nCount] - '0');
         }
@@ -371,7 +371,7 @@ int CScriptCompilerInternal::GenerateIdentifierList()
 
     if (m_nTokenStatus == CSCRIPTCOMPILER_TOKEN_FLOAT)
     {
-        if (m_bCompileIdentifierConstants == FALSE &&
+        if (!m_bCompileIdentifierConstants &&
             m_nIdentifierListState == CSCRIPTCOMPILER_IDENT_STATE_BEFORE_CONSTANT_IDENTIFIER)
         {
             return 0;
@@ -442,7 +442,7 @@ int CScriptCompilerInternal::GenerateIdentifierList()
 
     if (m_nTokenStatus == CSCRIPTCOMPILER_TOKEN_STRING)
     {
-        if (m_bCompileIdentifierConstants == FALSE &&
+        if (!m_bCompileIdentifierConstants &&
             m_nIdentifierListState == CSCRIPTCOMPILER_IDENT_STATE_BEFORE_CONSTANT_IDENTIFIER)
         {
             return 0;
@@ -532,7 +532,7 @@ int CScriptCompilerInternal::GenerateIdentifierList()
         int nLoc = m_nOccupiedIdentifiers - 1;
         int nLoc2 = m_pcIdentifierList[nLoc].m_nParameters - 1;
         m_pcIdentifierList[nLoc].m_pbOptionalParameters[nLoc2] = TRUE;
-        for (int nLoc3 = 0; nLoc3 < 3; ++nLoc3)
+        for (int nLoc3 = 0; nLoc3 < 3; nLoc3++)
         {
             m_pcIdentifierList[nLoc].m_pfOptionalParameterVectorData[nLoc2 * 3 + nLoc3] = 0.0f;
         }
@@ -569,21 +569,21 @@ int CScriptCompilerInternal::GenerateIdentifierList()
             int nLoc2 = m_pcIdentifierList[nLoc].m_nParameters - 1;
 
             m_pcIdentifierList[nLoc].m_nIdIdentifier = m_nPredefinedIdentifierOrder;
-            ++m_nPredefinedIdentifierOrder;
+            m_nPredefinedIdentifierOrder++;
             m_pcIdentifierList[nLoc].m_bImplementationInPlace = TRUE;
 
             m_pcIdentifierList[nLoc].m_nNonOptionalParameters = 0;
             for (int nParameter = nLoc2;
                  nParameter >= 0 && m_pcIdentifierList[nLoc].m_nNonOptionalParameters == 0;
-                 --nParameter)
+                 nParameter--)
             {
-                if (m_pcIdentifierList[nLoc].m_pbOptionalParameters[nParameter] == FALSE)
+                if (!m_pcIdentifierList[nLoc].m_pbOptionalParameters[nParameter])
                 {
                     m_pcIdentifierList[nLoc].m_nNonOptionalParameters = nParameter + 1;
                 }
             }
         }
-        ++m_nMaxPredefinedIdentifierId;
+        m_nMaxPredefinedIdentifierId++;
 
         m_nIdentifierListState = CSCRIPTCOMPILER_IDENT_STATE_START_OF_LINE;
         return 0;
@@ -668,12 +668,12 @@ int CScriptCompilerInternal::ParseIdentifierFile()
         {
             if (ch == '\n')
             {
-                ++m_nLines;
+                m_nLines++;
                 m_nCharacterOnLine = 1;
             }
             else
             {
-                ++m_nCharacterOnLine;
+                m_nCharacterOnLine++;
             }
 
             ch = chNext;
@@ -687,8 +687,8 @@ int CScriptCompilerInternal::ParseIdentifierFile()
                 chNext = pScript[i];
             }
 
-            --nParseCharacterReturn;
-            ++i;
+            nParseCharacterReturn--;
+            i++;
         }
     }
 

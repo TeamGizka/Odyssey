@@ -56,7 +56,7 @@ inline void CSWActionNode::Clear()
 // PC 0x005CA0D0  Xbox 0x002447C0
 void CSWSPlayerLastUpdateObject::ClearActionQueue()
 {
-    for (int i = 0; i < 10; ++i)
+    for (int i = 0; i < 10; i++)
     {
         m_aActions[i].Clear();
     }

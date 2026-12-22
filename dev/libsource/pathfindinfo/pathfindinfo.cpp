@@ -34,28 +34,28 @@ Vector normalize(const Vector& vector);
 // PC 0x005D00A0  Xbox 0x0015D090
 void CPathfindInformation::ResetInterTileSearchData()
 {
-    if (m_pTileOpen != 0)
+    if (m_pTileOpen != NULL)
     {
         delete m_pTileOpen;
     }
-    if (m_pTileClosed != 0)
+    if (m_pTileClosed != NULL)
     {
         delete m_pTileClosed;
     }
-    if (m_pTileParent != 0)
+    if (m_pTileParent != NULL)
     {
         delete m_pTileParent;
     }
-    if (m_pTileCost != 0)
+    if (m_pTileCost != NULL)
     {
         delete m_pTileCost;
     }
     m_nField_C0 = 0;
-    m_pTileOpen = 0;
-    m_pTileClosed = 0;
+    m_pTileOpen = NULL;
+    m_pTileClosed = NULL;
     m_nField_CC = 0;
-    m_pTileParent = 0;
-    m_pTileCost = 0;
+    m_pTileParent = NULL;
+    m_pTileCost = NULL;
     ResetIntraTileSearchData();
 }
 // PC 0x005D0160  Xbox 0x0015D630
@@ -76,7 +76,7 @@ int CAvoidCreature::FindEntryAndExit(CPathfindInformation* pInfo)
         pPoint = &pWayPoints[nPoint];
         vTo = Vector(pPoint[0], pPoint[1], 0.0f);
         Vector vIntersection;
-        for (int nSide = 0; nSide < 6; ++nSide)
+        for (int nSide = 0; nSide < 6; nSide++)
         {
             Vector vFromFirst = vFrom - m_vHexPoints[nSide];
             Vector vFromSecond = vFrom - m_vHexPoints[(nSide + 1) % 6];
@@ -100,7 +100,7 @@ int CAvoidCreature::FindEntryAndExit(CPathfindInformation* pInfo)
                     m_nExitSide = nSide;
                     m_nExitSegment = nPoint / 2;
                     m_vExitPoint = vTo;
-                    ++nIntersections;
+                    nIntersections++;
                 }
             }
             if (IntersectLineSegments2d(vFrom, vTo, m_vHexPoints[nSide],
@@ -122,7 +122,7 @@ int CAvoidCreature::FindEntryAndExit(CPathfindInformation* pInfo)
                     m_nExitSide = nSide;
                     m_nExitSegment = nPoint / 2;
                     m_vExitPoint = vIntersection;
-                    ++nIntersections;
+                    nIntersections++;
                     break;
                 }
             }
@@ -143,7 +143,7 @@ int CAvoidCreature::FindEntryAndExit(CPathfindInformation* pInfo)
             m_nEntrySide = GetClosestPointTo(vPoint);
             m_nEntrySegment = max((pInfo->m_nCurrentWayPoint - 2) / 2, 0);
             m_vEntryPoint = m_vHexPoints[m_nEntrySide];
-            ++nIntersections;
+            nIntersections++;
         }
         if (m_nExitSide == -1)
         {
@@ -152,7 +152,7 @@ int CAvoidCreature::FindEntryAndExit(CPathfindInformation* pInfo)
             m_nExitSide = GetClosestPointTo(vPoint);
             m_nExitSegment = pInfo->m_nWayPointCount / 2;
             m_vExitPoint = m_vHexPoints[m_nExitSide];
-            ++nIntersections;
+            nIntersections++;
         }
         bFound = nIntersections >= 2;
         equal(m_vExitPoint, m_vEntryPoint);
@@ -172,7 +172,7 @@ Vector* CAvoidCreature::FindPath(int& nPoints)
         nPoints = 2;
         return pPath;
     }
-    if (m_bAvoidLeft != FALSE)
+    if (m_bAvoidLeft)
     {
         return FindPath_Left(nPoints);
     }
@@ -203,29 +203,29 @@ void CPathfindInformation::HandlePathfindError(int nError, char* szMessage)
 // PC 0x005CEB70  Xbox 0x0015BA60
 void CPathfindInformation::DeleteFirstTileFValueAlternatives()
 {
-    if (m_pcFirstTileFValueComputedAlternatives != 0)
+    if (m_pcFirstTileFValueComputedAlternatives != NULL)
     {
         for (int i = 0; i < m_nFirstTileCount; i++)
         {
-            if (m_pcFirstTileFValueComputedAlternatives[i] != 0)
+            if (m_pcFirstTileFValueComputedAlternatives[i] != NULL)
             {
                 delete m_pcFirstTileFValueComputedAlternatives[i];
-                m_pcFirstTileFValueComputedAlternatives[i] = 0;
+                m_pcFirstTileFValueComputedAlternatives[i] = NULL;
             }
         }
-        if (m_pFirstTileFValue != 0)
+        if (m_pFirstTileFValue != NULL)
         {
             delete m_pFirstTileFValue;
-            m_pFirstTileFValue = 0;
+            m_pFirstTileFValue = NULL;
         }
-        if (m_pFirstTileFValue2 != 0)
+        if (m_pFirstTileFValue2 != NULL)
         {
             delete m_pFirstTileFValue2;
-            m_pFirstTileFValue2 = 0;
+            m_pFirstTileFValue2 = NULL;
         }
         m_nFirstTileCount = 0;
         delete m_pcFirstTileFValueComputedAlternatives;
-        m_pcFirstTileFValueComputedAlternatives = 0;
+        m_pcFirstTileFValueComputedAlternatives = NULL;
     }
 }
 
@@ -237,18 +237,18 @@ const int CAvoidCreature::AVOIDCREATURE_ENDINHEX = -2;
 // Dead code: not in the PC executable
 void CPathfindInformation::ResetIntraTileSearchData()
 {
-    if (m_pcFirstTileFValueComputedAlternatives != 0)
+    if (m_pcFirstTileFValueComputedAlternatives != NULL)
     {
         DeleteFirstTileFValueAlternatives();
     }
     m_nField_D8 = 0;
     m_nField_DC = 0;
     m_nField_E0 = 0;
-    if (m_pField_F4 != 0)
+    if (m_pField_F4 != NULL)
     {
         delete m_pField_F4;
     }
-    m_pField_F4 = 0;
+    m_pField_F4 = NULL;
 }
 // Dead code: not in the PC executable
 void CPathfindInformation::GetFirstTileFValueAlternatives(
@@ -271,7 +271,7 @@ void CPathfindInformation::SetFirstTileFValueAlternatives(
 // Dead code: not in the PC executable
 void CPathfindInformation::CreateFirstTileFValueAlternatives(int nCount)
 {
-    if (m_pcFirstTileFValueComputedAlternatives != 0)
+    if (m_pcFirstTileFValueComputedAlternatives != NULL)
     {
         DeleteFirstTileFValueAlternatives();
     }
@@ -279,7 +279,7 @@ void CPathfindInformation::CreateFirstTileFValueAlternatives(int nCount)
         new CPathfindInfoIntraTileSuccessors*[nCount];
     for (int i = 0; i < nCount; i++)
     {
-        m_pcFirstTileFValueComputedAlternatives[i] = 0;
+        m_pcFirstTileFValueComputedAlternatives[i] = NULL;
     }
     m_pFirstTileFValue = new int[nCount];
     m_pFirstTileFValue2 = new int[nCount];
@@ -373,7 +373,7 @@ int CAvoidCreature::InsertPathSegmentBetween(int nFirstSegment,
         pPoints[nDst++] = pOldPoints[2 * k];
         pPoints[nDst++] = pOldPoints[2 * k + 1];
     }
-    pInfo->m_pWayPoints = 0;
+    pInfo->m_pWayPoints = NULL;
     pInfo->m_nWayPointCount = 0;
     delete pOldPoints;
     pInfo->m_pWayPoints = pPoints;
@@ -383,93 +383,93 @@ int CAvoidCreature::InsertPathSegmentBetween(int nFirstSegment,
 // PC 0x005CEDE0  Xbox 0x0015BE70
 void CPathfindInformation::Shutdown()
 {
-    if (m_pWayPoints != 0)
+    if (m_pWayPoints != NULL)
     {
         delete m_pWayPoints;
     }
-    if (m_pWayPointsTemp != 0)
+    if (m_pWayPointsTemp != NULL)
     {
         delete m_pWayPointsTemp;
     }
-    if (m_pAreaPath != 0)
+    if (m_pAreaPath != NULL)
     {
         delete m_pAreaPath;
     }
-    if (m_pAreaPathCost != 0)
+    if (m_pAreaPathCost != NULL)
     {
         delete m_pAreaPathCost;
     }
-    if (m_pAreaList != 0)
+    if (m_pAreaList != NULL)
     {
         delete m_pAreaList;
     }
-    if (m_pTileOpen != 0)
+    if (m_pTileOpen != NULL)
     {
         delete m_pTileOpen;
     }
-    if (m_pTileClosed != 0)
+    if (m_pTileClosed != NULL)
     {
         delete m_pTileClosed;
     }
-    if (m_pTileParent != 0)
+    if (m_pTileParent != NULL)
     {
         delete m_pTileParent;
     }
-    if (m_pTileCost != 0)
+    if (m_pTileCost != NULL)
     {
         delete m_pTileCost;
     }
-    if (m_pcFirstTileFValueComputedAlternatives != 0)
+    if (m_pcFirstTileFValueComputedAlternatives != NULL)
     {
         DeleteFirstTileFValueAlternatives();
     }
-    if (m_pFirstTileFValue != 0)
+    if (m_pFirstTileFValue != NULL)
     {
         delete m_pFirstTileFValue;
-        m_pFirstTileFValue = 0;
+        m_pFirstTileFValue = NULL;
     }
-    if (m_pFirstTileFValue2 != 0)
+    if (m_pFirstTileFValue2 != NULL)
     {
         delete m_pFirstTileFValue2;
-        m_pFirstTileFValue2 = 0;
+        m_pFirstTileFValue2 = NULL;
     }
-    if (m_pGridTransTable != 0)
+    if (m_pGridTransTable != NULL)
     {
         delete m_pGridTransTable;
-        m_pGridTransTable = 0;
+        m_pGridTransTable = NULL;
     }
-    if (m_pfSmoothIntermediatePoints != 0)
+    if (m_pfSmoothIntermediatePoints != NULL)
     {
         delete m_pfSmoothIntermediatePoints;
-        m_pfSmoothIntermediatePoints = 0;
+        m_pfSmoothIntermediatePoints = NULL;
     }
-    if (m_pPathPointDFSPath != 0)
+    if (m_pPathPointDFSPath != NULL)
     {
         delete m_pPathPointDFSPath;
-        m_pPathPointDFSPath = 0;
+        m_pPathPointDFSPath = NULL;
     }
-    m_pPathPointDFSPath = 0;
-    if (m_pfSmoothFirstPoints != 0)
+    m_pPathPointDFSPath = NULL;
+    if (m_pfSmoothFirstPoints != NULL)
     {
         m_nSmoothFirstCount = 0;
         delete m_pfSmoothFirstPoints;
-        m_pfSmoothFirstPoints = 0;
+        m_pfSmoothFirstPoints = NULL;
     }
-    m_pfSmoothFirstPoints = 0;
-    if (m_pfSmoothSecondPoints != 0)
+    m_pfSmoothFirstPoints = NULL;
+    if (m_pfSmoothSecondPoints != NULL)
     {
         m_nSmoothSecondCount = 0;
         delete m_pfSmoothSecondPoints;
-        m_pfSmoothSecondPoints = 0;
+        m_pfSmoothSecondPoints = NULL;
     }
-    m_pfSmoothSecondPoints = 0;
-    if (m_pfSmoothFinalPoints != 0)
+    m_pfSmoothSecondPoints = NULL;
+    if (m_pfSmoothFinalPoints != NULL)
     {
         m_nSmoothFinalCount = 0;
         delete m_pfSmoothFinalPoints;
-        m_pfSmoothFinalPoints = 0;
+        m_pfSmoothFinalPoints = NULL;
     }
-    m_pfSmoothFinalPoints = 0;
+    m_pfSmoothFinalPoints = NULL;
 }
 // PC 0x005CEFA0  Xbox 0x0015C010
 void CPathfindInformation::ResetGridSearchData()
@@ -487,11 +487,11 @@ void CPathfindInformation::ResetGridSearchData()
     m_fField_164 = 700.0f;
     m_nGridTransTableDepth = 0;
     m_nGridDFSBestPathLength = 0;
-    if (m_pGridDFSBestPath != 0)
+    if (m_pGridDFSBestPath != NULL)
     {
         delete m_pGridDFSBestPath;
     }
-    m_pGridDFSBestPath = 0;
+    m_pGridDFSBestPath = NULL;
     m_nGridDFSBestDistance = 700;
     m_fPathPointDFSBestDistance = 100000.0f;
 }
@@ -500,18 +500,18 @@ void CPathfindInformation::ResetWayPointData()
 {
     Vector vOrigin;
     Vector vDirection;
-    if (m_pWayPoints != 0)
+    if (m_pWayPoints != NULL)
     {
         delete m_pWayPoints;
     }
-    if (m_pWayPointsTemp != 0)
+    if (m_pWayPointsTemp != NULL)
     {
         delete m_pWayPointsTemp;
     }
     m_nWayPointCount = 0;
-    m_pWayPoints = 0;
+    m_pWayPoints = NULL;
     m_nWayPointTempCount = 0;
-    m_pWayPointsTemp = 0;
+    m_pWayPointsTemp = NULL;
     m_nCurrentWayPoint = 0;
     m_bWayPointCut = FALSE;
     m_nWayPointCutRemaining = 0;
@@ -539,11 +539,11 @@ void CPathfindInformation::ResetPathPointSearchData()
     m_vPathPointEnd = vEnd;
     m_fPathPointSearchBound = 0;
     m_nPathPointDFSBestPathLength = 0;
-    if (m_pPathPointDFSBestPath != 0)
+    if (m_pPathPointDFSBestPath != NULL)
     {
         delete m_pPathPointDFSBestPath;
     }
-    m_pPathPointDFSBestPath = 0;
+    m_pPathPointDFSBestPath = NULL;
     m_fPathPointDFSBestScore = 700.0f;
     m_fPathPointDFSBestDistance = 3.402823466e+38f;
 }
@@ -739,7 +739,7 @@ CPathfindInformation::~CPathfindInformation()
 int CAvoidCreature::PlotPathAroundCreature(CSWSCreature* pCreature,
                                            CSWSCreature* pAvoidCreature)
 {
-    ++nPlotPathAroundCreatureCount;
+    nPlotPathAroundCreatureCount++;
     pCreature->GetPathfindInformation()->SetBlockingCreature(pAvoidCreature->GetId());
     pCreature->GetPathfindInformation()->m_vBlockingCreaturePosition = pAvoidCreature->m_vPosition;
 
@@ -749,10 +749,10 @@ int CAvoidCreature::PlotPathAroundCreature(CSWSCreature* pCreature,
     int nSecondPoints = 0;
     CExoString sFailureScript("k_def_pathfail01");
 
-    for (int i = 0; i < pCreature->GetPathfindInformation()->m_nWayPointCount; ++i)
+    for (int i = 0; i < pCreature->GetPathfindInformation()->m_nWayPointCount; i++)
     {
     }
-    if (pAvoidCreature->GetReputation(pCreature->GetId(), 0) <= CSWSObject::MAX_HOSTILE_REPUTATION)
+    if (pAvoidCreature->GetReputation(pCreature->GetId(), FALSE) <= CSWSObject::MAX_HOSTILE_REPUTATION)
     {
         pCreature->GetPathfindInformation()->m_oidFoundEnemyCreature = pAvoidCreature->GetId();
         g_pVirtualMachine->RunScript(&sFailureScript, pCreature->GetId(),
@@ -857,7 +857,7 @@ int CAvoidCreature::PlotPathAroundCreature(CSWSCreature* pCreature,
         if (oidFirstBlocker != OBJECT_INVALID)
         {
             CSWSCreature* pBlocker = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidFirstBlocker);
-            if (pBlocker != NULL && pBlocker->GetReputation(pCreature->GetId(), 0) <= CSWSObject::MAX_HOSTILE_REPUTATION)
+            if (pBlocker != NULL && pBlocker->GetReputation(pCreature->GetId(), FALSE) <= CSWSObject::MAX_HOSTILE_REPUTATION)
             {
                 pCreature->GetPathfindInformation()->m_oidFoundEnemyCreature = oidFirstBlocker;
                 g_pVirtualMachine->RunScript(&sFailureScript, pCreature->GetId(),
@@ -886,7 +886,7 @@ int CAvoidCreature::PlotPathAroundCreature(CSWSCreature* pCreature,
         if (oidSecondBlocker != OBJECT_INVALID)
         {
             CSWSCreature* pBlocker = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidSecondBlocker);
-            if (pBlocker != NULL && pBlocker->GetReputation(pCreature->GetId(), 0) <= CSWSObject::MAX_HOSTILE_REPUTATION)
+            if (pBlocker != NULL && pBlocker->GetReputation(pCreature->GetId(), FALSE) <= CSWSObject::MAX_HOSTILE_REPUTATION)
             {
                 pCreature->GetPathfindInformation()->m_oidFoundEnemyCreature = oidSecondBlocker;
                 g_pVirtualMachine->RunScript(&sFailureScript, pCreature->GetId(),
@@ -895,7 +895,7 @@ int CAvoidCreature::PlotPathAroundCreature(CSWSCreature* pCreature,
         }
         bResult = AVOIDCREATURE_SUCSESS;
     }
-    for (int j = 0; j < pCreature->GetPathfindInformation()->m_nWayPointCount; ++j)
+    for (int j = 0; j < pCreature->GetPathfindInformation()->m_nWayPointCount; j++)
     {
     }
     if (pFirstPath != NULL)
@@ -911,7 +911,7 @@ int CAvoidCreature::PlotPathAroundCreature(CSWSCreature* pCreature,
 // PC 0x005D0CE0  Xbox 0x0015E220
 CPathfindInformation::CPathfindInformation()
 {
-    m_pGridDFSBestPath = 0;
+    m_pGridDFSBestPath = NULL;
     m_oidIgnoreCreature = OBJECT_INVALID;
     Initialize();
     return;
@@ -919,19 +919,19 @@ CPathfindInformation::CPathfindInformation()
 // PC 0x005D0E00  Xbox 0x0015E390
 void CPathfindInformation::ResetInterAreaPathSearchData()
 {
-    if (m_pAreaPath != 0)
+    if (m_pAreaPath != NULL)
     {
         delete m_pAreaPath;
     }
-    if (m_pAreaPathCost != 0)
+    if (m_pAreaPathCost != NULL)
     {
         delete m_pAreaPathCost;
     }
     m_bAreaPathFound = FALSE;
     m_bAreaLegStarted = FALSE;
     m_nAreaPathLength = 0;
-    m_pAreaPath = 0;
-    m_pAreaPathCost = 0;
+    m_pAreaPath = NULL;
+    m_pAreaPathCost = NULL;
     ResetGridSearchData();
     ResetWayPointData();
     ResetInterTileSearchData();
@@ -940,16 +940,16 @@ void CPathfindInformation::ResetInterAreaPathSearchData()
 // PC 0x005D0E70  Xbox 0x0015E400
 void CPathfindInformation::ResetInterAreaSearchData()
 {
-    if (m_pAreaList != 0)
+    if (m_pAreaList != NULL)
     {
         delete m_pAreaList;
     }
     m_bReversePoints = FALSE;
     m_bUnsmoothedPath = FALSE;
-    m_bInterTileOnly = 0;
+    m_bInterTileOnly = FALSE;
     m_bGenerateClosestPointPath = FALSE;
     m_nAreaListCount = 0;
-    m_pAreaList = 0;
+    m_pAreaList = NULL;
     m_bFullComplete = TRUE;
     ResetInterAreaPathSearchData();
 }
@@ -980,10 +980,10 @@ void CPathfindInformation::Initialize()
     m_fPersonalSpace = 0.6f;
     m_fCreaturePersonalSpace = 0.6f;
     m_fCameraSpace = 0.6f;
-    m_bClientMoving = 0;
+    m_bClientMoving = FALSE;
     m_fHeight = 0.5f;
     m_bUnsmoothedPath = FALSE;
-    m_bInterTileOnly = 0;
+    m_bInterTileOnly = FALSE;
     m_bGenerateClosestPointPath = FALSE;
     m_bUsePlotGridPath = FALSE;
     m_oidSelf = OBJECT_INVALID;
@@ -1007,31 +1007,31 @@ void CPathfindInformation::Initialize()
     m_bReversePoints = FALSE;
     m_bFullComplete = TRUE;
     m_nWayPointCount = 0;
-    m_pWayPoints = 0;
+    m_pWayPoints = NULL;
     m_nWayPointTempCount = 0;
-    m_pWayPointsTemp = 0;
+    m_pWayPointsTemp = NULL;
     m_nCurrentWayPoint = 0;
     m_bAreaPathFound = FALSE;
     m_bAreaLegStarted = FALSE;
     m_nAreaPathLength = 0;
-    m_pAreaPath = 0;
-    m_pAreaPathCost = 0;
+    m_pAreaPath = NULL;
+    m_pAreaPathCost = NULL;
     m_nAreaListCount = 0;
-    m_pAreaList = 0;
+    m_pAreaList = NULL;
     m_nField_C0 = 0;
-    m_pTileOpen = 0;
-    m_pTileClosed = 0;
+    m_pTileOpen = NULL;
+    m_pTileClosed = NULL;
     m_nField_CC = 0;
-    m_pTileParent = 0;
-    m_pTileCost = 0;
+    m_pTileParent = NULL;
+    m_pTileCost = NULL;
     m_nField_D8 = 0;
     m_nField_DC = 0;
     m_nField_E0 = 0;
     m_nFirstTileCount = 0;
-    m_pcFirstTileFValueComputedAlternatives = 0;
-    m_pField_F4 = 0;
-    m_pFirstTileFValue = 0;
-    m_pFirstTileFValue2 = 0;
+    m_pcFirstTileFValueComputedAlternatives = NULL;
+    m_pField_F4 = NULL;
+    m_pFirstTileFValue = NULL;
+    m_pFirstTileFValue2 = NULL;
     m_nMovementRate = 0;
     m_bWayPointCut = FALSE;
     m_nWayPointCutCount = 0;
@@ -1040,45 +1040,45 @@ void CPathfindInformation::Initialize()
     m_vWayPointDirection = Vector(1.0f, 0.0f, 0.0f);
     m_fField_164 = 700.0f;
     m_nGridTransTableDepth = 0;
-    m_pGridTransTable = 0;
+    m_pGridTransTable = NULL;
     m_vGridStart = Vector();
     m_vGridEnd = Vector();
     m_nGridDFSBestPathLength = 0;
-    if (m_pGridDFSBestPath != 0)
+    if (m_pGridDFSBestPath != NULL)
     {
         delete m_pGridDFSBestPath;
     }
     m_nStartPathPoint = -1;
     m_nEndPathPoint = -1;
-    m_pGridDFSBestPath = 0;
+    m_pGridDFSBestPath = NULL;
     m_nGridDFSBestDistance = 700;
     m_fPathPointDFSBestDistance = 100000.0f;
     m_oidIgnoreDoor = OBJECT_INVALID;
-    m_pPathPointDFSPath = 0;
+    m_pPathPointDFSPath = NULL;
     m_nPathPointDFSDepth = 0;
-    m_pPathPointTransTable = 0;
+    m_pPathPointTransTable = NULL;
     m_fPathPointSearchBound = 0;
     m_nPathPointDFSBestPathLength = 0;
-    m_pPathPointDFSBestPath = 0;
+    m_pPathPointDFSBestPath = NULL;
     m_nPathPointState = 1;
     m_bUsePlotGridPath = FALSE;
     m_bWalkStraightLineOnly = FALSE;
     m_bField_1A0 = 0;
     m_bIgnoreCreatures = FALSE;
-    m_pfSmoothIntermediatePoints = 0;
-    m_pfPathPointStartPoints = 0;
-    m_pfPathPointEndPoints = 0;
+    m_pfSmoothIntermediatePoints = NULL;
+    m_pfPathPointStartPoints = NULL;
+    m_pfPathPointEndPoints = NULL;
     m_bForceLocationUpdate = FALSE;
     m_bStopAtUseRange = FALSE;
     m_nAvoidSide = 0;
     SetBlockingCreature(OBJECT_INVALID);
     m_oidFoundEnemyCreature = OBJECT_INVALID;
     m_nSmoothFirstCount = 0;
-    m_pfSmoothFirstPoints = 0;
+    m_pfSmoothFirstPoints = NULL;
     m_nSmoothSecondCount = 0;
     m_nSmoothFinalCount = 0;
-    m_pfSmoothSecondPoints = 0;
-    m_pfSmoothFinalPoints = 0;
+    m_pfSmoothSecondPoints = NULL;
+    m_pfSmoothFinalPoints = NULL;
     m_fTargetUseRange = 0.0f;
     m_oidUseTarget = OBJECT_INVALID;
     m_bTimeout = FALSE;

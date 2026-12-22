@@ -38,7 +38,7 @@ inline void SetButtonToggled(CSWGuiButtonToggle& cButton, BOOL bToggled)
 // PC 0x006BECC0
 inline void CSWGuiPartySelection::SetAddRemoveLabel(BOOL bAdd)
 {
-    if (bAdd != FALSE)
+    if (bAdd)
         m_aLabels[LABEL_ADD_REMOVE].m_cText.m_cParams.SetStrRef(0x9637);
     else
         m_aLabels[LABEL_ADD_REMOVE].m_cText.m_cParams.SetStrRef(0x9638);
@@ -58,7 +58,7 @@ inline CSWGuiPartySelectionButton::CSWGuiPartySelectionButton()
 void CSWGuiPartySelectionButton::SetSelected(BOOL bSelected)
 {
     m_bPartySelected = bSelected;
-    if (bSelected != FALSE)
+    if (bSelected)
     {
         m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
         m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_GREEN;
@@ -93,10 +93,10 @@ void CSWGuiPartySelection::OnPanelRemoved()
     {
         if (pData->m_bSpawned == 0)
         {
-            pPartyTable->KillNPCObject(nNPC, 1);
+            pPartyTable->KillNPCObject(nNPC, TRUE);
         }
-        ++nNPC;
-        ++pData;
+        nNPC++;
+        pData++;
     } while (nNPC < 9);
 #ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
@@ -109,7 +109,7 @@ CSWGuiPartySelection::CSWGuiPartySelection(CSWGuiManager* pManager)
     CExoString sName;
     m_bForcedNPC = FALSE;
     StartLoadFromLayout("partyselection");
-    for (int nNPC = 0; nNPC < 9; ++nNPC)
+    for (int nNPC = 0; nNPC < 9; nNPC++)
     {
         sName.Format("LBL_NA%d", nNPC);
         InitControl(m_aPartyMembers[nNPC].m_lblNotAvailable, sName, 1);
@@ -186,7 +186,7 @@ CSWGuiPartySelection::CSWGuiPartySelection(CSWGuiManager* pManager)
     m_btnAccept.SetFocusable(0);
     m_btnAccept.AddEvent(CSWGuiControl::EVENT_SELECT, this,
         (CSWGuiEventHandler)&CSWGuiPartySelection::OnToggled);
-    m_pSelectedControl = 0;
+    m_pSelectedControl = NULL;
     m_btnDone.SetFocusable(0);
 #endif
     m_bPlaySound = FALSE;
@@ -194,13 +194,13 @@ CSWGuiPartySelection::CSWGuiPartySelection(CSWGuiManager* pManager)
 // PC 0x006BEDE0  Xbox 0x000F3430
 void CSWGuiPartySelection::HandleInputEvent(int nEvent, BOOL bPressed)
 {
-    if (bPressed != FALSE && (nEvent == 40 || nEvent == 46))
+    if (bPressed && (nEvent == 40 || nEvent == 46))
     {
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-        if (m_bPlaySound == FALSE && m_bForcedNPC == FALSE)
+        if (!m_bPlaySound && !m_bForcedNPC)
         {
 #ifdef _XBOX
-            for (int nNPC = 0; nNPC < 9; ++nNPC)
+            for (int nNPC = 0; nNPC < 9; nNPC++)
             {
                 SetButtonToggled(m_aPartyMembers[nNPC].m_btnNPC, m_aPartyMembers[nNPC].m_nPartyIndex != -1);
             }
@@ -214,8 +214,8 @@ void CSWGuiPartySelection::HandleInputEvent(int nEvent, BOOL bPressed)
 #else
                 pData->m_btnNPC.SetSelected(pData->m_nPartyIndex != -1);
 #endif
-                ++pData;
-                --nCount;
+                pData++;
+                nCount--;
             } while (nCount != 0);
 #endif
             AcceptParty();
@@ -224,8 +224,8 @@ void CSWGuiPartySelection::HandleInputEvent(int nEvent, BOOL bPressed)
         {
             CSWGuiMessageBox* pMessageBox =
                 g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-            pMessageBox->SetAllowCancel(0);
-            pMessageBox->SetCallback(0, 0, 0);
+            pMessageBox->SetAllowCancel(FALSE);
+            pMessageBox->SetCallback(NULL, 0, NULL);
             pMessageBox->SetMessage(42405);
             m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
         }
@@ -240,12 +240,12 @@ void CSWGuiPartySelection::OnPanelAdded()
     CSWParty* pParty = pClient->GetSWParty();
     CSWPartyTable* pPartyTable = pServer->GetPartyTable();
 #ifdef _XBOX
-    if (m_bForcedNPC != FALSE || m_bPlaySound != FALSE)
+    if (m_bForcedNPC || m_bPlaySound)
         m_lblBack.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
     else
         m_lblBack.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
 #else
-    if (m_bForcedNPC != FALSE || m_bPlaySound != FALSE)
+    if (m_bForcedNPC || m_bPlaySound)
     {
         m_btnBack.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
         m_btnBack.m_cBorder.m_cParams.m_vColor = CGuiInGame::DISABLED_ICON_COLOR;
@@ -256,35 +256,35 @@ void CSWGuiPartySelection::OnPanelAdded()
         m_btnBack.m_cBorder.m_cParams.m_vColor = CGuiInGame::ENABLED_ICON_COLOR;
     }
 #endif
-    if (m_bForcedNPC != FALSE)
+    if (m_bForcedNPC)
         m_nSelectedCount = 0;
     else
         m_nSelectedCount = pPartyTable->m_nNumMembers;
     pParty->SetLeader(CSWParty::LEADER_PLAYER);
     pPartyTable->AddGameInProgress();
-    for (int nNPC = 0; nNPC < CSWPartyTable::MAX_NPCS; ++nNPC)
+    for (int nNPC = 0; nNPC < CSWPartyTable::MAX_NPCS; nNPC++)
     {
         CResRef cPortrait;
 #ifdef _XBOX
-        SetButtonToggled(m_aPartyMembers[nNPC].m_btnNPC, 0);
+        SetButtonToggled(m_aPartyMembers[nNPC].m_btnNPC, FALSE);
 #else
         m_aPartyMembers[nNPC].m_btnNPC.SetSelected(0);
 #endif
         if (pPartyTable->GetIsNPCAvailable(nNPC))
         {
-            OBJECT_ID oidNPC = pPartyTable->GetNPCObject(nNPC, 0, 1);
+            OBJECT_ID oidNPC = pPartyTable->GetNPCObject(nNPC, FALSE, TRUE);
             CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidNPC);
-            if (pCreature != 0)
+            if (pCreature != NULL)
             {
-                pPartyTable->SaveMember(nNPC, 0);
+                pPartyTable->SaveMember(nNPC, FALSE);
                 cPortrait = pCreature->GetPortrait();
                 m_aPartyMembers[nNPC].m_bSpawned = 1;
             }
             else
             {
-                oidNPC = pPartyTable->GetNPCObject(nNPC, 1, 1);
+                oidNPC = pPartyTable->GetNPCObject(nNPC, TRUE, TRUE);
                 pCreature = pServer->GetCreatureByGameObjectID(oidNPC);
-                if (pCreature != 0)
+                if (pCreature != NULL)
                     cPortrait = pCreature->GetPortrait();
                 m_aPartyMembers[nNPC].m_bSpawned = 0;
             }
@@ -296,22 +296,22 @@ void CSWGuiPartySelection::OnPanelAdded()
             }
             else
                 m_aPartyMembers[nNPC].m_nPartyIndex = -1;
-            if (m_bForcedNPC != FALSE)
+            if (m_bForcedNPC)
             {
                 if (m_aPartyMembers[nNPC].m_bForced != 0)
                 {
 #ifdef _XBOX
-                    SetButtonToggled(m_aPartyMembers[nNPC].m_btnNPC, 1);
+                    SetButtonToggled(m_aPartyMembers[nNPC].m_btnNPC, TRUE);
 #else
                     m_aPartyMembers[nNPC].m_btnNPC.SetSelected(1);
 #endif
-                    ++m_nSelectedCount;
+                    m_nSelectedCount++;
                     m_aPartyMembers[nNPC].m_bSelectable = 0;
                 }
             }
             else if (pPartyTable->GetIsMember(nNPC))
 #ifdef _XBOX
-                SetButtonToggled(m_aPartyMembers[nNPC].m_btnNPC, 1);
+                SetButtonToggled(m_aPartyMembers[nNPC].m_btnNPC, TRUE);
 #else
                 m_aPartyMembers[nNPC].m_btnNPC.SetSelected(1);
 #endif
@@ -367,7 +367,7 @@ void CSWGuiPartySelection::AcceptParty()
     CSWPartyTable* pPartyTable = pServer->GetPartyTable();
     CSWCCreature* pClientCreature;
 
-    for (int nNPC = 0; nNPC < CSWPartyTable::MAX_NPCS; ++nNPC)
+    for (int nNPC = 0; nNPC < CSWPartyTable::MAX_NPCS; nNPC++)
     {
         if (m_aPartyMembers[nNPC].m_nPartyIndex != -1 &&
 #ifdef _XBOX
@@ -378,20 +378,20 @@ void CSWGuiPartySelection::AcceptParty()
         {
             pClientCreature =
                 pParty->GetCharacter(m_aPartyMembers[nNPC].m_nPartyIndex);
-            if (pClientCreature != 0)
+            if (pClientCreature != NULL)
             {
-                for (int nMember = 0; nMember < CSWPartyTable::MAX_NPCS; ++nMember)
+                for (int nMember = 0; nMember < CSWPartyTable::MAX_NPCS; nMember++)
                 {
                     if (m_aPartyMembers[nMember].m_nPartyIndex != -1 &&
                         m_aPartyMembers[nMember].m_nPartyIndex >
                             m_aPartyMembers[nNPC].m_nPartyIndex)
-                        --m_aPartyMembers[nMember].m_nPartyIndex;
+                        m_aPartyMembers[nMember].m_nPartyIndex--;
                 }
-                pClientCreature->SetInParty(0);
+                pClientCreature->SetInParty(FALSE);
                 CSWSCreature* pCreature = pClientCreature->GetServerCreature();
-                if (pCreature != 0)
+                if (pCreature != NULL)
                 {
-                    pCreature->SetInParty(0, 1);
+                    pCreature->SetInParty(FALSE, TRUE);
                     pPartyTable->RemoveMember(nNPC);
                     m_aPartyMembers[nNPC].m_bSpawned = 0;
                 }
@@ -401,7 +401,7 @@ void CSWGuiPartySelection::AcceptParty()
 
     Vector vOrientation = pPlayer->m_vOrientation;
     pParty->RecaulateFollowPoint();
-    for (int nNPC = 0; nNPC < CSWPartyTable::MAX_NPCS; ++nNPC)
+    for (int nNPC = 0; nNPC < CSWPartyTable::MAX_NPCS; nNPC++)
     {
         if (m_aPartyMembers[nNPC].m_nPartyIndex == -1 &&
 #ifdef _XBOX
@@ -431,7 +431,7 @@ void CSWGuiPartySelection::AcceptParty()
             Vector vSpawnOrientation;
             Vector vSpawnPosition;
             OBJECT_ID oidCreature = pPartyTable->SpawnNPC(
-                nNPC, 1, vSpawnPosition, vSpawnOrientation, 1);
+                nNPC, TRUE, vSpawnPosition, vSpawnOrientation, TRUE);
             pServer->ComputeSafeLocation(vPosition, 5.0f, oidCreature, 1, &vPosition);
             CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidCreature);
             pClientCreature = pCreature->GetClientCreature();
@@ -440,7 +440,7 @@ void CSWGuiPartySelection::AcceptParty()
             float fDistance = pPathfind->m_fPersonalSpace;
             float fWidth = pPathfind->m_fHeight;
             int nLineResult = pServer->GetModule()->GetArea()->TestDirectLine(
-                vPosition, vLeaderPosition, fDistance, fWidth, 1, 0);
+                vPosition, vLeaderPosition, fDistance, fWidth, 1, NULL);
             if (nLineResult != CSWSArea::DIRECT_LINE_CLEAR &&
                 nLineResult != CSWSArea::DIRECT_LINE_BLOCKED_CREATURE)
             {
@@ -449,33 +449,33 @@ void CSWGuiPartySelection::AcceptParty()
                 vPosition = pParty->m_cFollowPaths.GetPathData(nPathIndex)->m_vPosition;
                 pServer->ComputeSafeLocation(vPosition, 5.0f, oidCreature, 1, &vPosition);
             }
-            pCreature->SetPosition(vPosition, 1, 1, 0);
+            pCreature->SetPosition(vPosition, TRUE, TRUE, FALSE);
             pCreature->SetOrientation(vOrientation);
             pPartyTable->AddMember(nNPC, oidCreature);
-            pCreature->ClearAllActions(1);
+            pCreature->ClearAllActions(TRUE);
             pCreature->GetPathfindInformation()->ResetWayPointData();
-            pCreature->SetInParty(1, 1);
+            pCreature->SetInParty(TRUE, TRUE);
             pCreature->AIUpdate();
-            if (pPlayer->GetVisibleListElement(pCreature->GetId()) == 0)
-                pPlayer->AddToVisibleList(pCreature->GetId(), 1, 1, 0, 0);
-            if (pClientCreature != 0)
-                pClientCreature->SetInParty(1);
-            ++nFormationMember;
+            if (pPlayer->GetVisibleListElement(pCreature->GetId()) == NULL)
+                pPlayer->AddToVisibleList(pCreature->GetId(), TRUE, TRUE, 0, FALSE);
+            if (pClientCreature != NULL)
+                pClientCreature->SetInParty(TRUE);
+            nFormationMember++;
             m_aPartyMembers[nNPC].m_bSpawned = 1;
         }
     }
-    for (int nNPC = 0; nNPC < CSWPartyTable::MAX_NPCS; ++nNPC)
+    for (int nNPC = 0; nNPC < CSWPartyTable::MAX_NPCS; nNPC++)
         m_aPartyMembers[nNPC].m_bForced = 0;
-    pServer->m_pcExoAppInternal->UpdateClientGameObjects(1);
+    pServer->m_pcExoAppInternal->UpdateClientGameObjects(TRUE);
     m_bForcedNPC = FALSE;
     pClient->SetRunScript(m_sRunScript);
-    if (g_bCreateAllGUIs != FALSE)
+    if (g_bCreateAllGUIs)
     {
         SetModal(0);
     }
     else
     {
-        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pPartySelectionPanel = 0;
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pPartySelectionPanel = NULL;
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
     }
@@ -489,12 +489,12 @@ void CSWGuiPartySelection::AcceptParty()
     }
     if (m_nInputClass == INPUT_CLASS_GAME && g_pAppManager->GetClientExoApp()->GetPausedByCombat() != 0)
         g_pAppManager->GetClientExoApp()->SetPausedByCombat(0, 0, 0);
-    if (m_bPlaySound != FALSE)
+    if (m_bPlaySound)
     {
         GetManager()->PlayGuiSound(CSWGuiManager::GUISOUND_PARTY_ACCEPT);
         g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
     }
-    g_pAppManager->GetClientExoApp()->SetInputClass(m_nInputClass, 1);
+    g_pAppManager->GetClientExoApp()->SetInputClass(m_nInputClass, TRUE);
     CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
     pInGame->m_pMessageBox->m_nPreviousInputClass = m_nInputClass;
 }
@@ -503,7 +503,7 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
 {
     CSWGuiPartySelectionButton* pButton = (CSWGuiPartySelectionButton*)pControl;
     BOOL bEnabled = pControl->m_bSelected;
-    if (bEnabled != FALSE)
+    if (bEnabled)
     {
         if (pControl->GetEvent() == 45)
         {
@@ -516,7 +516,7 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
         if (pControl == &m_btnAccept)
         {
             pData = (CSWGuiPartySelectionData*)m_pSelectedControl;
-            if (pData == 0)
+            if (pData == NULL)
             {
                 return;
             }
@@ -535,7 +535,7 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
             if (pButton->m_bPartySelected != FALSE)
 #endif
             {
-                --m_nSelectedCount;
+                m_nSelectedCount--;
 #ifdef _XBOX
                 pButton->m_bIsSelected = 0;
 #else
@@ -544,7 +544,7 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
             }
             else if (m_nSelectedCount < 2)
             {
-                ++m_nSelectedCount;
+                m_nSelectedCount++;
 #ifdef _XBOX
                 pButton->m_bIsSelected = 1;
 #else
@@ -562,8 +562,8 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
         {
             CSWGuiMessageBox* pMessageBox =
                 g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-            pMessageBox->SetAllowCancel(0);
-            pMessageBox->SetCallback(0, 0, 0);
+            pMessageBox->SetAllowCancel(FALSE);
+            pMessageBox->SetCallback(NULL, 0, NULL);
             if (pData->m_bForced != 0)
             {
                 pMessageBox->SetMessage(42406);
@@ -585,23 +585,23 @@ void CSWGuiPartySelection::OnDone(CSWGuiControl* pControl)
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         }
-        if (m_bPlaySound != FALSE)
+        if (m_bPlaySound)
         {
             unsigned char nSelected = 0;
             unsigned char nForced = 0;
             unsigned char nSelectable = 0;
-            for (int i = 0; i < 9; ++i)
+            for (int i = 0; i < 9; i++)
             {
                 if (m_aPartyMembers[i].m_bSelectable != 0)
-                    ++nSelectable;
+                    nSelectable++;
                 if (m_aPartyMembers[i].m_bForced != 0)
-                    ++nForced;
+                    nForced++;
 #ifdef _XBOX
                 if (m_aPartyMembers[i].m_btnNPC.m_bIsSelected != 0)
 #else
                 if (m_aPartyMembers[i].m_btnNPC.m_bPartySelected != FALSE)
 #endif
-                    ++nSelected;
+                    nSelected++;
             }
             if (nSelectable == 0 || nForced == 2)
             {
@@ -616,7 +616,7 @@ void CSWGuiPartySelection::OnDone(CSWGuiControl* pControl)
                 CSWGuiMessageBox* pMessageBox =
                     g_pAppManager->m_pClientExoApp->GetInGameGui()
                         ->m_pMessageBox;
-                pMessageBox->SetAllowCancel(1);
+                pMessageBox->SetAllowCancel(TRUE);
                 if (nSelectable <= 1 || nSelected >= 2)
                     pMessageBox->SetMessage(38328);
                 else
@@ -625,7 +625,7 @@ void CSWGuiPartySelection::OnDone(CSWGuiControl* pControl)
                     this,
                     (CSWGuiEventHandler)&CSWGuiPartySelection::
                         ConfirmPartySelection,
-                    0);
+                    NULL);
                 m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
             }
         }
@@ -654,8 +654,8 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
     if (pPartyTable->GetIsNPCAvailable(pData->m_nNPC))
     {
         CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(
-            pPartyTable->GetNPCObject(pData->m_nNPC, 0, 1));
-        if (pCreature != 0)
+            pPartyTable->GetNPCObject(pData->m_nNPC, FALSE, TRUE));
+        if (pCreature != NULL)
         {
             CExoString sPortrait;
             pCreature->GetPortrait().CopyToString(sPortrait);
@@ -678,7 +678,7 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
             CExoString sLevel;
             sLevel.Format("%s %d %s",
                 g_pTlkTable->GetSimpleString(STRREF_LEVEL).CStr(),
-                pCreature->GetStats()->GetLevel(0),
+                pCreature->GetStats()->GetLevel(FALSE),
                 pCreature->GetStats()->GetClassString(
                     pCreature->GetStats()->GetNumClasses() - 1).CStr());
             m_lblNPCName.m_cText.m_cParams.SetText(
@@ -709,10 +709,10 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
             m_lbl3D.SetShown(0);
             m_aLabels[LABEL_ADD_REMOVE].m_cText.m_cParams.SetColor(
                 CGuiInGame::DISABLED_TEXT);
-            SetAddRemoveLabel(1);
+            SetAddRemoveLabel(TRUE);
         }
 #ifndef _XBOX
-        if (m_pSelectedControl != 0)
+        if (m_pSelectedControl != NULL)
             m_pSelectedControl->SetActive(0);
         m_pSelectedControl = &pData->m_btnNPC;
         m_pSelectedControl->SetActive(1);
@@ -725,12 +725,12 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
         m_lblNPCLevel.SetShown(0);
         m_aLabels[LABEL_ADD_REMOVE].m_cText.m_cParams.SetColor(
             CGuiInGame::DISABLED_TEXT);
-        SetAddRemoveLabel(1);
+        SetAddRemoveLabel(TRUE);
 #ifndef _XBOX
-        if (m_pSelectedControl != 0)
+        if (m_pSelectedControl != NULL)
         {
             m_pSelectedControl->SetActive(0);
-            m_pSelectedControl = 0;
+            m_pSelectedControl = NULL;
         }
 #endif
     }
@@ -740,7 +740,7 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
 void CSWGuiPartySelection::SetAddRemoveLabel(BOOL bAdd)  // PC 0x006BECC0
 {
     CSWGuiTextParams* pButtonLabel;
-    if (bAdd != FALSE)
+    if (bAdd)
     {
         m_aLabels[2].m_cText.m_cParams.SetStrRef(0x9637);
         pButtonLabel = &m_btnAccept.m_cText.m_cParams;

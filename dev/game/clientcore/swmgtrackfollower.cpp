@@ -80,7 +80,7 @@ void CSWTrackFollower::LoadScripts(CResGFF* pGFF, CResStruct* pStruct,
 float CSWTrackFollower::SetSpeed(float fSpeed)
 {
     m_fTrackSpeed = fSpeed;
-    if (m_pTrack != 0 && m_bTrackPlaying)
+    if (m_pTrack != NULL && m_bTrackPlaying)
     {
         int nAnimationFlags;
         if (m_nNumLoops == 1)
@@ -154,7 +154,7 @@ CExoSoundSource* CSWTrackFollower::GetSound(int nSound)
 {
     if (nSound < 0 || nSound >= NUM_SOUND_SOURCES)
     {
-        return 0;
+        return NULL;
     }
     return m_apSoundSources[nSound];
 }
@@ -225,7 +225,7 @@ void CSWTrackFollower::SetSoundVolume(int nSound, int nVolume)
 // PC 0x0066CAD0  Xbox 0x000A6130
 CExoString CSWTrackFollower::GetName()
 {
-    if (m_pTrack != 0)
+    if (m_pTrack != NULL)
     {
         return CExoString(m_pTrack->GetModelName());
     }
@@ -434,14 +434,14 @@ void CSWMiniPlayer::SetCameraHook(CAurObject* pCameraHook,
         nAttachType = 0;
     }
 
-    if (m_pCameraHook != 0)
+    if (m_pCameraHook != NULL)
     {
         delete m_pCameraHook;
     }
     m_pCameraHook = pCameraHook;
     m_bCameraHookAttached = bAttached;
 
-    if (m_pCameraHook != 0 && m_pTrack != 0)
+    if (m_pCameraHook != NULL && m_pTrack != NULL)
     {
         m_pCameraHook->AttachToObject(m_pTrack, "modelhook", nAttachType);
     }
@@ -500,7 +500,7 @@ CSWMGTargettingGunBank* CSWTrackFollower::GetGunBank(int nGunBank)
 {
     if (nGunBank < 0 || nGunBank >= m_lstGunBanks.num)
     {
-        return 0;
+        return NULL;
     }
     return (CSWMGTargettingGunBank*)m_lstGunBanks[nGunBank];
 }
@@ -509,7 +509,7 @@ CAurObject* CSWTrackFollower::GetModel(int nIndex)
 {
     if (nIndex >= m_lstModels.num)
     {
-        return 0;
+        return NULL;
     }
     return m_lstModels[nIndex].m_pModel;
 }
@@ -523,13 +523,13 @@ void OnReportKey(CAurObject* pObject, char* sEvent, void* pUserData)
         CSWMiniPlayer* pPlayer = pMiniGame->m_pPlayer;
         SWMGKeyInfo key;
         key.m_fTime = pData->m_fTime;
-        key.m_bPosition = pData->m_pPosition != 0;
-        key.m_bOrientation = pData->m_pOrientation != 0;
-        if (pData->m_pOrientation != 0)
+        key.m_bPosition = pData->m_pPosition != NULL;
+        key.m_bOrientation = pData->m_pOrientation != NULL;
+        if (pData->m_pOrientation != NULL)
         {
             key.m_qOrientation = *pData->m_pOrientation;
         }
-        if (pData->m_pPosition != 0)
+        if (pData->m_pPosition != NULL)
         {
             key.m_vPosition = *pData->m_pPosition;
         }
@@ -551,7 +551,7 @@ void CSWTrackFollower::UpdateGunBanks()
         int nGunBanks = m_lstGunBanks.num;
         for (int i = 0; i < nGunBanks; i++)
         {
-            m_lstGunBanks.element[i]->m_pFollower = 0;
+            m_lstGunBanks.element[i]->m_pFollower = NULL;
         }
     }
 }
@@ -559,16 +559,16 @@ void CSWTrackFollower::UpdateGunBanks()
 void TrackFollowerPartDie(CAurObject* pObject, char* sEvent, void* pUserData)
 {
     CSWTrackFollower* pFollower = (CSWTrackFollower*)pUserData;
-    if (pFollower == 0)
+    if (pFollower == NULL)
     {
-        if (pObject != 0)
+        if (pObject != NULL)
         {
             delete pObject;
         }
         return;
     }
     pFollower->RemoveModel(pObject);
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         delete pObject;
     }
@@ -578,7 +578,7 @@ void TrackFollowerPartDie(CAurObject* pObject, char* sEvent, void* pUserData)
         pFollower->UpdateGunBanks();
         if (pMiniGame->m_pPlayer == pFollower)
         {
-            pMiniGame->SetPlayer(0);
+            pMiniGame->SetPlayer(NULL);
         }
         else
         {
@@ -599,14 +599,14 @@ CAurObject* CSWTrackFollower::RemoveModel(CAurObject* pModel)
             return pModel;
         }
     }
-    return 0;
+    return NULL;
 }
 // PC 0x0066DEE0  Xbox 0x000A75E0
 CSWTrackFollower::CSWTrackFollower(CSWMiniGame* pMiniGame, unsigned long nType)
     : CSWMiniGameObject(nType)
 {
     m_pMiniGame = pMiniGame;
-    m_pTrack = 0;
+    m_pTrack = NULL;
     m_bTrackPlaying = 0;
     m_bDying = 0;
     m_fSphereRadius = 0.0f;
@@ -620,7 +620,7 @@ CSWTrackFollower::CSWTrackFollower(CSWMiniGame* pMiniGame, unsigned long nType)
     m_nLastObstacleHit = 255;
     for (int i = 0; i < NUM_SOUND_SOURCES; i++)
     {
-        m_apSoundSources[i] = 0;
+        m_apSoundSources[i] = NULL;
     }
 }
 // PC 0x0066E000  Xbox 0x000A7700
@@ -676,7 +676,7 @@ void CSWTrackFollower::Update(float fTime)
             m_fInvincibilityRemaining - fTime > 0.0f
                 ? m_fInvincibilityRemaining - fTime : 0.0f;
     }
-    if (m_apSoundSources[0] != 0)
+    if (m_apSoundSources[0] != NULL)
     {
         Vector vPosition;
         if (m_lstModels.num != 0)
@@ -690,7 +690,7 @@ void CSWTrackFollower::Update(float fTime)
 // PC 0x0066E1F0  Xbox 0x000A78E0
 int CSWTrackFollower::AddModel(CAurObject* pModel, unsigned char bAttach)
 {
-    if (pModel == 0)
+    if (pModel == NULL)
     {
         return 0;
     }
@@ -708,7 +708,7 @@ int CSWTrackFollower::AddModel(CAurObject* pModel, unsigned char bAttach)
     model.m_pModel = pModel;
     model.m_bAttached = bAttach;
     m_lstModels.Add(model);
-    if (m_pTrack != 0)
+    if (m_pTrack != NULL)
     {
         model.m_pModel->AttachToObject(m_pTrack, "modelhook", Gob::ATTACH_NORMAL);
     }
@@ -726,21 +726,21 @@ int CSWTrackFollower::SetTrack(CAurObject* pTrack, BOOL bPlayAnimation)
 // PC 0x0066D2F0  Xbox 0x000A69A0
 int CSWTrackFollower::ForceSetTrack(CAurObject* pTrack, BOOL bPlayAnimation)
 {
-    if (m_pTrack != 0 && m_pTrack != pTrack)
+    if (m_pTrack != NULL && m_pTrack != pTrack)
     {
         delete m_pTrack;
     }
     m_pTrack = pTrack;
     m_bTrackPlaying = 0;
 
-    if (pTrack != 0)
+    if (pTrack != NULL)
     {
         Part* pHook = m_pTrack->GetPart("modelhook");
         Vector vPosition;
         Quaternion qOrientation;
         pHook->GetWorld(vPosition, qOrientation);
 
-        if (AsPlayer() != 0)
+        if (AsPlayer() != NULL)
         {
             m_pTrack->RegisterCallBack(SetInitialHook, "starttrack", this,
                                        AUR_CALLBACK_LONG_DELAY, 0);
@@ -762,7 +762,7 @@ int CSWTrackFollower::ForceSetTrack(CAurObject* pTrack, BOOL bPlayAnimation)
             pModel->SetPosition(vPosition);
         }
 
-        if (AsPlayer() != 0)
+        if (AsPlayer() != NULL)
         {
             if (static_cast<CSWMiniPlayer*>(this)->m_pCameraHook != 0)
             {
@@ -781,7 +781,7 @@ void CSWTrackFollower::Stop()
         EXOLOG("CSWTrackFollower::Stop() model %p\n", GetModel(0));
     }
     CAurObject* pTrack = m_pTrack;
-    if (pTrack != 0 && m_bTrackPlaying)
+    if (pTrack != NULL && m_bTrackPlaying)
     {
         int nAnimationFlags;
         if (m_nNumLoops == 1)
@@ -794,7 +794,7 @@ void CSWTrackFollower::Stop()
         }
         pTrack->PlayAnimation("track", 0.0f, nAnimationFlags, 0.0f);
         m_bTrackPlaying = 0;
-        if (m_apSoundSources[0] != 0)
+        if (m_apSoundSources[0] != NULL)
         {
             m_apSoundSources[0]->Stop();
         }
@@ -816,7 +816,7 @@ int CSWTrackFollower::DoBulletHitCheck(CAurObject* pBullet)
 {
     CSWMGBehaviorBullet* pBehavior =
         (CSWMGBehaviorBullet*)pBullet->GetBehavior(AUR_BEHAVIOR_BULLET);
-    if (pBehavior != 0 && pBehavior->m_pFollower == this)
+    if (pBehavior != NULL && pBehavior->m_pFollower == this)
     {
         return 0;
     }
@@ -846,9 +846,9 @@ void CSWTrackFollower::PlayAnimation(char* szAnimation, float fSpeed, int nFlags
                                                        nFlags, 0.0f);
     }
 
-    if (AsPlayer() != 0)
+    if (AsPlayer() != NULL)
     {
-        if (AsPlayer()->GetCameraHook() != 0)
+        if (AsPlayer()->GetCameraHook() != NULL)
         {
             AsPlayer()->GetCameraHook()->PlayAnimation(
                 szAnimation, fSpeed, nFlags, 0.0f);
@@ -858,7 +858,7 @@ void CSWTrackFollower::PlayAnimation(char* szAnimation, float fSpeed, int nFlags
 // PC 0x0066E2A0  Xbox 0x000A7990
 void CSWTrackFollower::OnDeath(BOOL bScript)
 {
-    if (bScript == FALSE)
+    if (!bScript)
     {
         CResRef resScript = GetScriptName(SCRIPT_DEATH);
         if (resScript.IsValid())
@@ -891,7 +891,7 @@ void CSWTrackFollower::OnDeath(BOOL bScript)
     for (int i = m_lstModels.num - 1; i >= 0; i--)
     {
         CAurObject* pModel = m_lstModels.element[i].m_pModel;
-        pModel->PlayAnimation(0, 1.0f, 0, 0.0f);
+        pModel->PlayAnimation(NULL, 1.0f, 0, 0.0f);
         if (pModel->PlayAnimation("die", 1.0f, 1, 0.0f))
         {
             pModel->RegisterCallBack(TrackFollowerPartDie, "donedie", this,
@@ -913,7 +913,7 @@ void CSWTrackFollower::OnDeath(BOOL bScript)
     {
         if (GetMiniGame()->GetPlayer() == this)
         {
-            GetMiniGame()->SetPlayer(0);
+            GetMiniGame()->SetPlayer(NULL);
         }
         else
         {
@@ -928,7 +928,7 @@ void CSWTrackFollower::Die()
     if (!m_bDying)
     {
         m_bDying = 1;
-        OnDeath(0);
+        OnDeath(FALSE);
     }
 }
 // PC 0x0066E490  Xbox 0x000A7B80
@@ -977,7 +977,7 @@ void CSWTrackFollower::OnHitObstacle(BOOL bScript)
 {
     int nModels;
     int i;
-    if (bScript == FALSE)
+    if (!bScript)
     {
         CResRef resScript = GetScriptName(8);
         if (resScript.IsValid())
@@ -991,12 +991,12 @@ void CSWTrackFollower::OnHitObstacle(BOOL bScript)
     nModels = m_lstModels.num;
     for (i = 0; i < nModels; i++)
     {
-        m_lstModels.element[i].m_pModel->SetBehavior(0);
+        m_lstModels.element[i].m_pModel->SetBehavior(NULL);
     }
     if (!m_bDying)
     {
         m_bDying = 1;
-        OnDeath(0);
+        OnDeath(FALSE);
         return;
     }
 }
@@ -1004,13 +1004,13 @@ void CSWTrackFollower::OnHitObstacle(BOOL bScript)
 int CSWTrackFollower::DoObstacleHitCheck(CSWMGObstacle* pObstacle)
 {
     CAurObject* pObstacleModel = (CAurObject*)pObstacle->m_pModel;
-    if (pObstacleModel == 0)
+    if (pObstacleModel == NULL)
     {
         return 0;
     }
 
     Part* pHitBump = pObstacleModel->GetPart("hitbump");
-    if (pHitBump == 0)
+    if (pHitBump == NULL)
     {
         return 0;
     }
@@ -1023,13 +1023,13 @@ int CSWTrackFollower::DoObstacleHitCheck(CSWMGObstacle* pObstacle)
     CAurObject* pModel = m_lstModels.element[0].m_pModel;
     Vector vStart = pModel->GetPreviousPosition();
     Vector vEnd = pModel->GetPosition();
-    if (pObstacleModel->HitCheckPart((CAurPart*)pHitBump, vStart, vEnd, 0,
+    if (pObstacleModel->HitCheckPart((CAurPart*)pHitBump, vStart, vEnd, NULL,
                                      &DefaultHitInfo))
     {
         m_nLastObstacleHit = pObstacle->m_nObjectId;
-        OnHitObstacle(0);
+        OnHitObstacle(FALSE);
         pObstacle->m_nLastFollowerHit = m_nObjectId;
-        pObstacle->OnHitFollower(0);
+        pObstacle->OnHitFollower(FALSE);
         return 1;
     }
     return 0;
@@ -1037,7 +1037,7 @@ int CSWTrackFollower::DoObstacleHitCheck(CSWMGObstacle* pObstacle)
 // PC 0x0066E7A0  Xbox 0x000A7EB0
 void CSWTrackFollower::OnDamage(BOOL bScript)
 {
-    if (bScript == FALSE)
+    if (!bScript)
     {
         CResRef resScript = GetScriptName(5);
         if (resScript.IsValid())
@@ -1058,7 +1058,7 @@ void CSWTrackFollower::OnDamage(BOOL bScript)
                 if (!m_bDying)
                 {
                     m_bDying = 1;
-                    OnDeath(0);
+                    OnDeath(FALSE);
                     return;
                 }
             }
@@ -1080,7 +1080,7 @@ void CSWTrackFollower::OnDamage(BOOL bScript)
 void CSWTrackFollower::AdjustHitPoints(int nHitPoints)
 {
     m_nDamage = nHitPoints;
-    return OnDamage(0);
+    return OnDamage(FALSE);
 }
 // PC 0x0066F7E0  Xbox 0x000A8E70
 void CSWTrackFollower::LoadSounds(CResGFF* pGFF, CResStruct* pStruct,
@@ -1093,9 +1093,9 @@ void CSWTrackFollower::LoadSounds(CResGFF* pGFF, CResStruct* pStruct,
         CExoSoundSource* pSource =
             SetSoundName(SOUND_ENGINE, pGFF->ReadFieldCResRef(&structSounds, "Engine",
                                                    bSuccess, resDefault));
-        if (pSource != 0)
+        if (pSource != NULL)
         {
-            pSource->SetLooping(1);
+            pSource->SetLooping(TRUE);
         }
     }
     {
@@ -1110,11 +1110,11 @@ CExoSoundSource* CSWTrackFollower::SetSoundName(int nSound,
 {
     if (nSound < 0)
     {
-        return 0;
+        return NULL;
     }
     if (nSound < SOUND_DEATH)
     {
-        if (m_apSoundSources[nSound] != 0)
+        if (m_apSoundSources[nSound] != NULL)
         {
             BOOL bPlaying = m_apSoundSources[nSound]->IsHardwarePlayingSoundPleaseDontUseThis();
             if (bPlaying)
@@ -1123,7 +1123,7 @@ CExoSoundSource* CSWTrackFollower::SetSoundName(int nSound,
             }
             if (resRef.IsValid())
             {
-                m_apSoundSources[nSound]->SetResRef(resRef, 1);
+                m_apSoundSources[nSound]->SetResRef(resRef, TRUE);
                 m_apSoundSources[nSound]->Set3D(1);
                 m_apSoundSources[nSound]->SetPosition(GetPosition(), 0.0f);
                 m_apSoundSources[nSound]->SetVolume(m_aSounds[nSound].m_nVolume);
@@ -1143,7 +1143,7 @@ CExoSoundSource* CSWTrackFollower::SetSoundName(int nSound,
             else
             {
                 delete m_apSoundSources[nSound];
-                m_apSoundSources[nSound] = 0;
+                m_apSoundSources[nSound] = NULL;
             }
         }
         else if (resRef.IsValid())
@@ -1167,7 +1167,7 @@ CExoSoundSource* CSWTrackFollower::SetSoundName(int nSound,
     {
         m_aOtherSoundNames[nSound - SOUND_DEATH] = resRef;
     }
-    return 0;
+    return NULL;
 }
 // PC 0x0066D5D0  Xbox 0x000A6C80
 Vector CSWTrackFollower::GetPosition()
@@ -1220,8 +1220,8 @@ void CSWMiniPlayer::Control(float fTime, CSWMGPhysicsState& stateCurrent,
                 int nMergedKeys = 0;
                 Vector vTrackPosition = m_pTrack->GetPosition();
                 Quaternion qTrackOrientation = m_pTrack->GetOrientation();
-                --nPositionKeys;
-                --nOrientationKeys;
+                nPositionKeys--;
+                nOrientationKeys--;
 
                 for (; nPosition < nPositionKeys &&
                        nOrientation < nOrientationKeys;)
@@ -1245,7 +1245,7 @@ void CSWMiniPlayer::Control(float fTime, CSWMGPhysicsState& stateCurrent,
                             nMergedKeys++;
                             fPreviousTime = fPositionTime;
                         }
-                        ++nPosition;
+                        nPosition++;
                     }
                     else
                     {
@@ -1261,11 +1261,11 @@ void CSWMiniPlayer::Control(float fTime, CSWMGPhysicsState& stateCurrent,
                             nMergedKeys++;
                             fPreviousTime = fOrientationTime;
                         }
-                        ++nOrientation;
+                        nOrientation++;
                     }
                 }
 
-                for (; nPosition < nPositionKeys; ++nPosition)
+                for (; nPosition < nPositionKeys; nPosition++)
                 {
                     SWMGKeyInfo* pKey = &m_lstPositionKeys[nPosition];
                     float fKeyTime = fPositionBase + pKey->m_fTime;
@@ -1283,7 +1283,7 @@ void CSWMiniPlayer::Control(float fTime, CSWMGPhysicsState& stateCurrent,
                     }
                 }
 
-                for (; nOrientation < nOrientationKeys; ++nOrientation)
+                for (; nOrientation < nOrientationKeys; nOrientation++)
                 {
                     SWMGKeyInfo* pKey = &m_lstOrientationKeys[nOrientation];
                     float fKeyTime = fOrientationBase + pKey->m_fTime;
@@ -1301,7 +1301,7 @@ void CSWMiniPlayer::Control(float fTime, CSWMGPhysicsState& stateCurrent,
                     }
                 }
 
-                for (int i = 0; i < nMergedKeys; ++i)
+                for (int i = 0; i < nMergedKeys; i++)
                 {
                     SWMGKeyInfo* pKey = m_lstKeyAddresses[i];
                     if (pKey->m_bOrientation)
@@ -1329,7 +1329,7 @@ void CSWMiniPlayer::Control(float fTime, CSWMGPhysicsState& stateCurrent,
     m_vOffset += vOffset;
     KeepInTunnel(m_vOffset);
     int nModels = m_lstModels.num;
-    for (int i = 0; i < nModels; ++i)
+    for (int i = 0; i < nModels; i++)
     {
         SWMGFollowerModel model = m_lstModels[i];
         if (model.m_bAttached)
@@ -1397,7 +1397,7 @@ CSWMiniPlayer::CSWMiniPlayer(CSWMiniGame* pMiniGame)
     m_fMaximumSpeed = 100.0f;
     m_fAPS = 0.0f;
     m_bSpeedOverride = 0;
-    m_pCameraHook = 0;
+    m_pCameraHook = NULL;
 
     m_lstPositionKeys.SetSize(4);
     m_lstOrientationKeys.SetSize(4);
@@ -1440,11 +1440,11 @@ int CSWMiniPlayer::DoFollowerHitCheck(CExoArrayList<unsigned long>& lstEnemyIds,
         {
             CSWMiniEnemy* pEnemy = static_cast<CSWMiniEnemy*>(
                 pObjects->GetMiniGameObject(lstEnemyIds.element[i], SWMG_OBJECT_ENEMY));
-            if (pEnemy != 0)
+            if (pEnemy != NULL)
             {
                 if (pEnemy->m_bTrigger || m_pMiniGame->m_bDoBumping)
                 {
-                    if (pEnemy->m_lstModels.num <= 0 || pEnemy->GetModel(0) == 0)
+                    if (pEnemy->m_lstModels.num <= 0 || pEnemy->GetModel(0) == NULL)
                     {
                         break;
                     }
@@ -1461,9 +1461,9 @@ int CSWMiniPlayer::DoFollowerHitCheck(CExoArrayList<unsigned long>& lstEnemyIds,
                             if (bRunScripts)
                             {
                                 m_nLastFollowerHit = pEnemy->m_nObjectId;
-                                OnHitFollower(0);
+                                OnHitFollower(FALSE);
                                 pEnemy->m_nLastFollowerHit = m_nObjectId;
-                                pEnemy->OnHitFollower(0);
+                                pEnemy->OnHitFollower(FALSE);
                             }
                         }
                         else
@@ -1488,9 +1488,9 @@ int CSWMiniPlayer::DoFollowerHitCheck(CExoArrayList<unsigned long>& lstEnemyIds,
                                 }
                                 nDamage = nBumpDamage;
                                 m_nLastFollowerHit = pEnemy->m_nObjectId;
-                                OnHitFollower(0);
+                                OnHitFollower(FALSE);
                                 pEnemy->m_nLastFollowerHit = m_nObjectId;
-                                pEnemy->OnHitFollower(0);
+                                pEnemy->OnHitFollower(FALSE);
                             }
                             nHits++;
                         }
@@ -1523,7 +1523,7 @@ int CSWMiniPlayer::DoFollowerHitCheck(CExoArrayList<unsigned long>& lstEnemyIds,
                 {
                     Hit();
                     m_nDamage = -nDamage;
-                    OnDamage(0);
+                    OnDamage(FALSE);
                     m_bSpeedOverride = 1;
                 }
             }
@@ -1820,7 +1820,7 @@ void OnAnimKeyEvent(CAurObject* pObject, char* sEvent, void* pUserData)
     else if (strnicmp(sEvent, "loop", 4) == 0)
     {
         CSWTrackFollower* pFollower = pMiniGameObject->AsFollower();
-        if (pFollower != 0)
+        if (pFollower != NULL)
         {
             if (pFollower->m_nNumLoops != CSWTrackFollower::LOOP_FOREVER)
             {
@@ -1889,7 +1889,7 @@ int CSWTrackFollower::Load(CResGFF* pGFF, CResStruct* pStruct)
 // PC 0x006701C0  Xbox 0x000A98A0
 void CSWTrackFollower::Go()
 {
-    if (m_pTrack != 0 && !m_bTrackPlaying)
+    if (m_pTrack != NULL && !m_bTrackPlaying)
     {
         int nModels = m_lstModels.num;
         int nAnimationFlags = Gob::ANIMATION_FLAG_TRACK_PLAYBACK;
@@ -1904,9 +1904,9 @@ void CSWTrackFollower::Go()
                                     AUR_CALLBACK_LONG_DELAY, false);
             pModel->PlayAnimation("Ready_01", 1.0f, 0, 0.0f);
         }
-        if (AsPlayer() != 0)
+        if (AsPlayer() != NULL)
         {
-            m_pTrack->RegisterCallBack(OnReportKey, "ReportKey", 0,
+            m_pTrack->RegisterCallBack(OnReportKey, "ReportKey", NULL,
                                       AUR_CALLBACK_LONG_DELAY, false);
             nAnimationFlags |= Gob::ANIMATION_FLAG_REPORT_KEYS;
         }
@@ -1918,7 +1918,7 @@ void CSWTrackFollower::Go()
         for (int i = 0; i < NUM_SOUND_SOURCES; i++)
         {
             CExoSoundSource* pSound = m_apSoundSources[i];
-            if (pSound != 0 && !pSound->IsHardwarePlayingSoundPleaseDontUseThis())
+            if (pSound != NULL && !pSound->IsHardwarePlayingSoundPleaseDontUseThis())
             {
                 pSound->SetPosition(GetPosition(), 0.0f);
                 pSound->Play();

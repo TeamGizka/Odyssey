@@ -103,7 +103,7 @@ public:
             m_nBytesRead =
                 m_nSize * fread(m_pBuffer, m_nSize, m_nCount, m_pFile);
         }
-        m_bComplete = 1;
+        m_bComplete = TRUE;
         m_pFile = NULL;
         m_nCount = 0;
         m_nSize = 0;
@@ -115,7 +115,7 @@ public:
               FILE* pFile)
     {
         m_csAsyncRead.EnterCriticalSection();
-        m_bComplete = 0;
+        m_bComplete = FALSE;
         m_pFile = pFile;
         m_pBuffer = pBuffer;
         m_nSize = nSize;

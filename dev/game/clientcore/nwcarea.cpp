@@ -131,7 +131,7 @@ int CSWCArea::ApplyFireAndForgetVisualEffect(unsigned short nEffect,
     {
         return FALSE;
     }
-    if (pEffect->LoadEffect(nEffect) == 0)
+    if (!pEffect->LoadEffect(nEffect))
     {
         delete pEffect;
         return FALSE;
@@ -541,7 +541,7 @@ void CSWCArea::SetAsDay()
     {
         EXOLOG("CSWCArea::SetAsDay() server area %p\n", GetServerArea());
     }
-    if (m_bDayNightCycle == FALSE && m_bIsNight != FALSE)
+    if (!m_bDayNightCycle && m_bIsNight)
     {
         SetAsNight();
         return;
@@ -560,7 +560,7 @@ void CSWCArea::SetAsDay()
 // PC 0x006059C0  Xbox 0x00035C10
 void CSWCArea::SetAsNight()
 {
-    if (m_bDayNightCycle == FALSE && m_bIsNight == FALSE)
+    if (!m_bDayNightCycle && !m_bIsNight)
     {
         SetAsDay();
         return;
@@ -628,7 +628,7 @@ void CSWCArea::RemovePlaceableObjectLight(OBJECT_ID oidPlaceable, BOOL bFlag)
         CSWCPlaceableObjectLight* pLight = m_lstPlaceableLights[i];
         if (pLight != NULL && pLight->m_oidPlaceable == oidPlaceable)
         {
-            if (bFlag != FALSE)
+            if (bFlag)
             {
                 CAurObject* pGob = m_lstPlaceableLights[i]->m_pLight;
                 if (pGob != NULL)
@@ -693,24 +693,24 @@ void CSWCArea::HiliteAreaObjects(BOOL bHilite)
         case SW_OBJECT_TYPE_CREATURE:
         {
             CSWCCreature* pCreature = pObject->AsSWCCreature();
-            if (bHilite != FALSE)
+            if (bHilite)
             {
                 if (pCreature ==
                     g_pAppManager->m_pClientExoApp->GetPlayerCreature())
                 {
-                    pObject->Hilite(Vector(1.0f, 1.0f, 1.0f), 2, 0.0f, 1);
+                    pObject->Hilite(Vector(1.0f, 1.0f, 1.0f), 2, 0.0f, TRUE);
                 }
                 else if (pCreature->m_nReputationToPlayer == 1)
                 {
-                    pObject->Hilite(Vector(0.3f, 1.0f, 0.3f), 2, 0.0f, 1);
+                    pObject->Hilite(Vector(0.3f, 1.0f, 0.3f), 2, 0.0f, TRUE);
                 }
                 else if (pCreature->m_nReputationToPlayer == 0)
                 {
-                    pObject->Hilite(Vector(0.4f, 0.4f, 1.0f), 2, 0.0f, 1);
+                    pObject->Hilite(Vector(0.4f, 0.4f, 1.0f), 2, 0.0f, TRUE);
                 }
                 else
                 {
-                    pObject->Hilite(Vector(1.0f, 0.1f, 0.1f), 2, 0.0f, 1);
+                    pObject->Hilite(Vector(1.0f, 0.1f, 0.1f), 2, 0.0f, TRUE);
                 }
             }
             else
@@ -721,9 +721,9 @@ void CSWCArea::HiliteAreaObjects(BOOL bHilite)
             break;
         }
         case SW_OBJECT_TYPE_ITEM:
-            if (bHilite != FALSE)
+            if (bHilite)
             {
-                pObject->Hilite(Vector(0.3f, 1.0f, 1.0f), 2, 0.0f, 1);
+                pObject->Hilite(Vector(0.3f, 1.0f, 1.0f), 2, 0.0f, TRUE);
             }
             else
             {
@@ -731,9 +731,9 @@ void CSWCArea::HiliteAreaObjects(BOOL bHilite)
             }
             break;
         case SW_OBJECT_TYPE_DOOR:
-            if (bHilite != FALSE)
+            if (bHilite)
             {
-                pObject->Hilite(Vector(0.3f, 1.0f, 1.0f), 2, 0.0f, 1);
+                pObject->Hilite(Vector(0.3f, 1.0f, 1.0f), 2, 0.0f, TRUE);
             }
             else
             {
@@ -741,9 +741,9 @@ void CSWCArea::HiliteAreaObjects(BOOL bHilite)
             }
             break;
         case SW_OBJECT_TYPE_PLACEABLE:
-            if (bHilite != FALSE)
+            if (bHilite)
             {
-                pObject->Hilite(Vector(0.3f, 1.0f, 1.0f), 2, 0.0f, 1);
+                pObject->Hilite(Vector(0.3f, 1.0f, 1.0f), 2, 0.0f, TRUE);
             }
             else
             {
@@ -760,13 +760,13 @@ CSWMiniGame* CSWCArea::RestartMiniGame()
     {
         CSWMiniGame* pMiniGame = new CSWMiniGame(this);
         int nTracks = m_pMiniGame->m_lstTracks.num;
-        for (int i = 0; i < nTracks; ++i)
+        for (int i = 0; i < nTracks; i++)
         {
             SWMGTrackInfo* pTrack = m_pMiniGame->GetProtoTrack(i);
             pMiniGame->AddTrack(pTrack->m_cResRef, pTrack->m_vPosition);
         }
         int nObstacles = m_pMiniGame->m_lstObstacleIds.num;
-        for (int j = 0; j < nObstacles; ++j)
+        for (int j = 0; j < nObstacles; j++)
         {
             CSWMGObstacle* pObstacle = m_pMiniGame->GetObstacle(j);
             CAurObject* pModel = (CAurObject*)pObstacle->m_pModel;
@@ -894,7 +894,7 @@ void CSWCArea::ForceBrightSunAndMoon()
     m_vMoonDiffuseColor = vWhite;
     m_vSunDiffuseColor = vWhite;
     m_bSunFogOn = 0;
-    if (m_bIsNight != FALSE)
+    if (m_bIsNight)
     {
         SetAsNight();
     }
@@ -908,14 +908,14 @@ CSWCArea::CSWCArea()
     : CGameObject(CGameObject::OBJECT_TYPE_AREA, OBJECT_INVALID)
 {
     m_sAreaName = "";
-    m_pScene = 0;
-    m_pShadowLight = 0;
+    m_pScene = NULL;
+    m_pShadowLight = NULL;
     for (unsigned char i = 0; i < 6; i++)
     {
-        m_apWeatherEffects[i] = 0;
+        m_apWeatherEffects[i] = NULL;
     }
     InitializeStaticObjects();
-    m_pLightningEffect = 0;
+    m_pLightningEffect = NULL;
     m_vMoonAmbientColor = Vector();
     m_vMoonDiffuseColor = Vector();
     m_vMoonFogColor = Vector();
@@ -945,17 +945,17 @@ CSWCArea::CSWCArea()
     m_bHitCheckIgnoreChanged = FALSE;
     m_bLightCountChanged = FALSE;
     m_bIsDark = FALSE;
-    m_pAreaGrid = 0;
+    m_pAreaGrid = NULL;
     m_nGridX = GRID_COORDINATE_INVALID;
     m_nGridY = GRID_COORDINATE_INVALID;
     m_nGridZ = GRID_COORDINATE_INVALID;
     m_nGridCellCount = 0;
     m_nRoomCount = 0;
-    m_pRooms = 0;
-    m_pMiniGame = 0;
+    m_pRooms = NULL;
+    m_pMiniGame = NULL;
     m_nCorpseReadIndex = 0;
     m_nCorpseWriteIndex = 1;
-    m_pServerArea = 0;
+    m_pServerArea = NULL;
 }
 // PC 0x006075B0  Xbox 0x00037980
 void CSWCArea::ClearTilePathNodes()
@@ -1373,7 +1373,7 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
         }
     }
     if (g_pAppManager->GetClientExoApp()->GetPlayerCreature())
-        g_pAppManager->GetClientExoApp()->GetPlayerCreature()->RefreshVisualEffects(0);
+        g_pAppManager->GetClientExoApp()->GetPlayerCreature()->RefreshVisualEffects(FALSE);
     for (int nObject = 0; nObject < m_lstObjectIds.num; nObject++)
     {
         CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
@@ -1429,7 +1429,7 @@ void CSWCArea::UnloadArea()
     m_lstSoundObjectIds.SetSize(0);
     if (m_pAmbientSound != NULL)
     {
-        m_pAmbientSound->StopSounds(0);
+        m_pAmbientSound->StopSounds(FALSE);
     }
     if (m_pLightningEffect != NULL)
     {
@@ -1766,13 +1766,13 @@ void CSWCArea::UpdateDayNightCycle(float fTimeStep)
 
         if (m_bDawning)
         {
-            for (int i = 0; i < m_nWidth * m_nHeight; ++i)
+            for (int i = 0; i < m_nWidth * m_nHeight; i++)
             {
             }
         }
         else if (m_bDusking)
         {
-            for (int i = 0; i < m_nWidth * m_nHeight; ++i)
+            for (int i = 0; i < m_nWidth * m_nHeight; i++)
             {
             }
         }
@@ -1884,9 +1884,9 @@ void CSWCArea::UpdateDayNightCycle(float fTimeStep)
 // PC 0x00606C50  Xbox 0x00037020
 void CSWCArea::SetAsDusk()
 {
-    if (m_bDayNightCycle == FALSE)
+    if (!m_bDayNightCycle)
     {
-        if (m_bIsNight != FALSE)
+        if (m_bIsNight)
         {
             SetAsNight();
         }
@@ -1909,9 +1909,9 @@ void CSWCArea::SetAsDusk()
 // PC 0x00606CF0  Xbox 0x000370C0
 void CSWCArea::SetAsDawn()
 {
-    if (m_bDayNightCycle == FALSE)
+    if (!m_bDayNightCycle)
     {
-        if (m_bIsNight != FALSE)
+        if (m_bIsNight)
         {
             SetAsNight();
         }
@@ -2128,7 +2128,7 @@ BOOL CSWCArea::AddPlaceableObjectStatic(OBJECT_ID oidPlaceable,
     pPlaceable->m_bTrapDisarmable = FALSE;
     pPlaceable->m_bLockable = FALSE;
     pPlaceable->m_bLocked = FALSE;
-    pPlaceable->m_bSelectable = 0;
+    pPlaceable->m_bSelectable = FALSE;
     pPlaceable->m_bHasDescription = FALSE;
     pPlaceable->m_bTrapDetected = FALSE;
     pPlaceable->SetAnimation(0, 0, 0);

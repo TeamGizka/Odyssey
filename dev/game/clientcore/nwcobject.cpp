@@ -80,7 +80,7 @@ CSWCObject::CSWCObject(unsigned char nObjectType)
 // PC 0x0063BFD0  Xbox 0x00095FB0
 inline CSWCFireForgetAnimation::CSWCFireForgetAnimation()
 {
-    m_bActive = 0;
+    m_bActive = FALSE;
     m_nAnimation = ANIMATION_NONE;
     m_nEndDay = 0;
     m_nEndTime = 0;
@@ -191,7 +191,7 @@ unsigned short CSWCObject::GetLoopingAnimation()
 void CSWCObject::SetOrientation(const Vector& vOrientation)
 {
     m_vOrientation = normalize(vOrientation);
-    if (m_pAnimBase != NULL && m_bOutOfPlace == FALSE)
+    if (m_pAnimBase != NULL && !m_bOutOfPlace)
     {
         m_pAnimBase->SetOrientation(vOrientation);
     }
@@ -212,7 +212,7 @@ BOOL CSWCObject::AnimationStationary(unsigned short nAnimation)
     }
     C2DA* pAnimations = g_pRules->m_p2DArrays->m_pAnimations;
     if (pAnimations->GetINTEntry(
-            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_STATIONARY, &nValue) != 0)
+            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_STATIONARY, &nValue))
     {
         return nValue != 0;
     }
@@ -233,7 +233,7 @@ int CSWCObject::AnimationPause(unsigned short nAnimation)
     }
     C2DA* pAnimations = g_pRules->m_p2DArrays->m_pAnimations;
     if (pAnimations->GetINTEntry(
-            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_PAUSE, &nValue) != 0)
+            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_PAUSE, &nValue))
     {
         return nValue != 0;
     }
@@ -254,7 +254,7 @@ int CSWCObject::AnimationWalking(unsigned short nAnimation)
     }
     C2DA* pAnimations = g_pRules->m_p2DArrays->m_pAnimations;
     if (pAnimations->GetINTEntry(
-            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_WALKING, &nValue) != 0)
+            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_WALKING, &nValue))
     {
         return nValue != 0;
     }
@@ -275,7 +275,7 @@ int CSWCObject::AnimationRunning(unsigned short nAnimation)
     }
     C2DA* pAnimations = g_pRules->m_p2DArrays->m_pAnimations;
     if (pAnimations->GetINTEntry(
-            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_RUNNING, &nValue) != 0)
+            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_RUNNING, &nValue))
     {
         return nValue != 0;
     }
@@ -323,7 +323,7 @@ BOOL CSWCObject::AnimationLooping(unsigned short nAnimation)
     }
     C2DA* pAnimations = g_pRules->m_p2DArrays->m_pAnimations;
     if (pAnimations->GetINTEntry(
-            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_LOOPING, &nValue) != 0)
+            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_LOOPING, &nValue))
     {
         return nValue != 0;
     }
@@ -350,7 +350,7 @@ BOOL CSWCObject::AnimationFireAndForget(unsigned short nAnimation)
     }
     C2DA* pAnimations = g_pRules->m_p2DArrays->m_pAnimations;
     if (pAnimations->GetINTEntry(
-            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_FIREFORGET, &nValue) != 0)
+            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_FIREFORGET, &nValue))
     {
         return nValue != 0;
     }
@@ -371,7 +371,7 @@ int CSWCObject::AnimationOverlay(unsigned short nAnimation)
     }
     C2DA* pAnimations = g_pRules->m_p2DArrays->m_pAnimations;
     if (pAnimations->GetINTEntry(
-            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_OVERLAY, &nValue) != 0)
+            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_OVERLAY, &nValue))
     {
         return nValue != 0;
     }
@@ -388,8 +388,8 @@ int CSWCObject::AnimationDialog(unsigned short nAnimation)
 {
     int nResult;
 
-    if (g_pAppManager->m_pClientExoApp->GetInGameGui()
-            ->IsFireForgetDialogAnimation(nAnimation) == 0)
+    if (!g_pAppManager->m_pClientExoApp->GetInGameGui()
+            ->IsFireForgetDialogAnimation(nAnimation))
     {
         nResult = g_pAppManager->m_pClientExoApp->GetInGameGui()
                       ->IsLoopingDialogAnimation(nAnimation);
@@ -415,7 +415,7 @@ BOOL CSWCObject::AnimationParry(unsigned short nAnimation)
     }
     C2DA* pAnimations = g_pRules->m_p2DArrays->m_pAnimations;
     if (pAnimations->GetINTEntry(
-            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_PARRY, &nValue) != 0)
+            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_PARRY, &nValue))
     {
         return nValue != 0;
     }
@@ -436,7 +436,7 @@ BOOL CSWCObject::AnimationAttack(unsigned short nAnimation)
     }
     C2DA* pAnimations = g_pRules->m_p2DArrays->m_pAnimations;
     if (pAnimations->GetINTEntry(
-            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_ATTACK, &nValue) != 0)
+            nClient, CTwoDimArrays::COL2DA_ANIMATIONS_ATTACK, &nValue))
     {
         return nValue != 0;
     }
@@ -497,8 +497,8 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
         Vector vOrientation = m_vOrientation;
         m_pAnimBase->SetPosition(vPosition);
         m_pAnimBase->SetOrientation(vOrientation);
-        m_pAnimBase->SetAlwaysRender(0);
-        m_pAnimBase->SetInCutscene(0);
+        m_pAnimBase->SetAlwaysRender(FALSE);
+        m_pAnimBase->SetInCutscene(FALSE);
         bTransformChanged = TRUE;
     }
     if ((nAnimation >= CUTSCENE_ANIMATION_W_FIRST &&
@@ -511,8 +511,8 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
         Quaternion qOrientation;
         m_pAnimBase->SetPosition(vPosition);
         m_pAnimBase->SetOrientation(qOrientation);
-        m_pAnimBase->SetAlwaysRender(1);
-        m_pAnimBase->SetInCutscene(1);
+        m_pAnimBase->SetAlwaysRender(TRUE);
+        m_pAnimBase->SetInCutscene(TRUE);
         bTransformChanged = TRUE;
         m_bPlayedOutOfPlace = TRUE;
     }
@@ -528,7 +528,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
 
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_LISTEN)
     {
-        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_LISTEN, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_LISTEN, FALSE);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -538,7 +538,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
     }
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_LISTEN_INJURED)
     {
-        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_LISTEN_INJURED, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_LISTEN_INJURED, FALSE);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -548,7 +548,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
     }
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_NORMAL)
     {
-        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_NORMAL, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_NORMAL, FALSE);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -558,7 +558,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
     }
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_INJURED)
     {
-        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_INJURED, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_INJURED, FALSE);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -568,7 +568,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
     }
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_PLEADING)
     {
-        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_PLEADING, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_PLEADING, FALSE);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -578,7 +578,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
     }
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL)
     {
-        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL, FALSE);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -588,7 +588,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
     }
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_LAUGHING)
     {
-        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_LAUGHING, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_LAUGHING, FALSE);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -598,7 +598,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
     }
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_SAD)
     {
-        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_SAD, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_SAD, FALSE);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -623,7 +623,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                     SetLoopingAnimation(nAnimation);
                     return TRUE;
                 }
-                for (int i = 0; i < m_nFireForgetCapacity; ++i)
+                for (int i = 0; i < m_nFireForgetCapacity; i++)
                     RemoveTopFireForgetAnimation();
 
                 int nTransition = nPauseAnimation;
@@ -699,13 +699,13 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                     nTransition = 10220;
                 else if (nAnimation == CREATURE_ANIMATION_LOOPING_DEAD)
                 {
-                    AbortFireForgetAnimation(1);
+                    AbortFireForgetAnimation(TRUE);
                     nTransition = 10221;
                     nNextAnimation = nPauseAnimation;
                 }
                 else if (nAnimation == 10008)
                 {
-                    AbortFireForgetAnimation(1);
+                    AbortFireForgetAnimation(TRUE);
                     nTransition = 10222;
                     nNextAnimation = nPauseAnimation;
                 }
@@ -752,7 +752,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                     nTransition = nPauseAnimation;
                 if (m_nLoopingAnimation == CREATURE_ANIMATION_WHIRLWIND || m_nLoopingAnimation == CREATURE_ANIMATION_AMBIENT_9)
                 {
-                    AbortFireForgetAnimation(1);
+                    AbortFireForgetAnimation(TRUE);
                     CSWCAnimBase* pAnimBase = m_pAnimBase;
                     if (pAnimBase->m_nAnimSet == 1)
                     {
@@ -830,7 +830,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                 }
             }
             if (!AnimationLooping(m_nCurrentAnimation) &&
-                AnimationStationary(m_nCurrentAnimation) == 1 && m_nFireForgetTimeLeft > 0)
+                AnimationStationary(m_nCurrentAnimation) == TRUE && m_nFireForgetTimeLeft > 0)
                 return TRUE;
         }
         if (nAnimation == CREATURE_ANIMATION_RUN)
@@ -839,7 +839,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
             m_nIdleAnimation = CREATURE_ANIMATION_LOOPING_PAUSE;
         if (m_nCurrentAnimation != nAnimation && AsSWCCreature() != NULL &&
             AsSWCCreature()->m_bBlurWeapon)
-            AsSWCCreature()->BlurWeapon(0);
+            AsSWCCreature()->BlurWeapon(FALSE);
 
         float fBlend = 0.0f;
         float fLength = m_pAnimBase->GetAnimationLength(m_nCurrentAnimation);
@@ -865,7 +865,7 @@ void CSWCObject::TestAndReEquipweapons(int nFlag, unsigned short nAnimation)
     {
         bReEquip = FALSE;
     }
-    if (AsSWCCreature() != NULL && AsSWCCreature()->m_bEquippedItemsHidden != FALSE
+    if (AsSWCCreature() != NULL && AsSWCCreature()->m_bEquippedItemsHidden
         && bReEquip != FALSE
         && g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nGlobalDialogState
             == 0)
@@ -889,7 +889,7 @@ int CSWCObject::AnimationHideEquippedItems(unsigned short nAnimation)
     C2DA* pAnimations = g_pRules->m_p2DArrays->m_pAnimations;
     if (pAnimations->GetINTEntry(
             nClient, CTwoDimArrays::COL2DA_ANIMATIONS_HIDEEQUIPPEDITEMS,
-            &nValue) != 0)
+            &nValue))
     {
         return nValue != 0;
     }
@@ -905,7 +905,7 @@ BOOL CSWCObject::GetTopFireForgetAnimation(unsigned short* pnAnimation,
     unsigned long nEndTime = m_pFireForgetAnimations[0].m_nEndTime;
     unsigned long nElapsed = g_pAppManager->GetClientExoApp()->GetWorldTimer()
                                  ->GetTimeDifferenceFromWorldTime(nEndDay, nEndTime);
-    if (m_pFireForgetAnimations[0].m_bActive == 0)
+    if (!m_pFireForgetAnimations[0].m_bActive)
     {
         *pnAnimation = CSWCFireForgetAnimation::ANIMATION_NONE;
         *ppData = NULL;
@@ -1008,7 +1008,7 @@ void CSWCObject::InsertFireForgetAnimation(unsigned short nAnimation,
         m_pFireForgetAnimations[i + 1].m_pData = m_pFireForgetAnimations[i].m_pData;
     }
     i++;
-    m_pFireForgetAnimations[i].m_bActive = 1;
+    m_pFireForgetAnimations[i].m_bActive = TRUE;
     m_pFireForgetAnimations[i].m_nAnimation = nAnimation;
     m_pFireForgetAnimations[i].m_nEndDay = nEndDay;
     m_pFireForgetAnimations[i].m_nEndTime = nEndTime;
@@ -1039,7 +1039,7 @@ void CSWCObject::RemoveTopFireForgetAnimation()
     }
     if (m_nFireForgetCount >= 1)
     {
-        m_pFireForgetAnimations[m_nFireForgetCount - 1].m_bActive = 0;
+        m_pFireForgetAnimations[m_nFireForgetCount - 1].m_bActive = FALSE;
         m_pFireForgetAnimations[m_nFireForgetCount - 1].m_nAnimation = 10000;
         m_pFireForgetAnimations[m_nFireForgetCount - 1].m_nEndDay = 0;
         m_pFireForgetAnimations[m_nFireForgetCount - 1].m_nEndTime = 0;
@@ -1066,7 +1066,7 @@ void CSWCObject::RemoveAllFireForgetAnimations()
 BOOL CSWCObject::AbortFireForgetAnimation(BOOL bAbort)
 {
     m_nFireForgetTimeLeft = 0;
-    if (bAbort == FALSE)
+    if (!bAbort)
     {
         return SetAnimation(m_nLoopingAnimation, 0, 0);
     }
@@ -1294,7 +1294,7 @@ int CSWCObject::CalculateProjectileTimeToTarget(const Vector& vTarget,
                   vTarget.m_fZ - m_vPosition.m_fZ);
     float fDistance = magnitude(vDelta);
     float fSpeed;
-    if (bFast != FALSE)
+    if (bFast)
     {
         fSpeed = 37.0f;
     }
@@ -1310,7 +1310,7 @@ void CSWCObject::RemoveShadowBlob()
     if (m_pAnimBase != NULL)
     {
         m_pAnimBase->RemoveShadowBlob();
-        if (m_bShadowsVisible != FALSE)
+        if (m_bShadowsVisible)
         {
             m_pAnimBase->TurnOnShadows();
         }
@@ -1330,7 +1330,7 @@ void CSWCObject::SetGroundNormal(const Vector& vNormal)
 void CSWCObject::SetPortraitId(unsigned short nPortraitId)
 {
     CSWPortrait cPortrait;
-    if (cPortrait.SetPortraitId(nPortraitId) != 0)
+    if (cPortrait.SetPortraitId(nPortraitId))
     {
         SetPortrait(cPortrait.GetPortrait(0));
     }
@@ -1413,7 +1413,7 @@ BOOL CSWCObject::AddVisualEffect(unsigned short nEffect, int nNode,
     }
     m_lstVisualEffects.AddTail(pEffect);
     pEffect->StartVisualEffect();
-    pEffect->ShowVisualEffect(0);
+    pEffect->ShowVisualEffect(FALSE);
     pEffect->DetachVisualEffect();
     ActivateHardCodedVisualWithHighestPriority(
         pEffect->GetHardCodedEffectClass(), pEffect);
@@ -1428,7 +1428,7 @@ void CSWCObject::StopAllVisualEffects()
     {
         if (pEffect != NULL)
         {
-            pEffect->StopVisualEffect(1);
+            pEffect->StopVisualEffect(TRUE);
         }
         pEffect = m_lstVisualEffects.GetNext(pPosition);
     }
@@ -1453,11 +1453,11 @@ BOOL CSWCObject::RefreshVisualEffects(BOOL bFlag)
     for (CExoLinkedListNode* pPosition = m_lstVisualEffects.GetHeadPos();
          pPosition != NULL; pEffect = m_lstVisualEffects.GetNext(pPosition))
     {
-        if (pEffect->m_bVisualEffectDone == FALSE &&
-            pEffect->m_bVisualEffectShown != FALSE)
+        if (!pEffect->m_bVisualEffectDone &&
+            pEffect->m_bVisualEffectShown)
         {
             pEffect->HideVisualEffect();
-            pEffect->ShowVisualEffect(0);
+            pEffect->ShowVisualEffect(FALSE);
         }
     }
     return TRUE;
@@ -1472,20 +1472,20 @@ void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
     CExoLinkedListNode* pPosition = m_lstVisualEffects.GetHeadPos();
     while (pPosition != NULL)
     {
-        if (pCurrent->m_bVisualEffectDone == FALSE &&
+        if (!pCurrent->m_bVisualEffectDone &&
             pCurrent->GetHardCodedEffectClass() == nEffectClass)
         {
             if (pCurrent->m_nPriority == 0)
             {
-                if (pCurrent->m_bLightSourceShadows == FALSE ||
-                    g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->GetIsDark() != 0)
+                if (!pCurrent->m_bLightSourceShadows ||
+                    g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->GetIsDark())
                 {
-                    if (pCurrent->m_bLightSourceApplied == FALSE)
+                    if (!pCurrent->m_bLightSourceApplied)
                         pCurrent->ReAttachVisualEffect();
                 }
                 else
                 {
-                    if (pCurrent->m_bLightSourceApplied != FALSE)
+                    if (pCurrent->m_bLightSourceApplied)
                         pCurrent->DetachVisualEffect();
                 }
             }
@@ -1502,7 +1502,7 @@ void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
     pPosition = m_lstVisualEffects.GetHeadPos();
     while (pPosition != NULL)
     {
-        if (pCurrent->m_bVisualEffectDone == FALSE &&
+        if (!pCurrent->m_bVisualEffectDone &&
             pCurrent->GetHardCodedEffectClass() == nEffectClass &&
             pCurrent->m_nPriority != 0)
         {
@@ -1511,22 +1511,22 @@ void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
                 if (pCurrent->GetHardCodedEffectClass() ==
                         CSWCVisualEffectOnObject::HARDCODED_EFFECT_LIGHT)
                 {
-                    if (pCurrent->m_bLightSourceShadows == FALSE ||
-                        g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->GetIsDark() != 0)
+                    if (!pCurrent->m_bLightSourceShadows ||
+                        g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->GetIsDark())
                     {
-                        if (pCurrent->m_bVisualEffectStopped != FALSE)
+                        if (pCurrent->m_bVisualEffectStopped)
                             pCurrent->StartVisualEffect();
-                        if (pCurrent->m_bLightSourceApplied == FALSE)
+                        if (!pCurrent->m_bLightSourceApplied)
                             pCurrent->ReAttachVisualEffect();
                     }
-                    else if (pCurrent->m_bLightSourceApplied != FALSE &&
-                             pCurrent->m_bVisualEffectStopped == FALSE)
-                        pCurrent->StopVisualEffect(0);
+                    else if (pCurrent->m_bLightSourceApplied &&
+                             !pCurrent->m_bVisualEffectStopped)
+                        pCurrent->StopVisualEffect(FALSE);
                 }
-                else if (pCurrent->m_bLightSourceApplied == FALSE)
+                else if (!pCurrent->m_bLightSourceApplied)
                     pCurrent->ReAttachVisualEffect();
             }
-            else if (pCurrent->m_bLightSourceApplied != FALSE)
+            else if (pCurrent->m_bLightSourceApplied)
                 pCurrent->DetachVisualEffect();
         }
         pCurrent = m_lstVisualEffects.GetNext(pPosition);
@@ -1565,7 +1565,7 @@ void CSWCObject::SetPosition(const Vector& vPosition)
         }
     }
 
-    if (m_pAnimBase != NULL && m_bOutOfPlace == FALSE)
+    if (m_pAnimBase != NULL && !m_bOutOfPlace)
     {
         m_pAnimBase->SetPosition(vPosition);
     }
@@ -1579,10 +1579,10 @@ BOOL CSWCObject::DeleteVisualEffect(unsigned short nEffect)
     while (pPosition != NULL)
     {
         if (pEffect->m_nVisualEffect == nEffect &&
-            pEffect->m_bVisualEffectDone == FALSE)
+            !pEffect->m_bVisualEffectDone)
         {
             DetachVisualEffectsMatchingHardCodedClass(pEffect);
-            pEffect->StopVisualEffect(1);
+            pEffect->StopVisualEffect(TRUE);
             ActivateHardCodedVisualWithHighestPriority(
                 pEffect->GetHardCodedEffectClass(), NULL);
             return TRUE;
@@ -1657,9 +1657,9 @@ void CSWCObject::DetachVisualEffectsMatchingHardCodedClass(
                 pEffect->GetHardCodedEffectClass() &&
             pNewEffect != pEffect &&
             pEffect->m_nPriority != 0 &&
-            pEffect->m_bVisualEffectDone == FALSE)
+            !pEffect->m_bVisualEffectDone)
         {
-            if (pEffect->m_bLightSourceApplied != FALSE)
+            if (pEffect->m_bLightSourceApplied)
             {
                 pEffect->DetachVisualEffect();
             }
@@ -1697,8 +1697,8 @@ float CSWCObject::GetVisualEffectAlpha()
     {
         if (pEffect->GetHardCodedEffectClass() ==
                 CSWCVisualEffectOnObject::HARDCODED_EFFECT_ALPHA &&
-            pEffect->m_bVisualEffectDone == FALSE &&
-            pEffect->m_bLightSourceApplied != FALSE &&
+            !pEffect->m_bVisualEffectDone &&
+            pEffect->m_bLightSourceApplied &&
             pEffect->m_nPriority < nPriority)
         {
             fAlpha = pEffect->m_fAlpha;
@@ -1779,24 +1779,24 @@ BOOL CSWCObject::FadeObject()
             }
 
             CSWCCreature* pCreature = AsSWCCreature();
-            if (pCreature != NULL && pCreature->m_bInParty != FALSE)
+            if (pCreature != NULL && pCreature->m_bInParty)
             {
-                pCreature->SetInParty(0);
+                pCreature->SetInParty(FALSE);
             }
             if (m_fFadeAlpha <= GetFinalFadeAlpha())
             {
                 m_fFadeAlpha = GetFinalFadeAlpha();
                 m_nFadeState = FADE_STATE_HIDDEN;
-                if (m_bFadeFlag != FALSE)
+                if (m_bFadeFlag)
                 {
                     g_pAppManager->GetClientExoApp()->GetWorldTimer()->GetWorldTime(
                         &m_nFadeStartDay, &m_nFadeStartTime);
                     m_pAnimBase->AttachToScene(NULL);
                 }
                 pCreature = AsSWCCreature();
-                if (pCreature != NULL && pCreature->m_bInParty != FALSE)
+                if (pCreature != NULL && pCreature->m_bInParty)
                 {
-                    pCreature->SetInParty(0);
+                    pCreature->SetInParty(FALSE);
                 }
             }
             else
@@ -1819,7 +1819,7 @@ BOOL CSWCObject::FadeObject()
             m_pAnimBase->SetAlpha(m_fFadeAlpha, CSWCAnimBase::MODEL_SLOT_MAIN);
         }
     }
-    else if (m_bFadeFlag != FALSE)
+    else if (m_bFadeFlag)
     {
         unsigned long nDay, nTime, nElapsedDay, nElapsedTime;
         g_pAppManager->GetClientExoApp()->GetWorldTimer()->GetWorldTime(
@@ -1955,8 +1955,8 @@ void CSWCObject::DetachVisualEffects()
     for (CExoLinkedListNode* pPosition = m_lstVisualEffects.GetHeadPos();
          pPosition != NULL; pEffect = m_lstVisualEffects.GetNext(pPosition))
     {
-        if (pEffect->m_bVisualEffectDone == FALSE &&
-            pEffect->m_bVisualEffectShown != FALSE)
+        if (!pEffect->m_bVisualEffectDone &&
+            pEffect->m_bVisualEffectShown)
         {
             pEffect->DetachVisualEffect();
         }
@@ -1969,8 +1969,8 @@ void CSWCObject::ReAttachVisualEffects()
     for (CExoLinkedListNode* pPosition = m_lstVisualEffects.GetHeadPos();
          pPosition != NULL; pEffect = m_lstVisualEffects.GetNext(pPosition))
     {
-        if (pEffect->m_bVisualEffectDone == FALSE &&
-            pEffect->m_bVisualEffectShown != FALSE)
+        if (!pEffect->m_bVisualEffectDone &&
+            pEffect->m_bVisualEffectShown)
         {
             pEffect->ReAttachVisualEffect();
         }
@@ -2005,7 +2005,7 @@ void CSWCObject::ClientServerSyncHandler_Animation(int nAnimation, float fSpeed)
     m_fAnimationSpeed = fSpeed;
     if (nAnimation != m_nCurrentAnimation)
     {
-        if (AnimationFireAndForget(nAnimation) != 0)
+        if (AnimationFireAndForget(nAnimation))
         {
             AddFireForgetAnimation(nAnimation, NULL);
         }
@@ -2052,7 +2052,7 @@ CSWSObject* CSWCObject::GetServerObject()
 {
     if (m_pServerObject == NULL)
     {
-        if (m_bFadeLocked != FALSE)
+        if (m_bFadeLocked)
         {
             return NULL;
         }

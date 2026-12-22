@@ -4,7 +4,7 @@ CResLIP::CResLIP()
 {
     m_bLoaded = FALSE;
     m_nLIPSize = 0;
-    m_pLIPData = 0;
+    m_pLIPData = NULL;
 }
 // PC 0x0070C6B0  Xbox 0x0014EDD0
 CResLIP::~CResLIP()
@@ -30,7 +30,7 @@ BOOL CResLIP::OnResourceFreed()
 {
     m_bLoaded = FALSE;
     m_nLIPSize = 0;
-    m_pLIPData = 0;
+    m_pLIPData = NULL;
     return TRUE;
 }
 // PC 0x005D4C60
@@ -44,7 +44,7 @@ BOOL CResLIP::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

@@ -4,7 +4,7 @@ CResMDL::CResMDL()
 {
     m_bServiced = FALSE;
     m_nMDLSize = 0;
-    m_pMDLData = 0;
+    m_pMDLData = NULL;
     m_bAllocPrefix = TRUE;
 }
 // PC 0x005CEA80  Xbox 0x00228C20
@@ -16,7 +16,7 @@ BOOL CResMDL::OnResourceFreed()
 {
     m_bServiced = FALSE;
     m_nMDLSize = 0;
-    m_pMDLData = 0;
+    m_pMDLData = NULL;
     return TRUE;
 }
 // PC 0x00404DD0
@@ -45,7 +45,7 @@ BOOL CResMDL::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bServiced != FALSE)
+    if (m_bServiced)
     {
         return TRUE;
     }

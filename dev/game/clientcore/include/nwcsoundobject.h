@@ -37,7 +37,7 @@ public:
     virtual void SetPosition(const Vector& vPosition)  // PC 0x0066B310  Xbox 0x000BAF30
     {
         CSWCObject::SetPosition(vPosition);
-        if (m_bStreaming == FALSE && m_pSoundSource != NULL)
+        if (!m_bStreaming && m_pSoundSource != NULL)
         {
             m_pSoundSource->SetPosition(vPosition, 0.0f);
         }
@@ -67,7 +67,7 @@ public:
     void SetIsActive(int bActive);
     void SetPositional(BOOL bPositional)
     {
-        if (m_bStreaming == FALSE && m_pSoundSource != NULL)
+        if (!m_bStreaming && m_pSoundSource != NULL)
         {
             m_pSoundSource->Set3D(bPositional);
         }
@@ -78,7 +78,7 @@ public:
     }
     void SetLooping(BOOL bLooping)
     {
-        if (m_bStreaming == FALSE && m_pSoundSource != NULL)
+        if (!m_bStreaming && m_pSoundSource != NULL)
         {
             m_pSoundSource->SetLooping(bLooping);
         }
@@ -90,7 +90,7 @@ public:
     BOOL GetLooping();
     void SetDistance(float fMin, float fMax)
     {
-        if (m_bStreaming == FALSE && m_pSoundSource != NULL)
+        if (!m_bStreaming && m_pSoundSource != NULL)
         {
             m_pSoundSource->SetDistance(fMin, fMax);
         }

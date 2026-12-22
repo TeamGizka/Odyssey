@@ -1001,7 +1001,7 @@ public:
 class CSWCPlayer
 {
 public:
-    virtual CSWCDungeonMaster* AsSWCDungeonMaster() { return 0; }  // PC 0x0063E7F0
+    virtual CSWCDungeonMaster* AsSWCDungeonMaster() { return NULL; }  // PC 0x0063E7F0
     unsigned long m_nPlayerId;
     int m_nLanguage;
     CExoString m_sPlayerName;

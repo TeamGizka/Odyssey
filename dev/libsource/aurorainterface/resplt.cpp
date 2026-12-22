@@ -7,8 +7,8 @@ CResPLT::CResPLT()
     m_bLoaded = FALSE;
     m_nPLTSize = 0;
     m_nDataSize = 0;
-    m_pPLTData = 0;
-    m_pPLTHeader = 0;
+    m_pPLTData = NULL;
+    m_pPLTHeader = NULL;
     m_bAllocSuffix = TRUE;
 }
 // PC 0x00710B80  Xbox 0x002FADB0
@@ -18,7 +18,7 @@ CResPLT::~CResPLT()
 // Dead code: not in the PC executable
 BOOL CResPLT::CopyPLTData(unsigned char* pPLTData)
 {
-    if (m_bLoaded == FALSE)
+    if (!m_bLoaded)
     {
         return FALSE;
     }
@@ -28,7 +28,7 @@ BOOL CResPLT::CopyPLTData(unsigned char* pPLTData)
 // PC 0x00710B90  Xbox 0x002FADC0
 BOOL CResPLT::GetPLTAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned long* pnReserved)
 {
-    if (m_pPLTHeader == 0)
+    if (m_pPLTHeader == NULL)
     {
         return FALSE;
     }
@@ -40,7 +40,7 @@ BOOL CResPLT::GetPLTAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsi
 // PC 0x00710BD0  Xbox 0x002FAE00
 BOOL CResPLT::OnResourceFreed()
 {
-    if (m_bDecoded != FALSE && m_pPLTData != 0)
+    if (m_bDecoded && m_pPLTData != NULL)
     {
         delete m_pPLTData;
     }
@@ -49,25 +49,25 @@ BOOL CResPLT::OnResourceFreed()
     m_bLoaded = FALSE;
     m_nPLTSize = 0;
     m_nDataSize = 0;
-    m_pPLTData = 0;
-    m_pPLTHeader = 0;
+    m_pPLTData = NULL;
+    m_pPLTHeader = NULL;
     return TRUE;
 }
 // PC 0x00710CC0  Xbox 0x002FAEF0
 BOOL CResPLT::OnResourceServiced()
 {
     unsigned long* pHeader = (unsigned long*)m_pResource;
-    if (pHeader == 0)
+    if (pHeader == NULL)
     {
         return FALSE;
     }
-    if (m_bLoaded == FALSE)
+    if (!m_bLoaded)
     {
-        if (m_pPLTHeader != 0)
+        if (m_pPLTHeader != NULL)
         {
             return FALSE;
         }
-        if (m_pPLTData != 0)
+        if (m_pPLTData != NULL)
         {
             return FALSE;
         }
@@ -93,7 +93,7 @@ BOOL CResPLT::OnResourceServiced()
             m_pPLTData = (unsigned char*)(pHeader + 6);
             bResult = TRUE;
         }
-        if (bResult == FALSE)
+        if (!bResult)
         {
             OnResourceFreed();
             return FALSE;
@@ -107,7 +107,7 @@ BOOL CResPLT::ReadRLEPLT()
 {
     unsigned char* pSource = m_pPLTData;
     m_pPLTData = (unsigned char*)operator new(m_nPLTSize);
-    if (m_pPLTData == 0)
+    if (m_pPLTData == NULL)
     {
         return FALSE;
     }
@@ -119,18 +119,18 @@ BOOL CResPLT::ReadRLEPLT()
         if (pSource[nSource++] & 0x80)
         {
             unsigned char nValue = pSource[nSource];
-            ++nSource;
-            for (; nDest < nEnd; ++nDest)
+            nSource++;
+            for (; nDest < nEnd; nDest++)
             {
                 m_pPLTData[nDest] = nValue;
             }
         }
         else
         {
-            for (; nDest < nEnd; ++nSource)
+            for (; nDest < nEnd; nSource++)
             {
                 m_pPLTData[nDest] = pSource[nSource];
-                ++nDest;
+                nDest++;
             }
         }
     }

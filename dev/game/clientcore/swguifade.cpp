@@ -25,7 +25,7 @@ void CSWGuiFade::SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength,
     m_cExtent.m_nWidth = m_pManager->m_nWidth;
     m_cExtent.m_nHeight = m_pManager->m_nHeight;
 #endif
-    if (bFadeIn != FALSE)
+    if (bFadeIn)
     {
         SetAlpha(1.0f);
     }
@@ -100,7 +100,7 @@ CSWGuiControl* CSWGuiFade::HitCheckMouse(int nX, int nY)  // PC 0x006246A0
     {
         return CSWGuiPanel::HitCheckMouse(nX, nY);
     }
-    return 0;
+    return NULL;
 }
 #endif
 void CSWGuiFade::SetMsg(unsigned long nStrRef)  // PC 0x006246C0  Xbox 0x000D6750
@@ -136,7 +136,7 @@ void CSWGuiFade::ResetFade()
 CSWGuiFade::CSWGuiFade(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
-    if (m_pManager == 0)
+    if (m_pManager == NULL)
     {
         m_pManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
     }

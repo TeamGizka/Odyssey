@@ -97,17 +97,17 @@ public:
     void* GetAtPos(CExoLinkedListNode* pPosition) const;
     void* GetHead() const
     {
-        if (m_pHead == 0)
+        if (m_pHead == NULL)
         {
-            return 0;
+            return NULL;
         }
         return m_pHead->m_pData;
     }
     void* GetTail() const
     {
-        if (m_pTail == 0)
+        if (m_pTail == NULL)
         {
-            return 0;
+            return NULL;
         }
         return m_pTail->m_pData;
     }
@@ -811,7 +811,7 @@ public:
 
     void Add(T value)
     {
-        if (m_bStatic == FALSE)
+        if (!m_bStatic)
         {
             CExoArrayList<T>::Add(value);
         }

@@ -339,7 +339,7 @@ int CSWCCMessageData::LoadData(CResGFF* pRes, CResStruct* pStruct)
 
     m_nType = pRes->ReadFieldBYTE(pStruct, "Type", bSuccess, 0);
 
-    if (pRes->GetList(&lstList, pStruct, "IntList") == 1)
+    if (pRes->GetList(&lstList, pStruct, "IntList") == TRUE)
     {
         for (i = 0; i < pRes->GetListCount(&lstList); i++)
         {
@@ -349,7 +349,7 @@ int CSWCCMessageData::LoadData(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
-    if (pRes->GetList(&lstList, pStruct, "FloatList") == 1)
+    if (pRes->GetList(&lstList, pStruct, "FloatList") == TRUE)
     {
         for (i = 0; i < pRes->GetListCount(&lstList); i++)
         {
@@ -359,7 +359,7 @@ int CSWCCMessageData::LoadData(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
-    if (pRes->GetList(&lstList, pStruct, "ObjectIDList") == 1)
+    if (pRes->GetList(&lstList, pStruct, "ObjectIDList") == TRUE)
     {
         for (i = 0; i < pRes->GetListCount(&lstList); i++)
         {
@@ -369,7 +369,7 @@ int CSWCCMessageData::LoadData(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
-    if (pRes->GetList(&lstList, pStruct, "StringList") == 1)
+    if (pRes->GetList(&lstList, pStruct, "StringList") == TRUE)
     {
         for (i = 0; i < pRes->GetListCount(&lstList); i++)
         {
@@ -890,7 +890,7 @@ void CSWMessage::CreateWriteMessage(unsigned long nMsgLen,
 {
     m_nMsgType = nMsgType;
     m_dwPlayerID = nRecipient;
-    EXOXBOXASSERT(m_bInWriteMessage != 1);
+    EXOXBOXASSERT(m_bInWriteMessage != TRUE);
     nMsgLen += 3;
     m_bInWriteMessage = TRUE;
     m_nWriteIndex = 3;

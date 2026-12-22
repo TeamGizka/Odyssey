@@ -39,7 +39,7 @@ CSWSpell::CSWSpell()
     m_nProjectileOrientation = 0;
     m_nImmunityType = 0;
     m_bImmunityItem = FALSE;
-    m_pSubRadialSpells = 0;
+    m_pSubRadialSpells = NULL;
     m_nSubRadialSpellCount = 0;
     m_bUseConcentration = FALSE;
     m_nUserType = USERTYPE_NONE;
@@ -105,11 +105,11 @@ CSWSpellArray::CSWSpellArray()
 // PC 0x0059B6D0  Xbox 0x000696B0
 CSWSpell* CSWSpellArray::GetSpell(int nIndex) const
 {
-    if (m_pSpells != 0 && nIndex >= 0 && nIndex < m_nNumSpells)
+    if (m_pSpells != NULL && nIndex >= 0 && nIndex < m_nNumSpells)
     {
         return &m_pSpells[nIndex];
     }
-    return 0;
+    return NULL;
 }
 // PC 0x0059B700  Xbox 0x000696E0
 void CSWSpell::SetPrerequisites(const CExoString& sSpells)
@@ -152,7 +152,7 @@ CSWSpellArray::~CSWSpellArray()
 // PC 0x0059BA20  Xbox 0x00069AB0
 void CSWSpellArray::Load()
 {
-    C2DA* p2DA = new C2DA("SPELLS", 0);
+    C2DA* p2DA = new C2DA("SPELLS", FALSE);
 #ifdef _XBOX
     EXOXBOXASSERT(p2DA->Load2DArray());
 #else

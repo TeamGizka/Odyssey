@@ -160,7 +160,7 @@ CSWGuiCreateItemMenu::CSWGuiCreateItemMenu(CSWGuiManager* pManager)
         }
         else
         {
-            C2DA* pBaseItems = new C2DA("BASEITEMS", 0);
+            C2DA* pBaseItems = new C2DA("BASEITEMS", FALSE);
 #ifdef _XBOX
             EXOXBOXASSERT(pBaseItems->Load2DArray());
 #else

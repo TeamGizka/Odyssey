@@ -172,12 +172,12 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
     if (nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
     {
         pOffHandEffect = new CGameEffect(0);
-        pOffHandEffect->CopyEffect(pAttackEffect, 0);
+        pOffHandEffect->CopyEffect(pAttackEffect, FALSE);
         pOffHandEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON,
                                    CSWSEffectListHandler::ATTACK_BONUS_OFFHAND);
-        pCreature->ApplyEffect(pOffHandEffect, bLoading, 0);
+        pCreature->ApplyEffect(pOffHandEffect, bLoading, FALSE);
     }
-    pCreature->ApplyEffect(pAttackEffect, bLoading, 0);
+    pCreature->ApplyEffect(pAttackEffect, bLoading, FALSE);
 
     pDamageEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_INCREASE;
     pDamageEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
@@ -259,12 +259,12 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
     if (nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
     {
         pOffHandEffect = new CGameEffect(0);
-        pOffHandEffect->CopyEffect(pDamageEffect, 0);
+        pOffHandEffect->CopyEffect(pDamageEffect, FALSE);
         pOffHandEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON,
                                    CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
-        pCreature->ApplyEffect(pOffHandEffect, bLoading, 0);
+        pCreature->ApplyEffect(pOffHandEffect, bLoading, FALSE);
     }
-    pCreature->ApplyEffect(pDamageEffect, bLoading, 0);
+    pCreature->ApplyEffect(pDamageEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -345,12 +345,12 @@ int CSWSItemPropertyHandler::ApplyEnhancementPenalty(CSWSItem* pItem,
     if (nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
     {
         pOffHandEffect = new CGameEffect(0);
-        pOffHandEffect->CopyEffect(pAttackEffect, 0);
+        pOffHandEffect->CopyEffect(pAttackEffect, FALSE);
         pOffHandEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON,
                                    CSWSEffectListHandler::ATTACK_BONUS_OFFHAND);
-        pCreature->ApplyEffect(pOffHandEffect, bLoading, 0);
+        pCreature->ApplyEffect(pOffHandEffect, bLoading, FALSE);
     }
-    pCreature->ApplyEffect(pAttackEffect, bLoading, 0);
+    pCreature->ApplyEffect(pAttackEffect, bLoading, FALSE);
 
     pDamageEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_DECREASE;
     pDamageEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
@@ -400,12 +400,12 @@ int CSWSItemPropertyHandler::ApplyEnhancementPenalty(CSWSItem* pItem,
     if (nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
     {
         pOffHandEffect = new CGameEffect(0);
-        pOffHandEffect->CopyEffect(pDamageEffect, 0);
+        pOffHandEffect->CopyEffect(pDamageEffect, FALSE);
         pOffHandEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON,
                                    CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
-        pCreature->ApplyEffect(pOffHandEffect, bLoading, 0);
+        pCreature->ApplyEffect(pOffHandEffect, bLoading, FALSE);
     }
-    pCreature->ApplyEffect(pDamageEffect, bLoading, 0);
+    pCreature->ApplyEffect(pDamageEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -496,12 +496,12 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
         {
             CGameEffect* pOffHandEffect = new CGameEffect(0);
 
-            pOffHandEffect->CopyEffect(pEffect, 0);
+            pOffHandEffect->CopyEffect(pEffect, FALSE);
             pOffHandEffect->SetInteger(
                 CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON, CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
-            ((CSWSObject*)pCreature)->ApplyEffect(pOffHandEffect, bLoading, 0);
+            ((CSWSObject*)pCreature)->ApplyEffect(pOffHandEffect, bLoading, FALSE);
         }
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -602,13 +602,13 @@ int CSWSItemPropertyHandler::ApplyAttackBonus(CSWSItem* pItem,
         {
             CGameEffect* pOffHandEffect = new CGameEffect(0);
 
-            pOffHandEffect->CopyEffect(pEffect, 0);
+            pOffHandEffect->CopyEffect(pEffect, FALSE);
             pOffHandEffect->SetInteger(
                 CSWSEffectListHandler::ATTACK_INTEGER_WEAPON,
                 CSWSEffectListHandler::ATTACK_BONUS_OFFHAND);
-            pCreature->ApplyEffect(pOffHandEffect, bLoading, 0);
+            pCreature->ApplyEffect(pOffHandEffect, bLoading, FALSE);
         }
-        pCreature->ApplyEffect(pEffect, bLoading, 0);
+        pCreature->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -676,12 +676,12 @@ int CSWSItemPropertyHandler::ApplyAttackPenalty(CSWSItem* pItem,
     if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
     {
         pOffHandEffect = new CGameEffect(0);
-        pOffHandEffect->CopyEffect(pEffect, 0);
+        pOffHandEffect->CopyEffect(pEffect, FALSE);
         pOffHandEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON,
                                    CSWSEffectListHandler::ATTACK_BONUS_OFFHAND);
-        ((CSWSObject*)pCreature)->ApplyEffect(pOffHandEffect, bLoading, 0);
+        ((CSWSObject*)pCreature)->ApplyEffect(pOffHandEffect, bLoading, FALSE);
     }
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -693,7 +693,7 @@ int CSWSItemPropertyHandler::ApplyLight(CSWSItem* pItem,
 {
     CGameEffect* pEffect;
 
-    if (pItem->GetPropertyByTypeExists(29, 0) != 0)
+    if (pItem->GetPropertyByTypeExists(29, 0))
     {
         pEffect = new CGameEffect(1);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_LIGHT;
@@ -757,7 +757,7 @@ int CSWSItemPropertyHandler::ApplyAbilityBonus(CSWSItem* pItem,
             break;
         }
         pEffect->SetInteger(1, nAmount);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -811,7 +811,7 @@ int CSWSItemPropertyHandler::ApplyACBonus(CSWSItem* pItem,
         {
             pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_RACIAL_GROUP, pProperty->m_nSubtype);
         }
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -842,7 +842,7 @@ int CSWSItemPropertyHandler::ApplyImprovedForceResistance(
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
         pEffect->SetCreator(pItem->m_nId);
         pEffect->SetInteger(0, nAmount);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -885,7 +885,7 @@ int CSWSItemPropertyHandler::ApplyChangedSavingThrow(CSWSItem* pItem,
     pEffect->SetInteger(0, nSaveValue);
     pEffect->SetInteger(2, 0);
     pEffect->SetInteger(3, g_pRules->m_nNumRaces);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -914,7 +914,7 @@ int CSWSItemPropertyHandler::ApplyChangedSavingThrowVsX(CSWSItem* pItem,
     pEffect->SetInteger(1, SAVING_THROW_ALL);
     pEffect->SetInteger(3, g_pRules->m_nNumRaces);
     pEffect->SetInteger(2, pProperty->m_nSubtype);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -967,7 +967,7 @@ int CSWSItemPropertyHandler::ApplyTrueSeeing(CSWSItem* pItem,
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     pEffect->SetCreator(pItem->m_nId);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -1175,12 +1175,12 @@ int CSWSItemPropertyHandler::ApplyDamagePenalty(CSWSItem* pItem,
     if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
     {
         pOffHandEffect = new CGameEffect(0);
-        pOffHandEffect->CopyEffect(pEffect, 0);
+        pOffHandEffect->CopyEffect(pEffect, FALSE);
         pOffHandEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON,
                                    CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
-        ((CSWSObject*)pCreature)->ApplyEffect(pOffHandEffect, bLoading, 0);
+        ((CSWSObject*)pCreature)->ApplyEffect(pOffHandEffect, bLoading, FALSE);
     }
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -1208,7 +1208,7 @@ int CSWSItemPropertyHandler::ApplyDamageReduction(CSWSItem* pItem,
     }
     pEffect->SetInteger(0, nAmount);
     pEffect->SetInteger(1, pProperty->m_nSubtype + 1);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -1236,7 +1236,7 @@ int CSWSItemPropertyHandler::ApplyDamageResistance(CSWSItem* pItem,
     }
     pEffect->SetInteger(0, 1 << pProperty->m_nSubtype);
     pEffect->SetInteger(1, nAmount);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -1267,7 +1267,7 @@ int CSWSItemPropertyHandler::ApplyDamageVulnerability(
     }
     pEffect->SetInteger(0, 1 << nDamageType);
     pEffect->SetInteger(1, nAmount);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }
@@ -1320,7 +1320,7 @@ int CSWSItemPropertyHandler::ApplyDecreaseAbilityScore(
             break;
         }
         pEffect->SetInteger(1, nAmount);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -1355,7 +1355,7 @@ int CSWSItemPropertyHandler::ApplyDecreaseAC(CSWSItem* pItem,
         pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_BONUS, nAmount);
         pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
         pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_DAMAGE_FLAGS, CSWSEffectListHandler::DAMAGE_FLAG_PHYSICAL);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -1388,7 +1388,7 @@ int CSWSItemPropertyHandler::ApplyDecreaseSkillModifier(
         pEffect->SetInteger(0, pProperty->m_nSubtype);
         pEffect->SetInteger(1, nAmount);
         pEffect->SetInteger(2, g_pRules->m_nNumRaces);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -1492,7 +1492,7 @@ int CSWSItemPropertyHandler::ApplySkillBonus(CSWSItem* pItem,
         pEffect->SetInteger(0, pProperty->m_nSubtype);
         pEffect->SetInteger(1, nAmount);
         pEffect->SetInteger(2, g_pRules->m_nNumRaces);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -1517,7 +1517,7 @@ int CSWSItemPropertyHandler::ApplyRegeneration(CSWSItem* pItem,
         pEffect->SetInteger(0, nAmount);
         pEffect->SetInteger(1, REGENERATION_INTERVAL);
         pEffect->SetInteger(4, pProperty->m_nPropertyName);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -1541,7 +1541,7 @@ int CSWSItemPropertyHandler::ApplyBlasterBoltDeflectionIncrease(
         pEffect->SetCreator(pItem->m_nId);
         pEffect->SetInteger(0, pProperty->m_nSubtype);
         pEffect->SetInteger(1, nAmount);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -1565,7 +1565,7 @@ int CSWSItemPropertyHandler::ApplyBlasterBoltDeflectionDecrease(
         pEffect->SetCreator(pItem->m_nId);
         pEffect->SetInteger(0, pProperty->m_nSubtype);
         pEffect->SetInteger(1, nAmount);
-        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+        ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
     }
 
     return 0;
@@ -1585,7 +1585,7 @@ int CSWSItemPropertyHandler::ApplyDisguise(CSWSItem* pItem,
     pEffect->SetCreator(pItem->m_nId);
     pEffect->SetInteger(0, nDisguise);
     pEffect->SetInteger(1, 0);
-    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
+    ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, FALSE);
 
     return 0;
 }

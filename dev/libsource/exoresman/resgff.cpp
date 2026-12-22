@@ -2152,7 +2152,7 @@ BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
     {
         while (1)
         {
-            if (lsValue.GetString(nIndex, &nID, &sString, &nGender) == 0)
+            if (!lsValue.GetString(nIndex, &nID, &sString, &nGender))
             {
                 bResult = FALSE;
                 nLength = 0;

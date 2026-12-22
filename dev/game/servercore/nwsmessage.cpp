@@ -64,7 +64,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
         {
             ExtendWriteBuffer(sString.GetLength() + 4);
         }
-        WriteBOOL(0);
+        WriteBOOL(FALSE);
         WriteCExoString(sString, 32);
         return;
     }
@@ -74,7 +74,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
         {
             ExtendWriteBuffer(sString.GetLength() + 4);
         }
-        WriteBOOL(0);
+        WriteBOOL(FALSE);
         WriteCExoString(sString, 32);
         return;
     }
@@ -85,7 +85,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
         {
             ExtendWriteBuffer(sString.GetLength() + 4);
         }
-        WriteBOOL(0);
+        WriteBOOL(FALSE);
         WriteCExoString(sString, 32);
         return;
     }
@@ -95,7 +95,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
         {
             ExtendWriteBuffer(sString.GetLength() + 4);
         }
-        WriteBOOL(0);
+        WriteBOOL(FALSE);
         WriteCExoString(sString, 32);
         return;
     }
@@ -105,7 +105,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
         {
             ExtendWriteBuffer(9);
         }
-        WriteBOOL(1);
+        WriteBOOL(TRUE);
         WriteBYTE(nGender, 8);
         unsigned long nStrRef = lsString.m_dwStringRef;
         WriteDWORD(nStrRef, 32);
@@ -116,7 +116,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
         {
             ExtendWriteBuffer(sString.GetLength());
         }
-        WriteBOOL(0);
+        WriteBOOL(FALSE);
         WriteCExoString(sString, 32);
     }
 }

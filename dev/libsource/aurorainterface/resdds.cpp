@@ -4,8 +4,8 @@ CResDDS::CResDDS()
 {
     m_bServiced = FALSE;
     m_nDDSSize = 0;
-    m_pDDSData = 0;
-    m_pHeader = 0;
+    m_pDDSData = NULL;
+    m_pHeader = NULL;
     m_bAllocPrefix = TRUE;
 }
 // PC 0x00710ED0  Xbox 0x002FB120
@@ -15,7 +15,7 @@ CResDDS::~CResDDS()
 // Dead code: not in the PC executable
 BOOL CResDDS::CopyDDSData(unsigned char* pDDSData)
 {
-    if (m_bServiced == FALSE)
+    if (!m_bServiced)
     {
         return FALSE;
     }
@@ -32,14 +32,14 @@ BOOL CResDDS::OnResourceFreed()
 {
     m_bServiced = FALSE;
     m_nDDSSize = 0;
-    m_pDDSData = 0;
-    m_pHeader = 0;
+    m_pDDSData = NULL;
+    m_pHeader = NULL;
     return TRUE;
 }
 // PC 0x00710EE0  Xbox 0x002FB130
 BOOL CResDDS::GetDDSAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnBpp, unsigned long* pnSize, float* pfAlpha)
 {
-    if (m_pHeader == 0)
+    if (m_pHeader == NULL)
     {
         return FALSE;
     }
@@ -69,19 +69,19 @@ BOOL CResDDS::IsLoaded()
 BOOL CResDDS::OnResourceServiced()
 {
     unsigned char* pResource = (unsigned char*)m_pResource;
-    if (pResource == 0)
+    if (pResource == NULL)
     {
         return FALSE;
     }
-    if (m_bServiced != FALSE)
+    if (m_bServiced)
     {
         return TRUE;
     }
-    if (m_pHeader != 0)
+    if (m_pHeader != NULL)
     {
         return FALSE;
     }
-    if (m_pDDSData != 0)
+    if (m_pDDSData != NULL)
     {
         return FALSE;
     }

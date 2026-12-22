@@ -63,7 +63,7 @@ inline void CSWGuiJournalItemEntry::SetEncouraged(BOOL bEncouraged)
 CSWGuiInGameJournal::CSWGuiInGameJournal(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
-    m_pLastSelectedItem = 0;
+    m_pLastSelectedItem = NULL;
     m_pQuestItemPanel = new CSWGuiQuestItem(m_pManager);
 
 #ifdef _XBOX
@@ -188,11 +188,11 @@ CSWJournalEntry* CSWGuiInGameJournal::GetQuestEntryAt(int nIndex)
         {
             return pJournal->GetDoneEntryAt(nIndex);
         }
-        return 0;
+        return NULL;
     }
     if (nIndex >= pJournal->GetNumActiveEntries())
     {
-        return 0;
+        return NULL;
     }
     return pJournal->GetActiveEntryAt(nIndex);
 }
@@ -208,13 +208,13 @@ inline int CSWGuiListBox::IsOversized()
 // PC 0x00645100  Xbox 0x000E1DD0
 void CSWGuiInGameJournal::OnControlEntered(CSWGuiControl* pControl)
 {
-    if (pControl != 0)
+    if (pControl != NULL)
     {
         unsigned long nIndex =
             ((CSWGuiJournalItemEntry*)pControl)->m_nEntryIndex;
         m_lblItemDescription.ClearItems();
         CSWJournalEntry* pEntry = GetQuestEntryAt(nIndex);
-        if (pEntry != 0)
+        if (pEntry != NULL)
         {
             m_aNewQuests.AddUnique(nIndex);
             CExoString sText;
@@ -271,7 +271,7 @@ void CSWGuiInGameJournal::PopulateItemListBox()
     while ((pEntry = GetQuestEntryAt(nIndex)) != 0)
     {
         CSWGuiJournalItemEntry* pItem = new CSWGuiJournalItemEntry;
-        if (pItem != 0)
+        if (pItem != NULL)
         {
             pItem->m_nEntryIndex = nIndex;
             pItem->Initialize(extent, pProto);
@@ -281,7 +281,7 @@ void CSWGuiInGameJournal::PopulateItemListBox()
             pItem->m_cText.m_cParams.SetText(sText);
             if (pEntry->m_bNew)
             {
-                pItem->SetEncouraged(1);
+                pItem->SetEncouraged(TRUE);
             }
             aControls.Add(pItem);
         }
@@ -289,7 +289,7 @@ void CSWGuiInGameJournal::PopulateItemListBox()
     }
 
     m_lbxItems.AddControls(aControls, 1, 1, 0);
-    if (m_pLastSelectedItem != 0)
+    if (m_pLastSelectedItem != NULL)
     {
         m_pLastSelectedItem->SetActive(0);
     }
@@ -301,7 +301,7 @@ void CSWGuiInGameJournal::PopulateItemListBox()
     {
         m_lbxItems.SetSelectedControl(-1, 0);
         m_lblDescription.m_cText.m_cParams.SetText("");
-        OnControlEntered(0);
+        OnControlEntered(NULL);
     }
     void (CSWCJournal::*pfnClearHasChanged)();
     if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone)
@@ -320,7 +320,7 @@ void CSWGuiInGameJournal::MarkNewQuestsObserved()
     for (int i = 0; i < m_aNewQuests.num; i++)
     {
         CSWJournalEntry* pEntry = GetQuestEntryAt(m_aNewQuests.element[i]);
-        if (pEntry != 0)
+        if (pEntry != NULL)
         {
             pEntry->m_bNew = 0;
         }
@@ -332,9 +332,9 @@ void CSWGuiInGameJournal::Draw(float fElapsed)
 {
     CSWCJournal* pJournal = g_pAppManager->m_pClientExoApp->GetQuestJournal();
     if ((!g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone &&
-         pJournal->m_lstActive.m_bHasChanged != FALSE) ||
+         pJournal->m_lstActive.m_bHasChanged) ||
         (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bJournalDone &&
-         pJournal->m_lstDone.m_bHasChanged != FALSE))
+         pJournal->m_lstDone.m_bHasChanged))
     {
         PopulateItemListBox();
     }
@@ -453,17 +453,17 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
         case 45:
         case 46:
 #ifdef _XBOX
-            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui() != 0)
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
 #else
         case 223:
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(
-                    0) != 0)
+                    FALSE))
 #endif
             {
 #ifdef _XBOX
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
-                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, 1);
+                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             }
             break;
@@ -484,7 +484,7 @@ void CSWGuiInGameJournal::OnPanelAdded()
 {
     CSWCJournal* pJournal = g_pAppManager->m_pClientExoApp->GetQuestJournal();
     int nSortType = g_nJournalSortType;
-    if (g_bOverrideJournalSortType != FALSE)
+    if (g_bOverrideJournalSortType)
     {
         nSortType = 0;
         g_bOverrideJournalSortType = FALSE;

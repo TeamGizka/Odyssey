@@ -4,7 +4,7 @@ CResDWK::CResDWK()
 {
     m_bLoaded = FALSE;
     m_nDWKSize = 0;
-    m_pDWKData = 0;
+    m_pDWKData = NULL;
     m_bAllocPrefix = TRUE;
 }
 // Dead code: not in the PC executable
@@ -31,7 +31,7 @@ BOOL CResDWK::OnResourceFreed()
 {
     m_bLoaded = FALSE;
     m_nDWKSize = 0;
-    m_pDWKData = 0;
+    m_pDWKData = NULL;
     return TRUE;
 }
 // Dead code: not in the PC executable
@@ -45,7 +45,7 @@ BOOL CResDWK::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

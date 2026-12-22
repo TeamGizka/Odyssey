@@ -16,7 +16,7 @@ unsigned long* CAuroraFontTexture::GetFontDataPtr()
     {
         return m_pRes->GetFNTDataPtr();
     }
-    return 0;
+    return NULL;
 }
 // Dead code: not in the PC executable
 BOOL CAuroraFontTexture::GetFontTextureAttrib(unsigned long* pnWidth,
@@ -36,14 +36,14 @@ unsigned char* CAuroraFontTexture::GetFontTextureDataPtr()
     {
         return m_pRes->GetTGADataPtr();
     }
-    return 0;
+    return NULL;
 }
 // Dead code: not in the PC executable
 unsigned char* CAuroraFontTexture::GetPtrToResHelperInfo()
 {
     if (m_pRes == NULL || m_pRes->GetDemands() < 1)
     {
-        return 0;
+        return NULL;
     }
     unsigned char* pFontInfo = (unsigned char*)GetFontDataPtr();
     return pFontInfo + FNT_FONT_INFO_OFFSET +

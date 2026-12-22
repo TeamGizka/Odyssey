@@ -32,7 +32,7 @@ void CSWGuiMainMenu::Draw(float fElapsed)  // PC 0x0067AC10
     int nDrawCount = m_nDrawCount;
     if (nDrawCount > 4)
     {
-        m_bReady = 1;
+        m_bReady = TRUE;
         return;
     }
     m_nDrawCount = ++nDrawCount;
@@ -135,7 +135,7 @@ void CSWGuiMainMenu::OnLoadSaveGame(CSWGuiControl* pControl)
             if (pControl->m_bSelected)
 #endif
             {
-                CSWGuiSaveLoad* pSaveLoad = new CSWGuiSaveLoad(GetManager(), 0, 1);
+                CSWGuiSaveLoad* pSaveLoad = new CSWGuiSaveLoad(GetManager(), FALSE, TRUE);
                 GetManager()->AddPanel(pSaveLoad, CSWGuiManager::PANEL_MODE_FOREGROUND, 1);
                 if (pSaveLoad->m_nExitState != EXITSTATE_DELETE)
                 {
@@ -173,13 +173,13 @@ void CSWGuiMainMenu::OnMoviesPicked(CSWGuiControl* pControl)
 #else
                 g_pAppManager->m_pClientExoApp->BusyWaitMenuMusic();
                 pNewMovies = new CSWGuiTitleMovies(m_pManager);
-                if (pNewMovies != 0)
+                if (pNewMovies != NULL)
                 {
                     pMovies = pNewMovies;
                 }
                 else
                 {
-                    pMovies = 0;
+                    pMovies = NULL;
                 }
 #endif
                 m_pManager->AddPanel(pMovies, CSWGuiManager::PANEL_MODE_MODAL, 1);
@@ -215,13 +215,13 @@ void CSWGuiMainMenu::OnOptionsPicked(CSWGuiControl* pControl)
 #else
                 pNewOptions = new CSWGuiOptionsMain(m_pManager);
 #endif
-                if (pNewOptions != 0)
+                if (pNewOptions != NULL)
                 {
                     pOptions = pNewOptions;
                 }
                 else
                 {
-                    pOptions = 0;
+                    pOptions = NULL;
                 }
                 m_pManager->AddPanel(pOptions, CSWGuiManager::PANEL_MODE_MODAL, 1);
             }
@@ -363,8 +363,8 @@ inline void CSWGuiMainMenu::OnPanelAdded()
         }
         cMessage.m_sMessage = g_pTlkTable->GetSimpleString(42141);
         g_pTlkTable->ParseStr(cMessage.m_sMessage);
-        cMessage.m_bHideButtons = 1;
-        cMessage.m_bAllowCancel = 1;
+        cMessage.m_bHideButtons = TRUE;
+        cMessage.m_bAllowCancel = TRUE;
         cMessage.m_pCallbackObject = this;
         cMessage.m_pfnCallback = (CSWGuiHandler)&CSWGuiMainMenu::LaunchDashboard;
         AddErrorMessage(cMessage);
@@ -383,7 +383,7 @@ inline void CSWGuiMainMenu::OnPanelAdded()  // PC 0x0067B6C0  Xbox 0x000A1880
     if (!bCreated)
     {
         nNeededUnits = 4800;
-        g_pExoResMan->NukeDirectory(sAutoSave, 1, 1);
+        g_pExoResMan->NukeDirectory(sAutoSave, TRUE, TRUE);
     }
     nNeededUnits += 2;
     if (nNeededUnits > nFreeUnits)
@@ -398,10 +398,10 @@ inline void CSWGuiMainMenu::OnPanelAdded()  // PC 0x0067B6C0  Xbox 0x000A1880
         g_pTlkTable->SetCustomToken(0, sNeeded);
         sMessage = g_pTlkTable->GetSimpleString(0xBB78);
         g_pTlkTable->ParseStr(sMessage);
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(sMessage);
         pMessageBox->SetCallback(
-            this, (CSWGuiHandler)&CSWGuiMainMenu::LaunchDashboard, 0);
+            this, (CSWGuiHandler)&CSWGuiMainMenu::LaunchDashboard, NULL);
         m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
     }
     else
@@ -434,12 +434,12 @@ void CSWGuiMainMenu::OnModulePicked(CSWGuiControl* pControl)
             CNetLayer::PLAYERID_SERVER, (unsigned char*)sMessage.CStr(),
             sMessage.GetLength(), 0);
         pClientExoApp->SetPlayerCharacterName("test");
-        pClientExoApp->SetInputClass(INPUT_CLASS_GAME, 1);
+        pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
         pClientExoApp->DisableInput();
         pClientExoApp->SetLoadMusic(pClientExoApp->GetLoadMusicByModuleName(
             m_lstModules.element[m_lbModules.m_nSelectedItem]));
         pClientExoApp->SetLoadScreenByModuleName(m_lstModules.element[m_lbModules.m_nSelectedItem]);
-        pClientExoApp->ShowLoadScreen(1, 1, 0);
+        pClientExoApp->ShowLoadScreen(TRUE, TRUE, FALSE);
         pClientExoApp->SetLoadScreenHint(
             pClientExoApp->GetNextLoadScreenHintSTRREF(
                 m_lstModules.element[m_lbModules.m_nSelectedItem], 0));
@@ -448,7 +448,7 @@ void CSWGuiMainMenu::OnModulePicked(CSWGuiControl* pControl)
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
         g_pAppManager->m_pClientExoApp->GetInGameGui()
-            ->SetGlobalUnpauseableState(1);
+            ->SetGlobalUnpauseableState(TRUE);
     }
 }
 // PC 0x0067B930
@@ -481,18 +481,18 @@ void CSWGuiMainMenu::PopulateModules()
     CSWGuiExtent cExtent = m_lbModules.m_cItemExtent;
     CExoString sUnused;
 
-    g_pExoBase->GetDirectoryList(&lstMods, "MODULES:", RESTYPE_MOD, 0, 1);
-    g_pExoBase->GetDirectoryList(&lstRims, "MODULES:", RESTYPE_RIM, 0, 1);
+    g_pExoBase->GetDirectoryList(&lstMods, "MODULES:", RESTYPE_MOD, FALSE, 1);
+    g_pExoBase->GetDirectoryList(&lstRims, "MODULES:", RESTYPE_RIM, FALSE, 1);
 
     CExoString sPath;
-    for (int nPkg = 1; nPkg < CTlkTable::NUM_CONTENT_PKGS; ++nPkg)
+    for (int nPkg = 1; nPkg < CTlkTable::NUM_CONTENT_PKGS; nPkg++)
     {
         sPath.Format("live%d", nPkg);
         if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sPath, 0).GetLength() > 0)
         {
             sPath = sPath + ":modules";
-            g_pExoBase->GetDirectoryList(&lstMods, sPath, RESTYPE_MOD, 0, 1);
-            g_pExoBase->GetDirectoryList(&lstRims, sPath, RESTYPE_RIM, 0, 1);
+            g_pExoBase->GetDirectoryList(&lstMods, sPath, RESTYPE_MOD, FALSE, 1);
+            g_pExoBase->GetDirectoryList(&lstRims, sPath, RESTYPE_RIM, FALSE, 1);
         }
     }
 
@@ -702,11 +702,11 @@ CSWGuiMainMenu::CSWGuiMainMenu(CSWGuiManager* pManager)
 #endif
     CAurCamera* pCamera = m_view3D.m_cScene.m_pCamera;
     CAurScene* pScene = m_view3D.m_cScene.m_pScene;
-    if (g_bDo3DGUIs != FALSE)
+    if (g_bDo3DGUIs)
     {
         pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
         CAurObject* pModel = m_view3D.m_cScene.AddModel("mainmenu", -1);
-        if (pModel != 0)
+        if (pModel != NULL)
         {
             pModel->PlayAnimation("default", 1.0f, 0, 0);
 #ifndef _XBOX
@@ -721,15 +721,15 @@ CSWGuiMainMenu::CSWGuiMainMenu(CSWGuiManager* pManager)
 #ifndef _XBOX
     g_pExoResMan->RemoveFile("HD0:GAMEINPROGRESS", 0x56);
 #endif
-    g_pExoResMan->CleanDirectory("GAMEINPROGRESS:", 0, 0);
+    g_pExoResMan->CleanDirectory("GAMEINPROGRESS:", FALSE, FALSE);
 #ifndef _XBOX
     g_pExoResMan->RemoveFile("HD0:CURRENTGAME", 0x56);
 #endif
-    g_pExoResMan->CleanDirectory("CURRENTGAME:", 0, 0);
-    g_pExoResMan->CleanDirectory("REBOOTDATA:", 0, 0);
+    g_pExoResMan->CleanDirectory("CURRENTGAME:", FALSE, FALSE);
+    g_pExoResMan->CleanDirectory("REBOOTDATA:", FALSE, FALSE);
     g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
 #ifndef _XBOX
-    m_bReady = 0;
+    m_bReady = FALSE;
     m_nDrawCount = 0;
 #endif
 }
@@ -760,13 +760,13 @@ void CSWGuiMainMenu::ShowErrorMessage()
     CErrorMessageData* pMessage = &m_lstErrorMessages[0];
     CSWGuiMessageBox* pMessageBox = pInGame->m_pMessageBox;
     pMessageBox->SetAllowCancel(pMessage->m_bAllowCancel);
-    if (pMessage->m_bHideButtons != 0)
+    if (pMessage->m_bHideButtons)
     {
         pMessageBox->HideButtons();
     }
     pMessageBox->SetMessage(pMessage->m_sMessage);
     pMessageBox->SetCallback(
-        this, (CSWGuiHandler)&CSWGuiMainMenu::OnErrorMessageDone, 0);
+        this, (CSWGuiHandler)&CSWGuiMainMenu::OnErrorMessageDone, NULL);
     m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
 }
 // Xbox 0x000A1820

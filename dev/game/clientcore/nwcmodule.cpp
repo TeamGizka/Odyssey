@@ -180,11 +180,11 @@ int CSWCModule::LoadModule()
             !pMessage->MessageReadUnderflow(1))
         {
             g_pAppManager->GetClientExoApp()->SetLoadScreenByModuleName(m_sModuleName);
-            g_pAppManager->GetClientExoApp()->ShowLoadScreen(1, 1, 0);
+            g_pAppManager->GetClientExoApp()->ShowLoadScreen(TRUE, TRUE, FALSE);
             g_pAppManager->GetClientExoApp()->SetLoadBarProgress(
                 g_pAppManager->GetClientExoApp()->GetLoadStep(1) +
-                g_pAppManager->GetClientExoApp()->GetLoadStep(0), 1);
-            UpdateScreen(0.033333335f, 0, 0);
+                g_pAppManager->GetClientExoApp()->GetLoadStep(0), TRUE);
+            UpdateScreen(0.033333335f, FALSE, FALSE);
             return 1;
         }
 
@@ -232,7 +232,7 @@ void CSWCModule::SetCameraFollow(OBJECT_ID oidTarget, BOOL bSnap)
                 pOnAStick->ChangeTarget(pCreature->GetCameraFollowPart(),
                                         bSnap);
                 m_oidCameraTarget = oidTarget;
-                if (bSnap == FALSE)
+                if (!bSnap)
                 {
                     pOnAStick->SetPosition(vPosition);
                     Vector vLast = vPosition;
@@ -248,7 +248,7 @@ void CSWCModule::SetCameraFollow(OBJECT_ID oidTarget, BOOL bSnap)
                 pFollowed = pObject->AsSWCObject();
                 if (pFollowed != NULL)
                 {
-                    pModel = pFollowed->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+                    pModel = pFollowed->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
                     if (pModel != NULL)
                     {
                         oidPrevious = m_oidCameraTarget;
@@ -259,7 +259,7 @@ void CSWCModule::SetCameraFollow(OBJECT_ID oidTarget, BOOL bSnap)
                             m_pModuleCamera->SetFollow(pModel);
                             m_vCameraPosition = pModel->GetPosition();
                             pBehavior = m_pModuleCamera->GetBehavior(-1);
-                            if (pBehavior != 0)
+                            if (pBehavior != NULL)
                             {
                                 pFollow =
                                     pBehavior->AsBehaviorCameraFollow();
@@ -316,7 +316,7 @@ void CSWCModule::TiltCamera(float fTilt)
     if (m_nCameraType == 3)
     {
         pResult = m_pModuleCamera->GetBehavior(AUR_BEHAVIOR_CAMERA_ONASTICK);
-        if (pResult != 0)
+        if (pResult != NULL)
         {
             reinterpret_cast<CSWCameraOnAStick*>(pResult)->m_fTilt = fTilt;
         }
@@ -324,7 +324,7 @@ void CSWCModule::TiltCamera(float fTilt)
     else if (m_nCameraType == 5)
     {
         pResult = m_pModuleCamera->GetBehavior(AUR_BEHAVIOR_CAMERA_FREELOOK);
-        if (pResult != 0)
+        if (pResult != NULL)
         {
             reinterpret_cast<CSWCameraFreeLook*>(pResult)->m_fTiltInput = fTilt;
         }
@@ -332,7 +332,7 @@ void CSWCModule::TiltCamera(float fTilt)
     else if (m_nCameraType == 7)
     {
         pResult = m_pModuleCamera->GetBehavior(AUR_BEHAVIOR_CAMERA_NAVIGATE);
-        if (pResult != 0)
+        if (pResult != NULL)
         {
             reinterpret_cast<CSWCameraNavigate*>(pResult)->m_fTilt =
                 fTilt * -60.0f;
@@ -343,7 +343,7 @@ void CSWCModule::TiltCamera(float fTilt)
         if (m_pModuleCamera != NULL)
         {
             pBehavior = m_pModuleCamera->GetBehavior(-1);
-            if (pBehavior != 0)
+            if (pBehavior != NULL)
             {
                 pFollow = pBehavior->AsBehaviorCameraFollow();
                 if (pFollow != NULL)
@@ -380,7 +380,7 @@ void CSWCModule::AcclTiltCamera(float fTilt)  // PC 0x0063FDB0
     else if (nCameraType == 5)
     {
         pBehavior = m_pModuleCamera->GetBehavior(AUR_BEHAVIOR_CAMERA_FREELOOK);
-        if (pBehavior != 0)
+        if (pBehavior != NULL)
         {
             reinterpret_cast<CSWCameraFreeLook*>(pBehavior)->m_fTiltAcceleration =
                 -fTilt;
@@ -481,7 +481,7 @@ void CSWCModule::TurnCamera(float fTurn, float fTimeStep)
         if (m_pModuleCamera != NULL)
         {
             CAurBehavior* pBehavior = m_pModuleCamera->GetBehavior(-1);
-            if (pBehavior != 0)
+            if (pBehavior != NULL)
             {
                 CAurBehaviorCameraFollow* pFollow =
                     pBehavior->AsBehaviorCameraFollow();
@@ -561,7 +561,7 @@ void CSWCModule::AcclTurnCamera(float fTurn, float fTimeStep)
         if (m_pModuleCamera != NULL)
         {
             pBehavior = m_pModuleCamera->GetBehavior(-1);
-            if (pBehavior != 0)
+            if (pBehavior != NULL)
             {
                 pFollow = pBehavior->AsBehaviorCameraFollow();
                 if (pFollow != NULL)
@@ -588,7 +588,7 @@ void CSWCModule::ZoomCamera(float fZoom)
     if (m_pModuleCamera != NULL)
     {
         pBehavior = m_pModuleCamera->GetBehavior(-1);
-        if (pBehavior != 0)
+        if (pBehavior != NULL)
         {
             pFollow = pBehavior->AsBehaviorCameraFollow();
             if (pFollow != NULL)
@@ -721,7 +721,7 @@ void CSWCModule::UpdateCameraModeChaseCam()
     float fDelta;
 
     pBehavior = m_pModuleCamera->GetBehavior(-1);
-    if (pBehavior != 0)
+    if (pBehavior != NULL)
     {
         pFollow = pBehavior->AsBehaviorCameraFollow();
     }
@@ -737,10 +737,10 @@ void CSWCModule::UpdateCameraModeChaseCam()
     pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
     if (pScene != NULL && pPlayer != NULL)
     {
-        if (m_bCameraModeChanged != FALSE)
+        if (m_bCameraModeChanged)
         {
             pBehavior = m_pModuleCamera->GetBehavior(-1);
-            if (pBehavior != 0)
+            if (pBehavior != NULL)
             {
                 pFollowMode = pBehavior->AsBehaviorCameraFollow();
                 if (pFollowMode != NULL)
@@ -773,7 +773,7 @@ void CSWCModule::UpdateCameraModeChaseCam()
             pPlayer->GetCurrentAnimation() == 10086 ||
             pPlayer->GetCurrentAnimation() == 10087)
         {
-            if (m_bPlayerWasIdle != FALSE)
+            if (m_bPlayerWasIdle)
             {
                 m_bCameraFollowPaused = FALSE;
                 m_bPlayerWasIdle = FALSE;
@@ -784,12 +784,12 @@ void CSWCModule::UpdateCameraModeChaseCam()
             m_vPlayerPosition = pPlayer->m_vPosition;
             m_bPlayerWasIdle = TRUE;
         }
-        if (m_bCameraMoved != FALSE)
+        if (m_bCameraMoved)
         {
             m_bCameraFollowPaused = TRUE;
             m_bCameraFollowTurning = FALSE;
         }
-        if (m_bCameraFollowPaused == FALSE && m_bCameraMoved == FALSE)
+        if (!m_bCameraFollowPaused && !m_bCameraMoved)
         {
             fCameraYaw = Yaw(m_pModuleCamera->GetOrientation());
             fDelta = Yaw(pPlayer->m_vOrientation) - fCameraYaw;
@@ -815,8 +815,8 @@ void CSWCModule::UpdateCameraModeChaseCam()
             if (fabs(fDelta) > 1.0)
             {
                 if (fabs(fDelta) > camerafollowangle &&
-                        m_bCameraFollowTurning == FALSE ||
-                    m_bCameraFollowTurning != FALSE)
+                        !m_bCameraFollowTurning ||
+                    m_bCameraFollowTurning)
                 {
                     if (fDelta > 90.0f)
                     {
@@ -849,10 +849,10 @@ void CSWCModule::UpdateCameraModeBG()
     float fNear;
     float fFar;
 
-    if (m_bCameraModeChanged != FALSE)
+    if (m_bCameraModeChanged)
     {
         pBehavior = m_pModuleCamera->GetBehavior(-1);
-        if (pBehavior != 0)
+        if (pBehavior != NULL)
         {
             pFollow = pBehavior->AsBehaviorCameraFollow();
             if (pFollow != NULL)
@@ -898,7 +898,7 @@ void CSWCModule::UpdateCameraModeEQ(float fTimeStep)
         {
             pFollow = NULL;
         }
-        if (m_bCameraModeChanged != FALSE && pFollow != NULL)
+        if (m_bCameraModeChanged && pFollow != NULL)
         {
             pFollow->m_fMinDistance = 6.0f;
             pFollow->m_fMaxDistance = 6.0f;
@@ -928,7 +928,7 @@ void CSWCModule::UpdateCameraModeEQ(float fTimeStep)
             pPlayer->GetCurrentAnimation() == 10086 ||
             pPlayer->GetCurrentAnimation() == 10087)
         {
-            if (m_bPlayerWasIdle != FALSE)
+            if (m_bPlayerWasIdle)
             {
                 m_bCameraFollowPaused = FALSE;
                 m_bPlayerWasIdle = FALSE;
@@ -939,12 +939,12 @@ void CSWCModule::UpdateCameraModeEQ(float fTimeStep)
             m_vPlayerPosition = pPlayer->m_vPosition;
             m_bPlayerWasIdle = TRUE;
         }
-        if (m_bCameraMoved != FALSE)
+        if (m_bCameraMoved)
         {
             m_bCameraFollowPaused = TRUE;
             m_bCameraFollowTurning = FALSE;
         }
-        if (m_bCameraFollowPaused == FALSE && m_bCameraMoved == FALSE)
+        if (!m_bCameraFollowPaused && !m_bCameraMoved)
         {
             float fCameraYaw = m_pModuleCamera->GetYaw();
             float fPlayerYaw = Yaw(pPlayer->m_vOrientation);
@@ -1089,7 +1089,7 @@ float CSWCModule::SetAnimatedCamera(unsigned short nAnimation,
                 {
                     fLength = 0.0f;
                 }
-                if (pGuiInGame->IsLoopingDialogStuntAnimation(nAnimation) != 0)
+                if (pGuiInGame->IsLoopingDialogStuntAnimation(nAnimation))
                 {
                     m_pAnimatedCamera->PlayAnimation(m_sAnimatedCamera.CStr(),
                                                      1.0f, 2, 0.0f);
@@ -1117,7 +1117,7 @@ BOOL CSWCModule::IsCameraAnimated()
     if (m_pAnimatedCamera != NULL)
     {
         return m_pAnimatedCamera->GetAnimation((char*)m_sAnimatedCamera.CStr(),
-                                               NULL, NULL) != 0;
+                                               NULL, NULL) != NULL;
     }
     return FALSE;
 }
@@ -1380,7 +1380,7 @@ CSWMiniGame* CSWCModule::GetMiniGame()
     {
         return pArea->m_pMiniGame;
     }
-    return 0;
+    return NULL;
 }
 // PC 0x006419A0  Xbox 0x00064910
 void CSWCModule::UpdateCameraFollow(float fTimeDelta)
@@ -1388,7 +1388,7 @@ void CSWCModule::UpdateCameraFollow(float fTimeDelta)
     int nCameraMode =
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCameraMode;
     if (nCameraMode == CClientOptions::CAMERA_MODE_DIALOG ||
-        m_bCameraCollisionChanged != FALSE || m_pModuleCamera == NULL)
+        m_bCameraCollisionChanged || m_pModuleCamera == NULL)
     {
         return;
     }
@@ -1875,7 +1875,7 @@ float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
 // PC 0x00644170  Xbox 0x00067400
 float CSWCModule::UpdateCameraCollision(float fTimeDelta, float fZoom)
 {
-    if (m_bCameraCollisionChanged != FALSE)
+    if (m_bCameraCollisionChanged)
     {
         return fZoom;
     }
@@ -2169,9 +2169,9 @@ void CSWCModule::Update(float fTimeDelta)
     {
         if (m_pModuleCamera != NULL)
         {
-            if (m_bCameraCollisionChanged != FALSE)
+            if (m_bCameraCollisionChanged)
             {
-                if (FindClearView(fTimeDelta, &fYaw, &fPitch) != 0)
+                if (FindClearView(fTimeDelta, &fYaw, &fPitch))
                 {
                     pBehavior = m_pModuleCamera->GetBehavior(-1);
                     if (pBehavior != NULL)

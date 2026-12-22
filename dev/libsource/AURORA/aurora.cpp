@@ -246,7 +246,7 @@ int AurAddDrawableSquare(float* pVertices, unsigned long nColor)
 
     float* pSource = pVertices;
     float* pDestination = pSquare;
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         pDestination[0] = pSource[0];
         pDestination[1] = pSource[1];
@@ -285,7 +285,7 @@ void AurRemoveAllDrawableSquares()
 char* addsquaretorender(char* sArguments)
 {
     float fVertices[12];
-    for (int i = 0; i < 12; ++i)
+    for (int i = 0; i < 12; i++)
     {
         fVertices[i] = (float)atof(GetToken(&sArguments));
     }

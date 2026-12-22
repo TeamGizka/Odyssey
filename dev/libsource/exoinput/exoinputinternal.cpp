@@ -89,7 +89,7 @@ float CExoInputInternal::ScaledValue(CExoInputEventDesc* pDesc,  // PC 0x005DFD8
     float fValue = (float)(int)nValue;
 
     if (!pDesc->IsDetailed() ||
-        ((CExoInputEventDescDetailed*)pDesc)->m_bScaled == FALSE)
+        !((CExoInputEventDescDetailed*)pDesc)->m_bScaled)
     {
         return fValue;
     }
@@ -442,7 +442,7 @@ void CExoInputInternal::WriteEventToFile(unsigned long nTimeStamp, int nEvent,
 #ifndef _XBOX
 CExoInputInternal::CExoInputInternal(HINSTANCE hInstance, HWND hWnd)  // PC 0x005E1880
 {
-    m_bActive = 0;
+    m_bActive = FALSE;
     m_pRawInput = NULL;
     m_nOutputEvents = 0;
     m_bKeyboardMode = FALSE;
@@ -586,7 +586,7 @@ CExoInputInternal::CExoInputInternal(HINSTANCE hInstance, HWND hWnd)  // PC 0x00
     m_pRawInput = new CExoRawInputInternal(hInstance, hWnd);
     if (m_pRawInput != NULL)
     {
-        if (m_pRawInput->m_bInitialized == FALSE)
+        if (!m_pRawInput->m_bInitialized)
         {
             delete m_pRawInput;
             m_pRawInput = NULL;
@@ -618,7 +618,7 @@ CExoInputInternal::CExoInputInternal(HINSTANCE hInstance, HWND hWnd)  // PC 0x00
             m_nMouseY = -1;
             m_bIgnoreMouseMotion = FALSE;
             m_nCursor = -1;
-            m_bCursorCentered = 0;
+            m_bCursorCentered = FALSE;
             m_nLastSetMouseDownState = 0;
         }
     }
@@ -674,7 +674,7 @@ CExoInputEventDesc* CExoInputInternal::GetEvent(unsigned long nEvent,
 #ifdef _XBOX
     if (nEventClass >= 0 && nEventClass < 6)
     {
-        if (IsEventInClass(nEvent, nEventClass) != 0)
+        if (IsEventInClass(nEvent, nEventClass))
         {
             pEvent = m_lstEvents.element[nEvent];
         }
@@ -687,7 +687,7 @@ CExoInputEventDesc* CExoInputInternal::GetEvent(unsigned long nEvent,
             pEvent = m_lstEvents.element[nEvent];
         }
     }
-    else if (IsEventInClass(nEvent, nEventClass) != 0)
+    else if (IsEventInClass(nEvent, nEventClass))
     {
         pEvent = m_lstEvents.element[nEvent];
     }
@@ -834,7 +834,7 @@ int CExoInputInternal::AddEvent(unsigned long nEvent, unsigned long nInputClass)
     if (nInputClass < 6)
     {
         CExoInputEventDesc* pDesc = m_lstEvents.element[nEvent];
-        if (pDesc != NULL && IsEventInClass(nEvent, nInputClass) == 0 &&
+        if (pDesc != NULL && !IsEventInClass(nEvent, nInputClass) &&
             (pDesc->m_nControl == 0x84 ||
              IsControlUsed(pDesc->m_nControl, pDesc->m_nClass, nInputClass) ==
                  NULL))
@@ -927,7 +927,7 @@ BOOL CExoInputInternal::ScaleEvent(unsigned long nEvent, float fScale,
         return FALSE;
     }
 
-    if (pDesc->IsDetailed() != 0)
+    if (pDesc->IsDetailed())
     {
         CExoInputEventDescDetailed* pScaled = (CExoInputEventDescDetailed*)pDesc;
         pScaled->m_fScale = fScale;
@@ -971,7 +971,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
     switch (pMessage->message)
     {
     case WM_MOUSEMOVE:
-        if (m_bIgnoreMouseMotion != FALSE)
+        if (m_bIgnoreMouseMotion)
         {
             m_bIgnoreMouseMotion = FALSE;
         }
@@ -983,7 +983,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         return TRUE;
 
     case WM_LBUTTONDOWN:
-        if (m_bIgnoreMouseMotion == FALSE)
+        if (!m_bIgnoreMouseMotion)
         {
             int nX = (short)LOWORD(pMessage->lParam);
             int nY = (short)HIWORD(pMessage->lParam);
@@ -1002,7 +1002,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_LBUTTONDBLCLK:
-        if (m_bIgnoreMouseMotion == FALSE)
+        if (!m_bIgnoreMouseMotion)
         {
             int nX = (short)LOWORD(pMessage->lParam);
             int nY = (short)HIWORD(pMessage->lParam);
@@ -1021,7 +1021,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_LBUTTONUP:
-        if (m_bIgnoreMouseMotion == FALSE)
+        if (!m_bIgnoreMouseMotion)
         {
             int nX = (short)LOWORD(pMessage->lParam);
             int nY = (short)HIWORD(pMessage->lParam);
@@ -1040,7 +1040,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_RBUTTONDOWN:
-        if (m_bIgnoreMouseMotion == FALSE)
+        if (!m_bIgnoreMouseMotion)
         {
             int nX = (short)LOWORD(pMessage->lParam);
             int nY = (short)HIWORD(pMessage->lParam);
@@ -1059,7 +1059,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_RBUTTONDBLCLK:
-        if (m_bIgnoreMouseMotion == FALSE)
+        if (!m_bIgnoreMouseMotion)
         {
             int nX = (short)LOWORD(pMessage->lParam);
             int nY = (short)HIWORD(pMessage->lParam);
@@ -1078,7 +1078,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_RBUTTONUP:
-        if (m_bIgnoreMouseMotion == FALSE)
+        if (!m_bIgnoreMouseMotion)
         {
             int nX = (short)LOWORD(pMessage->lParam);
             int nY = (short)HIWORD(pMessage->lParam);
@@ -1097,7 +1097,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_MOUSEWHEEL:
-        if (m_bIgnoreMouseMotion == FALSE)
+        if (!m_bIgnoreMouseMotion)
         {
             int nX = (short)LOWORD(pMessage->lParam);
             int nY = (short)HIWORD(pMessage->lParam);
@@ -1116,7 +1116,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_MBUTTONDOWN:
-        if (m_bIgnoreMouseMotion == FALSE)
+        if (!m_bIgnoreMouseMotion)
         {
             int nX = LOWORD(pMessage->lParam);
             int nY = HIWORD(pMessage->lParam);
@@ -1135,7 +1135,7 @@ BOOL CExoInputInternal::BufferEvent(void* pEvent)  // PC 0x005E12A0
         break;
 
     case WM_MBUTTONUP:
-        if (m_bIgnoreMouseMotion == FALSE)
+        if (!m_bIgnoreMouseMotion)
         {
             int nX = LOWORD(pMessage->lParam);
             int nY = HIWORD(pMessage->lParam);
@@ -1186,7 +1186,7 @@ BOOL CExoInputInternal::SetMouseMode(unsigned char nMode)
             {
             }
         }
-        RefreshMouseCursor(0);
+        RefreshMouseCursor(FALSE);
     }
     return TRUE;
 }
@@ -1207,7 +1207,7 @@ int CExoInputInternal::SetMouseCursor(int nCursor, BOOL bCentered, BOOL bMouseDo
     int nResource = nCursor;
 
     m_nLastSetMouseDownState = bMouseDown;
-    if (bMouseDown != FALSE)
+    if (bMouseDown)
     {
         nResource = nCursor + (nCursor % 2);
     }
@@ -1276,7 +1276,7 @@ void CExoInputInternal::UpdateMouseDelta(float fElapsed)
 
     memset(&state, 0, sizeof(CExoMouseState));
 
-    if (m_pRawInput->GetMouseState(state) == 1)
+    if (m_pRawInput->GetMouseState(state) == TRUE)
     {
         m_fMouseDeltaX =
             max(-1.0f, min(1.0f, (float)-state.m_nX / fMaxMickies));
@@ -1295,7 +1295,7 @@ int CExoInputInternal::GetLastCapturedKeyboardKey()
     CExoDeviceBuffer buffer;
     int nKey = 0;
 
-    if (m_pRawInput != NULL && m_bCaptureKeyboardKeys != FALSE)
+    if (m_pRawInput != NULL && m_bCaptureKeyboardKeys)
     {
         m_pRawInput->GetKeyboardBuffer(buffer);
         for (unsigned int i = 0; i < buffer.m_nEvents; i++)
@@ -1342,12 +1342,12 @@ void CExoInputInternal::SetMousePos(int nX, int nY)
             if (pDesc != NULL)
             {
                 if (pDesc->m_nControl == CExoInput::MOUSE_XAXIS &&
-                    pDesc->IsDetailed() != 0)
+                    pDesc->IsDetailed())
                 {
                     pDesc->m_nValue = nX;
                 }
                 if (pDesc->m_nControl == CExoInput::MOUSE_YAXIS &&
-                    pDesc->IsDetailed() != 0)
+                    pDesc->IsDetailed())
                 {
                     pDesc->m_nValue = nY;
                 }
@@ -1362,7 +1362,7 @@ float CExoInputInternal::PollInput(unsigned long nEvent, int nEventClass)
     float fValue = 0.0f;
     if (nEventClass >= 0 && nEventClass < 6)
     {
-        if (IsEventInClass(nEvent, nEventClass) == 0)
+        if (!IsEventInClass(nEvent, nEventClass))
         {
             return 0.0f;
         }
@@ -1392,7 +1392,7 @@ float CExoInputInternal::PollInput(unsigned long nEvent, int nEventClass)
             break;
         }
 
-        if (pDesc->IsDetailed() != 0)
+        if (pDesc->IsDetailed())
         {
             if (fValue < 0.0f)
             {
@@ -1417,7 +1417,7 @@ CExoArrayList<CExoInputEvent> CExoInputInternal::GetEvents(int& nEvents, int nEv
     int nDevice = -1;
     CExoDeviceBuffer aBuffers[CExoRawInputInternal::MAX_INPUT_DEVICES];
     nEvents = 0;
-    m_lstOutput.RemoveAll(0);
+    m_lstOutput.RemoveAll(FALSE);
 #ifdef _XBOX
     m_pRawInput->UpdateJoysticks();
     m_pRawInput->UpdateRumble();
@@ -1437,12 +1437,12 @@ CExoArrayList<CExoInputEvent> CExoInputInternal::GetEvents(int& nEvents, int nEv
     }
 
     CExoLinkedListNode* apPositions[CExoRawInputInternal::MAX_INPUT_DEVICES];
-    for (int i = 0; i < m_nDevices; ++i)
+    for (int i = 0; i < m_nDevices; i++)
         apPositions[i] = m_aClasses[nEventClass].m_llDevices[i].GetHeadPos();
 #ifdef _XBOX
     m_pRawInput->GetKeyboardBuffer(aBuffers[CExoInput::INPUTDEVICE_KEYBOARD]);
     m_pRawInput->GetMouseBuffer(aBuffers[CExoInput::INPUTDEVICE_MOUSE]);
-    for (int i = 0; i < m_nDevices; ++i)
+    for (int i = 0; i < m_nDevices; i++)
         m_pRawInput->GetJoystickBuffer(i, aBuffers[i]);
     if (m_pRawInput->GetCheatCombo(0))
         m_nCheatCombos = 1;
@@ -1464,13 +1464,13 @@ CExoArrayList<CExoInputEvent> CExoInputInternal::GetEvents(int& nEvents, int nEv
 #else
     if (!m_bCaptureKeyboardKeys)
         m_pRawInput->GetKeyboardBuffer(aBuffers[CExoInput::INPUTDEVICE_KEYBOARD]);
-    for (int i = 2; i < m_nDevices; ++i)
+    for (int i = 2; i < m_nDevices; i++)
         m_pRawInput->GetJoystickBuffer(i - 2, aBuffers[i]);
 #endif
 
     unsigned long anPositions[CExoRawInputInternal::MAX_INPUT_DEVICES];
     BOOL bEmpty = TRUE;
-    for (int i = 0; i < m_nDevices; ++i)
+    for (int i = 0; i < m_nDevices; i++)
     {
         anPositions[i] = 0;
         if (aBuffers[i].GetNumEvents() > 0)
@@ -1478,7 +1478,7 @@ CExoArrayList<CExoInputEvent> CExoInputInternal::GetEvents(int& nEvents, int nEv
     }
     int nTotal = 0;
     m_nOutputEvents = 0;
-    for (int i = 0; i < m_nDevices; ++i)
+    for (int i = 0; i < m_nDevices; i++)
         nTotal += aBuffers[i].GetNumEvents();
     BOOL bHaveEvents = nTotal != 0 && !bEmpty;
     if (bHaveEvents)
@@ -1488,7 +1488,7 @@ CExoArrayList<CExoInputEvent> CExoInputInternal::GetEvents(int& nEvents, int nEv
         do
         {
             BOOL bFound = FALSE;
-            for (int i = 0; i < m_nDevices; ++i)
+            for (int i = 0; i < m_nDevices; i++)
             {
                 if ((nDevice == -1 || i == nDevice ||
                      anPositions[nDevice] >= aBuffers[nDevice].GetNumEvents()) && !bFound)
@@ -1525,7 +1525,7 @@ CExoArrayList<CExoInputEvent> CExoInputInternal::GetEvents(int& nEvents, int nEv
             if (bFound)
             {
                 BOOL bSelected = FALSE;
-                for (int i = 0; bSelected != TRUE && i < m_nDevices; ++i)
+                for (int i = 0; bSelected != TRUE && i < m_nDevices; i++)
                 {
                     if (anPositions[i] < aBuffers[i].GetNumEvents())
                     {
@@ -1618,7 +1618,7 @@ CExoArrayList<CExoInputEvent> CExoInputInternal::GetEvents(int& nEvents, int nEv
                 }
             }
             bDone = TRUE;
-            for (int i = 0; i < m_nDevices; ++i)
+            for (int i = 0; i < m_nDevices; i++)
             {
                 if (anPositions[i] < aBuffers[i].GetNumEvents())
                     bDone = FALSE;
@@ -1867,7 +1867,7 @@ float CExoInputInternal::ScaledValue(CExoInputEventDesc* pDesc,
     float fResult = fValue;
 
     if (pDesc->IsDetailed() &&
-        ((CExoInputEventDescDetailed*)pDesc)->m_bScaled != FALSE && nValue != 0)
+        ((CExoInputEventDescDetailed*)pDesc)->m_bScaled && nValue != 0)
     {
         float fMax = m_pRawInput->GetMaxUseable(pDesc->m_nClass,
                                                 m_aControlMap[nControl]);
@@ -1885,7 +1885,7 @@ float CExoInputInternal::ScaledValue(CExoInputEventDesc* pDesc,
 // Xbox 0x0013B1B0
 CExoInputInternal::CExoInputInternal()
 {
-    m_bActive = 0;
+    m_bActive = FALSE;
     m_pRawInput = NULL;
     m_nOutputEvents = 0;
     m_bKeyboardMode = FALSE;
@@ -1914,7 +1914,7 @@ CExoInputInternal::CExoInputInternal()
     m_pRawInput = new CExoRawInputInternal;
     if (m_pRawInput != NULL)
     {
-        if (m_pRawInput->m_bInitialized == FALSE)
+        if (!m_pRawInput->m_bInitialized)
         {
             delete m_pRawInput;
             m_pRawInput = NULL;

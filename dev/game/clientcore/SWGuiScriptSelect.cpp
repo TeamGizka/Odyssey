@@ -48,7 +48,7 @@ CSWGuiScriptSelect::CSWGuiScriptSelect(CSWGuiManager* pManager)
 
     CExoArrayList<CSWGuiControl*> aControls;
     CSWGuiButtonToggle* pProto = (CSWGuiButtonToggle*)m_lbxScripts.m_pProtoItem;
-    C2DA* pScripts = new C2DA("aiscripts", 0);
+    C2DA* pScripts = new C2DA("aiscripts", FALSE);
     pScripts->Load2DArray();
     aControls.SetSize(pScripts->m_nNumRows);
     m_aScripts.SetSize(pScripts->m_nNumRows);
@@ -110,7 +110,7 @@ void CSWGuiScriptSelect::HandleInputEvent(int nEvent, int nState)
             CSWGuiScriptCreature* pCreature =
                 (CSWGuiScriptCreature*)g_pAppManager->m_pServerExoApp
                     ->GetCreatureByGameObjectID(oid);
-            if (pCreature != 0)
+            if (pCreature != NULL)
             {
                 pCreature->m_pStats->m_nAIState =
                     m_aScripts.element[m_lbxScripts.GetSelectedControl()->m_nID]
@@ -144,7 +144,7 @@ void CSWGuiScriptSelect::SetCreatureID(OBJECT_ID oidCreature)
     CSWGuiScriptCreature* pCreature =
         (CSWGuiScriptCreature*)g_pAppManager->m_pServerExoApp
             ->GetCreatureByGameObjectID(oidCreature);
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         m_oidCreature = oidCreature;
         int nAIState = pCreature->m_pStats->m_nAIState;
@@ -236,7 +236,7 @@ void CSWGuiScriptSelect::OnScriptSelected(CSWGuiControl* pControl)
     CSWGuiScriptCreature* pCreature =
         (CSWGuiScriptCreature*)g_pAppManager->m_pServerExoApp
             ->GetCreatureByGameObjectID(m_oidCreature);
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         pCreature->m_pStats->m_nAIState =
             m_aScripts.element[m_lbxScripts.GetSelectedControl()->m_nID]

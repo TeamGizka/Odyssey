@@ -249,7 +249,7 @@ Vector CSWBehaviorCameraCombat::DetermineSafePosition(CSWCCreature* pCreature,
         float fTargetDistance = magnitude(vDelta);
         vSafe -= fDistance * normalize(vDelta);
 
-        vSafe += normalize(pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1)
+        vSafe += normalize(pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE)
                              ->GetOrientation()
                              .zdir()) *
                  ((CameraPersonalSpace + 0.15f) *
@@ -286,7 +286,7 @@ int CSWBehaviorCameraCombat::Control(float fTimeStep)
 #ifndef _XBOX
     if (RenderQA != 0)
     {
-        if (m_pObject != 0 && pPlayerCharacter != 0)
+        if (m_pObject != NULL && pPlayerCharacter != NULL)
         {
             Vector vA = m_pObject->GetPosition();
             Vector vB = m_pObject->GetPosition();
@@ -301,9 +301,9 @@ int CSWBehaviorCameraCombat::Control(float fTimeStep)
     {
         bToggle = (bToggle == FALSE);
     }
-    if (bToggle != FALSE)
+    if (bToggle)
     {
-        if (m_bMouseCameraRotateToggle == FALSE)
+        if (!m_bMouseCameraRotateToggle)
         {
 #ifndef _XBOX
             g_pGuiMan->StoreCurrentMousePosition();
@@ -312,7 +312,7 @@ int CSWBehaviorCameraCombat::Control(float fTimeStep)
             g_pAppManager->m_pClientExoApp->HideMouse(MOUSE_HIDE_CAMERA_ROTATE);
         }
     }
-    else if (m_bMouseCameraRotateToggle != FALSE)
+    else if (m_bMouseCameraRotateToggle)
     {
 #ifndef _XBOX
         g_pGuiMan->RestoreOldMousePosition();
@@ -327,12 +327,12 @@ int CSWBehaviorCameraCombat::Control(float fTimeStep)
     }
 #endif
 
-    if (pGameObject == 0)
+    if (pGameObject == NULL)
     {
         pGameObject = pPlayerCharacter;
     }
-    if (pPlayerCharacter != 0 && pGameObject != 0 &&
-        pGameObject->AsSWCObject() != 0)
+    if (pPlayerCharacter != NULL && pGameObject != NULL &&
+        pGameObject->AsSWCObject() != NULL)
     {
         Vector vPlayerPosition = pPlayerCharacter->m_vPosition;
         vPlayerPosition.m_fZ =
@@ -361,9 +361,9 @@ void CSWBehaviorCameraCombat::PutAtDesiredLocation()
     OBJECT_ID nLastTarget = pApp->GetLastTarget();
     CSWCObject* pGameObject = pApp->GetGameObject(nLastTarget);
     g_pAppManager->m_pClientExoApp->GetModuleCamera();
-    if (pPlayerCharacter != 0 && pGameObject != 0)
+    if (pPlayerCharacter != NULL && pGameObject != NULL)
     {
-        if (pGameObject->AsSWCObject() != 0)
+        if (pGameObject->AsSWCObject() != NULL)
         {
             Vector vPlayerPosition = pPlayerCharacter->m_vPosition;
             CSWCObject* pSelf = pGameObject->AsSWCObject();

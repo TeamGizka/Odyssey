@@ -191,7 +191,7 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
                 bCreated = TRUE;
             }
 
-            if (pGFF != NULL && pGFF->Demand() != 0)
+            if (pGFF != NULL && pGFF->Demand() != NULL)
             {
                 CResRef cTemplate;
                 int nItem;
@@ -206,7 +206,7 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
                                                    bSuccess, cDefault);
 #endif
                 nItem = pGFF->ReadFieldINT(&cTopLevel, "BaseItem", bSuccess, 0);
-                if (bSuccess != FALSE && nItem == nBaseItem)
+                if (bSuccess && nItem == nBaseItem)
                 {
                     CExoString sTemplate;
 
@@ -217,7 +217,7 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
 
                 pGFF->Release();
                 g_pExoResMan->ReleaseResObject(pGFF);
-                if (bCreated != FALSE)
+                if (bCreated)
                 {
                     bCreated = FALSE;
                     if (pGFF != NULL)

@@ -71,7 +71,7 @@ CSWGuiPowersLevelUp::CSWGuiPowersLevelUp(CSWGuiManager* pManager,
         m_lbDescription.m_pProtoItem->m_cExtent,
         static_cast<CSWGuiLabel*>(m_lbDescription.m_pProtoItem), 1.0f);
     pServerStats = m_pCreature->GetServerCreature()->m_pStats;
-    m_cChart.CreatePowerChart(pServerStats, 1);
+    m_cChart.CreatePowerChart(pServerStats, TRUE);
     InitiatePowers();
 
 #ifndef _XBOX
@@ -129,7 +129,7 @@ void CSWGuiPowersLevelUp::OnAcceptButton()
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
 #ifdef _XBOX
         pMessageBox->SetMessage(42188);
@@ -598,7 +598,7 @@ void CSWGuiPowersLevelUp::OnPowerPicked(unsigned long nPower)
 
     CSWGuiMessageBox* pMessageBox =
         g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-    pMessageBox->SetAllowCancel(0);
+    pMessageBox->SetAllowCancel(FALSE);
     pMessageBox->SetCallback(NULL, NULL, NULL);
     pMessageBox->SetMessage(nMessage);
     m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);

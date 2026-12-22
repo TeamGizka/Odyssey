@@ -17,12 +17,12 @@ CSWCAnimBaseWield::CSWCAnimBaseWield()
     m_bWieldLimited = FALSE;
     m_resHiddenRight = "";
     m_resHiddenLeft = "";
-    m_pHiddenRightModel = 0;
-    m_pHiddenLeftModel = 0;
+    m_pHiddenRightModel = NULL;
+    m_pHiddenLeftModel = NULL;
     m_bItemsHidden = FALSE;
     m_bHeadItemHidden = FALSE;
     m_bTorchLit = FALSE;
-    m_pTorchSound = 0;
+    m_pTorchSound = NULL;
 }
 // PC 0x00699ED0  Xbox 0x000C5A80
 CSWCAnimBaseWield::~CSWCAnimBaseWield()
@@ -79,45 +79,45 @@ int CSWCAnimBaseWield::SetAnimationInternal(CAurObject* pObject,
         g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(m_nRightItemId);
     CSWCItem* pLeftItem =
         g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(m_nLeftItemId);
-    if (pRightItem != 0 || pLeftItem != 0)
+    if (pRightItem != NULL || pLeftItem != NULL)
     {
         CExoString sAnimation = GetAnimationName(nAnimation);
-        if (pRightItem != 0)
+        if (pRightItem != NULL)
         {
             CSWBaseItem* pBaseItem = pRightItem->GetBaseItem();
             if (pBaseItem->m_nItemType != CSWBaseItem::ITEM_TYPE_TORCH)
             {
                 CAurObject* pModel1 = pRightItem->GetModel(MODEL_SLOT_MAIN, 1);
-                if (pModel1 != 0)
+                if (pModel1 != NULL)
                 {
                     pModel1->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
                 }
                 CAurObject* pModel2 = pRightItem->GetModel(MODEL_SLOT_HEAD, 1);
-                if (pModel2 != 0)
+                if (pModel2 != NULL)
                 {
                     pModel2->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
                 }
                 CAurObject* pModel3 = pRightItem->GetModel(MODEL_TAIL, 1);
-                if (pModel3 != 0)
+                if (pModel3 != NULL)
                 {
                     pModel3->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
                 }
             }
         }
-        if (pLeftItem != 0)
+        if (pLeftItem != NULL)
         {
             CAurObject* pModel1 = pLeftItem->GetModel(MODEL_SLOT_MAIN, 1);
-            if (pModel1 != 0)
+            if (pModel1 != NULL)
             {
                 pModel1->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
             }
             CAurObject* pModel2 = pLeftItem->GetModel(MODEL_SLOT_HEAD, 1);
-            if (pModel2 != 0)
+            if (pModel2 != NULL)
             {
                 pModel2->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
             }
             CAurObject* pModel3 = pLeftItem->GetModel(MODEL_TAIL, 1);
-            if (pModel3 != 0)
+            if (pModel3 != NULL)
             {
                 pModel3->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
             }
@@ -129,35 +129,35 @@ int CSWCAnimBaseWield::SetAnimationInternal(CAurObject* pObject,
 // PC 0x0069A010  Xbox 0x000C6190
 void CSWCAnimBaseWield::ShowWieldedItems()
 {
-    if (m_bItemsHidden != FALSE)
+    if (m_bItemsHidden)
     {
-        if (m_pHiddenRightModel != 0)
+        if (m_pHiddenRightModel != NULL)
         {
-            m_pHiddenRightModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-            m_pHiddenRightModel->AttachToScene(0);
+            m_pHiddenRightModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
+            m_pHiddenRightModel->AttachToScene(NULL);
             delete m_pHiddenRightModel;
-            m_pHiddenRightModel = 0;
+            m_pHiddenRightModel = NULL;
         }
-        if (m_pHiddenLeftModel != 0)
+        if (m_pHiddenLeftModel != NULL)
         {
-            m_pHiddenLeftModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-            m_pHiddenLeftModel->AttachToScene(0);
+            m_pHiddenLeftModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
+            m_pHiddenLeftModel->AttachToScene(NULL);
             delete m_pHiddenLeftModel;
-            m_pHiddenLeftModel = 0;
+            m_pHiddenLeftModel = NULL;
         }
 
         CSWCItem* pRightItem =
             g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
                 m_nRightItemId);
-        if (pRightItem != 0)
+        if (pRightItem != NULL)
         {
             CAurObject* pModel = pRightItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
-            if (pModel != 0)
+            if (pModel != NULL)
             {
                 pModel->AttachToObject(m_pModel, (char*)m_sRightAttach.CStr(),
                                        0);
             }
-            if (m_pTorchSound != 0)
+            if (m_pTorchSound != NULL)
             {
                 m_pTorchSound->Play();
             }
@@ -166,10 +166,10 @@ void CSWCAnimBaseWield::ShowWieldedItems()
         CSWCItem* pLeftItem =
             g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
                 m_nLeftItemId);
-        if (pLeftItem != 0)
+        if (pLeftItem != NULL)
         {
             CAurObject* pModel = pLeftItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
-            if (pModel != 0)
+            if (pModel != NULL)
             {
                 pModel->AttachToObject(m_pModel, (char*)m_sLeftAttach.CStr(),
                                        0);
@@ -195,32 +195,32 @@ void CSWCAnimBaseWield::TurnOffShadows()
 // PC 0x0069A190  Xbox 0x000C62F0
 void CSWCAnimBaseWield::UpdateSound(BOOL bPlaying)
 {
-    if (bPlaying != FALSE && m_bTorchLit != FALSE)
+    if (bPlaying && m_bTorchLit)
     {
-        if (m_pTorchSound == 0)
+        if (m_pTorchSound == NULL)
         {
             m_pTorchSound = new CExoSoundSource("al_cv_firetorch1");
-            if (m_pTorchSound == 0)
+            if (m_pTorchSound == NULL)
             {
                 return;
             }
             m_pTorchSound->Set3D(1);
             m_pTorchSound->SetPriorityGroup(6);
             m_pTorchSound->SetVolume(10);
-            m_pTorchSound->SetLooping(1);
+            m_pTorchSound->SetLooping(TRUE);
             m_pTorchSound->Play();
         }
-        if (m_pTorchSound != 0)
+        if (m_pTorchSound != NULL)
         {
             CSWCItem* pItem =
                 g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
                     m_nRightItemId);
-            if (pItem != 0 && pItem->GetModel(ITEM_MODEL_MAIN, 1) != 0)
+            if (pItem != NULL && pItem->GetModel(ITEM_MODEL_MAIN, TRUE) != NULL)
             {
                 m_pTorchSound->SetPosition(
-                    pItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1)->GetPosition(), 0.0f);
+                    pItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)->GetPosition(), 0.0f);
             }
-            else if (m_pModel != 0)
+            else if (m_pModel != NULL)
             {
                 m_pTorchSound->SetPosition(m_pModel->GetPosition(), 0.0f);
             }
@@ -228,10 +228,10 @@ void CSWCAnimBaseWield::UpdateSound(BOOL bPlaying)
     }
     else
     {
-        if (m_pTorchSound != 0)
+        if (m_pTorchSound != NULL)
         {
             delete m_pTorchSound;
-            m_pTorchSound = 0;
+            m_pTorchSound = NULL;
         }
     }
 }
@@ -266,13 +266,13 @@ BOOL CSWCAnimBaseWield::Wield(OBJECT_ID nItemId, const CExoString& sAttach,
     CSWCItem* pItem =
         g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(nItemId);
     CAurObject* pNewModel;
-    if (pItem == 0)
+    if (pItem == NULL)
     {
-        pNewModel = 0;
+        pNewModel = NULL;
     }
     else
     {
-        pNewModel = pItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        pNewModel = pItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
     }
 
     if (nHand == 0)
@@ -281,20 +281,20 @@ BOOL CSWCAnimBaseWield::Wield(OBJECT_ID nItemId, const CExoString& sAttach,
             g_pAppManager->m_pClientExoApp->GetItemByGameObjectID(
                 m_nRightItemId);
         CAurObject* pOldModel;
-        if (pOldItem == 0)
+        if (pOldItem == NULL)
         {
-            pOldModel = 0;
+            pOldModel = NULL;
         }
         else
         {
-            pOldModel = pOldItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+            pOldModel = pOldItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
         }
-        if (nItemId != m_nRightItemId && pOldModel != 0)
+        if (nItemId != m_nRightItemId && pOldModel != NULL)
         {
             CSWCItem* pRightItem =
                 g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
                     m_nRightItemId);
-            if (pRightItem != 0 &&
+            if (pRightItem != NULL &&
                 pRightItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_TORCH)
             {
                 pOldModel->PlayAnimation("unequip", 1.0f, 3, 0.0f);
@@ -303,18 +303,18 @@ BOOL CSWCAnimBaseWield::Wield(OBJECT_ID nItemId, const CExoString& sAttach,
             CSWCItem* pDropped =
                 g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
                     m_nRightItemId);
-            if (pDropped != 0 && pDropped->GetEquippedBy() == 0)
+            if (pDropped != NULL && pDropped->GetEquippedBy() == NULL)
             {
-                pOldModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-                pOldModel->AttachToScene(0);
+                pOldModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
+                pOldModel->AttachToScene(NULL);
                 pOldModel->SetObjectScale(1.0f, 1);
             }
         }
-        if (pNewModel != 0)
+        if (pNewModel != NULL)
         {
-            if (m_bWieldLimited == FALSE ||
+            if (!m_bWieldLimited ||
                 g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
-                    nItemId) != 0)
+                    nItemId) != NULL)
             {
                 pNewModel->AttachToObject(m_pModel, (char*)sAttach.CStr(), Gob::ATTACH_NORMAL);
                 pNewModel->SetObjectScale(fScale, 1);
@@ -322,7 +322,7 @@ BOOL CSWCAnimBaseWield::Wield(OBJECT_ID nItemId, const CExoString& sAttach,
                 CSWCItem* pNewItem =
                     g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
                         nItemId);
-                if (pNewItem != 0 &&
+                if (pNewItem != NULL &&
                     pNewItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_TORCH)
                 {
                     pNewModel->PlayAnimation("equip", 1.0f, 3, 0.0f);
@@ -332,15 +332,15 @@ BOOL CSWCAnimBaseWield::Wield(OBJECT_ID nItemId, const CExoString& sAttach,
         }
         else
         {
-            if (m_nRightItemId != m_nLeftItemId && pOldModel != 0)
+            if (m_nRightItemId != m_nLeftItemId && pOldModel != NULL)
             {
                 CSWCItem* pDropped =
                     g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
                         m_nRightItemId);
-                if (pDropped != 0 && pDropped->GetEquippedBy() == 0)
+                if (pDropped != NULL && pDropped->GetEquippedBy() == NULL)
                 {
-                    pOldModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-                    pOldModel->AttachToScene(0);
+                    pOldModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
+                    pOldModel->AttachToScene(NULL);
                     pOldModel->SetObjectScale(1.0f, 1);
                 }
             }
@@ -354,27 +354,27 @@ BOOL CSWCAnimBaseWield::Wield(OBJECT_ID nItemId, const CExoString& sAttach,
             g_pAppManager->m_pClientExoApp->GetItemByGameObjectID(
                 m_nLeftItemId);
         CAurObject* pOldModel;
-        if (pOldItem == 0)
+        if (pOldItem == NULL)
         {
-            pOldModel = 0;
+            pOldModel = NULL;
         }
         else
         {
-            pOldModel = pOldItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+            pOldModel = pOldItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
         }
-        if (nItemId != m_nLeftItemId && pOldModel != 0)
+        if (nItemId != m_nLeftItemId && pOldModel != NULL)
         {
             CSWCItem* pDropped =
                 g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
                     m_nLeftItemId);
-            if (pDropped != 0 && pDropped->GetEquippedBy() == 0)
+            if (pDropped != NULL && pDropped->GetEquippedBy() == NULL)
             {
-                pOldModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-                pOldModel->AttachToScene(0);
+                pOldModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
+                pOldModel->AttachToScene(NULL);
                 pOldModel->SetObjectScale(1.0f, 1);
             }
         }
-        if (pNewModel != 0)
+        if (pNewModel != NULL)
         {
             if (ItemIsValid(nItemId))
             {
@@ -385,15 +385,15 @@ BOOL CSWCAnimBaseWield::Wield(OBJECT_ID nItemId, const CExoString& sAttach,
         }
         else
         {
-            if (m_nLeftItemId != m_nRightItemId && pOldModel != 0)
+            if (m_nLeftItemId != m_nRightItemId && pOldModel != NULL)
             {
                 CSWCItem* pDropped =
                     g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
                         m_nLeftItemId);
-                if (pDropped != 0 && pDropped->GetEquippedBy() == 0)
+                if (pDropped != NULL && pDropped->GetEquippedBy() == NULL)
                 {
-                    pOldModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-                    pOldModel->AttachToScene(0);
+                    pOldModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
+                    pOldModel->AttachToScene(NULL);
                     pOldModel->SetObjectScale(1.0f, 1);
                 }
             }
@@ -411,7 +411,7 @@ BOOL CSWCAnimBaseWield::Wield(OBJECT_ID nItemId, const CExoString& sAttach,
 // PC 0x0069AFE0  Xbox 0x000C6B70
 BOOL CSWCAnimBaseWield::LoadModel(const CResRef& sResRef, unsigned char nType)
 {
-    if (CSWCAnimBaseTW::LoadModel(sResRef, nType) != 0)
+    if (CSWCAnimBaseTW::LoadModel(sResRef, nType))
     {
         ReAttachWieldedObjects();
         return TRUE;
@@ -422,12 +422,12 @@ BOOL CSWCAnimBaseWield::LoadModel(const CResRef& sResRef, unsigned char nType)
 void CSWCAnimBaseWield::ReAttachWieldedObjects()
 {
     CAurObject* pRightModel = GetItemAurObject(m_nRightItemId, CSWCObject::MODEL_SLOT_DEFAULT);
-    if (pRightModel != 0)
+    if (pRightModel != NULL)
     {
         pRightModel->AttachToObject(m_pModel, (char*)m_sRightAttach.CStr(), Gob::ATTACH_NORMAL);
     }
     CAurObject* pLeftModel = GetItemAurObject(m_nLeftItemId, CSWCObject::MODEL_SLOT_DEFAULT);
-    if (pLeftModel != 0)
+    if (pLeftModel != NULL)
     {
         pLeftModel->AttachToObject(m_pModel, (char*)m_sLeftAttach.CStr(), Gob::ATTACH_NORMAL);
     }
@@ -443,11 +443,11 @@ CAurObject* CSWCAnimBaseWield::GetItemAurObject(OBJECT_ID nItemId,
     }
     CSWCItem* pItem =
         g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(nItemId);
-    if (pItem == 0)
+    if (pItem == NULL)
     {
-        return 0;
+        return NULL;
     }
-    return pItem->GetModel(nSlot, 1);
+    return pItem->GetModel(nSlot, TRUE);
 }
 // PC 0x0069A680  Xbox 0x000C5F20
 BOOL CSWCAnimBaseWield::ItemIsValid(OBJECT_ID nItemId)
@@ -456,12 +456,12 @@ BOOL CSWCAnimBaseWield::ItemIsValid(OBJECT_ID nItemId)
     {
         EXOLOG("CSWCAnimBaseWield::ItemIsValid() item aur object %p\n", GetItemAurObject(0, 0));
     }
-    if (m_bWieldLimited == FALSE)
+    if (!m_bWieldLimited)
     {
         return TRUE;
     }
     return g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(nItemId) !=
-           0;
+           NULL;
 }
 // PC 0x0069A6B0  Xbox 0x000C5F50
 void CSWCAnimBaseWield::HideWieldedItems(const CResRef& sRight,
@@ -475,14 +475,14 @@ void CSWCAnimBaseWield::HideWieldedItems(const CResRef& sRight,
 
     CSWCItem* pRightItem =
         g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(m_nRightItemId);
-    if (pRightItem != 0)
+    if (pRightItem != NULL)
     {
         CAurObject* pModel = pRightItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
-        if (pModel != 0)
+        if (pModel != NULL)
         {
-            pModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-            pModel->AttachToScene(0);
-            if (m_pTorchSound != 0)
+            pModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
+            pModel->AttachToScene(NULL);
+            if (m_pTorchSound != NULL)
             {
                 m_pTorchSound->Stop();
             }
@@ -491,31 +491,31 @@ void CSWCAnimBaseWield::HideWieldedItems(const CResRef& sRight,
 
     CSWCItem* pLeftItem =
         g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(m_nLeftItemId);
-    if (pLeftItem != 0)
+    if (pLeftItem != NULL)
     {
         CAurObject* pModel = pLeftItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
-        if (pModel != 0)
+        if (pModel != NULL)
         {
-            pModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-            pModel->AttachToScene(0);
+            pModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
+            pModel->AttachToScene(NULL);
         }
     }
 
     if (m_resHiddenRight != sRight)
     {
-        if (m_pHiddenRightModel != 0)
+        if (m_pHiddenRightModel != NULL)
         {
-            m_pHiddenRightModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-            m_pHiddenRightModel->AttachToScene(0);
+            m_pHiddenRightModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
+            m_pHiddenRightModel->AttachToScene(NULL);
             delete m_pHiddenRightModel;
-            m_pHiddenRightModel = 0;
+            m_pHiddenRightModel = NULL;
         }
         if (*const_cast<CResRef&>(sRight).GetResRef() != 0)
         {
             sRight.CopyToString(sModel);
             m_pHiddenRightModel =
                 NewCAurObject((char*)sModel.CStr(), "dummyright", 0, 0);
-            if (m_pHiddenRightModel != 0)
+            if (m_pHiddenRightModel != NULL)
             {
                 m_pHiddenRightModel->AttachToObject(m_pModel, "rhand", Gob::ATTACH_NORMAL);
             }
@@ -525,19 +525,19 @@ void CSWCAnimBaseWield::HideWieldedItems(const CResRef& sRight,
 
     if (m_resHiddenLeft != sLeft)
     {
-        if (m_pHiddenLeftModel != 0)
+        if (m_pHiddenLeftModel != NULL)
         {
-            m_pHiddenLeftModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
-            m_pHiddenLeftModel->AttachToScene(0);
+            m_pHiddenLeftModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
+            m_pHiddenLeftModel->AttachToScene(NULL);
             delete m_pHiddenLeftModel;
-            m_pHiddenLeftModel = 0;
+            m_pHiddenLeftModel = NULL;
         }
         if (*const_cast<CResRef&>(sLeft).GetResRef() != 0)
         {
             sLeft.CopyToString(sModel);
             m_pHiddenLeftModel =
                 NewCAurObject((char*)sModel.CStr(), "dummyleft", 0, 0);
-            if (m_pHiddenLeftModel != 0)
+            if (m_pHiddenLeftModel != NULL)
             {
                 m_pHiddenLeftModel->AttachToObject(m_pModel, "lhand", Gob::ATTACH_NORMAL);
             }
@@ -551,12 +551,12 @@ void CSWCAnimBaseWield::HideWieldedItems(const CResRef& sRight,
 void CSWCAnimBaseWield::EnableDistortion()
 {
     CAurObject* pLeftModel = GetItemAurObject(m_nLeftItemId, CSWCObject::MODEL_SLOT_DEFAULT);
-    if (pLeftModel != 0)
+    if (pLeftModel != NULL)
     {
         pLeftModel->EnableDistortion();
     }
     CAurObject* pRightModel = GetItemAurObject(m_nRightItemId, CSWCObject::MODEL_SLOT_DEFAULT);
-    if (pRightModel != 0)
+    if (pRightModel != NULL)
     {
         pRightModel->EnableDistortion();
     }
@@ -566,12 +566,12 @@ void CSWCAnimBaseWield::EnableDistortion()
 void CSWCAnimBaseWield::DisableDistortion()
 {
     CAurObject* pLeftModel = GetItemAurObject(m_nLeftItemId, CSWCObject::MODEL_SLOT_DEFAULT);
-    if (pLeftModel != 0)
+    if (pLeftModel != NULL)
     {
         pLeftModel->DisableDistortion();
     }
     CAurObject* pRightModel = GetItemAurObject(m_nRightItemId, CSWCObject::MODEL_SLOT_DEFAULT);
-    if (pRightModel != 0)
+    if (pRightModel != NULL)
     {
         pRightModel->DisableDistortion();
     }

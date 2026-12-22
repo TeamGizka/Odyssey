@@ -28,7 +28,7 @@ BOOL CNetLayer::SendMessageToPlayer(unsigned long nPlayerId,
     unsigned long nNewWritePos;
     unsigned long nWritePos;
     CNetLayer* pPeer = m_pDestNetLayer;
-    if (pPeer == 0)
+    if (pPeer == NULL)
     {
         return FALSE;
     }
@@ -86,7 +86,7 @@ BOOL CNetLayer::StartServerMode(const CExoString& sServerName,
 // PC 0x005D5020  Xbox 0x00157300
 BOOL CNetLayer::EndServerMode()
 {
-    if (m_bServerMode == FALSE)
+    if (!m_bServerMode)
     {
         return FALSE;
     }
@@ -130,7 +130,7 @@ BOOL CNetLayer::StartConnectToSession(unsigned long nPlayerId,
 // Dead code: not in the PC executable
 BOOL CNetLayer::EndConnectToSession()
 {
-    if (m_bConnecting == FALSE)
+    if (!m_bConnecting)
     {
         return FALSE;
     }
@@ -153,7 +153,7 @@ BOOL CNetLayer::UpdateStatusLoop(unsigned long nMessage)
 // Dead code: not in the PC executable
 int CNetLayer::ConnectToSessionLoop()
 {
-    if (m_bConnecting == FALSE)
+    if (!m_bConnecting)
     {
         return 0;
     }
@@ -166,7 +166,7 @@ int CNetLayer::ConnectToSessionLoop()
 // PC 0x005D5140  Xbox 0x00157420
 BOOL CNetLayer::UpdateStatus()
 {
-    if (m_bConnecting == FALSE)
+    if (!m_bConnecting)
     {
         return FALSE;
     }
@@ -239,7 +239,7 @@ BOOL CNetLayer::HandleBNCSMessage(unsigned long nPlayerId, unsigned char* pData,
         (nClientType == CONNECTTYPE_SERVERADMIN && m_sServerAdminPassword == ""))
     {
         pReply[5] = 'C';
-        m_pExoApp->PlayerListChange(0, 1, 0);
+        m_pExoApp->PlayerListChange(0, TRUE, FALSE);
     }
     else
     {
@@ -276,7 +276,7 @@ BOOL CNetLayer::NonWindowMessages(unsigned long nPlayerId, unsigned char* pData,
     }
     else
     {
-        m_pExoApp->HandleMessage(nPlayerId, pData, nSize, 1);
+        m_pExoApp->HandleMessage(nPlayerId, pData, nSize, TRUE);
         return FALSE;
     }
 }
@@ -329,13 +329,13 @@ CNetLayer::~CNetLayer()
 // PC 0x005D54A0  Xbox 0x00157780
 CNetLayer::CNetLayer()
 {
-    m_pDestNetLayer = 0;
+    m_pDestNetLayer = NULL;
     m_bInitialized = FALSE;
 }
 // PC 0x005D5550  Xbox 0x00157830
 BOOL CNetLayer::Initialize(CBaseExoApp* pExoApp)
 {
-    if (g_pcTmpNetLayer == 0)
+    if (g_pcTmpNetLayer == NULL)
     {
         g_pcTmpNetLayer = this;
     }
@@ -369,7 +369,7 @@ BOOL CNetLayer::Initialize(CBaseExoApp* pExoApp)
 // PC 0x005D5600  Xbox 0x001578E0
 BOOL CNetLayer::ShutDown()
 {
-    if (m_bInitialized == FALSE)
+    if (!m_bInitialized)
     {
         return FALSE;
     }
@@ -377,9 +377,9 @@ BOOL CNetLayer::ShutDown()
     {
         m_bServerMode = FALSE;
     }
-    if (m_pDestNetLayer != 0)
+    if (m_pDestNetLayer != NULL)
     {
-        m_pDestNetLayer->m_pDestNetLayer = 0;
+        m_pDestNetLayer->m_pDestNetLayer = NULL;
     }
     if (g_pcTmpNetLayer == this)
     {
@@ -421,7 +421,7 @@ void CNetLayer::ProcessReceivedFrames(BOOL bProcess)
             else
             {
                 m_pExoApp->HandleMessage(0, (unsigned char*)&m_aBuffer[nPos],
-                                         nSize, 0);
+                                         nSize, FALSE);
             }
             m_nReadPos = nNextPos;
         }

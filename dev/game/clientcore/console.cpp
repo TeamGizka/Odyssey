@@ -24,7 +24,7 @@ float g_fFPS = 1.0f;
 BOOL g_bEnableLiveContentIgnore = FALSE;
 
 BOOL g_bProcessModuleMemUsage = FALSE;
-char* g_szProcessModuleMemName = 0;
+char* g_szProcessModuleMemName = NULL;
 // PC 0x0060A300
 int GetCheatsTurnedOn()
 {
@@ -51,7 +51,7 @@ int GetCheatsTurnedOn()
         if (nCheats != 0)
         {
 #ifndef _XBOX
-            g_pAppManager->m_pServerExoApp->GetPartyTable()->m_bCheatUsed = 1;
+            g_pAppManager->m_pServerExoApp->GetPartyTable()->m_bCheatUsed = TRUE;
 #endif
         }
     }
@@ -169,7 +169,7 @@ void CheatSetAbility(int nAbility, char* szValue)
                         pStats->SetDEXBase(nValue);
                         break;
                     case 2:
-                        pStats->SetCONBase(nValue, 1);
+                        pStats->SetCONBase(nValue, TRUE);
                         break;
                     case 3:
                         pStats->SetINTBase(nValue);
@@ -249,7 +249,7 @@ void setconstitution(char* szValue)
                 CSWSCreatureStats* pStats = pCreature->m_pStats;
                 if (pStats != NULL)
                 {
-                    pStats->SetCONBase(nValue, 1);
+                    pStats->SetCONBase(nValue, TRUE);
                 }
             }
         }
@@ -365,7 +365,7 @@ void addexp(char* szValue)
                 g_pAppManager->m_pServerExoApp->GetPartyTable();
             if (pPartyTable != NULL)
             {
-                pPartyTable->DistributeExperience(nExperience, 1);
+                pPartyTable->DistributeExperience(nExperience, TRUE);
             }
         }
     }
@@ -641,7 +641,7 @@ void warp(char* szValue)
 
             pServer->SetMoveToModuleString(sModule);
         }
-        g_pAppManager->m_pServerExoApp->SetMoveToModulePending(1);
+        g_pAppManager->m_pServerExoApp->SetMoveToModulePending(TRUE);
     }
 }
 // PC 0x0060B020
@@ -704,15 +704,15 @@ void addlevel()
                         bJedi = TRUE;
                     }
                 }
-                if (bJedi || pCreature->m_pStats->GetLevel(0) != 15)
+                if (bJedi || pCreature->m_pStats->GetLevel(FALSE) != 15)
                 {
-                    if (pCreature->m_pStats->GetLevel(0) != 20)
+                    if (pCreature->m_pStats->GetLevel(FALSE) != 20)
                     {
                         CSWSCreatureStats* pStats = pCreature->m_pStats;
                         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
 
                         pServer->GetPartyTable()->DistributeExperience(
-                            pStats->GetExpNeededForLevelUp(), 1);
+                            pStats->GetExpNeededForLevelUp(), TRUE);
                     }
                 }
             }
@@ -740,7 +740,7 @@ int lockcamera(char* szValue)
         if (pModule->m_pModuleCamera != NULL)
         {
             CAurBehavior* pBehavior = pModule->m_pModuleCamera->GetBehavior(-1);
-            if (pBehavior != 0)
+            if (pBehavior != NULL)
             {
                 CAurBehaviorCameraFollow* pFollow =
                     pBehavior->AsBehaviorCameraFollow();

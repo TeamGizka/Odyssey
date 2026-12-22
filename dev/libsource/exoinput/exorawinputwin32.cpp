@@ -32,7 +32,7 @@ int CExoRawInputInternal::GetMainDeviceLost()
 // PC 0x005E3010
 void CExoRawInputInternal::ClearKeyboardBuffer()
 {
-    if (m_bKeyboardMode == FALSE && m_pKeyboard != NULL && m_bActive != 0)
+    if (!m_bKeyboardMode && m_pKeyboard != NULL && m_bActive)
     {
         HRESULT nResult;
         do
@@ -55,7 +55,7 @@ void CExoRawInputInternal::ClearKeyboardBuffer()
 // PC 0x005E3080
 void CExoRawInputInternal::ClearMouseBuffer()
 {
-    if (m_pMouse != NULL && m_bActive != 0)
+    if (m_pMouse != NULL && m_bActive)
     {
         HRESULT nResult;
         do
@@ -106,7 +106,7 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
         return FALSE;
     }
     if (m_pJoysticks[nJoystick] == NULL || m_pJoystickStates == NULL ||
-        m_pLastJoystickStates == NULL || m_bActive == 0)
+        m_pLastJoystickStates == NULL || !m_bActive)
     {
         return FALSE;
     }
@@ -159,7 +159,7 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
                 buffer.m_pEvents[buffer.m_nEvents].m_nData = joyState.rgbButtons[i] >> 7;
                 buffer.m_pEvents[buffer.m_nEvents].m_nSequence = 0;
                 buffer.m_pEvents[buffer.m_nEvents].m_nTimeStamp = 0;
-                ++buffer.m_nEvents;
+                buffer.m_nEvents++;
             }
         }
 
@@ -206,7 +206,7 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
                     buffer.m_pEvents[buffer.m_nEvents].m_nData = ((unsigned short)nNewHats & (1 << (4 * k))) != 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nSequence = 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nTimeStamp = 0;
-                    ++buffer.m_nEvents;
+                    buffer.m_nEvents++;
                 }
                 if (((unsigned short)nNewHats & (1 << (4 * k + 1))) != ((unsigned short)nOldHats & (1 << (4 * k + 1))))
                 {
@@ -214,7 +214,7 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
                     buffer.m_pEvents[buffer.m_nEvents].m_nData = ((unsigned short)nNewHats & (1 << (4 * k + 1))) != 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nSequence = 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nTimeStamp = 0;
-                    ++buffer.m_nEvents;
+                    buffer.m_nEvents++;
                 }
                 if (((unsigned short)nNewHats & (1 << (4 * k + 2))) != ((unsigned short)nOldHats & (1 << (4 * k + 2))))
                 {
@@ -222,7 +222,7 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
                     buffer.m_pEvents[buffer.m_nEvents].m_nData = ((unsigned short)nNewHats & (1 << (4 * k + 2))) != 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nSequence = 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nTimeStamp = 0;
-                    ++buffer.m_nEvents;
+                    buffer.m_nEvents++;
                 }
                 if (((unsigned short)nNewHats & (1 << (4 * k + 3))) != ((unsigned short)nOldHats & (1 << (4 * k + 3))))
                 {
@@ -230,7 +230,7 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
                     buffer.m_pEvents[buffer.m_nEvents].m_nData = ((unsigned short)nNewHats & (1 << (4 * k + 3))) != 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nSequence = 0;
                     buffer.m_pEvents[buffer.m_nEvents].m_nTimeStamp = 0;
-                    ++buffer.m_nEvents;
+                    buffer.m_nEvents++;
                 }
             }
         }
@@ -251,7 +251,7 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
             buffer.m_pEvents[buffer.m_nEvents].m_nOffset = 0;
             buffer.m_pEvents[buffer.m_nEvents].m_nSequence = 0;
             buffer.m_pEvents[buffer.m_nEvents].m_nTimeStamp = 0;
-            ++buffer.m_nEvents;
+            buffer.m_nEvents++;
         }
         joyState.lX = (unsigned long)fValue;
 
@@ -267,7 +267,7 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
             buffer.m_pEvents[buffer.m_nEvents].m_nOffset = 4;
             buffer.m_pEvents[buffer.m_nEvents].m_nSequence = 0;
             buffer.m_pEvents[buffer.m_nEvents].m_nTimeStamp = 0;
-            ++buffer.m_nEvents;
+            buffer.m_nEvents++;
         }
         joyState.lY = (unsigned long)fValue;
 
@@ -283,7 +283,7 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
             buffer.m_pEvents[buffer.m_nEvents].m_nOffset = 24;
             buffer.m_pEvents[buffer.m_nEvents].m_nSequence = 0;
             buffer.m_pEvents[buffer.m_nEvents].m_nTimeStamp = 0;
-            ++buffer.m_nEvents;
+            buffer.m_nEvents++;
         }
         joyState.rglSlider[0] = (unsigned long)fValue;
 
@@ -299,7 +299,7 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
             buffer.m_pEvents[buffer.m_nEvents].m_nOffset = 28;
             buffer.m_pEvents[buffer.m_nEvents].m_nSequence = 0;
             buffer.m_pEvents[buffer.m_nEvents].m_nTimeStamp = 0;
-            ++buffer.m_nEvents;
+            buffer.m_nEvents++;
         }
         joyState.lRz = (unsigned long)fValue;
 
@@ -434,7 +434,7 @@ BOOL CExoRawInputInternal::GetKeyboardBuffer(CExoDeviceBuffer& buffer)
     {
         return FALSE;
     }
-    if (m_bActive == 0)
+    if (!m_bActive)
     {
         return FALSE;
     }
@@ -444,7 +444,7 @@ BOOL CExoRawInputInternal::GetKeyboardBuffer(CExoDeviceBuffer& buffer)
         buffer.m_pEvents = NULL;
     }
     buffer.m_nEvents = 0;
-    if (m_bKeyboardMode == FALSE)
+    if (!m_bKeyboardMode)
     {
         buffer.m_pEvents = new CExoDeviceEvent[256];
         if (buffer.m_pEvents == NULL)
@@ -533,7 +533,7 @@ void CExoRawInputInternal::SetActive(BOOL bActive)
         {
             if (bActive == TRUE)
             {
-                if (m_bKeyboardMode == FALSE)
+                if (!m_bKeyboardMode)
                 {
                     m_pKeyboard->Acquire();
                 }
@@ -573,7 +573,7 @@ void CExoRawInputInternal::SetActive(BOOL bActive)
             }
         }
         m_bActive = bActive;
-        if (bActive != FALSE)
+        if (bActive)
         {
             ClearKeyboardBuffer();
             ClearMouseBuffer();
@@ -663,7 +663,7 @@ CExoRawInputInternal::CExoRawInputInternal(HINSTANCE hInstance, HWND hWnd)
     m_pDirectInput = NULL;
     m_pKeyboard = NULL;
     m_pMouse = NULL;
-    m_bActive = 0;
+    m_bActive = FALSE;
     m_bKeyboardMode = FALSE;
     m_bInputEnabled = TRUE;
     m_nLastKey = 0;
@@ -747,11 +747,11 @@ BOOL CExoRawInputInternal::GetMouseState(CExoMouseState& state)
         InitializeDirectInputMouse();
     }
     BOOL bReady = FALSE;
-    if (m_pMouse != NULL && m_bActive != 0)
+    if (m_pMouse != NULL && m_bActive)
     {
         bReady = TRUE;
     }
-    if (bReady == FALSE)
+    if (!bReady)
     {
         return FALSE;
     }

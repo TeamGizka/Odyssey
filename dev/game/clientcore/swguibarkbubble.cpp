@@ -94,13 +94,13 @@ void CSWGuiBarkBubble::SetBark(OBJECT_ID oidSpeaker,
                                ->AsSWCObject()
                                ->m_vPosition;
         m_pSoundSource->Set3D(1);
-        m_pSoundSource->SetReverbEnabled(0);
+        m_pSoundSource->SetReverbEnabled(FALSE);
         m_pSoundSource->SetPosition(vPosition);
     }
     m_pSoundSource->SetPriorityGroup(26);
     m_pSoundSource->SetVolume(CExoSound::CMAX_VOLUME);
 #ifdef _XBOX
-    m_bSoundStarted = m_pSoundSource->Play(cSound, 11, 1, 0, 0);
+    m_bSoundStarted = m_pSoundSource->Play(cSound, 11, TRUE, 0, FALSE);
 
     int nDebugOption = g_pExoInput->GetDebugOption();
     if (nDebugOption == 3)
@@ -112,7 +112,7 @@ void CSWGuiBarkBubble::SetBark(OBJECT_ID oidSpeaker,
         m_pSoundSource->SetFixedVariance(0.75f);
     }
 #else
-    m_bSoundStarted = m_pSoundSource->Play(cSound, 8, 1, 0, 0);
+    m_bSoundStarted = m_pSoundSource->Play(cSound, 8, TRUE, 0, FALSE);
 #endif
 }
 // PC 0x006A9BB0  Xbox 0x000D5F50
@@ -149,7 +149,7 @@ void CSWGuiBarkBubble::Resume()
 void CSWGuiBarkBubble::StopBark(BOOL bStopSound)
 {
     SWGUIBARKBUBBLE_TRACE();
-    if (bStopSound != FALSE)
+    if (bStopSound)
     {
         if (m_pSoundSource != NULL)
         {

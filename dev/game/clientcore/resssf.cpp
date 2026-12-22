@@ -22,9 +22,9 @@ BOOL CResSSF::OnResourceFreed()
 // PC 0x006DB690  Xbox 0x0010CAF0
 BOOL CResSSF::OnResourceServiced()
 {
-    if (m_pResource == 0)
+    if (m_pResource == NULL)
         return FALSE;
-    if (m_bServiced != FALSE)
+    if (m_bServiced)
         return TRUE;
     m_bServiced = TRUE;
     return TRUE;

@@ -35,8 +35,8 @@ short CSWCVisualEffectOnObject::m_nMotionBlurVFXCount;
 // PC 0x006A0480  Xbox 0x000CCA60
 BOOL CSWCVisualEffectOnObject::IsDone()
 {
-    return m_bSelfIlluminationPulseDone != FALSE && m_bAlphaDone != FALSE &&
-           m_bFOVDone != FALSE && m_bVisualEffectDone != FALSE &&
+    return m_bSelfIlluminationPulseDone && m_bAlphaDone &&
+           m_bFOVDone && m_bVisualEffectDone &&
            m_nVisualEffectState == 0;
 }
 // PC 0x006A04C0  Xbox 0x000CD180
@@ -59,7 +59,7 @@ void CSWCVisualEffectOnObject::ApplySelfIlluminationPulse(
 // PC 0x006A05B0  Xbox 0x000CCAA0
 void CSWCVisualEffectOnObject::RemoveBeam(unsigned short nVisualEffect)
 {
-    if (m_pEffectModel != 0)
+    if (m_pEffectModel != NULL)
     {
         m_pEffectModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
         m_pEffectModel->AttachToScene(0);
@@ -102,7 +102,7 @@ int CSWCVisualEffectOnObject::GetHardCodedImpactLength(
     {
         return 0;
     }
-    if (m_pEffectModel != 0 && nVisualEffect == 1201)
+    if (m_pEffectModel != NULL && nVisualEffect == 1201)
     {
         m_pEffectModel
             ->GetAnimation("impact", &fTime, &fLength);
@@ -160,8 +160,8 @@ BOOL CSWCVisualEffectOnObject::LoadBeam(unsigned short nVisualEffect)
         sModel = "v_fshock_dur";
         break;
     }
-    m_pEffectModel = NewCAurObject((char*)sModel.CStr(), "fxbeam", 0, 0);
-    if (m_pEffectModel == 0)
+    m_pEffectModel = NewCAurObject((char*)sModel.CStr(), "fxbeam", NULL, NULL);
+    if (m_pEffectModel == NULL)
     {
         return FALSE;
     }
@@ -177,15 +177,15 @@ BOOL CSWCVisualEffectOnObject::LoadSpellVisual(unsigned short nVisualEffect)
     {
     case SPELL_VISUAL_FIZZLE:
     case SPELL_VISUAL_FIZZLE_TIMED:
-        m_pEffectModel = NewCAurObject("v_fizzle_imp", "fxfail", 0, 0);
+        m_pEffectModel = NewCAurObject("v_fizzle_imp", "fxfail", NULL, NULL);
         break;
     case SPELL_VISUAL_RESIST:
-        m_pEffectModel = NewCAurObject("v_fresist_imp", "fxresist", 0, 0);
+        m_pEffectModel = NewCAurObject("v_fresist_imp", "fxresist", NULL, NULL);
         break;
     default:
         return FALSE;
     }
-    return m_pEffectModel != 0;
+    return m_pEffectModel != NULL;
 }
 // PC 0x006A0860
 int CSWCVisualEffectOnObject::LoadModelAttachment(unsigned short nVisualEffect)
@@ -194,26 +194,26 @@ int CSWCVisualEffectOnObject::LoadModelAttachment(unsigned short nVisualEffect)
     switch (nVisualEffect)
     {
     case MODEL_ATTACHMENT_MEDAL:
-        m_pEffectModel = NewCAurObject("v_medal_dur", "fxmedal", 0, 0);
+        m_pEffectModel = NewCAurObject("v_medal_dur", "fxmedal", NULL, NULL);
         break;
     case MODEL_ATTACHMENT_REVAN_MASK_1:
-        m_pEffectModel = NewCAurObject("v_revmask1_dur", "fxrevanmask1", 0, 0);
+        m_pEffectModel = NewCAurObject("v_revmask1_dur", "fxrevanmask1", NULL, NULL);
         break;
     case MODEL_ATTACHMENT_REVAN_MASK_2:
-        m_pEffectModel = NewCAurObject("v_revmask2_dur", "fxrevanmask2", 0, 0);
+        m_pEffectModel = NewCAurObject("v_revmask2_dur", "fxrevanmask2", NULL, NULL);
         break;
     }
-    return m_pEffectModel != 0;
+    return m_pEffectModel != NULL;
 }
 // PC 0x006A08D0  Xbox 0x000CCDD0
 void CSWCVisualEffectOnObject::UnloadHardCodedVisualEffect()
 {
-    if (m_pEffectModel != 0)
+    if (m_pEffectModel != NULL)
     {
         m_pEffectModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
         m_pEffectModel->AttachToScene(0);
         delete m_pEffectModel;
-        m_pEffectModel = 0;
+        m_pEffectModel = NULL;
     }
 }
 // PC 0x006A0920  Xbox 0x000CCE20
@@ -290,7 +290,7 @@ unsigned char CSWCVisualEffectOnObject::GetHardCodedEffectClass(
 // Dead code: not in the PC executable
 void CSWCVisualEffectOnObject::EnableHardCodedEffectShadow(BOOL bEnable)
 {
-    if (m_pEffectModel != 0)
+    if (m_pEffectModel != NULL)
     {
         m_bLightSourceDynamic = bEnable != FALSE;
     }
@@ -306,8 +306,8 @@ CSWCVisualEffectOnObject::CSWCVisualEffectOnObject()
     m_oidOwner = OBJECT_INVALID;
     for (i = 0; i < 3; i++)
     {
-        m_apAttachedModels[i] = 0;
-        m_apVisualEffectModels[i] = 0;
+        m_apAttachedModels[i] = NULL;
+        m_apVisualEffectModels[i] = NULL;
         m_anAttachedModelAnimationTime[i] = 0;
         m_anAttachedModelAnimationState[i] = 0;
         m_anVisualEffectModelAnimationTime[i] = 0;
@@ -328,7 +328,7 @@ CSWCVisualEffectOnObject::CSWCVisualEffectOnObject()
     m_nHardCodedEffectTime = 0;
     m_nVisualEffectState = 0;
     m_nAlphaState = ALPHA_FADING_OUT;
-    m_pEffectModel = 0;
+    m_pEffectModel = NULL;
     m_bVisualEffectStopped = FALSE;
     m_bVisualEffectDone = FALSE;
     m_vSelfIlluminationPulseStart = Vector(0.0f, 0.0f, 0.0f);
@@ -343,7 +343,7 @@ CSWCVisualEffectOnObject::CSWCVisualEffectOnObject()
     m_bLightSourceApplied = FALSE;
     m_fSavedFOV = 0.0f;
     m_fSavedCameraDistance = 0.0f;
-    m_pSoundSource = 0;
+    m_pSoundSource = NULL;
     m_bRumblePerformed = FALSE;
     m_bHardCodedEffectApplied = FALSE;
 }
@@ -355,15 +355,15 @@ void CSWCVisualEffectOnObject::UnloadVisualEffect()
     UnloadHardCodedVisualEffect();
     for (i = 0; i < 3; i++)
     {
-        if (m_apAttachedModels[i] != 0)
+        if (m_apAttachedModels[i] != NULL)
         {
             delete m_apAttachedModels[i];
-            m_apAttachedModels[i] = 0;
+            m_apAttachedModels[i] = NULL;
         }
-        if (m_apVisualEffectModels[i] != 0)
+        if (m_apVisualEffectModels[i] != NULL)
         {
             delete m_apVisualEffectModels[i];
-            m_apVisualEffectModels[i] = 0;
+            m_apVisualEffectModels[i] = NULL;
         }
     }
 }
@@ -372,9 +372,9 @@ CSWCObject* CSWCVisualEffectOnObject::GetTargetCSWCObject()
 {
     CSWCObject* pObject =
         g_pAppManager->GetClientExoApp()->GetGameObject(m_oidTarget);
-    if (pObject == 0)
+    if (pObject == NULL)
     {
-        return 0;
+        return NULL;
     }
     return pObject->AsSWCObject();
 }
@@ -383,9 +383,9 @@ CSWCObject* CSWCVisualEffectOnObject::GetSourceCSWCObject()
 {
     CSWCObject* pObject =
         g_pAppManager->GetClientExoApp()->GetGameObject(m_oidSource);
-    if (pObject == 0)
+    if (pObject == NULL)
     {
-        return 0;
+        return NULL;
     }
     return pObject->AsSWCObject();
 }
@@ -393,7 +393,7 @@ CSWCObject* CSWCVisualEffectOnObject::GetSourceCSWCObject()
 void CSWCVisualEffectOnObject::DoVFXRumble()
 {
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         g_pAppManager->GetClientExoApp()->LookUpAndPerformRumbleWithCutOff(
             m_nVisualEffect, 1, pObject->m_vPosition);
@@ -407,25 +407,25 @@ void CSWCVisualEffectOnObject::DetachVisualEffect()
     m_bLightSourceApplied = FALSE;
     for (i = 0; i < 3; i++)
     {
-        if (m_apAttachedModels[i] != 0)
+        if (m_apAttachedModels[i] != NULL)
         {
             m_apAttachedModels[i]->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
             m_apAttachedModels[i]->AttachToScene(0);
         }
     }
-    if (m_pEffectModel != 0)
+    if (m_pEffectModel != NULL)
     {
         if (m_HardCodedEffectClass == 4)
         {
             CSWCObject* pObject = GetTargetCSWCObject();
-            if (pObject != 0)
+            if (pObject != NULL)
             {
                 CSWCCreature* pCreature = pObject->AsSWCCreature();
-                if (pCreature != 0 &&
+                if (pCreature != NULL &&
                     pCreature ==
                         g_pAppManager->m_pClientExoApp->GetPlayerCreature())
                 {
-                    if (pCreature->m_pArea != 0)
+                    if (pCreature->m_pArea != NULL)
                     {
                         pCreature->m_pArea->UpdateShadowingLights();
                     }
@@ -441,13 +441,13 @@ void CSWCVisualEffectOnObject::AttachBeam()
 {
     CSWCObject* pTarget = GetTargetCSWCObject();
     CSWCObject* pCreator = GetSourceCSWCObject();
-    if (pTarget != 0 && pCreator != 0 && m_pEffectModel != 0)
+    if (pTarget != NULL && pCreator != NULL && m_pEffectModel != NULL)
     {
         m_pEffectModel->AttachToObject(
-            pCreator->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1),
+            pCreator->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE),
             (char*)m_sBeamTargetNode.CStr(), 0);
         m_pEffectModel->ReattachReference(
-            pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1),
+            pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE),
             (char*)m_sBeamSourceNode.CStr());
     }
 }
@@ -456,9 +456,9 @@ CSWCObject* CSWCVisualEffectOnObject::GetOwnerCSWCObject()
 {
     CSWCObject* pObject =
         g_pAppManager->GetClientExoApp()->GetGameObject(m_oidOwner);
-    if (pObject == 0)
+    if (pObject == NULL)
     {
-        return 0;
+        return NULL;
     }
     return pObject->AsSWCObject();
 }
@@ -470,24 +470,24 @@ void CSWCVisualEffectOnObject::AttachLight()
     CExoString sAttachNode;
 
     CSWCObject* pTarget = GetTargetCSWCObject();
-    if (pTarget == 0 || m_pEffectModel == 0)
+    if (pTarget == NULL || m_pEffectModel == NULL)
     {
         return;
     }
     CAurObject* pTargetModel = pTarget->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
-    if (pTargetModel == 0)
+    if (pTargetModel == NULL)
     {
         return;
     }
     CSWCPlaceable* pPlaceable = pTarget->AsSWCPlaceable();
     CSWCDoor* pDoor = pTarget->AsSWCDoor();
-    if (pTarget->AsSWCCreature() != 0)
+    if (pTarget->AsSWCCreature() != NULL)
     {
         pTargetModel->GetPartLocalPosition("headconjure", &vPosition, &qOrientation);
         vPosition.m_fY += 0.75f;
         vPosition.m_fZ += 0.5f;
     }
-    else if (pPlaceable != 0)
+    else if (pPlaceable != NULL)
     {
         CExoString sPart;
         sPart = pPlaceable->m_sModel + "_head_hit";
@@ -495,7 +495,7 @@ void CSWCVisualEffectOnObject::AttachLight()
         vPosition.m_fY += 0.375f;
         vPosition.m_fZ += 0.25f;
     }
-    else if (pDoor != 0)
+    else if (pDoor != NULL)
     {
         CExoString sPart;
         sPart = pDoor->m_sModel + "hhit";
@@ -509,11 +509,11 @@ void CSWCVisualEffectOnObject::AttachLight()
         vPosition = Vector();
     }
     m_pEffectModel->SetPartLocalPosition("root", vPosition, qOrientation);
-    if (pPlaceable != 0)
+    if (pPlaceable != NULL)
     {
         sAttachNode = pPlaceable->m_sModel + "_ground";
     }
-    else if (pDoor != 0)
+    else if (pDoor != NULL)
     {
         sAttachNode = pDoor->m_sModel + "grnd";
     }
@@ -524,9 +524,9 @@ void CSWCVisualEffectOnObject::AttachLight()
     m_pEffectModel->AttachToObject(
         pTargetModel, (char*)sAttachNode.CStr(), Gob::ATTACH_NORMAL);
     CSWCCreature* pCreature = pTarget->AsSWCCreature();
-    if (pCreature != 0 && pCreature == g_pAppManager->GetClientExoApp()->GetPlayerCreature())
+    if (pCreature != NULL && pCreature == g_pAppManager->GetClientExoApp()->GetPlayerCreature())
     {
-        if (pCreature->m_pArea != 0)
+        if (pCreature->m_pArea != NULL)
         {
             pCreature->m_pArea->UpdateShadowingLights();
         }
@@ -538,7 +538,7 @@ void CSWCVisualEffectOnObject::ApplyBumpedOutShell(unsigned short nVisualEffect)
     CExoString sTexture;
     m_nPriority = 20;
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         nVisualEffect -= 1400;
         switch (nVisualEffect)
@@ -626,12 +626,12 @@ void CSWCVisualEffectOnObject::ApplyBumpedOutShell(unsigned short nVisualEffect)
         }
         pObject->EnableBumpedOutShell(sTexture, 0.02f);
         CSWCCreature* pCreature = pObject->AsSWCCreature();
-        if (pCreature != 0)
+        if (pCreature != NULL)
         {
             CClientExoApp* pExoApp = g_pAppManager->m_pClientExoApp;
             CSWCItem* pItem = pExoApp->GetItemByGameObjectID(
                 pCreature->GetEquippedItemID(INVENTORY_SLOT_HEAD));
-            if (pItem != 0)
+            if (pItem != NULL)
             {
                 pItem->EnableBumpedOutShell(sTexture, 0.02f);
             }
@@ -642,16 +642,16 @@ void CSWCVisualEffectOnObject::ApplyBumpedOutShell(unsigned short nVisualEffect)
 void CSWCVisualEffectOnObject::RemoveBumpedOutShell()
 {
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         pObject->DisableBumpedOutShell();
         CSWCCreature* pCreature = pObject->AsSWCCreature();
-        if (pCreature != 0)
+        if (pCreature != NULL)
         {
             CClientExoApp* pExoApp = g_pAppManager->m_pClientExoApp;
             CSWCItem* pItem = pExoApp->GetItemByGameObjectID(
                 pCreature->GetEquippedItemID(INVENTORY_SLOT_HEAD));
-            if (pItem != 0)
+            if (pItem != NULL)
             {
                 pItem->DisableBumpedOutShell();
             }
@@ -665,7 +665,7 @@ void CSWCVisualEffectOnObject::ApplyMotionBlur(unsigned short nVisualEffect)
     CSWCCreature* pPlayerCreature;
 
     pGameObject = GetTargetCSWCObject();
-    if (pGameObject != 0)
+    if (pGameObject != NULL)
     {
         nVisualEffect -= 1600;
         switch (nVisualEffect)
@@ -674,10 +674,10 @@ void CSWCVisualEffectOnObject::ApplyMotionBlur(unsigned short nVisualEffect)
             ++m_nMotionBlurVFXCount;
             pPlayerCreature =
                 g_pAppManager->m_pClientExoApp->GetPlayerCreature();
-            if ((pPlayerCreature == 0 ||
+            if ((pPlayerCreature == NULL ||
                  pPlayerCreature->m_nId == pGameObject->m_nId) &&
                 m_nMotionBlurVFXCount == 1 &&
-                g_pAppManager->m_pClientExoApp->GetMiniGame() == 0)
+                g_pAppManager->m_pClientExoApp->GetMiniGame() == NULL)
             {
                 AurSetSpeedBlurRatio(0.75f);
                 AurEnableSpeedBlur();
@@ -687,10 +687,10 @@ void CSWCVisualEffectOnObject::ApplyMotionBlur(unsigned short nVisualEffect)
             ++m_nMotionBlurVFXCount;
             pPlayerCreature =
                 g_pAppManager->m_pClientExoApp->GetPlayerCreature();
-            if ((pPlayerCreature == 0 ||
+            if ((pPlayerCreature == NULL ||
                  pPlayerCreature->m_nId == pGameObject->m_nId) &&
                 m_nMotionBlurVFXCount == 1 &&
-                g_pAppManager->m_pClientExoApp->GetMiniGame() == 0)
+                g_pAppManager->m_pClientExoApp->GetMiniGame() == NULL)
             {
                 AurSetSpeedBlurRatio(0.75f);
                 AurEnableSpeedBlur();
@@ -705,7 +705,7 @@ void CSWCVisualEffectOnObject::RemoveMotionBlur()
     CSWCObject* pGameObject;
 
     pGameObject = GetTargetCSWCObject();
-    if (pGameObject != 0)
+    if (pGameObject != NULL)
     {
         if (--m_nMotionBlurVFXCount < 0)
         {
@@ -715,7 +715,7 @@ void CSWCVisualEffectOnObject::RemoveMotionBlur()
         {
             return;
         }
-        if (g_pAppManager->m_pClientExoApp->GetMiniGame() == 0)
+        if (g_pAppManager->m_pClientExoApp->GetMiniGame() == NULL)
         {
             AurDisableSpeedBlur();
         }
@@ -727,7 +727,7 @@ void CSWCVisualEffectOnObject::ApplyDistortion(unsigned short nVisualEffect)
     CSWCObject* pGameObject;
 
     pGameObject = GetTargetCSWCObject();
-    if (pGameObject != 0)
+    if (pGameObject != NULL)
     {
         nVisualEffect -= 1800;
         if (nVisualEffect == 0)
@@ -742,7 +742,7 @@ void CSWCVisualEffectOnObject::RemoveDistortion(unsigned short nVisualEffect)
     CSWCObject* pGameObject;
 
     pGameObject = GetTargetCSWCObject();
-    if (pGameObject != 0)
+    if (pGameObject != NULL)
     {
         nVisualEffect -= 1800;
         if (nVisualEffect == 0)
@@ -806,7 +806,7 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
     m_oidOwner = oidOwner;
 
     CSWCObject* pTarget = GetTargetCSWCObject();
-    if (pTarget == 0)
+    if (pTarget == NULL)
     {
         return FALSE;
     }
@@ -908,7 +908,7 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
 
     int nSizeCategory;
     CSWCCreature* pCreature = pTarget->AsSWCCreature();
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         unsigned short nAppearance = pCreature->GetAppearance()->m_nAppearance;
         if (!g_pRules->Get2DArrays()->m_pAppearance->GetINTEntry(
@@ -1049,66 +1049,66 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
 
     CSWCPlaceable* pSourcePlaceable;
     CSWCDoor* pSourceDoor;
-    if (pSource != 0)
+    if (pSource != NULL)
     {
         pSourcePlaceable = pSource->AsSWCPlaceable();
         pSourceDoor = pSource->AsSWCDoor();
     }
     else
     {
-        pSourcePlaceable = 0;
-        pSourceDoor = 0;
+        pSourcePlaceable = NULL;
+        pSourceDoor = NULL;
     }
     if (nSourceHook == BEAM_HOOK_HAND)
     {
-        if (pSourcePlaceable != 0)
+        if (pSourcePlaceable != NULL)
             m_sBeamTargetNode = pSourcePlaceable->m_sModel + "_hand";
-        else if (pSourceDoor != 0)
+        else if (pSourceDoor != NULL)
             m_sBeamTargetNode = pSourceDoor->m_sModel + "impc";
         else
             m_sBeamTargetNode = "handconjure";
     }
     else if (nSourceHook == BEAM_HOOK_IMPACT)
     {
-        if (pSourcePlaceable != 0)
+        if (pSourcePlaceable != NULL)
             m_sBeamTargetNode = pSourcePlaceable->m_sModel + "_impact";
-        else if (pSourceDoor != 0)
+        else if (pSourceDoor != NULL)
             m_sBeamTargetNode = pSourceDoor->m_sModel + "impc";
         else
             m_sBeamTargetNode = "impact";
     }
     else if (nSourceHook == BEAM_HOOK_HEAD)
     {
-        if (pSourcePlaceable != 0)
+        if (pSourcePlaceable != NULL)
             m_sBeamTargetNode = pSourcePlaceable->m_sModel + "_head";
-        else if (pSourceDoor != 0)
+        else if (pSourceDoor != NULL)
             m_sBeamTargetNode = pSourceDoor->m_sModel + "impc";
         else
             m_sBeamTargetNode = "headconjure";
     }
     else if (nSourceHook == BEAM_HOOK_LEFT_HAND)
     {
-        if (pSourcePlaceable != 0)
+        if (pSourcePlaceable != NULL)
             m_sBeamTargetNode = pSourcePlaceable->m_sModel + "_ground";
-        else if (pSourceDoor != 0)
+        else if (pSourceDoor != NULL)
             m_sBeamTargetNode = pSourceDoor->m_sModel + "grnd";
         else
             m_sBeamTargetNode = "lhand";
     }
     else if (nSourceHook == BEAM_HOOK_RIGHT_HAND)
     {
-        if (pSourcePlaceable != 0)
+        if (pSourcePlaceable != NULL)
             m_sBeamTargetNode = pSourcePlaceable->m_sModel + "_ground";
-        else if (pSourceDoor != 0)
+        else if (pSourceDoor != NULL)
             m_sBeamTargetNode = pSourceDoor->m_sModel + "grnd";
         else
             m_sBeamTargetNode = "rhand";
     }
     else
     {
-        if (pSourcePlaceable != 0)
+        if (pSourcePlaceable != NULL)
             m_sBeamTargetNode = pSourcePlaceable->m_sModel + "_ground";
-        else if (pSourceDoor != 0)
+        else if (pSourceDoor != NULL)
             m_sBeamTargetNode = pSourceDoor->m_sModel + "grnd";
         else
             m_sBeamTargetNode = "root";
@@ -1118,34 +1118,34 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
     CSWCDoor* pTargetDoor = pTarget->AsSWCDoor();
     if (nTargetHook == BEAM_HOOK_HAND || nTargetHook == BEAM_HOOK_IMPACT)
     {
-        if (pTargetPlaceable != 0)
+        if (pTargetPlaceable != NULL)
             m_sBeamSourceNode = pTargetPlaceable->m_sModel + "_impact";
-        else if (pTargetDoor != 0)
+        else if (pTargetDoor != NULL)
             m_sBeamSourceNode = pTargetDoor->m_sModel + "impc";
         else
             m_sBeamSourceNode = "impact";
     }
     else
     {
-        if (pTargetPlaceable != 0)
+        if (pTargetPlaceable != NULL)
             m_sBeamSourceNode = pTargetPlaceable->m_sModel + "_ground";
-        else if (pTargetDoor != 0)
+        else if (pTargetDoor != NULL)
             m_sBeamSourceNode = pTargetDoor->m_sModel + "grnd";
         else
             m_sBeamSourceNode = "root";
     }
-    if (pSource != 0)
+    if (pSource != NULL)
     {
         CAurObject* pSourceModel = pSource->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
-        if (pSourceModel != 0 &&
-            pSourceModel->GetPart((char*)m_sBeamTargetNode.CStr()) == 0)
+        if (pSourceModel != NULL &&
+            pSourceModel->GetPart((char*)m_sBeamTargetNode.CStr()) == NULL)
         {
             m_sBeamTargetNode = "root";
         }
     }
     CAurObject* pTargetModel = pTarget->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
-    if (pTargetModel != 0 &&
-        pTargetModel->GetPart((char*)m_sBeamSourceNode.CStr()) == 0)
+    if (pTargetModel != NULL &&
+        pTargetModel->GetPart((char*)m_sBeamSourceNode.CStr()) == NULL)
     {
         m_sBeamSourceNode = "root";
     }
@@ -1170,8 +1170,8 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
     if (sImpRootNode.GetLength() > 0)
     {
         m_apAttachedModels[0] = NewCAurObject(
-            (char*)sImpRootNode.CStr(), "fxground", 0, 0);
-        if (m_apAttachedModels[0] != 0)
+            (char*)sImpRootNode.CStr(), "fxground", NULL, NULL);
+        if (m_apAttachedModels[0] != NULL)
         {
             m_bSelfIlluminationPulseDone = FALSE;
             m_apAttachedModels[0]->SetLightPriority(
@@ -1182,8 +1182,8 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
     if (sImpImpactNode.GetLength() > 0)
     {
         m_apAttachedModels[1] = NewCAurObject(
-            (char*)sImpImpactNode.CStr(), "fximpact", 0, 0);
-        if (m_apAttachedModels[1] != 0)
+            (char*)sImpImpactNode.CStr(), "fximpact", NULL, NULL);
+        if (m_apAttachedModels[1] != NULL)
         {
             m_bAlphaDone = FALSE;
             m_apAttachedModels[1]->SetLightPriority(
@@ -1194,8 +1194,8 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
     if (sImpHeadconNode.GetLength() > 0)
     {
         m_apAttachedModels[2] = NewCAurObject(
-            (char*)sImpHeadconNode.CStr(), "fxhead", 0, 0);
-        if (m_apAttachedModels[2] != 0)
+            (char*)sImpHeadconNode.CStr(), "fxhead", NULL, NULL);
+        if (m_apAttachedModels[2] != NULL)
         {
             m_bFOVDone = FALSE;
             m_apAttachedModels[2]->SetLightPriority(
@@ -1222,7 +1222,7 @@ void CSWCVisualEffectOnObject::ApplyCheat(unsigned short nVisualEffect)
     CExoString sModel;
     CSWCObject* pTarget = GetTargetCSWCObject();
     CSWCObject* pSource = GetSourceCSWCObject();
-    if (pTarget == 0 || pSource == 0)
+    if (pTarget == NULL || pSource == NULL)
         return;
 
     CSWCProjectile* pProjectile = new CSWCProjectile;
@@ -1243,7 +1243,7 @@ void CSWCVisualEffectOnObject::ApplyCheat(unsigned short nVisualEffect)
     pProjectile->SetPosition(vPosition);
     pProjectile->SetOrientation(pSource->m_vOrientation);
     CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-    if (pModule != 0 && pModule->m_pArea != 0)
+    if (pModule != NULL && pModule->m_pArea != NULL)
     {
         CAurScene* pScene = pModule->m_pArea->m_pScene;
         pProjectile->AttachToScene(pScene);
@@ -1293,7 +1293,7 @@ void CSWCVisualEffectOnObject::ApplySpellVisual(unsigned short nVisualEffect)
         m_sBeamSourceNode = "impact";
         break;
     }
-    if (m_pEffectModel != 0)
+    if (m_pEffectModel != NULL)
     {
         if (nVisualEffect == SPELL_VISUAL_RESIST)
         {
@@ -1303,7 +1303,7 @@ void CSWCVisualEffectOnObject::ApplySpellVisual(unsigned short nVisualEffect)
             CSWCObject* pTarget = GetTargetCSWCObject();
             m_pEffectModel->GetPartPosition(
                 "root", &vPosition, &qOrientation);
-            if (pCreator != 0 && pTarget != 0)
+            if (pCreator != NULL && pTarget != NULL)
             {
                 Vector vDirection;
                 vDirection = pCreator->m_vPosition - pTarget->m_vPosition;
@@ -1318,14 +1318,14 @@ void CSWCVisualEffectOnObject::ApplySpellVisual(unsigned short nVisualEffect)
                 "root", vPosition, qOrientation);
             pTarget = GetTargetCSWCObject();
             m_pEffectModel->AttachToObject(
-                pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1),
+                pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE),
                 (char*)m_sBeamSourceNode.CStr(), Gob::ATTACH_NO_ORIENTATION);
         }
         else
         {
             CSWCObject* pTarget = GetTargetCSWCObject();
             m_pEffectModel->AttachToObject(
-                pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1),
+                pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE),
                 (char*)m_sBeamSourceNode.CStr(), 0);
         }
         m_pEffectModel->PlayAnimation(
@@ -1339,17 +1339,17 @@ void CSWCVisualEffectOnObject::ApplyLightsaberThrow(unsigned short nVisualEffect
     CSWCObject* pSource = GetSourceCSWCObject();
     CSWCObject* pOwner = GetOwnerCSWCObject();
     float fThrowRate = 37.0f;
-    if (pOwner != 0 && pOwner->AsSWCCreature() != 0)
+    if (pOwner != NULL && pOwner->AsSWCCreature() != NULL)
     {
         fThrowRate = pOwner->AsSWCCreature()->GetLightSaberThrowRate();
     }
-    if (pTarget != 0 && pSource != 0 && pOwner != 0 &&
-        pOwner->AsSWCCreature() != 0)
+    if (pTarget != NULL && pSource != NULL && pOwner != NULL &&
+        pOwner->AsSWCCreature() != NULL)
     {
         CSWCCreature* pCreature = pOwner->AsSWCCreature();
         CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
             pCreature->GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND));
-        if (pItem != 0)
+        if (pItem != NULL)
         {
             CSWCProjectile* pProjectile = new CSWCProjectile;
             pProjectile->SetProjectileSpellId(CSWSpell::FORCE_POWER_LIGHT_SABER_THROW);
@@ -1358,17 +1358,17 @@ void CSWCVisualEffectOnObject::ApplyLightsaberThrow(unsigned short nVisualEffect
                 CResRef cModel((char*)pItem->m_cModelResRef.GetResRef());
                 pProjectile->LoadModel(cModel, CSWCObject::MODEL_SLOT_DEFAULT, 0);
             }
-            pProjectile->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1)->DisableForceAnimations();
+            pProjectile->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)->DisableForceAnimations();
             Vector vPosition;
             Quaternion qOrientation;
             if (pSource->GetId() == pOwner->GetId())
             {
-                pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1)->GetPartPosition(
+                pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)->GetPartPosition(
                     "rhand", &vPosition, &qOrientation);
             }
             else
             {
-                pSource->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1)->GetPartPosition(
+                pSource->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)->GetPartPosition(
                     "impact", &vPosition, &qOrientation);
             }
             pProjectile->SetPosition(vPosition);
@@ -1393,7 +1393,7 @@ void CSWCVisualEffectOnObject::ApplyLightsaberThrow(unsigned short nVisualEffect
             pProjectile->SetProjectileType(CSWCProjectile::PROJECTILE_PATH_TYPE_HOMING);
             pProjectile->m_nImpactType = CSWCProjectile::PROJECTILE_IMPACT_NONE;
             CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-            if (pModule != 0 && pModule->m_pArea != 0)
+            if (pModule != NULL && pModule->m_pArea != NULL)
             {
                 pProjectile->AttachToScene(pModule->m_pArea->m_pScene);
             }
@@ -1405,7 +1405,7 @@ void CSWCVisualEffectOnObject::ApplyTextureReplace(unsigned short nVisualEffect)
 {
     CExoString sTexture;
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pObject == 0)
+    if (pObject == NULL)
     {
         return;
     }
@@ -1433,12 +1433,12 @@ void CSWCVisualEffectOnObject::ApplyTextureReplace(unsigned short nVisualEffect)
     }
     pObject->ReplaceTexture("", sTexture, 0);
     CSWCCreature* pCreature = pObject->AsSWCCreature();
-    if (pCreature != 0)
+    if (pCreature != NULL)
     {
         CClientExoApp* pExoApp = g_pAppManager->m_pClientExoApp;
         CSWCItem* pItem =
             pExoApp->GetItemByGameObjectID(pCreature->GetEquippedItemID(1));
-        if (pItem != 0)
+        if (pItem != NULL)
         {
             CResRef cItemNew(sTexture);
             CResRef cItemOld("");
@@ -1451,7 +1451,7 @@ void CSWCVisualEffectOnObject::ApplyEnvironmentMap(unsigned short nVisualEffect)
 {
     CExoString sEnvMap;
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         nVisualEffect -= 100;
         sEnvMap.Format("vdu_envmap%03u", nVisualEffect);
@@ -1465,7 +1465,7 @@ void CSWCVisualEffectOnObject::ApplySelfIllumination(unsigned short nVisualEffec
     Vector vColor;
     CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         m_nPriority = EFFECT_TYPE_SELFILLUMINATION;
         nVisualEffect -= SELFILLUMINATION_RED;
@@ -1493,7 +1493,7 @@ void CSWCVisualEffectOnObject::ApplySelfIllumination(unsigned short nVisualEffec
             return;
         }
         pObject->Hilite(vColor, CSWCObject::HILITE_CHANNEL_VISUAL_EFFECT,
-                        0.0f, 1);
+                        0.0f, TRUE);
     }
 }
 // PC 0x006A38E0  Xbox 0x000CFF10
@@ -1501,7 +1501,7 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
 {
     CExoString sAnimation;
     CSWCObject* pTarget = GetTargetCSWCObject();
-    if (pTarget == 0 || m_pEffectModel == 0)
+    if (pTarget == NULL || m_pEffectModel == NULL)
     {
         return;
     }
@@ -1666,13 +1666,13 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
             m_bLightSourceShadows = TRUE;
             break;
         case LIGHT_SOURCE_BLINDNESS:
-            if (g_pAppManager->GetClientExoApp() != 0 &&
-                g_pAppManager->GetClientExoApp()->GetPlayerCreature() != 0 &&
+            if (g_pAppManager->GetClientExoApp() != NULL &&
+                g_pAppManager->GetClientExoApp()->GetPlayerCreature() != NULL &&
                 m_oidTarget ==
                     g_pAppManager->GetClientExoApp()->GetPlayerCreature()->GetObjectId())
             {
                 if (g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
-                        m_oidTarget) != 0)
+                        m_oidTarget) != NULL)
                 {
                     sAnimation = "Blind_Vision";
                     bDynamic = FALSE;
@@ -1680,7 +1680,7 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
                     m_bLightSourceShadows = FALSE;
                 }
                 CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-                if (pModule != 0 && pModule->m_pArea != 0)
+                if (pModule != NULL && pModule->m_pArea != NULL)
                 {
                     pModule->m_pArea->m_pScene->SetBlindLights(m_pEffectModel);
                 }
@@ -1699,14 +1699,14 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
     m_pEffectModel->PlayAnimation(
         sAnimation.CStr(), fSpeed,
         Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f);
-    if (m_pEffectModel != 0)
+    if (m_pEffectModel != NULL)
     {
         m_bLightSourceDynamic = bDynamic != FALSE;
     }
 
     CSWCCreature* pCreature = pTarget->AsSWCCreature();
     CSWCCreature* pPlayerCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
-    if (pCreature != 0 && pCreature == pPlayerCreature)
+    if (pCreature != NULL && pCreature == pPlayerCreature)
     {
         m_pEffectModel->SetLightPriority(LIGHT_PRIORITY_PLAYER);
     }
@@ -1721,7 +1721,7 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
 void CSWCVisualEffectOnObject::ApplyAlpha(unsigned short nVisualEffect)
 {
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         m_nPriority = EFFECT_TYPE_STANDARD;
         nVisualEffect -= VFX_ALPHA_BEGIN;
@@ -1735,13 +1735,13 @@ void CSWCVisualEffectOnObject::ApplyAlpha(unsigned short nVisualEffect)
             pObject->SetAlpha(m_fAlphaTarget, CSWCObject::MODEL_SLOT_DEFAULT);
             m_fAlpha = m_fAlphaTarget;
             pObject->Hilite(Vector(0.25f, 0.25f, 1.0f),
-                            CSWCObject::HILITE_CHANNEL_VISUAL_EFFECT, 0.0f, 1);
+                            CSWCObject::HILITE_CHANNEL_VISUAL_EFFECT, 0.0f, TRUE);
             break;
         case ALPHA_HALF_PURPLE_HILITE:
             pObject->SetAlpha(m_fAlphaTarget, CSWCObject::MODEL_SLOT_DEFAULT);
             m_fAlpha = m_fAlphaTarget;
             pObject->Hilite(Vector(0.5f, 0.0f, 1.0f),
-                            CSWCObject::HILITE_CHANNEL_VISUAL_EFFECT, 0.0f, 1);
+                            CSWCObject::HILITE_CHANNEL_VISUAL_EFFECT, 0.0f, TRUE);
             break;
         case ALPHA_FADE:
         case ALPHA_FADE_PARTIAL:
@@ -1762,10 +1762,10 @@ void CSWCVisualEffectOnObject::ApplyDeleteModel(unsigned short nVisualEffect)
     if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nGoreLevel >= 2)
     {
         CSWCObject* pObject = GetTargetCSWCObject();
-        if (pObject != 0)
+        if (pObject != NULL)
         {
             CSWCCreature* pCreature = pObject->AsSWCCreature();
-            if (pCreature != 0)
+            if (pCreature != NULL)
             {
                 pCreature->KillPopUpBubble();
             }
@@ -1781,17 +1781,17 @@ void CSWCVisualEffectOnObject::ApplyChunk(unsigned short nVisualEffect)
         CClientOptions::GORE_LEVEL_FULL)
     {
         CSWCObject* pObject = GetTargetCSWCObject();
-        if (pObject->m_pArea != 0)
+        if (pObject->m_pArea != NULL)
         {
             CSWCCreature* pCreature = pObject->AsSWCCreature();
-            if (pCreature != 0)
+            if (pCreature != NULL)
             {
                 vPosition = pObject->m_vPosition;
-                if (pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1) != 0)
+                if (pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE) != NULL)
                 {
                     Quaternion qOrientation;
                     Vector vImpact;
-                    pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1)
+                    pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)
                         ->GetPartLocalPosition("impact", &vImpact, &qOrientation);
                     vPosition += vImpact;
                 }
@@ -1832,7 +1832,7 @@ void CSWCVisualEffectOnObject::ApplyMirv(unsigned short nVisualEffect)
     CExoString sModel;
     CSWCObject* pTarget = GetTargetCSWCObject();
     CSWCObject* pSource = GetSourceCSWCObject();
-    if (pTarget == 0 || pSource == 0)
+    if (pTarget == NULL || pSource == NULL)
         return;
 
     CSWCProjectile* pProjectile = new CSWCProjectile;
@@ -1859,7 +1859,7 @@ void CSWCVisualEffectOnObject::ApplyMirv(unsigned short nVisualEffect)
         delete pProjectile;
         return;
     }
-    if (!pSource->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1)->GetPartPosition(
+    if (!pSource->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)->GetPartPosition(
             "handconjure", &vPosition, &qOrientation))
     {
         vPosition = pSource->m_vPosition;
@@ -1867,7 +1867,7 @@ void CSWCVisualEffectOnObject::ApplyMirv(unsigned short nVisualEffect)
     pProjectile->SetPosition(vPosition);
     pProjectile->SetOrientation(pSource->m_vOrientation);
     CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-    if (pModule != 0 && pModule->m_pArea != 0)
+    if (pModule != NULL && pModule->m_pArea != NULL)
     {
         CAurScene* pScene = pModule->m_pArea->m_pScene;
         pProjectile->AttachToScene(pScene);
@@ -1904,7 +1904,7 @@ void CSWCVisualEffectOnObject::ApplyMirv(unsigned short nVisualEffect)
     }
     case MIRV_ACID_ARROW:
         pProjectile->SetDesiredPositionTimer(
-            2 * pProjectile->CalculateProjectileTimeToTarget(pTarget->m_vPosition, 0));
+            2 * pProjectile->CalculateProjectileTimeToTarget(pTarget->m_vPosition, FALSE));
         pProjectile->SetProjectileType(CSWCProjectile::PROJECTILE_PATH_TYPE_HOMING);
         break;
     }
@@ -1915,13 +1915,13 @@ void CSWCVisualEffectOnObject::ApplyFOV(unsigned short nVisualEffect)
     CSWCCreature* pPlayerCreature =
         g_pAppManager->GetClientExoApp()->GetPlayerCreature();
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pPlayerCreature == 0 || pObject == 0 ||
+    if (pPlayerCreature == NULL || pObject == NULL ||
         pPlayerCreature->m_nId != pObject->m_nId)
     {
         return;
     }
     CAurCamera* pCamera = g_pAppManager->GetClientExoApp()->GetModuleCamera();
-    if (pCamera != 0)
+    if (pCamera != NULL)
     {
         nVisualEffect -= FOV_ZOOM;
         switch (nVisualEffect)
@@ -1931,7 +1931,7 @@ void CSWCVisualEffectOnObject::ApplyFOV(unsigned short nVisualEffect)
             CAurBehavior* pBehavior = reinterpret_cast<CAurBehavior*>(
                 g_pAppManager->GetClientExoApp()->GetModuleCamera()
                     ->GetBehavior(-1));
-            if (pBehavior != 0)
+            if (pBehavior != NULL)
             {
                 if (pBehavior->GetType() == AUR_BEHAVIOR_CAMERA_ONASTICK)
                 {
@@ -1969,11 +1969,11 @@ void CSWCVisualEffectOnObject::ApplyModelAttachment(
         m_sBeamSourceNode = "revmask2hook";
         break;
     }
-    if (m_pEffectModel != 0)
+    if (m_pEffectModel != NULL)
     {
         CSWCObject* pObject = GetTargetCSWCObject();
         m_pEffectModel->AttachToObject(
-            pObject->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1),
+            pObject->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE),
             (char*)m_sBeamSourceNode.CStr(), 0);
     }
 }
@@ -1982,7 +1982,7 @@ void CSWCVisualEffectOnObject::RemoveTextureReplace(
     unsigned short nVisualEffect)
 {
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         if (pObject->m_bStoneTexture == TRUE)
         {
@@ -1998,12 +1998,12 @@ void CSWCVisualEffectOnObject::RemoveTextureReplace(
         }
         pObject->RestoreTexture();
         CSWCCreature* pCreature = pObject->AsSWCCreature();
-        if (pCreature != 0)
+        if (pCreature != NULL)
         {
             CClientExoApp* pExoApp = g_pAppManager->m_pClientExoApp;
             CSWCItem* pItem = pExoApp->GetItemByGameObjectID(
                 pCreature->GetEquippedItemID(INVENTORY_SLOT_HEAD));
-            if (pItem != 0)
+            if (pItem != NULL)
             {
                 pItem->RestoreTexture();
             }
@@ -2017,7 +2017,7 @@ void CSWCVisualEffectOnObject::RemoveEnvironmentMap(
     CSWCObject* pGameObject;
 
     pGameObject = GetTargetCSWCObject();
-    if (pGameObject != 0)
+    if (pGameObject != NULL)
     {
         pGameObject->RestoreEnvMap();
         pGameObject->RestoreTexture();
@@ -2028,7 +2028,7 @@ void CSWCVisualEffectOnObject::RemoveSelfIllumination(
     unsigned short nVisualEffect)
 {
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         pObject->UnHilite(CSWCObject::HILITE_CHANNEL_VISUAL_EFFECT);
     }
@@ -2038,7 +2038,7 @@ void CSWCVisualEffectOnObject::RemoveSelfIlluminationPulse(
     unsigned short nVisualEffect)
 {
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         pObject->UnHilite(CSWCObject::HILITE_CHANNEL_VISUAL_EFFECT);
     }
@@ -2049,34 +2049,34 @@ void CSWCVisualEffectOnObject::RemoveLightSource(unsigned short nVisualEffect)
     CSWCObject* pGameObject;
     CSWCCreature* pCreature;
 
-    if (m_pEffectModel != 0)
+    if (m_pEffectModel != NULL)
     {
         pGameObject = GetTargetCSWCObject();
         nVisualEffect -= 300;
-        if (m_bLightSourceApplied != FALSE && pGameObject != 0)
+        if (m_bLightSourceApplied && pGameObject != NULL)
         {
             pCreature = pGameObject->AsSWCCreature();
-            if (pCreature != 0 &&
+            if (pCreature != NULL &&
                 pCreature ==
                     g_pAppManager->m_pClientExoApp->GetPlayerCreature())
             {
-                if (pCreature->m_pArea != 0)
+                if (pCreature->m_pArea != NULL)
                 {
                     pCreature->m_pArea->UpdateShadowingLights();
                 }
             }
         }
         if (nVisualEffect == 33 &&
-            g_pAppManager->m_pClientExoApp->GetPlayerCreature() != 0 &&
+            g_pAppManager->m_pClientExoApp->GetPlayerCreature() != NULL &&
             m_oidTarget ==
                 g_pAppManager->m_pClientExoApp->GetPlayerCreature()->m_nId)
         {
             CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
-            if (pModule != 0)
+            if (pModule != NULL)
             {
-                if (pModule->m_pArea != 0)
+                if (pModule->m_pArea != NULL)
                 {
-                    pModule->m_pArea->m_pScene->SetBlindLights(0);
+                    pModule->m_pArea->m_pScene->SetBlindLights(NULL);
                 }
             }
         }
@@ -2088,7 +2088,7 @@ void CSWCVisualEffectOnObject::RemoveLightSource(unsigned short nVisualEffect)
 void CSWCVisualEffectOnObject::RemoveAlpha(unsigned short nVisualEffect)
 {
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         nVisualEffect -= 400;
         switch (nVisualEffect)
@@ -2111,16 +2111,16 @@ void CSWCVisualEffectOnObject::RemoveFOV(unsigned short nVisualEffect,
     CSWCCreature* pPlayerCreature =
         g_pAppManager->m_pClientExoApp->GetPlayerCreature();
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pPlayerCreature == 0 || pObject == 0)
+    if (pPlayerCreature == NULL || pObject == NULL)
     {
         return;
     }
-    if (bForce == FALSE && pPlayerCreature->m_nId != pObject->m_nId)
+    if (!bForce && pPlayerCreature->m_nId != pObject->m_nId)
     {
         return;
     }
     CAurCamera* pCamera = g_pAppManager->m_pClientExoApp->GetModuleCamera();
-    if (pCamera != 0)
+    if (pCamera != NULL)
     {
         nVisualEffect -= FOV_ZOOM;
         switch (nVisualEffect)
@@ -2131,7 +2131,7 @@ void CSWCVisualEffectOnObject::RemoveFOV(unsigned short nVisualEffect,
             CAurBehavior* pBehavior = reinterpret_cast<CAurBehavior*>(
                 g_pAppManager->m_pClientExoApp->GetModuleCamera()
                     ->GetBehavior(-1));
-            if (pBehavior != 0)
+            if (pBehavior != NULL)
             {
                 if (pBehavior->GetType() == AUR_BEHAVIOR_CAMERA_ONASTICK)
                 {
@@ -2153,7 +2153,7 @@ void CSWCVisualEffectOnObject::RemoveFOV(unsigned short nVisualEffect,
 void CSWCVisualEffectOnObject::UpdateSelfIlluminationPulse(unsigned long nTimeElapsed)
 {
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         if (m_nHardCodedEffectTime > SELFILLUMINATION_PULSE_PERIOD)
         {
@@ -2177,7 +2177,7 @@ void CSWCVisualEffectOnObject::UpdateSelfIlluminationPulse(unsigned long nTimeEl
                     m_vSelfIlluminationPulseEnd;
         }
         pObject->Hilite(m_vSelfIlluminationPulseCurrent,
-                        CSWCObject::HILITE_CHANNEL_VISUAL_EFFECT, 0.0f, 1);
+                        CSWCObject::HILITE_CHANNEL_VISUAL_EFFECT, 0.0f, TRUE);
         m_nHardCodedEffectTime += nTimeElapsed;
     }
 }
@@ -2185,7 +2185,7 @@ void CSWCVisualEffectOnObject::UpdateSelfIlluminationPulse(unsigned long nTimeEl
 void CSWCVisualEffectOnObject::UpdateAlpha(unsigned long nTimeElapsed)
 {
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         unsigned short nVisualEffect = m_anVisualEffect[1] - VFX_ALPHA_BEGIN;
         if (nVisualEffect == ALPHA_FADE || nVisualEffect == ALPHA_FADE_PARTIAL)
@@ -2267,7 +2267,7 @@ void CSWCVisualEffectOnObject::UpdateFOV(
     CSWCCreature* pPlayerCreature =
         g_pAppManager->m_pClientExoApp->GetPlayerCreature();
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pPlayerCreature == 0 || pObject == 0 ||
+    if (pPlayerCreature == NULL || pObject == NULL ||
         pObject->m_nId != pPlayerCreature->m_nId ||
         g_pAppManager->m_pClientExoApp->GetPausedByCombat())
     {
@@ -2277,7 +2277,7 @@ void CSWCVisualEffectOnObject::UpdateFOV(
     {
         CAurCamera* pCamera =
             g_pAppManager->m_pClientExoApp->GetModuleCamera();
-        if (pCamera != 0 && m_nAlphaState == ALPHA_FADING_OUT &&
+        if (pCamera != NULL && m_nAlphaState == ALPHA_FADING_OUT &&
             m_nHardCodedEffectTime <= float(FOV_RETURN_TIME))
         {
             nVisualEffect -= FOV_ZOOM;
@@ -2296,12 +2296,12 @@ void CSWCVisualEffectOnObject::UpdateFOV(
 // PC 0x006A4FA0  Xbox 0x000D1690
 BOOL CSWCVisualEffectOnObject::LoadLightSource(unsigned short nVisualEffect)
 {
-    if (GetTargetCSWCObject() == 0)
+    if (GetTargetCSWCObject() == NULL)
     {
         return FALSE;
     }
-    m_pEffectModel = NewCAurObject("fx_light_clr", "fx_light", 0, 0);
-    if (m_pEffectModel == 0)
+    m_pEffectModel = NewCAurObject("fx_light_clr", "fx_light", NULL, NULL);
+    if (m_pEffectModel == NULL)
     {
         return FALSE;
     }
@@ -2327,13 +2327,13 @@ void CSWCVisualEffectOnObject::ReAttachVisualEffect()
 {
     CExoString sAttachNode;
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pObject == 0)
+    if (pObject == NULL)
     {
         return;
     }
     CAurObject* pTargetModel =
-        pObject->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
-    if (pTargetModel == 0)
+        pObject->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE);
+    if (pTargetModel == NULL)
     {
         return;
     }
@@ -2341,13 +2341,13 @@ void CSWCVisualEffectOnObject::ReAttachVisualEffect()
     CSWCPlaceable* pPlaceable = pObject->AsSWCPlaceable();
     CSWCDoor* pDoor = pObject->AsSWCDoor();
 
-    if (m_apAttachedModels[0] != 0)
+    if (m_apAttachedModels[0] != NULL)
     {
-        if (pPlaceable != 0)
+        if (pPlaceable != NULL)
         {
             sAttachNode = pPlaceable->m_sModel + "_ground";
         }
-        else if (pDoor != 0)
+        else if (pDoor != NULL)
         {
             sAttachNode = pDoor->m_sModel + "grnd";
         }
@@ -2358,13 +2358,13 @@ void CSWCVisualEffectOnObject::ReAttachVisualEffect()
         AttachVFXModelToTargetModel(m_apAttachedModels[0], pTargetModel,
                                     sAttachNode);
     }
-    if (m_apAttachedModels[1] != 0)
+    if (m_apAttachedModels[1] != NULL)
     {
-        if (pPlaceable != 0)
+        if (pPlaceable != NULL)
         {
             sAttachNode = pPlaceable->m_sModel + "_impact";
         }
-        else if (pDoor != 0)
+        else if (pDoor != NULL)
         {
             sAttachNode = pDoor->m_sModel + "impc";
         }
@@ -2375,13 +2375,13 @@ void CSWCVisualEffectOnObject::ReAttachVisualEffect()
         AttachVFXModelToTargetModel(m_apAttachedModels[1], pTargetModel,
                                     sAttachNode);
     }
-    if (m_apAttachedModels[2] != 0)
+    if (m_apAttachedModels[2] != NULL)
     {
-        if (pPlaceable != 0)
+        if (pPlaceable != NULL)
         {
             sAttachNode = pPlaceable->m_sModel + "_head_hit";
         }
-        else if (pDoor != 0)
+        else if (pDoor != NULL)
         {
             sAttachNode = pDoor->m_sModel + "hhit";
         }
@@ -2390,11 +2390,11 @@ void CSWCVisualEffectOnObject::ReAttachVisualEffect()
             sAttachNode = "talkdummy";
         }
         CAurObject* pHeadModel;
-        if (pObject->GetAnimationBase() != 0 &&
+        if (pObject->GetAnimationBase() != NULL &&
             pObject->GetAnimationBase()->m_nAnimationType ==
                 CSWCAnimBase::ANIMATION_TYPE_BTYPE)
         {
-            pHeadModel = pObject->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
+            pHeadModel = pObject->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, TRUE);
         }
         else
         {
@@ -2420,7 +2420,7 @@ void CSWCVisualEffectOnObject::ReAttachVisualEffect()
     {
         nVisualEffect = VFX_NONE;
     }
-    if (m_pEffectModel != 0)
+    if (m_pEffectModel != NULL)
     {
         if (nVisualEffect >= VFX_BEAM_BEGIN && nVisualEffect < VFX_BEAM_END)
         {
@@ -2468,7 +2468,7 @@ void CSWCVisualEffectOnObject::ReAttachVisualEffect()
              nVisualEffect < VFX_SELFILLUMINATION_PULSE_END)
     {
         pObject->Hilite(m_vSelfIlluminationPulseCurrent,
-                        CSWCObject::HILITE_CHANNEL_VISUAL_EFFECT, 0.0f, 1);
+                        CSWCObject::HILITE_CHANNEL_VISUAL_EFFECT, 0.0f, TRUE);
     }
     else if (nVisualEffect >= VFX_TEXTURE_REPLACE_BEGIN &&
              nVisualEffect < VFX_TEXTURE_REPLACE_END)
@@ -2641,7 +2641,7 @@ void CSWCVisualEffectOnObject::UpdateMotionBlur(unsigned long nTimeElapsed)
 {
     CSWCCreature* pPlayerCreature =
         g_pAppManager->m_pClientExoApp->GetPlayerCreature();
-    if (pPlayerCreature != 0)
+    if (pPlayerCreature != NULL)
     {
         unsigned short nVisualEffect;
         if (m_nVisualEffectState == VISUAL_EFFECT_IMPACT)
@@ -2658,7 +2658,7 @@ void CSWCVisualEffectOnObject::UpdateMotionBlur(unsigned long nTimeElapsed)
         }
 
         CSWCObject* pTargetObject = GetTargetCSWCObject();
-        if (pTargetObject != 0)
+        if (pTargetObject != NULL)
         {
             BOOL bRemove = FALSE;
             if (pTargetObject->m_nId != pPlayerCreature->m_nId)
@@ -2668,7 +2668,7 @@ void CSWCVisualEffectOnObject::UpdateMotionBlur(unsigned long nTimeElapsed)
             CSWCCreature* pTargetCreature = pTargetObject->AsSWCCreature();
             CSWSCreature* pServerCreature;
             if (bRemove ||
-                (pTargetCreature != 0 &&
+                (pTargetCreature != NULL &&
                  (pServerCreature = pTargetCreature->GetServerCreature()) != 0 &&
                  pServerCreature->IsDebilitated() &&
                  pTargetObject->m_nId == pPlayerCreature->m_nId))
@@ -2698,7 +2698,7 @@ BOOL CSWCVisualEffectOnObject::ShowVisualEffect(BOOL bForce)
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetClientExoApp()->GetGameObjectArray();
     CGameObject* pGameObject;
-    if (pObjectArray == 0)
+    if (pObjectArray == NULL)
     {
         return FALSE;
     }
@@ -2709,18 +2709,18 @@ BOOL CSWCVisualEffectOnObject::ShowVisualEffect(BOOL bForce)
     }
     CSWCObject* pObject = pGameObject->AsSWCObject();
     CAurObject* pTargetModel =
-        pObject->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+        pObject->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE);
     CExoString sAttachNode;
     CSWCPlaceable* pPlaceable = pObject->AsSWCPlaceable();
     CSWCDoor* pDoor = pObject->AsSWCDoor();
 
-    if (m_apAttachedModels[0] != 0)
+    if (m_apAttachedModels[0] != NULL)
     {
-        if (pPlaceable != 0)
+        if (pPlaceable != NULL)
         {
             sAttachNode = pPlaceable->m_sModel + "_ground";
         }
-        else if (pDoor != 0)
+        else if (pDoor != NULL)
         {
             sAttachNode = pDoor->m_sModel + "grnd";
         }
@@ -2731,13 +2731,13 @@ BOOL CSWCVisualEffectOnObject::ShowVisualEffect(BOOL bForce)
         AttachVFXModelToTargetModel(m_apAttachedModels[0], pTargetModel,
                                     sAttachNode);
     }
-    if (m_apAttachedModels[1] != 0)
+    if (m_apAttachedModels[1] != NULL)
     {
-        if (pPlaceable != 0)
+        if (pPlaceable != NULL)
         {
             sAttachNode = pPlaceable->m_sModel + "_impact";
         }
-        else if (pDoor != 0)
+        else if (pDoor != NULL)
         {
             sAttachNode = pDoor->m_sModel + "impc";
         }
@@ -2748,13 +2748,13 @@ BOOL CSWCVisualEffectOnObject::ShowVisualEffect(BOOL bForce)
         AttachVFXModelToTargetModel(m_apAttachedModels[1], pTargetModel,
                                     sAttachNode);
     }
-    if (m_apAttachedModels[2] != 0)
+    if (m_apAttachedModels[2] != NULL)
     {
-        if (pPlaceable != 0)
+        if (pPlaceable != NULL)
         {
             sAttachNode = pPlaceable->m_sModel + "_head_hit";
         }
-        else if (pDoor != 0)
+        else if (pDoor != NULL)
         {
             sAttachNode = pDoor->m_sModel + "hhit";
         }
@@ -2763,11 +2763,11 @@ BOOL CSWCVisualEffectOnObject::ShowVisualEffect(BOOL bForce)
             sAttachNode = "talkdummy";
         }
         CAurObject* pHeadModel;
-        if (pObject->GetAnimationBase() != 0 &&
+        if (pObject->GetAnimationBase() != NULL &&
             pObject->GetAnimationBase()->m_nAnimationType ==
                 CSWCAnimBase::ANIMATION_TYPE_BTYPE)
         {
-            pHeadModel = pObject->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
+            pHeadModel = pObject->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, TRUE);
         }
         else
         {
@@ -2776,14 +2776,14 @@ BOOL CSWCVisualEffectOnObject::ShowVisualEffect(BOOL bForce)
         AttachVFXModelToTargetModel(m_apAttachedModels[2], pHeadModel,
                                     sAttachNode);
     }
-    if (m_pEffectModel != 0)
+    if (m_pEffectModel != NULL)
     {
         CSWCPlaceable* pEffectPlaceable = pObject->AsSWCPlaceable();
-        if (pEffectPlaceable != 0)
+        if (pEffectPlaceable != NULL)
         {
             sAttachNode = pEffectPlaceable->m_sModel + "_ground";
         }
-        else if (pDoor != 0)
+        else if (pDoor != NULL)
         {
             sAttachNode = pDoor->m_sModel + "grnd";
         }
@@ -2829,18 +2829,18 @@ void CSWCVisualEffectOnObject::HideVisualEffect()
     int i;
     unsigned short nVisualEffect;
 
-    if (m_bVisualEffectShown != FALSE)
+    if (m_bVisualEffectShown)
     {
         for (i = 0; i < 3; i++)
         {
-            if (m_apAttachedModels[i] != 0)
+            if (m_apAttachedModels[i] != NULL)
             {
                 m_apAttachedModels[i]
-                    ->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+                    ->AttachToObject(0, NULL, Gob::ATTACH_NORMAL);
                 m_apAttachedModels[i]->AttachToScene(0);
             }
         }
-        if (m_pEffectModel != 0)
+        if (m_pEffectModel != NULL)
         {
             m_pEffectModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
             m_pEffectModel->AttachToScene(0);
@@ -2884,10 +2884,10 @@ void CSWCVisualEffectOnObject::StartVisualEffect()
     {
         return;
     }
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < 3; i++)
     {
         m_anAttachedModelAnimationTime[i] = 0;
-        if (m_apAttachedModels[i] != 0)
+        if (m_apAttachedModels[i] != NULL)
         {
             bDone = FALSE;
             if (m_apAttachedModels[i]->PlayAnimation(
@@ -3005,7 +3005,7 @@ void CSWCVisualEffectOnObject::StartVisualEffect()
             sSoundDuration = "";
         }
     }
-    if (pObject != 0 && sSoundImpact.GetLength() > 0)
+    if (pObject != NULL && sSoundImpact.GetLength() > 0)
     {
         CResRef resSound(sSoundImpact);
         g_pExoSound->Play3DOneShotSound(
@@ -3015,11 +3015,11 @@ void CSWCVisualEffectOnObject::StartVisualEffect()
     if (sSoundDuration.GetLength() > 0)
     {
         m_pSoundSource = new CExoSoundSource(sSoundDuration);
-        if (m_pSoundSource != 0)
+        if (m_pSoundSource != NULL)
         {
             m_pSoundSource->Set3D(1);
             m_pSoundSource->SetPriorityGroup(CExoSound::PRIORITY_GROUP_VISUAL_EFFECT);
-            m_pSoundSource->SetLooping(1);
+            m_pSoundSource->SetLooping(TRUE);
             m_pSoundSource->Play();
         }
     }
@@ -3048,10 +3048,10 @@ void CSWCVisualEffectOnObject::StopVisualEffect(BOOL bDone)
     float fTime;
     float fLength;
     BOOL bCessationAnimation = FALSE;
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < 3; i++)
     {
         m_anAttachedModelAnimationTime[i] = 0;
-        if (m_apAttachedModels[i] != 0)
+        if (m_apAttachedModels[i] != NULL)
         {
             m_apAttachedModels[i]->GetAnimation(
                 "cessation", &fTime, &fLength);
@@ -3127,18 +3127,18 @@ void CSWCVisualEffectOnObject::StopVisualEffect(BOOL bDone)
     {
         sSoundCessation = "";
     }
-    if (pObject != 0 && sSoundCessation.GetLength() > 0)
+    if (pObject != NULL && sSoundCessation.GetLength() > 0)
     {
         CResRef resSound(sSoundCessation);
         g_pExoSound->Play3DOneShotSound(
             resSound, pObject->m_vPosition, 1.5f,
             CExoSound::PRIORITY_GROUP_VISUAL_EFFECT, 0, 0, 0.0f, 0.0f);
     }
-    if (m_pSoundSource != 0)
+    if (m_pSoundSource != NULL)
     {
         m_pSoundSource->Stop();
         delete m_pSoundSource;
-        m_pSoundSource = 0;
+        m_pSoundSource = NULL;
     }
     if (!m_bLightSourceApplied)
     {
@@ -3177,14 +3177,14 @@ void CSWCVisualEffectOnObject::KillVisualEffect()
     UnloadVisualEffect();
     m_nVisualEffectState = 0;
     m_HardCodedEffectClass = 0;
-    if (m_pSoundSource != 0)
+    if (m_pSoundSource != NULL)
     {
         m_pSoundSource->Stop();
-        if (m_pSoundSource != 0)
+        if (m_pSoundSource != NULL)
         {
             delete m_pSoundSource;
         }
-        m_pSoundSource = 0;
+        m_pSoundSource = NULL;
     }
 }
 // PC 0x006A69E0  Xbox 0x000D31C0
@@ -3217,7 +3217,7 @@ void CSWCVisualEffectOnObject::Update(unsigned long nTimeElapsed)
 {
     CExoString sAnimation;
     CSWCObject* pObject = GetTargetCSWCObject();
-    if (pObject == 0)
+    if (pObject == NULL)
     {
         return;
     }
@@ -3284,7 +3284,7 @@ void CSWCVisualEffectOnObject::Update(unsigned long nTimeElapsed)
         UpdateHardCodedVisualEffect(m_anVisualEffect[1], nTimeElapsed);
     }
 
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < 3; i++)
     {
         if (m_anAttachedModelAnimationTime[i] > 0)
         {
@@ -3319,7 +3319,7 @@ void CSWCVisualEffectOnObject::Update(unsigned long nTimeElapsed)
             }
         }
     }
-    if (m_pSoundSource != 0)
+    if (m_pSoundSource != NULL)
     {
         m_pSoundSource->SetPosition(pObject->m_vPosition, 0.0f);
     }

@@ -66,7 +66,7 @@ void CSWGuiLoadModuleDebugMenu::OnModulePicked(CSWGuiControl* pControl)
             ((CSWGuiButton*)pControl)->m_cText.m_cParams.m_sText);
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         pServer->SetMoveToModuleString(sModule);
-        g_pAppManager->m_pServerExoApp->SetMoveToModulePending(1);
+        g_pAppManager->m_pServerExoApp->SetMoveToModulePending(TRUE);
     }
 }
 // PC 0x006CFA70  Xbox 0x000F6F80
@@ -93,8 +93,8 @@ CSWGuiLoadModuleDebugMenu::CSWGuiLoadModuleDebugMenu(CSWGuiManager* pManager)
     int nRim = 0;
     int nModule = 0;
     CExoString sModulePath;
-    g_pExoBase->GetDirectoryList(&aModules, "MODULES:", RESTYPE_MOD, 0, 1);
-    g_pExoBase->GetDirectoryList(&aRims, "MODULES:", RESTYPE_RIM, 0, 1);
+    g_pExoBase->GetDirectoryList(&aModules, "MODULES:", RESTYPE_MOD, FALSE, 1);
+    g_pExoBase->GetDirectoryList(&aRims, "MODULES:", RESTYPE_RIM, FALSE, 1);
     CExoString sAlias;
     for (int i = 1; i < CTlkTable::NUM_CONTENT_PKGS; i++)
     {
@@ -102,8 +102,8 @@ CSWGuiLoadModuleDebugMenu::CSWGuiLoadModuleDebugMenu(CSWGuiManager* pManager)
         if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength() > 0)
         {
             sAlias = sAlias + ":modules";
-            g_pExoBase->GetDirectoryList(&aModules, sAlias, RESTYPE_MOD, 0, 1);
-            g_pExoBase->GetDirectoryList(&aRims, sAlias, RESTYPE_RIM, 0, 1);
+            g_pExoBase->GetDirectoryList(&aModules, sAlias, RESTYPE_MOD, FALSE, 1);
+            g_pExoBase->GetDirectoryList(&aRims, sAlias, RESTYPE_RIM, FALSE, 1);
         }
     }
     int nRims = aRims.num;

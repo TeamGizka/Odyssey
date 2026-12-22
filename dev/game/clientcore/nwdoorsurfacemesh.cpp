@@ -71,7 +71,7 @@ BOOL CSWDoorSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
 
     while (nRemainingData > 0 &&
            LoadMeshString(&pCurrentData, &nRemainingData,
-                          (unsigned char*)pLine, 256) == 1)
+                          (unsigned char*)pLine, 256) == TRUE)
     {
         const char* pText;
         for (pText = pLine; *pText == ' ' || *pText == '	'; pText++)
@@ -180,8 +180,8 @@ BOOL CSWDoorSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
                     SetVertexCount(nVertexCount);
                     for (int nVertex = 0; nVertex < nVertexCount; nVertex++)
                     {
-                        if (LoadMeshString(&pCurrentData, &nRemainingData,
-                                           (unsigned char*)pLine, 256) == 0)
+                        if (!LoadMeshString(&pCurrentData, &nRemainingData,
+                                           (unsigned char*)pLine, 256))
                         {
                             LoadDefaultMesh();
                             delete pLine;
@@ -200,8 +200,8 @@ BOOL CSWDoorSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
                     SetTriangleCount(nFaceCount);
                     for (int nFace = 0; nFace < nFaceCount; nFace++)
                     {
-                        if (LoadMeshString(&pCurrentData, &nRemainingData,
-                                           (unsigned char*)pLine, 256) == 0)
+                        if (!LoadMeshString(&pCurrentData, &nRemainingData,
+                                           (unsigned char*)pLine, 256))
                         {
                             delete pLine;
                             return TRUE;
@@ -229,7 +229,7 @@ BOOL CSWDoorSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
     }
 
     delete pLine;
-    if (bFoundMesh == FALSE)
+    if (!bFoundMesh)
     {
         LoadDefaultMesh();
     }

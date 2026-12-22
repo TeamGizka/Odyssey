@@ -11,7 +11,7 @@ float CScriptCompilerInternal::ParseFloatFromTokenString()
     BOOL bDecimal = FALSE;
     char* pchToken = m_pchToken;
 
-    for (int nCount = 0; nCount < m_nTokenCharacters; ++nCount, ++pchToken)
+    for (int nCount = 0; nCount < m_nTokenCharacters; nCount++, pchToken++)
     {
         char ch = *pchToken;
 
@@ -22,7 +22,7 @@ float CScriptCompilerInternal::ParseFloatFromTokenString()
 
         if (ch >= '0' && ch <= '9')
         {
-            if (bDecimal == FALSE)
+            if (!bDecimal)
             {
                 fValue = fValue * 10.0f + (float)(ch - '0');
             }
@@ -62,7 +62,7 @@ int CScriptCompilerInternal::ParseCharacterNumeric(int nChar)
         m_nTokenStatus == CSCRIPTCOMPILER_TOKEN_IDENTIFIER)
     {
         m_pchToken[m_nTokenCharacters] = (char)nChar;
-        ++m_nTokenCharacters;
+        m_nTokenCharacters++;
         if (m_nTokenCharacters > CSCRIPTCOMPILER_MAX_TOKEN_LENGTH)
         {
             return STRREF_CSCRIPTCOMPILER_ERROR_TOKEN_TOO_LONG;
@@ -107,7 +107,7 @@ int CScriptCompilerInternal::ParseCharacterAlphabet(int nChar)
             {
                 m_pchToken[m_nTokenCharacters] = (char)nChar;
             }
-            ++m_nTokenCharacters;
+            m_nTokenCharacters++;
             if (m_nTokenCharacters >= CSCRIPTCOMPILER_MAX_TOKEN_LENGTH)
             {
                 return STRREF_CSCRIPTCOMPILER_ERROR_TOKEN_TOO_LONG;
@@ -119,7 +119,7 @@ int CScriptCompilerInternal::ParseCharacterAlphabet(int nChar)
     if (m_nTokenStatus == CSCRIPTCOMPILER_TOKEN_IDENTIFIER || m_nTokenStatus == CSCRIPTCOMPILER_TOKEN_STRING)
     {
         m_pchToken[m_nTokenCharacters] = (char)nChar;
-        ++m_nTokenCharacters;
+        m_nTokenCharacters++;
         if (m_nTokenCharacters >= CSCRIPTCOMPILER_MAX_TOKEN_LENGTH)
         {
             return STRREF_CSCRIPTCOMPILER_ERROR_TOKEN_TOO_LONG;
@@ -203,7 +203,7 @@ int CScriptCompilerInternal::ParseCharacterEllipsis()
         m_nTokenStatus = CSCRIPTCOMPILER_TOKEN_IDENTIFIER;
         m_nTokenCharacters = 0;
         m_pchToken[m_nTokenCharacters] = '#';
-        ++m_nTokenCharacters;
+        m_nTokenCharacters++;
         if (m_nTokenCharacters >= CSCRIPTCOMPILER_MAX_TOKEN_LENGTH)
         {
             return STRREF_CSCRIPTCOMPILER_ERROR_TOKEN_TOO_LONG;
@@ -849,7 +849,7 @@ int CScriptCompilerInternal::TestIdentifierToken()
 
     int nCount;
 
-    for (nCount = 0; nCount < m_nNumEngineDefinedStructures; ++nCount)
+    for (nCount = 0; nCount < m_nNumEngineDefinedStructures; nCount++)
     {
         if (m_pbEngineDefinedStructureValid[nCount] == TRUE &&
             m_nTokenCharacters == m_psEngineDefinedStructureName[nCount].GetLength() &&
@@ -866,12 +866,12 @@ int CScriptCompilerInternal::TestIdentifierToken()
 
     BOOL bFound = FALSE;
 
-    for (nCount = 0; nCount < m_nOccupiedIdentifiers && bFound == FALSE; ++nCount)
+    for (nCount = 0; nCount < m_nOccupiedIdentifiers && !bFound; nCount++)
     {
         int nLength = m_pcIdentifierList[nCount].m_nIdentifierLength;
         bFound = (nLength == m_nTokenCharacters);
 
-        for (int nCount2 = 0; bFound == TRUE && nCount2 < nLength; ++nCount2)
+        for (int nCount2 = 0; bFound == TRUE && nCount2 < nLength; nCount2++)
         {
             if (m_pcIdentifierList[nCount].m_psIdentifier[nCount2] != m_pchToken[nCount2])
             {
@@ -898,7 +898,7 @@ int CScriptCompilerInternal::TestIdentifierToken()
                 }
 
                 int nSize = m_pcIdentifierList[nCount].m_psStringData.GetLength();
-                for (int nCount3 = 0; nCount3 < nSize; ++nCount3)
+                for (int nCount3 = 0; nCount3 < nSize; nCount3++)
                 {
                     m_pchToken[nCount3] = (m_pcIdentifierList[nCount].m_psStringData.CStr())[nCount3];
                 }
@@ -943,7 +943,7 @@ int CScriptCompilerInternal::ParseCharacterPeriod()
     {
         m_nTokenStatus = CSCRIPTCOMPILER_TOKEN_FLOAT;
         m_pchToken[m_nTokenCharacters] = '.';
-        ++m_nTokenCharacters;
+        m_nTokenCharacters++;
         if (m_nTokenCharacters >= CSCRIPTCOMPILER_MAX_TOKEN_LENGTH)
         {
             return STRREF_CSCRIPTCOMPILER_ERROR_TOKEN_TOO_LONG;
@@ -993,7 +993,7 @@ int CScriptCompilerInternal::ParseStringCharacter(int nChar, int nCharNext)
             if (nCharNext == 'n')
             {
                 m_pchToken[m_nTokenCharacters] = '\n';
-                ++m_nTokenCharacters;
+                m_nTokenCharacters++;
                 if (m_nTokenCharacters >= CSCRIPTCOMPILER_MAX_TOKEN_LENGTH)
                 {
                     return STRREF_CSCRIPTCOMPILER_ERROR_TOKEN_TOO_LONG;
@@ -1004,7 +1004,7 @@ int CScriptCompilerInternal::ParseStringCharacter(int nChar, int nCharNext)
         }
 
         m_pchToken[m_nTokenCharacters] = (char)nChar;
-        ++m_nTokenCharacters;
+        m_nTokenCharacters++;
         if (m_nTokenCharacters >= CSCRIPTCOMPILER_MAX_TOKEN_LENGTH)
         {
             return STRREF_CSCRIPTCOMPILER_ERROR_TOKEN_TOO_LONG;

@@ -109,7 +109,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                     pBreak = pChar;
                     nBreakWidth = nLineWidth;
                 }
-                ++pChar;
+                pChar++;
                 if (*pChar == 0 || *pChar == '\n')
                     break;
                 nChar = *pChar;
@@ -131,7 +131,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                         ((pInfo->m_lstLowerRight[*pChar].m_fX -
                         pInfo->m_lstUpperLeft[*pChar].m_fX) * pInfo->m_fTextureWidth +
                         pInfo->m_fSpacingR) * m_fFontScale * 100.0f);
-                    --pChar;
+                    pChar--;
                     if (pChar == (unsigned char*)m_sString)
                     {
                         m_lstLineWidth.m_nCount = 0;
@@ -170,7 +170,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                 m_lstLineWidth.Add(nLineWidth);
                 m_lstLineLength.Add(pChar - pLineStart);
                 if (*pChar == '\n')
-                    ++pChar;
+                    pChar++;
             }
             pLineStart = pChar;
             nChar = *pChar;
@@ -185,7 +185,7 @@ void AurGUIDumpWrappedLines(CAurGUIStringInternal* pString)
 {
     List<int> lstLineStart;
     int nStart = 0;
-    for (int i = 0; i < pString->m_lstLineLength.m_nCount; ++i)
+    for (int i = 0; i < pString->m_lstLineLength.m_nCount; i++)
     {
         lstLineStart.Add(nStart);
         nStart += pString->m_lstLineLength[i];
@@ -193,7 +193,7 @@ void AurGUIDumpWrappedLines(CAurGUIStringInternal* pString)
     printf("\"%s\" in %s wrapped into %d lines\n", pString->m_sString,
            AsTexture(pString->m_pFont)->GetName(),
            pString->m_lstLineLength.m_nCount);
-    for (i = 0; i < pString->m_lstLineLength.m_nCount; ++i)
+    for (i = 0; i < pString->m_lstLineLength.m_nCount; i++)
     {
         printf("%3d %4d %5d %.*s\n", i, lstLineStart[i],
                pString->m_lstLineWidth[i], pString->m_lstLineLength[i],
@@ -243,8 +243,8 @@ void CAurGUIStringInternal::Draw(float fAlpha)
             else
                 pChar += nLength;
             if (*pChar == '\n' || *pChar == ' ')
-                ++pChar;
-            ++nLine;
+                pChar++;
+            nLine++;
         }
         fTop += fOffset;
     }
@@ -261,15 +261,15 @@ void CAurGUIStringInternal::Draw(float fAlpha)
             else
                 pChar += nLength;
             if (*pChar == '\n' || *pChar == ' ')
-                ++pChar;
-            ++nLine;
+                pChar++;
+            nLine++;
         }
         fTop += (m_nHeight - fTextHeight) / (float)CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT];
     }
 
     AsTexture(m_pFont)->Bind();
     GLRender_BeginImmediatePrimitive(Aurora::PRIMITIVE_QUADS);
-    for (; nLine < m_lstLineLength.m_nCount; ++nLine)
+    for (; nLine < m_lstLineLength.m_nCount; nLine++)
     {
         unsigned char nChar;
         while (m_lstLineLength[nLine] == 0)
@@ -279,7 +279,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
                 CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT] +
                 pInfo->m_lstUpperLeft[nChar].m_fY -
                 pInfo->m_lstLowerRight[nChar].m_fY) * fScaleY;
-            ++pChar;
+            pChar++;
             if (++nLine == m_lstLineLength.m_nCount)
                 break;
         }
@@ -294,7 +294,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
         {
             pChar += m_lstLineLength[nLine];
             if (*pChar == '\n' || *pChar == ' ')
-                ++pChar;
+                pChar++;
             nChar = *pChar;
             fTop += (fSpacing + pInfo->m_lstUpperLeft[nChar].m_fY -
                      pInfo->m_lstLowerRight[nChar].m_fY) * fScaleY;
@@ -323,7 +323,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
                 nWidth -= (int)(((pInfo->m_lstLowerRight[nChar].m_fX -
                     pInfo->m_lstUpperLeft[nChar].m_fX) * pInfo->m_fTextureWidth +
                     pInfo->m_fSpacingR) * m_fFontScale * -100.0f);
-                ++pText;
+                pText++;
             }
             m_lstLineWidth.Add((short)(nWidth -
                 (int)(pInfo->m_fSpacingR * m_fFontScale * 100.0f)));
@@ -361,7 +361,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
         float fRight;
         float fTopVertex;
         float fBottomVertex;
-        for (int i = nLength; i > 0; --i)
+        for (int i = nLength; i > 0; i--)
         {
             fRight = (pInfo->m_lstLowerRight[*pChar].m_fX -
                 pInfo->m_lstUpperLeft[*pChar].m_fX) * fScaleX + fLeft;
@@ -387,10 +387,10 @@ void CAurGUIStringInternal::Draw(float fAlpha)
             fLeft += (pInfo->m_fSpacingR * m_fFontScale * 100.0f /
                 CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_WIDTH] +
                 pInfo->m_lstLowerRight[*pChar].m_fX - pInfo->m_lstUpperLeft[*pChar].m_fX) * fScaleX;
-            ++pChar;
+            pChar++;
         }
         if (*pChar == '\n' || *pChar == ' ')
-            ++pChar;
+            pChar++;
         if (bHyphen)
         {
             fRight = ((pInfo->m_lstLowerRight['-'].m_fX -

@@ -741,7 +741,7 @@ void WaterTextureController::Control()
         }
         else
         {
-            ++m_nUpdateCount;
+            m_nUpdateCount++;
             return;
         }
     }
@@ -779,16 +779,16 @@ void WaterTextureController::Control()
         int nTextureWidth = m_pTexture->GetWidth();
         float fYScale = (float)m_nWaterHeight / m_pTexture->GetHeight();
         float fXScale = (float)m_nWaterWidth / m_pTexture->GetWidth();
-        for (y = 0; y < nHeight; ++y)
+        for (y = 0; y < nHeight; y++)
         {
-            for (x = 0; x < nWidth; ++x)
+            for (x = 0; x < nWidth; x++)
             {
                 float fForce = 0.0f;
                 float fVelocity = m_pfVelocity[y * nWidth + x];
                 float fHeight = m_pfHeight[y * nWidth + x] - 127.0f;
-                for (int j = 0; j < 3; ++j)
+                for (int j = 0; j < 3; j++)
                 {
-                    for (int i = 0; i < 3; ++i)
+                    for (int i = 0; i < 3; i++)
                     {
                         int nColumn = (nWidth + x + i - 1) % nWidth;
                         int nRow = (y + j + nHeight - 1) % nHeight;
@@ -820,9 +820,9 @@ void WaterTextureController::Control()
             int nImpulse = rand() % 127;
             m_pfVelocity[y * nWidth + x] += nImpulse;
         }
-        for (y = 0; y < nHeight; ++y)
+        for (y = 0; y < nHeight; y++)
         {
-            for (x = 0; x < nWidth; ++x)
+            for (x = 0; x < nWidth; x++)
             {
                 float fHeight = m_pfNextHeight[y * nWidth + x] + 127.0f;
                 if (fHeight < WATER_WAVE_HEIGHT_MARGIN)
@@ -838,10 +838,10 @@ void WaterTextureController::Control()
                 m_pfHeight[y * nWidth + x] = fHeight;
             }
         }
-        for (y = 0; y < m_pTexture->GetHeight(); ++y)
+        for (y = 0; y < m_pTexture->GetHeight(); y++)
         {
             float fY = y * fYScale;
-            for (x = 0; x < nTextureWidth; ++x)
+            for (x = 0; x < nTextureWidth; x++)
             {
                 float fHeight = FloatInterpolate(m_pfHeight, x * fXScale, fY,
                                                  m_nWaterWidth, m_nWaterHeight);
@@ -900,7 +900,7 @@ void WaterTextureController::Control()
         {
             delete[] pResult;
         }
-        ++m_nUpdateCount;
+        m_nUpdateCount++;
     }
 }
 // PC 0x00462030  Xbox 0x002CF4C0
@@ -927,15 +927,15 @@ void WaveTextureController::Control()
     afKernel[1][2] = fTime * fTime;
     afKernel[1][1] = (2.0f - (4.0f * (fTime * fTime)));
 
-    for (y = 0; y < nHeight; ++y)
+    for (y = 0; y < nHeight; y++)
     {
-        for (x = 0; x < nWidth; ++x)
+        for (x = 0; x < nWidth; x++)
         {
             float fHeight = 0.0f;
             float fOldHeight = m_pfOffsetImage[y * nWidth + x];
-            for (int j = 0; j < 3; ++j)
+            for (int j = 0; j < 3; j++)
             {
-                for (int i = 0; i < 3; ++i)
+                for (int i = 0; i < 3; i++)
                 {
                     int nColumn = (nHeight + x + i - 1) % nWidth;
                     int nRow = (nWidth + y + j - 1) % nHeight;
@@ -959,9 +959,9 @@ void WaveTextureController::Control()
         m_pfOffsetImage[y * nWidth + x] += fImpulse;
     }
 
-    for (y = 0; y < nHeight; ++y)
+    for (y = 0; y < nHeight; y++)
     {
-        for (x = 0; x < nWidth; ++x)
+        for (x = 0; x < nWidth; x++)
         {
             float fHeight = m_pfWaveImage[y * nWidth + x];
             if (fHeight < WATER_WAVE_HEIGHT_MARGIN)
@@ -977,9 +977,9 @@ void WaveTextureController::Control()
     }
 
     unsigned char* pHeight = new unsigned char[nWidth * nHeight];
-    for (y = 0; y < nHeight; ++y)
+    for (y = 0; y < nHeight; y++)
     {
-        for (x = 0; x < nWidth; ++x)
+        for (x = 0; x < nWidth; x++)
         {
             pHeight[y * nWidth + x] = (unsigned char)m_pfWaveImage[y * nWidth + x];
         }

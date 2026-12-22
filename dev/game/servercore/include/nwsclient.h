@@ -11,7 +11,7 @@ public:
     // PC 0x0063E7F0
     virtual CSWSPlayer* AsSWSPlayer()
     {
-        return 0;
+        return NULL;
     }
 
     unsigned long GetPlayerId()

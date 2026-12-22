@@ -18,7 +18,7 @@ void ExoFree(void* pMemory)
 CExoDebug::CExoDebug()
 {
     m_pcExoDebugInternal = new CExoDebugInternal;
-    m_bEnabled = 0;
+    m_bEnabled = FALSE;
 }
 // Dead code: not in the PC executable
 void CExoDebug::CloseLogFiles()

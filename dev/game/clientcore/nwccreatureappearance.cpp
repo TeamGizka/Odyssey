@@ -28,7 +28,7 @@ CSWCCreatureAppearance::CSWCCreatureAppearance(CSWCCreature* pCreature)
     m_nGender = -1;
     m_nHeadVariation = -1;
     m_nHead = -1;
-    m_bUseBodyVariation = 0;
+    m_bUseBodyVariation = FALSE;
     m_nColorSkin = 0;
     m_nColorHair = 0;
     m_nColorTattoo1 = 0;
@@ -37,17 +37,17 @@ CSWCCreatureAppearance::CSWCCreatureAppearance(CSWCCreature* pCreature)
     m_nWing = 0;
     m_fPersonalSpace = 0.6f;
     m_fDefaultHeight = 0.5f;
-    m_bUseBackupHead = 0;
+    m_bUseBackupHead = FALSE;
     m_nHeadOverride = -1;
     m_nAlignment = 50;
     m_pCreature = pCreature;
-    m_bHeadDirty = 0;
-    m_bTailDirty = 0;
-    m_bWingDirty = 0;
-    m_bBodyDirty = 0;
-    m_bAlignmentDirty = 0;
-    m_bTextureDirty = 0;
-    m_bForceAnimate = 0;
+    m_bHeadDirty = FALSE;
+    m_bTailDirty = FALSE;
+    m_bWingDirty = FALSE;
+    m_bBodyDirty = FALSE;
+    m_bAlignmentDirty = FALSE;
+    m_bTextureDirty = FALSE;
+    m_bForceAnimate = FALSE;
     m_bGroundTilt = FALSE;
 }
 // PC 0x004015A0
@@ -110,7 +110,7 @@ BOOL CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* p
         if (pAppearance->m_nHeadOverride != CCAppearanceInfo::HEAD_OVERRIDE_DEFAULT)
         {
             nHead = pAppearance->m_nHeadOverride;
-            m_bHeadDirty = 1;
+            m_bHeadDirty = TRUE;
         }
         else if (pAppearance->m_bUseBackupHead)
         {
@@ -212,13 +212,13 @@ BOOL CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* p
                 CAurObject* pItemModel = pItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
                 if (pItemModel)
                 {
-                    pItemModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+                    pItemModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
                     pItemModel->SetObjectScale(1.0f, 1);
                     pItemModel->SetCanDownSample(1);
                 }
                 if (pItem->m_pArea)
                 {
-                    pItem->AttachToScene(0);
+                    pItem->AttachToScene(NULL);
                 }
             }
             if (pAppearance->m_oidHeadItem != CGameObjectArray::INVALIDOBJID)
@@ -243,7 +243,7 @@ BOOL CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* p
     m_oidHeadItem = pAppearance->m_oidHeadItem;
     if (g_pAppManager->m_pClientExoApp->GetPlayerCreature() == m_pCreature)
     {
-        m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1)->SetCanDownSample(0);
+        m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, TRUE)->SetCanDownSample(0);
     }
     if (bEnvMap)
     {
@@ -253,8 +253,8 @@ BOOL CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* p
     {
         m_pCreature->SetEnvMap(CSWCAnimBase::MODEL_SLOT_HEAD, 0, 1, "DEFAULT");
     }
-    m_bAlignmentDirty = 1;
-    m_bHeadDirty = 0;
+    m_bAlignmentDirty = TRUE;
+    m_bHeadDirty = FALSE;
     m_bForceAnimate = g_pAppManager->m_pClientExoApp->GetPausedByCombat();
     return TRUE;
 }
@@ -352,7 +352,7 @@ int CSWCCreatureAppearance::RequestBType(CCAppearanceInfo* pAppearance)
 {
     CResRef cModel;
 
-    GetBTypeModelAndTextureResRef(pAppearance, &cModel, 0);
+    GetBTypeModelAndTextureResRef(pAppearance, &cModel, NULL);
 
     CResRef cTexture("");
 
@@ -414,7 +414,7 @@ BOOL CSWCCreatureAppearance::CreateBTypeBody(unsigned char nType, CCAppearanceIn
     CAurObject* pHeadModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
     if (pHeadModel)
     {
-        pHeadModel->SetBehavior(0);
+        pHeadModel->SetBehavior(NULL);
     }
     BOOL bQueuedCallback = m_pCreature->ClearQuededAnimationCallback();
     m_pCreature->UnloadModel(CSWCAnimBase::MODEL_SLOT_MAIN);
@@ -447,37 +447,37 @@ BOOL CSWCCreatureAppearance::CreateBTypeBody(unsigned char nType, CCAppearanceIn
     if (!g_pAppManager->GetServerExoApp() ||
         g_pAppManager->GetClientExoApp()->IsPlayerCreature(m_pCreature))
     {
-        m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1)->SetCanDownSample(0);
+        m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE)->SetCanDownSample(0);
     }
     if (cBodyTexture != "")
     {
         m_pCreature->ReplaceTexture(CSWCAnimBase::MODEL_SLOT_MAIN, "", cBodyTexture, 1);
     }
     m_nAppearance = pAppearance->m_nAppearance;
-    m_bHeadDirty = 1;
-    m_bTailDirty = 1;
-    m_bWingDirty = 1;
-    SwitchWeaponEvent(0, "AppearanceForceUpdate", m_pCreature);
+    m_bHeadDirty = TRUE;
+    m_bTailDirty = TRUE;
+    m_bWingDirty = TRUE;
+    SwitchWeaponEvent(NULL, "AppearanceForceUpdate", m_pCreature);
     if (pHeadModel)
     {
         CAurObject* pMainModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
         pHeadModel->AttachToObject(pMainModel, "HeadHook", Gob::ATTACH_NORMAL);
     }
-    m_bAlignmentDirty = 1;
+    m_bAlignmentDirty = TRUE;
     m_bForceAnimate = g_pAppManager->m_pClientExoApp->GetPausedByCombat();
     return TRUE;
 }
 // PC 0x00698150  Xbox 0x000C3AE0
 void CSWCCreatureAppearance::SetAppearanceAlignment(short nAlignment)
 {
-    if (m_bAlignmentDirty == 0 && m_nAlignment == nAlignment)
+    if (!m_bAlignmentDirty && m_nAlignment == nAlignment)
     {
         return;
     }
 
     m_nAlignment = nAlignment;
-    if (m_pCreature == 0 ||
-        m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 0) == 0)
+    if (m_pCreature == NULL ||
+        m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, FALSE) == NULL)
     {
         return;
     }
@@ -489,20 +489,20 @@ void CSWCCreatureAppearance::SetAppearanceAlignment(short nAlignment)
     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
     C2DA* pAppearance2DA = p2DArrays->m_pAppearance;
 
-    if (pAppearance2DA == 0)
+    if (pAppearance2DA == NULL)
     {
         return;
     }
 
     int nHead;
 
-    m_bAlignmentDirty = 0;
+    m_bAlignmentDirty = FALSE;
     if (m_nHeadOverride != 0xFF)
     {
         nHead = m_nHeadOverride;
-        m_bHeadDirty = 1;
+        m_bHeadDirty = TRUE;
     }
-    else if (m_bUseBackupHead != 0)
+    else if (m_bUseBackupHead)
     {
         pAppearance2DA->GetINTEntry(m_nAppearance,
             CTwoDimArrays::COL2DA_APPEARANCETABLE_BACKUPHEAD, &nHead);
@@ -546,7 +546,7 @@ void CSWCCreatureAppearance::SetAppearanceAlignment(short nAlignment)
         bHeadTexture = pHeads->GetCExoStringEntry(nHead, sColumn, &sHeadTexture);
     }
 
-    if (m_bUseBodyVariation == 0 && nAlignment <= 30)
+    if (!m_bUseBodyVariation && nAlignment <= 30)
     {
         CExoString sColumn("TEXAEVIL");
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -592,17 +592,17 @@ void CSWCCreatureAppearance::SetAppearanceAlignment(short nAlignment)
     {
         CResRef cTexture;
 
-        GetBTypeModelAndTextureResRef(this, 0, &cTexture);
+        GetBTypeModelAndTextureResRef(this, NULL, &cTexture);
         if (cTexture != "")
         {
             m_pCreature->ReplaceTexture(CSWCAnimBase::MODEL_SLOT_MAIN, "",
                                         cTexture, 1);
         }
 
-        if (g_pAppManager->m_pServerExoApp == 0 ||
+        if (g_pAppManager->m_pServerExoApp == NULL ||
             g_pAppManager->GetClientExoApp()->IsPlayerCreature(m_pCreature))
         {
-            m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1)
+            m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE)
                 ->SetCanDownSample(0);
         }
     }
@@ -648,16 +648,16 @@ BOOL CSWCCreatureAppearance::CreateSimple(unsigned char nType,
 
     List<CAurObject*> aModels;
     CAurObject* pItem = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHT_ITEM, 1);
-    if (pItem != 0)
+    if (pItem != NULL)
     {
-        pItem->AttachToScene(0);
-        pItem->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+        pItem->AttachToScene(NULL);
+        pItem->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
     }
-    pItem = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFT_ITEM, 1);
-    if (pItem != 0)
+    pItem = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFT_ITEM, TRUE);
+    if (pItem != NULL)
     {
-        pItem->AttachToScene(0);
-        pItem->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+        pItem->AttachToScene(NULL);
+        pItem->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
     }
     m_pCreature->UnloadMonkVisuals();
     BOOL bAnimationCallback = m_pCreature->ClearQuededAnimationCallback();
@@ -681,12 +681,12 @@ BOOL CSWCCreatureAppearance::CreateSimple(unsigned char nType,
     }
     if (g_pAppManager->GetClientExoApp()->GetPlayerCreature() == m_pCreature)
     {
-        m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1)->SetCanDownSample(0);
+        m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE)->SetCanDownSample(0);
     }
     CCAppearanceInfo::operator=(*pAppearance);
-    m_bHeadDirty = 1;
-    m_bTailDirty = 1;
-    m_bWingDirty = 1;
+    m_bHeadDirty = TRUE;
+    m_bTailDirty = TRUE;
+    m_bWingDirty = TRUE;
 
     CExoString sModelType;
     {
@@ -701,9 +701,9 @@ BOOL CSWCCreatureAppearance::CreateSimple(unsigned char nType,
          nType == CSWCAnimBase::ANIMATION_TYPE_BTYPE) &&
         sModelType.Find('L', 0) == -1)
     {
-        if (m_pCreature->GetAnimationBase() != 0)
+        if (m_pCreature->GetAnimationBase() != NULL)
         {
-            m_pCreature->GetAnimationBase()->SetWieldLimited(0);
+            m_pCreature->GetAnimationBase()->SetWieldLimited(FALSE);
         }
         m_pCreature->SetCreatureType(CSWCCreature::CREATURE_TYPE_UNLIMITED_WIELD);
     }
@@ -711,7 +711,7 @@ BOOL CSWCCreatureAppearance::CreateSimple(unsigned char nType,
     {
         if (0 != m_pCreature->GetAnimationBase())
         {
-            m_pCreature->GetAnimationBase()->SetWieldLimited(1);
+            m_pCreature->GetAnimationBase()->SetWieldLimited(TRUE);
         }
         m_pCreature->SetCreatureType(CSWCCreature::CREATURE_TYPE_LIMITED_WIELD);
     }
@@ -733,7 +733,7 @@ BOOL CSWCCreatureAppearance::CreateSimple(unsigned char nType,
         }
     }
     m_pCreature->UpdateWeaponClass();
-    SwitchWeaponEvent(0, "AppearanceForceUpdate", m_pCreature);
+    SwitchWeaponEvent(NULL, "AppearanceForceUpdate", m_pCreature);
     m_bForceAnimate = g_pAppManager->GetClientExoApp()->GetPausedByCombat();
     return TRUE;
 }
@@ -877,7 +877,7 @@ float CSWCCreatureAppearance::GetHeight()
     Quaternion qOrientation;
     CAurObject* pModel = m_pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
 
-    if (pModel != 0)
+    if (pModel != NULL)
     {
         pModel->GetPartPosition("HEAD_G", &vPosition, &qOrientation);
         if (vPosition.m_fZ == 0.0f)
@@ -902,7 +902,7 @@ CAurObject* CSWCCreatureAppearance::GetCameraFollowPart()
     CAurObject* pModel = m_pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
     Part* pPart = pModel->GetPart("CAMERAHOOK");
 
-    if (pPart != 0)
+    if (pPart != NULL)
     {
         return pPart->GetAurObject();
     }
@@ -914,7 +914,7 @@ int CSWCCreatureAppearance::GetFollowingBody()
 {
     CAurObject* pModel = m_pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
 
-    return pModel->GetPart("CAMERAHOOK") != 0;
+    return pModel->GetPart("CAMERAHOOK") != NULL;
 }
 // PC 0x006974D0  Xbox 0x000C2D70
 float CSWCCreatureAppearance::GetHeadHeightOffset()
@@ -943,7 +943,7 @@ float CSWCCreatureAppearance::GetCameraOffset()
 
     if (pAppearance->GetFLOATEntry(
             m_nAppearance, CTwoDimArrays::COL2DA_APPEARANCETABLE_CAMERAHEIGHTOFFSET,
-            &fOffset) != 0)
+            &fOffset))
     {
         return fOffset;
     }
@@ -977,7 +977,7 @@ void CSWCCreatureAppearance::GetBTypeModelAndTextureResRef(
 
     CExoString sEntry;
 
-    if (pModel != 0)
+    if (pModel != NULL)
     {
         bool bMissing;
 
@@ -996,7 +996,7 @@ void CSWCCreatureAppearance::GetBTypeModelAndTextureResRef(
         *pModel = sEntry;
     }
 
-    if (pTexture != 0)
+    if (pTexture != NULL)
     {
         BOOL bFound;
         {
@@ -1033,15 +1033,15 @@ void CSWCCreatureAppearance::ForceAnimate()
     if (m_bForceAnimate)
     {
         CAurObject* pModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
-        if (pModel != 0)
+        if (pModel != NULL)
         {
             pModel->EnableForceAnimations();
             pModel->AnimateExternal(1.0f);
             pModel->DisableForceAnimations();
         }
 
-        pModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
-        if (pModel != 0)
+        pModel = m_pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, TRUE);
+        if (pModel != NULL)
         {
             pModel->EnableForceAnimations();
             pModel->AnimateExternal(1.0f);
@@ -1049,10 +1049,10 @@ void CSWCCreatureAppearance::ForceAnimate()
 
             CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
             CSWCItem* pItem = pClientExoApp->GetItemByGameObjectID(m_oidHeadItem);
-            if (pItem != 0)
+            if (pItem != NULL)
             {
-                pModel = pItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
-                if (pModel != 0)
+                pModel = pItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE);
+                if (pModel != NULL)
                 {
                     pModel->EnableForceAnimations();
                     pModel->AnimateExternal(1.0f);
@@ -1064,10 +1064,10 @@ void CSWCCreatureAppearance::ForceAnimate()
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
         CSWCItem* pItem = pClientExoApp->GetItemByGameObjectID(
             m_pCreature->GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND));
-        if (pItem != 0)
+        if (pItem != NULL)
         {
-            pModel = pItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
-            if (pModel != 0)
+            pModel = pItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE);
+            if (pModel != NULL)
             {
                 pModel->EnableForceAnimations();
                 pModel->AnimateExternal(1.0f);
@@ -1078,10 +1078,10 @@ void CSWCCreatureAppearance::ForceAnimate()
         pClientExoApp = g_pAppManager->m_pClientExoApp;
         pItem = pClientExoApp->GetItemByGameObjectID(
             m_pCreature->GetEquippedItemID(INVENTORY_SLOT_LEFTHAND));
-        if (pItem != 0)
+        if (pItem != NULL)
         {
-            pModel = pItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
-            if (pModel != 0)
+            pModel = pItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE);
+            if (pModel != NULL)
             {
                 pModel->EnableForceAnimations();
                 pModel->AnimateExternal(1.0f);
@@ -1169,7 +1169,7 @@ BOOL CSWCCreatureAppearance::CreateBodyAppearance(CCAppearanceInfo* pAppearance)
     }
 
     CSWSCreature* pServerCreature = m_pCreature->GetServerCreature();
-    if (pServerCreature != 0)
+    if (pServerCreature != NULL)
     {
         m_fDriveMaxSpeed *= pServerCreature->GetMovementRateFactor();
     }
@@ -1224,17 +1224,17 @@ BOOL CSWCCreatureAppearance::CreateBodyAppearance(CCAppearanceInfo* pAppearance)
              nAnimType == CSWCAnimBase::ANIMATION_TYPE_BTYPE) &&
             sModelType.Find("L", 0) == -1)
         {
-            if (m_pCreature->GetAnimationBase() != 0)
+            if (m_pCreature->GetAnimationBase() != NULL)
             {
-                m_pCreature->GetAnimationBase()->SetWieldLimited(0);
+                m_pCreature->GetAnimationBase()->SetWieldLimited(FALSE);
             }
             m_pCreature->SetCreatureType(CSWCCreature::CREATURE_TYPE_UNLIMITED_WIELD);
         }
         else
         {
-            if (m_pCreature->GetAnimationBase() != 0)
+            if (m_pCreature->GetAnimationBase() != NULL)
             {
-                m_pCreature->GetAnimationBase()->SetWieldLimited(1);
+                m_pCreature->GetAnimationBase()->SetWieldLimited(TRUE);
             }
             m_pCreature->SetCreatureType(CSWCCreature::CREATURE_TYPE_LIMITED_WIELD);
         }

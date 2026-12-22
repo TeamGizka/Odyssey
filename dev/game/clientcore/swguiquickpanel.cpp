@@ -14,7 +14,7 @@
 void CSWGuiQuickPanel::CancelPanel()
 {
 #ifdef _XBOX
-    if (m_nState == 0 && m_pMainCharGen != 0)
+    if (m_nState == 0 && m_pMainCharGen != NULL)
     {
         m_pMainCharGen->SetVisiblePanel(1);
         m_pMainCharGen->ClearAbilities();
@@ -25,7 +25,7 @@ void CSWGuiQuickPanel::CancelPanel()
         SetState(m_nState);
     }
 #else
-    if (m_pMainCharGen != 0)
+    if (m_pMainCharGen != NULL)
     {
         m_pMainCharGen->SetVisiblePanel(1);
         m_pMainCharGen->ClearAbilities();
@@ -148,7 +148,7 @@ void CSWGuiQuickPanel::OnSelectPortraitButton(CSWGuiControl* pControl)
             CSWGuiPortraitCharGen* pPortrait =
                 new CSWGuiPortraitCharGen(m_pManager, m_pCreature);
             pPortrait->SetParentPanel(this, 1);
-            if (m_pCreature->GetAnimationBase() != 0)
+            if (m_pCreature->GetAnimationBase() != NULL)
             {
                 (m_pCreature->GetAnimationBase()->GetModel(CSWCObject::MODEL_SLOT_DEFAULT))
                     ->PlayAnimation("pause2", 1.0f, 0, 0);
@@ -195,21 +195,21 @@ void CSWGuiQuickPanel::DoQuickStats()
     int nClass = m_pCreature->GetStats()->GetClass(nIndex);
     CSWClass* pClass = &g_pRules->m_lstClasses[nClass];
     m_pCreature->GetStats()->SetSTRBase(pClass->GetStrength());
-    m_pCreature->GetStats()->SetDEXBase(pClass->GetDexterity(), 1);
+    m_pCreature->GetStats()->SetDEXBase(pClass->GetDexterity(), TRUE);
     m_pCreature->GetStats()->SetCONBase(pClass->GetConstitution());
     m_pCreature->GetStats()->SetWISBase(pClass->GetWisdom());
     m_pCreature->GetStats()->SetINTBase(pClass->GetIntelligence());
     m_pCreature->GetStats()->SetCHABase(pClass->GetCharisma());
     CExoArrayList<unsigned short> lstFeats;
-    m_pCreature->GetStats()->AddGrantedFeats(0);
-    m_pCreature->GetStats()->AddDefaultPackageFeats(nClass, &lstFeats, 1, 1);
+    m_pCreature->GetStats()->AddGrantedFeats(NULL);
+    m_pCreature->GetStats()->AddDefaultPackageFeats(nClass, &lstFeats, TRUE, TRUE);
     for (int i = 0; i < lstFeats.num; i++)
     {
         m_pCreature->GetStats()->m_lstFeats.AddUnique(lstFeats[i]);
     }
     m_pCreature->GetStats()->m_nSkillPoints = 0;
     m_pCreature->GetStats()->AddSkillPointsPerLevel();
-    m_pCreature->GetStats()->AddDefaultPackageSkills(nClass, 1);
+    m_pCreature->GetStats()->AddDefaultPackageSkills(nClass, TRUE);
     m_pCreature->GetStats()->UpdateAbilityModifiedSkillRanks();
 }
 // Dead code: not in the PC executable
@@ -239,7 +239,7 @@ void CSWGuiQuickPanel::OnPanelAdded()
 // PC 0x006F0280  Xbox 0x00128860
 void CSWGuiQuickPanel::HandleInputEvent(int nEvent, BOOL bPressed)
 {
-    if (bPressed != FALSE)
+    if (bPressed)
     {
         switch (nEvent)
         {
@@ -279,10 +279,10 @@ void CSWGuiQuickPanel::OnCancelPressed(CSWGuiControl* pControl)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(1);
+        pMessageBox->SetAllowCancel(TRUE);
         pMessageBox->SetMessage(48541);
         pMessageBox->SetCallback(
-            this, (CSWGuiEventHandler)&CSWGuiQuickPanel::ConfirmCancel, 0);
+            this, (CSWGuiEventHandler)&CSWGuiQuickPanel::ConfirmCancel, NULL);
         m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
     }
     else

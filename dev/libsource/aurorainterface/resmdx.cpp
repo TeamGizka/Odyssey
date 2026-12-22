@@ -4,7 +4,7 @@ CResMDX::CResMDX()
 {
     m_bLoaded = FALSE;
     m_nMDXSize = 0;
-    m_pMDXData = 0;
+    m_pMDXData = NULL;
     m_bAllocPrefix = TRUE;
 }
 // PC 0x00710E40  Xbox 0x002FB090
@@ -31,6 +31,6 @@ BOOL CResMDX::OnResourceFreed()
 {
     m_bLoaded = FALSE;
     m_nMDXSize = 0;
-    m_pMDXData = 0;
+    m_pMDXData = NULL;
     return TRUE;
 }

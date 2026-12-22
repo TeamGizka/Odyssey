@@ -34,7 +34,7 @@ void CERFFile::ImportFiles(const CExoString& sDirectory, void* hSignature,
     CExoArrayList<CExoString> lstFiles;
     CExoString sFile;
 
-    g_pExoBase->GetDirectoryList(&lstFiles, sDirectory, RESTYPE_INVALID, 0, 0);
+    g_pExoBase->GetDirectoryList(&lstFiles, sDirectory, RESTYPE_INVALID, FALSE, 0);
     SetNumEntries(lstFiles.num);
 
     for (int i = 0; i < lstFiles.num; i++)
@@ -900,7 +900,7 @@ BOOL CERFFile::WriteResource(char* sResRef, unsigned short nResType, CRes* pRes,
     key.m_nID = m_nCurEntry;
     key.m_nType = nResType;
 
-    if (bIsGFF != FALSE)
+    if (bIsGFF)
     {
         unsigned long nOffset = m_pOutFile->GetOffset();
         CResGFF* pGFF = (CResGFF*)pRes;

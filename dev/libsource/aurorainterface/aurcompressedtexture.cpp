@@ -10,18 +10,18 @@ void CAuroraCompressedTexture::Unload()
 // PC 0x007107B0
 unsigned char* CAuroraCompressedTexture::GetCompressedTextureDataPtr()
 {
-    if (m_pRes != 0 && m_pRes->GetDemands() >= 1)
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
     {
         return m_pRes->GetDDSDataPtr();
     }
-    return 0;
+    return NULL;
 }
 // PC 0x007103C0  Xbox 0x002FA610
 BOOL CAuroraCompressedTexture::GetCompressedTextureAttrib(
     unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnBpp,
     unsigned long* pnSize, float* pfAlpha)
 {
-    if (m_pRes != 0 && m_pRes->GetDemands() >= 1)
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
     {
         return m_pRes->GetDDSAttrib(pnWidth, pnHeight, pnBpp, pnSize, pfAlpha);
     }
@@ -33,7 +33,7 @@ BOOL CAuroraCompressedTexture::GetCompressedTextureAttrib(
 // Dead code: not in the PC executable
 int CAuroraCompressedTexture::GetCompressedTextureDataSize()
 {
-    if (m_pRes != 0 && m_pRes->GetDemands() >= 1)
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
     {
         return m_pRes->GetDDSSize();
     }
@@ -67,7 +67,7 @@ int CAuroraCompressedTexture::ReadTextureHeader(int* pnWidth, int* pnHeight,
         float fAlpha;
     } header;
 
-    if (m_pRes == 0)
+    if (m_pRes == NULL)
     {
         return 0;
     }
@@ -85,9 +85,9 @@ int CAuroraCompressedTexture::ReadTextureHeader(int* pnWidth, int* pnHeight,
 // PC 0x00710490  Xbox 0x002FA6F0
 unsigned char* CAuroraCompressedTexture::GetPtrToResHelperInfo()
 {
-    if (m_pRes == 0 || m_pRes->GetDemands() < 1)
+    if (m_pRes == NULL || m_pRes->GetDemands() < 1)
     {
-        return 0;
+        return NULL;
     }
     return (GetCompressedTextureDataPtr() - 26);
 }

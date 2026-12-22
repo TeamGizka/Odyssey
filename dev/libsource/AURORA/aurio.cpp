@@ -163,7 +163,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
     {
         pModel->m_lNames.m_pList = 0;
     }
-    for (int i = 0; i < pModel->m_lNames.m_nCount; ++i)
+    for (int i = 0; i < pModel->m_lNames.m_nCount; i++)
     {
         pModel->m_lNames.m_pList[i] =
             (char*)(pModelData + (unsigned int)pModel->m_lNames.m_pList[i]);
@@ -178,7 +178,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
     {
         pModel->m_lAnimations.m_pList = 0;
     }
-    for (int i = 0; i < pModel->m_lAnimations.m_nCount; ++i)
+    for (int i = 0; i < pModel->m_lAnimations.m_nCount; i++)
     {
         pModel->m_lAnimations.m_pList[i] =
             (Animation*)(pModelData + (unsigned int)pModel->m_lAnimations.m_pList[i]);
@@ -278,7 +278,7 @@ MaxTree* Input::InputBinary::ResetLite(unsigned char* pModelData,
     }
     pModel->ResetFreeLists();
 
-    for (int i = 0; i < pModel->m_lAnimations.m_nCount; ++i)
+    for (int i = 0; i < pModel->m_lAnimations.m_nCount; i++)
     {
         ResetAnimationLite(pModel->m_lAnimations.m_pList[i], pModelData, pVertexData);
     }
@@ -352,7 +352,7 @@ MaxTree* Input::InputBinary::ResetLite(unsigned char* pModelData,
     }
     pModel->ResetFreeLists();
 
-    for (int i = 0; i < pModel->m_lAnimations.m_nCount; ++i)
+    for (int i = 0; i < pModel->m_lAnimations.m_nCount; i++)
     {
         Animation* pAnimation = pModel->m_lAnimations.m_pList[i];
         ResetMdlNodeLite(pAnimation->m_pRootNode, pModelData, pVertexData);
@@ -462,7 +462,7 @@ void Input::InputBinary::ResetBaseLite(MdlNode* pNode,
     int nChildren = pNode->m_lChildren.m_nCount;
     if (nChildren != 0)
     {
-        for (int i = 0; i < nChildren; ++i)
+        for (int i = 0; i < nChildren; i++)
         {
             ResetMdlNodeLite(pNode->m_lChildren.m_pList[i], pModelData, pVertexData);
             nChildren = pNode->m_lChildren.m_nCount;
@@ -801,7 +801,7 @@ void Input::InputBinary::ResetLight(MdlNodeLight* pNode,
     {
         pNode->m_lstTextureNames.m_pList =
             (char**)(pModelData + (unsigned int)pNode->m_lstTextureNames.m_pList);
-        for (int i = 0; i < pNode->m_lstTextureNames.m_nCount; ++i)
+        for (int i = 0; i < pNode->m_lstTextureNames.m_nCount; i++)
         {
             pNode->m_lstTextureNames.m_pList[i] =
                 (char*)(pModelData + (unsigned int)pNode->m_lstTextureNames.m_pList[i]);
@@ -842,7 +842,7 @@ void Input::InputBinary::ResetLight(MdlNodeLight* pNode,
     int nTextures = pNode->m_lstTextureNames.m_nCount;
     while (nTextures != 0)
     {
-        --nTextures;
+        nTextures--;
         pNode->m_lstTextures[nTextures] =
             AurTextureGetReference(pNode->m_lstTextureNames.m_pList[nTextures], 0);
     }
@@ -858,7 +858,7 @@ void Input::InputBinary::ResetLightLite(MdlNodeLight* pNode,
     int nTextures = pNode->m_lstTextureNames.m_nCount;
     while (nTextures != 0)
     {
-        --nTextures;
+        nTextures--;
         pNode->m_lstTextures[nTextures] =
             AurTextureGetReference(pNode->m_lstTextureNames.m_pList[nTextures], 0);
     }
@@ -1028,7 +1028,7 @@ void Input::InputBinary::ResetCameraLite(MdlNode* pNode,
     int nChildren = pNode->m_lChildren.m_nCount;
     if (nChildren != 0)
     {
-        for (int i = 0; i < nChildren; ++i)
+        for (int i = 0; i < nChildren; i++)
         {
             ResetMdlNodeLite(pNode->m_lChildren.m_pList[i], pModelData, pVertexData);
             nChildren = pNode->m_lChildren.m_nCount;
@@ -1049,7 +1049,7 @@ void Input::InputBinary::ResetEmitterLite(MdlNode* pNode,
     int nChildren = pNode->m_lChildren.m_nCount;
     if (nChildren != 0)
     {
-        for (int i = 0; i < nChildren; ++i)
+        for (int i = 0; i < nChildren; i++)
         {
             ResetMdlNodeLite(pNode->m_lChildren.m_pList[i], pModelData, pVertexData);
             nChildren = pNode->m_lChildren.m_nCount;
@@ -1070,7 +1070,7 @@ void Input::InputBinary::ResetReferenceLite(MdlNode* pNode,
     int nChildren = pNode->m_lChildren.m_nCount;
     if (nChildren != 0)
     {
-        for (int i = 0; i < nChildren; ++i)
+        for (int i = 0; i < nChildren; i++)
         {
             ResetMdlNodeLite(pNode->m_lChildren.m_pList[i], pModelData, pVertexData);
             nChildren = pNode->m_lChildren.m_nCount;
@@ -1091,7 +1091,7 @@ void Input::InputBinary::ResetTriggerLite(MdlNode* pNode,
     int nChildren = pNode->m_lChildren.m_nCount;
     if (nChildren != 0)
     {
-        for (int i = 0; i < nChildren; ++i)
+        for (int i = 0; i < nChildren; i++)
         {
             ResetMdlNodeLite(pNode->m_lChildren.m_pList[i], pModelData, pVertexData);
             nChildren = pNode->m_lChildren.m_nCount;
@@ -1107,7 +1107,7 @@ void Input::InputBinary::ResetMdlNodePartsLite(MdlNode* pNode,
     int nChildren = pNode->m_lChildren.m_nCount;
     if (nChildren != 0)
     {
-        for (int i = 0; i < nChildren; ++i)
+        for (int i = 0; i < nChildren; i++)
         {
             ResetMdlNodeLite(pNode->m_lChildren.m_pList[i], pModelData, pVertexData);
             nChildren = pNode->m_lChildren.m_nCount;
@@ -1136,7 +1136,7 @@ void Input::InputBinary::ResetMdlNodeParts(MdlNode* pNode,
     {
         pNode->m_lChildren.m_pList =
             (MdlNode**)(pModelData + (unsigned int)pNode->m_lChildren.m_pList);
-        for (i = 0; i < pNode->m_lChildren.m_nCount; ++i)
+        for (i = 0; i < pNode->m_lChildren.m_nCount; i++)
         {
             pNode->m_lChildren.m_pList[i] =
                 (MdlNode*)(pModelData + (unsigned int)pNode->m_lChildren.m_pList[i]);
@@ -1171,7 +1171,7 @@ void Input::InputBinary::ResetMdlNodeParts(MdlNode* pNode,
 
 MaxTree* Input::Read(char* sFileName)
 {
-    ++g_nModelsRead;
+    g_nModelsRead++;
     void* pModelResource = AurResGet(sFileName, ".mdl", 0, true);
     void* pVertexResource = AurResGet(sFileName, ".mdx", 0, true);
     if (pModelResource == 0)
@@ -1242,7 +1242,7 @@ MaxTree* Input::Read(FILE* pModelFile, FILE* pVertexFile)
         {
             while (*pLine == ' ' || *pLine == '\t')
             {
-                ++pLine;
+                pLine++;
             }
             if (*pLine != 0 && *pLine != '#')
             {
@@ -1307,7 +1307,7 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
     {
         pNode->m_lstIndexCounts.m_pList = 0;
     }
-    for (int i = 0; i < pNode->m_lstIndexArrays.m_nCount; ++i)
+    for (int i = 0; i < pNode->m_lstIndexArrays.m_nCount; i++)
     {
         pNode->m_lstIndexArrays.m_pList[i] =
             (unsigned int*)(pModelData + (unsigned int)pNode->m_lstIndexArrays.m_pList[i]);
@@ -1339,7 +1339,7 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
     {
         pNode->m_lstIndexOffsets.m_pList = 0;
     }
-    for (int j = 0; j < pNode->m_lstIndexPools.m_nCount; ++j)
+    for (int j = 0; j < pNode->m_lstIndexPools.m_nCount; j++)
     {
         int nOffset = pNode->m_lstIndexOffsets.m_pList[j];
 #ifdef _XBOX
@@ -1395,7 +1395,7 @@ void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,
                                               unsigned char* pVertexData)
 {
     ResetMdlNodePartsLite(pNode, pModelData, pVertexData);
-    for (int i = 0; i < pNode->m_lstIndexPools.m_nCount; ++i)
+    for (int i = 0; i < pNode->m_lstIndexPools.m_nCount; i++)
     {
         int nOffset = pNode->m_lstIndexOffsets.m_pList[i];
 #ifdef _XBOX

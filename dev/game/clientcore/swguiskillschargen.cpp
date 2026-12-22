@@ -379,7 +379,7 @@ void CSWGuiSkillsCharGen::OnPlusButton()
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         pMessageBox->SetMessage(nWarning);
         m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
@@ -396,7 +396,7 @@ void CSWGuiSkillsCharGen::OnPlusButton()
     int nSkillPoints = GetCreature()->GetStats()->m_nSkillPoints;
     nSkill = m_nSelected;
     if (nSkillPoints >= GetCreature()->GetStats()->GetSkillPointCostForSkillRank(
-                                       nSkill, 1))
+                                       nSkill, TRUE))
     {
         bEnoughPoints = TRUE;
     }
@@ -431,7 +431,7 @@ void CSWGuiSkillsCharGen::OnPlusButton()
             g_pTlkTable->SetCustomToken(0, nMaxRank);
             g_pTlkTable->ParseStr(sMessage);
         }
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         pMessageBox->SetMessage(sMessage);
         m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
@@ -471,7 +471,7 @@ void CSWGuiSkillsCharGen::OnAcceptButton()
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(1);
+        pMessageBox->SetAllowCancel(TRUE);
         pMessageBox->SetMessage(41815);
         pMessageBox->SetCallback(
             this, (CSWGuiHandler)&CSWGuiSkillsCharGen::ConfirmAccept, NULL);
@@ -582,7 +582,7 @@ void CSWGuiSkillsCharGen::OnEnterPointsButton(CSWGuiControl* pControl)
     }
     CSWCLevelUpStats* pStats = m_pCreature->m_pStats;
     CExoString sCost(pStats->GetSkillPointCostForSkillRank(
-        (unsigned short)m_nSelected, 1));
+        (unsigned short)m_nSelected, TRUE));
     m_lblCostPoints.m_cText.m_cParams.SetText(sCost);
     SetDescription(m_sDescription[m_nSelected]);
     CSWGuiTextParams* pLabelParams = &m_lblSkill[m_nSelected].m_cText.m_cParams;
@@ -733,7 +733,7 @@ BOOL CSWGuiSkillsCharGen::IsClassSkill(unsigned short nSkill)
     {
         nClass = m_pCreature->m_pStats->GetClass(i);
         if (g_pRules->m_lstClasses[(unsigned char)nClass]
-                .IsSkillClassSkill(nSkill) != 0)
+                .IsSkillClassSkill(nSkill))
         {
             return TRUE;
         }

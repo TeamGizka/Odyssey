@@ -260,23 +260,23 @@ int CCombatInformation::operator!=(CCombatInformation& cInfo)
 // PC 0x00552C50  Xbox 0x000A5900
 CSWRules::CSWRules()
 {
-    m_pSpellArray = 0;
+    m_pSpellArray = NULL;
     m_nNumFeats = 0;
-    m_lstFeats = 0;
-    m_pFeatIndices = 0;
-    m_pBaseItemArray = 0;
+    m_lstFeats = NULL;
+    m_pFeatIndices = NULL;
+    m_pBaseItemArray = NULL;
     memset(m_anExperience, 0, sizeof(m_anExperience));
     m_nNumClasses = 0;
-    m_lstClasses = 0;
+    m_lstClasses = NULL;
     m_nNumRaces = 0;
-    m_lstRaces = 0;
+    m_lstRaces = NULL;
     m_nNumSkills = 0;
-    m_lstSkills = 0;
-    m_pMasterFeatStrRefs = 0;
-    m_pMasterFeatDescriptionStrRefs = 0;
-    m_pMasterFeatIcons = 0;
+    m_lstSkills = NULL;
+    m_pMasterFeatStrRefs = NULL;
+    m_pMasterFeatDescriptionStrRefs = NULL;
+    m_pMasterFeatIcons = NULL;
 
-    C2DA* pRanges = new C2DA(RULES_RANGES_TABLE, 0);
+    C2DA* pRanges = new C2DA(RULES_RANGES_TABLE, FALSE);
     pRanges->Load2DArray();
     float fRange;
     for (int i = 0; i < 6; i++)
@@ -322,7 +322,7 @@ CSWRules::CSWRules()
     m_pBaseItemArray = new CSWBaseItemArray;
     m_pBaseItemArray->Load();
 
-    C2DA* pExperience = new C2DA(RULES_EXPERIENCE_TABLE, 0);
+    C2DA* pExperience = new C2DA(RULES_EXPERIENCE_TABLE, FALSE);
 #ifdef _XBOX
     EXOXBOXASSERT(pExperience->Load2DArray());
 #else
@@ -362,7 +362,7 @@ int CCombatInformationNode::operator!=(CCombatInformationNode& cNode)
 // PC 0x0054F2C0  Xbox 0x000A3500
 void CSWRules::LoadClassInfo()
 {
-    C2DA* p2DA = new C2DA("CLASSES", 0);
+    C2DA* p2DA = new C2DA("CLASSES", FALSE);
     p2DA->Load2DArray();
 
     int nNumRows = p2DA->m_nNumRows;
@@ -514,7 +514,7 @@ void CSWRules::LoadClassInfo()
 // PC 0x0054FEC0  Xbox 0x000A4100
 void CSWRules::LoadRaceInfo()
 {
-    C2DA* p2DA = new C2DA("RacialTypes", 0);
+    C2DA* p2DA = new C2DA("RacialTypes", FALSE);
     p2DA->Load2DArray();
 
     int nNumRows = p2DA->m_nNumRows;
@@ -646,7 +646,7 @@ CSWRules::~CSWRules()
 // PC 0x00550590  Xbox 0x000A47E0
 void CSWRules::LoadSkillInfo()
 {
-    C2DA* p2DA = new C2DA("Skills", 0);
+    C2DA* p2DA = new C2DA("Skills", FALSE);
     p2DA->Load2DArray();
 
     int nNumRows = p2DA->m_nNumRows;
@@ -721,7 +721,7 @@ unsigned short CSWRules::RollDice(unsigned char nDice, unsigned char nDie)
         do
         {
             nResult += rand() % nDie + 1;
-            --nRolls;
+            nRolls--;
         } while (nRolls != 0);
     }
 
@@ -762,7 +762,7 @@ CSWFeat* CSWRules::GetFeat(unsigned short nFeat)
             return pFeat;
         }
     }
-    return 0;
+    return NULL;
 }
 // Dead code: not in the PC executable
 CExoString CSWRules::GetMasterFeatNameText(char nMasterFeat)
@@ -791,7 +791,7 @@ int CSWRules::GetDifficultyOption(int nOption, int nDifficulty)
 // PC 0x00550C50  Xbox 0x000A1FB0
 void CSWRules::LoadDifficultyInfo()
 {
-    C2DA* p2DA = new C2DA("DiffSettings", 0);
+    C2DA* p2DA = new C2DA("DiffSettings", FALSE);
     int nResult;
 
     p2DA->Load2DArray();
@@ -812,7 +812,7 @@ void CSWRules::LoadDifficultyInfo()
 // PC 0x005515E0  Xbox 0x000A2850
 void CSWRules::LoadFeatInfo()
 {
-    C2DA* p2DA = new C2DA("Feat", 0);
+    C2DA* p2DA = new C2DA("Feat", FALSE);
 #ifdef _XBOX
     EXOXBOXASSERT(p2DA->Load2DArray());
 #else
@@ -932,13 +932,13 @@ void CSWRules::LoadFeatInfo()
         }
         else
         {
-            m_lstFeats[i].SetAvailable(0);
+            m_lstFeats[i].SetAvailable(FALSE);
         }
     }
 
     delete p2DA;
 
-    p2DA = new C2DA("MasterFeats", 0);
+    p2DA = new C2DA("MasterFeats", FALSE);
 #ifdef _XBOX
     EXOXBOXASSERT(p2DA->Load2DArray());
 #else
@@ -1089,7 +1089,7 @@ BOOL CCombatInformation::LoadData(CResGFF* pGFF, CResStruct* pStruct)
     m_nDamageDie =
         pGFF->ReadFieldBYTE(&cCombatStruct, "DamageDie", bSuccess, 0);
 
-    if (pGFF->GetList(&cList, pStruct, "AttackList") == 1)
+    if (pGFF->GetList(&cList, pStruct, "AttackList") == TRUE)
     {
         for (i = 0; i < (int)pGFF->GetListCount(&cList); i++)
         {
@@ -1107,7 +1107,7 @@ BOOL CCombatInformation::LoadData(CResGFF* pGFF, CResStruct* pStruct)
         }
     }
 
-    if (pGFF->GetList(&cList, pStruct, "DamageList") == 1)
+    if (pGFF->GetList(&cList, pStruct, "DamageList") == TRUE)
     {
         for (i = 0; i < (int)pGFF->GetListCount(&cList); i++)
         {

@@ -577,18 +577,18 @@ void CGameEffect::CopyEffect(CGameEffect* pEffect, BOOL bSkipIntegers)
         if (pEffect->m_pLinkLeft != NULL)
         {
             m_pLinkLeft = new CGameEffect(0);
-            m_pLinkLeft->CopyEffect(pEffect->m_pLinkLeft, 0);
+            m_pLinkLeft->CopyEffect(pEffect->m_pLinkLeft, FALSE);
         }
 
         if (pEffect->m_pLinkRight != NULL)
         {
             m_pLinkRight = new CGameEffect(0);
-            m_pLinkRight->CopyEffect(pEffect->m_pLinkRight, 0);
+            m_pLinkRight->CopyEffect(pEffect->m_pLinkRight, FALSE);
         }
 
         SetNumIntegers(pEffect->m_nNumIntegers);
 
-        if (bSkipIntegers == FALSE)
+        if (!bSkipIntegers)
         {
             for (int i = 0; i < m_nNumIntegers; i++)
             {
@@ -813,7 +813,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     {
         unsigned int nOldNum = m_nNumIntegers - 6;
 
-        if (pRes->GetList(&list, pStruct, "IntList") == 1)
+        if (pRes->GetList(&list, pStruct, "IntList") == TRUE)
         {
             unsigned int nIndex = 0;
             unsigned int nElement = 0;
@@ -868,7 +868,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     }
     else
     {
-        if (m_nNumIntegers > 0 && pRes->GetList(&list, pStruct, "IntList") == 1)
+        if (m_nNumIntegers > 0 && pRes->GetList(&list, pStruct, "IntList") == TRUE)
         {
             for (unsigned int i = 0; i < pRes->GetListCount(&list); i++)
             {
@@ -884,7 +884,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
-    if (pRes->GetList(&list, pStruct, "FloatList") == 1)
+    if (pRes->GetList(&list, pStruct, "FloatList") == TRUE)
     {
         unsigned int j = 0;
         float* pFloat = m_nParamFloat;
@@ -899,7 +899,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
-    if (pRes->GetList(&list, pStruct, "StringList") == 1)
+    if (pRes->GetList(&list, pStruct, "StringList") == TRUE)
     {
         unsigned int k = 0;
         CExoString* pString = m_sParamString;
@@ -919,7 +919,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
-    if (pRes->GetList(&list, pStruct, "ObjectList") == 1)
+    if (pRes->GetList(&list, pStruct, "ObjectList") == TRUE)
     {
         unsigned int m = 0;
         OBJECT_ID* pObject = m_oidParamObjectID;

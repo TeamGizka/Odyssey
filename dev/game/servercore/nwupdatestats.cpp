@@ -35,8 +35,8 @@ CSWCreatureStatsUpdate::CSWCreatureStatsUpdate()
     m_nFortitudeSave = -20;
     m_nWillSave = -20;
     m_nReflexSave = -20;
-    m_pSkillRanks = 0;
-    m_bUseMonkAttackTables = 0;
+    m_pSkillRanks = NULL;
+    m_bUseMonkAttackTables = FALSE;
     m_pCombatInformation = new CCombatInformation;
     if (g_pRules->m_nNumSkills != 0)
     {
@@ -66,10 +66,10 @@ void CSWCreatureStatsUpdate::ClearEffectIcons()
 {
     for (int i = m_lstEffectIcons.num - 1; i >= 0; i--)
     {
-        if (m_lstEffectIcons[i] != 0)
+        if (m_lstEffectIcons[i] != NULL)
         {
             delete m_lstEffectIcons[i];
-            m_lstEffectIcons[i] = 0;
+            m_lstEffectIcons[i] = NULL;
         }
         m_lstEffectIcons.DelIndex(i);
     }

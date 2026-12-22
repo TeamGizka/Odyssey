@@ -15,10 +15,10 @@ bool g_bExtendedResourceTracking = false;
 // PC 0x005EC290  Xbox 0x00135830
 CExoDebugInternal::CExoDebugInternal()
 {
-    m_pScriptLogFile = 0;
-    m_pLogFile = 0;
-    m_pAuxiliaryLogFileOne = 0;
-    m_pAuxiliaryLogFileTwo = 0;
+    m_pScriptLogFile = NULL;
+    m_pLogFile = NULL;
+    m_pAuxiliaryLogFileOne = NULL;
+    m_pAuxiliaryLogFileTwo = NULL;
     m_bFilesOpen = FALSE;
 }
 // Dead code: not in the PC executable

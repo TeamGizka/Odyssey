@@ -1104,7 +1104,7 @@ unsigned char* CAurTextureBasic::LoadImageA()
     else
     {
         int bAllowCompression = 0;
-        if (m_bCubeMap == 0 && m_nNumX * m_nNumY == 1 && m_pController == NULL)
+        if (!m_bCubeMap && m_nNumX * m_nNumY == 1 && m_pController == NULL)
         {
             bAllowCompression = 1;
         }
@@ -1205,7 +1205,7 @@ unsigned char* CAurTextureBasic::LoadImageA()  // PC 0x0041F6A0  Xbox 0x0027E580
     else
     {
         int bAllowCompression = 0;
-        if (m_bCubeMap == 0 && m_nNumX * m_nNumY == 1 && m_pController == NULL)
+        if (!m_bCubeMap && m_nNumX * m_nNumY == 1 && m_pController == NULL)
         {
             bAllowCompression = 1;
         }
@@ -1312,7 +1312,7 @@ void CAurTextureBasic::ConstructImage()
         }
     }
     ReduceToLevel();
-    if (m_bEnvMapped != 0 && CAurTextureBasic::m_bLowEndEnvMapEnabled != 0)
+    if (m_bEnvMapped && CAurTextureBasic::m_bLowEndEnvMapEnabled)
     {
         ImageFillAlpha(m_pImage, m_nWidth, m_nHeight, m_nBPP, m_vLowEndEnvMapColor);
     }
@@ -1374,7 +1374,7 @@ void CAurTextureBasic::ConstructImage()  // PC 0x0041FA30  Xbox 0x0027ED10
             m_bInvalid = true;
         }
     }
-    if (m_bEnvMapped != 0 && CAurTextureBasic::m_bLowEndEnvMapEnabled != 0)
+    if (m_bEnvMapped && CAurTextureBasic::m_bLowEndEnvMapEnabled)
     {
         ImageFillAlpha(m_pImage, m_nWidth, m_nHeight, m_nBPP,
                        m_vLowEndEnvMapColor);
@@ -1950,7 +1950,7 @@ const char* replacetexture(char* sCommand)
 
     sNew[0] = 0;
     char* sOld = strchr(sCommand, ' ');
-    for (int i = 0; i < 256; ++i)
+    for (int i = 0; i < 256; i++)
     {
         aParts[i] = 0;
     }
@@ -1994,14 +1994,14 @@ const char* replacetexture(char* sCommand)
         while (sNext != NULL)
         {
             sNext = strchr(sNext + 1, ' ');
-            ++nCount;
+            nCount++;
         }
         nCount = (unsigned char)(nCount + 1) >> 1;
         if (nCount == 0)
         {
             return returnvalue;
         }
-        for (int nPart = 0; nPart < nCount; ++nPart)
+        for (int nPart = 0; nPart < nCount; nPart++)
         {
             char* sEnd = strchr(sParts, ' ');
             *sEnd = 0;
@@ -2057,14 +2057,14 @@ const char* replacetexture(char* sCommand)
         for (char* sNext = strchr(sParts, ' '); sNext != NULL;
              sNext = strchr(sNext + 1, ' '))
         {
-            ++nCount;
+            nCount++;
         }
         nCount = (unsigned char)(nCount + 1) >> 1;
         if (nCount == 0)
         {
             return returnvalue;
         }
-        for (int nPart = 0; nPart < nCount; ++nPart)
+        for (int nPart = 0; nPart < nCount; nPart++)
         {
             char* sEnd = strchr(sParts, ' ');
             *sEnd = 0;
@@ -3104,7 +3104,7 @@ void CAurTextureBasic::GetMemoryUsage(TEXTUREMEMORYSTATS* pStats)
         {
             pStats->m_nInterface = m_nMemorySize;
         }
-        else if (m_bCubeMap != 0)
+        else if (m_bCubeMap)
         {
             pStats->m_nCubeMap = m_nMemorySize;
         }
@@ -3161,7 +3161,7 @@ void CAurTextureBasic::GetMemoryUsage(TEXTUREMEMORYSTATS* pStats)
     {
         pStats->m_nInterface = m_nMemorySize;
     }
-    else if (m_bCubeMap != 0)
+    else if (m_bCubeMap)
     {
         pStats->m_nCubeMap = m_nMemorySize;
     }

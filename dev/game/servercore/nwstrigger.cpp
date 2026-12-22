@@ -61,7 +61,7 @@ void CSWSTrigger::CreateNewGeometry(float fRadius, const Vector& vPosition,
 
         m_pvVertices[0].m_fX = m_vPosition.m_fX - fRadius;
         m_pvVertices[0].m_fY = m_vPosition.m_fY + fRadius;
-        m_pvVertices[0].m_fZ = pArea->ComputeHeight(m_pvVertices[0], 1, NULL);
+        m_pvVertices[0].m_fZ = pArea->ComputeHeight(m_pvVertices[0], TRUE, NULL);
         if (m_pvVertices[0].m_fZ == 0.0f)
         {
             m_pvVertices[0].m_fZ = m_vPosition.m_fZ;
@@ -70,7 +70,7 @@ void CSWSTrigger::CreateNewGeometry(float fRadius, const Vector& vPosition,
 
         m_pvVertices[1].m_fX = m_vPosition.m_fX - fRadius;
         m_pvVertices[1].m_fY = m_vPosition.m_fY - fRadius;
-        m_pvVertices[1].m_fZ = pArea->ComputeHeight(m_pvVertices[1], 1, NULL);
+        m_pvVertices[1].m_fZ = pArea->ComputeHeight(m_pvVertices[1], TRUE, NULL);
         if (m_pvVertices[1].m_fZ == 0.0f)
         {
             m_pvVertices[1].m_fZ = m_vPosition.m_fZ;
@@ -79,7 +79,7 @@ void CSWSTrigger::CreateNewGeometry(float fRadius, const Vector& vPosition,
 
         m_pvVertices[2].m_fX = m_vPosition.m_fX + fRadius;
         m_pvVertices[2].m_fY = m_vPosition.m_fY - fRadius;
-        m_pvVertices[2].m_fZ = pArea->ComputeHeight(m_pvVertices[2], 1, NULL);
+        m_pvVertices[2].m_fZ = pArea->ComputeHeight(m_pvVertices[2], TRUE, NULL);
         if (m_pvVertices[2].m_fZ == 0.0f)
         {
             m_pvVertices[2].m_fZ = m_vPosition.m_fZ;
@@ -88,7 +88,7 @@ void CSWSTrigger::CreateNewGeometry(float fRadius, const Vector& vPosition,
 
         m_pvVertices[3].m_fX = m_vPosition.m_fX + fRadius;
         m_pvVertices[3].m_fY = m_vPosition.m_fY + fRadius;
-        m_pvVertices[3].m_fZ = pArea->ComputeHeight(m_pvVertices[3], 1, NULL);
+        m_pvVertices[3].m_fZ = pArea->ComputeHeight(m_pvVertices[3], TRUE, NULL);
         if (m_pvVertices[3].m_fZ == 0.0f)
         {
             m_pvVertices[3].m_fZ = m_vPosition.m_fZ;
@@ -112,7 +112,7 @@ BOOL CSWSTrigger::GetCanFireMineOnObject(OBJECT_ID oidObject, BOOL bForce)
             {
                 if (pCreator->GetFaction() != NULL)
                 {
-                    if (pCreature->GetReputation(pCreator->GetId(), 0) >
+                    if (pCreature->GetReputation(pCreator->GetId(), FALSE) >
                             MAX_HOSTILE_REPUTATION ||
                         m_nFaction == pCreature->GetFactionId())
                     {
@@ -120,7 +120,7 @@ BOOL CSWSTrigger::GetCanFireMineOnObject(OBJECT_ID oidObject, BOOL bForce)
                     }
                 }
             }
-            else if (pCreature->GetReputation(GetId(), 0) >
+            else if (pCreature->GetReputation(GetId(), FALSE) >
                          MAX_HOSTILE_REPUTATION ||
                      pCreature->GetFactionId() == m_nFaction)
             {
@@ -145,10 +145,10 @@ void CSWSTrigger::OnEnterMine(BOOL bForce)
         if (GetCanFireMineOnObject(pCreature->m_nId, bForce))
         {
             OBJECT_ID oidKey =
-                pCreature->GetItemRepository(1)->FindItemWithTag(m_sKeyName);
+                pCreature->GetItemRepository(TRUE)->FindItemWithTag(m_sKeyName);
             if (oidKey == OBJECT_INVALID)
             {
-                for (int i = 0; i < CSWInventory::TOTAL_SLOT_COUNT; ++i)
+                for (int i = 0; i < CSWInventory::TOTAL_SLOT_COUNT; i++)
                 {
                     CSWInventory* pInventory = pCreature->m_pInventory;
                     CSWSItem* pItem = pInventory->GetItemInSlot(1 << i);
@@ -165,7 +165,7 @@ void CSWSTrigger::OnEnterMine(BOOL bForce)
             {
                 if (m_bAutoRemoveKey)
                 {
-                    pCreature->GetItemRepository(1)->RemoveItem(pKey);
+                    pCreature->GetItemRepository(TRUE)->RemoveItem(pKey);
                     pCreature->m_pInventory->RemoveItem(pKey);
                     delete pKey;
                 }
@@ -198,7 +198,7 @@ void CSWSTrigger::SetCreator(OBJECT_ID oidCreator)
     if (oidCreator != OBJECT_INVALID &&
         (oidCreator == GetServerExoApp()->GetPlayerCreatureId() ||
          GetServerExoApp()->GetPartyTable()->GetIsMember(
-             oidCreator) != 0))
+             oidCreator)))
     {
         m_bSetByPlayerParty = TRUE;
     }
@@ -229,7 +229,7 @@ BOOL CSWSTrigger::CalculateNearestPoint(const Vector& vPoint,
                                      Vector* pvNearestPoint)
 {
     Vector vNearest;
-    if (m_bTrap != FALSE)
+    if (m_bTrap)
     {
         Vector vDirection;
         float fPrimaryRange;
@@ -447,7 +447,7 @@ BOOL CSWSTrigger::LoadFromTemplate(const CResRef& cResRef)
     CResStruct stTop;
     BOOL bSuccess;
 
-    if (pRes->m_bLoaded == FALSE)
+    if (!pRes->m_bLoaded)
     {
         delete pRes;
         return FALSE;
@@ -492,7 +492,7 @@ void CSWSTrigger::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
         float fMaximumY;
 
         SetArea(pArea);
-        SetPosition(Vector(fX, fY, fZ), 0, 1, 0);
+        SetPosition(Vector(fX, fY, fZ), FALSE, TRUE, FALSE);
         GetArea()->AddObjectToArea(m_nId, bLoadingGame);
         CSWSArea* pTriggerArea = GetArea();
         pTriggerArea->m_aSubAreas.Add(m_nId);
@@ -507,7 +507,7 @@ void CSWSTrigger::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     if (nEventId == CServerAIMaster::EVENT_TIMED_EVENT)
     {
         if (pEventData != NULL)
-            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId, 1);
+            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId, TRUE);
     }
     else if (nEventId == CServerAIMaster::EVENT_DESTROY_OBJECT)
     {
@@ -543,7 +543,7 @@ void CSWSTrigger::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                                 if (!pCreature->GetDead() && !pCreature->GetDeadTemp())
                                 {
                                     CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
-                                    pServer->SetMoveToModulePending(1);
+                                    pServer->SetMoveToModulePending(TRUE);
                                     pServer->SetMoveToModuleString(m_sLinkedToModule);
                                     pServer->SetMoveToModuleStartWaypoint(m_sLinkedTo);
                                 }
@@ -551,7 +551,7 @@ void CSWSTrigger::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                                 {
                                     g_pAppManager->GetClientExoApp()->GetInGameGui()->StopGlobalFade();
                                 }
-                                pArea->SetTransitionPending(0, 0);
+                                pArea->SetTransitionPending(FALSE, 0);
                             }
                         }
                         else if (pCreature->m_nAreaWaitState ||
@@ -572,9 +572,9 @@ void CSWSTrigger::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                                 Vector vBlack(0.0f, 0.0f, 0.0f);
                                 g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(
                                     0, 0.0f, 0.5f, vBlack);
-                                pArea->SetTransitionPending(1, nTransitionId);
+                                pArea->SetTransitionPending(TRUE, nTransitionId);
                                 g_pAppManager->GetServerExoApp()->SetPauseState(
-                                    CServerExoAppInternal::PAUSE_TYPE_COMBAT_MASK, 0);
+                                    CServerExoAppInternal::PAUSE_TYPE_COMBAT_MASK, FALSE);
                             }
                             else
                             {
@@ -588,7 +588,7 @@ void CSWSTrigger::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 }
                 else if (pArea != NULL)
                 {
-                    pArea->SetTransitionPending(0, 0);
+                    pArea->SetTransitionPending(FALSE, 0);
                 }
             }
             else if (m_bTrap)
@@ -664,15 +664,15 @@ void CSWSTrigger::AIUpdate()
         m_nLastHeartbeatScriptTimeOfDay = nNowTime;
     }
 
-    if (m_bTrap != FALSE)
+    if (m_bTrap)
     {
         CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
         CSWSCreature* pPlayer = pServerApp->GetPlayerCreature();
-        if (m_bTrapFlagged == FALSE &&
+        if (!m_bTrapFlagged &&
             (pPlayer == NULL ||
              (m_nFaction != pPlayer->m_pStats->m_nFactionId &&
-              GetReputation(pPlayer->GetId(), 0) < MIN_FRIENDLY_REPUTATION &&
-              m_poidCreatures.Contains(pPlayer->GetId()) == 0)))
+              GetReputation(pPlayer->GetId(), FALSE) < MIN_FRIENDLY_REPUTATION &&
+              !m_poidCreatures.Contains(pPlayer->GetId()))))
         {
             if (m_nAnimation != TRAP_ANIMATION_ACTIVE)
             {
@@ -712,7 +712,7 @@ BOOL CSWSTrigger::GetClosestPointWithinTrigger(const Vector& vPosition,
             vPoint = Vector(fX, fY, 0.0f);
             vOffset = vPosition - vPoint;
             float fDistance = vOffset * vOffset;
-            if (fDistance < fClosestDistance && InTrigger(vPoint) == 1)
+            if (fDistance < fClosestDistance && InTrigger(vPoint) == TRUE)
             {
                 vClosestPoint = vPoint;
                 fClosestDistance = fDistance;
@@ -951,11 +951,11 @@ BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
-    if (bPositionSuccess != FALSE)
+    if (bPositionSuccess)
     {
-        SetPosition(vPosition, 1, 1, 0);
+        SetPosition(vPosition, TRUE, TRUE, FALSE);
     }
-    if (bOrientationSuccess != FALSE)
+    if (bOrientationSuccess)
     {
         SetOrientation(vOrientation);
     }
@@ -1043,7 +1043,7 @@ BOOL CSWSTrigger::SaveTrigger(CResGFF* pRes, CResStruct* pStruct)
     {
         nType = 1;
     }
-    else if (m_bTrap != FALSE)
+    else if (m_bTrap)
     {
         nType = 2;
     }
@@ -1085,7 +1085,7 @@ void CSWSTrigger::RemoveFromArea()
     {
         GetArea()->RemoveObjectFromArea(m_nId);
         GetArea()->RemoveSubArea(this);
-        if (GetArea()->m_pTrapList.Contains(m_nId) == 1)
+        if (GetArea()->m_pTrapList.Contains(m_nId) == TRUE)
         {
             OBJECT_ID oidObject = m_nId;
             CSWSArea* pTrapArea = GetArea();
@@ -1093,7 +1093,7 @@ void CSWSTrigger::RemoveFromArea()
         }
     }
     SetArea(NULL);
-    SetPosition(Vector(0.0f, 0.0f, 0.0f), 1, 1, 0);
+    SetPosition(Vector(0.0f, 0.0f, 0.0f), TRUE, TRUE, FALSE);
 }
 // Dead code: not in the PC executable
 CExoString* CSWSTrigger::GetScriptName(int nScript)
@@ -1116,13 +1116,13 @@ Vector CSWSTrigger::GetFacingPosition()
     ComputeBoundingBox(&fMinimumX, &fMinimumY, &fMaximumX, &fMaximumY);
     vFacing.m_fX = (fMaximumX - fMinimumX) * 0.5f + fMinimumX;
     vFacing.m_fY = (fMaximumY - fMinimumY) * 0.5f + fMinimumY;
-    vFacing.m_fZ = GetArea()->ComputeHeight(vFacing, 1, NULL);
+    vFacing.m_fZ = GetArea()->ComputeHeight(vFacing, TRUE, NULL);
     return vFacing;
 }
 // PC 0x0058CE40  Xbox 0x00203310
 BOOL CSWSTrigger::InTrigger(const Vector& vPosition)
 {
-    if (m_bTrap != FALSE)
+    if (m_bTrap)
     {
         Vector vOffset = vPosition - m_vPosition;
         if (vOffset * vOffset <= m_fTrapRadiusRange * m_fTrapRadiusRange)
@@ -1217,7 +1217,7 @@ void CSWSTrigger::LoadTriggerGeometry(CResGFF* pRes, CResList& list)
     m_pPolygonPointOrder = new unsigned long[m_nVertices];
     for (i = 0; i < m_nVertices; i++)
     {
-        if (pRes->GetListElement(&stPoint, &list, i) != 0 &&
+        if (pRes->GetListElement(&stPoint, &list, i) &&
             pRes->GetElementType(&stPoint) == 3)
         {
             Vector vPoint;

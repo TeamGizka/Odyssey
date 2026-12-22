@@ -6,7 +6,7 @@ unsigned char* CAuroraLayeredTexture::GetTextureDataPtr()
     {
         return m_pRes->GetPLTDataPtr();
     }
-    return 0;
+    return NULL;
 }
 // PC 0x0070DA60  Xbox 0x002F7CC0
 BOOL CAuroraLayeredTexture::GetTextureAttrib(unsigned long* pnWidth,
@@ -69,7 +69,7 @@ unsigned char* CAuroraLayeredTexture::GetPtrToResHelperInfo()
         GetTextureAttrib(&nWidth, &nHeight, &nReserved);
         return (nPLTDataPtr + 2 * (nHeight * nWidth)) + 4;
     }
-    return 0;
+    return NULL;
 }
 // PC 0x0070DD60  Xbox 0x002F7FC0
 CAuroraLayeredTexture::CAuroraLayeredTexture(CResRef cResRef, BOOL bRequest)

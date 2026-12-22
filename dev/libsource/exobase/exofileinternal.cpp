@@ -226,7 +226,7 @@ unsigned long CExoFileInternal::Read(void* data, unsigned long size,
                 g_sErrorString.Format("%sFile handle failed to reopen\n",
                                       g_sErrorString.CStr(), nAttempt);
             }
-            ++nAttempt;
+            nAttempt++;
         }
         if (nBytesRead != nExpected)
         {
@@ -307,7 +307,7 @@ unsigned long CExoFileInternal::Write(const void* data, unsigned long size,  // 
                 g_sErrorString.Format("%sFile handle failed to reopen\n",
                                       g_sErrorString.CStr());
             }
-            ++nAttempt;
+            nAttempt++;
         }
         if (nBytesWritten != nExpected)
         {
@@ -339,8 +339,8 @@ DWORD WINAPI AsyncReadThreadProc(LPVOID lpParameter)
 // PC 0x005EBED0  Xbox 0x00138BB0
 CExoFileThread::CExoFileThread()
 {
-    m_bComplete = 0;
-    m_bStop = 0;
+    m_bComplete = FALSE;
+    m_bStop = FALSE;
     m_pFile = NULL;
     m_nBytesRead = 0;
     m_nCount = 0;

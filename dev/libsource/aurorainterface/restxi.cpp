@@ -4,7 +4,7 @@ CResTXI::CResTXI()
 {
     m_bLoaded = FALSE;
     m_nTXISize = 0;
-    m_pTXIData = 0;
+    m_pTXIData = NULL;
     m_bAllocPrefix = TRUE;
 }
 // PC 0x00710DE0  Xbox 0x002FB010
@@ -31,17 +31,17 @@ BOOL CResTXI::OnResourceFreed()
 {
     m_bLoaded = FALSE;
     m_nTXISize = 0;
-    m_pTXIData = 0;
+    m_pTXIData = NULL;
     return TRUE;
 }
 // PC 0x005D4C60
 BOOL CResTXI::OnResourceServiced()
 {
-    if (m_pResource == 0)
+    if (m_pResource == NULL)
     {
         return FALSE;
     }
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

@@ -42,7 +42,7 @@ CLIP::CLIP()
 {
     m_nNumVisemes = 0;
     m_AnimLength = 0.0;
-    m_pLipData = 0;
+    m_pLipData = NULL;
 }
 // PC 0x0070C520  Xbox 0x00149B80
 CLIP::~CLIP()
@@ -60,7 +60,7 @@ BOOL CLIP::LoadLip(CExoString sLip)
 {
     CResRef resRef(sLip);
 
-    SetResRef(resRef, 0);
+    SetResRef(resRef, FALSE);
     if (m_pRes->Demand() == 0)
     {
         return FALSE;

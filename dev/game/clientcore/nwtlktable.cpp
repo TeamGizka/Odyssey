@@ -19,9 +19,9 @@
 // PC 0x00674B40  Xbox 0x0006B920
 unsigned char CSWTlkTable::GetObjectGender()
 {
-    if (m_pTokenObject != 0 && m_pTokenObject->AsSWCObject() != 0 &&
-        m_pTokenObject->AsSWCCreature() != 0 &&
-        m_pTokenObject->AsSWCCreature()->m_pStats != 0)
+    if (m_pTokenObject != NULL && m_pTokenObject->AsSWCObject() != NULL &&
+        m_pTokenObject->AsSWCCreature() != NULL &&
+        m_pTokenObject->AsSWCCreature()->m_pStats != NULL)
     {
         return m_pTokenObject->AsSWCCreature()->m_pStats->m_nGender;
     }
@@ -52,15 +52,15 @@ void CSWTlkTable::GetTokenValue(const CTlkTableToken& token, CExoString& sValue)
     case CTlkTableToken::ALIGNMENT_NAME:
     case CTlkTableToken::ALIGNMENT_NAME_LOWER:
     case CTlkTableToken::ALIGNMENT_STRING:
-        if (m_pTokenObject == 0)
+        if (m_pTokenObject == NULL)
         {
             sValue = g_pAppManager->GetClientExoApp()->GetGUIString(token.m_nTokenValue);
         }
-        else if (m_pTokenObject->AsSWCObject() != 0)
+        else if (m_pTokenObject->AsSWCObject() != NULL)
         {
-            if (m_pTokenObject->AsSWCCreature() != 0)
+            if (m_pTokenObject->AsSWCCreature() != NULL)
             {
-                if (m_pTokenObject->AsSWCCreature()->GetStats() == 0)
+                if (m_pTokenObject->AsSWCCreature()->GetStats() == NULL)
                 {
                     sValue = "NO STATS";
                 }
@@ -183,7 +183,7 @@ void CSWTlkTable::GetTokenValue(const CTlkTableToken& token, CExoString& sValue)
     case CTlkTableToken::PLAYER_NAME:
         {
             CSWCPlayer* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerByPlayerID(m_nPlayerId);
-            if (pPlayer == 0)
+            if (pPlayer == NULL)
                 sValue = g_pAppManager->GetClientExoApp()->GetGUIString(token.m_nTokenValue);
             else
                 sValue = pPlayer->m_sPlayerName;
@@ -198,7 +198,7 @@ void CSWTlkTable::GetTokenValue(const CTlkTableToken& token, CExoString& sValue)
             int nType = token.m_nStrRef[0];
             sValue = g_pTlkTable->GetSimpleString(0);
             CExoInputEventDesc* pEvent = g_pExoInput->GetEvent(nEvent, CExoInput::EVENTCLASS_ANY);
-            if (pEvent != 0)
+            if (pEvent != NULL)
             {
                 if (pEvent->Is2Button() && nType > CSWGuiKeyMapButton::CONTROL_PRIMARY)
                 {

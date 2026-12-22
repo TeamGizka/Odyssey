@@ -107,7 +107,7 @@ void CSWGuiCustomPanel::OnSelectPortraitButton(CSWGuiControl* pControl)
             CSWGuiPortraitCharGen* pPortrait =
                 new CSWGuiPortraitCharGen(m_pManager, m_pCreature);
             pPortrait->SetParentPanel(this, 2);
-            if (m_pCreature->GetAnimationBase() != 0)
+            if (m_pCreature->GetAnimationBase() != NULL)
             {
                 (m_pCreature->GetAnimationBase()->GetModel(CSWCObject::MODEL_SLOT_DEFAULT))
                     ->PlayAnimation("pause2", 1.0f, 0, 0);
@@ -162,7 +162,7 @@ void CSWGuiCustomPanel::OnSelectFeatsButton(CSWGuiControl* pControl)
         int nResult = pControl->m_bSelected;
         if (nResult != 0)
         {
-            pNew = new CSWGuiFeatsCharGen(m_pManager, m_pCreature, 0, 0);
+            pNew = new CSWGuiFeatsCharGen(m_pManager, m_pCreature, FALSE, FALSE);
             pNew->m_pParentPanel = this;
             m_pManager->AddPanel(pNew, CSWGuiManager::PANEL_MODE_MODAL, 1);
         }
@@ -180,7 +180,7 @@ void CSWGuiCustomPanel::OnSelectSkillsButton(CSWGuiControl* pControl)
         int nResult = pControl->m_bSelected;
         if (nResult != 0)
         {
-            pNew = new CSWGuiSkillsCharGen(m_pManager, m_pCreature, 0);
+            pNew = new CSWGuiSkillsCharGen(m_pManager, m_pCreature, FALSE);
             pNew->m_pParentPanel = this;
             m_pManager->AddPanel(pNew, CSWGuiManager::PANEL_MODE_MODAL, 1);
         }
@@ -198,7 +198,7 @@ void CSWGuiCustomPanel::OnSelectAbilitiesButton(CSWGuiControl* pControl)
         int nResult = pControl->m_bSelected;
         if (nResult != 0)
         {
-            pNew = new CSWGuiAbilitiesCharGen(m_pManager, m_pCreature, 0);
+            pNew = new CSWGuiAbilitiesCharGen(m_pManager, m_pCreature, FALSE);
             pNew->m_pParentPanel = this;
             m_pManager->AddPanel(pNew, CSWGuiManager::PANEL_MODE_MODAL, 1);
         }
@@ -338,10 +338,10 @@ void CSWGuiCustomPanel::OnCancelPressed(CSWGuiControl* pControl)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(1);
+        pMessageBox->SetAllowCancel(TRUE);
         pMessageBox->SetMessage(48541);
         pMessageBox->SetCallback(
-            this, (CSWGuiEventHandler)&CSWGuiCustomPanel::ConfirmCancel, 0);
+            this, (CSWGuiEventHandler)&CSWGuiCustomPanel::ConfirmCancel, NULL);
         m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
     }
     else

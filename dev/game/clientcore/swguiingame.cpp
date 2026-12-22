@@ -453,7 +453,7 @@ void CSWGuiMessageBox::HandleInputEvent(int nEvent, int nState)  // PC 0x006250F
         SetModal(0);
         m_pManager->PopModalPanel();
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-        if (m_pCallbackObject != 0 && m_pCallback != 0)
+        if (m_pCallbackObject != NULL && m_pCallback != 0)
             (m_pCallbackObject->*m_pCallback)(m_pCallbackControl);
         }
     }
@@ -492,7 +492,7 @@ void CSWGuiMessageBox::HandleInputEvent(int nEvent, int nState)  // PC 0x006250F
             SetModal(0);
             m_pManager->PopModalPanel();
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            if (m_pCallbackObject != 0 && m_pCallback != 0)
+            if (m_pCallbackObject != NULL && m_pCallback != 0)
                 (m_pCallbackObject->*m_pCallback)(m_pCallbackControl);
             break;
         }
@@ -817,11 +817,11 @@ void CSWGuiMessageBox::OnPanelAdded()
 #ifdef _XBOX
         g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, 0);
+        g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GUI, FALSE);
 #endif
     }
 #ifndef _XBOX
-    SetActiveControl(0, 0);
+    SetActiveControl(NULL, 0);
     SetActiveControl(&m_btnOk, 0);
     CSWGuiExtent cExtent = m_cExtent;
     CSWGuiExtent cButtonExtent;
@@ -856,7 +856,7 @@ void CSWGuiMessageBox::OnPanelRemoved()
 #ifdef _XBOX
         g_pAppManager->m_pClientExoApp->SetInputClass(m_nPreviousInputClass);
 #else
-        g_pAppManager->m_pClientExoApp->SetInputClass(m_nPreviousInputClass, 1);
+        g_pAppManager->m_pClientExoApp->SetInputClass(m_nPreviousInputClass, TRUE);
 #endif
 #ifndef _XBOX
     g_pGuiMan->RestoreOldMousePosition();
@@ -875,7 +875,7 @@ void CSWGuiControllerLossBox::OnAccept(CSWGuiControl* pControl)
 void CSWGuiMessageBox::OnDeath(CSWGuiControl* pControl)
 {
     SWGUIINGAME_TRACE();
-    g_pAppManager->m_pClientExoApp->SetEndGamePending(1, 0.0f, 1);
+    g_pAppManager->m_pClientExoApp->SetEndGamePending(TRUE, 0.0f, TRUE);
 }
 
 #ifndef _XBOX
@@ -907,7 +907,7 @@ void CSWGuiStatusSummary::HandleInputEvent(int nEvent, int nState)
 #ifdef _XBOX
             g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
 #else
-            g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, 1);
+            g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             if (!m_bWasPaused)
@@ -1376,8 +1376,8 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager)
 #endif
     m_bAccepted = 0;
     m_pCallback = 0;
-    m_pCallbackObject = 0;
-    m_pCallbackControl = 0;
+    m_pCallbackObject = NULL;
+    m_pCallbackControl = NULL;
     m_nPreviousInputClass = 0;
 #ifndef _XBOX
     m_bFocusOk = FALSE;
@@ -1414,21 +1414,21 @@ void CSWGuiMessageBox::SetMessage(CExoString sMessage)
 // PC 0x00627220  Xbox 0x0004E800
 void CSWGuiControllerLossBox::OnPanelAdded()
 {
-    SetAllowCancel(0);
+    SetAllowCancel(FALSE);
     SetMessage(STRREF_CONTROLLER_LOST);
     m_pCallbackObject = this;
     m_pCallback = (CSWGuiHandler)&CSWGuiControllerLossBox::OnAccept;
-    m_pCallbackControl = 0;
+    m_pCallbackControl = NULL;
     CSWGuiMessageBox::OnPanelAdded();
 }
 // PC 0x00627260  Xbox 0x0004E960
 void CSWGuiMessageBox::DisplayDeathMessage()
 {
-    SetAllowCancel(0);
+    SetAllowCancel(FALSE);
     SetMessage(42351);
     m_pCallbackObject = this;
     m_pCallback = (CSWGuiHandler)&CSWGuiMessageBox::OnDeath;
-    m_pCallbackControl = 0;
+    m_pCallbackControl = NULL;
     m_pManager->AddPanel(this, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
 }
 // PC 0x00628260  Xbox 0x0004FC40
@@ -1458,12 +1458,12 @@ void CSWGuiInGameMessages::HandleInputEvent(int nEvent, int nState)
 #ifdef _XBOX
             if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
 #else
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(0))
+            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(FALSE))
 #endif
 #ifdef _XBOX
                 g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
 #else
-                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, 1);
+                g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
             break;
         }
@@ -1479,7 +1479,7 @@ void CSWGuiInGameMessages::HandleInputEvent(int nEvent, int nState)
             {
                 char szMessage[] = "Pvpfh!kw,!Ekexkh!";
                 nModeIdx = 0;
-                for (unsigned int i = 0; i < sizeof(szMessage) - 1; ++i)
+                for (unsigned int i = 0; i < sizeof(szMessage) - 1; i++)
                     szMessage[i] -= i & 3;
                 {
                     CExoString sMessage(szMessage);
@@ -1615,11 +1615,11 @@ void CSWGuiMessageBox::OnRestart(CSWGuiControl* pControl)
 // Xbox 0x0004E920
 void CSWGuiMessageBox::ShowLoadError(unsigned long nStrRef)
 {
-    SetAllowCancel(0);
+    SetAllowCancel(FALSE);
     SetMessage(nStrRef);
-    g_pExoInput->SetActive(0);
+    g_pExoInput->SetActive(FALSE);
     m_pCallbackObject = this;
     m_pCallback = (CSWGuiHandler)&CSWGuiMessageBox::OnRestart;
-    m_pCallbackControl = 0;
+    m_pCallbackControl = NULL;
 }
 #endif

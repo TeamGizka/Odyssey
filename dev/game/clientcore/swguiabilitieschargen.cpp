@@ -9,7 +9,7 @@
 // PC 0x006F6B60  Xbox 0x0012EE20
 int CSWGuiAbilitiesCharGen::DetermineCostToDecreaseScore(int nScore)
 {
-    if (m_bLevelUp != 0)
+    if (m_bLevelUp)
     {
         return -1;
     }
@@ -30,7 +30,7 @@ int CSWGuiAbilitiesCharGen::DetermineCostToDecreaseScore(int nScore)
 // PC 0x006F6BB0  Xbox 0x0012EE70
 int CSWGuiAbilitiesCharGen::DetermineCostToIncreaseScore(int nScore)
 {
-    if (m_bLevelUp != 0)
+    if (m_bLevelUp)
     {
         return 1;
     }
@@ -53,7 +53,7 @@ CSWGuiAbilitiesCharGen::CSWGuiAbilitiesCharGen(CSWGuiManager* pManager,
     StartLoadFromLayout("ABCHRGEN");
 
     InitControl(m_lblTitle, "MAIN_TITLE_LBL", 1);
-    if (bLevelUp != FALSE)
+    if (bLevelUp)
     {
         m_lblTitle.m_cText.m_cParams.SetStrRef(0x42F);
     }
@@ -165,7 +165,7 @@ CSWGuiAbilitiesCharGen::CSWGuiAbilitiesCharGen(CSWGuiManager* pManager,
     m_aScore[3] = m_pCreature->GetStats()->m_aAbilities[4];
     m_aScore[4] = m_pCreature->GetStats()->m_aAbilities[3];
     m_aScore[5] = m_pCreature->GetStats()->m_aAbilities[5];
-    if (m_bLevelUp != 0)
+    if (m_bLevelUp)
     {
         m_aMinimumScore[0] = m_pCreature->GetStats()->m_aAbilities[0];
         m_aMinimumScore[1] = m_pCreature->GetStats()->m_aAbilities[1];
@@ -175,7 +175,7 @@ CSWGuiAbilitiesCharGen::CSWGuiAbilitiesCharGen(CSWGuiManager* pManager,
         m_aMinimumScore[5] = m_pCreature->GetStats()->m_aAbilities[5];
     }
 #else
-    if (m_bLevelUp != 0)
+    if (m_bLevelUp)
     {
         CSWSCreature* pServerCreature = m_pCreature->GetServerCreature();
         if (pServerCreature != NULL)
@@ -240,7 +240,7 @@ CSWGuiAbilitiesCharGen::CSWGuiAbilitiesCharGen(CSWGuiManager* pManager,
         m_lblMinus[i].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
         m_lblPlus[i].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
 #else
-        if (m_bLevelUp != 0)
+        if (m_bLevelUp)
         {
             m_btnMinus[i].SetVisible(0);
         }
@@ -269,7 +269,7 @@ CSWGuiAbilitiesCharGen::CSWGuiAbilitiesCharGen(CSWGuiManager* pManager,
     m_btnBack.SetFocusable(0);
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
-    if (m_bLevelUp != 0)
+    if (m_bLevelUp)
     {
         if (m_pCreature->m_pStats->GetLevel() % 4 == 0)
         {
@@ -318,7 +318,7 @@ void CSWGuiAbilitiesCharGen::HandleCancelButton()
         m_pParentPanel->SetVisible(1);
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
-        if (m_bLevelUp != 0)
+        if (m_bLevelUp)
         {
             static_cast<CSWGuiLevelUpPanel*>(m_pParentPanel)
                 ->CancelledByChild();
@@ -346,15 +346,15 @@ void CSWGuiAbilitiesCharGen::OnMinusButton()
 {
     int nScore = m_aScore[m_nSelected];
 
-    if (m_bLevelUp != 0 && nScore == m_aMinimumScore[m_nSelected])
+    if (m_bLevelUp && nScore == m_aMinimumScore[m_nSelected])
     {
         return;
     }
-    if (m_bLevelUp == 0 && nScore == 8)
+    if (!m_bLevelUp && nScore == 8)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42180);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
@@ -371,9 +371,9 @@ void CSWGuiAbilitiesCharGen::OnMinusButton()
     CExoString sRemaining(m_nPointsRemaining);
     m_lblRemainingSelections.m_cText.m_cParams.SetText(sRemaining);
     OnEnterPointsButton(&m_btnPoints[m_nSelected]);
-    if ((m_bLevelUp != 0 &&
+    if ((m_bLevelUp &&
          m_aScore[m_nSelected] == m_aMinimumScore[m_nSelected]) ||
-        (m_bLevelUp == 0 && m_aScore[m_nSelected] == 8))
+        (!m_bLevelUp && m_aScore[m_nSelected] == 8))
     {
 #ifdef _XBOX
         m_lblMinus[m_nSelected].SetVisible(0);
@@ -396,11 +396,11 @@ void CSWGuiAbilitiesCharGen::OnPlusButton()
     {
         BOOL bLevelUp = m_bLevelUp;
 
-        if (bLevelUp != FALSE || m_aScore[m_nSelected] != 18)
+        if (bLevelUp || m_aScore[m_nSelected] != 18)
         {
             int nScore = m_aScore[m_nSelected];
             int nCost = DetermineCostToIncreaseScore(nScore);
-            if (nRemaining - nCost >= 0 && (bLevelUp != FALSE || nScore < 18))
+            if (nRemaining - nCost >= 0 && (bLevelUp || nScore < 18))
             {
                 m_nPointsRemaining =
                     nRemaining - DetermineCostToIncreaseScore(nScore);
@@ -412,7 +412,7 @@ void CSWGuiAbilitiesCharGen::OnPlusButton()
             CExoString sRemaining(m_nPointsRemaining);
             m_lblRemainingSelections.m_cText.m_cParams.SetText(sRemaining);
             OnEnterPointsButton(&m_btnPoints[m_nSelected]);
-            if (m_bLevelUp == 0)
+            if (!m_bLevelUp)
             {
                 if (m_aScore[m_nSelected] == 18)
                 {
@@ -434,7 +434,7 @@ void CSWGuiAbilitiesCharGen::OnPlusButton()
         {
             CSWGuiMessageBox* pMessageBox =
                 g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-            pMessageBox->SetAllowCancel(0);
+            pMessageBox->SetAllowCancel(FALSE);
             pMessageBox->SetMessage(42181);
             pMessageBox->SetCallback(NULL, NULL, NULL);
             m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
@@ -542,7 +542,7 @@ void CSWGuiAbilitiesCharGen::OnAcceptButton()
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
-        pMessageBox->SetAllowCancel(0);
+        pMessageBox->SetAllowCancel(FALSE);
 #ifdef _XBOX
         pMessageBox->SetMessage(41816);
 #else
@@ -559,7 +559,7 @@ void CSWGuiAbilitiesCharGen::OnAcceptButton()
 // PC 0x006F6E70  Xbox 0x0012EF60
 void CSWGuiAbilitiesCharGen::CompletePanel()
 {
-    if (m_bLevelUp != 0)
+    if (m_bLevelUp)
     {
         static_cast<CSWGuiLevelUpPanel*>(m_pParentPanel)
             ->NewAbilityScores(m_aScore[0], m_aScore[5], m_aScore[4],
@@ -573,14 +573,14 @@ void CSWGuiAbilitiesCharGen::CompletePanel()
         m_pCreature->m_pStats->SetINTBase(m_aScore[4]);
         m_pCreature->m_pStats->SetWISBase(m_aScore[3]);
         m_pCreature->m_pStats->SetCONBase(m_aScore[2]);
-        m_pCreature->m_pStats->SetDEXBase(m_aScore[1], 1);
+        m_pCreature->m_pStats->SetDEXBase(m_aScore[1], TRUE);
         m_pCreature->m_pStats->m_nCreationStage = 0;
     }
     m_pManager->PopModalPanel();
     m_pParentPanel->SetVisible(1);
     m_bDeferredRemoval = 0;
     m_nExitState = EXITSTATE_DELETE;
-    if (m_bLevelUp != 0)
+    if (m_bLevelUp)
     {
         static_cast<CSWGuiLevelUpPanel*>(m_pParentPanel)
             ->AbilitySelectionCompleted();
@@ -632,7 +632,7 @@ void CSWGuiAbilitiesCharGen::OnRecommendButton()
     CSWClass* pClass;
     int i;
 
-    if (m_bLevelUp != 0)
+    if (m_bLevelUp)
     {
         nLevel = m_pCreature->m_pStats->GetNumClasses() - 1;
         pClass = &g_pRules->m_lstClasses[m_pCreature->m_pStats->GetClass(nLevel)];
@@ -680,7 +680,7 @@ void CSWGuiAbilitiesCharGen::OnRecommendButton()
             CExoString sScore(m_aScore[i]);
             m_btnPoints[i].m_cText.m_cParams.SetText(sScore);
         }
-        if (m_bLevelUp != 0)
+        if (m_bLevelUp)
         {
 #ifdef _XBOX
             m_lblMinus[i].SetVisible(m_aScore[i] != m_aMinimumScore[i]);

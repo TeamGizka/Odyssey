@@ -258,7 +258,7 @@ void Material::SetMaterialColor(Vector vColor, float fAlpha)
 // PC 0x0047B0C0  Xbox 0x002D17E0
 unsigned char Material::HasBumpyShinyMap()
 {
-    return AsTexture(m_pEnvMap) != 0 && AsTexture(m_pEnvMap)->IsCubeMap() != 0;
+    return AsTexture(m_pEnvMap) != 0 && AsTexture(m_pEnvMap)->IsCubeMap();
 }
 // PC 0x0047B0E0  Xbox 0x002D1800
 unsigned char Material::HasEnvMap()

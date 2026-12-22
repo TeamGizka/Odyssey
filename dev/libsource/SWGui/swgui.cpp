@@ -132,7 +132,7 @@ CSWGuiManager::CSWGuiManager()
     m_fToolTipTimer = 0;
     m_bToolTipShown = 0;
     m_pToolTipControl = NULL;
-    m_bToolTipDisabled = 0;
+    m_bToolTipDisabled = FALSE;
     m_pToolTipDisabledControl = NULL;
     m_pDragControl = NULL;
 #endif
@@ -227,13 +227,13 @@ void CSWGuiManager::GetSafeMargin(int& nX, int& nY)
 // PC 0x00409F00  Xbox 0x002FBBC0
 int CSWGuiManager::LoadGuiSounds()
 {
-    C2DA* p2DA = new C2DA("guisounds", 0);
+    C2DA* p2DA = new C2DA("guisounds", FALSE);
 
     if (p2DA == NULL)
     {
         return 0;
     }
-    if (p2DA->Load2DArray() == 0)
+    if (!p2DA->Load2DArray())
     {
         delete p2DA;
         return 0;
@@ -667,7 +667,7 @@ CExoString CSWGuiPanel::GetFullScreenBG()
 void CSWGuiPanel::ResetFont()
 {
 #ifndef _XBOX
-    if (m_bUseFont != 0)
+    if (m_bUseFont)
     {
         for (int i = 0; i < m_lControls.num; i++)
         {
@@ -1182,7 +1182,7 @@ void CSWGuiManager::UpdateAllFonts()  // PC 0x0040B420
     for (int i = 0; i < m_lPanels.num; i++)
     {
 #ifndef _XBOX
-        if (m_lPanels.element[i]->m_bUseFont != 0)
+        if (m_lPanels.element[i]->m_bUseFont)
         {
             m_lPanels.element[i]->ResetFont();
         }
@@ -1202,7 +1202,7 @@ void CSWGuiManager::UpdateAllFonts()  // PC 0x0040B420
 #ifndef _XBOX
 void CSWGuiManager::DisplayToolTip(const CExoString& sText)  // PC 0x0040B490
 {
-    if (m_bToolTipDisabled == 0)
+    if (!m_bToolTipDisabled)
     {
         if (g_pAppManager->m_pClientExoApp->GetClientOptions()
                 ->m_bEnableTooltips)
@@ -1418,7 +1418,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040C1E0
         SetTemporarilyDisableToolTip(0);
         return;
     }
-    if (m_bToolTipDisabled == 1 && pHit->AsListBox() == NULL &&
+    if (m_bToolTipDisabled == TRUE && pHit->AsListBox() == NULL &&
         pHit != m_pToolTipDisabledControl)
     {
         SetTemporarilyDisableToolTip(0);
@@ -1426,7 +1426,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040C1E0
     CSWGuiControl* pPrev = m_pMouseOverControl;
 
     m_pMouseOverControl = pHit;
-    if (pHit->AsRadioButton() == 0 && m_pMouseOverControl->AsEditBox() == 0)
+    if (pHit->AsRadioButton() == NULL && m_pMouseOverControl->AsEditBox() == NULL)
     {
         CSWGuiPanel* pHitPanel = pPanel;
         CSWGuiControl* pCurrent = m_pMouseOverControl;
@@ -1451,8 +1451,8 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040C1E0
                 CSWGuiControl* pSelectable =
                     m_pMouseOverControl->GetSelectableParent();
 
-                if (pSelectable != NULL && pSelectable->AsRadioButton() == 0 &&
-                    pSelectable->AsEditBox() == 0)
+                if (pSelectable != NULL && pSelectable->AsRadioButton() == NULL &&
+                    pSelectable->AsEditBox() == NULL)
                 {
                     if (pSelectable->m_bFocusable
 #ifndef _XBOX
@@ -1565,7 +1565,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040C1E0
 
     if (pListBox != NULL)
     {
-        if (m_bToolTipDisabled == 1 &&
+        if (m_bToolTipDisabled == TRUE &&
             pListBox->HitCheckMouseLocal(NULL) != m_pToolTipDisabledControl)
         {
             SetTemporarilyDisableToolTip(0);
@@ -1663,7 +1663,7 @@ int CSWGuiManager::HandleZMouse(int nDelta)  // PC 0x0040C650
                 nDelta -= 120;
             }
 
-            if (m_bToolTipDisabled == 1)
+            if (m_bToolTipDisabled == TRUE)
             {
                 SetTemporarilyDisableToolTip(0);
             }
@@ -1677,7 +1677,7 @@ int CSWGuiManager::HandleZMouse(int nDelta)  // PC 0x0040C650
                 nDelta += 120;
             }
 
-            if (m_bToolTipDisabled == 1)
+            if (m_bToolTipDisabled == TRUE)
             {
                 SetTemporarilyDisableToolTip(0);
             }
@@ -1694,7 +1694,7 @@ int CSWGuiManager::HandleZMouse(int nDelta)  // PC 0x0040C650
         {
             pParent = pParent->GetSelectableParent();
         }
-        if (pParent != NULL && pParent->AsButton() != 0 && nDelta != 0)
+        if (pParent != NULL && pParent->AsButton() != NULL && nDelta != 0)
         {
             pParent->HandleInputEvent((nDelta <= 0) + GUIEVENT_MOUSE_WHEEL_UP, 1);
         }
@@ -1722,7 +1722,7 @@ void CSWGuiManager::RemoveToolTip()  // PC 0x0040C150
 #ifndef _XBOX
 void CSWGuiManager::ResetToolTipTimer()  // PC 0x0040B4D0
 {
-    if (m_bToolTipDisabled == 0)
+    if (!m_bToolTipDisabled)
     {
         if (g_pAppManager->m_pClientExoApp->GetClientOptions()
                 ->m_bEnableTooltips)
@@ -1788,7 +1788,7 @@ CSWGuiPanel::CSWGuiPanel(CSWGuiManager* pManager)
     m_fAlpha = 1.0f;
     m_nOpenSound = -1;
 #ifndef _XBOX
-    m_bUseFont = 1;
+    m_bUseFont = TRUE;
 #endif
 }
 #ifndef _XBOX
@@ -1910,7 +1910,7 @@ void CSWGuiPanel::OnPanelAdded()
                     pOver->HandleMouseOver(1);
                     if (m_pActiveControl != NULL && pOver != m_pActiveControl)
                     {
-                        if (pOver->AsButton() != 0 && pOver->m_bFocusable)
+                        if (pOver->AsButton() != NULL && pOver->m_bFocusable)
                         {
                             m_pActiveControl->HandleInputEvent(1, 1);
                         }
@@ -2367,12 +2367,12 @@ void CSWGuiManager::Update(float fElapsed)
             {
                 pPanels->DelIndex(i--);
             }
-            ++i;
+            i++;
         }
         while (i < nPanels);
     }
     int nModalPanels = m_lModalPanels.num;
-    for (int k = 0; k < nModalPanels; ++k)
+    for (int k = 0; k < nModalPanels; k++)
     {
         CSWGuiPanel* pPanel = m_lModalPanels.element[k];
         if (pPanel != NULL)
@@ -2387,7 +2387,7 @@ void CSWGuiManager::Update(float fElapsed)
             m_lModalPanels.DelIndex(k--);
         }
     }
-    for (int j = m_lPanels.num - 1; j >= 0; --j)
+    for (int j = m_lPanels.num - 1; j >= 0; j--)
     {
         CSWGuiPanel* pPanel = m_lPanels.element[j];
         if (!pPanel->m_bDeferredRemoval)

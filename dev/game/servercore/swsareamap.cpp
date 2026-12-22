@@ -34,7 +34,7 @@ void CSWSAreaMap::Initialize(BOOL bEnabled, int nMapWidth, unsigned long nNorthA
                              float fWorldY2, int nMapX1, int nMapY1,
                              int nMapX2, int nMapY2, int nZoom)
 {
-    if (bEnabled != FALSE)
+    if (bEnabled)
     {
         if (nMapWidth > 88 || nMapWidth == 0)
         {

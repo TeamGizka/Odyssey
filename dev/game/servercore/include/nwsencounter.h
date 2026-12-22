@@ -31,8 +31,8 @@ public:
         m_fChallengeRating = 0.0f;
         m_fCreaturePoints = 0.0f;
         m_bSingleSpawn = FALSE;
-        m_bSpawned = 0;
-        m_bSelected = 0;
+        m_bSpawned = FALSE;
+        m_bSelected = FALSE;
     }
     ~CEncounterListEntry() {}  // PC 0x004015A0
     CEncounterListEntry& operator=(const CEncounterListEntry& other);

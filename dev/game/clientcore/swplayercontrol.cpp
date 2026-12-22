@@ -30,8 +30,8 @@ float turbospeed = 15.0f;
 int CSWPlayerControl::Initialize()
 {
     m_oidPlayer = OBJECT_INVALID;
-    m_pCamera = 0;
-    m_bEnabled = 0;
+    m_pCamera = NULL;
+    m_bEnabled = FALSE;
     return 0;
 }
 // PC 0x006792E0  Xbox 0x000938B0
@@ -43,9 +43,9 @@ void CSWPlayerControl::SetEnabled(BOOL bEnabled)
         CSWCCreature* pCreature =
             g_pAppManager->m_pClientExoApp->GetCreatureByGameObjectID(
                 m_oidPlayer);
-        if (pCreature != 0)
+        if (pCreature != NULL)
         {
-            if (m_bEnabled != 0)
+            if (m_bEnabled)
             {
                 pCreature->SwitchMode(CSWCCreature::MODE_SWDRIVE);
             }
@@ -65,18 +65,18 @@ void CSWPlayerControl::SetPlayer(OBJECT_ID oidPlayer)
         pClientExoApp = g_pAppManager->GetClientExoApp();
         CSWCCreature* pCreature =
             pClientExoApp->GetCreatureByGameObjectID(m_oidPlayer);
-        if (pCreature != 0)
+        if (pCreature != NULL)
         {
             pCreature->SwitchMode(CSWCCreature::MODE_DEFAULT);
         }
     }
     m_oidPlayer = oidPlayer;
-    if (oidPlayer != OBJECT_INVALID && m_bEnabled != 0)
+    if (oidPlayer != OBJECT_INVALID && m_bEnabled)
     {
         pClientExoApp = g_pAppManager->GetClientExoApp();
         CSWCCreature* pCreature =
             pClientExoApp->GetCreatureByGameObjectID(oidPlayer);
-        if (pCreature != 0)
+        if (pCreature != NULL)
         {
             pCreature->SwitchMode(CSWCCreature::MODE_SWDRIVE);
         }
@@ -145,7 +145,7 @@ float CSWPlayerControlCamRelative::GetMaxSpeed()
         return turbospeed;
     }
 
-    if (GetPlayer() != 0)
+    if (GetPlayer() != NULL)
     {
         g_pAppManager->m_pClientExoApp->GetSWParty();
         CSWCCreature* pCreature = GetPlayer();
@@ -178,15 +178,15 @@ void CSWPlayerControlCamRelative::ResetDriveAcceleration()
 CSWPlayerControl::CSWPlayerControl()
 {
     m_oidPlayer = OBJECT_INVALID;
-    m_pCamera = 0;
-    m_bEnabled = 0;
+    m_pCamera = NULL;
+    m_bEnabled = FALSE;
 }
 // Dead code: not in the PC executable
 CSWPlayerControl::CSWPlayerControl(OBJECT_ID oidPlayer, CAurCamera* pCamera)
 {
     m_oidPlayer = OBJECT_INVALID;
-    m_pCamera = 0;
-    m_bEnabled = 0;
+    m_pCamera = NULL;
+    m_bEnabled = FALSE;
     SetPlayer(oidPlayer);
     m_pCamera = pCamera;
 }
@@ -207,7 +207,7 @@ inline Vector CSWPlayerControlCamRelative::GetAcceleration(
     CSWMGPhysicsState& state, const Vector& vTarget)
 {
     float fAcceleration;
-    if (GetPlayer() != 0)
+    if (GetPlayer() != NULL)
     {
         CSWCCreature* pCreature = GetPlayer();
         fAcceleration = pCreature->GetDriveAcceleration();
@@ -385,7 +385,7 @@ int CSWPlayerControlCamRelative::Control(float fTimeStep)
                     CSWSCreature* pTarget = g_pAppManager->GetServerExoApp()->
                         GetCreatureByGameObjectID(oidTarget);
                     if (pTarget != NULL &&
-                        pServerPlayer->GetReputation(pTarget->GetId(), 0) <=
+                        pServerPlayer->GetReputation(pTarget->GetId(), FALSE) <=
                             CSWSObject::MAX_HOSTILE_REPUTATION &&
                         !pPlayer->IsDriveAnimationBlocked())
                     {

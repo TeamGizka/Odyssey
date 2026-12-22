@@ -143,7 +143,7 @@ void CServerInfo::SetModuleName(const CExoString& sModuleName)
 }
 // PC 0x0054EB10  Xbox 0x000B6910
 CServerInfo::CServerInfo()
-    : m_bSuppressBaseServerVault(0)
+    : m_bSuppressBaseServerVault(FALSE)
 {
     m_nDataChangedFlags = 0;
     m_nServerMode = 0;

@@ -114,7 +114,7 @@ BOOL CExoIniInternal::ReadIniEntry(CExoString& sValue, const CExoString& sFile,
             pStart = sLine;
         }
 
-        ++pStart;
+        pStart++;
 
         if (strcmp(pStart, szSection) == 0)
         {
@@ -243,7 +243,7 @@ BOOL CExoIniInternal::WriteIniEntry(const CExoString& sValue,
             pStart = sLine;
         }
 
-        ++pStart;
+        pStart++;
 
         if (strcmp(pStart, szSection) == 0)
         {

@@ -177,7 +177,7 @@ int CSWSExpression::ParseString(CExoString sPattern)
 {
     int nDepth = 0;
 
-    if (m_bCaseSensitive == FALSE)
+    if (!m_bCaseSensitive)
     {
         sPattern = sPattern.LowerCase();
     }
@@ -349,7 +349,7 @@ BOOL CSWSExpression::TestString(const CExoString& sString, BOOL bCapture)
 {
     CExoString sText;
 
-    if (m_bCaseSensitive == FALSE)
+    if (!m_bCaseSensitive)
     {
         sText = sString.LowerCase();
     }
@@ -383,7 +383,7 @@ BOOL CSWSExpression::TestString(const CExoString& sString, BOOL bCapture)
             bBacktrack = TRUE;
             if (nPos == nLength)
             {
-                if (bCapture != FALSE)
+                if (bCapture)
                 {
                     for (int j = 0; j < m_aStored.num; j++)
                     {

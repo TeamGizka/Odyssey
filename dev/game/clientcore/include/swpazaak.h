@@ -27,7 +27,7 @@ struct CPazaakCard
         {
             return 0;
         }
-        if (m_nType >= 12 && m_nType < 18 && m_bFlipped != FALSE)
+        if (m_nType >= 12 && m_nType < 18 && m_bFlipped)
         {
             return -s_pnPazaakCardValues[m_nType];
         }

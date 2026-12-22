@@ -126,7 +126,7 @@ public:
     void SetOptionsData(const KOTOR_LAUNCH_OPTIONS_DATA& cOptionsData)  // Xbox 0x0001C530
     {
         m_cOptionsData = cOptionsData;
-        m_bOptionsDataValid = 1;
+        m_bOptionsDataValid = TRUE;
     }
 
     bool GetRenderQA() { return m_bRenderQA; }
@@ -237,7 +237,7 @@ inline KOTOR_LAUNCH_DATA::KOTOR_LAUNCH_DATA()
     m_nStoryHint = 0;
     m_nHintTimer1 = 0;
     m_nHintTimer2 = 0;
-    m_bOptionsDataValid = 0;
+    m_bOptionsDataValid = FALSE;
     m_nCurrentSessionStartFILETIME = g_nCurrentSessionStartFILETIME;
 }
 

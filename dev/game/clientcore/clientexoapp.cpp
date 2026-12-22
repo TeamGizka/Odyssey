@@ -154,7 +154,7 @@ CSWCModule* CClientExoApp::GetModule()
 // PC 0x0063E7F0
 CExoLocString* CClientExoApp::GetModuleDescription()
 {
-    return 0;
+    return NULL;
 }
 // PC 0x005ED540  Xbox 0x0001B400
 CSWCCreature* CClientExoApp::GetPlayerCreature()
@@ -488,7 +488,7 @@ int CClientExoApp::SetVideoMode(unsigned long nVideoMode)  // PC 0x005ED8D0
 // PC 0x005ED8F0
 int CClientExoApp::SetTexturePack(unsigned char nTexturePack)
 {
-    return m_pcExoAppInternal->SetTexturePack(nTexturePack, 1);
+    return m_pcExoAppInternal->SetTexturePack(nTexturePack, TRUE);
 }
 // PC 0x005ED910  Xbox 0x0001B780
 CSoundSetList* CClientExoApp::GetSoundSetList()
@@ -654,13 +654,13 @@ CSWMiniGameObjectArray* CClientExoApp::GetMGOArray()
 CSWMiniGame* CClientExoApp::GetMiniGame()
 {
     CSWCModule* pModule = m_pcExoAppInternal->GetModule();
-    if (pModule != 0)
+    if (pModule != NULL)
     {
         return pModule->GetMiniGame();
     }
     else
     {
-        return 0;
+        return NULL;
     }
 }
 // PC 0x005EDB20
@@ -804,7 +804,7 @@ int CClientExoApp::GetDialogModelsSent()
 int CClientExoApp::GetClientRangedAnimation(OBJECT_ID oidAttacker, int nAttackType, BOOL bOverride,
                                             int nOverrideAnimation)
 {
-    return m_pcExoAppInternal->GetClientRangedAnimation(oidAttacker, nAttackType, 0, 0);
+    return m_pcExoAppInternal->GetClientRangedAnimation(oidAttacker, nAttackType, FALSE, 0);
 }
 // PC 0x005EDCE0  Xbox 0x0001BB10
 int CClientExoApp::GetClientMeleeAnimation(OBJECT_ID oidAttacker, OBJECT_ID oidTarget,
@@ -1075,7 +1075,7 @@ unsigned char CClientExoApp::GetLoadStep(int nStep)
 // PC 0x005EE010  Xbox 0x0001BEC0
 void CClientExoApp::ClearEnemySighted()
 {
-    m_pcExoAppInternal->m_bEnemySighted = 0;
+    m_pcExoAppInternal->m_bEnemySighted = FALSE;
 }
 // PC 0x005EE020  Xbox 0x0001BED0
 CExoString& CClientExoApp::GetLiveContentName(int nIndex)
@@ -1265,7 +1265,7 @@ int CClientExoApp::PlayMovieQueue(int nFlags)
 int CClientExoApp::GetInFreeLook()  // PC 0x005EE230  Xbox 0x0001BDB0
 {
     CClientExoAppInternal* pInternal = m_pcExoAppInternal;
-    if (pInternal->m_pPlayerControl != 0 &&
+    if (pInternal->m_pPlayerControl != NULL &&
         (pInternal->m_pPlayerControl->GetLeftRight() != 0.0f ||
          pInternal->m_pPlayerControl->GetUpDown() != 0.0f))
     {
@@ -1276,14 +1276,14 @@ int CClientExoApp::GetInFreeLook()  // PC 0x005EE230  Xbox 0x0001BDB0
 #else
 int CClientExoApp::GetInFreeLook()  // PC 0x005EE230  Xbox 0x0001BDB0
 {
-    if (m_pcExoAppInternal->GetModule() == 0 ||
-        m_pcExoAppInternal->GetModule()->m_pModuleCamera == 0)
+    if (m_pcExoAppInternal->GetModule() == NULL ||
+        m_pcExoAppInternal->GetModule()->m_pModuleCamera == NULL)
     {
         return 0;
     }
     CSWCModule* pModule = m_pcExoAppInternal->GetModule();
     return pModule->m_pModuleCamera->GetBehavior(
-               AUR_BEHAVIOR_CAMERA_FREELOOK) != 0;
+               AUR_BEHAVIOR_CAMERA_FREELOOK) != NULL;
 }
 #endif
 // PC 0x005EE280
@@ -1345,7 +1345,7 @@ CClientExoApp::~CClientExoApp()
 // PC 0x005EE380  Xbox 0x0001C2A0
 void CClientExoApp::RemoveMoveToModuleMovies()
 {
-    m_pcExoAppInternal->m_aMoveToModuleMovies.RemoveAll(0);
+    m_pcExoAppInternal->m_aMoveToModuleMovies.RemoveAll(FALSE);
 }
 
 #ifdef _XBOX

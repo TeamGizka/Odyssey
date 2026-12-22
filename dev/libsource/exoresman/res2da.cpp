@@ -4,7 +4,7 @@ CRes2DA::CRes2DA()
 {
     m_bLoaded = FALSE;
     m_n2DASize = 0;
-    m_p2DAData = 0;
+    m_p2DAData = NULL;
     m_p2DAHeader = 0;
     m_bPacked = FALSE;
 }
@@ -37,7 +37,7 @@ BOOL CRes2DA::OnResourceFreed()
 {
     m_bLoaded = FALSE;
     m_n2DASize = 0;
-    m_p2DAData = 0;
+    m_p2DAData = NULL;
     m_p2DAHeader = 0;
     m_bPacked = FALSE;
     return TRUE;
@@ -46,12 +46,12 @@ BOOL CRes2DA::OnResourceFreed()
 BOOL CRes2DA::OnResourceServiced()
 {
     unsigned long* pData = (unsigned long*)m_pResource;
-    if (pData == 0)
+    if (pData == NULL)
     {
         return FALSE;
     }
 
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

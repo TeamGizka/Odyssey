@@ -22,7 +22,7 @@ void CSWCAnimBase::SetWieldLimited(BOOL bLimited)
 // PC 0x0069CD80  Xbox 0x000C8B90
 void CSWCAnimBase::AttachToScene(CAurScene* pScene)
 {
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
         m_pModel->AttachToScene((Scene*)pScene);
     }
@@ -32,7 +32,7 @@ CAurObject* CSWCAnimBase::GetModel(unsigned char nSlot)
 {
     if (nSlot != MODEL_SLOT_MAIN)
     {
-        return 0;
+        return NULL;
     }
     return m_pModel;
 }
@@ -43,7 +43,7 @@ BOOL CSWCAnimBase::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
     char sNewName[20];
     char sOldName[20];
 
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -52,7 +52,7 @@ BOOL CSWCAnimBase::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
     strlwr(sNewName);
     strlwr(sOldName);
     m_pModel->ReplaceTexture(sOldName, sNewName);
-    if (bRemember != FALSE)
+    if (bRemember)
     {
         m_resTexture = sNew;
         m_bPaletteReplaced = FALSE;
@@ -66,7 +66,7 @@ BOOL CSWCAnimBase::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
     char sNewName[20];
     char sOldName[20];
 
-    if (m_pModel == 0 || nModel != 0xFF)
+    if (m_pModel == NULL || nModel != 0xFF)
     {
         return FALSE;
     }
@@ -75,7 +75,7 @@ BOOL CSWCAnimBase::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
     strlwr(sNewName);
     strlwr(sOldName);
     m_pModel->ReplaceTexture(sOldName, sNewName);
-    if (bRemember != FALSE)
+    if (bRemember)
     {
         m_resTexture = sNew;
         m_bPaletteReplaced = FALSE;
@@ -91,7 +91,7 @@ BOOL CSWCAnimBase::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
     char sOldName[20];
     char sNewName[20];
 
-    if (m_pModel == 0 || nModel != 0xFF)
+    if (m_pModel == NULL || nModel != 0xFF)
     {
         return FALSE;
     }
@@ -119,7 +119,7 @@ BOOL CSWCAnimBase::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
     char sOldName[20];
     char sNewName[20];
 
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -141,11 +141,11 @@ BOOL CSWCAnimBase::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
 // PC 0x0069D0A0  Xbox 0x000C8F10
 BOOL CSWCAnimBase::RestoreTexture()
 {
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
-    if (m_bPaletteReplaced != FALSE)
+    if (m_bPaletteReplaced)
     {
         CResRef sTexture("");
         ReplaceTexture(MODEL_SLOT_MAIN, sTexture, m_resTexture,
@@ -156,11 +156,11 @@ BOOL CSWCAnimBase::RestoreTexture()
 // PC 0x0069D100  Xbox 0x000C8F70
 BOOL CSWCAnimBase::RestoreTexture(unsigned char nModel)
 {
-    if (m_pModel == 0 || nModel != MODEL_SLOT_MAIN)
+    if (m_pModel == NULL || nModel != MODEL_SLOT_MAIN)
     {
         return FALSE;
     }
-    if (m_bPaletteReplaced != FALSE)
+    if (m_bPaletteReplaced)
     {
         CResRef sTexture("");
         ReplaceTexture(MODEL_SLOT_MAIN, sTexture, m_resTexture,
@@ -177,7 +177,7 @@ float CSWCAnimBase::GetAnimationTime(unsigned short nAnimation)
     float fLength;
     CExoString sName = GetAnimationName(nAnimation);
 
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
         m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength);
         if (fTime > 0.0f)
@@ -194,7 +194,7 @@ float CSWCAnimBase::GetAnimationLength(unsigned short nAnimation)
     float fLength;
     CExoString sName = GetAnimationName(nAnimation);
 
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
         m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength);
         if (fLength > 0.0f)
@@ -210,7 +210,7 @@ BOOL CSWCAnimBase::GetOverlayAnimationPlaying(unsigned short nAnimation)
     float fTime;
     float fLength;
 
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -224,17 +224,17 @@ BOOL CSWCAnimBase::GetOverlayAnimation(unsigned short nAnimation)
     float fTime;
     float fLength;
 
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
     CExoString sName = GetAnimationName(nAnimation);
-    return m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength) != 0;
+    return m_pModel->GetAnimation((char*)sName.CStr(), &fTime, &fLength) != NULL;
 }
 // PC 0x0069D490  Xbox 0x000C9300
 BOOL CSWCAnimBase::AddAnimationFlagInternal(CAurObject* pObject, int nFlag)
 {
-    if (pObject == 0)
+    if (pObject == NULL)
     {
         return FALSE;
     }
@@ -244,7 +244,7 @@ BOOL CSWCAnimBase::AddAnimationFlagInternal(CAurObject* pObject, int nFlag)
 // PC 0x0069D4C0  Xbox 0x000C9330
 BOOL CSWCAnimBase::RemoveAnimationFlagInternal(CAurObject* pObject, int nFlag)
 {
-    if (pObject == 0)
+    if (pObject == NULL)
     {
         return FALSE;
     }
@@ -273,9 +273,9 @@ BOOL CSWCAnimBase::SetAnimationOnSubObject(unsigned char nSubObject,
 BOOL CSWCAnimBase::SetAnimationVisemes(float* pfWeights, float* pfTimes,
                                        int nCount, float fLength)
 {
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
-        if (pfWeights != 0 && pfTimes != 0)
+        if (pfWeights != NULL && pfTimes != NULL)
         {
             m_pModel->PlayOutOfOrderAnimation("talk", pfWeights, pfTimes,
                                               nCount, fLength);
@@ -304,7 +304,7 @@ int CSWCAnimBase::SetAnimationOnSubObjectInternal(CAurObject* pObject,
 // PC 0x0069D5D0  Xbox 0x000C9450
 BOOL CSWCAnimBase::SetOrientation(const Vector& vFacing)
 {
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -314,7 +314,7 @@ BOOL CSWCAnimBase::SetOrientation(const Vector& vFacing)
 // PC 0x0069D640  Xbox 0x000C94D0
 BOOL CSWCAnimBase::SetOrientation(const Quaternion& qOrientation)
 {
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -324,7 +324,7 @@ BOOL CSWCAnimBase::SetOrientation(const Quaternion& qOrientation)
 // PC 0x0069D690  Xbox 0x000C9530
 BOOL CSWCAnimBase::SetPosition(const Vector& vPosition)
 {
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -334,9 +334,9 @@ BOOL CSWCAnimBase::SetPosition(const Vector& vPosition)
 // PC 0x0069D6E0  Xbox 0x000C9580
 void CSWCAnimBase::SetAlwaysRender(BOOL bRender)
 {
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
-        if (bRender != FALSE)
+        if (bRender)
         {
             m_pModel->EnableAlwaysRender();
         }
@@ -349,9 +349,9 @@ void CSWCAnimBase::SetAlwaysRender(BOOL bRender)
 // PC 0x0069D710  Xbox 0x000C95B0
 void CSWCAnimBase::SetInCutscene(BOOL bCutscene)
 {
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
-        if (bCutscene != FALSE)
+        if (bCutscene)
         {
             m_pModel->EnableInCutscene();
         }
@@ -364,11 +364,11 @@ void CSWCAnimBase::SetInCutscene(BOOL bCutscene)
 // PC 0x0069D740  Xbox 0x000C95E0
 void CSWCAnimBase::UnloadModel()
 {
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
-        AttachToScene(0);
+        AttachToScene(NULL);
         delete m_pModel;
-        m_pModel = 0;
+        m_pModel = NULL;
     }
 }
 // PC 0x0069D770  Xbox 0x000C9610
@@ -384,7 +384,7 @@ BOOL CSWCAnimBase::SetEnvMap(int nType, BOOL bRemember, const CResRef& sMap)
 {
     char sName[20];
 
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -397,7 +397,7 @@ BOOL CSWCAnimBase::SetEnvMap(int nType, BOOL bRemember, const CResRef& sMap)
     {
         m_pModel->SetEnvironmentMap("");
     }
-    if (bRemember != FALSE)
+    if (bRemember)
     {
         m_resEnvMap = sMap;
         m_bEnvMap = nType;
@@ -410,7 +410,7 @@ BOOL CSWCAnimBase::SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
 {
     char sName[20];
 
-    if (m_pModel == 0 || nModel != MODEL_SLOT_MAIN)
+    if (m_pModel == NULL || nModel != MODEL_SLOT_MAIN)
     {
         return FALSE;
     }
@@ -423,7 +423,7 @@ BOOL CSWCAnimBase::SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
     {
         m_pModel->SetEnvironmentMap("");
     }
-    if (bRemember != FALSE)
+    if (bRemember)
     {
         m_resEnvMap = sMap;
         m_bEnvMap = nType;
@@ -435,11 +435,11 @@ BOOL CSWCAnimBase::RestoreEnvMap()
 {
     char sName[20];
 
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
-    if (m_bEnvMap != FALSE)
+    if (m_bEnvMap)
     {
         m_resEnvMap.CopyToString(sName);
         m_pModel->SetEnvironmentMap(sName);
@@ -458,7 +458,7 @@ BOOL CSWCAnimBase::AnimationExists(unsigned short nAnimation)
     CExoString sName;
 
     sName = GetAnimationName(nAnimation);
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -470,12 +470,12 @@ BOOL CSWCAnimBase::ApplyShadowBlob(const CExoString& sModel)
 {
     m_pShadowBlob =
         NewCAurObject((char*)sModel.CStr(), "shadowblob", 0, 0);
-    if (m_pShadowBlob == 0)
+    if (m_pShadowBlob == NULL)
     {
         return FALSE;
     }
     m_pShadowBlob->TurnOffShadows();
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
         m_pShadowBlob->AttachToObject(m_pModel, "root", Gob::ATTACH_NO_ORIENTATION);
         m_bShadowBlobShown = TRUE;
@@ -485,21 +485,21 @@ BOOL CSWCAnimBase::ApplyShadowBlob(const CExoString& sModel)
 // PC 0x0069DA70  Xbox 0x000C9950
 void CSWCAnimBase::RemoveShadowBlob()
 {
-    if (m_pShadowBlob != 0)
+    if (m_pShadowBlob != NULL)
     {
-        m_pShadowBlob->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+        m_pShadowBlob->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
         m_pShadowBlob->AttachToScene((Scene*)0);
         delete m_pShadowBlob;
-        m_pShadowBlob = 0;
+        m_pShadowBlob = NULL;
         m_bShadowBlobShown = FALSE;
     }
 }
 // PC 0x0069DAC0  Xbox 0x000C99A0
 void CSWCAnimBase::ShowShadowBlob(BOOL bShow)
 {
-    if (m_pShadowBlob != 0)
+    if (m_pShadowBlob != NULL)
     {
-        if (m_pModel != 0 && (bShow != FALSE || m_bShadowBlobShown == FALSE))
+        if (m_pModel != NULL && (bShow || !m_bShadowBlobShown))
         {
             m_pShadowBlob->AttachToObject(m_pModel, "root", Gob::ATTACH_NO_ORIENTATION);
             m_bShadowBlobShown = TRUE;
@@ -509,11 +509,11 @@ void CSWCAnimBase::ShowShadowBlob(BOOL bShow)
 // PC 0x0069DB10  Xbox 0x000C99F0
 void CSWCAnimBase::HideShadowBlob()
 {
-    if (m_pShadowBlob != 0)
+    if (m_pShadowBlob != NULL)
     {
-        if (m_bShadowBlobShown != FALSE)
+        if (m_bShadowBlobShown)
         {
-            m_pShadowBlob->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+            m_pShadowBlob->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
             m_pShadowBlob->AttachToScene((Scene*)0);
             m_bShadowBlobShown = FALSE;
         }
@@ -525,7 +525,7 @@ void CSWCAnimBase::SetShadowBlobOrientation(const Quaternion& qOrientation)
     Quaternion qCurrent;
     Vector vPosition;
 
-    if (m_pShadowBlob != 0)
+    if (m_pShadowBlob != NULL)
     {
         m_pShadowBlob->GetPartPosition("root", &vPosition, &qCurrent);
         m_pShadowBlob->SetPartPosition("root", vPosition, qOrientation);
@@ -534,7 +534,7 @@ void CSWCAnimBase::SetShadowBlobOrientation(const Quaternion& qOrientation)
 // PC 0x0069DC10  Xbox 0x000C9A30
 void CSWCAnimBase::TurnOnShadows()
 {
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
         m_pModel->TurnOnShadows();
     }
@@ -542,7 +542,7 @@ void CSWCAnimBase::TurnOnShadows()
 // PC 0x0069DC30  Xbox 0x000C9A50
 void CSWCAnimBase::TurnOffShadows()
 {
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
         m_pModel->TurnOffShadows();
     }
@@ -550,7 +550,7 @@ void CSWCAnimBase::TurnOffShadows()
 // PC 0x0069DC50  Xbox 0x000CAD90
 Quaternion CSWCAnimBase::GetOrientation()
 {
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return Quaternion();
     }
@@ -559,7 +559,7 @@ Quaternion CSWCAnimBase::GetOrientation()
 // PC 0x0069DC90  Xbox 0x000C9A70
 void CSWCAnimBase::Lean()
 {
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
         float fYaw = Yaw(m_pModel->GetOrientation());
         float fPitch = Pitch(m_pModel->GetOrientation());
@@ -576,7 +576,7 @@ BOOL CSWCAnimBase::EnableBumpedOutShell(const CResRef& sShell, float fScale)
 {
     char sName[20];
 
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -588,7 +588,7 @@ BOOL CSWCAnimBase::EnableBumpedOutShell(const CResRef& sShell, float fScale)
 // PC 0x0069DDF0  Xbox 0x000C9BF0
 BOOL CSWCAnimBase::DisableBumpedOutShell()
 {
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -598,7 +598,7 @@ BOOL CSWCAnimBase::DisableBumpedOutShell()
 // PC 0x0069DE10  Xbox 0x000C9C20
 BOOL CSWCAnimBase::SetMotionBlur(BOOL bBlur)
 {
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -608,12 +608,12 @@ BOOL CSWCAnimBase::SetMotionBlur(BOOL bBlur)
 // PC 0x0069DE40  Xbox 0x000C9C50
 int CSWCAnimBase::SetMaxMotionBlurLength(float fLength)
 {
-    return m_pModel != 0;
+    return m_pModel != NULL;
 }
 // PC 0x0069DE50  Xbox 0x000C9C60
 void CSWCAnimBase::EnableDistortion()
 {
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
         m_pModel->EnableDistortion();
     }
@@ -621,7 +621,7 @@ void CSWCAnimBase::EnableDistortion()
 // PC 0x0069DE70  Xbox 0x000C9C80
 void CSWCAnimBase::DisableDistortion()
 {
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
         m_pModel->DisableDistortion();
     }
@@ -630,7 +630,7 @@ void CSWCAnimBase::DisableDistortion()
 void CSWCAnimBase::SetGroundTilt(const Vector& vGroundNormal,
                                 const Vector& vFacing)
 {
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
         float fPitch = NWCANIMBASE_GROUND_NORMAL_UP_PITCH - Pitch(vGroundNormal);
         Vector vAxis = cross(zaxis, vGroundNormal);
@@ -649,7 +649,7 @@ static Vector* AllocateVectorArray(int nCount)
 // PC 0x0069DFB0  Xbox 0x000C9DC0
 CSWCAnimBase::CSWCAnimBase()
 {
-    m_pModel = 0;
+    m_pModel = NULL;
     m_nAnimationType = ANIMATION_TYPE_BASE;
     m_nWieldClass = CSWCAnimBase::WIELD_CLASS_NONE;
     m_nAnimSet = 0;
@@ -659,7 +659,7 @@ CSWCAnimBase::CSWCAnimBase()
     m_nPaletteCount = 0;
     m_nPaletteOffset = 0;
     memset(m_anPalette, 0, sizeof(m_anPalette));
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < 5; i++)
     {
         m_abHiliteActive[i] = 0;
         m_abHilitePulse[i] = 0;
@@ -670,7 +670,7 @@ CSWCAnimBase::CSWCAnimBase()
     m_nSpecialWalkAnimation = 0;
     m_bRunLooksAwful = FALSE;
     m_bUseable = TRUE;
-    m_pShadowBlob = 0;
+    m_pShadowBlob = NULL;
     m_bShadowBlobShown = FALSE;
     m_fLean = 0.0f;
     m_nPoweredAnimations = 0;
@@ -679,7 +679,7 @@ CSWCAnimBase::CSWCAnimBase()
 // PC 0x006A03C0  Xbox 0x000CC500
 BOOL CSWCAnimBase::SetOverlayAnimation(unsigned short nAnimation, BOOL bLoop)
 {
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -688,7 +688,7 @@ BOOL CSWCAnimBase::SetOverlayAnimation(unsigned short nAnimation, BOOL bLoop)
 // PC 0x006A03E0  Xbox 0x000CC520
 BOOL CSWCAnimBase::Hilite(const Vector& vColor, unsigned char nModel, BOOL bPulse)
 {
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -705,7 +705,7 @@ BOOL CSWCAnimBase::Hilite(const Vector& vColor, unsigned char nModel, BOOL bPuls
 // PC 0x006A0440
 BOOL CSWCAnimBase::UnHilite(unsigned char nModel)
 {
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -737,7 +737,7 @@ BOOL CSWCAnimBase::LoadModel(const CResRef& sResRef, unsigned char nType)
 
     sResRef.CopyToString(szModel);
     m_pModel = NewCAurObject(szModel, "body", 0, 0);
-    if (m_pModel == 0)
+    if (m_pModel == NULL)
     {
         return FALSE;
     }
@@ -768,7 +768,7 @@ BOOL CSWCAnimBase::LoadModel(const CResRef& sResRef, unsigned char nType)
 
     m_resTexture = sResRef;
     m_bPaletteReplaced = FALSE;
-    ShowShadowBlob(0);
+    ShowShadowBlob(FALSE);
     return TRUE;
 }
 // PC 0x0069E420  Xbox 0x000CA2A0
@@ -779,11 +779,11 @@ BOOL CSWCAnimBase::SetOverlayAnimation(CAurObject* pObject,
     unsigned short nFlags;
     float fSpeed;
 
-    if (pObject == 0)
+    if (pObject == NULL)
     {
         return FALSE;
     }
-    if (bLoop == FALSE)
+    if (!bLoop)
     {
         switch (nAnimation)
         {
@@ -846,8 +846,8 @@ CExoString CSWCAnimBase::GetAnimationName(unsigned short nAnimation)
     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
     C2DA* pAnimations = p2DArrays->m_pAnimations;
 
-    if (pAnimations->GetCExoStringEntry(
-            nClientAnimation, CTwoDimArrays::COL2DA_ANIMATIONS_NAME, &sName) == 0)
+    if (!pAnimations->GetCExoStringEntry(
+            nClientAnimation, CTwoDimArrays::COL2DA_ANIMATIONS_NAME, &sName))
     {
         sName = "";
     }
@@ -896,8 +896,8 @@ CExoString CSWCAnimBase::GetAnimationName(unsigned short nAnimation)
         nClientAnimation = ServerToClientAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
         p2DArrays = g_pRules->m_p2DArrays;
         pAnimations = p2DArrays->m_pAnimations;
-        if (pAnimations->GetCExoStringEntry(
-                nClientAnimation, CTwoDimArrays::COL2DA_ANIMATIONS_NAME, &sName) == 0)
+        if (!pAnimations->GetCExoStringEntry(
+                nClientAnimation, CTwoDimArrays::COL2DA_ANIMATIONS_NAME, &sName))
         {
             sName = "";
         }
@@ -916,7 +916,7 @@ int CSWCAnimBase::SetAnimationInternal(CAurObject* pObject,
     int bResult = FALSE;
     CExoString sName = GetAnimationName(nAnimation);
 
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         if (fSpeed == 0.0f)
         {
@@ -961,7 +961,7 @@ int CSWCAnimBase::SetAnimationInternal(CAurObject* pObject,
         case 10154:
         case 10155:
         case 10302:
-            SetOverlayAnimation(pObject, nAnimation, 1);
+            SetOverlayAnimation(pObject, nAnimation, TRUE);
             bResult = TRUE;
             break;
         }
@@ -971,7 +971,7 @@ int CSWCAnimBase::SetAnimationInternal(CAurObject* pObject,
 // PC 0x0069EB20  Xbox 0x000CAA30
 BOOL CSWCAnimBase::SetAlpha(float fAlpha, unsigned char nModel)
 {
-    if (m_pModel == 0 || nModel != MODEL_SLOT_MAIN)
+    if (m_pModel == NULL || nModel != MODEL_SLOT_MAIN)
     {
         return FALSE;
     }
@@ -994,7 +994,7 @@ BOOL CSWCAnimBase::SetAlpha(float fAlpha, unsigned char nModel)
 // PC 0x0069EC00  Xbox 0x000CAB10
 void CSWCAnimBase::RefreshHilite()
 {
-    if (m_pModel != 0)
+    if (m_pModel != NULL)
     {
         int i;
         for (i = 0; i < 5; i++)
@@ -1004,8 +1004,8 @@ void CSWCAnimBase::RefreshHilite()
                 m_pModel->SetIllumination(m_avHilite[i], 1);
                 m_pModel->SetColorShifting(m_avHilite[i], m_fAlpha, 1);
                 if (m_abHilitePulse[i] != 0 &&
-                    g_pAppManager->m_pClientExoApp->GetModule() != 0 &&
-                    g_pAppManager->m_pClientExoApp->GetModule()->m_pArea != 0)
+                    g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
+                    g_pAppManager->m_pClientExoApp->GetModule()->m_pArea != NULL)
                 {
 
                     g_pAppManager->m_pClientExoApp->GetModule();
@@ -1018,8 +1018,8 @@ void CSWCAnimBase::RefreshHilite()
         {
             m_pModel->SetIllumination(Vector(0.0f, 0.0f, 0.0f), 1);
             m_pModel->SetColorShifting(Vector(1.0f, 1.0f, 1.0f), m_fAlpha, 1);
-            if (g_pAppManager->m_pClientExoApp->GetModule() != 0 &&
-                g_pAppManager->m_pClientExoApp->GetModule()->m_pArea != 0)
+            if (g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
+                g_pAppManager->m_pClientExoApp->GetModule()->m_pArea != NULL)
             {
 
                 g_pAppManager->m_pClientExoApp->GetModule();
@@ -1031,7 +1031,7 @@ void CSWCAnimBase::RefreshHilite()
 BOOL CSWCAnimBase::GetBoundingRect(CAurObject* pObject, CSWGuiExtent& extent)
 {
     CAurCamera* pCamera = g_pAppManager->GetClientExoApp()->GetModuleCamera();
-    if (pCamera != 0 && pObject != 0)
+    if (pCamera != NULL && pObject != NULL)
     {
         Vector vMinimum;
         Vector vMaximum;
@@ -1086,7 +1086,7 @@ unsigned char CSWCAnimBase::GetCenterPoint(Vector& vCenter)
 {
     CAurCamera* pCamera = g_pAppManager->m_pClientExoApp->GetModuleCamera();
     unsigned char nResult = CENTER_POINT_UNAVAILABLE;
-    if (pCamera != 0 && m_pModel != 0)
+    if (pCamera != NULL && m_pModel != NULL)
     {
         Vector vMinimum;
         Vector vMaximum;
@@ -1108,7 +1108,7 @@ unsigned char CSWCAnimBase::GetCenterPoint(Vector& vCenter)
         avCorners[6] = Vector(vMaximum.m_fX, vMinimum.m_fY, vMaximum.m_fZ);
         avCorners[7] = Vector(vMaximum.m_fX, vMaximum.m_fY, vMinimum.m_fZ);
 
-        for (int i = 0; i < 8; ++i)
+        for (int i = 0; i < 8; i++)
         {
             avCorners[i] = qOrientation * avCorners[i] + vPosition;
             vWorldMinimum.m_fX = min(vWorldMinimum.m_fX, avCorners[i].m_fX);

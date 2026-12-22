@@ -31,7 +31,7 @@ BOOL CResNSS::OnResourceFreed()
 {
     m_bLoaded = FALSE;
     m_nNSSSize = 0;
-    m_pNSSData = 0;
+    m_pNSSData = NULL;
     return TRUE;
 }
 // Dead code: not in the PC executable
@@ -45,7 +45,7 @@ BOOL CResNSS::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

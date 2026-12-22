@@ -4,7 +4,7 @@ CResVIS::CResVIS()
 {
     m_bLoaded = FALSE;
     m_nVISSize = 0;
-    m_pVISData = 0;
+    m_pVISData = NULL;
     m_bAllocPrefix = TRUE;
 }
 // PC 0x00710D80  Xbox 0x002FAFB0
@@ -31,17 +31,17 @@ BOOL CResVIS::OnResourceFreed()
 {
     m_bLoaded = FALSE;
     m_nVISSize = 0;
-    m_pVISData = 0;
+    m_pVISData = NULL;
     return TRUE;
 }
 // PC 0x005D4C60  Xbox 0x002FB0A0
 BOOL CResVIS::OnResourceServiced()
 {
-    if (m_pResource == 0)
+    if (m_pResource == NULL)
     {
         return FALSE;
     }
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

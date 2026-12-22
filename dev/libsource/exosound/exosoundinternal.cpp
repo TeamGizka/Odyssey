@@ -216,7 +216,7 @@ CExoSoundInternal::CExoSoundInternal()  // PC 0x005D86E0  Xbox 0x00150C60
     g_bSoundPaused = FALSE;
     m_anSoundMode[0] = CExoSound::CEXOSOUND_MODE_GENERIC;
     m_nSoundMode = 0;
-    m_bPaused = 0;
+    m_bPaused = FALSE;
     m_p3DOneShotStream = NULL;
 }
 #endif
@@ -228,7 +228,7 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)  // PC 0x005D8
     unsigned long nLastTime =
         g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
     CExoLinkedListNode* pPosition;
-    ++m_nOcclusionIdleFrames;
+    m_nOcclusionIdleFrames++;
     if (m_pOcclusionPosition == NULL)
     {
         m_pOcclusionPosition = m_lstPlayingList.GetHeadPos();
@@ -282,7 +282,7 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)  // PC 0x005D8
                             GetObstructionFactor(vSourcePosition, vListenerPosition);
                         pSource->m_vObstructionListenerPosition = vListenerPosition;
                         pSource->m_nObstructionTime = nObstructionTime;
-                        ++m_nObstructionQueries;
+                        m_nObstructionQueries++;
                         if (m_nObstructionQueries > m_nMaxObstructionQueries)
                         {
                             m_nMaxObstructionQueries = m_nObstructionQueries;
@@ -358,7 +358,7 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)  // PC 0x005D8
                             GetObstructionFactor(vSourcePosition, vListenerPosition);
                         pSource->m_vObstructionListenerPosition = vListenerPosition;
                         pSource->m_nObstructionTime = nObstructionTime;
-                        ++m_nObstructionQueries;
+                        m_nObstructionQueries++;
                         if (m_nObstructionQueries > m_nMaxObstructionQueries)
                         {
                             m_nMaxObstructionQueries = m_nObstructionQueries;
@@ -584,7 +584,7 @@ void CExoSoundInternal::SetDialogVolume(float fVolume, BOOL nTemporary)
 #ifndef _XBOX
 void CExoSoundInternal::MuteSound()  // PC 0x005D6A10
 {
-    if (m_bMuted == FALSE)
+    if (!m_bMuted)
     {
         m_nUnMuteFadeTime = 0;
         m_bMuted = TRUE;
@@ -599,7 +599,7 @@ void CExoSoundInternal::MuteSound()  // PC 0x005D6A10
 #ifndef _XBOX
 void CExoSoundInternal::UnMuteSound()  // PC 0x005D6A50
 {
-    if (m_bMuted != FALSE)
+    if (m_bMuted)
     {
         m_nMuteFadeTime = 0;
         m_bMuted = FALSE;
@@ -752,7 +752,7 @@ void CExoSoundInternal::ShutDown()  // PC 0x005D6D30  Xbox 0x0014F230
     while (m_lstPlayingList.GetHeadPos() != NULL)
     {
         CExoSoundSourceInternal* pSource = m_lstPlayingList.GetHead();
-        if (pSource->m_bPlayWhenFree == FALSE)
+        if (!pSource->m_bPlayWhenFree)
         {
             CExoString sMessage;
             pSource->m_cResRef.CopyToString(sMessage);
@@ -764,7 +764,7 @@ void CExoSoundInternal::ShutDown()  // PC 0x005D6D30  Xbox 0x0014F230
         }
         delete pSource;
     }
-    if (g_bDisableSound == FALSE)
+    if (!g_bDisableSound)
     {
         if (m_p3DVoices != NULL)
         {
@@ -816,7 +816,7 @@ BOOL CExoSoundInternal::GetClosestRecentSound(
     while (pPosition != NULL)
     {
         CExoSoundSourceInternal* pSource = m_lstPlayingList.GetAtPos(pPosition);
-        if (pSource != NULL && pSource->m_b3D != 0)
+        if (pSource != NULL && pSource->m_b3D)
         {
             Vector vRecentSoundPosition = pSource->m_vPosition;
             Vector vRecentListenerPosition =
@@ -840,7 +840,7 @@ BOOL CExoSoundInternal::GetClosestRecentSound(
     {
         CExoStreamingSoundSourceInternal* pSource =
             m_lstStreamingList.GetAtPos(pPosition);
-        if (pSource != NULL && pSource->m_b3D != 0)
+        if (pSource != NULL && pSource->m_b3D)
         {
             Vector vRecentSoundPosition = pSource->m_vPosition;
             Vector vRecentListenerPosition =
@@ -901,7 +901,7 @@ void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  /
                                       pSource->m_nSampleRate);
     }
 
-    if (m_bNonStreamingEnvironmentEffects != FALSE &&
+    if (m_bNonStreamingEnvironmentEffects &&
         AIL_3D_room_type(m_h3DProvider) != EAX_ENVIRONMENT_GENERIC &&
         AIL_3D_room_type(m_h3DProvider) != -1)
     {
@@ -921,7 +921,7 @@ void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  /
     float fObstruction = 0.0f;
 
     if (GetClosestRecentSound(vSourcePosition, vListenerPosition,
-                              nTime, fObstruction) != 0)
+                              nTime, fObstruction))
     {
         pSource->m_vObstructionListenerPosition = vListenerPosition;
         pSource->m_nObstructionTime = nTime;
@@ -933,7 +933,7 @@ void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  /
             GetObstructionFactor(vSourcePosition, vListenerPosition);
         pSource->m_vObstructionListenerPosition = vListenerPosition;
         pSource->m_nObstructionTime = nTime;
-        ++m_nObstructionQueries;
+        m_nObstructionQueries++;
         if (m_nObstructionQueries > m_nMaxObstructionQueries)
         {
             m_nMaxObstructionQueries = m_nObstructionQueries;
@@ -1004,7 +1004,7 @@ int CExoSoundInternal::PlayOneShotSound(CResRef const& sResRef,
 
     CExoSoundSourceInternal* pSource = new CExoSoundSourceInternal(this);
 
-    pSource->SetResRef(sResRef, 0);
+    pSource->SetResRef(sResRef, FALSE);
     pSource->m_bPlayWhenFree = TRUE;
     pSource->SetPriorityGroup(nPriorityGroup);
 
@@ -1026,8 +1026,8 @@ int CExoSoundInternal::PlayOneShotSound(CResRef const& sResRef,
     }
     else
     {
-        nResult = pSource->Play(0, 0);
-        if (pSource->m_bRetryPlay != FALSE)
+        nResult = pSource->Play(FALSE, FALSE);
+        if (pSource->m_bRetryPlay)
         {
             delete pSource;
         }
@@ -1076,14 +1076,14 @@ int CExoSoundInternal::Play3DOneShotSound(CResRef const& sResRef,  // PC 0x005D7
             float fMaxVolumeDist =
                 m_pPriorityGroups[nPriorityGroup].m_fMaxVolumeDist;
             m_p3DOneShotStream->SetDistance(fMaxVolumeDist, fMinVolumeDist);
-            nResult = m_p3DOneShotStream->Play(sResRef, RESTYPE_WAV, 0, 0, 0);
+            nResult = m_p3DOneShotStream->Play(sResRef, RESTYPE_WAV, FALSE, 0, FALSE);
         }
         return nResult;
     }
     else
     {
         CExoSoundSourceInternal* pSource = new CExoSoundSourceInternal(this);
-        pSource->SetResRef(sResRef, 0);
+        pSource->SetResRef(sResRef, FALSE);
         pSource->m_bPlayWhenFree = TRUE;
         pSource->Set3D(1);
         pSource->SetPriorityGroup(nPriorityGroup);
@@ -1112,8 +1112,8 @@ int CExoSoundInternal::Play3DOneShotSound(CResRef const& sResRef,  // PC 0x005D7
         }
         else
         {
-            nResult = pSource->Play(0, 0);
-            if (pSource->m_bRetryPlay != FALSE)
+            nResult = pSource->Play(FALSE, FALSE);
+            if (pSource->m_bRetryPlay)
             {
                 delete pSource;
             }
@@ -1274,7 +1274,7 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC
     }
     for (nVoice = 0; nVoice < m_n3DVoices; nVoice++)
     {
-        if (m_p3DVoices[nVoice].m_bLocked == FALSE)
+        if (!m_p3DVoices[nVoice].m_bLocked)
         {
             CExoSoundSourceInternal* pVoiceSource =
                 m_p3DVoices[nVoice].m_pSource;
@@ -1299,9 +1299,9 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC
     {
         CExoSoundSourceInternal* pSource = m_p3DVoices[nInterrupt].m_pSource;
 
-        if (pSource->m_bPlayWhenFree != FALSE)
+        if (pSource->m_bPlayWhenFree)
         {
-            if (pSource->IsPlaying() != 0)
+            if (pSource->IsPlaying())
             {
                 if (m_lstPendingDeletion.Contains(pSource) == 0)
                 {
@@ -1316,7 +1316,7 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC
         else
         {
             pSource->ShutDownSource();
-            if (pSource->m_bLooping != 0)
+            if (pSource->m_bLooping)
             {
                 AddToNonPlayingLoopingList(pSource);
             }
@@ -1342,7 +1342,7 @@ C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC
 
     for (nVoice = 0; nVoice < (m_n2DVoices >> 1); nVoice++)
     {
-        if (m_p2DVoices[nVoice].m_bLocked == FALSE)
+        if (!m_p2DVoices[nVoice].m_bLocked)
         {
             CExoSoundSourceInternal* pVoiceSource =
                 m_p2DVoices[nVoice].m_pSource;
@@ -1367,9 +1367,9 @@ C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC
     {
         CExoSoundSourceInternal* pSource = m_p2DVoices[nInterrupt].m_pSource;
 
-        if (pSource->m_bPlayWhenFree != FALSE)
+        if (pSource->m_bPlayWhenFree)
         {
-            if (pSource->IsPlaying() != 0)
+            if (pSource->IsPlaying())
             {
                 if (m_lstPendingDeletion.Contains(pSource) == 0)
                 {
@@ -1384,7 +1384,7 @@ C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC
         else
         {
             pSource->ShutDownSource();
-            if (pSource->m_bLooping != 0)
+            if (pSource->m_bLooping)
             {
                 AddToNonPlayingLoopingList(pSource);
             }
@@ -1424,7 +1424,7 @@ void CExoSoundInternal::LoadPriorityGroups()
     float fMinVolumeDist;
     float fVariance;
 
-    C2DA* pTable = new C2DA("PriorityGroups", 0);
+    C2DA* pTable = new C2DA("PriorityGroups", FALSE);
     if (!pTable->Load2DArray())
     {
         delete pTable; EXOXBOXASSERT(0);
@@ -1504,9 +1504,9 @@ void CExoSoundInternal::InterruptPlayingSound(unsigned char nPriorityGroup)
     {
         if (pSource->m_nPriorityGroup == nPriorityGroup)
         {
-            if (pSource->m_bPlayWhenFree != FALSE)
+            if (pSource->m_bPlayWhenFree)
             {
-                if (pSource->IsPlaying() != 0)
+                if (pSource->IsPlaying())
                 {
                     if (m_lstPendingDeletion.Contains(pSource) == 0)
                     {
@@ -1522,7 +1522,7 @@ void CExoSoundInternal::InterruptPlayingSound(unsigned char nPriorityGroup)
             else
             {
                 pSource->ShutDownSource();
-                if (pSource->m_bLooping != 0)
+                if (pSource->m_bLooping)
                 {
                     AddToNonPlayingLoopingList(pSource);
                 }
@@ -1549,7 +1549,7 @@ void CExoSoundInternal::InterruptPlayingStream(unsigned char nPriorityGroup)  //
         if (pCurrent->m_nPriorityGroup == nPriorityGroup)
         {
             pCurrent->Stop();
-            if (pCurrent->m_bLooping != 0)
+            if (pCurrent->m_bLooping)
             {
                 m_lstNonPlayingStreamingLooping.AddHead(pCurrent);
             }
@@ -1586,9 +1586,9 @@ void CExoSoundInternal::ApplyNewVolume(int nTemporary)  // PC 0x005D8110  Xbox 0
         if (pSource != NULL)
         {
             pSource->SetVolume(pSource->m_nVolume, nTemporary, 1.0f);
-            if (pSource->m_b3D != 0)
+            if (pSource->m_b3D)
             {
-                if (m_bNonStreamingEnvironmentEffects != FALSE &&
+                if (m_bNonStreamingEnvironmentEffects &&
                     AIL_3D_room_type(m_h3DProvider) != EAX_ENVIRONMENT_GENERIC &&
                     AIL_3D_room_type(m_h3DProvider) != -1)
                 {
@@ -1619,10 +1619,10 @@ void CExoSoundInternal::StopAllOneShots()
     {
         if (pSource != NULL)
         {
-            if (pSource->m_bPlayWhenFree != FALSE)
+            if (pSource->m_bPlayWhenFree)
             {
                 pPosition = RemoveFromPlayingList(pSource);
-                if (pSource->IsPlaying() != 0)
+                if (pSource->IsPlaying())
                 {
                     if (m_lstPendingDeletion.Contains(pSource) == 0)
                     {
@@ -1664,7 +1664,7 @@ int CExoSoundInternal::PauseAllSounds(BOOL bPauseAll)  // PC 0x005D82C0
     pStream = (CExoStreamingSoundSourceInternal*)pData;
     while (pPosition != NULL)
     {
-        if (bPauseAll != FALSE || GetPauseable(pStream) != 0)
+        if (bPauseAll || GetPauseable(pStream))
         {
             pStream->Pause();
         }
@@ -1675,7 +1675,7 @@ int CExoSoundInternal::PauseAllSounds(BOOL bPauseAll)  // PC 0x005D82C0
     pSource = (CExoSoundSourceInternal*)pData;
     while (pPosition != NULL)
     {
-        if (pSource->IsPaused() == 0 && GetPauseable(pSource) != 0)
+        if (!pSource->IsPaused() && GetPauseable(pSource))
         {
             pSource->Pause();
         }
@@ -1729,7 +1729,7 @@ int CExoSoundInternal::AddToStreamingList(  // PC 0x005D8470
                 m_lstStreamingList.GetHead();
             while (pPosition != NULL)
             {
-                if (pCurrent->m_bLooping == 0)
+                if (!pCurrent->m_bLooping)
                 {
                     pCurrent =
                         (CExoStreamingSoundSourceInternal*)
@@ -1756,7 +1756,7 @@ int CExoSoundInternal::AddToStreamingList(  // PC 0x005D8470
             if (pInterruptSource != NULL)
             {
                 pInterruptSource->Stop();
-                if (pInterruptSource->m_bLooping != 0)
+                if (pInterruptSource->m_bLooping)
                 {
                     m_lstNonPlayingStreamingLooping.AddHead(pInterruptSource);
                 }
@@ -1788,12 +1788,12 @@ void CExoSoundInternal::SetSoundMode(int nMode)  // PC 0x005D8560  Xbox 0x00151D
     {
         if (nMode == CExoSound::CEXOSOUND_MODE_LOSTFOCUS)
         {
-            PauseAllSounds(1);
-            m_bPaused = 1;
+            PauseAllSounds(TRUE);
+            m_bPaused = TRUE;
         }
         else
         {
-            m_bPaused = 0;
+            m_bPaused = FALSE;
             ResumeAllSounds();
             nMode = m_anSoundMode[m_nSoundMode];
             if (m_nSoundMode != 0)
@@ -1850,7 +1850,7 @@ void CExoSoundInternal::SetSoundMode(int nMode)  // PC 0x005D8560  Xbox 0x00151D
             nMode == CExoSound::CEXOSOUND_MODE_PAUSE_ALL ||
             nMode == CExoSound::CEXOSOUND_MODE_PAUSE_ALL_BUT_MUSIC)
         {
-            PauseAllSounds(0);
+            PauseAllSounds(FALSE);
         }
     }
 }
@@ -1859,8 +1859,8 @@ void CExoSoundInternal::SetSoundMode(int nMode)  // PC 0x005D8560  Xbox 0x00151D
 #ifndef _XBOX
 void CExoSoundInternal::LoadProviderPreferences()  // PC 0x005D9140
 {
-    C2DA* pTable = new C2DA("SoundProvider", 0);
-    if (pTable->Load2DArray() == 0)
+    C2DA* pTable = new C2DA("SoundProvider", FALSE);
+    if (!pTable->Load2DArray())
     {
         delete pTable;
         return;
@@ -2056,13 +2056,13 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
         {
             float fFade = min(1.0f, max(0.0f,
                 (float)nElapsed / (unsigned long)m_nMuteFadeTime));
-            float fDialogVolume = GetDialogVolume(0);
-            float fSoundEffectVolume = GetSoundEffectVolume(0);
-            float fMusicVolume = GetMusicVolume(0);
+            float fDialogVolume = GetDialogVolume(FALSE);
+            float fSoundEffectVolume = GetSoundEffectVolume(FALSE);
+            float fMusicVolume = GetMusicVolume(FALSE);
             SetDialogVolume(fDialogVolume - fFade * fDialogVolume, 1);
             SetSoundEffectVolume(
                 fSoundEffectVolume - fFade * fSoundEffectVolume, 1);
-            SetMusicVolume(fMusicVolume - fFade * fMusicVolume, 1, 0);
+            SetMusicVolume(fMusicVolume - fFade * fMusicVolume, 1, FALSE);
             ApplyNewVolume(1);
             if (fFade == 1.0f)
             {
@@ -2097,12 +2097,12 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
         {
             float fFade = min(1.0f, max(0.0f,
                 (float)nElapsed / (unsigned long)m_nUnMuteFadeTime));
-            float fDialogVolume = GetDialogVolume(0);
-            float fSoundEffectVolume = GetSoundEffectVolume(0);
-            float fMusicVolume = GetMusicVolume(0);
+            float fDialogVolume = GetDialogVolume(FALSE);
+            float fSoundEffectVolume = GetSoundEffectVolume(FALSE);
+            float fMusicVolume = GetMusicVolume(FALSE);
             SetDialogVolume(fFade * fDialogVolume, 1);
             SetSoundEffectVolume(fFade * fSoundEffectVolume, 1);
-            SetMusicVolume(fFade * fMusicVolume, 1, 0);
+            SetMusicVolume(fFade * fMusicVolume, 1, FALSE);
             ApplyNewVolume(1);
             if (fFade == 1.0f)
             {
@@ -2132,7 +2132,7 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
             if (nElapsed >= nOneShotDelayMS)
             {
                 pPos = RemoveFromDelayedOneShotList(pSoundSource);
-                pSoundSource->Play(0, 0);
+                pSoundSource->Play(FALSE, FALSE);
                 if (pSoundSource->GetRetryPlay() != 0)
                 {
                     delete pSoundSource;
@@ -2283,7 +2283,7 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
     while (pPos != NULL)
     {
         m_lstNonPlayingLooping.GetNext(pPos);
-        pSoundSource->Play(1, 0);
+        pSoundSource->Play(TRUE, FALSE);
         if (pPos != NULL)
         {
             pSoundSource = m_lstNonPlayingLooping.GetAtPos(pPos);
@@ -2435,7 +2435,7 @@ BOOL CExoSoundInternal::Initialize(unsigned char n2DVoices,  // PC 0x005DA8A0
 
         if (m_p3DVoices != NULL)
         {
-            for (int nVoice = 0; nVoice < m_n3DVoices; ++nVoice)
+            for (int nVoice = 0; nVoice < m_n3DVoices; nVoice++)
             {
                 if (m_p3DVoices[nVoice].m_hSample != NULL)
                 {
@@ -2449,7 +2449,7 @@ BOOL CExoSoundInternal::Initialize(unsigned char n2DVoices,  // PC 0x005DA8A0
         }
         if (m_p2DVoices != NULL)
         {
-            for (int nVoice = 0; nVoice < m_n2DVoices; ++nVoice)
+            for (int nVoice = 0; nVoice < m_n2DVoices; nVoice++)
             {
                 if (m_p2DVoices[nVoice].m_hSample != NULL)
                 {
@@ -2468,7 +2468,7 @@ BOOL CExoSoundInternal::Initialize(unsigned char n2DVoices,  // PC 0x005DA8A0
     {
         AIL_set_redist_directory("Miles");
         BOOL bStarted = AIL_quick_startup(1, 0, 44100, 16, 2);
-        if (bStarted == FALSE)
+        if (!bStarted)
         {
             g_bDisableSound = TRUE;
         }
@@ -2478,12 +2478,12 @@ BOOL CExoSoundInternal::Initialize(unsigned char n2DVoices,  // PC 0x005DA8A0
     m_h3DProvider = NULL;
     m_bInitialized = FALSE;
     m_s3DProviderName = "";
-    if (bHardware == FALSE)
+    if (!bHardware)
         nEAXMode = 0;
     while (m_h3DProvider == NULL)
     {
         for (int nProvider = 0; nProvider < m_aProviderConfigurations.num;
-             ++nProvider)
+             nProvider++)
         {
             if (m_aProviderConfigurations[nProvider]->m_bHardware == bHardware &&
                 m_aProviderConfigurations[nProvider]->m_nEAX == nEAXMode)
@@ -2503,7 +2503,7 @@ BOOL CExoSoundInternal::Initialize(unsigned char n2DVoices,  // PC 0x005DA8A0
         }
         if (nEAXMode > 0)
         {
-            --nEAXMode;
+            nEAXMode--;
         }
         else
         {
@@ -2529,7 +2529,7 @@ BOOL CExoSoundInternal::Initialize(unsigned char n2DVoices,  // PC 0x005DA8A0
         int n3DVoice = 0;
         for (int nVoice = 0;
              nVoice < (m_n3DVoices > m_n2DVoices ? m_n3DVoices : m_n2DVoices);
-             ++nVoice, ++n3DVoice)
+             nVoice++, n3DVoice++)
         {
             if (n3DVoice < m_n3DVoices)
             {
@@ -2559,7 +2559,7 @@ BOOL CExoSoundInternal::Initialize(unsigned char n2DVoices,  // PC 0x005DA8A0
                 }
             }
         }
-        for (int nVoice = m_n2DVoices / 2; nVoice < m_n2DVoices; ++nVoice)
+        for (int nVoice = m_n2DVoices / 2; nVoice < m_n2DVoices; nVoice++)
         {
             if (m_p2DVoices[nVoice].m_hSample != NULL)
             {
@@ -2572,7 +2572,7 @@ BOOL CExoSoundInternal::Initialize(unsigned char n2DVoices,  // PC 0x005DA8A0
         while (lstRestart.Count() != 0)
         {
             CExoSoundSourceInternal* pSource = lstRestart.RemoveHead();
-            pSource->Play(1, 1);
+            pSource->Play(TRUE, TRUE);
         }
         pPosition = m_lstStreamingList.GetHeadPos();
         pStream = m_lstStreamingList.GetHead();
@@ -2760,7 +2760,7 @@ inline void CExoSoundInternal::SetEnvironment(unsigned char nEnvironment)  // PC
 #ifdef _XBOX
 inline void CExoSoundInternal::MuteSound()  // PC 0x005D6A10
 {
-    if (m_bMuted == FALSE)
+    if (!m_bMuted)
     {
         m_nUnMuteFadeTime = 0;
         m_bMuted = TRUE;
@@ -2775,7 +2775,7 @@ inline void CExoSoundInternal::MuteSound()  // PC 0x005D6A10
 #ifdef _XBOX
 inline void CExoSoundInternal::UnMuteSound()  // PC 0x005D6A50
 {
-    if (m_bMuted != FALSE)
+    if (m_bMuted)
     {
         m_nMuteFadeTime = 0;
         m_bMuted = FALSE;
@@ -2835,7 +2835,7 @@ void CExoSoundInternal::ShutDown()  // PC 0x005D6D30  Xbox 0x0014F230
     while (!m_lstPlayingList.IsEmpty())
     {
         CExoSoundSourceInternal* pSource = m_lstPlayingList.GetHead();
-        if (pSource->m_bPlayWhenFree == FALSE)
+        if (!pSource->m_bPlayWhenFree)
         {
             CExoString sMessage;
             pSource->m_cResRef.CopyToString(sMessage);
@@ -2843,7 +2843,7 @@ void CExoSoundInternal::ShutDown()  // PC 0x005D6D30  Xbox 0x0014F230
         }
         delete pSource;
     }
-    if (g_bDisableSound == FALSE)
+    if (!g_bDisableSound)
     {
         if (m_p3DVoices != NULL)
         {
@@ -2925,7 +2925,7 @@ void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  /
     float fObstruction = 0.0f;
 
     if (GetClosestRecentSound(vSourcePosition, vListenerPosition,
-                              nTime, fObstruction) != 0)
+                              nTime, fObstruction))
     {
         pSource->m_vObstructionListenerPosition = vListenerPosition;
         pSource->m_nObstructionTime = nTime;
@@ -2937,7 +2937,7 @@ void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  /
             GetObstructionFactor(vSourcePosition, vListenerPosition);
         pSource->m_vObstructionListenerPosition = vListenerPosition;
         pSource->m_nObstructionTime = nTime;
-        ++m_nObstructionQueries;
+        m_nObstructionQueries++;
         if (m_nObstructionQueries > m_nMaxObstructionQueries)
         {
             m_nMaxObstructionQueries = m_nObstructionQueries;
@@ -3014,7 +3014,7 @@ int CExoSoundInternal::Play3DOneShotSound(CResRef const& sResRef,
     }
 
     CExoSoundSourceInternal* pSource = new CExoSoundSourceInternal(this);
-    pSource->SetResRef(sResRef, 0);
+    pSource->SetResRef(sResRef, FALSE);
     pSource->m_bPlayWhenFree = TRUE;
     pSource->Set3D(1);
     pSource->SetPriorityGroup(nPriorityGroup);
@@ -3043,8 +3043,8 @@ int CExoSoundInternal::Play3DOneShotSound(CResRef const& sResRef,
     }
     else
     {
-        nResult = pSource->Play(0, 0);
-        if (pSource->m_bRetryPlay != FALSE)
+        nResult = pSource->Play(FALSE, FALSE);
+        if (pSource->m_bRetryPlay)
         {
             delete pSource;
         }
@@ -3189,7 +3189,7 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC
     }
     for (nVoice = 0; nVoice < m_n3DVoices; nVoice++)
     {
-        if (m_p3DVoices[nVoice].m_bReleasing == FALSE)
+        if (!m_p3DVoices[nVoice].m_bReleasing)
         {
             CExoSoundSourceInternal* pVoiceSource =
                 m_p3DVoices[nVoice].m_pSource;
@@ -3214,9 +3214,9 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC
     {
         CExoSoundSourceInternal* pSource = m_p3DVoices[nInterrupt].m_pSource;
 
-        if (pSource->m_bPlayWhenFree != FALSE)
+        if (pSource->m_bPlayWhenFree)
         {
-            if (pSource->IsPlaying() != 0)
+            if (pSource->IsPlaying())
             {
                 if (m_lstPendingDeletion.Contains(pSource) == 0)
                 {
@@ -3231,7 +3231,7 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC
         else
         {
             pSource->ShutDownSource();
-            if (pSource->m_bLooping != 0)
+            if (pSource->m_bLooping)
             {
                 AddToNonPlayingLoopingList(pSource);
             }
@@ -3257,7 +3257,7 @@ C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC
 
     for (nVoice = 0; nVoice < m_n2DVoices - 2; nVoice++)
     {
-        if (m_p2DVoices[nVoice].m_bReleasing == FALSE)
+        if (!m_p2DVoices[nVoice].m_bReleasing)
         {
             CExoSoundSourceInternal* pVoiceSource =
                 m_p2DVoices[nVoice].m_pSource;
@@ -3282,9 +3282,9 @@ C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC
     {
         CExoSoundSourceInternal* pSource = m_p2DVoices[nInterrupt].m_pSource;
 
-        if (pSource->m_bPlayWhenFree != FALSE)
+        if (pSource->m_bPlayWhenFree)
         {
-            if (pSource->IsPlaying() != 0)
+            if (pSource->IsPlaying())
             {
                 if (m_lstPendingDeletion.Contains(pSource) == 0)
                 {
@@ -3299,7 +3299,7 @@ C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC
         else
         {
             pSource->ShutDownSource();
-            if (pSource->m_bLooping != 0)
+            if (pSource->m_bLooping)
             {
                 AddToNonPlayingLoopingList(pSource);
             }
@@ -3356,7 +3356,7 @@ int CExoSoundInternal::PauseAllSounds()  // Xbox 0x00151C80
     pStream = (CExoStreamingSoundSourceInternal*)pData;
     while (pPosition != NULL)
     {
-        if (GetPauseable(pStream) != 0)
+        if (GetPauseable(pStream))
         {
             pStream->Pause();
         }
@@ -3367,7 +3367,7 @@ int CExoSoundInternal::PauseAllSounds()  // Xbox 0x00151C80
     pSource = (CExoSoundSourceInternal*)pData;
     while (pPosition != NULL)
     {
-        if (pSource->IsPaused() == 0 && GetPauseable(pSource) != 0)
+        if (!pSource->IsPaused() && GetPauseable(pSource))
         {
             pSource->Pause();
         }
@@ -3529,7 +3529,7 @@ void CExoSoundInternal::Render()
 
     Sleep(1);
     DeleteStoppedStreams();
-    if (g_bSoundPaused != FALSE)
+    if (g_bSoundPaused)
     {
         PauseAllSounds();
     }
@@ -3634,13 +3634,13 @@ void CExoSoundInternal::Render()
         {
             float fFade = min(1.0f, max(0.0f,
                 (float)nElapsed / (unsigned long)m_nMuteFadeTime));
-            float fDialogVolume = GetDialogVolume(0);
-            float fSoundEffectVolume = GetSoundEffectVolume(0);
-            float fMusicVolume = GetMusicVolume(0);
+            float fDialogVolume = GetDialogVolume(FALSE);
+            float fSoundEffectVolume = GetSoundEffectVolume(FALSE);
+            float fMusicVolume = GetMusicVolume(FALSE);
             SetDialogVolume(fDialogVolume - fFade * fDialogVolume, 1);
             SetSoundEffectVolume(
                 fSoundEffectVolume - fFade * fSoundEffectVolume, 1);
-            SetMusicVolume(fMusicVolume - fFade * fMusicVolume, 1, 0);
+            SetMusicVolume(fMusicVolume - fFade * fMusicVolume, 1, FALSE);
             ApplyNewVolume(1);
             if (fFade == 1.0f)
             {
@@ -3656,12 +3656,12 @@ void CExoSoundInternal::Render()
         {
             float fFade = min(1.0f, max(0.0f,
                 (float)nElapsed / (unsigned long)m_nUnMuteFadeTime));
-            float fDialogVolume = GetDialogVolume(0);
-            float fSoundEffectVolume = GetSoundEffectVolume(0);
-            float fMusicVolume = GetMusicVolume(0);
+            float fDialogVolume = GetDialogVolume(FALSE);
+            float fSoundEffectVolume = GetSoundEffectVolume(FALSE);
+            float fMusicVolume = GetMusicVolume(FALSE);
             SetDialogVolume(fFade * fDialogVolume, 1);
             SetSoundEffectVolume(fFade * fSoundEffectVolume, 1);
-            SetMusicVolume(fFade * fMusicVolume, 1, 0);
+            SetMusicVolume(fFade * fMusicVolume, 1, FALSE);
             ApplyNewVolume(1);
             if (fFade == 1.0f)
             {
@@ -3691,7 +3691,7 @@ void CExoSoundInternal::Render()
             if (nElapsed >= nOneShotDelayMS)
             {
                 pPos = RemoveFromDelayedOneShotList(pSoundSource);
-                pSoundSource->Play(0, 0);
+                pSoundSource->Play(FALSE, FALSE);
                 if (pSoundSource->GetRetryPlay() != 0)
                 {
                     delete pSoundSource;
@@ -3784,7 +3784,7 @@ void CExoSoundInternal::Render()
     while (pPos != NULL)
     {
         m_lstNonPlayingLooping.GetNext(pPos);
-        pSoundSource->Play(1, 0);
+        pSoundSource->Play(TRUE, FALSE);
         if (pPos != NULL)
         {
             pSoundSource = m_lstNonPlayingLooping.GetAtPos(pPos);
@@ -3824,7 +3824,7 @@ void CExoSoundInternal::Render()
                 m_lstReleasing2DVoices.GetNext(pPos);
                 m_lstReleasing2DVoices.Remove(pReleasePosition);
                 p2DVoice->m_pBuffer->Release();
-                if (p2DVoice->m_bSourceGone == FALSE)
+                if (!p2DVoice->m_bSourceGone)
                 {
                     p2DVoice->m_pSource->ReleaseDemand();
                 }
@@ -3852,7 +3852,7 @@ void CExoSoundInternal::Render()
                 m_lstReleasing3DVoices.GetNext(pPos);
                 m_lstReleasing3DVoices.Remove(pReleasePosition);
                 p3DVoice->m_pBuffer->Release();
-                if (p3DVoice->m_bSourceGone == FALSE)
+                if (!p3DVoice->m_bSourceGone)
                 {
                     p3DVoice->m_pSource->ReleaseDemand();
                 }
@@ -3914,7 +3914,7 @@ BOOL CExoSoundInternal::Initialize(const CExoString& s3DProvider, unsigned char 
     if (FAILED(LoadEffectsImage("d:\\dsstdfx.bin")))
     {
         CExoString sFileName("dsstdfx");
-        g_pExoResMan->ReportMissingFile(sFileName, 0xFFFF, 1);
+        g_pExoResMan->ReportMissingFile(sFileName, 0xFFFF, TRUE);
         return FALSE;
     }
     DirectSoundUseFullHRTF();
@@ -4058,7 +4058,7 @@ void CExoSoundInternal::DeleteStoppedStreams()
 
     while (m_pStreamManager->GetNextDeletedStream(&pStream))
     {
-        if (pStream->m_nMagic == CExoXboxStream::STREAM_MAGIC && pStream->m_bDeleted != FALSE)
+        if (pStream->m_nMagic == CExoXboxStream::STREAM_MAGIC && pStream->m_bDeleted)
         {
             delete pStream;
         }
@@ -4089,7 +4089,7 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)
     unsigned long nLastTime =
         g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
     CExoLinkedListNode* pPosition;
-    ++m_nOcclusionIdleFrames;
+    m_nOcclusionIdleFrames++;
     if (m_pOcclusionPosition == NULL)
     {
         m_pOcclusionPosition = m_lstPlayingList.GetHeadPos();
@@ -4133,7 +4133,7 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)
                 if (pSource != NULL && pSource->IsPlaying() &&
                     pSource->m_b3D && !pSource->m_bPlayWhenFree)
                 {
-                    ++nSources;
+                    nSources++;
                     Vector vSourcePosition = pSource->m_vPosition;
                     Vector vListenerPosition = m_vListenerPosition;
                     unsigned long nObstructionTime =
@@ -4156,7 +4156,7 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)
                             GetObstructionFactor(vSourcePosition, vListenerPosition);
                         pSource->m_vObstructionListenerPosition = vListenerPosition;
                         pSource->m_nObstructionTime = nObstructionTime;
-                        ++m_nObstructionQueries;
+                        m_nObstructionQueries++;
                         if (m_nObstructionQueries > m_nMaxObstructionQueries)
                         {
                             m_nMaxObstructionQueries = m_nObstructionQueries;
@@ -4211,7 +4211,7 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)
                     m_lstStreamingList.GetAtPos(pPosition);
                 if (pSource != NULL && pSource->IsPlaying() && pSource->m_b3D)
                 {
-                    ++nSources;
+                    nSources++;
                     Vector vSourcePosition = pSource->m_vPosition;
                     Vector vListenerPosition = m_vListenerPosition;
                     unsigned long nObstructionTime =
@@ -4234,7 +4234,7 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)
                             GetObstructionFactor(vSourcePosition, vListenerPosition);
                         pSource->m_vObstructionListenerPosition = vListenerPosition;
                         pSource->m_nObstructionTime = nObstructionTime;
-                        ++m_nObstructionQueries;
+                        m_nObstructionQueries++;
                         if (m_nObstructionQueries > m_nMaxObstructionQueries)
                         {
                             m_nMaxObstructionQueries = m_nObstructionQueries;

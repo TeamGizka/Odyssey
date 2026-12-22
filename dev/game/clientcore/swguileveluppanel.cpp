@@ -19,7 +19,7 @@ void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
     int nStep;
 
 #ifdef _XBOX
-    if (bBack != FALSE && m_bCanCancel != FALSE && m_nState == m_nFirstState)
+    if (bBack && m_bCanCancel && m_nState == m_nFirstState)
     {
         m_pParent->CancelLevelUp();
         CSWGuiSkillInfoBox* pInfoBox =
@@ -31,11 +31,11 @@ void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
         return;
     }
 #else
-    if (bBack != FALSE)
+    if (bBack)
     {
         if (m_nState == m_nFirstState)
         {
-            if (m_bCanCancel != FALSE)
+            if (m_bCanCancel)
             {
                 m_pParent->CancelLevelUp();
                 CSWGuiSkillInfoBox* pInfoBox =
@@ -52,7 +52,7 @@ void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
 #endif
 
     BOOL bSearching = TRUE;
-    if (bBack != FALSE)
+    if (bBack)
     {
         nStep = m_nState - 1;
     }
@@ -67,7 +67,7 @@ void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
         {
             bSearching = FALSE;
         }
-        else if (bBack != FALSE)
+        else if (bBack)
         {
             nStep--;
         }
@@ -154,11 +154,11 @@ void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
 #ifdef _XBOX
     if (m_nState == m_nFirstState)
     {
-        m_pParent->SetBackPromptEnabled(0);
+        m_pParent->SetBackPromptEnabled(FALSE);
     }
     else
     {
-        m_pParent->SetBackPromptEnabled(1);
+        m_pParent->SetBackPromptEnabled(TRUE);
     }
 #else
     BOOL bEnable = (m_nState != m_nFirstState) || (m_bCanCancel != FALSE);
@@ -177,7 +177,7 @@ void CSWGuiLevelUpPanel::OnSelectPowersButton(CSWGuiControl* pControl)
     CSWGuiPowersLevelUp* pPanel;
 
     BOOL bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    if (bSelected)
     {
         pPanel =
             new CSWGuiPowersLevelUp(m_pManager, m_pCreature->GetObjectId());
@@ -193,12 +193,12 @@ void CSWGuiLevelUpPanel::OnSelectFeatsButton(CSWGuiControl* pControl)
     unsigned char nBonusFeats;
 
     BOOL bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    if (bSelected)
     {
         nGeneralFeats = 0;
         nBonusFeats = 0;
         m_pCreature->GetStats()->CalcNumberFeats(nGeneralFeats, nBonusFeats);
-        pPanel = new CSWGuiFeatsCharGen(m_pManager, m_pCreature, 1,
+        pPanel = new CSWGuiFeatsCharGen(m_pManager, m_pCreature, TRUE,
                                         nGeneralFeats == 0);
         pPanel->m_pParentPanel = this;
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
@@ -210,9 +210,9 @@ void CSWGuiLevelUpPanel::OnSelectSkillsButton(CSWGuiControl* pControl)
     CSWGuiSkillsCharGen* pPanel;
 
     BOOL bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    if (bSelected)
     {
-        pPanel = new CSWGuiSkillsCharGen(m_pManager, m_pCreature, 1);
+        pPanel = new CSWGuiSkillsCharGen(m_pManager, m_pCreature, TRUE);
         pPanel->m_pParentPanel = this;
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
     }
@@ -223,9 +223,9 @@ void CSWGuiLevelUpPanel::OnSelectAbilitiesButton(CSWGuiControl* pControl)
     CSWGuiAbilitiesCharGen* pPanel;
 
     BOOL bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    if (bSelected)
     {
-        pPanel = new CSWGuiAbilitiesCharGen(m_pManager, m_pCreature, 1);
+        pPanel = new CSWGuiAbilitiesCharGen(m_pManager, m_pCreature, TRUE);
         pPanel->m_pParentPanel = this;
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
     }
@@ -233,8 +233,8 @@ void CSWGuiLevelUpPanel::OnSelectAbilitiesButton(CSWGuiControl* pControl)
 // PC 0x006EE580  Xbox 0x00126E90
 void CSWGuiLevelUpPanel::CancelledByChild()
 {
-    --m_nState;
-    ChangeState(0);
+    m_nState--;
+    ChangeState(FALSE);
     m_pParent->SetVisible(1);
 }
 // PC 0x006EE5B0  Xbox 0x00126EC0
@@ -242,25 +242,25 @@ void CSWGuiLevelUpPanel::AbilitySelectionCompleted()
 {
     m_pParent->SetVisible(1);
     m_pParent->AbilitiesChanged();
-    ChangeState(0);
+    ChangeState(FALSE);
 }
 // PC 0x006EE5D0
 void CSWGuiLevelUpPanel::FeatSelectionCompleted()
 {
     m_pParent->SetVisible(1);
-    ChangeState(0);
+    ChangeState(FALSE);
 }
 // PC 0x006EE5D0
 void CSWGuiLevelUpPanel::SkillSelectionCompleted()
 {
     m_pParent->SetVisible(1);
-    ChangeState(0);
+    ChangeState(FALSE);
 }
 // PC 0x006EE5D0  Xbox 0x00126EE0
 void CSWGuiLevelUpPanel::PowersSelectionCompleted()
 {
     m_pParent->SetVisible(1);
-    ChangeState(0);
+    ChangeState(FALSE);
 }
 // Dead code: not in the PC executable
 void CSWGuiLevelUpPanel::ClearPowers()
@@ -286,14 +286,14 @@ void CSWGuiLevelUpPanel::ClearFeats()
 #ifndef _XBOX
 void CSWGuiLevelUpPanel::OnCancelPressed(CSWGuiControl* pControl)  // PC 0x006EE5F0
 {
-    if (m_bCanCancel != FALSE)
+    if (m_bCanCancel)
     {
         m_pParent->ClearPowers();
         m_pParent->ClearFeats();
         m_pParent->ClearSkills();
         m_pParent->ClearAbilities();
         m_nState = 0;
-        ChangeState(1);
+        ChangeState(TRUE);
     }
 }
 // PC 0x006EE640
@@ -315,12 +315,12 @@ void CSWGuiLevelUpPanel::SetCanCancel(BOOL bCanCancel)
 void CSWGuiLevelUpPanel::OnPanelAdded()
 {
     m_nState = -1;
-    ChangeState(0);
+    ChangeState(FALSE);
     m_nFirstState = m_nState;
 #ifdef _XBOX
     m_pParent->SetBackPromptEnabled(m_bCanCancel);
 #else
-    if (m_bCanCancel == FALSE)
+    if (!m_bCanCancel)
     {
         m_btnBack.SetEnabled(0);
         m_btnBack.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
@@ -339,7 +339,7 @@ void CSWGuiLevelUpPanel::HandleInputEvent(int nEvent, int nState)
         case 40:
         case 46:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            ChangeState(1);
+            ChangeState(TRUE);
             break;
         case 45:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
@@ -353,7 +353,7 @@ void CSWGuiLevelUpPanel::PlayGame()
 {
     if (m_anStateUsed[2] == 0)
     {
-        m_pCreature->m_pStats->AddGrantedFeats(0);
+        m_pCreature->m_pStats->AddGrantedFeats(NULL);
         FeatSelectionCompleted();
     }
     m_pParent->BeginPlayGame();

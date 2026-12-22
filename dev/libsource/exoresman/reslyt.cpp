@@ -4,7 +4,7 @@ CResLYT::CResLYT()
 {
     m_bLoaded = FALSE;
     m_nLYTSize = 0;
-    m_pLYTData = 0;
+    m_pLYTData = NULL;
 }
 // PC 0x005DF3C0  Xbox 0x0014ED80
 CResLYT::~CResLYT()
@@ -30,18 +30,18 @@ BOOL CResLYT::OnResourceFreed()
 {
     m_bLoaded = FALSE;
     m_nLYTSize = 0;
-    m_pLYTData = 0;
+    m_pLYTData = NULL;
     return TRUE;
 }
 // PC 0x005D4C60
 BOOL CResLYT::OnResourceServiced()
 {
-    if (m_pResource == 0)
+    if (m_pResource == NULL)
     {
         return FALSE;
     }
 
-    if (m_bLoaded != FALSE)
+    if (m_bLoaded)
     {
         return TRUE;
     }

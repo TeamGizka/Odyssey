@@ -16,7 +16,7 @@ CSWGuiExamine::CSWGuiExamine(CSWGuiManager* pManager)
 #else
     m_btnOk.m_cText.m_cParams.SetStrRef(STRREF_ACCEPT_BUTTON);
 #endif
-    SetAllowCancel(0);
+    SetAllowCancel(FALSE);
     m_nReturnInputMode = 0;
 }
 // PC 0x006CEA30  Xbox 0x000F5460

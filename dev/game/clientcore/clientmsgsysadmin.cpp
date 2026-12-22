@@ -118,7 +118,7 @@ int CClientMsgSysAdmin::GetTokenPair(unsigned char* pData, unsigned long nSize,
 {
     unsigned long nPos = 0;
     int nChar;
-    for (; nPos < nSize; ++nPos)
+    for (; nPos < nSize; nPos++)
     {
         nChar = pData[nPos];
         if (nChar == '.')
@@ -134,9 +134,9 @@ int CClientMsgSysAdmin::GetTokenPair(unsigned char* pData, unsigned long nSize,
     sCategory = CExoString((const char*)pData, nPos);
     if (nChar == '.')
     {
-        ++nPos;
+        nPos++;
         unsigned long nStart = nPos;
-        for (; nPos < nSize; ++nPos)
+        for (; nPos < nSize; nPos++)
         {
             nChar = pData[nPos];
             if (nChar == ' ')
@@ -151,7 +151,7 @@ int CClientMsgSysAdmin::GetTokenPair(unsigned char* pData, unsigned long nSize,
         sName = CExoString((const char*)pData + nStart, nPos - nStart);
         if (nChar == ' ')
         {
-            ++nPos;
+            nPos++;
             if (nPos < nSize)
             {
                 sValue = CExoString((const char*)pData + nPos, nSize - nPos);
@@ -201,8 +201,8 @@ BOOL CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
     {
         return FALSE;
     }
-    ++pData;
-    --nSize;
+    pData++;
+    nSize--;
     sMessage = CExoString((const char*)pData, nSize);
 
     CExoString sCategory;
@@ -325,7 +325,7 @@ BOOL CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
         int nEnd = 0;
         while (sValue[nEnd] != '\0' && sValue[nEnd] != '\n')
         {
-            ++nEnd;
+            nEnd++;
         }
         printf(":: %s.%s %s\n", sCategory.CStr(), sName.CStr(),
                sValue.Left(nEnd).CStr());

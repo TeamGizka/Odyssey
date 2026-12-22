@@ -75,7 +75,7 @@ void CExoMoviePlayer::HideFadePanel()
 // PC 0x0070C230
 int CExoMoviePlayer::GetNumberOfMoviesToPlay()
 {
-    if (m_pcExoMoviePlayerInternal != 0)
+    if (m_pcExoMoviePlayerInternal != NULL)
     {
         return m_pcExoMoviePlayerInternal->GetNumberOfMoviesToPlay();
     }
