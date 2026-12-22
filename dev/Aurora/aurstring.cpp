@@ -1096,7 +1096,7 @@ BOOL StringGob::AttachCornersToObjects(CAurObject* pObject, char* sPart1, char* 
     pPart1->GetWorld(vCorner1, qWorld);
     pPart2->GetWorld(vCorner2, qWorld);
     Vector vSize = qRelative * (vCorner2 - vCorner1);
-    m_DisplayInfo.m_fWidth = vSize.m_fX > 0.0f ? vSize.m_fX : -vSize.m_fX;
+    m_DisplayInfo.m_fWidth = vSize.GetX() > 0.0f ? vSize.m_fX : -vSize.m_fX;
     m_DisplayInfo.m_fHeight = vSize.m_fY > 0.0f ? vSize.m_fY : -vSize.m_fY;
     if (m_pFont != 0)
     {

@@ -4687,10 +4687,10 @@ int CVirtualMachineCommands::ExecuteCommandBeginConversation(int nCommandId, int
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     unsigned int oidObjectToDialog = OBJECT_INVALID;
-    CGameObject* pTarget = NULL;
     BOOL bStarted = FALSE;
     CExoString sResRef;
     CResRef cDialog;
+    CGameObject* pTarget = NULL;
 
     if (!pVirtualMachine->StackPopObject(&oidObjectToDialog))
     {
@@ -6982,7 +6982,7 @@ int CVirtualMachineCommands::ExecuteCommandGet2DAEntry(int nCommandId, int nPara
     if (pScriptList != NULL)
     {
         int nTable = 0;
-        pScriptList->GetINTEntry(n2DA, CExoString("2DA"), &nTable);
+        pScriptList->GetINTEntry(n2DA, "2DA", &nTable);
         C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(nTable);
         if (nCommandId == COMMAND_GET_2DA_ENTRY_STRING)
         {

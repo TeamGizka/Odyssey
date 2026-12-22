@@ -3558,9 +3558,9 @@ unsigned long SOUNDAPI_Duplicate(unsigned long nSound, int nNewFlags, int nDupli
                     }
                     if (nDuplicate != -1)
                     {
+                        bShared = true;
                         pSample->m_ppBuffers[i] = pSource->m_ppDuplicates[nDuplicate];
                         pSample->m_pSource = pSource;
-                        bShared = true;
                         pSource->m_nDuplicatesUsed |= 1 << nDuplicate;
                     }
                 }

@@ -1785,9 +1785,9 @@ void CGuiScrollBar::Initialize(const CGuiExtent& cExtent,
 // PC 0x00520170
 int CGuiScrollBar::GetValueFromPosition(int nPosition)
 {
+    CGuiExtent cExtent = m_cExtent;
     CGuiExtent cThumb = m_cThumb.m_cExtent;
     CGuiExtent cArrow = m_cArrow.m_cExtent;
-    CGuiExtent cExtent = m_cExtent;
 
     if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
     {

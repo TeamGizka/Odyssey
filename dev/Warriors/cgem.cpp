@@ -547,10 +547,10 @@ BOOL CGem::Load(CResGFF* pRes, CResStruct* pStruct)
 
     m_nItemId = pRes->ReadFieldWORD(&cGemStruct, "ItemID", bSuccess, 0);
 
+    CExoString sValue;
     C2DA* pItems = g_pRules->m_p2DArrays->Get2DA(TWODA_ITEMS);
     m_nGemId = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_GEMID);
     m_nNameStrRef = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_NAME);
-    CExoString sValue;
     m_nDescStrRef = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_DESCRIPTION);
     pItems->GetCExoStringEntry(m_nItemId, ITEMS_COLUMN_MODEL, &sValue);
     m_sModel = sValue;
