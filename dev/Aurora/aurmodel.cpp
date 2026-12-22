@@ -2870,12 +2870,13 @@ bool Gob::SetPartLocalMaterial(char* sPart, char* sMaterial)
 // PC 0x005AA990
 void Gob::CalculateDistance(Camera* pCamera)
 {
-    Vector vMinimum(0.0f, 0.0f, 0.0f);
-    Vector vMaximum(0.0f, 0.0f, 0.0f);
-    Matrix matrix = (-pCamera->m_qOrientation * m_qOrientation).getmatrix();
+    Vector vMinimum;
+    Vector vMaximum;
+    const Quaternion& qCamera = pCamera->m_qOrientation;
+    Matrix matrix = (-qCamera * m_qOrientation).getmatrix();
     GetRotatedAABB(matrix, m_vLooseBoundingBoxMinimum, m_vLooseBoundingBoxMaximum, vMinimum, vMaximum);
     Vector vOffset = m_vPosition - pCamera->m_vPosition;
-    vOffset = -pCamera->m_qOrientation * vOffset;
+    vOffset = -qCamera * vOffset;
     vMinimum += vOffset;
     vMaximum += vOffset;
     if ((vMinimum.m_fZ < 0.0f && vMaximum.m_fZ > 0.0f) || (vMinimum.m_fZ > 0.0f && vMaximum.m_fZ < 0.0f))
