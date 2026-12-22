@@ -2701,8 +2701,6 @@ BOOL CSoundBank::RegisterCutsceneNotification(unsigned int nCue)
 //
 //
 //
-//
-//
 // PC 0x00679990
 BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue** ppCue, int bMusic, int bSlowMode, unsigned int& nResult)
 {
@@ -2723,7 +2721,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue**
     {
         if ((int)nCue >= m_pData->m_lCues.num)
         {
-            RenderSystem::Log("PlayCue(): INVALID CUE INDEX: %i (bank '%s' has only %i cues)\n", nCue, m_sName.CStr(), GetData()->m_lCues.num);
+            RenderSystem::Log("PlayCue(): INVALID CUE INDEX: %i (bank '%s' has only %i cues)\n", nCue, m_sName.CStr(), m_pData->m_lCues.num);
             return FALSE;
         }
         if (!bDelayed && !bPlayingWaitSounds)
@@ -2735,6 +2733,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue**
                 m_pData->m_lOneShotCues.Add(*ppCue);
         }
 
+        int nVariation = 0;
         bool bLoop = false;
         if ((*ppCue)->m_pCueData->m_nNumVariations <= 0)
         {
@@ -2746,7 +2745,6 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue**
             *ppCue = NULL;
             return FALSE;
         }
-        int nVariation = 0;
         if (bMusic)
         {
             nVariation = g_pExoSound->m_nMusicVariation;
@@ -2976,7 +2974,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue**
             pDelay->m_nLength = SOUNDAPI_GetParam((*ppCue)->m_nNotification, SOUND_PARAM_LENGTH);
             unsigned int nHalf = (int)(pDelay->m_nMaxDelay * 0.5f);
             unsigned int nRest = pDelay->m_nMaxDelay - nHalf;
-            pDelay->m_nDelay = nHalf + (int)(rand() / (float)RAND_MAX * nRest) + pDelay->m_nLength;
+            pDelay->m_nDelay = nHalf + (int)((rand() / (float)RAND_MAX) * nRest) + pDelay->m_nLength;
             (*ppCue)->m_bDelayed = true;
             SoundLog("SND: Delay Sound(%s) - (%i,%i,%i)\n", (*ppCue)->m_pCueData->m_sName.CStr(), pDelay->m_nStart, pDelay->m_nMaxDelay, pDelay->m_nLength);
             g_pExoSound->m_lDelayedCues.Add(pDelay);
@@ -3209,6 +3207,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue**
                 m_pData->m_lOneShotCues.Add(*ppCue);
         }
 
+        int nVariation = 0;
         bool bLoop = false;
         if ((*ppCue)->m_pCueData->m_nNumVariations <= 0)
         {
@@ -3220,7 +3219,6 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue**
             *ppCue = NULL;
             return FALSE;
         }
-        int nVariation = 0;
         if (bMusic)
         {
             nVariation = g_pExoSound->m_nMusicVariation;
@@ -3444,7 +3442,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue**
             pDelay->m_nLength = SOUNDAPI_GetParam((*ppCue)->m_nNotification, SOUND_PARAM_LENGTH);
             unsigned int nHalf = (int)(pDelay->m_nMaxDelay * 0.5f);
             unsigned int nRest = pDelay->m_nMaxDelay - nHalf;
-            pDelay->m_nDelay = nHalf + (int)(rand() / (float)RAND_MAX * nRest) + pDelay->m_nLength;
+            pDelay->m_nDelay = nHalf + (int)((rand() / (float)RAND_MAX) * nRest) + pDelay->m_nLength;
             (*ppCue)->m_bDelayed = true;
             SoundLog("SND: Delay Sound(%s) - (%i,%i,%i)\n", (*ppCue)->m_pCueData->m_sName.CStr(), pDelay->m_nStart, pDelay->m_nMaxDelay, pDelay->m_nLength);
             g_pExoSound->m_lDelayedCues.Add(pDelay);
