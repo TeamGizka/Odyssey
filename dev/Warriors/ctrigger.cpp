@@ -414,9 +414,9 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
     CScriptEvent* pEvent = cData.ReleaseAsCScriptEvent();
     EXOASSERTMSG(pEvent, "CTrigger::EventHandler is processing an event without a CScriptEvent when one was expected.");
     CResRef* pScript;
-    switch (pEvent->m_nType)
+    CWaveBank* pWaveBank;
+    if (pEvent->m_nType == SCRIPTEVENT_TYPE_SPAWN)
     {
-    case SCRIPTEVENT_TYPE_SPAWN:
         pScript = GetScript(SCRIPT_ONSPAWN);
         if (pScript)
         {
@@ -425,8 +425,10 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
         }
         GetCGameObject_AI()->m_nPriorActivation = TRUE;
         delete pEvent;
-        break;
-    case SCRIPTEVENT_TYPE_ENTER:
+        return;
+    }
+    if (pEvent->m_nType == SCRIPTEVENT_TYPE_ENTER)
+    {
         m_oidLastEntered = pEvent->GetObjectID(0);
         if (GetIsAreaTransition())
         {
@@ -457,29 +459,34 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_DESTROY_OBJECT, pDestroy);
         }
         delete pEvent;
-        break;
-    case SCRIPTEVENT_TYPE_EXIT:
-        if (IsActive())
+        return;
+    }
+    if (pEvent->m_nType == SCRIPTEVENT_TYPE_EXIT)
+    {
+        if (!IsActive())
         {
-            m_oidLastExited = pEvent->GetObjectID(0);
-            if (GetIsTrap())
-            {
-                CObjectId oidExited(pEvent->GetObjectID(0));
-            }
-            pScript = GetScript(SCRIPT_ONEXIT);
-            if (pScript)
-            {
-                pScript->CopyToString(sScript);
-                g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
-            }
-            if (m_pCombatAreaInfo)
-            {
-                m_pCombatAreaInfo->RemoveParticipant(CObjectId(pEvent->GetObjectID(0)));
-            }
-            delete pEvent;
+            return;
         }
-        break;
-    case SCRIPTEVENT_TYPE_USERDEFINED:
+        m_oidLastExited = pEvent->GetObjectID(0);
+        if (GetIsTrap())
+        {
+            CObjectId oidExited(pEvent->GetObjectID(0));
+        }
+        pScript = GetScript(SCRIPT_ONEXIT);
+        if (pScript)
+        {
+            pScript->CopyToString(sScript);
+            g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
+        }
+        if (m_pCombatAreaInfo)
+        {
+            m_pCombatAreaInfo->RemoveParticipant(CObjectId(pEvent->GetObjectID(0)));
+        }
+        delete pEvent;
+        return;
+    }
+    if (pEvent->m_nType == SCRIPTEVENT_TYPE_USERDEFINED)
+    {
         GetCGameObject_AI()->m_nUserDefinedEventNumber = pEvent->GetInteger(0);
         pScript = GetScript(SCRIPT_ONUSERDEFINED);
         if (pScript)
@@ -488,8 +495,10 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
         }
         delete pEvent;
-        break;
-    case SCRIPTEVENT_TYPE_DISARM:
+        return;
+    }
+    if (pEvent->m_nType == SCRIPTEVENT_TYPE_DISARM)
+    {
         m_oidLastDisarmed = oidCaller;
         pScript = GetScript(SCRIPT_ONDISARM);
         if (pScript)
@@ -505,8 +514,10 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             pDestroy->SetObjectID(0, m_oidSelf.GetId());
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_DESTROY_OBJECT, pDestroy);
         }
-        break;
-    case SCRIPTEVENT_TYPE_CLICKED:
+        return;
+    }
+    if (pEvent->m_nType == SCRIPTEVENT_TYPE_CLICKED)
+    {
         m_oidLastEntered = oidCaller;
         pScript = GetScript(SCRIPT_ONCLICK);
         if (pScript)
@@ -522,8 +533,10 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             pDisarm->SetObjectID(0, m_oidSelf.GetId());
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_DESTROY_OBJECT, pDisarm);
         }
-        break;
-    case SCRIPTEVENT_TYPE_TRAPTRIGGERED:
+        return;
+    }
+    if (pEvent->m_nType == SCRIPTEVENT_TYPE_TRAPTRIGGERED)
+    {
         pScript = GetScript(SCRIPT_ONTRAPTRIGGERED);
         if (pScript)
         {
@@ -531,86 +544,88 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
         }
         delete pEvent;
-        break;
-    case SCRIPTEVENT_TYPE_SUBCOMBATSTART:
+        return;
+    }
+    if (pEvent->m_nType == SCRIPTEVENT_TYPE_CONVERSATION)
+    {
+        // Wait for the voice of whoever speaks first
+        CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(oidCaller);
+        if (!pEvent->GetInteger(0))
+        {
+            if (GetCGameObject_AI()->m_pVOSoundBank &&
+                (!(pWaveBank = GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
+            {
+                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+                return;
+            }
+        }
+        else if (pCaller && pCaller->GetCGameObject_AI()->m_pVOSoundBank &&
+                 (!(pWaveBank = pCaller->GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
+        {
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+            return;
+        }
+        SetLockOrientation(FALSE);
+        if (pCaller)
+        {
+            pCaller->SetLockOrientation(FALSE);
+        }
+        CGameObject_AI* pAI = GetCGameObject_AI();
+        pAI->m_oidDelayedConversation = oidCaller.m_nId;
+        GetCGameObject_AI()->SetConversation(pEvent->GetString(0));
+        GetCGameObject_AI()->m_bConversationOneLiner = pEvent->GetInteger(1);
+        pScript = GetScript(SCRIPT_ONDIALOGUE);
+        CExoString sDialogueScript;
+        if (pScript)
+        {
+            sDialogueScript = pScript->GetResRefStr();
+        }
+        if (sDialogueScript.IsEmpty())
+        {
+            sDialogueScript = "W_G0_Conversat";
+        }
+        CExoDebug* pExoDebug = g_pExoBase->GetExoDebug();
+        pExoDebug->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.GetId(), sDialogueScript.CStr());
+        g_pAppBase->m_pVirtualMachine->RunScript(&sDialogueScript, m_oidSelf.GetId(), TRUE);
+        delete pEvent;
+        return;
+    }
+    if (pEvent->m_nType == SCRIPTEVENT_TYPE_ONELINER)
+    {
+        if (GetCGameObject_AI()->m_pVOSoundBank &&
+            (!(pWaveBank = GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
+        {
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+            return;
+        }
+        SetLockOrientation(FALSE);
+        RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->m_pCampaign->GetPlayerCreature()->GetId().GetId(), pEvent->GetInteger(0));
+        delete pEvent;
+        return;
+    }
+    if (pEvent->m_nType == SCRIPTEVENT_TYPE_SUBCOMBATSTART)
+    {
         if (m_pCombatAreaInfo && m_pCombatAreaInfo->m_bActive)
         {
             m_pCombatAreaInfo->ActivateSubCombatStart();
         }
-        delete pEvent;
-        break;
-    case SCRIPTEVENT_TYPE_STOPSUBCOMBAT:
+    }
+    if (pEvent->m_nType == SCRIPTEVENT_TYPE_STOPSUBCOMBAT)
+    {
         if (m_pCombatAreaInfo)
         {
             m_pCombatAreaInfo->StopSubCombat();
         }
-        delete pEvent;
-        break;
-    case SCRIPTEVENT_TYPE_SUBCOMBATEND:
+    }
+    if (pEvent->m_nType == SCRIPTEVENT_TYPE_SUBCOMBATEND)
+    {
         if (m_pCombatAreaInfo)
         {
             m_pCombatAreaInfo->ActivateSubCombatEnd();
         }
-        delete pEvent;
-        break;
-    case SCRIPTEVENT_TYPE_CONVERSATION:
-        {
-            // Wait for the voice of whoever speaks first
-            CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(oidCaller);
-            if (pEvent->GetInteger(0))
-            {
-                if (pCaller && pCaller->GetCGameObject_AI()->m_pVOSoundBank &&
-                    (!pCaller->GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank || !pCaller->GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank->m_bPrepared))
-                {
-                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-                    break;
-                }
-            }
-            else if (GetCGameObject_AI()->m_pVOSoundBank &&
-                     (!GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank || !GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank->m_bPrepared))
-            {
-                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-                break;
-            }
-            SetLockOrientation(FALSE);
-            if (pCaller)
-            {
-                pCaller->SetLockOrientation(FALSE);
-            }
-            CGameObject_AI* pAI = GetCGameObject_AI();
-            pAI->m_oidDelayedConversation = oidCaller.m_nId;
-            GetCGameObject_AI()->SetConversation(pEvent->GetString(0));
-            GetCGameObject_AI()->m_bConversationOneLiner = pEvent->GetInteger(1);
-            pScript = GetScript(SCRIPT_ONDIALOGUE);
-            CExoString sDialogueScript;
-            if (pScript)
-            {
-                sDialogueScript = pScript->GetResRefStr();
-            }
-            if (sDialogueScript.IsEmpty())
-            {
-                sDialogueScript = "W_G0_Conversat";
-            }
-            CExoDebug* pExoDebug = g_pExoBase->GetExoDebug();
-            pExoDebug->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.GetId(), sDialogueScript.CStr());
-            g_pAppBase->m_pVirtualMachine->RunScript(&sDialogueScript, m_oidSelf.GetId(), TRUE);
-            delete pEvent;
-        }
-        break;
-    case SCRIPTEVENT_TYPE_ONELINER:
-        if (!GetCGameObject_AI()->m_pVOSoundBank ||
-            (GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank && GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank->m_bPrepared))
-        {
-            SetLockOrientation(FALSE);
-            RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->m_pCampaign->GetPlayerCreature()->GetId().GetId(), pEvent->GetInteger(0));
-            delete pEvent;
-        }
-        else
-        {
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-        }
-        break;
-    case SCRIPTEVENT_TYPE_SUBCOMBATENDSCRIPT:
+    }
+    if (pEvent->m_nType == SCRIPTEVENT_TYPE_SUBCOMBATENDSCRIPT)
+    {
         if (m_pCombatAreaInfo)
         {
             CExoString sEndScript;
@@ -624,9 +639,9 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
                 g_pAppBase->GetVirtualMachine()->RunScript(&sEndScript, m_pCombatAreaInfo->m_oidTrigger.GetId(), TRUE);
             }
         }
-        delete pEvent;
-        break;
-    case SCRIPTEVENT_TYPE_COMBATEND:
+    }
+    if (pEvent->m_nType == SCRIPTEVENT_TYPE_COMBATEND)
+    {
         pScript = GetScript(SCRIPT_ONCOMBATEND);
         if (pScript)
         {
@@ -634,27 +649,12 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
         }
         delete pEvent;
-        break;
-    default:
-        delete pEvent;
-        break;
+        return;
     }
+    delete pEvent;
     cData.Free();
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

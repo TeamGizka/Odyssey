@@ -1759,8 +1759,8 @@ void CExoSound::Update(CAurCamera* pCamera, int bPaused)
         if (pFade->m_nSteps > 1)
         {
             pFade->m_nSteps--;
-            float fVolume = (1.0f - 1.0f / pFade->m_nSteps) * (1.0f - pFade->m_nVolume / (float)SOUND_VOLUME_MUTE);
-            SOUNDAPI_SetParam(pFade->m_nNotification, SOUND_PARAM_VOLUME, SOUND_VOLUME_MUTE - (int)(fVolume * SOUND_VOLUME_MUTE));
+            float fVolume = 1.0f - 1.0f / pFade->m_nSteps;
+            SOUNDAPI_SetParam(pFade->m_nNotification, SOUND_PARAM_VOLUME, SOUND_VOLUME_MUTE - (int)(fVolume * (1.0f - pFade->m_nVolume / (float)SOUND_VOLUME_MUTE) * SOUND_VOLUME_MUTE));
         }
         else
         {
@@ -1778,8 +1778,8 @@ void CExoSound::Update(CAurCamera* pCamera, int bPaused)
         if (pFade->m_nSteps > 1)
         {
             pFade->m_nSteps--;
-            float fVolume = (1.0f - 1.0f / pFade->m_nSteps) * (1.0f - pFade->m_nVolume / (float)SOUND_VOLUME_MUTE);
-            SOUNDAPI_SetParam(pFade->m_nNotification, SOUND_PARAM_VOLUME, SOUND_VOLUME_MUTE - (int)(fVolume * SOUND_VOLUME_MUTE));
+            float fVolume = 1.0f - 1.0f / pFade->m_nSteps;
+            SOUNDAPI_SetParam(pFade->m_nNotification, SOUND_PARAM_VOLUME, SOUND_VOLUME_MUTE - (int)(fVolume * (1.0f - pFade->m_nVolume / (float)SOUND_VOLUME_MUTE) * SOUND_VOLUME_MUTE));
         }
         else
         {

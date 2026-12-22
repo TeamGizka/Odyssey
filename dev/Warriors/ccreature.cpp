@@ -6488,7 +6488,7 @@ int CCreature::WalkUpdateLocation()
                                 {
                                     Vector vToPlayer = vAhead - pPlayer->GetPosition();
                                     float fDistanceSquared = vToPlayer * vToPlayer;
-                                    EXOWARNING(fDistanceSquared > pPlayer->GetPersonalSpace() * pPlayer->GetPersonalSpace(), "Pivot point on NPC path is within stationary PC's personal space");
+                                    EXOWARNING(!(fDistanceSquared <= pPlayer->GetPersonalSpace() * pPlayer->GetPersonalSpace()), "Pivot point on NPC path is within stationary PC's personal space");
                                 }
                             }
                             if (!(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_NO_COLLIDE)))
