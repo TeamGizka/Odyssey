@@ -1869,111 +1869,111 @@ int CCombatAnimation::CheckEligibleForQueuing(int nType, int bCombo)
 // PC 0x00443D80
 int CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, int bInstant)
 {
-    if (!m_pCreature->m_nCombatState)
+    if (m_pCreature->m_nCombatState)
     {
-        return FALSE;
-    }
-    if (cElement.m_nType == COMBAT_ANIM_TYPE_TRANSITION)
-    {
-        return QueueMetaAnimation(cElement);
-    }
-    if (!bInstant && m_pCreature->m_nCutsceneMove != -1)
-    {
-        g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->RemoveCutsceneMove(m_pCreature->m_nCutsceneMove, TRUE, FALSE);
-    }
-    int nFlags = cElement.m_bHold;
-    BOOL bShared = FALSE;
-    if (cElement.m_nType == COMBAT_ANIM_TYPE_KNOCKBACK && !m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
-    {
-        m_pCreature->m_pKnockbackInfo->SetMoving(TRUE);
-    }
-    if (!CheckEligibleForQueuing(cElement.m_nType, cElement.m_bCombo))
-    {
-        return FALSE;
-    }
-    if (cElement.m_bInputBased && (CCombatStyles::QUEUE_RULES & QUEUE_RULE_NO_REPEAT) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() == cElement.GetInput() && !cElement.m_bCombo && cElement.m_nType != COMBAT_ANIM_TYPE_BLOCK && cElement.m_nType != COMBAT_ANIM_TYPE_NEUTRAL)
-    {
-        if (m_pCreature->AsCPlayerCreature())
+        if (cElement.m_nType == COMBAT_ANIM_TYPE_TRANSITION)
         {
-            g_pAppBase->GetCombat()->m_pCombatStyles->m_cMove.m_nPreviousMove = COMBAT_ANIM_NONE;
+            return QueueMetaAnimation(cElement);
         }
-        return FALSE;
-    }
-    if (cElement.m_bInputBased && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() >= 2 && (CCombatStyles::QUEUE_RULES & QUEUE_RULE_KEEP_FIRST) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() != cElement.GetInput() && !cElement.m_bCombo)
-    {
-        m_cAdvAnimQueue.RemoveAllButFirstInputBasedMoveAndFollowUp();
-    }
-    else if ((CCombatStyles::QUEUE_RULES & QUEUE_RULE_LIMIT) && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() >= CCombatStyles::MAX_QUEUED_MOVES && cElement.m_bInputBased)
-    {
-        if (!(CCombatStyles::QUEUE_RULES & QUEUE_RULE_REPLACE_LAST))
+        if (!bInstant && m_pCreature->m_nCutsceneMove != -1)
+        {
+            g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->RemoveCutsceneMove(m_pCreature->m_nCutsceneMove, TRUE, FALSE);
+        }
+        int nFlags = cElement.m_bHold;
+        BOOL bShared = FALSE;
+        if (cElement.m_nType == COMBAT_ANIM_TYPE_KNOCKBACK && !m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
+        {
+            m_pCreature->m_pKnockbackInfo->SetMoving(TRUE);
+        }
+        if (!CheckEligibleForQueuing(cElement.m_nType, cElement.m_bCombo))
         {
             return FALSE;
         }
-        RemoveLastInputBasedMoveAndFollowUp();
-    }
-    if (cElement.m_bInputBased && !cElement.m_bCombo && (CCombatStyles::QUEUE_RULES & QUEUE_RULE_TRANSITIONS) && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() > 0)
-    {
-        m_cAdvAnimQueue.AddTransitionAnimationsToEndOfQueue(cElement.m_nStyle, cElement.m_nStyleLevel);
-    }
-    if (m_cAdvAnimQueue.NumberOfAnimsPlaying() > 0 && !m_cAdvAnimQueue.GetHeadTransition())
-    {
-        BOOL bValid = TRUE;
-        BOOL bDone = FALSE;
-        while (!bDone)
+        if (cElement.m_bInputBased && (CCombatStyles::QUEUE_RULES & QUEUE_RULE_NO_REPEAT) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() == cElement.GetInput() && !cElement.m_bCombo && cElement.m_nType != COMBAT_ANIM_TYPE_BLOCK && cElement.m_nType != COMBAT_ANIM_TYPE_NEUTRAL)
         {
-            if (!bValid)
+            if (m_pCreature->AsCPlayerCreature())
             {
-                Reset(FALSE, FALSE);
+                g_pAppBase->GetCombat()->m_pCombatStyles->m_cMove.m_nPreviousMove = COMBAT_ANIM_NONE;
+            }
+            return FALSE;
+        }
+        if (cElement.m_bInputBased && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() >= 2 && (CCombatStyles::QUEUE_RULES & QUEUE_RULE_KEEP_FIRST) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() != cElement.GetInput() && !cElement.m_bCombo)
+        {
+            m_cAdvAnimQueue.RemoveAllButFirstInputBasedMoveAndFollowUp();
+        }
+        else if ((CCombatStyles::QUEUE_RULES & QUEUE_RULE_LIMIT) && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() >= CCombatStyles::MAX_QUEUED_MOVES && cElement.m_bInputBased)
+        {
+            if (!(CCombatStyles::QUEUE_RULES & QUEUE_RULE_REPLACE_LAST))
+            {
                 return FALSE;
             }
-            const char* szName = NULL;
-            if (m_cAdvAnimQueue.GetHeadAnimation() != -1)
+            RemoveLastInputBasedMoveAndFollowUp();
+        }
+        if (cElement.m_bInputBased && !cElement.m_bCombo && (CCombatStyles::QUEUE_RULES & QUEUE_RULE_TRANSITIONS) && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() > 0)
+        {
+            m_cAdvAnimQueue.AddTransitionAnimationsToEndOfQueue(cElement.m_nStyle, cElement.m_nStyleLevel);
+        }
+        if (m_cAdvAnimQueue.NumberOfAnimsPlaying() > 0 && !m_cAdvAnimQueue.GetHeadTransition())
+        {
+            BOOL bValid = TRUE;
+            BOOL bDone = FALSE;
+            while (!bDone)
             {
-                szName = g_pAppBase->GetCombat()->GetMoveName(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle());
-            }
-            if (szName != NULL)
-            {
-                strncmp(szName + strlen(szName) - 4, "tran", 4);
-                bDone = TRUE;
-            }
-            else if (m_cAdvAnimQueue.GetHeadAnimation() == -1)
-            {
-                bValid = m_cAdvAnimQueue.ResynchAnimQueue();
+                if (!bValid)
+                {
+                    Reset(FALSE, FALSE);
+                    return FALSE;
+                }
+                const char* szName = NULL;
+                if (m_cAdvAnimQueue.GetHeadAnimation() != -1)
+                {
+                    szName = g_pAppBase->GetCombat()->GetMoveName(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle());
+                }
+                if (szName != NULL)
+                {
+                    strncmp(szName + strlen(szName) - 4, "tran", 4);
+                    bDone = TRUE;
+                }
+                else if (m_cAdvAnimQueue.GetHeadAnimation() == -1)
+                {
+                    bValid = m_cAdvAnimQueue.ResynchAnimQueue();
+                }
             }
         }
-    }
-    if (cElement.m_nType == COMBAT_ANIM_TYPE_BLOCK || cElement.m_nType == 3)
-    {
-        nFlags = 0;
-    }
-    cElement.m_bHold = nFlags | PLAYANIMATION_LOOP;
-    if (!m_cAdvAnimQueue.NumberOfAnimsPlaying())
-    {
+        if (cElement.m_nType == COMBAT_ANIM_TYPE_BLOCK || cElement.m_nType == 3)
+        {
+            nFlags = 0;
+        }
+        cElement.m_bHold = nFlags | PLAYANIMATION_LOOP;
+        if (!m_cAdvAnimQueue.NumberOfAnimsPlaying())
+        {
+            m_cAdvAnimQueue.AddToQueue(cElement);
+            if (cElement.m_nAnimation > g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves && g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(cElement.m_nStyle)->m_bUseDefault)
+            {
+                bShared = TRUE;
+            }
+            AddFollowUpAnimationsToQueue(cElement.m_nAnimation, cElement.m_nStyle, cElement.m_nStyleLevel, cElement.m_nType, bShared, cElement.m_nReserved4);
+            PlayNextAnimationInQueue(FALSE, 0.0f);
+            return TRUE;
+        }
+        if (m_nDelay && m_nDelayTime)
+        {
+            return FALSE;
+        }
         m_cAdvAnimQueue.AddToQueue(cElement);
+        if (cElement.m_bCombo)
+        {
+            m_nDelayTime = 0;
+            m_nDelay = 0;
+        }
         if (cElement.m_nAnimation > g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves && g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(cElement.m_nStyle)->m_bUseDefault)
         {
             bShared = TRUE;
         }
         AddFollowUpAnimationsToQueue(cElement.m_nAnimation, cElement.m_nStyle, cElement.m_nStyleLevel, cElement.m_nType, bShared, cElement.m_nReserved4);
-        PlayNextAnimationInQueue(FALSE, 0.0f);
         return TRUE;
     }
-    if (m_nDelay && m_nDelayTime)
-    {
-        return FALSE;
-    }
-    m_cAdvAnimQueue.AddToQueue(cElement);
-    if (cElement.m_bCombo)
-    {
-        m_nDelayTime = 0;
-        m_nDelay = 0;
-    }
-    if (cElement.m_nAnimation > g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves && g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(cElement.m_nStyle)->m_bUseDefault)
-    {
-        bShared = TRUE;
-    }
-    AddFollowUpAnimationsToQueue(cElement.m_nAnimation, cElement.m_nStyle, cElement.m_nStyleLevel, cElement.m_nType, bShared, cElement.m_nReserved4);
-    return TRUE;
+    return FALSE;
 }
 
 

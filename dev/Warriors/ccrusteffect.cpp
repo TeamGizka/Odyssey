@@ -1952,78 +1952,78 @@ void CCrustEffect::Clean()
 // PC 0x00504870
 BOOL CCrustEffect::AddVisualEffect(CCreature* pCreature, int nVisualEffect, int nMaterial, CExoString& sNode)
 {
-    if (pCreature == NULL)
+    if (pCreature != NULL)
     {
-        return FALSE;
-    }
-
-    CCrustVisualEffect* pEffect = NULL;
-    if (nVisualEffect == VISUAL_EFFECT_WILDCARD_MODEL)
-    {
-        CExoString sModel;
-        CResRef cModel;
-        g_pRules->Get2DArrays()->GetSkeletonTable()->GetCExoStringEntry(pCreature->GetAppearance()->m_nSkeletonRow, sNode, &sModel);
-        cModel = sModel;
-        if (cModel.IsValid())
+        CCrustVisualEffect* pEffect = NULL;
+        if (nVisualEffect == VISUAL_EFFECT_WILDCARD_MODEL)
         {
-            pEffect = LoadVisualEffect(cModel, nMaterial);
+            CExoString sModel;
+            CResRef cModel;
+            g_pRules->Get2DArrays()->GetSkeletonTable()->GetCExoStringEntry(pCreature->GetAppearance()->m_nSkeletonRow, sNode, &sModel);
+            cModel = sModel;
+            if (cModel.IsValid())
+            {
+                pEffect = LoadVisualEffect(cModel, nMaterial);
+            }
         }
-    }
-    else
-    {
-        pEffect = LoadVisualEffect(nVisualEffect, nMaterial, FALSE);
-    }
-    if (pEffect == NULL)
-    {
-        return FALSE;
-    }
-
-    pEffect->m_sNode = sNode;
-    CAurObject* pModel = NULL;
-    CAurPart* pPart = NULL;
-    if (pCreature->GetAnimBase())
-    {
-        pModel = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
-        if (pModel)
+        else
         {
-            pPart = (CAurPart*)pModel->GetPart(sNode.CStr());
+            pEffect = LoadVisualEffect(nVisualEffect, nMaterial, FALSE);
         }
-    }
-    if (pPart == NULL)
-    {
-        delete pEffect;
-        return FALSE;
-    }
-
-    if (!(m_nAttachFlags & ATTACH_FLAG_REFERENCE))
-    {
-        pEffect->m_pModel->AttachToScene(pModel->GetScene(), ATTACH_FLAGS);
-    }
-    if (!pEffect->m_pModel->AttachToPart(pModel, pPart, 0, m_nAttachFlags))
-    {
-        return FALSE;
-    }
-    pEffect->m_pModel->SetObjectScale(pCreature->GetAppearance()->m_fVisualEffectScale, true);
-    if (pEffect->m_bOrientWithGround)
-    {
-        CHitInfo cHitInfo(0, 0);
-        Vector vHit(0.0f, 0.0f, 0.0f);
-        cHitInfo.m_nType = CHitInfo::HIT_STATIC;
-        Vector vStart;
-        vStart = pModel->GetPosition();
-        vStart.m_fZ += GROUND_CHECK_HEIGHT;
-        Vector vEnd;
-        vEnd = pModel->GetPosition();
-        vEnd.m_fZ -= GROUND_CHECK_HEIGHT;
-        if (pModel->GetScene()->HitCheck(vStart, vEnd, &vHit, &cHitInfo))
+        if (pEffect == NULL)
         {
-            Quaternion qOrientation = RotationArc(Vector(0.0f, 0.0f, 1.0f), cHitInfo.m_vOutputNormal);
-            pEffect->m_pModel->SetOrientation(qOrientation);
+            return FALSE;
         }
+
+        pEffect->m_sNode = sNode;
+        CAurObject* pModel = NULL;
+        CAurPart* pPart = NULL;
+        if (pCreature->GetAnimBase())
+        {
+            pModel = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            if (pModel)
+            {
+                pPart = (CAurPart*)pModel->GetPart(sNode.CStr());
+            }
+        }
+        if (pPart == NULL)
+        {
+            delete pEffect;
+            return FALSE;
+        }
+
+        if (!(m_nAttachFlags & ATTACH_FLAG_REFERENCE))
+        {
+            pEffect->m_pModel->AttachToScene(pModel->GetScene(), ATTACH_FLAGS);
+        }
+        if (!pEffect->m_pModel->AttachToPart(pModel, pPart, 0, m_nAttachFlags))
+        {
+            return FALSE;
+        }
+        pEffect->m_pModel->SetObjectScale(pCreature->GetAppearance()->m_fVisualEffectScale, true);
+        if (pEffect->m_bOrientWithGround)
+        {
+            CHitInfo cHitInfo(0, 0);
+            Vector vHit(0.0f, 0.0f, 0.0f);
+            cHitInfo.m_nType = CHitInfo::HIT_STATIC;
+            Vector vStart;
+            vStart = pModel->GetPosition();
+            vStart.m_fZ += GROUND_CHECK_HEIGHT;
+            Vector vEnd;
+            vEnd = pModel->GetPosition();
+            vEnd.m_fZ -= GROUND_CHECK_HEIGHT;
+            if (pModel->GetScene()->HitCheck(vStart, vEnd, &vHit, &cHitInfo))
+            {
+                Quaternion qOrientation = RotationArc(Vector(0.0f, 0.0f, 1.0f), cHitInfo.m_vOutputNormal);
+                pEffect->m_pModel->SetOrientation(qOrientation);
+            }
+        }
+        m_lstVisualEffects.Add(pEffect);
+        return TRUE;
     }
-    m_lstVisualEffects.Add(pEffect);
-    return TRUE;
+    return FALSE;
 }
+//
 // PC 0x00504C20
 CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodability nLod, int nDuration, int bLoop, int bInstant, int bAttach)
 {
