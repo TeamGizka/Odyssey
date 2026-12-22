@@ -1947,43 +1947,50 @@ int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameE
 int CEffectListHandler::OnPulseEffectTransformed(CGameObject* pObject, CGameEffect* pEffect)
 {
     int nResult = DELETE_EFFECT;
+
     if (pObject != NULL && pObject->AsCCreature() != NULL && pEffect != NULL)
     {
-        if (pEffect->GetDuration() != -1.0f)
+        if (pEffect->GetDuration() == -1.0f)
         {
-            return STORE_EFFECT;
-        }
+            CCreature* pCreature = pObject->AsCCreature();
+            int nRow = pEffect->GetRowIndex();
 
-        CCreature* pCreature = pObject->AsCCreature();
-        int nRow = pEffect->GetRowIndex();
-        int bOnlyCheckForRemove = 0;
-        g_pRules->Get2DArrays()->Get2DA(TWODA_STYLECOST)->GetINTEntry(nRow, "OnlyCheckForRemove", &bOnlyCheckForRemove);
-        if (bOnlyCheckForRemove <= 0)
-        {
-            int n2DAEffect = pEffect->GetInteger(0);
-            int nParameter = pEffect->GetInteger(1);
-            CGameEffect* pHeartbeat = g_pAppBase->GetCampaign()->Create2DAEffect(n2DAEffect, 0);
-            EXOASSERTMSG(pHeartbeat, "Bad effect tag in CGameEffect passed to OnPulseEffectTransformed");
-            pHeartbeat->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
-            pHeartbeat->m_bKeepBlockEffect = TRUE;
-            pHeartbeat->SetInteger(0, nParameter);
-            pHeartbeat->SetFloat(0, pCreature->GetCurrentStyleDescriptor()->m_fChiMod);
-            pHeartbeat->SetCreator(pCreature->GetId());
-            pCreature->ApplyEffect(pHeartbeat, FALSE, FALSE);
-        }
-
-        int nStat = -1;
-        g_pRules->Get2DArrays()->Get2DA(TWODA_STYLECOST)->GetINTEntry(nRow, "Stat", &nStat);
-        if (nStat > -1)
-        {
-            if (pCreature->GetStat(nStat) > 0)
+            int bOnlyCheckForRemove = 0;
+            g_pRules->Get2DArrays()->Get2DA(TWODA_STYLECOST)->GetINTEntry(nRow, "OnlyCheckForRemove", &bOnlyCheckForRemove);
+            if (bOnlyCheckForRemove <= 0)
             {
-                return STORE_EFFECT;
+                int n2DAEffect = pEffect->GetInteger(0);
+                int nParameter = pEffect->GetInteger(1);
+
+                CGameEffect* pHeartbeat = g_pAppBase->GetCampaign()->Create2DAEffect(n2DAEffect, 0);
+                EXOASSERTMSG(pHeartbeat, "Bad effect tag in CGameEffect passed to OnPulseEffectTransformed");
+                pHeartbeat->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+                pHeartbeat->m_bKeepBlockEffect = TRUE;
+                pHeartbeat->SetInteger(0, nParameter);
+                pHeartbeat->SetFloat(0, pCreature->GetCurrentStyleDescriptor()->m_fChiMod);
+                pHeartbeat->SetCreator(pCreature->GetId());
+                pCreature->ApplyEffect(pHeartbeat, FALSE, FALSE);
             }
-            pCreature->SetStatus(STATUS_TRANSFORMING, TRUE, 1, 2.0f);
-            pCreature->SetStatus(STATUS_TRANSFORMATION_DEPLETED, TRUE, nStat, 2.0f);
+
+            int nStat = -1;
+            g_pRules->Get2DArrays()->Get2DA(TWODA_STYLECOST)->GetINTEntry(nRow, "Stat", &nStat);
+            if (nStat > -1)
+            {
+                if (pCreature->GetStat(nStat) > 0)
+                {
+                    nResult = STORE_EFFECT;
+                }
+                else
+                {
+                    pCreature->SetStatus(STATUS_TRANSFORMING, TRUE, 1, 2.0f);
+                    pCreature->SetStatus(STATUS_TRANSFORMATION_DEPLETED, TRUE, nStat, 2.0f);
+                }
+            }
         }
-        return nResult;
+        else
+        {
+            nResult = STORE_EFFECT;
+        }
     }
     return nResult;
 }
@@ -2868,13 +2875,6 @@ int CEffectListHandler::OnRemoveEffectResurrection(CGameObject* pObject, CGameEf
     return DELETE_EFFECT;
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
