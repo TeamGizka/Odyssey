@@ -1004,19 +1004,19 @@ CGameObject* CObjectStorageLists::GetNextAvailGameObject()
     if (nSlot == nListSize)
     {
         unsigned int nOldest = m_pnUseStamp[m_nStaticList];
-        nSlot = m_nStaticList;
+        unsigned int nOldestSlot = m_nStaticList;
         for (unsigned int nObject = m_nStaticList + 1; nObject < nListSize; nObject++)
         {
             if (m_pnUseStamp[nObject] < nOldest)
             {
                 nOldest = m_pnUseStamp[nObject];
-                nSlot = nObject;
+                nOldestSlot = nObject;
             }
         }
+        nSlot = nOldestSlot;
     }
 
     m_pnUseStamp[nSlot] = m_nUseStamp;
-
     if (m_nUseStamp == 0xFFFFFFFF)
     {
         unsigned int nObject;
@@ -1041,7 +1041,7 @@ CGameObject* CObjectStorageLists::GetNextAvailGameObject()
 
         for (nObject = m_nStaticList; nObject < nListSize; nObject++)
         {
-            if (m_pnUseStamp[nObject] > nLowest)
+            if (nLowest < m_pnUseStamp[nObject])
             {
                 m_pnUseStamp[nObject] -= nLowest;
             }
@@ -1053,16 +1053,16 @@ CGameObject* CObjectStorageLists::GetNextAvailGameObject()
 
         m_nUseStamp = nHighest - nLowest;
     }
-
     m_nUseStamp++;
-
     CGameObject* pObject = m_pObjects[nSlot];
     oid.SetObjectType(pObject->GetId().GetObjectType());
     oid.SetArea(pObject->GetId().GetArea());
-    oid.SetDeleted(FALSE);
     oid.SetPersistant(FALSE);
+    oid.SetDeleted(FALSE);
     oid.SetIndex(nSlot - m_nStaticList);
-    oid.SetWrap(pObject->GetId().GetWrap() + 1);
+    unsigned long nWrap = pObject->GetId().GetWrap();
+    nWrap++;
+    oid.SetWrap(nWrap);
 
     pObject->Clean();
     pObject->Init();
