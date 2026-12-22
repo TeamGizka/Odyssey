@@ -152,7 +152,7 @@ void CMGEnemy::FirePrimary()
         }
     }
 
-    for (int nHook = 0; nHook < m_lstPrimWeapHooks.m_nCount; nHook++)
+    for (int nHook = 0; nHook < m_lstPrimWeapHooks.GetSize(); nHook++)
     {
         CMGProjectile* pProjectile = Fire(m_pParams->m_nPrimaryWeapon, MG_WEAPON_PRIMARY, nHook);
         if (pProjectile != NULL)

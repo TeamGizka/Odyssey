@@ -1978,10 +1978,10 @@ void CExoSound::SetParameter(CSoundCue* pCue, CExoString sParameter, float fValu
         return;
     }
     BOOL bVolume = sParameter == "Volume";
-    fValue = __min(__max(fValue, 0.0f), 1.0f);
+    float fVolume = __min(__max(fValue, 0.0f), 1.0f);
     if (!bVolume || nTime == 0)
     {
-        pCue->m_fVolume = fValue;
+        pCue->m_fVolume = fVolume;
     }
     _PCSoundCue* pPCCue = pCue->m_pCue;
     char* szParameter = sParameter.CStr();
@@ -2005,7 +2005,7 @@ void CExoSound::SetParameter(CSoundCue* pCue, CExoString sParameter, float fValu
     }
     else if (!_stricmp(szParameter, "Volume"))
     {
-        int nVolume = (int)((1.0f - fValue) * SOUND_VOLUME_MUTE);
+        int nVolume = (int)((1.0f - fVolume) * SOUND_VOLUME_MUTE);
         if (pPCCue->m_nNotification != -1)
         {
             if (g_bMuteAllSounds)
@@ -2022,7 +2022,7 @@ void CExoSound::SetParameter(CSoundCue* pCue, CExoString sParameter, float fValu
     }
     if (bVolume)
     {
-        pCue->m_fVolume = fValue;
+        pCue->m_fVolume = fVolume;
     }
 }
 
