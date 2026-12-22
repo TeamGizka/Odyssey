@@ -42,9 +42,10 @@ void CPanelStyleFlash::Flash(CResRef cIcon, CGuiExtent cExtent)
         CAnimBase* pAnimBase = pPlayer->GetAnimBase();
         if (pAnimBase != NULL)
         {
-            if (pAnimBase->GetModel(ANIMBASE_MODEL_BODY) != NULL)
+            Gob* pModel = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+            if (pModel != NULL)
             {
-                CAurScene* pScene = pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetScene();
+                CAurScene* pScene = pModel->GetScene();
                 if (pScene != NULL)
                 {
                     CHitInfo cHitInfo(CHitInfo::HIT_STATIC, 0);
@@ -59,7 +60,8 @@ void CPanelStyleFlash::Flash(CResRef cIcon, CGuiExtent cExtent)
 
     if (bVisible)
     {
-        vPosition = g_pAppBase->GetCampaign()->m_pCamera->MapToScreen(vPosition, TRUE);
+        CCampaign* pCampaign = g_pAppBase->GetCampaign();
+        vPosition = pCampaign->m_pCamera->MapToScreen(vPosition, TRUE);
         vPosition.m_fX *= GUI_SCREEN_WIDTH;
         vPosition.m_fY *= GUI_SCREEN_HEIGHT;
         CGuiExtent cTarget;

@@ -441,12 +441,10 @@ int CCutsceneStuntModelManager::LoadProp(CResRef& cResRef, CExoString& sPropTag)
     {
         if (cResRef.IsValid())
         {
-            CAnimBase* pAnimBase;
             CCutsceneStuntModel* pStuntModel = new CCutsceneStuntModel();
-            pAnimBase = new CAnimBase();
-            pStuntModel->m_pAnimBase = pAnimBase;
             pStuntModel->m_sStuntTag = sPropTag;
-            if (!pAnimBase->LoadModel(cResRef, ANIMBASE_MODEL_BODY))
+            pStuntModel->m_pAnimBase = new CAnimBase();
+            if (!pStuntModel->m_pAnimBase->LoadModel(cResRef, ANIMBASE_MODEL_BODY))
             {
                 CExoString sMessage;
                 sMessage.Format("Failed to load model for stunt model prop ResRef : %s", cResRef.GetResRefStr());
@@ -476,6 +474,8 @@ int CCutsceneStuntModelManager::LoadProp(CResRef& cResRef, CExoString& sPropTag)
     }
     return bResult;
 }
+//
+//
 
 // PC 0x004533F0
 int CCutsceneStuntModelManager::UnloadProp(CExoString& sPropTag)

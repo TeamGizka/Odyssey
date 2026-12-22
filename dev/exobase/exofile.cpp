@@ -412,11 +412,11 @@ CExoFile::CExoFile(const CExoString& sFileName, unsigned short nResourceType,
             EXOASSERTMSG(FALSE, "CExoFile::CExoFile() Asynchrounous write access not supported");
             return;
         }
-
-        dwFlags = bSequential ? FILE_FLAG_SEQUENTIAL_SCAN : FILE_FLAG_RANDOM_ACCESS;
     }
-    else if (bAsync)
+
+    if (bAsync)
     {
+        // Asynchronous reads go straight to the disk in sector-sized blocks
         dwFlags = FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING;
     }
     else
@@ -432,7 +432,7 @@ CExoFile::CExoFile(const CExoString& sFileName, unsigned short nResourceType,
     }
     else
     {
-        dwCreation = (nAccess & GENERIC_WRITE) ? CREATE_ALWAYS : OPEN_EXISTING;
+        dwCreation = m_nWriteAccess ? CREATE_ALWAYS : OPEN_EXISTING;
     }
 
     m_sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, nResourceType, TRUE);
@@ -465,10 +465,10 @@ CExoFile::CExoFile(const CExoString& sFileName, unsigned short nResourceType,
             strcat(szDrive, szDirectory);
 
             m_pAsyncData->m_nAlignedSize = GetSize();
-
-            if (m_pAsyncData->m_nAlignedSize & (EXOFILE_ASYNC_BLOCK_SIZE - 1))
+            unsigned int nRemainder = m_pAsyncData->m_nAlignedSize & (EXOFILE_ASYNC_BLOCK_SIZE - 1);
+            if (nRemainder)
             {
-                m_pAsyncData->m_nAlignedSize += EXOFILE_ASYNC_BLOCK_SIZE - (m_pAsyncData->m_nAlignedSize & (EXOFILE_ASYNC_BLOCK_SIZE - 1));
+                m_pAsyncData->m_nAlignedSize += EXOFILE_ASYNC_BLOCK_SIZE - nRemainder;
             }
         }
     }
