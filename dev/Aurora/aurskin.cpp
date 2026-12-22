@@ -47,14 +47,16 @@ static inline unsigned long RequestSkinPool(unsigned long nSize, unsigned long* 
     return D3DRender::RequestPool(0, nSize, 66, 0, pnPool);
 }
 
-template <class T> static void Copy(List<T>& lstTo, const TightList<T>& lstFrom)
+// PC 0x0062E0E0
+template <class T> void Copy(List<T>& lstTo, const TightList<T>& lstFrom)
 {
+    T* pFrom = lstFrom.m_pList;
     int nCount = lstFrom.m_nCount;
     lstTo.allocate(nCount);
     lstTo.m_nCount = nCount;
     for (int i = 0; i < nCount; i++)
     {
-        lstTo.m_pList[i] = lstFrom.m_pList[i];
+        lstTo.m_pList[i] = pFrom[i];
     }
 }
 

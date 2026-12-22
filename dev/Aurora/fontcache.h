@@ -341,11 +341,8 @@ struct ResComp
         {
             const CharPair& cPairA = cFirst.m_pCallback->m_cPair;
             const CharPair& cPairB = cSecond.m_pCallback->m_cPair;
-            if (cPairA.m_nFontID < cPairB.m_nFontID ||
-                (cPairA.m_nFontID == cPairB.m_nFontID && cPairA.m_wChar < cPairB.m_wChar))
-            {
-                return true;
-            }
+            return cPairA.m_nFontID < cPairB.m_nFontID ||
+                (cPairA.m_nFontID <= cPairB.m_nFontID && cPairA.m_wChar < cPairB.m_wChar);
         }
         return false;
     }
