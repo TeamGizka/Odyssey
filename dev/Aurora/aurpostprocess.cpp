@@ -2008,7 +2008,8 @@ void MdlNodeTriMesh::OptimizeFacesForTriLists()
                 lstUsed[m_lFaces[i].m_anVertexIndices[nCorner]] = true;
             }
         }
-        lstUsed.SetSize(0);
+        lstUsed.m_nCount = 0;
+        lstUsed.allocate(0);
 
         List<int> lstOrder;
         std::list<int> lstRemaining;
@@ -2039,7 +2040,8 @@ void MdlNodeTriMesh::OptimizeFacesForTriLists()
                 }
                 else
                 {
-                    lstTrial = lstCache;
+                    memcpy(lstTrial.m_pList, lstCache.m_pList, lstCache.m_nCount * sizeof(int));
+                    lstTrial.m_nCount = lstCache.m_nCount;
                     nMisses = addFaceToSimulatedCache(m_lFaces[nFace], MDL_VERTEX_CACHE_SIZE, CACHE_FIFO, lstTrial);
                 }
                 if (nMisses > 0)
