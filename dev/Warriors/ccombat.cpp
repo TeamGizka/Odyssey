@@ -736,24 +736,26 @@ unsigned short CCombat::GetCombatState()
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (!pPlayer)
     {
-        return nState;
+        nState = COMBAT_STATE_NONE;
     }
-    if (pPlayer->m_nCombatState)
+    else if (pPlayer->m_nCombatState)
     {
         nState = COMBAT_STATE_FIGHTING;
-        return nState;
     }
-    CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    if (pCampaign->GetActiveArea())
+    else
     {
-        unsigned int nIterator;
-        unsigned int nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
-        for (CTrigger* pTrigger = (CTrigger*)pCampaign->GetFirst(nArea, OBJECT_TYPE_TRIGGER, nIterator); pTrigger; pTrigger = (CTrigger*)pCampaign->GetNext(nArea, OBJECT_TYPE_TRIGGER, nIterator))
+        CCampaign* pCampaign = g_pAppBase->GetCampaign();
+        if (pCampaign->GetActiveArea())
         {
-            if (pTrigger->m_pCombatAreaInfo)
+            unsigned int nIterator;
+            unsigned int nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
+            for (CTrigger* pTrigger = (CTrigger*)pCampaign->GetFirst(nArea, OBJECT_TYPE_TRIGGER, nIterator); pTrigger; pTrigger = (CTrigger*)pCampaign->GetNext(nArea, OBJECT_TYPE_TRIGGER, nIterator))
             {
-                nState = COMBAT_STATE_IN_AREA;
-                break;
+                if (pTrigger->m_pCombatAreaInfo)
+                {
+                    nState = COMBAT_STATE_IN_AREA;
+                    break;
+                }
             }
         }
     }

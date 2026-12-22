@@ -2202,32 +2202,32 @@ void CPlayerCreature::SetHenchmanLocationOnConversation(CObjectId oidSpeaker)
 BOOL CPlayerCreature::HandleHenchmanResurrection(CCreature* pHenchman)
 {
     BOOL bResult = FALSE;
-    if ((m_nCombatState && !m_pCamTransitionManager->m_bInvulnerable) || GetIsStunnedOrKnockedDown())
+
+    if ((!m_nCombatState || m_pCamTransitionManager->m_bInvulnerable) &&
+        !GetIsStunnedOrKnockedDown())
     {
-        return bResult;
-    }
-    if (m_nCurrentHenchman == 255)
-    {
-        EXOASSERTMSG(FALSE, "Bad henchman index in HandleHenchmanResurrection");
-        return bResult;
-    }
-    if (m_aHenchmen[m_nCurrentHenchman].m_bDead || pHenchman->GetStatus(STATUS_STUNNED))
-    {
-        if (pHenchman->m_nCombatState)
+        if (m_nCurrentHenchman == 255)
         {
-            pHenchman->EndCombatMode(FALSE);
+            EXOASSERTMSG(FALSE, "Bad henchman index in HandleHenchmanResurrection");
         }
-        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_RESURRECTION, 0);
-        pEffect->SetInteger(0, 1);
-        pHenchman->ApplyEffect(pEffect, 0, 0);
-        RestoreHenchmanStats(m_nCurrentHenchman);
-        m_aHenchmen[m_nCurrentHenchman].m_bDead = FALSE;
-        return TRUE;
-    }
-    if (pHenchman->GetHealth() < (int)pHenchman->GetHealthBase() && !pHenchman->GetIsStunnedOrKnockedDown())
-    {
-        RestoreHenchmanStats(m_nCurrentHenchman);
-        bResult = TRUE;
+        else if (m_aHenchmen[m_nCurrentHenchman].m_bDead || pHenchman->GetStatus(STATUS_STUNNED))
+        {
+            if (pHenchman->m_nCombatState)
+            {
+                pHenchman->EndCombatMode(FALSE);
+            }
+            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_RESURRECTION, 0);
+            pEffect->SetInteger(0, 1);
+            pHenchman->ApplyEffect(pEffect, 0, 0);
+            RestoreHenchmanStats(m_nCurrentHenchman);
+            m_aHenchmen[m_nCurrentHenchman].m_bDead = FALSE;
+            bResult = TRUE;
+        }
+        else if (pHenchman->GetHealth() < (int)pHenchman->GetHealthBase() && !pHenchman->GetIsStunnedOrKnockedDown())
+        {
+            RestoreHenchmanStats(m_nCurrentHenchman);
+            bResult = TRUE;
+        }
     }
     return bResult;
 }
