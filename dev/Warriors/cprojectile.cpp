@@ -1759,7 +1759,8 @@ int CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, cons
             Quaternion qOrientation;
             g_pRules->Get2DArrays()->GetProjectileTable()->GetINTEntry(nBehavior, "SpawnPoint", &nSpawnPoint);
             g_pRules->Get2DArrays()->GetCreatureHooksTable()->GetCExoStringEntry(nSpawnPoint, "Hook", &sHook);
-            pOwner->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
+            Gob* pModel = pOwner->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            pModel->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
             SetPositionFar(vPosition);
             pBehavior->SetCurrentPosition(vPosition);
             g_pRules->Get2DArrays()->GetProjectileTable()->GetINTEntry(nBehavior, "TargetPoint", &nSpawnPoint);
@@ -1782,7 +1783,8 @@ int CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, cons
             Quaternion qOrientation;
             g_pRules->Get2DArrays()->GetProjectileTable()->GetINTEntry(nBehavior, "SpawnPoint", &nSpawnPoint);
             g_pRules->Get2DArrays()->GetCreatureHooksTable()->GetCExoStringEntry(nSpawnPoint, "Hook", &sHook);
-            pOwner->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
+            Gob* pModel = pOwner->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+            pModel->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
             SetPositionFar(vPosition);
             pBehavior->SetCurrentPosition(vPosition);
             g_pRules->Get2DArrays()->GetProjectileTable()->GetINTEntry(nBehavior, "TargetPoint", &nSpawnPoint);
@@ -1807,7 +1809,7 @@ int CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, cons
             pOwner->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
             pBehavior->SetCurrentPosition(vPosition);
             SetPositionFar(vPosition);
-            Vector vDirection(0.0f, 0.0f, 0.0f);
+            Vector vDirection;
             Vector vOrientation = normalize(pOwner->m_cPositional.GetOrientation());
             if (pTarget)
             {
@@ -1871,7 +1873,7 @@ int CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, cons
             pOwner->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(sHook.CStr(), &vPosition, &qOrientation);
             pBehavior->SetCurrentPosition(vPosition);
             SetPositionFar(vPosition);
-            Vector vDirection(0.0f, 0.0f, 0.0f);
+            Vector vDirection;
             Vector vOrientation = normalize(pOwner->m_cPositional.GetOrientation());
             if (pTarget)
             {
