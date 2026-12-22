@@ -796,7 +796,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
     //
     //
     //
-    if (m_pEntries[nEntry].m_lsText.m_dwStringRef != STRREF_INVALID || !m_pEntries[nEntry].m_lsText.m_sString.IsEmpty())
+    if (!m_pEntries[nEntry].m_lsText.IsEmpty())
     {
         g_pAppBase->GetCampaign()->AddConversationString(pSpeaker->GetFullName(), m_pEntries[nEntry].m_lsText, m_cResRef);
     }
@@ -845,12 +845,12 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
     //
     //
     //
-    //
     if (m_pEntries[m_nCurrentEntry].m_nAnimations == 0 && pSpeaker->AsCCreature() && pSpeaker->IsActive() &&
         !pSpeaker->GetAnimationLocked())
     {
-        EXOASSERT(g_pAppBase->m_pAnimationSystem);
-        CAnimation* pAnimation = g_pAppBase->m_pAnimationSystem->GetCurrentAnimation(pSpeaker);
+        CAnimationSystem* pAnimationSystem = g_pAppBase->m_pAnimationSystem;
+        EXOASSERT(pAnimationSystem);
+        CAnimation* pAnimation = pAnimationSystem->GetCurrentAnimation(pSpeaker);
         if (pAnimation && (pAnimation->m_nFlags & ANIMATION_FLAG_LOOPING))
         {
             pSpeaker->AsCCreature()->SetAnimation(ANIMATION_PROGRAMMERDEFAULTSPEAK, 1.0f, CONVERSATION_ANIMATION_FLAGS, 0.0f, NULL);
@@ -883,15 +883,20 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
                     }
                 }
 
-                unsigned short nEmotion = m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion;
-                if (nEmotion != CONVERSATION_EMOTION_NONE && pObject->GetAnimBase() &&
-                    nEmotion != pObject->GetAnimBase()->GetModel(0xFF)->GetEmotionalState())
+                if (m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion != CONVERSATION_EMOTION_NONE && pObject->GetAnimBase() &&
+                    m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion != pObject->GetAnimBase()->GetModel(0xFF)->GetEmotionalState())
                 {
-                    pObject->AsCCreature()->SetEmotion((ECreatureEmotions)nEmotion, m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nAnimation == CONVERSATION_ANIMATION_NONE, 0.0f);
+                    if (m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nAnimation == CONVERSATION_ANIMATION_NONE)
+                        pObject->AsCCreature()->SetEmotion((ECreatureEmotions)m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion, TRUE, 0.0f);
+                    else
+                        pObject->AsCCreature()->SetEmotion((ECreatureEmotions)m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion, FALSE, 0.0f);
                 }
                 else if (m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nEmotion == CONVERSATION_EMOTION_NONE)
                 {
-                    pObject->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nAnimation == CONVERSATION_ANIMATION_NONE, 0.0f);
+                    if (m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nAnimation == CONVERSATION_ANIMATION_NONE)
+                        pObject->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, TRUE, 0.0f);
+                    else
+                        pObject->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, FALSE, 0.0f);
                 }
             }
         }
@@ -927,12 +932,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
     }
     RunScript(pOwner, m_pEntries[m_nCurrentEntry].m_sScriptEntry);
 
-    if (!pOwner->GetCGameObject_AI())
-    {
-        return FALSE;
-    }
-    return pOwner->GetCGameObject_AI()->SendConversationReplies();
-    return FALSE;
+    return pOwner->GetCGameObject_AI() ? pOwner->GetCGameObject_AI()->SendConversationReplies() : FALSE;
 }
 
 // PC 0x0044FA00
