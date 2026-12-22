@@ -226,18 +226,15 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
         return TRUE;
     }
 
-    unsigned short nDurationType = pEffect->m_nSubType & CGameEffect::DURATION_MASK;
-    if ((nDurationType == CGameEffect::DURATION_TYPE_TEMPORARY || nDurationType == CGameEffect::DURATION_TYPE_HEARTBEAT) &&
+    if (pEffect->HasExpiryTime() &&
         !m_bEffectsChanged && pEffect->m_nType != EFFECT_TYPE_LINK)
     {
         int i = 0;
         while (i < m_lEffects.num)
         {
             CGameEffect* pOther = m_lEffects[i];
-            unsigned short nOtherDurationType;
             if (pOther == NULL ||
-                ((nOtherDurationType = pOther->m_nSubType & CGameEffect::DURATION_MASK) != CGameEffect::DURATION_TYPE_TEMPORARY &&
-                 nOtherDurationType != CGameEffect::DURATION_TYPE_HEARTBEAT) ||
+                !pOther->HasExpiryTime() ||
                 (GetParent()->AsCPlayerCreature() &&
                  (pOther->m_nType == EFFECT_TYPE_RELEASEPOWERUP || pOther->m_nType == EFFECT_TYPE_MODSTATOVERTIME || pOther->m_nType == EFFECT_TYPE_MODSTYLETYPEDAMAGE)))
             {
@@ -293,7 +290,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
         int nPosition;
         for (nPosition = 0; nPosition < m_lEffects.num; nPosition++)
         {
-            if (pEffect->m_nType < m_lEffects[nPosition]->m_nType)
+            if (pEffect->GetType() < m_lEffects[nPosition]->GetType())
             {
                 break;
             }
