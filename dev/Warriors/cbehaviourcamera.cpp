@@ -699,7 +699,8 @@ Vector CCameraKingdom::ClipCamera(Vector& vPosition)
     if (CameraHitCheck(m_vTargetPosition, vPosition, vHit))
     {
         float fDistance = fastmag(vHit - vPosition) + 0.1f;
-        vClipped -= fDistance * fastnormalize(m_vCameraOffset);
+        Vector vOffset = fDistance * fastnormalize(m_vCameraOffset);
+        vClipped -= vOffset;
         m_bClipped = TRUE;
     }
     return vClipped;
