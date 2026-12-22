@@ -1170,7 +1170,7 @@ void CExoSoundSourceInternal::SetVolume(unsigned char nVolume, int nSliderMode, 
             {
                 if (pSound->m_f2D3DBias < 1.0f)
                 {
-                    fSlider = fSlider * pSound->m_f2D3DBias;
+                    fSlider *= pSound->m_f2D3DBias;
                 }
                 float fLevel =
                     pow((float)nBase * fSlider * (1.0f / 127.0f), 0.6f);

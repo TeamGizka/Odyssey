@@ -101,7 +101,7 @@ BOOL CSWGuiPazaakStart::AddChosenCard(int nAvail)
     CPazaakCard cCard;
     cCard.m_nType = nAvail;
     m_aChosen[nSlot] = cCard;
-    m_anAvailCount[nAvail] = m_anAvailCount[nAvail] - 1;
+    m_anAvailCount[nAvail]--;
     {
         CExoString sCount(m_anAvailCount[nAvail]);
         m_lblAvailCount[nAvail].m_cText.m_cParams.SetText(sCount);
@@ -207,7 +207,7 @@ void CSWGuiWagerPopup::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
             if (m_nWager < m_nMaxWager)
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
-                m_nWager = m_nWager + 1;
+                m_nWager++;
                 UpdateWagerText();
                 FlashLabel(&m_lblMore);
             }
@@ -1276,7 +1276,7 @@ void CSWGuiWagerPopup::HandleInputEvent(int nEvent, int nState)  // PC 0x006D495
             if (m_nWager > 1)
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
-                m_nWager = m_nWager - 1;
+                m_nWager--;
                 UpdateWagerText();
             }
             break;
@@ -1289,7 +1289,7 @@ void CSWGuiWagerPopup::HandleInputEvent(int nEvent, int nState)  // PC 0x006D495
             if (m_nWager < m_nMaxWager)
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
-                m_nWager = m_nWager + 1;
+                m_nWager++;
                 UpdateWagerText();
             }
             break;
@@ -1716,7 +1716,7 @@ void CSWGuiPazaakStart::OnPanelAdded()
         }
         else
         {
-            m_anAvailCount[nCard] = m_anAvailCount[nCard] - 1;
+            m_anAvailCount[nCard]--;
         }
 #endif
         m_cChosen[i].SetCard(m_aChosen[i]);
@@ -1807,7 +1807,7 @@ BOOL CSWGuiPazaakStart::AddChosenCard(int nAvail, int nSlot)  // PC 0x006D6190 G
     CPazaakCard cCard;
     cCard.m_nType = nAvail;
     m_aChosen[nSlot] = cCard;
-    m_anAvailCount[nAvail] = m_anAvailCount[nAvail] - 1;
+    m_anAvailCount[nAvail]--;
     {
         CExoString sCount(m_anAvailCount[nAvail]);
         m_lblAvailCount[nAvail].m_cText.m_cParams.SetText(sCount);
@@ -1848,7 +1848,7 @@ BOOL CSWGuiPazaakStart::RemoveChosenCard(int nSlot)  // PC 0x006D6390 GOG 0x006D
     m_bSideDeckFull = FALSE;
     ShowDisabledButtons();
     m_aChosen[nSlot] = CPazaakCard(-1);
-    m_anAvailCount[nCard] = m_anAvailCount[nCard] + 1;
+    m_anAvailCount[nCard]++;
     {
         CExoString sCount(m_anAvailCount[nCard]);
         m_lblAvailCount[nCard].m_cText.m_cParams.SetText(sCount);
@@ -3011,7 +3011,7 @@ void CSWGuiPazaakGame::Draw(float fElapsed)
 {
     if (m_fTimer >= 0.0f)
     {
-        m_fTimer = m_fTimer - fElapsed;
+        m_fTimer -= fElapsed;
         if (m_fTimer < 0.0f)
         {
             RefreshDisplay();

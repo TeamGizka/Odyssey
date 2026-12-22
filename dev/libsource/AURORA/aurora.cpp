@@ -411,9 +411,7 @@ void AurSetSaturationParams(Vector vColor, float fSaturation)
 
     GLRender::m_vSaturationMultiplier = vColor;
 #else
-    GLRender::m_vSaturationMultiplier.m_fX = vColor.m_fX;
-    GLRender::m_vSaturationMultiplier.m_fY = vColor.m_fY;
-    GLRender::m_vSaturationMultiplier.m_fZ = vColor.m_fZ;
+    GLRender::m_vSaturationMultiplier = vColor;
 #endif
     GLRender::m_fSaturation = fSaturation;
 }

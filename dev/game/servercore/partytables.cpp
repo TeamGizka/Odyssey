@@ -2082,7 +2082,7 @@ int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x0057B260 G
         int nNextLevelXP = 1000;
         do
         {
-            nBaseXP = nBaseXP + nNextLevelXP - 1000;
+            nBaseXP += nNextLevelXP - 1000;
             nLevel++;
             nNextLevelXP += 1000;
         } while (nLevel <= pCreature->GetStats()->GetLevel(FALSE));

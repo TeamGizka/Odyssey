@@ -216,9 +216,7 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones,  // Xbox 0x
             pCoords[n].m_fX = pNormals[n].m_fX;
             pCoords[n].m_fY = pNormals[n].m_fY;
             pCoords[n].m_fZ = pNormals[n].m_fZ;
-            pNormals[n].m_fX = 0.0f;
-            pNormals[n].m_fY = 0.0f;
-            pNormals[n].m_fZ = 1.0f;
+            pNormals[n] = Vector(0.0f, 0.0f, 1.0f);
             pCoords[n].m_fX = pNormals[n].m_fX;
             pCoords[n].m_fY = pNormals[n].m_fY;
             pCoords[n].m_fZ = pNormals[n].m_fZ;
@@ -2099,7 +2097,7 @@ void RenderSkinnedVPBlur(VertexPrimitiveSkinned* pPrimitive)
                 pSkin->m_pAurObject->m_qOrientation.zdir());
             vDisplacement = -qOrientation * vDisplacement;
             vSide = -qOrientation * vSide;
-            fBlurLength = fBlurLength / (2.0f * DeltaT);
+            fBlurLength /= (2.0f * DeltaT);
             Vector vOrigin;
             vOrigin = -qOrientation * (pObject->m_vPosition - vPosition);
 

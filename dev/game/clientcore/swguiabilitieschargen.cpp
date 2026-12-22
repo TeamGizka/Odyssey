@@ -723,7 +723,7 @@ void CSWGuiAbilitiesCharGen::OnRecommendButton()
             m_aScore[4]++;
             break;
         case 5:
-            m_aScore[5] = m_aScore[5] + 1;
+            m_aScore[5]++;
             break;
         case 4:
             m_aScore[3]++;

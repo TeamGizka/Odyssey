@@ -451,7 +451,7 @@ void CSWGuiTitleMusic::SelectNextSong(BOOL bNoRefresh)
         nTop = 0;
         g_pExoInput->ClearEventRepeat(m_pManager->m_nLastInputEvent);
     }
-    else if (nSelected - nTop > NUM_SONG_BUTTONS - 1)
+    else if (nSelected - nTop >= NUM_SONG_BUTTONS)
     {
         nTop = nSelected - (NUM_SONG_BUTTONS - 1);
     }

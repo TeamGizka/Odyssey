@@ -1020,7 +1020,7 @@ void CAurGUIImageInternal::DrawBuffered(float fX, float fY, float fWidth,
         cm_fGUIBuffer[cm_nGUIBufferSizeUsed + 17] = 0.0f;
         cm_fGUIBuffer[cm_nGUIBufferSizeUsed + nRotated[3] * 5 + 3] = 1.0f;
         cm_fGUIBuffer[cm_nGUIBufferSizeUsed + nRotated[3] * 5 + 4] = 1.0f;
-        cm_nGUIBufferSizeUsed = cm_nGUIBufferSizeUsed + 20;
+        cm_nGUIBufferSizeUsed += 20;
     }
     else
     {
@@ -1068,7 +1068,7 @@ void CAurGUIImageInternal::DrawBuffered(float fX, float fY, float fWidth,
         *(int*)&cm_fGUIBuffer[cm_nGUIBufferSizeUsed + 21] = nColor;
         cm_fGUIBuffer[cm_nGUIBufferSizeUsed + nRotated[3] * 6 + 4] = 1.0f;
         cm_fGUIBuffer[cm_nGUIBufferSizeUsed + nRotated[3] * 6 + 5] = 1.0f;
-        cm_nGUIBufferSizeUsed = cm_nGUIBufferSizeUsed + 24;
+        cm_nGUIBufferSizeUsed += 24;
     }
 }
 // PC 0x0046E9B0 GOG 0x0046EAF0 Xbox 0x003129A0

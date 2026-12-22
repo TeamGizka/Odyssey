@@ -11291,9 +11291,7 @@ void CClientExoAppInternal::UpdateCamera(float fDeltaTime)  // Xbox 0x00022840
     if (pCamera != NULL)
     {
         float fExpansion = pCamera->GetDist() * 2.0f / 150.0f;
-        g_HitCheckBoxExpansion.m_fX = fExpansion;
-        g_HitCheckBoxExpansion.m_fY = fExpansion;
-        g_HitCheckBoxExpansion.m_fZ = fExpansion;
+        g_HitCheckBoxExpansion = Vector(fExpansion, fExpansion, fExpansion);
     }
     Vector vPosition = pCamera->GetPosition();
     Vector vScroll;
@@ -11639,9 +11637,7 @@ void CClientExoAppInternal::UpdateSoundEngine()  // Xbox 0x00021E70
 
                 g_pExoSound->SetListenerPosition(vPosition);
                 vDirection = qOrientation.zdir();
-                vDirection.m_fX *= -1.0f;
-                vDirection.m_fY *= -1.0f;
-                vDirection.m_fZ *= -1.0f;
+                vDirection *= - 1.0f;
                 g_pExoSound->SetListenerOrientation(vDirection, qOrientation.ydir());
             }
         }

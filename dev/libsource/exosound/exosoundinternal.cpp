@@ -1199,7 +1199,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // PC 0x006235F0 
     CPriorityGroup* pGroup =
         GetPriorityGroup(pSource->m_nPriorityGroup);
 
-    pGroup->m_nPlaying = pGroup->m_nPlaying - 1;
+    pGroup->m_nPlaying--;
     return pPosition;
 }
 #endif
@@ -1283,7 +1283,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(  // PC 0x006237B
         CPriorityGroup* pGroup =
             GetPriorityGroup(pSource->m_nPriorityGroup);
 
-        pGroup->m_nPlaying = pGroup->m_nPlaying - 1;
+        pGroup->m_nPlaying--;
     }
     return pPosition;
 }
@@ -1298,7 +1298,7 @@ void CExoSoundInternal::AddToPlayingList(CExoSoundSourceInternal* pSource)
 
     if (pGroup != NULL)
     {
-        pGroup->m_nPlaying = pGroup->m_nPlaying + 1;
+        pGroup->m_nPlaying++;
     }
 }
 
@@ -1876,7 +1876,7 @@ int CExoSoundInternal::AddToStreamingList(  // PC 0x006242F0 GOG 0x00624270
 
     if (pGroup != NULL)
     {
-        pGroup->m_nPlaying = pGroup->m_nPlaying + 1;
+        pGroup->m_nPlaying++;
     }
     return 1;
 }
@@ -3218,7 +3218,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // Xbox 0x0016256
     pSource->m_pListNode = NULL;
     CPriorityGroup* pGroup = GetPriorityGroup(pSource->m_nPriorityGroup);
 
-    pGroup->m_nPlaying = pGroup->m_nPlaying - 1;
+    pGroup->m_nPlaying--;
     return pPosition;
 }
 #endif
@@ -3293,7 +3293,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(  // Xbox 0x00162
             CPriorityGroup* pGroup =
                 GetPriorityGroup(pCurrent->m_nPriorityGroup);
 
-            pGroup->m_nPlaying = pGroup->m_nPlaying - 1;
+            pGroup->m_nPlaying--;
             break;
         }
         pCurrent = m_lstStreamingList.GetNext(pPosition);

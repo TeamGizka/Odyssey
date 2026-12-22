@@ -202,7 +202,7 @@ void CSWCSoundObject::ChangePosition(const Vector& vPosition)
 {
     Vector vSource = vPosition;
 
-    vSource.m_fZ = vSource.m_fZ + m_fHeight;
+    vSource.m_fZ += m_fHeight;
     if (!m_bStreaming)
     {
         m_pSoundSource->SetPosition(vSource, 0.0f);

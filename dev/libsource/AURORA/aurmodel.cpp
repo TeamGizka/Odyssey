@@ -2054,35 +2054,23 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd,
 #ifdef _XBOX
             Vector& vVertex0 = *(Vector*)(pVertices + pMesh->m_nVertexDataOffset +
                 pMesh->m_nVertexStride * pMesh->m_lFaces[i].m_anVertexIndices[0]);
-            vTriangle[0].m_fX = vVertex0.m_fX;
-            vTriangle[0].m_fY = vVertex0.m_fY;
-            vTriangle[0].m_fZ = vVertex0.m_fZ;
+            vTriangle[0] = vVertex0;
             Vector& vVertex1 = *(Vector*)(pVertices + pMesh->m_nVertexDataOffset +
                 pMesh->m_nVertexStride * pMesh->m_lFaces[i].m_anVertexIndices[1]);
-            vTriangle[1].m_fX = vVertex1.m_fX;
-            vTriangle[1].m_fY = vVertex1.m_fY;
-            vTriangle[1].m_fZ = vVertex1.m_fZ;
+            vTriangle[1] = vVertex1;
             Vector& vVertex2 = *(Vector*)(pVertices + pMesh->m_nVertexDataOffset +
                 pMesh->m_nVertexStride * pMesh->m_lFaces[i].m_anVertexIndices[2]);
-            vTriangle[2].m_fX = vVertex2.m_fX;
-            vTriangle[2].m_fY = vVertex2.m_fY;
-            vTriangle[2].m_fZ = vVertex2.m_fZ;
+            vTriangle[2] = vVertex2;
 #else
             int nVertex0 = pMesh->m_lFaces[i].m_anVertexIndices[0];
             Vector& vVertex0 = pVertices[nVertex0];
-            vTriangle[0].m_fX = vVertex0.m_fX;
-            vTriangle[0].m_fY = vVertex0.m_fY;
-            vTriangle[0].m_fZ = vVertex0.m_fZ;
+            vTriangle[0] = vVertex0;
             int nVertex1 = pMesh->m_lFaces[i].m_anVertexIndices[1];
             Vector& vVertex1 = pVertices[nVertex1];
-            vTriangle[1].m_fX = vVertex1.m_fX;
-            vTriangle[1].m_fY = vVertex1.m_fY;
-            vTriangle[1].m_fZ = vVertex1.m_fZ;
+            vTriangle[1] = vVertex1;
             int nVertex2 = pMesh->m_lFaces[i].m_anVertexIndices[2];
             Vector& vVertex2 = pVertices[nVertex2];
-            vTriangle[2].m_fX = vVertex2.m_fX;
-            vTriangle[2].m_fY = vVertex2.m_fY;
-            vTriangle[2].m_fZ = vVertex2.m_fZ;
+            vTriangle[2] = vVertex2;
 #endif
             nHit |= polyhit(vTriangle, 3, pMesh->m_lFaces[i].m_vNormal,
                 pMesh->m_lFaces[i].m_fDistance, vStart, vEnd, &vEnd);
@@ -2097,21 +2085,15 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd,
             int nVertex0 = pMesh->m_lFaces[i].m_anVertexIndices[0];
             Vector& vVertex0 = *(Vector*)(pVertices + pMesh->m_nVertexDataOffset +
                 pMesh->m_nVertexStride * nVertex0);
-            vTriangle[0].m_fX = fScale * vVertex0.m_fX;
-            vTriangle[0].m_fY = fScale * vVertex0.m_fY;
-            vTriangle[0].m_fZ = fScale * vVertex0.m_fZ;
+            vTriangle[0] = fScale * vVertex0;
             int nVertex1 = pMesh->m_lFaces[i].m_anVertexIndices[1];
             Vector& vVertex1 = *(Vector*)(pVertices + pMesh->m_nVertexDataOffset +
                 pMesh->m_nVertexStride * nVertex1);
-            vTriangle[1].m_fX = fScale * vVertex1.m_fX;
-            vTriangle[1].m_fY = fScale * vVertex1.m_fY;
-            vTriangle[1].m_fZ = fScale * vVertex1.m_fZ;
+            vTriangle[1] = fScale * vVertex1;
             int nVertex2 = pMesh->m_lFaces[i].m_anVertexIndices[2];
             Vector& vVertex2 = *(Vector*)(pVertices + pMesh->m_nVertexDataOffset +
                 pMesh->m_nVertexStride * nVertex2);
-            vTriangle[2].m_fX = fScale * vVertex2.m_fX;
-            vTriangle[2].m_fY = fScale * vVertex2.m_fY;
-            vTriangle[2].m_fZ = fScale * vVertex2.m_fZ;
+            vTriangle[2] = fScale * vVertex2;
 #else
             int nVertex0 = pMesh->m_lFaces[i].m_anVertexIndices[0];
             Vector& vVertex0 = pVertices[nVertex0];
@@ -2195,35 +2177,23 @@ int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fSca
 #ifdef _XBOX
             Vector& vVertex0 = *(Vector*)(pVertices + aabb_mesh->m_nVertexDataOffset +
                 aabb_mesh->m_nVertexStride * face.m_anVertexIndices[0]);
-            vTriangle[0].m_fX = vVertex0.m_fX;
-            vTriangle[0].m_fY = vVertex0.m_fY;
-            vTriangle[0].m_fZ = vVertex0.m_fZ;
+            vTriangle[0] = vVertex0;
             Vector& vVertex1 = *(Vector*)(pVertices + aabb_mesh->m_nVertexDataOffset +
                 aabb_mesh->m_nVertexStride * face.m_anVertexIndices[1]);
-            vTriangle[1].m_fX = vVertex1.m_fX;
-            vTriangle[1].m_fY = vVertex1.m_fY;
-            vTriangle[1].m_fZ = vVertex1.m_fZ;
+            vTriangle[1] = vVertex1;
             Vector& vVertex2 = *(Vector*)(pVertices + aabb_mesh->m_nVertexDataOffset +
                 aabb_mesh->m_nVertexStride * face.m_anVertexIndices[2]);
-            vTriangle[2].m_fX = vVertex2.m_fX;
-            vTriangle[2].m_fY = vVertex2.m_fY;
-            vTriangle[2].m_fZ = vVertex2.m_fZ;
+            vTriangle[2] = vVertex2;
 #else
             int nVertex0 = face.m_anVertexIndices[0];
             Vector& vVertex0 = pVertices[nVertex0];
-            vTriangle[0].m_fX = vVertex0.m_fX;
-            vTriangle[0].m_fY = vVertex0.m_fY;
-            vTriangle[0].m_fZ = vVertex0.m_fZ;
+            vTriangle[0] = vVertex0;
             int nVertex1 = face.m_anVertexIndices[1];
             Vector& vVertex1 = pVertices[nVertex1];
-            vTriangle[1].m_fX = vVertex1.m_fX;
-            vTriangle[1].m_fY = vVertex1.m_fY;
-            vTriangle[1].m_fZ = vVertex1.m_fZ;
+            vTriangle[1] = vVertex1;
             int nVertex2 = face.m_anVertexIndices[2];
             Vector& vVertex2 = pVertices[nVertex2];
-            vTriangle[2].m_fX = vVertex2.m_fX;
-            vTriangle[2].m_fY = vVertex2.m_fY;
-            vTriangle[2].m_fZ = vVertex2.m_fZ;
+            vTriangle[2] = vVertex2;
 #endif
         }
         else
@@ -2231,35 +2201,23 @@ int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fSca
 #ifdef _XBOX
             Vector& vVertex0 = *(Vector*)(pVertices + aabb_mesh->m_nVertexDataOffset +
                 aabb_mesh->m_nVertexStride * face.m_anVertexIndices[0]);
-            vTriangle[0].m_fX = vVertex0.m_fX;
-            vTriangle[0].m_fY = vVertex0.m_fY;
-            vTriangle[0].m_fZ = vVertex0.m_fZ;
+            vTriangle[0] = vVertex0;
             Vector& vVertex1 = *(Vector*)(pVertices + aabb_mesh->m_nVertexDataOffset +
                 aabb_mesh->m_nVertexStride * face.m_anVertexIndices[1]);
-            vTriangle[1].m_fX = vVertex1.m_fX;
-            vTriangle[1].m_fY = vVertex1.m_fY;
-            vTriangle[1].m_fZ = vVertex1.m_fZ;
+            vTriangle[1] = vVertex1;
             Vector& vVertex2 = *(Vector*)(pVertices + aabb_mesh->m_nVertexDataOffset +
                 aabb_mesh->m_nVertexStride * face.m_anVertexIndices[2]);
-            vTriangle[2].m_fX = vVertex2.m_fX;
-            vTriangle[2].m_fY = vVertex2.m_fY;
-            vTriangle[2].m_fZ = vVertex2.m_fZ;
+            vTriangle[2] = vVertex2;
 #else
             int nVertex0 = face.m_anVertexIndices[0];
             Vector& vVertex0 = pVertices[nVertex0];
-            vTriangle[0].m_fX = vVertex0.m_fX;
-            vTriangle[0].m_fY = vVertex0.m_fY;
-            vTriangle[0].m_fZ = vVertex0.m_fZ;
+            vTriangle[0] = vVertex0;
             int nVertex1 = face.m_anVertexIndices[1];
             Vector& vVertex1 = pVertices[nVertex1];
-            vTriangle[1].m_fX = vVertex1.m_fX;
-            vTriangle[1].m_fY = vVertex1.m_fY;
-            vTriangle[1].m_fZ = vVertex1.m_fZ;
+            vTriangle[1] = vVertex1;
             int nVertex2 = face.m_anVertexIndices[2];
             Vector& vVertex2 = pVertices[nVertex2];
-            vTriangle[2].m_fX = vVertex2.m_fX;
-            vTriangle[2].m_fY = vVertex2.m_fY;
-            vTriangle[2].m_fZ = vVertex2.m_fZ;
+            vTriangle[2] = vVertex2;
 #endif
         }
 #ifdef _XBOX

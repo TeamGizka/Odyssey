@@ -384,7 +384,7 @@ void CExoDebugInternal::Warning(int line, char* file, const char* message)
     }
     else
     {
-        szFileName = szFileName + 1;
+        szFileName++;
     }
     sLine.Format("WARNING: %s(%d) Comment:", szFileName, line);
     sLine.CStr();

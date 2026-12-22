@@ -1215,7 +1215,7 @@ void Scene::DoHighlightTriggers(bool bHighlight)
     if (nStencilBits == 0)
         return;
 
-    m_fHighlightTime = m_fHighlightTime + (DeltaT * TRIGGER_HIGHLIGHT_PHASE_RATE);
+    m_fHighlightTime += (DeltaT * TRIGGER_HIGHLIGHT_PHASE_RATE);
     if (enablerender)
     {
         GLRender_Disable(ENABLE_BLEND);

@@ -1409,7 +1409,7 @@ void CollectBins(BSPNode* pNode, const Vector& vPosition, float fRangeSquared)
             fDistance = 0.0f;
         }
 #ifdef _XBOX
-        fDistance = fDistance * fDistance;
+        fDistance *= fDistance;
         if (fDistance < fRangeSquared)
         {
             countactivebins++;

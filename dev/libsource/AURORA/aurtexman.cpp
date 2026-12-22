@@ -3500,7 +3500,7 @@ int BuildTextureNormalMap(unsigned char* pHeightField, float fScale,
         else
         {
             nOrigWidth = nWidth;
-            nWidth = nWidth - 1;
+            nWidth--;
         }
     }
     else
@@ -3514,7 +3514,7 @@ int BuildTextureNormalMap(unsigned char* pHeightField, float fScale,
         {
             return false;
         }
-        nHeight = nHeight - 1;
+        nHeight--;
     }
     if (bBadWidth)
     {

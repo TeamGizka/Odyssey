@@ -1710,7 +1710,7 @@ unsigned long CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
     }
     if (fAbsSpeed != 0.0f)
     {
-        fAnimationLength = fAnimationLength / fAbsSpeed;
+        fAnimationLength /= fAbsSpeed;
     }
     if (fDuration > 0.0f && !bFireAndForget)
     {

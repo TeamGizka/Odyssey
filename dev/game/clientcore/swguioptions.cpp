@@ -1412,7 +1412,7 @@ void CSWGuiOptionsSoundAdvanced::OnEAXLeft(CSWGuiControl* pControl)
     {
         if (m_nEAXMode > 0)
         {
-            m_nEAXMode = m_nEAXMode - 1;
+            m_nEAXMode--;
             SetEAXText();
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             m_bChanged = TRUE;
@@ -1439,7 +1439,7 @@ void CSWGuiOptionsSoundAdvanced::OnEAXRight(CSWGuiControl* pControl)
 #endif
         if (m_nEAXMode != nBest)
         {
-            m_nEAXMode = m_nEAXMode + 1;
+            m_nEAXMode++;
             SetEAXText();
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             m_bChanged = TRUE;
@@ -2631,7 +2631,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnTexQualLeft(CSWGuiControl* pControl)
     {
         if (m_nTexQual > 0)
         {
-            m_nTexQual = m_nTexQual - 1;
+            m_nTexQual--;
             SetTexQualText();
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
         }
@@ -2644,7 +2644,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnTexQualRight(CSWGuiControl* pControl)
     {
         if (m_nTexQual <= m_nMaxTexQual)
         {
-            m_nTexQual = m_nTexQual + 1;
+            m_nTexQual++;
             SetTexQualText();
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
         }

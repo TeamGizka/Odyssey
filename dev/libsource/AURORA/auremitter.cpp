@@ -4306,9 +4306,7 @@ void PartEmitter::RenderLinked()  // Xbox 0x002F9330
             Vector vCorner;
             if (i > 0)
             {
-                vCorner.m_fX = particlePool[4 * i - 3].position[0];
-                vCorner.m_fY = particlePool[4 * i - 3].position[1];
-                vCorner.m_fZ = particlePool[4 * i - 3].position[2];
+                vCorner = Vector(particlePool[4 * i - 3].position[0], particlePool[4 * i - 3].position[1], particlePool[4 * i - 3].position[2]);
             }
             else
                 vCorner = (vSide + lstPositions[i]) - vAlong;
@@ -4331,9 +4329,7 @@ void PartEmitter::RenderLinked()  // Xbox 0x002F9330
             particlePool[4 * i + 2].v = 1.0f - nRow * fVScale;
             if (i > 0)
             {
-                vCorner.m_fX = particlePool[4 * i - 2].position[0];
-                vCorner.m_fY = particlePool[4 * i - 2].position[1];
-                vCorner.m_fZ = particlePool[4 * i - 2].position[2];
+                vCorner = Vector(particlePool[4 * i - 2].position[0], particlePool[4 * i - 2].position[1], particlePool[4 * i - 2].position[2]);
             }
             else
                 vCorner = (lstPositions[i] - vSide) - vAlong;

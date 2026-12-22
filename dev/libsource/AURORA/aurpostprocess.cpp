@@ -401,9 +401,7 @@ void MdlNode::ProcessSkinSeams()
 #ifdef _XBOX
 
             long nPackedNormal = *(long*)pNormal;
-            vLocalNormal.m_fX = ((float)((nPackedNormal << 21) >> 21)) * (1.0f / 1023.0f);
-            vLocalNormal.m_fY = (float)((nPackedNormal << 10) >> 21) * (1.0f / 1023.0f);
-            vLocalNormal.m_fZ = (float)(nPackedNormal >> 22) * (1.0f / 511.0f);
+            vLocalNormal = Vector(((float)((nPackedNormal << 21) >> 21)) * (1.0f / 1023.0f), (float)((nPackedNormal << 10) >> 21) * (1.0f / 1023.0f), (float)(nPackedNormal >> 22) * (1.0f / 511.0f));
 #else
             vLocalNormal.m_fX = pNormal->normal.m_fX;
             vLocalNormal.m_fY = pNormal->normal.m_fY;
@@ -442,9 +440,7 @@ void MdlNode::ProcessSkinSeams()
 #ifdef _XBOX
 
                             long nPackedNormal = *(long*)pNormal;
-                            vLocalNormal.m_fX = (float)((nPackedNormal << 21) >> 21) * (1.0f / 1023.0f);
-                            vLocalNormal.m_fY = (float)((nPackedNormal << 10) >> 21) * (1.0f / 1023.0f);
-                            vLocalNormal.m_fZ = (float)(nPackedNormal >> 22) * (1.0f / 511.0f);
+                            vLocalNormal = Vector((float)((nPackedNormal << 21) >> 21) * (1.0f / 1023.0f), (float)((nPackedNormal << 10) >> 21) * (1.0f / 1023.0f), (float)(nPackedNormal >> 22) * (1.0f / 511.0f));
 #else
                             vLocalNormal.m_fX = pNormal->normal.m_fX;
                             vLocalNormal.m_fY = pNormal->normal.m_fY;

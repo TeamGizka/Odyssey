@@ -673,7 +673,7 @@ Quaternion CSWCameraOnAStick::Control_SetCameraOrientation(float fTimeStep)  // 
     float fPitch = Pitch(m_pObject->GetOrientation());
     if (fabs(m_fTilt) > 1.0f)
     {
-        m_fTilt = m_fTilt * 0.013333334f;
+        m_fTilt *= 0.013333334f;
     }
     if (m_fTilt > 0.0f)
     {
@@ -1400,7 +1400,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
 #endif
     if (fabs(m_fTurn) > 1.0f)
     {
-        m_fTurn = m_fTurn * 0.013333334f;
+        m_fTurn *= 0.013333334f;
     }
     if (m_fTurn != 0.0f)
     {
