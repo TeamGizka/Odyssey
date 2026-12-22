@@ -79,7 +79,7 @@ void CSWGuiInGameAbilities::UpdateDescriptionListBox(BOOL bShow)
 
     CSWGuiControl* pControl = &m_lblDescription;
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
-    pListBox->SetSelectedControl(&m_lblDescription, 0);
+    pListBox->SetSelectedControl(&m_lblDescription, FALSE);
 #ifdef _XBOX
     m_lblRAnalog.SetVisible(m_lbDescription.IsOversized());
 #endif
@@ -178,14 +178,14 @@ void CSWGuiInGameAbilities::UpdateView()  // Xbox 0x000F42A0
         pFeatsParams->SetColor(m_vHiliteColor);
         pFeatsParams->m_bPulsing = 1;
         pPowersParams->SetColor(m_vTabColor);
-        m_lblInfoBackground.SetVisible(0);
-        m_lblSkillRank.SetVisible(0);
-        m_lblRankValue.SetVisible(0);
-        m_lblBonus.SetVisible(0);
-        m_lblBonusValue.SetVisible(0);
-        m_lblTotal.SetVisible(0);
-        m_lblTotalValue.SetVisible(0);
-        m_alblBar[1].SetVisible(0);
+        m_lblInfoBackground.SetVisible(FALSE);
+        m_lblSkillRank.SetVisible(FALSE);
+        m_lblRankValue.SetVisible(FALSE);
+        m_lblBonus.SetVisible(FALSE);
+        m_lblBonusValue.SetVisible(FALSE);
+        m_lblTotal.SetVisible(FALSE);
+        m_lblTotalValue.SetVisible(FALSE);
+        m_alblBar[1].SetVisible(FALSE);
         cExtent = m_lbDescription.m_cExtent;
         cExtent.m_nHeight = DESCRIPTION_HEIGHT_FEATS;
         m_lbDescription.SetExtent(cExtent);
@@ -194,7 +194,7 @@ void CSWGuiInGameAbilities::UpdateView()  // Xbox 0x000F42A0
             0, 0, 0);
         {
             unsigned char nRow = m_cFeatChart.m_nSelectedRow;
-            m_lbAbility.SetSelectedControl(nRow, 0);
+            m_lbAbility.SetSelectedControl(nRow, FALSE);
         }
         OnEnterFeat(m_cFeatChart.GetSelected());
         g_pAppManager->GetClientExoApp()->ShowTutorialWindow(0x25, OBJECT_INVALID,
@@ -211,14 +211,14 @@ void CSWGuiInGameAbilities::UpdateView()  // Xbox 0x000F42A0
         m_lblTotalValue.m_cText.m_cParams.SetText("");
         m_lblSkillRank.m_cText.m_cParams.SetStrRef(STRREF_BASE_COST);
         m_lblTotal.m_cText.m_cParams.SetStrRef(STRREF_COST_PER_USE);
-        m_lblInfoBackground.SetVisible(1);
-        m_lblSkillRank.SetVisible(1);
-        m_lblRankValue.SetVisible(1);
-        m_lblBonus.SetVisible(1);
-        m_lblBonusValue.SetVisible(1);
-        m_lblTotal.SetVisible(1);
-        m_lblTotalValue.SetVisible(1);
-        m_alblBar[1].SetVisible(1);
+        m_lblInfoBackground.SetVisible(TRUE);
+        m_lblSkillRank.SetVisible(TRUE);
+        m_lblRankValue.SetVisible(TRUE);
+        m_lblBonus.SetVisible(TRUE);
+        m_lblBonusValue.SetVisible(TRUE);
+        m_lblTotal.SetVisible(TRUE);
+        m_lblTotalValue.SetVisible(TRUE);
+        m_alblBar[1].SetVisible(TRUE);
         cExtent = m_lbDescription.m_cExtent;
         cExtent.m_nHeight = DESCRIPTION_HEIGHT;
         m_lbDescription.SetExtent(cExtent);
@@ -227,7 +227,7 @@ void CSWGuiInGameAbilities::UpdateView()  // Xbox 0x000F42A0
             0, 0, 0);
         {
             unsigned char nRow = m_cPowerChart.m_nSelectedRow;
-            m_lbAbility.SetSelectedControl(nRow, 0);
+            m_lbAbility.SetSelectedControl(nRow, FALSE);
         }
         OnEnterPower(m_cPowerChart.GetSelected());
         g_pAppManager->GetClientExoApp()->ShowTutorialWindow(0x26, OBJECT_INVALID,
@@ -242,14 +242,14 @@ void CSWGuiInGameAbilities::UpdateView()  // Xbox 0x000F42A0
         m_lblSkillRank.m_cText.m_cParams.SetStrRef(STRREF_SKILL_RANK);
         m_lblBonus.m_cText.m_cParams.SetStrRef(STRREF_BONUS);
         m_lblTotal.m_cText.m_cParams.SetStrRef(STRREF_TOTAL_RANK);
-        m_lblInfoBackground.SetVisible(1);
-        m_lblSkillRank.SetVisible(1);
-        m_lblRankValue.SetVisible(1);
-        m_lblBonus.SetVisible(1);
-        m_lblBonusValue.SetVisible(1);
-        m_lblTotal.SetVisible(1);
-        m_lblTotalValue.SetVisible(1);
-        m_alblBar[1].SetVisible(1);
+        m_lblInfoBackground.SetVisible(TRUE);
+        m_lblSkillRank.SetVisible(TRUE);
+        m_lblRankValue.SetVisible(TRUE);
+        m_lblBonus.SetVisible(TRUE);
+        m_lblBonusValue.SetVisible(TRUE);
+        m_lblTotal.SetVisible(TRUE);
+        m_lblTotalValue.SetVisible(TRUE);
+        m_alblBar[1].SetVisible(TRUE);
         cExtent = m_lbDescription.m_cExtent;
         cExtent.m_nHeight = DESCRIPTION_HEIGHT;
         m_lbDescription.SetExtent(cExtent);
@@ -261,19 +261,19 @@ void CSWGuiInGameAbilities::UpdateView()  // Xbox 0x000F42A0
             }
             for (int i = 0; i < nCount; i++)
             {
-                m_aSkillEntries[i].SetActive(0);
+                m_aSkillEntries[i].SetActive(FALSE);
                 lstControls.Add(&m_aSkillEntries[i]);
             }
         }
         m_lbAbility.AddControls(lstControls, 0, 1, 0);
-        m_lbAbility.SetSelectedControl(m_nSelectedSkill, 0);
+        m_lbAbility.SetSelectedControl(m_nSelectedSkill, FALSE);
         g_pAppManager->GetClientExoApp()->ShowTutorialWindow(0x24, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         break;
     }
 
-    SetActiveControl(NULL, 0);
-    SetActiveControl(&m_lbAbility, 0);
+    SetActiveControl(NULL, FALSE);
+    SetActiveControl(&m_lbAbility, FALSE);
 }
 #else
 void CSWGuiInGameAbilities::UpdateView()  // PC 0x00737850 GOG 0x007375B0
@@ -288,21 +288,21 @@ void CSWGuiInGameAbilities::UpdateView()  // PC 0x00737850 GOG 0x007375B0
         m_btnSkills.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
         m_btnFeats.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
         m_btnPowers.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
-        m_lblInfoBackground.SetVisible(0);
-        m_lblSkillRank.SetVisible(0);
-        m_lblRankValue.SetVisible(0);
-        m_lblBonus.SetVisible(0);
-        m_lblBonusValue.SetVisible(0);
-        m_lblTotal.SetVisible(0);
-        m_lblTotalValue.SetVisible(0);
-        m_lbDescFeats.SetVisible(1);
-        m_lbDescription.SetVisible(0);
+        m_lblInfoBackground.SetVisible(FALSE);
+        m_lblSkillRank.SetVisible(FALSE);
+        m_lblRankValue.SetVisible(FALSE);
+        m_lblBonus.SetVisible(FALSE);
+        m_lblBonusValue.SetVisible(FALSE);
+        m_lblTotal.SetVisible(FALSE);
+        m_lblTotalValue.SetVisible(FALSE);
+        m_lbDescFeats.SetVisible(TRUE);
+        m_lbDescription.SetVisible(FALSE);
         m_lbAbility.AddControls(
             *reinterpret_cast<CExoArrayList<CSWGuiControl*>*>(&m_cFeatChart.m_cFlows),
             0, 0, 0);
         {
             unsigned char nRow = m_cFeatChart.m_nSelectedRow;
-            m_lbAbility.SetSelectedControl(nRow, 0);
+            m_lbAbility.SetSelectedControl(nRow, FALSE);
         }
         OnEnterFeat(m_cFeatChart.GetSelected());
         g_pAppManager->m_pClientExoApp->ShowTutorialWindow(0x25, OBJECT_INVALID,
@@ -318,21 +318,21 @@ void CSWGuiInGameAbilities::UpdateView()  // PC 0x00737850 GOG 0x007375B0
         m_lblTotalValue.m_cText.m_cParams.SetText("");
         m_lblSkillRank.m_cText.m_cParams.SetStrRef(STRREF_BASE_COST);
         m_lblTotal.m_cText.m_cParams.SetStrRef(STRREF_COST_PER_USE);
-        m_lblInfoBackground.SetVisible(1);
-        m_lblSkillRank.SetVisible(1);
-        m_lblRankValue.SetVisible(1);
-        m_lblBonus.SetVisible(1);
-        m_lblBonusValue.SetVisible(1);
-        m_lblTotal.SetVisible(1);
-        m_lblTotalValue.SetVisible(1);
-        m_lbDescFeats.SetVisible(0);
-        m_lbDescription.SetVisible(1);
+        m_lblInfoBackground.SetVisible(TRUE);
+        m_lblSkillRank.SetVisible(TRUE);
+        m_lblRankValue.SetVisible(TRUE);
+        m_lblBonus.SetVisible(TRUE);
+        m_lblBonusValue.SetVisible(TRUE);
+        m_lblTotal.SetVisible(TRUE);
+        m_lblTotalValue.SetVisible(TRUE);
+        m_lbDescFeats.SetVisible(FALSE);
+        m_lbDescription.SetVisible(TRUE);
         m_lbAbility.AddControls(
             *reinterpret_cast<CExoArrayList<CSWGuiControl*>*>(&m_cPowerChart.m_cFlows),
             0, 0, 0);
         {
             unsigned char nRow = m_cPowerChart.m_nSelectedRow;
-            m_lbAbility.SetSelectedControl(nRow, 0);
+            m_lbAbility.SetSelectedControl(nRow, FALSE);
         }
         OnEnterPower(m_cPowerChart.GetSelected());
         g_pAppManager->m_pClientExoApp->ShowTutorialWindow(0x26, OBJECT_INVALID,
@@ -345,15 +345,15 @@ void CSWGuiInGameAbilities::UpdateView()  // PC 0x00737850 GOG 0x007375B0
         m_lblSkillRank.m_cText.m_cParams.SetStrRef(STRREF_SKILL_RANK);
         m_lblBonus.m_cText.m_cParams.SetStrRef(STRREF_BONUS);
         m_lblTotal.m_cText.m_cParams.SetStrRef(STRREF_TOTAL_RANK);
-        m_lblInfoBackground.SetVisible(1);
-        m_lblSkillRank.SetVisible(1);
-        m_lblRankValue.SetVisible(1);
-        m_lblBonus.SetVisible(1);
-        m_lblBonusValue.SetVisible(1);
-        m_lblTotal.SetVisible(1);
-        m_lblTotalValue.SetVisible(1);
-        m_lbDescFeats.SetVisible(0);
-        m_lbDescription.SetVisible(1);
+        m_lblInfoBackground.SetVisible(TRUE);
+        m_lblSkillRank.SetVisible(TRUE);
+        m_lblRankValue.SetVisible(TRUE);
+        m_lblBonus.SetVisible(TRUE);
+        m_lblBonusValue.SetVisible(TRUE);
+        m_lblTotal.SetVisible(TRUE);
+        m_lblTotalValue.SetVisible(TRUE);
+        m_lbDescFeats.SetVisible(FALSE);
+        m_lbDescription.SetVisible(TRUE);
         {
             int nCount = m_lstSkills.num;
             if (nCount >= 10)
@@ -362,19 +362,19 @@ void CSWGuiInGameAbilities::UpdateView()  // PC 0x00737850 GOG 0x007375B0
             }
             for (int i = 0; i < nCount; i++)
             {
-                m_aSkillEntries[i].SetActive(0);
+                m_aSkillEntries[i].SetActive(FALSE);
                 lstControls.Add(&m_aSkillEntries[i]);
             }
         }
         m_lbAbility.AddControls(lstControls, 0, 1, 0);
-        m_lbAbility.SetSelectedControl(m_nSelectedSkill, 0);
+        m_lbAbility.SetSelectedControl(m_nSelectedSkill, FALSE);
         g_pAppManager->m_pClientExoApp->ShowTutorialWindow(0x24, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         break;
     }
 
-    SetActiveControl(NULL, 0);
-    SetActiveControl(&m_lbAbility, 0);
+    SetActiveControl(NULL, FALSE);
+    SetActiveControl(&m_lbAbility, FALSE);
 }
 #endif
 // PC 0x007368C0 GOG 0x007365E0 Xbox 0x000F2F90
@@ -419,7 +419,7 @@ void CSWGuiInGameSkillEntry::Initialize(CSWGuiText& cText,
 #ifdef _XBOX
     pParams->m_vColor = vHiliteColor;
 #endif
-    pParams->SetPulsingAlpha(1, 1, 0);
+    pParams->SetPulsingAlpha(TRUE, 1, 0);
     pParams = &m_cNormal.m_cParams;
     {
         *pParams = CSWGuiBorderParams("", "", "UIBIT_EQP_ITM1", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
@@ -435,7 +435,7 @@ void CSWGuiInGameSkillEntry::Initialize(CSWGuiText& cText,
 #ifdef _XBOX
         pParams->m_vColor = vHiliteColor;
 #endif
-        pParams->SetPulsingAlpha(1, 0, 1);
+        pParams->SetPulsingAlpha(TRUE, 0, 1);
     }
     {
         CSWGuiExtent cExtent; cExtent.m_nLeft = 0; cExtent.m_nTop = 0; cExtent.m_nWidth = nWidth;
@@ -490,7 +490,7 @@ void CSWGuiInGameSkillEntry::SetSkill(unsigned long nSkill,
 
     CSWGuiBorderParams* pParams = &m_cSelection.m_cParams;
     pParams->m_nFillStyle = 1;
-    pParams->SetFillImage(cIcon, 0);
+    pParams->SetFillImage(cIcon, FALSE);
     m_cText.m_cParams.SetStrRef(nStrRef);
 }
 #include "swguiskillflowchartinl.h"
@@ -501,36 +501,36 @@ CSWGuiInGameAbilities::CSWGuiInGameAbilities(CSWGuiManager* pManager)  // Xbox 0
     CExoString sName;
 
     StartLoadFromLayout("abilities_x");
-    InitControl(m_lbDescription, "LB_DESC", 1);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
-    InitControl(m_lbAbility, "LB_ABILITY", 1);
-    InitControl(m_lblBonus, "LBL_BONUS", 1);
-    InitControl(m_lblBonusValue, "LBL_BONUSVAL", 1);
-    InitControl(m_lblSkillRank, "LBL_SKILLRANK", 1);
-    InitControl(m_lblRankValue, "LBL_RANKVAL", 1);
-    InitControl(m_lblTotal, "LBL_TOTAL", 1);
-    InitControl(m_lblTotalValue, "LBL_TOTALVAL", 1);
-    InitControl(m_lblName, "LBL_NAME", 1);
-    InitControl(m_lblInfoBackground, "LBL_INFOBG", 1);
-    InitControl(m_lblX, "LBL_X", 1);
-    InitControl(m_lblY, "LBL_Y", 1);
-    InitControl(m_lblSkills, "LBL_SKILLS", 1);
-    InitControl(m_lblFeats, "LBL_FEATS", 1);
-    InitControl(m_lblPowers, "LBL_POWERS", 1);
-    InitControl(m_lblStart, "LBL_START", 1);
-    InitControl(m_lblExit, "LBL_EXIT", 1);
-    InitControl(m_lblBlack, "LBL_BLACK", 1);
-    InitControl(m_lblWhite, "LBL_WHITE", 1);
-    InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
-    InitControl(m_lblFilter, "LBL_FILTER", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
-    InitControl(m_alblBar[4], "LBL_BAR5", 1);
-    InitControl(m_alblBar[5], "LBL_BAR6", 1);
-    InitControl(m_alblBar[6], "LBL_BAR7", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
+    InitControl(m_lbAbility, "LB_ABILITY", TRUE);
+    InitControl(m_lblBonus, "LBL_BONUS", TRUE);
+    InitControl(m_lblBonusValue, "LBL_BONUSVAL", TRUE);
+    InitControl(m_lblSkillRank, "LBL_SKILLRANK", TRUE);
+    InitControl(m_lblRankValue, "LBL_RANKVAL", TRUE);
+    InitControl(m_lblTotal, "LBL_TOTAL", TRUE);
+    InitControl(m_lblTotalValue, "LBL_TOTALVAL", TRUE);
+    InitControl(m_lblName, "LBL_NAME", TRUE);
+    InitControl(m_lblInfoBackground, "LBL_INFOBG", TRUE);
+    InitControl(m_lblX, "LBL_X", TRUE);
+    InitControl(m_lblY, "LBL_Y", TRUE);
+    InitControl(m_lblSkills, "LBL_SKILLS", TRUE);
+    InitControl(m_lblFeats, "LBL_FEATS", TRUE);
+    InitControl(m_lblPowers, "LBL_POWERS", TRUE);
+    InitControl(m_lblStart, "LBL_START", TRUE);
+    InitControl(m_lblExit, "LBL_EXIT", TRUE);
+    InitControl(m_lblBlack, "LBL_BLACK", TRUE);
+    InitControl(m_lblWhite, "LBL_WHITE", TRUE);
+    InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
+    InitControl(m_lblFilter, "LBL_FILTER", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
+    InitControl(m_alblBar[4], "LBL_BAR5", TRUE);
+    InitControl(m_alblBar[5], "LBL_BAR6", TRUE);
+    InitControl(m_alblBar[6], "LBL_BAR7", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
     StopLoadFromLayout();
 
     CSWGuiLabelHilight* pProto = (CSWGuiLabelHilight*)m_lbAbility.m_pProtoItem;
@@ -539,7 +539,7 @@ CSWGuiInGameAbilities::CSWGuiInGameAbilities(CSWGuiManager* pManager)  // Xbox 0
     m_vTabColor = m_lblSkills.m_cText.m_cParams.m_vColor;
     m_vHiliteColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
     pProto->m_cHilite.m_cParams.m_vColor = m_vHiliteColor;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
     int nWidth = m_lbAbility.GetItemWidth();
     for (int i = 0; i < 10; i++)
     {
@@ -564,34 +564,34 @@ CSWGuiInGameAbilities::CSWGuiInGameAbilities(CSWGuiManager* pManager)  // PC 0x0
     CExoString sName;
 
     StartLoadFromLayout("abilities_p");
-    InitControl(m_lbDescription, "LB_DESC", 1);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
-    InitControl(m_lbAbility, "LB_ABILITY", 1);
-    InitControl(m_lblBonus, "LBL_BONUS", 1);
-    InitControl(m_lblBonusValue, "LBL_BONUSVAL", 1);
-    InitControl(m_lblSkillRank, "LBL_SKILLRANK", 1);
-    InitControl(m_lblRankValue, "LBL_RANKVAL", 1);
-    InitControl(m_lblTotal, "LBL_TOTAL", 1);
-    InitControl(m_lblTotalValue, "LBL_TOTALVAL", 1);
-    InitControl(m_lblName, "LBL_NAME", 1);
-    InitControl(m_lblInfoBackground, "LBL_INFOBG", 1);
-    InitControl(m_btnFeats, "BTN_FEATS", 1);
-    InitControl(m_btnPowers, "BTN_POWERS", 1);
-    InitControl(m_btnSkills, "BTN_SKILLS", 1);
-    InitControl(m_btnExit, "BTN_EXIT", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
-    InitControl(m_alblBar[4], "LBL_BAR5", 1);
-    InitControl(m_alblBar[5], "LBL_BAR6", 1);
-    InitControl(m_lblFilter, "LBL_FILTER", 1);
-    InitControl(m_lblAbilities, "LBL_ABILITIES", 1);
-    InitControl(m_lbDescFeats, "LB_DESC_FEATS", 1);
+    InitControl(m_lbAbility, "LB_ABILITY", TRUE);
+    InitControl(m_lblBonus, "LBL_BONUS", TRUE);
+    InitControl(m_lblBonusValue, "LBL_BONUSVAL", TRUE);
+    InitControl(m_lblSkillRank, "LBL_SKILLRANK", TRUE);
+    InitControl(m_lblRankValue, "LBL_RANKVAL", TRUE);
+    InitControl(m_lblTotal, "LBL_TOTAL", TRUE);
+    InitControl(m_lblTotalValue, "LBL_TOTALVAL", TRUE);
+    InitControl(m_lblName, "LBL_NAME", TRUE);
+    InitControl(m_lblInfoBackground, "LBL_INFOBG", TRUE);
+    InitControl(m_btnFeats, "BTN_FEATS", TRUE);
+    InitControl(m_btnPowers, "BTN_POWERS", TRUE);
+    InitControl(m_btnSkills, "BTN_SKILLS", TRUE);
+    InitControl(m_btnExit, "BTN_EXIT", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
+    InitControl(m_alblBar[4], "LBL_BAR5", TRUE);
+    InitControl(m_alblBar[5], "LBL_BAR6", TRUE);
+    InitControl(m_lblFilter, "LBL_FILTER", TRUE);
+    InitControl(m_lblAbilities, "LBL_ABILITIES", TRUE);
+    InitControl(m_lbDescFeats, "LB_DESC_FEATS", TRUE);
     StopLoadFromLayout();
 
     CSWGuiLabelHilight* pProto = (CSWGuiLabelHilight*)m_lbAbility.m_pProtoItem;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
     int nWidth = m_lbAbility.GetItemWidth();
     for (int i = 0; i < 10; i++)
     {
@@ -608,7 +608,7 @@ CSWGuiInGameAbilities::CSWGuiInGameAbilities(CSWGuiManager* pManager)  // PC 0x0
     m_lbAbility.AddEvent(
         CSWGuiListBox::EVENT_SELECTION_CHANGED, this,
         (CSWGuiHandler)&CSWGuiInGameAbilities::OnAbilitySelectionChanged);
-    m_lbAbility.SetSelectOnLeftClick(1);
+    m_lbAbility.SetSelectOnLeftClick(TRUE);
 
     m_btnFeats.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                         (CSWGuiHandler)&CSWGuiInGameAbilities::OnFeatsButtonPressed);
@@ -625,10 +625,10 @@ CSWGuiInGameAbilities::CSWGuiInGameAbilities(CSWGuiManager* pManager)  // PC 0x0
     m_btnExit.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 
-    m_btnFeats.SetFocusable(0);
-    m_btnPowers.SetFocusable(0);
-    m_btnSkills.SetFocusable(0);
-    m_btnExit.SetFocusable(0);
+    m_btnFeats.SetFocusable(FALSE);
+    m_btnPowers.SetFocusable(FALSE);
+    m_btnSkills.SetFocusable(FALSE);
+    m_btnExit.SetFocusable(FALSE);
 
     m_pCreature = NULL;
 }
@@ -657,9 +657,9 @@ void CSWGuiInGameAbilities::SetCharacter(CSWCCreature* pCreature)
         {
             CreatePowerList();
 #ifdef _XBOX
-            m_lblPowers.SetVisible(1);
+            m_lblPowers.SetVisible(TRUE);
 #else
-            m_btnPowers.SetVisible(1);
+            m_btnPowers.SetVisible(TRUE);
 #endif
             UpdateView();
             return;
@@ -667,9 +667,9 @@ void CSWGuiInGameAbilities::SetCharacter(CSWCCreature* pCreature)
         else
         {
 #ifdef _XBOX
-            m_lblPowers.SetVisible(0);
+            m_lblPowers.SetVisible(FALSE);
 #else
-            m_btnPowers.SetVisible(0);
+            m_btnPowers.SetVisible(FALSE);
 #endif
             if (g_pAppManager->m_pClientExoApp->GetInGameGui()
                     ->m_nAbilityMode == 1)
@@ -947,7 +947,7 @@ void CSWGuiInGameAbilities::OnPanelAdded()  // Xbox 0x000F5570
 void CSWGuiInGameAbilities::OnPanelAdded()  // PC 0x00738870 GOG 0x007385D0
 {
     SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0));
-    m_btnExit.HandleMouseOver(0);
+    m_btnExit.HandleMouseOver(FALSE);
     CSWGuiPanel::OnPanelAdded();
 }
 #endif

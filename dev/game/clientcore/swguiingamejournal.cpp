@@ -96,39 +96,39 @@ CSWGuiInGameJournal::CSWGuiInGameJournal(CSWGuiManager* pManager)
     }
 #endif
 #ifdef _XBOX
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbxItems, "LB_ITEMS", 1);
-    InitControl(m_lblItemDescription, "LBL_ITEM_DESCRIPTION", 1);
-    InitControl(m_lblFilter, "LBL_FILTER", 1);
-    InitControl(m_lblSwapButton, "LBL_SWAPBUTTON", 1);
-    InitControl(m_lblMessages, "LBL_MESSAGES", 1);
-    InitControl(m_lblXButton, "LBL_XBUTTON", 1);
-    InitControl(m_lblStart, "LBL_START", 1);
-    InitControl(m_lblExit, "LBL_EXIT", 1);
-    InitControl(m_lblImage, "LBLA_IMAGE", 1);
-    InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
-    InitControl(m_alblBar[4], "LBL_BAR5", 1);
-    InitControl(m_alblBar[5], "LBL_BAR6", 1);
-    InitControl(m_lblCurrentView, "LBL_CURRENTVIEW", 1);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbxItems, "LB_ITEMS", TRUE);
+    InitControl(m_lblItemDescription, "LBL_ITEM_DESCRIPTION", TRUE);
+    InitControl(m_lblFilter, "LBL_FILTER", TRUE);
+    InitControl(m_lblSwapButton, "LBL_SWAPBUTTON", TRUE);
+    InitControl(m_lblMessages, "LBL_MESSAGES", TRUE);
+    InitControl(m_lblXButton, "LBL_XBUTTON", TRUE);
+    InitControl(m_lblStart, "LBL_START", TRUE);
+    InitControl(m_lblExit, "LBL_EXIT", TRUE);
+    InitControl(m_lblImage, "LBLA_IMAGE", TRUE);
+    InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
+    InitControl(m_alblBar[4], "LBL_BAR5", TRUE);
+    InitControl(m_alblBar[5], "LBL_BAR6", TRUE);
+    InitControl(m_lblCurrentView, "LBL_CURRENTVIEW", TRUE);
 #else
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbxItems, "LB_ITEMS", 1);
-    InitControl(m_lblItemDescription, "LBL_ITEM_DESCRIPTION", 1);
-    InitControl(m_btnSwapText, "BTN_SWAPTEXT", 1);
-    InitControl(m_btnExit, "BTN_EXIT", 1);
-    InitControl(m_btnFilterTime, "BTN_FILTER_TIME", 1);
-    InitControl(m_btnFilterName, "BTN_FILTER_NAME", 1);
-    InitControl(m_btnFilterPlanet, "BTN_FILTER_PLANET", 1);
-    InitControl(m_btnMessages, "BTN_MESSAGES", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
-    InitControl(m_alblBar[4], "LBL_BAR5", 1);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbxItems, "LB_ITEMS", TRUE);
+    InitControl(m_lblItemDescription, "LBL_ITEM_DESCRIPTION", TRUE);
+    InitControl(m_btnSwapText, "BTN_SWAPTEXT", TRUE);
+    InitControl(m_btnExit, "BTN_EXIT", TRUE);
+    InitControl(m_btnFilterTime, "BTN_FILTER_TIME", TRUE);
+    InitControl(m_btnFilterName, "BTN_FILTER_NAME", TRUE);
+    InitControl(m_btnFilterPlanet, "BTN_FILTER_PLANET", TRUE);
+    InitControl(m_btnMessages, "BTN_MESSAGES", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
+    InitControl(m_alblBar[4], "LBL_BAR5", TRUE);
 #endif
     StopLoadFromLayout();
 
@@ -145,41 +145,41 @@ CSWGuiInGameJournal::CSWGuiInGameJournal(CSWGuiManager* pManager)
     CSWGuiButton* pProto = (CSWGuiButton*)m_lbxItems.m_pProtoItem;
     pProto->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_GREEN;
     pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
 
     CSWGuiListBox* pItems = &m_lbxItems;
     pItems->m_bShowScrollBar = 1;
 
 #ifndef _XBOX
     CSWGuiButton* pSwapText = &m_btnSwapText;
-    pSwapText->SetFocusable(0);
+    pSwapText->SetFocusable(FALSE);
     pSwapText->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnYButtonPressed);
     CSWGuiButton* pExit = &m_btnExit;
-    pExit->SetFocusable(0);
+    pExit->SetFocusable(FALSE);
     pExit->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                    (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 
-    pItems->SetSelectOnLeftClick(1);
+    pItems->SetSelectOnLeftClick(TRUE);
 
-    m_btnFilterTime.SetFocusable(0);
+    m_btnFilterTime.SetFocusable(FALSE);
     m_btnFilterTime.m_nIndex = CSWCSortedJournalArrayList::SORT_BY_DATE;
     m_btnFilterTime.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                              (CSWGuiHandler)&CSWGuiInGameJournal::OnFilterPressed);
-    m_btnFilterName.SetFocusable(0);
+    m_btnFilterName.SetFocusable(FALSE);
     m_btnFilterName.m_nIndex = CSWCSortedJournalArrayList::SORT_BY_NAME;
     m_btnFilterName.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                              (CSWGuiHandler)&CSWGuiInGameJournal::OnFilterPressed);
-    m_btnFilterPlanet.SetFocusable(0);
+    m_btnFilterPlanet.SetFocusable(FALSE);
     m_btnFilterPlanet.m_nIndex = CSWCSortedJournalArrayList::SORT_BY_PLANET;
     m_btnFilterPlanet.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                                (CSWGuiHandler)&CSWGuiInGameJournal::OnFilterPressed);
     CSWGuiButton* pMessages = &m_btnMessages;
-    pMessages->SetFocusable(0);
+    pMessages->SetFocusable(FALSE);
     pMessages->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                         (CSWGuiHandler)&CSWGuiPanel::OnXButtonPressed);
 #endif
-    SetActiveControl(pItems, 0);
+    SetActiveControl(pItems, FALSE);
 
 #ifdef _XBOX
     CExoString sTitle;
@@ -366,7 +366,7 @@ void CSWGuiInGameJournal::OnControlEntered(CSWGuiControl* pControl)
     pDescription->SetExtent(extent);
     CSWGuiControl* pLabel = pDescription;
     m_lblItemDescription.AddControls(&pLabel, 1, 0, 0, 0);
-    m_lblItemDescription.SetSelectedControl(pDescription, 0);
+    m_lblItemDescription.SetSelectedControl(pDescription, FALSE);
 #ifdef _XBOX
     m_lblRAnalog.SetVisible(m_lblItemDescription.IsOversized());
 #endif
@@ -418,15 +418,15 @@ void CSWGuiInGameJournal::PopulateItemListBox()
     pItems->AddControls(aControls, 1, 1, 0);
     if (m_pLastSelectedItem != NULL)
     {
-        m_pLastSelectedItem->SetActive(0);
+        m_pLastSelectedItem->SetActive(FALSE);
     }
     if (aControls.num > 0)
     {
-        pItems->SetSelectedControl(0, 0);
+        pItems->SetSelectedControl(0, FALSE);
     }
     else
     {
-        pItems->SetSelectedControl(-1, 0);
+        pItems->SetSelectedControl(-1, FALSE);
         m_lblDescription.m_cText.m_cParams.SetText("");
         OnControlEntered(NULL);
     }
@@ -547,7 +547,7 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
         break;
         case 41:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            m_pManager->AddPanel(m_pMessagesPanel, CSWGuiManager::PANEL_MODE_FOREGROUND, 1);
+            m_pManager->AddPanel(m_pMessagesPanel, CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
             m_pManager->SendPanelToBack(m_pMessagesPanel);
             m_pManager->SendPanelToBack(this);
             break;
@@ -607,7 +607,7 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
         break;
         case 41:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            m_pManager->AddPanel(m_pMessagesPanel, CSWGuiManager::PANEL_MODE_FOREGROUND, 1);
+            m_pManager->AddPanel(m_pMessagesPanel, CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
             m_pManager->SendPanelToBack(m_pMessagesPanel);
             m_pManager->SendPanelToBack(this);
             break;
@@ -661,7 +661,7 @@ void CSWGuiInGameJournal::OnPanelAdded()
     }
     (pJournal->*pfnSetSortBy)(nSortType);
     PopulateItemListBox();
-    m_btnExit.HandleMouseOver(0);
+    m_btnExit.HandleMouseOver(FALSE);
     CSWGuiPanel::OnPanelAdded();
 }
 #endif
@@ -670,7 +670,7 @@ void CSWGuiInGameJournal::OnPanelRemoved()
 {
     if (m_pManager->PanelExists(m_pMessagesPanel))
     {
-        m_pMessagesPanel->SetToBeRemoved(0);
+        m_pMessagesPanel->SetToBeRemoved(FALSE);
     }
     MarkNewQuestsObserved();
 }

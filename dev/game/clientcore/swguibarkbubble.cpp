@@ -34,7 +34,7 @@ CSWGuiBarkBubble::CSWGuiBarkBubble(CSWGuiManager* pManager)
         StartLoadFromLayout(cLayout);
     }
 #endif
-    InitControl(m_lblBarkText, "LBL_BARKTEXT", 1);
+    InitControl(m_lblBarkText, "LBL_BARKTEXT", TRUE);
     StopLoadFromLayout();
 
     m_cInitialExtent = m_cExtent;
@@ -169,7 +169,7 @@ void CSWGuiBarkBubble::Pause()
         {
             m_pSoundSource->Pause();
         }
-        SetToBeRemoved(0);
+        SetToBeRemoved(FALSE);
     }
 }
 // PC 0x00712770 GOG 0x00712A10 Xbox 0x000E9CA0
@@ -182,9 +182,9 @@ void CSWGuiBarkBubble::Resume()
             m_pSoundSource->Resume();
         }
 #ifdef _XBOX
-        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(this, 0, 1);
+        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(this, 0, TRUE);
 #else
-        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(this, SWGUI_PANEL_MODE_OVERLAY, 1);
+        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(this, SWGUI_PANEL_MODE_OVERLAY, TRUE);
 #endif
     }
 }
@@ -201,7 +201,7 @@ void CSWGuiBarkBubble::StopBark(BOOL bStopSound)
         }
     }
     m_fTimeLeft = 0.0f;
-    SetToBeRemoved(0);
+    SetToBeRemoved(FALSE);
 }
 // PC 0x00712840 GOG 0x00712AE0 Xbox 0x000E9D70
 void CSWGuiBarkBubble::Draw(float fElapsed)
@@ -259,7 +259,7 @@ void CSWGuiBarkBubble::Draw(float fElapsed)
         }
         else
         {
-            SetToBeRemoved(0);
+            SetToBeRemoved(FALSE);
         }
     }
     else if (m_pSoundSource != NULL &&
@@ -275,7 +275,7 @@ void CSWGuiBarkBubble::Draw(float fElapsed)
         }
         else
         {
-            SetToBeRemoved(0);
+            SetToBeRemoved(FALSE);
         }
     }
     else
@@ -286,7 +286,7 @@ void CSWGuiBarkBubble::Draw(float fElapsed)
             delete m_pSoundSource;
             m_pSoundSource = NULL;
         }
-        SetToBeRemoved(0);
+        SetToBeRemoved(FALSE);
     }
 
     if (g_pAppManager->GetClientExoApp()->GetCombatMode())

@@ -51,8 +51,8 @@ CSWGuiLoadModuleDebugMenu::CSWGuiLoadModuleDebugMenu(CSWGuiManager* pManager)
 #else
     StartLoadFromLayout("debug_p");
 #endif
-    InitControl(m_lbOptions, "LB_OPTIONS", 1);
-    InitControl(m_lblBuild, "LBL_BUILD", 1);
+    InitControl(m_lbOptions, "LB_OPTIONS", TRUE);
+    InitControl(m_lblBuild, "LBL_BUILD", TRUE);
     StopLoadFromLayout();
     CExoString sBuild = CExoString("Build: ") + g_sBuildNumber;
     m_lblBuild.m_cText.m_cParams.SetText(sBuild);
@@ -138,7 +138,7 @@ CSWGuiLoadModuleDebugMenu::CSWGuiLoadModuleDebugMenu(CSWGuiManager* pManager)
     CSWGuiListBox* pList = &m_lbOptions;
     pList->AddControls(aControls, 1, 0, 0);
     pList->m_bLooping = 1;
-    SetActiveControl(pList, 0);
+    SetActiveControl(pList, FALSE);
     CenterPanel();
 }
 // PC 0x0073DE90 GOG 0x0073E540 Xbox 0x00108F50

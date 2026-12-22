@@ -84,13 +84,13 @@ void CSWGuiMainCharGen::SetVisiblePanel(int nPanel)
             switch (nPanel)
             {
             case 1:
-                m_pManager->AddPanel(m_pQuickOrCustom, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                m_pManager->AddPanel(m_pQuickOrCustom, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
                 break;
             case 2:
-                m_pManager->AddPanel(m_pQuick, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                m_pManager->AddPanel(m_pQuick, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
                 break;
             case 3:
-                m_pManager->AddPanel(m_pCustom, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                m_pManager->AddPanel(m_pCustom, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
                 break;
             default:
                 m_nVisiblePanel = 4;
@@ -297,7 +297,7 @@ void CSWGuiMainCharGen::Draw(float fTimeStep)
 #ifndef _XBOX
 void CSWGuiMainCharGen::OnPanelAdded()  // PC 0x0075BEC0 GOG 0x0075B0E0
 {
-    m_pManager->AddPanel(m_pQuickOrCustom, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+    m_pManager->AddPanel(m_pQuickOrCustom, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     CSWGuiPanel::OnPanelAdded();
 }
 #endif
@@ -316,54 +316,54 @@ CSWGuiMainCharGen::CSWGuiMainCharGen(CSWGuiManager* pManager,
 #else
     StartLoadFromLayout("MAINCG_p");
 #endif
-    InitControl(m_lblTitle, "MAIN_TITLE_LBL", 1);
-    InitControl(m_lblName, "LBL_NAME", 1);
-    InitControl(m_lblClass, "LBL_CLASS", 1);
-    InitControl(m_lblStrength, "STR_LBL", 1);
-    InitControl(m_lblDexterity, "DEX_LBL", 1);
-    InitControl(m_lblConstitution, "CON_LBL", 1);
-    InitControl(m_lblIntelligence, "INT_LBL", 1);
-    InitControl(m_lblWisdom, "WIS_LBL", 1);
-    InitControl(m_lblCharisma, "CHA_LBL", 1);
-    InitControl(m_lblStrengthAbility, "STR_AB_LBL", 1);
-    InitControl(m_lblDexterityAbility, "DEX_AB_LBL", 1);
-    InitControl(m_lblConstitutionAbility, "CON_AB_LBL", 1);
-    InitControl(m_lblIntelligenceAbility, "INT_AB_LBL", 1);
-    InitControl(m_lblWisdomAbility, "WIS_AB_LBL", 1);
-    InitControl(m_lblCharismaAbility, "CHA_AB_LBL", 1);
-    InitControl(m_lblNewWill, "NEW_WILL_LBL", 1);
-    InitControl(m_lblNewReflex, "NEW_REFL_LBL", 1);
-    InitControl(m_lblNewFortitude, "NEW_FORT_LBL", 1);
-    InitControl(m_lblBevelLeft, "LBL_BEVEL_L", 1);
+    InitControl(m_lblTitle, "MAIN_TITLE_LBL", TRUE);
+    InitControl(m_lblName, "LBL_NAME", TRUE);
+    InitControl(m_lblClass, "LBL_CLASS", TRUE);
+    InitControl(m_lblStrength, "STR_LBL", TRUE);
+    InitControl(m_lblDexterity, "DEX_LBL", TRUE);
+    InitControl(m_lblConstitution, "CON_LBL", TRUE);
+    InitControl(m_lblIntelligence, "INT_LBL", TRUE);
+    InitControl(m_lblWisdom, "WIS_LBL", TRUE);
+    InitControl(m_lblCharisma, "CHA_LBL", TRUE);
+    InitControl(m_lblStrengthAbility, "STR_AB_LBL", TRUE);
+    InitControl(m_lblDexterityAbility, "DEX_AB_LBL", TRUE);
+    InitControl(m_lblConstitutionAbility, "CON_AB_LBL", TRUE);
+    InitControl(m_lblIntelligenceAbility, "INT_AB_LBL", TRUE);
+    InitControl(m_lblWisdomAbility, "WIS_AB_LBL", TRUE);
+    InitControl(m_lblCharismaAbility, "CHA_AB_LBL", TRUE);
+    InitControl(m_lblNewWill, "NEW_WILL_LBL", TRUE);
+    InitControl(m_lblNewReflex, "NEW_REFL_LBL", TRUE);
+    InitControl(m_lblNewFortitude, "NEW_FORT_LBL", TRUE);
+    InitControl(m_lblBevelLeft, "LBL_BEVEL_L", TRUE);
 #ifndef _XBOX
-    InitControl(m_lblBevelMiddle, "LBL_BEVEL_M", 1);
+    InitControl(m_lblBevelMiddle, "LBL_BEVEL_M", TRUE);
 #endif
-    InitControl(m_lblBevelRight, "LBL_BEVEL_R", 1);
-    InitControl(m_lblFortitude, "LBL_FORTITUDE", 1);
-    InitControl(m_lblReflex, "LBL_REFLEX", 1);
-    InitControl(m_lblWill, "LBL_WILL", 1);
-    InitControl(m_lblVitality, "LBL_VIT", 1);
-    InitControl(m_lblDefense, "LBL_DEF", 1);
-    InitControl(m_viewModel, "MODEL_LBL", 1);
-    InitControl(m_lblPortrait, "PORTRAIT_LBL", 1);
+    InitControl(m_lblBevelRight, "LBL_BEVEL_R", TRUE);
+    InitControl(m_lblFortitude, "LBL_FORTITUDE", TRUE);
+    InitControl(m_lblReflex, "LBL_REFLEX", TRUE);
+    InitControl(m_lblWill, "LBL_WILL", TRUE);
+    InitControl(m_lblVitality, "LBL_VIT", TRUE);
+    InitControl(m_lblDefense, "LBL_DEF", TRUE);
+    InitControl(m_viewModel, "MODEL_LBL", TRUE);
+    InitControl(m_lblPortrait, "PORTRAIT_LBL", TRUE);
 #ifndef _XBOX
-    InitControl(m_lblStatsBack, "LBL_STATSBACK", 1);
-    InitControl(m_lblStatsBorder, "LBL_STATSBORDER", 1);
-    InitControl(m_lblPortBorder, "LBL_PORTBORDER", 1);
-    InitControl(m_lblVitName, "LBL_VIT_NAME", 1);
-    InitControl(m_lblDefName, "LBL_DEF_NAME", 1);
-    InitControl(m_lblBar, "LBL_BAR1", 1);
+    InitControl(m_lblStatsBack, "LBL_STATSBACK", TRUE);
+    InitControl(m_lblStatsBorder, "LBL_STATSBORDER", TRUE);
+    InitControl(m_lblPortBorder, "LBL_PORTBORDER", TRUE);
+    InitControl(m_lblVitName, "LBL_VIT_NAME", TRUE);
+    InitControl(m_lblDefName, "LBL_DEF_NAME", TRUE);
+    InitControl(m_lblBar, "LBL_BAR1", TRUE);
 #else
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_lblAccept, "LBL_ACCEPT", 1);
-    InitControl(m_lblPortBorder, "LBL_PORTBORDER", 1);
-    InitControl(m_lblBar[0], "LBL_BAR1", 1);
-    InitControl(m_lblStatsBorder, "LBL_STATSBORDER", 1);
-    InitControl(m_lblStatsBack, "LBL_STATSBACK", 1);
-    InitControl(m_lblVitName, "LBL_VIT_NAME", 1);
-    InitControl(m_lblDefName, "LBL_DEF_NAME", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_lblAccept, "LBL_ACCEPT", TRUE);
+    InitControl(m_lblPortBorder, "LBL_PORTBORDER", TRUE);
+    InitControl(m_lblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_lblStatsBorder, "LBL_STATSBORDER", TRUE);
+    InitControl(m_lblStatsBack, "LBL_STATSBACK", TRUE);
+    InitControl(m_lblVitName, "LBL_VIT_NAME", TRUE);
+    InitControl(m_lblDefName, "LBL_DEF_NAME", TRUE);
 #endif
     StopLoadFromLayout();
     m_pQuickOrCustom = new CSWGuiQuickOrCustomPanel(m_pManager, m_pCreature);
@@ -411,6 +411,6 @@ void CSWGuiMainCharGen::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0013
 
 void CSWGuiMainCharGen::OnPanelAdded()  // Xbox 0x00137C70
 {
-    m_pManager->AddPanel(m_pQuickOrCustom, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+    m_pManager->AddPanel(m_pQuickOrCustom, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
 }
 #endif

@@ -2210,7 +2210,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         vTarget.m_fZ = ReadFLOAT(1.0f, 32);
         if (!MessageReadOverflow(1) && !MessageReadUnderflow(1) && pCreature)
             pCreature->UseSkill(nSkill, nSubSkill, oidTarget, vTarget,
-                pCreature->GetArea()->GetId(), OBJECT_INVALID, 0);
+                pCreature->GetArea()->GetId(), OBJECT_INVALID, FALSE);
         return FALSE;
     }
     case MESSAGE_INPUT_USE_ITEM:
@@ -2293,7 +2293,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
             case SW_OBJECT_TYPE_TRIGGER:
             {
                 pCreature->UseSkill(CSWRules::SKILL_DEMOLITIONS, CSWSkill::SUBSKILL_EXAMINETRAP, oidTarget, Vector(),
-                    pCreature->GetArea()->GetId(), OBJECT_INVALID, 0);
+                    pCreature->GetArea()->GetId(), OBJECT_INVALID, FALSE);
                 return TRUE;
             }
             case SW_OBJECT_TYPE_DOOR:
@@ -2360,9 +2360,9 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
                 oidTarget, &pTarget) == CGameObjectArray::SUCCESS)
         {
             if (pTarget->AsSWSDoor() && pTarget->AsSWSDoor()->m_bLocked)
-                pCreature->AddUnlockObjectAction(oidTarget, oidKey, 0);
+                pCreature->AddUnlockObjectAction(oidTarget, oidKey, FALSE);
             if (pTarget->AsSWSPlaceable() && pTarget->AsSWSPlaceable()->m_bLocked)
-                pCreature->AddUnlockObjectAction(oidTarget, oidKey, 0);
+                pCreature->AddUnlockObjectAction(oidTarget, oidKey, FALSE);
         }
         return TRUE;
     }
@@ -2976,7 +2976,7 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
                         CSWSCreature::FEEDBACK_PARTY_SENT_INVITATION, pData);
                     g_pAppManager->GetServerExoApp()->GetSWSMessage()->
                         SendServerToPlayerPopUpGUIPanel(
-                            oidCreature, GUI_PANEL_PARTY_INVITATION_RECEIVED, 0, 0, 0,
+                            oidCreature, GUI_PANEL_PARTY_INVITATION_RECEIVED, FALSE, FALSE, 0,
                             pCreature->GetStats()->GetFullName());
                 }
             }

@@ -785,7 +785,7 @@ void CSWSPlaceable::CloseInventory(OBJECT_ID oidCloser, BOOL bUpdatePlayer)
                                 pDatapad->m_lblMessage.m_cText.m_cParams.SetFont(cFont);
                                 pDatapad->SetMessage(sText);
                                 pDatapad->SetCallback(NULL, NULL, NULL);
-                                g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pDatapad, 1, 1);
+                                g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pDatapad, 1, TRUE);
                                 g_pAppManager->GetClientExoApp()->SetPausedByCombat(TRUE, 12, FALSE);
                             }
                         }

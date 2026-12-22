@@ -33,70 +33,70 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
 #else
     StartLoadFromLayout("character_p");
 #endif
-    InitControl(m_lblForceMastery, "LBL_FORCEMASTERY", 1);
-    InitControl(m_lblFortitude, "LBL_FORTITUDE", 1);
-    InitControl(m_lblReflex, "LBL_REFLEX", 1);
-    InitControl(m_lblWill, "LBL_WILL", 1);
-    InitControl(m_lblFortitudeStat, "LBL_FORTITUDE_STAT", 1);
-    InitControl(m_lblReflexStat, "LBL_REFLEX_STAT", 1);
-    InitControl(m_lblWillStat, "LBL_WILL_STAT", 1);
-    InitControl(m_lblExperience, "LBL_EXPERIENCE", 1);
-    InitControl(m_lblExperienceStat, "LBL_EXPERIENCE_STAT", 1);
-    InitControl(m_lblNextLevel, "LBL_NEXT_LEVEL", 1);
-    InitControl(m_lblNeededXP, "LBL_NEEDED_XP", 1);
-    InitControl(m_lblDefenseStat, "LBL_DEFENSE_STAT", 1);
-    InitControl(m_lblForceStat, "LBL_FORCE_STAT", 1);
-    InitControl(m_lblVitalityStat, "LBL_VITALITY_STAT", 1);
-    InitControl(m_lblDefense, "LBL_DEFENSE", 1);
-    InitControl(m_lblForce, "LBL_FORCE", 1);
-    InitControl(m_lblVitality, "LBL_VITALITY", 1);
-    InitControl(m_lblStr, "LBL_STR", 1);
-    InitControl(m_lblStrength, "LBL_STRENGTH", 1);
-    InitControl(m_lblStrMod, "LBL_STR_MOD", 1);
-    InitControl(m_lblWis, "LBL_WIS", 1);
-    InitControl(m_lblWisdom, "LBL_WISDOM", 1);
-    InitControl(m_lblWisMod, "LBL_WIS_MOD", 1);
-    InitControl(m_lblCha, "LBL_CHA", 1);
-    InitControl(m_lblCharisma, "LBL_CHARISMA", 1);
-    InitControl(m_lblChaMod, "LBL_CHA_MOD", 1);
-    InitControl(m_lblInt, "LBL_INT", 1);
-    InitControl(m_lblIntelligence, "LBL_INTELLIGENCE", 1);
-    InitControl(m_lblIntMod, "LBL_INT_MOD", 1);
-    InitControl(m_lblCon, "LBL_CON", 1);
-    InitControl(m_lblConstitution, "LBL_CONSTITUTION", 1);
-    InitControl(m_lblConMod, "LBL_CON_MOD", 1);
-    InitControl(m_lblDex, "LBL_DEX", 1);
-    InitControl(m_lblDexterity, "LBL_DEXTERITY", 1);
-    InitControl(m_lblDexMod, "LBL_DEX_MOD", 1);
+    InitControl(m_lblForceMastery, "LBL_FORCEMASTERY", TRUE);
+    InitControl(m_lblFortitude, "LBL_FORTITUDE", TRUE);
+    InitControl(m_lblReflex, "LBL_REFLEX", TRUE);
+    InitControl(m_lblWill, "LBL_WILL", TRUE);
+    InitControl(m_lblFortitudeStat, "LBL_FORTITUDE_STAT", TRUE);
+    InitControl(m_lblReflexStat, "LBL_REFLEX_STAT", TRUE);
+    InitControl(m_lblWillStat, "LBL_WILL_STAT", TRUE);
+    InitControl(m_lblExperience, "LBL_EXPERIENCE", TRUE);
+    InitControl(m_lblExperienceStat, "LBL_EXPERIENCE_STAT", TRUE);
+    InitControl(m_lblNextLevel, "LBL_NEXT_LEVEL", TRUE);
+    InitControl(m_lblNeededXP, "LBL_NEEDED_XP", TRUE);
+    InitControl(m_lblDefenseStat, "LBL_DEFENSE_STAT", TRUE);
+    InitControl(m_lblForceStat, "LBL_FORCE_STAT", TRUE);
+    InitControl(m_lblVitalityStat, "LBL_VITALITY_STAT", TRUE);
+    InitControl(m_lblDefense, "LBL_DEFENSE", TRUE);
+    InitControl(m_lblForce, "LBL_FORCE", TRUE);
+    InitControl(m_lblVitality, "LBL_VITALITY", TRUE);
+    InitControl(m_lblStr, "LBL_STR", TRUE);
+    InitControl(m_lblStrength, "LBL_STRENGTH", TRUE);
+    InitControl(m_lblStrMod, "LBL_STR_MOD", TRUE);
+    InitControl(m_lblWis, "LBL_WIS", TRUE);
+    InitControl(m_lblWisdom, "LBL_WISDOM", TRUE);
+    InitControl(m_lblWisMod, "LBL_WIS_MOD", TRUE);
+    InitControl(m_lblCha, "LBL_CHA", TRUE);
+    InitControl(m_lblCharisma, "LBL_CHARISMA", TRUE);
+    InitControl(m_lblChaMod, "LBL_CHA_MOD", TRUE);
+    InitControl(m_lblInt, "LBL_INT", TRUE);
+    InitControl(m_lblIntelligence, "LBL_INTELLIGENCE", TRUE);
+    InitControl(m_lblIntMod, "LBL_INT_MOD", TRUE);
+    InitControl(m_lblCon, "LBL_CON", TRUE);
+    InitControl(m_lblConstitution, "LBL_CONSTITUTION", TRUE);
+    InitControl(m_lblConMod, "LBL_CON_MOD", TRUE);
+    InitControl(m_lblDex, "LBL_DEX", TRUE);
+    InitControl(m_lblDexterity, "LBL_DEXTERITY", TRUE);
+    InitControl(m_lblDexMod, "LBL_DEX_MOD", TRUE);
 #ifdef _XBOX
-    InitControl(m_viewCharacter, "LBL_3DCHAR", 1);
-    InitControl(m_lblBevel, "LBL_BEVEL", 1);
-    InitControl(m_lblBevel2, "LBL_BEVEL2", 1);
-    InitControl(m_sldAlign, "SLD_ALIGN", 1);
-    InitControl(m_lblLight, "LBL_LIGHT", 1);
-    InitControl(m_lblDark, "LBL_DARK", 1);
-    InitControl(m_lblALevelUp, "LBL_A_LEVEL_UP", 1);
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblAuto, "LBL_AUTO", 1);
-    InitControl(m_lblY, "LBL_Y", 1);
-    InitControl(m_lblExit, "LBL_EXIT", 1);
-    InitControl(m_lblStart, "LBL_START", 1);
-    InitControl(m_lblBlack, "LBL_BLACK", 1);
-    InitControl(m_lblChangeChar, "LBL_CHANGECHAR", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
-    InitControl(m_alblBar[4], "LBL_BAR5", 1);
-    InitControl(m_alblBar[5], "LBL_BAR6", 1);
-    InitControl(m_alblBar[6], "LBL_BAR7", 1);
-    InitControl(m_lblStatBack, "LBL_STATBACK", 1);
-    InitControl(m_lblStatBorder, "LBL_STATBORD", 1);
-    InitControl(m_lblExpBack, "LBL_EXPBACK", 1);
+    InitControl(m_viewCharacter, "LBL_3DCHAR", TRUE);
+    InitControl(m_lblBevel, "LBL_BEVEL", TRUE);
+    InitControl(m_lblBevel2, "LBL_BEVEL2", TRUE);
+    InitControl(m_sldAlign, "SLD_ALIGN", TRUE);
+    InitControl(m_lblLight, "LBL_LIGHT", TRUE);
+    InitControl(m_lblDark, "LBL_DARK", TRUE);
+    InitControl(m_lblALevelUp, "LBL_A_LEVEL_UP", TRUE);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblAuto, "LBL_AUTO", TRUE);
+    InitControl(m_lblY, "LBL_Y", TRUE);
+    InitControl(m_lblExit, "LBL_EXIT", TRUE);
+    InitControl(m_lblStart, "LBL_START", TRUE);
+    InitControl(m_lblBlack, "LBL_BLACK", TRUE);
+    InitControl(m_lblChangeChar, "LBL_CHANGECHAR", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
+    InitControl(m_alblBar[4], "LBL_BAR5", TRUE);
+    InitControl(m_alblBar[5], "LBL_BAR6", TRUE);
+    InitControl(m_alblBar[6], "LBL_BAR7", TRUE);
+    InitControl(m_lblStatBack, "LBL_STATBACK", TRUE);
+    InitControl(m_lblStatBorder, "LBL_STATBORD", TRUE);
+    InitControl(m_lblExpBack, "LBL_EXPBACK", TRUE);
     StopLoadFromLayout();
     m_vStatColor = m_lblVitalityStat.m_cText.m_cParams.m_vColor;
-    m_lblMore.SetShown(0);
+    m_lblMore.SetShown(FALSE);
     CAurCamera* pCamera = m_viewCharacter.m_cScene.GetCamera();
     CAurScene* pScene = m_viewCharacter.m_cScene.m_pScene;
     if (g_bDo3DGUIs)
@@ -113,36 +113,36 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
     m_pCreature = new CSWCCreature();
     m_pShownCreature = NULL;
     m_nShownAlignment = -1;
-    m_lblForceMastery.SetShown(0);
+    m_lblForceMastery.SetShown(FALSE);
     CSWGuiTextParams* pText = &m_lblALevelUp.m_cText.m_cParams;
     pText->m_bPulsing = 1;
     pText = &m_lblAuto.m_cText.m_cParams;
     pText->m_bPulsing = 1;
 #else
-    InitControl(m_viewCharacter, "LBL_3DCHAR", 1);
-    InitControl(m_lblBevel, "LBL_BEVEL", 1);
-    InitControl(m_lblBevel2, "LBL_BEVEL2", 1);
-    InitControl(m_sldAlign, "SLD_ALIGN", 1);
-    InitControl(m_lblAdorn, "LBL_ADORN", 1);
-    InitControl(m_lblMore, "LBL_MORE", 1);
-    InitControl(m_lblLight, "LBL_LIGHT", 1);
-    InitControl(m_lblDark, "LBL_DARK", 1);
-    InitControl(m_btnAuto, "BTN_AUTO", 1);
-    InitControl(m_btnLevelUp, "BTN_LEVELUP", 1);
-    InitControl(m_btnExit, "BTN_EXIT", 1);
-    InitControl(m_btn3DChar, "BTN_3DCHAR", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
-    InitControl(m_alblBar[4], "LBL_BAR5", 1);
-    InitControl(m_alblBar[5], "LBL_BAR6", 1);
-    InitControl(m_lblXpBack, "LBL_XP_BACK", 1);
-    InitControl(m_lblMoreBack, "LBL_MORE_BACK", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lblStatsBorder, "LBL_STATSBORDER", 1);
+    InitControl(m_viewCharacter, "LBL_3DCHAR", TRUE);
+    InitControl(m_lblBevel, "LBL_BEVEL", TRUE);
+    InitControl(m_lblBevel2, "LBL_BEVEL2", TRUE);
+    InitControl(m_sldAlign, "SLD_ALIGN", TRUE);
+    InitControl(m_lblAdorn, "LBL_ADORN", TRUE);
+    InitControl(m_lblMore, "LBL_MORE", TRUE);
+    InitControl(m_lblLight, "LBL_LIGHT", TRUE);
+    InitControl(m_lblDark, "LBL_DARK", TRUE);
+    InitControl(m_btnAuto, "BTN_AUTO", TRUE);
+    InitControl(m_btnLevelUp, "BTN_LEVELUP", TRUE);
+    InitControl(m_btnExit, "BTN_EXIT", TRUE);
+    InitControl(m_btn3DChar, "BTN_3DCHAR", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
+    InitControl(m_alblBar[4], "LBL_BAR5", TRUE);
+    InitControl(m_alblBar[5], "LBL_BAR6", TRUE);
+    InitControl(m_lblXpBack, "LBL_XP_BACK", TRUE);
+    InitControl(m_lblMoreBack, "LBL_MORE_BACK", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lblStatsBorder, "LBL_STATSBORDER", TRUE);
     StopLoadFromLayout();
-    m_lblMore.SetShown(0);
+    m_lblMore.SetShown(FALSE);
     CAurCamera* pCamera = m_viewCharacter.m_cScene.m_pCamera;
     CAurScene* pScene = m_viewCharacter.m_cScene.m_pScene;
     m_btn3DChar.AddEvent(CSWGuiSpeedButton::EVENT_REPEAT_LEFT, this,
@@ -167,24 +167,24 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
     m_pCreature = new CSWCCreature();
     m_pShownCreature = NULL;
     m_nShownAlignment = -1;
-    m_lblForceMastery.SetShown(0);
+    m_lblForceMastery.SetShown(FALSE);
     CSWGuiTextParams* pText = &m_btnLevelUp.m_cText.m_cParams;
     pText->m_bPulsing = 1;
     pText = &m_btnAuto.m_cText.m_cParams;
     pText->m_bPulsing = 1;
-    m_btnAuto.SetFocusable(0);
+    m_btnAuto.SetFocusable(FALSE);
     m_btnAuto.AddEvent(
         GUIEVENT_ACTIVATE, this,
         reinterpret_cast<CSWGuiHandler>(&CSWGuiPanel::OnYButtonPressed));
-    m_btnLevelUp.SetFocusable(0);
+    m_btnLevelUp.SetFocusable(FALSE);
     m_btnLevelUp.AddEvent(
         GUIEVENT_ACTIVATE, this,
         reinterpret_cast<CSWGuiHandler>(&CSWGuiPanel::OnAButtonPressed));
-    m_btnExit.SetFocusable(0);
+    m_btnExit.SetFocusable(FALSE);
     m_btnExit.AddEvent(
         GUIEVENT_ACTIVATE, this,
         reinterpret_cast<CSWGuiHandler>(&CSWGuiPanel::OnBButtonPressed));
-    m_sldAlign.SetFocusable(0);
+    m_sldAlign.SetFocusable(FALSE);
 #endif
 }
 // PC 0x0071DC60 GOG 0x0071D950 Xbox 0x000F8980
@@ -309,15 +309,15 @@ void CSWGuiInGameCharacter::SetStats()
         }
         sHitPoints.Format("%d/%d", nForcePoints, nMaxForcePoints);
         m_lblForceStat.m_cText.m_cParams.SetText(sHitPoints);
-        m_lblForce.SetVisible(1);
-        m_lblForceStat.SetVisible(1);
+        m_lblForce.SetVisible(TRUE);
+        m_lblForceStat.SetVisible(TRUE);
         SetLabelBonusPenaltyColour(m_lblForceStat,
                                    pStats->m_nForcePointBonus);
     }
     else
     {
-        m_lblForce.SetVisible(0);
-        m_lblForceStat.SetVisible(0);
+        m_lblForce.SetVisible(FALSE);
+        m_lblForceStat.SetVisible(FALSE);
     }
     int nBase = pServerStats->m_nStrengthBase;
     int nStat = pServerStats->GetSTRStat();
@@ -452,14 +452,14 @@ void CSWGuiInGameCharacter::SetStats()
                 nMasteryStrRef = STRREF_LIGHT_MASTERY_WIS;
                 break;
             default:
-                m_lblForceMastery.SetVisible(0);
+                m_lblForceMastery.SetVisible(FALSE);
 #ifdef _XBOX
                 goto MasteryDone;
 #else
                 return;
 #endif
             }
-            m_lblForceMastery.SetVisible(1);
+            m_lblForceMastery.SetVisible(TRUE);
             m_lblForceMastery.m_cText.m_cParams.SetStrRef(nMasteryStrRef);
         }
         else if (pServerCreature->HasEffect(CSWSEffectListHandler::EFFECT_PUREEVILPOWERS))
@@ -482,19 +482,19 @@ void CSWGuiInGameCharacter::SetStats()
                 nMasteryStrRef = STRREF_DARK_MASTERY_FORCE_POINTS;
                 break;
             default:
-                m_lblForceMastery.SetVisible(0);
+                m_lblForceMastery.SetVisible(FALSE);
 #ifdef _XBOX
                 goto MasteryDone;
 #else
                 return;
 #endif
             }
-            m_lblForceMastery.SetVisible(1);
+            m_lblForceMastery.SetVisible(TRUE);
             m_lblForceMastery.m_cText.m_cParams.SetStrRef(nMasteryStrRef);
         }
         else
         {
-            m_lblForceMastery.SetVisible(0);
+            m_lblForceMastery.SetVisible(FALSE);
         }
 #ifdef _XBOX
 MasteryDone:
@@ -528,7 +528,7 @@ BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
             m_pCreature);
         pLevelUp->m_pInGameCharacter = this;
         pLevelUp->m_nInputClass = bAutomatic != 0 ? INPUT_CLASS_GAME : INPUT_CLASS_GUI;
-        m_pManager->AddPanel(pLevelUp, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pLevelUp, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
         return TRUE;
     }
     return FALSE;
@@ -569,7 +569,7 @@ void CSWGuiInGameCharacter::StartAutoLevelup()
     pMessageBox->SetCallback(
         this, static_cast<CSWGuiHandler>(&CSWGuiInGameCharacter::DoAutoLevelup),
         NULL);
-    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
 }
 // PC 0x0071B190 GOG 0x0071AE90 Xbox 0x000F5900
 void CSWGuiBlackenedLabel::Draw(float fElapsed)

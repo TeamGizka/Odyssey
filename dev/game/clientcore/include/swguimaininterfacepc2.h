@@ -271,7 +271,7 @@ public:
                          PORTRAIT_LEVEL_UP = 4 };
     void SetPortrait(const CResRef& cPortrait)
     {
-        m_aLabels[LABEL_CHAR].m_cBorder.m_cParams.SetFillImage(cPortrait, 0);
+        m_aLabels[LABEL_CHAR].m_cBorder.m_cParams.SetFillImage(cPortrait, FALSE);
     }
     void SetForce(int nCurForce, int nMaxForce)
     {
@@ -353,7 +353,7 @@ public:
         {
             if (m_cLabel.m_bVisible == 0)
             {
-                m_cLabel.SetVisible(1);
+                m_cLabel.SetVisible(TRUE);
             }
             m_fDisplayTime = 4.0f;
 #ifndef _XBOX
@@ -364,7 +364,7 @@ public:
         }
         else
         {
-            m_cLabel.SetVisible(0);
+            m_cLabel.SetVisible(FALSE);
         }
     }
     void Update(float);

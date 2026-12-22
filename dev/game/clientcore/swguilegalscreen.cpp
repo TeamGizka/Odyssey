@@ -112,7 +112,7 @@ CSWDemoScreen::CSWDemoScreen(CSWGuiManager* pManager, unsigned long nMinShowTime
 #else
     StartLoadFromLayout("demo_p");
 #endif
-    InitControl(m_lblDemoText, "LBL_DEMOTEXT", 1);
+    InitControl(m_lblDemoText, "LBL_DEMOTEXT", TRUE);
     StopLoadFromLayout();
 
     m_nShowTime = 0;
@@ -135,7 +135,7 @@ CSWDemoScreen::CSWDemoScreen(CSWGuiManager* pManager, unsigned long nMinShowTime
         }
         m_lblDemoText.m_cText.m_cParams.SetText(sText);
         m_lblDemoText.SetExtent(cExtent);
-        m_lblDemoText.SetVisible(1);
+        m_lblDemoText.SetVisible(TRUE);
     }
     else
     {

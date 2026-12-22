@@ -415,7 +415,7 @@ void CSWCDoor::MenuActionSetDoorMine(OBJECT_ID oidItem, CSWCCreature* pCreature)
         pMessageBox->SetMessage(STRREF_CANNOT_SET_MINES);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
-            pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         return;
     }
     oidItem &= ~OBJECT_LISTTYPE_MASK;

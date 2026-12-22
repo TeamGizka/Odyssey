@@ -127,8 +127,8 @@ CSWGuiCreateItemSubMenu::CSWGuiCreateItemSubMenu(CSWGuiManager* pManager)
 #else
     StartLoadFromLayout("debug_p");
 #endif
-    InitControl(m_lstOptions, "LB_OPTIONS", 1);
-    InitControl(m_lblBuild, "LBL_BUILD", 1);
+    InitControl(m_lstOptions, "LB_OPTIONS", TRUE);
+    InitControl(m_lblBuild, "LBL_BUILD", TRUE);
     StopLoadFromLayout();
     CExoString sBuild = CExoString("Build: ") + g_sBuildNumber;
     m_lblBuild.m_cText.m_cParams.SetText(sBuild);
@@ -247,9 +247,9 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
     pListBox = &m_lstOptions;
     pListBox->AddControls(m_lOptions, 1, 0, 0);
     pListBox->m_bLooping = 1;
-    pListBox->SetSelectedControl(0, 0);
+    pListBox->SetSelectedControl(0, FALSE);
     m_nSelection = 0;
-    SetActiveControl(pListBox, 0);
+    SetActiveControl(pListBox, FALSE);
 }
 // PC 0x00713C20 GOG 0x00713910 Xbox 0x00107BD0
 void CSWGuiCreateItemSubMenu::ClearItems()

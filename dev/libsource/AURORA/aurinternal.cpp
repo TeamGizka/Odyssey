@@ -110,7 +110,7 @@ bool CAurInternal::GetValidMode(unsigned long* pnWidth, unsigned long* pnHeight,
 // PC 0x00461950 GOG 0x00461A60 Xbox 0x002CEDC0
 void CAurInternal::RestoreDesktopDisplayMode()
 {
-    ResetGammaRamp(1.0f, 1);
+    ResetGammaRamp(1.0f, TRUE);
 #ifndef _XBOX
     if (m_bDisplayModeChanged == 0)
     {
@@ -122,7 +122,7 @@ void CAurInternal::RestoreDesktopDisplayMode()
 // PC 0x00461980 GOG 0x00461A90 Xbox 0x002CEDD0
 void CAurInternal::RestoreAuroraDisplayMode()
 {
-    ResetGammaRamp(m_fGamma, 1);
+    ResetGammaRamp(m_fGamma, TRUE);
 #ifndef _XBOX
     if (m_bDisplayModeChanged != 0)
     {
@@ -898,7 +898,7 @@ int CAurInternalGL::ShutDown(int bReleaseRenderer, int bDestroyWindow)
     if (bReleaseRenderer != 0)
     {
         AurTextureFreeAll();
-        ResetGammaRamp(1.0f, 0);
+        ResetGammaRamp(1.0f, FALSE);
     }
     GLRender::Shutdown(bReleaseRenderer);
 #else
@@ -989,7 +989,7 @@ int CAurInternalGL::ShutDown(int bReleaseRenderer, int bDestroyWindow)
     }
     if (bReleaseRenderer != 0)
     {
-        ResetGammaRamp(1.0f, 0);
+        ResetGammaRamp(1.0f, FALSE);
     }
     int nResult = (int)g_hRenderWnd;
     if (g_hRenderWnd != NULL && bDestroyWindow != 0)

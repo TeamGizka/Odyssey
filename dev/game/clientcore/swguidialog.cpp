@@ -58,8 +58,8 @@ void CSWGuiDialog::SetReplyInactive(CSWGuiControl* pControl)
 // PC 0x0070D4A0 GOG 0x0070D490 Xbox 0x000E76B0
 void CSWGuiDialog::SetDialogMessage(const CExoString& sMessage)
 {
-    m_lbReplies.SetVisible(0);
-    m_lblMessage.SetVisible(0);
+    m_lbReplies.SetVisible(FALSE);
+    m_lblMessage.SetVisible(FALSE);
     m_sMessage = sMessage;
     if (m_bDialogEnded != 0 &&
         (g_pAppManager->GetClientExoApp()->GetInGameGui())
@@ -85,7 +85,7 @@ void CSWGuiDialog::ShowDialogMessage()
         m_lblMessage.m_cText.m_cParams.SetText(m_sMessage);
         g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nDialogScrollWait = 0;
     }
-    m_lblMessage.SetVisible(1);
+    m_lblMessage.SetVisible(TRUE);
 }
 // PC 0x0070D5A0 GOG 0x0070D190 Xbox 0x000E75C0
 void CSWGuiDialog::EndDialog()
@@ -116,8 +116,8 @@ CSWGuiDialogLetterbox::CSWGuiDialogLetterbox(CSWGuiManager* pManager)
 // PC 0x0070D600 GOG 0x0070D5E0 Xbox 0x000E7800
 void CSWGuiDialog::Reset()
 {
-    m_lbReplies.SetVisible(0);
-    m_lblMessage.SetVisible(0);
+    m_lbReplies.SetVisible(FALSE);
+    m_lblMessage.SetVisible(FALSE);
     m_nSelectedReply = -1;
     m_nReplyCount = 0;
     m_sMessage = "";
@@ -176,10 +176,10 @@ void CSWGuiDialog::SetReplies(int nCount, CExoString* pReplies,
     if (bShowReplies)
     {
         m_lbReplies.AddControls(lReplies, 0, 0, 1);
-        m_lbReplies.SetVisible(1);
-        SetActiveControl(&m_lbReplies, 0);
+        m_lbReplies.SetVisible(TRUE);
+        SetActiveControl(&m_lbReplies, FALSE);
         m_nSelectedReply = 0;
-        m_lbReplies.SetSelectedControl(0, 0);
+        m_lbReplies.SetSelectedControl(0, FALSE);
 #ifndef _XBOX
         short nBottom = m_lbReplies.m_nBottomVisibleItem;
         int nNum = m_lbReplies.m_lItems.num;
@@ -738,13 +738,13 @@ CSWGuiDialogCinematic::CSWGuiDialogCinematic(CSWGuiManager* pManager)
     m_vReplyColor = CGuiInGame::COLOR_NEW_TEXT;
     m_vReplyHighlightColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
 #ifdef _XBOX
-    StartLoadFromLayout("dialog_x", 0, 0);
+    StartLoadFromLayout("dialog_x", FALSE, FALSE);
 #else
-    StartLoadFromLayout("dialog_p", 0, 0);
+    StartLoadFromLayout("dialog_p", FALSE, FALSE);
 #endif
-    InitControl(m_lbReplies, "LB_REPLIES", 1, 0);
+    InitControl(m_lbReplies, "LB_REPLIES", TRUE, FALSE);
     CSWGuiListBox& cReplies = m_lbReplies;
-    InitControl(m_lblMessage, "LBL_MESSAGE", 1, 0);
+    InitControl(m_lblMessage, "LBL_MESSAGE", TRUE, FALSE);
     StopLoadFromLayout();
 
     int nMarginX, nMarginY;
@@ -828,7 +828,7 @@ void CSWGuiDialogCinematic::SetReplies(int nCount, CExoString* pReplies,
     }
     if (bShowReplies && !m_pManager->PanelExists(m_pTop))
     {
-        m_pManager->AddPanel(m_pTop, 0, 1);
+        m_pManager->AddPanel(m_pTop, 0, TRUE);
     }
 }
 // PC 0x0070F4D0 GOG 0x0070F220 Xbox 0x000E91F0
@@ -848,31 +848,31 @@ CSWGuiDialogComputer::CSWGuiDialogComputer(CSWGuiManager* pManager)
 #else
     StartLoadFromLayout("computer_p");
 #endif
-    InitControl(m_lbMessage, "LB_MESSAGE", 1);
-    InitControl(m_lbReplies, "LB_REPLIES", 1);
+    InitControl(m_lbMessage, "LB_MESSAGE", TRUE);
+    InitControl(m_lbReplies, "LB_REPLIES", TRUE);
     CSWGuiListBox& cReplies = m_lbReplies;
 #ifdef _XBOX
-    InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
+    InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
 #endif
-    InitControl(m_aInfo[INFO_COMP_SKILL].m_lblName, "LBL_COMP_SKILL", 1);
-    InitControl(m_aInfo[INFO_COMP_SKILL].m_lblValue, "LBL_COMP_SKILL_VAL", 1);
-    InitControl(m_aInfo[INFO_REP_SKILL].m_lblName, "LBL_REP_SKILL", 1);
-    InitControl(m_aInfo[INFO_REP_SKILL].m_lblValue, "LBL_REP_SKILL_VAL", 1);
-    InitControl(m_aInfo[INFO_COMP_SPIKES].m_lblName, "LBL_COMP_SPIKES", 1);
-    InitControl(m_aInfo[INFO_COMP_SPIKES].m_lblValue, "LBL_COMP_SPIKES_VAL", 1);
-    InitControl(m_aInfo[INFO_REP_UNITS].m_lblName, "LBL_REP_UNITS", 1);
-    InitControl(m_aInfo[INFO_REP_UNITS].m_lblValue, "LBL_REP_UNITS_VAL", 1);
-    InitControl(m_lblBar[0], "LBL_BAR1", 1);
-    InitControl(m_lblBar[1], "LBL_BAR2", 1);
-    InitControl(m_lblBar[2], "LBL_BAR3", 1);
-    InitControl(m_lblBar[3], "LBL_BAR4", 1);
-    InitControl(m_lblBar[4], "LBL_BAR5", 1);
-    InitControl(m_lblBar[5], "LBL_BAR6", 1);
+    InitControl(m_aInfo[INFO_COMP_SKILL].m_lblName, "LBL_COMP_SKILL", TRUE);
+    InitControl(m_aInfo[INFO_COMP_SKILL].m_lblValue, "LBL_COMP_SKILL_VAL", TRUE);
+    InitControl(m_aInfo[INFO_REP_SKILL].m_lblName, "LBL_REP_SKILL", TRUE);
+    InitControl(m_aInfo[INFO_REP_SKILL].m_lblValue, "LBL_REP_SKILL_VAL", TRUE);
+    InitControl(m_aInfo[INFO_COMP_SPIKES].m_lblName, "LBL_COMP_SPIKES", TRUE);
+    InitControl(m_aInfo[INFO_COMP_SPIKES].m_lblValue, "LBL_COMP_SPIKES_VAL", TRUE);
+    InitControl(m_aInfo[INFO_REP_UNITS].m_lblName, "LBL_REP_UNITS", TRUE);
+    InitControl(m_aInfo[INFO_REP_UNITS].m_lblValue, "LBL_REP_UNITS_VAL", TRUE);
+    InitControl(m_lblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_lblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_lblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_lblBar[3], "LBL_BAR4", TRUE);
+    InitControl(m_lblBar[4], "LBL_BAR5", TRUE);
+    InitControl(m_lblBar[5], "LBL_BAR6", TRUE);
 #ifndef _XBOX
-    InitControl(m_lblBar[6], "LBL_BAR7", 1);
-    InitControl(m_lblBar[7], "LBL_BAR8", 1);
-    InitControl(m_lblBar[8], "LBL_BAR9", 1);
-    InitControl(m_lblBar[9], "LBL_BAR10", 1);
+    InitControl(m_lblBar[6], "LBL_BAR7", TRUE);
+    InitControl(m_lblBar[7], "LBL_BAR8", TRUE);
+    InitControl(m_lblBar[8], "LBL_BAR9", TRUE);
+    InitControl(m_lblBar[9], "LBL_BAR10", TRUE);
 #endif
     StopLoadFromLayout();
 
@@ -930,7 +930,7 @@ void CSWGuiDialogComputer::SetReplies(int nCount, CExoString* pReplies,
                              bShowReplies);
     if (bShowReplies)
     {
-        m_lblMessage.SetVisible(1);
+        m_lblMessage.SetVisible(TRUE);
     }
     UpdateSkills();
 }
@@ -979,7 +979,7 @@ void CSWGuiDialogComputer::SetDialogMessage(const CExoString& sMessage)
         m_lblMessage.SetExtent(cExtent);
         CSWGuiControl* pMessage = &m_lblMessage;
         m_lbMessage.AddControls(&pMessage, 1, 0, 0, 0);
-        m_lbMessage.SetSelectedControl(&m_lblMessage, 0);
+        m_lbMessage.SetSelectedControl(&m_lblMessage, FALSE);
     }
 }
 // PC 0x0070E120 GOG 0x0070D240
@@ -1034,8 +1034,8 @@ CSWGuiDialogComputerCamera::CSWGuiDialogComputerCamera(CSWGuiManager* pManager)
     m_pTop = NULL;
 #ifdef _XBOX
     StartLoadFromLayout("computercam_x");
-    InitControl(m_lblCameraTitle, "LBL_A", 1);
-    InitControl(m_lblReturn, "LBL_RETURN", 1);
+    InitControl(m_lblCameraTitle, "LBL_A", TRUE);
+    InitControl(m_lblReturn, "LBL_RETURN", TRUE);
     StopLoadFromLayout();
 #else
     {
@@ -1048,7 +1048,7 @@ CSWGuiDialogComputerCamera::CSWGuiDialogComputerCamera(CSWGuiManager* pManager)
     cExtent.m_nWidth = g_nScreenWidth;
     CSWGuiPanel::SetExtent(cExtent);
 
-    InitControl(m_lblReturn, "LBL_RETURN", 1);
+    InitControl(m_lblReturn, "LBL_RETURN", TRUE);
     cExtent = m_lblReturn.m_cExtent;
     cExtent.m_nLeft = (g_nScreenWidth - cExtent.m_nWidth) / 2;
     cExtent.m_nTop = g_nScreenHeight - 75;

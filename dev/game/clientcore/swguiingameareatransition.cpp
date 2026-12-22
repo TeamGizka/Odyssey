@@ -20,9 +20,9 @@ CSWGuiInGameAreaTransition::CSWGuiInGameAreaTransition(CSWGuiManager* pManager)
 #else
     StartLoadFromLayout("areatrans_x");
 #endif
-    InitControl(m_lblTextBackground, "LBL_TEXTBG", 1);
-    InitControl(m_lblIcon, "LBL_ICON", 1);
-    InitControl(m_lblDescription, "LBL_DESCRIPTION", 1);
+    InitControl(m_lblTextBackground, "LBL_TEXTBG", TRUE);
+    InitControl(m_lblIcon, "LBL_ICON", TRUE);
+    InitControl(m_lblDescription, "LBL_DESCRIPTION", TRUE);
     StopLoadFromLayout();
     m_vTextBackgroundBorderColor = m_lblTextBackground.m_cBorder.m_cParams.m_vColor;
     m_vIconBorderColor = m_lblIcon.m_cBorder.m_cParams.m_vColor;

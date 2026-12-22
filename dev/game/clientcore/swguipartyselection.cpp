@@ -52,13 +52,13 @@ void CSWGuiPartySelectionButton::SetSelected(BOOL bSelected)
     {
         m_cBorder.m_cParams.m_vColor = CGuiInGame::DISABLED_TEXT;
         m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
-        m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+        m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
     }
     else
     {
         m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_GREEN;
         m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_TEXT;
-        m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+        m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
     }
 }
 
@@ -84,7 +84,7 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
             pMessageBox->SetAllowCancel(FALSE);
             pMessageBox->SetCallback(NULL, 0, NULL);
             pMessageBox->SetMessage(m_nCannotChangeStrRef);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             return;
         }
         if (pControl->GetEvent() == 45)
@@ -166,7 +166,7 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
             {
                 pMessageBox->SetMessage(STRREF_UNABLE_TO_JOIN);
             }
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         }
     }
 }
@@ -206,7 +206,7 @@ void CSWGuiPartySelection::OnDone(CSWGuiControl* pControl)
             g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #ifndef _XBOX
             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pPartySelection = 0;
-            SetToBeRemoved(1);
+            SetToBeRemoved(TRUE);
 #endif
         }
         else if (nSelectable > 0)
@@ -222,7 +222,7 @@ void CSWGuiPartySelection::OnDone(CSWGuiControl* pControl)
                 this,
                 (CSWGuiEventHandler)&CSWGuiPartySelection::ConfirmPartySelection,
                 NULL);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         }
     }
     else
@@ -287,9 +287,9 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
             m_lblNPCName.m_cText.m_cParams.SetText(
                 pCreature->GetStats()->GetFullName());
             m_lblNPCLevel.m_cText.m_cParams.SetText(sLevel);
-            m_lbl3D.SetShown(1);
-            m_lblNPCName.SetShown(1);
-            m_lblNPCLevel.SetShown(1);
+            m_lbl3D.SetShown(TRUE);
+            m_lblNPCName.SetShown(TRUE);
+            m_lblNPCLevel.SetShown(TRUE);
             if (m_nSelectedCount < MAX_SELECTED_NPCS && pData->m_bSelectable != 0)
                 m_aLabels[LABEL_ADD_REMOVE].m_cText.m_cParams.SetColor(
 #ifdef _XBOX
@@ -311,9 +311,9 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
         {
             m_lblNPCName.m_cText.m_cParams.SetText("I am broken");
             m_lblNPCLevel.m_cText.m_cParams.SetText("So very very broken");
-            m_lblNPCName.SetShown(1);
-            m_lblNPCLevel.SetShown(1);
-            m_lbl3D.SetShown(0);
+            m_lblNPCName.SetShown(TRUE);
+            m_lblNPCLevel.SetShown(TRUE);
+            m_lbl3D.SetShown(FALSE);
             m_aLabels[LABEL_ADD_REMOVE].m_cText.m_cParams.SetColor(
                 CGuiInGame::DISABLED_TEXT);
             SetAddRemoveLabel(TRUE);
@@ -323,17 +323,17 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
         {
             if (m_pSelectedData->m_pCreature != NULL)
                 m_pSelectedData->m_pCreature->AttachToScene(NULL);
-            m_pSelectedData->m_btnNPC.SetActive(0);
+            m_pSelectedData->m_btnNPC.SetActive(FALSE);
         }
         m_pSelectedData = pData;
-        pData->m_btnNPC.SetActive(1);
+        pData->m_btnNPC.SetActive(TRUE);
 #endif
     }
     else
     {
-        m_lbl3D.SetShown(0);
-        m_lblNPCName.SetShown(0);
-        m_lblNPCLevel.SetShown(0);
+        m_lbl3D.SetShown(FALSE);
+        m_lblNPCName.SetShown(FALSE);
+        m_lblNPCLevel.SetShown(FALSE);
         m_aLabels[LABEL_ADD_REMOVE].m_cText.m_cParams.SetColor(
             CGuiInGame::DISABLED_TEXT);
         SetAddRemoveLabel(TRUE);
@@ -342,7 +342,7 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
         {
             if (m_pSelectedData->m_pCreature != NULL)
                 m_pSelectedData->m_pCreature->AttachToScene(NULL);
-            m_pSelectedData->m_btnNPC.SetActive(0);
+            m_pSelectedData->m_btnNPC.SetActive(FALSE);
             m_pSelectedData = NULL;
         }
 #endif
@@ -577,7 +577,7 @@ void CSWGuiPartySelection::AcceptParty(BOOL bCancelled)
         GetManager()->PlayGuiSound(CSWGuiManager::GUISOUND_PARTY_ACCEPT);
         g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
         g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
-        SetToBeRemoved(0);
+        SetToBeRemoved(FALSE);
     }
 }
 // PC 0x0071E9C0 GOG 0x0071E720 Xbox 0x000F1180
@@ -591,7 +591,7 @@ void CSWGuiPartySelection::ConfirmPartySelection(CSWGuiControl*)
 #ifndef _XBOX
         g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pPartySelection = 0;
 #endif
-        SetToBeRemoved(1);
+        SetToBeRemoved(TRUE);
     }
 }
 
@@ -631,14 +631,14 @@ void CSWGuiPartySelection::UpdateVisibleCharacters()
     CSWGuiPartySelectionButton* pShared;
     if (pPartyTable->GetIsNPCAvailable(NPC_HANHARR))
     {
-        m_aPartyMembers[NPC_MIRA].m_lblCharacter.SetShown(0);
-        m_aPartyMembers[NPC_MIRA].m_lblNotAvailable.SetShown(0);
-        m_aPartyMembers[NPC_MIRA].m_btnNPC.SetShown(0);
+        m_aPartyMembers[NPC_MIRA].m_lblCharacter.SetShown(FALSE);
+        m_aPartyMembers[NPC_MIRA].m_lblNotAvailable.SetShown(FALSE);
+        m_aPartyMembers[NPC_MIRA].m_btnNPC.SetShown(FALSE);
         m_aPartyMembers[NPC_MIRA].m_bHidden = TRUE;
-        m_aPartyMembers[NPC_HANHARR].m_lblCharacter.SetShown(1);
-        m_aPartyMembers[NPC_HANHARR].m_lblNotAvailable.SetShown(1);
+        m_aPartyMembers[NPC_HANHARR].m_lblCharacter.SetShown(TRUE);
+        m_aPartyMembers[NPC_HANHARR].m_lblNotAvailable.SetShown(TRUE);
         pShared = &m_aPartyMembers[NPC_HANHARR].m_btnNPC;
-        pShared->SetShown(1);
+        pShared->SetShown(TRUE);
         m_aPartyMembers[NPC_HANHARR].m_bHidden = FALSE;
         m_aPartyMembers[NPC_HK_47].m_btnNPC.SetMoveToControl(2, pShared);
 #ifdef _XBOX
@@ -659,14 +659,14 @@ void CSWGuiPartySelection::UpdateVisibleCharacters()
     }
     else
     {
-        m_aPartyMembers[NPC_HANHARR].m_btnNPC.SetShown(0);
-        m_aPartyMembers[NPC_HANHARR].m_lblCharacter.SetShown(0);
-        m_aPartyMembers[NPC_HANHARR].m_lblNotAvailable.SetShown(0);
+        m_aPartyMembers[NPC_HANHARR].m_btnNPC.SetShown(FALSE);
+        m_aPartyMembers[NPC_HANHARR].m_lblCharacter.SetShown(FALSE);
+        m_aPartyMembers[NPC_HANHARR].m_lblNotAvailable.SetShown(FALSE);
         m_aPartyMembers[NPC_HANHARR].m_bHidden = TRUE;
         pShared = &m_aPartyMembers[NPC_MIRA].m_btnNPC;
-        pShared->SetShown(1);
-        m_aPartyMembers[NPC_MIRA].m_lblCharacter.SetShown(1);
-        m_aPartyMembers[NPC_MIRA].m_lblNotAvailable.SetShown(1);
+        pShared->SetShown(TRUE);
+        m_aPartyMembers[NPC_MIRA].m_lblCharacter.SetShown(TRUE);
+        m_aPartyMembers[NPC_MIRA].m_lblNotAvailable.SetShown(TRUE);
         m_aPartyMembers[NPC_MIRA].m_bHidden = FALSE;
         m_aPartyMembers[NPC_HK_47].m_btnNPC.SetMoveToControl(2, pShared);
 #ifdef _XBOX
@@ -687,14 +687,14 @@ void CSWGuiPartySelection::UpdateVisibleCharacters()
     }
     if (pPartyTable->GetIsNPCAvailable(NPC_DISCIPLE))
     {
-        m_aPartyMembers[NPC_HANDMAIDEN].m_btnNPC.SetShown(0);
-        m_aPartyMembers[NPC_HANDMAIDEN].m_lblCharacter.SetShown(0);
-        m_aPartyMembers[NPC_HANDMAIDEN].m_lblNotAvailable.SetShown(0);
+        m_aPartyMembers[NPC_HANDMAIDEN].m_btnNPC.SetShown(FALSE);
+        m_aPartyMembers[NPC_HANDMAIDEN].m_lblCharacter.SetShown(FALSE);
+        m_aPartyMembers[NPC_HANDMAIDEN].m_lblNotAvailable.SetShown(FALSE);
         m_aPartyMembers[NPC_HANDMAIDEN].m_bHidden = TRUE;
         pShared = &m_aPartyMembers[NPC_DISCIPLE].m_btnNPC;
-        pShared->SetShown(1);
-        m_aPartyMembers[NPC_DISCIPLE].m_lblCharacter.SetShown(1);
-        m_aPartyMembers[NPC_DISCIPLE].m_lblNotAvailable.SetShown(1);
+        pShared->SetShown(TRUE);
+        m_aPartyMembers[NPC_DISCIPLE].m_lblCharacter.SetShown(TRUE);
+        m_aPartyMembers[NPC_DISCIPLE].m_lblNotAvailable.SetShown(TRUE);
         m_aPartyMembers[NPC_DISCIPLE].m_bHidden = FALSE;
         m_aPartyMembers[NPC_CANDEROUS].m_btnNPC.SetMoveToControl(2, pShared);
         m_aPartyMembers[NPC_KREIA].m_btnNPC.SetMoveToControl(0, pShared);
@@ -707,14 +707,14 @@ void CSWGuiPartySelection::UpdateVisibleCharacters()
     }
     else
     {
-        m_aPartyMembers[NPC_DISCIPLE].m_btnNPC.SetShown(0);
-        m_aPartyMembers[NPC_DISCIPLE].m_lblCharacter.SetShown(0);
-        m_aPartyMembers[NPC_DISCIPLE].m_lblNotAvailable.SetShown(0);
+        m_aPartyMembers[NPC_DISCIPLE].m_btnNPC.SetShown(FALSE);
+        m_aPartyMembers[NPC_DISCIPLE].m_lblCharacter.SetShown(FALSE);
+        m_aPartyMembers[NPC_DISCIPLE].m_lblNotAvailable.SetShown(FALSE);
         m_aPartyMembers[NPC_DISCIPLE].m_bHidden = TRUE;
         pShared = &m_aPartyMembers[NPC_HANDMAIDEN].m_btnNPC;
-        pShared->SetShown(1);
-        m_aPartyMembers[NPC_HANDMAIDEN].m_lblCharacter.SetShown(1);
-        m_aPartyMembers[NPC_HANDMAIDEN].m_lblNotAvailable.SetShown(1);
+        pShared->SetShown(TRUE);
+        m_aPartyMembers[NPC_HANDMAIDEN].m_lblCharacter.SetShown(TRUE);
+        m_aPartyMembers[NPC_HANDMAIDEN].m_lblNotAvailable.SetShown(TRUE);
         m_aPartyMembers[NPC_HANDMAIDEN].m_bHidden = FALSE;
         m_aPartyMembers[NPC_CANDEROUS].m_btnNPC.SetMoveToControl(2, pShared);
         m_aPartyMembers[NPC_KREIA].m_btnNPC.SetMoveToControl(0, pShared);
@@ -768,7 +768,7 @@ void CSWGuiPartySelection::HandleInputEvent(int nEvent, BOOL bPressed)
                 pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetCallback(NULL, 0, NULL);
                 pMessageBox->SetMessage(STRREF_CANNOT_CANCEL);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             }
             break;
         case GUIEVENT_ACCEPT:
@@ -896,10 +896,10 @@ void CSWGuiPartySelection::OnPanelAdded()  // Xbox 0x000F1470
             }
             if (!m_aPartyMembers[nNPC].m_bHidden)
             {
-                m_aPartyMembers[nNPC].m_lblCharacter.SetShown(1);
-                m_aPartyMembers[nNPC].m_lblNotAvailable.SetShown(0);
+                m_aPartyMembers[nNPC].m_lblCharacter.SetShown(TRUE);
+                m_aPartyMembers[nNPC].m_lblNotAvailable.SetShown(FALSE);
             }
-            m_aPartyMembers[nNPC].m_lblCharacter.m_cBorder.m_cParams.SetFillImage(cPortrait, 0);
+            m_aPartyMembers[nNPC].m_lblCharacter.m_cBorder.m_cParams.SetFillImage(cPortrait, FALSE);
         }
         else
         {
@@ -908,8 +908,8 @@ void CSWGuiPartySelection::OnPanelAdded()  // Xbox 0x000F1470
             m_aPartyMembers[nNPC].m_nPartyIndex = -1;
             if (!m_aPartyMembers[nNPC].m_bHidden)
             {
-                m_aPartyMembers[nNPC].m_lblNotAvailable.SetShown(1);
-                m_aPartyMembers[nNPC].m_lblCharacter.SetShown(0);
+                m_aPartyMembers[nNPC].m_lblNotAvailable.SetShown(TRUE);
+                m_aPartyMembers[nNPC].m_lblCharacter.SetShown(FALSE);
             }
         }
     }
@@ -917,19 +917,19 @@ void CSWGuiPartySelection::OnPanelAdded()  // Xbox 0x000F1470
     pPartyTable->RemoveGameInProgress();
     if (!m_bCanChangeParty)
     {
-        m_lblBack.SetShown(0);
-        m_lblB.SetShown(0);
-        m_aLabels[1].SetShown(0);
-        m_aLabels[LABEL_ADD_REMOVE].SetShown(0);
+        m_lblBack.SetShown(FALSE);
+        m_lblB.SetShown(FALSE);
+        m_aLabels[1].SetShown(FALSE);
+        m_aLabels[LABEL_ADD_REMOVE].SetShown(FALSE);
     }
     else
     {
-        m_lblBack.SetShown(1);
-        m_lblB.SetShown(1);
-        m_aLabels[1].SetShown(1);
-        m_aLabels[LABEL_ADD_REMOVE].SetShown(1);
+        m_lblBack.SetShown(TRUE);
+        m_lblB.SetShown(TRUE);
+        m_aLabels[1].SetShown(TRUE);
+        m_aLabels[LABEL_ADD_REMOVE].SetShown(TRUE);
     }
-    SetActiveControl(&m_aPartyMembers[0].m_btnNPC, 0);
+    SetActiveControl(&m_aPartyMembers[0].m_btnNPC, FALSE);
     g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
         CClientExoApp::TUTORIAL_PARTY_SELECTION, OBJECT_INVALID, OBJECT_INVALID, 0);
     m_bPartyAccepted = FALSE;
@@ -1046,10 +1046,10 @@ void CSWGuiPartySelection::OnPanelAdded()
             }
             if (!m_aPartyMembers[nNPC].m_bHidden)
             {
-                m_aPartyMembers[nNPC].m_lblCharacter.SetShown(1);
-                m_aPartyMembers[nNPC].m_lblNotAvailable.SetShown(0);
+                m_aPartyMembers[nNPC].m_lblCharacter.SetShown(TRUE);
+                m_aPartyMembers[nNPC].m_lblNotAvailable.SetShown(FALSE);
             }
-            m_aPartyMembers[nNPC].m_lblCharacter.m_cBorder.m_cParams.SetFillImage(cPortrait, 0);
+            m_aPartyMembers[nNPC].m_lblCharacter.m_cBorder.m_cParams.SetFillImage(cPortrait, FALSE);
         }
         else
         {
@@ -1058,8 +1058,8 @@ void CSWGuiPartySelection::OnPanelAdded()
             m_aPartyMembers[nNPC].m_nPartyIndex = -1;
             if (!m_aPartyMembers[nNPC].m_bHidden)
             {
-                m_aPartyMembers[nNPC].m_lblNotAvailable.SetShown(1);
-                m_aPartyMembers[nNPC].m_lblCharacter.SetShown(0);
+                m_aPartyMembers[nNPC].m_lblNotAvailable.SetShown(TRUE);
+                m_aPartyMembers[nNPC].m_lblCharacter.SetShown(FALSE);
             }
         }
     }
@@ -1067,11 +1067,11 @@ void CSWGuiPartySelection::OnPanelAdded()
     pPartyTable->RemoveGameInProgress();
     if (nFirstAvailable != -1)
     {
-        SetActiveControl(&m_aPartyMembers[nFirstAvailable].m_btnNPC, 0);
+        SetActiveControl(&m_aPartyMembers[nFirstAvailable].m_btnNPC, FALSE);
         OnEnter(&m_aPartyMembers[nFirstAvailable].m_btnNPC);
     }
     else
-        SetActiveControl(&m_btnBack, 0);
+        SetActiveControl(&m_btnBack, FALSE);
     CSWGuiPanel::OnPanelAdded();
     g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
         CClientExoApp::TUTORIAL_PARTY_SELECTION, OBJECT_INVALID, OBJECT_INVALID, 0);
@@ -1095,11 +1095,11 @@ CSWGuiPartySelection::CSWGuiPartySelection(CSWGuiManager* pManager)
     for (int nNPC = 0; nNPC < 12; nNPC++)
     {
         sName.Format("LBL_NA%d", nNPC);
-        InitControl(m_aPartyMembers[nNPC].m_lblNotAvailable, sName, 1);
+        InitControl(m_aPartyMembers[nNPC].m_lblNotAvailable, sName, TRUE);
         sName.Format("LBL_CHAR%d", nNPC);
-        InitControl(m_aPartyMembers[nNPC].m_lblCharacter, sName, 1);
+        InitControl(m_aPartyMembers[nNPC].m_lblCharacter, sName, TRUE);
         sName.Format("BTN_NPC%d", nNPC);
-        InitControl(m_aPartyMembers[nNPC].m_btnNPC, sName, 1);
+        InitControl(m_aPartyMembers[nNPC].m_btnNPC, sName, TRUE);
         m_aPartyMembers[nNPC].m_btnNPC.AddEvent(CSWGuiControl::EVENT_SELECT, this,
             (CSWGuiEventHandler)&CSWGuiPartySelection::OnToggled);
         m_aPartyMembers[nNPC].m_btnNPC.AddEvent(CSWGuiControl::EVENT_ENTER, this,
@@ -1112,51 +1112,51 @@ CSWGuiPartySelection::CSWGuiPartySelection(CSWGuiManager* pManager)
         m_aPartyMembers[nNPC].m_btnNPC.SetPartyData(&m_aPartyMembers[nNPC]);
 #endif
         m_aPartyMembers[nNPC].m_btnNPC.m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
-        m_aPartyMembers[nNPC].m_btnNPC.m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+        m_aPartyMembers[nNPC].m_btnNPC.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
 #ifdef _XBOX
         m_aPartyMembers[nNPC].m_btnNPC.m_nToggleEvent = -1;
         m_aPartyMembers[nNPC].m_btnNPC.m_cToggleBorder.m_cParams.m_vColor = CGuiInGame::COLOR_GREEN;
         m_aPartyMembers[nNPC].m_btnNPC.m_cToggleHilite.m_cParams.m_vColor = CGuiInGame::COLOR_GREEN;
-        m_aPartyMembers[nNPC].m_btnNPC.m_cToggleHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+        m_aPartyMembers[nNPC].m_btnNPC.m_cToggleHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
 #endif
         m_aPartyMembers[nNPC].m_bForced = 0;
         m_aPartyMembers[nNPC].m_nNPC = nNPC;
         m_aPartyMembers[nNPC].m_pCreature = NULL;
         m_aPartyMembers[nNPC].m_bHidden = FALSE;
     }
-    InitControl(m_lblCount, "LBL_COUNT", 1);
-    InitControl(m_lblNPCName, "LBL_NPC_NAME", 1);
-    InitControl(m_lblNPCLevel, "LBL_NPC_LEVEL", 1);
+    InitControl(m_lblCount, "LBL_COUNT", TRUE);
+    InitControl(m_lblNPCName, "LBL_NPC_NAME", TRUE);
+    InitControl(m_lblNPCLevel, "LBL_NPC_LEVEL", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
-    InitControl(m_alblBar[4], "LBL_BAR5", 1);
-    InitControl(m_alblBar[5], "LBL_BAR6", 1);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
+    InitControl(m_alblBar[4], "LBL_BAR5", TRUE);
+    InitControl(m_alblBar[5], "LBL_BAR6", TRUE);
 #endif
-    InitControl(m_lbl3D, "LBL_3D", 1);
-    InitControl(m_aLabels[LABEL_TITLE], "LBL_TITLE", 1);
-    InitControl(m_aLabels[LABEL_AVAILABLE], "LBL_AVAILABLE", 1);
-    InitControl(m_aLabels[LABEL_BEVEL_L], "LBL_BEVEL_L", 1);
-    InitControl(m_aLabels[LABEL_BEVEL_M], "LBL_BEVEL_M", 1);
+    InitControl(m_lbl3D, "LBL_3D", TRUE);
+    InitControl(m_aLabels[LABEL_TITLE], "LBL_TITLE", TRUE);
+    InitControl(m_aLabels[LABEL_AVAILABLE], "LBL_AVAILABLE", TRUE);
+    InitControl(m_aLabels[LABEL_BEVEL_L], "LBL_BEVEL_L", TRUE);
+    InitControl(m_aLabels[LABEL_BEVEL_M], "LBL_BEVEL_M", TRUE);
 #ifdef _XBOX
-    InitControl(m_aLabels[1], "LBL_A", 1);
-    InitControl(m_aLabels[LABEL_ADD_REMOVE], "LBL_ACCEPT", 1);
-    InitControl(m_lblStart, "LBL_Start", 1);
-    InitControl(m_lblExit, "LBL_Exit", 1);
+    InitControl(m_aLabels[1], "LBL_A", TRUE);
+    InitControl(m_aLabels[LABEL_ADD_REMOVE], "LBL_ACCEPT", TRUE);
+    InitControl(m_lblStart, "LBL_Start", TRUE);
+    InitControl(m_lblExit, "LBL_Exit", TRUE);
 #else
-    InitControl(m_btnDone, "BTN_DONE", 1);
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_btnAccept, "BTN_ACCEPT", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
-    InitControl(m_alblBar[4], "LBL_BAR5", 1);
-    InitControl(m_lblNameBack, "LBL_NAMEBACK", 1);
+    InitControl(m_btnDone, "BTN_DONE", TRUE);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_btnAccept, "BTN_ACCEPT", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
+    InitControl(m_alblBar[4], "LBL_BAR5", TRUE);
+    InitControl(m_lblNameBack, "LBL_NAMEBACK", TRUE);
 #endif
     CAurCamera* pCamera = m_lbl3D.m_cScene.m_pCamera;
     CAurScene* pScene = m_lbl3D.m_cScene.m_pScene;
@@ -1169,7 +1169,7 @@ CSWGuiPartySelection::CSWGuiPartySelection(CSWGuiManager* pManager)
             pCamera->AttachToObject(pLight, "camerahook", Gob::ATTACH_TRANSLATE);
             pCamera->SetViewAngle(22.726f);
         }
-        m_lbl3D.SetShown(0);
+        m_lbl3D.SetShown(FALSE);
     }
     StopLoadFromLayout();
     m_aLabels[LABEL_BEVEL_R].m_cBorder.m_cParams.m_fRotation = 180.0f;
@@ -1183,14 +1183,14 @@ CSWGuiPartySelection::CSWGuiPartySelection(CSWGuiManager* pManager)
 #else
     m_btnDone.AddEvent(CSWGuiControl::EVENT_SELECT, this,
         (CSWGuiEventHandler)&CSWGuiPartySelection::OnDone);
-    m_btnBack.SetFocusable(0);
+    m_btnBack.SetFocusable(FALSE);
     m_btnBack.AddEvent(CSWGuiControl::EVENT_SELECT, this,
         (CSWGuiEventHandler)&CSWGuiPanel::OnBButtonPressed);
-    m_btnAccept.SetFocusable(0);
+    m_btnAccept.SetFocusable(FALSE);
     m_btnAccept.AddEvent(CSWGuiControl::EVENT_SELECT, this,
         (CSWGuiEventHandler)&CSWGuiPartySelection::OnToggled);
     m_pSelectedData = NULL;
-    m_btnDone.SetFocusable(0);
+    m_btnDone.SetFocusable(FALSE);
     m_bCanChangeParty = TRUE;
     m_bPlaySound = FALSE;
     m_bAllowCancel = FALSE;

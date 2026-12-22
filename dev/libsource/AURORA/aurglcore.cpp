@@ -4590,7 +4590,7 @@ void GLRender::RenderOverlayConvolutionATI(unsigned int nTexture)
                     cm_nConvolutionRenderTexture[1], 128.0f);
     BloomFilterATI(cm_hConvolutionHDC[5], cm_hConvolutionHGLRC[5],
                    256.0f, 256.0f, cm_hConvolutionPBuffer[baselayer],
-                   cm_nConvolutionRenderTexture[baselayer], basesize, 0);
+                   cm_nConvolutionRenderTexture[baselayer], basesize, FALSE);
     wglMakeContextCurrentARB(hOldDC, hOldDC, hOldContext);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE);
     glMatrixMode(GL_PROJECTION);
@@ -4677,7 +4677,7 @@ void GLRender::RenderOverlayConvolution(unsigned int nTexture)
         cm_nConvolutionRenderTexture[1], 128.0f);
     BloomFilter(cm_hConvolutionHDC[5], cm_hConvolutionHGLRC[5],
         256.0f, 256.0f, cm_hConvolutionPBuffer[baselayer],
-        cm_nConvolutionRenderTexture[baselayer], basesize, 0);
+        cm_nConvolutionRenderTexture[baselayer], basesize, FALSE);
     wglMakeCurrent(m_hDC, m_hGLRC);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE);
     glMatrixMode(GL_PROJECTION);
@@ -4860,7 +4860,7 @@ void GLRender::FinishSoftShadowsATI()
     glBlendFunc(GL_ONE, GL_ZERO);
     BloomFilterATI(cm_hSoftShadowTargetHDC, cm_hSoftShadowTargetHGLRC, 512.0f, 512.0f,
                    cm_hSoftShadowPBuffer, cm_nSoftShadowRenderTexture,
-                   512.0f, 1);
+                   512.0f, TRUE);
     FrameBufferModificationPixelShadersATI(FRAMEBUFFER_SHADER_DISABLE, 0, 0, 0, 0);
     glMatrixMode(GL_PROJECTION);
     glPopMatrix();
@@ -5010,7 +5010,7 @@ void GLRender::FinishSoftShadows()
     glClear(GL_COLOR_BUFFER_BIT);
     BloomFilter(cm_hSoftShadowHDC, cm_hSoftShadowHGLRC, 512.0f, 512.0f,
                 cm_hSoftShadowTargetPBuffer, cm_nSoftShadowTargetRenderTexture,
-                512.0f, 1);
+                512.0f, TRUE);
     wglMakeCurrent(m_hDC, m_hGLRC);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

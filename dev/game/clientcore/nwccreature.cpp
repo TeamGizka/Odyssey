@@ -5098,7 +5098,7 @@ void CSWCCreature::ActionMenuSetMine(OBJECT_ID oidItem, CSWCCreature* pTarget)
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(XBOX_STRREF_CANNOT_SET_MINE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
-        g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(pMessageBox, 1, 1);
+        g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(pMessageBox, 1, TRUE);
         return;
     }
     oidItem &= ~OBJECT_LISTTYPE_MASK;

@@ -52,7 +52,7 @@ CSWGuiDynamic::CSWGuiDynamic(CSWGuiManager* pManager, const CResRef& cLayout)
 
         if (pControl != NULL)
         {
-            InitControl(*pControl, sTag, 1);
+            InitControl(*pControl, sTag, TRUE);
         }
     }
 

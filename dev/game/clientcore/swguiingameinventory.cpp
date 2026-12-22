@@ -68,7 +68,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // PC 0x
                     pMessageBox->SetAllowCancel(FALSE);
                     pMessageBox->SetMessage(STRREF_ITEM_USED_THIS_ROUND);
                     pMessageBox->SetCallback(NULL, 0, NULL);
-                    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
                 }
                 else
                 {
@@ -96,7 +96,7 @@ void CSWGuiInGameInventory::CantEquip(CSWGuiControl* pControl)
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42485);
         pMessageBox->SetCallback(NULL, 0, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 // PC 0x00738DF0 GOG 0x00738B50 Xbox 0x000F9060
@@ -109,7 +109,7 @@ void CSWGuiInGameInventory::NotUseable(CSWGuiControl* pControl)
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42486);
         pMessageBox->SetCallback(NULL, 0, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 #ifndef _XBOX
@@ -123,7 +123,7 @@ void CSWGuiInGameInventory::NotUseableOnHawk(CSWGuiControl* pControl)
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(49145);
         pMessageBox->SetCallback(NULL, 0, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 #endif
@@ -137,7 +137,7 @@ void CSWGuiInGameInventory::FullHealth(CSWGuiControl* pControl)
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42499);
         pMessageBox->SetCallback(NULL, 0, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 #ifndef _XBOX
@@ -151,7 +151,7 @@ void CSWGuiInGameInventory::SquadFullHealth(CSWGuiControl* pControl)
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(48731);
         pMessageBox->SetCallback(NULL, 0, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 
@@ -380,19 +380,19 @@ void CSWGuiInGameInventory::PopulateItemListBox()
         if (m_bRestoreSelection)
         {
             m_lbxItems.SetTopVisible(m_nSavedTopItem);
-            m_lbxItems.SetSelectedControl(min((int)m_nSavedSelected, lControls.num - 1), 0);
+            m_lbxItems.SetSelectedControl(min((int)m_nSavedSelected, lControls.num - 1), FALSE);
             m_bRestoreSelection = 0;
         }
         else
         {
-            m_lbxItems.SetSelectedControl(nSelectedItem == -1 ? 0 : nSelectedItem, 0);
+            m_lbxItems.SetSelectedControl(nSelectedItem == -1 ? 0 : nSelectedItem, FALSE);
         }
     }
     else
     {
         m_btnUseItem.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
         m_btnUseItem.m_cBorder.m_cParams.m_vColor = CGuiInGame::DISABLED_ICON_COLOR;
-        m_lbxItems.SetSelectedControl(-1, 0);
+        m_lbxItems.SetSelectedControl(-1, FALSE);
         CExoString sEmpty("");
         m_lblDescription.m_cText.m_cParams.SetText(sEmpty);
     }
@@ -407,31 +407,31 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     m_bRestoreSelection = 0;
     m_oidSelectedItem = OBJECT_INVALID;
     StartLoadFromLayout("inventory_p");
-    InitControl(m_lbxDescription, "LB_DESCRIPTION", 1);
-    InitControl(m_lbxItems, "LB_ITEMS", 1);
-    InitControl(m_lblInv, "LBL_INV", 1);
-    InitControl(m_lblCredits, "LBL_CREDITS", 1);
-    InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", 1);
-    InitControl(m_btnExit, "BTN_EXIT", 1);
-    InitControl(m_btnUseItem, "BTN_USEITEM", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
-    InitControl(m_alblBar[4], "LBL_BAR5", 1);
-    InitControl(m_alblBar[5], "LBL_BAR6", 1);
-    InitControl(m_lblFilter, "LBL_FILTER", 1);
-    InitControl(m_btnAll, "BTN_ALL", 1);
-    InitControl(m_btnDatapads, "BTN_DATAPADS", 1);
-    InitControl(m_btnWeapons, "BTN_WEAPONS", 1);
-    InitControl(m_btnArmor, "BTN_ARMOR", 1);
-    InitControl(m_btnUseable, "BTN_USEABLE", 1);
-    InitControl(m_btnMisc, "BTN_MISC", 1);
-    InitControl(m_btnQuests, "BTN_QUESTS", 1);
+    InitControl(m_lbxDescription, "LB_DESCRIPTION", TRUE);
+    InitControl(m_lbxItems, "LB_ITEMS", TRUE);
+    InitControl(m_lblInv, "LBL_INV", TRUE);
+    InitControl(m_lblCredits, "LBL_CREDITS", TRUE);
+    InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", TRUE);
+    InitControl(m_btnExit, "BTN_EXIT", TRUE);
+    InitControl(m_btnUseItem, "BTN_USEITEM", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
+    InitControl(m_alblBar[4], "LBL_BAR5", TRUE);
+    InitControl(m_alblBar[5], "LBL_BAR6", TRUE);
+    InitControl(m_lblFilter, "LBL_FILTER", TRUE);
+    InitControl(m_btnAll, "BTN_ALL", TRUE);
+    InitControl(m_btnDatapads, "BTN_DATAPADS", TRUE);
+    InitControl(m_btnWeapons, "BTN_WEAPONS", TRUE);
+    InitControl(m_btnArmor, "BTN_ARMOR", TRUE);
+    InitControl(m_btnUseable, "BTN_USEABLE", TRUE);
+    InitControl(m_btnMisc, "BTN_MISC", TRUE);
+    InitControl(m_btnQuests, "BTN_QUESTS", TRUE);
     StopLoadFromLayout();
 
     int nFilter = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nInventoryFilter;
-    m_btnAll.SetFocusable(0);
+    m_btnAll.SetFocusable(FALSE);
     m_btnAll.m_nIndex = FILTER_ALL;
     m_btnAll.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                       (CSWGuiHandler)&CSWGuiInGameInventory::SetNextFilter);
@@ -443,7 +443,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     {
         m_btnAll.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
     }
-    m_btnDatapads.SetFocusable(0);
+    m_btnDatapads.SetFocusable(FALSE);
     m_btnDatapads.m_nIndex = FILTER_DATAPADS;
     m_btnDatapads.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                            (CSWGuiHandler)&CSWGuiInGameInventory::SetNextFilter);
@@ -455,7 +455,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     {
         m_btnDatapads.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
     }
-    m_btnWeapons.SetFocusable(0);
+    m_btnWeapons.SetFocusable(FALSE);
     m_btnWeapons.m_nIndex = FILTER_WEAPONS;
     m_btnWeapons.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                           (CSWGuiHandler)&CSWGuiInGameInventory::SetNextFilter);
@@ -467,7 +467,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     {
         m_btnWeapons.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
     }
-    m_btnArmor.SetFocusable(0);
+    m_btnArmor.SetFocusable(FALSE);
     m_btnArmor.m_nIndex = FILTER_ARMOR;
     m_btnArmor.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                         (CSWGuiHandler)&CSWGuiInGameInventory::SetNextFilter);
@@ -479,7 +479,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     {
         m_btnArmor.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
     }
-    m_btnUseable.SetFocusable(0);
+    m_btnUseable.SetFocusable(FALSE);
     m_btnUseable.m_nIndex = FILTER_USEABLE;
     m_btnUseable.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                           (CSWGuiHandler)&CSWGuiInGameInventory::SetNextFilter);
@@ -491,7 +491,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     {
         m_btnUseable.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
     }
-    m_btnQuests.SetFocusable(0);
+    m_btnQuests.SetFocusable(FALSE);
     m_btnQuests.m_nIndex = FILTER_QUESTS;
     m_btnQuests.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                          (CSWGuiHandler)&CSWGuiInGameInventory::SetNextFilter);
@@ -503,7 +503,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     {
         m_btnQuests.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
     }
-    m_btnMisc.SetFocusable(0);
+    m_btnMisc.SetFocusable(FALSE);
     m_btnMisc.m_nIndex = FILTER_MISC;
     m_btnMisc.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                        (CSWGuiHandler)&CSWGuiInGameInventory::SetNextFilter);
@@ -521,7 +521,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
                               1.0f);
     CSWGuiListBox* pItems = &m_lbxItems;
     pItems->m_bShowScrollBar = 1;
-    SetActiveControl(pItems, 0);
+    SetActiveControl(pItems, FALSE);
 
     int nNextFilter =
         g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nInventoryFilter + 1;
@@ -533,10 +533,10 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     CExoString sText;
     m_lblInv.m_cText.m_cParams.SetStrRef(STRREF_INVENTORY);
 
-    m_btnExit.SetFocusable(0);
+    m_btnExit.SetFocusable(FALSE);
     m_btnExit.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
-    m_btnUseItem.SetFocusable(0);
+    m_btnUseItem.SetFocusable(FALSE);
     m_btnUseItem.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                           (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
 }
@@ -580,7 +580,7 @@ void CSWGuiInGameInventory::OnControlEntered(CSWGuiControl* pControl)
         m_lblDescription.SetExtent(cExtent);
         CSWGuiControl* pDescription = &m_lblDescription;
         m_lbxDescription.AddControls(&pDescription, 1, 0, 0, 0);
-        m_lbxDescription.SetSelectedControl(&m_lblDescription, 0);
+        m_lbxDescription.SetSelectedControl(&m_lblDescription, FALSE);
     }
 }
 // PC 0x00739280 GOG 0x00738FE0
@@ -768,7 +768,7 @@ void CSWGuiInGameInventory::CreateItemEntry(
         }
     }
     pItemEntry->SetItem(pItem->GetId(), bEquipped, pItem->m_bNewItem);
-    pItemEntry->SetActive(0);
+    pItemEntry->SetActive(FALSE);
     lControls.Add(pItemEntry);
     nItem++;
 }
@@ -814,7 +814,7 @@ void CSWGuiInGameInventory::Draw(float fElapsed)
 void CSWGuiInGameInventory::OnPanelAdded()
 {
     PopulateItemListBox();
-    m_btnExit.HandleMouseOver(0);
+    m_btnExit.HandleMouseOver(FALSE);
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
 #endif
@@ -840,32 +840,32 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)  // Xbox 0
     m_bUpdateItems = 0;
     m_oidSelectedItem = OBJECT_INVALID;
     StartLoadFromLayout("inventory_x");
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblY, "LBL_Y", 1);
-    InitControl(m_lblSideways, "LBL_SIDEWAYS", 1);
-    InitControl(m_lblUseItem, "LBL_USEITEM", 1);
-    InitControl(m_lblStart, "LBL_START", 1);
-    InitControl(m_lblExit, "LBL_EXIT", 1);
-    InitControl(m_lblBlack, "LBL_BLACK", 1);
-    InitControl(m_lblRanalog, "LBL_RANALOG", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
-    InitControl(m_alblBar[4], "LBL_BAR5", 1);
-    InitControl(m_alblBar[5], "LBL_BAR6", 1);
-    InitControl(m_lbxDescription, "LB_DESCRIPTION", 1);
-    InitControl(m_lblCredits, "LBL_CREDITS", 1);
-    InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", 1);
-    InitControl(m_btnFilter, "BTN_FILTER", 1);
-    InitControl(m_btnAll, "BTN_FILTER_ALL", 1);
-    InitControl(m_btnDatapads, "BTN_FILTER_DATAPADS", 1);
-    InitControl(m_btnWeapons, "BTN_FILTER_WEAPONS", 1);
-    InitControl(m_btnArmor, "BTN_FILTER_ARMOR", 1);
-    InitControl(m_btnUseable, "BTN_FILTER_USEABLE", 1);
-    InitControl(m_btnQuests, "BTN_FILTER_QUESTS", 1);
-    InitControl(m_btnMisc, "BTN_FILTER_MISC", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblY, "LBL_Y", TRUE);
+    InitControl(m_lblSideways, "LBL_SIDEWAYS", TRUE);
+    InitControl(m_lblUseItem, "LBL_USEITEM", TRUE);
+    InitControl(m_lblStart, "LBL_START", TRUE);
+    InitControl(m_lblExit, "LBL_EXIT", TRUE);
+    InitControl(m_lblBlack, "LBL_BLACK", TRUE);
+    InitControl(m_lblRanalog, "LBL_RANALOG", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
+    InitControl(m_alblBar[4], "LBL_BAR5", TRUE);
+    InitControl(m_alblBar[5], "LBL_BAR6", TRUE);
+    InitControl(m_lbxDescription, "LB_DESCRIPTION", TRUE);
+    InitControl(m_lblCredits, "LBL_CREDITS", TRUE);
+    InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", TRUE);
+    InitControl(m_btnFilter, "BTN_FILTER", TRUE);
+    InitControl(m_btnAll, "BTN_FILTER_ALL", TRUE);
+    InitControl(m_btnDatapads, "BTN_FILTER_DATAPADS", TRUE);
+    InitControl(m_btnWeapons, "BTN_FILTER_WEAPONS", TRUE);
+    InitControl(m_btnArmor, "BTN_FILTER_ARMOR", TRUE);
+    InitControl(m_btnUseable, "BTN_FILTER_USEABLE", TRUE);
+    InitControl(m_btnQuests, "BTN_FILTER_QUESTS", TRUE);
+    InitControl(m_btnMisc, "BTN_FILTER_MISC", TRUE);
     m_apFilterButtons[FILTER_ALL] = &m_btnAll;
     m_apFilterButtons[FILTER_ALL + 1] = NULL;
     m_apFilterButtons[FILTER_ALL + 2] = NULL;
@@ -880,7 +880,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)  // Xbox 0
     m_vFilterTextColor = m_apFilterButtons[FILTER_ALL]->m_cText.m_cParams.m_vColor;
     for (int nRow = 0; nRow < NUM_ITEM_ROWS; nRow++)
     {
-        InitControl(btnItem, CExoString("BTN_ITEM") + CExoString(nRow + 1), 0);
+        InitControl(btnItem, CExoString("BTN_ITEM") + CExoString(nRow + 1), FALSE);
         if (nRow == 0)
         {
             m_vItemTextColor = btnItem.m_cText.m_cParams.m_vColor;
@@ -950,7 +950,7 @@ void CSWGuiInGameInventory::Draw(float fElapsed)  // Xbox 0x000FB200
 void CSWGuiInGameInventory::OnPanelAdded()  // Xbox 0x000FB230
 {
     m_lblBlack.SetShown(g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters() > 1);
-    m_lblRanalog.SetShown(0);
+    m_lblRanalog.SetShown(FALSE);
     PopulateItemListBox();
     g_pAppManager->GetClientExoApp()->ShowTutorialWindow(20, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
@@ -992,7 +992,7 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
             break;
         case GUIEVENT_RECOMMEND:
             SetNextFilter(0);
-            m_lblRanalog.SetShown(0);
+            m_lblRanalog.SetShown(FALSE);
             m_bUpdateItems = 1;
             break;
         case GUIEVENT_DOWN:
@@ -1020,7 +1020,7 @@ void CSWGuiInGameInventory::SetItemRows(int nTopItem, int nSelectedItem)  // Xbo
     m_nTopItem = nTopItem;
     m_nPreviousSelectedItem = m_nSelectedItem;
     m_nSelectedItem = nSelectedItem;
-    SetActiveControl(NULL, 0);
+    SetActiveControl(NULL, FALSE);
     int nRow;
     for (nRow = 0; nRow < nRows; nRow++)
     {
@@ -1031,15 +1031,15 @@ void CSWGuiInGameInventory::SetItemRows(int nTopItem, int nSelectedItem)  // Xbo
         m_aItemRows[nRow].AddEvent(GUIEVENT_ACTIVATE, this,
                                    m_lItems[nTopItem + nRow].m_pfnSelect);
         m_aItemRows[nRow].m_nIndex = m_lItems[nTopItem + nRow].m_bUsable;
-        m_aItemRows[nRow].SetShown(1);
+        m_aItemRows[nRow].SetShown(TRUE);
     }
     for (nRow = nRows; nRow < NUM_ITEM_ROWS; nRow++)
     {
-        m_aItemRows[nRow].SetShown(0);
+        m_aItemRows[nRow].SetShown(FALSE);
     }
     if (m_lItems.num != 0)
     {
-        SetActiveControl(&m_aItemRows[nSelectedItem - nTopItem], 1);
+        SetActiveControl(&m_aItemRows[nSelectedItem - nTopItem], TRUE);
     }
 }
 
@@ -1367,7 +1367,7 @@ void CSWGuiInGameInventory::OnControlEntered(CSWGuiControl* pControl)
         }
         CSWGuiControl* pDescription = &m_lblDescription;
         m_lbxDescription.AddControls(&pDescription, 1, 0, 0, 0);
-        m_lbxDescription.SetSelectedControl(&m_lblDescription, 0);
+        m_lbxDescription.SetSelectedControl(&m_lblDescription, FALSE);
         m_lblRanalog.SetShown(m_lbxDescription.IsOversized());
     }
 }
@@ -1413,7 +1413,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // Xbox 
                 pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetMessage(STRREF_ITEM_USED_THIS_ROUND);
                 pMessageBox->SetCallback(NULL, 0, NULL);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             }
             else
             {
@@ -1439,7 +1439,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // Xbox 
                     if (m_lItems.num == 0)
                     {
                         m_lblUseItem.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
-                        SetActiveControl(NULL, 0);
+                        SetActiveControl(NULL, FALSE);
                         m_lblDescription.m_cText.m_cParams.SetText("");
                     }
                 }
@@ -1522,7 +1522,7 @@ void CSWGuiInGameInventory::PopulateItemListBox()
     if (m_lItems.num == 0)
     {
         m_lblUseItem.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
-        SetActiveControl(NULL, 0);
+        SetActiveControl(NULL, FALSE);
         CExoString sEmpty("");
         m_lblDescription.m_cText.m_cParams.SetText(sEmpty);
     }

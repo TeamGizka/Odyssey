@@ -61,7 +61,7 @@ void CSWGuiOptionsFeedback::SetActiveButton(int nOption)
 {
     if (nOption >= 0 && nOption < OPTION_COUNT)
     {
-        m_lbOptions.SetActiveControl(m_lbOptions.GetControl(nOption), 0);
+        m_lbOptions.SetActiveControl(m_lbOptions.GetControl(nOption), FALSE);
     }
 }
 #endif
@@ -88,22 +88,22 @@ CSWGuiOptionsMain::CSWGuiOptionsMain(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
     StartLoadFromLayout("optionsmain_x");
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbDescription, "LB_DESC", 1);
-    InitControl(m_btnOptions[0], "BTN_GAMEPLAY", 1);
-    InitControl(m_btnOptions[1], "BTN_FEEDBACK", 1);
-    InitControl(m_btnOptions[2], "BTN_AUTOPAUSE", 1);
-    InitControl(m_btnOptions[3], "BTN_GRAPHICSSOUND", 1);
-    InitControl(m_btnOptions[4], "BTN_DOWNLOAD", 1);
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblSelect, "LBL_SELECT", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
+    InitControl(m_btnOptions[0], "BTN_GAMEPLAY", TRUE);
+    InitControl(m_btnOptions[1], "BTN_FEEDBACK", TRUE);
+    InitControl(m_btnOptions[2], "BTN_AUTOPAUSE", TRUE);
+    InitControl(m_btnOptions[3], "BTN_GRAPHICSSOUND", TRUE);
+    InitControl(m_btnOptions[4], "BTN_DOWNLOAD", TRUE);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblSelect, "LBL_SELECT", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
@@ -132,9 +132,9 @@ CSWGuiOptionsMain::CSWGuiOptionsMain(CSWGuiManager* pManager)
             0, this, (CSWGuiHandler)&CSWGuiOptionsMain::OnEnterSlot);
         m_btnOptions[i].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_GREEN;
         m_btnOptions[i].m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
-        m_btnOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+        m_btnOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
     }
-    CSWGuiPanel* pPanel = this; pPanel->SetActiveControl(&m_btnOptions[0], 0);
+    CSWGuiPanel* pPanel = this; pPanel->SetActiveControl(&m_btnOptions[0], FALSE);
 }
 #else
 CSWGuiOptionsMain::CSWGuiOptionsMain(CSWGuiManager* pManager)  // PC 0x00754360 GOG 0x00754170
@@ -142,18 +142,18 @@ CSWGuiOptionsMain::CSWGuiOptionsMain(CSWGuiManager* pManager)  // PC 0x00754360 
 {
 #ifdef _XBOX
     StartLoadFromLayout("optionsmain");
-    InitControl(m_btnOptions[0], "BTN_GAMEPLAY", 1);
-    InitControl(m_btnOptions[1], "BTN_FEEDBACK", 1);
-    InitControl(m_btnOptions[2], "BTN_AUTOPAUSE", 1);
-    InitControl(m_btnOptions[3], "BTN_GRAPHICSSOUND", 1);
-    InitControl(m_btnOptions[4], "BTN_DOWNLOAD", 1);
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblSelect, "LBL_SELECT", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
-    InitControl(m_lbDescription, "LB_DESC", 1);
+    InitControl(m_btnOptions[0], "BTN_GAMEPLAY", TRUE);
+    InitControl(m_btnOptions[1], "BTN_FEEDBACK", TRUE);
+    InitControl(m_btnOptions[2], "BTN_AUTOPAUSE", TRUE);
+    InitControl(m_btnOptions[3], "BTN_GRAPHICSSOUND", TRUE);
+    InitControl(m_btnOptions[4], "BTN_DOWNLOAD", TRUE);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblSelect, "LBL_SELECT", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
@@ -184,28 +184,28 @@ CSWGuiOptionsMain::CSWGuiOptionsMain(CSWGuiManager* pManager)  // PC 0x00754360 
             0, this, (CSWGuiHandler)&CSWGuiOptionsMain::OnEnterSlot);
         m_btnOptions[i].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
         m_btnOptions[i].m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
-        m_btnOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+        m_btnOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
     }
     CSWGuiPanel* pPanel = this;
-    pPanel->SetActiveControl(&m_btnOptions[0], 0);
+    pPanel->SetActiveControl(&m_btnOptions[0], FALSE);
 #else
     StartLoadFromLayout("optionsmain_p");
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbDescription, "LB_DESC", 1);
-    InitControl(m_btnOptions[0], "BTN_GAMEPLAY", 1);
-    InitControl(m_btnOptions[1], "BTN_FEEDBACK", 1);
-    InitControl(m_btnOptions[2], "BTN_AUTOPAUSE", 1);
-    InitControl(m_btnOptions[3], "BTN_GRAPHICS", 1);
-    InitControl(m_btnOptions[4], "BTN_SOUND", 1);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
+    InitControl(m_btnOptions[0], "BTN_GAMEPLAY", TRUE);
+    InitControl(m_btnOptions[1], "BTN_FEEDBACK", TRUE);
+    InitControl(m_btnOptions[2], "BTN_AUTOPAUSE", TRUE);
+    InitControl(m_btnOptions[3], "BTN_GRAPHICS", TRUE);
+    InitControl(m_btnOptions[4], "BTN_SOUND", TRUE);
     m_btnOptions[0].m_nIndex = STRREF_GAMEPLAY_DESCRIPTION;
     m_btnOptions[1].m_nIndex = STRREF_FEEDBACK_DESCRIPTION;
     m_btnOptions[2].m_nIndex = STRREF_AUTOPAUSE_DESCRIPTION;
     m_btnOptions[3].m_nIndex = STRREF_GRAPHICS_DESCRIPTION;
     m_btnOptions[4].m_nIndex = STRREF_SOUND_DESCRIPTION;
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
     StopLoadFromLayout();
     CSWGuiButton* pBack = &m_btnBack;
@@ -237,10 +237,10 @@ CSWGuiOptionsMain::CSWGuiOptionsMain(CSWGuiManager* pManager)  // PC 0x00754360 
     {
         m_btnOptions[i].AddEvent(
             0, this, (CSWGuiHandler)&CSWGuiOptionsMain::OnEnterSlot);
-        m_btnOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+        m_btnOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
     }
     CSWGuiPanel* pPanel = this;
-    pPanel->SetActiveControl(&m_btnOptions[0], 0);
+    pPanel->SetActiveControl(&m_btnOptions[0], FALSE);
 #endif
 }
 #endif
@@ -301,7 +301,7 @@ void CSWGuiOptionsSound::OnMoveGammaSlider(CSWGuiControl* pControl)  // Xbox 0x0
     int nValue = pControl->AsSlider()->m_nCurValue;
     g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nBrightness = nValue;
     g_pAurora->ResetGammaRamp(
-        g_pAppManager->GetClientExoApp()->GetClientOptions()->GetGammaSetting(), 0);
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->GetGammaSetting(), FALSE);
 }
 #endif
 // PC 0x0074D6F0 GOG 0x0074DC90
@@ -311,7 +311,7 @@ void CSWGuiOptionsMain::OnGameplayOpt(CSWGuiControl* pControl)
     if (bSelected != FALSE)
     {
         CSWGuiInGameGameplay* pPanel = new CSWGuiInGameGameplay(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 // PC 0x0074D770 GOG 0x0074DD10
@@ -321,7 +321,7 @@ void CSWGuiOptionsMain::OnAutopauseOpt(CSWGuiControl* pControl)
     if (bSelected != FALSE)
     {
         CSWGuiInGameAutoPause* pPanel = new CSWGuiInGameAutoPause(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 // PC 0x0074D7F0 GOG 0x0074DD90 Xbox 0x0012D450
@@ -345,7 +345,7 @@ void CSWGuiOptionsMain::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
-    pListBox->SetSelectedControl(&m_lblDescription, 0);
+    pListBox->SetSelectedControl(&m_lblDescription, FALSE);
     BOOL bShowScrollIcon = pListBox->m_nContentHeight + pListBox->m_nPadding >
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
@@ -367,7 +367,7 @@ void CSWGuiOptionsMain::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
-    m_lbDescription.SetSelectedControl(&m_lblDescription, 0);
+    m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 #endif
 }
 // PC 0x0074D900 GOG 0x0074DEA0
@@ -592,7 +592,7 @@ void CSWGuiOptionsFeedback::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
-    pListBox->SetSelectedControl(&m_lblDescription, 0);
+    pListBox->SetSelectedControl(&m_lblDescription, FALSE);
     BOOL bShowScrollIcon = pListBox->m_nContentHeight + pListBox->m_nPadding >
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
@@ -614,7 +614,7 @@ void CSWGuiOptionsFeedback::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
-    m_lbDescription.SetSelectedControl(&m_lblDescription, 0);
+    m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 #endif
 }
 #ifndef _XBOX
@@ -694,7 +694,7 @@ void CSWGuiOptionsGraphics::OnMoveGammaSlider(CSWGuiControl* pControl)
     int nValue = pControl->AsSlider()->m_nCurValue;
     int nGamma = min(nValue + GAMMA_SLIDER_OFFSET, GAMMA_SLIDER_MAX);
     float fGamma = 2.0f - (float)nGamma / nMax * 1.77f;
-    g_pAurora->ResetGammaRamp(fGamma, 0);
+    g_pAurora->ResetGammaRamp(fGamma, FALSE);
     g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nBrightness = nValue;
 }
 #endif
@@ -746,7 +746,7 @@ void CSWGuiOptionsGraphics::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
-    m_lbDescription.SetSelectedControl(&m_lblDescription, 0);
+    m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 }
 // PC 0x0074E3C0 GOG 0x0074E960
 void CSWGuiOptionsGraphics::SetUpOptions()
@@ -811,15 +811,15 @@ void CSWGuiOptionsGraphicsAdvanced::SetTexQualText()
             }
         }
         CSWGuiButton* pLeft = &m_btnTexQualLeft;
-        pLeft->SetVisible(1);
-        m_btnTexQualRight.SetVisible(1);
+        pLeft->SetVisible(TRUE);
+        m_btnTexQualRight.SetVisible(TRUE);
         if (m_nTexQual == 0)
         {
-            pLeft->SetVisible(0);
+            pLeft->SetVisible(FALSE);
         }
         else if (m_nTexQual == 2)
         {
-            m_btnTexQualRight.SetVisible(0);
+            m_btnTexQualRight.SetVisible(FALSE);
         }
         m_bChanged = TRUE;
         p2DA->Unload2DArray();
@@ -848,12 +848,12 @@ void CSWGuiOptionsGraphicsAdvanced::SetAntiAliasText()
         break;
     }
     CSWGuiButton* pLeft = &m_btnAntiAliasLeft;
-    pLeft->SetVisible(1);
+    pLeft->SetVisible(TRUE);
     CSWGuiButton* pRight = &m_btnAntiAliasRight;
-    pRight->SetVisible(1);
+    pRight->SetVisible(TRUE);
     if (m_nAntiAlias == 0)
     {
-        pLeft->SetVisible(0);
+        pLeft->SetVisible(FALSE);
     }
     int nMax = 0;
     if (AurQueryAntiAliasingMode(2) != 0)
@@ -874,7 +874,7 @@ void CSWGuiOptionsGraphicsAdvanced::SetAntiAliasText()
     }
     if (m_nAntiAlias == 8 || m_nAntiAlias >= nMax)
     {
-        pRight->SetVisible(0);
+        pRight->SetVisible(FALSE);
     }
     m_bChanged = TRUE;
 }
@@ -910,16 +910,16 @@ void CSWGuiOptionsGraphicsAdvanced::SetAnisotropyText()
         m_btnAnisotropy.m_cText.m_cParams.SetStrRef(STRREF_ANISOTROPY_16X);
         break;
     }
-    m_btnAnisotropyLeft.SetVisible(1);
-    m_btnAnisotropyRight.SetVisible(1);
+    m_btnAnisotropyLeft.SetVisible(TRUE);
+    m_btnAnisotropyRight.SetVisible(TRUE);
     if (m_nAnisotropy <= 1)
     {
-        m_btnAnisotropyLeft.SetVisible(0);
+        m_btnAnisotropyLeft.SetVisible(FALSE);
     }
     else if (m_nAnisotropy >= AurQueryMaximumAnisotropy() ||
              m_nAnisotropy >= 16)
     {
-        m_btnAnisotropyRight.SetVisible(0);
+        m_btnAnisotropyRight.SetVisible(FALSE);
     }
     m_bChanged = TRUE;
 }
@@ -1017,7 +1017,7 @@ void CSWGuiOptionsGraphicsAdvanced::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
-    m_lbDescription.SetSelectedControl(&m_lblDescription, 0);
+    m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 }
 // PC 0x0074E990 GOG 0x0074EEF0
 void CSWGuiOptionsGraphicsAdvanced::SetUpOptions()
@@ -1037,7 +1037,7 @@ void CSWGuiOptionsGraphicsAdvanced::SetUpOptions()
         {
             CSWGuiButtonToggle* pToggle = m_cbFrameBuffer.AsButtonToggle();
             pToggle->m_bIsSelected = 0;
-            m_cbFrameBuffer.SetEnabled(0);
+            m_cbFrameBuffer.SetEnabled(FALSE);
             m_bFrameBuffer = FALSE;
         }
         int nAnisotropy = pOptions->m_nAnisotropy;
@@ -1053,7 +1053,7 @@ void CSWGuiOptionsGraphicsAdvanced::SetUpOptions()
         {
             CSWGuiButtonToggle* pToggle = m_cbSoftShadows.AsButtonToggle();
             pToggle->m_bIsSelected = 0;
-            m_cbSoftShadows.SetEnabled(0);
+            m_cbSoftShadows.SetEnabled(FALSE);
             m_bSoftShadows = FALSE;
         }
         int nVSync = pOptions->m_nVSync;
@@ -1237,7 +1237,7 @@ void CSWGuiOptionsSound::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
-    pListBox->SetSelectedControl(&m_lblDescription, 0);
+    pListBox->SetSelectedControl(&m_lblDescription, FALSE);
     BOOL bShowScrollIcon = pListBox->m_nContentHeight + pListBox->m_nPadding >
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
@@ -1259,7 +1259,7 @@ void CSWGuiOptionsSound::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
-    m_lbDescription.SetSelectedControl(&m_lblDescription, 0);
+    m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 #endif
 }
 // PC 0x007504A0 GOG 0x00750A20 Xbox 0x0012DB30
@@ -1276,7 +1276,7 @@ void CSWGuiOptionsSound::OnDefault(CSWGuiControl* pControl)
             pSlider->AsSlider()->SetCurValue(
                 g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nBrightness);
             g_pAurora->ResetGammaRamp(
-                g_pAppManager->GetClientExoApp()->GetClientOptions()->GetGammaSetting(), 0);
+                g_pAppManager->GetClientExoApp()->GetClientOptions()->GetGammaSetting(), FALSE);
             return;
         }
         if (pControl == (pSlider = &m_sldMusic))
@@ -1498,9 +1498,9 @@ void CSWGuiOptionsSoundAdvanced::SetEAXText()
         break;
     }
     CSWGuiButton* pLeft = &m_btnEAXLeft;
-    pLeft->SetVisible(1);
+    pLeft->SetVisible(TRUE);
     CSWGuiButton* pRight = &m_btnEAXRight;
-    pRight->SetVisible(1);
+    pRight->SetVisible(TRUE);
     int nBest;
 #ifdef _XBOX
     nBest = 3;
@@ -1516,11 +1516,11 @@ void CSWGuiOptionsSoundAdvanced::SetEAXText()
 #endif
     if (m_nEAXMode == 0)
     {
-        pLeft->SetVisible(0);
+        pLeft->SetVisible(FALSE);
     }
     if (m_nEAXMode == nBest)
     {
-        pRight->SetVisible(0);
+        pRight->SetVisible(FALSE);
     }
 }
 // PC 0x0074F3A0 GOG 0x0074D860
@@ -1541,7 +1541,7 @@ void CSWGuiOptionsSoundAdvanced::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
-    m_lbDescription.SetSelectedControl(&m_lblDescription, 0);
+    m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 }
 // PC 0x0074F4B0 GOG 0x0074D970
 void CSWGuiOptionsSoundAdvanced::EnableEAXControls(BOOL bEnable)
@@ -1686,25 +1686,25 @@ CSWGuiOptionsFeedback::CSWGuiOptionsFeedback(CSWGuiManager* pManager)
 {
 #ifdef _XBOX
     StartLoadFromLayout("optfeedback_x");
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbDescription, "LB_DESC", 1);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
-    InitControl(m_aCheckboxes[0], "CB_HIDE", 1);
-    InitControl(m_aCheckboxes[1], "CB_TUTORIAL", 1);
-    InitControl(m_aCheckboxes[2], "CB_SUBTITLES", 1);
-    InitControl(m_aCheckboxes[3], "CB_MINIMAP", 1);
-    InitControl(m_aCheckboxes[4], "CB_RUMBLE", 1);
-    InitControl(m_aCheckboxes[5], "CB_FLOATY", 1);
-    InitControl(m_aCheckboxes[6], "CB_SUMMARY", 1);
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblSelect, "LBL_SELECT", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
+    InitControl(m_aCheckboxes[0], "CB_HIDE", TRUE);
+    InitControl(m_aCheckboxes[1], "CB_TUTORIAL", TRUE);
+    InitControl(m_aCheckboxes[2], "CB_SUBTITLES", TRUE);
+    InitControl(m_aCheckboxes[3], "CB_MINIMAP", TRUE);
+    InitControl(m_aCheckboxes[4], "CB_RUMBLE", TRUE);
+    InitControl(m_aCheckboxes[5], "CB_FLOATY", TRUE);
+    InitControl(m_aCheckboxes[6], "CB_SUMMARY", TRUE);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblSelect, "LBL_SELECT", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
@@ -1742,7 +1742,7 @@ CSWGuiOptionsFeedback::CSWGuiOptionsFeedback(CSWGuiManager* pManager)
             0, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnEnterSlot);
     }
     CSWGuiPanel* pPanel = this;
-    pPanel->SetActiveControl(&m_aCheckboxes[0], 0);
+    pPanel->SetActiveControl(&m_aCheckboxes[0], FALSE);
     CClientOptions* pOptions =
         g_pAppManager->GetClientExoApp()->GetClientOptions();
     if (pOptions != NULL)
@@ -1771,15 +1771,15 @@ CSWGuiOptionsFeedback::CSWGuiOptionsFeedback(CSWGuiManager* pManager)
     }
 #else
     StartLoadFromLayout("optfeedback_p");
-    InitControl(m_lbOptions, "LB_OPTIONS", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbDescription, "LB_DESC", 1);
+    InitControl(m_lbOptions, "LB_OPTIONS", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_btnDefault, "BTN_DEFAULT", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_btnDefault, "BTN_DEFAULT", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
     StopLoadFromLayout();
     PopulateOptionsListbox();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
@@ -1793,7 +1793,7 @@ CSWGuiOptionsFeedback::CSWGuiOptionsFeedback(CSWGuiManager* pManager)
     CSWGuiButton* pBack = &m_btnBack;
     pBack->m_bFocusable = 0;
     pBack->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
-    SetActiveControl(&m_lbOptions, 0);
+    SetActiveControl(&m_lbOptions, FALSE);
     SetActiveButton(OPTION_HIDE_UNEQUIPPABLE);
     SetUpOptions();
 #endif
@@ -1817,7 +1817,7 @@ void CSWGuiOptionsMouse::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
-    m_lbDescription.SetSelectedControl(&m_lblDescription, 0);
+    m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 }
 // PC 0x0074F8D0 GOG 0x0074F900
 void CSWGuiOptionsMouse::SetUpOptions()
@@ -1900,7 +1900,7 @@ void CSWGuiOptionsMain::SetActiveButton(int nOption)
 {
     if (nOption >= 0 && nOption < 6)
     {
-        SetActiveControl(&m_btnOptions[nOption], 0);
+        SetActiveControl(&m_btnOptions[nOption], FALSE);
     }
 }
 #endif
@@ -2058,7 +2058,7 @@ void CSWGuiOptionsGraphics::OnAdvanced(CSWGuiControl* pControl)  // PC 0x0075278
     {
         CSWGuiOptionsGraphicsAdvanced* pPanel =
             new CSWGuiOptionsGraphicsAdvanced(GetManager(), this);
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 #endif
@@ -2085,7 +2085,7 @@ void CSWGuiOptionsGraphics::OnResolution(CSWGuiControl* pControl)
             pResolution->CenterPanel();
             pPanel = pResolution;
         }
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 // PC 0x00750CD0 GOG 0x007511D0
@@ -2094,24 +2094,24 @@ CSWGuiOptionsGraphicsAdvanced::CSWGuiOptionsGraphicsAdvanced(
     : CSWGuiPanel(pManager)
 {
     StartLoadFromLayout("optgraphicadv_p");
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbDescription, "LB_DESC", 1);
-    InitControl(m_btnAntiAlias, "BTN_ANTIALIAS", 1);
-    InitControl(m_btnAntiAliasLeft, "BTN_ANTIALIASLEFT", 1);
-    InitControl(m_btnAntiAliasRight, "BTN_ANTIALIASRIGHT", 1);
-    InitControl(m_btnTexQual, "BTN_TEXQUAL", 1);
-    InitControl(m_btnTexQualLeft, "BTN_TEXQUALLEFT", 1);
-    InitControl(m_btnTexQualRight, "BTN_TEXQUALRIGHT", 1);
-    InitControl(m_cbFrameBuffer, "CB_FRAMEBUFF", 1);
-    InitControl(m_btnAnisotropy, "BTN_ANISOTROPY", 1);
-    InitControl(m_btnAnisotropyLeft, "BTN_ANISOTROPYLEFT", 1);
-    InitControl(m_btnAnisotropyRight, "BTN_ANISOTROPYRIGHT", 1);
-    InitControl(m_cbSoftShadows, "CB_SOFTSHADOWS", 1);
-    InitControl(m_cbVSync, "CB_VSYNC", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
+    InitControl(m_btnAntiAlias, "BTN_ANTIALIAS", TRUE);
+    InitControl(m_btnAntiAliasLeft, "BTN_ANTIALIASLEFT", TRUE);
+    InitControl(m_btnAntiAliasRight, "BTN_ANTIALIASRIGHT", TRUE);
+    InitControl(m_btnTexQual, "BTN_TEXQUAL", TRUE);
+    InitControl(m_btnTexQualLeft, "BTN_TEXQUALLEFT", TRUE);
+    InitControl(m_btnTexQualRight, "BTN_TEXQUALRIGHT", TRUE);
+    InitControl(m_cbFrameBuffer, "CB_FRAMEBUFF", TRUE);
+    InitControl(m_btnAnisotropy, "BTN_ANISOTROPY", TRUE);
+    InitControl(m_btnAnisotropyLeft, "BTN_ANISOTROPYLEFT", TRUE);
+    InitControl(m_btnAnisotropyRight, "BTN_ANISOTROPYRIGHT", TRUE);
+    InitControl(m_cbSoftShadows, "CB_SOFTSHADOWS", TRUE);
+    InitControl(m_cbVSync, "CB_VSYNC", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
     m_btnAntiAlias.m_nIndex = STRREF_ANTIALIAS_DESCRIPTION;
     m_btnAntiAliasLeft.m_nIndex = STRREF_ANTIALIAS_DESCRIPTION;
     m_btnAntiAliasRight.m_nIndex = STRREF_ANTIALIAS_DESCRIPTION;
@@ -2125,9 +2125,9 @@ CSWGuiOptionsGraphicsAdvanced::CSWGuiOptionsGraphicsAdvanced(
     m_cbSoftShadows.m_nIndex = STRREF_SOFT_SHADOWS_DESCRIPTION;
     m_cbVSync.m_nIndex = STRREF_VSYNC_DESCRIPTION;
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_btnDefault, "BTN_DEFAULT", 1);
-    InitControl(m_btnCancel, "BTN_CANCEL", 1);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_btnDefault, "BTN_DEFAULT", TRUE);
+    InitControl(m_btnCancel, "BTN_CANCEL", TRUE);
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
@@ -2191,14 +2191,14 @@ CSWGuiOptionsGraphicsAdvanced::CSWGuiOptionsGraphicsAdvanced(
     pCancel->AddEvent(
         39, this,
         (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnDiscardChanges);
-    SetActiveControl(&m_btnAntiAlias, 0);
+    SetActiveControl(&m_btnAntiAlias, FALSE);
     if (AurQueryAntiAliasingMode(2) == 0 && AurQueryAntiAliasingMode(4) == 0 &&
         AurQueryAntiAliasingMode(6) == 0 && AurQueryAntiAliasingMode(8) == 0)
     {
-        m_btnAntiAlias.SetEnabled(0);
+        m_btnAntiAlias.SetEnabled(FALSE);
         m_btnAntiAlias.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
-        m_btnAntiAliasLeft.SetEnabled(0);
-        m_btnAntiAliasRight.SetEnabled(0);
+        m_btnAntiAliasLeft.SetEnabled(FALSE);
+        m_btnAntiAliasRight.SetEnabled(FALSE);
     }
     m_bDiscard = FALSE;
     m_bChanged = FALSE;
@@ -2211,19 +2211,19 @@ CSWGuiOptionsSoundAdvanced::CSWGuiOptionsSoundAdvanced(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
     StartLoadFromLayout("optsoundadv_p");
-    InitControl(m_cbForceSoftware, "CB_FORCESOFTWARE", 1);
-    InitControl(m_btnEAX, "BTN_EAX", 1);
-    InitControl(m_btnEAXRight, "BTN_EAXRIGHT", 1);
-    InitControl(m_btnEAXLeft, "BTN_EAXLEFT", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbDescription, "LB_DESC", 1);
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_btnDefault, "BTN_DEFAULT", 1);
-    InitControl(m_btnCancel, "BTN_CANCEL", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
+    InitControl(m_cbForceSoftware, "CB_FORCESOFTWARE", TRUE);
+    InitControl(m_btnEAX, "BTN_EAX", TRUE);
+    InitControl(m_btnEAXRight, "BTN_EAXRIGHT", TRUE);
+    InitControl(m_btnEAXLeft, "BTN_EAXLEFT", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_btnDefault, "BTN_DEFAULT", TRUE);
+    InitControl(m_btnCancel, "BTN_CANCEL", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
     m_cbForceSoftware.m_nIndex = STRREF_FORCE_SOFTWARE_DESCRIPTION;
     m_btnEAX.m_nIndex = STRREF_EAX_DESCRIPTION;
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
@@ -2262,7 +2262,7 @@ CSWGuiOptionsSoundAdvanced::CSWGuiOptionsSoundAdvanced(CSWGuiManager* pManager)
     pCancel->m_bFocusable = 0;
     pCancel->AddEvent(
         39, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnDiscardChanges);
-    SetActiveControl(&m_cbForceSoftware, 0);
+    SetActiveControl(&m_cbForceSoftware, FALSE);
     m_bDiscard = FALSE;
 }
 #endif
@@ -2272,10 +2272,10 @@ CSWGuiOptionsResolution::CSWGuiOptionsResolution(CSWGuiManager* pManager)  // PC
     : CSWGuiPanel(pManager)
 {
     StartLoadFromLayout("optresolution_p");
-    InitControl(m_lblResolution, "LBL_RESOLUTION", 1);
-    InitControl(m_lbResolutions, "LB_RESOLUTIONS", 1);
-    InitControl(m_btnOk, "BTN_OK", 1);
-    InitControl(m_btnCancel, "BTN_CANCEL", 1);
+    InitControl(m_lblResolution, "LBL_RESOLUTION", TRUE);
+    InitControl(m_lbResolutions, "LB_RESOLUTIONS", TRUE);
+    InitControl(m_btnOk, "BTN_OK", TRUE);
+    InitControl(m_btnCancel, "BTN_CANCEL", TRUE);
     StopLoadFromLayout();
     CSWGuiButton* pOk = &m_btnOk;
     pOk->AddEvent(
@@ -2285,8 +2285,8 @@ CSWGuiOptionsResolution::CSWGuiOptionsResolution(CSWGuiManager* pManager)  // PC
     pCancel->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     pCancel->m_bFocusable = 0;
     CSWGuiListBox* pList = &m_lbResolutions;
-    pList->SetSelectOnLeftClick(1);
-    SetActiveControl(pList, 0);
+    pList->SetSelectOnLeftClick(TRUE);
+    SetActiveControl(pList, FALSE);
     CSWGuiButton* pSelected = NULL;
     unsigned long nMode = 0;
     CExoArrayList<CSWGuiControl*> lstControls;
@@ -2367,7 +2367,7 @@ CSWGuiOptionsResolution::CSWGuiOptionsResolution(CSWGuiManager* pManager)  // PC
         m_lbResolutions.AddControls(lstControls, 0, 1, 0);
         if (pSelected != NULL)
         {
-            m_lbResolutions.SetSelectedControl(pSelected, 0);
+            m_lbResolutions.SetSelectedControl(pSelected, FALSE);
         }
     }
     m_bResolutionChanged = FALSE;
@@ -2393,17 +2393,17 @@ CSWGuiOptionsMouse::CSWGuiOptionsMouse(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
     StartLoadFromLayout("optmouse_p");
-    InitControl(m_sldMouseSen, "SLI_MOUSESEN", 1);
-    InitControl(m_lblMouseSen, "LBL_MOUSESEN", 1);
-    InitControl(m_cbRevButtons, "CB_REVBUTTONS", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbDescription, "LB_DESC", 1);
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_btnDefault, "BTN_DEFAULT", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
+    InitControl(m_sldMouseSen, "SLI_MOUSESEN", TRUE);
+    InitControl(m_lblMouseSen, "LBL_MOUSESEN", TRUE);
+    InitControl(m_cbRevButtons, "CB_REVBUTTONS", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_btnDefault, "BTN_DEFAULT", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
@@ -2437,7 +2437,7 @@ CSWGuiOptionsMouse::CSWGuiOptionsMouse(CSWGuiManager* pManager)
     CSWGuiButton* pDefault = &m_btnDefault;
     pDefault->m_bFocusable = 0;
     pDefault->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnDefault);
-    SetActiveControl(&m_sldMouseSen, 0);
+    SetActiveControl(&m_sldMouseSen, FALSE);
     SetUpOptions();
 }
 #endif
@@ -2509,7 +2509,7 @@ void CSWGuiOptionsMain::OnSoundOpt(CSWGuiControl* pControl)
     if (bSelected != FALSE)
     {
         CSWGuiOptionsSound* pPanel = new CSWGuiOptionsSound(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 
@@ -2778,7 +2778,7 @@ void CSWGuiOptionsMain::OnFeedbackOpt(CSWGuiControl* pControl)
     if (bSelected != FALSE)
     {
         CSWGuiOptionsFeedback* pPanel = new CSWGuiOptionsFeedback(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 
@@ -2787,16 +2787,16 @@ CSWGuiOptionsGraphics::CSWGuiOptionsGraphics(CSWGuiManager* pManager, BOOL bInGa
     : CSWGuiPanel(pManager)
 {
     StartLoadFromLayout("optgraphics_p");
-    InitControl(m_sldGamma, "SLI_GAMMA", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbDescription, "LB_DESC", 1);
-    InitControl(m_lblGamma, "LBL_GAMMA", 1);
-    InitControl(m_btnResolution, "BTN_RESOLUTION", 1);
-    InitControl(m_btnResolutionLeft, "BTN_RESOLUTIONLEFT", 1);
-    InitControl(m_btnResolutionRight, "BTN_RESOLUTIONRIGHT", 1);
-    InitControl(m_cbShadows, "CB_SHADOWS", 1);
-    InitControl(m_cbGrass, "CB_GRASS", 1);
-    InitControl(m_btnAdvanced, "BTN_ADVANCED", 1);
+    InitControl(m_sldGamma, "SLI_GAMMA", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
+    InitControl(m_lblGamma, "LBL_GAMMA", TRUE);
+    InitControl(m_btnResolution, "BTN_RESOLUTION", TRUE);
+    InitControl(m_btnResolutionLeft, "BTN_RESOLUTIONLEFT", TRUE);
+    InitControl(m_btnResolutionRight, "BTN_RESOLUTIONRIGHT", TRUE);
+    InitControl(m_cbShadows, "CB_SHADOWS", TRUE);
+    InitControl(m_cbGrass, "CB_GRASS", TRUE);
+    InitControl(m_btnAdvanced, "BTN_ADVANCED", TRUE);
     m_sldGamma.m_nIndex = 42310;
     m_lblGamma.m_nIndex = 42310;
     m_btnResolution.m_nIndex = 48707;
@@ -2806,12 +2806,12 @@ CSWGuiOptionsGraphics::CSWGuiOptionsGraphics(CSWGuiManager* pManager, BOOL bInGa
     m_cbGrass.m_nIndex = 48709;
     m_btnAdvanced.m_nIndex = 48710;
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_btnDefault, "BTN_DEFAULT", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_btnDefault, "BTN_DEFAULT", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
@@ -2862,7 +2862,7 @@ CSWGuiOptionsGraphics::CSWGuiOptionsGraphics(CSWGuiManager* pManager, BOOL bInGa
     pAdvanced->m_bFocusable = 0;
     pAdvanced->AddEvent(39, this,
                         (CSWGuiHandler)&CSWGuiOptionsGraphics::OnAdvanced);
-    SetActiveControl(&m_sldGamma, 0);
+    SetActiveControl(&m_sldGamma, FALSE);
     m_bReInitPending = FALSE;
     m_bInGame = bInGame;
     if (bInGame)
@@ -2879,28 +2879,28 @@ CSWGuiOptionsSound::CSWGuiOptionsSound(CSWGuiManager* pManager)
 {
 #ifdef _XBOX
     StartLoadFromLayout("optgraphics_x");
-    InitControl(m_sldGamma, "SLI_GAMMA", 1);
-    InitControl(m_sldMusic, "SLI_MUSIC", 1);
-    InitControl(m_sldVoice, "SLI_VO", 1);
-    InitControl(m_sldEffects, "SLI_FX", 1);
-    InitControl(m_sldMovie, "SLI_MOVIE", 1);
-    InitControl(m_lblGamma, "LBL_GAMMA", 1);
-    InitControl(m_lblMusic, "LBL_MUSIC", 1);
-    InitControl(m_lblVoice, "LBL_VO", 1);
-    InitControl(m_lblEffects, "LBL_FX", 1);
-    InitControl(m_lblMovie, "LBL_MOVIE", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lblY, "LBL_Y", 1);
-    InitControl(m_lblDefault, "LBL_DEFAULT", 1);
-    InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
-    InitControl(m_lbDescription, "LB_DESC", 1);
+    InitControl(m_sldGamma, "SLI_GAMMA", TRUE);
+    InitControl(m_sldMusic, "SLI_MUSIC", TRUE);
+    InitControl(m_sldVoice, "SLI_VO", TRUE);
+    InitControl(m_sldEffects, "SLI_FX", TRUE);
+    InitControl(m_sldMovie, "SLI_MOVIE", TRUE);
+    InitControl(m_lblGamma, "LBL_GAMMA", TRUE);
+    InitControl(m_lblMusic, "LBL_MUSIC", TRUE);
+    InitControl(m_lblVoice, "LBL_VO", TRUE);
+    InitControl(m_lblEffects, "LBL_FX", TRUE);
+    InitControl(m_lblMovie, "LBL_MOVIE", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lblY, "LBL_Y", TRUE);
+    InitControl(m_lblDefault, "LBL_DEFAULT", TRUE);
+    InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
@@ -2994,32 +2994,32 @@ CSWGuiOptionsSound::CSWGuiOptionsSound(CSWGuiManager* pManager)
     OnMoveVolumeSlider(&m_sldVoice);
     OnMoveVolumeSlider(&m_sldEffects);
     OnMoveVolumeSlider(&m_sldMovie);
-    SetActiveControl(&m_sldGamma, 0);
+    SetActiveControl(&m_sldGamma, FALSE);
 #else
     StartLoadFromLayout("optsound_p");
-    InitControl(m_sldMusic, "SLI_MUSIC", 1);
-    InitControl(m_sldVoice, "SLI_VO", 1);
-    InitControl(m_sldEffects, "SLI_FX", 1);
-    InitControl(m_sldMovie, "SLI_MOVIE", 1);
-    InitControl(m_lblMusic, "LBL_MUSIC", 1);
-    InitControl(m_lblVoice, "LBL_VO", 1);
-    InitControl(m_lblEffects, "LBL_FX", 1);
-    InitControl(m_lblMovie, "LBL_MOVIE", 1);
-    InitControl(m_btnAdvanced, "BTN_ADVANCED", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbDescription, "LB_DESC", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
+    InitControl(m_sldMusic, "SLI_MUSIC", TRUE);
+    InitControl(m_sldVoice, "SLI_VO", TRUE);
+    InitControl(m_sldEffects, "SLI_FX", TRUE);
+    InitControl(m_sldMovie, "SLI_MOVIE", TRUE);
+    InitControl(m_lblMusic, "LBL_MUSIC", TRUE);
+    InitControl(m_lblVoice, "LBL_VO", TRUE);
+    InitControl(m_lblEffects, "LBL_FX", TRUE);
+    InitControl(m_lblMovie, "LBL_MOVIE", TRUE);
+    InitControl(m_btnAdvanced, "BTN_ADVANCED", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
     m_sldMusic.m_nIndex = STRREF_MUSIC_VOLUME_DESCRIPTION;
     m_sldVoice.m_nIndex = STRREF_VOICE_VOLUME_DESCRIPTION;
     m_sldEffects.m_nIndex = STRREF_EFFECTS_VOLUME_DESCRIPTION;
     m_sldMovie.m_nIndex = STRREF_MOVIE_VOLUME_DESCRIPTION;
     m_btnAdvanced.m_nIndex = STRREF_ADVANCED_SOUND_DESCRIPTION;
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_btnDefault, "BTN_DEFAULT", 1);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_btnDefault, "BTN_DEFAULT", TRUE);
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
@@ -3100,7 +3100,7 @@ CSWGuiOptionsSound::CSWGuiOptionsSound(CSWGuiManager* pManager)
     CSWGuiButton* pDefault = &m_btnDefault;
     pDefault->m_bFocusable = 0;
     pDefault->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiOptionsSound::OnDefault);
-    SetActiveControl(&m_sldMusic, 0);
+    SetActiveControl(&m_sldMusic, FALSE);
 #endif
 }
 
@@ -3113,7 +3113,7 @@ void CSWGuiOptionsSound::OnAdvanced(CSWGuiControl* pControl)
     {
         CSWGuiOptionsSoundAdvanced* pPanel =
             new CSWGuiOptionsSoundAdvanced(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 #endif
@@ -3125,7 +3125,7 @@ void CSWGuiOptionsMain::OnGraphicsOpt(CSWGuiControl* pControl)  // PC 0x007542E0
     if (bSelected != FALSE)
     {
         CSWGuiOptionsGraphics* pPanel = new CSWGuiOptionsGraphics(GetManager(), FALSE);
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 #endif

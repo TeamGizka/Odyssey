@@ -247,7 +247,7 @@ void LightManager::EnableLights()
         }
 
         ControlLightsFade(m_lstFadingLights, m_lstFadedLights,
-                          m_lstEnabledLights, 0);
+                          m_lstEnabledLights, FALSE);
 
         if (CAurInternal::m_nHeadLightEnabled == 1)
         {
@@ -931,7 +931,7 @@ void LightManager::EnableLightsDynamicOnly()
         }
         staticlightscount = lstLights.m_nCount;
         ControlLightsFade(m_lstFadingDynamicLights, m_lstFadedDynamicLights,
-                          lstLights, 1);
+                          lstLights, TRUE);
         if (CAurInternal::m_nHeadLightEnabled)
             EnableHeadLight();
         else

@@ -19,10 +19,10 @@ CSWGuiLoadScreen::CSWGuiLoadScreen(CSWGuiManager* pManager)
     }
     m_bPositioned = 1;
 #endif
-    InitControl(m_pbProgress, "PB_PROGRESS", 1);
-    InitControl(m_lblHint, "LBL_HINT", 1);
-    InitControl(m_lblLogo, "LBL_LOGO", 1);
-    InitControl(m_lblLoading, "LBL_LOADING", 1);
+    InitControl(m_pbProgress, "PB_PROGRESS", TRUE);
+    InitControl(m_lblHint, "LBL_HINT", TRUE);
+    InitControl(m_lblLogo, "LBL_LOGO", TRUE);
+    InitControl(m_lblLoading, "LBL_LOADING", TRUE);
     StopLoadFromLayout();
 
     m_pbProgress.SetCurValue(0);
@@ -51,7 +51,7 @@ CSWGuiLoadScreen::CSWGuiLoadScreen(CSWGuiManager* pManager)
     {
         CResRef cBackground(sBackground);
         CSWGuiBorderParams& cParams = m_lblBackground.m_cBorder.m_cParams;
-        cParams.SetFillImage(cBackground, 0);
+        cParams.SetFillImage(cBackground, FALSE);
         cParams.m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_BACKGROUND;
     }
 #endif
@@ -65,14 +65,14 @@ CSWGuiLoadScreen::CSWGuiLoadScreen(CSWGuiManager* pManager)
     m_resLogo = m_lblLogo.m_cBorder.m_cParams.m_cFillImage;
     {
         CResRef cNoLogo("");
-        m_lblLogo.m_cBorder.m_cParams.SetFillImage(cNoLogo, 0);
+        m_lblLogo.m_cBorder.m_cParams.SetFillImage(cNoLogo, FALSE);
     }
 }
 
 // PC 0x006D0250 GOG 0x006D02F0 Xbox 0x00094EB0
 void CSWGuiLoadScreen::OnPanelAdded()
 {
-    m_lblLogo.m_cBorder.m_cParams.SetFillImage(m_resLogo, 0);
+    m_lblLogo.m_cBorder.m_cParams.SetFillImage(m_resLogo, FALSE);
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
 #endif
@@ -81,7 +81,7 @@ void CSWGuiLoadScreen::OnPanelAdded()
 void CSWGuiLoadScreen::OnPanelRemoved()
 {
     CResRef cNoLogo("");
-    m_lblLogo.m_cBorder.m_cParams.SetFillImage(cNoLogo, 0);
+    m_lblLogo.m_cBorder.m_cParams.SetFillImage(cNoLogo, FALSE);
 #ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
 #endif

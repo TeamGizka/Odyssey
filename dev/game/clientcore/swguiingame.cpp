@@ -55,7 +55,7 @@ void CSWGuiMessageBox::DisplayDeathMessage()
     m_pCallbackObject = this;
     m_pCallback = (CSWGuiHandler)&CSWGuiMessageBox::OnDeath;
     m_pCallbackControl = NULL;
-    m_pManager->AddPanel(this, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+    m_pManager->AddPanel(this, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
 }
 
 // Dead code: not in the PC executable
@@ -257,54 +257,54 @@ void CSWGuiInGameMenu::Draw(float fElapsed)
     int nCharacters = g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters();
     if (nCharacters == 1 || nCharacters == 0)
     {
-        m_lblChar2.SetVisible(0);
-        m_lblBack2.SetVisible(0);
-        m_lblLevelUp2.SetVisible(0);
-        m_btnChange2.SetVisible(0);
-        m_lblChar3.SetVisible(0);
-        m_lblBack3.SetVisible(0);
-        m_lblLevelUp3.SetVisible(0);
-        m_btnChange3.SetVisible(0);
+        m_lblChar2.SetVisible(FALSE);
+        m_lblBack2.SetVisible(FALSE);
+        m_lblLevelUp2.SetVisible(FALSE);
+        m_btnChange2.SetVisible(FALSE);
+        m_lblChar3.SetVisible(FALSE);
+        m_lblBack3.SetVisible(FALSE);
+        m_lblLevelUp3.SetVisible(FALSE);
+        m_btnChange3.SetVisible(FALSE);
     }
     else if (nCharacters == 2)
     {
         CSWCCreature* pMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(1);
         CSWSCreature* pMemberServer = pMember->GetServerCreature();
         m_lblChar2.m_cBorder.m_cParams.SetFillImage(pMember->GetPortrait(1));
-        m_lblChar2.SetVisible(1);
-        m_lblBack2.SetVisible(1);
+        m_lblChar2.SetVisible(TRUE);
+        m_lblBack2.SetVisible(TRUE);
         if (pMemberServer->GetStats()->CanLevelUp())
-            m_lblLevelUp2.SetVisible(1);
+            m_lblLevelUp2.SetVisible(TRUE);
         else
-            m_lblLevelUp2.SetVisible(0);
-        m_btnChange2.SetVisible(1);
-        m_lblChar3.SetVisible(0);
-        m_lblBack3.SetVisible(0);
-        m_lblLevelUp3.SetVisible(0);
-        m_btnChange3.SetVisible(0);
+            m_lblLevelUp2.SetVisible(FALSE);
+        m_btnChange2.SetVisible(TRUE);
+        m_lblChar3.SetVisible(FALSE);
+        m_lblBack3.SetVisible(FALSE);
+        m_lblLevelUp3.SetVisible(FALSE);
+        m_btnChange3.SetVisible(FALSE);
     }
     else if (nCharacters == 3)
     {
         CSWCCreature* pMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(1);
         CSWSCreature* pMemberServer = pMember->GetServerCreature();
         m_lblChar2.m_cBorder.m_cParams.SetFillImage(pMember->GetPortrait(1));
-        m_lblChar2.SetVisible(1);
-        m_lblBack2.SetVisible(1);
+        m_lblChar2.SetVisible(TRUE);
+        m_lblBack2.SetVisible(TRUE);
         if (pMemberServer->GetStats()->CanLevelUp())
-            m_lblLevelUp2.SetVisible(1);
+            m_lblLevelUp2.SetVisible(TRUE);
         else
-            m_lblLevelUp2.SetVisible(0);
-        m_btnChange2.SetVisible(1);
+            m_lblLevelUp2.SetVisible(FALSE);
+        m_btnChange2.SetVisible(TRUE);
         pMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(2);
         pMemberServer = pMember->GetServerCreature();
         m_lblChar3.m_cBorder.m_cParams.SetFillImage(pMember->GetPortrait(1));
-        m_lblChar3.SetVisible(1);
-        m_lblBack3.SetVisible(1);
+        m_lblChar3.SetVisible(TRUE);
+        m_lblBack3.SetVisible(TRUE);
         if (pMemberServer->GetStats()->CanLevelUp())
-            m_lblLevelUp3.SetVisible(1);
+            m_lblLevelUp3.SetVisible(TRUE);
         else
-            m_lblLevelUp3.SetVisible(0);
-        m_btnChange3.SetVisible(1);
+            m_lblLevelUp3.SetVisible(FALSE);
+        m_btnChange3.SetVisible(TRUE);
     }
 #endif
 }
@@ -314,29 +314,29 @@ void CSWGuiInGameMenu::Update(float fElapsed)
     if (g_pAppManager->GetServerExoApp()->GetPartyTable()->GetPartyItems()->m_nNewItems > 0)
     {
         if (!m_LblhInv.m_cBorder.m_cParams.m_bPulsing)
-            m_LblhInv.m_cBorder.m_cParams.SetPulsingAlpha(1, 0, 1);
+            m_LblhInv.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
     }
     else
     {
-        m_LblhInv.m_cBorder.m_cParams.SetPulsingAlpha(0, 0, 0);
+        m_LblhInv.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
     }
 
     if (g_pAppManager->GetClientExoApp()->GetQuestJournal()->HasNewEntries())
     {
 #ifdef _XBOX
         if (!m_LblhMap.m_cBorder.m_cParams.m_bPulsing)
-            m_LblhMap.m_cBorder.m_cParams.SetPulsingAlpha(1, 0, 1);
+            m_LblhMap.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
 #else
         if (!m_LblhJou.m_cBorder.m_cParams.m_bPulsing)
-            m_LblhJou.m_cBorder.m_cParams.SetPulsingAlpha(1, 0, 1);
+            m_LblhJou.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
 #endif
     }
     else
     {
 #ifdef _XBOX
-        m_LblhMap.m_cBorder.m_cParams.SetPulsingAlpha(0, 0, 0);
+        m_LblhMap.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
 #else
-        m_LblhJou.m_cBorder.m_cParams.SetPulsingAlpha(0, 0, 0);
+        m_LblhJou.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
 #endif
     }
 }
@@ -361,53 +361,53 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
     StartLoadFromLayout("messages_p");
 #endif
     CSWGuiListBox* pMessages = &m_lbMessages;
-    InitControl(*pMessages, "LB_MESSAGES", 1);
-    InitControl(m_lblMessages, "LBL_MESSAGES", 1);
-    InitControl(m_lbDialog, "LB_DIALOG", 1);
-    InitControl(m_lbCombat, "LB_COMBAT", 1);
-    InitControl(m_lbEffectsGood, "LB_EFFECTS_GOOD", 1);
-    InitControl(m_lbEffectsBad, "LB_EFFECTS_BAD", 1);
-    InitControl(m_lblEffectsGood, "LBL_EFFECTS_GOOD", 1);
-    InitControl(m_lblEffectsBad, "LBL_EFFECTS_BAD", 1);
+    InitControl(*pMessages, "LB_MESSAGES", TRUE);
+    InitControl(m_lblMessages, "LBL_MESSAGES", TRUE);
+    InitControl(m_lbDialog, "LB_DIALOG", TRUE);
+    InitControl(m_lbCombat, "LB_COMBAT", TRUE);
+    InitControl(m_lbEffectsGood, "LB_EFFECTS_GOOD", TRUE);
+    InitControl(m_lbEffectsBad, "LB_EFFECTS_BAD", TRUE);
+    InitControl(m_lblEffectsGood, "LBL_EFFECTS_GOOD", TRUE);
+    InitControl(m_lblEffectsBad, "LBL_EFFECTS_BAD", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblStart, "LBL_START", 1);
-    InitControl(m_lblExit, "LBL_EXIT", 1);
-    InitControl(m_lblY, "LBL_Y", 1);
+    InitControl(m_lblStart, "LBL_START", TRUE);
+    InitControl(m_lblExit, "LBL_EXIT", TRUE);
+    InitControl(m_lblY, "LBL_Y", TRUE);
 #else
-    InitControl(m_btnExit, "BTN_EXIT", 1);
+    InitControl(m_btnExit, "BTN_EXIT", TRUE);
 #endif
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
-    InitControl(m_alblBar[4], "LBL_BAR5", 1);
-    InitControl(m_alblBar[5], "LBL_BAR6", 1);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
+    InitControl(m_alblBar[4], "LBL_BAR5", TRUE);
+    InitControl(m_alblBar[5], "LBL_BAR6", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblBorder, "LBL_BORDER", 1);
-    InitControl(m_lblRanalog, "LBL_RANALOG", 1);
-    InitControl(m_lblFilter, "LBL_FILTER", 1);
-    InitControl(m_lblDialog, "LBL_DIALOG", 1);
-    InitControl(m_lblCombat, "LBL_COMBAT", 1);
-    InitControl(m_lblEffects, "LBL_EFFECTS", 1);
-    InitControl(m_lblFeedback, "LBL_FEEDBACK", 1);
-    InitControl(m_lblX, "LBL_X", 1);
-    InitControl(m_lblXText, "LBL_XTEXT", 1);
+    InitControl(m_lblBorder, "LBL_BORDER", TRUE);
+    InitControl(m_lblRanalog, "LBL_RANALOG", TRUE);
+    InitControl(m_lblFilter, "LBL_FILTER", TRUE);
+    InitControl(m_lblDialog, "LBL_DIALOG", TRUE);
+    InitControl(m_lblCombat, "LBL_COMBAT", TRUE);
+    InitControl(m_lblEffects, "LBL_EFFECTS", TRUE);
+    InitControl(m_lblFeedback, "LBL_FEEDBACK", TRUE);
+    InitControl(m_lblX, "LBL_X", TRUE);
+    InitControl(m_lblXText, "LBL_XTEXT", TRUE);
     StopLoadFromLayout();
     m_vTabColor = m_lblDialog.m_cText.m_cParams.m_vColor;
-    m_lblRanalog.SetVisible(0);
+    m_lblRanalog.SetVisible(FALSE);
 #else
-    InitControl(m_btnDialog, "BTN_DIALOG", 1);
-    InitControl(m_btnFeedback, "BTN_FEEDBACK", 1);
-    InitControl(m_btnCombat, "BTN_COMBAT", 1);
-    InitControl(m_btnEffects, "BTN_EFFECTS", 1);
-    InitControl(m_lblFilter, "LBL_FILTER", 1);
+    InitControl(m_btnDialog, "BTN_DIALOG", TRUE);
+    InitControl(m_btnFeedback, "BTN_FEEDBACK", TRUE);
+    InitControl(m_btnCombat, "BTN_COMBAT", TRUE);
+    InitControl(m_btnEffects, "BTN_EFFECTS", TRUE);
+    InitControl(m_lblFilter, "LBL_FILTER", TRUE);
     StopLoadFromLayout();
 #endif
 
     CSWGuiLabelHilight* pProto =
         (CSWGuiLabelHilight*)m_lbMessages.m_pProtoItem;
     pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
     m_pMessageLabels = new CSWGuiLabelHilight[64];
     for (unsigned int i = 0; i < 64; i++)
     {
@@ -416,7 +416,7 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
 
     pProto = (CSWGuiLabelHilight*)m_lbDialog.m_pProtoItem;
     pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
     m_pDialogLabels = new CSWGuiLabelHilight[64];
     for (unsigned int j = 0; j < 64; j++)
     {
@@ -424,7 +424,7 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
     }
 
     pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
     m_pCombatLabels = new CSWGuiLabelHilight[64];
     for (unsigned int k = 0; k < 64; k++)
     {
@@ -432,32 +432,32 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
     }
 
 #ifdef _XBOX
-    SetActiveControl(pMessages, 0);
+    SetActiveControl(pMessages, FALSE);
 #else
     CSWGuiButton* pExit = &m_btnExit;
     pExit->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                     (PFNGUIEVENT)&CSWGuiPanel::OnBButtonPressed);
-    pExit->SetFocusable(0);
+    pExit->SetFocusable(FALSE);
     m_btnDialog.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                          (PFNGUIEVENT)&CSWGuiInGameMessages::ChangeMessageDisplay);
     m_btnDialog.m_nIndex = MESSAGE_DISPLAY_DIALOG;
-    m_btnDialog.SetFocusable(0);
+    m_btnDialog.SetFocusable(FALSE);
     m_btnFeedback.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                            (PFNGUIEVENT)&CSWGuiInGameMessages::ChangeMessageDisplay);
     m_btnFeedback.m_nIndex = MESSAGE_DISPLAY_FEEDBACK;
-    m_btnFeedback.SetFocusable(0);
+    m_btnFeedback.SetFocusable(FALSE);
     m_btnCombat.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                          (PFNGUIEVENT)&CSWGuiInGameMessages::ChangeMessageDisplay);
     m_btnCombat.m_nIndex = MESSAGE_DISPLAY_COMBAT;
-    m_btnCombat.SetFocusable(0);
+    m_btnCombat.SetFocusable(FALSE);
     m_btnEffects.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                           (PFNGUIEVENT)&CSWGuiInGameMessages::ChangeMessageDisplay);
     m_btnEffects.m_nIndex = MESSAGE_DISPLAY_EFFECTS;
-    m_btnEffects.SetFocusable(0);
-    pMessages->SetSelectOnLeftClick(1);
-    m_lbDialog.SetSelectOnLeftClick(1);
-    m_lbCombat.SetSelectOnLeftClick(1);
-    SetActiveControl(pMessages, 0);
+    m_btnEffects.SetFocusable(FALSE);
+    pMessages->SetSelectOnLeftClick(TRUE);
+    m_lbDialog.SetSelectOnLeftClick(TRUE);
+    m_lbCombat.SetSelectOnLeftClick(TRUE);
+    SetActiveControl(pMessages, FALSE);
 #endif
 }
 // PC 0x00677240 GOG 0x00676FE0 Xbox 0x0004BA10
@@ -529,13 +529,13 @@ void CSWGuiInGameMessages::AddMessages(CGuiInGameMessage* pMessages, unsigned lo
         cExtent.m_nHeight = pText->GetIdealHeight() +
             2 * m_pMessageLabels[i].m_cHilite.m_cParams.GetBorderDim();
         m_pMessageLabels[i].SetExtent(cExtent);
-        m_pMessageLabels[i].SetActive(0);
+        m_pMessageLabels[i].SetActive(FALSE);
         aControls[i] = &m_pMessageLabels[i];
     }
     if (nMessages)
     {
         pList->AddControls(aControls, 0, 0, 1);
-        pList->SetSelectedControl(nMessages - 1, 0);
+        pList->SetSelectedControl(nMessages - 1, FALSE);
     }
 }
 // PC 0x0067A280 GOG 0x0067A050 Xbox 0x0004C110
@@ -588,13 +588,13 @@ void CSWGuiInGameMessages::AddDialogMessages(CGuiInGameDialogMessage* pMessages,
         cExtent.m_nHeight = pText->GetIdealHeight() +
                            2 * m_pDialogLabels[i].m_cHilite.m_cParams.GetBorderDim();
         m_pDialogLabels[i].SetExtent(cExtent);
-        m_pDialogLabels[i].SetActive(0);
+        m_pDialogLabels[i].SetActive(FALSE);
         lControls[i] = &m_pDialogLabels[i];
     }
     if (nMessages != 0)
     {
         pList->AddControls(lControls, 0, 0, 1);
-        pList->SetSelectedControl(nMessages - 1, 0);
+        pList->SetSelectedControl(nMessages - 1, FALSE);
     }
 }
 // PC 0x0067A630 GOG 0x0067A400 Xbox 0x0004C440
@@ -653,27 +653,27 @@ void CSWGuiInGameMessages::AddCombatMessages(CGuiInGameMessage* pMessages, unsig
         cExtent.m_nHeight = pText->GetIdealHeight() +
             2 * m_pCombatLabels[i].m_cHilite.m_cParams.GetBorderDim();
         m_pCombatLabels[i].SetExtent(cExtent);
-        m_pCombatLabels[i].SetActive(0);
+        m_pCombatLabels[i].SetActive(FALSE);
         aControls[i] = &m_pCombatLabels[i];
     }
     if (nMessages)
     {
         pList->AddControls(aControls, 0, 0, 1);
-        pList->SetSelectedControl(nMessages - 1, 0);
+        pList->SetSelectedControl(nMessages - 1, FALSE);
     }
 }
 // PC 0x0067A960 GOG 0x0067A730 Xbox 0x0004F920
 void CSWGuiInGameMessages::ShowEffects()
 {
-    m_lbMessages.SetVisible(0);
-    m_lbDialog.SetVisible(0);
+    m_lbMessages.SetVisible(FALSE);
+    m_lbDialog.SetVisible(FALSE);
     CSWGuiListBox* pGood = &m_lbEffectsGood;
-    pGood->SetVisible(1);
+    pGood->SetVisible(TRUE);
     CSWGuiListBox* pBad = &m_lbEffectsBad;
-    pBad->SetVisible(1);
-    m_lbCombat.SetVisible(0);
-    m_lblEffectsGood.SetVisible(1);
-    m_lblEffectsBad.SetVisible(1);
+    pBad->SetVisible(TRUE);
+    m_lbCombat.SetVisible(FALSE);
+    m_lblEffectsGood.SetVisible(TRUE);
+    m_lblEffectsBad.SetVisible(TRUE);
 
 #ifdef _XBOX
     CSWGuiTextParams* pParams = &m_lblFeedback.m_cText.m_cParams;
@@ -731,7 +731,7 @@ void CSWGuiInGameMessages::ShowEffects()
                 cGoodExtent.m_nHeight = pText->GetIdealHeight() +
                     2 * pLabel->m_cHilite.m_cParams.GetBorderDim();
                 pLabel->SetExtent(cGoodExtent);
-                pLabel->SetActive(0);
+                pLabel->SetActive(FALSE);
                 aGood.Add(pLabel);
             }
             else
@@ -743,7 +743,7 @@ void CSWGuiInGameMessages::ShowEffects()
                 cBadExtent.m_nHeight = pText->GetIdealHeight() +
                     2 * pLabel->m_cHilite.m_cParams.GetBorderDim();
                 pLabel->SetExtent(cBadExtent);
-                pLabel->SetActive(0);
+                pLabel->SetActive(FALSE);
                 aBad.Add(pLabel);
             }
         }
@@ -751,12 +751,12 @@ void CSWGuiInGameMessages::ShowEffects()
     if (aGood.num > 0)
     {
         pGood->AddControls(aGood, 1, 1, 1);
-        pGood->SetSelectedControl(0, 0);
+        pGood->SetSelectedControl(0, FALSE);
     }
     if (aBad.num > 0)
     {
         pBad->AddControls(aBad, 1, 1, 1);
-        pBad->SetSelectedControl(0, 0);
+        pBad->SetSelectedControl(0, FALSE);
     }
     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nMessageType =
         CGuiInGame::MESSAGE_TYPE_EFFECTS;
@@ -772,19 +772,19 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager)
     m_nStyle = 0;
 #ifdef _XBOX
     StartLoadFromLayout("confirm_x");
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblOk, "LBL_OK", 1);
-    InitControl(m_lblCancel, "LBL_CANCEL", 1);
-    InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
-    InitControl(m_lbMessage, "LB_MESSAGE", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblOk, "LBL_OK", TRUE);
+    InitControl(m_lblCancel, "LBL_CANCEL", TRUE);
+    InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
+    InitControl(m_lbMessage, "LB_MESSAGE", TRUE);
     StopLoadFromLayout();
 #else
     StartLoadFromLayout("confirm_p");
     CSWGuiButton* pOk = &m_btnOk;
-    InitControl(*pOk, "BTN_OK", 1);
-    InitControl(m_btnCancel, "BTN_CANCEL", 1);
-    InitControl(m_lbMessage, "LB_MESSAGE", 1);
+    InitControl(*pOk, "BTN_OK", TRUE);
+    InitControl(m_btnCancel, "BTN_CANCEL", TRUE);
+    InitControl(m_lbMessage, "LB_MESSAGE", TRUE);
     StopLoadFromLayout();
     pOk->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                   (CSWGuiHandler)&CSWGuiMessageBox::OnOkButtonPressed);
@@ -794,7 +794,7 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager)
     m_lbMessage.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
     m_lblIcon.SetExtent(CSWGuiExtent(0, 10, 32, 32));
     CSWGuiLabel* pIcon = &m_lblIcon;
-    pIcon->SetVisible(0);
+    pIcon->SetVisible(FALSE);
     AddControl(pIcon);
     CSWGuiLabel* pProto = (CSWGuiLabel*)m_lbMessage.m_pProtoItem;
     if (pProto)
@@ -841,12 +841,12 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager, int nStyle)
 #ifdef _XBOX
     StartLoadFromLayout("datapad_x");
     SetBorderFillImage(m_pBorder->m_cParams, "", FALSE);
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblOk, "LBL_OK", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblCancel, "LBL_CANCEL", 1);
-    InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
-    InitControl(m_lbMessage, "LB_MESSAGE", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblOk, "LBL_OK", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblCancel, "LBL_CANCEL", TRUE);
+    InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
+    InitControl(m_lbMessage, "LB_MESSAGE", TRUE);
     StopLoadFromLayout();
     m_lbMessage.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
     m_lblIcon.SetExtent(CSWGuiExtent(0, 10, 32, 32));
@@ -854,9 +854,9 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager, int nStyle)
 #else
     StartLoadFromLayout("datapad_p");
     SetBorderFillImage(m_pBorder->m_cParams, "", FALSE);
-    InitControl(m_btnOk, "BTN_OK", 1);
-    InitControl(m_btnCancel, "BTN_CANCEL", 1);
-    InitControl(m_lbMessage, "LB_MESSAGE", 1);
+    InitControl(m_btnOk, "BTN_OK", TRUE);
+    InitControl(m_btnCancel, "BTN_CANCEL", TRUE);
+    InitControl(m_lbMessage, "LB_MESSAGE", TRUE);
     StopLoadFromLayout();
     m_lbMessage.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
     m_btnOk.AddEvent(CSWGuiControl::EVENT_SELECT, this,
@@ -866,7 +866,7 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager, int nStyle)
     CSWGuiLabel* pIcon = &m_lblIcon;
     pIcon->SetExtent(CSWGuiExtent(0, 10, 32, 32));
 #endif
-    pIcon->SetVisible(0);
+    pIcon->SetVisible(FALSE);
     AddControl(pIcon);
     CSWGuiLabel* pProto = (CSWGuiLabel*)m_lbMessage.m_pProtoItem;
     if (pProto)
@@ -908,7 +908,7 @@ void CSWGuiMessageBox::SetIcon(const CResRef& cIcon)
     if (cIcon.IsValid())
     {
         m_bHasIcon = 1;
-        m_lblIcon.m_cBorder.m_cParams.SetFillImage(cIcon, 0);
+        m_lblIcon.m_cBorder.m_cParams.SetFillImage(cIcon, FALSE);
         UpdateControls();
     }
     else
@@ -1075,11 +1075,11 @@ void CSWGuiMessageBox::FixMessageLabel()
     }
 #endif
     m_lbMessage.SetExtent(cMessage);
-    m_lbMessage.SetScrollBarExtent(16, 1);
+    m_lbMessage.SetScrollBarExtent(16, TRUE);
     AddMessageLabel();
 #ifndef _XBOX
     int nScrollWidth = m_lbMessage.m_cScrollBar.m_cExtent.m_nWidth;
-    m_lbMessage.SetScrollBarExtent(0, 1);
+    m_lbMessage.SetScrollBarExtent(0, TRUE);
 #endif
 
     if (m_lbMessage.IsOversized())
@@ -1112,11 +1112,11 @@ void CSWGuiMessageBox::FixMessageLabel()
 
 #ifdef _XBOX
     if (m_lbMessage.IsOversized())
-        m_lblRAnalog.SetVisible(1);
+        m_lblRAnalog.SetVisible(TRUE);
     else
     {
-        m_lblRAnalog.SetVisible(0);
-        m_lbMessage.SetScrollBarExtent(0, 1);
+        m_lblRAnalog.SetVisible(FALSE);
+        m_lbMessage.SetScrollBarExtent(0, TRUE);
     }
     cControl = m_lblRAnalog.m_cExtent;
     CSWGuiExtent* pListExtent = &m_lbMessage.m_cExtent;
@@ -1161,7 +1161,7 @@ void CSWGuiMessageBox::FixMessageLabel()
 #else
     if (m_lbMessage.IsOversized())
     {
-        m_lbMessage.SetScrollBarExtent(nScrollWidth, 1);
+        m_lbMessage.SetScrollBarExtent(nScrollWidth, TRUE);
         AddMessageLabel();
     }
 
@@ -1228,7 +1228,7 @@ void CSWGuiInGameMessages::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_ACCEPT:
         case GUIEVENT_CANCEL_ALTERNATE:
         case GUIEVENT_EXIT:
-            SetToBeRemoved(0);
+            SetToBeRemoved(FALSE);
             break;
         }
 
@@ -1267,41 +1267,41 @@ CSWGuiStatusSummary::CSWGuiStatusSummary(CSWGuiManager* pManager)
 #else
     StartLoadFromLayout("statussummary_p");
 #endif
-    InitControl(m_aStatusLabels[GUI_STATUS_JOURNAL], "LBL_JOURNAL", 1);
-    InitControl(m_aStatusDescriptions[GUI_STATUS_JOURNAL], "LBL_JOURNAL_DESC", 1);
-    InitControl(m_aStatusLabels[GUI_STATUS_CREDITS], "LBL_CREDITS", 1);
-    InitControl(m_aStatusDescriptions[GUI_STATUS_CREDITS], "LBL_CREDITS_DESC", 1);
-    InitControl(m_aStatusLabels[GUI_STATUS_XP], "LBL_XP", 1);
-    InitControl(m_aStatusDescriptions[GUI_STATUS_XP], "LBL_XP_DESC", 1);
-    InitControl(m_aStatusLabels[GUI_STATUS_STEALTH_XP], "LBL_STEALTH", 1);
-    InitControl(m_aStatusDescriptions[GUI_STATUS_STEALTH_XP], "LBL_STEALTH_DESC", 1);
-    InitControl(m_aStatusLabels[GUI_STATUS_DARK_SHIFT], "LBL_DARKSIDE", 1);
-    InitControl(m_aStatusDescriptions[GUI_STATUS_DARK_SHIFT], "LBL_DARKSIDE_DESC", 1);
-    InitControl(m_aStatusLabels[GUI_STATUS_LIGHT_SHIFT], "LBL_LIGHTSIDE", 1);
-    InitControl(m_aStatusDescriptions[GUI_STATUS_LIGHT_SHIFT], "LBL_LIGHTSIDE_DESC", 1);
-    InitControl(m_aStatusLabels[GUI_STATUS_NET_SHIFT], "LBL_NETSHIFT", 1);
-    InitControl(m_aStatusDescriptions[GUI_STATUS_NET_SHIFT], "LBL_NETSHIFT_DESC", 1);
-    InitControl(m_aStatusLabels[GUI_STATUS_ITEM_RECEIVED], "LBL_RECEIVED", 1);
-    InitControl(m_aStatusDescriptions[GUI_STATUS_ITEM_RECEIVED], "LBL_RECEIVED_DESC", 1);
-    InitControl(m_aStatusLabels[GUI_STATUS_ITEM_LOST], "LBL_LOST", 1);
-    InitControl(m_aStatusDescriptions[GUI_STATUS_ITEM_LOST], "LBL_LOST_DESC", 1);
-    InitControl(m_aStatusLabels[GUI_STATUS_INFLUENCE_GAIN], "LBL_INFLUENCE_RECV", 1);
-    InitControl(m_aStatusDescriptions[GUI_STATUS_INFLUENCE_GAIN], "LBL_INFLUENCE_RECV_DESC", 1);
-    InitControl(m_aStatusLabels[GUI_STATUS_INFLUENCE_LOST], "LBL_INFLUENCE_LOST", 1);
-    InitControl(m_aStatusDescriptions[GUI_STATUS_INFLUENCE_LOST], "LBL_INFLUENCE_LOST_DESC", 1);
-    InitControl(m_aStatusLabels[GUI_STATUS_MAX_FP_GAIN], "LBL_MAX_FP_GAINED", 1);
-    InitControl(m_aStatusDescriptions[GUI_STATUS_MAX_FP_GAIN], "LBL_MAX_FP_GAINED_DESC", 1);
-    InitControl(m_aStatusLabels[GUI_STATUS_MAX_FP_LOST], "LBL_MAX_FP_LOST", 1);
-    InitControl(m_aStatusDescriptions[GUI_STATUS_MAX_FP_LOST], "LBL_MAX_FP_LOST_DESC", 1);
+    InitControl(m_aStatusLabels[GUI_STATUS_JOURNAL], "LBL_JOURNAL", TRUE);
+    InitControl(m_aStatusDescriptions[GUI_STATUS_JOURNAL], "LBL_JOURNAL_DESC", TRUE);
+    InitControl(m_aStatusLabels[GUI_STATUS_CREDITS], "LBL_CREDITS", TRUE);
+    InitControl(m_aStatusDescriptions[GUI_STATUS_CREDITS], "LBL_CREDITS_DESC", TRUE);
+    InitControl(m_aStatusLabels[GUI_STATUS_XP], "LBL_XP", TRUE);
+    InitControl(m_aStatusDescriptions[GUI_STATUS_XP], "LBL_XP_DESC", TRUE);
+    InitControl(m_aStatusLabels[GUI_STATUS_STEALTH_XP], "LBL_STEALTH", TRUE);
+    InitControl(m_aStatusDescriptions[GUI_STATUS_STEALTH_XP], "LBL_STEALTH_DESC", TRUE);
+    InitControl(m_aStatusLabels[GUI_STATUS_DARK_SHIFT], "LBL_DARKSIDE", TRUE);
+    InitControl(m_aStatusDescriptions[GUI_STATUS_DARK_SHIFT], "LBL_DARKSIDE_DESC", TRUE);
+    InitControl(m_aStatusLabels[GUI_STATUS_LIGHT_SHIFT], "LBL_LIGHTSIDE", TRUE);
+    InitControl(m_aStatusDescriptions[GUI_STATUS_LIGHT_SHIFT], "LBL_LIGHTSIDE_DESC", TRUE);
+    InitControl(m_aStatusLabels[GUI_STATUS_NET_SHIFT], "LBL_NETSHIFT", TRUE);
+    InitControl(m_aStatusDescriptions[GUI_STATUS_NET_SHIFT], "LBL_NETSHIFT_DESC", TRUE);
+    InitControl(m_aStatusLabels[GUI_STATUS_ITEM_RECEIVED], "LBL_RECEIVED", TRUE);
+    InitControl(m_aStatusDescriptions[GUI_STATUS_ITEM_RECEIVED], "LBL_RECEIVED_DESC", TRUE);
+    InitControl(m_aStatusLabels[GUI_STATUS_ITEM_LOST], "LBL_LOST", TRUE);
+    InitControl(m_aStatusDescriptions[GUI_STATUS_ITEM_LOST], "LBL_LOST_DESC", TRUE);
+    InitControl(m_aStatusLabels[GUI_STATUS_INFLUENCE_GAIN], "LBL_INFLUENCE_RECV", TRUE);
+    InitControl(m_aStatusDescriptions[GUI_STATUS_INFLUENCE_GAIN], "LBL_INFLUENCE_RECV_DESC", TRUE);
+    InitControl(m_aStatusLabels[GUI_STATUS_INFLUENCE_LOST], "LBL_INFLUENCE_LOST", TRUE);
+    InitControl(m_aStatusDescriptions[GUI_STATUS_INFLUENCE_LOST], "LBL_INFLUENCE_LOST_DESC", TRUE);
+    InitControl(m_aStatusLabels[GUI_STATUS_MAX_FP_GAIN], "LBL_MAX_FP_GAINED", TRUE);
+    InitControl(m_aStatusDescriptions[GUI_STATUS_MAX_FP_GAIN], "LBL_MAX_FP_GAINED_DESC", TRUE);
+    InitControl(m_aStatusLabels[GUI_STATUS_MAX_FP_LOST], "LBL_MAX_FP_LOST", TRUE);
+    InitControl(m_aStatusDescriptions[GUI_STATUS_MAX_FP_LOST], "LBL_MAX_FP_LOST_DESC", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblOk, "LBL_OK", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblOk, "LBL_OK", TRUE);
     StopLoadFromLayout();
 #else
     CSWGuiButton* pOk = &m_btnOk;
-    InitControl(*pOk, "BTN_OK", 1);
+    InitControl(*pOk, "BTN_OK", TRUE);
     StopLoadFromLayout();
-    pOk->SetFocusable(0);
+    pOk->SetFocusable(FALSE);
     pOk->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                   (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
 #endif
@@ -1360,14 +1360,14 @@ void CSWGuiStatusSummary::Clear()
 // PC 0x006758B0 GOG 0x00675650 Xbox 0x0004A560
 void CSWGuiInGameMessages::ShowDialogMessages()
 {
-    m_lbMessages.SetVisible(0);
+    m_lbMessages.SetVisible(FALSE);
     CSWGuiListBox* pDialog = &m_lbDialog;
-    pDialog->SetVisible(1);
-    m_lbCombat.SetVisible(0);
-    m_lbEffectsGood.SetVisible(0);
-    m_lbEffectsBad.SetVisible(0);
-    m_lblEffectsGood.SetVisible(0);
-    m_lblEffectsBad.SetVisible(0);
+    pDialog->SetVisible(TRUE);
+    m_lbCombat.SetVisible(FALSE);
+    m_lbEffectsGood.SetVisible(FALSE);
+    m_lbEffectsBad.SetVisible(FALSE);
+    m_lblEffectsGood.SetVisible(FALSE);
+    m_lblEffectsBad.SetVisible(FALSE);
 
 #ifdef _XBOX
     CSWGuiTextParams* pParams = &m_lblDialog.m_cText.m_cParams;
@@ -1384,16 +1384,16 @@ void CSWGuiInGameMessages::ShowDialogMessages()
     pParams->m_bPulsing = 0;
     if (m_lbDialog.m_nBottomVisibleItem - m_lbMessages.m_nTopVisibleItem + 1 < m_lbDialog.m_lItems.num &&
         m_lbDialog.m_nTopVisibleItem >= 1)
-        m_lblRanalog.SetVisible(1);
+        m_lblRanalog.SetVisible(TRUE);
     else
-        m_lblRanalog.SetVisible(0);
+        m_lblRanalog.SetVisible(FALSE);
 #else
     m_btnDialog.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
     m_btnFeedback.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
     m_btnCombat.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
     m_btnEffects.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
 #endif
-    SetActiveControl(pDialog, 0);
+    SetActiveControl(pDialog, FALSE);
     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nMessageType =
         CGuiInGame::MESSAGE_TYPE_DIALOG;
 }
@@ -1473,13 +1473,13 @@ void CSWGuiStatusSummary::DisplayStatus()
 void CSWGuiInGameMessages::ShowFeedbackMessages()
 {
     CSWGuiListBox* pMessages = &m_lbMessages;
-    pMessages->SetVisible(1);
-    m_lbDialog.SetVisible(0);
-    m_lbCombat.SetVisible(0);
-    m_lbEffectsGood.SetVisible(0);
-    m_lbEffectsBad.SetVisible(0);
-    m_lblEffectsGood.SetVisible(0);
-    m_lblEffectsBad.SetVisible(0);
+    pMessages->SetVisible(TRUE);
+    m_lbDialog.SetVisible(FALSE);
+    m_lbCombat.SetVisible(FALSE);
+    m_lbEffectsGood.SetVisible(FALSE);
+    m_lbEffectsBad.SetVisible(FALSE);
+    m_lblEffectsGood.SetVisible(FALSE);
+    m_lblEffectsBad.SetVisible(FALSE);
 #ifdef _XBOX
     CSWGuiTextParams* pParams = &m_lblFeedback.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
@@ -1495,30 +1495,30 @@ void CSWGuiInGameMessages::ShowFeedbackMessages()
     pParams->m_bPulsing = 0;
     if (m_lbMessages.m_nBottomVisibleItem - m_lbMessages.m_nTopVisibleItem + 1 < m_lbMessages.m_lItems.num &&
         m_lbMessages.m_nTopVisibleItem >= 1)
-        m_lblRanalog.SetVisible(1);
+        m_lblRanalog.SetVisible(TRUE);
     else
-        m_lblRanalog.SetVisible(0);
+        m_lblRanalog.SetVisible(FALSE);
 #else
     m_btnDialog.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
     m_btnFeedback.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
     m_btnCombat.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
     m_btnEffects.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
 #endif
-    SetActiveControl(pMessages, 0);
+    SetActiveControl(pMessages, FALSE);
     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nMessageType =
         CGuiInGame::MESSAGE_TYPE_FEEDBACK;
 }
 // PC 0x00675A10 GOG 0x006757B0 Xbox 0x0004A780
 void CSWGuiInGameMessages::ShowCombatMessages()
 {
-    m_lbMessages.SetVisible(0);
-    m_lbDialog.SetVisible(0);
-    m_lbEffectsGood.SetVisible(0);
-    m_lbEffectsBad.SetVisible(0);
+    m_lbMessages.SetVisible(FALSE);
+    m_lbDialog.SetVisible(FALSE);
+    m_lbEffectsGood.SetVisible(FALSE);
+    m_lbEffectsBad.SetVisible(FALSE);
     CSWGuiListBox* pCombat = &m_lbCombat;
-    pCombat->SetVisible(1);
-    m_lblEffectsGood.SetVisible(0);
-    m_lblEffectsBad.SetVisible(0);
+    pCombat->SetVisible(TRUE);
+    m_lblEffectsGood.SetVisible(FALSE);
+    m_lblEffectsBad.SetVisible(FALSE);
 
 #ifdef _XBOX
     CSWGuiTextParams* pParams = &m_lblFeedback.m_cText.m_cParams;
@@ -1535,16 +1535,16 @@ void CSWGuiInGameMessages::ShowCombatMessages()
     pParams->m_bPulsing = 0;
     if (m_lbCombat.m_nBottomVisibleItem - m_lbCombat.m_nTopVisibleItem + 1 < m_lbCombat.m_lItems.num &&
         m_lbCombat.m_nTopVisibleItem >= 1)
-        m_lblRanalog.SetVisible(1);
+        m_lblRanalog.SetVisible(TRUE);
     else
-        m_lblRanalog.SetVisible(0);
+        m_lblRanalog.SetVisible(FALSE);
 #else
     m_btnDialog.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
     m_btnFeedback.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
     m_btnCombat.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
     m_btnEffects.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
 #endif
-    SetActiveControl(pCombat, 0);
+    SetActiveControl(pCombat, FALSE);
     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nMessageType =
         CGuiInGame::MESSAGE_TYPE_COMBAT;
 }
@@ -1647,13 +1647,13 @@ void CSWGuiStatusSummary::OnPanelAdded()
                 {
                     sDescription = g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_NET_LIGHT_SHIFT);
                     m_aStatusLabels[GUI_STATUS_NET_SHIFT].m_cBorder.m_cParams.SetFillImage(
-                        m_aStatusLabels[GUI_STATUS_LIGHT_SHIFT].m_cBorder.m_cParams.m_cFillImage, 0);
+                        m_aStatusLabels[GUI_STATUS_LIGHT_SHIFT].m_cBorder.m_cParams.m_cFillImage, FALSE);
                 }
                 else
                 {
                     sDescription = g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_NET_DARK_SHIFT);
                     m_aStatusLabels[GUI_STATUS_NET_SHIFT].m_cBorder.m_cParams.SetFillImage(
-                        m_aStatusLabels[GUI_STATUS_DARK_SHIFT].m_cBorder.m_cParams.m_cFillImage, 0);
+                        m_aStatusLabels[GUI_STATUS_DARK_SHIFT].m_cBorder.m_cParams.m_cFillImage, FALSE);
                 }
             }
             break;
@@ -1786,8 +1786,8 @@ void CSWGuiStatusSummary::OnPanelAdded()
         {
             CSWGuiLabel* pLabel = &m_aStatusLabels[nStatus];
             CSWGuiLabel* pDescription = &m_aStatusDescriptions[nStatus];
-            pLabel->SetVisible(1);
-            pDescription->SetVisible(1);
+            pLabel->SetVisible(TRUE);
+            pDescription->SetVisible(TRUE);
             if (bSetDescription)
             {
                 m_aStatusDescriptions[nStatus].m_cText.m_cParams.SetText(sDescription);
@@ -1851,8 +1851,8 @@ void CSWGuiStatusSummary::OnPanelAdded()
         else
         {
             CSWGuiLabel* pLabel = &m_aStatusLabels[nStatus];
-            pLabel->SetVisible(0);
-            m_aStatusDescriptions[nStatus].SetVisible(0);
+            pLabel->SetVisible(FALSE);
+            m_aStatusDescriptions[nStatus].SetVisible(FALSE);
         }
     }
     cExtent.m_nHeight = nTop - (int)(fScaleY * -32.0f);
@@ -1951,7 +1951,7 @@ void CSWGuiMessageBox::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0004A
         m_bAllowCancel = 1;
         m_bShowButtons = 1;
         ResetButtonMessage();
-        SetToBeRemoved(0);
+        SetToBeRemoved(FALSE);
         m_pManager->PopModalPanel();
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         if (m_pCallbackObject != NULL && m_pCallback != 0)
@@ -1991,7 +1991,7 @@ void CSWGuiMessageBox::HandleInputEvent(int nEvent, int nState)  // PC 0x00675AC
             m_bAllowCancel = 1;
             m_bShowButtons = 1;
             ResetButtonMessage();
-            SetToBeRemoved(0);
+            SetToBeRemoved(FALSE);
             m_pManager->PopModalPanel();
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             if (m_pCallbackObject != NULL && m_pCallback != 0)
@@ -2060,7 +2060,7 @@ CSWGuiToolTipPanel::CSWGuiToolTipPanel(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
     StartLoadFromLayout("tooltip8X6_p");
-    InitControl(m_lblToolTip, "tooltip", 1);
+    InitControl(m_lblToolTip, "tooltip", TRUE);
     StopLoadFromLayout();
 }
 // PC 0x00675D10 GOG 0x00675AB0 Xbox 0x0004AAF0
@@ -2077,31 +2077,31 @@ void CSWGuiMessageBox::HideButtons()
 {
     m_bHideButtons = 1;
 #ifdef _XBOX
-    m_lblOk.SetVisible(0);
-    m_lblCancel.SetVisible(0);
-    m_lblA.SetVisible(0);
-    m_lblB.SetVisible(0);
+    m_lblOk.SetVisible(FALSE);
+    m_lblCancel.SetVisible(FALSE);
+    m_lblA.SetVisible(FALSE);
+    m_lblB.SetVisible(FALSE);
 #else
-    m_btnOk.SetVisible(0);
-    m_btnCancel.SetVisible(0);
+    m_btnOk.SetVisible(FALSE);
+    m_btnCancel.SetVisible(FALSE);
 #endif
 }
 // PC 0x00675D40 GOG 0x00675AE0 Xbox 0x0004AB30
 void CSWGuiMessageBox::ResetButtonMessage()
 {
 #ifdef _XBOX
-    m_lblOk.SetVisible(1);
-    m_lblCancel.SetVisible(1);
-    m_lblA.SetVisible(1);
-    m_lblB.SetVisible(1);
+    m_lblOk.SetVisible(TRUE);
+    m_lblCancel.SetVisible(TRUE);
+    m_lblA.SetVisible(TRUE);
+    m_lblB.SetVisible(TRUE);
     m_bHideButtons = 0;
     m_lblOk.m_cText.m_cParams.SetStrRef(1580);
     m_lblCancel.m_cText.m_cParams.SetStrRef(1581);
 #else
     CSWGuiButton* pOk = &m_btnOk;
-    pOk->SetVisible(1);
+    pOk->SetVisible(TRUE);
     CSWGuiButton* pCancel = &m_btnCancel;
-    pCancel->SetVisible(1);
+    pCancel->SetVisible(TRUE);
     m_bHideButtons = 0;
     m_btnOk.m_cText.m_cParams.SetStrRef(1580);
     m_btnCancel.m_cText.m_cParams.SetStrRef(1581);
@@ -2121,7 +2121,7 @@ void CSWGuiMessageBox::AddMessageLabel()
     m_lblMessage.SetExtent(extent);
     CSWGuiControl* pControl = &m_lblMessage;
     pList->AddControls(&pControl, 1, 0, 0, 0);
-    pList->SetSelectedControl(&m_lblMessage, 0);
+    pList->SetSelectedControl(&m_lblMessage, FALSE);
 }
 // PC 0x00675E60 GOG 0x00675C00 Xbox 0x00049D60
 void CSWGuiMessageBox::SetCallback(CSWGuiObject* pObject,
@@ -2137,7 +2137,7 @@ void CSWGuiMessageBox::OnPanelAdded()
 {
     if (m_nStyle != 0)
     {
-        m_pBorder->m_cParams.SetFillImage("pnl_datapad", 0);
+        m_pBorder->m_cParams.SetFillImage("pnl_datapad", FALSE);
     }
     int nClass = g_pAppManager->GetClientExoApp()->GetInputClass();
 #ifndef _XBOX
@@ -2154,8 +2154,8 @@ void CSWGuiMessageBox::OnPanelAdded()
 #endif
     }
 #ifndef _XBOX
-    SetActiveControl(NULL, 0);
-    SetActiveControl(&m_btnOk, 0);
+    SetActiveControl(NULL, FALSE);
+    SetActiveControl(&m_btnOk, FALSE);
     CSWGuiExtent cExtent = m_cExtent;
     CSWGuiExtent cButtonExtent;
     if (m_bAllowCancel)
@@ -2189,7 +2189,7 @@ void CSWGuiMessageBox::OnPanelRemoved()
     m_pCallbackControl = NULL;
     if (m_nStyle != 0)
     {
-        m_pBorder->m_cParams.SetFillImage("pnl_datapad", 0);
+        m_pBorder->m_cParams.SetFillImage("pnl_datapad", FALSE);
     }
     CSWGuiTextParams* pParams = &m_lblMessage.m_cText.m_cParams;
     pParams->SetAlignment(10);
@@ -2528,13 +2528,13 @@ CSWGuiDeathDisplay::CSWGuiDeathDisplay(CSWGuiManager* pManager)  // Xbox 0x0004E
     : CSWGuiPanel(pManager)
 {
     StartLoadFromLayout("gameover_x");
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblX, "LBL_X", 1);
-    InitControl(m_lblMessage, "LBL_MESSAGE", 1);
-    InitControl(m_lblLastSave, "LBL_LASTSAVE", 1);
-    InitControl(m_lblLoadGame, "LBL_LOADGAME", 1);
-    InitControl(m_lblQuit, "LBL_QUIT", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblX, "LBL_X", TRUE);
+    InitControl(m_lblMessage, "LBL_MESSAGE", TRUE);
+    InitControl(m_lblLastSave, "LBL_LASTSAVE", TRUE);
+    InitControl(m_lblLoadGame, "LBL_LOADGAME", TRUE);
+    InitControl(m_lblQuit, "LBL_QUIT", TRUE);
     StopLoadFromLayout();
     m_fFadeTime = 0.5f;
 }
@@ -2544,10 +2544,10 @@ CSWGuiDeathDisplay::CSWGuiDeathDisplay(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
     StartLoadFromLayout("gameover_p");
-    InitControl(m_lblMessage, "LBL_MESSAGE", 1);
-    InitControl(m_btnLastSave, "BTN_LASTSAVE", 1);
-    InitControl(m_btnLoadGame, "BTN_LOADGAME", 1);
-    InitControl(m_btnQuit, "BTN_QUIT", 1);
+    InitControl(m_lblMessage, "LBL_MESSAGE", TRUE);
+    InitControl(m_btnLastSave, "BTN_LASTSAVE", TRUE);
+    InitControl(m_btnLoadGame, "BTN_LOADGAME", TRUE);
+    InitControl(m_btnQuit, "BTN_QUIT", TRUE);
     StopLoadFromLayout();
     m_btnLastSave.AddEvent(GUIEVENT_ACTIVATE, this,
                            (CSWGuiHandler)&CSWGuiDeathDisplay::OnLastSavePressed);
@@ -2579,46 +2579,46 @@ CSWGuiInGameMenu::CSWGuiInGameMenu(CSWGuiManager* pManager)
 #else
     StartLoadFromLayout("top_p");
 #endif
-    InitControl(m_LblhEqu, "LBLH_EQU", 1);
-    InitControl(m_LblhInv, "LBLH_INV", 1);
-    InitControl(m_LblhCha, "LBLH_CHA", 1);
-    InitControl(m_LblhMap, "LBLH_MAP", 1);
-    InitControl(m_LblhAbi, "LBLH_ABI", 1);
-    InitControl(m_LblhJou, "LBLH_JOU", 1);
-    InitControl(m_LblhOpt, "LBLH_OPT", 1);
-    InitControl(m_LblhMsg, "LBLH_MSG", 1);
+    InitControl(m_LblhEqu, "LBLH_EQU", TRUE);
+    InitControl(m_LblhInv, "LBLH_INV", TRUE);
+    InitControl(m_LblhCha, "LBLH_CHA", TRUE);
+    InitControl(m_LblhMap, "LBLH_MAP", TRUE);
+    InitControl(m_LblhAbi, "LBLH_ABI", TRUE);
+    InitControl(m_LblhJou, "LBLH_JOU", TRUE);
+    InitControl(m_LblhOpt, "LBLH_OPT", TRUE);
+    InitControl(m_LblhMsg, "LBLH_MSG", TRUE);
 #ifndef _XBOX
-    InitControl(m_btnEqu, "BTN_EQU", 1); InitControl(m_btnInv, "BTN_INV", 1);
-    InitControl(m_btnChar, "BTN_CHAR", 1); InitControl(m_btnMap, "BTN_MAP", 1);
-    InitControl(m_btnAbi, "BTN_ABI", 1); InitControl(m_btnJou, "BTN_JOU", 1);
-    InitControl(m_btnOpt, "BTN_OPT", 1); InitControl(m_btnMsg, "BTN_MSG", 1);
+    InitControl(m_btnEqu, "BTN_EQU", TRUE); InitControl(m_btnInv, "BTN_INV", TRUE);
+    InitControl(m_btnChar, "BTN_CHAR", TRUE); InitControl(m_btnMap, "BTN_MAP", TRUE);
+    InitControl(m_btnAbi, "BTN_ABI", TRUE); InitControl(m_btnJou, "BTN_JOU", TRUE);
+    InitControl(m_btnOpt, "BTN_OPT", TRUE); InitControl(m_btnMsg, "BTN_MSG", TRUE);
 #else
-    InitControl(m_lblLeftArrow, "LBL_LEFT_ARROW", 1); InitControl(m_lblRightArrow, "LBL_RIGHT_ARROW", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
+    InitControl(m_lblLeftArrow, "LBL_LEFT_ARROW", TRUE); InitControl(m_lblRightArrow, "LBL_RIGHT_ARROW", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
 #endif
-    InitControl(m_lblTopClass1, "LBL_TOP_CLASS1", 1);
-    InitControl(m_lblTopClass2, "LBL_TOP_CLASS2", 1);
-    InitControl(m_lblTopClass1Level, "LBL_TOP_CLASS1LEVEL", 1);
-    InitControl(m_lblTopClass2Level, "LBL_TOP_CLASS2LEVEL", 1);
-    InitControl(m_lblCharName, "LBL_CHARNAME", 1);
+    InitControl(m_lblTopClass1, "LBL_TOP_CLASS1", TRUE);
+    InitControl(m_lblTopClass2, "LBL_TOP_CLASS2", TRUE);
+    InitControl(m_lblTopClass1Level, "LBL_TOP_CLASS1LEVEL", TRUE);
+    InitControl(m_lblTopClass2Level, "LBL_TOP_CLASS2LEVEL", TRUE);
+    InitControl(m_lblCharName, "LBL_CHARNAME", TRUE);
     m_cChar1.Initialize((CSWGuiMainInterface*)this, 1);
 #ifndef _XBOX
-    InitControl(m_lblChar2, "LBL_CHAR2", 1);
-    InitControl(m_lblLevelUp2, "LBL_LEVELUP2", 1);
-    InitControl(m_lblBack2, "LBL_BACK2", 1);
-    InitControl(m_btnChange2, "BTN_CHANGE2", 1);
-    InitControl(m_lblChar3, "LBL_CHAR3", 1);
-    InitControl(m_lblLevelUp3, "LBL_LEVELUP3", 1);
-    InitControl(m_lblBack3, "LBL_BACK3", 1);
-    InitControl(m_btnChange3, "BTN_CHANGE3", 1);
-    InitControl(m_lblSecTitle, "LBL_SECTITLE", 1);
+    InitControl(m_lblChar2, "LBL_CHAR2", TRUE);
+    InitControl(m_lblLevelUp2, "LBL_LEVELUP2", TRUE);
+    InitControl(m_lblBack2, "LBL_BACK2", TRUE);
+    InitControl(m_btnChange2, "BTN_CHANGE2", TRUE);
+    InitControl(m_lblChar3, "LBL_CHAR3", TRUE);
+    InitControl(m_lblLevelUp3, "LBL_LEVELUP3", TRUE);
+    InitControl(m_lblBack3, "LBL_BACK3", TRUE);
+    InitControl(m_btnChange3, "BTN_CHANGE3", TRUE);
+    InitControl(m_lblSecTitle, "LBL_SECTITLE", TRUE);
 #endif
     StopLoadFromLayout();
 #ifndef _XBOX
-    m_btnChange2.SetFocusable(0);
+    m_btnChange2.SetFocusable(FALSE);
     m_btnChange2.AddEvent(CSWGuiControl::EVENT_SELECT, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnChangeCharacter);
-    m_btnChange3.SetFocusable(0);
+    m_btnChange3.SetFocusable(FALSE);
     m_btnChange3.AddEvent(CSWGuiControl::EVENT_SELECT, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnChangeCharacter);
     m_bCharacterChangeDisabled = FALSE;
@@ -2674,13 +2674,13 @@ CSWGuiInGameMenu::CSWGuiInGameMenu(CSWGuiManager* pManager)
     m_btnMsg.AddEvent(CSWGuiControl::EVENT_SELECT, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnMsgButtonPressed);
 
-    m_btnEqu.SetFocusable(0); m_btnInv.SetFocusable(0);
-    m_btnChar.SetFocusable(0); m_btnMap.SetFocusable(0);
-    m_btnAbi.SetFocusable(0); m_btnJou.SetFocusable(0);
-    m_btnOpt.SetFocusable(0); m_btnMsg.SetFocusable(0);
-    SetActiveControl(&m_btnEqu, 0);
+    m_btnEqu.SetFocusable(FALSE); m_btnInv.SetFocusable(FALSE);
+    m_btnChar.SetFocusable(FALSE); m_btnMap.SetFocusable(FALSE);
+    m_btnAbi.SetFocusable(FALSE); m_btnJou.SetFocusable(FALSE);
+    m_btnOpt.SetFocusable(FALSE); m_btnMsg.SetFocusable(FALSE);
+    SetActiveControl(&m_btnEqu, FALSE);
 #else
-    SetActiveControl(&m_LblhEqu, 0);
+    SetActiveControl(&m_LblhEqu, FALSE);
 #endif
 #ifndef _XBOX
     m_btnEqu.SetToolTip(STRREF_TOOLTIP_EQUIP, GUIEVENT_MENU_EQUIPMENT);
@@ -2708,7 +2708,7 @@ void CSWGuiInGameMenu::OnChangeCharacter(CSWGuiControl* pControl)
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         pMessageBox->SetMessage(STRREF_PARTY_ORDER_LOCKED);
-        m_pManager->AddPanel(pMessageBox, 1, 1);
+        m_pManager->AddPanel(pMessageBox, 1, TRUE);
         return;
     }
     if (pControl == &m_btnChange3)
@@ -2753,7 +2753,7 @@ void CSWGuiDeathDisplay::OnLoadGamePressed(CSWGuiControl* pControl)
     if (pSaveLoad->m_lEntries.num > 0)
     {
         g_pAppManager->GetClientExoApp()->GetInGameGui()->RemoveDeathMessage(1);
-        m_pManager->AddPanel(pSaveLoad, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pSaveLoad, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
     else
     {
@@ -2804,7 +2804,7 @@ void CSWGuiDeathDisplay::OnLastSavePressed(CSWGuiControl* pControl)
             pMessageBox->SetAllowCancel(FALSE);
             pMessageBox->SetCallback(NULL, 0, NULL);
             pMessageBox->SetMessage(CSWGuiSaveLoad::STRREF_NO_SAVED_GAMES);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         }
     }
     else
@@ -2836,7 +2836,7 @@ void CSWGuiStatusSummary::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_CANCEL:
         case GUIEVENT_ACCEPT:
         case GUIEVENT_CANCEL_ALTERNATE:
-            SetToBeRemoved(0);
+            SetToBeRemoved(FALSE);
 #ifdef _XBOX
             g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else

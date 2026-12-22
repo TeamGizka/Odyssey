@@ -46,18 +46,18 @@ void CSWGuiTitleMusic::OnNextPicked(CSWGuiControl* pControl)
     CSWGuiListBox* pList = &m_lbMusic;
     if (m_pSelectedSong == NULL)
     {
-        pList->SetSelectedControl(0, 0);
+        pList->SetSelectedControl(0, FALSE);
     }
     else
     {
         int nNumItems = m_lbMusic.GetNumItems();
-        pList->SetSelectedControl(m_pSelectedSong, 0);
+        pList->SetSelectedControl(m_pSelectedSong, FALSE);
         int nNext = m_lbMusic.m_nSelectedItem + 1;
         if (nNext >= nNumItems)
         {
             nNext = 0;
         }
-        pList->SetSelectedControl(nNext, 0);
+        pList->SetSelectedControl(nNext, FALSE);
     }
     OnSongPicked(pList->GetSelectedControl());
     CMusicItemInfo* pInfo = (CMusicItemInfo*)m_pSelectedSong->GetUserData();
@@ -106,15 +106,15 @@ void CSWGuiTitleMusic::OnLoopPicked(CSWGuiControl* pControl)
         {
             m_pStreamingSound->SetLooping(FALSE);
             m_bLooping = FALSE;
-            m_btnLoop.m_cBorder.m_cParams.SetPulsingAlpha(0, 0, 0);
-            m_btnLoop.m_cHilite.m_cParams.SetPulsingAlpha(0, 0, 0);
+            m_btnLoop.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
+            m_btnLoop.m_cHilite.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
         }
         else
         {
             m_pStreamingSound->SetLooping(TRUE);
             m_bLooping = TRUE;
-            m_btnLoop.m_cBorder.m_cParams.SetPulsingAlpha(1, 1, 0);
-            m_btnLoop.m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+            m_btnLoop.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+            m_btnLoop.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
         }
     }
 }
@@ -212,7 +212,7 @@ void CSWGuiTitleMusic::PopulateSongList()
                           (CSWGuiHandler)&CSWGuiTitleMusic::OnPlayPicked);
         pButton->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                           (CSWGuiHandler)&CSWGuiTitleMusic::OnSongPicked);
-        pButton->SetFocusable(0);
+        pButton->SetFocusable(FALSE);
         aControls.Add(pButton);
     }
     m_lbMusic.AddControls(aControls, 1, 0, 0);
@@ -223,47 +223,47 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
 {
     m_pSelectedSong = NULL;
     StartLoadFromLayout("titlemusic_p");
-    InitControl(m_lblTitle, "LBL_MUSIC_TITLE", 1);
-    InitControl(m_lblBar[0], "LBL_BAR1", 1);
-    InitControl(m_lblBar[1], "LBL_BAR2", 1);
-    InitControl(m_lblBar[2], "LBL_BAR3", 1);
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_btnPlay, "BTN_PLAY", 1);
-    InitControl(m_btnLoop, "BTN_LOOP", 1);
-    InitControl(m_btnStop, "BTN_STOP", 1);
-    InitControl(m_btnNext, "BTN_NEXT", 1);
-    InitControl(m_lbMusic, "LB_MUSIC", 1);
+    InitControl(m_lblTitle, "LBL_MUSIC_TITLE", TRUE);
+    InitControl(m_lblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_lblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_lblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_btnPlay, "BTN_PLAY", TRUE);
+    InitControl(m_btnLoop, "BTN_LOOP", TRUE);
+    InitControl(m_btnStop, "BTN_STOP", TRUE);
+    InitControl(m_btnNext, "BTN_NEXT", TRUE);
+    InitControl(m_lbMusic, "LB_MUSIC", TRUE);
     CSWGuiListBox* pList = &m_lbMusic;
-    pList->SetSelectOnLeftClick(1);
-    InitControl(m_lblTrackName, "LBL_TRACKNAME", 1);
-    InitControl(m_lblUnlocked, "LBL_UNLOCKED", 1);
-    InitControl(m_lblTrackNum, "LBL_TRACKNUM", 1);
-    InitControl(m_sldVolume, "SLI_VOLUME", 1);
+    pList->SetSelectOnLeftClick(TRUE);
+    InitControl(m_lblTrackName, "LBL_TRACKNAME", TRUE);
+    InitControl(m_lblUnlocked, "LBL_UNLOCKED", TRUE);
+    InitControl(m_lblTrackNum, "LBL_TRACKNUM", TRUE);
+    InitControl(m_sldVolume, "SLI_VOLUME", TRUE);
     StopLoadFromLayout();
 
     m_btnPlay.AddEvent(GUIEVENT_ACTIVATE, this,
                        (CSWGuiHandler)&CSWGuiTitleMusic::OnPlayPicked);
-    m_btnPlay.SetFocusable(0);
+    m_btnPlay.SetFocusable(FALSE);
     m_btnPlay.m_nClickSound = CSWGuiControl::GUISOUND_NONE;
     m_btnPlay.m_nFocusSound = CSWGuiControl::GUISOUND_NONE;
     m_btnLoop.AddEvent(GUIEVENT_ACTIVATE, this,
                        (CSWGuiHandler)&CSWGuiTitleMusic::OnLoopPicked);
-    m_btnLoop.SetFocusable(0);
+    m_btnLoop.SetFocusable(FALSE);
     m_btnLoop.m_nClickSound = CSWGuiControl::GUISOUND_NONE;
     m_btnLoop.m_nFocusSound = CSWGuiControl::GUISOUND_NONE;
     m_btnStop.AddEvent(GUIEVENT_ACTIVATE, this,
                        (CSWGuiHandler)&CSWGuiTitleMusic::OnStopPicked);
-    m_btnStop.SetFocusable(0);
+    m_btnStop.SetFocusable(FALSE);
     m_btnStop.m_nClickSound = CSWGuiControl::GUISOUND_NONE;
     m_btnStop.m_nFocusSound = CSWGuiControl::GUISOUND_NONE;
     m_btnNext.AddEvent(GUIEVENT_ACTIVATE, this,
                        (CSWGuiHandler)&CSWGuiTitleMusic::OnNextPicked);
-    m_btnNext.SetFocusable(0);
+    m_btnNext.SetFocusable(FALSE);
     m_btnNext.m_nClickSound = CSWGuiControl::GUISOUND_NONE;
     m_btnNext.m_nFocusSound = CSWGuiControl::GUISOUND_NONE;
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
-    m_btnBack.SetFocusable(0);
+    m_btnBack.SetFocusable(FALSE);
     m_btnBack.m_nClickSound = CSWGuiControl::GUISOUND_NONE;
     m_btnBack.m_nFocusSound = CSWGuiControl::GUISOUND_NONE;
 
@@ -297,7 +297,7 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
 
     PopulateSongList();
     m_nNumSongs = m_lbMusic.GetNumItems();
-    SetActiveControl(&m_lbMusic, 0);
+    SetActiveControl(&m_lbMusic, FALSE);
     m_nMusicResType = 8;
     m_bLooping = FALSE;
     m_bPlaying = FALSE;
@@ -365,15 +365,15 @@ void CSWGuiTitleMusic::OnLoopPicked(CSWGuiControl* pControl)
         {
             m_pStreamingSound->SetLooping(FALSE);
             m_bLooping = FALSE;
-            m_btnLoop.m_cBorder.m_cParams.SetPulsingAlpha(0, 0, 0);
-            m_btnLoop.m_cHilite.m_cParams.SetPulsingAlpha(0, 0, 0);
+            m_btnLoop.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
+            m_btnLoop.m_cHilite.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
         }
         else
         {
             m_pStreamingSound->SetLooping(TRUE);
             m_bLooping = TRUE;
-            m_btnLoop.m_cBorder.m_cParams.SetPulsingAlpha(1, 1, 0);
-            m_btnLoop.m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+            m_btnLoop.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+            m_btnLoop.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
         }
     }
 }
@@ -397,11 +397,11 @@ void CSWGuiTitleMusic::SetSongWindow(int nTopSong, int nSelectedSong)
     {
         m_abtnSongs[nButton].m_cText.m_cParams.SetStrRef(m_lMusic[nTopSong + nButton].m_nStrRef);
         m_abtnSongs[nButton].m_nIndex = (int)&m_lMusic[nTopSong + nButton];
-        m_abtnSongs[nButton].SetVisible(1);
+        m_abtnSongs[nButton].SetVisible(TRUE);
     }
     for (nButton = nShown; nButton < NUM_SONG_BUTTONS; nButton++)
     {
-        m_abtnSongs[nButton].SetVisible(0);
+        m_abtnSongs[nButton].SetVisible(FALSE);
     }
     if (nSelectedSong != -1)
     {
@@ -409,14 +409,14 @@ void CSWGuiTitleMusic::SetSongWindow(int nTopSong, int nSelectedSong)
         {
             m_pSelectedSong->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_GREEN;
             m_pSelectedSong->m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
-            m_pSelectedSong->m_cBorder.m_cParams.SetPulsingAlpha(0, 0, 0);
+            m_pSelectedSong->m_cBorder.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
             CSWGuiTextParams* pText = &m_pSelectedSong->m_cText.m_cParams;
             pText->m_bPulsing = 0;
         }
         m_pSelectedSong = &m_abtnSongs[nSelectedSong - nTopSong];
         m_pSelectedSong->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
         m_pSelectedSong->m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
-        m_pSelectedSong->m_cBorder.m_cParams.SetPulsingAlpha(1, 1, 1);
+        m_pSelectedSong->m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 1, 1);
         CSWGuiTextParams* pText = &m_pSelectedSong->m_cText.m_cParams;
         pText->m_bPulsing = 1;
     }
@@ -548,27 +548,27 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
     StartLoadFromLayout("titlemusic_x");
-    InitControl(m_lblTitle, "LBL_MUSIC_TITLE", 1);
-    m_lblTitle.SetVisible(1);
-    InitControl(m_btnPlay, "BTN_PLAY", 1);
-    InitControl(m_btnLoop, "BTN_LOOP", 1);
-    InitControl(m_btnStop, "BTN_STOP", 1);
-    InitControl(m_btnNext, "BTN_NEXT", 1);
-    InitControl(m_lblUpArrow, "LBL_UPARROW", 1);
-    InitControl(m_lblDownArrow, "LBL_DOWNARROW", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblSelect, "LBL_SELECT", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
+    InitControl(m_lblTitle, "LBL_MUSIC_TITLE", TRUE);
+    m_lblTitle.SetVisible(TRUE);
+    InitControl(m_btnPlay, "BTN_PLAY", TRUE);
+    InitControl(m_btnLoop, "BTN_LOOP", TRUE);
+    InitControl(m_btnStop, "BTN_STOP", TRUE);
+    InitControl(m_btnNext, "BTN_NEXT", TRUE);
+    InitControl(m_lblUpArrow, "LBL_UPARROW", TRUE);
+    InitControl(m_lblDownArrow, "LBL_DOWNARROW", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblSelect, "LBL_SELECT", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
     m_lblDownArrow.m_cBorder.m_cParams.m_fRotation = 180.0f;
-    m_lblUpArrow.SetVisible(0);
-    m_lblDownArrow.SetVisible(0);
+    m_lblUpArrow.SetVisible(FALSE);
+    m_lblDownArrow.SetVisible(FALSE);
 
-    m_btnPlay.SetVisible(1);
+    m_btnPlay.SetVisible(TRUE);
     m_btnPlay.AddEvent(GUIEVENT_ACTIVATE, this,
                        (CSWGuiHandler)&CSWGuiTitleMusic::OnPlayPicked);
     m_btnPlay.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_GREEN;
@@ -596,9 +596,9 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
 
     for (int nSong = 0; nSong < NUM_SONG_BUTTONS; nSong++)
     {
-        InitControl(m_abtnSongs[nSong], CExoString("BTN_SONG") + CExoString(nSong + 1), 1);
+        InitControl(m_abtnSongs[nSong], CExoString("BTN_SONG") + CExoString(nSong + 1), TRUE);
         m_abtnSongs[nSong].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_GREEN;
-        m_abtnSongs[nSong].SetVisible(1);
+        m_abtnSongs[nSong].SetVisible(TRUE);
     }
     StopLoadFromLayout();
 
@@ -613,7 +613,7 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
     m_bPlanetUnlocked[0] = 1;
 
     PopulateSongList();
-    SetActiveControl(&m_btnPlay, 0);
+    SetActiveControl(&m_btnPlay, FALSE);
     m_pStreamingSound = new CExoStreamingSoundSource();
     m_pSelectedSong = NULL;
     m_nTopSong = 0;

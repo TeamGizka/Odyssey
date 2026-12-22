@@ -2668,7 +2668,7 @@ void CClientExoAppInternal::QueryExitProgram()  // PC 0x006423C0 GOG 0x00642270
     pMessageBox->SetAllowCancel(TRUE);
     pMessageBox->SetMessage(0xA56C);
     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
-        pMessageBox, 1, 1);
+        pMessageBox, 1, TRUE);
     pMessageBox->SetCallback(
         pMessageBox, (CSWGuiHandler)&CClientExoAppInternal::HandleExitGameButton, NULL);
     g_pExoInput->SetActive(TRUE);
@@ -4088,7 +4088,7 @@ void CClientExoAppInternal::DisplayMainMenu(BOOL bScanContent)  // PC 0x00648720
 
     if (m_pMainMenu != NULL)
     {
-        m_pMainMenu->SetToBeRemoved(0);
+        m_pMainMenu->SetToBeRemoved(FALSE);
         CSWGuiPanel* pPanel = m_pMainMenu;
         pPanel->m_bDeferredRemoval = 0;
         pPanel->m_nExitState = CSWGuiPanel::EXITSTATE_DELETE;
@@ -4098,7 +4098,7 @@ void CClientExoAppInternal::DisplayMainMenu(BOOL bScanContent)  // PC 0x00648720
     m_pMainMenu = new CSWGuiMainMenu(m_pSWGuiManager);
     SetInputClass(INPUT_CLASS_GUI, TRUE);
     m_pSWGuiManager->AddPanel(m_pMainMenu,
-                             CSWGuiManager::PANEL_MODE_FOREGROUND, 1);
+                             CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
     StartMenuMusic(TRUE, MENU_MUSIC_VOLUME, MENU_MUSIC_PRIORITY_GROUP);
     if (m_bMainMenuTransition == TRUE)
     {
@@ -4133,7 +4133,7 @@ void CClientExoAppInternal::DisplayStartScreen()  // Xbox 0x00028BC0
 
     PlayMovie("Trailer", nMovieResult, TRUE, FALSE);
     m_pSWGuiManager->AddPanel(m_pStartupPanel,
-                              CSWGuiManager::PANEL_MODE_FOREGROUND, 1);
+                              CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
     SetInputClass(INPUT_CLASS_GUI, TRUE);
     StartMenuMusic(TRUE, MENU_MUSIC_VOLUME, MENU_MUSIC_PRIORITY_GROUP);
 }
@@ -5928,7 +5928,7 @@ void CClientExoAppInternal::ShowLoadScreen(BOOL bFade, BOOL bPlayMusic, BOOL bSa
                 Vector vBlack(0.0f, 0.0f, 0.0f);
                 m_pGuiInGame->StartGlobalFade(0, 0.0f, 0.0f, vBlack);
             }
-            m_pSWGuiManager->AddPanel(m_pGuiLoadScreen, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            m_pSWGuiManager->AddPanel(m_pGuiLoadScreen, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         }
 
         SetInputActive(FALSE, FALSE);
@@ -6233,7 +6233,7 @@ void CClientExoAppInternal::BeginIntro()  // PC 0x0064EDA0 GOG 0x0064EC50
                                                    LEGAL_SCREEN_MIN_SHOW_TIME);
         }
 
-        m_pSWGuiManager->AddPanel(m_pLegalScreen, 1, 1);
+        m_pSWGuiManager->AddPanel(m_pLegalScreen, 1, TRUE);
         m_pLegalScreen->SetImage("legal");
         m_pLegalScreen->SetImage("");
         m_pSWGuiManager->RemovePanel(m_pLegalScreen);
@@ -7676,7 +7676,7 @@ void CClientExoAppInternal::StartPazaakGame(int nSideDeck, const CExoString& sEn
     CSWGuiPazaakStart* pPanel = new CSWGuiPazaakStart(m_pSWGuiManager, nWager, nSideDeck,
                                                    bTutorial, oidOpponent);
     SetInputClass(INPUT_CLASS_GUI, TRUE);
-    m_pSWGuiManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+    m_pSWGuiManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     m_pSWGuiManager->PlayGuiSound(CSWGuiManager::GUISOUND_PAZAAK_START);
 }
 // PC 0x0063EE40 GOG 0x0063ECB0 Xbox 0x000200C0
@@ -8259,7 +8259,7 @@ int CClientExoAppInternal::LoadOptions()  // Xbox 0x00021070
     pGFF->GetTopLevelStruct(&cStruct);
     g_pAppManager->GetClientExoApp()->GetClientOptions()->LoadFromGFF(pGFF, &cStruct);
     g_pAurora->ResetGammaRamp(
-        g_pAppManager->GetClientExoApp()->GetClientOptions()->GetGammaSetting(), 0);
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->GetGammaSetting(), FALSE);
     if (pGFF != NULL)
     {
         delete pGFF;
@@ -8288,7 +8288,7 @@ int CClientExoAppInternal::LoadOptions(int bSetAntiAliasing)
     pClientExoApp = g_pAppManager->GetClientExoApp();
 
     g_pAurora->ResetGammaRamp(
-        pClientExoApp->GetClientOptions()->GetGammaSetting(), 0);
+        pClientExoApp->GetClientOptions()->GetGammaSetting(), FALSE);
 
     return 1;
 }
@@ -8729,11 +8729,11 @@ void CClientExoAppInternal::StartCreditSequence(const Vector& vColor,  // PC 0x0
             {
                 if (m_bEvilEndingHackInProgress)
                 {
-                    g_pGuiMan->AddPanel(pCredits, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                    g_pGuiMan->AddPanel(pCredits, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
                 }
                 else
                 {
-                    g_pGuiMan->AddPanel(pCredits, CSWGuiManager::PANEL_MODE_MODAL, 1);
+                    g_pGuiMan->AddPanel(pCredits, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
                 }
             }
             pCredits->m_vColor = vColor;
@@ -9588,7 +9588,7 @@ void CClientExoAppInternal::StartServices(int bPlayLoadMusic,  // Xbox 0x0002DBA
     if (bPlayLoadMusic)
     {
         g_pAurora->ResetGammaRamp(
-            g_pAppManager->GetClientExoApp()->GetClientOptions()->GetGammaSetting(), 0);
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->GetGammaSetting(), FALSE);
     }
     else
     {
@@ -9607,7 +9607,7 @@ void CClientExoAppInternal::StartServices(int bPlayLoadMusic,  // Xbox 0x0002DBA
         if (g_pExoResMan->Exists("LEGALDX", RESTYPE_RIM, (unsigned long*)NULL))
             g_pExoResMan->AddResourceImageFile("RIMSXBOX:LEGALDX");
         m_pLegalScreen = new CSWGuiLegalScreen(m_pSWGuiManager, nLegalDisplayMinimum);
-        m_pSWGuiManager->AddPanel(m_pLegalScreen, 1, 1);
+        m_pSWGuiManager->AddPanel(m_pLegalScreen, 1, TRUE);
         (m_pLegalScreen)->SetImage("leclogo");
         g_pExoResMan->CacheResource("HD0:DATAXBOX\\dialogs", RESTYPE_BIF);
     }
@@ -10749,7 +10749,7 @@ void CClientExoAppInternal::DisplayMainMenu(int bScanContent)  // Xbox 0x000288E
 
     if (m_pMainMenu != NULL)
     {
-        m_pMainMenu->SetToBeRemoved(0);
+        m_pMainMenu->SetToBeRemoved(FALSE);
         CSWGuiPanel* pPanel = m_pMainMenu;
         pPanel->m_bDeferredRemoval = 0;
         pPanel->m_nExitState = CSWGuiPanel::EXITSTATE_DELETE;
@@ -10759,7 +10759,7 @@ void CClientExoAppInternal::DisplayMainMenu(int bScanContent)  // Xbox 0x000288E
     m_pMainMenu = new CSWGuiMainMenu(m_pSWGuiManager);
     SetInputClass(INPUT_CLASS_GUI);
     m_pSWGuiManager->AddPanel(m_pMainMenu,
-                             CSWGuiManager::PANEL_MODE_FOREGROUND, 1);
+                             CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
     if (bScanContent)
     {
         MountDownloadedContent(FALSE, bScanContent);

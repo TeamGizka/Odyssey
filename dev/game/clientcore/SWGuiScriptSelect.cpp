@@ -27,20 +27,20 @@ CSWGuiScriptSelect::CSWGuiScriptSelect(CSWGuiManager* pManager)
         StartLoadFromLayout(cLayout);
     }
 #endif
-    InitControl(m_lbxScripts, "LST_AIState", 1);
-    InitControl(m_lbxDescription, "LB_DESC", 1);
+    InitControl(m_lbxScripts, "LST_AIState", TRUE);
+    InitControl(m_lbxDescription, "LB_DESC", TRUE);
     m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
 #ifdef _XBOX
-    InitControl(m_lblAImg, "LBL_AImg", 1);
-    InitControl(m_lblAccept, "LBL_Accept", 1);
-    InitControl(m_lblBImg, "LBL_BImg", 1);
-    InitControl(m_lblBack, "LBL_Back", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
+    InitControl(m_lblAImg, "LBL_AImg", TRUE);
+    InitControl(m_lblAccept, "LBL_Accept", TRUE);
+    InitControl(m_lblBImg, "LBL_BImg", TRUE);
+    InitControl(m_lblBack, "LBL_Back", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
 #else
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_btnBack, "BTN_Back", 1);
-    InitControl(m_btnAccept, "BTN_Accept", 1);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_btnBack, "BTN_Back", TRUE);
+    InitControl(m_btnAccept, "BTN_Accept", TRUE);
 #endif
     StopLoadFromLayout();
 
@@ -78,8 +78,8 @@ CSWGuiScriptSelect::CSWGuiScriptSelect(CSWGuiManager* pManager)
                          (PFNGUIEVENT)&CSWGuiPanel::OnAButtonPressed);
 #endif
 
-    m_lbxScripts.SetSelectOnLeftClick(1);
-    SetActiveControl(&m_lbxScripts, 0);
+    m_lbxScripts.SetSelectOnLeftClick(TRUE);
+    SetActiveControl(&m_lbxScripts, FALSE);
 }
 
 // Dead code: not in the PC executable
@@ -125,14 +125,14 @@ void CSWGuiScriptSelect::HandleInputEvent(int nEvent, int nState)
 #endif
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             m_pManager->PopModalPanel();
-            SetToBeRemoved(0);
+            SetToBeRemoved(FALSE);
             break;
         }
         case GUIEVENT_CANCEL:
         case GUIEVENT_CANCEL_ALTERNATE:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             m_pManager->PopModalPanel();
-            SetToBeRemoved(0);
+            SetToBeRemoved(FALSE);
             break;
         }
     }
@@ -153,7 +153,7 @@ void CSWGuiScriptSelect::SetCreatureID(OBJECT_ID oidCreature)
             CSWGuiButtonToggle* pToggle;
             if (nAIState == m_aScripts.element[i].m_nAIState)
             {
-                m_lbxScripts.SetSelectedControl(i, 0);
+                m_lbxScripts.SetSelectedControl(i, FALSE);
                 pToggle = m_lbxScripts.GetControl(i)->AsButtonToggle();
                 pToggle->m_bIsSelected = 1;
             }
@@ -225,7 +225,7 @@ void CSWGuiScriptSelect::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     m_lbxDescription.AddControls(&pControl, 1, 0, 0, 0);
-    m_lbxDescription.SetSelectedControl(&m_lblDescription, 0);
+    m_lbxDescription.SetSelectedControl(&m_lblDescription, FALSE);
 }
 
 // Dead code: not in the PC executable

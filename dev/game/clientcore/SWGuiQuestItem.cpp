@@ -27,7 +27,7 @@ void CSWGuiQuestItem::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_CANCEL_ALTERNATE:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             m_pManager->PopModalPanel();
-            SetToBeRemoved(0);
+            SetToBeRemoved(FALSE);
             break;
         case GUIEVENT_SCROLL_UP:
             m_lbxDescription.HandleInputEvent(GUIEVENT_UP, 1);
@@ -74,7 +74,7 @@ void CSWGuiQuestItem::OnControlEntered(CSWGuiControl* pControl)
 
     CSWGuiControl* pLabel = &m_lblDescription;
     m_lbxDescription.AddControls(&pLabel, 1, 0, 0, 0);
-    m_lbxDescription.SetSelectedControl(&m_lblDescription, 0);
+    m_lbxDescription.SetSelectedControl(&m_lblDescription, FALSE);
 }
 
 // Dead code: not in the PC executable
@@ -92,18 +92,18 @@ CSWGuiQuestItem::CSWGuiQuestItem(CSWGuiManager* pManager)
     }
 #endif
     CSWGuiListBox* pItems = &m_lbxItems;
-    InitControl(*pItems, "LB_ITEMS", 1);
+    InitControl(*pItems, "LB_ITEMS", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_lbxDescription, "LB_ITEM_DESCRIPTION", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_lbxDescription, "LB_ITEM_DESCRIPTION", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
 #else
-    InitControl(m_lbxDescription, "LB_ITEM_DESCRIPTION", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
+    InitControl(m_lbxDescription, "LB_ITEM_DESCRIPTION", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
     CSWGuiButton* pBack = &m_btnBack;
-    InitControl(*pBack, "BTN_BACK", 1);
+    InitControl(*pBack, "BTN_BACK", TRUE);
 #endif
 
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbxDescription.m_pProtoItem;
@@ -118,7 +118,7 @@ CSWGuiQuestItem::CSWGuiQuestItem(CSWGuiManager* pManager)
     pBack->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
 
-    SetActiveControl(pItems, 0);
+    SetActiveControl(pItems, FALSE);
 }
 
 // Dead code: not in the PC executable
@@ -184,16 +184,16 @@ void CSWGuiQuestItem::PopulateItemListBox()
     m_lbxItems.AddControls(aControls, 0, 1, 0);
     if (m_pSelectedItemControl != NULL)
     {
-        m_pSelectedItemControl->SetActive(0);
+        m_pSelectedItemControl->SetActive(FALSE);
     }
 
     if (aControls.num > 0)
     {
-        m_lbxItems.SetSelectedControl(0, 0);
+        m_lbxItems.SetSelectedControl(0, FALSE);
     }
     else
     {
-        m_lbxItems.SetSelectedControl(-1, 0);
+        m_lbxItems.SetSelectedControl(-1, FALSE);
         m_lblDescription.m_cText.m_cParams.SetText("");
         OnControlEntered(NULL);
     }

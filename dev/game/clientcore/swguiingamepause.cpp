@@ -70,7 +70,7 @@ void CSWGuiInGamePause::SetPauseReason(unsigned char nReason)  // PC 0x007206F0 
 
     if (bShowPress)
     {
-        m_lblPress.SetVisible(1);
+        m_lblPress.SetVisible(TRUE);
         CExoString sPress =
             g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_PRESS_TO_CONTINUE);
         g_pTlkTable->ParseStr(sPress);
@@ -83,7 +83,7 @@ void CSWGuiInGamePause::SetPauseReason(unsigned char nReason)  // PC 0x007206F0 
     }
     else
     {
-        m_lblPress.SetVisible(0);
+        m_lblPress.SetVisible(FALSE);
     }
 
     CSWGuiExtent cPanelExtent = m_cExtent;
@@ -179,10 +179,10 @@ CSWGuiInGamePause::CSWGuiInGamePause(CSWGuiManager* pManager)
         StartLoadFromLayout(cLayout);
     }
 #endif
-    InitControl(m_lblPauseReason, "LBL_PAUSEREASON", 1);
-    InitControl(m_lblPress, "LBL_PRESS", 1);
+    InitControl(m_lblPauseReason, "LBL_PAUSEREASON", TRUE);
+    InitControl(m_lblPress, "LBL_PRESS", TRUE);
 #ifndef _XBOX
-    InitControl(m_btnUnpause, "BTN_UNPAUSE", 1);
+    InitControl(m_btnUnpause, "BTN_UNPAUSE", TRUE);
 #endif
 #ifndef _XBOX
     m_bPositioned = 1;
@@ -199,7 +199,7 @@ CSWGuiInGamePause::CSWGuiInGamePause(CSWGuiManager* pManager)
     m_lblPauseReason.m_cText.m_cParams.m_bPulsing = 1;
     pPressParams->m_bPulsing = 1;
 #ifndef _XBOX
-    m_btnUnpause.SetFocusable(0);
+    m_btnUnpause.SetFocusable(FALSE);
     m_btnUnpause.AddEvent(39, this,
         (PFNGUIEVENT)&CSWGuiPanel::OnAButtonPressed);
     m_btnUnpause.AddEvent(

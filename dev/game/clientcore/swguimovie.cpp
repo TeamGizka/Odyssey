@@ -68,27 +68,27 @@ CSWGuiTitleMovies::CSWGuiTitleMovies(CSWGuiManager* pManager)  // PC 0x0074BE70 
 #else
     StartLoadFromLayout("titlemovie_p");
 #endif
-    InitControl(m_lbxMovies, "LB_MOVIES", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
+    InitControl(m_lbxMovies, "LB_MOVIES", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblPlayMovie, "LBL_PLAYMOVIE", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_lblUnlocked, "LBL_UNLOCKED", 1);
-    InitControl(m_lblUnlockedValue, "LBL_UNLOCKED_VALUE", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblPlayMovie, "LBL_PLAYMOVIE", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_lblUnlocked, "LBL_UNLOCKED", TRUE);
+    InitControl(m_lblUnlockedValue, "LBL_UNLOCKED_VALUE", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
 #else
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_lblUnlocked, "LBL_UNLOCKED", 1);
-    InitControl(m_lblUnlockedValue, "LBL_UNLOCKED_VALUE", 1);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_lblUnlocked, "LBL_UNLOCKED", TRUE);
+    InitControl(m_lblUnlockedValue, "LBL_UNLOCKED_VALUE", TRUE);
 #endif
     StopLoadFromLayout();
-    m_lblUnlocked.SetVisible(1);
-    m_lblUnlockedValue.SetVisible(1);
+    m_lblUnlocked.SetVisible(TRUE);
+    m_lblUnlockedValue.SetVisible(TRUE);
 
     CSWGuiButton* pProto = m_lbxMovies.m_pProtoItem->AsButton();
     if (pProto != NULL)
@@ -96,7 +96,7 @@ CSWGuiTitleMovies::CSWGuiTitleMovies(CSWGuiManager* pManager)  // PC 0x0074BE70 
         pProto->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_GREEN;
         pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
         pProto->m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
-        pProto->m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 1);
+        pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 1);
     }
 
 #ifndef _XBOX
@@ -106,7 +106,7 @@ CSWGuiTitleMovies::CSWGuiTitleMovies(CSWGuiManager* pManager)  // PC 0x0074BE70 
                       (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
     PopulateMovies();
-    SetActiveControl(&m_lbxMovies, 0);
+    SetActiveControl(&m_lbxMovies, FALSE);
 }
 // PC 0x0074B570 GOG 0x0074B3C0
 CSWGuiTitleMovies::~CSWGuiTitleMovies()

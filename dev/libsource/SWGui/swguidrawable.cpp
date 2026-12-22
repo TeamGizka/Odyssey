@@ -112,9 +112,9 @@ void CSWGuiBorderParams::SetBorder(CSWGuiBorder* pBorder)
     m_pBorder = pBorder;
     if (pBorder != NULL)
     {
-        SetCornerImage(m_cCornerImage, 1);
-        SetEdgeImage(m_cEdgeImage, 1);
-        SetFillImage(m_cFillImage, 1);
+        SetCornerImage(m_cCornerImage, TRUE);
+        SetEdgeImage(m_cEdgeImage, TRUE);
+        SetFillImage(m_cFillImage, TRUE);
     }
 }
 // PC 0x004144F0 GOG 0x004144A0 Xbox 0x00337800
@@ -269,7 +269,7 @@ CSWGuiScene::CSWGuiScene() : m_lModels(0)
     {
         m_pScene->InitBSP(10, 10, 5, true, 10.0f);
         m_pScene->DisableVisibilityGraph();
-        m_pScene->SetFog(0);
+        m_pScene->SetFog(FALSE);
         m_pCamera->SetClipDist(0.1f, 10000.0f);
         m_pCamera->AttachToScene(m_pScene);
         m_vColor = CSWGuiDrawable::NO_COLOURING;
@@ -372,7 +372,7 @@ CAurObject* CSWGuiScene::AddModel(const CExoString& sModel, int nFlags)
     CAurObject* pModel;
 
     pModel = NewCAurObject(sModel.CStr(), "", NULL, NULL);
-    if (AddModel(pModel, nFlags, 1) != 0)
+    if (AddModel(pModel, nFlags, TRUE) != 0)
     {
         return pModel;
     }
@@ -526,19 +526,19 @@ CSWGuiExtent CSWGuiBorder::GetInnerExtent()
 
 inline void CSWGuiImageParams::SetImage(const CResRef& cImage)  // Xbox 0x000EBE70
 {
-    SetImage(cImage, 0);
+    SetImage(cImage, FALSE);
 }
 static inline void BorderSetCornerImage(CSWGuiBorderParams* pParams, const CResRef& cImage)  // Xbox 0x000D6F40
 {
-    pParams->SetCornerImage(cImage, 0);
+    pParams->SetCornerImage(cImage, FALSE);
 }
 static inline void BorderSetEdgeImage(CSWGuiBorderParams* pParams, const CResRef& cImage)  // Xbox 0x000D6F50
 {
-    pParams->SetEdgeImage(cImage, 0);
+    pParams->SetEdgeImage(cImage, FALSE);
 }
 static inline void BorderSetFillImage(CSWGuiBorderParams* pParams, const CResRef& cImage)  // Xbox 0x00049F40
 {
-    pParams->SetFillImage(cImage, 0);
+    pParams->SetFillImage(cImage, FALSE);
 }
 // PC 0x00414C20 GOG 0x00414BD0 Xbox 0x00337ED0
 void CSWGuiBorder::Load(CResGFF* pGFF, CResStruct& cStruct,
@@ -940,7 +940,7 @@ void CSWGuiImageParams::SetImageObject(CSWGuiImage* pImage)
     m_pImage = pImage;
     if (pImage != NULL)
     {
-        SetImage(m_cImage, 1);
+        SetImage(m_cImage, TRUE);
         SetAlignment(m_nAlignment);
         SetDrawStyle(m_bTiled);
     }

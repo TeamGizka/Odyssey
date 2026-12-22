@@ -289,7 +289,7 @@ bool Gob::IsForcePushDistortion()
 // Dead code: not in the PC executable
 int SceneGetNearestLights(Scene* pScene, Vector vPosition, float fRadius)
 {
-    return pScene->m_pLightManager->GetNearestLights(pScene, vPosition, fRadius, 0);
+    return pScene->m_pLightManager->GetNearestLights(pScene, vPosition, fRadius, FALSE);
 }
 
 // Dead code: not in the PC executable
@@ -1346,7 +1346,7 @@ int Scene::LoadVisibility(char* sName)
                 pVisibleRoom = FindRoom(sVisibleRoomName);
                 if (pVisibleRoom != 0)
                 {
-                    SetVisibility(pRoom, pVisibleRoom, 1);
+                    SetVisibility(pRoom, pVisibleRoom, TRUE);
                 }
             }
         }
@@ -2310,7 +2310,7 @@ int Scene::RenderOnlyGobs()
     for (i = 0; i < nResult; i++)
     {
         m_pLightManager->GetNearestLights(
-            this, m_lstObjects.m_pList[i]->m_vPosition, 2.0f, 0);
+            this, m_lstObjects.m_pList[i]->m_vPosition, 2.0f, FALSE);
         m_lstObjects.m_pList[i]->Render(false);
         nResult = m_lstObjects.m_nCount;
     }
@@ -4189,12 +4189,12 @@ char* SetGobLightShadowing(char* sArguments, int bShadow)
 
 char* enableshadowing(char* sArguments)
 {
-    return SetGobLightShadowing(sArguments, 1);
+    return SetGobLightShadowing(sArguments, TRUE);
 }
 
 char* disableshadowing(char* sArguments)
 {
-    return SetGobLightShadowing(sArguments, 0);
+    return SetGobLightShadowing(sArguments, FALSE);
 }
 
 char* initscenebsp(char* sArguments)
@@ -4260,7 +4260,7 @@ char* spawnbordertile(char* sArguments)
     nRotation = 0;
     sscanf(sArguments, "%s %f%f%f %d", sName, &vRead.m_fX, &vRead.m_fY, &vRead.m_fZ, &nRotation);
     Vector vPosition = vRead;
-    Scenes.m_pList[0]->SpawnTile(sName, vPosition, nRotation, 1);
+    Scenes.m_pList[0]->SpawnTile(sName, vPosition, nRotation, TRUE);
     return "OK";
 }
 

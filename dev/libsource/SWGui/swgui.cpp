@@ -612,7 +612,7 @@ void CSWGuiPanel::StartLoadFromLayout(const CResRef& cLayout, int bScalePosition
                 CResRef* pFill = &pGFF->ReadFieldCResRef(&cStruct, "BACKGROUND",
                                                          bSuccess, cDefault);
 
-                cParams.SetFillImage(*pFill, 0);
+                cParams.SetFillImage(*pFill, FALSE);
             }
             SetAlpha(pGFF->ReadFieldFLOAT(&cStruct, "ALPHA", bSuccess, 1.0f));
             pGFF->GetList(&m_lLayoutControls, &cStruct, "CONTROLS");
@@ -652,7 +652,7 @@ void CSWGuiPanel::StartLoadFromLayout(const CResRef& cLayout, int bScalePosition
 // PC 0x0040AB70 GOG 0x0040AB40 Xbox 0x003322A0
 void CSWGuiPanel::SetBackground(const CResRef& cBackground)
 {
-    m_pBorder->m_cParams.SetFillImage(cBackground, 0);
+    m_pBorder->m_cParams.SetFillImage(cBackground, FALSE);
 }
 // PC 0x0040AB90 GOG 0x0040AB60 Xbox 0x003322C0
 void CSWGuiPanel::ConnectControlMoves()
@@ -780,12 +780,12 @@ int CSWGuiManager::PushModalPanel(CSWGuiPanel* pPanel)
 #ifndef _XBOX
     if (m_pMouseOverControl != NULL)
     {
-        m_pMouseOverControl->HandleMouseOver(0);
+        m_pMouseOverControl->HandleMouseOver(FALSE);
     }
 #endif
     if (GetPosInPanelList(pPanel) == -1)
     {
-        AddPanel(pPanel, 0, 1);
+        AddPanel(pPanel, 0, TRUE);
     }
     if (GetPosInModalStack(pPanel) != -1)
     {
@@ -1043,7 +1043,7 @@ void CSWGuiManager::DrawPCBG(float fElapsed)
         {
             CResRef cFill(m_sBackground);
 
-            m_pPCBackground->m_cBorder.m_cParams.SetFillImage(cFill, 0);
+            m_pPCBackground->m_cBorder.m_cParams.SetFillImage(cFill, FALSE);
             CSWGuiBorderParams& cParams = m_pPCBackground->m_cBorder.m_cParams;
             cParams.m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_BACKGROUND;
         }
@@ -1125,12 +1125,12 @@ CSWGuiControl* CSWGuiManager::UpdateMouseOverControl()  // PC 0x0040B500 GOG 0x0
     CSWGuiPanel* pPanel;
     CSWGuiControl* pControl;
 
-    HitCheckMouse(m_nMouseX, m_nMouseY, &pPanel, &pControl, 0);
+    HitCheckMouse(m_nMouseX, m_nMouseY, &pPanel, &pControl, FALSE);
     if (pControl != m_pMouseOverControl)
     {
         if (m_pMouseOverControl != NULL)
         {
-            m_pMouseOverControl->HandleMouseOver(0);
+            m_pMouseOverControl->HandleMouseOver(FALSE);
         }
         m_pMouseOverControl = pControl;
     }
@@ -1277,7 +1277,7 @@ void CSWGuiManager::HideAllPanels()
 {
     for (int i = 0; i < m_lPanels.num; i++)
     {
-        m_lPanels.element[i]->SetVisible(0);
+        m_lPanels.element[i]->SetVisible(FALSE);
     }
 }
 #ifndef _XBOX
@@ -1408,7 +1408,7 @@ void CSWGuiPanel::OnPanelRemoved()
 #ifndef _XBOX
                 pManager->m_pMouseOverControl = NULL;
 #endif
-                pOver->HandleMouseOver(0);
+                pOver->HandleMouseOver(FALSE);
                 return;
             }
         }
@@ -1522,7 +1522,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
     {
         return;
     }
-    HitCheckMouse(nX, nY, &pPanel, &pControl, 0);
+    HitCheckMouse(nX, nY, &pPanel, &pControl, FALSE);
     CSWGuiControl* pHit = pControl;
 
     if (pHit != m_pMouseOverControl)
@@ -1531,7 +1531,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
         {
             RemoveToolTip();
         }
-        SetTemporarilyDisableToolTip(0);
+        SetTemporarilyDisableToolTip(FALSE);
     }
     if (pHit == NULL)
     {
@@ -1539,18 +1539,18 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
 
         if (pOver == NULL)
         {
-            SetTemporarilyDisableToolTip(0);
+            SetTemporarilyDisableToolTip(FALSE);
             return;
         }
         CSWGuiControl* pParent;
 
         if (pOver->m_bActive && !pOver->m_bFocusable)
         {
-            pOver->HandleMouseOver(0);
+            pOver->HandleMouseOver(FALSE);
             pParent = m_pMouseOverControl->GetSelectableParent();
             if (pParent != NULL)
             {
-                pParent->HandleMouseOver(0);
+                pParent->HandleMouseOver(FALSE);
             }
         }
         else
@@ -1559,17 +1559,17 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
             if (pParent != NULL && pParent->m_bActive &&
                 !m_pMouseOverControl->m_bFocusable)
             {
-                pParent->HandleMouseOver(0);
+                pParent->HandleMouseOver(FALSE);
             }
         }
         m_pMouseOverControl = NULL;
-        SetTemporarilyDisableToolTip(0);
+        SetTemporarilyDisableToolTip(FALSE);
         return;
     }
     if (m_bToolTipDisabled == TRUE && pHit->AsListBox() == NULL &&
         pHit != m_pToolTipDisabledControl)
     {
-        SetTemporarilyDisableToolTip(0);
+        SetTemporarilyDisableToolTip(FALSE);
     }
     CSWGuiControl* pPrev = m_pMouseOverControl;
 
@@ -1592,7 +1592,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
                 {
                     pHitPanel->GetActiveControl()->HandleFocusChange(0);
                 }
-                m_pMouseOverControl->HandleFocusChange(1);
+                m_pMouseOverControl->HandleFocusChange(TRUE);
             }
             else
             {
@@ -1610,7 +1610,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
                     {
                         if (pSelectable != pHitPanel->GetActiveControl())
                         {
-                            pSelectable->HandleFocusChange(1);
+                            pSelectable->HandleFocusChange(TRUE);
                         }
                     }
                     else if (!pSelectable->m_bFocusable
@@ -1619,7 +1619,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
 #endif
                              )
                     {
-                        pSelectable->HandleMouseOver(1);
+                        pSelectable->HandleMouseOver(TRUE);
                     }
                 }
             }
@@ -1633,7 +1633,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
     {
         if (pNow->GetIsSelectable() != 0)
         {
-            m_pMouseOverControl->HandleMouseOver(1);
+            m_pMouseOverControl->HandleMouseOver(TRUE);
 #ifndef _XBOX
             if (m_pMouseOverControl->m_bFocusable &&
                 m_pMouseOverControl->m_bEnabled)
@@ -1652,7 +1652,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
             if (pWalk != NULL && pWalk != pPrev &&
                 pWalk->GetIsSelectable() != 0)
             {
-                pWalk->HandleMouseOver(1);
+                pWalk->HandleMouseOver(TRUE);
 #ifndef _XBOX
                 if (pWalk->m_bFocusable && pWalk->m_bEnabled)
                 {
@@ -1669,12 +1669,12 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
                 if (pPrev->m_pParent == NULL &&
                     pPrev->GetIsChild(m_pMouseOverControl) == 0)
                 {
-                    pPrev->HandleMouseOver(0);
+                    pPrev->HandleMouseOver(FALSE);
                 }
 #endif
                 if (pPrev->GetSelectableParent() != NULL)
                 {
-                    pPrev->HandleMouseOver(0);
+                    pPrev->HandleMouseOver(FALSE);
                 }
             }
         }
@@ -1684,12 +1684,12 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
 
             if (pPrev->m_bActive && !pPrev->m_bFocusable)
             {
-                pPrev->HandleMouseOver(0);
+                pPrev->HandleMouseOver(FALSE);
                 pSelectable = pPrev->GetSelectableParent();
                 if (pSelectable != NULL && pSelectable != m_pMouseOverControl &&
                     pSelectable != m_pMouseOverControl->GetSelectableParent())
                 {
-                    pSelectable->HandleMouseOver(0);
+                    pSelectable->HandleMouseOver(FALSE);
                 }
             }
             else
@@ -1702,7 +1702,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
                         pSelectable !=
                             m_pMouseOverControl->GetSelectableParent())
                     {
-                        pSelectable->HandleMouseOver(0);
+                        pSelectable->HandleMouseOver(FALSE);
                     }
                 }
             }
@@ -1716,7 +1716,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
         if (m_bToolTipDisabled == TRUE &&
             pListBox->HitCheckMouseLocal(NULL) != m_pToolTipDisabledControl)
         {
-            SetTemporarilyDisableToolTip(0);
+            SetTemporarilyDisableToolTip(FALSE);
         }
         pListBox->HandleMouseMove();
     }
@@ -1744,7 +1744,7 @@ int CSWGuiManager::HandleLMouseDown(int bDown)  // PC 0x0040CE40 GOG 0x0040CE00
         }
     }
     UpdateMouseOverControl();
-    SetTemporarilyDisableToolTip(1);
+    SetTemporarilyDisableToolTip(TRUE);
     CSWGuiControl* pControl = m_pMouseOverControl;
 
     if (pControl != NULL)
@@ -1768,7 +1768,7 @@ int CSWGuiManager::HandleRMouseDown()  // PC 0x0040CEE0 GOG 0x0040CEA0
         return 0;
     }
     UpdateMouseOverControl();
-    SetTemporarilyDisableToolTip(1);
+    SetTemporarilyDisableToolTip(TRUE);
     CSWGuiControl* pControl = m_pMouseOverControl;
 
     if (pControl != NULL)
@@ -1790,7 +1790,7 @@ int CSWGuiManager::HandleZMouse(int nDelta)  // PC 0x0040CF20 GOG 0x0040CEE0
     {
         RemoveToolTip();
     }
-    HitCheckMouse(m_nMouseX, m_nMouseY, &pPanel, &pControl, 0);
+    HitCheckMouse(m_nMouseX, m_nMouseY, &pPanel, &pControl, FALSE);
     CSWGuiControl* pParent = pControl;
 
     if (pControl != m_pMouseOverControl)
@@ -1813,7 +1813,7 @@ int CSWGuiManager::HandleZMouse(int nDelta)  // PC 0x0040CF20 GOG 0x0040CEE0
 
             if (m_bToolTipDisabled == TRUE)
             {
-                SetTemporarilyDisableToolTip(0);
+                SetTemporarilyDisableToolTip(FALSE);
             }
             pParent->AsListBox()->HandleMouseMove();
         }
@@ -1827,7 +1827,7 @@ int CSWGuiManager::HandleZMouse(int nDelta)  // PC 0x0040CF20 GOG 0x0040CEE0
 
             if (m_bToolTipDisabled == TRUE)
             {
-                SetTemporarilyDisableToolTip(0);
+                SetTemporarilyDisableToolTip(FALSE);
             }
             pParent->AsListBox()->HandleMouseMove();
         }
@@ -2089,7 +2089,7 @@ void CSWGuiPanel::OnPanelAdded()
                 if (pOver->m_bEnabled)
                 {
                     GetManager()->m_pMouseOverControl = pOver;
-                    pOver->HandleMouseOver(1);
+                    pOver->HandleMouseOver(TRUE);
                     if (m_pActiveControl != NULL && pOver != m_pActiveControl)
                     {
                         if (pOver->AsButton() != NULL && pOver->m_bFocusable)

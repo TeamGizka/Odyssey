@@ -107,7 +107,7 @@ BOOL CSWGuiPazaakStart::AddChosenCard(int nAvail)
         m_lblAvailCount[nAvail].m_cText.m_cParams.SetText(sCount);
     }
     CResRef cImage = m_cAvail[nAvail].m_cBorder.m_cParams.m_cFillImage;
-    m_cChosen[nSlot].m_cBorder.m_cParams.SetFillImage(cImage, 0);
+    m_cChosen[nSlot].m_cBorder.m_cParams.SetFillImage(cImage, FALSE);
     CExoString sText = m_cAvail[nAvail].m_lblCard.m_cText.m_cParams.m_sText;
     m_cChosen[nSlot].m_lblCard.m_cText.m_cParams.SetText(sText);
     m_bSideDeckFull = TRUE;
@@ -181,7 +181,7 @@ void CSWGuiWagerPopup::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
             pMessageBox->SetMessage(STRREF_PAZAAK_QUIT_FORFEIT);
             pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                           CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             break;
         }
         case 47:
@@ -348,7 +348,7 @@ inline void CSWGuiActivatedButton::SetActivated(BOOL bActivated)
 void CSWGuiPazaakCard::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
     CSWGuiButton::Load(pGFF, cStruct);
-    m_cHilite.m_cParams.SetPulsingAlpha(1, 0, 1);
+    m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
 }
 // PC 0x006D3230 GOG 0x006D2F90 Xbox 0x00095570
 void CSWGuiPazaakCard::SetCard(CPazaakCard cCard)
@@ -568,7 +568,7 @@ void CSWGuiPazaakCard::SetCard(CPazaakCard cCard)
 #endif
         break;
     }
-    m_cBorder.m_cParams.SetFillImage(cImage, 0);
+    m_cBorder.m_cParams.SetFillImage(cImage, FALSE);
 }
 // PC 0x006D3580 GOG 0x006D2C10 Xbox 0x000952A0
 void CSWGuiPazaakCard::Draw(float fElapsed)
@@ -750,7 +750,7 @@ void CSWGuiWagerPopup::Draw(float fElapsed)
 void CSWGuiPazaakStart::HandleWagerExit(int nWager)
 {
     m_pPazaak->m_nWager = nWager;
-    SetActiveControl(&m_cAvail[0], 0);
+    SetActiveControl(&m_cAvail[0], FALSE);
 }
 void CSWGuiPazaakStart::HandleQuitDialog(CSWGuiControl* pControl)  // PC 0x006D39E0 GOG 0x006D37B0 Xbox 0x00095B80
 {
@@ -901,14 +901,14 @@ int CSWGuiPazaakGame::RefreshDisplay()
         {
 #ifdef _XBOX
 #ifdef _XBOX
-            m_lblPlayerScore[nPlayerWin].m_cBorder.m_cParams.SetFillImage("pz_rounds_on", 0);
+            m_lblPlayerScore[nPlayerWin].m_cBorder.m_cParams.SetFillImage("pz_rounds_on", FALSE);
 #else
-            m_lblPlayerScore[nPlayerWin].m_cBorder.m_cParams.SetFillImage("lbl_winmark02", 0);
+            m_lblPlayerScore[nPlayerWin].m_cBorder.m_cParams.SetFillImage("lbl_winmark02", FALSE);
 #endif
 #else
             CResRef cMark("pz_rounds_on");
             m_lblPlayerScore[nPlayerWin].m_cBorder.m_cParams.SetFillImage(cMark,
-                                                                          0);
+                                                                          FALSE);
 #endif
         }
         int nNpcWin = GetPazaak()->m_cOpponent.m_nWins - 1;
@@ -916,13 +916,13 @@ int CSWGuiPazaakGame::RefreshDisplay()
         {
 #ifdef _XBOX
 #ifdef _XBOX
-            m_lblNpcScore[nNpcWin].m_cBorder.m_cParams.SetFillImage("pz_rounds_on", 0);
+            m_lblNpcScore[nNpcWin].m_cBorder.m_cParams.SetFillImage("pz_rounds_on", FALSE);
 #else
-            m_lblNpcScore[nNpcWin].m_cBorder.m_cParams.SetFillImage("lbl_winmark02", 0);
+            m_lblNpcScore[nNpcWin].m_cBorder.m_cParams.SetFillImage("lbl_winmark02", FALSE);
 #endif
 #else
             CResRef cMark("pz_rounds_on");
-            m_lblNpcScore[nNpcWin].m_cBorder.m_cParams.SetFillImage(cMark, 0);
+            m_lblNpcScore[nNpcWin].m_cBorder.m_cParams.SetFillImage(cMark, FALSE);
 #endif
         }
     }
@@ -1000,11 +1000,11 @@ void CSWGuiPazaakGame::ReconnectSidedeckButtons()
     {
         if (nLastCard >= 0)
         {
-            SetActiveControl(&m_cPlayerHand[nLastCard], 0);
+            SetActiveControl(&m_cPlayerHand[nLastCard], FALSE);
         }
         else
         {
-            SetActiveControl(NULL, 0);
+            SetActiveControl(NULL, FALSE);
         }
     }
 }
@@ -1140,7 +1140,7 @@ void CSWGuiPazaakGame::HandleForfeitButton(CSWGuiControl* pControl)
     pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                   CGuiInGame::COLOR_NEW_HIGHLIGHT);
     pMessageBox->SetMessage(STRREF_PAZAAK_CONFIRM_FORFEIT);
-    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
 }
 #endif
 // PC 0x006D46E0 GOG 0x006D44B0 Xbox 0x000992B0
@@ -1264,7 +1264,7 @@ void CSWGuiWagerPopup::HandleInputEvent(int nEvent, int nState)  // PC 0x006D495
             pMessageBox->SetMessage(STRREF_PAZAAK_QUIT_FORFEIT);
             pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                           CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             break;
         }
         case 47:
@@ -1339,7 +1339,7 @@ void CSWGuiTutorial::ShowHelp(unsigned long nHelpStrRef,
 #endif
         }
         SetMessage(nHelpStrRef);
-        m_pManager->AddPanel(this, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(this, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 
@@ -1378,24 +1378,24 @@ CSWGuiWagerPopup::CSWGuiWagerPopup(CSWGuiManager* pManager,
 #else
     StartLoadFromLayout("pazaakwager_p");
 #endif
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lblMaximum, "LBL_MAXIMUM", 1);
-    InitControl(m_lblWagerval, "LBL_WAGERVAL", 1);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lblMaximum, "LBL_MAXIMUM", TRUE);
+    InitControl(m_lblWagerval, "LBL_WAGERVAL", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblLess, "LBL_LESS", 1);
-    InitControl(m_lblMore, "LBL_MORE", 1);
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblWager, "LBL_WAGER", 1);
-    InitControl(m_lblQuit, "LBL_QUIT", 1);
+    InitControl(m_lblLess, "LBL_LESS", TRUE);
+    InitControl(m_lblMore, "LBL_MORE", TRUE);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblWager, "LBL_WAGER", TRUE);
+    InitControl(m_lblQuit, "LBL_QUIT", TRUE);
 #else
-    InitControl(m_btnLess, "BTN_LESS", 1);
-    InitControl(m_btnMore, "BTN_MORE", 1);
-    InitControl(m_btnWager, "BTN_WAGER", 1);
-    InitControl(m_btnQuit, "BTN_QUIT", 1);
+    InitControl(m_btnLess, "BTN_LESS", TRUE);
+    InitControl(m_btnMore, "BTN_MORE", TRUE);
+    InitControl(m_btnWager, "BTN_WAGER", TRUE);
+    InitControl(m_btnQuit, "BTN_QUIT", TRUE);
 #endif
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_lblBg, "LBL_BG", 1);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_lblBg, "LBL_BG", TRUE);
     StopLoadFromLayout();
 #ifdef _XBOX
     m_lblLess.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
@@ -1411,10 +1411,10 @@ CSWGuiWagerPopup::CSWGuiWagerPopup(CSWGuiManager* pManager,
                       (CSWGuiHandler)&CSWGuiWagerPopup::HandleButtonQuit);
     m_btnLess.m_fRepeatDelay = 1.0f / 15.0f;
     m_btnMore.m_fRepeatDelay = 1.0f / 15.0f;
-    m_btnLess.SetFocusable(0);
-    m_btnMore.SetFocusable(0);
-    m_btnWager.SetFocusable(0);
-    m_btnQuit.SetFocusable(0);
+    m_btnLess.SetFocusable(FALSE);
+    m_btnMore.SetFocusable(FALSE);
+    m_btnWager.SetFocusable(FALSE);
+    m_btnQuit.SetFocusable(FALSE);
 #endif
     CSWCCreature* pPlayer =
         g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
@@ -1480,23 +1480,23 @@ CSWGuiPazaakStart::CSWGuiPazaakStart(CSWGuiManager* pManager, int nWager,
 #else
     StartLoadFromLayout("pazaaksetup_p");
 #endif
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
 #ifdef _XBOX
-    InitControl(m_btnMove, "LBL_YTEXT", 1);
-    InitControl(m_btnAtext, "LBL_ATEXT", 1);
+    InitControl(m_btnMove, "LBL_YTEXT", TRUE);
+    InitControl(m_btnAtext, "LBL_ATEXT", TRUE);
 #else
-    InitControl(m_btnAtext, "BTN_ATEXT", 1);
-    InitControl(m_btnClearCards, "BTN_CLEARCARDS", 1);
+    InitControl(m_btnAtext, "BTN_ATEXT", TRUE);
+    InitControl(m_btnClearCards, "BTN_CLEARCARDS", TRUE);
 #endif
-    InitControl(m_lblLtext, "LBL_LTEXT", 1);
-    InitControl(m_lblRtext, "LBL_RTEXT", 1);
+    InitControl(m_lblLtext, "LBL_LTEXT", TRUE);
+    InitControl(m_lblRtext, "LBL_RTEXT", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblYbutton, "LBL_YBUTTON", 1);
-    InitControl(m_lblAbutton, "LBL_ABUTTON", 1);
-    InitControl(m_lblLbutton, "LBL_LBUTTON", 1);
-    InitControl(m_lblRbutton, "LBL_RBUTTON", 1);
-    InitControl(m_lblXbutton, "LBL_XBUTTON", 1);
-    InitControl(m_lblXtext, "LBL_XTEXT", 1);
+    InitControl(m_lblYbutton, "LBL_YBUTTON", TRUE);
+    InitControl(m_lblAbutton, "LBL_ABUTTON", TRUE);
+    InitControl(m_lblLbutton, "LBL_LBUTTON", TRUE);
+    InitControl(m_lblRbutton, "LBL_RBUTTON", TRUE);
+    InitControl(m_lblXbutton, "LBL_XBUTTON", TRUE);
+    InitControl(m_lblXtext, "LBL_XTEXT", TRUE);
 #endif
     char szChosenButton[16];
     char szChosenLabel[16];
@@ -1506,8 +1506,8 @@ CSWGuiPazaakStart::CSWGuiPazaakStart(CSWGuiManager* pManager, int nWager,
     {
         sprintf(&szChosenButton[10], "%d", i);
         sprintf(&szChosenLabel[10], "%d", i);
-        InitControl(m_cChosen[i], szChosenButton, 1);
-        InitControl(m_cChosen[i].m_lblCard, szChosenLabel, 1);
+        InitControl(m_cChosen[i], szChosenButton, TRUE);
+        InitControl(m_cChosen[i].m_lblCard, szChosenLabel, TRUE);
         m_cChosen[i].m_nID = i;
         m_cChosen[i].AddEvent(
 #ifdef _XBOX
@@ -1539,9 +1539,9 @@ CSWGuiPazaakStart::CSWGuiPazaakStart(CSWGuiManager* pManager, int nWager,
         sprintf(&szAvailButton[9], "%d%d", nRow, nColumn);
         sprintf(&szAvailLabel[9], "%d%d", nRow, nColumn);
         sprintf(&szAvailCount[12], "%d%d", nRow, nColumn);
-        InitControl(m_cAvail[i], szAvailButton, 1);
-        InitControl(m_cAvail[i].m_lblCard, szAvailLabel, 1);
-        InitControl(*pCount, szAvailCount, 1);
+        InitControl(m_cAvail[i], szAvailButton, TRUE);
+        InitControl(m_cAvail[i].m_lblCard, szAvailLabel, TRUE);
+        InitControl(*pCount, szAvailCount, TRUE);
         m_cAvail[i].m_nID = i;
         m_cAvail[i].AddEvent(
             GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiPazaakStart::OnAvailCardEntered);
@@ -1558,15 +1558,15 @@ CSWGuiPazaakStart::CSWGuiPazaakStart(CSWGuiManager* pManager, int nWager,
         pCount->m_bIgnoreMouse = 1;
 #endif
     }
-    InitControl(m_lblHelp, "LBL_HELP", 1);
+    InitControl(m_lblHelp, "LBL_HELP", TRUE);
     StopLoadFromLayout();
 #ifndef _XBOX
     m_btnAtext.AddEvent(GUIEVENT_ACTIVATE, this,
                          (CSWGuiHandler)&CSWGuiPazaakStart::HandleAcceptButton);
-    m_btnAtext.SetFocusable(0);
+    m_btnAtext.SetFocusable(FALSE);
     m_btnClearCards.AddEvent(GUIEVENT_ACTIVATE, this,
                              (CSWGuiHandler)&CSWGuiPazaakStart::ClearSideDeck);
-    m_btnClearCards.SetFocusable(0);
+    m_btnClearCards.SetFocusable(FALSE);
 #endif
 #ifndef _XBOX
     m_nBackground = PC_BACKGROUND_SUFFIX_PAZAAK;
@@ -1680,8 +1680,8 @@ void CSWGuiPazaakStart::OnPanelAdded()
     int i;
     if (m_pWagerPopup != NULL)
     {
-        SetActiveControl(NULL, 0);
-        m_pManager->AddPanel(m_pWagerPopup, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        SetActiveControl(NULL, FALSE);
+        m_pManager->AddPanel(m_pWagerPopup, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
     CSWPartyTable* pPartyTable =
         g_pAppManager->GetServerExoApp()->GetPartyTable();
@@ -1761,16 +1761,16 @@ void CSWGuiPazaakStart::OnPanelAdded()
         m_cAvail[i].SetMoveToControl(1, &m_cAvail[6 * (i / 6) + (i + 5) % 6]);
         m_cAvail[i].SetMoveToControl(3, &m_cAvail[6 * (i / 6) + (i + 1) % 6]);
     }
-    m_cAvail[AvailCardCount - 1].SetShown(0);
-    m_cAvail[AvailCardCount - 1].m_lblCard.SetShown(0);
-    m_lblAvailCount[AvailCardCount - 1].SetShown(0);
+    m_cAvail[AvailCardCount - 1].SetShown(FALSE);
+    m_cAvail[AvailCardCount - 1].m_lblCard.SetShown(FALSE);
+    m_lblAvailCount[AvailCardCount - 1].SetShown(FALSE);
     m_cAvail[17].SetMoveToControl(2, &m_cAvail[5]);
     m_cAvail[5].SetMoveToControl(0, &m_cAvail[17]);
     m_cAvail[22].SetMoveToControl(3, &m_cAvail[18]);
     m_cAvail[18].SetMoveToControl(1, &m_cAvail[22]);
     if (m_pWagerPopup == NULL)
     {
-        SetActiveControl(&m_cAvail[0], 0);
+        SetActiveControl(&m_cAvail[0], FALSE);
     }
     ShowDisabledButtons();
     unsigned long aHelp[3];
@@ -1813,7 +1813,7 @@ BOOL CSWGuiPazaakStart::AddChosenCard(int nAvail, int nSlot)  // PC 0x006D6190 G
         m_lblAvailCount[nAvail].m_cText.m_cParams.SetText(sCount);
     }
     CResRef cImage = m_cAvail[nAvail].m_cBorder.m_cParams.m_cFillImage;
-    m_cChosen[nSlot].m_cBorder.m_cParams.SetFillImage(cImage, 0);
+    m_cChosen[nSlot].m_cBorder.m_cParams.SetFillImage(cImage, FALSE);
     if (m_anAvailCount[nAvail] == 0)
     {
         m_cAvail[nAvail].SetDimmed(TRUE);
@@ -1859,7 +1859,7 @@ BOOL CSWGuiPazaakStart::RemoveChosenCard(int nSlot)  // PC 0x006D6390 GOG 0x006D
 #ifndef _XBOX
     m_cAvail[nCard].m_bDraggable = TRUE;
 #endif
-    m_cChosen[nSlot].m_cBorder.m_cParams.SetFillImage("", 0);
+    m_cChosen[nSlot].m_cBorder.m_cParams.SetFillImage("", FALSE);
     m_cChosen[nSlot].m_lblCard.m_cText.m_cParams.SetText("");
     return TRUE;
 }
@@ -2015,28 +2015,28 @@ CSWGuiPazaakGame::CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak,
 #else
     StartLoadFromLayout("pazaakgame_p");
 #endif
-    InitControl(m_lblPlayerName, "LBL_PLRNAME", 1);
-    InitControl(m_lblNpcName, "LBL_NPCNAME", 1);
-    InitControl(m_lblPlayerTotal, "LBL_PLRTOTAL", 1);
-    InitControl(m_lblNpcTotal, "LBL_NPCTOTAL", 1);
-    InitControl(m_lblPlayerSideDeck, "LBL_PLRSIDEDECK", 1);
-    InitControl(m_lblNpcSideDeck, "LBL_NPCSIDEDECK", 1);
-    InitControl(m_lblPlayerTurn, "LBL_PLRTURN", 1);
-    InitControl(m_lblNpcTurn, "LBL_NPCTURN", 1);
-    m_lblPlayerTurn.m_cBorder.m_cParams.SetFillImage("PZ_PLAYERLITEOFF", 0);
-    m_lblNpcTurn.m_cBorder.m_cParams.SetFillImage("PZ_PLAYERLITEOFF", 0);
-    InitControl(m_lblPlayerScore[0], "LBL_PLRSCORE0", 1);
-    InitControl(m_lblPlayerScore[1], "LBL_PLRSCORE1", 1);
-    InitControl(m_lblPlayerScore[2], "LBL_PLRSCORE2", 1);
-    InitControl(m_lblNpcScore[0], "LBL_NPCSCORE0", 1);
-    InitControl(m_lblNpcScore[1], "LBL_NPCSCORE1", 1);
-    InitControl(m_lblNpcScore[2], "LBL_NPCSCORE2", 1);
+    InitControl(m_lblPlayerName, "LBL_PLRNAME", TRUE);
+    InitControl(m_lblNpcName, "LBL_NPCNAME", TRUE);
+    InitControl(m_lblPlayerTotal, "LBL_PLRTOTAL", TRUE);
+    InitControl(m_lblNpcTotal, "LBL_NPCTOTAL", TRUE);
+    InitControl(m_lblPlayerSideDeck, "LBL_PLRSIDEDECK", TRUE);
+    InitControl(m_lblNpcSideDeck, "LBL_NPCSIDEDECK", TRUE);
+    InitControl(m_lblPlayerTurn, "LBL_PLRTURN", TRUE);
+    InitControl(m_lblNpcTurn, "LBL_NPCTURN", TRUE);
+    m_lblPlayerTurn.m_cBorder.m_cParams.SetFillImage("PZ_PLAYERLITEOFF", FALSE);
+    m_lblNpcTurn.m_cBorder.m_cParams.SetFillImage("PZ_PLAYERLITEOFF", FALSE);
+    InitControl(m_lblPlayerScore[0], "LBL_PLRSCORE0", TRUE);
+    InitControl(m_lblPlayerScore[1], "LBL_PLRSCORE1", TRUE);
+    InitControl(m_lblPlayerScore[2], "LBL_PLRSCORE2", TRUE);
+    InitControl(m_lblNpcScore[0], "LBL_NPCSCORE0", TRUE);
+    InitControl(m_lblNpcScore[1], "LBL_NPCSCORE1", TRUE);
+    InitControl(m_lblNpcScore[2], "LBL_NPCSCORE2", TRUE);
 #ifndef _XBOX
-    InitControl(m_lblFlipIcon, "LBL_FLIPICON", 1);
-    InitControl(m_lblFlipLegend, "LBL_FLIPLEGEND", 1);
-    InitControl(m_lblChangeIcon, "LBL_CHANGEICON", 1);
-    InitControl(m_lblChangeLegend, "LBL_CHANGELEGEND", 1);
-    InitControl(m_btnForfeitGame, "BTN_FORFEITGAME", 1);
+    InitControl(m_lblFlipIcon, "LBL_FLIPICON", TRUE);
+    InitControl(m_lblFlipLegend, "LBL_FLIPLEGEND", TRUE);
+    InitControl(m_lblChangeIcon, "LBL_CHANGEICON", TRUE);
+    InitControl(m_lblChangeLegend, "LBL_CHANGELEGEND", TRUE);
+    InitControl(m_btnForfeitGame, "BTN_FORFEITGAME", TRUE);
 #endif
     int i;
     {
@@ -2057,20 +2057,20 @@ CSWGuiPazaakGame::CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak,
             sprintf(&szNpcButton[7], "%d", i);
             sprintf(&szPlayerLabel[7], "%d", i);
             sprintf(&szNpcLabel[7], "%d", i);
-            InitControl(m_cPlayerBoard[i], szPlayerButton, 1);
-            InitControl(m_cPlayerBoard[i].m_lblCard, szPlayerLabel, 1);
+            InitControl(m_cPlayerBoard[i], szPlayerButton, TRUE);
+            InitControl(m_cPlayerBoard[i].m_lblCard, szPlayerLabel, TRUE);
 #ifdef _XBOX
-            InitControl(m_cNpcBoard[i], szNpcButton, 1);
-            InitControl(m_cNpcBoard[i].m_lblCard, szNpcLabel, 1);
+            InitControl(m_cNpcBoard[i], szNpcButton, TRUE);
+            InitControl(m_cNpcBoard[i].m_lblCard, szNpcLabel, TRUE);
 #else
-            InitControl(*pNpcCard, szNpcButton, 1);
-            InitControl(pNpcCard->m_lblCard, szNpcLabel, 1);
+            InitControl(*pNpcCard, szNpcButton, TRUE);
+            InitControl(pNpcCard->m_lblCard, szNpcLabel, TRUE);
 #endif
 #ifndef _XBOX
             pNpcCard->m_bIgnoreMouse = 1;
 #endif
 #ifndef _XBOX
-            m_cPlayerBoard[i].SetEnabled(0);
+            m_cPlayerBoard[i].SetEnabled(FALSE);
 #endif
 #ifndef _XBOX
             m_cPlayerBoard[i].m_bDraggable = FALSE;
@@ -2108,21 +2108,21 @@ CSWGuiPazaakGame::CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak,
             sprintf(&szFlipButton[8], "%d", i);
             sprintf(&szChangeButton[10], "%d", i);
 #endif
-            InitControl(m_cPlayerHand[i], szHandButton, 1);
-            InitControl(m_cPlayerHand[i].m_lblCard, szHandLabel, 1);
+            InitControl(m_cPlayerHand[i], szHandButton, TRUE);
+            InitControl(m_cPlayerHand[i].m_lblCard, szHandLabel, TRUE);
 #ifndef _XBOX
-            InitControl(m_btnFlip[i], szFlipButton, 1);
-            InitControl(*pChangeButton, szChangeButton, 1);
+            InitControl(m_btnFlip[i], szFlipButton, TRUE);
+            InitControl(*pChangeButton, szChangeButton, TRUE);
             m_btnFlip[i].m_nID = i;
             pChangeButton->m_nID = i;
 #endif
             m_cPlayerHand[i].m_nID = i;
 #ifdef _XBOX
-            InitControl(m_cNpcHand[i], szNpcHandButton, 1);
-            InitControl(m_cNpcHand[i].m_lblCard, szNpcHandLabel, 1);
+            InitControl(m_cNpcHand[i], szNpcHandButton, TRUE);
+            InitControl(m_cNpcHand[i].m_lblCard, szNpcHandLabel, TRUE);
 #else
-            InitControl(*pNpcCard, szNpcHandButton, 1);
-            InitControl(pNpcCard->m_lblCard, szNpcHandLabel, 1);
+            InitControl(*pNpcCard, szNpcHandButton, TRUE);
+            InitControl(pNpcCard->m_lblCard, szNpcHandLabel, TRUE);
 #endif
 #ifdef _XBOX
             m_cPlayerHand[i].AddEvent(
@@ -2147,24 +2147,24 @@ CSWGuiPazaakGame::CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak,
             pChangeButton->AddEvent(
                 GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPazaakGame::HandleChangeButtons);
             m_btnFlip[i].m_bFocusable = 0;
-            pChangeButton->SetFocusable(0);
+            pChangeButton->SetFocusable(FALSE);
 #endif
         }
     }
 #ifdef _XBOX
-    InitControl(m_lblXbutton, "LBL_XBUTTON", 1);
-    InitControl(m_btnContinue, "LBL_XTEXT", 1);
-    InitControl(m_lblYbutton, "LBL_YBUTTON", 1);
-    InitControl(m_btnStand, "LBL_YTEXT", 1);
-    InitControl(m_lblAbutton, "LBL_ABUTTON", 1);
-    InitControl(m_btnX, "LBL_ATEXT", 1);
-    InitControl(m_lblBbutton, "LBL_BBUTTON", 1);
-    InitControl(m_btnBlack, "LBL_BTEXT", 1);
-    InitControl(m_lblWbutton, "LBL_WBUTTON", 1);
-    InitControl(m_btnWhite, "LBL_WTEXT", 1);
+    InitControl(m_lblXbutton, "LBL_XBUTTON", TRUE);
+    InitControl(m_btnContinue, "LBL_XTEXT", TRUE);
+    InitControl(m_lblYbutton, "LBL_YBUTTON", TRUE);
+    InitControl(m_btnStand, "LBL_YTEXT", TRUE);
+    InitControl(m_lblAbutton, "LBL_ABUTTON", TRUE);
+    InitControl(m_btnX, "LBL_ATEXT", TRUE);
+    InitControl(m_lblBbutton, "LBL_BBUTTON", TRUE);
+    InitControl(m_btnBlack, "LBL_BTEXT", TRUE);
+    InitControl(m_lblWbutton, "LBL_WBUTTON", TRUE);
+    InitControl(m_btnWhite, "LBL_WTEXT", TRUE);
 #else
-    InitControl(m_btnContinue, "BTN_XTEXT", 1);
-    InitControl(m_btnStand, "BTN_YTEXT", 1);
+    InitControl(m_btnContinue, "BTN_XTEXT", TRUE);
+    InitControl(m_btnStand, "BTN_YTEXT", TRUE);
 #endif
     StopLoadFromLayout();
 #ifndef _XBOX
@@ -2177,11 +2177,11 @@ CSWGuiPazaakGame::CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak,
                         (CSWGuiHandler)&CSWGuiPazaakGame::HandleBlackButton);
     m_btnForfeitGame.AddEvent(GUIEVENT_ACTIVATE, this,
                               (CSWGuiHandler)&CSWGuiPazaakGame::HandleForfeitButton);
-    m_btnContinue.SetFocusable(0);
-    m_btnStand.SetFocusable(0);
-    m_btnX.SetFocusable(0);
-    m_btnBlack.SetFocusable(0);
-    m_btnForfeitGame.SetFocusable(0);
+    m_btnContinue.SetFocusable(FALSE);
+    m_btnStand.SetFocusable(FALSE);
+    m_btnX.SetFocusable(FALSE);
+    m_btnBlack.SetFocusable(FALSE);
+    m_btnForfeitGame.SetFocusable(FALSE);
 #endif
     CSWSCreature* pCreature =
         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidOpponent);
@@ -2238,7 +2238,7 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
             pMessageBox->SetMessage(STRREF_PAZAAK_CONFIRM_FORFEIT);
             pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                           CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             break;
         }
         case 41:
@@ -2400,7 +2400,7 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // PC 0x006D50F
                 pMessageBox->SetMessage(STRREF_PAZAAK_CONFIRM_FORFEIT);
                 pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                               CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             }
         }
     }
@@ -2631,7 +2631,7 @@ void CSWGuiPazaakGame::HandlePlayHandCard(int nIndex)
                 m_nState = STATE_PLAYER_SIDE_CARD_PLAYED;
                 m_fTimer = 0.4f;
                 m_cPlayerHand[nIndex].m_bSelectable = FALSE;
-                m_cPlayerHand[nIndex].SetActive(0);
+                m_cPlayerHand[nIndex].SetActive(FALSE);
                 RefreshDisplay();
                 ReconnectSidedeckButtons();
             }
@@ -2723,7 +2723,7 @@ void CSWGuiPazaakGame::OnPanelAdded()
 {
     StartNewGame();
 #ifdef _XBOX
-    SetActiveControl(&m_cPlayerHand[3], 0);
+    SetActiveControl(&m_cPlayerHand[3], FALSE);
 #endif
     CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CSWSCreature* pCreature =
@@ -2762,8 +2762,8 @@ int CSWGuiPazaakGame::DoGameSequence()
             nResult = 1;
             break;
         }
-        m_lblPlayerTurn.m_cBorder.m_cParams.SetFillImage("pz_playerliteon", 0);
-        m_lblNpcTurn.m_cBorder.m_cParams.SetFillImage("PZ_PLAYERLITEOFF", 0);
+        m_lblPlayerTurn.m_cBorder.m_cParams.SetFillImage("pz_playerliteon", FALSE);
+        m_lblNpcTurn.m_cBorder.m_cParams.SetFillImage("PZ_PLAYERLITEOFF", FALSE);
         g_pExoSound->PlayOneShotSound(m_szStartTurnSound, CExoSound::PRIORITY_GROUP_GUI, 0, 0, 0.0f, 0.0f);
         m_fTimer = 0.1f;
         m_nState = 2;
@@ -2802,8 +2802,8 @@ int CSWGuiPazaakGame::DoGameSequence()
         m_nState = 3;
 #ifndef _XBOX
         CSWGuiControl* pActive = GetActiveControl();
-        SetActiveControl(NULL, 0);
-        SetActiveControl(pActive, 0);
+        SetActiveControl(NULL, FALSE);
+        SetActiveControl(pActive, FALSE);
 #endif
         RefreshDisplay();
         break;
@@ -2856,8 +2856,8 @@ int CSWGuiPazaakGame::DoGameSequence()
             nResult = 1;
             break;
         }
-        m_lblPlayerTurn.m_cBorder.m_cParams.SetFillImage("pz_playerliteoff", 0);
-        m_lblNpcTurn.m_cBorder.m_cParams.SetFillImage("pz_playerliteon", 0);
+        m_lblPlayerTurn.m_cBorder.m_cParams.SetFillImage("pz_playerliteoff", FALSE);
+        m_lblNpcTurn.m_cBorder.m_cParams.SetFillImage("pz_playerliteon", FALSE);
         g_pExoSound->PlayOneShotSound(m_szStartTurnSound, CExoSound::PRIORITY_GROUP_GUI, 0, 0, 0.0f, 0.0f);
         m_fTimer = 0.1f;
         m_nState = 7;
@@ -2986,7 +2986,7 @@ int CSWGuiPazaakGame::DoGameSequence()
                                        CGuiInGame::COLOR_NEW_HIGHLIGHT);
         m_cMessageBox.SetCallback(
             this, (CSWGuiHandler)&CSWGuiPazaakGame::HandleEndDialog, NULL);
-        m_pManager->AddPanel(&m_cMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(&m_cMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         m_nState = 10;
         RefreshDisplay();
         break;
@@ -3067,7 +3067,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
                     NULL);
                 m_cMessageBox.SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                                CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                m_pManager->AddPanel(&m_cMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                m_pManager->AddPanel(&m_cMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             }
             else
             {
@@ -3078,7 +3078,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
                 pMessageBox->SetMessage(STRREF_PAZAAK_SELECT_TEN_CARDS);
                 pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                               CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             }
             break;
         case 40:
@@ -3094,7 +3094,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
             pMessageBox->SetMessage(STRREF_PAZAAK_QUIT_FORFEIT);
             pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                           CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             break;
         }
         case 42:
@@ -3128,7 +3128,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
             {
                 CSWGuiControl* pActive = m_pActiveControl;
                 m_bChosenActive = FALSE;
-                SetActiveControl(m_pChosenCards, 0);
+                SetActiveControl(m_pChosenCards, FALSE);
                 m_pChosenCards = pActive;
                 m_btnMove.m_cText.m_cParams.SetStrRef(STRREF_PAZAAK_ADD_CARD);
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
@@ -3139,7 +3139,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
             {
                 CSWGuiControl* pActive = m_pActiveControl;
                 m_bChosenActive = TRUE;
-                SetActiveControl(m_pChosenCards, 0);
+                SetActiveControl(m_pChosenCards, FALSE);
                 m_pChosenCards = pActive;
                 m_btnMove.m_cText.m_cParams.SetStrRef(STRREF_PAZAAK_REMOVE_CARD);
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
@@ -3181,7 +3181,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // PC 0x006D77
             pMessageBox->SetMessage(STRREF_PAZAAK_QUIT_FORFEIT);
             pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                           CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             break;
         }
         case 42:
@@ -3196,7 +3196,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // PC 0x006D77
             {
                 break;
             }
-            SetActiveControl(m_pAvailCards, 0);
+            SetActiveControl(m_pAvailCards, FALSE);
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             break;
         case 54:
@@ -3208,7 +3208,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // PC 0x006D77
             {
                 break;
             }
-            SetActiveControl(m_pChosenCards, 0);
+            SetActiveControl(m_pChosenCards, FALSE);
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             break;
         }
@@ -3236,7 +3236,7 @@ void CSWGuiPazaakStart::HandleStartDialog(CSWGuiControl* pControl)
             new CSWGuiPazaakGame(m_pManager, m_pPazaak, m_cTutorial.GetEnabled(),
                                  m_pPazaak->GetOpponent());
         m_pPazaak = NULL;
-        m_pManager->AddPanel(pGame, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pGame, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 // PC 0x006D8BE0 GOG 0x006D88D0
@@ -3253,7 +3253,7 @@ void CSWGuiPazaakStart::HandleAcceptButton(CSWGuiControl* pControl)
                 NULL);
             m_cMessageBox.SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                            CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_pManager->AddPanel(&m_cMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            m_pManager->AddPanel(&m_cMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         }
         else
         {
@@ -3264,7 +3264,7 @@ void CSWGuiPazaakStart::HandleAcceptButton(CSWGuiControl* pControl)
             pMessageBox->SetMessage(STRREF_PAZAAK_SELECT_TEN_CARDS);
             pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                           CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         }
     }
 }

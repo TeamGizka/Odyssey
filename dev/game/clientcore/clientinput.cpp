@@ -134,7 +134,7 @@ void CClientExoAppInternal::PerformLButtonDownAction(int nArg)  // PC 0x0066FD30
     {
         m_pSWGuiManager->SetSoftwareMouseCursor(
             m_pSWGuiManager->m_nMouseCursor,
-            m_pSWGuiManager->m_bCursorCentered != 0, 1);
+            m_pSWGuiManager->m_bCursorCentered != 0, TRUE);
     }
     bToggle = g_bMouseCameraRotateToggle;
     pOptions = g_pAppManager->GetClientExoApp()->GetClientOptions();
@@ -620,7 +620,7 @@ void CClientExoAppInternal::PerformLButtonUpAction()  // PC 0x00670A20 GOG 0x006
     {
         m_pSWGuiManager->SetSoftwareMouseCursor(
             m_pSWGuiManager->m_nMouseCursor,
-            m_pSWGuiManager->m_bCursorCentered != 0, 0);
+            m_pSWGuiManager->m_bCursorCentered != 0, FALSE);
     }
     bToggle = g_bMouseCameraRotateToggle;
     if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMouseLook != 0)
@@ -1053,7 +1053,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
                 pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetCallback(NULL, NULL, NULL);
                 pMessageBox->SetMessage(STRREF_PLAYER_DEAD);
-                m_pSWGuiManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                m_pSWGuiManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
                 }
             }
             if (!bHandled && !bRestoredCamera)
@@ -2102,12 +2102,12 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
         if (pControl != NULL)
         {
             CSWGuiControl* pParent = pControl->GetSelectableParent();
-            pControl->HandleMouseOver(0);
-            pControl->HandleFocusChange(0);
+            pControl->HandleMouseOver(FALSE);
+            pControl->HandleFocusChange(FALSE);
             if (pParent != NULL)
             {
-                pParent->HandleMouseOver(0);
-                pParent->HandleFocusChange(0);
+                pParent->HandleMouseOver(FALSE);
+                pParent->HandleFocusChange(FALSE);
             }
             CSWGuiManager* pSWGuiManager = m_pSWGuiManager;
 #ifndef _XBOX
@@ -2498,7 +2498,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
                     pMessageBox->SetAllowCancel(FALSE);
                     pMessageBox->SetCallback(NULL, NULL, NULL);
                     pMessageBox->SetMessage(STRREF_PLAYER_DEAD);
-                    m_pSWGuiManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                    m_pSWGuiManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
                 }
             }
         }

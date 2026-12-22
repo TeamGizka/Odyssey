@@ -729,7 +729,7 @@ int CSWVirtualMachineCommands::ExecuteCommandActionLockActions(int nCommand,
         if (nCommand == 483)
         {
             pObject->AsSWSObject()->AddUnlockObjectAction(oidTarget,
-                                                              OBJECT_INVALID, 0);
+                                                              OBJECT_INVALID, FALSE);
             return 0;
         }
         if (nCommand == 484)
@@ -1341,7 +1341,7 @@ int CSWVirtualMachineCommands::ExecuteCommandActionUseSkill(int nCommand,
     {
         pGameObject->AsSWSCreature()->UseSkill(nSkill, nSubSkill, oidTarget,
             Vector(0.0f, 0.0f, 0.0f),
-            pGameObject->AsSWSCreature()->GetArea()->GetId(), oidItemUsed, 0);
+            pGameObject->AsSWSCreature()->GetArea()->GetId(), oidItemUsed, FALSE);
     }
     return 0;
 }
@@ -20505,7 +20505,7 @@ int CSWVirtualMachineCommands::ExecuteCommandDisplayMessageBox(int nCommand, int
         pMessageBox->SetMessage((unsigned long)nStrRef);
         pMessageBox->m_bPausedGame = TRUE;
         g_pAppManager->GetClientExoApp()->SetPausedByCombat(TRUE, 12, FALSE);
-        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pMessageBox, 1, 0);
+        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pMessageBox, 1, FALSE);
     }
     return 0;
 }
@@ -20535,7 +20535,7 @@ int CSWVirtualMachineCommands::ExecuteCommandDisplayDatapad(int nCommand, int nA
             pDatapad->m_lblMessage.m_cText.m_cParams.SetFont("fnt_d16x16");
             pDatapad->SetMessage(sText);
             pDatapad->SetCallback(NULL, NULL, NULL);
-            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pDatapad, 1, 1);
+            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pDatapad, 1, TRUE);
             g_pAppManager->GetClientExoApp()->SetPausedByCombat(TRUE, 12, FALSE);
         }
     }

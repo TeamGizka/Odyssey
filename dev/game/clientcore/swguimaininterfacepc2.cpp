@@ -70,7 +70,7 @@ void CSWGuiMainInterfaceAction::StopSlide()  // Xbox 0x000D6F60
     m_fSlideTimer = 0.0f;
     m_lblIcon.m_cBorder.m_cParams = m_lblIconB.m_cBorder.m_cParams;
     m_lblIcon.SetExtent(m_cIconExtent);
-    m_lblIcon.SetVisible(1);
+    m_lblIcon.SetVisible(TRUE);
 }
 
 void CSWGuiMainInterfaceAction::Draw(float fElapsed)  // Xbox 0x000D6FA0
@@ -83,9 +83,9 @@ void CSWGuiMainInterfaceAction::Draw(float fElapsed)  // Xbox 0x000D6FA0
                                 CSWGuiDrawable::NO_COLOURING, false, 1.0f) != 0)
         {
             m_lblIconB.Draw(fElapsed);
-            m_lblIcon.SetVisible(1);
+            m_lblIcon.SetVisible(TRUE);
             m_lblIcon.Draw(fElapsed);
-            m_lblIcon.SetVisible(0);
+            m_lblIcon.SetVisible(FALSE);
             AurGUICloseViewport();
         }
         AurGUIStopLayer();
@@ -426,20 +426,20 @@ void CSWGuiMainInterfaceAction::SetIcon(const CResRef& cIcon, BOOL bEnabled,
             {
                 StopSlide();
             }
-            m_lblIconB.m_cBorder.m_cParams.SetFillImage(cIcon, 0);
+            m_lblIconB.m_cBorder.m_cParams.SetFillImage(cIcon, FALSE);
             CSWGuiExtent cExtent = m_cIconExtent;
             cExtent.m_nLeft = 0;
             cExtent.m_nTop = nSlide != 1 ? -cExtent.m_nHeight : cExtent.m_nHeight;
             m_lblIconB.SetExtent(cExtent);
             cExtent.m_nTop += cExtent.m_nHeight;
             m_lblIcon.SetExtent(cExtent);
-            m_lblIcon.SetVisible(0);
+            m_lblIcon.SetVisible(FALSE);
             m_fSlideTimer = 0.1f;
         }
         else
         {
             StopSlide();
-            m_lblIcon.m_cBorder.m_cParams.SetFillImage(cIcon, 0);
+            m_lblIcon.m_cBorder.m_cParams.SetFillImage(cIcon, FALSE);
         }
         m_nFadeSteps = 0;
     }
@@ -459,8 +459,8 @@ void CSWGuiMainInterfaceAction::SetIcon(const CResRef& cIcon,  // PC 0x006DD190 
 {
     if (cIcon != m_btnIcon.m_cBorder.m_cParams.m_cFillImage)
     {
-        m_btnIcon.m_cBorder.m_cParams.SetFillImage(cIcon, 0);
-        m_btnIcon.m_cHilite.m_cParams.SetFillImage(cIcon, 0);
+        m_btnIcon.m_cBorder.m_cParams.SetFillImage(cIcon, FALSE);
+        m_btnIcon.m_cHilite.m_cParams.SetFillImage(cIcon, FALSE);
         m_nFadeSteps = 0;
     }
 
@@ -481,12 +481,12 @@ void CSWGuiTargetActionMenu::SetFriend(BOOL bFriend, BOOL bPoisoned)  // PC 0x00
         if (bPoisoned)
         {
             CResRef cBar("POISON_BAR");
-            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, 0);
+            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, FALSE);
         }
         else
         {
             CResRef cBar("FRIEND_BAR");
-            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, 0);
+            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, FALSE);
         }
         sScroll = "lbl_miscroll_f";
     }
@@ -495,12 +495,12 @@ void CSWGuiTargetActionMenu::SetFriend(BOOL bFriend, BOOL bPoisoned)  // PC 0x00
         if (bPoisoned)
         {
             CResRef cBar("POISON_BAR");
-            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, 0);
+            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, FALSE);
         }
         else
         {
             CResRef cBar("ENEMY_BAR");
-            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, 0);
+            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, FALSE);
         }
         sScroll = "lbl_miscroll_h";
     }
@@ -509,7 +509,7 @@ void CSWGuiTargetActionMenu::SetFriend(BOOL bFriend, BOOL bPoisoned)  // PC 0x00
     {
         CResRef cScroll(sScroll);
         m_aActions[nAction].m_btnAction.m_cBorder.m_cParams.SetFillImage(
-            cScroll, 0);
+            cScroll, FALSE);
     }
 }
 #endif
@@ -624,12 +624,12 @@ void CSWGuiMainInterfaceChar::Show(BOOL bShow, unsigned char nState,
     if (bPicked)
     {
         m_aLabels[LABEL_BACK].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_TEXT;
-        m_aLabels[LABEL_PICKNPC].SetVisible(1);
+        m_aLabels[LABEL_PICKNPC].SetVisible(TRUE);
     }
     else
     {
         m_aLabels[LABEL_BACK].m_cBorder.m_cParams.m_vColor = m_vBackColor;
-        m_aLabels[LABEL_PICKNPC].SetVisible(0);
+        m_aLabels[LABEL_PICKNPC].SetVisible(FALSE);
     }
 #else
 // PC 0x006DD720 GOG 0x006DE940
@@ -1110,7 +1110,7 @@ void CSWGuiMainInterface::ShowActionIcon(int& nIcon, const CResRef& cIcon,
 
         CSWGuiLabel* pIcon = &m_aActionIcons[nIcon];
         nIcon++;
-        pIcon->SetVisible(1);
+        pIcon->SetVisible(TRUE);
     }
 }
 // PC 0x006DE4C0 GOG 0x006DF8F0 Xbox 0x000D85A0
@@ -1218,7 +1218,7 @@ void CSWGuiMainInterface::InitializeMap()
         {
             CResRef cMap(sMap);
             pBorder = &m_lblMap.m_cBorder.m_cParams;
-            pBorder->SetFillImage(cMap, 0);
+            pBorder->SetFillImage(cMap, FALSE);
         }
 #else
         m_lblMap.m_cBorder.m_cParams.SetFillImage(sMap, 0);
@@ -3796,7 +3796,7 @@ void CSWGuiMainInterfaceChar::Initialize(CSWGuiMainInterface* pMainInterface,
     pMainInterface->InitControl(m_aLabels[LABEL_PICKNPC], sControl, 1);
 #endif
 
-    m_aLabels[LABEL_LEVELUP].m_cBorder.m_cParams.SetPulsingAlpha(1, 0, 1);
+    m_aLabels[LABEL_LEVELUP].m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
     CSWGuiExtent cPortrait = m_aLabels[LABEL_CHAR].m_cExtent;
     CSWGuiExtent cExtent = m_cBuffLabel.m_cExtent;
     cExtent.m_nLeft -= cPortrait.m_nLeft;
@@ -3820,7 +3820,7 @@ void CSWGuiMainInterfaceChar::Initialize(CSWGuiMainInterface* pMainInterface,
 #endif
 #ifndef _XBOX
     m_cCharButton.m_nIndex = nCharacter;
-    m_cCharButton.SetFocusable(0);
+    m_cCharButton.SetFocusable(FALSE);
     m_cCharButton.AddEvent(GUIEVENT_ACTIVATE, pMainInterface,
         (PFNGUIEVENT)&CSWGuiMainInterface::OnCharacterClicked);
     m_cCharButton.AddEvent(GUIEVENT_RIGHT_CLICK, pMainInterface,

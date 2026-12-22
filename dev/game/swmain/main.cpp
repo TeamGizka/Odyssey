@@ -904,7 +904,7 @@ int ActivateRenderWindow()
         g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GAINFOCUS);
     CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     return g_pAurora->ResetGammaRamp(
-        pClientExoApp->GetClientOptions()->GetGammaSetting(), 0);
+        pClientExoApp->GetClientOptions()->GetGammaSetting(), FALSE);
 }
 // PC 0x00401EC0 GOG 0x00401EC0
 void HandleAltReturn(BOOL bActive, BOOL bMinimized)
@@ -1835,7 +1835,7 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // PC 0x00403840
         glGetFloatv(GL_COLOR_CLEAR_VALUE, fClearColor);
 
         HWND hOldRenderWnd = g_hRenderWnd;
-        g_pAurora->ShutDown(0, bWasFullScreen == FALSE);
+        g_pAurora->ShutDown(FALSE, bWasFullScreen == FALSE);
         g_hRenderWnd = NULL;
 
         CExoIni cIni;
@@ -2640,9 +2640,9 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // Xbox 0x000121
         fClearColor[2] = (float)((unsigned char*)&g_nClearColor)[2] / 255.0f;
         fClearColor[3] = (float)((unsigned char*)&g_nClearColor)[3] / 255.0f;
 
-        g_pAurora->ShutDown(0, 1);
+        g_pAurora->ShutDown(FALSE, TRUE);
         g_pAurora->Initialize(g_hWnd, g_hWnd, nWidth, nHeight, nBitsPerPixel,
-                              g_nDesiredFullScreenRefreshRate, 0,
+                              g_nDesiredFullScreenRefreshRate, FALSE,
                               nBitsPerPixel, nBitsPerPixel);
         SetupOpenGL();
         AurTextureRefreshAll();
@@ -2779,7 +2779,7 @@ int main()  // Xbox 0x00012560
         g_pAppManager->GetClientExoApp()->GetClientOptions()->ApplySoundOptions();
         g_pAurora->ResetGammaRamp(
             g_pAppManager->GetClientExoApp()->GetClientOptions()->GetGammaSetting(),
-            0);
+            FALSE);
         g_pAppManager->GetClientExoApp()->GetInGameGui()->SetStatusSummary(
             cParams.m_cStatusSummary);
         g_pExoInput->SetAutoCalInfo(cParams.GetAutoCalInfo());
@@ -2997,7 +2997,7 @@ void HandleLoadError(unsigned long nError)  // Xbox 0x00011C30
 {
     CSWGuiMessageBox* pBox = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
     pBox->ShowLoadError(nError);
-    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pBox, 1, 1);
+    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pBox, 1, TRUE);
     g_pExoInput->SetActive(TRUE);
     g_pAppManager->GetClientExoApp()->EnableInput();
     g_pAppManager->GetClientExoApp()->SetInputClass(2);

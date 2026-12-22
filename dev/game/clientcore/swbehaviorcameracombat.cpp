@@ -98,7 +98,7 @@ Vector CSWBehaviorCameraCombat::CalculateDesiredLocation(  // PC 0x0073F9C0 GOG 
     if (m_fTurn == 0.0f)
     {
         Vector vAcceleration(0.0f, m_fTurnAcceleration, 0.0f);
-        fTurn = m_Acceleration.Update(vAcceleration, fTimeStep, 1, 0, 0, 0)
+        fTurn = m_Acceleration.Update(vAcceleration, fTimeStep, TRUE, FALSE, FALSE, FALSE)
                     .m_vRate.m_fY;
     }
     else

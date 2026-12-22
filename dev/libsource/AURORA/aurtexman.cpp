@@ -4461,7 +4461,7 @@ int AurAddPalette(int nIndex, char* sName)
     int nBytesPerBlock;
     int nFaces = 1;
     unsigned char* pImage = AurGetImageWrapper(sName, &nWidth, &nHeight, &nBPP, &nCompressedSize, &nDataSize, &nTxiSize,
-                                               &nFormat, &fAlpha, &bProcessed, &nNumMipMaps, 0);
+                                               &nFormat, &fAlpha, &bProcessed, &nNumMipMaps, FALSE);
     if (pImage == NULL)
     {
         return -1;

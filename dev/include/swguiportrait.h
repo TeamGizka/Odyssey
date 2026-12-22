@@ -6,7 +6,7 @@
 static inline void SetPortraitImage(CSWGuiLabel* pLabel,
                                     const CResRef& cPortrait)
 {
-    pLabel->m_cBorder.m_cParams.SetFillImage(cPortrait, 0);
+    pLabel->m_cBorder.m_cParams.SetFillImage(cPortrait, FALSE);
 }
 
 #endif

@@ -7459,7 +7459,7 @@ BOOL CSWCMessage::HandleServerToPlayerTriggerUpdate_Add()
     else if (bAreaTransition)
     {
         pTrigger->AddToRenderList(CSWCTrigger::RENDER_AREA_TRANSITION);
-        pTrigger->DisplayTrigger(1);
+        pTrigger->DisplayTrigger(TRUE);
     }
     else
     {
@@ -9901,7 +9901,7 @@ BOOL CSWCMessage::HandleServerToPlayerLevelUpMessage(unsigned char nMinor)
         pInGameGui = g_pAppManager->GetClientExoApp()->GetInGameGui();
         if (pInGameGui != NULL)
         {
-            pInGameGui->SetLevelUpMode(0);
+            pInGameGui->SetLevelUpMode(FALSE);
         }
         break;
     }

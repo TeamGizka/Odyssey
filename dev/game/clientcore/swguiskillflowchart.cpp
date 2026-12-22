@@ -21,10 +21,10 @@ CSWGuiSkillFlow::CSWGuiSkillFlow()
         m_aSkills[i].m_cLeftImage.m_cParams.SetDrawStyle(1);
         m_aSkills[i].m_cLeftImage.m_cParams.SetAlignment(CSWGuiTextParams::ALIGNMENT_CENTER);
 #ifdef _XBOX
-        m_aSkills[i].m_cRightImage.m_cParams.SetImage("UIBIT_ABI_BACK", 0);
+        m_aSkills[i].m_cRightImage.m_cParams.SetImage("UIBIT_ABI_BACK", FALSE);
 #else
         CResRef cIndent("UIBIT_ABI_BACK");
-        m_aSkills[i].m_cRightImage.m_cParams.SetImage(cIndent, 0);
+        m_aSkills[i].m_cRightImage.m_cParams.SetImage(cIndent, FALSE);
 #endif
     }
     for (i = 0; i < 2; i++)
@@ -32,10 +32,10 @@ CSWGuiSkillFlow::CSWGuiSkillFlow()
         m_aArrows[i].m_cParams.SetDrawStyle(1);
         m_aArrows[i].m_cParams.SetAlignment(CSWGuiTextParams::ALIGNMENT_CENTER);
 #ifdef _XBOX
-        m_aArrows[i].m_cParams.SetImage("UIBIT_ABI_ARROW", 0);
+        m_aArrows[i].m_cParams.SetImage("UIBIT_ABI_ARROW", FALSE);
 #else
         CResRef cArrow("UIBIT_ABI_ARROW");
-        m_aArrows[i].m_cParams.SetImage(cArrow, 0);
+        m_aArrows[i].m_cParams.SetImage(cArrow, FALSE);
 #endif
     }
     for (i = 0; i < 3; i++)
@@ -914,20 +914,20 @@ CSWGuiSkillInfoBox::CSWGuiSkillInfoBox(CSWGuiManager* pManager)
         StartLoadFromLayout(resLayout);
     }
 #endif
-    InitControl(m_lbSkills, "LB_SKILLS", 1);
-    InitControl(m_lblMessage, "LBL_MESSAGE", 1);
+    InitControl(m_lbSkills, "LB_SKILLS", TRUE);
+    InitControl(m_lblMessage, "LBL_MESSAGE", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblOk, "LBL_OK", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblOk, "LBL_OK", TRUE);
 #else
-    InitControl(m_btnOk, "BTN_OK", 1);
+    InitControl(m_btnOk, "BTN_OK", TRUE);
 #endif
     StopLoadFromLayout();
 
-    m_lbSkills.SetScrollOnly(1);
+    m_lbSkills.SetScrollOnly(TRUE);
     m_lbSkills.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
 #ifndef _XBOX
-    m_lbSkills.SetEnabled(0);
+    m_lbSkills.SetEnabled(FALSE);
 #endif
     CSWGuiLabelHilight* pProto = m_lbSkills.m_pProtoItem->AsLabelHilight();
     int nWidth = m_lbSkills.GetItemWidth();
@@ -944,7 +944,7 @@ CSWGuiSkillInfoBox::CSWGuiSkillInfoBox(CSWGuiManager* pManager)
 #endif
     }
 #ifndef _XBOX
-    m_btnOk.SetFocusable(0);
+    m_btnOk.SetFocusable(FALSE);
     m_btnOk.AddEvent(GUIEVENT_ACTIVATE, this,
                      (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
 #endif
@@ -1023,7 +1023,7 @@ void CSWGuiSkillInfoBox::HandleInputEvent(int nEvent, int nState)
         case 45:
         case 46:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            SetToBeRemoved(0);
+            SetToBeRemoved(FALSE);
             m_pManager->PopModalPanel();
             if (m_pCallbackObject != NULL && m_pCallback != NULL)
             {
@@ -1053,7 +1053,7 @@ void CSWGuiSkillInfoBox::SetSkillList(const CExoArrayList<unsigned long>& lSkill
         lControls.Add(&m_aSkillEntries[i]);
     }
     m_lbSkills.AddControls(lControls, 0, 1, 0);
-    SetActiveControl(&m_lbSkills, 0);
+    SetActiveControl(&m_lbSkills, FALSE);
 }
 // PC 0x0073B1A0 GOG 0x0073AA80 Xbox 0x00101D20
 void CSWGuiSkillInfoBox::OnPanelRemoved()

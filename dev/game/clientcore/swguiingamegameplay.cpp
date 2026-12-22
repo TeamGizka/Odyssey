@@ -131,7 +131,7 @@ void CSWGuiInGameGameplay::OnKeyMap(CSWGuiControl* pControl)
     {
         CSWGuiInGameOptKeyMappings* pPanel =
             new CSWGuiInGameOptKeyMappings(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 #endif
 }
@@ -143,7 +143,7 @@ void CSWGuiInGameGameplay::OnMouse(CSWGuiControl* pControl)
     if (bSelected != FALSE)
     {
         CSWGuiOptionsMouse* pPanel = new CSWGuiOptionsMouse(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 #endif
 }
@@ -167,11 +167,11 @@ void CSWGuiInGameGameplay::SetDifficultyText()
     }
 
 #ifdef _XBOX
-    m_lblDiffLeft.SetVisible(1);
-    m_lblDiffRight.SetVisible(1);
+    m_lblDiffLeft.SetVisible(TRUE);
+    m_lblDiffRight.SetVisible(TRUE);
     if (m_nDifficulty == 0)
     {
-        m_lblDiffLeft.SetVisible(0);
+        m_lblDiffLeft.SetVisible(FALSE);
     }
     else
     {
@@ -179,20 +179,20 @@ void CSWGuiInGameGameplay::SetDifficultyText()
         EXOXBOXASSERT(p2DArrays->m_pDifficultyOptions != NULL);
         if (m_nDifficulty == p2DArrays->m_pDifficultyOptions->GetNumRows() - 2)
         {
-            m_lblDiffRight.SetVisible(0);
+            m_lblDiffRight.SetVisible(FALSE);
         }
     }
 #else
-    m_btnDiffLeft.SetVisible(1);
-    m_btnDiffRight.SetVisible(1);
+    m_btnDiffLeft.SetVisible(TRUE);
+    m_btnDiffRight.SetVisible(TRUE);
     if (m_nDifficulty == 0)
     {
-        m_btnDiffLeft.SetVisible(0);
+        m_btnDiffLeft.SetVisible(FALSE);
     }
     else if (m_nDifficulty ==
              g_pRules->m_p2DArrays->m_pDifficultyOptions->m_nNumRows - 2)
     {
-        m_btnDiffRight.SetVisible(0);
+        m_btnDiffRight.SetVisible(FALSE);
     }
 #endif
 }
@@ -217,7 +217,7 @@ void CSWGuiInGameGameplay::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
-    pListBox->SetSelectedControl(&m_lblDescription, 0);
+    pListBox->SetSelectedControl(&m_lblDescription, FALSE);
     BOOL bShowScrollIcon = pListBox->m_nContentHeight + pListBox->m_nPadding >
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
@@ -240,7 +240,7 @@ void CSWGuiInGameGameplay::SetDescription(unsigned long nStrRef)
     pLabel->SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     m_lbxDescription.AddControls(&pControl, 1, 0, 0, 0);
-    m_lbxDescription.SetSelectedControl(&m_lblDescription, 0);
+    m_lbxDescription.SetSelectedControl(&m_lblDescription, FALSE);
 #endif
 }
 // PC 0x00759780 GOG 0x007595A0
@@ -363,27 +363,27 @@ CSWGuiInGameGameplay::CSWGuiInGameGameplay(CSWGuiManager* pManager)
 {
 #ifdef _XBOX
     StartLoadFromLayout("optgameplay_x");
-    InitControl(m_btnDifficulty, "BTN_DIFFICULTY", 1);
-    InitControl(m_cbAutoLevelUp, "CB_LEVELUP", 1);
-    InitControl(m_cbAutoSave, "CB_AUTOSAVE", 1);
-    InitControl(m_cbReverse, "CB_REVERSE", 1);
-    InitControl(m_cbReverseInGame, "CB_REVERSE_INGAME", 1);
-    InitControl(m_cbCombatMovement, "CB_DISABLEMOVE", 1);
-    InitControl(m_cbEnableGuiFade, "CB_ENABLEGUIFADE", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbxDescription, "LB_DESC", 1);
-    InitControl(m_cbInvertCam, "CB_AUTOCENTER", 1);
-    InitControl(m_lblDiffRight, "LBL_DIFFICULTYRIGHT", 1);
-    InitControl(m_lblDiffLeft, "LBL_DIFFICULTYLEFT", 1);
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblSelect, "LBL_SELECT", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
+    InitControl(m_btnDifficulty, "BTN_DIFFICULTY", TRUE);
+    InitControl(m_cbAutoLevelUp, "CB_LEVELUP", TRUE);
+    InitControl(m_cbAutoSave, "CB_AUTOSAVE", TRUE);
+    InitControl(m_cbReverse, "CB_REVERSE", TRUE);
+    InitControl(m_cbReverseInGame, "CB_REVERSE_INGAME", TRUE);
+    InitControl(m_cbCombatMovement, "CB_DISABLEMOVE", TRUE);
+    InitControl(m_cbEnableGuiFade, "CB_ENABLEGUIFADE", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbxDescription, "LB_DESC", TRUE);
+    InitControl(m_cbInvertCam, "CB_AUTOCENTER", TRUE);
+    InitControl(m_lblDiffRight, "LBL_DIFFICULTYRIGHT", TRUE);
+    InitControl(m_lblDiffLeft, "LBL_DIFFICULTYLEFT", TRUE);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblSelect, "LBL_SELECT", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
     m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
     StopLoadFromLayout();
 
@@ -450,7 +450,7 @@ CSWGuiInGameGameplay::CSWGuiInGameGameplay(CSWGuiManager* pManager)
     m_cbReverseInGame.m_nIndex = STRREF_REVERSE_INGAME;
     m_cbCombatMovement.m_nIndex = STRREF_COMBAT_MOVEMENT;
 
-    SetActiveControl(&m_btnDifficulty, 0);
+    SetActiveControl(&m_btnDifficulty, FALSE);
     m_nDifficulty =
         g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel;
     SetDifficultyText();
@@ -484,27 +484,27 @@ CSWGuiInGameGameplay::CSWGuiInGameGameplay(CSWGuiManager* pManager)
     pToggleFade->m_bIsSelected = bGuiFade;
 #else
     StartLoadFromLayout("optgameplay_p");
-    InitControl(m_btnDifficulty, "BTN_DIFFICULTY", 1);
-    InitControl(m_cbAutoLevelUp, "CB_LEVELUP", 1);
-    InitControl(m_cbAutoSave, "CB_AUTOSAVE", 1);
-    InitControl(m_cbReverse, "CB_REVERSE", 1);
-    InitControl(m_cbReverseInGame, "CB_REVERSE_INGAME", 1);
-    InitControl(m_cbCombatMovement, "CB_DISABLEMOVE", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbxDescription, "LB_DESC", 1);
-    InitControl(m_cbInvertCam, "CB_INVERTCAM", 1);
-    InitControl(m_btnDiffRight, "BTN_DIFFRIGHT", 1);
-    InitControl(m_btnDiffLeft, "BTN_DIFFLEFT", 1);
-    InitControl(m_sliMouseSen, "SLI_MOUSESEN", 1);
-    InitControl(m_lblMouseSen, "LBL_MOUSESEN", 1);
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_btnDefault, "BTN_DEFAULT", 1);
-    InitControl(m_btnKeyMap, "BTN_KEYMAP", 1);
-    InitControl(m_btnMouse, "BTN_MOUSE", 1);
-    InitControl(m_alblBar[0], "LBL_BAR1", 1);
-    InitControl(m_alblBar[1], "LBL_BAR2", 1);
-    InitControl(m_alblBar[2], "LBL_BAR3", 1);
-    InitControl(m_alblBar[3], "LBL_BAR4", 1);
+    InitControl(m_btnDifficulty, "BTN_DIFFICULTY", TRUE);
+    InitControl(m_cbAutoLevelUp, "CB_LEVELUP", TRUE);
+    InitControl(m_cbAutoSave, "CB_AUTOSAVE", TRUE);
+    InitControl(m_cbReverse, "CB_REVERSE", TRUE);
+    InitControl(m_cbReverseInGame, "CB_REVERSE_INGAME", TRUE);
+    InitControl(m_cbCombatMovement, "CB_DISABLEMOVE", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbxDescription, "LB_DESC", TRUE);
+    InitControl(m_cbInvertCam, "CB_INVERTCAM", TRUE);
+    InitControl(m_btnDiffRight, "BTN_DIFFRIGHT", TRUE);
+    InitControl(m_btnDiffLeft, "BTN_DIFFLEFT", TRUE);
+    InitControl(m_sliMouseSen, "SLI_MOUSESEN", TRUE);
+    InitControl(m_lblMouseSen, "LBL_MOUSESEN", TRUE);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_btnDefault, "BTN_DEFAULT", TRUE);
+    InitControl(m_btnKeyMap, "BTN_KEYMAP", TRUE);
+    InitControl(m_btnMouse, "BTN_MOUSE", TRUE);
+    InitControl(m_alblBar[0], "LBL_BAR1", TRUE);
+    InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
+    InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
+    InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
     m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
     StopLoadFromLayout();
 
@@ -520,10 +520,10 @@ CSWGuiInGameGameplay::CSWGuiInGameGameplay(CSWGuiManager* pManager)
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterDiff);
     m_btnDifficulty.AddEvent(CSWGuiControl::EVENT_EXIT, this,
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnExitDiff);
-    m_btnDiffLeft.SetFocusable(0);
+    m_btnDiffLeft.SetFocusable(FALSE);
     m_btnDiffLeft.AddEvent(GUIEVENT_ACTIVATE, this,
                            (PFNGUIEVENT)&CSWGuiInGameGameplay::OnDifficultyLeft);
-    m_btnDiffRight.SetFocusable(0);
+    m_btnDiffRight.SetFocusable(FALSE);
     m_btnDiffRight.AddEvent(GUIEVENT_ACTIVATE, this,
                             (PFNGUIEVENT)&CSWGuiInGameGameplay::OnDifficultyRight);
     m_cbAutoLevelUp.AddEvent(GUIEVENT_ACTIVATE, this,
@@ -562,14 +562,14 @@ CSWGuiInGameGameplay::CSWGuiInGameGameplay(CSWGuiManager* pManager)
                                 (PFNGUIEVENT)&CSWGuiInGameGameplay::OnCombatMovement);
     m_cbCombatMovement.AddEvent(CSWGuiControl::EVENT_ENTER, this,
                                 (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterSlot);
-    m_btnKeyMap.SetFocusable(0);
+    m_btnKeyMap.SetFocusable(FALSE);
     m_btnKeyMap.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiInGameGameplay::OnKeyMap);
-    m_btnMouse.SetFocusable(0);
+    m_btnMouse.SetFocusable(FALSE);
     m_btnMouse.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiInGameGameplay::OnMouse);
-    m_btnBack.SetFocusable(0);
+    m_btnBack.SetFocusable(FALSE);
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
                        (PFNGUIEVENT)&CSWGuiPanel::OnBButtonPressed);
-    m_btnDefault.SetFocusable(0);
+    m_btnDefault.SetFocusable(FALSE);
     m_btnDefault.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiInGameGameplay::OnDefault);
 
     m_cbInvertCam.m_nIndex = STRREF_INVERT_CAMERA;
@@ -581,7 +581,7 @@ CSWGuiInGameGameplay::CSWGuiInGameGameplay(CSWGuiManager* pManager)
     m_btnMouse.m_nIndex = STRREF_MOUSE_OPTIONS;
     m_btnKeyMap.m_nIndex = STRREF_KEYMAP_OPTIONS;
 
-    SetActiveControl(&m_btnDifficulty, 0);
+    SetActiveControl(&m_btnDifficulty, FALSE);
     SetUpOptions();
 #endif
 }
