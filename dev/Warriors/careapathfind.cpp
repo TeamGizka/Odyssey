@@ -608,11 +608,7 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
     vFrom = vStart;
     vTo = vEnd;
     BOOL bNoPlaceables = fWidth >= 0.0f && NoPlaceablesOnLine(vFrom, vTo, fWidth, &cPlaceableInfo, FALSE, oidIgnore);
-    if (oidIgnore == CObjectId::INVALID_OID)
-    {
-        bNoCreatures = fWidth > 0.0f && NoCreaturesOnLine(vFrom, vTo, NULL, oidIgnore, TRUE, FALSE, NULL, TRUE, &cCreatureInfo);
-    }
-    else
+    if (oidIgnore != CObjectId::INVALID_OID)
     {
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidIgnore);
         if (pObject == NULL || !pObject->AsCCreature() || (pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_NO_COLLIDE)) || bTestOnly ||
@@ -625,6 +621,10 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
         {
             bNoCreatures = fWidth > 0.0f && NoCreaturesOnLine(vFrom, vTo, NULL, oidIgnore, TRUE, FALSE, NULL, TRUE, &cCreatureInfo);
         }
+    }
+    else
+    {
+        bNoCreatures = fWidth > 0.0f && NoCreaturesOnLine(vFrom, vTo, NULL, oidIgnore, TRUE, FALSE, NULL, TRUE, &cCreatureInfo);
     }
     if (pHitInfo && pHitInfo->m_nReserved104 && oidIgnore != CObjectId::INVALID_OID)
         bNoTriggers = NoTriggersOnLine(vFrom, vTo, oidIgnore, &cTriggerInfo);
