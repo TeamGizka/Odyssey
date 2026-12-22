@@ -79,6 +79,7 @@ public:
     int SetOrientation(const Quaternion& qOrientation);
     void SetDecalTint(const Vector& vTint);
     BOOL IsAnimationPlaying(unsigned short nAnimation);
+    CObjectId GetOwner() { return m_oidOwner; }
 
     CResRef m_cResRef;                      // +4
     CAnimBaseEnvMap m_cEnvMap;              // +20
