@@ -595,8 +595,15 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
 
     Vector vCollision(0.0f, 0.0f, 0.0f);
     int bFound = FALSE;
-    int bDone = FALSE;
-    if (fT0 != 0.0f)
+    if (fT0 == 0.0f)
+    {
+        if (DistTrianglePoint(pTriangle, vNormal, vStart, &vCollision) <= fRadius)
+        {
+            fFoundT = fT0;
+            bFound = TRUE;
+        }
+    }
+    else
     {
         Vector vPlanePoint = vStart + vVelocity * fT0;
         vPlanePoint -= vNormal * fRadius;
@@ -604,22 +611,12 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
         {
             fFoundT = fT0;
             vCollision = vPlanePoint;
-            bDone = TRUE;
+            bFound = TRUE;
         }
     }
-    else if (DistTrianglePoint(pTriangle, vNormal, vStart, &vCollision) <= fRadius)
-    {
-        fFoundT = fT0;
-        bDone = TRUE;
-    }
 
-    if (!bDone)
+    if (!bFound && fLength > 0.0f)
     {
-        if (fLength <= 0.0f)
-        {
-            return 0;
-        }
-
         float fVelocitySquared = vVelocity * vVelocity;
         float fNewT;
         for (int nVertex = 0; nVertex < 3; nVertex++)
@@ -636,11 +633,12 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
             }
         }
 
-        for (int nEdge = 0; nEdge < 3 && !bDone; nEdge++)
+        Vector vEdge;
+        Vector vBaseToStart;
+        for (int nEdge = 0; nEdge < 3; nEdge++)
         {
             int nNext = (nEdge == 2) ? 0 : nEdge + 1;
             Vector& vBase = pTriangle[nEdge];
-            Vector vEdge;
             vEdge = pTriangle[nNext] - vBase;
             float fEdgeSquared = vEdge * vEdge;
             if (fEdgeSquared == 0.0f)
@@ -648,7 +646,6 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
                 continue;
             }
 
-            Vector vBaseToStart;
             vBaseToStart = vStart - vBase;
             float fEdgeDotBaseToStart = vBaseToStart * vEdge;
             Vector vVelocityCross;
@@ -674,15 +671,16 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
                         if (vAway * vDirection <= 0.0f)
                         {
                             fFoundT = 0.0f;
-                            bDone = TRUE;
+                            bFound = TRUE;
+                            break;
                         }
                     }
                 }
             }
             else if (fNewT >= 0.0f && fNewT <= 1.0f)
             {
-                Vector vAtT = vStart + vVelocity * fNewT;
-                float fF = ((vAtT - vBase) * vEdge) / fEdgeSquared;
+                vBaseToStart = vStart + vVelocity * fNewT - vBase;
+                float fF = (vBaseToStart * vEdge) / fEdgeSquared;
                 if (fF <= 1.0f && fF >= 0.0f)
                 {
                     fFoundT = fNewT;
@@ -691,13 +689,12 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
                 }
             }
         }
-
-        if (!bDone && !bFound)
-        {
-            return 0;
-        }
     }
 
+    if (!bFound)
+    {
+        return 0;
+    }
     fT = fFoundT * fLength;
     if (pvPoint)
     {
@@ -933,7 +930,8 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, flo
         vMove.m_fZ = 0.0f;
     }
     vDirection = fastnormalize(vMove);
-    Vector vSide = fastnormalize(cross(Vector(0.0f, 0.0f, 1.0f), vDirection));
+    Vector vUp(0.0f, 0.0f, 1.0f);
+    Vector vSide = fastnormalize(cross(vUp, vDirection));
 
     Vector vForward = vDirection * (fRadius + 0.1f);
     Vector vOffset = vSide * (fRadius + 0.1f);
@@ -2653,8 +2651,12 @@ int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd,
         case CWalkHitInfo::CHECK_LINE_OF_SIGHT:
             nMask = GetLOSMaterialMask();
             break;
+        case CWalkHitInfo::CHECK_NOT_LINE_OF_SIGHT:
+            nMask = GetLOSMaterialMask();
+            bMatchMask = FALSE;
+            break;
         case CWalkHitInfo::CHECK_DRIVABLE:
-            nMask = m_nDrivableMaterialMask;
+            nMask = GetDrivableMaterialMask();
             break;
         case CWalkHitInfo::CHECK_NOT_DRIVABLE:
             nMask = GetDrivableMaterialMask();
@@ -2662,10 +2664,6 @@ int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd,
             break;
         case CWalkHitInfo::CHECK_ALL_MATERIALS:
             nMask = m_nAllMaterialsMask;
-            break;
-        case CWalkHitInfo::CHECK_NOT_LINE_OF_SIGHT:
-            nMask = m_nLOSMaterialMask;
-            bMatchMask = FALSE;
             break;
         default:
             return 1;
@@ -2713,7 +2711,8 @@ int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd,
             vLocalEnd.m_fZ = 0.0f;
             vLocalStart.m_fZ = 0.0f;
             avTriangle[0].m_fZ = avTriangle[1].m_fZ = avTriangle[2].m_fZ = 0.0f;
-            vNormal = Vector(0.0f, 0.0f, 1.0f);
+            vNormal.m_fX = vNormal.m_fY = 0.0f;
+            vNormal.m_fZ = 1.0f;
         }
         else
         {
@@ -2731,10 +2730,10 @@ int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd,
             fT >= 0.0f && fT < fClosest)
         {
             vHitPosition = vContactPoint;
-            vHitNormal = vContactNormal;
             fClosest = fT;
             nHitFace = nFace;
             nIntersectionType = CWalkHitInfo::INTERSECTION_CORNER;
+            vHitNormal = vContactNormal;
             if (fT == 0.0f)
             {
                 break;
@@ -2742,22 +2741,21 @@ int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd,
         }
     }
 
-    if (nIntersectionType == 0)
+    if (nIntersectionType != 0)
     {
-        return 1;
+        if (pHitInfo)
+        {
+            vHitPosition = LocalToWorld(vHitPosition);
+            vHitNormal = fastnormalize(vHitNormal);
+            vHitNormal = NormalLocalToWorld(vHitNormal);
+            pHitInfo->m_fHitDistance = fClosest;
+            pHitInfo->m_nFace = nHitFace;
+            pHitInfo->SetHitInfo(CWalkHitInfo::FAILURE_BLOCKED, vHitPosition, vHitNormal, vStart, vEnd,
+                                 CWalkHitInfo::INTERSECTION_LINE, NormalLocalToWorld(GetTriangleNormal(nHitFace)));
+        }
+        return 0;
     }
-
-    if (pHitInfo)
-    {
-        vHitPosition = LocalToWorld(vHitPosition);
-        vHitNormal = fastnormalize(vHitNormal);
-        vHitNormal = NormalLocalToWorld(vHitNormal);
-        pHitInfo->m_fHitDistance = fClosest;
-        pHitInfo->m_nFace = nHitFace;
-        pHitInfo->SetHitInfo(CWalkHitInfo::FAILURE_BLOCKED, vHitPosition, vHitNormal, vStart, vEnd,
-                             CWalkHitInfo::INTERSECTION_LINE, NormalLocalToWorld(GetTriangleNormal(nHitFace)));
-    }
-    return 0;
+    return 1;
 }
 
 // PC 0x0041FE70
