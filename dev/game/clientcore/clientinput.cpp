@@ -1138,7 +1138,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             SetInputClass(INPUT_CLASS_GAME, 1);
         }
         break;
-    case INPUT_EVENT_PREVIOUS_TARGET:
+    case INPUT_EVENT_NEXT_TARGET:
     case INPUT_EVENT_SELECT_NEXT:
         if (nValue != 0)
         {
@@ -1162,7 +1162,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             }
         }
         break;
-    case INPUT_EVENT_NEXT_TARGET:
+    case INPUT_EVENT_PREVIOUS_TARGET:
     case INPUT_EVENT_SELECT_PREVIOUS:
         if (nValue != 0)
         {
@@ -2580,7 +2580,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
             SetInputClass(INPUT_CLASS_GAME, 1);
         }
         break;
-    case INPUT_EVENT_PREVIOUS_TARGET:
+    case INPUT_EVENT_NEXT_TARGET:
         if (nValue != 0)
         {
             if (g_pAppManager->GetClientExoApp()->GetInGameGui() != NULL)
@@ -2603,7 +2603,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
             }
         }
         break;
-    case INPUT_EVENT_NEXT_TARGET:
+    case INPUT_EVENT_PREVIOUS_TARGET:
         if (nValue != 0)
         {
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMainInterface != NULL)

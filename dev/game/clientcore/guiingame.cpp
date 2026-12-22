@@ -6685,8 +6685,8 @@ void CGuiInGame::SetDialogAnimations()
         }
     }
 
-    BOOL bSpeaker = FALSE;
     BOOL bListener = FALSE;
+    BOOL bSpeaker = FALSE;
     for (i = 0; i < m_nDialogAnimations; ++i)
     {
         unsigned long oidObject = m_pDialogAnimations[i];
@@ -6706,9 +6706,9 @@ void CGuiInGame::SetDialogAnimations()
             }
         }
         if (oidObject == m_oidDialogObject2)
-            bSpeaker = TRUE;
-        if (oidObject == m_oidDialogObject1)
             bListener = TRUE;
+        if (oidObject == m_oidDialogObject1)
+            bSpeaker = TRUE;
         if (!bFound || nAnimation != nPreviousAnimation)
         {
             if (pObject->AsSWCCreature() != 0)
@@ -6796,7 +6796,7 @@ void CGuiInGame::SetDialogAnimations()
         }
     }
 
-    if (!bSpeaker)
+    if (!bListener)
     {
         unsigned long oidObject = m_oidDialogObject2;
         CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidObject);
@@ -6816,7 +6816,7 @@ void CGuiInGame::SetDialogAnimations()
                 pObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_DIALOG_LISTEN_INJURED, 0, 0);
         }
     }
-    if (!bListener)
+    if (!bSpeaker)
     {
         unsigned long oidObject = m_oidDialogObject1;
         CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidObject);
