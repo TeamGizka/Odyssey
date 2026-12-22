@@ -186,7 +186,7 @@ public:
     BOOL GetConversationAlienVOSkip() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetConversationAlienVOSkip(); } return FALSE; }
     BOOL GetConversationInterruptable() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetConversationInterruptable(); } return TRUE; } // PC 0x004D8EB0
     BOOL HasConversationPlayer() { if (GetCGameObject_AI()) { CConversation* pConversation = GetCGameObject_AI()->m_pConversation; if (pConversation) { return pConversation->m_oidPlayer != 0xFFFFFFFF; } } return FALSE; } // PC 0x004D8F10
-    //
+    BOOL IsInConversation() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_pConversation != NULL; } return FALSE; }
     //
     //
     //

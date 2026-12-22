@@ -744,7 +744,7 @@ BOOL CConversation::HandleReply(int bPlayer, CGameObject* pOwner, unsigned long 
 
     RunScript(pOwner, m_pReplies[nReplyIndex].m_sScript);
 
-    if (!pOwner->GetCGameObject_AI() || !pOwner->GetCGameObject_AI()->m_pConversation)
+    if (!pOwner->IsInConversation())
     {
         return FALSE;
     }
@@ -1045,10 +1045,11 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
     unsigned long nMaxReplies = m_pEntries[m_nCurrentEntry].m_nReplies + 1;
     CExoLocString* pReplies = new CExoLocString[nMaxReplies];
     unsigned long* pReplyIndices = new unsigned long[nMaxReplies];
+    pReplyIndices[0] = (unsigned long)-1;
 
     RunScript(pOwner, m_pEntries[m_nCurrentEntry].m_sScript);
 
-    if (!pOwner->GetCGameObject_AI() || !pOwner->GetCGameObject_AI()->m_pConversation)
+    if (!pOwner->IsInConversation())
     {
         delete[] pReplyIndices;
         delete[] pReplies;
@@ -1067,11 +1068,7 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
     }
     m_nConversationNumber = nConversationNumber;
 
-    BOOL bNoReplies = TRUE;
-    if (nReplies != 1 && (nReplies != 2 || pReplies[1].m_dwStringRef != STRREF_INVALID || !pReplies[1].m_sString.IsEmpty()))
-    {
-        bNoReplies = FALSE;
-    }
+    BOOL bNoReplies = (nReplies == 1 || (nReplies == 2 && pReplies[1].m_dwStringRef == STRREF_INVALID && pReplies[1].m_sString.IsEmpty()));
 
     BOOL bResult;
     if (m_oidPlayer != OBJECT_INVALID && !bNoReplies)
@@ -1093,12 +1090,7 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
         RunScript(pOwner, m_pEntries[m_nCurrentEntry].m_sScriptCamReplies);
 
         bResult = TRUE;
-        if (nReplies <= 1)
-        {
-            m_bEndOfConversation = TRUE;
-            DisplayConversationReplies(pReplies, pReplyIndices, 1, m_oidCurrentPlayer);
-        }
-        else
+        if (nReplies > 1)
         {
             if (nReplies == 2 &&
                 m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[pReplyIndices[1]].m_nIndex].m_nEntries == 0 &&
@@ -1108,19 +1100,24 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
             }
             DisplayConversationReplies(pReplies + 1, pReplyIndices + 1, nReplies - 1, m_oidCurrentPlayer);
         }
+        else
+        {
+            m_bEndOfConversation = TRUE;
+            DisplayConversationReplies(pReplies, pReplyIndices, 1, m_oidCurrentPlayer);
+        }
     }
-    else if (nReplies <= 1)
-    {
-        m_bEndOfConversation = TRUE;
-        bResult = pOwner->ReplyConversation(m_oidPlayer != OBJECT_INVALID, pReplyIndices[0], FALSE, m_nCurrentEntry);
-    }
-    else
+    else if (nReplies > 1)
     {
         if (nReplies == 2 && m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[pReplyIndices[1]].m_nIndex].m_nEntries == 0)
         {
             m_bEndOfConversation = TRUE;
         }
         bResult = pOwner->ReplyConversation(m_oidPlayer != OBJECT_INVALID, pReplyIndices[1], FALSE, m_nCurrentEntry);
+    }
+    else
+    {
+        m_bEndOfConversation = TRUE;
+        bResult = pOwner->ReplyConversation(m_oidPlayer != OBJECT_INVALID, pReplyIndices[0], FALSE, m_nCurrentEntry);
     }
 
     delete[] pReplyIndices;
@@ -1186,6 +1183,9 @@ void CConversation::ModifyNonConversationGUIs(int bVisible)
     }
 }
 
+//
+//
+//
 //
 //
 //
