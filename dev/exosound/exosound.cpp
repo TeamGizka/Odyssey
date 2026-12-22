@@ -2000,7 +2000,8 @@ void CExoSound::SetParameter(CSoundCue* pCue, CExoString sParameter, float fValu
         {
             float fPitch = g_pExoSound->m_fSlowModePitch;
             unsigned int nFrequency = SOUNDAPI_GetParam(pPCCue->m_nNotification, SOUND_PARAM_BASE_FREQUENCY);
-            SOUNDAPI_SetParam(pPCCue->m_nNotification, SOUND_PARAM_FREQUENCY, (int)((fPitch * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency));
+            nFrequency = (int)((fPitch * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency);
+            SOUNDAPI_SetParam(pPCCue->m_nNotification, SOUND_PARAM_FREQUENCY, nFrequency);
         }
     }
     else if (!_stricmp(szParameter, "Volume"))
@@ -2533,7 +2534,6 @@ void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
     }
 }
 
-//
 //
 //
 //
