@@ -3326,11 +3326,11 @@ BOOL CCreature::CheckHexGrid()
 {
     BOOL bValid = TRUE;
 
-    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
     {
-        bValid = m_bHexGridValid;
+        return bValid;
     }
-
+    bValid = m_bHexGridValid;
     return bValid;
 }
 
