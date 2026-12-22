@@ -4846,12 +4846,7 @@ MdlNodeTriMesh::MdlNodeTriMesh(char* sName)
     m_nNodeType = MDLNODE_TRIMESH_ID;
     m_nPrimitiveType = 3;
     m_fAlpha = 1.0f;
-    m_bHasUVAnimInfo = 0;
-    m_bLightMapped = 0;
-    m_bBackground = 0;
-    m_bBeaming = 0;
-    m_bRender = 1;
-    m_bReserved75 = 0;
+    m_nFlags = MDLNODE_TRIMESH_FLAGS_DEFAULT;
 }
 // PC 0x005B4050
 Part* MdlNodeWeaponTrail::InternalCreateInstance()

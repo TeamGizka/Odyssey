@@ -609,6 +609,9 @@ struct VertexStreams
     int m_anPoolIndex[4];
 };
 
+// m_nFlags of a new mesh: m_bRender set, the other flags and m_bReserved75 clear (name inferred)
+#define MDLNODE_TRIMESH_FLAGS_DEFAULT 0x0010
+
 class MdlNodeTriMesh : public MdlNode
 {
 public:
@@ -659,12 +662,21 @@ public:
     float m_fSphereRadius;
     Vector m_vSphereCenter;
     int m_nTransparencyHint;
-    unsigned char m_bHasUVAnimInfo : 1;
-    unsigned char m_bLightMapped : 1;
-    unsigned char m_bBackground : 1;
-    unsigned char m_bBeaming : 1;
-    unsigned char m_bRender : 1;
-    char m_bReserved75;
+    // the flag byte and the byte behind it are one 16-bit unit: the constructor stores them as one word
+    // (PC 0x005B4100 +0x144, Mac the same), the getters read the byte (0x0059DE60..0x0059DEA0)
+    union
+    {
+        struct
+        {
+            unsigned char m_bHasUVAnimInfo : 1;
+            unsigned char m_bLightMapped : 1;
+            unsigned char m_bBackground : 1;
+            unsigned char m_bBeaming : 1;
+            unsigned char m_bRender : 1;
+            char m_bReserved75;
+        };
+        unsigned short m_nFlags;
+    };
     unsigned short m_nShadow;
     char m_sTexture1[32];
     int m_nIndexCount;
