@@ -2564,7 +2564,10 @@ unsigned long CGameObject_AI::AIActionPlaySound(CAIActionNode* pNode)
     }
     else if (pNode->GetNumParams() == 4 && pNode->m_apParam[1] != NULL && pNode->m_apParam[2] != NULL && pNode->m_apParam[3] != NULL)
     {
-        Vector vPosition = *(Vector*)&pNode->m_apParam[1];
+        Vector vPosition;
+        memcpy(&vPosition.m_fX, &pNode->m_apParam[1], sizeof(float));
+        memcpy(&vPosition.m_fY, &pNode->m_apParam[2], sizeof(float));
+        memcpy(&vPosition.m_fZ, &pNode->m_apParam[3], sizeof(float));
         g_pExoSound->Play3DOneShotCue(sSound, vPosition, (unsigned long)-1);
     }
     else
@@ -3172,9 +3175,6 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     {
         bPlayHello = FALSE;
     }
-//
-//
-//
 //
 //
 //

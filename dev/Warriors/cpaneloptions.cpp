@@ -5147,9 +5147,15 @@ void CPanelOptionsFeedback::WriteOptions()
                 break;
             case 0x12342:
             {
+                int nLanguage;
                 CTlkFile* pTlkFile = g_pExoBase->GetTlkTable()->m_pTlkFile[0];
-                CGameOptions* pGameOptions = g_pAppBase->GetGameOptions();
-                pGameOptions->m_bGore = (pTlkFile != NULL && pTlkFile->m_header.LanguageType == 0) ? bToggled : FALSE;
+                if (pTlkFile)
+                    nLanguage = pTlkFile->m_header.LanguageType;
+                else
+                    nLanguage = -1;
+                if (nLanguage != 0)
+                    bToggled = FALSE;
+                g_pAppBase->GetGameOptions()->m_bGore = bToggled;
                 break;
             }
             case 0xA81E:
@@ -5271,9 +5277,6 @@ CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
     pHelpBar->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
-//
-//
-//
 // PC 0x005730B0
 void CPanelOptionsControl::OnBackButton(CGuiControl* pControl, long nParam)
 {
@@ -5544,9 +5547,6 @@ void CPanelOptionsControl::GetOptionText(int nOption, char* pText)
     }
 }
 
-//
-//
-//
 //
 //
 //

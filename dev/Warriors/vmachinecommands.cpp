@@ -5199,8 +5199,8 @@ int CVirtualMachineCommands::ExecuteCommandDisableSoundSet(int nCommandId, int n
 int CVirtualMachineCommands::ExecuteCommandDisplayFloatyFeedback(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    CExoString sUnused1;
-    CExoString sUnused2;
+    STR_RES strRes;
+    CExoString sString;
     CGameObject* pObject;
     unsigned int oidObject;
     int nStrRef;

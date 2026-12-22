@@ -5889,11 +5889,16 @@ void CExoResMan::RemoveRimsToBeRemoved()
                 !(m_aRimsToBeRemoved[i] == "HD0:\\Data\\mmenu-a"))
             {
                 g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Rim Supposed to have 0 Demands!");
-                continue;
+            }
+            else
+            {
+                m_aRimsToBeRemoved.DelIndex(i);
             }
         }
-
-        m_aRimsToBeRemoved.DelIndex(i);
+        else
+        {
+            m_aRimsToBeRemoved.DelIndex(i);
+        }
     }
 }
 
