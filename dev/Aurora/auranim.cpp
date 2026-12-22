@@ -1120,50 +1120,50 @@ void Gob::DoIDEvent(AuroraEvent nEvent, void* pData)
 // PC 0x00603700
 void AnimateEvents(Gob* pGob, Animation* pAnimation, float fPreviousTime, float fTime, int nFlags)
 {
-    if (!(nFlags & Animation::EVENT_ALL))
+    if (nFlags & Animation::EVENT_ALL)
     {
-        if (nFlags & Animation::EVENT_REVERSE)
-        {
-            if (fPreviousTime < fTime)
-            {
-                AnimateEvents(pGob, pAnimation, fPreviousTime, -ANIMATION_EVENT_TIME_LIMIT, nFlags);
-                AnimateEvents(pGob, pAnimation, ANIMATION_EVENT_TIME_LIMIT, fTime, nFlags);
-                return;
-            }
-        }
-        else
-        {
-            if (fPreviousTime > fTime)
-            {
-                AnimateEvents(pGob, pAnimation, fPreviousTime, ANIMATION_EVENT_TIME_LIMIT, nFlags);
-                AnimateEvents(pGob, pAnimation, -ANIMATION_EVENT_TIME_LIMIT, fTime, nFlags);
-                return;
-            }
-        }
-        if (nFlags & Animation::EVENT_REVERSE)
-        {
-            for (int nIndex = pAnimation->m_lEvents.m_nCount - 1; nIndex >= 0; --nIndex)
-            {
-                if (pAnimation->m_lEvents[nIndex].m_fTime >= fTime && pAnimation->m_lEvents[nIndex].m_fTime < fPreviousTime)
-                {
-                    pGob->DoStringEvent(pAnimation->m_lEvents[nIndex].m_sEvent, (void*)pAnimation->m_lEvents[nIndex].m_nFlags);
-                }
-            }
-        }
-        else
-        {
-            for (int nIndex = 0; nIndex < pAnimation->m_lEvents.m_nCount; ++nIndex)
-            {
-                if (pAnimation->m_lEvents[nIndex].m_fTime <= fTime && pAnimation->m_lEvents[nIndex].m_fTime > fPreviousTime)
-                {
-                    pGob->DoStringEvent(pAnimation->m_lEvents[nIndex].m_sEvent, (void*)pAnimation->m_lEvents[nIndex].m_nFlags);
-                }
-            }
-        }
+        AnimateEvents(pGob, pAnimation, -ANIMATION_EVENT_TIME_LIMIT, ANIMATION_EVENT_TIME_LIMIT,
+                      nFlags & ~Animation::EVENT_ALL);
         return;
     }
-    AnimateEvents(pGob, pAnimation, -ANIMATION_EVENT_TIME_LIMIT, ANIMATION_EVENT_TIME_LIMIT,
-                  nFlags & ~Animation::EVENT_ALL);
+    if (nFlags & Animation::EVENT_REVERSE)
+    {
+        if (fPreviousTime < fTime)
+        {
+            AnimateEvents(pGob, pAnimation, fPreviousTime, -ANIMATION_EVENT_TIME_LIMIT, nFlags);
+            AnimateEvents(pGob, pAnimation, ANIMATION_EVENT_TIME_LIMIT, fTime, nFlags);
+            return;
+        }
+    }
+    else
+    {
+        if (fPreviousTime > fTime)
+        {
+            AnimateEvents(pGob, pAnimation, fPreviousTime, ANIMATION_EVENT_TIME_LIMIT, nFlags);
+            AnimateEvents(pGob, pAnimation, -ANIMATION_EVENT_TIME_LIMIT, fTime, nFlags);
+            return;
+        }
+    }
+    if (nFlags & Animation::EVENT_REVERSE)
+    {
+        for (int nIndex = pAnimation->m_lEvents.m_nCount - 1; nIndex >= 0; --nIndex)
+        {
+            if (pAnimation->m_lEvents[nIndex].m_fTime >= fTime && pAnimation->m_lEvents[nIndex].m_fTime < fPreviousTime)
+            {
+                pGob->DoStringEvent(pAnimation->m_lEvents[nIndex].m_sEvent, (void*)pAnimation->m_lEvents[nIndex].m_nFlags);
+            }
+        }
+    }
+    else
+    {
+        for (int nIndex = 0; nIndex < pAnimation->m_lEvents.m_nCount; ++nIndex)
+        {
+            if (pAnimation->m_lEvents[nIndex].m_fTime <= fTime && pAnimation->m_lEvents[nIndex].m_fTime > fPreviousTime)
+            {
+                pGob->DoStringEvent(pAnimation->m_lEvents[nIndex].m_sEvent, (void*)pAnimation->m_lEvents[nIndex].m_nFlags);
+            }
+        }
+    }
 }
 
 // PC 0x00603C40

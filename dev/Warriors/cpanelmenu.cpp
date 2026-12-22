@@ -675,7 +675,6 @@ CPanelMenu::CPanelMenu(CManagerWarriors* pManager, int bSkipIntro)
 void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
 {
     CExoString sToken;
-
     if (nParam < -1 || nParam > 1)
     {
         nParam = 1;
@@ -687,7 +686,8 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
 
         if (pControl->AsButton() != NULL)
         {
-            if (m_lbButtons.m_cBorder.m_cParams.m_fHilightAlpha != 1.0f)
+            float fAlpha = m_lbButtons.m_cBorder.m_cParams.m_fHilightAlpha;
+            if (fAlpha != 1.0f)
             {
                 return;
             }

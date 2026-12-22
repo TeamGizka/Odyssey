@@ -2204,7 +2204,7 @@ void MdlNodeTriMesh::InternalPostProcess(int nPass, MdlNode* pRoot)
 // PC 0x00626F60
 void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
 {
-    char sBuffer[256];
+    char sBuffer[1024];
     if (nPass == 1)
     {
         if (m_fMaxAnimDistance == 1.0e10f)
