@@ -1713,12 +1713,6 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
 //
 //
 //
-//
-//
-//
-//
-//
-//
 // PC 0x00427720
 BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
 {
@@ -1817,7 +1811,12 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
 
     sFileName.Format("SAVE:%s\\save.sac", sSaveName.CStr());
     CExoFile cFile(sFileName, 0xFFFF, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
-    if (!cFile.FileOpened() || cFile.Write(&nFiles, 4, 1) != 4)
+    if (!cFile.FileOpened())
+    {
+        g_pExoSound->DeactivateUpdateThread();
+        return FALSE;
+    }
+    if (cFile.Write(&nFiles, 4, 1) != 4)
     {
         g_pExoSound->DeactivateUpdateThread();
         return FALSE;
@@ -1863,7 +1862,12 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
         FindClose(hFind);
     }
 
-    if (!cFile.Seek(0, 0) || cFile.Write(&nFiles, 4, 1) != 4)
+    if (!cFile.Seek(0, 0))
+    {
+        g_pExoSound->DeactivateUpdateThread();
+        return FALSE;
+    }
+    if (cFile.Write(&nFiles, 4, 1) != 4)
     {
         g_pExoSound->DeactivateUpdateThread();
         return FALSE;
@@ -1989,7 +1993,12 @@ BOOL CCampaign::SaveJadeMaster()
     CExoString sFileName;
     sFileName.Format("SAVE:%s\\save.sac", sSaveName.CStr());
     CExoFile cFile(sFileName, 0xFFFF, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
-    if (!cFile.FileOpened() || cFile.Write(&nFiles, 4, 1) != 4)
+    if (!cFile.FileOpened())
+    {
+        g_pExoSound->DeactivateUpdateThread();
+        return FALSE;
+    }
+    if (cFile.Write(&nFiles, 4, 1) != 4)
     {
         g_pExoSound->DeactivateUpdateThread();
         return FALSE;
@@ -2035,7 +2044,12 @@ BOOL CCampaign::SaveJadeMaster()
         FindClose(hFind);
     }
 
-    if (!cFile.Seek(0, 0) || cFile.Write(&nFiles, 4, 1) != 4)
+    if (!cFile.Seek(0, 0))
+    {
+        g_pExoSound->DeactivateUpdateThread();
+        return FALSE;
+    }
+    if (cFile.Write(&nFiles, 4, 1) != 4)
     {
         g_pExoSound->DeactivateUpdateThread();
         return FALSE;
@@ -2706,20 +2720,6 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
