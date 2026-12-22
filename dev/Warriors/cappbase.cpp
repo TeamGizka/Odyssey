@@ -775,7 +775,7 @@ void CAppBase::UpdateCombatPaused()
     if (RenderSystem::CheckDevice() && WindowActive && m_bCombatPaused)
     {
         CPlayerCreature* pPlayer = GetCampaign()->GetPlayerCreature();
-        if (pPlayer->m_nReserved4480 && !pPlayer->m_pCamTransitionManager->m_pOrbitCamera->m_bActive)
+        if (pPlayer->m_nReserved4480 && !pPlayer->m_pCamTransitionManager->GetOrbitCamera()->m_bActive)
         {
             pPlayer->m_pCamTransitionManager->EndTransition();
             pPlayer->m_nReserved4480 = 0;

@@ -2625,11 +2625,9 @@ int CCombatAI::DoMove()
             if (ThrowCoin(0.7f))
             {
                 Rotate(fDistance, TRUE);
+                return 0;
             }
-            else
-            {
-                Rotate(fDistance, FALSE);
-            }
+            Rotate(fDistance, FALSE);
             return 0;
         }
         if (rand() * RAND_SCALE <= 0.6f)
@@ -2641,19 +2639,16 @@ int CCombatAI::DoMove()
                 return 0;
             }
             Rotate(fDistance, FALSE);
-            return 0;
         }
-        if (ThrowCoin(0.3f))
+        else if (ThrowCoin(0.3f))
         {
             fDistance = m_pCreature->GetPersonalSpace() + 0.5f;
             MoveAway(fDistance);
-            return 0;
         }
-        if (ThrowCoin(0.1f))
+        else if (ThrowCoin(0.1f))
         {
             fDistance = m_pCreature->GetPersonalSpace() + 0.5f;
             MoveCloser(fDistance);
-            return 0;
         }
     }
     else if (!m_nMoveDirection)

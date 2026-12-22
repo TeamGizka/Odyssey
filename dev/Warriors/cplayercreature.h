@@ -129,6 +129,7 @@ public:
     void StartCombatEndTransition(CPlayerCreature* pPlayer);
     void SetPreviousPosition();
     void ReAttachPlayer(); void EndTransition(); int CheckCombatCamera(int nType, CPlayerCreature* pPlayer);
+    CCameraTransition* GetOrbitCamera() const { return m_pOrbitCamera; }
 
     int m_nCameraType;                      // +0, the BEHAVIOUR_TYPE_ in use
     int m_nPreviousCameraType; CCameraParameters* m_pParameters; bool m_bReserved12; bool m_bReserved13; bool m_bReserved14; // +4 to +14, the flags not named yet
