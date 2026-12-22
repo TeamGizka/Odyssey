@@ -85,9 +85,8 @@ public:
 
     static const unsigned long HEARTBEAT_INTERVAL = 6000;
 
-    CSWSEncounter(unsigned int oidEncounter);
 
-    CSWSEncounter(OBJECT_ID oidEncounter);
+    CSWSEncounter(OBJECT_ID oidEncounter = OBJECT_INVALID);
     virtual ~CSWSEncounter();
     virtual CSWSEncounter* AsSWSEncounter() { return this; }  // PC 0x00641DB0  Xbox 0x00241E90
     virtual void AIUpdate();
