@@ -828,7 +828,8 @@ void CVirtualMachineDebuggerInstance::SendCallStackWindowUpdateCommands()
         m_pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                                   m_nDebugOutputMessageSize);
 
-        int nInstructionPointer = m_pVMachine->m_anReturnStack[nInstructPtrLevel];
+        CVirtualMachine* pVMachine = m_pVMachine;
+        int nInstructionPointer = pVMachine->m_anReturnStack[nInstructPtrLevel];
         nFunctionID = GenerateFunctionIDFromInstructionPointer(nInstructionPointer);
         if (nFunctionID == -1 || nInstructionPointer == -1)
         {
@@ -1703,7 +1704,7 @@ BOOL CVirtualMachineDebuggerInstance::DebuggerDisplayCurrentLocation(int nActive
 
     if (bInternalDebug == TRUE)
     {
-        if (nInstructionPointer == -1 || *m_pnInstructionPointer == -1)
+        if (*m_pnInstructionPointer == -1 || nInstructionPointer == -1)
         {
             return FALSE;
         }

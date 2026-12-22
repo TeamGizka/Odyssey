@@ -209,7 +209,11 @@ void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, int bInterruptible
     {
         CCreature* pPerformer = pMove->m_pPerformer;
         CCreature* pTarget = pMove->m_pTarget;
-        if (pPerformer->GetIsStunnedOrKnockedDown() || (pTarget && pTarget->GetIsStunnedOrKnockedDown()))
+        if (pPerformer->GetIsStunnedOrKnockedDown())
+        {
+            RemoveCutsceneMove(nIndex, TRUE, TRUE);
+        }
+        else if (pTarget && pTarget->GetIsStunnedOrKnockedDown())
         {
             RemoveCutsceneMove(nIndex, TRUE, TRUE);
         }
@@ -221,8 +225,8 @@ void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, int bInterruptible
                 cElement.m_nAnimation = COMBAT_ANIMATION_CUTSCENE_BLOCK;
                 cElement.m_nStyle = pTarget->GetCurrentStyle();
                 cElement.m_nStyleLevel = pTarget->GetCurrentStyleLevel();
-                pTarget->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
                 cElement.m_nType = COMBAT_ANIM_TYPE_BLOCK;
+                pTarget->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
             }
             pPerformer->m_nCutsceneMove = nIndex;
             pMove->m_bStarted = TRUE;

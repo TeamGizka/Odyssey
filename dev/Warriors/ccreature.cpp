@@ -16464,7 +16464,7 @@ BOOL CCreature::IsStuntModelValid(const CExoString& sStuntModel, CAurObject* pOb
 // PC 0x004C24D0
 void CCreature::AddStyle(int nStyle, unsigned char nLevel)
 {
-    for (int i = 0; i < m_lStyles.num; i++)
+    for (int i = 0; i < m_lStyles.GetSize(); i++)
     {
         if ((m_lStyles[i]->IsValid() ? m_lStyles[i]->m_nStyle : m_lStyles[i]->m_nStyle & ~STYLE_FLAG_INVALID) == nStyle)
         {
