@@ -72,6 +72,8 @@ public:
 class CMGGroundEnemy : public CMGEnemy
 {
 public:
+    CMGGroundEnemy() { m_bGroundUnit = true; m_fYaw = 0.0f; }
+
     virtual void Update(float fDeltaTime);
     virtual CMGObject* GetNext() { return this + 1; }
 

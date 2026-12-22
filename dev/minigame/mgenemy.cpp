@@ -276,8 +276,9 @@ int CMGEnemy::Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency
 {
     m_pAttacker = NULL;
     m_pParams = &g_pMiniGame->m_cObjManager.m_pEnemyParams[nType];
+    int nTeam = m_pParams->m_nAllegiancePoints < 0;
     if (CMGObject::Spawn(m_pParams->m_sModel.CStr(), vPosition, fSpeed, m_pParams->m_nHitPoints,
-                          m_pParams->m_nHitDamage, m_pParams->m_nAllegiancePoints < 0, m_pParams->m_eElement))
+                          m_pParams->m_nHitDamage, nTeam, m_pParams->m_eElement))
     {
         m_fFrequency = fFrequency;
         m_nPowerUp = nPowerUp;
@@ -349,7 +350,6 @@ CMGKamikaze::CMGKamikaze()
     m_nPhase = MGKAMIKAZE_PHASE_SEARCH;
 }
 
-//
 //
 //
 //
@@ -722,9 +722,7 @@ void CMGGroundEnemy::Update(float fDeltaTime)
 // PC 0x0068C920
 CMGTurret::CMGTurret()
 {
-    m_fYaw = 0.0f;
     m_fTargetYaw = 0.0f;
-    m_bGroundUnit = true;
 }
 
 // PC 0x0068B200
