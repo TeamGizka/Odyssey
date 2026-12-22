@@ -16386,7 +16386,7 @@ void CCreature::EndBlockEffects(int bClearStatus)
 int CCreature::ResolveTransformation(int nStyle, int bStyleOnly)
 {
     int nTransformation = 0;
-    int nNone = 0;
+    int nResult = 0;
     g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "Transformation", &nTransformation);
     if (bStyleOnly)
     {
@@ -16399,7 +16399,7 @@ int CCreature::ResolveTransformation(int nStyle, int bStyleOnly)
         CTransformation* pTransformation = m_cTransformations.GetCurrentTransformation()->AsCTransformation();
         if (pTransformation)
         {
-            nTransformation = pTransformation->m_nTransformation;
+            nResult = pTransformation->m_nTransformation;
             if (!m_cStatusList.HasStatus(STATUS_TRANSFORMING) &&
                 !(m_cStatusList.HasStatus(STATUS_TRANSFORMING) && m_cStatusList.HasStatus(STATUS_TRANSFORMING, 2)))
             {
@@ -16409,13 +16409,13 @@ int CCreature::ResolveTransformation(int nStyle, int bStyleOnly)
         }
     }
 
-    int nResult = nTransformation;
-    if (nTransformation <= 0 || m_cStatusList.HasStatus(STATUS_NO_TRANSFORMATION))
+    if (nTransformation > 0 && !m_cStatusList.HasStatus(STATUS_NO_TRANSFORMATION))
     {
-        nResult = nNone;
+        return nTransformation;
     }
     return nResult;
 }
+//
 
 // PC 0x004C2340
 BOOL CCreature::IsStuntModelValid(const CExoString& sStuntModel, CAurObject* pObject, int bReport)
