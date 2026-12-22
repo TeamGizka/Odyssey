@@ -704,9 +704,9 @@ BOOL CSWSCreature::ResolveDefensiveEffects(CSWSObject* pTarget, BOOL bRangedAtta
         if (bResult)
         {
             if (bCanReflect)
-                nResult = CSWSCombatAttackData::ATTACK_RESULT_REFLECTED;
-            else
                 nResult = CSWSCombatAttackData::ATTACK_RESULT_DEFLECTED;
+            else
+                nResult = CSWSCombatAttackData::ATTACK_RESULT_PARRIED;
             pAttack->m_nAttackResult = nResult;
             pAttack->m_DeflectBreakdown.m_nDeflectResult = nResult;
         }
@@ -3784,7 +3784,7 @@ void CSWSCreature::SignalRangedDamage(unsigned long oidTarget)
             GetCreatureByGameObjectID(oidTarget);
         if (IsAttackParried(pAttack->m_nAttackResult) && pTarget != NULL)
         {
-            if (pAttack->m_nAttackResult == CSWSCombatAttackData::ATTACK_RESULT_DEFLECTED ||
+            if (pAttack->m_nAttackResult == CSWSCombatAttackData::ATTACK_RESULT_PARRIED ||
                 pAttack->m_nAttackResult == CSWSCombatAttackData::ATTACK_RESULT_WIDE_MISS)
             {
                 bDeflected = TRUE;

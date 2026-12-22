@@ -6659,7 +6659,7 @@ int CSWCMessage::HandleServerToPlayerInventory(unsigned char nMinor)
         }
         return 1;
 
-    case INVENTORY_LEARN_SCROLL_SOUND:
+    case INVENTORY_CONFIRM_DROP:
         if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         {
             return 0;
@@ -7094,7 +7094,7 @@ int CSWCMessage::HandleServerToPlayerLogin(unsigned char nMinor)
         if (MessageReadUnderflow(1))
             return 0;
         return 1;
-    case LOGIN_PLAYER_RECORDS:
+    case LOGIN_CHARACTER_QUERY:
         {
             unsigned char nPlayers = ReadBYTE(8);
             for (unsigned char i = 0; i < nPlayers; ++i)
@@ -7105,10 +7105,10 @@ int CSWCMessage::HandleServerToPlayerLogin(unsigned char nMinor)
             unsigned long nPlayerId = ReadDWORD(32);
             return 1;
         }
-    case LOGIN_END_LOAD_BAR:
+    case LOGIN_NEED_CHARACTER:
         g_pAppManager->m_pClientExoApp->EndLoadBar();
         return 1;
-    case LOGIN_CHARACTER_REPLY:
+    case LOGIN_CHARACTER_FAIL:
         {
             unsigned long nCharacterId = ReadDWORD(32);
             if (MessageReadOverflow(1) || MessageReadUnderflow(1))
@@ -8820,7 +8820,7 @@ int CSWCMessage::HandleServerToPlayerModule(unsigned char nMinor)
         return HandleServerToPlayerExportReply();
     case CSWSMessage::MODULE_UNLOAD:
         g_pAppManager->GetClientExoApp()->UnloadModule();
-    case CSWSMessage::MODULE_SUCCESS:
+    case CSWSMessage::MODULE_LOADING:
         return 1;
     case CSWSMessage::MODULE_SAVE_STATUS:
         return HandleServerToPlayerSaveGameStatus();

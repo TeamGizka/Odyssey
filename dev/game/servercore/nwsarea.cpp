@@ -228,7 +228,7 @@ BOOL CSWSArea::AIUpdate()
     m_nLastAIUpdateDay = nCurrentDay;
     m_nLastAIUpdateTime = nCurrentTime;
 
-    if (m_nOverrideWeatherType == WEATHER_AUTOMATIC && !(m_nFlags & AREA_FLAG_SUPPRESS_WEATHER))
+    if (m_nOverrideWeatherType == WEATHER_AUTOMATIC && !(m_nFlags & AREA_FLAG_INTERIOR))
     {
         if (m_nWeatherCheckTimer == 0)
         {
@@ -917,7 +917,7 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
     m_nChanceFog = m_pRes->ReadFieldINT(pStruct, "ChanceFog", bFieldRead, 0);
     m_nChanceLightning = m_pRes->ReadFieldINT(pStruct, "ChanceLightning", bFieldRead, 0);
     m_nWind = m_pRes->ReadFieldINT(pStruct, "WindPower", bFieldRead, 0);
-    if (m_nFlags & AREA_FLAG_SUPPRESS_WEATHER)
+    if (m_nFlags & AREA_FLAG_INTERIOR)
     {
         m_nChanceRain = 0;
         m_nChanceSnow = 0;
@@ -1836,7 +1836,7 @@ int CSWSArea::LoadGIT(BOOL bLoadingGame)
         m_bWeatherStarted = pRes->ReadFieldBYTE(
             &cTopLevelStruct, "WeatherStarted", bFieldRead, 0);
 
-        if (m_nFlags & AREA_FLAG_SUPPRESS_WEATHER)
+        if (m_nFlags & AREA_FLAG_INTERIOR)
         {
             m_nCurrentWeather = WEATHER_AUTOMATIC;
             m_bWeatherStarted = FALSE;
@@ -2967,7 +2967,7 @@ void CSWSArea::SetCurrentWeather(unsigned char nWeather, BOOL bEnabled)
         {
             return;
         }
-        if (m_nFlags & AREA_FLAG_SUPPRESS_WEATHER)
+        if (m_nFlags & AREA_FLAG_INTERIOR)
         {
             m_nCurrentWeather = WEATHER_AUTOMATIC;
             if (m_nActiveWeather == WEATHER_RAIN)

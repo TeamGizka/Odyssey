@@ -11,7 +11,8 @@ class CResGFF;
 class CResStruct;
 
 #define VM_STACK_MAX_COPY_ENTRIES 65536
-#define VM_STACK_ALLOCATION_INCREMENT 16
+#define VM_STACK_COPY_INCREMENT 16
+#define VM_STACK_ALLOCATION_INCREMENT 256
 
 enum VirtualMachineStackType
 {

@@ -641,7 +641,7 @@ void SetProcessorAffinity(unsigned int nProcessor)
 #endif
 
 #ifndef _XBOX
-DWORD WINAPI StartAddress(LPVOID pArg)  // PC 0x00401A50 GOG 0x00401A50
+DWORD WINAPI SpawnBlackScreen(LPVOID pArg)  // PC 0x00401A50 GOG 0x00401A50
 {
     static BOOL bClassRegistered;
 
@@ -907,7 +907,7 @@ int ActivateRenderWindow()
         pClientExoApp->GetClientOptions()->GetGammaSetting(), 0);
 }
 // PC 0x00401EC0 GOG 0x00401EC0
-void NotifyModeChangeActivate(BOOL bActive, BOOL bMinimized)
+void HandleAltReturn(BOOL bActive, BOOL bMinimized)
 {
     g_pAppManager->m_pClientExoApp->SetInputActive(1, 0);
 
@@ -1331,7 +1331,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
         return 0;
 
     case WM_MOVIE_MODE_ACTIVATE:
-        NotifyModeChangeActivate(1, wParam != 0);
+        HandleAltReturn(1, wParam != 0);
         return 0;
 
     case WM_SYSKEYDOWN:
@@ -1372,7 +1372,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
         }
         else if ((lParam & 0x20000000) != 0)
         {
-            NotifyModeChangeActivate(0, 0);
+            HandleAltReturn(0, 0);
         }
         break;
 
@@ -1813,7 +1813,7 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // PC 0x00403840
         {
             bWasFullScreen = TRUE;
             hEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
-            hThread = CreateThread(NULL, 0x8000, StartAddress, hEvent, 0,
+            hThread = CreateThread(NULL, 0x8000, SpawnBlackScreen, hEvent, 0,
                                    &dwThreadId);
             SetThreadPriority(hThread, THREAD_PRIORITY_TIME_CRITICAL);
             GetTickCount();
