@@ -66,13 +66,13 @@ void CVirtualMachineDebuggerInstance::ToggleWatchWindowExpansion(CExoString sLin
     }
 }
 
-char* CVirtualMachineDebuggerInstance::LoadScriptLine(char* pResourceData, unsigned long nResourceSize,
-                                                      unsigned long nOffsetStart, unsigned long* pnOffsetEnd,
+unsigned char* CVirtualMachineDebuggerInstance::LoadScriptLine(unsigned char* pResourceData, unsigned int nResourceSize,
+                                                               unsigned int nOffsetStart, unsigned int* pnOffsetEnd,
                                                       BOOL bIncludeReturns)
 {
-    char* pChar;
-    unsigned long nOffset = nOffsetStart;
-    pChar = pResourceData + nOffset;
+    unsigned char* pChar = pResourceData + nOffsetStart;
+    unsigned int nOffset = nOffsetStart;
+
     while (nOffset < nResourceSize && !(*pChar == '\n' || *pChar == '\r'))
     {
         pChar++;
@@ -1616,11 +1616,11 @@ void CVirtualMachineDebuggerInstance::SendCodeWindowUpdateCommands(CExoString sD
         m_cCurrentSourceFile.LoadScript(sDebugFileName, &pScriptSource, &nScriptSourceSize);
 
         int nLine = 0;
-        unsigned long nOffset = 0;
+        unsigned int nOffset = 0;
         while (nOffset < nScriptSourceSize)
         {
-            unsigned long nOffsetEnd;
-            LoadScriptLine(pScriptSource, nScriptSourceSize, nOffset, &nOffsetEnd, FALSE);
+            unsigned int nOffsetEnd;
+            LoadScriptLine((unsigned char*)pScriptSource, nScriptSourceSize, nOffset, &nOffsetEnd, FALSE);
             char* pLine = &pScriptSource[nOffset];
             unsigned long nLength = nOffsetEnd - nOffset;
             if (nLength >= VM_DEBUG_MESSAGE_BUFFER_SIZE - 0x10)
@@ -1648,7 +1648,7 @@ void CVirtualMachineDebuggerInstance::SendCodeWindowUpdateCommands(CExoString sD
             m_pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                                       m_nDebugOutputMessageSize);
 
-            LoadScriptLine(pScriptSource, nScriptSourceSize, nOffset, &nOffset, TRUE);
+            LoadScriptLine((unsigned char*)pScriptSource, nScriptSourceSize, nOffset, &nOffset, TRUE);
         }
 
         m_cCurrentSourceFile.UnloadScript();

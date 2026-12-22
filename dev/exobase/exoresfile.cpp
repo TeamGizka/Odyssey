@@ -716,9 +716,9 @@ CKeyTableEntry* CExoKeyTable::AddKey(const CResRef& cNewResRef, unsigned short n
                     g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, szMessage);
                     return NULL;
                 }
-
+                unsigned int nTableID = m_nTableID & 0x0FFFFFFF;
                 m_pEntries[i].m_nResId = nNewResID;
-                m_pEntries[i].m_nResId = (m_pEntries[i].m_nResId & 0xFFF03FFF) | (m_nTableID << 14);
+                m_pEntries[i].m_nResId = (m_pEntries[i].m_nResId & 0xFFF03FFF) | (nTableID << 14);
                 m_pEntries[i].m_resRef = cNewResRef;
                 m_pEntries[i].m_nType = nType;
 

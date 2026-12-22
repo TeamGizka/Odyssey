@@ -356,8 +356,8 @@ public:
     BOOL ReadIntegerFromInput(int* pnSize, int* pnInteger);
     BOOL ReadStringFromInput(int* pnSize, CExoString* psString);
     void ToggleWatchWindowExpansion(CExoString sLineNumber);
-    char* LoadScriptLine(char* pResourceData, unsigned long nResourceSize, unsigned long nOffsetStart,
-                         unsigned long* pnOffsetEnd, BOOL bIncludeReturns);
+    unsigned char* LoadScriptLine(unsigned char* pResourceData, unsigned int nResourceSize, unsigned int nOffsetStart,
+                                  unsigned int* pnOffsetEnd, BOOL bIncludeReturns);
     char* LoadDebugInfoLine(char* pResourceData, unsigned long nResourceSize, unsigned long nOffsetStart,
                             unsigned long* pnOffsetEnd);
     BOOL LoadDebugInfo(CVirtualMachineDebugLoader* pDebugLoader);
