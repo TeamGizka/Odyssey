@@ -401,11 +401,11 @@ void CGameObject_Effects::RemoveEffect(CGameEffect* pEffect)
 {
     CAIMaster* pAIMaster = g_pAppBase->m_pAIMaster;
     pEffect->m_bBeingRemoved = TRUE;
-    if (pAIMaster->OnEffectRemoved(m_pParent, pEffect) == CEffectListHandler::DELETE_EFFECT)
+    if (pAIMaster->OnEffectRemoved(GetParent(), pEffect) == CEffectListHandler::DELETE_EFFECT)
     {
         m_lEffects.DelIndex(m_lEffects.IndexOf(pEffect));
 
-        CGameObject* pCreator = g_pAppBase->m_pCampaign->GetGameObject(pEffect->m_oidCreator);
+        CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->m_oidCreator);
         if (pCreator && pCreator->GetCGameObject_Effects())
         {
             pCreator->GetCGameObject_Effects()->RemoveEffectTarget(m_pParent->GetId().GetId());
