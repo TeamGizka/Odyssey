@@ -431,21 +431,13 @@ void CPanelConversationEntry::ResizePanel(float fDuration)
         int nPanelHeight = GetPanelSizeHeight();
         CGuiExtent cPanelExtent = m_cExtent;
         CGuiExtent cListExtent = m_lbEntry.m_cExtent;
-        if (nHeight <= nPanelHeight || nHeight >= nPanelHeight + (nPanelHeight >> 2))
-        {
-            nHeight = GetPanelSizeHeight();
-        }
-        cListExtent.m_nHeight = nHeight - m_nListBottomMargin - m_nListTop;
+        cPanelExtent.m_nHeight = nHeight > nPanelHeight && nHeight < nPanelHeight + (nPanelHeight >> 2) ? nHeight : GetPanelSizeHeight();
+        cListExtent.m_nHeight = cPanelExtent.m_nHeight - m_nListBottomMargin - m_nListTop;
         int nItemHeight = max(cListExtent.m_nHeight, nIdealHeight);
-        cPanelExtent.m_nHeight = nHeight;
-
-
-
-
         CGuiExtent cItemExtent = pControl->m_cExtent;
         cItemExtent.m_nHeight = nItemHeight;
         pControl->SetExtent(cItemExtent);
-        m_lbEntry.m_bItemsOversized = nItemHeight > cListExtent.m_nHeight;
+        m_lbEntry.SetItemsOversized(nItemHeight > cListExtent.m_nHeight);
 
         m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
         m_lbEntry.m_cEventScheduler.AddEventMove(m_lbEntry.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
@@ -2818,6 +2810,14 @@ CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
