@@ -523,6 +523,7 @@ extern CHitInfo DefaultHitInfo;
 
 CAurScene* NewCAurScene(char* sName);
 Scene* FindScene(char* sName);
+void SetShadowStencilBuffer();
 void ProjectDynamicShadow(Gob* pGob, PartLight* pLight);
 bool IsNonShadowedRoomGobName(char* sGobName, char* sModelName);
 bool IsShadowedRoomGobName(char* sGobName, char* sModelName);
