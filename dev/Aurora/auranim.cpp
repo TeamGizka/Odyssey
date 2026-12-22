@@ -3952,30 +3952,30 @@ void AnimateHierarchyR(Part* pPart, MdlNodeAnim* pNode, bool bReportKeys, float 
     {
         Part* pChild = ppParts[nPart];
         int nNodeID = pChild->m_pNode->m_nNodeID;
-        int nFound = -1;
+        bool bFound = false;
         int nIndex;
         for (nIndex = nNodeIndex + 1; nIndex < nNodes; ++nIndex)
         {
             if (ppNodes[nIndex]->m_nNodeID == nNodeID)
             {
-                nFound = nIndex;
+                bFound = true;
                 break;
             }
         }
-        if (nFound == -1)
+        if (!bFound)
         {
             for (nIndex = 0; nIndex < nNodeIndex; ++nIndex)
             {
                 if (ppNodes[nIndex]->m_nNodeID == nNodeID)
                 {
-                    nFound = nIndex;
+                    bFound = true;
                     break;
                 }
             }
         }
-        if (nFound != -1)
+        if (bFound)
         {
-            nNodeIndex = nFound;
+            nNodeIndex = nIndex;
             AnimateHierarchyR(pChild, (MdlNodeAnim*)ppNodes[nNodeIndex], bReportKeys, fTime, fPreviousTime, fBlend);
         }
     }
