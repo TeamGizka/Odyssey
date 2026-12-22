@@ -31,24 +31,22 @@ public:
     unsigned short m_nAnimation;
 };
 
-class CSWSDialogActiveEntry
+class CSWSDialogLinkEntry
 {
 public:
-    CSWSDialogActiveEntry() : m_nIndex(0) {}
+    enum { LINK_INDEX_NONE = 0 };
+
+    CSWSDialogLinkEntry() : m_nIndex(LINK_INDEX_NONE) {}
 
     CResRef m_cActive;
     unsigned long m_nIndex;
 };
 
-class CSWSDialogLinkEntry
+class CSWSDialogLinkReply : public CSWSDialogLinkEntry
 {
 public:
-    CSWSDialogLinkEntry();
+    CSWSDialogLinkReply();
 
-    enum { LINK_INDEX_NONE = 0 };
-
-    CResRef m_cActive;
-    unsigned long m_nIndex;
     BOOL m_bDisplayInactive;
 };
 
@@ -230,7 +228,7 @@ public:
     int m_nReplies;
     CSWSDialogReply* m_pReplies;
     int m_nStartingEntries;
-    CSWSDialogActiveEntry* m_pStartingEntries;
+    CSWSDialogLinkEntry* m_pStartingEntries;
     CResRef m_cEndConversationScript;
     CResRef m_cEndConversationAbortedScript;
     BOOL m_bSkippable;
@@ -283,7 +281,7 @@ public:
     CSWSDialogEntry();
 
     int m_nReplies;
-    CSWSDialogLinkEntry* m_pReplies;
+    CSWSDialogLinkReply* m_pReplies;
 };
 
 class CSWSDialogReply : public CSWSDialogNode
@@ -292,7 +290,7 @@ public:
     CSWSDialogReply();
 
     int m_nEntries;
-    CSWSDialogActiveEntry* m_pEntries;
+    CSWSDialogLinkEntry* m_pEntries;
     int m_nReplyIndex;
 };
 

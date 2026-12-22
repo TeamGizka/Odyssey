@@ -5592,7 +5592,7 @@ AurSetAntiAliasingMode
 ?ParseString@CSWSExpression@@QAEHVCExoString@@@Z
 ?TestString@CSWSExpression@@QAEHABVCExoString@@H@Z
 ??0CSWSDialogBase@@QAE@XZ
-??0CSWSDialogLinkEntry@@QAE@XZ
+??0CSWSDialogLinkReply@@QAE@XZ
 ??1CSWSDialogBase@@QAE@XZ
 ??0CSWSDialogSpeaker@@QAE@XZ
 ?ClearDialogOwnerInObject@CSWSDialog@@QAEXK@Z

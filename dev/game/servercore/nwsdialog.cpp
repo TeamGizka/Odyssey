@@ -67,8 +67,8 @@ inline CSWSDialogBase::CSWSDialogBase()
 {
 }
 // PC 0x0059E900  Xbox 0x001873F0
-inline CSWSDialogLinkEntry::CSWSDialogLinkEntry()
-    : m_nIndex(LINK_INDEX_NONE), m_bDisplayInactive(0)
+inline CSWSDialogLinkReply::CSWSDialogLinkReply()
+    : m_bDisplayInactive(0)
 {
 }
 // PC 0x0059E920  Xbox 0x00187410
@@ -1181,7 +1181,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
         {
             if (m_pEntries[nNode].m_nReplies)
             {
-                m_pEntries[nNode].m_pReplies = new CSWSDialogLinkEntry[m_pEntries[nNode].m_nReplies];
+                m_pEntries[nNode].m_pReplies = new CSWSDialogLinkReply[m_pEntries[nNode].m_nReplies];
             }
             for (nLink = 0; bSuccess && nLink < (unsigned long)m_pEntries[nNode].m_nReplies; ++nLink)
             {
@@ -1209,13 +1209,13 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
             m_pReplies[nNode].m_nEntries = pGFF->GetListCount(&resLinks);
             if (m_pReplies[nNode].m_nEntries)
             {
-                m_pReplies[nNode].m_pEntries = new CSWSDialogActiveEntry[m_pReplies[nNode].m_nEntries];
+                m_pReplies[nNode].m_pEntries = new CSWSDialogLinkEntry[m_pReplies[nNode].m_nEntries];
             }
             for (nLink = 0; bSuccess && nLink < (unsigned long)m_pReplies[nNode].m_nEntries; ++nLink)
             {
                 pGFF->GetListElement(&resLink, &resLinks, nLink);
                 unsigned long nEntries = m_nEntries;
-                CSWSDialogActiveEntry& link = m_pReplies[nNode].m_pEntries[nLink];
+                CSWSDialogLinkEntry& link = m_pReplies[nNode].m_pEntries[nLink];
                 CResRef cEmpty = "";
                 link.m_cActive = pGFF->ReadFieldCResRef(&resLink, "Active", bSuccess, cEmpty);
                 link.m_nIndex = pGFF->ReadFieldDWORD(&resLink, "Index", bSuccess, 0);
@@ -1243,13 +1243,13 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
     }
     else
     {
-        m_pStartingEntries = new CSWSDialogActiveEntry[m_nStartingEntries];
+        m_pStartingEntries = new CSWSDialogLinkEntry[m_nStartingEntries];
     }
     for (nNode = 0; bSuccess && nNode < (unsigned long)m_nStartingEntries; ++nNode)
     {
         pGFF->GetListElement(&resLink, &resLinks, nNode);
         unsigned long nEntries = m_nEntries;
-        CSWSDialogActiveEntry& link = m_pStartingEntries[nNode];
+        CSWSDialogLinkEntry& link = m_pStartingEntries[nNode];
         CResRef cEmpty = "";
         link.m_cActive = pGFF->ReadFieldCResRef(&resLink, "Active", bSuccess, cEmpty);
         link.m_nIndex = pGFF->ReadFieldDWORD(&resLink, "Index", bSuccess, 0);
