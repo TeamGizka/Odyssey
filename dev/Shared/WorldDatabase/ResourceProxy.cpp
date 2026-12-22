@@ -11,6 +11,11 @@ ResourceProxy::ResourceProxy()
     m_pResource = NULL;
 }
 
+ResourceProxy::ResourceProxy(Resource* a_pResource)
+{
+    m_pResource = a_pResource;
+}
+
 // PC 0x004D5530
 int ResourceProxy::GetStatus() const
 {

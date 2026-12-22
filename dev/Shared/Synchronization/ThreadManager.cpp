@@ -16,6 +16,7 @@ typedef struct tagTHREADNAME_INFO
 
 ThreadManager* ThreadManager::s_pInstance = NULL;
 DWORD ThreadManager::s_nRenderThreadId = 0;
+DWORD ThreadManager::s_nMainThreadId = 0;
 
 // PC 0x004BBD50
 bool ThreadManager::ClearShutdown()

@@ -58,6 +58,7 @@ public:
     bool Terminate();
 
     static DWORD s_nRenderThreadId;
+    static DWORD s_nMainThreadId;
 
 protected:
     ECBase::ECDynArray<Thread*>    m_aThreads;

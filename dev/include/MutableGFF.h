@@ -277,6 +277,7 @@ public:
     bool IsValid() const { return m_pAllocation != 0; }
     unsigned char ReadByte(unsigned int nLabel, const unsigned char& nDefault);
     int ReadInt(unsigned int nLabel, const int& nDefault);
+    unsigned int ReadUInt(unsigned int nLabel, const unsigned int& nDefault);
     float ReadFloat(unsigned int nLabel, const float& fDefault);
     TlkString ReadTlkString(unsigned int nLabel, const unsigned int& nDefaultStrRef);
     TlkString ReadTlkString(unsigned int nLabel, const TlkString& lsDefault);

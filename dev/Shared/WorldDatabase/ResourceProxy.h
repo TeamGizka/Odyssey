@@ -9,6 +9,7 @@ class ResourceProxy
 {
 public:
     ResourceProxy();
+    ResourceProxy(Resource* a_pResource);
     ResourceProxy(const ResourceProxy& a_Proxy);
     ~ResourceProxy();
 
