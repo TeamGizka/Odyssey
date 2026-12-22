@@ -1070,9 +1070,9 @@ void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
     for (nNote = 0; nNote < (unsigned int)lCreatures.num; nNote++)
     {
         int nLabel = lWaypoints.num + nNote;
-        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, lCreatures.element[nNote], TRUE);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, lCreatures[nNote], TRUE);
         m_lMapNotes[nLabel].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
-        m_lMapNotes.element[nLabel].m_nUserData = lCreatures[nNote];
+        m_lMapNotes[nLabel].m_nUserData = lCreatures[nNote];
         CGuiExtent cExtent = m_lblMapNote.m_cExtent;
         cExtent.m_nLeft = (int)pObject->AsCCreature()->m_cPositional.m_vPosition.m_fX;
         cExtent.m_nTop = (int)pObject->AsCCreature()->m_cPositional.m_vPosition.m_fY;
