@@ -1414,12 +1414,12 @@ int CCombatAI::SetAttackPattern(int nPattern)
 void CCombatAI::SetInitialProbabilities()
 {
     C2DA* pTable = g_pRules->Get2DArrays()->GetCombatAIProbTable();
+    int nRow = 0;
     if (m_pCreature->GetUseDefaultStyleAI())
     {
-        int nRow = 0;
-        if (g_pAppBase->m_pCombat->GetCombatStyles()->GetStyleTree())
+        CStyleTreeStorage* pStyleTree = g_pAppBase->m_pCombat->GetCombatStyles()->GetStyleTree();
+        if (pStyleTree)
         {
-            CStyleTreeStorage* pStyleTree = g_pAppBase->m_pCombat->GetCombatStyles()->GetStyleTree();
             nRow = pStyleTree->m_pStyleGroups[m_pCreature->GetCurrentStyle()].m_nDefaultCombatAI;
         }
         if (nRow != 0)
@@ -1441,27 +1441,16 @@ void CCombatAI::SetInitialProbabilities()
             }
             pTable->GetINTEntry(nRow, "RecoveryTime", &m_nReserved120);
         }
-        else
-        {
-            m_afBaseProbabilities[0] = m_pCreature->m_pCombatProbabilities[0];
-            m_afBaseProbabilities[1] = m_pCreature->m_pCombatProbabilities[1];
-            m_afBaseProbabilities[2] = m_pCreature->m_pCombatProbabilities[2];
-            m_afBaseProbabilities[3] = m_pCreature->m_pCombatProbabilities[3];
-            m_afBaseProbabilities[4] = m_pCreature->m_pCombatProbabilities[4];
-            m_afBaseProbabilities[5] = m_pCreature->m_pCombatProbabilities[5];
-            m_nAggressiveness = m_pCreature->m_nAggressiveness;
-            m_nReserved120 = m_pCreature->GetRecoveryTime();
-        }
     }
     else
     {
-        int nRow = m_pCreature->GetCombatTemplate();
+        nRow = m_pCreature->GetCombatTemplate();
         if (nRow != 0)
         {
-            pTable->GetFLOATEntry(nRow, CExoString("ProbAttack"), &m_afBaseProbabilities[0]);
+            pTable->GetFLOATEntry(nRow, "ProbAttack", &m_afBaseProbabilities[0]);
             pTable->GetFLOATEntry(nRow, "ProbBlock", &m_afBaseProbabilities[1]);
             pTable->GetFLOATEntry(nRow, "ProbHeal", &m_afBaseProbabilities[2]);
-            pTable->GetFLOATEntry(nRow, CExoString("ProbMove"), &m_afBaseProbabilities[3]);
+            pTable->GetFLOATEntry(nRow, "ProbMove", &m_afBaseProbabilities[3]);
             pTable->GetFLOATEntry(nRow, "ProbSwitchStyle", &m_afBaseProbabilities[4]);
             pTable->GetFLOATEntry(nRow, "ProbIdle", &m_afBaseProbabilities[5]);
             pTable->GetINTEntry(nRow, "Aggressiveness", &m_nAggressiveness);
@@ -1473,19 +1462,19 @@ void CCombatAI::SetInitialProbabilities()
             {
                 m_nAggressiveness = COMBATAI_MAX_AGGRESSIVENESS;
             }
-            pTable->GetINTEntry(nRow, CExoString("RecoveryTime"), &m_nReserved120);
+            pTable->GetINTEntry(nRow, "RecoveryTime", &m_nReserved120);
         }
-        else
-        {
-            m_afBaseProbabilities[0] = m_pCreature->m_pCombatProbabilities[0];
-            m_afBaseProbabilities[1] = m_pCreature->m_pCombatProbabilities[1];
-            m_afBaseProbabilities[2] = m_pCreature->m_pCombatProbabilities[2];
-            m_afBaseProbabilities[3] = m_pCreature->m_pCombatProbabilities[3];
-            m_afBaseProbabilities[4] = m_pCreature->m_pCombatProbabilities[4];
-            m_afBaseProbabilities[5] = m_pCreature->m_pCombatProbabilities[5];
-            m_nAggressiveness = m_pCreature->m_nAggressiveness;
-            m_nReserved120 = m_pCreature->GetRecoveryTime();
-        }
+    }
+    if (nRow == 0)
+    {
+        m_afBaseProbabilities[0] = m_pCreature->m_pCombatProbabilities[0];
+        m_afBaseProbabilities[1] = m_pCreature->m_pCombatProbabilities[1];
+        m_afBaseProbabilities[2] = m_pCreature->m_pCombatProbabilities[2];
+        m_afBaseProbabilities[3] = m_pCreature->m_pCombatProbabilities[3];
+        m_afBaseProbabilities[4] = m_pCreature->m_pCombatProbabilities[4];
+        m_afBaseProbabilities[5] = m_pCreature->m_pCombatProbabilities[5];
+        m_nAggressiveness = m_pCreature->m_nAggressiveness;
+        m_nReserved120 = m_pCreature->GetRecoveryTime();
     }
     NormalizeProbabilities(6, m_afBaseProbabilities);
     GetCombatQueue()->m_lElements.num = 0;
@@ -1496,6 +1485,17 @@ void CCombatAI::SetInitialProbabilities()
     m_nAggressiveness = min(m_nAggressiveness, COMBATAI_MAX_AGGRESSIVENESS);
     m_nAggressiveness = max(m_nAggressiveness, 0);
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00439D90
 void CCombatAI::UpdateProbabilities(float* pfProbabilities)
