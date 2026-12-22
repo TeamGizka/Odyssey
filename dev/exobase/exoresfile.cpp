@@ -1265,7 +1265,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
     }
 
     if (cHeader.nFileType != ' YEK' || cHeader.nVersion != '  1V' ||
-        (cHeader.nBifCount == 0 && cHeader.nKeyCount == 0))
+        (cHeader.nBifCount <= 0 && cHeader.nKeyCount <= 0))
     {
         m_bLoaded = FALSE;
         delete pFile;
@@ -1274,11 +1274,11 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
 
     if (cHeader.nKeyCount <= 256)
     {
-        m_nTableEntries = (unsigned int)(cHeader.nKeyCount * 1.5);
+        m_nTableEntries = (int)(cHeader.nKeyCount * 1.5f);
     }
     else
     {
-        m_nTableEntries = (unsigned int)(cHeader.nKeyCount * 1.1);
+        m_nTableEntries = (int)(cHeader.nKeyCount * 1.1f);
     }
 
     if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
@@ -1307,7 +1307,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         return FALSE;
     }
 
-    pFile->Seek(cHeader.nBifTableOffset, FILE_BEGIN);
+    pFile->Seek((int)cHeader.nBifTableOffset, FILE_BEGIN);
 
     if (pFile->Read(pFileTable, nFileTableSize, 1) != nFileTableSize)
     {
@@ -1438,7 +1438,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
     }
 
     int nFile;
-
+    BOOL bFailed = FALSE;
     for (nFile = 0; nFile < (int)cHeader.nBifCount; nFile++)
     {
         CExoKeyFileBifEntry* pBifEntry =
@@ -1449,6 +1449,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         if (m_pExoPackedFile[nFile] == NULL)
         {
             nFile--;
+            bFailed = TRUE;
             break;
         }
 
@@ -1496,8 +1497,8 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
             //
             //
             //
-            //
             g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::AddKeyTableContents() No filename extension.");
+            bFailed = TRUE;
             break;
         }
 
@@ -1505,7 +1506,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         m_pExoPackedFile[nFile]->LoadHeader();
     }
 
-    if (nFile < (int)cHeader.nBifCount)
+    if (bFailed)
     {
         for (; nFile >= 0; nFile--)
         {
@@ -1551,10 +1552,9 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
     //
     //
     //
-    //
     EXOASSERTMSG(pKeyEntryReadBuffer != NULL, "CExoKeyTable::AddKeyTableContents : pKeyEntryReadBuffer malloc error\n");
 
-    pFile->Seek(cHeader.nKeyTableOffset, FILE_BEGIN);
+    pFile->Seek((int)cHeader.nKeyTableOffset, FILE_BEGIN);
 
     unsigned int nKeysRead = pFile->Read(pKeyEntryReadBuffer, sizeof(CExoKeyFileKeyEntry), cHeader.nKeyCount);
 
@@ -1564,11 +1564,17 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
     //
     EXOASSERTMSG(nKeysRead / sizeof(CExoKeyFileKeyEntry) == cHeader.nKeyCount, "CExoKeyTable::AddKeyTableContents : nKeysRead != header.nKeys\n");
 
-    CExoKeyFileKeyEntry* pKeyEntry = pKeyEntryReadBuffer;
+    unsigned char* pKeyEntry = (unsigned char*)pKeyEntryReadBuffer;
 
     for (unsigned int i = 0; i < cHeader.nKeyCount; i++)
     {
-        CExoKeyFileKeyEntry cKeyEntry = *pKeyEntry++;
+        CExoKeyFileKeyEntry cKeyEntry;
+        memcpy(cKeyEntry.szResRef, pKeyEntry, sizeof(cKeyEntry.szResRef));
+        pKeyEntry += sizeof(cKeyEntry.szResRef);
+        memcpy(&cKeyEntry.nType, pKeyEntry, sizeof(cKeyEntry.nType));
+        pKeyEntry += sizeof(cKeyEntry.nType);
+        memcpy(&cKeyEntry.nId, pKeyEntry, sizeof(cKeyEntry.nId));
+        pKeyEntry += sizeof(cKeyEntry.nId);
 
         cResRef = cKeyEntry.szResRef;
         AddKey(cResRef, cKeyEntry.nType, cKeyEntry.nId, bPopulateTable);
@@ -1606,12 +1612,6 @@ CKeyTableEntry* CExoKeyTable::AllocateTable(unsigned int nTableEntries)
     return pTable;
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -3121,11 +3121,10 @@ BOOL CExoEncapsulatedFile::OpenFile()
 //
 //
 //
-//
 // PC 0x00660CF0
 BOOL CExoEncapsulatedFile::LoadHeader()
 {
-    CExoString sLocalized;
+    CExoString sString;
 
     if (m_bHeaderLoaded)
     {
@@ -3150,7 +3149,8 @@ BOOL CExoEncapsulatedFile::LoadHeader()
         return FALSE;
     }
 
-    if (m_pExoFile->Read(m_pEncapsulatedHeader, sizeof(CExoEncapsulatedFileHeader), 1) != sizeof(CExoEncapsulatedFileHeader))
+    unsigned int nAmountRead = m_pExoFile->Read(m_pEncapsulatedHeader, sizeof(CExoEncapsulatedFileHeader), 1);
+    if (nAmountRead != sizeof(CExoEncapsulatedFileHeader))
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoEncapsulatedFile::OpenFile(): Failed to read Encapsulated File header.");
         m_nFileSize = 0;
@@ -3174,9 +3174,9 @@ BOOL CExoEncapsulatedFile::LoadHeader()
 
     if (m_pEncapsulatedHeader->nLocalizedStringSize != 0)
     {
-        char* pLocalizedStrings = new char[m_pEncapsulatedHeader->nLocalizedStringSize];
+        char* pDescription = new char[m_pEncapsulatedHeader->nLocalizedStringSize];
 
-        if (pLocalizedStrings == NULL)
+        if (pDescription == NULL)
         {
             m_nFileSize = 0;
             delete m_pEncapsulatedHeader;
@@ -3185,8 +3185,8 @@ BOOL CExoEncapsulatedFile::LoadHeader()
             return FALSE;
         }
 
-        if (m_pExoFile->Read(pLocalizedStrings, 1, m_pEncapsulatedHeader->nLocalizedStringSize) !=
-            m_pEncapsulatedHeader->nLocalizedStringSize)
+        nAmountRead = m_pExoFile->Read(pDescription, 1, m_pEncapsulatedHeader->nLocalizedStringSize);
+        if (nAmountRead != m_pEncapsulatedHeader->nLocalizedStringSize)
         {
             //
             //
@@ -3253,7 +3253,7 @@ BOOL CExoEncapsulatedFile::LoadHeader()
             //
             //
             g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoEncapsulatedFile::OpenFile(): Failed to read localized string data.");
-            delete[] pLocalizedStrings;
+            delete[] pDescription;
             m_nFileSize = 0;
             delete m_pEncapsulatedHeader;
             m_pEncapsulatedHeader = NULL;
@@ -3261,18 +3261,18 @@ BOOL CExoEncapsulatedFile::LoadHeader()
             return FALSE;
         }
 
-        char* pString = pLocalizedStrings;
+        char* pString = pDescription;
 
-        for (unsigned int i = 0; i < m_pEncapsulatedHeader->nLanguageCount; i++)
+        for (unsigned int nString = 0; nString < m_pEncapsulatedHeader->nLanguageCount; nString++)
         {
             pString += 4;
-            unsigned int nStringSize = *(unsigned int*)pString;
+            unsigned int nLength = *(unsigned int*)pString;
             pString += 4;
-            sLocalized = CExoString(pString, nStringSize);
-            pString += nStringSize;
+            sString = CExoString(pString, nLength);
+            pString += nLength;
         }
 
-        delete[] pLocalizedStrings;
+        delete[] pDescription;
     }
 
     m_pResListEntry = new CExoEncapsulatedFileResource[m_pEncapsulatedHeader->nEntryCount];
@@ -3288,8 +3288,8 @@ BOOL CExoEncapsulatedFile::LoadHeader()
 
     m_pExoFile->Seek((int)m_pEncapsulatedHeader->nResourceListOffset, FILE_BEGIN);
 
-    if (m_pExoFile->Read(m_pResListEntry, sizeof(CExoEncapsulatedFileResource), m_pEncapsulatedHeader->nEntryCount) !=
-        sizeof(CExoEncapsulatedFileResource) * m_pEncapsulatedHeader->nEntryCount)
+    nAmountRead = m_pExoFile->Read(m_pResListEntry, sizeof(CExoEncapsulatedFileResource), m_pEncapsulatedHeader->nEntryCount);
+    if (nAmountRead != sizeof(CExoEncapsulatedFileResource) * m_pEncapsulatedHeader->nEntryCount)
     {
         //
         //
