@@ -34,7 +34,7 @@ void SetInitialHook(CAurObject* pObject, char* sEvent, void* pUserData)
 {
     Vector vPosition;
     Quaternion qOrientation;
-    static_cast<Gob*>(pObject)
+    pObject
         ->GetPart("modelhook")
         ->GetWorld(vPosition, qOrientation);
     static_cast<CSWMiniPlayer*>(pUserData)->m_vInitialHook = vPosition;
@@ -432,7 +432,7 @@ void CSWMiniPlayer::SetCameraHook(CAurObject* pCameraHook,
     {
         delete m_pCameraHook;
     }
-    m_pCameraHook = static_cast<Gob*>(pCameraHook);
+    m_pCameraHook = pCameraHook;
     m_bCameraHookAttached = bAttached;
 
     if (m_pCameraHook != 0 && m_pTrack != 0)
@@ -550,7 +550,7 @@ CSWMGTargettingGunBank* CSWTrackFollower::GetGunBank(int nGunBank)
     return (CSWMGTargettingGunBank*)m_lstGunBanks[nGunBank];
 }
 // PC 0x006C23E0 GOG 0x006C21C0 Xbox 0x000A6460
-Gob* CSWTrackFollower::GetModel(int nIndex)
+CAurObject* CSWTrackFollower::GetModel(int nIndex)
 {
     if (nIndex >= m_lstModels.num)
     {
@@ -615,7 +615,7 @@ CAurObject* CSWTrackFollower::RemoveModel(CAurObject* pModel)
         if (m_lstModels.element[i].m_pModel == pModel)
         {
             m_lstModels.DelIndex(i);
-            static_cast<Gob*>(pModel)->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+            pModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
             return pModel;
         }
     }
@@ -725,7 +725,7 @@ int CSWTrackFollower::AddModel(CAurObject* pModel, unsigned char bAttach)
     }
 
     SWMGFollowerModel model;
-    model.m_pModel = static_cast<Gob*>(pModel);
+    model.m_pModel = pModel;
     model.m_bAttached = bAttach;
     m_lstModels.Add(model);
     if (m_pTrack != 0)
@@ -750,7 +750,7 @@ int CSWTrackFollower::ForceSetTrack(CAurObject* pTrack, BOOL bPlayAnimation)
     {
         delete m_pTrack;
     }
-    m_pTrack = static_cast<Gob*>(pTrack);
+    m_pTrack = pTrack;
     m_bTrackPlaying = 0;
 
     if (pTrack != 0)
@@ -770,7 +770,7 @@ int CSWTrackFollower::ForceSetTrack(CAurObject* pTrack, BOOL bPlayAnimation)
         for (int i = 0; i < nModels; i++)
         {
             SWMGFollowerModel model = m_lstModels[i];
-            Gob* pModel = model.m_pModel;
+            CAurObject* pModel = model.m_pModel;
             if (model.m_bAttached)
             {
                 pModel->AttachToObject(m_pTrack, "modelhook", bPlayAnimation);
@@ -800,7 +800,7 @@ void CSWTrackFollower::Stop()
     {
         EXOLOG("CSWTrackFollower::Stop() model %p\n", GetModel(0));
     }
-    Gob* pTrack = m_pTrack;
+    CAurObject* pTrack = m_pTrack;
     if (pTrack != 0 && m_bTrackPlaying)
     {
         int nAnimationFlags;
@@ -835,7 +835,7 @@ void CSWTrackFollower::Hit()
 int CSWTrackFollower::DoBulletHitCheck(CAurObject* pBullet)
 {
     CSWMGBehaviorBullet* pBehavior =
-        (CSWMGBehaviorBullet*)((Gob*)pBullet)->GetBehavior(AUR_BEHAVIOR_BULLET);
+        (CSWMGBehaviorBullet*)pBullet->GetBehavior(AUR_BEHAVIOR_BULLET);
     if (pBehavior != 0 && pBehavior->m_pFollower == this)
     {
         return 0;
@@ -910,7 +910,7 @@ void CSWTrackFollower::OnDeath(BOOL bScript)
 
     for (int i = m_lstModels.num - 1; i >= 0; i--)
     {
-        Gob* pModel = m_lstModels.element[i].m_pModel;
+        CAurObject* pModel = m_lstModels.element[i].m_pModel;
         pModel->PlayAnimation(0, 1.0f, 0, 0.0f);
         if (pModel->PlayAnimation("die", 1.0f, 1, 0.0f))
         {
@@ -961,7 +961,7 @@ int CSWTrackFollower::AttachGuns(CAurObject* pObject)
     }
     List<CAurPart*> parts;
 
-    static_cast<Gob*>(pObject)->EnumParts(EnumGunAttachPoints, &parts);
+    pObject->EnumParts(EnumGunAttachPoints, &parts);
     int nAttached = 0;
     for (int i = 0; i < parts.m_nCount; i++)
     {
@@ -1028,7 +1028,7 @@ void CSWTrackFollower::OnHitObstacle(BOOL bScript)
 // PC 0x006C3370 GOG 0x006C31A0 Xbox 0x000A73A0
 int CSWTrackFollower::DoObstacleHitCheck(CSWMGObstacle* pObstacle)
 {
-    Gob* pObstacleModel = (Gob*)(CAurObject*)pObstacle->m_pModel;
+    CAurObject* pObstacleModel = (CAurObject*)pObstacle->m_pModel;
     if (pObstacleModel == 0)
     {
         return 0;
@@ -1045,7 +1045,7 @@ int CSWTrackFollower::DoObstacleHitCheck(CSWMGObstacle* pObstacle)
         return 0;
     }
 
-    Gob* pModel = m_lstModels.element[0].m_pModel;
+    CAurObject* pModel = m_lstModels.element[0].m_pModel;
     Vector vStart = pModel->GetPreviousPosition();
     Vector vEnd = pModel->GetPosition();
     if (pObstacleModel->HitCheckPart((CAurPart*)pHitBump, vStart, vEnd, 0,
@@ -1284,7 +1284,7 @@ CExoString CSWMGObstacle::GetName()
 {
     if (m_pModel != 0)
     {
-        return CExoString(((Gob*)(CAurObject*)m_pModel)->GetModelName());
+        return CExoString(((CAurObject*)m_pModel)->GetModelName());
     }
     return CExoString("");
 }
@@ -1682,7 +1682,7 @@ void CSWTrackFollower::Go()
         }
         for (int i = 0; i < nModels; i++)
         {
-            Gob* pModel = m_lstModels.element[i].m_pModel;
+            CAurObject* pModel = m_lstModels.element[i].m_pModel;
             pModel->RegisterCallBack(OnAnimKeyEvent, "*", this,
                                     AUR_CALLBACK_LONG_DELAY, false);
             pModel->PlayAnimation("Ready_01", 1.0f, 0, 0.0f);
@@ -1801,7 +1801,7 @@ int CSWMiniPlayer::DoFollowerHitCheck(CExoArrayList<unsigned long>& lstEnemyIds,
     {
         int nEnemies = lstEnemyIds.num;
         int nDamage = 0;
-        Gob* pModel = m_lstModels.element[0].m_pModel;
+        CAurObject* pModel = m_lstModels.element[0].m_pModel;
         CSWMiniGameObjectArray* pObjects = g_pAppManager->m_pClientExoApp->GetMGOArray();
         Vector vPosition = pModel->GetPosition();
         Vector vPrevious = pModel->GetPreviousPosition();

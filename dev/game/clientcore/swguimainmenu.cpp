@@ -857,8 +857,8 @@ CSWGuiMainMenu::CSWGuiMainMenu(CSWGuiManager* pManager)
         CAurObject* pModel = m_view3D.m_cScene.AddModel(sModel, -1);
         if (pModel != 0)
         {
-            ((Gob*)pModel)->PlayAnimation("default", 1.0f, 0, 0);
-            ((Gob*)pModel)->Animate(1.0f);
+            pModel->PlayAnimation("default", 1.0f, 0, 0);
+            pModel->Animate(1.0f);
             pCamera->AttachToObject(pModel, "camerahook", Gob::ATTACH_NORMAL);
             pCamera->SetViewAngle(22.726f);
         }
@@ -879,8 +879,8 @@ CSWGuiMainMenu::CSWGuiMainMenu(CSWGuiManager* pManager)
             m_pCreature->SetAppearance(&cAppearance, 3, 1);
             m_pCreature->AttachToScene(pScene);
             m_pCreature->SetOrientation(Vector(0.0f, -1.0f, 0.0f));
-            m_pCreature->SetPosition(((Gob*)pModel)->GetCutsceneDummyPosition());
-            Gob* pGob = m_pCreature->GetAnimationBase()->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
+            m_pCreature->SetPosition(pModel->GetCutsceneDummyPosition());
+            CAurObject* pGob = m_pCreature->GetAnimationBase()->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
             if (pGob != NULL)
                 pGob->PlayAnimation("evil", 1.0f, Gob::ANIMATION_FLAG_OUT_OF_PLACE, 0.0f);
             pGob = m_pCreature->GetAnimationBase()->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD);

@@ -170,7 +170,7 @@ void CSWSDialog::Cleanup()
 
     if (m_pEntries != NULL)
     {
-        for (unsigned long nEntry = 0; nEntry < (unsigned long)m_nEntries; ++nEntry)
+        for (unsigned long nEntry = 0; nEntry < m_nEntries; ++nEntry)
         {
             if (m_pEntries[nEntry].m_pReplies != NULL)
             {
@@ -191,7 +191,7 @@ void CSWSDialog::Cleanup()
 
     if (m_pReplies != NULL)
     {
-        for (unsigned long nReply = 0; nReply < (unsigned long)m_nReplies; ++nReply)
+        for (unsigned long nReply = 0; nReply < m_nReplies; ++nReply)
         {
             if (m_pReplies[nReply].m_pEntries != NULL)
             {
@@ -351,7 +351,7 @@ BOOL CSWSDialog::GetStartEntryOneLiner(CSWSObject* pOwner,
                                        CResRef& cSound, CResRef& cScript)
 {
     unsigned long nStart;
-    for (nStart = 0; nStart < (unsigned long)m_nStartingEntries; ++nStart)
+    for (nStart = 0; nStart < m_nStartingEntries; ++nStart)
     {
         if (m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_sSpeaker != "")
         {
@@ -1132,7 +1132,7 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
     {
         return TRUE;
     }
-    if (nReply >= (unsigned long)m_pEntries[m_nCurrentEntry].m_nReplies)
+    if (nReply >= m_pEntries[m_nCurrentEntry].m_nReplies)
     {
         return FALSE;
     }
@@ -1238,7 +1238,7 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
     RunScript(pOwner, m_pReplies[nReplyIndex].m_cScript2);
     unsigned long nNextEntry;
     for (nNextEntry = 0;
-         nNextEntry < (unsigned long)m_pReplies[nReplyIndex].m_nEntries;
+         nNextEntry < m_pReplies[nReplyIndex].m_nEntries;
          ++nNextEntry)
     {
         if (m_pEntries[m_pReplies[nReplyIndex].m_pEntries[nNextEntry].m_nIndex].m_sSpeaker != "" &&
@@ -1513,7 +1513,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
     m_pEntries = new CSWSDialogEntry[m_nEntries];
     unsigned long nNode;
     unsigned long nLink;
-    for (nNode = 0; bSuccess && nNode < (unsigned long)m_nEntries; ++nNode)
+    for (nNode = 0; bSuccess && nNode < m_nEntries; ++nNode)
     {
         pGFF->GetListElement(&resNode, &resList, nNode);
         LoadDialogBase(m_pEntries[nNode], pGFF, resNode, nDelayEntry, bSuccess);
@@ -1526,7 +1526,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
             {
                 m_pEntries[nNode].m_pReplies = new CSWSDialogLinkReply[m_pEntries[nNode].m_nReplies];
             }
-            for (nLink = 0; bSuccess && nLink < (unsigned long)m_pEntries[nNode].m_nReplies; ++nLink)
+            for (nLink = 0; bSuccess && nLink < m_pEntries[nNode].m_nReplies; ++nLink)
             {
                 pGFF->GetListElement(&resLink, &resLinks, nLink);
                 LoadDialogLinkedNode(m_pEntries[nNode].m_pReplies[nLink], pGFF, resLink, bSuccess, m_nReplies);
@@ -1543,7 +1543,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
     {
         pGFF->GetList(&resList, &resTop, "ReplyList");
         m_pReplies = new CSWSDialogReply[m_nReplies];
-        for (nNode = 0; bSuccess && nNode < (unsigned long)m_nReplies; ++nNode)
+        for (nNode = 0; bSuccess && nNode < m_nReplies; ++nNode)
         {
             pGFF->GetListElement(&resNode, &resList, nNode);
             LoadDialogBase(m_pReplies[nNode], pGFF, resNode, nDelayEntry, bSuccess);
@@ -1554,7 +1554,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
             {
                 m_pReplies[nNode].m_pEntries = new CSWSDialogLinkEntry[m_pReplies[nNode].m_nEntries];
             }
-            for (nLink = 0; bSuccess && nLink < (unsigned long)m_pReplies[nNode].m_nEntries; ++nLink)
+            for (nLink = 0; bSuccess && nLink < m_pReplies[nNode].m_nEntries; ++nLink)
             {
                 pGFF->GetListElement(&resLink, &resLinks, nLink);
                 LoadDialogLinkedNode(m_pReplies[nNode].m_pEntries[nLink], pGFF, resLink, bSuccess, m_nEntries);
@@ -1580,7 +1580,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
     {
         m_pStartingEntries = new CSWSDialogLinkEntry[m_nStartingEntries];
     }
-    for (nNode = 0; bSuccess && nNode < (unsigned long)m_nStartingEntries; ++nNode)
+    for (nNode = 0; bSuccess && nNode < m_nStartingEntries; ++nNode)
     {
         pGFF->GetListElement(&resLink, &resLinks, nNode);
         LoadDialogLinkedNode(m_pStartingEntries[nNode], pGFF, resLink, bSuccess, m_nEntries);
@@ -1614,7 +1614,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
 unsigned long CSWSDialog::GetStartEntry(CSWSObject* pOwner)
 {
     unsigned long nStart;
-    for (nStart = 0; nStart < (unsigned long)m_nStartingEntries; ++nStart)
+    for (nStart = 0; nStart < m_nStartingEntries; ++nStart)
     {
         if (m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_sSpeaker != "" &&
             pOwner->m_sTag.CompareNoCase(m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_sSpeaker) == 0 &&
@@ -2298,7 +2298,7 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
 
     int bResult = TRUE;
     BOOL bFirstPlayer = TRUE;
-    if ((unsigned long)m_nCurrentEntry >= (unsigned long)m_nEntries)
+    if ((unsigned long)m_nCurrentEntry >= m_nEntries)
     {
         return FALSE;
     }
@@ -2332,7 +2332,7 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
         unsigned long nActive = 1;
         unsigned long nInactive = 0;
         unsigned long nReply = 0;
-        for (; nReply < (unsigned long)m_pEntries[m_nCurrentEntry].m_nReplies; ++nReply)
+        for (; nReply < m_pEntries[m_nCurrentEntry].m_nReplies; ++nReply)
         {
             BOOL bActive1;
             BOOL bHasActive1;
@@ -2884,7 +2884,7 @@ BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
         return bResult;
     }
 
-    if (nEntry >= (unsigned long)m_nEntries)
+    if (nEntry >= m_nEntries)
         return FALSE;
     if (m_pEntries[nEntry].m_sSpeaker != "" &&
         !pOwner->m_sTag.CompareNoCase(m_pEntries[nEntry].m_sSpeaker))

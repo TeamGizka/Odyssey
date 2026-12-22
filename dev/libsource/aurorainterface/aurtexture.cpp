@@ -91,13 +91,13 @@ void CAuroraTexture::Unload()
 // PC 0x00782510 GOG 0x00782310 Xbox 0x0032FBA0
 BOOL CAuroraTexture::ReadTextureHeader(int* pnWidth, int* pnHeight, int* pnDepth)
 {
-    TGAHeader tgaHeader;
+    ExoTGAHeader_st tgaHeader;
 
     if (m_pRes == NULL)
     {
         return FALSE;
     }
-    if (m_pRes->ReadRaw(sizeof(TGAHeader), (char*)&tgaHeader) == 0)
+    if (m_pRes->ReadRaw(sizeof(ExoTGAHeader_st), (char*)&tgaHeader) == 0)
     {
         return FALSE;
     }

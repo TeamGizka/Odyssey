@@ -1197,8 +1197,8 @@ void CSWGuiInGameEquip::OnEnterSlot(CSWGuiControl* pControl)  // Xbox 0x000FDE70
                                                        CSWBaseItem::WEAPON_SIZE_TWO_HANDED))
                         {
                             CSWBaseItem* pRightBase = pRight->GetBaseItem();
-                            int nWield = (unsigned char)pRightBase->m_nWeaponWield;
-                            int nLeftW = (unsigned char)pLeft->GetBaseItem()->m_nWeaponWield;
+                            int nWield = pRightBase->m_nWeaponWield;
+                            int nLeftW = pLeft->GetBaseItem()->m_nWeaponWield;
                             if (nWield != nLeftW ||
                                 (nWield != CSWBaseItem::WEAPON_WIELD_ONE_HANDED_2 &&
                                  nWield != CSWBaseItem::WEAPON_WIELD_ONE_HANDED_4))
@@ -1230,8 +1230,8 @@ void CSWGuiInGameEquip::OnEnterSlot(CSWGuiControl* pControl)  // Xbox 0x000FDE70
                                                        CSWBaseItem::WEAPON_SIZE_TWO_HANDED))
                         {
                             CSWBaseItem* pRightBase = pRight->GetBaseItem();
-                            int nWield = (unsigned char)pRightBase->m_nWeaponWield;
-                            int nLeftW = (unsigned char)pLeft->GetBaseItem()->m_nWeaponWield;
+                            int nWield = pRightBase->m_nWeaponWield;
+                            int nLeftW = pLeft->GetBaseItem()->m_nWeaponWield;
                             if (nWield != nLeftW ||
                                 (nWield != CSWBaseItem::WEAPON_WIELD_ONE_HANDED_2 &&
                                  nWield != CSWBaseItem::WEAPON_WIELD_ONE_HANDED_4))

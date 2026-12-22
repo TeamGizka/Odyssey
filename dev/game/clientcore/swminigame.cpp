@@ -489,7 +489,7 @@ CAurCamera* CSWMiniGame::SetCamera(CAurCamera* pCamera)
         {
             int nModels = m_pPlayer->m_lstModels.num;
             CAurPart* pHook = NULL;
-            Gob* pModel;
+            CAurObject* pModel;
             for (int i = 0; i < nModels && pHook == NULL; ++i)
             {
                 pModel = m_pPlayer->GetModel(i);
@@ -506,7 +506,7 @@ CAurCamera* CSWMiniGame::SetCamera(CAurCamera* pCamera)
             }
             else
             {
-                Gob* pTrack = m_pPlayer->m_pTrack;
+                CAurObject* pTrack = m_pPlayer->m_pTrack;
                 if (pTrack != NULL)
                 {
                     CAurPart* pTrackHook = (CAurPart*)pTrack->GetPart("camerahook");
@@ -563,7 +563,7 @@ CSWMiniPlayer* CSWMiniGame::SetPlayer(CExoArrayList<CResRef>& lstModels,
     }
 
     cTrack.CopyToString(sModel);
-    Gob* pTrack = static_cast<Gob*>(NewCAurObject(sModel, "", 0, 0));
+    CAurObject* pTrack = NewCAurObject(sModel, "", 0, 0);
     if (pTrack != NULL)
     {
         SWMGTrackInfo* pTrackInfo = GetProtoTrack(cTrack);
@@ -601,7 +601,7 @@ CSWMiniPlayer* CSWMiniGame::SetPlayer(CExoArrayList<CResRef>& lstModels,
     }
 
     cTrack.CopyToString(sModel);
-    Gob* pTrack = static_cast<Gob*>(NewCAurObject(sModel, "", 0, 0));
+    CAurObject* pTrack = NewCAurObject(sModel, "", 0, 0);
     if (pTrack != NULL)
     {
         SWMGTrackInfo* pTrackInfo = GetProtoTrack(cTrack);
@@ -613,7 +613,7 @@ CSWMiniPlayer* CSWMiniGame::SetPlayer(CExoArrayList<CResRef>& lstModels,
         m_pPlayer->SetTrack(pTrack, GetAttachType());
     }
     cCamera.CopyToString(sModel);
-    Gob* pCameraHook = static_cast<Gob*>(NewCAurObject(sModel, "", 0, 0));
+    CAurObject* pCameraHook = NewCAurObject(sModel, "", 0, 0);
     if (pCameraHook != NULL)
     {
         pCameraHook->AttachToScene((Scene*)m_pArea->m_pScene);
@@ -772,7 +772,7 @@ CSWMiniEnemy* CSWMiniGame::AddEnemy(CExoArrayList<CResRef>& lstModels,
     }
 
     cTrack.CopyToString(sModel);
-    Gob* pTrack = static_cast<Gob*>(NewCAurObject(sModel, "", 0, 0));
+    CAurObject* pTrack = NewCAurObject(sModel, "", 0, 0);
     if (pTrack != NULL)
     {
         SWMGTrackInfo* pTrackInfo = GetProtoTrack(cTrack);
@@ -841,7 +841,7 @@ CSWMGObstacle* CSWMiniGame::AddObstacle(const CResRef& cResRef,
     char sModel[20];
     CSWMGObstacle* pObstacle = NULL;
     cResRef.CopyToString(sModel);
-    Gob* pModel = static_cast<Gob*>(NewCAurObject(sModel, "", 0, 0));
+    CAurObject* pModel = NewCAurObject(sModel, "", 0, 0);
     if (pModel != NULL)
     {
         pModel->SetPosition(vPosition);
@@ -1171,7 +1171,7 @@ void CSWMiniGame::DoHitCheck()
                             (pObject->AsSWCCreature() != NULL ||
                              pObject->AsSWCPlaceable() != NULL))
                         {
-                            Gob* pModel = NULL;
+                            CAurObject* pModel = NULL;
                             if (pObject->AsSWCCreature() != NULL)
                             {
                                 CSWSCreature* pServerCreature =
@@ -1370,7 +1370,7 @@ void CSWMiniGame::Update(float fTimeStep)
     for (int nEffect = m_lstEffects.num - 1; nEffect >= 0; --nEffect)
     {
         SWMGExplodeBullet* pEffect = m_lstEffects.element[nEffect];
-        Gob* pBullet = static_cast<Gob*>((CAurObject*)pEffect->m_pObject);
+        CAurObject* pBullet = (CAurObject*)pEffect->m_pObject;
         pBullet->SetPosition(pEffect->m_vPosition);
         pBullet->SetOrientation(pEffect->m_qOrientation);
         delete pEffect;

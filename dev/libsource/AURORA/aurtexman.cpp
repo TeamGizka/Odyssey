@@ -469,7 +469,7 @@ bool CAurTexture::IsDiffuseBumpMap()
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
     if (pTexture != NULL)
     {
-        return pTexture->IsBumpMap() && pTexture->m_bDiffuseBumpMap != 0;
+        return pTexture->IsBumpMap() && pTexture->m_bDiffuseBumpMap;
     }
     return 0;
 }
@@ -479,7 +479,7 @@ bool CAurTexture::IsSpecularBumpMap()
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
     if (pTexture != NULL)
     {
-        return pTexture->IsBumpMap() && pTexture->m_bSpecularBumpMap != 0;
+        return pTexture->IsBumpMap() && pTexture->m_bSpecularBumpMap;
     }
     return 0;
 }
@@ -801,7 +801,7 @@ int CAurTexture::GetTextureFormat()
         if (pTexture->m_nCompressedSize == 0 &&
             pTexture->m_nTextureFormat == Aurora::TEXTURE_FORMAT_DXT1)
         {
-            int nFormat;
+            Aurora::AuroraTextureFormats nFormat;
             if (pTexture->m_nBPP == 4)
             {
                 nFormat = Aurora::TEXTURE_FORMAT_RGBA;
@@ -981,7 +981,7 @@ void CAurTextureBasic::FreeImage()  // Xbox 0x00295A90
         {
             m_bTxiLoaded = 0;
             AurTextureFreeImage(m_pImage, m_nWidth * m_nNumX, m_nHeight * m_nNumY, m_nBPP, m_nCycleCompressedSize,
-                                m_nDataSize, m_nTxiSize, (bool*)&m_bRasterAllocated, m_bProcessed, false);
+                                m_nDataSize, m_nTxiSize, &m_bRasterAllocated, m_bProcessed, false);
             m_pImage = NULL;
             return;
         }
@@ -1019,7 +1019,7 @@ void CAurTextureBasic::FreeImage()  // Xbox 0x00295A90
         }
         m_bTxiLoaded = 0;
         AurTextureFreeImage(m_pImage, m_nWidth, m_nHeight, m_nBPP, nSize, m_nDataSize, m_nTxiSize,
-                            (bool*)&m_bRasterAllocated, m_bProcessed, false);
+                            &m_bRasterAllocated, m_bProcessed, false);
         m_pImage = NULL;
     }
 }
@@ -1061,7 +1061,7 @@ void CAurTextureBasic::FreeImage()  // PC 0x00420CC0 GOG 0x00420CD0
             }
         }
 
-        char& bRasterAllocated = m_bRasterAllocated;
+        bool& bRasterAllocated = m_bRasterAllocated;
         m_bTxiLoaded = 0;
         if (bRasterAllocated != 0)
         {
@@ -1131,14 +1131,14 @@ unsigned char* CAurTextureBasic::LoadImageA()  // Xbox 0x00295C40
             sprintf(sBuffer, "%s%d", m_sFileName, i);
             ppImages[i] = (unsigned char*)AurGetImageWrapper(
                 sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &m_nDataSize, &m_nTxiSize,
-                (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fAlphaMean, (bool*)&m_bProcessed, &m_nNumMipMaps,
+                &m_nTextureFormat, &m_fAlphaMean, &m_bProcessed, &m_nNumMipMaps,
                 0);
             if (ppImages[i] == NULL)
             {
                 sprintf(sBuffer, "%s0%d", m_sFileName, i);
                 ppImages[i] = (unsigned char*)AurGetImageWrapper(
                     sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &m_nDataSize, &m_nTxiSize,
-                    (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fAlphaMean, (bool*)&m_bProcessed,
+                    &m_nTextureFormat, &m_fAlphaMean, &m_bProcessed,
                     &m_nNumMipMaps, 0);
             }
             m_nWidth = nWidth;
@@ -1164,7 +1164,7 @@ unsigned char* CAurTextureBasic::LoadImageA()  // Xbox 0x00295C40
         {
             m_nNumY = m_nFileRange;
         }
-        m_bRasterAllocated = 0;
+        m_bRasterAllocated = false;
         operator delete(ppImages);
         m_nHeight = m_nFileRange * m_nHeight;
     }
@@ -1177,7 +1177,7 @@ unsigned char* CAurTextureBasic::LoadImageA()  // Xbox 0x00295C40
         }
         m_pImage = AurGetImageWrapper(
             m_sFileName, &m_nWidth, &m_nHeight, &m_nBPP, &m_nCompressedSize, &m_nDataSize, &m_nTxiSize,
-            (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fAlphaMean, (bool*)&m_bProcessed, &m_nNumMipMaps,
+            &m_nTextureFormat, &m_fAlphaMean, &m_bProcessed, &m_nNumMipMaps,
             bAllowCompression);
         if (m_nCompressedSize != 0 && (m_nNumX > 1 || m_nNumY > 1))
         {
@@ -1198,11 +1198,11 @@ unsigned char* CAurTextureBasic::LoadImageA()  // Xbox 0x00295C40
         }
         if (AurReleaseRaster != NULL && m_pImage != NULL)
         {
-            m_bRasterAllocated = 1;
+            m_bRasterAllocated = true;
         }
         else
         {
-            m_bRasterAllocated = 0;
+            m_bRasterAllocated = false;
         }
     }
     return m_pImage;
@@ -1229,16 +1229,16 @@ unsigned char* CAurTextureBasic::LoadImageA()  // PC 0x00420DF0 GOG 0x00420E00
             sprintf(sBuffer, "%s%d", m_sFileName, i);
             ppImages[i] = (unsigned char*)AurGetImageWrapper(
                 sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &m_nDataSize,
-                &m_nTxiSize, (Aurora::AuroraTextureFormats*)&m_nTextureFormat,
-                &m_fAlphaMean, (bool*)&m_bProcessed, &m_nNumMipMaps, 0);
+                &m_nTxiSize, &m_nTextureFormat,
+                &m_fAlphaMean, &m_bProcessed, &m_nNumMipMaps, 0);
             if (ppImages[i] == NULL)
             {
                 sprintf(sBuffer, "%s0%d", m_sFileName, i);
                 ppImages[i] = (unsigned char*)AurGetImageWrapper(
                     sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &m_nDataSize,
                     &m_nTxiSize,
-                    (Aurora::AuroraTextureFormats*)&m_nTextureFormat,
-                    &m_fAlphaMean, (bool*)&m_bProcessed, &m_nNumMipMaps, 0);
+                    &m_nTextureFormat,
+                    &m_fAlphaMean, &m_bProcessed, &m_nNumMipMaps, 0);
             }
             m_nWidth = nWidth;
             m_nBPP = nBPP;
@@ -1265,7 +1265,7 @@ unsigned char* CAurTextureBasic::LoadImageA()  // PC 0x00420DF0 GOG 0x00420E00
         {
             m_nNumY = m_nFileRange;
         }
-        m_bRasterAllocated = 0;
+        m_bRasterAllocated = false;
         delete[] ppImages;
         m_nHeight *= m_nFileRange;
     }
@@ -1279,15 +1279,15 @@ unsigned char* CAurTextureBasic::LoadImageA()  // PC 0x00420DF0 GOG 0x00420E00
         m_pImage = AurGetImageWrapper(
             m_sFileName, &m_nWidth, &m_nHeight, &m_nBPP, &m_nCompressedSize,
             &m_nDataSize, &m_nTxiSize,
-            (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fAlphaMean,
-            (bool*)&m_bProcessed, &m_nNumMipMaps, bAllowCompression);
+            &m_nTextureFormat, &m_fAlphaMean,
+            &m_bProcessed, &m_nNumMipMaps, bAllowCompression);
         if (AurReleaseRaster != NULL && m_pImage != NULL)
         {
-            m_bRasterAllocated = 1;
+            m_bRasterAllocated = true;
         }
         else
         {
-            m_bRasterAllocated = 0;
+            m_bRasterAllocated = false;
         }
     }
     return m_pImage;
@@ -1318,11 +1318,11 @@ unsigned char* CAurTextureBasic::LoadImagePLT()
     }
     if (AurReleaseRaster != NULL && pImage != NULL)
     {
-        m_bRasterAllocated = 1;
+        m_bRasterAllocated = true;
     }
     else
     {
-        m_bRasterAllocated = 0;
+        m_bRasterAllocated = false;
     }
     return pImage;
 }
@@ -1346,7 +1346,7 @@ void CAurTextureBasic::ConstructImage()  // Xbox 0x002963D0
             m_pImage = ImageDecode(pImage, m_nWidth, m_nHeight, paletteimage, paletteheight, m_pScheme,
                                    m_nSchemeSize);
             AurTextureFreeImage(pImage, m_nWidth, m_nHeight, m_nBPP, m_nCompressedSize, m_nDataSize, m_nTxiSize,
-                                (bool*)&m_bRasterAllocated, m_bProcessed, true);
+                                &m_bRasterAllocated, m_bProcessed, true);
             m_nBPP = 4;
         }
         m_fAlphaMean = 1.0f;
@@ -1373,7 +1373,7 @@ void CAurTextureBasic::ConstructImage()  // Xbox 0x002963D0
         }
         else
         {
-            m_bInvalid = 1;
+            m_bInvalid = true;
         }
     }
     ReduceToLevel();
@@ -1381,7 +1381,7 @@ void CAurTextureBasic::ConstructImage()  // Xbox 0x002963D0
     {
         ImageFillAlpha(m_pImage, m_nWidth, m_nHeight, m_nBPP, m_vLowEndEnvMapColor);
     }
-    m_bFullyLoaded = 1;
+    m_bFullyLoaded = true;
 }
 #else
 void CAurTextureBasic::ConstructImage()  // PC 0x00421180 GOG 0x00421190
@@ -1397,7 +1397,7 @@ void CAurTextureBasic::ConstructImage()  // PC 0x00421180 GOG 0x00421190
             m_pImage = ImageDecode(pImage, m_nWidth, m_nHeight, paletteimage,
                                    paletteheight, m_pScheme, m_nSchemeSize);
 
-            char& bRasterAllocated = m_bRasterAllocated;
+            bool& bRasterAllocated = m_bRasterAllocated;
             if (bRasterAllocated != 0)
             {
                 AurReleaseLayeredRaster(pImage, m_nWidth, m_nHeight);
@@ -1441,7 +1441,7 @@ void CAurTextureBasic::ConstructImage()  // PC 0x00421180 GOG 0x00421190
         }
         else
         {
-            m_bInvalid = 1;
+            m_bInvalid = true;
         }
     }
     if (m_bEnvMapped != 0 && CAurTextureBasic::m_bLowEndEnvMapEnabled != 0)
@@ -1449,7 +1449,7 @@ void CAurTextureBasic::ConstructImage()  // PC 0x00421180 GOG 0x00421190
         ImageFillAlpha(m_pImage, m_nWidth, m_nHeight, m_nBPP,
                        m_vLowEndEnvMapColor);
     }
-    m_bFullyLoaded = 1;
+    m_bFullyLoaded = true;
 }
 #endif
 // PC 0x00421330 GOG 0x00421340
@@ -2177,11 +2177,11 @@ void CAurTextureBasic::ParseField(char* sField)
     }
     if (stricmp("mipmap", firstword(sField)) == 0)
     {
-        Parse(sField + 6, (bool&)m_bMipMap);
+        Parse(sField + 6, m_bMipMap);
     }
     if (stricmp("filter", firstword(sField)) == 0)
     {
-        Parse(sField + 6, (bool&)m_bFilter);
+        Parse(sField + 6, m_bFilter);
     }
     if (stricmp("maptexelstopixels", firstword(sField)) == 0)
     {
@@ -2205,11 +2205,11 @@ void CAurTextureBasic::ParseField(char* sField)
     }
     if (stricmp("isdiffusebumpmap", firstword(sField)) == 0)
     {
-        Parse(sField + 16, (bool&)m_bDiffuseBumpMap);
+        Parse(sField + 16, m_bDiffuseBumpMap);
     }
     if (stricmp("isspecularbumpmap", firstword(sField)) == 0)
     {
-        Parse(sField + 17, (bool&)m_bSpecularBumpMap);
+        Parse(sField + 17, m_bSpecularBumpMap);
     }
     if (stricmp("bumpmapscaling", firstword(sField)) == 0)
     {
@@ -2237,7 +2237,7 @@ void CAurTextureBasic::ParseField(char* sField)
     }
     if (stricmp("temporary", firstword(sField)) == 0)
     {
-        Parse(sField + 9, (bool&)m_bTemporary);
+        Parse(sField + 9, m_bTemporary);
     }
     if (stricmp("useglobalalpha", firstword(sField)) == 0)
     {
@@ -2426,7 +2426,7 @@ void CAurTextureBasic::AddToOrderedLists()
     m_OrderedTextureList.Insert(this, i);
 #ifdef _XBOX
 
-    if (m_bDynamic != 0)
+    if (m_bDynamic)
     {
         m_DynamicTextureList.Add(this);
     }
@@ -2435,7 +2435,7 @@ void CAurTextureBasic::AddToOrderedLists()
         m_StaticTextureList.Add(this);
     }
 #else
-    if (m_bDynamic != 0)
+    if (m_bDynamic)
     {
         if (m_DynamicTextureList.m_nCount == m_DynamicTextureList.m_nAllocated)
         {
@@ -2468,7 +2468,7 @@ void CAurTextureBasic::RemoveFromOrderedLists()
     {
         m_OrderedTextureList.Remove(this);
     }
-    if (m_bDynamic != 0)
+    if (m_bDynamic)
     {
         m_DynamicTextureList.Remove(this);
     }
@@ -2480,7 +2480,7 @@ void CAurTextureBasic::RemoveFromOrderedLists()
 // PC 0x00422E00 GOG 0x00422EB0 Xbox 0x00298F80
 void CAurTextureBasic::BuildAndStoreTexture()
 {
-    if (m_bSpecial != 0)
+    if (m_bSpecial)
     {
         if (strcmp(m_sName, "NormCubeMap") == 0)
         {
@@ -2908,7 +2908,7 @@ void AurTextureMemCheck(List<CAurTextureBasic*>& lstTextures, int nBudget,
                 min(pWorst->m_nLevel + 1, pWorst->m_nDownsampleMax);
             if (pWorst->m_nLevel != pWorst->m_nUploadedLevels)
             {
-                pWorst->m_bMemoryDirty = 1;
+                pWorst->m_bMemoryDirty = true;
                 RefreshTextures.AddUnique(pWorst);
             }
 #endif
@@ -3058,8 +3058,8 @@ void CAurTextureBasic::Reset()
     m_nNumMipMaps = 0;
     m_nUploadedLevels = 0;
     m_nLevel = m_nDownsampleMin;
-    m_bMemoryDirty = 1;
-    m_bFullyLoaded = 0;
+    m_bMemoryDirty = true;
+    m_bFullyLoaded = false;
     m_bProcessed = 0;
     m_bTxiLoaded = 0;
 #ifdef _XBOX
@@ -3099,7 +3099,7 @@ List<int> TextureIndices;
 // PC 0x00421EB0 GOG 0x00421ED0 Xbox 0x00297380
 void CAurTextureBasic::GetMemoryUsage(TEXTUREMEMORYSTATS* pStats)
 {
-    if (m_bMemoryDirty == 0)
+    if (!m_bMemoryDirty)
     {
         memset(pStats, 0, sizeof(TEXTUREMEMORYSTATS));
         pStats->m_nTotal = m_nMemorySize;
@@ -3122,7 +3122,7 @@ void CAurTextureBasic::GetMemoryUsage(TEXTUREMEMORYSTATS* pStats)
         }
         return;
     }
-    if (m_bFullyLoaded == 0)
+    if (!m_bFullyLoaded)
     {
         memset(pStats, 0, sizeof(TEXTUREMEMORYSTATS));
         return;
@@ -3152,12 +3152,12 @@ void CAurTextureBasic::GetMemoryUsage(TEXTUREMEMORYSTATS* pStats)
             nBPP = 4;
         }
         m_nMemorySize = nWidth * nHeight * nBPP;
-        if (m_bMipMap != 0)
+        if (m_bMipMap)
         {
             m_nMemorySize = (4 * m_nMemorySize) / 3;
         }
     }
-    m_bMemoryDirty = 0;
+    m_bMemoryDirty = false;
     memset(pStats, 0, sizeof(TEXTUREMEMORYSTATS));
     pStats->m_nTotal = m_nMemorySize;
     if (strstr(m_sFileName, "_lm") != NULL ||
@@ -3349,10 +3349,10 @@ void CAurTextureBasic::AsNormalizeVectorCubeMap()  // Xbox 0x002985F0
     m_nLevel = 0;
     m_nDownsampleMax = 0;
     m_nDownsampleMin = 0;
-    m_bSpecial = 1;
+    m_bSpecial = true;
     m_nBPP = 3;
-    m_bMipMap = 1;
-    m_bFilter = 1;
+    m_bMipMap = true;
+    m_bFilter = true;
     m_bCubeMap = 1;
     m_nWidth = 64;
     m_nHeight = 384;
@@ -3378,10 +3378,10 @@ void CAurTextureBasic::AsNormalizeVectorCubeMap()  // PC 0x004223E0 GOG 0x004224
     m_nLevel = 0;
     m_nDownsampleMax = 0;
     m_nDownsampleMin = 0;
-    m_bSpecial = 1;
+    m_bSpecial = true;
     m_nBPP = 3;
-    m_bMipMap = 1;
-    m_bFilter = 1;
+    m_bMipMap = true;
+    m_bFilter = true;
     m_bCubeMap = 1;
     m_nWidth = 256;
     m_nHeight = 1536;
@@ -3458,7 +3458,7 @@ void AurTextureCalculateNewTexMem(List<CAurTextureBasic*>& lstTextures,
         {
             pTexture->ConstructImage();
         }
-        if (pTexture->m_bTemporary == 0)
+        if (!pTexture->m_bTemporary)
         {
             TEXTUREMEMORYSTATS stats;
             pTexture->GetMemoryUsage(&stats);
@@ -3905,19 +3905,19 @@ CAurTextureBasic::CAurTextureBasic(char* sName, char* sExtra)
     m_nTxiSize = 0;
     m_nTextureFormat = Aurora::TEXTURE_FORMAT_DXT1;
     m_bDynamic = g_bModeIsDynamic;
-    m_bTemporary = 0;
+    m_bTemporary = false;
     m_bCubeMap = 0;
-    m_bDiffuseBumpMap = 1;
-    m_bSpecularBumpMap = 1;
+    m_bDiffuseBumpMap = true;
+    m_bSpecularBumpMap = true;
     m_bEnvMapped = 0;
-    m_bMipMap = 1;
-    m_bFilter = 1;
+    m_bMipMap = true;
+    m_bFilter = true;
     m_bMapTexelsToPixels = 0;
     m_bUsingGlobalAlpha = 0;
-    m_bInvalid = 0;
-    m_bFullyLoaded = 0;
-    m_bSpecial = 0;
-    m_bRasterAllocated = 0;
+    m_bInvalid = false;
+    m_bFullyLoaded = false;
+    m_bSpecial = false;
+    m_bRasterAllocated = false;
     m_nBumpType = 0;
     m_bProcessed = 0;
     m_bTxiLoaded = 0;
@@ -3939,7 +3939,7 @@ CAurTextureBasic::CAurTextureBasic(char* sName, char* sExtra)
     countbasictextures++;
     m_b3D = 0;
     m_nMemorySize = -1;
-    m_bMemoryDirty = 1;
+    m_bMemoryDirty = true;
 }
 // PC 0x00424730 GOG 0x00424840 Xbox 0x0029A090
 CAurTexture::~CAurTexture()
@@ -3960,7 +3960,7 @@ CAurTextureBasic::~CAurTextureBasic()
     {
         delete m_pController;
     }
-    if (m_bTemporary == 0)
+    if (!m_bTemporary)
     {
         TEXTUREMEMORYSTATS stats;
         GetMemoryUsage(&stats);
@@ -4071,7 +4071,7 @@ int AurTextureReplaceSingleReference(CAurTexture* pTexture, char* sName,
         return 0;
     }
     bool bEnvMapped = pTexture->IsEnvironmentMapped();
-    if (pBasic->m_bDynamic == 0)
+    if (!pBasic->m_bDynamic)
     {
 #ifdef _XBOX
         AurTextureSetModeStatic();
@@ -4144,7 +4144,7 @@ int AurTextureReplaceSingleReference(CAurTexture* pTexture, char* sName,
     {
         AurTextureRelease((CAurTexture*)pBasic);
     }
-    if (pTXI != NULL && pNewBasic->m_bFullyLoaded != 0)
+    if (pTXI != NULL && pNewBasic->m_bFullyLoaded)
     {
         return 0;
     }
@@ -4161,7 +4161,7 @@ int AurTextureReplaceTileReferences(CAurScene* pScene, const Vector& vPos,
         return 0;
     }
     CAurTextureBasic* pOld = pFound->AsCAurTextureBasic();
-    char bDynamic = pOld->m_bDynamic;
+    bool bDynamic = pOld->m_bDynamic;
     if (bDynamic == 0)
     {
 #ifdef _XBOX
@@ -4343,7 +4343,7 @@ void CAurTextureBasic::ReduceToLevel()  // Xbox 0x002960A0
                 }
             }
             AurTextureFreeImage(pImage, m_nWidth, m_nHeight, m_nBPP, nSize, m_nDataSize, m_nTxiSize,
-                                (bool*)&m_bRasterAllocated, m_bProcessed, false);
+                                &m_bRasterAllocated, m_bProcessed, false);
             m_nWidth >>= m_nLevel;
             m_nHeight >>= m_nLevel;
             m_nNumMipMaps -= m_nLevel;
@@ -4363,7 +4363,7 @@ void CAurTextureBasic::ReduceToLevel()  // Xbox 0x002960A0
                 nFactor = 2 << (nLevels - 1);
                 m_pImage = ImageDownSampleBy(m_nWidth, m_nHeight, pImage, nFactor);
                 AurTextureFreeImage(pImage, m_nWidth, m_nHeight, m_nBPP, m_nCompressedSize, m_nDataSize, m_nTxiSize,
-                                    (bool*)&m_bRasterAllocated, m_bProcessed, false);
+                                    &m_bRasterAllocated, m_bProcessed, false);
             }
             else
             {
@@ -4381,7 +4381,7 @@ void CAurTextureBasic::ReduceToLevel()  // Xbox 0x002960A0
                 unsigned char* pOld = m_pImage;
                 m_pImage = ImageDownSample(m_nWidth, m_nHeight, m_nBPP, pOld);
                 AurTextureFreeImage(pOld, m_nWidth, m_nHeight, m_nBPP, m_nCompressedSize, m_nDataSize, m_nTxiSize,
-                                    (bool*)&m_bRasterAllocated, m_bProcessed, false);
+                                    &m_bRasterAllocated, m_bProcessed, false);
                 m_nWidth /= 2;
                 m_nHeight /= 2;
             }
@@ -4428,7 +4428,7 @@ void CAurTextureBasic::SetNewDownSampleLevel(int nLevels)
     m_nLevel = min(m_nLevel + nLevels, m_nDownsampleMax);
     if (m_nLevel != m_nUploadedLevels)
     {
-        m_bMemoryDirty = 1;
+        m_bMemoryDirty = true;
         RefreshTextures.AddUnique(this);
     }
 }

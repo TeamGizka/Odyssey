@@ -9,9 +9,9 @@ CSWCAnimBaseHeadWield::CSWCAnimBaseHeadWield()
     m_nAnimationType = ANIMATION_TYPE_BTYPE;
 }
 // PC 0x006F3790 GOG 0x006F3370 Xbox 0x000C2260
-Gob* CSWCAnimBaseHeadWield::GetModel(unsigned char nModel)
+CAurObject* CSWCAnimBaseHeadWield::GetModel(unsigned char nModel)
 {
-    Gob* pModel;
+    CAurObject* pModel;
     switch (nModel)
     {
     case 0xF4:
@@ -166,7 +166,7 @@ void CSWCAnimBaseHeadWield::HideHeadItem()
     CSWCItem* pItem = pApp->GetItemByGameObjectID(m_nHeadItem);
     if (pItem != NULL)
     {
-        Gob* pModel = pItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pModel = pItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
         if (pModel != NULL)
         {
             pModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
@@ -184,7 +184,7 @@ void CSWCAnimBaseHeadWield::ShowHeadItem()
         CSWCItem* pItem = pApp->GetItemByGameObjectID(m_nHeadItem);
         if (pItem != NULL)
         {
-            Gob* pModel = pItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+            CAurObject* pModel = pItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
             if (pModel != NULL)
             {
                 pModel->AttachToObject(m_pHeadModel, "GoggleHook", Gob::ATTACH_NORMAL);

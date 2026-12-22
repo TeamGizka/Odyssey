@@ -181,7 +181,7 @@ public:  // Xbox 0x002BE390
 class PartProjection : public Part
 {
 public:
-    static int m_nNextProjectionID;
+    static unsigned int m_nNextProjectionID;
 
     PartTriMesh* m_pTriMesh;
     PartLight* m_pLight;
@@ -443,7 +443,7 @@ public:
     Vector m_vHeading;
     Vector m_vDrift;
     Vector m_vOrigin;
-    char m_bSettled;
+    bool m_bSettled;
     float m_fAge;
 };
 
@@ -598,8 +598,8 @@ public:
     TileData* m_pTileData;
     CallBack* m_pEmitterTargetCallback;
     short m_nEmitterType;
-    char m_bDetonated;
-    char m_bStarted;
+    bool m_bDetonated;
+    bool m_bStarted;
     bool m_bWeather;
 
     void RecursiveFractal(int nIndex, int nStep, int nCount,

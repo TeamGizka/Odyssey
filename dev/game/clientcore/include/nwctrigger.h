@@ -121,7 +121,7 @@ public:
     BOOL m_bHostile;
     float m_fHighlightFade;
     unsigned char m_aLinkedToModule[0x10];
-    short m_nCursor;
+    unsigned short m_nCursor;
     int m_nNumVertices;
     Vector* m_pvVertices;
     PartTrigger* m_pPartTrigger;

@@ -145,9 +145,9 @@ void CSWGuiQuickPanel::OnSelectPortraitButton(CSWGuiControl* pControl)
             pPortrait->SetParentPanel(this, 1);
             if (m_pCreature->GetAnimationBase() != 0)
             {
-                ((Gob*)m_pCreature->GetAnimationBase()->GetModel(CSWCObject::MODEL_SLOT_DEFAULT))
+                (m_pCreature->GetAnimationBase()->GetModel(CSWCObject::MODEL_SLOT_DEFAULT))
                     ->PlayAnimation("pause2", 1.0f, 0, 0);
-                ((Gob*)m_pCreature->GetAnimationBase()->GetModel(254))
+                (m_pCreature->GetAnimationBase()->GetModel(254))
                     ->PlayAnimation("pause2", 1.0f, 0, 0);
             }
             m_pManager->AddPanel(pPortrait, CSWGuiManager::PANEL_MODE_MODAL, 1);

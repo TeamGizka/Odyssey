@@ -144,13 +144,13 @@ void CSWCObject::SetPopUpBubbleDefaultCreatureID(unsigned long oidCreature)
 {
 }
 // PC 0x00692D80 GOG 0x00692AF0 Xbox 0x00091960
-Gob* CSWCObject::GetModel(unsigned char nSlot, BOOL bFlag)
+CAurObject* CSWCObject::GetModel(unsigned char nSlot, BOOL bFlag)
 {
     if (m_pAnimBase == NULL)
     {
         return NULL;
     }
-    return (Gob*)m_pAnimBase->GetModel(nSlot);
+    return m_pAnimBase->GetModel(nSlot);
 }
 // PC 0x00692DA0 GOG 0x00692B10 Xbox 0x00091980
 BOOL CSWCObject::ReplaceTexture(unsigned char nModel, const CResRef& cOld,
@@ -732,7 +732,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                         if (bDeathVFX)
                         {
                             CExoString sDeathVFXNode;
-                            Gob* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 0);
+                            CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 0);
                             bool bMissingNode;
                             {
                                 CExoString sDeathVFXNodeColumn("DeathVFXNode");
@@ -1362,7 +1362,7 @@ void CSWCObject::NewVocalization(const CResRef& cVocalization, BOOL bFlag)
 // PC 0x00694000 GOG 0x00693D70 Xbox 0x00092B00
 void CSWCObject::SetWind(BOOL bEnabled, float fStrength)
 {
-    Gob* pModel = GetModel(MODEL_SLOT_DEFAULT, 0);
+    CAurObject* pModel = GetModel(MODEL_SLOT_DEFAULT, 0);
     if (pModel != NULL)
     {
         if (g_pAppManager->GetClientExoApp()->GetActivePauseState() ==
@@ -2133,7 +2133,7 @@ unsigned char CSWCObject::GetReticlePoint(Vector& vPoint)
     int nResult = RETICLE_POINT_UNAVAILABLE;
     if (m_pAnimBase != NULL)
     {
-        Gob* pModel = m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
+        CAurObject* pModel = m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
         if (pModel != NULL)
         {
             Quaternion qOrientation;
@@ -2181,9 +2181,9 @@ void CSWCObject::AcquireAnimationBase(CSWCObject* pSource)
             pSource->AsSWCCreature()->UnRegisterCallbacks();
         }
         m_pAnimBase = pSource->m_pAnimBase;
-        static_cast<Gob*>(pSource->m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT))
+        pSource->m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT)
             ->SetExternalData(this);
-        static_cast<Gob*>(pSource->m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT))
+        pSource->m_pAnimBase->GetModel(CSWCObject::MODEL_SLOT_DEFAULT)
             ->SetExternalDataType(m_nObjectType);
         pSource->m_pAnimBase = NULL;
     }

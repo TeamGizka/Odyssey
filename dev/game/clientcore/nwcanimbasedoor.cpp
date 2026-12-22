@@ -19,7 +19,7 @@ CSWCAnimBaseDoor::~CSWCAnimBaseDoor()
 // PC 0x00756430 GOG 0x00756240 Xbox 0x001292E0
 BOOL CSWCAnimBaseDoor::LoadModel(const CResRef& sResRef, unsigned char nType)
 {
-    Gob* pModel;
+    CAurObject* pModel;
     char szModel[20];
     char szError[128];
 
@@ -29,7 +29,7 @@ BOOL CSWCAnimBaseDoor::LoadModel(const CResRef& sResRef, unsigned char nType)
     }
 
     sResRef.CopyToString(szModel);
-    pModel = static_cast<Gob*>(NewCAurObject(szModel, "door", 0, 0));
+    pModel = NewCAurObject(szModel, "door", 0, 0);
     m_pModel = pModel;
     if (pModel == 0)
     {
@@ -88,7 +88,7 @@ BOOL CSWCAnimBaseDoor::SetAnimationInternal(CAurObject* pObject,
         case DOOR_ANIMATION_OPEN2:
         case DOOR_ANIMATION_DESTROYED:
         case DOOR_ANIMATION_BUSTED:
-            static_cast<Gob*>(pObject)->PlayAnimation(sName.CStr(), fSpeed, 2,
+            pObject->PlayAnimation(sName.CStr(), fSpeed, 2,
                                                       fBlend);
             return TRUE;
         case 329:
@@ -102,11 +102,11 @@ BOOL CSWCAnimBaseDoor::SetAnimationInternal(CAurObject* pObject,
         case 10214:
         case 10215:
         case 10216:
-            static_cast<Gob*>(pObject)->PlayAnimation(sName.CStr(), fSpeed, 3,
+            pObject->PlayAnimation(sName.CStr(), fSpeed, 3,
                                                       fBlend);
             return TRUE;
         default:
-            static_cast<Gob*>(pObject)->PlayAnimation("", 1.0f, 0, fBlend);
+            pObject->PlayAnimation("", 1.0f, 0, fBlend);
             return TRUE;
         }
     }

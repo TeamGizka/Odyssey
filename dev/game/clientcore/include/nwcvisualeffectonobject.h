@@ -265,7 +265,7 @@ public:
     unsigned short m_nVisualEffect;
     unsigned char m_nVisualEffectState;
     unsigned char m_nAlphaState;
-    char m_bPlayDurationAnimation;
+    unsigned char m_bPlayDurationAnimation;
     float m_fAlpha;
     float m_fAlphaTarget;
     BOOL m_bLightSourceDynamic;

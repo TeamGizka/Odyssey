@@ -16,7 +16,7 @@ BOOL CSWCAnimBaseVisualEffect::LoadModel(const CResRef& sResRef,
     char szModel[20];
 
     sResRef.CopyToString(szModel);
-    m_pModel = static_cast<Gob*>(NewCAurObject(szModel, "visualeffect", 0, 0));
+    m_pModel = NewCAurObject(szModel, "visualeffect", 0, 0);
     if (m_pModel == 0)
     {
         return FALSE;
@@ -58,7 +58,7 @@ BOOL CSWCAnimBaseVisualEffect::SetAnimationInternal(CAurObject* pObject,
     }
 
     sAnimation = GetAnimationName(nAnimation);
-    if (static_cast<Gob*>(pObject)->PlayAnimation(sAnimation.CStr(), fSpeed,
+    if (pObject->PlayAnimation(sAnimation.CStr(), fSpeed,
                                                   nFlags, fBlend) == 0)
     {
         return FALSE;

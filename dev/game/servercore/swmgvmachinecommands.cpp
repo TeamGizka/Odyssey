@@ -644,7 +644,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerPosition(
             (CSWMGObstacle*)g_pAppManager->GetClientExoApp()->GetMGOArray()->GetMiniGameObject(nObjectId, SWMG_OBJECT_OBSTACLE);
         if (pObstacle != NULL)
         {
-            vPosition = ((Gob*)(CAurObject*)pObstacle->m_pModel)->GetPosition();
+            vPosition = ((CAurObject*)pObstacle->m_pModel)->GetPosition();
         }
     }
     return g_pVirtualMachine->StackPushVector(vPosition) != 0 ? 0 : -2000;
@@ -1458,7 +1458,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastEventModelName(
     if (pObject != NULL && pObject->m_pModel.m_pObject != NULL)
     {
 
-        sModelName = static_cast<Gob*>(pObject->m_pModel.m_pObject)->GetModelName();
+        sModelName = pObject->m_pModel.m_pObject->GetModelName();
     }
     if (g_pVirtualMachine->StackPushString(sModelName.CStr()) == 0)
     {

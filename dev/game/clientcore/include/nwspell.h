@@ -125,14 +125,14 @@ public:
         FORCE_BODY_COST_PERCENT_2 = 30
     };
 
-    int m_nSpellId;
+    unsigned long m_nSpellId;
     CExoString m_sLabel;
     unsigned long m_nNameStrRef;
     unsigned long m_nDescriptionStrRef;
     CResRef m_resIcon;
     CExoString m_sRange;
     CExoString m_sComponent;
-    short m_nTargetType;
+    unsigned short m_nTargetType;
     CExoString m_sImpactScript;
     unsigned char m_nGuardianLevel;
     unsigned char m_nConsularLevel;
@@ -146,7 +146,7 @@ public:
     unsigned char m_nAssassinLevel;
     unsigned char GetInnateLevel();
     unsigned char GetUserType();
-    int m_nConjureTime;
+    unsigned long m_nConjureTime;
     short m_nConjureAnim;
     CResRef m_resConjureHeadVisual;
     CResRef m_resConjureHandVisual;
@@ -155,7 +155,7 @@ public:
     CResRef m_resConjureSoundFemale;
     CResRef m_resConjureSoundVFX;
     short m_nCastAnim;
-    int m_nCastTime;
+    unsigned long m_nCastTime;
     CResRef m_resCastHeadVisual;
     CResRef m_resCastHandVisual;
     CResRef m_resCastGroundVisual;
@@ -164,7 +164,7 @@ public:
     short m_nCatchAnim;
     int m_nProjectile;
     CResRef m_resProjectileModel;
-    int m_nProjectileType;
+    unsigned long m_nProjectileType;
     unsigned char m_nProjectileSpawnPoint;
     CResRef m_resProjectileSound;
     unsigned char m_nProjectileOrientation;
@@ -178,7 +178,7 @@ public:
     int m_nCounter1;
     int m_nCounter2;
     unsigned char m_nUserType;
-    int m_nAltMessage;
+    unsigned long m_nAltMessage;
     BOOL m_bHostileSetting;
     short m_nFeatID;
     unsigned char m_nForcePoints;

@@ -42,8 +42,8 @@ int CSWMGBehaviorFire::Fire()
     if (m_fTimeToFire == 0.0)
     {
         m_fTimeToFire = m_fRateOfFire;
-        ((Gob*)m_pObject)->PlayAnimation("fire", 1.0f, 1, 0.0f);
-        ((Gob*)m_pObject)->PlayAnimation("ready", 1.0f, 32, 0.0f);
+        m_pObject->PlayAnimation("fire", 1.0f, 1, 0.0f);
+        m_pObject->PlayAnimation("ready", 1.0f, 32, 0.0f);
         if (m_resFireSound.IsValid())
         {
             CResRef resSound(
@@ -84,15 +84,15 @@ int CSWMGBehaviorTrack::Control(float fTimeStep)
     }
     if (m_pModel == NULL)
     {
-        ((Gob*)m_pObject)->SetBehavior(NULL);
+        m_pObject->SetBehavior(NULL);
         return 0;
     }
-    Quaternion qOrientation = ((Gob*)m_pObject)->GetOrientation();
+    Quaternion qOrientation = m_pObject->GetOrientation();
     Vector vOffset =
         -qOrientation *
-        (qOrientation * ((Gob*)m_pObject)->GetPosition() + m_vTarget);
+        (qOrientation * m_pObject->GetPosition() + m_vTarget);
     Vector vLocal =
-        -qOrientation * (((Gob*)(CAurObject*)m_pModel)->GetPosition() - vOffset);
+        -qOrientation * (((CAurObject*)m_pModel)->GetPosition() - vOffset);
     if (!(Square(m_params.m_fSensingRadius) < vLocal * vLocal))
     {
         float fPitch = Pitch(vLocal);
@@ -122,7 +122,7 @@ int CSWMGBehaviorTrack::Control(float fTimeStep)
                 fPitch = m_params.m_fVerticalSpread;
             }
         }
-        ((Gob*)m_pObject)
+        m_pObject
             ->SetOrientation(YawPitchRoll(fYaw, -fPitch, Roll(qOrientation)) *
                              qOrientation);
     }
@@ -159,14 +159,14 @@ int CSWMGBehaviorTrackAndFire::Control(float fTimeStep)
     if (m_bTargetting && m_fTimeToFire == 0.0)
     {
         m_fTimeToFire = m_fRateOfFire;
-        ((Gob*)m_pObject)->PlayAnimation("fire", 1.0f, 1, 0.0f);
-        ((Gob*)m_pObject)->PlayAnimation("ready", 1.0f, 32, 0.0f);
+        m_pObject->PlayAnimation("fire", 1.0f, 1, 0.0f);
+        m_pObject->PlayAnimation("ready", 1.0f, 32, 0.0f);
         if (m_resFireSound.IsValid())
         {
             CResRef resSound(
                 reinterpret_cast<char*>(m_resFireSound.GetResRef()));
             g_pExoSound->Play3DOneShotSound(resSound,
-                                            ((Gob*)m_pObject)->GetPosition(),
+                                            m_pObject->GetPosition(),
                                             0.0f, 24, 0, 0, 0.0f, 0.0f);
         }
     }
@@ -203,9 +203,9 @@ int CSWMGBehaviorBullet::Control(float fTimeStep)
         delete m_pObject;
         return 0;
     }
-    ((Gob*)m_pObject)
-        ->SetPosition(((Gob*)m_pObject)->GetPosition() +
-                      ((Gob*)m_pObject)->GetOrientation().ydir() *
+    m_pObject
+        ->SetPosition(m_pObject->GetPosition() +
+                      m_pObject->GetOrientation().ydir() *
                           (fTimeStep * m_bullet.m_fSpeed));
     return 1;
 }

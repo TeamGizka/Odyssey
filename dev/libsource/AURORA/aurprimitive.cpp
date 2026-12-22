@@ -33,10 +33,10 @@ VertexPrimitive::VertexPrimitive(PartTriMesh* pPart)
     m_nArrayPool = RequestPoolManager::INVALID_POOL;
     m_nArrayCount = 0;
     m_bStatic = 1;
-    m_bRebuild = 0;
+    m_bRebuild = false;
 }
 #else
-    : m_pPart(pPart), m_nArrayCount(0), m_bStatic(1), m_bRebuild(0)
+    : m_pPart(pPart), m_nArrayCount(0), m_bStatic(1), m_bRebuild(false)
 {
 }
 #endif
@@ -316,7 +316,7 @@ unsigned char* VertexPrimitiveFlat::ReconnectArraysVAR(unsigned char* pData)
     MdlNodeTriMesh* pNode =
         pMesh->m_pMdlNode->AsMdlNodeTriMesh();
 
-    if (pMesh->m_bColors != 0)
+    if (pMesh->m_bColors)
     {
         glColorPointer(4, GL_UNSIGNED_BYTE, 0, pData);
         pData += 4 * nVertices;
@@ -457,7 +457,7 @@ void VertexPrimitiveFlat::SetupArrays()
     PartTriMesh* pMesh = GetPartTriMesh();
     MdlNodeTriMesh* pNode = m_pNode;
 
-    if (pMesh->m_bColors == 1)
+    if (pMesh->m_bColors == true)
     {
         GLRender::SetColorBuffer(4, 0, pMesh->m_nColorPool,
                                  pNode->m_nVertexCount + 1);
@@ -481,9 +481,9 @@ void VertexPrimitiveFlat::SetupArrays()
 // PC 0x00495AF0 GOG 0x00495BB0 Xbox 0x0031B0A0
 void VertexPrimitive::SetupVertexArraysStandard()
 {
-    SetupColorState(GetPartTriMesh()->m_bColors != 0);
+    SetupColorState(GetPartTriMesh()->m_bColors);
     SetupArrays();
-    m_bRebuild = 0;
+    m_bRebuild = false;
 }
 
 inline PartTriMesh* VertexPrimitive::GetPartTriMesh()

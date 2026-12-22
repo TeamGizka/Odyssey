@@ -20,11 +20,11 @@ CSWCAnimBaseTrigger::~CSWCAnimBaseTrigger()
 // PC 0x00756CE0 GOG 0x00756AF0 Xbox 0x00132150
 BOOL CSWCAnimBaseTrigger::LoadModel(const CResRef& sResRef, unsigned char nType)
 {
-    Gob* pModel;
+    CAurObject* pModel;
     char szModel[20];
 
     sResRef.CopyToString(szModel);
-    pModel = static_cast<Gob*>(NewCAurObject(szModel, "trigger", 0, 0));
+    pModel = NewCAurObject(szModel, "trigger", 0, 0);
     m_pModel = pModel;
     if (pModel == 0)
     {

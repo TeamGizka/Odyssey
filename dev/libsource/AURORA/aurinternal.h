@@ -80,7 +80,7 @@ public:
     static CAurora* AuroraInstance;
     static int AuroraCount;
 
-    static unsigned short m_nHeadLightEnabled;
+    static short m_nHeadLightEnabled;
     static short m_nColorDepth;
 
     static short m_nDepthBits;

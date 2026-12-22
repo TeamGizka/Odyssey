@@ -22,15 +22,15 @@ public:
         ANIMATION_EVENT_SEQUENCE = 5,
         ANIMATION_EVENT_TIMED = 6
     };
-    char m_bHit;
-    char m_nAttackState;
+    unsigned char m_bHit;
+    unsigned char m_nAttackState;
     short m_nAttackAnimation;
 
     unsigned long m_oidCreature;
 
     union { short m_nAttackRoll; unsigned short m_nAttackDuration; };
     short m_nDamage;
-    char m_nAttackResult;
+    unsigned char m_nAttackResult;
     int m_nTargetObjectId;
 
     unsigned long m_oidAttackObject;
@@ -64,7 +64,7 @@ public:
     BOOL m_bAvailable;
     BOOL m_bLocked;
     BOOL m_bHasStatusObject;
-    int m_oidStatusObject;
+    unsigned long m_oidStatusObject;
     CExoString m_sStatusName;
     CSWCCreaturePartyStatus();
 };
@@ -288,7 +288,7 @@ public:
     virtual int LipSync(const CResRef& cLip);
     virtual void ClientServerSyncHandler_Position(const Vector& vPosition,
                                                   int nFlags, float fTime);
-    virtual Gob* GetModel(unsigned char nModel, BOOL bForceAppearanceUpdate);
+    virtual CAurObject* GetModel(unsigned char nModel, BOOL bForceAppearanceUpdate);
     void ResetUpdateTimes(unsigned long nDay, unsigned long nTime);
     void UpdateAreaId();
     virtual void UpdatePopUpBubble();
@@ -694,7 +694,7 @@ public:
 
     CAurObject* m_apOwnedObjects[12];
 
-    Gob* m_pBloodEffect;
+    CAurObject* m_pBloodEffect;
 
     CAurObject* m_pHitEffect;
     CAurObject* m_pDeathEffect;
@@ -718,8 +718,8 @@ public:
     int m_nWeaponOverlayTimer;
     CAurObject* m_pWeaponOverlay;
 
-    Gob* m_apAttachedModels[4];
-    Gob* m_pMonkVisual;
+    CAurObject* m_apAttachedModels[4];
+    CAurObject* m_pMonkVisual;
     BOOL m_bMonkEyesLoaded;
     BOOL m_bMonkEyes01Loaded;
     CExoSoundSource* m_pLoopingSound;

@@ -295,13 +295,13 @@ public:
     virtual BOOL OnResourceFreed();
     virtual BOOL OnResourceServiced();
 
-    void* Get2DADataPtr();
+    unsigned char* Get2DADataPtr();
     unsigned long Get2DASize();
     BOOL IsLoaded();
 
     BOOL m_bLoaded;
     unsigned long m_n2DASize;
-    void* m_p2DAData;
+    unsigned char* m_p2DAData;
     unsigned long* m_p2DAHeader;
     BOOL m_bPacked;
 };
@@ -511,7 +511,7 @@ enum TGAImageType
 };
 
 #pragma pack(push, 1)
-struct TGAHeader
+struct ExoTGAHeader_st
 {
     unsigned char nIDLength;
     unsigned char nColorMapType;
@@ -541,7 +541,7 @@ public:
     BOOL GetTGAAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnDepth);
     unsigned char* GetTGAColorMapPtr();
     unsigned char* GetTGADataPtr();
-    TGAHeader* GetTGAHeaderPtr();
+    ExoTGAHeader_st* GetTGAHeaderPtr();
     unsigned long GetTGASize();
     BOOL IsColorMapped();
     BOOL IsCompressed();
@@ -559,7 +559,7 @@ public:
     unsigned long m_nRLESize;
     unsigned char* m_pColorMap;
     unsigned char* m_pTGAData;
-    TGAHeader* m_pHeader;
+    ExoTGAHeader_st* m_pHeader;
 };
 
 #pragma pack(push, 1)

@@ -1036,7 +1036,7 @@ CSWGuiInGameGalaxyMap::CSWGuiInGameGalaxyMap(CSWGuiManager* pManager)
         CAurObject* pModel = m_cPlanetView.m_cScene.AddModel("galaxy", -1);
         if (pModel != 0)
         {
-            ((Gob*)pModel)->PlayAnimation("default", 1.0f, 0, 0);
+            pModel->PlayAnimation("default", 1.0f, 0, 0);
             pCamera->AttachToObject(pModel, "camerahook", Gob::ATTACH_NORMAL);
             pCamera->SetViewAngle(22.726f);
         }
@@ -1369,9 +1369,9 @@ void CSWGuiInGameGalaxyMap::DisplayPlanet(int nPlanet, BOOL bZoom)
                 {
                     if (bZoom)
                     {
-                        ((Gob*)pModel)->PlayAnimation("zoomin", 1.0f,
+                        pModel->PlayAnimation("zoomin", 1.0f,
                                                      Gob::ANIMATION_FLAG_NO_LOOP, 0.0f);
-                        ((Gob*)pModel)->PlayAnimation("rotate", 1.0f,
+                        pModel->PlayAnimation("rotate", 1.0f,
                                                      Gob::ANIMATION_FLAG_QUEUE, 0.0f);
                     }
                     pCamera->AttachToObject(pModel, "camerahook", Gob::ATTACH_NORMAL);

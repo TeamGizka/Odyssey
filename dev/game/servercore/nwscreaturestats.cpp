@@ -4175,7 +4175,7 @@ void CSWSCreatureStats::LevelUp(CSWLevelStats* pLevelStats, BOOL bStoreLevelStat
 
     for (unsigned char i = 0; i < m_nNumMultiClasses; ++i)
     {
-        if (GetClass(i) == (unsigned char)pLevelStats->m_nClass)
+        if (GetClass(i) == pLevelStats->m_nClass)
         {
             bNewClass = FALSE;
             nClass = i;
@@ -4244,7 +4244,7 @@ void CSWSCreatureStats::LevelDown(CSWLevelStats* pLevelStats)
     unsigned char nClass;
     for (nClass = 0; nClass < GetNumClasses(); ++nClass)
     {
-        if (GetClass(nClass) == (unsigned char)pLevelStats->m_nClass)
+        if (GetClass(nClass) == pLevelStats->m_nClass)
         {
             SetClassLevel(nClass, GetClassLevel(nClass, 0) - 1);
             break;

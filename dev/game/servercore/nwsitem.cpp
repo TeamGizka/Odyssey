@@ -1911,7 +1911,7 @@ void CSWSItem::AddFeatRequirements(CExoString& sString)
 
     for (i = 0; i < GetBaseItem()->GetRequiredFeatCount(); ++i)
     {
-        nFeat = (unsigned short)GetBaseItem()->GetRequiredFeat(i);
+        nFeat = GetBaseItem()->GetRequiredFeat(i);
         if (nFeat > 0 &&
             ((nFeat != CSWFeat::FEAT_ARMOUR_PROF_LIGHT &&
               nFeat != CSWFeat::FEAT_ARMOUR_PROF_MEDIUM &&

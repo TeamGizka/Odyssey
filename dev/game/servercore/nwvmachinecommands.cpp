@@ -18768,7 +18768,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEnableRendering(int nCommand, int n
                     CSWCObject* pClientObject = pObject->GetClientObject();
                     if (pClientObject != NULL && pClientObject->GetAnimationBase() != NULL)
                     {
-                        Gob* pModel = pClientObject->GetAnimationBase()->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
+                        CAurObject* pModel = pClientObject->GetAnimationBase()->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
                         if (pModel != NULL)
                         {
                             pModel->EnableRendering(true);
@@ -18832,7 +18832,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEnableRendering(int nCommand, int n
                     CSWCObject* pClientObject = pObject->GetClientObject();
                     if (pClientObject != NULL && pClientObject->GetAnimationBase() != NULL)
                     {
-                        Gob* pModel = pClientObject->GetAnimationBase()->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
+                        CAurObject* pModel = pClientObject->GetAnimationBase()->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN);
                         if (pModel != NULL)
                         {
                             pModel->EnableRendering(false);

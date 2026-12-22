@@ -87,7 +87,7 @@ public:
 
     unsigned long m_nOffset;
     unsigned long m_nSize;
-    void* m_pData;
+    unsigned char* m_pData;
 };
 
 class CERFFile

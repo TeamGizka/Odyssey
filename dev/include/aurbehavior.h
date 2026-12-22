@@ -6,7 +6,6 @@
 
 class CAurObject;
 class CAurPart;
-class Gob;
 class CallBack;
 class CAurBehaviorAttach;
 class CAurBehaviorCameraFollow;
@@ -209,7 +208,6 @@ public:
 
 class CAurObject;
 class CAurPart;
-class Gob;
 class Vector;
 
 void UpdateScenesAttach(CAurObject* pObject, char* sEvent, void* pContext);

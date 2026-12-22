@@ -120,7 +120,7 @@ public:
     BOOL m_bActiveNow;
     float m_fHeight;
     float m_fPitchVariation;
-    int m_nHourMask;
+    unsigned long m_nHourMask;
     float m_fFixedVariance;
     BOOL m_bRestart;
     unsigned char m_nGeneratedType;
@@ -129,10 +129,10 @@ public:
     float m_fRandomRangeY;
     CExoArrayList<CResRef>* m_pSounds;
     int m_nCurrentSound;
-    int m_nInterval;
+    unsigned long m_nInterval;
     int m_nIntervalVariation;
-    int m_nIntervalTimer;
-    int m_nSoundTimer;
+    unsigned long m_nIntervalTimer;
+    unsigned long m_nSoundTimer;
     BOOL m_bContinuous;
     BOOL m_bRandomOrder;
     BOOL m_bFirstSound;

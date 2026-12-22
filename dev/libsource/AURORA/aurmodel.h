@@ -474,7 +474,7 @@ public:
     bool m_bInViewVolume;
     bool m_bAlwaysRendering;
 
-    char m_bRendered;
+    bool m_bRendered;
     bool m_bInCutscene;
 
     char m_bRenderBumpedOut;
@@ -569,7 +569,7 @@ public:
 
     char m_bSingleMaterial;
     char m_bHasGeometry;
-    char m_bProcessFlag;
+    bool m_bProcessFlag;
     Material* m_pSingleTexture;
 
     int m_nSingleTextureID;
@@ -1243,7 +1243,7 @@ public:  // Xbox 0x002BE410
     virtual PartReference* AsPartReference() { return this; }  // PC 0x00698BD0 GOG 0x00698980 Xbox 0x0025DD00
     virtual PartReference* AsPartDummy() { return 0; }  // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
 
-    Gob* m_pReferenceObject;
+    CAurObject* m_pReferenceObject;
 
     int m_bReattached;
 };
@@ -1426,7 +1426,7 @@ public:
 
     List<PartTriMesh*> m_lstLocalReferences;
     int m_nFadeState;
-    char m_bFade;
+    bool m_bFade;
 
     float m_fFadeAlpha;
     ~TileData();
@@ -1523,12 +1523,12 @@ public:
 class CustomAnimation
 {
 public:
-    char m_bDeactivated;
+    bool m_bDeactivated;
     MaxTree* m_pTree;
     OOAnimRun* m_pOutOfOrderRun;
 #ifndef _XBOX
     CustomAnimation()
-    { m_pTree = 0; m_pOutOfOrderRun = 0; m_bDeactivated = 0;
+    { m_pTree = 0; m_pOutOfOrderRun = 0; m_bDeactivated = false;
     }
 #else
     CustomAnimation();
@@ -1604,7 +1604,7 @@ public:
     short m_nKeyIndex;
     short m_nColumnIndex;
 
-    char m_nValueFormat;
+    unsigned char m_nValueFormat;
 
     enum
     {
@@ -1669,7 +1669,7 @@ public:
 
     float* m_pEndOrientation;
     float* m_pStartOrientation;
-    char m_bRestoringOrientation;
+    bool m_bRestoringOrientation;
 
     LookAtAnimation(CAurObject*, Part*, Gob*, Part*, float, float, float,
                     float);
@@ -1738,7 +1738,7 @@ public:
     bool Write(MaxTree* pTree, char* sFileName);
     bool Write(MaxTree* pTree, FILE* pModelFile, FILE* pVertexFile);
 
-    List<int> m_lDispatchEntries;
+    List<void*> m_lDispatchEntries;
 };
 
 extern Vector g_HitCheckBoxExpansion;

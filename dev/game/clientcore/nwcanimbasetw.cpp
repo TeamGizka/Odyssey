@@ -3,7 +3,7 @@
 
 #include <string.h>
 // PC 0x006F64A0 GOG 0x006F6090 Xbox 0x000C5010
-Gob* CSWCAnimBaseTW::GetModel(unsigned char nSlot)
+CAurObject* CSWCAnimBaseTW::GetModel(unsigned char nSlot)
 {
     switch (nSlot)
     {
@@ -38,7 +38,7 @@ BOOL CSWCAnimBaseTW::LoadModel(const CResRef& sResRef, unsigned char nType)
         break;
     case MODEL_TAIL:
         sResRef.CopyToString(szModel);
-        m_pTail = (Gob*)NewCAurObject(szModel, "tail", 0, 0);
+        m_pTail = NewCAurObject(szModel, "tail", 0, 0);
         if (m_pTail == 0)
         {
             return FALSE;
@@ -49,7 +49,7 @@ BOOL CSWCAnimBaseTW::LoadModel(const CResRef& sResRef, unsigned char nType)
         break;
     case MODEL_WINGS:
         sResRef.CopyToString(szModel);
-        m_pWings = (Gob*)NewCAurObject(szModel, "wings", 0, 0);
+        m_pWings = NewCAurObject(szModel, "wings", 0, 0);
         if (m_pWings == 0)
         {
             return FALSE;
@@ -276,7 +276,7 @@ BOOL CSWCAnimBaseTW::RestoreTexture()
 // PC 0x006F6CB0 GOG 0x006F68A0 Xbox 0x000C58B0
 BOOL CSWCAnimBaseTW::RestoreTexture(unsigned char nModel)
 {
-    Gob* pModel;
+    CAurObject* pModel;
 
     if (nModel == MODEL_TAIL)
     {
@@ -396,7 +396,7 @@ BOOL CSWCAnimBaseTW::SetEnvMap(unsigned char nModel, int nType, BOOL bStore,
                                const CResRef& sMap)
 {
     char szEnvMap[20];
-    Gob* pModel;
+    CAurObject* pModel;
 
     if (nModel == MODEL_TAIL)
     {

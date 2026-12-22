@@ -1728,7 +1728,7 @@ void CSWGuiFloatyText::CreateEntry(unsigned long oidObject,
             SetExtent(m_cExtent);
             if (pObject->AsSWCCreature() != NULL)
             {
-                Gob* pModel = pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+                CAurObject* pModel = pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
 #ifdef _XBOX
                 g_pAppManager->m_pClientExoApp->GetModuleCamera();
 #endif
@@ -3666,7 +3666,7 @@ void CSWGuiFloatyText::Update(float fDeltaTime)
         CSWCObject* pSWCObject = pObject->AsSWCObject();
         if (pSWCObject != NULL && pSWCObject->AsSWCCreature() != NULL)
         {
-            Gob* pModel = pSWCObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+            CAurObject* pModel = pSWCObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
             CAurCamera* pCamera =
                 g_pAppManager->GetClientExoApp()->GetModuleCamera();
 

@@ -88,7 +88,7 @@ public:
     BOOL m_bHilighted;
     int m_nHilightTime;
     CExoString m_sModel;
-    Gob* m_pLight;
+    CAurObject* m_pLight;
 
     void MenuActionUseItem(unsigned long oidItem, CSWCCreature* pCreature);
     void MenuActionSetPlaceableMine(unsigned long oidItem, CSWCCreature* pCreature);

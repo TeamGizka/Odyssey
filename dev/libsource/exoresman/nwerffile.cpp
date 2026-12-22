@@ -487,7 +487,7 @@ BOOL CERFFile::AddResource(CExoString& sFileName)
         pKey->m_nType = nResType;
 
         pRes->m_nSize = pFile->GetSize();
-        pRes->m_pData = new char[pRes->m_nSize];
+        pRes->m_pData = new unsigned char[pRes->m_nSize];
         pFile->Read(pRes->m_pData, 1, pRes->m_nSize);
 
         m_lstKeyList.AddTail(pKey);
@@ -511,7 +511,7 @@ BOOL CERFFile::AddResource(char* sResRef, unsigned short nResType, CRes* pRes)
     pKey->m_nType = nResType;
 
     pERFRes->m_nSize = pRes->GetSize();
-    pERFRes->m_pData = new char[pERFRes->m_nSize];
+    pERFRes->m_pData = new unsigned char[pERFRes->m_nSize];
     memcpy(pERFRes->m_pData, pRes->GetData(), pERFRes->m_nSize);
 
     m_lstKeyList.AddTail(pKey);
@@ -936,7 +936,7 @@ BOOL CERFFile::WriteResource(char* sResRef, unsigned short nResType, CRes* pRes,
     else
     {
         res.m_nSize = pRes->GetSize();
-        void* pData = new char[pRes->GetSize()];
+        unsigned char* pData = new unsigned char[pRes->GetSize()];
         memcpy(pData, pRes->GetData(), pRes->GetSize());
 #ifdef _XBOX
         if (hSignature != INVALID_HANDLE_VALUE)

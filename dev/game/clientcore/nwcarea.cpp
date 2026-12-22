@@ -187,9 +187,9 @@ BOOL CSWCArea::SetWeather(unsigned char nWeather, float fStrength)
                 {
                     for (unsigned char i = 0; i < 6; i++)
                     {
-                        m_apWeatherEffects[i] = static_cast<Gob*>(
+                        m_apWeatherEffects[i] =
                             NewCAurObject(sRainModel, sWeatherObject, NULL,
-                                          NULL));
+                                          NULL);
                         if (m_apWeatherEffects[i] == NULL)
                         {
                             return FALSE;
@@ -201,8 +201,8 @@ BOOL CSWCArea::SetWeather(unsigned char nWeather, float fStrength)
             case WEATHER_SNOW:
                 for (unsigned char i = 0; i < 6; i++)
                 {
-                    m_apWeatherEffects[i] = static_cast<Gob*>(
-                        NewCAurObject(sSnowModel, sWeatherObject, NULL, NULL));
+                    m_apWeatherEffects[i] =
+                        NewCAurObject(sSnowModel, sWeatherObject, NULL, NULL);
                     if (m_apWeatherEffects[i] == NULL)
                     {
                         return FALSE;
@@ -232,12 +232,12 @@ BOOL CSWCArea::SetWeather(unsigned char nWeather, float fStrength)
             switch (m_nWeatherType)
             {
             case WEATHER_RAIN:
-                m_pLightningEffect = static_cast<Gob*>(NewCAurObject(
-                    sLightningModel, sLightningObject, NULL, NULL));
+                m_pLightningEffect = NewCAurObject(
+                    sLightningModel, sLightningObject, NULL, NULL);
                 break;
             case WEATHER_SNOW:
-                m_pLightningEffect = static_cast<Gob*>(NewCAurObject(
-                    sLightningModel, sLightningObject, NULL, NULL));
+                m_pLightningEffect = NewCAurObject(
+                    sLightningModel, sLightningObject, NULL, NULL);
                 break;
             default:
                 return FALSE;
@@ -666,7 +666,7 @@ void CSWCArea::RemovePlaceableObjectLight(unsigned long oidPlaceable, BOOL bFlag
         {
             if (bFlag != FALSE)
             {
-                Gob* pGob = m_lstPlaceableLights[i]->m_pLight;
+                CAurObject* pGob = m_lstPlaceableLights[i]->m_pLight;
                 if (pGob != NULL)
                 {
                     delete pGob;
@@ -679,7 +679,7 @@ void CSWCArea::RemovePlaceableObjectLight(unsigned long oidPlaceable, BOOL bFlag
     }
 }
 // PC 0x00651C50 GOG 0x00651B00 Xbox 0x00032470
-Gob* CSWCArea::GetPlaceableObjectLight(unsigned long oidPlaceable)
+CAurObject* CSWCArea::GetPlaceableObjectLight(unsigned long oidPlaceable)
 {
     if (NWCAREA_DEBUG)
     {
@@ -798,7 +798,7 @@ CSWMiniGame* CSWCArea::RestartMiniGame()
         for (int j = 0; j < nObstacles; ++j)
         {
             CSWMGObstacle* pObstacle = m_pMiniGame->GetObstacle(j);
-            Gob* pModel = (Gob*)(CAurObject*)pObstacle->m_pModel;
+            CAurObject* pModel = (CAurObject*)pObstacle->m_pModel;
             CResRef cModel(pModel->GetModelName());
             pMiniGame->AddObstacle(cModel, pModel->GetPosition());
         }
@@ -1171,7 +1171,7 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
             m_pRooms[i].m_nRoomIndex = -1;
         else
             m_pRooms[i].m_nRoomIndex = nSceneRoom++;
-        Gob* pRoom = m_pRooms[i].SpawnRoom(m_pScene);
+        CAurObject* pRoom = m_pRooms[i].SpawnRoom(m_pScene);
         if (pRoom)
         {
             pRoom->PlayAnimation("animloop1", 1.0f,
@@ -1188,8 +1188,8 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
         {
             if (pasSoundRooms[nAttachSound] == sRoom && pRoom)
             {
-                Gob* pSoundDummy = static_cast<Gob*>(NewCAurObject("MGB_null",
-                                                       "sounddummy", NULL, NULL));
+                CAurObject* pSoundDummy = NewCAurObject("MGB_null",
+                                                       "sounddummy", NULL, NULL);
                 CAurPart* pPart = pRoom->GetPart(pasModelParts[nAttachSound].CStr());
                 if (pPart)
                 {
@@ -1344,7 +1344,7 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
     AurTextureResumeUpdates();
     if (pMessage->MessageReadOverflow(1) || pMessage->MessageReadUnderflow(1))
         goto LoadFailed;
-    m_pShadowLight = static_cast<Gob*>(NewCAurObject("gidy_sun", "sun", NULL, NULL));
+    m_pShadowLight = NewCAurObject("gidy_sun", "sun", NULL, NULL);
     if (!m_pShadowLight)
         goto LoadFailed;
     m_pShadowLight->SetPosition(Vector(4000.0f, 4500.0f, 7000.0f));
@@ -2095,8 +2095,8 @@ BOOL CSWCArea::AddPlaceableObjectLight(unsigned long oidPlaceable,
             return FALSE;
         }
     }
-    pLight->m_pLight = static_cast<Gob*>(
-        NewCAurObject("fx_placeable01", "placeablelight", NULL, NULL));
+    pLight->m_pLight =
+        NewCAurObject("fx_placeable01", "placeablelight", NULL, NULL);
     if (pLight->m_pLight == NULL)
     {
         delete pLight;

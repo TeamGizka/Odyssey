@@ -73,7 +73,7 @@ public:
 
     BOOL m_bValid;
     int m_nCameraType;
-    Gob* m_pCamera;
+    CAurObject* m_pCamera;
     SafePointer<CAurObject> m_pTarget;
     int m_nStyle;
     int m_nHeightMode;
@@ -142,7 +142,7 @@ public:
     void ClearLookAtTarget();
     Vector GetTargetHeadPosition()  // PC 0x00640B20 GOG 0x006409D0 Xbox 0x00021CA0
     {
-        Vector vPosition = static_cast<Gob*>((CAurObject*)m_pTarget)->GetPosition();
+        Vector vPosition = ((CAurObject*)m_pTarget)->GetPosition();
         vPosition.m_fZ += m_fPitch;
         return vPosition;
     }
@@ -174,7 +174,7 @@ public:
     Vector Control_HitCheckCamera(Vector vPosition);
     SafePointer<CAurObject> m_pTarget;
     SafePointer<CAurObject> m_pCombatTarget;
-    Gob* m_pCamera;
+    CAurObject* m_pCamera;
     char m_aCameraState[8];
     Quaternion m_qLastOrientation;
     Vector m_vDesiredPosition;

@@ -109,7 +109,7 @@ CSWMGTargettingParameters::CSWMGTargettingParameters()
 void FireGunCallback(CAurObject* pObject, char* sEvent, void* pData)
 {
     CSWMGGunBank* pBank = static_cast<CSWMGGunBank*>(pData);
-    Gob* pGun = static_cast<Gob*>(pObject);
+    CAurObject* pGun = pObject;
     if (strnicmp(sEvent, "fire", 4) == 0)
     {
         Vector vPosition;
@@ -123,7 +123,7 @@ void FireGunCallback(CAurObject* pObject, char* sEvent, void* pData)
             CResRef resBullet = pBank->m_resBulletModel;
             char sModel[20];
             resBullet.CopyToString(sModel);
-            Gob* pBullet = static_cast<Gob*>(NewCAurObject(sModel, "", 0, 0));
+            CAurObject* pBullet = NewCAurObject(sModel, "", 0, 0);
             if (pBullet == 0)
             {
                 char sError[256];
@@ -141,9 +141,9 @@ void FireGunCallback(CAurObject* pObject, char* sEvent, void* pData)
                     return;
                 }
                 float fSpread = pTrack->m_params.m_fInaccuracy;
-                Quaternion qTarget = ((Gob*)pTrack->m_pModel.m_pObject)->GetOrientation();
+                Quaternion qTarget = (pTrack->m_pModel.m_pObject)->GetOrientation();
                 Vector vTarget = -qTarget *
-                    (qTarget * ((Gob*)pTrack->m_pModel.m_pObject)->GetPosition() + pTrack->m_vTarget);
+                    (qTarget * (pTrack->m_pModel.m_pObject)->GetPosition() + pTrack->m_vTarget);
                 EXOLOG("FireGunCallback: speed %f rate %f\n", pTrack->GetSpeed(), pTrack->GetRateOfFire());
                 if (fSpread > 0.0f)
                 {
@@ -163,7 +163,7 @@ void FireGunCallback(CAurObject* pObject, char* sEvent, void* pData)
             pBullet->PlayAnimation("ready", 1.0f, 0, 0);
             CSWMiniPlayer* pPlayer =
                 g_pAppManager->GetClientExoApp()->GetMiniGame()->m_pPlayer;
-            Gob* pBankTrack = pBank->GetFollower()->m_pTrack;
+            CAurObject* pBankTrack = pBank->GetFollower()->m_pTrack;
             if (pBankTrack == pPlayer->m_pTrack)
             {
                 pBank->SetBulletSpeed(pPlayer->GetTrackSpeed() +
@@ -205,7 +205,7 @@ float CSWMGGunBank::SetRateOfFire(float fRateOfFire)
         m_bullet.m_fRateOfFire = fRateOfFire;
         for (int i = 0; i < nGuns; i++)
         {
-            Gob* pGun = static_cast<Gob*>(m_lstGuns[i]);
+            CAurObject* pGun = m_lstGuns[i];
             CAurBehavior* pBehavior =
                 reinterpret_cast<CAurBehavior*>(pGun->GetBehavior(-1));
             switch (pBehavior->GetType())
@@ -229,7 +229,7 @@ void CSWMGGunBank::Hit()
     int nGuns = m_lstGuns.num;
     for (int i = 0; i < nGuns; i++)
     {
-        Gob* pGun = static_cast<Gob*>(m_lstGuns[i]);
+        CAurObject* pGun = m_lstGuns[i];
         pGun->PlayAnimation("damage", 1.0f, 1, 0);
         pGun->PlayAnimation("ready", 1.0f, 32, 0);
     }
@@ -251,7 +251,7 @@ CAurObject* CSWMGGunBank::RemoveGun(CAurObject* pGun)
     {
         return 0;
     }
-    static_cast<Gob*>(pGun)->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
+    pGun->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
     int nNum = m_lstGuns.num - 1;
     int j = nIndex;
     for (m_lstGuns.num = nNum; j < m_lstGuns.num; j++)
@@ -266,7 +266,7 @@ void CSWMGGunBank::Fire()
     int nGuns = m_lstGuns.num;
     for (int i = 0; i < nGuns; i++)
     {
-        Gob* pGun = static_cast<Gob*>(m_lstGuns[i]);
+        CAurObject* pGun = m_lstGuns[i];
         CSWMGBehaviorFire* pBehavior = reinterpret_cast<CSWMGBehaviorFire*>(
             pGun->GetBehavior(AUR_BEHAVIOR_FIRE));
         if (pBehavior != 0)
@@ -280,11 +280,11 @@ void CSWMGGunBank::SetGunModel(const CResRef& sGun)
 {
     m_resGunModel = sGun;
     int nGuns = m_lstGuns.num;
-    Gob* pNewGun;
+    CAurObject* pNewGun;
     for (int i = 0; i < nGuns; i++)
     {
         CAurObject* pModel = 0;
-        Gob* pOldGun = static_cast<Gob*>(m_lstGuns.element[0]);
+        CAurObject* pOldGun = m_lstGuns.element[0];
         CAurBehaviorAttach* pOld =
             reinterpret_cast<CAurBehaviorAttach*>(pOldGun->GetBehavior(-1));
         if (pOld != 0)
@@ -302,7 +302,7 @@ void CSWMGGunBank::SetGunModel(const CResRef& sGun)
                     char sModel[20];
                     m_resGunModel.CopyToString(sModel);
                     pNewGun =
-                        static_cast<Gob*>(NewCAurObject(sModel, "", 0, 0));
+                        NewCAurObject(sModel, "", 0, 0);
                     switch (pOld->GetType())
                     {
                     case AUR_BEHAVIOR_FIRE:
@@ -357,7 +357,7 @@ CAurObject* CSWMGGunBank::AddGun(CAurObject* pObject, CAurPart* pPart)
     }
     char sModel[20];
     m_resGunModel.CopyToString(sModel);
-    Gob* pGun = static_cast<Gob*>(NewCAurObject(sModel, "", 0, 0));
+    CAurObject* pGun = NewCAurObject(sModel, "", 0, 0);
     if (pGun == 0)
     {
         return 0;
@@ -377,7 +377,7 @@ int CSWMGGunBank::ClearGuns()
     int nGuns = m_lstGuns.num;
     for (int i = nGuns - 1; i >= 0; i--)
     {
-        Gob* pGun = static_cast<Gob*>(m_lstGuns.element[i]);
+        CAurObject* pGun = m_lstGuns.element[i];
         pGun->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
         delete m_lstGuns.element[i];
     }
@@ -393,7 +393,7 @@ CAurObject* CSWMGTargettingGunBank::AddGun(CAurObject* pObject, CAurPart* pPart)
     }
     char sModel[20];
     m_resGunModel.CopyToString(sModel);
-    Gob* pGun = static_cast<Gob*>(NewCAurObject(sModel, "", 0, 0));
+    CAurObject* pGun = NewCAurObject(sModel, "", 0, 0);
     if (pGun == 0)
     {
         return 0;
@@ -474,7 +474,7 @@ void CSWMGGunBank::Die()
 {
     for (int i = m_lstGuns.num - 1; i >= 0; i--)
     {
-        Gob* pGun = static_cast<Gob*>(m_lstGuns.element[i]);
+        CAurObject* pGun = m_lstGuns.element[i];
         pGun->PlayAnimation(0, 1.0f, 0, 0);
         if (pGun->PlayAnimation("die", 1.0f, 1, 0) != 0)
         {
@@ -493,7 +493,7 @@ void CSWMGTargettingGunBank::Die()
     int nGuns = m_lstGuns.num;
     for (int i = nGuns - 1; i >= 0; i--)
     {
-        Gob* pGun = static_cast<Gob*>(m_lstGuns.element[i]);
+        CAurObject* pGun = m_lstGuns.element[i];
         CAurBehaviorAttach* pFire = reinterpret_cast<CAurBehaviorAttach*>(
             pGun->GetBehavior(AUR_BEHAVIOR_TRACKANDFIRE));
         if (pFire == 0)

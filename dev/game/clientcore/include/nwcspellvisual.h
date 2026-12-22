@@ -3,7 +3,7 @@
 
 #include "exoresman.h"
 
-class Gob;
+class CAurObject;
 class CSWCCreature;
 
 #define SPELL_VISUAL_CONJURE_DURATION 5000
@@ -24,12 +24,12 @@ public:
                         CResRef cGroundVisual, CSWCCreature* pCreature);
     void SetConjureDone(CAurObject* pObject);
 
-    Gob* m_pHeadConjureVisual;
-    Gob* m_pHandConjureVisual;
-    Gob* m_pGroundConjureVisual;
-    Gob* m_pHeadCastVisual;
-    Gob* m_pHandCastVisual;
-    Gob* m_pGroundCastVisual;
+    CAurObject* m_pHeadConjureVisual;
+    CAurObject* m_pHandConjureVisual;
+    CAurObject* m_pGroundConjureVisual;
+    CAurObject* m_pHeadCastVisual;
+    CAurObject* m_pHandCastVisual;
+    CAurObject* m_pGroundCastVisual;
     unsigned long m_nConjureTime;
     unsigned long m_nCastTime;
     BOOL m_bTimerRunning;

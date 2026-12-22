@@ -810,7 +810,7 @@ public:
     CGameObjectArray* m_pGameObjectArray;
     CSWCModule* m_pModule;
     CExoLinkedList<CSWCPlayer> m_lstPlayerList;
-    int m_nPlayerCreatureId;
+    unsigned long m_nPlayerCreatureId;
     CWorldTimer* m_pWorldTimer;
     CWorldTimer* m_pCombatTimer;
     CWorldTimer* m_pPauseTimer;
@@ -1091,7 +1091,7 @@ public:
     int m_nLanguage;
     CExoString m_sPlayerName;
     CSWPortrait m_cPrimaryPCPortrait;
-    short m_nPrimaryPCPortraitId;
+    unsigned short m_nPrimaryPCPortraitId;
 
     unsigned long m_oidControlledObject;
 

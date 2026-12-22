@@ -117,7 +117,7 @@ public:
     unsigned char m_nWillSave;
     unsigned char m_nOpenLockDC;
     unsigned char m_nCloseLockDC;
-    char m_nSecretDoorDC;
+    unsigned char m_nSecretDoorDC;
     unsigned char m_nHardness;
     BOOL m_bLocked;
     BOOL m_bLockable;
@@ -126,7 +126,7 @@ public:
     int m_nOwnerDemolitionsSkill;
     unsigned char m_bUseTweakColor;
     unsigned long m_nTweakColor;
-    char m_nOpenState;
+    unsigned char m_nOpenState;
     char m_nTargetOpenState;
     CExoString m_sKeyName;
     BOOL m_bKeyRequired;

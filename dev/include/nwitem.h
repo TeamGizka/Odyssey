@@ -150,14 +150,14 @@ public:
     };
 
     enum { DEX_BONUS_UNLIMITED = 0xFF };
-    int m_nName;
-    int m_nEquipableSlots;
-    char m_nWeaponWield;
+    unsigned long m_nName;
+    unsigned long m_nEquipableSlots;
+    unsigned char m_nWeaponWield;
 
     unsigned char m_nWeaponType;
     int m_nDamageFlags;
-    int m_nMinRange;
-    int m_nMaxRange;
+    unsigned long m_nMinRange;
+    unsigned long m_nMaxRange;
     unsigned char m_nModelType;
     unsigned char m_nChargesStarting;
     unsigned char m_nRangedWeapon;
@@ -168,7 +168,7 @@ public:
     unsigned char m_nCritHitMult;
     float m_fBaseCost;
     unsigned short m_nMaxStackSize;
-    int m_nDescription;
+    unsigned long m_nDescription;
     unsigned char m_nMinProps;
     unsigned char m_nMaxProps;
     unsigned char m_nPropColumn;
@@ -193,7 +193,7 @@ public:
     unsigned char m_nACEnchantType;
     unsigned char m_nWeaponMatType;
     unsigned char m_nArmorCheckPen;
-    unsigned char m_nAmmunitionType;
+    char m_nAmmunitionType;
     BOOL m_bPoweredItem;
     CExoString m_sPoweredSnd;
     CExoString m_sPowerUpSnd;
@@ -221,9 +221,9 @@ public:
     CExoString GetNameText();
 
     void SetNameStrRef(int value) { m_nName = value; }  // Xbox 0x00171F80
-    void SetEquipableSlots(int value) { m_nEquipableSlots = value; }  // Xbox 0x00043AB0
+    void SetEquipableSlots(unsigned long value) { m_nEquipableSlots = value; }  // Xbox 0x00043AB0
 
-    int GetEquipableSlots() { return m_nEquipableSlots; }
+    unsigned long GetEquipableSlots() { return m_nEquipableSlots; }
     void SetCanRotateIcon(int value) { m_bCanRotateIcon = value; }
     void SetModelType(unsigned char value) { m_nModelType = value; }
     void SetGenderSpecific(unsigned char value) { m_nGenderSpecific = value; }
@@ -231,7 +231,7 @@ public:
     void SetDefaultModelResRef(const CResRef& value) { m_resDefaultModel = value; }
     void SetDefaultIconResRef(const CResRef& value) { m_resDefaultIcon = value; }
     void SetContainer(int value) { m_bContainer = value; }
-    void SetWeaponWield(char value) { m_nWeaponWield = value; }
+    void SetWeaponWield(unsigned char value) { m_nWeaponWield = value; }
     unsigned char GetWeaponWield() { return m_nWeaponWield; }
     void SetWeaponType(unsigned char value) { m_nWeaponType = value; }
     unsigned char GetWeaponType() { return m_nWeaponType; }
@@ -242,8 +242,8 @@ public:
     void SetRangedWeapon(unsigned char value) { m_nRangedWeapon = value; }
     void SetMaxAttackRange(float value) { m_fMaxAttackRange = value; }
     void SetPrefAttackDist(float value) { m_fPrefAttackDist = value; }
-    void SetMinRange(int value) { m_nMinRange = value; }
-    void SetMaxRange(int value) { m_nMaxRange = value; }
+    void SetMinRange(unsigned long value) { m_nMinRange = value; }
+    void SetMaxRange(unsigned long value) { m_nMaxRange = value; }
     void SetNumDice(unsigned char value) { m_nNumDice = value; }
     void SetDieToRoll(unsigned char value) { m_nDieToRoll = value; }
     unsigned char GetCritThreat();
@@ -255,7 +255,7 @@ public:
 
     unsigned short GetMaxStackSize() { return m_nMaxStackSize; }
     void SetCostMultiplier(float value) { m_fCostMultiplier = value; }
-    void SetDescription(int value) { m_nDescription = value; }
+    void SetDescription(unsigned long value) { m_nDescription = value; }
     void SetInvSoundType(unsigned char value) { m_nInvSoundType = value; }
     void SetMaxProps(unsigned char value) { m_nMaxProps = value; }
     void SetMinProps(unsigned char value) { m_nMinProps = value; }
@@ -272,7 +272,7 @@ public:
     void SetBaseAC(unsigned char value) { m_nBaseAC = value; }
     void SetACEnchantType(unsigned char value) { m_nACEnchantType = value; }
     void SetWeaponMatType(unsigned char value) { m_nWeaponMatType = value; }
-    void SetAmmunitionType(unsigned char value) { m_nAmmunitionType = value; }
+    void SetAmmunitionType(char value) { m_nAmmunitionType = value; }
     void SetPoweredItem(int value) { m_bPoweredItem = value; }
     void SetPoweredSnd(const CExoString& value) { m_sPoweredSnd = value; }
     void SetPowerDownSnd(const CExoString& value) { m_sPowerDownSnd = value; }

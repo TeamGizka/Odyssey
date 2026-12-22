@@ -223,7 +223,7 @@ public:
         m_nSuccessor = nFeat;
     }
 
-    void SetSpellId(long nSpellId)  // Xbox 0x00043AB0
+    void SetSpellId(unsigned long nSpellId)  // Xbox 0x00043AB0
     {
         m_nSpellId = nSpellId;
     }
@@ -318,7 +318,7 @@ public:
         m_nUsesPerDay = nUses;
     }
 
-    void SetMasterFeat(unsigned char nMasterFeat)
+    void SetMasterFeat(char nMasterFeat)
     {
         m_nMasterFeat = nMasterFeat;
     }
@@ -391,7 +391,7 @@ public:
     }
 
     long m_nSuccessor;
-    long m_nSpellId;
+    unsigned long m_nSpellId;
     unsigned long m_nNameStrRef;
     unsigned long m_nDescriptionStrRef;
     int m_nCategory;
@@ -411,7 +411,7 @@ public:
     unsigned char m_nMinWisdom;
     unsigned char m_nMinSpellLevel;
     unsigned char m_nUsesPerDay;
-    unsigned char m_nMasterFeat;
+    char m_nMasterFeat;
     unsigned short m_nMinSkillRank;
     unsigned short m_nPrereqFeat1;
 

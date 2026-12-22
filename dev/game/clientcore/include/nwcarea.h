@@ -25,14 +25,13 @@ class Vector;
 
 class CAurScene;
 class CAurObject;
-class Gob;
 
 
 
 struct CSWCPlaceableObjectLight
 {
     unsigned long m_oidPlaceable;
-    Gob* m_pLight;
+    CAurObject* m_pLight;
 };
 
 void PlayRoomSoundEvent(CAurObject* pObject, char* sEvent, void* pData);
@@ -79,7 +78,7 @@ public:
     CSWMiniGame* RestartMiniGame();
     void ForceBrightSunAndMoon();
     void UpdateSoundObjectsTimeOfDay();
-    Gob* GetPlaceableObjectLight(unsigned long oidPlaceable);
+    CAurObject* GetPlaceableObjectLight(unsigned long oidPlaceable);
     BOOL AddPlaceableObjectLight(unsigned long oidPlaceable,
                                  int nAppearance, Vector vPosition);
     BOOL AddPlaceableObjectStatic(unsigned long oidPlaceable,
@@ -136,9 +135,9 @@ public:
 
     CExoString m_sAreaName;
     CAurScene* m_pScene;
-    Gob* m_pShadowLight;
-    Gob* m_apWeatherEffects[6];
-    Gob* m_pLightningEffect;
+    CAurObject* m_pShadowLight;
+    CAurObject* m_apWeatherEffects[6];
+    CAurObject* m_pLightningEffect;
 
     int m_nID;
     int m_nCreatorID;

@@ -28,7 +28,7 @@ void CSWCAnimBase::AttachToScene(CAurScene* pScene)
     }
 }
 // PC 0x006F7590 GOG 0x006F7180 Xbox 0x000C6140
-Gob* CSWCAnimBase::GetModel(unsigned char nSlot)
+CAurObject* CSWCAnimBase::GetModel(unsigned char nSlot)
 {
     if (nSlot != MODEL_SLOT_MAIN)
     {
@@ -49,7 +49,7 @@ BOOL CSWCAnimBase::LoadModel(const CResRef& sResRef, unsigned char nType)
     }
 
     sResRef.CopyToString(szModel);
-    m_pModel = static_cast<Gob*>(NewCAurObject(szModel, "body", 0, 0));
+    m_pModel = NewCAurObject(szModel, "body", 0, 0);
     if (m_pModel == 0)
     {
         return FALSE;
@@ -280,7 +280,7 @@ BOOL CSWCAnimBase::SetOverlayAnimation(CAurObject* pObject,
     {
         return FALSE;
     }
-    return static_cast<Gob*>(pObject)->PlayAnimation((char*)sName.CStr(),
+    return pObject->PlayAnimation((char*)sName.CStr(),
                                                      fSpeed, nFlags, 0.0f);
 }
 // PC 0x006F7DA0 GOG 0x006F7560 Xbox 0x000C6580
@@ -519,12 +519,12 @@ int CSWCAnimBase::SetAnimationInternal(CAurObject* pObject,
             {
                 fSpeed = -fSpeed;
             }
-            static_cast<Gob*>(pObject)->PlayAnimation(sName.CStr(), fSpeed,
+            pObject->PlayAnimation(sName.CStr(), fSpeed,
                                                       nFlags, fBlend);
             bResult = TRUE;
             break;
         default:
-            static_cast<Gob*>(pObject)->PlayAnimation(sName.CStr(), fSpeed,
+            pObject->PlayAnimation(sName.CStr(), fSpeed,
                                                       nFlags, fBlend);
             bResult = TRUE;
             break;
@@ -771,8 +771,8 @@ BOOL CSWCAnimBase::AnimationExists(unsigned short nAnimation)
 // PC 0x006F8DC0 GOG 0x006F7DE0 Xbox 0x000C6D40
 BOOL CSWCAnimBase::ApplyShadowBlob(const CExoString& sModel)
 {
-    m_pShadowBlob = static_cast<Gob*>(
-        NewCAurObject((char*)sModel.CStr(), "shadowblob", 0, 0));
+    m_pShadowBlob =
+        NewCAurObject((char*)sModel.CStr(), "shadowblob", 0, 0);
     if (m_pShadowBlob == 0)
     {
         return FALSE;

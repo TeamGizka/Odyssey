@@ -17,7 +17,6 @@ class Vector;
 class CSWCAnimBase;
 class CAurScene;
 class CAurObject;
-class Gob;
 class CallBack;
 class CExoSoundSource;
 class CExoStreamingSoundSource;
@@ -113,7 +112,7 @@ public:
     }
 
     virtual void AttachToScene(CAurScene* pScene);
-    virtual Gob* GetModel(unsigned char nSlot, BOOL bFlag);
+    virtual CAurObject* GetModel(unsigned char nSlot, BOOL bFlag);
     virtual BOOL SetAnimation(unsigned short nAnimation, int nFlags, int nParam);
     virtual void AddFireForgetAnimation(unsigned short nAnimation, void* pData);
     virtual BOOL Hilite(const Vector& vColor, unsigned char nModel, float fSpeed,

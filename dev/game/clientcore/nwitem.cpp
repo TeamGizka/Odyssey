@@ -134,7 +134,7 @@ void CSWBaseItemArray::Load()
         pTable->GetINTEntry(nItem, "Container", &nValue);
         m_pBaseItems[nItem].SetContainer(nValue);
         pTable->GetINTEntry(nItem, "WeaponWield", &nValue);
-        m_pBaseItems[nItem].SetWeaponWield((char)nValue);
+        m_pBaseItems[nItem].SetWeaponWield((unsigned char)nValue);
         pTable->GetINTEntry(nItem, "WeaponType", &nValue);
         m_pBaseItems[nItem].SetWeaponType((unsigned char)nValue);
         pTable->GetINTEntry(nItem, "DamageFlags", &nValue);
@@ -212,7 +212,7 @@ void CSWBaseItemArray::Load()
         pTable->GetINTEntry(nItem, "WeaponMatType", &nValue);
         m_pBaseItems[nItem].SetWeaponMatType((unsigned char)nValue);
         pTable->GetINTEntry(nItem, "AmmunitionType", &nValue);
-        m_pBaseItems[nItem].SetAmmunitionType((unsigned char)nValue);
+        m_pBaseItems[nItem].SetAmmunitionType((char)nValue);
         pTable->GetINTEntry(nItem, "PoweredItem", &nValue);
         m_pBaseItems[nItem].SetPoweredItem(nValue);
         pTable->GetCExoStringEntry(nItem, "PoweredSnd", &sValue);

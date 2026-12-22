@@ -53,8 +53,8 @@ public:
     }
 
     char m_nModifier;
-    char m_nModifierType;
-    char m_nWeaponWield;
+    unsigned char m_nModifierType;
+    unsigned char m_nWeaponWield;
     char m_nVersusGoodEvil;
     unsigned char m_nVersusRace;
 };

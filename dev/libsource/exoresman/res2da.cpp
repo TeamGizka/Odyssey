@@ -19,7 +19,7 @@ unsigned long* CRes2DA::Get2DAHeaderPtr()
     return m_p2DAHeader;
 }
 // PC 0x00404CF0 GOG 0x00404CF0 Xbox 0x00161340
-void* CRes2DA::Get2DADataPtr()
+unsigned char* CRes2DA::Get2DADataPtr()
 {
     return m_p2DAData;
 }
@@ -76,7 +76,7 @@ BOOL CRes2DA::OnResourceServiced()
         return FALSE;
     }
 
-    m_p2DAData = pData + 2;
+    m_p2DAData = (unsigned char*)(pData + 2);
     m_bLoaded = TRUE;
     return TRUE;
 }

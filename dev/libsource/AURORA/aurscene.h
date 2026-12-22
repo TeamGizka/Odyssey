@@ -296,9 +296,9 @@ public:
     List<CAurRoom*> m_lstRooms;
     CAurRoom* m_pCurrentRoom;
     short m_bIgnoreVisibilityGraph;
-    char m_bAnimating;
+    bool m_bAnimating;
 
-    char m_bBinsPopulated;
+    bool m_bBinsPopulated;
 
     int m_nSceneFlags;
     float m_fSceneScale;
@@ -369,8 +369,8 @@ public:
     CAurRoom* m_pOutputRoom;
     int m_nResult;
     unsigned char m_bIgnoreCharacters;
-    unsigned char m_bIgnoreFaded;
-    unsigned char m_bUseIgnoreHitCheck;
+    bool m_bIgnoreFaded;
+    bool m_bUseIgnoreHitCheck;
     unsigned char m_bSkipStatic;
     unsigned char m_bHitEmitterBounds;
 };

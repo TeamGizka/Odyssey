@@ -3,7 +3,7 @@
 
 class CAurScene;
 class CAurRoom;
-class Gob;
+class CAurObject;
 #include "swroom.h"
 
 class CSWCRoom : public CSWRoom
@@ -11,11 +11,11 @@ class CSWCRoom : public CSWRoom
 public:
     CSWCRoom();
     ~CSWCRoom();
-    Gob* SpawnRoom(CAurScene* pScene);
+    CAurObject* SpawnRoom(CAurScene* pScene);
     void PlayAnimation(unsigned short nAnimation);
 
     CAurRoom* m_pAuroraRoom;
-    Gob* m_pRoomGob;
+    CAurObject* m_pRoomGob;
     int m_nRoomIndex;
 };
 

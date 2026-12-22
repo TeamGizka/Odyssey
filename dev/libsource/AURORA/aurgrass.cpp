@@ -58,7 +58,7 @@ CAurGrassInfo::CAurGrassInfo()
     m_szTextureName[0] = 0;
     m_fDensity = 0;
     m_fQuadSize = 0;
-    m_bInUse = 0;
+    m_bInUse = false;
     for (int i = 0; i < NUM_GRASS_PROBABILITIES; i++)
     {
         m_afProbability[i] = 0.25f;
@@ -435,7 +435,7 @@ void AurGrassAddInfo(int nMaterial, const CAurGrassInfo& info)
         }
     }
     strcpy(g_GrassInfo[nMaterial].m_szTextureName, info.m_szTextureName);
-    g_GrassInfo[nMaterial].m_bInUse = 1;
+    g_GrassInfo[nMaterial].m_bInUse = true;
 }
 // PC 0x004D3FA0 GOG 0x004D40E0 Xbox 0x002EA300
 int GrassSortTris(const void* pFirst, const void* pSecond)
@@ -518,7 +518,7 @@ void CAurTriangleBin::AddTriangle(const MaxFace& face, PartTriMesh* pTriMesh,
         {
             m_nFlags |= MULTI_TEXTURE;
         }
-        else if (pTriMesh->m_bColors == 1)
+        else if (pTriMesh->m_bColors == true)
         {
             if (~m_nFlags & MULTI_TEXTURE)
                 m_nFlags |= FOUR_COMPONENTS;

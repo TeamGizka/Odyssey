@@ -62,7 +62,7 @@ int useoldlightninginterp = 0;
 // PC 0x004B82A0 GOG 0x004B83B0 Xbox 0x002ED3B0
 void Detonate(CAurObject* pObject, char* sEvent, void* pData)
 {
-    static_cast<PartEmitter*>(pData)->m_bDetonated = 1;
+    static_cast<PartEmitter*>(pData)->m_bDetonated = true;
 }
 // PC 0x004B82B0 GOG 0x004B83C0 Xbox 0x002ED3C0
 unsigned char MdlNodeEmitter::IsAffectedByWind()
@@ -1628,7 +1628,7 @@ void PartEmitter::moveParticleStandard(float fTimeStep)
                     acos(AbsoluteValue(m_pHitInfo->m_vOutputNormal.m_fY)) > EMITTER_BOUNCE_REST_ANGLE &&
                     fTimeStep * EMITTER_BOUNCE_REST_SPEED_PER_SECOND > fSpeed)
                 {
-                    pParticle->m_bSettled = 1;
+                    pParticle->m_bSettled = true;
                     pParticle->m_qOrientation = RotationArc(Vector(0.0f, 0.0f, 1.0f),
                                                            m_pHitInfo->m_vOutputNormal);
                     pParticle->m_vPosition += m_pHitInfo->m_vOutputNormal * EMITTER_BOUNCE_SURFACE_OFFSET;
@@ -1774,7 +1774,7 @@ void PartEmitter::moveParticleP2PBezier(float fTimeStep)
                     pParticle->m_vDrift.m_fY * pParticle->m_vDrift.m_fY +
                     pParticle->m_vDrift.m_fZ * pParticle->m_vDrift.m_fZ < EMITTER_SETTLED_SPEED_SQUARED)
                 {
-                    pParticle->m_bSettled = 1;
+                    pParticle->m_bSettled = true;
                     pParticle->m_qOrientation = RotationArc(Vector(0.0f, 0.0f, 1.0f),
                                                            m_pHitInfo->m_vOutputNormal);
                     pParticle->m_vPosition += m_pHitInfo->m_vOutputNormal * EMITTER_SETTLED_OFFSET;
@@ -1936,7 +1936,7 @@ void PartEmitter::moveParticleP2PGrav(float fTimeStep)
                     pParticle->m_vDrift.m_fZ * pParticle->m_vDrift.m_fZ <
                     EMITTER_SETTLED_SPEED_SQUARED)
                 {
-                    pParticle->m_bSettled = 1;
+                    pParticle->m_bSettled = true;
                     pParticle->m_qOrientation = RotationArc(
                         Vector(0.0f, 0.0f, 1.0f), m_pHitInfo->m_vOutputNormal);
                     pParticle->m_vPosition += m_pHitInfo->m_vOutputNormal * EMITTER_SETTLED_PUSH_OFF;
@@ -2024,7 +2024,7 @@ void Particle::initialize(float fTime, float fScale)
 {
     int nJitter;
 
-    m_bSettled = 0;
+    m_bSettled = false;
     m_fRotation = 0;
     m_fFrameStartAge = 0;
     m_fAge = 0;
@@ -2114,11 +2114,11 @@ void PartEmitter::AnimateParticles(float fTimeStep)
     Vector vOffset;
     if (pNode->IsInheritingLocal())
     {
-        if (m_pAurObject != 0 && m_bStarted != 0)
+        if (m_pAurObject != 0 && m_bStarted)
             vOffset = m_pAurObject->m_vPosition - m_vInheritPosition;
     }
 
-    if (m_bStarted == 0)
+    if (!m_bStarted)
     {
         GetWorld(m_vOrigin, m_qOrientation);
         if (m_pAurObject != 0)
@@ -2204,7 +2204,7 @@ void PartEmitter::AnimateParticles(float fTimeStep)
                 pLightning->m_vStart = vStart;
             }
         }
-        m_bStarted = 1;
+        m_bStarted = true;
     }
 
     if (!pNode->IsInheritingLocal())
@@ -2696,7 +2696,7 @@ void ExplosionEmitter::Update(float fTimeStep)
     }
 
     m_fLightningElapsed = m_bDetonated ? 1.0f : 0.0f;
-    m_bDetonated = 0;
+    m_bDetonated = false;
 }
 // PC 0x004C4360 GOG 0x004C4470 Xbox 0x002FB320
 void SingleEmitter::Update(float fTimeStep)
@@ -3902,7 +3902,7 @@ void PartEmitter::Initialize()
     else if (strcmp(sRender, "Motion_Blur") == 0)
         m_nRenderMode = MotionBlurred;
 
-    m_bStarted = 0;
+    m_bStarted = false;
     m_nEmitterType = OTHER;
     if (pNode->IsPointToPoint())
     {

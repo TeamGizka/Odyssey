@@ -219,17 +219,17 @@ BOOL CSWSDoor::NoNonWalkPolysInDoor(const Vector& vStart, const Vector& vEnd,
                                     const float& fMinHeight, const float& fMaxHeight,
                                     const float& fRadius, CWalkHitInfo* pHitInfo)
 {
-    CSWCollisionMesh* pMesh = m_apCollisionMesh[(unsigned char)m_nOpenState];
+    CSWCollisionMesh* pMesh = m_apCollisionMesh[m_nOpenState];
     if (pMesh == 0)
     {
         return FALSE;
     }
-    m_apCollisionMesh[(unsigned char)m_nOpenState]->m_vWorldPosition =
+    m_apCollisionMesh[m_nOpenState]->m_vWorldPosition =
         m_vPosition;
     Quaternion qOrientation = m_qOrientation;
-    m_apCollisionMesh[(unsigned char)m_nOpenState]->m_qOrientation =
+    m_apCollisionMesh[m_nOpenState]->m_qOrientation =
         qOrientation;
-    return m_apCollisionMesh[(unsigned char)m_nOpenState]->NoNonWalkPolys(
+    return m_apCollisionMesh[m_nOpenState]->NoNonWalkPolys(
         vStart, vEnd, fMinHeight, fMaxHeight, fRadius, pHitInfo);
 }
 // PC 0x0057F6F0 GOG 0x0057F770 Xbox 0x00225150
@@ -511,7 +511,7 @@ BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
     if (!m_bVisibleModel)
         nOpenState = OPEN_STATE_DESTROYED;
     m_nOpenState = m_nTargetOpenState = nOpenState;
-    switch ((unsigned char)m_nOpenState)
+    switch (m_nOpenState)
     {
     case OPEN_STATE_CLOSED: SetAnimation(DOOR_ANIMATION_CLOSED); break;
     case OPEN_STATE_OPEN1: SetAnimation(DOOR_ANIMATION_OPEN1); break;

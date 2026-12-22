@@ -23,7 +23,7 @@ extern void AurInitVertexArrayRange(int nBytes);
 CAurora* CAurInternal::AuroraInstance;
 int CAurInternal::AuroraCount;
 
-unsigned short CAurInternal::m_nHeadLightEnabled = 0xffff;
+short CAurInternal::m_nHeadLightEnabled = -1;
 
 short CAurInternal::m_nColorDepth = 0;
 short CAurInternal::m_nDepthBits = 0;
@@ -289,7 +289,7 @@ int CAurInternalGL::Initialize(HWND hApplicationWindow, HWND hRenderWindow,  // 
                                int nColorDepth, int nDepthBits)
 {
     GLRender::InitRenderSystem();
-    m_nHeadLightEnabled = (unsigned short)-1;
+    m_nHeadLightEnabled = -1;
     LPDIRECT3D8 pD3D = Direct3DCreate8(0);
     if ((int)pD3D < 0)
     {
@@ -413,7 +413,7 @@ int CAurInternalGL::Initialize(HWND hApplicationWindow, HWND hRenderWindow,  // 
         initialized = 0;
         GLRender::InitializeAntiAliasing();
     }
-    m_nHeadLightEnabled = (unsigned short)-1;
+    m_nHeadLightEnabled = -1;
     if (bFullScreen != 0)
     {
         memset(&displayMode, 0, sizeof(displayMode));

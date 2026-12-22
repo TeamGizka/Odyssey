@@ -784,12 +784,12 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
         if (pLeftItem != NULL)
         {
             BOOL bInLeftHand = FALSE;
-            Gob* pLeftModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFTHAND, 1);
+            CAurObject* pLeftModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFTHAND, 1);
             if (pLeftModel == pLeftItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1))
             {
                 bInLeftHand = TRUE;
             }
-            Gob* pRightModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHTHAND, 1);
+            CAurObject* pRightModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHTHAND, 1);
             if (pRightModel != pLeftItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1) &&
                 !bInLeftHand)
             {
@@ -819,12 +819,12 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
         if (pRightItem != NULL)
         {
             BOOL bInLeftHand = FALSE;
-            Gob* pLeftModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFTHAND, 1);
+            CAurObject* pLeftModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFTHAND, 1);
             if (pLeftModel == pRightItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1))
             {
                 bInLeftHand = TRUE;
             }
-            Gob* pRightModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHTHAND, 1);
+            CAurObject* pRightModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHTHAND, 1);
             if (pRightModel != pRightItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1) &&
                 !bInLeftHand)
             {
@@ -5321,7 +5321,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
             pUpdatedCreature->GetStats()->m_nForcePointBonus = nBonus;
             pUpdatedCreature->GetStats()->m_nCurrentForcePoints = nCurrent;
             pUpdatedCreature->GetStats()->m_nMaxForcePoints = nMax;
-            Gob* pModel = pUpdatedCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 0);
+            CAurObject* pModel = pUpdatedCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 0);
             if (pModel != NULL)
                 pModel->SetForcePoints(nMax);
             pModel = pUpdatedCreature->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 0);
@@ -5663,7 +5663,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
                 fGreen = fAlpha * 0.05f + (1.0f - fAlpha) * 0.65f;
                 fBlue = fAlpha * 0.01f + (1.0f - fAlpha) * 0.65f;
             }
-            Gob* pModel = pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 0);
+            CAurObject* pModel = pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 0);
             if (pModel != NULL)
             {
                 pModel->SetAlignmentValue(nAlignment);
@@ -5719,7 +5719,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
             CSWCArea* pArea = pModule->GetArea();
             if (pArea != NULL && pCreature->m_oidArea == pArea->m_nId)
             {
-                Gob* pModel = pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 0);
+                CAurObject* pModel = pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 0);
                 if (pModel != NULL)
                 {
                     CAurScene* pScene = pArea->m_pScene;
@@ -6095,7 +6095,7 @@ BOOL CSWCMessage::HandleServerToPlayerDoorUpdate_Add()
         float fRed = (float)(nTweakColor & 0xFF) * (1.0f / 255.0f);
         float fGreen = (float)((nTweakColor >> 8) & 0xFF) * (1.0f / 255.0f);
         float fBlue = (float)((nTweakColor >> 16) & 0xFF) * (1.0f / 255.0f);
-        Gob* pModel = pDoor->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pModel = pDoor->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
         if (pModel != NULL)
         {
             pModel->EnableIllumination(true, fRed, fGreen, fBlue);
@@ -6326,7 +6326,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Add()
         float fRed = (float)(nTweakColor & 0xFF) * (1.0f / 255.0f);
         float fGreen = (float)((nTweakColor >> 8) & 0xFF) * (1.0f / 255.0f);
         float fBlue = (float)((nTweakColor >> 16) & 0xFF) * (1.0f / 255.0f);
-        Gob* pModel = pPlaceable->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pModel = pPlaceable->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
         if (pModel != NULL)
         {
             pModel->EnableIllumination(true, fRed, fGreen, fBlue);
@@ -7843,7 +7843,7 @@ int CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
         }
 
         Quaternion qOrientation;
-        Gob* pModel = NULL;
+        CAurObject* pModel = NULL;
         if (bHookFound)
         {
             pModel = pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
@@ -8596,7 +8596,7 @@ BOOL CSWCMessage::HandleServerToPlayerCheat_DoNasty()
         {
             delete pCreature->m_pBloodEffect;
         }
-        pCreature->m_pBloodEffect = (Gob*)NewCAurObject(
+        pCreature->m_pBloodEffect = NewCAurObject(
             "VWP_L_Blood_nast", "blood", NULL, NULL);
         if (pCreature->m_pBloodEffect == NULL)
         {

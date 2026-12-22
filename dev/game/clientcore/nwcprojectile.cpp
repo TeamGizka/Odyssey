@@ -54,7 +54,7 @@ BOOL CSWCProjectile::LoadModel(const CResRef& cModel, unsigned char nModel,
     {
         return FALSE;
     }
-    Gob* pModel = (Gob*)m_pAnimBase->GetModel(nModel);
+    CAurObject* pModel = m_pAnimBase->GetModel(nModel);
     pModel->SetExternalData(this);
     pModel->SetExternalDataType(CGameObject::OBJECT_TYPE_PROJECTILE);
     m_pAnimBase->TurnOffShadows();
@@ -324,7 +324,7 @@ void CSWCProjectile::SetProjectileVelAndAccel(const Vector& vDirection)
     {
         m_vVelocity = Vector();
         m_vAcceleration = Vector();
-        Gob* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
         if (pModel != NULL)
         {
             CGameObjectArray* pArray =
@@ -353,7 +353,7 @@ void CSWCProjectile::SetProjectileVelAndAccel(const Vector& vDirection)
                 }
                 else
                 {
-                    m_pReferenceObject = (Gob*)NewCAurObject("ref", "dummytarget", NULL, NULL);
+                    m_pReferenceObject = NewCAurObject("ref", "dummytarget", NULL, NULL);
                     if (m_pReferenceObject != NULL)
                     {
                         m_pReferenceObject->SetPosition(m_pCurrentBehavior->m_vStartPosition);
@@ -390,10 +390,10 @@ void CSWCProjectile::SetProjectileVelAndAccel(const Vector& vDirection)
         m_vVelocity = normalize(vRandom) * ((rand() % nRange) + 3.0f);
         m_vAcceleration = (1.0f / (fTime * fTime)) *
             (2.0f * (vDelta - fTime * m_vVelocity));
-        m_pReferenceObject = (Gob*)NewCAurObject("ref", "", NULL, NULL);
+        m_pReferenceObject = NewCAurObject("ref", "", NULL, NULL);
         if (m_pReferenceObject != NULL)
         {
-            Gob* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+            CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
             Vector vPosition;
             m_pReferenceObject->SetPosition(vPosition = pModel->GetPosition());
             vPosition.m_fZ += 0.01f;
@@ -497,7 +497,7 @@ void CSWCProjectile::CreateMuzzleFlash(const CExoString& sModel,
 {
     if (!sModel.IsEmpty() && pObject != NULL)
     {
-        m_pMuzzleFlash = (Gob*)NewCAurObject((char*)sModel.CStr(),
+        m_pMuzzleFlash = NewCAurObject((char*)sModel.CStr(),
                                              "muzzleflash", NULL, NULL);
         m_pMuzzleFlash->AttachToObject(pObject, (char*)sHook.CStr(), Gob::ATTACH_NO_ORIENTATION);
         m_pMuzzleFlash->PlayAnimation("impact", 1.0f, 1, 0.0f);
@@ -1017,7 +1017,7 @@ void CSWCProjectile::SetBehaviorListTest()
     pBehavior->m_vTargetPosition = m_vDesiredPosition;
     pBehavior->m_nSpawnCount = 0;
     pBehavior->m_nDuration = m_nTravelTime;
-    pBehavior->m_nElapsedTime = 6 * (unsigned int)m_nTravelTime / 10;
+    pBehavior->m_nElapsedTime = 6 * m_nTravelTime / 10;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_nProjectileType = 0;
     pBehavior->m_fDistance = -1.0f;
@@ -1028,7 +1028,7 @@ void CSWCProjectile::SetBehaviorListTest()
     pBehavior->m_nType = 4;
     pBehavior->m_vTargetPosition = m_vDesiredPosition;
     pBehavior->m_nSpawnCount = 3;
-    pBehavior->m_nDuration = 6 * (unsigned int)m_nTravelTime / 10;
+    pBehavior->m_nDuration = 6 * m_nTravelTime / 10;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_nProjectileType = 9;
@@ -1118,13 +1118,13 @@ void CSWCProjectile::SetBehaviorListTripleBallistic(BOOL bHit)
     }
     Vector vPosition1 = 0.8f * (vPosition - m_vPosition) + m_vPosition;
     Vector vGround1 = vPosition1;
-    int nDuration1 = (int)(0.6f * (unsigned int)m_nTravelTime);
+    int nDuration1 = (int)(0.6f * m_nTravelTime);
     Vector vPosition2 = 0.9f * (vPosition - m_vPosition) + m_vPosition;
     Vector vGround2 = vPosition2;
-    int nDuration2 = (int)(0.2f * (unsigned int)m_nTravelTime);
+    int nDuration2 = (int)(0.2f * m_nTravelTime);
     Vector vPosition3 = 0.95f * (vPosition - m_vPosition) + m_vPosition;
     Vector vGround3 = vPosition3;
-    int nDuration3 = (int)(0.1f * (unsigned int)m_nTravelTime);
+    int nDuration3 = (int)(0.1f * m_nTravelTime);
     Vector vGround4 = vPosition;
     if (pScene != NULL)
     {
@@ -1204,7 +1204,7 @@ void CSWCProjectile::SetBehaviorListTripleBallistic(BOOL bHit)
         pBehavior->m_fDistance = PROJECTILE_BEHAVIOR_DISTANCE_UNSET;
         pBehavior->m_nSoundRow = nSoundRow1;
         m_lstBehaviors.AddTail(pBehavior);
-        float fSpeed2 = magnitude(m_vPosition - m_vDesiredPosition) / (unsigned int)m_nTravelTime;
+        float fSpeed2 = magnitude(m_vPosition - m_vDesiredPosition) / m_nTravelTime;
         int nTime2 = (int)(magnitude(vGround1 - vGround2) / fSpeed2);
         pBehavior = new CProjectileBehavior;
         pBehavior->m_vStartPosition = vGround2;
@@ -1218,7 +1218,7 @@ void CSWCProjectile::SetBehaviorListTripleBallistic(BOOL bHit)
         pBehavior->m_fDistance = PROJECTILE_BEHAVIOR_DISTANCE_UNSET;
         pBehavior->m_nSoundRow = nSoundRow2;
         m_lstBehaviors.AddTail(pBehavior);
-        float fSpeed3 = magnitude(m_vPosition - m_vDesiredPosition) / (unsigned int)m_nTravelTime;
+        float fSpeed3 = magnitude(m_vPosition - m_vDesiredPosition) / m_nTravelTime;
         int nTime3 = (int)(magnitude(vGround2 - vGround3) / fSpeed3);
         pBehavior = new CProjectileBehavior;
         pBehavior->m_vStartPosition = vGround3;
@@ -1232,7 +1232,7 @@ void CSWCProjectile::SetBehaviorListTripleBallistic(BOOL bHit)
         pBehavior->m_fDistance = PROJECTILE_BEHAVIOR_DISTANCE_UNSET;
         pBehavior->m_nSoundRow = nSoundRow3;
         m_lstBehaviors.AddTail(pBehavior);
-        float fSpeed4 = magnitude(m_vPosition - m_vDesiredPosition) / (unsigned int)m_nTravelTime;
+        float fSpeed4 = magnitude(m_vPosition - m_vDesiredPosition) / m_nTravelTime;
         int nTime4 = (int)(magnitude(vGround2 - vGround3) / fSpeed4);
         pBehavior = new CProjectileBehavior;
         pBehavior->m_vStartPosition = vGround4;
@@ -1249,7 +1249,7 @@ void CSWCProjectile::SetBehaviorListTripleBallistic(BOOL bHit)
     }
     else
     {
-        float fSpeed = magnitude(m_vPosition - m_vDesiredPosition) / (unsigned int)m_nTravelTime;
+        float fSpeed = magnitude(m_vPosition - m_vDesiredPosition) / m_nTravelTime;
         int nTime = (int)(magnitude(m_vPosition - vPosition) / fSpeed);
         pBehavior = new CProjectileBehavior;
         pBehavior->m_vStartPosition = vPosition;
@@ -1346,13 +1346,13 @@ void CSWCProjectile::SetBehaviorListBounce()
     }
     else if (nCount == 3)
     {
-        nDurations[2] = 2 * (unsigned int)m_nTravelTime / 10;
-        nDurations[1] = 3 * (unsigned int)m_nTravelTime / 10;
+        nDurations[2] = 2 * m_nTravelTime / 10;
+        nDurations[1] = 3 * m_nTravelTime / 10;
         nDurations[0] = m_nTravelTime - nDurations[2] - nDurations[1];
     }
     else
     {
-        nDurations[1] = 3 * (unsigned int)m_nTravelTime / 10;
+        nDurations[1] = 3 * m_nTravelTime / 10;
         nDurations[0] = m_nTravelTime - nDurations[1];
     }
     for (unsigned char n = 0; n < nCount; ++n)
@@ -1446,7 +1446,7 @@ void CSWCProjectile::SetBehaviorListDoubleBallistic()
     }
 
     float fSpeed = magnitude(m_vPosition - m_vDesiredPosition) /
-                  (unsigned int)m_nTravelTime * PROJECTILE_DOUBLE_BALLISTIC_RETURN_SPEED_SCALE;
+                  m_nTravelTime * PROJECTILE_DOUBLE_BALLISTIC_RETURN_SPEED_SCALE;
     int nDuration = (int)(magnitude(m_vDesiredPosition - vPosition) / fSpeed);
     pBehavior = new CProjectileBehavior;
     pBehavior->m_vStartPosition = vPosition;
@@ -1676,7 +1676,7 @@ void CSWCProjectile::MoveProjectileToPosition()
             CSWCObject* pTarget = (CSWCObject*)pGameObject;
             if (pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1) != NULL)
             {
-                Gob* pModel = pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+                CAurObject* pModel = pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
                 if (!pModel->GetPartPosition(m_sImpactHook.CStr(), &vTarget, &qTarget))
                 {
                     if (m_nImpactType == IMPACT_UNATTACHED_3 || m_nImpactType == IMPACT_SHIELD)
@@ -1731,7 +1731,7 @@ void CSWCProjectile::MoveProjectileToPosition()
             CSWCObject* pTarget = (CSWCObject*)pGameObject;
             if (pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1) != NULL)
             {
-                Gob* pModel = pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+                CAurObject* pModel = pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
                 if (!pModel->GetPartPosition(m_sImpactHook.CStr(), &vTarget, &qTarget))
                 {
                     if (m_nImpactType == IMPACT_UNATTACHED_3 || m_nImpactType == IMPACT_SHIELD)
@@ -1926,7 +1926,7 @@ void CSWCProjectile::AIUpdate()
                     {
                         Quaternion qOrientation;
                         Vector vPosition;
-                        Gob* pTargetModel = NULL;
+                        CAurObject* pTargetModel = NULL;
                         CSWCObject* pTarget = (CSWCObject*)pGameObject;
                         switch (m_nImpactType)
                         {
@@ -1958,7 +1958,7 @@ void CSWCProjectile::AIUpdate()
                             pTargetModel = NULL;
                             break;
                         }
-                        Gob* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+                        CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
                         if (pTargetModel != NULL && pModel != NULL &&
                             m_nImpactType != IMPACT_UNATTACHED_1 &&
                             m_nImpactType != IMPACT_UNATTACHED_3)

@@ -85,17 +85,17 @@ int CSWCAnimBaseWield::SetAnimationInternal(CAurObject* pObject,
             CSWBaseItem* pBaseItem = pRightItem->GetBaseItem();
             if (pBaseItem->m_nItemType != CSWBaseItem::ITEM_TYPE_TORCH)
             {
-                Gob* pModel1 = pRightItem->GetModel(MODEL_SLOT_MAIN, 1);
+                CAurObject* pModel1 = pRightItem->GetModel(MODEL_SLOT_MAIN, 1);
                 if (pModel1 != 0)
                 {
                     pModel1->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
                 }
-                Gob* pModel2 = pRightItem->GetModel(MODEL_SLOT_HEAD, 1);
+                CAurObject* pModel2 = pRightItem->GetModel(MODEL_SLOT_HEAD, 1);
                 if (pModel2 != 0)
                 {
                     pModel2->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
                 }
-                Gob* pModel3 = pRightItem->GetModel(MODEL_TAIL, 1);
+                CAurObject* pModel3 = pRightItem->GetModel(MODEL_TAIL, 1);
                 if (pModel3 != 0)
                 {
                     pModel3->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
@@ -104,17 +104,17 @@ int CSWCAnimBaseWield::SetAnimationInternal(CAurObject* pObject,
         }
         if (pLeftItem != 0)
         {
-            Gob* pModel1 = pLeftItem->GetModel(MODEL_SLOT_MAIN, 1);
+            CAurObject* pModel1 = pLeftItem->GetModel(MODEL_SLOT_MAIN, 1);
             if (pModel1 != 0)
             {
                 pModel1->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
             }
-            Gob* pModel2 = pLeftItem->GetModel(MODEL_SLOT_HEAD, 1);
+            CAurObject* pModel2 = pLeftItem->GetModel(MODEL_SLOT_HEAD, 1);
             if (pModel2 != 0)
             {
                 pModel2->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
             }
-            Gob* pModel3 = pLeftItem->GetModel(MODEL_TAIL, 1);
+            CAurObject* pModel3 = pLeftItem->GetModel(MODEL_TAIL, 1);
             if (pModel3 != 0)
             {
                 pModel3->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
@@ -136,7 +136,7 @@ int CSWCAnimBaseWield::SetAnimationOnSubObjectInternal(
     return SetAnimationInternal(pObject, nAnimation, fSpeed, nFlags, fBlend);
 }
 // PC 0x006F5250 GOG 0x006F4E70 Xbox 0x000C3CC0
-Gob* CSWCAnimBaseWield::GetModel(unsigned char nSlot)
+CAurObject* CSWCAnimBaseWield::GetModel(unsigned char nSlot)
 {
     switch (nSlot)
     {
@@ -165,7 +165,7 @@ BOOL CSWCAnimBaseWield::Wield(unsigned long nItemId, const CExoString& sAttach,
 {
     CSWCItem* pItem =
         g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(nItemId);
-    Gob* pNewModel;
+    CAurObject* pNewModel;
     if (pItem == 0)
     {
         pNewModel = 0;
@@ -180,7 +180,7 @@ BOOL CSWCAnimBaseWield::Wield(unsigned long nItemId, const CExoString& sAttach,
         CSWCItem* pOldItem =
             g_pAppManager->m_pClientExoApp->GetItemByGameObjectID(
                 m_nRightItemId);
-        Gob* pOldModel;
+        CAurObject* pOldModel;
         if (pOldItem == 0)
         {
             pOldModel = 0;
@@ -253,7 +253,7 @@ BOOL CSWCAnimBaseWield::Wield(unsigned long nItemId, const CExoString& sAttach,
         CSWCItem* pOldItem =
             g_pAppManager->m_pClientExoApp->GetItemByGameObjectID(
                 m_nLeftItemId);
-        Gob* pOldModel;
+        CAurObject* pOldModel;
         if (pOldItem == 0)
         {
             pOldModel = 0;
@@ -321,12 +321,12 @@ BOOL CSWCAnimBaseWield::LoadModel(const CResRef& sResRef, unsigned char nType)
 // PC 0x006F56D0 GOG 0x006F52F0 Xbox 0x000C4140
 void CSWCAnimBaseWield::ReAttachWieldedObjects()
 {
-    Gob* pRightModel = GetItemAurObject(m_nRightItemId, CSWCObject::MODEL_SLOT_DEFAULT);
+    CAurObject* pRightModel = GetItemAurObject(m_nRightItemId, CSWCObject::MODEL_SLOT_DEFAULT);
     if (pRightModel != 0)
     {
         pRightModel->AttachToObject(m_pModel, (char*)m_sRightAttach.CStr(), Gob::ATTACH_NORMAL);
     }
-    Gob* pLeftModel = GetItemAurObject(m_nLeftItemId, CSWCObject::MODEL_SLOT_DEFAULT);
+    CAurObject* pLeftModel = GetItemAurObject(m_nLeftItemId, CSWCObject::MODEL_SLOT_DEFAULT);
     if (pLeftModel != 0)
     {
         pLeftModel->AttachToObject(m_pModel, (char*)m_sLeftAttach.CStr(), Gob::ATTACH_NORMAL);
@@ -334,7 +334,7 @@ void CSWCAnimBaseWield::ReAttachWieldedObjects()
     RefreshHilite();
 }
 // PC 0x006F4AB0 GOG 0x006F4710 Xbox 0x000C35F0
-Gob* CSWCAnimBaseWield::GetItemAurObject(unsigned long nItemId,
+CAurObject* CSWCAnimBaseWield::GetItemAurObject(unsigned long nItemId,
                                                 unsigned char nSlot)
 {
     CSWCItem* pItem =
@@ -365,7 +365,7 @@ void CSWCAnimBaseWield::HideWieldedItems(const CResRef& sRight,
         g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(m_nRightItemId);
     if (pRightItem != 0)
     {
-        Gob* pModel = pRightItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pModel = pRightItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
         if (pModel != 0)
         {
             pModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
@@ -381,7 +381,7 @@ void CSWCAnimBaseWield::HideWieldedItems(const CResRef& sRight,
         g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(m_nLeftItemId);
     if (pLeftItem != 0)
     {
-        Gob* pModel = pLeftItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pModel = pLeftItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
         if (pModel != 0)
         {
             pModel->AttachToObject(0, 0, Gob::ATTACH_NORMAL);
@@ -401,8 +401,8 @@ void CSWCAnimBaseWield::HideWieldedItems(const CResRef& sRight,
         if (*const_cast<CResRef&>(sRight).GetResRef() != 0)
         {
             sRight.CopyToString(sModel);
-            m_pHiddenRightModel = static_cast<Gob*>(
-                NewCAurObject((char*)sModel.CStr(), "dummyright", 0, 0));
+            m_pHiddenRightModel =
+                NewCAurObject((char*)sModel.CStr(), "dummyright", 0, 0);
             if (m_pHiddenRightModel != 0)
             {
                 m_pHiddenRightModel->AttachToObject(m_pModel, "rhand", Gob::ATTACH_NORMAL);
@@ -423,8 +423,8 @@ void CSWCAnimBaseWield::HideWieldedItems(const CResRef& sRight,
         if (*const_cast<CResRef&>(sLeft).GetResRef() != 0)
         {
             sLeft.CopyToString(sModel);
-            m_pHiddenLeftModel = static_cast<Gob*>(
-                NewCAurObject((char*)sModel.CStr(), "dummyleft", 0, 0));
+            m_pHiddenLeftModel =
+                NewCAurObject((char*)sModel.CStr(), "dummyleft", 0, 0);
             if (m_pHiddenLeftModel != 0)
             {
                 m_pHiddenLeftModel->AttachToObject(m_pModel, "lhand", Gob::ATTACH_NORMAL);
@@ -460,7 +460,7 @@ void CSWCAnimBaseWield::ShowWieldedItems()
                 m_nRightItemId);
         if (pRightItem != 0)
         {
-            Gob* pModel = pRightItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+            CAurObject* pModel = pRightItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
             if (pModel != 0)
             {
                 pModel->AttachToObject(m_pModel, (char*)m_sRightAttach.CStr(),
@@ -477,7 +477,7 @@ void CSWCAnimBaseWield::ShowWieldedItems()
                 m_nLeftItemId);
         if (pLeftItem != 0)
         {
-            Gob* pModel = pLeftItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+            CAurObject* pModel = pLeftItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
             if (pModel != 0)
             {
                 pModel->AttachToObject(m_pModel, (char*)m_sLeftAttach.CStr(),
@@ -547,12 +547,12 @@ void CSWCAnimBaseWield::UpdateSound(BOOL bPlaying)
 // PC 0x006F5070 GOG 0x006F4CB0 Xbox 0x000C3B00
 void CSWCAnimBaseWield::EnableDistortion()
 {
-    Gob* pLeftModel = GetItemAurObject(m_nLeftItemId, CSWCObject::MODEL_SLOT_DEFAULT);
+    CAurObject* pLeftModel = GetItemAurObject(m_nLeftItemId, CSWCObject::MODEL_SLOT_DEFAULT);
     if (pLeftModel != 0)
     {
         pLeftModel->EnableDistortion();
     }
-    Gob* pRightModel = GetItemAurObject(m_nRightItemId, CSWCObject::MODEL_SLOT_DEFAULT);
+    CAurObject* pRightModel = GetItemAurObject(m_nRightItemId, CSWCObject::MODEL_SLOT_DEFAULT);
     if (pRightModel != 0)
     {
         pRightModel->EnableDistortion();
@@ -563,12 +563,12 @@ void CSWCAnimBaseWield::EnableDistortion()
 // PC 0x006F5100 GOG 0x006F4D40 Xbox 0x000C3B90
 void CSWCAnimBaseWield::DisableDistortion()
 {
-    Gob* pLeftModel = GetItemAurObject(m_nLeftItemId, CSWCObject::MODEL_SLOT_DEFAULT);
+    CAurObject* pLeftModel = GetItemAurObject(m_nLeftItemId, CSWCObject::MODEL_SLOT_DEFAULT);
     if (pLeftModel != 0)
     {
         pLeftModel->DisableDistortion();
     }
-    Gob* pRightModel = GetItemAurObject(m_nRightItemId, CSWCObject::MODEL_SLOT_DEFAULT);
+    CAurObject* pRightModel = GetItemAurObject(m_nRightItemId, CSWCObject::MODEL_SLOT_DEFAULT);
     if (pRightModel != 0)
     {
         pRightModel->DisableDistortion();

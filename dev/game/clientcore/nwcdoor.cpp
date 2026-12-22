@@ -100,7 +100,7 @@ void CSWCDoor::SetIsAreaTransition(BOOL bAreaTransition)
 {
     if (bAreaTransition == FALSE)
     {
-        Gob* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
         if (pModel != 0)
         {
             pModel->Amputate("trans");
@@ -121,7 +121,7 @@ int CSWCDoor::SetAnimationWithoutTrigger(unsigned short nAnimation)
 // PC 0x006DB6B0 GOG 0x006DB2D0 Xbox 0x0009D3C0
 void CSWCDoor::SetState(unsigned char nState)
 {
-    Gob* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+    CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
     m_nState = nState;
     if (pModel != 0)
     {
@@ -389,7 +389,7 @@ BOOL CSWCDoor::LoadModel(const CResRef& cModel, unsigned char nModel,
     {
         return FALSE;
     }
-    Gob* pModel = static_cast<Gob*>(m_pAnimBase->GetModel(nModel));
+    CAurObject* pModel = m_pAnimBase->GetModel(nModel);
     if (pModel != 0)
     {
         pModel->SetExternalData(this);
@@ -686,7 +686,7 @@ void CSWCDoor::UpdateAreaTransitionDisplay()  // PC 0x006DC590 GOG 0x006DC250 Xb
 #ifdef _XBOX
         AurDrawLine(vStart, vIntersection, 2);
 #endif
-        Gob* pPlayerModel = pPlayer->GetModel(254, 1);
+        CAurObject* pPlayerModel = pPlayer->GetModel(254, 1);
         BOOL bVisible = TRUE;
         if (pPlayerModel != NULL)
         {

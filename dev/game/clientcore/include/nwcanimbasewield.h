@@ -15,7 +15,7 @@ public:
     CSWCAnimBaseWield();
     virtual ~CSWCAnimBaseWield();
 
-    virtual Gob* GetModel(unsigned char nSlot);
+    virtual CAurObject* GetModel(unsigned char nSlot);
     virtual BOOL LoadModel(const CResRef& sResRef, unsigned char nType);
     virtual BOOL Wield(unsigned long nItemId, const CExoString& sAttach, unsigned char nHand, float fScale);
     virtual void HideWieldedItems(const CResRef& sRight, const CResRef& sLeft);
@@ -35,7 +35,7 @@ public:
     virtual int SetAnimationInternal(CAurObject* pObject, unsigned short nAnimation, float fSpeed, int nFlags, float fBlend);
     virtual int SetAnimationOnSubObjectInternal(CAurObject* pObject, unsigned char nSubObject, unsigned short nAnimation, float fSpeed, int nFlags, float fBlend);
 
-    Gob* GetItemAurObject(unsigned long nItemId, unsigned char nSlot);
+    CAurObject* GetItemAurObject(unsigned long nItemId, unsigned char nSlot);
     BOOL ItemIsValid(unsigned long nItemId);
     void ReAttachWieldedObjects();
 
@@ -43,8 +43,8 @@ public:
     CResRef m_resHiddenLeft;
     CExoString m_sRightAttach;
     CExoString m_sLeftAttach;
-    Gob* m_pHiddenRightModel;
-    Gob* m_pHiddenLeftModel;
+    CAurObject* m_pHiddenRightModel;
+    CAurObject* m_pHiddenLeftModel;
     unsigned long m_nRightItemId;
     unsigned long m_nLeftItemId;
     BOOL m_bWieldLimited;

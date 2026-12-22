@@ -12,7 +12,7 @@ CSWCRoom::~CSWCRoom()
 {
 }
 // PC 0x0069FBC0 GOG 0x0069F9A0 Xbox 0x000B74D0
-Gob* CSWCRoom::SpawnRoom(CAurScene* pScene)
+CAurObject* CSWCRoom::SpawnRoom(CAurScene* pScene)
 {
     if (m_bNoWalkMesh != FALSE)
     {
