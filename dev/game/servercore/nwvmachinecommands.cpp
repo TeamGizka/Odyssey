@@ -1864,7 +1864,11 @@ int CSWVirtualMachineCommands::ExecuteCommandApplyEffectAtPoint(int nCommand,
                 operator delete(pLocationData);
                 pLocationData = NULL;
             }
-            goto StackPopFailure;
+            if (pEffect != NULL)
+            {
+                operator delete(pEffect);
+            }
+            return ERROR_STACK_POP;
         }
         CScriptLocation* pLocation = (CScriptLocation*)pLocationData;
         CGameEffect* pGameEffect = pEffect;
@@ -1909,7 +1913,6 @@ int CSWVirtualMachineCommands::ExecuteCommandApplyEffectAtPoint(int nCommand,
         delete pLocation;
         return 0;
     }
-StackPopFailure:
     if (pEffect != NULL)
     {
         operator delete(pEffect);
@@ -9329,7 +9332,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemHasItemProperty(int nCommand
             CSWItemProperty* pProperty = pItem->GetActiveProperty(nIndex);
             if (pProperty != NULL &&
                 (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((1 << pProperty->m_nUpgradeType) & pItem->m_nUpgrades) != 0) &&
+                 ((1 << pProperty->m_nUpgradeType) & pItem->m_nUpgrades)) &&
                 pProperty->m_nPropertyName == nProperty)
             {
                 bHasProperty = TRUE;
@@ -21718,7 +21721,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetNearestMine(int nCommand, int nA
     }
     if (!g_pVirtualMachine->StackPopInteger(&bDetected))
     {
-        goto StackError;
+        return ERROR_STACK_POP;
     }
 
     CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
@@ -21796,7 +21799,6 @@ int CSWVirtualMachineCommands::ExecuteCommandGetNearestMine(int nCommand, int nA
     {
         return ERROR_STACK_PUSH;
     }
-StackError:
     return ERROR_STACK_POP;
 }
 // PC 0x005D0190 GOG 0x005D0200 Xbox 0x0024DB80

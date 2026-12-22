@@ -40,8 +40,6 @@ BOOL CSWSWaypoint::LoadWaypoint(CResGFF* pRes, CResStruct* pStruct)
     CExoLocString lsMapNote;
     BOOL bSuccess;
     BOOL bLocalizedNameSuccess;
-    BOOL bHasMapNote;
-    BOOL bMapNoteEnabled;
 
     {
         CExoString sDefault("");
@@ -70,10 +68,10 @@ BOOL CSWSWaypoint::LoadWaypoint(CResGFF* pRes, CResStruct* pStruct)
     SetPosition(vPosition, TRUE, TRUE, FALSE);
     SetOrientation(vOrientation);
 
-    bHasMapNote = pRes->ReadFieldBYTE(pStruct, "HasMapNote", bSuccess, 0);
+    BOOL bHasMapNote = pRes->ReadFieldBYTE(pStruct, "HasMapNote", bSuccess, 0);
     if (bSuccess && bHasMapNote)
     {
-        bMapNoteEnabled =
+        BOOL bMapNoteEnabled =
             pRes->ReadFieldBYTE(pStruct, "MapNoteEnabled", bSuccess, 0);
         lsMapNote = pRes->ReadFieldCExoLocString(pStruct, "MapNote", bSuccess,
                                                  CExoLocString());

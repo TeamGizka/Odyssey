@@ -181,7 +181,7 @@ int CAurInternal::ResetGammaRamp(float fGamma, int bSaveGamma)  // Xbox 0x002CF3
     }
     for (int nIntensity = 0; nIntensity < 256; nIntensity++)
     {
-        unsigned char nValue = (unsigned char)(pow(nIntensity * (1.0f / 255.0f), fGamma) * 255.0f);
+        unsigned char nValue = (unsigned char)(pow(nIntensity / 255.0f, fGamma) * 255.0f);
         ramp.red[nIntensity] = nValue;
         ramp.green[nIntensity] = nValue;
         ramp.blue[nIntensity] = nValue;
@@ -1005,7 +1005,7 @@ CAurInternalGL* CAurInternalGL::NewCAuroraInstance()
 {
     if (AuroraInstance == NULL)
     {
-        AuroraInstance = (CAurora*)new CAurInternalGL;
+        AuroraInstance = new CAurInternalGL;
     }
     AuroraCount++;
     return (CAurInternalGL*)AuroraInstance;

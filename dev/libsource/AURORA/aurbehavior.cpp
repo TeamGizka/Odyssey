@@ -288,10 +288,9 @@ CAurBehavior::~CAurBehavior()
 // PC 0x004CC3B0 GOG 0x004CC4C0 Xbox 0x00308A70
 void CAurBehavior::RemoveDependency(CAurObject* pObject)
 {
-    int nIndex;
     int nCount = m_lstDependencies.m_nCount;
 
-    for (nIndex = 0; nIndex < nCount; nIndex++)
+    for (int nIndex = 0; nIndex < nCount; nIndex++)
     {
         if (m_lstDependencies.m_pList[nIndex]->m_pObject == pObject)
         {
@@ -355,7 +354,6 @@ int CAurBehavior::Control(float fTimeStep)
 // PC 0x004CC580 GOG 0x004CC690 Xbox 0x00308C00
 int CAurBehaviorAttach::Control(float fTimeStep)
 {
-    Gob* pGob;
     bool bAnimate = true;
     if (currentscene)
     {
@@ -365,7 +363,7 @@ int CAurBehaviorAttach::Control(float fTimeStep)
         }
     }
 
-    pGob = (Gob*)m_pObject;
+    Gob* pGob = (Gob*)m_pObject;
     SafePointer<CAurObject> pObject(m_pObject);
 
     if (bAnimate)

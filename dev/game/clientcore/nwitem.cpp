@@ -120,11 +120,11 @@ void CSWBaseItemArray::Load()
         pTable->GetINTEntry(nItem, "CanRotateIcon", &nValue);
         m_pBaseItems[nItem].SetCanRotateIcon(nValue);
         pTable->GetINTEntry(nItem, "ModelType", &nValue);
-        m_pBaseItems[nItem].SetModelType((unsigned char)nValue);
+        m_pBaseItems[nItem].SetModelType(nValue);
         pTable->GetCExoStringEntry(nItem, "ItemClass", &sValue);
         m_pBaseItems[nItem].SetItemClassResRefChunk(sValue.CStr());
         pTable->GetINTEntry(nItem, "GenderSpecific", &nValue);
-        m_pBaseItems[nItem].SetGenderSpecific((unsigned char)nValue);
+        m_pBaseItems[nItem].SetGenderSpecific(nValue);
         pTable->GetINTEntry(nItem, "PartEnvMap", &nValue);
         m_pBaseItems[nItem].SetPartEnvMap(nValue);
         pTable->GetCExoStringEntry(nItem, "DefaultModel", &sValue);
@@ -140,10 +140,10 @@ void CSWBaseItemArray::Load()
         pTable->GetINTEntry(nItem, "DamageFlags", &nValue);
         m_pBaseItems[nItem].SetDamageFlags(nValue);
         pTable->GetINTEntry(nItem, "WeaponSize", &nValue);
-        m_pBaseItems[nItem].SetWeaponSize((unsigned char)nValue);
+        m_pBaseItems[nItem].SetWeaponSize(nValue);
         if (pTable->GetINTEntry(nItem, "RangedWeapon", &nValue))
         {
-            m_pBaseItems[nItem].SetRangedWeapon((unsigned char)nValue);
+            m_pBaseItems[nItem].SetRangedWeapon(nValue);
         }
         else
         {
@@ -158,59 +158,59 @@ void CSWBaseItemArray::Load()
         pTable->GetINTEntry(nItem, "MaxRange", &nValue);
         m_pBaseItems[nItem].SetMaxRange(nValue);
         pTable->GetINTEntry(nItem, "NumDice", &nValue);
-        m_pBaseItems[nItem].SetNumDice((unsigned char)nValue);
+        m_pBaseItems[nItem].SetNumDice(nValue);
         pTable->GetINTEntry(nItem, "DieToRoll", &nValue);
-        m_pBaseItems[nItem].SetDieToRoll((unsigned char)nValue);
+        m_pBaseItems[nItem].SetDieToRoll(nValue);
         pTable->GetINTEntry(nItem, "CritThreat", &nValue);
-        m_pBaseItems[nItem].SetCritThreat((unsigned char)nValue);
+        m_pBaseItems[nItem].SetCritThreat(nValue);
         pTable->GetINTEntry(nItem, "CritHitMult", &nValue);
-        m_pBaseItems[nItem].SetCritHitMult((unsigned char)nValue);
+        m_pBaseItems[nItem].SetCritHitMult(nValue);
         pTable->GetFLOATEntry(nItem, "BaseCost", &fValue);
         m_pBaseItems[nItem].SetBaseCost(fValue);
         pTable->GetINTEntry(nItem, "Stacking", &nValue);
-        m_pBaseItems[nItem].SetMaxStackSize((unsigned short)nValue);
+        m_pBaseItems[nItem].SetMaxStackSize(nValue);
         m_pBaseItems[nItem].SetCostMultiplier(1.0f);
         pTable->GetINTEntry(nItem, "Description", &nValue);
         m_pBaseItems[nItem].SetDescription(nValue);
         if (pTable->GetINTEntry(nItem, "InvSoundType", &nValue))
         {
-            m_pBaseItems[nItem].SetInvSoundType((unsigned char)nValue);
+            m_pBaseItems[nItem].SetInvSoundType(nValue);
         }
         pTable->GetINTEntry(nItem, "MaxProps", &nValue);
-        m_pBaseItems[nItem].SetMaxProps((unsigned char)nValue);
+        m_pBaseItems[nItem].SetMaxProps(nValue);
         pTable->GetINTEntry(nItem, "MinProps", &nValue);
-        m_pBaseItems[nItem].SetMinProps((unsigned char)nValue);
+        m_pBaseItems[nItem].SetMinProps(nValue);
         pTable->GetINTEntry(nItem, "PropColumn", &nValue);
-        m_pBaseItems[nItem].SetPropColumn((unsigned char)nValue);
+        m_pBaseItems[nItem].SetPropColumn(nValue);
         pTable->GetINTEntry(nItem, "ArmorCheckPen", &nValue);
-        m_pBaseItems[nItem].SetArmorCheckPen((unsigned char)nValue);
+        m_pBaseItems[nItem].SetArmorCheckPen(nValue);
         pTable->GetINTEntry(nItem, "ChargesStarting", &nValue);
-        m_pBaseItems[nItem].SetChargesStarting((unsigned char)nValue);
+        m_pBaseItems[nItem].SetChargesStarting(nValue);
         if (!pTable->GetINTEntry(nItem, "BaseItemStatRef", &nValue))
         {
             nValue = CSWBaseItem::INVALID_STAT_REF;
         }
         m_pBaseItems[nItem].SetBaseItemStatRef(nValue);
         pTable->GetINTEntry(nItem, "StorePanel", &nValue);
-        m_pBaseItems[nItem].SetStorePanel((unsigned char)nValue);
+        m_pBaseItems[nItem].SetStorePanel(nValue);
         pTable->GetINTEntry(nItem, "StorePanelSort", &nValue);
-        m_pBaseItems[nItem].SetStorePanelSort((unsigned char)nValue);
+        m_pBaseItems[nItem].SetStorePanelSort(nValue);
         pTable->GetINTEntry(nItem, "RotateOnGround", &nValue);
-        m_pBaseItems[nItem].SetRotateOnGround((unsigned char)nValue);
+        m_pBaseItems[nItem].SetRotateOnGround(nValue);
         pTable->GetINTEntry(nItem, "TenthLBS", &nValue);
-        m_pBaseItems[nItem].SetTenthLBS((unsigned char)nValue);
+        m_pBaseItems[nItem].SetTenthLBS(nValue);
         pTable->GetINTEntry(nItem, "BaseAC", &nValue);
-        m_pBaseItems[nItem].SetBaseAC((unsigned char)nValue);
+        m_pBaseItems[nItem].SetBaseAC(nValue);
         if (pTable->GetINTEntry(nItem, "AC_Enchant", &nValue))
         {
-            m_pBaseItems[nItem].SetACEnchantType((unsigned char)nValue);
+            m_pBaseItems[nItem].SetACEnchantType(nValue);
         }
         else
         {
             m_pBaseItems[nItem].SetACEnchantType(CSWBaseItem::INVALID_AC_ENCHANT);
         }
         pTable->GetINTEntry(nItem, "WeaponMatType", &nValue);
-        m_pBaseItems[nItem].SetWeaponMatType((unsigned char)nValue);
+        m_pBaseItems[nItem].SetWeaponMatType(nValue);
         pTable->GetINTEntry(nItem, "AmmunitionType", &nValue);
         m_pBaseItems[nItem].SetAmmunitionType((char)nValue);
         pTable->GetINTEntry(nItem, "PoweredItem", &nValue);
@@ -222,7 +222,7 @@ void CSWBaseItemArray::Load()
         pTable->GetCExoStringEntry(nItem, "PowerUpSnd", &sValue);
         m_pBaseItems[nItem].SetPowerUpSnd(sValue);
         pTable->GetINTEntry(nItem, "ItemType", &nValue);
-        m_pBaseItems[nItem].SetItemType((unsigned char)nValue);
+        m_pBaseItems[nItem].SetItemType(nValue);
         if (!pTable->GetINTEntry(nItem, "DroidOrHuman", &nValue))
         {
             nValue = 0;
@@ -255,7 +255,7 @@ void CSWBaseItemArray::Load()
                 sColumn.Format("ReqFeat%d", nColumn);
                 if (pTable->GetINTEntry(nItem, sColumn.CStr(), &nValue))
                 {
-                    m_pBaseItems[nItem].SetRequiredFeat(nFeatCount, (unsigned short)nValue);
+                    m_pBaseItems[nItem].SetRequiredFeat(nFeatCount, nValue);
                     nFeatCount++;
                 }
             }

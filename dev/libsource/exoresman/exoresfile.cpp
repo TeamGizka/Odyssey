@@ -1053,9 +1053,8 @@ BOOL CExoEncapsulatedFile::LoadHeader(unsigned char nType)
             m_pFile->Read(pDescription, 1, m_pHeader->nLocalizedStringSize);
 
             unsigned char* pString = pDescription;
-            unsigned long nString;
 
-            for (nString = 0; nString < m_pHeader->nLanguageCount; nString++)
+            for (unsigned long nString = 0; nString < m_pHeader->nLanguageCount; nString++)
             {
                 int nLanguageId = *(int*)pString;
                 pString += 4;
@@ -1938,10 +1937,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bFlag)
     CResRef resRef;
     CExoKeyFileHeader sHeader;
     CExoKeyFileKeyEntry sKey;
-    unsigned char* pFileTable;
     unsigned long nFileTableSize;
-    CExoKeyFileBifEntry* pEntries;
-    int nDot;
     unsigned long i;
 
     CExoFile* pFile = new CExoFile(m_sName, RESTYPE_KEY, "rb");
@@ -1994,7 +1990,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bFlag)
     }
 
     nFileTableSize = sHeader.nKeyTableOffset - sHeader.nBifTableOffset;
-    pFileTable = (unsigned char*)EXOMALLOC(nFileTableSize, "exoresfile.cpp", 991);
+    unsigned char* pFileTable = (unsigned char*)EXOMALLOC(nFileTableSize, "exoresfile.cpp", 991);
 
     if (pFileTable == NULL)
     {
@@ -2029,7 +2025,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bFlag)
         return FALSE;
     }
 
-    pEntries = (CExoKeyFileBifEntry*)pFileTable;
+    CExoKeyFileBifEntry* pEntries = (CExoKeyFileBifEntry*)pFileTable;
 
     for (i = 0; i < sHeader.nBifCount; i++)
     {
@@ -2051,7 +2047,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bFlag)
         pEntries[i].nNameOffset -= sHeader.nBifTableOffset;
         sFileName = (char*)(pFileTable + pEntries[i].nNameOffset);
 
-        nDot = sFileName.Find('.', 0);
+        int nDot = sFileName.Find('.', 0);
 
         if (nDot < 0)
         {

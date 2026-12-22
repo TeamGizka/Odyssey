@@ -1239,7 +1239,7 @@ void CExoInputInternal::HideMouse()
     ci.cbSize = sizeof(CURSORINFO);
     if (m_nMouseMode == 0)
     {
-        if (GetCursorInfo(&ci) && (ci.flags & CURSOR_SHOWING) != 0)
+        if (GetCursorInfo(&ci) && (ci.flags & CURSOR_SHOWING))
         {
             while (ShowCursor(FALSE) >= 0)
             {
@@ -1255,7 +1255,7 @@ void CExoInputInternal::ShowMouse()
     ci.cbSize = sizeof(CURSORINFO);
     if (m_nMouseMode == 0)
     {
-        if (GetCursorInfo(&ci) && (ci.flags & CURSOR_SHOWING) == 0)
+        if (GetCursorInfo(&ci) && !(ci.flags & CURSOR_SHOWING))
         {
             while (ShowCursor(TRUE) < 0)
             {

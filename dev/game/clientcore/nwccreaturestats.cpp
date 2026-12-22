@@ -567,7 +567,7 @@ int CSWCCreatureStats::GetBaseAttackBonus()
     }
 
     unsigned char nBonus = 0;
-    for (unsigned char i = 0; i < m_nClassCount; i++)
+    for (unsigned char i = 0; i < GetNumClasses(); i++)
     {
         CSWClass* pClass = &g_pRules->m_lstClasses[GetClass(i)];
         if (pClass != NULL)
@@ -1646,7 +1646,7 @@ void CSWCLevelUpStats::AddDefaultPackageSkills(int nClass, BOOL bAllSkills)
                     continue;
                 }
             }
-            while (IncreaseSkillRank((unsigned short)nSkill))
+            while (IncreaseSkillRank(nSkill))
             {
             }
             nSkillPoints = m_nSkillPoints;

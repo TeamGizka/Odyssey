@@ -1155,7 +1155,6 @@ BOOL CSWSCreature::AddDropItemActions(OBJECT_ID oidItem,
                                     const Vector& vPosition,
                                     BOOL bDropSingleItem)
 {
-    CSWSItem* pArmour;
     CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     if (pServer->GetItemByGameObjectID(oidItem) == NULL ||
         GetArea() == NULL)
@@ -1164,8 +1163,8 @@ BOOL CSWSCreature::AddDropItemActions(OBJECT_ID oidItem,
     }
     if (m_bCombatState == TRUE)
     {
-        pArmour = m_pInventory->GetItemInSlot(INVENTORY_SLOT_ARMOUR);
-        if (pArmour != NULL && pArmour->m_nId == oidItem)
+        CSWSItem* pArmour = m_pInventory->GetItemInSlot(INVENTORY_SLOT_ARMOUR);
+        if (pArmour != NULL && pArmour->GetId() == oidItem)
         {
             SendFeedbackMessage(FEEDBACK_CANNOT_DROP_ARMOUR_IN_COMBAT, NULL);
             return FALSE;
@@ -1446,7 +1445,7 @@ void CSWSCreature::MergeItem(CSWSItem* pItem, CSWSItem* pMergeItem)
 void CSWSCreature::SplitItem(CSWSItem* pItem, int nCount)  // PC 0x005121F0 GOG 0x00512250 Xbox 0x001872A0
 {
     CItemRepository* pRepository = GetItemRepository(TRUE);
-    if (pItem->m_oidPossessor != m_nId)
+    if (pItem->GetPossessor() != m_nId)
     {
         CGameObject* pPossessor = g_pAppManager->GetServerExoApp()->GetGameObject(pItem->m_oidPossessor);
         if (pPossessor->AsSWSItem() == NULL)
@@ -1454,7 +1453,7 @@ void CSWSCreature::SplitItem(CSWSItem* pItem, int nCount)  // PC 0x005121F0 GOG 
             return;
         }
         CSWSItem* pContainer = pPossessor->AsSWSItem();
-        if (pContainer->m_oidPossessor == m_nId &&
+        if (pContainer->GetPossessor() == GetId() &&
             pContainer->m_pItemRepository != NULL)
         {
             pRepository = pContainer->m_pItemRepository;
@@ -2881,7 +2880,7 @@ void CSWSCreature::AIUpdate()
     CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CServerAIMaster* pAIMaster = pServer->GetServerAIMaster();
     CWorldTimer* pWorldTimer = pServer->GetWorldTimer();
-    if ((m_pStats->GetIsPC() == TRUE || m_bInParty) &&
+    if ((GetStats()->GetIsPC() == TRUE || m_bInParty) &&
         m_nAILevel != CServerAIMaster::AI_LEVEL_PARTY_CREATURE)
         pAIMaster->SetAILevel(this, CServerAIMaster::AI_LEVEL_PARTY_CREATURE);
     SpawnInHeartbeatPerception(TRUE);
@@ -3063,7 +3062,7 @@ void CSWSCreature::AIUpdate()
     }
     if (m_bUpdateCombatInformation == TRUE)
     {
-        m_pStats->UpdateCombatInformation();
+        GetStats()->UpdateCombatInformation();
         m_bUpdateCombatInformation = FALSE;
     }
     if (m_bCombatState == TRUE)
@@ -5350,17 +5349,15 @@ void CSWSCreature::BroadcastDamageDataToParty(CSWCCMessageData* pMessageData,  /
     OBJECT_ID* pMembers;
     int nMember;
     CSWSPlayer* pPlayer;
-    CSWSObject* pGameObject;
-    CServerExoApp* pServer;
 
     GetFaction()->GetMemberList(&pMembers);
     for (nMember = 0; nMember < GetFaction()->m_lstMembers.num; nMember++)
     {
-        pServer = g_pAppManager->GetServerExoApp();
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         pPlayer = pServer->GetClientObjectByObjectId(pMembers[nMember]);
         if (pPlayer != NULL)
         {
-            pGameObject = pPlayer->GetGameObject();
+            CSWSObject* pGameObject = pPlayer->GetGameObject();
             if (pGameObject != NULL && m_oidArea == pGameObject->m_oidArea)
             {
                 Vector vDifference = pGameObject->m_vPosition - m_vPosition;
@@ -5392,8 +5389,6 @@ void CSWSCreature::BroadcastDeathDataToParty(CSWCCMessageData* pMessageData)
     OBJECT_ID* pMembers;
     int nMember;
     CSWSPlayer* pPlayer;
-    CSWSObject* pGameObject;
-    CServerExoApp* pServer;
     unsigned long nPlayerId;
 
     if (GetFaction() != NULL)
@@ -5401,11 +5396,11 @@ void CSWSCreature::BroadcastDeathDataToParty(CSWCCMessageData* pMessageData)
         GetFaction()->GetMemberList(&pMembers);
         for (nMember = 0; nMember < GetFaction()->m_lstMembers.num; nMember++)
         {
-            pServer = g_pAppManager->GetServerExoApp();
+            CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             pPlayer = pServer->GetClientObjectByObjectId(pMembers[nMember]);
             if (pPlayer != NULL)
             {
-                pGameObject = pPlayer->GetGameObject();
+                CSWSObject* pGameObject = pPlayer->GetGameObject();
                 if (pGameObject != NULL && m_oidArea == pGameObject->m_oidArea)
                 {
                     Vector vDifference = pPlayer->GetGameObject()->m_vPosition - m_vPosition;
@@ -5428,19 +5423,16 @@ void CSWSCreature::BroadcastDeathDataToParty(CSWCCMessageData* pMessageData)
 void CSWSCreature::BroadcastFloatyData(CSWCCMessageData* pMessageData)
 {
     OBJECT_ID* pMembers;
-    int nMember;
-    CSWSPlayer* pPlayer;
-    CSWSObject* pGameObject;
     unsigned long nPlayerId;
 
     GetFaction()->GetMemberList(&pMembers);
-    for (nMember = 0; nMember < GetFaction()->m_lstMembers.num; nMember++)
+    for (int nMember = 0; nMember < GetFaction()->m_lstMembers.num; nMember++)
     {
         CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
-        pPlayer = pServer->GetClientObjectByObjectId(pMembers[nMember]);
+        CSWSPlayer* pPlayer = pServer->GetClientObjectByObjectId(pMembers[nMember]);
         if (pPlayer != NULL)
         {
-            pGameObject = pPlayer->GetGameObject();
+            CSWSObject* pGameObject = pPlayer->GetGameObject();
             if (pGameObject != NULL && m_oidArea == pGameObject->m_oidArea)
             {
                 Vector vDifference = pPlayer->GetGameObject()->m_vPosition -
@@ -5948,10 +5940,9 @@ void CSWSCreature::UpdateExcitedStateTimer()
         unsigned long nElapsed = m_nElapsedTime;
         if (nTimer <= nElapsed)
         {
-            CSWSPlayer* pPlayer;
 
             m_nExcitedStateTimer = 0;
-            pPlayer = g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(m_nId);
+            CSWSPlayer* pPlayer = g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(m_nId);
             if (GetArea() != NULL && pPlayer != NULL &&
                 GetArea()->m_pAmbientSound != NULL)
             {
@@ -6024,9 +6015,9 @@ short CSWSCreature::GetArmorClass()
                 + (short)(char)(pStats->m_nACDeflectionMod - pStats->m_nACDeflectionNeg);
     int nDodgeBonus = min(SW_MAX_AC_DODGE_BONUS,
                           pStats->m_nACDodgeMod - pStats->m_nACDodgeNeg);
-    nArmorClass += (short)(char)(pStats->GetACNaturalBase() + pStats->m_nACNaturalMod - pStats->m_nACNaturalNeg)
+    nArmorClass += (char)(pStats->GetACNaturalBase() + pStats->m_nACNaturalMod - pStats->m_nACNaturalNeg)
                 + (short)(char)nDodgeBonus;
-    nArmorClass += (short)m_pStats->GetDEXMod(TRUE);
+    nArmorClass += m_pStats->GetDEXMod(TRUE);
     nArmorClass += (short)m_pStats->GetTotalACFeatMod();
     if (IsDebilitated())
     {
@@ -6168,7 +6159,7 @@ void CSWSCreature::UpdateAppearanceForEquippedItems()
 BOOL CSWSCreature::RequestBuy(OBJECT_ID oidItem, OBJECT_ID oidStore)
 {
     CSWSItem* pItem =
-        g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidItem);
+        g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
     if (pItem == NULL)
     {
         return FALSE;
@@ -6500,7 +6491,7 @@ BOOL CSWSCreature::ForceMoveToPoint(CSWSForcedAction* pForcedAction)
         pAction->m_nGroupActionId = pForcedAction->m_nGroupId;
         oidTarget = pForcedAction->m_oidTargetArea;
         AddActionNodeParameter(pAction, 0, ACTION_PARAM_FLOAT,
-                              (Vector*)&pForcedAction->GetTargetLocation());
+                              &pForcedAction->GetTargetLocation());
         AddActionNodeParameter(pAction, 1, ACTION_PARAM_FLOAT,
                               &((Vector*)&pForcedAction->GetTargetLocation())->m_fY);
         AddActionNodeParameter(pAction, 2, ACTION_PARAM_FLOAT,
@@ -6603,8 +6594,8 @@ BOOL CSWSCreature::DoSpotDetection(CSWSCreature* pCreature, BOOL bInvisible)
         nCheck -= 5;
         nRunPenalty = -5;
     }
-    CSWSPlayer* pClient = g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(GetId());
-    CSWSPlayer* pTargetClient = g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(pCreature->GetId());
+    CSWSPlayer* pClient = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(GetId());
+    CSWSPlayer* pTargetClient = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(pCreature->GetId());
     if (pClient == NULL && pTargetClient != NULL)
     {
         Vector vDirection = pCreature->m_vPosition - m_vPosition;
@@ -7439,7 +7430,7 @@ BOOL CSWSCreature::DoListenDetection(CSWSCreature* pCreature, BOOL bInvisible)
         else
             nCheck = -5 * (int)sqrt(fObstruction);
     }
-    if ((unsigned char)pCreature->GetStats()->GetSkillRank(
+    if (pCreature->GetStats()->GetSkillRank(
             CSWSkill::SKILL_STEALTH, AsSWSObject(), FALSE) == 0 ||
         pCreature->m_nStealthMode == 0)
         return TRUE;
@@ -8742,7 +8733,7 @@ BOOL CSWSCreature::TransferGold(OBJECT_ID oidTarget,
     }
 
     int nGold = nAmount;
-    if ((unsigned long)nGold > (unsigned long)GetGold())
+    if (nAmount > (unsigned long)GetGold())
     {
         nGold = GetGold();
     }
@@ -8995,8 +8986,6 @@ void CSWSCreature::AutoCloseGUIPanels(BOOL bForce)
 {
     CSWSPlayer* pPlayer;
     CGameObject* pObject;
-    CSWSItem* pItem;
-    CSWSPlaceable* pPlaceable;
     CGameObjectArray* pObjectArray;
     OBJECT_ID oidContainer;
 
@@ -9012,7 +9001,7 @@ void CSWSCreature::AutoCloseGUIPanels(BOOL bForce)
         {
             if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_ITEM)
             {
-                pItem = pObject->AsSWSItem();
+                CSWSItem* pItem = pObject->AsSWSItem();
                 if (pItem != NULL)
                 {
                     pItem->CloseInventory(m_nId, TRUE);
@@ -9021,7 +9010,7 @@ void CSWSCreature::AutoCloseGUIPanels(BOOL bForce)
             else if (pObject->m_nObjectType ==
                      CGameObject::OBJECT_TYPE_PLACEABLE)
             {
-                pPlaceable = pObject->AsSWSPlaceable();
+                CSWSPlaceable* pPlaceable = pObject->AsSWSPlaceable();
                 if (pPlaceable != NULL)
                 {
                     pPlaceable->CloseInventory(m_nId, TRUE);
@@ -9364,7 +9353,6 @@ case EFFECT_BONUS_DAMAGE:
     int nNumDice;
     int nDie;
     int nDamageIndex;
-    C2DA* pDamage;
     int nRank = 0;
     int nOldRank = 0;
     nNumDice = 0;
@@ -9373,7 +9361,7 @@ case EFFECT_BONUS_DAMAGE:
     nTotalPenalty = 0;
     int nEffectDamageBonus = 0;
     int nEffectDamagePenalty = 0;
-    pDamage = g_pRules->Get2DArrays()->m_pIPRPDamage;
+    C2DA* pDamage = g_pRules->Get2DArrays()->m_pIPRPDamage;
     if (lstEffects.num > 0)
     {
         for (nEffect = GetStats()->m_nDamageBonusPtr;
@@ -9739,7 +9727,7 @@ case EFFECT_BONUS_SAVING_THROW:
             }
             else if (pEffect->GetEffectType() == CSWSEffectListHandler::EFFECT_SAVING_THROW_DECREASE)
             {
-                pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(pEffect->GetCreator());
+                pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(pEffect->GetCreator());
                 if (pItem != NULL)
                 {
                     for (nStack = 0; nStack < EFFECT_STACK_COUNT; nStack++)
@@ -9833,9 +9821,8 @@ case EFFECT_BONUS_SAVING_THROW:
 
 case EFFECT_BONUS_ABILITY:
 {
-    int nBonus;
     int nPenalty;
-    nBonus = nPenalty = 0;
+    int nBonus = nPenalty = 0;
     if (lstEffects.num > 0)
     {
         for (nEffect = GetStats()->m_nAbilityPtr;
@@ -9851,7 +9838,7 @@ case EFFECT_BONUS_ABILITY:
                 continue;
             if (pEffect->GetEffectType() == CSWSEffectListHandler::EFFECT_ABILITY_INCREASE)
             {
-                pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(pEffect->GetCreator());
+                pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(pEffect->GetCreator());
                 if (pItem != NULL)
                 {
                     for (int nStack = 0; nStack < EFFECT_STACK_COUNT; nStack++)
@@ -9912,7 +9899,7 @@ case EFFECT_BONUS_ABILITY:
             }
             else if (pEffect->GetEffectType() == CSWSEffectListHandler::EFFECT_ABILITY_DECREASE)
             {
-                pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(pEffect->GetCreator());
+                pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(pEffect->GetCreator());
                 if (pItem != NULL)
                 {
                     for (int nStack = 0; nStack < EFFECT_STACK_COUNT; nStack++)
@@ -9981,9 +9968,8 @@ case EFFECT_BONUS_ABILITY:
 
 case EFFECT_BONUS_SKILL:
 {
-    int nBonus;
     int nPenalty;
-    nBonus = nPenalty = 0;
+    int nBonus = nPenalty = 0;
     if (lstEffects.num > 0)
     {
         for (nEffect = GetStats()->m_nSkillBonusPtr;
@@ -10003,7 +9989,7 @@ case EFFECT_BONUS_SKILL:
                 continue;
             if (pEffect->GetEffectType() == CSWSEffectListHandler::EFFECT_SKILL_INCREASE)
             {
-                pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(pEffect->GetCreator());
+                pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(pEffect->GetCreator());
                 if (pItem != NULL)
                 {
                     for (int nStack = 0; nStack < EFFECT_STACK_COUNT; nStack++)
@@ -10064,7 +10050,7 @@ case EFFECT_BONUS_SKILL:
             }
             else if (pEffect->GetEffectType() == CSWSEffectListHandler::EFFECT_SKILL_DECREASE)
             {
-                pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(pEffect->GetCreator());
+                pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(pEffect->GetCreator());
                 if (pItem != NULL)
                 {
                     for (int nStack = 0; nStack < EFFECT_STACK_COUNT; nStack++)

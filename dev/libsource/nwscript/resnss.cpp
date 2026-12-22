@@ -44,9 +44,8 @@ BOOL CResNSS::OnResourceFreed()  // Xbox 0x00331990
 // Dead code: not in the PC executable
 BOOL CResNSS::OnResourceServiced()  // Xbox 0x00161470
 {
-    unsigned char* pData;
 
-    pData = (unsigned char*)m_pResource;
+    unsigned char* pData = (unsigned char*)m_pResource;
     if (pData == NULL)
     {
         return FALSE;

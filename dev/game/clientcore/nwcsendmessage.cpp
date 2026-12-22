@@ -49,7 +49,7 @@ char* dm_setrace(char* szArgs)
     }
     else
     {
-        nRace = (unsigned short)atoi(szArgs);
+        nRace = atoi(szArgs);
     }
 
     CExoString sLabel;
@@ -109,7 +109,6 @@ BOOL CSWCMessage::SendPlayerToServerMessage(unsigned char nMajor,
 {
     unsigned long nLength;
     unsigned char* pMessage;
-    int nResult;
 
     if (nSize != 0)
     {
@@ -130,7 +129,7 @@ BOOL CSWCMessage::SendPlayerToServerMessage(unsigned char nMajor,
     pMessage[0] = 'p';
     pMessage[1] = nMajor;
     pMessage[2] = nMinor;
-    nResult =
+    int nResult =
         g_pAppManager->m_pClientExoApp->GetNetLayer()->SendMessageToPlayer(
             CNetLayer::PLAYERID_SERVER, pMessage, nLength, 0);
     if (nSize == 0)
@@ -1473,12 +1472,11 @@ BOOL CSWCMessage::SendPlayerToServerInput_TurnOnSpot(const Vector& vPosition)
 BOOL CSWCMessage::SendPlayerToServerInput_Dialog(OBJECT_ID oidObject)
 {
     unsigned char* pBuffer;
-    unsigned long nSize;
 
     if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nGlobalDialogState ==
         0)
     {
-        nSize = 4;
+        unsigned long nSize = 4;
         CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
         WriteOBJECTIDClient(oidObject);
         if (!GetWriteMessage(&pBuffer, &nSize))
@@ -1674,11 +1672,8 @@ BOOL CSWCMessage::SendPlayerToServer_RequestCharacterListUpdate(unsigned char nR
 BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
     const CResRef& cResRef, BOOL bNewCharacter)
 {
-    unsigned long nSize;
-    unsigned char* pData;
     int nResult;
     CExoString sFileName;
-    CExoFile* pFile;
 
     cResRef.CopyToString(sFileName);
     if (sFileName.CompareNoCase("test") || g_bDemoMode)
@@ -1690,15 +1685,15 @@ BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
         sFileName = CExoString("TEMP:") + sFileName;
     }
 
-    pFile = new CExoFile(sFileName, RESTYPE_BIC, "rb");
+    CExoFile* pFile = new CExoFile(sFileName, RESTYPE_BIC, "rb");
     if (!pFile->FileOpened())
     {
         delete pFile;
         return FALSE;
     }
 
-    nSize = pFile->GetSize();
-    pData = new unsigned char[nSize + 4];
+    unsigned long nSize = pFile->GetSize();
+    unsigned char* pData = new unsigned char[nSize + 4];
     pFile->Read(pData, 1, nSize);
     delete pFile;
     nResult = SendPlayerToServerLogin_LoginLocalCharacter(pData, nSize,
@@ -1720,10 +1715,7 @@ BOOL CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
     unsigned char nSkills;
     unsigned char nSkill;
     unsigned char nSpell;
-    unsigned char nClass;
     unsigned char i;
-    unsigned short j;
-    unsigned long nSkillMask;
     BOOL bFound;
 
     CreateWriteMessage(100, RECIPIENT_UNSPECIFIED, 1);
@@ -1758,7 +1750,7 @@ BOOL CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
         }
     }
 
-    nSkillMask = 0;
+    unsigned long nSkillMask = 0;
     nSkill = 0;
     nSkills = g_pRules->m_nNumSkills;
     while (nSkill < nSkills)
@@ -1786,7 +1778,7 @@ BOOL CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
 
     WriteWORD(pNewStats->GetSkillPoints(), 16);
     WriteBYTE(pNewStats->GetNumFeats() - pOldStats->GetNumFeats(), 8);
-    for (j = 0; j < (unsigned short)pNewStats->GetNumFeats(); j++)
+    for (unsigned short j = 0; j < (unsigned short)pNewStats->GetNumFeats(); j++)
     {
         unsigned short nFeat = pNewStats->GetFeat(j);
         BOOL bAcquired = pOldStats->FeatAcquired(nFeat, NULL);
@@ -1796,7 +1788,7 @@ BOOL CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
         }
     }
 
-    nClass = pNewStats->GetNumClasses() - 1;
+    unsigned char nClass = pNewStats->GetNumClasses() - 1;
     {
         CExoArrayList<unsigned long> lstGained;
         CExoArrayList<unsigned long> lstLost;
@@ -2281,7 +2273,7 @@ char* dm_setrace(char* szArgs)
     }
     else
     {
-        nRace = (unsigned short)atoi(szArgs);
+        nRace = atoi(szArgs);
     }
 
     CExoString sLabel;
@@ -2489,14 +2481,14 @@ char* spawnweapon(char* szArgs)
         if (pSpace != NULL)
         {
             *pSpace = 0;
-            nA = (unsigned char)atoi(szArgs);
+            nA = atoi(szArgs);
             szArgs = pSpace + 1;
             pSpace = strchr(szArgs, ' ');
             if (pSpace != NULL)
             {
                 *pSpace = 0;
-                nB = (unsigned char)atoi(szArgs);
-                nC = (unsigned char)atoi(pSpace + 1);
+                nB = atoi(szArgs);
+                nC = atoi(pSpace + 1);
             }
         }
 
@@ -2526,7 +2518,7 @@ char* displaystrref(char* szArgs)
     g_returnCode = szArgs;
     for (unsigned long nStrRef = nFirst; nStrRef <= nLast; nStrRef++)
     {
-        g_pTlkTable->Fetch(nStrRef, strRes, (unsigned char)nGender);
+        g_pTlkTable->Fetch(nStrRef, strRes, nGender);
         pGui->AppendToMsgBuffer(strRes.m_sString, 0x10000000, 0);
     }
     g_pExoSound->PlayOneShotSound(strRes.m_resSound, 0, 0, 0, 0.0f, 0.0f);

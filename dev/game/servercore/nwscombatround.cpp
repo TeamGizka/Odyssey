@@ -1899,7 +1899,7 @@ void CSWSCombatRound::AddCombatStepAction(unsigned long nTime, OBJECT_ID oidTarg
 int CSWSCombatRound::GetWeaponAttackType()
 {
     int bCreatureWeapons = HasCreatureWeapons();
-    BOOL bOffHand = m_bOffHandAttack;
+    BOOL bOffHand = GetOffHandAttack();
     BOOL bExtraAttack;
 
     if (m_nAdditAttacks != 0 || GetFunctionalBonusEffectAttacks() != 0)

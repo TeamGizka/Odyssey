@@ -11467,7 +11467,7 @@ void GLRender::InitExtensions()
     wglGetSwapIntervalEXT = (PFNWGLGETSWAPINTERVALEXTPROC)
         wglGetProcAddress("wglGetSwapIntervalEXT");
 
-    if ((existingextensions & NV_VERTEX_PROGRAMS_BIT) != 0)
+    if (existingextensions & NV_VERTEX_PROGRAMS_BIT)
     {
         const char* sRenderer = (const char*)glGetString(GL_RENDERER);
         if (strstr(sRenderer, "GeForce3") != 0)

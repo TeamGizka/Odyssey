@@ -145,9 +145,8 @@ void CAuroraInterface::ReleaseRaster(void* pRaster, int nWidth, int nHeight,
     }
     else
     {
-        STGATextureTrailer* pTrailer;
 
-        pTrailer = (STGATextureTrailer*)((unsigned char*)pRaster +
+        STGATextureTrailer* pTrailer = (STGATextureTrailer*)((unsigned char*)pRaster +
                                          nBytesPerPixel * nHeight * nWidth +
                                          sizeof(unsigned long));
         if (pTrailer->nType == RESTYPE_TGA)
@@ -164,9 +163,7 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
     char szBuffer[256];
     CAuroraModel* pModel;
     CAuroraModelX* pModelX;
-    CAuroraTXI* pTXI;
     CAuroraVisibility* pVisibility;
-    CAuroraTexture* pTexture;
     CAuroraProcessedTexture* pProcessedTexture;
 
     if (szExtension == NULL || pnSize == NULL)
@@ -202,7 +199,7 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
     }
     else if (strcmp(szBuffer, "TXI") == 0)
     {
-        pTXI = GetTXI(sName);
+        CAuroraTXI* pTXI = GetTXI(sName);
         if (pTXI == NULL)
         {
             pProcessedTexture = GetProcessedTexture(sName);
@@ -220,7 +217,7 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
     }
     else if (strcmp(szBuffer, "TGA") == 0)
     {
-        pTexture = GetTexture(sName);
+        CAuroraTexture* pTexture = GetTexture(sName);
         if (pTexture != NULL)
         {
             *pnSize = pTexture->GetTextureDataSize();
@@ -254,15 +251,13 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
 // PC 0x007803A0 GOG 0x00780170 Xbox 0x0032E4A0
 void CAuroraInterface::ReleaseResource(void* pResource, int nSize)
 {
-    unsigned char* pData;
-    unsigned short nType;
     int nTextureType;
 
-    pData = (unsigned char*)pResource;
+    unsigned char* pData = (unsigned char*)pResource;
     if (nSize >= 0)
     {
         pData -= 6;
-        nType = *(unsigned short*)pData;
+        unsigned short nType = *(unsigned short*)pData;
         pData += sizeof(unsigned short);
         switch (nType)
         {
@@ -476,11 +471,10 @@ int CAuroraInterface::GetExactVideoMode(unsigned long nWidth,  // PC 0x00780A30 
                                         unsigned char nBitsPerPixel,
                                         unsigned long nRefreshRate)
 {
-    DWORD nMode;
     DEVMODEA mode;
 
     memset(&mode, 0, sizeof(mode));
-    nMode = 0;
+    DWORD nMode = 0;
     mode.dmSize = sizeof(mode);
     if (EnumDisplaySettingsA(NULL, 0, &mode))
     {

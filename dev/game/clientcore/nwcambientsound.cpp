@@ -704,7 +704,6 @@ void CSWCAmbientSound::ResetLastUpdate()
 // PC 0x006E84A0 GOG 0x006E8160 Xbox 0x000B7360
 void CSWCAmbientSound::Update()
 {
-    unsigned long nTimeDiff;
 
 #ifdef _XBOX
     if (!m_pMusicSource->IsPlaying())
@@ -716,7 +715,7 @@ void CSWCAmbientSound::Update()
     {
         if (m_nTimeRemaining > 0)
         {
-            nTimeDiff = GetTimeDiff();
+            unsigned long nTimeDiff = GetTimeDiff();
             if (nTimeDiff >= m_nTimeRemaining)
             {
                 m_nTimeRemaining = 0;

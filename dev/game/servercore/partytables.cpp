@@ -940,11 +940,11 @@ BOOL CSWPartyTable::LoadTableInfo()
             {
                 for (int nPlanet = 0; nPlanet < 16; nPlanet++)
                 {
-                    if (((1 << nPlanet) & nPlanetMask) != 0)
+                    if ((1 << nPlanet) & nPlanetMask)
                     {
                         m_abPlanetAvailable[nPlanet] = 1;
                     }
-                    if (((1 << (nPlanet + 16)) & nPlanetMask) != 0)
+                    if ((1 << (nPlanet + 16)) & nPlanetMask)
                     {
                         m_abPlanetSelectable[nPlanet] = 1;
                     }

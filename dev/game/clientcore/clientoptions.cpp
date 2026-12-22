@@ -1652,7 +1652,7 @@ int setnumshadowlights(char* szArgs)
         if (strlen(szArgs) > 0)
         {
             g_pAppManager->GetClientExoApp()->GetClientOptions()->SetNumShadowCastingLights(
-                (unsigned char)atoi(szArgs));
+                atoi(szArgs));
         }
     }
     return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCombatSpeed;
@@ -1677,7 +1677,7 @@ int setcreaturewindmode(char* szArgs)
     {
         if (strlen(szArgs) > 0)
         {
-            g_pAppManager->GetClientExoApp()->GetClientOptions()->SetWindMode((unsigned char)atoi(szArgs));
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->SetWindMode(atoi(szArgs));
         }
     }
     return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nWindMode;

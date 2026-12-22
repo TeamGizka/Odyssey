@@ -213,7 +213,6 @@ int SetConsoleFont(char* szFontName)
 void PostedString::Post()  // PC 0x00461150 GOG 0x00461260 Xbox 0x002CD750
 {
     float fElapsedRatio;
-    float fRed;
     float fGreen;
     float fBlue;
     float fAlpha;
@@ -231,7 +230,7 @@ void PostedString::Post()  // PC 0x00461150 GOG 0x00461260 Xbox 0x002CD750
     fBlue = fElapsedRatio * m_fEndBlue + (1.0f - fElapsedRatio) * m_fStartBlue;
     fGreen =
         (1.0f - fElapsedRatio) * m_fStartGreen + fElapsedRatio * m_fEndGreen;
-    fRed = fElapsedRatio * m_fEndRed + (1.0f - fElapsedRatio) * m_fStartRed;
+    float fRed = fElapsedRatio * m_fEndRed + (1.0f - fElapsedRatio) * m_fStartRed;
     GLRender_SetColor4f(fRed, fGreen, fBlue, fAlpha);
     m_fTimeRemaining -= DeltaT;
     if (m_fDuration > 0.0f)
@@ -248,10 +247,9 @@ void PostedString::Post()  // PC 0x00461150 GOG 0x00461260 Xbox 0x002CD750
 // PC 0x00461240 GOG 0x00461350 Xbox 0x002CD860
 void AurStringsFree()
 {
-    int i;
     PostedString* pPostedString;
 
-    i = posts.m_nCount;
+    int i = posts.m_nCount;
     while (i != 0)
     {
         pPostedString = posts.m_pList[--i];
@@ -289,13 +287,12 @@ char* untrace(char* szPrefix)
         nDeleted++;
     }
 #else
-    char* szTrace;
 
     i = TraceStrings.m_nCount;
     nDeleted = 0;
     while (i != 0)
     {
-        szTrace = TraceStrings.m_pList[--i];
+        char* szTrace = TraceStrings.m_pList[--i];
         if (szPrefix != NULL && *szPrefix != 0)
         {
             if (strncmp(szTrace, szPrefix, strlen(szPrefix)) != 0)
@@ -321,7 +318,6 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,  // Xbox 0x002
     char* szSource;
     int nOffset;
     char cCharacter;
-    int i;
     PostedString* pPostedString;
 
     szSource = szString;
@@ -336,7 +332,7 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,  // Xbox 0x002
     m_fTimeRemaining = fDuration;
     m_nColumn = nColumn;
     m_nRow = nRow;
-    i = posts.m_nCount;
+    int i = posts.m_nCount;
     m_nLength = strlen(szString);
     while (i != 0)
     {
@@ -450,11 +446,10 @@ void PostTraceStrings()
 // PC 0x00461700 GOG 0x00461810 Xbox 0x002CDC10
 void AurRenderStrings()
 {
-    int i;
 
     PostTraceStrings();
     GLRender_LoadMatrixIdentity();
-    i = posts.m_nCount;
+    int i = posts.m_nCount;
     while (i != 0)
     {
         posts.m_pList[--i]->Post();

@@ -1314,13 +1314,13 @@ void CSWGuiContainer::HandleInputEvent(int nEvent, int nState)  // PC 0x0071A050
             return;
 #endif
         case GUIEVENT_ACCEPT:
-            if ((m_nGiveModeFlags & GIVE_MODE_ACTIVE) == 0)
+            if (!(m_nGiveModeFlags & GIVE_MODE_ACTIVE))
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             }
 
         case GUIEVENT_ACTIVATE:
-            if ((m_nGiveModeFlags & GIVE_MODE_ACTIVE) != 0)
+            if (m_nGiveModeFlags & GIVE_MODE_ACTIVE)
             {
                 BOOL bTakeAll = FALSE;
                 if (m_nContainerType == CONTAINER_TAKE_ALL)
@@ -1342,7 +1342,7 @@ void CSWGuiContainer::HandleInputEvent(int nEvent, int nState)  // PC 0x0071A050
             break;
         case GUIEVENT_TOGGLE_MODE:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            if ((m_nGiveModeFlags & GIVE_MODE_ACTIVE) != 0)
+            if (m_nGiveModeFlags & GIVE_MODE_ACTIVE)
             {
 #ifdef _XBOX
                 m_nTopItem = 0;
@@ -1876,13 +1876,13 @@ void CSWGuiContainer::Update(float fElapsed)  // PC 0x00718DB0 GOG 0x00718AA0 Xb
 {
     int nResult = m_nGiveModeFlags;
 
-    if ((nResult & GIVE_MODE_CLEAR) != 0)
+    if (nResult & GIVE_MODE_CLEAR)
     {
         nResult &= ~GIVE_MODE_CLEAR;
         m_nGiveModeFlags = nResult;
     }
-    else if ((nResult & GIVE_MODE_SETUP) != 0 &&
-             (nResult & GIVE_MODE_ACTIVE) == 0)
+    else if ((nResult & GIVE_MODE_SETUP) &&
+             !(nResult & GIVE_MODE_ACTIVE))
     {
         SetupGiveMode(TRUE);
         m_nGiveModeFlags &= ~GIVE_MODE_SETUP;
@@ -1915,10 +1915,10 @@ BOOL CSWGuiInGameEquip::EquipItem(OBJECT_ID oidItem, int nSlot,
             {
                 nSlot = INVENTORY_SLOT_RIGHTHAND;
             }
-            if ((g_pRules->m_pBaseItemArray
+            if (g_pRules->m_pBaseItemArray
                      ->GetBaseItem(pObject->AsSWSItem()->GetBaseItemType())
                      ->GetEquipableSlots() &
-                 nSlot) != 0)
+                 nSlot)
             {
                 if (bClearActions)
                 {

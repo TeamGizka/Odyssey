@@ -1341,12 +1341,12 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
             g_pAppManager->GetClientExoApp()->SetInputActive(FALSE, FALSE);
             return 0;
         case VK_F4:
-            if ((lParam & 0x20000000) != 0)
+            if (lParam & 0x20000000)
                 g_pAppManager->GetClientExoApp()->SetInputActive(TRUE, FALSE);
             SendMessageA(hWnd, WM_CLOSE, wParam, lParam);
             break;
         case VK_RETURN:
-            if ((lParam & 0x20000000) != 0)
+            if (lParam & 0x20000000)
                 return 0;
             break;
         case VK_F10:
@@ -1361,7 +1361,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
             {
                 if (wParam == VK_F10)
                     return 0;
-                if ((lParam & 0x20000000) != 0)
+                if (lParam & 0x20000000)
                     g_pAppManager->GetClientExoApp()->SetInputActive(TRUE, FALSE);
             }
             else
@@ -1370,14 +1370,14 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
                 return 0;
             }
         }
-        else if ((lParam & 0x20000000) != 0)
+        else if (lParam & 0x20000000)
         {
             HandleAltReturn(FALSE, FALSE);
         }
         break;
 
     case WM_SYSCHAR:
-        if (wParam == VK_RETURN && (lParam & 0x20000000) != 0)
+        if (wParam == VK_RETURN && (lParam & 0x20000000))
             return 0;
         break;
 
@@ -2635,10 +2635,10 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,  // Xbox 0x000121
     if (g_pAurora != NULL)
     {
         float fClearColor[4];
-        fClearColor[0] = (float)(g_nClearColor & 0xFF) * (1.0f / 255.0f);
-        fClearColor[1] = (float)((unsigned char*)&g_nClearColor)[1] * (1.0f / 255.0f);
-        fClearColor[2] = (float)((unsigned char*)&g_nClearColor)[2] * (1.0f / 255.0f);
-        fClearColor[3] = (float)((unsigned char*)&g_nClearColor)[3] * (1.0f / 255.0f);
+        fClearColor[0] = (float)(g_nClearColor & 0xFF) / 255.0f;
+        fClearColor[1] = (float)((unsigned char*)&g_nClearColor)[1] / 255.0f;
+        fClearColor[2] = (float)((unsigned char*)&g_nClearColor)[2] / 255.0f;
+        fClearColor[3] = (float)((unsigned char*)&g_nClearColor)[3] / 255.0f;
 
         g_pAurora->ShutDown(0, 1);
         g_pAurora->Initialize(g_hWnd, g_hWnd, nWidth, nHeight, nBitsPerPixel,

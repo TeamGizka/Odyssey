@@ -1138,7 +1138,7 @@ unsigned long CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
                 m_nLastSpellProjectileTime, nSpellType, nSpellId, 0,
                 nProjectilePathType, 0, 0);
         else
-            BroadcastSafeProjectile(m_nId, oidTarget, m_vPosition, m_vLastSpellTarget,
+            BroadcastSafeProjectile(GetId(), oidTarget, m_vPosition, m_vLastSpellTarget,
                 m_nLastSpellProjectileTime, nSpellType, nSpellId, 0,
                 nProjectilePathType, 0, 0);
         m_bLastSpellCast = TRUE;
@@ -1291,12 +1291,11 @@ unsigned long CSWSPlaceable::GetItemCount(BOOL bDropableOnly)
 // PC 0x0058A390 GOG 0x0058A410 Xbox 0x002239D0
 void CSWSPlaceable::ClosePlaceableForAllPlayers()
 {
-    CExoLinkedList<CSWSClient>* pPlayerList;
     CExoLinkedListNode* pPosition;
     CSWSPlayer* pPlayer;
     CSWSObject* pPlayerObject;
 
-    pPlayerList = g_pAppManager->GetServerExoApp()->GetPlayerList();
+    CExoLinkedList < CSWSClient >* pPlayerList = g_pAppManager->GetServerExoApp()->GetPlayerList();
     for (pPosition = pPlayerList->GetHeadPos(); pPosition != NULL;
          pPlayerList->GetNext(pPosition))
     {

@@ -104,7 +104,6 @@ unsigned char CGameObjectArray::AddObjectAtPos(OBJECT_ID oidObject,
     if (pObject != NULL)
     {
         CGameObjectArrayNode* pNew;
-        CGameObjectArrayNode* pNode;
         CGameObjectArrayNode* pPrev;
         unsigned long nIndex;
 
@@ -116,7 +115,7 @@ unsigned char CGameObjectArray::AddObjectAtPos(OBJECT_ID oidObject,
 
             nIndex = (oidObject & ARRAYINDEX_MASK) + (nList << ARRAYINDEX_SHIFT);
 
-            if ((nId & CHAROBJECT_MASK) != 0)
+            if (nId & CHAROBJECT_MASK)
             {
                 if (nId < MINCHAROBJID || nId > MAXCHAROBJID)
                 {
@@ -146,7 +145,7 @@ unsigned char CGameObjectArray::AddObjectAtPos(OBJECT_ID oidObject,
             pNew->m_pObject = pObject;
             pNew->m_pNext = NULL;
 
-            pNode = m_pArray[nIndex];
+            CGameObjectArrayNode* pNode = m_pArray[nIndex];
             if (pNode == NULL)
             {
                 m_pArray[nIndex] = pNew;
@@ -218,7 +217,7 @@ unsigned char CGameObjectArray::AddCharacterObjectAtPos(OBJECT_ID oidObject,
     unsigned long nIndex = (oidObject & ARRAYINDEX_MASK) + (nList << ARRAYINDEX_SHIFT);
     OBJECT_ID nId = oidObject & 0x7FFFFFFF;
 
-    if ((nId & CHAROBJECT_MASK) != 0)
+    if (nId & CHAROBJECT_MASK)
     {
         return BAD_ID;
     }
@@ -286,7 +285,7 @@ unsigned char CGameObjectArray::AddExternalObject(OBJECT_ID& oidObject,
     OBJECT_ID nId = oidObject & 0x7FFFFFFF;
     unsigned long nIndex = (nId & ARRAYINDEX_MASK) + ARRAY_SIZE;
 
-    if ((nId & CHAROBJECT_MASK) != 0)
+    if (nId & CHAROBJECT_MASK)
     {
         if (nId < MINCHAROBJID)
         {

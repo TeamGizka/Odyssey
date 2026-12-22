@@ -1710,7 +1710,7 @@ void CSWGuiStatusSummary::OnPanelAdded()
                                                               : m_cStatusSummary.m_nInfluenceLost;
             for (; nNPC < INFLUENCE_NPC_COUNT; nNPC++)
             {
-                if (((nMask >> nNPC) & 1) == 0)
+                if (!((nMask >> nNPC) & 1))
                     continue;
                 CExoString sName;
                 switch (nNPC)

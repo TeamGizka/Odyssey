@@ -3848,7 +3848,7 @@ void Scene::RenderLensFlares()
 // PC 0x0046E020 GOG 0x0046E180 Xbox 0x002CD670
 CAurScene* NewCAurScene(char* sName)
 {
-    return (CAurScene*)new Scene(sName);
+    return new Scene(sName);
 }
 
 #ifdef _XBOX

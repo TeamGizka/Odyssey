@@ -283,7 +283,7 @@ BOOL CSWSAreaOfEffectObject::LineSegmentIntersectAreaOfEffect(
                 vStart.m_fY : vEnd.m_fY;
             float fMinimum = vStart.m_fY < vEnd.m_fY ?
                 vStart.m_fY : vEnd.m_fY;
-            float fHalfHeight = (float)sqrt(m_fRadius * m_fRadius -
+            float fHalfHeight = sqrt(m_fRadius * m_fRadius -
                                            fOffset * fOffset);
             if (GetPosition().m_fY - fHalfHeight <= fMinimum &&
                 GetPosition().m_fY - fHalfHeight >= fMaximum)
@@ -785,7 +785,6 @@ void CSWSAreaOfEffectObject::RemoveFromSubAreas(BOOL bNotify)
 BOOL CSWSAreaOfEffectObject::InAreaOfEffect(Vector vPosition)
 {
     Vector vOffset = vPosition - GetPosition();
-    int nCorner;
     int nNext;
 
     if (vOffset * vOffset <= m_fRadius * m_fRadius)
@@ -795,7 +794,7 @@ BOOL CSWSAreaOfEffectObject::InAreaOfEffect(Vector vPosition)
             return TRUE;
         }
 
-        for (nCorner = 0; nCorner < AREA_OF_EFFECT_VERTEX_COUNT; nCorner++)
+        for (int nCorner = 0; nCorner < AREA_OF_EFFECT_VERTEX_COUNT; nCorner++)
         {
             nNext = nCorner == 3 ? 0 : nCorner + 1;
             Vector vToPoint = vPosition - m_pVertices[nCorner];

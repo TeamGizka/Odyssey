@@ -75,10 +75,9 @@ int CSWSStore::RemoveItem(CSWSItem* pItem)
 // PC 0x00570BE0 GOG 0x00570D10 Xbox 0x0025DC20
 BOOL CSWSStore::GetItemInInventory(OBJECT_ID oidItem)
 {
-    CServerExoApp* pServerExoApp;
     CSWSItem* pItem;
 
-    pServerExoApp = g_pAppManager->GetServerExoApp();
+    CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
     pItem = pServerExoApp->GetItemByGameObjectID(oidItem);
 
     return pItem != NULL &&

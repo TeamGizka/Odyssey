@@ -24,7 +24,7 @@ void CSWCAnimBase::AttachToScene(CAurScene* pScene)
 {
     if (m_pModel != NULL)
     {
-        m_pModel->AttachToScene((Scene*)pScene);
+        m_pModel->AttachToScene(pScene);
     }
 }
 // PC 0x006F7590 GOG 0x006F7180 Xbox 0x000C6140

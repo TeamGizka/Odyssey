@@ -594,7 +594,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
                         continue;
                     }
                     pItem->SetId(oidObject);
-                    if (pObjectArray->AddExternalObject(oidObject, (CSWCObject*)pItem, TRUE) !=
+                    if (pObjectArray->AddExternalObject(oidObject, pItem, TRUE) !=
                         CGameObjectArray::SUCCESS)
                     {
                         continue;
@@ -1598,7 +1598,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
             return 0;
         unsigned long nThreatRoll;
         if (bCriticalThreat == TRUE)
-            nThreatRoll = (unsigned char)ReadBYTE(5);
+            nThreatRoll = ReadBYTE(5);
         unsigned char nConcealment = (nResult == 17 || nResult == 16) ? ReadBYTE(7) : 0;
         if (MessageReadOverflow(1))
             return 0;
@@ -3642,15 +3642,15 @@ int CSWCMessage::HandleServerToPlayerCamera(unsigned char nMinor)
         {
             fYaw = ReadFLOAT(1.0f, 32);
         }
-        if ((nFlags & 2) != 0)
+        if (nFlags & 2)
         {
             fDist = ReadFLOAT(1.0f, 32);
         }
-        if ((nFlags & 4) != 0)
+        if (nFlags & 4)
         {
             fPitch = ReadFLOAT(1.0f, 32);
         }
-        if ((nFlags & 8) != 0)
+        if (nFlags & 8)
         {
             ReadBYTE(8);
         }
@@ -3670,12 +3670,12 @@ int CSWCMessage::HandleServerToPlayerCamera(unsigned char nMinor)
                 sprintf(szCommand, "yaw %f", (fYaw - HALF_PI) * RAD_TO_DEG);
                 pCamera->BehaviorMessage(szCommand);
             }
-            if ((nFlags & 2) != 0)
+            if (nFlags & 2)
             {
                 sprintf(szCommand, "dist %f", fDist);
                 pCamera->BehaviorMessage(szCommand);
             }
-            if ((nFlags & 4) != 0)
+            if (nFlags & 4)
             {
                 sprintf(szCommand, "pitch %f", fPitch);
                 pCamera->BehaviorMessage(szCommand);
@@ -3937,7 +3937,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Add()
             pCreature->m_vDesiredPosition = vPosition;
             pClientExoApp = g_pAppManager->GetClientExoApp();
             if (pClientExoApp->GetGameObjectArray()->AddExternalObject(
-                    oidCreature, (CGameObject*)pCreature, TRUE) != CGameObjectArray::SUCCESS)
+                    oidCreature, pCreature, TRUE) != CGameObjectArray::SUCCESS)
             {
                 return FALSE;
             }
@@ -6092,9 +6092,9 @@ BOOL CSWCMessage::HandleServerToPlayerDoorUpdate_Add()
     if (pServerDoor != NULL && pServerDoor->m_bUseTweakColor)
     {
         unsigned long nTweakColor = pServerDoor->m_nTweakColor;
-        float fRed = (float)(nTweakColor & 0xFF) * (1.0f / 255.0f);
-        float fGreen = (float)((nTweakColor >> 8) & 0xFF) * (1.0f / 255.0f);
-        float fBlue = (float)((nTweakColor >> 16) & 0xFF) * (1.0f / 255.0f);
+        float fRed = (float)(nTweakColor & 0xFF) / 255.0f;
+        float fGreen = (float)((nTweakColor >> 8) & 0xFF) / 255.0f;
+        float fBlue = (float)((nTweakColor >> 16) & 0xFF) / 255.0f;
         CAurObject* pModel = pDoor->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
         if (pModel != NULL)
         {
@@ -6323,9 +6323,9 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Add()
     if (pServerPlaceable != NULL && pServerPlaceable->m_bUseTweakColor)
     {
         unsigned long nTweakColor = pServerPlaceable->m_nTweakColor;
-        float fRed = (float)(nTweakColor & 0xFF) * (1.0f / 255.0f);
-        float fGreen = (float)((nTweakColor >> 8) & 0xFF) * (1.0f / 255.0f);
-        float fBlue = (float)((nTweakColor >> 16) & 0xFF) * (1.0f / 255.0f);
+        float fRed = (float)(nTweakColor & 0xFF) / 255.0f;
+        float fGreen = (float)((nTweakColor >> 8) & 0xFF) / 255.0f;
+        float fBlue = (float)((nTweakColor >> 16) & 0xFF) / 255.0f;
         CAurObject* pModel = pPlaceable->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
         if (pModel != NULL)
         {
@@ -6341,23 +6341,20 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Delete()
     BOOL bInstant = ReadBOOL();
     BOOL bImmediate = ReadBOOL();
     unsigned long nFadeTime = ReadDWORD(32);
-    CSWCObject* pObject;
-    CSWCPlaceable* pPlaceable;
-    unsigned long nFadeFlags;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidPlaceable);
+    CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidPlaceable);
     if (pObject == NULL)
     {
         return FALSE;
     }
-    nFadeFlags = bInstant != 0 ? 0 : 0xAFC8;
+    unsigned long nFadeFlags = bInstant != 0 ? 0 : 0xAFC8;
     if (pObject->AsSWCPlaceable() != NULL)
     {
-        pPlaceable = pObject->AsSWCPlaceable();
+        CSWCPlaceable* pPlaceable = pObject->AsSWCPlaceable();
         if (bImmediate)
         {
             pPlaceable->SetFadeState(CSWCObject::FADE_STATE_HIDDEN);
@@ -6417,8 +6414,6 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Update(
 int CSWCMessage::HandleServerToPlayerUpdateVisualEffects(CSWCObject* pObject)
 {
     unsigned short nCount = ReadWORD(16);
-    unsigned char nUpdate;
-    unsigned short nEffect;
     OBJECT_ID oidCreator;
     unsigned char nBeamFlag;
     unsigned short nRemaining = nCount;
@@ -6429,8 +6424,8 @@ int CSWCMessage::HandleServerToPlayerUpdateVisualEffects(CSWCObject* pObject)
     }
     for (; nRemaining > 0; nRemaining--)
     {
-        nUpdate = ReadBYTE(8);
-        nEffect = ReadWORD(16);
+        unsigned char nUpdate = ReadBYTE(8);
+        unsigned short nEffect = ReadWORD(16);
         if (MessageReadOverflow(1))
         {
             return 0;
@@ -6846,7 +6841,7 @@ int CSWCMessage::HandleServerToPlayerActiveItemProperties(OBJECT_ID oidItem)
     }
     for (int i = 0; i < 8; i++)
     {
-        if ((nUsesMask & (1 << i)) != 0)
+        if (nUsesMask & (1 << i))
         {
             unsigned char nUsesLeft = ReadBYTE(8);
             if (MessageReadOverflow(1))
@@ -7007,7 +7002,6 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Delete()
 {
     OBJECT_ID oidItem = ReadOBJECTIDClient();
     BOOL bDelete = ReadBOOL();
-    CGameObjectArray* pGameObjectArray;
     CGameObject* pGameObject;
     CSWCItem* pItem;
 
@@ -7015,7 +7009,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Delete()
     {
         return FALSE;
     }
-    pGameObjectArray = g_pAppManager->GetClientExoApp()->GetGameObjectArray();
+    CGameObjectArray* pGameObjectArray = g_pAppManager->GetClientExoApp()->GetGameObjectArray();
     if (bDelete == TRUE)
     {
         if (pGameObjectArray->Delete(oidItem, &pGameObject) ==
@@ -7058,16 +7052,14 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Update(
 {
     CResRef cResRef;
     CSWCItem* pItem;
-    CSWCArea* pArea;
-    CClientExoApp* pApp;
 
-    pApp = g_pAppManager->GetClientExoApp();
+    CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
     pItem = pApp->GetItemByGameObjectID(oidObject);
     if (pItem == NULL)
     {
         return FALSE;
     }
-    pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
     pItem->AttachToScene(pArea->m_pScene);
     pItem->SetArea(pArea);
     return TRUE;
@@ -7202,11 +7194,10 @@ int CSWCMessage::HandleServerToPlayerLoadBar(unsigned char nMinor)
 BOOL CSWCMessage::HandleServerToPlayerSoundObject_Play()
 {
     OBJECT_ID oidObject = ReadOBJECTIDClient();
-    CSWCSoundObject* pSoundObject;
 
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1)))
     {
-        pSoundObject =
+        CSWCSoundObject* pSoundObject =
             g_pAppManager->GetClientExoApp()->GetSoundObjectByGameObjectID(
                 oidObject);
         if (pSoundObject != NULL)
@@ -7221,11 +7212,10 @@ BOOL CSWCMessage::HandleServerToPlayerSoundObject_Play()
 BOOL CSWCMessage::HandleServerToPlayerSoundObject_Stop()
 {
     OBJECT_ID oidObject = ReadOBJECTIDClient();
-    CSWCSoundObject* pSoundObject;
 
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1)))
     {
-        pSoundObject =
+        CSWCSoundObject* pSoundObject =
             g_pAppManager->GetClientExoApp()->GetSoundObjectByGameObjectID(
                 oidObject);
         if (pSoundObject != NULL)
@@ -7241,14 +7231,13 @@ BOOL CSWCMessage::HandleServerToPlayerSoundObject_ChangePosition()
 {
     Vector vPosition;
     OBJECT_ID oidObject = ReadOBJECTIDClient();
-    CSWCSoundObject* pSoundObject;
 
     vPosition.m_fX = ReadFLOAT(1.0f, 32);
     vPosition.m_fY = ReadFLOAT(1.0f, 32);
     vPosition.m_fZ = ReadFLOAT(1.0f, 32);
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1)))
     {
-        pSoundObject =
+        CSWCSoundObject* pSoundObject =
             g_pAppManager->GetClientExoApp()->GetSoundObjectByGameObjectID(
                 oidObject);
         if (pSoundObject != NULL)
@@ -7345,19 +7334,17 @@ BOOL CSWCMessage::HandleServerToPlayerServerStatus(unsigned char nMinor)
 BOOL CSWCMessage::HandleServerToPlayerTriggerUpdate_Update(
     OBJECT_ID oidObject, unsigned long nUpdateMask)
 {
-    CSWCTrigger* pTrigger;
-    BOOL bHighlight;
     CClientExoApp* pApp;
 
     pApp = g_pAppManager->GetClientExoApp();
-    pTrigger = pApp->GetTriggerByGameObjectID(oidObject);
+    CSWCTrigger* pTrigger = pApp->GetTriggerByGameObjectID(oidObject);
     if (pTrigger == NULL)
     {
         return FALSE;
     }
-    if ((nUpdateMask & 0x10) != 0 && pTrigger->m_bTrap)
+    if ((nUpdateMask & 0x10) && pTrigger->m_bTrap)
     {
-        bHighlight = ReadBOOL();
+        BOOL bHighlight = ReadBOOL();
         pTrigger->m_bHostile = bHighlight;
         if (MessageReadOverflow(1))
         {
@@ -7546,32 +7533,26 @@ BOOL CSWCMessage::HandleServerToPlayerTriggerUpdate_Delete()
 BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiQuickbarItemUseCount()
 {
     unsigned char nCount = ReadBYTE(8);
-    OBJECT_ID oidItem;
-    unsigned char nProperty;
-    unsigned short nUses;
-    CSWCItem* pItem;
-    CSWItemProperty* pProperty;
-    int i;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    for (i = 0; i < nCount; i++)
+    for (int i = 0; i < nCount; i++)
     {
         ReadBYTE(8);
         ReadBYTE(8);
-        oidItem = ReadOBJECTIDClient();
-        nProperty = ReadBYTE(8);
-        nUses = ReadWORD(16);
+        OBJECT_ID oidItem = ReadOBJECTIDClient();
+        unsigned char nProperty = ReadBYTE(8);
+        unsigned short nUses = ReadWORD(16);
         if (MessageReadOverflow(1))
         {
             return FALSE;
         }
-        pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
+        CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
         if (pItem != NULL)
         {
-            pProperty = pItem->GetActiveProperty(nProperty);
+            CSWItemProperty* pProperty = pItem->GetActiveProperty(nProperty);
             if (pProperty == NULL || pProperty->m_nCostValue == CSWItemProperty::ACTIVATE_ITEM_SINGLE_USE)
             {
                 pItem->SetStackSize(nUses);
@@ -7692,8 +7673,6 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiContainer()
     unsigned char nSlot;
     unsigned char nContainerType;
     OBJECT_ID oidItem;
-    int nStackSize;
-    int nCost;
     CSWCItem* pItem;
     CSWCItem* pNewItem;
 
@@ -7723,8 +7702,8 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiContainer()
     else if (nMode == 'U')
     {
         oidItem = ReadOBJECTIDClient();
-        nStackSize = ReadDWORD(32);
-        nCost = ReadDWORD(32);
+        int nStackSize = ReadDWORD(32);
+        int nCost = ReadDWORD(32);
         if (MessageReadOverflow(1))
         {
             return FALSE;
@@ -8278,7 +8257,6 @@ int CSWCMessage::HandleServerToPlayerActiveItemPropertyUpdate(
     unsigned char aUsesLeft[8];
     unsigned char nUsesLeft;
     CSWCItem* pItem;
-    CSWItemProperty* pProperty;
     int i;
 
     if (MessageReadOverflow(1))
@@ -8289,7 +8267,7 @@ int CSWCMessage::HandleServerToPlayerActiveItemPropertyUpdate(
     {
         for (i = 0; i < 8; i++)
         {
-            if (((1 << i) & nUsesMask) != 0)
+            if ((1 << i) & nUsesMask)
             {
                 nUsesLeft = ReadBYTE(8);
                 if (MessageReadOverflow(1))
@@ -8304,7 +8282,7 @@ int CSWCMessage::HandleServerToPlayerActiveItemPropertyUpdate(
         {
             for (i = 0; i < pItem->GetNumActiveProperties(); i++)
             {
-                pProperty = pItem->GetActiveProperty(i);
+                CSWItemProperty* pProperty = pItem->GetActiveProperty(i);
                 if (pProperty != NULL)
                 {
                     pProperty->m_bUseable = (nActiveMask & (1 << i)) != 0;
@@ -8312,7 +8290,7 @@ int CSWCMessage::HandleServerToPlayerActiveItemPropertyUpdate(
             }
             for (i = 0; i < 64; i++)
             {
-                if (((1 << i) & nUsesMask) != 0)
+                if ((1 << i) & nUsesMask)
                 {
                     pItem->SetItemPropertyUsesLeft(i, aUsesLeft[i]);
                 }
@@ -8365,13 +8343,12 @@ BOOL CSWCMessage::HandleServerToPlayerAreaOfEffectUpdate_Add()
 BOOL CSWCMessage::HandleServerToPlayerAreaOfEffectUpdate_Delete()
 {
     OBJECT_ID oidObject = ReadOBJECTIDClient();
-    CSWCAreaOfEffectObject* pAreaOfEffect;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    pAreaOfEffect =
+    CSWCAreaOfEffectObject* pAreaOfEffect =
         g_pAppManager->GetClientExoApp()->GetAreaOfEffectByGameObjectID(
             oidObject);
     if (pAreaOfEffect != NULL)
@@ -8507,13 +8484,12 @@ BOOL CSWCMessage::HandleServerToPlayerGenericObjectUpdate_Update(
 BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_StripEquippedItems()
 {
     OBJECT_ID oidObject = ReadOBJECTIDClient();
-    CSWCCreature* pCreature;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    pCreature =
+    CSWCCreature* pCreature =
         g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(oidObject);
     if (pCreature == NULL)
     {
@@ -8554,19 +8530,16 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_DestroyItem()
 // PC 0x006A6720 GOG 0x006A6500 Xbox 0x000761B0
 BOOL CSWCMessage::HandleServerToPlayerVoiceChatMessage(unsigned char nMinor)
 {
-    OBJECT_ID oidCreature;
-    unsigned char nVoiceChat;
-    CSWCCreature* pCreature;
 
     if (nMinor == MESSAGE_VOICE_CHAT_PLAY)
     {
-        oidCreature = ReadOBJECTIDClient();
-        nVoiceChat = ReadBYTE(8);
+        OBJECT_ID oidCreature = ReadOBJECTIDClient();
+        unsigned char nVoiceChat = ReadBYTE(8);
         if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         {
             return FALSE;
         }
-        pCreature =
+        CSWCCreature* pCreature =
             g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
                 oidCreature);
         if (pCreature != NULL)
@@ -8646,14 +8619,13 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_SetQuestPicture()
 {
     CSWCJournal* pJournal = g_pAppManager->GetClientExoApp()->GetQuestJournal();
     CExoString sTag;
-    int nPicture;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
     sTag = ReadCExoString(32);
-    nPicture = ReadINT(32);
+    int nPicture = ReadINT(32);
     pJournal->SetJournalPicture(sTag, nPicture);
     if (MessageReadUnderflow(1))
     {
@@ -8668,19 +8640,16 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_AddWorld()
     CExoString sText;
     CSWCWorldJournal* pJournal =
         g_pAppManager->GetClientExoApp()->GetWorldJournal();
-    unsigned long nId;
-    unsigned long nTime;
-    unsigned long nDay;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    nId = ReadINT(32);
+    unsigned long nId = ReadINT(32);
     sName = ReadCExoString(32);
     sText = ReadCExoString(32);
-    nTime = ReadDWORD(32);
-    nDay = ReadDWORD(32);
+    unsigned long nTime = ReadDWORD(32);
+    unsigned long nDay = ReadDWORD(32);
     pJournal->AddEntry(nId, sName, sText, nTime, nDay);
     if (MessageReadUnderflow(1))
     {
@@ -8693,19 +8662,15 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_AddWorldStrref()
 {
     CSWCWorldJournal* pJournal =
         g_pAppManager->GetClientExoApp()->GetWorldJournal();
-    unsigned long nStrRef;
-    unsigned long nTime;
-    unsigned long nDay;
-    unsigned long nType;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    nStrRef = ReadDWORD(32);
-    nTime = ReadDWORD(32);
-    nDay = ReadDWORD(32);
-    nType = ReadDWORD(32);
+    unsigned long nStrRef = ReadDWORD(32);
+    unsigned long nTime = ReadDWORD(32);
+    unsigned long nDay = ReadDWORD(32);
+    unsigned long nType = ReadDWORD(32);
     pJournal->AddEntryStrRef(nStrRef, nTime, nDay, nType);
     return MessageReadUnderflow(1) == 0;
 }
@@ -8714,13 +8679,12 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorld()
 {
     CSWCWorldJournal* pJournal =
         g_pAppManager->GetClientExoApp()->GetWorldJournal();
-    unsigned long nId;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    nId = ReadINT(32);
+    unsigned long nId = ReadINT(32);
     pJournal->DeleteEntry(nId);
     return MessageReadUnderflow(1) == 0;
 }
@@ -8729,13 +8693,12 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorldStrref()
 {
     CSWCWorldJournal* pJournal =
         g_pAppManager->GetClientExoApp()->GetWorldJournal();
-    unsigned long nStrRef;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    nStrRef = ReadDWORD(32);
+    unsigned long nStrRef = ReadDWORD(32);
     pJournal->DeleteEntryStrRef(nStrRef);
     return MessageReadUnderflow(1) == 0;
 }
@@ -8885,7 +8848,7 @@ int CSWCMessage::HandleServerToPlayerPlayerList(unsigned char nMinor)
         return 0;
 
     unsigned short nIndex = 0;
-    for (; nIndex < (unsigned short)nPlayers; nIndex++)
+    for (; nIndex < nPlayers; nIndex++)
     {
         unsigned long nPlayerId = ReadDWORD(32);
         OBJECT_ID oidControlledObject = ReadOBJECTIDClient();
@@ -9906,8 +9869,6 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_Updated()
     CSWCWorldJournal* pJournal =
         g_pAppManager->GetClientExoApp()->GetWorldJournal();
     CExoString sText;
-    BOOL bFromServer;
-    BOOL bActive;
     CClientExoApp* pClientExoApp;
 
     if (MessageReadOverflow(1))
@@ -9915,8 +9876,8 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_Updated()
         return FALSE;
     }
     sText = ReadCExoLocStringClient(CResRef(), NULL);
-    bFromServer = ReadBOOL();
-    bActive = ReadBOOL();
+    BOOL bFromServer = ReadBOOL();
+    BOOL bActive = ReadBOOL();
     pClientExoApp = g_pAppManager->GetClientExoApp();
     pClientExoApp->JournalUpdated(bFromServer, bActive, sText);
     if (MessageReadUnderflow(1))
@@ -9983,7 +9944,6 @@ BOOL CSWCMessage::HandleServerToPlayerModuleUpdate_Time()
     int nMonth;
     unsigned char bYear;
     int nYear;
-    CSWCModule* pModule;
 
     if (bTimeOfDay != 0)
     {
@@ -10021,7 +9981,7 @@ BOOL CSWCMessage::HandleServerToPlayerModuleUpdate_Time()
     {
         return FALSE;
     }
-    pModule = g_pAppManager->GetClientExoApp()->GetModule();
+    CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
     if (pModule != NULL)
     {
         if (bTimeOfDay != 0)
@@ -10154,18 +10114,15 @@ BOOL CSWCMessage::HandleServerToPlayerGuiQuickbar_SetButton(unsigned char nButto
 // PC 0x006A7910 GOG 0x006A76F0 Xbox 0x000772A0
 BOOL CSWCMessage::HandleServerToPlayerMapPinEnabled()
 {
-    OBJECT_ID oidPin;
-    BOOL bEnabled;
-    CSWCArea* pArea;
     CSWCMapPin* pMapPin;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    oidPin = ReadOBJECTIDClient();
-    bEnabled = ReadBOOL();
-    pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
+    OBJECT_ID oidPin = ReadOBJECTIDClient();
+    BOOL bEnabled = ReadBOOL();
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
     pMapPin = pArea->GetMapPin(oidPin, 0);
     if (pMapPin != NULL)
     {
@@ -10435,13 +10392,12 @@ int CSWCMessage::HandleServerToPlayerPopUpGUIPanel(unsigned char nMinor)
 // PC 0x006A8F90 GOG 0x006A8D70 Xbox 0x00078380
 BOOL CSWCMessage::HandleServerToPlayerAmbientMusicPlay()
 {
-    int bPlay;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    bPlay = ReadBOOL();
+    int bPlay = ReadBOOL();
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
@@ -10453,13 +10409,12 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientMusicPlay()
 // PC 0x006A8FF0 GOG 0x006A8DD0 Xbox 0x000783E0
 BOOL CSWCMessage::HandleServerToPlayerAmbientMusicSetDelay()
 {
-    int nDelay;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    nDelay = ReadINT(32);
+    int nDelay = ReadINT(32);
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
@@ -10471,25 +10426,21 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientMusicSetDelay()
 // PC 0x006A9060 GOG 0x006A8E40 Xbox 0x00078450
 BOOL CSWCMessage::HandleServerToPlayerAmbientMusicChangeTrack()
 {
-    int bDay;
-    int nTrack;
     BOOL bStreamingMusicForMovie;
-    CSWCModule* pModule;
-    CSWCArea* pArea;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    bDay = ReadBOOL();
-    nTrack = ReadINT(32);
+    int bDay = ReadBOOL();
+    int nTrack = ReadINT(32);
     bStreamingMusicForMovie = ReadBOOL();
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
     }
-    pModule = g_pAppManager->GetClientExoApp()->GetModule();
-    pArea = pModule->GetArea();
+    CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
+    CSWCArea* pArea = pModule->GetArea();
     if (bDay)
     {
         pArea->m_pAmbientSound->SetMusicDayTrack(nTrack, FALSE);
@@ -10504,13 +10455,12 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientMusicChangeTrack()
 // PC 0x006A90F0 GOG 0x006A8ED0 Xbox 0x000784E0
 BOOL CSWCMessage::HandleServerToPlayerAmbientBattleMusicPlay()
 {
-    int bPlay;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    bPlay = ReadBOOL();
+    int bPlay = ReadBOOL();
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
@@ -10522,13 +10472,12 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientBattleMusicPlay()
 // PC 0x006A9150 GOG 0x006A8F30 Xbox 0x00078540
 BOOL CSWCMessage::HandleServerToPlayerAmbientBattleMusicChange()
 {
-    int nTrack;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    nTrack = ReadINT(32);
+    int nTrack = ReadINT(32);
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
@@ -10540,13 +10489,12 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientBattleMusicChange()
 // PC 0x006A91C0 GOG 0x006A8FA0 Xbox 0x000785B0
 BOOL CSWCMessage::HandleServerToPlayerAmbientSoundLoopPlay()
 {
-    int bPlay;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    bPlay = ReadBOOL();
+    int bPlay = ReadBOOL();
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
@@ -10558,23 +10506,19 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientSoundLoopPlay()
 // PC 0x006A9220 GOG 0x006A9000 Xbox 0x00078610
 BOOL CSWCMessage::HandleServerToPlayerAmbientSoundLoopChange()
 {
-    int bDay;
-    int nTrack;
-    CSWCModule* pModule;
-    CSWCArea* pArea;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    bDay = ReadBOOL();
-    nTrack = ReadINT(32);
+    int bDay = ReadBOOL();
+    int nTrack = ReadINT(32);
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
     }
-    pModule = g_pAppManager->GetClientExoApp()->GetModule();
-    pArea = pModule->GetArea();
+    CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
+    CSWCArea* pArea = pModule->GetArea();
     if (bDay)
     {
         pArea->m_pAmbientSound->SetAmbientDayTrack(nTrack);
@@ -10589,21 +10533,18 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientSoundLoopChange()
 BOOL CSWCMessage::HandleServerToPlayerAmbientSoundVolume()
 {
 
-    int bDay;
-    int nVolume;
-    CSWCArea* pArea;
 
     if (MessageReadOverflow(1))
     {
         return FALSE;
     }
-    bDay = ReadBOOL();
-    nVolume = ReadINT(32);
+    int bDay = ReadBOOL();
+    int nVolume = ReadINT(32);
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
     }
-    pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
     if (bDay)
     {
         pArea->m_pAmbientSound->SetAmbientDayVolume(nVolume);
@@ -10681,13 +10622,12 @@ BOOL CSWCMessage::HandleServerToPlayerSaveLoad(unsigned char nMinor)
 {
     int bSuccess = TRUE;
     unsigned char nMode;
-    unsigned long nFlag;
 
     switch (nMinor)
     {
     case MESSAGE_SAVE_LOAD_STATUS:
         nMode = ReadBYTE(8);
-        nFlag = ReadDWORD(4);
+        unsigned long nFlag = ReadDWORD(4);
         if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         {
             return FALSE;

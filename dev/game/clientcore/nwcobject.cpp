@@ -1799,7 +1799,7 @@ BOOL CSWCObject::FadeObject()
                 {
                     g_pAppManager->GetClientExoApp()->GetWorldTimer()->GetWorldTime(
                         &m_nFadeStartDay, &m_nFadeStartTime);
-                    m_pAnimBase->AttachToScene(NULL);
+                    GetAnimationBase()->AttachToScene(NULL);
                 }
                 pCreature = AsSWCCreature();
                 if (pCreature != NULL && pCreature->m_bInParty)

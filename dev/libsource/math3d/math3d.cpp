@@ -218,7 +218,7 @@ int BoxIntersect(Vector const& vStart, Vector const& vEnd,
 
     unsigned char nCode2;
     SetOpCode(vEnd, vMinimum, vMaximum, nCode2);
-    if ((nCode2 & nCode1) != 0)
+    if (nCode2 & nCode1)
         return 0;
 
     if (nCode1 & 0x20)
@@ -321,7 +321,7 @@ int BoxIntersect(Vector const& vStart, Vector const& vEnd,
 
     unsigned char nCode2;
     SetOpCode(vEnd, vMinimum, vMaximum, nCode2);
-    if ((nCode2 & nCode1) != 0)
+    if (nCode2 & nCode1)
         return 0;
 
     if (nCode1 & 0x20)

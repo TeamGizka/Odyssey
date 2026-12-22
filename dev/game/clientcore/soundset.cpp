@@ -7,10 +7,9 @@
 // PC 0x006CDFD0 GOG 0x006CDCD0 Xbox 0x0008E090
 BOOL CSoundSet::GetStrres(unsigned short nSound, STR_RES& strRes)
 {
-    SSFFileHeader* pHeader;
     unsigned long nStrRef;
 
-    pHeader = (SSFFileHeader*)m_pRes->GetData();
+    SSFFileHeader* pHeader = (SSFFileHeader*)m_pRes->GetData();
     if (nSound <= 0)
     {
         return FALSE;
@@ -88,9 +87,6 @@ CSoundSet::~CSoundSet()
 // PC 0x006CE3C0 GOG 0x006CE0C0 Xbox 0x0008E3D0
 CSoundSetList::CSoundSetList()
 {
-    C2DA* pSoundSet;
-    C2DA* pSoundSetType;
-    unsigned short i;
     int nCount;
 
     m_pResRefs = NULL;
@@ -98,10 +94,10 @@ CSoundSetList::CSoundSetList()
     m_pStrRefs = NULL;
     m_nCount = 0;
 
-    pSoundSet = new C2DA("SoundSet", FALSE);
+    C2DA* pSoundSet = new C2DA("SoundSet", FALSE);
     if (pSoundSet != NULL && pSoundSet->Load2DArray())
     {
-        pSoundSetType = new C2DA("SoundSetType", FALSE);
+        C2DA* pSoundSetType = new C2DA("SoundSetType", FALSE);
         if (pSoundSetType == NULL)
         {
             delete pSoundSet;
@@ -118,7 +114,7 @@ CSoundSetList::CSoundSetList()
             m_pGenders = new unsigned char[m_nCount];
             m_pStrRefs = new unsigned long[m_nCount];
 
-            for (i = 0; i < m_nCount; i++)
+            for (unsigned short i = 0; i < m_nCount; i++)
             {
                 CExoString sResRef;
                 int nValue;

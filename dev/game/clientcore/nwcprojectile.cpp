@@ -1709,7 +1709,7 @@ void CSWCProjectile::MoveProjectileToPosition()
         bCompleted = TRUE;
     }
     if (m_nDesiredPositionTimer - m_nTimeDelta <=
-            (unsigned long)m_pCurrentBehavior->m_nElapsedTime || bCompleted)
+            m_pCurrentBehavior->m_nElapsedTime || bCompleted)
     {
         if (!UpdateCurrentBehavior())
             return;

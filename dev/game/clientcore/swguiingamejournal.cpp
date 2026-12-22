@@ -721,13 +721,12 @@ BOOL CResSET::IsLoaded()
 // Dead code: not in the PC executable
 BOOL CResSET::OnResourceFreed()
 {
-    unsigned long nSection;
 
     m_bLoaded = FALSE;
     m_nSETSize = 0;
     if (m_pSection != NULL)
     {
-        for (nSection = 0; nSection < m_nNumSections; nSection++)
+        for (unsigned long nSection = 0; nSection < m_nNumSections; nSection++)
         {
             if (m_pSection[nSection].m_pEntry != NULL)
             {
@@ -782,21 +781,12 @@ BOOL CResSET::CreateSectionTable()
     char szLine[256];
     char* pLine;
     char* pEnd;
-    char* pEOL;
-    char* pCR;
-    char* pEquals;
     char* pTrim;
-    unsigned long nOffset;
     unsigned long nEntryOffset;
-    unsigned long nNumSections;
-    unsigned long nSection;
-    unsigned long nNumEntries;
-    unsigned long nEntry;
-    BOOL bNewLine;
 
     pLine = (char*)m_pResource;
-    nOffset = 0;
-    nNumSections = 0;
+    unsigned long nOffset = 0;
+    unsigned long nNumSections = 0;
     while (nOffset < m_nSETSize)
     {
         pLine = SkipWhiteSpace(pLine);
@@ -815,7 +805,7 @@ BOOL CResSET::CreateSectionTable()
 
     pLine = (char*)m_pResource;
     nOffset = 0;
-    nSection = 0;
+    unsigned long nSection = 0;
     while (nOffset < m_nSETSize)
     {
         pLine = SkipWhiteSpace(pLine);
@@ -826,7 +816,7 @@ BOOL CResSET::CreateSectionTable()
             *pEnd = ']';
 
             nEntryOffset = nOffset;
-            nNumEntries = 0;
+            unsigned long nNumEntries = 0;
             pLine = GetNextLine(nOffset, &nOffset);
             while (nOffset < m_nSETSize)
             {
@@ -845,7 +835,7 @@ BOOL CResSET::CreateSectionTable()
                 return FALSE;
             }
 
-            nEntry = 0;
+            unsigned long nEntry = 0;
             pLine = GetNextLine(nEntryOffset, &nEntryOffset);
             while (nEntryOffset < m_nSETSize)
             {
@@ -855,9 +845,9 @@ BOOL CResSET::CreateSectionTable()
                     break;
                 }
 
-                pEOL = strchr(pLine, '\n');
-                pCR = strchr(pLine, '\r');
-                bNewLine = TRUE;
+                char* pEOL = strchr(pLine, '\n');
+                char* pCR = strchr(pLine, '\r');
+                BOOL bNewLine = TRUE;
                 if (pCR < pEOL || pEOL == NULL)
                 {
                     pEOL = pCR;
@@ -877,7 +867,7 @@ BOOL CResSET::CreateSectionTable()
                     strcpy(szLine, pLine);
                 }
 
-                pEquals = strchr(szLine, '=');
+                char* pEquals = strchr(szLine, '=');
                 if (pEquals != NULL)
                 {
                     *pEquals = '\0';

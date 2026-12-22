@@ -531,7 +531,6 @@ void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume,
     int nSliderType;
     float fVolumeScale;
     float fVolume;
-    float fNewVolume;
     int nScaledVolume;
 
     nSliderVolumeIndex = nSliderMode;
@@ -559,7 +558,7 @@ void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume,
         }
         fVolume =
             m_pSoundInternal->GetSliderVolume(nSliderType, nSliderVolumeIndex);
-        fNewVolume = (float)m_nPriorityVolume * fVolume / 127.0f;
+        float fNewVolume = (float)m_nPriorityVolume * fVolume / 127.0f;
         fNewVolume = fNewVolume * nScaledVolume / 127.0f;
         AIL_set_stream_volume_levels(m_hStream, fNewVolume, fNewVolume);
         m_fVolume = fNewVolume;

@@ -38,9 +38,8 @@ BOOL CResMDL::IsLoaded()
 // PC 0x0077FE60 GOG 0x0062B5A0 Xbox 0x00161470
 BOOL CResMDL::OnResourceServiced()
 {
-    unsigned char* pData;
 
-    pData = (unsigned char*)m_pResource;
+    unsigned char* pData = (unsigned char*)m_pResource;
     if (pData == NULL)
     {
         return FALSE;

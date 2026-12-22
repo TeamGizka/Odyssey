@@ -316,7 +316,7 @@ void Camera::RenderScene()
         else
         {
             AurOrtho(0.0, (double)(fAspect * m_fViewPlaneScale), 0.0,
-                     (double)m_fViewPlaneScale, (double)m_fNearClip, (double)m_fFarClip);
+                     m_fViewPlaneScale, m_fNearClip, m_fFarClip);
             m_lstViewVolume[VIEW_PLANE_LEFT] =
                 Plane(Vector(-1.0f, 0.0f, 0.0f), 0.0f);
             m_lstViewVolume[VIEW_PLANE_RIGHT] =

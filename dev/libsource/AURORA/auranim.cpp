@@ -1102,9 +1102,8 @@ void Gob::RemoveAnimationFlag(int nFlag)
 AnimRun* CurrentAnimation(Gob* pGob)
 {
     int nCount = pGob->m_lOutOfOrderAnimations.m_nCount;
-    int nIndex;
 
-    for (nIndex = 0; nIndex < nCount; nIndex++)
+    for (int nIndex = 0; nIndex < nCount; nIndex++)
     {
         if (!(pGob->m_lOutOfOrderAnimations[nIndex]->m_nFlags &
               AnimRun::FLAG_CURRENT_ANIMATION_PENDING) &&

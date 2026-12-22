@@ -1362,7 +1362,7 @@ int CSWSObject::DoDamageResistance(CSWSCreature* pAttacker, int nDamage,
     {
         for (int i = 0; i < CSWSCombatAttackData::DAMAGE_COUNT; i++)
         {
-            if (((nDamageFlags >> i) & 1) != 0)
+            if ((nDamageFlags >> i) & 1)
             {
                 int nTypeResistance = 0;
                 int nEffectIndex = 0;
@@ -1383,13 +1383,13 @@ int CSWSObject::DoDamageResistance(CSWSCreature* pAttacker, int nDamage,
                     {
                         int nFlags = pEffect->GetInteger(CSWSEffectListHandler::RESISTANCE_INTEGER_TYPE);
                         int nAmount = pEffect->GetInteger(CSWSEffectListHandler::RESISTANCE_INTEGER_AMOUNT);
-                        if ((nDamageFlags & nFlags) != 0 && nAmount > nTypeResistance)
+                        if ((nDamageFlags & nFlags) && nAmount > nTypeResistance)
                         {
                             nTypeResistance = nAmount;
                             nEffectIndex = j;
                         }
                         int nVulnerability = pEffect->GetInteger(CSWSEffectListHandler::RESISTANCE_INTEGER_VULNERABILITY_TYPE);
-                        if ((nDamageFlags & nVulnerability) != 0)
+                        if (nDamageFlags & nVulnerability)
                             bVulnerable = TRUE;
                     }
                 }
@@ -1706,7 +1706,7 @@ BOOL CSWSObject::RemoveEffectById(unsigned __int64 nEffectId)
 {
     int bRemoved = FALSE;
     CServerAIMaster* pAIMaster =
-        g_pAppManager->m_pServerExoApp->GetServerAIMaster();
+        g_pAppManager->GetServerExoApp()->GetServerAIMaster();
 
     int i = 0;
     while (i < m_appliedEffects.num)
@@ -1717,7 +1717,7 @@ BOOL CSWSObject::RemoveEffectById(unsigned __int64 nEffectId)
         {
             OBJECT_ID oidCreator = pEffect->m_oidCreator;
             CGameObject* pCreator =
-                g_pAppManager->m_pServerExoApp->GetGameObject(oidCreator);
+                g_pAppManager->GetServerExoApp()->GetGameObject(oidCreator);
             if (pAIMaster->OnEffectRemoved(this, pEffect) ==
                 CSWSEffectListHandler::DELETE_EFFECT)
             {
@@ -2794,7 +2794,7 @@ BOOL CSWSObject::UpdateDialog()
 // PC 0x004F7250 GOG 0x00506A40 Xbox 0x001A5570
 BOOL CSWSObject::RemoveObjectFromDialog(OBJECT_ID oidObject)
 {
-    if (m_pDialog != NULL && m_nId != oidObject)
+    if (m_pDialog != NULL && GetId() != oidObject)
     {
         if ((m_pDialog->m_lPlayers.IsEmpty() &&
              m_pDialog->GetCurrentPlayerId() == oidObject) ||
@@ -2843,7 +2843,7 @@ void CSWSObject::BroadcastDialog(const CExoString& sString, float fRange,
     CSWSObject* pObject = NULL;
     CSWSArea* pArea = GetArea();
     CGameObjectArray* pObjectArray =
-        g_pAppManager->m_pServerExoApp->GetObjectArray();
+        g_pAppManager->GetServerExoApp()->GetObjectArray();
 
     if (pArea != NULL)
     {
@@ -3380,7 +3380,7 @@ unsigned char CSWSObject::GetGender()
 // PC 0x004F4EB0 GOG 0x005046A0 Xbox 0x001A3240
 void CSWSObject::SetDialogDelay(float fDelay)
 {
-    g_pAppManager->m_pServerExoApp->GetWorldTimer()->GetWorldTime(
+    g_pAppManager->GetServerExoApp()->GetWorldTimer()->GetWorldTime(
         &m_nDialogStartDay, &m_nDialogStartTime);
 
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
@@ -3400,8 +3400,8 @@ BOOL CSWSObject::RunDialogOneLiner(const CExoString& sDialogResRef,
     CResRef cScript;
     unsigned char nGender = CTlkTable::GENDER_MALE;
     CGameObjectArray* pObjectArray =
-        g_pAppManager->m_pServerExoApp->GetObjectArray();
-    CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
+        g_pAppManager->GetServerExoApp()->GetObjectArray();
+    CSWSMessage* pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
 
     if (sDialogResRef == "")
     {
@@ -3570,7 +3570,7 @@ OBJECT_ID CSWSObject::GetNearestObjectByName(const CExoString& sName,
 // Dead code: not in the PC executable
 void CSWSObject::PlaySoundSet(CSWSPlayer* pPlayer, unsigned char nVoiceChat)
 {
-    CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
+    CSWSMessage* pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
 
     if (pPlayer != NULL)
     {
@@ -4001,12 +4001,12 @@ BOOL CSWSObject::GetHasFeatEffectApplied(unsigned short nFeat)
 // PC 0x004F84A0 GOG 0x00507C90 Xbox 0x001A6640
 void CSWSObject::ReportOverflow(int nType, int nTotal, int nLimit, BOOL bCritical)
 {
-    if (g_pAppManager->m_pServerExoApp->GetDebugMode() == TRUE)
+    if (g_pAppManager->GetServerExoApp()->GetDebugMode() == TRUE)
     {
         CSWSMessage* pMessage =
             g_pAppManager->m_pServerExoApp->GetSWSMessage();
         CExoLinkedList<CSWSClient>* pPlayerList =
-            g_pAppManager->m_pServerExoApp->GetPlayerList();
+            g_pAppManager->GetServerExoApp()->GetPlayerList();
         if (pMessage != NULL && pPlayerList != NULL)
         {
             CExoLinkedListNode* pPosition = pPlayerList->GetHeadPos();
@@ -4029,7 +4029,7 @@ void CSWSObject::ReportOverflow(int nType, int nTotal, int nLimit, BOOL bCritica
                         if (nType == CSWSCreature::FEEDBACK_AI_UPDATE_TIME_OVERFLOW)
                         {
                             CServerAIMaster* pAIMaster =
-                                g_pAppManager->m_pServerExoApp->GetServerAIMaster();
+                                g_pAppManager->GetServerExoApp()->GetServerAIMaster();
                             pData->SetString(2, pAIMaster->m_sLastEvent);
                             pData->SetInteger(2, pAIMaster->m_nLastEvent[5]);
                             pData->SetInteger(3,

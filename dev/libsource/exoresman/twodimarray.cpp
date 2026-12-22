@@ -997,13 +997,12 @@ BOOL C2DA::Load2DArray()
 // PC 0x0041D9E0 GOG 0x0041D9D0 Xbox 0x00158580
 void C2DA::Unload2DArray()
 {
-    int i;
 
     if (m_bLoaded)
     {
         if (m_pArrayData)
         {
-            for (i = 0; i < m_nNumRows; i++)
+            for (int i = 0; i < m_nNumRows; i++)
             {
                 delete[] m_pArrayData[i];
             }

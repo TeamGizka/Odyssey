@@ -45,7 +45,6 @@ void CSWSEncounter::PadOutCreatureCount(CEncounterListEntry* pEntries,
                                         int& nCount)
 {
     return;
-    int nRemaining;
     float fCost;
     int nFirst;
     int nSingles;
@@ -54,7 +53,7 @@ void CSWSEncounter::PadOutCreatureCount(CEncounterListEntry* pEntries,
     int nLast;
     int nPicked;
 
-    nRemaining = m_nRecommendedCreatures - m_nNumberSpawned - nCount;
+    int nRemaining = m_nRecommendedCreatures - m_nNumberSpawned - nCount;
     fCost = 0.0f;
     while (nRemaining > 0)
     {
@@ -215,7 +214,6 @@ void CSWSEncounter::TallyEnemyRadiusPoints()
     return;
     CSWSArea* pArea = GetArea();
     int nIndex;
-    int nLevel;
     Vector vOrigin;
     Vector vPosition;
 
@@ -256,7 +254,7 @@ void CSWSEncounter::TallyEnemyRadiusPoints()
                         nIndex++;
                         continue;
                     }
-                    nLevel = pCreature->m_pStats->GetLevel(FALSE);
+                    int nLevel = pCreature->m_pStats->GetLevel(FALSE);
                     if (pCreature->m_nAreaWaitState == 0)
                     {
                         nLevel /= 2;
@@ -279,13 +277,12 @@ BOOL CSWSEncounter::LineSegmentIntersectActivateArea(const Vector& vStart,
                                                    const Vector& vEnd)
 {
     CSWSArea* pArea = GetArea();
-    int nIndex;
     float fX;
     float fY;
 
     if (pArea != NULL)
     {
-        for (nIndex = 0; nIndex < m_nActivateAreaVertexCount; nIndex++)
+        for (int nIndex = 0; nIndex < m_nActivateAreaVertexCount; nIndex++)
         {
             int nFirst = m_pActivateAreaIndices[nIndex];
             int nSecond = m_pActivateAreaIndices[
@@ -437,9 +434,8 @@ BOOL CSWSEncounter::GetInActivateArea(const Vector& vPosition)  // Xbox 0x0027A3
 // PC 0x0056B950 GOG 0x0056BA80 Xbox 0x0027A520
 BOOL CSWSEncounter::GetInActivateAreaList(OBJECT_ID oidObject)
 {
-    int nIndex;
 
-    for (nIndex = 0; nIndex < m_nActivateAreaListSize; nIndex++)
+    for (int nIndex = 0; nIndex < m_nActivateAreaListSize; nIndex++)
     {
         if (m_pActivateAreaList[nIndex] == oidObject)
         {
@@ -452,8 +448,6 @@ BOOL CSWSEncounter::GetInActivateAreaList(OBJECT_ID oidObject)
 void CSWSEncounter::AddToActivateAreaList(OBJECT_ID oidObject)
 {
     int nIndex;
-    OBJECT_ID* pOldList;
-    OBJECT_ID* pNewList;
 
     for (nIndex = 0; nIndex < m_nActivateAreaListSize; nIndex++)
     {
@@ -469,9 +463,9 @@ void CSWSEncounter::AddToActivateAreaList(OBJECT_ID oidObject)
     }
     else
     {
-        pOldList = m_pActivateAreaList;
+        OBJECT_ID* pOldList = m_pActivateAreaList;
         m_nAreaListMaxSize += ENCOUNTER_AREA_LIST_INCREMENT;
-        pNewList = new OBJECT_ID[m_nAreaListMaxSize];
+        OBJECT_ID* pNewList = new OBJECT_ID[m_nAreaListMaxSize];
         for (nIndex = 0; nIndex <= m_nActivateAreaListSize; nIndex++)
         {
             pNewList[nIndex] = pOldList[nIndex];
@@ -484,10 +478,9 @@ void CSWSEncounter::AddToActivateAreaList(OBJECT_ID oidObject)
 // PC 0x0056BA70 GOG 0x0056BBA0 Xbox 0x0027A640
 int CSWSEncounter::RemoveFromActivateAreaList(OBJECT_ID oidObject)
 {
-    int nRemoved;
     int nIndex;
 
-    nRemoved = 0;
+    int nRemoved = 0;
     for (nIndex = 0; nIndex < m_nActivateAreaListSize; nIndex++)
     {
         if (m_pActivateAreaList[nIndex] == oidObject)
@@ -683,14 +676,12 @@ void CSWSEncounter::SetDifficulty(int nDifficulty)
 void CSWSEncounter::UpdateActivateAreaList(OBJECT_ID oidObject)
 {
     CSWSArea* pArea = GetArea();
-    int nIndex;
     int nAreaIndex;
     CSWSCreature* pCreature;
-    OBJECT_ID oidCreature;
 
     if (pArea != NULL)
     {
-        for (nIndex = 0; nIndex < m_nActivateAreaListSize; nIndex++)
+        for (int nIndex = 0; nIndex < m_nActivateAreaListSize; nIndex++)
         {
             CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
             pCreature = pServerExoApp->GetCreatureByGameObjectID(
@@ -704,7 +695,7 @@ void CSWSEncounter::UpdateActivateAreaList(OBJECT_ID oidObject)
         {
             while (nAreaIndex < pArea->m_aGameObjects.num)
             {
-                oidCreature = pArea->m_aGameObjects.element[nAreaIndex];
+                OBJECT_ID oidCreature = pArea->m_aGameObjects.element[nAreaIndex];
                 pCreature = g_pAppManager->GetServerExoApp()->
                     GetCreatureByGameObjectID(oidCreature);
                 if (pCreature == NULL)
@@ -1688,11 +1679,10 @@ void CSWSEncounter::EventHandler(unsigned long nEventId,
                                  unsigned long nCalendarDay,
                                  unsigned long nTimeOfDay)
 {
-    CScriptEvent* pEvent;
 
     if (nEventId == CServerAIMaster::EVENT_SIGNAL_EVENT)
     {
-        pEvent = (CScriptEvent*)pEventData;
+        CScriptEvent* pEvent = (CScriptEvent*)pEventData;
         if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER)
         {
             m_oidLastEntered = pEvent->GetObjectID(0);
@@ -1742,8 +1732,6 @@ void CSWSEncounter::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
 void CSWSEncounter::RemoveFromActiveCreatureCount(float fChallengeRating,
                                                   int bAddToPool)
 {
-    int nIndex;
-    CServerExoApp* pExoApp;
 
     if (m_nNumberSpawned != 0)
     {
@@ -1754,7 +1742,7 @@ void CSWSEncounter::RemoveFromActiveCreatureCount(float fChallengeRating,
 
             pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_ENCOUNTER_EXHAUSTED;
             pEvent->SetObjectID(0, m_nId);
-            pExoApp = g_pAppManager->GetServerExoApp();
+            CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
             pExoApp->GetServerAIMaster()->AddEventDeltaTime(
                 0, 0, m_nId, m_nId, CServerAIMaster::EVENT_SIGNAL_EVENT,
                 pEvent);
@@ -1764,7 +1752,7 @@ void CSWSEncounter::RemoveFromActiveCreatureCount(float fChallengeRating,
                 pExoApp->GetWorldTimer()->GetWorldTime(&m_nLastCreatureKilledCalendarDay,
                                                        &m_nLastCreatureKilledTimeOfDay);
             }
-            for (nIndex = 0; nIndex < m_nNumEncounterListEntries; nIndex++)
+            for (int nIndex = 0; nIndex < m_nNumEncounterListEntries; nIndex++)
             {
                 m_pEncounterList[nIndex].m_bSelected = FALSE;
                 m_pEncounterList[nIndex].m_bSpawned = FALSE;
@@ -1785,10 +1773,9 @@ BOOL CSWSEncounter::LoadEncounter(CResGFF* pRes, CResStruct* pStruct)
     ReadEncounterScriptsFromGff(pRes, pStruct);
 
     CEncounterListEntry cTemp;
-    int nPass;
     int nIndex;
 
-    for (nPass = 0; nPass < m_nNumEncounterListEntries; nPass++)
+    for (int nPass = 0; nPass < m_nNumEncounterListEntries; nPass++)
     {
         for (nIndex = 0; nIndex < m_nNumEncounterListEntries - 1; nIndex++)
         {

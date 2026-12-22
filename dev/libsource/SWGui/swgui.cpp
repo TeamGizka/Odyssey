@@ -246,7 +246,7 @@ void CSWGuiManager::AddPanel(CSWGuiPanel* pPanel, int nFlags, int bPlaySound)
             {
                 pPanel->m_bDeferredRemoval = 0;
                 pPanel->m_nExitState = 0;
-                if ((nFlags & SWGUI_PANEL_FLAG_PUSH_MODAL) != 0)
+                if (nFlags & SWGUI_PANEL_FLAG_PUSH_MODAL)
                 {
                     PushModalPanel(pPanel);
                 }
@@ -262,7 +262,7 @@ void CSWGuiManager::AddPanel(CSWGuiPanel* pPanel, int nFlags, int bPlaySound)
                 m_nBackgroundPanels++;
             }
             m_lPanels.Add(pPanel);
-            if ((nFlags & SWGUI_PANEL_FLAG_PUSH_MODAL) != 0)
+            if (nFlags & SWGUI_PANEL_FLAG_PUSH_MODAL)
             {
                 PushModalPanel(pPanel);
             }

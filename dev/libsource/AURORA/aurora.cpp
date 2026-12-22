@@ -486,10 +486,10 @@ void AurSetClearColor(float fRed, float fGreen, float fBlue, float fAlpha)
 void AurGetClearColor(float* pColor)
 {
 #ifdef _XBOX
-    pColor[0] = (float)(g_nClearColor & 0xff) * (1.0f / 255.0f);
-    pColor[1] = (float)((g_nClearColor >> 8) & 0xff) * (1.0f / 255.0f);
-    pColor[2] = (float)((g_nClearColor >> 16) & 0xff) * (1.0f / 255.0f);
-    pColor[3] = (float)((g_nClearColor >> 24) & 0xff) * (1.0f / 255.0f);
+    pColor[0] = (float)(g_nClearColor & 0xff) / 255.0f;
+    pColor[1] = (float)((g_nClearColor >> 8) & 0xff) / 255.0f;
+    pColor[2] = (float)((g_nClearColor >> 16) & 0xff) / 255.0f;
+    pColor[3] = (float)((g_nClearColor >> 24) & 0xff) / 255.0f;
 #else
     glGetFloatv(GL_COLOR_CLEAR_VALUE, pColor);
 #endif

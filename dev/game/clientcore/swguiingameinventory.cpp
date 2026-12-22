@@ -246,7 +246,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
                        (INVENTORY_SLOT_RIGHTHAND | INVENTORY_SLOT_LEFTHAND)) != 0;
             if (bResult == FALSE &&
                 (pItem->GetBaseItem()->m_nEquipableSlots &
-                 (INVENTORY_SLOT_RIGHTRING | INVENTORY_SLOT_NECK)) != 0 &&
+                 (INVENTORY_SLOT_RIGHTRING | INVENTORY_SLOT_NECK)) &&
                 pItem->GetBaseItem()->m_nDroidOrHuman == CSWBaseItem::DROID_OR_HUMAN_DROID)
             {
                 bResult = TRUE;
@@ -262,7 +262,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
                         INVENTORY_SLOT_ARMS)) != 0;
             if (bResult != FALSE &&
                 (pItem->GetBaseItem()->m_nEquipableSlots &
-                 (INVENTORY_SLOT_RIGHTRING | INVENTORY_SLOT_NECK)) != 0 &&
+                 (INVENTORY_SLOT_RIGHTRING | INVENTORY_SLOT_NECK)) &&
                 pItem->GetBaseItem()->m_nDroidOrHuman == CSWBaseItem::DROID_OR_HUMAN_DROID)
             {
                 bResult = FALSE;
@@ -1254,7 +1254,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
                        (INVENTORY_SLOT_RIGHTHAND | INVENTORY_SLOT_LEFTHAND)) != 0;
             if (bResult == FALSE &&
                 (pItem->GetBaseItem()->m_nEquipableSlots &
-                 (INVENTORY_SLOT_RIGHTRING | INVENTORY_SLOT_NECK)) != 0 &&
+                 (INVENTORY_SLOT_RIGHTRING | INVENTORY_SLOT_NECK)) &&
                 pItem->GetBaseItem()->m_nDroidOrHuman == CSWBaseItem::DROID_OR_HUMAN_DROID)
             {
                 bResult = TRUE;
@@ -1270,7 +1270,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
                         INVENTORY_SLOT_ARMS)) != 0;
             if (bResult != FALSE &&
                 (pItem->GetBaseItem()->m_nEquipableSlots &
-                 (INVENTORY_SLOT_RIGHTRING | INVENTORY_SLOT_NECK)) != 0 &&
+                 (INVENTORY_SLOT_RIGHTRING | INVENTORY_SLOT_NECK)) &&
                 pItem->GetBaseItem()->m_nDroidOrHuman == CSWBaseItem::DROID_OR_HUMAN_DROID)
             {
                 bResult = FALSE;

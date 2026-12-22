@@ -310,7 +310,7 @@ int CSWSCreatureStats::GetMeleeDamageBonus(BOOL bOffHand)
     if (bOffHand)
     {
         int nStrengthBonus;
-        if (m_nStrengthModifier > 0)
+        if (GetSTRMod() > 0)
             nStrengthBonus = (int)(m_nStrengthModifier * 0.5f);
         else
             nStrengthBonus = m_nStrengthModifier;
@@ -332,7 +332,7 @@ int CSWSCreatureStats::GetMeleeDamageBonus(BOOL bOffHand)
         if (bTwoHanded)
         {
             int nStrengthBonus;
-            if (m_nStrengthModifier > 0)
+            if (GetSTRMod() > 0)
                 nStrengthBonus = (int)(m_nStrengthModifier * 1.5f);
             else
                 nStrengthBonus = m_nStrengthModifier;
@@ -1281,7 +1281,7 @@ int CSWSCreatureStats::GetRangedDamageBonus()
 // PC 0x005F11E0 GOG 0x005F11C0 Xbox 0x001BD910
 int CSWSCreatureStats::GetAttackModifierVersus(CSWSCreature* pTarget)
 {
-    int nCurrentAttack = GetCreature()->GetCombatRound()->m_nCurrentAttack;
+    int nCurrentAttack = GetCreature()->GetCombatRound()->GetCurrentAttack();
     CSWSCombatRound* pCombatRound = GetCreature()->GetCombatRound();
     CSWSCombatAttackData* pAttack = pCombatRound->GetAttack(nCurrentAttack);
     BOOL bRangedAttack = pAttack->m_bRangedAttack;
@@ -1962,8 +1962,8 @@ char CSWSCreatureStats::GetDamageBonus(CSWSCreature* pTarget, BOOL bOffHand, BOO
     if (bOffHand)
     {
         int nStrength;
-        if (m_nStrengthModifier > 0)
-            nStrength = (int)(m_nStrengthModifier * 0.5f);
+        if (GetSTRMod() > 0)
+            nStrength = (int)(GetSTRMod() * 0.5f);
         else
             nStrength = m_nStrengthModifier;
         pAttack->m_DamageBreakdown.m_nStrengthDamage = nStrength;
@@ -2539,7 +2539,7 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
         pAttack->m_DamageBreakdown.m_nBaseDamage = 1;
         pAttack->AddDamage(m_pCreature->GetDamageFlags(), 1, FALSE);
     }
-    unsigned long nDamageFlags = m_pCreature->GetDamageFlags();
+    unsigned long nDamageFlags = GetCreature()->GetDamageFlags();
     if (pTarget != NULL)
     {
         unsigned char nDamagePower = GetCreature()->CalculateDamagePower(pTarget);
@@ -2874,25 +2874,25 @@ void CSWSCreatureStats::SetStatById(int nStatId, float fValue)
         m_nWillSaveBonus = (char)fValue;
         break;
     case STAT_STRENGTH:
-        SetSTRBase((unsigned char)fValue);
+        SetSTRBase(fValue);
         break;
     case STAT_DEXTERITY:
-        SetDEXBase((unsigned char)fValue);
+        SetDEXBase(fValue);
         break;
     case STAT_CONSTITUTION:
         SetCONBase((unsigned char)fValue, TRUE);
         break;
     case STAT_INTELLIGENCE:
-        SetINTBase((unsigned char)fValue);
+        SetINTBase(fValue);
         break;
     case STAT_WISDOM:
-        SetWISBase((unsigned char)fValue);
+        SetWISBase(fValue);
         break;
     case STAT_CHARISMA:
-        SetCHABase((unsigned char)fValue);
+        SetCHABase(fValue);
         break;
     case STAT_BASE_ATTACK_BONUS:
-        m_nBaseAttackBonus = (unsigned char)fValue;
+        m_nBaseAttackBonus = fValue;
         break;
     case STAT_FORCE_RESISTANCE:
         m_nForceResistance = (char)fValue;
@@ -4173,7 +4173,7 @@ void CSWSCreatureStats::LevelUp(CSWLevelStats* pLevelStats, BOOL bStoreLevelStat
     if (bStoreLevelStats)
         m_lstLevelStats.Add(pLevelStats);
 
-    for (unsigned char i = 0; i < m_nNumMultiClasses; i++)
+    for (unsigned char i = 0; i < GetNumClasses(); i++)
     {
         if (GetClass(i) == pLevelStats->m_nClass)
         {
@@ -6984,9 +6984,9 @@ int CSWSCreatureStats::GetEffectLinkImmunity(CGameEffect* pEffect)
 // PC 0x005EFB90 GOG 0x005EFB70 Xbox 0x001BC410
 void CSWSCreatureStats::AdjustSpellUsesPerDay()
 {
-    for (unsigned char nMultiClass = 0; nMultiClass < m_nNumMultiClasses; nMultiClass++)
+    for (unsigned char nMultiClass = 0; nMultiClass < GetNumClasses(); nMultiClass++)
     {
-        if (CSWClass::IsJedi((int)GetClass(nMultiClass)))
+        if (CSWClass::IsJedi(GetClass(nMultiClass)))
         {
             unsigned char nOldSpellGain = m_ClassInfo[nMultiClass].m_nMaxSpellsPerDayLeft[0];
             unsigned char nSpellGain = GetSpellGainWithBonus(nMultiClass, 0);
@@ -7136,7 +7136,7 @@ int CSWSCreatureStats::GetUnarmedDamageRoll(CSWSObject* pTarget)
 
     if (pTarget != NULL && pTarget->AsSWSCreature() != NULL)
     {
-        if (m_bIsPC == TRUE &&
+        if (GetIsPC() == TRUE &&
             pTarget->AsSWSCreature()->GetIsPC() == FALSE)
         {
             bPCToNPC = TRUE;
@@ -8582,7 +8582,7 @@ static BOOL IsActivatePowerProperty(CSWSItem* pItem, int nProperty, int nPower, 
     {
         CSWItemProperty* pProperty = pItem->GetActiveProperty(nProperty);
         if ((pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-             ((CSWSItem::UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & pItem->m_nUpgrades) != 0) &&
+             ((CSWSItem::UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & pItem->m_nUpgrades)) &&
             pItem->GetActiveProperty(nProperty)->m_nSubtype == nPower)
         {
             return TRUE;

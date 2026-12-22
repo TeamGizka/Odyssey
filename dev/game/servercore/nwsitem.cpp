@@ -358,7 +358,7 @@ BOOL CSWSItem::GetPropertyByType(CSWItemProperty** ppProperty,
     {
         pItemProperty = GetActiveProperty(nProperty);
         if ((pItemProperty->m_nUpgradeType == 0xFF ||
-             ((1 << pItemProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+             ((1 << pItemProperty->m_nUpgradeType) & m_nUpgrades)) &&
             GetActiveProperty(nProperty)->m_nPropertyName == nPropertyType)
         {
             if (nSubtype != 0)
@@ -383,7 +383,7 @@ BOOL CSWSItem::GetPropertyByType(CSWItemProperty** ppProperty,
     {
         pItemProperty = GetPassiveProperty(nProperty);
         if ((pItemProperty->m_nUpgradeType == 0xFF ||
-             ((1 << pItemProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+             ((1 << pItemProperty->m_nUpgradeType) & m_nUpgrades)) &&
             GetPassiveProperty(nProperty)->m_nPropertyName == nPropertyType)
         {
             if (nSubtype != 0)
@@ -409,22 +409,20 @@ BOOL CSWSItem::GetPropertyByType(CSWItemProperty** ppProperty,
 void CSWSItem::ApplyItemProperties(CSWSCreature* pCreature,
                                    unsigned long nSlot, BOOL bLoading)
 {
-    CServerAIMaster* pServerAIMaster;
     int nPassiveProperties;
-    int nProperty;
     CSWItemProperty* pItemProperty;
     unsigned char nUpgradeType;
 
-    pServerAIMaster = g_pAppManager->GetServerExoApp()->GetServerAIMaster();
+    CServerAIMaster* pServerAIMaster = g_pAppManager->GetServerExoApp()->GetServerAIMaster();
     if (pServerAIMaster != NULL)
     {
         nPassiveProperties = m_nPassiveProperties;
-        for (nProperty = 0; nProperty < nPassiveProperties; nProperty++)
+        for (int nProperty = 0; nProperty < nPassiveProperties; nProperty++)
         {
             pItemProperty = GetPassiveProperty(nProperty);
             nUpgradeType = pItemProperty->m_nUpgradeType;
             if (nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                ((1 << nUpgradeType) & m_nUpgrades) != 0)
+                ((1 << nUpgradeType) & m_nUpgrades))
             {
                 pServerAIMaster->OnItemPropertyApplied(
                     this, pItemProperty, pCreature, nSlot, bLoading);
@@ -437,22 +435,20 @@ void CSWSItem::ApplyItemProperties(CSWSCreature* pCreature,
 void CSWSItem::RemoveItemProperties(CSWSCreature* pCreature,
                                     unsigned long nSlot)
 {
-    CServerAIMaster* pServerAIMaster;
     int nPassiveProperties;
-    int nProperty;
     CSWItemProperty* pItemProperty;
     unsigned char nUpgradeType;
 
-    pServerAIMaster = g_pAppManager->m_pServerExoApp->GetServerAIMaster();
+    CServerAIMaster* pServerAIMaster = g_pAppManager->GetServerExoApp()->GetServerAIMaster();
     if (pServerAIMaster != NULL)
     {
         nPassiveProperties = m_nPassiveProperties;
-        for (nProperty = 0; nProperty < nPassiveProperties; nProperty++)
+        for (int nProperty = 0; nProperty < nPassiveProperties; nProperty++)
         {
             pItemProperty = GetPassiveProperty(nProperty);
             nUpgradeType = pItemProperty->m_nUpgradeType;
             if (nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                ((1 << nUpgradeType) & m_nUpgrades) != 0)
+                ((1 << nUpgradeType) & m_nUpgrades))
             {
                 pServerAIMaster->OnItemPropertyRemoved(
                     this, pItemProperty, pCreature, nSlot);
@@ -734,14 +730,14 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
     int nDamageTypes;
 
     nDamageTypes = 0;
-    if ((nDamageFlags & 7) != 0)
+    if (nDamageFlags & 7)
     {
         pClientExoApp = g_pAppManager->GetClientExoApp();
         sString = pClientExoApp->GetGUIString(0x9698);
         nDamageTypes = 1;
     }
 
-    if ((nDamageFlags & 8) != 0)
+    if (nDamageFlags & 8)
     {
         if (nDamageTypes > 0)
         {
@@ -752,7 +748,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         nDamageTypes++;
     }
 
-    if ((nDamageFlags & 0x10) != 0)
+    if (nDamageFlags & 0x10)
     {
         if (nDamageTypes > 0)
         {
@@ -763,7 +759,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         nDamageTypes++;
     }
 
-    if ((nDamageFlags & 0x20) != 0)
+    if (nDamageFlags & 0x20)
     {
         if (nDamageTypes > 0)
         {
@@ -774,7 +770,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         nDamageTypes++;
     }
 
-    if ((nDamageFlags & 0x40) != 0)
+    if (nDamageFlags & 0x40)
     {
         if (nDamageTypes > 0)
         {
@@ -785,7 +781,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         nDamageTypes++;
     }
 
-    if ((nDamageFlags & 0x80) != 0)
+    if (nDamageFlags & 0x80)
     {
         if (nDamageTypes > 0)
         {
@@ -796,7 +792,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         nDamageTypes++;
     }
 
-    if ((nDamageFlags & 0x100) != 0)
+    if (nDamageFlags & 0x100)
     {
         if (nDamageTypes > 0)
         {
@@ -807,7 +803,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         nDamageTypes++;
     }
 
-    if ((nDamageFlags & 0x200) != 0)
+    if (nDamageFlags & 0x200)
     {
         if (nDamageTypes > 0)
         {
@@ -818,7 +814,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         nDamageTypes++;
     }
 
-    if ((nDamageFlags & 0x400) != 0)
+    if (nDamageFlags & 0x400)
     {
         if (nDamageTypes > 0)
         {
@@ -829,7 +825,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         nDamageTypes++;
     }
 
-    if ((nDamageFlags & 0x800) != 0)
+    if (nDamageFlags & 0x800)
     {
         if (nDamageTypes > 0)
         {
@@ -840,7 +836,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         nDamageTypes++;
     }
 
-    if ((nDamageFlags & 0x1000) != 0)
+    if (nDamageFlags & 0x1000)
     {
         if (nDamageTypes > 0)
         {
@@ -851,7 +847,7 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
         nDamageTypes++;
     }
 
-    if ((nDamageFlags & 0x2000) != 0)
+    if (nDamageFlags & 0x2000)
     {
         if (nDamageTypes > 0)
         {
@@ -1126,7 +1122,7 @@ BOOL CSWSItem::GetExistsHigherValuedProperty(unsigned short nPropertyType,
         pItemProperty = GetPassiveProperty(nProperty);
         if (pItemProperty != NULL &&
             (pItemProperty->m_nUpgradeType == 0xFF ||
-             ((1 << pItemProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+             ((1 << pItemProperty->m_nUpgradeType) & m_nUpgrades)) &&
             pItemProperty->m_nPropertyName == nPropertyType &&
             pItemProperty->m_nSubtype == nSubtype &&
             pItemProperty->m_nCostValue > nCostValue)
@@ -1513,7 +1509,7 @@ BOOL CSWSItem::GetPropertyByTypeExists(unsigned short nPropertyType,
     {
         pItemProperty = GetActiveProperty(nProperty);
         if ((pItemProperty->m_nUpgradeType == 0xFF ||
-             ((1 << pItemProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+             ((1 << pItemProperty->m_nUpgradeType) & m_nUpgrades)) &&
             GetActiveProperty(nProperty)->GetPropertyType() == nPropertyType &&
             (nSubtype == 0 ||
              GetActiveProperty(nProperty)->GetSubtype() == nSubtype))
@@ -1528,7 +1524,7 @@ BOOL CSWSItem::GetPropertyByTypeExists(unsigned short nPropertyType,
     {
         pItemProperty = GetPassiveProperty(nProperty);
         if ((pItemProperty->m_nUpgradeType == 0xFF ||
-             ((1 << pItemProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+             ((1 << pItemProperty->m_nUpgradeType) & m_nUpgrades)) &&
             GetPassiveProperty(nProperty)->GetPropertyType() == nPropertyType &&
             (nSubtype == 0 ||
              GetPassiveProperty(nProperty)->GetSubtype() == nSubtype))
@@ -1592,7 +1588,6 @@ int CItemRepository::FindItemWithBaseItemType(unsigned char nItemType, int nInde
 OBJECT_ID CItemRepository::FindItemWithTag(const CExoString& sTag)
 {
     int nItem;
-    CSWSItem* pItem;
     CItemRepository* pRepository;
     CServerExoApp* pServerExoApp;
     OBJECT_ID oidItem;
@@ -1600,7 +1595,7 @@ OBJECT_ID CItemRepository::FindItemWithTag(const CExoString& sTag)
     for (nItem = 0; nItem < m_lstItems.num; nItem++)
     {
         pServerExoApp = g_pAppManager->m_pServerExoApp;
-        pItem = pServerExoApp->GetItemByGameObjectID(m_lstItems[nItem]);
+        CSWSItem* pItem = pServerExoApp->GetItemByGameObjectID(m_lstItems[nItem]);
         if (pItem != NULL)
         {
             if (pItem->m_sTag == sTag)
@@ -1627,7 +1622,6 @@ BOOL CItemRepository::GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers
 {
     CServerExoApp* pServerExoApp;
     CSWSItem* pRepositoryItem;
-    CSWBaseItem* pBaseItem;
     CItemRepository* pSubRepository;
 
     for (int i = 0; i < m_lstItems.num; i++)
@@ -1643,7 +1637,7 @@ BOOL CItemRepository::GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers
         if (bCheckContainers && pRepositoryItem != NULL)
         {
             int nBaseItem = pRepositoryItem->m_nBaseItem;
-            pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
+            CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
             if (pBaseItem != NULL && pBaseItem->m_bContainer)
             {
                 pSubRepository = pRepositoryItem->m_pItemRepository;
@@ -1952,7 +1946,7 @@ void CSWSItem::AddFeatRequirements(CExoString& sString)
         {
             pProperty = GetPassiveProperty(i);
             if ((pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((CSWSItem::UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+                 ((CSWSItem::UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)) &&
                 pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_FEAT)
             {
                 nFeat = pProperty->GetSubtype();
@@ -2011,7 +2005,7 @@ void CSWSItem::AddGenderRequirements(CExoString& sString)
         {
             pProperty = GetPassiveProperty(nProperty);
             if ((pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((CSWSItem::UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+                 ((CSWSItem::UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)) &&
                 pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_GENDER)
             {
                 nGender = pProperty->m_nSubtype;
@@ -2232,7 +2226,7 @@ void CSWSItem::AddSubraceRequirements(CExoString& sString)
         {
             pProperty = GetPassiveProperty(nProperty);
             if ((pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((CSWSItem::UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+                 ((CSWSItem::UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)) &&
                 pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_SUBRACE)
             {
                 nSubrace = pProperty->m_nSubtype;
@@ -2275,7 +2269,7 @@ void CSWSItem::AddPCRequirements(CExoString& sString)
         {
             pProperty = GetPassiveProperty(nProperty);
             if ((pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((CSWSItem::UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+                 ((CSWSItem::UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)) &&
                 pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_PC)
             {
                 nPC = pProperty->GetSubtype();
@@ -2328,7 +2322,7 @@ void CSWSItem::AddAttributeRequirements(CExoString& sString)
         {
             pProperty = GetPassiveProperty(nProperty);
             if ((pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((CSWSItem::UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+                 ((CSWSItem::UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)) &&
                 pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_ATTRIBUTE)
             {
                 if (!bHeadingAdded)
@@ -2412,7 +2406,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
                 pProperty = GetPassiveProperty(i);
                 if (!pProperty ||
                     (pProperty->m_nUpgradeType != CSWItemProperty::UPGRADE_TYPE_NONE &&
-                     ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) == 0))
+                     !((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)))
                     continue;
                 if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS)
                 {
@@ -2479,7 +2473,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
             pProperty = GetPassiveProperty(i);
             if (pProperty &&
                 (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0))
+                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)))
             {
                 if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_ALIGNMENT_GROUP)
                 {
@@ -2519,7 +2513,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
                 pProperty = GetPassiveProperty(i);
                 if (pProperty &&
                     (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                     ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0))
+                     ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)))
                 {
                     if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_RACIAL_GROUP)
                     {
@@ -2556,7 +2550,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
             pProperty = GetPassiveProperty(i);
             if (pProperty &&
                 (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0))
+                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)))
             {
                 CExoString sName, sSubtype, sCost, sParam1, sProperty;
                 switch (pProperty->m_nPropertyName)
@@ -2590,7 +2584,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
             pProperty = GetPassiveProperty(i);
             if (!pProperty ||
                 (pProperty->m_nUpgradeType != CSWItemProperty::UPGRADE_TYPE_NONE &&
-                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) == 0))
+                 !((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)))
                 continue;
             CExoString sName, sSubtype, sCost, sParam1, sProperty;
             if (pProperty->m_nPropertyName != CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS)
@@ -2610,7 +2604,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
                 int nPropertySubtype = pProperty->m_nSubtype;
                 int nOtherSubtype = pOther->m_nSubtype;
                 if ((pOther->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                     ((UPGRADE_PROPERTY_MASK << pOther->m_nUpgradeType) & m_nUpgrades) != 0) &&
+                     ((UPGRADE_PROPERTY_MASK << pOther->m_nUpgradeType) & m_nUpgrades)) &&
                     pOther->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS &&
                     (pProperty->m_nSubtype == pOther->m_nSubtype ||
                      ((nPropertySubtype == CSWItemProperty::DAMAGE_BONUS_SUBTYPE_BLUDGEONING ||
@@ -2683,7 +2677,7 @@ void CSWSItem::AddAttackBonusStrings(int nPropertyType, CExoString& sString)
             CSWItemProperty* pProperty = GetPassiveProperty(nProperty);
             if (pProperty != NULL &&
                 (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0))
+                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)))
             {
                 unsigned short nType = pProperty->GetPropertyType();
                 if (nType == nPropertyType)
@@ -2694,7 +2688,7 @@ void CSWSItem::AddAttackBonusStrings(int nPropertyType, CExoString& sString)
                         CSWItemProperty* pOtherProperty = GetPassiveProperty(nOtherProperty);
                         if (pOtherProperty != NULL &&
                             (pOtherProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                             ((UPGRADE_PROPERTY_MASK << pOtherProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+                             ((UPGRADE_PROPERTY_MASK << pOtherProperty->m_nUpgradeType) & m_nUpgrades)) &&
                             pOtherProperty->GetPropertyType() == nPropertyType &&
                             pProperty->GetSubtype() == pOtherProperty->GetSubtype())
                         {
@@ -2748,7 +2742,7 @@ void CSWSItem::AddCriticalThreatProperties(CExoString& sString)
             CSWItemProperty* pProperty = GetPassiveProperty(i);
             if (pProperty &&
                 (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0))
+                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)))
             {
                 switch (pProperty->GetPropertyType())
                 {
@@ -2791,7 +2785,7 @@ void CSWSItem::AddOnHitProperties(CExoString& sString)
             CSWItemProperty* pProperty = GetPassiveProperty(nProperty);
             if (pProperty != NULL &&
                 (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0))
+                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)))
             {
                 unsigned short nPropertyType = pProperty->m_nPropertyName;
                 if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ON_HIT_PROPERTIES)
@@ -2906,7 +2900,7 @@ void CSWSItem::AddDefenceProperties(CExoString& sString)
             pProperty = GetPassiveProperty(nProperty);
             if (pProperty != NULL &&
                 (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((1 << pProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+                 ((1 << pProperty->m_nUpgradeType) & m_nUpgrades)) &&
                 pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS &&
                 (GetBaseItem()->m_nACEnchantType == 0 ||
                  !GetExistsHigherValuedProperty(pProperty->m_nPropertyName,
@@ -2922,7 +2916,7 @@ void CSWSItem::AddDefenceProperties(CExoString& sString)
         GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_DECREASED_AC, 0);
         if (pProperty != NULL &&
             (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-             ((1 << pProperty->m_nUpgradeType) & m_nUpgrades) != 0))
+             ((1 << pProperty->m_nUpgradeType) & m_nUpgrades)))
         {
             unsigned short nCostValue = pProperty->m_nCostValue;
             unsigned short nSubtype = pProperty->m_nSubtype;
@@ -2952,7 +2946,7 @@ void CSWSItem::AddDefenceProperties(CExoString& sString)
                 pProperty = GetPassiveProperty(nProperty);
                 if (pProperty != NULL &&
                     (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                     ((1 << pProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+                     ((1 << pProperty->m_nUpgradeType) & m_nUpgrades)) &&
                     pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_MAX_DEXTERITY_BONUS)
                 {
                     nDexIncrease += pProperty->m_nCostValue;
@@ -2988,7 +2982,7 @@ void CSWSItem::AddDefenceProperties(CExoString& sString)
             pProperty = GetPassiveProperty(nProperty);
             if (pProperty != NULL &&
                 (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((1 << pProperty->m_nUpgradeType) & m_nUpgrades) != 0))
+                 ((1 << pProperty->m_nUpgradeType) & m_nUpgrades)))
             {
                 if ((pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_ALIGNMENT_GROUP ||
                      pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_DAMAGE_TYPE ||
@@ -3044,7 +3038,7 @@ void CSWSItem::AddMiscellaneousProperties(CExoString& sString)
             CSWItemProperty* pProperty = GetActiveProperty(nProperty);
             if (pProperty != NULL &&
                 (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)) &&
                 pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM)
             {
                 int nCostValue = pProperty->m_nCostValue;
@@ -3133,7 +3127,7 @@ void CSWSItem::AddMiscellaneousProperties(CExoString& sString)
             CSWItemProperty* pProperty = GetPassiveProperty(nProperty);
             if (pProperty != NULL &&
                 (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0))
+                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)))
             {
                 unsigned short nPropertyType = pProperty->m_nPropertyName;
                 if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_IMMUNITY)
@@ -3166,7 +3160,7 @@ void CSWSItem::AddMiscellaneousProperties(CExoString& sString)
             CSWItemProperty* pProperty = GetPassiveProperty(nProperty);
             if (pProperty != NULL &&
                 (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)) &&
                 !GetExistsHigherValuedProperty(pProperty->m_nPropertyName,
                     pProperty->m_nSubtype, pProperty->m_nCostValue))
             {
@@ -3207,7 +3201,7 @@ void CSWSItem::AddMiscellaneousProperties(CExoString& sString)
             CSWItemProperty* pProperty = GetPassiveProperty(nProperty);
             if (pProperty != NULL &&
                 (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)) &&
                 !GetExistsHigherValuedProperty(pProperty->m_nPropertyName,
                     pProperty->m_nSubtype, pProperty->m_nCostValue))
             {
@@ -3267,7 +3261,7 @@ void CSWSItem::AddMiscellaneousProperties(CExoString& sString)
         {
             CSWItemProperty* pProperty = GetPassiveProperty(nProperty);
             if ((pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0) &&
+                 ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)) &&
                 (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_BLASTER_BOLT_DEFLECT_INCREASE ||
                  pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_BLASTER_BOLT_DEFLECT_DECREASE))
             {
@@ -3305,7 +3299,7 @@ void CSWSItem::AddMiscellaneousProperties(CExoString& sString)
         CSWItemProperty* pProperty = GetPassiveProperty(nProperty);
         if (pProperty != NULL &&
             (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-             ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades) != 0))
+             ((UPGRADE_PROPERTY_MASK << pProperty->m_nUpgradeType) & m_nUpgrades)))
         {
             unsigned short nPropertyType = pProperty->m_nPropertyName;
             switch (pProperty->m_nPropertyName)
@@ -3589,7 +3583,6 @@ void CItemRepository::InsertItem(CSWSItem* pItem, int nIndex)
 BOOL CItemRepository::AddItem(CSWSItem** ppItem, BOOL bMergeItem,
                               BOOL bUpdatePossessor, BOOL bNewItem)
 {
-    CGameObject* pOwner;
     CSWSItem* pContainer;
     OBJECT_ID oidPossessor;
     CSWSCreature* pCreature;
@@ -3600,7 +3593,7 @@ BOOL CItemRepository::AddItem(CSWSItem** ppItem, BOOL bMergeItem,
     int nLanguage;
     int nItem;
 
-    pOwner = g_pAppManager->GetServerExoApp()->GetGameObject(m_oidOwner);
+    CGameObject* pOwner = g_pAppManager->GetServerExoApp()->GetGameObject(m_oidOwner);
     if (pOwner != NULL)
     {
         if (pOwner->AsSWSCreature() != NULL)
@@ -3901,26 +3894,23 @@ BOOL CSWSItem::CopyItem(CSWSItem* pItem)
 // PC 0x00568520 GOG 0x00568650 Xbox 0x001F64C0
 void CSWSItem::CloseItemForAllPlayers()
 {
-    CSWBaseItem* pBaseItem;
     CExoLinkedList<CSWSClient>* pPlayerList;
     CExoLinkedListNode* pPosition;
-    CSWSPlayer* pPlayer;
-    CSWSObject* pPlayerObject;
     int nBaseItem;
 
     nBaseItem = m_nBaseItem;
-    pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
+    CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
     if (pBaseItem != NULL && pBaseItem->m_bContainer)
     {
         pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
         for (pPosition = pPlayerList->GetHeadPos(); pPosition != NULL;
              pPlayerList->GetNext(pPosition))
         {
-            pPlayer =
+            CSWSPlayer* pPlayer =
                 (CSWSPlayer*)pPlayerList->GetAtPos(pPosition);
             if (pPlayer != NULL)
             {
-                pPlayerObject = pPlayer->GetGameObject();
+                CSWSObject* pPlayerObject = pPlayer->GetGameObject();
                 if (pPlayerObject != NULL &&
                     pPlayer->m_pContainerGUI->m_oidContainer == m_nId)
                 {
@@ -3937,13 +3927,11 @@ BOOL CSWSItem::AcquireItem(CSWSItem** ppItem, OBJECT_ID oidPossessor,
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pServerExoApp->GetObjectArray();
     CSWSItem* pContainer = NULL;
-    CItemRepository* pRepository;
-    CGameObject* pPossessor;
     BOOL bResult;
 
     if ((*ppItem)->GetPossessor() != oidPossessor)
     {
-        pContainer = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(
+        pContainer = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(
             (*ppItem)->GetPossessor());
         if (pContainer == NULL || pContainer->GetPossessor() != oidPossessor)
         {
@@ -3952,8 +3940,8 @@ BOOL CSWSItem::AcquireItem(CSWSItem** ppItem, OBJECT_ID oidPossessor,
         oidPossessor = (*ppItem)->GetPossessor();
     }
 
-    pRepository = m_pItemRepository;
-    pPossessor = g_pAppManager->m_pServerExoApp->GetGameObject(oidPossessor);
+    CItemRepository* pRepository = m_pItemRepository;
+    CGameObject* pPossessor = g_pAppManager->GetServerExoApp()->GetGameObject(oidPossessor);
     if (pPossessor != NULL)
     {
         if (pPossessor->m_nObjectType == SW_OBJECT_TYPE_CREATURE)
@@ -4374,7 +4362,7 @@ void CSWSItem::AddAttackModifierProperties(CExoString& sString)
             CSWItemProperty* pProperty = GetPassiveProperty(nProperty);
             if (pProperty != NULL &&
                 (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
-                 ((1 << pProperty->m_nUpgradeType) & m_nUpgrades) != 0))
+                 ((1 << pProperty->m_nUpgradeType) & m_nUpgrades)))
             {
                 if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS ||
                     pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS)
@@ -4560,11 +4548,9 @@ void CSWSItem::ReadContainerItemsFromGff(CResGFF* pRes, CResStruct* pStruct)
     CResStruct itemStruct;
     BOOL bObjectIdSuccess;
     BOOL bFieldSuccess;
-    OBJECT_ID oidItem;
 #ifndef _XBOX
     CSWSItem* pNewItem;
 #endif
-    unsigned long i;
 
     if (m_pItemRepository == NULL)
     {
@@ -4576,10 +4562,10 @@ void CSWSItem::ReadContainerItemsFromGff(CResGFF* pRes, CResStruct* pStruct)
         return;
     }
 
-    for (i = 0; i < pRes->GetListCount(&list); i++)
+    for (unsigned long i = 0; i < pRes->GetListCount(&list); i++)
     {
         pRes->GetListElement(&itemStruct, &list, i);
-        oidItem = pRes->ReadFieldDWORD(&itemStruct, "ObjectId", bObjectIdSuccess,
+        OBJECT_ID oidItem = pRes->ReadFieldDWORD(&itemStruct, "ObjectId", bObjectIdSuccess,
                                        OBJECT_INVALID);
 #ifdef _XBOX
         {
@@ -4768,10 +4754,9 @@ CExoString CSWSItem::GetKeyedPropertyString(unsigned char nUpgradeIndex)
 // PC 0x0056B400 GOG 0x0056B530 Xbox 0x001F8E10
 BOOL CSWSItem::LoadFromTemplate(const CResRef& cResRef)
 {
-    CResGFF* pGFF;
     CResStruct resStruct;
 
-    pGFF = new CResGFF(RESTYPE_UTI, "UTI ", cResRef);
+    CResGFF* pGFF = new CResGFF(RESTYPE_UTI, "UTI ", cResRef);
     if (!pGFF->m_bLoaded)
     {
         delete pGFF;

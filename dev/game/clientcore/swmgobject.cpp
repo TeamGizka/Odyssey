@@ -146,7 +146,7 @@ void CSWMiniGameObject::OnHitBullet(BOOL bScript)
 
     CSWTrackFollower* pFollower = AsFollower();
     if (pFollower != NULL &&
-        (pFollower->TargetType() & m_bullet.m_nTargetType) != 0)
+        (pFollower->TargetType() & m_bullet.m_nTargetType))
     {
         pFollower->AdjustHitPoints(-m_bullet.m_nDamage);
     }

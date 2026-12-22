@@ -348,12 +348,11 @@ void CSWSTrigger::ComputeBoundingBox(float* pfMinimumX, float* pfMinimumY,
                                      float* pfMaximumX, float* pfMaximumY)
 {
     int i;
-    Vector* pPoint;
 
     if (m_fBoundingMinX == m_fBoundingMaxX &&
         m_fBoundingMinY == m_fBoundingMaxY)
     {
-        pPoint = m_pvVertices;
+        Vector* pPoint = m_pvVertices;
         m_fBoundingMinX = pPoint->m_fX;
         m_fBoundingMinY = pPoint->m_fY;
         m_fBoundingMaxX = pPoint->m_fX;
@@ -424,17 +423,15 @@ int CSWSTrigger::GetDisarmDC()
 BOOL CSWSTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
                                               const Vector& vEnd)
 {
-    CSWArea* pArea;
-    int i;
     int nPoint;
     int nNextPoint;
     float fIntersectionX;
     float fIntersectionY;
 
-    pArea = GetArea();
+    CSWArea* pArea = GetArea();
     if (pArea != NULL)
     {
-        for (i = 0; i < m_nPolygonPointCount; i++)
+        for (int i = 0; i < m_nPolygonPointCount; i++)
         {
             nPoint = m_pPolygonPointOrder[i];
             nNextPoint = i != m_nPolygonPointCount - 1 ? i + 1 : 0;
@@ -1057,7 +1054,6 @@ BOOL CSWSTrigger::SaveTrigger(CResGFF* pRes, CResStruct* pStruct)
     CResList cList;
     CResStruct stPoint;
     int nType;
-    int i;
     float fHeight;
     Vector vVector;
     Vector vPosition;
@@ -1138,7 +1134,7 @@ BOOL CSWSTrigger::SaveTrigger(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldFLOAT(pStruct, vVector.m_fZ, "ZOrientation");
     vPosition = m_vPosition;
     pRes->AddList(&cList, pStruct, "Geometry");
-    for (i = 0; i < m_nVertices; i++)
+    for (int i = 0; i < m_nVertices; i++)
     {
         pRes->AddListElement(&stPoint, &cList, 3);
         vPoint = m_pvVertices[i] - vPosition;

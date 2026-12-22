@@ -678,7 +678,7 @@ BOOL CSWGuiInGameOptKeyMappings::IsKeyUsedAlready(unsigned long nKey,
     {
         CSWGuiKeyMapButton* pOption = m_aOptions.element[i];
         if ((pOption->m_nAction != nAction || pOption->m_nType != nType) &&
-            (pOption->m_nFilterFlags & nFilterFlags) != 0 &&
+            (pOption->m_nFilterFlags & nFilterFlags) &&
             (unsigned long)(pOption->m_bChanged
                                 ? pOption->m_nNewKey
                                 : pOption->m_nOriginalKey) == nKey)

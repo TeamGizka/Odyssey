@@ -1152,8 +1152,7 @@ void CSWCCreature::SaveCharGenCreature()
             pGFF->AddList(&knownList, &classStruct, sKnownList.CStr());
         }
         CResStruct spellStruct;
-        unsigned char nSpell;
-        for (nSpell = 0; nSpell < GetStats()->GetNumberKnownSpells(0, 0); nSpell++)
+        for (unsigned char nSpell = 0; nSpell < GetStats()->GetNumberKnownSpells(0, 0); nSpell++)
         {
             pGFF->AddListElement(&spellStruct, &knownList, 0);
             pGFF->WriteFieldWORD(&spellStruct, (unsigned short)GetStats()->GetKnownSpell(0, 0, nSpell), "Spell");
@@ -1211,14 +1210,13 @@ void CSWCCreature::SaveCharGenCreature()
     {
         CResList knownList;
         CResStruct spellStruct;
-        unsigned char nSpell;
         if (GetStats()->GetNumberKnownSpells(0, 0))
         {
             CExoString sKnownList;
             sKnownList.Format("%s%d", "KnownList", 0);
             pGFF->AddList(&knownList, &levelStruct, sKnownList.CStr());
         }
-        for (nSpell = 0; nSpell < GetStats()->GetNumberKnownSpells(0, 0); nSpell++)
+        for (unsigned char nSpell = 0; nSpell < GetStats()->GetNumberKnownSpells(0, 0); nSpell++)
         {
             pGFF->AddListElement(&spellStruct, &knownList, 0);
             pGFF->WriteFieldWORD(&spellStruct, (unsigned short)GetStats()->GetKnownSpell(0, 0, nSpell), "Spell");
@@ -1353,13 +1351,12 @@ BOOL CSWCCreature::SetAppearance(CCAppearanceInfo* pAppearance,
                               BOOL bKeepAlignment)
 {
     unsigned short nLoopingAnimation;
-    unsigned short nCurrentAnimation;
 
     DetachVisualEffects();
     if ((nParts & APPEARANCE_PART_BODY) || (nParts & APPEARANCE_PART_HEAD))
     {
         nLoopingAnimation = GetLoopingAnimation();
-        nCurrentAnimation = GetCurrentAnimation();
+        unsigned short nCurrentAnimation = GetCurrentAnimation();
     }
 
     if (nParts & APPEARANCE_PART_BODY)
@@ -1654,19 +1651,16 @@ void CSWCCreature::SetStealthState(int nState, BOOL bSuppressAnimation)
 // PC 0x006605C0 GOG 0x006603D0 Xbox 0x0003F8C0
 void CSWCCreature::UpdateRelativePerception(OBJECT_ID oidObject)
 {
-    int i;
-    CSWVisibilityNode* pNode;
-    CSWCCreature* pCreature;
     CSWCArea* pArea;
     BOOL bShowInvisibility = FALSE;
     BOOL bHideInvisibility = FALSE;
 
-    for (i = 0; i < m_lstVisibilityList.num; i++)
+    for (int i = 0; i < m_lstVisibilityList.num; i++)
     {
-        pNode = m_lstVisibilityList[i];
+        CSWVisibilityNode* pNode = m_lstVisibilityList[i];
         if (pNode->m_oidObject == oidObject)
         {
-            pCreature = g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(oidObject);
+            CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(oidObject);
             if (pCreature == NULL)
                 return;
             if ((pNode->m_bSeen == 0 && pNode->m_bHeard == 1) ||
@@ -3616,7 +3610,7 @@ void CSWCCreature::SetNewLoopingCreatureSound(const CExoString& sSound)
 {
     m_pLoopingSound = new CExoSoundSource(sSound);
 
-    if (g_pAppManager->m_pClientExoApp->GetPlayerCreature() == this)
+    if (g_pAppManager->GetClientExoApp()->GetPlayerCreature() == this)
     {
         m_pLoopingSound->SetPriorityGroup(6);
     }
@@ -4725,7 +4719,7 @@ void CSWCCreature::GetEquipmentForcePowers(
             continue;
         pSpell = g_pRules->m_pSpellArray->GetSpell(
             pItem->GetActivePropertySpellID(0));
-        if (pSpell == NULL || (nExclusion & pSpell->m_nExclusion) != 0)
+        if (pSpell == NULL || (nExclusion & pSpell->m_nExclusion))
             continue;
 
         int nSubRadialSpellCount = pSpell->m_nSubRadialSpellCount;
@@ -4797,7 +4791,7 @@ void CSWCCreature::GetEquipmentForcePowers(
             bEnabled = FALSE;
             lstActions[nAction].m_nDisabledReason = CSWGuiInterfaceAction::DISABLED_REASON_FORCE_POINTS;
         }
-        if ((nItemMask & pSpell->m_nForbidItemMask) != 0)
+        if (nItemMask & pSpell->m_nForbidItemMask)
         {
             bEnabled = FALSE;
             lstActions[nAction].m_nDisabledReason = CSWGuiInterfaceAction::DISABLED_REASON_FORBIDDEN_ITEM;
@@ -5672,7 +5666,7 @@ void CSWCCreature::TurnOffShadows()
 // PC 0x0065A910 GOG 0x0065A7C0 Xbox 0x0003A040
 void CSWCCreature::UpdateShadowBlob()
 {
-    unsigned char nShadowMode = g_pAppManager->m_pClientExoApp
+    unsigned char nShadowMode = g_pAppManager->GetClientExoApp()
         ->GetClientOptions()->m_nObjectShadowMode;
     if (nShadowMode == CClientOptions::OBJECT_SHADOWS_ALL)
     {
@@ -5680,13 +5674,13 @@ void CSWCCreature::UpdateShadowBlob()
     }
     else if (nShadowMode == CClientOptions::OBJECT_SHADOWS_PLAYER)
     {
-        if (GetObjectId() == g_pAppManager->m_pClientExoApp->GetPlayerCreatureId())
+        if (GetObjectId() == g_pAppManager->GetClientExoApp()->GetPlayerCreatureId())
         {
             RemoveShadowBlob();
-            if (g_pAppManager->m_pClientExoApp->GetModule() != NULL &&
-                g_pAppManager->m_pClientExoApp->GetModule()->GetArea() != NULL)
+            if (g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
+                g_pAppManager->GetClientExoApp()->GetModule()->GetArea() != NULL)
             {
-                g_pAppManager->m_pClientExoApp->GetModule();
+                g_pAppManager->GetClientExoApp()->GetModule();
             }
         }
         else
@@ -5955,7 +5949,7 @@ void CSWCCreature::UpdateAreaId()
 // PC 0x0065B110 GOG 0x0065AFC0 Xbox 0x0003A7F0
 void CSWCCreature::UpdatePopUpBubble()
 {
-    CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
+    CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
     if (pModule != NULL && pModule->GetArea() != NULL)
     {
         if (m_oidArea == pModule->GetArea()->GetId())
@@ -5974,7 +5968,7 @@ void CSWCCreature::PerformSkill(unsigned char nSkill, unsigned char nUseType,
 {
     if (oidTarget != CGameObjectArray::INVALIDOBJID)
     {
-        CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+        CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
 
         if (pMessage != NULL)
         {
@@ -6047,11 +6041,11 @@ void CSWCCreature::PerformEquipItem(OBJECT_ID oidItem, unsigned long nSlot)
 // Dead code: not in the PC executable
 void CSWCCreature::PerformPickupItem(OBJECT_ID oidItem)
 {
-    CSWCItem* pItem = g_pAppManager->m_pClientExoApp->GetItemByGameObjectID(oidItem);
+    CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
     if (pItem != NULL)
     {
         pItem->m_bAttached = TRUE;
-        CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+        CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
         if (pMessage != NULL)
         {
             pMessage->SendPlayerToServerInventory_Pickup(oidItem,
@@ -6064,11 +6058,11 @@ void CSWCCreature::PerformPickupItem(OBJECT_ID oidItem)
 void CSWCCreature::PerformDropItem(OBJECT_ID oidItem)
 {
     Vector vPosition = m_vPosition;
-    CSWCItem* pItem = g_pAppManager->m_pClientExoApp->GetItemByGameObjectID(oidItem);
+    CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
     if (pItem != NULL)
     {
         pItem->m_bAttached = TRUE;
-        CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+        CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
         if (pMessage != NULL)
         {
             pMessage->SendPlayerToServerInventory_Drop(oidItem, vPosition.m_fX,
@@ -6079,7 +6073,7 @@ void CSWCCreature::PerformDropItem(OBJECT_ID oidItem)
 // PC 0x0065B230 GOG 0x0065B0E0 Xbox 0x0003A910
 void CSWCCreature::PerformAttack(OBJECT_ID oidTarget)
 {
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
 
     if (pMessage != NULL)
     {
@@ -6090,7 +6084,7 @@ void CSWCCreature::PerformAttack(OBJECT_ID oidTarget)
 // Dead code: not in the PC executable
 void CSWCCreature::PerformDialog(OBJECT_ID oidTarget)
 {
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
 
     if (pMessage != NULL)
     {
@@ -6101,7 +6095,7 @@ void CSWCCreature::PerformDialog(OBJECT_ID oidTarget)
 // Dead code: not in the PC executable
 void CSWCCreature::PerformExamine(OBJECT_ID oidTarget)
 {
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
 
     if (pMessage != NULL)
     {
@@ -6116,7 +6110,7 @@ void CSWCCreature::PerformCastSpell(unsigned long nSpell,
                                     unsigned char nDomainLevel,
                                     unsigned char nMetaMagic, BOOL bCheat)
 {
-    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     if (pMessage != NULL)
     {
         pMessage->SendPlayerToServerInput_CastSpell(nSpell, nMultiClass,

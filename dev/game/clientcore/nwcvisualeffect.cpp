@@ -66,7 +66,6 @@ BOOL CSWCVisualEffect::LoadEffect(unsigned long nEffect)
     CExoString sModel;
     CExoString sRow(nEffect);
     BOOL bOrientWithGround;
-    BOOL bModelFound;
     int nShakeType;
     float fShakeDuration;
     float fShakeDelay;
@@ -90,7 +89,7 @@ BOOL CSWCVisualEffect::LoadEffect(unsigned long nEffect)
         m_bGroundEffect = FALSE;
     }
 
-    bModelFound = FALSE;
+    BOOL bModelFound = FALSE;
     if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bHighQualityPersistentVFX == 0)
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;

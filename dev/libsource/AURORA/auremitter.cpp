@@ -1803,7 +1803,7 @@ void PartEmitter::moveParticleP2PGrav(float fTimeStep)
     Vector vNext;
     Vector vDelta;
     Vector vAcceleration;
-    unsigned char bInheriting = (unsigned char)pNode->m_EmitterFlags.m_bInheriting;
+    unsigned char bInheriting = pNode->m_EmitterFlags.m_bInheriting;
     vTarget = m_pTarget->GetPosition();
     if (m_fTargetSize != 0.0f)
     {
@@ -1828,7 +1828,7 @@ void PartEmitter::moveParticleP2PGrav(float fTimeStep)
 #ifdef _XBOX
     unsigned char bBouncing = pNode->IsBouncing();
 #else
-    unsigned char bBouncing = (unsigned char)pNode->m_EmitterFlags.m_bBouncing;
+    unsigned char bBouncing = pNode->m_EmitterFlags.m_bBouncing;
 #endif
     for (int i = 0; i < m_lstActive.m_nCount; i++)
     {
