@@ -331,5 +331,6 @@ public:
 
 void AurPrintString(char* szString, int nColumn, int nRow);
 void AurPostString(char* szString, int nColumn, int nRow, float fDuration);
-void AurFinishGuiStringAsynchReads(); void AurFinishPostStringAsynchReads();
+void AurFinishGuiStringAsynchReads();
+void AurFinishPostStringAsynchReads();
 #endif

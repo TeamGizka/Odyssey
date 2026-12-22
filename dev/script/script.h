@@ -443,7 +443,8 @@ public:
     void DeleteScriptSituation(void* pScript);
     int ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSize,
                     CVirtualMachineDebuggingContext* pDebuggingContext);
-    int RunScriptFile(int nStartInstructionPtr); int GetCurrentScript() const { return m_nCurrentScript; }
+    int RunScriptFile(int nStartInstructionPtr);
+    int GetCurrentScript() const { return m_nCurrentScript; }
 
     int m_nReturnType;
     int m_nReturnValue;

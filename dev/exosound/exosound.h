@@ -362,7 +362,13 @@ public:
     }
     ~CVOSoundBank();
 
-    BOOL Init(const CExoString& sConversation); BOOL IsPrepared() { if (m_pWaveBank) return m_pWaveBank->m_bPrepared; return FALSE; }
+    BOOL Init(const CExoString& sConversation);
+    BOOL IsPrepared()
+    {
+        if (m_pWaveBank)
+            return m_pWaveBank->m_bPrepared;
+        return FALSE;
+    }
 
     void RemoveReference()
     {
@@ -411,7 +417,10 @@ void SoundLog(const char* szFormat, ...);
 bool SOUNDAPI_SetNotification(unsigned long nNotification, int nType, _PCSoundCue* pCue, void* pUserData);
 unsigned int SOUNDAPI_GetParam(unsigned long nSound, int nParam);
 void SOUNDAPI_SetParam(unsigned long nSound, int nParam, int nValue);
-void SOUNDAPI_Stop(unsigned long nSound); void SOUNDAPI_StopAll(); void SOUNDAPI_Shutdown(); void SOUNDAPI_SetNoSound(int bNoSound);
+void SOUNDAPI_Stop(unsigned long nSound);
+void SOUNDAPI_StopAll();
+void SOUNDAPI_Shutdown();
+void SOUNDAPI_SetNoSound(int bNoSound);
 void SOUNDAPI_Unload(unsigned long nSound);
 void SOUNDAPI_PauseAll(bool bPause);
 void SOUNDAPI_Pause(unsigned long nSound, bool bPause);
@@ -500,7 +509,14 @@ public:
     float GetMaxDistance(int* pOutOfRange);
     void Mute();
     void SetPosition(Vector vPosition);
-    BOOL LoadLip(int bNext); void SetLip(unsigned long nSpeakerId, const CExoString& sLip, int nLanguage) { m_nSpeakerId = nSpeakerId; m_sLip = sLip; m_nLanguage = nLanguage; m_bNextLip = LoadLip(TRUE); } // PC 0x004D8E80
+    BOOL LoadLip(int bNext);
+    void SetLip(unsigned long nSpeakerId, const CExoString& sLip, int nLanguage) // PC 0x004D8E80
+    {
+        m_nSpeakerId = nSpeakerId;
+        m_sLip = sLip;
+        m_nLanguage = nLanguage;
+        m_bNextLip = LoadLip(TRUE);
+    }
     void StartLipSync();
     void DeleteLip();
     void GetNextCutsceneLip();
@@ -558,7 +574,8 @@ public:
     void PlayCutsceneAudio(const CExoString& sSoundCue);
     void UnacquireSoundSet(CSoundSet** ppSoundSet);
     void AcquireSoundSet(const CExoString& sSoundSet, CSoundSet** ppSoundSet);
-    void DoXACTWork(); void Update(CAurCamera* pCamera, int bPaused);
+    void DoXACTWork();
+    void Update(CAurCamera* pCamera, int bPaused);
     void ActivateUpdateThread();
     void DeactivateUpdateThread();
     void SetListenerPosition(Vector vPosition);
@@ -576,7 +593,8 @@ public:
     BOOL ActivateWaveBank(const CExoString& sBank, int bActivate);
     void DeactivateSlowMode(int bFade, int bImmediate);
     void Pause(int bAll);
-    void Resume(); void HeadphoneSupport(int bHeadphones);
+    void Resume();
+    void HeadphoneSupport(int bHeadphones);
     BOOL Play2DOneShotCue(const CExoString& sCue, unsigned long nFlags);
     void Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsigned long nFlags);
     void SetMusicVariation(int nVariation) { m_nMusicVariation = nVariation; }
@@ -587,7 +605,8 @@ public:
     void StartMusic() { SetMusicState(m_nMusicState, FALSE, FALSE); }
     void SetEnvironment(int nEnvironment);
     void LoadEnvironmentalAudioPresets();
-    void StartAudio(); void PartialShutdown();
+    void StartAudio();
+    void PartialShutdown();
     void SetSoundFXVolume(float fVolume);
     void SetMusicVolume(float fVolume);
     void SetSliderVolume(float fVolume);
@@ -705,7 +724,8 @@ public:
     CExoArrayList<CSoundSet*> m_lSoundSets; // +1100
     CExoArrayList<CVOSoundBank*> m_lVOSoundBanks; // +1112
     int m_nReserved1124;                    // +1124, not named yet
-    CSoundLimiter m_cSoundLimiter; int m_nReserved1228; // +1128; +1228, not named yet
+    CSoundLimiter m_cSoundLimiter;          // +1128
+    int m_nReserved1228;                    // +1228, not named yet
 };
 
 // A source of sounds in the world: the declaration the game objects need (48 bytes).

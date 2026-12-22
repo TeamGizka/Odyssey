@@ -200,7 +200,21 @@ public:
     BOOL WriteFieldINT(CResStruct* pStructure, int nValue, char* szLabel);
     BOOL WriteFieldDWORD64(CResStruct* pStructure, unsigned __int64 nValue,
                            char* szLabel);
-    BOOL WriteFieldFLOAT(CResStruct* pStructure, float fValue, char* szLabel); BOOL WriteFieldBYTE(CResStruct* pStructure, unsigned char nValue, char* szLabel, unsigned char nDefault) { if (nValue == nDefault) return TRUE; return WriteFieldBYTE(pStructure, nValue, szLabel); } BOOL WriteFieldDWORD64(CResStruct* pStructure, unsigned __int64 nValue, char* szLabel, unsigned __int64 nDefault) { if (nValue == nDefault) return TRUE; return WriteFieldDWORD64(pStructure, nValue, szLabel); }
+    BOOL WriteFieldFLOAT(CResStruct* pStructure, float fValue, char* szLabel);
+    BOOL WriteFieldBYTE(CResStruct* pStructure, unsigned char nValue, char* szLabel,
+                        unsigned char nDefault)
+    {
+        if (nValue == nDefault)
+            return TRUE;
+        return WriteFieldBYTE(pStructure, nValue, szLabel);
+    }
+    BOOL WriteFieldDWORD64(CResStruct* pStructure, unsigned __int64 nValue, char* szLabel,
+                           unsigned __int64 nDefault)
+    {
+        if (nValue == nDefault)
+            return TRUE;
+        return WriteFieldDWORD64(pStructure, nValue, szLabel);
+    }
     BOOL WriteFieldCResRef(CResStruct* pStructure, const CResRef& cValue,
                            char* szLabel);
     BOOL WriteFieldCExoString(CResStruct* pStructure, const CExoString& sValue,

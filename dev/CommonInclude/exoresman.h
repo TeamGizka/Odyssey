@@ -1525,7 +1525,8 @@ public:
     int RemoveResourceDirectory(const CExoString& sFileName);
     int RemoveResourceImageFile(const CExoString& sFileName);
     int RemoveFakeResourceReference(const CExoString& sFileName);
-    void RemoveRimsToBeRemoved(); void AddRimToBeRemoved(const CExoString& sFileName);
+    void RemoveRimsToBeRemoved();
+    void AddRimToBeRemoved(const CExoString& sFileName);
     CExoKeyTable* GetRimKeyTable(const CExoString& sFileName);
     int GetResourceImageFileState(const CExoString& sFileName);
     unsigned int GetResourceImageFileSize(const CExoString& sFileName);
@@ -1597,7 +1598,8 @@ public:
     int m_bUpdateDisabled;
     CExoArrayList<CExoString> m_aRimsToBeRemoved;
     CExoString m_sResourceImagePath;
-    static int m_sbSupressMissingResources;    int m_nFakeReferences;
+    static int m_sbSupressMissingResources;
+    int m_nFakeReferences;
 };
 
 

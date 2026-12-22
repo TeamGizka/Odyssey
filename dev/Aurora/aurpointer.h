@@ -67,7 +67,8 @@ template <class T> class SafePointerList
 public:
     SafePointerList() {}
 #ifdef _XBOX
-    void AddSafePointer(SafePointer<T>* pPointer); void RemoveSafePointer(SafePointer<T>* pPointer);
+    void AddSafePointer(SafePointer<T>* pPointer);
+    void RemoveSafePointer(SafePointer<T>* pPointer);
 #endif
     ~SafePointerList();
 
