@@ -1146,7 +1146,7 @@ int CEffectListHandler::OnApplyEffectEffectOverTime(CGameObject* pObject, CGameE
     if (pObject != NULL && pObject->AsCCreature() != NULL && pEffect != NULL)
     {
         CCreature* pCreature = pObject->AsCCreature();
-        if (!pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+        if (!pCreature->GetIsStunnedOrKnockedDown())
         {
             int nRow = pEffect->GetRowIndex();
             if (nRow >= 0 && !pCreature->GetStatus(STATUS_EFFECT_OVER_TIME, nRow))
@@ -1178,8 +1178,8 @@ int CEffectListHandler::OnApplyEffectEffectOverTime(CGameObject* pObject, CGameE
                     pEffect->m_bImmediatePulse = TRUE;
                 }
 
-                nResult = STORE_EFFECT;
                 pCreature->SetStatus(STATUS_EFFECT_OVER_TIME, TRUE, nRow, 2.0f);
+                nResult = STORE_EFFECT;
             }
         }
     }
