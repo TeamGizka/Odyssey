@@ -947,17 +947,22 @@ CAurTextureBasic* BinaryFindTexture(const char* sName)
                     return pTexture;
                 }
             }
-            for (i = nMiddle + 1; i <= nHigh; i++)
+            i = nMiddle + 1;
+            if (i <= nHigh)
             {
-                CAurTextureBasic* pTexture = CAurTextureBasic::m_OrderedTextureList[i];
-                if (pTexture->m_nHashID != nHash)
+                do
                 {
-                    return NULL;
-                }
-                if (stricmp(sName, pTexture->m_sName) == 0)
-                {
-                    return pTexture;
-                }
+                    CAurTextureBasic* pTexture = CAurTextureBasic::m_OrderedTextureList[i];
+                    if (pTexture->m_nHashID != nHash)
+                    {
+                        break;
+                    }
+                    if (stricmp(sName, pTexture->m_sName) == 0)
+                    {
+                        return pTexture;
+                    }
+                    i++;
+                } while (i <= nHigh);
             }
             return NULL;
         }
