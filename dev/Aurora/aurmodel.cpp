@@ -4294,6 +4294,10 @@ PartCloth::~PartCloth()
     else
         D3DRender::DeletePool(m_nVertexPool);
 }
+// PC 0x005B2650
+PartSkin::~PartSkin()
+{
+}
 // PC 0x005B2660
 MdlNodeAABB::~MdlNodeAABB()
 {

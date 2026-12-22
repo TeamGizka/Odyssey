@@ -43,6 +43,7 @@ class CRoomSurfaceMesh : public CCollisionMesh
 {
 public:
     CRoomSurfaceMesh();
+    ~CRoomSurfaceMesh();
 
     virtual int SaveBinaryMesh(const CExoString& sFileName);
     virtual void TransformToWorld(const Vector& vPosition);

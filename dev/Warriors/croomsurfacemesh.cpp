@@ -50,6 +50,11 @@ Vector CRoomSurfaceMesh::GetBoundBoxMax()
     return vResult;
 }
 
+// PC 0x00469350
+CRoomSurfaceMesh::~CRoomSurfaceMesh()
+{
+}
+
 // PC 0x00469360
 int CRoomSurfaceMesh::LoadMeshBinary(CResWOK* pMesh)
 {

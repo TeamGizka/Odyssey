@@ -16,6 +16,8 @@ public:
     CAnimBaseHead();
     virtual ~CAnimBaseHead();
 
+    virtual void AttachToScene(CAurScene* pScene);
+    virtual char* GetAnimationName(unsigned short nAnimation);
     virtual int SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, int bLoop);
     virtual Gob* GetModel(unsigned char nSlot);
     virtual void SaveModelAnimState(CResGFF* pRes, CResStruct* pStruct);

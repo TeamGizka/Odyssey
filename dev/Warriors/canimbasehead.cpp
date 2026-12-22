@@ -39,6 +39,12 @@ Gob* CAnimBaseHead::GetModel(unsigned char nSlot)
     return NULL;
 }
 
+// PC 0x00500050
+void CAnimBaseHead::AttachToScene(CAurScene* pScene)
+{
+    CAnimBase::AttachToScene(pScene);
+}
+
 // PC 0x00500060
 int CAnimBaseHead::LoadModel(CResRef cResRef, unsigned char nType)
 {
@@ -411,6 +417,12 @@ CAnimBaseHead::CAnimBaseHead()
     m_cHeadEnvMap.m_cTexture = "";
     m_cHeadEnvMap.m_nEnvMap = 0;
     m_pWeaponModel = NULL;
+}
+
+// PC 0x00500FF0
+char* CAnimBaseHead::GetAnimationName(unsigned short nAnimation)
+{
+    return CAnimBase::GetAnimationName(nAnimation);
 }
 
 // PC 0x00501000

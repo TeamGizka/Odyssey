@@ -73,6 +73,7 @@ class CMGGroundEnemy : public CMGEnemy
 {
 public:
     CMGGroundEnemy() { m_bGroundUnit = true; m_fYaw = 0.0f; }
+    virtual ~CMGGroundEnemy() {}
 
     virtual void Update(float fDeltaTime);
     virtual CMGObject* GetNext() { return this + 1; }
@@ -89,6 +90,7 @@ class CMGTurret : public CMGGroundEnemy
 public:
     CMGTurret();
 
+    virtual void Update(float fDeltaTime);
     virtual CMGObject* GetNext() { return this + 1; }
 
     int Spawn(int nType, Vector& vPosition, float fSpeed, float fYaw);
@@ -138,6 +140,7 @@ class CMGEndBoss : public CMGEnemy
 {
 public:
     CMGEndBoss();
+    virtual ~CMGEndBoss() {}
 
     virtual void Update(float fDeltaTime);
     virtual CMGObject* GetNext() { return this + 1; }
@@ -159,6 +162,7 @@ class CMGSpiritBossBall : public CMGEnemy
 {
 public:
     CMGSpiritBossBall();
+    virtual ~CMGSpiritBossBall() {}
 
     virtual void Update(float fDeltaTime);
     virtual CMGObject* GetNext() { return this + 1; }

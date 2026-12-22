@@ -1054,6 +1054,7 @@ class PartSkin : public PartTriMesh
 {
 public:
     PartSkin(MdlNode* pNode) : PartTriMesh(pNode) {}
+    virtual ~PartSkin();
     virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius) { return 0; }
     virtual PartSkin* AsPartSkin() { return this; }
     virtual bool IsRenderable();

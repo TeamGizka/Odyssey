@@ -738,6 +738,12 @@ int CMGTurret::Spawn(int nType, Vector& vPosition, float fSpeed, float fYaw)
     return 0;
 }
 
+// PC 0x0068B290
+void CMGTurret::Update(float fDeltaTime)
+{
+    CMGGroundEnemy::Update(fDeltaTime);
+}
+
 // PC 0x0068B2A0
 void CMGWaypointEnemy::ClearData()
 {
