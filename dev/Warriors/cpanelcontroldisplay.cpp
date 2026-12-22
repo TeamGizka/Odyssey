@@ -164,7 +164,7 @@ CPanelControlDisplay::CPanelControlDisplay(CManagerWarriors* pManager)
     m_lbAction.AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelControlDisplay::OnMouseChangeItem);
     AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelControlDisplay::OnPageUp);
     AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelControlDisplay::OnPageDown);
-    int nPadding = ScaleToGui(m_lbKeys[0].m_nPadding);
+    unsigned int nPadding = ScaleToGui(m_lbKeys[0].m_nPadding);
     unsigned int nNumActions = NUM_KEY_ROWS;
     m_nNumActions = nNumActions;
     lActions.SetSize(nNumActions);
@@ -1722,7 +1722,7 @@ CPanelControllerDisplay::CPanelControllerDisplay(CManagerWarriors* pManager)
     m_lbAction.AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnMouseChangeItem);
     AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnPageUp);
     AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnPageDown);
-    int nPadding = ScaleToGui(m_lbBound.m_nPadding);
+    unsigned int nPadding = ScaleToGui(m_lbBound.m_nPadding);
     unsigned int nNumActions = NUM_CONTROLLER_ROWS;
     m_nNumActions = nNumActions;
     lActions.SetSize(nNumActions);
