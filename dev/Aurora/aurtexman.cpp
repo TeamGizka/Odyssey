@@ -681,13 +681,13 @@ Normal* downSampleNormalMap(Normal* pNormalMap, int nWidth, int nHeight,
                 fNY = 0.0;
                 fNZ = 1.0;
             }
-            else if (nDestWidth == 2 && nDestHeight == 2)
+            else if (nDestWidth <= 2 && nDestHeight <= 2)
             {
                 fNX = 0.0;
                 fNY = 0.0;
                 fNZ = 1.0;
             }
-            else if (nDestWidth == 4 && nDestHeight == 4)
+            else if (nDestWidth <= 4 && nDestHeight <= 4)
             {
                 fNX *= 0.5f;
                 fNY *= 0.5f;

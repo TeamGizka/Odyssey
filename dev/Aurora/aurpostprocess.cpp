@@ -39,6 +39,8 @@ bool g_bTrimeshPerformancePostProcess = true;
 // A weapon trail is drawn from four ascii vertices, numbered by the red channel of their colors.
 #define WEAPONTRAIL_ASCII_VERTICES 4
 
+extern const int gpushadows;
+
 // An edge of a face, for pairing the faces that share it; either direction matches.
 struct ShadowEdge
 {
@@ -811,42 +813,44 @@ void MdlNodeSkin::InternalCreateMergedAsciiPositions(const List<int>& lstMerged)
 void MdlNodeTriMesh::AddShadowFins()
 {
     char sBuffer[256];
-    List<MaxFace_PostProcess> lstFins;
     List<ShadowEdge> lstEdges;
+    List<MaxFace_PostProcess> lstFins;
+    lstEdges.m_nCount = 0;
     MaxFace_PostProcess first;
     MaxFace_PostProcess second;
     for (int nFace = 0; nFace < m_pPostProcess->m_lFaces.m_nCount; nFace++)
     {
+        MaxFace_PostProcess& face = m_pPostProcess->m_lFaces[nFace];
         for (int nCorner = 0; nCorner < 3; nCorner++)
         {
             ShadowEdge edge;
-            edge.m_nVertex1 = m_pPostProcess->m_lFaces[nFace].m_pVertexIndices[nCorner];
-            edge.m_nVertex2 = m_pPostProcess->m_lFaces[nFace].m_pVertexIndices[(nCorner + 1) % 3];
+            edge.m_nVertex1 = face.m_pVertexIndices[nCorner];
+            edge.m_nVertex2 = face.m_pVertexIndices[(nCorner + 1) % 3];
             edge.m_nFace = nFace;
             int nEdge = lstEdges.IndexOf(edge);
-            if (nEdge == -1)
-            {
-                lstEdges.Add(edge);
-            }
-            else
+            if (nEdge != -1)
             {
                 MaxFace_PostProcess& other = m_pPostProcess->m_lFaces[lstEdges[nEdge].m_nFace];
-                MaxFace_PostProcess& face = m_pPostProcess->m_lFaces[nFace];
+                MaxFace_PostProcess& current = m_pPostProcess->m_lFaces[nFace];
                 first.m_pVertexIndices[0] = edge.m_nVertex1;
                 first.m_pVertexIndices[1] = edge.m_nVertex2;
                 first.m_pVertexIndices[2] = edge.m_nVertex1;
                 first.m_pNormalIndices[0] = other.m_pNormalIndices[0];
-                first.m_pNormalIndices[1] = face.m_pNormalIndices[0];
-                first.m_pNormalIndices[2] = face.m_pNormalIndices[0];
+                first.m_pNormalIndices[1] = current.m_pNormalIndices[0];
+                first.m_pNormalIndices[2] = current.m_pNormalIndices[0];
                 second.m_pVertexIndices[0] = edge.m_nVertex2;
                 second.m_pVertexIndices[1] = edge.m_nVertex1;
                 second.m_pVertexIndices[2] = edge.m_nVertex2;
-                second.m_pNormalIndices[0] = face.m_pNormalIndices[0];
+                second.m_pNormalIndices[0] = current.m_pNormalIndices[0];
                 second.m_pNormalIndices[1] = other.m_pNormalIndices[0];
                 second.m_pNormalIndices[2] = other.m_pNormalIndices[0];
                 lstFins.Add(first);
                 lstFins.Add(second);
                 lstEdges.Remove(edge);
+            }
+            else
+            {
+                lstEdges.Add(edge);
             }
         }
     }
@@ -1802,7 +1806,7 @@ void MdlNodeTriMesh::PostProcessAsciiVertices()
     MergeAsciiVertices();
 
     int nFace;
-    if (m_nShadow == 0 || IsMdlNodeSkin())
+    if (m_nShadow == 0 || IsMdlNodeSkin() || gpushadows == 0)
     {
         for (nFace = 0; nFace < m_pPostProcess->m_lFaces.m_nCount; nFace++)
         {
@@ -1839,16 +1843,16 @@ void MdlNodeTriMesh::PostProcessAsciiVertices()
                             Vector vFirst = m_pPostProcess->m_lPositions[other.m_pVertexIndices[0]];
                             Vector vSecond = m_pPostProcess->m_lPositions[other.m_pVertexIndices[1]];
                             Vector vThird = m_pPostProcess->m_lPositions[other.m_pVertexIndices[2]];
-                            vNormal += cross(vSecond - vFirst, vThird - vSecond);
+                            vNormal = vNormal + cross(vSecond - vFirst, vThird - vSecond);
                         }
                     }
-                    if (0.0f == magnitude(vNormal))
+                    if (0.0f != magnitude(vNormal))
                     {
-                        vNormal = xaxis;
+                        vNormal.Normalize();
                     }
                     else
                     {
-                        vNormal.Normalize();
+                        vNormal = xaxis;
                     }
                     m_pPostProcess->m_lFaces[nFace].m_pNormalIndices[nCorner] = m_pPostProcess->m_lNormals.m_nCount;
                     m_pPostProcess->m_lNormals.Add(vNormal);
@@ -1871,7 +1875,7 @@ void MdlNodeTriMesh::PostProcessAsciiVertices()
             m_pPostProcess->m_lNormals.Add(vNormal);
         }
     }
-    if (m_nShadow != 0 && !IsMdlNodeSkin())
+    if (m_nShadow != 0 && !IsMdlNodeSkin() && gpushadows != 0)
     {
         AddShadowFins();
     }
@@ -1884,7 +1888,7 @@ void MdlNodeTriMesh::PostProcessAsciiVertices()
         m_vMaximum = lstPositions[0];
     }
     int i;
-    for (i = 0; i < lstPositions.m_nCount; i++)
+    for (i = 0; i < m_pPostProcess->m_lPositions.m_nCount; i++)
     {
         Vector& vPosition = lstPositions[i];
         m_vMinimum.m_fX = m_vMinimum.m_fX < vPosition.m_fX ? m_vMinimum.m_fX : vPosition.m_fX;
@@ -1898,7 +1902,8 @@ void MdlNodeTriMesh::PostProcessAsciiVertices()
     m_vSphereCenter = vSum / (float)lstPositions.m_nCount;
     for (i = 0; i < m_pPostProcess->m_lPositions.m_nCount; i++)
     {
-        float fDistance = magnitude(m_pPostProcess->m_lPositions[i] - m_vSphereCenter);
+        Vector& vPosition = m_pPostProcess->m_lPositions[i];
+        float fDistance = magnitude(vPosition - m_vSphereCenter);
         if (fDistance > m_fSphereRadius)
         {
             m_fSphereRadius = fDistance;
