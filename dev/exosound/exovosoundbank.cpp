@@ -43,10 +43,7 @@ BOOL CVOSoundBank::Init(const CExoString& sConversation)
     m_pSoundBank = new CSoundBank;
     if (m_pSoundBank == NULL)
     {
-        if (m_pWaveBank != NULL)
-        {
-            delete m_pWaveBank;
-        }
+        delete m_pWaveBank;
         m_pWaveBank = NULL;
         return FALSE;
     }
@@ -56,28 +53,16 @@ BOOL CVOSoundBank::Init(const CExoString& sConversation)
     pBankData->m_pWaveBankData = m_pWaveBank->GetData();
     if (!m_pWaveBank->Activate(TRUE, sPath, TRUE))
     {
-        if (m_pSoundBank != NULL)
-        {
-            delete m_pSoundBank;
-        }
-        if (m_pWaveBank != NULL)
-        {
-            delete m_pWaveBank;
-        }
+        delete m_pSoundBank;
+        delete m_pWaveBank;
         m_pSoundBank = NULL;
         m_pWaveBank = NULL;
         return FALSE;
     }
     if (!m_pSoundBank->Activate(sPath, TRUE))
     {
-        if (m_pSoundBank != NULL)
-        {
-            delete m_pSoundBank;
-        }
-        if (m_pWaveBank != NULL)
-        {
-            delete m_pWaveBank;
-        }
+        delete m_pSoundBank;
+        delete m_pWaveBank;
         m_pSoundBank = NULL;
         m_pWaveBank = NULL;
         return FALSE;

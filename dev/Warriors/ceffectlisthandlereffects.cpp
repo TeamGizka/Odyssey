@@ -1247,9 +1247,9 @@ int CEffectListHandler::OnApplyEffectTransformation(CGameObject* pObject, CGameE
                 {
                     pCreature->AsCPlayerCreature()->SetTargetLock(TRUE);
                 }
-                pTable->GetINTEntry(nRow, CExoString("Appearance"), &nAppearance);
+                pTable->GetINTEntry(nRow, "Appearance", &nAppearance);
                 pCreature->SetStatus(STATUS_TRANSFORMED, TRUE, (unsigned int)-1, 2.0f);
-                CCrustEffect::Finish(pCreature->m_oidSelf, pCreature->m_pAppearance->m_nSpawnCrust, TRUE);
+                CCrustEffect::Finish(pCreature->m_oidSelf, pCreature->GetAppearance()->m_nSpawnCrust, TRUE);
                 CCrustEffect::PostponeAllEffects(pCreature->m_oidSelf);
             }
             int nVisualEffect = 0;
