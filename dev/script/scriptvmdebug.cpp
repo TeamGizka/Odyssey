@@ -145,8 +145,9 @@ BOOL CVirtualMachineDebuggerInstance::LoadDebugInfo(CVirtualMachineDebugLoader* 
     int nFunctionNames;
     int nVariables;
     int nLineNumbers;
-    if (sscanf(pLine, "%d %d %d %d %d", &nSourceFileNames, &nStructureDefines, &nFunctionNames, &nVariables,
-               &nLineNumbers) != 5)
+    int nHeaderRead = sscanf(pLine, "%d %d %d %d %d", &nSourceFileNames, &nStructureDefines, &nFunctionNames,
+                             &nVariables, &nLineNumbers);
+    if (nHeaderRead != 5)
     {
         return FALSE;
     }

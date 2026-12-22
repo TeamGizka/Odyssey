@@ -262,19 +262,19 @@ public:
     BOOL ReleaseDebugInfo();
     char* GetDebugInfoData()
     {
-        if (m_bLoaded)
+        if (!m_bLoaded)
         {
-            return m_pRes->GetNDBDataPtr();
+            return NULL;
         }
-        return NULL;
+        return m_pRes->GetNDBDataPtr();
     }
     unsigned long GetDebugInfoSize()
     {
-        if (m_bLoaded)
+        if (!m_bLoaded)
         {
-            return m_pRes->GetNDBSize();
+            return 0;
         }
-        return 0;
+        return m_pRes->GetNDBSize();
     }
 
     BOOL m_bLoaded;
