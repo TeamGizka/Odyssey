@@ -1118,12 +1118,12 @@ inline void CExoStreamingSoundSourceInternal::SetPosition(Vector vPosition)
     m_vPosition = vPosition;
 }
 #endif
-// PC 0x00470D50 GOG 0x00470E90
+// PC 0x00621C50 GOG 0x00621C20
 inline unsigned char CExoStreamingSoundSourceInternal::GetVolume()
 {
     return m_nVolume;
 }
-// PC 0x00621C50 GOG 0x00621C20
+// PC 0x00621C60 GOG 0x00621C20
 inline unsigned char CExoStreamingSoundSourceInternal::GetPriorityGroup()
 {
     return m_nPriorityGroup;

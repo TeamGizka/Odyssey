@@ -1213,7 +1213,7 @@ void CSWPartyTable::ClearInventory()
     }
     m_bInventoryDirty = 0;
 }
-// PC 0x00579AF0 GOG 0x00579B70 Xbox 0x001771D0
+// PC 0x00579A60 GOG 0x00579AE0 Xbox 0x001771D0
 CExoString CSWPartyTable::GetFilename(int nNPC)
 {
     CExoString sFilename;

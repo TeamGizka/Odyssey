@@ -310,7 +310,7 @@ bool CAurTexture::IsCubeMap()
     }
     return false;
 }
-// PC 0x004207B0 GOG 0x004207C0 Xbox 0x00295170
+// PC 0x00420260 GOG 0x00420270 Xbox 0x00295170
 unsigned char CAurTexture::IsFullyLoaded()
 {
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
@@ -323,7 +323,7 @@ unsigned char CAurTexture::IsFullyLoaded()
         return 0;
     }
 }
-// PC 0x00420260 GOG 0x00420270 Xbox 0x00295190
+// PC 0x00420280 GOG 0x00420290 Xbox 0x00295190
 unsigned char CAurTexture::IsProcessed()
 {
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
@@ -336,7 +336,7 @@ unsigned char CAurTexture::IsProcessed()
         return 0;
     }
 }
-// PC 0x00420280 GOG 0x00420290 Xbox 0x002951B0
+// PC 0x004202A0 GOG 0x004202B0 Xbox 0x002951B0
 unsigned char CAurTexture::IsTxiLoaded()
 {
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
@@ -505,7 +505,7 @@ bool CAurTexture::IsNormalMap()
     }
     return 0;
 }
-// PC 0x00420390 GOG 0x004203A0 Xbox 0x00295490
+// PC 0x004205D0 GOG 0x004205E0 Xbox 0x00295490
 unsigned char CAurTexture::IsUsingGlobalAlpha()
 {
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
@@ -557,7 +557,7 @@ char* CAurTexture::GetName()
         return NULL;
     }
 }
-// PC 0x00420770 GOG 0x00420780 Xbox 0x00295510
+// PC 0x00420650 GOG 0x00420660 Xbox 0x00295510
 int CAurTexture::GetFileRange()
 {
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
@@ -662,7 +662,7 @@ int CAurTexture::GetNumMipMaps()
         return 0;
     }
 }
-// PC 0x00420790 GOG 0x004207A0 Xbox 0x00295630
+// PC 0x00420770 GOG 0x00420780 Xbox 0x00295630
 int CAurTexture::GetNumX()
 {
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
@@ -675,7 +675,7 @@ int CAurTexture::GetNumX()
         return 0;
     }
 }
-// PC 0x00420810 GOG 0x00420820 Xbox 0x00295650
+// PC 0x00420790 GOG 0x004207A0 Xbox 0x00295650
 int CAurTexture::GetNumY()
 {
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
@@ -727,7 +727,7 @@ unsigned char CAurTexture::GetMapTexelsToPixels()
         return 0;
     }
 }
-// PC 0x00420650 GOG 0x00420660 Xbox 0x002956D0
+// PC 0x00420810 GOG 0x00420820 Xbox 0x002956D0
 int CAurTexture::GetClamp()
 {
     CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();

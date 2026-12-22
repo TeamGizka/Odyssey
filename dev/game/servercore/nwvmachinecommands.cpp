@@ -8211,7 +8211,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFortitudeSavingThrow(int nComman
                : ERROR_STACK_PUSH;
 }
 
-// PC 0x005CA3A0 GOG 0x005CA410 Xbox 0x0023A840
+// PC 0x005BB500 GOG 0x005BB570 Xbox 0x0023A840
 int CSWVirtualMachineCommands::ExecuteCommandGetGameDifficulty(int nCommand,
                                                                 int nArgs)
 {
@@ -18242,7 +18242,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetGalaxyMapPlanetSelectable(
     return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
 }
 
-// PC 0x005BB500 GOG 0x005BB570 Xbox 0x00248220
+// PC 0x005CA3A0 GOG 0x005CA410 Xbox 0x00248220
 int CSWVirtualMachineCommands::ExecuteCommandGetGalaxyMapSelectedPlanet(
     int nCommand, int nArgs)
 {

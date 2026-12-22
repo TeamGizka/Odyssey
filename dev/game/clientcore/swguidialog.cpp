@@ -935,7 +935,7 @@ void CSWGuiDialogComputer::SetReplies(int nCount, CExoString* pReplies,
     UpdateSkills();
 }
 
-// PC 0x007088F0 GOG 0x00708630 Xbox 0x000E84E0
+// PC 0x0070E0E0 GOG 0x0070D200 Xbox 0x000E84E0
 void CSWGuiDialogComputer::OnPanelAdded()
 {
     m_pSound->Play();
@@ -944,7 +944,7 @@ void CSWGuiDialogComputer::OnPanelAdded()
 #endif
 }
 
-// PC 0x0070A8A0 GOG 0x0070A5E0 Xbox 0x000E84F0
+// PC 0x0070E100 GOG 0x0070D220 Xbox 0x000E84F0
 void CSWGuiDialogComputer::OnPanelRemoved()
 {
     m_pSound->Stop();

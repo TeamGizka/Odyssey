@@ -2505,7 +2505,7 @@ void CSWGuiOptionsFeedback::OnEnterSlot(CSWGuiControl* pControl)
     SetDescription(pControl->m_nIndex);
 #endif
 }
-// PC 0x007538F0 GOG 0x00754070
+// PC 0x007542E0 GOG 0x007540F0
 void CSWGuiOptionsMain::OnSoundOpt(CSWGuiControl* pControl)
 {
     int bSelected = pControl->m_bSelected;
@@ -3108,7 +3108,7 @@ CSWGuiOptionsSound::CSWGuiOptionsSound(CSWGuiManager* pManager)
 }
 
 #ifndef _XBOX
-// PC 0x00752800 GOG 0x00751100
+// PC 0x00753870 GOG 0x00752D70
 void CSWGuiOptionsSound::OnAdvanced(CSWGuiControl* pControl)
 {
     int bSelected = pControl->m_bSelected;

@@ -435,7 +435,7 @@ BOOL CTwoDimArrays::Load2DArrays_AppearanceSounds()
     EXOXBOXASSERT(COL2DA_APPEARANCESOUNDS_WEAPON != -1);
     return TRUE;
 }
-// PC 0x0060F640 GOG 0x0060EFA0 Xbox 0x000AB5E0
+// PC 0x0060F570 GOG 0x0060EED0 Xbox 0x000AB5E0
 BOOL CTwoDimArrays::Load2DArrays_Gender()
 {
     m_pGender = new C2DA("GENDER", 0);
@@ -448,7 +448,7 @@ BOOL CTwoDimArrays::Load2DArrays_Gender()
     EXOXBOXASSERT(COL2DA_GENDER_GENDER != -1);
     return TRUE;
 }
-// PC 0x0060F570 GOG 0x0060EED0 Xbox 0x000AB670
+// PC 0x0060F640 GOG 0x0060EFA0 Xbox 0x000AB670
 BOOL CTwoDimArrays::Load2DArrays_SurfaceMaterial()
 {
     m_pSurfaceMaterial = new C2DA("SURFACEMAT", 0);
@@ -836,61 +836,61 @@ BOOL CTwoDimArrays::Load2DArrays_PlaceableSounds()
 #endif
     return TRUE;
 }
-// PC 0x006106E0 GOG 0x00610040 Xbox 0x000A9520
+// PC 0x006105A0 GOG 0x0060FF00 Xbox 0x000A9520
 int CTwoDimArrays::Load2DArrays_AreaTransition()
 {
     m_pAreaTransition = new C2DA("Loadscreens", 0);
     return m_pAreaTransition != 0 && m_pAreaTransition->Load2DArray() != 0;
 }
-// PC 0x00610780 GOG 0x006100E0 Xbox 0x000A9570
+// PC 0x00610640 GOG 0x0060FFA0 Xbox 0x000A9570
 int CTwoDimArrays::Load2DArrays_IPRPMelee()
 {
     m_pIPRPMelee = new C2DA("IPRP_MeleeCost", 0);
     return m_pIPRPMelee != 0 && m_pIPRPMelee->Load2DArray() != 0;
 }
-// PC 0x006105A0 GOG 0x0060FF00 Xbox 0x000A95C0
+// PC 0x006106E0 GOG 0x00610040 Xbox 0x000A95C0
 int CTwoDimArrays::Load2DArrays_ItemPropDef()
 {
     m_pItemPropDef = new C2DA("ItemPropDef", 0);
     return m_pItemPropDef != 0 && m_pItemPropDef->Load2DArray() != 0;
 }
-// PC 0x00610640 GOG 0x0060FFA0 Xbox 0x000A9610
+// PC 0x00610780 GOG 0x006100E0 Xbox 0x000A9610
 int CTwoDimArrays::Load2DArrays_Portrait()
 {
     m_pPortrait = new C2DA("Portraits", 0);
     return m_pPortrait != 0 && m_pPortrait->Load2DArray() != 0;
 }
-// PC 0x00611860 GOG 0x006111C0 Xbox 0x000A9660
+// PC 0x00610820 GOG 0x00610180 Xbox 0x000A9660
 int CTwoDimArrays::Load2DArrays_IPRPDamage()
 {
     m_pIPRPDamage = new C2DA("IPRP_DAMAGECOST", 0);
     return m_pIPRPDamage != 0 && m_pIPRPDamage->Load2DArray() != 0;
 }
-// PC 0x006112C0 GOG 0x00610C20 Xbox 0x000A96B0
+// PC 0x006108C0 GOG 0x00610220 Xbox 0x000A96B0
 int CTwoDimArrays::Load2DArrays_Traps()
 {
     m_pTraps = new C2DA("Traps", 0);
     return m_pTraps != 0 && m_pTraps->Load2DArray() != 0;
 }
-// PC 0x006108C0 GOG 0x00610220 Xbox 0x000A9700
+// PC 0x00610960 GOG 0x006102C0 Xbox 0x000A9700
 int CTwoDimArrays::Load2DArrays_LightColor()
 {
     m_pLightColor = new C2DA("LightColor", 0);
     return m_pLightColor != 0 && m_pLightColor->Load2DArray() != 0;
 }
-// PC 0x00610960 GOG 0x006102C0 Xbox 0x000A9750
+// PC 0x00610A00 GOG 0x00610360 Xbox 0x000A9750
 int CTwoDimArrays::Load2DArrays_Cursor()
 {
     m_pCursor = new C2DA("cursors", 0);
     return m_pCursor != 0 && m_pCursor->Load2DArray() != 0;
 }
-// PC 0x00610A00 GOG 0x00610360 Xbox 0x000A97A0
+// PC 0x00610AA0 GOG 0x00610400 Xbox 0x000A97A0
 int CTwoDimArrays::Load2DArrays_AmbientMusic()
 {
     m_pAmbientMusic = new C2DA("AmbientMusic", 0);
     return m_pAmbientMusic != 0 && m_pAmbientMusic->Load2DArray() != 0;
 }
-// PC 0x00610AA0 GOG 0x00610400 Xbox 0x000A97F0
+// PC 0x00610B40 GOG 0x006104A0 Xbox 0x000A97F0
 int CTwoDimArrays::Load2DArrays_AmbientSound()
 {
     m_pAmbientSound = new C2DA("AmbientSound", 0);
@@ -958,69 +958,69 @@ int CTwoDimArrays::Load2DArrays_Keymap()  // PC 0x00610DC0 GOG 0x00610720
     m_pKeymap = new C2DA("keymap", 0);
     return m_pKeymap != 0 && m_pKeymap->Load2DArray() != 0;
 }
-// PC 0x00610E60 GOG 0x006107C0
+// PC 0x00610F00 GOG 0x00610860
 int CTwoDimArrays::Load2DArrays_BindableKey()
 {
     m_pBindableKey = new C2DA("BindableKeys", 0);
     return m_pBindableKey != 0 && m_pBindableKey->Load2DArray() != 0;
 }
 #endif
-// PC 0x00610F00 GOG 0x00610860 Xbox 0x000A9890
+// PC 0x00610FA0 GOG 0x00610900 Xbox 0x000A9890
 int CTwoDimArrays::Load2DArrays_CameraStyle()
 {
     m_pCameraStyle = new C2DA("CameraStyle", 0);
     return m_pCameraStyle != 0 && m_pCameraStyle->Load2DArray() != 0;
 }
-// PC 0x00612D30 GOG 0x00612690 Xbox 0x000A98E0
+// PC 0x00611040 GOG 0x006109A0 Xbox 0x000A98E0
 int CTwoDimArrays::Load2DArrays_Tutorial()
 {
     m_pTutorial = new C2DA("tutorial", 0);
     return m_pTutorial != 0 && m_pTutorial->Load2DArray() != 0;
 }
-// PC 0x00611040 GOG 0x006109A0 Xbox 0x000A9930
+// PC 0x006110E0 GOG 0x00610A40 Xbox 0x000A9930
 int CTwoDimArrays::Load2DArrays_DifficultyOptions()
 {
     m_pDifficultyOptions = new C2DA("difficultyopt", 0);
     return m_pDifficultyOptions != 0 &&
            m_pDifficultyOptions->Load2DArray() != 0;
 }
-// PC 0x006110E0 GOG 0x00610A40 Xbox 0x000A9980
+// PC 0x00611180 GOG 0x00610AE0 Xbox 0x000A9980
 int CTwoDimArrays::Load2DArrays_Gamma()
 {
     m_pGamma = new C2DA("gamma", 0);
     return m_pGamma != 0 && m_pGamma->Load2DArray() != 0;
 }
-// PC 0x00611180 GOG 0x00610AE0 Xbox 0x000A99D0
+// PC 0x00611220 GOG 0x00610B80 Xbox 0x000A99D0
 int CTwoDimArrays::Load2DArrays_StateScripts()
 {
     m_pStateScripts = new C2DA("StateScripts", 0);
     return m_pStateScripts != 0 && m_pStateScripts->Load2DArray() != 0;
 }
-// PC 0x00611360 GOG 0x00610CC0 Xbox 0x000A9A30
+// PC 0x006112C0 GOG 0x00610C20 Xbox 0x000A9A30
 int CTwoDimArrays::Load2DArrays_Poison()
 {
     m_pPoison = new C2DA("poison", 0);
     return m_pPoison != 0 && m_pPoison->Load2DArray() != 0;
 }
-// PC 0x00611400 GOG 0x00610D60 Xbox 0x000A9A90
+// PC 0x00611360 GOG 0x00610CC0 Xbox 0x000A9A90
 int CTwoDimArrays::Load2DArrays_Disease()
 {
     m_pDisease = new C2DA("disease", 0);
     return m_pDisease != 0 && m_pDisease->Load2DArray() != 0;
 }
-// PC 0x006114A0 GOG 0x00610E00 Xbox 0x000A9AF0
+// PC 0x00611400 GOG 0x00610D60 Xbox 0x000A9AF0
 int CTwoDimArrays::Load2DArrays_RepAdjustments()
 {
     m_pRepAdjustments = new C2DA("RepAdjust", 0);
     return m_pRepAdjustments != 0 && m_pRepAdjustments->Load2DArray() != 0;
 }
-// PC 0x00611540 GOG 0x00610EA0 Xbox 0x000A9B50
+// PC 0x006114A0 GOG 0x00610E00 Xbox 0x000A9B50
 int CTwoDimArrays::Load2DArrays_FractionalCR()
 {
     m_pFractionalCR = new C2DA("FractionalCR", 0);
     return m_pFractionalCR != 0 && m_pFractionalCR->Load2DArray() != 0;
 }
-// PC 0x00611720 GOG 0x00611080 Xbox 0x000A9BB0
+// PC 0x00611540 GOG 0x00610EA0 Xbox 0x000A9BB0
 int CTwoDimArrays::Load2DArrays_EncounterDifficulty()
 {
     m_pEncounterDifficulty = new C2DA("EncDifficulty", 0);
@@ -1043,7 +1043,7 @@ BOOL CTwoDimArrays::Load2DArrays_Regeneration()
     }
     return TRUE;
 }
-// PC 0x00611AE0 GOG 0x00611440 Xbox 0x000A9CD0
+// PC 0x00611720 GOG 0x00611080 Xbox 0x000A9CD0
 int CTwoDimArrays::Load2DArrays_XpBase()
 {
     m_pXpBase = new C2DA("XPTable", 0);
@@ -1056,43 +1056,43 @@ int CTwoDimArrays::Load2DArrays_IPRPMonsterDamage()
     return m_pIPRPMonsterDamage != 0 &&
            m_pIPRPMonsterDamage->Load2DArray() != 0;
 }
-// PC 0x00611900 GOG 0x00611260 Xbox 0x000A9D90
+// PC 0x00611860 GOG 0x006111C0 Xbox 0x000A9D90
 int CTwoDimArrays::Load2DArrays_IPRPBonusCost()
 {
     m_pIPRPBonusCost = new C2DA("IPRP_BONUSCOST", 0);
     return m_pIPRPBonusCost != 0 && m_pIPRPBonusCost->Load2DArray() != 0;
 }
-// PC 0x006119A0 GOG 0x00611300 Xbox 0x000A9DF0
+// PC 0x00611900 GOG 0x00611260 Xbox 0x000A9DF0
 int CTwoDimArrays::Load2DArrays_IPRPSRCost()
 {
     m_pIPRPSRCost = new C2DA("IPRP_SRCOST", 0);
     return m_pIPRPSRCost != 0 && m_pIPRPSRCost->Load2DArray() != 0;
 }
-// PC 0x00611A40 GOG 0x006113A0 Xbox 0x000A9E50
+// PC 0x006119A0 GOG 0x00611300 Xbox 0x000A9E50
 int CTwoDimArrays::Load2DArrays_IPRPNeg5Cost()
 {
     m_pIPRPNeg5Cost = new C2DA("IPRP_NEG5COST", 0);
     return m_pIPRPNeg5Cost != 0 && m_pIPRPNeg5Cost->Load2DArray() != 0;
 }
-// PC 0x00611B80 GOG 0x006114E0 Xbox 0x000A9EB0
+// PC 0x00611A40 GOG 0x006113A0 Xbox 0x000A9EB0
 int CTwoDimArrays::Load2DArrays_Ranges()
 {
     m_pRanges = new C2DA("Ranges", 0);
     return m_pRanges != 0 && m_pRanges->Load2DArray() != 0;
 }
-// PC 0x00611C20 GOG 0x00611580 Xbox 0x000A9F10
+// PC 0x00611AE0 GOG 0x00611440 Xbox 0x000A9F10
 int CTwoDimArrays::Load2DArrays_OnHit()
 {
     m_pOnHit = new C2DA("IPRP_ONHIT", 0);
     return m_pOnHit != 0 && m_pOnHit->Load2DArray() != 0;
 }
-// PC 0x00612240 GOG 0x00611BA0 Xbox 0x000A9F70
+// PC 0x00611B80 GOG 0x006114E0 Xbox 0x000A9F70
 int CTwoDimArrays::Load2DArrays_OnHitDuration()
 {
     m_pOnHitDuration = new C2DA("IPRP_ONHITDUR", 0);
     return m_pOnHitDuration != 0 && m_pOnHitDuration->Load2DArray() != 0;
 }
-// PC 0x00612080 GOG 0x006119E0 Xbox 0x000A9FD0
+// PC 0x00611C20 GOG 0x00611580 Xbox 0x000A9FD0
 int CTwoDimArrays::Load2DArrays_DamageHitVisual()
 {
     m_pDamageHitVisual = new C2DA("DamageHitVisual", 0);
@@ -1223,37 +1223,37 @@ BOOL CTwoDimArrays::Load2DArrays_ForceAdjust()
 #endif
     return TRUE;
 }
-// PC 0x006122E0 GOG 0x00611C40 Xbox 0x000AA090
+// PC 0x00612240 GOG 0x00611BA0 Xbox 0x000AA090
 int CTwoDimArrays::Load2DArrays_GameEffects()
 {
     m_pGameEffects = new C2DA("GameEffects", 0);
     return m_pGameEffects != 0 && m_pGameEffects->Load2DArray() != 0;
 }
-// PC 0x00612380 GOG 0x00611CE0 Xbox 0x000AA0F0
+// PC 0x006122E0 GOG 0x00611C40 Xbox 0x000AA0F0
 int CTwoDimArrays::Load2DArrays_Repute()
 {
     m_pRepute = new C2DA("Repute", 0);
     return m_pRepute != 0 && m_pRepute->Load2DArray() != 0;
 }
-// PC 0x00612420 GOG 0x00611D80 Xbox 0x000AA150
+// PC 0x00612380 GOG 0x00611CE0 Xbox 0x000AA150
 int CTwoDimArrays::Load2DArrays_WeaponDischarge()
 {
     m_pWeaponDischarge = new C2DA("WeaponDischarge", 0);
     return m_pWeaponDischarge != 0 && m_pWeaponDischarge->Load2DArray() != 0;
 }
-// PC 0x006124C0 GOG 0x00611E20 Xbox 0x000AA1B0
+// PC 0x00612420 GOG 0x00611D80 Xbox 0x000AA1B0
 int CTwoDimArrays::Load2DArrays_DroidDischarge()
 {
     m_pDroidDischarge = new C2DA("DroidDischarge", 0);
     return m_pDroidDischarge != 0 && m_pDroidDischarge->Load2DArray() != 0;
 }
-// PC 0x00612560 GOG 0x00611EC0 Xbox 0x000AA210
+// PC 0x006124C0 GOG 0x00611E20 Xbox 0x000AA210
 int CTwoDimArrays::Load2DArrays_PlotXP()
 {
     m_pPlotXP = new C2DA("Plot", 0);
     return m_pPlotXP != 0 && m_pPlotXP->Load2DArray() != 0;
 }
-// PC 0x00610FA0 GOG 0x00610900 Xbox 0x000AA270
+// PC 0x00612560 GOG 0x00611EC0 Xbox 0x000AA270
 int CTwoDimArrays::Load2DArrays_CombatAnimations()
 {
     m_pCombatAnimations = new C2DA("CombatAnimations", 0);
@@ -1297,73 +1297,73 @@ int CTwoDimArrays::Load2DArrays_NPC()  // Xbox 0x000AA2D0
     m_pNPC = new C2DA("NPC", 0);
     return m_pNPC != 0 && m_pNPC->Load2DArray() != 0;
 }
-// PC 0x00612790 GOG 0x006120F0 Xbox 0x000AA330
+// PC 0x00612830 GOG 0x00612190 Xbox 0x000AA330
 int CTwoDimArrays::Load2DArrays_Spells()
 {
     m_pSpells = new C2DA("Spells", 0);
     return m_pSpells != 0 && m_pSpells->Load2DArray() != 0;
 }
-// PC 0x00612830 GOG 0x00612190 Xbox 0x000AA390
+// PC 0x006128D0 GOG 0x00612230 Xbox 0x000AA390
 int CTwoDimArrays::Load2DArrays_Feat()
 {
     m_pFeat = new C2DA("Feat", 0);
     return m_pFeat != 0 && m_pFeat->Load2DArray() != 0;
 }
-// PC 0x006128D0 GOG 0x00612230 Xbox 0x000AA3F0
+// PC 0x00612970 GOG 0x006122D0 Xbox 0x000AA3F0
 int CTwoDimArrays::Load2DArrays_Formations()
 {
     m_pFormations = new C2DA("Formations", 0);
     return m_pFormations != 0 && m_pFormations->Load2DArray() != 0;
 }
-// PC 0x00612970 GOG 0x006122D0 Xbox 0x000AA450
+// PC 0x00612A10 GOG 0x00612370 Xbox 0x000AA450
 int CTwoDimArrays::Load2DArrays_GrenadeSound()
 {
     m_pGrenadeSound = new C2DA("GrenadeSND", 0);
     return m_pGrenadeSound != 0 && m_pGrenadeSound->Load2DArray() != 0;
 }
-// PC 0x00612A10 GOG 0x00612370 Xbox 0x000AA4B0
+// PC 0x00612AB0 GOG 0x00612410 Xbox 0x000AA4B0
 int CTwoDimArrays::Load2DArrays_Planetary()
 {
     m_pJournal = new C2DA("Planetary", 0);
     return m_pJournal != 0 && m_pJournal->Load2DArray() != 0;
 }
-// PC 0x00612AB0 GOG 0x00612410 Xbox 0x000AA510
+// PC 0x00612B50 GOG 0x006124B0 Xbox 0x000AA510
 int CTwoDimArrays::Load2DArrays_FeedBackText()
 {
     m_pFeedBackText = new C2DA("FeedBackText", 0);
     return m_pFeedBackText != 0 && m_pFeedBackText->Load2DArray() != 0;
 }
-// PC 0x00612B50 GOG 0x006124B0 Xbox 0x000AA570
+// PC 0x00612BF0 GOG 0x00612550 Xbox 0x000AA570
 int CTwoDimArrays::Load2DArrays_ForceShields()
 {
     m_pForceShields = new C2DA("ForceShields", 0);
     return m_pForceShields != 0 && m_pForceShields->Load2DArray() != 0;
 }
-// PC 0x00610820 GOG 0x00610180 Xbox 0x000AA5D0
+// PC 0x00612C90 GOG 0x006125F0 Xbox 0x000AA5D0
 int CTwoDimArrays::Load2DArrays_Heads()
 {
     m_pHeads = new C2DA("Heads", 0);
     return m_pHeads != 0 && m_pHeads->Load2DArray() != 0;
 }
-// PC 0x00612C90 GOG 0x006125F0 Xbox 0x000AA630
+// PC 0x00612D30 GOG 0x00612690 Xbox 0x000AA630
 int CTwoDimArrays::Load2DArrays_ItemValues()
 {
     m_pItemValues = new C2DA("ItemValue", 0);
     return m_pItemValues != 0 && m_pItemValues->Load2DArray() != 0;
 }
-// PC 0x00612BF0 GOG 0x00612550 Xbox 0x000AA690
+// PC 0x00612DD0 GOG 0x00612730 Xbox 0x000AA690
 int CTwoDimArrays::Load2DArrays_VideoEffects()
 {
     m_pVideoEffects = new C2DA("VideoEffects", 0);
     return m_pVideoEffects != 0 && m_pVideoEffects->Load2DArray() != 0;
 }
-// PC 0x00612DD0 GOG 0x00612730 Xbox 0x000AA6F0
+// PC 0x00612E70 GOG 0x006127D0 Xbox 0x000AA6F0
 int CTwoDimArrays::Load2DArrays_Movies()
 {
     m_pMovies2DA = new C2DA("Movies", 0);
     return m_pMovies2DA != 0 && m_pMovies2DA->Load2DArray() != 0;
 }
-// PC 0x00613090 GOG 0x006129F0 Xbox 0x000AA750
+// PC 0x00612F10 GOG 0x00612870 Xbox 0x000AA750
 BOOL CTwoDimArrays::Load2DArrays_EffectIcon()
 {
     m_pEffectIcon = new C2DA("EffectIcon", 0);
@@ -1379,7 +1379,7 @@ BOOL CTwoDimArrays::Load2DArrays_EffectIcon()
     }
     return TRUE;
 }
-// PC 0x00612F10 GOG 0x00612870 Xbox 0x000AA7C0
+// PC 0x00612FD0 GOG 0x00612930 Xbox 0x000AA7C0
 BOOL CTwoDimArrays::Load2DArrays_RemoveFXOnDeath()
 {
     m_pRemoveFXOnDeath = new C2DA("removefxondeath", 0);

@@ -2831,7 +2831,7 @@ void CSWSCreatureStats::SetCONBase(unsigned char nValue, BOOL bUpdate)
             pCreature->GetMaxHitPoints(1));
     }
 }
-// PC 0x005F4B10 GOG 0x005F4AF0 Xbox 0x001C0D00
+// PC 0x005F4A90 GOG 0x005F4A70 Xbox 0x001C0D00
 void CSWSCreatureStats::SetINTBase(unsigned char nScore)
 {
     m_nIntelligenceBase = nScore;
@@ -2845,7 +2845,7 @@ void CSWSCreatureStats::SetWISBase(unsigned char nScore)
     UpdateWISModifier();
     AdjustSpellUsesPerDay();
 }
-// PC 0x005F4A90 GOG 0x005F4A70 Xbox 0x001C0D80
+// PC 0x005F4B10 GOG 0x005F4AF0 Xbox 0x001C0D80
 void CSWSCreatureStats::SetCHABase(unsigned char nScore)
 {
     m_nCharismaBase = nScore;

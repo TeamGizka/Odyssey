@@ -1308,7 +1308,7 @@ int CClientExoApp::LoadOptions(BOOL bSetAntiAliasing)
     return m_pcExoAppInternal->LoadOptions(bSetAntiAliasing);
 }
 #endif
-// PC 0x00639230 GOG 0x00639130 Xbox 0x0001AD80
+// PC 0x00639240 GOG 0x00639140 Xbox 0x0001AD80
 int CClientExoApp::ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
                                                           unsigned char nPartyMembers)
 {
