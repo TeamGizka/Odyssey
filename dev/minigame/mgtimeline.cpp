@@ -29,29 +29,29 @@
 bool ReadNextTimeLineEntry(int& nPosition, int nSize, const char* pData, char* sLine)
 {
     int nLength = 0;
-    char cNext = pData[nPosition];
-
-    while (cNext != '\n' && cNext != '\r')
+    char cNext;
+    while (true)
     {
+        cNext = pData[nPosition];
+        if (cNext == '\n' || cNext == '\r')
+        {
+            break;
+        }
         sLine[nLength++] = cNext;
-
-        if (++nPosition >= nSize)
+        nPosition++;
+        if (nPosition >= nSize)
         {
             sLine[nLength] = '\0';
             return false;
         }
-
-        cNext = pData[nPosition];
     }
 
     sLine[nLength] = '\0';
     cNext = pData[++nPosition];
-
     if (cNext == '\r' || cNext == '\n')
     {
         nPosition++;
     }
-
     return true;
 }
 
@@ -65,9 +65,9 @@ int TokenizeTimeLineEntry(char* sLine, char* sTokens)
     {
         if (nNumTokens < MG_MAX_TIMELINE_TOKENS)
         {
-            safestrcpy(sTokens + MG_TIMELINE_TOKEN_SIZE * nNumTokens++, sToken, MG_TIMELINE_TOKEN_SIZE);
+            int nToken = nNumTokens++;
+            safestrcpy(sTokens + MG_TIMELINE_TOKEN_SIZE * nToken, sToken, MG_TIMELINE_TOKEN_SIZE);
         }
-
         sToken = strtok(NULL, " \t");
     }
 

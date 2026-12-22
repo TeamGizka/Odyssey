@@ -1221,21 +1221,25 @@ void CMGSpiritBoss::Update(float fDeltaTime)
 bool CMGSpiritBoss::TakeDamage(int nDamage)
 {
     bool bKilled = false;
+    bool bBallActive = false;
     for (int nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
     {
-        int nState = m_apBalls[nBall]->m_nState;
-        if (nState == MGOBJECT_STATE_SPAWNING || nState == MGOBJECT_STATE_ACTIVE || nState == MGOBJECT_STATE_INVULNERABLE)
+        CMGSpiritBossBall* pBall = m_apBalls[nBall];
+        if (pBall->m_nState == MGOBJECT_STATE_SPAWNING || pBall->m_nState == MGOBJECT_STATE_ACTIVE || pBall->m_nState == MGOBJECT_STATE_INVULNERABLE)
         {
-            return bKilled;
+            bBallActive = true;
+            break;
         }
     }
-
-    bKilled = CMGEndBoss::TakeDamage(nDamage);
-    if (bKilled)
+    if (!bBallActive)
     {
-        for (int nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
+        bKilled = CMGEndBoss::TakeDamage(nDamage);
+        if (bKilled)
         {
-            m_apBalls[nBall]->TakeDamage(0x40000000);
+            for (int nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
+            {
+                m_apBalls[nBall]->TakeDamage(0x40000000);
+            }
         }
     }
     return bKilled;

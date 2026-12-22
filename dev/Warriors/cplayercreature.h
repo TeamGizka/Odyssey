@@ -24,7 +24,7 @@ class CInputTypeManager;
 class CCamTransitionManager; class CCameraKingdom; class CCameraTrackFollower; class CCameraFirstPerson; class CFlyCamera; class CCameraTransition; class CCutsceneCamera;
 
 #define PLAYER_NUM_HENCHMEN 13
-
+#define PLAYER_STAT_DEBUG   0
 // the player's own stats, after the creature's (STAT_)
 #define STAT_BODY       4
 #define STAT_MIND       5
@@ -357,7 +357,7 @@ public:
     int GetHenchmanUnavailableMessage(int);
     int GetNumFollowersAttained();
     int GetValidStyleDescriptor(int);
-    void LogPlayerStat(const CExoString& sStat, int nValue) {}
+    void LogPlayerStat(const CExoString& sStat, int nValue) { if (PLAYER_STAT_DEBUG) { OutputDebugString(sStat.CStr()); } }
     int RecommendedLevelUp(int);
     int RestorePrevCameraBehavior(CCameraParameters*);
     int SetExploreCombatState(int);
