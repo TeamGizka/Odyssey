@@ -12,6 +12,7 @@
 #include "aurcamera.h"
 #include "aurlightmanager.h"
 #include "aurshadowmanager.h"
+#include "aurdraw.h"
 
 #include <string.h>
 #include <stdlib.h>
@@ -839,6 +840,7 @@ CAurObject* Gob::HitCheckPart(CAurPart* pPart, Vector vStart, Vector vEnd, Vecto
 
     int nHit = 0;
     vStart = -m_qOrientation * (vStart - m_vPosition);
+    AurDrawLine(vEnd, -vStart);
     vEnd = -m_qOrientation * (vEnd - m_vPosition);
     if (!SphereIntersect(vStart, vEnd, m_vMinimumBoundingSphere, m_fReserved1E8))
     {
@@ -849,6 +851,7 @@ CAurObject* Gob::HitCheckPart(CAurPart* pPart, Vector vStart, Vector vEnd, Vecto
         nHit = 1;
         vEnd = m_vPosition + m_qOrientation * vEnd;
         pInfo->m_vOutputPosition = vEnd;
+        AurDrawLine(vEnd, Vector(0.0f, 0.0f, 1.0f));
         pInfo->m_vOutputNormal = m_qOrientation * pInfo->m_vOutputNormal;
         if (pHit)
         {
@@ -3463,6 +3466,7 @@ CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pI
         }
         pInfo->m_vOutputPosition = vLocalEnd;
         pInfo->m_vOutputNormal = m_qOrientation * pInfo->m_vOutputNormal;
+        AurDrawLine(vEnd - vStart, Vector(0.0f, 0.0f, 1.0f));
         if (pHit)
         {
             *pHit = vLocalEnd;
