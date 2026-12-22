@@ -848,127 +848,133 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
     }
 
     CResGFF* pGFF = new CResGFF();
-    if (pGFF->CreateGFFFile(&cTopStruct, "SAV "))
+    if (!pGFF->CreateGFFFile(&cTopStruct, "SAV "))
     {
-        pGFF->AddStructToStruct(&cCampaignStruct, &cTopStruct, "Campaign", 0);
-        if (g_pAppBase->m_nVersion)
+        goto Failed;
+    }
+    pGFF->AddStructToStruct(&cCampaignStruct, &cTopStruct, "Campaign", 0);
+    if (g_pAppBase->m_nVersion)
+    {
+        pGFF->WriteFieldDWORD(&cCampaignStruct, g_pAppBase->m_nVersion, "Version");
+    }
+    pGFF->WriteFieldCResRef(&cCampaignStruct, m_cResRef, "ResRef");
+    pGFF->WriteFieldVector(&cCampaignStruct, m_pCamera->GetPosition(), "CameraPos", Vector(0.0f, 0.0f, 0.0f));
+    pGFF->WriteFieldQuaternion(&cCampaignStruct, m_pCamera->GetOrientation(), "CameraOrient", Quaternion());
+    pGFF->WriteFieldDWORD(&cCampaignStruct, m_nHintNum, "HintNum", 0);
+    pGFF->WriteFieldDWORD(&cCampaignStruct, m_nLoadHintOverride, "HintOverride", (unsigned int)-1);
+    pGFF->WriteFieldBYTE(&cCampaignStruct, m_nCountYPound, "CountYPound", 1);
+    pGFF->WriteFieldINT(&cCampaignStruct, m_nInGameLoopTab, "LastRing", 0);
+
+    unsigned long nCalendarDay;
+    unsigned long nTimeOfDay;
+    g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    pGFF->WriteFieldDWORD(&cCampaignStruct, nCalendarDay, "WTCalendar");
+    pGFF->WriteFieldDWORD(&cCampaignStruct, nTimeOfDay, "WTTimeOf");
+    pGFF->WriteFieldDWORD64(&cCampaignStruct, GetPlayedTime(), "TimePlayed", 0);
+    pGFF->WriteFieldDWORD(&cCampaignStruct, m_nReserved416, "Chapter", 1);
+    pGFF->WriteFieldDWORD(&cCampaignStruct, m_nMinCombatDifficulty, "MinCombatDiff");
+    pGFF->WriteFieldDWORD(&cCampaignStruct, g_pExoBase->m_nRandomSeed, "RandomSeed");
+    m_cVarTable.SaveVarTable(pGFF, &cCampaignStruct);
+    g_pRules->m_cFactions.SaveOverrideList(pGFF);
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
+    {
+        pGFF->WriteFieldINT(&cCampaignStruct, ((CPanelAreaMiniMap*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->GetMapMode(), "MinimapMode", 0);
+    }
+
+    if (!pGFF->AddList(&cAreaList, &cTopStruct, "AreaList"))
+    {
+        goto Failed;
+    }
+    for (int nArea = 0; nArea < m_aAreaCache.GetSize(); nArea++)
+    {
+        if (!pGFF->AddListElement(&cAreaStruct, &cAreaList, 0))
         {
-            pGFF->WriteFieldDWORD(&cCampaignStruct, g_pAppBase->m_nVersion, "Version");
+            goto Failed;
         }
-        pGFF->WriteFieldCResRef(&cCampaignStruct, m_cResRef, "ResRef");
-        pGFF->WriteFieldVector(&cCampaignStruct, m_pCamera->GetPosition(), "CameraPos", Vector(0.0f, 0.0f, 0.0f));
-        pGFF->WriteFieldQuaternion(&cCampaignStruct, m_pCamera->GetOrientation(), "CameraOrient", Quaternion());
-        pGFF->WriteFieldDWORD(&cCampaignStruct, m_nHintNum, "HintNum", 0);
-        pGFF->WriteFieldDWORD(&cCampaignStruct, m_nLoadHintOverride, "HintOverride", (unsigned int)-1);
-        pGFF->WriteFieldBYTE(&cCampaignStruct, m_nCountYPound, "CountYPound", 1);
-        pGFF->WriteFieldINT(&cCampaignStruct, m_nInGameLoopTab, "LastRing", 0);
+        pGFF->WriteFieldCResRef(&cAreaStruct, m_aAreaCache[nArea].m_cResRef, "ResRef");
+        pGFF->WriteFieldCExoString(&cAreaStruct, m_aAreaCache[nArea].m_sTag, "Tag", "");
+        pGFF->WriteFieldCExoLocString(&cAreaStruct, m_aAreaCache[nArea].m_lsName, "AreaName", CExoLocString());
+        pGFF->WriteFieldWORD(&cAreaStruct, m_aAreaCache[nArea].m_nState, "AreaState", 3);
+        pGFF->WriteFieldDWORD(&cAreaStruct, m_aAreaCache[nArea].m_nVisits, "AreaVisits", 0);
+        pGFF->WriteFieldDWORD(&cAreaStruct, m_aAreaCache[nArea].m_nHintsUsed, "HintsUsed", 0);
+    }
 
-        unsigned long nCalendarDay;
-        unsigned long nTimeOfDay;
-        g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-        pGFF->WriteFieldDWORD(&cCampaignStruct, nCalendarDay, "WTCalendar");
-        pGFF->WriteFieldDWORD(&cCampaignStruct, nTimeOfDay, "WTTimeOf");
-        pGFF->WriteFieldDWORD64(&cCampaignStruct, GetPlayedTime(), "TimePlayed", 0);
-        pGFF->WriteFieldDWORD(&cCampaignStruct, m_nReserved416, "Chapter", 1);
-        pGFF->WriteFieldDWORD(&cCampaignStruct, m_nMinCombatDifficulty, "MinCombatDiff");
-        pGFF->WriteFieldDWORD(&cCampaignStruct, g_pExoBase->m_nRandomSeed, "RandomSeed");
-        m_cVarTable.SaveVarTable(pGFF, &cCampaignStruct);
-        g_pRules->m_cFactions.SaveOverrideList(pGFF);
-        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
+    if (nSaveType == SAVETYPE_COMBAT_RETRY)
+    {
+        if (m_pCombatRetryData)
         {
-            pGFF->WriteFieldINT(&cCampaignStruct, ((CPanelAreaMiniMap*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->m_eMode, "MinimapMode", 0);
+            delete m_pCombatRetryData;
+            m_pCombatRetryData = NULL;
         }
+        m_pCombatRetryData = new CCombatRetryData();
+    }
 
-        if (pGFF->AddList(&cAreaList, &cTopStruct, "AreaList"))
+    if (!SaveAreaSave(sDirectory + "\\", nSaveType))
+    {
+        goto Failed;
+    }
+    if (!pGFF->AddStructToStruct(&cPlayerStruct, &cTopStruct, "PlayerCreature", 0))
+    {
+        goto Failed;
+    }
+    if (!GetPlayerCreature()->Save(pGFF, &cPlayerStruct))
+    {
+        goto Failed;
+    }
+    if (!pGFF->AddList(&cMiniGameList, &cTopStruct, "MiniGameList"))
+    {
+        goto Failed;
+    }
+    for (unsigned long nMiniGame = 0; nMiniGame < m_nNumMiniGames; nMiniGame++)
+    {
+        pGFF->AddListElement(&cMiniGameStruct, &cMiniGameList, 0);
+        pGFF->WriteFieldCResRef(&cMiniGameStruct, m_pMiniGames[nMiniGame], "ResRef");
+    }
+
+    CResList cHistoryList;
+    CResStruct cHistoryStruct;
+    CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
+    unsigned int nHistory = lHistory.GetSize();
+    if (nHistory > 0 && pGFF->AddList(&cHistoryList, &cCampaignStruct, "ConvHistList"))
+    {
+        CExoLocString lsNoSpeaker;
+        CExoLocString lsNoText;
+        CResRef cNoSoundBank;
+        int nStart = g_pAppBase->GetCampaign()->m_nConversationHistoryStart;
+        for (unsigned int nEntry = 0; nEntry < nHistory; nEntry++)
         {
-            BOOL bFailed = FALSE;
-            int nArea = 0;
-            while (nArea < m_aAreaCache.GetSize())
+            if (pGFF->AddListElement(&cHistoryStruct, &cHistoryList, nEntry))
             {
-                if (!pGFF->AddListElement(&cAreaStruct, &cAreaList, 0))
-                {
-                    bFailed = TRUE;
-                    break;
-                }
-                pGFF->WriteFieldCResRef(&cAreaStruct, m_aAreaCache[nArea].m_cResRef, "ResRef");
-                pGFF->WriteFieldCExoString(&cAreaStruct, m_aAreaCache[nArea].m_sTag, "Tag", "");
-                pGFF->WriteFieldCExoLocString(&cAreaStruct, m_aAreaCache[nArea].m_lsName, "AreaName", CExoLocString());
-                pGFF->WriteFieldWORD(&cAreaStruct, m_aAreaCache[nArea].m_nState, "AreaState", 3);
-                pGFF->WriteFieldDWORD(&cAreaStruct, m_aAreaCache[nArea].m_nVisits, "AreaVisits", 0);
-                pGFF->WriteFieldDWORD(&cAreaStruct, m_aAreaCache[nArea].m_nHintsUsed, "HintsUsed", 0);
-                nArea++;
-            }
-
-            if (!bFailed)
-            {
-                if (nSaveType == SAVETYPE_COMBAT_RETRY)
-                {
-                    if (m_pCombatRetryData)
-                    {
-                        delete m_pCombatRetryData;
-                        m_pCombatRetryData = NULL;
-                    }
-                    m_pCombatRetryData = new CCombatRetryData();
-                }
-
-                if (SaveAreaSave(sDirectory + "\\", nSaveType) &&
-                    pGFF->AddStructToStruct(&cPlayerStruct, &cTopStruct, "PlayerCreature", 0) &&
-                    GetPlayerCreature()->Save(pGFF, &cPlayerStruct) &&
-                    pGFF->AddList(&cMiniGameList, &cTopStruct, "MiniGameList"))
-                {
-                    for (unsigned long nMiniGame = 0; nMiniGame < m_nNumMiniGames; nMiniGame++)
-                    {
-                        pGFF->AddListElement(&cMiniGameStruct, &cMiniGameList, 0);
-                        pGFF->WriteFieldCResRef(&cMiniGameStruct, m_pMiniGames[nMiniGame], "ResRef");
-                    }
-
-                    CResList cHistoryList;
-                    CResStruct cHistoryStruct;
-                    int nHistory = g_pAppBase->GetCampaign()->m_aConversationHistory.GetSize();
-                    if (nHistory && pGFF->AddList(&cHistoryList, &cCampaignStruct, "ConvHistList"))
-                    {
-                        CExoLocString lsNoSpeaker;
-                        CExoLocString lsNoText;
-                        CResRef cNoSoundBank;
-                        int nStart = g_pAppBase->GetCampaign()->m_nConversationHistoryStart;
-                        for (unsigned int nEntry = 0; nEntry < nHistory; nEntry++)
-                        {
-                            if (pGFF->AddListElement(&cHistoryStruct, &cHistoryList, nEntry))
-                            {
-                                int nIndex = (nStart + nEntry) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
-                                pGFF->WriteFieldCExoLocString(&cHistoryStruct, m_aConversationHistory[nIndex]->m_lsSpeaker, "Speaker", CExoLocString());
-                                pGFF->WriteFieldCExoLocString(&cHistoryStruct, m_aConversationHistory[nIndex]->m_lsText, "Text", CExoLocString());
-                                pGFF->WriteFieldCResRef(&cHistoryStruct, m_aConversationHistory[nIndex]->m_cSoundBank, "SoundBank", "");
-                            }
-                        }
-                    }
-
-                    CTutorial cTutorial;
-                    cTutorial.Save(pGFF, &cCampaignStruct);
-
-                    if (nSaveType == SAVETYPE_COMBAT_RETRY)
-                    {
-                        if (pGFF->WriteGFFToPointer(&m_pCombatRetryData->m_pCampaignData, m_pCombatRetryData->m_nCampaignDataSize))
-                        {
-                            delete pGFF;
-                            return TRUE;
-                        }
-                        if (m_pCombatRetryData)
-                        {
-                            delete m_pCombatRetryData;
-                        }
-                        m_pCombatRetryData = NULL;
-                    }
-                    else if (pGFF->WriteGFFFile(sGFFName, RESTYPE_SAV))
-                    {
-                        delete pGFF;
-                        return TRUE;
-                    }
-                }
+                int nIndex = (nStart + nEntry) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
+                pGFF->WriteFieldCExoLocString(&cHistoryStruct, lHistory[nIndex]->m_lsSpeaker, "Speaker", CExoLocString());
+                pGFF->WriteFieldCExoLocString(&cHistoryStruct, lHistory[nIndex]->m_lsText, "Text", CExoLocString());
+                pGFF->WriteFieldCResRef(&cHistoryStruct, lHistory[nIndex]->m_cSoundBank, "SoundBank", "");
             }
         }
     }
 
+    CTutorial().Save(pGFF, &cCampaignStruct);
+
+    if (nSaveType != SAVETYPE_COMBAT_RETRY)
+    {
+        if (!pGFF->WriteGFFFile(sGFFName, RESTYPE_SAV))
+        {
+            goto Failed;
+        }
+    }
+    else if (!pGFF->WriteGFFToPointer(&m_pCombatRetryData->m_pCampaignData, m_pCombatRetryData->m_nCampaignDataSize))
+    {
+        if (m_pCombatRetryData)
+        {
+            delete m_pCombatRetryData;
+        }
+        m_pCombatRetryData = NULL;
+        goto Failed;
+    }
+    delete pGFF;
+    return TRUE;
+
+Failed:
     RenderSystem::Log("CCampaign::SaveInProgress FAILED\n");
     delete pGFF;
     if (nSaveType != SAVETYPE_COMBAT_RETRY)
@@ -2700,12 +2706,6 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
     }
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //

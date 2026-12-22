@@ -100,6 +100,7 @@ public:
     virtual void UpdateFogOfWar();
 
     void SetMapMode(eMapMode eMode);
+    eMapMode GetMapMode() { return m_eMode; }
     void NextMapMode();
     void CleanMapNotes();
     void Update();
