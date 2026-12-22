@@ -11049,7 +11049,7 @@ int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation,
             if (nSetup > 0)
             {
                 pTarget->m_nReserved1648 = nStyle;
-                float fDuration = g_pAppBase->m_pCombat->m_pCombatStyles->GetMoveHarmonicDuration(nAnimation, nStyle);
+                float fDuration = g_pAppBase->GetCombat()->m_pCombatStyles->GetMoveHarmonicDuration(nAnimation, nStyle);
                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_HARMONIC_SETUP, nSetup);
                 pEffect->m_fDelay = fDuration;
                 pEffect->m_nSpellId = nStyle;
@@ -11062,7 +11062,7 @@ int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation,
             CDurationStatusList* pStatuses = &pTarget->m_cDurationStatusList;
             if (pStatuses->m_lStatuses.num > 0)
             {
-                int nCombo = pStatuses->m_lStatuses.element[0]->m_nStatus;
+                int nCombo = pStatuses->m_lStatuses[0]->m_nStatus;
                 if (nCombo > 0)
                 {
                     C2DA* pCombos = g_pRules->Get2DArrays()->Get2DA(TWODA_HARMONICCOMBOS);
@@ -11083,17 +11083,7 @@ int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation,
                                 {
                                     pTarget->BreakBlock();
                                 }
-                                int nSetupStyle = pTarget->m_nReserved1648;
-                                BOOL bSetupStyle = FALSE;
-                                if (nSetupStyle != -1)
-                                {
-                                    bSetupStyle = TRUE;
-                                }
-                                if (!pTarget->m_cStatusList.HasStatus(STATUS_HARMONIC_COMBO) || (bSetupStyle && !pTarget->m_cStatusList.HasStatus(STATUS_HARMONIC_COMBO, nSetupStyle)))
-                                {
-                                    pTarget->m_cStatusList.AddStatus(STATUS_HARMONIC_COMBO, 0xFFFFFFFF, nSetupStyle, FALSE);
-                                    pTarget->GetCombatAI()->m_bStatusChanged = TRUE;
-                                }
+                                pTarget->SetStatus(STATUS_HARMONIC_COMBO, TRUE, pTarget->m_nReserved1648, 2.0f);
                                 pEffect->SetUnblockable(TRUE);
                                 pEffect->SetCreator(pTarget->m_oidSelf);
                                 pTarget->ApplyEffect(pEffect, FALSE, FALSE);
@@ -11121,7 +11111,6 @@ int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation,
                     {
                         SoundSource_PlaySoundSet(SOUNDSET_ENTRY_CRITICALHIT);
                     }
-                    return bCombo;
                 }
             }
         }
@@ -12306,6 +12295,17 @@ void CCreature::IlluminationRestore()
     m_vIlluminationColor = Vector(0.0f, 0.0f, 0.0f);
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
