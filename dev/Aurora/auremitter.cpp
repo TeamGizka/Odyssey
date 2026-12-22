@@ -1341,12 +1341,13 @@ void LightningEmitter::UpdateBranches()
     {
         LightningEmitter* pBranch = m_lstBranches.m_pList[i];
         float fPosition = 0.8f * ((float)rand() / 32768.0f) + 0.1f;
-        pBranch->m_fXSizeStart = (1.0f - fPosition) * m_fXSizeStart;
-        pBranch->m_fXSizeMid = (1.0f - fPosition) * m_fXSizeMid;
-        pBranch->m_fXSizeEnd = (1.0f - fPosition) * m_fXSizeEnd;
-        pBranch->m_fYSizeStart = (1.0f - fPosition) * m_fYSizeStart;
-        pBranch->m_fYSizeMid = (1.0f - fPosition) * m_fYSizeMid;
-        pBranch->m_fYSizeEnd = (1.0f - fPosition) * m_fYSizeEnd;
+        float fScale = 1.0f - fPosition;
+        pBranch->m_fXSizeStart = fScale * m_fXSizeStart;
+        pBranch->m_fXSizeMid = fScale * m_fXSizeMid;
+        pBranch->m_fXSizeEnd = fScale * m_fXSizeEnd;
+        pBranch->m_fYSizeStart = fScale * m_fYSizeStart;
+        pBranch->m_fYSizeMid = fScale * m_fYSizeMid;
+        pBranch->m_fYSizeEnd = fScale * m_fYSizeEnd;
         m_lstBranchIndices.m_pList[i] = (int)((m_lstActive.m_nCount - 1) * fPosition + 0.5f);
         pBranch->m_lstControlPoints.m_pList[0] = pBranch->m_vOrigin =
             m_lstActive.m_pList[m_lstBranchIndices.m_pList[i]]->m_vPosition;
