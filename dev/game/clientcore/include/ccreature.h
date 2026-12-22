@@ -81,7 +81,9 @@ class CombatController
 public:
     int           m_nCombatState;
     unsigned int  m_nAttackTarget;
-    unsigned char m_aCombatData[88];
+    unsigned char m_aCombatData[4];
+    ThreatTable   m_ThreatTable;
+    unsigned char m_aCombatState[68];
     int           m_nAimLoopDuration;
     int           m_nAttackDuration;
 };
@@ -479,7 +481,8 @@ public:
     float         m_fHeartbeatTimer;
     unsigned char m_aHeartbeatState[20];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowAsAllyOnMap;
-    unsigned char m_aCreatureTail[28];
+    unsigned char m_aCreatureTail[12];
+    Vector3       m_vRoamLocation;
     float         m_fRoamRadius;
     unsigned char m_aRoamState[24];
     bool          m_bSelectionPending;

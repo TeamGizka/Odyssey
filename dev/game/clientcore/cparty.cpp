@@ -135,7 +135,7 @@ void CCParty::OnItemAddFailed(const bool& a_bFull)
         return;
     }
     ECBase::ECString sTelemetry;
-    sTelemetry.Format(L"%s/%.2f/%.2f", pHero->GetArea()->m_sName.CStr(), pHero->m_vPosition.x, pHero->m_vPosition.y);
+    sTelemetry.Format(L"%s/%.2f/%.2f", pHero->GetArea()->m_sTag.CStr(), pHero->m_vPosition.x, pHero->m_vPosition.y);
     OnlineFeatures::GetInstance()->GetTelemetry()->SendEvent(TELEMETRY_CATEGORY_GAME, TELEMETRY_EVENT_BACKPACK_FULL, sTelemetry, 0);
     m_bBackpackFullReported = true;
 }

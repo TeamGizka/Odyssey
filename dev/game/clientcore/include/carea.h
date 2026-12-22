@@ -157,7 +157,7 @@ public:
     void ApplyObjectAppearances();
 
     unsigned char m_aLoadState[84];
-    ECBase::ECString m_sName;
+    ECBase::ECString m_sTag;
     unsigned char m_aLoadData[124];
     ECBase::ECMap<int, TeamMap*> m_Teams;
     unsigned char m_aTeamState[8];
@@ -203,7 +203,9 @@ public:
     void*         m_pSaveGame;
     unsigned char m_aEventState[288];
     bool          m_bScriptDebuggerEnabled;
-    unsigned char m_aDebuggerState[503];
+    unsigned char m_aDebuggerState[183];
+    ECBase::ECString m_sTag;
+    unsigned char m_aModuleData[292];
     void*         m_pCurrentEvent;
     unsigned char m_aTutorialState[4];
     CScriptVarTable m_ScriptVars;

@@ -66,9 +66,9 @@ public:
     unsigned short m_nId;
     unsigned char  m_nCommandId;
     CDataArrays*   m_pParameters;
-    unsigned char  m_aRuntimeState[4];
+    BOOL           m_bCommandComplete;
     BOOL           m_bStatic;
-    unsigned char  m_aCommandFlags[4];
+    BOOL           m_bPlayerIssued;
 };
 
 class CCommandController
@@ -94,6 +94,28 @@ public:
     ECBase::ECRecycler<CSAICommand> m_Commands;
     unsigned short                  m_nNextCommandId;
     unsigned char                   m_aHandlerState[114];
+};
+
+struct ThreatEntry
+{
+    ThreatEntry()
+        : m_oidEnemy(INVALID_OBJECT_ID), m_fThreat(0.0f), m_fProximityThreat(0.0f)
+    {
+    }
+
+    unsigned int m_oidEnemy;
+    float        m_fThreat;
+    float        m_fProximityThreat;
+};
+
+class ThreatTable : public ECBase::ECDynArray<ThreatEntry>
+{
+public:
+    unsigned int GetEnemy(unsigned int nIndex);
+    float GetThreatValue(unsigned int nIndex);
+    float GetThreatValueByObjectID(unsigned int oidEnemy);
+    void ClearEnemy(unsigned int oidEnemy);
+    void UpdateThreat(unsigned int oidEnemy, float fThreatChange);
 };
 
 #endif // SAICOMMAND_H
