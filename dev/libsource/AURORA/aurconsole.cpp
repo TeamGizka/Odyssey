@@ -108,7 +108,6 @@ char* FuncPreInterp(char* sLine)
 {
     char sName[128];
     int i;
-    funcholderbase* pHolder;
 
     returnvalue[0] = 0;
 
@@ -124,7 +123,7 @@ char* FuncPreInterp(char* sLine)
         sLine++;
     }
 
-    pHolder = FindConCallBack(sName);
+    funcholderbase* pHolder = FindConCallBack(sName);
 
     if (pHolder != 0)
     {
@@ -482,7 +481,6 @@ char* FuncInterp(char* sLine)
     char sTemp[MAX_CONSOLE_LINE];
     char* pStart;
     char* pEnd;
-    char* sResult;
     int nDepth;
     int i;
     funcholderbase* pHolder;
@@ -566,7 +564,7 @@ char* FuncInterp(char* sLine)
             *pEnd = 0;
             *pStart = 0;
 
-            sResult = FuncInterp(pStart + 1);
+            char* sResult = FuncInterp(pStart + 1);
 
             strcpy(sTemp, sBuffer);
             strcat(sTemp, sResult);

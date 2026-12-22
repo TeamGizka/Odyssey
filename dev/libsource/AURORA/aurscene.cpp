@@ -3835,7 +3835,7 @@ void Scene::RenderLensFlares()
 // PC 0x00458E70  Xbox 0x002ACB30
 CAurScene* NewCAurScene(char* sName)
 {
-    return (CAurScene*)new Scene(sName);
+    return new Scene(sName);
 }
 // Dead code: not in the PC executable
 void Scene::ListSpecialParts(Part* pPart)

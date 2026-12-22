@@ -203,8 +203,6 @@ void CSWCModule::SetCameraFollow(OBJECT_ID oidTarget, BOOL bSnap)
     CSWCObject* pObject;
     CSWCObject* pFollowed;
     CAurObject* pModel;
-    CAurBehaviorCameraFollow* pFollow;
-    CAurBehavior* pBehavior;
     OBJECT_ID oidPrevious;
 
     if (g_pAppManager->m_pClientExoApp->GetCombatMode() == 0)
@@ -258,10 +256,10 @@ void CSWCModule::SetCameraFollow(OBJECT_ID oidTarget, BOOL bSnap)
                         {
                             m_pModuleCamera->SetFollow(pModel);
                             m_vCameraPosition = pModel->GetPosition();
-                            pBehavior = m_pModuleCamera->GetBehavior(-1);
+                            CAurBehavior* pBehavior = m_pModuleCamera->GetBehavior(-1);
                             if (pBehavior != NULL)
                             {
-                                pFollow =
+                                CAurBehaviorCameraFollow* pFollow =
                                     pBehavior->AsBehaviorCameraFollow();
                                 if (pFollow != NULL)
                                 {
@@ -582,15 +580,13 @@ void CSWCModule::AcclTurnCamera(float fTurn, float fTimeStep)
 // PC 0x006401D0  Xbox 0x000630B0
 void CSWCModule::ZoomCamera(float fZoom)
 {
-    CAurBehavior* pBehavior;
-    CAurBehaviorCameraFollow* pFollow;
 
     if (m_pModuleCamera != NULL)
     {
-        pBehavior = m_pModuleCamera->GetBehavior(-1);
+        CAurBehavior* pBehavior = m_pModuleCamera->GetBehavior(-1);
         if (pBehavior != NULL)
         {
-            pFollow = pBehavior->AsBehaviorCameraFollow();
+            CAurBehaviorCameraFollow* pFollow = pBehavior->AsBehaviorCameraFollow();
             if (pFollow != NULL)
             {
                 pFollow->m_fSpeed += fZoom;
@@ -712,9 +708,6 @@ void CSWCModule::UpdateCameraModeChaseCam()
 {
     CAurBehavior* pBehavior;
     CAurBehaviorCameraFollow* pFollow;
-    CAurBehaviorCameraFollow* pFollowMode;
-    CAurScene* pScene;
-    CSWCCreature* pPlayer;
     float fNear;
     float fFar;
     float fCameraYaw;
@@ -729,12 +722,12 @@ void CSWCModule::UpdateCameraModeChaseCam()
     {
         pFollow = NULL;
     }
-    pScene = NULL;
+    CAurScene* pScene = NULL;
     if (m_pArea != NULL)
     {
         pScene = m_pArea->m_pScene;
     }
-    pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
+    CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
     if (pScene != NULL && pPlayer != NULL)
     {
         if (m_bCameraModeChanged)
@@ -742,7 +735,7 @@ void CSWCModule::UpdateCameraModeChaseCam()
             pBehavior = m_pModuleCamera->GetBehavior(-1);
             if (pBehavior != NULL)
             {
-                pFollowMode = pBehavior->AsBehaviorCameraFollow();
+                CAurBehaviorCameraFollow* pFollowMode = pBehavior->AsBehaviorCameraFollow();
                 if (pFollowMode != NULL)
                 {
                     pFollowMode->m_fMinDistance = 5.0f;
@@ -1273,9 +1266,6 @@ void CSWCModule::UpdateCameraBumpAndShake(float fTimeDelta)
 {
     CSWCameraOnAStick* pOnAStick;
     CSWBehaviorCameraDialog* pDialog;
-    CSWCameraFreeLook* pFreeLook;
-    CSWBehaviorCameraCombat* pCombat;
-    int nElapsed;
     int nRemaining;
     float fYaw;
     float fPitch;
@@ -1285,9 +1275,9 @@ void CSWCModule::UpdateCameraBumpAndShake(float fTimeDelta)
         m_pModuleCamera->GetBehavior(AUR_BEHAVIOR_CAMERA_ONASTICK));
     pDialog = reinterpret_cast<CSWBehaviorCameraDialog*>(
         m_pModuleCamera->GetBehavior(AUR_BEHAVIOR_CAMERA_DIALOG));
-    pFreeLook = reinterpret_cast<CSWCameraFreeLook*>(
+    CSWCameraFreeLook* pFreeLook = reinterpret_cast<CSWCameraFreeLook*>(
         m_pModuleCamera->GetBehavior(AUR_BEHAVIOR_CAMERA_FREELOOK));
-    pCombat = reinterpret_cast<CSWBehaviorCameraCombat*>(
+    CSWBehaviorCameraCombat* pCombat = reinterpret_cast<CSWBehaviorCameraCombat*>(
         m_pModuleCamera->GetBehavior(AUR_BEHAVIOR_CAMERA_COMBAT));
     if (pOnAStick != NULL || pDialog != NULL || pFreeLook != NULL ||
         pCombat != NULL)
@@ -1309,7 +1299,7 @@ void CSWCModule::UpdateCameraBumpAndShake(float fTimeDelta)
                 m_bCameraShakeChanged = TRUE;
             }
         }
-        nElapsed = (int)(fTimeDelta * 1000.0f);
+        int nElapsed = (int)(fTimeDelta * 1000.0f);
         nRemaining = m_nCameraShakeTime;
         if (nRemaining > 0)
         {
@@ -2063,10 +2053,7 @@ BOOL CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
     Vector vDirection;
     CAurBehavior* pBehavior;
     CAurBehaviorCameraFollow* pFollow;
-    CClientExoApp* pApp;
-    CSWCObject* pObject;
     CSWCObject* pTarget;
-    CAurScene* pScene;
     float fYaw;
     float fTemp;
 
@@ -2085,8 +2072,8 @@ BOOL CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
     {
         return FALSE;
     }
-    pApp = g_pAppManager->GetClientExoApp();
-    pObject = pApp->GetGameObject(m_oidCameraTarget);
+    CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
+    CSWCObject* pObject = pApp->GetGameObject(m_oidCameraTarget);
     if (pObject == NULL)
     {
         return FALSE;
@@ -2112,7 +2099,7 @@ BOOL CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
     {
         return FALSE;
     }
-    pScene = m_pArea->m_pScene;
+    CAurScene* pScene = m_pArea->m_pScene;
     if (pScene == NULL)
     {
         return FALSE;
@@ -2162,8 +2149,6 @@ void CSWCModule::Update(float fTimeDelta)
 {
     float fYaw;
     float fPitch;
-    CAurBehavior* pBehavior;
-    CAurBehaviorCameraFollow* pFollow;
 
     if (m_pArea != NULL)
     {
@@ -2173,10 +2158,10 @@ void CSWCModule::Update(float fTimeDelta)
             {
                 if (FindClearView(fTimeDelta, &fYaw, &fPitch))
                 {
-                    pBehavior = m_pModuleCamera->GetBehavior(-1);
+                    CAurBehavior* pBehavior = m_pModuleCamera->GetBehavior(-1);
                     if (pBehavior != NULL)
                     {
-                        pFollow = pBehavior->AsBehaviorCameraFollow();
+                        CAurBehaviorCameraFollow* pFollow = pBehavior->AsBehaviorCameraFollow();
                         if (pFollow != NULL)
                         {
                             pFollow->m_fYaw = fYaw;

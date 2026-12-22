@@ -69,9 +69,8 @@ __int64 CSWMessage::ReadBits(int nBits)
     unsigned char* pFragments = (unsigned char*)m_pnReadFragmentsBuffer;
     unsigned __int64 nValue = 0;
     unsigned char cBit;
-    int i;
 
-    for (i = 0; i < nBits; i++)
+    for (int i = 0; i < nBits; i++)
     {
         cBit = (unsigned char)((pFragments[m_nReadFragmentsIndex] &
                                 (1 << (7 - m_nReadFragmentsBitPos))) >>

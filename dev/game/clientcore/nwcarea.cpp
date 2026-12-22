@@ -237,7 +237,7 @@ BOOL CSWCArea::SetWeather(unsigned char nWeather, float fStrength)
             }
             if (m_pLightningEffect != NULL)
             {
-                m_pLightningEffect->AttachToScene((Scene*)m_pScene);
+                m_pLightningEffect->AttachToScene(m_pScene);
             }
         }
         else if (m_pLightningEffect != NULL)
@@ -1033,12 +1033,12 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
     m_cGrassTexName.CopyToString(grassInfo.m_szTextureName);
     grassInfo.m_fDensity = m_fGrassDensity;
     grassInfo.m_fQuadSize = m_fGrassQuadSize;
-    grassInfo.m_vAmbient.m_fX = (m_nGrassAmbient & 0xFF) * (1.0f / 255.0f);
-    grassInfo.m_vAmbient.m_fY = ((m_nGrassAmbient >> 8) & 0xFF) * (1.0f / 255.0f);
-    grassInfo.m_vAmbient.m_fZ = ((m_nGrassAmbient >> 16) & 0xFF) * (1.0f / 255.0f);
-    grassInfo.m_vDiffuse.m_fX = (m_nGrassDiffuse & 0xFF) * (1.0f / 255.0f);
-    grassInfo.m_vDiffuse.m_fY = ((m_nGrassDiffuse >> 8) & 0xFF) * (1.0f / 255.0f);
-    grassInfo.m_vDiffuse.m_fZ = ((m_nGrassDiffuse >> 16) & 0xFF) * (1.0f / 255.0f);
+    grassInfo.m_vAmbient.m_fX = (m_nGrassAmbient & 0xFF) / 255.0f;
+    grassInfo.m_vAmbient.m_fY = ((m_nGrassAmbient >> 8) & 0xFF) / 255.0f;
+    grassInfo.m_vAmbient.m_fZ = ((m_nGrassAmbient >> 16) & 0xFF) / 255.0f;
+    grassInfo.m_vDiffuse.m_fX = (m_nGrassDiffuse & 0xFF) / 255.0f;
+    grassInfo.m_vDiffuse.m_fY = ((m_nGrassDiffuse >> 8) & 0xFF) / 255.0f;
+    grassInfo.m_vDiffuse.m_fZ = ((m_nGrassDiffuse >> 16) & 0xFF) / 255.0f;
     memcpy(grassInfo.m_afProbability, m_fGrassProbability, sizeof(m_fGrassProbability));
     BOOL bGrass;
     for (int nMaterial = 0; nMaterial < 32; nMaterial++)
@@ -1310,39 +1310,47 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
     }
     AurTextureResumeUpdates();
     if (pMessage->MessageReadOverflow(1) || pMessage->MessageReadUnderflow(1))
-        goto LoadFailed;
+    {
+        delete m_pScene;
+        m_pScene = NULL;
+        return FALSE;
+    }
     m_pShadowLight = NewCAurObject("gidy_sun", "sun", NULL, NULL);
     if (!m_pShadowLight)
-        goto LoadFailed;
+    {
+        delete m_pScene;
+        m_pScene = NULL;
+        return FALSE;
+    }
     m_pShadowLight->SetPosition(Vector(4000.0f, 4500.0f, 7000.0f));
-    m_pShadowLight->AttachToScene((Scene*)m_pScene);
+    m_pShadowLight->AttachToScene(m_pScene);
     m_pScene->SetFog((unsigned char)m_bSunFogOn);
     projectionalpha = 0.05f;
-    m_vMoonFogColor.m_fX = (m_nMoonFogColor & 0xFF) * (1.0f / 255.0f);
-    m_vMoonFogColor.m_fY = ((m_nMoonFogColor >> 8) & 0xFF) * (1.0f / 255.0f);
-    m_vMoonFogColor.m_fZ = ((m_nMoonFogColor >> 16) & 0xFF) * (1.0f / 255.0f);
-    m_vMoonAmbientColor.m_fX = (m_nMoonAmbientColor & 0xFF) * (1.0f / 255.0f);
-    m_vMoonAmbientColor.m_fY = ((m_nMoonAmbientColor >> 8) & 0xFF) * (1.0f / 255.0f);
-    m_vMoonAmbientColor.m_fZ = ((m_nMoonAmbientColor >> 16) & 0xFF) * (1.0f / 255.0f);
-    m_vMoonDiffuseColor.m_fX = (m_nMoonDiffuseColor & 0xFF) * (1.0f / 255.0f);
-    m_vMoonDiffuseColor.m_fY = ((m_nMoonDiffuseColor >> 8) & 0xFF) * (1.0f / 255.0f);
-    m_vMoonDiffuseColor.m_fZ = ((m_nMoonDiffuseColor >> 16) & 0xFF) * (1.0f / 255.0f);
-    m_vSunFogColor.m_fX = (m_nSunFogColor & 0xFF) * (1.0f / 255.0f);
-    m_vSunFogColor.m_fY = ((m_nSunFogColor >> 8) & 0xFF) * (1.0f / 255.0f);
-    m_vSunFogColor.m_fZ = ((m_nSunFogColor >> 16) & 0xFF) * (1.0f / 255.0f);
-    m_vSunAmbientColor.m_fX = (m_nSunAmbientColor & 0xFF) * (1.0f / 255.0f);
-    m_vSunAmbientColor.m_fY = ((m_nSunAmbientColor >> 8) & 0xFF) * (1.0f / 255.0f);
-    m_vSunAmbientColor.m_fZ = ((m_nSunAmbientColor >> 16) & 0xFF) * (1.0f / 255.0f);
-    m_vSunDiffuseColor.m_fX = (m_nSunDiffuseColor & 0xFF) * (1.0f / 255.0f);
-    m_vSunDiffuseColor.m_fY = ((m_nSunDiffuseColor >> 8) & 0xFF) * (1.0f / 255.0f);
-    m_vSunDiffuseColor.m_fZ = ((m_nSunDiffuseColor >> 16) & 0xFF) * (1.0f / 255.0f);
+    m_vMoonFogColor.m_fX = (m_nMoonFogColor & 0xFF) / 255.0f;
+    m_vMoonFogColor.m_fY = ((m_nMoonFogColor >> 8) & 0xFF) / 255.0f;
+    m_vMoonFogColor.m_fZ = ((m_nMoonFogColor >> 16) & 0xFF) / 255.0f;
+    m_vMoonAmbientColor.m_fX = (m_nMoonAmbientColor & 0xFF) / 255.0f;
+    m_vMoonAmbientColor.m_fY = ((m_nMoonAmbientColor >> 8) & 0xFF) / 255.0f;
+    m_vMoonAmbientColor.m_fZ = ((m_nMoonAmbientColor >> 16) & 0xFF) / 255.0f;
+    m_vMoonDiffuseColor.m_fX = (m_nMoonDiffuseColor & 0xFF) / 255.0f;
+    m_vMoonDiffuseColor.m_fY = ((m_nMoonDiffuseColor >> 8) & 0xFF) / 255.0f;
+    m_vMoonDiffuseColor.m_fZ = ((m_nMoonDiffuseColor >> 16) & 0xFF) / 255.0f;
+    m_vSunFogColor.m_fX = (m_nSunFogColor & 0xFF) / 255.0f;
+    m_vSunFogColor.m_fY = ((m_nSunFogColor >> 8) & 0xFF) / 255.0f;
+    m_vSunFogColor.m_fZ = ((m_nSunFogColor >> 16) & 0xFF) / 255.0f;
+    m_vSunAmbientColor.m_fX = (m_nSunAmbientColor & 0xFF) / 255.0f;
+    m_vSunAmbientColor.m_fY = ((m_nSunAmbientColor >> 8) & 0xFF) / 255.0f;
+    m_vSunAmbientColor.m_fZ = ((m_nSunAmbientColor >> 16) & 0xFF) / 255.0f;
+    m_vSunDiffuseColor.m_fX = (m_nSunDiffuseColor & 0xFF) / 255.0f;
+    m_vSunDiffuseColor.m_fY = ((m_nSunDiffuseColor >> 8) & 0xFF) / 255.0f;
+    m_vSunDiffuseColor.m_fZ = ((m_nSunDiffuseColor >> 16) & 0xFF) / 255.0f;
     if (m_bIsNight)
         SetAsNight();
     else
         SetAsDay();
-    m_vDynAmbientColor.m_fX = (m_nDynAmbientColor & 0xFF) * (1.0f / 255.0f);
-    m_vDynAmbientColor.m_fY = ((m_nDynAmbientColor >> 8) & 0xFF) * (1.0f / 255.0f);
-    m_vDynAmbientColor.m_fZ = ((m_nDynAmbientColor >> 16) & 0xFF) * (1.0f / 255.0f);
+    m_vDynAmbientColor.m_fX = (m_nDynAmbientColor & 0xFF) / 255.0f;
+    m_vDynAmbientColor.m_fY = ((m_nDynAmbientColor >> 8) & 0xFF) / 255.0f;
+    m_vDynAmbientColor.m_fZ = ((m_nDynAmbientColor >> 16) & 0xFF) / 255.0f;
     m_pScene->SetAmbient(m_vDynAmbientColor);
     m_pScene->FinishSceneGeometry();
     m_pScene->ComputeStaticLighting();
@@ -1383,7 +1391,6 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
     }
     return TRUE;
 
-LoadFailed:
     delete m_pScene;
     m_pScene = NULL;
     return FALSE;
@@ -1650,7 +1657,7 @@ void CSWCArea::Update(float fTimeDelta)
                     {
                         vPosition.m_fY -= (rand() % 100) / 10.0f;
                     }
-                    m_pLightningEffect->AttachToScene((Scene*)m_pScene);
+                    m_pLightningEffect->AttachToScene(m_pScene);
                     m_pLightningEffect->SetPosition(vPosition);
                     sprintf(szAnimation, "flash0%i", rand() % 3 + 1);
                     m_pLightningEffect->GetAnimation(szAnimation,
@@ -2059,7 +2066,7 @@ BOOL CSWCArea::AddPlaceableObjectLight(OBJECT_ID oidPlaceable,
     pLight->m_pLight->SetPartLocalPosition("root", vRootPosition + vOffset,
                                            qOrientation);
     pLight->m_pLight->SetPosition(vPosition);
-    pLight->m_pLight->AttachToScene((Scene*)m_pScene);
+    pLight->m_pLight->AttachToScene(m_pScene);
     if (!bFound)
     {
         m_lstPlaceableLights.Add(pLight);

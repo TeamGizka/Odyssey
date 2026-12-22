@@ -597,7 +597,7 @@ void CSWSPlayer::SetGameObject(CSWSObject* pObject)
 unsigned long CSWSPlayer::LoadLocalCharacter()
 {
     CSWSObject* pCreature =
-        (CSWSObject*)new CSWSCreature(OBJECT_INVALID, TRUE);
+        new CSWSCreature(OBJECT_INVALID, TRUE);
     SetGameObject(pCreature);
     m_oidPCObject = pCreature->m_nId;
     m_nCharacterType = CHARACTER_TYPE_LOCAL;
@@ -607,7 +607,7 @@ unsigned long CSWSPlayer::LoadLocalCharacter()
     ((CSWSCreature*)pCreature)->SetInParty(TRUE, TRUE);
     if (nResult != 0)
     {
-        SetGameObject((CSWSObject*)NULL);
+        SetGameObject(NULL);
         m_oidPCObject = OBJECT_INVALID;
         delete pCreature;
     }
@@ -753,7 +753,7 @@ int CSWSPlayer::LoadCharacterFromIFO(unsigned long nPlayerIndex,
 int CSWSPlayer::LoadServerCharacter(CResRef cResRef)
 {
     CSWSObject* pCreature =
-        (CSWSObject*)new CSWSCreature(OBJECT_INVALID, TRUE);
+        new CSWSCreature(OBJECT_INVALID, TRUE);
     SetGameObject(pCreature);
     OBJECT_ID oidCreature = pCreature->m_nId;
     m_oidPCObject = oidCreature;
@@ -765,7 +765,7 @@ int CSWSPlayer::LoadServerCharacter(CResRef cResRef)
     int nResult = LoadCreatureData(cResRef, (CSWSCreature*)pCreature);
     if (nResult != 0)
     {
-        SetGameObject((CSWSObject*)NULL);
+        SetGameObject(NULL);
         m_oidPCObject = OBJECT_INVALID;
         delete pCreature;
         return nResult;

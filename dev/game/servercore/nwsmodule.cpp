@@ -116,7 +116,7 @@ void CSWSModule::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     {
         if (pEventData != NULL)
         {
-            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId, TRUE);
+            g_pVirtualMachine->RunScriptSituation(pEventData, GetId(), TRUE);
         }
     }
     else if (nEventId == CServerAIMaster::EVENT_SIGNAL_EVENT)
@@ -190,7 +190,7 @@ void CSWSModule::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
         case 36:
         {
             CGameObject* pObject = NULL;
-            CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
             pExoApp->GetObjectArray()->GetGameObject(oidCaller, &pObject);
             if (pObject != NULL && pObject->AsSWSCreature() != NULL)
             {
@@ -252,7 +252,7 @@ CSWSModule::~CSWSModule()
 // Dead code: not in the PC executable
 void CSWSModule::ClearAreaVisitedFlags()
 {
-    CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
     CSWSArea* pArea = pExoApp->GetAreaByGameObjectID(m_oidArea);
     if (pArea != NULL)
     {
@@ -317,7 +317,7 @@ CSWSArea* CSWSModule::GetArea()
 {
     if (m_oidAreaCached != m_oidArea)
     {
-        CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
 
         m_pAreaCached = pExoApp->GetAreaByGameObjectID(m_oidArea);
     }
@@ -485,7 +485,7 @@ unsigned long CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
             {
                 nResult = pArea->PlotGridPath(pPathfind, nFlags);
                 if (RenderAi)
-                    g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
+                    g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                         pPathfind->m_oidSelf);
                 bRenderAi = RenderAi;
             }
@@ -608,7 +608,7 @@ unsigned long CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
 BOOL CSWSModule::SaveModuleFAC()
 {
     CExoString sFileName;
-    CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
     CServerExoAppInternal* pInternal = pExoApp->m_pcExoAppInternal;
     CFactionManager* pFactionManager = pInternal->m_pFactionManager;
     CResGFF* pGFF = new CResGFF;
@@ -973,9 +973,8 @@ BOOL CSWSModule::AIUpdate()
     unsigned long nDiffTime;
     unsigned long nTime;
     unsigned long nDay;
-    CServerExoApp* pExoApp;
 
-    pExoApp = g_pAppManager->GetServerExoApp();
+    CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
     pExoApp->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
     pExoApp = g_pAppManager->GetServerExoApp();
     pExoApp->GetWorldTimer()->SubtractWorldTimes(
@@ -1006,8 +1005,6 @@ BOOL CSWSModule::AIUpdate()
 // PC 0x004C6DC0  Xbox 0x00199C20
 int CSWSModule::DoUpdate()
 {
-    CServerExoApp* pExoApp;
-    CSWSArea* pArea;
 
     if (m_bAIUpdate)
     {
@@ -1015,8 +1012,8 @@ int CSWSModule::DoUpdate()
         return AIUpdate();
     }
 
-    pExoApp = g_pAppManager->GetServerExoApp();
-    pArea = pExoApp->GetAreaByGameObjectID(m_oidArea);
+    CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
+    CSWSArea* pArea = pExoApp->GetAreaByGameObjectID(m_oidArea);
     if (pArea != NULL)
     {
         pArea->AIUpdate();
@@ -1033,11 +1030,7 @@ OBJECT_ID CSWSModule::GetWaypoint(const CExoString& sTag)
 unsigned long CSWSModule::PlotInterAreaPath(CPathfindInformation* pPathfind,
                                   unsigned long nFlags)
 {
-    int nResult;
     int nCount;
-    OBJECT_ID* pNewList;
-    int* pStart;
-    int i;
 
     if (pPathfind->m_oidNewPointEndArea == pPathfind->m_oidNewPointStartArea)
     {
@@ -1045,7 +1038,7 @@ unsigned long CSWSModule::PlotInterAreaPath(CPathfindInformation* pPathfind,
         {
             pPathfind->m_bAreaPathFound = TRUE;
             pPathfind->m_nAreaPathLength = 1;
-            pStart = new int[1];
+            int* pStart = new int[1];
             pStart[0] = pPathfind->m_oidNewPointEndArea;
             pPathfind->m_pAreaPath = pStart;
             pPathfind->m_pAreaPathCost = NULL;
@@ -1065,14 +1058,14 @@ unsigned long CSWSModule::PlotInterAreaPath(CPathfindInformation* pPathfind,
             pPathfind->FlipTempEndPoints();
         }
     }
-    nResult = PlotPathInArea(pPathfind, nFlags);
+    int nResult = PlotPathInArea(pPathfind, nFlags);
     if (nResult == CSWSObject::ACTION_FAILED)
     {
         if (pPathfind->m_nAreaPathLength > 1)
         {
             nCount = pPathfind->GetAreaListCount();
-            pNewList = new OBJECT_ID[nCount + 1];
-            for (i = 0; i < nCount; i++)
+            OBJECT_ID* pNewList = new OBJECT_ID[nCount + 1];
+            for (int i = 0; i < nCount; i++)
             {
                 pNewList[i] = pPathfind->m_pAreaList[i];
             }
@@ -1107,9 +1100,7 @@ unsigned long CSWSModule::PlotInterAreaPath(CPathfindInformation* pPathfind,
 unsigned long CSWSModule::PlotPath(CPathfindInformation* pPathfind, unsigned long nFlags)
 {
     int nResult;
-    int nSavedField;
     OBJECT_ID oidCreature;
-    CSWSCreature* pCreature;
 
     if (pPathfind == NULL)
     {
@@ -1129,7 +1120,7 @@ unsigned long CSWSModule::PlotPath(CPathfindInformation* pPathfind, unsigned lon
         }
         else
         {
-            nSavedField = pPathfind->m_bReversePoints;
+            int nSavedField = pPathfind->m_bReversePoints;
             pPathfind->ResetInterAreaSearchData();
             pPathfind->m_bReversePoints = nSavedField;
         }
@@ -1142,7 +1133,7 @@ unsigned long CSWSModule::PlotPath(CPathfindInformation* pPathfind, unsigned lon
     if (RenderAi)
     {
         oidCreature = pPathfind->m_oidSelf;
-        pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
+        CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
             oidCreature);
         if (nResult == CSWSObject::ACTION_COMPLETE)
         {
@@ -1745,9 +1736,8 @@ void CSWSModule::UpdateTime(unsigned long nDay, unsigned long nTime,
     unsigned long nMillisecond;
     unsigned char nPeriod;
     unsigned char nUpdateMask;
-    CServerExoApp* pExoApp;
 
-    pExoApp = g_pAppManager->GetServerExoApp();
+    CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
     pExoApp->GetWorldTimer()->ConvertFromCalendarDay(
         nDay, &nYear, &nMonth, &nDayOfMonth);
     pExoApp = g_pAppManager->GetServerExoApp();
@@ -2568,14 +2558,13 @@ int CSWSModule::GetTime(unsigned long* pnYear, unsigned long* pnMonth,
                         unsigned long* pnDay, unsigned long* pnTimeOfDay,
                         unsigned char* pnDawnDusk, unsigned long* pnTimeOfDay2)
 {
-    int nTimeOfDay2;
 
     *pnYear = m_nYear;
     *pnMonth = m_nMonth;
     *pnDay = m_nDay;
     *pnTimeOfDay = m_nCurrentHour;
     *pnDawnDusk = m_nTimeDawnDusk;
-    nTimeOfDay2 = m_nTimeIntoTransition;
+    int nTimeOfDay2 = m_nTimeIntoTransition;
     *pnTimeOfDay2 = nTimeOfDay2;
     return nTimeOfDay2;
 }

@@ -1022,7 +1022,7 @@ void CExoSoundSourceInternal::SetVolume(unsigned char nVolume, int nSliderMode, 
     }
     float fSlider = m_pSoundInternal->GetSliderVolume(nSliderType, nMode);
     float fVolumeScale = !IsScalable() ? 1.0f : fScale;
-    float fVolume = (float)m_nGroupVolume * (float)nVolume * fSlider * fVolumeScale * (1.0f / 127.0f);
+    float fVolume = (float)m_nGroupVolume * (float)nVolume * fSlider * fVolumeScale / 127.0f;
     long nMillibels = ExoSoundVolumeToMillibels((int)fVolume, EXOSOUND_MIN_VOLUME);
     if (m_pSoundInternal->m_bInitialized)
     {
@@ -1061,7 +1061,7 @@ void CExoSoundSourceInternal::SetVolume(unsigned char nVolume, int nSliderMode, 
     float fSlider = m_pSoundInternal->GetSliderVolume(nSliderType, nMode);
     float fVolumeScale = !IsScalable() ? 1.0f : fScale;
     int nBase =
-        (int)((float)m_nGroupVolume * nVolume * fVolumeScale * (1.0f / 127.0f));
+        (int)((float)m_nGroupVolume * nVolume * fVolumeScale / 127.0f);
     CExoSoundInternal* pSound = m_pSoundInternal;
     if (pSound->m_bInitialized)
     {
@@ -1074,7 +1074,7 @@ void CExoSoundSourceInternal::SetVolume(unsigned char nVolume, int nSliderMode, 
                     fSlider *= pSound->m_f2D3DBias;
                 }
                 float fLevel =
-                    pow((float)nBase * fSlider * (1.0f / 127.0f), 0.6f);
+                    pow((float)nBase * fSlider / 127.0f, 0.6f);
                 AIL_set_3D_sample_volume(m_p3DVoice->m_hSample, fLevel);
             }
         }
@@ -1084,7 +1084,7 @@ void CExoSoundSourceInternal::SetVolume(unsigned char nVolume, int nSliderMode, 
             {
                 fSlider = (2.0f - pSound->m_f2D3DBias) * fSlider;
             }
-            float fLevel = (float)nBase * fSlider * (1.0f / 127.0f);
+            float fLevel = (float)nBase * fSlider / 127.0f;
             AIL_set_sample_volume_levels(m_p2DVoice->m_hSample, fLevel, fLevel);
         }
     }

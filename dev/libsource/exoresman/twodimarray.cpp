@@ -870,13 +870,12 @@ static unsigned long GetLineLength(char* pData, unsigned long nSize)
 // PC 0x004139E0  Xbox 0x00144C20
 void C2DA::Unload2DArray()
 {
-    int i;
 
     if (m_bLoaded)
     {
         if (m_pArrayData)
         {
-            for (i = 0; i < m_nNumRows; i++)
+            for (int i = 0; i < m_nNumRows; i++)
             {
                 delete[] m_pArrayData[i];
             }

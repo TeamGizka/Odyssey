@@ -542,7 +542,6 @@ void CSWCAmbientSound::ResetLastUpdate()
 // PC 0x0068EF80  Xbox 0x000B6280
 void CSWCAmbientSound::Update()
 {
-    unsigned long nTimeDiff;
 
 #ifdef _XBOX
     if (!m_pMusicSource->IsPlaying())
@@ -554,7 +553,7 @@ void CSWCAmbientSound::Update()
     {
         if (m_nTimeRemaining > 0)
         {
-            nTimeDiff = GetTimeDiff();
+            unsigned long nTimeDiff = GetTimeDiff();
             if (nTimeDiff >= m_nTimeRemaining)
             {
                 m_nTimeRemaining = 0;

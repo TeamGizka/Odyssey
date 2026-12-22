@@ -179,7 +179,7 @@ void CWorldTimer::SetWorldTime(unsigned long nCalendarDay,
     {
         SetSnapshotTime();
     }
-    unsigned __int64 nMilliseconds = m_nSnapshotTime / MICROSECONDS_IN_MILLISECOND;
+    unsigned __int64 nMilliseconds = GetSnapshotTime() / MICROSECONDS_IN_MILLISECOND;
     m_nCalendarDayAdjustment = nCalendarDay - nMilliseconds / m_nMillisecondsPerDay;
     m_nTimeOfDayAdjustment = nTimeOfDay - nMilliseconds % m_nMillisecondsPerDay;
 }
@@ -187,7 +187,7 @@ void CWorldTimer::SetWorldTime(unsigned long nCalendarDay,
 void CWorldTimer::GetWorldTime(unsigned long* pnCalendarDay,
                                unsigned long* pnTimeOfDay)
 {
-    unsigned __int64 nSnapshotTime = m_nSnapshotTime;
+    unsigned __int64 nSnapshotTime = GetSnapshotTime();
     if (m_bPaused == TRUE)
     {
         *pnCalendarDay = m_nPausedCalendarDay;

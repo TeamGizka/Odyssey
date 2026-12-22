@@ -261,11 +261,10 @@ BOOL CSWSDialog::CheckScript(CSWSObject* pObject, const CResRef& cScript)
     }
     CExoString sScript;
     OBJECT_ID oidSelf;
-    BOOL bResult;
 
     cScript.CopyToString(sScript);
     oidSelf = pObject->GetId();
-    bResult = g_pVirtualMachine->RunScript(&sScript, oidSelf, 1);
+    BOOL bResult = g_pVirtualMachine->RunScript(&sScript, oidSelf, 1);
     if (bResult == TRUE)
     {
         int nType;
@@ -995,8 +994,7 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
         }
     }
     RunScript(pOwner, m_pReplies[nReplyIndex].m_cScript);
-    unsigned long nNextEntry;
-    for (nNextEntry = 0;
+    for (unsigned long nNextEntry = 0;
          nNextEntry < m_pReplies[nReplyIndex].m_nEntries;
          nNextEntry++)
     {

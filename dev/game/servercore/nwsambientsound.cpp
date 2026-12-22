@@ -85,13 +85,11 @@ void CSWSAmbientSound::PackIntoMessage(CSWSMessage* pMessage)
 // PC 0x005C9820  Xbox 0x002480C0
 int CSWSAmbientSound::GetPlayersInArea(CExoArrayList<unsigned long>* pPlayerList)
 {
-    CExoLinkedList<CSWSClient>* pPlayers;
     CExoLinkedListNode* pNode;
     CSWSPlayer* pPlayer;
-    CSWSCreature* pCreature;
 
     pPlayerList->SetSize(0);
-    pPlayers = g_pAppManager->m_pServerExoApp->GetPlayerList();
+    CExoLinkedList < CSWSClient >* pPlayers = g_pAppManager->m_pServerExoApp->GetPlayerList();
     if (pPlayers != NULL)
     {
         pNode = pPlayers->GetHeadPos();
@@ -100,7 +98,7 @@ int CSWSAmbientSound::GetPlayersInArea(CExoArrayList<unsigned long>* pPlayerList
             pPlayer = (CSWSPlayer*)pPlayers->GetAtPos(pNode);
             if (pPlayer != NULL && pPlayer->GetGameObject() != NULL)
             {
-                pCreature = pPlayer->GetGameObject()->AsSWSCreature();
+                CSWSCreature* pCreature = pPlayer->GetGameObject()->AsSWSCreature();
                 if (pCreature != NULL && pCreature->GetArea() != NULL &&
                     pCreature->GetArea()->GetId() == m_oidArea)
                 {
@@ -115,14 +113,12 @@ int CSWSAmbientSound::GetPlayersInArea(CExoArrayList<unsigned long>* pPlayerList
 // PC 0x005C9900  Xbox 0x002481A0
 void CSWSAmbientSound::PlayMusic(BOOL bPlay)
 {
-    int i;
-    int nPlayerCount;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
 
     m_bMusicPlaying = bPlay;
-    nPlayerCount = GetPlayersInArea(&lstPlayers);
-    for (i = 0; i < nPlayerCount; i++)
+    int nPlayerCount = GetPlayersInArea(&lstPlayers);
+    for (int i = 0; i < nPlayerCount; i++)
     {
         pMessage->SendServerToPlayerAmbientMusicPlay(
             lstPlayers[i], bPlay);
@@ -131,15 +127,13 @@ void CSWSAmbientSound::PlayMusic(BOOL bPlay)
 // PC 0x005C99A0  Xbox 0x00248240
 void CSWSAmbientSound::SetMusicDelay(int nDelay)
 {
-    int i;
-    int nPlayerCount;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
     if (m_nMusicDelay != nDelay)
     {
         m_nMusicDelay = nDelay;
-        nPlayerCount = GetPlayersInArea(&lstPlayers);
-        for (i = 0; i < nPlayerCount; i++)
+        int nPlayerCount = GetPlayersInArea(&lstPlayers);
+        for (int i = 0; i < nPlayerCount; i++)
         {
             pMessage->SendServerToPlayerAmbientMusicSetDelay(
                 lstPlayers[i], nDelay);
@@ -149,13 +143,11 @@ void CSWSAmbientSound::SetMusicDelay(int nDelay)
 // PC 0x005C9A40  Xbox 0x002482E0
 void CSWSAmbientSound::SetMusicDayTrack(int nTrack)
 {
-    int i;
-    int nPlayerCount;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
     m_nMusicDayTrack = nTrack;
-    nPlayerCount = GetPlayersInArea(&lstPlayers);
-    for (i = 0; i < nPlayerCount; i++)
+    int nPlayerCount = GetPlayersInArea(&lstPlayers);
+    for (int i = 0; i < nPlayerCount; i++)
     {
         pMessage->SendServerToPlayerAmbientMusicChangeTrack(
             lstPlayers[i], TRUE, nTrack);
@@ -164,16 +156,14 @@ void CSWSAmbientSound::SetMusicDayTrack(int nTrack)
 // PC 0x005C9AE0  Xbox 0x00248380
 void CSWSAmbientSound::SetMusicNightTrack(int nTrack)
 {
-    int i;
-    int nPlayerCount;
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     CSWSMessage* pMessage = pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
     if (m_nMusicNightTrack != nTrack)
     {
         m_nMusicNightTrack = nTrack;
-        nPlayerCount = GetPlayersInArea(&lstPlayers);
-        for (i = 0; i < nPlayerCount; i++)
+        int nPlayerCount = GetPlayersInArea(&lstPlayers);
+        for (int i = 0; i < nPlayerCount; i++)
         {
             pMessage->SendServerToPlayerAmbientMusicChangeTrack(
                 lstPlayers[i], FALSE, nTrack);
@@ -183,15 +173,13 @@ void CSWSAmbientSound::SetMusicNightTrack(int nTrack)
 // PC 0x005C9B90  Xbox 0x00248430
 void CSWSAmbientSound::PlayBattleMusic(BOOL bPlay)
 {
-    int i;
-    int nPlayerCount;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
     if (m_bBattlePlaying != bPlay)
     {
         m_bBattlePlaying = bPlay;
-        nPlayerCount = GetPlayersInArea(&lstPlayers);
-        for (i = 0; i < nPlayerCount; i++)
+        int nPlayerCount = GetPlayersInArea(&lstPlayers);
+        for (int i = 0; i < nPlayerCount; i++)
         {
             pMessage->SendServerToPlayerAmbientBattleMusicPlay(
                 lstPlayers[i], bPlay);
@@ -201,15 +189,13 @@ void CSWSAmbientSound::PlayBattleMusic(BOOL bPlay)
 // PC 0x005C9C30  Xbox 0x002484D0
 void CSWSAmbientSound::SetBattleMusicTrack(int nTrack)
 {
-    int i;
-    int nPlayerCount;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
     if (m_nBattleTrack != nTrack)
     {
         m_nBattleTrack = nTrack;
-        nPlayerCount = GetPlayersInArea(&lstPlayers);
-        for (i = 0; i < nPlayerCount; i++)
+        int nPlayerCount = GetPlayersInArea(&lstPlayers);
+        for (int i = 0; i < nPlayerCount; i++)
         {
             pMessage->SendServerToPlayerAmbientBattleMusicChange(
                 lstPlayers[i], nTrack);
@@ -219,13 +205,11 @@ void CSWSAmbientSound::SetBattleMusicTrack(int nTrack)
 // PC 0x005C9CD0  Xbox 0x00248570
 void CSWSAmbientSound::PlayAmbientSound(BOOL bPlay)
 {
-    int i;
-    int nPlayerCount;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
     m_bSoundPlaying = bPlay;
-    nPlayerCount = GetPlayersInArea(&lstPlayers);
-    for (i = 0; i < nPlayerCount; i++)
+    int nPlayerCount = GetPlayersInArea(&lstPlayers);
+    for (int i = 0; i < nPlayerCount; i++)
     {
         pMessage->SendServerToPlayerAmbientSoundLoopPlay(lstPlayers[i],
                                                          bPlay);
@@ -234,15 +218,13 @@ void CSWSAmbientSound::PlayAmbientSound(BOOL bPlay)
 // PC 0x005C9D70  Xbox 0x00248610
 void CSWSAmbientSound::SetAmbientDayTrack(int nTrack)
 {
-    int i;
-    int nPlayerCount;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
     if (m_nSoundDayTrack != nTrack)
     {
         m_nSoundDayTrack = nTrack;
-        nPlayerCount = GetPlayersInArea(&lstPlayers);
-        for (i = 0; i < nPlayerCount; i++)
+        int nPlayerCount = GetPlayersInArea(&lstPlayers);
+        for (int i = 0; i < nPlayerCount; i++)
         {
             pMessage->SendServerToPlayerAmbientSoundLoopChange(
                 lstPlayers[i], TRUE, nTrack);
@@ -252,16 +234,14 @@ void CSWSAmbientSound::SetAmbientDayTrack(int nTrack)
 // PC 0x005C9E20  Xbox 0x002486C0
 void CSWSAmbientSound::SetAmbientNightTrack(int nTrack)
 {
-    int i;
-    int nPlayerCount;
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     CSWSMessage* pMessage = pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
     if (m_nSoundNightTrack != nTrack)
     {
         m_nSoundNightTrack = nTrack;
-        nPlayerCount = GetPlayersInArea(&lstPlayers);
-        for (i = 0; i < nPlayerCount; i++)
+        int nPlayerCount = GetPlayersInArea(&lstPlayers);
+        for (int i = 0; i < nPlayerCount; i++)
         {
             pMessage->SendServerToPlayerAmbientSoundLoopChange(
                 lstPlayers[i], FALSE, nTrack);
@@ -271,15 +251,13 @@ void CSWSAmbientSound::SetAmbientNightTrack(int nTrack)
 // PC 0x005C9ED0  Xbox 0x00248770
 void CSWSAmbientSound::SetAmbientDayVolume(int nVolume)
 {
-    int i;
-    int nPlayerCount;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
     if (nVolume >= 0 && nVolume <= 100 && m_nDayVolume != nVolume)
     {
         m_nDayVolume = nVolume;
-        nPlayerCount = GetPlayersInArea(&lstPlayers);
-        for (i = 0; i < nPlayerCount; i++)
+        int nPlayerCount = GetPlayersInArea(&lstPlayers);
+        for (int i = 0; i < nPlayerCount; i++)
         {
             pMessage->SendServerToPlayerAmbientSoundVolumeChange(
                 lstPlayers[i], TRUE, nVolume);
@@ -289,15 +267,13 @@ void CSWSAmbientSound::SetAmbientDayVolume(int nVolume)
 // PC 0x005C9F80  Xbox 0x00248820
 void CSWSAmbientSound::SetAmbientNightVolume(int nVolume)
 {
-    int i;
-    int nPlayerCount;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
     if (nVolume >= 0 && nVolume <= 100 && m_nNightVolume != nVolume)
     {
         m_nNightVolume = nVolume;
-        nPlayerCount = GetPlayersInArea(&lstPlayers);
-        for (i = 0; i < nPlayerCount; i++)
+        int nPlayerCount = GetPlayersInArea(&lstPlayers);
+        for (int i = 0; i < nPlayerCount; i++)
         {
             pMessage->SendServerToPlayerAmbientSoundVolumeChange(
                 lstPlayers[i], FALSE, nVolume);

@@ -655,7 +655,7 @@ int CSWMiniGame::SetPlane(int& nPlane, int nValue)
 // Dead code: not in the PC executable
 int CSWMiniGame::SetDOF(int nDOF)
 {
-    if ((nDOF & ~DOF_VALID_MASK) == 0)
+    if (!(nDOF & ~DOF_VALID_MASK))
     {
         m_nDOF = nDOF;
     }
@@ -843,7 +843,7 @@ int CSWMiniGame::Load()
     m_bDoBumping = m_pRes->ReadFieldBYTE(&structMiniGame, "DoBumping", bSuccess, 0);
     m_bUseInertia = m_pRes->ReadFieldBYTE(&structMiniGame, "UseInertia", bSuccess, 0);
     int nDOF = m_pRes->ReadFieldDWORD(&structMiniGame, "DOF", bSuccess, 0);
-    if ((nDOF & ~DOF_VALID_MASK) == 0)
+    if (!(nDOF & ~DOF_VALID_MASK))
         m_nDOF = nDOF;
     {
         CResRef resDefault("");

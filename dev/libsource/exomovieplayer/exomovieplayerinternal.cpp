@@ -67,14 +67,14 @@ LRESULT CALLBACK MovieMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,
         }
         break;
     case WM_SYSKEYDOWN:
-        if (wParam == VK_F4 && (lParam & (KF_ALTDOWN << 16)) != 0 &&
+        if (wParam == VK_F4 && (lParam & (KF_ALTDOWN << 16)) &&
             g_hWnd != NULL)
         {
             PostMessageA(g_hWnd, WM_CLOSE, 0, 0);
         }
         break;
     case WM_SYSKEYUP:
-        if (wParam == VK_RETURN && (lParam & (KF_ALTDOWN << 16)) != 0 &&
+        if (wParam == VK_RETURN && (lParam & (KF_ALTDOWN << 16)) &&
             g_pMoviePlayer != NULL)
         {
             g_pMoviePlayer->OnDeactivation(TRUE);

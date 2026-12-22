@@ -350,10 +350,9 @@ CSWCVisualEffectOnObject::CSWCVisualEffectOnObject()
 // PC 0x006A0BF0  Xbox 0x000CD100
 void CSWCVisualEffectOnObject::UnloadVisualEffect()
 {
-    int i;
 
     UnloadHardCodedVisualEffect();
-    for (i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         if (m_apAttachedModels[i] != NULL)
         {
@@ -402,10 +401,9 @@ void CSWCVisualEffectOnObject::DoVFXRumble()
 // PC 0x006A0C70  Xbox 0x000CD260
 void CSWCVisualEffectOnObject::DetachVisualEffect()
 {
-    int i;
 
     m_bLightSourceApplied = FALSE;
-    for (i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         if (m_apAttachedModels[i] != NULL)
         {
@@ -415,7 +413,7 @@ void CSWCVisualEffectOnObject::DetachVisualEffect()
     }
     if (m_pEffectModel != NULL)
     {
-        if (m_HardCodedEffectClass == 4)
+        if (GetHardCodedEffectClass() == 4)
         {
             CSWCObject* pObject = GetTargetCSWCObject();
             if (pObject != NULL)
@@ -491,7 +489,7 @@ void CSWCVisualEffectOnObject::AttachLight()
     {
         CExoString sPart;
         sPart = pPlaceable->m_sModel + "_head_hit";
-        pTargetModel->GetPartLocalPosition((char*)sPart.CStr(), &vPosition, &qOrientation);
+        pTargetModel->GetPartLocalPosition(sPart.CStr(), &vPosition, &qOrientation);
         vPosition.m_fY += 0.375f;
         vPosition.m_fZ += 0.25f;
     }
@@ -2014,9 +2012,8 @@ void CSWCVisualEffectOnObject::RemoveTextureReplace(
 void CSWCVisualEffectOnObject::RemoveEnvironmentMap(
     unsigned short nVisualEffect)
 {
-    CSWCObject* pGameObject;
 
-    pGameObject = GetTargetCSWCObject();
+    CSWCObject* pGameObject = GetTargetCSWCObject();
     if (pGameObject != NULL)
     {
         pGameObject->RestoreEnvMap();
@@ -2046,16 +2043,14 @@ void CSWCVisualEffectOnObject::RemoveSelfIlluminationPulse(
 // PC 0x006A4830  Xbox 0x000D0F00
 void CSWCVisualEffectOnObject::RemoveLightSource(unsigned short nVisualEffect)
 {
-    CSWCObject* pGameObject;
-    CSWCCreature* pCreature;
 
     if (m_pEffectModel != NULL)
     {
-        pGameObject = GetTargetCSWCObject();
+        CSWCObject* pGameObject = GetTargetCSWCObject();
         nVisualEffect -= 300;
         if (m_bLightSourceApplied && pGameObject != NULL)
         {
-            pCreature = pGameObject->AsSWCCreature();
+            CSWCCreature* pCreature = pGameObject->AsSWCCreature();
             if (pCreature != NULL &&
                 pCreature ==
                     g_pAppManager->GetClientExoApp()->GetPlayerCreature())
@@ -2826,12 +2821,11 @@ BOOL CSWCVisualEffectOnObject::ShowVisualEffect(BOOL bForce)
 // PC 0x006A5F00  Xbox 0x000D2600
 void CSWCVisualEffectOnObject::HideVisualEffect()
 {
-    int i;
     unsigned short nVisualEffect;
 
     if (m_bVisualEffectShown)
     {
-        for (i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             if (m_apAttachedModels[i] != NULL)
             {

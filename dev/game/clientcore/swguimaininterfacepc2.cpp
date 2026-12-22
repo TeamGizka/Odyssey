@@ -1118,10 +1118,10 @@ void CSWGuiMainInterfaceChar::Show(BOOL bShow, unsigned char nState,
     m_aLabels[LABEL_BACK].SetVisible(bShow & 1);
     m_aBars[BAR_VIT].SetVisible(bShow & 1);
     m_aBars[BAR_FORCE].SetVisible(bShow & 1);
-    m_aLabels[LABEL_DEBILATATED].SetVisible(bShow && (nState & PORTRAIT_DEBILITATED) != 0);
-    m_aLabels[LABEL_DISABLED].SetVisible(bShow && (nState & PORTRAIT_DEAD) != 0);
-    m_aLabels[LABEL_LEVELUP].SetVisible(bShow && (nState & PORTRAIT_LEVEL_UP) != 0);
-    m_aLabels[LABEL_LVLUPBG].SetVisible(bShow && (nState & PORTRAIT_LEVEL_UP) != 0);
+    m_aLabels[LABEL_DEBILATATED].SetVisible(bShow && (nState & PORTRAIT_DEBILITATED));
+    m_aLabels[LABEL_DISABLED].SetVisible(bShow && (nState & PORTRAIT_DEAD));
+    m_aLabels[LABEL_LEVELUP].SetVisible(bShow && (nState & PORTRAIT_LEVEL_UP));
+    m_aLabels[LABEL_LVLUPBG].SetVisible(bShow && (nState & PORTRAIT_LEVEL_UP));
     m_nBuffCount = nState != 0 ? 0 : nBuffCount;
     m_nDebuffCount = nState != 0 ? 0 : nDebuffCount;
 #ifndef _XBOX
@@ -3343,8 +3343,8 @@ void CSWGuiMainInterface::UpdateAndDrawFogOfWar(CSWGuiExtent const& cExtent)  //
                 for (int nX = nStartX; nX <= nEndX; nX++)
                 {
                     int nPixel = nRowStart + nX;
-                    if ((pMapData[nPixel / CSWSAreaMap::EXPLORED_BITS_PER_WORD] &
-                         (1 << (nPixel % CSWSAreaMap::EXPLORED_BITS_PER_WORD))) == 0)
+                    if (!(pMapData[nPixel / CSWSAreaMap::EXPLORED_BITS_PER_WORD] &
+                         (1 << (nPixel % CSWSAreaMap::EXPLORED_BITS_PER_WORD))))
                     {
                         m_pBlackDot->DrawBuffered(
                             (fX - fDotWidth * 0.5f) / m_cMapViewport.m_nWidth,

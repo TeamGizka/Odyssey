@@ -399,7 +399,6 @@ void MakeInlinePartList(Part* pPart, List<Part*>& lstParts)
 int FindPartIndexDFS(Part* pPart, char* sPartName)
 {
     List<Part*> lstParts;
-    int i;
 
     if (stricmp("root", sPartName) == 0)
     {
@@ -408,7 +407,7 @@ int FindPartIndexDFS(Part* pPart, char* sPartName)
 
     MakeInlinePartList(pPart, lstParts);
 
-    for (i = 0; i < lstParts.m_nCount; i++)
+    for (int i = 0; i < lstParts.m_nCount; i++)
     {
         if (stricmp(lstParts.m_pList[i]->Name(), sPartName) == 0)
         {
@@ -422,13 +421,10 @@ int FindPartIndexDFS(Part* pPart, char* sPartName)
 void MdlNodeSkin::InternalGenVertices()
 {
     List<SkinVertexWeight> lstSkinWeights;
-    int nFace;
-    int nCorner;
-    int nVertex;
 
-    for (nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
+    for (int nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
     {
-        for (nCorner = 0; nCorner < 3; nCorner++)
+        for (int nCorner = 0; nCorner < 3; nCorner++)
         {
             Vector* pPosition = &m_pPostProcess->m_lPositions[m_pPostProcess->m_lFaces[nFace].m_pFaces[nCorner]];
             Vector* pTexCoord0 = m_pPostProcess->m_lTextureCoordinates0.m_nCount != 0
@@ -444,9 +440,9 @@ void MdlNodeSkin::InternalGenVertices()
             NodeVertex* pVertex = new NodeVertex(pPosition, pTexCoord0, pTexCoord1,
                                                pTexCoord2, pTexCoord3, pNormal, 0);
             bool bFound = false;
-            for (nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
+            for (int nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
             {
-                if (*(NodeVertex*)m_pPostProcess->m_lstVertices[nVertex] == *pVertex)
+                if (*m_pPostProcess->m_lstVertices[nVertex] == *pVertex)
                 {
                     delete pVertex;
                     m_lFaces[nFace].m_anVertexIndices[nCorner] = nVertex;

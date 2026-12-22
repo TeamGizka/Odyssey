@@ -1916,9 +1916,8 @@ BOOL CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
     pMessage->WriteINT(m_nHeight, 32);
 
     Vector vPosition;
-    int nWaypoints;
     i = 0;
-    nWaypoints = 0;
+    int nWaypoints = 0;
     for (; i < m_aGameObjects.num; i++)
     {
         if (pObjectArray->GetGameObject(m_aGameObjects[i], &pObject) ==
@@ -2400,10 +2399,9 @@ void CSWSArea::SaveCreatures(CResGFF* pRes, CResStruct* pStruct,
     CResList cList;
     CResStruct cStruct;
     CGameObject* pGameObject;
-    int i;
 
     pRes->AddList(&cList, pStruct, "Creature List");
-    for (i = 0; i < lstObjectIds.num; i++)
+    for (int i = 0; i < lstObjectIds.num; i++)
     {
         if (pObjectArray->GetGameObject(lstObjectIds[i],
                                         &pGameObject) ==
@@ -2432,10 +2430,9 @@ void CSWSArea::SaveItems(CResGFF* pRes, CResStruct* pStruct,
     CResList cList;
     CResStruct cStruct;
     CGameObject* pGameObject;
-    int i;
 
     pRes->AddList(&cList, pStruct, "List");
-    for (i = 0; i < lstObjectIds.num; i++)
+    for (int i = 0; i < lstObjectIds.num; i++)
     {
         if (pObjectArray->GetGameObject(lstObjectIds[i],
                                         &pGameObject) ==
@@ -2460,10 +2457,9 @@ void CSWSArea::SaveDoors(CResGFF* pRes, CResStruct* pStruct,
     CResList cList;
     CResStruct cStruct;
     CGameObject* pGameObject;
-    int i;
 
     pRes->AddList(&cList, pStruct, "Door List");
-    for (i = 0; i < lstObjectIds.num; i++)
+    for (int i = 0; i < lstObjectIds.num; i++)
     {
         if (pObjectArray->GetGameObject(lstObjectIds[i],
                                         &pGameObject) ==
@@ -2488,10 +2484,9 @@ void CSWSArea::SaveTriggers(CResGFF* pRes, CResStruct* pStruct,
     CResList cList;
     CResStruct cStruct;
     CGameObject* pGameObject;
-    int i;
 
     pRes->AddList(&cList, pStruct, "TriggerList");
-    for (i = 0; i < lstObjectIds.num; i++)
+    for (int i = 0; i < lstObjectIds.num; i++)
     {
         if (pObjectArray->GetGameObject(lstObjectIds[i],
                                         &pGameObject) ==
@@ -2516,10 +2511,9 @@ void CSWSArea::SaveEncounters(CResGFF* pRes, CResStruct* pStruct,
     CResList cList;
     CResStruct cStruct;
     CGameObject* pGameObject;
-    int i;
 
     pRes->AddList(&cList, pStruct, "Encounter List");
-    for (i = 0; i < lstObjectIds.num; i++)
+    for (int i = 0; i < lstObjectIds.num; i++)
     {
         if (pObjectArray->GetGameObject(lstObjectIds[i],
                                         &pGameObject) ==
@@ -2545,10 +2539,9 @@ void CSWSArea::SaveWaypoints(CResGFF* pRes, CResStruct* pStruct,
     CResList cList;
     CResStruct cStruct;
     CGameObject* pGameObject;
-    int i;
 
     pRes->AddList(&cList, pStruct, "WaypointList");
-    for (i = 0; i < lstObjectIds.num; i++)
+    for (int i = 0; i < lstObjectIds.num; i++)
     {
         if (pObjectArray->GetGameObject(lstObjectIds[i],
                                         &pGameObject) ==
@@ -2574,10 +2567,9 @@ void CSWSArea::SaveSounds(CResGFF* pRes, CResStruct* pStruct,
     CResList cList;
     CResStruct cStruct;
     CGameObject* pGameObject;
-    int i;
 
     pRes->AddList(&cList, pStruct, "SoundList");
-    for (i = 0; i < lstObjectIds.num; i++)
+    for (int i = 0; i < lstObjectIds.num; i++)
     {
         if (pObjectArray->GetGameObject(lstObjectIds[i],
                                         &pGameObject) ==
@@ -2602,10 +2594,9 @@ void CSWSArea::SavePlaceables(CResGFF* pRes, CResStruct* pStruct,
     CResList cList;
     CResStruct cStruct;
     CGameObject* pGameObject;
-    int i;
 
     pRes->AddList(&cList, pStruct, "Placeable List");
-    for (i = 0; i < lstObjectIds.num; i++)
+    for (int i = 0; i < lstObjectIds.num; i++)
     {
         if (pObjectArray->GetGameObject(lstObjectIds[i],
                                         &pGameObject) ==
@@ -2635,10 +2626,9 @@ void CSWSArea::SaveStores(CResGFF* pRes, CResStruct* pStruct,
     CResList cList;
     CResStruct cStruct;
     CGameObject* pGameObject;
-    int i;
 
     pRes->AddList(&cList, pStruct, "StoreList");
-    for (i = 0; i < lstObjectIds.num; i++)
+    for (int i = 0; i < lstObjectIds.num; i++)
     {
         if (pObjectArray->GetGameObject(lstObjectIds[i],
                                         &pGameObject) ==
@@ -2663,10 +2653,9 @@ void CSWSArea::SaveAreaEffects(CResGFF* pRes, CResStruct* pStruct,
     CResList cList;
     CResStruct cStruct;
     CGameObject* pGameObject;
-    int i;
 
     pRes->AddList(&cList, pStruct, "AreaEffectList");
-    for (i = 0; i < lstObjectIds.num; i++)
+    for (int i = 0; i < lstObjectIds.num; i++)
     {
         if (pObjectArray->GetGameObject(lstObjectIds[i],
                                         &pGameObject) ==

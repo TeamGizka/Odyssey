@@ -35,11 +35,10 @@ int CSWSExpressionList::AddNode(CSWSExpressionNode* pNode)
     {
         DeleteAlternate(pNode->m_pAlternate);
     }
-    CSWSExpressionNode* pLast;
 
     if (m_pHead != NULL || m_pTail != NULL)
     {
-        pLast = m_pCurrent;
+        CSWSExpressionNode* pLast = m_pCurrent;
         if (pLast == m_pTail)
         {
             m_pTail = pNode;

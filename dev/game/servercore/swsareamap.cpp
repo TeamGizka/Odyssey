@@ -288,7 +288,7 @@ BOOL CSWSAreaMap::IsWorldPointExplored(Vector vPosition)
     {
         return FALSE;
     }
-    if ((m_pnExplored[nIndex / 32] & (1 << (nIndex % 32))) == 0)
+    if (!(m_pnExplored[nIndex / 32] & (1 << (nIndex % 32))))
     {
         return FALSE;
     }

@@ -943,16 +943,16 @@ BOOL CExoResMan::GetNewResRef(const CResRef& cResRef, unsigned short nType,
     char szResRef[20];
     char* pPrefix = NULL;
     char* pNumber = NULL;
-    int nLength, nSplit, nPrefixLength, nDigits, nNumber, nNext;
+    int nSplit, nPrefixLength, nNumber, nNext;
     BOOL bFound = FALSE;
 
     cNewResRef = cResRef;
     memcpy(szResRef, cNewResRef.GetResRef(), 16);
     szResRef[16] = 0;
-    nLength = strlen(szResRef);
+    int nLength = strlen(szResRef);
 
     nSplit = nLength;
-    nDigits = 0;
+    int nDigits = 0;
     while (nDigits < 8 && nSplit > 0 && szResRef[nSplit - 1] >= '0' &&
            szResRef[nSplit - 1] <= '9')
     {
@@ -3217,7 +3217,7 @@ BOOL CExoResMan::ServiceFromEncapsulatedRaw(CRes* pRes, int nSize, char* pBuffer
             pRes->m_nSize = nSize;
 
             if (pTable->m_pExoPackedFile[0]->ReadResource(
-                    pRes->m_nResId, pBuffer, nSize, 0) != (unsigned long)nSize)
+                    pRes->m_nResId, pBuffer, nSize, 0) != nSize)
             {
                 return FALSE;
             }

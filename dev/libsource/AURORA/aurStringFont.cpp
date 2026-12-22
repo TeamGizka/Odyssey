@@ -38,9 +38,9 @@ int CAurFont::ProcessTextMarkup(char* sText, CAurFont** ppFont,
         break;
 
     case 'c':
-        cColor.m_fRed = (unsigned char)sText[2] * 0.0039215689f;
-        cColor.m_fGreen = (unsigned char)sText[3] * 0.0039215689f;
-        cColor.m_fBlue = (unsigned char)sText[4] * 0.0039215689f;
+        cColor.m_fRed = (unsigned char)sText[2] / 255.0f;
+        cColor.m_fGreen = (unsigned char)sText[3] / 255.0f;
+        cColor.m_fBlue = (unsigned char)sText[4] / 255.0f;
         cColor.m_fAlpha = 1.0f;
         nLength = 6;
         break;
@@ -233,9 +233,8 @@ CAurFont::~CAurFont()
 // PC 0x004A22E0  Xbox 0x002F0E30
 void AurDeleteAllFonts()
 {
-    int i;
 
-    for (i = CAurFont::s_LoadedFontList.m_nCount - 1; i >= 0; i--)
+    for (int i = CAurFont::s_LoadedFontList.m_nCount - 1; i >= 0; i--)
     {
         CAurFont* pFont = CAurFont::s_LoadedFontList.m_pList[i];
 

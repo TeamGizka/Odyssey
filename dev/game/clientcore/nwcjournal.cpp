@@ -192,7 +192,7 @@ void CSWCJournal::SetJournalPicture(const CExoString& sTag, int nPicture)
         if (m_lstDone.m_lstEntries[i].m_sPlotID == sTag)
         {
             m_lstDone.m_lstEntries[i].m_nPicture =
-                (unsigned short)nPicture;
+                nPicture;
             m_lstDone.m_lstEntries[i].m_bNew = 1;
             m_lstDone.m_bHasChanged = TRUE;
             return;
@@ -204,7 +204,7 @@ void CSWCJournal::SetJournalPicture(const CExoString& sTag, int nPicture)
     {
         if (pActive->element[j].m_sPlotID == sTag)
         {
-            pActive->element[j].m_nPicture = (unsigned short)nPicture;
+            pActive->element[j].m_nPicture = nPicture;
             pActive->element[j].m_bNew = 1;
             m_lstActive.m_bHasChanged = TRUE;
             return;
@@ -315,7 +315,7 @@ void CSWCJournal::Add(SJournalEntry entry, unsigned short nFlags)
         }
     }
 
-    if (!bFound && (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW) == 0)
+    if (!bFound && !(nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW))
     {
         sMessage.Format(
             "Journal Crash! Partial Update on non-existant entry; plot:%s "

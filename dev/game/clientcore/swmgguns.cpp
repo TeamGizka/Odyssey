@@ -26,7 +26,7 @@ float CSWMGGunBank::SetBulletLifeSpan(float fLifeSpan)
 // PC 0x00673880  Xbox 0x0011CCC0
 int CSWMGGunBank::SetBulletTargetType(int nTargetType)
 {
-    if ((nTargetType & 0x11111110) != 0)
+    if (nTargetType & 0x11111110)
     {
         char sBuffer[256];
         sprintf(sBuffer, "CSWMGGunBank: Bullet Target Type (%d) is invalid",

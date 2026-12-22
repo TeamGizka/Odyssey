@@ -188,7 +188,6 @@ void Parse(char* sText, short& nValue)
 int Parse(char* sText, bool& bValue)
 {
     char sValue[8];
-    int nResult;
 
     sValue[0] = 0;
     sscanf(sText, "%s", sValue);
@@ -204,7 +203,7 @@ int Parse(char* sText, bool& bValue)
     {
         bValue = true;
     }
-    nResult = stricmp("0", sValue);
+    int nResult = stricmp("0", sValue);
     if (nResult == 0)
     {
         bValue = false;
@@ -347,14 +346,13 @@ int Parse(char* sText, unsigned int* pValues)
 {
     int nCount;
     int i;
-    char* sLine;
 
     nCount = 0;
     sscanf(sText, "%d", &nCount);
     i = 0;
     while (i < nCount)
     {
-        sLine = AurResGetNextLine();
+        char* sLine = AurResGetNextLine();
         sscanf(sLine, "%d", pValues);
         i++;
         pValues++;
@@ -451,13 +449,11 @@ void CullUnnecessaryKeys(List<AurGenericKey>& keys)
 // PC 0x00464090  Xbox 0x002C1430
 Model* BinarySearchModel(char* sName, int nFirst, int nLast)
 {
-    int nMiddle;
-    int nCompare;
 
     while (nLast >= nFirst)
     {
-        nMiddle = (nFirst + nLast) / 2;
-        nCompare = stricmp(sName, Models[nMiddle]->m_sName);
+        int nMiddle = (nFirst + nLast) / 2;
+        int nCompare = stricmp(sName, Models[nMiddle]->m_sName);
         if (nCompare == 0)
         {
             return Models[nMiddle];
@@ -544,19 +540,17 @@ Model* BinaryFindModel(char* sName)
 // PC 0x00464110  Xbox 0x002C14B0
 Model* FindModel(char* sName)
 {
-    Model* pModel;
-    Model* pPreviousModel;
     MaxTree* pTree;
     char sBuffer[256];
 
     if (sName == 0 || stricmp(sName, "NULL") == 0) return 0;
 
     int nCount = Models.m_nCount;
-    pModel = BinarySearchModel(sName, 0, nCount - 1);
+    Model* pModel = BinarySearchModel(sName, 0, nCount - 1);
     if (pModel != 0)
         return pModel;
 
-    pPreviousModel = currentmodel;
+    Model* pPreviousModel = currentmodel;
     currentmodel = 0;
     IODispatcher* pDispatcher = IODispatcher::GetRef();
     pTree = pDispatcher->ReadSync(sName);
@@ -609,9 +603,6 @@ Model* LoadModel(FILE* pModelFile, FILE* pVertexFile)  // PC 0x00464200  Xbox 0x
 // PC 0x00464AF0  Xbox 0x002C1020
 MdlNode* FindMdlNode(MdlNode* pNode, char* sName)
 {
-    int nChildren;
-    int i;
-    MdlNode* pFound;
 
     if (pNode == 0)
     {
@@ -623,10 +614,10 @@ MdlNode* FindMdlNode(MdlNode* pNode, char* sName)
         return pNode;
     }
 
-    nChildren = pNode->m_lChildren.m_nCount;
-    for (i = 0; i < nChildren; i++)
+    int nChildren = pNode->m_lChildren.m_nCount;
+    for (int i = 0; i < nChildren; i++)
     {
-        pFound = FindMdlNode(pNode->m_lChildren.m_pList[i], sName);
+        MdlNode* pFound = FindMdlNode(pNode->m_lChildren.m_pList[i], sName);
         if (pFound != 0)
         {
             return pFound;
@@ -2317,11 +2308,10 @@ void InsertModel(Model* pModel)
 void BinaryInsertModel(Model* pModel, int nFirst, int nLast)
 {
     AURMODELPARSE_TRACE();
-    int nMiddle;
 
     while (nLast >= nFirst)
     {
-        nMiddle = (nFirst + nLast) / 2;
+        int nMiddle = (nFirst + nLast) / 2;
         if (stricmp(pModel->m_sName, Models.m_pList[nMiddle]->m_sName) < 0)
         {
             nLast = nMiddle - 1;
@@ -2494,19 +2484,17 @@ void newanim(char* sCommand)
 // PC 0x00464110  Xbox 0x002C14B0
 Model* FindModel(char* sName)
 {
-    Model* pModel;
-    Model* pPreviousModel;
     MaxTree* pTree;
     char sBuffer[256];
 
     if (sName == 0 || stricmp(sName, "NULL") == 0)
         return 0;
 
-    pModel = BinaryFindModel(sName);
+    Model* pModel = BinaryFindModel(sName);
     if (pModel != 0)
         return pModel;
 
-    pPreviousModel = currentmodel;
+    Model* pPreviousModel = currentmodel;
     currentmodel = 0;
     IODispatcher* pDispatcher = IODispatcher::GetRef();
     pTree = pDispatcher->ReadSync(sName);

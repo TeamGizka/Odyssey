@@ -4,16 +4,13 @@ unsigned long CResGFFFieldIDHash::m_nCRC32[256];
 // PC 0x00410520  Xbox 0x0014EC00
 void CResGFFFieldIDHash::Initialize()
 {
-    unsigned int i;
-    unsigned long nCRC;
-    int j;
 
-    for (i = 0; i <= 0xFF; i++)
+    for (unsigned int i = 0; i <= 0xFF; i++)
     {
-        nCRC = i;
-        for (j = 8; j != 0; j--)
+        unsigned long nCRC = i;
+        for (int j = 8; j != 0; j--)
         {
-            if ((nCRC & 1) != 0)
+            if (nCRC & 1)
             {
                 nCRC = (nCRC >> 1) ^ 0xEDB88320;
             }

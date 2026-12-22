@@ -180,8 +180,6 @@ void PrintStringScreenPos_UseTextureFont(char* szString, float fX, float fY)
 void AurPrintString(char* szString, int nColumn, int nRow)
 {
     GLint aViewport[4];
-    int nRows;
-    int nColumns;
     float fX;
     float fY;
 
@@ -190,8 +188,8 @@ void AurPrintString(char* szString, int nColumn, int nRow)
         glGetIntegerv(GL_VIEWPORT, aViewport);
         if (aViewport[2] >= 300 && aViewport[3] >= 100)
         {
-            nRows = aViewport[3] / 14;
-            nColumns = aViewport[2] / 10;
+            int nRows = aViewport[3] / 14;
+            int nColumns = aViewport[2] / 10;
             if (nRow >= nRows)
             {
                 nRow = nRows - 1;
@@ -267,7 +265,6 @@ int SetConsoleFont(char* szFontName)
 void PostedString::Post()  // PC 0x0044D010  Xbox 0x0029FBF0
 {
     float fElapsedRatio;
-    float fRed;
     float fGreen;
     float fBlue;
     float fAlpha;
@@ -286,7 +283,7 @@ void PostedString::Post()  // PC 0x0044D010  Xbox 0x0029FBF0
     fBlue = fElapsedRatio * m_fEndBlue + (1.0f - fElapsedRatio) * m_fStartBlue;
     fGreen =
         (1.0f - fElapsedRatio) * m_fStartGreen + fElapsedRatio * m_fEndGreen;
-    fRed = fElapsedRatio * m_fEndRed + (1.0f - fElapsedRatio) * m_fStartRed;
+    float fRed = fElapsedRatio * m_fEndRed + (1.0f - fElapsedRatio) * m_fStartRed;
     GLRender_SetColor4f(fRed, fGreen, fBlue, fAlpha);
 #ifndef _XBOX
     cOldColor = g_cSavedCol;
@@ -316,10 +313,9 @@ void PostedString::Post()  // PC 0x0044D010  Xbox 0x0029FBF0
 // PC 0x0044D1E0  Xbox 0x0029FCF0
 void AurStringsFree()
 {
-    int i;
     PostedString* pPostedString;
 
-    i = posts.m_nCount;
+    int i = posts.m_nCount;
     while (i != 0)
     {
         pPostedString = posts.m_pList[--i];
@@ -357,13 +353,12 @@ char* untrace(char* szPrefix)
         nDeleted++;
     }
 #else
-    char* szTrace;
 
     i = TraceStrings.m_nCount;
     nDeleted = 0;
     while (i != 0)
     {
-        szTrace = TraceStrings.m_pList[--i];
+        char* szTrace = TraceStrings.m_pList[--i];
         if (szPrefix != NULL && *szPrefix != 0)
         {
             if (strncmp(szTrace, szPrefix, strlen(szPrefix)) != 0)
@@ -389,7 +384,6 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,
     char* szSource;
     int nOffset;
     char cCharacter;
-    int i;
     PostedString* pPostedString;
 
     szSource = szString;
@@ -404,7 +398,7 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,
     m_fTimeRemaining = fDuration;
     m_nColumn = nColumn;
     m_nRow = nRow;
-    i = posts.m_nCount;
+    int i = posts.m_nCount;
     m_nLength = strlen(szString);
     while (i != 0)
     {
@@ -518,11 +512,10 @@ void PostTraceStrings()
 // PC 0x0044D6A0  Xbox 0x002A0010
 void AurRenderStrings()
 {
-    int i;
 
     PostTraceStrings();
     GLRender_LoadMatrixIdentity();
-    i = posts.m_nCount;
+    int i = posts.m_nCount;
     while (i != 0)
     {
         posts.m_pList[--i]->Post();

@@ -905,7 +905,7 @@ unsigned char CSWCCreatureStats::GetLevel()
     int nLevel = 0;
     for (int i = 0; i < m_nClassCount; i++)
     {
-        nLevel += GetClassLevel((unsigned char)i);
+        nLevel += GetClassLevel(i);
     }
     return nLevel;
 }
@@ -1505,7 +1505,7 @@ void CSWCLevelUpStats::AddDefaultPackageSkills(int nClass, BOOL bAllSkills)
                     continue;
                 }
             }
-            while (IncreaseSkillRank((unsigned short)nSkill))
+            while (IncreaseSkillRank(nSkill))
             {
             }
             nSkillPoints = m_nSkillPoints;
@@ -2192,7 +2192,7 @@ void CSWCCreatureStats_ClassInfo::GetMenuInfo(
         {
             unsigned long nSpellId = m_pKnownSpellList[0][i];
             CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpellId);
-            if (pSpell != NULL && (pSpell->m_nExclusion & nExclusion) == 0)
+            if (pSpell != NULL && !(pSpell->m_nExclusion & nExclusion))
             {
                 unsigned char nCount = pSpell->m_nSubRadialSpellCount;
                 for (int j = 0; j < nCount; j++)

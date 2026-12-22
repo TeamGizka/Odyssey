@@ -236,7 +236,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
             ((float)CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT] + (float)CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT]);
         while (fOffset < 0.0f)
         {
-            fOffset += fLineHeight / (float)CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+            fOffset += fLineHeight / CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT];
             int nLength = m_lstLineLength[nLine];
             if (nLength < 0)
                 pChar -= nLength;
@@ -1291,7 +1291,7 @@ void CAurGUIImageInternal::Draw(float fX, float fY, float fWidth,
 #endif
         float fScaleX = 1.0f;
         float fScaleY = 1.0f;
-        float fRotationScale = (int)fRotation % 180 * (1.0f / 90.0f);
+        float fRotationScale = (int)fRotation % 180 / 90.0f;
         fRotationScale += fRotationScale > 1.0f ? 1.0f - fRotationScale : 0.0f;
         short nWidth = CAurGUIDraw::cm_nViewportStack[
             CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_WIDTH];
@@ -1376,7 +1376,7 @@ void CAurGUIImageInternal::Draw(float fX, float fY, float fWidth,
         fV1 -= fShift;
         fV2 -= fShift;
     }
-    if ((nTexelsX & (nTexelsX - 1)) != 0 || (nTexelsY & (nTexelsY - 1)) != 0)
+    if ((nTexelsX & (nTexelsX - 1)) || (nTexelsY & (nTexelsY - 1)))
     {
         fU0 *= fTexelsX;
         fV0 *= fTexelsY;

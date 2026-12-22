@@ -263,7 +263,7 @@ void MdlNode::ProcessSkinSeams()
 #ifdef _XBOX
 
             long nPackedNormal = *(long*)pNormal;
-            vLocalNormal = Vector((float)((nPackedNormal << 21) >> 21) * (1.0f / 1023.0f), (float)((nPackedNormal << 10) >> 21) * (1.0f / 1023.0f), (float)(nPackedNormal >> 22) * (1.0f / 511.0f));
+            vLocalNormal = Vector((float)((nPackedNormal << 21) >> 21) / 1023.0f, (float)((nPackedNormal << 10) >> 21) / 1023.0f, (float)(nPackedNormal >> 22) / 511.0f);
 #else
             vLocalNormal = pNormal->normal;
 #endif
@@ -306,7 +306,7 @@ void MdlNode::ProcessSkinSeams()
 #ifdef _XBOX
 
                             long nPackedNormal = *(long*)pNormal;
-                            vLocalNormal = Vector((float)((nPackedNormal << 21) >> 21) * (1.0f / 1023.0f), (float)((nPackedNormal << 10) >> 21) * (1.0f / 1023.0f), (float)(nPackedNormal >> 22) * (1.0f / 511.0f));
+                            vLocalNormal = Vector((float)((nPackedNormal << 21) >> 21) / 1023.0f, (float)((nPackedNormal << 10) >> 21) / 1023.0f, (float)(nPackedNormal >> 22) / 511.0f);
 #else
                             vLocalNormal = pNormal->normal;
 #endif
@@ -534,12 +534,10 @@ void MdlNodeTriMesh::BuildVertexIndices()
 void MdlNodeTriMesh::InternalGenVertices()
 {
     int nFace;
-    int nCorner;
-    int nVertex;
 
     for (nFace = 0; nFace < m_pPostProcess->m_lFaces.m_nCount; nFace++)
     {
-        for (nCorner = 0; nCorner < 3; nCorner++)
+        for (int nCorner = 0; nCorner < 3; nCorner++)
         {
 #ifdef _XBOX
             Vector* pPosition = &m_pPostProcess->m_lPositions[m_pPostProcess->m_lFaces[nFace].m_pFaces[nCorner]];
@@ -576,7 +574,7 @@ void MdlNodeTriMesh::InternalGenVertices()
             NodeVertex* pVertex = new NodeVertex(pPosition, pTexCoord0, pTexCoord1,
                                                pTexCoord2, pTexCoord3, pNormal, pColor);
             bool bFound = false;
-            for (nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
+            for (int nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
             {
                 if (*m_pPostProcess->m_lstVertices[nVertex] == *pVertex)
                 {
@@ -660,7 +658,7 @@ void MdlNodeTriMesh::ProcessVerts()
                 MaxFace_PostProcess& otherFace = pPostProcess->m_lFaces[nOtherFace];
                 int nOtherCorner = FindFaceCorner(otherFace, nPosition);
                 if (nOtherCorner >= 0 &&
-                    (nOtherFace == nFace || (nSmoothingGroup & otherFace.m_nSmoothGroup) != 0))
+                    (nOtherFace == nFace || (nSmoothingGroup & otherFace.m_nSmoothGroup)))
                 {
                     Vector vFirst = pPostProcess->m_lPositions[otherFace.m_pFaces[0]];
                     Vector vSecond = pPostProcess->m_lPositions[otherFace.m_pFaces[1]];
@@ -673,7 +671,7 @@ void MdlNodeTriMesh::ProcessVerts()
                         break;
                 }
                 if (nOtherCorner >= 0 &&
-                    (nOtherFace == nFace || (nSmoothingGroup & m_pPostProcess->m_lFaces[nOtherFace].m_nSmoothGroup) != 0))
+                    (nOtherFace == nFace || (nSmoothingGroup & m_pPostProcess->m_lFaces[nOtherFace].m_nSmoothGroup)))
                 {
                     Vector vFirst = m_pPostProcess->m_lPositions[m_pPostProcess->m_lFaces[nOtherFace].m_pFaces[0]];
                     Vector vSecond = m_pPostProcess->m_lPositions[m_pPostProcess->m_lFaces[nOtherFace].m_pFaces[1]];
@@ -1191,13 +1189,10 @@ void MdlNodeDanglyMesh::InternalGenVertices()
 {
 
     List<float> lConstraints;
-    int nFace;
-    int nCorner;
-    int nVertex;
 
-    for (nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
+    for (int nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
     {
-        for (nCorner = 0; nCorner < 3; nCorner++)
+        for (int nCorner = 0; nCorner < 3; nCorner++)
         {
             int nPosition = m_pPostProcess->m_lFaces[nFace].m_pFaces[nCorner];
             Vector* pPosition = &m_pPostProcess->m_lPositions[nPosition];
@@ -1214,7 +1209,7 @@ void MdlNodeDanglyMesh::InternalGenVertices()
             NodeVertexDangly* pVertex = new NodeVertexDangly(pPosition, pTexCoord0,
                 pTexCoord1, pTexCoord2, pTexCoord3, pNormal, 0, m_lConstraints[nPosition]);
             bool bFound = false;
-            for (nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
+            for (int nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
             {
                 NodeVertexDangly* pExisting = (m_pPostProcess->m_lstVertices[nVertex])->AsNodeVertexDangly();
                 if (*pExisting == *pVertex)
@@ -1262,9 +1257,8 @@ void MdlNodeTriMesh::InternalRemoveTemporaryArrays()
 void MdlNodeDanglyMesh::InternalRemoveTemporaryArrays()
 {
     List<NodeVertex*>* pVertexList;
-    int i;
 
-    for (i = 0; i < m_pPostProcess->m_lstVertices.m_nCount; i++)
+    for (int i = 0; i < m_pPostProcess->m_lstVertices.m_nCount; i++)
     {
         delete m_pPostProcess->m_lstVertices.m_pList[i];
     }
@@ -1293,13 +1287,10 @@ void MdlNodeAnimMesh::InternalGenVertices()
     m_nAnimTVertFrames = m_lAnimTVerts.m_nCount /
                             m_pPostProcess->m_lTextureCoordinates0.m_nCount;
 
-    int nFace;
-    int nCorner;
-    int nVertex;
     int nSample;
-    for (nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
+    for (int nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
     {
-        for (nCorner = 0; nCorner < 3; nCorner++)
+        for (int nCorner = 0; nCorner < 3; nCorner++)
         {
             List<Vector> lPositions;
             List<Vector> lTexCoords;
@@ -1339,7 +1330,7 @@ void MdlNodeAnimMesh::InternalGenVertices()
                 pTexCoord1, pTexCoord2, pTexCoord3, pNormal, pColor,
                 lPositions, lTexCoords, lNormals);
             bool bFound = false;
-            for (nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
+            for (int nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
             {
                 NodeVertexAnim* pExisting = (m_pPostProcess->m_lstVertices[nVertex])->AsNodeVertexAnim();
                 if (*pExisting == *pVertex)

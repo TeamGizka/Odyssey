@@ -853,7 +853,7 @@ CResRef CClientExoAppInternal::GetItemDropSound(unsigned char nType)
 // PC 0x005F5370  Xbox 0x00023C00
 void CClientExoAppInternal::UpdateSoundEngine()
 {
-    if (m_pModule != NULL)
+    if (GetModule() != NULL)
     {
         CAurCamera* pCamera = m_pModule->GetCamera();
         CSWCCreature* pCreature = GetPlayerCreature();
@@ -1779,10 +1779,9 @@ int CClientExoAppInternal::Uninitialize()
     CSWCVisualEffect::UnloadCachedVFX();
     m_bModuleServicesActive = FALSE;
 
-    CQueuedAnim* pAnimation;
     while (m_lstPlayerAnimations.m_pcExoLinkedListInternal->m_pHead != NULL)
     {
-        pAnimation = (CQueuedAnim*)m_lstPlayerAnimations.m_pcExoLinkedListInternal->RemoveHead();
+        CQueuedAnim* pAnimation = (CQueuedAnim*)m_lstPlayerAnimations.RemoveHead();
         if (pAnimation != NULL)
         {
             delete pAnimation;
@@ -1822,11 +1821,10 @@ int CClientExoAppInternal::Uninitialize()
 // PC 0x005F6410
 void CClientExoAppInternal::EmptyHitcheckIgnoreList()
 {
-    OBJECT_ID* pOid;
 
     while (m_lstHitcheckIgnoreList.GetHeadPos() != NULL)
     {
-        pOid = m_lstHitcheckIgnoreList.RemoveHead();
+        OBJECT_ID* pOid = m_lstHitcheckIgnoreList.RemoveHead();
 
         if (pOid != NULL)
         {

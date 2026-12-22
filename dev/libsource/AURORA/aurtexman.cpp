@@ -1452,14 +1452,12 @@ Normal* convertHeightFieldToNormalMap(unsigned char* pHeightField,
     {
         for (int x = 0; x < nWidth; x++)
         {
-            float fHeight = pHeightField[y * nRowWidth + x] * (1.0f / 255.0f);
+            float fHeight = pHeightField[y * nRowWidth + x] / 255.0f;
             float fDX =
-                (fHeight - pHeightField[y * nRowWidth + (x + 1) % nRowWidth] *
-                               (1.0f / 255.0f)) *
+                (fHeight - pHeightField[y * nRowWidth + (x + 1) % nRowWidth] / 255.0f) *
                 fScale;
             float fDY =
-                (fHeight - pHeightField[((y + 1) % nRowCount) * nRowWidth + x] *
-                               (1.0f / 255.0f)) *
+                (fHeight - pHeightField[((y + 1) % nRowCount) * nRowWidth + x] / 255.0f) *
                 fScale;
             float fInvLength = 1.0f / (float)sqrt(fDY * fDY + fDX * fDX + 1.0f);
             Normal* pPixel = &pNormalMap[y * nWidth + x];
@@ -2114,26 +2112,26 @@ void CAurTextureBasic::ParseField(char* sField)
         }
         if (strcmp(sProcedureType, "life") == 0)
         {
-            m_pController = (TextureController*)new LifeTextureController(this);
+            m_pController = new LifeTextureController(this);
         }
         if (strcmp(sProcedureType, "perlin") == 0)
         {
             m_pController =
-                (TextureController*)new PerlinTextureController(this);
+                new PerlinTextureController(this);
         }
         if (strcmp(sProcedureType, "arturo") == 0)
         {
             m_pController =
-                (TextureController*)new ArturoTextureController(this);
+                new ArturoTextureController(this);
         }
         if (strcmp(sProcedureType, "wave") == 0)
         {
-            m_pController = (TextureController*)new WaveTextureController(this);
+            m_pController = new WaveTextureController(this);
         }
         if (strcmp(sProcedureType, "cycle") == 0)
         {
             m_pController =
-                (TextureController*)new CycleTIDTextureController(this);
+                new CycleTIDTextureController(this);
         }
         if (strcmp(sProcedureType, "random") == 0)
         {
@@ -3275,7 +3273,7 @@ char* AurTextureFind(char* sName, char* sExtra, int* pTXI, int nNumTXI)
     }
     else
     {
-        unsigned short nHash = (unsigned short)AurTextureCalculateHashID(
+        unsigned short nHash = AurTextureCalculateHashID(
             sExtra, (short)nNumTXI, pTXI);
         int i;
         for (i = 0; i < CAurTextureBasic::m_OrderedTextureList.m_nCount; i++)
@@ -3475,9 +3473,9 @@ int BuildTextureNormalMap(unsigned char* pHeightField, float fScale,
 {
     int nOrigWidth;
     int bBadWidth = 0;
-    if ((nWidth & (nWidth - 1)) != 0)
+    if (nWidth & (nWidth - 1))
     {
-        if (((nWidth - 1) & (nWidth - 2)) != 0)
+        if ((nWidth - 1) & (nWidth - 2))
         {
             bBadWidth = 1;
         }
@@ -3492,9 +3490,9 @@ int BuildTextureNormalMap(unsigned char* pHeightField, float fScale,
         nOrigWidth = nWidth;
     }
     int nOrigHeight = nHeight;
-    if ((nHeight & (nHeight - 1)) != 0)
+    if (nHeight & (nHeight - 1))
     {
-        if (((nHeight - 1) & (nHeight - 2)) != 0)
+        if ((nHeight - 1) & (nHeight - 2))
         {
             return false;
         }

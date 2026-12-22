@@ -335,9 +335,7 @@ BOOL CServerExoAppInternal::StorePlayerCharacters()
     CResStruct stPlayer;
     CResStruct stTop;
     CResList lstPlayers;
-    CExoLinkedListNode* pNode;
     CSWSPlayer* pPlayer;
-    CSWSCreature* pCreature;
     int nStored = 0;
     bool bFailed;
 
@@ -352,7 +350,7 @@ BOOL CServerExoAppInternal::StorePlayerCharacters()
         return FALSE;
     }
     cGFF.AddList(&lstPlayers, &stTop, "Mod_PlayerList");
-    pNode = pPlayerList->GetHeadPos();
+    CExoLinkedListNode* pNode = pPlayerList->GetHeadPos();
     if (pNode != NULL)
     {
         while (pNode != NULL)
@@ -361,7 +359,7 @@ BOOL CServerExoAppInternal::StorePlayerCharacters()
             if (pPlayer != NULL)
             {
                 pPlayer->m_nPlayerIndex = -1;
-                pCreature =
+                CSWSCreature* pCreature =
                     g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
                         pPlayer->m_oidPCObject);
                 if (pCreature != NULL)
@@ -1113,7 +1111,7 @@ void CServerExoAppInternal::AddToExclusionList(OBJECT_ID oidObject,
     {
         return;
     }
-    if ((nType & PAUSE_TYPE_COMBAT_MASK) != 0)
+    if (nType & PAUSE_TYPE_COMBAT_MASK)
     {
         pNode = m_pTimestopExclusionList->GetHeadPos();
         while (pNode != NULL)
@@ -1127,7 +1125,7 @@ void CServerExoAppInternal::AddToExclusionList(OBJECT_ID oidObject,
         }
         m_pTimestopExclusionList->AddTail((OBJECT_ID*)oidObject);
     }
-    else if ((nType & PAUSE_TYPE_PAUSED_MASK) != 0)
+    else if (nType & PAUSE_TYPE_PAUSED_MASK)
     {
         pNode = m_pPauseExclusionList->GetHeadPos();
         while (pNode != NULL)
@@ -1151,7 +1149,7 @@ void CServerExoAppInternal::RemoveFromExclusionList(OBJECT_ID oidObject,
     {
         return;
     }
-    if ((nType & PAUSE_TYPE_PAUSED_MASK) != 0)
+    if (nType & PAUSE_TYPE_PAUSED_MASK)
     {
         pNode = m_pPauseExclusionList->GetHeadPos();
         while (pNode != NULL)
@@ -1164,7 +1162,7 @@ void CServerExoAppInternal::RemoveFromExclusionList(OBJECT_ID oidObject,
             m_pPauseExclusionList->GetNext(pNode);
         }
     }
-    else if ((nType & PAUSE_TYPE_COMBAT_MASK) != 0)
+    else if (nType & PAUSE_TYPE_COMBAT_MASK)
     {
         pNode = m_pTimestopExclusionList->GetHeadPos();
         while (pNode != NULL)
@@ -1183,13 +1181,12 @@ void CServerExoAppInternal::RemoveFromExclusionList(OBJECT_ID oidObject,
 BOOL CServerExoAppInternal::IsOnActiveExclusionList(OBJECT_ID oidObject)
 {
     CExoLinkedList<OBJECT_ID>* pList = GetActiveExclusionList();
-    CExoLinkedListNode* pNode;
 
     if (pList == NULL)
     {
         return TRUE;
     }
-    pNode = pList->GetHeadPos();
+    CExoLinkedListNode* pNode = pList->GetHeadPos();
     while (pNode != NULL)
     {
         if ((OBJECT_ID)pList->GetAtPos(pNode) == oidObject)
@@ -1206,8 +1203,6 @@ unsigned long CServerExoAppInternal::ResolvePlayerByFirstName(const CExoString& 
     CExoString sPlayerName;
     CExoLinkedListNode* pNode;
     CSWSPlayer* pPlayer;
-    CSWSObject* pObject;
-    CSWSCreature* pCreature;
     unsigned long nPlayerId;
 
     pNode = m_pPlayerList->GetHeadPos();
@@ -1216,10 +1211,10 @@ unsigned long CServerExoAppInternal::ResolvePlayerByFirstName(const CExoString& 
         pPlayer = (CSWSPlayer*)m_pPlayerList->GetAtPos(pNode);
         if (pPlayer != NULL)
         {
-            pObject = pPlayer->GetGameObject();
+            CSWSObject* pObject = pPlayer->GetGameObject();
             if (pObject != NULL)
             {
-                pCreature = pObject->AsSWSCreature();
+                CSWSCreature* pCreature = pObject->AsSWSCreature();
                 if (pCreature != NULL)
                 {
                     CSWSMessage::GetLocStringServer(
@@ -1602,7 +1597,6 @@ int CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule)
 // PC 0x004B55E0  Xbox 0x0021B990
 CServerExoAppInternal::CServerExoAppInternal()
 {
-    unsigned long nOption;
 
     m_nShutdownTimeout = 0;
     m_nDebugMode = 0;
@@ -1617,7 +1611,7 @@ CServerExoAppInternal::CServerExoAppInternal()
     s_pServerExoAppInternal = this;
 
     m_pPendingAuthorization = new unsigned long[16];
-    for (nOption = 0; nOption < 16; nOption++)
+    for (unsigned long nOption = 0; nOption < 16; nOption++)
     {
         m_pPendingAuthorization[nOption] = CNetLayer::PLAYERID_INVALIDID;
     }
@@ -1818,11 +1812,9 @@ BOOL CServerExoAppInternal::LoadCharacterFinish(CSWSPlayer* pPlayer, BOOL bSucce
 #endif
 BOOL CServerExoAppInternal::LoadPrimaryPlayer(CSWSPlayer* pPlayer)  // PC 0x004B5F50  Xbox 0x0021C360
 {
-    CSWSModule* pModule;
-    int nPrimaryPlayerIndex;
 
-    pModule = g_pAppManager->GetServerExoApp()->GetModule();
-    nPrimaryPlayerIndex = pModule->GetPrimaryPlayerIndex();
+    CSWSModule* pModule = g_pAppManager->GetServerExoApp()->GetModule();
+    int nPrimaryPlayerIndex = pModule->GetPrimaryPlayerIndex();
     if (nPrimaryPlayerIndex == -1)
     {
         return FALSE;
@@ -2278,8 +2270,8 @@ BOOL CServerExoAppInternal::CopyModuleToCurrentGame(
         return nResult;
     }
 
-    if ((GetFileAttributes(sDestination.CStr()) &
-         FILE_ATTRIBUTE_READONLY) != 0)
+    if (GetFileAttributes(sDestination.CStr()) &
+         FILE_ATTRIBUTE_READONLY)
     {
         SetFileAttributes(sDestination.CStr(), FILE_ATTRIBUTE_NORMAL);
     }
@@ -2328,7 +2320,7 @@ BOOL CServerExoAppInternal::UnloadModule()
                         pCreature->RemoveFromArea(FALSE);
                     }
                     delete pCreature;
-                    pPlayer->SetGameObject((CSWSObject*)NULL);
+                    pPlayer->SetGameObject(NULL);
                 }
             }
             pPlayer->ClearPlayerOnDestroyGame();
@@ -2857,7 +2849,6 @@ void CServerExoAppInternal::MarkUpdateClientsForObject(OBJECT_ID oidObject)
 void CServerExoAppInternal::ReprocessExclusionListActions(unsigned char nPauseType)
 {
     CExoLinkedList<OBJECT_ID>* pList;
-    CExoLinkedListNode* pNode;
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
     CGameObject* pObject;
@@ -2871,7 +2862,7 @@ void CServerExoAppInternal::ReprocessExclusionListActions(unsigned char nPauseTy
         pList = m_pPauseExclusionList;
     }
 
-    pNode = pList->GetHeadPos();
+    CExoLinkedListNode* pNode = pList->GetHeadPos();
     while (pNode != NULL)
     {
         OBJECT_ID oidObject = (OBJECT_ID)pList->GetAtPos(pNode);
@@ -2893,7 +2884,6 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
 #endif
 {
     unsigned __int64 nFreeBytes;
-    int nDiskResult;
     CSWSModule* pModule = GetModule();
 
     CExoString sSourcePath;
@@ -3068,10 +3058,10 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
             pMessage->SendServerToPlayerSaveLoad_Status(
                 pPlayer, CSWSMessage::SAVELOAD_STATUS_LOAD_FAILED,
                 CSWSMessage::SAVELOAD_FAILURE_MODULE_NOT_FOUND);
-            goto LoadModuleFailed;
+            return FALSE;
         }
 
-        nDiskResult = g_pExoResMan->GetFreeDiskSpace("CURRENTGAME:", &nFreeBytes);
+        int nDiskResult = g_pExoResMan->GetFreeDiskSpace("CURRENTGAME:", &nFreeBytes);
         if (nDiskResult == 1)
         {
             CExoFile* pFile = new CExoFile(sResourceName, nModuleType, "rb");
@@ -3089,7 +3079,7 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
                     pPlayer, CSWSMessage::SAVELOAD_STATUS_LOAD_FAILED,
                     CSWSMessage::SAVELOAD_FAILURE_DISK_SPACE);
 #endif
-                goto LoadModuleFailed;
+                return FALSE;
             }
         }
 
@@ -3122,7 +3112,6 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
     }
     return TRUE;
 
-LoadModuleFailed:
     return FALSE;
 }
 // PC 0x004BA5B0  Xbox 0x0021FD90
@@ -4488,9 +4477,8 @@ int CServerExoAppInternal::GetModuleLanguage()
 // Dead code: not in the PC executable
 BOOL CServerExoAppInternal::AddPendingAuthorization(unsigned long nPlayerId)
 {
-    unsigned long nIndex;
 
-    for (nIndex = 0; nIndex < 16; nIndex++)
+    for (unsigned long nIndex = 0; nIndex < 16; nIndex++)
     {
         if (m_pPendingAuthorization[nIndex] == CNetLayer::PLAYERID_INVALIDID)
         {
@@ -4503,9 +4491,8 @@ BOOL CServerExoAppInternal::AddPendingAuthorization(unsigned long nPlayerId)
 // Dead code: not in the PC executable
 BOOL CServerExoAppInternal::RemovePendingAuthorization(unsigned long nPlayerId)
 {
-    unsigned long nIndex;
 
-    for (nIndex = 0; nIndex < 16; nIndex++)
+    for (unsigned long nIndex = 0; nIndex < 16; nIndex++)
     {
         if (m_pPendingAuthorization[nIndex] == nPlayerId)
         {
@@ -5598,13 +5585,12 @@ void CServerExoAppInternal::UpdateClientsForObject(OBJECT_ID oidObject)
 {
     unsigned __int64 nTime;
     CExoLinkedListNode* pNode;
-    CSWSPlayer* pPlayer;
 
     nTime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     pNode = m_pPlayerList->GetHeadPos();
     while (pNode != NULL)
     {
-        pPlayer = (CSWSPlayer*)m_pPlayerList->GetAtPos(pNode);
+        CSWSPlayer* pPlayer = (CSWSPlayer*)m_pPlayerList->GetAtPos(pNode);
         if (pPlayer->GetLastUpdateObject(oidObject) != NULL)
         {
             m_pSWSMessage->SendServerToPlayerGameObjUpdate(pPlayer, oidObject);

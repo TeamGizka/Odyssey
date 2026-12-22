@@ -511,7 +511,6 @@ bool StaticPartNeedsMat(PartTriMesh* pPart, MdlNodeTriMesh* pNode,
 // PC 0x00471500  Xbox 0x002AED00
 void PartAnimMesh::Draw(bool bRenderChildren)
 {
-    VertexPrimitiveFlat* pPrimitive;
 
     if (m_pAurObject == 0)
     {
@@ -527,7 +526,7 @@ void PartAnimMesh::Draw(bool bRenderChildren)
     }
 
     m_pVertexPrimitive->SetupVertexArraysStandard();
-    pPrimitive =
+    VertexPrimitiveFlat* pPrimitive =
         m_pVertexPrimitive->AsVertexPrimitiveFlat();
     RenderFlat(pPrimitive);
 

@@ -1235,7 +1235,7 @@ BOOL CSWSObject::AddTakeItemActions(OBJECT_ID oidItem, OBJECT_ID oidTarget,  // 
     }
     pServer = g_pAppManager->GetServerExoApp();
     CSWSItem* pItem = pServer->GetItemByGameObjectID(oidItem);
-    if (pItem == NULL || pItem->m_oidPossessor == m_nId || !m_bCommandable)
+    if (pItem == NULL || pItem->m_oidPossessor == GetId() || !m_bCommandable)
     {
         return FALSE;
     }
@@ -1409,13 +1409,11 @@ unsigned long CSWSObject::AIActionPlaySound(CSWSObjectActionNode* pNode)
 {
     CExoLinkedListNode* pPosition;
     CSWSPlayer* pPlayer;
-    CSWSObject* pPlayerObject;
-    CSWSMessage* pMessage;
     CExoString sSound;
     CExoLinkedList<CSWSClient>* pPlayerList;
 
     sSound = *(CExoString*)pNode->m_pParameter[0];
-    pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
+    CSWSMessage* pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
     pPlayerList = g_pAppManager->GetServerExoApp()->GetPlayerList();
     for (pPosition = pPlayerList->GetHeadPos(); pPosition != NULL;
          pPlayerList->GetNext(pPosition))
@@ -1423,7 +1421,7 @@ unsigned long CSWSObject::AIActionPlaySound(CSWSObjectActionNode* pNode)
         pPlayer = (CSWSPlayer*)pPlayerList->GetAtPos(pPosition);
         if (pPlayer->GetGameObject() != NULL)
         {
-            pPlayerObject = pPlayer->GetGameObject();
+            CSWSObject* pPlayerObject = pPlayer->GetGameObject();
             if (pPlayerObject != NULL)
             {
                 CSWSArea* pArea = pPlayerObject->GetArea();

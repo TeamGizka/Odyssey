@@ -55,7 +55,6 @@ void CSWSSoundObject::Save(CResGFF* pRes, CResStruct* pStruct)
     CResStruct stSound;
     Vector vPosition = m_vPosition;
     float fValue;
-    int nSound;
 
     pRes->WriteFieldCExoString(pStruct, m_sTag, "Tag");
     pRes->WriteFieldBYTE(pStruct, m_bActive, "Active");
@@ -90,7 +89,7 @@ void CSWSSoundObject::Save(CResGFF* pRes, CResStruct* pStruct)
     fValue = vPosition.m_fZ;
     pRes->WriteFieldFLOAT(pStruct, fValue, "ZPosition");
     pRes->AddList(&lstSounds, pStruct, "Sounds");
-    for (nSound = 0; nSound < m_lstSounds.num; nSound++)
+    for (int nSound = 0; nSound < m_lstSounds.num; nSound++)
     {
         pRes->AddListElement(&stSound, &lstSounds, 0);
         pRes->WriteFieldCResRef(&stSound, m_lstSounds.element[nSound], "Sound");
@@ -117,8 +116,6 @@ void CSWSSoundObject::PackIntoMessage(CSWSMessage* pMessage)
     }
     Vector vPosition = m_vPosition;
     float fValue;
-    unsigned short nSounds;
-    unsigned short nSound;
 
     pMessage->WriteOBJECTIDServer(m_nId);
     pMessage->WriteBOOL(m_bActive);
@@ -152,9 +149,9 @@ void CSWSSoundObject::PackIntoMessage(CSWSMessage* pMessage)
     pMessage->WriteFLOAT(fValue, 1.0f, 32);
     fValue = vPosition.m_fZ;
     pMessage->WriteFLOAT(fValue, 1.0f, 32);
-    nSounds = m_lstSounds.num;
+    unsigned short nSounds = m_lstSounds.num;
     pMessage->WriteWORD(nSounds, 16);
-    for (nSound = 0; nSound < nSounds; nSound++)
+    for (unsigned short nSound = 0; nSound < nSounds; nSound++)
     {
         pMessage->WriteCResRef(m_lstSounds.element[nSound], 16);
     }
@@ -173,18 +170,15 @@ void CSWSSoundObject::EventHandler(unsigned long nEventId,
 // PC 0x005C8BD0  Xbox 0x00247450
 void CSWSSoundObject::Play()
 {
-    CSWSMessage* pMessage;
-    CExoLinkedList<CSWSClient>* pPlayerList;
-    CExoLinkedListNode* pNode;
     CExoLinkedListNode* pNext;
     CSWSPlayer* pPlayer;
 
     m_bActive = TRUE;
-    pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
-    pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
+    CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
+    CExoLinkedList < CSWSClient >* pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
     if (pMessage != NULL && pPlayerList != NULL)
     {
-        pNode = pPlayerList->GetHeadPos();
+        CExoLinkedListNode* pNode = pPlayerList->GetHeadPos();
         pNext = pNode;
         while (pNext != NULL)
         {
@@ -205,18 +199,15 @@ void CSWSSoundObject::Play()
 // PC 0x005C8C70  Xbox 0x002474F0
 void CSWSSoundObject::Stop()
 {
-    CSWSMessage* pMessage;
-    CExoLinkedList<CSWSClient>* pPlayerList;
-    CExoLinkedListNode* pNode;
     CExoLinkedListNode* pNext;
     CSWSPlayer* pPlayer;
 
     m_bActive = FALSE;
-    pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
-    pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
+    CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
+    CExoLinkedList < CSWSClient >* pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
     if (pMessage != NULL && pPlayerList != NULL)
     {
-        pNode = pPlayerList->GetHeadPos();
+        CExoLinkedListNode* pNode = pPlayerList->GetHeadPos();
         pNext = pNode;
         while (pNext != NULL)
         {
@@ -279,7 +270,6 @@ void CSWSSoundObject::ChangeFixedVariance(float fVariance)
 // PC 0x005C8DF0  Xbox 0x00247670
 void CSWSSoundObject::ChangeVolume(int nVolume)
 {
-    CSWCSoundObject* pSoundObject;
     int nNewVolume;
 
     nNewVolume = nVolume;
@@ -291,7 +281,7 @@ void CSWSSoundObject::ChangeVolume(int nVolume)
     if (nNewVolume != m_nVolume)
     {
         m_nVolume = nNewVolume;
-        pSoundObject = GetClientSoundObject();
+        CSWCSoundObject* pSoundObject = GetClientSoundObject();
         if (pSoundObject != NULL)
         {
             pSoundObject->ChangeVolume(nNewVolume);
@@ -301,20 +291,17 @@ void CSWSSoundObject::ChangeVolume(int nVolume)
 // PC 0x005C8E50  Xbox 0x002476D0
 void CSWSSoundObject::ChangePosition(Vector vPosition)
 {
-    CSWSMessage* pMessage;
-    CExoLinkedList<CSWSClient>* pPlayerList;
-    CExoLinkedListNode* pNode;
     CExoLinkedListNode* pNext;
     CSWSPlayer* pPlayer;
 
     if (equal(vPosition, m_vPosition) == 0)
     {
         SetPosition(vPosition, TRUE, TRUE, FALSE);
-        pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
-        pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
+        CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
+        CExoLinkedList < CSWSClient >* pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
         if (pMessage != NULL && pPlayerList != NULL)
         {
-            pNode = pPlayerList->GetHeadPos();
+            CExoLinkedListNode* pNode = pPlayerList->GetHeadPos();
             pNext = pNode;
             while (pNext != NULL)
             {
@@ -343,41 +330,31 @@ BOOL CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
     CResList lstSounds;
     CResStruct stSound;
     CResRef resSound;
-    int nSounds;
-    int nSound;
-    BOOL bActiveOld;
-    BOOL bPositionalOld;
-    BOOL bLoopingOld;
-    int nVolumeOld;
-    int nVolumeVariationOld;
-    int nTimesOld;
     float fPitchVariationOld;
     unsigned long nHoursOld;
     unsigned long nIntervalOld;
     unsigned long nIntervalVariationOld;
     float fMinDistanceOld;
     float fMaxDistanceOld;
-    BOOL bContinuousOld;
     BOOL bRandomOrderOld;
     float fFixedVarianceOld;
-    BOOL bRandomPositionOld;
     float fRandomRangeXOld;
     float fRandomRangeYOld;
 
     SetTag(pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, m_sTag));
-    bActiveOld = m_bActive;
+    BOOL bActiveOld = m_bActive;
     m_bActive = pRes->ReadFieldBYTE(pStruct, "Active", bSuccess, bActiveOld);
-    bPositionalOld = m_bPositional;
+    BOOL bPositionalOld = m_bPositional;
     m_bPositional =
         pRes->ReadFieldBYTE(pStruct, "Positional", bSuccess, bPositionalOld);
-    bLoopingOld = m_bLooping;
+    BOOL bLoopingOld = m_bLooping;
     m_bLooping = pRes->ReadFieldBYTE(pStruct, "Looping", bSuccess, bLoopingOld);
-    nVolumeOld = m_nVolume;
+    int nVolumeOld = m_nVolume;
     m_nVolume = pRes->ReadFieldBYTE(pStruct, "Volume", bSuccess, nVolumeOld);
-    nVolumeVariationOld = m_nVolumeVariation;
+    int nVolumeVariationOld = m_nVolumeVariation;
     m_nVolumeVariation = pRes->ReadFieldBYTE(pStruct, "VolumeVrtn", bSuccess,
                                              nVolumeVariationOld);
-    nTimesOld = m_nTimes;
+    int nTimesOld = m_nTimes;
     m_nTimes = pRes->ReadFieldBYTE(pStruct, "Times", bSuccess, nTimesOld);
     fPitchVariationOld = m_fPitchVariation;
     fPitchVariationOld = pRes->ReadFieldFLOAT(pStruct, "PitchVariation",
@@ -401,7 +378,7 @@ BOOL CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
     fMaxDistanceOld =
         pRes->ReadFieldFLOAT(pStruct, "MaxDistance", bSuccess, fMaxDistanceOld);
     m_fMaxDistance = fMaxDistanceOld;
-    bContinuousOld = m_bContinuous;
+    BOOL bContinuousOld = m_bContinuous;
     m_bContinuous =
         pRes->ReadFieldBYTE(pStruct, "Continuous", bSuccess, bContinuousOld);
     bRandomOrderOld = m_bRandomOrder;
@@ -411,7 +388,7 @@ BOOL CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
     fFixedVarianceOld = pRes->ReadFieldFLOAT(pStruct, "FixedVariance", bSuccess,
                                              fFixedVarianceOld);
     m_fFixedVariance = fFixedVarianceOld;
-    bRandomPositionOld = m_bRandomPosition;
+    BOOL bRandomPositionOld = m_bRandomPosition;
     m_bRandomPosition = pRes->ReadFieldBYTE(pStruct, "RandomPosition", bSuccess,
                                             bRandomPositionOld);
     fRandomRangeXOld = m_fRandomRangeX;
@@ -428,8 +405,8 @@ BOOL CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
     SetPosition(vPosition, TRUE, TRUE, FALSE);
     if (pRes->GetList(&lstSounds, pStruct, "Sounds"))
     {
-        nSounds = pRes->GetListCount(&lstSounds);
-        for (nSound = 0; nSound < nSounds; nSound++)
+        int nSounds = pRes->GetListCount(&lstSounds);
+        for (int nSound = 0; nSound < nSounds; nSound++)
         {
             if (pRes->GetListElement(&stSound, &lstSounds, nSound))
             {

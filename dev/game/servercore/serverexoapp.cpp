@@ -266,7 +266,7 @@ void CServerExoApp::MovePlayerToArea(void* pData)
 // Dead code: not in the PC executable
 BOOL CServerExoApp::GetIsControlledByPlayer(OBJECT_ID oidObject)
 {
-    return m_pcExoAppInternal->GetClientObjectByObjectId(oidObject) != NULL;
+    return GetClientObjectByObjectId(oidObject) != NULL;
 }
 // PC 0x004AE950  Xbox 0x0015E7B0
 BOOL CServerExoApp::GetFactionOfObject(OBJECT_ID oidObject, int* pnFaction)
@@ -516,7 +516,7 @@ CServerInfo* CServerExoApp::GetServerInfo()
 // PC 0x004AECA0  Xbox 0x0015EBA0
 CExoLocString* CServerExoApp::GetModuleDescription()
 {
-    if (m_pcExoAppInternal->GetModule() != NULL)
+    if (GetModule() != NULL)
     {
         return &m_pcExoAppInternal->GetModule()->m_sDescription;
     }

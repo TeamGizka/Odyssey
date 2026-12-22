@@ -1266,13 +1266,12 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC
     unsigned char nPriority = 0;
     CExoSoundPriorityGroup* pGroup = m_pPriorityGroups + nPriorityGroup;
     int nInterrupt;
-    int nVoice;
 
     if (pGroup == NULL)
     {
         return NULL;
     }
-    for (nVoice = 0; nVoice < m_n3DVoices; nVoice++)
+    for (int nVoice = 0; nVoice < m_n3DVoices; nVoice++)
     {
         if (!m_p3DVoices[nVoice].m_bLocked)
         {
@@ -1333,14 +1332,13 @@ C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC
     unsigned char nPriority = 0;
     CExoSoundPriorityGroup* pGroup = m_pPriorityGroups + nPriorityGroup;
     int nInterrupt;
-    int nVoice;
 
     if (pGroup == NULL)
     {
         return NULL;
     }
 
-    for (nVoice = 0; nVoice < (m_n2DVoices >> 1); nVoice++)
+    for (int nVoice = 0; nVoice < (m_n2DVoices >> 1); nVoice++)
     {
         if (!m_p2DVoices[nVoice].m_bLocked)
         {
@@ -1492,12 +1490,10 @@ CExoSoundPriorityGroup::CExoSoundPriorityGroup()
 // PC 0x005D7FE0  Xbox 0x00150610
 void CExoSoundInternal::InterruptPlayingSound(unsigned char nPriorityGroup)
 {
-    CExoLinkedListNode* pPosition;
     CExoSoundSourceInternal* pSource;
-    void* pData;
 
-    pPosition = m_lstPlayingList.GetHeadPos();
-    pData = m_lstPlayingList.GetHead();
+    CExoLinkedListNode* pPosition = m_lstPlayingList.GetHeadPos();
+    void* pData = m_lstPlayingList.GetHead();
     pSource = (CExoSoundSourceInternal*)pData;
 
     while (pPosition != NULL)
@@ -1563,13 +1559,10 @@ void CExoSoundInternal::InterruptPlayingStream(unsigned char nPriorityGroup)  //
 #ifndef _XBOX
 void CExoSoundInternal::ApplyNewVolume(int nTemporary)  // PC 0x005D8110  Xbox 0x00150860
 {
-    CExoLinkedListNode* pPosition;
-    CExoStreamingSoundSourceInternal* pStream;
     CExoSoundSourceInternal* pSource;
-    void* pData;
 
-    pPosition = m_lstStreamingList.GetHeadPos();
-    pStream = m_lstStreamingList.GetHead();
+    CExoLinkedListNode* pPosition = m_lstStreamingList.GetHeadPos();
+    CExoStreamingSoundSourceInternal* pStream = m_lstStreamingList.GetHead();
     while (pPosition != NULL)
     {
         if (pStream != NULL)
@@ -1579,7 +1572,7 @@ void CExoSoundInternal::ApplyNewVolume(int nTemporary)  // PC 0x005D8110  Xbox 0
         pStream = m_lstStreamingList.GetNext(pPosition);
     }
     pPosition = m_lstPlayingList.GetHeadPos();
-    pData = m_lstPlayingList.GetHead();
+    void* pData = m_lstPlayingList.GetHead();
     pSource = (CExoSoundSourceInternal*)pData;
     while (pPosition != NULL)
     {
@@ -3179,13 +3172,12 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC
     unsigned char nPriority = 0;
     CExoSoundPriorityGroup* pGroup = m_pPriorityGroups + nPriorityGroup;
     int nInterrupt;
-    int nVoice;
 
     if (pGroup == NULL)
     {
         return NULL;
     }
-    for (nVoice = 0; nVoice < m_n3DVoices; nVoice++)
+    for (int nVoice = 0; nVoice < m_n3DVoices; nVoice++)
     {
         if (!m_p3DVoices[nVoice].m_bReleasing)
         {
@@ -3246,14 +3238,13 @@ C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC
     unsigned char nPriority = 0;
     CExoSoundPriorityGroup* pGroup = m_pPriorityGroups + nPriorityGroup;
     int nInterrupt;
-    int nVoice;
 
     if (pGroup == NULL)
     {
         return NULL;
     }
 
-    for (nVoice = 0; nVoice < m_n2DVoices - 2; nVoice++)
+    for (int nVoice = 0; nVoice < m_n2DVoices - 2; nVoice++)
     {
         if (!m_p2DVoices[nVoice].m_bReleasing)
         {
@@ -3311,13 +3302,10 @@ C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC
 #ifdef _XBOX
 void CExoSoundInternal::ApplyNewVolume(int nTemporary)  // PC 0x005D8110  Xbox 0x00150860
 {
-    CExoLinkedListNode* pPosition;
-    CExoStreamingSoundSourceInternal* pStream;
     CExoSoundSourceInternal* pSource;
-    void* pData;
 
-    pPosition = m_lstStreamingList.GetHeadPos();
-    pStream = m_lstStreamingList.GetHead();
+    CExoLinkedListNode* pPosition = m_lstStreamingList.GetHeadPos();
+    CExoStreamingSoundSourceInternal* pStream = m_lstStreamingList.GetHead();
     while (pPosition != NULL)
     {
         if (pStream != NULL)
@@ -3327,7 +3315,7 @@ void CExoSoundInternal::ApplyNewVolume(int nTemporary)  // PC 0x005D8110  Xbox 0
         pStream = m_lstStreamingList.GetNext(pPosition);
     }
     pPosition = m_lstPlayingList.GetHeadPos();
-    pData = m_lstPlayingList.GetHead();
+    void* pData = m_lstPlayingList.GetHead();
     pSource = (CExoSoundSourceInternal*)pData;
     while (pPosition != NULL)
     {

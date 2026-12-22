@@ -868,13 +868,13 @@ void CSWGuiContainer::Update(float fElapsed)  // PC 0x006B8770
 {
     int nResult = m_nGiveModeFlags;
 
-    if ((nResult & GIVE_MODE_CLEAR) != 0)
+    if (nResult & GIVE_MODE_CLEAR)
     {
         nResult &= ~GIVE_MODE_CLEAR;
         m_nGiveModeFlags = nResult;
     }
-    else if ((nResult & GIVE_MODE_SETUP) != 0 &&
-             (nResult & GIVE_MODE_ACTIVE) == 0)
+    else if ((nResult & GIVE_MODE_SETUP) &&
+             !(nResult & GIVE_MODE_ACTIVE))
     {
         SetupGiveMode(TRUE);
         m_nGiveModeFlags &= ~GIVE_MODE_SETUP;
@@ -1173,7 +1173,7 @@ BOOL CSWGuiInGameEquip::EquipItem(OBJECT_ID oidItem, int nSlot,
             (g_pRules->m_pBaseItemArray
                  ->GetBaseItem(pObject->AsSWSItem()->GetBaseItemType())
                  ->GetEquipableSlots() &
-             nSlot) != 0)
+             nSlot))
         {
             if (bClearActions)
             {
@@ -1969,13 +1969,13 @@ void CSWGuiContainer::HandleInputEvent(int nEvent, int nState)  // PC 0x006B92F0
         switch (nEvent)
         {
         case GUIEVENT_ACCEPT:
-            if ((m_nGiveModeFlags & GIVE_MODE_ACTIVE) == 0)
+            if (!(m_nGiveModeFlags & GIVE_MODE_ACTIVE))
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             }
 
         case GUIEVENT_ACTIVATE:
-            if ((m_nGiveModeFlags & GIVE_MODE_ACTIVE) != 0)
+            if (m_nGiveModeFlags & GIVE_MODE_ACTIVE)
             {
                 BOOL bTakeAll = FALSE;
                 if (m_nContainerType == CONTAINER_TAKE_ALL)
@@ -1997,7 +1997,7 @@ void CSWGuiContainer::HandleInputEvent(int nEvent, int nState)  // PC 0x006B92F0
             break;
         case GUIEVENT_TOGGLE_MODE:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            if ((m_nGiveModeFlags & GIVE_MODE_ACTIVE) != 0)
+            if (m_nGiveModeFlags & GIVE_MODE_ACTIVE)
             {
 #ifdef _XBOX
                 SetupGiveMode();

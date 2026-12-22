@@ -74,10 +74,9 @@ int CSWSStore::RemoveItem(CSWSItem* pItem)
 BOOL CSWSStore::GetItemInInventory(OBJECT_ID oidItem)
 {
     CServerExoApp* pServerExoApp;
-    CSWSItem* pItem;
 
     pServerExoApp = g_pAppManager->m_pServerExoApp;
-    pItem = pServerExoApp->GetItemByGameObjectID(oidItem);
+    CSWSItem* pItem = pServerExoApp->GetItemByGameObjectID(oidItem);
 
     return pItem != NULL &&
            m_pItemRepository->GetItemInRepository(pItem, FALSE) != 0;
@@ -311,7 +310,7 @@ BOOL CSWSStore::AcquireItem(CSWSItem* pItem)
 
     pItem->SetIdentified(TRUE);
     OBJECT_ID oidPossessor = pItem->m_oidPossessor;
-    CGameObject* pPossessor = g_pAppManager->m_pServerExoApp->GetGameObject(
+    CGameObject* pPossessor = g_pAppManager->GetServerExoApp()->GetGameObject(
         oidPossessor);
     if (pPossessor != NULL)
     {

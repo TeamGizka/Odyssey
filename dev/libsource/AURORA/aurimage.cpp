@@ -45,12 +45,11 @@ void ImageFlipRB(unsigned char* pImage, int nWidth, int nHeight, int nBPP)
 // PC 0x0045DA80  Xbox 0x002CB7D0
 void ImageDup(unsigned char* pImage, int nWidth, int nHeight, int nBPP)
 {
-    int nSize;
     unsigned char* pPixel;
 
     if (nBPP >= 3)
     {
-        nSize = nWidth * nHeight * nBPP;
+        int nSize = nWidth * nHeight * nBPP;
         for (pPixel = pImage; pPixel - pImage < nSize; pPixel += nBPP)
         {
             unsigned char nTemp = pPixel[0];
@@ -188,11 +187,11 @@ void ImageGammaCorrect(int nWidth, int nHeight, int nBPP, unsigned char* pImage,
             float fInverse = 1.0f / fGamma;
 #ifdef _XBOX
             pImage[i] =
-                (unsigned char)(pow(pImage[i] * 0.003921569f, fInverse) *
+                (unsigned char)(pow(pImage[i] / 255.0f, fInverse) *
                                 255.0f);
 #else
             pImage[i] =
-                (unsigned char)(pow(pImage[i] * 0.003921569f, fInverse) *
+                (unsigned char)(pow(pImage[i] / 255.0f, fInverse) *
                                 255.0);
 #endif
         }
@@ -632,7 +631,7 @@ float ImageGetAlphaMean(unsigned char* pImage, int nWidth, int nHeight,
     fSum = 0.0f;
     for (i = 0; i < nPixels; i++)
     {
-        fSum += pImage[nBPP * i + 3] * 0.003921569f;
+        fSum += pImage[nBPP * i + 3] / 255.0f;
     }
 #else
     fSum = 0.0f;
@@ -642,16 +641,16 @@ float ImageGetAlphaMean(unsigned char* pImage, int nWidth, int nHeight,
     {
         do
         {
-            fSum += pImage[nBPP * i + 3] * 0.003921569f;
-            fSum += pImage[nBPP * (i + 1) + 3] * 0.003921569f;
-            fSum += pImage[nBPP * (i + 2) + 3] * 0.003921569f;
-            fSum += pImage[nBPP * (i + 3) + 3] * 0.003921569f;
+            fSum += pImage[nBPP * i + 3] / 255.0f;
+            fSum += pImage[nBPP * (i + 1) + 3] / 255.0f;
+            fSum += pImage[nBPP * (i + 2) + 3] / 255.0f;
+            fSum += pImage[nBPP * (i + 3) + 3] / 255.0f;
             i += 4;
         } while (i + 3 < nPixels);
     }
     for (; i < nPixels; i++)
     {
-        fSum += pImage[nBPP * i + 3] * 0.003921569f;
+        fSum += pImage[nBPP * i + 3] / 255.0f;
     }
 #endif
     return fSum / nPixels;
@@ -845,7 +844,6 @@ void ImageWriteTGA(char* sFileName, int nWidth, int nHeight, int nBPP,
                    unsigned char* pImage)
 {
     TGAOutHeader header;
-    FILE* pFile;
     int nSize;
     unsigned char* pBuffer;
 
@@ -864,7 +862,7 @@ void ImageWriteTGA(char* sFileName, int nWidth, int nHeight, int nBPP,
     header.nBitsPerPixel = 8 * nBPP;
     header.nDescriptor = 0;
 
-    pFile = fopen(sFileName, "wb");
+    FILE* pFile = fopen(sFileName, "wb");
     fwrite(&header, 0x12, 1, pFile);
 #ifdef _XBOX
 

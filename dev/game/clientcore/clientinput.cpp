@@ -215,11 +215,11 @@ void CClientExoAppInternal::ShowMouse(int nFlags)
     m_nMouseHidden = ~nFlags & m_nMouseHidden;
     if (m_nMouseHidden == 0)
     {
-        if ((nFlags & 0x4A) != 0)
+        if (nFlags & 0x4A)
         {
             m_fMouseHideTime = 0.5f;
         }
-        if ((nFlags & 0x14) != 0)
+        if (nFlags & 0x14)
         {
             m_fMouseHideTime = -1.0f;
         }

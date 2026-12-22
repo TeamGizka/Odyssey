@@ -1784,7 +1784,7 @@ void PartEmitter::moveParticleP2PGrav(float fTimeStep)
 #ifdef _XBOX
     unsigned char bInheriting = pNode->IsInheriting();
 #else
-    unsigned char bInheriting = (unsigned char)pNode->m_EmitterFlags.m_bInheriting;
+    unsigned char bInheriting = pNode->m_EmitterFlags.m_bInheriting;
 #endif
     vTarget = m_pTarget->GetPosition();
     if (m_fTargetSize != 0.0f)

@@ -37,9 +37,8 @@ BOOL CResMDL::IsLoaded()
 // PC 0x005D4C60
 BOOL CResMDL::OnResourceServiced()
 {
-    unsigned char* pData;
 
-    pData = (unsigned char*)m_pResource;
+    unsigned char* pData = (unsigned char*)m_pResource;
     if (pData == NULL)
     {
         return FALSE;

@@ -426,9 +426,8 @@ void CSWSCreature::ResolvePostRangedDamage(CSWSObject* pTarget)
 {
     if (pTarget != NULL)
     {
-        CSWSCombatAttackData* pAttack;
         int nCurrentAttack = m_pcCombatRound->m_nCurrentAttack;
-        pAttack = m_pcCombatRound->GetAttack(nCurrentAttack);
+        CSWSCombatAttackData* pAttack = m_pcCombatRound->GetAttack(nCurrentAttack);
         int nDamage = pAttack->GetTotalDamage(TRUE);
         BOOL bOffHand =
             pAttack->m_nWeaponAttackType == CSWSCombatRound::WEAPON_ATTACK_LEFTHAND;
@@ -2222,14 +2221,20 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
             if (fDesiredRange * fDesiredRange - NWSCREATURE_ATTACK_RANGE_TOLERANCE_SQUARED > fDistanceSquared)
                 bTooClose = TRUE;
             if (m_bNewAttackTarget)
-                goto AttackFailed;
+            {
+                CancelAllCombatModes(1);
+                return ACTION_FAILED;
+            }
             OBJECT_ID oidArea;
             if (pTargetArea != NULL)
                 oidArea = pTargetArea->GetId();
             else
             {
                 if (pTarget->AsSWSCreature() == NULL || m_oidEncounter != OBJECT_INVALID)
-                    goto AttackFailed;
+                {
+                    CancelAllCombatModes(1);
+                    return ACTION_FAILED;
+                }
                 CSWSCreature* pTargetCreature = pTarget->AsSWSCreature();
                 oidArea = pTargetCreature->m_oidDesiredArea;
                 vTarget = pTarget->AsSWSCreature()->m_vDesiredAreaLocation;
@@ -2414,7 +2419,6 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
     }
     else
         return ACTION_COMPLETE;
-AttackFailed:
     CancelAllCombatModes(1);
     return ACTION_FAILED;
 Done:
@@ -3184,7 +3188,7 @@ void CSWSCreature::ResolveMeleeAnimations(int nAttackNumber, int nTotalAttacks,
     }
 
     int nCurrentAttack = m_pcCombatRound->m_nCurrentAttack;
-    CSWSCombatAttackData* pAttack = m_pcCombatRound->GetAttack(nCurrentAttack);
+    CSWSCombatAttackData* pAttack = GetCombatRound()->GetAttack(nCurrentAttack);
     pAttack->m_nAnimationLength = nAnimationLength;
     m_pcCombatRound->DecrementRoundLength(nAnimationLength, FALSE);
 

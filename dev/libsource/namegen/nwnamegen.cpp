@@ -215,9 +215,8 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
         return sFilterName;
     }
 
-    int i;
     BOOL bAllowed = TRUE;
-    for (i = 0; i < pFilter->GetNumRows(); i++)
+    for (int i = 0; i < pFilter->GetNumRows(); i++)
     {
         if (pFilter->GetCExoStringEntry(i, "Name", &sName))
         {
