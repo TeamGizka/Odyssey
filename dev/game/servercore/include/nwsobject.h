@@ -868,7 +868,6 @@ public:
     CExoString m_sTag;
     CResRef m_cPortrait;
     unsigned short m_nPortraitId;
-    char m_aUnmapped32[0x2];
     CSWSDialog* m_pDialog;
     unsigned long m_nDialogDelayCalendar;
     unsigned long m_nDialogDelayTimeOfDay;
@@ -891,7 +890,6 @@ public:
     int m_nAILevel;
     char m_aUnmapped7C[0x4];
     unsigned short m_nCurrentAction;
-    char m_aUnmapped82[0x2];
     OBJECT_ID m_oidCurrentActionTarget;
     int m_nCurrentActionState;
     OBJECT_ID m_oidArea;
@@ -948,7 +946,6 @@ public:
     int* m_pLastDamageAmounts;
     unsigned short m_nAttackType;
     unsigned char m_nAttackMode;
-    char m_aUnmapped16F[0x1];
     OBJECT_ID m_oidLastWeaponAttackedWith;
     OBJECT_ID m_oidInventoryDisturbItem;
     int m_nInventoryDisturbType;
@@ -967,7 +964,6 @@ public:
     OBJECT_ID m_oidLastSpellTarget;
     unsigned long m_nLastSpellId;
     char m_nLastSpellLevel;
-    char m_aUnmapped1C5[0x3];
     unsigned long m_nLastSpellProjectileTime;
 
 
@@ -977,7 +973,6 @@ public:
 
 
     unsigned char m_nLastSpellCastMetaType;
-    char m_aUnmapped1D6[0x2];
     OBJECT_ID m_oidLastSpellCaster;
     int m_nLastSpellCastAtMeId;
     BOOL m_bLastSpellCastAtMeHarmful;
@@ -985,7 +980,6 @@ public:
     CSWSObjectActionNode* m_pCurrentActionNode;
 
     unsigned short m_nEffectIterator;
-    char m_aUnmapped1EA[0x2];
     BOOL m_bApplyingPostProcessEffects;
 
     BOOL m_bOpenDoorAnimationPlayed;
@@ -1962,7 +1956,6 @@ public:
         AMBIENT_STATE_11 = 11, AMBIENT_STATE_12 = 12,
         AMBIENT_STATE_13 = 13, AMBIENT_STATE_14 = 14
     };
-    char m_aUnmapped4C5[3];
 
     CExoString m_sModelType;
     unsigned char m_nDetectMode;
@@ -1977,7 +1970,6 @@ public:
 
     OBJECT_ID m_oidCounterSpellTarget;
     unsigned char m_nSilentMove;
-    char m_aUnmapped4D9[3];
     BOOL m_bResolveInitiative;
     BOOL m_bCombatState;
 
@@ -2047,12 +2039,10 @@ public:
     BOOL m_bHasAssuredDeflection;
 
     unsigned short m_nGuardStanceFeat;
-    char m_aUnmapped8E2[0x8E4 - 0x8E2];
     BOOL m_bTaunt;
     BOOL m_bForcedWalk;
     unsigned char m_nVisionType;
     unsigned char m_bDebilitated;
-    char m_aUnmapped8EE[0x8F0 - 0x8EE];
     unsigned long m_nEffectSpellId;
 
 
@@ -2082,7 +2072,6 @@ public:
     int m_nQueuedAnimation;
     unsigned char m_nQueuedAnimationSlot;
     unsigned char m_bQueuedAnimationLooping;
-    char m_aUnmapped94E[2];
 
     CExoArrayList<OBJECT_ID> m_lstCreatureRequests;
     OBJECT_ID m_oidLastSpellCastItem;
@@ -2123,7 +2112,6 @@ public:
     short GetSoundSetFile() { return m_nSoundSetFile; }
 
     unsigned char m_nBodyBag;
-    char m_aUnmapped9DB[1];
 
 
     BOOL m_nInTransit;
@@ -2158,10 +2146,8 @@ public:
     enum { AI_STATE_ALL_FLAGS = 0xFFFF };
     unsigned short m_nAIState;
     unsigned char m_nAIStateAction;
-    char m_aUnmapped9F3[1];
     OBJECT_ID m_oidAIStateActee;
     unsigned char m_nAITargetPriority;
-    char m_aUnmapped9F9[3];
 
 
     unsigned long m_nActivity;
@@ -2173,7 +2159,6 @@ public:
 
     float m_fClientPathTime;
     char m_nSpecialWalkAnimation;
-    char m_aUnmappedA11[0xA14 - 0xA11];
 
     BOOL m_bDriveMode;
 
@@ -2212,7 +2197,6 @@ public:
     int GetEncumbranceState() { return m_nEncumbranceState; }
     BOOL m_bPMIsDisguised;
     unsigned short m_nPMAppearance;
-    char m_aUnmappedA4E[2];
     CSWSCreatureAppearanceInfo m_cAppearanceInfo;
     CSWSCreatureStats* m_pStats;
     int m_nLastAttackedDay;

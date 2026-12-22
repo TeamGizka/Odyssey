@@ -32,7 +32,6 @@ public:
     unsigned long m_nSpell;
     unsigned long m_nSpellFlags;
     unsigned char m_nLevel;
-    unsigned char m_aUnmapped09[3];
 };
 
 class CFeatUseListEntry;
@@ -54,7 +53,6 @@ public:
     unsigned char m_nNegativeLevels;
 
     unsigned char m_nClassState[3];
-    char gap_21[3];
     int m_nClassData;
     ~CSWSCreatureStats_ClassInfo();
     CSWSCreatureStats_ClassInfo();
@@ -479,7 +477,6 @@ public:
     CExoLocString m_lsDescription;
     int m_nAge;
     unsigned char m_nGender;
-    unsigned char m_aUnmapped65[3];
     unsigned long m_nExperience;
     BOOL m_bIsPC;
 
@@ -493,10 +490,8 @@ public:
     float GetChallengeRating() const { return m_fChallengeRating; }
     unsigned char m_nStartingPackage;
     unsigned char m_nNumMultiClasses;
-    unsigned char m_aUnmapped8A[2];
     CSWSCreatureStats_ClassInfo m_ClassInfo[MAX_CLASSES];
     unsigned short m_nRace;
-    unsigned char m_aUnmappedDE[2];
     CExoString m_sSubrace;
     unsigned char m_nSubraceIndex;
     unsigned char m_nStrengthBase;
@@ -533,7 +528,6 @@ public:
     int m_nCriticalHitRoll;
     int m_nCriticalHitMultiplier;
     unsigned char m_nAttacksPerRound;
-    unsigned char m_aUnmapped115[3];
     CCombatInformation* m_pCombatInformation;
     unsigned char m_nArcaneSpellFailure;
 
@@ -541,7 +535,6 @@ public:
     unsigned char m_nBaseShieldArcaneSpellFailure;
     char m_nForceResistance;
     char m_nForceResistancePenalty;
-    unsigned char m_aUnmapped121[0x122 - 0x121];
 
     short m_nForcePoints;
     short m_nCurrentForcePoints;
@@ -585,7 +578,6 @@ public:
     unsigned short m_nMovementSpeedDecreasePtr;
     unsigned short m_nSkillPoints;
     unsigned short GetSkillPoints() { return m_nSkillPoints; }
-    unsigned char m_aUnmapped166[2];
     unsigned char* m_pSkillRanks;
 
     char m_nArmorCheckPenalty;
@@ -605,11 +597,9 @@ public:
     unsigned char m_nAppearanceHead;
 
     unsigned char m_nDuplicatingHead;
-    unsigned char m_aUnmapped18B[1];
     BOOL m_bUseBackupHead;
     unsigned char m_nTail;
     unsigned char m_nWings;
-    unsigned char m_aUnmapped192[2];
     int m_nMovementRate;
     int GetMovementRate() { return m_nMovementRate; }
     float m_fRunRate;
@@ -617,7 +607,6 @@ public:
     char m_nFortSaveBonus;
     char m_nWillSaveBonus;
     char m_nReflexSaveBonus;
-    unsigned char m_aUnmapped1A3[1];
     CExoString m_sDeity;
     float m_fHPAccumulator;
     float m_fFPAccumulator;

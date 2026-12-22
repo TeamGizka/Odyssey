@@ -271,7 +271,6 @@ public:
     unsigned char m_nAnimSet;
     unsigned char m_nOffHandType;
     unsigned char m_nSpecialWalkAnimation;
-    unsigned char m_aUnmappedC9[3];
     BOOL m_bRunLooksAwful;
     BOOL m_bUseable;
     BOOL m_bShadowBlobShown;

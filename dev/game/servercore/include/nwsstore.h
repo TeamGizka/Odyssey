@@ -68,7 +68,6 @@ public:
 
     unsigned short m_nInventoryIndex;
     unsigned char m_nBuySellFlag;
-    char m_aUnmapped257[1];
 
 public:
 

@@ -104,7 +104,6 @@ public:
     char m_nAppearanceType;
     unsigned char m_nGenericType;
     CResRef m_crDialogResRef;
-    char gap_2B2[2];
     float m_fBearing;
     int m_nFactionId;
     unsigned char m_nFortSave;
@@ -114,12 +113,10 @@ public:
     unsigned char m_nCloseLockDC;
     unsigned char m_nSecretDoorDC;
     unsigned char m_nHardness;
-    char gap_2C3[1];
     BOOL m_bLocked;
     BOOL m_bLockable;
     unsigned char m_nOpenState;
     char m_nTargetOpenState;
-    char gap_2CE[2];
     CExoString m_sKeyName;
     BOOL m_bKeyRequired;
 
@@ -128,13 +125,11 @@ public:
 
     unsigned char m_nDisarmDC;
     unsigned char m_nTrapDetectDC;
-    char gap_2EE[2];
 
     BOOL m_bAutoRemoveKey;
 
     BOOL m_bTrapFlagged;
     unsigned char m_nTrapType;
-    char gap_2F9[3];
     BOOL m_bTrapDisarmable;
     BOOL m_bTrapDetectable;
     BOOL m_bTrapOneShot;
@@ -156,14 +151,12 @@ public:
     Vector m_avOutline[4];
     int m_nOutlineVertices;
     char m_nLinkedToFlags;
-    char gap_385[2];
     CExoString m_sLinkedTo;
     CExoString m_sLinkedToModule;
     OBJECT_ID m_oidLinkedObject;
     CExoLocString m_locName;
     CExoLocString m_locDescription;
     short m_nLoadScreenId;
-    char gap_3AE[2];
     Quaternion m_qOrientation;
     BOOL m_bStatic;
 

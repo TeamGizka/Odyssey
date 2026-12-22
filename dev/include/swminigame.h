@@ -667,7 +667,6 @@ public:
     int m_nBankPosition;
 
     unsigned char m_bSpeedOverride;
-    char gap_1D5[3];
     float m_fMinimumSpeed;
     float m_fMaximumSpeed;
     float m_fAPS;
@@ -678,7 +677,6 @@ public:
     Vector m_vTargetOffset;
     CAurObject* m_pCameraHook;
     unsigned char m_bCameraHookAttached;
-    char gap_225[3];
 
     Vector m_vInertia;
     Vector m_vInitialHook;

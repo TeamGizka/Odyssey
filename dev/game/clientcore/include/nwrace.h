@@ -154,7 +154,6 @@ public:
     unsigned char GetCharismaAdjust() { return m_nCharismaAdjust; }
 
     unsigned short m_nAppearance;
-    unsigned char m_aUnmapped32[2];
 };
 
 #endif

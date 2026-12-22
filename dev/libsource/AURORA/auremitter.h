@@ -388,7 +388,7 @@ public:
         unsigned long m_bInheritingPart : 1;
         unsigned long m_bDepthTexture : 1;
         unsigned long m_bRandomOrder : 1;
-        unsigned long m_nFlagsUnused : 19;
+        unsigned long : 19;
     } m_EmitterFlags;
 };
 

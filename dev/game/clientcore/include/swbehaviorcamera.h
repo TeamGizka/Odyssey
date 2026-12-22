@@ -201,11 +201,7 @@ public:
 
     float m_fOrientationInterpAmount;
     BOOL m_bFollowingMove;
-#ifdef _XBOX
     BOOL m_bTargetTowardCamera;
-#else
-    char m_aReservedA8[4];
-#endif
     BOOL m_bKeepManualYaw;
 #ifndef _XBOX
     BOOL m_bMouseCameraRotateToggle;

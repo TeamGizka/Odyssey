@@ -469,7 +469,6 @@ public:
     unsigned long m_nReadFragmentsOffset;
     unsigned char m_nReadFragmentsBitPos; unsigned char m_nLastByteBits;
 #ifndef _XBOX
-    unsigned char m_aUnknown46[2];
 #endif
     int m_nMsgType; unsigned long m_dwPlayerID;
 };

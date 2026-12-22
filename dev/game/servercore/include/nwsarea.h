@@ -550,7 +550,6 @@ public:
     BOOL m_bTransitionPending;
     char m_nNextTransitionPendingId;
     unsigned char m_nCurrentTransitionPendingId;
-    char m_aUnmapped2CA[0x2];
 
     CPathfindInformation* m_pActivePathfindInformation;
     CSWCArea* m_pClientArea;

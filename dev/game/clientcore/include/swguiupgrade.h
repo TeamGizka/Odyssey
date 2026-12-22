@@ -81,7 +81,6 @@ public:
     CSWGuiButton m_btnBack;
 #endif
     unsigned long m_bItemListShown : 1;
-    unsigned long m_nFlagsUnused : 31;
     unsigned char m_nItemListMode;
     char m_nPreviousItemListMode[7];
 
@@ -158,7 +157,6 @@ public:
 #endif
 
     unsigned char m_nUpgradeType;
-    char gap_C2D[3];
 
     unsigned long m_bDualWield : 1;
     unsigned long m_bLeftHandItem : 1;
@@ -235,7 +233,6 @@ public:
     unsigned long m_nItemProperty;
     unsigned int m_bShowItemSuffix : 1;
     char m_nUpgradeIndex;
-    char gap_1D5[3];
     CSWGuiBorder m_cIconBorder;
     CSWGuiBorder m_cIconHilite;
     CSWGuiBorder m_cIcon;

@@ -93,7 +93,6 @@ public:
 #endif
     unsigned char m_nPowersRemaining;
     unsigned char m_nSpellLevel;
-    unsigned char m_aUnmapped19BE[2];
     unsigned long m_bIsPC : 1;
     int m_nSelectedPower;
     CExoString m_sSelectText;

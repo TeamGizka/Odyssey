@@ -44,7 +44,6 @@ public:
     unsigned long m_nAnimationDelay;
     unsigned long m_nEffect;
     unsigned short m_nAnimation;
-    unsigned char m_aUnmapped10E[2];
     BOOL m_bDurationActive;
     BOOL m_bFinished;
     BOOL m_bOneShot;

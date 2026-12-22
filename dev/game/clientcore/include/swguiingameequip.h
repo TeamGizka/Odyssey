@@ -32,7 +32,6 @@ public:
 
     OBJECT_ID m_oidContainer;
     unsigned char m_nContainerType;
-    char gap_69[3];
     unsigned long m_nGiveModeFlags;
     CSWGuiLabel m_lblMessage;
     CSWGuiLabel m_lblButton;
@@ -126,7 +125,6 @@ public:
     unsigned int m_bDescriptionShown : 1;
     unsigned int : 31;
     char m_nCharacter;
-    char gap_4275[3];
 
     int m_nSelectedSlot;
 
@@ -215,7 +213,6 @@ public:
     unsigned int m_bUnavailable : 1;
     unsigned int : 29;
     unsigned char m_nCanUse;
-    char gap_399[3];
     virtual void SetExtent(const CSWGuiExtent& cExtent);
     virtual void Draw(float);
     // PC 0x005B5E90

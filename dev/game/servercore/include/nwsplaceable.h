@@ -146,14 +146,12 @@ public:
 
     CExoLocString m_lsLocName;
     unsigned char m_nAppearance;
-    char m_aUnmapped231[0x3];
     CExoLocString m_lsDescription;
     int m_nFaction;
     CResRef m_cConversation;
     BOOL m_bInterruptable;
     BOOL m_bGroundPile;
     unsigned char m_nHardness;
-    char m_aUnmapped259[0x3];
     float m_fBearing;
     BOOL m_bLocked;
     CExoString m_sKeyName;
@@ -162,22 +160,18 @@ public:
     unsigned char m_nOpenLockDC;
     unsigned char m_nCloseLockDC;
     unsigned char m_nTrapDetectDC;
-    char m_aUnmapped277[0x1];
     int m_nTrapFlag;
     unsigned char m_nDisarmDC;
-    char m_aUnmapped27D[0x3];
     BOOL m_bTrapDisarmable;
     BOOL m_bTrapDetectable;
     BOOL m_bTrapOneShot;
 
     BOOL m_bTrapFlagged;
     unsigned char m_nTrapType;
-    char m_aUnmapped291[0x3];
     CExoString m_sScripts[NUM_SCRIPTS];
     unsigned char m_nFortSave;
     unsigned char m_nWillSave;
     unsigned char m_nReflexSave;
-    char m_aUnmapped317[0x1];
     CExoArrayList<OBJECT_ID> m_poidCreatures;
     BOOL m_bHasInventory;
     BOOL m_bUseable;
@@ -214,7 +208,6 @@ public:
     BOOL m_bLightIsOn;
     BOOL m_bLightStateChanged;
     unsigned char m_nBodyBag;
-    char m_aUnmapped395[0x3];
     BOOL m_bStatic;
 
     BOOL m_bDynamic;

@@ -252,7 +252,6 @@ public:
     BOOL m_bMuted;
 
     unsigned char m_nCurrentEnvironment;
-    char gap_11[3];
     float m_fVolumeScale;
     float m_fVolumeScaleStart;
     float m_fVolumeScaleTarget;
@@ -262,7 +261,6 @@ public:
     unsigned char m_n3DVoices;
 
     unsigned char m_nNumPriorityGroups;
-    char gap_2B[1];
     C2DVoice* m_p2DVoices;
     C3DVoice* m_p3DVoices;
     CExoLinkedList<CExoSoundSourceInternal> m_lstDelayedOneShotList;
@@ -510,11 +508,7 @@ public:
 
 
     BOOL m_b3D;
-#ifdef _XBOX
     BOOL m_bStreaming;
-#else
-    unsigned char m_aUnmapped20[4];
-#endif
     BOOL m_bLooping;
     BOOL m_bPlayWhenFree;
     BOOL m_bRetryPlay;
@@ -527,12 +521,8 @@ public:
     CExoLinkedListNode* m_pListNode;
     CExoSoundInternal* m_pSoundInternal;
     unsigned long m_nSampleRate;
-#ifdef _XBOX
 
     unsigned long m_nDataSize;
-#else
-    unsigned char m_aUnmapped4C[4];
-#endif
     unsigned long m_nFixedRate;
     unsigned long m_nPitchRate;
     int m_nDuration;
@@ -836,11 +826,9 @@ public:
     int m_nPausePosition;
     unsigned short m_nResourceType;
     unsigned char m_nVolume;
-    char m_aUnmapped47[1];
     float m_fMinDistance;
     float m_fMaxDistance;
     unsigned char m_nPriorityVolume;
-    char m_aUnmapped51[3];
     float m_fVolume;
     BOOL m_b3D;
     Vector m_vPosition;

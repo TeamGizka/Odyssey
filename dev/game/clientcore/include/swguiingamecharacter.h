@@ -81,7 +81,6 @@ public:
     float m_fRepeatRate;
     float m_fTimeToRepeat;
     unsigned long m_bIncrease : 1;
-    unsigned long m_nUnmapped1D0Rest : 31;
 };
 
 extern BOOL g_bDo3DGUIs;

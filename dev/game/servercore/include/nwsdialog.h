@@ -84,7 +84,6 @@ public:
     int m_nAnimationCount;
     CSWSDialogAnimation* m_pAnimations;
     unsigned char m_nFadeType;
-    char m_aUnmapped69[3];
     Vector m_vFadeColor;
     float m_fFadeLength;
     float m_fFadeDelay;
@@ -246,7 +245,6 @@ public:
     int m_nCurrentEntry;
     int m_nSelectedReply;
     char m_nCurrentPlayerGender;
-    char m_aUnmapped79[0x3];
     OBJECT_ID m_oidLastObject;
     OBJECT_ID m_oidDialogOwner;
     CSWSDialogSpeaker* m_pSpeakerMap;

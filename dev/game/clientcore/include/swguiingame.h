@@ -254,7 +254,6 @@ public:
 #endif
     unsigned char m_nSelectedSkill;
     signed char m_nCharacterIndex;
-    unsigned char m_aUnmapped3F72[2];
     CSWCCreature* m_pCreature;
     CSWGuiSkillFlowChart m_cPowerChart;
     CSWGuiSkillFlowChart m_cFeatChart;
@@ -492,11 +491,9 @@ public:
     float m_fFadeTime;
     int m_nPreviousInputClass;
     unsigned char m_nCurrentText;
-    unsigned char m_aUnmapped5E1[3];
     BOOL m_bFading;
     BOOL m_bFadeIn;
     unsigned char m_nTextCount;
-    unsigned char m_aUnmapped5ED[3];
     float m_fScrollInterval;
     unsigned char m_fScrollPosition[4];
 };

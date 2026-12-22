@@ -93,20 +93,17 @@ public:
     int m_nLevel;
     unsigned long m_nExperience;
     unsigned short m_nGuiSkills;
-    char m_nUnknown16[2];
 
     CExoArrayList<unsigned short> m_lstFeats;
     CExoArrayList<unsigned short> m_lstBonusFeats;
     CExoArrayList<CFeatUseListEntry*> m_lstFeatUses;
     unsigned short m_nPlayerState;
-    char m_nUnknown3E[2];
     CSWActionNode m_aActions[10];
     CExoArrayList<CSWVisibilityNode*> m_lstVisibility;
     CExoArrayList<unsigned long> m_aKnownSpells[2];
     CExoArrayList<unsigned long> m_lstKnownSpellsToDelete[2];
     CExoArrayList<unsigned long> m_lstKnownSpellsToAdd[2];
     unsigned char m_nKnownSpellUsesLeft[2];
-    char m_nUnknown1AE[2];
 
     CExoArrayList<CSWSStats_SpellLikeAbility>* m_pSpellLikeAbilityList;
 };
@@ -148,11 +145,9 @@ public:
     unsigned char m_nAppearancePart8;
     unsigned long m_nAppearanceState;
     unsigned char m_nAppearanceVariant;
-    char m_nUnknown21[3];
     BOOL m_bUpdated;
 
     unsigned char m_nObjectType;
-    char m_nUnknown29;
     short m_nSoundSetFile;
     OBJECT_ID m_oidObject;
     Vector m_vPosition;
@@ -165,14 +160,11 @@ public:
 
     unsigned char m_nPlayerPathNumber;
 
-    char m_nUnknown61;
     unsigned short m_nAIState;
     unsigned char m_nAIStateAction;
-    char m_nUnknown65;
     unsigned short m_nActivity;
     BOOL m_bCombatState;
     unsigned char m_nStealthMode;
-    char m_nUnknown6D[3];
     OBJECT_ID m_oidAITarget;
     OBJECT_ID m_oidLockOrientationToObject;
     OBJECT_ID m_oidAttackTarget;
@@ -180,7 +172,6 @@ public:
 
     unsigned short m_nPortraitId;
     unsigned short GetPortraitId() { return m_nPortraitId; }
-    char m_nUnknown8E[2];
     CExoLocString m_lsName;
     CExoLocString m_lsDescription;
     float m_fWalkRate;
@@ -188,13 +179,12 @@ public:
     CExoArrayList<CLoopingVisualEffect*> m_lstLoopingVisualEffects;
     unsigned char m_nAssociateState;
     unsigned char m_nDamageLevel;
-    char m_nUnknownB6[4];
-
+    short m_nPreviousHitPoints;
+    short m_nPreviousMaxHitPoints;
     short m_nCurrentHitPoints;
     short m_nBaseMaxHitPoints;
     short m_nTemporaryHitPoints;
     short m_nMaxHitPoints;
-    char m_nUnknownC2[2];
     BOOL m_bFreeWill;
     BOOL m_bPartyLeader;
     BOOL m_bSingletonParty;
@@ -208,12 +198,10 @@ public:
     BOOL GetLocked() { return m_bLocked; }
     BOOL m_bPlotObject;
     unsigned char m_nAIStateReputation;
-    char m_nUnknownF5[3];
     BOOL m_bSeen;
     BOOL m_bHeard;
     BOOL m_bInvisible;
     unsigned short m_nRace;
-    char m_nUnknown106[2];
     CExoString m_sTag;
     unsigned char m_nSubraceIndex;
     unsigned char m_nGender;
@@ -221,7 +209,6 @@ public:
     unsigned char m_nClassLevel[2];
     char m_nClassCount[2];
     short m_nGoodEvilAlignment;
-    char m_nUnknown11A[2];
     BOOL m_bDeadSelectable;
     int m_nAreaWaitState;
 
@@ -254,24 +241,19 @@ class CLastUpdatePartyObject
 public:
     CResRef m_cPortrait;
     unsigned short m_nPortraitId;
-    char m_nUnknown12[2];
     BOOL m_bUpdated;
     OBJECT_ID m_oidObject;
     unsigned short m_nAIState;
     unsigned char m_nAIStateAction;
-    char m_nUnknown1F;
     unsigned short m_nActivity;
-    char m_nUnknown22[2];
     OBJECT_ID m_oidAITarget;
     unsigned short m_nCurrentHitPoints;
     unsigned short m_nBaseMaxHitPoints;
     unsigned short m_nTemporaryHitPoints;
     unsigned short m_nMaxHitPoints;
     unsigned char m_nAIStateReputation;
-    char m_nUnknown31[3];
     BOOL m_bCombatState;
     unsigned char m_nStealthMode;
-    char m_nUnknown39[3];
     OBJECT_ID m_oidArea;
     Vector m_vPosition;
     int m_nAreaWaitState;

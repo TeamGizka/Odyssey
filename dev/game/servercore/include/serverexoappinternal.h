@@ -112,7 +112,6 @@ public:
     {
         unsigned char m_bPaused : 1;
         unsigned char m_bPausedByCombat : 1;
-        unsigned char m_nUnused : 6;
     };
 
     union SPauseState
@@ -312,7 +311,6 @@ public:
     unsigned char m_aUnmapped0[0x10004];
     CServerInfo* m_pServerInfo;
     short m_nServerMode;
-    char m_aUnmapped1000A[2];
 
     CSWVirtualMachineCommands* m_pVirtualMachineCommands;
     CSWSMessage* m_pSWSMessage;
@@ -341,7 +339,6 @@ public:
     CExoLinkedList<OBJECT_ID>* m_pTimestopExclusionList;
     CExoLinkedList<OBJECT_ID>* m_pPauseExclusionList;
     SPauseState m_PauseState;
-    char m_aUnmapped10079[3];
     BOOL m_bDoingStartNewModule;
     BOOL m_bMoveToModulePending;
     CExoString m_sMoveToModule;
@@ -352,11 +349,9 @@ public:
     unsigned char m_nMoveToWorldHour;
     unsigned char m_nMoveToWorldMinute;
     unsigned char m_nMoveToWorldSecond;
-    char m_aUnmapped100A3[1];
     unsigned short m_nMoveToWorldMillisecond;
     unsigned short m_nMoveToWorldYear;
     unsigned short m_nMoveToWorldMonth;
-    char m_aUnmapped100AA[2];
     unsigned long m_nMoveToPausedTimeOfDay;
     unsigned long m_nMoveToPausedCalendarDay;
     BOOL m_bLoadingModule;
@@ -418,7 +413,6 @@ public:
     unsigned int : 23;
     unsigned char m_nLightShift;
     unsigned char m_nDarkShift;
-    char m_aUnmapped6[2];
     int m_nCredits;
     int m_nExperience;
     int m_nStealthExperience;

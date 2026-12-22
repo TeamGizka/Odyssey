@@ -745,7 +745,6 @@ public:
     unsigned char m_nLastInputClass[0x4];
     int m_nHitCheckMaterialMask;
     unsigned char m_bPlayBackInputEnd;
-    unsigned char m_aUnmappedA9[3];
 
     float m_fCameraZoom;
     float m_fCameraYawDelta;
@@ -784,7 +783,6 @@ public:
     CExoString m_sClientName;
     int m_nClientLanguage;
     unsigned short m_nServerMode;
-    unsigned char m_aUnmapped14A[0x2];
     CSWCMessage* m_pSWCMessage;
     BOOL m_bScreenShot;
     int m_nScreenShot;
@@ -806,7 +804,6 @@ public:
 
     unsigned long m_nVideoMode;
     unsigned char m_nTexturePack;
-    unsigned char m_aUnmapped1A5[3];
     BOOL m_bEndGamePending;
     BOOL m_bShowEndGameDeathMessage;
     BOOL m_bGuiGameSlow;
@@ -817,7 +814,6 @@ public:
     CSoundSetList* m_pSoundSetList;
     CResRef* m_pItemDropSounds;
     SPauseState m_PauseState;
-    unsigned char m_aUnmapped1CD[0x3];
     CExoLinkedList<OBJECT_ID>* m_pPauseExclusionList;
     BOOL m_bViewTriggers;
     CExoArrayList<CExoString> m_aTextureNames;
@@ -924,14 +920,12 @@ public:
     SAutoPauseFlags m_AutoPauseFlags;
 #endif
     unsigned char m_nTogglePauseType;
-    unsigned char m_aUnmapped389[0x3];
     float m_fEnemyAutoPauseDelay;
     float m_fEnemyAutoPauseTimer;
 
     float m_fCombatAutoPauseTimer;
 #ifndef _XBOX
     unsigned char m_nDelayedAutoPauseType;
-    unsigned char m_aUnmapped399[3];
 #endif
     float m_fEnemyAutoPauseCooldown;
 #ifndef _XBOX
@@ -943,7 +937,6 @@ public:
     OBJECT_ID m_nTutorialY;
     unsigned long m_nTutorialZ;
     unsigned char m_nTutorialReason;
-    unsigned char m_aUnmapped3B9[0x3];
     OBJECT_ID m_oidCachedCreature;
     CSWCCreature* m_pCachedCreature;
     CExoStreamingSoundSource* m_pEvilEndingHackSound;
@@ -967,10 +960,8 @@ public:
     unsigned long m_nLoadScreenStartTime;
     unsigned char m_nGamePlayHint;
     unsigned char m_nStoryHint;
-    unsigned char m_aUnmapped492[0x2];
     BOOL m_bMainMenuTransition;
     unsigned char m_nModuleResourcesLoaded;
-    unsigned char m_aUnmapped499[3];
     BOOL m_bEndGameInputLocked;
     int m_nEndGameInputLockTime;
 #ifndef _XBOX

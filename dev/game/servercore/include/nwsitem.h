@@ -161,11 +161,9 @@ public:
     unsigned char m_nParam1;
     unsigned char m_nParam1Value;
     unsigned char m_nChanceAppear;
-    unsigned char m_aUnmapped0B[1];
     BOOL m_bUseable;
     unsigned char m_nUsesPerDay;
     unsigned char m_nUpgradeType;
-    unsigned char m_aUnmapped12[2];
 
     unsigned long m_nLastUseDay;
     unsigned long m_nLastUseTime;
@@ -281,7 +279,6 @@ public:
 
     unsigned char m_nUsableActivePropertyMask;
     unsigned char m_aActivePropertyUsesLeft[8];
-    unsigned char m_aUnmapped241[3];
 
     int m_nBaseAC;
     int m_nActiveProperties;
@@ -298,7 +295,6 @@ public:
     char GetModelVariation();
     char m_nBodyVariation;
     char m_nTextureVar;
-    char m_aUnmapped267[1];
     OBJECT_ID GetPossessor() { return m_oidPossessor; }
     OBJECT_ID m_oidPossessor;
     CItemRepository* m_pItemRepository;
@@ -337,7 +333,6 @@ public:
     int m_nUpgrades;
 
     unsigned short m_nInventoryIndex;
-    unsigned char m_aUnmapped29A[2];
 
     BOOL SaveItem(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadItem(CResGFF* pRes, CResStruct* pStruct);

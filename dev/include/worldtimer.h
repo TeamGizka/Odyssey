@@ -4,7 +4,7 @@
 #define WORLD_TIMER_SNAPSHOT_TICKS_PER_MILLISECOND 1000
 
 #ifndef _XBOX
-#pragma pack(push, 1)
+#pragma pack(push, 4)
 #endif
 
 class CWorldTimer
@@ -117,7 +117,6 @@ public:
     unsigned long m_nCalendarDayAdjustment;
     unsigned long m_nTimeOfDayAdjustment;
     unsigned char m_nMinutesPerHour;
-    unsigned char m_aUnmapped39[3];
     unsigned long m_nMillisecondsPerDay;
     unsigned long m_nSecondsPerDay;
 };

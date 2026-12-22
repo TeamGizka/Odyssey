@@ -280,7 +280,6 @@ public:
     OBJECT_ID m_oidItemUnacquirer;
     OBJECT_ID m_oidRestingPlayer;
     unsigned char m_bRestCancelled;
-    char m_aUnmapped169[3];
     OBJECT_ID m_oidDeadPlayer;
     OBJECT_ID m_oidDyingPlayer;
     OBJECT_ID m_oidRespawningPlayer;
@@ -300,14 +299,12 @@ public:
     unsigned char m_nStartDay;
     unsigned char m_nStartHour;
     unsigned char m_nXPScale;
-    char m_aUnmapped1A7[1];
     unsigned long m_nYear;
     unsigned long m_nMonth;
     unsigned long m_nDay;
     unsigned long m_nCurrentHour;
     unsigned long m_nTimeIntoTransition;
     unsigned char m_nTimeDawnDusk;
-    char m_aUnmapped1BD[3];
     unsigned long m_nLastUpdateCalendarDay;
     unsigned long m_nLastUpdateTimeOfDay;
 
@@ -325,7 +322,6 @@ public:
 
     int m_nResourceCount;
     unsigned char m_nPlayerPathfindRule;
-    char m_aUnmapped211[3];
     int m_n214;
 
     CSWSAreaMap* GetAreaMap() { return m_pAreaMap; }

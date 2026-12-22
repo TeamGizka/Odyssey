@@ -108,7 +108,6 @@ public:
     CSWGuiButton m_btnDown;
     float m_fFadeTimer;
     char m_nFadeSteps;
-    char gap_715[3];
     BOOL m_bTarget;
     void Pulse();
     CSWGuiControl* HitCheckMouse(int, int);
@@ -244,7 +243,6 @@ public:
     short m_nEndX;
     unsigned char m_nBuffCount;
     unsigned char m_nDebuffCount;
-    char gap_EA2[2];
 #ifndef _XBOX
     BOOL m_bToolTipDirty;
 #else
@@ -443,7 +441,6 @@ public:
     CSWGuiLabel m_cActionDescriptionBackground;
     int m_nActionDescriptionBottom;
     unsigned char m_nInterfaceOffset;
-    char gap_A459[3];
     CSWGuiControlFlags m_cActionDescriptionState;
 
     CSWGuiMainInterfaceStatus m_aEffects[9];

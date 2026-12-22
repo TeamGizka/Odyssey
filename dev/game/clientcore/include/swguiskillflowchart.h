@@ -70,9 +70,8 @@ public:
     CSWGuiImage m_cRightImage;
     unsigned long m_nSkill;
     unsigned char m_nStatus;
-    unsigned char m_aUnmapped121[3];
     unsigned long m_bSelected : 1;
-    unsigned long m_nUnmapped124 : 31;
+    unsigned long : 31;
     // PC 0x006CCB80  Xbox 0x000EF0B0
     CSWGuiFlowSkillStruct()
     {
@@ -158,7 +157,6 @@ public:
     CExoArrayList<CSWGuiSkillFlow*> m_cFlows;
     unsigned char m_nSelectedCol;
     unsigned char m_nSelectedRow;
-    unsigned char m_aUnmapped0E[2];
 };
 
 #endif
