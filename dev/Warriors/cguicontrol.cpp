@@ -3625,26 +3625,7 @@ void CGuiListBox::OrganizeControls()
         }
         nItemSpace = m_nItemHeight + m_nPadding;
         m_nVisibleItems = (m_cItemExtent.m_nHeight - m_nPadding) / nItemSpace;
-        if (!IsOversized())
-        {
-            if (m_bScrollOnly)
-            {
-                int nMax = nCount - m_nVisibleItems;
-                if (nMax <= 1)
-                {
-                    nMax = 1;
-                }
-                m_cScrollBar.SetMaxValue(nMax, m_bScrollOnly);
-                m_cScrollBar.SetVisibleValue(1);
-            }
-            else
-            {
-                m_cScrollBar.SetMaxValue(nCount - m_nVisibleItems, m_bScrollOnly);
-                m_cScrollBar.SetVisibleValue(m_nVisibleItems < nCount ?
-                                             m_nVisibleItems : nCount);
-            }
-        }
-        else
+        if (IsOversized())
         {
             CGuiLabel* pLabel = m_lItems[0]->AsLabel();
             if (pLabel)
@@ -3675,6 +3656,25 @@ void CGuiListBox::OrganizeControls()
                 m_cScrollBar.SetVisibleValue(m_cItemExtent.m_nHeight);
             }
         }
+        else
+        {
+            if (m_bScrollOnly)
+            {
+                int nMax = nCount - m_nVisibleItems;
+                if (nMax <= 1)
+                {
+                    nMax = 1;
+                }
+                m_cScrollBar.SetMaxValue(nMax, m_bScrollOnly);
+                m_cScrollBar.SetVisibleValue(1);
+            }
+            else
+            {
+                m_cScrollBar.SetMaxValue(nCount - m_nVisibleItems, m_bScrollOnly);
+                m_cScrollBar.SetVisibleValue(m_nVisibleItems < nCount ?
+                                             m_nVisibleItems : nCount);
+            }
+        }
         m_bOrganizePending = FALSE;
     }
 
@@ -3684,17 +3684,11 @@ void CGuiListBox::OrganizeControls()
         return;
     }
 
-    if (m_nSelectedItem != -1)
+    if (m_nSelectedItem != -1 &&
+        (m_nSelectedItem < m_nTopVisibleItem || m_nSelectedItem >= m_nTopVisibleItem + m_nVisibleItems))
     {
-        if (m_nSelectedItem < m_nTopVisibleItem)
-        {
-            m_nTopVisibleItem = m_nSelectedItem;
-        }
-        else if (m_nSelectedItem >= m_nTopVisibleItem + m_nVisibleItems)
-        {
-            short nTop = m_nSelectedItem - m_nVisibleItems + 1;
-            m_nTopVisibleItem = nTop < 0 ? 0 : nTop;
-        }
+        m_nTopVisibleItem = m_nSelectedItem < m_nTopVisibleItem ? m_nSelectedItem :
+                            (short)max(0, m_nSelectedItem - m_nVisibleItems + 1);
     }
     m_cScrollBar.m_nTopValue = m_nTopVisibleItem;
     m_cScrollBar.SetCurValue(m_nTopVisibleItem);
@@ -3705,7 +3699,8 @@ void CGuiListBox::OrganizeControls()
     }
 
     int nExtra = m_cItemExtent.m_nHeight - nItemSpace * m_nVisibleItems - m_nPadding;
-    int nRemainder = nExtra % m_nVisibleItems;
+    int nExtraHeight = nExtra / m_nVisibleItems;
+    nExtra -= m_nVisibleItems * nExtraHeight;
     CGuiExtent cItem(m_nPadding, 0, m_cItemExtent.m_nWidth - 2 * m_nPadding,
                      m_nItemHeight);
     int nTop = m_nPadding - nItemSpace * m_nTopVisibleItem;
@@ -3718,16 +3713,16 @@ void CGuiListBox::OrganizeControls()
     }
     int nLast = m_nVisibleItems + m_nTopVisibleItem < nCount ?
                 m_nVisibleItems + m_nTopVisibleItem : nCount;
-    int nHeight = (nExtra / m_nVisibleItems) + m_nItemHeight;
+    int nHeight = nExtraHeight + m_nItemHeight;
     for (nItem = m_nTopVisibleItem; nItem < nLast; nItem++)
     {
         cItem.m_nHeight = nHeight;
         cItem.m_nTop = nTop;
-        if (nRemainder)
+        if (nExtra)
         {
             nTop++;
             cItem.m_nHeight = nHeight + 1;
-            nRemainder--;
+            nExtra--;
         }
         m_lItems[nItem]->SetExtent(cItem);
         nTop += nHeight + m_nPadding;
@@ -3740,6 +3735,11 @@ void CGuiListBox::OrganizeControls()
         nTop += nItemSpace;
     }
 }
+//
+//
+//
+//
+//
 //
 //
 //
