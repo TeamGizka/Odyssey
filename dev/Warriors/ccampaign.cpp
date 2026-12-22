@@ -844,7 +844,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
             return FALSE;
         }
         CloseHandle(hFile);
-        sGFFName = sFileName + "\\save";
+        sGFFName = sDirectory + "\\save";
     }
 
     CResGFF* pGFF = new CResGFF();
@@ -856,23 +856,11 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
             pGFF->WriteFieldDWORD(&cCampaignStruct, g_pAppBase->m_nVersion, "Version");
         }
         pGFF->WriteFieldCResRef(&cCampaignStruct, m_cResRef, "ResRef");
-        Vector vPosition;
-        vPosition = m_pCamera->GetPosition();
-        if (!equal(vPosition, Vector(0.0f, 0.0f, 0.0f)))
-        {
-            pGFF->WriteFieldVector(&cCampaignStruct, vPosition, "CameraPos");
-        }
-        Quaternion qOrientation = m_pCamera->GetOrientation();
-        if (!(qOrientation.m_fX == 0.0f && qOrientation.m_fY == 0.0f && qOrientation.m_fZ == 0.0f && qOrientation.m_fW == 1.0f))
-        {
-            pGFF->WriteFieldQuaternion(&cCampaignStruct, qOrientation, "CameraOrient");
-        }
+        pGFF->WriteFieldVector(&cCampaignStruct, m_pCamera->GetPosition(), "CameraPos", Vector(0.0f, 0.0f, 0.0f));
+        pGFF->WriteFieldQuaternion(&cCampaignStruct, m_pCamera->GetOrientation(), "CameraOrient", Quaternion());
         pGFF->WriteFieldDWORD(&cCampaignStruct, m_nHintNum, "HintNum", 0);
         pGFF->WriteFieldDWORD(&cCampaignStruct, m_nLoadHintOverride, "HintOverride", (unsigned int)-1);
-        if ((unsigned char)m_nCountYPound != 1)
-        {
-            pGFF->WriteFieldBYTE(&cCampaignStruct, (unsigned char)m_nCountYPound, "CountYPound");
-        }
+        pGFF->WriteFieldBYTE(&cCampaignStruct, m_nCountYPound, "CountYPound", 1);
         pGFF->WriteFieldINT(&cCampaignStruct, m_nInGameLoopTab, "LastRing", 0);
 
         unsigned long nCalendarDay;
@@ -880,11 +868,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
         g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
         pGFF->WriteFieldDWORD(&cCampaignStruct, nCalendarDay, "WTCalendar");
         pGFF->WriteFieldDWORD(&cCampaignStruct, nTimeOfDay, "WTTimeOf");
-        unsigned __int64 nTimePlayed = GetPlayedTime();
-        if (nTimePlayed > 0)
-        {
-            pGFF->WriteFieldDWORD64(&cCampaignStruct, nTimePlayed, "TimePlayed");
-        }
+        pGFF->WriteFieldDWORD64(&cCampaignStruct, GetPlayedTime(), "TimePlayed", 0);
         pGFF->WriteFieldDWORD(&cCampaignStruct, m_nReserved416, "Chapter", 1);
         pGFF->WriteFieldDWORD(&cCampaignStruct, m_nMinCombatDifficulty, "MinCombatDiff");
         pGFF->WriteFieldDWORD(&cCampaignStruct, g_pExoBase->m_nRandomSeed, "RandomSeed");
@@ -892,7 +876,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
         g_pRules->m_cFactions.SaveOverrideList(pGFF);
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
         {
-            pGFF->WriteFieldINT(&cCampaignStruct, CPanelAreaMiniMap::m_eMode, "MinimapMode", 0);
+            pGFF->WriteFieldINT(&cCampaignStruct, ((CPanelAreaMiniMap*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->m_eMode, "MinimapMode", 0);
         }
 
         if (pGFF->AddList(&cAreaList, &cTopStruct, "AreaList"))
@@ -927,7 +911,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
                     m_pCombatRetryData = new CCombatRetryData();
                 }
 
-                if (SaveAreaSave(sFileName + "\\", nSaveType) &&
+                if (SaveAreaSave(sDirectory + "\\", nSaveType) &&
                     pGFF->AddStructToStruct(&cPlayerStruct, &cTopStruct, "PlayerCreature", 0) &&
                     GetPlayerCreature()->Save(pGFF, &cPlayerStruct) &&
                     pGFF->AddList(&cMiniGameList, &cTopStruct, "MiniGameList"))
@@ -987,11 +971,10 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
 
     RenderSystem::Log("CCampaign::SaveInProgress FAILED\n");
     delete pGFF;
-    if (nSaveType == SAVETYPE_COMBAT_RETRY)
+    if (nSaveType != SAVETYPE_COMBAT_RETRY)
     {
-        return FALSE;
+        DeleteFile(sFileName.CStr());
     }
-    DeleteFile(sFileName.CStr());
     return FALSE;
 }
 
@@ -1713,6 +1696,23 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00427720
 BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
 {
@@ -1741,14 +1741,18 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
     }
 
     WCHAR sWideName[MAX_PATH + 1];
-    switch (nSaveType)
+    if (nSaveType == SAVETYPE_COMBAT_RETRY)
     {
-    case SAVETYPE_COMBAT_RETRY:
-    case SAVETYPE_INPROGRESS:
         g_pExoSound->DeactivateUpdateThread();
         return TRUE;
-
-    case SAVETYPE_PLOTPOINT:
+    }
+    else if (nSaveType == SAVETYPE_INPROGRESS)
+    {
+        g_pExoSound->DeactivateUpdateThread();
+        return TRUE;
+    }
+    else if (nSaveType == SAVETYPE_PLOTPOINT)
+    {
         sSaveName = "PP_";
         sSaveName = sSaveName + sName;
         MultiByteToWideChar(CP_UTF8, 0, sSaveName.CStr(), -1, sWideName, MAX_PATH + 1);
@@ -1756,19 +1760,19 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
         {
             Delete(sWideName);
         }
-        break;
-
-    case SAVETYPE_AUTOSAVE:
+    }
+    else if (nSaveType == SAVETYPE_AUTOSAVE)
     {
         STR_RES strRes;
+        CExoString sAutoSaveName;
         int nNumber;
         DeleteOldestAutoSave(nNumber);
-        sSaveName = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_AUTO_SAVE, TRUE, 0);
-        sSaveName = sSaveName + " " + CExoString(nNumber);
+        sAutoSaveName = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_AUTO_SAVE, TRUE, 0);
+        sSaveName = sAutoSaveName + " " + nNumber;
         unsigned int nHours;
         unsigned int nMinutes;
         unsigned int nSeconds;
-        GetFormattedPlayedTime(&nHours, &nMinutes, &nSeconds);
+        g_pAppBase->GetCampaign()->GetFormattedPlayedTime(&nHours, &nMinutes, &nSeconds);
         g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nHours));
         g_pExoBase->GetTlkTable()->SetCustomToken(1, CExoString(nMinutes));
         g_pExoBase->GetTlkTable()->SetCustomToken(2, CExoString(GetPlayerCreature()->m_nLevel));
@@ -1779,13 +1783,11 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
         {
             Delete(sWideName);
         }
-        break;
     }
-
-    default:
+    else
+    {
         sSaveName = sName;
         MultiByteToWideChar(CP_UTF8, 0, sSaveName.CStr(), -1, sWideName, MAX_PATH + 1);
-        break;
     }
 
     sDirectory.Format("SAVE:%s", sSaveName.CStr());
@@ -1795,13 +1797,12 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
         g_pExoSound->DeactivateUpdateThread();
         return FALSE;
     }
-
     SAVE_LOADING_SCREEN_STEP(bPresent);
-
     CExoString sInProgress;
     sInProgress.Format("SCRATCH:%s\\", CAMPAIGN_INPROGRESS);
     sInProgress = g_pExoBase->GetExoAliasList()->ResolveFileName(sInProgress, 0xFFFF, FALSE);
-    AurSaveGameSnapshot((sDirectory + "\\SaveImage.tga").CStr(), 512, true, false);
+    CExoString sImage = sDirectory + "\\SaveImage.tga";
+    AurSaveGameSnapshot(sImage.CStr(), 512, true);
 
     unsigned int nFiles = 0;
     CExoString sSearch;
@@ -1944,7 +1945,7 @@ BOOL CCampaign::SaveJadeMaster()
     unsigned int nHours;
     unsigned int nMinutes;
     unsigned int nSeconds;
-    GetFormattedPlayedTime(&nHours, &nMinutes, &nSeconds);
+    g_pAppBase->GetCampaign()->GetFormattedPlayedTime(&nHours, &nMinutes, &nSeconds);
     g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nHours));
     g_pExoBase->GetTlkTable()->SetCustomToken(1, CExoString(nMinutes));
     g_pExoBase->GetTlkTable()->SetCustomToken(2, CExoString(GetPlayerCreature()->m_nLevel));
@@ -1970,13 +1971,13 @@ BOOL CCampaign::SaveJadeMaster()
     sInProgress.Format("SCRATCH:%s\\", CAMPAIGN_INPROGRESS);
     sInProgress = g_pExoBase->GetExoAliasList()->ResolveFileName(sInProgress, 0xFFFF, FALSE);
     CExoString sImage = sDirectory + "\\SaveImage.tga";
-    AurSaveGameSnapshot(sImage.CStr(), 512, true, false);
+    AurSaveGameSnapshot(sImage.CStr(), 512, true);
 
     unsigned int nFiles = 0;
     CExoString sSearch;
     CExoString sFileName;
     sFileName.Format("SAVE:%s\\save.sac", sSaveName.CStr());
-    CExoFile cFile(sFileName, 0xFFFF, GENERIC_WRITE, FALSE, FALSE);
+    CExoFile cFile(sFileName, 0xFFFF, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
     if (!cFile.FileOpened() || cFile.Write(&nFiles, 4, 1) != 4)
     {
         g_pExoSound->DeactivateUpdateThread();
@@ -2001,7 +2002,7 @@ BOOL CCampaign::SaveJadeMaster()
                 g_pExoSound->DeactivateUpdateThread();
                 return FALSE;
             }
-            CExoFile cInFile(sFileName, 0xFFFF, GENERIC_READ, FALSE, FALSE);
+            CExoFile cInFile(sFileName, 0xFFFF, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
             nSize = cInFile.GetSize();
             char* pData = new char[nSize];
             if (cInFile.Read(pData, nSize, 1) != nSize || cFile.Write(&nSize, 4, 1) != 4 ||
@@ -2027,23 +2028,23 @@ BOOL CCampaign::SaveJadeMaster()
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
     CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
     pConfirmation->HideCancelButton(TRUE);
-    if (g_pAppBase->m_bJadeMasterSaveExists)
+    if (!g_pAppBase->m_bJadeMasterSaveExists)
+    {
+        g_pAppBase->m_bJadeMasterSaveExists = TRUE;
+        if (pConfirmation)
+        {
+            pConfirmation->SetTextLabel(130646);
+        }
+    }
+    else
     {
         if (pConfirmation)
         {
             CExoString sText;
             STR_RES strFormat;
-            g_pExoBase->GetTlkTable()->Fetch(87, strFormat, 0, FALSE, TRUE);
+            g_pExoBase->GetTlkTable()->Fetch(130647, strFormat, 0, FALSE, TRUE);
             sText.Format(strFormat.m_sString.CStr(), sSaveName.CStr());
             pConfirmation->SetTextLabel(sText);
-        }
-    }
-    else
-    {
-        g_pAppBase->m_bJadeMasterSaveExists = TRUE;
-        if (pConfirmation)
-        {
-            pConfirmation->SetTextLabel(86);
         }
     }
 
@@ -2198,7 +2199,6 @@ void CCampaign::Update()
     }
 }
 
-//
 // PC 0x004249D0
 void CCampaign::CutscenePauseConversation()
 {

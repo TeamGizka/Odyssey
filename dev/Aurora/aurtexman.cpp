@@ -723,7 +723,7 @@ Normal* downSampleNormalMap(Normal* pNormalMap, int nWidth, int nHeight,
 }
 
 // PC 0x00599C60
-void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare, bool bCrop)
+void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare)
 {
     static int k;
     char sBuffer[260];
