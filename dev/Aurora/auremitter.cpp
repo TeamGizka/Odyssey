@@ -1537,13 +1537,13 @@ void PartEmitter::AgeParticles(float fTimeStep)
     Vector vPrevious;
     Vector vWind(0.0f, 0.0f, 0.0f);
     bool bChunky = pNode->m_sChunkName[0] != 0;
-    unsigned char bAffectedByWind = (unsigned char)pNode->m_EmitterFlags.m_bAffectedByWind;
     unsigned char bBouncing = (unsigned char)pNode->m_EmitterFlags.m_bBouncing;
+    unsigned char bAffectedByWind = (unsigned char)pNode->m_EmitterFlags.m_bAffectedByWind;
     int nWindCounter = m_lstActive.GetSize();
 
     // How a particle follows the emitter is the same for all of them
     void (PartEmitter::*pfnInherit)(Particle*);
-    if ((unsigned char)pNode->m_EmitterFlags.m_bInheriting)
+    if ((unsigned char)static_cast<MdlNodeEmitter*>(m_pNode)->m_EmitterFlags.m_bInheriting)
     {
         pfnInherit = &PartEmitter::moveParticleInherit;
     }
@@ -1551,7 +1551,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
     {
         pfnInherit = &PartEmitter::moveParticleInheritPart;
     }
-    else if (pNode->IsInheritingPart())
+    else if (static_cast<MdlNodeEmitter*>(m_pNode)->IsInheritingPart())
     {
         pfnInherit = &PartEmitter::moveParticleInheritPart;
     }
@@ -1564,7 +1564,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
     float fBlurRest;
     if (m_nRenderMode == MotionBlurred)
     {
-        fBlur = 1.0f - (float)pow(2.0, m_fBlurLength * -0.5);
+        fBlur = 1.0f - (float)pow(2.0f, m_fBlurLength * -0.5f);
         fBlurRest = 1.0f - fBlur;
     }
     if (pNode->m_EmitterFlags.m_bPointToPoint && m_pTarget)
@@ -1630,7 +1630,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
         }
         vPrevious = pParticle->m_vPosition;
 
-        if (pNode->m_EmitterFlags.m_bPointToPoint && m_pTarget)
+        if ((unsigned char)pNode->m_EmitterFlags.m_bPointToPoint && m_pTarget)
         {
             if ((unsigned char)pNode->m_EmitterFlags.m_bPointToPointSel)
             {
@@ -1651,14 +1651,14 @@ void PartEmitter::AgeParticles(float fTimeStep)
                 }
                 float fTime = pParticle->m_fAge / m_fLifeTime;
                 fTime = min(fTime, 1.0f);
-
-
-
                 float fInverse = 1.0f - fTime;
-                float fStartWeight = fInverse * fInverse * fInverse;
-                float fStartControlWeight = fInverse * fInverse * fTime * 3.0f;
-                float fEndControlWeight = fTime * fTime * fInverse * 3.0f;
-                float fEndWeight = fTime * fTime * fTime;
+                float fInverseSquared = fInverse * fInverse;
+                float fTimeSquared = fTime * fTime;
+
+                float fStartWeight = fInverseSquared * fInverse;
+                float fStartControlWeight = fInverseSquared * fTime * 3.0f;
+                float fEndControlWeight = fTimeSquared * fInverse * 3.0f;
+                float fEndWeight = fTimeSquared * fTime;
                 Vector vCurve;
                 vCurve = m_vOrigin * fStartWeight +
                          (m_vDirection * m_fPointToPointBezier2 + m_vOrigin) * fStartControlWeight +
@@ -1689,7 +1689,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
                 pParticle->m_fSpeed = 0.0f > pParticle->m_fSpeed ? 0.0f : pParticle->m_fSpeed;
                 vDelta = vTarget - pParticle->m_vPosition;
                 float fDistance = magnitude(vDelta);
-                if (fDistance > m_fThreshold)
+                if (!(fDistance <= m_fThreshold))
                 {
                     pParticle->m_vVelocity *= (float)pow(m_fDrag, fTimeStep);
                     Vector vAcceleration;
@@ -1702,7 +1702,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
                         pParticle->m_vHeading = normalize(vDelta);
                     }
                     vDelta = vTarget - segmentproject(vPrevious, pParticle->m_vPosition, vTarget);
-                    if (m_fThreshold * m_fThreshold < vDelta * vDelta)
+                    if (!(vDelta * vDelta <= m_fThreshold * m_fThreshold))
                     {
                         pParticle->m_vPosition += pParticle->m_vVelocity * fTimeStep;
                         pParticle->m_vVelocity.m_fZ -= fTimeStep * m_fMass * 9.81f;
