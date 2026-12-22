@@ -33,7 +33,6 @@ CBaseMaterial::CBaseMaterial()
     m_nOpacity2 = 1;
     m_nDestBlend = 1;
     m_vDecalMultiplier = Vector(0.5f, 0.5f, 0.5f);
-    m_vAmbient = Vector(0.2f, 0.2f, 0.2f);
     m_nRenderPathID = -1;
     m_fCubeMultiplier = 0.0f;
     m_fFalloff = 0.0f;
@@ -46,6 +45,7 @@ CBaseMaterial::CBaseMaterial()
     m_pEnvMap = NULL;
     m_nSourceBlend = 0;
     m_bDoublesided = false;
+    m_vAmbient = Vector(0.2f, 0.2f, 0.2f);
     m_nRefCount = 0;
 }
 

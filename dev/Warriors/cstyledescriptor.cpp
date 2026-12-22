@@ -78,8 +78,10 @@ void CStyleDescriptorSimple::Init(unsigned int nStyle, unsigned char nLevel, uns
 CStyleDescriptorSimple::CStyleDescriptorSimple()
 {
     m_nStyle = STYLE_FLAG_INVALID;
-    m_cAdvanceInfo.Clear();
-    m_cLevelInfo.Clear();
+    CStyleAdvanceInfo& cAdvanceInfo = m_cAdvanceInfo;
+    cAdvanceInfo.Clear();
+    CStyleLevelInfo& cLevelInfo = m_cLevelInfo;
+    cLevelInfo.Clear();
     m_fHealSpeed = 1.0f;
     m_fChiHealCost = 1.0f;
     m_fChiChargeMod = 1.0f;
@@ -284,8 +286,6 @@ BOOL CStyleDescriptor::LoadWeaponDefinition()
     return TRUE;
 }
 
-//
-//
 //
 //
 //
