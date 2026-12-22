@@ -1252,12 +1252,10 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                 float fLineWidth = 0.0f;
                 float fWordWidth = 0.0f;
                 float fMaxWidth = 0.0f;
-                if (nWidth < 0)
-                    nWidth = m_nWidth;
-                float fWidth = (float)nWidth;
+                int nWrapWidth = nWidth < 0 ? m_nWidth : nWidth;
+                float fWidth = (float)nWrapWidth;
                 float fHeight = pMetaFont->GetHeight();
-                int nStart = 0;
-                m_lstLineLength.Add(nStart);
+                m_lstLineLength.Add(nLastBreak);
                 do
                 {
                     if (*pChar == 0)
@@ -1271,16 +1269,16 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                         return;
 
                     float fFontScale;
-                    if (pMetaFont->IsEaChar(cPair.m_wChar))
-                        fFontScale = pMetaFont->m_fEaScale;
-                    else
+                    if (!pMetaFont->IsEaChar(cPair.m_wChar))
                         fFontScale = pMetaFont->m_fScale;
+                    else
+                        fFontScale = pMetaFont->m_fEaScale;
                     int nABCWidth = pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC;
                     float fCharWidth = nABCWidth * m_fScale * fFontScale;
                     if (fCharWidth == 0.0f)
                         fCharWidth = fHeight * 0.5f;
 
-                    bool bNewLine = *pChar == L'\n';
+                    BOOL bNewLine = *pChar == L'\n';
                     if (bNewLine ||
                         WordWrap_CanBreakLineAt(pChar, m_sString + m_lstLineLength[m_lstLineLength.GetSize() - 1]))
                     {
@@ -1291,26 +1289,24 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                             break;
                     }
 
-                    if (fWidth - 6.0f <= fCharWidth + fLineWidth || bNewLine)
+                    if (fLineWidth + fCharWidth >= fWidth - 6.0f || bNewLine)
                     {
-                        if (nBreak != 0)
+                        if (nBreak == 0)
+                        {
+                            m_lstLineLength.Add(nIndex + bNewLine);
+                            m_lstLineWidth.Add((int)fLineWidth);
+                            fWordWidth = 0.0f;
+                            nBreak = nIndex;
+                        }
+                        else
                         {
                             wchar_t wBreak = m_sString[nBreak];
                             if (wBreak == L'\t' || wBreak == L'\r' || wBreak == L' ' || wBreak == 0x3000)
                                 m_lstLineLength.Add(nBreak + 1);
                             else
                                 m_lstLineLength.Add(nLastBreak);
-                            nLastBreak = (int)(fLineWidth - fWordWidth);
-                            m_lstLineWidth.Add(nLastBreak);
+                            m_lstLineWidth.Add((int)(fLineWidth - fWordWidth));
                             nBreak = 0;
-                        }
-                        else
-                        {
-                            m_lstLineLength.Add(nIndex + bNewLine);
-                            nLastBreak = (int)fLineWidth;
-                            m_lstLineWidth.Add(nLastBreak);
-                            nBreak = nIndex;
-                            fWordWidth = 0.0f;
                         }
                         nLastBreak = nBreak;
                         if (fLineWidth > fMaxWidth)
