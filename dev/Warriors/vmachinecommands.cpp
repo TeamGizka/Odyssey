@@ -12266,7 +12266,11 @@ int CVirtualMachineCommands::ExecuteCommandGetNearestObject(int nCommandId, int 
             oidNearest = pArea->GetNearest(vPosition, nObjectType, 1.0e10f, (unsigned char)nNth).m_nId;
         }
     }
-    return pVirtualMachine->StackPushObject(oidNearest) ? 0 : VM_ERROR_STACK_PUSH;
+    if (!pVirtualMachine->StackPushObject(oidNearest))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
 }
 
 // PC 0x00486050
@@ -12353,10 +12357,6 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectConversationResref(int nComm
     return 0;
 }
 
-//
-//
-//
-//
 //
 //
 //
