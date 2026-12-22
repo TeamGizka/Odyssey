@@ -709,11 +709,11 @@ void CTargetingSystem::ResolveTargettingChanges()
                 return;
             }
         }
-        CObjectId oidTarget = GetMainCombatTarget();
-        CCreature* pTarget = g_pAppBase->m_pCampaign->GetCreature(oidTarget);
+        CCampaign* pCampaign = g_pAppBase->GetCampaign();
+        CCreature* pTarget = pCampaign->GetCreature(GetMainCombatTarget());
         if (pTarget && pTarget->GetMainCombatTarget() != m_pCreature->GetId() && !pTarget->AsCPlayerCreature())
         {
-            if (pTarget->m_cTargetingSystem.m_oidLastTarget == CObjectId::INVALID_OID || pTarget->m_cTargetingSystem.m_oidLastTarget == m_pCreature->GetId())
+            if (pTarget->m_cTargetingSystem.m_oidLastTarget == CObjectId::INVALID_OID || CObjectId(pTarget->m_cTargetingSystem.m_oidLastTarget) == m_pCreature->GetId())
             {
                 pTarget->SetMainCombatTarget(m_pCreature->GetId(), FALSE);
             }

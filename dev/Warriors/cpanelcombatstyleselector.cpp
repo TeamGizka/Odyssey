@@ -1074,7 +1074,8 @@ void CPanelCombatStyleSelector1::ShowStyleName(int bShow)
 void CPanelCombatStyleSelector1::SetToStyleId(unsigned int nStyleId, int bInstant)
 {
     int bFlash = bInstant;
-    if (!m_bIconsChanged && m_nCurrentStyle == nStyleId)
+    BOOL bSameStyle = !m_bIconsChanged && m_nCurrentStyle == nStyleId;
+    if (bSameStyle)
     {
         if (!bFlash)
         {
@@ -1110,7 +1111,7 @@ void CPanelCombatStyleSelector1::SetToStyleId(unsigned int nStyleId, int bInstan
         }
         if (bFlash)
         {
-            CStyleStorage* pStyle = g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyleId);
+            CStyleStorage* pStyle = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyleId);
             if (pStyle != NULL)
             {
                 pPlayer->SoundSource_PlayStyleSwitchSound(pStyle->m_sSoundSet);
