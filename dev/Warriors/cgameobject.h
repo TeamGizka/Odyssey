@@ -185,8 +185,7 @@ public:
     BOOL IsConversationPaused() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_bInConversation > 0; } return FALSE; }  // PC 0x0055BB90
     BOOL GetConversationAlienVOSkip() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetConversationAlienVOSkip(); } return FALSE; }
     BOOL GetConversationInterruptable() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetConversationInterruptable(); } return TRUE; } // PC 0x004D8EB0
-    BOOL HasConversationPlayer() { return GetCGameObject_AI() && GetCGameObject_AI()->m_pConversation && GetCGameObject_AI()->m_pConversation->m_oidPlayer != 0xFFFFFFFF; } // PC 0x004D8F10
-    //
+    BOOL HasConversationPlayer() { if (GetCGameObject_AI()) { CConversation* pConversation = GetCGameObject_AI()->m_pConversation; if (pConversation) { return pConversation->m_oidPlayer != 0xFFFFFFFF; } } return FALSE; } // PC 0x004D8F10
     //
     //
     //
@@ -221,7 +220,8 @@ public:
     BOOL GetLockOrientation() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_bLockOrientation; } return FALSE; }
     // PC 0x00401080
     void SetLockOrientation(BOOL bLockOrientation) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_bLockOrientation = bLockOrientation; } }
-    BOOL RunConversationOneLiner(const CExoString& sDialog, unsigned long oidTarget, int bPlayAnimation) { if (!GetCGameObject_AI()) { return FALSE; } return GetCGameObject_AI()->RunConversationOneLiner(sDialog, oidTarget, bPlayAnimation); }
+    // PC 0x004A7E20
+    BOOL RunConversationOneLiner(const CExoString& sDialog, unsigned long oidTarget, int bPlayAnimation) { if (GetCGameObject_AI()) { return GetCGameObject_AI()->RunConversationOneLiner(sDialog, oidTarget, bPlayAnimation); } return FALSE; }
     BOOL GetActive() { return GetBit(GAMEOBJECT_BIT_ACTIVE); } BOOL GetUntargetable() { return (m_aBitArray[0] >> GAMEOBJECT_BIT_UNTARGETABLE) & 1; } BOOL GetAnimationLocked() { return (m_aBitArray[0] >> GAMEOBJECT_BIT_ANIMATION_LOCKED) & 1; } BOOL GetPlotFlag() { return (m_aBitArray[0] >> GAMEOBJECT_BIT_PLOT) & 1; } void SetPlotFlag(BOOL bPlotFlag) { if (bPlotFlag) { m_aBitArray[0] |= (1 << GAMEOBJECT_BIT_PLOT); } else { m_aBitArray[0] &= ~(1 << GAMEOBJECT_BIT_PLOT); } }
 
     const Vector& GetPosition() { EXOASSERTMSG(GetCGameObject_Positional(), "CGameObject::GetPosition() Object does not have positional data"); return GetCGameObject_Positional()->m_vPosition; }

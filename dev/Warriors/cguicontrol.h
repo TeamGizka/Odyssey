@@ -249,7 +249,7 @@ public:
     unsigned long m_bMouseClicks : 1;
     unsigned long m_bHilightOnOver : 1;
     unsigned long m_bSelectable : 1;
-    unsigned long m_nControlFlagsUnused : 26;
+    // the other 26 bits of the flags word are never copied or read
     int m_nEvent;
     long m_nEventParam;
     int m_nID;
