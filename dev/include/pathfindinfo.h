@@ -51,12 +51,12 @@ public:
     void FlipTempEndPoints();
     void ComputeStepTolerance();
 
-    void SetStartX(float fX) { m_fStartX = fX; }
-    void SetStartY(float fY) { m_fStartY = fY; }
-    void SetStartZ(float fZ) { m_fStartZ = fZ; }
-    void SetEndX(float fX) { m_fEndX = fX; }
-    void SetEndY(float fY) { m_fEndY = fY; }
-    void SetEndZ(float fZ) { m_fEndZ = fZ; }
+    void SetStartX(float fX) { m_fNewPointEndX = fX; }
+    void SetStartY(float fY) { m_fNewPointEndY = fY; }
+    void SetStartZ(float fZ) { m_fNewPointEndZ = fZ; }
+    void SetEndX(float fX) { m_fNewPointStartX = fX; }
+    void SetEndY(float fY) { m_fNewPointStartY = fY; }
+    void SetEndZ(float fZ) { m_fNewPointStartZ = fZ; }
     void SetPathPointPath(unsigned long* pPath)  // PC 0x004FBEC0 GOG 0x004F3FA0 Xbox 0x0016E580
     {
         if (m_pPathPointDFSPath != 0)
@@ -171,7 +171,7 @@ public:
         }
     }
 
-    int m_nPathFlags;
+    int m_bClientMoving;
     float m_fPersonalSpace;
     float m_fCreaturePersonalSpace;
 
@@ -179,12 +179,12 @@ public:
     float m_fCameraSpace;
     float m_fHeight;
     float m_fHitDistance;
-    BOOL m_bPathPointGridLeg;
-    int m_nField_20;
-    BOOL m_bReturnClosest;
+    BOOL m_bUnsmoothedPath;
+    int m_bInterTileOnly;
+    BOOL m_bGenerateClosestPointPath;
     int m_nMovementRate;
-    unsigned long m_oidPathfindCreature;
-    unsigned long m_oidPathfindTargetCreature;
+    unsigned long m_oidSelf;
+    unsigned long m_oidMovingTo;
     int m_oidIgnoreCreature;
     unsigned long m_oidUseTarget;
     int m_nPlotAttempts;
@@ -195,18 +195,18 @@ public:
     float m_fTempDistance;
     int m_nTempArea;
     BOOL m_bNewPathRequest;
-    float m_fStartX;
-    float m_fStartY;
-    float m_fStartZ;
-    float m_fStartDistance;
+    float m_fNewPointEndX;
+    float m_fNewPointEndY;
+    float m_fNewPointEndZ;
+    float m_fPointTolerance;
     int m_nStepTolerance;
     int m_nStartArea;
-    float m_fEndX;
-    float m_fEndY;
-    float m_fEndZ;
+    float m_fNewPointStartX;
+    float m_fNewPointStartY;
+    float m_fNewPointStartZ;
     int m_nEndArea;
-    BOOL m_bPathReversed;
-    BOOL m_bPlotFinished;
+    BOOL m_bReversePoints;
+    BOOL m_bFullComplete;
     int m_nWayPointCount;
     float* m_pWayPoints;
     int m_nWayPointTempCount;
@@ -233,7 +233,7 @@ public:
     int m_nFirstTileCount;
     int* m_pFirstTileFValue;
     int* m_pFirstTileFValue2;
-    CPathfindInfoIntraTileSuccessors** m_ppFirstTileFValueAlternatives;
+    CPathfindInfoIntraTileSuccessors** m_pcFirstTileFValueComputedAlternatives;
     int* m_pField_F4;
     BOOL m_bWayPointCut;
     int m_nWayPointCutState;
@@ -260,8 +260,8 @@ public:
     int m_nGridDFSBestPathLength;
     int* m_pGridDFSBestPath;
     int m_nGridDFSBestDistance;
-    BOOL m_bForceGridPath;
-    BOOL m_bPartialPathSearch;
+    BOOL m_bUsePlotGridPath;
+    BOOL m_bWalkStraightLineOnly;
 
     int m_nDirectLineResult;
     char m_bField_1A0;

@@ -434,7 +434,7 @@ class CFeatUseListEntry
 {
 public:
     unsigned short m_nFeat;
-    unsigned char m_nUses;
+    unsigned char m_nUsedToday;
 };
 
 #endif

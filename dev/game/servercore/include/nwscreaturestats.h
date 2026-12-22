@@ -57,7 +57,7 @@ public:
 
     unsigned char m_nSpellCounts[1];
     unsigned char m_nSpellsPerDayLeft[1];
-    unsigned char m_nAdditionalSpellCounts[1];
+    unsigned char m_nMaxSpellsPerDayLeft[1];
     unsigned char m_nClass;
     unsigned char m_nLevel;
     unsigned char m_nNegativeLevels;
@@ -209,7 +209,7 @@ public:
                       unsigned char nSpellIndex);
     unsigned char GetClass(unsigned char nClass)  // Xbox 0x00036C90
     {
-        if (nClass >= m_nClassCount)
+        if (nClass >= m_nNumMultiClasses)
         {
             return 0xFF;
         }
@@ -217,14 +217,14 @@ public:
     }
     unsigned char GetClassLeveledUpIn()
     {
-        return GetClass(m_nClassCount - 1);
+        return GetClass(m_nNumMultiClasses - 1);
     }
     CExoString GetClassString(unsigned char nClass);
     void SetClass(unsigned char nMultiClass, unsigned char nClass);
 
     void SetClassLevel(unsigned char nClass, unsigned char nLevel)
     {
-        if (nClass < m_nClassCount)
+        if (nClass < m_nNumMultiClasses)
             m_aClassInfo[nClass].m_nLevel = nLevel;
     }
     int ResolveSpecialAttackAttackBonus(CSWSCreature* pTarget);
@@ -391,7 +391,7 @@ public:
         ability.m_nSpell = nSpell;
         ability.m_nLevel = nLevel;
         ability.m_nSpellFlags = nReady;
-        m_pSpellLikeAbilities->Add(ability);
+        m_pSpellLikeAbilityList->Add(ability);
     }
     void SetSpellLikeAbilityReady(unsigned long nSpell, unsigned char bReady,
                                   unsigned char nClass);
@@ -442,7 +442,7 @@ public:
     unsigned char GetTattoo1Color();
     unsigned char GetTattoo2Color();
 
-    unsigned char GetNumClasses() { return m_nClassCount; }
+    unsigned char GetNumClasses() { return m_nNumMultiClasses; }
     short GetArmorClassVersus(CSWSCreature* pTarget, BOOL bTouchAttack);
 
     BOOL GetIsPC() { return m_bIsPC; }
@@ -523,7 +523,7 @@ public:
     float m_fChallengeRating;
     float GetChallengeRating() const { return m_fChallengeRating; }
     unsigned char m_nStartingPackage;
-    unsigned char m_nClassCount;
+    unsigned char m_nNumMultiClasses;
     CSWSCreatureStats_ClassInfo m_aClassInfo[MAX_CLASSES];
     unsigned short m_nRace;
     CExoString m_sSubrace;
@@ -544,15 +544,15 @@ public:
     unsigned char m_nACArmorBase;
     unsigned char m_nACShieldBase;
     char m_nACArmorBonus;
-    char m_nACArmorPenalty;
+    char m_nACArmorNeg;
     char m_nACDeflectionBonus;
-    char m_nACDeflectionPenalty;
+    char m_nACDeflectionNeg;
     char m_nACShieldBonus;
-    char m_nACShieldPenalty;
-    char m_nACNaturalBonus;
-    char m_nACNaturalPenalty;
-    char m_nACDodgeBonus;
-    char m_nACDodgePenalty;
+    char m_nACShieldNeg;
+    char m_nACNaturalMod;
+    char m_nACNaturalNeg;
+    char m_nACDodgeMod;
+    char m_nACDodgeNeg;
 
     unsigned char m_nBaseAttackBonus;
     char m_nEnemyAttackBonus;
@@ -576,43 +576,43 @@ public:
     short m_nForcePoints;
     short m_nCurrentForcePoints;
     short m_nTemporaryForcePoints;
-    CExoArrayList<CSWSStats_SpellLikeAbility>* m_pSpellLikeAbilities;
+    CExoArrayList<CSWSStats_SpellLikeAbility>* m_pSpellLikeAbilityList;
 
     unsigned short m_nTemporaryHitPointsEffectIndex;
-    unsigned short m_nACEffectIndex;
-    unsigned short m_nAttackEffectIndex;
-    unsigned short m_nDamageReductionEffectIndex;
+    unsigned short m_nACVersusPtr;
+    unsigned short m_nAttackBonusPtr;
+    unsigned short m_nDamageReductionPtr;
     unsigned short m_nDamageResistanceEffectIndex;
-    unsigned short m_nDamageIncreaseEffectIndex;
-    unsigned short m_nSetAIStateEffectIndex;
+    unsigned short m_nDamageBonusPtr;
+    unsigned short m_nAIStatePtr;
     unsigned short m_nAIState;
 
-    unsigned short m_nEffectIconEffectIndex;
+    unsigned short m_nEffectIconPtr;
     unsigned short m_nSanctuaryEffectIndex;
-    unsigned short m_nInvisibilityEffectIndex;
+    unsigned short m_nInvisibilityPtr;
     unsigned short m_nForceResistanceEffectIndex;
-    unsigned short m_nAbilityEffectIndex;
-    unsigned short m_nSeeInvisibleEffectIndex;
-    unsigned short m_nTrueSeeingEffectIndex;
+    unsigned short m_nAbilityPtr;
+    unsigned short m_nSeeInvisiblePtr;
+    unsigned short m_nUltraVisionPtr;
 
     unsigned short m_nMissChanceEffectIndex;
     unsigned short m_nConcealmentEffectIndex;
-    unsigned short m_nBlindnessEffectIndex;
+    unsigned short m_nBlindnessPtr;
     unsigned short m_nSpecialWalkEffectIndex;
 
     unsigned short m_nSpellLevelAbsorptionEffectIndex;
-    unsigned short m_nSpellImmunityEffectIndex;
+    unsigned short m_nSpellImmunityPtr;
 
-    unsigned short m_nDamageShieldEffectIndex;
-    unsigned short m_nSkillDecreaseEffectIndex;
+    unsigned short m_nDamageShieldPtr;
+    unsigned short m_nSkillBonusPtr;
 
-    unsigned short m_nSavingThrowEffectIndex;
+    unsigned short m_nSavingThrowBonusPtr;
     unsigned short m_nHasteEffectIndex;
 
     unsigned short m_nImmunityEffectIndex;
 
-    unsigned short m_nLimitMovementSpeedEffectIndex;
-    unsigned short m_nMovementSpeedDecreaseEffectIndex;
+    unsigned short m_nLimitMovementSpeedPtr;
+    unsigned short m_nMovementSpeedDecreasePtr;
     unsigned short m_nSkillPoints;
     unsigned short GetSkillPoints() { return m_nSkillPoints; }
     unsigned char* m_pSkillRanks;

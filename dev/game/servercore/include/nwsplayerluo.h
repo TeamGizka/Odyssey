@@ -57,10 +57,10 @@ public:
                          unsigned long nStackSize, unsigned long nCost);
 
     unsigned long m_oidSlot[20];
-    int m_nSlotIndex[20];
-    CExoLinkedList<CSWSPlayerLUOInventoryItem> m_lstRepository;
+    int m_nStackSizes[20];
+    CExoLinkedList<CSWSPlayerLUOInventoryItem> m_pOldRepositoryItems;
     unsigned long m_oidRepository;
-    CExoLinkedList<CSWSPlayerLUOInventoryItem> m_lstContainer;
+    CExoLinkedList<CSWSPlayerLUOInventoryItem> m_pOldContainerItems;
     CExoLinkedList<CSWSPlayerLUOInventoryItem> m_lstOverflow;
 };
 
@@ -103,11 +103,11 @@ public:
     CSWActionNode m_aActions[10];
     CExoArrayList<CSWVisibilityNode*> m_lstVisibility;
     CExoArrayList<unsigned long> m_aKnownSpells[2];
-    CExoArrayList<unsigned long> m_aSpellsRemoved[2];
-    CExoArrayList<unsigned long> m_aSpellsAdded[2];
+    CExoArrayList<unsigned long> m_lstKnownSpellsToDelete[2];
+    CExoArrayList<unsigned long> m_lstKnownSpellsToAdd[2];
     unsigned char m_nKnownSpellUsesLeft[2];
 
-    CExoArrayList<CSWSStats_SpellLikeAbility>* m_pExtraSpells;
+    CExoArrayList<CSWSStats_SpellLikeAbility>* m_pSpellLikeAbilityList;
 };
 
 class CLastUpdateObjectRecord
@@ -158,9 +158,9 @@ public:
     Vector m_vOrientation;
     int m_nAnimation;
     float m_fAnimationSpeed;
-    Vector m_vPathDestination;
+    Vector m_vWalkTo;
 
-    unsigned char m_nClientSidePathType;
+    unsigned char m_nPlayerPathNumber;
 
     unsigned short m_nAIStateFlags;
     unsigned char m_nAIState;

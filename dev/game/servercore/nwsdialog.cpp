@@ -147,7 +147,7 @@ void CSWSDialog::Cleanup()
     ClearDialogOwnerInObject(m_oidDialogOwner);
     if (m_lstPlayers.IsEmpty())
     {
-        ClearDialogOwnerInObject(m_oidCurrentPlayer);
+        ClearDialogOwnerInObject(m_oidLastObject);
     }
     while (!m_lstPlayers.IsEmpty())
     {
@@ -157,15 +157,15 @@ void CSWSDialog::Cleanup()
         delete pPlayer;
     }
 
-    if (m_pSpeakers != NULL)
+    if (m_pSpeakerMap != NULL)
     {
-        for (unsigned long nSpeaker = 0; nSpeaker < m_nSpeakers; ++nSpeaker)
+        for (unsigned long nSpeaker = 0; nSpeaker < m_nSpeakerMap; ++nSpeaker)
         {
-            ClearDialogOwnerInObject(m_pSpeakers[nSpeaker].m_oidSpeaker);
+            ClearDialogOwnerInObject(m_pSpeakerMap[nSpeaker].m_oidSpeaker);
         }
-        delete [] m_pSpeakers;
-        m_pSpeakers = NULL;
-        m_nSpeakers = 0;
+        delete [] m_pSpeakerMap;
+        m_pSpeakerMap = NULL;
+        m_nSpeakerMap = 0;
     }
 
     if (m_pEntries != NULL)
@@ -221,7 +221,7 @@ void CSWSDialog::Cleanup()
     m_bRepliesSent = FALSE;
     m_nSelectedReply = DIALOG_INDEX_INVALID;
     m_oidDialogOwner = OBJECT_INVALID;
-    m_oidCurrentPlayer = OBJECT_INVALID;
+    m_oidLastObject = OBJECT_INVALID;
     m_nCurrentPlayerGender = CTlkTable::GENDER_MALE;
     m_bMultiPCDialogViewOnly = FALSE;
     m_nConversationType = 0;
@@ -856,13 +856,13 @@ BOOL CSWSDialog::RemovePlayer(unsigned long oidPlayer)
             }
 
             m_lstPlayers.Remove(pPosition);
-            if (pPlayer->m_oidPlayer == m_oidCurrentPlayer)
+            if (pPlayer->m_oidPlayer == m_oidLastObject)
             {
                 delete pPlayer;
                 CSWSDialogPlayer* pNewPlayer = m_lstPlayers.GetHead();
                 if (pNewPlayer != NULL)
                 {
-                    m_oidCurrentPlayer = pNewPlayer->m_oidPlayer;
+                    m_oidLastObject = pNewPlayer->m_oidPlayer;
                     m_nCurrentPlayerGender = pNewPlayer->m_nGender;
                 }
             }
@@ -882,15 +882,15 @@ CSWSObject* CSWSDialog::GetSpeaker(CSWSObject* pOwner, const CExoString& sSpeake
 {
     unsigned long oidSpeaker;
     unsigned long nSpeaker;
-    for (nSpeaker = 0; nSpeaker < m_nSpeakers; ++nSpeaker)
+    for (nSpeaker = 0; nSpeaker < m_nSpeakerMap; ++nSpeaker)
     {
-        if (m_pSpeakers[nSpeaker].m_sSpeaker == sSpeaker)
+        if (m_pSpeakerMap[nSpeaker].m_sSpeaker == sSpeaker)
         {
-            oidSpeaker = m_pSpeakers[nSpeaker].m_oidSpeaker;
+            oidSpeaker = m_pSpeakerMap[nSpeaker].m_oidSpeaker;
             break;
         }
     }
-    if (nSpeaker == m_nSpeakers)
+    if (nSpeaker == m_nSpeakerMap)
     {
         if (pOwner->m_sTag == sSpeaker)
         {
@@ -901,16 +901,16 @@ CSWSObject* CSWSDialog::GetSpeaker(CSWSObject* pOwner, const CExoString& sSpeake
             oidSpeaker = pOwner->GetNearestObjectByName(
                 sSpeaker, CSWSArea::MAX_OBJECT_CONVERSATION_DISTANCE);
         }
-        CSWSDialogSpeaker* pOldSpeakers = m_pSpeakers;
-        m_pSpeakers = new CSWSDialogSpeaker[m_nSpeakers + 1];
-        for (nSpeaker = 0; nSpeaker < m_nSpeakers; ++nSpeaker)
+        CSWSDialogSpeaker* pOldSpeakers = m_pSpeakerMap;
+        m_pSpeakerMap = new CSWSDialogSpeaker[m_nSpeakerMap + 1];
+        for (nSpeaker = 0; nSpeaker < m_nSpeakerMap; ++nSpeaker)
         {
-            m_pSpeakers[nSpeaker].m_sSpeaker = pOldSpeakers[nSpeaker].m_sSpeaker;
-            m_pSpeakers[nSpeaker].m_oidSpeaker = pOldSpeakers[nSpeaker].m_oidSpeaker;
+            m_pSpeakerMap[nSpeaker].m_sSpeaker = pOldSpeakers[nSpeaker].m_sSpeaker;
+            m_pSpeakerMap[nSpeaker].m_oidSpeaker = pOldSpeakers[nSpeaker].m_oidSpeaker;
         }
-        m_pSpeakers[m_nSpeakers].m_sSpeaker = sSpeaker;
-        m_pSpeakers[m_nSpeakers].m_oidSpeaker = oidSpeaker;
-        ++m_nSpeakers;
+        m_pSpeakerMap[m_nSpeakerMap].m_sSpeaker = sSpeaker;
+        m_pSpeakerMap[m_nSpeakerMap].m_oidSpeaker = oidSpeaker;
+        ++m_nSpeakerMap;
         delete[] pOldSpeakers;
     }
     if (oidSpeaker == OBJECT_INVALID)
@@ -1014,7 +1014,7 @@ int CSWSDialog::SendDialogModels(CSWSObject* pOwner, unsigned long oidPlayer)
         if (m_pStunts[i].m_sParticipant == "PLAYER")
         {
             pObjectIds[i] = pClient->ServerToClientObjectId(
-                m_lstPlayers.GetHeadPos() != NULL ? m_oidCurrentPlayer
+                m_lstPlayers.GetHeadPos() != NULL ? m_oidLastObject
                                                   : OBJECT_INVALID);
         }
         else if (m_pStunts[i].m_sParticipant == "OWNER" ||
@@ -1122,7 +1122,7 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
                 }
                 return TRUE;
             }
-            m_oidCurrentPlayer = pPlayer->m_oidPlayer;
+            m_oidLastObject = pPlayer->m_oidPlayer;
             m_nCurrentPlayerGender = pPlayer->m_nGender;
             break;
         }
@@ -1137,7 +1137,7 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
         return FALSE;
     }
     if (g_pAppManager->GetServerExoApp()->GetObjectArray()
-            ->GetGameObject(m_oidCurrentPlayer, &pObject) !=
+            ->GetGameObject(m_oidLastObject, &pObject) !=
         CGameObjectArray::SUCCESS)
     {
         return FALSE;
@@ -1168,7 +1168,7 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
                 pClient->GetInGameGui()->HandleDialogReplyChosen(
                     pPlayer->m_nPlayerId, nReply, nEntry,
                     GetExoStringFromLocString(m_pReplies[nReplyIndex].m_lsText, m_nCurrentPlayerGender),
-                    pClient->ServerToClientObjectId(m_oidCurrentPlayer), m_nCurrentPlayerGender, m_bEndOfDialog);
+                    pClient->ServerToClientObjectId(m_oidLastObject), m_nCurrentPlayerGender, m_bEndOfDialog);
             }
             AddJournalEntry(m_pReplies[nReplyIndex].m_sQuest,
                             m_pReplies[nReplyIndex].m_nQuestEntry, pPlayer->m_nPlayerId);
@@ -1179,7 +1179,7 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
     }
     if (m_lstPlayers.GetHeadPos() != NULL)
     {
-        m_oidLastReplySpeaker = m_oidCurrentPlayer;
+        m_oidLastReplySpeaker = m_oidLastObject;
     }
     if (!bSkip)
     {
@@ -1340,7 +1340,7 @@ void CSWSDialog::ClearAllPlayerHostileActions()
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetServerExoApp()->GetObjectArray();
     CExoArrayList<unsigned long>* pObjects =
-        &g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->m_lstObjectIds;
+        &g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->m_aGameObjects;
 
     for (int nObject = 0; nObject < pObjects->num; nObject++)
     {
@@ -1371,7 +1371,7 @@ void CSWSDialog::ClearAllPlayerHostileActions()
 CSWSDialog::CSWSDialog()
 {
     m_oidDialogOwner = OBJECT_INVALID;
-    m_oidCurrentPlayer = OBJECT_INVALID;
+    m_oidLastObject = OBJECT_INVALID;
     m_pEntries = NULL;
     m_nEntries = 0;
     m_pReplies = NULL;
@@ -1385,8 +1385,8 @@ CSWSDialog::CSWSDialog()
     m_nCurrentPlayerGender = CTlkTable::GENDER_MALE;
     m_oidLastEntrySpeaker = OBJECT_INVALID;
     m_oidLastReplySpeaker = OBJECT_INVALID;
-    m_pSpeakers = NULL;
-    m_nSpeakers = 0;
+    m_pSpeakerMap = NULL;
+    m_nSpeakerMap = 0;
     m_bMultiPCDialogViewOnly = FALSE;
     m_nConversationType = 0;
     m_bEndPending = FALSE;
@@ -1888,12 +1888,12 @@ void CSWSDialog::RunEndConversationScript(CSWSObject* pObject, BOOL bAborted)
                 if (bAborted == FALSE)
                 {
                     i = 0;
-                    if (pArea->m_lstObjectIds.num > 0)
+                    if (pArea->m_aGameObjects.num > 0)
                     {
                         do
                         {
                             unsigned long oidObject =
-                                pArea->m_lstObjectIds[i];
+                                pArea->m_aGameObjects[i];
                             i++;
                             pObjectArray->GetGameObject(oidObject,
                                                         &pGameObject);
@@ -1910,7 +1910,7 @@ void CSWSDialog::RunEndConversationScript(CSWSObject* pObject, BOOL bAborted)
                                         pDialogObject);
                                 }
                             }
-                        } while (i < pArea->m_lstObjectIds.num);
+                        } while (i < pArea->m_aGameObjects.num);
                     }
                 }
                 else
@@ -2321,8 +2321,8 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
                 pPlayer = m_lstPlayers.GetNext(pPosition);
                 continue;
             }
-            oidOldPlayer = m_oidCurrentPlayer;
-            m_oidCurrentPlayer = pPlayer->m_oidPlayer;
+            oidOldPlayer = m_oidLastObject;
+            m_oidLastObject = pPlayer->m_oidPlayer;
         }
         else if (nPlayerId != -1)
         {
@@ -2435,7 +2435,7 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
 
         if (pPlayer != NULL)
         {
-            m_oidCurrentPlayer = oidOldPlayer;
+            m_oidLastObject = oidOldPlayer;
             if (nActive + nInactive > 1)
             {
                 if (nActive == 2 &&
@@ -2502,7 +2502,7 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
         }
         else if (m_nSelectedReply != DIALOG_INDEX_INVALID)
         {
-            unsigned long oidSpeaker = m_oidCurrentPlayer;
+            unsigned long oidSpeaker = m_oidLastObject;
             CExoString sListener(m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[m_nSelectedReply].m_nIndex].m_sListener);
             if (sListener != "")
             {
@@ -2630,7 +2630,7 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidP
             if (pReplies[i].m_pAnimations[j].m_sParticipant == "PLAYER")
             {
                 if (m_lstPlayers.GetHeadPos() != NULL)
-                    oidAnimation = m_oidCurrentPlayer;
+                    oidAnimation = m_oidLastObject;
                 else
                     oidAnimation = OBJECT_INVALID;
             }
@@ -2875,7 +2875,7 @@ BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
             pSpeaker = pOwner;
         m_bNodeUnskippable = m_pEntries[m_nCurrentEntry].m_bNodeUnskippable;
         BOOL bResult = SendDialogEntryNode(nPlayerId, pOwner->GetId(),
-            pSpeaker->GetId(), oidListener, m_oidCurrentPlayer,
+            pSpeaker->GetId(), oidListener, m_oidLastObject,
             m_nCurrentPlayerGender, pOwner, m_pEntries[m_nCurrentEntry], nResult);
         if (nResult == DIALOG_RESULT_WAIT)
             return TRUE;
@@ -2918,7 +2918,7 @@ BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
         while (pPlayer != NULL)
         {
             SendDialogEntryNode(pPlayer->m_nPlayerId, pOwner->GetId(),
-                pSpeaker->GetId(), oidListener, m_oidCurrentPlayer,
+                pSpeaker->GetId(), oidListener, m_oidLastObject,
                 m_nCurrentPlayerGender, pOwner, m_pEntries[nEntry], nResult);
             if (nResult == DIALOG_RESULT_WAIT)
                 return TRUE;
@@ -3023,11 +3023,11 @@ BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
                 sSound = "HD0:STREAMVOICE\\";
             }
             CExoString sFileName;
-            sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(sSound, RESTYPE_BMU);
+            sFileName = g_pExoBase->m_pcExoAliasList->ResolveFileName(sSound, RESTYPE_BMU);
             FILE* pFile = fopen(sFileName.CStr(), "r");
             if (pFile == NULL)
             {
-                sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(sSound, RESTYPE_WAV);
+                sFileName = g_pExoBase->m_pcExoAliasList->ResolveFileName(sSound, RESTYPE_WAV);
                 pFile = fopen(sFileName.CStr(), "r");
             }
             if (pFile == NULL)

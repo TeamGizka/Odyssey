@@ -2401,7 +2401,7 @@ void CSWGuiUpgrade::UpdateItems()
     {
         if (m_apItemEntries[i] != 0)
         {
-            CSWBaseItem* pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(
+            CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(
                 m_apItemEntries[i]->GetBaseItemType());
             cIcon = m_apItemEntries[i]->GetIcon();
             pLabels[i].m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
@@ -4095,7 +4095,7 @@ void CSWGuiSwoopUpgrade::UpdateItems()
     {
         if (m_apItemEntries[i] != 0)
         {
-            CSWBaseItem* pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(
+            CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(
                 m_apItemEntries[i]->GetBaseItemType());
             cIcon = m_apItemEntries[i]->GetIcon();
         }

@@ -203,15 +203,15 @@ int AurClearActiveBins()
         {
             CAurTriangleBin* pBin = g_pActiveBins.m_pList[i];
             AurDrawLine(pBin->m_vBoundingBoxMinimum, pBin->m_vBoundingBoxMaximum, 0);
-            AurDrawLine(pBin->m_vBoundingBoxMinimum, pBin->m_vMaximum, 0);
-            AurDrawLine(pBin->m_vBoundingBoxMaximum, pBin->m_vMaximum, 0);
+            AurDrawLine(pBin->m_vBoundingBoxMinimum, pBin->m_vCenter, 0);
+            AurDrawLine(pBin->m_vBoundingBoxMaximum, pBin->m_vCenter, 0);
         }
         for (int j = 0; j < g_pOldActiveBins.m_nCount; j++)
         {
             CAurTriangleBin* pOldBin = g_pOldActiveBins.m_pList[j];
             AurDrawLine(pOldBin->m_vBoundingBoxMinimum, pOldBin->m_vBoundingBoxMaximum, 1);
-            AurDrawLine(pOldBin->m_vBoundingBoxMinimum, pOldBin->m_vMaximum, 1);
-            AurDrawLine(pOldBin->m_vBoundingBoxMaximum, pOldBin->m_vMaximum, 1);
+            AurDrawLine(pOldBin->m_vBoundingBoxMinimum, pOldBin->m_vCenter, 1);
+            AurDrawLine(pOldBin->m_vBoundingBoxMaximum, pOldBin->m_vCenter, 1);
         }
     }
     g_pActiveBins.m_nCount = 0;
@@ -339,7 +339,7 @@ int BinOutside(CAurTriangleBin* pBin, List<Plane>& lstPlanes)
 {
     for (int i = 0; i < lstPlanes.m_nCount; i++)
     {
-        if (SphereAbovePlane(pBin->m_vMaximum, pBin->m_fRadius,
+        if (SphereAbovePlane(pBin->m_vCenter, pBin->m_fRadius,
                              lstPlanes[i]) > 0.0f)
         {
             return 1;
@@ -427,7 +427,7 @@ void LightPartTriMesh(PartTriMesh* pPart, List<PartLight*> lstLights, Scene* pSc
         for (int j = 0; j < lstLights.m_nCount; j++)
         {
             PartLight* pLight = lstLights.m_pList[j];
-            MdlNodeLight* pLightNode = (MdlNodeLight*)pLight->m_pNode;
+            MdlNodeLight* pLightNode = (MdlNodeLight*)pLight->m_pMdlNode;
             if (pLight->m_fRadius == 0.0f)
                 continue;
             float fDistance = magnitude(pLight->m_vWorldPosition - vWorldVertex);
@@ -778,7 +778,7 @@ void AddPartToMeshBuckets(PartTriMesh* pTriMesh)
         pDanglyMesh->Animate(DeltaT);
     }
 
-    if (pTriMesh->m_pNode->AsMdlNodeTriMesh()->m_bIsBackgroundGeometry)
+    if (pTriMesh->m_pMdlNode->AsMdlNodeTriMesh()->m_bIsBackgroundGeometry)
     {
         g_listBackgroundBucket.Add(pTriMesh);
     }
@@ -900,7 +900,7 @@ void SceneBSPRemoveTiledata(Scene* pScene, const Vector& vPosition)
     {
         Part* pPart = pNodeData->m_pTileData->m_lstParts.m_pList[--i];
         SceneBSPRemovePart(pScene, pPart);
-        Model* pModel = pPart->m_pNode->m_pModel->AsModel();
+        Model* pModel = pPart->m_pMdlNode->m_pModel->AsModel();
         if (pModel != 0)
         {
             pModel->DelRef(pModel);
@@ -1084,7 +1084,7 @@ void DeleteNonGobParts(BSPNode* pNode, void* pData)
     {
         if (pNodeData->m_lstLights.m_pList[--i]->m_pAurObject == 0)
         {
-            Model* pModel = pNodeData->m_lstLights.m_pList[i]->m_pNode->m_pModel->AsModel();
+            Model* pModel = pNodeData->m_lstLights.m_pList[i]->m_pMdlNode->m_pModel->AsModel();
             if (pModel != 0)
             {
                 pModel->DelRef(pModel);
@@ -1098,7 +1098,7 @@ void DeleteNonGobParts(BSPNode* pNode, void* pData)
     {
         if (pNodeData->m_lstTriMeshes.m_pList[--i]->m_pAurObject == 0)
         {
-            Model* pModel = pNodeData->m_lstTriMeshes.m_pList[i]->m_pNode->m_pModel->AsModel();
+            Model* pModel = pNodeData->m_lstTriMeshes.m_pList[i]->m_pMdlNode->m_pModel->AsModel();
             if (pModel != 0)
             {
                 pModel->DelRef(pModel);
@@ -1112,7 +1112,7 @@ void DeleteNonGobParts(BSPNode* pNode, void* pData)
     {
         if (pNodeData->m_lstEmitters.m_pList[--i]->m_pAurObject == 0)
         {
-            Model* pModel = pNodeData->m_lstEmitters.m_pList[i]->m_pNode->m_pModel->AsModel();
+            Model* pModel = pNodeData->m_lstEmitters.m_pList[i]->m_pMdlNode->m_pModel->AsModel();
             if (pModel != 0)
             {
                 pModel->DelRef(pModel);
@@ -1126,7 +1126,7 @@ void DeleteNonGobParts(BSPNode* pNode, void* pData)
     {
         if (((Part*)pNodeData->m_lstOthers.m_pList[--i])->m_pAurObject == 0)
         {
-            Model* pModel = ((Part*)pNodeData->m_lstOthers.m_pList[i])->m_pNode->m_pModel->AsModel();
+            Model* pModel = ((Part*)pNodeData->m_lstOthers.m_pList[i])->m_pMdlNode->m_pModel->AsModel();
             if (pModel != 0)
             {
                 pModel->DelRef(pModel);
@@ -1244,7 +1244,7 @@ static void ProcessParts(BSPNode* pNode, void* pData, List<Plane>& planes)
     {
         PartEmitter* pEmitter = lstStaticEmitters[i];
         if (!PartOutside(pEmitter, planes) ||
-            strstr(strupr(pEmitter->m_pNode->m_pModel->m_sName), "BAODUR"))
+            strstr(strupr(pEmitter->m_pMdlNode->m_pModel->m_sName), "BAODUR"))
         {
             emitterbucket.AddUnique(pEmitter);
         }
@@ -1336,7 +1336,7 @@ void LightNodeTile(BSPNode* pNode, void* pData)
             if (pPart != 0)
             {
                 lstLights.m_nCount = 0;
-                MdlNodeTriMesh* pMesh = pPart->m_pNode->AsMdlNodeTriMesh();
+                MdlNodeTriMesh* pMesh = pPart->m_pMdlNode->AsMdlNodeTriMesh();
                 Vector vCenter;
                 vCenter = pPart->m_vPosition + pPart->m_qOrientation * pMesh->m_vSphereCenter;
                 for (int j = 0; j < lstSceneLights.m_nCount; j++)
@@ -1402,7 +1402,7 @@ void CollectBins(BSPNode* pNode, const Vector& vPosition, float fRangeSquared)
     {
         CAurTriangleBin* pBin = pNodeData->m_lstBins.m_pList[i];
         Vector vDelta;
-        vDelta = vPosition - pBin->m_vMaximum;
+        vDelta = vPosition - pBin->m_vCenter;
         float fDistance = magnitude(vDelta) - pBin->m_fRadius;
         if (fDistance < 0.0f)
         {
@@ -1559,7 +1559,7 @@ void LightManager::CollectLightsForGivenRoom(CAurRoom* pRoom)
         for (int j = 0; j < pNodeData->m_lstLights.m_nCount; j++)
         {
             PartLight* pLight = pNodeData->m_lstLights[j];
-            if (((MdlNodeLight*)pLight->m_pNode)->m_lstFlareColorShifts.m_nCount > 0)
+            if (((MdlNodeLight*)pLight->m_pMdlNode)->m_lstFlareColorShifts.m_nCount > 0)
             {
                 m_lstLensFlareLights.AddUnique(pLight);
             }
@@ -1572,7 +1572,7 @@ void LightManager::CollectLightsForGivenRoom(CAurRoom* pRoom)
         for (int k = 0; k < pNodeData->m_lstMovingLights.m_nCount; k++)
         {
             PartLight* pLight = pNodeData->m_lstMovingLights[k];
-            if (((MdlNodeLight*)pLight->m_pNode)->m_lstFlareColorShifts.m_nCount > 0)
+            if (((MdlNodeLight*)pLight->m_pMdlNode)->m_lstFlareColorShifts.m_nCount > 0)
             {
                 m_lstLensFlareLights.AddUnique(pLight);
             }
@@ -1740,7 +1740,7 @@ int SceneBSPAddPart(Scene* pScene, Part* pPart, Model* pModel)
         {
             pNodeData->m_lstEmitters.Add(pEmitter);
         }
-        if (pEmitter->m_pNode->AsMdlNodeEmitter()->IsAffectedByWind() &&
+        if (pEmitter->m_pMdlNode->AsMdlNodeEmitter()->IsAffectedByWind() &&
             pScene->m_pWindManager)
         {
             pEmitter->m_pWindManager = pScene->m_pWindManager;
@@ -1957,6 +1957,6 @@ void SceneBSPAddTileData(Scene* pScene, TileData* pTileData, Vector vPosition)
     for (int i = 0; i < pTileData->m_lstParts.m_nCount; i++)
     {
         Part* pPart = pNodeData->m_pTileData->m_lstParts.m_pList[i];
-        SceneBSPAddPart(pScene, pPart, pPart->m_pNode->m_pModel->AsModel());
+        SceneBSPAddPart(pScene, pPart, pPart->m_pMdlNode->m_pModel->AsModel());
     }
 }

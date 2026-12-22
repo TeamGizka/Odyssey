@@ -1120,21 +1120,21 @@ public:
                        unsigned long nId, BOOL bFlag);
     void RebuildTable();
 
-    unsigned long m_nUnknown00;
+    unsigned long m_bLoaded;
     BOOL m_bDestroying;
 
 
 
     unsigned long m_nPriority;
-    unsigned long m_nTableSize;
-    CKeyTableEntry* m_pKeyTable;
-    unsigned long m_nCollisions;
-    unsigned long m_nUnknown18;
+    unsigned long m_nTableEntries;
+    CKeyTableEntry* m_pEntries;
+    unsigned long m_nSearchs;
+    unsigned long m_nWorstSearch;
     unsigned long m_nTableType;
-    CExoString m_sResourceName;
+    CExoString m_sName;
     unsigned long m_nId;
-    unsigned long m_nPackedFileCount;
-    CExoPackedFile** m_pPackedFiles;
+    unsigned long m_nNumPackedFiles;
+    CExoPackedFile** m_pExoPackedFile;
 
     static unsigned long m_nCRC32[256];
 };
@@ -1202,7 +1202,7 @@ public:
 
 
 
-    unsigned char m_bFlag;
+    unsigned char m_nFileType;
 };
 
 
@@ -1505,7 +1505,7 @@ public:
     CExoLinkedList<CExoKeyTable> m_lstResourceImages;
 
 
-    CExoLinkedList<CRes> m_lstReleased;
+    CExoLinkedList<CRes> m_lstToBeFreed;
     CExoLinkedList<CRes> m_lstRequests;
     CRes* m_pCurrentAsyncRes;
     CExoFile* m_pCurrentAsyncFile;

@@ -30,7 +30,7 @@ CSWClass::CSWClass()
     m_nDescriptionStrRef = -1;
     for (int n = 0; n < 60; n++)
     {
-        m_aAttackBonus[n] = 0;
+        m_lstBaseAttackBonus[n] = 0;
     }
     for (int i = 0; i < 50; i++)
     {
@@ -48,14 +48,14 @@ CSWClass::CSWClass()
     memset(m_aRefSaveBonus, 0, sizeof(m_aRefSaveBonus));
     memset(m_aNumSpellLevels, 0, sizeof(m_aNumSpellLevels));
     memset(m_aSpellGain, 0, sizeof(m_aSpellGain));
-    m_pSkills = 0;
+    m_lstSkillTable = 0;
     m_ppSpellsKnown = 0;
     m_pSpells = 0;
     m_pArmorBonus = 0;
     m_nHitDie = 0;
     m_nNumSkills = 0;
     m_bPlayerClass = FALSE;
-    m_pFeats = 0;
+    m_lstFeatTable = 0;
     m_nNumFeats = 0;
     m_bSpellCaster = FALSE;
     m_nPrimaryAbility = 0;
@@ -78,15 +78,15 @@ CSWClass::~CSWClass()
         delete[] m_ppSpellsKnown;
         m_ppSpellsKnown = 0;
     }
-    if (m_pSkills != 0)
+    if (m_lstSkillTable != 0)
     {
-        delete[] m_pSkills;
-        m_pSkills = 0;
+        delete[] m_lstSkillTable;
+        m_lstSkillTable = 0;
     }
-    if (m_pFeats != 0)
+    if (m_lstFeatTable != 0)
     {
-        delete[] m_pFeats;
-        m_pFeats = 0;
+        delete[] m_lstFeatTable;
+        m_lstFeatTable = 0;
     }
     if (m_pArmorBonus != 0)
     {
@@ -104,7 +104,7 @@ unsigned char CSWClass::GetAttackBonus(unsigned char nLevel)
 {
     if (nLevel >= 1 && nLevel <= MAX_LEVEL)
     {
-        return m_aAttackBonus[nLevel - 1];
+        return m_lstBaseAttackBonus[nLevel - 1];
     }
     return 0;
 }
@@ -178,7 +178,7 @@ void CSWClass::LoadAttackBonusTable(const CExoString& sTable)
     for (int i = 0; i < MAX_LEVEL; i++)
     {
         BOOL bFound = p2DA->GetINTEntry(i, "BAB", &nValue);
-        m_aAttackBonus[i] = (bFound == FALSE) ? 0 : nValue;
+        m_lstBaseAttackBonus[i] = (bFound == FALSE) ? 0 : nValue;
     }
 
     delete p2DA;
@@ -223,55 +223,55 @@ void CSWClass::LoadFeatsTable(const CExoString& sTable, CSWRules* pRules)
         EXOXBOXASSERT(0);
     }
 
-    if (m_pFeats != 0)
+    if (m_lstFeatTable != 0)
     {
-        delete[] m_pFeats;
-        m_pFeats = 0;
+        delete[] m_lstFeatTable;
+        m_lstFeatTable = 0;
     }
 
     int nNumRows = p2DA->m_nNumRows;
     m_nNumFeats = nNumRows;
-    m_pFeats = new CSWClassFeat[m_nNumFeats];
+    m_lstFeatTable = new CSWClassFeat[m_nNumFeats];
 
     int nFeat = 0;
     for (int i = 0; i < m_nNumFeats; i++)
     {
-        m_pFeats[i].m_nFeat = 0;
-        m_pFeats[i].m_nGrantedLevel = 0;
-        m_pFeats[i].m_nList = CSWClassFeat::LIST_GRANTED;
-        m_pFeats[i].m_nPCGrantedLevel = 0;
-        m_pFeats[nFeat].m_nFeat = 0;
-        m_pFeats[nFeat].m_nGrantedLevel = 0;
-        m_pFeats[nFeat].m_nList = CSWClassFeat::LIST_GRANTED;
-        m_pFeats[nFeat].m_nPCGrantedLevel = 0;
+        m_lstFeatTable[i].m_nFeat = 0;
+        m_lstFeatTable[i].m_nGrantedLevel = 0;
+        m_lstFeatTable[i].m_nList = CSWClassFeat::LIST_GRANTED;
+        m_lstFeatTable[i].m_nPCGrantedLevel = 0;
+        m_lstFeatTable[nFeat].m_nFeat = 0;
+        m_lstFeatTable[nFeat].m_nGrantedLevel = 0;
+        m_lstFeatTable[nFeat].m_nList = CSWClassFeat::LIST_GRANTED;
+        m_lstFeatTable[nFeat].m_nPCGrantedLevel = 0;
         if (pRules->GetFeat(i) != 0)
         {
             p2DA->GetINTEntry(i, sTable + "_List", &nValue);
             switch ((unsigned char)nValue)
             {
                 case CSWClassFeat::FEAT_TABLE_NORMAL:
-                    m_pFeats[nFeat].m_nList = CSWClassFeat::LIST_NORMAL;
+                    m_lstFeatTable[nFeat].m_nList = CSWClassFeat::LIST_NORMAL;
                     break;
                 case CSWClassFeat::FEAT_TABLE_NORMAL_AND_BONUS:
-                    m_pFeats[nFeat].m_nList =
+                    m_lstFeatTable[nFeat].m_nList =
                         CSWClassFeat::LIST_NORMAL | CSWClassFeat::LIST_BONUS;
                     break;
                 case CSWClassFeat::FEAT_TABLE_BONUS:
-                    m_pFeats[nFeat].m_nList = CSWClassFeat::LIST_BONUS;
+                    m_lstFeatTable[nFeat].m_nList = CSWClassFeat::LIST_BONUS;
                     break;
                 case CSWClassFeat::FEAT_TABLE_GRANTED:
-                    m_pFeats[nFeat].m_nList = CSWClassFeat::LIST_GRANTED;
+                    m_lstFeatTable[nFeat].m_nList = CSWClassFeat::LIST_GRANTED;
                     break;
                 case CSWClassFeat::FEAT_TABLE_UNAVAILABLE:
                     continue;
             }
-            m_pFeats[nFeat].m_nFeat = i;
+            m_lstFeatTable[nFeat].m_nFeat = i;
             p2DA->GetINTEntry(i, sTable + "_Granted", &nValue);
-            m_pFeats[nFeat].m_nGrantedLevel = nValue;
+            m_lstFeatTable[nFeat].m_nGrantedLevel = nValue;
             p2DA->GetINTEntry(i, sTable + "_PC_Granted", &nValue);
-            m_pFeats[nFeat].m_nPCGrantedLevel = nValue;
+            m_lstFeatTable[nFeat].m_nPCGrantedLevel = nValue;
             p2DA->GetINTEntry(i, sTable + "_Recom", &nValue);
-            m_pFeats[nFeat].m_nRecommended = nValue;
+            m_lstFeatTable[nFeat].m_nRecommended = nValue;
             nFeat++;
         }
     }
@@ -315,30 +315,30 @@ void CSWClass::LoadSkillsTable(const CExoString& sTable)
         EXOXBOXASSERT(0);
     }
 
-    if (m_pSkills != 0)
+    if (m_lstSkillTable != 0)
     {
-        delete[] m_pSkills;
-        m_pSkills = 0;
+        delete[] m_lstSkillTable;
+        m_lstSkillTable = 0;
     }
 
     int nNumRows = p2DA->m_nNumRows;
     m_nNumSkills = nNumRows;
-    m_pSkills = new CSWClassSkill[m_nNumSkills];
+    m_lstSkillTable = new CSWClassSkill[m_nNumSkills];
 
     for (int i = 0; i < m_nNumSkills; i++)
     {
         int nValue;
-        m_pSkills[i].m_nSkill = i;
+        m_lstSkillTable[i].m_nSkill = i;
         p2DA->GetINTEntry(i, sTable + "_Class", &nValue);
-        m_pSkills[i].m_bClassSkill = nValue;
+        m_lstSkillTable[i].m_bClassSkill = nValue;
         BOOL bFound = p2DA->GetINTEntry(i, sTable + "_Reco", &nValue);
         if (bFound != FALSE)
         {
-            m_pSkills[i].m_nRecommended = nValue;
+            m_lstSkillTable[i].m_nRecommended = nValue;
         }
         else
         {
-            m_pSkills[i].m_nRecommended = -1;
+            m_lstSkillTable[i].m_nRecommended = -1;
         }
     }
 
@@ -492,9 +492,9 @@ BOOL CSWClass::IsSkillClassSkill(unsigned short nSkill)
     }
     for (unsigned short i = 0; i < m_nNumSkills; i++)
     {
-        if (m_pSkills[i].m_nSkill == nSkill)
+        if (m_lstSkillTable[i].m_nSkill == nSkill)
         {
-            return m_pSkills[i].m_bClassSkill;
+            return m_lstSkillTable[i].m_bClassSkill;
         }
     }
     return FALSE;
@@ -515,7 +515,7 @@ BOOL CSWClass::IsSkillUseable(unsigned short nSkill)
         }
         for (unsigned short i = 0; i < m_nNumSkills; i++)
         {
-            if (m_pSkills[i].m_nSkill == nSkill)
+            if (m_lstSkillTable[i].m_nSkill == nSkill)
             {
                 return TRUE;
             }
@@ -558,10 +558,10 @@ unsigned char CSWClass::GetLevelFeatGranted(unsigned short nFeat)
 {
     for (unsigned short i = 0; i < m_nNumFeats; i++)
     {
-        if (m_pFeats[i].m_nFeat == nFeat &&
-            m_pFeats[i].m_nList == CSWClassFeat::LIST_GRANTED)
+        if (m_lstFeatTable[i].m_nFeat == nFeat &&
+            m_lstFeatTable[i].m_nList == CSWClassFeat::LIST_GRANTED)
         {
-            return m_pFeats[i].m_nGrantedLevel;
+            return m_lstFeatTable[i].m_nGrantedLevel;
         }
     }
     return -1;
@@ -571,9 +571,9 @@ BOOL CSWClass::IsBonusFeat(unsigned short nFeat)
 {
     for (unsigned short i = 0; i < m_nNumFeats; i++)
     {
-        if (m_pFeats[i].m_nFeat == nFeat)
+        if (m_lstFeatTable[i].m_nFeat == nFeat)
         {
-            return (m_pFeats[i].m_nList & CSWClassFeat::LIST_BONUS) != 0;
+            return (m_lstFeatTable[i].m_nList & CSWClassFeat::LIST_BONUS) != 0;
         }
     }
     return FALSE;
@@ -583,9 +583,9 @@ BOOL CSWClass::IsNormalFeat(unsigned short nFeat)
 {
     for (unsigned short i = 0; i < m_nNumFeats; i++)
     {
-        if (m_pFeats[i].m_nFeat == nFeat)
+        if (m_lstFeatTable[i].m_nFeat == nFeat)
         {
-            return m_pFeats[i].m_nList & CSWClassFeat::LIST_NORMAL;
+            return m_lstFeatTable[i].m_nList & CSWClassFeat::LIST_NORMAL;
         }
     }
     return FALSE;
@@ -596,13 +596,13 @@ BOOL CSWClass::IsGrantedFeat(unsigned short nFeat, unsigned char& nLevel)
     nLevel = -1;
     for (unsigned short i = 0; i < m_nNumFeats; i++)
     {
-        if (m_pFeats[i].m_nFeat == nFeat)
+        if (m_lstFeatTable[i].m_nFeat == nFeat)
         {
-            if (m_pFeats[i].m_nList != CSWClassFeat::LIST_GRANTED)
+            if (m_lstFeatTable[i].m_nList != CSWClassFeat::LIST_GRANTED)
             {
                 return FALSE;
             }
-            nLevel = m_pFeats[i].m_nGrantedLevel;
+            nLevel = m_lstFeatTable[i].m_nGrantedLevel;
             return TRUE;
         }
     }
@@ -613,9 +613,9 @@ BOOL CSWClass::IsPCGrantedFeat(unsigned short nFeat)
 {
     for (unsigned short i = 0; i < m_nNumFeats; i++)
     {
-        if (m_pFeats[i].m_nFeat == nFeat)
+        if (m_lstFeatTable[i].m_nFeat == nFeat)
         {
-            return m_pFeats[i].m_nPCGrantedLevel == 1;
+            return m_lstFeatTable[i].m_nPCGrantedLevel == 1;
         }
     }
     return FALSE;
@@ -629,7 +629,7 @@ BOOL CSWClass::IsFeatUseable(unsigned short nFeat)
     }
     for (unsigned short i = 0; i < m_nNumFeats; i++)
     {
-        if (m_pFeats[i].m_nFeat == nFeat)
+        if (m_lstFeatTable[i].m_nFeat == nFeat)
         {
             return TRUE;
         }
@@ -643,15 +643,15 @@ int CSWClass::GetRecommendedFeat(int nIndex)
     int nFeat = -1;
     for (unsigned short i = 0; i < m_nNumFeats; i++)
     {
-        int nRecommended = m_pFeats[i].m_nRecommended;
+        int nRecommended = m_lstFeatTable[i].m_nRecommended;
         if (nRecommended == nIndex)
         {
-            return m_pFeats[i].m_nFeat;
+            return m_lstFeatTable[i].m_nFeat;
         }
         if (nRecommended == 0 && nCount != nIndex)
         {
             nCount++;
-            nFeat = m_pFeats[i].m_nFeat;
+            nFeat = m_lstFeatTable[i].m_nFeat;
         }
     }
     return nFeat;
@@ -663,15 +663,15 @@ int CSWClass::GetRecommendedSkill(int nIndex)
     int nSkill = -1;
     for (unsigned short i = 0; i < m_nNumSkills; i++)
     {
-        int nRecommended = m_pSkills[i].m_nRecommended;
+        int nRecommended = m_lstSkillTable[i].m_nRecommended;
         if (nRecommended == nIndex)
         {
-            return m_pSkills[i].m_nSkill;
+            return m_lstSkillTable[i].m_nSkill;
         }
         if (nRecommended == 0 && nCount != nIndex)
         {
             nCount++;
-            nSkill = m_pSkills[i].m_nSkill;
+            nSkill = m_lstSkillTable[i].m_nSkill;
         }
     }
     return nSkill;

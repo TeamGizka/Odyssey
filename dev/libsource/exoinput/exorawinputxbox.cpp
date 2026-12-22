@@ -64,7 +64,7 @@ int CExoRawInputInternal::GetMainDeviceLost()  // Xbox 0x0015C390
 void CExoRawInputInternal::ClearJoystickBuffer(int nJoystick)  // Xbox 0x0014F900
 {
     unsigned long nTime =
-        (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
 
     memset(&m_pStates[nJoystick].m_State, 0, sizeof(XINPUT_STATE));
     m_pStates[nJoystick].m_nTime = nTime;
@@ -456,7 +456,7 @@ void CExoRawInputInternal::UpdateJoysticks()  // Xbox 0x00150100
     if (m_bRestorePorts)
     {
         unsigned long nTime = (unsigned long)(
-            g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+            g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
         unsigned long nElapsed = nTime - m_nRestoreTime;
         m_nRestoreElapsed += nElapsed;
         m_nRestoreTime = nTime;
@@ -604,7 +604,7 @@ BOOL CExoRawInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,  
             m_pDevices[nPort].m_bLeftMotorOn = TRUE;
             m_pDevices[nPort].m_nLeftDuration = nDuration;
             unsigned long nTime = (unsigned long)(
-                g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / nTimerScale);
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / nTimerScale);
             m_pDevices[nPort].m_nLeftStartTime = nTime;
         }
 
@@ -641,7 +641,7 @@ BOOL CExoRawInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,  
             m_pDevices[nPort].m_bRightMotorOn = TRUE;
             m_pDevices[nPort].m_nRightDuration = nDuration;
             unsigned long nTime = (unsigned long)(
-                g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / nTimerScale);
+                g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / nTimerScale);
             m_pDevices[nPort].m_nRightStartTime = nTime;
         }
 
@@ -654,7 +654,7 @@ BOOL CExoRawInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,  
 void CExoRawInputInternal::UpdateRumble()  // Xbox 0x00150830
 {
     unsigned long nTime =
-        (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
 
     if (!m_bRumblePaused)
     {
@@ -773,7 +773,7 @@ void CExoRawInputInternal::PauseRumble()  // Xbox 0x00150AC0
     if (!m_bRumblePaused)
     {
         m_nRumblePauseTime = (unsigned long)(
-            g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+            g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
         for (int i = 0; i < m_nJoysticks; i++)
         {
             int nPort = m_aPorts[i];
@@ -795,7 +795,7 @@ void CExoRawInputInternal::UnpauseRumble()  // Xbox 0x00150B50
     {
         m_bRumblePaused = FALSE;
         unsigned long nTime = (unsigned long)(
-            g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+            g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
         for (int i = 0; i < m_nJoysticks; i++)
         {
             int nPort = m_aPorts[i];
@@ -851,7 +851,7 @@ CExoRawInputInternal::CExoRawInputInternal()  // Xbox 0x00150C60
     m_bBindEnded = TRUE;
     m_nRestoreElapsed = 0;
     m_nRestoreTime = (unsigned long)(
-        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
     m_bRumbleEnabled = TRUE;
     m_bRumblePaused = FALSE;
     m_nRumblePauseTime = 0;
@@ -900,7 +900,7 @@ int CExoRawInputInternal::SetPortBinding(unsigned long nBinding)  // Xbox 0x0015
     m_bRestorePorts = TRUE;
     m_bBindEnded = FALSE;
     m_nRestoreTime = (unsigned long)(
-        g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
 
     int nPorts = (int)nBinding;
     for (int nSlot = 0; nSlot < 4; nSlot++)
@@ -938,7 +938,7 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
 
     CExoGamepadState* pState = &m_pStates[nPort];
     unsigned long nTime =
-        (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
 
     for (unsigned char nAnalog = 0; nAnalog < 8; nAnalog++)
     {

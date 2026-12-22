@@ -51,20 +51,20 @@ CCombatInformation::~CCombatInformation()
     m_nOffHandCriticalRange = 0;
     m_nOffHandCriticalMultiplier = 2;
 
-    while (m_lstAttacks.num > 0)
+    while (m_pAttackList.num > 0)
     {
-        CCombatInformationNode* pNode = m_lstAttacks.element[0];
-        m_lstAttacks.DelIndex(0);
+        CCombatInformationNode* pNode = m_pAttackList.element[0];
+        m_pAttackList.DelIndex(0);
         if (pNode != 0)
         {
             delete pNode;
         }
     }
 
-    while (m_lstDamage.num > 0)
+    while (m_pDamageList.num > 0)
     {
-        CCombatInformationNode* pNode = m_lstDamage.element[0];
-        m_lstDamage.DelIndex(0);
+        CCombatInformationNode* pNode = m_pDamageList.element[0];
+        m_pDamageList.DelIndex(0);
         if (pNode != 0)
         {
             delete pNode;
@@ -122,41 +122,41 @@ BOOL CCombatInformation::SaveData(CResGFF* pGFF, CResStruct* pStruct)
     pCombatGFF->WriteFieldBYTE(&cCombatStruct, m_nDamageDie, "DamageDie");
 
     pCombatGFF->AddList(&cList, &cCombatStruct, "AttackList");
-    for (i = 0; i < m_lstAttacks.num; i++)
+    for (i = 0; i < m_pAttackList.num; i++)
     {
         CResStruct cAttackStruct;
         pCombatGFF->AddListElement(&cAttackStruct, &cList, COMBATINFO_ATTACK_STRUCT_TYPE);
         pCombatGFF->WriteFieldCHAR(
-            &cAttackStruct, m_lstAttacks[i]->m_nModifier, "Modifier");
+            &cAttackStruct, m_pAttackList[i]->m_nModifier, "Modifier");
         pCombatGFF->WriteFieldBYTE(&cAttackStruct,
-                                   m_lstAttacks[i]->m_nWeaponWield,
+                                   m_pAttackList[i]->m_nWeaponWield,
                                    "WeaponWield");
         pCombatGFF->WriteFieldBYTE(&cAttackStruct,
-                                   m_lstAttacks[i]->m_nVersusGoodEvil,
+                                   m_pAttackList[i]->m_nVersusGoodEvil,
                                    "VersusGoodEvil");
         pCombatGFF->WriteFieldBYTE(&cAttackStruct,
-                                   m_lstAttacks[i]->m_nVersusRace,
+                                   m_pAttackList[i]->m_nVersusRace,
                                    "VersusRace");
     }
 
     pCombatGFF->AddList(&cList, &cCombatStruct, "DamageList");
-    for (j = 0; j < m_lstDamage.num; j++)
+    for (j = 0; j < m_pDamageList.num; j++)
     {
         CResStruct cDamageStruct;
         pCombatGFF->AddListElement(&cDamageStruct, &cList, COMBATINFO_DAMAGE_STRUCT_TYPE);
         pCombatGFF->WriteFieldCHAR(
-            &cDamageStruct, m_lstDamage[j]->m_nModifier, "Modifier");
+            &cDamageStruct, m_pDamageList[j]->m_nModifier, "Modifier");
         pCombatGFF->WriteFieldBYTE(&cDamageStruct,
-                                   m_lstDamage[j]->m_nModifierType,
+                                   m_pDamageList[j]->m_nModifierType,
                                    "ModifierType");
         pCombatGFF->WriteFieldBYTE(&cDamageStruct,
-                                   m_lstDamage[j]->m_nWeaponWield,
+                                   m_pDamageList[j]->m_nWeaponWield,
                                    "WeaponWield");
         pCombatGFF->WriteFieldBYTE(&cDamageStruct,
-                                   m_lstDamage[j]->m_nVersusGoodEvil,
+                                   m_pDamageList[j]->m_nVersusGoodEvil,
                                    "VersusGoodEvil");
         pCombatGFF->WriteFieldBYTE(&cDamageStruct,
-                                   m_lstDamage[j]->m_nVersusRace,
+                                   m_pDamageList[j]->m_nVersusRace,
                                    "VersusRace");
     }
 
@@ -183,23 +183,23 @@ int CCombatInformation::operator==(CCombatInformation& cInfo)
         m_nOffHandCriticalMultiplier != cInfo.m_nOffHandCriticalMultiplier ||
         m_oidLeftEquipped != cInfo.m_oidLeftEquipped ||
         m_oidRightEquipped != cInfo.m_oidRightEquipped ||
-        m_lstAttacks.num != cInfo.m_lstAttacks.num ||
-        m_lstDamage.num != cInfo.m_lstDamage.num)
+        m_pAttackList.num != cInfo.m_pAttackList.num ||
+        m_pDamageList.num != cInfo.m_pDamageList.num)
     {
         return 0;
     }
 
-    for (int i = 0; i < m_lstAttacks.num; i++)
+    for (int i = 0; i < m_pAttackList.num; i++)
     {
-        if (m_lstAttacks[i] != cInfo.m_lstAttacks[i])
+        if (m_pAttackList[i] != cInfo.m_pAttackList[i])
         {
             return 0;
         }
     }
 
-    for (int i = 0; i < m_lstDamage.num; i++)
+    for (int i = 0; i < m_pDamageList.num; i++)
     {
-        if (m_lstDamage[i] != cInfo.m_lstDamage[i])
+        if (m_pDamageList[i] != cInfo.m_pDamageList[i])
         {
             return 0;
         }
@@ -227,26 +227,26 @@ int CCombatInformation::operator!=(CCombatInformation& cInfo)
         m_nOffHandCriticalMultiplier != cInfo.m_nOffHandCriticalMultiplier ||
         m_oidLeftEquipped != cInfo.m_oidLeftEquipped ||
         m_oidRightEquipped != cInfo.m_oidRightEquipped ||
-        m_lstAttacks.num != cInfo.m_lstAttacks.num ||
-        m_lstDamage.num != cInfo.m_lstDamage.num)
+        m_pAttackList.num != cInfo.m_pAttackList.num ||
+        m_pDamageList.num != cInfo.m_pDamageList.num)
     {
         return 1;
     }
 
-    for (int i = 0; i < m_lstAttacks.num; i++)
+    for (int i = 0; i < m_pAttackList.num; i++)
     {
-        CCombatInformationNode* pNode = m_lstAttacks[i];
-        CCombatInformationNode* pOther = cInfo.m_lstAttacks[i];
+        CCombatInformationNode* pNode = m_pAttackList[i];
+        CCombatInformationNode* pOther = cInfo.m_pAttackList[i];
         if (*pNode != *pOther)
         {
             return 1;
         }
     }
 
-    for (int i = 0; i < m_lstDamage.num; i++)
+    for (int i = 0; i < m_pDamageList.num; i++)
     {
-        CCombatInformationNode* pNode = m_lstDamage[i];
-        CCombatInformationNode* pOther = cInfo.m_lstDamage[i];
+        CCombatInformationNode* pNode = m_pDamageList[i];
+        CCombatInformationNode* pOther = cInfo.m_pDamageList[i];
         if (*pNode != *pOther)
         {
             return 1;
@@ -262,7 +262,7 @@ CSWRules::CSWRules()
     m_nNumFeats = 0;
     m_pFeats = 0;
     m_pFeatIndices = 0;
-    m_pBaseItems = 0;
+    m_pBaseItemArray = 0;
     memset(m_anExperience, 0, sizeof(m_anExperience));
     m_nNumClasses = 0;
     m_pClasses = 0;
@@ -313,8 +313,8 @@ CSWRules::CSWRules()
     m_pSpellArray = new CSWSpellArray;
     m_pSpellArray->Load();
     LoadFeatInfo();
-    m_pBaseItems = new CSWBaseItemArray;
-    m_pBaseItems->Load();
+    m_pBaseItemArray = new CSWBaseItemArray;
+    m_pBaseItemArray->Load();
 
     C2DA* pExperience = new C2DA(RULES_EXPERIENCE_TABLE, 0);
     EXOXBOXVERIFY(pExperience->Load2DArray());
@@ -588,10 +588,10 @@ CSWRules::~CSWRules()
         delete m_p2DArrays;
         m_p2DArrays = 0;
     }
-    if (m_pBaseItems != 0)
+    if (m_pBaseItemArray != 0)
     {
-        delete m_pBaseItems;
-        m_pBaseItems = 0;
+        delete m_pBaseItemArray;
+        m_pBaseItemArray = 0;
     }
     if (m_pSpellArray != 0)
     {
@@ -1126,7 +1126,7 @@ BOOL CCombatInformation::LoadData(CResGFF* pGFF, CResStruct* pStruct)
                 &cListElement, "VersusGoodEvil", bSuccess, 0);
             pNode->m_nVersusRace = pGFF->ReadFieldBYTE(
                 &cListElement, "VersusRace", bSuccess, g_pRules->GetNumRaces());
-            m_lstAttacks.Add(pNode);
+            m_pAttackList.Add(pNode);
         }
     }
 
@@ -1146,7 +1146,7 @@ BOOL CCombatInformation::LoadData(CResGFF* pGFF, CResStruct* pStruct)
                 &cListElement, "VersusGoodEvil", bSuccess, 0);
             pNode->m_nVersusRace = pGFF->ReadFieldBYTE(
                 &cListElement, "VersusRace", bSuccess, g_pRules->GetNumRaces());
-            m_lstDamage.Add(pNode);
+            m_pDamageList.Add(pNode);
         }
     }
 
@@ -1178,7 +1178,7 @@ CCombatInformation& CCombatInformation::operator=(CCombatInformation& cInfo)
     m_oidLeftEquipped = cInfo.m_oidLeftEquipped;
     m_oidRightEquipped = cInfo.m_oidRightEquipped;
 
-    CExoArrayList<CCombatInformationNode*>* pAttackList = &m_lstAttacks;
+    CExoArrayList<CCombatInformationNode*>* pAttackList = &m_pAttackList;
 
     if (pAttackList->element != 0)
     {
@@ -1187,18 +1187,18 @@ CCombatInformation& CCombatInformation::operator=(CCombatInformation& cInfo)
         pAttackList->array_size = 0;
     }
     pAttackList->num = 0;
-    if (m_lstDamage.element != 0)
+    if (m_pDamageList.element != 0)
     {
-        delete m_lstDamage.element;
-        m_lstDamage.element = 0;
-        m_lstDamage.array_size = 0;
+        delete m_pDamageList.element;
+        m_pDamageList.element = 0;
+        m_pDamageList.array_size = 0;
     }
-    m_lstDamage.num = 0;
+    m_pDamageList.num = 0;
 
-    for (int i = 0; i < cInfo.m_lstAttacks.num; i++)
+    for (int i = 0; i < cInfo.m_pAttackList.num; i++)
     {
         CCombatInformationNode* pNode = new CCombatInformationNode;
-        *pNode = *cInfo.m_lstAttacks.element[i];
+        *pNode = *cInfo.m_pAttackList.element[i];
         if (pAttackList->num == pAttackList->array_size)
         {
             pAttackList->Allocate(pAttackList->array_size != 0
@@ -1207,16 +1207,16 @@ CCombatInformation& CCombatInformation::operator=(CCombatInformation& cInfo)
         }
         pAttackList->element[pAttackList->num++] = pNode;
     }
-    for (int i = 0; i < cInfo.m_lstDamage.num; i++)
+    for (int i = 0; i < cInfo.m_pDamageList.num; i++)
     {
         CCombatInformationNode* pNode = new CCombatInformationNode;
-        *pNode = *cInfo.m_lstDamage.element[i];
-        if (m_lstDamage.num == m_lstDamage.array_size)
+        *pNode = *cInfo.m_pDamageList.element[i];
+        if (m_pDamageList.num == m_pDamageList.array_size)
         {
-            m_lstDamage.Allocate(
-                m_lstDamage.array_size != 0 ? m_lstDamage.array_size * 2 : 16);
+            m_pDamageList.Allocate(
+                m_pDamageList.array_size != 0 ? m_pDamageList.array_size * 2 : 16);
         }
-        m_lstDamage.element[m_lstDamage.num++] = pNode;
+        m_pDamageList.element[m_pDamageList.num++] = pNode;
     }
 
     return *this;

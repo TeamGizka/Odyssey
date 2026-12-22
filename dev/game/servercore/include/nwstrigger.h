@@ -61,8 +61,8 @@ public:
     virtual void EventHandler(unsigned long, unsigned long, void*, unsigned long,
                               unsigned long);
 
-    int GetGeometryPointCount() { return m_nGeometryPointCount; }
-    Vector* GetGeometry() { return m_pGeometry; }
+    int GetGeometryPointCount() { return m_nVertices; }
+    Vector* GetGeometry() { return m_pvVertices; }
 
     int GetFactionId() { return m_nFaction; }
     void SetFactionId(int nFaction) { m_nFaction = nFaction; }
@@ -74,13 +74,13 @@ public:
         return m_lsTransitionDestination;
     }
 
-    int GetTrapFlag() { return m_bMineTrigger; }
+    int GetTrapFlag() { return m_bTrap; }
     int GetDetectDC();
     int GetDisarmDC();
     unsigned long GetCreator() { return m_oidCreator; }
     void SetFlagged(BOOL bFlagged) { m_bTrapFlagged = bFlagged; }
     BOOL GetFlagged() { return m_bTrapFlagged; }
-    CExoArrayList<unsigned long>* GetCreatureList() { return &m_lstTrapTargets; }
+    CExoArrayList<unsigned long>* GetCreatureList() { return &m_poidCreatures; }
 
     CExoString* GetScriptName(int nScript);
     Vector GetFacingPosition();
@@ -109,8 +109,8 @@ public:
     unsigned char m_nLinkedToFlags;
     CExoString m_asScripts[7];
     CExoString m_sKeyName;
-    int m_nGeometryPointCount;
-    Vector* m_pGeometry;
+    int m_nVertices;
+    Vector* m_pvVertices;
 
     int m_nGeometryInitialValue1;
     int m_nGeometryInitialValue2;
@@ -119,10 +119,10 @@ public:
     unsigned long m_oidLastEntered;
     unsigned long m_oidLastLeft;
     unsigned long m_oidLastDisarmedBy;
-    CExoArrayList<unsigned long> m_lstTrapTargets;
+    CExoArrayList<unsigned long> m_poidCreatures;
     int m_nTriggerType;
     int m_nFaction;
-    BOOL m_bMineTrigger;
+    BOOL m_bTrap;
     BOOL m_bTrapDetectable;
     BOOL m_bTrapDisarmable;
     BOOL m_bTrapFlagged;

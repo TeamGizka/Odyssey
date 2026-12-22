@@ -43,11 +43,11 @@ public:
         m_nHeadItem = nItemId;
     }
 
-    unsigned short m_aParts[10];
-    unsigned char m_nPartCount;
+    unsigned short m_anHeadPalette[10];
+    unsigned char m_nHeadPaletteCount;
     unsigned char m_nPartStart;
     unsigned short m_nPartMask;
-    CResRef m_cReplacedTexture;
+    CResRef m_resHeadTexture;
     BOOL m_bTextureReplaced;
     CResRef m_cEnvMap;
     int m_nEnvMapType;

@@ -73,7 +73,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // PC 0x
                 else
                 {
                     pCreature->SetSpellTarget(pCreature->m_nId);
-                    pCreature->m_bSafeProjectileBroadcast = FALSE;
+                    pCreature->m_bLastSpellCast = FALSE;
                     pCreature->InstantUseItem(oidItem);
                     m_bUpdateItems = 1;
                     m_bRestoreSelection = 1;
@@ -1418,7 +1418,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // Xbox 
             else
             {
                 pCreature->SetSpellTarget(pCreature->m_nId);
-                pCreature->m_bSafeProjectileBroadcast = FALSE;
+                pCreature->m_bLastSpellCast = FALSE;
                 pCreature->InstantUseItem(oidItem);
                 CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
                 if (pItem != NULL && !pItem->m_bDeleting)

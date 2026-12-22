@@ -43,12 +43,12 @@ BOOL CTlkFile::ReadHeader()
 // PC 0x0041ECD0 GOG 0x0041ECC0 Xbox 0x00156330
 CTlkTable::CTlkTable()
 {
-    m_nCurGender = GENDER_MALE;
+    m_currentGender = GENDER_MALE;
     for (int i = 0; i < 14; i++)
     {
         m_aFiles[i] = NULL;
     }
-    m_pLanguageTokens = NULL;
+    m_pTokens = NULL;
     m_nLanguageTokenCount = 0;
     m_pCustomTokens = NULL;
     m_nCustomTokenCount = 0;
@@ -201,10 +201,10 @@ BOOL CTlkTable::Fetch(unsigned long nStrRef, STR_RES& pResult,
 {
     int nResult;
 
-    m_nCurGender = nGender;
+    m_currentGender = nGender;
     if (nGender > 1)
     {
-        m_nCurGender = GENDER_MALE;
+        m_currentGender = GENDER_MALE;
     }
     nResult = FetchInternal(nStrRef, pResult, FALSE);
 
@@ -223,9 +223,9 @@ BOOL CTlkTable::OpenFile(const CExoString& sResRef)
         return FALSE;
     }
 
-    if (m_pLanguageTokens != NULL)
+    if (m_pTokens != NULL)
     {
-        delete[] m_pLanguageTokens;
+        delete[] m_pTokens;
     }
 
     CTlkTableToken token;
@@ -239,36 +239,36 @@ BOOL CTlkTable::OpenFile(const CExoString& sResRef)
 
     m_nLanguageTokenCount = c2DA.m_nNumRows;
 
-    m_pLanguageTokens = new CTlkTableToken[m_nLanguageTokenCount];
+    m_pTokens = new CTlkTableToken[m_nLanguageTokenCount];
 
     for (unsigned long nRow = 0; nRow < m_nLanguageTokenCount; nRow++)
     {
         int nValue;
 
-        c2DA.GetCExoStringEntry(nRow, 0, &m_pLanguageTokens[nRow].m_sToken);
+        c2DA.GetCExoStringEntry(nRow, 0, &m_pTokens[nRow].m_sToken);
         c2DA.GetINTEntry(nRow, 1, &nValue);
-        m_pLanguageTokens[nRow].m_nType = nValue;
+        m_pTokens[nRow].m_nType = nValue;
         c2DA.GetINTEntry(nRow, 2, &nValue);
-        m_pLanguageTokens[nRow].m_nTokenValue = nValue;
+        m_pTokens[nRow].m_nTokenValue = nValue;
         for (unsigned long nCol = 0; nCol < 4; nCol++)
         {
             c2DA.GetINTEntry(nRow, nCol + 3, &nValue);
-            m_pLanguageTokens[nRow].m_nStringRefs[nCol] = nValue;
+            m_pTokens[nRow].m_nStrRef[nCol] = nValue;
         }
-        m_pLanguageTokens[nRow].m_nHash = CResGFFFieldIDHash::Hash(
-            m_pLanguageTokens[nRow].m_sToken.CStr(),
-            m_pLanguageTokens[nRow].m_sToken.GetLength());
+        m_pTokens[nRow].m_nHash = CResGFFFieldIDHash::Hash(
+            m_pTokens[nRow].m_sToken.CStr(),
+            m_pTokens[nRow].m_sToken.GetLength());
 
         unsigned long nSortIdx = nRow;
-        while (nSortIdx > 0 && m_pLanguageTokens[nSortIdx].m_nHash <
-               m_pLanguageTokens[nSortIdx - 1].m_nHash)
+        while (nSortIdx > 0 && m_pTokens[nSortIdx].m_nHash <
+               m_pTokens[nSortIdx - 1].m_nHash)
         {
-            token = m_pLanguageTokens[nSortIdx - 1];
-            m_pLanguageTokens[nSortIdx - 1] = m_pLanguageTokens[nSortIdx];
-            m_pLanguageTokens[nSortIdx] = token;
+            token = m_pTokens[nSortIdx - 1];
+            m_pTokens[nSortIdx - 1] = m_pTokens[nSortIdx];
+            m_pTokens[nSortIdx] = token;
             nSortIdx--;
         }
-        EXOXBOXASSERT(nSortIdx == 0 || m_pLanguageTokens[nSortIdx].m_nHash > m_pLanguageTokens[nSortIdx - 1].m_nHash);
+        EXOXBOXASSERT(nSortIdx == 0 || m_pTokens[nSortIdx].m_nHash > m_pTokens[nSortIdx - 1].m_nHash);
     }
 
     return TRUE;
@@ -278,7 +278,7 @@ CExoString CTlkTable::GetSimpleString(unsigned long nStrRef)
 {
     STR_RES strRes;
 
-    m_nCurGender = GENDER_MALE;
+    m_currentGender = GENDER_MALE;
     FetchInternal(nStrRef, strRes, FALSE);
 
     if (m_bDebugMode)
@@ -292,7 +292,7 @@ CExoString CTlkTable::GetSimpleString(unsigned long nStrRef)
 CTlkTable::~CTlkTable()
 {
     delete[] m_pCustomTokens;
-    delete[] m_pLanguageTokens;
+    delete[] m_pTokens;
 
     CTlkFile** pFile = &m_aFiles[1];
     for (int i = 0; i < NUM_CONTENT_PKGS; i++)
@@ -316,7 +316,7 @@ BOOL CTlkTable::FetchInternal(unsigned long nStrRef, STR_RES& strRes, BOOL bPars
     CExoString sError;
     sError.Format("Invalid STRREF %d passed to Fetch", nStrRef);
 
-    if (nStrRef == STRREF_INVALID || m_nCurGender > GENDER_FEMALE)
+    if (nStrRef == STRREF_INVALID || m_currentGender > GENDER_FEMALE)
     {
         strRes.m_sString = "";
         strRes.m_resSound = "";
@@ -325,7 +325,7 @@ BOOL CTlkTable::FetchInternal(unsigned long nStrRef, STR_RES& strRes, BOOL bPars
 
     for (int nPackage = 0; nPackage < NUM_CONTENT_PKGS; ++nPackage)
     {
-        CTlkFile* pFile = m_aFiles[nPackage * 2 + m_nCurGender];
+        CTlkFile* pFile = m_aFiles[nPackage * 2 + m_currentGender];
         if (pFile != NULL)
         {
             unsigned long nVersion = pFile->m_nFileVersion;
@@ -400,9 +400,9 @@ BOOL CTlkTable::FetchInternal(unsigned long nStrRef, STR_RES& strRes, BOOL bPars
             break;
         }
     }
-    if (m_nCurGender == GENDER_FEMALE && !bFound)
+    if (m_currentGender == GENDER_FEMALE && !bFound)
     {
-        m_nCurGender = GENDER_MALE;
+        m_currentGender = GENDER_MALE;
         return FetchInternal(nStrRef, strRes, bParseTokens);
     }
     if (!bFound)
@@ -427,11 +427,11 @@ void CTlkTable::ParseStr(CExoString& sText)
     CExoString sValue;
 #ifdef _XBOX
     int nStart = 0;
-    m_bParsing = FALSE;
+    m_bRemove = FALSE;
     const char* pText = sText.CStr();
     int nPos = 0;
 #else
-    m_bParsing = FALSE;
+    m_bRemove = FALSE;
     int nStart = 0;
     const char* pText = sText.CStr();
     int nPos = 0;
@@ -443,7 +443,7 @@ void CTlkTable::ParseStr(CExoString& sText)
             if (pText[nPos + 1] == '<')
             {
                 ++nPos;
-                if (!m_bParsing)
+                if (!m_bRemove)
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
                 }
@@ -451,7 +451,7 @@ void CTlkTable::ParseStr(CExoString& sText)
             }
             else
             {
-                BOOL bParsing = m_bParsing;
+                BOOL bParsing = m_bRemove;
                 if (!bParsing)
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
@@ -518,20 +518,20 @@ void CTlkTable::ParseStr(CExoString& sText)
                         while (nHigh > nLow)
                         {
                             unsigned long nMiddle = (nHigh + nLow) / 2;
-                            if (m_pLanguageTokens[nMiddle].m_nHash > nHash)
+                            if (m_pTokens[nMiddle].m_nHash > nHash)
                             {
                                 nHigh = nMiddle;
                             }
-                            else if (m_pLanguageTokens[nMiddle].m_nHash < nHash)
+                            else if (m_pTokens[nMiddle].m_nHash < nHash)
                             {
                                 nLow = nMiddle + 1;
                             }
                             else
                             {
-                                if (m_pLanguageTokens[nMiddle].m_sToken.GetLength() == nLength &&
-                                    strncmp(m_pLanguageTokens[nMiddle].m_sToken.CStr(), pToken, nLength) == 0)
+                                if (m_pTokens[nMiddle].m_sToken.GetLength() == nLength &&
+                                    strncmp(m_pTokens[nMiddle].m_sToken.CStr(), pToken, nLength) == 0)
                                 {
-                                    GetTokenValue(m_pLanguageTokens[nMiddle], sValue);
+                                    GetTokenValue(m_pTokens[nMiddle], sValue);
                                 }
                                 break;
                             }
@@ -548,7 +548,7 @@ TokenDone:
             if (pText[nPos + 1] == '{')
             {
                 ++nPos;
-                BOOL bParsing = m_bParsing;
+                BOOL bParsing = m_bRemove;
                 if (!bParsing)
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
@@ -557,7 +557,7 @@ TokenDone:
             }
             else
             {
-                BOOL bParsing = m_bParsing;
+                BOOL bParsing = m_bRemove;
                 if (!bParsing)
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
@@ -576,7 +576,7 @@ TokenDone:
     }
     if (nStart > 0)
     {
-        if (nStart < nPos && !m_bParsing)
+        if (nStart < nPos && !m_bRemove)
         {
             pText += nStart;
             sParsed = sParsed + CExoString(pText);

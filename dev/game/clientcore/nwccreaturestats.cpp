@@ -499,9 +499,9 @@ float CSWCCreatureStats_ClassInfo::GetMinSpellRange(const CExoString& sRange)  /
 // Dead code: not in the PC executable
 BOOL CSWCCreatureStats_ClassInfo::HasSpell(unsigned char nLevel, unsigned long nSpell)
 {
-    for (int i = 0; i < (unsigned short)m_lstKnownSpells[nLevel].num; i++)
+    for (int i = 0; i < (unsigned short)m_pKnownSpellList[nLevel].num; i++)
     {
-        if (m_lstKnownSpells[nLevel].element[i] == nSpell)
+        if (m_pKnownSpellList[nLevel].element[i] == nSpell)
         {
             return TRUE;
         }
@@ -616,7 +616,7 @@ CExoString CSWCCreatureStats::GetAttackBonusString(CSWCCreature* pCreature, int 
         return sResult;
     }
 
-    CCombatInformationNode* pNode = m_pCombatInformation->m_lstAttacks[nAttack];
+    CCombatInformationNode* pNode = m_pCombatInformation->m_pAttackList[nAttack];
     if (pNode->m_nWeaponWield != CCombatInformationNode::WEAPON_MISC &&
         pNode->m_nWeaponWield != CCombatInformationNode::WEAPON_ONHAND &&
         pNode->m_nWeaponWield != CCombatInformationNode::WEAPON_OFFHAND &&
@@ -747,7 +747,7 @@ CExoString CSWCCreatureStats::GetGeneralDamageBonusString(CSWCCreature* pCreatur
                 pCreature->GetEquippedItemID(nSlot));
             CSWBaseItem* pBaseItem;
             if (pItem != NULL &&
-                (pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(pItem->m_nBaseItem)) != NULL)
+                (pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pItem->m_nBaseItem)) != NULL)
             {
                 nDice = pBaseItem->m_nNumDice;
                 nDie = pBaseItem->m_nDieToRoll;
@@ -1015,13 +1015,13 @@ void CSWCCreatureStats::SetFeatRemainingUses(unsigned short nFeat,
     {
         if (m_lstFeatUses.element[i]->m_nFeat == nFeat)
         {
-            m_lstFeatUses.element[i]->m_nUses = nUses;
+            m_lstFeatUses.element[i]->m_nUsedToday = nUses;
             return;
         }
     }
     CFeatUseListEntry* pUse = new CFeatUseListEntry;
     pUse->m_nFeat = nFeat;
-    pUse->m_nUses = nUses;
+    pUse->m_nUsedToday = nUses;
     m_lstFeatUses.Add(pUse);
 }
 
@@ -1032,7 +1032,7 @@ unsigned char CSWCCreatureStats::GetFeatRemainingUses(unsigned short nFeat)
     {
         if (m_lstFeatUses.element[i]->m_nFeat == nFeat)
         {
-            return m_lstFeatUses.element[i]->m_nUses;
+            return m_lstFeatUses.element[i]->m_nUsedToday;
         }
     }
     if (m_lstFeats.Contains(nFeat) || m_lstBonusFeats.Contains(nFeat))
@@ -1080,11 +1080,11 @@ inline unsigned long CSWCCreatureStats_ClassInfo::GetKnownSpell(unsigned char nL
     {
         return 0xFFFFFFFF;
     }
-    if (nIndex >= m_lstKnownSpells[nLevel].num)
+    if (nIndex >= m_pKnownSpellList[nLevel].num)
     {
         return 0xFFFFFFFF;
     }
-    return m_lstKnownSpells[nLevel][nIndex];
+    return m_pKnownSpellList[nLevel][nIndex];
 }
 
 // Dead code: not in the PC executable
@@ -1185,7 +1185,7 @@ unsigned short CSWCCreatureStats::GetNumberKnownSpells(unsigned char nClass,
     {
         return 0;
     }
-    return m_aClassInfo[nClass].m_lstKnownSpells[nLevel].num;
+    return m_aClassInfo[nClass].m_pKnownSpellList[nLevel].num;
 }
 // PC 0x006FC850 GOG 0x006FC440 Xbox 0x000CB380
 unsigned char CSWCCreatureStats::GetSpellsPerDayLeft(unsigned char nClass,
@@ -1216,9 +1216,9 @@ void CSWCCreatureStats_ClassInfo::AddKnownSpell(unsigned char nLevel,
     }
     if (nLevel < 1)
     {
-        if (m_lstKnownSpells[nLevel].IndexOf(nSpell) == -1)
+        if (m_pKnownSpellList[nLevel].IndexOf(nSpell) == -1)
         {
-            m_lstKnownSpells[nLevel].Add(nSpell);
+            m_pKnownSpellList[nLevel].Add(nSpell);
         }
     }
 }
@@ -1247,11 +1247,11 @@ void CSWCCreatureStats_ClassInfo::ClearKnownSpells()
 {
     if (NWCCREATURESTATS_DEBUG)
     {
-        m_lstKnownSpells[0].Remove(0);
+        m_pKnownSpellList[0].Remove(0);
     }
-    for (int i = m_lstKnownSpells[0].num - 1; i >= 0; i--)
+    for (int i = m_pKnownSpellList[0].num - 1; i >= 0; i--)
     {
-        m_lstKnownSpells[0].DelIndex(i);
+        m_pKnownSpellList[0].DelIndex(i);
     }
 }
 // PC 0x006FD9E0 GOG 0x006FD5D0 Xbox 0x000CC560
@@ -1695,9 +1695,9 @@ void CSWCCreatureStats_ClassInfo::RemoveKnownSpell(unsigned char nLevel,
     }
     if (nLevel < SPELL_LEVEL_COUNT)
     {
-        if (m_lstKnownSpells[nLevel].IndexOf(nSpell) >= 0)
+        if (m_pKnownSpellList[nLevel].IndexOf(nSpell) >= 0)
         {
-            m_lstKnownSpells[nLevel].Remove(nSpell);
+            m_pKnownSpellList[nLevel].Remove(nSpell);
         }
     }
 }
@@ -2518,10 +2518,10 @@ BOOL CSWCCreatureStats::HasSpell(unsigned char nLevel, unsigned long nSpell)
     for (unsigned char i = 0; i < m_nClassCount; i++)
     {
         CSWCCreatureStats_ClassInfo* pInfo = &m_aClassInfo[i];
-        for (int j = 0; j < (unsigned short)pInfo->m_lstKnownSpells[nLevel].num;
+        for (int j = 0; j < (unsigned short)pInfo->m_pKnownSpellList[nLevel].num;
              j++)
         {
-            if (pInfo->m_lstKnownSpells[nLevel].element[j] == nSpell)
+            if (pInfo->m_pKnownSpellList[nLevel].element[j] == nSpell)
             {
                 return TRUE;
             }
@@ -2632,7 +2632,7 @@ void CSWCCreatureStats::GetMenuInfo(
             lstKnownSpells.SetSize(nBase + m_aClassInfo[i].GetNumberKnownSpells(0));
             for (int nKnown = 0; nKnown < m_aClassInfo[i].GetNumberKnownSpells(0); nKnown++)
             {
-                lstKnownSpells[nBase + nKnown] = m_aClassInfo[i].m_lstKnownSpells[0][nKnown];
+                lstKnownSpells[nBase + nKnown] = m_aClassInfo[i].m_pKnownSpellList[0][nKnown];
             }
         }
 
@@ -2869,5 +2869,5 @@ int CSWCCreatureStats::CalculateDamageModifier()
 // Dead code: not in the PC executable
 CSWBaseItem* CSWRules::GetBaseItem(unsigned long nBaseItem)
 {
-    return m_pBaseItems->GetBaseItem(nBaseItem);
+    return m_pBaseItemArray->GetBaseItem(nBaseItem);
 }

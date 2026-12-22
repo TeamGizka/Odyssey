@@ -36,15 +36,15 @@ CSWArea::CSWArea()
     m_nWind = 0;
     m_nDynAmbientColor = 0;
     m_bNoRest = FALSE;
-    m_pStaticObjectTriangleStarts = 0;
-    m_pStaticObjectTriangleCounts = 0;
-    m_pStaticObjectVertexStarts = 0;
-    m_pStaticObjectVertexCounts = 0;
-    m_pStaticObjectIds = 0;
-    m_pStaticTriangles = 0;
-    m_pStaticVertices = 0;
-    m_pBoundingBoxes = 0;
-    m_pBoundingBoxIds = 0;
+    m_pnStaticObjectsTriangleStart = 0;
+    m_pnStaticObjectsTriangleCount = 0;
+    m_pnStaticObjectsVertexStart = 0;
+    m_pnStaticObjectsVertexCount = 0;
+    m_poidStaticObjectsObjectIds = 0;
+    m_pnStaticObjectTriangles = 0;
+    m_pvStaticObjectVertices = 0;
+    m_pvStaticBoundingBoxes = 0;
+    m_poidStaticBBObjectIds = 0;
     m_nCameraStyle = 0;
     m_bDayNightCycle = TRUE;
     m_nShadowOpacity = 50;
@@ -52,15 +52,15 @@ CSWArea::CSWArea()
 // PC 0x005A1630 GOG 0x005A16A0 Xbox 0x000BE490
 CSWArea::~CSWArea()
 {
-    delete m_pStaticObjectTriangleStarts;
-    delete m_pStaticObjectTriangleCounts;
-    delete m_pStaticObjectVertexStarts;
-    delete m_pStaticObjectVertexCounts;
-    delete m_pStaticObjectIds;
-    delete m_pStaticTriangles;
-    delete m_pStaticVertices;
-    delete m_pBoundingBoxes;
-    delete m_pBoundingBoxIds;
+    delete m_pnStaticObjectsTriangleStart;
+    delete m_pnStaticObjectsTriangleCount;
+    delete m_pnStaticObjectsVertexStart;
+    delete m_pnStaticObjectsVertexCount;
+    delete m_poidStaticObjectsObjectIds;
+    delete m_pnStaticObjectTriangles;
+    delete m_pvStaticObjectVertices;
+    delete m_pvStaticBoundingBoxes;
+    delete m_poidStaticBBObjectIds;
 }
 
 // Dead code: not in the PC executable
@@ -92,15 +92,15 @@ int CSWArea::AddStaticObject(unsigned long nId, const Vector& vOrientation,
     {
         GrowStaticObjectTriangles(nTriangles);
     }
-    m_pStaticObjectVertexStarts[m_nStaticObjectCount] = nVertexStart;
-    m_pStaticObjectVertexCounts[m_nStaticObjectCount] = nVertices;
-    m_pStaticObjectTriangleStarts[m_nStaticObjectCount] = nTriangleStart;
-    m_pStaticObjectTriangleCounts[m_nStaticObjectCount] = nTriangles;
-    m_pStaticObjectIds[m_nStaticObjectCount++] = nId;
+    m_pnStaticObjectsVertexStart[m_nStaticObjectCount] = nVertexStart;
+    m_pnStaticObjectsVertexCount[m_nStaticObjectCount] = nVertices;
+    m_pnStaticObjectsTriangleStart[m_nStaticObjectCount] = nTriangleStart;
+    m_pnStaticObjectsTriangleCount[m_nStaticObjectCount] = nTriangles;
+    m_poidStaticObjectsObjectIds[m_nStaticObjectCount++] = nId;
     int i;
     for (i = 0; i < nVertices; i++)
     {
-        Vector& vVertex = m_pStaticVertices[nVertexStart + i];
+        Vector& vVertex = m_pvStaticObjectVertices[nVertexStart + i];
         vVertex.m_fX = vOrientation.m_fY * pVertices[i].m_fX + vOrientation.m_fX * pVertices[i].m_fY;
         vVertex.m_fY = vOrientation.m_fY * pVertices[i].m_fY - vOrientation.m_fX * pVertices[i].m_fX;
         vVertex.m_fZ = pVertices[i].m_fZ;
@@ -108,7 +108,7 @@ int CSWArea::AddStaticObject(unsigned long nId, const Vector& vOrientation,
     }
     for (i = 0; i < nTriangles * 3; i++)
     {
-        m_pStaticTriangles[nTriangleStart * 3 + i] = nVertexStart + pTriangles[i];
+        m_pnStaticObjectTriangles[nTriangleStart * 3 + i] = nVertexStart + pTriangles[i];
     }
     m_nStaticTriangleCount += nTriangles;
     m_nStaticObjectVertexCount += nVertices;
@@ -133,22 +133,22 @@ void CSWArea::GrowStaticObjectArray()
     unsigned long* pIds = new unsigned long[m_nStaticObjectAlloc];
     for (int i = 0; i < m_nStaticObjectCount; i++)
     {
-        pTriangleStarts[i] = m_pStaticObjectTriangleStarts[i];
-        pTriangleCounts[i] = m_pStaticObjectTriangleCounts[i];
-        pVertexStarts[i] = m_pStaticObjectVertexStarts[i];
-        pVertexCounts[i] = m_pStaticObjectVertexCounts[i];
-        pIds[i] = m_pStaticObjectIds[i];
+        pTriangleStarts[i] = m_pnStaticObjectsTriangleStart[i];
+        pTriangleCounts[i] = m_pnStaticObjectsTriangleCount[i];
+        pVertexStarts[i] = m_pnStaticObjectsVertexStart[i];
+        pVertexCounts[i] = m_pnStaticObjectsVertexCount[i];
+        pIds[i] = m_poidStaticObjectsObjectIds[i];
     }
-    delete[] m_pStaticObjectTriangleStarts;
-    delete[] m_pStaticObjectTriangleCounts;
-    delete[] m_pStaticObjectVertexStarts;
-    delete[] m_pStaticObjectVertexCounts;
-    delete[] m_pStaticObjectIds;
-    m_pStaticObjectTriangleStarts = pTriangleStarts;
-    m_pStaticObjectTriangleCounts = pTriangleCounts;
-    m_pStaticObjectVertexStarts = pVertexStarts;
-    m_pStaticObjectVertexCounts = pVertexCounts;
-    m_pStaticObjectIds = pIds;
+    delete[] m_pnStaticObjectsTriangleStart;
+    delete[] m_pnStaticObjectsTriangleCount;
+    delete[] m_pnStaticObjectsVertexStart;
+    delete[] m_pnStaticObjectsVertexCount;
+    delete[] m_poidStaticObjectsObjectIds;
+    m_pnStaticObjectsTriangleStart = pTriangleStarts;
+    m_pnStaticObjectsTriangleCount = pTriangleCounts;
+    m_pnStaticObjectsVertexStart = pVertexStarts;
+    m_pnStaticObjectsVertexCount = pVertexCounts;
+    m_poidStaticObjectsObjectIds = pIds;
 }
 
 // Dead code: not in the PC executable
@@ -166,11 +166,11 @@ void CSWArea::GrowStaticObjectVertices(int nAdditional)
     Vector* pVertices = new Vector[nNewAlloc];
     for (int i = 0; i < m_nStaticObjectVertexCount; i++)
     {
-        pVertices[i] = m_pStaticVertices[i];
+        pVertices[i] = m_pvStaticObjectVertices[i];
     }
-    delete[] m_pStaticVertices;
+    delete[] m_pvStaticObjectVertices;
     m_nStaticVertexAlloc = nNewAlloc;
-    m_pStaticVertices = pVertices;
+    m_pvStaticObjectVertices = pVertices;
 }
 
 // Dead code: not in the PC executable
@@ -188,32 +188,32 @@ void CSWArea::GrowStaticObjectTriangles(int nAdditional)
     int* pTriangles = new int[nNewAlloc];
     for (int i = 0; i < m_nStaticTriangleCount * 3; i++)
     {
-        pTriangles[i] = m_pStaticTriangles[i];
+        pTriangles[i] = m_pnStaticObjectTriangles[i];
     }
-    delete[] m_pStaticTriangles;
+    delete[] m_pnStaticObjectTriangles;
     m_nStaticTriangleAlloc = nNewAlloc;
-    m_pStaticTriangles = pTriangles;
+    m_pnStaticObjectTriangles = pTriangles;
 }
 // PC 0x005A1690 GOG 0x005A1700 Xbox 0x000BE4F0
 int CSWArea::InitializeStaticObjects()
 {
     m_nStaticObjectVertexCount = 0;
-    m_pStaticTriangles = 0;
+    m_pnStaticObjectTriangles = 0;
     m_nStaticTriangleCount = 0;
-    m_pStaticVertices = 0;
+    m_pvStaticObjectVertices = 0;
     m_nStaticObjectAlloc = 0;
     m_nStaticObjectCount = 0;
-    m_pStaticObjectTriangleStarts = 0;
-    m_pStaticObjectTriangleCounts = 0;
-    m_pStaticObjectVertexStarts = 0;
-    m_pStaticObjectVertexCounts = 0;
-    m_pStaticObjectIds = 0;
+    m_pnStaticObjectsTriangleStart = 0;
+    m_pnStaticObjectsTriangleCount = 0;
+    m_pnStaticObjectsVertexStart = 0;
+    m_pnStaticObjectsVertexCount = 0;
+    m_poidStaticObjectsObjectIds = 0;
     m_nStaticVertexAlloc = 0;
     m_nStaticTriangleAlloc = 0;
     m_nBoundingBoxAlloc = 0;
-    m_nBoundingBoxCount = 0;
-    m_pBoundingBoxes = 0;
-    m_pBoundingBoxIds = 0;
+    m_nStaticBoundingBoxesFilled = 0;
+    m_pvStaticBoundingBoxes = 0;
+    m_poidStaticBBObjectIds = 0;
     return 0;
 }
 // PC 0x005A16D0 GOG 0x005A1740 Xbox 0x000BE530
@@ -345,30 +345,30 @@ void CSWArea::RemoveStaticObject(int nIndex)
     {
         return;
     }
-    int nVertexStart = m_pStaticObjectVertexStarts[nIndex];
-    int nVertices = m_pStaticObjectVertexCounts[nIndex];
-    int nTriangleStart = m_pStaticObjectTriangleStarts[nIndex];
-    int nTriangles = m_pStaticObjectTriangleCounts[nIndex];
-    m_pStaticObjectVertexStarts[nIndex] = 0;
-    m_pStaticObjectVertexCounts[nIndex] = 0;
-    m_pStaticObjectTriangleStarts[nIndex] = 0;
-    m_pStaticObjectTriangleCounts[nIndex] = 0;
-    m_pStaticObjectIds[nIndex] = AREA_INVALID_OBJECT_ID;
+    int nVertexStart = m_pnStaticObjectsVertexStart[nIndex];
+    int nVertices = m_pnStaticObjectsVertexCount[nIndex];
+    int nTriangleStart = m_pnStaticObjectsTriangleStart[nIndex];
+    int nTriangles = m_pnStaticObjectsTriangleCount[nIndex];
+    m_pnStaticObjectsVertexStart[nIndex] = 0;
+    m_pnStaticObjectsVertexCount[nIndex] = 0;
+    m_pnStaticObjectsTriangleStart[nIndex] = 0;
+    m_pnStaticObjectsTriangleCount[nIndex] = 0;
+    m_poidStaticObjectsObjectIds[nIndex] = AREA_INVALID_OBJECT_ID;
     int i;
     for (i = nVertexStart + nVertices; i < m_nStaticObjectVertexCount; i++)
     {
-        m_pStaticVertices[i - nVertices] = m_pStaticVertices[i];
+        m_pvStaticObjectVertices[i - nVertices] = m_pvStaticObjectVertices[i];
     }
     for (i = (nTriangleStart + nTriangles) * 3; i < m_nStaticTriangleCount * 3; i++)
     {
-        m_pStaticTriangles[i - nTriangles * 3] = m_pStaticTriangles[i] - nVertices;
+        m_pnStaticObjectTriangles[i - nTriangles * 3] = m_pnStaticObjectTriangles[i] - nVertices;
     }
     m_nStaticTriangleCount -= nTriangles;
     m_nStaticObjectVertexCount -= nVertices;
     for (i = nIndex + 1; i < m_nStaticObjectCount; i++)
     {
-        m_pStaticObjectVertexStarts[i] -= nVertices;
-        m_pStaticObjectTriangleStarts[i] -= nTriangles;
+        m_pnStaticObjectsVertexStart[i] -= nVertices;
+        m_pnStaticObjectsTriangleStart[i] -= nTriangles;
     }
 }
 
@@ -401,8 +401,8 @@ BOOL CSWArea::SetWind(unsigned char nWind)
 int CSWArea::AddStaticBoundingBox(unsigned long nId, const Vector& vMin,
                                   const Vector& vMax)
 {
-    EXOXBOXASSERT(m_nBoundingBoxCount <= m_nBoundingBoxAlloc);
-    if (m_nBoundingBoxCount == m_nBoundingBoxAlloc)
+    EXOXBOXASSERT(m_nStaticBoundingBoxesFilled <= m_nBoundingBoxAlloc);
+    if (m_nStaticBoundingBoxesFilled == m_nBoundingBoxAlloc)
     {
         int nNewAlloc = m_nBoundingBoxAlloc * 2;
         if (nNewAlloc <= 8)
@@ -411,50 +411,50 @@ int CSWArea::AddStaticBoundingBox(unsigned long nId, const Vector& vMin,
         }
         Vector* pBoxes = new Vector[nNewAlloc * 2];
         unsigned long* pIds = new unsigned long[nNewAlloc];
-        if (m_pBoundingBoxes != NULL)
+        if (m_pvStaticBoundingBoxes != NULL)
         {
-            memcpy(pBoxes, m_pBoundingBoxes,
-                   m_nBoundingBoxCount * 2 * sizeof(Vector));
-            delete m_pBoundingBoxes;
+            memcpy(pBoxes, m_pvStaticBoundingBoxes,
+                   m_nStaticBoundingBoxesFilled * 2 * sizeof(Vector));
+            delete m_pvStaticBoundingBoxes;
         }
-        if (m_pBoundingBoxIds != NULL)
+        if (m_poidStaticBBObjectIds != NULL)
         {
-            memcpy(pIds, m_pBoundingBoxIds,
-                   m_nBoundingBoxCount * sizeof(unsigned long));
-            delete m_pBoundingBoxIds;
+            memcpy(pIds, m_poidStaticBBObjectIds,
+                   m_nStaticBoundingBoxesFilled * sizeof(unsigned long));
+            delete m_poidStaticBBObjectIds;
         }
         m_nBoundingBoxAlloc = nNewAlloc;
-        m_pBoundingBoxes = pBoxes;
-        m_pBoundingBoxIds = pIds;
+        m_pvStaticBoundingBoxes = pBoxes;
+        m_poidStaticBBObjectIds = pIds;
     }
-    m_pBoundingBoxes[m_nBoundingBoxCount * 2] = vMin;
-    m_pBoundingBoxes[m_nBoundingBoxCount * 2 + 1] = vMax;
-    m_pBoundingBoxIds[m_nBoundingBoxCount] = nId;
-    return ++m_nBoundingBoxCount;
+    m_pvStaticBoundingBoxes[m_nStaticBoundingBoxesFilled * 2] = vMin;
+    m_pvStaticBoundingBoxes[m_nStaticBoundingBoxesFilled * 2 + 1] = vMax;
+    m_poidStaticBBObjectIds[m_nStaticBoundingBoxesFilled] = nId;
+    return ++m_nStaticBoundingBoxesFilled;
 }
 // PC 0x005A1D50 GOG 0x005A1DC0 Xbox 0x000BEA90
 int CSWArea::RemoveStaticBoundingBox(unsigned long nId)
 {
     int i;
     int nIndex = -1;
-    for (i = 0; i < m_nBoundingBoxCount; i++)
+    for (i = 0; i < m_nStaticBoundingBoxesFilled; i++)
     {
-        if (m_pBoundingBoxIds[i] == nId)
+        if (m_poidStaticBBObjectIds[i] == nId)
         {
             nIndex = i;
             break;
         }
     }
-    if (nIndex < 0 || nIndex >= m_nBoundingBoxCount)
+    if (nIndex < 0 || nIndex >= m_nStaticBoundingBoxesFilled)
     {
         return 0;
     }
-    m_nBoundingBoxCount--;
-    for (i = nIndex; i < m_nBoundingBoxCount; i++)
+    m_nStaticBoundingBoxesFilled--;
+    for (i = nIndex; i < m_nStaticBoundingBoxesFilled; i++)
     {
-        m_pBoundingBoxIds[i] = m_pBoundingBoxIds[i + 1];
-        m_pBoundingBoxes[i * 2] = m_pBoundingBoxes[i * 2 + 2];
-        m_pBoundingBoxes[i * 2 + 1] = m_pBoundingBoxes[i * 2 + 3];
+        m_poidStaticBBObjectIds[i] = m_poidStaticBBObjectIds[i + 1];
+        m_pvStaticBoundingBoxes[i * 2] = m_pvStaticBoundingBoxes[i * 2 + 2];
+        m_pvStaticBoundingBoxes[i * 2 + 1] = m_pvStaticBoundingBoxes[i * 2 + 3];
     }
     return 1;
 }

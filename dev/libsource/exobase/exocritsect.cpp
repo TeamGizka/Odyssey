@@ -2,21 +2,21 @@
 // PC 0x00634C90 GOG 0x00634B80 Xbox 0x0014D8C0
 CExoCriticalSection::CExoCriticalSection()
 {
-    m_pInternal = new CExoCriticalSectionInternal;
+    m_pcExoCriticalSectionInternal = new CExoCriticalSectionInternal;
 }
 // PC 0x00634D00 GOG 0x00634BF0 Xbox 0x0014D8F0
 void CExoCriticalSection::EnterCriticalSection()
 {
-    m_pInternal->EnterCriticalSection();
+    m_pcExoCriticalSectionInternal->EnterCriticalSection();
 }
 // PC 0x00634D10 GOG 0x00634C00 Xbox 0x0014D900
 void CExoCriticalSection::LeaveCriticalSection()
 {
-    m_pInternal->LeaveCriticalSection();
+    m_pcExoCriticalSectionInternal->LeaveCriticalSection();
 }
 // PC 0x00634D20 GOG 0x00634C10 Xbox 0x0014D910
 CExoCriticalSection::~CExoCriticalSection()
 {
-    delete m_pInternal;
-    m_pInternal = 0;
+    delete m_pcExoCriticalSectionInternal;
+    m_pcExoCriticalSectionInternal = 0;
 }

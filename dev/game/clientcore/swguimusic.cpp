@@ -123,13 +123,13 @@ void CSWGuiTitleMusic::StopMusic()
 {
     m_bPlaying = FALSE;
     unsigned long nStartTime =
-        (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
     m_pStreamingSound->FadeAndStop(500);
     unsigned long nTime;
     do
     {
         g_pExoSound->Render();
-        nTime = (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        nTime = (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
     } while (nTime - nStartTime < 500);
     m_lblTrackName.m_cText.m_cParams.SetText("");
 }
@@ -325,13 +325,13 @@ CSWGuiTitleMusic::~CSWGuiTitleMusic()
 void CSWGuiTitleMusic::StopMusic()
 {
     unsigned long nStartTime =
-        (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
     m_pStreamingSound->FadeAndStop(500);
     unsigned long nTime;
     do
     {
         g_pExoSound->Render();
-        nTime = (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000);
+        nTime = (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
     } while (nTime - nStartTime < 500);
 }
 // Xbox 0x0012BE20

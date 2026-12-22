@@ -34,7 +34,7 @@ inline void CExoMoviePlayerInternal::FinishMovie()
     BinkSetVolume(m_hBink, 0, 0);
     BinkClose(m_hBink);
     m_hBink = NULL;
-    m_nFinishTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
+    m_nFinishTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
     m_bMoviePlaying = FALSE;
     m_critSect.LeaveCriticalSection();
 }
@@ -196,7 +196,7 @@ void CExoMoviePlayerInternal::ShowFadePanel()
 void CExoMoviePlayerInternal::HideFadePanel(BOOL bWait)
 {
     m_critSect.EnterCriticalSection();
-    unsigned long nTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
+    unsigned long nTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
     if (!bWait || (m_nFinishTime > -1 && nTime > m_nFinishTime + FADE_PANEL_HOLD_TIME))
     {
         if (m_pFadePanel != NULL)

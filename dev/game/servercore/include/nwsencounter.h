@@ -29,7 +29,7 @@ public:
     {
         m_cResRef = "";
         m_fChallengeRating = 0.0f;
-        m_fSpawnPoolCost = 0.0f;
+        m_fCreaturePoints = 0.0f;
         m_bSingleSpawn = FALSE;
         m_bSpawned = 0;
         m_bSelected = 0;
@@ -40,7 +40,7 @@ public:
 
     CResRef m_cResRef;
     float m_fChallengeRating;
-    float m_fSpawnPoolCost;
+    float m_fCreaturePoints;
     BOOL m_bSpawned;
     BOOL m_bSelected;
     BOOL m_bSingleSpawn;
@@ -157,8 +157,8 @@ public:
     int m_nAreaListMaxSize;
     unsigned long* m_pActivateAreaList;
     int m_nActivateAreaListSize;
-    BOOL m_bSpawnTriggered;
-    Vector* m_pActivateAreaVertices;
+    BOOL m_bNewEntry;
+    Vector* m_pvActivateVertices;
     int m_nActivateAreaVertexDataSize;
     unsigned long* m_pActivateAreaIndices;
     int m_nActivateAreaVertexCount;
@@ -167,7 +167,7 @@ public:
     float m_fMinY;
     float m_fMaxY;
     CEncounterListEntry* m_pEncounterList;
-    int m_nSpawnEntryCount;
+    int m_nNumEncounterListEntries;
     CEncounterSpawnPoint* m_pSpawnPoints;
     int m_nSpawnPointCount;
     int m_nSpawnLevel;
@@ -175,7 +175,7 @@ public:
     int m_nCurrentSpawns;
 
     float m_fCreaturePoints;
-    float m_fMinSpawnPoolCost;
+    float m_fSmallestCreature;
     float m_fAreaPoints;
     float m_fSpawnPool;
     float m_fSpawnPoolActive;

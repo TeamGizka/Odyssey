@@ -1196,7 +1196,7 @@ void CSWMiniGame::DoHitCheck()
                             if (pModel != NULL)
                             {
                                 CHitInfo cHitInfo(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
-                                cHitInfo.m_nMask = 1;
+                                cHitInfo.m_nOptions = 1;
                                 if (pModel->HitCheck(pBullet->GetPreviousPosition(),
                                                      pBullet->GetPosition(), NULL,
                                                      &cHitInfo))

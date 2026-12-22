@@ -142,7 +142,7 @@ public:
     CExoString m_sImpactHook;
 
     CResRef m_cFlightSound;
-    CResRef m_cProjectileSound;
+    CResRef m_cImpactSound;
     CExoSoundSource* m_pSound;
 
     BOOL m_bApplyImpactToTarget;
@@ -150,7 +150,7 @@ public:
     BOOL m_bHasImpactSound;
     BOOL m_bImpactSoundStarted;
     BOOL m_bProjectileFinished;
-    BOOL m_bUseModuleOrientation;
+    BOOL m_bFaceCamera;
     unsigned long m_nProjectileType;
     int m_nProjectileDuration;
     int m_nSpellId;

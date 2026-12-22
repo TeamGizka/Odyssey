@@ -25,18 +25,18 @@ void CSWGuiLegalScreen::SetImage(const CResRef& cImage)  // Xbox 0x0006F160
 
     if (m_nShowTime != 0)
     {
-        while (g_pExoBase->m_pExoTimers->GetLowResolutionTimer() < m_nShowTime + m_nMinShowTime)
+        while (g_pExoBase->m_pcExoTimers->GetLowResolutionTimer() < m_nShowTime + m_nMinShowTime)
         {
             Sleep(LEGALSCREEN_WAIT_SLEEP);
         }
 
-        unsigned long nLastTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
+        unsigned long nLastTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
         unsigned long nTime = nLastTime;
         while (fAlpha > 0.01f)
         {
             fAlpha -= (float)(nTime - nLastTime) / LEGALSCREEN_FADE_TIME;
             nLastTime = nTime;
-            nTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
+            nTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
             SetAlpha(max(0.0f, fAlpha));
             UpdateScreen(1.0f / 30.0f, 0, 0);
             Sleep(LEGALSCREEN_FRAME_SLEEP);
@@ -50,20 +50,20 @@ void CSWGuiLegalScreen::SetImage(const CResRef& cImage)  // Xbox 0x0006F160
     if (cImage.IsValid())
     {
         UpdateScreen(1.0f / 30.0f, 0, 0);
-        unsigned long nLastTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
+        unsigned long nLastTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
         unsigned long nTime = nLastTime;
         do
         {
             fAlpha += (float)(nTime - nLastTime) / LEGALSCREEN_FADE_TIME;
             nLastTime = nTime;
-            nTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
+            nTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
             SetAlpha(min(1.0f, fAlpha));
             UpdateScreen(1.0f / 30.0f, 0, 0);
             Sleep(LEGALSCREEN_FRAME_SLEEP);
         } while (fAlpha < 0.99);
     }
 
-    m_nShowTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
+    m_nShowTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
 }
 
 // PC 0x006CA770 GOG 0x006CA690 Xbox 0x0006F390
@@ -72,13 +72,13 @@ void CSWDemoScreen::SetImage(const CResRef& cImage)
     float fAlpha = 1.0f;
     SetAlpha(fAlpha);
     SetBackground(cImage);
-    m_nShowTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
+    m_nShowTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
 }
 
 // PC 0x006CA7A0 GOG 0x006CA6C0 Xbox 0x0006F3C0
 void CSWDemoScreen::HandleInputEvent(int nEvent, int nState)
 {
-    if (g_pExoBase->m_pExoTimers->GetLowResolutionTimer() >= m_nShowTime + m_nMinShowTime)
+    if (g_pExoBase->m_pcExoTimers->GetLowResolutionTimer() >= m_nShowTime + m_nMinShowTime)
     {
         m_bShowing = FALSE;
         g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(1, 0.0f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
@@ -89,7 +89,7 @@ void CSWDemoScreen::HandleInputEvent(int nEvent, int nState)
 // PC 0x006CA820 GOG 0x006CA740 Xbox 0x0006F440
 void CSWDemoScreen::Update(float fElapsed)
 {
-    if (g_pExoBase->m_pExoTimers->GetLowResolutionTimer() >= m_nShowTime + m_nMinShowTime * 2)
+    if (g_pExoBase->m_pcExoTimers->GetLowResolutionTimer() >= m_nShowTime + m_nMinShowTime * 2)
     {
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
@@ -117,7 +117,7 @@ CSWDemoScreen::CSWDemoScreen(CSWGuiManager* pManager, unsigned long nMinShowTime
 
     m_nShowTime = 0;
     m_nMinShowTime = nMinShowTime;
-    m_nShowTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
+    m_nShowTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
     m_bShowing = TRUE;
 
     if (nStrRef != 0)

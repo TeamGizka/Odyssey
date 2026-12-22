@@ -208,7 +208,7 @@ public:
                 unsigned char* pnDawnDusk, unsigned long* pnTimeOfDay2);
     CExoString GetModuleResourceName();
 
-    CExoString& GetModuleName() { return m_sModuleName; }
+    CExoString& GetModuleName() { return m_sModuleResourceName; }
     void SaveModuleStart(CExoString& sPath, CExoString& sName);
     BOOL SaveModuleFAC();
     BOOL SaveModuleIFOStart(CResGFF* pRes, CResStruct* pStruct);
@@ -256,7 +256,7 @@ public:
     CExoLocString m_sDescription;
     CSWSModuleInfo* m_pModuleInfo;
     CSWSModuleEntryInfo* m_pEntryInfo;
-    CExoString m_sModuleName;
+    CExoString m_sModuleResourceName;
     CExoLocString m_lsName;
     CResRef m_cHak;
     CResRef m_cStartMovie;
@@ -265,11 +265,11 @@ public:
 
     CSWVarTable m_lVarTable;
     CExoString m_sScripts[NUM_SCRIPTS];
-    unsigned long m_nHeartbeatDay;
-    unsigned long m_nHeartbeatTime;
-    CExoArrayList<CSWSTagNode> m_lstTagTable;
+    unsigned long m_nLastHeartbeatScriptCalendarDay;
+    unsigned long m_nLastHeartbeatScriptTimeOfDay;
+    CExoArrayList<CSWSTagNode> m_aTagLookupTable;
 
-    CExoArrayList<unsigned long> m_lstInvisibleCreatures;
+    CExoArrayList<unsigned long> m_pInvisibleCreaturesList;
     int m_nUserDefinedEvent;
     unsigned long m_oidClientEnter;
     unsigned long m_oidClientLeave;
@@ -304,16 +304,16 @@ public:
     unsigned long m_nCurrentHour;
     unsigned long m_nTimeIntoTransition;
     unsigned char m_nTimeDawnDusk;
-    unsigned long m_nLastUpdateDay;
-    unsigned long m_nLastUpdateTime;
+    unsigned long m_nLastUpdateCalendarDay;
+    unsigned long m_nLastUpdateTimeOfDay;
 
     BOOL m_bIsSaveGame;
     CExoArrayList<CWorldJournalEntry> m_lstWorldJournal;
-    BOOL m_bModuleResReleased;
-    CExoArrayList<unsigned long> m_lLimbo;
-    CERFFile* m_pERFFile;
+    BOOL m_bModuleLoadFinished;
+    CExoArrayList<unsigned long> m_aGameObjectsLimbo;
+    CERFFile* m_pOutFile;
     CResStruct* m_pERFStruct;
-    CResGFF* m_pModuleGFF;
+    CResGFF* m_pResIFO;
     CExoArrayList<unsigned long>* m_plstPlayers;
     CExoString m_sTag;
     BOOL m_bIsNWMFile;

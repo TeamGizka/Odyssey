@@ -37,7 +37,7 @@ public:
 
     void ClearKnownSpells();
 
-    int GetNumberKnownSpells(unsigned char nLevel) { return m_lstKnownSpells[nLevel].num; }
+    int GetNumberKnownSpells(unsigned char nLevel) { return m_pKnownSpellList[nLevel].num; }
     unsigned long GetKnownSpell(unsigned char nLevel, unsigned char nIndex);
     unsigned char GetSpellsPerDayLeft(unsigned char nLevel);
     void AddKnownSpell(unsigned char nLevel, unsigned long nSpell);
@@ -45,7 +45,7 @@ public:
     float GetMinSpellRange(const CExoString& sRange);
     BOOL HasSpell(unsigned char nLevel, unsigned long nSpell);
 
-    CExoArrayList<unsigned long> m_lstKnownSpells[SPELL_LEVEL_COUNT];
+    CExoArrayList<unsigned long> m_pKnownSpellList[SPELL_LEVEL_COUNT];
     CExoArrayList<unsigned long> m_lstAdditionalSpells[1];
     unsigned char m_aSpellsPerDayLeft[SPELL_LEVEL_COUNT];
     unsigned char m_nSchool;

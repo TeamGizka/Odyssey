@@ -434,7 +434,7 @@ void CExoStreamingSoundSourceInternal::FadeAndStop(unsigned long nDuration)
 {
     if (IsPlaying())
     {
-        m_nFadeStartTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
+        m_nFadeStartTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
         m_nFadeDuration = nDuration;
     }
 }
@@ -628,7 +628,7 @@ BOOL CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
         {
             m_sFileName.Format("HD0:STREAMSOUNDS\\%s", m_sFileName.CStr());
         }
-        m_sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(
+        m_sFileName = g_pExoBase->m_pcExoAliasList->ResolveFileName(
             m_sFileName, nResourceType);
         Stop();
         if (m_hStream != NULL)

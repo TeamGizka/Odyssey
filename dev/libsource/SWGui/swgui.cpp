@@ -2295,7 +2295,7 @@ void CSWGuiManager::HandleInputEvent(int nEvent, int nState)
             break;
         }
         nState = GUIINPUT_PRESSED;
-        unsigned long nTime = g_pExoBase->m_pExoTimers->GetLowResolutionTimer();
+        unsigned long nTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
 
         switch (nEvent)
         {

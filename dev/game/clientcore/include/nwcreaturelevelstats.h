@@ -22,15 +22,15 @@ public:
     unsigned short GetSkillPoints() { return m_nSkillPoints; }
     unsigned long GetKnownSpell(unsigned char nLevel, unsigned char nSpell)
     {
-        return m_lstSpellsAdded[nLevel][nSpell];
+        return m_pAddedKnownSpellList[nLevel][nSpell];
     }
     unsigned long GetRemovedSpell(unsigned char nLevel, unsigned char nSpell)
     {
-        return m_lstSpellsRemoved[nLevel][nSpell];
+        return m_pRemovedKnownSpellList[nLevel][nSpell];
     }
 
-    CExoArrayList<unsigned long> m_lstSpellsAdded[1];
-    CExoArrayList<unsigned long> m_lstSpellsRemoved[1];
+    CExoArrayList<unsigned long> m_pAddedKnownSpellList[1];
+    CExoArrayList<unsigned long> m_pRemovedKnownSpellList[1];
     CExoArrayList<unsigned short> m_lstFeats;
     char* m_pSkillRankChanges;
     short m_nSkillPoints;

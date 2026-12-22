@@ -63,7 +63,7 @@ void CSWSDoor::AIUpdate()
     unsigned long nDiffDay;
     unsigned long nDiffTime;
 
-    nTimer = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    nTimer = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     {
         CServerExoApp* pServerApp = g_pAppManager->m_pServerExoApp;
         pServerApp->GetWorldTimer()->GetWorldTime(&nNowDay, &nNowTime);
@@ -823,7 +823,7 @@ void CSWSDoor::PostProcess()
 {
     if (m_nHardness > 0)
     {
-        m_bApplyingInnateEffect = TRUE;
+        m_bApplyingPostProcessEffects = TRUE;
         CGameEffect* pEffect = new CGameEffect(1);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
@@ -832,7 +832,7 @@ void CSWSDoor::PostProcess()
         pEffect->SetInteger(0, CSWSEffectListHandler::DAMAGE_FLAG_ALL);
         pEffect->SetInteger(1, m_nHardness);
         ApplyEffect(pEffect, 0, 0);
-        m_bApplyingInnateEffect = FALSE;
+        m_bApplyingPostProcessEffects = FALSE;
     }
 
     if (m_bVisibleModel == FALSE)
@@ -1220,11 +1220,11 @@ void CSWSDoor::RemoveFromArea()
     if (GetArea() != 0)
     {
         GetArea()->RemoveObjectFromArea(m_nId);
-        if (GetArea()->m_lstTrapObjectIds.Contains(m_nId) == 1)
+        if (GetArea()->m_pTrapList.Contains(m_nId) == 1)
         {
             unsigned long oidObject = m_nId;
             CSWSArea* pArea = GetArea();
-            pArea->m_lstTrapObjectIds.Remove(oidObject);
+            pArea->m_pTrapList.Remove(oidObject);
         }
         GetArea()->RemoveStaticBoundingBox(m_nId);
     }
@@ -1267,7 +1267,7 @@ void CSWSDoor::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
         Vector vPosition(fX, fY, fZ);
         SetPosition(vPosition, 0, 1, 0);
         pArea->AddObjectToArea(m_nId, bLoadingGame);
-        pArea->m_lstTriggerIds.Add(m_nId);
+        pArea->m_aSubAreas.Add(m_nId);
         if (m_apCollisionMesh != NULL)
         {
             if (GetMeshBoundingBox(m_vPosition, m_vOrientation,
@@ -1360,9 +1360,9 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
             pCreature->BroadcastCombatStateToParty(OBJECT_INVALID);
             pCreature->RemoveCombatInvisibilityEffects();
             if (pWeapon != NULL)
-                pCreature->m_oidLastWeaponUsed = pWeapon->GetId();
+                pCreature->m_oidLastWeaponAttackedWith = pWeapon->GetId();
             else
-                pCreature->m_oidLastWeaponUsed = OBJECT_INVALID;
+                pCreature->m_oidLastWeaponAttackedWith = OBJECT_INVALID;
         }
         g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_MELEE_ATTACKED], m_nId, 1);
         if (m_bTrapFlag == TRUE && pCreature != NULL)
@@ -1389,10 +1389,10 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                 if (m_bLocked)
                 {
                     BOOL bFound = FALSE;
-                    CExoLinkedListNode* pPosition = m_lstActions.GetHeadPos();
+                    CExoLinkedListNode* pPosition = m_lQueuedActions.GetHeadPos();
                     while (pPosition != NULL)
                     {
-                        CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPosition);
+                        CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPosition);
                         if (pAction != NULL && pAction->m_nActionId == ACTION_OPEN_DOOR)
                         {
                             unsigned long oidTarget = (unsigned long)pAction->m_pParameter[0];
@@ -1402,7 +1402,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                                 break;
                             }
                         }
-                        m_lstActions.GetNext(pPosition);
+                        m_lQueuedActions.GetNext(pPosition);
                     }
                     if (!bFound && !pEvent->GetInteger(0))
                     {
@@ -1433,8 +1433,8 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                 m_oidLastDisarmedBy = oidCaller;
                 g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_DISARM], m_nId, 1);
             }
-            if (m_lstTrapDetectedBy.num > 0)
-                m_lstTrapDetectedBy.SetSize(0);
+            if (m_poidCreatures.num > 0)
+                m_poidCreatures.SetSize(0);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_HEARTBEAT:
             m_nLastUpdateSeconds = nCalendarDay;
@@ -1470,16 +1470,16 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                             {
                                 unsigned long oidDoor = m_nId;
                                 CSWSArea* pArea = GetArea();
-                                if (pArea->m_lstTrapObjectIds.Contains(oidDoor))
+                                if (pArea->m_pTrapList.Contains(oidDoor))
                                 {
                                     unsigned long oidObject = m_nId;
                                     CSWSArea* pTrapArea = GetArea();
-                                    pTrapArea->m_lstTrapObjectIds.Remove(oidObject);
+                                    pTrapArea->m_pTrapList.Remove(oidObject);
                                 }
                             }
                         }
-                        if (m_lstTrapDetectedBy.num > 0)
-                            m_lstTrapDetectedBy.SetSize(0);
+                        if (m_poidCreatures.num > 0)
+                            m_poidCreatures.SetSize(0);
                         CSWSTrigger* pTrapTrigger = m_pTrapTrigger;
                         if (pTrapTrigger != NULL)
                         {
@@ -1528,15 +1528,15 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                     {
                         unsigned long oidDoor = m_nId;
                         CSWSArea* pArea = GetArea();
-                        if (pArea->m_lstTrapObjectIds.Contains(oidDoor))
+                        if (pArea->m_pTrapList.Contains(oidDoor))
                         {
                             unsigned long oidObject = m_nId;
                             CSWSArea* pTrapArea = GetArea();
-                            pTrapArea->m_lstTrapObjectIds.Remove(oidObject);
+                            pTrapArea->m_pTrapList.Remove(oidObject);
                         }
                     }
-                    if (m_lstTrapDetectedBy.num > 0)
-                        m_lstTrapDetectedBy.SetSize(0);
+                    if (m_poidCreatures.num > 0)
+                        m_poidCreatures.SetSize(0);
                     CSWSTrigger* pTrapTrigger = m_pTrapTrigger;
                     if (pTrapTrigger != NULL)
                     {
@@ -1550,7 +1550,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DIALOGUE:
             {
                 m_oidLastSpeaker = oidCaller;
-                m_nMatchedStringsNum = pEvent->GetInteger(1);
+                m_nMatchedPos = pEvent->GetInteger(1);
                 m_sLastListenText = pEvent->GetString(0);
                 g_pAppManager->GetServerExoApp()->SetLastConversation(pEvent->GetString(0));
                 m_nConversationType = pEvent->GetInteger(2);

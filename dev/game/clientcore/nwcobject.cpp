@@ -38,7 +38,7 @@ CSWCObject::CSWCObject(unsigned char nObjectType)
     m_nCurrentAnimation = 0;
     m_nQueuedAnimation = 0;
     m_nLoopingAnimation = 0;
-    m_nAnimationTimer = 0;
+    m_nFireForgetTimeLeft = 0;
     m_nFireForgetCapacity = 8;
     m_pFireForgetAnimations = new CSWCFireForgetAnimation[8];
     m_nFireForgetCount = 0;
@@ -838,7 +838,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                 }
             }
             if (!AnimationLooping(m_nCurrentAnimation) &&
-                AnimationStationary(m_nCurrentAnimation) == 1 && m_nAnimationTimer > 0)
+                AnimationStationary(m_nCurrentAnimation) == 1 && m_nFireForgetTimeLeft > 0)
                 return TRUE;
         }
         if (nAnimation == CREATURE_ANIMATION_RUN)
@@ -1073,7 +1073,7 @@ void CSWCObject::RemoveAllFireForgetAnimations()
 // PC 0x00693840 GOG 0x006935B0 Xbox 0x00092420
 BOOL CSWCObject::AbortFireForgetAnimation(BOOL bAbort)
 {
-    m_nAnimationTimer = 0;
+    m_nFireForgetTimeLeft = 0;
     if (bAbort == FALSE)
     {
         return SetAnimation(m_nLoopingAnimation, 0, 0);
@@ -1123,7 +1123,7 @@ BOOL CSWCObject::SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap)
     {
         if (pModule != NULL)
         {
-            CSWCArea* pArea = pModule->m_pInfo;
+            CSWCArea* pArea = pModule->m_pArea;
             if (pArea != NULL)
             {
                 pArea->GetDefaultEnvMap().CopyToString(sEnvMap);
@@ -1157,7 +1157,7 @@ BOOL CSWCObject::SetEnvMap(unsigned char nModel, int nType, int nFlags,
     {
         if (pModule != NULL)
         {
-            CSWCArea* pArea = pModule->m_pInfo;
+            CSWCArea* pArea = pModule->m_pArea;
             if (pArea != NULL)
             {
                 pArea->GetDefaultEnvMap().CopyToString(sEnvMap);
@@ -1488,10 +1488,10 @@ void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
         if (pCurrent->m_bVisualEffectDone == FALSE &&
             (unsigned char)pCurrent->GetHardCodedEffectClass() == nEffectClass)
         {
-            if (pCurrent->m_nEffectType == 0)
+            if (pCurrent->m_nPriority == 0)
             {
                 if (pCurrent->m_bLightSourceShadows == FALSE ||
-                    g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo->GetIsDark() != 0)
+                    g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->GetIsDark() != 0)
                 {
                     if (pCurrent->m_bLightSourceApplied == FALSE)
                         pCurrent->ReAttachVisualEffect();
@@ -1502,9 +1502,9 @@ void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
                         pCurrent->DetachVisualEffect();
                 }
             }
-            else if (pCurrent->m_nEffectType <= nEffectType)
+            else if (pCurrent->m_nPriority <= nEffectType)
             {
-                nEffectType = pCurrent->m_nEffectType;
+                nEffectType = pCurrent->m_nPriority;
                 pHighestPriority = pCurrent;
             }
         }
@@ -1517,7 +1517,7 @@ void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
     {
         if (pCurrent->m_bVisualEffectDone == FALSE &&
             (unsigned char)pCurrent->GetHardCodedEffectClass() == nEffectClass &&
-            pCurrent->m_nEffectType != 0)
+            pCurrent->m_nPriority != 0)
         {
             if (pCurrent == pHighestPriority)
             {
@@ -1525,7 +1525,7 @@ void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
                         CSWCVisualEffectOnObject::HARDCODED_EFFECT_LIGHT)
                 {
                     if (pCurrent->m_bLightSourceShadows == FALSE ||
-                        g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo->GetIsDark() != 0)
+                        g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->GetIsDark() != 0)
                     {
                         if (pCurrent->m_bVisualEffectStopped != FALSE)
                             pCurrent->StartVisualEffect();
@@ -1669,7 +1669,7 @@ void CSWCObject::DetachVisualEffectsMatchingHardCodedClass(
             pNewEffect->GetHardCodedEffectClass() ==
                 pEffect->GetHardCodedEffectClass() &&
             pNewEffect != pEffect &&
-            pEffect->m_nEffectType != 0 &&
+            pEffect->m_nPriority != 0 &&
             pEffect->m_bVisualEffectDone == FALSE)
         {
             if (pEffect->m_bLightSourceApplied != FALSE)
@@ -1712,10 +1712,10 @@ float CSWCObject::GetVisualEffectAlpha()
                 CSWCVisualEffectOnObject::HARDCODED_EFFECT_ALPHA &&
             pEffect->m_bVisualEffectDone == FALSE &&
             pEffect->m_bLightSourceApplied != FALSE &&
-            pEffect->m_nEffectType < nEffectType)
+            pEffect->m_nPriority < nEffectType)
         {
             fAlpha = pEffect->m_fAlpha;
-            nEffectType = pEffect->m_nEffectType;
+            nEffectType = pEffect->m_nPriority;
         }
         pEffect = m_lstVisualEffects.GetPrev(pPosition);
     }

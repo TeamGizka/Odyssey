@@ -15,7 +15,7 @@ CSWBaseItem::CSWBaseItem()
     m_nEquipableSlots = 0;
     m_nModelType = 0;
     m_nName = -1;
-    memset(m_sItemClass, 0, sizeof(m_sItemClass));
+    memset(m_ItemClassResRefChunk, 0, sizeof(m_ItemClassResRefChunk));
     m_nPartEnvMap = 0;
     m_nInvSoundType = 0;
     m_pRequiredFeats = 0;
@@ -42,11 +42,11 @@ CResRef CSWBaseItem::GetIconResRef(short nVariation, char cPrefix)
 
     if (m_nGenderSpecific != 0 && cPrefix != 0)
     {
-        sprintf(sBuffer, "i%s_%c_%03d", m_sItemClass, cPrefix, nVariation);
+        sprintf(sBuffer, "i%s_%c_%03d", m_ItemClassResRefChunk, cPrefix, nVariation);
     }
     else
     {
-        sprintf(sBuffer, "i%s_%03d", m_sItemClass, nVariation);
+        sprintf(sBuffer, "i%s_%03d", m_ItemClassResRefChunk, nVariation);
     }
     return CResRef(sBuffer);
 }
@@ -66,11 +66,11 @@ CResRef CSWBaseItem::GetModelResRef(short nVariation, char cPrefix)
 
     if (m_nGenderSpecific != 0 && cPrefix != 0)
     {
-        sprintf(sBuffer, "%s_%c_%03d", m_sItemClass, cPrefix, nVariation);
+        sprintf(sBuffer, "%s_%c_%03d", m_ItemClassResRefChunk, cPrefix, nVariation);
     }
     else
     {
-        sprintf(sBuffer, "%s_%03d", m_sItemClass, nVariation);
+        sprintf(sBuffer, "%s_%03d", m_ItemClassResRefChunk, nVariation);
     }
     return CResRef(sBuffer);
 }
@@ -315,7 +315,7 @@ CSWBaseItemArray::~CSWBaseItemArray()
 CSWBaseItem* CSWItem::GetBaseItem()
 {
     TraceBaseItemLookup();
-    return g_pRules->m_pBaseItems->GetBaseItem(m_nBaseItem);
+    return g_pRules->m_pBaseItemArray->GetBaseItem(m_nBaseItem);
 }
 
 static inline void TraceBaseItemLookup()

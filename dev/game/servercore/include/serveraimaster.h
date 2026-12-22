@@ -75,7 +75,7 @@ public:
         return -1;
     }
 
-    int m_nCurrent;
+    int m_nPosition;
 };
 
 class CServerAIMaster
@@ -172,8 +172,8 @@ public:
     void AppendToScriptsRun(const CExoString& sScript);
 
     CServerExoAppInternal* m_pExoAppInternal;
-    CServerAIList m_aAILists[5];
-    CExoLinkedList<CServerAIEventNode> m_lstEvents;
+    CServerAIList m_apGameAIList[5];
+    CExoLinkedList<CServerAIEventNode> m_lEventQueue;
     CSWSEffectListHandler* m_pEffectHandler;
     CSWSItemPropertyHandler* m_pItemPropertyHandler;
     CExoString m_sLastEvent;

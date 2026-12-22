@@ -225,7 +225,7 @@ int Parse(char* sText, MaxFace_PostProcess& face)
     face.m_pFaces = new int[3];
     face.m_pFaceRemap = new int[3];
     return sscanf(sText, "%d %d %d %d %d %d %d %d", &face.m_pFaces[0],
-                  &face.m_pFaces[1], &face.m_pFaces[2], &face.m_nFaces,
+                  &face.m_pFaces[1], &face.m_pFaces[2], &face.m_nSmoothGroup,
                   &face.m_pFaceIndices[0], &face.m_pFaceIndices[1],
                   &face.m_pFaceIndices[2], &face.m_nFaceIndices);
 }
@@ -2392,12 +2392,12 @@ void ReadTreeFields(char* sCommand, MaxTree* pTree)
 
 void beginmodelgeom(char* sCommand)
 {
-    if (currentmodel->m_pParentModel)
+    if (currentmodel->m_pSuperModel)
     {
-        currentmodel->m_nNodeCount = currentmodel->m_pParentModel->m_nNodeCount + 1;
+        currentmodel->m_nNodeCount = currentmodel->m_pSuperModel->m_nNodeCount + 1;
     }
     ReadTreeFields(sCommand, currentmodel);
-    currentmodel->SynchronizeTree(currentmodel->m_pParentModel);
+    currentmodel->SynchronizeTree(currentmodel->m_pSuperModel);
 }
 
 void secondaryclassification(char* sType)
@@ -2429,9 +2429,9 @@ const char* setsupermodel(char* sCommand)
         sSuperModelRecord = new char[64];
     }
     sscanf(sCommand, "%s%s", sName, sSuperModel);
-    if (currentmodel->m_pParentModel)
+    if (currentmodel->m_pSuperModel)
     {
-        currentmodel->m_pParentModel->DelRef(currentmodel);
+        currentmodel->m_pSuperModel->DelRef(currentmodel);
     }
     strcpy(currentmodel->m_sSuperModel, sSuperModel);
     Model* pSuperModel = FindModel(sSuperModel);
@@ -2439,14 +2439,14 @@ const char* setsupermodel(char* sCommand)
     {
         pSuperModel = 0;
     }
-    currentmodel->m_pParentModel = pSuperModel;
+    currentmodel->m_pSuperModel = pSuperModel;
     if (sSuperModelRecord)
     {
         strcpy(sSuperModelRecord, sSuperModel);
     }
-    if (currentmodel->m_pParentModel)
+    if (currentmodel->m_pSuperModel)
     {
-        currentmodel->m_pParentModel->AddRef(currentmodel);
+        currentmodel->m_pSuperModel->AddRef(currentmodel);
     }
     return "done";
 }

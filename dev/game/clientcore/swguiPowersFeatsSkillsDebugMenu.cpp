@@ -26,7 +26,7 @@ void CSWGuiPowersFeatsSkillsDebugMenu::AddPrerequisiteSpells(
     }
     const int nNoPrerequisiteSpell = -1;
     CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpell);
-    int nClass = pCreature->m_pStats->m_nClassCount - 1;
+    int nClass = pCreature->m_pStats->m_nNumMultiClasses - 1;
     if (pSpell != NULL)
     {
         int* pNext = pSpell->m_aPrerequisites;

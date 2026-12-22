@@ -618,7 +618,7 @@ public:
 
 
 
-    float GetAnimationSpeed() { return m_fSyncHeight; }
+    float GetAnimationSpeed() { return m_fAnimSpeed; }
     float GetMovementRate() { return m_fMovementRate; }
     void SetSpellTargetPosition(const Vector& vPosition);
 
@@ -883,13 +883,13 @@ public:
     unsigned short m_nPortraitId;
     char m_aUnmapped32[0x2];
     CSWSDialog* m_pDialog;
-    unsigned long m_nDialogDelayDay;
-    unsigned long m_nDialogDelayTime;
+    unsigned long m_nDialogDelayCalendar;
+    unsigned long m_nDialogDelayTimeOfDay;
     unsigned long m_nDialogStartDay;
     unsigned long m_nDialogStartTime;
-    int m_nDialogState;
+    int m_bDialogStored;
     int m_nDialogReplyEntry;
-    int m_nDialogPending;
+    int m_bDialogPaused;
     unsigned long m_oidDialogOwner;
     int m_nReadyAnimation;
 
@@ -918,8 +918,8 @@ public:
     unsigned long m_nLastWalkTime;
 
     float m_fMovementRate;
-    unsigned long m_nActionStartDay;
-    unsigned long m_nActionStartTime;
+    unsigned long m_nStartActionCalendarDay;
+    unsigned long m_nStartActionTimeOfDay;
 
     unsigned long m_nAnimationStartDay;
     unsigned long m_nAnimationStartTime;
@@ -927,7 +927,7 @@ public:
     unsigned long m_nElapsedTime;
     unsigned long m_nWalkElapsedTime;
     int m_nAnimation;
-    float m_fSyncHeight;
+    float m_fAnimSpeed;
     int m_nCurrentHitPoints;
     int m_nMaxHitPoints;
     int m_nTemporaryHitPoints;
@@ -939,14 +939,14 @@ public:
     BOOL m_bRaiseable;
     BOOL m_bDeadSelectable;
     BOOL m_bPlotObject;
-    CExoLinkedList<CSWSObjectActionNode> m_lstActions;
+    CExoLinkedList<CSWSObjectActionNode> m_lQueuedActions;
     CSWSScriptVarTable m_lScriptVars;
     CSWVarTable m_lVarTable;
-    CExoArrayList<CGameEffect*> m_lstEffects;
+    CExoArrayList<CGameEffect*> m_appliedEffects;
     CExoArrayList<CLoopingVisualEffect*> m_lstLoopingVisualEffects;
     CExoArrayList<unsigned long> m_lstEffectTargets;
 
-    BOOL m_bApplyingLinkedEffect;
+    BOOL m_bPendingEffectRemoval;
 
 
     int m_nSavingThrowSpellId;
@@ -961,7 +961,7 @@ public:
     int* m_pLastDamageAmounts;
     unsigned short m_nAttackType;
     unsigned char m_nAttackMode;
-    unsigned long m_oidLastWeaponUsed;
+    unsigned long m_oidLastWeaponAttackedWith;
     unsigned long m_oidInventoryDisturbItem;
     int m_nInventoryDisturbType;
     unsigned long m_oidLastSpeaker;
@@ -971,18 +971,18 @@ public:
 
     CExoString m_sLastListenText;
     CExoArrayList<CSWSExpression*> m_lstExpressions;
-    int m_nMatchedStringsNum;
+    int m_nMatchedPos;
     BOOL m_bListening;
-    CExoArrayList<CExoString*> m_lstMatchedStrings;
+    CExoArrayList<CExoString*> m_aExpressionStrings;
     char* m_pDamageImmunity;
-    Vector m_vSpellTargetPosition;
-    unsigned long m_oidSpellTargetObject;
+    Vector m_vLastSpellTarget;
+    unsigned long m_oidLastSpellTarget;
     int m_nLastSpellId;
     char m_nLastSpellLevel;
     unsigned long m_nLastSpellProjectileTime;
 
 
-    BOOL m_bSafeProjectileBroadcast;
+    BOOL m_bLastSpellCast;
     BOOL m_bLastSpellCastSpontaneous;
     unsigned char m_nLastSpellCastMultiClass;
 
@@ -996,9 +996,9 @@ public:
     CSWSObjectActionNode* m_pCurrentActionNode;
 
     unsigned short m_nEffectIterator;
-    BOOL m_bApplyingInnateEffect;
+    BOOL m_bApplyingPostProcessEffects;
 
-    BOOL m_bOpenDoorStarted;
+    BOOL m_bOpenDoorAnimationPlayed;
     int m_nDialogReplyState;
     int GetClientState() { return m_nClientState; }
     int m_nClientState;
@@ -1952,15 +1952,15 @@ public:
     CExoString m_sScripts[NUM_SCRIPTS];
 
     CExoString m_sScriptNames[NUM_SCRIPTS];
-    unsigned long m_oidDisappearTarget;
-    Vector m_vDisappearPosition;
+    unsigned long m_oidDesiredArea;
+    Vector m_vDesiredAreaLocation;
 
 
-    BOOL m_bWorkRemainingCompleteSent;
+    BOOL m_bDesiredAreaUpdateComplete;
 
 
-    CExoArrayList<unsigned long> m_lstAreaOfEffectObjects;
-    CExoArrayList<unsigned long> m_lstSubAreas;
+    CExoArrayList<unsigned long> m_aLinkedAreaOfEffectObjects;
+    CExoArrayList<unsigned long> m_aInSubAreas;
     unsigned long m_oidBlockingDoor;
     CPathfindInformation* m_pPathfindInformation;
     BOOL m_bUpdateCombatInformation;
@@ -2089,7 +2089,7 @@ public:
     int m_nEffectPenaltySpell[EFFECT_STACK_COUNT];
     unsigned long m_oidEffectBonusCreator[EFFECT_STACK_COUNT];
     unsigned long m_oidEffectPenaltyCreator[EFFECT_STACK_COUNT];
-    BOOL m_bSilenced;
+    BOOL m_bSilent;
     BOOL m_bHasted;
     BOOL m_bSlowed;
     BOOL m_bAssuredHit;
@@ -2097,15 +2097,15 @@ public:
     BOOL m_bHasAssuredDeflection;
 
     unsigned short m_nGuardStanceFeat;
-    BOOL m_bTaunted;
-    BOOL m_bLimitMovementSpeed;
-    unsigned char m_nVisionFlags;
+    BOOL m_bTaunt;
+    BOOL m_bForcedWalk;
+    unsigned char m_nVisionType;
     unsigned char m_bDebilitated;
     unsigned long m_nEffectSpellId;
 
 
     CExoArrayList<CEffectIconObject*> m_lstEffectIcons;
-    unsigned long m_oidLastPerceived;
+    unsigned long m_oidLastPerception;
 
 
     BOOL m_bLastPerceptionHeard;
@@ -2123,7 +2123,7 @@ public:
     unsigned long m_oidInvitedBy;
     BOOL m_bInvitedToParty;
     unsigned long m_nInvitedToPartyDay;
-    unsigned long m_nInvitedToPartyTime;
+    unsigned long m_nInvitedToPartyTimeOfDay;
     CExoArrayList<CSWSInvitationDetails>* m_pInvitationsOffered;
     CExoArrayList<CSWSInvitationDetails>* m_pInvitationsIgnored;
     unsigned long m_oidLockOrientationToObject;
@@ -2132,14 +2132,14 @@ public:
     unsigned char m_bQueuedAnimationLooping;
 
     CExoArrayList<unsigned long> m_lstCreatureRequests;
-    unsigned long m_oidSpellCasterItem;
-    BOOL m_bIgnoreSpellReadyCount;
+    unsigned long m_oidLastSpellCastItem;
+    BOOL m_bLastSpellUnReadied;
 
 
     BOOL m_bCasterLevelOverride;
     int m_nCasterLevelOverride;
     int GetCasterLevelOverrideEnabled();
-    BOOL m_bItemCastStarted;
+    BOOL m_bItemCastSpellBroadcastAOO;
     BOOL m_bPickPocketAnimationPlayed;
     BOOL m_bPickPocketTransferStarted;
 
@@ -2147,9 +2147,9 @@ public:
     BOOL m_bMineActionStarted;
 
     BOOL m_bUnlockObjectAnimationPlayed;
-    BOOL m_bLockActionStarted;
+    BOOL m_bLockAnimationPlayed;
     BOOL m_bDropAnimationPlayed;
-    BOOL m_bPickupAnimationPlayed;
+    BOOL m_bPickUpItemAnimationPlayed;
     BOOL m_bUseObjectAnimationPlayed;
     int m_nRestStartDay;
     int m_nRestStartTime;
@@ -2211,30 +2211,30 @@ public:
     enum { AI_STATE_ALL_FLAGS = 0xFFFF };
     unsigned short m_nAIStateFlags;
     unsigned char m_nAIState;
-    unsigned long m_oidAITarget;
+    unsigned long m_oidAIStateActee;
     unsigned char m_nAITargetPriority;
 
 
     unsigned long m_nActivity;
 
     enum DialogStateMask { DIALOG_PAUSED = 4 };
-    unsigned long m_bInDialog;
+    unsigned long m_nActivitiesLocked;
     BOOL m_bLightsaberThrow;
     float m_fMovementRateFactor;
 
     float m_fClientPathTime;
     char m_nSpecialWalkAnimation;
 
-    BOOL m_bUpdateMovingOrientation;
+    BOOL m_bDriveMode;
 
-    BOOL m_bJumped;
+    BOOL m_bJumpedRecently;
     int m_nJumpTimer;
 
     CExoArrayList<unsigned long>* m_pCreatureList;
-    unsigned long m_oidSpawnedBy;
+    unsigned long m_oidEncounter;
 
 
-    BOOL m_bEncounterCountRemoved;
+    BOOL m_bAlreadyRemovedFromEncounter;
 
     CSWInventory* GetInventory() { return m_pInventory; }
     CSWInventory* m_pInventory;
@@ -2257,7 +2257,7 @@ public:
     int m_nEquippedWeight;
 
 
-    BOOL m_bComputeWeightCarried;
+    BOOL m_bLastPickupFailed;
     int m_nEncumbranceState;
     int GetEncumbranceState() { return m_nEncumbranceState; }
     BOOL m_bPMIsDisguised;
@@ -2965,7 +2965,7 @@ public:
     }
     CExoArrayList<unsigned long>* GetAreaOfEffectObjects()
     {
-        return &m_lstAreaOfEffectObjects;
+        return &m_aLinkedAreaOfEffectObjects;
     }
     CExoArrayList<CEffectIconObject*>* GetEffectIcons()
     {
@@ -3013,11 +3013,11 @@ public:
     }
     unsigned long GetLastPerceived()
     {
-        return m_oidLastPerceived;
+        return m_oidLastPerception;
     }
     void SetLastPerceived(unsigned long nLastPerceived)
     {
-        m_oidLastPerceived = nLastPerceived;
+        m_oidLastPerception = nLastPerceived;
     }
     BOOL GetLastPerceptionHeard()
     {

@@ -700,7 +700,7 @@ void CClientExoApp::ReloadDynamicEventDescriptions()
 // PC 0x00638BE0 GOG 0x00638AD0 Xbox 0x00171CC0
 unsigned long CClientExoApp::GetApplicationId()
 {
-    return g_pAppManager->m_nAppId;
+    return g_pAppManager->m_nApplicationId;
 }
 
 // Dead code: not in the PC executable

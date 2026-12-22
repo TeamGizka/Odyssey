@@ -214,15 +214,15 @@ public:
     float m_fDesiredAmbientScale;
     unsigned char m_n2DVoices;
     unsigned char m_n3DVoices;
-    unsigned char m_nPriorityGroups;
+    unsigned char m_nNumPriorityGroups;
     C2DVoice* m_p2DVoices;
     C3DVoice* m_p3DVoices;
-    CExoLinkedList<CExoSoundSourceInternal> m_lstDelayedOneShots;
+    CExoLinkedList<CExoSoundSourceInternal> m_lstDelayedOneShotList;
     CExoLinkedList<CExoSoundSourceInternal> m_lstNonPlayingLooping;
     CExoLinkedList<CExoStreamingSoundSourceInternal>
         m_lstNonPlayingStreamingLooping;
-    CExoLinkedList<CExoSoundSourceInternal> m_lstPlaying;
-    CExoLinkedList<CExoStreamingSoundSourceInternal> m_lstStreaming;
+    CExoLinkedList<CExoSoundSourceInternal> m_lstPlayingList;
+    CExoLinkedList<CExoStreamingSoundSourceInternal> m_lstStreamingList;
     CExoLinkedList<CExoSoundSourceInternal> m_lstPendingDeletion;
 
     CExoLinkedList<C2DVoice> m_lstReleasing2DVoices;
@@ -279,15 +279,15 @@ public:
     unsigned char m_n2DVoices;
     unsigned char m_n3DVoices;
 
-    unsigned char m_nPriorityGroups;
+    unsigned char m_nNumPriorityGroups;
     C2DVoice* m_p2DVoices;
     C3DVoice* m_p3DVoices;
-    CExoLinkedList<CExoSoundSourceInternal> m_lstDelayedOneShots;
+    CExoLinkedList<CExoSoundSourceInternal> m_lstDelayedOneShotList;
     CExoLinkedList<CExoSoundSourceInternal> m_lstNonPlayingLooping;
     CExoLinkedList<CExoStreamingSoundSourceInternal>
         m_lstNonPlayingStreamingLooping;
-    CExoLinkedList<CExoSoundSourceInternal> m_lstPlaying;
-    CExoLinkedList<CExoStreamingSoundSourceInternal> m_lstStreaming;
+    CExoLinkedList<CExoSoundSourceInternal> m_lstPlayingList;
+    CExoLinkedList<CExoStreamingSoundSourceInternal> m_lstStreamingList;
 
     CExoLinkedList<CExoSoundSourceInternal> m_lstPendingDeletion;
     CPriorityGroup* m_pPriorityGroups;
@@ -366,7 +366,7 @@ public:
     void SetDesiredAmbientScale(float fScale);
     int GetSoundMode();
     int GetLostFocusPaused();
-    unsigned char GetNumPriorityGroups() { return m_nPriorityGroups; }
+    unsigned char GetNumPriorityGroups() { return m_nNumPriorityGroups; }
     CPriorityGroup* GetPriorityGroup(unsigned char nGroup);
     float GetMusicVolume(BOOL bTemporary);
     float GetSoundEffectVolume(BOOL bTemporary);
@@ -557,7 +557,7 @@ public:
     int m_n3DVoiceIndex;
 #endif
     CExoLinkedListNode* m_pListNode;
-    CExoSoundInternal* m_pSound;
+    CExoSoundInternal* m_pSoundInternal;
     unsigned long m_nSampleRate;
     unsigned long m_nDataSize;
     unsigned long m_nFixedRate;
@@ -565,7 +565,7 @@ public:
     int m_nDuration;
     unsigned long m_nOneShotDelay;
     int m_nSourceId;
-    unsigned long m_nDelayStart;
+    unsigned long m_nOneShotDelayStart;
     float m_fFixedVariance;
 
     float m_fMinVolumeDist;

@@ -46,19 +46,19 @@ void CSWCAmbientSound::StartSounds()
 
     if (m_bStarted != 0)
     {
-        if (m_bBattleMusic != FALSE)
+        if (m_bBattlePlaying != FALSE)
         {
             PlayBattleMusic(1);
         }
         else
         {
-            PlayMusic(m_bMusicEnabled);
+            PlayMusic(m_bMusicPlaying);
         }
     }
 
     if (m_bAmbientEnabled != FALSE)
     {
-        PlayAmbientSound(m_bAmbientPlaying);
+        PlayAmbientSound(m_bSoundPlaying);
     }
 }
 // PC 0x006E68C0 GOG 0x006E6580 Xbox 0x000B57B0
@@ -116,7 +116,7 @@ void CSWCAmbientSound::SetAmbientNightVolume(int nVolume)
 // PC 0x006E6A40 GOG 0x006E6700 Xbox 0x000B58D0
 void CSWCAmbientSound::Thunder(BOOL bRolling)
 {
-    if (!m_bAmbientPlaying)
+    if (!m_bSoundPlaying)
     {
         return;
     }
@@ -212,7 +212,7 @@ void CSWCAmbientSound::PlayMusic(BOOL bPlay)
         else if (bPlay == FALSE)
         {
             m_pMusicSource->FadeAndStop(MUSIC_FADE_DURATION);
-            m_bMusicEnabled = FALSE;
+            m_bMusicPlaying = FALSE;
         }
         else if (m_bStarted != 0)
         {
@@ -319,7 +319,7 @@ void CSWCAmbientSound::PlayMusic(BOOL bPlay)
                 }
 #endif
             }
-            m_bMusicEnabled = TRUE;
+            m_bMusicPlaying = TRUE;
         }
     }
 }
@@ -371,7 +371,7 @@ void CSWCAmbientSound::PlayBattleMusic(BOOL bPlay)
     }
     else if (bPlay == FALSE)
     {
-        if (m_bBattleMusic != FALSE)
+        if (m_bBattlePlaying != FALSE)
         {
             m_pMusicSource->SetLooping(0);
             m_pMusicSource->FadeAndStop(BATTLE_FADE_DURATION);
@@ -380,20 +380,20 @@ void CSWCAmbientSound::PlayBattleMusic(BOOL bPlay)
                 PlayStinger(&m_BattleMusic);
                 PlayMusic(1);
             }
-            m_bBattleMusic = FALSE;
+            m_bBattlePlaying = FALSE;
         }
     }
     else if (m_bStarted != 0 && m_bSoundsStarted != FALSE &&
              m_BattleMusic.m_sSound != "")
     {
-        m_bBattleMusic = TRUE;
+        m_bBattlePlaying = TRUE;
         if (m_pMusicSource->IsPlaying() != 0)
         {
             m_pMusicSource->GetFilePlaying().CopyToString(sPlayingFile);
             if (sPlayingFile.CompareNoCase(m_BattleMusic.m_sSound) == 0)
             {
                 m_pMusicSource->FadeAndStop(BATTLE_FADE_DURATION);
-                m_bMusicEnabled = FALSE;
+                m_bMusicPlaying = FALSE;
                 m_nTimeRemaining = 10;
                 ResetLastUpdate();
             }
@@ -452,7 +452,7 @@ void CSWCAmbientSound::PlayAmbientSound(BOOL bPlay)
         else if (!bPlay)
         {
             m_pAmbientSource->FadeAndStop(AMBIENT_FADE_DURATION);
-            m_bAmbientPlaying = FALSE;
+            m_bSoundPlaying = FALSE;
             m_bAmbientFallback = FALSE;
         }
         else if (m_bAmbientEnabled)
@@ -519,7 +519,7 @@ void CSWCAmbientSound::PlayAmbientSound(BOOL bPlay)
                 }
 #endif
             }
-            m_bAmbientPlaying = TRUE;
+            m_bSoundPlaying = TRUE;
         }
     }
 }
@@ -556,9 +556,9 @@ void CSWCAmbientSound::SetAmbientNightTrack(int nTrack)
 // PC 0x006E83A0 GOG 0x006E8060 Xbox 0x000B7260
 void CSWCAmbientSound::LoadFromMessage(CSWCMessage* pMessage)
 {
-    m_bMusicEnabled = pMessage->ReadBOOL();
-    m_bBattleMusic = pMessage->ReadBOOL();
-    m_bAmbientPlaying = pMessage->ReadBOOL();
+    m_bMusicPlaying = pMessage->ReadBOOL();
+    m_bBattlePlaying = pMessage->ReadBOOL();
+    m_bSoundPlaying = pMessage->ReadBOOL();
     m_MusicDelay = pMessage->ReadINT(32);
     m_MusicDelay = m_MusicDelay > 1 ? m_MusicDelay : 1;
     m_nMusicDayTrack = pMessage->ReadINT(32);
@@ -722,7 +722,7 @@ void CSWCAmbientSound::Update()
                 m_nTimeRemaining = 0;
                 if (!m_bSoundEnabled)
                 {
-                    if (m_bBattleMusic)
+                    if (m_bBattlePlaying)
                     {
                         PlayBattleMusic(1);
                     }
@@ -742,11 +742,11 @@ void CSWCAmbientSound::Update()
                 ResetLastUpdate();
             }
         }
-        else if (m_bMusicEnabled || m_bBattleMusic)
+        else if (m_bMusicPlaying || m_bBattlePlaying)
         {
             if (!m_bSoundEnabled)
             {
-                if (m_bBattleMusic)
+                if (m_bBattlePlaying)
                 {
                     m_nTimeRemaining = BATTLE_DELAY;
                 }
@@ -766,7 +766,7 @@ void CSWCAmbientSound::Update()
 #ifdef _XBOX
     if (!m_bSoundEnabled &&
         !m_pAmbientSource->IsPlaying() &&
-        m_bAmbientPlaying &&
+        m_bSoundPlaying &&
         !m_bAmbientFallback)
 #else
     if (!m_bSoundEnabled &&
@@ -774,7 +774,7 @@ void CSWCAmbientSound::Update()
         g_pExoSound->GetSoundMode() != CExoSound::CEXOSOUND_MODE_PAUSE_ALL &&
         g_pExoSound->GetSoundMode() !=
             CExoSound::CEXOSOUND_MODE_PAUSE_ALL_BUT_MUSIC &&
-        m_bAmbientPlaying &&
+        m_bSoundPlaying &&
         !m_bAmbientFallback &&
         !g_pExoSound->GetLostFocusPaused())
 #endif
@@ -805,13 +805,13 @@ void CSWCAmbientSound::PlayTruncated(BOOL bPlay, CSWCAmbientSoundPriority nPrior
     switch (nPriority)
     {
     case AMBIENT_SOUND_PRIORITY_AMBIENT:
-        m_bAmbientPlaying = bPlay;
+        m_bSoundPlaying = bPlay;
         break;
     case AMBIENT_SOUND_PRIORITY_BATTLE:
-        m_bBattleMusic = bPlay;
+        m_bBattlePlaying = bPlay;
         break;
     case AMBIENT_SOUND_PRIORITY_MUSIC:
-        m_bMusicEnabled = bPlay;
+        m_bMusicPlaying = bPlay;
         break;
     }
 
@@ -836,7 +836,7 @@ void CSWCAmbientSound::PlayTruncated(BOOL bPlay, CSWCAmbientSoundPriority nPrior
     }
     else if (bPlay)
     {
-        if (m_bBattleMusic)
+        if (m_bBattlePlaying)
         {
             if (!m_pMusicSource->Play(m_BattleMusic.m_sSound, RESTYPE_BMU, 0, 1, 0))
             {
@@ -844,7 +844,7 @@ void CSWCAmbientSound::PlayTruncated(BOOL bPlay, CSWCAmbientSoundPriority nPrior
             }
             m_nMusicPlayingType = MUSIC_PLAYING_BATTLE;
         }
-        else if (m_bAmbientPlaying)
+        else if (m_bSoundPlaying)
         {
             if (m_bDaytime)
             {
@@ -863,7 +863,7 @@ void CSWCAmbientSound::PlayTruncated(BOOL bPlay, CSWCAmbientSoundPriority nPrior
                 m_nMusicPlayingType = MUSIC_PLAYING_AMBIENT;
             }
         }
-        else if (m_bMusicEnabled)
+        else if (m_bMusicPlaying)
         {
             if (m_bDaytime)
             {
@@ -908,7 +908,7 @@ CSWCAmbientSound::CSWCAmbientSound(CSWCArea* pArea)
     m_nMusicPlayingType = MUSIC_PLAYING_NONE;
     m_pStingerSource = NULL;
     m_bAmbientFallback = FALSE;
-    m_bBattleMusic = FALSE;
+    m_bBattlePlaying = FALSE;
 }
 // PC 0x006E7570 GOG 0x006E7230 Xbox 0x000B6390
 CSWCAmbientSound::~CSWCAmbientSound()
@@ -928,12 +928,12 @@ CSWCAmbientSound::~CSWCAmbientSound()
 void CSWCAmbientSound::StopSounds(BOOL bMusicOnly)
 {
     PlayMusic(0);
-    m_bBattleMusic = FALSE;
+    m_bBattlePlaying = FALSE;
     m_nTimeRemaining = 0;
     if (bMusicOnly != FALSE)
     {
         m_pAmbientSource->Stop();
-        m_bAmbientPlaying = FALSE;
+        m_bSoundPlaying = FALSE;
         m_bAmbientFallback = FALSE;
     }
     else
@@ -946,7 +946,7 @@ void CSWCAmbientSound::StopSounds(BOOL bMusicOnly)
 void CSWCAmbientSound::StopAllMusic()
 {
     PlayMusic(0);
-    m_bBattleMusic = FALSE;
+    m_bBattlePlaying = FALSE;
     m_nTimeRemaining = 0;
 }
 

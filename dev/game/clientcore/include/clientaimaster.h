@@ -40,7 +40,7 @@ public:
     int UpdateState();
 
     CClientExoAppInternal* m_pExoAppInternal;
-    CClientAIList m_aiList;
+    CClientAIList m_lstObjects;
 };
 
 #endif

@@ -13,7 +13,7 @@ void CSWSPlayerLUOInventory::ClearSlots()
     for (int i = 0; i < 20; i++)
     {
         m_oidSlot[i] = CGameObjectArray::INVALIDOBJID;
-        m_nSlotIndex[i] = -1;
+        m_nStackSizes[i] = -1;
     }
 }
 // PC 0x006151E0 GOG 0x006151C0 Xbox 0x00280040
@@ -56,17 +56,17 @@ void CSWSPlayerLastUpdateObject::ClearActionQueue()
 // PC 0x00615600 GOG 0x006155E0 Xbox 0x002803B0
 void CSWSPlayerLUOInventory::ClearRepository()
 {
-    while (!m_lstRepository.IsEmpty())
+    while (!m_pOldRepositoryItems.IsEmpty())
     {
-        delete m_lstRepository.RemoveHead();
+        delete m_pOldRepositoryItems.RemoveHead();
     }
 }
 // PC 0x00615630 GOG 0x00615610 Xbox 0x002803E0
 void CSWSPlayerLUOInventory::ClearContainer()
 {
-    while (!m_lstContainer.IsEmpty())
+    while (!m_pOldContainerItems.IsEmpty())
     {
-        delete m_lstContainer.RemoveHead();
+        delete m_pOldContainerItems.RemoveHead();
     }
 }
 
@@ -79,11 +79,11 @@ CSWSItem* CSWSPlayerLUOInventory::ItemListGetItem(CExoLinkedListNode* pNode,
 
     if (nList == 0)
     {
-        pItem = m_lstContainer.GetAtPos(pNode);
+        pItem = m_pOldContainerItems.GetAtPos(pNode);
     }
     else if (nList == 1)
     {
-        pItem = m_lstRepository.GetAtPos(pNode);
+        pItem = m_pOldRepositoryItems.GetAtPos(pNode);
     }
     else if (nList == 2)
     {
@@ -110,11 +110,11 @@ unsigned long CSWSPlayerLUOInventory::ItemListGetItemObjectID(
 
     if (nList == 0)
     {
-        pItem = m_lstContainer.GetAtPos(pNode);
+        pItem = m_pOldContainerItems.GetAtPos(pNode);
     }
     else if (nList == 1)
     {
-        pItem = m_lstRepository.GetAtPos(pNode);
+        pItem = m_pOldRepositoryItems.GetAtPos(pNode);
     }
     else if (nList == 2)
     {
@@ -135,11 +135,11 @@ CSWSPlayerLUOInventoryItem* CSWSPlayerLUOInventory::ItemListGetUpdateItem(
 
     if (nList == 0)
     {
-        pItem = m_lstContainer.GetAtPos(pNode);
+        pItem = m_pOldContainerItems.GetAtPos(pNode);
     }
     else if (nList == 1)
     {
-        pItem = m_lstRepository.GetAtPos(pNode);
+        pItem = m_pOldRepositoryItems.GetAtPos(pNode);
     }
     else if (nList == 2)
     {
@@ -154,11 +154,11 @@ void CSWSPlayerLUOInventory::ItemListSetStart(CExoLinkedListNode*& pNode,
 {
     if (nList == 0)
     {
-        pNode = m_lstContainer.GetHeadPos();
+        pNode = m_pOldContainerItems.GetHeadPos();
     }
     else if (nList == 1)
     {
-        pNode = m_lstRepository.GetHeadPos();
+        pNode = m_pOldRepositoryItems.GetHeadPos();
     }
     else if (nList == 2)
     {
@@ -171,11 +171,11 @@ void CSWSPlayerLUOInventory::ItemListSetEnd(CExoLinkedListNode*& pNode,
 {
     if (nList == 0)
     {
-        pNode = m_lstContainer.GetTailPos();
+        pNode = m_pOldContainerItems.GetTailPos();
     }
     else if (nList == 1)
     {
-        pNode = m_lstRepository.GetTailPos();
+        pNode = m_pOldRepositoryItems.GetTailPos();
     }
     else if (nList == 2)
     {
@@ -189,11 +189,11 @@ void CSWSPlayerLUOInventory::ItemListGetNext(CExoLinkedListNode*& pNode,  // Xbo
 {
     if (nList == 0)
     {
-        m_lstContainer.GetNext(pNode);
+        m_pOldContainerItems.GetNext(pNode);
     }
     else if (nList == 1)
     {
-        m_lstRepository.GetNext(pNode);
+        m_pOldRepositoryItems.GetNext(pNode);
     }
     else if (nList == 2)
     {
@@ -206,11 +206,11 @@ void CSWSPlayerLUOInventory::ItemListGetPrev(CExoLinkedListNode*& pNode,
 {
     if (nList == 0)
     {
-        m_lstContainer.GetPrev(pNode);
+        m_pOldContainerItems.GetPrev(pNode);
     }
     else if (nList == 1)
     {
-        m_lstRepository.GetPrev(pNode);
+        m_pOldRepositoryItems.GetPrev(pNode);
     }
     else if (nList == 2)
     {
@@ -223,11 +223,11 @@ unsigned long CSWSPlayerLUOInventory::ItemListGetNumber(unsigned char nList)
 {
     if (nList == 0)
     {
-        return m_lstContainer.Count();
+        return m_pOldContainerItems.Count();
     }
     else if (nList == 1)
     {
-        return m_lstRepository.Count();
+        return m_pOldRepositoryItems.Count();
     }
     else if (nList == 2)
     {
@@ -241,11 +241,11 @@ void CSWSPlayerLUOInventory::ItemListRemove(CExoLinkedListNode* pNode,
 {
     if (nList == 0)
     {
-        delete m_lstContainer.Remove(pNode);
+        delete m_pOldContainerItems.Remove(pNode);
     }
     else if (nList == 1)
     {
-        delete m_lstRepository.Remove(pNode);
+        delete m_pOldRepositoryItems.Remove(pNode);
     }
     else if (nList == 2)
     {
@@ -265,11 +265,11 @@ void CSWSPlayerLUOInventory::ItemListAddHead(unsigned long oidItem,
 
     if (nList == 0)
     {
-        m_lstContainer.AddHead(pItem);
+        m_pOldContainerItems.AddHead(pItem);
     }
     else if (nList == 1)
     {
-        m_lstRepository.AddHead(pItem);
+        m_pOldRepositoryItems.AddHead(pItem);
     }
     else if (nList == 2)
     {
@@ -354,15 +354,15 @@ CLastUpdateObject::CLastUpdateObject()
 CSWSPlayerLastUpdateObject::CSWSPlayerLastUpdateObject()
 {
     m_bCanLevelUp = FALSE;
-    m_pExtraSpells = NULL;
+    m_pSpellLikeAbilityList = NULL;
 }
 // PC 0x00615F20 GOG 0x00615F00 Xbox 0x00280F00
 CSWSPlayerLastUpdateObject::~CSWSPlayerLastUpdateObject()
 {
     ClearKnownSpells();
     ClearVisibilityList();
-    delete m_pExtraSpells;
-    m_pExtraSpells = NULL;
+    delete m_pSpellLikeAbilityList;
+    m_pSpellLikeAbilityList = NULL;
 }
 // PC 0x00615CD0 GOG 0x00615CB0 Xbox 0x002809F0
 void CSWSPlayerLastUpdateObject::ClearKnownSpells()
@@ -400,7 +400,7 @@ void CSWSPlayerLastUpdateObject::ClearSpellAddDeleteLists()
 {
     for (int i = 0; i < 2; i++)
     {
-        m_aSpellsRemoved[i].SetSize(0);
-        m_aSpellsAdded[i].SetSize(0);
+        m_lstKnownSpellsToDelete[i].SetSize(0);
+        m_lstKnownSpellsToAdd[i].SetSize(0);
     }
 }

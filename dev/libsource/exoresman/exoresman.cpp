@@ -338,7 +338,7 @@ BOOL CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
     {
         if (pTable != NULL)
         {
-            if (pTable->m_sResourceName == sFileName)
+            if (pTable->m_sName == sFileName)
             {
                 CExoString sMessage;
 
@@ -477,10 +477,10 @@ int CExoResMan::CancelRequest(CRes* pRes)
             break;
         case 1:
         case 2:
-            pTable->m_pPackedFiles[0]->DeleteRefCount();
+            pTable->m_pExoPackedFile[0]->DeleteRefCount();
             break;
         case 0:
-            pTable->m_pPackedFiles[(pRes->m_nResId >> 20) & 0x3FF]
+            pTable->m_pExoPackedFile[(pRes->m_nResId >> 20) & 0x3FF]
                 ->DeleteRefCount();
             break;
         }
@@ -523,19 +523,19 @@ void* CExoResMan::Demand(CRes* pRes)
         {
             if (pRes->m_nDemands == 0 && (nFlags & RES_STATUS_DEMANDED_IN_OLD_TABLE))
             {
-                pPos = m_lstReleased.GetHeadPos();
-                pCurrent = m_lstReleased.GetHead();
+                pPos = m_lstToBeFreed.GetHeadPos();
+                pCurrent = m_lstToBeFreed.GetHead();
 
                 while (pCurrent != NULL)
                 {
                     if (pCurrent == pRes)
                     {
-                        m_lstReleased.Remove(pPos);
+                        m_lstToBeFreed.Remove(pPos);
                         pRes->m_nFlags &= ~0x100;
                         break;
                     }
 
-                    pCurrent = m_lstReleased.GetNext(pPos);
+                    pCurrent = m_lstToBeFreed.GetNext(pPos);
                 }
             }
 
@@ -694,7 +694,7 @@ int CExoResMan::Release(CRes* pRes)
     {
         CExoKeyTable* pTable = GetTable(pRes);
 
-        pTable->m_pPackedFiles[0]->DeleteRefCount();
+        pTable->m_pExoPackedFile[0]->DeleteRefCount();
     }
 
     if (pRes->m_nDemands > 1)
@@ -716,7 +716,7 @@ int CExoResMan::Release(CRes* pRes)
         Dump(pRes, 0);
         if (pRes->m_pResource != NULL)
         {
-            m_lstReleased.AddHead(pRes);
+            m_lstToBeFreed.AddHead(pRes);
             Dump(pRes, 0);
         }
         pRes->m_nFlags &= ~0x100;
@@ -724,7 +724,7 @@ int CExoResMan::Release(CRes* pRes)
         return 0;
     }
 
-    m_lstReleased.AddHead(pRes);
+    m_lstToBeFreed.AddHead(pRes);
     pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
 
     return 0;
@@ -903,7 +903,7 @@ BOOL CExoResMan::WipeDirectory(const CExoString& sPath, BOOL bDeleteFiles,
 
     if (bRemoveDirectory)
     {
-        sFullPath = g_pExoBase->m_pExoAliasList->ResolveFileName(sPath, RESTYPE_INVALID);
+        sFullPath = g_pExoBase->m_pcExoAliasList->ResolveFileName(sPath, RESTYPE_INVALID);
 
         if (sFullPath.GetLength() == 0)
         {
@@ -1580,8 +1580,8 @@ BOOL CExoResMan::Free(CRes* pRes)
         return FALSE;
     }
 
-    CExoLinkedListNode* pPos = m_lstReleased.GetHeadPos();
-    CRes* pCurrent = m_lstReleased.GetHead();
+    CExoLinkedListNode* pPos = m_lstToBeFreed.GetHeadPos();
+    CRes* pCurrent = m_lstToBeFreed.GetHead();
 
     if (pCurrent == NULL)
     {
@@ -1599,14 +1599,14 @@ BOOL CExoResMan::Free(CRes* pRes)
                 return FALSE;
             }
 
-            m_lstReleased.Remove(pPos);
+            m_lstToBeFreed.Remove(pPos);
             FreeResourceData(pRes);
             pRes->m_nFlags &= ~0x114;
 
             return TRUE;
         }
 
-        pCurrent = m_lstReleased.GetNext(pPos);
+        pCurrent = m_lstToBeFreed.GetNext(pPos);
     }
 
     return FALSE;
@@ -1636,9 +1636,9 @@ void CExoResMan::DumpTable(CExoLinkedList<CExoKeyTable>& lstTables)
     {
         if (pTable != NULL)
         {
-            for (unsigned long i = 0; i < pTable->m_nTableSize; i++)
+            for (unsigned long i = 0; i < pTable->m_nTableEntries; i++)
             {
-                CKeyTableEntry* pEntry = &pTable->m_pKeyTable[i];
+                CKeyTableEntry* pEntry = &pTable->m_pEntries[i];
                 if (pEntry != NULL)
                 {
                     Dump(pEntry->m_pRes, 1);
@@ -1653,19 +1653,19 @@ void CExoResMan::DumpTable(CExoLinkedList<CExoKeyTable>& lstTables)
 BOOL CExoResMan::FreeChunk()
 {
     unsigned long nFreed = 0;
-    CExoLinkedListNode* pPos = m_lstReleased.GetHeadPos();
-    CRes* pRes = m_lstReleased.GetHead();
+    CExoLinkedListNode* pPos = m_lstToBeFreed.GetHeadPos();
+    CRes* pRes = m_lstToBeFreed.GetHead();
 
     while (pRes != NULL)
     {
-        if (m_lstReleased.GetHeadPos() == NULL || nFreed >= 0x100000)
+        if (m_lstToBeFreed.GetHeadPos() == NULL || nFreed >= 0x100000)
         {
             break;
         }
 
         if (pRes->m_nFlags & RES_STATUS_PINNED)
         {
-            pRes = m_lstReleased.GetNext(pPos);
+            pRes = m_lstToBeFreed.GetNext(pPos);
         }
         else if (pRes->m_nDemands > 0)
         {
@@ -1673,8 +1673,8 @@ BOOL CExoResMan::FreeChunk()
 
             CExoLinkedListNode* pRemove = pPos;
 
-            pRes = m_lstReleased.GetNext(pPos);
-            m_lstReleased.Remove(pRemove);
+            pRes = m_lstToBeFreed.GetNext(pPos);
+            m_lstToBeFreed.Remove(pRemove);
         }
         else
         {
@@ -1688,8 +1688,8 @@ BOOL CExoResMan::FreeChunk()
 
             CExoLinkedListNode* pRemove = pPos;
 
-            pRes = m_lstReleased.GetNext(pPos);
-            m_lstReleased.Remove(pRemove);
+            pRes = m_lstToBeFreed.GetNext(pPos);
+            m_lstToBeFreed.Remove(pRemove);
         }
     }
 
@@ -1947,7 +1947,7 @@ CRes* CExoResMan::GetResObject(const CResRef& cResRef, unsigned short nType)
                 sResRef.CStr();
                 sExtension.CStr();
                 sTableType.CStr();
-                pTable->m_sResourceName.CStr();
+                pTable->m_sName.CStr();
             }
         }
 
@@ -2140,7 +2140,7 @@ BOOL CExoResMan::RemoveKeyTable(const CExoString& sFileName, unsigned long nType
 
     while (pPos != NULL)
     {
-        if (pTable != NULL && pTable->m_sResourceName == sFileName)
+        if (pTable != NULL && pTable->m_sName == sFileName)
         {
             pTable->DestroyTable();
             pList->Remove(pPos);
@@ -2192,15 +2192,15 @@ BOOL CExoResMan::ServiceFromDirectory(CRes* pRes, BOOL bAsync)
             pRes->m_pKeyEntry->m_resRef.CopyToString(sResRef);
             if (pRes->m_pKeyEntry->m_sDirectory.IsEmpty())
             {
-                sFullPath = pTable->m_sResourceName + "\\" + sResRef;
+                sFullPath = pTable->m_sName + "\\" + sResRef;
             }
             else
             {
                 CExoString sDirectory(pRes->m_pKeyEntry->m_sDirectory);
-                sFullPath = pTable->m_sResourceName + "\\" + sDirectory + "\\" + sResRef;
+                sFullPath = pTable->m_sName + "\\" + sDirectory + "\\" + sResRef;
             }
 
-            if (pTable->m_sResourceName == "REBOOTDATA:")
+            if (pTable->m_sName == "REBOOTDATA:")
             {
 #ifdef _XBOX
                 if (!VerifySignatureFile(sFullPath, pRes->m_pKeyEntry->m_nType,
@@ -2294,47 +2294,47 @@ BOOL CExoResMan::ServiceFromEncapsulated(CRes* pRes, BOOL bAsync)
         {
             if (bAsync)
             {
-                pTable->m_pPackedFiles[0]->AddAsyncRefCount();
+                pTable->m_pExoPackedFile[0]->AddAsyncRefCount();
 
                 unsigned long nSize =
-                    pTable->m_pPackedFiles[0]->GetResourceSize(pRes->m_nResId &
-                                                               0x3FFF);
+                    pTable->m_pExoPackedFile[0]->GetResourceSize(pRes->m_nResId &
+                                                                 0x3FFF);
 
                 pRes->m_nSize = nSize;
 
                 if (!Malloc(pRes))
                 {
-                    pTable->m_pPackedFiles[0]->DeleteAsyncRefCount();
+                    pTable->m_pExoPackedFile[0]->DeleteAsyncRefCount();
                     return FALSE;
                 }
 
-                m_pCurrentAsyncFile = pTable->m_pPackedFiles[0]->GetAsyncFile();
-                pTable->m_pPackedFiles[0]->ReadResourceAsync(
+                m_pCurrentAsyncFile = pTable->m_pExoPackedFile[0]->GetAsyncFile();
+                pTable->m_pExoPackedFile[0]->ReadResourceAsync(
                     pRes->m_nResId, pRes->m_pResource, nSize, 0);
                 return TRUE;
             }
 
-            pTable->m_pPackedFiles[0]->AddRefCount();
+            pTable->m_pExoPackedFile[0]->AddRefCount();
 
-            unsigned long nSize = pTable->m_pPackedFiles[0]->GetResourceSize(
+            unsigned long nSize = pTable->m_pExoPackedFile[0]->GetResourceSize(
                 pRes->m_nResId & 0x3FFF);
 
             pRes->m_nSize = nSize;
 
             if (!Malloc(pRes))
             {
-                pTable->m_pPackedFiles[0]->DeleteRefCount();
+                pTable->m_pExoPackedFile[0]->DeleteRefCount();
                 return FALSE;
             }
 
-            if (pTable->m_pPackedFiles[0]->ReadResource(
+            if (pTable->m_pExoPackedFile[0]->ReadResource(
                     pRes->m_nResId, pRes->m_pResource, nSize, 0) != nSize)
             {
-                pTable->m_pPackedFiles[0]->DeleteRefCount();
+                pTable->m_pExoPackedFile[0]->DeleteRefCount();
                 return FALSE;
             }
 
-            pTable->m_pPackedFiles[0]->DeleteRefCount();
+            pTable->m_pExoPackedFile[0]->DeleteRefCount();
 
             BOOL bServiced = pRes->OnResourceServiced();
 
@@ -2376,9 +2376,9 @@ int CExoResMan::ServiceFromImage(CRes* pRes, BOOL bAsync)
         {
             unsigned long nIndex = pRes->m_nResId & 0x3FFF;
 
-            pRes->m_nSize = pTable->m_pPackedFiles[0]->GetResourceSize(nIndex);
+            pRes->m_nSize = pTable->m_pExoPackedFile[0]->GetResourceSize(nIndex);
             pRes->m_pResource =
-                ((CExoResourceImageFile*)pTable->m_pPackedFiles[0])
+                ((CExoResourceImageFile*)pTable->m_pExoPackedFile[0])
                     ->GetResource(nIndex);
             pRes->m_nFlags |= 0x4;
 
@@ -2420,49 +2420,49 @@ BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
         {
             if (bAsync)
             {
-                pTable->m_pPackedFiles[nFile]->AddAsyncRefCount();
+                pTable->m_pExoPackedFile[nFile]->AddAsyncRefCount();
 
                 unsigned long nSize =
-                    pTable->m_pPackedFiles[nFile]->GetResourceSize(
+                    pTable->m_pExoPackedFile[nFile]->GetResourceSize(
                         pRes->m_nResId & 0x3FFF);
 
                 pRes->m_nSize = nSize;
 
                 if (!Malloc(pRes))
                 {
-                    pTable->m_pPackedFiles[nFile]->DeleteAsyncRefCount();
+                    pTable->m_pExoPackedFile[nFile]->DeleteAsyncRefCount();
                     return FALSE;
                 }
 
                 m_pCurrentAsyncFile =
-                    pTable->m_pPackedFiles[nFile]->GetAsyncFile();
-                pTable->m_pPackedFiles[nFile]->ReadResourceAsync(
+                    pTable->m_pExoPackedFile[nFile]->GetAsyncFile();
+                pTable->m_pExoPackedFile[nFile]->ReadResourceAsync(
                     pRes->m_nResId, pRes->m_pResource, nSize, 0);
                 return TRUE;
             }
 
-            pTable->m_pPackedFiles[nFile]->AddRefCount();
+            pTable->m_pExoPackedFile[nFile]->AddRefCount();
 
             unsigned long nSize =
-                pTable->m_pPackedFiles[nFile]->GetResourceSize(pRes->m_nResId &
-                                                               0x3FFF);
+                pTable->m_pExoPackedFile[nFile]->GetResourceSize(pRes->m_nResId &
+                                                                 0x3FFF);
 
             pRes->m_nSize = nSize;
 
             if (!Malloc(pRes))
             {
-                pTable->m_pPackedFiles[nFile]->DeleteRefCount();
+                pTable->m_pExoPackedFile[nFile]->DeleteRefCount();
                 return FALSE;
             }
 
-            if (pTable->m_pPackedFiles[nFile]->ReadResource(
+            if (pTable->m_pExoPackedFile[nFile]->ReadResource(
                     pRes->m_nResId, pRes->m_pResource, nSize, 0) != nSize)
             {
-                pTable->m_pPackedFiles[nFile]->DeleteRefCount();
+                pTable->m_pExoPackedFile[nFile]->DeleteRefCount();
                 return FALSE;
             }
 
-            pTable->m_pPackedFiles[nFile]->DeleteRefCount();
+            pTable->m_pExoPackedFile[nFile]->DeleteRefCount();
 
             BOOL bServiced = pRes->OnResourceServiced();
 
@@ -2472,7 +2472,7 @@ BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
                 pRes->m_pKeyEntry->m_resRef.GetResRefStr();
                 g_pExoBase->GetResourceExtension(pRes->m_pKeyEntry->m_nType)
                     .CStr();
-                pTable->m_pPackedFiles[nFile]->m_sFileName.CStr();
+                pTable->m_pExoPackedFile[nFile]->m_sFileName.CStr();
                 pRes->m_pKeyEntry->m_resRef.GetResRefStr();
             }
 
@@ -2519,7 +2519,7 @@ BOOL CExoResMan::UpdateKeyTable(const CExoString& sFileName, unsigned long nType
 
     while (pPos != NULL)
     {
-        if (pTable != NULL && sFileName.CompareNoCase(pTable->m_sResourceName))
+        if (pTable != NULL && sFileName.CompareNoCase(pTable->m_sName))
         {
             pTable->RebuildTable();
             return TRUE;
@@ -2560,7 +2560,7 @@ BOOL CExoResMan::ServiceFromDirectoryRaw(CRes* pRes, int nSize, char* pBuffer)
             (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
         {
             pRes->m_pKeyEntry->m_resRef.CopyToString(sResRef);
-            sFullPath = pTable->m_sResourceName + "\\" + sResRef;
+            sFullPath = pTable->m_sName + "\\" + sResRef;
 
             CExoFile* pFile =
                 new CExoFile(sFullPath, pRes->m_pKeyEntry->m_nType, "rb");
@@ -2785,7 +2785,7 @@ BOOL CExoResMan::GetFreeDiskSpace(const CExoString& sPath,
     ULARGE_INTEGER nTotalFreeBytes;
     ULARGE_INTEGER nTotalBytes;
 
-    sFullPath = g_pExoBase->m_pExoAliasList->ResolveFileName(sPath, RESTYPE_INVALID);
+    sFullPath = g_pExoBase->m_pcExoAliasList->ResolveFileName(sPath, RESTYPE_INVALID);
 
     if (sFullPath.GetLength() == 0)
     {
@@ -2824,7 +2824,7 @@ int CExoResMan::CreateDirectory2(const CExoString& sPath)
 {
     CExoString sFullPath;
 
-    sFullPath = g_pExoBase->m_pExoAliasList->ResolveFileName(sPath, RESTYPE_INVALID);
+    sFullPath = g_pExoBase->m_pcExoAliasList->ResolveFileName(sPath, RESTYPE_INVALID);
 
     if (sFullPath.GetLength() == 0)
     {
@@ -2871,7 +2871,7 @@ BOOL CExoResMan::RemoveFile(const CExoString& sFileName, unsigned short nType)
     CExoString sFullPath;
     struct stat stStatus;
 
-    sFullPath = g_pExoBase->m_pExoAliasList->ResolveFileName(sFileName, nType);
+    sFullPath = g_pExoBase->m_pcExoAliasList->ResolveFileName(sFileName, nType);
 
     if (sFullPath.GetLength() == 0)
     {
@@ -3066,7 +3066,7 @@ int CExoResMan::VerifySignatureFile(const CExoString& sFileName,  // Xbox 0x0015
 {
     unsigned char aSignature[SIGNATURE_SIZE];
 
-    g_pExoBase->m_pExoAliasList->ResolveFileName(sFileName, RESTYPE_SIG).CStr();
+    g_pExoBase->m_pcExoAliasList->ResolveFileName(sFileName, RESTYPE_SIG).CStr();
     CExoFile* pFile = new CExoFile(sFileName, RESTYPE_SIG, "rb+");
     if (pFile != NULL)
     {
@@ -3103,7 +3103,7 @@ CExoString CExoResMan::CacheResource(const CExoString& sFileName,  // Xbox 0x001
     CExoString sResult(sFileName);
     CExoString sCacheName("CACHE:");
     CExoString sSource =
-        g_pExoBase->m_pExoAliasList->ResolveFileName(sFileName, nType);
+        g_pExoBase->m_pcExoAliasList->ResolveFileName(sFileName, nType);
     CExoString sDest;
     CExoString sDirectory;
     BOOL bCached = FALSE;
@@ -3121,7 +3121,7 @@ CExoString CExoResMan::CacheResource(const CExoString& sFileName,  // Xbox 0x001
             sCacheName + sFileName.Right(sFileName.GetLength() - nColon - 1);
     }
 
-    sDest = g_pExoBase->m_pExoAliasList->ResolveFileName(sCacheName, nType);
+    sDest = g_pExoBase->m_pcExoAliasList->ResolveFileName(sCacheName, nType);
 
     CExoString sStampFile;
     int nDot = sDest.Find('.', 0);
@@ -3256,10 +3256,10 @@ int CExoResMan::GetResourcesInMemory(int* pnResources, int* pnKeys,
         {
             if (pTable != NULL && !pTable->m_bDestroying)
             {
-                *pnImageSize += pTable->m_pPackedFiles[0]->m_nFileSize;
-                for (unsigned long i = 0; i < pTable->m_nTableSize; i++)
+                *pnImageSize += pTable->m_pExoPackedFile[0]->m_nFileSize;
+                for (unsigned long i = 0; i < pTable->m_nTableEntries; i++)
                 {
-                    CKeyTableEntry* pEntry = &pTable->m_pKeyTable[i];
+                    CKeyTableEntry* pEntry = &pTable->m_pEntries[i];
                     if (pEntry == NULL)
                     {
                         continue;
@@ -3271,7 +3271,7 @@ int CExoResMan::GetResourcesInMemory(int* pnResources, int* pnKeys,
                         continue;
                     }
 
-                    int nSize = pTable->m_pPackedFiles[0]->GetResourceSize(
+                    int nSize = pTable->m_pExoPackedFile[0]->GetResourceSize(
                         pEntry->m_nResId);
                     (*pnResources)++;
                     nTotal += nSize;
@@ -3304,9 +3304,9 @@ int CExoResMan::GetResourcesInMemory(int* pnResources, int* pnKeys,
         {
             if (pTable != NULL && !pTable->m_bDestroying)
             {
-                for (unsigned long i = 0; i < pTable->m_nTableSize; i++)
+                for (unsigned long i = 0; i < pTable->m_nTableEntries; i++)
                 {
-                    CKeyTableEntry* pEntry = &pTable->m_pKeyTable[i];
+                    CKeyTableEntry* pEntry = &pTable->m_pEntries[i];
                     if (pEntry == NULL)
                     {
                         continue;
@@ -3327,7 +3327,7 @@ int CExoResMan::GetResourcesInMemory(int* pnResources, int* pnKeys,
                     if (pImageEntry != NULL)
                     {
                         int nImageSize =
-                            pImageTable->m_pPackedFiles[0]->GetResourceSize(
+                            pImageTable->m_pExoPackedFile[0]->GetResourceSize(
                                 pImageEntry->m_nResId);
                         nTotal -= nImageSize;
                         (*pnResources)--;
@@ -3381,9 +3381,9 @@ int CExoResMan::GetResourcesInMemory(int* pnResources, int* pnKeys,
         {
             if (pTable != NULL && !pTable->m_bDestroying)
             {
-                for (unsigned long i = 0; i < pTable->m_nTableSize; i++)
+                for (unsigned long i = 0; i < pTable->m_nTableEntries; i++)
                 {
-                    CKeyTableEntry* pEntry = &pTable->m_pKeyTable[i];
+                    CKeyTableEntry* pEntry = &pTable->m_pEntries[i];
                     if (pEntry == NULL)
                     {
                         continue;
@@ -3406,7 +3406,7 @@ int CExoResMan::GetResourcesInMemory(int* pnResources, int* pnKeys,
                         if (pImageEntry != NULL)
                         {
                             int nImageSize =
-                                pImageTable->m_pPackedFiles[0]->GetResourceSize(
+                                pImageTable->m_pExoPackedFile[0]->GetResourceSize(
                                     pImageEntry->m_nResId);
                             (*pnResources)--;
                             nTotal -= nImageSize;
@@ -3461,9 +3461,9 @@ int CExoResMan::GetResourcesInMemory(int* pnResources, int* pnKeys,
         {
             if (pTable != NULL && !pTable->m_bDestroying)
             {
-                for (unsigned long i = 0; i < pTable->m_nTableSize; i++)
+                for (unsigned long i = 0; i < pTable->m_nTableEntries; i++)
                 {
-                    CKeyTableEntry* pEntry = &pTable->m_pKeyTable[i];
+                    CKeyTableEntry* pEntry = &pTable->m_pEntries[i];
                     if (pEntry == NULL)
                     {
                         continue;
@@ -3524,18 +3524,18 @@ BOOL CExoResMan::ServiceFromEncapsulatedRaw(CRes* pRes, int nSize, char* pBuffer
         if (pTable != NULL &&
             (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
         {
-            pTable->m_pPackedFiles[0]->AddRefCount();
+            pTable->m_pExoPackedFile[0]->AddRefCount();
 
             pRes->m_nSize = nSize;
 
-            if (pTable->m_pPackedFiles[0]->ReadResource(
+            if (pTable->m_pExoPackedFile[0]->ReadResource(
                     pRes->m_nResId, pBuffer, nSize, 0) != (unsigned long)nSize)
             {
                 return FALSE;
             }
 
             Free(pRes);
-            pTable->m_pPackedFiles[0]->DeleteRefCount();
+            pTable->m_pExoPackedFile[0]->DeleteRefCount();
 
             return TRUE;
         }
@@ -3566,7 +3566,7 @@ BOOL CExoResMan::ServiceFromImageRaw(CRes* pRes, int nSize, char* pBuffer)
         if (pTable != NULL &&
             (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
         {
-            pTable->m_pPackedFiles[0]->GetResourceSize(pRes->m_nResId & 0x3FFF);
+            pTable->m_pExoPackedFile[0]->GetResourceSize(pRes->m_nResId & 0x3FFF);
 
             pRes->m_nSize = nSize;
 
@@ -3575,7 +3575,7 @@ BOOL CExoResMan::ServiceFromImageRaw(CRes* pRes, int nSize, char* pBuffer)
                 return FALSE;
             }
 
-            if (pTable->m_pPackedFiles[0]->ReadResource(
+            if (pTable->m_pExoPackedFile[0]->ReadResource(
                     pRes->m_nResId, pBuffer, nSize, 0) != (unsigned long)nSize)
             {
                 return FALSE;
@@ -3612,9 +3612,9 @@ BOOL CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
         if (pTable != NULL &&
             (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
         {
-            pTable->m_pPackedFiles[nFile]->AddRefCount();
+            pTable->m_pExoPackedFile[nFile]->AddRefCount();
 
-            int nResourceSize = pTable->m_pPackedFiles[nFile]->GetResourceSize(
+            int nResourceSize = pTable->m_pExoPackedFile[nFile]->GetResourceSize(
                 pRes->m_nResId & 0x3FFF);
             int nRead = nSize;
 
@@ -3625,13 +3625,13 @@ BOOL CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
 
             pRes->m_nSize = nRead;
 
-            if (pTable->m_pPackedFiles[nFile]->ReadResource(
+            if (pTable->m_pExoPackedFile[nFile]->ReadResource(
                     pRes->m_nResId, pBuffer, nRead, 0) != nRead)
             {
                 return FALSE;
             }
 
-            pTable->m_pPackedFiles[nFile]->DeleteRefCount();
+            pTable->m_pExoPackedFile[nFile]->DeleteRefCount();
 
             return TRUE;
         }
@@ -3664,10 +3664,10 @@ int CExoResMan::ServiceCurrentAsyncRes()
         break;
     case 1:
     case 2:
-        pTable->m_pPackedFiles[0]->DeleteAsyncRefCount();
+        pTable->m_pExoPackedFile[0]->DeleteAsyncRefCount();
         break;
     case 0:
-        pTable->m_pPackedFiles[(m_pCurrentAsyncRes->m_nResId >> 20) & 0x3FF]
+        pTable->m_pExoPackedFile[(m_pCurrentAsyncRes->m_nResId >> 20) & 0x3FF]
             ->DeleteAsyncRefCount();
         break;
     }
@@ -3786,7 +3786,7 @@ int CExoResMan::FindModuleDownloadedPkg(const CExoString& sModuleName)  // Xbox 
     for (nPackage = 1; nPackage < CTlkTable::NUM_CONTENT_PKGS; nPackage++)
     {
         sAlias.Format("LIVE%d", nPackage);
-        if (g_pExoBase->m_pExoAliasList->GetAliasPath(sAlias, 0).GetLength())
+        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength())
         {
             sAlias = sAlias + ":MODULES";
             AddResourceDirectory(sAlias);

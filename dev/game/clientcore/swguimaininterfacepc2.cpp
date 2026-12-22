@@ -2639,12 +2639,12 @@ void CSWGuiMainInterface::UpdateActionQueue()
     CResRef cIcon;
     CResRef cDefaultIcon;
     int nIcon = 0;
-    CExoLinkedListNode* pActionPos = pCreature->m_lstActions.GetHeadPos();
+    CExoLinkedListNode* pActionPos = pCreature->m_lQueuedActions.GetHeadPos();
     BOOL bCurrentShown = FALSE;
 
     while (pActionPos != NULL && nIcon < ACTION_QUEUE_ICON_COUNT)
     {
-        CSWSObjectActionNode* pAction = pCreature->m_lstActions.GetAtPos(pActionPos);
+        CSWSObjectActionNode* pAction = pCreature->m_lQueuedActions.GetAtPos(pActionPos);
         if (pAction != NULL)
         {
             if (((pAction->m_nActionId == CSWSObject::ACTION_COMBAT && bCurrentAction) ||
@@ -2695,7 +2695,7 @@ void CSWGuiMainInterface::UpdateActionQueue()
                 }
             }
         }
-        pCreature->m_lstActions.GetNext(pActionPos);
+        pCreature->m_lQueuedActions.GetNext(pActionPos);
     }
 
     while (nIcon < ACTION_QUEUE_ICON_COUNT)

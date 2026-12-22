@@ -37,7 +37,7 @@ public:
     BOOL SeekEnd();
     BOOL Eof();
 
-    FILE* m_pFile;
+    FILE* m_pFileHandle;
     CExoString m_sFileName;
 };
 

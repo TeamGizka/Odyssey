@@ -125,12 +125,12 @@ public:
     CResRef m_cAreaResRef;
 
     CExoArrayList<unsigned long> m_lstRenderTriggerIds;
-    Vector m_vNightAmbientColor;
-    Vector m_vNightDiffuseColor;
-    Vector m_vMoonColor;
-    Vector m_vDayAmbientColor;
-    Vector m_vDayDiffuseColor;
-    Vector m_vSunColor;
+    Vector m_vMoonAmbientColor;
+    Vector m_vMoonDiffuseColor;
+    Vector m_vMoonFogColor;
+    Vector m_vSunAmbientColor;
+    Vector m_vSunDiffuseColor;
+    Vector m_vSunFogColor;
     Vector m_vDynAmbientColor;
 
 

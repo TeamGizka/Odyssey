@@ -889,7 +889,7 @@ public:
     int* m_pFaces;
     int* m_pFaceIndices;
 
-    int m_nFaces;
+    int m_nSmoothGroup;
     int m_nFaceIndices;
     int* m_pFaceRemap;
     ~MaxFace_PostProcess();
@@ -1010,7 +1010,7 @@ public:
     }
     int m_nReferenceCount;
     List<Animation*> m_lAnimations;
-    Model* m_pParentModel;
+    Model* m_pSuperModel;
 
     Vector m_vBoundingMin;
     Vector m_vBoundingMax;
@@ -1752,7 +1752,7 @@ inline CAurObject* Part::GetAurObject()
 // PC 0x00453080 GOG 0x004531C0 Xbox 0x002B43D0
 inline char* Part::Name()
 {
-    MaxTree* pTree = m_pNode->m_pModel; Model* pModel = (pTree->m_nType & MaxTree::TYPE_MASK) == 2 ? static_cast<Model*>(pTree) : 0; return pModel->m_lNames.m_pList[m_pNode->m_nIndex];
+    MaxTree* pTree = m_pMdlNode->m_pModel; Model* pModel = (pTree->m_nType & MaxTree::TYPE_MASK) == 2 ? static_cast<Model*>(pTree) : 0; return pModel->m_lNames.m_pList[m_pMdlNode->m_nIndex];
 }
 
 #ifdef _XBOX

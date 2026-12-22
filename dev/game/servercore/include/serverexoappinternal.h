@@ -311,9 +311,9 @@ public:
 
     BOOL m_bForceUpdate;
 
-    unsigned long* m_pServerOptions;
+    unsigned long* m_pPendingAuthorization;
 
-    CExoArrayList<unsigned long> m_lstPendingPlayers;
+    CExoArrayList<unsigned long> m_lstClientDisconnectPending;
 
     unsigned __int64 m_nShutdownTimeout;
     unsigned __int64 m_nShutdownStartTime;

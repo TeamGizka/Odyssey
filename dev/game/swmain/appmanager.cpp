@@ -142,7 +142,7 @@ CAppManager::CAppManager()
 {
     m_pClientExoApp = NULL;
     m_pServerExoApp = NULL;
-    m_nAppId = GetTickCount();
+    m_nApplicationId = GetTickCount();
     m_pClientExoApp = new CClientExoApp;
     m_pReentrantServerStats = new CSWReentrantServerStats;
     m_pObjectTableManager = new CObjectTableManager;

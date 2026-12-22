@@ -272,191 +272,191 @@ const int CExoInput::JOYSTICK_BUTTON15 = 108;
 CExoInput::CExoInput()
 {
 #ifdef _XBOX
-    m_pExoInputInternal = new CExoInputInternal;
+    m_pcExoInputInternal = new CExoInputInternal;
 #else
-    m_pExoInputInternal = new CExoInputInternal(g_hInst, g_hRenderWnd);
+    m_pcExoInputInternal = new CExoInputInternal(g_hInst, g_hRenderWnd);
 #endif
 }
 // PC 0x0062B760 GOG 0x0062B660 Xbox 0x0014D9B0
 int CExoInput::CreateNewEvent(unsigned long nEvent, int nType, int nClass,
                               unsigned long nControl, unsigned long nControl2)
 {
-    return m_pExoInputInternal->CreateNewEvent(nEvent, nType, nClass, nControl,
-                                               nControl2);
+    return m_pcExoInputInternal->CreateNewEvent(nEvent, nType, nClass, nControl,
+                                                nControl2);
 }
 // PC 0x0062B770 GOG 0x0062B670 Xbox 0x0014D9C0
 void CExoInput::AddEvent(unsigned long nEvent, unsigned long nInputClass)
 {
-    m_pExoInputInternal->AddEvent(nEvent, nInputClass);
+    m_pcExoInputInternal->AddEvent(nEvent, nInputClass);
 }
 // PC 0x0062B780 GOG 0x0062B680 Xbox 0x0014D9D0
 int CExoInput::ScaleEvent(unsigned long nEvent, float fScale, float fExponent)
 {
-    return m_pExoInputInternal->ScaleEvent(nEvent, fScale, fExponent);
+    return m_pcExoInputInternal->ScaleEvent(nEvent, fScale, fExponent);
 }
 // PC 0x0062B790 GOG 0x0062B690 Xbox 0x0014D9E0
 int CExoInput::SetEventRepeatable(unsigned long nEvent, unsigned long nDelay,
                                   unsigned long nRate)
 {
-    return m_pExoInputInternal->SetEventRepeatable(nEvent, nDelay, nRate);
+    return m_pcExoInputInternal->SetEventRepeatable(nEvent, nDelay, nRate);
 }
 
 #ifdef _XBOX
 void CExoInput::SetEventNonRepeatable(unsigned long nEvent)  // Xbox 0x0014D9F0
 {
-    m_pExoInputInternal->SetEventNonRepeatable(nEvent);
+    m_pcExoInputInternal->SetEventNonRepeatable(nEvent);
 }
 #endif
 // PC 0x0062B7A0 GOG 0x0062B6A0 Xbox 0x0014DA00
 void CExoInput::ClearEventRepeat(unsigned long nEvent)
 {
-    m_pExoInputInternal->ClearEventRepeat(nEvent);
+    m_pcExoInputInternal->ClearEventRepeat(nEvent);
 }
 // PC 0x0062B7B0 GOG 0x0062B6B0 Xbox 0x0014DA10
 void CExoInput::CoolDownEvent(unsigned long nEvent, unsigned long nCoolDown)
 {
-    m_pExoInputInternal->CoolDownEvent(nEvent, nCoolDown);
+    m_pcExoInputInternal->CoolDownEvent(nEvent, nCoolDown);
 }
 // PC 0x0062B7C0 GOG 0x0062B6C0 Xbox 0x0014DA20
 CExoInputEventDesc* CExoInput::GetEvent(unsigned long nEvent, int nEventClass)
 {
-    return m_pExoInputInternal->GetEvent(nEvent, nEventClass);
+    return m_pcExoInputInternal->GetEvent(nEvent, nEventClass);
 }
 // PC 0x0062B7D0 GOG 0x0062B6D0 Xbox 0x0014DA20
 float CExoInput::PollInput(unsigned long nEvent, int nEventClass)
 {
-    return m_pExoInputInternal->PollInput(nEvent, nEventClass);
+    return m_pcExoInputInternal->PollInput(nEvent, nEventClass);
 }
 // PC 0x0062B7E0 GOG 0x0062B6E0 Xbox 0x0014DA30
 void CExoInput::ClearEvents()
 {
-    m_pExoInputInternal->ClearEvents();
+    m_pcExoInputInternal->ClearEvents();
 }
 // PC 0x0062B7F0 GOG 0x0062B6F0 Xbox 0x0014DA40
 void CExoInput::WriteEventToFile(unsigned long nTimeStamp, int nEvent,
                                  CExoFile* pFile)
 {
-    m_pExoInputInternal->WriteEventToFile(nTimeStamp, nEvent, pFile);
+    m_pcExoInputInternal->WriteEventToFile(nTimeStamp, nEvent, pFile);
 }
 // PC 0x0062B800 GOG 0x0062B700 Xbox 0x0014DA50
 void CExoInput::Configure()
 {
-    m_pExoInputInternal->Configure();
+    m_pcExoInputInternal->Configure();
 }
 // PC 0x0062B810 GOG 0x0062B710 Xbox 0x0014DA60
 BOOL CExoInput::GetActive()
 {
-    return m_pExoInputInternal->GetActive();
+    return m_pcExoInputInternal->GetActive();
 }
 // PC 0x0062B820 GOG 0x0062B720 Xbox 0x0014DA70
 void CExoInput::KeyboardModeOn()
 {
-    m_pExoInputInternal->KeyboardModeOn();
+    m_pcExoInputInternal->KeyboardModeOn();
 }
 // PC 0x0062B830 GOG 0x0062B730 Xbox 0x0014DA80
 void CExoInput::KeyboardModeOff()
 {
-    m_pExoInputInternal->KeyboardModeOff();
+    m_pcExoInputInternal->KeyboardModeOff();
 }
 // PC 0x00638950 GOG 0x00638840 Xbox 0x0014DBD0
 BOOL CExoInput::GetKeyboardMode()
 {
-    return m_pExoInputInternal->m_bKeyboardMode;
+    return m_pcExoInputInternal->m_bKeyboardMode;
 }
 
 #ifndef _XBOX
 void CExoInput::UpdateJoysticks()  // PC 0x0062B870 GOG 0x00638C70
 {
-    m_pExoInputInternal->UpdateJoysticks();
+    m_pcExoInputInternal->UpdateJoysticks();
 }
 #endif
 
 // Dead code: not in the PC executable
 CExoInput::~CExoInput()
 {
-    if (m_pExoInputInternal)
+    if (m_pcExoInputInternal)
     {
-        delete m_pExoInputInternal;
-        m_pExoInputInternal = NULL;
+        delete m_pcExoInputInternal;
+        m_pcExoInputInternal = NULL;
     }
 }
 // PC 0x0062B840 GOG 0x0062B740 Xbox 0x0014DA90
 void CExoInput::SetActive(BOOL bActive)
 {
-    m_pExoInputInternal->SetActive(bActive);
+    m_pcExoInputInternal->SetActive(bActive);
 }
 // PC 0x0062B850 GOG 0x0062B750 Xbox 0x0014DAA0
 int CExoInput::SetRumble(int nJoystick, float fLeft, float fRight,
                          unsigned long nDuration)
 {
-    return m_pExoInputInternal->SetRumble(nJoystick, fLeft, fRight, nDuration);
+    return m_pcExoInputInternal->SetRumble(nJoystick, fLeft, fRight, nDuration);
 }
 
 #ifdef _XBOX
 int CExoInput::GetAutoCalInfo()  // Xbox 0x0014DAB0
 {
-    return m_pExoInputInternal->GetAutoCalInfo();
+    return m_pcExoInputInternal->GetAutoCalInfo();
 }
 
 int CExoInput::GetPortBinding()  // Xbox 0x0014DAC0
 {
-    return m_pExoInputInternal->GetPortBinding();
+    return m_pcExoInputInternal->GetPortBinding();
 }
 
 int CExoInput::SetAutoCalInfo(unsigned long nFlags)  // Xbox 0x0014DAD0
 {
-    return m_pExoInputInternal->SetAutoCalInfo(nFlags);
+    return m_pcExoInputInternal->SetAutoCalInfo(nFlags);
 }
 
 int CExoInput::SetPortBinding(unsigned long nBinding)  // Xbox 0x0014DAE0
 {
-    return m_pExoInputInternal->SetPortBinding(nBinding);
+    return m_pcExoInputInternal->SetPortBinding(nBinding);
 }
 #endif
 // PC 0x0062B860 GOG 0x0062B760 Xbox 0x0014DB00
 int CExoInput::GetMainDeviceLost()
 {
-    return m_pExoInputInternal->GetMainDeviceLost();
+    return m_pcExoInputInternal->GetMainDeviceLost();
 }
 
 #ifdef _XBOX
 void CExoInput::UpdateJoysticks()  // Xbox 0x0014DB10
 {
-    m_pExoInputInternal->UpdateJoysticks();
+    m_pcExoInputInternal->UpdateJoysticks();
 }
 #endif
 // PC 0x0062B870 GOG 0x00638C70 Xbox 0x0014DAF0
 void CExoInput::EndAttemptedBind()
 {
-    m_pExoInputInternal->EndAttemptedBind();
+    m_pcExoInputInternal->EndAttemptedBind();
 }
 // PC 0x0062B880 GOG 0x0062B770 Xbox 0x0014DB20
 void CExoInput::PauseRumble()
 {
-    m_pExoInputInternal->PauseRumble();
+    m_pcExoInputInternal->PauseRumble();
 }
 // PC 0x0062B890 GOG 0x0062B780 Xbox 0x0014DB30
 void CExoInput::UnpauseRumble()
 {
-    m_pExoInputInternal->UnpauseRumble();
+    m_pcExoInputInternal->UnpauseRumble();
 }
 
 #ifdef _XBOX
 int CExoInput::GetCheatCombo(unsigned char nCombo)  // Xbox 0x0014DB40
 {
-    return m_pExoInputInternal->GetCheatCombo(nCombo);
+    return m_pcExoInputInternal->GetCheatCombo(nCombo);
 }
 
 int CExoInput::GetDebugOption()  // Xbox 0x0014DB50
 {
-    return m_pExoInputInternal->GetDebugOption();
+    return m_pcExoInputInternal->GetDebugOption();
 }
 
 void CExoInput::StartAttemptedBind()  // Xbox 0x0014DB60
 {
-    if (m_pExoInputInternal != NULL)
+    if (m_pcExoInputInternal != NULL)
     {
-        m_pExoInputInternal->StartAttemptedBind();
+        m_pcExoInputInternal->StartAttemptedBind();
     }
 }
 #endif
@@ -464,88 +464,88 @@ void CExoInput::StartAttemptedBind()  // Xbox 0x0014DB60
 #ifndef _XBOX
 void CExoInput::BufferEvent(void* pEvent)  // PC 0x0062B8A0 GOG 0x0062B790
 {
-    m_pExoInputInternal->BufferEvent(pEvent);
+    m_pcExoInputInternal->BufferEvent(pEvent);
 }
 // PC 0x0062B8B0 GOG 0x0062B7A0
 BOOL CExoInput::SetMouseMode(unsigned char nMode)
 {
-    return m_pExoInputInternal->SetMouseMode(nMode);
+    return m_pcExoInputInternal->SetMouseMode(nMode);
 }
 // PC 0x0062B8C0 GOG 0x0062B7B0
 void CExoInput::RefreshMouseCursor(BOOL bMouseDown)
 {
-    m_pExoInputInternal->RefreshMouseCursor(bMouseDown);
+    m_pcExoInputInternal->RefreshMouseCursor(bMouseDown);
 }
 // PC 0x0062B8D0 GOG 0x0062B7C0
 int CExoInput::SetMouseCursor(int nCursor, BOOL bCentered, BOOL bMouseDown)
 {
-    return m_pExoInputInternal->SetMouseCursor(nCursor, bCentered, bMouseDown);
+    return m_pcExoInputInternal->SetMouseCursor(nCursor, bCentered, bMouseDown);
 }
 // PC 0x0062B8E0 GOG 0x0062B7D0
 void CExoInput::SetMousePos(int nX, int nY, bool bKeepWarpState)
 {
-    m_pExoInputInternal->SetMousePos(nX, nY, bKeepWarpState);
+    m_pcExoInputInternal->SetMousePos(nX, nY, bKeepWarpState);
 }
 // PC 0x0062B8F0 GOG 0x0062B7E0
 void CExoInput::HideMouse()
 {
-    m_pExoInputInternal->HideMouse();
+    m_pcExoInputInternal->HideMouse();
 }
 // PC 0x0062B900 GOG 0x0062B7F0
 void CExoInput::ShowMouse()
 {
-    m_pExoInputInternal->ShowMouse();
+    m_pcExoInputInternal->ShowMouse();
 }
 #endif
 // PC 0x0062B910 GOG 0x0062B800
 void CExoInput::ClearAllInputEventDescriptions()
 {
-    m_pExoInputInternal->ClearAllInputEventDescriptions();
+    m_pcExoInputInternal->ClearAllInputEventDescriptions();
 }
 
 #ifndef _XBOX
 void CExoInput::GetMouseDelta(float* pfX, float* pfY)  // PC 0x0062B920 GOG 0x0062B810
 {
-    m_pExoInputInternal->GetMouseDelta(pfX, pfY);
+    m_pcExoInputInternal->GetMouseDelta(pfX, pfY);
 }
 // PC 0x0062B930 GOG 0x0062B820
 void CExoInput::UpdateMouseDelta(float fElapsed)
 {
-    m_pExoInputInternal->UpdateMouseDelta(fElapsed);
+    m_pcExoInputInternal->UpdateMouseDelta(fElapsed);
 }
 
 // Dead code: not in the PC executable
 int CExoInput::IsModalKeyDown_Shift()
 {
-    return m_pExoInputInternal->IsModalKeyDown_Shift();
+    return m_pcExoInputInternal->IsModalKeyDown_Shift();
 }
 
 // Dead code: not in the PC executable
 int CExoInput::IsModalKeyDown_Ctrl()
 {
-    return m_pExoInputInternal->IsModalKeyDown_Ctrl();
+    return m_pcExoInputInternal->IsModalKeyDown_Ctrl();
 }
 
 // Dead code: not in the PC executable
 int CExoInput::IsModalKeyDown_Alt()
 {
-    return m_pExoInputInternal->IsModalKeyDown_Alt();
+    return m_pcExoInputInternal->IsModalKeyDown_Alt();
 }
 // PC 0x0062B940 GOG 0x0062B830
 int CExoInput::GetLastCapturedKeyboardKey()
 {
-    return m_pExoInputInternal->GetLastCapturedKeyboardKey();
+    return m_pcExoInputInternal->GetLastCapturedKeyboardKey();
 }
 // PC 0x0062B950 GOG 0x0062B840
 CExoString CExoInput::GetDisplayCharacterForKey(int nKey)
 {
-    return m_pExoInputInternal->GetDisplayCharacterForKey(nKey);
+    return m_pcExoInputInternal->GetDisplayCharacterForKey(nKey);
 }
 #endif
 // PC 0x0062B9C0 GOG 0x0062B8B0 Xbox 0x0014DBB0
 CExoArrayList<CExoInputEvent> CExoInput::GetEvents(int& nEvents, int nEventClass)
 {
-    return m_pExoInputInternal->GetEvents(nEvents, nEventClass);
+    return m_pcExoInputInternal->GetEvents(nEvents, nEventClass);
 }
 
 #ifndef _XBOX
@@ -556,14 +556,14 @@ unsigned char CExoInput::GetMouseMode()  // PC 0x0062B9F0 GOG 0x0062B8E0
         int nEvents = 0;
         EXOLOG("CExoInput::GetMouseMode() events %d\n", GetEvents(nEvents, 0).num);
     }
-    return m_pExoInputInternal->m_nMouseMode;
+    return m_pcExoInputInternal->m_nMouseMode;
 }
 #endif
 // PC 0x0062BA00 GOG 0x0062B8F0
 BOOL CExoInput::EventExists(unsigned long nEvent)
 {
-    if (m_pExoInputInternal->m_lstEvents.num > (int)nEvent &&
-        m_pExoInputInternal->m_lstEvents[nEvent] != NULL)
+    if (m_pcExoInputInternal->m_lstEvents.num > (int)nEvent &&
+        m_pcExoInputInternal->m_lstEvents[nEvent] != NULL)
     {
         return TRUE;
     }
@@ -578,7 +578,7 @@ void CExoInput::SetCaptureKeyboardKeys(BOOL bCapture)  // PC 0x0062BA30 GOG 0x00
     {
         EXOLOG("CExoInput: mouse mode %d\n", GetMouseMode());
     }
-    m_pExoInputInternal->m_bCaptureKeyboardKeys = bCapture;
+    m_pcExoInputInternal->m_bCaptureKeyboardKeys = bCapture;
 }
 // PC 0x0062BA40 GOG 0x0062B930
 int CExoInput::GetLastSetMouseDownState()
@@ -587,6 +587,6 @@ int CExoInput::GetLastSetMouseDownState()
     {
         EXOLOG("CExoInput: mouse mode %d\n", GetMouseMode());
     }
-    return m_pExoInputInternal->m_nLastSetMouseDownState;
+    return m_pcExoInputInternal->m_nLastSetMouseDownState;
 }
 #endif

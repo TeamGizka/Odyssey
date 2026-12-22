@@ -43,21 +43,21 @@ CSWSPlayer::~CSWSPlayer()
     m_pInventoryGUI = NULL;
     delete m_pContainerGUI;
     m_pContainerGUI = NULL;
-    delete m_pLastUpdateObject;
-    m_pLastUpdateObject = NULL;
+    delete m_pPlayerLUO;
+    m_pPlayerLUO = NULL;
 }
 // PC 0x0059D660 GOG 0x0059D6D0 Xbox 0x001E0B70
 void CSWSPlayerCharSheetGUI::SetCreatureDisplayed(unsigned long oidCreature)
 {
-    if (m_oidCreature != oidCreature)
+    if (m_oidCreatureDisplayed != oidCreature)
     {
-        if (m_pStatsUpdate != NULL)
+        if (m_pLastStatsUpdate != NULL)
         {
-            delete m_pStatsUpdate;
-            m_pStatsUpdate = new CSWCreatureStatsUpdate;
+            delete m_pLastStatsUpdate;
+            m_pLastStatsUpdate = new CSWCreatureStatsUpdate;
         }
     }
-    m_oidCreature = oidCreature;
+    m_oidCreatureDisplayed = oidCreature;
 }
 // PC 0x0059D6E0 GOG 0x0059D750
 CSWSPlayerInventoryGUI::CSWSPlayerInventoryGUI()
@@ -230,16 +230,16 @@ CExoString CSWSPlayer::GetPlayerName()
 // PC 0x0059DBC0 GOG 0x0059DC30 Xbox 0x001E0FF0
 CSWSPlayerLastUpdateObject* CSWSPlayer::CreateNewPlayerLastUpdateObject()
 {
-    CSWSPlayerLastUpdateObject* pLastUpdateObject = m_pLastUpdateObject;
+    CSWSPlayerLastUpdateObject* pLastUpdateObject = m_pPlayerLUO;
 
     if (pLastUpdateObject != NULL)
     {
         delete pLastUpdateObject;
-        m_pLastUpdateObject = NULL;
+        m_pPlayerLUO = NULL;
     }
-    m_pLastUpdateObject = new CSWSPlayerLastUpdateObject;
-    m_pLastUpdateObject->ClearKnownSpellUsesLeft();
-    return m_pLastUpdateObject;
+    m_pPlayerLUO = new CSWSPlayerLastUpdateObject;
+    m_pPlayerLUO->ClearKnownSpellUsesLeft();
+    return m_pPlayerLUO;
 }
 // PC 0x0059DC50 GOG 0x0059DCC0 Xbox 0x001E1050
 BOOL CSWSPlayer::PermittedToDisplayCharacterSheet(unsigned long oidCreature)
@@ -269,7 +269,7 @@ unsigned long CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPl
 {
     int nUpdate = 0;
     BOOL bOtherCreature = FALSE;
-    unsigned long oidCreature = m_oidCreature;
+    unsigned long oidCreature = m_oidCreatureDisplayed;
     CSWSCreature* pCreature =
         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCreature);
     if (pCreature == NULL)
@@ -277,13 +277,13 @@ unsigned long CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPl
         return 0;
     }
     if (pPlayer->GetGameObject() != NULL &&
-        pPlayer->GetGameObject()->m_nId != m_oidCreature)
+        pPlayer->GetGameObject()->m_nId != m_oidCreatureDisplayed)
     {
         bOtherCreature = TRUE;
     }
     CSWSCreatureStats* pStats = pCreature->m_pStats;
-    CSWCreatureStatsUpdate* pUpdate = m_pStatsUpdate;
-    switch (m_nUpdateType)
+    CSWCreatureStatsUpdate* pUpdate = m_pLastStatsUpdate;
+    switch (m_nActivePanel)
     {
     case UPDATE_NONE:
         return 0;
@@ -377,16 +377,16 @@ unsigned long CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPl
         break;
     }
     case UPDATE_SKILLS:
-        pUpdate->m_nSkillUpdates = 0;
+        pUpdate->m_nSkillUpdateFlag = 0;
         for (unsigned char nSkill = 0; nSkill < g_pRules->m_nNumSkills; ++nSkill)
         {
             unsigned char nCachedRank = pUpdate->m_pSkillRanks[nSkill];
             if ((unsigned char)pStats->GetSkillRank(nSkill, NULL, 0) != nCachedRank)
             {
-                pUpdate->m_nSkillUpdates |= CSWCreatureStatsUpdate::SKILL_UPDATE_BIT << nSkill;
+                pUpdate->m_nSkillUpdateFlag |= CSWCreatureStatsUpdate::SKILL_UPDATE_BIT << nSkill;
             }
         }
-        if (pUpdate->m_nSkillUpdates != 0)
+        if (pUpdate->m_nSkillUpdateFlag != 0)
         {
             nUpdate = UPDATE_SKILL_RANKS;
         }
@@ -494,14 +494,14 @@ BOOL CSWSPlayer::PackCreatureIntoMessage()
         {
             if (pCreature->m_bPMIsDisguised == TRUE)
             {
-                for (int i = 0; i < pCreature->m_lstEffects.num; ++i)
+                for (int i = 0; i < pCreature->m_appliedEffects.num; ++i)
                 {
-                    if (pCreature->m_lstEffects[i]->GetEffectType() ==
+                    if (pCreature->m_appliedEffects[i]->GetEffectType() ==
                         CSWSEffectListHandler::EFFECT_DISGUISE)
                     {
-                        pCreature->m_lstEffects[i]->SetInteger(2, 1);
+                        pCreature->m_appliedEffects[i]->SetInteger(2, 1);
                         unsigned __int64 nEffectId =
-                            pCreature->m_lstEffects[i]->m_nID;
+                            pCreature->m_appliedEffects[i]->m_nID;
                         pCreature->RemoveEffectById(nEffectId);
                         break;
                     }
@@ -622,7 +622,7 @@ unsigned long CSWSPlayer::LoadLocalCharacter()
 
     int nLevel = 0;
     for (int nClass = 0;
-         nClass < ((CSWSCreature*)pCreature)->GetStats()->m_nClassCount; nClass++)
+         nClass < ((CSWSCreature*)pCreature)->GetStats()->m_nNumMultiClasses; nClass++)
     {
         int nClassLevel = ((CSWSCreature*)pCreature)->GetStats()->GetClassLevel(nClass, 0);
         nLevel += nClassLevel;
@@ -768,9 +768,9 @@ int CSWSPlayer::LoadCharacterFromIFO(unsigned long nPlayerIndex,
     }
     else
     {
-        pCreature->m_oidDisappearTarget = oidArea;
-        pCreature->m_vDisappearPosition = vPosition;
-        pCreature->m_bWorkRemainingCompleteSent = FALSE;
+        pCreature->m_oidDesiredArea = oidArea;
+        pCreature->m_vDesiredAreaLocation = vPosition;
+        pCreature->m_bDesiredAreaUpdateComplete = FALSE;
     }
     return 1;
 }
@@ -819,21 +819,21 @@ BOOL CSWSPlayer::SaveServerCharacter()
     if (pCreature->m_bPMIsDisguised == TRUE)
     {
         int i = 0;
-        if (pCreature->m_lstEffects.num > 0)
+        if (pCreature->m_appliedEffects.num > 0)
         {
             do
             {
-                if (pCreature->m_lstEffects[i]->m_nType ==
+                if (pCreature->m_appliedEffects[i]->m_nType ==
                     CSWSEffectListHandler::EFFECT_DISGUISE)
                 {
-                    pCreature->m_lstEffects[i]->SetInteger(2, 1);
+                    pCreature->m_appliedEffects[i]->SetInteger(2, 1);
                     unsigned __int64 nEffectId =
-                        pCreature->m_lstEffects[i]->m_nID;
+                        pCreature->m_appliedEffects[i]->m_nID;
                     pCreature->RemoveEffectById(nEffectId);
                     break;
                 }
                 ++i;
-            } while (i < pCreature->m_lstEffects.num);
+            } while (i < pCreature->m_appliedEffects.num);
         }
     }
 
@@ -944,23 +944,23 @@ CSWSPlayer::CSWSPlayer(unsigned long nPlayerId)
     m_bAlwaysRun = TRUE;
     m_nCharacterType = 0;
     m_cServerCharacter = "";
-    m_bModuleLoaded = FALSE;
+    m_bModuleInfoSucceeded = FALSE;
     m_oidPCObject = CGameObjectArray::INVALIDOBJID;
-    m_pLastUpdateObject = NULL;
-    m_nPlayModuleCharacterListState = 0;
+    m_pPlayerLUO = NULL;
+    m_bPlayModuleListingCharacters = 0;
     m_nPlayerIndex = 0;
 }
 
 // Dead code: not in the PC executable
 void CSWSPlayer::ClearPlayerLastUpdateObject()
 {
-    if (m_pLastUpdateObject != NULL)
+    if (m_pPlayerLUO != NULL)
     {
-        m_pLastUpdateObject->ClearActionQueue();
-        m_pLastUpdateObject->ClearKnownSpells();
-        m_pLastUpdateObject->ClearKnownSpellUsesLeft();
-        m_pLastUpdateObject->ClearSpellAddDeleteLists();
-        m_pLastUpdateObject->ClearFeats();
+        m_pPlayerLUO->ClearActionQueue();
+        m_pPlayerLUO->ClearKnownSpells();
+        m_pPlayerLUO->ClearKnownSpellUsesLeft();
+        m_pPlayerLUO->ClearSpellAddDeleteLists();
+        m_pPlayerLUO->ClearFeats();
     }
 }
 // PC 0x0059F9E0 GOG 0x0059FA50 Xbox 0x001E2AE0

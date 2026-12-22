@@ -3,25 +3,25 @@
 #ifndef _XBOX
 CExoIni::CExoIni()  // PC 0x00632080 GOG 0x00631F70
 {
-    m_pInternal = new CExoIniInternal();
+    m_pcExoIniInternal = new CExoIniInternal();
 }
 // PC 0x006320F0 GOG 0x00631FE0
 BOOL CExoIni::ReadIniEntry(CExoString& sValue, const CExoString& sSection,
                            const CExoString& sKey, const CExoString& sDefault)
 {
-    return m_pInternal->ReadIniEntry(sValue, sSection, sKey, sDefault);
+    return m_pcExoIniInternal->ReadIniEntry(sValue, sSection, sKey, sDefault);
 }
 // PC 0x00632100 GOG 0x00631FF0
 BOOL CExoIni::WriteIniEntry(const CExoString& sSection, const CExoString& sKey,
                             const CExoString& sValue, const CExoString& sDefault)
 {
-    return m_pInternal->WriteIniEntry(sSection, sKey, sValue, sDefault);
+    return m_pcExoIniInternal->WriteIniEntry(sSection, sKey, sValue, sDefault);
 }
 // PC 0x00632110 GOG 0x00632000
 CExoIni::~CExoIni()
 {
-    delete m_pInternal;
-    m_pInternal = 0;
+    delete m_pcExoIniInternal;
+    m_pcExoIniInternal = 0;
 }
 #else
 

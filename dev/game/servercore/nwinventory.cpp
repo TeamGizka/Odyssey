@@ -20,7 +20,7 @@ CSWInventory::~CSWInventory()
 // PC 0x005ECEE0 GOG 0x005ECEC0 Xbox 0x0020E040
 unsigned long CSWInventory::FindSlot(unsigned long nBaseItem)
 {
-    unsigned long nSlots = g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_nEquipableSlots;
+    unsigned long nSlots = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nEquipableSlots;
     if (nSlots & INVENTORY_SLOT_HEAD)
     {
         return INVENTORY_SLOT_HEAD;

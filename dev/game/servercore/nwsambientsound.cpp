@@ -71,9 +71,9 @@ int CSWSAmbientSound::Save(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x005743B0 GOG 0x005744E0 Xbox 0x00282770
 void CSWSAmbientSound::PackIntoMessage(CSWSMessage* pMessage)
 {
-    pMessage->WriteBOOL(m_bMusicEnabled);
-    pMessage->WriteBOOL(m_bBattleMusic);
-    pMessage->WriteBOOL(m_bAmbientPlaying);
+    pMessage->WriteBOOL(m_bMusicPlaying);
+    pMessage->WriteBOOL(m_bBattlePlaying);
+    pMessage->WriteBOOL(m_bSoundPlaying);
     pMessage->WriteINT(m_nMusicDelay, 32);
     pMessage->WriteINT(m_nMusicDayTrack, 32);
     pMessage->WriteINT(m_nMusicNightTrack, 32);
@@ -121,7 +121,7 @@ void CSWSAmbientSound::PlayMusic(BOOL bPlay)
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
 
-    m_bMusicEnabled = bPlay;
+    m_bMusicPlaying = bPlay;
     nPlayerCount = GetPlayersInArea(&lstPlayers);
     for (i = 0; i < nPlayerCount; i++)
     {
@@ -190,9 +190,9 @@ void CSWSAmbientSound::PlayBattleMusic(BOOL bPlay)
     int nPlayerCount;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
-    if (m_bBattleMusic != bPlay)
+    if (m_bBattlePlaying != bPlay)
     {
-        m_bBattleMusic = bPlay;
+        m_bBattlePlaying = bPlay;
         nPlayerCount = GetPlayersInArea(&lstPlayers);
         for (i = 0; i < nPlayerCount; i++)
         {
@@ -226,7 +226,7 @@ void CSWSAmbientSound::PlayAmbientSound(BOOL bPlay)
     int nPlayerCount;
     CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
     CExoArrayList<unsigned long> lstPlayers;
-    m_bAmbientPlaying = bPlay;
+    m_bSoundPlaying = bPlay;
     nPlayerCount = GetPlayersInArea(&lstPlayers);
     for (i = 0; i < nPlayerCount; i++)
     {

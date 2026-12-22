@@ -116,8 +116,8 @@ public:
     BOOL m_bPaused;
     unsigned long m_nPausedCalendarDay;
     unsigned long m_nPausedTimeOfDay;
-    unsigned long m_nCalendarDayOffset;
-    unsigned long m_nTimeOfDayOffset;
+    unsigned long m_nCalendarDayAdjustment;
+    unsigned long m_nTimeOfDayAdjustment;
     unsigned char m_nMinutesPerHour;
     unsigned long m_nMillisecondsPerDay;
     unsigned long m_nSecondsPerDay;

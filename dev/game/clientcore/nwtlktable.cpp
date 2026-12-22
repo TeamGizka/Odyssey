@@ -22,14 +22,14 @@
 // PC 0x0069F0D0 GOG 0x0069EEB0 Xbox 0x0006A120
 unsigned char CSWTlkTable::GetObjectGender()
 {
-    if (m_pObject != 0 && m_pObject->AsSWCObject() != 0 &&
-        m_pObject->AsSWCCreature() != 0 &&
-        m_pObject->AsSWCCreature()->m_pStats != 0)
+    if (m_pTokenObject != 0 && m_pTokenObject->AsSWCObject() != 0 &&
+        m_pTokenObject->AsSWCCreature() != 0 &&
+        m_pTokenObject->AsSWCCreature()->m_pStats != 0)
     {
 #ifdef _XBOX
-        return m_pObject->AsSWCCreature()->m_pStats->m_nGender;
+        return m_pTokenObject->AsSWCCreature()->m_pStats->m_nGender;
 #else
-        unsigned char nGender = m_pObject->AsSWCCreature()->m_pStats->m_nGender;
+        unsigned char nGender = m_pTokenObject->AsSWCCreature()->m_pStats->m_nGender;
         if (nGender > CTlkTable::GENDER_FEMALE)
         {
             nGender = CTlkTable::GENDER_MALE;
@@ -47,10 +47,10 @@ void CSWTlkTable::GetTokenValue(const CTlkTableToken& token, CExoString& sValue)
     switch (token.m_nType)
     {
     case CTlkTableToken::GUI_STRING:
-        sValue = g_pAppManager->GetClientExoApp()->GetGUIString(token.m_nStringRefs[0]);
+        sValue = g_pAppManager->GetClientExoApp()->GetGUIString(token.m_nStrRef[0]);
         break;
     case CTlkTableToken::GENDER_STRING:
-        sValue = g_pAppManager->GetClientExoApp()->GetGUIString(token.m_nStringRefs[(unsigned char)m_nCurGender]);
+        sValue = g_pAppManager->GetClientExoApp()->GetGUIString(token.m_nStrRef[(unsigned char)m_currentGender]);
         break;
     case CTlkTableToken::FULL_NAME:
     case CTlkTableToken::FIRST_NAME:
@@ -67,21 +67,21 @@ void CSWTlkTable::GetTokenValue(const CTlkTableToken& token, CExoString& sValue)
 #ifndef _XBOX
     case CTlkTableToken::PLAYER_NAME:
 #endif
-        if (m_pObject == 0)
+        if (m_pTokenObject == 0)
         {
             sValue = g_pAppManager->GetClientExoApp()->GetGUIString(token.m_nTokenValue);
         }
-        else if (m_pObject->AsSWCObject() != 0)
+        else if (m_pTokenObject->AsSWCObject() != 0)
         {
-            if (m_pObject->AsSWCCreature() != 0)
+            if (m_pTokenObject->AsSWCCreature() != 0)
             {
-                if (m_pObject->AsSWCCreature()->GetStats() == 0)
+                if (m_pTokenObject->AsSWCCreature()->GetStats() == 0)
                 {
                     sValue = "NO STATS";
                 }
                 else
                 {
-                    unsigned char nGender = m_nCurGender;
+                    unsigned char nGender = m_currentGender;
                     switch (token.m_nType)
                     {
                     case CTlkTableToken::FULL_NAME:
@@ -98,58 +98,58 @@ void CSWTlkTable::GetTokenValue(const CTlkTableToken& token, CExoString& sValue)
                         break;
                     case CTlkTableToken::RACE_NAME:
                         {
-                            unsigned short nRace = m_pObject->AsSWCCreature()->GetStats()->m_nRace;
+                            unsigned short nRace = m_pTokenObject->AsSWCCreature()->GetStats()->m_nRace;
                             sValue = g_pRules->m_pRaces[nRace].GetConverNameText();
                         }
                         break;
                     case CTlkTableToken::RACE_NAME_LOWER:
                         {
-                            unsigned short nRace = m_pObject->AsSWCCreature()->GetStats()->m_nRace;
+                            unsigned short nRace = m_pTokenObject->AsSWCCreature()->GetStats()->m_nRace;
                             sValue = g_pRules->m_pRaces[nRace].GetConverNameLowerText();
                         }
                         break;
                     case CTlkTableToken::SUBRACE_NAME:
-                        sValue = m_pObject->AsSWCCreature()->GetStats()->GetRaceString();
+                        sValue = m_pTokenObject->AsSWCCreature()->GetStats()->GetRaceString();
                         break;
                     case CTlkTableToken::CLASS_NAME:
                         {
-                            unsigned char nClass = m_pObject->AsSWCCreature()->GetStats()->GetClass(0);
+                            unsigned char nClass = m_pTokenObject->AsSWCCreature()->GetStats()->GetClass(0);
                             sValue = g_pRules->m_pClasses[nClass].GetNameText();
                         }
                         break;
                     case CTlkTableToken::CLASS_NAME_LOWER:
                         {
-                            unsigned char nClass = m_pObject->AsSWCCreature()->GetStats()->GetClass(0);
+                            unsigned char nClass = m_pTokenObject->AsSWCCreature()->GetStats()->GetClass(0);
                             sValue = g_pRules->m_pClasses[nClass].GetNameLowerText();
                         }
                         break;
                     case CTlkTableToken::CLASS_LEVEL:
-                        sValue = m_pObject->AsSWCCreature()->GetStats()->GetClassLevel(0);
+                        sValue = m_pTokenObject->AsSWCCreature()->GetStats()->GetClassLevel(0);
                         break;
                     case CTlkTableToken::ALIGNMENT_NAME:
-                        sValue = m_pObject->AsSWCCreature()->GetStats()->GetAlignmentString(0);
+                        sValue = m_pTokenObject->AsSWCCreature()->GetStats()->GetAlignmentString(0);
                         break;
                     case CTlkTableToken::ALIGNMENT_NAME_LOWER:
-                        sValue = m_pObject->AsSWCCreature()->GetStats()->GetAlignmentString(1);
+                        sValue = m_pTokenObject->AsSWCCreature()->GetStats()->GetAlignmentString(1);
                         break;
                     case CTlkTableToken::ALIGNMENT_STRING:
                         {
                             unsigned char nIndex;
-                            switch (m_pObject->AsSWCCreature()->GetStats()->GetSimpleAlignmentGoodEvil())
+                            switch (m_pTokenObject->AsSWCCreature()->GetStats()->GetSimpleAlignmentGoodEvil())
                             {
                             case CSWSCreatureStats::ALIGNMENT_GOOD: nIndex = 0; break;
                             case CSWSCreatureStats::ALIGNMENT_EVIL: nIndex = 2; break;
                             default: nIndex = 1; break;
                             }
-                            sValue = g_pAppManager->GetClientExoApp()->GetGUIString(token.m_nStringRefs[nIndex]);
+                            sValue = g_pAppManager->GetClientExoApp()->GetGUIString(token.m_nStrRef[nIndex]);
                         }
                         break;
                     }
-                    m_nCurGender = nGender;
+                    m_currentGender = nGender;
 #ifndef _XBOX
                     if (nGender > CTlkTable::GENDER_FEMALE)
                     {
-                        m_nCurGender = CTlkTable::GENDER_MALE;
+                        m_currentGender = CTlkTable::GENDER_MALE;
                     }
 #endif
                 }
@@ -202,21 +202,21 @@ void CSWTlkTable::GetTokenValue(const CTlkTableToken& token, CExoString& sValue)
                 nIndex = 0;
             else
                 nIndex = 3 * (nHour - nDawn) / (nDusk - nDawn + 1) + 1;
-            sValue = g_pAppManager->GetClientExoApp()->GetGUIString(token.m_nStringRefs[nIndex]);
+            sValue = g_pAppManager->GetClientExoApp()->GetGUIString(token.m_nStrRef[nIndex]);
         }
         break;
     case CTlkTableToken::PARSE_BEGIN:
-        m_bParsing = m_bFlag;
+        m_bRemove = m_bFlag;
     case CTlkTableToken::PARSE_EMPTY:
         sValue = "";
         break;
     case CTlkTableToken::PARSE_SKIP:
-        m_bParsing = m_bFlag;
+        m_bRemove = m_bFlag;
         sValue = "";
         break;
     case CTlkTableToken::PARSE_END:
         sValue = "";
-        m_bParsing = FALSE;
+        m_bRemove = FALSE;
         break;
 #ifdef _XBOX
     case CTlkTableToken::PLAYER_NAME:
@@ -240,7 +240,7 @@ void CSWTlkTable::GetTokenValue(const CTlkTableToken& token, CExoString& sValue)
     case CTlkTableToken::INPUT_CONTROL:
         {
             unsigned long nEvent = token.m_nTokenValue;
-            int nType = token.m_nStringRefs[0];
+            int nType = token.m_nStrRef[0];
             sValue = g_pTlkTable->GetSimpleString(0);
             CExoInputEventDesc* pEvent = g_pExoInput->GetEvent(nEvent, CExoInput::EVENTCLASS_ANY);
             if (pEvent != 0)

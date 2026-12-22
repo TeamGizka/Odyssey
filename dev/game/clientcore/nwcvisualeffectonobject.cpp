@@ -56,7 +56,7 @@ CSWCVisualEffectOnObject::CSWCVisualEffectOnObject()
     m_bSelfIlluminationPulseDone = FALSE;
     m_bAlphaDone = FALSE;
     m_bFOVDone = FALSE;
-    m_bCessationDone = FALSE;
+    m_bFading = FALSE;
     m_anAttachedModelFadeTime[0] = 0;
     m_anAttachedModelFadeTime[1] = 0;
     m_anAttachedModelFadeTime[2] = 0;
@@ -72,7 +72,7 @@ CSWCVisualEffectOnObject::CSWCVisualEffectOnObject()
     m_fAlpha = 1.0f;
     m_fAlphaTarget = 0.0f;
     m_bLightSourceDynamic = FALSE;
-    m_nEffectType = 0;
+    m_nPriority = 0;
     m_HardCodedEffectClass = 0;
     m_bLightSourceShadows = FALSE;
     m_bLightSourceApplied = FALSE;
@@ -530,7 +530,7 @@ void CSWCVisualEffectOnObject::AttachLight()
 void CSWCVisualEffectOnObject::ApplyBumpedOutShell(unsigned short nVisualEffect)
 {
     CExoString sTexture;
-    m_nEffectType = 20;
+    m_nPriority = 20;
     CSWCObject* pObject = GetTargetCSWCObject();
     if (pObject != 0)
     {
@@ -1249,9 +1249,9 @@ void CSWCVisualEffectOnObject::ApplyCheat(unsigned short nVisualEffect)
     pProjectile->SetPosition(vPosition);
     pProjectile->SetOrientation(pSource->m_vOrientation);
     CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-    if (pModule != 0 && pModule->m_pInfo != 0)
+    if (pModule != 0 && pModule->m_pArea != 0)
     {
-        CAurScene* pScene = pModule->m_pInfo->m_pScene;
+        CAurScene* pScene = pModule->m_pArea->m_pScene;
         pProjectile->AttachToScene(pScene);
     }
     pProjectile->SetAnimation(CSWCProjectile::PROJECTILE_ANIMATION_TRAVEL);
@@ -1473,7 +1473,7 @@ void CSWCVisualEffectOnObject::ApplySelfIllumination(unsigned short nVisualEffec
     CSWCObject* pObject = GetTargetCSWCObject();
     if (pObject != 0)
     {
-        m_nEffectType = EFFECT_TYPE_SELFILLUMINATION;
+        m_nPriority = EFFECT_TYPE_SELFILLUMINATION;
         nVisualEffect -= SELFILLUMINATION_RED;
         switch (nVisualEffect)
         {
@@ -1514,7 +1514,7 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
 
     nVisualEffect -= VFX_LIGHT_SOURCE_BEGIN;
     BOOL bDynamic = TRUE;
-    m_nEffectType = LIGHT_SOURCE_TYPE_NORMAL;
+    m_nPriority = LIGHT_SOURCE_TYPE_NORMAL;
     switch (nVisualEffect)
     {
         case LIGHT_SOURCE_WHITE_5M:
@@ -1640,35 +1640,35 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
         case LIGHT_SOURCE_DARKVISION + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "Dark_Vision";
             bDynamic = FALSE;
-            m_nEffectType = LIGHT_SOURCE_TYPE_DARKVISION;
+            m_nPriority = LIGHT_SOURCE_TYPE_DARKVISION;
             m_bLightSourceShadows = TRUE;
             break;
         case LIGHT_SOURCE_BLINDVISION:
         case LIGHT_SOURCE_BLINDVISION + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "Blind_Vision";
             bDynamic = FALSE;
-            m_nEffectType = LIGHT_SOURCE_TYPE_BLINDVISION;
+            m_nPriority = LIGHT_SOURCE_TYPE_BLINDVISION;
             m_bLightSourceShadows = TRUE;
             break;
         case LIGHT_SOURCE_LOWLIGHTVISION:
         case LIGHT_SOURCE_LOWLIGHTVISION + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "Low_Light_Vision";
             bDynamic = FALSE;
-            m_nEffectType = LIGHT_SOURCE_TYPE_LOWLIGHTVISION;
+            m_nPriority = LIGHT_SOURCE_TYPE_LOWLIGHTVISION;
             m_bLightSourceShadows = TRUE;
             break;
         case LIGHT_SOURCE_ULTRAVISION:
         case LIGHT_SOURCE_ULTRAVISION + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "Ultra_Vision";
             bDynamic = FALSE;
-            m_nEffectType = LIGHT_SOURCE_TYPE_ULTRAVISION;
+            m_nPriority = LIGHT_SOURCE_TYPE_ULTRAVISION;
             m_bLightSourceShadows = FALSE;
             break;
         case LIGHT_SOURCE_DARKNESS:
         case LIGHT_SOURCE_DARKNESS + LIGHT_SOURCE_REVERSE_BEGIN:
             sAnimation = "darkness";
             bDynamic = FALSE;
-            m_nEffectType = LIGHT_SOURCE_TYPE_DARKNESS;
+            m_nPriority = LIGHT_SOURCE_TYPE_DARKNESS;
             m_bLightSourceShadows = TRUE;
             break;
         case LIGHT_SOURCE_BLINDNESS:
@@ -1682,13 +1682,13 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
                 {
                     sAnimation = "Blind_Vision";
                     bDynamic = FALSE;
-                    m_nEffectType = LIGHT_SOURCE_TYPE_BLINDNESS;
+                    m_nPriority = LIGHT_SOURCE_TYPE_BLINDNESS;
                     m_bLightSourceShadows = FALSE;
                 }
                 CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-                if (pModule != 0 && pModule->m_pInfo != 0)
+                if (pModule != 0 && pModule->m_pArea != 0)
                 {
-                    pModule->m_pInfo->m_pScene->SetBlindLights(m_pEffectModel);
+                    pModule->m_pArea->m_pScene->SetBlindLights(m_pEffectModel);
                 }
             }
             break;
@@ -1729,7 +1729,7 @@ void CSWCVisualEffectOnObject::ApplyAlpha(unsigned short nVisualEffect)
     CSWCObject* pObject = GetTargetCSWCObject();
     if (pObject != 0)
     {
-        m_nEffectType = EFFECT_TYPE_STANDARD;
+        m_nPriority = EFFECT_TYPE_STANDARD;
         nVisualEffect -= VFX_ALPHA_BEGIN;
         switch (nVisualEffect)
         {
@@ -1822,9 +1822,9 @@ void CSWCVisualEffectOnObject::ApplyMirv(unsigned short nVisualEffect)
     pProjectile->SetPosition(vPosition);
     pProjectile->SetOrientation(pSource->m_vOrientation);
     CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-    if (pModule != 0 && pModule->m_pInfo != 0)
+    if (pModule != 0 && pModule->m_pArea != 0)
     {
-        CAurScene* pScene = pModule->m_pInfo->m_pScene;
+        CAurScene* pScene = pModule->m_pArea->m_pScene;
         pProjectile->AttachToScene(pScene);
     }
     pProjectile->SetAnimation(1);
@@ -2035,9 +2035,9 @@ void CSWCVisualEffectOnObject::RemoveLightSource(unsigned short nVisualEffect)
             CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
             if (pModule != 0)
             {
-                if (pModule->m_pInfo != 0)
+                if (pModule->m_pArea != 0)
                 {
-                    pModule->m_pInfo->m_pScene->SetBlindLights(0);
+                    pModule->m_pArea->m_pScene->SetBlindLights(0);
                 }
             }
         }
@@ -2570,9 +2570,9 @@ void CSWCVisualEffectOnObject::RemoveModelAttachment(unsigned short nVisualEffec
     m_pEffectModel->PlayAnimation("stop", 0.0f, 1, 0.0f);
     m_pEffectModel->AttachToObject(0, 0, 0);
     CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-    if (pModule != 0 && pModule->m_pInfo != 0)
+    if (pModule != 0 && pModule->m_pArea != 0)
     {
-        pModule->m_pInfo->AddToBeDeletedEmitter(m_pEffectModel);
+        pModule->m_pArea->AddToBeDeletedEmitter(m_pEffectModel);
         m_pEffectModel = 0;
         return;
     }
@@ -3080,7 +3080,7 @@ void CSWCVisualEffectOnObject::StartVisualEffect()
         m_nHardCodedEffectTime = GetHardCodedCessationLength(m_anVisualEffect[2]);
         bDone = FALSE;
     }
-    if (m_nEffectType == 0)
+    if (m_nPriority == 0)
     {
         CExoString sRow(m_nVisualEffect);
         int nShakeType;
@@ -3211,7 +3211,7 @@ void CSWCVisualEffectOnObject::StopVisualEffect(BOOL bDone)
     }
     if (bDone && !bCessationAnimation)
     {
-        m_bCessationDone = TRUE;
+        m_bFading = TRUE;
     }
 
     if (m_nVisualEffectState == VISUAL_EFFECT_DURATION)
@@ -3397,7 +3397,7 @@ void CSWCVisualEffectOnObject::Update(unsigned long nTimeElapsed)
                     if (!m_bPlayDurationAnimation)
                     {
                         SetEffectDone(m_apAttachedModels[i]);
-                        m_bCessationDone = TRUE;
+                        m_bFading = TRUE;
                         m_bVisualEffectDone = TRUE;
                     }
                     else
@@ -3410,7 +3410,7 @@ void CSWCVisualEffectOnObject::Update(unsigned long nTimeElapsed)
                 else if (m_anAttachedModelAnimationState[i] == VISUAL_EFFECT_CESSATION)
                 {
                     SetEffectDone(m_apAttachedModels[i]);
-                    m_bCessationDone = TRUE;
+                    m_bFading = TRUE;
                     m_bVisualEffectDone = TRUE;
                 }
             }
@@ -3420,7 +3420,7 @@ void CSWCVisualEffectOnObject::Update(unsigned long nTimeElapsed)
     {
         m_pSoundSource->SetPosition(pObject->m_vPosition, 0.0f);
     }
-    if (m_bCessationDone)
+    if (m_bFading)
     {
         if (!m_bSelfIlluminationPulseDone)
         {

@@ -39,7 +39,7 @@ void AurGrassClearInfo()
 // PC 0x004D2EB0 GOG 0x004D2FF0 Xbox 0x002E9570
 void CAurTriangleBin::FinishGeometry()
 {
-    m_vMaximum = (m_vBoundingBoxMinimum + m_vBoundingBoxMaximum) / 2.0f;
+    m_vCenter = (m_vBoundingBoxMinimum + m_vBoundingBoxMaximum) / 2.0f;
     m_fRadius = magnitude(m_vBoundingBoxMinimum - m_vBoundingBoxMaximum) * 0.5f;
 }
 // PC 0x004D2F40 GOG 0x004D3080 Xbox 0x002E94E0
@@ -551,7 +551,7 @@ void CAurTriangleBin::AddTriangle(const MaxFace& face, PartTriMesh* pTriMesh,
         m_vBoundingBoxMaximum = VectorMax(m_vBoundingBoxMaximum, v1);
         m_vBoundingBoxMinimum = VectorMin(m_vBoundingBoxMinimum, v2);
         m_vBoundingBoxMaximum = VectorMax(m_vBoundingBoxMaximum, v2);
-        m_vMaximum = (m_vBoundingBoxMinimum + m_vBoundingBoxMaximum) * 0.5f;
+        m_vCenter = (m_vBoundingBoxMinimum + m_vBoundingBoxMaximum) * 0.5f;
     }
 }
 // PC 0x004D4F60 GOG 0x004D50A0 Xbox 0x002EB390
@@ -731,7 +731,7 @@ void CAurTriangleBin::CreateArrays()
             Vector vTopLeft(-0.5f * fQuadSize, 0.0f, fQuadSize);
             MaxFace* pFace = m_lstTriangles[i].m_pFace;
             PartTriMesh* pTriMesh = m_lstTriangles[i].m_pTriMesh;
-            MdlNodeTriMesh* pNode = pTriMesh->m_pNode->AsMdlNodeTriMesh();
+            MdlNodeTriMesh* pNode = pTriMesh->m_pMdlNode->AsMdlNodeTriMesh();
             Vector vLight;
             unsigned char nRed = 0, nGreen = 0, nBlue = 0, nAlpha = 127;
             for (int j = 0; j < nGrass; ++j)
@@ -1007,7 +1007,7 @@ void CAurTriangleBin::CreateArrays()  // Xbox 0x002EBA20
                 ((((int)(pFace->m_vNormal.m_fZ * 511.0f) << 11) |
                   ((int)(pFace->m_vNormal.m_fY * 1023.0f) & 0x7ff)) << 11) |
                 ((int)(pFace->m_vNormal.m_fX * 1023.0f) & 0x7ff);
-            MdlNodeTriMesh* pNode = pTriMesh->m_pNode->AsMdlNodeTriMesh();
+            MdlNodeTriMesh* pNode = pTriMesh->m_pMdlNode->AsMdlNodeTriMesh();
             Vector vLight(0.0f, 0.0f, 0.0f);
             unsigned char nRed = 0, nGreen = 0, nBlue = 0, nAlpha = 127;
             for (int j = 0; j < nGrass; ++j)

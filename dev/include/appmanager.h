@@ -41,7 +41,7 @@ public:
     CObjectTableManager* m_pObjectTableManager;
     CObjectTableManager* m_pServerObjectTableManager;
     CSWReentrantServerStats* m_pReentrantServerStats;
-    unsigned long m_nAppId;
+    unsigned long m_nApplicationId;
     BOOL m_bServerWasPaused;
 #ifdef _XBOX
     unsigned char GetCodeWord();

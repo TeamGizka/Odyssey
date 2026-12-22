@@ -48,8 +48,8 @@ CSWLevelStats::~CSWLevelStats()
         m_pSkillRankChanges = NULL;
     }
     m_lstFeats.SetSize(0);
-    m_lstSpellsAdded[0].SetSize(0);
-    m_lstSpellsRemoved[0].SetSize(0);
+    m_pAddedKnownSpellList[0].SetSize(0);
+    m_pRemovedKnownSpellList[0].SetSize(0);
 }
 
 // Dead code: not in the PC executable

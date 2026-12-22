@@ -40,7 +40,7 @@ CSWMessage::CSWMessage()
 {
     m_pWriteBuffer = new unsigned char[DEFAULT_WRITE_BUFFER_SIZE];
     m_nWriteIndex = 0;
-    m_bWritingMessage = FALSE;
+    m_bInWriteMessage = FALSE;
     m_pReadBuffer = NULL;
     m_nReadBufferSize = 0;
     m_nReadIndex = 0;
@@ -312,8 +312,8 @@ void CSWMessage::WriteVOIDPtr(void* pValue, int nBytes)
 BOOL CSWMessage::GetWriteMessage(unsigned char** ppBuffer, unsigned long* pnSize)
 {
     int bRet = TRUE;
-    EXOXBOXASSERT(m_bWritingMessage);
-    m_bWritingMessage = FALSE;
+    EXOXBOXASSERT(m_bInWriteMessage);
+    m_bInWriteMessage = FALSE;
     *pnSize = m_nWriteIndex;
 
     if (m_nWriteIndex == 0)
@@ -417,7 +417,7 @@ void CSWMessage::SetReadMessage(unsigned char* pBuffer, unsigned long nSize,
     m_pReadBuffer = pBuffer;
     m_nReadBufferSize = nSize;
     m_nReadIndex = 0;
-    m_nRecipient = nRecipient;
+    m_dwPlayerID = nRecipient;
     m_nMsgType = nMsgType;
     m_nReadFragmentsBufferSize = 0;
     m_nReadFragmentsIndex = 0;
@@ -729,10 +729,10 @@ void CSWMessage::CreateWriteMessage(unsigned long nMsgLen,
                                     unsigned long nRecipient, int nMsgType)
 {
     m_nMsgType = nMsgType;
-    m_nRecipient = nRecipient;
-    EXOXBOXASSERT(m_bWritingMessage != 1);
+    m_dwPlayerID = nRecipient;
+    EXOXBOXASSERT(m_bInWriteMessage != 1);
     nMsgLen += 3;
-    m_bWritingMessage = TRUE;
+    m_bInWriteMessage = TRUE;
     m_nWriteIndex = 3;
 
     if (m_nWriteBufferSize < nMsgLen)

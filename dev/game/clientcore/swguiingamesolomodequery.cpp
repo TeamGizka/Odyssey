@@ -27,9 +27,9 @@ void CSWGuiInGameSoloModeQuery::Draw(float fElapsed)
     if (g_pAppManager->m_pClientExoApp->GetModule() != 0)
     {
         CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
-        if (pModule->m_pInfo != 0)
+        if (pModule->m_pArea != 0)
         {
-            pServerArea = pModule->m_pInfo->GetServerArea();
+            pServerArea = pModule->m_pArea->GetServerArea();
         }
     }
 

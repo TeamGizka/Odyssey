@@ -259,7 +259,7 @@ public:
     BOOL m_bSelfIlluminationPulseDone;
     BOOL m_bAlphaDone;
     BOOL m_bFOVDone;
-    BOOL m_bCessationDone;
+    BOOL m_bFading;
     BOOL m_bVisualEffectStopped;
     BOOL m_bVisualEffectDone;
     unsigned short m_nVisualEffect;
@@ -269,7 +269,7 @@ public:
     float m_fAlpha;
     float m_fAlphaTarget;
     BOOL m_bLightSourceDynamic;
-    unsigned char m_nEffectType;
+    unsigned char m_nPriority;
     char m_HardCodedEffectClass;
     BOOL m_bLightSourceShadows;
     BOOL m_bLightSourceApplied;

@@ -14,11 +14,11 @@ CSWCAnimBaseHead::CSWCAnimBaseHead()
 {
     m_pHeadModel = NULL;
     m_nAnimationType = ANIMATION_TYPE_HEAD;
-    m_cReplacedTexture = "";
+    m_resHeadTexture = "";
     m_bTextureReplaced = FALSE;
-    m_nPartCount = 0;
+    m_nHeadPaletteCount = 0;
     m_nPartStart = 0;
-    memset(m_aParts, 0, sizeof(m_aParts));
+    memset(m_anHeadPalette, 0, sizeof(m_anHeadPalette));
     m_cEnvMap = "";
     m_nEnvMapType = 0;
     m_nHeadItem = OBJECT_INVALID;
@@ -71,7 +71,7 @@ BOOL CSWCAnimBaseHead::LoadModel(const CResRef& cModel, unsigned char nModel)
         {
             return FALSE;
         }
-        m_cReplacedTexture = cModel;
+        m_resHeadTexture = cModel;
         m_bTextureReplaced = FALSE;
         m_pHeadModel->AttachToObject(m_pModel, "HEADHOOK", Gob::ATTACH_NORMAL);
         return TRUE;
@@ -95,7 +95,7 @@ BOOL CSWCAnimBaseHead::ReplaceTexture(const CResRef& cOld, const CResRef& cNew,
     }
     if (bSave != FALSE)
     {
-        m_cReplacedTexture = cNew;
+        m_resHeadTexture = cNew;
         m_bTextureReplaced = FALSE;
     }
     return CSWCAnimBaseTW::ReplaceTexture(cOld, cNew, bSave);
@@ -120,7 +120,7 @@ BOOL CSWCAnimBaseHead::ReplaceTexture(unsigned char nModel, const CResRef& cOld,
         m_pHeadModel->ReplaceTexture(sOld, sNew);
         if (bSave != FALSE)
         {
-            m_cReplacedTexture = cNew;
+            m_resHeadTexture = cNew;
             m_bTextureReplaced = FALSE;
         }
         return TRUE;
@@ -149,11 +149,11 @@ BOOL CSWCAnimBaseHead::ReplaceTexture(unsigned char nModel, const CResRef& cOld,
         m_pHeadModel->ReplaceTexture(sOld, sNew, nCount, pParts, nStart);
         if (bSave != FALSE)
         {
-            m_cReplacedTexture = cNew;
+            m_resHeadTexture = cNew;
             m_bTextureReplaced = TRUE;
-            m_nPartCount = (unsigned char)nCount;
+            m_nHeadPaletteCount = (unsigned char)nCount;
             m_nPartStart = (unsigned char)nStart;
-            memcpy(m_aParts, &pParts[nStart], nCount * 2);
+            memcpy(m_anHeadPalette, &pParts[nStart], nCount * 2);
         }
         return TRUE;
     }
@@ -179,11 +179,11 @@ BOOL CSWCAnimBaseHead::ReplaceTexture(const CResRef& cOld, const CResRef& cNew,
     }
     if (bSave != FALSE)
     {
-        m_cReplacedTexture = cNew;
+        m_resHeadTexture = cNew;
         m_bTextureReplaced = TRUE;
-        m_nPartCount = (unsigned char)nCount;
+        m_nHeadPaletteCount = (unsigned char)nCount;
         m_nPartStart = (unsigned char)nStart;
-        memcpy(m_aParts, &pParts[nStart], nCount * 2);
+        memcpy(m_anHeadPalette, &pParts[nStart], nCount * 2);
     }
     return CSWCAnimBaseTW::ReplaceTexture(cOld, cNew, nCount, pParts, bSave,
                                           nStart);
@@ -195,8 +195,8 @@ BOOL CSWCAnimBaseHead::RestoreTexture()
     {
         if (m_bTextureReplaced != FALSE)
         {
-            ReplaceTexture(ANIM_MODEL_HEAD, "", m_cReplacedTexture,
-                           m_nPartCount, m_aParts, 0, m_nPartStart);
+            ReplaceTexture(ANIM_MODEL_HEAD, "", m_resHeadTexture,
+                           m_nHeadPaletteCount, m_anHeadPalette, 0, m_nPartStart);
         }
         else
         {
@@ -214,8 +214,8 @@ BOOL CSWCAnimBaseHead::RestoreTexture(unsigned char nModel)
         {
             if (m_bTextureReplaced != FALSE)
             {
-                ReplaceTexture(ANIM_MODEL_HEAD, "", m_cReplacedTexture,
-                               m_nPartCount, m_aParts, 0, m_nPartStart);
+                ReplaceTexture(ANIM_MODEL_HEAD, "", m_resHeadTexture,
+                               m_nHeadPaletteCount, m_anHeadPalette, 0, m_nPartStart);
                 return TRUE;
             }
             m_pHeadModel->RestoreTexture();

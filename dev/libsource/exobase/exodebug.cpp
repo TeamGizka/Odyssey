@@ -18,7 +18,7 @@ void EXOFREE(void* pMemory, const char* szFile, int nLine)
 // PC 0x006356E0 GOG 0x006355D0 Xbox 0x00149C90
 CExoDebug::CExoDebug()
 {
-    m_pInternal = new CExoDebugInternal;
+    m_pcExoDebugInternal = new CExoDebugInternal;
     m_bEnabled = 0;
 }
 
@@ -39,27 +39,27 @@ void CExoDebug::FlushLogFile()
 // PC 0x00635750 GOG 0x00635640 Xbox 0x00149CD0
 void CExoDebug::FlushScriptLogFile()
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->FlushScriptLogFile();
+        m_pcExoDebugInternal->FlushScriptLogFile();
     }
 }
 
 // Dead code: not in the PC executable
 void CExoDebug::FlushResourcesLogFile()  // Xbox 0x00149CD0
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->FlushResourcesLogFile();
+        m_pcExoDebugInternal->FlushResourcesLogFile();
     }
 }
 
 // Dead code: not in the PC executable
 void CExoDebug::FlushVOTestFile()  // Xbox 0x00149CD0
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->FlushVOTestFile();
+        m_pcExoDebugInternal->FlushVOTestFile();
     }
 }
 
@@ -89,17 +89,17 @@ unsigned long CExoDebug::GetCurrentMemoryAllocations()
 // PC 0x00635760 GOG 0x00635650 Xbox 0x00149CE0
 void CExoDebug::OpenLogFiles(const CExoString& path)
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->OpenLogFiles(path);
+        m_pcExoDebugInternal->OpenLogFiles(path);
     }
 }
 // PC 0x00635770 GOG 0x00635660 Xbox 0x00149CF0
 void CExoDebug::Warning(int line, char* file, const char* message)
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->Warning(line, file, message);
+        m_pcExoDebugInternal->Warning(line, file, message);
     }
 }
 
@@ -116,9 +116,9 @@ void CExoDebug::WriteToLogFile(const CExoString& text)
 // Dead code: not in the PC executable
 void CExoDebug::WriteToResourcesLogFile(const CExoString& text)
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->WriteToResourcesLogFile(text);
+        m_pcExoDebugInternal->WriteToResourcesLogFile(text);
     }
 }
 
@@ -130,18 +130,18 @@ void CExoDebug::WriteToSoundLogFile(const CExoString& text)
 // Dead code: not in the PC executable
 void CExoDebug::WriteToResourceTrackingFile(const CExoString& text)
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->WriteToResourceTrackingFile(text);
+        m_pcExoDebugInternal->WriteToResourceTrackingFile(text);
     }
 }
 
 // Dead code: not in the PC executable
 void CExoDebug::WriteToVOTestFile(const CExoString& text)
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->WriteToVOTestFile(text);
+        m_pcExoDebugInternal->WriteToVOTestFile(text);
     }
 }
 
@@ -149,9 +149,9 @@ void CExoDebug::WriteToVOTestFile(const CExoString& text)
 void CExoDebug::WriteResourceToScreen(const CExoString& text, int nColumn,
                                       int nRow, float fDuration)
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->WriteResourceToScreen(text, nColumn, nRow, fDuration);
+        m_pcExoDebugInternal->WriteResourceToScreen(text, nColumn, nRow, fDuration);
     }
 }
 
@@ -160,9 +160,9 @@ void CExoDebug::Assert(int line, char* file, const char* message)
 {
     CExoString sAssert;
 
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->Assert(line, file, message);
+        m_pcExoDebugInternal->Assert(line, file, message);
     }
 
     if (message == NULL)
@@ -181,26 +181,26 @@ void CExoDebug::Assert(int line, char* file, const char* message)
 // PC 0x00635780 GOG 0x00635670 Xbox 0x00149D00
 void CExoDebug::GetCurrentTimestamp(CExoString& timestamp)
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->GetCurrentTimestamp(timestamp);
+        m_pcExoDebugInternal->GetCurrentTimestamp(timestamp);
     }
 }
 // PC 0x00635790 GOG 0x00635680 Xbox 0x00149D10
 void CExoDebug::WriteToScriptLogFile(const CExoString& text)
 {
-    if (m_pInternal)
+    if (m_pcExoDebugInternal)
     {
-        m_pInternal->WriteToScriptLogFile(text);
+        m_pcExoDebugInternal->WriteToScriptLogFile(text);
     }
 }
 // PC 0x006357A0 GOG 0x00635690 Xbox 0x00149D20
 CExoDebug::~CExoDebug()
 {
-    if (m_pInternal != NULL)
+    if (m_pcExoDebugInternal != NULL)
     {
-        delete m_pInternal;
-        m_pInternal = NULL;
+        delete m_pcExoDebugInternal;
+        m_pcExoDebugInternal = NULL;
     }
 }
 

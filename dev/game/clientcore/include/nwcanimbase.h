@@ -236,7 +236,7 @@ public:
     unsigned char m_nPaletteCount;
     unsigned char m_nPaletteOffset;
     unsigned short m_nPaletteMask;
-    CResRef m_resLoadedModel;
+    CResRef m_resTexture;
     BOOL m_bPaletteReplaced;
     CResRef m_resEnvMap;
     BOOL m_bEnvMap;
@@ -371,10 +371,10 @@ public:
                                                 float fBlend);
 
     unsigned short m_aTailPalette[10];
-    unsigned char m_nTailColor;
+    unsigned char m_nTailPaletteCount;
     unsigned char m_nTailPaletteStart;
     unsigned short m_aWingsPalette[10];
-    unsigned char m_nWingsColor;
+    unsigned char m_nWingsPaletteCount;
     unsigned char m_nWingsPaletteStart;
     CResRef m_sTailTexture;
     BOOL m_bTailTextureChanged;

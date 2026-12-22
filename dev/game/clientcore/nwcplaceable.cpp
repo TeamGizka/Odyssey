@@ -64,8 +64,8 @@ void CSWCPlaceable::AnimationUpdate()
 
     if (AnimationFireAndForget(m_nCurrentAnimation) == 1)
     {
-        m_nAnimationTimer -= m_nTimeDelta;
-        if (m_nAnimationTimer < 0)
+        m_nFireForgetTimeLeft -= m_nTimeDelta;
+        if (m_nFireForgetTimeLeft < 0)
         {
             SetAnimation(GetLoopingAnimation(), 0, 0);
         }
@@ -99,7 +99,7 @@ void CSWCPlaceable::AnimationUpdate()
                 m_bPlayedOutOfPlace = TRUE;
             }
             m_pAnimBase->SetAnimation(nAnimation, fSpeed, 1, 0.0f);
-            m_nAnimationTimer = nLength;
+            m_nFireForgetTimeLeft = nLength;
             RemoveTopFireForgetAnimation();
 
             if (nAnimation == PLACEABLE_ANIMATION_CLIENT_OPEN ||
@@ -289,7 +289,7 @@ BOOL CSWCPlaceable::LoadLight()
     CSWCArea* pArea = NULL;
     if (g_pAppManager->GetClientExoApp()->GetModule() != NULL)
     {
-        pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo;
+        pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
         if (pArea != NULL)
         {
             m_pLight = pArea->GetPlaceableObjectLight(GetId());
@@ -390,9 +390,9 @@ void CSWCPlaceable::UnloadLight()
     if (g_pAppManager->GetClientExoApp()->GetModule() != NULL)
     {
         CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-        if (pModule->m_pInfo != NULL)
+        if (pModule->m_pArea != NULL)
         {
-            pModule->m_pInfo->RemovePlaceableObjectLight(m_nId, 0);
+            pModule->m_pArea->RemovePlaceableObjectLight(m_nId, 0);
         }
     }
     if (m_pLight != NULL)
@@ -663,7 +663,7 @@ void CSWCPlaceable::AIUpdate()
     {
         CClientAIMaster* pAIMaster =
             g_pAppManager->m_pClientExoApp->GetClientAIMaster();
-        pAIMaster->m_aiList.RemoveObject(this);
+        pAIMaster->m_lstObjects.RemoveObject(this);
         CGameObject* pGameObject;
         unsigned long nId = m_nId;
         pClient = g_pAppManager->m_pClientExoApp;

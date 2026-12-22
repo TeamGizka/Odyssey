@@ -415,7 +415,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
     {
         return FALSE;
     }
-    CSWCArea* pArea = pModule->m_pInfo;
+    CSWCArea* pArea = pModule->m_pArea;
     if (pArea == NULL)
     {
         return FALSE;
@@ -2545,7 +2545,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
             if (MessageReadOverflow(1))
                 return 0;
             if (bCustomName == FALSE)
-                sObjectName = g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->GetNameText();
+                sObjectName = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->GetNameText();
             CSWCCMessageData* pMessage = new CSWCCMessageData;
             pMessage->SetString(0, sObjectName);
             g_pAppManager->GetClientExoApp()->AddFeedbackMessage(nFeedback, pMessage, "");
@@ -2566,7 +2566,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
             if (MessageReadOverflow(1))
                 return 0;
             if (bCustomName == FALSE)
-                sObjectName = g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->GetNameText();
+                sObjectName = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->GetNameText();
             CSWCCMessageData* pMessage = new CSWCCMessageData;
             pMessage->SetObjectID(0, oidObject);
             pMessage->SetString(0, sObjectName);
@@ -3563,7 +3563,7 @@ CSWCItem* CSWCMessage::CreateItem(unsigned long nBaseItem,
     {
         return NULL;
     }
-    CSWBaseItem* pBaseItem = g_pRules->m_pBaseItems->GetBaseItem(nBaseItem);
+    CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
     if (pBaseItem == NULL)
     {
         return NULL;
@@ -3710,9 +3710,9 @@ int CSWCMessage::HandleServerToPlayerArea(unsigned char nMinor)
         BOOL bEnabled = ReadBOOL();
         unsigned char nChance = ReadBYTE(8);
         CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
-        if (pModule && pModule->m_pInfo)
+        if (pModule && pModule->m_pArea)
         {
-            CSWCArea* pArea = pModule->m_pInfo;
+            CSWCArea* pArea = pModule->m_pArea;
             if (bEnabled)
             {
                 pArea->StartWeather(nWeather);
@@ -3735,7 +3735,7 @@ int CSWCMessage::HandleServerToPlayerArea(unsigned char nMinor)
         CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
         if (pModule)
         {
-            pModule->m_pInfo->ApplyFireAndForgetVisualEffect(nEffect, vPosition);
+            pModule->m_pArea->ApplyFireAndForgetVisualEffect(nEffect, vPosition);
             return 1;
         }
         break;
@@ -3748,7 +3748,7 @@ int CSWCMessage::HandleServerToPlayerArea(unsigned char nMinor)
             ClearReadMessage();
             return 0;
         }
-        CSWCArea* pArea = pModule->m_pInfo;
+        CSWCArea* pArea = pModule->m_pArea;
         CAurCamera* pCamera = pModule->m_pModuleCamera;
         if (!pArea || !pCamera)
         {
@@ -3788,7 +3788,7 @@ int CSWCMessage::HandleServerToPlayerArea(unsigned char nMinor)
             }
             g_pAppManager->m_pClientExoApp->GetModule()->Update(0.00000001f);
             SetClearColor("0 0 0");
-            g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+            g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
             g_pAppManager->m_pClientExoApp->GetWorldTimer()->
                 GetSnapshotTimeDifference();
         }
@@ -3914,7 +3914,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Add()
         pCreature->m_bVisibilityUpdated = TRUE;
     }
     pClientExoApp = g_pAppManager->m_pClientExoApp;
-    CSWCArea* pArea = pClientExoApp->GetModule()->m_pInfo;
+    CSWCArea* pArea = pClientExoApp->GetModule()->m_pArea;
     if (bExisting == FALSE)
     {
         pClientExoApp = g_pAppManager->m_pClientExoApp;
@@ -3999,7 +3999,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_VisEffect()
             pDummy->m_nCameraFollowDelay = 0;
             if (pDummy->LoadModel("c_dummy", CSWCObject::MODEL_SLOT_DEFAULT, 0))
             {
-                CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo;
+                CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
                 if (pArea != NULL)
                 {
                     if (!g_pAppManager->GetClientExoApp()->GetGameObjectArray()->AddInternalObject(oidDummy, pDummy, 0))
@@ -4038,7 +4038,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_VisEffect()
             pDummy->m_nCameraFollowDelay = 0;
             if (pDummy->LoadModel("c_dummy", CSWCObject::MODEL_SLOT_DEFAULT, 0))
             {
-                CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo;
+                CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
                 if (pArea != NULL)
                 {
                     if (g_pAppManager->GetClientExoApp()->GetGameObjectArray()->AddInternalObject(oidDummy, pDummy, 0) != CGameObjectArray::SUCCESS)
@@ -4087,7 +4087,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_VisEffect()
             pDummy->m_nCameraFollowDelay = 0;
             if (pDummy->LoadModel("c_dummy", CSWCObject::MODEL_SLOT_DEFAULT, 0))
             {
-                CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo;
+                CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
                 if (pArea != NULL)
                 {
                     if (g_pAppManager->GetClientExoApp()->GetGameObjectArray()->AddInternalObject(oidDummy, pDummy, 0) != CGameObjectArray::SUCCESS)
@@ -4159,8 +4159,8 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_ControlObject(
         {
             pModule->SetCameraFollow(pCreature->m_nId, 1);
         }
-        if (pApp->GetModule()->m_pInfo != NULL &&
-            (pApp->GetModule()->m_pInfo->m_nFlags & CSWArea::AREA_FLAG_HEAT_SHIMMER))
+        if (pApp->GetModule()->m_pArea != NULL &&
+            (pApp->GetModule()->m_pArea->m_nFlags & CSWArea::AREA_FLAG_HEAT_SHIMMER))
         {
             Vector vOffset;
             pCreature->AddVisualEffect(VFX_ARD_HEAT_SHIMMER, 0,
@@ -5247,7 +5247,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
             pCreature->m_nWeaponOverlayState = nOverlayState;
             pCreature->m_nReadyAnimationState = nReadyState;
             pCreature->m_nMovementFlags = nMovementFlags;
-            pCreature->m_nHostile = nHostile;
+            pCreature->m_nReputationToPlayer = nHostile;
             pCreature->m_oidCombatTarget = oidTarget;
             pCreature->SetCombatState(bCombatState);
             if (bCombatState && pCreature->m_bInParty &&
@@ -5887,7 +5887,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_CharacterSheet()
             pNode->m_nWeaponWield = nWeaponWield;
             pNode->m_nVersusRace = nVersusRace;
             pNode->m_nVersusGoodEvil = nVersusGoodEvil;
-            pInfo->m_lstAttacks.Add(pNode);
+            pInfo->m_pAttackList.Add(pNode);
         }
         nNodes = ReadBYTE(8);
         for (nNode = 0; nNode < nNodes; ++nNode)
@@ -5905,7 +5905,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_CharacterSheet()
             pNode->m_nWeaponWield = nWeaponWield;
             pNode->m_nVersusRace = nVersusRace;
             pNode->m_nVersusGoodEvil = nVersusGoodEvil;
-            pInfo->m_lstDamage.Add(pNode);
+            pInfo->m_pDamageList.Add(pNode);
         }
         pStats->SetCombatInformation(pInfo);
     }
@@ -5987,7 +5987,7 @@ BOOL CSWCMessage::HandleServerToPlayerDoorUpdate_Add()
     BOOL bVisibleModel = TRUE;
     CGameObjectArray* pGameObjectArray =
         g_pAppManager->GetClientExoApp()->GetGameObjectArray();
-    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     unsigned long oidDoor = ReadOBJECTIDClient();
     BOOL bStatic = ReadBOOL();
     unsigned char nAppearanceType = ReadBYTE(8);
@@ -6197,7 +6197,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Add()
         return FALSE;
     }
 
-    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     CSWCPlaceable* pPlaceable = g_pAppManager->GetClientExoApp()
         ->GetPlaceableByGameObjectID(oidPlaceable);
     if (pPlaceable == NULL)
@@ -6252,7 +6252,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Add()
             pPlaceable->SetLoopingAnimation(pCorpse->GetLoopingAnimation());
             CClientAIMaster* pAIMaster =
                 g_pAppManager->GetClientExoApp()->GetClientAIMaster();
-            pAIMaster->m_aiList.RemoveObject(pCorpse);
+            pAIMaster->m_lstObjects.RemoveObject(pCorpse);
             CGameObject* pObject;
             if (g_pAppManager->GetClientExoApp()->GetGameObjectArray()
                     ->Delete(pCorpse->GetId(), &pObject) == CGameObjectArray::SUCCESS &&
@@ -6878,7 +6878,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemAppearance(
     }
     *pnModelVariation = ReadBYTE(8);
     unsigned long nBaseItem = *pnBaseItem;
-    if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_nModelType == 1)
+    if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nModelType == 1)
     {
         *pnBodyVariation = ReadBYTE(8);
         *pnTextureVariation = ReadBYTE(8);
@@ -6903,13 +6903,13 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(int nMode, CSWCItem** ppIte
     }
     HandleServerToPlayerItemAppearance(&nBaseItem, &nModelVariation,
                                      &nBodyVariation, &nTextureVariation);
-    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetClientExoApp()->GetGameObjectArray();
     if (pObjectArray->GetGameObject(oidItem, &pObject) == CGameObjectArray::SUCCESS)
     {
         CSWCItem* pItem = pObject->AsSWCItem();
-        pItem->m_bInContainer = FALSE;
+        pItem->m_bInRepository = FALSE;
         CSWBaseItem* pBaseItem =
             g_pRules->GetBaseItemArray()->GetBaseItem(pItem->GetBaseItemType());
         if (pBaseItem != NULL &&
@@ -7067,7 +7067,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Update(
     {
         return FALSE;
     }
-    pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
+    pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
     pItem->AttachToScene(pArea->m_pScene);
     pItem->SetArea(pArea);
     return TRUE;
@@ -7400,7 +7400,7 @@ BOOL CSWCMessage::HandleServerToPlayerTriggerUpdate_Add()
     }
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetClientExoApp()->GetGameObjectArray();
-    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo;
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     CSWCTrigger* pTrigger = new CSWCTrigger;
     if (bTrap != FALSE)
     {
@@ -7717,7 +7717,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiContainer()
         pItem = pNewItem;
         pItem->m_nContainerSlot = nSlot;
         pItem->m_nContainerType = nContainerType;
-        pNewItem->m_bInContainer = TRUE;
+        pNewItem->m_bInRepository = TRUE;
         return TRUE;
     }
     else if (nMode == 'U')
@@ -7909,11 +7909,11 @@ int CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
                                                  sImpactSoundColumn,
                                                  &sImpactSound);
 #ifdef _XBOX
-            pProjectile->m_cProjectileSound = static_cast<const CResRef&>(sImpactSound.CStr());
+            pProjectile->m_cImpactSound = static_cast<const CResRef&>(sImpactSound.CStr());
 #else
             {
                 CResRef cImpactSound(sImpactSound.CStr());
-                pProjectile->m_cProjectileSound = cImpactSound;
+                pProjectile->m_cImpactSound = cImpactSound;
             }
 #endif
 
@@ -8003,9 +8003,9 @@ int CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
             }
 
             CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-            if (pModule != NULL && pModule->m_pInfo != NULL)
+            if (pModule != NULL && pModule->m_pArea != NULL)
             {
-                CAurScene* pScene = pModule->m_pInfo->m_pScene;
+                CAurScene* pScene = pModule->m_pArea->m_pScene;
                 pProjectile->AttachToScene(pScene);
                 pAmmunitionTypes->GetCExoStringEntry(
                     nAmmunitionType, "MuzzleFlash", &sMuzzleFlash);
@@ -8201,9 +8201,9 @@ BOOL CSWCMessage::HandleServerToPlayerSafeProjectileSpell()
                         pProjectile->SetOrientation(Vector(0.0f, 1.0f, 1.0f));
                     }
                     CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-                    if (pModule != NULL && pModule->m_pInfo != NULL)
+                    if (pModule != NULL && pModule->m_pArea != NULL)
                     {
-                        CAurScene* pScene = pModule->m_pInfo->m_pScene;
+                        CAurScene* pScene = pModule->m_pArea->m_pScene;
                         pProjectile->AttachToScene(pScene);
                     }
                     pProjectile->SetDesiredPositionTimer(nProjectileTime);
@@ -8226,9 +8226,9 @@ BOOL CSWCMessage::HandleServerToPlayerSafeProjectileSpell()
                                 pExtra->SetPosition(Vector(vProjectileStart.m_fX, vProjectileStart.m_fY, vProjectileStart.m_fZ));
                                 pExtra->SetOrientation(vOrientation);
                                 pModule = g_pAppManager->GetClientExoApp()->GetModule();
-                                if (pModule != NULL && pModule->m_pInfo != NULL)
+                                if (pModule != NULL && pModule->m_pArea != NULL)
                                 {
-                                    CAurScene* pScene = pModule->m_pInfo->m_pScene;
+                                    CAurScene* pScene = pModule->m_pArea->m_pScene;
                                     pExtra->AttachToScene(pScene);
                                 }
                                 pExtra->SetDesiredPositionTimer(nProjectileTime);
@@ -8345,7 +8345,7 @@ BOOL CSWCMessage::HandleServerToPlayerAreaOfEffectUpdate_Add()
     {
         return FALSE;
     }
-    pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
+    pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
     pAreaOfEffect->SetId(oidObject);
     pAreaOfEffect->SetArea(pArea);
     pAreaOfEffect->m_oidCreator = oidCreator;
@@ -9657,7 +9657,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
             }
             if (nType == 'S')
             {
-                if (pCreature->m_pSpellLikeAbilities == NULL)
+                if (pCreature->m_pSpellLikeAbilityList == NULL)
                 {
                     pCreature->CreateNewSpellLikeAbilityList();
                 }
@@ -9666,7 +9666,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
                 {
                     return FALSE;
                 }
-                pCreature->m_pSpellLikeAbilities->SetSize(nSize);
+                pCreature->m_pSpellLikeAbilityList->SetSize(nSize);
             }
             else if (nType == 'U')
             {
@@ -9678,10 +9678,10 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
                 {
                     return FALSE;
                 }
-                (*pCreature->m_pSpellLikeAbilities)[nIndex].m_nCasterLevel =
+                (*pCreature->m_pSpellLikeAbilityList)[nIndex].m_nCasterLevel =
                     nCasterLevel;
-                (*pCreature->m_pSpellLikeAbilities)[nIndex].m_bReady = bReady;
-                (*pCreature->m_pSpellLikeAbilities)[nIndex].m_nSpell = nSpell;
+                (*pCreature->m_pSpellLikeAbilityList)[nIndex].m_bReady = bReady;
+                (*pCreature->m_pSpellLikeAbilityList)[nIndex].m_nSpell = nSpell;
             }
         }
     }
@@ -10165,7 +10165,7 @@ BOOL CSWCMessage::HandleServerToPlayerMapPinEnabled()
     }
     oidPin = ReadOBJECTIDClient();
     bEnabled = ReadBOOL();
-    pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
+    pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
     pMapPin = pArea->GetMapPin(oidPin, 0);
     if (pMapPin != NULL)
     {
@@ -10192,7 +10192,7 @@ BOOL CSWCMessage::HandleServerToPlayerMapPinReferenceNumber()
         return FALSE;
 
     CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-    CSWCArea* pArea = pModule->m_pInfo;
+    CSWCArea* pArea = pModule->m_pArea;
     CSWCMapPin* pMapPin = new CSWCMapPin;
     pMapPin->SetPosition(vPosition);
     pMapPin->m_sText = sText;
@@ -10240,7 +10240,7 @@ BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Item(unsigned long oidItem)
         return FALSE;
 
     pGui->AppendToMsgBuffer("******************", CGuiInGame::MESSAGE_MASK_DEBUG_INFO, 0);
-    sBaseType = g_pRules->m_pBaseItems
+    sBaseType = g_pRules->m_pBaseItemArray
         ->GetBaseItem(pItem->GetBaseItemType())->GetNameText();
     sMessage = "Name: ";
     sMessage = sMessage + pItem->GetName(0);
@@ -10447,7 +10447,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientMusicPlay()
         return FALSE;
     }
     g_pAppManager->m_pClientExoApp->GetModule()
-        ->m_pInfo->m_pAmbientSound->PlayMusic(bPlay);
+        ->m_pArea->m_pAmbientSound->PlayMusic(bPlay);
     return TRUE;
 }
 // PC 0x006A8FF0 GOG 0x006A8DD0 Xbox 0x000783E0
@@ -10465,7 +10465,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientMusicSetDelay()
         return FALSE;
     }
     g_pAppManager->m_pClientExoApp->GetModule()
-        ->m_pInfo->m_pAmbientSound->SetMusicDelay(nDelay);
+        ->m_pArea->m_pAmbientSound->SetMusicDelay(nDelay);
     return TRUE;
 }
 // PC 0x006A9060 GOG 0x006A8E40 Xbox 0x00078450
@@ -10489,7 +10489,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientMusicChangeTrack()
         return FALSE;
     }
     pModule = g_pAppManager->GetClientExoApp()->GetModule();
-    pArea = pModule->m_pInfo;
+    pArea = pModule->m_pArea;
     if (bDay)
     {
         pArea->m_pAmbientSound->SetMusicDayTrack(nTrack, 0);
@@ -10516,7 +10516,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientBattleMusicPlay()
         return FALSE;
     }
     g_pAppManager->m_pClientExoApp->GetModule()
-        ->m_pInfo->m_pAmbientSound->PlayBattleMusic(bPlay);
+        ->m_pArea->m_pAmbientSound->PlayBattleMusic(bPlay);
     return TRUE;
 }
 // PC 0x006A9150 GOG 0x006A8F30 Xbox 0x00078540
@@ -10534,7 +10534,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientBattleMusicChange()
         return FALSE;
     }
     g_pAppManager->m_pClientExoApp->GetModule()
-        ->m_pInfo->m_pAmbientSound->SetBattleMusicTrack(nTrack);
+        ->m_pArea->m_pAmbientSound->SetBattleMusicTrack(nTrack);
     return TRUE;
 }
 // PC 0x006A91C0 GOG 0x006A8FA0 Xbox 0x000785B0
@@ -10552,7 +10552,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientSoundLoopPlay()
         return FALSE;
     }
     g_pAppManager->m_pClientExoApp->GetModule()
-        ->m_pInfo->m_pAmbientSound->PlayAmbientSound(bPlay);
+        ->m_pArea->m_pAmbientSound->PlayAmbientSound(bPlay);
     return TRUE;
 }
 // PC 0x006A9220 GOG 0x006A9000 Xbox 0x00078610
@@ -10574,7 +10574,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientSoundLoopChange()
         return FALSE;
     }
     pModule = g_pAppManager->GetClientExoApp()->GetModule();
-    pArea = pModule->m_pInfo;
+    pArea = pModule->m_pArea;
     if (bDay)
     {
         pArea->m_pAmbientSound->SetAmbientDayTrack(nTrack);
@@ -10603,7 +10603,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientSoundVolume()
     {
         return FALSE;
     }
-    pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo;
+    pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     if (bDay)
     {
         pArea->m_pAmbientSound->SetAmbientDayVolume(nVolume);
@@ -10783,7 +10783,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemScript_Add()
     unsigned char nTextureVariation;
     HandleServerToPlayerItemAppearance(&nBaseItem, &nModelVariation,
                                       &nBodyVariation, &nTextureVariation);
-    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
+    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
     CGameObjectArray* pObjectArray =
         g_pAppManager->m_pClientExoApp->GetGameObjectArray();
     CGameObject* pObject;
@@ -10808,7 +10808,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemScript_Add()
         pItem = pObject->AsSWCItem();
     }
 
-    pItem->m_bInContainer = FALSE;
+    pItem->m_bInRepository = FALSE;
     pItem->SetObjectVisibilityOnSetArea(pArea);
     pItem->AttachToScene(pArea->m_pScene);
     CClientAIMaster* pAIMaster = g_pAppManager->m_pClientExoApp->GetClientAIMaster();
@@ -10820,7 +10820,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemScript_Add()
         return FALSE;
     }
     int nBaseItemType = pItem->m_nBaseItem;
-    if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItemType)->m_nPartEnvMap)
+    if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItemType)->m_nPartEnvMap)
     {
         pItem->SetEnvMap(CSWCAnimBase::MODEL_SLOT_MAIN, 1, "default");
     }
@@ -10855,7 +10855,7 @@ BOOL CSWCMessage::HandleServerToPlayerDebugInfo(unsigned char nMinor)
             return HandleServerToPlayerDebugInfo_Placeable(oidObject);
         }
     }
-    else if (g_pAppManager->GetClientExoApp()->GetModule()->m_pInfo->m_nId ==
+    else if (g_pAppManager->GetClientExoApp()->GetModule()->m_pArea->m_nId ==
              oidObject)
     {
         return TRUE;

@@ -75,7 +75,7 @@ CExoString CExoAliasListInternal::ResolveFileName(const CExoString& sName,
     {
         return "";
     }
-    if (g_pExoBase->m_pExoAliasList->GetAliasPath(sName, nPos).GetLength() == 0)
+    if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sName, nPos).GetLength() == 0)
     {
         return "";
     }
@@ -90,7 +90,7 @@ CExoString CExoAliasListInternal::ResolveFileName(const CExoString& sName,
         {
             sResult.Format(
                 "%s%s.%s",
-                g_pExoBase->m_pExoAliasList->GetAliasPath(sName, nAliasLength)
+                g_pExoBase->m_pcExoAliasList->GetAliasPath(sName, nAliasLength)
                     .CStr(),
                 sName.CStr() + nPos + 1,
                 g_pExoBase->GetResourceExtension(nResType).CStr());
@@ -99,7 +99,7 @@ CExoString CExoAliasListInternal::ResolveFileName(const CExoString& sName,
         {
             sResult.Format(
                 "%s%s",
-                g_pExoBase->m_pExoAliasList->GetAliasPath(sName, nAliasLength)
+                g_pExoBase->m_pcExoAliasList->GetAliasPath(sName, nAliasLength)
                     .CStr(),
                 sName.CStr() + nPos + 1);
         }
@@ -113,27 +113,27 @@ CExoFileInternal::CExoFileInternal(const CExoString& path,
 {
     CExoString sFileName;
 
-    m_pFile = NULL;
+    m_pFileHandle = NULL;
     sFileName =
-        g_pExoBase->m_pExoAliasList->ResolveFileName(path, resourceType);
-    m_pFile = fopen(sFileName.CStr(), mode.CStr());
+        g_pExoBase->m_pcExoAliasList->ResolveFileName(path, resourceType);
+    m_pFileHandle = fopen(sFileName.CStr(), mode.CStr());
     m_sFileName = sFileName;
 }
 // PC 0x00637320 GOG 0x00637220 Xbox 0x0014CA40
 CExoFileInternal::~CExoFileInternal()
 {
-    if (m_pFile)
+    if (m_pFileHandle)
     {
-        fclose(m_pFile);
-        m_pFile = NULL;
+        fclose(m_pFileHandle);
+        m_pFileHandle = NULL;
     }
 }
 // PC 0x00637350 GOG 0x00637250
 unsigned long CExoFileInternal::GetOffset()
 {
-    if (m_pFile != NULL)
+    if (m_pFileHandle != NULL)
     {
-        return ftell(m_pFile);
+        return ftell(m_pFileHandle);
     }
     return 0;
 }
@@ -142,15 +142,15 @@ unsigned long CExoFileInternal::GetOffset()
 // PC 0x00637370 GOG 0x00637270
 int CExoFileInternal::GetSize()
 {
-    if (m_pFile != NULL)
+    if (m_pFileHandle != NULL)
     {
-        fflush(m_pFile);
-        long lOffset = ftell(m_pFile);
+        fflush(m_pFileHandle);
+        long lOffset = ftell(m_pFileHandle);
         if (lOffset >= 0)
         {
-            fseek(m_pFile, 0, SEEK_END);
-            unsigned long nSize = ftell(m_pFile);
-            fseek(m_pFile, lOffset, SEEK_SET);
+            fseek(m_pFileHandle, 0, SEEK_END);
+            unsigned long nSize = ftell(m_pFileHandle);
+            fseek(m_pFileHandle, lOffset, SEEK_SET);
             return nSize;
         }
     }
@@ -161,22 +161,22 @@ static CExoFileThread g_AsyncFileThread;
 // PC 0x006373D0 GOG 0x006372D0 Xbox 0x0014CAF0
 unsigned long CExoFileInternal::Read(CExoString* text, unsigned long count)
 {
-    if (m_pFile != NULL)
+    if (m_pFileHandle != NULL)
     {
         char* pBuffer = new char[count + 1];
-        unsigned long nBytesRead = fread(pBuffer, 1, count, m_pFile);
+        unsigned long nBytesRead = fread(pBuffer, 1, count, m_pFileHandle);
         if (nBytesRead != count)
         {
-            if (ferror(m_pFile))
+            if (ferror(m_pFileHandle))
             {
                 EXOLOG("CExoFile: read error in %s", m_sFileName.CStr());
-                clearerr(m_pFile);
+                clearerr(m_pFileHandle);
                 return 0;
             }
-            if (feof(m_pFile))
+            if (feof(m_pFileHandle))
             {
                 EXOLOG("CExoFile: unexpected end of %s", m_sFileName.CStr());
-                clearerr(m_pFile);
+                clearerr(m_pFileHandle);
                 return 0;
             }
         }
@@ -191,21 +191,21 @@ unsigned long CExoFileInternal::Read(CExoString* text, unsigned long count)
 unsigned long CExoFileInternal::Read(void* data, unsigned long size,
                                      unsigned long count)
 {
-    if (m_pFile != NULL)
+    if (m_pFileHandle != NULL)
     {
-        unsigned long nRead = fread(data, size, count, m_pFile);
+        unsigned long nRead = fread(data, size, count, m_pFileHandle);
         if (nRead != count)
         {
-            if (ferror(m_pFile))
+            if (ferror(m_pFileHandle))
             {
                 EXOLOG("CExoFile: read error in %s", m_sFileName.CStr());
-                clearerr(m_pFile);
+                clearerr(m_pFileHandle);
                 return 0;
             }
-            if (feof(m_pFile))
+            if (feof(m_pFileHandle))
             {
                 EXOLOG("CExoFile: unexpected end of %s", m_sFileName.CStr());
-                clearerr(m_pFile);
+                clearerr(m_pFileHandle);
                 return 0;
             }
         }
@@ -217,7 +217,7 @@ unsigned long CExoFileInternal::Read(void* data, unsigned long size,
 void CExoFileInternal::ReadAsync(void* data, unsigned long size,
                                  unsigned long count)
 {
-    g_AsyncFileThread.Read(data, size, count, m_pFile);
+    g_AsyncFileThread.Read(data, size, count, m_pFileHandle);
 }
 // PC 0x00637550 GOG 0x00637450
 int CExoFileInternal::ReadAsyncComplete()
@@ -228,9 +228,9 @@ int CExoFileInternal::ReadAsyncComplete()
 // PC 0x00637560 GOG 0x00637460 Xbox 0x0014CC70
 unsigned long CExoFileInternal::Write(const char* text)
 {
-    if (m_pFile != NULL)
+    if (m_pFileHandle != NULL)
     {
-        return fwrite(text, 1, strlen(text), m_pFile);
+        return fwrite(text, 1, strlen(text), m_pFileHandle);
     }
     return 0;
 }

@@ -16,35 +16,35 @@ CFactionManager::CFactionManager()
     m_pFriendly2 = NULL;
     m_pInsane = NULL;
     m_pNeutral = NULL;
-    m_pFactions = new CExoArrayList<CSWSFaction*>(0);
-    m_nNumFactions = 0;
-    m_pReputations = NULL;
+    m_pFactionList = new CExoArrayList<CSWSFaction*>(0);
+    m_nNPCFactionCount = 0;
+    m_pNPCReputations = NULL;
 }
 // PC 0x005AD250 GOG 0x005AD2C0 Xbox 0x002653B0
 CFactionManager::~CFactionManager()
 {
-    if (m_pFactions != NULL)
+    if (m_pFactionList != NULL)
     {
-        for (int i = 0; i < m_pFactions->num; i++)
+        for (int i = 0; i < m_pFactionList->num; i++)
         {
-            CSWSFaction* pFaction = m_pFactions->element[i];
+            CSWSFaction* pFaction = m_pFactionList->element[i];
             if (pFaction != NULL)
             {
                 delete pFaction;
             }
         }
-        delete m_pFactions;
+        delete m_pFactionList;
     }
-    if (m_pReputations != NULL)
+    if (m_pNPCReputations != NULL)
     {
-        delete m_pReputations;
-        m_pReputations = NULL;
+        delete m_pNPCReputations;
+        m_pNPCReputations = NULL;
     }
 }
 // PC 0x005ACB80 GOG 0x005ACBF0 Xbox 0x00264D80
 BOOL CFactionManager::GetIsNPCFaction(int nFaction)
 {
-    return nFaction >= 1 && nFaction <= m_nNumFactions;
+    return nFaction >= 1 && nFaction <= m_nNPCFactionCount;
 }
 // PC 0x005ACBA0 GOG 0x005ACC10 Xbox 0x00264DA0
 void CFactionManager::ResolveFactionName(const CExoString& sName,
@@ -82,13 +82,13 @@ void CFactionManager::ResolveFactionName(const CExoString& sName,
 // PC 0x005ACC70 GOG 0x005ACCE0 Xbox 0x00264E70
 void CFactionManager::DeleteFaction(int nFaction)
 {
-    if (m_pFactions != NULL)
+    if (m_pFactionList != NULL)
     {
-        CSWSFaction* pFaction = m_pFactions->element[nFaction];
+        CSWSFaction* pFaction = m_pFactionList->element[nFaction];
         if (pFaction != NULL)
         {
             delete pFaction;
-            m_pFactions->element[nFaction] = NULL;
+            m_pFactionList->element[nFaction] = NULL;
         }
     }
 }
@@ -121,11 +121,11 @@ int CFactionManager::GetFactionIdByName(const CExoString& sName)
         return 6;
     }
 
-    if (m_pFactions != NULL)
+    if (m_pFactionList != NULL)
     {
-        for (int i = 0; i < m_pFactions->num; i++)
+        for (int i = 0; i < m_pFactionList->num; i++)
         {
-            CSWSFaction* pFaction = m_pFactions->element[i];
+            CSWSFaction* pFaction = m_pFactionList->element[i];
             if (pFaction != NULL && pFaction->m_sName == sName)
             {
                 return i;
@@ -139,9 +139,9 @@ BOOL CFactionManager::SaveReputations(CResGFF* pRes, CResList* pList)
 {
     CResStruct stRep;
     unsigned long nElement = 0;
-    for (int i = 0; i <= m_nNumFactions; i++)
+    for (int i = 0; i <= m_nNPCFactionCount; i++)
     {
-        for (int j = 0; j <= m_nNumFactions; j++)
+        for (int j = 0; j <= m_nNPCFactionCount; j++)
         {
             int nReputation = GetNPCFactionReputation(j, i);
             if (nReputation != 100)
@@ -159,18 +159,18 @@ BOOL CFactionManager::SaveReputations(CResGFF* pRes, CResList* pList)
 // PC 0x005ACCB0 GOG 0x005ACD20 Xbox 0x00264EB0
 CSWSFaction* CFactionManager::GetFaction(int nFaction)
 {
-    if (nFaction < 0 || nFaction >= m_pFactions->num)
+    if (nFaction < 0 || nFaction >= m_pFactionList->num)
     {
         return NULL;
     }
-    return m_pFactions->element[nFaction];
+    return m_pFactionList->element[nFaction];
 }
 // PC 0x005ACCD0 GOG 0x005ACD40 Xbox 0x00264ED0
 void CFactionManager::SetNPCFactionReputation(int nFaction1, int nFaction2,
                                               int nReputation)
 {
-    if (nFaction2 >= 1 && nFaction2 <= m_nNumFactions && nFaction1 >= 0 &&
-        nFaction1 <= m_nNumFactions)
+    if (nFaction2 >= 1 && nFaction2 <= m_nNPCFactionCount && nFaction1 >= 0 &&
+        nFaction1 <= m_nNPCFactionCount)
     {
         if (nReputation > 100)
         {
@@ -180,10 +180,10 @@ void CFactionManager::SetNPCFactionReputation(int nFaction1, int nFaction2,
         {
             nReputation = 0;
         }
-        int nIndex = nFaction1 * m_nNumFactions + nFaction2 - 1;
-        if (nIndex < m_pReputations->num)
+        int nIndex = nFaction1 * m_nNPCFactionCount + nFaction2 - 1;
+        if (nIndex < m_pNPCReputations->num)
         {
-            m_pReputations->element[nIndex] = nReputation;
+            m_pNPCReputations->element[nIndex] = nReputation;
         }
     }
 }
@@ -196,10 +196,10 @@ int CFactionManager::GetNPCFactionReputation(int nFaction1, int nFaction2)
     }
     if (GetIsNPCFaction(nFaction1) || !GetIsNPCFaction(nFaction2))
     {
-        int nIndex = nFaction2 * m_nNumFactions + nFaction1 - 1;
-        if (nIndex >= 0 && nIndex < m_pReputations->num)
+        int nIndex = nFaction2 * m_nNPCFactionCount + nFaction1 - 1;
+        if (nIndex >= 0 && nIndex < m_pNPCReputations->num)
         {
-            return m_pReputations->element[nIndex];
+            return m_pNPCReputations->element[nIndex];
         }
         return 50;
     }
@@ -217,7 +217,7 @@ BOOL CFactionManager::LoadFactions(BOOL bAppend)
 
     if (bAppend)
     {
-        CExoArrayList<CSWSFaction*>* pFactionList = m_pFactions;
+        CExoArrayList<CSWSFaction*>* pFactionList = m_pFactionList;
         i = pFactionList->num;
     }
     for (; i < nNumRows; ++i)
@@ -272,7 +272,7 @@ int CFactionManager::LoadFactionsFromSaveGame(CResGFF* pRes, CResList* pList)
 BOOL CFactionManager::SaveFactions(CResGFF* pRes, CResList* pList)
 {
     CResStruct stFaction;
-    for (int i = 0; i < m_nNumFactions + 1; i++)
+    for (int i = 0; i < m_nNPCFactionCount + 1; i++)
     {
         CSWSFaction* pFaction = GetFaction(i);
         pRes->AddListElement(&stFaction, pList, i);
@@ -287,19 +287,19 @@ BOOL CFactionManager::SaveFactions(CResGFF* pRes, CResList* pList)
 // PC 0x005AD2E0 GOG 0x005AD350 Xbox 0x00265440
 BOOL CFactionManager::LoadReputations()
 {
-    int nEntries = m_nNumFactions * (m_nNumFactions + 1);
+    int nEntries = m_nNPCFactionCount * (m_nNPCFactionCount + 1);
     BOOL bSuccess = TRUE;
 
-    if (m_pReputations != NULL)
+    if (m_pNPCReputations != NULL)
     {
-        delete m_pReputations;
+        delete m_pNPCReputations;
     }
-    m_pReputations = new CExoArrayList<int>(0);
+    m_pNPCReputations = new CExoArrayList<int>(0);
     for (int i = 0; i < nEntries; i++)
     {
-        m_pReputations->Add(100);
+        m_pNPCReputations->Add(100);
     }
-    m_pReputations->SetSize(m_pReputations->num);
+    m_pNPCReputations->SetSize(m_pNPCReputations->num);
 
 #ifdef _XBOX
     CTwoDimArrays* pArraysForRepute = g_pRules->m_p2DArrays;
@@ -353,12 +353,12 @@ void CFactionManager::CreateDefaultFactions()
     m_pNeutral = new CSWSFaction;
     m_pInsane = new CSWSFaction;
 
-    int nEntries = m_nNumFactions * (m_nNumFactions + 1);
-    m_pReputations = new CExoArrayList<int>(0);
-    m_pReputations->Add(0);
+    int nEntries = m_nNPCFactionCount * (m_nNPCFactionCount + 1);
+    m_pNPCReputations = new CExoArrayList<int>(0);
+    m_pNPCReputations->Add(0);
     for (int i = 1; i < nEntries; i++)
     {
-        m_pReputations->Add(100);
+        m_pNPCReputations->Add(100);
     }
-    m_pReputations->SetSize(m_pReputations->num);
+    m_pNPCReputations->SetSize(m_pNPCReputations->num);
 }

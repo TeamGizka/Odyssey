@@ -106,7 +106,7 @@ public:
     void StartAttemptedBind();
 #endif
 
-    CExoInputInternal* m_pExoInputInternal;
+    CExoInputInternal* m_pcExoInputInternal;
 
     static const int INPUTDEVICE_NONE;
     static const int INPUTDEVICE_KEYBOARD;

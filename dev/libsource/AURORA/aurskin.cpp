@@ -601,7 +601,7 @@ void GatherBones(Part* pPart, List<Vector>& tbones, List<Quaternion>& qbones,
 // PC 0x004A31D0 GOG 0x004A3290 Xbox 0x002D2150
 void PartSkin::PostProcess(Part* pRoot)
 {
-    MdlNodeSkin* pNode = (MdlNodeSkin*)m_pNode;
+    MdlNodeSkin* pNode = (MdlNodeSkin*)m_pMdlNode;
     int bTangentSpace = 0;
     List<Part*> lstParts;
 
@@ -985,7 +985,7 @@ void PartSkin::PostProcess(Part* pRoot)
 void RenderSkinned(VertexPrimitiveSkinned* pPrimitive, bool bBumpedOut)
 {
     Part* pPart = pPrimitive->m_pPart;
-    MdlNodeSkin* pNode = (MdlNodeSkin*)pPart->m_pNode;
+    MdlNodeSkin* pNode = (MdlNodeSkin*)pPart->m_pMdlNode;
 
     static List<Quaternion> qbones(0);
     static List<Matrix> rbones(0);
@@ -1051,7 +1051,7 @@ static inline void SkinDebugBone()
 void RenderSkinnedVP(VertexPrimitiveSkinned* pPrimitive)
 {
     PartSkin* pSkin = pPrimitive->m_pPart->AsPartSkin();
-    MdlNodeSkin* pNode = (MdlNodeSkin*)pSkin->m_pNode;
+    MdlNodeSkin* pNode = (MdlNodeSkin*)pSkin->m_pMdlNode;
     if (pNode->m_nTextureCount != 0)
     {
         Gob* pObject = 0;
@@ -1059,7 +1059,7 @@ void RenderSkinnedVP(VertexPrimitiveSkinned* pPrimitive)
         MdlNodeTriMesh* pTriMesh = 0;
         if (pMesh != 0)
         {
-            pTriMesh = (MdlNodeTriMesh*)pSkin->m_pNode;
+            pTriMesh = (MdlNodeTriMesh*)pSkin->m_pMdlNode;
             pObject = pMesh->m_pAurObject;
         }
         bool bHologram = pSkin->m_bHologram;
@@ -2008,7 +2008,7 @@ void RenderSkinnedVP(VertexPrimitiveSkinned* pPrimitive)
 void RenderSkinnedVPBlur(VertexPrimitiveSkinned* pPrimitive)
 {
     PartSkin* pSkin = pPrimitive->m_pPart->AsPartSkin();
-    MdlNodeSkin* pNode = (MdlNodeSkin*)pSkin->m_pNode;
+    MdlNodeSkin* pNode = (MdlNodeSkin*)pSkin->m_pMdlNode;
     if (pNode->m_nTextureCount != 0)
     {
         pSkin->AsPartTriMesh();
@@ -2160,14 +2160,14 @@ void PartSkin::DrawBumpedOutShellVP()  // PC 0x004AA490 GOG 0x004AA550
     VertexPrimitiveSkinned* pPrimitive =
         m_pVertexPrimitive->AsVertexPrimitiveSkinned();
     PartSkin* pSkin = pPrimitive->m_pPart->AsPartSkin();
-    MdlNodeSkin* pNode = (MdlNodeSkin*)pSkin->m_pNode;
+    MdlNodeSkin* pNode = (MdlNodeSkin*)pSkin->m_pMdlNode;
     if (pNode->m_nTextureCount != 0)
     {
         PartTriMesh* pMeshPart = pSkin->AsPartTriMesh();
         MdlNodeTriMesh* pTriMesh = 0;
         if (pMeshPart != 0)
         {
-            pTriMesh = (MdlNodeTriMesh*)pSkin->m_pNode;
+            pTriMesh = (MdlNodeTriMesh*)pSkin->m_pMdlNode;
         }
         pPrimitive->SetupVertexArraysStandard();
         static List<Quaternion> qbones(0);

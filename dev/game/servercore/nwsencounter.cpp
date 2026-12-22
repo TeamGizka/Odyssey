@@ -32,7 +32,7 @@ CEncounterListEntry& CEncounterListEntry::operator=(
 {
     m_cResRef = other.m_cResRef;
     m_fChallengeRating = other.m_fChallengeRating;
-    m_fSpawnPoolCost = other.m_fSpawnPoolCost;
+    m_fCreaturePoints = other.m_fCreaturePoints;
     m_bSpawned = other.m_bSpawned;
     m_bSelected = other.m_bSelected;
     m_bSingleSpawn = other.m_bSingleSpawn;
@@ -58,7 +58,7 @@ void CSWSEncounter::PadOutCreatureCount(CEncounterListEntry* pEntries,
     fCost = 0.0f;
     while (nRemaining > 0)
     {
-        nEntry = m_nSpawnEntryCount - 1;
+        nEntry = m_nNumEncounterListEntries - 1;
         if (nEntry < 0)
         {
             break;
@@ -69,11 +69,11 @@ void CSWSEncounter::PadOutCreatureCount(CEncounterListEntry* pEntries,
                 CExoString sResRef;
 
                 m_pEncounterList[nEntry].m_cResRef.CopyToString(sResRef);
-                if (m_pEncounterList[nEntry].m_fSpawnPoolCost > fCost &&
+                if (m_pEncounterList[nEntry].m_fCreaturePoints > fCost &&
                     (m_pEncounterList[nEntry].m_bSingleSpawn == FALSE ||
                      m_pEncounterList[nEntry].m_bSpawned == 0))
                 {
-                    fCost = m_pEncounterList[nEntry].m_fSpawnPoolCost;
+                    fCost = m_pEncounterList[nEntry].m_fCreaturePoints;
                     break;
                 }
             }
@@ -89,9 +89,9 @@ void CSWSEncounter::PadOutCreatureCount(CEncounterListEntry* pEntries,
         nFirst = 0;
         bFirst = TRUE;
         nSingles = 0;
-        for (nIndex = 0; nIndex < m_nSpawnEntryCount; nIndex++)
+        for (nIndex = 0; nIndex < m_nNumEncounterListEntries; nIndex++)
         {
-            if (m_pEncounterList[nIndex].m_fSpawnPoolCost == fCost)
+            if (m_pEncounterList[nIndex].m_fCreaturePoints == fCost)
             {
                 if (bFirst == TRUE)
                 {
@@ -116,8 +116,8 @@ void CSWSEncounter::PadOutCreatureCount(CEncounterListEntry* pEntries,
                 m_pEncounterList[nPicked].m_bSpawned == 0)
             {
                 pEntries[nCount].m_cResRef = m_pEncounterList[nPicked].m_cResRef;
-                pEntries[nCount].m_fSpawnPoolCost =
-                    m_pEncounterList[nPicked].m_fSpawnPoolCost;
+                pEntries[nCount].m_fCreaturePoints =
+                    m_pEncounterList[nPicked].m_fCreaturePoints;
                 pEntries[nCount++].m_fChallengeRating =
                     m_pEncounterList[nPicked].m_fChallengeRating;
                 m_pEncounterList[nPicked].m_bSpawned = 1;
@@ -149,7 +149,7 @@ void CSWSEncounter::AddCreaturesToSpawnList(CEncounterListEntry* pEntries,
     return;
     float fPoints = CalculatePointsFromCR(cEntry.m_fChallengeRating);
 
-    if (fPoints != m_fMinSpawnPoolCost)
+    if (fPoints != m_fSmallestCreature)
     {
         if (nCount == 1)
         {
@@ -173,26 +173,26 @@ void CSWSEncounter::AddCreaturesToSpawnList(CEncounterListEntry* pEntries,
         }
 
         float fMaxCost = fPoints - ENCOUNTER_SPAWN_COST_TOLERANCE;
-        for (int i = 0; i < m_nSpawnEntryCount; i++)
+        for (int i = 0; i < m_nNumEncounterListEntries; i++)
         {
             if (nCount > m_nRecommendedCreatures - m_nNumberSpawned)
             {
                 break;
             }
-            while (m_pEncounterList[i].m_fSpawnPoolCost <= fPoints &&
-                   m_pEncounterList[i].m_fSpawnPoolCost <= fMaxCost &&
+            while (m_pEncounterList[i].m_fCreaturePoints <= fPoints &&
+                   m_pEncounterList[i].m_fCreaturePoints <= fMaxCost &&
                    nCount < m_nMaxCreatures &&
                    (!m_pEncounterList[i].m_bSingleSpawn ||
                     !m_pEncounterList[i].m_bSpawned))
             {
                 pEntries[nCount].m_cResRef = m_pEncounterList[i].m_cResRef;
-                pEntries[nCount].m_fSpawnPoolCost =
-                    m_pEncounterList[i].m_fSpawnPoolCost;
+                pEntries[nCount].m_fCreaturePoints =
+                    m_pEncounterList[i].m_fCreaturePoints;
                 pEntries[nCount].m_fChallengeRating =
                     m_pEncounterList[i].m_fChallengeRating;
                 m_pEncounterList[i].m_bSpawned = 1;
                 nCount++;
-                fPoints -= m_pEncounterList[i].m_fSpawnPoolCost;
+                fPoints -= m_pEncounterList[i].m_fCreaturePoints;
             }
         }
     }
@@ -231,9 +231,9 @@ void CSWSEncounter::TallyEnemyRadiusPoints()
             if (pArea->GetFirstObjectIndiceByX(
                     &nIndex, vOrigin.m_fX - ENCOUNTER_ENEMY_SEARCH_RADIUS))
             {
-                while (nIndex < pArea->m_lstObjectIds.num)
+                while (nIndex < pArea->m_aGameObjects.num)
                 {
-                    unsigned long oidCreature = pArea->m_lstObjectIds[nIndex];
+                    unsigned long oidCreature = pArea->m_aGameObjects[nIndex];
                     pCreature =
                         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCreature);
                     if (pCreature == NULL)
@@ -293,10 +293,10 @@ BOOL CSWSEncounter::LineSegmentIntersectActivateArea(const Vector& vStart,
 
             if (pArea->IntersectLineSegments(
                     vStart.m_fX, vStart.m_fY, vEnd.m_fX, vEnd.m_fY,
-                    m_pActivateAreaVertices[nFirst].m_fX,
-                    m_pActivateAreaVertices[nFirst].m_fY,
-                    m_pActivateAreaVertices[nSecond].m_fX,
-                    m_pActivateAreaVertices[nSecond].m_fY, &fX, &fY) == 1)
+                    m_pvActivateVertices[nFirst].m_fX,
+                    m_pvActivateVertices[nFirst].m_fY,
+                    m_pvActivateVertices[nSecond].m_fX,
+                    m_pvActivateVertices[nSecond].m_fY, &fX, &fY) == 1)
             {
                 return TRUE;
             }
@@ -315,8 +315,8 @@ BOOL CSWSEncounter::GetInActivateArea(const Vector& vPosition)  // PC 0x0056B790
         int nFirst = m_pActivateAreaIndices[nIndex];
         int nSecond = m_pActivateAreaIndices[
             nIndex != nVertexCount - 1 ? nIndex + 1 : 0];
-        Vector* pSecond = &m_pActivateAreaVertices[nSecond];
-        Vector* pFirst = &m_pActivateAreaVertices[nFirst];
+        Vector* pSecond = &m_pvActivateVertices[nSecond];
+        Vector* pFirst = &m_pvActivateVertices[nFirst];
 
         if (pSecond->m_fX != pFirst->m_fX)
         {
@@ -383,39 +383,39 @@ BOOL CSWSEncounter::GetInActivateArea(const Vector& vPosition)  // Xbox 0x0027A3
         int nFirst = m_pActivateAreaIndices[nIndex];
         int nSecond = m_pActivateAreaIndices[nIndex != nLast ? nIndex + 1 : 0];
 
-        if (m_pActivateAreaVertices[nSecond].m_fX != m_pActivateAreaVertices[nFirst].m_fX)
+        if (m_pvActivateVertices[nSecond].m_fX != m_pvActivateVertices[nFirst].m_fX)
         {
-            float fY = m_pActivateAreaVertices[nFirst].m_fY;
-            fY = fY - (m_pActivateAreaVertices[nFirst].m_fX - vPosition.m_fX) *
-                ((m_pActivateAreaVertices[nSecond].m_fY - fY) /
-                 (m_pActivateAreaVertices[nSecond].m_fX - m_pActivateAreaVertices[nFirst].m_fX));
+            float fY = m_pvActivateVertices[nFirst].m_fY;
+            fY = fY - (m_pvActivateVertices[nFirst].m_fX - vPosition.m_fX) *
+                ((m_pvActivateVertices[nSecond].m_fY - fY) /
+                 (m_pvActivateVertices[nSecond].m_fX - m_pvActivateVertices[nFirst].m_fX));
 
             float fX = vPosition.m_fX;
             if (fY > vPosition.m_fY)
             {
-                if (fabs(m_pActivateAreaVertices[nSecond].m_fY - m_pActivateAreaVertices[nFirst].m_fY) >
-                    fabs(m_pActivateAreaVertices[nSecond].m_fX - m_pActivateAreaVertices[nFirst].m_fX))
+                if (fabs(m_pvActivateVertices[nSecond].m_fY - m_pvActivateVertices[nFirst].m_fY) >
+                    fabs(m_pvActivateVertices[nSecond].m_fX - m_pvActivateVertices[nFirst].m_fX))
                 {
-                    if (m_pActivateAreaVertices[nSecond].m_fY > m_pActivateAreaVertices[nFirst].m_fY)
+                    if (m_pvActivateVertices[nSecond].m_fY > m_pvActivateVertices[nFirst].m_fY)
                     {
-                        if (fY >= m_pActivateAreaVertices[nFirst].m_fY && fY < m_pActivateAreaVertices[nSecond].m_fY)
+                        if (fY >= m_pvActivateVertices[nFirst].m_fY && fY < m_pvActivateVertices[nSecond].m_fY)
                             nIntersections++;
                     }
-                    else if (m_pActivateAreaVertices[nFirst].m_fY > m_pActivateAreaVertices[nSecond].m_fY &&
-                             fY > m_pActivateAreaVertices[nSecond].m_fY && fY <= m_pActivateAreaVertices[nFirst].m_fY)
+                    else if (m_pvActivateVertices[nFirst].m_fY > m_pvActivateVertices[nSecond].m_fY &&
+                             fY > m_pvActivateVertices[nSecond].m_fY && fY <= m_pvActivateVertices[nFirst].m_fY)
                     {
                         nIntersections++;
                     }
                 }
                 else
                 {
-                    if (m_pActivateAreaVertices[nSecond].m_fX > m_pActivateAreaVertices[nFirst].m_fX)
+                    if (m_pvActivateVertices[nSecond].m_fX > m_pvActivateVertices[nFirst].m_fX)
                     {
-                        if (fX >= m_pActivateAreaVertices[nFirst].m_fX && fX < m_pActivateAreaVertices[nSecond].m_fX)
+                        if (fX >= m_pvActivateVertices[nFirst].m_fX && fX < m_pvActivateVertices[nSecond].m_fX)
                             nIntersections++;
                     }
-                    else if (m_pActivateAreaVertices[nFirst].m_fX > m_pActivateAreaVertices[nSecond].m_fX &&
-                             fX > m_pActivateAreaVertices[nSecond].m_fX && fX <= m_pActivateAreaVertices[nFirst].m_fX)
+                    else if (m_pvActivateVertices[nFirst].m_fX > m_pvActivateVertices[nSecond].m_fX &&
+                             fX > m_pvActivateVertices[nSecond].m_fX && fX <= m_pvActivateVertices[nFirst].m_fX)
                     {
                         nIntersections++;
                     }
@@ -423,9 +423,9 @@ BOOL CSWSEncounter::GetInActivateArea(const Vector& vPosition)  // Xbox 0x0027A3
             }
         }
 
-        if (m_pActivateAreaVertices[nSecond].m_fX == vPosition.m_fX &&
-            (m_pActivateAreaVertices[nSecond].m_fY > vPosition.m_fY ||
-             m_pActivateAreaVertices[nFirst].m_fY >= vPosition.m_fY))
+        if (m_pvActivateVertices[nSecond].m_fX == vPosition.m_fX &&
+            (m_pvActivateVertices[nSecond].m_fY > vPosition.m_fY ||
+             m_pvActivateVertices[nFirst].m_fY >= vPosition.m_fY))
         {
             nIntersections++;
         }
@@ -545,9 +545,9 @@ BOOL CSWSEncounter::LoadEncounterGeometry(CResGFF* pRes, CResList& lstGeometry)
 
     m_nActivateAreaVertexDataSize = pRes->GetListCount(&lstGeometry);
     m_nActivateAreaVertexCount = m_nActivateAreaVertexDataSize;
-    if (m_pActivateAreaVertices != NULL)
+    if (m_pvActivateVertices != NULL)
     {
-        delete m_pActivateAreaVertices;
+        delete m_pvActivateVertices;
     }
     if (m_nActivateAreaVertexDataSize == 0)
     {
@@ -558,7 +558,7 @@ BOOL CSWSEncounter::LoadEncounterGeometry(CResGFF* pRes, CResList& lstGeometry)
                       m_sTag.CStr());
         return FALSE;
     }
-    m_pActivateAreaVertices = new Vector[m_nActivateAreaVertexDataSize];
+    m_pvActivateVertices = new Vector[m_nActivateAreaVertexDataSize];
     if (m_pActivateAreaIndices != NULL)
     {
         delete m_pActivateAreaIndices;
@@ -569,41 +569,41 @@ BOOL CSWSEncounter::LoadEncounterGeometry(CResGFF* pRes, CResList& lstGeometry)
     {
         if (pRes->GetListElement(&cStruct, &lstGeometry, nIndex) != 0)
         {
-            m_pActivateAreaVertices[nIndex].m_fX =
+            m_pvActivateVertices[nIndex].m_fX =
                 pRes->ReadFieldFLOAT(&cStruct, "X", bSuccess, 0.0f) +
                 m_vPosition.m_fX;
-            m_pActivateAreaVertices[nIndex].m_fY =
+            m_pvActivateVertices[nIndex].m_fY =
                 pRes->ReadFieldFLOAT(&cStruct, "Y", bSuccess, 0.0f) +
                 m_vPosition.m_fY;
-            m_pActivateAreaVertices[nIndex].m_fZ =
+            m_pvActivateVertices[nIndex].m_fZ =
                 pRes->ReadFieldFLOAT(&cStruct, "Z", bSuccess, 0.0f) +
                 m_vPosition.m_fZ;
             m_pActivateAreaIndices[nIndex] = nIndex;
             if (bFirst != FALSE)
             {
-                m_fMinX = m_pActivateAreaVertices[nIndex].m_fX;
-                m_fMaxX = m_pActivateAreaVertices[nIndex].m_fX;
-                m_fMinY = m_pActivateAreaVertices[nIndex].m_fY;
-                m_fMaxY = m_pActivateAreaVertices[nIndex].m_fY;
+                m_fMinX = m_pvActivateVertices[nIndex].m_fX;
+                m_fMaxX = m_pvActivateVertices[nIndex].m_fX;
+                m_fMinY = m_pvActivateVertices[nIndex].m_fY;
+                m_fMaxY = m_pvActivateVertices[nIndex].m_fY;
                 bFirst = FALSE;
             }
             else
             {
-                if (m_pActivateAreaVertices[nIndex].m_fX < m_fMinX)
+                if (m_pvActivateVertices[nIndex].m_fX < m_fMinX)
                 {
-                    m_fMinX = m_pActivateAreaVertices[nIndex].m_fX;
+                    m_fMinX = m_pvActivateVertices[nIndex].m_fX;
                 }
-                if (m_pActivateAreaVertices[nIndex].m_fX > m_fMaxX)
+                if (m_pvActivateVertices[nIndex].m_fX > m_fMaxX)
                 {
-                    m_fMaxX = m_pActivateAreaVertices[nIndex].m_fX;
+                    m_fMaxX = m_pvActivateVertices[nIndex].m_fX;
                 }
-                if (m_pActivateAreaVertices[nIndex].m_fY < m_fMinY)
+                if (m_pvActivateVertices[nIndex].m_fY < m_fMinY)
                 {
-                    m_fMinY = m_pActivateAreaVertices[nIndex].m_fY;
+                    m_fMinY = m_pvActivateVertices[nIndex].m_fY;
                 }
-                if (m_pActivateAreaVertices[nIndex].m_fY > m_fMaxY)
+                if (m_pvActivateVertices[nIndex].m_fY > m_fMaxY)
                 {
-                    m_fMaxY = m_pActivateAreaVertices[nIndex].m_fY;
+                    m_fMaxY = m_pvActivateVertices[nIndex].m_fY;
                 }
             }
         }
@@ -702,9 +702,9 @@ void CSWSEncounter::UpdateActivateAreaList(unsigned long oidObject)
         }
         if (pArea->GetFirstObjectIndiceByX(&nAreaIndex, m_fMinX))
         {
-            while (nAreaIndex < pArea->m_lstObjectIds.num)
+            while (nAreaIndex < pArea->m_aGameObjects.num)
             {
-                oidCreature = pArea->m_lstObjectIds.element[nAreaIndex];
+                oidCreature = pArea->m_aGameObjects.element[nAreaIndex];
                 pCreature = g_pAppManager->GetServerExoApp()->
                     GetCreatureByGameObjectID(oidCreature);
                 if (pCreature == NULL)
@@ -731,7 +731,7 @@ void CSWSEncounter::UpdateActivateAreaList(unsigned long oidObject)
                     }
                     if (!m_bPlayerOnly || pCreature->m_pStats->m_bIsPC)
                     {
-                        m_bSpawnTriggered = TRUE;
+                        m_bNewEntry = TRUE;
                     }
                     else
                     {
@@ -740,7 +740,7 @@ void CSWSEncounter::UpdateActivateAreaList(unsigned long oidObject)
                         if (pPartyTable != NULL &&
                             pPartyTable->GetIsMember(oidCreature) == 1)
                         {
-                            m_bSpawnTriggered = TRUE;
+                            m_bNewEntry = TRUE;
                         }
                     }
                 }
@@ -761,7 +761,7 @@ void CSWSEncounter::BuildInitialSpawnList(CEncounterListEntry* pEntries,
         unsigned char bAllSingleSpawn = 1;
         int nIndex;
 
-        for (nIndex = 0; nIndex < m_nSpawnEntryCount; nIndex++)
+        for (nIndex = 0; nIndex < m_nNumEncounterListEntries; nIndex++)
         {
             cEntry = m_pEncounterList[nIndex];
             if (cEntry.m_bSingleSpawn == FALSE)
@@ -771,7 +771,7 @@ void CSWSEncounter::BuildInitialSpawnList(CEncounterListEntry* pEntries,
             else if (cEntry.m_bSingleSpawn == TRUE && cEntry.m_bSpawned == 0)
             {
                 pEntries[nCount].m_cResRef = cEntry.m_cResRef;
-                pEntries[nCount].m_fSpawnPoolCost = cEntry.m_fSpawnPoolCost;
+                pEntries[nCount].m_fCreaturePoints = cEntry.m_fCreaturePoints;
                 pEntries[nCount++].m_fChallengeRating = cEntry.m_fChallengeRating;
                 nToSpawn--;
                 cEntry.m_bSpawned = 1;
@@ -786,7 +786,7 @@ void CSWSEncounter::BuildInitialSpawnList(CEncounterListEntry* pEntries,
             return;
         }
 
-        for (nIndex = 0; nIndex < m_nSpawnEntryCount; nIndex++)
+        for (nIndex = 0; nIndex < m_nNumEncounterListEntries; nIndex++)
         {
             cEntry = m_pEncounterList[nIndex];
             if (cEntry.m_bSingleSpawn == FALSE)
@@ -795,7 +795,7 @@ void CSWSEncounter::BuildInitialSpawnList(CEncounterListEntry* pEntries,
                      nGuaranteed++)
                 {
                     pEntries[nCount].m_cResRef = cEntry.m_cResRef;
-                    pEntries[nCount].m_fSpawnPoolCost = cEntry.m_fSpawnPoolCost;
+                    pEntries[nCount].m_fCreaturePoints = cEntry.m_fCreaturePoints;
                     pEntries[nCount++].m_fChallengeRating = cEntry.m_fChallengeRating;
                     if (--nToSpawn == 0)
                     {
@@ -810,9 +810,9 @@ void CSWSEncounter::BuildInitialSpawnList(CEncounterListEntry* pEntries,
         }
 
         CEncounterListEntry* pMultiSpawn =
-            new CEncounterListEntry[m_nSpawnEntryCount];
+            new CEncounterListEntry[m_nNumEncounterListEntries];
         int nMultiSpawn = 0;
-        for (int i = 0; i < m_nSpawnEntryCount; i++)
+        for (int i = 0; i < m_nNumEncounterListEntries; i++)
         {
             if (m_pEncounterList[i].m_bSingleSpawn == FALSE)
             {
@@ -823,7 +823,7 @@ void CSWSEncounter::BuildInitialSpawnList(CEncounterListEntry* pEntries,
         {
             cEntry = pMultiSpawn[rand() % nMultiSpawn];
             pEntries[nCount].m_cResRef = cEntry.m_cResRef;
-            pEntries[nCount].m_fSpawnPoolCost = cEntry.m_fSpawnPoolCost;
+            pEntries[nCount].m_fCreaturePoints = cEntry.m_fCreaturePoints;
             pEntries[nCount++].m_fChallengeRating = cEntry.m_fChallengeRating;
         }
         delete[] pMultiSpawn;
@@ -883,7 +883,7 @@ BOOL CSWSEncounter::SaveEncounter(CResGFF* pRes, CResStruct* pStruct)
         pRes->AddList(&lstList, pTopStruct, "Geometry");
         for (nIndex = 0; nIndex < m_nActivateAreaVertexDataSize; nIndex++)
         {
-            Vector vVertex = m_pActivateAreaVertices[nIndex];
+            Vector vVertex = m_pvActivateVertices[nIndex];
             vVertex -= m_vPosition;
             pRes->AddListElement((CResStruct*)&pStruct, &lstList, nIndex);
             pRes->WriteFieldFLOAT((CResStruct*)&pStruct, vVertex.m_fX, "X");
@@ -891,10 +891,10 @@ BOOL CSWSEncounter::SaveEncounter(CResGFF* pRes, CResStruct* pStruct)
             pRes->WriteFieldFLOAT((CResStruct*)&pStruct, vVertex.m_fZ, "Z");
         }
     }
-    if (m_nSpawnEntryCount > 0)
+    if (m_nNumEncounterListEntries > 0)
     {
         pRes->AddList(&lstList, pTopStruct, "CreatureList");
-        for (nIndex = 0; nIndex < m_nSpawnEntryCount; nIndex++)
+        for (nIndex = 0; nIndex < m_nNumEncounterListEntries; nIndex++)
         {
             pRes->AddListElement((CResStruct*)&pStruct, &lstList, nIndex);
             pRes->WriteFieldCResRef((CResStruct*)&pStruct,
@@ -1072,7 +1072,7 @@ void CSWSEncounter::SpawnCreatureFromSpawnList()
         delete pCreature;
         return;
     }
-    pCreature->m_oidSpawnedBy = GetId();
+    pCreature->m_oidEncounter = GetId();
     pCreature->m_nAreaWaitState = 0;
 
     BOOL bFoundLocation = FALSE;
@@ -1143,8 +1143,8 @@ void CSWSEncounter::SpawnCreatureFromSpawnList()
         if (bUseSpawnPoint)
             pCreature->SetOrientation(vOrientation);
         m_nNumberSpawned++;
-        m_fSpawnPoolActive += m_lstSpawnList[0]->m_fSpawnPoolCost;
-        m_fSpawnPool -= m_lstSpawnList[0]->m_fSpawnPoolCost;
+        m_fSpawnPoolActive += m_lstSpawnList[0]->m_fCreaturePoints;
+        m_fSpawnPool -= m_lstSpawnList[0]->m_fCreaturePoints;
         if (m_fSpawnPool < 0.0f)
             m_fSpawnPool = 0.0f;
         m_lstSpawnList.DelIndex(0);
@@ -1243,11 +1243,11 @@ BOOL CSWSEncounter::ReadEncounterFromGff(CResGFF* pRes, CResStruct* pStruct,
     {
         m_nActivateAreaVertexDataSize = 4;
         m_nActivateAreaVertexCount = 4;
-        if (m_pActivateAreaVertices != NULL)
+        if (m_pvActivateVertices != NULL)
         {
-            delete[] m_pActivateAreaVertices;
+            delete[] m_pvActivateVertices;
         }
-        m_pActivateAreaVertices = new Vector[m_nActivateAreaVertexDataSize];
+        m_pvActivateVertices = new Vector[m_nActivateAreaVertexDataSize];
         if (m_pActivateAreaIndices != NULL)
         {
             delete[] m_pActivateAreaIndices;
@@ -1264,41 +1264,41 @@ BOOL CSWSEncounter::ReadEncounterFromGff(CResGFF* pRes, CResStruct* pStruct,
         float fMaxY = vCenter.m_fY + ENCOUNTER_DEFAULT_AREA_HALF_EXTENT;
         m_fMaxY = fMaxY;
 
-        m_pActivateAreaVertices[0].m_fX = fMinX;
-        m_pActivateAreaVertices[0].m_fY = fMinY;
-        m_pActivateAreaVertices[0].m_fZ = vCenter.m_fZ;
+        m_pvActivateVertices[0].m_fX = fMinX;
+        m_pvActivateVertices[0].m_fY = fMinY;
+        m_pvActivateVertices[0].m_fZ = vCenter.m_fZ;
         m_pActivateAreaIndices[0] = 0;
-        m_pActivateAreaVertices[1].m_fX = fMaxX;
-        m_pActivateAreaVertices[1].m_fY = fMinY;
-        m_pActivateAreaVertices[1].m_fZ = vCenter.m_fZ;
+        m_pvActivateVertices[1].m_fX = fMaxX;
+        m_pvActivateVertices[1].m_fY = fMinY;
+        m_pvActivateVertices[1].m_fZ = vCenter.m_fZ;
         m_pActivateAreaIndices[1] = 1;
-        m_pActivateAreaVertices[2].m_fX = fMaxX;
-        m_pActivateAreaVertices[2].m_fY = fMaxY;
-        m_pActivateAreaVertices[2].m_fZ = vCenter.m_fZ;
+        m_pvActivateVertices[2].m_fX = fMaxX;
+        m_pvActivateVertices[2].m_fY = fMaxY;
+        m_pvActivateVertices[2].m_fZ = vCenter.m_fZ;
         m_pActivateAreaIndices[2] = 2;
-        m_pActivateAreaVertices[3].m_fX = fMinX;
-        m_pActivateAreaVertices[3].m_fY = fMaxY;
-        m_pActivateAreaVertices[3].m_fZ = vCenter.m_fZ;
+        m_pvActivateVertices[3].m_fX = fMinX;
+        m_pvActivateVertices[3].m_fY = fMaxY;
+        m_pvActivateVertices[3].m_fZ = vCenter.m_fZ;
         m_pActivateAreaIndices[3] = 3;
     }
 
     CResList lstCreatures;
     if (pRes->GetList(&lstCreatures, pStruct, "CreatureList"))
     {
-        m_nSpawnEntryCount = pRes->GetListCount(&lstCreatures);
+        m_nNumEncounterListEntries = pRes->GetListCount(&lstCreatures);
         if (m_pEncounterList != NULL)
         {
             delete[] m_pEncounterList;
         }
-        m_pEncounterList = new CEncounterListEntry[m_nSpawnEntryCount];
-        for (int nCreature = 0; nCreature < m_nSpawnEntryCount; nCreature++)
+        m_pEncounterList = new CEncounterListEntry[m_nNumEncounterListEntries];
+        for (int nCreature = 0; nCreature < m_nNumEncounterListEntries; nCreature++)
         {
             if (pRes->GetListElement(&stCreature, &lstCreatures, nCreature))
             {
                 CResRef cDefault("");
                 m_pEncounterList[nCreature].m_cResRef = pRes->ReadFieldCResRef(&stCreature, "ResRef", bSuccess, cDefault);
                 m_pEncounterList[nCreature].m_fChallengeRating = pRes->ReadFieldFLOAT(&stCreature, "CR", bSuccess, 0.0f);
-                m_pEncounterList[nCreature].m_fSpawnPoolCost = 0.0f;
+                m_pEncounterList[nCreature].m_fCreaturePoints = 0.0f;
                 m_pEncounterList[nCreature].m_bSingleSpawn = pRes->ReadFieldBYTE(&stCreature, "SingleSpawn", bSuccess, 0);
                 m_pEncounterList[nCreature].m_bSpawned = 0;
                 m_pEncounterList[nCreature].m_nGuaranteedCount = pRes->ReadFieldINT(&stCreature, "GuaranteedCount", bSuccess, 0);
@@ -1309,22 +1309,22 @@ BOOL CSWSEncounter::ReadEncounterFromGff(CResGFF* pRes, CResStruct* pStruct,
     CEncounterListEntry cTemp;
     int nIndex;
     int nSortIndex;
-    for (nIndex = 0; nIndex < m_nSpawnEntryCount; nIndex++)
+    for (nIndex = 0; nIndex < m_nNumEncounterListEntries; nIndex++)
     {
-        for (nSortIndex = 0; nSortIndex < m_nSpawnEntryCount - 1; nSortIndex++)
+        for (nSortIndex = 0; nSortIndex < m_nNumEncounterListEntries - 1; nSortIndex++)
         {
             if (m_pEncounterList[nSortIndex].m_fChallengeRating <
                 m_pEncounterList[nSortIndex + 1].m_fChallengeRating)
             {
                 cTemp.m_fChallengeRating = m_pEncounterList[nSortIndex].m_fChallengeRating;
                 cTemp.m_cResRef = m_pEncounterList[nSortIndex].m_cResRef;
-                cTemp.m_fSpawnPoolCost = m_pEncounterList[nSortIndex].m_fSpawnPoolCost;
+                cTemp.m_fCreaturePoints = m_pEncounterList[nSortIndex].m_fCreaturePoints;
                 cTemp.m_bSingleSpawn = m_pEncounterList[nSortIndex].m_bSingleSpawn;
                 cTemp.m_nGuaranteedCount = m_pEncounterList[nSortIndex].m_nGuaranteedCount;
 
                 m_pEncounterList[nSortIndex].m_fChallengeRating = m_pEncounterList[nSortIndex + 1].m_fChallengeRating;
                 m_pEncounterList[nSortIndex].m_cResRef = m_pEncounterList[nSortIndex + 1].m_cResRef;
-                m_pEncounterList[nSortIndex].m_fSpawnPoolCost = m_pEncounterList[nSortIndex + 1].m_fSpawnPoolCost;
+                m_pEncounterList[nSortIndex].m_fCreaturePoints = m_pEncounterList[nSortIndex + 1].m_fCreaturePoints;
                 m_pEncounterList[nSortIndex].m_bSingleSpawn = m_pEncounterList[nSortIndex + 1].m_bSingleSpawn;
                 m_pEncounterList[nSortIndex].m_bSelected = 0;
                 m_pEncounterList[nSortIndex].m_bSpawned = 0;
@@ -1332,7 +1332,7 @@ BOOL CSWSEncounter::ReadEncounterFromGff(CResGFF* pRes, CResStruct* pStruct,
 
                 m_pEncounterList[nSortIndex + 1].m_fChallengeRating = cTemp.m_fChallengeRating;
                 m_pEncounterList[nSortIndex + 1].m_cResRef = cTemp.m_cResRef;
-                m_pEncounterList[nSortIndex + 1].m_fSpawnPoolCost = cTemp.m_fSpawnPoolCost;
+                m_pEncounterList[nSortIndex + 1].m_fCreaturePoints = cTemp.m_fCreaturePoints;
                 m_pEncounterList[nSortIndex + 1].m_bSingleSpawn = cTemp.m_bSingleSpawn;
                 m_pEncounterList[nSortIndex + 1].m_bSelected = 0;
                 m_pEncounterList[nSortIndex + 1].m_bSpawned = 0;
@@ -1342,14 +1342,14 @@ BOOL CSWSEncounter::ReadEncounterFromGff(CResGFF* pRes, CResStruct* pStruct,
     }
 
     CExoString sResRef;
-    for (nIndex = 0; nIndex < m_nSpawnEntryCount; nIndex++)
+    for (nIndex = 0; nIndex < m_nNumEncounterListEntries; nIndex++)
     {
         m_pEncounterList[nIndex].m_cResRef.CopyToString(sResRef);
         sResRef.CStr();
     }
-    if (m_nSpawnEntryCount > 0)
+    if (m_nNumEncounterListEntries > 0)
     {
-        m_fMinSpawnPoolCost = m_pEncounterList[m_nSpawnEntryCount - 1].m_fSpawnPoolCost;
+        m_fSmallestCreature = m_pEncounterList[m_nNumEncounterListEntries - 1].m_fCreaturePoints;
     }
 
     CResList lstSpawnPoints;
@@ -1421,9 +1421,9 @@ void CSWSEncounter::SpawnIfAppropriate(unsigned long oidObject,
 {
     if (m_bActive != 0 && m_bStarted != 1)
     {
-        m_bSpawnTriggered = FALSE;
+        m_bNewEntry = FALSE;
         UpdateActivateAreaList(oidObject);
-        if (m_bSpawnTriggered == TRUE)
+        if (m_bNewEntry == TRUE)
         {
             BuildSpawnList();
             m_bStarted = 1;
@@ -1459,9 +1459,9 @@ void CSWSEncounter::SetActive(BOOL bActive)
     m_bActive = bActive;
     if (bActive != FALSE && m_bStarted != 1)
     {
-        m_bSpawnTriggered = FALSE;
+        m_bNewEntry = FALSE;
         UpdateActivateAreaList(OBJECT_INVALID);
-        if (m_bSpawnTriggered == TRUE)
+        if (m_bNewEntry == TRUE)
         {
             BuildSpawnList();
             m_bStarted = 1;
@@ -1484,13 +1484,13 @@ CSWSEncounter::CSWSEncounter(unsigned long oidEncounter)
     m_nLastSpawnTime = 0;
     m_nHeartbeatTime = 0;
     m_nHeartbeatDay = 0;
-    m_nSpawnEntryCount = 0;
+    m_nNumEncounterListEntries = 0;
     m_pEncounterList = NULL;
     m_nAreaListMaxSize = 16;
     m_pActivateAreaList = new unsigned long[m_nAreaListMaxSize];
     m_nActivateAreaListSize = 0;
-    m_bSpawnTriggered = FALSE;
-    m_pActivateAreaVertices = NULL;
+    m_bNewEntry = FALSE;
+    m_pvActivateVertices = NULL;
     m_pActivateAreaIndices = NULL;
     m_nActivateAreaVertexDataSize = 0;
     m_nActivateAreaVertexCount = 0;
@@ -1502,7 +1502,7 @@ CSWSEncounter::CSWSEncounter(unsigned long oidEncounter)
     m_fSpawnPool = 0.0f;
     m_fSpawnPoolActive = 0.0f;
     m_fCreaturePoints = 0.0f;
-    m_fMinSpawnPoolCost = 0.0f;
+    m_fSmallestCreature = 0.0f;
     m_oidLastLeft = OBJECT_INVALID;
     m_pSpawnPoints = NULL;
     m_bStarted = 0;
@@ -1553,10 +1553,10 @@ CSWSEncounter::~CSWSEncounter()
         delete[] m_pActivateAreaList;
         m_pActivateAreaList = NULL;
     }
-    if (m_pActivateAreaVertices != NULL)
+    if (m_pvActivateVertices != NULL)
     {
-        delete[] m_pActivateAreaVertices;
-        m_pActivateAreaVertices = NULL;
+        delete[] m_pvActivateVertices;
+        m_pvActivateVertices = NULL;
     }
     if (m_pActivateAreaIndices != NULL)
     {
@@ -1616,7 +1616,7 @@ void CSWSEncounter::AIUpdate()
 {
     SpawnCreatureFromSpawnList();
 
-    CExoTimers* pTimers = g_pExoBase->m_pExoTimers;
+    CExoTimers* pTimers = g_pExoBase->m_pcExoTimers;
     unsigned __int64 nTimer = pTimers->GetHighResolutionTimer();
     unsigned long nNowDay, nNowTime;
     unsigned long nDiffDay, nDiffTime;
@@ -1735,7 +1735,7 @@ void CSWSEncounter::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
         GetArea()->AddObjectToArea(m_nId, nFlags);
         CSWSArea* pCurrentArea = GetArea();
 
-        pCurrentArea->m_lstTriggerIds.Add(m_nId);
+        pCurrentArea->m_aSubAreas.Add(m_nId);
     }
 }
 // PC 0x0056EE80 GOG 0x0056EFB0 Xbox 0x0027D780
@@ -1764,7 +1764,7 @@ void CSWSEncounter::RemoveFromActiveCreatureCount(float fChallengeRating,
                 pExoApp->GetWorldTimer()->GetWorldTime(&m_nLastSpawnDay,
                                                        &m_nLastSpawnTime);
             }
-            for (nIndex = 0; nIndex < m_nSpawnEntryCount; nIndex++)
+            for (nIndex = 0; nIndex < m_nNumEncounterListEntries; nIndex++)
             {
                 m_pEncounterList[nIndex].m_bSelected = 0;
                 m_pEncounterList[nIndex].m_bSpawned = 0;
@@ -1788,9 +1788,9 @@ BOOL CSWSEncounter::LoadEncounter(CResGFF* pRes, CResStruct* pStruct)
     int nPass;
     int nIndex;
 
-    for (nPass = 0; nPass < m_nSpawnEntryCount; nPass++)
+    for (nPass = 0; nPass < m_nNumEncounterListEntries; nPass++)
     {
-        for (nIndex = 0; nIndex < m_nSpawnEntryCount - 1; nIndex++)
+        for (nIndex = 0; nIndex < m_nNumEncounterListEntries - 1; nIndex++)
         {
             if (m_pEncounterList[nIndex].m_fChallengeRating <
                 m_pEncounterList[nIndex + 1].m_fChallengeRating)
@@ -1798,7 +1798,7 @@ BOOL CSWSEncounter::LoadEncounter(CResGFF* pRes, CResStruct* pStruct)
                 cTemp.m_fChallengeRating =
                     m_pEncounterList[nIndex].m_fChallengeRating;
                 cTemp.m_cResRef = m_pEncounterList[nIndex].m_cResRef;
-                cTemp.m_fSpawnPoolCost = m_pEncounterList[nIndex].m_fSpawnPoolCost;
+                cTemp.m_fCreaturePoints = m_pEncounterList[nIndex].m_fCreaturePoints;
                 cTemp.m_bSingleSpawn = m_pEncounterList[nIndex].m_bSingleSpawn;
                 cTemp.m_nGuaranteedCount = m_pEncounterList[nIndex].m_nGuaranteedCount;
 
@@ -1806,8 +1806,8 @@ BOOL CSWSEncounter::LoadEncounter(CResGFF* pRes, CResStruct* pStruct)
                     m_pEncounterList[nIndex + 1].m_fChallengeRating;
                 m_pEncounterList[nIndex].m_cResRef =
                     m_pEncounterList[nIndex + 1].m_cResRef;
-                m_pEncounterList[nIndex].m_fSpawnPoolCost =
-                    m_pEncounterList[nIndex + 1].m_fSpawnPoolCost;
+                m_pEncounterList[nIndex].m_fCreaturePoints =
+                    m_pEncounterList[nIndex + 1].m_fCreaturePoints;
                 m_pEncounterList[nIndex].m_bSingleSpawn =
                     m_pEncounterList[nIndex + 1].m_bSingleSpawn;
                 m_pEncounterList[nIndex].m_bSelected = 0;
@@ -1818,8 +1818,8 @@ BOOL CSWSEncounter::LoadEncounter(CResGFF* pRes, CResStruct* pStruct)
                 m_pEncounterList[nIndex + 1].m_fChallengeRating =
                     cTemp.m_fChallengeRating;
                 m_pEncounterList[nIndex + 1].m_cResRef = cTemp.m_cResRef;
-                m_pEncounterList[nIndex + 1].m_fSpawnPoolCost =
-                    cTemp.m_fSpawnPoolCost;
+                m_pEncounterList[nIndex + 1].m_fCreaturePoints =
+                    cTemp.m_fCreaturePoints;
                 m_pEncounterList[nIndex + 1].m_bSingleSpawn =
                     cTemp.m_bSingleSpawn;
                 m_pEncounterList[nIndex + 1].m_bSelected = 0;
@@ -1831,16 +1831,16 @@ BOOL CSWSEncounter::LoadEncounter(CResGFF* pRes, CResStruct* pStruct)
     }
 
     CExoString sResRef;
-    for (nIndex = 0; nIndex < m_nSpawnEntryCount; nIndex++)
+    for (nIndex = 0; nIndex < m_nNumEncounterListEntries; nIndex++)
     {
         m_pEncounterList[nIndex].m_cResRef.CopyToString(sResRef);
         sResRef.CStr();
     }
 
-    if (m_nSpawnEntryCount > 0)
+    if (m_nNumEncounterListEntries > 0)
     {
-        m_fMinSpawnPoolCost =
-            m_pEncounterList[m_nSpawnEntryCount - 1].m_fSpawnPoolCost;
+        m_fSmallestCreature =
+            m_pEncounterList[m_nNumEncounterListEntries - 1].m_fCreaturePoints;
     }
 
     return TRUE;

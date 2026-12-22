@@ -54,8 +54,8 @@ int lightcmp(const void* pFirst, const void* pSecond)
 {
     PartLight* pLight1 = (*(Part* const*)pFirst)->AsPartLight();
     PartLight* pLight2 = (*(Part* const*)pSecond)->AsPartLight();
-    MdlNodeLight* pNode1 = (MdlNodeLight*)pLight1->m_pNode;
-    MdlNodeLight* pNode2 = (MdlNodeLight*)pLight2->m_pNode;
+    MdlNodeLight* pNode1 = (MdlNodeLight*)pLight1->m_pMdlNode;
+    MdlNodeLight* pNode2 = (MdlNodeLight*)pLight2->m_pMdlNode;
     int nPriority1 = pLight1->m_nPriority ? pLight1->m_nPriority :
                     pNode1->m_nPriority;
     int nPriority2 = pLight2->m_nPriority ? pLight2->m_nPriority :
@@ -800,7 +800,7 @@ void LightManager::EnableHighestPriorityLightsFade(
     for (i = lstLights.m_nCount; i != 0; )
     {
         PartLight* pLight = lstLights[--i];
-        MdlNodeLight* pNode = pLight->m_pNode->AsMdlNodeLight();
+        MdlNodeLight* pNode = pLight->m_pMdlNode->AsMdlNodeLight();
         if (listHighestPriorityLights.Contains(pLight))
         {
             if (pNode->m_bFadingLight)
@@ -1028,7 +1028,7 @@ void LightManager::ControlLightsFade(List<PartLight*>& lstFadeIn,
         if (i < lstLights.m_nCount)
         {
             PartLight* pLight = lstLights[i];
-            if (!((MdlNodeLight*)pLight->m_pNode)->m_bFadingLight &&
+            if (!((MdlNodeLight*)pLight->m_pMdlNode)->m_bFadingLight &&
                 !lstFadeIn.Contains(pLight))
                 nNewLights++;
         }
@@ -1067,7 +1067,7 @@ void LightManager::ControlLightsFade(List<PartLight*>& lstFadeIn,
         if (!lstFadeIn.Contains(pLight))
         {
             lstFadeIn.Add(pLight);
-            if (!((MdlNodeLight*)pLight->m_pNode)->m_bFadingLight)
+            if (!((MdlNodeLight*)pLight->m_pMdlNode)->m_bFadingLight)
                 fFade = 1.0f;
             else
             {
@@ -1119,9 +1119,9 @@ List<PartLight*>* LightManager::GetShadowLights(int nType)
             if (pLight->m_bShadow && !pLight->m_bAmbientOnly &&
                 (!(pLight->m_fRadius < AUR_PRIMARY_SHADOW_RADIUS) ||
                  !pLight->m_nLightType) &&
-                ((MdlNodeLight*)pLight->m_pNode)->m_nPriority < nPriority)
+                ((MdlNodeLight*)pLight->m_pMdlNode)->m_nPriority < nPriority)
             {
-                nPriority = ((MdlNodeLight*)pLight->m_pNode)->m_nPriority;
+                nPriority = ((MdlNodeLight*)pLight->m_pMdlNode)->m_nPriority;
                 pShadowLight = pLight;
             }
         }

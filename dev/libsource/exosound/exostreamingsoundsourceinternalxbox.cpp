@@ -361,7 +361,7 @@ void CExoXboxStreamManager::Update()  // Xbox 0x00166740
         ProcessCommand(cCommand);
     }
 
-    g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     DirectSoundDoWork();
 
     CExoLinkedListNode* pPosition = m_lstStreams.GetHeadPos();
@@ -385,7 +385,7 @@ void CExoXboxStreamManager::Update()  // Xbox 0x00166740
             pFinished->Stop(0);
         }
         else if (nFadeDuration != 0 && bActive == TRUE &&
-                 nFadeDuration < (unsigned long)(g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000) -
+                 nFadeDuration < (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000) -
                                      pStream->m_nFadeStartTime)
         {
             CExoXboxStream* pFinished = pStream;
@@ -415,7 +415,7 @@ void CExoXboxStreamManager::Initialize()  // Xbox 0x00166960
 {
     m_hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
     m_hThread = CreateThread(NULL, THREAD_STACK_SIZE, ExoXboxStreamThread, this, 0, NULL);
-    m_nStartTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer() / 1000;
+    m_nStartTime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000;
     m_nCommandHead = 0;
     m_nCommandTail = 0;
     m_nDeletedHead = 0;
@@ -837,7 +837,7 @@ BOOL CExoStreamingSoundSourceInternal::Play(CResRef const& cResRef, unsigned sho
         m_sFileName.Format("HD0:STREAMSOUNDS\\%s", m_sFileName.CStr());
         m_sFileName = g_pExoResMan->CacheResource(m_sFileName, nResourceType);
     }
-    m_sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(m_sFileName, nResourceType);
+    m_sFileName = g_pExoBase->m_pcExoAliasList->ResolveFileName(m_sFileName, nResourceType);
     if (bDirect != FALSE)
     {
         bVoice = TRUE;

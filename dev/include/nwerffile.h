@@ -16,7 +16,7 @@ public:
     CERFString()
     {
         m_nLanguageId = 0;
-        m_nLength = 0;
+        m_nSize = 0;
         m_pText = NULL;
     }
 
@@ -29,7 +29,7 @@ public:
         }
 
         m_nLanguageId = 0;
-        m_nLength = 0;
+        m_nSize = 0;
     }
     BOOL Reset();
 
@@ -39,7 +39,7 @@ public:
     int SetText(CExoString& sText);
 
     unsigned long m_nLanguageId;
-    unsigned long m_nLength;
+    unsigned long m_nSize;
     char* m_pText;
 };
 
@@ -48,10 +48,10 @@ class CERFKey
 public:
     CERFKey()
     {
-        memset(m_sResRef, 0, 16);
+        memset(m_sName, 0, 16);
         memset(&m_nUnused, 0, 2);
-        m_nResId = 0;
-        m_nResType = -1;
+        m_nID = 0;
+        m_nType = -1;
     }
 
     ~CERFKey();
@@ -62,9 +62,9 @@ public:
 
     void SetName(CExoString& sName);
 
-    char m_sResRef[16];
-    unsigned long m_nResId;
-    unsigned short m_nResType;
+    char m_sName[16];
+    unsigned long m_nID;
+    unsigned short m_nType;
     unsigned short m_nUnused;
 };
 
@@ -146,14 +146,14 @@ public:
     unsigned long m_nBuildDay;
     unsigned long m_nDescriptionStrRef;
     char m_aReserved[116];
-    CExoLinkedList<CERFString> m_lstStrings;
-    CExoLinkedList<CERFKey> m_lstKeys;
-    CExoLinkedList<CERFRes> m_lstResources;
-    CExoFile* m_pFile;
+    CExoLinkedList<CERFString> m_lstStringList;
+    CExoLinkedList<CERFKey> m_lstKeyList;
+    CExoLinkedList<CERFRes> m_lstResList;
+    CExoFile* m_pOutFile;
     unsigned long m_nStringTablePos;
-    unsigned long m_nKeyListPos;
-    unsigned long m_nResourceListPos;
-    unsigned long m_nNumEntries;
+    unsigned long m_nKeyOffset;
+    unsigned long m_nResOffset;
+    unsigned long m_nEntries;
     unsigned long m_nCurEntry;
     unsigned long m_nFileSize;
     CExoString m_sFileName;

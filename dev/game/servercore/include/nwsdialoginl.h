@@ -8,7 +8,7 @@ inline unsigned long CSWSDialog::GetCurrentPlayerId()
 {
     if (m_lstPlayers.GetHeadPos() != NULL)
     {
-        return m_oidCurrentPlayer;
+        return m_oidLastObject;
     }
     return OBJECT_INVALID;
 }

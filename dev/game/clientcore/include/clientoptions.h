@@ -159,7 +159,7 @@ public:
     unsigned int m_bPauseVertMenu : 1;
     unsigned int m_bAutopauseNewTargetSelected : 1;
     unsigned int m_nAutopauseBits : 27;
-    unsigned char m_nGeometryFadeMode;
+    unsigned char m_nHideFadeGeometryMode;
     enum ObjectShadowMode
     {
         OBJECT_SHADOWS_PLAYER = 1,
@@ -264,7 +264,7 @@ public:
     unsigned char m_bEnableScreenShot;
     unsigned char m_aMoviesShown[11];
 
-    unsigned char m_nGeometryFadeMode;
+    unsigned char m_nHideFadeGeometryMode;
 
     enum ObjectShadowMode
     {

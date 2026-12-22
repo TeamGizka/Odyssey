@@ -83,10 +83,10 @@ CSWCObject* CClientAIList::GetNextObject()
 // PC 0x006508C0 GOG 0x00650770 Xbox 0x00031070
 int CClientAIMaster::UpdateState()
 {
-    CSWCObject* pObject = m_aiList.GetNextObject();
-    int nCount = m_aiList.m_nCount;
+    CSWCObject* pObject = m_lstObjects.GetNextObject();
+    int nCount = m_lstObjects.m_nCount;
 
-    g_starttime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    g_starttime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     if (pObject != NULL)
     {
         while (nCount > 0)
@@ -95,20 +95,20 @@ int CClientAIMaster::UpdateState()
             {
                 pObject->AIUpdate();
             }
-            pObject = m_aiList.GetNextObject();
+            pObject = m_lstObjects.GetNextObject();
             nCount--;
         }
     }
-    g_endtime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    g_endtime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     g_AIObjectTime = (float)(int)(g_endtime - g_starttime) * 0.001f;
 
-    g_starttime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    g_starttime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
     __int64 nSnapshotDifference =
         pClientExoApp->m_pcExoAppInternal->m_pPauseTimer
             ->GetSnapshotTimeDifference();
     pClientExoApp->GetModule()->Update((float)nSnapshotDifference / 1000000.0f);
-    g_endtime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    g_endtime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     g_AIModuleTime2 =
         (float)(int)(g_endtime - g_starttime) * 0.001f;
     return g_endtime - g_starttime;
@@ -116,12 +116,12 @@ int CClientAIMaster::UpdateState()
 // PC 0x00650A30 GOG 0x006508E0 Xbox 0x000311E0
 BOOL CClientAIMaster::AddObject(CSWCObject* pObject)
 {
-    return m_aiList.AddObject(pObject);
+    return m_lstObjects.AddObject(pObject);
 }
 // PC 0x00650A40 GOG 0x006508F0 Xbox 0x000311F0
 BOOL CClientAIMaster::RemoveObject(CSWCObject* pObject)
 {
-    return m_aiList.RemoveObject(pObject);
+    return m_lstObjects.RemoveObject(pObject);
 }
 // PC 0x00650A50 GOG 0x00650900 Xbox 0x00031200
 CClientAIList::~CClientAIList()

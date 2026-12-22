@@ -168,7 +168,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
         {
             m_sTailTexture = sNew;
             m_bTailTextureChanged = TRUE;
-            m_nTailColor = (unsigned char)nColor;
+            m_nTailPaletteCount = (unsigned char)nColor;
             m_nTailPaletteStart = (unsigned char)nPaletteStart;
             memcpy(m_aTailPalette, &pnPalette[nPaletteStart], 2 * nColor);
         }
@@ -190,7 +190,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
         {
             m_sWingsTexture = sNew;
             m_bWingsTextureChanged = TRUE;
-            m_nWingsColor = (unsigned char)nColor;
+            m_nWingsPaletteCount = (unsigned char)nColor;
             m_nWingsPaletteStart = (unsigned char)nPaletteStart;
             memcpy(m_aWingsPalette, &pnPalette[nPaletteStart], 2 * nColor);
         }
@@ -223,7 +223,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
         {
             m_sTailTexture = sNew;
             m_bTailTextureChanged = TRUE;
-            m_nTailColor = (unsigned char)nColor;
+            m_nTailPaletteCount = (unsigned char)nColor;
             m_nTailPaletteStart = (unsigned char)nPaletteStart;
             memcpy(m_aTailPalette, &pnPalette[nPaletteStart], 2 * nColor);
         }
@@ -245,7 +245,7 @@ BOOL CSWCAnimBaseTW::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
         {
             m_sWingsTexture = *pCurrentTexture;
             m_bWingsTextureChanged = TRUE;
-            m_nWingsColor = (unsigned char)nColor;
+            m_nWingsPaletteCount = (unsigned char)nColor;
             m_nWingsPaletteStart = (unsigned char)nPaletteStart;
             memcpy(m_aWingsPalette, &pnCurrentPalette[nPaletteStart],
                    2 * nColor);
@@ -263,12 +263,12 @@ BOOL CSWCAnimBaseTW::RestoreTexture()
 
     if (m_pTail != 0 && m_bTailTextureChanged != FALSE)
     {
-        ReplaceTexture(253, "", m_sTailTexture, m_nTailColor,
+        ReplaceTexture(253, "", m_sTailTexture, m_nTailPaletteCount,
                        m_aTailPalette, 0, m_nTailPaletteStart);
     }
     if (m_pWings != 0 && m_bWingsTextureChanged != FALSE)
     {
-        ReplaceTexture(252, "", m_sWingsTexture, m_nWingsColor,
+        ReplaceTexture(252, "", m_sWingsTexture, m_nWingsPaletteCount,
                        m_aWingsPalette, 0, m_nWingsPaletteStart);
     }
     return CSWCAnimBase::RestoreTexture();
@@ -285,7 +285,7 @@ BOOL CSWCAnimBaseTW::RestoreTexture(unsigned char nModel)
         {
             if (m_bTailTextureChanged != FALSE)
             {
-                ReplaceTexture(MODEL_TAIL, "", m_sTailTexture, m_nTailColor,
+                ReplaceTexture(MODEL_TAIL, "", m_sTailTexture, m_nTailPaletteCount,
                                m_aTailPalette, 0, m_nTailPaletteStart);
                 return TRUE;
             }
@@ -301,7 +301,7 @@ BOOL CSWCAnimBaseTW::RestoreTexture(unsigned char nModel)
         {
             if (m_bWingsTextureChanged != FALSE)
             {
-                ReplaceTexture(MODEL_WINGS, "", m_sWingsTexture, m_nWingsColor,
+                ReplaceTexture(MODEL_WINGS, "", m_sWingsTexture, m_nWingsPaletteCount,
                                m_aWingsPalette, 0, m_nWingsPaletteStart);
                 return TRUE;
             }
@@ -557,12 +557,12 @@ CSWCAnimBaseTW::CSWCAnimBaseTW()
     m_pWings = 0;
     m_sTailTexture = "";
     m_bTailTextureChanged = FALSE;
-    m_nTailColor = 0;
+    m_nTailPaletteCount = 0;
     m_nTailPaletteStart = 0;
     memset(m_aTailPalette, 0, sizeof(m_aTailPalette));
     m_sWingsTexture = "";
     m_bWingsTextureChanged = FALSE;
-    m_nWingsColor = 0;
+    m_nWingsPaletteCount = 0;
     m_nWingsPaletteStart = 0;
     memset(m_aWingsPalette, 0, sizeof(m_aWingsPalette));
     m_sTailEnvMap = "";

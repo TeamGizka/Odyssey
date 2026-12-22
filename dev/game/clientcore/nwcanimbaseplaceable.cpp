@@ -29,7 +29,7 @@ BOOL CSWCAnimBasePlaceable::LoadModel(const CResRef& sResRef,
         return FALSE;
     }
 
-    m_resLoadedModel = sResRef;
+    m_resTexture = sResRef;
     m_bPaletteReplaced = FALSE;
     return TRUE;
 }

@@ -323,7 +323,7 @@ public:
     void ShowModel();
     unsigned long GetPossessor() { return m_oidPossessor; }
     unsigned long m_oidPossessor;
-    CItemRepository* m_pRepository;
+    CItemRepository* m_pItemRepository;
     CExoLocString m_sDescIdentified;
     CExoLocString m_sDescription;
     CExoLocString m_sLocalizedName;

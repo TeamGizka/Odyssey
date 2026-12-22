@@ -1565,13 +1565,13 @@ void CSWParty::Update(float fTime)
         CSWSCreature* pServerLeader = pServerExoApp->GetCreatureByGameObjectID(oidServerLeader);
         BOOL bFury = FALSE;
         BOOL bForceSight = FALSE;
-        for (int nEffect = 0; nEffect < pServerLeader->m_lstEffects.num; ++nEffect)
+        for (int nEffect = 0; nEffect < pServerLeader->m_appliedEffects.num; ++nEffect)
         {
-            if (pServerLeader->m_lstEffects.element[nEffect]->GetEffectType() == CSWSEffectListHandler::EFFECT_FURY)
+            if (pServerLeader->m_appliedEffects.element[nEffect]->GetEffectType() == CSWSEffectListHandler::EFFECT_FURY)
             {
                 bFury = TRUE;
             }
-            else if (pServerLeader->m_lstEffects.element[nEffect]->GetEffectType() ==
+            else if (pServerLeader->m_appliedEffects.element[nEffect]->GetEffectType() ==
                      CSWSEffectListHandler::EFFECT_FORCE_SIGHT)
             {
                 bForceSight = TRUE;

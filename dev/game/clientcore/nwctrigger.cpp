@@ -351,11 +351,11 @@ void CSWCTrigger::AnimationUpdate()
     void* pData;
 
     if (AnimationFireAndForget(m_nCurrentAnimation) == 1 &&
-        (m_nAnimationTimer -= m_nTimeDelta) < 0)
+        (m_nFireForgetTimeLeft -= m_nTimeDelta) < 0)
     {
         m_bFadeLocked = TRUE;
         m_nRemoveTimer = 500;
-        m_nAnimationTimer = 0;
+        m_nFireForgetTimeLeft = 0;
     }
     else
     {
@@ -367,7 +367,7 @@ void CSWCTrigger::AnimationUpdate()
             {
                 m_nCurrentAnimation = nAnimation;
                 m_pAnimBase->SetAnimation(nAnimation, fSpeed, 1, 0.0f);
-                m_nAnimationTimer = nLength;
+                m_nFireForgetTimeLeft = nLength;
                 RemoveTopFireForgetAnimation();
             }
             if (pData != NULL)
@@ -473,11 +473,11 @@ CSWCTrigger::~CSWCTrigger()
 // PC 0x006EB330 GOG 0x006EAFF0 Xbox 0x000B82E0
 void CSWCTrigger::AddToRenderList(int nMode)
 {
-    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
+    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
     CExoArrayList<unsigned long>* pTriggers = &pArea->m_lstRenderTriggerIds;
     pTriggers->Add(m_nId);
 
-    CAurScene* pScene = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo->m_pScene;
+    CAurScene* pScene = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->m_pScene;
     float afColor[4];
     memset(afColor, 0, sizeof(afColor));
     m_pPartTrigger = AurPartTriggerCreate(pScene, m_pvVertices,
@@ -487,14 +487,14 @@ void CSWCTrigger::AddToRenderList(int nMode)
 // PC 0x006EB3F0 GOG 0x006EB0B0 Xbox 0x000B83A0
 void CSWCTrigger::RemoveFromRenderList()
 {
-    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
+    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
     unsigned long oidTrigger = m_nId;
 
     if (pArea->m_lstRenderTriggerIds.Contains(oidTrigger) != 0)
     {
         pArea->m_lstRenderTriggerIds.Remove(oidTrigger);
         CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
-        AurPartTriggerDelete(pModule->m_pInfo->m_pScene, m_pPartTrigger, false);
+        AurPartTriggerDelete(pModule->m_pArea->m_pScene, m_pPartTrigger, false);
     }
 }
 // PC 0x006EB470 GOG 0x006EB130 Xbox 0x000B8420
@@ -615,9 +615,9 @@ void CSWCTrigger::GetMineForcePowers(CSWCCreature* pCreature, int nSpell,
         int nAlignment = pCreature->GetStats()->m_nGoodEvilAlignment;
         int nAction = lstActions.num;
         int nForceBodyLevel = 0;
-        for (int i = 0; i < pServerCreature->m_lstEffects.num; i++)
+        for (int i = 0; i < pServerCreature->m_appliedEffects.num; i++)
         {
-            CGameEffect* pEffect = pServerCreature->m_lstEffects[i];
+            CGameEffect* pEffect = pServerCreature->m_appliedEffects[i];
             if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_FORCE_BODY)
             {
                 nForceBodyLevel = pEffect->GetInteger(0);

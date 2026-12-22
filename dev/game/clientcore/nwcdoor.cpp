@@ -277,11 +277,11 @@ void CSWCDoor::AnimationUpdate()
 
     if (AnimationFireAndForget(m_nCurrentAnimation) == 1)
     {
-        m_nAnimationTimer -= m_nTimeDelta;
-        if (m_nAnimationTimer < 0)
+        m_nFireForgetTimeLeft -= m_nTimeDelta;
+        if (m_nFireForgetTimeLeft < 0)
         {
             SetAnimation(GetLoopingAnimation(), 0, 0);
-            m_nAnimationTimer = 0;
+            m_nFireForgetTimeLeft = 0;
         }
     }
     if (AnimationLooping(m_nCurrentAnimation) == 1)
@@ -291,7 +291,7 @@ void CSWCDoor::AnimationUpdate()
         {
             m_nCurrentAnimation = nAnimation;
             m_pAnimBase->SetAnimation(nAnimation, fSpeed, 1, 0.0f);
-            m_nAnimationTimer = nLength;
+            m_nFireForgetTimeLeft = nLength;
             RemoveTopFireForgetAnimation();
 
             if (nAnimation == 334 || nAnimation == 335 ||
@@ -805,7 +805,7 @@ void CSWCDoor::AIUpdate()
     {
         CClientAIMaster* pAIMaster =
             g_pAppManager->m_pClientExoApp->GetClientAIMaster();
-        pAIMaster->m_aiList.RemoveObject(this);
+        pAIMaster->m_lstObjects.RemoveObject(this);
         CGameObject* pGameObject;
         unsigned long nId = m_nId;
         pClient = g_pAppManager->m_pClientExoApp;

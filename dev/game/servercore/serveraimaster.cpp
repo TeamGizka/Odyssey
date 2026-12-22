@@ -101,14 +101,14 @@ CSWSObject* CServerAIList::GetNextObject()
         return NULL;
     }
 
-    m_nCurrent++;
+    m_nPosition++;
 
-    if (m_nCurrent >= num)
+    if (m_nPosition >= num)
     {
-        m_nCurrent = 0;
+        m_nPosition = 0;
     }
 
-    unsigned long oidObject = element[m_nCurrent];
+    unsigned long oidObject = element[m_nPosition];
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     CGameObject* pGameObject = pServerExoApp->GetGameObject(oidObject);
 
@@ -129,12 +129,12 @@ BOOL CServerAIMaster::GetPendingEvent(unsigned long* pnCalendarDay,
                                       unsigned long* pnEventId,
                                       void** ppEventData)
 {
-    if (m_lstEvents.IsEmpty())
+    if (m_lEventQueue.IsEmpty())
     {
         return FALSE;
     }
 
-    CServerAIEventNode* pNode = m_lstEvents.RemoveHead();
+    CServerAIEventNode* pNode = m_lEventQueue.RemoveHead();
     *pnCalendarDay = pNode->m_nCalendarDay;
     *pnTimeOfDay = pNode->m_nTimeOfDay;
     *poidCaller = pNode->m_oidCaller;
@@ -150,12 +150,12 @@ BOOL CServerAIMaster::GetPendingEvent(unsigned long* pnCalendarDay,
 BOOL CServerAIMaster::EventPending(unsigned long nCalendarDay,
                                    unsigned long nTimeOfDay)
 {
-    if (m_lstEvents.IsEmpty())
+    if (m_lEventQueue.IsEmpty())
     {
         return FALSE;
     }
 
-    CServerAIEventNode* pNode = m_lstEvents.GetHead();
+    CServerAIEventNode* pNode = m_lEventQueue.GetHead();
 
     if (m_pExoAppInternal->GetWorldTimer()->CompareWorldTimes(
             pNode->m_nCalendarDay, pNode->m_nTimeOfDay, nCalendarDay,
@@ -561,7 +561,7 @@ BOOL CServerAIMaster::RemoveObject(CSWSObject* pObject)
 
     if (nAILevel <= 4 && nAILevel >= 0)
     {
-        BOOL bRemoved = m_aAILists[nAILevel].RemoveObject(pObject->m_nId);
+        BOOL bRemoved = m_apGameAIList[nAILevel].RemoveObject(pObject->m_nId);
 
         if (bRemoved == TRUE)
         {
@@ -597,29 +597,29 @@ BOOL CServerAIMaster::AddEventAbsoluteTime(unsigned long nCalendarDay,
     pNode->m_pEventData = pEventData;
 
     BOOL bInserted = FALSE;
-    CExoLinkedListNode* pPos = m_lstEvents.GetHeadPos();
+    CExoLinkedListNode* pPos = m_lEventQueue.GetHeadPos();
 
     while (pPos != NULL && !bInserted)
     {
-        CServerAIEventNode* pOther = m_lstEvents.GetAtPos(pPos);
+        CServerAIEventNode* pOther = m_lEventQueue.GetAtPos(pPos);
         CWorldTimer* pWorldTimer = m_pExoAppInternal->m_pWorldTimer;
 
         if (pWorldTimer->CompareWorldTimes(
                 pOther->m_nCalendarDay, pOther->m_nTimeOfDay, nCalendarDay,
                 nTimeOfDay) == 1)
         {
-            m_lstEvents.AddBefore(pNode, pPos);
+            m_lEventQueue.AddBefore(pNode, pPos);
             bInserted = TRUE;
         }
         else
         {
-            m_lstEvents.GetNext(pPos);
+            m_lEventQueue.GetNext(pPos);
         }
     }
 
     if (!bInserted)
     {
-        m_lstEvents.AddTail(pNode);
+        m_lEventQueue.AddTail(pNode);
     }
 
     return TRUE;
@@ -916,7 +916,7 @@ template <> inline CExoLinkedList<CServerAIEventNode>::~CExoLinkedList()
 // PC 0x004DDFD0 GOG 0x004DE0F0
 CServerAIList::CServerAIList()
 {
-    m_nCurrent = 0;
+    m_nPosition = 0;
 }
 
 // Dead code: not in the PC executable
@@ -950,7 +950,7 @@ BOOL CServerAIMaster::AddObject(CSWSObject* pObject, int nAILevel)
         RemoveObject(pObject);
     }
 
-    m_aAILists[nAILevel].AddUnique(pObject->m_nId);
+    m_apGameAIList[nAILevel].AddUnique(pObject->m_nId);
     pObject->m_nAILevel = nAILevel;
     return TRUE;
 }
@@ -1001,17 +1001,17 @@ BOOL CServerAIMaster::SaveEventQueue(CResGFF* pRes, CResStruct* pStruct)
 
     pRes->AddList(&lstEvents, pStruct, "EventQueue");
 
-    if ((unsigned long)m_lstEvents.Count() > 0)
+    if ((unsigned long)m_lEventQueue.Count() > 0)
     {
-        CExoLinkedListNode* pPos = m_lstEvents.GetHeadPos();
+        CExoLinkedListNode* pPos = m_lEventQueue.GetHeadPos();
 
         while (pPos != NULL)
         {
-            CServerAIEventNode* pNode = m_lstEvents.GetAtPos(pPos);
+            CServerAIEventNode* pNode = m_lEventQueue.GetAtPos(pPos);
 
             pRes->AddListElement(&sEvent, &lstEvents, 0xABCD);
             pNode->SaveNode(pRes, &sEvent);
-            m_lstEvents.GetNext(pPos);
+            m_lEventQueue.GetNext(pPos);
         }
     }
 
@@ -1037,7 +1037,7 @@ BOOL CServerAIMaster::LoadEventQueue(CResGFF* pRes, CResStruct* pStruct)
 
             if (pNode->LoadNode(pRes, &sEvent) != 0)
             {
-                m_lstEvents.AddTail(pNode);
+                m_lEventQueue.AddTail(pNode);
             }
             else
             {
@@ -1254,16 +1254,16 @@ void CServerAIMaster::UpdateState()
         }
 
         unsigned __int64 nStart =
-            g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+            g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
         unsigned __int64 nNow = nStart;
         BOOL bFirst = TRUE;
         BOOL bIdle = FALSE;
 
         do
         {
-            for (int i = 0; i < m_aAILists[nLevel].num; i++)
+            for (int i = 0; i < m_apGameAIList[nLevel].num; i++)
             {
-                CSWSObject* pObject = m_aAILists[nLevel].GetObjectAtPosition(i);
+                CSWSObject* pObject = m_apGameAIList[nLevel].GetObjectAtPosition(i);
 
                 if (pObject == NULL || pObject->m_nClientState == 0 ||
                     pObject->AsSWSCreature() == NULL)
@@ -1272,7 +1272,7 @@ void CServerAIMaster::UpdateState()
                 }
 
                 CSWSCreature* pCreature = pObject->AsSWSCreature();
-                CSWSObjectActionNode* pAction = pCreature->m_lstActions.GetHead();
+                CSWSObjectActionNode* pAction = pCreature->m_lQueuedActions.GetHead();
 
                 if ((pAction != NULL &&
                      (pAction->m_nActionId ==
@@ -1347,7 +1347,7 @@ void CServerAIMaster::UpdateState()
 
             if (nNow - nStart <= nSlice)
             {
-                CSWSObject* pObject = m_aAILists[nLevel].GetNextObject();
+                CSWSObject* pObject = m_apGameAIList[nLevel].GetNextObject();
 
                 if (bFirst == TRUE)
                 {
@@ -1355,7 +1355,7 @@ void CServerAIMaster::UpdateState()
                 }
 
                 nNow =
-                    g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
 
                 m_sLastEvent = "";
                 m_nLastEvent[0] = 0;
@@ -1377,7 +1377,7 @@ void CServerAIMaster::UpdateState()
                 bFirst = FALSE;
 
                 unsigned long nElapsed =
-                    g_pExoBase->m_pExoTimers->GetHighResolutionTimer() -
+                    g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() -
                     nNow;
 
                 if (nElapsed >= AI_UPDATE_OVERFLOW_TIME && pObject != NULL)
@@ -1387,7 +1387,7 @@ void CServerAIMaster::UpdateState()
                         nElapsed, AI_UPDATE_OVERFLOW_TIME, 0);
                 }
 
-                nNow = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+                nNow = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
             }
         } while (EventPending(nCurrentDay, nCurrentTime) == FALSE &&
                  bIdle == FALSE && nNow - nStart <= nSlice);
@@ -1406,9 +1406,9 @@ void CServerAIMaster::UpdateState()
 
     for (int nList = 4; nList >= 0; nList--)
     {
-        for (int i = 0; i < m_aAILists[nList].num; i++)
+        for (int i = 0; i < m_apGameAIList[nList].num; i++)
         {
-            CSWSObject* pObject = m_aAILists[nList].GetObjectAtPosition(i);
+            CSWSObject* pObject = m_apGameAIList[nList].GetObjectAtPosition(i);
 
             if (pObject != NULL && pObject->m_nClientState != 0)
             {
@@ -1457,10 +1457,10 @@ void CServerAIMaster::UpdateState()
 // PC 0x004DF670 GOG 0x004DF790 Xbox 0x001749C0
 void CServerAIMaster::ClearEventQueue()
 {
-    while (!m_lstEvents.IsEmpty())
+    while (!m_lEventQueue.IsEmpty())
     {
         CServerAIEventNode* pNode =
-            (CServerAIEventNode*)m_lstEvents.RemoveHead();
+            (CServerAIEventNode*)m_lEventQueue.RemoveHead();
 
         DeleteEventData(pNode->m_nEventId, pNode->m_pEventData);
         delete pNode;

@@ -564,8 +564,8 @@ void CClientExoAppInternal::SetInputClass(int nClass, BOOL bHideInterface)
         case INPUT_CLASS_MINIGAME:
         {
             CSWMiniGame* pMiniGame;
-            if (m_pModule != NULL && m_pModule->m_pInfo != NULL &&
-                (pMiniGame = m_pModule->m_pInfo->m_pMiniGame) != NULL)
+            if (m_pModule != NULL && m_pModule->m_pArea != NULL &&
+                (pMiniGame = m_pModule->m_pArea->m_pMiniGame) != NULL)
             {
                 IndicateObject(NULL, 0);
                 HideMouse(MOUSE_HIDE_MINIGAME);
@@ -1101,7 +1101,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             CSWSCreature* pServerCreature;
             if (m_pClientOptions->m_nCameraMode != CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED &&
                 GetPlayerCreature()->GetServerCreature() != NULL &&
-                (pServerCreature = GetPlayerCreature()->GetServerCreature())->m_lstActions.GetHeadPos() == NULL &&
+                (pServerCreature = GetPlayerCreature()->GetServerCreature())->m_lQueuedActions.GetHeadPos() == NULL &&
                 g_pAppManager->GetClientExoApp()->GetPausedByCombat() == 0)
             {
                 g_bShowIndicator = FALSE;
@@ -1282,9 +1282,9 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
         break;
     case INPUT_EVENT_FIRE_SECONDARY:
     case INPUT_EVENT_MINIGAME_FIRE:
-        if (nValue != 0 && m_pModule != NULL && m_pModule->m_pInfo != NULL && !GetPausedByCombat())
+        if (nValue != 0 && m_pModule != NULL && m_pModule->m_pArea != NULL && !GetPausedByCombat())
         {
-            CSWMiniGame* pMiniGame = m_pModule->m_pInfo->m_pMiniGame;
+            CSWMiniGame* pMiniGame = m_pModule->m_pArea->m_pMiniGame;
             if (pMiniGame != NULL && pMiniGame->GetPlayer() != NULL)
             {
                 if (pMiniGame->m_nAttachType == CSWMiniGame::ATTACH_CAMERA_HOOK)
@@ -1295,9 +1295,9 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
         }
         break;
     case INPUT_EVENT_FIRE:
-        if (nValue != 0 && m_pModule != NULL && m_pModule->m_pInfo != NULL && !GetPausedByCombat())
+        if (nValue != 0 && m_pModule != NULL && m_pModule->m_pArea != NULL && !GetPausedByCombat())
         {
-            CSWMiniGame* pMiniGame = m_pModule->m_pInfo->m_pMiniGame;
+            CSWMiniGame* pMiniGame = m_pModule->m_pArea->m_pMiniGame;
             if (pMiniGame != NULL && pMiniGame->GetPlayer() != NULL)
             {
                 if (pMiniGame->m_nAttachType == CSWMiniGame::ATTACH_CAMERA_HOOK)
@@ -1873,7 +1873,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                 do
                 {
                     bRetry = FALSE;
-                    SetHitcheckIgnoreList(&hitInfo.m_lstHits);
+                    SetHitcheckIgnoreList(&hitInfo.m_lIgnoreObjects);
 #ifndef _XBOX
                     GetModule()->GetCamera()->HitCheck(
                         nMouseX, nMouseY, &vHitPosition, &hitInfo);
@@ -2363,17 +2363,17 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
     if (GetPlayerCreature() != NULL)
     {
         m_pPlayerControl->Control(fTimeStep);
-        if (m_pModule != NULL && m_pModule->m_pInfo != NULL &&
-            m_pModule->m_pInfo->m_pMiniGame != NULL)
+        if (m_pModule != NULL && m_pModule->m_pArea != NULL &&
+            m_pModule->m_pArea->m_pMiniGame != NULL)
         {
-            CSWMiniGame* pMiniGame = m_pModule->m_pInfo->m_pMiniGame;
+            CSWMiniGame* pMiniGame = m_pModule->m_pArea->m_pMiniGame;
             pMiniGame->Control(fTimeStep);
         }
     }
-    else if (m_pModule != NULL && m_pModule->m_pInfo != NULL &&
-             m_pModule->m_pInfo->m_pMiniGame != NULL && !bPeragusDialog)
+    else if (m_pModule != NULL && m_pModule->m_pArea != NULL &&
+             m_pModule->m_pArea->m_pMiniGame != NULL && !bPeragusDialog)
     {
-        CSWMiniGame* pMiniGame = m_pModule->m_pInfo->m_pMiniGame;
+        CSWMiniGame* pMiniGame = m_pModule->m_pArea->m_pMiniGame;
         float fX, fY;
         switch (pMiniGame->m_nAttachType)
         {
@@ -2541,7 +2541,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
             CSWSCreature* pServerCreature;
             if (m_pClientOptions->m_nCameraMode != CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED &&
                 GetPlayerCreature()->GetServerCreature() != NULL &&
-                (pServerCreature = GetPlayerCreature()->GetServerCreature())->m_lstActions.GetHeadPos() == NULL &&
+                (pServerCreature = GetPlayerCreature()->GetServerCreature())->m_lQueuedActions.GetHeadPos() == NULL &&
                 g_pAppManager->GetClientExoApp()->GetPausedByCombat() == 0)
             {
                 g_bShowIndicator = FALSE;
@@ -2625,9 +2625,9 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
         }
         break;
     case INPUT_EVENT_FIRE:
-        if (nValue != 0 && m_pModule != NULL && m_pModule->m_pInfo != NULL && !GetPausedByCombat())
+        if (nValue != 0 && m_pModule != NULL && m_pModule->m_pArea != NULL && !GetPausedByCombat())
         {
-            CSWMiniGame* pMiniGame = m_pModule->m_pInfo->m_pMiniGame;
+            CSWMiniGame* pMiniGame = m_pModule->m_pArea->m_pMiniGame;
             if (pMiniGame != NULL && pMiniGame->GetPlayer() != NULL)
             {
                 if (pMiniGame->m_nAttachType == CSWMiniGame::ATTACH_PLAYER_MODEL)
@@ -2643,9 +2643,9 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
     case 27:
         if (nValue != 0)
         {
-            if (m_pModule != NULL && m_pModule->m_pInfo != NULL && !GetPausedByCombat())
+            if (m_pModule != NULL && m_pModule->m_pArea != NULL && !GetPausedByCombat())
             {
-                CSWMiniGame* pMiniGame = m_pModule->m_pInfo->m_pMiniGame;
+                CSWMiniGame* pMiniGame = m_pModule->m_pArea->m_pMiniGame;
                 if (pMiniGame != NULL && pMiniGame->GetPlayer() != NULL)
                 {
                     if (pMiniGame->m_nAttachType == CSWMiniGame::ATTACH_PLAYER_MODEL)
@@ -2661,9 +2661,9 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
         }
         break;
     case 28:
-        if (nValue != 0 && m_pModule != NULL && m_pModule->m_pInfo != NULL && !GetPausedByCombat())
+        if (nValue != 0 && m_pModule != NULL && m_pModule->m_pArea != NULL && !GetPausedByCombat())
         {
-            CSWMiniGame* pMiniGame = m_pModule->m_pInfo->m_pMiniGame;
+            CSWMiniGame* pMiniGame = m_pModule->m_pArea->m_pMiniGame;
             if (pMiniGame != NULL && pMiniGame->GetPlayer() != NULL)
                 pMiniGame->GetPlayer()->Fire();
         }
@@ -2964,16 +2964,16 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // Xbox 0x00060D10
     if (GetPlayerCreature() != NULL)
     {
         m_pPlayerControl->Control(fTimeStep);
-        if (m_pModule != NULL && m_pModule->m_pInfo != NULL &&
-            m_pModule->m_pInfo->m_pMiniGame != NULL)
+        if (m_pModule != NULL && m_pModule->m_pArea != NULL &&
+            m_pModule->m_pArea->m_pMiniGame != NULL)
         {
-            m_pModule->m_pInfo->m_pMiniGame->Control(fTimeStep);
+            m_pModule->m_pArea->m_pMiniGame->Control(fTimeStep);
         }
     }
-    else if (m_pModule != NULL && m_pModule->m_pInfo != NULL &&
-             m_pModule->m_pInfo->m_pMiniGame != NULL)
+    else if (m_pModule != NULL && m_pModule->m_pArea != NULL &&
+             m_pModule->m_pArea->m_pMiniGame != NULL)
     {
-        CSWMiniGame* pMiniGame = m_pModule->m_pInfo->m_pMiniGame;
+        CSWMiniGame* pMiniGame = m_pModule->m_pArea->m_pMiniGame;
         float fStickY = g_pExoInput->PollInput(23, INPUT_CLASS_MINIGAME);
         float fPadY = g_pExoInput->PollInput(32, INPUT_CLASS_MINIGAME);
         float fDown = g_pExoInput->PollInput(33, INPUT_CLASS_MINIGAME);
@@ -3052,9 +3052,9 @@ void CClientExoAppInternal::SetInputClass(int nClass)  // Xbox 0x0005FF50
         case INPUT_CLASS_MINIGAME:
         {
             CSWMiniGame* pMiniGame = NULL;
-            if (m_pModule != NULL && m_pModule->m_pInfo != NULL)
+            if (m_pModule != NULL && m_pModule->m_pArea != NULL)
             {
-                pMiniGame = m_pModule->m_pInfo->m_pMiniGame;
+                pMiniGame = m_pModule->m_pArea->m_pMiniGame;
             }
             if (pMiniGame != NULL)
             {

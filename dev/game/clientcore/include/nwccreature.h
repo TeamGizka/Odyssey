@@ -720,7 +720,7 @@ public:
 
     Gob* m_apAttachedModels[4];
     Gob* m_pMonkVisual;
-    int m_nMonkVisualState;
+    int m_bMonkEyesLoaded;
     int m_nMonkVisualTimer;
     CExoSoundSource* m_pLoopingSound;
 
@@ -807,7 +807,7 @@ public:
     unsigned long m_oidCombatTarget;
 
     enum { HOSTILE_STATE_HOSTILE = 2 };
-    unsigned char m_nHostile;
+    unsigned char m_nReputationToPlayer;
     CResRef m_cConversation;
     CSWCSpellCastVisual* m_pSpellCastVisual;
 
@@ -841,7 +841,7 @@ public:
     unsigned long m_nAmbientPauseDelay;
     BOOL m_bAmbientPause;
     unsigned long m_oidArea;
-    CExoArrayList<CSWCStats_SpellLikeAbility> *m_pSpellLikeAbilities;
+    CExoArrayList<CSWCStats_SpellLikeAbility> *m_pSpellLikeAbilityList;
     BOOL m_bInParty;
     int m_nMode;
     int m_nPreviousMode;

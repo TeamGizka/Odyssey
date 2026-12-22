@@ -117,9 +117,9 @@ void CSWPlayerControlCamRelative::Init()
     m_fTurnRate = 480.0f;
 #ifdef _XBOX
     CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
-    int nRow = pModule->m_pInfo->m_nCameraStyle;
+    int nRow = pModule->m_pArea->m_nCameraStyle;
 #else
-    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
+    CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
     int nRow = pArea->m_nCameraStyle;
 #endif
     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;

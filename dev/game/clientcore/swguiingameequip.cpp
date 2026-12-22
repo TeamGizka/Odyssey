@@ -1915,7 +1915,7 @@ BOOL CSWGuiInGameEquip::EquipItem(unsigned long oidItem, int nSlot,
             {
                 nSlot = INVENTORY_SLOT_RIGHTHAND;
             }
-            if ((g_pRules->m_pBaseItems
+            if ((g_pRules->m_pBaseItemArray
                      ->GetBaseItem(pObject->AsSWSItem()->GetBaseItemType())
                      ->GetEquipableSlots() &
                  nSlot) != 0)

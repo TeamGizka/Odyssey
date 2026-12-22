@@ -37,7 +37,7 @@ BOOL CSWCAnimBaseDoor::LoadModel(const CResRef& sResRef, unsigned char nType)
         return FALSE;
     }
 
-    m_resLoadedModel = sResRef;
+    m_resTexture = sResRef;
     m_bPaletteReplaced = FALSE;
     return TRUE;
 }

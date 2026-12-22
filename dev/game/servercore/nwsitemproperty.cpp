@@ -96,7 +96,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
         return 0;
     }
     nBaseItem = pItem->m_nBaseItem;
-    g_pRules->m_pBaseItems->GetBaseItem(nBaseItem);
+    g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
     pAttackEffect = new CGameEffect(1);
     pDamageEffect = new CGameEffect(1);
     {
@@ -185,7 +185,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
                            pProperty->m_nSubtype);
     }
     nBaseItem = pItem->m_nBaseItem;
-    nWeaponWield = g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_nWeaponWield;
+    nWeaponWield = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield;
     if (nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
     {
         pOffHandEffect = new CGameEffect(0);
@@ -272,7 +272,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
     {
         nBaseItem = pItem->m_nBaseItem;
     }
-    nWeaponWield = g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_nWeaponWield;
+    nWeaponWield = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield;
     if (nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
     {
         pOffHandEffect = new CGameEffect(0);
@@ -303,7 +303,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementPenalty(CSWSItem* pItem,
     char nWeaponWield;
 
     nBaseItem = pItem->m_nBaseItem;
-    g_pRules->m_pBaseItems->GetBaseItem(nBaseItem);
+    g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
     pAttackEffect = new CGameEffect(1);
     pDamageEffect = new CGameEffect(1);
     {
@@ -361,7 +361,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementPenalty(CSWSItem* pItem,
             CSWSEffectListHandler::ATTACK_BONUS_UNARMED);
     }
     nBaseItem = pItem->m_nBaseItem;
-    nWeaponWield = g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_nWeaponWield;
+    nWeaponWield = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield;
     if (nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
     {
         pOffHandEffect = new CGameEffect(0);
@@ -416,7 +416,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementPenalty(CSWSItem* pItem,
     pDamageEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP,
             g_pRules->m_nNumRaces);
     nBaseItem = pItem->m_nBaseItem;
-    nWeaponWield = g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_nWeaponWield;
+    nWeaponWield = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield;
     if (nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
     {
         pOffHandEffect = new CGameEffect(0);
@@ -521,7 +521,7 @@ int CSWSItemPropertyHandler::ApplyAttackBonus(CSWSItem* pItem,
         }
 #ifdef _XBOX
         nBaseItem = pItem->m_nBaseItem;
-        if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)
+        if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)
                 ->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
 #else
         nBaseItem = pItem->m_nBaseItem;
@@ -600,7 +600,7 @@ int CSWSItemPropertyHandler::ApplyAttackPenalty(CSWSItem* pItem,
             pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON, CSWSEffectListHandler::ATTACK_BONUS_UNARMED);
         }
         nBaseItem = pItem->m_nBaseItem;
-        if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
+        if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
         {
             pOffHandEffect = new CGameEffect(0);
             pOffHandEffect->CopyEffect(pEffect, 0);
@@ -722,7 +722,7 @@ int CSWSItemPropertyHandler::ApplyACBonus(CSWSItem* pItem,
         nBaseItem = pItem->m_nBaseItem;
         pEffect->SetInteger(
             CSWSEffectListHandler::AC_INTEGER_TYPE,
-            g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_nACEnchantType);
+            g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nACEnchantType);
         pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_BONUS, nAmount);
         pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_DAMAGE_FLAGS, CSWSEffectListHandler::DAMAGE_FLAG_PHYSICAL);
         pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
@@ -1073,7 +1073,7 @@ int CSWSItemPropertyHandler::ApplyDamagePenalty(CSWSItem* pItem,
     int nAmount;
 
     nBaseItem = pItem->m_nBaseItem;
-    g_pRules->m_pBaseItems->GetBaseItem(nBaseItem);
+    g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
     pEffect = new CGameEffect(1);
     {
         CExoString sColumn("Value");
@@ -1122,7 +1122,7 @@ int CSWSItemPropertyHandler::ApplyDamagePenalty(CSWSItem* pItem,
         pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_TYPE, pItem->GetDamageFlags());
         pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
         nBaseItem = pItem->m_nBaseItem;
-        if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
+        if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
         {
             pOffHandEffect = new CGameEffect(0);
             pOffHandEffect->CopyEffect(pEffect, 0);
@@ -1639,12 +1639,12 @@ int CSWSItemPropertyHandler::RemoveEnhancementBonus(CSWSItem* pItem,
 
         p2DArrays->m_pIPRPMelee->GetINTEntry(nCostValue, sColumn, &nAmount);
     }
-    i = pCreature->m_pStats->m_nAttackEffectIndex;
-    while (i < pCreature->m_lstEffects.num &&
-           pCreature->m_lstEffects.element[i]->m_nType <=
+    i = pCreature->m_pStats->m_nAttackBonusPtr;
+    while (i < pCreature->m_appliedEffects.num &&
+           pCreature->m_appliedEffects.element[i]->m_nType <=
                CSWSEffectListHandler::EFFECT_DAMAGE_INCREASE)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_ATTACK_INCREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
@@ -1764,7 +1764,7 @@ int CSWSItemPropertyHandler::RemoveEnhancementBonus(CSWSItem* pItem,
                 }
             }
             pCreature->RemoveEffectById(pEffect->m_nID);
-            i = pCreature->m_pStats->m_nAttackEffectIndex;
+            i = pCreature->m_pStats->m_nAttackBonusPtr;
             continue;
         }
         else if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_DAMAGE_INCREASE &&
@@ -1917,12 +1917,12 @@ int CSWSItemPropertyHandler::RemoveEnhancementPenalty(CSWSItem* pItem,
             ->GetINTEntry(nCostValue, sColumn, &nAmount);
     }
     nAmount = -nAmount;
-    i = pCreature->m_pStats->m_nAttackEffectIndex;
-    while (i < pCreature->m_lstEffects.num &&
-           pCreature->m_lstEffects.element[i]->m_nType <=
+    i = pCreature->m_pStats->m_nAttackBonusPtr;
+    while (i < pCreature->m_appliedEffects.num &&
+           pCreature->m_appliedEffects.element[i]->m_nType <=
                CSWSEffectListHandler::EFFECT_DAMAGE_DECREASE)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_ATTACK_DECREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
@@ -1991,7 +1991,7 @@ int CSWSItemPropertyHandler::RemoveEnhancementPenalty(CSWSItem* pItem,
                 continue;
             }
             pCreature->RemoveEffectById(pEffect->m_nID);
-            i = pCreature->m_pStats->m_nAttackEffectIndex;
+            i = pCreature->m_pStats->m_nAttackBonusPtr;
             continue;
         }
         else if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_DAMAGE_DECREASE &&
@@ -2160,7 +2160,7 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
             pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP, pProperty->m_nSubtype);
         }
         nBaseItem = pItem->m_nBaseItem;
-        if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
+        if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
         {
             CGameEffect* pOffHandEffect = new CGameEffect(0);
 
@@ -2198,12 +2198,12 @@ int CSWSItemPropertyHandler::RemoveDamageBonus(CSWSItem* pItem,
     {
         nDamageType = pProperty->m_nParam1Value;
     }
-    i = pCreature->m_pStats->m_nDamageIncreaseEffectIndex;
-    while (i < pCreature->m_lstEffects.num &&
-           pCreature->m_lstEffects.element[i]->m_nType <=
+    i = pCreature->m_pStats->m_nDamageBonusPtr;
+    while (i < pCreature->m_appliedEffects.num &&
+           pCreature->m_appliedEffects.element[i]->m_nType <=
                CSWSEffectListHandler::EFFECT_DAMAGE_INCREASE)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_DAMAGE_INCREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
@@ -2357,12 +2357,12 @@ int CSWSItemPropertyHandler::RemoveAttackBonus(CSWSItem* pItem,
 
         pCostTable->GetINTEntry(nCostValue, sColumn, &nAmount);
     }
-    i = pCreature->m_pStats->m_nAttackEffectIndex;
-    while (i < pCreature->m_lstEffects.num &&
-           pCreature->m_lstEffects.element[i]->m_nType <=
+    i = pCreature->m_pStats->m_nAttackBonusPtr;
+    while (i < pCreature->m_appliedEffects.num &&
+           pCreature->m_appliedEffects.element[i]->m_nType <=
                CSWSEffectListHandler::EFFECT_ATTACK_INCREASE)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_ATTACK_INCREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
@@ -2507,12 +2507,12 @@ int CSWSItemPropertyHandler::RemoveAttackPenalty(CSWSItem* pItem,
             ->GetINTEntry(nCostValue, sColumn, &nAmount);
     }
     nAmount = -nAmount;
-    i = pCreature->m_pStats->m_nAttackEffectIndex;
-    while (i < pCreature->m_lstEffects.num &&
-           pCreature->m_lstEffects.element[i]->m_nType <=
+    i = pCreature->m_pStats->m_nAttackBonusPtr;
+    while (i < pCreature->m_appliedEffects.num &&
+           pCreature->m_appliedEffects.element[i]->m_nType <=
                CSWSEffectListHandler::EFFECT_DAMAGE_DECREASE)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_ATTACK_DECREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
@@ -2610,13 +2610,13 @@ int CSWSItemPropertyHandler::RemoveAbilityBonus(CSWSItem* pItem,
         p2DArrays->GetIPRPCostTable(1)->GetINTEntry(nCostValue, sColumn,
                                                     &nAmount);
     }
-    for (i = pCreature->m_pStats->m_nAbilityEffectIndex;
-         i < pCreature->m_lstEffects.num &&
-         pCreature->m_lstEffects.element[i]->m_nType <=
+    for (i = pCreature->m_pStats->m_nAbilityPtr;
+         i < pCreature->m_appliedEffects.num &&
+         pCreature->m_appliedEffects.element[i]->m_nType <=
              CSWSEffectListHandler::EFFECT_ABILITY_INCREASE;
          i++)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType ==
                 CSWSEffectListHandler::EFFECT_ABILITY_INCREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
@@ -2703,13 +2703,13 @@ int CSWSItemPropertyHandler::RemoveACBonus(CSWSItem* pItem,
     }
     nBaseItem = pItem->m_nBaseItem;
     nACEnchantType =
-        g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_nACEnchantType;
-    i = pCreature->m_pStats->m_nACEffectIndex;
-    while (i < pCreature->m_lstEffects.num &&
-           pCreature->m_lstEffects.element[i]->m_nType <=
+        g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nACEnchantType;
+    i = pCreature->m_pStats->m_nACVersusPtr;
+    while (i < pCreature->m_appliedEffects.num &&
+           pCreature->m_appliedEffects.element[i]->m_nType <=
                CSWSEffectListHandler::EFFECT_AC_INCREASE)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_AC_INCREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
@@ -2774,12 +2774,12 @@ int CSWSItemPropertyHandler::RemoveImprovedForceResistance(
                                                      &nValue);
     }
     for (i = pCreature->m_pStats->m_nForceResistanceEffectIndex;
-         i < pCreature->m_lstEffects.num &&
-         pCreature->m_lstEffects.element[i]->m_nType <=
+         i < pCreature->m_appliedEffects.num &&
+         pCreature->m_appliedEffects.element[i]->m_nType <=
              CSWSEffectListHandler::EFFECT_FORCE_RESISTANCE_INCREASE;
          i++)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType ==
                 CSWSEffectListHandler::EFFECT_FORCE_RESISTANCE_INCREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
@@ -2899,9 +2899,9 @@ int CSWSItemPropertyHandler::RemoveChangedSavingThrow(
     unsigned char nNumRaces;
     int i;
 
-    for (i = 0; i < pCreature->m_lstEffects.num; i++)
+    for (i = 0; i < pCreature->m_appliedEffects.num; i++)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         nEffectType = pEffect->m_nType;
         if (nEffectType !=
                 CSWSEffectListHandler::EFFECT_SAVING_THROW_INCREASE &&
@@ -2921,7 +2921,7 @@ int CSWSItemPropertyHandler::RemoveChangedSavingThrow(
         {
             continue;
         }
-        nEffectSubtype = pCreature->m_lstEffects.element[i]->GetInteger(1);
+        nEffectSubtype = pCreature->m_appliedEffects.element[i]->GetInteger(1);
         if (nEffectSubtype == 1)
         {
             if (nSubtype != 1)
@@ -2948,7 +2948,7 @@ int CSWSItemPropertyHandler::RemoveChangedSavingThrow(
             continue;
         }
         ((CSWSObject*)pCreature)
-            ->RemoveEffectById(pCreature->m_lstEffects.element[i]->m_nID);
+            ->RemoveEffectById(pCreature->m_appliedEffects.element[i]->m_nID);
         return 0;
     }
 
@@ -2967,9 +2967,9 @@ int CSWSItemPropertyHandler::RemoveChangedSavingThrowVsX(
     unsigned char nNumRaces;
     int i;
 
-    for (i = 0; i < pCreature->m_lstEffects.num; i++)
+    for (i = 0; i < pCreature->m_appliedEffects.num; i++)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         nEffectType = pEffect->m_nType;
         if (nEffectType !=
                 CSWSEffectListHandler::EFFECT_SAVING_THROW_INCREASE &&
@@ -2989,12 +2989,12 @@ int CSWSItemPropertyHandler::RemoveChangedSavingThrowVsX(
         {
             continue;
         }
-        nEffectSubtype = pCreature->m_lstEffects.element[i]->GetInteger(2);
+        nEffectSubtype = pCreature->m_appliedEffects.element[i]->GetInteger(2);
         if (nEffectSubtype == nSubtype ||
             (nEffectSubtype == 0 && nSubtype == 0))
         {
             ((CSWSObject*)pCreature)
-                ->RemoveEffectById(pCreature->m_lstEffects.element[i]->m_nID);
+                ->RemoveEffectById(pCreature->m_appliedEffects.element[i]->m_nID);
             return 0;
         }
     }
@@ -3012,12 +3012,12 @@ int CSWSItemPropertyHandler::RemoveSpecialWalk(CSWSItem* pItem,
     int i;
 
     for (i = pCreature->m_pStats->m_nSpecialWalkEffectIndex;
-         i < pCreature->m_lstEffects.num &&
-         pCreature->m_lstEffects.element[i]->m_nType <=
+         i < pCreature->m_appliedEffects.num &&
+         pCreature->m_appliedEffects.element[i]->m_nType <=
              CSWSEffectListHandler::EFFECT_LIMIT_MOVEMENT_SPEED;
          i++)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType ==
                 CSWSEffectListHandler::EFFECT_SETWALKANIMATION &&
             pEffect->m_oidCreator == pItem->m_nId &&
@@ -3049,9 +3049,9 @@ int CSWSItemPropertyHandler::RemoveTrueSeeing(CSWSItem* pItem,
     CGameEffect* pEffect;
     int i;
 
-    for (i = 0; i < pCreature->m_lstEffects.num; i++)
+    for (i = 0; i < pCreature->m_appliedEffects.num; i++)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_TRUESEEING &&
             pEffect->m_oidCreator == pItem->m_nId &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
@@ -3074,12 +3074,12 @@ int CSWSItemPropertyHandler::RemoveFreedomOfMovement(CSWSItem* pItem,
     int i;
 
     for (i = pCreature->m_pStats->m_nImmunityEffectIndex;
-         i < pCreature->m_lstEffects.num &&
-         pCreature->m_lstEffects.element[i]->m_nType <=
+         i < pCreature->m_appliedEffects.num &&
+         pCreature->m_appliedEffects.element[i]->m_nType <=
              CSWSEffectListHandler::EFFECT_IMMUNITY;
          i++)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_IMMUNITY &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
@@ -3114,7 +3114,7 @@ int CSWSItemPropertyHandler::RemoveBonusFeat(CSWSItem* pItem,
     {
         return 0;
     }
-    pEffects = &pCreature->m_lstEffects;
+    pEffects = &pCreature->m_appliedEffects;
     if (pEffects == NULL)
     {
         return 0;
@@ -3145,7 +3145,7 @@ int CSWSItemPropertyHandler::RemoveDamageImmunity(CSWSItem* pItem,
                                                   unsigned long nIndex)
 {
     unsigned short nDamageType = pProperty->m_nSubtype;
-    CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_lstEffects;
+    CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_appliedEffects;
     unsigned char nCostTable;
     CTwoDimArrays* p2DArrays;
     C2DA* pCostTable;
@@ -3267,12 +3267,12 @@ int CSWSItemPropertyHandler::RemoveDamagePenalty(CSWSItem* pItem,
             ->GetINTEntry(nCostValue, sColumn, &nAmount);
     }
     nAmount = -nAmount;
-    i = pCreature->m_pStats->m_nAttackEffectIndex;
-    while (i < pCreature->m_lstEffects.num &&
-           pCreature->m_lstEffects.element[i]->m_nType <=
+    i = pCreature->m_pStats->m_nAttackBonusPtr;
+    while (i < pCreature->m_appliedEffects.num &&
+           pCreature->m_appliedEffects.element[i]->m_nType <=
                CSWSEffectListHandler::EFFECT_DAMAGE_DECREASE)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_DAMAGE_DECREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
@@ -3382,13 +3382,13 @@ int CSWSItemPropertyHandler::RemoveDamageReduction(CSWSItem* pItem,
         p2DArrays->GetIPRPCostTable(6)->GetINTEntry(nCostValue, sColumn,
                                                     &nAmount);
     }
-    for (i = pCreature->m_pStats->m_nDamageReductionEffectIndex;
-         i < pCreature->m_lstEffects.num &&
-         pCreature->m_lstEffects.element[i]->m_nType <=
+    for (i = pCreature->m_pStats->m_nDamageReductionPtr;
+         i < pCreature->m_appliedEffects.num &&
+         pCreature->m_appliedEffects.element[i]->m_nType <=
              CSWSEffectListHandler::EFFECT_DAMAGE_REDUCTION;
          i++)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType ==
                 CSWSEffectListHandler::EFFECT_DAMAGE_REDUCTION &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
@@ -3429,12 +3429,12 @@ int CSWSItemPropertyHandler::RemoveDamageResistance(CSWSItem* pItem,
                                                     &nAmount);
     }
     for (i = pCreature->m_pStats->m_nDamageResistanceEffectIndex;
-         i < pCreature->m_lstEffects.num &&
-         pCreature->m_lstEffects.element[i]->m_nType <=
+         i < pCreature->m_appliedEffects.num &&
+         pCreature->m_appliedEffects.element[i]->m_nType <=
              CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE;
          i++)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType ==
                 CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
@@ -3470,12 +3470,12 @@ int CSWSItemPropertyHandler::RemoveDamageVulnerability(
         p2DArrays->GetIPRPCostTable(22)->GetINTEntry(nCostValue, sColumn,
                                                      &nAmount);
     }
-    for (i = 0; i < pCreature->m_lstEffects.num &&
-                pCreature->m_lstEffects.element[i]->m_nType <=
+    for (i = 0; i < pCreature->m_appliedEffects.num &&
+                pCreature->m_appliedEffects.element[i]->m_nType <=
                     CSWSEffectListHandler::EFFECT_DAMAGE_IMMUNITY_DECREASE;
          i++)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType ==
                 CSWSEffectListHandler::EFFECT_DAMAGE_IMMUNITY_DECREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
@@ -3511,13 +3511,13 @@ int CSWSItemPropertyHandler::RemoveDecreaseAbilityScore(
                                                      &nAmount);
     }
     nAmount = -nAmount;
-    for (i = pCreature->m_pStats->m_nAbilityEffectIndex;
-         i < pCreature->m_lstEffects.num &&
-         pCreature->m_lstEffects.element[i]->m_nType <=
+    for (i = pCreature->m_pStats->m_nAbilityPtr;
+         i < pCreature->m_appliedEffects.num &&
+         pCreature->m_appliedEffects.element[i]->m_nType <=
              CSWSEffectListHandler::EFFECT_ABILITY_DECREASE;
          i++)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType ==
                 CSWSEffectListHandler::EFFECT_ABILITY_DECREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
@@ -3602,13 +3602,13 @@ int CSWSItemPropertyHandler::RemoveDecreaseAC(CSWSItem* pItem,
                                                      &nAmount);
     }
     nAmount = -nAmount;
-    for (i = pCreature->m_pStats->m_nACEffectIndex;
-         i < pCreature->m_lstEffects.num &&
-         pCreature->m_lstEffects.element[i]->m_nType <=
+    for (i = pCreature->m_pStats->m_nACVersusPtr;
+         i < pCreature->m_appliedEffects.num &&
+         pCreature->m_appliedEffects.element[i]->m_nType <=
              CSWSEffectListHandler::EFFECT_AC_DECREASE;
          i++)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_AC_DECREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
@@ -3653,13 +3653,13 @@ int CSWSItemPropertyHandler::RemoveDecreaseSkillModifier(
                                                      &nAmount);
     }
     nAmount = -nAmount;
-    for (i = pCreature->m_pStats->m_nSkillDecreaseEffectIndex;
-         i < pCreature->m_lstEffects.num &&
-         pCreature->m_lstEffects.element[i]->m_nType <=
+    for (i = pCreature->m_pStats->m_nSkillBonusPtr;
+         i < pCreature->m_appliedEffects.num &&
+         pCreature->m_appliedEffects.element[i]->m_nType <=
              CSWSEffectListHandler::EFFECT_SKILL_DECREASE;
          i++)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_SKILL_DECREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
@@ -3690,7 +3690,7 @@ int CSWSItemPropertyHandler::RemoveImmunity(CSWSItem* pItem,
                                             CSWSCreature* pCreature,
                                             unsigned long nIndex)
 {
-    CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_lstEffects;
+    CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_appliedEffects;
     int nImmunity;
     int nSecondImmunity;
     BOOL bSecondImmunity = FALSE;
@@ -3778,13 +3778,13 @@ int CSWSItemPropertyHandler::RemoveSkillBonus(CSWSItem* pItem,
     unsigned short nValue;
     int i;
 
-    for (i = pCreature->m_pStats->m_nAttackEffectIndex;
-         i < pCreature->m_lstEffects.num &&
-         pCreature->m_lstEffects.element[i]->m_nType <=
+    for (i = pCreature->m_pStats->m_nAttackBonusPtr;
+         i < pCreature->m_appliedEffects.num &&
+         pCreature->m_appliedEffects.element[i]->m_nType <=
              CSWSEffectListHandler::EFFECT_SKILL_INCREASE;
          i++)
     {
-        pEffect = pCreature->m_lstEffects.element[i];
+        pEffect = pCreature->m_appliedEffects.element[i];
         if (pEffect->m_nType == CSWSEffectListHandler::EFFECT_SKILL_INCREASE &&
             (pEffect->m_nSubType & CGameEffect::DURATION_MASK) ==
                 CGameEffect::DURATION_TYPE_EQUIPPED &&
@@ -3812,7 +3812,7 @@ int CSWSItemPropertyHandler::RemoveRegeneration(CSWSItem* pItem,
                                                 unsigned long nIndex)
 {
     int nAmount = pProperty->m_nCostValue;
-    CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_lstEffects;
+    CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_appliedEffects;
     CGameEffect* pEffect;
     int i;
 
@@ -3842,7 +3842,7 @@ int CSWSItemPropertyHandler::RemoveBlasterBoltDeflectionIncrease(
     unsigned long nIndex)
 {
     int nAmount = pProperty->m_nCostValue;
-    CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_lstEffects;
+    CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_appliedEffects;
     CGameEffect* pEffect;
     int i;
 
@@ -3873,7 +3873,7 @@ int CSWSItemPropertyHandler::RemoveBlasterBoltDeflectionDecrease(
     unsigned long nIndex)
 {
     int nAmount = pProperty->m_nCostValue;
-    CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_lstEffects;
+    CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_appliedEffects;
     CGameEffect* pEffect;
     int i;
 
@@ -3905,7 +3905,7 @@ int CSWSItemPropertyHandler::RemoveDisguise(CSWSItem* pItem,
                                             unsigned long nIndex)
 {
     int nAmount = pProperty->m_nSubtype;
-    CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_lstEffects;
+    CExoArrayList<CGameEffect*>* pEffects = &pCreature->m_appliedEffects;
     CGameEffect* pEffect;
     int i;
 

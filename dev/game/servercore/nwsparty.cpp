@@ -480,7 +480,7 @@ int CSWSFaction::GetMostFrequentClass()
         pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
         if (pCreature != NULL)
         {
-            for (j = 0; j < pCreature->m_pStats->m_nClassCount; ++j)
+            for (j = 0; j < pCreature->m_pStats->m_nNumMultiClasses; ++j)
             {
                 nClass = (unsigned char)pCreature->m_pStats->GetClass(j);
                 for (k = 0; k < m_lstMembers.num; ++k)
@@ -490,7 +490,7 @@ int CSWSFaction::GetMostFrequentClass()
                         m_lstMembers[k]);
                     if (pOther != NULL)
                     {
-                        for (m = 0; m < pOther->m_pStats->m_nClassCount; ++m)
+                        for (m = 0; m < pOther->m_pStats->m_nNumMultiClasses; ++m)
                         {
                             if ((unsigned char)pOther->m_pStats->GetClass(m) ==
                                 nClass)
@@ -626,7 +626,7 @@ CSWSFaction::CSWSFaction(unsigned long oidCreature)
     if (pFactionManager != NULL)
     {
         CExoArrayList<CSWSFaction*>* pFactions =
-            pFactionManager->m_pFactions;
+            pFactionManager->m_pFactionList;
         if (pFactions->num == pFactions->array_size)
         {
             pFactions->Allocate(pFactions->array_size != 0
@@ -634,8 +634,8 @@ CSWSFaction::CSWSFaction(unsigned long oidCreature)
                                     : 16);
         }
         pFactions->element[pFactions->num++] = this;
-        m_nIndex = pFactionManager->m_pFactions->num - 1;
-        pCreature->SetFactionId(m_nIndex);
+        m_nFactionId = pFactionManager->m_pFactionList->num - 1;
+        pCreature->SetFactionId(m_nFactionId);
     }
     Initialise();
 }
@@ -646,7 +646,7 @@ CSWSFaction::CSWSFaction()
     if (pFactionManager != NULL)
     {
         CExoArrayList<CSWSFaction*>* pFactions =
-            pFactionManager->m_pFactions;
+            pFactionManager->m_pFactionList;
         if (pFactions->num == pFactions->array_size)
         {
             pFactions->Allocate(pFactions->array_size != 0
@@ -654,10 +654,10 @@ CSWSFaction::CSWSFaction()
                                     : 16);
         }
         pFactions->element[pFactions->num++] = this;
-        m_nIndex = pFactionManager->m_pFactions->num - 1;
-        if (m_nIndex > 0)
+        m_nFactionId = pFactionManager->m_pFactionList->num - 1;
+        if (m_nFactionId > 0)
         {
-            ++pFactionManager->m_nNumFactions;
+            ++pFactionManager->m_nNPCFactionCount;
         }
     }
     Initialise();
@@ -699,11 +699,11 @@ void CSWSFaction::RemoveMember(unsigned long oidCreature)
         CFactionManager* pFactionManager = GetFactionManager();
         if (pFactionManager != NULL)
         {
-            int nFactionIndex = m_nIndex;
+            int nFactionIndex = m_nFactionId;
             if (!pFactionManager->GetIsNPCFaction(nFactionIndex) &&
                 pCreature->m_pStats->m_bIsPC == 1)
             {
-                pFactionManager->DeleteFaction(m_nIndex);
+                pFactionManager->DeleteFaction(m_nFactionId);
             }
         }
     }
@@ -734,7 +734,7 @@ unsigned long CSWSFaction::GetLeader()
     CFactionManager* pFactionManager = GetFactionManager();
     if (pFactionManager != NULL)
     {
-        int nFactionIndex = m_nIndex;
+        int nFactionIndex = m_nFactionId;
         if (pFactionManager->GetIsNPCFaction(nFactionIndex))
         {
             float fBestChallengeRating = 0.0f;
@@ -852,7 +852,7 @@ void CSWSFaction::AddMember(unsigned long oidCreature, BOOL bSilent)  // PC 0x00
             SendFactionUpdateAdd(oidCreature);
         }
         m_lstMembers.AddUnique(oidCreature);
-        pCreature->SetFactionId(m_nIndex);
+        pCreature->SetFactionId(m_nFactionId);
         pExoApp = g_pAppManager->m_pServerExoApp;
         pMessage = pExoApp->GetSWSMessage();
         pExoApp = g_pAppManager->m_pServerExoApp;

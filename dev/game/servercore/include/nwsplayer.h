@@ -165,17 +165,17 @@ public:
     BOOL m_bIsAllowedToSave;
     BOOL m_bModuleCharacterLoaded;
     int m_nModulePlayerIndex;
-    int m_nPlayModuleCharacterListState;
+    int m_bPlayModuleListingCharacters;
     CSWSPlayerJournalGUI* m_pJournalGUI;
     CSWSPlayerCharSheetGUI* m_pCharSheetGUI;
     CSWSPlayerInventoryGUI* m_pInventoryGUI;
     CSWSPlayerContainerGUI* m_pContainerGUI;
-    CSWSPlayerLastUpdateObject* m_pLastUpdateObject;
+    CSWSPlayerLastUpdateObject* m_pPlayerLUO;
     BOOL m_bAlwaysRun;
     char m_nCharacterType;
     CResRef m_cServerCharacter;
     int m_nServerCharacterState;
-    BOOL m_bModuleLoaded;
+    BOOL m_bModuleInfoSucceeded;
     int m_nPlayerIndex;
 
 public:
@@ -218,20 +218,20 @@ public:
         UPDATE_COMBAT_INFORMATION = 0x40, UPDATE_SKILL_RANKS = 0x80,
         UPDATE_FEAT_LISTS = 0x200, UPDATE_ARMOR_CLASS = 0x400
     };
-    unsigned long m_oidCreature;
-    char m_nUpdateType;
-    CSWCreatureStatsUpdate* m_pStatsUpdate;
+    unsigned long m_oidCreatureDisplayed;
+    char m_nActivePanel;
+    CSWCreatureStatsUpdate* m_pLastStatsUpdate;
     int m_nUpdateRequired;
     CSWSPlayerCharSheetGUI()  // PC 0x0059D5F0 GOG 0x0059D660 Xbox 0x001E0B20
     {
-        m_oidCreature = OBJECT_INVALID;
-        m_pStatsUpdate = new CSWCreatureStatsUpdate;
-        m_nUpdateType = -1;
+        m_oidCreatureDisplayed = OBJECT_INVALID;
+        m_pLastStatsUpdate = new CSWCreatureStatsUpdate;
+        m_nActivePanel = -1;
         m_nUpdateRequired = 1;
     }
     ~CSWSPlayerCharSheetGUI()
     {
-        delete m_pStatsUpdate;
+        delete m_pLastStatsUpdate;
     }
     void SetCreatureDisplayed(unsigned long oidCreature);
     unsigned long ComputeCharacterSheetUpdateRequired(CSWSPlayer*);

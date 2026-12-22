@@ -142,7 +142,7 @@ public:
     unsigned char m_nFavoredClass;
     BOOL m_bPlayerRace;
     unsigned short m_nFirstLevelGrantedFeatCount;
-    unsigned short* m_pFirstLevelGrantedFeats;
+    unsigned short* m_lstFeatTable;
     int m_nAge;
 
     unsigned char GetStrengthAdjust() { return m_nStrengthAdjust; }

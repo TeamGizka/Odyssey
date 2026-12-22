@@ -203,7 +203,7 @@ BOOL CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
         {
             m_sMovieFileName.Format("MOVIES:%s", m_sMovieFileName.CStr());
         }
-        m_sMovieFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(
+        m_sMovieFileName = g_pExoBase->m_pcExoAliasList->ResolveFileName(
             m_sMovieFileName, RESTYPE_BIK);
     }
     else

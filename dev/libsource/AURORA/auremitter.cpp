@@ -252,7 +252,7 @@ void PartEmitter::Animate(float fTimeStep)
 // PC 0x004B85D0 GOG 0x004B86E0 Xbox 0x002ED610
 void PartEmitter::chkRandom(Particle* pParticle)
 {
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
 
     if (pNode->IsRandom())
     {
@@ -314,7 +314,7 @@ void PartEmitter::moveParticle(Particle* pParticle, float fTimeStep,
     if (pParticle->m_bSettled)
         return;
 
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     Vector vPosition;
     if (bInheriting)
     {
@@ -364,13 +364,13 @@ void Particle::randomDirection(int nWidth, int nHeight)
     m_qOrientation = Quaternion(m_pEmitter->m_vDirection, nRotation * 0.01f) * m_qOrientation;
 
     if (EMITTER_DEADSPACE_ENABLED &&
-        static_cast<MdlNodeEmitter*>(m_pEmitter->m_pNode)->m_fDeadSpace != 0.0f)
+        static_cast<MdlNodeEmitter*>(m_pEmitter->m_pMdlNode)->m_fDeadSpace != 0.0f)
     {
         float fFacing = m_qOrientation.ydir() * vCameraDirection;
         qNewOrientation = m_qOrientation;
 
         while ((fFacing < 0.0f ? -fFacing : fFacing) <
-               cos(1.57079632 - static_cast<MdlNodeEmitter*>(m_pEmitter->m_pNode)->m_fDeadSpace))
+               cos(1.57079632 - static_cast<MdlNodeEmitter*>(m_pEmitter->m_pMdlNode)->m_fDeadSpace))
         {
             float fAngle;
             Vector vYDir = m_qOrientation.ydir();
@@ -383,11 +383,11 @@ void Particle::randomDirection(int nWidth, int nHeight)
             }
             if (fFacing < 0.0f)
             {
-                fAngle = static_cast<MdlNodeEmitter*>(m_pEmitter->m_pNode)->m_fDeadSpace + HALF_PI - fFacing;
+                fAngle = static_cast<MdlNodeEmitter*>(m_pEmitter->m_pMdlNode)->m_fDeadSpace + HALF_PI - fFacing;
             }
             else
             {
-                fAngle = fFacing - HALF_PI + static_cast<MdlNodeEmitter*>(m_pEmitter->m_pNode)->m_fDeadSpace;
+                fAngle = fFacing - HALF_PI + static_cast<MdlNodeEmitter*>(m_pEmitter->m_pMdlNode)->m_fDeadSpace;
             }
 
             qNewOrientation = Quaternion(cross(vCameraDirection, m_qOrientation.ydir()), fAngle) *
@@ -524,7 +524,7 @@ void PartEmitter::updateParticleFrame(float fTimeStep)
 
     nRange++;
 
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     if (pNode->IsRandomOrder())
     {
         bRandomOrder = true;
@@ -716,7 +716,7 @@ void PartEmitter::RenderStandard()  // PC 0x004B9D00 GOG 0x004B9E10
     Vector vUp;
     Vector vDirection;
     Vector vRight;
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
 #ifdef _XBOX
     unsigned char bSplat = pNode->IsSplat();
 #else
@@ -784,7 +784,7 @@ void PartEmitter::RenderStandard()  // PC 0x004B9D00 GOG 0x004B9E10
     GLRender_Disable(ENABLE_LIGHTING);
     GLRender_Enable(ENABLE_BLEND);
     GLRender_Disable(ENABLE_ALPHA_TEST);
-    if (static_cast<MdlNodeEmitter*>(m_pNode)->m_nTwoSidedTex)
+    if (static_cast<MdlNodeEmitter*>(m_pMdlNode)->m_nTwoSidedTex)
     {
         GLRender_SetPolygonRenderMode(FACING_FRONT_AND_BACK,
                       FILL_SOLID);
@@ -1129,7 +1129,7 @@ void PartEmitter::RenderMotionBlurred()  // PC 0x004BB630 GOG 0x004BB740
     Vector vCameraX = CurrentCamera->m_qOrientation.xdir();
     m_fFramesPerSecond = m_fFramesPerSecond;
     AurDrawLine(m_vOrigin, CurrentCamera->m_vPosition, 0);
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     Vector vCameraY = CurrentCamera->m_qOrientation.ydir();
     int bFog = 0;
     float fScale = 1.0f;
@@ -1420,7 +1420,7 @@ void PartEmitter::RenderMotionBlurred()  // PC 0x004BB630 GOG 0x004BB740
 #endif
 void LightningEmitter::UpdateBranches()  // PC 0x004BC730 GOG 0x004BC840 Xbox 0x002F2430
 {
-    MdlNodeEmitter* pNode = m_pNode->AsMdlNodeEmitter();
+    MdlNodeEmitter* pNode = m_pMdlNode->AsMdlNodeEmitter();
     if (pNode->m_nNumBranches != 0)
     {
         m_nBranches = rand() % (pNode->m_nNumBranches + 1);
@@ -1514,7 +1514,7 @@ void ChunkyParticle::initialize(float fTime, float fScale)
 // PC 0x004BD360 GOG 0x004BD470 Xbox 0x002F32D0
 void PartEmitter::moveParticleStandard(float fTimeStep)
 {
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     Vector vPosition;
     int bInheriting = pNode->IsInheriting();
     Vector vWind;
@@ -1579,10 +1579,10 @@ void PartEmitter::moveParticleStandard(float fTimeStep)
             vPosition = pParticle->m_vPosition;
             if (pNode->m_sChunkName[0])
             {
-                m_pHitInfo->m_lstHits.SetSize(0);
+                m_pHitInfo->m_lIgnoreObjects.SetSize(0);
                 Gob* pGob = static_cast<ChunkyParticle*>(pParticle)->m_pGob;
                 if (pGob)
-                    m_pHitInfo->m_lstHits.Add(pGob);
+                    m_pHitInfo->m_lIgnoreObjects.Add(pGob);
             }
             if (currentscene->HitCheck(vOldPosition, pParticle->m_vPosition,
                                        &pParticle->m_vPosition, m_pHitInfo))
@@ -1679,7 +1679,7 @@ void PartEmitter::moveParticleP2PBezier(float fTimeStep)
     Vector vPosition;
     Vector vTarget;
     Vector vNewPosition;
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     int bInheriting = pNode->IsInheriting();
 
     vTarget = m_pTarget->GetPosition();
@@ -1751,10 +1751,10 @@ void PartEmitter::moveParticleP2PBezier(float fTimeStep)
             vPosition = pParticle->m_vPosition;
             if (pNode->m_sChunkName[0])
             {
-                m_pHitInfo->m_lstHits.SetSize(0);
+                m_pHitInfo->m_lIgnoreObjects.SetSize(0);
                 Gob* pGob = static_cast<ChunkyParticle*>(pParticle)->m_pGob;
                 if (pGob)
-                    m_pHitInfo->m_lstHits.Add(pGob);
+                    m_pHitInfo->m_lIgnoreObjects.Add(pGob);
                 vNewPosition = pParticle->m_vPosition +
                                (pParticle->m_vPosition - vOldPosition) * m_fXSizeStart;
             }
@@ -1797,7 +1797,7 @@ static inline void EmitterDebugInheritLocal(const Particle* pParticle, const Vec
 // PC 0x004BF280 GOG 0x004BF390 Xbox 0x002F55B0
 void PartEmitter::moveParticleP2PGrav(float fTimeStep)
 {
-    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pMdlNode;
     Vector vPosition;
     Vector vTarget;
     Vector vNext;
@@ -1915,10 +1915,10 @@ void PartEmitter::moveParticleP2PGrav(float fTimeStep)
             vPosition = pParticle->m_vPosition;
             if (pNode->m_sChunkName[0])
             {
-                m_pHitInfo->m_lstHits.SetSize(0);
+                m_pHitInfo->m_lIgnoreObjects.SetSize(0);
                 Gob* pGob = ((ChunkyParticle*)pParticle)->m_pGob;
                 if (pGob)
-                    m_pHitInfo->m_lstHits.Add(pGob);
+                    m_pHitInfo->m_lIgnoreObjects.Add(pGob);
                 vNext = (pParticle->m_vPosition - vPrevious) * m_fXSizeStart + pParticle->m_vPosition;
             }
             else
@@ -1977,7 +1977,7 @@ void PartEmitter::chkParticleLife(float fTimeStep)
     int i;
     bool bChunky = false;
 
-    if (static_cast<MdlNodeEmitter*>(m_pNode)->m_sChunkName[0])
+    if (static_cast<MdlNodeEmitter*>(m_pMdlNode)->m_sChunkName[0])
     {
         bChunky = true;
     }
@@ -2063,7 +2063,7 @@ void Particle::initialize(float fTime, float fScale)
 
     m_vOrigin = m_vPosition;
 
-    if (static_cast<MdlNodeEmitter*>(m_pEmitter->m_pNode)
+    if (static_cast<MdlNodeEmitter*>(m_pEmitter->m_pMdlNode)
             ->IsInheritingVelocity())
     {
         inheritVelocity(fTime);
@@ -2085,7 +2085,7 @@ ChunkyParticle::ChunkyParticle(PartEmitter* pEmitter, float fTime)
     if (pEmitter != 0)
     {
         m_pGob = static_cast<Gob*>(NewCAurObject(
-            static_cast<MdlNodeEmitter*>(pEmitter->m_pNode)->m_sChunkName, "",
+            static_cast<MdlNodeEmitter*>(pEmitter->m_pMdlNode)->m_sChunkName, "",
             0, 0));
 
         if (m_pGob != 0)
@@ -2110,7 +2110,7 @@ void PartEmitter::AnimateParticles(float fTimeStep)
         m_pAurObject->m_pTileData->m_fFadeAlpha < 1.0f)
         return;
 
-    MdlNodeEmitter* pNode = m_pNode->AsMdlNodeEmitter();
+    MdlNodeEmitter* pNode = m_pMdlNode->AsMdlNodeEmitter();
     Vector vOffset;
     if (pNode->IsInheritingLocal())
     {
@@ -2250,7 +2250,7 @@ void PartEmitter::RenderLinked()  // PC 0x004C2590 GOG 0x004C26A0
         2.0f * ((double)CurrentCamera->m_qOrientation.m_fY * CurrentCamera->m_qOrientation.m_fZ +
                 CurrentCamera->m_qOrientation.m_fX * CurrentCamera->m_qOrientation.m_fW));
     Vector vCameraZ = CurrentCamera->m_qOrientation.zdir();
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     float fFrameTime = m_fFramesPerSecond;
     List<Vector> lstPositions;
     float fScale = 1.0f;
@@ -2516,7 +2516,7 @@ void PartEmitter::RenderLinked()  // PC 0x004C2590 GOG 0x004C26A0
 #endif
 void FountainEmitter::Update(float fTimeStep)  // PC 0x004C37E0 GOG 0x004C38F0 Xbox 0x002FA800
 {
-    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pMdlNode;
     float fBirthRate = m_fBirthRate;
     float fScale = 1.0f;
     if (m_pAurObject)
@@ -2632,7 +2632,7 @@ void FountainEmitter::Update(float fTimeStep)  // PC 0x004C37E0 GOG 0x004C38F0 X
 void ExplosionEmitter::Update(float fTimeStep)
 {
     int nParticles = (int)m_fBirthRate;
-    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pMdlNode;
     float fScale = 1.0f;
     if (m_pAurObject)
         fScale = m_pAurObject->m_fScale;
@@ -2701,7 +2701,7 @@ void ExplosionEmitter::Update(float fTimeStep)
 // PC 0x004C4360 GOG 0x004C4470 Xbox 0x002FB320
 void SingleEmitter::Update(float fTimeStep)
 {
-    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pMdlNode;
     if ((int)m_fBirthRate != 0)
     {
         if (m_lstActive.m_nCount == 0)
@@ -2763,7 +2763,7 @@ unsigned char MdlNodeEmitter::IsPointToPointSel()
 // PC 0x004C17A0 GOG 0x004C18B0 Xbox 0x002F83E0
 void PartEmitter::MoveFunc(float fTimeStep)
 {
-    MdlNodeEmitter* pNode = m_pNode->AsMdlNodeEmitter();
+    MdlNodeEmitter* pNode = m_pMdlNode->AsMdlNodeEmitter();
 
     if (pNode->IsPointToPoint())
     {
@@ -3035,7 +3035,7 @@ void LightningEmitter::Update(float fTimeStep)
             }
         }
         m_fControlPointElapsed += fTimeStep;
-        MdlNodeEmitter* pNode = m_pNode->AsMdlNodeEmitter();
+        MdlNodeEmitter* pNode = m_pMdlNode->AsMdlNodeEmitter();
         if (m_fControlPointElapsed > m_fControlPointDelay)
         {
             m_fControlPointElapsed = 0;
@@ -3052,7 +3052,7 @@ void LightningEmitter::Update(float fTimeStep)
             }
             m_fLightningElapsed = (m_fLightningDelay + 0.01f);
         }
-        else if (m_pNode->AsMdlNodeEmitter()->m_nControlPointSmoothing != 0 && !m_bBranch)
+        else if (m_pMdlNode->AsMdlNodeEmitter()->m_nControlPointSmoothing != 0 && !m_bBranch)
         {
             int nPoint = 1;
             float fBlend = 0.0f;
@@ -3396,7 +3396,7 @@ LightningEmitter::LightningEmitter(MdlNode* pNode)  // PC 0x004CA3C0 GOG 0x004CA
 // PC 0x004CA4F0 GOG 0x004CA600 Xbox 0x00300680
 LightningEmitter::~LightningEmitter()
 {
-    MdlNodeEmitter* pNode = m_pNode->AsMdlNodeEmitter();
+    MdlNodeEmitter* pNode = m_pMdlNode->AsMdlNodeEmitter();
     if (m_lstBranches.m_nCount != 0)
     {
         for (int i = 0; i < pNode->m_nNumBranches; i++)
@@ -3416,12 +3416,12 @@ void LightningEmitter::Initialize()
     m_nEmitterType = LIGHTNING;
     m_pEmitterTargetCallback = pCallBack;
 
-    MdlNodeEmitter* pNode = m_pNode->AsMdlNodeEmitter();
+    MdlNodeEmitter* pNode = m_pMdlNode->AsMdlNodeEmitter();
     m_lstBranches.SetSize(pNode->m_nNumBranches);
     m_lstBranchIndices.SetSize(pNode->m_nNumBranches);
     for (int i = 0; i < pNode->m_nNumBranches; i++)
     {
-        m_lstBranches[i] = new LightningEmitter(m_pNode);
+        m_lstBranches[i] = new LightningEmitter(m_pMdlNode);
         m_lstBranches[i]->InitializeBranch();
     }
 }
@@ -3548,7 +3548,7 @@ void PartEmitter::RenderFunc()
         GLRender_Disable(ENABLE_STENCIL_TEST);
     }
 
-    MdlNodeEmitter* pNode = m_pNode->AsMdlNodeEmitter();
+    MdlNodeEmitter* pNode = m_pMdlNode->AsMdlNodeEmitter();
     if (pNode->IsPointToPoint() && m_pTarget == 0)
     {
         if (m_pAurObject != 0 && m_pAurObject->IsForcePushDistortion())
@@ -3885,7 +3885,7 @@ void PartEmitter::RenderFunc()
 // PC 0x004C9C90 GOG 0x004C9DA0 Xbox 0x002FFE30
 void PartEmitter::Initialize()
 {
-    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pMdlNode;
     char* sRender = pNode->m_sRender;
     if (strcmp(sRender, "Normal") == 0)
         m_nRenderMode = NORMAL;
@@ -3946,7 +3946,7 @@ void PartEmitter::Initialize()
 void LightningEmitter::InitializeBranch()
 {
     PartEmitter::Initialize();
-    m_pNode->ControlDispatch(this, -1.0f, 0.0f, 1.0f);
+    m_pMdlNode->ControlDispatch(this, -1.0f, 0.0f, 1.0f);
     m_lstControlPoints.SetSize(2);
     m_lstPreviousPoints.SetSize(2);
     m_lstNextPoints.SetSize(2);
@@ -4095,7 +4095,7 @@ void PartEmitter::RenderLinked()  // Xbox 0x002F9330
     int i;
     Vector vCameraX = CurrentCamera->m_qOrientation.xdir();
     Vector vCameraY = CurrentCamera->m_qOrientation.ydir();
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     float fFrameTime = m_fFramesPerSecond;
     List<Vector> lstPositions;
     float fScale = 1.0f;
@@ -4370,7 +4370,7 @@ void PartEmitter::RenderMotionBlurred()  // Xbox 0x002F1030
     Quaternion qCamera;
     Vector vCameraX = CurrentCamera->m_qOrientation.xdir();
     Vector vCameraY = CurrentCamera->m_qOrientation.ydir();
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     int bFog = 0;
     float fScale = 1.0f;
     float fStart = 0.0f;
@@ -4676,7 +4676,7 @@ void PartEmitter::RenderStandard()  // Xbox 0x002EF170
     Vector vUp;
     Vector vDirection;
     Vector vRight;
-    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
     unsigned char bSplat = pNode->IsSplat();
     Quaternion qRotation;
     Quaternion qCamera;
@@ -4756,7 +4756,7 @@ void PartEmitter::RenderStandard()  // Xbox 0x002EF170
     GLRender_Disable(ENABLE_LIGHTING);
     GLRender_Enable(ENABLE_BLEND);
     GLRender_Disable(ENABLE_ALPHA_TEST);
-    if (static_cast<MdlNodeEmitter*>(m_pNode)->m_nTwoSidedTex)
+    if (static_cast<MdlNodeEmitter*>(m_pMdlNode)->m_nTwoSidedTex)
     {
         GLRender_SetPolygonRenderMode(FACING_FRONT_AND_BACK,
                       FILL_SOLID);
@@ -5057,7 +5057,7 @@ void PartEmitter::RenderStandard()  // Xbox 0x002EF170
     GLRender_SetDepthMask(GL_TRUE);
     GLRender_Enable(ENABLE_LIGHTING);
     GLRender_SetBlendFunc(BLEND_SRC_ALPHA, BLEND_ONE_MINUS_SRC_ALPHA);
-    if (static_cast<MdlNodeEmitter*>(m_pNode)->m_nTwoSidedTex)
+    if (static_cast<MdlNodeEmitter*>(m_pMdlNode)->m_nTwoSidedTex)
     {
         GLRender_SetPolygonRenderMode(FACING_FRONT_AND_BACK, FILL_SOLID);
         GLRender_Enable(ENABLE_CULL_FACE);

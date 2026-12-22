@@ -73,7 +73,7 @@ public:
     float m_fRadius;
     float m_fWidth;
     float m_fLength;
-    Vector* m_pShapeVertices;
+    Vector* m_pVertices;
     unsigned long m_oidCreator;
     unsigned long m_oidLinkedToObj;
     unsigned long m_oidLastEntered;
