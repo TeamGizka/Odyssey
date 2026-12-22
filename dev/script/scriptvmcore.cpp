@@ -1000,11 +1000,38 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                                  int nCodeSize,
                                  CVirtualMachineDebuggingContext* pDebuggingContext)
 {
+    int nDebugLineNumber = 0;
+    int nDebugInstructPtrLevel = 0;
+    if (pDebuggingContext != NULL && pDebuggingContext->m_pDebuggerInstance != NULL &&
+        (pDebuggingContext->m_bStepInto == TRUE || pDebuggingContext->m_bStepOver == TRUE))
+    {
+        nDebugLineNumber = pDebuggingContext->m_pDebuggerInstance->GenerateLineNumberFromInstructionPointer(*pnInstructionPtr, FALSE);
+        nDebugInstructPtrLevel = m_nReturnStackPointer;
+    }
     for (;;)
     {
         if (*pnInstructionPtr == -1)
         {
             break;
+        }
+        if (pDebuggingContext != NULL && pDebuggingContext->m_pDebuggerInstance != NULL &&
+            (pDebuggingContext->m_bStepInto == TRUE || pDebuggingContext->m_bStepOver == TRUE))
+        {
+            int nLineNumber = pDebuggingContext->m_pDebuggerInstance->GenerateLineNumberFromInstructionPointer(*pnInstructionPtr, TRUE);
+            if (nLineNumber != -1)
+            {
+                if (nDebugLineNumber != nLineNumber)
+                {
+                    if (pDebuggingContext->m_bStepInto == TRUE)
+                    {
+                        return 0;
+                    }
+                    if (pDebuggingContext->m_bStepOver == TRUE && nDebugInstructPtrLevel >= m_nReturnStackPointer)
+                    {
+                        return 0;
+                    }
+                }
+            }
         }
         if (*pnInstructionPtr + 1 >= nCodeSize)
         {
@@ -1020,6 +1047,64 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
 
         switch (nOpcode)
         {
+        case VM_CONST:
+            if (nType == VM_STACK_INTEGER)
+            {
+                int nValue = VM_CODE_INTEGER(pInstruction + 2);
+                if (!StackPushInteger(nValue)) return VM_ERROR_STACK_PUSH;
+                *pnInstructionPtr += 6;
+            }
+            else if (nType == VM_STACK_OBJECT)
+            {
+                int nObject = VM_CODE_INTEGER(pInstruction + 2);
+                unsigned long oidObject = OBJECT_INVALID;
+                if (nObject == 1)
+                {
+                    oidObject = OBJECT_INVALID;
+                }
+                else if (nObject == 0 &&
+                         m_abValidObjectRunScript[m_nCurrentScript] == 1)
+                {
+                    oidObject = m_aoidObjectRunScript[m_nCurrentScript];
+                }
+                if (!StackPushObject(oidObject)) return VM_ERROR_STACK_PUSH;
+                *pnInstructionPtr += 6;
+            }
+            else if (nType == VM_STACK_FLOAT)
+            {
+                CVirtualMachineStackValue cValue;
+                cValue.m_nInteger = VM_CODE_INTEGER(pInstruction + 2);
+                if (!StackPushFloat(cValue.m_fFloat)) return VM_ERROR_STACK_PUSH;
+                *pnInstructionPtr += 6;
+            }
+            else if (nType == VM_STACK_STRING)
+            {
+                int i = 0;
+                CExoString sValue;
+                short nSize = VM_CODE_SHORT(pCode + *pnInstructionPtr + 2);
+                char* sText = new char[nSize + 1];
+                for (i = 0; i < nSize; ++i)
+                {
+                    sText[i] = pCode[*pnInstructionPtr + i + 4];
+                }
+                sText[nSize] = 0;
+                sValue.Format("%s", sText);
+                delete[] sText;
+                if (!StackPushString(sValue)) return VM_ERROR_STACK_PUSH;
+                *pnInstructionPtr += i + 4;
+            }
+            else
+            {
+                return VM_ERROR_INVALID_OPERAND;
+            }
+            break;
+        case VM_MOVSP:
+            {
+                int nOffset = VM_CODE_INTEGER(pInstruction + 2);
+                m_cStack.SetStackPointer(m_cStack.m_nStackPointer - (-nOffset >> 2));
+                *pnInstructionPtr += 6;
+            }
+            break;
         case VM_CPDOWNSP:
         case VM_CPDOWNBP:
             {
@@ -1098,57 +1183,6 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                 *pnInstructionPtr += 8;
             }
             break;
-        case VM_CONST:
-            if (nType == VM_STACK_INTEGER)
-            {
-                int nValue = VM_CODE_INTEGER(pInstruction + 2);
-                if (!StackPushInteger(nValue)) return VM_ERROR_STACK_PUSH;
-                *pnInstructionPtr += 6;
-            }
-            else if (nType == VM_STACK_OBJECT)
-            {
-                int nObject = VM_CODE_INTEGER(pInstruction + 2);
-                unsigned long oidObject = OBJECT_INVALID;
-                if (nObject == 1)
-                {
-                    oidObject = OBJECT_INVALID;
-                }
-                else if (nObject == 0 &&
-                         m_abValidObjectRunScript[m_nCurrentScript] == 1)
-                {
-                    oidObject = m_aoidObjectRunScript[m_nCurrentScript];
-                }
-                if (!StackPushObject(oidObject)) return VM_ERROR_STACK_PUSH;
-                *pnInstructionPtr += 6;
-            }
-            else if (nType == VM_STACK_FLOAT)
-            {
-                CVirtualMachineStackValue cValue;
-                cValue.m_nInteger = VM_CODE_INTEGER(pInstruction + 2);
-                if (!StackPushFloat(cValue.m_fFloat)) return VM_ERROR_STACK_PUSH;
-                *pnInstructionPtr += 6;
-            }
-            else if (nType == VM_STACK_STRING)
-            {
-                int i = 0;
-                CExoString sValue;
-                short nSize = VM_CODE_SHORT(pCode + *pnInstructionPtr + 2);
-                char* sText = new char[nSize + 1];
-                for (i = 0; i < nSize; ++i)
-                {
-                    sText[i] = pCode[*pnInstructionPtr + i + 4];
-                }
-                sText[nSize] = 0;
-                sValue.Format("%s", sText);
-                delete[] sText;
-                if (!StackPushString(sValue)) return VM_ERROR_STACK_PUSH;
-                *pnInstructionPtr += i + 4;
-            }
-            else
-            {
-                return VM_ERROR_INVALID_OPERAND;
-            }
-            break;
         case VM_ACTION:
             {
                 short nCommand = VM_CODE_SHORT(pInstruction + 2);
@@ -1157,53 +1191,40 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                 int nResult = m_pCommandImplementer->ExecuteCommand(nCommand, nArguments);
                 if (nResult < 0) return nResult;
                 *pnInstructionPtr += 5;
+                if (m_bDebugGUIRequired == TRUE)
+                {
+                    m_bDebugGUIRequired = FALSE;
+                    if (pDebuggingContext != NULL)
+                    {
+                        return 0;
+                    }
+                    Debugger(pnInstructionPtr);
+                }
             }
             break;
-        case VM_LOGAND:
+        case VM_JZ:
             {
-                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
-                int nRight, nLeft;
-                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
-                if (nLeft && nRight) StackPushInteger(TRUE);
-                else StackPushInteger(FALSE);
-                *pnInstructionPtr += 2;
+                int nValue;
+                if (!StackPopInteger(&nValue)) return VM_ERROR_STACK_POP;
+                if (nValue == 0)
+                {
+                    *pnInstructionPtr += VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                }
+                else *pnInstructionPtr += 6;
             }
             break;
-        case VM_LOGOR:
-            {
-                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
-                int nRight, nLeft;
-                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
-                if (nLeft || nRight) StackPushInteger(TRUE);
-                else StackPushInteger(FALSE);
-                *pnInstructionPtr += 2;
-            }
+        case VM_JMP:
+            *pnInstructionPtr += VM_CODE_INTEGER(pInstruction + 2);
             break;
-        case VM_INCOR:
-            {
-                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
-                int nRight, nLeft;
-                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
-                StackPushInteger(nRight | nLeft);
-                *pnInstructionPtr += 2;
-            }
+        case VM_RETN:
+            if (!PopInstructionPtr(pnInstructionPtr)) return VM_ERROR_STACK_POP;
             break;
-        case VM_EXCOR:
+        case VM_JSR:
             {
-                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
-                int nRight, nLeft;
-                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
-                StackPushInteger(nRight ^ nLeft);
-                *pnInstructionPtr += 2;
-            }
-            break;
-        case VM_BOOLAND:
-            {
-                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
-                int nRight, nLeft;
-                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
-                StackPushInteger(nRight & nLeft);
-                *pnInstructionPtr += 2;
+                int nOffset = VM_CODE_INTEGER(pInstruction + 2);
+                *pnInstructionPtr += 6;
+                if (!PushInstructionPtr(*pnInstructionPtr)) return VM_ERROR_STACK_PUSH;
+                *pnInstructionPtr += nOffset - 6;
             }
             break;
         case VM_EQUAL:
@@ -1254,6 +1275,121 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                 StackPushInteger(nOpcode == VM_EQUAL ? bEqual : !bEqual);
                 if (nType == VM_OPERAND_STRUCTURE_STRUCTURE) *pnInstructionPtr += 4;
                 else *pnInstructionPtr += 2;
+            }
+            break;
+        case VM_ADD:
+            if (nType == VM_OPERAND_INTEGER_INTEGER)
+            {
+                int nRight;
+                if (!StackPopInteger(&nRight)) return VM_ERROR_STACK_POP;
+                int nLeft;
+                if (!StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                StackPushInteger(nLeft + nRight);
+                *pnInstructionPtr += 2;
+            }
+            else if (nType == VM_OPERAND_STRING_STRING)
+            {
+                CExoString sRight;
+                if (!StackPopString(&sRight)) return VM_ERROR_STACK_POP;
+                CExoString sLeft;
+                if (!StackPopString(&sLeft)) return VM_ERROR_STACK_POP;
+                StackPushString(sLeft + sRight);
+                *pnInstructionPtr += 2;
+            }
+            else if (nType == VM_OPERAND_VECTOR_VECTOR)
+            {
+                Vector vRight;
+                if (!StackPopVector(&vRight)) return VM_ERROR_STACK_POP;
+                Vector vLeft;
+                if (!StackPopVector(&vLeft)) return VM_ERROR_STACK_POP;
+                StackPushVector(vLeft + vRight);
+                *pnInstructionPtr += 2;
+            }
+            else if (nType == VM_OPERAND_INTEGER_FLOAT || nType == VM_OPERAND_FLOAT_INTEGER ||
+                     nType == VM_OPERAND_FLOAT_FLOAT)
+            {
+                float fRight;
+                if (nType == VM_OPERAND_FLOAT_INTEGER)
+                {
+                    int nRight;
+                    if (!StackPopInteger(&nRight)) return VM_ERROR_STACK_POP;
+                    fRight = (float)nRight;
+                }
+                else if (!StackPopFloat(&fRight)) return VM_ERROR_STACK_POP;
+                float fLeft;
+                if (nType == VM_OPERAND_INTEGER_FLOAT)
+                {
+                    int nLeft;
+                    if (!StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                    fLeft = (float)nLeft;
+                }
+                else if (!StackPopFloat(&fLeft)) return VM_ERROR_STACK_POP;
+                StackPushFloat(fLeft + fRight);
+                *pnInstructionPtr += 2;
+            }
+            else return VM_ERROR_INVALID_OPERAND;
+            break;
+        case VM_LOGAND:
+            {
+                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                int nRight, nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                if (nLeft && nRight) StackPushInteger(TRUE);
+                else StackPushInteger(FALSE);
+                *pnInstructionPtr += 2;
+            }
+            break;
+        case VM_LOGOR:
+            {
+                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                int nRight, nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                if (nLeft || nRight) StackPushInteger(TRUE);
+                else StackPushInteger(FALSE);
+                *pnInstructionPtr += 2;
+            }
+            break;
+        case VM_SAVEBP:
+            {
+                int nStackPointer = m_cStack.m_nStackPointer;
+                StackPushInteger(m_cStack.m_nBasePointer);
+                m_cStack.m_nBasePointer = nStackPointer;
+                *pnInstructionPtr += 2;
+            }
+            break;
+        case VM_RESTOREBP:
+            {
+                int nBasePointer;
+                if (!StackPopInteger(&nBasePointer)) return VM_ERROR_STACK_POP;
+                m_cStack.m_nBasePointer = nBasePointer;
+                *pnInstructionPtr += 2;
+            }
+            break;
+        case VM_INCOR:
+            {
+                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                int nRight, nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                StackPushInteger(nRight | nLeft);
+                *pnInstructionPtr += 2;
+            }
+            break;
+        case VM_EXCOR:
+            {
+                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                int nRight, nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                StackPushInteger(nRight ^ nLeft);
+                *pnInstructionPtr += 2;
+            }
+            break;
+        case VM_BOOLAND:
+            {
+                if (nType != VM_OPERAND_INTEGER_INTEGER) return VM_ERROR_INVALID_OPERAND;
+                int nRight, nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                StackPushInteger(nRight & nLeft);
+                *pnInstructionPtr += 2;
             }
             break;
         case VM_GEQ:
@@ -1327,25 +1463,22 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                 *pnInstructionPtr += 2;
             }
             break;
-        case VM_ADD:
         case VM_SUB:
         case VM_MUL:
         case VM_DIV:
             if (nType == VM_OPERAND_INTEGER_INTEGER)
             {
-                int nRight, nLeft;
-                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
-                if (nOpcode == VM_ADD)
-                {
-                    StackPushInteger(nRight + nLeft);
-                }
-                else if (nOpcode == VM_SUB)
+                int nRight;
+                if (!StackPopInteger(&nRight)) return VM_ERROR_STACK_POP;
+                int nLeft;
+                if (!StackPopInteger(&nLeft)) return VM_ERROR_STACK_POP;
+                if (nOpcode == VM_SUB)
                 {
                     StackPushInteger(nLeft - nRight);
                 }
                 else if (nOpcode == VM_MUL)
                 {
-                    StackPushInteger(nRight * nLeft);
+                    StackPushInteger(nLeft * nRight);
                 }
                 else
                 {
@@ -1357,7 +1490,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
             else if (nType == VM_OPERAND_INTEGER_FLOAT || nType == VM_OPERAND_FLOAT_INTEGER ||
                      nType == VM_OPERAND_FLOAT_FLOAT)
             {
-                float fRight, fLeft;
+                float fRight;
                 if (nType == VM_OPERAND_FLOAT_INTEGER)
                 {
                     int nRight;
@@ -1365,6 +1498,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                     fRight = (float)nRight;
                 }
                 else if (!StackPopFloat(&fRight)) return VM_ERROR_STACK_POP;
+                float fLeft;
                 if (nType == VM_OPERAND_INTEGER_FLOAT)
                 {
                     int nLeft;
@@ -1372,11 +1506,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                     fLeft = (float)nLeft;
                 }
                 else if (!StackPopFloat(&fLeft)) return VM_ERROR_STACK_POP;
-                if (nOpcode == VM_ADD)
-                {
-                    StackPushFloat(fLeft + fRight);
-                }
-                else if (nOpcode == VM_SUB)
+                if (nOpcode == VM_SUB)
                 {
                     StackPushFloat(fLeft - fRight);
                 }
@@ -1391,23 +1521,13 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                 }
                 *pnInstructionPtr += 2;
             }
-            else if (nType == VM_OPERAND_STRING_STRING)
-            {
-                CExoString sRight;
-                if (!StackPopString(&sRight)) return VM_ERROR_STACK_POP;
-                CExoString sLeft;
-                if (!StackPopString(&sLeft)) return VM_ERROR_STACK_POP;
-                if (nOpcode == VM_ADD) StackPushString(sLeft + sRight);
-                *pnInstructionPtr += 2;
-            }
             else if (nType == VM_OPERAND_VECTOR_VECTOR)
             {
                 Vector vRight;
                 if (!StackPopVector(&vRight)) return VM_ERROR_STACK_POP;
                 Vector vLeft;
                 if (!StackPopVector(&vLeft)) return VM_ERROR_STACK_POP;
-                if (nOpcode == VM_ADD) StackPushVector(vLeft + vRight);
-                else if (nOpcode == VM_SUB) StackPushVector(vLeft - vRight);
+                if (nOpcode == VM_SUB) StackPushVector(vLeft - vRight);
                 *pnInstructionPtr += 2;
             }
             else if (nType == VM_OPERAND_VECTOR_FLOAT || nType == VM_OPERAND_FLOAT_VECTOR)
@@ -1476,17 +1596,11 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                 *pnInstructionPtr += 2;
             }
             break;
-        case VM_MOVSP:
-            {
-                int nOffset = VM_CODE_INTEGER(pInstruction + 2);
-                m_cStack.SetStackPointer(m_cStack.m_nStackPointer - (-nOffset >> 2));
-                *pnInstructionPtr += 6;
-            }
-            break;
         case VM_STORE_STATEALL:
             m_nSavedInstructionPtr = *pnInstructionPtr + nType;
             m_nSavedStackSize = 0;
             m_nSavedStackPointer = 0;
+        case VM_NOP:
             *pnInstructionPtr += 2;
             break;
         case VM_STORE_STATE:
@@ -1505,17 +1619,6 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                 *pnInstructionPtr += 10;
             }
             break;
-        case VM_JZ:
-            {
-                int nValue;
-                if (!StackPopInteger(&nValue)) return VM_ERROR_STACK_POP;
-                if (nValue == 0)
-                {
-                    *pnInstructionPtr += VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
-                }
-                else *pnInstructionPtr += 6;
-            }
-            break;
         case VM_JNZ:
             {
                 int nValue;
@@ -1526,20 +1629,6 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                 }
                 else *pnInstructionPtr += 6;
             }
-            break;
-        case VM_JMP:
-            *pnInstructionPtr += VM_CODE_INTEGER(pInstruction + 2);
-            break;
-        case VM_JSR:
-            {
-                int nOffset = VM_CODE_INTEGER(pInstruction + 2);
-                *pnInstructionPtr += 6;
-                if (!PushInstructionPtr(*pnInstructionPtr)) return VM_ERROR_STACK_PUSH;
-                *pnInstructionPtr += nOffset - 6;
-            }
-            break;
-        case VM_RETN:
-            if (!PopInstructionPtr(pnInstructionPtr)) return VM_ERROR_STACK_POP;
             break;
         case VM_DESTRUCT:
             {
@@ -1590,22 +1679,6 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
             }
             *pnInstructionPtr += 6;
             break;
-        case VM_SAVEBP:
-            {
-                int nStackPointer = m_cStack.m_nStackPointer;
-                StackPushInteger(m_cStack.m_nBasePointer);
-                m_cStack.m_nBasePointer = nStackPointer;
-                *pnInstructionPtr += 2;
-            }
-            break;
-        case VM_RESTOREBP:
-            {
-                int nBasePointer;
-                if (!StackPopInteger(&nBasePointer)) return VM_ERROR_STACK_POP;
-                m_cStack.m_nBasePointer = nBasePointer;
-                *pnInstructionPtr += 2;
-            }
-            break;
         default:
             return VM_ERROR_INVALID_INSTRUCTION;
         }
@@ -1648,79 +1721,6 @@ int CVirtualMachine::RunScriptFile(int nStartInstructionPtr)
 
     return nReturn;
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
