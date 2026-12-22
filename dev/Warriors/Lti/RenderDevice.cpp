@@ -58,7 +58,7 @@ extern HWND hWnd;
 extern bool g_bUseVertexOpts;
 int AurWindowUp();
 
-inline void LogMode(const char* sFormat, UINT nWidth, UINT nHeight, D3DFORMAT eFormat, D3DFORMAT eDepthFormat, UINT nRefreshRate)
+inline void LogMode(const char* sFormat, UINT nWidth, UINT nHeight, D3DFORMAT eFormat, const D3DFORMAT& eDepthFormat, UINT nRefreshRate)
 {
     RenderSystem::Log(sFormat, nWidth, nHeight, RenderSystem::FormatName(eFormat), RenderSystem::FormatName(eDepthFormat), nRefreshRate);
 }
