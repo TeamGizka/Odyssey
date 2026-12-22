@@ -354,12 +354,12 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, int bUseShared)
     }
     else
     {
+        int nValue;
+        float fValue;
         m_nNumMoves = cTable.GetNumRows();
         m_pMoves = new CAnimMoveStorage[m_nNumMoves];
         for (int i = 0; i < m_nNumMoves; i++)
         {
-            int nValue;
-            float fValue;
             cTable.GetCExoStringEntry(i, 1, &sValue);
             m_pMoves[i].SetAnim(sValue);
             if (cTable.GetFLOATEntry(i, 2, &fValue))
