@@ -372,13 +372,13 @@ CAurObject* StringGob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitIn
             break;
         }
         CStringItem* pItem = m_lstStrings[nLine];
-        float fOffset = (m_DisplayInfo.m_fWidth - pItem->m_fWidth) * m_fAlignment - fLastOffset;
+        float fOffset = (m_DisplayInfo.m_fWidth - pItem->m_fWidth) * m_fAlignment;
         int nPixel;
-        roundToInt(nPixel, fOffset * AURSTRING_PIXELS_PER_UNIT);
-        fOffset = (float)nPixel * AURSTRING_UNITS_PER_PIXEL;
-        vStart = -m_qOrientation * (vStart - Vector(fOffset, -pItem->m_fBaseline, 0.0f));
-        vEnd = -m_qOrientation * (vEnd - Vector(fOffset, -pItem->m_fBaseline, 0.0f));
-        fLastOffset += fOffset;
+        roundToInt(nPixel, (fOffset - fLastOffset) * AURSTRING_PIXELS_PER_UNIT);
+        float fLastOffset2 = (float)nPixel * AURSTRING_UNITS_PER_PIXEL;
+        vStart = -m_qOrientation * (vStart - Vector(fLastOffset2, -pItem->m_fBaseline, 0.0f));
+        vEnd = -m_qOrientation * (vEnd - Vector(fLastOffset2, -pItem->m_fBaseline, 0.0f));
+        fLastOffset = fOffset;
         if (pItem->m_pAttachedGob != 0)
         {
             CAurObject* pObject = pItem->m_pAttachedGob->HitCheck(vStart, vEnd, pHit, pInfo);
