@@ -168,6 +168,9 @@ CAreaAmbients::~CAreaAmbients()
 //
 //
 //
+//
+//
+//
 // PC 0x004B5A40
 void CAreaAmbients::StartAmbients(unsigned int nEnvironment)
 {
@@ -219,15 +222,11 @@ void CAreaAmbients::StartAmbients(unsigned int nEnvironment)
         BOOL bKept = FALSE;
         if (pCue->m_bPlaying)
         {
+            nCue = 0;
             if (pRoomEnvironment)
             {
-                for (nCue = 0; !bKept; nCue++)
+                while (!bKept && nCue < (unsigned int)pRoomEnvironment->m_nAmbientSounds)
                 {
-                    if (nCue >= (unsigned int)pRoomEnvironment->m_nAmbientSounds)
-                    {
-                        pCue->Stop(TRUE);
-                        break;
-                    }
                     CSoundCueBank* pCueBank = m_ppRoomCueBanks[nCue];
                     if (pCueBank && pCue->m_nCue == pCueBank->m_nCue)
                     {
@@ -238,15 +237,15 @@ void CAreaAmbients::StartAmbients(unsigned int nEnvironment)
                             m_pbRoomCueKept[nCue] = TRUE;
                         }
                     }
+                    nCue++;
                 }
             }
-            else
+            if (!bKept)
             {
                 pCue->Stop(TRUE);
             }
         }
     }
-
     // The new environment's other cues start in free slots
     unsigned int nSlot = 0;
     if (pRoomEnvironment)
@@ -260,7 +259,7 @@ void CAreaAmbients::StartAmbients(unsigned int nEnvironment)
                     nSlot++;
                     EXOASSERT(nSlot < (unsigned int)pRoomEnvironment->m_nAmbientSounds);
                 }
-                g_pExoSound->Play2DCue(&m_pRoomCues[nSlot], pRoomEnvironment->m_pAmbientSounds[nCue].GetSoundCue(), 0xFFFFFFFF, FALSE, FALSE);
+                g_pExoSound->Play2DCue(&m_pRoomCues[nSlot], pRoomEnvironment->GetAmbientSound(nCue)->GetSoundCue(), 0xFFFFFFFF, FALSE, FALSE);
             }
         }
     }

@@ -4773,6 +4773,7 @@ int CEffectListHandler::OnApplyEffectModStatOverTime(CGameObject* pObject, CGame
 // PC 0x0050B1C0
 int CEffectListHandler::OnPulseEffectModStatOverTime(CGameObject* pObject, CGameEffect* pEffect)
 {
+    int nResult = DELETE_EFFECT;
     if (pObject != NULL && pObject->AsCCreature() != NULL)
     {
         if (pEffect != NULL)
@@ -4835,7 +4836,7 @@ int CEffectListHandler::OnPulseEffectModStatOverTime(CGameObject* pObject, CGame
                     pModStatOverTime->GetINTEntry(nRow, MODSTATOVERTIME_COLUMN_SOUNDSET, &nSoundSet);
                     if (nSoundSet > 0)
                     {
-                        pObject->SoundSource_PlaySoundSet(nSoundSet);
+                        pCreature->SoundSource_PlaySoundSet(nSoundSet);
                     }
                     CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidCreator);
                     if (pCreator != NULL)
@@ -4857,9 +4858,10 @@ int CEffectListHandler::OnPulseEffectModStatOverTime(CGameObject* pObject, CGame
                     }
                 }
             }
+            return STORE_EFFECT;
         }
     }
-    return STORE_EFFECT;
+    return nResult;
 }
 
 
@@ -4951,8 +4953,6 @@ int CEffectListHandler::OnRemoveEffectModStatPercentageBased(CGameObject* pObjec
     return DELETE_EFFECT;
 }
 
-//
-//
 //
 //
 //

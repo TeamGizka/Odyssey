@@ -290,7 +290,7 @@ public:
     unsigned long m_nStartActionTimeOfDay;      // +40
     unsigned long m_nLastUpdateCalendarDay;     // +44
     unsigned long m_nLastUpdateTimeOfDay;       // +48
-    float m_fAIUpdateTime;                  // +52
+    unsigned long m_nAIUpdateDifference;    // +52
     unsigned long m_nAnimationStartCalendarDay; // +56
     unsigned long m_nAnimationStartTimeOfDay;   // +60
     Vector m_vLockOrientation;              // +64

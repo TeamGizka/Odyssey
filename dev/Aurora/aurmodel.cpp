@@ -4392,8 +4392,9 @@ void GetAllNamedTextures(Part* pPart, List<CAurTexture*>& lTextures, char* sName
     PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
     if (pTriMesh)
     {
-        CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial;
-        if (pMaterial || (pMaterial = pTriMesh->m_pNode->AsMdlNodeTriMesh()->m_pNodeMaterial) != 0)
+        MdlNodeTriMesh* pNode = pTriMesh->m_pNode->AsMdlNodeTriMesh();
+        CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial ? pTriMesh->m_pLocalMaterial : pNode->m_pNodeMaterial;
+        if (pMaterial)
         {
             if (!pMaterial->m_pTexture0->IsNull())
             {
@@ -5122,38 +5123,39 @@ void MaxTree::operator delete(void* pMemory)
     else if (pTree->m_nType)
     {
         pTree->m_pfnDestructor(pTree);
-        if (pTree->m_pRootNode)
+        MdlNode* pNode = pTree->m_pRootNode;
+        if (pNode)
         {
-            if (pTree->m_pRootNode->AsMdlNodeLight())
+            if (pNode->AsMdlNodeLight())
                 delete pTree->m_pRootNode->AsMdlNodeLight();
-            else if (pTree->m_pRootNode->AsMdlNodeCamera())
+            else if (pNode->AsMdlNodeCamera())
                 delete pTree->m_pRootNode->AsMdlNodeCamera();
-            else if (pTree->m_pRootNode->AsMdlNodeEmitter())
+            else if (pNode->AsMdlNodeEmitter())
                 delete pTree->m_pRootNode->AsMdlNodeEmitter();
-            else if (pTree->m_pRootNode->AsMdlNodeReference())
+            else if (pNode->AsMdlNodeReference())
                 delete pTree->m_pRootNode->AsMdlNodeReference();
-            else if (pTree->m_pRootNode->AsMdlNodeAABB())
+            else if (pNode->AsMdlNodeAABB())
                 delete pTree->m_pRootNode->AsMdlNodeAABB();
-            else if (pTree->m_pRootNode->AsMdlNodeSkin())
+            else if (pNode->AsMdlNodeSkin())
                 delete pTree->m_pRootNode->AsMdlNodeSkin();
-            else if (pTree->m_pRootNode->AsMdlNodeTrigger())
+            else if (pNode->AsMdlNodeTrigger())
                 delete pTree->m_pRootNode->AsMdlNodeTrigger();
-            else if (pTree->m_pRootNode->AsMdlNodeWeaponTrail())
+            else if (pNode->AsMdlNodeWeaponTrail())
                 delete pTree->m_pRootNode->AsMdlNodeWeaponTrail();
-            else if (pTree->m_pRootNode->AsMdlNodeTriMesh())
+            else if (pNode->AsMdlNodeTriMesh())
                 delete pTree->m_pRootNode->AsMdlNodeTriMesh();
-            else if (pTree->m_pRootNode->AsMdlNodeGob())
+            else if (pNode->AsMdlNodeGob())
                 delete pTree->m_pRootNode->AsMdlNodeGob();
-            else if (pTree->m_pRootNode->AsMdlNodeCollisionSphere())
+            else if (pNode->AsMdlNodeCollisionSphere())
                 delete pTree->m_pRootNode->AsMdlNodeCollisionSphere();
-            else if (pTree->m_pRootNode->AsMdlNodeCollisionCapsule())
+            else if (pNode->AsMdlNodeCollisionCapsule())
                 delete pTree->m_pRootNode->AsMdlNodeCollisionCapsule();
-            else if (pTree->m_pRootNode->AsMdlNodeCollisionLozenge())
+            else if (pNode->AsMdlNodeCollisionLozenge())
                 delete pTree->m_pRootNode->AsMdlNodeCollisionLozenge();
-            else if (pTree->m_pRootNode->AsMdlNodeAnim())
+            else if (pNode->AsMdlNodeAnim())
                 delete pTree->m_pRootNode->AsMdlNodeAnim();
             else
-                delete pTree->m_pRootNode;
+                delete pNode;
         }
         if (pTree->AsModel())
             ::delete pTree->AsModel();
