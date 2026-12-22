@@ -209,7 +209,6 @@ float CCameraCombat::CheckHeight(Vector vPosition)
     }
     return fResult;
 }
-//
 
 // PC 0x004128C0
 BOOL CCameraCombat::FindIntersection(Vector vStart1, Vector vDirection1, Vector vStart2, Vector vDirection2, Vector& vIntersection)
@@ -720,7 +719,6 @@ int CCameraCombat::PlaceableHitCheck(Vector vPosition, CWalkHitInfo* pHitInfo)
     }
     return nHit;
 }
-//
 // PC 0x00414D40
 int CCameraCombat::CameraHitCheck(Vector& vStart, Vector& vEnd, CWalkHitInfo* pHitInfo)
 {
@@ -798,7 +796,9 @@ void CCameraCombat::UpdateAngle(int nMethod, int bInstant, int bLimit)
         }
         else if (m_oidTarget1 != CObjectId::INVALID_OID && m_oidTarget2 != CObjectId::INVALID_OID)
         {
-            vDirection = m_pMoveCamera->GetEdge(1) - m_pMoveCamera->GetEdge(0);
+            Vector vEdge1 = m_pMoveCamera->m_vEdges[0];
+            Vector vEdge2 = m_pMoveCamera->m_vEdges[1];
+            vDirection = vEdge2 - vEdge1;
             vDirection.m_fZ = 0.0f;
             vDirection.Normalize();
         }
