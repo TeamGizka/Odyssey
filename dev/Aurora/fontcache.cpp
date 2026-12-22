@@ -158,7 +158,7 @@ void Callback::CallbackBitmap()
             aMasks[3] = 0xC0;
             for (unsigned int nPixel = 0; nPixel < m_nBitmapSize; nPixel++)
             {
-                int nValue = 85 * ((m_pBitmapData[m_nBitmapOffset + nPixel] & aMasks[m_nChannel]) >> (2 * m_nChannel));
+                unsigned char nValue = 85 * ((m_pBitmapData[m_nBitmapOffset + nPixel] & aMasks[m_nChannel]) >> (2 * m_nChannel));
                 if (nValue != 0)
                 {
                     *pPixel = (nValue << 24) | (nValue << 16) | (nValue << 8) | nValue;

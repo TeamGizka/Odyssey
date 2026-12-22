@@ -130,9 +130,19 @@ int CResTGA::OnResourceServiced()
         return 0;
     }
 
+    if (m_nSize < 18)
+    {
+        OnResourceFreed();
+        return 0;
+    }
     m_pHeader = (TGAHeader*) m_pResource;
-    m_pColorMap = (unsigned char*) m_pResource + m_pHeader->nIDLength + 18;
     unsigned short nMapLength = m_pHeader->nColorMapLength;
+    if (m_nSize < m_pHeader->nIDLength + nMapLength * (m_pHeader->nColorMapDepth >> 3) + 18)
+    {
+        OnResourceFreed();
+        return 0;
+    }
+    m_pColorMap = (unsigned char*) m_pResource + m_pHeader->nIDLength + 18;
     int bResult;
     switch (m_pHeader->nImageType)
     {
@@ -166,7 +176,8 @@ int CResTGA::OnResourceServiced()
     default:
         m_pColorMap = 0;
         m_pHeader = 0;
-        return 0;
+        bResult = 0;
+        break;
     }
 
     if (bResult == 0)
@@ -174,22 +185,6 @@ int CResTGA::OnResourceServiced()
         OnResourceFreed();
         return 0;
     }
-#ifndef _XBOX
-    if (m_pHeader->nImageType != TGA_IMAGE_GRAYSCALE)
-    {
-        unsigned int nBytes = m_pHeader->nBitsPerPixel >> 3;
-        unsigned int nPixels = m_pHeader->nWidth * m_pHeader->nHeight;
-        unsigned char* pPixel = m_pTGAData;
-        while (nPixels > 0)
-        {
-            unsigned char nTemp = pPixel[0];
-            pPixel[0] = pPixel[2];
-            pPixel[2] = nTemp;
-            pPixel += nBytes;
-            nPixels--;
-        }
-    }
-#endif
     m_bServiced = 1;
     return 1;
 }
