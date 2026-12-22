@@ -3056,7 +3056,8 @@ void CCombatAI::FindAttackingMoves()
     {
         CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
         int nNumMoves = pStyleTree->GetStyleStorage(nStyle)->m_nNumMoves;
-        CStyleAdvanceInfo cAdvanceInfo = *m_pCreature->GetCurrentStyleDescriptor()->GetAdvanceInfo();
+        CStyleAdvanceInfo* pAdvanceInfo = &m_pCreature->GetCurrentStyleDescriptor()->m_cAdvanceInfo;
+        unsigned int nMovesLearned = pAdvanceInfo->m_nMovesLearned;
         for (int nMove = 0; nMove < nNumMoves; nMove++)
         {
             if (pStyleTree->GetStyleStorage(nStyle)->GetMoveExists(nMove))
@@ -3072,7 +3073,7 @@ void CCombatAI::FindAttackingMoves()
                 int nUnlockLevel = pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nUnlockLevel;
                 unsigned long nMoveFlag = pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nMoveFlag;
                 if ((nAIMoveType == AIMOVETYPE_ATTACK_QUICK || nAIMoveType == AIMOVETYPE_ATTACK_POWER || nAIMoveType == AIMOVETYPE_ATTACK_AREA || nAIMoveType == AIMOVETYPE_CHI) &&
-                    (nMoveFlag & cAdvanceInfo.m_nMovesLearned) == nMoveFlag && nUnlockLevel <= 0 && !m_pCreature->AsCPlayerCreature())
+                    (nMoveFlag & nMovesLearned) == nMoveFlag && nUnlockLevel <= 0 && !m_pCreature->AsCPlayerCreature())
                 {
                     if (g_pAppBase->GetCombat()->GetMoveNextMove(nAnimation, nStyle) < 0)
                     {
