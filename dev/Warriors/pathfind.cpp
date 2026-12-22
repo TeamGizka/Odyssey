@@ -186,13 +186,13 @@ BOOL CGrid::Init(int nRows, int nColumns, float fCellSize, float fOriginX, float
         memset(m_pBlocked, 0, ((m_nCells + 31) >> 5) * sizeof(unsigned long));
 
         float fCellWidth = fCellSize * 1.7320508f;
-        m_fWidth = (m_nColumns + 0.5f) * fCellWidth;
+        m_fWidth = m_nColumns * fCellWidth + fCellWidth * 0.5f;
         m_fHeight = (m_nRows * 1.5f + 0.5f) * fCellSize;
         m_fCellSize = fCellSize;
-        m_fOriginX = fOriginX;
-        m_fOriginY = fOriginY;
         m_fHalfCellWidth = fCellWidth * 0.5f;
         m_fHalfCellSize = fCellSize * 0.5f;
+        m_fOriginX = fOriginX;
+        m_fOriginY = fOriginY;
 
         for (int nRow = 0; nRow < m_nRows; nRow++)
         {
