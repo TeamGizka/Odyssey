@@ -18,12 +18,12 @@ public:
     // PC 0x00479FC0
     CRandomRewards()
     {
-        m_nWeight = 0;
         m_nRefresh = 1;
+        m_bActive = TRUE;
         m_nVictoryAnimation = -2;
         m_nVictoryMusic = -2;
+        m_nWeight = 0;
         m_bWeightOverride = FALSE;
-        m_bActive = TRUE;
     }
 
     int GivePlayerSilver(int nWeight);

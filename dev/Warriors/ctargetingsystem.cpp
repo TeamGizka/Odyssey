@@ -62,7 +62,9 @@ void CTargetingSystem::Init(CCreature* pCreature)
         pCreature->VisualEffect_Destroy(VISUALEFFECT_COMBAT_COOKIE);
     }
     m_oidTarget = CObjectId::INVALID_OID;
+    m_oidLastTarget = CObjectId::INVALID_OID;
     m_nTargetType = TARGET_TYPE_NONE;
+    m_pCreature = pCreature;
     m_nReserved12 = 0;
     m_bCombatCookie = FALSE;
     m_nReserved20 = 0;
@@ -70,8 +72,6 @@ void CTargetingSystem::Init(CCreature* pCreature)
     m_nTargetChangeDelay = 0;
     m_nReserved36 = 0;
     m_bStealthed = FALSE;
-    m_pCreature = pCreature;
-    m_oidLastTarget = CObjectId::INVALID_OID;
 }
 
 // PC 0x0046F240

@@ -67,7 +67,8 @@ char* PVR_ConvertTwiddledToBMP8(unsigned int nWidth, unsigned int nHeight, const
     {
         for (unsigned int nX = 0; nX < nWidth; nX++)
         {
-            pPicture[nY * nWidth + nX] = pSource[(s_anTwiddle[nY & nMask] << 1) | s_anTwiddle[nX & nMask] | (((nX | nY) & ~nMask) << nShift)];
+            unsigned int nIndex = (s_anTwiddle[nY & nMask] << 1) | s_anTwiddle[nX & nMask] | (((nX | nY) & ~nMask) << nShift);
+            pPicture[nY * nWidth + nX] = pSource[nIndex];
         }
     }
     return pPicture;
@@ -100,7 +101,8 @@ unsigned short* PVR_ConvertTwiddledToBMP16(unsigned int nWidth, unsigned int nHe
     {
         for (unsigned int nX = 0; nX < nWidth; nX++)
         {
-            pPicture[nY * nWidth + nX] = pSource[(s_anTwiddle[nY & nMask] << 1) | s_anTwiddle[nX & nMask] | (((nX | nY) & ~nMask) << nShift)];
+            unsigned int nIndex = (s_anTwiddle[nY & nMask] << 1) | s_anTwiddle[nX & nMask] | (((nX | nY) & ~nMask) << nShift);
+            pPicture[nY * nWidth + nX] = pSource[nIndex];
         }
     }
     return pPicture;
@@ -133,7 +135,8 @@ unsigned int* PVR_ConvertTwiddledToBMP32(unsigned int nWidth, unsigned int nHeig
     {
         for (unsigned int nX = 0; nX < nWidth; nX++)
         {
-            pPicture[nY * nWidth + nX] = pSource[(s_anTwiddle[nY & nMask] << 1) | s_anTwiddle[nX & nMask] | (((nX | nY) & ~nMask) << nShift)];
+            unsigned int nIndex = (s_anTwiddle[nY & nMask] << 1) | s_anTwiddle[nX & nMask] | (((nX | nY) & ~nMask) << nShift);
+            pPicture[nY * nWidth + nX] = pSource[nIndex];
         }
     }
     return pPicture;
