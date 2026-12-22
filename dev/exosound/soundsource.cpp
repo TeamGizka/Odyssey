@@ -1399,11 +1399,11 @@ void CSoundSource::SetParameterControl(CSoundCue* pCue, CExoString sParameter, f
     if (g_pExoSound->m_bAudioStarted && pCue != NULL)
     {
         EXOASSERT(pCue->m_pSource == this);
-        _PCSoundCue* pPCCue;
-        if (pCue->m_bPlaying && (pPCCue = pCue->m_pCue) != NULL)
-
-
-
+        if (!pCue->m_bPlaying)
+            return;
+        _PCSoundCue* pPCCue = pCue->m_pCue;
+        if (pPCCue == NULL)
+            return;
 
         {
             char* szParameter = sParameter.CStr();
