@@ -224,7 +224,7 @@ BOOL CStyleDescriptorSimple::Save(CResGFF* pRes, CResStruct* pStruct)
     bSuccess &= pRes->WriteFieldFLOAT(pStruct, m_fDurationMod, "DurationMult");
     bSuccess &= pRes->WriteFieldFLOAT(pStruct, m_fRangeMod, "RangeMult");
     bSuccess &= pRes->WriteFieldFLOAT(pStruct, m_fAreaMod, "AOEMult");
-    bSuccess &= pRes->WriteFieldINT(pStruct, GetFirstLoad(), "FirstLoad");
+    bSuccess &= pRes->WriteFieldINT(pStruct, FALSE, "FirstLoad");
     return bSuccess;
 }
 
