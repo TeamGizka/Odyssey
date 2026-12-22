@@ -1,0 +1,174 @@
+// Microsoft Visual C++ generated resource script.
+//
+// [E] DAOrigins.exe .rsrc: four bitmaps, two icon groups, the version information in ten languages and the
+// manifest. The section is the one mt.exe writes when it embeds the manifest after the link: every resource sorted
+// by type, id and language, whatever the order here.
+// The bitmaps and icons are artwork and are not in this tree: scripts/extract_res.py takes them from your own
+// executable into res/. The icon groups come as res/icons.res from that script: their image numbers (106 keeps 1 to
+// 4 and continues at 6, 109 holds 5) are not what this compiler gives two ICON lines; the group was replaced in the
+// built program after the compile.
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+#define APSTUDIO_HIDDEN_SYMBOLS
+#include "windows.h"
+#undef APSTUDIO_HIDDEN_SYMBOLS
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Bitmap
+//
+
+IDB_HEART               BITMAP                  "res\\bitmap103.bmp"
+IDB_SPLASH              BITMAP                  "res\\bitmap110.bmp"
+IDB_CROSSHAIR           BITMAP                  "res\\bitmap111.bmp"
+IDB_LOGO                BITMAP                  "res\\bitmap112.bmp"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,5,13263,0
+ PRODUCTVERSION 1,5,13263,0
+ FILEFLAGSMASK 0x17L
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x4L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "CompanyName", "BioWare"
+            VALUE "FileDescription", "Dragon Age: Origins"
+            VALUE "FileVersion", "1.05.13263.0"
+            VALUE "InternalName", "Dragon Age: Origins"
+            VALUE "LegalCopyright", "\251 2011 EA International (Studio and Publishing) Ltd."
+            VALUE "OriginalFilename", "DAOrigins.exe"
+            VALUE "ProductName", "Dragon Age: Origins"
+            VALUE "ProductVersion", "1.05.13263.0"
+        END
+        BLOCK "000704b0"
+        BEGIN
+            VALUE "CompanyName", "BioWare"
+            VALUE "FileDescription", "Dragon Age: Origins"
+            VALUE "FileVersion", "1.05.13263.0"
+            VALUE "InternalName", "Dragon Age: Origins"
+            VALUE "LegalCopyright", "\251 2011 EA International (Studio and Publishing) Ltd."
+            VALUE "OriginalFilename", "DAOrigins.exe"
+            VALUE "ProductName", "Dragon Age: Origins"
+            VALUE "ProductVersion", "1.05.13263.0"
+        END
+        BLOCK "000a04b0"
+        BEGIN
+            VALUE "CompanyName", "BioWare"
+            VALUE "FileDescription", "Dragon Age: Origins"
+            VALUE "FileVersion", "1.05.13263.0"
+            VALUE "InternalName", "Dragon Age: Origins"
+            VALUE "LegalCopyright", "\251 2011 EA International (Studio and Publishing) Ltd."
+            VALUE "OriginalFilename", "DAOrigins.exe"
+            VALUE "ProductName", "Dragon Age: Origins"
+            VALUE "ProductVersion", "1.05.13263.0"
+        END
+        BLOCK "000c04b0"
+        BEGIN
+            VALUE "CompanyName", "BioWare"
+            VALUE "FileDescription", "Dragon Age: Origins"
+            VALUE "FileVersion", "1.05.13263.0"
+            VALUE "InternalName", "Dragon Age: Origins"
+            VALUE "LegalCopyright", "\251 2011 EA International (Studio and Publishing) Ltd."
+            VALUE "OriginalFilename", "DAOrigins.exe"
+            VALUE "ProductName", "Dragon Age: Origins"
+            VALUE "ProductVersion", "1.05.13263.0"
+        END
+        BLOCK "001004b0"
+        BEGIN
+            VALUE "CompanyName", "BioWare"
+            VALUE "FileDescription", "Dragon Age: Origins"
+            VALUE "FileVersion", "1.05.13263.0"
+            VALUE "InternalName", "Dragon Age: Origins"
+            VALUE "LegalCopyright", "\251 2011 EA International (Studio and Publishing) Ltd."
+            VALUE "OriginalFilename", "DAOrigins.exe"
+            VALUE "ProductName", "Dragon Age: Origins"
+            VALUE "ProductVersion", "1.05.13263.0"
+        END
+        BLOCK "040504b0"
+        BEGIN
+            VALUE "CompanyName", "BioWare"
+            VALUE "FileDescription", "Dragon Age: Prameny"
+            VALUE "FileVersion", "1.05.13263.0"
+            VALUE "InternalName", "Dragon Age: Origins"
+            VALUE "LegalCopyright", "\251 2011 EA International (Studio and Publishing) Ltd."
+            VALUE "OriginalFilename", "DAOrigins.exe"
+            VALUE "ProductName", "Dragon Age: Origins"
+            VALUE "ProductVersion", "1.05.13263.0"
+        END
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "BioWare"
+            VALUE "FileDescription", "Dragon Age: Origins"
+            VALUE "FileVersion", "1.05.13263.0"
+            VALUE "InternalName", "Dragon Age: Origins"
+            VALUE "LegalCopyright", "\251 2011 EA International (Studio and Publishing) Ltd."
+            VALUE "OriginalFilename", "DAOrigins.exe"
+            VALUE "ProductName", "Dragon Age: Origins"
+            VALUE "ProductVersion", "1.05.13263.0"
+        END
+        BLOCK "040e04b0"
+        BEGIN
+            VALUE "CompanyName", "BioWare"
+            VALUE "FileDescription", "Dragon Age: V\351rvonalak"
+            VALUE "FileVersion", "1.05.13263.0"
+            VALUE "InternalName", "Dragon Age: Origins"
+            VALUE "LegalCopyright", "\251 2011 EA International (Studio and Publishing) Ltd."
+            VALUE "OriginalFilename", "DAOrigins.exe"
+            VALUE "ProductName", "Dragon Age: Origins"
+            VALUE "ProductVersion", "1.05.13263.0"
+        END
+        BLOCK "041504b0"
+        BEGIN
+            VALUE "CompanyName", "BioWare"
+            VALUE "FileDescription", L"Dragon Age: Pocz\x0105tek"
+            VALUE "FileVersion", "1.05.13263.0"
+            VALUE "InternalName", "Dragon Age: Origins"
+            VALUE "LegalCopyright", "\251 2011 EA International (Studio and Publishing) Ltd."
+            VALUE "OriginalFilename", "DAOrigins.exe"
+            VALUE "ProductName", "Dragon Age: Origins"
+            VALUE "ProductVersion", "1.05.13263.0"
+        END
+        BLOCK "041904b0"
+        BEGIN
+            VALUE "CompanyName", "BioWare"
+            VALUE "FileDescription", L"Dragon Age: \x041d\x0430\x0447\x0430\x043b\x043e"
+            VALUE "FileVersion", "1.05.13263.0"
+            VALUE "InternalName", "Dragon Age: Origins"
+            VALUE "LegalCopyright", "\251 2011 EA International (Studio and Publishing) Ltd."
+            VALUE "OriginalFilename", "DAOrigins.exe"
+            VALUE "ProductName", "Dragon Age: Origins"
+            VALUE "ProductVersion", "1.05.13263.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200, 0x7, 1200, 0xa, 1200, 0xc, 1200, 0x10, 1200, 0x405, 1200, 0x409, 1200, 0x40e, 1200, 0x415, 1200, 0x419, 1200
+    END
+END
+
+// English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////
