@@ -699,86 +699,86 @@ void RenderSystem::SaveStencilBuffer()
 
     //
     hResult = pTexture->GetSurfaceLevel(0, &pSurface);
+    if (LogError(hResult, __FILE__, __LINE__))
+    {
+        pTexture->Release();
+        return;
+    }
+    // Draw to the surface in place of the back buffer
+    pDevice->GetRenderTarget(0, &pOldTarget);
+    //
+    //
+    hResult = pDevice->SetRenderTarget(0, pSurface);
     if (!LogError(hResult, __FILE__, __LINE__))
     {
-        //
-        // Draw to the surface in place of the back buffer
-        //
-        //
-        pDevice->GetRenderTarget(0, &pOldTarget);
+        DWORD adwSavedState[16];
         //
         //
-        hResult = pDevice->SetRenderTarget(0, pSurface);
-        if (!LogError(hResult, __FILE__, __LINE__))
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+
+        // Every state the test needs, with what it was
+        pDevice->GetRenderState(D3DRS_STENCILENABLE, &adwSavedState[0]);
+        pDevice->SetRenderState(D3DRS_STENCILENABLE, TRUE);
+        pDevice->GetRenderState(D3DRS_ZENABLE, &adwSavedState[1]);
+        pDevice->SetRenderState(D3DRS_ZENABLE, FALSE);
+        pDevice->GetRenderState(D3DRS_ALPHATESTENABLE, &adwSavedState[2]);
+        pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+        pDevice->GetRenderState(D3DRS_ALPHABLENDENABLE, &adwSavedState[3]);
+        pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+        pDevice->GetRenderState(D3DRS_ZWRITEENABLE, &adwSavedState[4]);
+        pDevice->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+        pDevice->GetRenderState(D3DRS_COLORWRITEENABLE, &adwSavedState[5]);
+        pDevice->SetRenderState(D3DRS_COLORWRITEENABLE, 0xF);
+        pDevice->GetRenderState(D3DRS_CULLMODE, &adwSavedState[6]);
+        pDevice->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+        pDevice->GetRenderState(D3DRS_STENCILMASK, &adwSavedState[7]);
+        pDevice->SetRenderState(D3DRS_STENCILMASK, 0xFFFFFFFF);
+        pDevice->GetRenderState(D3DRS_STENCILPASS, &adwSavedState[8]);
+        pDevice->SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_KEEP);
+        pDevice->GetRenderState(D3DRS_STENCILFUNC, &adwSavedState[9]);
+        pDevice->SetRenderState(D3DRS_STENCILFUNC, D3DCMP_LESSEQUAL);
+        pDevice->GetRenderState(D3DRS_STENCILREF, &adwSavedState[10]);
+
+        // One quad for each step of 32: the brighter, the higher the count
+        pDevice->Clear(0, NULL, D3DCLEAR_TARGET, 0xFFFF0000, 0.0f, 0);
+        pDevice->SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE);
+        for (int nLevel = 0; nLevel < 256; nLevel += 32)
         {
-            DWORD dwStencilEnable;
-            DWORD dwZEnable;
-            DWORD dwAlphaTest;
-            DWORD dwAlphaBlend;
-            DWORD dwZWrite;
-            DWORD dwColorWrite;
-            DWORD dwCullMode;
-            DWORD dwStencilMask;
-            DWORD dwStencilPass;
-            DWORD dwStencilFunc;
-            DWORD dwStencilRef;
-
-            // Every state the test needs, with what it was
-            pDevice->GetRenderState(D3DRS_STENCILENABLE, &dwStencilEnable);
-            pDevice->SetRenderState(D3DRS_STENCILENABLE, TRUE);
-            pDevice->GetRenderState(D3DRS_ZENABLE, &dwZEnable);
-            pDevice->SetRenderState(D3DRS_ZENABLE, FALSE);
-            pDevice->GetRenderState(D3DRS_ALPHATESTENABLE, &dwAlphaTest);
-            pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
-            pDevice->GetRenderState(D3DRS_ALPHABLENDENABLE, &dwAlphaBlend);
-            pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
-            pDevice->GetRenderState(D3DRS_ZWRITEENABLE, &dwZWrite);
-            pDevice->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
-            pDevice->GetRenderState(D3DRS_COLORWRITEENABLE, &dwColorWrite);
-            pDevice->SetRenderState(D3DRS_COLORWRITEENABLE, 0xF);
-            pDevice->GetRenderState(D3DRS_CULLMODE, &dwCullMode);
-            pDevice->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
-            pDevice->GetRenderState(D3DRS_STENCILMASK, &dwStencilMask);
-            pDevice->SetRenderState(D3DRS_STENCILMASK, 0xFFFFFFFF);
-            pDevice->GetRenderState(D3DRS_STENCILPASS, &dwStencilPass);
-            pDevice->SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_KEEP);
-            pDevice->GetRenderState(D3DRS_STENCILFUNC, &dwStencilFunc);
-            pDevice->SetRenderState(D3DRS_STENCILFUNC, D3DCMP_LESSEQUAL);
-            pDevice->GetRenderState(D3DRS_STENCILREF, &dwStencilRef);
-
-            // One quad for each step of 32: the brighter, the higher the count
-            pDevice->Clear(0, NULL, D3DCLEAR_TARGET, 0xFFFF0000, 0.0f, 0);
-            pDevice->SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE);
-            for (int nLevel = 0; nLevel < 256; nLevel += 32)
-            {
-                pDevice->SetRenderState(D3DRS_STENCILREF, nLevel);
-                aVertices[0].m_nColor = aVertices[1].m_nColor = aVertices[2].m_nColor = aVertices[3].m_nColor = 0xFF000000 | (nLevel << 16) | (nLevel << 8) | nLevel;
-                pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, aVertices, sizeof(StencilVertex));
-            }
-
-            pDevice->SetRenderState(D3DRS_STENCILENABLE, dwStencilEnable);
-            pDevice->SetRenderState(D3DRS_ZENABLE, dwZEnable);
-            pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, dwAlphaTest);
-            pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, dwAlphaBlend);
-            pDevice->SetRenderState(D3DRS_ZWRITEENABLE, dwZWrite);
-            pDevice->SetRenderState(D3DRS_COLORWRITEENABLE, dwColorWrite);
-            pDevice->SetRenderState(D3DRS_CULLMODE, dwCullMode);
-            pDevice->SetRenderState(D3DRS_STENCILMASK, dwStencilMask);
-            pDevice->SetRenderState(D3DRS_STENCILPASS, dwStencilPass);
-            pDevice->SetRenderState(D3DRS_STENCILFUNC, dwStencilFunc);
-            pDevice->SetRenderState(D3DRS_STENCILREF, dwStencilRef);
-            pDevice->SetRenderTarget(0, pOldTarget);
-            pOldTarget->Release();
-
-            // The next free number
-            static int s_nFile = 0;
-            char szFile[64];
-            sprintf(szFile, "Stencil_%04i.jpg", s_nFile++);
-            hResult = D3DXSaveSurfaceToFile(szFile, D3DXIFF_JPG, pSurface, NULL, NULL);
-            if (LogError(hResult, __FILE__, __LINE__))
-                OutputDebugString("SaveSurfaceToFile() fails, probably doesn't work for default pool textures!\n");
+            pDevice->SetRenderState(D3DRS_STENCILREF, nLevel);
+            aVertices[0].m_nColor = aVertices[1].m_nColor = aVertices[2].m_nColor = aVertices[3].m_nColor = 0xFF000000 | (nLevel << 16) | (nLevel << 8) | nLevel;
+            pDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, aVertices, sizeof(StencilVertex));
         }
-        pSurface->Release();
+
+        pDevice->SetRenderState(D3DRS_STENCILENABLE, adwSavedState[0]);
+        pDevice->SetRenderState(D3DRS_ZENABLE, adwSavedState[1]);
+        pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, adwSavedState[2]);
+        pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, adwSavedState[3]);
+        pDevice->SetRenderState(D3DRS_ZWRITEENABLE, adwSavedState[4]);
+        pDevice->SetRenderState(D3DRS_COLORWRITEENABLE, adwSavedState[5]);
+        pDevice->SetRenderState(D3DRS_CULLMODE, adwSavedState[6]);
+        pDevice->SetRenderState(D3DRS_STENCILMASK, adwSavedState[7]);
+        pDevice->SetRenderState(D3DRS_STENCILPASS, adwSavedState[8]);
+        pDevice->SetRenderState(D3DRS_STENCILFUNC, adwSavedState[9]);
+        pDevice->SetRenderState(D3DRS_STENCILREF, adwSavedState[10]);
+        pDevice->SetRenderTarget(0, pOldTarget);
+        pOldTarget->Release();
+
+        // The next free number
+        static int nSaves = 0;
+        char szFile[64];
+        sprintf(szFile, "Stencil_%04i.jpg", nSaves++);
+        hResult = D3DXSaveSurfaceToFile(szFile, D3DXIFF_JPG, pSurface, NULL, NULL);
+        if (LogError(hResult, __FILE__, __LINE__))
+            OutputDebugString("SaveSurfaceToFile() fails, probably doesn't work for default pool textures!\n");
     }
+    pSurface->Release();
+
     pTexture->Release();
 }
