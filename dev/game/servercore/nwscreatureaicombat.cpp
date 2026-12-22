@@ -75,7 +75,7 @@ BOOL CSWSCreature::IsDebilitated()
 void CSWSCreature::CancelAllCombatModes(int)
 {
     SetLockOrientationToObject(OBJECT_INVALID, 0);
-    ((CSWSObject*)this)->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+    ((CSWSObject*)this)->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
     SetCombatMode(0, 1);
     m_pcCombatRound->ClearAllSpecialAttacks();
 }
@@ -2101,7 +2101,7 @@ int CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pAction)
         !(m_nAIStateFlags & AI_STATE_CAN_USE_HANDS) || oidTarget == GetId())
     {
         SetLockOrientationToObject(OBJECT_INVALID, 0);
-        SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+        SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
         SetCombatMode(0, 1);
         m_pcCombatRound->ClearAllSpecialAttacks();
         return ACTION_FAILED;
@@ -2751,7 +2751,7 @@ void CSWSCreature::ResolveRangedAnimations(CSWSObject* pTarget,
                 !pCreature->IsSpellCastingAnimation(CREATURE_ANIMATION_CURRENT) &&
                 pCreature->m_pcCombatRound->m_bEngaged)
             {
-                pAttack->m_nReactionAnimation = CREATURE_ANIMATION_RANGED_REACTION;
+                pAttack->m_nReactionAnimation = CREATURE_ANIMATION_DODGE;
             }
             else
             {

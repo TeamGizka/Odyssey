@@ -1282,30 +1282,30 @@ void CSWSCreature::SetAnimation(int nRequestedAnimation)
     int nAnimation = nRequestedAnimation;
 
     if (nAnimation == CREATURE_ANIMATION_COMBAT_READY ||
-        nAnimation == CREATURE_ANIMATION_COMBAT_IDLE)
+        nAnimation == CREATURE_ANIMATION_LOOPING_PAUSE)
     {
         switch (m_nAmbientAnimationState)
         {
-        case AMBIENT_STATE_2: nAnimation = CREATURE_ANIMATION_AMBIENT_2; break;
-        case AMBIENT_STATE_5: nAnimation = CREATURE_ANIMATION_AMBIENT_5; break;
+        case AMBIENT_STATE_2: nAnimation = CREATURE_ANIMATION_LOOPING_PAUSE_DRUNK; break;
+        case AMBIENT_STATE_5: nAnimation = CREATURE_ANIMATION_FIREFORGET_CHOKE; break;
         case AMBIENT_STATE_9: nAnimation = CREATURE_ANIMATION_AMBIENT_9; break;
         case AMBIENT_STATE_10: nAnimation = CREATURE_ANIMATION_AMBIENT_10; break;
         case AMBIENT_STATE_13: nAnimation = CREATURE_ANIMATION_AMBIENT_13; break;
-        case AMBIENT_STATE_4: nAnimation = CREATURE_ANIMATION_AMBIENT_4; break;
-        case AMBIENT_STATE_3: nAnimation = CREATURE_ANIMATION_AMBIENT_3; break;
-        case AMBIENT_STATE_14: nAnimation = CREATURE_ANIMATION_AMBIENT_14; break;
-        case AMBIENT_STATE_6: nAnimation = CREATURE_ANIMATION_AMBIENT_6; break;
-        case AMBIENT_STATE_7: nAnimation = CREATURE_ANIMATION_AMBIENT_7; break;
-        case AMBIENT_STATE_8: nAnimation = CREATURE_ANIMATION_AMBIENT_8; break;
-        case AMBIENT_STATE_11: nAnimation = CREATURE_ANIMATION_AMBIENT_11; break;
-        case AMBIENT_STATE_12: nAnimation = CREATURE_ANIMATION_AMBIENT_12; break;
+        case AMBIENT_STATE_4: nAnimation = CREATURE_ANIMATION_LOOPING_DEAD; break;
+        case AMBIENT_STATE_3: nAnimation = CREATURE_ANIMATION_DEAD1; break;
+        case AMBIENT_STATE_14: nAnimation = CREATURE_ANIMATION_LOOPING_DEAD_PRONE; break;
+        case AMBIENT_STATE_6: nAnimation = CREATURE_ANIMATION_WHIRLWIND; break;
+        case AMBIENT_STATE_7: nAnimation = CREATURE_ANIMATION_LOOPING_HORROR; break;
+        case AMBIENT_STATE_8: nAnimation = CREATURE_ANIMATION_LOOPING_DEACTIVATE; break;
+        case AMBIENT_STATE_11: nAnimation = CREATURE_ANIMATION_LOOPING_SLEEP; break;
+        case AMBIENT_STATE_12: nAnimation = CREATURE_ANIMATION_PARALYZED; break;
         default:
-            nAnimation = int(m_bCombatState != FALSE) + CREATURE_ANIMATION_COMBAT_IDLE;
+            nAnimation = int(m_bCombatState != FALSE) + CREATURE_ANIMATION_LOOPING_PAUSE;
             break;
         }
     }
     else if (nAnimation == CREATURE_ANIMATION_DEFAULT)
-        nAnimation = CREATURE_ANIMATION_COMBAT_IDLE;
+        nAnimation = CREATURE_ANIMATION_LOOPING_PAUSE;
 
     if (g_pAppManager->GetServerExoApp()->IsInjured(GetId()) &&
         (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode !=
@@ -1325,9 +1325,9 @@ void CSWSCreature::SetAnimation(int nRequestedAnimation)
         nAnimation = CREATURE_ANIMATION_STEALTH_WALK;
 
     if ((!GetDead() && !GetDeadTemp()) ||
-        nAnimation == CREATURE_ANIMATION_AMBIENT_4 ||
-        nAnimation == CREATURE_ANIMATION_AMBIENT_3 ||
-        nAnimation == CREATURE_ANIMATION_AMBIENT_14)
+        nAnimation == CREATURE_ANIMATION_LOOPING_DEAD ||
+        nAnimation == CREATURE_ANIMATION_DEAD1 ||
+        nAnimation == CREATURE_ANIMATION_LOOPING_DEAD_PRONE)
     {
         CSWCCreature* pClientCreature = GetClientCreature();
         if (pClientCreature == NULL ||
@@ -2808,7 +2808,7 @@ BOOL CSWSCreature::EquipItem(unsigned long nSlot, CSWSItem* pItem,
     m_nEquippedWeight = nEquippedWeight + pItem->GetWeight();
     CScriptEvent* pEvent = new CScriptEvent;
     CSWSModule* pModule = g_pAppManager->GetServerExoApp()->GetModule();
-    pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_EQUIP_ITEM;
+    pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_EQUIP_ITEM;
     pEvent->SetObjectID(0, pItem->GetId());
     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
         0, 0, GetId(), pModule->GetId(), CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
@@ -5334,7 +5334,7 @@ void CSWSCreature::PostProcess()
     m_bApplyingInnateEffect = FALSE;
     if (GetCurrentHitPoints(FALSE) < 1)
     {
-        SetAnimation(CREATURE_ANIMATION_AMBIENT_3);
+        SetAnimation(CREATURE_ANIMATION_DEAD1);
         m_bCommandable = FALSE;
         if (!GetIsPC() || GetCurrentHitPoints(FALSE) <= -10)
             m_nAIStateFlags = 0;
@@ -5686,7 +5686,7 @@ void CSWSCreature::RecomputeAmbientAnimationState()
     else
         SetAmbientAnimationState(AMBIENT_STATE_NORMAL);
 
-    SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+    SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
 }
 // PC 0x004F2A50  Xbox 0x001768C0
 BOOL CSWSCreature::ToggleMode(unsigned char nMode)

@@ -2229,7 +2229,7 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
                         if (nDamageAmounts[CSWSCombatAttackData::DAMAGE_INDEX_ELECTRICAL] > 0 ||
                             nDamageAmounts[CSWSCombatAttackData::DAMAGE_INDEX_DARK_SIDE] > 0)
                         {
-                            if (pCreature->m_nAnimation == CREATURE_ANIMATION_COMBAT_IDLE ||
+                            if (pCreature->m_nAnimation == CREATURE_ANIMATION_LOOPING_PAUSE ||
                                 pCreature->m_nAnimation == CREATURE_ANIMATION_COMBAT_READY)
                             {
                                 if (!pCreature->m_pcCombatRound->m_bRoundPaused)
@@ -2238,7 +2238,7 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
                                     pCreature->m_pcCombatRound->SetPauseTimer(nAnimationDelay, 0);
                                     pCreature->m_pcCombatRound->DecrementRoundLength(nAnimationDelay, 0);
                                 }
-                                pCreature->SetAnimation(CREATURE_ANIMATION_ELECTRICAL_DARK_SIDE_DAMAGE);
+                                pCreature->SetAnimation(CREATURE_ANIMATION_LOOPING_SPASM);
                             }
                         }
                         else
@@ -2295,12 +2295,12 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
                         if (rand() % 2)
                         {
                             pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_3);
-                            pCreature->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+                            pCreature->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
                         }
                         else
                         {
                             pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_4);
-                            pCreature->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE);
+                            pCreature->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
                         }
                     }
                     pCreature->m_bCommandable = 0;

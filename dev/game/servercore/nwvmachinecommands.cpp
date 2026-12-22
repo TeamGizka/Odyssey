@@ -13250,13 +13250,13 @@ int CSWVirtualMachineCommands::ExecuteCommandPlayAnimation(int nCommand, int nAr
         {
             CSWCObject* pClientObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidDialog1);
             if (pClientObject != NULL && pClientObject->AsSWCObject() != NULL)
-                pClientObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 0);
+                pClientObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 0);
         }
         if (oidClient == oidDialog2)
         {
             CSWCObject* pClientObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidDialog2);
             if (pClientObject != NULL && pClientObject->AsSWCObject() != NULL)
-                pClientObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 0);
+                pClientObject->AsSWCObject()->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 0);
         }
     }
     int nScriptAnimation = nAnimation;
@@ -13267,7 +13267,7 @@ int CSWVirtualMachineCommands::ExecuteCommandPlayAnimation(int nCommand, int nAr
             switch (nAnimation)
             {
             case ANIMATION_LOOPING_PAUSE:
-                nAnimation = CREATURE_ANIMATION_COMBAT_IDLE;
+                nAnimation = CREATURE_ANIMATION_LOOPING_PAUSE;
                 break;
             case ANIMATION_LOOPING_PAUSE2:
                 nAnimation = CREATURE_ANIMATION_LOOPING_PAUSE2;
@@ -13405,7 +13405,7 @@ int CSWVirtualMachineCommands::ExecuteCommandPlayAnimation(int nCommand, int nAr
                 if (sModelType.CompareNoCase("B") || sModelType.CompareNoCase("F"))
                     nAnimation = CREATURE_ANIMATION_FIREFORGET_INJECT;
                 else
-                    nAnimation = CREATURE_ANIMATION_COMBAT_IDLE;
+                    nAnimation = CREATURE_ANIMATION_LOOPING_PAUSE;
                 break;
             }
             case ANIMATION_FIREFORGET_USE_COMPUTER:
@@ -13433,7 +13433,7 @@ int CSWVirtualMachineCommands::ExecuteCommandPlayAnimation(int nCommand, int nAr
                 nAnimation = CREATURE_ANIMATION_FIREFORGET_TREAT_INJURED;
                 break;
             default:
-                nAnimation = CREATURE_ANIMATION_COMBAT_IDLE;
+                nAnimation = CREATURE_ANIMATION_LOOPING_PAUSE;
                 break;
             }
         }

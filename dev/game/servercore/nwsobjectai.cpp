@@ -1490,10 +1490,10 @@ int CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
             case CREATURE_ANIMATION_MINE_DISARM_1:
                 nSoundDelay = 750;
                 break;
-            case CREATURE_ANIMATION_MINE_DISARM_2:
+            case CREATURE_ANIMATION_UNLOCK_DOOR:
                 nSoundDelay = 750;
                 break;
-            case CREATURE_ANIMATION_MINE_DISARM_3:
+            case CREATURE_ANIMATION_UNLOCK_CONTAINER:
                 nSoundDelay = 750;
                 break;
             case CREATURE_ANIMATION_MINE_ARM:
@@ -1577,8 +1577,8 @@ int CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
             sSound = "gui_lockpick";
             break;
         case CREATURE_ANIMATION_MINE_DISARM_1:
-        case CREATURE_ANIMATION_MINE_DISARM_2:
-        case CREATURE_ANIMATION_MINE_DISARM_3:
+        case CREATURE_ANIMATION_UNLOCK_DOOR:
+        case CREATURE_ANIMATION_UNLOCK_CONTAINER:
         case CREATURE_ANIMATION_MINE_DISARM_4:
             sSound = "gui_minedisarm";
             break;

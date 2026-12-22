@@ -769,7 +769,7 @@ void CSWCCreature::RotateCreatureToOrientation(const Vector& vOrientation)
         float fYaw = Yaw(m_vOrientation);
         float fDifference = (float)fabs(fYaw - Yaw(vFacing));
         if (fDot < 1.0f && fDifference > 15.0f &&
-            (m_nCurrentAnimation == CREATURE_ANIMATION_COMBAT_IDLE ||
+            (m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_PAUSE ||
              m_nCurrentAnimation == CREATURE_ANIMATION_PAUSE_READY ||
              m_nCurrentAnimation == 10054 || m_nCurrentAnimation == 10053 ||
              m_nCurrentAnimation == 10038 || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_PLEADING ||
@@ -781,7 +781,7 @@ void CSWCCreature::RotateCreatureToOrientation(const Vector& vOrientation)
                 AbortFireForgetAnimation(0);
             if (fDirection < 0.0f)
             {
-                if (m_nCurrentAnimation == CREATURE_ANIMATION_COMBAT_IDLE ||
+                if (m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_PAUSE ||
                     m_nCurrentAnimation == 10038 || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_PLEADING ||
                     m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_LAUGHING ||
                     m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_SAD || m_nCurrentAnimation == 10154 ||
@@ -797,7 +797,7 @@ void CSWCCreature::RotateCreatureToOrientation(const Vector& vOrientation)
             }
             else
             {
-                if (m_nCurrentAnimation == CREATURE_ANIMATION_COMBAT_IDLE ||
+                if (m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_PAUSE ||
                     m_nCurrentAnimation == 10038 || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_PLEADING ||
                     m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_LAUGHING ||
                     m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_SAD || m_nCurrentAnimation == 10154 ||
@@ -1508,7 +1508,7 @@ CSWCCreature::CSWCCreature()
     m_pWayPoints = NULL;
     m_pCurrentWayPoint = NULL;
     m_nWayPointCount = 0;
-    m_nCurrentAnimation = CREATURE_ANIMATION_COMBAT_IDLE;
+    m_nCurrentAnimation = CREATURE_ANIMATION_LOOPING_PAUSE;
     m_bConjuringCreature = FALSE;
     m_bWeaponDrawBlocked = FALSE;
     m_nWeaponDrawState = 0;
@@ -1542,7 +1542,7 @@ CSWCCreature::CSWCCreature()
     m_vOrientation = Vector(1.0f, 0.0f, 0.0f);
     m_vMoveOrientation = Vector(1.0f, 0.0f, 0.0f);
     m_vDesiredOrientation = Vector(1.0f, 0.0f, 0.0f);
-    m_nLoopingAnimation = CREATURE_ANIMATION_COMBAT_IDLE;
+    m_nLoopingAnimation = CREATURE_ANIMATION_LOOPING_PAUSE;
     m_bBlurWeapon = FALSE;
     m_pLoopingSound = NULL;
     m_bLoopingSoundPlaying = FALSE;
@@ -1956,7 +1956,7 @@ void CSWCCreature::HandleConjuringCreature()
         m_nCurrentAnimation == CREATURE_ANIMATION_SPELLCAST_2 ||
         m_nCurrentAnimation == CREATURE_ANIMATION_SPELLCAST_3 ||
         m_nCurrentAnimation == CREATURE_ANIMATION_SPELLCAST_4 ||
-        m_nCurrentAnimation == CREATURE_ANIMATION_SPELLCAST_5 ||
+        m_nCurrentAnimation == CREATURE_ANIMATION_THROW_SABER_LOOP ||
         m_nCurrentAnimation == CREATURE_ANIMATION_SPELLCAST_6 ||
         m_nCurrentAnimation == CREATURE_ANIMATION_SPELLCAST_7 ||
         m_nCurrentAnimation == CREATURE_ANIMATION_SPELLCAST_8 ||
@@ -1973,7 +1973,7 @@ void CSWCCreature::HandleConjuringCreature()
          m_nCurrentAnimation == CREATURE_ANIMATION_SPELLCAST_2 ||
          m_nCurrentAnimation == CREATURE_ANIMATION_SPELLCAST_3 ||
          m_nCurrentAnimation == CREATURE_ANIMATION_SPELLCAST_4 ||
-         m_nCurrentAnimation == CREATURE_ANIMATION_SPELLCAST_5 ||
+         m_nCurrentAnimation == CREATURE_ANIMATION_THROW_SABER_LOOP ||
          m_nCurrentAnimation == CREATURE_ANIMATION_SPELLCAST_6 ||
          m_nCurrentAnimation == CREATURE_ANIMATION_SPELLCAST_7 ||
          m_nCurrentAnimation == CREATURE_ANIMATION_SPELLCAST_8 ||
@@ -3724,11 +3724,11 @@ void CSWCCreature::AddFireForgetAnimation(unsigned short nAnimation, void* pData
     float fAnimationLength;
     float fSpeed;
     unsigned long nLength = FIRE_FORGET_DEFAULT_LENGTH;
-    if (nAnimation == CREATURE_ANIMATION_AMBIENT_PRESERVING_1 ||
-        nAnimation == CREATURE_ANIMATION_AMBIENT_PRESERVING_2 ||
-        nAnimation == CREATURE_ANIMATION_AMBIENT_PRESERVING_3 ||
+    if (nAnimation == CREATURE_ANIMATION_FIREFORGET_HEAD_TURN_LEFT ||
+        nAnimation == CREATURE_ANIMATION_FIREFORGET_HEAD_TURN_RIGHT ||
+        nAnimation == CREATURE_ANIMATION_FIREFORGET_PAUSE_SCRATCH_HEAD ||
         nAnimation == CREATURE_ANIMATION_AMBIENT_PRESERVING_4 ||
-        nAnimation == CREATURE_ANIMATION_AMBIENT_PRESERVING_5)
+        nAnimation == CREATURE_ANIMATION_FIREFORGET_PAUSE_BORED)
     {
         if (m_fAnimationSpeed != 0.0f)
             nLength = GetAnimationLength(nAnimation) / fabs(m_fAnimationSpeed);
@@ -3840,7 +3840,7 @@ void CSWCCreature::AddFireForgetAnimation(unsigned short nAnimation, void* pData
                     nAnimation == CREATURE_ANIMATION_SPELLCAST_2 ||
                     nAnimation == CREATURE_ANIMATION_SPELLCAST_3 ||
                     nAnimation == CREATURE_ANIMATION_SPELLCAST_4 ||
-                    nAnimation == CREATURE_ANIMATION_SPELLCAST_5 ||
+                    nAnimation == CREATURE_ANIMATION_THROW_SABER_LOOP ||
                     nAnimation == CREATURE_ANIMATION_SPELLCAST_11)
                     nLength = FIRE_FORGET_SPELL_LENGTH;
                 fAnimationLength = GetAnimationLength(nAnimation);
@@ -3853,8 +3853,8 @@ void CSWCCreature::AddFireForgetAnimation(unsigned short nAnimation, void* pData
                 if (pAttackData->m_bHit == CSWCCombatAttackData::ANIMATION_EVENT_SEQUENCE)
                 {
                     nLength = GetAnimationLength(nAnimation);
-                    if (nAnimation == CREATURE_ANIMATION_FIXED_SEQUENCE_1 ||
-                        nAnimation == CREATURE_ANIMATION_FIXED_SEQUENCE_2 ||
+                    if (nAnimation == CREATURE_ANIMATION_DIE ||
+                        nAnimation == CREATURE_ANIMATION_DIE1 ||
                         nAnimation == CREATURE_ANIMATION_FIXED_SEQUENCE_3 ||
                         nAnimation == CREATURE_ANIMATION_FIXED_SEQUENCE_4)
                         nLength = FIRE_FORGET_SEQUENCE_LENGTH;
@@ -5185,7 +5185,7 @@ int CSWCCreature::GetPauseReadyAnimation()
 
     pServer = g_pAppManager->m_pServerExoApp;
     if (pServer == NULL)
-        return CREATURE_ANIMATION_COMBAT_IDLE;
+        return CREATURE_ANIMATION_LOOPING_PAUSE;
 
     unsigned long oidObject = m_nId;
     if (pServer->IsInjured(oidObject))
@@ -5198,7 +5198,7 @@ int CSWCCreature::GetPauseReadyAnimation()
         }
     }
 
-    return CREATURE_ANIMATION_COMBAT_IDLE;
+    return CREATURE_ANIMATION_LOOPING_PAUSE;
 }
 // PC 0x0060F090  Xbox 0x0003F2C0
 void CSWCCreature::SwitchMode(int nMode)
@@ -5740,7 +5740,7 @@ void CSWCCreature::DriveAnimationUpdate()
             nAnimation == CREATURE_ANIMATION_INJURED_IDLE ||
             g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode ==
                 CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED ||
-            (nAnimation == CREATURE_ANIMATION_COMBAT_IDLE &&
+            (nAnimation == CREATURE_ANIMATION_LOOPING_PAUSE &&
              !AnimationPause(m_nCurrentAnimation)))
         {
             m_nFollowAnimation = nAnimation;
@@ -7285,7 +7285,7 @@ void CSWCCreature::AnimateFireAndForget()
                 nAnimation == CREATURE_ANIMATION_SPELLCAST_2 ||
                 nAnimation == CREATURE_ANIMATION_SPELLCAST_3 ||
                 nAnimation == CREATURE_ANIMATION_SPELLCAST_4 ||
-                nAnimation == CREATURE_ANIMATION_SPELLCAST_5 ||
+                nAnimation == CREATURE_ANIMATION_THROW_SABER_LOOP ||
                 nAnimation == CREATURE_ANIMATION_SPELLCAST_11)
             {
                 pSpellData = (CSWCCombatAttackData*)pData;
@@ -7376,7 +7376,7 @@ void CSWCCreature::AnimationUpdate()
             m_nReadyAnimationState != READY_ANIMATION_STATE_14 &&
             m_nCombatState != COMBAT_STATE_ACTIVE)
         {
-            SetAnimation(CREATURE_ANIMATION_COMBAT_IDLE, 0, 0);
+            SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 0);
         }
 
         if (AnimationPause(m_nCurrentAnimation) &&
@@ -7388,7 +7388,7 @@ void CSWCCreature::AnimationUpdate()
         }
 
         if (AnimationPause(m_nCurrentAnimation) &&
-            m_nCurrentAnimation != CREATURE_ANIMATION_INJURED_IDLE_EXCLUDED)
+            m_nCurrentAnimation != CREATURE_ANIMATION_FIREFORGET_CHOKE)
         {
             unsigned long oidObject = m_nId;
             CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
@@ -7467,7 +7467,7 @@ void CSWCCreature::AIUpdate()
 
     if (m_pAnimBase != NULL)
     {
-        if (m_nCurrentAnimation == CREATURE_ANIMATION_COMBAT_IDLE)
+        if (m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_PAUSE)
         {
             m_nAmbientPauseTimer += m_nTimeDelta;
             if (m_nAmbientPauseTimer >= m_nAmbientPauseDelay &&

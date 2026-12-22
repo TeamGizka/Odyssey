@@ -4663,7 +4663,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
             nAnimation == CREATURE_ANIMATION_SPELLCAST_2 ||
             nAnimation == CREATURE_ANIMATION_SPELLCAST_3 ||
             nAnimation == CREATURE_ANIMATION_SPELLCAST_4 ||
-            nAnimation == CREATURE_ANIMATION_SPELLCAST_5 ||
+            nAnimation == CREATURE_ANIMATION_THROW_SABER_LOOP ||
             nAnimation == CREATURE_ANIMATION_SPELLCAST_11)
         {
             nSpell = ReadDWORD(32);
@@ -4680,7 +4680,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
             nAnimation == CREATURE_ANIMATION_SPELLCAST_2 ||
             nAnimation == CREATURE_ANIMATION_SPELLCAST_3 ||
             nAnimation == CREATURE_ANIMATION_SPELLCAST_4 ||
-            nAnimation == CREATURE_ANIMATION_SPELLCAST_5 ||
+            nAnimation == CREATURE_ANIMATION_THROW_SABER_LOOP ||
             nAnimation == CREATURE_ANIMATION_SPELLCAST_11)
         {
             nSpellTargetType = ReadBYTE(8);
@@ -4741,13 +4741,13 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
         if (!pCreature->AnimationStationary(nOldAnimation) &&
             pCreature->AnimationStationary(nAnimation) == 1 &&
             pCreature->AnimationLooping(nAnimation) == 1 &&
-            nAnimation != CREATURE_ANIMATION_AMBIENT_4 &&
-            nAnimation != CREATURE_ANIMATION_AMBIENT_3 &&
-            nAnimation != CREATURE_ANIMATION_AMBIENT_14 &&
-            nAnimation != CREATURE_ANIMATION_DIALOG_SPEAK &&
-            nAnimation != CREATURE_ANIMATION_DIALOG_SPEAK_INJURED &&
+            nAnimation != CREATURE_ANIMATION_LOOPING_DEAD &&
+            nAnimation != CREATURE_ANIMATION_DEAD1 &&
+            nAnimation != CREATURE_ANIMATION_LOOPING_DEAD_PRONE &&
             nAnimation != CREATURE_ANIMATION_DIALOG_LISTEN &&
             nAnimation != CREATURE_ANIMATION_DIALOG_LISTEN_INJURED &&
+            nAnimation != CREATURE_ANIMATION_DIALOG_SPEAK &&
+            nAnimation != CREATURE_ANIMATION_DIALOG_SPEAK_INJURED &&
             nAnimation != 10039 && nAnimation != 10040 &&
             nAnimation != 10041 && nAnimation != 10042)
         {
@@ -4821,7 +4821,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
                          nAnimation == CREATURE_ANIMATION_SPELLCAST_2 ||
                          nAnimation == CREATURE_ANIMATION_SPELLCAST_3 ||
                          nAnimation == CREATURE_ANIMATION_SPELLCAST_4 ||
-                         nAnimation == CREATURE_ANIMATION_SPELLCAST_5 ||
+                         nAnimation == CREATURE_ANIMATION_THROW_SABER_LOOP ||
                          nAnimation == CREATURE_ANIMATION_SPELLCAST_11)
                 {
                     if (nAnimation == CREATURE_ANIMATION_SPELLCAST_1)
@@ -4832,7 +4832,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
                         pCreature->SetAnimation(CREATURE_ANIMATION_SPELLCAST_8, 0, 0);
                     else if (nAnimation == CREATURE_ANIMATION_SPELLCAST_4)
                         pCreature->SetAnimation(CREATURE_ANIMATION_SPELLCAST_9, 0, 0);
-                    else if (nAnimation == CREATURE_ANIMATION_SPELLCAST_5)
+                    else if (nAnimation == CREATURE_ANIMATION_THROW_SABER_LOOP)
                         pCreature->SetAnimation(CREATURE_ANIMATION_SPELLCAST_10, 0, 0);
                     else if (nAnimation == CREATURE_ANIMATION_SPELLCAST_11)
                         pCreature->SetAnimation(CREATURE_ANIMATION_SPELLCAST_11, 0, 0);

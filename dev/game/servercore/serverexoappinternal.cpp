@@ -1756,7 +1756,7 @@ BOOL CServerExoAppInternal::LoadCharacterFinish(CSWSPlayer* pPlayer, BOOL bSucce
         pPlayer->LoadCharacterFromIFO(pPlayer->m_nModulePlayerIndex, 1, 1);
     }
 
-    pEnterEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_CLIENT_ENTER;
+    pEnterEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_ENTER;
     if (pPlayer->GetGameObject() != NULL)
     {
         if (pPlayer->GetGameObject()->AsSWSCreature()->GetDead() == 1 ||
@@ -5289,7 +5289,7 @@ BOOL CServerExoAppInternal::LoadCharacterFinish(CSWSPlayer* pPlayer, BOOL bSucce
         pPlayer->LoadCharacterFromIFO(pPlayer->m_nModulePlayerIndex, 1, 1);
     }
 
-    pEnterEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_CLIENT_ENTER;
+    pEnterEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_ENTER;
     if (pPlayer->GetGameObject() != NULL)
     {
         if (pPlayer->GetGameObject()->AsSWSCreature()->GetDead() == 1 ||
