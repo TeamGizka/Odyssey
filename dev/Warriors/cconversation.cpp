@@ -877,7 +877,8 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
                     CAnimation cAnimation(0, CObjectId(0), ANIMATION_MODE_CONVERSATION);
                     cAnimation.m_nDefaultAnimation = ANIMATION_PROGRAMMERDEFAULTSPEAK;
                     pObject->AsCCreature()->SetAnimation(nAnimation, 1.0f, CONVERSATION_ANIMATION_FLAGS, 0.0f, &cAnimation);
-                    if (pObject->AsCCreature() == pSpeaker)
+                    pObject->AsCCreature();
+                    if (pObject == pSpeaker)
                     {
                         bSpeakerAnimation = FALSE;
                     }
@@ -1025,7 +1026,6 @@ void CConversation::Cleanup()
     m_nCurrentPlayerGender = 0;
 }
 
-//
 //
 //
 //
