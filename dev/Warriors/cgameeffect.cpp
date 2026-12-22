@@ -644,10 +644,12 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     CExoString sValue;
 
     m_nID = pRes->ReadFieldDWORD64(pStruct, "Id", bSuccess, 0);
-    m_nType = pRes->ReadFieldWORD(pStruct, "Type", bSuccess, 0);
+    int nType = pRes->ReadFieldWORD(pStruct, "Type", bSuccess, 0);
+    m_nType = nType;
     m_nSubType = pRes->ReadFieldWORD(pStruct, "Subtype", bSuccess, 0);
     m_fDuration = pRes->ReadFieldFLOAT(pStruct, "Duration", bSuccess, 0.0f);
-    m_bSkipOnLoad = pRes->ReadFieldBYTE(pStruct, "SkipOnLoad", bSuccess, 0);
+    int nSkip = pRes->ReadFieldBYTE(pStruct, "SkipOnLoad", bSuccess, 0);
+    m_bSkipOnLoad = nSkip;
     unsigned long nCalendarDay = pRes->ReadFieldDWORD(pStruct, "ExpireDay", bSuccess, 0);
     unsigned long nTimeOfDay = pRes->ReadFieldDWORD(pStruct, "ExpireTime", bSuccess, 0);
     SetExpiryTime(nCalendarDay, nTimeOfDay);

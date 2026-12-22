@@ -267,13 +267,12 @@ void CScriptVarTable::SaveVarTable(CResGFF* pRes, CResStruct* pStruct)
 {
     CResStruct sElement;
     CResStruct sLocation;
-    int i;
     CResList lstVars;
     CScriptLocation lLocation;
 
     pRes->AddList(&lstVars, pStruct, "VarTable");
 
-    for (i = 0; i < num; i++)
+    for (int i = 0; i < num; i++)
     {
         pRes->AddListElement(&sElement, &lstVars, 0);
         pRes->WriteFieldDWORD(&sElement, (*this)[i].m_oidObject, "ID", 0);
@@ -282,22 +281,22 @@ void CScriptVarTable::SaveVarTable(CResGFF* pRes, CResStruct* pStruct)
 
         switch ((*this)[i].m_nType)
         {
-        case SCRIPTVAR_TYPE_INT:
-            pRes->WriteFieldINT(&sElement, GetInt((*this)[i].m_oidObject, (*this)[i].m_nIndex), "Value", 0);
-            break;
         case SCRIPTVAR_TYPE_FLOAT:
             pRes->WriteFieldFLOAT(&sElement, GetFloat((*this)[i].m_oidObject, (*this)[i].m_nIndex), "Value", 0.0f);
             break;
-        case SCRIPTVAR_TYPE_STRING:
-            pRes->WriteFieldCExoString(&sElement, GetString((*this)[i].m_oidObject, (*this)[i].m_nIndex), "Value", CExoString(""));
-            break;
-        case SCRIPTVAR_TYPE_OBJECT:
-            pRes->WriteFieldDWORD(&sElement, GetObjectA((*this)[i].m_oidObject, (*this)[i].m_nIndex).m_nId, "Value", 0);
+        case SCRIPTVAR_TYPE_INT:
+            pRes->WriteFieldINT(&sElement, GetInt((*this)[i].m_oidObject, (*this)[i].m_nIndex), "Value", 0);
             break;
         case SCRIPTVAR_TYPE_LOCATION:
             lLocation = GetLocation((*this)[i].m_oidObject, (*this)[i].m_nIndex);
             pRes->AddStructToStruct(&sLocation, &sElement, "Value", 1);
             lLocation.SaveLocation(pRes, &sLocation);
+            break;
+        case SCRIPTVAR_TYPE_OBJECT:
+            pRes->WriteFieldDWORD(&sElement, GetObjectA((*this)[i].m_oidObject, (*this)[i].m_nIndex).m_nId, "Value", 0);
+            break;
+        case SCRIPTVAR_TYPE_STRING:
+            pRes->WriteFieldCExoString(&sElement, GetString((*this)[i].m_oidObject, (*this)[i].m_nIndex), "Value", "");
             break;
         default:
             break;

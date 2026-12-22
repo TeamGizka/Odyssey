@@ -117,7 +117,12 @@ BOOL CAIMaster::EventPending(unsigned long nCalendarDay, unsigned long nTimeOfDa
     }
 
     CAIEventNode* pNode = (CAIEventNode*)m_lEvents.GetHead();
-    return g_pAppBase->GetWorldTimer()->CompareWorldTimes(pNode->m_nCalendarDay, pNode->m_nTimeOfDay, nCalendarDay, nTimeOfDay) == -1;
+    if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(pNode->m_nCalendarDay, pNode->m_nTimeOfDay, nCalendarDay, nTimeOfDay) == -1)
+    {
+        return TRUE;
+    }
+
+    return FALSE;
 }
 
 // PC 0x004026A0
@@ -268,11 +273,6 @@ void CAIVariantData::SetNull()
     m_pData = NULL;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
