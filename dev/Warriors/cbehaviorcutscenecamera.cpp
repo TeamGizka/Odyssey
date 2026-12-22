@@ -750,7 +750,7 @@ void CCutsceneCamera::Truck(float fDistance, float fTime, int bPauseConversation
     }
     else
     {
-        float fMoved = magnitude(m_pCamera->GetPosition() - vPosition);
+        fDistance = magnitude(m_pCamera->GetPosition() - vPosition);
         m_cTruck.m_bSmooth = bSmooth;
         m_cTruck.m_vDestination = vPosition;
         m_cTruck.m_vStart = m_pCamera->GetPosition();
@@ -759,7 +759,7 @@ void CCutsceneCamera::Truck(float fDistance, float fTime, int bPauseConversation
         if (!m_cTruck.m_bSmooth)
         {
             m_cTruck.m_fAcceleration = 0.0f;
-            m_cTruck.m_fSpeed = fMoved / fTime;
+            m_cTruck.m_fSpeed = fDistance / fTime;
         }
         else
         {
@@ -786,7 +786,7 @@ void CCutsceneCamera::Dolly(float fDistance, float fTime, int bPauseConversation
     }
     else
     {
-        float fMoved = magnitude(m_pCamera->GetPosition() - vPosition);
+        fDistance = magnitude(m_pCamera->GetPosition() - vPosition);
         m_cDolly.m_bSmooth = bSmooth;
         m_cDolly.m_vDestination = vPosition;
         m_cDolly.m_vStart = m_pCamera->GetPosition();
@@ -795,7 +795,7 @@ void CCutsceneCamera::Dolly(float fDistance, float fTime, int bPauseConversation
         if (!m_cDolly.m_bSmooth)
         {
             m_cDolly.m_fAcceleration = 0.0f;
-            m_cDolly.m_fSpeed = fMoved / fTime;
+            m_cDolly.m_fSpeed = fDistance / fTime;
         }
         else
         {
@@ -822,7 +822,7 @@ void CCutsceneCamera::Boom(float fDistance, float fTime, int bPauseConversation,
     }
     else
     {
-        float fMoved = magnitude(m_pCamera->GetPosition() - vPosition);
+        fDistance = magnitude(m_pCamera->GetPosition() - vPosition);
         m_cBoom.m_bSmooth = bSmooth;
         m_cBoom.m_vDestination = vPosition;
         m_cBoom.m_vStart = m_pCamera->GetPosition();
@@ -831,7 +831,7 @@ void CCutsceneCamera::Boom(float fDistance, float fTime, int bPauseConversation,
         if (!m_cBoom.m_bSmooth)
         {
             m_cBoom.m_fAcceleration = 0.0f;
-            m_cBoom.m_fSpeed = fMoved / fTime;
+            m_cBoom.m_fSpeed = fDistance / fTime;
         }
         else
         {
