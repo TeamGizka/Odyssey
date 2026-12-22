@@ -870,10 +870,7 @@ void CCombatAreaInfo::ActivateSubCombatStart()
     }
     m_bSubCombatActive = TRUE;
     m_bExitable = FALSE;
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidTrigger);
-    CResRef* pScript;
-    if (pObject && pObject->AsCTrigger() &&
-        (pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATSTART)) != NULL && pScript->IsValid())
+    if (HasScript(COMBATAREA_SCRIPT_SUBCOMBATSTART))
     {
         SetParticipantsCombatAI(FALSE);
         if (IsPlayerInCombatArea())
@@ -888,33 +885,48 @@ void CCombatAreaInfo::ActivateSubCombatStart()
     }
 }
 
-// PC 0x004FCDB0
-void CCombatAreaInfo::StopSubCombat()
+// No PC copy: inlined into its callers
+BOOL CCombatAreaInfo::HasScript(int nScript)
 {
     CGameObject* pObject;
     CResRef* pScript;
-    if (GetSubCombatActive() &&
-        (pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidTrigger)) != NULL && pObject->AsCTrigger() &&
-        (pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATSTART)) != NULL && pScript->IsValid())
+    switch (nScript)
+    {
+    case COMBATAREA_SCRIPT_ENTER:
+        return m_cEnterScript.IsValid();
+    case COMBATAREA_SCRIPT_EXIT:
+        return m_cExitScript.IsValid();
+    case COMBATAREA_SCRIPT_SUBCOMBATSTART:
+        pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidTrigger);
+        if (pObject && pObject->AsCTrigger())
+        {
+            pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATSTART);
+            return pScript && pScript->IsValid();
+        }
+        break;
+    case COMBATAREA_SCRIPT_SUBCOMBATEND:
+        pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidTrigger);
+        if (pObject && pObject->AsCTrigger())
+        {
+            pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND);
+            return pScript && pScript->IsValid();
+        }
+        break;
+    }
+    return FALSE;
+}
+
+// PC 0x004FCDB0
+void CCombatAreaInfo::StopSubCombat()
+{
+    if ((GetSubCombatActive() && HasScript(COMBATAREA_SCRIPT_SUBCOMBATSTART)) ||
+        (!GetSubCombatActive() && HasScript(COMBATAREA_SCRIPT_SUBCOMBATEND)))
     {
         if (IsPlayerInCombatArea())
         {
             g_pAppBase->StopCombatInput(FALSE);
         }
         SetParticipantsCombatAI(TRUE);
-    }
-    else if (!GetSubCombatActive())
-    {
-        pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidTrigger);
-        if (pObject && pObject->AsCTrigger() &&
-            (pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND)) != NULL && pScript->IsValid())
-        {
-            if (IsPlayerInCombatArea())
-            {
-                g_pAppBase->StopCombatInput(FALSE);
-            }
-            SetParticipantsCombatAI(TRUE);
-        }
     }
     if (GetSubCombatActive())
     {
@@ -923,7 +935,9 @@ void CCombatAreaInfo::StopSubCombat()
     }
     DeactivateParticipantsCombat();
     m_bExitable = !GetSubCombat();
-    g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.num = 0;
+    CCombat* pCombat = g_pAppBase->GetCombat();
+    CCutsceneMoveSystem* pCutsceneMoveSystem = pCombat->m_pCutsceneMoveSystem;
+    pCutsceneMoveSystem->m_lMoves.num = 0;
     CScriptEvent* pEvent = new CScriptEvent();
     pEvent->m_nType = SCRIPTEVENT_TYPE_COMBATEND;
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
@@ -1032,20 +1046,6 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

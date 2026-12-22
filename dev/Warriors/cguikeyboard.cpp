@@ -220,23 +220,25 @@ void CGuiKeyBoardSymbols::SetSymbolLabels()
             sText.Format("%c", nIndex + 'A');
             m_abtnSymbols[nIndex].m_cText.m_cParams.SetText(sText);
         }
-        return;
     }
-    CExoString sUnused;
-    WCHAR wsCharacter[2] = L" ";
-    char sCharacter[5];
-    for (int nIndex = 0; nIndex < m_nNumSymbols; nIndex++)
+    else
     {
-        int nCharacter;
-        pSymbols->GetINTEntry(nIndex, sColumn, &nCharacter);
-        wsCharacter[0] = (WCHAR)nCharacter;
-        int nLength = WideCharToMultiByte(CP_UTF8, 0, wsCharacter, 1, sCharacter, 0, NULL, NULL);
-        if (nLength > 0)
+        CExoString sUnused;
+        WCHAR wsCharacter[2] = L" ";
+        char sCharacter[5];
+        for (int nIndex = 0; nIndex < m_nNumSymbols; nIndex++)
         {
-            WideCharToMultiByte(CP_UTF8, 0, wsCharacter, 1, sCharacter, 5, NULL, NULL);
-            sCharacter[nLength] = 0;
-            sText = sCharacter;
-            m_abtnSymbols[nIndex].m_cText.m_cParams.SetText(sText);
+            int nCharacter;
+            pSymbols->GetINTEntry(nIndex, sColumn, &nCharacter);
+            wsCharacter[0] = (WCHAR)nCharacter;
+            int nLength = WideCharToMultiByte(CP_UTF8, 0, wsCharacter, 1, sCharacter, 0, NULL, NULL);
+            if (nLength > 0)
+            {
+                WideCharToMultiByte(CP_UTF8, 0, wsCharacter, 1, sCharacter, 5, NULL, NULL);
+                sCharacter[nLength] = 0;
+                sText = sCharacter;
+                m_abtnSymbols[nIndex].m_cText.m_cParams.SetText(sText);
+            }
         }
     }
 }

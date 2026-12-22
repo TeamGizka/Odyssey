@@ -748,7 +748,7 @@ void CCampaign::DeactivateCurrentArea()
                 sFileName = sFileName + "-a";
                 g_pExoResMan->RemoveResourceImageFile(sFileName);
                 sFileName = "HD0:\\Data\\";
-                sFileName = sFileName + sLayout;
+                sFileName = sFileName + sArea;
                 g_pExoResMan->RemoveResourceImageFile(sFileName);
                 sFileName = sFileName + "-a";
                 g_pExoResMan->RemoveResourceImageFile(sFileName);

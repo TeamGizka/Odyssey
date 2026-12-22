@@ -2079,8 +2079,7 @@ void CPlayerCreature::ControlPlayerAlpha()
             Gob* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
             Vector vToPlayer = m_cPositional.m_vPosition - g_pAppBase->GetCampaign()->m_pCamera->GetPosition();
             vToPlayer.m_fZ = 0.0f;
-            float fCameraDistance = fastmag(vToPlayer);
-            fCameraDistance -= GetPersonalSpace();
+            float fCameraDistance = fastmag(vToPlayer) - GetPersonalSpace();
             if (fCameraDistance <= fDistance || m_pCamTransitionManager->GetPlayerAlpha() != pModel->GetModAlpha())
             {
                 BOOL bLargeTarget = FALSE;
@@ -2120,6 +2119,7 @@ void CPlayerCreature::ControlPlayerAlpha()
         }
     }
 }
+//
 //
 //
 //

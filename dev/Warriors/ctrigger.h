@@ -63,6 +63,7 @@ public:
     void SetCombatOverride(int bOverride);
     CObjectId GetParticipant(int nIndex);
     void RunCombatAreaScript(int nScript);
+    BOOL HasScript(int nScript);
     void ActivateParticipantsCombat();
     void SetParticipantsCombatAI(int bEnable);
     void CalculateCombatAreaRewards();
@@ -184,7 +185,6 @@ public:
     CExoArrayList<CObjectId> m_lTriggers;   // +0
     CObjectId m_oidOwner;                   // +12
 };
-//
 //
 //
 //
