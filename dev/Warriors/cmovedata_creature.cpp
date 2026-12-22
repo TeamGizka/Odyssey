@@ -730,12 +730,21 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
 {
     if (m_pCreature)
     {
+        bool bPlayer = m_pCreature == g_pAppBase->GetCampaign()->GetPlayerCreature();
         CCreature* pCreature = m_pCreature;
-        bool bPlayer = pCreature == g_pAppBase->GetCampaign()->GetPlayerCreature();
         float fSpeed = magnitude(Vector(vVelocity.m_fX, vVelocity.m_fY, 0.0f));
         if (fSpeed <= 0.0f)
         {
-            if (!equal(vOrientation, m_pCreature->m_cPositional.m_vOrientation) && m_pCreature->GetLockOnTarget() == -1 && radiandifference_fast(vOrientation, m_pCreature->m_cPositional.m_vOrientation) / m_pCreature->m_fTimeFactor > PI / 4.0f)
+            bool bTurnInPlace = false;
+            if (!equal(vOrientation, m_pCreature->m_cPositional.m_vOrientation) && m_pCreature->GetLockOnTarget() == -1)
+            {
+                float fDifference = radiandifference_fast(vOrientation, m_pCreature->m_cPositional.m_vOrientation);
+                if (fDifference / m_pCreature->m_fTimeFactor > PI / 4.0f)
+                {
+                    bTurnInPlace = true;
+                }
+            }
+            if (bTurnInPlace)
             {
                 unsigned short nAnimation;
                 Vector vMovement = m_pCreature->m_cPositional.m_vPosition - m_pCreature->m_vFarPosition;
@@ -766,6 +775,7 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
             {
                 GetCombatMovementDirection(m_pCreature->GetAnimBase()->GetOrientation(), vVelocity, NULL, &nDirection);
             }
+            bool bSetPosition = true;
             if (nDirection != COMBAT_DIRECTION_FORWARD && bPlayer)
             {
                 if (pCreature->m_nCombatState && pCreature->GetMainCombatTarget() != CObjectId::INVALID_ID)
@@ -782,14 +792,7 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
                         }
                     }
                 }
-                else if (fabs(m_vInputDirection.m_fX) >= INPUT_DEAD_ZONE)
-                {
-                    if (fabs(m_vInputDirection.m_fY) >= 0.1f)
-                    {
-                        nDirection = COMBAT_DIRECTION_FORWARD;
-                    }
-                }
-                else
+                else if (!(fabs(m_vInputDirection.m_fX) >= INPUT_DEAD_ZONE))
                 {
                     if (!pCreature->m_nCombatState)
                     {
@@ -810,19 +813,25 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
                         }
                     }
                 }
-                if ((m_pCreature->m_cAnimationController.m_nCurrentAnimation != ANIMATION_RUN && m_pCreature->m_cAnimationController.m_nCurrentAnimation != ANIMATION_PAUSE) || (nDirection != COMBAT_DIRECTION_BACK && nDirection != COMBAT_DIRECTION_LEFT && nDirection != COMBAT_DIRECTION_RIGHT))
+                else
                 {
-                    m_pCreature->SetPosition(vPosition, FALSE);
-                    m_pCreature->SetOrientation(vOrientation, TRUE, FALSE, 360.0f);
+                    if (fabs(m_vInputDirection.m_fY) >= 0.1f)
+                    {
+                        nDirection = COMBAT_DIRECTION_FORWARD;
+                    }
+                }
+                if ((m_pCreature->m_cAnimationController.m_nCurrentAnimation == ANIMATION_RUN || m_pCreature->m_cAnimationController.m_nCurrentAnimation == ANIMATION_PAUSE) && (nDirection == COMBAT_DIRECTION_BACK || nDirection == COMBAT_DIRECTION_LEFT || nDirection == COMBAT_DIRECTION_RIGHT))
+                {
+                    bSetPosition = false;
                 }
             }
-            else
+            if (bSetPosition)
             {
                 m_pCreature->SetPosition(vPosition, FALSE);
                 m_pCreature->SetOrientation(vOrientation, TRUE, FALSE, 360.0f);
             }
             m_pCreature->SetAnimationSpeed(fSpeed / m_pCreature->m_fTimeFactor, 0.0f);
-            if ((nDirection != COMBAT_DIRECTION_FORWARD && !pCreature->m_nCombatState) || (pCreature->m_nCombatState && pCreature->GetMainCombatTarget() == CObjectId::INVALID_ID))
+            if ((nDirection != COMBAT_DIRECTION_FORWARD && !pCreature->m_nCombatState) || (pCreature->m_nCombatState && pCreature->GetMainCombatTarget() == CObjectId::INVALID_OID))
             {
                 m_pCreature->SetAnimationSpeed(fSpeed / m_pCreature->m_fTimeFactor * 0.5f, 0.0f);
             }
