@@ -478,7 +478,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
     {
         CSWSCreature* pCreature = AsSWCCreature()->GetServerCreature();
         if ((pCreature == NULL || pCreature->GetDead() || pCreature->GetDeadTemp()) &&
-            nAnimation != 10006 && nAnimation != 10008 && nAnimation != 10156)
+            nAnimation != CREATURE_ANIMATION_LOOPING_DEAD && nAnimation != 10008 && nAnimation != CREATURE_ANIMATION_LOOPING_DEAD_PRONE)
             return FALSE;
     }
     if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut &&
@@ -526,9 +526,9 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
             TestAndReEquipweapons(m_nCurrentAnimation, nAnimation);
     }
 
-    if (m_nLoopingAnimation == 10030)
+    if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_LISTEN)
     {
-        m_pAnimBase->SetOverlayAnimation(10030, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_LISTEN, 0);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -536,9 +536,9 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
             return TRUE;
         }
     }
-    if (m_nLoopingAnimation == 10155)
+    if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_LISTEN_INJURED)
     {
-        m_pAnimBase->SetOverlayAnimation(10155, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_LISTEN_INJURED, 0);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -546,9 +546,9 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
             return TRUE;
         }
     }
-    if (m_nLoopingAnimation == 10038)
+    if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_NORMAL)
     {
-        m_pAnimBase->SetOverlayAnimation(10038, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_NORMAL, 0);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -556,9 +556,9 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
             return TRUE;
         }
     }
-    if (m_nLoopingAnimation == 10154)
+    if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_INJURED)
     {
-        m_pAnimBase->SetOverlayAnimation(10154, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_INJURED, 0);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -568,7 +568,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
     }
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_PLEADING)
     {
-        m_pAnimBase->SetOverlayAnimation(10039, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_PLEADING, 0);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -578,7 +578,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
     }
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL)
     {
-        m_pAnimBase->SetOverlayAnimation(10040, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL, 0);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -588,7 +588,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
     }
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_LAUGHING)
     {
-        m_pAnimBase->SetOverlayAnimation(10041, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_LAUGHING, 0);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -598,7 +598,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
     }
     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_TALK_SAD)
     {
-        m_pAnimBase->SetOverlayAnimation(10042, 0);
+        m_pAnimBase->SetOverlayAnimation(CREATURE_ANIMATION_LOOPING_TALK_SAD, 0);
         if (nParam == 1)
         {
             m_nLoopingAnimation = nAnimation;
@@ -628,11 +628,11 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
 
                 int nTransition = nPauseAnimation;
                 int nNextAnimation = nPauseAnimation;
-                if (nAnimation == 10129)
+                if (nAnimation == CREATURE_ANIMATION_FIREFORGET_THROW_HIGH)
                     nTransition = 10129;
-                else if (nAnimation == 10130)
+                else if (nAnimation == CREATURE_ANIMATION_FIREFORGET_THROW_LOW)
                     nTransition = 10130;
-                else if (nAnimation == 10032 || nAnimation == 10033)
+                else if (nAnimation == CREATURE_ANIMATION_LOOPING_MEDITATE || nAnimation == CREATURE_ANIMATION_LOOPING_WORSHIP)
                     nTransition = 10237;
                 if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_MEDITATE || m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_WORSHIP)
                     nTransition = 10238;
@@ -666,7 +666,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                 if (m_nLoopingAnimation == PLACEABLE_ANIMATION_ACTIVATE)
                     nTransition = 314;
                 }
-                if (nAnimation == 10139)
+                if (nAnimation == CREATURE_ANIMATION_LOOPING_PRONE)
                     nTransition = 85;
                 if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_PRONE)
                     nTransition = 86;
@@ -677,14 +677,14 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                     else if (m_nObjectType == CGameObject::OBJECT_TYPE_DOOR)
                         nTransition = 329;
                 }
-                if (m_nLoopingAnimation == 10006)
+                if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_DEAD)
                     nTransition = 10223;
                 if (m_nLoopingAnimation == CREATURE_ANIMATION_DEAD1)
                     nTransition = 10224;
                 if (m_nLoopingAnimation == 10005)
                 {
                     nTransition = 10223;
-                    if (nAnimation == 10006)
+                    if (nAnimation == CREATURE_ANIMATION_LOOPING_DEAD)
                         nTransition = 10221;
                 }
                 if (m_nLoopingAnimation == 10007)
@@ -697,7 +697,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                     nTransition = 10219;
                 else if (nAnimation == 10007)
                     nTransition = 10220;
-                else if (nAnimation == 10006)
+                else if (nAnimation == CREATURE_ANIMATION_LOOPING_DEAD)
                 {
                     AbortFireForgetAnimation(1);
                     nTransition = 10221;
@@ -709,7 +709,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                     nTransition = 10222;
                     nNextAnimation = nPauseAnimation;
                 }
-                if (nAnimation == 10006 || nAnimation == 10008)
+                if (nAnimation == CREATURE_ANIMATION_LOOPING_DEAD || nAnimation == 10008)
                 {
                     if (AsSWCCreature() != NULL)
                     {
@@ -765,7 +765,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                         nNextAnimation = 273;
                     }
                 }
-                if (nAnimation == 10156)
+                if (nAnimation == CREATURE_ANIMATION_LOOPING_DEAD_PRONE)
                 {
                     CSWCAnimBase* pAnimBase = m_pAnimBase;
                     if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_PRONE)
@@ -787,20 +787,20 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                         nNextAnimation = nPauseAnimation;
                     }
                 }
-                if (m_nLoopingAnimation == 10156)
+                if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_DEAD_PRONE)
                 {
                     nNextAnimation = nPauseAnimation;
                     nTransition = 86;
                     if (GetAnimationBase()->m_nAnimSet != 1)
                         nTransition = 273;
                 }
-                if (nAnimation == 10163 || nAnimation == 10164)
+                if (nAnimation == CREATURE_ANIMATION_LOOPING_KNEEL_TALK_ANGRY || nAnimation == CREATURE_ANIMATION_LOOPING_KNEEL_TALK_SAD)
                     nTransition = 383;
                 if (m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_KNEEL_TALK_ANGRY || m_nLoopingAnimation == CREATURE_ANIMATION_LOOPING_KNEEL_TALK_SAD)
                 {
-                    if (nAnimation == 10006)
+                    if (nAnimation == CREATURE_ANIMATION_LOOPING_DEAD)
                         nTransition = 80;
-                    else if (nAnimation != 10163 && nAnimation != 10164)
+                    else if (nAnimation != CREATURE_ANIMATION_LOOPING_KNEEL_TALK_ANGRY && nAnimation != CREATURE_ANIMATION_LOOPING_KNEEL_TALK_SAD)
                         nTransition = 10271;
                 }
                 if (nTransition != nPauseAnimation)

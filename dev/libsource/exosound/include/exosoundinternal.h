@@ -11,6 +11,10 @@
 #endif
 #include <stdio.h>
 #include "exoresman.h"
+
+#define CEXOSOUND_PLAYINGLIST 1
+#define CEXOSOUND_DELAYEDONESHOTLIST 3
+
 class CExoLinkedListInternal;
 class CExoLinkedListNode;
 class CExoSoundSourceInternal;

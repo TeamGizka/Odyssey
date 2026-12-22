@@ -13665,7 +13665,7 @@ int CSWVirtualMachineCommands::ExecuteCommandPlaySound(int nCommand, int nArgs)
                 CGameObjectArray::SUCCESS &&
             pObject->m_bCommandable != 0)
         {
-            pObject->AddAction(0x17u, 0xFFFFu, 4u, &sSoundName, 0, NULL, 0,
+            pObject->AddAction(0x17u, 0xFFFFu, CSWSObject::ACTION_PARAM_STRING, &sSoundName, 0, NULL, 0,
                                NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0,
                                NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0,
                                NULL);
@@ -16100,7 +16100,7 @@ int CSWVirtualMachineCommands::ExecuteCommandTalent(int nCommand, int nArgs)
     }
     else if (nCommand == COMMAND_TALENT_SKILL)
     {
-        pTalent->m_nType = 2;
+        pTalent->m_nType = CScriptTalent::TALENT_TYPE_SKILL;
     }
     pTalent->m_nID = nID;
     if (g_pVirtualMachine->StackPushEngineStructure(STRUCTURE_TALENT, pTalent) == 0)

@@ -2172,7 +2172,7 @@ void CSWSCreatureStats::SaveClassInfo(CResGFF* pRes, CResStruct* pStruct)
     }
 
     if (GetIsPC() &&
-        g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nControlledNPC == -1)
+        g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nControlledNPC == NPC_PLAYER)
     {
         pRes->AddList(&lLevelStatsList, pStruct, "LvlStatList");
         for (unsigned char nLevel = 0; nLevel < GetLevel(0); ++nLevel)
@@ -3217,7 +3217,7 @@ BOOL CSWSCreatureStats::CheckPowerSuitability(
         return FALSE;
     }
 
-    if (GetCreatureHasTalent(0, nTalent) == 0)
+    if (GetCreatureHasTalent(CScriptTalent::TALENT_TYPE_SPELL, nTalent) == 0)
     {
         return FALSE;
     }
@@ -4773,7 +4773,7 @@ void CSWSCreatureStats::AutoLevelup(BOOL bFeedback)
 
         int nRecommended = 1;
         BOOL bPlayer = GetIsPC() &&
-            g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nControlledNPC == -1;
+            g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nControlledNPC == NPC_PLAYER;
         while (nSkillPoints > 0)
         {
             if (nRecommended > g_pRules->m_nNumSkills)
@@ -5386,33 +5386,33 @@ int CSWSCreatureStats::ResolveSpecialAttackAttackBonus(CSWSCreature* pTarget)
 
     switch (pAttack->m_nAttackType)
     {
-    case 17:
-    case 18:
-    case 28:
-    case 29:
-    case 82:
-    case 83:
+    case CSWFeat::FEAT_IMPROVED_POWER_ATTACK:
+    case CSWFeat::FEAT_IMPROVED_POWER_BLAST:
+    case CSWFeat::FEAT_POWER_ATTACK:
+    case CSWFeat::FEAT_POWER_BLAST:
+    case CSWFeat::FEAT_MASTER_POWER_BLAST:
+    case CSWFeat::FEAT_MASTER_POWER_ATTACK:
         nBonus = -3;
         break;
-    case 11:
-    case 30:
+    case CSWFeat::FEAT_FLURRY:
+    case CSWFeat::FEAT_RAPID_SHOT:
         nBonus = -4;
         break;
-    case 91:
-    case 92:
+    case CSWFeat::FEAT_IMPROVED_FLURRY:
+    case CSWFeat::FEAT_IMPROVED_RAPID_SHOT:
         nBonus = -2;
         break;
-    case 26:
-    case 53:
+    case CSWFeat::FEAT_MULTI_SHOT:
+    case CSWFeat::FEAT_WHIRLWIND_ATTACK:
         nBonus = -1;
         break;
-    case 101:
+    case CSWFeat::FEAT_FORCE_JUMP:
         nBonus = 0;
         break;
-    case 102:
+    case CSWFeat::FEAT_FORCE_JUMP_ADVANCED:
         nBonus = 2;
         break;
-    case 103:
+    case CSWFeat::FEAT_FORCE_JUMP_MASTERY:
         nBonus = 4;
         break;
     }

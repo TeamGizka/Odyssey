@@ -3,7 +3,7 @@
 
 #include "exoresman.h"
 
-#define RESTYPE_FNT 2005
+
 
 #define FNT_FONT_INFO_OFFSET 24
 

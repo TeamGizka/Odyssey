@@ -53,7 +53,7 @@ BOOL CSWPortrait::SetPortraitId(unsigned short nPortraitId)
     CExoString sResRef;
     CExoString sPrefix;
 
-    if (nPortraitId >= 0xFFFE)
+    if (nPortraitId >= PORTRAIT_ID_FIRST_RESERVED)
     {
         return FALSE;
     }

@@ -2,7 +2,7 @@
 #define __TWODIMARRAYS_H__
 
 class C2DA;
-
+#define CLIENT_SERVER_MODE_CLIENT 1
 extern char g_nClientServerMode;
 
 enum ClientServerMode

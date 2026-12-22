@@ -443,7 +443,7 @@ CSWSTrigger::CSWSTrigger(unsigned long oidId)
 // PC 0x0058ED70  Xbox 0x002053A0
 BOOL CSWSTrigger::LoadFromTemplate(const CResRef& cResRef)
 {
-    CResGFF* pRes = new CResGFF(2032, "UTT ", cResRef);
+    CResGFF* pRes = new CResGFF(RESTYPE_UTT, "UTT ", cResRef);
     CResStruct stTop;
     BOOL bSuccess;
 
@@ -1029,7 +1029,7 @@ BOOL CSWSTrigger::SaveTrigger(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldCExoString(pStruct, m_sKeyName, "KeyName");
     pRes->WriteFieldBYTE(pStruct, m_bTrapDisarmable, "TrapDisarmable");
     pRes->WriteFieldBYTE(pStruct, m_bTrapDetectable, "TrapDetectable");
-    if ((unsigned short)GetPortraitId() == 0xFFFF)
+    if ((unsigned short)GetPortraitId() == PORTRAIT_ID_INVALID)
     {
         pRes->WriteFieldCResRef(pStruct, GetPortrait(), "Portrait");
     }

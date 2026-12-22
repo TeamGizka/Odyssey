@@ -37,9 +37,9 @@ Gob* CSWCAnimBaseHead::GetModel(unsigned char nModel)
 {
     switch (nModel)
     {
-    case 254:
+    case MODEL_SLOT_HEAD:
         return m_pHeadModel;
-    case 255:
+    case MODEL_SLOT_MAIN:
         return CSWCAnimBaseTW::GetModel(CSWCObject::MODEL_SLOT_DEFAULT);
     }
     return NULL;
@@ -107,7 +107,7 @@ BOOL CSWCAnimBaseHead::ReplaceTexture(unsigned char nModel, const CResRef& cOld,
     char sNew[20];
     char sOld[20];
 
-    if (nModel == 254)
+    if (nModel == MODEL_SLOT_HEAD)
     {
         if (m_pHeadModel == NULL)
         {
@@ -281,7 +281,7 @@ BOOL CSWCAnimBaseHead::SetEnvMap(unsigned char nModel, int nType, int nFlags,
                                  const CResRef& cEnvMap)
 {
     char sEnvMap[20];
-    if (nModel == 254)
+    if (nModel == MODEL_SLOT_HEAD)
     {
         if (m_pHeadModel == NULL)
         {

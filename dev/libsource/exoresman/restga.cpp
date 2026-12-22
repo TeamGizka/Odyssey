@@ -123,13 +123,13 @@ BOOL CResTGA::OnResourceServiced()
     }
 
     m_pHeader = (TGAHeader*) m_pResource;
-    m_pColorMap = (unsigned char*) m_pResource + m_pHeader->nIDLength + 18;
+    m_pColorMap = (unsigned char*) m_pResource + m_pHeader->nIDLength + TGA_HEADER_SIZE;
     unsigned short nMapLength = m_pHeader->nColorMapLength;
     BOOL bResult;
     switch (m_pHeader->nImageType)
     {
     case TGA_IMAGE_COLOR_MAPPED:
-        m_nDataSize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
+        m_nDataSize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - TGA_HEADER_SIZE;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
         m_bColorMapped = TRUE;
         bResult = TRUE;
@@ -141,7 +141,7 @@ BOOL CResTGA::OnResourceServiced()
         bResult = TRUE;
         break;
     case TGA_IMAGE_RLE_COLOR_MAPPED:
-        m_nRLESize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
+        m_nRLESize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - TGA_HEADER_SIZE;
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
         m_bColorMapped = TRUE;
@@ -352,7 +352,7 @@ BOOL CResTGA::Write(const CExoString& sFileName)
         }
     }
 #endif
-    file.Write(m_pHeader, 18, 1);
+    file.Write(m_pHeader, TGA_HEADER_SIZE, 1);
     file.Write(pData, m_nDataSize, 1);
     delete[] pData;
     return TRUE;

@@ -324,7 +324,7 @@ BOOL CSWCVisualEffect::LoadModel(const CResRef& cModel, unsigned char nModel,
         }
     }
     cModel.GetResRefStr();
-    if (m_pAnimBase->LoadModel(cModel, 255) == 0)
+    if (m_pAnimBase->LoadModel(cModel, CSWCObject::MODEL_SLOT_DEFAULT) == 0)
     {
         sprintf(szError,
                 "CSWCVisualEffect::LoadModel: Failed to load visual effect "

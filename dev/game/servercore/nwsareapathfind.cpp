@@ -1105,7 +1105,7 @@ int CSWSArea::ComputeBestCorner(float fX1, float fY1, float fX2, float fY2,
         float fEndX = (fX3 - fX2) * (fFraction * fLength) / fLength2 + fX2;
         float fEndY = (fY3 - fY2) * (fFraction * fLength) / fLength2 + fY2;
         if (TestDirectLine(Vector(fStartX, fStartY, 0.0f),
-                           Vector(fEndX, fEndY, 0.0f), fRadius, fWidth, 1, NULL) == 1)
+                           Vector(fEndX, fEndY, 0.0f), fRadius, fWidth, 1, NULL) == DIRECT_LINE_CLEAR)
         {
             *pfX1 = fStartX;
             *pfX2 = fEndX;

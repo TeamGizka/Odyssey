@@ -170,7 +170,7 @@ void CSWPartyTable::UpdateMembers(BOOL bClearActions)
 #ifndef _XBOX
 BOOL CSWPartyTable::RemoveMember(int nNPC)  // PC 0x00565560  Xbox 0x00166C10
 {
-    if (m_nControlledNPC != -1 || m_nNumMembers <= 0 || nNPC < 0 || nNPC >= 9 ||
+    if (m_nControlledNPC != NPC_PLAYER || m_nNumMembers <= 0 || nNPC < 0 || nNPC >= 9 ||
         m_abNPCAvailable[nNPC] == 0)
     {
         return FALSE;
@@ -204,7 +204,7 @@ BOOL CSWPartyTable::RemoveMember(int nNPC)  // PC 0x00565560  Xbox 0x00166C10
 #endif
 BOOL CSWPartyTable::AddMember(int nNPC, unsigned long oidMember)  // PC 0x00565620  Xbox 0x00166CD0
 {
-    if (m_nControlledNPC == -1 && m_nNumMembers != 2 && nNPC >= 0 && nNPC < 9 &&
+    if (m_nControlledNPC == NPC_PLAYER && m_nNumMembers != 2 && nNPC >= 0 && nNPC < 9 &&
         m_abNPCAvailable[nNPC] != 0 &&
         g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(oidMember) !=
             NULL)
@@ -272,7 +272,7 @@ void CSWPartyTable::CreateParty()
         CResStruct stTop;
         CResStruct stItem;
         CResList lstItemList;
-        if (m_nControlledNPC == -1)
+        if (m_nControlledNPC == NPC_PLAYER)
         {
             for (unsigned int nMember = 0; nMember < m_nNumMembers; nMember++)
             {
@@ -631,7 +631,7 @@ void CSWPartyTable::ClearTable()
 #ifndef _XBOX
     m_nGold = 0;
     m_nGameInProgress = 0;
-    m_nControlledNPC = -1;
+    m_nControlledNPC = NPC_PLAYER;
     m_nXPPool = 0;
     m_nReturnFlag = 1;
     m_nReturnStrref = 32179;
@@ -1659,7 +1659,7 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
 
     if (nNPC == -1)
     {
-        if (m_nControlledNPC == -1)
+        if (m_nControlledNPC == NPC_PLAYER)
         {
             return TRUE;
         }
@@ -1689,7 +1689,7 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
             return TRUE;
         }
 
-        if (m_nControlledNPC == -1)
+        if (m_nControlledNPC == NPC_PLAYER)
         {
             sPath = "GAMEINPROGRESS:PC";
             CResGFF* pGFF;
@@ -1727,7 +1727,7 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
             bMoved = FALSE;
         }
 
-        if (m_nControlledNPC == -1)
+        if (m_nControlledNPC == NPC_PLAYER)
         {
             CSWCCreature* pClientCreature = pCurrent->GetClientCreature();
             if (pClientCreature != NULL)

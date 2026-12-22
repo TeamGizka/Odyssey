@@ -771,21 +771,21 @@ void CSWCCreature::RotateCreatureToOrientation(const Vector& vOrientation)
         if (fDot < 1.0f && fDifference > 15.0f &&
             (m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_PAUSE ||
              m_nCurrentAnimation == CREATURE_ANIMATION_PAUSE_READY ||
-             m_nCurrentAnimation == 10054 || m_nCurrentAnimation == 10053 ||
-             m_nCurrentAnimation == 10038 || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_PLEADING ||
+             m_nCurrentAnimation == CREATURE_ANIMATION_FIREFORGET_HEAD_TURN_RIGHT || m_nCurrentAnimation == CREATURE_ANIMATION_FIREFORGET_HEAD_TURN_LEFT ||
+             m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_NORMAL || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_PLEADING ||
              m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_LAUGHING ||
-             m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_SAD || m_nCurrentAnimation == 10154 ||
-             m_nCurrentAnimation == 10155 || m_nCurrentAnimation == 10030))
+             m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_SAD || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_INJURED ||
+             m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_LISTEN_INJURED || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_LISTEN))
         {
-            if (m_nCurrentAnimation == 10054 || m_nCurrentAnimation == 10053)
+            if (m_nCurrentAnimation == CREATURE_ANIMATION_FIREFORGET_HEAD_TURN_RIGHT || m_nCurrentAnimation == CREATURE_ANIMATION_FIREFORGET_HEAD_TURN_LEFT)
                 AbortFireForgetAnimation(0);
             if (fDirection < 0.0f)
             {
                 if (m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_PAUSE ||
-                    m_nCurrentAnimation == 10038 || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_PLEADING ||
+                    m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_NORMAL || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_PLEADING ||
                     m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_LAUGHING ||
-                    m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_SAD || m_nCurrentAnimation == 10154 ||
-                    m_nCurrentAnimation == 10155 || m_nCurrentAnimation == 10030)
+                    m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_SAD || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_INJURED ||
+                    m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_LISTEN_INJURED || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_LISTEN)
                 {
                     if (GetAnimationBase() != NULL &&
                         GetAnimationBase()->m_nAnimSet == 1 &&
@@ -798,10 +798,10 @@ void CSWCCreature::RotateCreatureToOrientation(const Vector& vOrientation)
             else
             {
                 if (m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_PAUSE ||
-                    m_nCurrentAnimation == 10038 || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_PLEADING ||
+                    m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_NORMAL || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_PLEADING ||
                     m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_LAUGHING ||
-                    m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_SAD || m_nCurrentAnimation == 10154 ||
-                    m_nCurrentAnimation == 10155 || m_nCurrentAnimation == 10030)
+                    m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_SAD || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_TALK_INJURED ||
+                    m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_LISTEN_INJURED || m_nCurrentAnimation == CREATURE_ANIMATION_LOOPING_LISTEN)
                 {
                     if (GetAnimationBase() != NULL &&
                         GetAnimationBase()->m_nAnimSet == 1 &&
@@ -1604,7 +1604,7 @@ CSWCCreature::CSWCCreature()
     m_fCustomSpeed = 1.0f;
     m_oidArea = CGameObjectArray::INVALIDOBJID;
     m_pSpellLikeAbilities = NULL;
-    m_nMode = 0;
+    m_nMode = MODE_DEFAULT;
     m_nPreviousMode = 0;
     m_fSWAnimationSpeed = 0.0f;
     m_fSWTargetAnimationSpeed = 0.0f;
@@ -2130,8 +2130,8 @@ void CSWCCreature::ClientServerSyncHandler_Animation(int nAnimation,
 {
     m_fAnimationSpeed = fSpeed;
     if (nAnimation != 10009 && nAnimation != 10109 && nAnimation != 10012 &&
-        nAnimation != 10011 && nAnimation != 10014 && nAnimation != 10006 &&
-        nAnimation != 10008 && nAnimation != 10156)
+        nAnimation != 10011 && nAnimation != 10014 && nAnimation != CREATURE_ANIMATION_LOOPING_DEAD &&
+        nAnimation != 10008 && nAnimation != CREATURE_ANIMATION_LOOPING_DEAD_PRONE)
     {
         if (nAnimation != GetCurrentAnimation())
         {
@@ -5205,14 +5205,14 @@ void CSWCCreature::SwitchMode(int nMode)
 {
     switch (nMode)
     {
-    case 0:
-        m_nMode = 0;
+    case MODE_DEFAULT:
+        m_nMode = MODE_DEFAULT;
         break;
-    case 1:
-        m_nMode = 1;
+    case MODE_SWDRIVE:
+        m_nMode = MODE_SWDRIVE;
         break;
-    case 2:
-        m_nMode = 2;
+    case MODE_SWCOMBAT:
+        m_nMode = MODE_SWCOMBAT;
         break;
     }
 }
@@ -7478,10 +7478,10 @@ void CSWCCreature::AIUpdate()
                 {
                     switch (rand() % 7)
                     {
-                    case 0: nAnimation = 10053; break;
-                    case 1: nAnimation = 10054; break;
-                    case 2: nAnimation = 10055; break;
-                    case 3: nAnimation = 10056; break;
+                    case 0: nAnimation = CREATURE_ANIMATION_FIREFORGET_HEAD_TURN_LEFT; break;
+                    case 1: nAnimation = CREATURE_ANIMATION_FIREFORGET_HEAD_TURN_RIGHT; break;
+                    case 2: nAnimation = CREATURE_ANIMATION_FIREFORGET_PAUSE_SCRATCH_HEAD; break;
+                    case 3: nAnimation = CREATURE_ANIMATION_FIREFORGET_PAUSE_BORED; break;
                     default: nAnimation = 10147; break;
                     }
                 }
@@ -7489,8 +7489,8 @@ void CSWCCreature::AIUpdate()
                 {
                     switch (rand() % 5)
                     {
-                    case 0: nAnimation = 10053; break;
-                    case 1: nAnimation = 10054; break;
+                    case 0: nAnimation = CREATURE_ANIMATION_FIREFORGET_HEAD_TURN_LEFT; break;
+                    case 1: nAnimation = CREATURE_ANIMATION_FIREFORGET_HEAD_TURN_RIGHT; break;
                     default: nAnimation = 10147; break;
                     }
                 }
@@ -7506,7 +7506,7 @@ void CSWCCreature::AIUpdate()
 
     UpdatePopUpBubble();
 
-    if (m_nMode == 1 && !IsDriveAnimationBlocked())
+    if (m_nMode == MODE_SWDRIVE && !IsDriveAnimationBlocked())
     {
         CClientExoApp* pDriveClient = g_pAppManager->GetClientExoApp();
         if (!pDriveClient->GetInGameGui()->IsInDialog(pDriveClient->GetPlayerCreatureId()))

@@ -17,7 +17,7 @@
 #include "serveraimaster.h"
 
 #define SERVERAIMASTER_DEBUG 0
-
+#define AI_UPDATE_OVERFLOW_TIME 75000
 
 int g_nServerAIUnused = 0;
 
@@ -1196,11 +1196,11 @@ void CServerAIMaster::UpdateState()
                     g_pExoBase->m_pExoTimers->GetHighResolutionTimer() -
                     nNow;
 
-                if (nElapsed >= 75000 && pObject != NULL)
+                if (nElapsed >= AI_UPDATE_OVERFLOW_TIME && pObject != NULL)
                 {
                     pObject->ReportOverflow(
                         CSWSCreature::FEEDBACK_AI_UPDATE_TIME_OVERFLOW,
-                        nElapsed, 75000, 0);
+                        nElapsed, AI_UPDATE_OVERFLOW_TIME, 0);
                 }
 
                 nNow = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();

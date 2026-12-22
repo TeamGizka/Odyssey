@@ -152,7 +152,7 @@ int CSWCItem::SetEquippedBy(CSWCCreature* pCreature)
     }
     else
     {
-        m_oidEquippedBy = 2130706432;
+        m_oidEquippedBy = OBJECT_INVALID;
     }
     return nEquippedBy;
 }
@@ -160,7 +160,7 @@ int CSWCItem::SetEquippedBy(CSWCCreature* pCreature)
 CSWCCreature* CSWCItem::GetEquippedBy()
 {
     unsigned long nEquippedBy = m_oidEquippedBy;
-    if (nEquippedBy == 2130706432)
+    if (nEquippedBy == OBJECT_INVALID)
     {
         return NULL;
     }

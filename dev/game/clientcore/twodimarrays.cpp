@@ -1640,7 +1640,7 @@ BOOL CTwoDimArrays::LoadIPRPCostTables()
         {
             m_ppIPRPCostTables[i] = 0;
             bClientLoad = TRUE;
-            if (g_nClientServerMode == 1)
+            if (g_nClientServerMode == CLIENT_SERVER_MODE_CLIENT)
             {
                 pTable->GetINTEntry(i, "ClientLoad", &bClientLoad);
                 if (bClientLoad == FALSE)
@@ -1804,7 +1804,7 @@ BOOL CTwoDimArrays::Load2DArrays()
     if (Load2DArrays_LightColor() == 0)
         return FALSE;
 
-    if (g_nClientServerMode != 2)
+    if (g_nClientServerMode != CLIENT_SERVER_MODE_SERVER)
     {
         if (Load2DArrays_Cursor() == 0)
             return FALSE;
@@ -1838,7 +1838,7 @@ BOOL CTwoDimArrays::Load2DArrays()
             return FALSE;
     }
 
-    if (g_nClientServerMode != 1)
+    if (g_nClientServerMode != CLIENT_SERVER_MODE_CLIENT)
     {
         if (Load2DArrays_StateScripts() == 0)
             return FALSE;

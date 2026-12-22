@@ -143,7 +143,7 @@ BOOL CNetLayer::EndConnectToSession()
 // PC 0x005D5650  Xbox 0x00157930
 BOOL CNetLayer::UpdateStatusLoop(unsigned long nMessage)
 {
-    if (nMessage == 0x400000 && m_bConnecting == TRUE && m_bConnected == TRUE &&
+    if (nMessage == APPLICATION_CLIENT && m_bConnecting == TRUE && m_bConnected == TRUE &&
         m_nConnectState != 2)
     {
         UpdateStatus();

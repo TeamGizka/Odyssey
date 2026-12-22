@@ -93,7 +93,7 @@ CSWClass::~CSWClass()
 // PC 0x005BCCB0  Xbox 0x00101D50
 unsigned char CSWClass::GetAttackBonus(unsigned char nLevel)
 {
-    if (nLevel >= 1 && nLevel <= 60)
+    if (nLevel >= 1 && nLevel <= MAX_LEVEL)
     {
         return m_aAttackBonus[nLevel - 1];
     }
@@ -102,7 +102,7 @@ unsigned char CSWClass::GetAttackBonus(unsigned char nLevel)
 // PC 0x005BCCD0  Xbox 0x00101D70
 unsigned char CSWClass::GetFortSaveBonus(unsigned char nLevel)
 {
-    if (nLevel >= 1 && nLevel <= 60)
+    if (nLevel >= 1 && nLevel <= MAX_LEVEL)
     {
         return m_aFortSaveBonus[nLevel - 1];
     }
@@ -111,7 +111,7 @@ unsigned char CSWClass::GetFortSaveBonus(unsigned char nLevel)
 // PC 0x005BCCF0  Xbox 0x00101D90
 unsigned char CSWClass::GetRefSaveBonus(unsigned char nLevel)
 {
-    if (nLevel >= 1 && nLevel <= 60)
+    if (nLevel >= 1 && nLevel <= MAX_LEVEL)
     {
         return m_aRefSaveBonus[nLevel - 1];
     }
@@ -120,7 +120,7 @@ unsigned char CSWClass::GetRefSaveBonus(unsigned char nLevel)
 // PC 0x005BCD10  Xbox 0x00101DB0
 unsigned char CSWClass::GetWillSaveBonus(unsigned char nLevel)
 {
-    if (nLevel >= 1 && nLevel <= 60)
+    if (nLevel >= 1 && nLevel <= MAX_LEVEL)
     {
         return m_aWillSaveBonus[nLevel - 1];
     }
@@ -166,7 +166,7 @@ void CSWClass::LoadAttackBonusTable(const CExoString& sTable)
         EXOXBOXASSERT(0);
     }
 
-    for (int i = 0; i < 60; i++)
+    for (int i = 0; i < MAX_LEVEL; i++)
     {
         BOOL bFound = p2DA->GetINTEntry(i, "BAB", &nValue);
         m_aAttackBonus[i] = (bFound == FALSE) ? 0 : nValue;
@@ -279,7 +279,7 @@ void CSWClass::LoadSavingThrowTable(const CExoString& sTable)
         EXOXBOXASSERT(0);
     }
 
-    for (int i = 0; i < 60; i++)
+    for (int i = 0; i < MAX_LEVEL; i++)
     {
         p2DA->GetINTEntry(i, "FortSave", &nValue);
         m_aFortSaveBonus[i] = nValue;

@@ -143,7 +143,7 @@ BOOL CSWCMessage::SendPlayerToServerMessage(unsigned char nMajor,
 // PC 0x00677490  Xbox 0x00050510
 BOOL CSWCMessage::SendPlayerToServerModule_ModuleLoaded()
 {
-    return SendPlayerToServerMessage(3, 2, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_MODULE, 2, NULL, 0);
 }
 // PC 0x006774E0  Xbox 0x00050560
 #ifdef _XBOX
@@ -168,7 +168,7 @@ BOOL CSWCMessage::SendPlayerToServerModule_SaveGame(unsigned long nSlot,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(3, 4, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_MODULE, 4, pBuffer, nSize);
 }
 // PC 0x00677560  Xbox 0x000505D0
 BOOL CSWCMessage::SendPlayerToServerModule_LoadGame(unsigned long nSlot,
@@ -186,12 +186,12 @@ BOOL CSWCMessage::SendPlayerToServerModule_LoadGame(unsigned long nSlot,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(3, 5, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_MODULE, 5, pBuffer, nSize);
 }
 // PC 0x006775E0  Xbox 0x00050650
 BOOL CSWCMessage::SendPlayerToServerStatus_RequestStatus()
 {
-    return SendPlayerToServerMessage(1, 0, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_SERVER_STATUS, 0, NULL, 0);
 }
 // PC 0x00677630  Xbox 0x00050710
 int CSWCMessage::SendPlayerToServerGuiContainer_Close(
@@ -307,7 +307,7 @@ int CSWCMessage::SendPlayerToServerInput_GiveItem(unsigned long oidItem,
 // PC 0x006778F0  Xbox 0x00051230
 BOOL CSWCMessage::SendPlayerToServerArea_AreaLoaded()
 {
-    return SendPlayerToServerMessage(4, 3, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_AREA, 3, NULL, 0);
 }
 #ifndef _XBOX
 BOOL CSWCMessage::SendPlayerToServerCheat_Resurrect()  // PC 0x00677940  Xbox 0x000512D0
@@ -315,17 +315,17 @@ BOOL CSWCMessage::SendPlayerToServerCheat_Resurrect()  // PC 0x00677940  Xbox 0x
     CResRef cSound("HEAL_PLAYER");
 
     g_pExoSound->PlayOneShotSound(cSound, CExoSound::PRIORITY_GROUP_POWERED_ITEM, 0, 0, 0.0f, 0.0f);
-    return SendPlayerToServerMessage(15, 2, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, 2, NULL, 0);
 }
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerCheat_ShowServerMem()
 {
-    return SendPlayerToServerMessage(15, 17, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, 17, NULL, 0);
 }
 #endif
 BOOL CSWCMessage::SendPlayerToServerCheat_Invulnerability()  // PC 0x006779D0
 {
-    return SendPlayerToServerMessage(15, 4, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, 4, NULL, 0);
 }
 // PC 0x00677A20  Xbox 0x00051450
 BOOL CSWCMessage::SendPlayerToServerGuiInventory_Status(int nStatus)
@@ -339,7 +339,7 @@ BOOL CSWCMessage::SendPlayerToServerGuiInventory_Status(int nStatus)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(13, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GUI_INVENTORY, 1, pBuffer, nSize);
 }
 // PC 0x00677A90  Xbox 0x000514C0
 BOOL CSWCMessage::SendPlayerToServerInput_Attack(unsigned long oidTarget,
@@ -458,21 +458,21 @@ BOOL CSWCMessage::SendPlayerToServerParty_Action(unsigned long oidTarget,
     switch (nAction)
     {
     case 0:
-        return SendPlayerToServerMessage(0x0E, 6, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, 6, pBuffer, nSize);
     case 1:
-        return SendPlayerToServerMessage(0x0E, 7, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, 7, pBuffer, nSize);
     case 3:
-        return SendPlayerToServerMessage(0x0E, 8, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, 8, pBuffer, nSize);
     case 4:
-        return SendPlayerToServerMessage(0x0E, 9, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, 9, pBuffer, nSize);
     case 5:
-        return SendPlayerToServerMessage(0x0E, 10, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, 10, pBuffer, nSize);
     case 6:
-        return SendPlayerToServerMessage(0x0E, 11, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, 11, pBuffer, nSize);
     case 7:
-        return SendPlayerToServerMessage(0x0E, 12, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, 12, pBuffer, nSize);
     case 8:
-        return SendPlayerToServerMessage(0x0E, 2, NULL, 0);
+        return SendPlayerToServerMessage(MESSAGE_PARTY, 2, NULL, 0);
     }
     return FALSE;
 }
@@ -559,7 +559,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Equip(unsigned long oidItem,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(12, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INVENTORY, 1, pBuffer, nSize);
 }
 // PC 0x00677FA0  Xbox 0x00051BE0
 BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
@@ -580,14 +580,14 @@ BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
     }
     if (bNewCharacter == FALSE)
     {
-        return SendPlayerToServerMessage(2, 1, pBuffer, nSize);
+        return SendPlayerToServerMessage(MESSAGE_LOGIN, 1, pBuffer, nSize);
     }
-    return SendPlayerToServerMessage(2, 0x13, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_LOGIN, 0x13, pBuffer, nSize);
 }
 // PC 0x00678030  Xbox 0x00051C70
 BOOL CSWCMessage::SendPlayerToServerLogin_LoginIFOCharacter()
 {
-    return SendPlayerToServerMessage(2, 15, NULL, 0);
+    return SendPlayerToServerMessage(MESSAGE_LOGIN, 15, NULL, 0);
 }
 // PC 0x00678080  Xbox 0x00052760
 BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
@@ -774,7 +774,7 @@ BOOL CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(29, 0, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_LEVEL_UP, 0, pBuffer, nSize);
 }
 
 #ifdef _XBOX
@@ -791,7 +791,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Unequip(unsigned long oidItem, uns
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(12, 7, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_INVENTORY, 7, pBuffer, nSize);
 }
 #endif
 
@@ -853,7 +853,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_PlayVisualEffect(unsigned long oidTarg
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(15, 10, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, 10, pBuffer, nSize);
 }
 // Xbox 0x000513F0
 BOOL CSWCMessage::SendPlayerToServerCheat_DebugMode(int bDebugMode)
@@ -867,7 +867,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_DebugMode(int bDebugMode)
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(15, 21, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_CHEAT, 21, pBuffer, nSize);
 }
 // Xbox 0x000522F0
 char* dm_heal(char* szArgs)
@@ -970,7 +970,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(unsigned long oidCreat
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(5, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, 1, pBuffer, nSize);
 }
 // Xbox 0x00051A30
 BOOL CSWCMessage::SendPlayerToServerItem_Add(unsigned long oidArea, const Vector& vPosition,
@@ -994,7 +994,7 @@ BOOL CSWCMessage::SendPlayerToServerItem_Add(unsigned long oidArea, const Vector
     {
         return FALSE;
     }
-    return SendPlayerToServerMessage(5, 1, pBuffer, nSize);
+    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, 1, pBuffer, nSize);
 }
 // Xbox 0x00051B20
 int CSWCMessage::SendPlayerToServerParty_Add(unsigned long oidArea, const Vector& vPosition,

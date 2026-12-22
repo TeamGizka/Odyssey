@@ -42,6 +42,10 @@
 #include "nwspell.h"
 #include "nwrace.h"
 
+#define MOVE_ACTION_PARAMETER_TARGET 4
+#define DRIVE_SLIDE_SEARCHES 15
+#define INVITATION_REPLY_ACCEPT 0
+
 #define NWSCREATUREAI_DEBUG 0
 
 unsigned long AiTimeSlice = CSWSObject::AI_TIME_SLICE;
@@ -1208,7 +1212,7 @@ unsigned char CSWSCreature::CanEquipWeapon(CSWSItem* pItem,
             {
                 if (*pnSlot == INVENTORY_SLOT_LEFTHAND)
                     *pnSlot = INVENTORY_SLOT_RIGHTHAND;
-                return 1;
+                return EQUIP_ITEM_OK;
             }
             else if (pRightItem != NULL && pLeftItem == NULL)
             {
@@ -1243,7 +1247,7 @@ unsigned char CSWSCreature::CanEquipWeapon(CSWSItem* pItem,
                     (pBaseItem->m_nRangedWeapon > 0))
                     return 2;
                 *pnSlot = INVENTORY_SLOT_RIGHTHAND;
-                return 3;
+                return EQUIP_ITEM_REPLACE_HANDS;
             }
         }
     }
@@ -3238,14 +3242,14 @@ int CSWSCreature::AIActionHeal(CSWSObjectActionNode* pAction)
         return ACTION_COMPLETE;
     }
 
-    int nRoll = g_pRules->RollDice(1, 20);
+    int nRoll = g_pRules->RollDice(1, SKILL_CHECK_DIE_SIDES);
     BOOL bTakeTwenty;
     if (m_bCombatState == TRUE)
         bTakeTwenty = FALSE;
     else
     {
         bTakeTwenty = TRUE;
-        nRoll = 20;
+        nRoll = SKILL_CHECK_DIE_SIDES;
     }
 
     int i = 0;
@@ -4580,7 +4584,7 @@ unsigned char CSWSCreature::CanUnEquipWeapon(CSWSItem* pItem)
             pPlayer->m_pInventoryGUI->m_pLastUpdateObject->m_oidSlot[5] =
                 OBJECT_INVALID;
         }
-        return 2;
+        return CAN_UNEQUIP_MOVE_LEFT_HAND;
     }
 
     return 1;
@@ -4670,7 +4674,7 @@ int CSWSCreature::GetCreatureReputation(unsigned long oidCreature, int nFaction)
     {
         if (pCreature != NULL && pCreature->m_bInParty != FALSE)
         {
-            return 100;
+            return REPUTATION_MAX;
         }
     }
     if (m_bInParty != FALSE)
@@ -5421,8 +5425,8 @@ int CSWSCreature::AIActionCastSpell(CSWSObjectActionNode* pAction)
         m_pcCombatRound->SetRoundPaused(1, OBJECT_INVALID);
         m_pcCombatRound->SetPauseTimer(1500, 0);
         SetAnimation(10009);
-        m_pcCombatRound->GetAttack(m_pcCombatRound->m_nCurrentAttack)->m_nAttackType = 28;
-        ResolveAttack(oidTarget, 1, 1500, 0, 0, 4, 0);
+        m_pcCombatRound->GetAttack(m_pcCombatRound->m_nCurrentAttack)->m_nAttackType = CSWFeat::FEAT_POWER_ATTACK;
+        ResolveAttack(oidTarget, 1, 1500, 0, 0, CSWSCombatAttackData::ATTACK_RESULT_MISS, 0);
         m_bSafeProjectileBroadcast = FALSE;
         SpellCastAndImpact(nSpellId, Vector(), oidTarget, nMultiClass,
             OBJECT_INVALID, 0, 0, 0, 0);
@@ -5656,9 +5660,9 @@ void CSWSCreature::SetStandardFactionReputation(int nStandardFaction, int nReput
     {
         nReputation = 0;
     }
-    else if (nReputation > 100)
+    else if (nReputation > REPUTATION_MAX)
     {
-        nReputation = 100;
+        nReputation = REPUTATION_MAX;
     }
 
     if (m_pStats->m_bIsPC != 0)
@@ -6301,7 +6305,7 @@ BOOL CSWSCreature::ReplyToInvitation(int nReply, unsigned long oidInviter)
     {
         switch (nReply)
         {
-        case 0:
+        case INVITATION_REPLY_ACCEPT:
             if (pInviter->GetFaction() != NULL)
             {
                 pInviter->GetFaction()->AddMember(GetId(), 0);
@@ -7010,7 +7014,7 @@ int CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
                 BOOL bRightClear;
                 Vector vLeftTrial;
                 Vector vRightTrial;
-                for (int nSearch = 0; nSearch < 15; nSearch++)
+                for (int nSearch = 0; nSearch < DRIVE_SLIDE_SEARCHES; nSearch++)
                 {
                     if (!bSearchLeft && !bSearchRight)
                         break;
@@ -7200,7 +7204,7 @@ int CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  // PC 0x00
     Vector vOrientation;
     unsigned long oidTarget;
     if (pAction->m_nNumParams >= 5)
-        oidTarget = (unsigned long)pAction->m_pParameter[4];
+        oidTarget = (unsigned long)pAction->m_pParameter[MOVE_ACTION_PARAMETER_TARGET];
     else
         oidTarget = OBJECT_INVALID;
     int nFlags = 0;
@@ -7549,7 +7553,7 @@ int CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  // PC 0x00
             m_oidAttemptedMovementTarget = oidPathTarget;
             m_pPathfindInformation->SetBlockingCreature(OBJECT_INVALID);
             if (oidPathTarget != oidTarget)
-                pAction->m_pParameter[4] = (void*)oidPathTarget;
+                pAction->m_pParameter[MOVE_ACTION_PARAMETER_TARGET] = (void*)oidPathTarget;
             m_pPathfindInformation->m_nMovementRate = (unsigned char)nMovementRate;
             m_pPathfindInformation->m_nCurrentWayPoint = 0;
             if (bRun)

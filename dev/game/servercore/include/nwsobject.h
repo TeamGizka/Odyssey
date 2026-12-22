@@ -115,6 +115,13 @@ class Vector;
 #include "nwscreaturestats.h"
 #include "nwscreature.h"
 
+#define ACTION_MANAGER_SPELL 1
+#define EXCITED_ACTION_COMBAT 1
+#define EXCITED_ACTION_ATTACK 2
+#define SWSOBJECT_COMBAT_MODE_NONE 0
+#define CAN_UNEQUIP 1
+#define CAN_UNEQUIP_MOVE_LEFT_HAND 2
+
 
 
 #define OBJECT_DIALOG_UNSEEN_HEARING_DISTANCE_SQUARED 100.0f

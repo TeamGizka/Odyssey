@@ -37,7 +37,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "nwclass.h"
-
+#include "nwskill.h"
 #define NWSHANDLEPLAYERMESSAGE_DEBUG 0
 
 static const int nVolume = 1;
@@ -102,7 +102,7 @@ BOOL CSWSMessage::HandlePlayerToServerChatMessage(CSWSPlayer* pPlayer,
     {
         return FALSE;
     }
-    if (nMinor == 4)
+    if (nMinor == CHAT_TELL)
     {
         if (ReadBOOL() == 0)
         {
@@ -133,12 +133,12 @@ BOOL CSWSMessage::HandlePlayerToServerChatMessage(CSWSPlayer* pPlayer,
     int nResult;
     switch (nMinor)
     {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 6:
-    case 14:
+    case CHAT_TALK:
+    case CHAT_SHOUT:
+    case CHAT_WHISPER:
+    case CHAT_TELL:
+    case CHAT_PARTY:
+    case CHAT_DIALOG_SHOUT:
     {
         nResult = SendServerToPlayerChatMessage(nMinor, oidSpeaker, sMessage,
                                                 nTargetPlayerId, sTarget);
@@ -164,7 +164,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
     }
 
     CNetLayer* pNetLayer = g_pAppManager->GetServerExoApp()->GetNetLayer();
-    if (nMinor == 21)
+    if (nMinor == CSWCMessage::CHEAT_DEBUG_MODE)
     {
         BOOL bDebugMode = ReadBOOL();
         if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
@@ -408,7 +408,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         pObject->AsSWSObject()->ApplyEffect(pEffect, 0, 0);
         return TRUE;
     }
-    if (nMinor == 9)
+    if (nMinor == MESSAGE_CHEAT_TOGGLE_COMBAT_DEBUGGING)
     {
         BOOL bEnabled = ReadBOOL();
         if (MessageReadOverflow(1))
@@ -417,7 +417,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         g_bEnableSavingThrowDebugging = bEnabled;
         return TRUE;
     }
-    if (nMinor == 22)
+    if (nMinor == MESSAGE_CHEAT_TOGGLE_MOVEMENT_SPEED_DEBUGGING)
     {
         BOOL bEnabled = ReadBOOL();
         if (MessageReadOverflow(1))
@@ -456,7 +456,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
             vTarget = Vector(fX, fY, fZ);
             bTargetLocation = TRUE;
         }
-        pCreature->ActionManager(1);
+        pCreature->ActionManager(ACTION_MANAGER_SPELL);
         pCreature->AddCastSpellActions(nSpell, 255, 0, 0, 0, vTarget,
             oidTarget, 0, bTargetLocation, 0, 0, 0, 0,
             CSWSCreature::SPELL_ACTION_OPTION10_UNSET,
@@ -485,7 +485,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         }
         return FALSE;
     }
-    if (nMinor == 10)
+    if (nMinor == MESSAGE_CHEAT_PLAY_VISUAL_EFFECT)
     {
         unsigned long oidTarget = ReadOBJECTIDServer();
         unsigned short nVisualEffect = ReadWORD(16);
@@ -515,7 +515,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         static_cast<CSWSObject*>(pObject)->ApplyEffect(pEffect, 0, 0);
         return TRUE;
     }
-    if (nMinor == 14)
+    if (nMinor == MESSAGE_CHEAT_SUMMON_NASTY)
     {
         CResRef cItem;
         Vector vSpawn;
@@ -607,7 +607,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         }
         return FALSE;
     }
-    if (nMinor == 11)
+    if (nMinor == CSWCMessage::CHEAT_DO_NASTY)
     {
         ReadBOOL();
         if (MessageReadOverflow(1) || MessageReadUnderflow(1))
@@ -1088,7 +1088,7 @@ BOOL CSWSMessage::HandlePlayerToServerCharacterSheetMessage(CSWSPlayer* pPlayer,
     {
         return FALSE;
     }
-    if (nMinor == 1)
+    if (nMinor == MESSAGE_GUI_CHARACTER_SHEET_STATUS)
     {
         if (pPlayer->PermittedToDisplayCharacterSheet(oidCreature) == 0)
         {
@@ -1441,7 +1441,7 @@ BOOL CSWSMessage::HandlePlayerToServerGoldMessage(CSWSPlayer* pPlayer,
     }
     switch (nMinor)
     {
-    case 1:
+    case MESSAGE_GOLD_GIVE:
     {
         unsigned long oidTarget = ReadOBJECTIDServer();
         int nAmount = ReadINT(32);
@@ -1506,7 +1506,7 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
             pPlayer->m_nPlayerId, oidItem, nSlot);
         return FALSE;
     }
-    case 11:
+    case MESSAGE_INVENTORY_EQUIP_PAIR:
     {
         unsigned long oidItem = ReadOBJECTIDServer();
         BOOL bHasOtherItem = ReadBOOL();
@@ -1688,7 +1688,7 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
             pPlayer->m_nPlayerId, oidItem);
         return FALSE;
     }
-    case 12:
+    case MESSAGE_INVENTORY_ITEM_USE:
     {
         unsigned long oidItem = ReadOBJECTIDServer();
         if (MessageReadOverflow(1) || MessageReadUnderflow(1))
@@ -1697,7 +1697,7 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
         g_pVirtualMachine->RunScript(&sScript, oidItem, 1);
         return FALSE;
     }
-    case 13:
+    case MESSAGE_INVENTORY_LEARN_SCROLL:
     {
         unsigned long oidItem = ReadOBJECTIDServer();
         if (MessageReadOverflow(1) || MessageReadUnderflow(1))
@@ -1725,7 +1725,7 @@ BOOL CSWSMessage::HandlePlayerToServerLoginMessage(CSWSPlayer* pPlayer,
     {
         return FALSE;
     }
-    if (nMinor == 2 || nMinor == 14 || nMinor == 17)
+    if (nMinor == LOGIN_SERVER_CHARACTER || nMinor == LOGIN_MODULE_CHARACTER || nMinor == LOGIN_SERVER_PLAYER_CHARACTER)
     {
         CResRef resCharacter = ReadCResRef(16);
         if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
@@ -1736,7 +1736,7 @@ BOOL CSWSMessage::HandlePlayerToServerLoginMessage(CSWSPlayer* pPlayer,
             nMinor, pPlayer, resCharacter, NULL, 0);
         return TRUE;
     }
-    else if (nMinor == 15)
+    else if (nMinor == LOGIN_DEFAULT_MODULE_CHARACTER)
     {
         if (MessageReadUnderflow(1) != 0 || MessageReadOverflow(1))
         {
@@ -1745,7 +1745,7 @@ BOOL CSWSMessage::HandlePlayerToServerLoginMessage(CSWSPlayer* pPlayer,
         if (pPlayer->m_nPlayerIndex != -1)
         {
             CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-            pServerExoApp->LoadCharacterStart(15, pPlayer, "", NULL, 0);
+            pServerExoApp->LoadCharacterStart(LOGIN_DEFAULT_MODULE_CHARACTER, pPlayer, "", NULL, 0);
         }
         else
         {
@@ -1765,7 +1765,7 @@ BOOL CSWSMessage::HandlePlayerToServerLoginMessage(CSWSPlayer* pPlayer,
         pServerExoApp->LoadCharacterStart(nMinor, pPlayer, "", pData, nSize);
         return TRUE;
     }
-    else if (nMinor == 11)
+    else if (nMinor == MESSAGE_LOGIN_FINISH)
     {
         BOOL bSuccess = ReadBOOL();
         if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
@@ -1790,13 +1790,13 @@ BOOL CSWSMessage::HandlePlayerToServerCharListMessage(CSWSPlayer* pPlayer,
     }
     switch (nMinor)
     {
-    case 1:
+    case MESSAGE_CHARLIST_REQUEST:
     {
         if (MessageReadUnderflow(1) != 0)
         {
             return FALSE;
         }
-        if (!(g_pAppManager->m_pServerExoApp->GetServerMode() == 1 ||
+        if (!(g_pAppManager->m_pServerExoApp->GetServerMode() == CServerExoAppInternal::SERVER_MODE_LOADING ||
               g_pAppManager->m_pServerExoApp->GetServerMode() == 2))
         {
             g_pAppManager->m_pServerExoApp->AddCharListRequest(
@@ -1805,7 +1805,7 @@ BOOL CSWSMessage::HandlePlayerToServerCharListMessage(CSWSPlayer* pPlayer,
         }
         return SendServerToPlayerCharList(pPlayer);
     }
-    case 3:
+    case MESSAGE_CHARLIST_UPDATE_CHAR:
     {
         nResponse = ReadBYTE(8);
         resFile = ReadCResRef(16);
@@ -1892,7 +1892,7 @@ BOOL CSWSMessage::HandlePlayerToServerAreaMessage(CSWSPlayer* pPlayer,
         return FALSE;
     }
     bSuccess = TRUE;
-    if (nMinor == 3)
+    if (nMinor == MESSAGE_AREA_LOADED)
     {
         if (pPlayer->m_nAreaLoadState == CSWSPlayer::AREA_LOAD_PENDING)
         {
@@ -2083,7 +2083,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
     }
     switch (nMinor)
     {
-    case 1:
+    case MESSAGE_INPUT_WALK_TO_WAYPOINT:
         return HandlePlayerToServerInputWalkToWaypoint(pPlayer);
     case 29:
         return HandlePlayerToServerInputDriveControl(pPlayer);
@@ -2114,7 +2114,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         pCreature->UseFeat(nFeat, nAction, oidTarget, pCreature->GetArea()->GetId());
         return TRUE;
     }
-    case 7:
+    case MESSAGE_INPUT_USE_SKILL:
     {
         unsigned char nSkill = ReadBYTE(8);
         unsigned char nSubSkill = ReadBYTE(8);
@@ -2128,7 +2128,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
                 pCreature->GetArea()->GetId(), OBJECT_INVALID, 0);
         return FALSE;
     }
-    case 9:
+    case MESSAGE_INPUT_USE_ITEM:
     {
         Vector vTarget;
         unsigned long oidItem = ReadOBJECTIDServer();
@@ -2146,7 +2146,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         {
             unsigned long oidArea = pCreature->GetArea()->GetId();
             if (!pCreature->m_bCombatState)
-                pCreature->ActionManager(1);
+                pCreature->ActionManager(ACTION_MANAGER_SPELL);
             if (!pCreature->UseItem(oidItem, nProperty, nOption, oidTarget,
                                     vTarget, oidArea, 1))
                 pCreature->SendFeedbackMessage(CSWSCreature::FEEDBACK_ITEM_NO_USES, NULL);
@@ -2175,19 +2175,19 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         if (!MessageReadOverflow(1))
         {
             unsigned long oidTarget;
-            if (nMode == 5)
+            if (nMode == CSWSCreature::MODE_COUNTERSPELL)
                 oidTarget = ReadOBJECTIDServer();
             if (!MessageReadOverflow(1) && !MessageReadUnderflow(1) &&
                 pCreature && pCreature->m_bCommandable)
             {
-                if (nMode == 5)
+                if (nMode == CSWSCreature::MODE_COUNTERSPELL)
                     pCreature->AddCounterSpellActions(oidTarget);
                 pCreature->ToggleMode(nMode);
             }
         }
         return FALSE;
     }
-    case 5:
+    case MESSAGE_INPUT_EXAMINE:
     {
         unsigned long oidTarget = ReadOBJECTIDServer();
         if (MessageReadOverflow(1) || MessageReadUnderflow(1) || !pCreature)
@@ -2207,7 +2207,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
                 return SendServerToPlayerExamineGui_PlaceableData(pPlayer, oidTarget);
             case SW_OBJECT_TYPE_TRIGGER:
             {
-                pCreature->UseSkill(CSWRules::SKILL_DEMOLITIONS, 102, oidTarget, Vector(),
+                pCreature->UseSkill(CSWRules::SKILL_DEMOLITIONS, CSWSkill::SUBSKILL_EXAMINETRAP, oidTarget, Vector(),
                     pCreature->GetArea()->GetId(), OBJECT_INVALID, 0);
                 return TRUE;
             }
@@ -2216,7 +2216,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
             default:
             {
                 CExoString sMessage("Feature not implemented: Examine unhandled for this object type.");
-                SendServerToPlayerChatMessage(5, OBJECT_INVALID,
+                SendServerToPlayerChatMessage(CHAT_SERVER_TELL, OBJECT_INVALID,
                                               sMessage, pPlayer->GetPlayerId(), "");
                 break;
             }
@@ -2224,7 +2224,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         }
         return TRUE;
     }
-    case 11:
+    case MESSAGE_INPUT_USE_OBJECT:
     {
         unsigned long oidObject = ReadOBJECTIDServer();
         if (MessageReadOverflow(1) || MessageReadUnderflow(1) || !pCreature)
@@ -2239,7 +2239,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         }
         return FALSE;
     }
-    case 3:
+    case MESSAGE_INPUT_CHANGE_DOOR_STATE:
     {
         unsigned long oidDoor = ReadOBJECTIDServer();
         unsigned short nAction = ReadWORD(16);
@@ -2262,7 +2262,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         }
         return FALSE;
     }
-    case 12:
+    case MESSAGE_INPUT_UNLOCK_OBJECT:
     {
         unsigned long oidTarget = ReadOBJECTIDServer();
         unsigned long oidKey = ReadOBJECTIDServer();
@@ -2281,7 +2281,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         }
         return TRUE;
     }
-    case 14:
+    case MESSAGE_INPUT_LOCK_OBJECT:
     {
         unsigned long oidTarget = ReadOBJECTIDServer();
         if (MessageReadOverflow(1) || MessageReadUnderflow(1) || !pCreature)
@@ -2318,7 +2318,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         {
             pCreature->AddActionToFront(CSWSObject::ACTION_PLAY_ANIMATION,
                 CSWSObject::ACTION_GROUP_NEW,
-                1, &nAnimation, 2, &fSpeed, 2, &fDuration, 1, &bLooping,
+                CSWSObject::ACTION_PARAM_INTEGER, &nAnimation, CSWSObject::ACTION_PARAM_FLOAT, &fSpeed, CSWSObject::ACTION_PARAM_FLOAT, &fDuration, CSWSObject::ACTION_PARAM_INTEGER, &bLooping,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL);
         }
@@ -2326,25 +2326,25 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         {
             if (oidTarget != OBJECT_INVALID)
                 pCreature->AddAction(CSWSObject::ACTION_CHANGE_FACING_OBJECT,
-                    CSWSObject::ACTION_GROUP_NEW, 3, &oidTarget,
+                    CSWSObject::ACTION_GROUP_NEW, CSWSObject::ACTION_PARAM_OBJECT, &oidTarget,
                     0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                     0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                     0, NULL, 0, NULL);
             else
                 pCreature->AddAction(CSWSObject::ACTION_CHANGE_FACING_POINT,
                     CSWSObject::ACTION_GROUP_NEW,
-                    2, &fX, 2, &fY, 2, &fZ,
+                    CSWSObject::ACTION_PARAM_FLOAT, &fX, CSWSObject::ACTION_PARAM_FLOAT, &fY, CSWSObject::ACTION_PARAM_FLOAT, &fZ,
                     0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                     0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
             pCreature->AddAction(CSWSObject::ACTION_PLAY_ANIMATION,
                 CSWSObject::ACTION_GROUP_LAST,
-                1, &nAnimation, 2, &fSpeed, 2, &fDuration, 1, &bLooping,
+                CSWSObject::ACTION_PARAM_INTEGER, &nAnimation, CSWSObject::ACTION_PARAM_FLOAT, &fSpeed, CSWSObject::ACTION_PARAM_FLOAT, &fDuration, CSWSObject::ACTION_PARAM_INTEGER, &bLooping,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL);
         }
         return TRUE;
     }
-    case 8:
+    case MESSAGE_INPUT_DIALOG:
     {
         if (!pCreature)
             return FALSE;
@@ -2359,12 +2359,12 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
             g_pAppManager->m_pServerExoApp->GetServerAIMaster()->SetAILevel(pObject, 1);
         pObject->AddAction(CSWSObject::ACTION_START_CONVERSATION,
             CSWSObject::ACTION_GROUP_NEW,
-            3, &oidTarget, 4, &sDialog, 1, &bPrivateConversation, 1, &bPrivate,
-            1, &bPlayHello, 3, &oidOther,
+            CSWSObject::ACTION_PARAM_OBJECT, &oidTarget, CSWSObject::ACTION_PARAM_STRING, &sDialog, CSWSObject::ACTION_PARAM_INTEGER, &bPrivateConversation, CSWSObject::ACTION_PARAM_INTEGER, &bPrivate,
+            CSWSObject::ACTION_PARAM_INTEGER, &bPlayHello, CSWSObject::ACTION_PARAM_OBJECT, &oidOther,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
         return TRUE;
     }
-    case 13:
+    case MESSAGE_INPUT_REST:
         if (pCreature && pCreature->m_bCommandable)
         {
             if (!pCreature->GetActivity(CSWSCreature::ACTIVITY_REST))
@@ -2411,7 +2411,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
             if (!bItemSpell && pStats->GetSpellUsesLeft(nSpell, nClass, nLevel, nIndex) > 0)
             {
                 if (pCreature->m_bCombatState != TRUE)
-                    pCreature->ActionManager(1);
+                    pCreature->ActionManager(ACTION_MANAGER_SPELL);
                 pCreature->AddCastSpellActions(nSpell, nClass, nLevel, nIndex,
                     bItemSpell, vTarget, oidTarget, 1, bTargetLocation, 1, 0, 0, 0,
                     CSWSCreature::SPELL_ACTION_OPTION10_UNSET,
@@ -2420,7 +2420,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         }
         return FALSE;
     }
-    case 35:
+    case MESSAGE_INPUT_USE_TALENT:
     {
         Vector vTarget;
         unsigned long oidTarget = OBJECT_INVALID;
@@ -2438,7 +2438,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         if (!MessageReadOverflow(1) && !MessageReadUnderflow(1) && pCreature && pStats)
         {
             g_pRules->m_pSpellArray->GetSpell(nSpell);
-            pCreature->ActionManager(1);
+            pCreature->ActionManager(ACTION_MANAGER_SPELL);
             if (oidTarget != CGameObjectArray::INVALIDOBJID)
                 pCreature->AddUseTalentOnObjectActions(CScriptTalent::TALENT_TYPE_SPELL,
                     nSpell, oidTarget, CSWSObject::CASTING_CLASS_INNATE_FE,
@@ -2465,7 +2465,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         }
         return FALSE;
     }
-    case 21:
+    case MESSAGE_INPUT_DEBUG_INFO:
     {
         unsigned long oidTarget = ReadOBJECTIDServer();
         if (!MessageReadOverflow(1))
@@ -2494,7 +2494,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         }
         return FALSE;
     }
-    case 22:
+    case MESSAGE_INPUT_MERGE_ITEM:
     {
         CSWSItem* pContainerItem = NULL;
         BOOL bCanMerge = FALSE;
@@ -2552,7 +2552,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         pItem->SetPossessor(pCreature->m_nId, 1, 0, OBJECT_INVALID);
         return FALSE;
     }
-    case 23:
+    case MESSAGE_INPUT_SPLIT_ITEM:
     {
         unsigned long oidItem = ReadOBJECTIDServer();
         unsigned short nCount = ReadWORD(16);
@@ -2564,12 +2564,12 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         }
         return FALSE;
     }
-    case 24:
+    case MESSAGE_INPUT_TOGGLE_PAUSE:
         if (pCreature && !pCreature->m_nInTransit && pCreature->GetArea() &&
             g_pAppManager->m_pServerExoApp->GetServerInfo()->m_bPauseAndPlay)
             g_pAppManager->m_pServerExoApp->TogglePauseState(2);
         return FALSE;
-    case 25:
+    case MESSAGE_INPUT_SET_PAUSE:
     {
         BOOL bPause = ReadBOOL();
         if (!MessageReadOverflow(1) && !MessageReadUnderflow(1) &&
@@ -2577,7 +2577,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
             g_pAppManager->m_pServerExoApp->SetPauseState(CServerExoAppInternal::PAUSE_STATE_COMBAT, bPause);
         return FALSE;
     }
-    case 31:
+    case MESSAGE_INPUT_EXPORT_CHARACTER:
         g_pAppManager->m_pServerExoApp->GetSWSMessage()->SendServerToPlayerModule_ExportReply(pPlayer);
         return FALSE;
     case 26:
@@ -2587,7 +2587,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
             pPlayer->m_bAlwaysRun = TRUE;
         }
         return FALSE;
-    case 28:
+    case MESSAGE_INPUT_CHANGE_FACING:
     {
         Vector vOrientation;
         vOrientation.m_fX = ReadFLOAT(1.0f, 32);
@@ -2654,7 +2654,7 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
     }
     switch (nMinor)
     {
-    case 6:
+    case MESSAGE_PARTY_LEAVE:
     {
         ReadOBJECTIDServer();
         unsigned long oidCreature = pPlayer->m_oidPCObject;
@@ -2734,7 +2734,7 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
         }
         break;
     }
-    case 8:
+    case MESSAGE_PARTY_TRANSFER_LEADERSHIP:
     {
         unsigned long oidCreature = ReadOBJECTIDServer();
         CSWSCreature* pTarget = g_pAppManager->GetServerExoApp()->
@@ -2760,7 +2760,7 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
         }
         break;
     }
-    case 9:
+    case MESSAGE_PARTY_INVITE:
     {
         unsigned long oidCreature = ReadOBJECTIDServer();
         CSWSCreature* pTarget = g_pAppManager->GetServerExoApp()->
@@ -2814,14 +2814,14 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
                         CSWSCreature::FEEDBACK_PARTY_SENT_INVITATION, pData);
                     g_pAppManager->GetServerExoApp()->GetSWSMessage()->
                         SendServerToPlayerPopUpGUIPanel(
-                            oidCreature, 1, 0, 0, 0,
+                            oidCreature, GUI_PANEL_PARTY_INVITATION_RECEIVED, 0, 0, 0,
                             pCreature->GetStats()->GetFullName());
                 }
             }
         }
         break;
     }
-    case 10:
+    case MESSAGE_PARTY_IGNORE_INVITATION:
     {
         unsigned long oidInviter = ReadOBJECTIDServer();
         CSWSCreature* pInviter = g_pAppManager->GetServerExoApp()->
@@ -2849,7 +2849,7 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
         }
         break;
     }
-    case 11:
+    case MESSAGE_PARTY_ACCEPT_INVITATION:
     {
         CSWSCreature* pCreature = pPlayer->GetGameObject()->AsSWSCreature();
         if (pCreature != NULL)
@@ -2891,7 +2891,7 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
         }
         break;
     }
-    case 12:
+    case MESSAGE_PARTY_REJECT_INVITATION:
     {
         unsigned long oidInviter = ReadOBJECTIDServer();
         CSWSCreature* pInviter = g_pAppManager->GetServerExoApp()->
@@ -2922,7 +2922,7 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
         }
         break;
     }
-    case 2:
+    case MESSAGE_PARTY_GET_LIST:
     {
         int nNumMembers = 0;
         unsigned long* pMembers = NULL;
@@ -2953,7 +2953,7 @@ BOOL CSWSMessage::HandlePlayerToServerMapPinMessage(CSWSPlayer* pPlayer,
 {
     switch (nMinor)
     {
-    case 2:
+    case MESSAGE_MAP_PIN_SET_MAP_PIN_AT:
     {
         return HandlePlayerToServerMapPinSetMapPinAt(pPlayer);
     }
@@ -3029,7 +3029,7 @@ BOOL CSWSMessage::HandlePlayerToServerPlayerDeath(CSWSPlayer* pPlayer,
 {
     switch (nMinor)
     {
-    case 1:
+    case MESSAGE_DEATH_RESPAWN:
     {
         unsigned long oidModule =
             g_pAppManager->m_pServerExoApp->GetModule()->GetId();
@@ -3055,7 +3055,7 @@ BOOL CSWSMessage::HandlePlayerToServerCharacterDownload(CSWSPlayer* pPlayer,
     }
     switch (nMinor)
     {
-    case 1:
+    case MESSAGE_CHARACTER_DOWNLOAD_REQUEST:
     {
         if (pPlayer->m_nCharacterType != CHARACTER_TYPE_LOCAL)
         {
@@ -3186,7 +3186,7 @@ BOOL CSWSMessage::HandlePlayerToServerPlayModuleCharacterList(
     }
     switch (nMinor)
     {
-    case 1:
+    case MESSAGE_PLAY_MODULE_CHARACTER_LIST_START:
     {
         return HandlePlayerToServerPlayModuleCharacterList_Start(pPlayer);
     }
@@ -3338,19 +3338,19 @@ int CSWSMessage::HandlePlayerToServerMessage(unsigned long nPlayerId,
     sMessageType.Format("unknown Major (0x%.2X)", nMajor);
     switch (nMajor)
     {
-    case 1:
+    case MESSAGE_SERVER_STATUS:
         sMessageType = "ServerStatus";
         nResult = HandlePlayerToServerServerStatusMessage(pPlayer, nMinor);
         break;
-    case 2:
+    case MESSAGE_LOGIN:
         sMessageType = "Login";
         nResult = HandlePlayerToServerLoginMessage(pPlayer, nMinor);
         break;
-    case 3:
+    case MESSAGE_MODULE:
         sMessageType = "Module";
         nResult = HandlePlayerToServerModuleMessage(pPlayer, nMinor);
         break;
-    case 6:
+    case MESSAGE_INPUT_MAJOR:
         sMessageType = "Input";
         nResult = HandlePlayerToServerInputMessage(pPlayer, nMinor);
         break;

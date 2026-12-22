@@ -4,6 +4,11 @@
 
 #include <ctype.h>
 #include <stdlib.h>
+
+#define NAMEGEN_LETTER_APOSTROPHE 26
+#define NAMEGEN_LETTER_HYPHEN 27
+#define NAMEGEN_MAX_NAME_LENGTH 64
+
 // PC 0x00711090  Xbox 0x0027BB40
 void CSWNameGen::UnloadNameTable()
 {
@@ -44,7 +49,7 @@ BOOL CSWNameGen::LoadNameTable(const CExoString& sNameTable)
 CExoString CSWNameGen::GetRandomName(unsigned char nLength)
 {
     CExoString sFilterName;
-    char szName[64];
+    char szName[NAMEGEN_MAX_NAME_LENGTH];
     int nFirst;
     int nSecond;
     int nThird;
@@ -109,14 +114,14 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
                      nThird >= nLetterCount);
 
             nCount = 0;
-            szName[nCount++] = nFirst == 26   ? '\''
-                               : nFirst == 27 ? '-'
+            szName[nCount++] = nFirst == NAMEGEN_LETTER_APOSTROPHE   ? '\''
+                               : nFirst == NAMEGEN_LETTER_HYPHEN ? '-'
                                               : nFirst + 'a';
-            szName[nCount++] = nSecond == 26   ? '\''
-                               : nSecond == 27 ? '-'
+            szName[nCount++] = nSecond == NAMEGEN_LETTER_APOSTROPHE   ? '\''
+                               : nSecond == NAMEGEN_LETTER_HYPHEN ? '-'
                                                : nSecond + 'a';
-            szName[nCount++] = nThird == 26   ? '\''
-                               : nThird == 27 ? '-'
+            szName[nCount++] = nThird == NAMEGEN_LETTER_APOSTROPHE   ? '\''
+                               : nThird == NAMEGEN_LETTER_HYPHEN ? '-'
                                               : nThird + 'a';
             bNewName = FALSE;
         }
@@ -176,11 +181,11 @@ CExoString CSWNameGen::GetRandomName(unsigned char nLength)
             }
             else if (nCount > 3)
             {
-                nSecond = szName[nCount - 2] == '\''  ? 26
-                          : szName[nCount - 2] == '-' ? 27
+                nSecond = szName[nCount - 2] == '\''  ? NAMEGEN_LETTER_APOSTROPHE
+                          : szName[nCount - 2] == '-' ? NAMEGEN_LETTER_HYPHEN
                                                       : szName[nCount - 2] - 'a';
-                nFirst = szName[nCount - 3] == '\''  ? 26
-                         : szName[nCount - 3] == '-' ? 27
+                nFirst = szName[nCount - 3] == '\''  ? NAMEGEN_LETTER_APOSTROPHE
+                         : szName[nCount - 3] == '-' ? NAMEGEN_LETTER_HYPHEN
                                                      : szName[nCount - 3] - 'a';
                 --nCount;
             }

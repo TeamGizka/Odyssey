@@ -25,7 +25,7 @@ BOOL CSWCAnimBaseDoor::LoadModel(const CResRef& sResRef, unsigned char nType)
     char szModel[20];
     char szError[128];
 
-    if (nType != 0xFF)
+    if (nType != MODEL_SLOT_MAIN)
     {
         return FALSE;
     }

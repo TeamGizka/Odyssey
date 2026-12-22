@@ -31,6 +31,9 @@
 #include "nwcanimbase.h"
 #include "nwscombatround.h"
 
+#define SPELL_PROJECTILE_HOMING 6
+#define SPELL_PROJECTILE_PATH 7
+
 #define NWSPLACEABLE_DEBUG 0
 
 static inline CServerExoApp* GetServerExoApp();
@@ -806,7 +809,7 @@ BOOL CSWSPlaceable::AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
     unsigned long nPathType = nProjectilePathType;
     if (bFake)
         nPathType |= SWSOBJECT_CAST_SPELL_FAKE_FLAG;
-    AddAction(0x0F, ACTION_GROUP_NEW, ACTION_PARAM_INTEGER,
+    AddAction(ACTION_CAST_SPELL, ACTION_GROUP_NEW, ACTION_PARAM_INTEGER,
               &nSpellId, ACTION_PARAM_INTEGER, &nMultiClass,
               ACTION_PARAM_OBJECT, &oidTarget, ACTION_PARAM_FLOAT,
               &vTargetPosition.m_fX, ACTION_PARAM_FLOAT, &vTargetPosition.m_fY,
@@ -830,7 +833,7 @@ int CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
     vTarget = Vector(*(float*)&nX, *(float*)&nY, *(float*)&nZ);
     BOOL bFake =
         ((unsigned long)pNode->m_pParameter[6] & SWSOBJECT_CAST_SPELL_FAKE_FLAG) != 0;
-    unsigned char nSpellType = (unsigned char)nProjectilePathType == 0 ? 6 : 7;
+    unsigned char nSpellType = (unsigned char)nProjectilePathType == 0 ? SPELL_PROJECTILE_HOMING : SPELL_PROJECTILE_PATH;
     if (g_pRules->m_pSpellArray->GetSpell(nSpellId) == NULL)
         return ACTION_FAILED;
 
@@ -1357,7 +1360,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, unsigned long oidCaller
                 if (pCaster != NULL)
                 {
                     pCaster->BroadcastCombatStateToParty(OBJECT_INVALID);
-                    pCaster->SetExcitedState(2);
+                    pCaster->SetExcitedState(EXCITED_ACTION_ATTACK);
                     pCaster->RemoveCombatInvisibilityEffects();
                 }
             }

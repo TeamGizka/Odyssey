@@ -38,7 +38,7 @@ void CSWDoorSurfaceMesh::SetDoorType(int nType)
     case 1:
         strcpy(m_szDoorState, "open1");
         break;
-    case 2:
+    case DOOR_STATE_OPEN2:
         strcpy(m_szDoorState, "open2");
         break;
     default:

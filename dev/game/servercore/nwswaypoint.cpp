@@ -125,7 +125,7 @@ void CSWSWaypoint::RemoveFromArea()
 // PC 0x005C83B0  Xbox 0x00246C00
 BOOL CSWSWaypoint::LoadFromTemplate(const CResRef& cResRef)
 {
-    CResGFF* pRes = new CResGFF(2058, "UTW ", cResRef);
+    CResGFF* pRes = new CResGFF(RESTYPE_UTW, "UTW ", cResRef);
 
     if (pRes->m_bLoaded == FALSE)
     {

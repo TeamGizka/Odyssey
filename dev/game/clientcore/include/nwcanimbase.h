@@ -11,6 +11,18 @@ class Quaternion;
 class Vector;
 #include "exoresman.h"
 #include "exobase.h"
+
+#define ITEM_MODEL_PART1 252
+#define ITEM_MODEL_PART2 253
+#define ITEM_MODEL_PART3 254
+#define ITEM_MODEL_MAIN 255
+#define MODEL_SLOT_LEFT_ITEM_PART1 244
+#define MODEL_SLOT_LEFT_ITEM_PART2 245
+#define MODEL_SLOT_LEFT_ITEM_PART3 246
+#define MODEL_SLOT_RIGHT_ITEM_PART1 248
+#define MODEL_SLOT_RIGHT_ITEM_PART2 249
+#define MODEL_SLOT_RIGHT_ITEM_PART3 250
+
 class CSWAnimBase
 {
 public:

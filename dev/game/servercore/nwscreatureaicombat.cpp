@@ -36,7 +36,7 @@
 #define NWSCREATURE_ATTACK_SIGHT_ENDPOINT_MARGIN 0.01f
 #define NWSCREATURE_ATTACK_RANGE_TOLERANCE_SQUARED 0.2f
 #define NWSCREATURE_ATTACK_MOVE_MESSAGE_DISTANCE_SQUARED 0.25f
-
+#define DAMAGE_SHIELD_ANIMATION_TIME 1000
 int g_nCombatAttackRoll = 0;
 BOOL g_bDisableDamage = FALSE;
 // PC 0x005B47C0  Xbox 0x001EBCF0
@@ -158,7 +158,7 @@ void CSWSCreature::ResolveSafeProjectile(int nAttack, int nProjectileType,
 
         int nAttackType = pAttack->m_nAttackType;
         unsigned char bSpecialAttack = 0;
-        if (nAttackType == 18 || nAttackType == 29 || nAttackType == 82)
+        if (nAttackType == CSWFeat::FEAT_IMPROVED_POWER_BLAST || nAttackType == CSWFeat::FEAT_POWER_BLAST || nAttackType == CSWFeat::FEAT_MASTER_POWER_BLAST)
         {
             bSpecialAttack = 1;
         }
@@ -1396,7 +1396,7 @@ void CSWSCreature::ResolveRangedSpecialAttack(CSWSObject* pTarget,
                     CSWSCreature* pCreature = pTarget->AsSWSCreature();
                     if (pCreature->m_pStats->GetEffectLinkImmunity(pStunEffect) == 0)
                     {
-                        if (pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, 0,
+                        if (pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, SAVING_THROW_TYPE_NONE,
                                                       GetId(), 1, 0, 1) == 0)
                         {
                             pAttack->m_lstEffects.Add(pStunEffect);
@@ -1471,7 +1471,7 @@ void CSWSCreature::ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                     int nDC = m_pStats->GetLevel(0) + m_pStats->GetSTRMod();
                     if (pCreature->m_pStats->GetEffectLinkImmunity(pStunEffect) == 0)
                     {
-                        if (pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, 0,
+                        if (pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, SAVING_THROW_TYPE_NONE,
                                                       GetId(), 1, 0, 1) == 0)
                         {
                             pAttack->m_lstEffects.Add(pStunEffect);
@@ -3492,7 +3492,7 @@ int CSWSCreature::CalculateMaxElementalDamage(CSWSObject* pObject, BOOL)
 
     int nElementalDamage = 0;
 
-    return GetTotalEffectBonus(2, pObject, nElementalDamage, 1, 1, 0, 0, 255,
+    return GetTotalEffectBonus(EFFECT_BONUS_DAMAGE, pObject, nElementalDamage, 1, 1, 0, 0, 255,
                                255, 0);
 }
 // PC 0x005B78E0  Xbox 0x001EF000
@@ -3675,7 +3675,7 @@ void CSWSCreature::ResolveDamageShields(CSWSCreature* pAttacker)
                         pDamageEffect->SetInteger(nDamageIndex, nDamage);
                     }
                 }
-                pDamageEffect->SetInteger(16, 1000);
+                pDamageEffect->SetInteger(16, DAMAGE_SHIELD_ANIMATION_TIME);
                 pAttacker->ApplyEffect(pDamageEffect, 0, 0);
 
                 CGameEffect* pVisualEffect = new CGameEffect(1);

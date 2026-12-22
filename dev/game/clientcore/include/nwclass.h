@@ -75,7 +75,7 @@ struct CSWClass
         SPELL_RECOMMEND_DARK = 0,
         SPELL_RECOMMEND_LIGHT = 1
     };
-
+    enum { MAX_LEVEL = 60 };
     enum { MAX_FEAT_GAIN_LEVELS = 20 };
     CSWClass();
     ~CSWClass();

@@ -30,7 +30,7 @@ void CSWCAnimBase::AttachToScene(CAurScene* pScene)
 // PC 0x0069CDA0  Xbox 0x000C8BB0
 Gob* CSWCAnimBase::GetModel(unsigned char nSlot)
 {
-    if (nSlot != 0xFF)
+    if (nSlot != MODEL_SLOT_MAIN)
     {
         return 0;
     }
@@ -263,7 +263,7 @@ BOOL CSWCAnimBase::SetAnimationOnSubObject(unsigned char nSubObject,
                                            float fSpeed, int nFlags,
                                            float fBlend)
 {
-    if (nSubObject != 0xFF)
+    if (nSubObject != MODEL_SLOT_MAIN)
     {
         return FALSE;
     }
@@ -374,7 +374,7 @@ void CSWCAnimBase::UnloadModel()
 // PC 0x0069D770  Xbox 0x000C9610
 void CSWCAnimBase::UnloadModel(unsigned char nModel)
 {
-    if (nModel == 0xFF)
+    if (nModel == MODEL_SLOT_MAIN)
     {
         CSWCAnimBase::UnloadModel();
     }
@@ -410,7 +410,7 @@ BOOL CSWCAnimBase::SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
 {
     char sName[20];
 
-    if (m_pModel == 0 || nModel != 0xFF)
+    if (m_pModel == 0 || nModel != MODEL_SLOT_MAIN)
     {
         return FALSE;
     }
@@ -787,20 +787,20 @@ BOOL CSWCAnimBase::SetOverlayAnimation(CAurObject* pObject,
     {
         switch (nAnimation)
         {
-        case 10029:
-        case 10030:
-        case 10034:
-        case 10038:
-        case 10039:
-        case 10040:
-        case 10041:
-        case 10042:
-        case 10070:
+        case CREATURE_ANIMATION_FIREFORGET_GREETING:
+        case CREATURE_ANIMATION_LOOPING_LISTEN:
+        case CREATURE_ANIMATION_FIREFORGET_SALUTE:
+        case CREATURE_ANIMATION_LOOPING_TALK_NORMAL:
+        case CREATURE_ANIMATION_LOOPING_TALK_PLEADING:
+        case CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL:
+        case CREATURE_ANIMATION_LOOPING_TALK_LAUGHING:
+        case CREATURE_ANIMATION_LOOPING_TALK_SAD:
+        case CREATURE_ANIMATION_FIREFORGET_INJECT:
         case 10071:
         case 10136:
         case 10145:
-        case 10154:
-        case 10155:
+        case CREATURE_ANIMATION_LOOPING_TALK_INJURED:
+        case CREATURE_ANIMATION_LOOPING_LISTEN_INJURED:
             nFlags = 1024;
             break;
         default:
@@ -816,14 +816,14 @@ BOOL CSWCAnimBase::SetOverlayAnimation(CAurObject* pObject,
     sName = GetAnimationName(nAnimation);
     switch (nAnimation)
     {
-    case 10030:
-    case 10038:
-    case 10039:
-    case 10040:
-    case 10041:
-    case 10042:
-    case 10154:
-    case 10155:
+    case CREATURE_ANIMATION_LOOPING_LISTEN:
+    case CREATURE_ANIMATION_LOOPING_TALK_NORMAL:
+    case CREATURE_ANIMATION_LOOPING_TALK_PLEADING:
+    case CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL:
+    case CREATURE_ANIMATION_LOOPING_TALK_LAUGHING:
+    case CREATURE_ANIMATION_LOOPING_TALK_SAD:
+    case CREATURE_ANIMATION_LOOPING_TALK_INJURED:
+    case CREATURE_ANIMATION_LOOPING_LISTEN_INJURED:
         break;
     case 373:
         fSpeed = -1.0f;
@@ -971,7 +971,7 @@ int CSWCAnimBase::SetAnimationInternal(CAurObject* pObject,
 // PC 0x0069EB20  Xbox 0x000CAA30
 BOOL CSWCAnimBase::SetAlpha(float fAlpha, unsigned char nModel)
 {
-    if (m_pModel == 0 || nModel != 0xFF)
+    if (m_pModel == 0 || nModel != MODEL_SLOT_MAIN)
     {
         return FALSE;
     }
@@ -1233,7 +1233,7 @@ unsigned short CSWCAnimBase::ServerToClientAnimation(unsigned short nAnimation)
         case 10016:
             nClientAnimation = 64;
                 break;
-        case 10006:
+        case CREATURE_ANIMATION_LOOPING_DEAD:
             nClientAnimation = 81;
                 break;
         case 10008:
@@ -1254,77 +1254,77 @@ unsigned short CSWCAnimBase::ServerToClientAnimation(unsigned short nAnimation)
         case 10011:
             nClientAnimation = 302;
                 break;
-        case 10023:
+        case CREATURE_ANIMATION_LOOPING_SPASM:
             nClientAnimation = 77;
                 break;
-        case 10052:
+        case CREATURE_ANIMATION_LOOPING_PAUSE2:
             nClientAnimation = 7;
                 break;
-        case 10055:
+        case CREATURE_ANIMATION_FIREFORGET_PAUSE_SCRATCH_HEAD:
             nClientAnimation = 12;
                 break;
-        case 10056:
+        case CREATURE_ANIMATION_FIREFORGET_PAUSE_BORED:
             nClientAnimation = 13;
                 break;
-        case 10057:
+        case CREATURE_ANIMATION_LOOPING_PAUSE_TIRED:
             nClientAnimation = 14;
                 break;
-        case 10058:
+        case CREATURE_ANIMATION_LOOPING_PAUSE_DRUNK:
             nClientAnimation = 15;
                 break;
-        case 10054:
+        case CREATURE_ANIMATION_FIREFORGET_HEAD_TURN_RIGHT:
             nClientAnimation = 10;
                 break;
-        case 10053:
+        case CREATURE_ANIMATION_FIREFORGET_HEAD_TURN_LEFT:
             nClientAnimation = 11;
                 break;
-        case 10028:
+        case CREATURE_ANIMATION_FIREFORGET_TAUNT:
             nClientAnimation = 33;
                 break;
         case 10044:
             nClientAnimation = 17;
                 break;
-        case 10032:
-        case 10033:
+        case CREATURE_ANIMATION_LOOPING_MEDITATE:
+        case CREATURE_ANIMATION_LOOPING_WORSHIP:
             nClientAnimation = 24;
                 break;
-        case 10035:
+        case CREATURE_ANIMATION_FIREFORGET_BOW:
             nClientAnimation = 19;
                 break;
-        case 10059:
+        case CREATURE_ANIMATION_LOOPING_GET_LOW:
             nClientAnimation = 40;
                 break;
-        case 10060:
+        case CREATURE_ANIMATION_LOOPING_GET_MID:
             nClientAnimation = 41;
                 break;
         case 10061:
             nClientAnimation = 70;
                 break;
-        case 10039:
+        case CREATURE_ANIMATION_LOOPING_TALK_PLEADING:
             nClientAnimation = 27;
                 break;
-        case 10040:
+        case CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL:
             nClientAnimation = 26;
                 break;
-        case 10041:
+        case CREATURE_ANIMATION_LOOPING_TALK_LAUGHING:
             nClientAnimation = 29;
                 break;
-        case 10042:
+        case CREATURE_ANIMATION_LOOPING_TALK_SAD:
             nClientAnimation = 28;
                 break;
-        case 10038:
+        case CREATURE_ANIMATION_LOOPING_TALK_NORMAL:
             nClientAnimation = 25;
                 break;
-        case 10070:
+        case CREATURE_ANIMATION_FIREFORGET_INJECT:
             nClientAnimation = 37;
                 break;
-        case 10029:
+        case CREATURE_ANIMATION_FIREFORGET_GREETING:
             nClientAnimation = 31;
                 break;
-        case 10030:
+        case CREATURE_ANIMATION_LOOPING_LISTEN:
             nClientAnimation = 18;
                 break;
-        case 10034:
+        case CREATURE_ANIMATION_FIREFORGET_SALUTE:
             nClientAnimation = 16;
                 break;
         case 10014:
@@ -1352,48 +1352,48 @@ unsigned short CSWCAnimBase::ServerToClientAnimation(unsigned short nAnimation)
         case 10092:
             nClientAnimation = 8;
                 break;
-        case 10129:
+        case CREATURE_ANIMATION_FIREFORGET_THROW_HIGH:
             nClientAnimation = 57;
                 break;
-        case 10130:
+        case CREATURE_ANIMATION_FIREFORGET_THROW_LOW:
             nClientAnimation = 58;
                 break;
         case 10117:
             nClientAnimation = 75;
                 break;
-        case 10120:
+        case CREATURE_ANIMATION_LOOPING_FLIRT:
             nClientAnimation = 32;
                 break;
-        case 10121:
+        case CREATURE_ANIMATION_LOOPING_USE_COMPUTER:
             nClientAnimation = 44;
                 break;
-        case 10122:
+        case CREATURE_ANIMATION_LOOPING_DANCE:
             nClientAnimation = 53;
                 break;
-        case 10123:
+        case CREATURE_ANIMATION_LOOPING_DANCE1:
             nClientAnimation = 54;
                 break;
-        case 10125:
+        case CREATURE_ANIMATION_FIREFORGET_USE_COMPUTER:
             nClientAnimation = 43;
                 break;
-        case 10126:
+        case CREATURE_ANIMATION_FIREFORGET_PERSUADE:
             nClientAnimation = 68;
                 break;
-        case 10127:
+        case CREATURE_ANIMATION_FIREFORGET_ACTIVATE:
         case 10136:
             nClientAnimation = 38;
                 break;
-        case 10118:
+        case CREATURE_ANIMATION_LOOPING_DEACTIVATE:
             nClientAnimation = 270;
                 break;
-        case 10124:
+        case CREATURE_ANIMATION_LOOPING_HORROR:
             nClientAnimation = 74;
                 break;
-        case 10128:
+        case CREATURE_ANIMATION_LOCKPICK_DOOR:
         case 10134:
             nClientAnimation = 47;
                 break;
-        case 10131:
+        case CREATURE_ANIMATION_LOCKPICK_PLACEABLE:
         case 10135:
             nClientAnimation = 48;
                 break;
@@ -1404,13 +1404,13 @@ unsigned short CSWCAnimBase::ServerToClientAnimation(unsigned short nAnimation)
         case 10140:
             nClientAnimation = 52;
                 break;
-        case 10137:
+        case CREATURE_ANIMATION_LOOPING_SLEEP:
             nClientAnimation = 76;
                 break;
         case 10138:
             nClientAnimation = 78;
                 break;
-        case 10139:
+        case CREATURE_ANIMATION_LOOPING_PRONE:
             nClientAnimation = 79;
                 break;
         case 10001:
@@ -1448,7 +1448,7 @@ unsigned short CSWCAnimBase::ServerToClientAnimation(unsigned short nAnimation)
         case 10109:
             nClientAnimation = 300;
                 break;
-        case 10142:
+        case CREATURE_ANIMATION_FIREFORGET_CUSTOM01:
             nClientAnimation = 346;
                 break;
         case 10145:
@@ -1467,19 +1467,19 @@ unsigned short CSWCAnimBase::ServerToClientAnimation(unsigned short nAnimation)
         case 10162:
             nClientAnimation = 69;
                 break;
-        case 10151:
+        case CREATURE_ANIMATION_LOOPING_PAUSE3:
             nClientAnimation = 359;
                 break;
-        case 10152:
+        case CREATURE_ANIMATION_LOOPING_WELD:
             nClientAnimation = 360;
                 break;
-        case 10156:
+        case CREATURE_ANIMATION_LOOPING_DEAD_PRONE:
             nClientAnimation = 375;
                 break;
-        case 10154:
+        case CREATURE_ANIMATION_LOOPING_TALK_INJURED:
             nClientAnimation = 370;
                 break;
-        case 10155:
+        case CREATURE_ANIMATION_LOOPING_LISTEN_INJURED:
             nClientAnimation = 371;
                 break;
         case 10157:
@@ -1510,19 +1510,19 @@ unsigned short CSWCAnimBase::ServerToClientAnimation(unsigned short nAnimation)
                 break;
             }
             break;
-        case 10159:
+        case CREATURE_ANIMATION_FIREFORGET_TREAT_INJURED:
             nClientAnimation = 34;
                 break;
-        case 10160:
+        case CREATURE_ANIMATION_LOOPING_TREAT_INJURED:
             nClientAnimation = 35;
                 break;
         case 10161:
             nClientAnimation = 71;
                 break;
-        case 10163:
+        case CREATURE_ANIMATION_LOOPING_KNEEL_TALK_ANGRY:
             nClientAnimation = 384;
                 break;
-        case 10164:
+        case CREATURE_ANIMATION_LOOPING_KNEEL_TALK_SAD:
             nClientAnimation = 385;
                 break;
         case 10219:
@@ -1657,17 +1657,17 @@ unsigned short CSWCAnimBase::ServerToClientAnimation(unsigned short nAnimation)
     {
         switch (nAnimation)
         {
-        case 10028:
+        case CREATURE_ANIMATION_FIREFORGET_TAUNT:
             nClientAnimation = 263;
                 break;
-        case 10023:
+        case CREATURE_ANIMATION_LOOPING_SPASM:
             nClientAnimation = 268;
                 break;
-        case 10038:
-        case 10039:
-        case 10040:
-        case 10041:
-        case 10042:
+        case CREATURE_ANIMATION_LOOPING_TALK_NORMAL:
+        case CREATURE_ANIMATION_LOOPING_TALK_PLEADING:
+        case CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL:
+        case CREATURE_ANIMATION_LOOPING_TALK_LAUGHING:
+        case CREATURE_ANIMATION_LOOPING_TALK_SAD:
             nClientAnimation = 261;
                 break;
         case 10015:
@@ -1693,13 +1693,13 @@ unsigned short CSWCAnimBase::ServerToClientAnimation(unsigned short nAnimation)
         case 10093:
             nClientAnimation = 254;
                 break;
-        case 10052:
+        case CREATURE_ANIMATION_LOOPING_PAUSE2:
             nClientAnimation = 257;
                 break;
-        case 10054:
+        case CREATURE_ANIMATION_FIREFORGET_HEAD_TURN_RIGHT:
             nClientAnimation = 259;
                 break;
-        case 10053:
+        case CREATURE_ANIMATION_FIREFORGET_HEAD_TURN_LEFT:
             nClientAnimation = 258;
                 break;
         case 10117:
@@ -1711,7 +1711,7 @@ unsigned short CSWCAnimBase::ServerToClientAnimation(unsigned short nAnimation)
         case 10133:
             nClientAnimation = 253;
                 break;
-        case 10137:
+        case CREATURE_ANIMATION_LOOPING_SLEEP:
             nClientAnimation = 267;
                 break;
         case 10138:
@@ -1724,10 +1724,10 @@ unsigned short CSWCAnimBase::ServerToClientAnimation(unsigned short nAnimation)
             nClientAnimation = 358;
                 break;
         case CREATURE_ANIMATION_LOOPING_PAUSE:
-        case 10055:
-        case 10056:
-        case 10057:
-        case 10058:
+        case CREATURE_ANIMATION_FIREFORGET_PAUSE_SCRATCH_HEAD:
+        case CREATURE_ANIMATION_FIREFORGET_PAUSE_BORED:
+        case CREATURE_ANIMATION_LOOPING_PAUSE_TIRED:
+        case CREATURE_ANIMATION_LOOPING_PAUSE_DRUNK:
         case 10092:
         case 10149:
             nClientAnimation = 256;
@@ -1739,39 +1739,39 @@ unsigned short CSWCAnimBase::ServerToClientAnimation(unsigned short nAnimation)
         case 10148:
             nClientAnimation = 278;
                 break;
-        case 10006:
+        case CREATURE_ANIMATION_LOOPING_DEAD:
         case 10008:
-        case 10156:
+        case CREATURE_ANIMATION_LOOPING_DEAD_PRONE:
             nClientAnimation = 275;
                 break;
-        case 10154:
+        case CREATURE_ANIMATION_LOOPING_TALK_INJURED:
             nClientAnimation = 372;
                 break;
-        case 10152:
+        case CREATURE_ANIMATION_LOOPING_WELD:
             nClientAnimation = 369;
                 break;
         case 10219:
         case 10220:
             nClientAnimation = 272;
                 break;
-        case 10155:
-        case 10030:
+        case CREATURE_ANIMATION_LOOPING_LISTEN_INJURED:
+        case CREATURE_ANIMATION_LOOPING_LISTEN:
             nClientAnimation = 18;
                 break;
         case 10009:
         case 10109:
             nClientAnimation = 300;
                 break;
-        case 10142:
+        case CREATURE_ANIMATION_FIREFORGET_CUSTOM01:
             nClientAnimation = 346;
                 break;
-        case 10118:
+        case CREATURE_ANIMATION_LOOPING_DEACTIVATE:
             nClientAnimation = 270;
                 break;
-        case 10124:
+        case CREATURE_ANIMATION_LOOPING_HORROR:
             nClientAnimation = 74;
                 break;
-        case 10125:
+        case CREATURE_ANIMATION_FIREFORGET_USE_COMPUTER:
             nClientAnimation = 43;
                 break;
         case 10014:

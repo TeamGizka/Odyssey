@@ -32,7 +32,7 @@ CClientOptions::~CClientOptions()
 void CClientOptions::SetCameraMode(unsigned char nMode)
 {
     m_nCameraMode = nMode;
-    if (nMode == 1 || nMode == 0)
+    if (nMode == CAMERA_MODE_BG || nMode == CAMERA_MODE_CHASE)
     {
         m_nCameraStyle = nMode;
     }

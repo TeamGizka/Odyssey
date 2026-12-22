@@ -276,7 +276,7 @@ BOOL CExoResMan::UpdateFixedKeyTableFile(const CExoString& sFileName)
 // PC 0x004088E0  Xbox 0x00141580
 BOOL CExoResMan::UpdateResourceDirectory(const CExoString& sFileName)
 {
-    return UpdateKeyTable(sFileName, 2);
+    return UpdateKeyTable(sFileName, TABLE_DIRECTORY);
 }
 // PC 0x004088F0  Xbox 0x00141590
 int CExoResMan::CancelRequest(CRes* pRes)
@@ -364,7 +364,7 @@ void* CExoResMan::Demand(CRes* pRes)
         if ((nFlags & 0x4) && pRes->m_pResource != NULL)
         {
 #ifndef _XBOX
-            if (pRes->m_nDemandCount == 0 && (nFlags & 0x100))
+            if (pRes->m_nDemandCount == 0 && (nFlags & RES_STATUS_DEMANDED_IN_OLD_TABLE))
             {
                 pPos = m_lstReleased.GetHeadPos();
                 pCurrent = m_lstReleased.GetHead();
@@ -555,7 +555,7 @@ int CExoResMan::Release(CRes* pRes)
 
     unsigned long nFlags = pRes->m_nFlags;
 
-    if (nFlags & 0x100)
+    if (nFlags & RES_STATUS_DEMANDED_IN_OLD_TABLE)
     {
         Dump(pRes, 0);
 #ifndef _XBOX
@@ -571,7 +571,7 @@ int CExoResMan::Release(CRes* pRes)
     }
 
     m_lstReleased.AddHead(pRes);
-    pRes->m_nFlags |= 0x100;
+    pRes->m_nFlags |= RES_STATUS_DEMANDED_IN_OLD_TABLE;
 
     return 0;
 }
@@ -659,7 +659,7 @@ BOOL CExoResMan::ReadRaw(CRes* pRes, int nSize, char* pBuffer)
     case 3:
         bResult = ServiceFromDirectoryRaw(pRes, nSize, pBuffer);
         break;
-    case 2:
+    case RESID_SOURCE_ENCAPSULATED:
         bResult = ServiceFromEncapsulatedRaw(pRes, nSize, pBuffer);
         break;
     case 1:
@@ -1220,7 +1220,7 @@ BOOL CExoResMan::Free(CRes* pRes)
         {
             pRes->OnResourceFreed();
 
-            if (pRes->m_nFlags & 0x10)
+            if (pRes->m_nFlags & RES_STATUS_PINNED)
             {
                 return FALSE;
             }
@@ -1287,13 +1287,13 @@ BOOL CExoResMan::FreeChunk()
             break;
         }
 
-        if (pRes->m_nFlags & 0x10)
+        if (pRes->m_nFlags & RES_STATUS_PINNED)
         {
             pRes = m_lstReleased.GetNext(pPos);
         }
         else if (pRes->m_nDemandCount > 0)
         {
-            pRes->m_nFlags &= ~0x100;
+            pRes->m_nFlags &= ~RES_STATUS_DEMANDED_IN_OLD_TABLE;
 
             CExoLinkedListNode* pRemove = pPos;
 
@@ -1868,7 +1868,7 @@ BOOL CExoResMan::ServiceFromEncapsulated(CRes* pRes, BOOL bAsync)
         return FALSE;
     }
 
-    if (pRes->m_nFlags & 0x4)
+    if (pRes->m_nFlags & CRes::FLAG_SERVICED)
     {
         return FALSE;
     }
@@ -1932,7 +1932,7 @@ BOOL CExoResMan::ServiceFromEncapsulated(CRes* pRes, BOOL bAsync)
 
             BOOL bServiced = pRes->OnResourceServiced();
 
-            pRes->m_nFlags = (pRes->m_nFlags & ~0x4) | (bServiced ? 0x4 : 0);
+            pRes->m_nFlags = (pRes->m_nFlags & ~CRes::FLAG_SERVICED) | (bServiced ? CRes::FLAG_SERVICED : 0);
 
             return bServiced;
         }
@@ -1992,7 +1992,7 @@ BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
         return FALSE;
     }
 
-    if (pRes->m_nFlags & 0x4)
+    if (pRes->m_nFlags & CRes::FLAG_SERVICED)
     {
         return FALSE;
     }
@@ -2076,7 +2076,7 @@ BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
                 pRes->m_pKeyEntry->m_resRef.GetResRefStr();
             }
 
-            pRes->m_nFlags = (pRes->m_nFlags & ~0x4) | (bServiced ? 0x4 : 0);
+            pRes->m_nFlags = (pRes->m_nFlags & ~CRes::FLAG_SERVICED) | (bServiced ? CRes::FLAG_SERVICED : 0);
 
             return bServiced;
         }
@@ -2516,22 +2516,22 @@ BOOL CExoResMan::GetIsStaticType(unsigned short nType)
 {
     switch (nType)
     {
-    case 2009:
+    case RESTYPE_NSS:
     case RESTYPE_NCS:
-    case 2012:
-    case 2025:
-    case 2027:
-    case 2029:
-    case 2030:
-    case 2032:
-    case 2035:
-    case 2040:
-    case 2042:
-    case 2044:
-    case 2046:
-    case 2051:
-    case 2056:
-    case 2058:
+    case RESTYPE_ARE:
+    case RESTYPE_UTI:
+    case RESTYPE_UTC:
+    case RESTYPE_DLG:
+    case RESTYPE_ITP:
+    case RESTYPE_UTT:
+    case RESTYPE_UTS:
+    case RESTYPE_UTE:
+    case RESTYPE_UTD:
+    case RESTYPE_UTP:
+    case RESTYPE_GIC:
+    case RESTYPE_UTM:
+    case RESTYPE_JRL:
+    case RESTYPE_UTW:
     case 3003:
         return TRUE;
     }

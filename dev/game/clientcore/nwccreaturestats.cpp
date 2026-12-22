@@ -1157,17 +1157,17 @@ char CSWCCreatureStats::GetSkillModifier(unsigned short nSkill)
 {
     switch (g_pRules->m_pSkills[nSkill].m_nKeyAbility)
     {
-    case 0:
+    case CSWSkill::KEY_ABILITY_STRENGTH:
         return GetSTRMod();
-    case 1:
+    case CSWSkill::KEY_ABILITY_DEXTERITY:
         return GetDEXMod();
-    case 2:
+    case CSWSkill::KEY_ABILITY_CONSTITUTION:
         return GetCONMod();
-    case 3:
+    case CSWSkill::KEY_ABILITY_INTELLIGENCE:
         return GetINTMod();
-    case 4:
+    case CSWSkill::KEY_ABILITY_WISDOM:
         return GetWISMod();
-    case 5:
+    case CSWSkill::KEY_ABILITY_CHARISMA:
         return GetCHAMod();
     }
     return 0;

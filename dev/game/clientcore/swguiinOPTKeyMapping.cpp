@@ -417,21 +417,21 @@ void CSWGuiInGameOptKeyMappings::OnAcceptClick(CSWGuiControl* pControl)
 // PC 0x006ED390
 void CSWGuiInGameOptKeyMappings::OnFilterMove(CSWGuiControl* pControl)
 {
-    m_nFilter = 0;
+    m_nFilter = FILTER_MOVE;
     FixFilterColors(0);
     FillListBox(m_nFilter);
 }
 // PC 0x006ED3E0
 void CSWGuiInGameOptKeyMappings::OnFilterGame(CSWGuiControl* pControl)
 {
-    m_nFilter = 1;
+    m_nFilter = FILTER_GAME;
     FixFilterColors(0);
     FillListBox(m_nFilter);
 }
 // PC 0x006ED430
 void CSWGuiInGameOptKeyMappings::OnFilterMini(CSWGuiControl* pControl)
 {
-    m_nFilter = 2;
+    m_nFilter = FILTER_MINI;
     FixFilterColors(0);
     FillListBox(m_nFilter);
 }

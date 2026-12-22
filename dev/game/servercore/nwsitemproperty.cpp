@@ -10,6 +10,17 @@
 #include "nwscript.h"
 #include "nwscreaturestats.h"
 #include "nwrules.h"
+
+#define IPRP_COST_TABLE_BONUS 1
+#define IPRP_COST_TABLE_DAMAGE_REDUCTION 6
+#define IPRP_COST_TABLE_DAMAGE_RESISTANCE 7
+#define IPRP_COST_TABLE_DAMAGE_VULNERABILITY 22
+#define IP_CONST_SAVEBASETYPE_FORTITUDE 1
+#define IP_CONST_SAVEBASETYPE_WILL 2
+#define IP_CONST_SAVEBASETYPE_REFLEX 3
+#define REGENERATION_INTERVAL 6000
+#define SAVING_THROW_ALL 0
+
 // PC 0x004E53A0  Xbox 0x00221D60
 CSWSItemPropertyHandler::~CSWSItemPropertyHandler()
 {
@@ -420,52 +431,52 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
 
             pEffect->SetCreator(oidItem);
         }
-        pEffect->SetInteger(0, nAmount);
+        pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_BONUS, nAmount);
         if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS)
         {
             unsigned short nDamageType = pProperty->m_nSubtype;
 
-            pEffect->SetInteger(1, 1 << nDamageType);
+            pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_TYPE, 1 << nDamageType);
         }
         else
         {
-            pEffect->SetInteger(1, 1 << pProperty->m_nParam1Value);
+            pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_TYPE, 1 << pProperty->m_nParam1Value);
         }
         if (nIndex == 16)
         {
             pEffect->SetInteger(5, CSWSEffectListHandler::DAMAGE_BONUS_ONHAND);
         }
-        else if (nIndex == 32)
+        else if (nIndex == INVENTORY_SLOT_LEFTHAND)
         {
-            pEffect->SetInteger(5, CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
+            pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON, CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
         }
-        else if (nIndex == 16384)
+        else if (nIndex == INVENTORY_SLOT_CREATUREWEAPON1)
         {
-            pEffect->SetInteger(5,
+            pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON,
                                 CSWSEffectListHandler::DAMAGE_BONUS_CWEAPON1);
         }
-        else if (nIndex == 32768)
+        else if (nIndex == INVENTORY_SLOT_CREATUREWEAPON2)
         {
-            pEffect->SetInteger(5,
+            pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON,
                                 CSWSEffectListHandler::DAMAGE_BONUS_CWEAPON2);
         }
-        else if (nIndex == 65536)
+        else if (nIndex == INVENTORY_SLOT_CREATUREWEAPON3)
         {
-            pEffect->SetInteger(5,
+            pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON,
                                 CSWSEffectListHandler::DAMAGE_BONUS_CWEAPON3);
         }
-        else if (nIndex == 8)
+        else if (nIndex == INVENTORY_SLOT_HANDS)
         {
-            pEffect->SetInteger(5, CSWSEffectListHandler::DAMAGE_BONUS_UNARMED);
+            pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON, CSWSEffectListHandler::DAMAGE_BONUS_UNARMED);
         }
-        pEffect->SetInteger(2, g_pRules->m_nNumRaces);
+        pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
         if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_ALIGNMENT_GROUP)
         {
             unsigned short nSubtype = pProperty->m_nSubtype;
 
             if (nSubtype == 1)
             {
-                pEffect->SetInteger(3, 1);
+                pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_ALIGNMENT_GROUP1, 1);
             }
             else if (nSubtype == 2)
             {
@@ -478,7 +489,7 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
         }
         else if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_RACIAL_GROUP)
         {
-            pEffect->SetInteger(2, pProperty->m_nSubtype);
+            pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP, pProperty->m_nSubtype);
         }
         nBaseItem = pItem->m_nBaseItem;
         if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
@@ -487,7 +498,7 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
 
             pOffHandEffect->CopyEffect(pEffect, 0);
             pOffHandEffect->SetInteger(
-                5, CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
+                CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON, CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
             ((CSWSObject*)pCreature)->ApplyEffect(pOffHandEffect, bLoading, 0);
         }
         ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
@@ -635,38 +646,38 @@ int CSWSItemPropertyHandler::ApplyAttackPenalty(CSWSItem* pItem,
 
         pEffect->SetCreator(oidItem);
     }
-    pEffect->SetInteger(0, nAmount);
-    pEffect->SetInteger(2, g_pRules->m_nNumRaces);
-    if (nIndex == 16)
+    pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_BONUS, nAmount);
+    pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
+    if (nIndex == INVENTORY_SLOT_RIGHTHAND)
     {
-        pEffect->SetInteger(1, CSWSEffectListHandler::ATTACK_BONUS_ONHAND);
+        pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON, CSWSEffectListHandler::ATTACK_BONUS_ONHAND);
     }
-    else if (nIndex == 32)
+    else if (nIndex == INVENTORY_SLOT_LEFTHAND)
     {
-        pEffect->SetInteger(1, CSWSEffectListHandler::ATTACK_BONUS_OFFHAND);
+        pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON, CSWSEffectListHandler::ATTACK_BONUS_OFFHAND);
     }
-    else if (nIndex == 16384)
+    else if (nIndex == INVENTORY_SLOT_CREATUREWEAPON1)
     {
-        pEffect->SetInteger(1, CSWSEffectListHandler::ATTACK_BONUS_CWEAPON1);
+        pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON, CSWSEffectListHandler::ATTACK_BONUS_CWEAPON1);
     }
-    else if (nIndex == 32768)
+    else if (nIndex == INVENTORY_SLOT_CREATUREWEAPON2)
     {
-        pEffect->SetInteger(1, CSWSEffectListHandler::ATTACK_BONUS_CWEAPON2);
+        pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON, CSWSEffectListHandler::ATTACK_BONUS_CWEAPON2);
     }
-    else if (nIndex == 65536)
+    else if (nIndex == INVENTORY_SLOT_CREATUREWEAPON3)
     {
-        pEffect->SetInteger(1, CSWSEffectListHandler::ATTACK_BONUS_CWEAPON3);
+        pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON, CSWSEffectListHandler::ATTACK_BONUS_CWEAPON3);
     }
-    else if (nIndex == 8)
+    else if (nIndex == INVENTORY_SLOT_HANDS)
     {
-        pEffect->SetInteger(1, CSWSEffectListHandler::ATTACK_BONUS_UNARMED);
+        pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON, CSWSEffectListHandler::ATTACK_BONUS_UNARMED);
     }
     nBaseItem = pItem->m_nBaseItem;
     if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
     {
         pOffHandEffect = new CGameEffect(0);
         pOffHandEffect->CopyEffect(pEffect, 0);
-        pOffHandEffect->SetInteger(1,
+        pOffHandEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON,
                                    CSWSEffectListHandler::ATTACK_BONUS_OFFHAND);
         ((CSWSObject*)pCreature)->ApplyEffect(pOffHandEffect, bLoading, 0);
     }
@@ -711,7 +722,7 @@ int CSWSItemPropertyHandler::ApplyAbilityBonus(CSWSItem* pItem,
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(1)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_BONUS)->GetINTEntry(nCostValue, sColumn,
                                                     &nAmount);
     }
     if (nAmount != 0)
@@ -778,18 +789,18 @@ int CSWSItemPropertyHandler::ApplyACBonus(CSWSItem* pItem,
         pEffect->SetCreator(pItem->m_nId);
         nBaseItem = pItem->m_nBaseItem;
         pEffect->SetInteger(
-            0,
+            CSWSEffectListHandler::AC_INTEGER_TYPE,
             g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_nACEnchantType);
-        pEffect->SetInteger(1, nAmount);
-        pEffect->SetInteger(5, CSWSEffectListHandler::DAMAGE_FLAG_PHYSICAL);
-        pEffect->SetInteger(2, g_pRules->m_nNumRaces);
+        pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_BONUS, nAmount);
+        pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_DAMAGE_FLAGS, CSWSEffectListHandler::DAMAGE_FLAG_PHYSICAL);
+        pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
         if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_ALIGNMENT_GROUP)
         {
             int nSubtype = pProperty->m_nSubtype;
 
             if (nSubtype > 0 && nSubtype <= 3)
             {
-                pEffect->SetInteger(4, nSubtype);
+                pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_ALIGNMENT_GROUP2, nSubtype);
             }
         }
         else if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_DAMAGE_TYPE)
@@ -798,7 +809,7 @@ int CSWSItemPropertyHandler::ApplyACBonus(CSWSItem* pItem,
         }
         else if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_RACIAL_GROUP)
         {
-            pEffect->SetInteger(2, pProperty->m_nSubtype);
+            pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_RACIAL_GROUP, pProperty->m_nSubtype);
         }
         ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
     }
@@ -859,13 +870,13 @@ int CSWSItemPropertyHandler::ApplyChangedSavingThrow(CSWSItem* pItem,
     pEffect->SetCreator(pItem->m_nId);
     switch (pProperty->m_nSubtype)
     {
-    case 1:
-        pEffect->SetInteger(1, 1);
+    case IP_CONST_SAVEBASETYPE_FORTITUDE:
+        pEffect->SetInteger(1, CSWSCreature::SAVING_THROW_FORT);
         break;
-    case 2:
+    case IP_CONST_SAVEBASETYPE_WILL:
         pEffect->SetInteger(1, 2);
         break;
-    case 3:
+    case IP_CONST_SAVEBASETYPE_REFLEX:
         pEffect->SetInteger(1, 3);
         break;
     default:
@@ -900,7 +911,7 @@ int CSWSItemPropertyHandler::ApplyChangedSavingThrowVsX(CSWSItem* pItem,
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     pEffect->SetCreator(pItem->m_nId);
     pEffect->SetInteger(0, nSaveValue);
-    pEffect->SetInteger(1, 0);
+    pEffect->SetInteger(1, SAVING_THROW_ALL);
     pEffect->SetInteger(3, g_pRules->m_nNumRaces);
     pEffect->SetInteger(2, pProperty->m_nSubtype);
     ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
@@ -1045,7 +1056,7 @@ int CSWSItemPropertyHandler::ApplyBonusFeat(CSWSItem* pItem,
         {
             pEffect->m_nType = CSWSEffectListHandler::EFFECT_BONUSFEAT;
             pEffect->m_nSubType =
-                (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) | 3;
+                (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) | CGameEffect::DURATION_EQUIPPED;
             pEffect->SetInteger(0, pProperty->m_nSubtype);
             pEffect->SetCreator(pItem->m_nId);
             ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
@@ -1087,7 +1098,7 @@ int CSWSItemPropertyHandler::ApplyDamageImmunity(CSWSItem* pItem,
             pEffect->m_nType =
                 CSWSEffectListHandler::EFFECT_DAMAGE_IMMUNITY_INCREASE;
             pEffect->m_nSubType =
-                (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) | 3;
+                (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) | CGameEffect::DURATION_EQUIPPED;
             pEffect->SetInteger(0, nDamageFlags);
             pEffect->SetInteger(1, nAmount);
             pEffect->SetCreator(pItem->m_nId);
@@ -1133,39 +1144,39 @@ int CSWSItemPropertyHandler::ApplyDamagePenalty(CSWSItem* pItem,
 
         pEffect->SetCreator(oidItem);
     }
-    if (nIndex == 16)
+    if (nIndex == INVENTORY_SLOT_RIGHTHAND)
     {
-        pEffect->SetInteger(5, CSWSEffectListHandler::DAMAGE_BONUS_ONHAND);
+        pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON, CSWSEffectListHandler::DAMAGE_BONUS_ONHAND);
     }
-    else if (nIndex == 32)
+    else if (nIndex == INVENTORY_SLOT_LEFTHAND)
     {
-        pEffect->SetInteger(5, CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
+        pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON, CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
     }
-    else if (nIndex == 16384)
+    else if (nIndex == INVENTORY_SLOT_CREATUREWEAPON1)
     {
-        pEffect->SetInteger(5, CSWSEffectListHandler::DAMAGE_BONUS_CWEAPON1);
+        pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON, CSWSEffectListHandler::DAMAGE_BONUS_CWEAPON1);
     }
-    else if (nIndex == 32768)
+    else if (nIndex == INVENTORY_SLOT_CREATUREWEAPON2)
     {
-        pEffect->SetInteger(5, CSWSEffectListHandler::DAMAGE_BONUS_CWEAPON2);
+        pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON, CSWSEffectListHandler::DAMAGE_BONUS_CWEAPON2);
     }
-    else if (nIndex == 65536)
+    else if (nIndex == INVENTORY_SLOT_CREATUREWEAPON3)
     {
-        pEffect->SetInteger(5, CSWSEffectListHandler::DAMAGE_BONUS_CWEAPON3);
+        pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON, CSWSEffectListHandler::DAMAGE_BONUS_CWEAPON3);
     }
-    else if (nIndex == 8)
+    else if (nIndex == INVENTORY_SLOT_HANDS)
     {
-        pEffect->SetInteger(5, CSWSEffectListHandler::DAMAGE_BONUS_UNARMED);
+        pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON, CSWSEffectListHandler::DAMAGE_BONUS_UNARMED);
     }
-    pEffect->SetInteger(0, nAmount);
-    pEffect->SetInteger(1, pItem->GetDamageFlags());
-    pEffect->SetInteger(2, g_pRules->m_nNumRaces);
+    pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_BONUS, nAmount);
+    pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_TYPE, pItem->GetDamageFlags());
+    pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
     nBaseItem = pItem->m_nBaseItem;
     if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
     {
         pOffHandEffect = new CGameEffect(0);
         pOffHandEffect->CopyEffect(pEffect, 0);
-        pOffHandEffect->SetInteger(5,
+        pOffHandEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON,
                                    CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
         ((CSWSObject*)pCreature)->ApplyEffect(pOffHandEffect, bLoading, 0);
     }
@@ -1192,7 +1203,7 @@ int CSWSItemPropertyHandler::ApplyDamageReduction(CSWSItem* pItem,
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(6)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_DAMAGE_REDUCTION)->GetINTEntry(nCostValue, sColumn,
                                                     &nAmount);
     }
     pEffect->SetInteger(0, nAmount);
@@ -1220,7 +1231,7 @@ int CSWSItemPropertyHandler::ApplyDamageResistance(CSWSItem* pItem,
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(7)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_DAMAGE_RESISTANCE)->GetINTEntry(nCostValue, sColumn,
                                                     &nAmount);
     }
     pEffect->SetInteger(0, 1 << pProperty->m_nSubtype);
@@ -1251,7 +1262,7 @@ int CSWSItemPropertyHandler::ApplyDamageVulnerability(
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         unsigned short nCostValue = pProperty->m_nCostValue;
 
-        p2DArrays->GetIPRPCostTable(22)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_DAMAGE_VULNERABILITY)->GetINTEntry(nCostValue, sColumn,
                                                      &nAmount);
     }
     pEffect->SetInteger(0, 1 << nDamageType);
@@ -1340,10 +1351,10 @@ int CSWSItemPropertyHandler::ApplyDecreaseAC(CSWSItem* pItem,
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
         pEffect->SetCreator(pItem->m_nId);
-        pEffect->SetInteger(0, pProperty->m_nSubtype);
-        pEffect->SetInteger(1, nAmount);
-        pEffect->SetInteger(2, g_pRules->m_nNumRaces);
-        pEffect->SetInteger(5, CSWSEffectListHandler::DAMAGE_FLAG_PHYSICAL);
+        pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_TYPE, pProperty->m_nSubtype);
+        pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_BONUS, nAmount);
+        pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
+        pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_DAMAGE_FLAGS, CSWSEffectListHandler::DAMAGE_FLAG_PHYSICAL);
         ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
     }
 
@@ -1504,7 +1515,7 @@ int CSWSItemPropertyHandler::ApplyRegeneration(CSWSItem* pItem,
             CGameEffect::DURATION_TYPE_EQUIPPED |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
         pEffect->SetInteger(0, nAmount);
-        pEffect->SetInteger(1, 6000);
+        pEffect->SetInteger(1, REGENERATION_INTERVAL);
         pEffect->SetInteger(4, pProperty->m_nPropertyType);
         ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
     }
@@ -2657,7 +2668,7 @@ int CSWSItemPropertyHandler::ApplyImprovedSavingThrow(
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(1)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_BONUS)->GetINTEntry(nCostValue, sColumn,
                                                     &nValue);
     }
     if (nValue != 0)
@@ -2677,7 +2688,7 @@ int CSWSItemPropertyHandler::ApplyImprovedSavingThrowVsX(
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(1)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_BONUS)->GetINTEntry(nCostValue, sColumn,
                                                     &nValue);
     }
     if (nValue != 0)
@@ -3894,7 +3905,7 @@ void CSWSItemPropertyHandler::InitializeItemProperties()
         m_pRemoveItemProperty[i] = NULL;
     }
 
-    m_pApplyItemProperty[0] = &CSWSItemPropertyHandler::ApplyAbilityBonus;
+    m_pApplyItemProperty[CSWItemProperty::ITEM_PROPERTY_ABILITY_BONUS] = &CSWSItemPropertyHandler::ApplyAbilityBonus;
     m_pRemoveItemProperty[0] = &CSWSItemPropertyHandler::RemoveAbilityBonus;
     m_pApplyItemProperty[1] = &CSWSItemPropertyHandler::ApplyACBonus;
     m_pRemoveItemProperty[1] = &CSWSItemPropertyHandler::RemoveACBonus;

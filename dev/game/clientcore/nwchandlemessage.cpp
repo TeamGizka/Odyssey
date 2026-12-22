@@ -571,7 +571,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
                     g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidObject);
                 if (pItem == NULL)
                 {
-                    if (sAppearance.m_nGender == 0)
+                    if (sAppearance.m_nGender == CCAppearanceInfo::GENDER_MALE)
                     {
                         pItem = CreateItem(nBaseItem, nModelVariation, 'M');
                     }
@@ -3386,7 +3386,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_AddQuest()
     entry.m_nPlotIndex = ReadINT(32);
     entry.m_nPlanetID = ReadINT(32);
     entry.m_nXP = ReadINT(32);
-    pJournal->Add(entry, 0x8000);
+    pJournal->Add(entry, CSWSPlayerJournalQuestUpdates::QUEST_NEW);
     if (MessageReadUnderflow(1) != 0)
     {
         return FALSE;
@@ -4748,8 +4748,8 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
             nAnimation != CREATURE_ANIMATION_DIALOG_LISTEN_INJURED &&
             nAnimation != CREATURE_ANIMATION_DIALOG_SPEAK &&
             nAnimation != CREATURE_ANIMATION_DIALOG_SPEAK_INJURED &&
-            nAnimation != 10039 && nAnimation != 10040 &&
-            nAnimation != 10041 && nAnimation != 10042)
+            nAnimation != CREATURE_ANIMATION_LOOPING_TALK_PLEADING && nAnimation != CREATURE_ANIMATION_LOOPING_TALK_FORCEFUL &&
+            nAnimation != CREATURE_ANIMATION_LOOPING_TALK_LAUGHING && nAnimation != CREATURE_ANIMATION_LOOPING_TALK_SAD)
         {
             pCreature->SetLoopingAnimation(nAnimation);
             Vector* pEnd = pCreature->GetEndWayPoint();
@@ -6166,7 +6166,7 @@ int CSWCMessage::HandleServerToPlayerUpdateVisualEffects(CSWCObject* pObject)
         }
         else
         {
-            oidCreator = 2130706432;
+            oidCreator = OBJECT_INVALID;
             nBeamFlag = 0;
         }
         if (MessageReadOverflow(1))

@@ -533,7 +533,7 @@ void CGuiInGame::DestroyDeathMenuGUI()
 void CGuiInGame::SetConversationType(unsigned long nType,
                                      unsigned char nComputerType)
 {
-    if (nType == 1)
+    if (nType == CONVERSATION_TYPE_COMPUTER)
     {
         if (m_pComputerDialog == 0)
         {
