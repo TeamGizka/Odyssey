@@ -41,6 +41,23 @@ def _stores(m):
     return 7 * min(m, 31) + 10 * max(m - 31, 0)
 
 
+STORES = ['#define KFILL_1(n) p[n] = 0x1000 + (n);', '#define KFILL_4(n) KFILL_1(n) KFILL_1(n + 1) KFILL_1(n + 2) KFILL_1(n + 3)',
+          '#define KFILL_16(n) KFILL_4(n) KFILL_4(n + 4) KFILL_4(n + 8) KFILL_4(n + 12)']
+
+
+def _body(name, r, m):
+    """r calls and m stores, one line each"""
+    out = [2 * I + ' '.join(['%s(p);' % name] * r)] if r else []
+    n = 1
+    line = []
+    for w in (16, 4, 1):
+        while m >= w:
+            line.append('KFILL_%d(%d)' % (w, n))
+            n += w
+            m -= w
+    return out + ([2 * I + ' '.join(line)] if line else [])
+
+
 def _len_c(r, m):
     if r == 0 and m == 0:
         return 1
@@ -87,14 +104,11 @@ def text_filler(name, r, s):
     if form == 'C':
         out += ['void %s(int *p, ...)' % name, '{']
         if r or m:
-            out += [I + 'if (p)', I + '{']
-            out += ['%s%s%s(p);' % (I, I, name)] * r
-            out += ['%s%sp[%d] = 0x%x;' % (I, I, i, 0x1000 + i) for i in range(1, m + 1)]
-            out.append(I + '}')
+            out += [I + 'if (p)', I + '{'] + _body(name, r, m) + [I + '}']
         out.append('}')
     elif form == 'D':
         out += ['int %s(...)' % name, '{']
-        out += ['%s%s();' % (I, name)] * r
+        out += [I + ' '.join(['%s();' % name] * r)]
         out += [I + 'return 1;', '}']
     else:
         a, b = m
@@ -145,14 +159,13 @@ def eh_filler(name, nh, nb, ns, calls=0, stores=0):
     """calls / stores (list token ["x", calls, stores]) tune the function's own .text key, measured
     (5 + calls, size(calls, stores)); the funclet key (.text$x) depends on the locals only."""
     out = ['void %s(int *p, ...)' % name, '{']
-    out += ['    KFillXH h%d;' % k for k in range(nh)]
-    out += ['    KFillXB b%d;' % k for k in range(nb)]
-    out += ['    KFillXS a%d;' % k for k in range(ns)]
+    for kind, v, n in (('H', 'h', nh), ('B', 'b', nb), ('S', 'a', ns)):
+        if n:
+            out.append('    KFillX%s %s;' % (kind, ', '.join('%s%d' % (v, k) for k in range(n))))
     if calls == 0 and stores == 0:
         out += ['    if (p)', '        %s(p);' % name, '}']
     else:
-        out += ['    if (p)', '    {'] + ['        %s(p);' % name] * (1 + calls)
-        out += ['        p[%d] = 0x%x;' % (i, 0x1000 + i) for i in range(1, stores + 1)] + ['    }', '}']
+        out += ['    if (p)', '    {'] + _body(name, 1 + calls, stores) + ['    }', '}']
     return out
 
 
@@ -162,7 +175,7 @@ def generate(levers):
             '// Keeper-election dead filler (debt %s): dead functions, never referenced, discarded by' % DEBT,
             '// /OPT:REF. They only steer the ICF keeper election of LINK 7.00 (.text, and .text$x through the EH fillers).']
     eh, shapes = levers['eh'], levers['eh_shapes']
-    one = list(head)
+    one = head + STORES
     if levers.get('eh_form') == 2:
         one += eh_decls()
     nk = nx = 0
