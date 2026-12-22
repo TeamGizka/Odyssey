@@ -1046,6 +1046,7 @@ void CPanelCurrentSelectedObject::SetCurrentSelectedObject(CGameObject* pObject)
         CExoString sOldName = m_lblName.AsLabel()->m_cText.m_cParams.m_sText;
         CGuiLabel* pLabel = m_lblName.AsLabel();
         pLabel->m_cText.m_cParams.SetText(sName);
+        BOOL bFadeIn;
         if (sName.GetLength() > 0)
         {
             m_lblName.SetEnabledFlag(TRUE);
@@ -1059,8 +1060,7 @@ void CPanelCurrentSelectedObject::SetCurrentSelectedObject(CGameObject* pObject)
             cExtent.m_nHeight = m_lblName.m_cText.GetIdealHeight(-1) + nBorder;
             cExtent.m_nTop = nBottom - cExtent.m_nHeight;
             SetExtent(cExtent);
-            m_cEventScheduler.AddEventFade(1.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_bFadedOut = FALSE;
+            bFadeIn = TRUE;
         }
         else
         {
@@ -1069,6 +1069,15 @@ void CPanelCurrentSelectedObject::SetCurrentSelectedObject(CGameObject* pObject)
                 float fAlpha = m_lblName.m_cBorder.m_cParams.m_fHilightAlpha;
                 m_lblName.m_cEventScheduler.AddEventFade(fAlpha, 0.0f, 0.1f, 0.125f, 0.0f, GUI_EVENT_TYPE_REPLACE);
             }
+            bFadeIn = FALSE;
+        }
+        if (bFadeIn)
+        {
+            m_cEventScheduler.AddEventFade(1.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+            m_bFadedOut = FALSE;
+        }
+        else
+        {
             m_cEventScheduler.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
             m_bFadedOut = TRUE;
         }
@@ -2422,12 +2431,6 @@ void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
         }
     }
 }
-//
-//
-//
-//
-//
-//
 
 // PC 0x00561680
 void CManagerWarriors::DeletePanel(CGuiPanel* pPanel)
@@ -2482,9 +2485,6 @@ void CManagerWarriors::SaveGameScene()
         }
     }
 }
-//
-//
-//
 //
 //
 //
