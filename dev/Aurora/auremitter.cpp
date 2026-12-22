@@ -1313,9 +1313,9 @@ void PartEmitter::UpdateParticleOldPositions(float fTimeStep)
 void LightningEmitter::UpdateBranches()
 {
     MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    m_nBranches = 0;
     Vector vSpan;
     Vector vDirection;
-    m_nBranches = 0;
     if (pNode->m_nNumBranches == 0 || m_bBranch)
     {
         return;
@@ -1345,14 +1345,14 @@ void LightningEmitter::UpdateBranches()
         m_lstBranchIndices.m_pList[i] = (int)((m_lstActive.m_nCount - 1) * fPosition + 0.5f);
         pBranch->m_lstControlPoints.m_pList[0] = pBranch->m_vOrigin =
             m_lstActive.m_pList[m_lstBranchIndices.m_pList[i]]->m_vPosition;
+        Quaternion qTilt;
+        Quaternion qTurn;
         if (fPosition > 0.5f)
         {
             // The branch ends where the bolt ends.
             pBranch->m_fTargetSize = m_fTargetSize;
             pBranch->m_lstControlPoints.m_pList[1] = m_pTarget->GetPosition();
-            Quaternion qTilt;
             qTilt = Quaternion(vPerpendicular, LIGHTNING_BRANCH_TILT * ((float)rand() / 32768.0f));
-            Quaternion qTurn;
             qTurn = Quaternion(vDirection, EMITTER_FULL_TURN * ((float)rand() / 32768.0f));
             pBranch->m_lstTangents.m_pList[0] = qTurn * (qTilt * vDirection) * m_fTangentLength;
             pBranch->m_lstTangents.m_pList[1] = m_lstTangents.m_pList[m_lstTangents.m_nCount - 1];
@@ -1362,18 +1362,15 @@ void LightningEmitter::UpdateBranches()
             float fReach = fLength * 0.5f;
             float fAlong = (0.5f * ((float)rand() / 32768.0f + 1.0f)) * fReach;
             float fAside = (0.75f * ((float)rand() / 32768.0f) + 0.25f) * fReach;
-            Quaternion qAside;
-            qAside = Quaternion(vDirection, EMITTER_FULL_TURN * ((float)rand() / 32768.0f));
-            Vector vAside = qAside * vPerpendicular;
+            qTurn = Quaternion(vDirection, EMITTER_FULL_TURN * ((float)rand() / 32768.0f));
+            Vector vAside = qTurn * vPerpendicular;
             pBranch->m_lstControlPoints.m_pList[1] = pBranch->m_lstControlPoints.m_pList[0] + vDirection * fAlong +
                                                      vAside * fAside;
             pBranch->m_fTargetSize = 0.0f;
             Vector vBranchDirection = normalize(pBranch->m_lstControlPoints.m_pList[1] -
                                                 pBranch->m_lstControlPoints.m_pList[0]);
             Vector vBranchPerpendicular = Orth(vBranchDirection);
-            Quaternion qTilt;
             qTilt = Quaternion(vBranchPerpendicular, LIGHTNING_BRANCH_TILT * ((float)rand() / 32768.0f));
-            Quaternion qTurn;
             qTurn = Quaternion(vBranchDirection, EMITTER_FULL_TURN * ((float)rand() / 32768.0f));
             pBranch->m_lstTangents.m_pList[0] = qTurn * (qTilt * vBranchDirection) * m_fTangentLength;
             pBranch->m_lstTangents.m_pList[1] = -pBranch->m_lstTangents.m_pList[0];
