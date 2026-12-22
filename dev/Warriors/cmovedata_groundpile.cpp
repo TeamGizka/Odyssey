@@ -15,10 +15,11 @@
 CMoveDataGroundPile::CMoveDataGroundPile(CGroundPile* pGroundPile)
     : CMoveData(NULL)
 {
+    BOOL bValid;
     m_pGroundPile = pGroundPile;
     if (!m_pGroundPile)
     {
-        m_bValid = FALSE;
+        bValid = FALSE;
     }
     else
     {
@@ -26,7 +27,7 @@ CMoveDataGroundPile::CMoveDataGroundPile(CGroundPile* pGroundPile)
         m_vDesiredPosition = m_pGroundPile->m_cPositional.m_vPosition;
         m_vVelocity = Vector(0.0f, 0.0f, 0.0f);
         m_vDesiredOrientation = m_vOrientation;
-        m_bValid = TRUE;
+        bValid = TRUE;
         m_fAcceleration = GROUNDPILE_ACCELERATION;
         m_fSpinRate = 0.0f;
         m_fPersonalSpace = 1.0f;
@@ -34,6 +35,7 @@ CMoveDataGroundPile::CMoveDataGroundPile(CGroundPile* pGroundPile)
         m_fMaxVelocity = GROUNDPILE_MAX_VELOCITY;
         m_nCombatState = 0;
     }
+    m_bValid = bValid;
 }
 
 // PC 0x0045CF10

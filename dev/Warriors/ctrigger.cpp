@@ -470,7 +470,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
         m_oidLastExited = pEvent->GetObjectID(0);
         if (GetIsTrap())
         {
-            CObjectId oidExited(pEvent->GetObjectID(0));
+            CObjectId oidExited = GetLastExited();
         }
         pScript = GetScript(SCRIPT_ONEXIT);
         if (pScript)

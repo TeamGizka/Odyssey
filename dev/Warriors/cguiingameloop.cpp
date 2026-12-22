@@ -1148,11 +1148,8 @@ void CPanelInGameLoop::SetActivePage(ePanelTypes nPanel)
     if (m_bWaitingForFade)
     {
         m_iCurrentTab = nPage;
-        m_nSelectedTab = nPage;
-        return;
     }
-
-    if (nPage >= 0 && nPage != m_iCurrentTab)
+    else if (nPage >= 0 && nPage != m_iCurrentTab)
     {
         DestroyPage(m_iCurrentTab);
         m_iCurrentTab = nPage;
@@ -1161,8 +1158,6 @@ void CPanelInGameLoop::SetActivePage(ePanelTypes nPanel)
         if (m_bLocked)
         {
             LockCurrentPage(m_bLocked);
-            m_nSelectedTab = m_iCurrentTab;
-            return;
         }
     }
     m_nSelectedTab = m_iCurrentTab;
