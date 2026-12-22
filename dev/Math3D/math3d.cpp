@@ -1811,7 +1811,7 @@ void AddGroup(const List<int>& lstGroup, List<Vector> lstPoints, float fToleranc
             int nLabel = lstLabels[i];
             int nIndex = lstResult.m_nCount;
             int nMembers = 0;
-            Vector vSum;
+            Vector vSum(0.0f, 0.0f, 0.0f);
 
             for (j = i; j < nCount; j++)
             {

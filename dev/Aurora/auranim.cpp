@@ -4000,13 +4000,13 @@ void PartDanglyBone::AnimateDanglyBonePhysical(const Vector& vPosition, const Qu
     Vector vAxis;
     vAxis = m_vAngularAxis;
     float fSpeed = m_fAngularSpeed;
-    Vector vDirection;
+    Vector vDirection(0.0f, 0.0f, 0.0f);
     vDirection = m_vBoneDirection;
     Vector vNewDirection;
     vNewDirection = m_vBoneDirection;
     int nResult;
     {
-        Vector vNormal;
+        Vector vNormal(0.0f, 0.0f, 0.0f);
         float fCollisionAngle;
         nResult = CollisionConstraint(vNewDirection, vNormal, &fCollisionAngle, vBonePosition, vDirection);
     }
