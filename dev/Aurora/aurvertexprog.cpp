@@ -2722,7 +2722,8 @@ void VertexProgram::DestroyDeviceShader()
 {
     if (m_bLoaded)
     {
-        if (D3DRender::IsProgramNV(m_nProgram))
+        unsigned int nProgram = m_nProgram;
+        if (D3DRender::IsProgramNV(nProgram))
         {
             D3DRender::DeleteProgramsNV(1, &m_nProgram);
         }

@@ -5707,7 +5707,7 @@ void CCampaign::RestoreFXStates(float fTime, int nBlendType)
     }
     for (nIndex = 0; nIndex < CAMPAIGN_NUM_FX_VECTORS; nIndex++)
     {
-        if (!equal(m_pFXVectors[nIndex], GetCurrentFXVectorValue(nIndex)))
+        if (GetCurrentFXVectorValue(nIndex) != m_pFXVectors[nIndex])
         {
             (new CAnimateVector(nIndex, m_pFXVectors[nIndex], fTime, nBlendType))->AddToCurrentArea();
         }
