@@ -564,7 +564,7 @@ void CGuiBorder::Draw(float fElapsed)
     }
 
     float fEdgeAlpha = m_cParams.m_fHilightAlpha;
-    float fFillAlpha = fEdgeAlpha;
+    float fFillAlpha = m_cParams.m_fHilightAlpha;
     if (m_cParams.m_bPulsing)
     {
         if (m_cParams.m_bLowAlpha)
@@ -576,7 +576,6 @@ void CGuiBorder::Draw(float fElapsed)
             fFillAlpha = m_fPulsingAlpha;
         }
     }
-
     if (m_pFillImage != NULL)
     {
         int nX = m_cExtent.m_nLeft;
@@ -609,9 +608,11 @@ void CGuiBorder::Draw(float fElapsed)
             break;
         }
     }
-
-    EXOWARNING(m_pCornerImage != NULL || m_pEdgeImage == NULL, "CGuiBorder::Draw - if edge image exists, corner image should also exist.");
-    if (m_pCornerImage != NULL)
+    if (m_pCornerImage == NULL)
+    {
+        EXOWARNING(m_pEdgeImage == NULL, "CGuiBorder::Draw - if edge image exists, corner image should also exist.");
+    }
+    else
     {
         int nCornerWidth;
         int nCornerHeight;
@@ -624,7 +625,6 @@ void CGuiBorder::Draw(float fElapsed)
         int nColumns;
         int bRows;
         int nRows;
-
         if (m_cParams.GetBorderDim() == 0)
         {
             nCornerWidth = m_pCornerImage->GetImageWidth();
@@ -654,37 +654,37 @@ void CGuiBorder::Draw(float fElapsed)
 
         nEdgeWidth = m_cExtent.m_nWidth - 2 * nCornerWidth;
         nEdgeHeight = m_cExtent.m_nHeight - 2 * nCornerHeight;
-        if (nEdgeWidth < nEdgeSize)
+        if (nEdgeWidth >= nEdgeSize)
+        {
+            bColumns = TRUE;
+            nLeftWidth = nCornerWidth;
+            nColumns = (int)((float)nEdgeWidth / nEdgeSize + 0.5f);
+        }
+        else
         {
             nCornerWidth = m_cExtent.m_nWidth / 2;
             nLeftWidth = m_cExtent.m_nWidth - nCornerWidth;
             bColumns = FALSE;
             nColumns = 1;
         }
-        else
+        if (nEdgeHeight >= nEdgeSize)
         {
-            bColumns = TRUE;
-            nLeftWidth = nCornerWidth;
-            nColumns = (int)((float)nEdgeWidth / nEdgeSize + 0.5f);
+            bRows = TRUE;
+            nRows = (int)((float)nEdgeHeight / nEdgeSize + 0.5f);
+            nTopHeight = nCornerHeight;
         }
-        if (nEdgeHeight < nEdgeSize)
+        else
         {
             nRows = 1;
             nCornerHeight = m_cExtent.m_nHeight / 2;
             bRows = FALSE;
             nTopHeight = m_cExtent.m_nHeight - nCornerHeight;
         }
-        else
-        {
-            bRows = TRUE;
-            nRows = (int)((float)nEdgeHeight / nEdgeSize + 0.5f);
-            nTopHeight = nCornerHeight;
-        }
 
         int nEdgeX = m_cExtent.m_nLeft + nLeftWidth;
-        int nBottom = m_cExtent.m_nHeight + m_cExtent.m_nTop - nCornerHeight;
         int nEdgeY = m_cExtent.m_nTop + nTopHeight;
         int nRight = m_cExtent.m_nWidth + m_cExtent.m_nLeft - nCornerWidth;
+        int nBottom = m_cExtent.m_nHeight + m_cExtent.m_nTop - nCornerHeight;
 
         AurGUIDrawData cData;
         cData.SetColor(m_cParams.m_vColor, fEdgeAlpha);

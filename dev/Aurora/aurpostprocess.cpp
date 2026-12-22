@@ -1128,27 +1128,29 @@ void MdlNodeCloth::InternalCreateProcessedVertices()
             VertexData* pVertex = new VertexData(vPosition, vNormal, pTexture0, pTexture1, pTexture2, pTexture3,
                                                  pColor, pfAlpha);
             int nVertex;
+            bool bFound = false;
             for (nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
             {
                 if (*m_pPostProcess->m_lstVertices[nVertex] == *pVertex)
                 {
+                    bFound = true;
                     break;
                 }
             }
-            if (nVertex < m_pPostProcess->m_lstVertices.m_nCount)
+            if (bFound)
             {
                 delete pVertex;
                 lstAsciiVertices.Add(nPosition);
                 m_lFaces[i].m_anVertexIndices[nCorner] = nVertex;
+                lstRenderVertices.Add(nVertex);
             }
             else
             {
                 m_lFaces[i].m_anVertexIndices[nCorner] = m_pPostProcess->m_lstVertices.m_nCount;
                 m_pPostProcess->m_lstVertices.Add(pVertex);
                 lstAsciiVertices.Add(nPosition);
-                nVertex = m_lFaces[i].m_anVertexIndices[nCorner];
+                lstRenderVertices.Add(m_lFaces[i].m_anVertexIndices[nCorner]);
             }
-            lstRenderVertices.Add(nVertex);
         }
     }
     m_nVertexCount = m_pPostProcess->m_lstVertices.m_nCount;
@@ -1156,14 +1158,18 @@ void MdlNodeCloth::InternalCreateProcessedVertices()
     for (i = 0; i < m_lMovableConstraints.m_nCount; i++)
     {
         ClothConstraint& constraint = m_lMovableConstraints[i];
-        constraint.m_nVertex1 = lstRenderVertices[lstAsciiVertices.IndexOf(constraint.m_nVertex1)];
-        constraint.m_nVertex2 = lstRenderVertices[lstAsciiVertices.IndexOf(constraint.m_nVertex2)];
+        int nVertex = constraint.m_nVertex1;
+        constraint.m_nVertex1 = lstRenderVertices[lstAsciiVertices.IndexOf(nVertex)];
+        nVertex = constraint.m_nVertex2;
+        constraint.m_nVertex2 = lstRenderVertices[lstAsciiVertices.IndexOf(nVertex)];
     }
     for (i = 0; i < m_lFixedConstraints.m_nCount; i++)
     {
         ClothConstraint& constraint = m_lFixedConstraints[i];
-        constraint.m_nVertex1 = lstRenderVertices[lstAsciiVertices.IndexOf(constraint.m_nVertex1)];
-        constraint.m_nVertex2 = lstRenderVertices[lstAsciiVertices.IndexOf(constraint.m_nVertex2)];
+        int nVertex = constraint.m_nVertex1;
+        constraint.m_nVertex1 = lstRenderVertices[lstAsciiVertices.IndexOf(nVertex)];
+        nVertex = constraint.m_nVertex2;
+        constraint.m_nVertex2 = lstRenderVertices[lstAsciiVertices.IndexOf(nVertex)];
     }
     for (i = 0; i < m_lAttachments.m_nCount; i++)
     {
@@ -1186,14 +1192,16 @@ void MdlNodeCloth::InternalCreateProcessedVertices()
     }
     for (i = m_lMovableConstraints.m_nCount - 1; i >= 0; i--)
     {
-        if (m_lMovableConstraints[i].m_nVertex1 == m_lMovableConstraints[i].m_nVertex2)
+        ClothConstraint& constraint = m_lMovableConstraints[i];
+        if (constraint.m_nVertex1 == constraint.m_nVertex2)
         {
             m_lMovableConstraints.DelIndex(i);
         }
     }
     for (i = 0; i < m_lFixedConstraints.m_nCount; i++)
     {
-        if (m_lFixedConstraints[i].m_nVertex1 == m_lFixedConstraints[i].m_nVertex2)
+        ClothConstraint& constraint = m_lFixedConstraints[i];
+        if (constraint.m_nVertex1 == constraint.m_nVertex2)
         {
             m_lFixedConstraints.DelIndex(i);
         }
