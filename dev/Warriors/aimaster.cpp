@@ -159,31 +159,34 @@ void CAIMaster::UpdateState()
             {
                 unsigned long nCalendarDay;
                 unsigned long nTimeOfDay;
-                CObjectId oidCaller;
                 CObjectId oidObject;
+                CObjectId oidCaller;
                 unsigned long nEventId;
                 CAIVariantData cData;
 
                 if (GetPendingEvent(&nCalendarDay, &nTimeOfDay, &oidCaller, &oidObject, &nEventId, &cData) == TRUE)
                 {
-                    CGameObject* pObject;
-                    if (g_pAppBase->GetCampaign()->GetGameObject(oidObject, &pObject) == CObjectStorage::RC_SUCCESS &&
-                        pObject->GetIsObjectValid())
+                    CGameObject* pTarget;
+                    if (g_pAppBase->GetCampaign()->GetGameObject(oidObject, &pTarget) == CObjectStorage::RC_SUCCESS)
                     {
-                        CScriptEvent* pEvent = cData.GetAsCScriptEvent();
-                        if (nEventId == EVENT_SIGNAL_EVENT && pEvent && pEvent->m_nType == SCRIPTEVENT_TYPE_CLICKED_DEAD)
+                        CGameObject* pObject = pTarget;
+                        if (pObject->GetIsObjectValid())
                         {
-                            if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(nCurrentCalendarDay, nCurrentTimeOfDay, m_nOnClickDeadCalendarDay, m_nOnClickDeadTimeOfDay) >= 0)
+                            CScriptEvent* pEvent = cData.GetAsCScriptEvent();
+                            if (nEventId == EVENT_SIGNAL_EVENT && pEvent && pEvent->m_nType == SCRIPTEVENT_TYPE_CLICKED_DEAD)
                             {
-                                SetOnClickDeadTime(ONCLICKDEAD_DELAY);
+                                if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(nCurrentCalendarDay, nCurrentTimeOfDay, m_nOnClickDeadCalendarDay, m_nOnClickDeadTimeOfDay) >= 0)
+                                {
+                                    SetOnClickDeadTime(ONCLICKDEAD_DELAY);
+                                    pObject->EventHandler(nEventId, oidCaller, cData, nCalendarDay, nTimeOfDay);
+                                    cData.SetNull();
+                                }
+                            }
+                            else
+                            {
                                 pObject->EventHandler(nEventId, oidCaller, cData, nCalendarDay, nTimeOfDay);
                                 cData.SetNull();
                             }
-                        }
-                        else
-                        {
-                            pObject->EventHandler(nEventId, oidCaller, cData, nCalendarDay, nTimeOfDay);
-                            cData.SetNull();
                         }
                     }
                     cData.Free();
@@ -273,9 +276,6 @@ void CAIVariantData::SetNull()
     m_pData = NULL;
 }
 
-//
-//
-//
 //
 //
 //
