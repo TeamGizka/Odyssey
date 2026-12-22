@@ -1853,7 +1853,7 @@ void CPlayerCreature::Update()
     if (GetStatus(STATUS_FOCUS_MODE) && !m_nReserved2388)
     {
         m_nReserved2388 = TRUE;
-        AurSetDepthOfFieldFuzzyness(FOCUS_MODE_FUZZYNESS);
+        AurSetDepthOfFieldFuzzyness(focusmodefuzzyness);
         AurEnableDepthOfField(true);
         g_pAppBase->SetDepthOfFieldCenter(m_oidSelf);
     }
@@ -9477,6 +9477,3 @@ CCamTransitionManager::~CCamTransitionManager()
         m_pTransitionInput = NULL;
     }
 }
-
-// how far the world behind the focus is blurred
-const int CPlayerCreature::FOCUS_MODE_FUZZYNESS = 4;

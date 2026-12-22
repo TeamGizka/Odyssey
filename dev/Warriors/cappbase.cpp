@@ -82,7 +82,7 @@
 
 #define WORLD_TIME_SCALE            1000000
 
-#define STUNNED_SATURATION          0.4f
+extern const float focusmodesat1 = 0.0f; extern const float focusmodesat2 = 0.4f; extern const int focusmodefuzzyness = 4;
 
 // How often the rims of the henchmen are looked at behind the load screen
 #define HENCHMEN_RIM_INTERVAL       0.5f
@@ -92,7 +92,7 @@
 #define CRUST_EFFECT_NO_FOCUS       181
 #define TLK_STRREF_NO_FOCUS         75430
 #define FOCUS_MODE_SOUND            9
-#define FOCUS_MODE_FUZZYNESS        4
+//
 #define SCENE_SPEED_FOCUS           3
 #define MODEL_BODY                  255
 #define MODEL_MOUNT                 254
@@ -256,12 +256,12 @@ void CAppBase::UpdateGlobalSaturationSetting()
     else if (m_oidFocusCreature != CObjectId::INVALID_ID)
     {
         AurEnableSaturation();
-        AurSetSaturationParams(s_vFocusColor, 0.0f, s_vFocusScale, STUNNED_SATURATION);
+        AurSetSaturationParams(s_vFocusColor, focusmodesat1, s_vFocusScale, focusmodesat2);
     }
     else if (pCampaign && pCampaign->GetPlayerCreature() && pCampaign->GetPlayerCreature()->GetStatus(STATUS_FOCUS))
     {
         AurEnableSaturation();
-        AurSetSaturationParams(s_vFocusColor, 0.0f, s_vFocusScale, STUNNED_SATURATION);
+        AurSetSaturationParams(s_vFocusColor, focusmodesat1, s_vFocusScale, focusmodesat2);
     }
     else if (pCampaign && pCampaign->m_pMiniGame && pCampaign->m_pMiniGame->IsSaturated())
     {
@@ -1041,7 +1041,7 @@ int CAppBase::RequestCacheList(const CExoString& sList, int* pNumRequested)
 //
 //
 //
-#define DEPTH_OF_FIELD_FOLLOWS_OBJECT 1
+//
 // PC 0x0040CA50
 void CAppBase::Update(int bDrawScene)
 {
@@ -1171,7 +1171,7 @@ void CAppBase::Update(int bDrawScene)
         m_bMiniGameScriptRun = TRUE;
     }
 
-    if (DEPTH_OF_FIELD_FOLLOWS_OBJECT && AurIsDepthOfFieldEnabled() && m_oidDepthOfFieldCenter != CObjectId::INVALID_OID)
+    if (focusmodefuzzyness > 0 && AurIsDepthOfFieldEnabled() && m_oidDepthOfFieldCenter != CObjectId::INVALID_OID)
     {
         CGameObject* pCenter = GetCampaign()->GetGameObject(m_oidDepthOfFieldCenter);
         if (pCenter && pCenter->GetPositional())
@@ -2756,7 +2756,7 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
                 pFocusCreature->SoundSource_PlaySoundSet(FOCUS_MODE_SOUND);
                 UpdateGlobalSaturationSetting();
 
-                AurSetDepthOfFieldFuzzyness(FOCUS_MODE_FUZZYNESS);
+                AurSetDepthOfFieldFuzzyness(focusmodefuzzyness);
                 D3DRender::m_bDepthOfFieldEnabled = true;
                 if (pFocusCreature->GetMainCombatTarget() == CObjectId::INVALID_OID)
                     m_oidDepthOfFieldCenter = m_oidFocusCreature;

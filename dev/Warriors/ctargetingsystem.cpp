@@ -30,13 +30,15 @@
 #define TARGET_PLAYER_CHANCE    0.3f
 #define TARGET_ASSIST_CHANCE    0.7f
 #define TARGET_HENCHMAN_UPDATES 120
-#define TARGET_CHANGE_DEBUG    0
 #define COMBAT_COOKIE_RANGE 3.0f
 
 #define VISUALEFFECT_COMBAT_COOKIE      8016
 
 #define REPUTATION_HOSTILE              0
 #define REPUTATION_FRIENDLY             100
+
+// Debug: no creature is turned onto a new target (off in this build)
+const int bLockTarget = 0;
 
 // PC 0x0046F150
 CTargetingSystem::CTargetingSystem()
@@ -699,11 +701,7 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
 // PC 0x004708F0
 void CTargetingSystem::ResolveTargettingChanges()
 {
-    if (TARGET_CHANGE_DEBUG)
-    {
-        return;
-    }
-    if (m_pCreature)
+    if (m_pCreature && !bLockTarget)
     {
         if (m_nTargetChangeDelay > 0)
         {
