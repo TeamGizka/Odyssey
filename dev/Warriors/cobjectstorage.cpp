@@ -211,8 +211,8 @@ void CObjectStorageLists::Init(unsigned int nArea, unsigned int nObjectType, uns
         {
             oid.SetArea(nArea);
         }
-        oid.SetDeleted(TRUE);
         oid.SetPersistant(FALSE);
+        oid.SetDeleted(TRUE);
         oid.SetWrap(1);
         oid.SetIndex(nObject - m_nStaticList);
         m_pObjects[nObject]->SetId(oid);

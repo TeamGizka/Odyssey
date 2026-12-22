@@ -2782,7 +2782,6 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
 void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
 {
     ResetCreatureCosts();
-
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer && !pPathInfo->m_pCreature->AsCPlayerCreature() && pPathInfo->m_oidIgnore != pPlayer->m_oidSelf)
     {
@@ -2790,12 +2789,13 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
             pPlayer->GetCGameObject_AI()->GetCurrentActionId() != ACTION_JUMPTOPOINT &&
             pPlayer->GetCGameObject_AI()->GetCurrentActionId() != ACTION_DRIVE)
         {
-            AddObjectToCosts(m_pGrid->GetCellAtPoint(pPlayer->m_cPositional.m_vPosition.m_fX, pPlayer->m_cPositional.m_vPosition.m_fY, FALSE), PATH_COST_CREATURE, PATH_COST_PLAYER_NEIGHBOUR);
+            unsigned long nCell = m_pGrid->GetCellAtPoint(pPlayer->m_cPositional.m_vPosition.m_fX, pPlayer->m_cPositional.m_vPosition.m_fY, FALSE);
+            AddObjectToCosts(nCell, PATH_COST_CREATURE, PATH_COST_PLAYER_NEIGHBOUR);
         }
     }
-
     unsigned int nIterator = 0;
-    CGameObject* pObject = g_pAppBase->m_pCampaign->m_lCreatures.GetFirst(nIterator);
+    CObjectStorageLists* pCreatures = &g_pAppBase->GetCampaign()->m_lCreatures;
+    CGameObject* pObject = pCreatures->GetFirst(nIterator);
     if (pObject)
     {
         CCreature* pCreature = pObject->AsCCreature();
@@ -2809,10 +2809,11 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
                     pCreature->GetCGameObject_AI()->GetCurrentActionId() != ACTION_JUMPTOPOINT &&
                     !pCreature->GetBit(GAMEOBJECT_BIT_NO_COLLIDE))
                 {
-                    AddObjectToCosts(m_pGrid->GetCellAtPoint(pCreature->m_cPositional.m_vPosition.m_fX, pCreature->m_cPositional.m_vPosition.m_fY, FALSE), PATH_COST_CREATURE_CELL, PATH_COST_CREATURE_NEIGHBOUR);
+                    unsigned long nCell = m_pGrid->GetCellAtPoint(pCreature->m_cPositional.m_vPosition.m_fX, pCreature->m_cPositional.m_vPosition.m_fY, FALSE);
+                    AddObjectToCosts(nCell, PATH_COST_CREATURE_CELL, PATH_COST_CREATURE_NEIGHBOUR);
                 }
             }
-            pObject = g_pAppBase->GetCampaign()->m_lCreatures.GetNext(nIterator);
+            pObject = pCreatures->GetNext(nIterator);
             if (pObject == NULL)
             {
                 break;
@@ -2825,18 +2826,19 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
     {
         CCreature* pCreature = pPathInfo->m_pCreature->AsCCreature();
         BOOL bInCombatArea = FALSE;
-        unsigned long nStartColumn = 1;
-        unsigned long nEndColumn = 0;
-        unsigned long nStartRow = 1;
-        unsigned long nEndRow = 0;
-        unsigned long nColumns = m_pGrid->m_nColumns;
         Vector vCenter;
         float fMinX = -FLT_MAX;
         float fMaxX = FLT_MAX;
         float fMinY = -FLT_MAX;
         float fMaxY = FLT_MAX;
+        unsigned long nStartColumn = 1;
+        unsigned long nEndColumn = 0;
+        unsigned long nStartRow = 1;
+        unsigned long nEndRow = 0;
+        unsigned long nColumns = m_pGrid->m_nColumns;
         unsigned long nCell;
         int nArea;
+        unsigned int nTrigger;
 
         for (nArea = 0; nArea < pCreature->m_pTriggerList->m_lTriggers.num; nArea++)
         {
@@ -2908,19 +2910,20 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
         }
         else
         {
-            unsigned int nTrigger;
-            for (CTrigger* pTrigger = (CTrigger*)g_pAppBase->m_pCampaign->GetFirst(0, OBJECT_TYPE_TRIGGER, nTrigger); pTrigger;
+            for (CTrigger* pTrigger = (CTrigger*)g_pAppBase->GetCampaign()->GetFirst(0, OBJECT_TYPE_TRIGGER, nTrigger); pTrigger;
                  pTrigger = (CTrigger*)g_pAppBase->GetCampaign()->GetNext(0, OBJECT_TYPE_TRIGGER, nTrigger))
             {
                 if (pTrigger->IsActive() && pTrigger->m_pCombatAreaInfo && !pTrigger->m_pCombatAreaInfo->m_bEnterable)
                 {
-                    nCell = m_pGrid->GetCellAtPoint(pTrigger->m_cGeometry.m_fMaxX + 0.1f, pTrigger->m_cGeometry.m_fMaxY, FALSE);
+                    float fTop = pTrigger->m_cGeometry.m_fMaxY;
+                    nCell = m_pGrid->GetCellAtPoint(pTrigger->m_cGeometry.m_fMaxX + 0.1f, fTop, FALSE);
                     if (nCell != (unsigned long)-1)
                     {
                         nEndColumn = nCell % nColumns;
                         nEndRow = nCell / nColumns;
                     }
-                    nCell = m_pGrid->GetCellAtPoint(pTrigger->m_cGeometry.m_fMinX - 0.1f, pTrigger->m_cGeometry.m_fMinY, FALSE);
+                    float fBottom = pTrigger->m_cGeometry.m_fMinY;
+                    nCell = m_pGrid->GetCellAtPoint(pTrigger->m_cGeometry.m_fMinX - 0.1f, fBottom, FALSE);
                     if (nCell != (unsigned long)-1)
                     {
                         nStartColumn = nCell % nColumns;

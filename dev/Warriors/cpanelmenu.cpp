@@ -109,8 +109,8 @@ CPanelMenu::CPanelMenu(CManagerWarriors* pManager, int bSkipIntro)
     }
 
     m_lbButtons.AddControls(lButtons, TRUE, FALSE, FALSE, TRUE);
-    CGuiExtent cListExtent(m_lbButtons.m_cExtent.m_nLeft, m_lbButtons.m_cExtent.m_nTop,
-                           m_lbButtons.m_cExtent.m_nWidth, nHeight);
+    CGuiExtent cListExtent = m_lbButtons.m_cExtent;
+    cListExtent.m_nHeight = nHeight;
     m_lbButtons.SetExtent(cListExtent);
 
     if (Kiosk || g_pAppBase->m_nMainMenuSelection < 0)
