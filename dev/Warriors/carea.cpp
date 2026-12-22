@@ -3563,28 +3563,28 @@ BOOL CArea::RestoreVisibilityGraph()
     }
     m_nRoom = m_pVisibilityGraph->m_nRoom;
     CRoom* pRoom = GetRoom(m_nRoom);
-    if (pRoom == NULL || pRoom->m_pAuroraRoom == NULL)
+    CAurRoom* pAuroraRoom = pRoom ? pRoom->m_pAuroraRoom : NULL;
+    if (pAuroraRoom)
     {
+        pRoom->m_pAuroraRoom->m_lstVisibleRooms.allocate(0);
+        for (nRoom = 0; nRoom < m_pVisibilityGraph->m_lVisibleRooms.num; nRoom++)
+        {
+            pRoom->m_pAuroraRoom->m_lstVisibleRooms.Add(m_pVisibilityGraph->m_lVisibleRooms[nRoom]);
+        }
+        pRoom->m_pAuroraRoom->m_lstWalkableRooms.allocate(0);
+        for (nRoom = 0; nRoom < m_pVisibilityGraph->m_lWalkableRooms.num; nRoom++)
+        {
+            pRoom->m_pAuroraRoom->m_lstWalkableRooms.Add(m_pVisibilityGraph->m_lWalkableRooms[nRoom]);
+        }
         delete m_pVisibilityGraph;
         m_pVisibilityGraph = NULL;
-        return FALSE;
-    }
-    pRoom->m_pAuroraRoom->m_lstVisibleRooms.allocate(0);
-    for (nRoom = 0; nRoom < m_pVisibilityGraph->m_lVisibleRooms.num; nRoom++)
-    {
-        pRoom->m_pAuroraRoom->m_lstVisibleRooms.Add(m_pVisibilityGraph->m_lVisibleRooms[nRoom]);
-    }
-    pRoom->m_pAuroraRoom->m_lstWalkableRooms.allocate(0);
-    for (nRoom = 0; nRoom < m_pVisibilityGraph->m_lWalkableRooms.num; nRoom++)
-    {
-        pRoom->m_pAuroraRoom->m_lstWalkableRooms.Add(m_pVisibilityGraph->m_lWalkableRooms[nRoom]);
+        return TRUE;
     }
     delete m_pVisibilityGraph;
     m_pVisibilityGraph = NULL;
-    return TRUE;
+    return FALSE;
 }
 
-//
 //
 //
 //
