@@ -1128,14 +1128,14 @@ struct CExoKeyFileHeader
 };
 
 
-#pragma pack(push, 1)
+#define KEYFILE_KEYENTRY_SIZE 22
 struct CExoKeyFileKeyEntry
 {
     unsigned char szResRef[16];
     unsigned short nType;
     unsigned int nId;
 };
-#pragma pack(pop)
+
 
 
 

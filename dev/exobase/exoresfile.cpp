@@ -1272,13 +1272,13 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         return FALSE;
     }
 
-    if (cHeader.nKeyCount <= 256)
+    if (cHeader.nKeyCount > 256)
     {
-        m_nTableEntries = (int)(cHeader.nKeyCount * 1.5f);
+        m_nTableEntries = (int)(cHeader.nKeyCount * 1.1f);
     }
     else
     {
-        m_nTableEntries = (int)(cHeader.nKeyCount * 1.1f);
+        m_nTableEntries = (int)(cHeader.nKeyCount * 1.5f);
     }
 
     if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
@@ -1527,8 +1527,8 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         return FALSE;
     }
 
-    CExoKeyFileKeyEntry* pKeyEntryReadBuffer =
-        (CExoKeyFileKeyEntry*)malloc(sizeof(CExoKeyFileKeyEntry) * cHeader.nKeyCount);
+    unsigned char* pKeyEntryReadBuffer =
+        (unsigned char*)malloc(KEYFILE_KEYENTRY_SIZE * cHeader.nKeyCount);
 
     //
     //
@@ -1556,19 +1556,19 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
 
     pFile->Seek((int)cHeader.nKeyTableOffset, FILE_BEGIN);
 
-    unsigned int nKeysRead = pFile->Read(pKeyEntryReadBuffer, sizeof(CExoKeyFileKeyEntry), cHeader.nKeyCount);
+    unsigned int nKeysRead = pFile->Read(pKeyEntryReadBuffer, KEYFILE_KEYENTRY_SIZE, cHeader.nKeyCount);
 
     //
     //
     //
     //
-    EXOASSERTMSG(nKeysRead / sizeof(CExoKeyFileKeyEntry) == cHeader.nKeyCount, "CExoKeyTable::AddKeyTableContents : nKeysRead != header.nKeys\n");
+    EXOASSERTMSG(nKeysRead / KEYFILE_KEYENTRY_SIZE == cHeader.nKeyCount, "CExoKeyTable::AddKeyTableContents : nKeysRead != header.nKeys\n");
 
-    unsigned char* pKeyEntry = (unsigned char*)pKeyEntryReadBuffer;
+    unsigned char* pKeyEntry = pKeyEntryReadBuffer;
+    CExoKeyFileKeyEntry cKeyEntry;
 
     for (unsigned int i = 0; i < cHeader.nKeyCount; i++)
     {
-        CExoKeyFileKeyEntry cKeyEntry;
         memcpy(cKeyEntry.szResRef, pKeyEntry, sizeof(cKeyEntry.szResRef));
         pKeyEntry += sizeof(cKeyEntry.szResRef);
         memcpy(&cKeyEntry.nType, pKeyEntry, sizeof(cKeyEntry.nType));
