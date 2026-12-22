@@ -218,6 +218,7 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
         nAttempt++;
         if (nAttempt >= MAX_MOVE_ATTEMPTS)
         {
+            vEnd = cMoveData.m_vPosition;
             cMoveData.ClearJittering();
             bReached = FALSE;
             return cMoveData.m_vPosition;
