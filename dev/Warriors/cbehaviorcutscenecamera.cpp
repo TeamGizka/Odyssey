@@ -1462,7 +1462,31 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
     CGameObject* pLastListener = g_pAppBase->GetCampaign()->GetGameObject(m_oidListener);
     CGameObject* pAxisSpeaker = g_pAppBase->GetCampaign()->GetGameObject(m_oidAxisSpeaker);
     CGameObject* pAxisListener = g_pAppBase->GetCampaign()->GetGameObject(m_oidAxisListener);
-    if ((pSpeaker == pLastSpeaker || pSpeaker == pLastListener) && (pListener == pLastSpeaker || pListener == pLastListener) && !bSameObject)
+    if (!((pSpeaker == pLastSpeaker || pSpeaker == pLastListener) && (pListener == pLastSpeaker || pListener == pLastListener)) || bSameObject)
+    {
+        if (bSameObject)
+        {
+            if (pSpeaker->GetPositional())
+            {
+                const Vector& vPosition = pSpeaker->GetCGameObject_Positional()->GetPosition();
+                vAxis = pSpeaker->GetCGameObject_Positional()->GetPosition() + normalize(pSpeaker->GetCGameObject_Positional()->GetOrientation()) * DIALOG_SHOT_AXIS_LENGTH - vPosition;
+            }
+        }
+        else
+        {
+            vAxis = pListener->GetCGameObject_Positional()->GetPosition() - pSpeaker->GetCGameObject_Positional()->GetPosition();
+        }
+        m_vShotAxis = vAxis;
+        m_oidAxisSpeaker = pSpeaker->m_oidSelf;
+        m_oidAxisListener = pListener->m_oidSelf;
+        m_nRepeatedShots = 0;
+        if (m_nLastShotType != 3)
+        {
+            m_nShotSide = 0;
+            m_nDialogSide = 0;
+        }
+    }
+    else
     {
         if ((!((pSpeaker == pLastListener && pListener == pLastSpeaker) || bReactive || m_bLastReactive || m_nRepeatedShots >= 2) || (m_nLastShotType == 0 && nShotType == 0)) && !bShotGiven)
         {
@@ -1486,39 +1510,16 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
             }
             m_nRepeatedShots = 0;
         }
-        if (pSpeaker != pAxisSpeaker)
+        if (pAxisSpeaker != pSpeaker)
         {
             bReversed = TRUE;
-        }
-    }
-    else
-    {
-        if (bSameObject)
-        {
-            if (pSpeaker->GetPositional())
-            {
-                const Vector& vPosition = pSpeaker->GetCGameObject_Positional()->GetPosition();
-                vAxis = normalize(pSpeaker->GetCGameObject_Positional()->GetOrientation()) * DIALOG_SHOT_AXIS_LENGTH + pSpeaker->GetCGameObject_Positional()->GetPosition() - vPosition;
-            }
-        }
-        else
-        {
-            vAxis = pListener->GetCGameObject_Positional()->GetPosition() - pSpeaker->GetCGameObject_Positional()->GetPosition();
-        }
-        m_vShotAxis = vAxis;
-        m_oidAxisSpeaker = pSpeaker->m_oidSelf;
-        m_oidAxisListener = pListener->m_oidSelf;
-        m_nRepeatedShots = 0;
-        if (m_nLastShotType != 3)
-        {
-            m_nShotSide = 0;
-            m_nDialogSide = 0;
         }
     }
 
     // What the shot shows lies between the body and the head
     vUp = Vector(0.0f, 0.0f, 1.0f);
-    Vector vSide = cross(vAxis, vUp) / magnitude(cross(vAxis, vUp));
+    Vector vSide;
+    vSide = cross(vAxis, vUp) / magnitude(cross(vAxis, vUp));
     float fFraction = GetShotFraction(nShotLength);
     Vector vTarget = GetBodyPosition(pSpeaker, bAnimated) * fFraction + GetHeadPosition(pSpeaker, bAnimated) * (1.0f - fFraction);
     float fRadius = GetBodyRadius(pSpeaker) * fFraction + GetHeadRadius(pSpeaker) * (1.0f - fFraction);
