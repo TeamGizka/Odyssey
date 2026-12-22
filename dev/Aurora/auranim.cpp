@@ -2704,24 +2704,33 @@ inline UVAnimVector::UVAnimVector(float f0, float f1, float f2, float f3)
 void ProceduralAnimateHierarchy(Part* pPart, float fTimeStep)
 {
     PartTriMesh* pMesh = pPart->AsPartTriMesh();
+    MdlNodeTriMesh* pNode;
     if (pMesh != 0)
     {
-        MdlNodeTriMesh* pNode = pMesh->m_pNode->AsMdlNodeTriMesh();
-        if (pNode != 0 && pNode->HasUVAnimInfo())
+        pNode = pMesh->m_pNode->AsMdlNodeTriMesh();
+    }
+    else
+    {
+        pNode = 0;
+    }
+    if (pNode != 0 && pNode->HasUVAnimInfo())
+    {
+        if (pNode->m_nTexCoord0Offset != -1 && (currentscene == 0 || !currentscene->m_lstAnimatedMeshes.Contains(pNode)))
         {
-            if (pNode->m_nTexCoord0Offset != -1 && (currentscene == 0 || !currentscene->m_lstAnimatedMeshes.Contains(pNode)))
+            F32vec4* pTexCoords = (F32vec4*)(g_pAnimTexData + (pNode->m_pVertexData->m_anOffset[2] + pNode->m_nTexCoord0Offset));
+            UVAnimVector vDirection(pNode->m_fUVDirectionX, pNode->m_fUVDirectionY, pNode->m_fUVDirectionX, pNode->m_fUVDirectionY);
+            int nCount = (pNode->m_nVertexCount + 1) >> 1;
+            if (nCount > 0)
             {
-                F32vec4* pTexCoords = (F32vec4*)(g_pAnimTexData + (pNode->m_pVertexData->m_anOffset[2] + pNode->m_nTexCoord0Offset));
-                UVAnimVector vDirection(pNode->m_fUVDirectionX, pNode->m_fUVDirectionY, pNode->m_fUVDirectionX, pNode->m_fUVDirectionY);
-                for (int nCount = (pNode->m_nVertexCount + 1) >> 1; nCount > 0; --nCount)
+                do
                 {
                     *pTexCoords = *pTexCoords + vDirection;
                     ++pTexCoords;
-                }
-                if (currentscene != 0)
-                {
-                    currentscene->m_lstAnimatedMeshes.Add(pNode);
-                }
+                } while (--nCount);
+            }
+            if (currentscene != 0)
+            {
+                currentscene->m_lstAnimatedMeshes.Add(pNode);
             }
         }
     }

@@ -8911,40 +8911,43 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
 //
 //
 //
+//
 
 // PC 0x004C1EE0
 int CCreature::ResolveTextureReplace(int nTexture)
 {
+    int bReplaced = FALSE;
     CAnimBase* pAnimBase = GetAnimBase();
-    if (!pAnimBase || !pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
+    if (pAnimBase && pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
     {
-        return FALSE;
-    }
-    if (nTexture > 0)
-    {
-        CExoString sTexture;
-        C2DA* pTextures = g_pRules->Get2DArrays()->Get2DA(TWODA_TEXTUREREPLACE);
-        EXOASSERT(pTextures);
-        Vector vColor(0.0f, 0.0f, 0.0f);
-        pTextures->GetCExoStringEntry(nTexture, "Texture", &sTexture);
-        int bReplaced = pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->SetLocalMaterial(sTexture.CStr());
-        if (bReplaced && pAnimBase->GetModel(ANIMBASE_MODEL_HEAD))
+        if (nTexture > 0)
         {
-            bReplaced = pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->SetLocalMaterial(sTexture.CStr());
+            CExoString sTexture;
+            C2DA* pTextures = g_pRules->Get2DArrays()->Get2DA(TWODA_TEXTUREREPLACE);
+            EXOASSERT(pTextures);
+            Vector vColor(0.0f, 0.0f, 0.0f);
+            pTextures->GetCExoStringEntry(nTexture, "Texture", &sTexture);
+            bReplaced = pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->SetLocalMaterial(sTexture.CStr());
+            if (bReplaced && pAnimBase->GetModel(ANIMBASE_MODEL_HEAD))
+            {
+                bReplaced = pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->SetLocalMaterial(sTexture.CStr());
+            }
+            if (bReplaced && pTextures->GetFLOATEntry(nTexture, "R", &vColor.m_fX) && pTextures->GetFLOATEntry(nTexture, "G", &vColor.m_fY) && pTextures->GetFLOATEntry(nTexture, "B", &vColor.m_fZ))
+            {
+                IlluminationSet(vColor, TEXTURE_REPLACE_DURATION);
+            }
         }
-        if (bReplaced && pTextures->GetFLOATEntry(nTexture, "R", &vColor.m_fX) && pTextures->GetFLOATEntry(nTexture, "G", &vColor.m_fY) && pTextures->GetFLOATEntry(nTexture, "B", &vColor.m_fZ))
+        else
         {
-            IlluminationSet(vColor, TEXTURE_REPLACE_DURATION);
+            pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->DeleteLocalMaterial();
+            if (pAnimBase->GetModel(ANIMBASE_MODEL_HEAD))
+            {
+                pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->DeleteLocalMaterial();
+            }
+            IlluminationRestore();
         }
-        return bReplaced;
     }
-    pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->DeleteLocalMaterial();
-    if (pAnimBase->GetModel(ANIMBASE_MODEL_HEAD))
-    {
-        pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->DeleteLocalMaterial();
-    }
-    IlluminationRestore();
-    return FALSE;
+    return bReplaced;
 }
 
 // PC 0x004C2BE0
@@ -9224,9 +9227,6 @@ BOOL CCreature::AttachAreaStuntModel()
     return bAttached;
 }
 
-//
-//
-//
 //
 //
 //
