@@ -2198,7 +2198,7 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
                             {
                                 bValidTarget = FALSE;
                             }
-                            int nValidity = pTarget->m_cTargetingSystem.GetCombatTargetValidity(pCreator, FALSE);
+                            int nValidity = pTarget->GetTargetingSystem()->GetCombatTargetValidity(pCreator, FALSE);
                             if (nValidity == TARGET_VALIDITY_FRIENDLY || (nValidity == TARGET_VALIDITY_NEUTRAL && pCreature->AsCPlayerCreature()) ||
                                 (pCreature->AsCPlayerCreature() && nValidity == TARGET_VALIDITY_NEUTRAL && pTarget->GetIsSelectedHenchman()))
                             {
@@ -2583,7 +2583,7 @@ int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pE
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pCreature->m_oidLastTarget.m_nId, pCreature->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
             if (pObject->AsCPlayerCreature())
             {
-                pObject->AsCPlayerCreature()->m_cTargetingSystem.SetMainCombatTarget(CObjectId::INVALID_ID, FALSE);
+                pObject->AsCPlayerCreature()->GetTargetingSystem()->SetMainCombatTarget(CObjectId::INVALID_ID, FALSE);
                 g_pAppBase->GetCampaign()->StartPlayerIsDeadTimer();
             }
             else if (bLoadingGame)
@@ -5484,7 +5484,7 @@ int CEffectListHandler::OnApplyEffectStealth(CGameObject* pObject, CGameEffect* 
                 nDuration = -1;
             }
             CCrustEffect::Create(nCrustEffect, pCreature->GetId(), EFFECT_LOD_NEVER, nDuration, TRUE, FALSE, TRUE);
-            pCreature->m_cTargetingSystem.m_bStealthed = TRUE;
+            pCreature->GetTargetingSystem()->m_bStealthed = TRUE;
             pCreature->SetStatus(STATUS_STEALTHED, TRUE, (unsigned long)-1, 2.0f);
         }
         nResult = STORE_EFFECT;
@@ -5520,7 +5520,7 @@ int CEffectListHandler::OnRemoveEffectStealth(CGameObject* pObject, CGameEffect*
             {
                 CCrustEffect::Finish(pCreature->GetId(), nCrustEffect, FALSE);
             }
-            pCreature->m_cTargetingSystem.m_bStealthed = FALSE;
+            pCreature->GetTargetingSystem()->m_bStealthed = FALSE;
             pCreature->SetStatus(STATUS_STEALTHED, FALSE, (unsigned long)-1, 2.0f);
             pCreature->m_pTriggerList->AddToCombatAreas(TRUE);
         }

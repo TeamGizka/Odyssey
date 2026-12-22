@@ -537,7 +537,7 @@ public:
     int m_nCurrentStyleIndex;           // +1412
     int m_nCombatState;                 // +1416
     CTargetingSystem m_cTargetingSystem; // +1420
-    CTargetingSystem* GetTargetingSystem() { return &m_cTargetingSystem; }
+    CTargetingSystem* GetTargetingSystem() { return &m_cTargetingSystem; }  // name inferred: no symbol in the Android or Mac builds
     unsigned int m_nCombatModeState;              // +1464
     unsigned int m_nCombatModeTarget;             // +1468
     unsigned long m_nCombatModeTimer;    // +1472
