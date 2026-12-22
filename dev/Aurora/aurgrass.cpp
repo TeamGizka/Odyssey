@@ -25,6 +25,8 @@ float CAurTriangleBin::m_fFarRadiusSquared = 900.0f;
 
 int rendertexturedgrass = 1;
 
+const int enablegrasswind = 1;
+
 List<CAurGrassInfo> g_GrassInfo;
 
 // PC 0x00611140
@@ -355,7 +357,7 @@ void CAurTriangleBin::CreateArrays()
 void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
 {
     WindManager* pWindManager = pScene->m_pWindManager;
-    if ((m_nFlags & GRASS_POLYS_BUILT) && currentscene->IsAnimating())
+    if ((m_nFlags & GRASS_POLYS_BUILT) && enablegrasswind && currentscene->IsAnimating())
     {
         float fTimeStep = DeltaT < AUR_GRASS_WIND_MAX_TIMESTEP ? DeltaT : AUR_GRASS_WIND_MAX_TIMESTEP;
         fTimeStep = pScene->GetEnvironmentSpeed() * fTimeStep;
@@ -388,7 +390,7 @@ void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
             vPoint = pWindManager->GetGlobalPointWind(vMiddle, fTimeStep);
             float fTopX = m_pVertices[i * 6 + 5].m_fX;
             float fTopY = m_pVertices[i * 6 + 5].m_fY;
-            float fHeightSquared = magnitudesqr((m_pVertices[i * 6 + 5] + m_pVertices[i * 6 + 2]) / 2.0f - vMiddle);
+            float fHeightSquared = magnitudesqr((m_pVertices[i * 6 + 2] + m_pVertices[i * 6 + 5]) / 2.0f - vMiddle);
             if (fHeightSquared < 1.0f)
             {
                 vWind *= fHeightSquared;
@@ -397,8 +399,8 @@ void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
             vSpringDist.m_fY = fBottomY - fTopY;
             vSpringDist.m_fZ = 0.0f;
             vForceDirection = vWind;
-            vForceDirection += vPoint;
             vForceDirection += vSpringDist;
+            vForceDirection += vPoint;
             if (vForceDirection.m_fX != 0.0f || vForceDirection.m_fY != 0.0f || vForceDirection.m_fZ != 0.0f)
             {
                 float fX = vForceDirection.m_fX * fStiffness * fTimeStep + fTopX;
