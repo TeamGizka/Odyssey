@@ -700,7 +700,6 @@ public:
 //
 //
 //
-//
 ///////////////////////////////////////////////////////////////////////////////
 //  CExoLocString
 ///////////////////////////////////////////////////////////////////////////////
@@ -740,6 +739,7 @@ public:
         m_dwStringRef = dwStringRef;
         m_sString = "";
     }
+    void SetTlkFlags(int nTlkFlags) { m_nTlkFlags = nTlkFlags; }
     int QuickCompare(const CExoLocString& lsString) const;
     CExoString GetString(unsigned char nGender) const;
     CExoString GetSound(unsigned char nGender) const;

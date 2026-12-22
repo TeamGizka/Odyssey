@@ -260,7 +260,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
         m_pEntries[i].m_nSpeakerIndex = pGFF->ReadFieldINT(&cEntry, "SpeakerIndex", bSuccess, CONVERSATION_INDEX_OWNER);
         m_pEntries[i].m_nListenerIndex = pGFF->ReadFieldINT(&cEntry, "ListenerIndex", bSuccess, CONVERSATION_INDEX_PLAYER);
         m_pEntries[i].m_lsText = pGFF->ReadFieldCExoLocString(&cEntry, "Text", bSuccess, CExoLocString());
-        m_pEntries[i].m_lsText.m_nTlkFlags = 0;
+        m_pEntries[i].m_lsText.SetTlkFlags(0);
         m_pEntries[i].m_sScriptEntry = pGFF->ReadFieldCResRef(&cEntry, "ScriptEntry", bSuccess, "").GetResRefStr();
         m_pEntries[i].m_sScriptCamEntry = pGFF->ReadFieldCResRef(&cEntry, "ScriptCamEntry", bSuccess, "camscrentdef").GetResRefStr();
         m_pEntries[i].m_sCameraEntry = pGFF->ReadFieldCExoString(&cEntry, "CameraEntry", bSuccess, "").LowerCase();
@@ -318,7 +318,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
             pGFF->GetListElement(&cEntry, &lList, i);
             m_pReplies[i].m_lsText =
                 pGFF->ReadFieldCExoLocString(&cEntry, "Text", bSuccess, CExoLocString());
-            m_pReplies[i].m_lsText.m_nTlkFlags = 0;
+            m_pReplies[i].m_lsText.SetTlkFlags(0);
             m_pReplies[i].m_sScript =
                 pGFF->ReadFieldCResRef(&cEntry, "Script", bSuccess, "").GetResRefStr();
             m_pReplies[i].m_nAnimation =
