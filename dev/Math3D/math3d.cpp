@@ -1015,9 +1015,10 @@ Vector PutPointInsideTriangle(const Vector& vPoint, const Vector* pTriangle,
     avEdges[1] = pTriangle[2] - pTriangle[1];
     avEdges[2] = pTriangle[0] - pTriangle[2];
 
-    pfSides[0] = cross(avEdges[0], vPoint - pTriangle[0]) * vNormal;
-    pfSides[1] = cross(avEdges[1], vPoint - pTriangle[1]) * vNormal;
-    pfSides[2] = cross(avEdges[2], vPoint - pTriangle[2]) * vNormal;
+    for (int i = 0; i < 3; i++)
+    {
+        pfSides[i] = cross(avEdges[i], vPoint - pTriangle[i]) * vNormal;
+    }
 
     if (pfSides[0] >= 0.0f && pfSides[1] >= 0.0f && pfSides[2] >= 0.0f)
     {
