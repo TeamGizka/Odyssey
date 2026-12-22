@@ -2,7 +2,7 @@
 // PC 0x0041FF20 GOG 0x0041FF30 Xbox 0x00161310
 CRes2DA::CRes2DA()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_n2DASize = 0;
     m_p2DAData = 0;
     m_p2DAHeader = 0;
@@ -32,12 +32,12 @@ unsigned long CRes2DA::Get2DASize()
 // Dead code: not in the PC executable
 BOOL CRes2DA::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 // PC 0x0041FF60 GOG 0x0041FF70 Xbox 0x00161350
 BOOL CRes2DA::OnResourceFreed()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_n2DASize = 0;
     m_p2DAData = 0;
     m_p2DAHeader = 0;
@@ -53,7 +53,7 @@ BOOL CRes2DA::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bServiced != FALSE)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
@@ -77,6 +77,6 @@ BOOL CRes2DA::OnResourceServiced()
     }
 
     m_p2DAData = pData + 2;
-    m_bServiced = TRUE;
+    m_bLoaded = TRUE;
     return TRUE;
 }

@@ -267,7 +267,7 @@ void CSWGuiOptionsMouse::HandleInputEvent(int nEvent, int nState)
                 CSWGuiButtonToggle* pToggle =
                     m_pActiveControl->AsButtonToggle();
                 m_pActiveControl->AsButtonToggle()->SetToggled(
-                    !pToggle->m_bToggled);
+                    !pToggle->m_bIsSelected);
             }
             break;
         case 57:
@@ -392,7 +392,7 @@ void CSWGuiOptionsFeedback::HandleInputEvent(int nEvent, int nState)
                 CSWGuiButtonToggle* pToggle =
                     m_pActiveControl->AsButtonToggle();
                 m_pActiveControl->AsButtonToggle()->SetToggled(
-                    !pToggle->m_bToggled);
+                    !pToggle->m_bIsSelected);
             }
             break;
         case 57:
@@ -513,25 +513,25 @@ void CSWGuiOptionsFeedback::SetUpOptions()
 #ifdef _XBOX
         unsigned BOOL bHide = pOptions->m_bHideUnequippable;
         CSWGuiButtonToggle* pToggle0 = m_aCheckboxes[0].AsButtonToggle();
-        pToggle0->m_bToggled = bHide;
+        pToggle0->m_bIsSelected = bHide;
         unsigned BOOL bTutorial = pOptions->m_bTutorialPopups;
         CSWGuiButtonToggle* pToggle1 = m_aCheckboxes[1].AsButtonToggle();
-        pToggle1->m_bToggled = bTutorial;
+        pToggle1->m_bIsSelected = bTutorial;
         unsigned BOOL bSubtitles = pOptions->m_bSubtitles;
         CSWGuiButtonToggle* pToggle2 = m_aCheckboxes[2].AsButtonToggle();
-        pToggle2->m_bToggled = bSubtitles;
+        pToggle2->m_bIsSelected = bSubtitles;
         unsigned BOOL bMiniMap = pOptions->m_bMiniMap;
         CSWGuiButtonToggle* pToggle3 = m_aCheckboxes[3].AsButtonToggle();
-        pToggle3->m_bToggled = bMiniMap;
+        pToggle3->m_bIsSelected = bMiniMap;
         unsigned BOOL bFloaty = pOptions->m_bShowFloaty;
         CSWGuiButtonToggle* pToggle5 = m_aCheckboxes[5].AsButtonToggle();
-        pToggle5->m_bToggled = bFloaty;
+        pToggle5->m_bIsSelected = bFloaty;
         unsigned BOOL bRumble = pOptions->m_bFloatingNumbers;
         CSWGuiButtonToggle* pToggle4 = m_aCheckboxes[4].AsButtonToggle();
-        pToggle4->m_bToggled = bRumble;
+        pToggle4->m_bIsSelected = bRumble;
         unsigned BOOL bSummary = pOptions->m_bStatusSummary;
         CSWGuiButtonToggle* pToggle6 = m_aCheckboxes[6].AsButtonToggle();
-        pToggle6->m_bToggled = bSummary;
+        pToggle6->m_bIsSelected = bSummary;
 #else
         CSWGuiControl* pControl;
         CSWGuiButtonToggle* pToggle;
@@ -539,35 +539,35 @@ void CSWGuiOptionsFeedback::SetUpOptions()
         pControl = m_lbOptions.GetControl(0);
         bValue = pOptions->m_bHideUnequippable;
         pToggle = pControl->AsButtonToggle();
-        pToggle->m_bToggled = bValue;
+        pToggle->m_bIsSelected = bValue;
         pControl = m_lbOptions.GetControl(1);
         bValue = (pOptions->m_bTutorialPopups != 0);
         pToggle = pControl->AsButtonToggle();
-        pToggle->m_bToggled = bValue;
+        pToggle->m_bIsSelected = bValue;
         pControl = m_lbOptions.GetControl(2);
         bValue = (pOptions->m_bSubtitles != 0);
         pToggle = pControl->AsButtonToggle();
-        pToggle->m_bToggled = bValue;
+        pToggle->m_bIsSelected = bValue;
         pControl = m_lbOptions.GetControl(3);
         bValue = (pOptions->m_bMiniMap != 0);
         pToggle = pControl->AsButtonToggle();
-        pToggle->m_bToggled = bValue;
+        pToggle->m_bIsSelected = bValue;
         pControl = m_lbOptions.GetControl(4);
         bValue = (pOptions->m_bFloatingNumbers != 0);
         pToggle = pControl->AsButtonToggle();
-        pToggle->m_bToggled = bValue;
+        pToggle->m_bIsSelected = bValue;
         pControl = m_lbOptions.GetControl(5);
         bValue = (pOptions->m_bStatusSummary != 0);
         pToggle = pControl->AsButtonToggle();
-        pToggle->m_bToggled = bValue;
+        pToggle->m_bIsSelected = bValue;
         pControl = m_lbOptions.GetControl(6);
         bValue = (pOptions->m_bHideInGameGUI != 0);
         pToggle = pControl->AsButtonToggle();
-        pToggle->m_bToggled = bValue;
+        pToggle->m_bIsSelected = bValue;
         pControl = m_lbOptions.GetControl(7);
         bValue = (pOptions->m_bEnableTooltips != 0);
         pToggle = pControl->AsButtonToggle();
-        pToggle->m_bToggled = bValue;
+        pToggle->m_bIsSelected = bValue;
 #endif
     }
 }
@@ -764,10 +764,10 @@ void CSWGuiOptionsGraphics::SetUpOptions()
         }
         int nShadows = pOptions->m_nShadows;
         CSWGuiButtonToggle* pToggle = m_cbShadows.AsButtonToggle();
-        pToggle->m_bToggled = nShadows;
+        pToggle->m_bIsSelected = nShadows;
         int nGrass = pOptions->m_nGrass;
         pToggle = m_cbGrass.AsButtonToggle();
-        pToggle->m_bToggled = nGrass;
+        pToggle->m_bIsSelected = nGrass;
     }
 }
 // PC 0x0074E470 GOG 0x0074EA10
@@ -1031,12 +1031,12 @@ void CSWGuiOptionsGraphicsAdvanced::SetUpOptions()
             int nFrameBuffer = pOptions->m_nFrameBuffer;
             m_bFrameBuffer = nFrameBuffer;
             CSWGuiButtonToggle* pToggle = m_cbFrameBuffer.AsButtonToggle();
-            pToggle->m_bToggled = nFrameBuffer;
+            pToggle->m_bIsSelected = nFrameBuffer;
         }
         else
         {
             CSWGuiButtonToggle* pToggle = m_cbFrameBuffer.AsButtonToggle();
-            pToggle->m_bToggled = 0;
+            pToggle->m_bIsSelected = 0;
             m_cbFrameBuffer.SetEnabled(0);
             m_bFrameBuffer = FALSE;
         }
@@ -1047,19 +1047,19 @@ void CSWGuiOptionsGraphicsAdvanced::SetUpOptions()
             int nSoftShadows = pOptions->m_nSoftShadows;
             m_bSoftShadows = nSoftShadows;
             CSWGuiButtonToggle* pToggle = m_cbSoftShadows.AsButtonToggle();
-            pToggle->m_bToggled = nSoftShadows;
+            pToggle->m_bIsSelected = nSoftShadows;
         }
         else
         {
             CSWGuiButtonToggle* pToggle = m_cbSoftShadows.AsButtonToggle();
-            pToggle->m_bToggled = 0;
+            pToggle->m_bIsSelected = 0;
             m_cbSoftShadows.SetEnabled(0);
             m_bSoftShadows = FALSE;
         }
         int nVSync = pOptions->m_nVSync;
         m_bVSync = nVSync;
         CSWGuiButtonToggle* pToggle = m_cbVSync.AsButtonToggle();
-        pToggle->m_bToggled = nVSync;
+        pToggle->m_bIsSelected = nVSync;
         m_nAntiAlias = pOptions->m_nAntiAlias;
         m_nTexQual = pOptions->m_nTexQual;
     }
@@ -1473,7 +1473,7 @@ void CSWGuiOptionsSoundAdvanced::SetUpOptions()
         BOOL bForceSoftware = pOptions->m_nEAXFlags;
         m_bForceSoftware = bForceSoftware;
         CSWGuiButtonToggle* pToggle = m_cbForceSoftware.AsButtonToggle();
-        pToggle->m_bToggled = bForceSoftware;
+        pToggle->m_bIsSelected = bForceSoftware;
         EnableEAXControls(pOptions->m_nEAXFlags == 0);
     }
     m_bChanged = 0;
@@ -1608,7 +1608,7 @@ void CSWGuiOptionsCheckbox::Draw(float fElapsed)
     {
         pParams = &m_cText.m_cParams;
         pParams->SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
-        pParams->m_bHilightText = 1;
+        pParams->m_bPulsing = 1;
     }
 #ifndef _XBOX
     else if (!m_bHilightOnOver)
@@ -1620,7 +1620,7 @@ void CSWGuiOptionsCheckbox::Draw(float fElapsed)
     {
         pParams = &m_cText.m_cParams;
         pParams->SetColor(CGuiInGame::COLOR_NEW_TEXT);
-        pParams->m_bHilightText = 0;
+        pParams->m_bPulsing = 0;
     }
     CSWGuiButtonToggle::Draw(fElapsed);
 }
@@ -1749,25 +1749,25 @@ CSWGuiOptionsFeedback::CSWGuiOptionsFeedback(CSWGuiManager* pManager)
     {
         unsigned BOOL bHide = pOptions->m_bHideUnequippable;
         CSWGuiButtonToggle* pToggle0 = m_aCheckboxes[0].AsButtonToggle();
-        pToggle0->m_bToggled = bHide;
+        pToggle0->m_bIsSelected = bHide;
         unsigned BOOL bTutorial = pOptions->m_bTutorialPopups;
         CSWGuiButtonToggle* pToggle1 = m_aCheckboxes[1].AsButtonToggle();
-        pToggle1->m_bToggled = bTutorial;
+        pToggle1->m_bIsSelected = bTutorial;
         unsigned BOOL bSubtitles = pOptions->m_bSubtitles;
         CSWGuiButtonToggle* pToggle2 = m_aCheckboxes[2].AsButtonToggle();
-        pToggle2->m_bToggled = bSubtitles;
+        pToggle2->m_bIsSelected = bSubtitles;
         unsigned BOOL bMiniMap = pOptions->m_bMiniMap;
         CSWGuiButtonToggle* pToggle3 = m_aCheckboxes[3].AsButtonToggle();
-        pToggle3->m_bToggled = bMiniMap;
+        pToggle3->m_bIsSelected = bMiniMap;
         unsigned BOOL bFloaty = pOptions->m_bShowFloaty;
         CSWGuiButtonToggle* pToggle5 = m_aCheckboxes[5].AsButtonToggle();
-        pToggle5->m_bToggled = bFloaty;
+        pToggle5->m_bIsSelected = bFloaty;
         unsigned BOOL bRumble = pOptions->m_bFloatingNumbers;
         CSWGuiButtonToggle* pToggle4 = m_aCheckboxes[4].AsButtonToggle();
-        pToggle4->m_bToggled = bRumble;
+        pToggle4->m_bIsSelected = bRumble;
         unsigned BOOL bSummary = pOptions->m_bStatusSummary;
         CSWGuiButtonToggle* pToggle6 = m_aCheckboxes[6].AsButtonToggle();
-        pToggle6->m_bToggled = bSummary;
+        pToggle6->m_bIsSelected = bSummary;
     }
 #else
     StartLoadFromLayout("optfeedback_p");
@@ -1830,7 +1830,7 @@ void CSWGuiOptionsMouse::SetUpOptions()
         m_sldMouseSen.AsSlider()->SetCurValue(nSensitivity);
         BOOL bReverse = pOptions->m_bReverseMouseButtons;
         CSWGuiButtonToggle* pToggle = m_cbRevButtons.AsButtonToggle();
-        pToggle->m_bToggled = bReverse;
+        pToggle->m_bIsSelected = bReverse;
     }
 }
 // PC 0x0074F940 GOG 0x0074F970

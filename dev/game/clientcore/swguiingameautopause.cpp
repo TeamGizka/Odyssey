@@ -18,32 +18,32 @@ void CSWGuiInGameAutoPause::SetupOptions()
     {
         unsigned int bEndOfCombatRound = pOptions->m_bAutopauseEndOfCombatRound;
         CSWGuiButtonToggle* pToggle0 = m_aCheckboxes[0].AsButtonToggle();
-        pToggle0->m_bToggled = bEndOfCombatRound;
+        pToggle0->m_bIsSelected = bEndOfCombatRound;
         unsigned int bEnemySighted = pOptions->m_bAutopauseEnemySighted;
         CSWGuiButtonToggle* pToggle1 = m_aCheckboxes[1].AsButtonToggle();
-        pToggle1->m_bToggled = bEnemySighted;
+        pToggle1->m_bIsSelected = bEnemySighted;
         unsigned int bMineSighted = pOptions->m_bAutopauseMineSighted;
         CSWGuiButtonToggle* pToggle2 = m_aCheckboxes[2].AsButtonToggle();
-        pToggle2->m_bToggled = bMineSighted;
+        pToggle2->m_bIsSelected = bMineSighted;
         unsigned int bPartyKilled = pOptions->m_bAutopausePartyKilled;
         CSWGuiButtonToggle* pToggle3 = m_aCheckboxes[3].AsButtonToggle();
-        pToggle3->m_bToggled = bPartyKilled;
+        pToggle3->m_bIsSelected = bPartyKilled;
         unsigned int bActionMenu = pOptions->m_bAutopauseActionMenu;
         CSWGuiButtonToggle* pToggle4 = m_aCheckboxes[4].AsButtonToggle();
-        pToggle4->m_bToggled = bActionMenu;
+        pToggle4->m_bIsSelected = bActionMenu;
 #ifdef _XBOX
         unsigned int bVertMenu = pOptions->m_bPauseVertMenu;
         CSWGuiButtonToggle* pToggleVert = m_aCheckboxes[5].AsButtonToggle();
-        pToggleVert->m_bToggled = bVertMenu;
+        pToggleVert->m_bIsSelected = bVertMenu;
         unsigned int bNewTargetSelected =
             pOptions->m_bAutopauseNewTargetSelected;
         CSWGuiButtonToggle* pToggle6 = m_aCheckboxes[6].AsButtonToggle();
-        pToggle6->m_bToggled = bNewTargetSelected;
+        pToggle6->m_bIsSelected = bNewTargetSelected;
 #else
         unsigned int bNewTargetSelected =
             pOptions->m_bAutopauseNewTargetSelected;
         CSWGuiButtonToggle* pToggle5 = m_aCheckboxes[5].AsButtonToggle();
-        pToggle5->m_bToggled = bNewTargetSelected;
+        pToggle5->m_bIsSelected = bNewTargetSelected;
 #endif
     }
 }
@@ -55,23 +55,23 @@ void CSWGuiInGameAutoPause::SaveOptions()
     if (pOptions != 0)
     {
         pOptions->m_bAutopauseEndOfCombatRound =
-            m_aCheckboxes[0].AsButtonToggle()->m_bToggled;
+            m_aCheckboxes[0].AsButtonToggle()->m_bIsSelected;
         pOptions->m_bAutopauseEnemySighted =
-            m_aCheckboxes[1].AsButtonToggle()->m_bToggled;
+            m_aCheckboxes[1].AsButtonToggle()->m_bIsSelected;
         pOptions->m_bAutopauseMineSighted =
-            m_aCheckboxes[2].AsButtonToggle()->m_bToggled;
+            m_aCheckboxes[2].AsButtonToggle()->m_bIsSelected;
         pOptions->m_bAutopausePartyKilled =
-            m_aCheckboxes[3].AsButtonToggle()->m_bToggled;
+            m_aCheckboxes[3].AsButtonToggle()->m_bIsSelected;
         pOptions->m_bAutopauseActionMenu =
-            m_aCheckboxes[4].AsButtonToggle()->m_bToggled;
+            m_aCheckboxes[4].AsButtonToggle()->m_bIsSelected;
 #ifdef _XBOX
         pOptions->m_bPauseVertMenu =
-            m_aCheckboxes[5].AsButtonToggle()->m_bToggled;
+            m_aCheckboxes[5].AsButtonToggle()->m_bIsSelected;
         pOptions->m_bAutopauseNewTargetSelected =
-            m_aCheckboxes[6].AsButtonToggle()->m_bToggled;
+            m_aCheckboxes[6].AsButtonToggle()->m_bIsSelected;
 #else
         pOptions->m_bAutopauseNewTargetSelected =
-            m_aCheckboxes[5].AsButtonToggle()->m_bToggled;
+            m_aCheckboxes[5].AsButtonToggle()->m_bIsSelected;
 #endif
     }
 }
@@ -104,7 +104,7 @@ void CSWGuiInGameAutoPause::HandleInputEvent(int nEvent, int nState)
                 CSWGuiButtonToggle* pToggle =
                     m_pActiveControl->AsButtonToggle();
                 m_pActiveControl->AsButtonToggle()->SetToggled(
-                    !pToggle->m_bToggled);
+                    !pToggle->m_bIsSelected);
             }
             break;
         }

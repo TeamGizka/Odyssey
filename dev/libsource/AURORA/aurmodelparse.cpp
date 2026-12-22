@@ -2115,11 +2115,11 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
         if (stricmp("bmin", firstword(sField)) == 0)
             Parse(sField + 4, m_vMinimum);
         if (stricmp("bmax", firstword(sField)) == 0)
-            Parse(sField + 4, m_vMaximum);
+            Parse(sField + 4, m_vBMax);
         if (stricmp("vertexindicescount", firstword(sField)) == 0)
             Parse<int>(sField + 18, m_lstIndexCounts);
         if (stricmp("leftoverfaces", firstword(sField)) == 0)
-            Parse<unsigned int>(sField + 13, m_lstTriangleIndices);
+            Parse<unsigned int>(sField + 13, m_lstLeftoverFaces);
         if (stricmp("vertexindices", firstword(sField)) == 0)
             Parse<unsigned int*>(sField + 13, m_lstIndexArrays);
         if (stricmp("lightmapped", firstword(sField)) == 0)

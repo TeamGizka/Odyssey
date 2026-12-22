@@ -6414,7 +6414,7 @@ BOOL CSWCCreature::SetPrecalculatedPosition(const Vector& vPosition)
     if (IsDriveAnimationBlocked())
         return TRUE;
 
-    float fDistance = pServerCreature->GetPathfindInformation()->m_fStepScale;
+    float fDistance = pServerCreature->GetPathfindInformation()->m_fPersonalSpace;
     CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
     Vector vDirection = normalize(vPosition - m_vPosition);
     int nResult = CSWSArea::DIRECT_LINE_BLOCKED_ROOM;

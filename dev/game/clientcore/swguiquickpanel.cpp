@@ -68,17 +68,17 @@ void CSWGuiQuickPanel::SetState(int nState)
             m_btnStep[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
             m_btnStep[i].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
             CSWGuiTextParams* pParams = &m_lblNumber[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 1;
+            pParams->m_bPulsing = 1;
             pParams = &m_btnStep[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 1;
+            pParams->m_bPulsing = 1;
         }
         else
         {
             m_lblHilight[i].SetActive(0);
             CSWGuiTextParams* pParams = &m_lblNumber[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 0;
+            pParams->m_bPulsing = 0;
             pParams = &m_btnStep[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 0;
+            pParams->m_bPulsing = 0;
             if (i < m_nState)
             {
                 m_lblNumber[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
@@ -164,7 +164,7 @@ void CSWGuiQuickPanel::CancelledByChild()
     m_btnStep[m_nState].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
     CSWGuiButton* pButton = &m_btnStep[m_nState];
     CSWGuiTextParams* pParams = &pButton->m_cText.m_cParams;
-    pParams->m_bHilightText = 1;
+    pParams->m_bPulsing = 1;
 }
 // PC 0x00761110 GOG 0x00760F80 Xbox 0x0013BB90
 void CSWGuiQuickPanel::PortraitCreationCompleted()

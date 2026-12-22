@@ -134,7 +134,7 @@ public:
         TYPE_STRING = 3
     };
 
-    char m_szIdentifier[22];
+    char m_szName[22];
     unsigned short m_nIndex : 14;
     unsigned short m_nType : 2;
 };

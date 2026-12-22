@@ -103,7 +103,7 @@ public:
     float m_fAlpha;
     Vector m_vOriginalColor;
     unsigned long m_nAlignment : 6;
-    unsigned long m_bHilightText : 1;
+    unsigned long m_bPulsing : 1;
 #ifndef _XBOX
     char m_szBaseFont[20];
 #endif

@@ -656,9 +656,9 @@ void MdlNodeTriMesh::ProcessVerts()  // Xbox 0x002ADCB0
         m_vMinimum.m_fX = min(m_vMinimum.m_fX, vPosition.m_fX);
         m_vMinimum.m_fY = min(m_vMinimum.m_fY, vPosition.m_fY);
         m_vMinimum.m_fZ = min(m_vMinimum.m_fZ, vPosition.m_fZ);
-        m_vMaximum.m_fX = max(m_vMaximum.m_fX, vPosition.m_fX);
-        m_vMaximum.m_fY = max(m_vMaximum.m_fY, vPosition.m_fY);
-        m_vMaximum.m_fZ = max(m_vMaximum.m_fZ, vPosition.m_fZ);
+        m_vBMax.m_fX = max(m_vBMax.m_fX, vPosition.m_fX);
+        m_vBMax.m_fY = max(m_vBMax.m_fY, vPosition.m_fY);
+        m_vBMax.m_fZ = max(m_vBMax.m_fZ, vPosition.m_fZ);
         vCenter += vPosition;
     }
     m_vSphereCenter = vCenter / (float)m_pPostProcess->m_lPositions.m_nCount;
@@ -1201,19 +1201,19 @@ void MdlNodeTriMesh::BuildVertexIndices()
             if (nSize < minstripsize)
             {
                 for (nIndex = 0; nIndex < 3; nIndex++)
-                    m_lstTriangleIndices.Add(lstStrips[nStrip][nIndex]);
+                    m_lstLeftoverFaces.Add(lstStrips[nStrip][nIndex]);
                 for (nIndex = 3; nIndex < lstStrips[nStrip].m_nCount; nIndex++)
                 {
                     int nWinding = nIndex % 2;
                     if (nWinding)
                     {
                         for (nCorner = nIndex; nCorner >= nIndex - 2; nCorner--)
-                            m_lstTriangleIndices.Add(lstStrips[nStrip][nCorner]);
+                            m_lstLeftoverFaces.Add(lstStrips[nStrip][nCorner]);
                     }
                     else
                     {
                         for (nCorner = nIndex - 2; nCorner <= nIndex; nCorner++)
-                            m_lstTriangleIndices.Add(lstStrips[nStrip][nCorner]);
+                            m_lstLeftoverFaces.Add(lstStrips[nStrip][nCorner]);
                     }
                 }
             }
@@ -1227,7 +1227,7 @@ void MdlNodeTriMesh::BuildVertexIndices()
             }
         }
         for (nIndex = 0; nIndex < lstStrips[lstStrips.m_nCount - 1].m_nCount; nIndex++)
-            m_lstTriangleIndices.Add(lstStrips[lstStrips.m_nCount - 1][nIndex]);
+            m_lstLeftoverFaces.Add(lstStrips[lstStrips.m_nCount - 1][nIndex]);
         m_nPrimitiveType = Aurora::PRIMITIVE_TRIANGLE_STRIP;
     }
     else
@@ -1260,17 +1260,17 @@ void MdlNodeTriMesh::BuildVertexIndices()
             delete[] m_lstIndexArrays[nStrip];
         }
         GLRender::RequestPool(Aurora::POOL_INDEX,
-            m_lstTriangleIndices.m_nCount * sizeof(unsigned short),
+            m_lstLeftoverFaces.m_nCount * sizeof(unsigned short),
             RequestPoolManager::POOL_STATIC, 0, &m_nAuxIndexPool);
         unsigned long nTrianglePool = m_nAuxIndexPool;
         unsigned short* pIndices = (unsigned short*)GLRender::LockPool(
             nTrianglePool, 0, 0, RequestPoolManager::POOL_LOCK_WRITE);
-        for (nIndex = 0; nIndex < m_lstTriangleIndices.m_nCount; nIndex++)
-            pIndices[nIndex] = m_lstTriangleIndices[nIndex];
+        for (nIndex = 0; nIndex < m_lstLeftoverFaces.m_nCount; nIndex++)
+            pIndices[nIndex] = m_lstLeftoverFaces[nIndex];
         GLRender::UnlockPool(m_nAuxIndexPool);
-        m_nAuxIndexCount = m_lstTriangleIndices.m_nCount;
+        m_nAuxIndexCount = m_lstLeftoverFaces.m_nCount;
         m_lstIndexArrays.SetSize(0);
-        m_lstTriangleIndices.SetSize(0);
+        m_lstLeftoverFaces.SetSize(0);
     }
     else
     {
@@ -1325,7 +1325,7 @@ void MdlNodeTriMesh::InternalPostProcess()
 #endif
             m_vMinimum = m_vMinimum;
             m_nPositionOffset = 0;
-            m_vMaximum = m_vMaximum;
+            m_vBMax = m_vBMax;
             m_vSphereCenter = m_vSphereCenter;
             m_vDiffuse = m_vDiffuse;
             m_nNormalOffset = sizeof(Vector);

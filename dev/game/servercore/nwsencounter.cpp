@@ -65,12 +65,12 @@ void CSWSEncounter::PadOutCreatureCount(CEncounterListEntry* pEntries,
             {
                 CExoString sResRef;
 
-                m_pSpawnEntries[nEntry].m_cResRef.CopyToString(sResRef);
-                if (m_pSpawnEntries[nEntry].m_fSpawnPoolCost > fCost &&
-                    (m_pSpawnEntries[nEntry].m_bSingleSpawn == FALSE ||
-                     m_pSpawnEntries[nEntry].m_bSpawned == 0))
+                m_pEncounterList[nEntry].m_cResRef.CopyToString(sResRef);
+                if (m_pEncounterList[nEntry].m_fSpawnPoolCost > fCost &&
+                    (m_pEncounterList[nEntry].m_bSingleSpawn == FALSE ||
+                     m_pEncounterList[nEntry].m_bSpawned == 0))
                 {
-                    fCost = m_pSpawnEntries[nEntry].m_fSpawnPoolCost;
+                    fCost = m_pEncounterList[nEntry].m_fSpawnPoolCost;
                     break;
                 }
             }
@@ -88,7 +88,7 @@ void CSWSEncounter::PadOutCreatureCount(CEncounterListEntry* pEntries,
         nSingles = 0;
         for (nIndex = 0; nIndex < m_nSpawnEntryCount; nIndex++)
         {
-            if (m_pSpawnEntries[nIndex].m_fSpawnPoolCost == fCost)
+            if (m_pEncounterList[nIndex].m_fSpawnPoolCost == fCost)
             {
                 if (bFirst == TRUE)
                 {
@@ -96,11 +96,11 @@ void CSWSEncounter::PadOutCreatureCount(CEncounterListEntry* pEntries,
                     bFirst = FALSE;
                 }
                 nLast = nIndex;
-                if (m_pSpawnEntries[nIndex].m_bSingleSpawn == TRUE)
+                if (m_pEncounterList[nIndex].m_bSingleSpawn == TRUE)
                 {
                     nSingles++;
                 }
-                m_pSpawnEntries[nIndex].m_bSelected = 0;
+                m_pEncounterList[nIndex].m_bSelected = 0;
             }
         }
         int nRange = nLast - nFirst + 1;
@@ -109,21 +109,21 @@ void CSWSEncounter::PadOutCreatureCount(CEncounterListEntry* pEntries,
         while (1)
         {
             nPicked = nFirst + rand() % nRange;
-            if (m_pSpawnEntries[nPicked].m_bSingleSpawn == FALSE ||
-                m_pSpawnEntries[nPicked].m_bSpawned == 0)
+            if (m_pEncounterList[nPicked].m_bSingleSpawn == FALSE ||
+                m_pEncounterList[nPicked].m_bSpawned == 0)
             {
-                pEntries[nCount].m_cResRef = m_pSpawnEntries[nPicked].m_cResRef;
+                pEntries[nCount].m_cResRef = m_pEncounterList[nPicked].m_cResRef;
                 pEntries[nCount].m_fSpawnPoolCost =
-                    m_pSpawnEntries[nPicked].m_fSpawnPoolCost;
+                    m_pEncounterList[nPicked].m_fSpawnPoolCost;
                 pEntries[nCount++].m_fChallengeRating =
-                    m_pSpawnEntries[nPicked].m_fChallengeRating;
-                m_pSpawnEntries[nPicked].m_bSpawned = 1;
+                    m_pEncounterList[nPicked].m_fChallengeRating;
+                m_pEncounterList[nPicked].m_bSpawned = 1;
                 nRemaining--;
             }
-            if (m_pSpawnEntries[nPicked].m_bSelected == 0)
+            if (m_pEncounterList[nPicked].m_bSelected == 0)
             {
                 nUsed++;
-                m_pSpawnEntries[nPicked].m_bSelected = 1;
+                m_pEncounterList[nPicked].m_bSelected = 1;
             }
             if (nRange == nSingles && nUsed == nSingles)
             {
@@ -176,20 +176,20 @@ void CSWSEncounter::AddCreaturesToSpawnList(CEncounterListEntry* pEntries,
             {
                 break;
             }
-            while (m_pSpawnEntries[i].m_fSpawnPoolCost <= fPoints &&
-                   m_pSpawnEntries[i].m_fSpawnPoolCost <= fMaxCost &&
+            while (m_pEncounterList[i].m_fSpawnPoolCost <= fPoints &&
+                   m_pEncounterList[i].m_fSpawnPoolCost <= fMaxCost &&
                    nCount < m_nMaxCreatures &&
-                   (!m_pSpawnEntries[i].m_bSingleSpawn ||
-                    !m_pSpawnEntries[i].m_bSpawned))
+                   (!m_pEncounterList[i].m_bSingleSpawn ||
+                    !m_pEncounterList[i].m_bSpawned))
             {
-                pEntries[nCount].m_cResRef = m_pSpawnEntries[i].m_cResRef;
+                pEntries[nCount].m_cResRef = m_pEncounterList[i].m_cResRef;
                 pEntries[nCount].m_fSpawnPoolCost =
-                    m_pSpawnEntries[i].m_fSpawnPoolCost;
+                    m_pEncounterList[i].m_fSpawnPoolCost;
                 pEntries[nCount].m_fChallengeRating =
-                    m_pSpawnEntries[i].m_fChallengeRating;
-                m_pSpawnEntries[i].m_bSpawned = 1;
+                    m_pEncounterList[i].m_fChallengeRating;
+                m_pEncounterList[i].m_bSpawned = 1;
                 nCount++;
-                fPoints -= m_pSpawnEntries[i].m_fSpawnPoolCost;
+                fPoints -= m_pEncounterList[i].m_fSpawnPoolCost;
             }
         }
     }
@@ -760,7 +760,7 @@ void CSWSEncounter::BuildInitialSpawnList(CEncounterListEntry* pEntries,
 
         for (nIndex = 0; nIndex < m_nSpawnEntryCount; nIndex++)
         {
-            cEntry = m_pSpawnEntries[nIndex];
+            cEntry = m_pEncounterList[nIndex];
             if (cEntry.m_bSingleSpawn == FALSE)
             {
                 bAllSingleSpawn = 0;
@@ -785,7 +785,7 @@ void CSWSEncounter::BuildInitialSpawnList(CEncounterListEntry* pEntries,
 
         for (nIndex = 0; nIndex < m_nSpawnEntryCount; nIndex++)
         {
-            cEntry = m_pSpawnEntries[nIndex];
+            cEntry = m_pEncounterList[nIndex];
             if (cEntry.m_bSingleSpawn == FALSE)
             {
                 for (int nGuaranteed = 0; nGuaranteed < cEntry.m_nGuaranteedCount;
@@ -811,9 +811,9 @@ void CSWSEncounter::BuildInitialSpawnList(CEncounterListEntry* pEntries,
         int nMultiSpawn = 0;
         for (int i = 0; i < m_nSpawnEntryCount; i++)
         {
-            if (m_pSpawnEntries[i].m_bSingleSpawn == FALSE)
+            if (m_pEncounterList[i].m_bSingleSpawn == FALSE)
             {
-                pMultiSpawn[nMultiSpawn++] = m_pSpawnEntries[i];
+                pMultiSpawn[nMultiSpawn++] = m_pEncounterList[i];
             }
         }
         for (; nToSpawn > 0; nToSpawn--)
@@ -895,16 +895,16 @@ BOOL CSWSEncounter::SaveEncounter(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->AddListElement((CResStruct*)&pStruct, &lstList, nIndex);
             pRes->WriteFieldCResRef((CResStruct*)&pStruct,
-                                    m_pSpawnEntries[nIndex].m_cResRef,
+                                    m_pEncounterList[nIndex].m_cResRef,
                                     "ResRef");
             pRes->WriteFieldFLOAT((CResStruct*)&pStruct,
-                                  m_pSpawnEntries[nIndex].m_fChallengeRating,
+                                  m_pEncounterList[nIndex].m_fChallengeRating,
                                   "CR");
             pRes->WriteFieldBYTE((CResStruct*)&pStruct,
-                                 m_pSpawnEntries[nIndex].m_bSingleSpawn,
+                                 m_pEncounterList[nIndex].m_bSingleSpawn,
                                  "SingleSpawn");
             pRes->WriteFieldINT((CResStruct*)&pStruct,
-                                m_pSpawnEntries[nIndex].m_nGuaranteedCount,
+                                m_pEncounterList[nIndex].m_nGuaranteedCount,
                                 "GuaranteedCount");
         }
     }
@@ -1283,22 +1283,22 @@ BOOL CSWSEncounter::ReadEncounterFromGff(CResGFF* pRes, CResStruct* pStruct,
     if (pRes->GetList(&lstCreatures, pStruct, "CreatureList"))
     {
         m_nSpawnEntryCount = pRes->GetListCount(&lstCreatures);
-        if (m_pSpawnEntries != NULL)
+        if (m_pEncounterList != NULL)
         {
-            delete[] m_pSpawnEntries;
+            delete[] m_pEncounterList;
         }
-        m_pSpawnEntries = new CEncounterListEntry[m_nSpawnEntryCount];
+        m_pEncounterList = new CEncounterListEntry[m_nSpawnEntryCount];
         for (int nCreature = 0; nCreature < m_nSpawnEntryCount; nCreature++)
         {
             if (pRes->GetListElement(&stCreature, &lstCreatures, nCreature))
             {
                 CResRef cDefault("");
-                m_pSpawnEntries[nCreature].m_cResRef = pRes->ReadFieldCResRef(&stCreature, "ResRef", bSuccess, cDefault);
-                m_pSpawnEntries[nCreature].m_fChallengeRating = pRes->ReadFieldFLOAT(&stCreature, "CR", bSuccess, 0.0f);
-                m_pSpawnEntries[nCreature].m_fSpawnPoolCost = 0.0f;
-                m_pSpawnEntries[nCreature].m_bSingleSpawn = pRes->ReadFieldBYTE(&stCreature, "SingleSpawn", bSuccess, 0);
-                m_pSpawnEntries[nCreature].m_bSpawned = 0;
-                m_pSpawnEntries[nCreature].m_nGuaranteedCount = pRes->ReadFieldINT(&stCreature, "GuaranteedCount", bSuccess, 0);
+                m_pEncounterList[nCreature].m_cResRef = pRes->ReadFieldCResRef(&stCreature, "ResRef", bSuccess, cDefault);
+                m_pEncounterList[nCreature].m_fChallengeRating = pRes->ReadFieldFLOAT(&stCreature, "CR", bSuccess, 0.0f);
+                m_pEncounterList[nCreature].m_fSpawnPoolCost = 0.0f;
+                m_pEncounterList[nCreature].m_bSingleSpawn = pRes->ReadFieldBYTE(&stCreature, "SingleSpawn", bSuccess, 0);
+                m_pEncounterList[nCreature].m_bSpawned = 0;
+                m_pEncounterList[nCreature].m_nGuaranteedCount = pRes->ReadFieldINT(&stCreature, "GuaranteedCount", bSuccess, 0);
             }
         }
     }
@@ -1310,30 +1310,30 @@ BOOL CSWSEncounter::ReadEncounterFromGff(CResGFF* pRes, CResStruct* pStruct,
     {
         for (nSortIndex = 0; nSortIndex < m_nSpawnEntryCount - 1; nSortIndex++)
         {
-            if (m_pSpawnEntries[nSortIndex].m_fChallengeRating <
-                m_pSpawnEntries[nSortIndex + 1].m_fChallengeRating)
+            if (m_pEncounterList[nSortIndex].m_fChallengeRating <
+                m_pEncounterList[nSortIndex + 1].m_fChallengeRating)
             {
-                cTemp.m_fChallengeRating = m_pSpawnEntries[nSortIndex].m_fChallengeRating;
-                cTemp.m_cResRef = m_pSpawnEntries[nSortIndex].m_cResRef;
-                cTemp.m_fSpawnPoolCost = m_pSpawnEntries[nSortIndex].m_fSpawnPoolCost;
-                cTemp.m_bSingleSpawn = m_pSpawnEntries[nSortIndex].m_bSingleSpawn;
-                cTemp.m_nGuaranteedCount = m_pSpawnEntries[nSortIndex].m_nGuaranteedCount;
+                cTemp.m_fChallengeRating = m_pEncounterList[nSortIndex].m_fChallengeRating;
+                cTemp.m_cResRef = m_pEncounterList[nSortIndex].m_cResRef;
+                cTemp.m_fSpawnPoolCost = m_pEncounterList[nSortIndex].m_fSpawnPoolCost;
+                cTemp.m_bSingleSpawn = m_pEncounterList[nSortIndex].m_bSingleSpawn;
+                cTemp.m_nGuaranteedCount = m_pEncounterList[nSortIndex].m_nGuaranteedCount;
 
-                m_pSpawnEntries[nSortIndex].m_fChallengeRating = m_pSpawnEntries[nSortIndex + 1].m_fChallengeRating;
-                m_pSpawnEntries[nSortIndex].m_cResRef = m_pSpawnEntries[nSortIndex + 1].m_cResRef;
-                m_pSpawnEntries[nSortIndex].m_fSpawnPoolCost = m_pSpawnEntries[nSortIndex + 1].m_fSpawnPoolCost;
-                m_pSpawnEntries[nSortIndex].m_bSingleSpawn = m_pSpawnEntries[nSortIndex + 1].m_bSingleSpawn;
-                m_pSpawnEntries[nSortIndex].m_bSelected = 0;
-                m_pSpawnEntries[nSortIndex].m_bSpawned = 0;
-                m_pSpawnEntries[nSortIndex].m_nGuaranteedCount = m_pSpawnEntries[nSortIndex + 1].m_nGuaranteedCount;
+                m_pEncounterList[nSortIndex].m_fChallengeRating = m_pEncounterList[nSortIndex + 1].m_fChallengeRating;
+                m_pEncounterList[nSortIndex].m_cResRef = m_pEncounterList[nSortIndex + 1].m_cResRef;
+                m_pEncounterList[nSortIndex].m_fSpawnPoolCost = m_pEncounterList[nSortIndex + 1].m_fSpawnPoolCost;
+                m_pEncounterList[nSortIndex].m_bSingleSpawn = m_pEncounterList[nSortIndex + 1].m_bSingleSpawn;
+                m_pEncounterList[nSortIndex].m_bSelected = 0;
+                m_pEncounterList[nSortIndex].m_bSpawned = 0;
+                m_pEncounterList[nSortIndex].m_nGuaranteedCount = m_pEncounterList[nSortIndex + 1].m_nGuaranteedCount;
 
-                m_pSpawnEntries[nSortIndex + 1].m_fChallengeRating = cTemp.m_fChallengeRating;
-                m_pSpawnEntries[nSortIndex + 1].m_cResRef = cTemp.m_cResRef;
-                m_pSpawnEntries[nSortIndex + 1].m_fSpawnPoolCost = cTemp.m_fSpawnPoolCost;
-                m_pSpawnEntries[nSortIndex + 1].m_bSingleSpawn = cTemp.m_bSingleSpawn;
-                m_pSpawnEntries[nSortIndex + 1].m_bSelected = 0;
-                m_pSpawnEntries[nSortIndex + 1].m_bSpawned = 0;
-                m_pSpawnEntries[nSortIndex + 1].m_nGuaranteedCount = cTemp.m_nGuaranteedCount;
+                m_pEncounterList[nSortIndex + 1].m_fChallengeRating = cTemp.m_fChallengeRating;
+                m_pEncounterList[nSortIndex + 1].m_cResRef = cTemp.m_cResRef;
+                m_pEncounterList[nSortIndex + 1].m_fSpawnPoolCost = cTemp.m_fSpawnPoolCost;
+                m_pEncounterList[nSortIndex + 1].m_bSingleSpawn = cTemp.m_bSingleSpawn;
+                m_pEncounterList[nSortIndex + 1].m_bSelected = 0;
+                m_pEncounterList[nSortIndex + 1].m_bSpawned = 0;
+                m_pEncounterList[nSortIndex + 1].m_nGuaranteedCount = cTemp.m_nGuaranteedCount;
             }
         }
     }
@@ -1341,12 +1341,12 @@ BOOL CSWSEncounter::ReadEncounterFromGff(CResGFF* pRes, CResStruct* pStruct,
     CExoString sResRef;
     for (nIndex = 0; nIndex < m_nSpawnEntryCount; nIndex++)
     {
-        m_pSpawnEntries[nIndex].m_cResRef.CopyToString(sResRef);
+        m_pEncounterList[nIndex].m_cResRef.CopyToString(sResRef);
         sResRef.CStr();
     }
     if (m_nSpawnEntryCount > 0)
     {
-        m_fMinSpawnPoolCost = m_pSpawnEntries[m_nSpawnEntryCount - 1].m_fSpawnPoolCost;
+        m_fMinSpawnPoolCost = m_pEncounterList[m_nSpawnEntryCount - 1].m_fSpawnPoolCost;
     }
 
     CResList lstSpawnPoints;
@@ -1482,7 +1482,7 @@ CSWSEncounter::CSWSEncounter(unsigned long oidEncounter)
     m_nHeartbeatTime = 0;
     m_nHeartbeatDay = 0;
     m_nSpawnEntryCount = 0;
-    m_pSpawnEntries = NULL;
+    m_pEncounterList = NULL;
     m_nAreaListMaxSize = 16;
     m_pActivateAreaList = new unsigned long[m_nAreaListMaxSize];
     m_nActivateAreaListSize = 0;
@@ -1540,10 +1540,10 @@ CSWSEncounter::~CSWSEncounter()
         pModule->RemoveObjectFromLookupTable(m_sTag, oidObject);
     }
 
-    if (m_pSpawnEntries != NULL)
+    if (m_pEncounterList != NULL)
     {
-        delete[] m_pSpawnEntries;
-        m_pSpawnEntries = NULL;
+        delete[] m_pEncounterList;
+        m_pEncounterList = NULL;
     }
     if (m_pActivateAreaList != NULL)
     {
@@ -1763,8 +1763,8 @@ void CSWSEncounter::RemoveFromActiveCreatureCount(float fChallengeRating,
             }
             for (nIndex = 0; nIndex < m_nSpawnEntryCount; nIndex++)
             {
-                m_pSpawnEntries[nIndex].m_bSelected = 0;
-                m_pSpawnEntries[nIndex].m_bSpawned = 0;
+                m_pEncounterList[nIndex].m_bSelected = 0;
+                m_pEncounterList[nIndex].m_bSpawned = 0;
             }
             SetActive(0);
             m_bStarted = 0;
@@ -1789,39 +1789,39 @@ BOOL CSWSEncounter::LoadEncounter(CResGFF* pRes, CResStruct* pStruct)
     {
         for (nIndex = 0; nIndex < m_nSpawnEntryCount - 1; nIndex++)
         {
-            if (m_pSpawnEntries[nIndex].m_fChallengeRating <
-                m_pSpawnEntries[nIndex + 1].m_fChallengeRating)
+            if (m_pEncounterList[nIndex].m_fChallengeRating <
+                m_pEncounterList[nIndex + 1].m_fChallengeRating)
             {
                 cTemp.m_fChallengeRating =
-                    m_pSpawnEntries[nIndex].m_fChallengeRating;
-                cTemp.m_cResRef = m_pSpawnEntries[nIndex].m_cResRef;
-                cTemp.m_fSpawnPoolCost = m_pSpawnEntries[nIndex].m_fSpawnPoolCost;
-                cTemp.m_bSingleSpawn = m_pSpawnEntries[nIndex].m_bSingleSpawn;
-                cTemp.m_nGuaranteedCount = m_pSpawnEntries[nIndex].m_nGuaranteedCount;
+                    m_pEncounterList[nIndex].m_fChallengeRating;
+                cTemp.m_cResRef = m_pEncounterList[nIndex].m_cResRef;
+                cTemp.m_fSpawnPoolCost = m_pEncounterList[nIndex].m_fSpawnPoolCost;
+                cTemp.m_bSingleSpawn = m_pEncounterList[nIndex].m_bSingleSpawn;
+                cTemp.m_nGuaranteedCount = m_pEncounterList[nIndex].m_nGuaranteedCount;
 
-                m_pSpawnEntries[nIndex].m_fChallengeRating =
-                    m_pSpawnEntries[nIndex + 1].m_fChallengeRating;
-                m_pSpawnEntries[nIndex].m_cResRef =
-                    m_pSpawnEntries[nIndex + 1].m_cResRef;
-                m_pSpawnEntries[nIndex].m_fSpawnPoolCost =
-                    m_pSpawnEntries[nIndex + 1].m_fSpawnPoolCost;
-                m_pSpawnEntries[nIndex].m_bSingleSpawn =
-                    m_pSpawnEntries[nIndex + 1].m_bSingleSpawn;
-                m_pSpawnEntries[nIndex].m_bSelected = 0;
-                m_pSpawnEntries[nIndex].m_bSpawned = 0;
-                m_pSpawnEntries[nIndex].m_nGuaranteedCount =
-                    m_pSpawnEntries[nIndex + 1].m_nGuaranteedCount;
+                m_pEncounterList[nIndex].m_fChallengeRating =
+                    m_pEncounterList[nIndex + 1].m_fChallengeRating;
+                m_pEncounterList[nIndex].m_cResRef =
+                    m_pEncounterList[nIndex + 1].m_cResRef;
+                m_pEncounterList[nIndex].m_fSpawnPoolCost =
+                    m_pEncounterList[nIndex + 1].m_fSpawnPoolCost;
+                m_pEncounterList[nIndex].m_bSingleSpawn =
+                    m_pEncounterList[nIndex + 1].m_bSingleSpawn;
+                m_pEncounterList[nIndex].m_bSelected = 0;
+                m_pEncounterList[nIndex].m_bSpawned = 0;
+                m_pEncounterList[nIndex].m_nGuaranteedCount =
+                    m_pEncounterList[nIndex + 1].m_nGuaranteedCount;
 
-                m_pSpawnEntries[nIndex + 1].m_fChallengeRating =
+                m_pEncounterList[nIndex + 1].m_fChallengeRating =
                     cTemp.m_fChallengeRating;
-                m_pSpawnEntries[nIndex + 1].m_cResRef = cTemp.m_cResRef;
-                m_pSpawnEntries[nIndex + 1].m_fSpawnPoolCost =
+                m_pEncounterList[nIndex + 1].m_cResRef = cTemp.m_cResRef;
+                m_pEncounterList[nIndex + 1].m_fSpawnPoolCost =
                     cTemp.m_fSpawnPoolCost;
-                m_pSpawnEntries[nIndex + 1].m_bSingleSpawn =
+                m_pEncounterList[nIndex + 1].m_bSingleSpawn =
                     cTemp.m_bSingleSpawn;
-                m_pSpawnEntries[nIndex + 1].m_bSelected = 0;
-                m_pSpawnEntries[nIndex + 1].m_bSpawned = 0;
-                m_pSpawnEntries[nIndex + 1].m_nGuaranteedCount =
+                m_pEncounterList[nIndex + 1].m_bSelected = 0;
+                m_pEncounterList[nIndex + 1].m_bSpawned = 0;
+                m_pEncounterList[nIndex + 1].m_nGuaranteedCount =
                     cTemp.m_nGuaranteedCount;
             }
         }
@@ -1830,14 +1830,14 @@ BOOL CSWSEncounter::LoadEncounter(CResGFF* pRes, CResStruct* pStruct)
     CExoString sResRef;
     for (nIndex = 0; nIndex < m_nSpawnEntryCount; nIndex++)
     {
-        m_pSpawnEntries[nIndex].m_cResRef.CopyToString(sResRef);
+        m_pEncounterList[nIndex].m_cResRef.CopyToString(sResRef);
         sResRef.CStr();
     }
 
     if (m_nSpawnEntryCount > 0)
     {
         m_fMinSpawnPoolCost =
-            m_pSpawnEntries[m_nSpawnEntryCount - 1].m_fSpawnPoolCost;
+            m_pEncounterList[m_nSpawnEntryCount - 1].m_fSpawnPoolCost;
     }
 
     return TRUE;

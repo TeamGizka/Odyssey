@@ -2,7 +2,7 @@
 // PC 0x0062B6A0 GOG 0x0062B570 Xbox 0x00161400
 CResLYT::CResLYT()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nLYTSize = 0;
     m_pLYTData = 0;
 }
@@ -24,12 +24,12 @@ int CResLYT::GetLYTSize()
 // Dead code: not in the PC executable
 BOOL CResLYT::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 // PC 0x007845C0 GOG 0x00784460 Xbox 0x00331990
 BOOL CResLYT::OnResourceFreed()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nLYTSize = 0;
     m_pLYTData = 0;
     return TRUE;
@@ -42,13 +42,13 @@ BOOL CResLYT::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bServiced != FALSE)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
 
     m_nLYTSize = m_nSize;
     m_pLYTData = (unsigned char*)m_pResource;
-    m_bServiced = TRUE;
+    m_bLoaded = TRUE;
     return TRUE;
 }

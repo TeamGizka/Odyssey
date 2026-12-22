@@ -12,9 +12,9 @@ CResFNT::CResFNT()
     m_nDataSize = 0;
     m_nRLESize = 0;
     m_pColorMap = 0;
-    m_pFNTData = 0;
+    m_pTGAData = 0;
     m_pHeader = 0;
-    m_pFontInfo = 0;
+    m_pFNTData = 0;
     m_pImageEnd = 0;
 }
 
@@ -26,7 +26,7 @@ CResFNT::~CResFNT()
 // Dead code: not in the PC executable
 unsigned long* CResFNT::GetFNTDataPtr()
 {
-    return m_pFontInfo;
+    return m_pFNTData;
 }
 
 // Dead code: not in the PC executable
@@ -46,15 +46,15 @@ BOOL CResFNT::GetTGAAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsi
 // Dead code: not in the PC executable
 unsigned char* CResFNT::GetTGADataPtr()
 {
-    return m_pFNTData;
+    return m_pTGAData;
 }
 
 // Dead code: not in the PC executable
 BOOL CResFNT::ReadUnmappedRLETGA()
 {
-    unsigned char* pSource = m_pFNTData;
-    m_pFNTData = new unsigned char[m_nDataSize];
-    if (m_pFNTData == 0)
+    unsigned char* pSource = m_pTGAData;
+    m_pTGAData = new unsigned char[m_nDataSize];
+    if (m_pTGAData == 0)
     {
         return FALSE;
     }
@@ -73,9 +73,9 @@ BOOL CResFNT::ReadUnmappedRLETGA()
             {
                 for (; nWritten < nEnd; nWritten += 3)
                 {
-                    m_pFNTData[nWritten] = pSource[nRead];
-                    m_pFNTData[nWritten + 1] = pSource[nRead + 1];
-                    m_pFNTData[nWritten + 2] = pSource[nRead + 2];
+                    m_pTGAData[nWritten] = pSource[nRead];
+                    m_pTGAData[nWritten + 1] = pSource[nRead + 1];
+                    m_pTGAData[nWritten + 2] = pSource[nRead + 2];
                 }
                 nRead += 3;
             }
@@ -83,9 +83,9 @@ BOOL CResFNT::ReadUnmappedRLETGA()
             {
                 for (; nWritten < nEnd; nWritten += 3)
                 {
-                    m_pFNTData[nWritten] = pSource[nRead];
-                    m_pFNTData[nWritten + 1] = pSource[nRead + 1];
-                    m_pFNTData[nWritten + 2] = pSource[nRead + 2];
+                    m_pTGAData[nWritten] = pSource[nRead];
+                    m_pTGAData[nWritten + 1] = pSource[nRead + 1];
+                    m_pTGAData[nWritten + 2] = pSource[nRead + 2];
                     nRead += 3;
                 }
             }
@@ -102,10 +102,10 @@ BOOL CResFNT::ReadUnmappedRLETGA()
             {
                 for (; nWritten < nEnd; nWritten += 4)
                 {
-                    m_pFNTData[nWritten] = pSource[nRead];
-                    m_pFNTData[nWritten + 1] = pSource[nRead + 1];
-                    m_pFNTData[nWritten + 2] = pSource[nRead + 2];
-                    m_pFNTData[nWritten + 3] = pSource[nRead + 3];
+                    m_pTGAData[nWritten] = pSource[nRead];
+                    m_pTGAData[nWritten + 1] = pSource[nRead + 1];
+                    m_pTGAData[nWritten + 2] = pSource[nRead + 2];
+                    m_pTGAData[nWritten + 3] = pSource[nRead + 3];
                 }
                 nRead += 4;
             }
@@ -113,10 +113,10 @@ BOOL CResFNT::ReadUnmappedRLETGA()
             {
                 for (; nWritten < nEnd; nWritten += 4)
                 {
-                    m_pFNTData[nWritten] = pSource[nRead];
-                    m_pFNTData[nWritten + 1] = pSource[nRead + 1];
-                    m_pFNTData[nWritten + 2] = pSource[nRead + 2];
-                    m_pFNTData[nWritten + 3] = pSource[nRead + 3];
+                    m_pTGAData[nWritten] = pSource[nRead];
+                    m_pTGAData[nWritten + 1] = pSource[nRead + 1];
+                    m_pTGAData[nWritten + 2] = pSource[nRead + 2];
+                    m_pTGAData[nWritten + 3] = pSource[nRead + 3];
                     nRead += 4;
                 }
             }
@@ -134,9 +134,9 @@ BOOL CResFNT::ReadUnmappedRLETGA()
 // Dead code: not in the PC executable
 BOOL CResFNT::OnResourceFreed()
 {
-    if (m_bDataOwned && m_pFNTData)
+    if (m_bDataOwned && m_pTGAData)
     {
-        delete m_pFNTData;
+        delete m_pTGAData;
     }
 
     m_bDataOwned = FALSE;
@@ -147,9 +147,9 @@ BOOL CResFNT::OnResourceFreed()
     m_nDataSize = 0;
     m_nRLESize = 0;
     m_pColorMap = 0;
-    m_pFNTData = 0;
+    m_pTGAData = 0;
     m_pHeader = 0;
-    m_pFontInfo = 0;
+    m_pFNTData = 0;
     m_pImageEnd = 0;
     return TRUE;
 }
@@ -157,9 +157,9 @@ BOOL CResFNT::OnResourceFreed()
 // Dead code: not in the PC executable
 BOOL CResFNT::ReadColorMappedRLETGA()
 {
-    unsigned char* pSource = m_pFNTData;
-    m_pFNTData = new unsigned char[m_nDataSize];
-    if (m_pFNTData == 0)
+    unsigned char* pSource = m_pTGAData;
+    m_pTGAData = new unsigned char[m_nDataSize];
+    if (m_pTGAData == 0)
     {
         return FALSE;
     }
@@ -175,14 +175,14 @@ BOOL CResFNT::ReadColorMappedRLETGA()
             nRead++;
             for (; nWritten < nEnd; nWritten++)
             {
-                m_pFNTData[nWritten] = cValue;
+                m_pTGAData[nWritten] = cValue;
             }
         }
         else
         {
             for (; nWritten < nEnd; nRead++)
             {
-                m_pFNTData[nWritten] = pSource[nRead];
+                m_pTGAData[nWritten] = pSource[nRead];
                 nWritten++;
             }
         }
@@ -213,11 +213,11 @@ BOOL CResFNT::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_pFontInfo != 0)
+    if (m_pFNTData != 0)
     {
         return FALSE;
     }
-    if (m_pFNTData != 0)
+    if (m_pTGAData != 0)
     {
         return FALSE;
     }
@@ -234,22 +234,22 @@ BOOL CResFNT::OnResourceServiced()
     {
     case TGA_IMAGE_COLOR_MAPPED:
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
-        m_pFNTData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_pImageEnd = m_pFNTData + m_nDataSize;
+        m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
+        m_pImageEnd = m_pTGAData + m_nDataSize;
         m_bColorMapped = TRUE;
         bResult = TRUE;
         break;
     case TGA_IMAGE_TRUE_COLOR:
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
-        m_pFNTData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_pImageEnd = m_pFNTData + m_nDataSize;
+        m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
+        m_pImageEnd = m_pTGAData + m_nDataSize;
         bResult = TRUE;
         break;
     case TGA_IMAGE_RLE_COLOR_MAPPED:
         m_nRLESize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
-        m_pFNTData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_pImageEnd = m_pFNTData + m_nRLESize;
+        m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
+        m_pImageEnd = m_pTGAData + m_nRLESize;
         m_bColorMapped = TRUE;
         m_bRLE = TRUE;
         bResult = ReadColorMappedRLETGA();
@@ -257,8 +257,8 @@ BOOL CResFNT::OnResourceServiced()
     case TGA_IMAGE_RLE_TRUE_COLOR:
         m_nRLESize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
-        m_pFNTData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_pImageEnd = m_pFNTData + m_nRLESize;
+        m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
+        m_pImageEnd = m_pTGAData + m_nRLESize;
         m_bRLE = TRUE;
         bResult = ReadUnmappedRLETGA();
         break;
@@ -274,7 +274,7 @@ BOOL CResFNT::OnResourceServiced()
         return FALSE;
     }
 
-    m_pFontInfo = (unsigned long*)(m_pImageEnd + FNT_FONT_INFO_OFFSET);
+    m_pFNTData = (unsigned long*)(m_pImageEnd + FNT_FONT_INFO_OFFSET);
     m_bServiced = TRUE;
     return TRUE;
 }

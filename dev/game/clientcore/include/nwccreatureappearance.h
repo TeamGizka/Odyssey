@@ -34,7 +34,7 @@ public:
     unsigned char m_nColorTattoo2;
     unsigned char m_nTail;
     unsigned char m_nWing;
-    float m_fCameraHeight;
+    float m_fPersonalSpace;
     float m_fDefaultHeight;
     short m_nAlignment;
     unsigned long m_bUseBackupHead;

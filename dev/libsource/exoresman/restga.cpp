@@ -4,8 +4,8 @@ CResTGA::CResTGA()
 {
     m_bDataOwned = FALSE;
     m_bColorMapped = FALSE;
-    m_bRLE = FALSE;
-    m_bServiced = FALSE;
+    m_bCompressed = FALSE;
+    m_bLoaded = FALSE;
     m_nDataSize = 0;
     m_nRLESize = 0;
     m_pColorMap = 0;
@@ -21,7 +21,7 @@ CResTGA::~CResTGA()
 // Dead code: not in the PC executable
 BOOL CResTGA::CopyTGAData(unsigned char* pTGAData)
 {
-    if (m_bServiced == FALSE)
+    if (m_bLoaded == FALSE)
     {
         return FALSE;
     }
@@ -51,8 +51,8 @@ BOOL CResTGA::OnResourceFreed()
 
     m_bDataOwned = FALSE;
     m_bColorMapped = FALSE;
-    m_bRLE = FALSE;
-    m_bServiced = FALSE;
+    m_bCompressed = FALSE;
+    m_bLoaded = FALSE;
     m_nDataSize = 0;
     m_nRLESize = 0;
     m_pColorMap = 0;
@@ -105,7 +105,7 @@ BOOL CResTGA::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bServiced != FALSE)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
@@ -146,14 +146,14 @@ BOOL CResTGA::OnResourceServiced()
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
         m_bColorMapped = TRUE;
-        m_bRLE = TRUE;
+        m_bCompressed = TRUE;
         bResult = ReadColorMappedRLETGA();
         break;
     case TGA_IMAGE_RLE_TRUE_COLOR:
         m_nRLESize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_bRLE = TRUE;
+        m_bCompressed = TRUE;
         bResult = ReadUnmappedRLETGA();
         break;
     default:
@@ -183,7 +183,7 @@ BOOL CResTGA::OnResourceServiced()
         }
     }
 #endif
-    m_bServiced = TRUE;
+    m_bLoaded = TRUE;
     return TRUE;
 }
 // PC 0x007863A0 GOG 0x00786170 Xbox 0x00339F70
@@ -316,13 +316,13 @@ BOOL CResTGA::IsColorMapped()
 // Dead code: not in the PC executable
 BOOL CResTGA::IsCompressed()
 {
-    return m_bRLE;
+    return m_bCompressed;
 }
 
 // Dead code: not in the PC executable
 BOOL CResTGA::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 
 // Dead code: not in the PC executable
@@ -339,7 +339,7 @@ BOOL CResTGA::Write(const CExoString& sFileName)
     }
 
     unsigned char* pData = new unsigned char[m_nDataSize];
-    if (m_bServiced != FALSE)
+    if (m_bLoaded != FALSE)
     {
         memcpy(pData, m_pTGAData, m_nDataSize);
     }

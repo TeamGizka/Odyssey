@@ -73,17 +73,17 @@ CSWSObjectActionNode::~CSWSObjectActionNode()
     {
         do
         {
-            if (m_apParam[i] != NULL)
+            if (m_pParameter[i] != NULL)
             {
                 if (m_anParamType[i] == 4)
                 {
-                    delete (CExoString*)m_apParam[i];
-                    m_apParam[i] = NULL;
+                    delete (CExoString*)m_pParameter[i];
+                    m_pParameter[i] = NULL;
                 }
                 else if (m_anParamType[i] == 5 && g_pVirtualMachine != NULL)
                 {
-                    g_pVirtualMachine->DeleteScriptSituation(m_apParam[i]);
-                    m_apParam[i] = NULL;
+                    g_pVirtualMachine->DeleteScriptSituation(m_pParameter[i]);
+                    m_pParameter[i] = NULL;
                 }
             }
             i++;
@@ -260,7 +260,7 @@ CSWSObjectActionNode::CSWSObjectActionNode()
     for (int i = 0; i < 13; i++)
     {
         m_anParamType[i] = 0;
-        m_apParam[i] = NULL;
+        m_pParameter[i] = NULL;
     }
     m_nNumParams = 0;
 }
@@ -278,26 +278,26 @@ void CSWSObject::AddActionNodeParameter(CSWSObjectActionNode* pNode,
     pNode->m_anParamType[nIndex] = nType;
     if (nType == ACTION_PARAM_INTEGER)
     {
-        pNode->m_apParam[nIndex] = (void*)*(int*)pData;
+        pNode->m_pParameter[nIndex] = (void*)*(int*)pData;
     }
     if (nType == ACTION_PARAM_FLOAT)
     {
-        *(float*)&pNode->m_apParam[nIndex] = *(float*)pData;
+        *(float*)&pNode->m_pParameter[nIndex] = *(float*)pData;
     }
     if (nType == ACTION_PARAM_STRING)
     {
         CExoString* pString = new CExoString;
 
-        pNode->m_apParam[nIndex] = pString;
+        pNode->m_pParameter[nIndex] = pString;
         *pString = *(CExoString*)pData;
     }
     if (nType == ACTION_PARAM_OBJECT)
     {
-        pNode->m_apParam[nIndex] = (void*)*(unsigned long*)pData;
+        pNode->m_pParameter[nIndex] = (void*)*(unsigned long*)pData;
     }
     if (nType == ACTION_PARAM_SCRIPT_SITUATION)
     {
-        pNode->m_apParam[nIndex] = pData;
+        pNode->m_pParameter[nIndex] = pData;
     }
 }
 // PC 0x004F4A30 GOG 0x00504220 Xbox 0x001A2E20
@@ -2252,21 +2252,21 @@ void CSWSObject::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
                 switch (pAction->m_anParamType[i])
                 {
                 case ACTION_PARAM_INTEGER:
-                    pRes->WriteFieldINT(&ParameterStruct, (int)pAction->m_apParam[i], "Value");
+                    pRes->WriteFieldINT(&ParameterStruct, (int)pAction->m_pParameter[i], "Value");
                     break;
                 case ACTION_PARAM_FLOAT:
-                    pRes->WriteFieldFLOAT(&ParameterStruct, *(float*)&pAction->m_apParam[i], "Value");
+                    pRes->WriteFieldFLOAT(&ParameterStruct, *(float*)&pAction->m_pParameter[i], "Value");
                     break;
                 case ACTION_PARAM_STRING:
-                    pRes->WriteFieldCExoString(&ParameterStruct, *(CExoString*)pAction->m_apParam[i], "Value");
+                    pRes->WriteFieldCExoString(&ParameterStruct, *(CExoString*)pAction->m_pParameter[i], "Value");
                     break;
                 case ACTION_PARAM_OBJECT:
-                    pRes->WriteFieldDWORD(&ParameterStruct, (unsigned long)pAction->m_apParam[i], "Value");
+                    pRes->WriteFieldDWORD(&ParameterStruct, (unsigned long)pAction->m_pParameter[i], "Value");
                     break;
                 case ACTION_PARAM_SCRIPT_SITUATION:
                     CResStruct ScriptStruct;
                     pRes->AddStructToStruct(&ScriptStruct, &ParameterStruct, "Value", 2);
-                    g_pVirtualMachine->SaveScriptSituation(pAction->m_apParam[i], pRes, &ScriptStruct);
+                    g_pVirtualMachine->SaveScriptSituation(pAction->m_pParameter[i], pRes, &ScriptStruct);
                     break;
                 }
             }
@@ -2306,7 +2306,7 @@ void CSWSObject::SaveListenData(CResGFF* pRes, CResStruct* pStruct)
                                 m_lstExpressions[i]->m_nId,
                                 "ExpressionId");
             pRes->WriteFieldCExoString(&cExpressionStruct,
-                                       m_lstExpressions[i]->m_sPattern,
+                                       m_lstExpressions[i]->m_sParsedString,
                                        "ExpressionString");
         }
     }

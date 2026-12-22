@@ -379,7 +379,7 @@ public:
     unsigned long GetNSSSize();
     BOOL IsLoaded();
 
-    BOOL m_bServiced;
+    BOOL m_bLoaded;
     unsigned long m_nNSSSize;
     unsigned char* m_pNSSData;
 };

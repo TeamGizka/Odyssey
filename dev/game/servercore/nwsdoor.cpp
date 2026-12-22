@@ -508,7 +508,7 @@ BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
     unsigned char nDefaultByte = m_nOpenState;
     unsigned char nOpenState = pRes->ReadFieldBYTE(pStruct, "OpenState", bSuccess,
                                                  nDefaultByte);
-    if (!m_bAnimatable)
+    if (!m_bVisibleModel)
         nOpenState = OPEN_STATE_DESTROYED;
     m_nOpenState = m_nTargetOpenState = nOpenState;
     switch ((unsigned char)m_nOpenState)
@@ -783,7 +783,7 @@ BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
             C2DA* pDoorTypes = p2DArrays->m_pDoorTypes;
             pDoorTypes->GetINTEntry(nAppearance, sColumn, &bVisibleModel);
         }
-        m_bAnimatable = bVisibleModel;
+        m_bVisibleModel = bVisibleModel;
         m_bPreciseUse = FALSE;
     }
     else
@@ -811,7 +811,7 @@ BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
     {
         m_apCollisionMesh[nMesh] = new CSWDoorSurfaceMesh;
         m_apCollisionMesh[nMesh]->SetDoorType(nMesh);
-        m_apCollisionMesh[nMesh]->m_cResRef = CResRef(sModel);
+        m_apCollisionMesh[nMesh]->m_cModelName = CResRef(sModel);
         m_apCollisionMesh[nMesh]->LoadMesh(0);
         m_apCollisionMesh[nMesh]->ComputeMeshNormals();
     }
@@ -835,7 +835,7 @@ void CSWSDoor::PostProcess()
         m_bApplyingInnateEffect = FALSE;
     }
 
-    if (m_bAnimatable == FALSE)
+    if (m_bVisibleModel == FALSE)
     {
         SetOpenState(OPEN_STATE_DESTROYED, 1);
         m_bPlotObject = TRUE;
@@ -904,7 +904,7 @@ CSWSDoor::CSWSDoor(unsigned long oidSelf)
     m_bLockable = FALSE;
     m_nOpenState = CSWSDoor::OPEN_STATE_CLOSED;
     m_nTargetOpenState = 0;
-    m_bAnimatable = TRUE;
+    m_bVisibleModel = TRUE;
     m_nOpenLockDiffMod = 0;
     m_nOwnerDemolitionsSkill = 0;
     m_bUseTweakColor = 0;
@@ -929,13 +929,13 @@ void CSWSDoor::SetOpenState(unsigned char nOpenState, BOOL bImmediate)
     unsigned char nState;
 
 #ifdef _XBOX
-    if (m_bAnimatable == FALSE)
+    if (m_bVisibleModel == FALSE)
     {
         nOpenState = 3;
     }
     nState = nOpenState;
 #else
-    if (m_bAnimatable == FALSE)
+    if (m_bVisibleModel == FALSE)
     {
         nState = 3;
     }
@@ -1395,7 +1395,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, unsigned long oidCaller,
                         CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPosition);
                         if (pAction != NULL && pAction->m_nActionType == ACTION_OPEN_DOOR)
                         {
-                            unsigned long oidTarget = (unsigned long)pAction->m_apParam[0];
+                            unsigned long oidTarget = (unsigned long)pAction->m_pParameter[0];
                             if (oidTarget == m_nId)
                             {
                                 bFound = TRUE;

@@ -11216,7 +11216,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetObjectPersonalSpace(int nCommand
     CGameObject* pGameObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidObject);
     if (pGameObject != NULL && pGameObject->m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE)
     {
-        fPersonalSpace = pGameObject->AsSWSCreature()->m_pPathfindInformation->m_fStepScaleY;
+        fPersonalSpace = pGameObject->AsSWSCreature()->m_pPathfindInformation->m_fCreaturePersonalSpace;
     }
     return g_pVirtualMachine->StackPushFloat(fPersonalSpace) != 0 ? 0 : -2000;
 }

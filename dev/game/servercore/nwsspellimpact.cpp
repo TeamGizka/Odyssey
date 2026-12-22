@@ -29,7 +29,7 @@ CSWSAreaOfEffectObject::CSWSAreaOfEffectObject(unsigned long oidObject)
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
 
-    m_oidTarget = CGameObjectArray::INVALIDOBJID;
+    m_oidLinkedToObj = CGameObjectArray::INVALIDOBJID;
     m_oidLastEntered = CGameObjectArray::INVALIDOBJID;
     m_oidLastLeft = CGameObjectArray::INVALIDOBJID;
     m_oidCreator = CGameObjectArray::INVALIDOBJID;
@@ -80,7 +80,7 @@ void CSWSAreaOfEffectObject::SetShape(unsigned char nShape, float fWidth,
         m_fRadius =
             (float)sqrt(fHalfLength * fHalfLength + fHalfWidth * fHalfWidth);
         m_pShapeVertices = new Vector[4];
-        m_oidTarget = OBJECT_INVALID;
+        m_oidLinkedToObj = OBJECT_INVALID;
         break;
     }
 }
@@ -169,7 +169,7 @@ BOOL CSWSAreaOfEffectObject::LoadEffect(CResGFF* pRes, CResStruct* pStruct)
     }
 
     m_oidCreator = pRes->ReadFieldDWORD(pStruct, "CreatorId", bSuccess, 0);
-    m_oidTarget = pRes->ReadFieldDWORD(pStruct, "LinkedToObject", bSuccess, 0);
+    m_oidLinkedToObj = pRes->ReadFieldDWORD(pStruct, "LinkedToObject", bSuccess, 0);
     m_oidLastEntered =
         pRes->ReadFieldDWORD(pStruct, "LastEntered", bSuccess, 0);
     m_oidLastLeft = pRes->ReadFieldDWORD(pStruct, "LastLeft", bSuccess, 0);
@@ -207,7 +207,7 @@ BOOL CSWSAreaOfEffectObject::SaveEffect(CResGFF* pRes, CResStruct* pStruct)
     }
 
     pRes->WriteFieldDWORD(pStruct, m_oidCreator, "CreatorId");
-    pRes->WriteFieldDWORD(pStruct, m_oidTarget, "LinkedToObject");
+    pRes->WriteFieldDWORD(pStruct, m_oidLinkedToObj, "LinkedToObject");
     pRes->WriteFieldDWORD(pStruct, m_oidLastEntered, "LastEntered");
     pRes->WriteFieldDWORD(pStruct, m_oidLastLeft, "LastLeft");
     pRes->WriteFieldDWORD(pStruct, m_nDuration, "Duration");
@@ -346,11 +346,11 @@ void CSWSAreaOfEffectObject::SetTargetObjID(unsigned long oidTarget)
 {
     CGameObject* pObject;
 
-    if (m_oidTarget != CGameObjectArray::INVALIDOBJID)
+    if (m_oidLinkedToObj != CGameObjectArray::INVALIDOBJID)
     {
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         if (pServer->GetObjectArray()->GetGameObject(
-                m_oidTarget, &pObject) == CGameObjectArray::SUCCESS &&
+                m_oidLinkedToObj, &pObject) == CGameObjectArray::SUCCESS &&
             pObject != NULL)
         {
             unsigned long oidSelf = m_nId;
@@ -359,7 +359,7 @@ void CSWSAreaOfEffectObject::SetTargetObjID(unsigned long oidTarget)
         }
     }
 
-    m_oidTarget = oidTarget;
+    m_oidLinkedToObj = oidTarget;
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     if (pServer->GetObjectArray()->GetGameObject(
             oidTarget, &pObject) == CGameObjectArray::SUCCESS &&
@@ -413,13 +413,13 @@ void CSWSAreaOfEffectObject::AIUpdate()
         m_nLastHeartbeatDay = nNowDay;
     }
 
-    if (m_oidTarget != CGameObjectArray::INVALIDOBJID &&
+    if (m_oidLinkedToObj != CGameObjectArray::INVALIDOBJID &&
         m_nShape == SHAPE_CIRCLE)
     {
         CGameObject* pObject;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         if (pServer->GetObjectArray()->GetGameObject(
-                m_oidTarget, &pObject) == CGameObjectArray::SUCCESS &&
+                m_oidLinkedToObj, &pObject) == CGameObjectArray::SUCCESS &&
             pObject != NULL)
         {
             Vector vPosition = ((CSWSObject*)pObject)->m_vPosition;
@@ -654,7 +654,7 @@ void CSWSAreaOfEffectObject::JumpToPoint(CSWSArea* pArea,
 {
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     CSWSCreature* pCreature =
-        pServer->GetCreatureByGameObjectID(m_oidTarget);
+        pServer->GetCreatureByGameObjectID(m_oidLinkedToObj);
 
     if (pCreature != NULL)
     {
@@ -673,11 +673,11 @@ CSWSAreaOfEffectObject::~CSWSAreaOfEffectObject()
 {
     CGameObject* pObject;
 
-    if (m_oidTarget != CGameObjectArray::INVALIDOBJID)
+    if (m_oidLinkedToObj != CGameObjectArray::INVALIDOBJID)
     {
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         if (pServer->GetObjectArray()->GetGameObject(
-                m_oidTarget, &pObject) == CGameObjectArray::SUCCESS)
+                m_oidLinkedToObj, &pObject) == CGameObjectArray::SUCCESS)
         {
             unsigned long oidSelf = m_nId;
             CSWSCreature* pCreature = pObject->AsSWSCreature();
@@ -816,10 +816,10 @@ Vector CSWSAreaOfEffectObject::GetPosition()
 {
     CGameObject* pObject;
 
-    if (m_oidTarget != CGameObjectArray::INVALIDOBJID && m_nShape == SHAPE_CIRCLE)
+    if (m_oidLinkedToObj != CGameObjectArray::INVALIDOBJID && m_nShape == SHAPE_CIRCLE)
     {
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
-        if (pServer->GetObjectArray()->GetGameObject(m_oidTarget, &pObject) ==
+        if (pServer->GetObjectArray()->GetGameObject(m_oidLinkedToObj, &pObject) ==
                 CGameObjectArray::SUCCESS && pObject != NULL)
         {
             return pObject->AsSWSCreature()->m_vPosition;

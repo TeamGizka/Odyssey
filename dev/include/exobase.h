@@ -199,8 +199,8 @@ public:
     CExoString** m_pStrings;
     int m_nCount;
     int m_nDuplicateMode;
-    int m_nSortMode;
-    int m_nAllocated;
+    int m_nSorted;
+    int m_nSize;
 };
 
 

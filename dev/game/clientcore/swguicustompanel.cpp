@@ -36,17 +36,17 @@ void CSWGuiCustomPanel::SetState(int nState)
             m_aSteps[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
             m_aSteps[i].m_cBorder.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
             CSWGuiTextParams* pParams = &m_aNumbers[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 1;
+            pParams->m_bPulsing = 1;
             pParams = &m_aSteps[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 1;
+            pParams->m_bPulsing = 1;
         }
         else
         {
             m_aHilights[i].SetActive(0);
             CSWGuiTextParams* pParams = &m_aNumbers[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 0;
+            pParams->m_bPulsing = 0;
             pParams = &m_aSteps[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 0;
+            pParams->m_bPulsing = 0;
             if (i < m_nState)
             {
                 m_aNumbers[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
@@ -86,17 +86,17 @@ void CSWGuiCustomPanel::SetState(int nState)
             m_aSteps[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
             m_aSteps[i].m_cBorder.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
             CSWGuiTextParams* pParams = &m_aNumbers[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 1;
+            pParams->m_bPulsing = 1;
             pParams = &m_aSteps[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 1;
+            pParams->m_bPulsing = 1;
         }
         else
         {
             m_aHilights[i].SetActive(0);
             CSWGuiTextParams* pParams = &m_aNumbers[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 0;
+            pParams->m_bPulsing = 0;
             pParams = &m_aSteps[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 0;
+            pParams->m_bPulsing = 0;
             if (i < m_nState)
             {
                 m_aNumbers[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
@@ -222,7 +222,7 @@ void CSWGuiCustomPanel::CancelledByChild()
     m_aSteps[m_nState].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
     CSWGuiButton* pButton = &m_aSteps[m_nState];
     CSWGuiTextParams* pParams = &pButton->m_cText.m_cParams;
-    pParams->m_bHilightText = 1;
+    pParams->m_bPulsing = 1;
 }
 // PC 0x007605D0 GOG 0x00760410 Xbox 0x0013B380
 void CSWGuiCustomPanel::PortraitCreationCompleted()

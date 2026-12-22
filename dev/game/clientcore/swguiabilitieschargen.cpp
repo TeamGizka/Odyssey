@@ -328,9 +328,9 @@ void CSWGuiAbilitiesCharGen::OnExitPointsButton(CSWGuiControl* pControl)
     CSWGuiTextParams* pButtonParams;
 
     pLabelParams = &m_lblScore[pControl->m_nIndex].m_cText.m_cParams;
-    pLabelParams->m_bHilightText = 0;
+    pLabelParams->m_bPulsing = 0;
     pButtonParams = &m_btnPoints[pControl->m_nIndex].m_cText.m_cParams;
-    pButtonParams->m_bHilightText = 0;
+    pButtonParams->m_bPulsing = 0;
 }
 // PC 0x007683E0 GOG 0x00768140 Xbox 0x00142E80
 int CSWGuiAbilitiesCharGen::DetermineCostToDecreaseScore(int nScore)
@@ -616,10 +616,10 @@ void CSWGuiAbilitiesCharGen::OnEnterPointsButton(CSWGuiControl* pControl)
 #endif
     SetDescription(m_aDescriptionStrRef[m_nSelected]);
     CSWGuiTextParams* pLabelParams = &m_lblScore[m_nSelected].m_cText.m_cParams;
-    pLabelParams->m_bHilightText = 1;
+    pLabelParams->m_bPulsing = 1;
     CSWGuiTextParams* pButtonParams =
         &m_btnPoints[m_nSelected].m_cText.m_cParams;
-    pButtonParams->m_bHilightText = 1;
+    pButtonParams->m_bPulsing = 1;
 }
 // PC 0x00768AE0 GOG 0x00768920 Xbox 0x001439E0
 void CSWGuiAbilitiesCharGen::OnAcceptButton()

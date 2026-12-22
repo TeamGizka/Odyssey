@@ -115,9 +115,9 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
     m_nShownAlignment = -1;
     m_lblForceMastery.SetShown(0);
     CSWGuiTextParams* pText = &m_lblALevelUp.m_cText.m_cParams;
-    pText->m_bHilightText = 1;
+    pText->m_bPulsing = 1;
     pText = &m_lblAuto.m_cText.m_cParams;
-    pText->m_bHilightText = 1;
+    pText->m_bPulsing = 1;
 #else
     InitControl(m_viewCharacter, "LBL_3DCHAR", 1);
     InitControl(m_lblBevel, "LBL_BEVEL", 1);
@@ -169,9 +169,9 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
     m_nShownAlignment = -1;
     m_lblForceMastery.SetShown(0);
     CSWGuiTextParams* pText = &m_btnLevelUp.m_cText.m_cParams;
-    pText->m_bHilightText = 1;
+    pText->m_bPulsing = 1;
     pText = &m_btnAuto.m_cText.m_cParams;
-    pText->m_bHilightText = 1;
+    pText->m_bPulsing = 1;
     m_btnAuto.SetFocusable(0);
     m_btnAuto.AddEvent(
         GUIEVENT_ACTIVATE, this,

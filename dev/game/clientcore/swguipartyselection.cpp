@@ -26,7 +26,7 @@
 
 inline void SetButtonToggled(CSWGuiButtonToggle& cButton, BOOL bToggled)
 {
-    cButton.m_bToggled = bToggled;
+    cButton.m_bIsSelected = bToggled;
 }
 
 inline void CSWGuiPartySelection::SetAddRemoveLabel(BOOL bAdd)
@@ -115,14 +115,14 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
         if (pData->m_bSelectable != 0)
         {
 #ifdef _XBOX
-            if (pButton->m_bToggled != 0)
+            if (pButton->m_bIsSelected != 0)
 #else
             if (pButton->m_bPartySelected != FALSE)
 #endif
             {
                 --m_nSelectedCount;
 #ifdef _XBOX
-                pButton->m_bToggled = 0;
+                pButton->m_bIsSelected = 0;
 #else
                 pButton->SetSelected(0);
 #endif
@@ -131,13 +131,13 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
             {
                 ++m_nSelectedCount;
 #ifdef _XBOX
-                pButton->m_bToggled = 1;
+                pButton->m_bIsSelected = 1;
 #else
                 pButton->SetSelected(1);
 #endif
             }
 #ifdef _XBOX
-            SetAddRemoveLabel(pButton->m_bToggled == 0);
+            SetAddRemoveLabel(pButton->m_bIsSelected == 0);
 #else
             SetAddRemoveLabel(pButton->m_bPartySelected == FALSE);
 #endif
@@ -155,7 +155,7 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
                 pMessageBox->SetMessage(STRREF_MUST_BE_MEMBER);
             }
 #ifdef _XBOX
-            else if (pButton->m_bToggled != 0)
+            else if (pButton->m_bIsSelected != 0)
 #else
             else if (pButton->m_bPartySelected != FALSE)
 #endif
@@ -194,7 +194,7 @@ void CSWGuiPartySelection::OnDone(CSWGuiControl* pControl)
             if (m_aPartyMembers[i].m_bForced != 0)
                 ++nForced;
 #ifdef _XBOX
-            if (m_aPartyMembers[i].m_btnNPC.m_bToggled != 0)
+            if (m_aPartyMembers[i].m_btnNPC.m_bIsSelected != 0)
 #else
             if (m_aPartyMembers[i].m_btnNPC.m_bPartySelected != FALSE)
 #endif
@@ -301,7 +301,7 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
                 m_aLabels[LABEL_ADD_REMOVE].m_cText.m_cParams.SetColor(
                     CGuiInGame::DISABLED_TEXT);
 #ifdef _XBOX
-            SetAddRemoveLabel(((CSWGuiPartySelectionButton*)pControl)->m_bToggled == 0);
+            SetAddRemoveLabel(((CSWGuiPartySelectionButton*)pControl)->m_bIsSelected == 0);
 #else
             BOOL bSelected = ((CSWGuiPartySelectionButton*)pControl)->m_bPartySelected;
             SetAddRemoveLabel(bSelected == FALSE);
@@ -446,7 +446,7 @@ void CSWGuiPartySelection::AcceptParty(BOOL bCancelled)
     {
         if (m_aPartyMembers[nNPC].m_nPartyIndex != -1 &&
 #ifdef _XBOX
-            m_aPartyMembers[nNPC].m_btnNPC.m_bToggled == 0)
+            m_aPartyMembers[nNPC].m_btnNPC.m_bIsSelected == 0)
 #else
             m_aPartyMembers[nNPC].m_btnNPC.m_bPartySelected == FALSE)
 #endif
@@ -492,7 +492,7 @@ void CSWGuiPartySelection::AcceptParty(BOOL bCancelled)
     {
         if (m_aPartyMembers[nNPC].m_nPartyIndex == -1 &&
 #ifdef _XBOX
-            m_aPartyMembers[nNPC].m_btnNPC.m_bToggled != 0)
+            m_aPartyMembers[nNPC].m_btnNPC.m_bIsSelected != 0)
 #else
             m_aPartyMembers[nNPC].m_btnNPC.m_bPartySelected != FALSE)
 #endif
@@ -524,8 +524,8 @@ void CSWGuiPartySelection::AcceptParty(BOOL bCancelled)
             pClientCreature = pCreature->GetClientCreature();
             Vector vLeaderPosition = pParty->GetCharacter(0)->m_vPosition;
             CPathfindInformation* pPathfind = pCreature->GetPathfindInformation();
-            float fDistance = pPathfind->m_fStepScale;
-            float fWidth = pPathfind->m_fHalfStep;
+            float fDistance = pPathfind->m_fPersonalSpace;
+            float fWidth = pPathfind->m_fHeight;
             int nLineResult = pServer->GetModule()->GetArea()->TestDirectLine(
                 vPosition, vLeaderPosition, fDistance, fWidth, 1, 0);
             if (nLineResult != CSWSArea::DIRECT_LINE_CLEAR &&

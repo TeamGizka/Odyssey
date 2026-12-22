@@ -1359,14 +1359,14 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,  // Xbox 0x003
         pNode->m_lstIndexArrays.m_pList[i] =
             (unsigned int*)(pModelData + (unsigned int)pNode->m_lstIndexArrays.m_pList[i]);
     }
-    if (pNode->m_lstTriangleIndices.m_nCount != 0)
+    if (pNode->m_lstLeftoverFaces.m_nCount != 0)
     {
-        pNode->m_lstTriangleIndices.m_pList =
-            (unsigned int*)(pModelData + (unsigned int)pNode->m_lstTriangleIndices.m_pList);
+        pNode->m_lstLeftoverFaces.m_pList =
+            (unsigned int*)(pModelData + (unsigned int)pNode->m_lstLeftoverFaces.m_pList);
     }
     else
     {
-        pNode->m_lstTriangleIndices.m_pList = 0;
+        pNode->m_lstLeftoverFaces.m_pList = 0;
     }
     if (pNode->m_lstIndexPools.m_nCount != 0)
     {

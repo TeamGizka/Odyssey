@@ -4,7 +4,7 @@ CResPLT::CResPLT()
 {
     m_bDecoded = FALSE;
     m_bCompressed = FALSE;
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nPLTSize = 0;
     m_nDataSize = 0;
     m_pPLTData = 0;
@@ -19,7 +19,7 @@ CResPLT::~CResPLT()
 // Dead code: not in the PC executable
 BOOL CResPLT::CopyPLTData(unsigned char* pPLTData)
 {
-    if (m_bServiced == FALSE)
+    if (m_bLoaded == FALSE)
     {
         return FALSE;
     }
@@ -47,7 +47,7 @@ BOOL CResPLT::OnResourceFreed()
     }
     m_bDecoded = FALSE;
     m_bCompressed = FALSE;
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nPLTSize = 0;
     m_nDataSize = 0;
     m_pPLTData = 0;
@@ -62,7 +62,7 @@ BOOL CResPLT::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_bServiced == FALSE)
+    if (m_bLoaded == FALSE)
     {
         if (m_pPLTHeader != 0)
         {
@@ -99,7 +99,7 @@ BOOL CResPLT::OnResourceServiced()
             OnResourceFreed();
             return FALSE;
         }
-        m_bServiced = TRUE;
+        m_bLoaded = TRUE;
     }
     return TRUE;
 }
@@ -165,5 +165,5 @@ BOOL CResPLT::IsCompressed()
 // Dead code: not in the PC executable
 BOOL CResPLT::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }

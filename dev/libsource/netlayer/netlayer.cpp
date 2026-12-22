@@ -27,7 +27,7 @@ BOOL CNetLayer::SendMessageToPlayer(unsigned long nPlayerId,
 {
     unsigned long nNewWritePos;
     unsigned long nWritePos;
-    CNetLayer* pPeer = m_pPeer;
+    CNetLayer* pPeer = m_pDestNetLayer;
     if (pPeer == 0)
     {
         return FALSE;
@@ -63,9 +63,9 @@ BOOL CNetLayer::SendMessageToPlayer(unsigned long nPlayerId,
             (nSize >= 8) ? pData[7] : 0);
         EXOXBOXASSERT(0);
     }
-    memcpy(&m_pPeer->m_aBuffer[nWritePos], &nSize, 4);
-    memcpy(&m_pPeer->m_aBuffer[nWritePos + 4], pData, nSize);
-    m_pPeer->m_nWritePos = nNewWritePos;
+    memcpy(&m_pDestNetLayer->m_aBuffer[nWritePos], &nSize, 4);
+    memcpy(&m_pDestNetLayer->m_aBuffer[nWritePos + 4], pData, nSize);
+    m_pDestNetLayer->m_nWritePos = nNewWritePos;
     return TRUE;
 }
 // PC 0x00620BD0 GOG 0x00620BA0 Xbox 0x00169FE0
@@ -332,7 +332,7 @@ CNetLayer::~CNetLayer()
 // PC 0x006210F0 GOG 0x006210C0 Xbox 0x0016A420
 CNetLayer::CNetLayer()
 {
-    m_pPeer = 0;
+    m_pDestNetLayer = 0;
     m_bInitialized = FALSE;
 }
 // PC 0x006211A0 GOG 0x00621170 Xbox 0x0016A4B0
@@ -344,8 +344,8 @@ BOOL CNetLayer::Initialize(CBaseExoApp* pExoApp)
     }
     else
     {
-        m_pPeer = g_pcTmpNetLayer;
-        g_pcTmpNetLayer->m_pPeer = this;
+        m_pDestNetLayer = g_pcTmpNetLayer;
+        g_pcTmpNetLayer->m_pDestNetLayer = this;
     }
     m_nReadPos = 0;
     m_nWritePos = 0;
@@ -380,13 +380,13 @@ BOOL CNetLayer::ShutDown()
     {
         m_bServerMode = FALSE;
     }
-    if (m_pPeer != 0)
+    if (m_pDestNetLayer != 0)
     {
-        m_pPeer->m_pPeer = 0;
+        m_pDestNetLayer->m_pDestNetLayer = 0;
     }
     if (g_pcTmpNetLayer == this)
     {
-        g_pcTmpNetLayer = m_pPeer;
+        g_pcTmpNetLayer = m_pDestNetLayer;
     }
     m_bInitialized = FALSE;
     return TRUE;
@@ -395,7 +395,7 @@ BOOL CNetLayer::ShutDown()
 // Dead code: not in the PC executable
 void CNetLayer::SetDestNetLayer(CNetLayer* pNetLayer)
 {
-    m_pPeer = pNetLayer;
+    m_pDestNetLayer = pNetLayer;
 }
 // PC 0x00621420 GOG 0x006213F0 Xbox 0x0016A6E0
 void CNetLayer::ProcessReceivedFrames(BOOL bProcess)

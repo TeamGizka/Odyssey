@@ -17,7 +17,7 @@ public:
     virtual BOOL OnResourceFreed();
     virtual BOOL OnResourceServiced();
 
-    BOOL m_bServiced;
+    BOOL m_bLoaded;
     unsigned long m_nPWKSize;
     unsigned char* m_pPWKData;
 };

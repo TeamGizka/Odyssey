@@ -33,7 +33,7 @@ BOOL g_bShowFogOfWar = TRUE;
 // PC 0x006EC250 GOG 0x006EBED0 Xbox 0x000EBEA0
 void CSWGuiInGameMap::Draw(float fElapsed)
 {
-    CSWGuiExtent cExtent = m_lblMapNote.m_cExtent;
+    CSWGuiExtent cExtent = m_lblMap.m_cExtent;
     CSWGuiPanel::Draw(fElapsed);
 #ifndef _XBOX
     if (!m_bPositioned)
@@ -68,7 +68,7 @@ CSWGuiControl* CSWGuiInGameMap::HitCheckMouse(int nX, int nY)  // PC 0x006EC310 
             nY = (pManager->m_nHeight - 480) / -2 + nY;
         }
 #endif
-        CSWGuiExtent cExtent = m_lblMapNote.m_cExtent;
+        CSWGuiExtent cExtent = m_lblMap.m_cExtent;
         return m_cMapHider.HitCheckMouse(nX - cExtent.m_nLeft,
                                          nY - cExtent.m_nTop);
     }
@@ -81,13 +81,13 @@ void CSWGuiInGameMap::SetMapNote(const CExoString& sNote)
     CExoString sText;
     if (sNote.GetLength() == 0)
     {
-        m_lblTitle.m_cText.m_cParams.SetText("");
+        m_lblMapNote.m_cText.m_cParams.SetText("");
         return;
     }
     else
     {
         sText = g_pTlkTable->GetSimpleString(STRREF_MAP_NOTE) + ": " + sNote;
-        m_lblTitle.m_cText.m_cParams.SetText(sText);
+        m_lblMapNote.m_cText.m_cParams.SetText(sText);
     }
 }
 // PC 0x006EC4E0 GOG 0x006EC0D0 Xbox 0x000EC030
@@ -979,8 +979,8 @@ CSWGuiInGameGalaxyMap::CSWGuiInGameGalaxyMap(CSWGuiManager* pManager)
 #else
     StartLoadFromLayout("galaxymap_p");
 #endif
-    InitControl(m_lblPlanetName, "LBL_DESC", 1);
-    InitControl(m_lblPlanetDesc, "LBL_PLANETNAME", 1);
+    InitControl(m_lblDesc, "LBL_DESC", 1);
+    InitControl(m_lblPlanetName, "LBL_PLANETNAME", 1);
     InitControl(m_cPlanetBackView, "3D_PlanetModel", 1);
     InitControl(m_cPlanetView, "3D_PlanetDisplay", 1);
     InitControl(m_alblBar[0], "LBL_BAR1", 1);
@@ -1272,8 +1272,8 @@ CSWGuiInGameMap::CSWGuiInGameMap(CSWGuiManager* pManager)
 #else
     StartLoadFromLayout("map_p");
 #endif
-    InitControl(m_lblMapNote, "LBL_Map", 0);
-    InitControl(m_lblTitle, "LBL_MapNote", 1);
+    InitControl(m_lblMap, "LBL_Map", 0);
+    InitControl(m_lblMapNote, "LBL_MapNote", 1);
     InitControl(m_lblArea, "LBL_Area", 1);
 #ifdef _XBOX
     InitControl(m_lblX, "LBL_X", 1);
@@ -1288,7 +1288,7 @@ CSWGuiInGameMap::CSWGuiInGameMap(CSWGuiManager* pManager)
     InitControl(m_alblBar[3], "LBL_BAR4", 1);
     InitControl(m_alblBar[4], "LBL_BAR5", 1);
     InitControl(m_alblBar[5], "LBL_BAR6", 1);
-    InitControl(m_lblPanelTitle, "LBL_TITLE", 1);
+    InitControl(m_lblTitle, "LBL_TITLE", 1);
     m_vReturnColor = m_lblReturn.m_cText.m_cParams.m_vColor;
     StopLoadFromLayout();
 
@@ -1298,15 +1298,15 @@ CSWGuiInGameMap::CSWGuiInGameMap(CSWGuiManager* pManager)
     m_bReturnButton = 1;
     m_nMessageStrRef = 0;
 #else
-    InitControl(m_btnBack, "BTN_EXIT", 1);
-    InitControl(m_btnExit, "BTN_UP", 1);
-    InitControl(m_btnReturn, "BTN_DOWN", 1);
+    InitControl(m_btnExit, "BTN_EXIT", 1);
+    InitControl(m_btnUp, "BTN_UP", 1);
+    InitControl(m_btnDown, "BTN_DOWN", 1);
     InitControl(m_alblBar[0], "LBL_BAR1", 1);
     InitControl(m_alblBar[1], "LBL_BAR2", 1);
     InitControl(m_alblBar[2], "LBL_BAR3", 1);
     InitControl(m_alblBar[3], "LBL_BAR4", 1);
     InitControl(m_alblBar[4], "LBL_BAR5", 1);
-    InitControl(m_lblPanelTitle, "LBL_TITLE", 1);
+    InitControl(m_lblTitle, "LBL_TITLE", 1);
     StopLoadFromLayout();
 
     float fScaleX = 1.0f;
@@ -1327,17 +1327,17 @@ CSWGuiInGameMap::CSWGuiInGameMap(CSWGuiManager* pManager)
     m_nMessageStrRef = 0;
     m_bReturnButton = 1;
 
-    m_btnBack.SetFocusable(0);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
-                         (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     m_btnExit.SetFocusable(0);
     m_btnExit.AddEvent(GUIEVENT_ACTIVATE, this,
+                         (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    m_btnUp.SetFocusable(0);
+    m_btnUp.AddEvent(GUIEVENT_ACTIVATE, this,
                          (CSWGuiHandler)&CSWGuiInGameMap::OnUpArrowPressed);
-    m_btnExit.m_cHilite.m_cParams.SetPulsingAlpha(1, 0, 1);
-    m_btnReturn.SetFocusable(0);
-    m_btnReturn.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnUp.m_cHilite.m_cParams.SetPulsingAlpha(1, 0, 1);
+    m_btnDown.SetFocusable(0);
+    m_btnDown.AddEvent(GUIEVENT_ACTIVATE, this,
                            (CSWGuiHandler)&CSWGuiInGameMap::OnDownArrowPressed);
-    m_btnReturn.m_cHilite.m_cParams.SetPulsingAlpha(1, 0, 1);
+    m_btnDown.m_cHilite.m_cParams.SetPulsingAlpha(1, 0, 1);
 #endif
 }
 // PC 0x006ECE40 GOG 0x006ECA30 Xbox 0x000ECC30
@@ -1351,8 +1351,8 @@ void CSWGuiInGameGalaxyMap::DisplayPlanet(int nPlanet, BOOL bZoom)
             sName = g_pTlkTable->GetSimpleString(m_aPlanets[nPlanet].m_nNameStrRef);
         if (m_aPlanets[nPlanet].m_nDescStrRef != 0)
             sDescription = g_pTlkTable->GetSimpleString(m_aPlanets[nPlanet].m_nDescStrRef);
-        m_lblPlanetName.m_cText.m_cParams.SetText(sDescription);
-        m_lblPlanetDesc.m_cText.m_cParams.SetText(sName);
+        m_lblDesc.m_cText.m_cParams.SetText(sDescription);
+        m_lblPlanetName.m_cText.m_cParams.SetText(sName);
 
         unsigned long nModels = m_cPlanetBackView.m_cScene.m_lModels.num;
         if (nModels > 0)

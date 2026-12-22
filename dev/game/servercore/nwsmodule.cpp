@@ -94,7 +94,7 @@ CSWSModule::CSWSModule(const CExoString& sModuleName, BOOL bRequest, BOOL bIsSav
     m_nYear = CWorldTimer::DEFAULT_YEAR;
     m_nMonth = 1;
     m_nDay = 1;
-    m_nTime = 0;
+    m_nCurrentHour = 0;
     m_nTime2 = 0;
     m_nTimeDawnDusk = 0;
     m_bModuleResReleased = TRUE;
@@ -366,8 +366,8 @@ int CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
     float fStartY = pPathfind->m_fEndY;
     float fEndX = pPathfind->m_fStartX;
     float fEndY = pPathfind->m_fStartY;
-    float fDistance = pPathfind->m_fStepScale;
-    float fWidth = pPathfind->m_fHalfStep;
+    float fDistance = pPathfind->m_fPersonalSpace;
+    float fWidth = pPathfind->m_fHeight;
     CSWSArea* pArea = GetArea();
     int nDirectLine;
     int nResult;
@@ -752,7 +752,7 @@ void CSWSModule::SetIntraAreaGoal(CPathfindInformation* pPathfind)
                 pPathfind->m_fStartX = vGoal.m_fX;
                 pPathfind->m_fStartY = vGoal.m_fY;
                 pPathfind->m_fStartZ = vGoal.m_fZ;
-                pPathfind->m_fStartDistance = pPathfind->m_fStepScale +
+                pPathfind->m_fStartDistance = pPathfind->m_fPersonalSpace +
                     NWSMODULE_DOOR_GOAL_DISTANCE_MARGIN;
                 pPathfind->ComputeStepTolerance();
                 pPathfind->m_nStartArea = pPathfind->m_nEndArea;
@@ -1267,7 +1267,7 @@ BOOL CSWSModule::SaveModuleIFOStart(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldDWORD(pStruct, m_nYear, "Mod_StartYear");
     pRes->WriteFieldBYTE(pStruct, m_nMonth, "Mod_StartMonth");
     pRes->WriteFieldBYTE(pStruct, m_nDay, "Mod_StartDay");
-    pRes->WriteFieldBYTE(pStruct, m_nTime, "Mod_StartHour");
+    pRes->WriteFieldBYTE(pStruct, m_nCurrentHour, "Mod_StartHour");
     pRes->WriteFieldDWORD(pStruct, m_nTime2, "Mod_Transition");
     pRes->WriteFieldWORD(pStruct, nMinute, "Mod_StartMinute");
     pRes->WriteFieldWORD(pStruct, nSecond, "Mod_StartSecond");
@@ -1801,10 +1801,10 @@ void CSWSModule::UpdateTime(unsigned long nDay, unsigned long nTime,
         nUpdateMask |= TIME_UPDATE_PERIOD;
         m_nTimeDawnDusk = nPeriod;
     }
-    if (m_nTime != nHour)
+    if (m_nCurrentHour != nHour)
     {
         nUpdateMask |= TIME_UPDATE_HOUR;
-        m_nTime = nHour;
+        m_nCurrentHour = nHour;
     }
     if (m_nDay != nDayOfMonth)
     {
@@ -2308,7 +2308,7 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
     }
     m_nMonth = m_nStartMonth;
     m_nDay = m_nStartDay;
-    m_nTime = m_nStartHour;
+    m_nCurrentHour = m_nStartHour;
     g_pAppManager->GetServerExoApp()->GetWorldTimer()->SetMinutesPerHour(
         m_nMinutesPerHour);
     g_pAppManager->GetServerExoApp()->GetWorldTimer()->SetWorldTime(
@@ -2324,20 +2324,20 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
         &m_nLastUpdateDay, &m_nLastUpdateTime);
     if (m_nDawnHour == m_nDuskHour)
         m_nTimeDawnDusk = TIME_DAY;
-    else if (m_nTime == m_nDawnHour)
+    else if (m_nCurrentHour == m_nDawnHour)
         m_nTimeDawnDusk = TIME_DAWN;
-    else if (m_nTime == m_nDuskHour)
+    else if (m_nCurrentHour == m_nDuskHour)
         m_nTimeDawnDusk = TIME_DUSK;
     else if (m_nDawnHour < m_nDuskHour)
     {
-        if (m_nTime < m_nDawnHour || m_nTime > m_nDuskHour)
+        if (m_nCurrentHour < m_nDawnHour || m_nCurrentHour > m_nDuskHour)
             m_nTimeDawnDusk = TIME_NIGHT;
         else
             m_nTimeDawnDusk = TIME_DAY;
     }
     else
     {
-        if (m_nTime >= m_nDuskHour && m_nTime <= m_nDawnHour)
+        if (m_nCurrentHour >= m_nDuskHour && m_nCurrentHour <= m_nDawnHour)
             m_nTimeDawnDusk = TIME_NIGHT;
         else
             m_nTimeDawnDusk = TIME_DAY;
@@ -2595,7 +2595,7 @@ int CSWSModule::GetTime(unsigned long* pnYear, unsigned long* pnMonth,
     *pnYear = m_nYear;
     *pnMonth = m_nMonth;
     *pnDay = m_nDay;
-    *pnTimeOfDay = m_nTime;
+    *pnTimeOfDay = m_nCurrentHour;
     *pnDawnDusk = m_nTimeDawnDusk;
     nTimeOfDay2 = m_nTime2;
     *pnTimeOfDay2 = nTimeOfDay2;

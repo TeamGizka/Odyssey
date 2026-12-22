@@ -63,9 +63,9 @@ void CSWGuiSkillsCharGen::OnExitPointsButton(CSWGuiControl* pControl)
     CSWGuiTextParams* pButtonParams;
 
     pLabelParams = &m_lblSkill[pControl->m_nIndex].m_cText.m_cParams;
-    pLabelParams->m_bHilightText = 0;
+    pLabelParams->m_bPulsing = 0;
     pButtonParams = &m_btnPoints[pControl->m_nIndex].m_cText.m_cParams;
-    pButtonParams->m_bHilightText = 0;
+    pButtonParams->m_bPulsing = 0;
 }
 // PC 0x00767AF0 GOG 0x00767910 Xbox 0x00142700
 void CSWGuiSkillsCharGen::OnMinusButton()
@@ -363,9 +363,9 @@ void CSWGuiSkillsCharGen::OnEnterPointsButton(CSWGuiControl* pControl)
     m_lblCostPoints.m_cText.m_cParams.SetText(sCost);
     SetDescription(m_sDescription[m_nSelected]);
     CSWGuiTextParams* pLabelParams = &m_lblSkill[m_nSelected].m_cText.m_cParams;
-    pLabelParams->m_bHilightText = 1;
+    pLabelParams->m_bPulsing = 1;
     CSWGuiTextParams* pButtonParams = &m_btnPoints[m_nSelected].m_cText.m_cParams;
-    pButtonParams->m_bHilightText = 1;
+    pButtonParams->m_bPulsing = 1;
     if (nCost == CSWCLevelUpStats::CLASS_SKILL_POINT_COST)
     {
         m_lblSkill[m_nSelected].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_BONUS);

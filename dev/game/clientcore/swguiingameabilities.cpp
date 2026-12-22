@@ -165,18 +165,18 @@ void CSWGuiInGameAbilities::UpdateView()  // Xbox 0x000F42A0
 
     SetDescription("");
     CSWGuiTextParams* pSkillsParams = &m_lblSkills.m_cText.m_cParams;
-    pSkillsParams->m_bHilightText = 0;
+    pSkillsParams->m_bPulsing = 0;
     CSWGuiTextParams* pFeatsParams = &m_lblFeats.m_cText.m_cParams;
-    pFeatsParams->m_bHilightText = 0;
+    pFeatsParams->m_bPulsing = 0;
     CSWGuiTextParams* pPowersParams = &m_lblPowers.m_cText.m_cParams;
-    pPowersParams->m_bHilightText = 0;
+    pPowersParams->m_bPulsing = 0;
 
     switch (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode)
     {
     case 2:
         pSkillsParams->SetColor(m_vTabColor);
         pFeatsParams->SetColor(m_vHiliteColor);
-        pFeatsParams->m_bHilightText = 1;
+        pFeatsParams->m_bPulsing = 1;
         pPowersParams->SetColor(m_vTabColor);
         m_lblInfoBackground.SetEnabledFlag(0);
         m_lblSkillRank.SetEnabledFlag(0);
@@ -204,7 +204,7 @@ void CSWGuiInGameAbilities::UpdateView()  // Xbox 0x000F42A0
         pSkillsParams->SetColor(m_vTabColor);
         pFeatsParams->SetColor(m_vTabColor);
         pPowersParams->SetColor(m_vHiliteColor);
-        pPowersParams->m_bHilightText = 1;
+        pPowersParams->m_bPulsing = 1;
         m_lblName.m_cText.m_cParams.SetText("");
         m_lblRankValue.m_cText.m_cParams.SetText("");
         m_lblBonusValue.m_cText.m_cParams.SetText("");
@@ -235,7 +235,7 @@ void CSWGuiInGameAbilities::UpdateView()  // Xbox 0x000F42A0
         break;
     case 0:
         pSkillsParams->SetColor(m_vHiliteColor);
-        pSkillsParams->m_bHilightText = 1;
+        pSkillsParams->m_bPulsing = 1;
         pFeatsParams->SetColor(m_vTabColor);
         pPowersParams->SetColor(m_vTabColor);
         DisplayPowers();

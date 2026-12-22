@@ -676,7 +676,7 @@ void CSWSPlaceable::AddToArea(CSWSArea* pArea, const Vector& vPosition,
             pPlaceables->GetCExoStringEntry(nAppearance, sColumn, &sModelName);
         }
         CResRef cModelResRef(sModelName);
-        m_cSurfaceMesh.m_cResRef = cModelResRef;
+        m_cSurfaceMesh.m_cModelName = cModelResRef;
         if (m_cSurfaceMesh.LoadMesh(0))
         {
             Vector vMinimum;
@@ -1104,18 +1104,18 @@ int CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
     if (GetDead() == 1)
         return ACTION_FAILED;
 
-    int nSpellId = (int)pNode->m_apParam[0];
-    unsigned long oidTarget = (unsigned long)pNode->m_apParam[2];
+    int nSpellId = (int)pNode->m_pParameter[0];
+    unsigned long oidTarget = (unsigned long)pNode->m_pParameter[2];
     float fX;
-    memcpy(&fX, &pNode->m_apParam[3], sizeof(float));
+    memcpy(&fX, &pNode->m_pParameter[3], sizeof(float));
     float fY;
-    memcpy(&fY, &pNode->m_apParam[4], sizeof(float));
+    memcpy(&fY, &pNode->m_pParameter[4], sizeof(float));
     float fZ;
-    memcpy(&fZ, &pNode->m_apParam[5], sizeof(float));
-    int nProjectilePathType = (int)pNode->m_apParam[6];
+    memcpy(&fZ, &pNode->m_pParameter[5], sizeof(float));
+    int nProjectilePathType = (int)pNode->m_pParameter[6];
     vTarget = Vector(fX, fY, fZ);
     BOOL bFake =
-        ((unsigned long)pNode->m_apParam[6] & SWSOBJECT_CAST_SPELL_FAKE_FLAG) != 0;
+        ((unsigned long)pNode->m_pParameter[6] & SWSOBJECT_CAST_SPELL_FAKE_FLAG) != 0;
     unsigned char nSpellType = (unsigned char)nProjectilePathType == 0 ? 6 : 7;
     if (g_pRules->m_pSpellArray->GetSpell(nSpellId) == NULL)
         return ACTION_FAILED;

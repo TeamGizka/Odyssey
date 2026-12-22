@@ -2451,7 +2451,7 @@ void CExoSoundInternal::Enumerate3DProviders()  // PC 0x006265C0 GOG 0x00626540
     char* aNames[64];
     int nProvider = 0;
 
-    m_lst3DProviderNames.m_nSortMode = 1;
+    m_lst3DProviderNames.m_nSorted = 1;
     m_lst3DProviderNames.Clear();
 
     CExoArrayList<HPROVIDER>* pProviderList = &m_a3DProviders;

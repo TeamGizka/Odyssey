@@ -245,7 +245,7 @@ void CSWCameraOnAStick::SetCameraStyle(int nStyle)
 void CSWCameraOnAStick::UpdateCameraStyle()
 {
     SetCameraStyle(g_pAppManager->m_pClientExoApp->GetModule()
-                       ->m_pInfo->m_nTurnRateRow);
+                       ->m_pInfo->m_nCameraStyle);
 }
 // PC 0x0068E5B0 GOG 0x0068E320 Xbox 0x000AE8F0
 void CSWCameraOnAStick::ClearLookAtTarget()
@@ -265,10 +265,10 @@ void CSWCameraFreeLook::UpdateCamraStyle()
     }
 #ifdef _XBOX
     CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
-    int nRow = pModule->m_pInfo->m_nTurnRateRow;
+    int nRow = pModule->m_pInfo->m_nCameraStyle;
 #else
     CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pInfo;
-    int nRow = pArea->m_nTurnRateRow;
+    int nRow = pArea->m_nCameraStyle;
 #endif
 #ifdef _XBOX
     p2DA->GetFLOATEntry(nRow, "FL_XBox_TiltSpeed", &m_fTiltSpeed);
@@ -916,7 +916,7 @@ CSWCameraOnAStick::CSWCameraOnAStick(CAurObject* pObject, CAurObject* pTarget)
     m_pCombatTarget = NULL;
     m_nStyle = CAMERA_STYLE_UNINITIALIZED;
     SetCameraStyle(g_pAppManager->m_pClientExoApp->GetModule()
-                       ->m_pInfo->m_nTurnRateRow);
+                       ->m_pInfo->m_nCameraStyle);
     m_vPlayerOrientation = Vector(0.0f, 0.0f, 0.0f);
     m_nOrientationState = 0;
     m_fMaximumDistance = 100.0f;

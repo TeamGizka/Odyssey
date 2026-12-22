@@ -753,8 +753,8 @@ int CSWSArea::GridDFSGenerateSuccessors(int nCost, int nRemainingCost,
     int nSuccessors = 0;
     Vector vStart;
     Vector vEnd;
-    float fPersonalSpace = m_pPathfindInformation->m_fStepScale;
-    float fHalfStep = m_pPathfindInformation->m_fHalfStep;
+    float fPersonalSpace = m_pPathfindInformation->m_fPersonalSpace;
+    float fHalfStep = m_pPathfindInformation->m_fHeight;
 
     *ppSuccessors = new CSWSAreaGridSuccessors[9];
     if (nCost == 0)
@@ -910,7 +910,7 @@ int CSWSArea::ClosestPathPoint(const Vector& vPosition, unsigned long& nPathPoin
         float fClosestDistance = FLT_MAX;
         int nStart = 0;
         int nPasses = PATH_POINT_SEARCH_PASSES;
-        float fRadius = m_pPathfindInformation->m_fStepScale;
+        float fRadius = m_pPathfindInformation->m_fPersonalSpace;
         while (nClosest == PATH_POINT_INVALID && nPasses-- > 0)
         {
             for (unsigned long i = nStart; i < m_nPathPointCount; i++)
@@ -940,7 +940,7 @@ int CSWSArea::ClosestPathPoint(const Vector& vPosition, unsigned long& nPathPoin
                             vStart.m_fZ = 0.0f;
                             Vector vEnd(pPoint->m_fX, pPoint->m_fY, 0.0f);
                             CWalkHitInfo cHitInfo;
-                            float fHeight = m_pPathfindInformation->m_fHalfStep;
+                            float fHeight = m_pPathfindInformation->m_fHeight;
                             int nResult = TestDirectLine(vStart, vEnd, fRadius,
                                                        fHeight, 1, &cHitInfo);
                             if (nResult == DIRECT_LINE_CLEAR ||
@@ -994,7 +994,7 @@ int CSWSArea::PathPointDFSGenerateSuccessors(
     CSWSPathPointSuccessors** ppSuccessors)
 {
     int nSuccessors = 0;
-    float fRadius = m_pPathfindInformation->m_fStepScale;
+    float fRadius = m_pPathfindInformation->m_fPersonalSpace;
     EXOXBOXASSERT(nPathPoint < m_nPathPointCount);
     unsigned long nFirstConnection = m_pPathPoints[nPathPoint].m_nFirstConnection;
     int nConnections = m_pPathPoints[nPathPoint].m_nConnectionCount;
@@ -1022,7 +1022,7 @@ int CSWSArea::PathPointDFSGenerateSuccessors(
                 ->GetCreatureByGameObjectID(oidCreature);
             if (pCreature == NULL)
                 continue;
-            float fAvoidRadius = pCreature->GetPathfindInformation()->m_fStepScale;
+            float fAvoidRadius = pCreature->GetPathfindInformation()->m_fPersonalSpace;
             fAvoidRadius += fRadius;
             Vector vDetour = vSide * fAvoidRadius;
             vDetour += pCreature->m_vPosition;
@@ -1123,8 +1123,8 @@ Vector CSWSArea::ComputeAwayVector(const Vector& vPosition, const Vector& vAway,
         if (pPathfind != NULL)
         {
             m_pPathfindInformation = pPathfind;
-            float fRadius = pPathfind->m_fStepScale;
-            float fHeight = pPathfind->m_fHalfStep;
+            float fRadius = pPathfind->m_fPersonalSpace;
+            float fHeight = pPathfind->m_fHeight;
             if (TestDirectLine(vPosition, vCandidate, fRadius, fHeight, 1, NULL) != DIRECT_LINE_CLEAR)
             {
                 BOOL bFound = FALSE;
@@ -1136,8 +1136,8 @@ Vector CSWSArea::ComputeAwayVector(const Vector& vPosition, const Vector& vAway,
                         break;
                     }
                     vCandidate = vPosition + (vRotated * fDistance) * fFraction;
-                    float fTestRadius = pPathfind->m_fStepScale;
-                    float fTestHeight = pPathfind->m_fHalfStep;
+                    float fTestRadius = pPathfind->m_fPersonalSpace;
+                    float fTestHeight = pPathfind->m_fHeight;
                     if (TestDirectLine(vPosition, vCandidate, fTestRadius, fTestHeight, 1, NULL) == DIRECT_LINE_CLEAR)
                     {
                         bFound = TRUE;
@@ -1229,7 +1229,7 @@ BOOL CSWSArea::TestSafeLocationPoint(const Vector& vPosition,
                                    CPathfindInformation* pPathfind)
 {
     m_pPathfindInformation = pPathfind;
-    float fRadius = pPathfind->m_fStepScale;
+    float fRadius = pPathfind->m_fPersonalSpace;
 #ifndef _XBOX
     BOOL bFinished = FALSE;
 #endif
@@ -1241,7 +1241,7 @@ BOOL CSWSArea::TestSafeLocationPoint(const Vector& vPosition,
                                      AREA_SAFE_LOCATION_VERTICAL_RADIUS);
     float fMinHeight = vPosition.m_fZ;
     fMinHeight -= AREA_SAFE_LOCATION_VERTICAL_RADIUS;
-    float fMaxHeight = pPathfind->m_fHalfStep;
+    float fMaxHeight = pPathfind->m_fHeight;
     fMaxHeight += fMinHeight;
     fMaxHeight += AREA_SAFE_LOCATION_VERTICAL_RADIUS;
 #ifdef _XBOX
@@ -1311,7 +1311,7 @@ BOOL CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
     *pSafePosition = vPosition;
     m_pPathfindInformation = pPathfind;
     float fMinHeight;
-    float fStep = pPathfind->m_fStepScale;
+    float fStep = pPathfind->m_fPersonalSpace;
     Vector vTest = vPosition;
     vTest.m_fZ = ComputeHeight(vTest, 1, NULL);
     if (TestSafeLocationPoint(vTest, pPathfind) == 1)
@@ -1324,8 +1324,8 @@ BOOL CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
     BOOL bClear = FALSE;
     if (PositionWalkable(vTest))
     {
-        float fHeight = pPathfind->m_fHalfStep;
-        float fWidth = pPathfind->m_fStepScale;
+        float fHeight = pPathfind->m_fHeight;
+        float fWidth = pPathfind->m_fPersonalSpace;
         Vector vMax = vTest + Vector(AREA_SAFE_LOCATION_HORIZONTAL_RADIUS,
                                      AREA_SAFE_LOCATION_HORIZONTAL_RADIUS, 0.0f);
         Vector vMin = vTest + Vector(-AREA_SAFE_LOCATION_HORIZONTAL_RADIUS,
@@ -1371,11 +1371,11 @@ BOOL CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
                             fMinHeight = vPosition.m_fZ;
                         }
                         fMinHeight -= AREA_SAFE_LOCATION_VERTICAL_RADIUS;
-                        fMaxHeight += pPathfind->m_fHalfStep;
+                        fMaxHeight += pPathfind->m_fHeight;
                         if (bCheckLine)
                         {
-                            float fWidth = pPathfind->m_fStepScale;
-                            float fHeight = pPathfind->m_fHalfStep;
+                            float fWidth = pPathfind->m_fPersonalSpace;
+                            float fHeight = pPathfind->m_fHeight;
                             int nResult = TestDirectLine(vTest, vPosition, fWidth,
                                                          fHeight, 0, NULL);
                             if (nResult != DIRECT_LINE_CLEAR &&
@@ -1413,11 +1413,11 @@ BOOL CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
                             fMaxHeight = vTest.m_fZ;
                             fMinHeight = vPosition.m_fZ;
                         }
-                        float fHeight = pPathfind->m_fHalfStep;
+                        float fHeight = pPathfind->m_fHeight;
                         if (bCheckLine)
                         {
-                            float fWidth = pPathfind->m_fStepScale;
-                            float fLineHeight = pPathfind->m_fHalfStep;
+                            float fWidth = pPathfind->m_fPersonalSpace;
+                            float fLineHeight = pPathfind->m_fHeight;
                             if (!TestDirectLine(vTest, vPosition, fWidth,
                                                 fLineHeight, 0, NULL))
                             {
@@ -1472,11 +1472,11 @@ BOOL CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
                             fMinHeight = vPosition.m_fZ;
                         }
                         fMinHeight -= AREA_SAFE_LOCATION_VERTICAL_RADIUS;
-                        fMaxHeight += pPathfind->m_fHalfStep;
+                        fMaxHeight += pPathfind->m_fHeight;
                         if (bCheckLine)
                         {
-                            float fWidth = pPathfind->m_fStepScale;
-                            float fHeight = pPathfind->m_fHalfStep;
+                            float fWidth = pPathfind->m_fPersonalSpace;
+                            float fHeight = pPathfind->m_fHeight;
                             int nResult = TestDirectLine(vTest, vPosition, fWidth,
                                                          fHeight, 0, NULL);
                             if (nResult != DIRECT_LINE_CLEAR &&
@@ -1514,11 +1514,11 @@ BOOL CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
                             fMaxHeight = vTest.m_fZ;
                             fMinHeight = vPosition.m_fZ;
                         }
-                        float fHeight = pPathfind->m_fHalfStep;
+                        float fHeight = pPathfind->m_fHeight;
                         if (bCheckLine)
                         {
-                            float fWidth = pPathfind->m_fStepScale;
-                            float fLineHeight = pPathfind->m_fHalfStep;
+                            float fWidth = pPathfind->m_fPersonalSpace;
+                            float fLineHeight = pPathfind->m_fHeight;
                             if (!TestDirectLine(vTest, vPosition, fWidth,
                                                 fLineHeight, 0, NULL))
                             {
@@ -1554,7 +1554,7 @@ BOOL CSWSArea::ComputeNonVisibleLocation(const Vector& vPosition,
     {
         *pvLocation = Vector(-1.0f, -1.0f, -1.0f);
         m_pPathfindInformation = pPathfind;
-        float fStep = pPathfind->m_fStepScale;
+        float fStep = pPathfind->m_fPersonalSpace;
         vCandidate = vPosition;
         vCandidate.m_fZ = ComputeHeight(vCandidate, 0, NULL);
         if (TestSafeLocationPoint(vCandidate, pPathfind) == 1)
@@ -1801,7 +1801,7 @@ int CSWSArea::ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
         {
             Vector vPosition = lstCreatures[i]->m_vPosition;
             Vector vEndpoint = vResult;
-            float fRadius = lstCreatures[i]->GetPathfindInformation()->m_fStepScaleZ;
+            float fRadius = lstCreatures[i]->GetPathfindInformation()->m_fCameraSpace;
             Vector vDifference = vPosition - vEndpoint;
             vDifference.m_fZ = 0.0f;
             if (vDifference * vDifference < fRadius * fRadius)
@@ -1913,8 +1913,8 @@ int CSWSArea::RemoveInterTileExit(int nTileX, int nTileY, int nExitX,
 int CSWSArea::SmoothCornerOptimize(int nPoints, float* pfPoints,
                                     int* pnResultCount, float** ppfResult)
 {
-    float fWidth = m_pPathfindInformation->m_fStepScale;
-    float fHalfStep = m_pPathfindInformation->m_fHalfStep;
+    float fWidth = m_pPathfindInformation->m_fPersonalSpace;
+    float fHalfStep = m_pPathfindInformation->m_fHeight;
     *ppfResult = new float[4 * nPoints];
     *pnResultCount = 0;
     int nPoint = 0;
@@ -2024,8 +2024,8 @@ void CSWSArea::SmoothSelectNodes(int nPoints, float* pfPoints,
                                  int* pnResultCount, float** ppfResult,
                                  int bSubdivide, int bSelect)
 {
-    float fRadius = m_pPathfindInformation->m_fStepScale;
-    float fHeight = m_pPathfindInformation->m_fHalfStep;
+    float fRadius = m_pPathfindInformation->m_fPersonalSpace;
+    float fHeight = m_pPathfindInformation->m_fHeight;
     int nDistance = (int)ComputePathDistance(nPoints, pfPoints);
     int nPending = -1;
     float* pfPending = NULL;
@@ -2144,9 +2144,9 @@ BOOL CSWSArea::SmoothSelectNodesRestartable(int nPoints, float* pfPoints,
                                  BOOL bSubdivide, BOOL bSelect, float fTolerance)
 {
     unsigned __int64 nStartTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
-    float fRadius = m_pPathfindInformation->m_fStepScale;
+    float fRadius = m_pPathfindInformation->m_fPersonalSpace;
     fRadius += AREA_SMOOTH_RESTART_RADIUS_MARGIN;
-    float fHeight = m_pPathfindInformation->m_fHalfStep;
+    float fHeight = m_pPathfindInformation->m_fHeight;
     int nDistance = (int)ComputePathDistance(nPoints, pfPoints);
     int nPending = m_pPathfindInformation->m_nSmoothIntermediateCount;
     float* pfPending = m_pPathfindInformation->m_pfSmoothIntermediatePoints;
@@ -2433,7 +2433,7 @@ BOOL CSWSArea::ComputeSafeLocationInDirection(const Vector& vPosition,
                                             int nFlags, Vector* pvLocation)
 {
     m_pPathfindInformation = pPathfind;
-    float fStep = pPathfind->m_fStepScale;
+    float fStep = pPathfind->m_fPersonalSpace;
     Vector vCandidate;
     vCandidate = vPosition + vDirection;
     vCandidate.m_fZ = ComputeHeight(vCandidate, 0, NULL);
@@ -2446,8 +2446,8 @@ BOOL CSWSArea::ComputeSafeLocationInDirection(const Vector& vPosition,
     unsigned long oidHit;
     if (PositionWalkable(vCandidate))
     {
-        float fHeight = pPathfind->m_fHalfStep;
-        float fProbeRadius = pPathfind->m_fStepScale;
+        float fHeight = pPathfind->m_fHeight;
+        float fProbeRadius = pPathfind->m_fPersonalSpace;
         if (!NoNonWalkPolysInDoors(
             vCandidate + Vector(-AREA_SAFE_DIRECTION_PROBE_RADIUS,
                                 -AREA_SAFE_DIRECTION_PROBE_RADIUS, 0.0f),
@@ -2480,13 +2480,13 @@ BOOL CSWSArea::ComputeSafeLocationInDirection(const Vector& vPosition,
                 if (vCandidate.m_fZ < vPosition.m_fZ)
                 {
                     fMinHeight = vCandidate.m_fZ - AREA_SAFE_DIRECTION_HEIGHT_MARGIN;
-                    fMaxHeight = pPathfind->m_fHalfStep;
+                    fMaxHeight = pPathfind->m_fHeight;
                     fMaxHeight += vCandidate.m_fZ;
                 }
                 else
                 {
                     fMinHeight = vPosition.m_fZ - AREA_SAFE_DIRECTION_HEIGHT_MARGIN;
-                    fMaxHeight = pPathfind->m_fHalfStep;
+                    fMaxHeight = pPathfind->m_fHeight;
                     fMaxHeight += vPosition.m_fZ;
                 }
                 if (nFlags == 0 ||
@@ -2716,7 +2716,7 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
     float fEndY = pPathfind->m_fEndY;
     float fStartX = pPathfind->m_fStartX;
     float fStartY = pPathfind->m_fStartY;
-    float fStep = (pPathfind->m_fStepScale);
+    float fStep = (pPathfind->m_fPersonalSpace);
     Vector vStart(fStartX, fStartY, 0.0f);
     Vector vEnd(fEndX, fEndY, 0.0f);
     if (fStep <= 0.1f)
@@ -3029,8 +3029,8 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
         Vector vPoint(m_pPathPoints[nStartPoint].m_fX, m_pPathPoints[nStartPoint].m_fY, 0.0f);
         int nGridResult = CSWSObject::ACTION_COMPLETE;
         pPathfind->m_bIgnoreCreatures = nStartPoint != nEndPoint;
-        float fRadius = pPathfind->m_fStepScale;
-        float fHeight = pPathfind->m_fHalfStep;
+        float fRadius = pPathfind->m_fPersonalSpace;
+        float fHeight = pPathfind->m_fHeight;
         if (TestDirectLine(vStart, vPoint, fRadius, fHeight, 1, NULL) != 1)
         {
             pPathfind->SetPathPointEndpoints(vStart, vEnd);
@@ -3093,8 +3093,8 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
         Vector vPoint(m_pPathPoints[nEndPoint].m_fX, m_pPathPoints[nEndPoint].m_fY, 0.0f);
         int nGridResult = CSWSObject::ACTION_COMPLETE;
         pPathfind->m_bIgnoreCreatures = nStartPoint != nEndPoint;
-        float fRadius = pPathfind->m_fStepScale;
-        float fHeight = pPathfind->m_fHalfStep;
+        float fRadius = pPathfind->m_fPersonalSpace;
+        float fHeight = pPathfind->m_fHeight;
         int nLineResult = TestDirectLine(vEnd, vPoint, fRadius, fHeight, 1, NULL);
         if (nLineResult != 1 && nLineResult != DIRECT_LINE_BLOCKED_CREATURE)
         {

@@ -426,7 +426,7 @@ void CClientOptions::SetDefaultAdvancedGraphicsOptions()
 {
     m_nFrameBuffer = 1;
     m_nAnisotropy = 1;
-    m_nShaderLevel = 1;
+    m_nTexCon = 1;
     m_nTexQual = 0;
     m_nVSync = 0;
     m_nAntiAlias = 0;

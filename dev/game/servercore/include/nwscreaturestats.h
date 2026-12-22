@@ -40,7 +40,7 @@ class CSWSStats_SpellLikeAbility
 public:
     CSWSStats_SpellLikeAbility();
     unsigned long m_nSpell;
-    unsigned long m_nReady;
+    unsigned long m_nSpellFlags;
     unsigned char m_nLevel;
 };
 
@@ -390,7 +390,7 @@ public:
         CSWSStats_SpellLikeAbility ability;
         ability.m_nSpell = nSpell;
         ability.m_nLevel = nLevel;
-        ability.m_nReady = nReady;
+        ability.m_nSpellFlags = nReady;
         m_pSpellLikeAbilities->Add(ability);
     }
     void SetSpellLikeAbilityReady(unsigned long nSpell, unsigned char bReady,

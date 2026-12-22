@@ -1150,7 +1150,7 @@ CSWGuiTextParams::CSWGuiTextParams()  // PC 0x00416860 GOG 0x00416890
     m_nStrRef = -1;
     m_fAlpha = 1.0f;
     m_nAlignment = SWGUI_TEXT_ALIGNMENT_DEFAULT;
-    m_bHilightText = 0;
+    m_bPulsing = 0;
     SetBaseFont("dialogfont16x16");
 }
 #endif
@@ -1176,7 +1176,7 @@ CSWGuiTextParams::CSWGuiTextParams(const CExoString& sText,
 #endif
     m_fAlpha = fAlpha;
     m_nAlignment = nAlignment;
-    m_bHilightText = 0;
+    m_bPulsing = 0;
 }
 // PC 0x00415620 GOG 0x004155D0
 void CSWGuiTextParams::SetBaseFont(const CResRef& cFont)
@@ -1255,7 +1255,7 @@ CSWGuiTextParams& CSWGuiTextParams::operator=(const CSWGuiTextParams& cParams)
     m_nAlignment = cParams.m_nAlignment;
     float fAlpha = cParams.m_fAlpha;
     m_fAlpha = fAlpha;
-    m_bHilightText = cParams.m_bHilightText;
+    m_bPulsing = cParams.m_bPulsing;
     SetTextObject(m_pText);
     return *this;
 }
@@ -1324,7 +1324,7 @@ void CSWGuiText::Load(CResGFF* pGFF, CResStruct& cStruct,
         cParams.SetStrRef(pGFF->ReadFieldDWORD(&cText, "STRREF", bSuccess, -1));
         cParams.SetAlignment(pGFF->ReadFieldINT(&cText, "ALIGNMENT", bSuccess, SWGUI_TEXT_ALIGNMENT_DEFAULT));
         int bPulsing = pGFF->ReadFieldBYTE(&cText, "PULSING", bSuccess, 0);
-        cParams.m_bHilightText = bPulsing;
+        cParams.m_bPulsing = bPulsing;
         if (m_pString != NULL)
         {
             delete m_pString;
@@ -1345,7 +1345,7 @@ void CSWGuiText::Draw(float fElapsed)
     if (m_pString != NULL)
     {
         fAlpha = m_cParams.m_fAlpha;
-        if (m_cParams.m_bHilightText != 0)
+        if (m_cParams.m_bPulsing != 0)
         {
             fAlpha = CSWGuiDrawable::m_fPulsingAlpha;
         }
@@ -1525,7 +1525,7 @@ CSWGuiTextParams::CSWGuiTextParams()  // Xbox 0x00338850
     m_vColor = Vector(1.0f, 1.0f, 1.0f);
     m_cFont = s_cDefaultFont;
     m_vOriginalColor = Vector(1.0f, 1.0f, 1.0f);
-    m_bHilightText = 0;
+    m_bPulsing = 0;
     m_pText = NULL;
     m_nStrRef = -1;
     m_fAlpha = 1.0f;
@@ -1540,7 +1540,7 @@ CSWGuiTextParams& CSWGuiTextParams::operator=(const CSWGuiTextParams& cParams)
     m_vColor = cParams.m_vColor;
     m_nAlignment = cParams.m_nAlignment;
     m_fAlpha = cParams.m_fAlpha;
-    m_bHilightText = cParams.m_bHilightText;
+    m_bPulsing = cParams.m_bPulsing;
     SetTextObject(m_pText);
     return *this;
 }
@@ -1575,6 +1575,6 @@ CSWGuiTextParams::CSWGuiTextParams(unsigned long nStrRef, const CResRef& cFont, 
     m_vColor = vColor;
     m_nAlignment = nAlignment;
     m_fAlpha = fAlpha;
-    m_bHilightText = 0;
+    m_bPulsing = 0;
 }
 #endif

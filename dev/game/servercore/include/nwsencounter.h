@@ -166,7 +166,7 @@ public:
     float m_fMaxX;
     float m_fMinY;
     float m_fMaxY;
-    CEncounterListEntry* m_pSpawnEntries;
+    CEncounterListEntry* m_pEncounterList;
     int m_nSpawnEntryCount;
     CEncounterSpawnPoint* m_pSpawnPoints;
     int m_nSpawnPointCount;

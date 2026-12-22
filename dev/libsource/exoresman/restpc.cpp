@@ -3,13 +3,13 @@
 CResTPC::CResTPC()
 {
     m_bCompressed = FALSE;
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nUncompressedSize = 0;
     m_nCompressedSize = 0;
     m_nRemainingSize = 0;
     m_pData = 0;
     m_pHeader = 0;
-    m_pEnd = 0;
+    m_pTXI = 0;
     m_bAllocSuffix = TRUE;
 }
 // PC 0x00786780 GOG 0x00786550
@@ -73,7 +73,7 @@ TPCHeader* CResTPC::GetTPCHeaderPtr()
 // PC 0x00786840 GOG 0x00786610 Xbox 0x0033A3E0
 unsigned char* CResTPC::GetTPCTXIPtr()
 {
-    return m_pEnd;
+    return m_pTXI;
 }
 // PC 0x00786850 GOG 0x00786620 Xbox 0x0033A3F0
 int CResTPC::GetTPCSize()
@@ -102,19 +102,19 @@ BOOL CResTPC::IsCompressed()
 // Dead code: not in the PC executable
 BOOL CResTPC::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 // PC 0x00786870 GOG 0x00786640 Xbox 0x0033A400
 BOOL CResTPC::OnResourceFreed()
 {
     m_bCompressed = FALSE;
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nUncompressedSize = 0;
     m_nCompressedSize = 0;
     m_nRemainingSize = 0;
     m_pData = 0;
     m_pHeader = 0;
-    m_pEnd = 0;
+    m_pTXI = 0;
     return TRUE;
 }
 // PC 0x00786890 GOG 0x00786660 Xbox 0x0033A420
@@ -136,7 +136,7 @@ BOOL CResTPC::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_bServiced != FALSE)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
@@ -194,7 +194,7 @@ BOOL CResTPC::OnResourceServiced()
         }
 #endif
         nDataSize = m_nUncompressedSize;
-        m_pEnd = m_pData + nDataSize;
+        m_pTXI = m_pData + nDataSize;
         m_nRemainingSize = m_nSize - nDataSize - sizeof(TPCHeader);
     }
     else
@@ -238,10 +238,10 @@ BOOL CResTPC::OnResourceServiced()
             nDataSize += ((nHeight + 3) / 4) * ((nWidth + 3) / 4) * nBlockSize * nDepth;
         }
 #endif
-        m_pEnd = m_pData + nDataSize;
+        m_pTXI = m_pData + nDataSize;
         m_nRemainingSize = m_nSize - nDataSize - sizeof(TPCHeader);
     }
 
-    m_bServiced = TRUE;
+    m_bLoaded = TRUE;
     return TRUE;
 }

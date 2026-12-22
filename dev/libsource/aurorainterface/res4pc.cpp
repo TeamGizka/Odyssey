@@ -2,8 +2,8 @@
 // PC 0x007847E0 GOG 0x00784590 Xbox 0x00331AD0
 CRes4PC::CRes4PC()
 {
-    m_bServiced = FALSE;
-    m_nReserved = 0;
+    m_bLoaded = FALSE;
+    m_n4PCSize = 0;
     m_pData = 0;
     m_pHeader = 0;
     m_bAllocPrefix = TRUE;
@@ -16,11 +16,11 @@ CRes4PC::~CRes4PC()
 // Dead code: not in the PC executable
 BOOL CRes4PC::Copy4PCData(unsigned char* p4PCData)
 {
-    if (m_bServiced == FALSE)
+    if (m_bLoaded == FALSE)
     {
         return FALSE;
     }
-    memcpy(p4PCData, m_pData, m_nReserved);
+    memcpy(p4PCData, m_pData, m_n4PCSize);
     return TRUE;
 }
 // PC 0x00404CF0 GOG 0x00404CF0 Xbox 0x00161340
@@ -51,19 +51,19 @@ unsigned long* CRes4PC::Get4PCHeaderPtr()
 // Dead code: not in the PC executable
 int CRes4PC::Get4PCSize()
 {
-    return m_nReserved;
+    return m_n4PCSize;
 }
 
 // Dead code: not in the PC executable
 BOOL CRes4PC::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 // PC 0x00784760 GOG 0x00784610 Xbox 0x002659C0
 BOOL CRes4PC::OnResourceFreed()
 {
-    m_bServiced = FALSE;
-    m_nReserved = 0;
+    m_bLoaded = FALSE;
+    m_n4PCSize = 0;
     m_pData = 0;
     m_pHeader = 0;
     return TRUE;
@@ -76,7 +76,7 @@ BOOL CRes4PC::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_bServiced != FALSE)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
@@ -90,6 +90,6 @@ BOOL CRes4PC::OnResourceServiced()
     }
     m_pHeader = (unsigned long*)pResource;
     m_pData = pResource + 16;
-    m_bServiced = TRUE;
+    m_bLoaded = TRUE;
     return TRUE;
 }

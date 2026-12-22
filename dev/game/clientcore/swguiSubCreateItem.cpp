@@ -145,8 +145,8 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
     int j;
     CSWGuiListBox* pListBox;
 
-    m_lstOptionNames.m_nSortMode = 1;
-    m_lstBlueprintNames.m_nSortMode = 1;
+    m_lstOptionNames.m_nSorted = 1;
+    m_lstBlueprintNames.m_nSorted = 1;
     pResources = g_pExoResMan->GetResOfType(0x7E9, 0);
     if (pResources != NULL)
     {

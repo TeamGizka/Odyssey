@@ -35,7 +35,7 @@ CSWCCreatureAppearance::CSWCCreatureAppearance(CSWCCreature* pCreature)
     m_nColorTattoo2 = 0;
     m_nTail = 0;
     m_nWing = 0;
-    m_fCameraHeight = 0.6f;
+    m_fPersonalSpace = 0.6f;
     m_fDefaultHeight = 0.5f;
     m_bUseBackupHead = 0;
     m_nHeadOverride = -1;
@@ -1391,7 +1391,7 @@ BOOL CSWCCreatureAppearance::CreateBodyAppearance(CCAppearanceInfo* pAppearance)
         pAppearance2DA->GetFLOATEntry(pAppearance->m_nAppearance,
             CTwoDimArrays::COL2DA_APPEARANCETABLE_PERSPACE, &fValue);
     }
-    m_fCameraHeight = fValue;
+    m_fPersonalSpace = fValue;
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* pAppearance2DA = p2DArrays->m_pAppearance;

@@ -260,7 +260,7 @@ inline void CSWDoorSurfaceMesh::GetResourceForBinaryWalkMesh(CResRef& cResRef)
 {
     CExoString sResRef;
     CExoString sSuffix;
-    m_cResRef.CopyToString(sResRef);
+    m_cModelName.CopyToString(sResRef);
     sSuffix.Format("%s%d", sResRef.CStr(), m_nDoorType);
     cResRef = sSuffix;
 }

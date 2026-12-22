@@ -588,8 +588,8 @@ void CSWParty::SetLeader(int nIndex)
             pServer->ClientToServerObjectId(oidFirstCreature));
         pServer->GetPartyTable()->SetLeader(pServer->ClientToServerObjectId(oidLeader));
         pPlayer->SetGameObject((CSWSObject*)pServerLeader);
-        pServerLeader->m_fSpotCheckDistance = fLeaderPrimaryRange;
-        pServerLeader->m_fListenCheckDistance = fLeaderSecondaryRange;
+        pServerLeader->m_fPrimaryRange = fLeaderPrimaryRange;
+        pServerLeader->m_fSecondaryRange = fLeaderSecondaryRange;
 
         CSWCCreature* pOldLeader =
             g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(oidOldLeader);
@@ -615,8 +615,8 @@ void CSWParty::SetLeader(int nIndex)
                     }
                 }
                 pServerLeader->SetVisibilityList(pOldVisibility);
-                pServerOldLeader->m_fSpotCheckDistance = fMemberPrimaryRange;
-                pServerOldLeader->m_fListenCheckDistance = fMemberSecondaryRange;
+                pServerOldLeader->m_fPrimaryRange = fMemberPrimaryRange;
+                pServerOldLeader->m_fSecondaryRange = fMemberSecondaryRange;
                 pServerOldLeader->SetVisibilityList(NULL);
                 pServerOldLeader->UpdateVisibleList(0);
             }
@@ -912,8 +912,8 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
     if (pMember1 != NULL)
     {
         CPathfindInformation* pPathfind = pLeader->GetPathfindInformation();
-        float fDistance = pPathfind->m_fStepScale;
-        float fWidth = pPathfind->m_fHalfStep;
+        float fDistance = pPathfind->m_fPersonalSpace;
+        float fWidth = pPathfind->m_fHeight;
         int nResult = g_pAppManager->GetServerExoApp()->TestDirectLine(
             oidLeader, cMemberAreaResRef, pMember1->m_vPosition,
             m_aPathData[nEndIndex].m_vPosition, fDistance, fWidth, 1,
@@ -937,8 +937,8 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
     if (pMember2 != NULL)
     {
         CPathfindInformation* pPathfind = pLeader->GetPathfindInformation();
-        float fDistance = pPathfind->m_fStepScale;
-        float fWidth = pPathfind->m_fHalfStep;
+        float fDistance = pPathfind->m_fPersonalSpace;
+        float fWidth = pPathfind->m_fHeight;
         int nResult = g_pAppManager->GetServerExoApp()->TestDirectLine(
             oidLeader, cMemberAreaResRef, pMember2->m_vPosition,
             m_aPathData[nEndIndex].m_vPosition, fDistance, fWidth, 1,
@@ -993,8 +993,8 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
         if (vDelta * (aSmoothPath[nCount - 1] - GetPathData(nIndex)->m_vPosition) > 0.00001)
         {
             CPathfindInformation* pPathfind = pLeader->GetPathfindInformation();
-            float fDistance = pPathfind->m_fStepScale;
-            float fWidth = pPathfind->m_fHalfStep;
+            float fDistance = pPathfind->m_fPersonalSpace;
+            float fWidth = pPathfind->m_fHeight;
             CSWPartyFollowData* pPathPoint = GetPathData(nIndex);
             nLineResult = g_pAppManager->GetServerExoApp()->TestDirectLine(
                 oidLeader, cAreaResRef, aSmoothPath[nCount - 1],
@@ -1048,8 +1048,8 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
     if (nCount < 200)
     {
         CPathfindInformation* pPathfind = pLeader->GetPathfindInformation();
-        float fDistance = pPathfind->m_fStepScale;
-        float fWidth = pPathfind->m_fHalfStep;
+        float fDistance = pPathfind->m_fPersonalSpace;
+        float fWidth = pPathfind->m_fHeight;
         CSWPartyFollowData* pPathPoint = GetPathData(nIndex);
 #ifdef _XBOX
         if (g_pAppManager->GetServerExoApp()->TestDirectLine(
@@ -1210,8 +1210,8 @@ int CSWParty::AddCharacter(unsigned long oidCreature)
                 }
                 pClient->GetSWCMessage()->SendPlayerToServerGuiInventory_Status(1);
                 pClient->GetSWCMessage()->SendPlayerToServerJournalMessage_QuestScreenOpen();
-                pCreature->m_fSpotCheckDistance = fPrimaryRange;
-                pCreature->m_fListenCheckDistance = fSecondaryRange;
+                pCreature->m_fPrimaryRange = fPrimaryRange;
+                pCreature->m_fSecondaryRange = fSecondaryRange;
             }
             else
             {
@@ -1231,8 +1231,8 @@ int CSWParty::AddCharacter(unsigned long oidCreature)
                     C2DA* pRanges = p2DArrays->m_pRanges;
                     pRanges->GetFLOATEntry(CSWRules::RANGE_PARTY_MEMBER, sColumn, &fSecondaryRange);
                 }
-                pCreature->m_fSpotCheckDistance = fPrimaryRange;
-                pCreature->m_fListenCheckDistance = fSecondaryRange;
+                pCreature->m_fPrimaryRange = fPrimaryRange;
+                pCreature->m_fSecondaryRange = fSecondaryRange;
                 pCreature->AddAction(CSWSObject::ACTION_FOLLOW_LEADER,
                     CSWSObject::ACTION_GROUP_NEW,
                     0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
@@ -1432,8 +1432,8 @@ void CSWPartyFollowDataArray::ProcessPoint(const Vector& vPosition, float fFacin
     int nLineResult;
     {
         CPathfindInformation* pPathfind = pLeader->GetPathfindInformation();
-        float fDistance = pPathfind->m_fStepScale;
-        float fWidth = pPathfind->m_fHalfStep;
+        float fDistance = pPathfind->m_fPersonalSpace;
+        float fWidth = pPathfind->m_fHeight;
         CSWPartyFollowData* pLastPoint = GetPathData(nLastIndex);
         nLineResult = g_pAppManager->GetServerExoApp()->TestDirectLine(
             oidLeader, cAreaResRef, pLastPoint->m_vPosition, vPosition,

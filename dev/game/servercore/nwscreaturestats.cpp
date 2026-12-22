@@ -65,7 +65,7 @@ CSWSStats_Spell::CSWSStats_Spell()
 CSWSStats_SpellLikeAbility::CSWSStats_SpellLikeAbility()
 {
     m_nSpell = 0;
-    m_nReady = 1;
+    m_nSpellFlags = 1;
     m_nLevel = 0;
 }
 
@@ -3369,7 +3369,7 @@ void CSWSCreatureStats::SaveClassInfo(CResGFF* pRes, CResStruct* pStruct)
             pRes->WriteFieldWORD(&cAbilityStruct,
                 m_pSpellLikeAbilities->element[nAbility].m_nSpell, "Spell");
             pRes->WriteFieldBYTE(&cAbilityStruct,
-                m_pSpellLikeAbilities->element[nAbility].m_nReady, "SpellFlags");
+                m_pSpellLikeAbilities->element[nAbility].m_nSpellFlags, "SpellFlags");
             pRes->WriteFieldBYTE(&cAbilityStruct,
                 m_pSpellLikeAbilities->element[nAbility].m_nLevel, "SpellCasterLevel");
         }
@@ -4429,7 +4429,7 @@ int CSWSCreatureStats::GetCreatureTalentRandomSpecialAbility(
         for (int nAbility = 0; nAbility < m_pSpellLikeAbilities->num; ++nAbility)
         {
             int nSpell = (*m_pSpellLikeAbilities)[nAbility].m_nSpell;
-            if ((*m_pSpellLikeAbilities)[nAbility].m_nReady)
+            if ((*m_pSpellLikeAbilities)[nAbility].m_nSpellFlags)
             {
                 unsigned char nLevel = (*m_pSpellLikeAbilities)[nAbility].m_nLevel;
                 CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpell);
@@ -5302,10 +5302,10 @@ int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
         float fRange;
         g_pRules->Get2DArrays()->GetRanges()->GetFLOATEntry(
             PERCEPTION_RANGE_PC, "PrimaryRange", &fRange);
-        GetCreature()->m_fSpotCheckDistance = fRange;
+        GetCreature()->m_fPrimaryRange = fRange;
         g_pRules->Get2DArrays()->GetRanges()->GetFLOATEntry(
             PERCEPTION_RANGE_PC, "SecondaryRange", &fRange);
-        GetCreature()->m_fListenCheckDistance = fRange;
+        GetCreature()->m_fSecondaryRange = fRange;
     }
     else
     {
@@ -5323,22 +5323,22 @@ int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
             if (!g_pRules->Get2DArrays()->GetRanges()->GetFLOATEntry(
                     nPerceptionDist, "PrimaryRange", &fRange))
                 return LOAD_STATS_INVALID_PERCEPTION;
-            GetCreature()->m_fSpotCheckDistance = fRange;
+            GetCreature()->m_fPrimaryRange = fRange;
             if (!g_pRules->Get2DArrays()->GetRanges()->GetFLOATEntry(
                     nPerceptionDist, "SecondaryRange", &fRange))
                 return LOAD_STATS_INVALID_PERCEPTION;
-            GetCreature()->m_fListenCheckDistance = fRange;
+            GetCreature()->m_fSecondaryRange = fRange;
         }
         else
         {
             if (!g_pRules->Get2DArrays()->GetRanges()->GetFLOATEntry(
                     nPerceptionRange, "PrimaryRange", &fRange))
                 return LOAD_STATS_INVALID_PERCEPTION;
-            GetCreature()->m_fSpotCheckDistance = fRange;
+            GetCreature()->m_fPrimaryRange = fRange;
             if (!g_pRules->Get2DArrays()->GetRanges()->GetFLOATEntry(
                     nPerceptionRange, "SecondaryRange", &fRange))
                 return LOAD_STATS_INVALID_PERCEPTION;
-            GetCreature()->m_fListenCheckDistance = fRange;
+            GetCreature()->m_fSecondaryRange = fRange;
         }
     }
     CResList lClassList;
@@ -6730,10 +6730,10 @@ void CSWSCreatureStats::SetSpellLikeAbilityReady(
     for (int nIndex = 0; nIndex < m_pSpellLikeAbilities->num; ++nIndex)
     {
         if ((*m_pSpellLikeAbilities)[nIndex].m_nSpell == nSpell &&
-            (*m_pSpellLikeAbilities)[nIndex].m_nReady != bReady &&
+            (*m_pSpellLikeAbilities)[nIndex].m_nSpellFlags != bReady &&
             (*m_pSpellLikeAbilities)[nIndex].m_nLevel == nClass)
         {
-            (*m_pSpellLikeAbilities)[nIndex].m_nReady = bReady;
+            (*m_pSpellLikeAbilities)[nIndex].m_nSpellFlags = bReady;
             break;
         }
     }
@@ -6744,7 +6744,7 @@ void CSWSCreatureStats::ResetSpellLikeAbilities()
 {
     for (int nIndex = 0; nIndex < m_pSpellLikeAbilities->num; ++nIndex)
     {
-        (*m_pSpellLikeAbilities)[nIndex].m_nReady = 1;
+        (*m_pSpellLikeAbilities)[nIndex].m_nSpellFlags = 1;
     }
 }
 // PC 0x005EF660 GOG 0x005EF640 Xbox 0x001BBF00
@@ -6758,7 +6758,7 @@ BOOL CSWSCreatureStats::GetIsInSpellLikeAbilityList(unsigned long nSpell)
     for (; i < pAbilities->num; ++i)
     {
         if ((*pAbilities)[i].m_nSpell == nSpell &&
-            (*pAbilities)[i].m_nReady == 1)
+            (*pAbilities)[i].m_nSpellFlags == 1)
         {
             return TRUE;
         }
@@ -6767,7 +6767,7 @@ BOOL CSWSCreatureStats::GetIsInSpellLikeAbilityList(unsigned long nSpell)
     if (pAbilities->num > 0)
     {
         while ((*pAbilities)[i].m_nSpell != nSpell ||
-               (*pAbilities)[i].m_nReady != 1)
+               (*pAbilities)[i].m_nSpellFlags != 1)
         {
             ++i;
             if (i >= pAbilities->num)

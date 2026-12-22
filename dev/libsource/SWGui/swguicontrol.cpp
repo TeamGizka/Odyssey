@@ -178,7 +178,7 @@ void CSWGuiButton::Draw(float fElapsed)
 // PC 0x00417320 GOG 0x00417350 Xbox 0x00333960
 void CSWGuiButtonToggle::Draw(float fElapsed)
 {
-    if (m_bToggled)
+    if (m_bIsSelected)
     {
         if (m_bActive)
         {
@@ -639,7 +639,7 @@ void CSWGuiButton::Load(CResGFF* pGFF, CResStruct& cStruct)
 // PC 0x0041C430 GOG 0x0041C420 Xbox 0x00336DE0
 CSWGuiButtonToggle::CSWGuiButtonToggle()
 {
-    m_bToggled = 0;
+    m_bIsSelected = 0;
     m_nToggleEvent = EVENT_SELECT;
     m_nClickSound = 3;
 }
@@ -650,7 +650,7 @@ void CSWGuiButtonToggle::Load(CResGFF* pGFF, CResStruct& cStruct)
 
     m_cToggleBorder.Load(pGFF, cStruct, "SELECTED");
     m_cToggleHilite.Load(pGFF, cStruct, "HILIGHTSELECTED");
-    m_bToggled = pGFF->ReadFieldBYTE(&cStruct, "ISSELECTED", bSuccess, 0);
+    m_bIsSelected = pGFF->ReadFieldBYTE(&cStruct, "ISSELECTED", bSuccess, 0);
     CSWGuiButton::Load(pGFF, cStruct);
 }
 // PC 0x0041C630 GOG 0x0041C620 Xbox 0x003346C0
@@ -2256,7 +2256,7 @@ void CSWGuiButtonToggle::HandleInputEvent(int nEvent, int nState)
 {
     if (nState && nEvent == m_nToggleEvent)
     {
-        m_bToggled = m_bToggled == 0;
+        m_bIsSelected = m_bIsSelected == 0;
     }
     return CSWGuiButton::HandleInputEvent(nEvent, nState);
 }
@@ -2810,12 +2810,12 @@ void CSWGuiLabelHilight::SetActive(int bActive)
     CSWGuiTextParams* pText = &m_cText.m_cParams;
     if (bActive)
     {
-        pText->m_bHilightText = 1;
+        pText->m_bPulsing = 1;
         pText->SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
     }
     else
     {
-        pText->m_bHilightText = 0;
+        pText->m_bPulsing = 0;
         pText->RestoreDefaultColor();
     }
 }
@@ -2851,12 +2851,12 @@ void CSWGuiButton::SetActive(int bActive)
     CSWGuiTextParams* pText = &m_cText.m_cParams;
     if (bActive)
     {
-        pText->m_bHilightText = 1;
+        pText->m_bPulsing = 1;
         pText->SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
     }
     else
     {
-        pText->m_bHilightText = 0;
+        pText->m_bPulsing = 0;
         pText->RestoreDefaultColor();
     }
 }

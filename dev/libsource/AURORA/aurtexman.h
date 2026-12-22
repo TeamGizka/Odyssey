@@ -216,7 +216,7 @@ public:
 
     float m_fBumpMapScaling;
     float m_fBumpIntensity;
-    float m_fSortKey;
+    float m_fAlphaMean;
     float m_fGamma;
     float m_fEnvMapAlpha;
     float m_fDiffuseBumpIntensity;
@@ -244,7 +244,7 @@ public:
     char m_sName[32];
     char m_sFileName[32];
     short m_nMaxLevel;
-    short m_nBaseLevel;
+    short m_nDownsampleMin;
     short m_nLevel;
     short m_nUploadedLevels;
     short m_nClamp;

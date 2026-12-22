@@ -2,7 +2,7 @@
 // PC 0x00620880 GOG 0x00620850 Xbox 0x0016E3C0
 CResNCS::CResNCS()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nNCSSize = 0;
     m_pNCSData = NULL;
 }
@@ -24,12 +24,12 @@ unsigned long CResNCS::GetNCSSize()
 // Dead code: not in the PC executable
 BOOL CResNCS::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 // PC 0x007845C0 GOG 0x00784460 Xbox 0x00331990
 BOOL CResNCS::OnResourceFreed()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nNCSSize = 0;
     m_pNCSData = 0;
     return TRUE;
@@ -45,14 +45,14 @@ BOOL CResNCS::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bServiced != FALSE)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
 
     m_nNCSSize = m_nSize;
     m_pNCSData = pData;
-    m_bServiced = TRUE;
+    m_bLoaded = TRUE;
     return TRUE;
 }
 // PC 0x0077FE60 GOG 0x0062B5A0 Xbox 0x00161470
@@ -66,13 +66,13 @@ BOOL CResMDX::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bServiced != FALSE)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
 
     m_nMDXSize = m_nSize;
     m_pMDXData = pData;
-    m_bServiced = TRUE;
+    m_bLoaded = TRUE;
     return TRUE;
 }

@@ -36,7 +36,7 @@ public:
     char* SkipWhiteSpace(char* pLine);
     char* GetNextLine(unsigned long nOffsetStart, unsigned long* pOffsetEnd);
 
-    BOOL m_bServiced;
+    BOOL m_bLoaded;
     unsigned long m_nSETSize;
     SETSection* m_pSection;
     unsigned long m_nNumSections;

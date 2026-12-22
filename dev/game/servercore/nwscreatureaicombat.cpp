@@ -143,7 +143,7 @@ void CSWSCreature::InitializeNewAttackTarget(unsigned long oidTarget,
 {
     if (pAction != NULL)
     {
-        pAction->m_apParam[0] = (void*)oidTarget;
+        pAction->m_pParameter[0] = (void*)oidTarget;
     }
 
     SetLockOrientationToObject(oidTarget, 0);
@@ -2664,18 +2664,18 @@ int CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pAction)
     int nAttackRollResult = CSWSCombatAttackData::ATTACK_RESULT_MISS;
     int nAttackResult = 0;
     int nDamage = 0;
-    BOOL bUseAttackResult = (int)pAction->m_apParam[0];
-    unsigned long oidTarget = (unsigned long)pAction->m_apParam[1];
-    int nActionType = (int)pAction->m_apParam[2];
-    int nAnimation = (int)pAction->m_apParam[3];
-    int nAnimationTime = (int)pAction->m_apParam[4];
-    int nAttacks = (int)pAction->m_apParam[5];
-    unsigned short nFeat = (unsigned short)(unsigned long)pAction->m_apParam[6];
+    BOOL bUseAttackResult = (int)pAction->m_pParameter[0];
+    unsigned long oidTarget = (unsigned long)pAction->m_pParameter[1];
+    int nActionType = (int)pAction->m_pParameter[2];
+    int nAnimation = (int)pAction->m_pParameter[3];
+    int nAnimationTime = (int)pAction->m_pParameter[4];
+    int nAttacks = (int)pAction->m_pParameter[5];
+    unsigned short nFeat = (unsigned short)(unsigned long)pAction->m_pParameter[6];
     if (bUseAttackResult)
     {
-        nAttackResult = (int)pAction->m_apParam[7];
-        nAttackRollResult = (int)pAction->m_apParam[8];
-        nDamage = (int)pAction->m_apParam[9];
+        nAttackResult = (int)pAction->m_pParameter[7];
+        nAttackRollResult = (int)pAction->m_pParameter[8];
+        nDamage = (int)pAction->m_pParameter[9];
     }
 
     if (GetInParty())
@@ -2812,8 +2812,8 @@ int CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pAction)
                 vRetreat = pTarget->m_vPosition - vDirection * fDesiredRange;
             }
             CWalkHitInfo cHit;
-            float fRadius = m_pPathfindInformation->m_fStepScale;
-            float fHalfStep = m_pPathfindInformation->m_fHalfStep;
+            float fRadius = m_pPathfindInformation->m_fPersonalSpace;
+            float fHalfStep = m_pPathfindInformation->m_fHeight;
             if (g_pAppManager->GetServerExoApp()->TestDirectLine(
                     GetId(), GetArea()->GetResRef(), m_vPosition, vRetreat,
                     fRadius, fHalfStep, 1, &cHit) != CSWSArea::DIRECT_LINE_CLEAR)
@@ -3109,7 +3109,7 @@ int CSWSCreature::AIActionCombat(CSWSObjectActionNode* pNode)
     if (GetCombatRound()->GetActionPending() &&
         GetCombatRound()->GetNumActionsTaken() < 1)
     {
-        pNode->m_apParam[0] = NULL;
+        pNode->m_pParameter[0] = NULL;
         CSWSCombatRoundAction* pAction = GetCombatRound()->GetAction();
         if (pAction == NULL)
             return ACTION_IN_PROGRESS;
@@ -3563,7 +3563,7 @@ Vector CSWSCreature::ResolveProjectileMissLocation(CSWSObject* pTarget)
         if (pTarget->AsSWSCreature() != NULL)
         {
             fMissRadius = pTarget->AsSWSCreature()
-                              ->GetPathfindInformation()->m_fStepScale * 0.6667f;
+                              ->GetPathfindInformation()->m_fPersonalSpace * 0.6667f;
 
             CSWSCreature* pTargetCreature = pTarget->AsSWSCreature();
             CSWSCreature* pCombatTarget = pTarget->AsSWSCreature();
@@ -4290,9 +4290,9 @@ int CSWSCreature::ResolveMoveToForceJump(CSWSObject* pTarget,
         {
             GetPathfindInformation()->m_oidPathfindTargetCreature =
                 pTarget->GetId();
-            float fDistance = GetPathfindInformation()->m_fStepScale;
+            float fDistance = GetPathfindInformation()->m_fPersonalSpace;
             CResRef cAreaResRef("");
-            float fWidth = GetPathfindInformation()->m_fHalfStep;
+            float fWidth = GetPathfindInformation()->m_fHeight;
             if (g_pAppManager->GetServerExoApp()->TestDirectLine(
                     GetId(), cAreaResRef, m_vPosition, pTarget->m_vPosition,
                     fDistance, fWidth, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR)
@@ -4586,8 +4586,8 @@ void CSWSCreature::DoCombatStep(unsigned char nStep, int nTime,
                     vNewPosition = m_vPosition + fStep * vStepDirection;
                 }
 
-                fPersonalSpace = GetPathfindInformation()->m_fStepScaleY;
-                float fHalfStep = GetPathfindInformation()->m_fHalfStep;
+                fPersonalSpace = GetPathfindInformation()->m_fCreaturePersonalSpace;
+                float fHalfStep = GetPathfindInformation()->m_fHeight;
                 GetArea()->m_pPathfindInformation = GetPathfindInformation();
                 unsigned long oidOldTarget =
                     GetPathfindInformation()->m_oidPathfindTargetCreature;

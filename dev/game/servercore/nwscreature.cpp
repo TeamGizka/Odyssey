@@ -613,7 +613,7 @@ CSWSCreature::CSWSCreature(unsigned long oidCreature, BOOL bCharacterObject)
     m_nLastPerceptionTime = 0;
     m_nAttackMovementTimer = CREATURE_ATTACK_MOVEMENT_INTERVAL;
     m_nInjuredAnimationTimer = 1000;
-    m_bTimedAnimation = FALSE;
+    m_bBroadcastedAOOTo = FALSE;
     m_nTimedAnimationRemaining = 0;
     m_nCustomScriptEventId = -1;
     m_nVisionFlags = 0;
@@ -702,14 +702,14 @@ CSWSCreature::CSWSCreature(unsigned long oidCreature, BOOL bCharacterObject)
     m_oidSpellCasterItem = OBJECT_INVALID;
     m_oidLastMineDetected = OBJECT_INVALID;
     m_bItemCastStarted = FALSE;
-    m_fListenCheckDistance = 0.0f;
-    m_fSpotCheckDistance = 0.0f;
+    m_fSecondaryRange = 0.0f;
+    m_fPrimaryRange = 0.0f;
     m_nEquippedWeight = 0;
     m_nEncumbranceState = 0;
     m_bComputeWeightCarried = TRUE;
     m_nPerceptionUpdateCount = rand() % 100;
     m_nHeartbeatUpdateCount = rand() % 100;
-    m_bRestorePlotOnDownload = FALSE;
+    m_nInTransit = FALSE;
     m_bPMIsDisguised = FALSE;
     m_nPMAppearance = 0;
     m_bExcludeFromPartyUpdate = FALSE;
@@ -927,17 +927,17 @@ int CSWSCreature::ReplaceEquipItemActions(CSWSItem* pItem, unsigned long nSlot,
                 unsigned long oidQueuedItem;
                 unsigned long nQueuedSlot;
                 memcpy(&oidQueuedItem,
-                       &pAction->m_apParam[CSWSObjectActionNode::EQUIP_ITEM_PARAMETER],
+                       &pAction->m_pParameter[CSWSObjectActionNode::EQUIP_ITEM_PARAMETER],
                        sizeof(oidQueuedItem));
                 memcpy(&nQueuedSlot,
-                       &pAction->m_apParam[CSWSObjectActionNode::EQUIP_SLOT_PARAMETER],
+                       &pAction->m_pParameter[CSWSObjectActionNode::EQUIP_SLOT_PARAMETER],
                        sizeof(nQueuedSlot));
                 if (nQueuedSlot == nSlot || oidQueuedItem == oidItem)
                 {
                     bReplaced = TRUE;
-                    pAction->m_apParam[CSWSObjectActionNode::EQUIP_SLOT_PARAMETER] = (void*)nSlot;
-                    pAction->m_apParam[CSWSObjectActionNode::EQUIP_ITEM_PARAMETER] = (void*)oidItem;
-                    pAction->m_apParam[CSWSObjectActionNode::EQUIP_FLAGS_PARAMETER] = (void*)nEquipFlags;
+                    pAction->m_pParameter[CSWSObjectActionNode::EQUIP_SLOT_PARAMETER] = (void*)nSlot;
+                    pAction->m_pParameter[CSWSObjectActionNode::EQUIP_ITEM_PARAMETER] = (void*)oidItem;
+                    pAction->m_pParameter[CSWSObjectActionNode::EQUIP_FLAGS_PARAMETER] = (void*)nEquipFlags;
                     break;
                 }
             }
@@ -1063,11 +1063,11 @@ int CSWSCreature::ReplaceUnequipItemActions(CSWSItem* pItem,
         {
             CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPosition);
             if (pAction != NULL && pAction->m_nActionType == ACTION_UNEQUIP_ITEM &&
-                (unsigned long)pAction->m_apParam[CSWSObjectActionNode::UNEQUIP_ITEM_PARAMETER] == oidItem)
+                (unsigned long)pAction->m_pParameter[CSWSObjectActionNode::UNEQUIP_ITEM_PARAMETER] == oidItem)
             {
                 bReplaced = TRUE;
-                pAction->m_apParam[CSWSObjectActionNode::UNEQUIP_ITEM_PARAMETER] = (void*)oidItem;
-                pAction->m_apParam[CSWSObjectActionNode::UNEQUIP_FLAGS_PARAMETER] = (void*)nFlags;
+                pAction->m_pParameter[CSWSObjectActionNode::UNEQUIP_ITEM_PARAMETER] = (void*)oidItem;
+                pAction->m_pParameter[CSWSObjectActionNode::UNEQUIP_FLAGS_PARAMETER] = (void*)nFlags;
                 break;
             }
             m_lstActions.GetNext(pPosition);
@@ -2997,11 +2997,11 @@ void CSWSCreature::AIUpdate()
         pModule->m_sModuleName.CStr();
     }
 
-    if (m_bTimedAnimation == TRUE)
+    if (m_bBroadcastedAOOTo == TRUE)
     {
         if (m_nTimedAnimationRemaining <= 0)
         {
-            m_bTimedAnimation = FALSE;
+            m_bBroadcastedAOOTo = FALSE;
             m_nTimedAnimationRemaining = 0;
         }
         else
@@ -3422,29 +3422,29 @@ BOOL CSWSCreature::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
         if (pNode->m_nActionType == ACTION_EQUIP_ITEM)
         {
             unsigned long oidItem;
-            memcpy(&oidItem, &pNode->m_apParam[0], sizeof(oidItem));
+            memcpy(&oidItem, &pNode->m_pParameter[0], sizeof(oidItem));
             unsigned long nSlot;
-            memcpy(&nSlot, &pNode->m_apParam[1], sizeof(nSlot));
+            memcpy(&nSlot, &pNode->m_pParameter[1], sizeof(nSlot));
             pMessage->SendServerToPlayerInventory_EquipCancel(pPlayer->m_nPlayerId,
                 oidItem, nSlot);
         }
         else if (pNode->m_nActionType == ACTION_PICK_UP_ITEM)
         {
             unsigned long oidItem;
-            memcpy(&oidItem, &pNode->m_apParam[0], sizeof(oidItem));
+            memcpy(&oidItem, &pNode->m_pParameter[0], sizeof(oidItem));
             pMessage->SendServerToPlayerInventory_PickupCancel(pPlayer->m_nPlayerId,
                 oidItem);
         }
         else if (pNode->m_nActionType == ACTION_DROP_ITEM)
         {
             unsigned long oidItem;
-            memcpy(&oidItem, &pNode->m_apParam[0], sizeof(oidItem));
+            memcpy(&oidItem, &pNode->m_pParameter[0], sizeof(oidItem));
             pMessage->SendServerToPlayerInventory_DropCancel(pPlayer->m_nPlayerId, oidItem);
         }
         else if (pNode->m_nActionType == ACTION_UNEQUIP_ITEM)
         {
             unsigned long oidItem;
-            memcpy(&oidItem, &pNode->m_apParam[0], sizeof(oidItem));
+            memcpy(&oidItem, &pNode->m_pParameter[0], sizeof(oidItem));
             pMessage->SendServerToPlayerInventory_UnequipCancel(pPlayer->m_nPlayerId,
                 oidItem);
         }
@@ -3589,7 +3589,7 @@ BOOL CSWSCreature::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
     }
     else if (pNode->m_nActionType == ACTION_USE_OBJECT)
     {
-        unsigned long oidPlaceable = (unsigned long)pNode->m_apParam[0];
+        unsigned long oidPlaceable = (unsigned long)pNode->m_pParameter[0];
         CSWSPlaceable* pPlaceable = g_pAppManager->m_pServerExoApp->GetPlaceableByGameObjectID(oidPlaceable);
         if (pPlaceable != NULL && pPlaceable->m_bInventoryOpening != FALSE)
         {
@@ -4493,7 +4493,7 @@ void CSWSCreature::ComputeAIState()
         oidTarget = OBJECT_INVALID;
         if (pAction->m_nActionType == 12)
         {
-            oidTarget = (unsigned long)pAction->m_apParam[0];
+            oidTarget = (unsigned long)pAction->m_pParameter[0];
         }
         ComputeAIStateOnAction(pAction->m_nActionType, oidTarget);
         m_lstActions.GetNext(pPos);
@@ -6238,27 +6238,27 @@ void CSWSCreature::UpdatePersonalSpace()
             &fSpace);
     CPathfindInformation* pInfo = m_pPathfindInformation;
     if (bFound == TRUE)
-        pInfo->m_fStepScale = fSpace;
+        pInfo->m_fPersonalSpace = fSpace;
     else
-        pInfo->m_fStepScale = 0.6f;
+        pInfo->m_fPersonalSpace = 0.6f;
     pInfo->ComputeStepTolerance();
 
     pTable = g_pRules->m_p2DArrays->m_pAppearance;
     if (pTable->GetFLOATEntry(
             m_cAppearanceInfo.m_nAppearance, CTwoDimArrays::COL2DA_APPEARANCETABLE_CREPERSPACE,
             &fSpace) == 1)
-        m_pPathfindInformation->m_fStepScaleY = fSpace;
+        m_pPathfindInformation->m_fCreaturePersonalSpace = fSpace;
     else
-        m_pPathfindInformation->m_fStepScaleY = fSpace;
+        m_pPathfindInformation->m_fCreaturePersonalSpace = fSpace;
 
     pTable = g_pRules->m_p2DArrays->m_pAppearance;
     bFound = pTable->GetFLOATEntry(
             m_cAppearanceInfo.m_nAppearance, CTwoDimArrays::COL2DA_APPEARANCETABLE_CAMERASPACE,
             &fSpace);
     if (bFound == TRUE)
-        m_pPathfindInformation->m_fStepScaleZ = fSpace;
+        m_pPathfindInformation->m_fCameraSpace = fSpace;
     else
-        m_pPathfindInformation->m_fStepScaleZ =
+        m_pPathfindInformation->m_fCameraSpace =
             m_pPathfindInformation->GetCreaturePersonalSpace();
 
     pTable = g_pRules->m_p2DArrays->m_pAppearance;
@@ -6273,9 +6273,9 @@ void CSWSCreature::UpdatePersonalSpace()
     if (pTable->GetFLOATEntry(
             m_cAppearanceInfo.m_nAppearance, CTwoDimArrays::COL2DA_APPEARANCETABLE_HEIGHT,
             &fSpace) == 1)
-        m_pPathfindInformation->m_fHalfStep = fSpace;
+        m_pPathfindInformation->m_fHeight = fSpace;
     else
-        m_pPathfindInformation->m_fHalfStep = 1.0f;
+        m_pPathfindInformation->m_fHeight = 1.0f;
 }
 
 // PC 0x0050E280 GOG 0x0050E2E0 Xbox 0x00183900
@@ -8707,7 +8707,7 @@ short CSWSCreature::GetMaxForcePoints()
 // Dead code: not in the PC executable
 void CSWSCreature::SetBroadcastedAOOTo(BOOL bBroadcastedAOO)
 {
-    m_bTimedAnimation = bBroadcastedAOO;
+    m_bBroadcastedAOOTo = bBroadcastedAOO;
     if (bBroadcastedAOO == TRUE)
     {
         m_nTimedAnimationRemaining = 1500;
@@ -9035,9 +9035,9 @@ void CSWSCreature::CutWaypointPath()
 // Dead code: not in the PC executable
 void CSWSCreature::SetInTransit(int bInTransit)
 {
-    if (m_bRestorePlotOnDownload != bInTransit)
+    if (m_nInTransit != bInTransit)
     {
-        m_bRestorePlotOnDownload = bInTransit;
+        m_nInTransit = bInTransit;
         if (bInTransit)
         {
             SendFeedbackMessage(FEEDBACK_CHARACTER_INTRANSIT, NULL);
@@ -10823,7 +10823,7 @@ BOOL CSWSCreature::GetUseRange(unsigned long oidObject, Vector& vPosition,
 {
     CGameObject* pObject =
         g_pAppManager->GetServerExoApp()->GetGameObject(oidObject);
-    fRange = GetPathfindInformation()->m_fStepScale;
+    fRange = GetPathfindInformation()->m_fPersonalSpace;
     if (pObject == NULL || pObject->AsSWSObject() == NULL ||
         pObject->AsSWSObject()->GetArea() == NULL)
     {
@@ -10940,7 +10940,7 @@ void CSWSCreature::ClearHostileActionsVersus(CSWSCreature* pCreature)
                         if (pAction->m_nActionType == ACTION_PHYSICAL_ATTACKS)
                         {
                             if (pCreature == NULL ||
-                                (unsigned long)pAction->m_apParam[CSWSObjectActionNode::PHYSICAL_ATTACK_TARGET_PARAMETER] == pCreature->GetId())
+                                (unsigned long)pAction->m_pParameter[CSWSObjectActionNode::PHYSICAL_ATTACK_TARGET_PARAMETER] == pCreature->GetId())
                             {
                                 RemoveGroup(nGroupId);
                                 nGroup = 0;
@@ -10949,7 +10949,7 @@ void CSWSCreature::ClearHostileActionsVersus(CSWSCreature* pCreature)
                         else if (pAction->m_nActionType == ACTION_CAST_SPELL)
                         {
                             if (pCreature == NULL ||
-                                (unsigned long)pAction->m_apParam[CSWSObjectActionNode::SPELL_TARGET_PARAMETER] == pCreature->GetId())
+                                (unsigned long)pAction->m_pParameter[CSWSObjectActionNode::SPELL_TARGET_PARAMETER] == pCreature->GetId())
                             {
                                 RemoveGroup(nGroupId);
                                 nGroup = 0;
@@ -10958,7 +10958,7 @@ void CSWSCreature::ClearHostileActionsVersus(CSWSCreature* pCreature)
                         else if (pAction->m_nActionType == ACTION_ITEM_CAST_SPELL)
                         {
                             if (pCreature == NULL ||
-                                (unsigned long)pAction->m_apParam[CSWSObjectActionNode::ITEM_SPELL_TARGET_PARAMETER] == pCreature->GetId())
+                                (unsigned long)pAction->m_pParameter[CSWSObjectActionNode::ITEM_SPELL_TARGET_PARAMETER] == pCreature->GetId())
                             {
                                 RemoveGroup(nGroupId);
                                 nGroup = 0;
@@ -11044,13 +11044,13 @@ BOOL CSWSCreature::BumpFriends(CSWSCreature* pCreature, const Vector& vStart,
         if (vBumpPosition.m_fZ < vCreaturePosition.m_fZ)
         {
             fMinHeight = vBumpPosition.m_fZ - 0.1f;
-            fMaxHeight = pCreature->GetPathfindInformation()->m_fHalfStep;
+            fMaxHeight = pCreature->GetPathfindInformation()->m_fHeight;
             fMaxHeight += vBumpPosition.m_fZ;
         }
         else
         {
             fMinHeight = vCreaturePosition.m_fZ - 0.1f;
-            fMaxHeight = pCreature->GetPathfindInformation()->m_fHalfStep;
+            fMaxHeight = pCreature->GetPathfindInformation()->m_fHeight;
             fMaxHeight += vCreaturePosition.m_fZ;
         }
 
@@ -11316,12 +11316,12 @@ void CSWSCreature::UpdateActionQueue()
             {
             case ACTION_MOVE_TO_POINT:
                 {
-                    memcpy(&fX, &pNode->m_apParam[0], sizeof(float));
-                    memcpy(&fY, &pNode->m_apParam[1], sizeof(float));
-                    memcpy(&fZ, &pNode->m_apParam[2], sizeof(float));
-                    unsigned long oidTarget = (unsigned long)pNode->m_apParam[3];
+                    memcpy(&fX, &pNode->m_pParameter[0], sizeof(float));
+                    memcpy(&fY, &pNode->m_pParameter[1], sizeof(float));
+                    memcpy(&fZ, &pNode->m_pParameter[2], sizeof(float));
+                    unsigned long oidTarget = (unsigned long)pNode->m_pParameter[3];
                     Vector vPosition(fX, fY, fZ);
-                    if ((((unsigned char)((unsigned long)pNode->m_apParam[5] >> 6)) & 3) == 0)
+                    if ((((unsigned char)((unsigned long)pNode->m_pParameter[5] >> 6)) & 3) == 0)
                     {
                         m_aActionQueue[nCount].m_vLocation = vPosition;
                         m_aActionQueue[nCount].m_oidTarget = oidTarget;
@@ -11330,11 +11330,11 @@ void CSWSCreature::UpdateActionQueue()
                 break;
             case ACTION_CAST_SPELL:
                 {
-                    int nSpell = (int)pNode->m_apParam[0];
-                    unsigned long oidTarget = (unsigned long)pNode->m_apParam[5];
-                    memcpy(&fX, &pNode->m_apParam[6], sizeof(float));
-                    memcpy(&fY, &pNode->m_apParam[7], sizeof(float));
-                    memcpy(&fZ, &pNode->m_apParam[8], sizeof(float));
+                    int nSpell = (int)pNode->m_pParameter[0];
+                    unsigned long oidTarget = (unsigned long)pNode->m_pParameter[5];
+                    memcpy(&fX, &pNode->m_pParameter[6], sizeof(float));
+                    memcpy(&fY, &pNode->m_pParameter[7], sizeof(float));
+                    memcpy(&fZ, &pNode->m_pParameter[8], sizeof(float));
                     Vector vPosition(fX, fY, fZ);
                     m_aActionQueue[nCount].m_nParameter = nSpell;
                     m_aActionQueue[nCount].m_oidTarget = oidTarget;
@@ -11343,12 +11343,12 @@ void CSWSCreature::UpdateActionQueue()
                 break;
             case ACTION_ITEM_CAST_SPELL:
                 {
-                    unsigned long oidItem = (unsigned long)pNode->m_apParam[0];
-                    int nProperty = (int)pNode->m_apParam[1];
-                    memcpy(&fX, &pNode->m_apParam[4], sizeof(float));
-                    unsigned long oidTarget = (unsigned long)pNode->m_apParam[3];
-                    memcpy(&fY, &pNode->m_apParam[5], sizeof(float));
-                    memcpy(&fZ, &pNode->m_apParam[6], sizeof(float));
+                    unsigned long oidItem = (unsigned long)pNode->m_pParameter[0];
+                    int nProperty = (int)pNode->m_pParameter[1];
+                    memcpy(&fX, &pNode->m_pParameter[4], sizeof(float));
+                    unsigned long oidTarget = (unsigned long)pNode->m_pParameter[3];
+                    memcpy(&fY, &pNode->m_pParameter[5], sizeof(float));
+                    memcpy(&fZ, &pNode->m_pParameter[6], sizeof(float));
                     CSWSItem* pItem = g_pAppManager->GetServerExoApp()
                         ->GetItemByGameObjectID(oidItem);
                     if (pItem == NULL)
@@ -11364,80 +11364,80 @@ void CSWSCreature::UpdateActionQueue()
                 }
                 break;
             case ACTION_DROP_ITEM:
-                memcpy(&fX, &pNode->m_apParam[1], sizeof(float));
-                memcpy(&fY, &pNode->m_apParam[2], sizeof(float));
-                memcpy(&fZ, &pNode->m_apParam[3], sizeof(float));
+                memcpy(&fX, &pNode->m_pParameter[1], sizeof(float));
+                memcpy(&fY, &pNode->m_pParameter[2], sizeof(float));
+                memcpy(&fZ, &pNode->m_pParameter[3], sizeof(float));
                 m_aActionQueue[nCount].m_vLocation = Vector(fX, fY, fZ);
                 break;
             case ACTION_SET_MINE:
                 {
-                    memcpy(&fX, &pNode->m_apParam[2], sizeof(float));
-                    memcpy(&fY, &pNode->m_apParam[3], sizeof(float));
-                    memcpy(&fZ, &pNode->m_apParam[4], sizeof(float));
+                    memcpy(&fX, &pNode->m_pParameter[2], sizeof(float));
+                    memcpy(&fY, &pNode->m_pParameter[3], sizeof(float));
+                    memcpy(&fZ, &pNode->m_pParameter[4], sizeof(float));
                     Vector vPosition(fX, fY, fZ);
-                    m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[1];
+                    m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[1];
                     m_aActionQueue[nCount].m_vLocation = vPosition;
                 }
                 break;
             case ACTION_PICK_UP_ITEM:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_PHYSICAL_ATTACKS:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_OPEN_DOOR:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_CLOSE_DOOR:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_DIALOG_OBJECT:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_DISARM_MINE:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_RECOVER_MINE:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_FLAG_MINE:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_EXAMINE_MINE:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_UNLOCK_OBJECT:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_LOCK_OBJECT:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_USE_OBJECT:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_ANIMAL_EMPATHY:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_TAUNT:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_COUNTER_SPELL:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_PICK_POCKET:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_FORCE_FOLLOW_OBJECT:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_HEAL:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_BARK_STRING:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             case ACTION_DOOR_SABER:
-                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_apParam[0];
+                m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             }
             m_aActionQueue[nCount].m_nActionId = pNode->m_nGroupId;
@@ -12971,7 +12971,7 @@ float CSWSCreature::GetSpotCheckDistance()
     CTwoDimArrays* p2DArrays;
     C2DA* pRanges;
 
-    fDistance = m_fSpotCheckDistance;
+    fDistance = m_fPrimaryRange;
     if (m_bCombatState != FALSE)
     {
         pServer = g_pAppManager->m_pServerExoApp;
@@ -12995,7 +12995,7 @@ float CSWSCreature::GetListenCheckDistance()
     CTwoDimArrays* p2DArrays;
     C2DA* pRanges;
 
-    fDistance = m_fListenCheckDistance;
+    fDistance = m_fSecondaryRange;
     if (m_bCombatState != FALSE)
     {
         pServer = g_pAppManager->m_pServerExoApp;

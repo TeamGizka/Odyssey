@@ -678,7 +678,7 @@ void CSWGuiInGameJournal::OnPanelRemoved()
 // Dead code: not in the PC executable
 CResSET::CResSET()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nSETSize = 0;
     m_pSection = NULL;
     m_nNumSections = 0;
@@ -692,7 +692,7 @@ CResSET::~CResSET()
 // Dead code: not in the PC executable
 BOOL CResSET::CopySETData(unsigned char* pSETData)
 {
-    if (m_bServiced == FALSE)
+    if (m_bLoaded == FALSE)
     {
         return FALSE;
     }
@@ -715,7 +715,7 @@ unsigned long CResSET::GetSETSize()
 // Dead code: not in the PC executable
 BOOL CResSET::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 
 // Dead code: not in the PC executable
@@ -723,7 +723,7 @@ BOOL CResSET::OnResourceFreed()
 {
     unsigned long nSection;
 
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nSETSize = 0;
     if (m_pSection != NULL)
     {
@@ -750,7 +750,7 @@ BOOL CResSET::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_bServiced != FALSE)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
@@ -767,7 +767,7 @@ BOOL CResSET::OnResourceServiced()
         GetSectionEntryValue("GENERAL", "Version", szValue);
         if (strcmp(szValue, "V1.0") == 0)
         {
-            m_bServiced = TRUE;
+            m_bLoaded = TRUE;
             return TRUE;
         }
     }

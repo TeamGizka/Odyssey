@@ -499,7 +499,7 @@ unsigned char CGameObjectArray::Delete(unsigned long oidObject)
 // Dead code: not in the PC executable
 CResPWK::CResPWK()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nPWKSize = 0;
     m_pPWKData = 0;
     m_bAllocPrefix = TRUE;
@@ -525,13 +525,13 @@ unsigned long CResPWK::GetPWKSize()
 // Dead code: not in the PC executable
 BOOL CResPWK::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 
 // Dead code: not in the PC executable
 BOOL CResPWK::OnResourceFreed()  // Xbox 0x00331990
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nPWKSize = 0;
     m_pPWKData = 0;
     return TRUE;
@@ -548,13 +548,13 @@ BOOL CResPWK::OnResourceServiced()  // Xbox 0x00161470
         return FALSE;
     }
 
-    if (m_bServiced != FALSE)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
 
     m_nPWKSize = m_nSize;
     m_pPWKData = pData;
-    m_bServiced = TRUE;
+    m_bLoaded = TRUE;
     return TRUE;
 }

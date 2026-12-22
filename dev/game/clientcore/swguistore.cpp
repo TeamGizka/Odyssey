@@ -627,12 +627,12 @@ void CSWGuiStore::UpdateFilters()
         if (i == m_nFilter)
         {
             m_alblFilter[i].m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_alblFilter[i].m_cText.m_cParams.m_bHilightText = 1;
+            m_alblFilter[i].m_cText.m_cParams.m_bPulsing = 1;
         }
         else
         {
             m_alblFilter[i].m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_DARK_GOLD);
-            m_alblFilter[i].m_cText.m_cParams.m_bHilightText = 0;
+            m_alblFilter[i].m_cText.m_cParams.m_bPulsing = 0;
         }
     }
 #else

@@ -159,7 +159,7 @@ void InsertionSortTexture(CAurTextureBasic** ppTextures, int nCount)
 #ifdef _XBOX
         CAurTextureBasic* pTexture = ppTextures[i];
         int j = i - 1;
-        while (pTexture->m_fSortKey > ppTextures[j]->m_fSortKey)
+        while (pTexture->m_fAlphaMean > ppTextures[j]->m_fAlphaMean)
         {
             SwapTextures(ppTextures[j + 1], ppTextures[j]);
             if (--j < 0)
@@ -170,7 +170,7 @@ void InsertionSortTexture(CAurTextureBasic** ppTextures, int nCount)
 #else
         CAurTextureBasic* pTexture = ppTextures[i];
         int j = i - 1;
-        if (pTexture->m_fSortKey > ppTextures[j]->m_fSortKey)
+        if (pTexture->m_fAlphaMean > ppTextures[j]->m_fAlphaMean)
         {
             do
             {
@@ -183,7 +183,7 @@ void InsertionSortTexture(CAurTextureBasic** ppTextures, int nCount)
                 {
                     break;
                 }
-            } while (pTexture->m_fSortKey > ppTextures[j]->m_fSortKey);
+            } while (pTexture->m_fAlphaMean > ppTextures[j]->m_fAlphaMean);
         }
 #endif
     }
@@ -1131,14 +1131,14 @@ unsigned char* CAurTextureBasic::LoadImageA()  // Xbox 0x00295C40
             sprintf(sBuffer, "%s%d", m_sFileName, i);
             ppImages[i] = (unsigned char*)AurGetImageWrapper(
                 sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &m_nDataSize, &m_nTxiSize,
-                (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fSortKey, (bool*)&m_bProcessed, &m_nNumMipMaps,
+                (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fAlphaMean, (bool*)&m_bProcessed, &m_nNumMipMaps,
                 0);
             if (ppImages[i] == NULL)
             {
                 sprintf(sBuffer, "%s0%d", m_sFileName, i);
                 ppImages[i] = (unsigned char*)AurGetImageWrapper(
                     sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &m_nDataSize, &m_nTxiSize,
-                    (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fSortKey, (bool*)&m_bProcessed,
+                    (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fAlphaMean, (bool*)&m_bProcessed,
                     &m_nNumMipMaps, 0);
             }
             m_nWidth = nWidth;
@@ -1177,7 +1177,7 @@ unsigned char* CAurTextureBasic::LoadImageA()  // Xbox 0x00295C40
         }
         m_pImage = AurGetImageWrapper(
             m_sFileName, &m_nWidth, &m_nHeight, &m_nBPP, &m_nCompressedSize, &m_nDataSize, &m_nTxiSize,
-            (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fSortKey, (bool*)&m_bProcessed, &m_nNumMipMaps,
+            (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fAlphaMean, (bool*)&m_bProcessed, &m_nNumMipMaps,
             bAllowCompression);
         if (m_nCompressedSize != 0 && (m_nNumX > 1 || m_nNumY > 1))
         {
@@ -1230,7 +1230,7 @@ unsigned char* CAurTextureBasic::LoadImageA()  // PC 0x00420DF0 GOG 0x00420E00
             ppImages[i] = (unsigned char*)AurGetImageWrapper(
                 sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &m_nDataSize,
                 &m_nTxiSize, (Aurora::AuroraTextureFormats*)&m_nTextureFormat,
-                &m_fSortKey, (bool*)&m_bProcessed, &m_nNumMipMaps, 0);
+                &m_fAlphaMean, (bool*)&m_bProcessed, &m_nNumMipMaps, 0);
             if (ppImages[i] == NULL)
             {
                 sprintf(sBuffer, "%s0%d", m_sFileName, i);
@@ -1238,7 +1238,7 @@ unsigned char* CAurTextureBasic::LoadImageA()  // PC 0x00420DF0 GOG 0x00420E00
                     sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &m_nDataSize,
                     &m_nTxiSize,
                     (Aurora::AuroraTextureFormats*)&m_nTextureFormat,
-                    &m_fSortKey, (bool*)&m_bProcessed, &m_nNumMipMaps, 0);
+                    &m_fAlphaMean, (bool*)&m_bProcessed, &m_nNumMipMaps, 0);
             }
             m_nWidth = nWidth;
             m_nBPP = nBPP;
@@ -1279,7 +1279,7 @@ unsigned char* CAurTextureBasic::LoadImageA()  // PC 0x00420DF0 GOG 0x00420E00
         m_pImage = AurGetImageWrapper(
             m_sFileName, &m_nWidth, &m_nHeight, &m_nBPP, &m_nCompressedSize,
             &m_nDataSize, &m_nTxiSize,
-            (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fSortKey,
+            (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fAlphaMean,
             (bool*)&m_bProcessed, &m_nNumMipMaps, bAllowCompression);
         if (AurReleaseRaster != NULL && m_pImage != NULL)
         {
@@ -1349,7 +1349,7 @@ void CAurTextureBasic::ConstructImage()  // Xbox 0x002963D0
                                 (bool*)&m_bRasterAllocated, m_bProcessed, true);
             m_nBPP = 4;
         }
-        m_fSortKey = 1.0f;
+        m_fAlphaMean = 1.0f;
     }
     else
     {
@@ -1409,7 +1409,7 @@ void CAurTextureBasic::ConstructImage()  // PC 0x00421180 GOG 0x00421190
             }
             m_nBPP = 4;
         }
-        m_fSortKey = 1.0f;
+        m_fAlphaMean = 1.0f;
     }
     else
     {
@@ -2173,7 +2173,7 @@ void CAurTextureBasic::ParseField(char* sField)
     }
     if (stricmp("downsamplemin", firstword(sField)) == 0)
     {
-        Parse(sField + 13, m_nBaseLevel);
+        Parse(sField + 13, m_nDownsampleMin);
     }
     if (stricmp("mipmap", firstword(sField)) == 0)
     {
@@ -2201,7 +2201,7 @@ void CAurTextureBasic::ParseField(char* sField)
     }
     if (stricmp("alphamean", firstword(sField)) == 0)
     {
-        Parse(sField + 9, m_fSortKey);
+        Parse(sField + 9, m_fAlphaMean);
     }
     if (stricmp("isdiffusebumpmap", firstword(sField)) == 0)
     {
@@ -2264,9 +2264,9 @@ void CAurTextureBasic::ParseField(char* sField)
     {
         m_pController->ParseField(sField);
     }
-    if (m_nBaseLevel > 0)
+    if (m_nDownsampleMin > 0)
     {
-        m_nLevel = m_nBaseLevel;
+        m_nLevel = m_nDownsampleMin;
     }
 }
 // PC 0x00422B30 GOG 0x00422BE0 Xbox 0x00298DE0
@@ -2501,15 +2501,15 @@ void CAurTextureBasic::BuildAndStoreTexture()
     if (m_pImage != NULL)
     {
         glImage(false);
-        if (m_fSortKey == -1.0f)
+        if (m_fAlphaMean == -1.0f)
         {
             if (m_nCompressedSize > 0)
             {
-                m_fSortKey = 1.0f;
+                m_fAlphaMean = 1.0f;
             }
             else
             {
-                m_fSortKey =
+                m_fAlphaMean =
                     ImageGetAlphaMean(m_pImage, m_nWidth, m_nHeight, m_nBPP);
             }
         }
@@ -3057,7 +3057,7 @@ void CAurTextureBasic::Reset()
     m_nTxiSize = 0;
     m_nNumMipMaps = 0;
     m_nUploadedLevels = 0;
-    m_nLevel = m_nBaseLevel;
+    m_nLevel = m_nDownsampleMin;
     m_bMemoryDirty = 1;
     m_bFullyLoaded = 0;
     m_bProcessed = 0;
@@ -3348,7 +3348,7 @@ void CAurTextureBasic::AsNormalizeVectorCubeMap()  // Xbox 0x002985F0
     unsigned int* pTextureIDs = m_pTextureIDs;
     m_nLevel = 0;
     m_nMaxLevel = 0;
-    m_nBaseLevel = 0;
+    m_nDownsampleMin = 0;
     m_bSpecial = 1;
     m_nBPP = 3;
     m_bMipMap = 1;
@@ -3377,7 +3377,7 @@ void CAurTextureBasic::AsNormalizeVectorCubeMap()  // PC 0x004223E0 GOG 0x004224
     unsigned int* pTextureIDs = m_pTextureIDs;
     m_nLevel = 0;
     m_nMaxLevel = 0;
-    m_nBaseLevel = 0;
+    m_nDownsampleMin = 0;
     m_bSpecial = 1;
     m_nBPP = 3;
     m_bMipMap = 1;
@@ -3876,12 +3876,12 @@ CAurTextureBasic::CAurTextureBasic(char* sName, char* sExtra)
     m_fGamma = 1.0f;
     m_fBumpMapScaling = 1.0f;
     m_fBumpIntensity = 1.0f;
-    m_fSortKey = -1.0f;
+    m_fAlphaMean = -1.0f;
     m_fEnvMapAlpha = 1.0f;
     m_fDiffuseBumpIntensity = 1.0f;
     m_fSpecularBumpIntensity = 1.0f;
     m_nMaxLevel = 15;
-    m_nBaseLevel = 0;
+    m_nDownsampleMin = 0;
     m_nLevel = 0;
     m_nUploadedLevels = 0;
     m_nWidth = 2;

@@ -435,12 +435,12 @@ void CSWGuiUpgradeSelection::UpdateFilterButtons()
         if (i == m_nFilter)
         {
             m_aTypeButtons[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_aTypeButtons[i].m_cText.m_cParams.m_bHilightText = 1;
+            m_aTypeButtons[i].m_cText.m_cParams.m_bPulsing = 1;
         }
         else
         {
             m_aTypeButtons[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_UPGRADE_TEXT);
-            m_aTypeButtons[i].m_cText.m_cParams.m_bHilightText = 0;
+            m_aTypeButtons[i].m_cText.m_cParams.m_bPulsing = 0;
         }
 #else
         if (i == m_nFilter)
@@ -3504,12 +3504,12 @@ void CSWGuiCreateItem::UpdateBreakdownFilters()
         if (i == m_nBreakdownFilter)
         {
             m_alblBreakdownFilters[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_alblBreakdownFilters[i].m_cText.m_cParams.m_bHilightText = 1;
+            m_alblBreakdownFilters[i].m_cText.m_cParams.m_bPulsing = 1;
         }
         else
         {
             m_alblBreakdownFilters[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_UPGRADE_TEXT);
-            m_alblBreakdownFilters[i].m_cText.m_cParams.m_bHilightText = 0;
+            m_alblBreakdownFilters[i].m_cText.m_cParams.m_bPulsing = 0;
         }
 #else
         if (m_abtnBreakdownFilters[i].m_nIndex == m_nBreakdownFilter)
@@ -3572,12 +3572,12 @@ void CSWGuiCreateItem::UpdateCreateFilters()
         if (i == m_nCreateFilter)
         {
             m_alblCreateFilters[i].m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_alblCreateFilters[i].m_cText.m_cParams.m_bHilightText = 1;
+            m_alblCreateFilters[i].m_cText.m_cParams.m_bPulsing = 1;
         }
         else
         {
             m_alblCreateFilters[i].m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_UPGRADE_TEXT);
-            m_alblCreateFilters[i].m_cText.m_cParams.m_bHilightText = 0;
+            m_alblCreateFilters[i].m_cText.m_cParams.m_bPulsing = 0;
         }
 #else
         if (m_abtnCreateFilters[i].m_nIndex == m_nCreateFilter)
@@ -3792,12 +3792,12 @@ void CSWGuiCreateMedicalItem::UpdateCreateFilters()
         if (i == m_nCreateFilter)
         {
             m_alblCreateFilters[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_alblCreateFilters[i].m_cText.m_cParams.m_bHilightText = 1;
+            m_alblCreateFilters[i].m_cText.m_cParams.m_bPulsing = 1;
         }
         else
         {
             m_alblCreateFilters[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_UPGRADE_TEXT);
-            m_alblCreateFilters[i].m_cText.m_cParams.m_bHilightText = 0;
+            m_alblCreateFilters[i].m_cText.m_cParams.m_bPulsing = 0;
         }
 #else
         if (m_abtnCreateFilters[i].m_nIndex == m_nCreateFilter)

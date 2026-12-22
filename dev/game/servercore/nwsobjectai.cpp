@@ -275,13 +275,13 @@ int CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    unsigned long oidTarget = (unsigned long)pNode->m_apParam[0];
+    unsigned long oidTarget = (unsigned long)pNode->m_pParameter[0];
     CExoString sDialog;
-    sDialog = *(CExoString*)pNode->m_apParam[1];
-    BOOL bPrivateConversation = (int)pNode->m_apParam[2];
-    int nDialogType = (int)pNode->m_apParam[3];
-    BOOL bIgnoreStartRange = (int)pNode->m_apParam[4];
-    unsigned long oidOriginalLeader = (unsigned long)pNode->m_apParam[5];
+    sDialog = *(CExoString*)pNode->m_pParameter[1];
+    BOOL bPrivateConversation = (int)pNode->m_pParameter[2];
+    int nDialogType = (int)pNode->m_pParameter[3];
+    BOOL bIgnoreStartRange = (int)pNode->m_pParameter[4];
+    unsigned long oidOriginalLeader = (unsigned long)pNode->m_pParameter[5];
 
     int nCharacters = g_pAppManager->GetClientExoApp()->GetSWParty()->m_nCharacters;
     if (nCharacters > 0)
@@ -662,8 +662,8 @@ int CSWSObject::AIActionSpeakStrRef(CSWSObjectActionNode* pNode)
         AsSWSCreature()->SetActivity(CSWSCreature::ACTIVITY_STEALTH, 0, 0);
     }
 
-    unsigned long nPlayer = (unsigned long)pNode->m_apParam[0];
-    unsigned long nStrRef = (unsigned long)pNode->m_apParam[1];
+    unsigned long nPlayer = (unsigned long)pNode->m_pParameter[0];
+    unsigned long nStrRef = (unsigned long)pNode->m_pParameter[1];
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     pServer->GetSWSMessage()->SendServerToPlayerChatStrRefMessage(
         nStrRef, m_nId, nPlayer);
@@ -680,8 +680,8 @@ int CSWSObject::AIActionSpeak(CSWSObjectActionNode* pNode)
         AsSWSCreature()->SetActivity(CSWSCreature::ACTIVITY_STEALTH, 0, 0);
     }
 
-    sMessage = *(CExoString*)pNode->m_apParam[0];
-    unsigned long nType = (unsigned long)pNode->m_apParam[1];
+    sMessage = *(CExoString*)pNode->m_pParameter[0];
+    unsigned long nType = (unsigned long)pNode->m_pParameter[1];
     {
         CExoString sTargetName("");
         g_pAppManager->GetServerExoApp()->GetSWSMessage()
@@ -705,8 +705,8 @@ int CSWSObject::AIActionDoCommand(CSWSObjectActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    g_pVirtualMachine->RunScriptSituation(pNode->m_apParam[0], m_nId, 1);
-    pNode->m_apParam[0] = NULL;
+    g_pVirtualMachine->RunScriptSituation(pNode->m_pParameter[0], m_nId, 1);
+    pNode->m_pParameter[0] = NULL;
     return ACTION_COMPLETE;
 }
 // PC 0x005DC380 GOG 0x005DC3F0 Xbox 0x001FF300
@@ -724,7 +724,7 @@ int CSWSObject::AIActionWait(CSWSObjectActionNode* pNode)
         return ACTION_FAILED;
     }
     float fWaitDuration;
-    memcpy(&fWaitDuration, &pNode->m_apParam[0], sizeof(float));
+    memcpy(&fWaitDuration, &pNode->m_pParameter[0], sizeof(float));
     unsigned long nCurrentDay;
     unsigned long nCurrentTime;
     unsigned long nElapsedDay;
@@ -750,10 +750,10 @@ int CSWSObject::AIActionGiveItem(CSWSObjectActionNode* pNode)
     if (pNode->m_nNumParams < 2)
         return ACTION_FAILED;
 
-    unsigned long oidItem = (unsigned long)pNode->m_apParam[0];
-    unsigned long oidTarget = (unsigned long)pNode->m_apParam[1];
-    int nQuantity = (int)pNode->m_apParam[2];
-    BOOL bAddToQueue = (int)pNode->m_apParam[3];
+    unsigned long oidItem = (unsigned long)pNode->m_pParameter[0];
+    unsigned long oidTarget = (unsigned long)pNode->m_pParameter[1];
+    int nQuantity = (int)pNode->m_pParameter[2];
+    BOOL bAddToQueue = (int)pNode->m_pParameter[3];
     CGameObject* pTarget = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
     if (pTarget == NULL)
         return ACTION_FAILED;
@@ -866,9 +866,9 @@ int CSWSObject::AIActionTakeItem(CSWSObjectActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    unsigned long oidItem = (unsigned long)pNode->m_apParam[0];
-    unsigned long oidPossessor = (unsigned long)pNode->m_apParam[1];
-    BOOL bAddToQueue = (int)pNode->m_apParam[2];
+    unsigned long oidItem = (unsigned long)pNode->m_pParameter[0];
+    unsigned long oidPossessor = (unsigned long)pNode->m_pParameter[1];
+    BOOL bAddToQueue = (int)pNode->m_pParameter[2];
     CGameObject* pGameObject;
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     CGameObjectArray* pObjectArray = pServer->GetObjectArray();
@@ -920,9 +920,9 @@ int CSWSObject::AIActionCloseDoor(CSWSObjectActionNode* pNode)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
 
         BOOL bRun = FALSE;
-        unsigned long oidDoor = (unsigned long)pNode->m_apParam[0];
-        if (pNode->m_nNumParams > 1 && pNode->m_apParam[1] != NULL)
-            bRun = (int)pNode->m_apParam[1];
+        unsigned long oidDoor = (unsigned long)pNode->m_pParameter[0];
+        if (pNode->m_nNumParams > 1 && pNode->m_pParameter[1] != NULL)
+            bRun = (int)pNode->m_pParameter[1];
 
         CGameObject* pObject;
         Vector vPosition;
@@ -980,7 +980,7 @@ int CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
         if (AsSWSCreature() != NULL)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
 
-        unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
+        unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
         CGameObject* pGameObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidObject);
         CSWSObject* pObject = pGameObject->AsSWSObject();
         if (pObject == NULL)
@@ -1317,7 +1317,7 @@ int CSWSObject::AIActionSetCommandable(CSWSObjectActionNode* pNode)
     }
 
     BOOL bCommandable;
-    memcpy(&bCommandable, &pNode->m_apParam[0], sizeof(bCommandable));
+    memcpy(&bCommandable, &pNode->m_pParameter[0], sizeof(bCommandable));
     m_bCommandable = bCommandable;
     return ACTION_COMPLETE;
 }
@@ -1547,7 +1547,7 @@ unsigned char CSWSObject::GetAIStateReputation(unsigned long oidObject)  // PC 0
 // PC 0x005DD9B0 GOG 0x005DDA20 Xbox 0x002008E0
 int CSWSObject::AIActionBarkString(CSWSObjectActionNode* pNode)
 {
-    unsigned long nStrRef = (unsigned long)pNode->m_apParam[0];
+    unsigned long nStrRef = (unsigned long)pNode->m_pParameter[0];
     STR_RES cResult;
     CClientExoApp* pClientExoApp;
     unsigned long oidClientObject;
@@ -1573,7 +1573,7 @@ int CSWSObject::AIActionPlaySound(CSWSObjectActionNode* pNode)
     CExoString sSound;
     CExoLinkedList<CSWSClient>* pPlayerList;
 
-    sSound = *(CExoString*)pNode->m_apParam[0];
+    sSound = *(CExoString*)pNode->m_pParameter[0];
     pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
     pPlayerList = g_pAppManager->GetServerExoApp()->GetPlayerList();
     for (pPosition = pPlayerList->GetHeadPos(); pPosition != NULL;
@@ -1617,14 +1617,14 @@ int CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    int nAnimation = (int)pNode->m_apParam[0];
+    int nAnimation = (int)pNode->m_pParameter[0];
     float fSpeed;
-    memcpy(&fSpeed, &pNode->m_apParam[1], sizeof(float));
+    memcpy(&fSpeed, &pNode->m_pParameter[1], sizeof(float));
     float fDuration;
-    memcpy(&fDuration, &pNode->m_apParam[2], sizeof(float));
-    BOOL bFirstUpdate = (int)pNode->m_apParam[3];
-    BOOL bSoundPlayed = (int)pNode->m_apParam[4];
-    unsigned long nSoundDelay = (unsigned long)pNode->m_apParam[5];
+    memcpy(&fDuration, &pNode->m_pParameter[2], sizeof(float));
+    BOOL bFirstUpdate = (int)pNode->m_pParameter[3];
+    BOOL bSoundPlayed = (int)pNode->m_pParameter[4];
+    unsigned long nSoundDelay = (unsigned long)pNode->m_pParameter[5];
     unsigned long nCurrentDay;
     unsigned long nCurrentTime;
     unsigned long nElapsedDay;
@@ -1636,7 +1636,7 @@ int CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
     {
         m_nAnimationStartDay = nCurrentDay;
         m_nAnimationStartTime = nCurrentTime;
-        pNode->m_apParam[3] = (void*)0;
+        pNode->m_pParameter[3] = (void*)0;
         pServer = g_pAppManager->GetServerExoApp();
         if (GetId() == pServer->GetPlayerCreatureId())
         {
@@ -1662,10 +1662,10 @@ int CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
                 break;
             default:
                 bSoundPlayed = TRUE;
-                pNode->m_apParam[4] = (void*)bSoundPlayed;
+                pNode->m_pParameter[4] = (void*)bSoundPlayed;
                 break;
             }
-            pNode->m_apParam[5] = (void*)nSoundDelay;
+            pNode->m_pParameter[5] = (void*)nSoundDelay;
         }
     }
     pServer = g_pAppManager->GetServerExoApp();
@@ -1682,8 +1682,8 @@ int CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
             CSWSObjectActionNode* pAction = m_lstActions.RemoveHead();
             if (pAction != NULL && pAction->m_nActionType == ACTION_PLAY_ANIMATION)
             {
-                int nActionAnimation = (int)pAction->m_apParam[0];
-                void* pActionSpeed = pAction->m_apParam[1];
+                int nActionAnimation = (int)pAction->m_pParameter[0];
+                void* pActionSpeed = pAction->m_pParameter[1];
                 if (nActionAnimation == nAnimation &&
                     *(float*)&pActionSpeed == fSpeed && fDuration >= 30.0)
                 {
@@ -1719,7 +1719,7 @@ int CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
 
     if (bSoundPlayed == FALSE && nSoundDelay <= nElapsedTime)
     {
-        pNode->m_apParam[4] = (void*)1;
+        pNode->m_pParameter[4] = (void*)1;
         CExoString sSound;
         BOOL bPlaySound = TRUE;
         switch (nAnimation)
@@ -1777,9 +1777,9 @@ int CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0x005DE080 
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
 
         BOOL bRun = TRUE;
-        unsigned long oidDoor = (unsigned long)pNode->m_apParam[0];
-        if (pNode->m_nNumParams > 1 && pNode->m_apParam[1] != NULL)
-            bRun = (int)pNode->m_apParam[1];
+        unsigned long oidDoor = (unsigned long)pNode->m_pParameter[0];
+        if (pNode->m_nNumParams > 1 && pNode->m_pParameter[1] != NULL)
+            bRun = (int)pNode->m_pParameter[1];
 
         CGameObject* pObject;
         Vector vPosition;
@@ -1892,9 +1892,9 @@ int CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
         if (AsSWSCreature() != NULL)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
 
-        unsigned long oidTarget = (unsigned long)pNode->m_apParam[0];
-        unsigned long oidItem = (unsigned long)pNode->m_apParam[1];
-        int nProperty = (int)pNode->m_apParam[2];
+        unsigned long oidTarget = (unsigned long)pNode->m_pParameter[0];
+        unsigned long oidItem = (unsigned long)pNode->m_pParameter[1];
+        int nProperty = (int)pNode->m_pParameter[2];
         CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
         if (pObject != NULL)
         {
@@ -2292,7 +2292,7 @@ int CSWSObject::AIActionDoorSaber(CSWSObjectActionNode* pNode)
         if (AsSWSCreature() != NULL)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
 
-        unsigned long oidTarget = (unsigned long)pNode->m_apParam[0];
+        unsigned long oidTarget = (unsigned long)pNode->m_pParameter[0];
         CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
         if (pObject != NULL)
         {
@@ -2436,7 +2436,7 @@ int CSWSObject::AIActionUseObject(CSWSObjectActionNode* pNode)
         g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState)
         return ACTION_FAILED;
 
-    unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
+    unsigned long oidObject = (unsigned long)pNode->m_pParameter[0];
     CGameObject* pGameObject;
     if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(
             oidObject, &pGameObject) != CGameObjectArray::SUCCESS)
@@ -2929,7 +2929,7 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
             case ACTION_PHYSICAL_ATTACKS:
                 if (nObjectType == SW_OBJECT_TYPE_CREATURE)
                 {
-                    m_oidCurrentActionTarget = (unsigned long)pNode->m_apParam[0];
+                    m_oidCurrentActionTarget = (unsigned long)pNode->m_pParameter[0];
                     nResult = AsSWSCreature()->AIActionPhysicalAttacks(pNode);
                     m_oidCurrentActionTarget = OBJECT_INVALID;
                     if (nResult != ACTION_IN_PROGRESS)
@@ -3277,9 +3277,9 @@ int CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // Xbox 0x00200F2
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
 
         BOOL bRun = TRUE;
-        unsigned long oidDoor = (unsigned long)pNode->m_apParam[0];
-        if (pNode->m_nNumParams > 1 && pNode->m_apParam[1] != NULL)
-            bRun = (int)pNode->m_apParam[1];
+        unsigned long oidDoor = (unsigned long)pNode->m_pParameter[0];
+        if (pNode->m_nNumParams > 1 && pNode->m_pParameter[1] != NULL)
+            bRun = (int)pNode->m_pParameter[1];
 
         CGameObject* pObject;
         Vector vPosition;

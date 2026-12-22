@@ -248,7 +248,7 @@ public:
     unsigned long m_nGrass;
     unsigned long m_nFrameBuffer;
     unsigned long m_nAnisotropy;
-    int m_nShaderLevel;
+    int m_nTexCon;
     unsigned char m_nTexQual;
     unsigned char m_nTexturePack;
     unsigned long m_nVSync;

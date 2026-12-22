@@ -545,7 +545,7 @@ public:
                             CSWGuiButtonToggle* pProto);
 
     int m_nToggleEvent;
-    unsigned long m_bToggled : 1;
+    unsigned long m_bIsSelected : 1;
     CSWGuiBorder m_cToggleBorder;
     CSWGuiBorder m_cToggleHilite;
 };

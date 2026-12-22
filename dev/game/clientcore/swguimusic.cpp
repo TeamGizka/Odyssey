@@ -411,14 +411,14 @@ void CSWGuiTitleMusic::SetSongWindow(int nTopSong, int nSelectedSong)
             m_pSelectedSong->m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
             m_pSelectedSong->m_cBorder.m_cParams.SetPulsingAlpha(0, 0, 0);
             CSWGuiTextParams* pText = &m_pSelectedSong->m_cText.m_cParams;
-            pText->m_bHilightText = 0;
+            pText->m_bPulsing = 0;
         }
         m_pSelectedSong = &m_abtnSongs[nSelectedSong - nTopSong];
         m_pSelectedSong->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
         m_pSelectedSong->m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
         m_pSelectedSong->m_cBorder.m_cParams.SetPulsingAlpha(1, 1, 1);
         CSWGuiTextParams* pText = &m_pSelectedSong->m_cText.m_cParams;
-        pText->m_bHilightText = 1;
+        pText->m_bPulsing = 1;
     }
     m_lblUpArrow.SetEnabledFlag(m_nTopSong != 0);
     m_lblDownArrow.SetEnabledFlag(m_nTopSong + nShown < m_lMusic.num);

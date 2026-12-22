@@ -47,7 +47,7 @@ public:
     // PC 0x006D96B0 GOG 0x006DB220 Xbox 0x0009B430
     virtual CExoString GetName()
     {
-        return m_sDescription;
+        return m_sName;
     }
     virtual void AIUpdate();
     virtual BOOL LoadModel(const CResRef& cModel, unsigned char nModel,
@@ -82,7 +82,7 @@ public:
         return m_sTransitionDestination;
     }
 
-    CExoString m_sDescription;
+    CExoString m_sName;
 
     BOOL m_bLocked;
     BOOL m_bNotBlastable;

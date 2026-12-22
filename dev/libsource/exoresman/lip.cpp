@@ -20,12 +20,12 @@ float CLIP::GetAnimLength()
 // PC 0x005ED200 GOG 0x005ED1E0 Xbox 0x0015C390
 int CLIP::GetNumVisemes()
 {
-    return m_nEntryCount;
+    return m_nNumVisemes;
 }
 // PC 0x0077FA30 GOG 0x0077F830 Xbox 0x0015C3B0
 int CLIP::GetVisemeIndex(unsigned long nIndex)
 {
-    if (nIndex < m_nEntryCount)
+    if (nIndex < m_nNumVisemes)
     {
         unsigned long nOffset = nIndex * 5;
         nIndex = 0;
@@ -40,7 +40,7 @@ float CLIP::GetTimeIndex(unsigned long nIndex)
 {
     float fTime;
 
-    if (nIndex < m_nEntryCount)
+    if (nIndex < m_nNumVisemes)
     {
         memcpy(&fTime, &m_pLipData[nIndex * 5], sizeof(float));
         return fTime;
@@ -51,7 +51,7 @@ float CLIP::GetTimeIndex(unsigned long nIndex)
 // PC 0x0077FC70 GOG 0x0077FA70 Xbox 0x0015C5B0
 CLIP::CLIP()
 {
-    m_nEntryCount = 0;
+    m_nNumVisemes = 0;
     m_AnimLength = 0.0;
     m_pLipData = 0;
 }
@@ -86,7 +86,7 @@ BOOL CLIP::LoadLip(CExoString sLip)
     m_pLipData += 8;
     m_AnimLength = ((LIPHeader*)(m_pLipData - 8))->m_fAnimLength;
     m_pLipData += 4;
-    m_nEntryCount = ((LIPHeader*)(m_pLipData - 12))->m_nEntryCount;
+    m_nNumVisemes = ((LIPHeader*)(m_pLipData - 12))->m_nEntryCount;
     m_pLipData += 4;
     m_bLipLoaded = TRUE;
     return TRUE;

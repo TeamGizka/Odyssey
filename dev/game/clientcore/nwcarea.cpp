@@ -1009,7 +1009,7 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
     m_nCreatorID = pMessage->ReadINT(32);
     m_nVersion = pMessage->ReadINT(32);
     m_nFlags = pMessage->ReadINT(32);
-    m_nTurnRateRow = pMessage->ReadINT(32);
+    m_nCameraStyle = pMessage->ReadINT(32);
     m_cDefaultEnvMap = pMessage->ReadCResRef(16);
     if (pMessage->ReadBYTE(8))
     {

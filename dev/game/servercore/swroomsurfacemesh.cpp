@@ -777,7 +777,7 @@ BOOL CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
         }
         if (nTriangles >= SWROOMSURFACEMESH_MAX_WALK_TRIANGLES)
         {
-            CExoString sResRef; m_cResRef.CopyToString(sResRef);
+            CExoString sResRef; m_cModelName.CopyToString(sResRef);
             EXOLOG("ERROR!\n This tile is crapped out.  %s\n ERROR!\n", sResRef.CStr()); EXOLOG("ERROR!\n This tile is crapped out.  %s\n ERROR!\n", sResRef.CStr());
             return FALSE;
         }

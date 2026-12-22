@@ -678,16 +678,16 @@ void CSWGuiInGameMessages::ShowEffects()
 #ifdef _XBOX
     CSWGuiTextParams* pParams = &m_lblFeedback.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_TEXT);
-    pParams->m_bHilightText = 0;
+    pParams->m_bPulsing = 0;
     pParams = &m_lblDialog.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_TEXT);
-    pParams->m_bHilightText = 0;
+    pParams->m_bPulsing = 0;
     pParams = &m_lblCombat.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_TEXT);
-    pParams->m_bHilightText = 0;
+    pParams->m_bPulsing = 0;
     pParams = &m_lblEffects.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
-    pParams->m_bHilightText = 1;
+    pParams->m_bPulsing = 1;
 #else
     m_btnDialog.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
     m_btnFeedback.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
@@ -1372,16 +1372,16 @@ void CSWGuiInGameMessages::ShowDialogMessages()
 #ifdef _XBOX
     CSWGuiTextParams* pParams = &m_lblDialog.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
-    pParams->m_bHilightText = 1;
+    pParams->m_bPulsing = 1;
     pParams = &m_lblFeedback.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_TEXT);
-    pParams->m_bHilightText = 0;
+    pParams->m_bPulsing = 0;
     pParams = &m_lblCombat.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_TEXT);
-    pParams->m_bHilightText = 0;
+    pParams->m_bPulsing = 0;
     pParams = &m_lblEffects.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_TEXT);
-    pParams->m_bHilightText = 0;
+    pParams->m_bPulsing = 0;
     if (m_lbDialog.m_nBottomVisibleItem - m_lbMessages.m_nTopVisibleItem + 1 < m_lbDialog.m_lItems.num &&
         m_lbDialog.m_nTopVisibleItem >= 1)
         m_lblRanalog.SetEnabledFlag(1);
@@ -1483,16 +1483,16 @@ void CSWGuiInGameMessages::ShowFeedbackMessages()
 #ifdef _XBOX
     CSWGuiTextParams* pParams = &m_lblFeedback.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
-    pParams->m_bHilightText = 1;
+    pParams->m_bPulsing = 1;
     pParams = &m_lblDialog.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_TEXT);
-    pParams->m_bHilightText = 0;
+    pParams->m_bPulsing = 0;
     pParams = &m_lblCombat.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_TEXT);
-    pParams->m_bHilightText = 0;
+    pParams->m_bPulsing = 0;
     pParams = &m_lblEffects.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_TEXT);
-    pParams->m_bHilightText = 0;
+    pParams->m_bPulsing = 0;
     if (m_lbMessages.m_nBottomVisibleItem - m_lbMessages.m_nTopVisibleItem + 1 < m_lbMessages.m_lItems.num &&
         m_lbMessages.m_nTopVisibleItem >= 1)
         m_lblRanalog.SetEnabledFlag(1);
@@ -1523,16 +1523,16 @@ void CSWGuiInGameMessages::ShowCombatMessages()
 #ifdef _XBOX
     CSWGuiTextParams* pParams = &m_lblFeedback.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_TEXT);
-    pParams->m_bHilightText = 0;
+    pParams->m_bPulsing = 0;
     pParams = &m_lblDialog.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_TEXT);
-    pParams->m_bHilightText = 0;
+    pParams->m_bPulsing = 0;
     pParams = &m_lblCombat.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
-    pParams->m_bHilightText = 1;
+    pParams->m_bPulsing = 1;
     pParams = &m_lblEffects.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_TEXT);
-    pParams->m_bHilightText = 0;
+    pParams->m_bPulsing = 0;
     if (m_lbCombat.m_nBottomVisibleItem - m_lbCombat.m_nTopVisibleItem + 1 < m_lbCombat.m_lItems.num &&
         m_lbCombat.m_nTopVisibleItem >= 1)
         m_lblRanalog.SetEnabledFlag(1);

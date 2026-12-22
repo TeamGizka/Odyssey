@@ -922,7 +922,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)  // Xbox 0
             {
                 CSWGuiTextParams& cParams = pButton->m_cText.m_cParams;
                 cParams.SetColor(m_vItemHilightColor);
-                cParams.m_bHilightText = 1;
+                cParams.m_bPulsing = 1;
             }
             else
             {
@@ -1175,13 +1175,13 @@ void CSWGuiInGameInventory::SetNextFilter(BOOL bPrevious)
             {
                 CSWGuiTextParams& cParams = pButton->m_cText.m_cParams;
                 cParams.SetColor(m_vItemHilightColor);
-                cParams.m_bHilightText = 1;
+                cParams.m_bPulsing = 1;
             }
             else
             {
                 CSWGuiTextParams& cParams = pButton->m_cText.m_cParams;
                 cParams.SetColor(m_vFilterTextColor);
-                cParams.m_bHilightText = 0;
+                cParams.m_bPulsing = 0;
             }
         }
     }

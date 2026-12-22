@@ -120,7 +120,7 @@ public:
     unsigned long m_nReadPos;
     unsigned long m_nWritePos;
     CBaseExoApp* m_pExoApp;
-    CNetLayer* m_pPeer;
+    CNetLayer* m_pDestNetLayer;
     BOOL m_bInitialized;
     CNetLayerPlayerInfo m_cPlayerInfo;
     BOOL m_bServerMode;

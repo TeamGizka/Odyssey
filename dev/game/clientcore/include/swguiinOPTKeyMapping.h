@@ -108,7 +108,7 @@ public:
     CSWGuiListBox m_lstEvents;
     CSWGuiLabel m_alblBar[3];
     int m_nFilter;
-    BOOL m_bCapturing;
+    BOOL m_bCaptureKeyboardMode;
     CSWGuiKeyMapButton* m_pCaptureButton;
 };
 

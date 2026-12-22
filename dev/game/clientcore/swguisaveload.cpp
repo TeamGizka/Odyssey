@@ -136,12 +136,12 @@ void CSWGuiSaveLoad::UpdateFreeBlocks()  // Xbox 0x000DFCF0
     pParams->SetText(sText);
     if (nFreeBlocks < 1600)
     {
-        pParams->m_bHilightText = 1;
+        pParams->m_bPulsing = 1;
         pParams->SetColor(CGuiInGame::COLOR_RED);
     }
     else
     {
-        pParams->m_bHilightText = 0;
+        pParams->m_bPulsing = 0;
         pParams->SetColor(m_vTextColor);
     }
 }

@@ -143,10 +143,10 @@ public:
         }
     }
 
-    float GetStepScale() { return m_fStepScale; }
-    float GetHalfStep() { return m_fHalfStep; }
+    float GetStepScale() { return m_fPersonalSpace; }
+    float GetHalfStep() { return m_fHeight; }
 
-    float GetCreaturePersonalSpace() { return m_fStepScaleY; }
+    float GetCreaturePersonalSpace() { return m_fCreaturePersonalSpace; }
 
     int GetAreaListCount() { return m_nAreaListCount; }
     unsigned long* GetAreaList() { return m_pAreaList; }
@@ -172,12 +172,12 @@ public:
     }
 
     int m_nPathFlags;
-    float m_fStepScale;
-    float m_fStepScaleY;
+    float m_fPersonalSpace;
+    float m_fCreaturePersonalSpace;
 
     float m_fTargetUseRange;
-    float m_fStepScaleZ;
-    float m_fHalfStep;
+    float m_fCameraSpace;
+    float m_fHeight;
     float m_fHitDistance;
     BOOL m_bPathPointGridLeg;
     int m_nField_20;

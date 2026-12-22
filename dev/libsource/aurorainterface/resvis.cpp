@@ -2,7 +2,7 @@
 // PC 0x00784580 GOG 0x00784350 Xbox 0x003318A0
 CResVIS::CResVIS()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nVISSize = 0;
     m_pVISData = 0;
     m_bAllocPrefix = TRUE;
@@ -25,12 +25,12 @@ unsigned long CResVIS::GetVISSize()
 // Dead code: not in the PC executable
 BOOL CResVIS::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 // PC 0x007845C0 GOG 0x00784460 Xbox 0x00331990
 BOOL CResVIS::OnResourceFreed()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nVISSize = 0;
     m_pVISData = 0;
     return TRUE;
@@ -42,12 +42,12 @@ BOOL CResVIS::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_bServiced != FALSE)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
     m_nVISSize = m_nSize;
     m_pVISData = (unsigned char*)m_pResource;
-    m_bServiced = TRUE;
+    m_bLoaded = TRUE;
     return TRUE;
 }

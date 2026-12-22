@@ -300,7 +300,7 @@ CGuiInGame::CGuiInGame()
     m_sPendingDialogBark = "";
     m_nGlobalDialogState = 0;
     m_bAnimatedCut = FALSE;
-    m_nDialogCameraType = 0;
+    m_bOldHitCheck = 0;
     m_bInitialized = TRUE;
     CExoIni cIni;
     CExoString sCompass;
@@ -2138,7 +2138,7 @@ int CGuiInGame::InitializeShotCamera()
         CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
         if (pModule != 0)
         {
-            int nDialogCameraType = m_nDialogCameraType;
+            int nDialogCameraType = m_bOldHitCheck;
             pModule->SetDialogCamera(nDialogCameraType);
         }
         m_bShotCameraInitialized = TRUE;

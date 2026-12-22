@@ -260,7 +260,7 @@ public:
 
     int m_nActionType;
     int m_anParamType[MAX_ACTION_PARAMETERS];
-    void* m_apParam[MAX_ACTION_PARAMETERS];
+    void* m_pParameter[MAX_ACTION_PARAMETERS];
     unsigned short m_nGroupId;
     unsigned short m_nNumParams;
     BOOL m_bInterruptable;
@@ -2055,7 +2055,7 @@ public:
     unsigned long m_oidSpellTarget;
     int m_nAttackMovementTimer;
     int m_nInjuredAnimationTimer;
-    BOOL m_bTimedAnimation;
+    BOOL m_bBroadcastedAOOTo;
     int m_nTimedAnimationRemaining;
     unsigned long m_oidLastHostileTarget;
     int m_nCombatMode;
@@ -2105,8 +2105,8 @@ public:
     BOOL m_bLastPerceptionSeen;
     BOOL m_bLastPerceptionInaudible;
     BOOL m_bLastPerceptionVanished;
-    float m_fSpotCheckDistance;
-    float m_fListenCheckDistance;
+    float m_fPrimaryRange;
+    float m_fSecondaryRange;
 
     unsigned char m_nHideCheckRoll;
     unsigned char m_nMoveSilentlyCheckRoll;
@@ -2168,7 +2168,7 @@ public:
     unsigned char m_nBodyBag;
 
 
-    BOOL m_bRestorePlotOnDownload;
+    BOOL m_nInTransit;
     int m_nPoisonState;
 
     BOOL GetPoisoned() { return m_nPoisonState; }
@@ -3070,11 +3070,11 @@ public:
     }
     void SetSpotCheckDistance(float nSpotCheckDistance)
     {
-        m_fSpotCheckDistance = nSpotCheckDistance;
+        m_fPrimaryRange = nSpotCheckDistance;
     }
     void SetListenCheckDistance(float nListenCheckDistance)
     {
-        m_fListenCheckDistance = nListenCheckDistance;
+        m_fSecondaryRange = nListenCheckDistance;
     }
     int GetEquippedWeight()
     {

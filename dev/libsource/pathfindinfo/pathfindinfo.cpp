@@ -330,18 +330,18 @@ void CPathfindInformation::FlipTempEndPoints()
 void CPathfindInformation::ComputeStepTolerance()
 {
 #ifdef _XBOX
-    if (m_fStepScale == 0.0f)
+    if (m_fPersonalSpace == 0.0f)
     {
         m_nStepTolerance = (int)m_fStartDistance;
     }
     else
     {
-        m_nStepTolerance = (int)(m_fStartDistance / m_fStepScale);
+        m_nStepTolerance = (int)(m_fStartDistance / m_fPersonalSpace);
     }
 #else
-    if (m_fStepScale != 0.0f)
+    if (m_fPersonalSpace != 0.0f)
     {
-        m_nStepTolerance = (int)(m_fStartDistance / m_fStepScale);
+        m_nStepTolerance = (int)(m_fStartDistance / m_fPersonalSpace);
     }
     else
     {
@@ -634,8 +634,8 @@ BOOL CAvoidCreature::SideClearOfObstructions(unsigned long oidCreature,
     int nResult = -4;
     if (pCreature != NULL)
     {
-        float fDistance = pCreature->m_pPathfindInformation->m_fStepScale;
-        float fWidth = pCreature->m_pPathfindInformation->m_fHalfStep;
+        float fDistance = pCreature->m_pPathfindInformation->m_fPersonalSpace;
+        float fWidth = pCreature->m_pPathfindInformation->m_fHeight;
         nResult = g_pAppManager->GetServerExoApp()->TestDirectLine(
             oidCreature,
             g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(),
@@ -1005,11 +1005,11 @@ void CPathfindInformation::ResetAtEndOfPath()
 // PC 0x0061B910 GOG 0x0061B8F0 Xbox 0x0016F6B0
 void CPathfindInformation::Initialize()
 {
-    m_fStepScale = 0.6f;
-    m_fStepScaleY = 0.6f;
-    m_fStepScaleZ = 0.6f;
+    m_fPersonalSpace = 0.6f;
+    m_fCreaturePersonalSpace = 0.6f;
+    m_fCameraSpace = 0.6f;
     m_nPathFlags = 0;
-    m_fHalfStep = 0.5f;
+    m_fHeight = 0.5f;
     m_bPathPointGridLeg = FALSE;
     m_nField_20 = 0;
     m_bReturnClosest = FALSE;

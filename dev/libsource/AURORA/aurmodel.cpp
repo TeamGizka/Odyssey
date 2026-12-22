@@ -2001,11 +2001,11 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd,
         if (fScale == 1.0f)
             nHit = BoxIntersect(vStart, vEnd,
                 pMesh->m_vMinimum - g_HitCheckBoxExpansion,
-                pMesh->m_vMaximum + g_HitCheckBoxExpansion, pHit);
+                pMesh->m_vBMax + g_HitCheckBoxExpansion, pHit);
         else
             nHit = BoxIntersect(vStart, vEnd,
                 pMesh->m_vMinimum * fScale - g_HitCheckBoxExpansion,
-                pMesh->m_vMaximum * fScale + g_HitCheckBoxExpansion, pHit);
+                pMesh->m_vBMax * fScale + g_HitCheckBoxExpansion, pHit);
         if (nHit)
         {
             if (nHit != -1)
@@ -2025,13 +2025,13 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd,
 
     if (fScale == 1.0f)
     {
-        if (!BoxIntersect(vStart, vEnd, pMesh->m_vMinimum, pMesh->m_vMaximum))
+        if (!BoxIntersect(vStart, vEnd, pMesh->m_vMinimum, pMesh->m_vBMax))
             return 0;
     }
     else
     {
         if (!BoxIntersect(vStart, vEnd, pMesh->m_vMinimum * fScale,
-                          pMesh->m_vMaximum * fScale))
+                          pMesh->m_vBMax * fScale))
             return 0;
     }
 
@@ -4178,7 +4178,7 @@ MdlNode* MdlNodeReference::InternalConJoin()
 // PC 0x0045EB70 GOG 0x0045EC80 Xbox 0x002C1120
 MdlNodeTriMesh::MdlNodeTriMesh(char* sName)
     : MdlNode(sName), m_lFaces(0), m_lstIndexArrays(0),
-      m_lstTriangleIndices(0), m_lstIndexCounts(0), m_lstIndexOffsets(0),
+      m_lstLeftoverFaces(0), m_lstIndexCounts(0), m_lstIndexOffsets(0),
       m_lstIndexPools(0)
 {
     m_pfnGenVertices = MdlNodeTriMeshGenVertices;
