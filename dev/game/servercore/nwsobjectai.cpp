@@ -1235,7 +1235,7 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
     return ACTION_FAILED;
 }
 // PC 0x005DD170 GOG 0x005DD1E0 Xbox 0x00200070
-int CSWSObject::AIActionSwitchWeapons(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionSwitchWeapons(CSWSObjectActionNode* pNode)
 {
     CSWSCreature* pCreature = AsSWSCreature();
     ClearAllActions(1);
@@ -1545,7 +1545,7 @@ unsigned char CSWSObject::GetAIStateReputation(unsigned long oidObject)  // PC 0
     return 0;
 }
 // PC 0x005DD9B0 GOG 0x005DDA20 Xbox 0x002008E0
-int CSWSObject::AIActionBarkString(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionBarkString(CSWSObjectActionNode* pNode)
 {
     unsigned long nStrRef = (unsigned long)pNode->m_pParameter[0];
     STR_RES cResult;
@@ -2281,7 +2281,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
     return ACTION_FAILED;
 }
 // PC 0x005DF660 GOG 0x005DF6A0 Xbox 0x00202470
-int CSWSObject::AIActionDoorSaber(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionDoorSaber(CSWSObjectActionNode* pNode)
 {
     int nDeadTemp = 0;
     if (AsSWSCreature() != NULL)

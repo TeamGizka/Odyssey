@@ -85,7 +85,7 @@ static Vector* AllocateVectorArray(int nCount)
     return new Vector[nCount];
 }
 // PC 0x00542060 GOG 0x00542180 Xbox 0x001CA980
-int CSWSCreature::AIActionFlagMine(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionFlagMine(CSWSObjectActionNode* pAction)
 {
     Vector vPosition;
     float fRange;
@@ -208,7 +208,7 @@ int CSWSCreature::AIActionFlagMine(CSWSObjectActionNode* pAction)
     return ACTION_COMPLETE;
 }
 // PC 0x00542570 GOG 0x00542690 Xbox 0x001CAE70
-int CSWSCreature::AIActionExamineMine(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionExamineMine(CSWSObjectActionNode* pAction)
 {
     Vector vTarget;
     float fRange;
@@ -1177,7 +1177,7 @@ unsigned long CSWSCreature::AIActionCheckMoveToPointRadius(CSWSObjectActionNode*
     return ACTION_COMPLETE;
 }
 // PC 0x005448B0 GOG 0x005449D0 Xbox 0x001CD1E0
-int CSWSCreature::AIActionCheckMoveToFollowRadius(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionCheckMoveToFollowRadius(CSWSObjectActionNode* pAction)
 {
     if (GetDead() == 1 || GetIsPCDying() == 1 || GetDeadTemp() == 1)
         return ACTION_FAILED;
@@ -1487,7 +1487,7 @@ enum
     SET_MINE_TRIGGER_DELAY = 3000
 };
 // PC 0x0054F440 GOG 0x0054F560 Xbox 0x001D8460
-int CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
 {
     CExoString sTrapScript;
     CSWSTrigger* pTrigger = NULL;
@@ -3830,7 +3830,7 @@ void CSWSCreature::TerminateClientSidePath(int nPathType)
     }
 }
 // PC 0x00545140 GOG 0x00545260 Xbox 0x001CDA70
-int CSWSCreature::AIActionPartyFollowLeader(CSWSObjectActionNode*)
+unsigned long CSWSCreature::AIActionPartyFollowLeader(CSWSObjectActionNode*)
 {
     if (m_bInParty != FALSE && m_pFollowInfo != NULL &&
         GetDead() != 1 && GetIsPCDying() != 1 &&
@@ -3854,7 +3854,7 @@ int CSWSCreature::AIActionPartyFollowLeader(CSWSObjectActionNode*)
     return CSWSObject::ACTION_FAILED;
 }
 // PC 0x005451E0 GOG 0x00545300 Xbox 0x001CDB10
-int CSWSCreature::AIActionFollowOwner(CSWSObjectActionNode* pNode)
+unsigned long CSWSCreature::AIActionFollowOwner(CSWSObjectActionNode* pNode)
 {
     if (m_bIsPuppet != FALSE && !GetDead() && !GetDeadTemp() &&
         (m_nAIState & AI_STATE_CAN_MOVE) != 0)
@@ -5343,7 +5343,7 @@ unsigned long CSWSCreature::AIActionCounterSpell(CSWSObjectActionNode* pAction)
     return ACTION_IN_PROGRESS;
 }
 // PC 0x00549080 GOG 0x005491A0 Xbox 0x001D2130
-int CSWSCreature::AIActionStanceTotalDefense(CSWSObjectActionNode* pNode)
+unsigned long CSWSCreature::AIActionStanceTotalDefense(CSWSObjectActionNode* pNode)
 {
     m_nAttackMovementTimer = ATTACK_MOVEMENT_TIMEOUT;
     if (GetInParty())
@@ -5833,7 +5833,7 @@ void CSWSCreature::UnsummonMyself()
         0, 0, m_nId, m_nId, CServerAIMaster::EVENT_DESTROY_OBJECT, NULL);
 }
 // PC 0x0054D7B0 GOG 0x0054D8D0 Xbox 0x001D6900
-int CSWSCreature::AIActionStanceMeditative(CSWSObjectActionNode* pNode)
+unsigned long CSWSCreature::AIActionStanceMeditative(CSWSObjectActionNode* pNode)
 {
     int bDeadTemp = GetDeadTemp();
     if (GetDead() || bDeadTemp)
@@ -5913,7 +5913,7 @@ void CSWSCreature::AddToVisibleList(unsigned long oidObject, BOOL bSeen, BOOL bH
     }
 }
 // PC 0x00551200 GOG 0x00551320 Xbox 0x001DA260
-int CSWSCreature::AIActionSurrenderToEnemies(CSWSObjectActionNode*)
+unsigned long CSWSCreature::AIActionSurrenderToEnemies(CSWSObjectActionNode*)
 {
     if (m_nAreaWaitState == 1)
     {
@@ -6763,7 +6763,7 @@ BOOL CSWSCreature::GetUserActionsPending()
     return FALSE;
 }
 // PC 0x0054E130 GOG 0x0054E250 Xbox 0x001D7280
-int CSWSCreature::AIActionRecoverMine(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionRecoverMine(CSWSObjectActionNode* pAction)
 {
     int nDC = 0;
     Vector vPosition;
@@ -6975,7 +6975,7 @@ int CSWSCreature::AIActionRecoverMine(CSWSObjectActionNode* pAction)
     return ACTION_COMPLETE;
 }
 // PC 0x0054EB00 GOG 0x0054EC20 Xbox 0x001D7BB0
-int CSWSCreature::AIActionDisarmMine(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionDisarmMine(CSWSObjectActionNode* pAction)
 {
     int nRoll;
     Vector vPosition;
@@ -6983,7 +6983,7 @@ int CSWSCreature::AIActionDisarmMine(CSWSObjectActionNode* pAction)
     ActivityManager(ACTIVITY_ACTION_OBJECT_INTERACTION);
     unsigned long oidTarget = (unsigned long)pAction->m_pParameter[0];
     CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
-    int nResult;
+    unsigned long nResult;
     if (pObject == NULL)
     {
         StopGuiTimingBar();

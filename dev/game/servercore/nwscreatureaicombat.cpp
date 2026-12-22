@@ -2651,7 +2651,7 @@ void CSWSCreature::ResolveAttack(unsigned long oidTarget, int nAttacks, int nAni
     }
 }
 // PC 0x0060BBB0 GOG 0x0060BB90 Xbox 0x0020CD00
-int CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pAction)
 {
     Vector vTarget;
     BOOL bEngaged;
@@ -3090,7 +3090,7 @@ Done:
     return ACTION_COMPLETE;
 }
 // PC 0x00604E00 GOG 0x00604DE0 Xbox 0x002064D0
-int CSWSCreature::AIActionCombat(CSWSObjectActionNode* pNode)
+unsigned long CSWSCreature::AIActionCombat(CSWSObjectActionNode* pNode)
 {
     int bRoundPaused = GetCombatRound()->m_bRoundPaused;
     if (bRoundPaused ||
