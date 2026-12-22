@@ -321,6 +321,7 @@ public:
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
     void ResetScene();
+    CGuiScene* GetScene() { return m_pScene; }
     CGuiScene* m_pScene;
 };
 
@@ -331,7 +332,6 @@ class CGuiNavigable : public CGuiControl
 {
 public:
     CGuiNavigable();
-//
 //
 //
 //
