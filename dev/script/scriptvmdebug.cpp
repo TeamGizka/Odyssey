@@ -1825,9 +1825,9 @@ BOOL CVirtualMachineDebuggerInstance::DebuggerSingleStep(BOOL bStepOver)
     pDebuggingContext->m_bStepInto = bStepInto;
     pDebuggingContext->m_bStepOver = bStepOver;
     pDebuggingContext->m_pDebuggerInstance = this;
-
-    int nResult = m_pVMachine->ExecuteCode(m_pnInstructionPointer, pScript->m_pCode, pScript->m_nCodeSize,
-                                           pDebuggingContext);
+    CVirtualMachine* pVMachine = m_pVMachine;
+    int nResult = pVMachine->ExecuteCode(m_pnInstructionPointer, pScript->m_pCode, pScript->m_nCodeSize,
+                                         pDebuggingContext);
     delete pDebuggingContext;
     if (nResult < 0)
     {

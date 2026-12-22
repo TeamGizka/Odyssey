@@ -139,7 +139,8 @@ public:
     void ClearAllStatuses(int bNotify);
     void AddStatus(CStatus* pStatus, int bUnique)
     {
-        if (!bUnique || (bUnique & (FindStatus(pStatus->m_nStatus) == -1)))
+        unsigned short nStatus = pStatus->m_nStatus;
+        if (!bUnique || (bUnique & (FindStatus(nStatus) == -1)))
         {
             m_lStatuses.Add(pStatus);
         }
@@ -164,7 +165,8 @@ public:
     void Update();
     void AddStatus(CDurationStatus* pStatus, int bUnique)
     {
-        if (!bUnique || (bUnique & (FindStatus(pStatus->m_nStatus) == -1)))
+        unsigned short nStatus = pStatus->m_nStatus;
+        if (!bUnique || (bUnique & (FindStatus(nStatus) == -1)))
         {
             m_lStatuses.Add(pStatus);
         }
