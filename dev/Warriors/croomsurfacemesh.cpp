@@ -97,15 +97,15 @@ int CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshH
     cHitInfo.m_bIgnoreCharacters = 1;
     cHitInfo.m_nType = CHitInfo::HIT_STATIC;
 
-    if (hitInfo.m_nMaterialMask & GetWalkableMaterialMask())
+    if (hitInfo.GetMaterialMask() & GetWalkableMaterialMask())
     {
         cHitInfo.SetMaterialRequirement(AURORA_FACE_MATERIAL_HITCHECK, true);
     }
-    if (hitInfo.m_nMaterialMask & GetDrivableMaterialMask())
+    if (hitInfo.GetMaterialMask() & GetDrivableMaterialMask())
     {
         cHitInfo.SetMaterialRequirement(AURORA_FACE_MATERIAL_WALKABLE, true);
     }
-    if (hitInfo.m_nMaterialMask & GetLOSMaterialMask())
+    if (hitInfo.GetMaterialMask() & GetLOSMaterialMask())
     {
         cHitInfo.SetMaterialRequirement(AURORA_FACE_MATERIAL_FOOTSTEPS, true);
     }

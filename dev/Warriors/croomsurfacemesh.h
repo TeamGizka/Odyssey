@@ -23,6 +23,7 @@ public:
     CRoomSurfaceMeshHitInfo(unsigned int nMask, RequirementListCombinationType nCombination);
 
     void ClearAll(unsigned int nMask, RequirementListCombinationType nCombination);
+    int GetMaterialMask() { return m_nMaterialMask; } // inferred: the mask is read ahead of each mask getter
 
     int m_nMaterialMask;                    // +0
     RequirementListCombinationType m_nCombination; // +4
