@@ -18608,9 +18608,9 @@ void CCreature::CastSpell(int nSpell, CObjectId oidTarget, int nMove, int nStyle
             if (bSwap > 0)
             {
                 CObjectId oidSource;
-                oidSource = oidTarget;
-                oidTarget = oidOwner;
-                oidOwner = oidSource;
+                oidSource = oidOwner;
+                oidOwner = oidTarget;
+                oidTarget = oidSource;
                 CCreature* pSource = g_pAppBase->GetCampaign()->GetCreature(oidOwner);
                 if (pSource && pSource->m_cStatusList.HasStatus(STATUS_BLOCKING) && (g_pAppBase->GetCombat()->GetMoveBreaksSlam(nStyle, nMove) || m_cStatusList.HasStatus(STATUS_UNBLOCKABLE)))
                 {
@@ -18650,14 +18650,15 @@ void CCreature::CastSpell(int nSpell, CObjectId oidTarget, int nMove, int nStyle
         {
             GetCGameObject_AI()->m_nSpellId = nSpell;
         }
+        unsigned long nTarget = oidTarget.m_nId;
         if (GetCGameObject_AI())
         {
-            GetCGameObject_AI()->m_oidSpellTarget = oidTarget.m_nId;
+            GetCGameObject_AI()->m_oidSpellTarget = nTarget;
         }
     }
 
     int nCrust = 0;
-    g_pRules->m_p2DArrays->Get2DA(TWODA_SPELLS)->GetINTEntry(nSpell, "CastVFXCrust", &nCrust);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_SPELLS)->GetINTEntry(nSpell, "CastVFXCrust", &nCrust);
     if (nCrust > 0)
     {
         CCrustEffect::Create(nCrust, m_oidSelf, EFFECT_LOD_LOW, -1, TRUE, FALSE, TRUE);

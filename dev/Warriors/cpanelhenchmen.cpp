@@ -456,7 +456,9 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
                 }
                 else
                 {
-                    nStrRef = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHSTATES)->GetINTEntry((pPlayer->GetHenchmanState(nHenchman, nSubtype)), HENCHMEN_STATES_MESSAGE);
+                    int nState = pPlayer->GetHenchmanState(nHenchman, nSubtype);
+                    C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHSTATES);
+                    nStrRef = pTable->GetINTEntry(nState, HENCHMEN_STATES_MESSAGE);
                 }
                 m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
                 CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();

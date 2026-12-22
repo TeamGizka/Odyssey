@@ -3590,9 +3590,10 @@ void CCombatAI::HandleReflexiveTargetCombat()
         }
         else if (m_nTurnFrames >= 40)
         {
-            m_pCreature->SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, CObjectId::INVALID_ID, 2.0f);
+            m_pCreature->SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, (unsigned int)-1, 2.0f);
+            int nChance = m_nAdvancedEvasionChance;
             m_nTurnFrames = 0;
-            if (ThrowCoin(m_nAdvancedEvasionChance * 0.01f))
+            if (ThrowCoin(nChance * 0.01f))
             {
                 if (ThrowCoin(0.5f))
                 {

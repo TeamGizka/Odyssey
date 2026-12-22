@@ -3590,8 +3590,7 @@ void D3DRender::SetBrightenCurves(const unsigned char* pRed, const unsigned char
     cm_bBrightenUseGamma = false;
 
     D3DGAMMARAMP ramp;
-    int i;
-    for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
+    for (int i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
     {
         int nValue = (int)(pow((float)i * (1.0f / 255.0f), cm_fGamma) * 255.0f) & 0xff;
         ramp.blue[i] = ramp.green[i] = ramp.red[i] = (unsigned short)((nValue << 8) | nValue);
@@ -3630,7 +3629,7 @@ void D3DRender::SetBrightenCurves(const unsigned char* pRed, const unsigned char
                     pInverse = rgInverseBlue;
                     break;
             }
-            for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
+            for (int i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
             {
                 int nValue = (int)(pow((float)i * (1.0f / 255.0f), cm_fGamma) * 255.0f) & 0xff;
                 int nBest = 0;
@@ -3883,6 +3882,7 @@ void D3DRender::RenderOverlayOverbrighten(IDirect3DTexture9* pTexture)
         }
     }
 }
+//
 //
 //
 //
