@@ -993,8 +993,8 @@ void CSWRules::LoadFeatInfo()
     delete p2DA;
 }
 // PC 0x005D7D30 GOG 0x005D7DA0 Xbox 0x000A23B0
-int CSWRules::GetWeightedDamageAmount(int nMinimum, int nMaximum, int nCritical,
-                                      int nMultiplier, int nChance)
+int CSWRules::GetWeightedDamageAmount(int nMinimum, int nMaximum, BOOL nCritical,
+                                      BOOL nMultiplier, int nChance)
 {
     int nResult;
 

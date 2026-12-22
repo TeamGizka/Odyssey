@@ -7270,7 +7270,7 @@ void CSWSCreatureStats::CalcLevelUpNumberFeats(unsigned char nClass,
 }
 // PC 0x005EFF40 GOG 0x005EFF20 Xbox 0x001BC7E0
 void CSWSCreatureStats::SetNormalBonusFlags(unsigned short nFeat,
-                                           int& bNormal, int& bBonus)
+                                           BOOL& bNormal, BOOL& bBonus)
 {
     NWSCREATURESTATS_TRACE();
     bNormal = 0;

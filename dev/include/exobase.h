@@ -326,7 +326,7 @@ template <class T> inline unsigned long CExoLinkedList<T>::Count()
     return m_pcExoLinkedListInternal->m_nCount;
 }
 
-template <class T> inline int CExoLinkedList<T>::IsEmpty()
+template <class T> inline BOOL CExoLinkedList<T>::IsEmpty()
 {
     return m_pcExoLinkedListInternal->m_pHead == NULL;
 }
@@ -798,7 +798,7 @@ template <class T> void CExoArrayList<T>::DelIndex(int nIndex)
     }
 }
 
-template <class T> int CExoArrayList<T>::Contains(T value) const
+template <class T> BOOL CExoArrayList<T>::Contains(T value) const
 {
     int nCount = 0;
     for (int i = 0; i < num; i++)
@@ -810,7 +810,7 @@ template <class T> int CExoArrayList<T>::Contains(T value) const
 }
 
 // PC 0x00506110 GOG 0x004FE1F0 Xbox 0x001B5170
-template <class T> int CExoArrayList<T>::DerefContains(T value) const
+template <class T> BOOL CExoArrayList<T>::DerefContains(T value) const
 {
     for (int i = 0; i < num; i++)
     {

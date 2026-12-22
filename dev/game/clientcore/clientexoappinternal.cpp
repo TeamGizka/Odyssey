@@ -434,7 +434,7 @@ void CClientExoAppInternal::DestroyWorldJournal()
     }
 }
 // PC 0x00639CF0 GOG 0x00639BF0 Xbox 0x0001BA00
-void CClientExoAppInternal::JournalUpdated(int nType, int nIndex,
+void CClientExoAppInternal::JournalUpdated(BOOL nType, BOOL nIndex,
                                            const CExoString& sName)
 {
     if (m_pQuestJournal != NULL)
@@ -6787,7 +6787,7 @@ int CClientExoAppInternal::SetVideoMode(unsigned long nVideoMode,  // PC 0x0063C
 // PC 0x0063CCD0 GOG 0x0063CBD0 Xbox 0x0001CD20
 void CClientExoAppInternal::SetCharacterFile(unsigned long nDataSize,
                                              unsigned char* pCharacterData,
-                                             int nCharacterFileId)
+                                             BOOL nCharacterFileId)
 {
     if (m_pCharacterFile != NULL)
     {

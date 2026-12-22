@@ -4337,7 +4337,7 @@ void CSWSCreature::HandleAlignmentInfluence()
     UpdatePureGoodEvilPowers();
 }
 // PC 0x00526130 GOG 0x00526190 Xbox 0x0019A880
-float CSWSCreature::MaxCleaveRange(OBJECT_ID oidTarget, int nAttackType,
+float CSWSCreature::MaxCleaveRange(OBJECT_ID oidTarget, BOOL nAttackType,
                                    BOOL bOffHand)
 {
     return MaxAttackRange(oidTarget, nAttackType, bOffHand) + 2.0f;
@@ -4395,7 +4395,7 @@ BOOL CSWSCreature::LoadFromTemplate(const CResRef& cResRef, BOOL bLoadFromTempla
     return TRUE;
 }
 // PC 0x005218E0 GOG 0x00521940 Xbox 0x00196400
-float CSWSCreature::MaxAttackRange(OBJECT_ID oidTarget, int nAttackType,
+float CSWSCreature::MaxAttackRange(OBJECT_ID oidTarget, BOOL nAttackType,
                                    BOOL bOffHand)
 {
     float fRange = 0.0f;
@@ -4440,7 +4440,7 @@ float CSWSCreature::MaxAttackRange(OBJECT_ID oidTarget, int nAttackType,
     return fRange;
 }
 // PC 0x0051D330 GOG 0x0051D390 Xbox 0x00191EF0
-float CSWSCreature::DesiredAttackRange(OBJECT_ID oidTarget, int nAttackType)
+float CSWSCreature::DesiredAttackRange(OBJECT_ID oidTarget, BOOL nAttackType)
 {
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     float fRange = 0.0f;
@@ -7334,8 +7334,8 @@ BOOL CSWSCreature::SaveCreature(CResGFF* pRes, CResStruct* pStruct)
 }
 // PC 0x00526540 GOG 0x005265A0 Xbox 0x0019AC10
 BOOL CSWSCreature::DoStealthDetection(CSWSCreature* pCreature, BOOL bCheckSpot,
-                                      int* pnSpotDetected,
-                                      int* pnListenDetected, BOOL bInvisible)
+                                      BOOL* pnSpotDetected,
+                                      BOOL* pnListenDetected, BOOL bInvisible)
 {
     int bSpotDetected;
     CSWSArea* pArea;

@@ -1723,7 +1723,7 @@ void CSWSEncounter::EventHandler(unsigned long nEventId,
 }
 // PC 0x0056EDD0 GOG 0x0056EF00 Xbox 0x0027D6C0
 void CSWSEncounter::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                              int nFlags)
+                              BOOL nFlags)
 {
     RemoveFromArea();
     if (pArea != NULL)

@@ -1623,7 +1623,7 @@ OBJECT_ID CItemRepository::FindItemWithTag(const CExoString& sTag)
     return OBJECT_INVALID;
 }
 // PC 0x0055F1A0 GOG 0x0055F310 Xbox 0x001EF2F0
-int CItemRepository::GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers)
+BOOL CItemRepository::GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers)
 {
     CServerExoApp* pServerExoApp;
     CSWSItem* pRepositoryItem;

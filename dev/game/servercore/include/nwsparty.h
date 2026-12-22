@@ -38,7 +38,7 @@ public:
     OBJECT_ID GetBestAC(OBJECT_ID oidArea, BOOL bLineOfSight);
     OBJECT_ID GetLeader();
     BOOL GetSingletonParty();
-    OBJECT_ID GetFactionMember(int nMember, int nFaction);
+    OBJECT_ID GetFactionMember(int nMember, BOOL nFaction);
     void RemoveMember(OBJECT_ID oidCreature);
     BOOL TransferLeadership(OBJECT_ID oidCreature, OBJECT_ID oidLeader);
     void AddMember(OBJECT_ID oidCreature, BOOL bSilent);

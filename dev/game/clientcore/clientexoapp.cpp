@@ -68,7 +68,7 @@ void CClientExoApp::DestroyWorldJournal()
     m_pcExoAppInternal->DestroyWorldJournal();
 }
 // PC 0x00638570 GOG 0x00638460 Xbox 0x0001A200
-void CClientExoApp::JournalUpdated(int nType, int nIndex,
+void CClientExoApp::JournalUpdated(BOOL nType, BOOL nIndex,
                                    const CExoString& sName)
 {
     m_pcExoAppInternal->JournalUpdated(nType, nIndex, sName);
@@ -96,7 +96,7 @@ void CClientExoApp::AddFeedbackMessage(unsigned short nType,
 // PC 0x00638640 GOG 0x00638530 Xbox 0x0001A290
 void CClientExoApp::SetCharacterFile(unsigned long nDataSize,
                                      unsigned char* pCharacterData,
-                                     int nCharacterFileId)
+                                     BOOL nCharacterFileId)
 {
     m_pcExoAppInternal->SetCharacterFile(nDataSize, pCharacterData,
                                        nCharacterFileId);

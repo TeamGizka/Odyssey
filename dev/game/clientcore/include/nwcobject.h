@@ -340,7 +340,7 @@ public:
     unsigned long m_nIdleTime;
     CExoSoundSource* m_pVocalization;
     CExoStreamingSoundSource* m_pStreamingSound;
-    int m_nVocalizationFlag;
+    BOOL m_nVocalizationFlag;
     BOOL m_bShadowsVisible;
     Vector m_vGroundNormal;
     BOOL m_bFadeLocked;

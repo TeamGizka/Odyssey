@@ -1586,8 +1586,8 @@ unsigned char CSWCLevelUpStats::ComputeNumberKnownSpellsLeft()
     return nSpells;
 }
 // PC 0x006FD2B0 GOG 0x006FCEA0 Xbox 0x000CBDE0
-void CSWCLevelUpStats::SetNormalBonusFlags(unsigned short nFeat, int& bNormal,
-                                           int& bBonus)
+void CSWCLevelUpStats::SetNormalBonusFlags(unsigned short nFeat, BOOL& bNormal,
+                                           BOOL& bBonus)
 {
     if (NWCCREATURESTATS_DEBUG)
     {

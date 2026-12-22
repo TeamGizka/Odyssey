@@ -2640,10 +2640,10 @@ public:
     BOOL EquipMostDamagingRangedWeapon(OBJECT_ID oidTarget);
     BOOL EquipMostDamagingMeleeWeapon(OBJECT_ID oidTarget, BOOL nSlot,
                                       BOOL bOffHand);
-    float DesiredAttackRange(OBJECT_ID oidTarget, int nAttackType);
-    float MaxAttackRange(OBJECT_ID oidTarget, int nAttackType,
+    float DesiredAttackRange(OBJECT_ID oidTarget, BOOL nAttackType);
+    float MaxAttackRange(OBJECT_ID oidTarget, BOOL nAttackType,
                          BOOL bOffHand);
-    float MaxCleaveRange(OBJECT_ID oidTarget, int nAttackType,
+    float MaxCleaveRange(OBJECT_ID oidTarget, BOOL nAttackType,
                          BOOL bOffHand);
     void ForceEquipClothing();
     void UnsummonMyself();
@@ -2870,7 +2870,7 @@ public:
     BOOL DoListenDetection(CSWSCreature* pCreature, BOOL bInvisible);
     BOOL DoSpotDetection(CSWSCreature* pCreature, BOOL bInvisible);
     BOOL DoStealthDetection(CSWSCreature* pCreature, BOOL bCheckSpot,
-                            int* pnSpotDetected, int* pnListenDetected,
+                            BOOL* pnSpotDetected, BOOL* pnListenDetected,
                             BOOL bInvisible);
     void UpdatePureGoodEvilPowers();
 

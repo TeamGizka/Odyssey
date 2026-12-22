@@ -375,8 +375,8 @@ public:
 
     void SetEnvironment(unsigned char);
     void SetMusicVolume(float, int, BOOL);
-    void SetSoundEffectVolume(float, int);
-    void SetDialogVolume(float, int);
+    void SetSoundEffectVolume(float, BOOL);
+    void SetDialogVolume(float, BOOL);
     void MuteSound();
     void UnMuteSound();
     int GetMutable(CExoSoundSourceInternal*);
