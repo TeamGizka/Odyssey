@@ -1507,11 +1507,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
             vPosition.m_fX = *(float*)&pNode->m_apParam[0];
             vPosition.m_fY = *(float*)&pNode->m_apParam[1];
             vPosition.m_fZ = *(float*)&pNode->m_apParam[2];
-            if (pNode->m_nNumParams < 4)
-            {
-                oidTarget = OBJECT_INVALID;
-            }
-            else
+            if (pNode->m_nNumParams >= 4)
             {
                 oidTarget = (unsigned long)pNode->m_apParam[3];
                 if (oidTarget != OBJECT_INVALID)
@@ -1519,11 +1515,11 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                     pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
                     if (pTarget && pTarget->AsCArtPlaceable())
                     {
-
-                        if (pTarget->AsCArtPlaceable()->GetNearestWalkTo(m_cPositional.m_vPosition))
+                        CWalkToPoint* pWalkTo = pTarget->AsCArtPlaceable()->GetNearestWalkTo(m_cPositional.m_vPosition);
+                        if (pWalkTo)
                         {
                             Vector vPlaceable = pTarget->AsCArtPlaceable()->m_cPositional.m_vPosition;
-                            vPosition = pTarget->AsCArtPlaceable()->GetNearestWalkTo(m_cPositional.m_vPosition)->GetWorldPosition(vPlaceable, pTarget->AsCArtPlaceable()->GetAuroraOrientation());
+                            vPosition = pWalkTo->GetWorldPosition(vPlaceable, pTarget->AsCArtPlaceable()->GetAuroraOrientation());
                         }
                         else
                         {
@@ -1531,6 +1527,10 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                         }
                     }
                 }
+            }
+            else
+            {
+                oidTarget = OBJECT_INVALID;
             }
             nMoveFlags = (pNode->m_nNumParams >= 5 ? (int)pNode->m_apParam[4] : 0) & MOVE_TO_POINT_FLAGS;
             if (pNode->m_nNumParams >= 6)
