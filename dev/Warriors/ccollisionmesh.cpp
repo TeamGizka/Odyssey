@@ -772,10 +772,13 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, con
         case CWalkHitInfo::CHECK_WALKABLE:
             nMask = GetWalkableMaterialMask();
             nFirstFace = 0;
-            nLastFace = m_nAdjacencyCount;
-            if (nLastFace == 0)
+            if (m_nAdjacencyCount == 0)
             {
                 nLastFace = GetNumTriangles();
+            }
+            else
+            {
+                nLastFace = m_nAdjacencyCount;
             }
             break;
         case CWalkHitInfo::CHECK_NOT_WALKABLE:
@@ -789,13 +792,22 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, con
             nFirstFace = 0;
             nLastFace = GetNumTriangles();
             break;
+        case CWalkHitInfo::CHECK_NOT_LINE_OF_SIGHT:
+            nMask = GetLOSMaterialMask();
+            nFirstFace = 0;
+            nLastFace = GetNumTriangles();
+            bMatchMask = FALSE;
+            break;
         case CWalkHitInfo::CHECK_DRIVABLE:
             nMask = GetDrivableMaterialMask();
             nFirstFace = 0;
-            nLastFace = m_nAdjacencyCount;
-            if (nLastFace == 0)
+            if (m_nAdjacencyCount == 0)
             {
                 nLastFace = GetNumTriangles();
+            }
+            else
+            {
+                nLastFace = m_nAdjacencyCount;
             }
             break;
         case CWalkHitInfo::CHECK_NOT_DRIVABLE:
@@ -808,12 +820,6 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, con
             nMask = m_nAllMaterialsMask;
             nFirstFace = 0;
             nLastFace = GetNumTriangles();
-            break;
-        case CWalkHitInfo::CHECK_NOT_LINE_OF_SIGHT:
-            nMask = GetLOSMaterialMask();
-            nFirstFace = 0;
-            nLastFace = GetNumTriangles();
-            bMatchMask = FALSE;
             break;
         default:
             return 1;
@@ -855,7 +861,8 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, con
         if (pHitInfo && pHitInfo->m_bIgnoreHeight)
         {
             avTriangle[0].m_fZ = avTriangle[1].m_fZ = avTriangle[2].m_fZ = vLocalStart.m_fZ;
-            vNormal = Vector(0.0f, 0.0f, 1.0f);
+            vNormal.m_fX = vNormal.m_fY = 0.0f;
+            vNormal.m_fZ = 1.0f;
             if (!TriangleInAxisRect(avTriangle, vMin, vMax))
             {
                 continue;
@@ -881,10 +888,10 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, con
             fT >= 0.0f && fT < fClosest)
         {
             vHitPosition = vContactPoint;
-            vHitNormal = vContactNormal;
             fClosest = fT;
             nHitFace = nFace;
             nIntersectionType = CWalkHitInfo::INTERSECTION_CORNER;
+            vHitNormal = vContactNormal;
             if (fT == 0.0f)
             {
                 break;
@@ -918,8 +925,9 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, flo
     Vector vLocalEnd = WorldToLocal(vEnd);
     float fBottom = ZWorldToZLocal(fMinHeight);
     float fTop = ZWorldToZLocal(fMaxHeight);
-    Vector vDirection;
+    Vector avCorner[4];
     Vector vMove = vLocalEnd - vLocalStart;
+    Vector vDirection;
     if (pHitInfo && pHitInfo->m_bIgnoreHeight)
     {
         vMove.m_fZ = 0.0f;
@@ -929,20 +937,18 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, flo
 
     Vector vForward = vDirection * (fRadius + 0.1f);
     Vector vOffset = vSide * (fRadius + 0.1f);
-    Vector vCorner0;
-    vCorner0 = vLocalStart + vOffset;
-    Vector vCorner1;
-    vCorner1 = vLocalEnd + vOffset + vForward;
-    Vector vCorner2 = vLocalEnd - vOffset + vForward;
-    Vector vCorner3 = vLocalStart - vOffset;
+    avCorner[0] = vLocalStart + vOffset;
+    avCorner[1] = vLocalEnd + vOffset + vForward;
+    avCorner[2] = vLocalEnd - vOffset + vForward;
+    avCorner[3] = vLocalStart - vOffset;
 
     Vector vMin;
     Vector vMax;
-    vMax.m_fX = __max(vCorner0.m_fX, __max(vCorner1.m_fX, __max(vCorner2.m_fX, vCorner3.m_fX))) + fRadius;
-    vMax.m_fY = __max(vCorner0.m_fY, __max(vCorner1.m_fY, __max(vCorner2.m_fY, vCorner3.m_fY))) + fRadius;
+    vMax.m_fX = __max(avCorner[0].m_fX, __max(avCorner[1].m_fX, __max(avCorner[2].m_fX, avCorner[3].m_fX))) + fRadius;
+    vMax.m_fY = __max(avCorner[0].m_fY, __max(avCorner[1].m_fY, __max(avCorner[2].m_fY, avCorner[3].m_fY))) + fRadius;
     vMax.m_fZ = fTop + 0.05f;
-    vMin.m_fX = __min(vCorner0.m_fX, __min(vCorner1.m_fX, __min(vCorner2.m_fX, vCorner3.m_fX))) - fRadius;
-    vMin.m_fY = __min(vCorner0.m_fY, __min(vCorner1.m_fY, __min(vCorner2.m_fY, vCorner3.m_fY))) - fRadius;
+    vMin.m_fX = __min(avCorner[0].m_fX, __min(avCorner[1].m_fX, __min(avCorner[2].m_fX, avCorner[3].m_fX))) - fRadius;
+    vMin.m_fY = __min(avCorner[0].m_fY, __min(avCorner[1].m_fY, __min(avCorner[2].m_fY, avCorner[3].m_fY))) - fRadius;
     vMin.m_fZ = fBottom - 0.05f;
     return NoNonWalkPolys(vStart, vEnd, vMin, vMax, fRadius, pHitInfo);
 }
