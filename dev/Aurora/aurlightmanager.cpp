@@ -543,13 +543,14 @@ void LightManager::UpdateOncePerSceneLights(const Vector& vPosition, float fTime
         if (pLight->m_bSceneAmbientOnly)
             lstSceneAmbientLights.Add(pLight);
     }
-    PartLight* pSceneAmbientLight = 0;
     for (int j = 0; j < lstSceneAmbientLights.m_nCount; j++)
     {
         PartLight* pLight = lstSceneAmbientLights[j];
-        pLight->m_fPriorityValue = magnitude(Vector(pLight->m_vWorldPosition.m_fX - vPosition.m_fX,
-                                                    pLight->m_vWorldPosition.m_fY - vPosition.m_fY, 0.0f)) / pLight->m_fRadius;
+        Vector vDiff(pLight->m_vWorldPosition.m_fX - vPosition.m_fX,
+                     pLight->m_vWorldPosition.m_fY - vPosition.m_fY, 0.0f);
+        pLight->m_fPriorityValue = magnitude(vDiff) / pLight->m_fRadius;
     }
+    PartLight* pSceneAmbientLight = 0;
     if (lstSceneAmbientLights.m_nCount > 0)
     {
         qsort(lstSceneAmbientLights.m_pList, lstSceneAmbientLights.m_nCount, sizeof(PartLight*), ambientlightcmp);
