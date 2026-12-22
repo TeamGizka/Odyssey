@@ -101,6 +101,7 @@ void CKnockbackInfo::ResolveOrientation(int nDirection)
 // PC 0x00447AB0
 float CKnockbackInfo::GetTotalAnimLength()
 {
+    float fTotalLength = 0.0f;
     float fLength = 0.0f;
     unsigned int nStyle = m_pCreature->GetCurrentStyle();
     if (!m_pCreature->GetAnimBase() || !m_pCreature->GetAnimBase()->GetModel(255))
@@ -109,7 +110,7 @@ float CKnockbackInfo::GetTotalAnimLength()
     }
     const char* szAnimation = g_pAppBase->GetCombat()->GetMoveName(m_nGetUpAnimation, nStyle);
     m_pCreature->GetAnimBase()->GetModel(255)->GetAnimationInfo((char*)szAnimation, &fLength, NULL);
-    float fTotalLength = fLength;
+    fTotalLength += fLength;
     int nAnimation = g_pAppBase->GetCombat()->m_pCombatStyles->GetContinuingAnimation(m_nGetUpAnimation, nStyle);
     if (nAnimation != -1)
     {
