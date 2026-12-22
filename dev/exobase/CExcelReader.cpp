@@ -170,6 +170,7 @@ void CExcelReader::ParseTable(COleRecord* pRecord, char* szSheetName, C2DA* p2DA
 
             if (!BooleanRead(2, 2, pRecord))
                 return;
+            nRead = 4;
             if (GetShort(2) > 5)
             {
                 if (!BooleanRead(8, 1, pRecord))
@@ -180,7 +181,6 @@ void CExcelReader::ParseTable(COleRecord* pRecord, char* szSheetName, C2DA* p2DA
             else
             {
                 m_nVersion = EXCEL_BIFF7;
-                nRead = 4;
             }
             nRead = m_nHeaderSize - nRead;
             if (!BooleanRead(nRead, 1, pRecord) || EndOfFile(pRecord))

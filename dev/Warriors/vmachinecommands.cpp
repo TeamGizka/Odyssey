@@ -2554,8 +2554,8 @@ int CVirtualMachineCommands::ExecuteCommandArtPlaceableUse(int nCommandId, int n
                 {
                     pVirtualMachine->StackPopObject(&oidUser);
                 }
-                BOOL bUsed = pObject->AsCArtPlaceable()->Use(sUse.CStr(), oidUser, FALSE) == TRUE;
-                nResult = pVirtualMachine->StackPushInteger(bUsed) ? 0 : VM_ERROR_STACK_PUSH;
+                BOOL bUsed = pObject->AsCArtPlaceable()->Use(sUse.CStr(), oidUser, FALSE);
+                nResult = pVirtualMachine->StackPushInteger(bUsed == TRUE) ? 0 : VM_ERROR_STACK_PUSH;
             }
             else
             {
