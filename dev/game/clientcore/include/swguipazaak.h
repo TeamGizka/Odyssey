@@ -333,7 +333,7 @@ public:
 #ifdef _XBOX
     struct CFlashLabel { CSWGuiLabel* pLabel; float fTimer; }; CExoArrayList<CFlashLabel> m_lFlashLabels; void FlashLabel(CSWGuiLabel* pLabel);
 #else
-    CExoArrayList<int> m_lUnknownC9C;
+    CExoArrayList<int> m_lFlashLabels;
 #endif
     CSWGuiPazaakStart* m_pStart;
 };

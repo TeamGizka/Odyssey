@@ -660,7 +660,7 @@ public:
 #ifdef _XBOX
     BOOL m_bPlayCreditsMusic;
 
-    void SetXboxUnmappedC0C(int nValue) { m_bPlayCreditsMusic = nValue; }
+    void SetPlayCreditsMusic(int nValue) { m_bPlayCreditsMusic = nValue; }
 #endif
     BOOL m_bInputActiveBeforeControllerPause;
 #ifndef _XBOX

@@ -1442,7 +1442,7 @@ int CSWSObject::DoDamageResistance(CSWSCreature* pAttacker, int nDamage,
             {
                 CSWSCombatAttackData* pAttack = pAttacker->m_pcCombatRound->GetAttack(pAttacker->m_pcCombatRound->m_nCurrentAttack);
                 pAttack->m_DamageBreakdown.m_nToughnessDamage = nDamage;
-                pAttack->m_DamageBreakdown.m_nToughnessReduction = CSWSCombatAttackExtra3::DAMAGE_ABSORPTION_ACTIVE;
+                pAttack->m_DamageBreakdown.m_nToughnessReduction = CSWSCombatSubAttackDamage::DAMAGE_ABSORPTION_ACTIVE;
                 pAttack->m_DamageBreakdown.m_nResistedDamageType = nDamageType;
             }
         }
@@ -1453,7 +1453,7 @@ int CSWSObject::DoDamageResistance(CSWSCreature* pAttacker, int nDamage,
             {
                 CSWSCombatAttackData* pAttack = pAttacker->m_pcCombatRound->GetAttack(pAttacker->m_pcCombatRound->m_nCurrentAttack);
                 pAttack->m_DamageBreakdown.m_nEnduranceDamage = nDamage;
-                pAttack->m_DamageBreakdown.m_nEnduranceReduction = CSWSCombatAttackExtra3::DAMAGE_ABSORPTION_ACTIVE;
+                pAttack->m_DamageBreakdown.m_nEnduranceReduction = CSWSCombatSubAttackDamage::DAMAGE_ABSORPTION_ACTIVE;
                 pAttack->m_DamageBreakdown.m_nResistedDamageType = nDamageType;
             }
         }

@@ -5789,7 +5789,7 @@ int CClientExoAppInternal::PlayMovie(const CExoString& sMovie, int& nResult,
 #undef XB7_MOVIE_VOLUME
 
         m_pEvilEndingHackSound->Play("evil_end", 11, TRUE, 1, TRUE);
-        m_pGuiInGame->SetXboxUnmappedC0C(0);
+        m_pGuiInGame->SetPlayCreditsMusic(0);
     }
 
     if (!AddMoveToModuleMovie(sMovie))
@@ -9420,7 +9420,7 @@ void CClientExoAppInternal::SetEventDescriptions()
     g_pExoInput->SetEventRepeatable(5, 500, 60);
 }
 // PC 0x005F14A0  Xbox 0x0001E000
-int CClientExoAppInternal::SetTexturePack(unsigned char nTexturePack, int nUnknown)
+int CClientExoAppInternal::SetTexturePack(unsigned char nTexturePack, int bApplyNow)
 {
     switch (nTexturePack)
     {

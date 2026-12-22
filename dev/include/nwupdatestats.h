@@ -45,8 +45,8 @@ public:
     signed char m_nFortitudeSave;
     char m_nWillSave;
     char m_nReflexSave;
-    short m_n42;
-    short m_n44;
+    short m_nCurrentHP;
+    short m_nMaxHP;
     long m_nExperience;
     BOOL m_bUseMonkAttackTables;
     unsigned char m_nBaseAttackBonus;

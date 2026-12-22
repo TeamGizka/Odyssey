@@ -315,7 +315,7 @@ public:
     void DisplayMainMenu(BOOL bScanContent);
 #ifdef _XBOX
 
-    void StartServices(int nServices, const CExoString& sArg2, const CExoString& sArg3, const CExoString& sArg4, unsigned long nArg5);
+    void StartServices(int nServices, const CExoString& sModule, const CExoString& sLoadMusic, const CExoString& sLoadScreen, unsigned long nPlayerId);
     void DisplayStartScreen();
     void ShutDownLegalScreen();
 #endif

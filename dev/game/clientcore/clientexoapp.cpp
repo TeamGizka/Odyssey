@@ -1365,10 +1365,10 @@ void CClientExoApp::SetMissingFilePending(BOOL bPending)
 
 #ifdef _XBOX
 // Xbox 0x0001B710
-void CClientExoApp::StartServices(int nServices, const CExoString& sArg2,
-                                  const CExoString& sArg3,
-                                  const CExoString& sArg4, unsigned long nArg5)
+void CClientExoApp::StartServices(int nServices, const CExoString& sModule,
+                                  const CExoString& sLoadMusic,
+                                  const CExoString& sLoadScreen, unsigned long nPlayerId)
 {
-    m_pcExoAppInternal->StartServices(nServices, sArg2, sArg3, sArg4, nArg5);
+    m_pcExoAppInternal->StartServices(nServices, sModule, sLoadMusic, sLoadScreen, nPlayerId);
 }
 #endif

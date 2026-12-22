@@ -1668,7 +1668,7 @@ unsigned long CSWSArea::PlotPath(CPathfindInformation* pPathfind,
 int CSWSArea::RemoveInterTileExit(int nTileX, int nTileY, int nExitX,
                                   int nExitY)
 {
-    int nEntries = m_pSearchInfo->m_nField_C0 * 2;
+    int nEntries = m_pSearchInfo->m_nInterTileDeniedExits * 2;
     int* pTileClosed = new int[nEntries + 2];
     int* pTileOpen = new int[nEntries + 2];
 
@@ -1678,7 +1678,7 @@ int CSWSArea::RemoveInterTileExit(int nTileX, int nTileY, int nExitX,
         pTileOpen[i] = m_pSearchInfo->m_pTileOpen[i];
     }
 
-    m_pSearchInfo->m_nField_C0++;
+    m_pSearchInfo->m_nInterTileDeniedExits++;
     pTileClosed[nEntries] = nExitX;
     pTileClosed[nEntries + 1] = nExitY;
     pTileOpen[nEntries] = nTileX;
@@ -2509,9 +2509,9 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
     vStep = fStep * normalize(vStart - vEnd);
     Vector vSide(vStep.m_fY, -vStep.m_fX, 0.0f);
     int nDistance = (int)(magnitude(vStart - vEnd) / fStep + 0.5);
-    pPathfind->m_nField_120 = 0;
+    pPathfind->m_nGridSideDistance = 0;
     pPathfind->m_nGridDistance = nDistance;
-    pPathfind->m_nField_128 = 0;
+    pPathfind->m_nGridUpDistance = 0;
     pPathfind->m_vGridOrigin = vEnd;
     pPathfind->m_vGridSide = vSide;
     pPathfind->m_vGridStep = vStep;

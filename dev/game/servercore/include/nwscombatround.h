@@ -123,9 +123,9 @@ struct CSWSCombatAttackFlags
     unsigned char m_nDebilitatedModifier;
 };
 
-struct CSWSCombatAttackExtra1
+struct CSWSCombatSubAttackAttack
 {
-    CSWSCombatAttackExtra1()
+    CSWSCombatSubAttackAttack()
     {
         m_nAttackTotal = 0;
         m_nAttackRoll = 0;
@@ -173,12 +173,12 @@ struct CSWSCombatAttackExtra1
     BOOL m_bAutomaticMiss;
 };
 
-struct CSWSCombatAttackExtra3
+struct CSWSCombatSubAttackDamage
 {
 
     enum { DAMAGE_ABSORPTION_ACTIVE = 2 };
 
-    CSWSCombatAttackExtra3()
+    CSWSCombatSubAttackDamage()
     {
         m_nBaseDamage = 0;
         m_nDamageBonus = 0;
@@ -213,9 +213,9 @@ struct CSWSCombatAttackExtra3
     short m_nResistedDamage[15];
 };
 
-struct CSWSCombatAttackExtra4
+struct CSWSCombatSubAttackEffect
 {
-    CSWSCombatAttackExtra4()
+    CSWSCombatSubAttackEffect()
     {
         m_oidEffectSource = OBJECT_INVALID;
         m_nSavingThrowType = 0;
@@ -247,9 +247,9 @@ struct CSWSCombatAttackExtra4
     BOOL m_bEffectApplied;
 };
 
-struct CSWSCombatAttackExtra5
+struct CSWSCombatSubAttackDeflect
 {
-    CSWSCombatAttackExtra5()
+    CSWSCombatSubAttackDeflect()
     {
         m_nDeflectRoll = 0;
         m_nAttackTotal = 0;
@@ -292,11 +292,11 @@ public:
     Vector m_vRangedTarget;
     int m_nDischargeHand;
     short m_nDamage[15];
-    CSWSCombatAttackExtra1 m_AttackBreakdown;
+    CSWSCombatSubAttackAttack m_AttackBreakdown;
     CSWSCombatSubAttackThreat m_ThreatBreakdown;
     CSWSCombatAttackFlags m_Flags;
-    CSWSCombatAttackExtra3 m_DamageBreakdown;
-    CSWSCombatAttackExtra4 m_EffectBreakdown;
+    CSWSCombatSubAttackDamage m_DamageBreakdown;
+    CSWSCombatSubAttackEffect m_EffectBreakdown;
 };
 
 class CResGFF;
@@ -395,13 +395,13 @@ public:
 
     BOOL m_bUseAttackResult;
     int m_nForcedAttackResult;
-    CSWSCombatAttackExtra1 m_AttackBreakdown;
+    CSWSCombatSubAttackAttack m_AttackBreakdown;
     CSWSCombatSubAttackThreat m_ThreatBreakdown;
     CSWSCombatAttackFlags m_Flags;
-    CSWSCombatAttackExtra3 m_DamageBreakdown;
-    CSWSCombatAttackExtra4 m_EffectBreakdown;
+    CSWSCombatSubAttackDamage m_DamageBreakdown;
+    CSWSCombatSubAttackEffect m_EffectBreakdown;
 
-    CSWSCombatAttackExtra5 m_DeflectBreakdown;
+    CSWSCombatSubAttackDeflect m_DeflectBreakdown;
 };
 
 class CSWSCombatRound

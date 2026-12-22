@@ -2059,7 +2059,7 @@ bool MdlNodeEmitter::IsBouncing() { unsigned char bBouncing = m_EmitterFlags.m_b
 inline bool MdlNodeEmitter::IsBouncing() { return (unsigned char)m_EmitterFlags.m_bBouncing; }
 #endif
 inline void PartEmitter::SetLastOrigin(Vector v) { m_vLastOrigin = v; }
-inline void LightningEmitter::SetReserved1F8(Vector v) { m_vTargetDirection = v; }
+inline void LightningEmitter::SetTargetDirection(Vector v) { m_vTargetDirection = v; }
 // PC 0x00494DA0  Xbox 0x002E94C0
 void PartEmitter::AnimateParticles(float fTimeStep)
 {
@@ -2157,7 +2157,7 @@ void PartEmitter::AnimateParticles(float fTimeStep)
                 pLightning->m_vPerpendicular = Vector(-vDirection.m_fY,
                                                    vDirection.m_fZ,
                                                    (-vDirection.GetX()));
-                pLightning->SetReserved1F8(m_pTarget->GetPosition() - vStart);
+                pLightning->SetTargetDirection(m_pTarget->GetPosition() - vStart);
                 pLightning->m_vStart = vStart;
             }
         }

@@ -273,8 +273,8 @@ void CAurInternalGL::SwapBuffers()
 int CAurInternalGL::Initialize(HWND hApplicationWindow, HWND hRenderWindow,
                                unsigned long nWidth, unsigned long nHeight,
                                unsigned char nBitsPerPixel,
-                               unsigned long nRefreshRate, int nUnknown0,
-                               int nUnknown1, int nDepthBits)
+                               unsigned long nRefreshRate, int bFullScreen,
+                               int nColorDepth, int nDepthBits)
 {
     GLRender::InitRenderSystem();
     m_nHeadLightEnabled = -1;
