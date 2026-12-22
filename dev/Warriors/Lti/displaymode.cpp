@@ -260,6 +260,9 @@ void DisplayMode::computeMultiSamples(int nAdapter, bool bWindowed)
 // PC 0x005935E0
 DisplayMode::DisplayMode(UINT nWidth, UINT nHeight, D3DFORMAT eFormat, UINT nRefreshRate, UINT nMode, UINT nAdapter, bool bWindowed)
 {
+    m_ppHead = NULL;
+    m_pNext = NULL;
+    m_pPrev = NULL;
     m_nWidth = nWidth;
     m_nHeight = nHeight;
     m_eFormat = eFormat;

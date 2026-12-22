@@ -1534,6 +1534,7 @@ public:
     bool IsInCutscene();
     void SetMotionTrail(int bEnable);
     bool IsSelector();
+    bool ShouldWeCheckVisibilityHACK();
     bool IsAllRooms();
     bool IsAlternateShadowCaster();
     bool IsCharacter();

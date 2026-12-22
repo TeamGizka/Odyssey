@@ -1640,12 +1640,15 @@ bool Gob::IsSelector()
     }
     return false;
 }
+bool Gob::ShouldWeCheckVisibilityHACK()
+{
+    return !GetObjectFlags(GOB_FLAG_IN_CUTSCENE) && !GetObjectFlags(GOB_FLAG_CUTSCENE_ACTOR) &&
+           !IsAlternateShadowCaster() && !IsAllRooms();
+}
 // PC 0x005A1830
 int Gob::ISRShouldTestVisibility()
 {
-    return GetObjectFlags(GOB_FLAG_TEST_VISIBILITY) && !GetObjectFlags(GOB_FLAG_IN_CUTSCENE) &&
-           !GetObjectFlags(GOB_FLAG_CUTSCENE_ACTOR) && !IsAlternateShadowCaster() && !IsAllRooms() &&
-           m_pModel && !IsSelector();
+    return GetObjectFlags(GOB_FLAG_TEST_VISIBILITY) && ShouldWeCheckVisibilityHACK() && m_pModel && !IsSelector();
 }
 // PC 0x005A18B0
 void Gob::ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum)
