@@ -907,11 +907,11 @@ BOOL CSWCMessage::HandleServerToPlayerSound(unsigned char nMinor)
 {
     switch (nMinor)
     {
-    case 2:
+    case MESSAGE_SOUND_OBJECT_PLAY:
         return HandleServerToPlayerSoundObject_Play();
-    case 3:
+    case MESSAGE_SOUND_OBJECT_STOP:
         return HandleServerToPlayerSoundObject_Stop();
-    case 5:
+    case MESSAGE_SOUND_OBJECT_CHANGE_POSITION:
         return HandleServerToPlayerSoundObject_ChangePosition();
     }
     return FALSE;
@@ -3284,11 +3284,11 @@ BOOL CSWCMessage::HandleServerToPlayerSafeProjectile(unsigned char nMinor)
     int bSuccess;
 
     bSuccess = FALSE;
-    if (nMinor == 1)
+    if (nMinor == MESSAGE_SAFE_PROJECTILE_SPELL)
     {
         bSuccess = HandleServerToPlayerSafeProjectileSpell();
     }
-    else if (nMinor == 2)
+    else if (nMinor == MESSAGE_SAFE_PROJECTILE_PROJECTILE)
     {
         bSuccess = HandleServerToPlayerSafeProjectileProjectile();
     }
@@ -3303,15 +3303,15 @@ BOOL CSWCMessage::HandleServerToPlayerGuiInfoPopupMessage(unsigned char nMinor)
     }
     switch (nMinor)
     {
-    case 2:
+    case CSWSMessage::EXAMINE_GUI_ITEM_DATA:
         return TRUE;
-    case 3:
+    case CSWSMessage::EXAMINE_GUI_CREATURE_DATA:
         return FALSE;
-    case 4:
+    case MESSAGE_EXAMINE_GUI_PLACEABLE_DATA:
         return FALSE;
-    case 5:
+    case MESSAGE_EXAMINE_GUI_MINE_DATA:
         return FALSE;
-    case 6:
+    case CSWSMessage::EXAMINE_GUI_DOOR_DATA:
         return FALSE;
     }
     return FALSE;
@@ -3468,7 +3468,7 @@ int CSWCMessage::HandleServerToPlayerCamera(unsigned char nMinor)
     {
         return 0;
     }
-    if (nMinor == 1)
+    if (nMinor == MESSAGE_CAMERA_CHANGE_LOCATION)
     {
         nFlags = ReadBYTE(8);
         if (MessageReadOverflow(1))
@@ -3521,7 +3521,7 @@ int CSWCMessage::HandleServerToPlayerCamera(unsigned char nMinor)
             }
         }
     }
-    else if (nMinor == 2)
+    else if (nMinor == MESSAGE_CAMERA_SET_MODE)
     {
         nCameraMode = ReadBYTE(8);
         if (!MessageReadOverflow(1))
@@ -3673,7 +3673,7 @@ BOOL CSWCMessage::HandleServerToPlayerSetCustomToken(unsigned char nMinor)
     {
         return FALSE;
     }
-    if (nMinor == 1)
+    if (nMinor == CSWSMessage::CUSTOM_TOKEN_SINGLE)
     {
         nToken = ReadINT(32);
         sToken = ReadCExoString(32);
@@ -3681,7 +3681,7 @@ BOOL CSWCMessage::HandleServerToPlayerSetCustomToken(unsigned char nMinor)
     }
     else
     {
-        if (nMinor != 2)
+        if (nMinor != CSWSMessage::CUSTOM_TOKEN_LIST)
         {
             return FALSE;
         }
@@ -4151,9 +4151,9 @@ BOOL CSWCMessage::HandleServerToPlayerGuiQuickbar(unsigned char nMinor)
 
     switch (nMinor)
     {
-    case 1:
+    case MESSAGE_GUI_QUICKBAR_SET_ALL_BUTTONS:
         return HandleServerToPlayerGuiQuickbar_SetButton(0, 1);
-    case 2:
+    case MESSAGE_GUI_QUICKBAR_SET_BUTTON:
         nButton = ReadBYTE(8);
         return HandleServerToPlayerGuiQuickbar_SetButton(nButton, 0);
     }
@@ -4164,9 +4164,9 @@ BOOL CSWCMessage::HandleServerToPlayerMapPin(unsigned char nMinor)
 {
     switch (nMinor)
     {
-    case 1:
+    case MESSAGE_MAP_PIN_ENABLED:
         return HandleServerToPlayerMapPinEnabled();
-    case 4:
+    case MESSAGE_MAP_PIN_REFERENCE_NUMBER:
         return HandleServerToPlayerMapPinReferenceNumber();
     }
     return FALSE;
@@ -4475,28 +4475,28 @@ BOOL CSWCMessage::HandleServerToPlayerAmbient(unsigned char nMinor)
 
     switch (nMinor)
     {
-    case 1:
+    case MESSAGE_AMBIENT_MUSIC_PLAY:
         bSuccess = HandleServerToPlayerAmbientMusicPlay();
         break;
-    case 2:
+    case MESSAGE_AMBIENT_MUSIC_SET_DELAY:
         bSuccess = HandleServerToPlayerAmbientMusicSetDelay();
         break;
-    case 3:
+    case MESSAGE_AMBIENT_MUSIC_CHANGE_TRACK:
         bSuccess = HandleServerToPlayerAmbientMusicChangeTrack();
         break;
-    case 4:
+    case MESSAGE_AMBIENT_BATTLE_MUSIC_PLAY:
         bSuccess = HandleServerToPlayerAmbientBattleMusicPlay();
         break;
-    case 5:
+    case MESSAGE_AMBIENT_BATTLE_MUSIC_CHANGE:
         bSuccess = HandleServerToPlayerAmbientBattleMusicChange();
         break;
-    case 6:
+    case MESSAGE_AMBIENT_SOUND_LOOP_PLAY:
         bSuccess = HandleServerToPlayerAmbientSoundLoopPlay();
         break;
-    case 7:
+    case MESSAGE_AMBIENT_SOUND_LOOP_CHANGE:
         bSuccess = HandleServerToPlayerAmbientSoundLoopChange();
         break;
-    case 8:
+    case MESSAGE_AMBIENT_SOUND_VOLUME:
         bSuccess = HandleServerToPlayerAmbientSoundVolume();
         break;
     default:
@@ -4514,7 +4514,7 @@ BOOL CSWCMessage::HandleServerToPlayerGuiTimingEvent(unsigned char nMinor)
     }
     switch (nMinor)
     {
-    case 1:
+    case MESSAGE_GUI_TIMING_EVENT_INFO:
         HandleServerToPlayerGuiTimingEvent_Info();
         break;
     }
@@ -6236,7 +6236,7 @@ int CSWCMessage::HandleServerToPlayerGuiInventory(unsigned char nMinor)
 {
     int bSuccess = TRUE;
 
-    if (nMinor == 1)
+    if (nMinor == MESSAGE_GUI_INVENTORY_STATUS)
     {
         ReadBYTE(8);
         if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
@@ -6954,11 +6954,11 @@ int CSWCMessage::HandleServerToPlayerParty(unsigned char nMinor)
 
     switch (nMinor)
     {
-    case 9:
+    case MESSAGE_PARTY_INVITE:
         ReadOBJECTIDClient();
         return 1;
-    case 1:
-    case 3:
+    case MESSAGE_PARTY_LIST:
+    case MESSAGE_PARTY_LIST_ADD:
         {
             CGameObjectArray* pObjectArray = g_pAppManager->GetClientExoApp()
                 ->m_pcExoAppInternal->m_pGameObjectArray;
@@ -6973,7 +6973,7 @@ int CSWCMessage::HandleServerToPlayerParty(unsigned char nMinor)
             }
         }
         break;
-    case 4:
+    case MESSAGE_PARTY_LIST_REMOVE:
         {
             int nCount = ReadINT(32);
             for (; nCount > 0; --nCount)
@@ -7951,7 +7951,7 @@ BOOL CSWCMessage::HandleServerToPlayerCombatRound(unsigned char nMinor)
     {
         return FALSE;
     }
-    if (nMinor == 1)
+    if (nMinor == MESSAGE_COMBAT_ROUND_STARTED)
     {
         ReadBYTE(8);
     }
@@ -7974,7 +7974,7 @@ int CSWCMessage::HandleServerToPlayerActiveItemPropertyUpdate(
     {
         return 0;
     }
-    if (nMinor == 1)
+    if (nMinor == MESSAGE_ITEM_PROPERTY_UPDATE_USES)
     {
         for (i = 0; i < 8; i++)
         {
@@ -8086,7 +8086,7 @@ int CSWCMessage::HandleServerToPlayerGuiContainerObjectMessage(
 
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1) != 0))
     {
-        if (nMinor == 1 && oidContainer != OBJECT_INVALID)
+        if (nMinor == MESSAGE_GUI_CONTAINER_OPEN && oidContainer != OBJECT_INVALID)
         {
             g_pAppManager->m_pClientExoApp->GetInGameGui()->ShowContainerGui(
                 oidContainer, nGuiType);
@@ -8244,7 +8244,7 @@ BOOL CSWCMessage::HandleServerToPlayerVoiceChatMessage(unsigned char nMinor)
     unsigned char nVoiceChat;
     CSWCCreature* pCreature;
 
-    if (nMinor == 1)
+    if (nMinor == MESSAGE_VOICE_CHAT_PLAY)
     {
         oidCreature = ReadOBJECTIDClient();
         nVoiceChat = ReadBYTE(8);
@@ -9411,25 +9411,25 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage(unsigned char nMinor)
     NWCHANDLEMESSAGE_TRACE();
     switch (nMinor)
     {
-    case 6:
+    case MESSAGE_JOURNAL_ADD_QUEST:
         return HandleServerToPlayerJournalMessage_AddQuest();
-    case 7:
+    case MESSAGE_JOURNAL_REMOVE_QUEST:
         return HandleServerToPlayerJournalMessage_RemoveQuest();
-    case 8:
+    case MESSAGE_JOURNAL_SET_QUEST_PICTURE:
         return HandleServerToPlayerJournalMessage_SetQuestPicture();
-    case 1:
+    case MESSAGE_JOURNAL_ADD_WORLD:
         return HandleServerToPlayerJournalMessage_AddWorld();
-    case 2:
+    case MESSAGE_JOURNAL_ADD_WORLD_STRREF:
         return HandleServerToPlayerJournalMessage_AddWorldStrref();
-    case 3:
+    case MESSAGE_JOURNAL_DELETE_WORLD:
         return HandleServerToPlayerJournalMessage_DeleteWorld();
-    case 4:
+    case MESSAGE_JOURNAL_DELETE_WORLD_STRREF:
         return HandleServerToPlayerJournalMessage_DeleteWorldStrref();
-    case 5:
+    case MESSAGE_JOURNAL_DELETE_WORLD_ALL:
         return HandleServerToPlayerJournalMessage_DeleteWorldAll();
-    case 9:
+    case MESSAGE_JOURNAL_FULL_UPDATE:
         return HandleServerToPlayerJournalMessage_FullQuestUpdate();
-    case 12:
+    case MESSAGE_JOURNAL_UPDATED:
         return HandleServerToPlayerJournalMessage_Updated();
     }
     return FALSE;
@@ -10041,14 +10041,14 @@ int CSWCMessage::HandleServerToPlayerPopUpGUIPanel(unsigned char nMinor)
 {
     switch (nMinor)
     {
-    case 3:
+    case POP_UP_GUI_CUSTOM:
         ReadCExoString(32);
         return 1;
-    case 2:
+    case MESSAGE_POP_UP_GUI_DESTROY_DEATH_GUI:
         g_pAppManager->m_pClientExoApp->GetInGameGui()
             ->DestroyDeathMenuGUI();
         return 1;
-    case 1:
+    case POP_UP_GUI_PLAYER_DEATH:
     {
         CExoString sText;
 
@@ -10317,7 +10317,7 @@ BOOL CSWCMessage::HandleServerToPlayerSaveLoad(unsigned char nMinor)
 
     switch (nMinor)
     {
-    case 1:
+    case MESSAGE_SAVE_LOAD_STATUS:
         nMode = ReadBYTE(8);
         nFlag = ReadDWORD(4);
         if (MessageReadOverflow(1) || MessageReadUnderflow(1) != 0)
@@ -10388,7 +10388,7 @@ BOOL CSWCMessage::HandleServerToPlayerGUICharacterSheet(unsigned char nMinor)
     }
     switch (nMinor)
     {
-    case 2:
+    case MESSAGE_GUI_CHARACTER_SHEET_NOT_PERMITTED:
         ReadOBJECTIDClient();
         if (MessageReadOverflow(1))
         {

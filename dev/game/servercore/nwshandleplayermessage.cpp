@@ -181,7 +181,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         SendServerToPlayerCheatDebugMode(bDebugMode);
     }
 
-    if (nMinor == 4)
+    if (nMinor == MESSAGE_CHEAT_INVULNERABILITY)
     {
         BOOL bResult = FALSE;
         if (g_pAppManager->GetServerExoApp() != NULL && g_pAppManager->m_pClientExoApp != NULL &&
@@ -211,7 +211,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         }
         return bResult;
     }
-    if (nMinor == 2)
+    if (nMinor == MESSAGE_CHEAT_RESURRECT)
     {
         CSWSObject* pObject = pPlayer->GetGameObject();
         if (pObject == NULL)
@@ -240,7 +240,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         return TRUE;
     }
 
-    if (nMinor == 18)
+    if (nMinor == MESSAGE_CHEAT_LEVEL_UP)
     {
         if (pPlayer->GetGameObject() != NULL)
         {
@@ -254,7 +254,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         return FALSE;
     }
 
-    if (nMinor == 1)
+    if (nMinor == MESSAGE_CHEAT_MOVE_TO_AREA)
     {
         CExoString sAreaName;
         CSWSModule* pModule = g_pAppManager->GetServerExoApp()->GetModule();
@@ -338,7 +338,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         }
         return FALSE;
     }
-    if (nMinor == 25)
+    if (nMinor == MESSAGE_CHEAT_PLAYER_PATHFIND_RULE)
     {
         CSWSModule* pModule = g_pAppManager->GetServerExoApp()->GetModule();
         unsigned char nValue = ReadBYTE(8);
@@ -346,7 +346,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
             pModule->m_nPlayerPathfindRule = nValue;
         return FALSE;
     }
-    if (nMinor == 32)
+    if (nMinor == MESSAGE_CHEAT_COMPUTE_SAFE_LOCATION)
     {
         CSWSObject* pObject = pPlayer->GetGameObject();
         if (pObject == NULL)
@@ -388,7 +388,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         pPathfind->ComputeStepTolerance();
         return FALSE;
     }
-    if (nMinor == 7)
+    if (nMinor == MESSAGE_CHEAT_KILL)
     {
         CGameObject* pObject = NULL;
         unsigned long oidCreator = ReadOBJECTIDServer();
@@ -425,7 +425,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         g_bEnableMovementSpeedDebugging = bEnabled;
         return TRUE;
     }
-    if (nMinor == 3)
+    if (nMinor == MESSAGE_CHEAT_CAST_SPELL)
     {
         CSWSObject* pObject = pPlayer->GetGameObject();
         if (pObject == NULL)
@@ -463,12 +463,12 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
             CSWSCreature::SPELL_ACTION_OPTION11_UNSET, 0);
         return TRUE;
     }
-    if (nMinor == 15)
+    if (nMinor == MESSAGE_CHEAT_TOGGLE_FLOATY_EFFECTS)
     {
         pPlayer->m_bFloatyEffects = pPlayer->m_bFloatyEffects == FALSE;
         return TRUE;
     }
-    if (nMinor == 8)
+    if (nMinor == MESSAGE_CHEAT_RUN_SCRIPT)
     {
         CSWSObject* pObject = pPlayer->GetGameObject();
         if (pObject == NULL)
@@ -667,7 +667,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         delete pTrigger;
         return FALSE;
     }
-    if (nMinor == 13)
+    if (nMinor == MESSAGE_CHEAT_RAIN_OF_COWS)
     {
         ReadBOOL();
         if (MessageReadOverflow(1) || MessageReadUnderflow(1))
@@ -764,7 +764,7 @@ BOOL CSWSMessage::HandlePlayerToServerDialogMessage(CSWSPlayer* pPlayer,  // PC 
     unsigned long nEntryId;
     unsigned char nResult;
 
-    if (!MessageReadOverflow(1) && nMinor == 3)
+    if (!MessageReadOverflow(1) && nMinor == MESSAGE_DIALOG_REPLY)
     {
         oidObject = ReadOBJECTIDServer();
         nReplyIndex = ReadDWORD(32);
@@ -1025,7 +1025,7 @@ BOOL CSWSMessage::HandlePlayerToServerGuiInventoryMessage(CSWSPlayer* pPlayer,
     unsigned char nOpen = ReadBYTE(8);
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1) != 0))
     {
-        if (nMinor == 1)
+        if (nMinor == MESSAGE_GUI_INVENTORY_STATUS)
         {
             pPlayer->m_pInventoryGUI->SetOpen(nOpen != 0);
         }
@@ -1044,7 +1044,7 @@ BOOL CSWSMessage::HandlePlayerToServerGuiContainerMessage(CSWSPlayer* pPlayer,
     unsigned char nObjectType;
     unsigned long oidPlayer;
 
-    if (nMinor == 2)
+    if (nMinor == MESSAGE_GUI_CONTAINER_CLOSE)
     {
         oidContainer = ReadOBJECTIDServer();
         bUpdatePlayer = ReadBOOL();
@@ -1753,7 +1753,7 @@ BOOL CSWSMessage::HandlePlayerToServerLoginMessage(CSWSPlayer* pPlayer,
         }
         return TRUE;
     }
-    else if (nMinor == 1 || nMinor == 19)
+    else if (nMinor == LOGIN_LOCAL_CHARACTER || nMinor == LOGIN_LOCAL_CHARACTER_DATA)
     {
         unsigned long nSize = ReadDWORD(32);
         void* pData = ReadVOIDPtr(nSize);
@@ -1922,7 +1922,7 @@ BOOL CSWSMessage::HandlePlayerToServerAreaMessage(CSWSPlayer* pPlayer,
 BOOL CSWSMessage::HandlePlayerToServerServerStatusMessage(CSWSPlayer* pPlayer,
                                                           unsigned char nMinor)
 {
-    if (!(MessageReadOverflow(1) || nMinor != 0))
+    if (!(MessageReadOverflow(1) || nMinor != MESSAGE_SERVER_STATUS_STATUS))
     {
         unsigned long nPlayerId = pPlayer->m_nPlayerId;
         return SendServerToPlayerServerStatus_Status(nPlayerId);
@@ -2085,13 +2085,13 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
     {
     case MESSAGE_INPUT_WALK_TO_WAYPOINT:
         return HandlePlayerToServerInputWalkToWaypoint(pPlayer);
-    case 29:
+    case MESSAGE_INPUT_DRIVE_CONTROL:
         return HandlePlayerToServerInputDriveControl(pPlayer);
-    case 33:
+    case MESSAGE_INPUT_ABORT_DRIVE_CONTROL:
         return HandlePlayerToServerInputAbortDriveControl(pPlayer);
-    case 34:
+    case MESSAGE_INPUT_CANCEL_GUI_TIMING_EVENT:
         return HandlePlayerToServerInputCancelGuiTimingEvent(pPlayer);
-    case 2:
+    case MESSAGE_INPUT_ATTACK:
     {
         unsigned long oidTarget = ReadOBJECTIDServer();
         unsigned short nAction = ReadWORD(16);
@@ -2933,12 +2933,12 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
             pMembers = pFaction->m_lstMembers.element;
             nNumMembers = pFaction->m_lstMembers.num;
             SendServerToPlayerParty_List(pPlayer->GetPlayerId(), nNumMembers,
-                                         pMembers, 1, pCreature->GetId());
+                                         pMembers, MESSAGE_PARTY_LIST, pCreature->GetId());
         }
         else
         {
             SendServerToPlayerParty_List(pPlayer->GetPlayerId(), nNumMembers,
-                                         pMembers, 1, OBJECT_INVALID);
+                                         pMembers, MESSAGE_PARTY_LIST, OBJECT_INVALID);
         }
         break;
     }
@@ -3106,7 +3106,7 @@ BOOL CSWSMessage::HandlePlayerToServerLevelUpMessage(CSWSPlayer* pPlayer,
     {
         return FALSE;
     }
-    if (nMinor == 0)
+    if (nMinor == MESSAGE_LEVEL_UP_CONFIRM)
     {
         CSWSCreature* pCreature = pPlayer->GetGameObject()->AsSWSCreature();
         if (pCreature == NULL)
@@ -3354,91 +3354,91 @@ int CSWSMessage::HandlePlayerToServerMessage(unsigned long nPlayerId,
         sMessageType = "Input";
         nResult = HandlePlayerToServerInputMessage(pPlayer, nMinor);
         break;
-    case 8:
+    case MESSAGE_GOLD_MAJOR:
         sMessageType = "Gold";
         nResult = HandlePlayerToServerGoldMessage(pPlayer, nMinor);
         break;
-    case 9:
+    case MESSAGE_CHAT:
         sMessageType = "Chat";
         nResult = HandlePlayerToServerChatMessage(pPlayer, nMinor);
         break;
-    case 11:
+    case MESSAGE_SERVER_CHAT_MAJOR:
         sMessageType = "Chat";
         nResult = 1;
         break;
-    case 12:
+    case MESSAGE_INVENTORY:
         sMessageType = "Inventory";
         nResult = HandlePlayerToServerInventoryMessage(pPlayer, nMinor);
         break;
-    case 13:
+    case MESSAGE_GUI_INVENTORY:
         sMessageType = "GuiInventory";
         nResult = HandlePlayerToServerGuiInventoryMessage(pPlayer, nMinor);
         break;
-    case 25:
+    case MESSAGE_GUI_CONTAINER:
         sMessageType = "GuiContainer";
         nResult = HandlePlayerToServerGuiContainerMessage(pPlayer, nMinor);
         break;
-    case 14:
+    case MESSAGE_PARTY:
         sMessageType = "Party";
         nResult = HandlePlayerToServerParty(pPlayer, nMinor);
         break;
-    case 15:
+    case MESSAGE_CHEAT:
         sMessageType = "Cheat";
         nResult = HandlePlayerToServerCheatMessage(pPlayer, nMinor);
         break;
-    case 17:
+    case MESSAGE_CHARACTER_LIST:
         sMessageType = "CharList";
         nResult = HandlePlayerToServerCharListMessage(pPlayer, nMinor);
         break;
-    case 20:
+    case MESSAGE_DIALOG:
         sMessageType = "Dialog";
         nResult = HandlePlayerToServerDialogMessage(pPlayer, nMinor);
         break;
-    case 21:
+    case MESSAGE_GUI_CHARACTER_SHEET:
         sMessageType = "GuiCharacterSheet";
         nResult = HandlePlayerToServerCharacterSheetMessage(pPlayer, nMinor);
         break;
-    case 4:
+    case MESSAGE_AREA:
         sMessageType = "Area";
         nResult = HandlePlayerToServerAreaMessage(pPlayer, nMinor);
         break;
-    case 22:
+    case MESSAGE_QUICK_CHAT:
         sMessageType = "QuickChat";
         nResult = HandlePlayerToServerQuickChatMessage(pPlayer, nMinor);
         break;
-    case 29:
+    case MESSAGE_LEVEL_UP:
         sMessageType = "LevelUp";
         nResult = HandlePlayerToServerLevelUpMessage(pPlayer, nMinor);
         break;
-    case 28:
+    case MESSAGE_JOURNAL:
         sMessageType = "Journal";
         nResult = HandlePlayerToServerJournalMessage(pPlayer, nMinor);
         break;
-    case 30:
+    case MESSAGE_GUI_QUICKBAR:
         sMessageType = "GuiQuickbar";
         nResult = 1;
         break;
-    case 32:
+    case MESSAGE_MAP_PIN:
         sMessageType = "MapPin";
         nResult = HandlePlayerToServerMapPinMessage(pPlayer, nMinor);
         break;
-    case 5:
+    case MESSAGE_GAME_OBJECT_UPDATE:
         sMessageType = "GameObjUpdate";
         nResult = HandlePlayerToServerGameObjectUpdate(pPlayer, nMinor);
         break;
-    case 37:
+    case MESSAGE_DEATH_MAJOR:
         sMessageType = "Death";
         nResult = HandlePlayerToServerPlayerDeath(pPlayer, nMinor);
         break;
-    case 43:
+    case MESSAGE_CHARACTER_DOWNLOAD:
         sMessageType = "Character_Download";
         nResult = HandlePlayerToServerCharacterDownload(pPlayer, nMinor);
         break;
-    case 47:
+    case MESSAGE_SHUTDOWN_SERVER:
         sMessageType = "ShutDownServer";
         nResult = HandlePlayerToServerShutDownServer(pPlayer, nMinor);
         break;
-    case 49:
+    case MESSAGE_PLAY_MODULE_CHARACTER_LIST:
         sMessageType = "PlayModuleCharacterList";
         nResult = HandlePlayerToServerPlayModuleCharacterList(pPlayer, nMinor);
         break;
@@ -3475,7 +3475,7 @@ BOOL CSWSMessage::HandlePlayerToServerDialogMessage(CSWSPlayer* pPlayer,
     unsigned long nEntryId;
     unsigned char nResult;
 
-    if (MessageReadOverflow(1) || nMinor != 3) return FALSE;
+    if (MessageReadOverflow(1) || nMinor != MESSAGE_DIALOG_REPLY) return FALSE;
     {
         oidObject = ReadOBJECTIDServer();
         nReplyIndex = ReadDWORD(32);

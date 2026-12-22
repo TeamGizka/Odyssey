@@ -366,120 +366,120 @@ static void LogEventAdd(unsigned long oidCaller, unsigned long oidObject,
     {
         switch (pScriptEvent->GetType())
         {
-        case 0:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_HEARTBEAT:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_HEARTBEAT";
             break;
-        case 1:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_PERCEPTION:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_PERCEPTION";
             break;
-        case 2:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_SPELLCASTAT:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_SPELLCASTAT";
             break;
-        case 4:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_DAMAGED:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_DAMAGED";
             break;
-        case 5:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_DISTURBED:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_DISTURBED";
             break;
-        case 7:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_DIALOGUE:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_DIALOGUE";
             break;
-        case 8:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_SPAWN_IN:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_SPAWN_IN";
             break;
-        case 9:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_RESTED:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_RESTED";
             break;
-        case 10:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_DEATH:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_DEATH";
             break;
-        case 11:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_USER_DEFINED_EVENT:
             sScriptEventName =
                 "CSWSSCRIPTEVENT_EVENTTYPE_ON_USER_DEFINED_EVENT";
             break;
-        case 12:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER";
             break;
-        case 13:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_EXIT:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_EXIT";
             break;
-        case 14:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_ENTER:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_ENTER";
             break;
-        case 15:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_EXIT:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_EXIT";
             break;
-        case 16:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_MODULE_START:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_MODULE_START";
             break;
-        case 17:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_MODULE_LOAD:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_MODULE_LOAD";
             break;
-        case 18:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_ACTIVATE_ITEM:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_ACTIVATE_ITEM";
             break;
-        case 19:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_ACQUIRE_ITEM:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_ACQUIRE_ITEM";
             break;
-        case 20:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_LOSE_ITEM:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_LOSE_ITEM";
             break;
-        case 21:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_ENCOUNTER_EXHAUSTED:
             sScriptEventName =
                 "CSWSSCRIPTEVENT_EVENTTYPE_ON_ENCOUNTER_EXHAUSTED";
             break;
-        case 22:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_OPEN:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_OPEN";
             break;
-        case 23:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_CLOSE:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_CLOSE";
             break;
-        case 24:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_DISARM:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_DISARM";
             break;
-        case 25:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_USED:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_USED";
             break;
-        case 26:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_MINE_TRIGGERED:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_MINE_TRIGGERED";
             break;
-        case 27:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_INVENTORY_DISTURBED:
             sScriptEventName =
                 "CSWSSCRIPTEVENT_EVENTTYPE_ON_INVENTORY_DISTURBED";
             break;
-        case 28:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_LOCKED:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_LOCKED";
             break;
-        case 29:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_UNLOCKED:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_UNLOCKED";
             break;
-        case 30:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_CLICKED:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_CLICKED";
             break;
-        case 31:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_PATH_BLOCKED:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_PATH_BLOCKED";
             break;
-        case 32:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_DYING:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_DYING";
             break;
-        case 33:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_RESPAWN_BUTTON_PRESSED:
             sScriptEventName =
                 "CSWSSCRIPTEVENT_EVENTTYPE_ON_RESPAWN_BUTTON_PRESSED";
             break;
-        case 34:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_FAIL_TO_OPEN:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_FAIL_TO_OPEN";
             break;
-        case 35:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_REST:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_REST";
             break;
-        case 36:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_DESTROYPLAYERCREATURE:
             sScriptEventName =
                 "CSWSSCRIPTEVENT_EVENTTYPE_ON_DESTROYPLAYERCREATURE";
             break;
-        case 37:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_LEVEL_UP:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_LEVEL_UP";
             break;
-        case 38:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_EQUIP_ITEM:
             sScriptEventName = "CSWSSCRIPTEVENT_EVENTTYPE_ON_EQUIP_ITEM";
             break;
         default:

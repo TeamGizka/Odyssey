@@ -101,7 +101,7 @@ int CSWSFaction::SendFactionUpdateList()
         if (pPlayer != NULL)
         {
             pMessage->SendServerToPlayerParty_List(
-                pPlayer->m_nPlayerId, m_lstMembers.num, m_lstMembers.element, 1,
+                pPlayer->m_nPlayerId, m_lstMembers.num, m_lstMembers.element, MESSAGE_PARTY_LIST,
                 m_lstMembers[i]);
         }
         nResult = m_lstMembers.num;
@@ -123,7 +123,7 @@ void CSWSFaction::SendFactionUpdateAdd(unsigned long oidCreature)
         if (pPlayer != NULL)
         {
             pMessage->SendServerToPlayerParty_List(
-                pPlayer->m_nPlayerId, 1, &oidCreature, 3,
+                pPlayer->m_nPlayerId, 1, &oidCreature, MESSAGE_PARTY_LIST_ADD,
                 m_lstMembers[i]);
         }
     }
@@ -143,7 +143,7 @@ void CSWSFaction::SendFactionUpdateRemove(unsigned long oidCreature)
         if (pPlayer != NULL)
         {
             pMessage->SendServerToPlayerParty_List(
-                pPlayer->m_nPlayerId, 1, &oidCreature, 4, OBJECT_INVALID);
+                pPlayer->m_nPlayerId, 1, &oidCreature, MESSAGE_PARTY_LIST_REMOVE, OBJECT_INVALID);
         }
     }
 }
@@ -866,7 +866,7 @@ void CSWSFaction::AddMember(unsigned long oidCreature, BOOL bSilent)  // PC 0x00
         if (pPlayer != NULL)
         {
             pMessage->SendServerToPlayerParty_List(
-                pPlayer->m_nPlayerId, m_lstMembers.num, m_lstMembers.element, 1,
+                pPlayer->m_nPlayerId, m_lstMembers.num, m_lstMembers.element, MESSAGE_PARTY_LIST,
                 oidCreature);
         }
     }
