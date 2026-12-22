@@ -18,6 +18,12 @@ void CExoAliasList::Clear()
     m_pcExoAliasListInternal->Clear();
 }
 
+// Dead code: not in the PC executable
+void CExoAliasList::Delete(const CExoString& sAlias)
+{
+    m_pcExoAliasListInternal->Delete(sAlias);
+}
+
 #ifdef _XBOX
 
 void CExoAliasList::ChangePath(const CExoString& sAlias, const CExoString& sPath)  // Xbox 0x00149610

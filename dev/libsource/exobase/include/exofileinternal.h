@@ -63,6 +63,7 @@ public:
     void ChangePath(const CExoString& sAlias, const CExoString& sPath);
 #endif
     void Clear();
+    void Delete(const CExoString& sAlias);
     const CExoString& GetAliasPath(const CExoString& sAlias, int nLength) const;
     CExoString ResolveFileName(const CExoString& sName,
                                unsigned short nResType) const;

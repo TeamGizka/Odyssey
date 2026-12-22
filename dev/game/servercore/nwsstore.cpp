@@ -8,6 +8,7 @@
 #include "nwsitem.h"
 #include "nwsmodule.h"
 #include "nwsobject.h"
+#include "nwsplayer.h"
 #include "nwsscriptevent.h"
 #include "nwscript.h"
 #include "gameobjectarray.h"
@@ -228,6 +229,12 @@ BOOL CSWSStore::SellItem(CSWSItem* pItem, CSWSCreature* pCreature)
 BOOL CSWSStore::RemoveItemFromInventory(CSWSItem* pItem)  // Xbox 0x0025DC10
 {
     return m_pItemRepository->RemoveItem(pItem);
+}
+
+// Dead code: not in the PC executable
+void CSWSStore::AddCustomer(CSWSPlayer* pPlayer)
+{
+    m_oidCustomer = pPlayer->GetGameObject()->GetId();
 }
 
 // Dead code: not in the PC executable

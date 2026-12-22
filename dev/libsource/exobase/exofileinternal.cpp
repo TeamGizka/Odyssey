@@ -378,6 +378,43 @@ void CExoAliasListInternal::Clear()
     }
 }
 
+// Dead code: not in the PC executable
+void CExoAliasListInternal::Delete(const CExoString& sAlias)
+{
+    CExoString sDeleteAlias = sAlias;
+
+    if (sDeleteAlias == "")
+    {
+        return;
+    }
+
+    CExoAlias* pPrev = NULL;
+    CExoAlias* pAlias = m_pAliasList;
+    while (pAlias != NULL)
+    {
+        CExoAlias* pNext = pAlias->m_pNext;
+        if (pAlias->m_sAlias.CompareNoCase(sDeleteAlias))
+        {
+            if (m_pAliasList == pAlias)
+            {
+                m_pAliasList = pAlias->m_pNext;
+            }
+            if (pPrev != NULL)
+            {
+                pPrev->m_pNext = pNext;
+            }
+            if (pNext != NULL)
+            {
+                pNext->m_pPrev = pPrev;
+            }
+            delete pAlias;
+            return;
+        }
+        pPrev = pAlias;
+        pAlias = pNext;
+    }
+}
+
 #ifdef _XBOX
 
 unsigned long CExoFileInternal::ReadAsyncBytesRead()
