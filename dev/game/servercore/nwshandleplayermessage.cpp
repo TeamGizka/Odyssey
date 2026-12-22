@@ -586,7 +586,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         CSWSArea* pArea = g_pAppManager->GetServerExoApp()->GetModule()->GetArea();
         if (pArea != NULL)
         {
-            CSWSEncounter* pEncounter = new CSWSEncounter(OBJECT_INVALID);
+            CSWSEncounter* pEncounter = new CSWSEncounter;
             pEncounter->AddToArea(pArea, pEncounter->m_vPosition.m_fX,
                 pEncounter->m_vPosition.m_fY, pEncounter->m_vPosition.m_fZ, 1);
             CSWSObject* pPlayerObject = pPlayer->GetGameObject();
