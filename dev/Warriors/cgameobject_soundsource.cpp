@@ -502,7 +502,14 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
     *pOutOfRange = FALSE;
     CExoString sCueName;
     unsigned int nResult = 0;
-    if (sCue.IsEmpty() || !g_pExoSound->m_bAudioStarted)
+    int nCue;
+    int bOutOfRange;
+    _PCSoundCue* pPCCue;
+    if (sCue.IsEmpty())
+    {
+        return FALSE;
+    }
+    if (!g_pExoSound->m_bAudioStarted)
     {
         return FALSE;
     }
@@ -514,7 +521,6 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
     {
         return FALSE;
     }
-
     pCue->Init();
     if (pVOSoundBank && pVOSoundBank->m_pSoundBank)
     {
@@ -524,7 +530,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
         sCueName = pVOSoundBank->m_pSoundBank->m_sName + sCue;
         sCueName = sCueName.LowerCase();
 
-        int nCue = -1;
+        nCue = -1;
         if (g_pAppBase->GetCampaign()->GetPlayerCreature() &&
             g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender() == GENDER_FEMALE)
         {
@@ -532,7 +538,8 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
             for (int i = 0; i < pData->m_lCues.num; i++)
             {
                 _PCSoundCue* pSoundCue = pData->m_lCues[i];
-                if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), (sCueName + CExoString("f")).CStr()))
+                CExoString sFemale("f");
+                if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), (sCueName + sFemale).CStr()))
                 {
                     nCue = i;
                     break;
@@ -566,7 +573,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
                 return nResult;
             }
             pCue->m_pSource = this;
-            int bOutOfRange = FALSE;
+            bOutOfRange = FALSE;
             UpdateMaxDistance(pCue->GetMaxDistance(&bOutOfRange));
             if (!GetCueWithinRangeOfListener(pCue))
             {
@@ -577,7 +584,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
                 pCue->Init();
                 return nResult;
             }
-            _PCSoundCue* pPCCue = NULL;
+            pPCCue = NULL;
             CSoundSource* pSource = pCue->m_pSource->m_pVoice->m_pSoundSource;
             if (pSource == NULL)
             {
