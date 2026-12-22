@@ -36,20 +36,20 @@ CTwoDimArrays::~CTwoDimArrays()
 // PC 0x0065E150
 BOOL CTwoDimArrays::Load2DArrays()
 {
+    BOOL bResult = FALSE;
     int i = 0;
     m_p2DAs = new C2DA("2DAs", FALSE);
-    if (m_p2DAs == NULL)
+    if (m_p2DAs != NULL)
     {
-        return FALSE;
+        bResult = m_p2DAs->Load2DArray();
     }
-
-    BOOL bResult = m_p2DAs->Load2DArray();
     if (bResult)
     {
         int nRows = m_p2DAs->GetNumRows();
         for (; i < nRows; i++)
         {
             BOOL bLoaded = FALSE;
+            BOOL bLoadFile = TRUE;
             CExoString sName;
             C2DA* p2DA = new C2DA();
             if (p2DA != NULL)
@@ -64,8 +64,9 @@ BOOL CTwoDimArrays::Load2DArrays()
                     m_p2DAs->GetCExoStringEntry(i, "Worksheet", &sWorksheet);
                     bLoaded = p2DA->Load2DArray(sWorkbook, sWorksheet);
                     sName = sWorkbook;
+                    bLoadFile = !bLoaded;
                 }
-                if (!bLoaded)
+                if (bLoadFile)
                 {
                     CExoString sFile;
                     m_p2DAs->GetCExoStringEntry(i, CExoString("File"), &sFile);
@@ -80,19 +81,15 @@ BOOL CTwoDimArrays::Load2DArrays()
                         bLoaded = FALSE;
                     }
                 }
-                if (bLoaded)
-                {
-                    m_lTables.Add(p2DA);
-                }
-                else
-                {
-                    delete p2DA;
-                    m_lTables.Add(NULL);
-                }
+            }
+            if (!bLoaded)
+            {
+                delete p2DA;
+                m_lTables.Add(NULL);
             }
             else
             {
-                m_lTables.Add(NULL);
+                m_lTables.Add(p2DA);
             }
             bResult &= bLoaded;
         }

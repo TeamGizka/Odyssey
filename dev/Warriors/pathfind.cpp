@@ -717,19 +717,28 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, int bClamp)
             if (nColumn % 2 == 0)
             {
                 nCell = GetNeighbourOfCell(nCell, 5);
+                if (!CellContainsPoint(nCell, fX, fY))
+                {
+                    for (nDirection = 0; nDirection < 6; nDirection++)
+                    {
+                        if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
+                        {
+                            return GetNeighbourOfCell(nCell, nDirection);
+                        }
+                    }
+                }
             }
             else
             {
                 nCell = GetNeighbourOfCell(nCell, 0);
-            }
-
-            if (!CellContainsPoint(nCell, fX, fY))
-            {
-                for (nDirection = 0; nDirection < 6; nDirection++)
+                if (!CellContainsPoint(nCell, fX, fY))
                 {
-                    if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
+                    for (nDirection = 0; nDirection < 6; nDirection++)
                     {
-                        return GetNeighbourOfCell(nCell, nDirection);
+                        if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
+                        {
+                            return GetNeighbourOfCell(nCell, nDirection);
+                        }
                     }
                 }
             }
@@ -1099,15 +1108,6 @@ CPathInfo::CPathInfo()
     m_fArriveDistanceSquared = 0.025f;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
