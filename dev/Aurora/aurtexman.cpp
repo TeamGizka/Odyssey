@@ -1912,7 +1912,6 @@ void CAurTextureBasic::ParseField(char* sField)
 void CAurTextureBasic::Init(char* sName)
 {
     int nResourceSize = 0;
-    char sMessage[256];
     char sLine[256];
 
     if (!IsTxiLoaded())
@@ -1930,8 +1929,8 @@ void CAurTextureBasic::Init(char* sName)
             }
             m_pFontInfo = NULL;
             SetTxiLoaded(TXI_MISSING);
-            sprintf(sMessage, "**** TEXTURE MISSING TEXTURE: %s ****\n", sName);
-            OutputDebugString(sMessage);
+            sprintf(sLine, "**** TEXTURE MISSING TEXTURE: %s ****\n", sName);
+            OutputDebugString(sLine);
         }
         else
         {
@@ -1945,6 +1944,7 @@ void CAurTextureBasic::Init(char* sName)
                     char* pData = GetTxiData();
                     while (*pData != 0)
                     {
+                        char sLine[256];
                         unsigned int i = 0;
                         while (*pData != '\r' && *pData != '\n' && *pData != 0 && i < 255)
                         {

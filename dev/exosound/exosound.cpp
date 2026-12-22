@@ -2121,7 +2121,7 @@ void CExoSound::SetVoiceVolume(float fVolume)
 {
     if (m_bAudioStarted)
     {
-        m_fVoiceVolume = sqrtf(__min(__max(fVolume, 0.0f), 1.0f)) * 0.95f;
+        m_fVoiceVolume = sqrt(__min(__max(fVolume, 0.0f), 1.0f)) * 0.95f;
         unsigned int i;
         for (i = 0; i < m_nNumSoundBanks; i++)
         {
