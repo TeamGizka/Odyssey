@@ -2185,13 +2185,13 @@ BOOL CCombatAI::ShouldMoveToPowerUp()
     BOOL bMoved = FALSE;
     if (m_pCreature->m_bPowerUpWanted == TRUE && !m_bMovingToPosition && m_afBaseProbabilities[3] > 0.0f)
     {
-        CExoArrayList<CGroundPile*>* plGroundPiles = &g_pAppBase->GetCampaign()->GetActiveArea()->m_lGroundPiles;
+        CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
         Vector vDistance(0.0f, 0.0f, 0.0f);
-        for (int i = 0; i < plGroundPiles->num; i++)
+        for (int i = 0; i < pArea->m_lGroundPiles.num; i++)
         {
-            if ((*plGroundPiles)[i]->m_bActive == TRUE && (*plGroundPiles)[i]->m_bUseableByNPC)
+            if (pArea->m_lGroundPiles[i]->m_bActive == TRUE && pArea->m_lGroundPiles[i]->m_bUseableByNPC)
             {
-                Vector vPosition = (*plGroundPiles)[i]->m_cPositional.GetPosition();
+                Vector vPosition = pArea->m_lGroundPiles[i]->m_cPositional.GetPosition();
                 vDistance = vPosition - m_pCreature->m_cPositional.m_vPosition;
                 if (fastmag(vDistance) < POWERUP_RANGE)
                 {
