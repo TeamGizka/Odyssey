@@ -1218,12 +1218,13 @@ void CPanelWorldMap::MovePlayerIcon(int nX, int nY, int bAbsolute)
 // PC 0x0058EB00
 CPanelWorldMap::~CPanelWorldMap()
 {
-    int nAreas = m_lAreas.num;
+    CExoArrayList<CWorldMapAreaStorage*>& lAreas = m_lAreas;
+    int nAreas = lAreas.num;
     for (int nArea = 0; nArea < nAreas; nArea++)
     {
-        delete m_lAreas[nArea];
+        delete lAreas[nArea];
     }
-    m_lAreas.num = 0;
+    lAreas.num = 0;
     delete m_pFogOfWar;
     m_pFogOfWar = NULL;
 }
@@ -1664,7 +1665,6 @@ void CPanelWorldMap::OnErrorMessageConfirmation(CGuiControl* pControl, long nPar
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
-//
 //
 //
 //

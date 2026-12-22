@@ -2236,12 +2236,13 @@ void D3DRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex,
                 if (nMipHeight < 1)
                     nMipHeight = 1;
                 Normal* pMipNormals = downSampleNormalMap(pNormals, nSourceWidth, nSourceHeight, nMipWidth, nMipHeight);
+                IDirect3DSurface9* pMipSurface;
                 D3DLOCKED_RECT mipLock;
-                pD3DTexture->GetSurfaceLevel(nLevel, &pSurface);
-                pSurface->LockRect(&mipLock, NULL, 0);
+                pD3DTexture->GetSurfaceLevel(nLevel, &pMipSurface);
+                pMipSurface->LockRect(&mipLock, NULL, 0);
                 CopyTextureToTextureMemory(pMipNormals, &mipLock, nMipWidth, nMipHeight, nFormat);
-                pSurface->UnlockRect();
-                pSurface->Release();
+                pMipSurface->UnlockRect();
+                pMipSurface->Release();
                 nSourceHeight = nMipHeight;
                 nSourceWidth = nMipWidth;
                 nMipWidth /= 2;
@@ -3256,7 +3257,6 @@ void D3DRender::SetUpMatrixConstantsForShaders()
     cm_lpd3dDevice->SetVertexShaderConstantF(0, (float*)&matModelViewProjection, 4);
     cm_lpd3dDevice->SetVertexShaderConstantF(8, (float*)&matModelView, 4);
 }
-//
 //
 //
 //
