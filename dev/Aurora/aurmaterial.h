@@ -12,7 +12,9 @@ class CBaseMaterial;
 class CAurMaterialLibrary
 {
 public:
-    CAurMaterialLibrary(); static CAurMaterialLibrary* CreateCAurMaterialLibrary(); static CAurMaterialLibrary* MaterialLibraryInstance;
+    CAurMaterialLibrary();
+    static CAurMaterialLibrary* CreateCAurMaterialLibrary();
+    static CAurMaterialLibrary* MaterialLibraryInstance;
     CNodeMaterial* LoadLocalASCIIMaterial(char* sName);
     CBaseMaterial* LoadLocalMaterial(char* sName);
     CNodeMaterial* AddNewMaterialToBinarize(CNodeMaterial* pMaterial);

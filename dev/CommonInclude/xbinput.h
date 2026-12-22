@@ -34,7 +34,8 @@
 
 // The state of the keyboard and the mouse read this frame
 extern unsigned char* g_KeyState;
-extern DIMOUSESTATE* g_MouseState; extern DIJOYSTATE* g_JoyState;
+extern DIMOUSESTATE* g_MouseState;
+extern DIJOYSTATE* g_JoyState;
 extern int g_MouseWheelGranularity;
 extern bool g_bMousePresent;
 extern bool bIs360Controller;
@@ -275,7 +276,8 @@ public:
         }
         return 0.0f;
     }
-    BOOL GetKeyDown(int nKey) { return m_aKeyState[nKey] & 0x80; } BOOL GetKeyPressed(int nKey) { return GetKeyDown(nKey) && !(m_aLastKeyState[nKey] & 0x80); }
+    BOOL GetKeyDown(int nKey) { return m_aKeyState[nKey] & 0x80; }
+    BOOL GetKeyPressed(int nKey) { return GetKeyDown(nKey) && !(m_aLastKeyState[nKey] & 0x80); }
     unsigned char m_aKeyState[256];         // +0
     unsigned char m_aLastKeyState[256];     // +256
     DIMOUSESTATE m_cLastMouseState;         // +512

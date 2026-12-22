@@ -23,7 +23,11 @@ public:
     // One button of the main menu: its text and the help line it shows
     struct CMenuItem
     {
-        CMenuItem() { m_nStrRef = 0; m_nHelpStrRef = 0; }
+        CMenuItem()
+        {
+            m_nStrRef = 0;
+            m_nHelpStrRef = 0;
+        }
         CMenuItem& operator=(const CMenuItem& cItem)
         {
             unsigned int nHelpStrRef = cItem.m_nHelpStrRef;

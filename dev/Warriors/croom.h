@@ -56,9 +56,33 @@ public:
     void SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPreviousRoom,
                          int bCamera, int bFade) const;
 
-    CAurObject* GetEnvironmentModel() const { return m_pEnvironmentModel; } BOOL GetOcean() const { return m_bOcean; } float GetOceanUVDirX() const { return m_fOceanUVDirX; } float GetOceanUVDirY() const { return m_fOceanUVDirY; } float GetOceanUVSpeed() const { return m_fOceanUVSpeed; } float GetOceanFresnel() const { return m_fOceanFresnel; } float GetOceanHeight() const { return m_fOceanHeight; } float GetOceanClipNear() const { return m_fOceanClipNear; } float GetOceanClipFar() const { return m_fOceanClipFar; } float GetOceanTiling() const { return m_fOceanTiling; } float GetFogNear() const { return m_fFogNear; } float GetFogFar() const { return m_fFogFar; } float GetFadeTime() const { return m_fFadeTime; } float GetWindMaximumDeviation() const { return m_fWindMaximumDeviation; } float GetWindVariation() const { return m_fWindVariation; } float GetWindUpdate() const { return m_fWindUpdate; }
+    CAurObject* GetEnvironmentModel() const { return m_pEnvironmentModel; }
+    BOOL GetOcean() const { return m_bOcean; }
+    float GetOceanUVDirX() const { return m_fOceanUVDirX; }
+    float GetOceanUVDirY() const { return m_fOceanUVDirY; }
+    float GetOceanUVSpeed() const { return m_fOceanUVSpeed; }
+    float GetOceanFresnel() const { return m_fOceanFresnel; }
+    float GetOceanHeight() const { return m_fOceanHeight; }
+    float GetOceanClipNear() const { return m_fOceanClipNear; }
+    float GetOceanClipFar() const { return m_fOceanClipFar; }
+    float GetOceanTiling() const { return m_fOceanTiling; }
+    float GetFogNear() const { return m_fFogNear; }
+    float GetFogFar() const { return m_fFogFar; }
+    float GetFadeTime() const { return m_fFadeTime; }
+    float GetWindMaximumDeviation() const { return m_fWindMaximumDeviation; }
+    float GetWindVariation() const { return m_fWindVariation; }
+    float GetWindUpdate() const { return m_fWindUpdate; }
     void SetPosition(const Vector& vPosition) { m_vPosition = vPosition; }
-    void SetResRef(const CResRef& cResRef) { m_cResRef = cResRef; } void SetFog(bool bFog) { m_bFog = bFog; } void SetOcean(bool bOcean) { m_bOcean = bOcean; } void SetAmpFile(CResRef cAmpFile) { m_cAmpFile = cAmpFile; } void SetCameraParameters(CCameraParameters* pParameters) { delete m_pCameraParameters; m_pCameraParameters = pParameters; } void SetRain(CResRef cModel) { m_cEnvironmentModel = cModel; }
+    void SetResRef(const CResRef& cResRef) { m_cResRef = cResRef; }
+    void SetFog(bool bFog) { m_bFog = bFog; }
+    void SetOcean(bool bOcean) { m_bOcean = bOcean; }
+    void SetAmpFile(CResRef cAmpFile) { m_cAmpFile = cAmpFile; }
+    void SetCameraParameters(CCameraParameters* pParameters)
+    {
+        delete m_pCameraParameters;
+        m_pCameraParameters = pParameters;
+    }
+    void SetRain(CResRef cModel) { m_cEnvironmentModel = cModel; }
     void SetWalkMeshRoom(CAurRoom* pRoom)
     {
         m_pWalkMeshRoom = pRoom;

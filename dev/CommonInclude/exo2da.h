@@ -43,7 +43,12 @@ public:
     BOOL GetINTEntry(const CExoString& sRowLabel, const CExoString& sColumnLabel, int* pInt) const;
     BOOL GetINTEntry(int nRow, const CExoString& sColumnLabel, int* pInt) const;
     BOOL GetINTEntry(const CExoString& sRowLabel, int nColumn, int* pInt) const;
-    int GetINTEntry(int nRow, int nColumn) const { int nValue; if (!GetINTEntry(nRow, nColumn, &nValue)) return 0; return nValue; }
+    int GetINTEntry(int nRow, int nColumn) const
+    {
+        int nValue;
+        if (!GetINTEntry(nRow, nColumn, &nValue)) return 0;
+        return nValue;
+    }
 
     BOOL Load2DArray();
     BOOL Load2DArray(const CExoString& sFileName, const CExoString& sSheetName);

@@ -56,7 +56,11 @@ public:
     void AddMGWeapon(int nWeapon);
     BOOL GetMGUnlocked(int nMission);
     void SetDefaults();
-    unsigned int GetMusicVolume() { return m_nMusicVolume; } unsigned int GetMovieVolume() { return m_nMovieVolume; } unsigned int GetVoiceVolume() { return m_nVoiceVolume; } unsigned int GetSoundFXVolume() { return m_nSoundFXVolume; } void SaveToDisk();
+    unsigned int GetMusicVolume() { return m_nMusicVolume; }
+    unsigned int GetMovieVolume() { return m_nMovieVolume; }
+    unsigned int GetVoiceVolume() { return m_nVoiceVolume; }
+    unsigned int GetSoundFXVolume() { return m_nSoundFXVolume; }
+    void SaveToDisk();
     void LoadFromDisk();
     int GetInputIDForAction(unsigned int nType, int nAction);
     BOOL SetMGHighScore(int nMinigame, int nScore);
@@ -81,7 +85,8 @@ public:
     int m_nReserved164;                     // +164, not named yet
     int m_nReserved168;                     // +168, not named yet
     float m_fGamma;                         // +172
-    unsigned int m_nCombatDifficulty; unsigned int GetCombatDifficulty() const { return m_nCombatDifficulty; }       // +176
+    unsigned int m_nCombatDifficulty;       // +176
+    unsigned int GetCombatDifficulty() const { return m_nCombatDifficulty; }
     unsigned int m_nIncDifficulty;          // +180
     unsigned int m_nMinigameDifficulty;     // +184
     int m_nReserved188;                     // +188, not named yet

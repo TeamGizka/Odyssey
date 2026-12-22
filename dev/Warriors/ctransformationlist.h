@@ -14,7 +14,12 @@ class CTransformation;
 class CTemporaryStyle
 {
 public:
-    CTemporaryStyle() { m_nNewStyle = -1; m_nStyle = -1; m_nEffectId = 0; }
+    CTemporaryStyle()
+    {
+        m_nNewStyle = -1;
+        m_nStyle = -1;
+        m_nEffectId = 0;
+    }
     virtual void GetInfo(int& nStyle, unsigned __int64& nEffectId, int& nAppearance, int& nLevel);
     virtual CTransformation* AsCTransformation() { return NULL; }
 

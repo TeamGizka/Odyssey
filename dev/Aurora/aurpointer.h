@@ -111,7 +111,8 @@ template <class T> inline SafePointer<T>& SafePointer<T>::operator=(T* pObject)
 {
 #ifdef _XBOX
     if (m_pObject) m_pObject->RemoveSafePointer(this);
-    m_pObject = pObject; if (pObject) pObject->AddSafePointer(this);
+    m_pObject = pObject;
+    if (pObject) pObject->AddSafePointer(this);
 #else
     List<SafePointer<T>*>* pList;
     if (m_pObject)

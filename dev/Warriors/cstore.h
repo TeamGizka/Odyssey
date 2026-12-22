@@ -141,8 +141,10 @@ public:
 //
 //
 //
-//
-//
-inline CResRef* CStore::GetScript(int nScript) { EXOASSERTMSG(m_pStaticCResObject, "CStore::GetScript() Static CResObject NULL"); return ((CResStore*)m_pStaticCResObject)->m_aScripts.m_apScripts[nScript]; }
+inline CResRef* CStore::GetScript(int nScript)
+{
+    EXOASSERTMSG(m_pStaticCResObject, "CStore::GetScript() Static CResObject NULL");
+    return ((CResStore*)m_pStaticCResObject)->m_aScripts.m_apScripts[nScript];
+}
 
 #endif

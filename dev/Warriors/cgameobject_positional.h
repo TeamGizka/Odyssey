@@ -54,7 +54,6 @@ class CResStruct;
 //
 //
 //
-//
 
 class CGameObject_Positional
 {
@@ -92,7 +91,8 @@ public:
         if (!IsNan(vOrient)) m_vOrientation = vOrient;
         else
         {
-            m_vOrientation = yaxis; EXOASSERTMSG(FALSE, "vOrient == Nan passed into CCreature::SetOrientation");
+            m_vOrientation = yaxis;
+            EXOASSERTMSG(FALSE, "vOrient == Nan passed into CCreature::SetOrientation");
         }
     }
 };

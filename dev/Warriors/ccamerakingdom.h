@@ -34,7 +34,11 @@ public:
     void Activate(CCameraParameters* pParameters, CAurObject* pCamera, CAurObject* pTarget, int bReset);
 
     // PC 0x004F2090
-    void SetTarget(CAurObject* pTarget) { m_pTarget = NULL; m_pTarget = pTarget; }
+    void SetTarget(CAurObject* pTarget)
+    {
+        m_pTarget = NULL;
+        m_pTarget = pTarget;
+    }
     SafePointer<CAurObject> m_pTarget;      // +56
     CAurObject* m_pCamera;                  // +60
     float m_fTargetHeight;                  // +64, added to the position of the target

@@ -251,7 +251,10 @@ extern DWORD nScaledDepthBias;
 extern bool bInD3dScene;
 extern bool g_bDxScreenshot;
 extern const D3DRENDERSTATETYPE enableTranslationTable[];
-extern const DWORD fillTranslationTable[]; extern const DWORD cmpTranslationTable[]; extern const DWORD cullTranslationTable[]; extern const DWORD stencilOpTranslationTable[];
+extern const DWORD fillTranslationTable[];
+extern const DWORD cmpTranslationTable[];
+extern const DWORD cullTranslationTable[];
+extern const DWORD stencilOpTranslationTable[];
 extern const D3DSAMPLERSTATETYPE texParamTranslationTable[];
 
 class AuroraShaderObject
@@ -314,7 +317,8 @@ public:
         FRAMEBUFFER_DEPTH_OF_FIELD = 256
     };
     static void BeginFrameBufferModifications();
-    static void FrameBufferModifications(unsigned long nFlags); static bool cm_bEnableFlash;
+    static void FrameBufferModifications(unsigned long nFlags);
+    static bool cm_bEnableFlash;
     static void RenderSaturationAdjustment(IDirect3DTexture9* pTexture);
     static void RenderAccumulationBlur(IDirect3DTexture9* pFrame, IDirect3DTexture9* pAccumulation);
     static void RenderDepthOfField(IDirect3DTexture9* pTexture, const float* pView, const float* pProjection);
@@ -332,9 +336,14 @@ public:
     static void SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount);
     static void SetMipMapLODBias(int nStage, float fBias);
     static void SetCurrentStageTID(unsigned int nStage, unsigned int nTID);
-    static void SetActiveTexture(unsigned int nStage) { cm_uiCurrentStage = nStage; } static unsigned int GetCurrentTID();
-    static void SetFrontFace(int nWinding); static void SetPolygonRenderMode(int nFace, Aurora::AuroraFillModes nFillMode);
-    static void SetStencilMask(unsigned int nMask); static void SetDepthFunc(Aurora::AuroraCompareFuncs nFunc); static void SetDepthMask(int bWrite); static void SetColorMask(unsigned char bRed, unsigned char bGreen, unsigned char bBlue, unsigned char bAlpha);
+    static void SetActiveTexture(unsigned int nStage) { cm_uiCurrentStage = nStage; }
+    static unsigned int GetCurrentTID();
+    static void SetFrontFace(int nWinding);
+    static void SetPolygonRenderMode(int nFace, Aurora::AuroraFillModes nFillMode);
+    static void SetStencilMask(unsigned int nMask);
+    static void SetDepthFunc(Aurora::AuroraCompareFuncs nFunc);
+    static void SetDepthMask(int bWrite);
+    static void SetColorMask(unsigned char bRed, unsigned char bGreen, unsigned char bBlue, unsigned char bAlpha);
     static void SetStencilOp(Aurora::AuroraStencilOps nFail, Aurora::AuroraStencilOps nZFail, Aurora::AuroraStencilOps nPass);
     static void SetStencilFunc(Aurora::AuroraCompareFuncs nFunc, int nReference, unsigned int nMask);
     static void SetAlphaFunc(Aurora::AuroraCompareFuncs nFunc, float fReference);
@@ -506,7 +515,10 @@ public:
     static void PopAttrib();
     static void SetBlendFunc(Aurora::AuroraBlendModes nSource, Aurora::AuroraBlendModes nDestination);
     static Aurora::AuroraBlendModes cm_nPrevSrcBlendMode;
-    static Aurora::AuroraBlendModes cm_nPrevDstBlendMode; static DWORD cm_nPrevStencilFail; static DWORD cm_nPrevStencilZFail; static DWORD cm_nPrevStencilPass;
+    static Aurora::AuroraBlendModes cm_nPrevDstBlendMode;
+    static DWORD cm_nPrevStencilFail;
+    static DWORD cm_nPrevStencilZFail;
+    static DWORD cm_nPrevStencilPass;
     static void Enable(Aurora::AuroraEnableEnums nCap);
     static void Disable(Aurora::AuroraEnableEnums nCap);
     static bool IsEnabled(Aurora::AuroraEnableEnums nCap);

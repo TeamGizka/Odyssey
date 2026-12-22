@@ -18,7 +18,12 @@ class CAurCamera;
 class CPlayerControl
 {
 public:
-    CPlayerControl() { m_pPlayer = NULL; m_pCamera = NULL; m_bEnabled = FALSE; }
+    CPlayerControl()
+    {
+        m_pPlayer = NULL;
+        m_pCamera = NULL;
+        m_bEnabled = FALSE;
+    }
 
     // PC 0x00611410
     virtual void SetPlayer(CCreature* pPlayer) { m_pPlayer = pPlayer; }

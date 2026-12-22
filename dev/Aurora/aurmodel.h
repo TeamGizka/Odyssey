@@ -241,7 +241,25 @@ public:
     int DelRef(Gob* pGob);
     void InternalDestructor();
 
-    struct Classification { unsigned short m_bEmitterBounds : 1; unsigned short m_bSceneHitDisabled : 1; unsigned short m_bCharacter : 1; unsigned short m_bDoor : 1; unsigned short m_bRenderEarly : 1; unsigned short m_bAlternateShadowCaster : 1; unsigned short m_bSkipVisibilityCheck : 1; unsigned short m_bSceneHitExcluded : 1; unsigned short m_bAllRooms : 1; unsigned short m_bNoQuaternionCompression : 1; unsigned short m_bHitFilterOverride : 1; unsigned short m_bNoSceneAmbient : 1; unsigned short : 1; unsigned short m_bRenderAsScenery : 1; unsigned short m_bSelector : 1; unsigned short m_bTransparentLast : 1; } m_Classification;
+    struct Classification
+    {
+        unsigned short m_bEmitterBounds : 1;
+        unsigned short m_bSceneHitDisabled : 1;
+        unsigned short m_bCharacter : 1;
+        unsigned short m_bDoor : 1;
+        unsigned short m_bRenderEarly : 1;
+        unsigned short m_bAlternateShadowCaster : 1;
+        unsigned short m_bSkipVisibilityCheck : 1;
+        unsigned short m_bSceneHitExcluded : 1;
+        unsigned short m_bAllRooms : 1;
+        unsigned short m_bNoQuaternionCompression : 1;
+        unsigned short m_bHitFilterOverride : 1;
+        unsigned short m_bNoSceneAmbient : 1;
+        unsigned short : 1;
+        unsigned short m_bRenderAsScenery : 1;
+        unsigned short m_bSelector : 1;
+        unsigned short m_bTransparentLast : 1;
+    } m_Classification;
     unsigned char m_bModelOptionEnabled;
     unsigned char m_nModelOptions;
     int m_nReferenceCount;
@@ -641,7 +659,11 @@ public:
     float m_fSphereRadius;
     Vector m_vSphereCenter;
     int m_nTransparencyHint;
-    unsigned char m_bHasUVAnimInfo : 1; unsigned char m_bLightMapped : 1; unsigned char m_bBackground : 1; unsigned char m_bBeaming : 1; unsigned char m_bRender : 1;
+    unsigned char m_bHasUVAnimInfo : 1;
+    unsigned char m_bLightMapped : 1;
+    unsigned char m_bBackground : 1;
+    unsigned char m_bBeaming : 1;
+    unsigned char m_bRender : 1;
     char m_bReserved75;
     unsigned short m_nShadow;
     char m_sTexture1[32];

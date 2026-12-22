@@ -83,7 +83,11 @@ public:
     int GetLength() const;
     void Insert(const CExoString& sString, int nPosition);
     // PC 0x004089E0
-    BOOL IsEmpty() const { if (m_sString == NULL || m_sString[0] == '\0') return TRUE; return FALSE; }
+    BOOL IsEmpty() const
+    {
+        if (m_sString == NULL || m_sString[0] == '\0') return TRUE;
+        return FALSE;
+    }
     BOOL CompareNoCase(const CExoString& sString) const;
     BOOL ComparePrefixNoCase(const CExoString& sString, int nSize) const;
     int Find(const CExoString& sString) const;
@@ -726,7 +730,17 @@ public:
         return *this;
     }
 
-    void SetString(const CExoString& sString) { m_dwStringRef = STRREF_INVALID; m_sString = sString; } void SetStringRef(unsigned long dwStringRef) { m_dwStringRef = dwStringRef; m_sString = ""; } int QuickCompare(const CExoLocString& lsString) const;
+    void SetString(const CExoString& sString)
+    {
+        m_dwStringRef = STRREF_INVALID;
+        m_sString = sString;
+    }
+    void SetStringRef(unsigned long dwStringRef)
+    {
+        m_dwStringRef = dwStringRef;
+        m_sString = "";
+    }
+    int QuickCompare(const CExoLocString& lsString) const;
     CExoString GetString(unsigned char nGender) const;
     CExoString GetSound(unsigned char nGender) const;
     // PC 0x00423950
@@ -1778,15 +1792,6 @@ public:
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
 ///////////////////////////////////////////////////////////////////////////////
 //  CExoArrayList
 ///////////////////////////////////////////////////////////////////////////////
@@ -1825,11 +1830,6 @@ public:
         }
     }
 
-//
-//
-//
-//
-//
     T& operator[](int nIndex)
     {
         EXOASSERT(nIndex >= 0 && nIndex < num);
@@ -2165,7 +2165,12 @@ public:
     const CExoString& GetResourceExtension(unsigned short nResType);
     unsigned short GetResTypeFromExtension(const CExoString& sExtension);
     void LoadAliases(CIniParser& iniFile);
-    int Random() { unsigned long nSeed = m_nRandomSeed * 22695477 + 1; m_nRandomSeed = nSeed; return (nSeed >> 16) & 0x7FFF; }
+    int Random()
+    {
+        unsigned long nSeed = m_nRandomSeed * 22695477 + 1;
+        m_nRandomSeed = nSeed;
+        return (nSeed >> 16) & 0x7FFF;
+    }
     CExoDebug* GetExoDebug() { return m_pExoDebug; }
     CTlkTable* GetTlkTable() { return m_pTlkTable; }
     CExoAliasList* GetExoAliasList() { return m_pExoAliasList; }

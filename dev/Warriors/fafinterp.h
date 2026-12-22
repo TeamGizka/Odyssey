@@ -24,7 +24,11 @@ public:
     // PC 0x00467750
     virtual float Interp(float& fStart, float& fEnd, float fT) { return fStart + (fEnd - fStart) * fT; }
     // PC 0x00467770
-    virtual Vector Interp(Vector& vStart, Vector& vEnd, float fT) { Vector vValue = vStart + (vEnd - vStart) * fT; return vValue; }
+    virtual Vector Interp(Vector& vStart, Vector& vEnd, float fT)
+    {
+        Vector vValue = vStart + (vEnd - vStart) * fT;
+        return vValue;
+    }
 };
 
 ///////////////////////////////////////////////////////////////////////////////
