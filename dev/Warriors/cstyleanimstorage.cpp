@@ -67,13 +67,13 @@ int CStyleAnimStorage::LoadAnimArrayImage(unsigned char* pImage)
                 szText[nAnimLength] = 0;
                 sText = szText;
                 memset(&m_pMoves[i].m_sAnim, 0, sizeof(CExoString));
-                m_pMoves[i].m_sAnim = sText;
+                m_pMoves[i].SetAnim(sText);
             }
             else
             {
                 sText = "";
                 memset(&m_pMoves[i].m_sAnim, 0, sizeof(CExoString));
-                m_pMoves[i].m_sAnim = sText;
+                m_pMoves[i].SetAnim(sText);
             }
             int nSoundLength = *(int*)pImage;
             pImage += sizeof(int);
@@ -84,13 +84,13 @@ int CStyleAnimStorage::LoadAnimArrayImage(unsigned char* pImage)
                 szText[nSoundLength] = 0;
                 sText = szText;
                 memset(&m_pMoves[i].m_sSwingSound, 0, sizeof(CExoString));
-                m_pMoves[i].m_sSwingSound = sText;
+                m_pMoves[i].SetSwingSound(sText);
             }
             else
             {
                 sText = "";
                 memset(&m_pMoves[i].m_sSwingSound, 0, sizeof(CExoString));
-                m_pMoves[i].m_sSwingSound = sText;
+                m_pMoves[i].SetSwingSound(sText);
             }
             int nScriptLength = *(int*)pImage;
             pImage += sizeof(int);
@@ -102,16 +102,16 @@ int CStyleAnimStorage::LoadAnimArrayImage(unsigned char* pImage)
                 sText = szText;
                 memset(&m_pMoves[i].m_cImpactScript, 0, sizeof(CResRef));
                 memset(&m_pMoves[i].m_sReserved100, 0, sizeof(CExoString));
-                m_pMoves[i].m_cImpactScript = sText;
-                m_pMoves[i].m_sReserved100 = sText;
+                m_pMoves[i].SetImpactScript(sText);
+                m_pMoves[i].SetReserved100(sText);
             }
             else
             {
                 sText = "";
                 memset(&m_pMoves[i].m_cImpactScript, 0, sizeof(CResRef));
                 memset(&m_pMoves[i].m_sReserved100, 0, sizeof(CExoString));
-                m_pMoves[i].m_cImpactScript = sText;
-                m_pMoves[i].m_sReserved100 = sText;
+                m_pMoves[i].SetImpactScript(sText);
+                m_pMoves[i].SetReserved100(sText);
             }
         }
     }
