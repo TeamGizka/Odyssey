@@ -145,6 +145,7 @@ public:
     void HandleInput(float fMoveX, float fMoveY, const CActionTrigger* pTrigger, float fTimeStep);
     void PointToTarget();
     Vector Activate(CCameraParameters* pParameters, CAurObject* pCamera, CAurObject* pTarget);
+    void Reset();
 
     void SetTarget(CAurObject* pTarget)
     {
@@ -309,6 +310,7 @@ public:
 
     void AddWaypoint(CObjectId oidWaypoint, float fTime);
     void Update();
+    void ClearCommandQueue();
 
     CCutsceneCamera* m_pCamera;             // +0
     unsigned __int64 m_nStartTime;          // +8

@@ -17,7 +17,7 @@ void CVirtualMachineDebuggerInstance::ShutDownDebugger()
         delete[] m_pDebugOutputMessageBuffer;
         m_pDebugOutputMessageBuffer = NULL;
     }
-    m_pVMachine->m_pCommandImplementer->DebugGUIStop();
+    GetVMachine()->GetCmdImplementer()->DebugGUIStop();
 }
 
 // PC 0x00697C40
@@ -594,7 +594,7 @@ CExoString CVirtualMachineDebuggerInstance::GenerateTypeName(CExoString* pNDBStr
     if (cType == 'e')
     {
         char cStructure = pNDBString->CStr()[1];
-        return m_pVMachine->m_pCommandImplementer->GetGameDefinedStructureName(cStructure - '0');
+        return GetVMachine()->GetCmdImplementer()->GetGameDefinedStructureName(cStructure - '0');
     }
     if (cType == 't')
     {
@@ -617,24 +617,20 @@ CExoString CVirtualMachineDebuggerInstance::GenerateTypeValueFromStackLocation(i
     char cType = pTypeString->CStr()[0];
     if (cType == 'i')
     {
-        CVirtualMachine* pVMachine = m_pVMachine;
-        sValue.Format("%d", pVMachine->m_cStack.m_pValues[nStackLocation].m_nInteger);
+        sValue.Format("%d", GetVMachine()->m_cStack.m_pValues[nStackLocation].m_nInteger);
     }
     else if (cType == 'f')
     {
-        CVirtualMachine* pVMachine = m_pVMachine;
-        float& fValue = pVMachine->m_cStack.m_pValues[nStackLocation].m_fFloat;
+        float& fValue = GetVMachine()->m_cStack.m_pValues[nStackLocation].m_fFloat;
         sValue.Format("%f", fValue);
     }
     else if (cType == 'o')
     {
-        CVirtualMachine* pVMachine = m_pVMachine;
-        sValue.Format("%08x", pVMachine->m_cStack.m_pValues[nStackLocation].m_oidObject);
+        sValue.Format("%08x", GetVMachine()->m_cStack.m_pValues[nStackLocation].m_oidObject);
     }
     else if (cType == 's')
     {
-        CVirtualMachine* pVMachine = m_pVMachine;
-        sValue.Format("%c%s%c", '"', pVMachine->m_cStack.m_pValues[nStackLocation].m_pString->CStr(), '"');
+        sValue.Format("%c%s%c", '"', GetVMachine()->m_cStack.m_pValues[nStackLocation].m_pString->CStr(), '"');
     }
     return sValue;
 }
@@ -791,13 +787,13 @@ CExoString CVirtualMachineDebuggerInstance::GenerateCallStackView(int nFunctionI
 void CVirtualMachineDebuggerInstance::SendCallStackWindowUpdateCommands()
 {
     int nEntry = 0;
-    int nStackPointer = m_pVMachine->m_cStack.m_nStackPointer;
     int nFunctionID = GenerateFunctionIDFromInstructionPointer(*m_pnInstructionPointer);
+    int nStackPointer = GetVMachine()->m_cStack.m_nStackPointer;
     int nStackSize = GenerateStackSizeAtInstructionPointer(nFunctionID, *m_pnInstructionPointer);
     CExoString sCallStackView = GenerateCallStackView(nFunctionID, *m_pnInstructionPointer, nStackPointer);
     nStackPointer -= nStackSize >> 2;
 
-    int nInstructPtrLevel = m_pVMachine->m_nReturnStackPointer - 1;
+    int nInstructPtrLevel = GetVMachine()->m_nReturnStackPointer - 1;
 
     m_pDebugOutputMessageBuffer[0] = 'G';
     m_pDebugOutputMessageBuffer[1] = '2';
@@ -826,11 +822,10 @@ void CVirtualMachineDebuggerInstance::SendCallStackWindowUpdateCommands()
         memcpy(&m_pDebugOutputMessageBuffer[13], sCallStackView.CStr(), nLength);
         m_pDebugOutputMessageBuffer[13 + nLength] = 'e';
         m_nDebugOutputMessageSize = nLength + 14;
-        m_pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+        GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                                   m_nDebugOutputMessageSize);
 
-        CVirtualMachine* pVMachine = m_pVMachine;
-        int nInstructionPointer = pVMachine->m_anReturnStack[nInstructPtrLevel];
+        int nInstructionPointer = GetVMachine()->m_anReturnStack[nInstructPtrLevel];
         nFunctionID = GenerateFunctionIDFromInstructionPointer(nInstructionPointer);
         if (nFunctionID == -1 || nInstructionPointer == -1)
         {
@@ -1037,7 +1032,7 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowEntry(CExoString* psLineNum
     m_pDebugOutputMessageBuffer[nSize] = 'e';
     nSize++;
     m_nDebugOutputMessageSize = nSize;
-    m_pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+    GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                               m_nDebugOutputMessageSize);
 
     if (nEntry == -1)
@@ -1075,8 +1070,8 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowEntry(CExoString* psLineNum
                 {
                     if (nStackLocation >= 0)
                     {
-                        m_pVMachine->m_pCommandImplementer->GetObjectWatchView(
-                            m_pVMachine->m_cStack.m_pValues[nStackLocation].m_oidObject, &nEntries, ppNames, ppValues);
+                        GetVMachine()->GetCmdImplementer()->GetObjectWatchView(
+                            GetVMachine()->m_cStack.m_pValues[nStackLocation].m_oidObject, &nEntries, ppNames, ppValues);
                     }
                     else
                     {
@@ -1099,7 +1094,7 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowEntry(CExoString* psLineNum
                             }
                             oidObject = oidObject * 16 + nValue;
                         }
-                        m_pVMachine->m_pCommandImplementer->GetObjectWatchView(oidObject, &nEntries, ppNames, ppValues);
+                        GetVMachine()->GetCmdImplementer()->GetObjectWatchView(oidObject, &nEntries, ppNames, ppValues);
                     }
 
                     for (nCount = 0; nCount < nEntries; nCount++)
@@ -1116,8 +1111,8 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowEntry(CExoString* psLineNum
             else if (cType == 'e' && m_pDebugWatchViewExpanded[nEntry] == TRUE)
             {
                 char cEngineStructure = psTypeName->CStr()[1];
-                m_pVMachine->m_pCommandImplementer->GetEngineStructureWatchView(
-                    cEngineStructure - '0', m_pVMachine->m_cStack.m_pValues[nStackLocation].m_pEngineStructure,
+                GetVMachine()->GetCmdImplementer()->GetEngineStructureWatchView(
+                    cEngineStructure - '0', GetVMachine()->m_cStack.m_pValues[nStackLocation].m_pEngineStructure,
                     &nEntries, ppNames, ppValues);
 
                 for (nCount = 0; nCount < nEntries; nCount++)
@@ -1171,7 +1166,7 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowUpdateCommands(int nActiveC
     m_pDebugOutputMessageBuffer[2] = 'C';
     m_pDebugOutputMessageBuffer[3] = 'e';
     m_nDebugOutputMessageSize = 4;
-    m_pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+    GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                               m_nDebugOutputMessageSize);
 
     int nInstructionPointer;
@@ -1185,9 +1180,9 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowUpdateCommands(int nActiveC
         {
             return;
         }
-        if (nActiveCallStackEntry <= m_pVMachine->m_nReturnStackPointer - 1)
+        if (nActiveCallStackEntry <= GetVMachine()->GetInstructPtrLevel() - 1)
         {
-            nInstructionPointer = m_pVMachine->m_anReturnStack[m_pVMachine->m_nReturnStackPointer - nActiveCallStackEntry];
+            nInstructionPointer = GetVMachine()->m_anReturnStack[GetVMachine()->GetInstructPtrLevel() - nActiveCallStackEntry];
         }
         else
         {
@@ -1196,17 +1191,17 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowUpdateCommands(int nActiveC
     }
 
     int nFunctionID = GenerateFunctionIDFromInstructionPointer(*m_pnInstructionPointer);
-    int nStackPointer = m_pVMachine->m_cStack.m_nStackPointer;
+    int nStackPointer = GetVMachine()->m_cStack.m_nStackPointer;
     int nStackSize = GenerateStackSizeAtInstructionPointer(nFunctionID, *m_pnInstructionPointer);
 
-    int nInstructPtrLevel = m_pVMachine->m_nReturnStackPointer;
+    int nInstructPtrLevel = GetVMachine()->GetInstructPtrLevel();
     int nCallStackEntry = nActiveCallStackEntry;
     while (nCallStackEntry > 0)
     {
         nCallStackEntry--;
         nInstructPtrLevel--;
         nStackPointer -= nStackSize >> 2;
-        int nCallInstructionPointer = m_pVMachine->m_anReturnStack[nInstructPtrLevel];
+        int nCallInstructionPointer = GetVMachine()->m_anReturnStack[nInstructPtrLevel];
         nFunctionID = GenerateFunctionIDFromInstructionPointer(nCallInstructionPointer);
         nStackSize = GenerateStackSizeAtInstructionPointer(nFunctionID, nCallInstructionPointer);
     }
@@ -1220,10 +1215,9 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowUpdateCommands(int nActiveC
         sLineNumber.Format("%d", nWatchEntry);
         CExoString sVariableName = "OBJECT_SELF";
         CExoString sVariableValue;
-        CVirtualMachine* pVMachine = m_pVMachine;
-        if (pVMachine->m_pCommandImplementer->m_bValidObjectRunScript == TRUE)
+        if (GetVMachine()->GetCmdImplementer()->m_bValidObjectRunScript == TRUE)
         {
-            sVariableValue.Format("%08x", pVMachine->m_pCommandImplementer->m_oidObjectRunScript);
+            sVariableValue.Format("%08x", GetVMachine()->GetCmdImplementer()->m_oidObjectRunScript);
         }
         else
         {
@@ -1283,8 +1277,7 @@ void CVirtualMachineDebuggerInstance::SendLabelsAndKeywords()
 {
     for (int nEngineStructure = 0; nEngineStructure < 10; nEngineStructure++)
     {
-        CVirtualMachine* pVMachine = m_pVMachine;
-        CExoString sStructureName = pVMachine->m_pCommandImplementer->GetGameDefinedStructureName(nEngineStructure);
+        CExoString sStructureName = GetVMachine()->GetCmdImplementer()->GetGameDefinedStructureName(nEngineStructure);
         int nLength = sStructureName.GetLength();
         if (nLength > 0)
         {
@@ -1299,7 +1292,7 @@ void CVirtualMachineDebuggerInstance::SendLabelsAndKeywords()
             memcpy(&m_pDebugOutputMessageBuffer[8], sStructureName.CStr(), nLength);
             m_pDebugOutputMessageBuffer[8 + nLength] = 'e';
             m_nDebugOutputMessageSize = 9 + nLength;
-            m_pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+            GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                                       m_nDebugOutputMessageSize);
         }
     }
@@ -1307,7 +1300,7 @@ void CVirtualMachineDebuggerInstance::SendLabelsAndKeywords()
     CExoString sLabelName;
     for (int nDebuggerLabel = 0; nDebuggerLabel < 8; nDebuggerLabel++)
     {
-        sLabelName = m_pVMachine->m_pCommandImplementer->GetDebuggerLabelName(nDebuggerLabel);
+        sLabelName = GetVMachine()->GetCmdImplementer()->GetDebuggerLabelName(nDebuggerLabel);
         int nLength = sLabelName.GetLength();
 
         m_pDebugOutputMessageBuffer[0] = 'G';
@@ -1359,7 +1352,7 @@ void CVirtualMachineDebuggerInstance::SendLabelsAndKeywords()
         memcpy(&m_pDebugOutputMessageBuffer[8], sLabelName.CStr(), nLength);
         m_pDebugOutputMessageBuffer[8 + nLength] = 'e';
         m_nDebugOutputMessageSize = 9 + nLength;
-        m_pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+        GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                                   m_nDebugOutputMessageSize);
     }
 }
@@ -1601,7 +1594,7 @@ void CVirtualMachineDebuggerInstance::SendCodeWindowUpdateCommands(CExoString sD
         m_pDebugOutputMessageBuffer[2] = 'C';
         m_pDebugOutputMessageBuffer[3] = 'e';
         m_nDebugOutputMessageSize = 4;
-        m_pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+        GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                                   m_nDebugOutputMessageSize);
 
         m_pDebugOutputMessageBuffer[0] = 'G';
@@ -1609,7 +1602,7 @@ void CVirtualMachineDebuggerInstance::SendCodeWindowUpdateCommands(CExoString sD
         m_pDebugOutputMessageBuffer[2] = 'N';
         m_pDebugOutputMessageBuffer[3] = 'e';
         m_nDebugOutputMessageSize = 4;
-        m_pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+        GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                                   m_nDebugOutputMessageSize);
 
         char* pScriptSource;
@@ -1646,7 +1639,7 @@ void CVirtualMachineDebuggerInstance::SendCodeWindowUpdateCommands(CExoString sD
             memcpy(&m_pDebugOutputMessageBuffer[13], pLine, nLength);
             m_pDebugOutputMessageBuffer[13 + nLength] = 'e';
             m_nDebugOutputMessageSize = nLength + 14;
-            m_pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+            GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                                       m_nDebugOutputMessageSize);
 
             LoadScriptLine((unsigned char*)pScriptSource, nScriptSourceSize, nOffset, &nOffset, TRUE);
@@ -1660,21 +1653,21 @@ void CVirtualMachineDebuggerInstance::SendCodeWindowUpdateCommands(CExoString sD
         m_pDebugOutputMessageBuffer[2] = 'U';
         m_pDebugOutputMessageBuffer[3] = 'e';
         m_nDebugOutputMessageSize = 4;
-        m_pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+        GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                                   m_nDebugOutputMessageSize);
     }
 
     m_pDebugOutputMessageBuffer[0] = 'G';
     m_pDebugOutputMessageBuffer[1] = '1';
+    m_pDebugOutputMessageBuffer[2] = 'D';
     m_pDebugOutputMessageBuffer[3] = 'i';
     m_pDebugOutputMessageBuffer[4] = (char)((nCodeLine & 0xff000000) >> 24);
     m_pDebugOutputMessageBuffer[5] = (char)((nCodeLine >> 16) & 0xff);
     m_pDebugOutputMessageBuffer[6] = (char)((nCodeLine >> 8) & 0xff);
     m_pDebugOutputMessageBuffer[7] = (char)(nCodeLine & 0xff);
     m_pDebugOutputMessageBuffer[8] = 'e';
-    m_pDebugOutputMessageBuffer[2] = 'D';
     m_nDebugOutputMessageSize = 9;
-    m_pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+    GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                               m_nDebugOutputMessageSize);
 }
 
@@ -1692,10 +1685,9 @@ BOOL CVirtualMachineDebuggerInstance::DebuggerDisplayCurrentLocation(int nActive
         {
             return FALSE;
         }
-        int nInstructPtrLevel = m_pVMachine->m_nReturnStackPointer;
-        if (nActiveCallStackEntry <= nInstructPtrLevel - 1)
+        if (nActiveCallStackEntry <= GetVMachine()->GetInstructPtrLevel() - 1)
         {
-            nInstructionPointer = m_pVMachine->m_anReturnStack[nInstructPtrLevel - nActiveCallStackEntry];
+            nInstructionPointer = GetVMachine()->m_anReturnStack[GetVMachine()->GetInstructPtrLevel() - nActiveCallStackEntry];
         }
         else
         {
@@ -1727,8 +1719,8 @@ BOOL CVirtualMachineDebuggerInstance::DebuggerDisplayCurrentLocation(int nActive
         nSourceFile = 0;
     }
     CExoString sSourceFileName = m_pDebugSourceFileNames[nSourceFile];
-
-    SendCodeWindowUpdateCommands(sSourceFileName, m_pDebugLineNumberCodeLine[nLineNumber]);
+    int nCodeLine = m_pDebugLineNumberCodeLine[nLineNumber];
+    SendCodeWindowUpdateCommands(sSourceFileName, nCodeLine);
     SendCallStackWindowUpdateCommands();
 
     if (bInternalDebug == FALSE)
@@ -1801,10 +1793,9 @@ int CVirtualMachineDebuggerInstance::SpawnDebugger()
     m_pDebugInputMessageBuffer = new char[VM_DEBUG_MESSAGE_BUFFER_SIZE];
     m_pDebugOutputMessageBuffer = new char[VM_DEBUG_MESSAGE_BUFFER_SIZE];
 
-    CVirtualMachine* pVMachine = m_pVMachine;
-    if (pVMachine->m_pCommandImplementer->DebugGUIStart() == TRUE)
+    if (GetVMachine()->GetCmdImplementer()->DebugGUIStart() == TRUE)
     {
-        CExoString sScriptName = m_pVMachine->m_aScripts[m_pVMachine->GetCurrentScript()].m_sName;
+        CExoString sScriptName = GetVMachine()->m_aScripts[GetVMachine()->GetCurrentScript()].m_sName;
         if (m_cDebugLoader.m_bLoaded == TRUE)
         {
             m_cDebugLoader.ReleaseDebugInfo();
@@ -1827,13 +1818,12 @@ int CVirtualMachineDebuggerInstance::SpawnDebugger()
 BOOL CVirtualMachineDebuggerInstance::DebuggerSingleStep(BOOL bStepOver)
 {
     BOOL bStepInto = (bStepOver != TRUE);
-    CVirtualMachineScript* pScript = &m_pVMachine->m_aScripts[m_pVMachine->m_nCurrentScript];
+    CVirtualMachineScript* pScript = &GetVMachine()->m_aScripts[GetVMachine()->m_nCurrentScript];
     CVirtualMachineDebuggingContext* pDebuggingContext = new CVirtualMachineDebuggingContext;
     pDebuggingContext->m_bStepInto = bStepInto;
     pDebuggingContext->m_bStepOver = bStepOver;
     pDebuggingContext->m_pDebuggerInstance = this;
-    CVirtualMachine* pVMachine = m_pVMachine;
-    int nResult = pVMachine->ExecuteCode(m_pnInstructionPointer, pScript->m_pCode, pScript->m_nCodeSize,
+    int nResult = GetVMachine()->ExecuteCode(m_pnInstructionPointer, pScript->m_pCode, pScript->m_nCodeSize,
                                          pDebuggingContext);
     delete pDebuggingContext;
     if (nResult < 0)
@@ -1891,8 +1881,7 @@ BOOL CVirtualMachineDebuggerInstance::ParseAndExecuteMessage(int* pnSize)
                     memcpy(&m_pDebugOutputMessageBuffer[8], sLineNumber.CStr(), nLength);
                     m_pDebugOutputMessageBuffer[8 + nLength] = 'e';
                     m_nDebugOutputMessageSize = 9 + nLength;
-                    CVirtualMachine* pVMachine = m_pVMachine;
-                    pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
+                    GetVMachine()->GetCmdImplementer()->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                                             m_nDebugOutputMessageSize);
                 }
                 return TRUE;
@@ -1936,7 +1925,7 @@ BOOL CVirtualMachineDebuggerInstance::ParseAndExecuteMessage(int* pnSize)
 int CVirtualMachineDebuggerInstance::DebuggerMainLoop()
 {
     m_nDebugInputMessageSize = VM_DEBUG_MESSAGE_BUFFER_SIZE;
-    if (m_pVMachine->m_pCommandImplementer->DebugGUIGetMessageFrom(&m_pDebugInputMessageBuffer,
+    if (GetVMachine()->GetCmdImplementer()->DebugGUIGetMessageFrom(&m_pDebugInputMessageBuffer,
                                                                    &m_nDebugInputMessageSize) == TRUE)
     {
         int nSize = 0;
@@ -1949,6 +1938,6 @@ int CVirtualMachineDebuggerInstance::DebuggerMainLoop()
         } while (nSize < m_nDebugInputMessageSize);
         m_nDebugInputMessageSize = VM_DEBUG_MESSAGE_BUFFER_SIZE;
     }
-    m_pVMachine->m_pCommandImplementer->DebugGUIUpdate();
+    GetVMachine()->GetCmdImplementer()->DebugGUIUpdate();
     return TRUE;
 }

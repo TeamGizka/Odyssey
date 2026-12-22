@@ -202,6 +202,7 @@ public:
     }
 
     void ClearAllFiles();
+    void PrecacheFile(const CExoString& sFileName);
 
     CExoArrayList<CVirtualMachineFile*> m_lstFiles;
 };
@@ -349,6 +350,7 @@ public:
     CScriptSourceFile m_cCurrentSourceFile;
     int m_nActiveCallStackEntry;
 
+    CVirtualMachine* GetVMachine() { return m_pVMachine; }
     CVirtualMachineDebuggerInstance();
     ~CVirtualMachineDebuggerInstance();
     void ShutDownDebugger();
@@ -401,12 +403,14 @@ public:
     int ReadScriptFile(CExoString* psScript);
     int SetUpScriptSituation(CVirtualMachineScript* pScript);
     void Debugger(int* pnInstructionPtr);
+    void Test_RunAllScriptsInDirectory(CExoString& sDirectory);
 
     int RunScript(CExoString* psScript, unsigned int nObjectId,
                   int bValidObjectRunScript);
     int RunScriptSituation(CVirtualMachineScript* pScript,
                            unsigned int nObjectId, int bOneInstruction);
     int GetRunScriptReturnValue(int* pnType, void** ppValue);
+    void SetDebugGUIFlag(BOOL bValue);
     void SetCommandImplementer(CVirtualMachineCmdImplementer* pImplementer);
     int StackPopInteger(int* pnValue);
     int StackPushInteger(int nValue);
@@ -444,6 +448,8 @@ public:
                     CVirtualMachineDebuggingContext* pDebuggingContext);
     int RunScriptFile(int nStartInstructionPtr);
     int GetCurrentScript() const { return m_nCurrentScript; }
+    int GetInstructPtrLevel() { return m_nReturnStackPointer; }
+    CVirtualMachineCmdImplementer* GetCmdImplementer() { return m_pCommandImplementer; }
 
     int m_nReturnType;
     int m_nReturnValue;
