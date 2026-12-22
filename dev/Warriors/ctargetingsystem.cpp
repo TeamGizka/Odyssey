@@ -37,8 +37,8 @@
 #define REPUTATION_HOSTILE              0
 #define REPUTATION_FRIENDLY             100
 
-// Debug: no creature is turned onto a new target (off in this build)
-const int bLockTarget = 0;
+// Switch: a creature that is not its target's target turns that target onto itself
+const int enabletargetchanges = 1;
 
 // PC 0x0046F150
 CTargetingSystem::CTargetingSystem()
@@ -701,7 +701,7 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
 // PC 0x004708F0
 void CTargetingSystem::ResolveTargettingChanges()
 {
-    if (m_pCreature && !bLockTarget)
+    if (enabletargetchanges && m_pCreature)
     {
         if (m_nTargetChangeDelay > 0)
         {

@@ -206,6 +206,7 @@ BOOL g_ltiQuickSave = FALSE;
 #define PLAYER_SAFE_RANGE               1000.0f
 
 extern int g_bOverrideStartPosition;
+extern const int focusmodefuzzyness;
 // the range of the henchman triggers searched around the player
 #define HENCHMAN_TRIGGER_RANGE      100.0f
 // how far behind the start of a combat its save puts the player
@@ -659,7 +660,6 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
 
 //
 
-//
 
 // PC 0x004E98D0
 BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)

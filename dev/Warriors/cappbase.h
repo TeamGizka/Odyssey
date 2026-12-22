@@ -145,7 +145,7 @@ public:
 extern CAppBase* g_pAppBase;
 extern int E3;
 extern int Kiosk;
-extern int CoverMount; extern const int focusmodefuzzyness;
+extern int CoverMount;
 
 void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, int bUnused);
 

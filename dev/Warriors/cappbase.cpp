@@ -82,8 +82,6 @@
 
 #define WORLD_TIME_SCALE            1000000
 
-extern const float focusmodesat1 = 0.0f; extern const float focusmodesat2 = 0.4f; extern const int focusmodefuzzyness = 4;
-
 // How often the rims of the henchmen are looked at behind the load screen
 #define HENCHMEN_RIM_INTERVAL       0.5f
 
@@ -92,7 +90,6 @@ extern const float focusmodesat1 = 0.0f; extern const float focusmodesat2 = 0.4f
 #define CRUST_EFFECT_NO_FOCUS       181
 #define TLK_STRREF_NO_FOCUS         75430
 #define FOCUS_MODE_SOUND            9
-//
 #define SCENE_SPEED_FOCUS           3
 #define MODEL_BODY                  255
 #define MODEL_MOUNT                 254
@@ -145,8 +142,11 @@ bool g_PrevJadeTimeout = false;
 
 static float s_fSepiaSaturation = 0.18f;
 static Vector s_vSepiaColor(0.753f, 0.465f, 0.262f);
-static Vector s_vFocusColor(1.0f, 1.0f, 1.0f);
-static Vector s_vFocusScale(1.0f, 1.0f, 1.0f);
+const Vector focusmodesatcolor1(1.0f, 1.0f, 1.0f);
+const Vector focusmodesatcolor2(1.0f, 1.0f, 1.0f);
+const float focusmodesat1 = 0.0f;
+const float focusmodesat2 = 0.4f;
+extern const int focusmodefuzzyness = 4;
 static int s_nDemoReboot = 0;
 bool g_bRebootRecovery = false;
 int g_bUseStartWaypoint = 0;
@@ -256,12 +256,12 @@ void CAppBase::UpdateGlobalSaturationSetting()
     else if (m_oidFocusCreature != CObjectId::INVALID_ID)
     {
         AurEnableSaturation();
-        AurSetSaturationParams(s_vFocusColor, focusmodesat1, s_vFocusScale, focusmodesat2);
+        AurSetSaturationParams(focusmodesatcolor1, focusmodesat1, focusmodesatcolor2, focusmodesat2);
     }
     else if (pCampaign && pCampaign->GetPlayerCreature() && pCampaign->GetPlayerCreature()->GetStatus(STATUS_FOCUS))
     {
         AurEnableSaturation();
-        AurSetSaturationParams(s_vFocusColor, focusmodesat1, s_vFocusScale, focusmodesat2);
+        AurSetSaturationParams(focusmodesatcolor1, focusmodesat1, focusmodesatcolor2, focusmodesat2);
     }
     else if (pCampaign && pCampaign->m_pMiniGame && pCampaign->m_pMiniGame->IsSaturated())
     {

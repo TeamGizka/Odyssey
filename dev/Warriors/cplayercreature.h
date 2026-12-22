@@ -192,7 +192,8 @@ class CPlayerCreature : public CCreature
 public:
     static const float IDLE_EFFECT_DELAY;   // the seconds the player idles before the alignment idle plays
 
-    CPlayerCreature(); BOOL GetLevelUpDisabled() { return m_bLevelUpDisabled; }
+    CPlayerCreature();
+    BOOL GetLevelUpDisabled() { return m_bLevelUpDisabled; }
     virtual ~CPlayerCreature();
 
     virtual void Clean();
