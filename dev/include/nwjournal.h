@@ -31,7 +31,6 @@ public:
     unsigned int m_bCompleted : 1;
     unsigned int m_bChanged : 1;
     unsigned int m_bNew : 1;
-    unsigned int m_nUnusedFlags : 29;
     int m_nPlotIndex;
     int m_nPlanetID;
     int m_nXP;

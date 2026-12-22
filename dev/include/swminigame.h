@@ -103,7 +103,6 @@ public:
 
     CSWMGTargettingParameters m_params;
     bool m_bTargetting;
-    char m_abReserved4D[3];
     float m_fSpeed;
     SafePointer<CAurObject> m_pModel;
     Vector m_vTarget;
@@ -451,7 +450,6 @@ class SWMGFollowerModel
 public:
     Gob* m_pModel;
     unsigned char m_bAttached;
-    char m_abPadding[3];
 };
 
 class SWMGKeyInfo
@@ -593,7 +591,6 @@ public:
     {
         unsigned int m_bTrackPlaying : 1;
         unsigned int m_bDying : 1;
-        unsigned int m_nUnusedFlags : 30;
     };
 
     int m_nHitPoints;

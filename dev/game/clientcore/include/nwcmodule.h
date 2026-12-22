@@ -118,7 +118,6 @@ public:
 
     unsigned char m_nDawnHour;
     unsigned char m_nDuskHour;
-    unsigned char m_aUnusedC2[2];
     int m_nCameraModeParam;
     int m_nCameraModeTime;
     int m_nCameraModeDelay;

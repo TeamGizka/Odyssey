@@ -67,7 +67,6 @@ public:
     unsigned long m_bDialogActive : 1;
     unsigned long m_bDialogWaiting : 1;
     unsigned long m_bDialogEnded : 1;
-    unsigned long m_nDialogFlagsUnused : 29;
 #endif
 };
 

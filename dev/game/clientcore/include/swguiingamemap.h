@@ -96,7 +96,6 @@ public:
 
     unsigned long m_bPartySelection : 1;
     unsigned long m_bReturnButton : 1;
-    unsigned long m_nMapFlagsUnused : 30;
 };
 
 class CSWGuiInGameGalaxyMap : public CSWGuiPanel

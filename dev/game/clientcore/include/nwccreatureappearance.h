@@ -18,8 +18,6 @@ public:
     unsigned char m_nTextureVar;
 
     unsigned short m_anArmorModelPart[6];
-    unsigned char m_bUnknown0E;
-    unsigned char m_bUnknown0F;
     unsigned long m_oidHeadItem;
 
     BOOL m_bUseBodyVariation;
@@ -33,7 +31,6 @@ public:
     unsigned char m_nColorTattoo2;
     unsigned char m_nTail;
     unsigned char m_nWing;
-    unsigned char m_bUnknown23;
     float m_fPersonalSpace;
     float m_fDefaultHeight;
     short m_nAlignment;

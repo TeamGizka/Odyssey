@@ -292,11 +292,9 @@ public:
     Vector m_vRangedTarget;
     int m_nDischargeHand;
     short m_nDamage[15];
-    short m_nUnknown4E;
     CSWSCombatAttackExtra1 m_AttackBreakdown;
     CSWSCombatSubAttackThreat m_ThreatBreakdown;
     CSWSCombatAttackFlags m_Flags;
-    unsigned char m_nUnknown8D;
     CSWSCombatAttackExtra3 m_DamageBreakdown;
     CSWSCombatAttackExtra4 m_EffectBreakdown;
 };
@@ -400,7 +398,6 @@ public:
     CSWSCombatAttackExtra1 m_AttackBreakdown;
     CSWSCombatSubAttackThreat m_ThreatBreakdown;
     CSWSCombatAttackFlags m_Flags;
-    unsigned char m_nUnknownFD;
     CSWSCombatAttackExtra3 m_DamageBreakdown;
     CSWSCombatAttackExtra4 m_EffectBreakdown;
 

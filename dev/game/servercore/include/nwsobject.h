@@ -1211,8 +1211,6 @@ public:
     unsigned char m_bHeard : 1;
     unsigned char m_nSanctuary : 2;
     unsigned char m_bInvisible : 1;
-    unsigned char m_nUnusedFlags : 3;
-    unsigned char m_aPadding[3];
 };
 
 class CSWSInvitationDetails

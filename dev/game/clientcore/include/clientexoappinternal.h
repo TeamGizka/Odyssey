@@ -141,7 +141,6 @@ struct CNearestStruct
     unsigned char m_aCanSeeAlignment[3];
 
     unsigned long m_bInFront : 1;
-    unsigned long m_nUnused : 31;
 };
 int TestNearestStruct(void* pObjectId, CNearestStruct cNearest);
 
@@ -297,7 +296,6 @@ public:
     {
         unsigned char m_bPaused : 1;
         unsigned char m_bPausedByCombat : 1;
-        unsigned char m_nUnused : 6;
     };
 
     struct SPauseFlagBits
@@ -307,9 +305,7 @@ public:
         unsigned long m_bTogglePauseAtEndOfFrame : 1;
 #ifdef _XBOX
         unsigned long m_bAutoPaused : 1;
-        unsigned long m_nUnused : 28;
 #else
-        unsigned long m_nUnused : 29;
 #endif
     };
 
@@ -322,7 +318,6 @@ public:
     struct SAutoPauseFlagBits
     {
         unsigned long m_bAutoPaused : 1;
-        unsigned long m_nUnused : 31;
     };
 
     union SAutoPauseFlags

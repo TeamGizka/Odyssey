@@ -30,9 +30,7 @@ struct CSWGuiControlFlags
     unsigned long m_bAttackJustQueued : 1;
     unsigned long m_bEnabled : 1;
 #ifdef _XBOX
-    unsigned long m_nUnused : 29;
 #else
-    unsigned long m_nUnused : 30;
 #endif
 };
 class CSWSCombatRound;

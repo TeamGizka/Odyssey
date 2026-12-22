@@ -622,7 +622,6 @@ public:
 
     BOOL m_bLoopingSoundPlaying;
     unsigned short m_nLoopingSoundId;
-    unsigned char m_aLoopingSoundPadding[2];
 
     BOOL m_bDeadSelectable;
     BOOL m_bLoopingSoundEnabled;
@@ -650,7 +649,6 @@ public:
     unsigned char m_nWayPointState;
     unsigned char m_nLastWayPointSequence;
     unsigned char m_nWayPointSequence;
-    unsigned char m_aWayPointStatePadding[3];
 
     int m_nSpeedRampMode;
     float m_fSpeedFactor;
@@ -710,13 +708,11 @@ public:
     enum { HOSTILE_STATE_HOSTILE = 2 };
     unsigned char m_nReputationToPlayer;
     CResRef m_cConversation;
-    unsigned char m_aResourcePadding[3];
     CSWCSpellCastVisual* m_pSpellCastVisual;
 
     unsigned long m_oidLockTarget;
     CSWCLevelUpStats* m_pStats;
     unsigned short m_nSoundSet;
-    unsigned char m_aSoundSetPadding[2];
 
     BOOL m_bWetFootstep;
 
@@ -766,7 +762,6 @@ public:
     unsigned long m_oidParentCorpse;
 
     unsigned char m_bDriveRunning;
-    unsigned char m_aLookAtStatePadding[3];
     unsigned long m_oidLookAtTarget;
     int m_nAttackAnimationOverride;
     CallBack* m_apAnimationCallbacks[17];

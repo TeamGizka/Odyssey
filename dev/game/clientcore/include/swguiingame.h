@@ -113,7 +113,6 @@ public:
     static const unsigned long STRREF_NET_DARK_SHIFT = 0xbb3e;
     CStatusSummary m_cStatusSummary;
     unsigned int m_bWasPaused : 1;
-    unsigned int m_nStatusFlagsUnused : 31;
 #ifdef _XBOX
     CSWGuiLabel m_lblA; CSWGuiLabel m_lblOk;
 #else
@@ -335,7 +334,6 @@ public:
 
     unsigned long m_bRestoreSelection : 1;
     unsigned long m_bUpdateUseItem : 1;
-    unsigned long m_nInventoryFlagsUnused : 29;
 };
 #endif
 
@@ -361,7 +359,6 @@ public:
 
     int m_nEntryIndex;
     unsigned long m_bEncouraged : 1;
-    unsigned long m_nEncouragedFlagsUnused : 31;
 };
 
 class CSWGuiInGameJournal : public CSWGuiPanel

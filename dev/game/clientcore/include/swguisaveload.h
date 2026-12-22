@@ -22,7 +22,6 @@ public:
 
     unsigned long m_bSaveMode : 1;
     unsigned long m_bExitToMainMenu : 1;
-    unsigned long m_nFlagsUnused : 30;
     int m_nMaxSaveGame;
 
     CExoString m_sResourceDirectory;
@@ -229,7 +228,6 @@ public:
     unsigned char m_nTimeMonth;
     unsigned char m_nTimeDay;
     unsigned char m_nTimeHour;
-    unsigned char m_nUnknown47;
     unsigned short m_nTimeMinute;
     unsigned short m_nTimeSecond;
     unsigned short m_nTimeMillisecond;
