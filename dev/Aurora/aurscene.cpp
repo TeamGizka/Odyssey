@@ -4064,10 +4064,9 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
     }
     for (i = 0; i < lstShadowed.m_nCount; i++)
     {
-        Gob* pGob = new Gob(lstShadowed.m_pList[i]->TranslateNodeName());
-        pRoom->m_lstShadowedGobs.m_pList[i] = pGob;
-        pGob->m_pModel = pModel;
-        pModel->AddRef(pGob);
+        pRoom->m_lstShadowedGobs.m_pList[i] = new Gob(lstShadowed.m_pList[i]->TranslateNodeName());
+        pRoom->m_lstShadowedGobs.m_pList[i]->m_pModel = pModel;
+        pModel->AddRef(pRoom->m_lstShadowedGobs.m_pList[i]);
     }
     LoadRoom(pRoom, pModel, pRootPart, this, pRoom->m_lstNonShadowedGobs, lstNonShadowed, pRoom->m_lstShadowedGobs,
              lstShadowed);
