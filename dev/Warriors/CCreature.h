@@ -537,6 +537,7 @@ public:
     int m_nCurrentStyleIndex;           // +1412
     int m_nCombatState;                 // +1416
     CTargetingSystem m_cTargetingSystem; // +1420
+    CTargetingSystem* GetTargetingSystem() { return &m_cTargetingSystem; }
     unsigned int m_nCombatModeState;              // +1464
     unsigned int m_nCombatModeTarget;             // +1468
     unsigned long m_nCombatModeTimer;    // +1472
@@ -640,7 +641,6 @@ inline int CCreature::GetChi() { return (int)m_fChi; }
 inline int CCreature::GetDrunk() { return (int)m_fDrunk; }
 // PC 0x00404E40
 inline int CCreature::GetHealth() { return (int)m_fHealth; }
-//
 //
 //
 //

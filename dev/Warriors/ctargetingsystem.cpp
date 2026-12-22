@@ -489,7 +489,7 @@ void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, int bForce)
             }
             if (pTarget->AsCCreature())
             {
-                CTargetingSystem* pTargetingSystem = &pTarget->AsCCreature()->m_cTargetingSystem;
+                CTargetingSystem* pTargetingSystem = pTarget->AsCCreature()->GetTargetingSystem();
                 pTargetingSystem->CheckForChangesInStatus();
                 pTargetingSystem->m_nReserved20 = 0;
                 pTargetingSystem->m_nReserved12 = 1;
@@ -506,7 +506,7 @@ void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, int bForce)
                 {
                     if (pPrevious->AsCCreature()->m_cTargetingSystem.m_nReserved20 == 0)
                     {
-                        pPrevious->AsCCreature()->m_cTargetingSystem.SetHasCombatCookie(m_pCreature->m_oidSelf);
+                        pPrevious->AsCCreature()->GetTargetingSystem()->SetHasCombatCookie(m_pCreature->m_oidSelf);
                     }
                     pPrevious->AsCCreature()->m_cTargetingSystem.m_nReserved12 = 0;
                 }
@@ -524,8 +524,8 @@ void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, int bForce)
                 cProgressBar.SetHook(pTarget->AsCCreature()->GetAppearance()->GetFloatyHook());
                 cProgressBar.m_nMaximum = pTarget->AsCCreature()->GetHealthBase();
             }
-            CPlayerCreature* pPlayer = m_pCreature->AsCPlayerCreature();
-            pPlayer->m_nTargetFloaty = CFloatyManager().AddElementManaged(cProgressBar);
+            unsigned int nFloaty = CFloatyManager().AddElementManaged(cProgressBar);
+            m_pCreature->AsCPlayerCreature()->m_nTargetFloaty = nFloaty;
         }
     }
     else
