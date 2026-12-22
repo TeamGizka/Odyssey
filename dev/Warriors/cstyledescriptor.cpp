@@ -29,9 +29,11 @@ void CStyleDescriptorSimple::Init(unsigned int nStyle, unsigned char nLevel, uns
     m_nStyle = nStyle;
     m_nType = nType;
     m_nLevel = 1;
-    m_cAdvanceInfo.Clear();
-    m_cLevelInfo.Clear();
-    m_cAdvanceInfo.Clear();
+    CStyleAdvanceInfo& cAdvanceInfo = m_cAdvanceInfo;
+    cAdvanceInfo.Clear();
+    CStyleLevelInfo& cLevelInfo = m_cLevelInfo;
+    cLevelInfo.Clear();
+    cAdvanceInfo.Clear();
     m_fHealthMod = 1.0f;
     m_fChiMod = 1.0f;
     m_fFocusMod = 1.0f;
@@ -286,8 +288,6 @@ BOOL CStyleDescriptor::LoadWeaponDefinition()
     return TRUE;
 }
 
-//
-//
 //
 //
 //
