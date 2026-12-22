@@ -647,14 +647,15 @@ void CAppBase::HideLoad(float fTime, int bFadeIn, int bShowLoadScreen)
 void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, int bUnused)
 {
     float fTimeRate = 1.0f;
-    if (g_pAppBase->m_oidFocusCreature != CObjectId::INVALID_OID)
+    if (g_pAppBase->m_oidFocusCreature != CObjectId::INVALID_ID)
         fTimeRate = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetFocusCreature())->AsCCreature()->m_cFocus.m_fTimeFactor;
+    unsigned __int64 nWorldTimeChange = nTimeChange;
     if (fTimeRate != 1.0f)
-        nTimeChange = nTimeChange * (unsigned __int64)(fTimeRate * WORLD_TIME_SCALE) / WORLD_TIME_SCALE;
+        nWorldTimeChange = nWorldTimeChange * (unsigned __int64)(fTimeRate * WORLD_TIME_SCALE) / WORLD_TIME_SCALE;
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
-    nTimeChange += g_pAppBase->GetGameTimer()->GetSnapshotTime();
-    g_pAppBase->GetGameTimer()->GetWorldTimeFromSnapshotTime(nTimeChange, &nCalendarDay, &nTimeOfDay);
+    unsigned __int64 nWorldTime = g_pAppBase->GetGameTimer()->GetSnapshotTime() + nWorldTimeChange;
+    g_pAppBase->GetGameTimer()->GetWorldTimeFromSnapshotTime(nWorldTime, &nCalendarDay, &nTimeOfDay);
     g_pAppBase->GetGameTimer()->SetWorldTime(nCalendarDay, nTimeOfDay, bUnused);
 }
 
@@ -923,7 +924,6 @@ int CAppBase::RequestCacheList(const CExoString& sList, int* pNumRequested)
     return 0;
 }
 
-//
 //
 //
 //
