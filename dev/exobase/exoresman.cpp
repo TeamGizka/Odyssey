@@ -5881,8 +5881,8 @@ void CExoResMan::RemoveRimsToBeRemoved()
 {
     for (int i = m_aRimsToBeRemoved.num - 1; i >= 0; i--)
     {
-        CExoKeyTable* pTable = GetRimKeyTable(m_aRimsToBeRemoved[i]);
-
+        CExoString& sRim = m_aRimsToBeRemoved[i];
+        CExoKeyTable* pTable = GetRimKeyTable(sRim);
         if (pTable == NULL || pTable->m_nReferenceCount == 0)
         {
             if (RemoveResourceImageFile(m_aRimsToBeRemoved[i]) > 0 &&

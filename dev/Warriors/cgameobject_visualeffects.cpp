@@ -328,36 +328,33 @@ BOOL CGameObject_VisualEffects::Destroy(unsigned short nVisualEffect)
 void CGameObject_VisualEffects::UpdateVisualEffectsList()
 {
     CExoLinkedListNode* pPosition = m_lVisualEffects.GetHeadPos();
-    if (pPosition)
+    CVisualEffect* pEffect = (CVisualEffect*)m_lVisualEffects.GetHead();
+    while (pEffect)
     {
-        CVisualEffect* pEffect = (CVisualEffect*)pPosition->m_pData;
-        while (pEffect)
+        pEffect->Update();
+        ActivateHardCodedVisualWithHighestPriority(pEffect->m_nHardCodedEffectClass, pEffect);
+        if (pEffect->IsDone())
         {
-            pEffect->Update();
-            ActivateHardCodedVisualWithHighestPriority(pEffect->m_nHardCodedEffectClass, pEffect);
-            if (pEffect->IsDone())
+            if (!pEffect->m_bHasDuration)
             {
-                if (!pEffect->m_bHasDuration)
-                {
-                    DetachVisualEffectsMatchingHardCodedClass(pEffect);
-                    ActivateHardCodedVisualWithHighestPriority(pEffect->m_nHardCodedEffectClass, pEffect);
-                }
-                CExoLinkedListNode* pNext = pPosition;
-                CVisualEffect* pNextEffect = (CVisualEffect*)m_lVisualEffects.GetNext(pNext);
-                m_lVisualEffects.Remove(pPosition);
-                delete pEffect;
-                pEffect = pNextEffect;
-                pPosition = pNext;
+                DetachVisualEffectsMatchingHardCodedClass(pEffect);
+                ActivateHardCodedVisualWithHighestPriority(pEffect->m_nHardCodedEffectClass, pEffect);
             }
-            else
+            CExoLinkedListNode* pNext = pPosition;
+            CVisualEffect* pNextEffect = (CVisualEffect*)m_lVisualEffects.GetNext(pNext);
+            m_lVisualEffects.Remove(pPosition);
+            delete pEffect;
+            pEffect = pNextEffect;
+            pPosition = pNext;
+        }
+        else
+        {
+            if (g_pAppBase->m_bCombatPaused && pEffect->m_nVisualEffect == VFX_PAUSED_SELECTION)
             {
-                if (g_pAppBase->m_bCombatPaused && pEffect->m_nVisualEffect == VFX_PAUSED_SELECTION)
-                {
-                    pEffect->m_pModel->SetForceAnimate(true);
-                    pEffect->m_pModel->AnimateExternal(g_pAppBase->m_fFrameTime);
-                }
-                pEffect = (CVisualEffect*)m_lVisualEffects.GetNext(pPosition);
+                pEffect->m_pModel->SetForceAnimate(true);
+                pEffect->m_pModel->AnimateExternal(g_pAppBase->m_fFrameTime);
             }
+            pEffect = (CVisualEffect*)m_lVisualEffects.GetNext(pPosition);
         }
     }
 }
