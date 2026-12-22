@@ -201,7 +201,7 @@ void CPanelOptions::OnControlSelect(CGuiControl* pControl, long nParam)
 {
     if (nParam > 0 && pControl->AsButton() != NULL)
     {
-        if (pControl == &m_btnAccept)
+        if (pControl == &m_btnBack)
         {
             if (m_pManager->AsWarriorsManager()->m_bGameSceneSaved)
             {
@@ -241,7 +241,7 @@ void CPanelOptions::OnListUp(CGuiControl* pControl, long nParam)
     if (nParam == 1 || nParam == 3)
     {
         m_bPassInputToControl = FALSE;
-        if (pControl == &m_btnAccept)
+        if (pControl == &m_btnBack)
         {
             if (nParam == 1)
             {
@@ -253,7 +253,7 @@ void CPanelOptions::OnListUp(CGuiControl* pControl, long nParam)
         {
             if (nParam == 1)
             {
-                SetActiveControl(&m_btnAccept, FALSE);
+                SetActiveControl(&m_btnBack, FALSE);
             }
         }
         else
@@ -269,7 +269,7 @@ void CPanelOptions::OnListDown(CGuiControl* pControl, long nParam)
     if (nParam == -1 || nParam == -3)
     {
         m_bPassInputToControl = FALSE;
-        if (pControl == &m_btnAccept)
+        if (pControl == &m_btnBack)
         {
             if (nParam == -1)
             {
@@ -281,7 +281,7 @@ void CPanelOptions::OnListDown(CGuiControl* pControl, long nParam)
         {
             if (nParam == -1)
             {
-                SetActiveControl(&m_btnAccept, FALSE);
+                SetActiveControl(&m_btnBack, FALSE);
             }
         }
         else

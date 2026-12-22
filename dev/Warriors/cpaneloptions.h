@@ -40,8 +40,8 @@ public:
     static const unsigned int aDescStrRefOptions[NUM_OPTIONS_BUTTONS];
     static int iLastKnownIndex;
 
-    CGuiButton m_btnBack;                   // +212
-    CGuiButton m_btnAccept;                 // +920
+    CGuiButton m_btnAccept;                 // +212
+    CGuiButton m_btnBack;                   // +920
     CGuiLabel m_lblTitle;                   // +1628
     CGuiListBox m_lbOptions;                // +2124
     CGuiLabel m_lblDescription;             // +3480
