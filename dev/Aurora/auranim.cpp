@@ -2774,20 +2774,27 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
     {
         return false;
     }
+    bool bFound = false;
     if (pAnimationRoot == pModel->m_pRootNode)
+    {
+        bFound = true;
+    }
+    else
+    {
+        for (Part* pParent = pStartPart; pParent != 0; pParent = pParent->m_pParent)
+        {
+            if (pParent->m_pNode == pAnimationRoot)
+            {
+                bFound = true;
+                break;
+            }
+        }
+    }
+    if (bFound)
     {
         *ppRootPart = pStartPart;
         *ppRootNode = pStartNode;
         return true;
-    }
-    for (Part* pParent = pStartPart; pParent != 0; pParent = pParent->m_pParent)
-    {
-        if (pParent->m_pNode == pAnimationRoot)
-        {
-            *ppRootPart = pStartPart;
-            *ppRootNode = pStartNode;
-            return true;
-        }
     }
 
     List<int> lstPath;
