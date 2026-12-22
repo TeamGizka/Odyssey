@@ -163,7 +163,7 @@ CSWSWaypoint::~CSWSWaypoint()
 }
 // PC 0x0056FAC0 GOG 0x0056FBF0 Xbox 0x00281620
 void CSWSWaypoint::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                             BOOL bLoadingGame)
+                             BOOL bRunScripts)
 {
     RemoveFromArea();
 
@@ -173,6 +173,6 @@ void CSWSWaypoint::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
         SetArea(pArea);
         Vector vPosition(fX, fY, fZ);
         SetPosition(vPosition, FALSE, TRUE, FALSE);
-        GetArea()->AddObjectToArea(m_nId, bLoadingGame);
+        GetArea()->AddObjectToArea(m_nId, bRunScripts);
     }
 }

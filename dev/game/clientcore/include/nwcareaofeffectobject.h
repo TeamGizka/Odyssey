@@ -43,9 +43,9 @@ public:
     virtual void UnloadModel(unsigned char nModel);
     virtual void UnloadModel();
     virtual void SetPosition(const Vector& vPosition);
-    virtual BOOL SetEnvMap(unsigned char nModel, int nType, int nFlags,
+    virtual BOOL SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
                            const CResRef& cEnvMap);
-    virtual int SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap);
+    virtual int SetEnvMap(int nType, BOOL bRemember, const CResRef& cEnvMap);
 
     void ResetTimer(int nIndex);
     int LoadEffect(unsigned long nAreaEffectId);

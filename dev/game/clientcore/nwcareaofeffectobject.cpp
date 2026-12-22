@@ -615,7 +615,7 @@ void CSWCAreaOfEffectObject::SetMoveTimer(unsigned long nTime,
     }
 }
 // PC 0x00747340 GOG 0x007471E0 Xbox 0x00125120
-int CSWCAreaOfEffectObject::SetEnvMap(int nType, int nFlags,
+int CSWCAreaOfEffectObject::SetEnvMap(int nType, BOOL bRemember,
                                      const CResRef& cEnvMap)
 {
     CExoString sEnvMap;
@@ -649,13 +649,13 @@ int CSWCAreaOfEffectObject::SetEnvMap(int nType, int nFlags,
     for (int i = 0; i < m_nNumInstances; i++)
     {
         CResRef cMap(sEnvMap);
-        m_pAnimBase[i].SetEnvMap(nType, nFlags, cMap);
+        m_pAnimBase[i].SetEnvMap(nType, bRemember, cMap);
     }
     return 1;
 }
 // PC 0x007474A0 GOG 0x00747340 Xbox 0x00125240
 BOOL CSWCAreaOfEffectObject::SetEnvMap(unsigned char nModel, int nType,
-                                     int nFlags, const CResRef& cEnvMap)
+                                     BOOL bRemember, const CResRef& cEnvMap)
 {
     CExoString sEnvMap;
 
@@ -684,7 +684,7 @@ BOOL CSWCAreaOfEffectObject::SetEnvMap(unsigned char nModel, int nType,
     for (int i = 0; i < m_nNumInstances; i++)
     {
         CResRef cMap(sEnvMap);
-        m_pAnimBase[i].SetEnvMap(nType, nFlags, cMap);
+        m_pAnimBase[i].SetEnvMap(nType, bRemember, cMap);
     }
     return TRUE;
 }

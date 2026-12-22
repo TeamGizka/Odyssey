@@ -59,23 +59,23 @@ BOOL CSWCAnimBaseHeadWield::LoadModel(const CResRef& sModel,
 // PC 0x006F3880 GOG 0x006F3460 Xbox 0x000C2350
 BOOL CSWCAnimBaseHeadWield::ReplaceTexture(unsigned char nModel,
                                            const CResRef& sOld,
-                                           const CResRef& sNew, int nFlags)
+                                           const CResRef& sNew, BOOL bRemember)
 {
     switch (nModel)
     {
     case 0xFE:
-        return CSWCAnimBaseHead::ReplaceTexture(nModel, sOld, sNew, nFlags);
+        return CSWCAnimBaseHead::ReplaceTexture(nModel, sOld, sNew, bRemember);
     case 0xFF:
-        return CSWCAnimBaseTW::ReplaceTexture(nModel, sOld, sNew, nFlags);
+        return CSWCAnimBaseTW::ReplaceTexture(nModel, sOld, sNew, bRemember);
     }
     return FALSE;
 }
 // PC 0x006F38C0 GOG 0x006F34A0 Xbox 0x000C2390
 BOOL CSWCAnimBaseHeadWield::ReplaceTexture(const CResRef& sOld,
-                                           const CResRef& sNew, int nFlags)
+                                           const CResRef& sNew, BOOL bRemember)
 {
-    return CSWCAnimBaseTW::ReplaceTexture(sOld, sNew, nFlags) &&
-           CSWCAnimBaseHead::ReplaceTexture(sOld, sNew, nFlags);
+    return CSWCAnimBaseTW::ReplaceTexture(sOld, sNew, bRemember) &&
+           CSWCAnimBaseHead::ReplaceTexture(sOld, sNew, bRemember);
 }
 // PC 0x006F3920 GOG 0x006F3500 Xbox 0x000C23F0
 BOOL CSWCAnimBaseHeadWield::ReplaceTexture(unsigned char nModel,
@@ -83,19 +83,19 @@ BOOL CSWCAnimBaseHeadWield::ReplaceTexture(unsigned char nModel,
                                            const CResRef& sNew,
                                            unsigned long nColor,
                                            unsigned short* pnPalette,
-                                           int nPaletteSize,
-                                           unsigned long nFlags)
+                                           BOOL bRemember,
+                                           unsigned long nOffset)
 {
     switch (nModel)
     {
     case 0xFE:
         CSWCAnimBaseHead::ReplaceTexture(nModel, sOld, sNew, nColor,
-                                         pnPalette, nPaletteSize, nFlags);
+                                         pnPalette, bRemember, nOffset);
         break;
     case 0xFF:
         return CSWCAnimBaseTW::ReplaceTexture(nModel, sOld, sNew, nColor,
-                                              pnPalette, nPaletteSize,
-                                              nFlags);
+                                              pnPalette, bRemember,
+                                              nOffset);
     }
     return FALSE;
 }
@@ -104,13 +104,13 @@ BOOL CSWCAnimBaseHeadWield::ReplaceTexture(const CResRef& sOld,
                                            const CResRef& sNew,
                                            unsigned long nColor,
                                            unsigned short* pnPalette,
-                                           int nPaletteSize,
-                                           unsigned long nFlags)
+                                           BOOL bRemember,
+                                           unsigned long nOffset)
 {
     return CSWCAnimBaseTW::ReplaceTexture(sOld, sNew, nColor, pnPalette,
-                                          nPaletteSize, nFlags) &&
+                                          bRemember, nOffset) &&
            CSWCAnimBaseHead::ReplaceTexture(sOld, sNew, nColor, pnPalette,
-                                            nPaletteSize, nFlags);
+                                            bRemember, nOffset);
 }
 // PC 0x006F3A00 GOG 0x006F35E0
 BOOL CSWCAnimBaseHeadWield::RestoreTexture()
@@ -200,23 +200,23 @@ void CSWCAnimBaseHeadWield::SetWieldLimited(BOOL bLimited)
     CSWCAnimBaseWield::SetWieldLimited(bLimited);
 }
 // PC 0x006F3C00 GOG 0x006F36B0 Xbox 0x000C25A0
-BOOL CSWCAnimBaseHeadWield::SetEnvMap(int nType, int nFlags,
+BOOL CSWCAnimBaseHeadWield::SetEnvMap(int nType, BOOL bRemember,
                                       const CResRef& sMap)
 {
-    return CSWCAnimBaseTW::SetEnvMap(nType, nFlags, sMap) &&
-           CSWCAnimBaseHead::SetEnvMap(nType, nFlags, sMap);
+    return CSWCAnimBaseTW::SetEnvMap(nType, bRemember, sMap) &&
+           CSWCAnimBaseHead::SetEnvMap(nType, bRemember, sMap);
 }
 // PC 0x006F3C60 GOG 0x006F3710 Xbox 0x000C2600
 BOOL CSWCAnimBaseHeadWield::SetEnvMap(unsigned char nModel, int nType,
-                                      int nFlags, const CResRef& sMap)
+                                      BOOL bRemember, const CResRef& sMap)
 {
     if (nModel == 0xFE)
     {
-        return CSWCAnimBaseHead::SetEnvMap(nModel, nType, nFlags, sMap);
+        return CSWCAnimBaseHead::SetEnvMap(nModel, nType, bRemember, sMap);
     }
     else
     {
-        return CSWCAnimBaseTW::SetEnvMap(nModel, nType, nFlags, sMap);
+        return CSWCAnimBaseTW::SetEnvMap(nModel, nType, bRemember, sMap);
     }
 }
 // PC 0x006F3CA0 GOG 0x006F3750 Xbox 0x000C2640

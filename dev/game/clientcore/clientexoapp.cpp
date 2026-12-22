@@ -68,10 +68,10 @@ void CClientExoApp::DestroyWorldJournal()
     m_pcExoAppInternal->DestroyWorldJournal();
 }
 // PC 0x00638570 GOG 0x00638460 Xbox 0x0001A200
-void CClientExoApp::JournalUpdated(BOOL nType, BOOL nIndex,
+void CClientExoApp::JournalUpdated(BOOL bFromServer, BOOL bActive,
                                    const CExoString& sName)
 {
-    m_pcExoAppInternal->JournalUpdated(nType, nIndex, sName);
+    m_pcExoAppInternal->JournalUpdated(bFromServer, bActive, sName);
 }
 // PC 0x00638580 GOG 0x00638470 Xbox 0x0001A210
 BOOL CClientExoApp::GetObjectName(OBJECT_ID oidObject, CExoString& sName)
@@ -96,10 +96,10 @@ void CClientExoApp::AddFeedbackMessage(unsigned short nType,
 // PC 0x00638640 GOG 0x00638530 Xbox 0x0001A290
 void CClientExoApp::SetCharacterFile(unsigned long nDataSize,
                                      unsigned char* pCharacterData,
-                                     BOOL nCharacterFileId)
+                                     BOOL bSubDir)
 {
     m_pcExoAppInternal->SetCharacterFile(nDataSize, pCharacterData,
-                                       nCharacterFileId);
+                                       bSubDir);
 }
 // PC 0x00638650 GOG 0x00638540 Xbox 0x0001A2A0
 void CClientExoApp::DisplayMainMenu(BOOL bScanContent)
@@ -316,9 +316,9 @@ void CClientExoApp::ReprocessExclusionList()
     m_pcExoAppInternal->ReprocessExclusionList();
 }
 // PC 0x006388B0 GOG 0x006387A0 Xbox 0x0001A4D0
-CWorldTimer* CClientExoApp::GetActiveTimer(OBJECT_ID nTimer)
+CWorldTimer* CClientExoApp::GetActiveTimer(OBJECT_ID oidObject)
 {
-    return m_pcExoAppInternal->GetActiveTimer(nTimer);
+    return m_pcExoAppInternal->GetActiveTimer(oidObject);
 }
 
 // Dead code: not in the PC executable
@@ -547,11 +547,11 @@ BOOL CClientExoApp::GetViewTriggers()
     return m_pcExoAppInternal->GetViewTriggers();
 }
 #ifndef _XBOX
-int CClientExoApp::StartServices(int nServices, const CExoString& sModule,  // PC 0x00638AB0 GOG 0x006389A0
+int CClientExoApp::StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,  // PC 0x00638AB0 GOG 0x006389A0
                                  const CExoString& sLoadMusic,
                                  const CExoString& sLoadScreen, unsigned long nPlayerId)
 {
-    return m_pcExoAppInternal->StartServices(nServices, sModule, sLoadMusic, sLoadScreen,
+    return m_pcExoAppInternal->StartServices(bPlayLoadMusic, sModule, sLoadMusic, sLoadScreen,
                                              nPlayerId);
 }
 #endif
@@ -658,19 +658,19 @@ CResRef CClientExoApp::GetItemDropSound(unsigned char nType)
 // PC 0x00638BC0 GOG 0x00638AB0 Xbox 0x0001A750
 BOOL CClientExoApp::GetLoadBarState()
 {
-    return m_pcExoAppInternal->m_nLoadBarState;
+    return m_pcExoAppInternal->m_bLoadBarState;
 }
 
 // Dead code: not in the PC executable
 void CClientExoApp::SetEndMovie(const CExoString& sMovie)
 {
-    m_pcExoAppInternal->m_sTexturePack = sMovie;
+    m_pcExoAppInternal->m_sEndMovie = sMovie;
 }
 
 // Dead code: not in the PC executable
 CExoString CClientExoApp::GetEndMovie()
 {
-    return m_pcExoAppInternal->m_sTexturePack;
+    return m_pcExoAppInternal->m_sEndMovie;
 }
 
 // Dead code: not in the PC executable
@@ -946,9 +946,9 @@ void CClientExoApp::ResetDriveAcceleration()
 }
 // PC 0x00638E10 GOG 0x00638D10 Xbox 0x0001A960
 void CClientExoApp::BarkString(OBJECT_ID oidObject, const CExoString& sText,
-                              const CResRef& cSound, int nFlags)
+                              const CResRef& cSound, BOOL bForceVisible)
 {
-    m_pcExoAppInternal->BarkString(oidObject, sText, cSound, nFlags);
+    m_pcExoAppInternal->BarkString(oidObject, sText, cSound, bForceVisible);
 }
 // PC 0x00638E20 GOG 0x00638D20 Xbox 0x0001A970
 int CClientExoApp::IsSoundPlayingInDialog()
@@ -1267,10 +1267,10 @@ void CClientExoApp::DelayNextEnemyAutoPause()
     m_pcExoAppInternal->DelayNextEnemyAutoPause();
 }
 // PC 0x006391A0 GOG 0x006390A0 Xbox 0x0001ACE0
-int CClientExoApp::ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID nX,
-                                      OBJECT_ID nY, unsigned long nActionParam)
+int CClientExoApp::ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID oidInstigator,
+                                      OBJECT_ID oidTarget, unsigned long nActionParam)
 {
-    return m_pcExoAppInternal->ShowTutorialWindow(nTutorial, nX, nY, nActionParam);
+    return m_pcExoAppInternal->ShowTutorialWindow(nTutorial, oidInstigator, oidTarget, nActionParam);
 }
 // PC 0x006391B0 GOG 0x006390B0 Xbox 0x0001ACF0
 int CClientExoApp::ClearCachedCreatures(CSWCCreature* pCreature)
@@ -1696,10 +1696,10 @@ void CClientExoApp::SetMissingFilePending(BOOL bPending)  // Xbox 0x0001AFC0
 
 #ifdef _XBOX
 
-void CClientExoApp::StartServices(int nServices, const CExoString& sModule,  // Xbox 0x0001A680
+void CClientExoApp::StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,  // Xbox 0x0001A680
                                   const CExoString& sLoadMusic,
                                   const CExoString& sLoadScreen, unsigned long nPlayerId)
 {
-    m_pcExoAppInternal->StartServices(nServices, sModule, sLoadMusic, sLoadScreen, nPlayerId);
+    m_pcExoAppInternal->StartServices(bPlayLoadMusic, sModule, sLoadMusic, sLoadScreen, nPlayerId);
 }
 #endif

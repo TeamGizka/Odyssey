@@ -272,9 +272,9 @@ template <> void CExoArrayList<CSWGuiFloatyText*>::DelIndex(int nIndex)
     }
 }
 // PC 0x006DCFD0 GOG 0x006DD3E0 Xbox 0x000F0750
-void CSWGuiButtonToggle::SetToggled(BOOL bToggled)
+void CSWGuiButtonToggle::SetSelected(BOOL bSelected)
 {
-    m_bIsSelected = bToggled;
+    m_bIsSelected = bSelected;
 }
 
 #ifndef _XBOX

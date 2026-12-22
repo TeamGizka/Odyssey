@@ -1187,7 +1187,7 @@ void CSWSCreatureStats::UpdateCombatInformation()
     else
         m_pCombatInformation->SetRightEquipped(OBJECT_INVALID);
 
-    if (m_pCombatInformation->m_nOffHandWeaponEquipped == 1)
+    if (m_pCombatInformation->m_bOffHandWeaponEquipped == 1)
     {
         m_pCombatInformation->SetOffHandAttackMod(GetMeleeAttackBonus(TRUE, FALSE, FALSE, FALSE));
         m_pCombatInformation->SetOffHandDamageMod(GetMeleeDamageBonus(TRUE));
@@ -2228,12 +2228,12 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
     BOOL bNPCToPC = FALSE;
     if (pTarget != NULL && pTarget->AsSWSCreature() != NULL)
     {
-        if (GetIsPC() == TRUE && pTarget->AsSWSCreature()->GetIsPC() == 0)
+        if (GetIsPC() == TRUE && pTarget->AsSWSCreature()->GetPlayerCharacter() == 0)
         {
             bPCToNPC = TRUE;
             nDifficulty = g_pAppManager->GetServerExoApp()->GetDifficultyOption(CSWRules::DIFFICULTY_PC_DAMAGE);
         }
-        else if (!GetIsPC() && pTarget->AsSWSCreature()->GetIsPC() == 1)
+        else if (!GetIsPC() && pTarget->AsSWSCreature()->GetPlayerCharacter() == 1)
         {
             bNPCToPC = TRUE;
             nDifficulty = g_pAppManager->GetServerExoApp()->GetDifficultyOption(CSWRules::DIFFICULTY_NPC_DAMAGE);
@@ -7137,14 +7137,14 @@ int CSWSCreatureStats::GetUnarmedDamageRoll(CSWSObject* pTarget)
     if (pTarget != NULL && pTarget->AsSWSCreature() != NULL)
     {
         if (GetIsPC() == TRUE &&
-            pTarget->AsSWSCreature()->GetIsPC() == FALSE)
+            pTarget->AsSWSCreature()->GetPlayerCharacter() == FALSE)
         {
             bPCToNPC = TRUE;
             nDifficulty = g_pAppManager->GetServerExoApp()->GetDifficultyOption(
                 CSWRules::DIFFICULTY_PC_DAMAGE);
         }
         else if (!m_bIsPC &&
-                 pTarget->AsSWSCreature()->GetIsPC() == TRUE)
+                 pTarget->AsSWSCreature()->GetPlayerCharacter() == TRUE)
         {
             bNPCToPC = TRUE;
             nDifficulty = g_pAppManager->GetServerExoApp()->GetDifficultyOption(

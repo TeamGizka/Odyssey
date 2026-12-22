@@ -594,10 +594,10 @@ int CVirtualMachineInternal::ReadScriptFile(CExoString* psScript)  // PC 0x0061D
 int CVirtualMachineInternal::SetUpScriptSituation(  // PC 0x0061E030 GOG 0x0061E000 Xbox 0x0016BB50
     CVirtualMachineScript* pScript)
 {
-    int nCRC;
+    BOOL bLoaded;
     int nResult;
 
-    nCRC = pScript->m_bLoaded;
+    bLoaded = pScript->m_bLoaded;
     if (pScript->m_pCode == NULL)
     {
         nResult = ReadScriptFile(&pScript->m_sName);
@@ -606,7 +606,7 @@ int CVirtualMachineInternal::SetUpScriptSituation(  // PC 0x0061E030 GOG 0x0061E
             return nResult;
         }
 
-        nCRC = 0;
+        bLoaded = 0;
     }
     else
     {
@@ -618,7 +618,7 @@ int CVirtualMachineInternal::SetUpScriptSituation(  // PC 0x0061E030 GOG 0x0061E
         }
     }
 
-    m_aScripts[m_nCurrentScript].m_bLoaded = nCRC;
+    m_aScripts[m_nCurrentScript].m_bLoaded = bLoaded;
     m_aScripts[m_nCurrentScript].m_sName = pScript->m_sName;
     m_aScripts[m_nCurrentScript].m_pStack = pScript->m_pStack;
     m_aScripts[m_nCurrentScript].m_nStackSize = pScript->m_nStackSize;

@@ -540,7 +540,7 @@ public:
     }
 
     void Load(CResGFF* pGFF, CResStruct& cStruct);
-    void SetToggled(BOOL bToggled);
+    void SetSelected(BOOL bSelected);
     virtual void Initialize(const CSWGuiExtent& cExtent,
                             CSWGuiButtonToggle* pProto);
 

@@ -88,13 +88,13 @@ void CSWSSoundObject::Save(CResGFF* pRes, CResStruct* pStruct)
     }
 }
 // PC 0x0056FE90 GOG 0x0056FFC0 Xbox 0x00281990
-void CSWSSoundObject::AddToArea(CSWSArea* pArea, BOOL bLoadingGame)
+void CSWSSoundObject::AddToArea(CSWSArea* pArea, BOOL bRunScripts)
 {
     RemoveFromArea();
     if (pArea != NULL)
     {
         SetArea(pArea);
-        pArea->AddObjectToArea(m_nId, bLoadingGame);
+        pArea->AddObjectToArea(m_nId, bRunScripts);
         g_pAppManager->m_pServerExoApp->GetModule()->AddObjectToLookupTable(
             m_sTag, m_nId);
     }

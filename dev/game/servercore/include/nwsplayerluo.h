@@ -216,7 +216,7 @@ public:
     int m_nForm;
     CExoString m_sCreatureTag;
     BOOL m_bDeadSelectable;
-    int m_nAreaWaitState;
+    BOOL m_bPlayerCharacter;
 
     unsigned char m_nStrengthBase;
     unsigned char m_nDexterityBase;
@@ -262,7 +262,7 @@ public:
     unsigned char m_nStealthMode;
     OBJECT_ID m_oidArea;
     Vector m_vPosition;
-    int m_nAreaWaitState;
+    BOOL m_bPlayerCharacter;
     BOOL m_bFreeWill;
     BOOL m_bPartyLeader;
     BOOL m_bSingletonParty;

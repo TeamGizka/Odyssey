@@ -278,7 +278,7 @@ CGuiInGame::CGuiInGame()
     m_fAnimatedCameraTime = 0;
     m_bAnimatedCameraLoaded = FALSE;
     m_bDialogCameraAnimationActive = FALSE;
-    m_oidComputerCameraTarget = 0;
+    m_nComputerCameraWaitFlags = 0;
     m_nDialogAnimations = 0;
     m_nLastDialogAnimations = 0;
     m_nDialogCameraAnimation = CREATURE_ANIMATION_NO_IDLE_FALLBACK;
@@ -2170,7 +2170,7 @@ void CGuiInGame::LoadAmbientTrackForDialog(const CResRef& cAmbientTrack)
     }
 }
 // PC 0x0067F160 GOG 0x0067EF40 Xbox 0x00056430
-void CGuiInGame::SetComputerCameraShot(int nCamera, unsigned long oidTarget,
+void CGuiInGame::SetComputerCameraShot(int nCamera, unsigned long nWaitFlags,
                                      int nVideoEffect)
 {
     if (m_nPlaceableCameras != 0)
@@ -2225,7 +2225,7 @@ void CGuiInGame::SetComputerCameraShot(int nCamera, unsigned long oidTarget,
             else
                 g_pAppManager->GetClientExoApp()->DisableVideoEffect();
         }
-        m_oidComputerCameraTarget = oidTarget;
+        m_nComputerCameraWaitFlags = nWaitFlags;
     }
 }
 // PC 0x0067F430 GOG 0x0067F210 Xbox 0x00056710
@@ -2478,11 +2478,11 @@ void CGuiInGame::SetSWGuiStatus(int nStatus, BOOL bActive)
 // PC 0x0067FA60 GOG 0x0067F840 Xbox 0x00054760
 void CGuiInGame::ShowBarkBubble(OBJECT_ID oidObject,
                                  const CExoString& sText,
-                                 const CResRef& cSound, int nFlags)
+                                 const CResRef& cSound, BOOL bForceVisible)
 {
     if (m_bItemCreateMenuAvailable)
     {
-        m_pBarkBubble->SetBark(oidObject, sText, cSound, nFlags);
+        m_pBarkBubble->SetBark(oidObject, sText, cSound, bForceVisible);
         m_pGuiManager->AddPanel(m_pBarkBubble, 0, TRUE);
     }
 }
@@ -3333,7 +3333,7 @@ void CGuiInGame::LoadCameraModelForDialog(const CResRef& cCameraModel)
     }
 }
 // PC 0x00680850 GOG 0x00680630 Xbox 0x000582B0
-BOOL CGuiInGame::HandleDialogModels(unsigned long oidPlayer,
+BOOL CGuiInGame::HandleDialogModels(unsigned long nPlayerId,
                                   unsigned long nModels,
                                   OBJECT_ID* pObjectIds, CResRef* pModels,
                                   const CResRef& cCameraModel,
@@ -3351,11 +3351,11 @@ BOOL CGuiInGame::HandleDialogModels(unsigned long oidPlayer,
     return TRUE;
 }
 // PC 0x00680930 GOG 0x00680710 Xbox 0x00058390
-BOOL CGuiInGame::HandleDialogReplyChosen(unsigned long oidSpeaker,
+BOOL CGuiInGame::HandleDialogReplyChosen(unsigned long nPlayerId,
                                       unsigned long nReply,
-                                      unsigned long nReplyCount,
+                                      unsigned long nEntry,
                                       const CExoString& sText,
-                                      OBJECT_ID nSound,
+                                      OBJECT_ID oidTokenTarget,
                                       unsigned char nFlags,
                                       BOOL bSelected)
 {
@@ -3833,7 +3833,7 @@ void CGuiInGame::SetShotFromScript(int nCamera, int nVideoEffect)
         {
             if (!m_bShotCameraInitialized)
                 InitializeShotCamera();
-            SetComputerCameraShot(nCamera, m_oidComputerCameraTarget, nVideoEffect);
+            SetComputerCameraShot(nCamera, m_nComputerCameraWaitFlags, nVideoEffect);
             reinterpret_cast<CSWBehaviorCameraDialog*>(
                 g_pAppManager->GetClientExoApp()->GetModule()->GetCamera()->
                     GetBehavior(AUR_BEHAVIOR_CAMERA_DIALOG))->ApplyCameraShot();
@@ -4715,7 +4715,7 @@ void CGuiInGame::AppendToDialogBuffer(const CExoString& sMessage,
 }
 // PC 0x00682FE0 GOG 0x00682DC0 Xbox 0x0005A690
 void CGuiInGame::ShowDialogEntry(const CExoString& sMessage,
-                                 OBJECT_ID oidOwner, OBJECT_ID nFlags)
+                                 OBJECT_ID oidOwner, OBJECT_ID oidSpeaker)
 {
 #ifndef _XBOX
     if (m_nReplies <= 1u)
@@ -6164,7 +6164,7 @@ int CGuiInGame::InitializeDialogAnimationData(unsigned long nAnimations)
 // PC 0x00686900 GOG 0x00686670 Xbox 0x0005A8E0
 void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
                                  float fPitch, float fHeight,
-                                 unsigned long oidTarget, int nVideoEffect)
+                                 unsigned long nWaitFlags, int nVideoEffect)
 {
     if (GUIINGAME_DEBUG)
     {
@@ -6410,7 +6410,7 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
                 g_pAppManager->GetClientExoApp()->DisableVideoEffect();
         }
     }
-    m_oidComputerCameraTarget = oidTarget;
+    m_nComputerCameraWaitFlags = nWaitFlags;
     m_bDialogSoundQueried = FALSE;
 }
 // PC 0x006878E0 GOG 0x00687650 Xbox 0x0005D270
@@ -6853,7 +6853,7 @@ BOOL CGuiInGame::HandleDialogEntry(
     const CExoString& sText, unsigned long nAnimations,
     OBJECT_ID* pAnimationObjects, unsigned short* pAnimations,
     unsigned long nCameraAngle, int nCameraId, float fCameraHeight,
-    float fTargetHeight, unsigned long oidCameraTarget,
+    float fTargetHeight, unsigned long nWaitFlags,
     unsigned short nCameraAnimation, float fFieldOfView, int nVideoEffect,
     unsigned char nFadeType, const Vector& vFadeColor,
     float fFadeDelay, float fFadeLength, BOOL bSoundActive)
@@ -6949,13 +6949,13 @@ BOOL CGuiInGame::HandleDialogEntry(
         {
             InitializeShotCamera();
             UpdateShotCamera(nCameraAngle, nCameraId, fCameraHeight,
-                             fTargetHeight, oidCameraTarget, nVideoEffect);
+                             fTargetHeight, nWaitFlags, nVideoEffect);
         }
     }
     else if (nCameraAngle == DIALOG_SHOT_COMPUTER)
     {
         InitializeShotCamera();
-        SetComputerCameraShot(nCameraId, oidCameraTarget, nVideoEffect);
+        SetComputerCameraShot(nCameraId, nWaitFlags, nVideoEffect);
         reinterpret_cast<CSWBehaviorCameraDialog*>(
             g_pAppManager->GetClientExoApp()->GetModule()->GetCamera()->
                 GetBehavior(AUR_BEHAVIOR_CAMERA_DIALOG))->ApplyCameraShot();
@@ -7361,7 +7361,7 @@ void CGuiInGame::ShowDialogReplies(unsigned long nStartIndex,
 }
 // PC 0x00689AC0 GOG 0x00689830 Xbox 0x0005DE90
 BOOL CGuiInGame::HandleDialogReplies(
-    unsigned long oidPlayer, OBJECT_ID oidSpeaker,
+    unsigned long nPlayerId, OBJECT_ID oidSpeaker,
     unsigned char nComputerType, CExoString* psText,
     unsigned long* pnReplyIndex, OBJECT_ID* poidListener,
     unsigned long* pnCameraAngle, int* pnCameraId, float* pfCameraHeight,

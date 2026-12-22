@@ -604,18 +604,18 @@ void CExoSoundInternal::SetMusicVolume(float fVolume, int nTemporary,
     }
 }
 // PC 0x00622650 GOG 0x00622620 Xbox 0x00161660
-void CExoSoundInternal::SetSoundEffectVolume(float fVolume, BOOL nTemporary)
+void CExoSoundInternal::SetSoundEffectVolume(float fVolume, BOOL bFade)
 {
-    if (nTemporary == 0)
+    if (bFade == 0)
     {
         m_fSoundEffectVolume = fVolume;
     }
     m_fTempSoundEffectVolume = fVolume;
 }
 // PC 0x00622670 GOG 0x00622640 Xbox 0x00161680
-void CExoSoundInternal::SetDialogVolume(float fVolume, BOOL nTemporary)
+void CExoSoundInternal::SetDialogVolume(float fVolume, BOOL bFade)
 {
-    if (nTemporary == 0)
+    if (bFade == 0)
     {
         m_fDialogVolume = fVolume;
     }

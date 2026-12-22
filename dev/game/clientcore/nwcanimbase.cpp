@@ -133,7 +133,7 @@ BOOL CSWCAnimBase::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
 // PC 0x006F7910 GOG 0x006F72D0 Xbox 0x000C62D0
 BOOL CSWCAnimBase::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
                                   const CResRef& sNew, unsigned long nColor,
-                                  unsigned short* pnPalette, int nRemember,
+                                  unsigned short* pnPalette, BOOL bRemember,
                                   unsigned long nOffset)
 {
     char sOldName[20];
@@ -148,7 +148,7 @@ BOOL CSWCAnimBase::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
     strlwr(sOldName);
     strlwr(sNewName);
     m_pModel->ReplaceTexture(sOldName, sNewName, nColor, pnPalette, nOffset);
-    if (nRemember != 0)
+    if (bRemember != 0)
     {
         m_resTexture = sNew;
         m_bPaletteReplaced = TRUE;
@@ -161,7 +161,7 @@ BOOL CSWCAnimBase::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
 // PC 0x006F79F0 GOG 0x006F73B0 Xbox 0x000C63C0
 BOOL CSWCAnimBase::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
                                   unsigned long nColor,
-                                  unsigned short* pnPalette, int nRemember,
+                                  unsigned short* pnPalette, BOOL bRemember,
                                   unsigned long nOffset)
 {
     char sOldName[20];
@@ -176,7 +176,7 @@ BOOL CSWCAnimBase::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
     strlwr(sOldName);
     strlwr(sNewName);
     m_pModel->ReplaceTexture(sOldName, sNewName, nColor, pnPalette, nOffset);
-    if (nRemember != 0)
+    if (bRemember != 0)
     {
         m_resTexture = sNew;
         m_bPaletteReplaced = TRUE;

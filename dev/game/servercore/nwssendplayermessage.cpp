@@ -1815,7 +1815,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
         }
         if (g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(pCreature->GetId()) != NULL || bPlayerObject)
         {
-            if (pCreature->AsSWSCreature()->m_nAreaWaitState != pLastUpdateObject->m_nAreaWaitState ||
+            if (pCreature->AsSWSCreature()->m_bPlayerCharacter != pLastUpdateObject->m_bPlayerCharacter ||
                 ((pCreature->AsSWSCreature()->m_nAIState & CSWSCreature::AI_STATE_CAN_USE_MIND) == CSWSCreature::AI_STATE_CAN_USE_MIND) != pLastUpdateObject->m_bFreeWill ||
                 pCreature->GetFaction()->GetSingletonParty() != pLastUpdateObject->m_bSingletonParty ||
                 pCreature->AsSWSCreature()->m_bInvitedToParty != pLastUpdateObject->m_bInvitedToParty ||
@@ -3972,7 +3972,7 @@ void CSWSMessage::TestPartyObjectUpdateDifferences(CSWSPlayer* pPlayer,
                 *pnUpdateMask |= OBJECT_UPDATE_FORCE_POINTS;
             }
 
-            if (pCreature->AsSWSCreature()->m_nAreaWaitState != (*ppLastUpdateObject)->m_nAreaWaitState ||
+            if (pCreature->AsSWSCreature()->m_bPlayerCharacter != (*ppLastUpdateObject)->m_bPlayerCharacter ||
                 ((pCreature->AsSWSCreature()->m_nAIState & CSWSCreature::AI_STATE_CAN_USE_MIND) ==
                     CSWSCreature::AI_STATE_CAN_USE_MIND) != (*ppLastUpdateObject)->m_bFreeWill ||
                 (pCreature->AsSWSCreature()->GetFaction()->GetLeader() == pCreature->GetId() ? TRUE : FALSE) !=
@@ -4329,7 +4329,7 @@ BOOL CSWSMessage::SendServerToPlayerDialogEntry(unsigned long nPlayerId, OBJECT_
                                                 unsigned short* pAnimations,
                                                 unsigned long nCameraAngle, int nCameraId,
                                                 float fCameraHeight, float fTargetHeight,
-                                                unsigned long oidCameraTarget,
+                                                unsigned long nWaitFlags,
                                                 unsigned short nCameraAnimation, float fFieldOfView,
                                                 unsigned char nFadeType, Vector vFadeColor,
                                                 float fFadeDelay, float fFadeLength)
@@ -4359,7 +4359,7 @@ BOOL CSWSMessage::SendServerToPlayerDialogEntry(unsigned long nPlayerId, OBJECT_
     WriteINT(nCameraId, 32);
     WriteFLOAT(fCameraHeight, 1.0f, 32);
     WriteFLOAT(fTargetHeight, 1.0f, 32);
-    WriteDWORD(oidCameraTarget, 32);
+    WriteDWORD(nWaitFlags, 32);
     WriteWORD(nCameraAnimation, 16);
     WriteFLOAT(fFieldOfView, 1.0f, 32);
     WriteBYTE(nFadeType, 8);
@@ -4379,7 +4379,7 @@ BOOL CSWSMessage::SendServerToPlayerDialogEntry(unsigned long nPlayerId, OBJECT_
 }
 
 // Dead code: not in the PC executable
-BOOL CSWSMessage::SendServerToPlayerDialogReplies(unsigned long oidPlayer, OBJECT_ID oidSpeaker,
+BOOL CSWSMessage::SendServerToPlayerDialogReplies(unsigned long nPlayerId, OBJECT_ID oidSpeaker,
                                                   unsigned char nComputerType, CExoLocString* psText,
                                                   unsigned long* pnReplyIndex,
                                                   OBJECT_ID* poidListener,
@@ -4406,7 +4406,7 @@ BOOL CSWSMessage::SendServerToPlayerDialogReplies(unsigned long oidPlayer, OBJEC
     {
         nMessageSize += pnAnimations[i] * 6 + 59;
     }
-    CreateWriteMessage(nMessageSize, oidPlayer, 1);
+    CreateWriteMessage(nMessageSize, nPlayerId, 1);
     WriteDWORD(nReplyContext, 32);
     WriteBYTE(bEndOfDialog != FALSE, 8);
     WriteOBJECTIDServer(oidSpeaker);
@@ -4441,33 +4441,33 @@ BOOL CSWSMessage::SendServerToPlayerDialogReplies(unsigned long oidPlayer, OBJEC
     {
         return FALSE;
     }
-    return SendServerToPlayerMessage(oidPlayer, MESSAGE_DIALOG, MESSAGE_DIALOG_REPLIES, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_DIALOG, MESSAGE_DIALOG_REPLIES, pMessage, nMessageSize);
 }
 
 // Dead code: not in the PC executable
-BOOL CSWSMessage::SendServerToPlayerDialogReplyChosen(unsigned long oidSpeaker, unsigned long nReply,
-                                                      unsigned long nReplyCount,
-                                                      CExoLocString& sText, OBJECT_ID nSound,
+BOOL CSWSMessage::SendServerToPlayerDialogReplyChosen(unsigned long nPlayerId, unsigned long nReply,
+                                                      unsigned long nEntry,
+                                                      CExoLocString& sText, OBJECT_ID oidTokenTarget,
                                                       unsigned char nFlags, BOOL bSelected)
 {
     unsigned char* pMessage;
 
     unsigned long nMessageSize = 17;
-    CreateWriteMessage(17, oidSpeaker, 1);
+    CreateWriteMessage(17, nPlayerId, 1);
     WriteBYTE(bSelected != FALSE, 8);
     WriteDWORD(nReply, 32);
-    WriteDWORD(nReplyCount, 32);
-    WriteOBJECTIDServer(nSound);
+    WriteDWORD(nEntry, 32);
+    WriteOBJECTIDServer(oidTokenTarget);
     WriteCExoLocStringServer(sText, nFlags);
     if (!GetWriteMessage(&pMessage, &nMessageSize))
     {
         return FALSE;
     }
-    return SendServerToPlayerMessage(oidSpeaker, MESSAGE_DIALOG, MESSAGE_DIALOG_REPLY_CHOSEN, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_DIALOG, MESSAGE_DIALOG_REPLY_CHOSEN, pMessage, nMessageSize);
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendServerToPlayerDialogModels(unsigned long oidPlayer, unsigned long nModels,
+int CSWSMessage::SendServerToPlayerDialogModels(unsigned long nPlayerId, unsigned long nModels,
                                                 OBJECT_ID* pObjectIds, CResRef* pModels,
                                                 const CResRef& cCameraModel)
 {
@@ -4476,7 +4476,7 @@ int CSWSMessage::SendServerToPlayerDialogModels(unsigned long oidPlayer, unsigne
     unsigned long i;
 
     nMessageSize = nModels * 20 + 20;
-    CreateWriteMessage(nMessageSize, oidPlayer, 1);
+    CreateWriteMessage(nMessageSize, nPlayerId, 1);
     WriteDWORD(nModels, 32);
     for (i = 0; i < nModels; i++)
     {
@@ -4488,7 +4488,7 @@ int CSWSMessage::SendServerToPlayerDialogModels(unsigned long oidPlayer, unsigne
     {
         return 0;
     }
-    return SendServerToPlayerMessage(oidPlayer, MESSAGE_DIALOG, MESSAGE_DIALOG_MODELS, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_DIALOG, MESSAGE_DIALOG_MODELS, pMessage, nMessageSize);
 }
 // PC 0x00594380 GOG 0x005943F0 Xbox 0x0026F420
 void CSWSMessage::WriteGameObjUpdate_CharacterSheet(CSWSPlayer* pPlayer,
@@ -4735,7 +4735,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_EquipCancel(
 }
 
 // Dead code: not in the PC executable
-BOOL CSWSMessage::SendServerToPlayerInventory_ConfirmDrop(unsigned long oidObject,
+BOOL CSWSMessage::SendServerToPlayerInventory_ConfirmDrop(unsigned long nPlayerId,
                                                           OBJECT_ID oidTarget)
 {
     int nResult;
@@ -4749,7 +4749,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_ConfirmDrop(unsigned long oidObjec
     {
         return nResult;
     }
-    return SendServerToPlayerMessage(oidObject, MESSAGE_INVENTORY, INVENTORY_CONFIRM_DROP, pMessage, nMessageSize);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_INVENTORY, INVENTORY_CONFIRM_DROP, pMessage, nMessageSize);
 }
 // PC 0x00594B40 GOG 0x00594BB0 Xbox 0x0026FBE0
 BOOL CSWSMessage::SendServerToPlayerInventory_Pickup(unsigned long nPlayerId,
@@ -4915,7 +4915,7 @@ void CSWSMessage::StoreValuesInLastUpdatePartyObject(
     }
     if (nUpdateMask & OBJECT_UPDATE_PARTY_STATE)
     {
-        pLastUpdateObject->m_nAreaWaitState = pCreature->m_nAreaWaitState;
+        pLastUpdateObject->m_bPlayerCharacter = pCreature->m_bPlayerCharacter;
         pLastUpdateObject->m_bFreeWill =
             (pCreature->m_nAIState & CSWSCreature::AI_STATE_CAN_USE_MIND) ==
             CSWSCreature::AI_STATE_CAN_USE_MIND;
@@ -5296,9 +5296,9 @@ BOOL CSWSMessage::SendServerToPlayerPlayerList_Delete(unsigned long nPlayerId,
     unsigned char* pMessage;
     unsigned long nMessageSize;
 
-    unsigned long oidPlayer = pPlayer->m_nPlayerId;
+    unsigned long nListedPlayerId = pPlayer->m_nPlayerId;
     CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
-    WriteDWORD(oidPlayer, 32);
+    WriteDWORD(nListedPlayerId, 32);
     nResult = GetWriteMessage(&pMessage, &nMessageSize);
     if (nResult == 0)
     {
@@ -6877,7 +6877,7 @@ BOOL CSWSMessage::SendServerToPlayerCharacterDownloadReply(CSWSPlayer* pPlayer)
         CSWSCreature* pCreature = pPlayer->GetGameObject()->AsSWSCreature();
         if (pCreature != NULL)
         {
-            if (pCreature->m_nInTransit)
+            if (pCreature->m_bInTransit)
             {
                 pCreature->m_bPlotObject = FALSE;
                 bRestorePlot = TRUE;
@@ -7957,7 +7957,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
     }
     if (nUpdateMask & OBJECT_UPDATE_PARTY_STATE)
     {
-        WriteBOOL(pCreature->m_nAreaWaitState);
+        WriteBOOL(pCreature->m_bPlayerCharacter);
         WriteBOOL((pCreature->m_nAIState & CSWSCreature::AI_STATE_CAN_USE_MIND) == CSWSCreature::AI_STATE_CAN_USE_MIND);
         WriteBOOL(pCreature->GetFaction()->GetSingletonParty());
         WriteBOOL(pCreature->GetFaction()->GetLeader() == pObject->GetId());
@@ -8179,7 +8179,7 @@ void CSWSMessage::UpdateLastUpdateObject(
         }
         if (nUpdateMask & OBJECT_UPDATE_PARTY_STATE)
         {
-            pLastUpdateObject->m_nAreaWaitState = pCreature->m_nAreaWaitState;
+            pLastUpdateObject->m_bPlayerCharacter = pCreature->m_bPlayerCharacter;
             pLastUpdateObject->m_bFreeWill =
                 (pCreature->m_nAIState & CSWSCreature::AI_STATE_CAN_USE_MIND) == CSWSCreature::AI_STATE_CAN_USE_MIND;
             pLastUpdateObject->m_bSingletonParty = pCreature->GetFaction()->GetSingletonParty();

@@ -685,7 +685,7 @@ void CSWCTrigger::GetMineForcePowers(CSWCCreature* pCreature, int nSpell,
 }
 #ifndef _XBOX
 // PC 0x006EB890 GOG 0x006EB550
-void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, BOOL nMenu,
+void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, int nMenu,
                                    CExoArrayList<CSWGuiInterfaceAction>& lstActions)
 {
     int nAction = lstActions.num;
@@ -754,7 +754,7 @@ void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, BOOL nMenu,
     }
 }
 #else
-void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, BOOL nMenu,  // Xbox 0x000B87E0
+void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbox 0x000B87E0
                                    CExoArrayList<CSWGuiInterfaceAction>& lstActions)
 {
     int nAction = lstActions.num;

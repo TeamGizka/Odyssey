@@ -846,7 +846,7 @@ BOOL CSWSPlayer::SaveServerCharacter()
         return FALSE;
     }
 
-    if (pCreature->m_nInTransit)
+    if (pCreature->m_bInTransit)
     {
         pCreature->m_bPlotObject = FALSE;
         if (!pCreature->SaveCreature(pGFF, pStruct))

@@ -173,7 +173,7 @@ public:
     int GetModuleLanguage();
     BOOL AddPendingAuthorization(unsigned long nPlayerId);
     BOOL RemovePendingAuthorization(unsigned long nPlayerId);
-    CWorldTimer* GetActiveTimer(OBJECT_ID nTimer);
+    CWorldTimer* GetActiveTimer(OBJECT_ID oidObject);
     int HandleMessage(unsigned long nPlayerId, unsigned char* pMessage,
                       unsigned long nSize, BOOL bGuaranteed);
     BOOL Initialize();

@@ -2765,7 +2765,7 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
             }
             if (!bLineOfSight)
             {
-                if (equal(m_vLastAttackPosition, m_vPosition) && m_nAreaWaitState)
+                if (equal(m_vLastAttackPosition, m_vPosition) && m_bPlayerCharacter)
                 {
                     SendFeedbackMessage(FEEDBACK_ATTACK_LINE_OF_SIGHT_BLOCKED, NULL);
                     m_vLastAttackPosition = Vector();
@@ -4812,7 +4812,7 @@ void CSWSCreature::SendAttackSummaryFeedback(OBJECT_ID oidTarget)
         {
             CSWPartyTable* pParty = g_pAppManager->GetServerExoApp()->GetPartyTable();
             if ((pParty != NULL && pParty->GetIsMember(oidTarget)) ||
-                pTarget->m_nAreaWaitState)
+                pTarget->m_bPlayerCharacter)
             {
                 unsigned char nDifficulty =
                     g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel;

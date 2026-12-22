@@ -255,7 +255,7 @@ void CSWSEncounter::TallyEnemyRadiusPoints()
                         continue;
                     }
                     int nLevel = pCreature->m_pStats->GetLevel(FALSE);
-                    if (pCreature->m_nAreaWaitState == 0)
+                    if (pCreature->m_bPlayerCharacter == 0)
                     {
                         nLevel /= 2;
                     }
@@ -1064,7 +1064,7 @@ void CSWSEncounter::SpawnCreatureFromSpawnList()
         return;
     }
     pCreature->m_oidEncounter = GetId();
-    pCreature->m_nAreaWaitState = 0;
+    pCreature->m_bPlayerCharacter = 0;
 
     BOOL bFoundLocation = FALSE;
     float fX, fY, fZ;
@@ -1713,7 +1713,7 @@ void CSWSEncounter::EventHandler(unsigned long nEventId,
 }
 // PC 0x0056EDD0 GOG 0x0056EF00 Xbox 0x0027D6C0
 void CSWSEncounter::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                              BOOL nFlags)
+                              BOOL bRunScripts)
 {
     RemoveFromArea();
     if (pArea != NULL)
@@ -1722,7 +1722,7 @@ void CSWSEncounter::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
         Vector vPosition(fX, fY, fZ);
 
         SetPosition(vPosition, FALSE, TRUE, FALSE);
-        GetArea()->AddObjectToArea(m_nId, nFlags);
+        GetArea()->AddObjectToArea(m_nId, bRunScripts);
         CSWSArea* pCurrentArea = GetArea();
 
         pCurrentArea->m_aSubAreas.Add(m_nId);

@@ -104,7 +104,7 @@ public:
     void ChangePlayerGameObject(OBJECT_ID oidObject);
     int GetPlayerLanguage(unsigned long nPlayerId);
     int GetModuleLanguage();
-    CWorldTimer* GetActiveTimer(OBJECT_ID nTimer);
+    CWorldTimer* GetActiveTimer(OBJECT_ID oidObject);
     BOOL MainLoop();
     void Shutdown(BOOL bExit, BOOL bSave);
     BOOL UnloadModule();
@@ -148,7 +148,7 @@ public:
     OBJECT_ID ClientToServerObjectId(OBJECT_ID oidClient);
     int GetPlayerCreatureId();
     float ComputeHeight(const CResRef& cAreaResRef, const Vector& vPosition,
-                        int nRoomIndex);
+                        BOOL bUseFace);
     void UpDatePlayerPosition(OBJECT_ID oidObject, const Vector& vPosition,
                               const Vector& vOrientation);
     void UpdateSubareasOnMoveTo(OBJECT_ID oidObject, const Vector& vFrom,
@@ -156,7 +156,7 @@ public:
     int IsActionsPending(OBJECT_ID oidObject);
     class CSWSRoom* GetRoom(const CResRef& cAreaResRef, const Vector& vPosition);
     int GetRoomIndex(const CResRef& cAreaResRef, const Vector& vPosition,
-                     int nFlags);
+                     BOOL bAllMaterials);
     int CreatureAcquireItem(OBJECT_ID oidObject, const CResRef& cResRef);
     int DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind,
                                   const Vector& vStart, const Vector& vEnd);

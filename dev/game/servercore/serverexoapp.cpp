@@ -257,9 +257,9 @@ short CServerExoApp::GetServerMode()
     return m_pcExoAppInternal->m_nServerMode;
 }
 // PC 0x004DC120 GOG 0x004DC0F0 Xbox 0x001716B0
-CWorldTimer* CServerExoApp::GetActiveTimer(OBJECT_ID nTimer)
+CWorldTimer* CServerExoApp::GetActiveTimer(OBJECT_ID oidObject)
 {
-    return m_pcExoAppInternal->GetActiveTimer(nTimer);
+    return m_pcExoAppInternal->GetActiveTimer(oidObject);
 }
 // PC 0x004DC130 GOG 0x004DC6E0 Xbox 0x00171C40
 CWorldTimer* CServerExoApp::GetWorldTimer()
@@ -624,14 +624,14 @@ CPathfindInformation* CServerExoApp::GetCreaturePathfindInformation(
 }
 // PC 0x004DC4A0 GOG 0x004DC300 Xbox 0x001718C0
 float CServerExoApp::ComputeHeight(const CResRef& cAreaResRef,
-                                   const Vector& vPosition, int nRoomIndex)
+                                   const Vector& vPosition, BOOL bUseFace)
 {
     if (m_pcExoAppInternal->GetModule() != NULL)
     {
         CSWSArea* pArea = m_pcExoAppInternal->GetModule()->GetArea();
         if (pArea != NULL)
         {
-            return pArea->ComputeHeight(vPosition, nRoomIndex, NULL);
+            return pArea->ComputeHeight(vPosition, bUseFace, NULL);
         }
     }
 
@@ -693,7 +693,7 @@ class CSWSRoom* CServerExoApp::GetRoom(const CResRef& cAreaResRef, const Vector&
 }
 // PC 0x004DC5C0 GOG 0x004DC3A0 Xbox 0x00171960
 int CServerExoApp::GetRoomIndex(const CResRef& cAreaResRef,
-                                const Vector& vPosition, int nFlags)
+                                const Vector& vPosition, BOOL bAllMaterials)
 {
     int nRoomIndex = -1;
     if (m_pcExoAppInternal->GetModule() != NULL)
@@ -701,7 +701,7 @@ int CServerExoApp::GetRoomIndex(const CResRef& cAreaResRef,
         CSWSArea* pArea = m_pcExoAppInternal->GetModule()->GetArea();
         if (pArea != NULL)
         {
-            nRoomIndex = pArea->GetRoomIndex(vPosition, nFlags);
+            nRoomIndex = pArea->GetRoomIndex(vPosition, bAllMaterials);
         }
     }
 

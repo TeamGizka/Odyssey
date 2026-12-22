@@ -762,7 +762,7 @@ unsigned long CSWSCreature::AIActionItemCastSpell(CSWSObjectActionNode* pAction)
 
         if ((pItem->GetBaseItem()->GetItemType() == CSWBaseItem::ITEM_TYPE_STIMULANT ||
              pItem->GetBaseItem()->GetItemType() == CSWBaseItem::ITEM_TYPE_STIMULANT) &&
-            (!m_nAreaWaitState || !g_pAppManager->GetServerExoApp()->GetDifficultyOption(DIFFICULTY_OPTION_NO_ATTACKS_OF_OPPORTUNITY)))
+            (!m_bPlayerCharacter || !g_pAppManager->GetServerExoApp()->GetDifficultyOption(DIFFICULTY_OPTION_NO_ATTACKS_OF_OPPORTUNITY)))
             BroadcastAttackOfOpportunity(OBJECT_INVALID);
         m_bItemCastSpellBroadcastAOO = TRUE;
     }
@@ -3357,7 +3357,7 @@ void CSWSCreature::UpdateVisibleList(unsigned char nUpdateType)
         CGameObjectArray* pObjectArray = pServer->GetObjectArray();
         pServer->GetServerAIMaster()->m_nLastEvent[CServerAIMaster::LAST_EVENT_PERCEPTION] = 1;
 
-        if (m_nAreaWaitState == 0 && GetDead() == TRUE)
+        if (m_bPlayerCharacter == 0 && GetDead() == TRUE)
             return;
 
         float fDistance = (GetSpotCheckDistance() >= GetListenCheckDistance()) ?
@@ -3789,7 +3789,7 @@ unsigned long CSWSCreature::AIActionEquipItem(CSWSObjectActionNode* pAction)
 // PC 0x00545090 GOG 0x005451B0 Xbox 0x001CD9D0
 unsigned long CSWSCreature::AIActionAreaWait(CSWSObjectActionNode*)
 {
-    if (m_nAreaWaitState == 0)
+    if (m_bPlayerCharacter == 0)
     {
         return CSWSObject::ACTION_FAILED;
     }
@@ -5897,7 +5897,7 @@ void CSWSCreature::AddToVisibleList(OBJECT_ID oidObject, BOOL bSeen, BOOL bHeard
 // PC 0x00551200 GOG 0x00551320 Xbox 0x001DA260
 unsigned long CSWSCreature::AIActionSurrenderToEnemies(CSWSObjectActionNode*)
 {
-    if (m_nAreaWaitState == 1)
+    if (m_bPlayerCharacter == 1)
     {
         return CSWSObject::ACTION_FAILED;
     }
@@ -5993,7 +5993,7 @@ BOOL CSWSCreature::CanUseItem(CSWSItem* pItem, BOOL bIgnoreIdentifiedFlag,
             bCanUse = FALSE;
         }
     }
-    if (m_nAreaWaitState == 1)
+    if (m_bPlayerCharacter == 1)
     {
         if (m_pStats->GetLevel(FALSE) < pItem->GetMinEquipLevel() &&
             g_pAppManager->GetServerExoApp()->GetServerInfo()->m_bItemLevelRestrictions)

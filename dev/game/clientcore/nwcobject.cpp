@@ -59,7 +59,7 @@ CSWCObject::CSWCObject(unsigned char nObjectType)
     m_bOtherTexture = FALSE;
     m_pVocalization = NULL;
     m_pStreamingSound = NULL;
-    m_nVocalizationFlag = 0;
+    m_bVocalizationFlag = 0;
     m_nIdleDay = 0;
     m_nIdleTime = 0;
     m_fHeadHitHeight = 2.1f;
@@ -154,23 +154,23 @@ CAurObject* CSWCObject::GetModel(unsigned char nSlot, BOOL bFlag)
 }
 // PC 0x00692DA0 GOG 0x00692B10 Xbox 0x00091980
 BOOL CSWCObject::ReplaceTexture(unsigned char nModel, const CResRef& cOld,
-                                const CResRef& cNew, int nFlags)
+                                const CResRef& cNew, BOOL bRemember)
 {
     if (m_pAnimBase == NULL)
     {
         return FALSE;
     }
-    return m_pAnimBase->ReplaceTexture(nModel, cOld, cNew, nFlags);
+    return m_pAnimBase->ReplaceTexture(nModel, cOld, cNew, bRemember);
 }
 // PC 0x00692DC0 GOG 0x00692B30 Xbox 0x000919A0
 BOOL CSWCObject::ReplaceTexture(const CResRef& cOld, const CResRef& cNew,
-                                int nFlags)
+                                BOOL bRemember)
 {
     if (m_pAnimBase == NULL)
     {
         return FALSE;
     }
-    return m_pAnimBase->ReplaceTexture(cOld, cNew, nFlags);
+    return m_pAnimBase->ReplaceTexture(cOld, cNew, bRemember);
 }
 // PC 0x00692DE0 GOG 0x00692B50 Xbox 0x000919C0
 float CSWCObject::GetAnimationLength(unsigned short nAnimation)
@@ -1104,7 +1104,7 @@ BOOL CSWCObject::SetAlpha(float fAlpha, unsigned char nModel)
     return m_pAnimBase->SetAlpha(fAlpha, nModel);
 }
 // PC 0x006938E0 GOG 0x00693650 Xbox 0x000924C0
-BOOL CSWCObject::SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap)
+BOOL CSWCObject::SetEnvMap(int nType, BOOL bRemember, const CResRef& cEnvMap)
 {
     CExoString sEnvMap;
 
@@ -1134,10 +1134,10 @@ BOOL CSWCObject::SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap)
         cEnvMap.CopyToString(sEnvMap);
     }
 
-    return m_pAnimBase->SetEnvMap(nType, nFlags, sEnvMap);
+    return m_pAnimBase->SetEnvMap(nType, bRemember, sEnvMap);
 }
 // PC 0x00693A40 GOG 0x006937B0 Xbox 0x000925C0
-BOOL CSWCObject::SetEnvMap(unsigned char nModel, int nType, int nFlags,
+BOOL CSWCObject::SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
                            const CResRef& cEnvMap)
 {
     CExoString sEnvMap;
@@ -1168,7 +1168,7 @@ BOOL CSWCObject::SetEnvMap(unsigned char nModel, int nType, int nFlags,
         cEnvMap.CopyToString(sEnvMap);
     }
 
-    return m_pAnimBase->SetEnvMap(nModel, nType, nFlags, sEnvMap);
+    return m_pAnimBase->SetEnvMap(nModel, nType, bRemember, sEnvMap);
 }
 // PC 0x00693BA0 GOG 0x00693910 Xbox 0x000926D0
 BOOL CSWCObject::RestoreEnvMap()
@@ -1352,7 +1352,7 @@ void CSWCObject::NewVocalization(const CResRef& cVocalization, BOOL bFlag)
         delete m_pVocalization;
     }
     m_pVocalization = new CExoSoundSource(cVocalization);
-    m_nVocalizationFlag = bFlag;
+    m_bVocalizationFlag = bFlag;
 }
 // PC 0x00694000 GOG 0x00693D70 Xbox 0x00092B00
 void CSWCObject::SetWind(BOOL bEnabled, float fStrength)
@@ -1379,12 +1379,12 @@ void CSWCObject::SetWind(BOOL bEnabled, float fStrength)
     }
 }
 // PC 0x0065B730 GOG 0x00693EF0 Xbox 0x00092C60
-int CSWCObject::BarkBubble(OBJECT_ID nStrRef, const CExoString& sText,
-                           const CResRef& cSound, BOOL nFlags)
+int CSWCObject::BarkBubble(OBJECT_ID oidObject, const CExoString& sText,
+                           const CResRef& cSound, BOOL bForceVisible)
 {
     CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
-    pClientExoApp->GetInGameGui()->ShowBarkBubble(nStrRef, sText, cSound,
-                                                  nFlags);
+    pClientExoApp->GetInGameGui()->ShowBarkBubble(oidObject, sText, cSound,
+                                                  bForceVisible);
     return 1;
 }
 // PC 0x00694060 GOG 0x00693DD0 Xbox 0x00092B60

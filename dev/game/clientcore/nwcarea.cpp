@@ -825,10 +825,10 @@ CSWCRoom* CSWCArea::GetRoom(const Vector& vPosition)
     return pRoom;
 }
 // PC 0x00651670 GOG 0x00651520 Xbox 0x00031E00
-int CSWCArea::GetRoomIndex(const Vector& vPosition, int nFlags)
+int CSWCArea::GetRoomIndex(const Vector& vPosition, BOOL bAllMaterials)
 {
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-    return pServerExoApp->GetRoomIndex(m_cAreaResRef, vPosition, nFlags);
+    return pServerExoApp->GetRoomIndex(m_cAreaResRef, vPosition, bAllMaterials);
 }
 // PC 0x006516A0 GOG 0x00651550 Xbox 0x00031E30
 CSWSArea* CSWCArea::GetServerArea()

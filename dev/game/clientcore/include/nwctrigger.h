@@ -99,7 +99,7 @@ public:
     void GetMineForcePowers(CSWCCreature* pCreature, int nSpell,
                             CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     CSWSTrigger* GetServerTrigger();
-    void GetTargetActions(CSWCCreature* pCreature, BOOL bFlag,
+    void GetTargetActions(CSWCCreature* pCreature, int nMenu,
                           CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     void AnimationUpdate();
     BOOL LineSegmentIntersectTrigger(const Vector& vStart, const Vector& vEnd,

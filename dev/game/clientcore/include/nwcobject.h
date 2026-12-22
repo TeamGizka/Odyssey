@@ -118,8 +118,8 @@ public:
     virtual BOOL Hilite(const Vector& vColor, unsigned char nModel, float fSpeed,
                         BOOL bPulse);
     virtual BOOL UnHilite(unsigned char nModel);
-    virtual BOOL SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap);
-    virtual BOOL SetEnvMap(unsigned char nModel, int nType, int nFlags,
+    virtual BOOL SetEnvMap(int nType, BOOL bRemember, const CResRef& cEnvMap);
+    virtual BOOL SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
                            const CResRef& cEnvMap);
     virtual BOOL AddVisualEffect(unsigned short nEffect, int nNode,
                                  OBJECT_ID oidCreator,
@@ -215,13 +215,13 @@ public:
         return 0;
     }
     // PC 0x00695590 GOG 0x00695340 Xbox 0x000940C0
-    virtual int BarkString(OBJECT_ID nStrRef, const CExoString& sText,
-                               const CResRef& cSound, BOOL bFlag)
+    virtual int BarkString(OBJECT_ID oidObject, const CExoString& sText,
+                               const CResRef& cSound, BOOL bForceVisible)
     {
-        return BarkBubble(nStrRef, sText, cSound, bFlag);
+        return BarkBubble(oidObject, sText, cSound, bForceVisible);
     }
-    virtual int BarkBubble(OBJECT_ID nStrRef, const CExoString& sText,
-                           const CResRef& cSound, BOOL bFlag);
+    virtual int BarkBubble(OBJECT_ID oidObject, const CExoString& sText,
+                           const CResRef& cSound, BOOL bForceVisible);
     // PC 0x006955A0 GOG 0x00695350 Xbox 0x0031ADD0
     virtual int LipSync(const CResRef& cLip)
     {
@@ -340,7 +340,7 @@ public:
     unsigned long m_nIdleTime;
     CExoSoundSource* m_pVocalization;
     CExoStreamingSoundSource* m_pStreamingSound;
-    BOOL m_nVocalizationFlag;
+    BOOL m_bVocalizationFlag;
     BOOL m_bShadowsVisible;
     Vector m_vGroundNormal;
     BOOL m_bFadeLocked;
@@ -385,12 +385,12 @@ public:
     BOOL SetLoopingAnimation(unsigned short nAnimation);
     BOOL SetAlpha(float fAlpha, unsigned char nFlags);
     BOOL ReplaceTexture(unsigned char nModel, const CResRef& cOld,
-                        const CResRef& cNew, int nFlags);
-    BOOL ReplaceTexture(const CResRef& cOld, const CResRef& cNew, int nFlags);
+                        const CResRef& cNew, BOOL bRemember);
+    BOOL ReplaceTexture(const CResRef& cOld, const CResRef& cNew, BOOL bRemember);
     void SetWind(BOOL bEnabled, float fStrength);
 
     void UpdateFloatyText();
-    void NewVocalization(const CResRef& cVocalization, BOOL nParam);
+    void NewVocalization(const CResRef& cVocalization, BOOL bFlag);
     int CalculateProjectileTimeToTarget(const Vector& vTarget, BOOL bFlag);
     void QueuedCallback(CAurObject* pObject, char* sEvent);
     void AcquireAnimationBase(CSWCObject* pSource);

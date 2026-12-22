@@ -40,7 +40,7 @@ CCombatInformation::~CCombatInformation()
     m_nOnHandDamageMod = 0;
     m_nOffHandAttackMod = 0;
     m_nOffHandDamageMod = 0;
-    m_nOffHandWeaponEquipped = 0;
+    m_bOffHandWeaponEquipped = 0;
     m_nForceResistance = 0;
     m_nArcaneSpellFailure = 0;
     m_nArmorCheckPenalty = 0;
@@ -105,7 +105,7 @@ BOOL CCombatInformation::SaveData(CResGFF* pGFF, CResStruct* pStruct)
                                "OnHandCritRng");
     pCombatGFF->WriteFieldBYTE(&cCombatStruct, m_nOnHandCriticalMultiplier,
                                "OnHandCritMult");
-    pCombatGFF->WriteFieldBYTE(&cCombatStruct, m_nOffHandWeaponEquipped,
+    pCombatGFF->WriteFieldBYTE(&cCombatStruct, m_bOffHandWeaponEquipped,
                                "OffHandWeaponEq");
     pCombatGFF->WriteFieldBYTE(&cCombatStruct, m_nOffHandCriticalRange,
                                "OffHandCritRng");
@@ -171,7 +171,7 @@ int CCombatInformation::operator==(CCombatInformation& cInfo)
         m_nOnHandDamageMod != cInfo.m_nOnHandDamageMod ||
         m_nOffHandAttackMod != cInfo.m_nOffHandAttackMod ||
         m_nOffHandDamageMod != cInfo.m_nOffHandDamageMod ||
-        m_nOffHandWeaponEquipped != cInfo.m_nOffHandWeaponEquipped ||
+        m_bOffHandWeaponEquipped != cInfo.m_bOffHandWeaponEquipped ||
         m_nForceResistance != cInfo.m_nForceResistance ||
         m_nArcaneSpellFailure != cInfo.m_nArcaneSpellFailure ||
         m_nArmorCheckPenalty != cInfo.m_nArmorCheckPenalty ||
@@ -215,7 +215,7 @@ int CCombatInformation::operator!=(CCombatInformation& cInfo)
         m_nOnHandDamageMod != cInfo.m_nOnHandDamageMod ||
         m_nOffHandAttackMod != cInfo.m_nOffHandAttackMod ||
         m_nOffHandDamageMod != cInfo.m_nOffHandDamageMod ||
-        m_nOffHandWeaponEquipped != cInfo.m_nOffHandWeaponEquipped ||
+        m_bOffHandWeaponEquipped != cInfo.m_bOffHandWeaponEquipped ||
         m_nForceResistance != cInfo.m_nForceResistance ||
         m_nArcaneSpellFailure != cInfo.m_nArcaneSpellFailure ||
         m_nArmorCheckPenalty != cInfo.m_nArmorCheckPenalty ||
@@ -985,12 +985,12 @@ void CSWRules::LoadFeatInfo()
     delete p2DA;
 }
 // PC 0x005D7D30 GOG 0x005D7DA0 Xbox 0x000A23B0
-int CSWRules::GetWeightedDamageAmount(int nMinimum, int nMaximum, BOOL nCritical,
-                                      BOOL nMultiplier, int nChance)
+int CSWRules::GetWeightedDamageAmount(int nMinimum, int nMaximum, BOOL bPCToNPC,
+                                      BOOL bNPCToPC, int nChance)
 {
     int nResult;
 
-    if (nCritical == 1)
+    if (bPCToNPC == 1)
     {
         if (nChance != 0)
         {
@@ -1004,7 +1004,7 @@ int CSWRules::GetWeightedDamageAmount(int nMinimum, int nMaximum, BOOL nCritical
         }
         return nMinimum;
     }
-    if (nMultiplier != 1 || nChance == 0)
+    if (bNPCToPC != 1 || nChance == 0)
     {
         return nMinimum;
     }
@@ -1027,7 +1027,7 @@ CCombatInformation::CCombatInformation()
     m_nOnHandDamageMod = 0;
     m_nOffHandAttackMod = 0;
     m_nOffHandDamageMod = 0;
-    m_nOffHandWeaponEquipped = 0;
+    m_bOffHandWeaponEquipped = 0;
     m_nForceResistance = 0;
     m_nArcaneSpellFailure = 0;
     m_nArmorCheckPenalty = 0;
@@ -1083,7 +1083,7 @@ BOOL CCombatInformation::LoadData(CResGFF* pGFF, CResStruct* pStruct)
     m_nOnHandCriticalMultiplier =
         pGFF->ReadFieldBYTE(&cCombatStruct, "OnHandCritMult", bSuccess,
                             GetOnHandCriticalMultiplier());
-    m_nOffHandWeaponEquipped =
+    m_bOffHandWeaponEquipped =
         pGFF->ReadFieldBYTE(&cCombatStruct, "OffHandWeaponEq", bSuccess,
                             GetOffHandWeaponEquipped());
     m_nOffHandCriticalRange = pGFF->ReadFieldBYTE(
@@ -1157,7 +1157,7 @@ CCombatInformation& CCombatInformation::operator=(CCombatInformation& cInfo)
     m_nOnHandDamageMod = cInfo.m_nOnHandDamageMod;
     m_nOffHandAttackMod = cInfo.m_nOffHandAttackMod;
     m_nOffHandDamageMod = cInfo.m_nOffHandDamageMod;
-    m_nOffHandWeaponEquipped = cInfo.m_nOffHandWeaponEquipped;
+    m_bOffHandWeaponEquipped = cInfo.m_bOffHandWeaponEquipped;
     m_nForceResistance = cInfo.m_nForceResistance;
     m_nArcaneSpellFailure = cInfo.m_nArcaneSpellFailure;
     m_nArmorCheckPenalty = cInfo.m_nArmorCheckPenalty;

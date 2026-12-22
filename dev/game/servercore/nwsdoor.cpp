@@ -1258,7 +1258,7 @@ CSWSDoor::~CSWSDoor()
 }
 // PC 0x00582430 GOG 0x005824B0 Xbox 0x00227B80
 void CSWSDoor::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                         BOOL bLoadingGame)
+                         BOOL bRunScripts)
 {
     RemoveFromArea();
     if (pArea != NULL)
@@ -1266,7 +1266,7 @@ void CSWSDoor::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
         SetArea(pArea);
         Vector vPosition(fX, fY, fZ);
         SetPosition(vPosition, FALSE, TRUE, FALSE);
-        pArea->AddObjectToArea(m_nId, bLoadingGame);
+        pArea->AddObjectToArea(m_nId, bRunScripts);
         pArea->m_aSubAreas.Add(m_nId);
         if (m_apCollisionMesh != NULL)
         {
@@ -1631,7 +1631,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                                 }
                             }
                         }
-                        else if (pCreature->GetIsPC() ||
+                        else if (pCreature->GetPlayerCharacter() ||
                             g_pAppManager->GetServerExoApp()->GetPartyTable()->GetIsLeader(pCreature->GetId()))
                         {
                             if (g_pAppManager->GetClientExoApp()->GetSWParty()->IsPartyHealthy())

@@ -224,7 +224,7 @@ public:
     CSWCObject* GetGameObject(OBJECT_ID oidObject);
     OBJECT_ID ServerToClientObjectId(OBJECT_ID oidServer);
     void BarkString(OBJECT_ID oidObject, const CExoString& sText,
-                   const CResRef& cSound, int nFlags);
+                   const CResRef& cSound, BOOL bForceVisible);
     void StopSoundPlayingInDialog();
     int IsSoundPlayingInDialog();
     CGameObjectArray* GetGameObjectArray();
@@ -269,8 +269,8 @@ public:
     int GetCharacterChangeInProgress();
 
     enum { TUTORIAL_MAP = 13 };
-    int ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID nX,
-                           OBJECT_ID nY, unsigned long nActionParam);
+    int ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID oidInstigator,
+                           OBJECT_ID oidTarget, unsigned long nActionParam);
     int SaveOptions();
 #ifdef _XBOX
     int LoadOptions();
@@ -359,7 +359,7 @@ public:
     BOOL Initialize();
     int Uninitialize();
 #ifndef _XBOX
-    int StartServices(int nServices, const CExoString& sModule,
+    int StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,
                       const CExoString& sLoadMusic, const CExoString& sLoadScreen,
                       unsigned long nPlayerId);
 #endif
@@ -370,7 +370,7 @@ public:
     void DisplayMainMenu(BOOL bScanContent);
 #ifdef _XBOX
 
-    void StartServices(int nServices, const CExoString& sModule, const CExoString& sLoadMusic, const CExoString& sLoadScreen, unsigned long nPlayerId);
+    void StartServices(BOOL bPlayLoadMusic, const CExoString& sModule, const CExoString& sLoadMusic, const CExoString& sLoadScreen, unsigned long nPlayerId);
     void DisplayStartScreen();
     void ShutDownLegalScreen();
 #endif
@@ -390,10 +390,10 @@ public:
     enum { RUMBLE_TABLE_FOOTSTEPSOUNDS = 0, RUMBLE_TABLE_VISUALEFFECTS = 1 };
     void LookUpAndPerformRumbleWithCutOff(int nEntry, unsigned char nTable,
                                           const Vector& vPosition);
-    void JournalUpdated(BOOL nType, BOOL nIndex, const CExoString& sName);
+    void JournalUpdated(BOOL bFromServer, BOOL bActive, const CExoString& sName);
     BOOL GetObjectName(OBJECT_ID oidObject, CExoString& sName);
     void SetCharacterFile(unsigned long nDataSize, unsigned char* pCharacterData,
-                          BOOL nCharacterFileId);
+                          BOOL bSubDir);
     void UnloadModule();
     CSWCModule* CreateModule();
     CWorldTimer* GetAnimationTimer();
@@ -404,7 +404,7 @@ public:
     BOOL GetPauseState(unsigned char nPauseType);
     void SetPauseState(unsigned char nPauseState, BOOL bPause,
                       CExoLinkedList<OBJECT_ID>* pExclusionList);
-    CWorldTimer* GetActiveTimer(OBJECT_ID nTimer);
+    CWorldTimer* GetActiveTimer(OBJECT_ID oidObject);
 #ifdef _XBOX
     BOOL SendSaveGameRequest(unsigned long nPlayerId,
                              const CExoString& sSaveName);

@@ -2568,7 +2568,7 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
             g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                 m_aoidNPC[m_nControlledNPC]);
         pOldPlayer->GetStats()->m_bIsPC = FALSE;
-        pOldPlayer->m_nAreaWaitState = 0;
+        pOldPlayer->m_bPlayerCharacter = 0;
         SaveMember(m_nControlledNPC, FALSE);
 
         pTarget = new CSWSCreature(OBJECT_INVALID, FALSE);
@@ -2612,7 +2612,7 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
             CSWSCreature* pOldPlayer =
                 pServerExoApp->GetCreatureByGameObjectID(oidOldPlayer);
             pOldPlayer->GetStats()->m_bIsPC = FALSE;
-            pOldPlayer->m_nAreaWaitState = 0;
+            pOldPlayer->m_bPlayerCharacter = 0;
             SaveMember(m_nControlledNPC, FALSE);
         }
 
@@ -2655,7 +2655,7 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
         pClientExoApp->GetSWParty()->ClearParty();
         pTarget->SetInParty(TRUE, TRUE);
         pTarget->GetStats()->m_bIsPC = TRUE;
-        pTarget->m_nAreaWaitState = 1;
+        pTarget->m_bPlayerCharacter = 1;
         m_nLeader = -1;
         CItemRepository* pItems = pTarget->GetItemRepository(TRUE);
         if (pItems != NULL)

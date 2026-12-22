@@ -705,7 +705,7 @@ void CSWCCreature::PlaySoundSetSound(unsigned short nSound, BOOL b3D)
             CExoStreamingSoundSource::PRIORITY_GROUP_LARGE_CREATURE_VOICE;
     }
 
-    m_nVocalizationFlag = 0;
+    m_bVocalizationFlag = 0;
     if (m_pStreamingSound != NULL)
     {
         delete m_pStreamingSound;
@@ -6325,11 +6325,11 @@ void CSWCCreature::PartyMenuStealth(OBJECT_ID oidTarget,
     }
 }
 // PC 0x0065B6E0 GOG 0x0065B590 Xbox 0x0003B070
-int CSWCCreature::BarkString(OBJECT_ID nStrRef, const CExoString& sText,
-                             const CResRef& cSound, BOOL bFlag)
+int CSWCCreature::BarkString(OBJECT_ID oidObject, const CExoString& sText,
+                             const CResRef& cSound, BOOL bForceVisible)
 {
     LipSync(cSound);
-    return BarkBubble(nStrRef, sText, cSound, bFlag);
+    return BarkBubble(oidObject, sText, cSound, bForceVisible);
 }
 // PC 0x00661C40 GOG 0x00661A50 Xbox 0x00040E40
 int CSWCCreature::IsInjured()
@@ -6952,12 +6952,12 @@ int CSWCCreature::StopLipSync()
     return m_pAnimBase->SetAnimationVisemes(NULL, NULL, 0, 0.0f);
 }
 // PC 0x0065B730 GOG 0x00693EF0 Xbox 0x00092C60
-int CSWCCreature::BarkBubble(OBJECT_ID nStrRef, const CExoString& sText,
-                             const CResRef& cSound, int nFlags)
+int CSWCCreature::BarkBubble(OBJECT_ID oidObject, const CExoString& sText,
+                             const CResRef& cSound, BOOL bForceVisible)
 {
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
-    pClientExoApp->GetInGameGui()->ShowBarkBubble(nStrRef, sText, cSound,
-                                                  nFlags);
+    pClientExoApp->GetInGameGui()->ShowBarkBubble(oidObject, sText, cSound,
+                                                  bForceVisible);
     return 1;
 }
 #ifndef _XBOX
@@ -7181,14 +7181,14 @@ void CSWCCreature::PartyMenuUseItemSelect(OBJECT_ID oidItem, CSWCCreature* pTarg
     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMainInterface->m_nUseItemTargetMember = -1;
 #endif
 }
-void CSWCCreature::PerformUseHostileItem(OBJECT_ID nItem,  // PC 0x00663F70 GOG 0x00663D80 Xbox 0x000430B0
+void CSWCCreature::PerformUseHostileItem(OBJECT_ID oidItem,  // PC 0x00663F70 GOG 0x00663D80 Xbox 0x000430B0
                                         CSWCCreature* pTarget)
 {
     if (pTarget != NULL)
     {
         pTarget->SetCombatMode(1);
     }
-    PartyMenuUseItem(nItem, pTarget);
+    PartyMenuUseItem(oidItem, pTarget);
 }
 // PC 0x0065B760 GOG 0x0065B5E0 Xbox 0x0003B0C0
 void CSWCCreature::PartyMenuUseItem(OBJECT_ID oidItem,

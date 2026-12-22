@@ -122,16 +122,16 @@ public:
     virtual CAurObject* GetModel(unsigned char nSlot);
     virtual BOOL LoadModel(const CResRef& sResRef, unsigned char nType);
     virtual BOOL ReplaceTexture(unsigned char nModel, const CResRef& sOld,
-                                const CResRef& sNew, BOOL nFlags);
+                                const CResRef& sNew, BOOL bRemember);
     virtual BOOL ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
-                                BOOL nFlags);
+                                BOOL bRemember);
     virtual BOOL ReplaceTexture(unsigned char nModel, const CResRef& sOld,
                                 const CResRef& sNew, unsigned long nColor,
-                                unsigned short* pnPalette, int nPaletteSize,
-                                unsigned long nFlags);
+                                unsigned short* pnPalette, BOOL bRemember,
+                                unsigned long nOffset);
     virtual BOOL ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
                                 unsigned long nColor, unsigned short* pnPalette,
-                                int nPaletteSize, unsigned long nFlags);
+                                BOOL bRemember, unsigned long nOffset);
     virtual BOOL RestoreTexture();
     virtual BOOL RestoreTexture(unsigned char nModel);
     virtual BOOL EnableBumpedOutShell(const CResRef& sShell, float fScale);
@@ -178,8 +178,8 @@ public:
     }
     virtual void SetWieldLimited(BOOL bLimited);
     virtual BOOL SetAlpha(float fAlpha, unsigned char nModel);
-    virtual BOOL SetEnvMap(int nType, BOOL nFlags, const CResRef& sMap);
-    virtual BOOL SetEnvMap(unsigned char nModel, int nType, BOOL nFlags,
+    virtual BOOL SetEnvMap(int nType, BOOL bRemember, const CResRef& sMap);
+    virtual BOOL SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
                            const CResRef& sMap);
     virtual BOOL RestoreEnvMap();
     virtual BOOL ApplyShadowBlob(const CExoString& sModel);
@@ -345,21 +345,21 @@ public:
     virtual void UnloadModel();
     virtual BOOL RestoreEnvMap();
     virtual BOOL ReplaceTexture(unsigned char nModel, const CResRef& sOld,
-                                const CResRef& sNew, BOOL nFlags);
+                                const CResRef& sNew, BOOL bRemember);
     virtual BOOL ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
-                                BOOL nFlags);
+                                BOOL bRemember);
     virtual BOOL ReplaceTexture(unsigned char nModel, const CResRef& sOld,
                                 const CResRef& sNew, unsigned long nColor,
-                                unsigned short* pnPalette, BOOL nPaletteSize,
-                                unsigned long nFlags);
+                                unsigned short* pnPalette, BOOL bRemember,
+                                unsigned long nOffset);
     virtual BOOL ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
                                 unsigned long nColor, unsigned short* pnPalette,
-                                BOOL nPaletteSize, unsigned long nFlags);
+                                BOOL bRemember, unsigned long nOffset);
     virtual BOOL RestoreTexture();
     virtual BOOL RestoreTexture(unsigned char nModel);
     virtual void UnloadModel(unsigned char nModel);
-    virtual BOOL SetEnvMap(int nType, BOOL nFlags, const CResRef& sMap);
-    virtual BOOL SetEnvMap(unsigned char nModel, int nType, BOOL nFlags,
+    virtual BOOL SetEnvMap(int nType, BOOL bRemember, const CResRef& sMap);
+    virtual BOOL SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
                            const CResRef& sMap);
     virtual int SetAnimationInternal(CAurObject* pObject,
                                      unsigned short nAnimation, float fSpeed,

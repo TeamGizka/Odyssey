@@ -1308,7 +1308,7 @@ CExoString CSWSItem::GetPropertiesOnlyDescription()
 }
 // PC 0x0055E950 GOG 0x0055EAC0 Xbox 0x001EEAA0
 int CSWSItem::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                        BOOL bLoadingGame)
+                        BOOL bRunScripts)
 {
     if (NWSITEM_DEBUG)
     {
@@ -1323,7 +1323,7 @@ int CSWSItem::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
     {
         SetArea(pArea);
         SetPosition(vPosition, FALSE, TRUE, FALSE);
-        result = GetArea()->AddObjectToArea(m_nId, bLoadingGame);
+        result = GetArea()->AddObjectToArea(m_nId, bRunScripts);
     }
 
     return result;

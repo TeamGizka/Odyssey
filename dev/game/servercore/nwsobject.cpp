@@ -2713,9 +2713,9 @@ BOOL CSWSObject::SendDialogEntry(unsigned long nEntry)
 }
 
 // Dead code: not in the PC executable
-void CSWSObject::SendDialogModels(unsigned long oidPlayer)
+void CSWSObject::SendDialogModels(unsigned long nPlayerId)
 {
-    m_pDialog->SendDialogModels(this, oidPlayer);
+    m_pDialog->SendDialogModels(this, nPlayerId);
 }
 // PC 0x004F70F0 GOG 0x005068E0 Xbox 0x001A5410
 BOOL CSWSObject::SendDialogReplies()
@@ -3450,15 +3450,15 @@ BOOL CSWSObject::RunDialogOneLiner(const CExoString& sDialogResRef,
     return FALSE;
 }
 // PC 0x004F5190 GOG 0x00504980 Xbox 0x001A34C0
-BOOL CSWSObject::ReplyDialog(unsigned long nEntry, unsigned long nReply,
-                             BOOL bEscape, unsigned long oidSpeaker, BOOL bSkip)
+BOOL CSWSObject::ReplyDialog(unsigned long nPlayerId, unsigned long nReply,
+                             BOOL bEscape, unsigned long nEntry, BOOL bSkip)
 {
     if (m_pDialog == NULL)
     {
         return FALSE;
     }
 
-    if (!m_pDialog->HandleReply(nEntry, this, nReply, bEscape, oidSpeaker,
+    if (!m_pDialog->HandleReply(nPlayerId, this, nReply, bEscape, nEntry,
                                bSkip))
     {
         if (m_pDialog != NULL)
@@ -3615,7 +3615,7 @@ CScriptLocation CSWSObject::GetScriptLocation()
 BOOL CSWSObject::GetDead()
 {
     if (AsSWSCreature() != NULL &&
-        AsSWSCreature()->m_nAreaWaitState != 0)
+        AsSWSCreature()->m_bPlayerCharacter != 0)
     {
         return (AsSWSCreature())->GetCurrentHitPoints(0) <=
                -10;
