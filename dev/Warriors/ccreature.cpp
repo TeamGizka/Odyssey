@@ -9016,7 +9016,7 @@ int CCreature::SetOverrideBodyMaterial(int nMaterial)
                 lstMaterials.Add(sBody.CStr());
             }
             sColumn = "Cloth_Misc";
-            sColumn = sColumn + GetOverrideBody();
+            sColumn = sColumn + m_nOverrideBody;
             pBodyMaterials->GetCExoStringEntry(GetAppearanceType(), sColumn, &sCloth);
             if (!sCloth.IsEmpty())
             {
