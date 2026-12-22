@@ -1984,14 +1984,14 @@ public:
     {
         for (int i = 0; i < num; i++)
         {
-            T& value = element[i];
-            if (!lOther.Contains(value))
+            if (!lOther.Contains(element[i]))
             {
-                lResult.Add(value);
+                lResult.Add(element[i]);
             }
         }
         return lResult.num > 0;
     }
+//
 
     void RemoveAll()
     {

@@ -1529,11 +1529,7 @@ void RenderFlatDecal(PartTriMesh* pPart)
         RenderBase(pPart);
         return;
     }
-    CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
-    if (pMaterial == 0)
-    {
-        pMaterial = ((MdlNodeTriMesh*)pPart->m_pNode)->m_pNodeMaterial;
-    }
+    CBaseMaterial* pMaterial = pPart->m_pLocalMaterial ? pPart->m_pLocalMaterial : ((MdlNodeTriMesh*)pPart->m_pNode)->m_pNodeMaterial;
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != 0)
     {
@@ -1562,9 +1558,7 @@ void RenderFlatDecal(PartTriMesh* pPart)
     afConstants[1] = pMaterial->m_vDecalMultiplier.m_fY;
     afConstants[2] = pMaterial->m_vDecalMultiplier.m_fZ;
     afConstants[3] = (float)pMaterial->m_nOpacity1;
-    afConstants[4] = 0.0f;
-    afConstants[5] = 0.0f;
-    afConstants[6] = 0.0f;
+    afConstants[4] = afConstants[5] = afConstants[6] = 0.0f;
     afConstants[7] = fAlpha;
     D3DRender::Disable(Aurora::ENABLE_LIGHTING);
     bCareAboutLum = false;
