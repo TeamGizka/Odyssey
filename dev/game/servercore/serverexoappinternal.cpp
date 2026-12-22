@@ -1223,7 +1223,7 @@ unsigned long CServerExoAppInternal::ResolvePlayerByFirstName(const CExoString& 
                 if (pCreature != NULL)
                 {
                     CSWSMessage::GetLocStringServer(
-                        nPlayerId = pPlayer->m_nPlayerId, *pCreature->GetFirstName(),
+                        nPlayerId = pPlayer->m_nPlayerId, pCreature->GetFirstName(),
                         CExoLocString(), sPlayerName, 0);
                     if (sPlayerName == sFirstName)
                     {

@@ -128,9 +128,9 @@ public:
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
     void RemoveFromActiveCreatureCount(float fChallengeRating, int bAddToPool);
-    virtual CExoLocString* GetFirstName()  // PC 0x00593510  Xbox 0x00241EA0
+    virtual CExoLocString& GetFirstName()  // PC 0x00593510  Xbox 0x00241EA0
     {
-        return &m_lsFirstName;
+        return m_lsFirstName;
     }
 
     unsigned short m_nActivateObjectArrayIndex;

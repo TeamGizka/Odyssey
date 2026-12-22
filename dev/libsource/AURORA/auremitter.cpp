@@ -71,7 +71,7 @@ unsigned char MdlNodeEmitter::IsAffectedByWind()
 }
 // Dead code: not in the PC executable
 // Xbox 0x002E17B0
-unsigned char MdlNodeEmitter::IsRandom()
+bool MdlNodeEmitter::IsRandom()
 {
 #ifdef _XBOX
     unsigned char bRandom = m_EmitterFlags.m_bRandom;
@@ -2054,9 +2054,9 @@ ChunkyParticle::ChunkyParticle(PartEmitter* pEmitter, float fTime)
 }
 
 #ifdef _XBOX
-unsigned char MdlNodeEmitter::IsBouncing() { unsigned char bBouncing = m_EmitterFlags.m_bBouncing; return bBouncing; }  // Xbox 0x002E17A0
+bool MdlNodeEmitter::IsBouncing() { unsigned char bBouncing = m_EmitterFlags.m_bBouncing; return bBouncing; }  // Xbox 0x002E17A0
 #else
-inline unsigned char MdlNodeEmitter::IsBouncing() { return (unsigned char)m_EmitterFlags.m_bBouncing; }
+inline bool MdlNodeEmitter::IsBouncing() { return (unsigned char)m_EmitterFlags.m_bBouncing; }
 #endif
 inline void PartEmitter::SetLastOrigin(Vector v) { m_vLastOrigin = v; }
 inline void LightningEmitter::SetReserved1F8(Vector v) { m_vTargetDirection = v; }
@@ -2712,7 +2712,7 @@ void SingleEmitter::Update(float fTimeStep)
 }
 // Dead code: not in the PC executable
 // Xbox 0x002E1770
-unsigned char MdlNodeEmitter::IsPointToPoint()
+bool MdlNodeEmitter::IsPointToPoint()
 {
 #ifdef _XBOX
     unsigned char bPointToPoint = m_EmitterFlags.m_bPointToPoint;
@@ -2723,7 +2723,7 @@ unsigned char MdlNodeEmitter::IsPointToPoint()
 }
 // Dead code: not in the PC executable
 // Xbox 0x002E1780
-unsigned char MdlNodeEmitter::IsPointToPointSel()
+bool MdlNodeEmitter::IsPointToPointSel()
 {
 #ifdef _XBOX
     unsigned char bPointToPointSel = m_EmitterFlags.m_bPointToPointSel;
@@ -3937,7 +3937,7 @@ PartEmitter::~PartEmitter()
 }
 // Dead code: not in the PC executable
 // Xbox 0x002E17E0
-unsigned char MdlNodeEmitter::IsInheritingVelocity()
+bool MdlNodeEmitter::IsInheritingVelocity()
 {
 #ifdef _XBOX
     unsigned char bInheritingVelocity = m_EmitterFlags.m_bInheritingVelocity;
@@ -4006,25 +4006,25 @@ unsigned char MdlNodeEmitter::IsRandomOrder()
     return bRandomOrder;
 }
 // Xbox 0x002E17D0
-unsigned char MdlNodeEmitter::IsInheriting()
+bool MdlNodeEmitter::IsInheriting()
 {
     unsigned char bInheriting = m_EmitterFlags.m_bInheriting;
     return bInheriting;
 }
 // Xbox 0x002E17F0
-unsigned char MdlNodeEmitter::IsInheritingLocal()
+bool MdlNodeEmitter::IsInheritingLocal()
 {
     unsigned char bInheritingLocal = m_EmitterFlags.m_bInheritingLocal;
     return bInheritingLocal;
 }
 // Xbox 0x002E1810
-unsigned char MdlNodeEmitter::IsInheritingPart()
+bool MdlNodeEmitter::IsInheritingPart()
 {
     unsigned char bInheritingPart = m_EmitterFlags.m_bInheritingPart;
     return bInheritingPart;
 }
 // Xbox 0x002E1800
-unsigned char MdlNodeEmitter::IsSplat()
+bool MdlNodeEmitter::IsSplat()
 {
     unsigned char bSplat = m_EmitterFlags.m_bSplat;
     return bSplat;

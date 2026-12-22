@@ -204,9 +204,9 @@ public:
     virtual void EventHandler(unsigned long nEventId, unsigned long oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
-    virtual CExoLocString* GetFirstName()  // PC 0x00553200  Xbox 0x001D3440
+    virtual CExoLocString& GetFirstName()  // PC 0x00553200  Xbox 0x001D3440
     {
-        return &m_sLocalizedName;
+        return m_sLocalizedName;
     }
     void SetNumActiveProperties(int nNumProperties);
     void SetNumPassiveProperties(int nNumProperties);

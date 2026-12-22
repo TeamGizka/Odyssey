@@ -217,12 +217,12 @@ void CSWCVisualEffectOnObject::UnloadHardCodedVisualEffect()
     }
 }
 // PC 0x006A0920  Xbox 0x000CCE20
-char CSWCVisualEffectOnObject::GetHardCodedEffectClass()
+unsigned char CSWCVisualEffectOnObject::GetHardCodedEffectClass()
 {
     return m_HardCodedEffectClass;
 }
 // PC 0x006A0930  Xbox 0x000CCE30
-char CSWCVisualEffectOnObject::GetHardCodedEffectClass(
+unsigned char CSWCVisualEffectOnObject::GetHardCodedEffectClass(
     unsigned short nVisualEffect)
 {
     if (nVisualEffect < 200)

@@ -511,7 +511,7 @@ BOOL CSWSPlayer::PackCreatureIntoMessage()
                 char* pData = new char[nSize];
                 pFile->Read(pData, 1, nSize);
                 delete pFile;
-                pMessage->WriteCExoLocStringServer(*pCreature->GetFirstName(), 0);
+                pMessage->WriteCExoLocStringServer(pCreature->GetFirstName(), 0);
                 pMessage->WriteCExoLocStringServer(pCreature->GetLastName(), 0);
                 pMessage->WriteDWORD(nSize, 32);
                 pMessage->WriteVOIDPtr(pData, nSize);

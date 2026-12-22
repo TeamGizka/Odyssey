@@ -156,7 +156,7 @@ public:
 
     enum { DARK_PORTRAIT_ALIGNMENT_THRESHOLD = 50 };
 
-    int CalcStatModifier(unsigned char nScore);
+    char CalcStatModifier(unsigned char nScore);
     void SetTag(const CExoString& sTag);
     CExoString& GetTag();
     CExoString GetAlignmentString();

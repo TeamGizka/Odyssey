@@ -196,7 +196,7 @@ public:
 
     int Load();
     void Unload();
-    int GetModelDataSize();
+    unsigned long GetModelDataSize();
     unsigned char* GetModelDataPtr();
     unsigned char* GetPtrToResHelperInfo();
 };
@@ -309,7 +309,7 @@ public:
 
     int Load();
     void Unload();
-    int GetModelDataSize();
+    unsigned long GetModelDataSize();
     unsigned char* GetModelDataPtr();
     unsigned char* GetPtrToResHelperInfo();
 };
@@ -374,7 +374,7 @@ public:
     void Unload();
     BOOL ReadTextureHeader(int* pnWidth, int* pnHeight, int* pnDepth);
     unsigned char* GetPtrToResHelperInfo();
-    int GetTextureDataSize();
+    unsigned long GetTextureDataSize();
     unsigned char* GetTextureDataPtr();
 };
 
@@ -398,7 +398,7 @@ public:
 
     int Load();
     void Unload();
-    int GetTXIDataSize();
+    unsigned long GetTXIDataSize();
     unsigned char* GetTXIDataPtr();
     unsigned char* GetPtrToResHelperInfo();
 };

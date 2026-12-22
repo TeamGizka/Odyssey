@@ -12,7 +12,7 @@ CResTXI::~CResTXI()
 {
 }
 // PC 0x00404DD0
-void* CResTXI::GetTXIDataPtr()
+unsigned char* CResTXI::GetTXIDataPtr()
 {
     return m_pTXIData;
 }

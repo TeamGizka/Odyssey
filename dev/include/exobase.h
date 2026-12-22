@@ -442,7 +442,7 @@ public:
                    unsigned char* pnGender) const;
     BOOL GetString(int nID, CExoString* psString, unsigned char nGender) const;
     BOOL GetString(int nID, CExoString* psString, unsigned char nGender);
-    int GetStringCount() const;
+    unsigned long GetStringCount() const;
     int GetStringLength(unsigned long nIndex) const;
     BOOL GetStringLoc(int nID, CExoString* psString,
                       unsigned char nGender) const;

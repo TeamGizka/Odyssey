@@ -461,7 +461,7 @@ public:
     int ResolveMasterState(unsigned long oidTarget, int& bMaster);
     unsigned short GetSpecialAttack(int nAttack);
     BOOL HasCreatureWeapons();
-    int GetTotalAttacks();
+    unsigned char GetTotalAttacks();
     unsigned short GetSpecialAttackID(int nAttack);
     void DecrementRoundLength(int nAmount, BOOL bClamp);
     BOOL GetActionPending();

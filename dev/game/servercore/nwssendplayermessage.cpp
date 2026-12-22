@@ -2650,7 +2650,7 @@ BOOL CSWSMessage::SendServerToPlayerChat_Party(unsigned long nPlayerId,
     WriteFLOAT(pCreature->m_vPosition.m_fX, 1.0f, 32);
     WriteFLOAT(pCreature->m_vPosition.m_fY, 1.0f, 32);
     WriteFLOAT(pCreature->m_vPosition.m_fZ, 1.0f, 32);
-    WriteCExoLocStringServer(*pCreature->GetFirstName(), 0);
+    WriteCExoLocStringServer(pCreature->GetFirstName(), 0);
     WriteCExoLocStringServer(pCreature->GetLastName(), 0);
     nResult = GetWriteMessage(&pMessage, &nMessageSize);
     if (nResult == 0)
@@ -2715,7 +2715,7 @@ BOOL CSWSMessage::SendServerToPlayerChat_Tell(unsigned long nPlayerId,
     WriteFLOAT(pCreature->m_vPosition.m_fX, 1.0f, 32);
     WriteFLOAT(pCreature->m_vPosition.m_fY, 1.0f, 32);
     WriteFLOAT(pCreature->m_vPosition.m_fZ, 1.0f, 32);
-    WriteCExoLocStringServer(*pCreature->GetFirstName(), 0);
+    WriteCExoLocStringServer(pCreature->GetFirstName(), 0);
     WriteCExoLocStringServer(pCreature->GetLastName(), 0);
     nResult = GetWriteMessage(&pMessage, &nMessageSize);
     if (nResult == 0)
@@ -2759,7 +2759,7 @@ BOOL CSWSMessage::SendServerToPlayerChat_Shout(unsigned long nPlayerId,
         WriteFLOAT(pCreature->m_vPosition.m_fX, 1.0f, 32);
         WriteFLOAT(pCreature->m_vPosition.m_fY, 1.0f, 32);
         WriteFLOAT(pCreature->m_vPosition.m_fZ, 1.0f, 32);
-        WriteCExoLocStringServer(*pCreature->GetFirstName(), 0);
+        WriteCExoLocStringServer(pCreature->GetFirstName(), 0);
         WriteCExoLocStringServer(pCreature->GetLastName(), 0);
     }
     else
@@ -3928,7 +3928,7 @@ BOOL CSWSMessage::SendServerToPlayerExamineGui_CreatureData(
     WriteOBJECTIDServer(pCreature->GetId());
     WriteCExoLocStringServer(lsDescription, 0);
     WriteBOOL(1);
-    WriteCExoLocStringServer(*pCreature->GetFirstName(), 0);
+    WriteCExoLocStringServer(pCreature->GetFirstName(), 0);
     WriteCExoLocStringServer(pCreature->GetLastName(), 0);
     unsigned short nPortraitId = pCreature->GetPortraitId();
     WriteWORD(nPortraitId, 16);
@@ -6336,7 +6336,7 @@ BOOL CSWSMessage::SendServerToPlayerDebugInfo_Placeable(CSWSPlayer* pPlayer,
     }
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
     WriteOBJECTIDServer(oidObject);
-    WriteCExoLocStringServer(*pPlaceable->GetFirstName(), 0);
+    WriteCExoLocStringServer(pPlaceable->GetFirstName(), 0);
     WriteCExoString(pPlaceable->m_sTag, 32);
     WriteBYTE(pPlaceable->m_nHardness, 8);
     WriteSHORT(pPlaceable->GetCurrentHitPoints(1), 16);
@@ -6746,7 +6746,7 @@ BOOL CSWSMessage::SendServerToPlayerPlayModuleCharacterListResponse(
         CExoLocString lsFirstName;
         CExoLocString lsLastName;
         unsigned char nGender = pCreature->GetGender();
-        lsFirstName = *pCreature->GetFirstName();
+        lsFirstName = pCreature->GetFirstName();
         lsLastName = pCreature->GetLastName();
         WriteCExoLocStringServer(lsFirstName, nGender);
         WriteCExoLocStringServer(lsLastName, nGender);
@@ -6936,7 +6936,7 @@ CLastUpdateObject* CSWSMessage::CreateNewLastUpdateObject(CSWSPlayer* pPlayer,
         {
             bHostile = FALSE;
         }
-        WriteCExoLocStringServer(*pObject->AsSWSDoor()->GetFirstName(), 0);
+        WriteCExoLocStringServer(pObject->AsSWSDoor()->GetFirstName(), 0);
         WriteBOOL(bHostile);
         WriteWORD(pObject->AsSWSDoor()->GetAnimation(), 16);
         WriteBOOL(pObject->AsSWSDoor()->m_bLocked);
@@ -6952,7 +6952,7 @@ CLastUpdateObject* CSWSMessage::CreateNewLastUpdateObject(CSWSPlayer* pPlayer,
     }
     else if (nObjectType == CGameObject::OBJECT_TYPE_TRIGGER)
     {
-        WriteCExoLocStringServer(*pObject->AsSWSTrigger()->GetFirstName(), 0);
+        WriteCExoLocStringServer(pObject->AsSWSTrigger()->GetFirstName(), 0);
         WriteBOOL(pObject->AsSWSTrigger()->m_bTrap);
         WriteBOOL(pObject->AsSWSTrigger()->m_nTriggerType);
         if (pObject->AsSWSTrigger()->m_bTrap)
@@ -6978,7 +6978,7 @@ CLastUpdateObject* CSWSMessage::CreateNewLastUpdateObject(CSWSPlayer* pPlayer,
     }
     else if (nObjectType == CGameObject::OBJECT_TYPE_PLACEABLE)
     {
-        WriteCExoLocStringServer(*pObject->AsSWSPlaceable()->GetFirstName(), 0);
+        WriteCExoLocStringServer(pObject->AsSWSPlaceable()->GetFirstName(), 0);
         WriteBOOL(pObject->GetReputation(pPlayer->GetGameObject()->GetId(), 0) <
                 CSWSObject::MIN_FRIENDLY_REPUTATION &&
             pObject->AsSWSPlaceable()->GetFactionId() !=

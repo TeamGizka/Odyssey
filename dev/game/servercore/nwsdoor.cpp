@@ -201,7 +201,7 @@ BOOL CSWSDoor::SaveDoor(CResGFF* pRes, CResStruct* pStruct)
     CResRef cModule((char*)m_sLinkedToModule.CStr());
     pRes->WriteFieldCResRef(pStruct, cModule, "LinkedToModule");
     pRes->WriteFieldWORD(pStruct, m_nLoadScreenId, "LoadScreenID");
-    pRes->WriteFieldCExoLocString(pStruct, *GetFirstName(), "LocName");
+    pRes->WriteFieldCExoLocString(pStruct, GetFirstName(), "LocName");
     pRes->WriteFieldCExoLocString(pStruct, m_locDescription, "Description");
     pRes->WriteFieldBYTE(pStruct, m_bStatic, "Static");
     pRes->WriteFieldCExoLocString(pStruct, m_locTransitionDestination, "TransitionDestination");

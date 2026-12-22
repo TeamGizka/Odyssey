@@ -84,7 +84,7 @@ public:
     virtual void GetFogRange(float& fNear, float& fFar) = 0;
     virtual void SetFogRange(float fNear, float fFar) = 0;
     virtual void SetSceneFocus(Vector vFocus) = 0;
-    virtual unsigned char SetGeomFadeProperties(int nProperties) = 0;
+    virtual bool SetGeomFadeProperties(int nProperties) = 0;
     virtual char IsGeomFadeEnabled() = 0;
     virtual int GetObjectCount() = 0;
     virtual void FinishSceneGeometry() = 0;
@@ -167,7 +167,7 @@ public:
     {
         m_vSceneFocus = vFocus;
     }
-    virtual unsigned char SetGeomFadeProperties(int nProperties);
+    virtual bool SetGeomFadeProperties(int nProperties);
     virtual char IsGeomFadeEnabled()  // PC 0x00458BC0  Xbox 0x002AC8B0
     {
         return geomFadeEnabled == 1;
@@ -202,7 +202,7 @@ public:
     virtual void RenderGobLast(CAurObject* pObject);
     virtual void RenderGobAfter(CAurObject* pObject, CAurObject* pAfter);
     virtual void RenderGobBefore(CAurObject* pObject, CAurObject* pBefore);
-    virtual char IsAnimating();
+    virtual bool IsAnimating();
     virtual void AddObject(CAurObject* pObject)  // PC 0x00458BD0  Xbox 0x002AC8D0
     {
         ChildAdd((Gob*)pObject);

@@ -1,6 +1,6 @@
 #include "aurora.h"
 // PC 0x007100A0
-int CAuroraModel::GetModelDataSize()
+unsigned long CAuroraModel::GetModelDataSize()
 {
     if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
     {

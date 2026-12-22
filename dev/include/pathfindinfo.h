@@ -6,6 +6,7 @@ class Vector;
 #include "gameobjectarray.h"
 
 class CSWSCreature;
+class CPathfindInfoIntraTileSuccessors;
 
 class CPathfindInformation
 {
@@ -32,8 +33,8 @@ public:
 
     void DeleteFirstTileFValueAlternatives();
     void CreateFirstTileFValueAlternatives(int nCount);
-    void GetFirstTileFValueAlternatives(int nTile, int* pnFValue, int* pnFValue2, int** ppSuccessors);
-    void SetFirstTileFValueAlternatives(int nTile, int nFValue, int nFValue2, int* pSuccessors);
+    void GetFirstTileFValueAlternatives(int nTile, int* pnFValue, int* pnFValue2, CPathfindInfoIntraTileSuccessors** ppSuccessors);
+    void SetFirstTileFValueAlternatives(int nTile, int nFValue, int nFValue2, CPathfindInfoIntraTileSuccessors* pSuccessors);
     void FlipStartEndPoints();
     void FlipTempEndPoints();
     void ComputeStepTolerance();
@@ -220,7 +221,7 @@ public:
     int m_nFirstTileCount;
     int* m_pFirstTileFValue;
     int* m_pFirstTileFValue2;
-    int** m_pcFirstTileFValueComputedAlternatives;
+    CPathfindInfoIntraTileSuccessors** m_pcFirstTileFValueComputedAlternatives;
     int* m_pField_F4;
     BOOL m_bWayPointCut;
     int m_nWayPointCutState;

@@ -305,30 +305,30 @@ public:
     Part* InternalCreateInstance(Gob* pGob);
     MdlNode* InternalConJoin();
     unsigned char IsAffectedByWind();
-    unsigned char IsPointToPoint();
-    unsigned char IsPointToPointSel();
-    unsigned char IsInheritingVelocity();
-    unsigned char IsRandom();
+    bool IsPointToPoint();
+    bool IsPointToPointSel();
+    bool IsInheritingVelocity();
+    bool IsRandom();
 #ifdef _XBOX
-    unsigned char IsSplat();
+    bool IsSplat();
     unsigned char IsDepthTexture();
 #endif
 
 #ifdef _XBOX
-    unsigned char IsInheriting();
+    bool IsInheriting();
 #else
-    unsigned char IsInheriting() { return (unsigned char)m_EmitterFlags.m_bInheriting; }  // Xbox 0x002E17D0
+    bool IsInheriting() { return (unsigned char)m_EmitterFlags.m_bInheriting; }  // Xbox 0x002E17D0
 #endif
-    unsigned char IsBouncing();
+    bool IsBouncing();
 #ifdef _XBOX
-    unsigned char IsInheritingLocal();
+    bool IsInheritingLocal();
 #else
-    unsigned char IsInheritingLocal() { return (unsigned char)m_EmitterFlags.m_bInheritingLocal; }  // Xbox 0x002E17F0
+    bool IsInheritingLocal() { return (unsigned char)m_EmitterFlags.m_bInheritingLocal; }  // Xbox 0x002E17F0
 #endif
 #ifdef _XBOX
-    unsigned char IsInheritingPart();
+    bool IsInheritingPart();
 #else
-    unsigned char IsInheritingPart() { return (unsigned char)m_EmitterFlags.m_bInheritingPart; }  // Xbox 0x002E1810
+    bool IsInheritingPart() { return (unsigned char)m_EmitterFlags.m_bInheritingPart; }  // Xbox 0x002E1810
 #endif
 
 #ifdef _XBOX

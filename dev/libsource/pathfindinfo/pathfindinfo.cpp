@@ -253,7 +253,7 @@ void CPathfindInformation::ResetIntraTileSearchData()
 // Dead code: not in the PC executable
 void CPathfindInformation::GetFirstTileFValueAlternatives(
     int nTile, int* pnFValue, int* pnFValue2,
-    int** ppSuccessors)
+    CPathfindInfoIntraTileSuccessors** ppSuccessors)
 {
     *pnFValue = m_pFirstTileFValue[nTile];
     *pnFValue2 = m_pFirstTileFValue2[nTile];
@@ -262,7 +262,7 @@ void CPathfindInformation::GetFirstTileFValueAlternatives(
 // Dead code: not in the PC executable
 void CPathfindInformation::SetFirstTileFValueAlternatives(
     int nTile, int nFValue, int nFValue2,
-    int* pSuccessors)
+    CPathfindInfoIntraTileSuccessors* pSuccessors)
 {
     m_pFirstTileFValue[nTile] = nFValue;
     m_pFirstTileFValue2[nTile] = nFValue2;
@@ -276,7 +276,7 @@ void CPathfindInformation::CreateFirstTileFValueAlternatives(int nCount)
         DeleteFirstTileFValueAlternatives();
     }
     m_pcFirstTileFValueComputedAlternatives =
-        new int*[nCount];
+        new CPathfindInfoIntraTileSuccessors*[nCount];
     for (int i = 0; i < nCount; i++)
     {
         m_pcFirstTileFValueComputedAlternatives[i] = 0;

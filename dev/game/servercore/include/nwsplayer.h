@@ -192,7 +192,7 @@ public:
     {
         m_nCharacterType = nCharacterType;
     }
-    char GetCharacterType()
+    unsigned char GetCharacterType()
     {
         return m_nCharacterType;
     }

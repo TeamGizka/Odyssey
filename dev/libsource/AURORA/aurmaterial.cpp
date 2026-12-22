@@ -169,7 +169,7 @@ int Material::BindTexture1()
     return AurTextureGetTID(AsTexture(m_pTexture1));
 }
 // PC 0x0047AEB0
-int Material::BindEnvMap()
+unsigned int Material::BindEnvMap()
 {
     PurgeBadTexture(m_pEnvMap);
 
@@ -177,7 +177,7 @@ int Material::BindEnvMap()
     return AurTextureGetTID(AsTexture(m_pEnvMap));
 }
 // PC 0x0047AF00  Xbox 0x002D15A0
-int Material::GetTextureTID()
+unsigned int Material::GetTextureTID()
 {
     return AurTextureGetTID(AsTexture(m_pTexture0));
 }
@@ -271,7 +271,7 @@ void Material::Init(char* sName)
 {
     char sLine[8192];
     char* pLine;
-    char* pData;
+    unsigned char* pData;
     int nSize = 0;
     int nLeft;
     int nLength;

@@ -2284,7 +2284,7 @@ BOOL CSWSCombatRound::HasCreatureWeapons()
             m_pBaseCreature->m_pInventory->GetItemInSlot(INVENTORY_SLOT_CREATUREWEAPON3) != NULL);
 }
 // PC 0x004D2EB0  Xbox 0x00210B90
-int CSWSCombatRound::GetTotalAttacks()
+unsigned char CSWSCombatRound::GetTotalAttacks()
 {
     return m_nOnHandAttacks + m_nOffHandAttacks;
 }

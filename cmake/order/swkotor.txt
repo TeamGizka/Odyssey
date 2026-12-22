@@ -138,7 +138,7 @@ WinMain@16
 ?GetNCSDataPtr@CResNCS@@QAEPADXZ
 ?GetMDLDataPtr@CResMDL@@QAEPAEXZ
 ?Get2DADataPtr@CRes2DA@@QAEPAEXZ
-?GetTXIDataPtr@CResTXI@@QAEPAXXZ
+?GetTXIDataPtr@CResTXI@@QAEPAEXZ
 ?FinishMovie@CExoMoviePlayerInternal@@AAEXXZ
 ?ShowFadePanel@CExoMoviePlayerInternal@@QAEXXZ
 ?HideFadePanel@CExoMoviePlayerInternal@@QAEXXZ
@@ -827,12 +827,12 @@ WinMain@16
 ?AurGetImageWrapper@@YAPAEPADPAH11111PAW4AuroraTextureFormats@Aurora@@PAMPA_NPAFH@Z
 ?AurClearPalette@@YAXXZ
 ?IsCubeMap@CAurTexture@@UAE_NXZ
-?IsFullyLoaded@CAurTexture@@UAEEXZ
+?IsFullyLoaded@CAurTexture@@UAE_NXZ
 ?IsProcessed@CAurTexture@@UAEEXZ
 ?IsTxiLoaded@CAurTexture@@UAEEXZ
 ?SetTxiLoaded@CAurTexture@@UAEX_N@Z
-?GetTxiData@CAurTexture@@UAEPADXZ
-?SetTxiData@CAurTexture@@UAEXPADH@Z
+?GetTxiData@CAurTexture@@UAEPAEXZ
+?SetTxiData@CAurTexture@@UAEXPAEH@Z
 ?GetTxiSize@CAurTexture@@UAEHXZ
 ?IsEnvironmentMapped@CAurTexture@@UAE_NXZ
 ?GetSpecularColor@CAurTexture@@UAE?AVVector@@XZ
@@ -854,14 +854,14 @@ WinMain@16
 ?GetNumMipMaps@CAurTexture@@UAEHXZ
 ?GetNumX@CAurTexture@@UAEHXZ
 ?GetNumY@CAurTexture@@UAEHXZ
-?GetMipMap@CAurTexture@@UAEEXZ
-?GetFilter@CAurTexture@@UAEEXZ
+?GetMipMap@CAurTexture@@UAE_NXZ
+?GetFilter@CAurTexture@@UAE_NXZ
 ?GetMapTexelsToPixels@CAurTexture@@UAEEXZ
 ?GetClamp@CAurTexture@@UAEHXZ
 ?GetBumpMapScaling@CAurTexture@@UAEMXZ
 ?GetEnvMapAlpha@CAurTexture@@UAEMXZ
 ?GetCompressedSize@CAurTexture@@UAEHXZ
-?GetCompressionFormat@CAurTexture@@UAEHXZ
+?GetCompressionFormat@CAurTexture@@UAE?AW4AuroraTextureFormats@Aurora@@XZ
 ?GetTextureFormat@CAurTexture@@UAEHXZ
 ?IsLinear@CycleTIDTextureController@@UAEDXZ
 ?IsLinear@TextureController@@UAEDXZ
@@ -1480,7 +1480,7 @@ WinMain@16
 ?FindConCallBack@@YAPAVfuncholderbase@@PAD@Z
 ?FuncPreInterp@@YAPADPAD@Z
 ??1ConsoleFunc@@QAE@XZ
-?AurResGetDataBytes@@YAPADKPAX@Z
+?AurResGetDataBytes@@YAPAEKPAX@Z
 ?AurResFreeDataBytes@@YAXPAXPAE@Z
 ?GetResource@@YAPAVOpenResource@@PAX@Z
 ?AurResRemove@@YAHPAX@Z
@@ -1581,7 +1581,7 @@ WinMain@16
 AurSetAntiAliasingMode
 ?EnableAnimations@Scene@@UAEXXZ
 ?DisableAnimations@Scene@@UAEXXZ
-?IsAnimating@Scene@@UAEDXZ
+?IsAnimating@Scene@@UAE_NXZ
 ?xdir@Quaternion@@QBE?AVVector@@XZ
 ?ydir@Quaternion@@QBE?AVVector@@XZ
 ?getmatrix@Quaternion@@QBE?AVMatrix@@XZ
@@ -1606,7 +1606,7 @@ AurSetAntiAliasingMode
 ?ComputeStaticLighting@CAurScene@@UAEXXZ
 ?SetAmbient@CAurScene@@QAEXVVector@@@Z
 ?SetObjectScale@Scene@@UAEXPAVCAurObject@@M@Z
-?SetGeomFadeProperties@Scene@@UAEEH@Z
+?SetGeomFadeProperties@Scene@@UAE_NH@Z
 ?GetObjectScale@Scene@@UAEMPAVCAurObject@@@Z
 ?SetBlindLights@Scene@@UAEHPAVCAurObject@@@Z
 ?FindScene@@YAPAVScene@@PAD@Z
@@ -2187,8 +2187,8 @@ AurSetAntiAliasingMode
 ?ParseField@Material@@QAEXPAD@Z
 ?BindTexture0@Material@@QAEHXZ
 ?BindTexture1@Material@@QAEHXZ
-?BindEnvMap@Material@@QAEHXZ
-?GetTextureTID@Material@@QAEHXZ
+?BindEnvMap@Material@@QAEIXZ
+?GetTextureTID@Material@@QAEIXZ
 ?SetDownSampling@Material@@QAEHH@Z
 ?BumpMapIsSpecular@Material@@QAEHXZ
 ?SetBlendingMode@Material@@QAEXH@Z
@@ -3303,7 +3303,7 @@ AurSetAntiAliasingMode
 ??0CSWSObject@@QAE@EKH@Z
 ?GetDialogResref@CSWSObject@@UAE?AVCResRef@@XZ
 ?GetLastName@CSWSObject@@UAEAAVCExoLocString@@XZ
-?GetFirstName@CSWSObject@@UAEPAVCExoLocString@@XZ
+?GetFirstName@CSWSObject@@UAEAAVCExoLocString@@XZ
 ?GetMaxHitPoints@CSWSObject@@UAEFH@Z
 ?GetLockOrientationToObject@CSWSObject@@UAEKXZ
 ?GetPortrait@CSWSObject@@UAE?AVCResRef@@XZ
@@ -3353,7 +3353,7 @@ AurSetAntiAliasingMode
 ?ResolveEngagedState@CSWSCombatRound@@QAEHK@Z
 ?ResolveMasterState@CSWSCombatRound@@QAEHKAAH@Z
 ?HasCreatureWeapons@CSWSCombatRound@@QAEHXZ
-?GetTotalAttacks@CSWSCombatRound@@QAEHXZ
+?GetTotalAttacks@CSWSCombatRound@@QAEEXZ
 ?Clear@CSWSCombatSubAttackThreat@@QAEXXZ
 ?DelIndex@?$CExoArrayList@VCSWSCombatSubAttack@@@@QAEXH@Z
 ??0?$CExoLinkedList@VCSWSCombatRoundAction@@@@QAE@XZ
@@ -3892,7 +3892,7 @@ AurSetAntiAliasingMode
 ?GetDialogResref@CSWSCreature@@UAE?AVCResRef@@XZ
 ?GetDialogInterruptable@CSWSCreature@@UAEHXZ
 ?GetGender@CSWSCreature@@UAEEXZ
-?GetFirstName@CSWSCreature@@UAEPAVCExoLocString@@XZ
+?GetFirstName@CSWSCreature@@UAEAAVCExoLocString@@XZ
 ?GetLastName@CSWSCreature@@UAEAAVCExoLocString@@XZ
 ?GetEffectSpellId@CSWSCreature@@UAEKXZ
 ?SetEffectSpellId@CSWSCreature@@UAEXK@Z
@@ -4838,7 +4838,7 @@ AurSetAntiAliasingMode
 ??_ECSWRules@@UAEPAXI@Z
 ?SetTag@CSWSObject@@QAEXABVCExoString@@@Z
 ??0CSWSItem@@QAE@K@Z
-?GetFirstName@CSWSItem@@UAEPAVCExoLocString@@XZ
+?GetFirstName@CSWSItem@@UAEAAVCExoLocString@@XZ
 ?SetPossessor@CSWSItem@@QAEXKHHK@Z
 ?RemoveFromArea@CSWSItem@@QAEXXZ
 ?ActiveProperty@CSWSItem@@QAEHG@Z
@@ -5413,7 +5413,7 @@ AurSetAntiAliasingMode
 ?PostProcess@CSWSDoor@@QAEXXZ
 ??0CSWSDoor@@QAE@K@Z
 ?GetDialogResref@CSWSDoor@@UAE?AVCResRef@@XZ
-?GetFirstName@CSWSDoor@@UAEPAVCExoLocString@@XZ
+?GetFirstName@CSWSDoor@@UAEAAVCExoLocString@@XZ
 ?LoadDoor@CSWSDoor@@QAEHPAVCResGFF@@PAVCResStruct@@H@Z
 ?LoadFromTemplate@CSWSDoor@@QAEHABVCResRef@@@Z
 ?RemoveFromArea@CSWSDoor@@QAEXXZ
@@ -5438,8 +5438,8 @@ AurSetAntiAliasingMode
 ?LoadTrigger@CSWSTrigger@@QAEHPAVCResGFF@@PAVCResStruct@@@Z
 ?SaveTrigger@CSWSTrigger@@QAEHPAVCResGFF@@PAVCResStruct@@@Z
 ??0CSWSTrigger@@QAE@K@Z
-?GetFirstName@CSWSTrigger@@UAEPAVCExoLocString@@XZ
-?GetFirstName@CSWSPlaceable@@UAEPAVCExoLocString@@XZ
+?GetFirstName@CSWSTrigger@@UAEAAVCExoLocString@@XZ
+?GetFirstName@CSWSPlaceable@@UAEAAVCExoLocString@@XZ
 ?LoadFromTemplate@CSWSTrigger@@QAEHABVCResRef@@@Z
 ?RemoveFromArea@CSWSTrigger@@QAEXXZ
 ??1CSWSTrigger@@UAE@XZ
@@ -5484,7 +5484,7 @@ AurSetAntiAliasingMode
 ?CalculateSpawnPool@CSWSEncounter@@QAEXM@Z
 ?LoadFractionalCRData@CSWSEncounter@@QAEXXZ
 ??1CSWSEncounter@@UAE@XZ
-?GetFirstName@CSWSEncounter@@UAEPAVCExoLocString@@XZ
+?GetFirstName@CSWSEncounter@@UAEAAVCExoLocString@@XZ
 ?AddToArea@CSWSEncounter@@QAEXPAVCSWSArea@@MMMH@Z
 ?BuildSpawnList@CSWSEncounter@@QAEXXZ
 ?LoadEncounter@CSWSEncounter@@QAEHPAVCResGFF@@PAVCResStruct@@@Z
@@ -5700,7 +5700,7 @@ AurSetAntiAliasingMode
 ?GetClassString@CSWSCreatureStats@@QAE?AVCExoString@@E@Z
 ?SetClass@CSWSCreatureStats@@QAEXEE@Z
 ?SetClassNegativeLevels@CSWSCreatureStats@@QAEXEE@Z
-?CalcStatModifier@CSWSCreatureStats@@QAEHE@Z
+?CalcStatModifier@CSWSCreatureStats@@QAEDE@Z
 ?CalculateExpNeededForNextLevel@CSWSCreatureStats@@QAEKXZ
 ?SetSkillRank@CSWSCreatureStats@@QAEXED@Z
 ?GetWeaponFinesse@CSWSCreatureStats@@QAEHPAVCSWSItem@@@Z
@@ -6122,7 +6122,7 @@ AurSetAntiAliasingMode
 ?SetRoomInfo@CSWRoom@@QAEXABVCResRef@@ABVVector@@@Z
 ?SetRoomEnvAudioProps@CSWRoom@@QAEXHPAVCExoString@@PAHPAM@Z
 ??0CSWSWaypoint@@QAE@K@Z
-?GetFirstName@CSWSWaypoint@@UAEPAVCExoLocString@@XZ
+?GetFirstName@CSWSWaypoint@@UAEAAVCExoLocString@@XZ
 ?EventHandler@CSWSWaypoint@@UAEXKKPAXKK@Z
 ?LoadWaypoint@CSWSWaypoint@@QAEHPAVCResGFF@@PAVCResStruct@@@Z
 ?SaveWaypoint@CSWSWaypoint@@QAEHPAVCResGFF@@PAVCResStruct@@@Z
@@ -6995,7 +6995,7 @@ AurSetAntiAliasingMode
 ??4CExoLocString@@QAEAAV0@ABV0@@Z
 ?ClearLocString@CExoLocString@@QAEXXZ
 ?GetString@CExoLocString@@QBEHKPAHPAVCExoString@@PAE@Z
-?GetStringCount@CExoLocString@@QBEHXZ
+?GetStringCount@CExoLocString@@QBEKXZ
 ?GetStringLength@CExoLocString@@QBEHK@Z
 ?Compare@CExoLocString@@QBEHABV1@@Z
 ??0CExoLocString@@QAE@ABV0@@Z
@@ -7787,7 +7787,7 @@ AurSetAntiAliasingMode
 ?ShowEquippedItems@CSWCCreature@@QAEXXZ
 ?LookAt@CSWCCreature@@QAEHKM@Z
 ?ForceAppearanceUpdate@CSWCCreature@@QAEXXZ
-?GetCreatureLight@CSWCCreature@@QAEHH@Z
+?GetCreatureLight@CSWCCreature@@QAEPAVCAurObject@@H@Z
 ?SetArea@CSWCCreature@@UAEXPAVCSWCArea@@@Z
 ?IsInjured@CSWCCreature@@QAEHXZ
 ?SetPrecalculatedPosition@CSWCCreature@@QAEHABVVector@@@Z
@@ -9883,8 +9883,8 @@ AurSetAntiAliasingMode
 ?LoadSpellVisual@CSWCVisualEffectOnObject@@QAEHG@Z
 ?LoadModelAttachment@CSWCVisualEffectOnObject@@QAEHG@Z
 ?UnloadHardCodedVisualEffect@CSWCVisualEffectOnObject@@QAEXXZ
-?GetHardCodedEffectClass@CSWCVisualEffectOnObject@@QAEDXZ
-?GetHardCodedEffectClass@CSWCVisualEffectOnObject@@QAEDG@Z
+?GetHardCodedEffectClass@CSWCVisualEffectOnObject@@QAEEXZ
+?GetHardCodedEffectClass@CSWCVisualEffectOnObject@@QAEEG@Z
 ??0CSWCVisualEffectOnObject@@QAE@XZ
 ?UnloadVisualEffect@CSWCVisualEffectOnObject@@QAEXXZ
 ?DetachVisualEffect@CSWCVisualEffectOnObject@@QAEXXZ

@@ -37,7 +37,7 @@ public:
     int operator==(CCombatInformationNode& cNode);
     int operator!=(CCombatInformationNode& cNode);
 
-    CCombatInformationNode& operator=(CCombatInformationNode& cNode)
+    CCombatInformationNode& operator=(const CCombatInformationNode& cNode)
     {
         if (this != &cNode)
         {
@@ -82,7 +82,7 @@ public:
     void SetOnHandCriticalRange(unsigned char nValue) { m_nOnHandCriticalRange = nValue; }
     void SetOffHandCriticalMultiplier(unsigned char nValue) { m_nOffHandCriticalMultiplier = nValue; }
     void SetOffHandCriticalRange(unsigned char nValue) { m_nOffHandCriticalRange = nValue; }
-    void SetOffHandWeaponEquipped(unsigned long nValue) { m_nOffHandWeaponEquipped = nValue; }
+    void SetOffHandWeaponEquipped(BOOL nValue) { m_nOffHandWeaponEquipped = nValue; }
     void SetLeftEquipped(unsigned long nValue) { m_oidLeftEquipped = nValue; }
     void SetRightEquipped(unsigned long nValue) { m_oidRightEquipped = nValue; }
     void SetDamageDice(unsigned char nValue) { m_nDamageDice = nValue; }
@@ -148,7 +148,7 @@ public:
         return m_nOnHandCriticalMultiplier;
     }
 
-    unsigned long GetOffHandWeaponEquipped()
+    BOOL GetOffHandWeaponEquipped()
     {
         return m_nOffHandWeaponEquipped;
     }
@@ -185,7 +185,7 @@ public:
     unsigned char m_nUnarmedDamageDie;
     unsigned char m_nOnHandCriticalRange;
     unsigned char m_nOnHandCriticalMultiplier;
-    unsigned long m_nOffHandWeaponEquipped;
+    BOOL m_nOffHandWeaponEquipped;
     unsigned char m_nOffHandCriticalRange;
     unsigned char m_nOffHandCriticalMultiplier;
     unsigned char m_aUnmapped12[2];

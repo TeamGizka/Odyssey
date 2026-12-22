@@ -99,9 +99,9 @@ public:
     {
         return m_cConversation;
     }
-    virtual CExoLocString* GetFirstName()  // PC 0x0058ED60  Xbox 0x00207EF0
+    virtual CExoLocString& GetFirstName()  // PC 0x0058ED60  Xbox 0x00207EF0
     {
-        return &m_lsLocName;
+        return m_lsLocName;
     }
     virtual void DoDamage(int nDamage);
     virtual unsigned long GetEffectSpellId()  // PC 0x00585650  Xbox 0x00207F30

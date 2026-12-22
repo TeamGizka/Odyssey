@@ -51,9 +51,9 @@ public:
     {
         return this;
     }
-    virtual CExoLocString* GetFirstName()  // PC 0x0058ED60
+    virtual CExoLocString& GetFirstName()  // PC 0x0058ED60
     {
-        return &m_lsLocalizedName;
+        return m_lsLocalizedName;
     }
     virtual ~CSWSTrigger();
     virtual void AIUpdate();

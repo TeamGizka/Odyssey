@@ -164,19 +164,19 @@ OpenResource::~OpenResource()
 }
 #endif
 // PC 0x0044BD10  Xbox 0x002A0AD0
-char* AurResGetDataBytes(unsigned long nBytes, void* pResource)
+unsigned char* AurResGetDataBytes(unsigned long nBytes, void* pResource)
 {
     OpenResource* pOpenResource = (OpenResource*)pResource;
 
     if (pOpenResource->m_pFile == 0)
     {
-        char* pData = pOpenResource->m_pData;
+        unsigned char* pData = (unsigned char*)pOpenResource->m_pData;
         pOpenResource->m_pData += nBytes;
         pOpenResource->m_nDataLeft -= nBytes;
         return pData;
     }
 
-    char* pData = new char[nBytes];
+    unsigned char* pData = new unsigned char[nBytes];
     fread(pData, 1, nBytes, pOpenResource->m_pFile);
     return pData;
 }

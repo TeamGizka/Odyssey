@@ -759,7 +759,7 @@ void Gob::EnableRenderBumpedOut(char* sTexture, float fHeight)
     }
     else
     {
-        char* pData = pTexture->GetTxiData();
+        unsigned char* pData = pTexture->GetTxiData();
         int nBytes = pTexture->GetTxiSize();
         if (pData != 0 && nBytes > 0)
         {
