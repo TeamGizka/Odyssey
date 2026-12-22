@@ -453,7 +453,7 @@ void CGuiPanel::Draw(float fElapsed)
     {
         return;
     }
-    if (m_cExtent.m_nWidth + m_cExtent.m_nLeft < 0 || m_cExtent.m_nHeight + m_cExtent.m_nTop < 0 ||
+    if (m_cExtent.GetRight() < 0 || m_cExtent.GetBottom() < 0 ||
         m_cExtent.m_nLeft >= m_pManager->m_nScreenWidth || m_cExtent.m_nTop >= m_pManager->m_nScreenHeight)
     {
         return;
