@@ -482,6 +482,7 @@ class MultipleSingleEmitterContainer : public ISortEmittersContainer
 {
 public:
     MultipleSingleEmitterContainer(const Vector& vPosition) : m_vPosition(vPosition) {}
+    virtual ~MultipleSingleEmitterContainer() {}
     virtual const Vector& GetPosition() const { return m_vPosition; }
     virtual PartEmitter** GetEmitterList() { return m_lstEmitters.m_pList; }
     virtual int GetNumEmitters() const { return m_lstEmitters.m_nCount; }
@@ -497,6 +498,7 @@ class GobEmitterContainer : public ISortEmittersContainer
 {
 public:
     GobEmitterContainer(Gob* pGob) : m_pGob(pGob) { m_bPositionValid = false; }
+    virtual ~GobEmitterContainer() {}
     virtual const Vector& GetPosition() const;
     virtual PartEmitter** GetEmitterList() { return m_lstEmitters.m_pList; }
     virtual int GetNumEmitters() const { return m_lstEmitters.m_nCount; }
