@@ -3379,7 +3379,7 @@ void Gob::PlayWeightedOutOfOrderAnimation(char* sName, float* pfWeights, unsigne
     }
 
     AnimRun* pRun = new WeightedOOAnimRun(pAnimation, pfWeights, pnParts, pfTimes, nCount, fLength, nStride,
-                                          GetEmotionalState(), m_nPreviousEmotionalState);
+                                          GetEmotionalState(), GetPreviousEmotionalState());
     pRun->m_fTime = 0.0f;
     pRun->m_fBlendWeight = 0.0f;
     pRun->m_fTransitionTime = pAnimation->m_fTransitionTime;

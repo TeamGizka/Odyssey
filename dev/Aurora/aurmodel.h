@@ -1491,6 +1491,7 @@ public:
     virtual bool SetOverrideMaterials(List<unsigned int>& lstParts, List<char*>& lstMaterials);
     virtual void SetEmotionalState(int nState);
     virtual int GetEmotionalState();
+    int GetPreviousEmotionalState() { return m_nPreviousEmotionalState; }
     virtual void SetOverrideAnimScale(float fScale);
     virtual Camera* AsCamera() { return 0; }
     virtual CAurObject* AsCAurObject() { return this; }
