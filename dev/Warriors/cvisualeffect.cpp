@@ -642,26 +642,26 @@ void CVisualEffect::RemoveHardCodedVisualEffect()
     {
     case HARDCODED_EFFECT_ENVIRONMENT_MAP:
         RemoveEnvironmentMap();
-        m_bHardCodedEffectApplied = FALSE;
         break;
     case HARDCODED_EFFECT_BEAM:
         RemoveBeam();
-        m_bHardCodedEffectApplied = FALSE;
         break;
     case HARDCODED_EFFECT_TEXTURE:
         RemoveTextureReplace();
-        m_bHardCodedEffectApplied = FALSE;
         break;
     case HARDCODED_EFFECT_BUMPED_OUT_SHELL:
         RemoveBumpedOutShell();
-        m_bHardCodedEffectApplied = FALSE;
         break;
     case HARDCODED_EFFECT_MOTION_BLUR:
         RemoveMotionBlur();
-        m_bHardCodedEffectApplied = FALSE;
         break;
+    default:
+        return;
     }
+    m_bHardCodedEffectApplied = FALSE;
 }
+//
+//
 
 // PC 0x00513140
 void CVisualEffect::ReAttachVisualEffect()

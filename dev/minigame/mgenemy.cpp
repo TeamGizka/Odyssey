@@ -790,8 +790,7 @@ int CMGWaypointEnemy::Spawn(int nType, int nNumWaypoints, int* pnWaypoints, int 
     }
     DoneWaypoints();
 
-    Vector vPosition;
-    vPosition = CMGTimeLine::GeneratePosition(pnWaypoints[0], 0.0f);
+    Vector vPosition = Vector(CMGTimeLine::GeneratePosition(pnWaypoints[0], 0.0f));
     return CMGEnemy::Spawn(nType, vPosition, fSpeed, 1.0f, nPowerUp);
 }
 
