@@ -255,82 +255,81 @@ BOOL CArea::NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalk
 {
     BOOL bClear = TRUE;
     float fNearest = AREA_PLACEABLE_MAX_DISTANCE;
+    Vector vOffset;
     Vector vDirection = vEnd - vStart;
+    float fA = vDirection * vDirection;
     Vector vLocalMin;
     Vector vLocalMax;
     Vector vCenter;
     Vector vMin;
     Vector vMax;
-    float fA = vDirection * vDirection;
+    float fMinHeight;
+    float fMaxHeight;
     unsigned long nIterator;
-    for (CGameObject* pObject = GetFirstObject(OBJECT_TYPE_PLACEABLE, nIterator); pObject;
-         pObject = GetNextObject(OBJECT_TYPE_PLACEABLE, nIterator))
+    CGameObject* pObject = GetFirstObject(OBJECT_TYPE_PLACEABLE, nIterator);
+    while (pObject)
     {
         CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
-        if (!pPlaceable || !pPlaceable->m_pPlaceableMesh || pPlaceable->GetId() == oidIgnore)
-            continue;
-        float fRadius;
-        pPlaceable->m_pPlaceableMesh->GetMeshRadius(fRadius);
-        if (!(fRadius > 0.000001f))
-            continue;
-        pPlaceable->m_pPlaceableMesh->GetMeshLocalCenter(vCenter);
-        vCenter += pPlaceable->m_cPositional.m_vPosition;
-        Vector vOffset;
-        vOffset = vStart - vCenter;
-        float fB = vDirection * vOffset;
-        fRadius = fRadius + fWidth + AREA_PLACEABLE_MARGIN;
-        float fC = vOffset * vOffset - fRadius * fRadius;
-        if (fA != 0.0f)
+        if (pPlaceable && pPlaceable->GetSurfaceMesh() && pPlaceable->GetId() != oidIgnore)
         {
-            if (fC * fA > fB * fB)
-                continue;
-        }
-        else if (fC > 0.0f)
-        {
-            continue;
-        }
-
-        CStateMesh* pMesh = pPlaceable->m_pPlaceableMesh->GetActiveMesh();
-        if (pMesh)
-            pMesh->m_vWorldPosition = pPlaceable->m_cPositional.m_vPosition;
-        Quaternion qOrientation = pPlaceable->m_cAnimBase.GetModel(255)->GetOrientation();
-        pMesh = pPlaceable->m_pPlaceableMesh->GetActiveMesh();
-        if (pMesh)
-            pMesh->m_qOrientation = qOrientation;
-        if (!pPlaceable->m_pPlaceableMesh->GetMeshBoundingBoxLocal(vLocalMin, vLocalMax))
-            continue;
-        GetRotatedAABB(pPlaceable->m_cAnimBase.GetModel(255)->GetOrientation().getmatrix(), vLocalMin, vLocalMax, vMin, vMax);
-        vMin += pPlaceable->m_cPositional.m_vPosition;
-        vMax += pPlaceable->m_cPositional.m_vPosition;
-        if (!CapsuleAABBIntersect(vStart, vEnd, fWidth, vMin, vMax))
-            continue;
-
-        CWalkHitInfo cHitInfo;
-        if (pHitInfo)
-        {
-            cHitInfo.m_nCheckType = pHitInfo->m_nCheckType;
-            cHitInfo.m_bIgnoreHeight = pHitInfo->m_bIgnoreHeight;
-        }
-        float fMinHeight = min(vStart.m_fZ, vEnd.m_fZ) - fWidth - AREA_LINE_HEIGHT_MARGIN;
-        float fMaxHeight = max(vStart.m_fZ, vEnd.m_fZ) + fWidth + AREA_LINE_HEIGHT_MARGIN;
-        if (!pPlaceable->m_pPlaceableMesh->NoNonWalkPolys(vStart, vEnd, fMinHeight, fMaxHeight, fWidth, &cHitInfo))
-        {
-            bClear = FALSE;
-            Vector vHit = cHitInfo.m_vHitPosition;
-            Vector vDistance = vHit - vStart;
-            float fDistance = vDistance * vDistance;
-            if (bTestOnly && pPlaceable->m_bTransparent)
-                pPlaceable->m_bBlocksLine = TRUE;
-            if (fDistance < fNearest)
+            float fRadius;
+            pPlaceable->GetSurfaceMesh()->GetMeshRadius(fRadius);
+            if (fRadius > 0.000001f)
             {
-                fNearest = fDistance;
-                if (pHitInfo == NULL)
-                    return FALSE;
-                *pHitInfo = cHitInfo;
-                pHitInfo->m_oidBlocker = pPlaceable->GetId().m_nId;
-                pHitInfo->m_fHitDistance = fDistance;
+                pPlaceable->GetSurfaceMesh()->GetMeshLocalCenter(vCenter);
+                vCenter += pPlaceable->m_cPositional.m_vPosition;
+                vOffset = vStart - vCenter;
+                float fB = vDirection * vOffset;
+                fRadius = fRadius + fWidth + AREA_PLACEABLE_MARGIN;
+                float fC = vOffset * vOffset - fRadius * fRadius;
+                if (fA != 0.0f ? fB * fB >= fC * fA : fC <= 0.0f)
+                {
+                    pPlaceable->GetSurfaceMesh()->SetWorldPosition(pPlaceable->m_cPositional.m_vPosition);
+                    pPlaceable->GetSurfaceMesh()->SetOrientation(pPlaceable->GetAuroraOrientation());
+                    if (pPlaceable->GetSurfaceMesh()->GetMeshBoundingBoxLocal(vLocalMin, vLocalMax))
+                    {
+                        Matrix mRotation = pPlaceable->GetAuroraOrientation().getmatrix();
+                        GetRotatedAABB(mRotation, vLocalMin, vLocalMax, vMin, vMax);
+                        vMin += pPlaceable->m_cPositional.m_vPosition;
+                        vMax += pPlaceable->m_cPositional.m_vPosition;
+                        if (CapsuleAABBIntersect(vStart, vEnd, fWidth, vMin, vMax))
+                        {
+                            CWalkHitInfo cHitInfo;
+                            if (pHitInfo)
+                            {
+                                cHitInfo.m_nCheckType = pHitInfo->m_nCheckType;
+                                cHitInfo.m_bIgnoreHeight = pHitInfo->m_bIgnoreHeight;
+                            }
+                            fMinHeight = min(vStart.m_fZ, vEnd.m_fZ) - fWidth - AREA_LINE_HEIGHT_MARGIN;
+                            fMaxHeight = max(vStart.m_fZ, vEnd.m_fZ) + fWidth + AREA_LINE_HEIGHT_MARGIN;
+                            if (!pPlaceable->GetSurfaceMesh()->NoNonWalkPolys(vStart, vEnd, fMinHeight, fMaxHeight, fWidth, &cHitInfo))
+                            {
+                                bClear = FALSE;
+                                Vector vHit = cHitInfo.m_vHitPosition;
+                                Vector vDistance = vHit - vStart;
+                                float fDistance = vDistance * vDistance;
+                                if (bTestOnly && pPlaceable->m_bTransparent)
+                                {
+                                    pPlaceable->m_bBlocksLine = TRUE;
+                                }
+                                if (fDistance < fNearest)
+                                {
+                                    fNearest = fDistance;
+                                    if (pHitInfo == NULL)
+                                    {
+                                        return FALSE;
+                                    }
+                                    *pHitInfo = cHitInfo;
+                                    pHitInfo->m_oidBlocker = pPlaceable->GetId().m_nId;
+                                    pHitInfo->m_fHitDistance = fDistance;
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
+        pObject = GetNextObject(OBJECT_TYPE_PLACEABLE, nIterator);
     }
     return bClear;
 }

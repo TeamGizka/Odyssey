@@ -107,6 +107,25 @@ public:
     int GetMeshLocalCenter(Vector& vCenter);
     int GetMeshRadius(float& fRadius);
 
+    // Inferred: CArea::NoPlaceablesOnLine holds both bodies expanded (the active mesh test, then
+    // the copy through a reference of its own) and no build has a copy or a symbol of them.
+    // The names follow the members they write; CSWRoomSurfaceMesh::SetOrientation is the
+    // nearest attested relative.
+    void SetWorldPosition(const Vector& vWorldPosition)
+    {
+        if (m_nActiveMesh >= 0 && m_nActiveMesh < m_nMeshes)
+        {
+            m_pMeshes[m_nActiveMesh].m_vWorldPosition = vWorldPosition;
+        }
+    }
+    void SetOrientation(const Quaternion& qOrientation)
+    {
+        if (m_nActiveMesh >= 0 && m_nActiveMesh < m_nMeshes)
+        {
+            m_pMeshes[m_nActiveMesh].m_qOrientation = qOrientation;
+        }
+    }
+
     CStateMesh* m_pMeshes;                  // +0
     int m_nMeshes;                          // +4
     int m_nActiveMesh;                      // +8

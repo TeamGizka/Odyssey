@@ -207,6 +207,9 @@ public:
     int GetKeyItemId() { return m_nKeyItemId; }
     // PC 0x0045EB80
     Quaternion GetAuroraOrientation() { return m_cAnimBase.GetModel(255)->GetOrientation(); }
+    // Inferred accessor: CArea::NoPlaceablesOnLine loads the mesh before the arguments of each call.
+    // Named after LoadSurfaceMesh and the lineage's GetSurfaceMesh; the member keeps its older name.
+    CArtPlaceableMesh* GetSurfaceMesh() { return m_pPlaceableMesh; }
     CObjectId GetLastUsedBy() { return m_oidLastUsedBy; }
     CObjectId GetLastDisarmed() { return m_oidLastDisarmed; }
     CObjectId GetLastLockedBy() { return m_oidLastLockedBy; }
