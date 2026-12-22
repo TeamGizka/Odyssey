@@ -727,7 +727,8 @@ void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare)
 {
     static int k;
     char sBuffer[260];
-    char sImageName[260];
+    char sTxiName[260];
+    char sJpgName[260];
     if (sFileName == NULL || strcmp(sFileName, "NULL") == 0)
     {
         sprintf(sBuffer, "snap%d.tga", ++k);
@@ -741,14 +742,15 @@ void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare)
     if (nLen > 3 && stricmp(sBuffer + nLen - 4, ".tga") == 0)
     {
         nLen -= 4;
-        strcpy(sImageName + nLen, ".txi");
+        strcpy(sTxiName + nLen, ".txi");
+        strcpy(sJpgName + nLen, ".jpg");
     }
     else
     {
-        strcpy(sImageName + nLen, ".txi");
+        strcpy(sTxiName + nLen, ".txi");
         strcpy(sBuffer + nLen, ".tga");
+        strcpy(sJpgName + nLen, ".jpg");
     }
-    strcpy(sImageName + nLen, ".jpg");
 
     int viewport[4];
     D3DRender::GetViewPort(viewport);
