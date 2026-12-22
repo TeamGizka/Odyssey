@@ -43,7 +43,10 @@ class Vector;
 #define MESSAGE_DEATH_MAJOR 37
 #define MESSAGE_DEBUG_INFO_ITEM 2
 #define MESSAGE_DEBUG_INFO_AREA 4
+#define MESSAGE_DIALOG_ENTRY 1
+#define MESSAGE_DIALOG_REPLIES 2
 #define MESSAGE_DIALOG_REPLY 3
+#define MESSAGE_DIALOG_REPLY_CHOSEN 4
 #define MESSAGE_DIALOG_CLOSE 5
 #define MESSAGE_EXAMINE_GUI_PLACEABLE_DATA 4
 #define MESSAGE_EXAMINE_GUI_MINE_DATA 5
@@ -1454,7 +1457,13 @@ public:
     BOOL ComputeRepositoryUpdateRequired(CSWSPlayer* pPlayer, CExoLinkedListNode* pRepositoryNode, CExoLinkedListNode* pLastUpdateNode);
     BOOL ComputeLastUpdate_GuiNumberMemorizedSpells(CSWSCreature* pCreature, CSWSPlayerLastUpdateObject* pPlayerLastUpdateObject);
     BOOL SendServerToPlayerDialogClose(unsigned long oidObject);
+    BOOL SendServerToPlayerDialogEntry(unsigned long nPlayerId, unsigned long oidTarget, unsigned long oidSpeaker, unsigned long oidListener, unsigned long oidCamera, unsigned char nGender, CExoLocString& sText, unsigned long nAnimations, unsigned long* pAnimationObjects, unsigned short* pAnimations, unsigned long nCameraAngle, int nCameraId, float fCameraHeight, float fTargetHeight, unsigned long oidCameraTarget, unsigned short nCameraAnimation, float fFieldOfView, unsigned char nFadeType, Vector vFadeColor, float fFadeDelay, float fFadeLength);
+    BOOL SendServerToPlayerDialogReplies(unsigned long oidPlayer, unsigned long oidSpeaker, unsigned char nComputerType, CExoLocString* psText, unsigned long* pnReplyIndex, unsigned long* poidListener, unsigned long* pnCameraAngle, int* pnCameraId, float* pfCameraHeight, float* pfTargetHeight, unsigned long* pnWaitFlags, unsigned short* pnCameraAnimation, float* pfFieldOfView, unsigned char* pnFadeType, Vector* pvFadeColor, float* pfFadeDelay, float* pfFadeLength, unsigned long nEntries, unsigned long nReplies, unsigned long nReplyContext, unsigned long* pnAnimations, unsigned long** ppnAnimationIDs, unsigned short** ppnAnimationFlags, BOOL bEndOfDialog);
+    BOOL SendServerToPlayerDialogReplyChosen(unsigned long oidSpeaker, unsigned long nReply, unsigned long nReplyCount, CExoLocString& sText, unsigned long nSound, unsigned char nFlags, BOOL bSelected);
     BOOL SendServerToPlayerInventory_Equip(unsigned long nPlayerId, unsigned long oidObject, unsigned long nInventorySlot, BOOL bInstant);
+    BOOL SendServerToPlayerInventory_ConfirmDrop(unsigned long oidObject, unsigned long oidTarget);
+    BOOL SendServerToPlayerJournalSetQuestPicture(CSWSPlayer* pPlayer, const CExoString& sTag, int nPicture);
+    BOOL SendPlayerToServerGuiInventory_Status(CSWSPlayer* pPlayer, int nStatus);
     BOOL SendServerToPlayerLogin_Fail(unsigned long oidObject, unsigned long oidTarget);
     BOOL SendServerToPlayerParty_Invite(unsigned long oidObject, unsigned long oidTarget);
     BOOL SendServerToPlayerCheatPonyRide(unsigned long oidObject, unsigned long oidTarget);

@@ -5047,6 +5047,37 @@ int CSWSCreature::AIActionSurrenderToEnemies(CSWSObjectActionNode*)
     SurrenderToEnemies(0);
     return CSWSObject::ACTION_COMPLETE;
 }
+
+// Dead code: not in the PC executable
+void CSWSCreature::PossessCreature(unsigned long oidCreature)
+{
+    if (oidCreature != OBJECT_INVALID)
+    {
+        CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidCreature);
+        if (pPlayer != NULL && pPlayer->m_pPlayerLUO != NULL)
+        {
+            pPlayer->m_pPlayerLUO->ClearVisibilityList();
+        }
+        if (pPlayer != NULL && pPlayer->m_pPlayerLUO != NULL)
+        {
+            pPlayer->m_pPlayerLUO->ClearActionQueue();
+        }
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWSCreature::UnpossessCreature()
+{
+    CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(GetId());
+    if (pPlayer != NULL && pPlayer->m_pPlayerLUO != NULL)
+    {
+        pPlayer->m_pPlayerLUO->ClearVisibilityList();
+    }
+    if (pPlayer != NULL && pPlayer->m_pPlayerLUO != NULL)
+    {
+        pPlayer->m_pPlayerLUO->ClearActionQueue();
+    }
+}
 // PC 0x0051B440  Xbox 0x001B98D0
 BOOL CSWSCreature::CanUseItem(CSWSItem* pItem, BOOL bIgnoreIdentifiedFlag)
 {

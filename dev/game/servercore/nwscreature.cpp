@@ -7650,6 +7650,12 @@ void CSWSCreature::SetGold(int nGold)
 
     m_nGold = nGold;
 }
+
+// Dead code: not in the PC executable
+void CSWSCreature::PayToIdentifyItem(unsigned long oidItem)
+{
+    CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
+}
 // PC 0x004EDDD0  Xbox 0x00171790
 BOOL CSWSCreature::DecrementSpellReadyCount(unsigned long nSpell,
                                             unsigned char nClass,

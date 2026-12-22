@@ -1821,6 +1821,8 @@ public:
                                  BOOL bCheckRestrictions, BOOL bFeedback);
     int AIActionSurrenderToEnemies(CSWSObjectActionNode* pAction);
     void SurrenderToEnemies(BOOL bKeepOwnEffects);
+    void PossessCreature(unsigned long oidCreature);
+    void UnpossessCreature();
     BOOL HasAction(unsigned long nAction);
     CSWSObjectActionNode* GetAction(unsigned long nAction);
     int GetNumInvited();
@@ -2493,6 +2495,7 @@ public:
         UNLOCK_OBJECT_IMPOSSIBLE_DC = 60, ATTACK_MOVEMENT_TIMEOUT = 3000
     };
     void SetGold(int nGold);
+    void PayToIdentifyItem(unsigned long oidItem);
     BOOL DecrementSpellReadyCount(unsigned long nSpell, unsigned char nClass,
                                   unsigned char nSpellLevel,
                                   unsigned char nMetamagic,
