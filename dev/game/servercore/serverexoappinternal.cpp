@@ -790,7 +790,7 @@ BOOL CServerExoAppInternal::StorePlayerCharacters()
 }
 
 // Dead code: not in the PC executable
-int CServerExoAppInternal::ValidateCreateServerCharacter(CSWSPlayer* pPlayer, void* pData,
+unsigned long CServerExoAppInternal::ValidateCreateServerCharacter(CSWSPlayer* pPlayer, void* pData,
                                                           unsigned long nSize)
 {
     CExoString sTempDirectory;
@@ -3602,7 +3602,7 @@ BOOL CServerExoAppInternal::IsOnExclusionList(unsigned long oidObject)
     return TRUE;
 }
 // PC 0x004EED90 GOG 0x004ED170 Xbox 0x00257000
-int CServerExoAppInternal::ResolvePlayerByFirstName(const CExoString& sFirstName)
+unsigned long CServerExoAppInternal::ResolvePlayerByFirstName(const CExoString& sFirstName)
 {
     CExoString sPlayerName;
     CExoLinkedListNode* pNode;
@@ -3682,7 +3682,7 @@ BOOL CServerExoAppInternal::UpdateShutdownTimer(unsigned __int64 nTime)
     return FALSE;
 }
 // PC 0x004EF080 GOG 0x004ED460 Xbox 0x002572A0
-int CServerExoAppInternal::GetFirstPCObject()
+unsigned long CServerExoAppInternal::GetFirstPCObject()
 {
     CSWSPlayer* pPlayer;
 
@@ -3699,7 +3699,7 @@ int CServerExoAppInternal::GetFirstPCObject()
 }
 
 // Dead code: not in the PC executable
-int CServerExoAppInternal::GetNextPCObject()
+unsigned long CServerExoAppInternal::GetNextPCObject()
 {
     CSWSPlayer* pPlayer;
 

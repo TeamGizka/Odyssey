@@ -1589,7 +1589,7 @@ int CItemRepository::FindItemWithBaseItemType(unsigned char nItemType, int nInde
     return OBJECT_INVALID;
 }
 // PC 0x0055F130 GOG 0x0055F2A0 Xbox 0x001EF280
-int CItemRepository::FindItemWithTag(const CExoString& sTag)
+unsigned long CItemRepository::FindItemWithTag(const CExoString& sTag)
 {
     int nItem;
     CSWSItem* pItem;

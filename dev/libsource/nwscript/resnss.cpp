@@ -15,9 +15,9 @@ CResNSS::~CResNSS()
 }
 
 // Dead code: not in the PC executable
-char* CResNSS::GetNSSDataPtr()
+unsigned char* CResNSS::GetNSSDataPtr()
 {
-    return (char*)m_pNSSData;
+    return m_pNSSData;
 }
 
 // Dead code: not in the PC executable

@@ -153,7 +153,7 @@ BOOL CSWSPlayer::GetCharacterInfoFromIFO(unsigned char& nClassCount,
     return TRUE;
 }
 // PC 0x0059D920 GOG 0x0059D990 Xbox 0x001E0DA0
-int CSWSPlayer::LoadCreatureData(CResRef cResRef, CSWSCreature* pCreature)
+unsigned long CSWSPlayer::LoadCreatureData(CResRef cResRef, CSWSCreature* pCreature)
 {
     CResGFF* pRes = new CResGFF(RESTYPE_BIC, "BIC ", cResRef);
     if (!pRes->m_bLoaded)
@@ -265,7 +265,7 @@ BOOL CSWSPlayer::PermittedToDisplayCharacterSheet(unsigned long oidCreature)
     return pPlayerCreature->m_nId == pCreature->m_nId;
 }
 // PC 0x0059DD20 GOG 0x0059DD90 Xbox 0x001E10B0
-int CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPlayer* pPlayer)
+unsigned long CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPlayer* pPlayer)
 {
     int nUpdate = 0;
     BOOL bOtherCreature = FALSE;
@@ -608,7 +608,7 @@ static inline void SetGlobalNumber(const CExoString& sIdentifier, int nValue)
     g_pAppManager->GetServerExoApp()->GetGlobalVariableTable()->SetValueNumber(sIdentifier, nValue);
 }
 // PC 0x0059E830 GOG 0x0059E8A0 Xbox 0x001E1C00
-int CSWSPlayer::LoadLocalCharacter()
+unsigned long CSWSPlayer::LoadLocalCharacter()
 {
     CSWSObject* pCreature =
         (CSWSObject*)new CSWSCreature(OBJECT_INVALID, 1);

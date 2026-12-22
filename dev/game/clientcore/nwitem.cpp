@@ -51,7 +51,7 @@ CResRef CSWBaseItem::GetIconResRef(short nVariation, char cPrefix)
     return CResRef(sBuffer);
 }
 // PC 0x005FF080 GOG 0x005FF060 Xbox 0x00066950
-short CSWBaseItem::GetRequiredFeat(unsigned char nIndex)
+unsigned short CSWBaseItem::GetRequiredFeat(unsigned char nIndex)
 {
     if (nIndex >= m_nRequiredFeatCount)
     {

@@ -84,7 +84,7 @@ public:
 
     CExoString* GetScriptName(int nScript);
     Vector GetFacingPosition();
-    int GetTargetArea();
+    unsigned long GetTargetArea();
     BOOL CalculateNearestPoint(Vector const&, Vector*);
     void ComputeBoundingBox(float*, float*, float*, float*);
     BOOL LineSegmentIntersectTrigger(Vector const&, Vector const&);

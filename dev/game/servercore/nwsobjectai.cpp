@@ -63,7 +63,7 @@ void CSWSCreature::SetPreDialogOrientation(Vector vOrientation)
     m_vPreDialogOrientation = vOrientation;
 }
 // PC 0x005DAD20 GOG 0x005DAD90 Xbox 0x001FDB70
-unsigned long CSWSObject::GetAcceptableAction(unsigned long nActionType)
+int CSWSObject::GetAcceptableAction(unsigned long nActionType)
 {
     int nResult;
 
@@ -266,7 +266,7 @@ unsigned short CSWSObject::GetIDByAQActionID(unsigned short nAQActionID)
 #define NWSOBJECTAI_DEBUG_LINE_LOW 0.01f
 #define NWSOBJECTAI_DEBUG_LINE_HIGH 1.0f
 // PC 0x005DAFA0 GOG 0x005DB010 Xbox 0x001FDDF0
-int CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
 {
     if (GetDead() == 1 || GetIsPCDying() == 1)
     {
@@ -602,7 +602,7 @@ FoundCharacter:
     return ACTION_COMPLETE;
 }
 // PC 0x005DC030 GOG 0x005DC0A0 Xbox 0x001FEFF0
-int CSWSObject::AIActionPauseDialog(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionPauseDialog(CSWSObjectActionNode* pNode)
 {
     CSWSCreature* pCreature;
     int nDeadTemp = 0;
@@ -628,7 +628,7 @@ int CSWSObject::AIActionPauseDialog(CSWSObjectActionNode* pNode)
     return ACTION_COMPLETE;
 }
 // PC 0x005DC0D0 GOG 0x005DC140 Xbox 0x001FF090
-int CSWSObject::AIActionResumeDialog(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionResumeDialog(CSWSObjectActionNode* pNode)
 {
     int nDeadTemp = 0;
 
@@ -654,7 +654,7 @@ int CSWSObject::AIActionResumeDialog(CSWSObjectActionNode* pNode)
     }
 }
 // PC 0x005DC190 GOG 0x005DC200 Xbox 0x001FF150
-int CSWSObject::AIActionSpeakStrRef(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionSpeakStrRef(CSWSObjectActionNode* pNode)
 {
     if (AsSWSCreature() != NULL)
     {
@@ -670,7 +670,7 @@ int CSWSObject::AIActionSpeakStrRef(CSWSObjectActionNode* pNode)
     return ACTION_COMPLETE;
 }
 // PC 0x005DC1F0 GOG 0x005DC260 Xbox 0x001FF1B0
-int CSWSObject::AIActionSpeak(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionSpeak(CSWSObjectActionNode* pNode)
 {
     CExoString sMessage;
 
@@ -691,7 +691,7 @@ int CSWSObject::AIActionSpeak(CSWSObjectActionNode* pNode)
     return ACTION_COMPLETE;
 }
 // PC 0x005DC2F0 GOG 0x005DC360 Xbox 0x001FF270
-int CSWSObject::AIActionDoCommand(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionDoCommand(CSWSObjectActionNode* pNode)
 {
     int nDeadTemp = 0;
 
@@ -710,7 +710,7 @@ int CSWSObject::AIActionDoCommand(CSWSObjectActionNode* pNode)
     return ACTION_COMPLETE;
 }
 // PC 0x005DC380 GOG 0x005DC3F0 Xbox 0x001FF300
-int CSWSObject::AIActionWait(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionWait(CSWSObjectActionNode* pNode)
 {
     int nDeadTemp = 0;
 
@@ -744,7 +744,7 @@ int CSWSObject::AIActionWait(CSWSObjectActionNode* pNode)
     return ACTION_COMPLETE;
 }
 // PC 0x005E08F0 GOG 0x005E0920 Xbox 0x002036D0
-int CSWSObject::AIActionGiveItem(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionGiveItem(CSWSObjectActionNode* pNode)
 {
     CSWSItem* pItem = NULL;
     if (pNode->m_nNumParams < 2)
@@ -859,7 +859,7 @@ int CSWSObject::AIActionGiveItem(CSWSObjectActionNode* pNode)
     return ACTION_COMPLETE;
 }
 // PC 0x005DC480 GOG 0x005DC4F0 Xbox 0x001FF400
-int CSWSObject::AIActionTakeItem(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionTakeItem(CSWSObjectActionNode* pNode)
 {
     if (pNode->m_nNumParams < 1)
     {
@@ -906,7 +906,7 @@ int CSWSObject::AIActionTakeItem(CSWSObjectActionNode* pNode)
     return ACTION_COMPLETE;
 }
 // PC 0x005DC590 GOG 0x005DC600 Xbox 0x001FF510
-int CSWSObject::AIActionCloseDoor(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionCloseDoor(CSWSObjectActionNode* pNode)
 {
     float fDelay;
     float fRange;
@@ -967,7 +967,7 @@ int CSWSObject::AIActionCloseDoor(CSWSObjectActionNode* pNode)
     return ACTION_FAILED;
 }
 // PC 0x005DC870 GOG 0x005DC8E0 Xbox 0x001FF7F0
-int CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
 {
     int bSuccess = FALSE;
     BOOL bTake20 = FALSE;
@@ -1302,7 +1302,7 @@ int CSWSObject::AIActionSwitchWeapons(CSWSObjectActionNode* pNode)
     return ACTION_COMPLETE;
 }
 // PC 0x005DD350 GOG 0x005DD3C0 Xbox 0x00200250
-int CSWSObject::AIActionSetCommandable(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionSetCommandable(CSWSObjectActionNode* pNode)
 {
     int nDeadTemp = 0;
 
@@ -1564,7 +1564,7 @@ int CSWSObject::AIActionBarkString(CSWSObjectActionNode* pNode)
     return ACTION_COMPLETE;
 }
 // PC 0x005DDAB0 GOG 0x005DDB20 Xbox 0x002009A0
-int CSWSObject::AIActionPlaySound(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionPlaySound(CSWSObjectActionNode* pNode)
 {
     CExoLinkedListNode* pPosition;
     CSWSPlayer* pPlayer;
@@ -1606,7 +1606,7 @@ int CSWSObject::AIActionPlaySound(CSWSObjectActionNode* pNode)
 }
 
 // PC 0x005DDC30 GOG 0x005DDCA0 Xbox 0x00200B00
-int CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
 {
     int nDeadTemp = 0;
     if (AsSWSCreature() != NULL)
@@ -1765,7 +1765,7 @@ int CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
     return ACTION_COMPLETE;
 }
 #ifndef _XBOX
-int CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0x005DE080 GOG 0x005DE0F0
+unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0x005DE080 GOG 0x005DE0F0
 {
     int nDeadTemp = 0;
     if (AsSWSCreature() != NULL)
@@ -1879,7 +1879,7 @@ int CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0x005DE080 
 }
 #endif
 // PC 0x005DE5D0 GOG 0x005DE640 Xbox 0x00201470
-int CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
 {
     int bSuccess = FALSE;
     BOOL bTake20 = FALSE;
@@ -2423,7 +2423,7 @@ int CSWSObject::AIActionDoorSaber(CSWSObjectActionNode* pNode)
     return ACTION_FAILED;
 }
 // PC 0x005DFD00 GOG 0x005DFD30 Xbox 0x00202B60
-int CSWSObject::AIActionUseObject(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionUseObject(CSWSObjectActionNode* pNode)
 {
     int nDeadTemp = 0;
     if (AsSWSCreature() != NULL)
@@ -2717,7 +2717,7 @@ inline BOOL CSWSObject::TerminateAISliceAfterAction(unsigned long nAction)
 void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
                             unsigned __int64 nTimer)
 {
-    int nResult = ACTION_FAILED;
+    unsigned long nResult = ACTION_FAILED;
     BOOL bDone = FALSE;
     int nAction = 0;
     int nObjectType = m_nObjectType;
@@ -3265,7 +3265,7 @@ int CSWSObject::GetReputation(unsigned long oidObject, BOOL bUseOriginalFaction)
     return REPUTATION_DEFAULT;
 }
 
-int CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // Xbox 0x00200F20
+unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // Xbox 0x00200F20
 {
     int nDeadTemp = 0;
     if (AsSWSCreature() != NULL)

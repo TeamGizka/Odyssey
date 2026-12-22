@@ -277,7 +277,7 @@ void CExoKeyTable::DestroyTable()
     }
 }
 // PC 0x0040DDC0 GOG 0x0040DD70 Xbox 0x0015DE40
-unsigned long CExoKeyTable::GetTableIndex(unsigned long& nIndex,
+int CExoKeyTable::GetTableIndex(unsigned long& nIndex,
                                           const CResRef& resRef,
                                           unsigned short nType)
 {

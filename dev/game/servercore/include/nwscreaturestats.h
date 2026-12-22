@@ -73,7 +73,7 @@ public:
         return m_lstKnownSpells[nLevel].num;
     }
 
-    int GetKnownSpell(unsigned char nLevel, unsigned char nIndex);
+    unsigned long GetKnownSpell(unsigned char nLevel, unsigned char nIndex);
     unsigned char GetSpellsPerDayLeft(unsigned char nSpellLevel);
     void SetSpellsPerDayLeft(unsigned char nSpellLevel, unsigned char nSpells);
     unsigned char GetMaxSpellsPerDayLeft(unsigned char nSpellLevel);
@@ -205,7 +205,7 @@ public:
     unsigned char ComputeNumberKnownSpellsLeft(unsigned char nClass, BOOL bNextLevel);
     unsigned short GetNumberKnownSpells(unsigned char nClass,
                                         unsigned char nSpellLevel);
-    int GetKnownSpell(unsigned char nClass, unsigned char nSpellLevel,
+    unsigned long GetKnownSpell(unsigned char nClass, unsigned char nSpellLevel,
                       unsigned char nSpellIndex);
     unsigned char GetClass(unsigned char nClass)  // Xbox 0x00036C90
     {
@@ -400,7 +400,7 @@ public:
     void DecrementSpellsPerDayLeft(unsigned char nMultiClass, unsigned char nSpellLevel);
     void IncrementSpellsPerDayLeft(unsigned char nMultiClass, unsigned char nSpellLevel);
     void ResetSpellsPerDayLeft(unsigned char nMultiClass, unsigned char nSpellLevel);
-    bool GetSpellUsesLeft(unsigned long nSpell, unsigned char nMultiClass,
+    unsigned char GetSpellUsesLeft(unsigned long nSpell, unsigned char nMultiClass,
                           unsigned char nSpellLevel, unsigned char nSpellIndex);
     void AutoLevelup(BOOL bFeedback);
 
@@ -415,8 +415,8 @@ public:
     char GetFortSavingThrow(BOOL bBaseOnly);
     char GetBaseFortSavingThrow();
     char GetReflexSavingThrow(BOOL bBaseOnly);
-    unsigned char GetBaseReflexSavingThrow();
-    unsigned char GetBaseWillSavingThrow();
+    char GetBaseReflexSavingThrow();
+    char GetBaseWillSavingThrow();
     char GetWillSavingThrow(BOOL bBaseOnly);
     unsigned char GetAttacksPerRound();
     void SetMovementRate(int nRate);

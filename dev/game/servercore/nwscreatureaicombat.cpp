@@ -4704,7 +4704,7 @@ BOOL CSWSCreature::GetFlanked(CSWSCreature* pTarget)
     return TRUE;
 }
 
-inline int CSWSCreature::CalculateProjectileTimeToTarget(const Vector& vTarget,
+inline unsigned long CSWSCreature::CalculateProjectileTimeToTarget(const Vector& vTarget,
                                                           BOOL bFast)
 {
     Vector vDelta(vTarget.m_fX - m_vPosition.m_fX,

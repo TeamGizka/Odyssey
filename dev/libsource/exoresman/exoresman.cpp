@@ -2631,7 +2631,7 @@ void CRes::GetResRef(CResRef& cResRef, unsigned short& nType)
     nType = m_pKeyEntry->m_nType;
 }
 // PC 0x00406600 GOG 0x004065D0 Xbox 0x0015DF20
-unsigned long CRes::GetSize()
+int CRes::GetSize()
 {
     return m_nSize;
 }

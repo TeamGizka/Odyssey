@@ -3000,7 +3000,7 @@ char CSWSCreatureStats::GetBaseFortSavingThrow()
     return nBonus;
 }
 // PC 0x005F4D50 GOG 0x005F4D30 Xbox 0x001C0F70
-unsigned char CSWSCreatureStats::GetBaseWillSavingThrow()
+char CSWSCreatureStats::GetBaseWillSavingThrow()
 {
     char nBonus = 0;
     for (int nClassIndex = 0; nClassIndex < m_nClassCount; ++nClassIndex)
@@ -3040,7 +3040,7 @@ unsigned char CSWSCreatureStats::GetBaseWillSavingThrow()
     return nBonus;
 }
 // PC 0x005F4F50 GOG 0x005F4F30 Xbox 0x001C1120
-unsigned char CSWSCreatureStats::GetBaseReflexSavingThrow()
+char CSWSCreatureStats::GetBaseReflexSavingThrow()
 {
     char nBonus = 0;
     for (int nClassIndex = 0; nClassIndex < m_nClassCount; ++nClassIndex)
@@ -3966,7 +3966,7 @@ void CSWSCreatureStats::DecrementFeatRemainingUses(unsigned short nFeat)
     }
 }
 
-inline int CSWSCreatureStats_ClassInfo::GetKnownSpell(unsigned char nLevel,
+inline unsigned long CSWSCreatureStats_ClassInfo::GetKnownSpell(unsigned char nLevel,
                                                       unsigned char nIndex)
 {
     int nSpell;
@@ -4038,7 +4038,7 @@ void CSWSCreatureStats_ClassInfo::ResetSpellsPerDayLeft(unsigned char nSpellLeve
 {
 }
 // PC 0x005EF080 GOG 0x005EF060 Xbox 0x001BB910
-int CSWSCreatureStats::GetKnownSpell(unsigned char nClass,
+unsigned long CSWSCreatureStats::GetKnownSpell(unsigned char nClass,
                                      unsigned char nSpellLevel,
                                      unsigned char nSpellIndex)
 {
@@ -4771,7 +4771,7 @@ int CSWSCreatureStats::GetCreatureTalentRandomKnownPower(
     int nFilter, int nSelection, int& nTalentType, int& nTalent,
     unsigned char& nClass, int nClassIndex, int nExclusion, int nExcludedPower)
 {
-    int nSpell = 0;
+    unsigned long nSpell = 0;
     CSWSpell* pSpell = NULL;
     BOOL bAdjust = FALSE;
     short nAlignment = 0;
@@ -6541,7 +6541,7 @@ BOOL CSWSCreatureStats::GetWeaponSpecialization(CSWSItem* pItem)
 }
 
 // PC 0x005EF1F0 GOG 0x005EF1D0 Xbox 0x001BBA80
-bool CSWSCreatureStats::GetSpellUsesLeft(
+unsigned char CSWSCreatureStats::GetSpellUsesLeft(
     unsigned long nSpell, unsigned char nMultiClass,
     unsigned char nSpellLevel, unsigned char nSpellIndex)
 {

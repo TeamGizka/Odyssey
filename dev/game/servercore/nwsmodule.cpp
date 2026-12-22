@@ -298,7 +298,7 @@ BOOL CSWSModule::ComputeInterAreaPath(CPathfindInformation* pPathfind)
     return TRUE;
 }
 // PC 0x00506710 GOG 0x004FE7A0 Xbox 0x001B55F0
-int CSWSModule::GenerateInterAreaDFSSuccessors(
+unsigned long CSWSModule::GenerateInterAreaDFSSuccessors(
     int nArea, CPathfindInformation* pPathfind, unsigned long** ppSuccessors)
 {
     CSWSArea* pArea = GetArea();
@@ -359,7 +359,7 @@ void CSWSModule::PackModuleIntoMessage(unsigned long nPlayerId)
     pMessage->WriteCResRef(m_cStartMovie, 16);
 }
 // PC 0x005042C0 GOG 0x004FC3A0 Xbox 0x001B32A0
-int CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
+unsigned long CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
                               unsigned long nFlags)
 {
     float fStartX = pPathfind->m_fEndX;
@@ -842,7 +842,7 @@ BOOL CSWSModule::InterAreaDFS(int nArea, int nDepth,
     return FALSE;
 }
 // PC 0x00506990 GOG 0x004FEA20 Xbox 0x001B5870
-int CSWSModule::LoadModuleInProgress(int nAreasLoaded, int nAreasToLoad)
+unsigned long CSWSModule::LoadModuleInProgress(int nAreasLoaded, int nAreasToLoad)
 {
     CSWSArea* pArea;
     unsigned long oidArea;
@@ -882,7 +882,7 @@ int CSWSModule::LoadModuleInProgress(int nAreasLoaded, int nAreasToLoad)
     return 0;
 }
 // PC 0x00506AF0 GOG 0x004FEB80 Xbox 0x001B5960
-int CSWSModule::LoadModuleFinish()
+unsigned long CSWSModule::LoadModuleFinish()
 {
     CResStruct cTopLevelStruct;
 
@@ -1046,7 +1046,7 @@ unsigned long CSWSModule::GetWaypoint(const CExoString& sTag)
                                       0);
 }
 // PC 0x00507FB0 GOG 0x00500060 Xbox 0x001B69A0
-int CSWSModule::PlotInterAreaPath(CPathfindInformation* pPathfind,
+unsigned long CSWSModule::PlotInterAreaPath(CPathfindInformation* pPathfind,
                                   unsigned long nFlags)
 {
     int nResult;
@@ -1120,7 +1120,7 @@ int CSWSModule::PlotInterAreaPath(CPathfindInformation* pPathfind,
     return nResult;
 }
 // PC 0x00508100 GOG 0x005001B0 Xbox 0x001B6AF0
-int CSWSModule::PlotPath(CPathfindInformation* pPathfind, unsigned long nFlags)
+unsigned long CSWSModule::PlotPath(CPathfindInformation* pPathfind, unsigned long nFlags)
 {
     int nResult;
     int nSavedField;
@@ -1560,7 +1560,7 @@ BOOL CSWSModule::SavePlayers(CResGFF* pRes, CResStruct* pStruct,
     return FALSE;
 }
 // PC 0x00506EF0 GOG 0x004FEF80 Xbox 0x001B5CF0
-int CSWSModule::GetPlayerIndexInPlayerList(CSWSPlayer* pPlayer)
+unsigned long CSWSModule::GetPlayerIndexInPlayerList(CSWSPlayer* pPlayer)
 {
     int nIndex = 0;
     CExoLinkedListNode* pNode = m_lstPlayers.GetHeadPos();
@@ -1590,7 +1590,7 @@ int CSWSModule::GetPlayerIndexInPlayerList(CSWSPlayer* pPlayer)
     return -1;
 }
 // PC 0x00507010 GOG 0x004FF0A0 Xbox 0x001B5DD0
-int CSWSModule::GetPrimaryPlayerIndex()
+unsigned long CSWSModule::GetPrimaryPlayerIndex()
 {
     int nPrimaryPlayerIndex = -1;
     int nIndex = 0;
@@ -1726,7 +1726,7 @@ unsigned long CSWSModule::FindObjectByTagTypeOrdinal(const CExoString& sTag,
     return OBJECT_INVALID;
 }
 // PC 0x00507450 GOG 0x004FF4E0 Xbox 0x001B60F0
-int CSWSModule::GetWorldJournalIndexUnique()
+unsigned long CSWSModule::GetWorldJournalIndexUnique()
 {
     int nEntryCount = m_lstWorldJournal.num;
     int nEntry = 0;

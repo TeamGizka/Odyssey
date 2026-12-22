@@ -39,7 +39,7 @@ void CResGFF::Pack(unsigned char nFlag, unsigned long nSize)
     }
 
     if (100 * (m_nFieldIndicesLost + m_nListIndicesLost) /
-            (unsigned long)GetTotalSize() <= nFlag)
+            GetTotalSize() <= nFlag)
     {
         return;
     }
@@ -433,7 +433,7 @@ CResGFFField* CResGFF::GetField(CResStruct* pStructure, unsigned long nIndex)
 }
 
 // Dead code: not in the PC executable
-char* CResGFF::GetLabel(CResStruct* pStructure, unsigned long nIndex)
+CResGFFLabel* CResGFF::GetLabel(CResStruct* pStructure, unsigned long nIndex)
 {
     CResGFFField* pField = GetField(pStructure, nIndex);
     if (pField == NULL || m_pLabels == NULL)
@@ -444,7 +444,7 @@ char* CResGFF::GetLabel(CResStruct* pStructure, unsigned long nIndex)
     {
         return NULL;
     }
-    return (char*)m_pLabels[pField->m_nLabelIndex].m_anName;
+    return &m_pLabels[pField->m_nLabelIndex];
 }
 // PC 0x00411B90 GOG 0x00411B40 Xbox 0x00159180
 unsigned char* CResGFF::GetDataField(CResGFFField* pField,
@@ -470,7 +470,7 @@ unsigned char* CResGFF::GetDataField(CResGFFField* pField,
 }
 
 // Dead code: not in the PC executable
-void* CResGFF::GetDataLayoutField(CResGFFField* pField, unsigned long& nSize)
+unsigned char* CResGFF::GetDataLayoutField(CResGFFField* pField, unsigned long& nSize)
 {
     if (pField == NULL)
     {
@@ -639,7 +639,7 @@ int CResGFF::InitializeForWriting()
     return (int)pStructs;
 }
 // PC 0x00411ED0 GOG 0x00411E80 Xbox 0x001594C0
-int CResGFF::AddStruct(unsigned long nStructType)
+unsigned long CResGFF::AddStruct(unsigned long nStructType)
 {
     if (m_pHeader != NULL && m_pStructs != NULL)
     {
@@ -663,7 +663,7 @@ int CResGFF::AddStruct(unsigned long nStructType)
     return -1;
 }
 // PC 0x00411F80 GOG 0x00411F30 Xbox 0x00159570
-int CResGFF::AddLabel(char* szLabel)
+unsigned long CResGFF::AddLabel(char* szLabel)
 {
     if (m_pHeader == NULL || m_pLabels == NULL)
     {
@@ -879,7 +879,7 @@ void CResGFF::GetGFFFileInfo(CExoString* psFileType, CExoString* psFileVersion)
     }
 }
 // PC 0x00412320 GOG 0x004122D0 Xbox 0x00159900
-int CResGFF::GetElementType(CResStruct* pStructure)
+unsigned long CResGFF::GetElementType(CResStruct* pStructure)
 {
     CResGFFStruct* pStruct = GetStruct(pStructure);
     if (pStruct == NULL)
@@ -889,7 +889,7 @@ int CResGFF::GetElementType(CResStruct* pStructure)
     return pStruct->m_nType;
 }
 // PC 0x00412360 GOG 0x00412310 Xbox 0x00159940
-int CResGFF::GetFieldCount(CResStruct* pStructure)
+unsigned long CResGFF::GetFieldCount(CResStruct* pStructure)
 {
     CResGFFStruct* pStruct = GetStruct(pStructure);
     if (pStruct == NULL)
@@ -1065,7 +1065,7 @@ BOOL CResGFF::WriteGFFFile(char* szFileName)
     return TRUE;
 }
 // PC 0x004126C0 GOG 0x00412670 Xbox 0x00159C60
-int CResGFF::GetTotalSize()
+unsigned long CResGFF::GetTotalSize()
 {
     if (m_pHeader == NULL)
     {
@@ -1220,7 +1220,7 @@ CResGFFField* CResGFF::AddField(CResStruct* pStructure, char* szLabel,
     return &m_pFields[nField];
 }
 // PC 0x004129F0 GOG 0x004129A0 Xbox 0x00159F70
-int CResGFF::GetFieldType(CResStruct* pStructure, char* szLabel,
+unsigned long CResGFF::GetFieldType(CResStruct* pStructure, char* szLabel,
                           unsigned long nIndex)
 {
     unsigned long nField;

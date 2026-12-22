@@ -451,7 +451,7 @@ public:
     Vector ReadVector();
     void WriteVector(const Vector& vValue);
 
-    int PeekAtWriteMessageSize();
+    unsigned long PeekAtWriteMessageSize();
 
     unsigned char ReadBit(unsigned char nBit);
     unsigned __int64 ReadBits(int nBits);
@@ -1411,7 +1411,7 @@ public:
         GAME_OBJECT_CATEGORY_AREA_OF_EFFECT = 9,
         GAME_OBJECT_CATEGORY_NONE = 0xFF
     };
-    int SelectCategoryForGameObject(CGameObject* pGameObject,
+    unsigned long SelectCategoryForGameObject(CGameObject* pGameObject,
         CSWSObject* pPlayerObject);
     unsigned char ComputeLastUpdate_AssociateState(CSWSCreature* pCreature);
     BOOL ComputeLastUpdate_ActionQueue(

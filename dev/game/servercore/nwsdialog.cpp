@@ -1611,7 +1611,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
     return bSuccess;
 }
 // PC 0x005EB2C0 GOG 0x005EB2F0 Xbox 0x001A0EB0
-int CSWSDialog::GetStartEntry(CSWSObject* pOwner)
+unsigned long CSWSDialog::GetStartEntry(CSWSObject* pOwner)
 {
     unsigned long nStart;
     for (nStart = 0; nStart < (unsigned long)m_nStartingEntries; ++nStart)

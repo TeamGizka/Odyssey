@@ -17,7 +17,7 @@ public:
                      const CExoString& mode);
     ~CExoFileInternal();
     unsigned long GetOffset();
-    unsigned long GetSize();
+    int GetSize();
     unsigned long Read(void* data, unsigned long size, unsigned long count);
     unsigned long Read(CExoString* text, unsigned long count);
     void ReadAsync(void* data, unsigned long size, unsigned long count);

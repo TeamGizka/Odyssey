@@ -484,7 +484,7 @@ BOOL CServerExoApp::IsOnActiveExclusionList(unsigned long oidObject)
     return m_pcExoAppInternal->IsOnActiveExclusionList(oidObject);
 }
 // PC 0x004DC330 GOG 0x004DC2A0 Xbox 0x00171860
-int CServerExoApp::ResolvePlayerByFirstName(const CExoString& sFirstName)
+unsigned long CServerExoApp::ResolvePlayerByFirstName(const CExoString& sFirstName)
 {
     return m_pcExoAppInternal->ResolvePlayerByFirstName(sFirstName);
 }
@@ -505,13 +505,13 @@ BOOL CServerExoApp::IsOnExclusionList(unsigned long oidObject)
     return m_pcExoAppInternal->IsOnExclusionList(oidObject);
 }
 // PC 0x004DC360 GOG 0x004DC2D0 Xbox 0x00171890
-int CServerExoApp::GetFirstPCObject()
+unsigned long CServerExoApp::GetFirstPCObject()
 {
     return m_pcExoAppInternal->GetFirstPCObject();
 }
 
 // Dead code: not in the PC executable
-int CServerExoApp::GetNextPCObject()
+unsigned long CServerExoApp::GetNextPCObject()
 {
     return m_pcExoAppInternal->GetNextPCObject();
 }
@@ -911,7 +911,7 @@ void CServerExoApp::Uninitialize()
     m_pcExoAppInternal->Uninitialize();
 }
 // PC 0x00638BE0 GOG 0x00638AD0 Xbox 0x00171CC0
-int CServerExoApp::GetApplicationId()
+unsigned long CServerExoApp::GetApplicationId()
 {
     return g_pAppManager->m_nAppId;
 }

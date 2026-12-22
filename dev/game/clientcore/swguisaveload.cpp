@@ -1059,7 +1059,7 @@ BOOL CSWGuiSaveLoad::LoadPCAutoSave()  // Xbox 0x000E2610
     CResGFF* pGFF = new CResGFF(0, "NFO ", "savenfo");
     CResStruct cTopLevel;
     pGFF->GetTopLevelStruct(&cTopLevel);
-    if ((int)pGFF->GetSize() > 0)
+    if (pGFF->GetSize() > 0)
     {
         hSignature = XCalculateSignatureBegin(0);
         XCalculateSignatureUpdate(hSignature, (BYTE*)pGFF->GetData(), pGFF->GetSize());

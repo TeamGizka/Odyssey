@@ -111,7 +111,7 @@ public:
     void ClearCustomTokens();
     void SetCustomToken(int nToken, const CExoString& sValue);
     void ParseStr(CExoString& sText);
-    int GetLanguageVersion();
+    unsigned long GetLanguageVersion();
     BOOL ExoIsDBCSLeadByte(unsigned char c);
     char* RemapFontName(char* sFontName);
     // PC 0x006049D0 GOG 0x006049B0 Xbox 0x000C4DE0

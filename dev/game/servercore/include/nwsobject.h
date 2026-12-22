@@ -766,34 +766,34 @@ public:
     void RemoveEffectByCreator(unsigned long oidCreator);
     void RemoveEffectByType(unsigned long nSpellId, int nType, int nInteger);
 
-    unsigned long GetAcceptableAction(unsigned long nActionType);
+    int GetAcceptableAction(unsigned long nActionType);
     unsigned short GetAQActionIDByID(unsigned short nActionType, BOOL bSpecialAction);
 
 
     unsigned short GetIDByAQActionID(unsigned short nAQActionID);
-    int AIActionSpeakStrRef(CSWSObjectActionNode* pNode);
-    int AIActionPlayAnimation(CSWSObjectActionNode* pNode);
-    int AIActionUnlockObject(CSWSObjectActionNode* pNode);
+    unsigned long AIActionSpeakStrRef(CSWSObjectActionNode* pNode);
+    unsigned long AIActionPlayAnimation(CSWSObjectActionNode* pNode);
+    unsigned long AIActionUnlockObject(CSWSObjectActionNode* pNode);
     int AIActionDoorSaber(CSWSObjectActionNode* pNode);
-    int AIActionLockObject(CSWSObjectActionNode* pNode);
+    unsigned long AIActionLockObject(CSWSObjectActionNode* pNode);
     int DoSpellLevelAbsorption(CSWSObject* pCaster);
     enum { SPELL_RESISTANCE_RESISTED = 1 };
-    int AIActionSpeak(CSWSObjectActionNode* pNode);
+    unsigned long AIActionSpeak(CSWSObjectActionNode* pNode);
     BOOL AddDoCommandAction(void* pScriptSituation);
     int AIActionBarkString(CSWSObjectActionNode* pNode);
-    int AIActionPlaySound(CSWSObjectActionNode* pNode);
-    int AIActionDoCommand(CSWSObjectActionNode* pNode);
-    int AIActionSetCommandable(CSWSObjectActionNode* pNode);
-    int AIActionPauseDialog(CSWSObjectActionNode* pNode);
-    int AIActionDialogObject(CSWSObjectActionNode* pNode);
-    int AIActionResumeDialog(CSWSObjectActionNode* pNode);
-    int AIActionWait(CSWSObjectActionNode* pNode);
+    unsigned long AIActionPlaySound(CSWSObjectActionNode* pNode);
+    unsigned long AIActionDoCommand(CSWSObjectActionNode* pNode);
+    unsigned long AIActionSetCommandable(CSWSObjectActionNode* pNode);
+    unsigned long AIActionPauseDialog(CSWSObjectActionNode* pNode);
+    unsigned long AIActionDialogObject(CSWSObjectActionNode* pNode);
+    unsigned long AIActionResumeDialog(CSWSObjectActionNode* pNode);
+    unsigned long AIActionWait(CSWSObjectActionNode* pNode);
     int AIActionSwitchWeapons(CSWSObjectActionNode* pNode);
-    int AIActionTakeItem(CSWSObjectActionNode* pNode);
-    int AIActionGiveItem(CSWSObjectActionNode* pNode);
-    int AIActionCloseDoor(CSWSObjectActionNode* pNode);
-    int AIActionOpenDoor(CSWSObjectActionNode* pNode);
-    int AIActionUseObject(CSWSObjectActionNode* pNode);
+    unsigned long AIActionTakeItem(CSWSObjectActionNode* pNode);
+    unsigned long AIActionGiveItem(CSWSObjectActionNode* pNode);
+    unsigned long AIActionCloseDoor(CSWSObjectActionNode* pNode);
+    unsigned long AIActionOpenDoor(CSWSObjectActionNode* pNode);
+    unsigned long AIActionUseObject(CSWSObjectActionNode* pNode);
 
     static const int MAX_HOSTILE_REPUTATION = 10;
 
@@ -1429,24 +1429,24 @@ public:
     };
     void DoPerceptionUpdateOnCreature(CSWSCreature* pCreature);
 
-    int AIActionCastSpell(CSWSObjectActionNode* pNode);
-    int AIActionCheckMoveAwayFromObject(CSWSObjectActionNode* pNode);
+    unsigned long AIActionCastSpell(CSWSObjectActionNode* pNode);
+    unsigned long AIActionCheckMoveAwayFromObject(CSWSObjectActionNode* pNode);
     int AIActionCombat(CSWSObjectActionNode* pNode);
     int AIActionDisarmMine(CSWSObjectActionNode* pNode);
-    int AIActionDrive(CSWSObjectActionNode* pNode);
-    int DriveUpdateLocation(BOOL bRun);
-    int AIActionDropItem(CSWSObjectActionNode* pNode);
+    unsigned long AIActionDrive(CSWSObjectActionNode* pNode);
+    unsigned long DriveUpdateLocation(BOOL bRun);
+    unsigned long AIActionDropItem(CSWSObjectActionNode* pNode);
     int AIActionExamineMine(CSWSObjectActionNode* pNode);
     int AIActionFlagMine(CSWSObjectActionNode* pNode);
-    int AIActionHeal(CSWSObjectActionNode* pNode);
-    int AIActionItemCastSpell(CSWSObjectActionNode* pNode);
-    int AIActionMoveToPoint(CSWSObjectActionNode* pNode);
+    unsigned long AIActionHeal(CSWSObjectActionNode* pNode);
+    unsigned long AIActionItemCastSpell(CSWSObjectActionNode* pNode);
+    unsigned long AIActionMoveToPoint(CSWSObjectActionNode* pNode);
     int AIActionPhysicalAttacks(CSWSObjectActionNode* pNode);
-    int AIActionPickPocket(CSWSObjectActionNode* pNode);
-    int AIActionPickUpItem(CSWSObjectActionNode* pNode);
+    unsigned long AIActionPickPocket(CSWSObjectActionNode* pNode);
+    unsigned long AIActionPickUpItem(CSWSObjectActionNode* pNode);
     int AIActionRecoverMine(CSWSObjectActionNode* pNode);
     int AIActionSetMine(CSWSObjectActionNode* pNode);
-    int AIActionTaunt(CSWSObjectActionNode* pNode);
+    unsigned long AIActionTaunt(CSWSObjectActionNode* pNode);
     void BroadcastAttackOfOpportunity(unsigned long oidTarget);
     void BroadcastAttackDataToParty(CSWCCMessageData* pData,
         CSWSCombatAttackData* pAttack);
@@ -1664,7 +1664,7 @@ public:
     BOOL GetIsInUseRange(unsigned long oidObject, float fRange, BOOL bCheckTransparentDoors,
                          BOOL bDoorSaber = FALSE);
     int AddCounterSpellActions(unsigned long oidTarget);
-    int AIActionCounterSpell(CSWSObjectActionNode* pAction);
+    unsigned long AIActionCounterSpell(CSWSObjectActionNode* pAction);
 
     void BroadcastCombatStateToParty(unsigned long oidTarget);
 
@@ -1734,7 +1734,7 @@ public:
                              CSWItemProperty* pItemProperty);
     Vector ResolveProjectileMissLocation(CSWSObject* pTarget);
     void ResolveRangedMiss(CSWSObject* pTarget);
-    int CalculateProjectileTimeToTarget(const Vector& vTarget, BOOL bFast);
+    unsigned long CalculateProjectileTimeToTarget(const Vector& vTarget, BOOL bFast);
     void ResolveRangedHit(CSWSObject* pTarget);
 
     void ResolveRangedSpecialAttack(CSWSObject* pTarget, int bUseAttackResult);
@@ -1776,17 +1776,17 @@ public:
     void ResolveMeleeAttack(CSWSObject* pTarget, int nAttacks, int nAnimation,
                             BOOL bUseAttackResult, int nAttackResult,
                             int nAttackRollResult, int nDamage);
-    int AIActionAnimalEmpathy(CSWSObjectActionNode* pAction);
-    int AIActionRest(CSWSObjectActionNode* pAction);
-    int AIActionRandomWalk(CSWSObjectActionNode* pAction);
-    int AIActionDisappear(CSWSObjectActionNode* pAction);
-    int AIActionAppear(CSWSObjectActionNode* pAction);
-    int AIActionAreaWait(CSWSObjectActionNode* pAction);
-    int AIActionCheckMoveToObject(CSWSObjectActionNode* pAction);
-    int AIActionCheckMoveToObjectRadius(CSWSObjectActionNode* pAction);
-    int AIActionCheckMoveToPoint(CSWSObjectActionNode* pAction);
-    int AIActionCheckMoveToPointRadius(CSWSObjectActionNode* pAction);
-    int AIActionCheckMoveAwayFromLocation(CSWSObjectActionNode* pAction);
+    unsigned long AIActionAnimalEmpathy(CSWSObjectActionNode* pAction);
+    unsigned long AIActionRest(CSWSObjectActionNode* pAction);
+    unsigned long AIActionRandomWalk(CSWSObjectActionNode* pAction);
+    unsigned long AIActionDisappear(CSWSObjectActionNode* pAction);
+    unsigned long AIActionAppear(CSWSObjectActionNode* pAction);
+    unsigned long AIActionAreaWait(CSWSObjectActionNode* pAction);
+    unsigned long AIActionCheckMoveToObject(CSWSObjectActionNode* pAction);
+    unsigned long AIActionCheckMoveToObjectRadius(CSWSObjectActionNode* pAction);
+    unsigned long AIActionCheckMoveToPoint(CSWSObjectActionNode* pAction);
+    unsigned long AIActionCheckMoveToPointRadius(CSWSObjectActionNode* pAction);
+    unsigned long AIActionCheckMoveAwayFromLocation(CSWSObjectActionNode* pAction);
     int AIActionCheckMoveToFollowRadius(CSWSObjectActionNode* pAction);
     int AIActionPartyFollowLeader(CSWSObjectActionNode* pAction);
     int AIActionFollowOwner(CSWSObjectActionNode* pNode);
@@ -1797,21 +1797,21 @@ public:
 
 
     enum { ENCOUNTER_CREATURE_DESTROY_DELAY = 5000 };
-    int AIActionEncounterCreatureDestroySelf();
-    int AIActionWaitForEndOfRound(CSWSObjectActionNode* pAction);
-    int AIActionCheckForceFollowObject(CSWSObjectActionNode* pAction);
-    int AIActionForceFollowObject(CSWSObjectActionNode* pAction);
-    int AIActionCheckInterAreaPathfinding(CSWSObjectActionNode* pAction);
-    int AIActionChangeFacingObject(CSWSObjectActionNode* pAction);
-    int AIActionChangeFacingPoint(CSWSObjectActionNode* pAction);
-    int AIActionOrientCamera(CSWSObjectActionNode* pAction);
+    unsigned long AIActionEncounterCreatureDestroySelf();
+    unsigned long AIActionWaitForEndOfRound(CSWSObjectActionNode* pAction);
+    unsigned long AIActionCheckForceFollowObject(CSWSObjectActionNode* pAction);
+    unsigned long AIActionForceFollowObject(CSWSObjectActionNode* pAction);
+    unsigned long AIActionCheckInterAreaPathfinding(CSWSObjectActionNode* pAction);
+    unsigned long AIActionChangeFacingObject(CSWSObjectActionNode* pAction);
+    unsigned long AIActionChangeFacingPoint(CSWSObjectActionNode* pAction);
+    unsigned long AIActionOrientCamera(CSWSObjectActionNode* pAction);
     BOOL ForceMoveToPoint(CSWSForcedAction* pAction);
-    int AIActionJumpToPoint(CSWSObjectActionNode* pAction);
-    int AIActionJumpToObject(CSWSObjectActionNode* pAction);
+    unsigned long AIActionJumpToPoint(CSWSObjectActionNode* pAction);
+    unsigned long AIActionJumpToObject(CSWSObjectActionNode* pAction);
 
     enum { JUMP_TO_OBJECT_SEARCH_RADIUS = 20 };
-    int AIActionUnequipItem(CSWSObjectActionNode* pAction);
-    int AIActionEquipItem(CSWSObjectActionNode* pAction);
+    unsigned long AIActionUnequipItem(CSWSObjectActionNode* pAction);
+    unsigned long AIActionEquipItem(CSWSObjectActionNode* pAction);
     void SetDetectMode(unsigned char nDetectMode);
     void SetStealthMode(unsigned char nStealthMode, int nValue);
     void TerminateClientSidePath(int nPathType);

@@ -63,7 +63,7 @@ public:
 
     virtual CConnectionLib* GetConnectionLib();
     virtual CExoLocString* GetModuleDescription();
-    virtual int GetApplicationId();
+    virtual unsigned long GetApplicationId();
     virtual void SetApplicationIdsMatch(BOOL bMatch)  // PC 0x005EE1C0 GOG 0x005EE1A0 Xbox 0x00149D70
     {
     }
@@ -139,12 +139,12 @@ public:
     void AddToExclusionList(unsigned long oidObject, unsigned char nType);
     void RemoveFromExclusionList(unsigned long oidObject, unsigned char nType);
     CExoLinkedList<unsigned long>* GetActiveExclusionList();
-    int ResolvePlayerByFirstName(const CExoString& sFirstName);
+    unsigned long ResolvePlayerByFirstName(const CExoString& sFirstName);
     int GetDifficultyOption(int nOption);
     void AddCharListRequest(unsigned long nPlayerId);
     BOOL IsOnExclusionList(unsigned long oidObject);
-    int GetFirstPCObject();
-    int GetNextPCObject();
+    unsigned long GetFirstPCObject();
+    unsigned long GetNextPCObject();
     unsigned long ClientToServerObjectId(unsigned long oidClient);
     int GetPlayerCreatureId();
     float ComputeHeight(const CResRef& cAreaResRef, const Vector& vPosition,

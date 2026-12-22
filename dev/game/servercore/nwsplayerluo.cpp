@@ -219,7 +219,7 @@ void CSWSPlayerLUOInventory::ItemListGetPrev(CExoLinkedListNode*& pNode,
 }
 
 // Dead code: not in the PC executable
-int CSWSPlayerLUOInventory::ItemListGetNumber(unsigned char nList)
+unsigned long CSWSPlayerLUOInventory::ItemListGetNumber(unsigned char nList)
 {
     if (nList == 0)
     {

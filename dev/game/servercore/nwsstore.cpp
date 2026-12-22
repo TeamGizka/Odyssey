@@ -32,7 +32,7 @@ void CSWSStore::AIUpdate()
 }
 
 // Dead code: not in the PC executable
-unsigned long CSWSStore::CalculateItemBuyPrice(CSWSItem* pItem,
+int CSWSStore::CalculateItemBuyPrice(CSWSItem* pItem,
                                                unsigned long oidCreature)
 {
     if (pItem->m_bPlotObject != FALSE)
@@ -52,7 +52,7 @@ unsigned long CSWSStore::CalculateItemBuyPrice(CSWSItem* pItem,
 }
 
 // Dead code: not in the PC executable
-unsigned long CSWSStore::CalculateItemSellPrice(CSWSItem* pItem,
+int CSWSStore::CalculateItemSellPrice(CSWSItem* pItem,
                                                 unsigned long oidCreature)
 {
     if (pItem->m_bPlotObject != FALSE)

@@ -134,8 +134,8 @@ public:
     CSWSPlayerInventoryGUI* GetInventoryGUIInfo() { return m_pInventoryGUI; }
     CSWSPlayerContainerGUI* GetContainerGUIInfo() { return m_pContainerGUI; }
     BOOL SaveServerCharacter();
-    int LoadCreatureData(CResRef cResRef, CSWSCreature* pCreature);
-    int LoadLocalCharacter();
+    unsigned long LoadCreatureData(CResRef cResRef, CSWSCreature* pCreature);
+    unsigned long LoadLocalCharacter();
     int LoadCharacterFromIFO(unsigned long nPlayerIndex, BOOL bLoadModuleCharacter,
                              BOOL bPostProcess);
     int LoadServerCharacter(CResRef cResRef);
@@ -234,7 +234,7 @@ public:
         delete m_pStatsUpdate;
     }
     void SetCreatureDisplayed(unsigned long oidCreature);
-    int ComputeCharacterSheetUpdateRequired(CSWSPlayer*);
+    unsigned long ComputeCharacterSheetUpdateRequired(CSWSPlayer*);
 };
 
 #endif

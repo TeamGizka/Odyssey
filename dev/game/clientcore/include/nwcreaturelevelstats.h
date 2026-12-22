@@ -10,7 +10,7 @@ public:
     ~CSWLevelStats();
     void ClearFeats();
 
-    unsigned char GetSkillRankChange(unsigned short nSkill);
+    char GetSkillRankChange(unsigned short nSkill);
     void SetSkillRankChange(unsigned short nSkill, char nChange);
     void AddFeat(unsigned short nFeat);
 

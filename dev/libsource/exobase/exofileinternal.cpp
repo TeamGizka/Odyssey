@@ -140,7 +140,7 @@ unsigned long CExoFileInternal::GetOffset()
 
 
 // PC 0x00637370 GOG 0x00637270
-unsigned long CExoFileInternal::GetSize()
+int CExoFileInternal::GetSize()
 {
     if (m_pFile != NULL)
     {
@@ -154,7 +154,7 @@ unsigned long CExoFileInternal::GetSize()
             return nSize;
         }
     }
-    return (unsigned long)-1;
+    return -1;
 }
 static CExoFileThread g_AsyncFileThread;
 

@@ -10,9 +10,9 @@
 #define CSWCCMESSAGEDATA_LIST_STRUCT_ID 0xBAAD
 const int CSWMessage::DEFAULT_WRITE_BUFFER_SIZE = 128;
 // PC 0x00404E60 GOG 0x00404E60 Xbox 0x00090A90
-int CSWMessage::PeekAtWriteMessageSize()
+unsigned long CSWMessage::PeekAtWriteMessageSize()
 {
-    return (int)this->m_nWriteIndex;
+    return this->m_nWriteIndex;
 }
 // PC 0x005404B0 GOG 0x0052C0E0 Xbox 0x00091070
 void CSWCCMessageData::SetInteger(int nIndex, int nValue)

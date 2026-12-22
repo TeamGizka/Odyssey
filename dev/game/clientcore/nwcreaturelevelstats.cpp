@@ -4,7 +4,7 @@
 #include <string.h>
 #include "nwrules.h"
 // PC 0x00617400 GOG 0x006173E0 Xbox 0x0027FC70
-unsigned char CSWLevelStats::GetSkillRankChange(unsigned short nSkill)
+char CSWLevelStats::GetSkillRankChange(unsigned short nSkill)
 {
     if (nSkill >= g_pRules->m_nNumSkills)
     {
