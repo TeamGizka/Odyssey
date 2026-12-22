@@ -148,14 +148,14 @@ public:
     {
         if (nSkill < g_pRules->m_nNumSkills)
         {
-            m_pSkillRanksTotal[nSkill] = nRank;
+            m_pSkillRanks[nSkill] = nRank;
         }
     }
     void SetSkillRankBase(unsigned short nSkill, char nRank)  // PC 0x00647590  Xbox 0x00070A20
     {
         if (nSkill < g_pRules->m_nNumSkills)
         {
-            m_pSkillRanks[nSkill] = nRank;
+            m_pSkillRanksBase[nSkill] = nRank;
         }
     }
 
@@ -165,7 +165,7 @@ public:
         {
             return 0;
         }
-        return m_pSkillRanks[nSkill];
+        return m_pSkillRanksBase[nSkill];
     }
 
     BOOL GetCanUseSkill(unsigned short nSkill);
@@ -270,7 +270,7 @@ public:
     short m_nHitPointBonus;
     short m_nCurrentHitPoints;
     short m_nMaxHitPoints;
-    short m_nDefenseBase;
+    short m_nArmorClass;
     unsigned char m_nMovementRate[2];
     float m_fChallengeRating;
 
@@ -288,8 +288,8 @@ public:
 
     short m_nGoodEvilAlignment;
     unsigned char m_aUnknown82[2];
-    char* m_pSkillRanksTotal;
     char* m_pSkillRanks;
+    char* m_pSkillRanksBase;
     unsigned short m_nAppearance;
     unsigned char m_nColorSkin;
     unsigned char m_nColorHair;
@@ -387,12 +387,12 @@ public:
         {
             return 0;
         }
-        return m_pSkillRanks[nSkill];
+        return m_pSkillRanksBase[nSkill];
     }
 
-    char& SkillRankBase(unsigned short nSkill)
+    char& SkillRank(unsigned short nSkill)
     {
-        return m_pSkillRanksTotal[nSkill];
+        return m_pSkillRanks[nSkill];
     }
 
     CExoArrayList<CResRef> m_lstInventoryRes;

@@ -231,9 +231,9 @@ void CSWGuiInGameMenu::OnMsgButtonPressed(CSWGuiControl* pControl)
 void CSWGuiInGameMessages::ShowDialogMessages()
 {
     SWGUIINGAME_TRACE();
-    m_lbMessages.m_bEnabled = 0;
+    m_lbMessages.m_bVisible = 0;
     CSWGuiListBox* pDialog = &m_lbDialog;
-    pDialog->m_bEnabled = 1;
+    pDialog->m_bVisible = 1;
 #ifdef _XBOX
     m_lblXDesc.m_cText.m_cParams.SetStrRef(STRREF_SHOW_FEEDBACK);
 #else
@@ -396,8 +396,8 @@ void CSWGuiInGameMessages::ShowFeedbackMessages()
 {
     SWGUIINGAME_TRACE();
     CSWGuiListBox* pMessages = &m_lbMessages;
-    pMessages->m_bEnabled = 1;
-    m_lbDialog.m_bEnabled = 0;
+    pMessages->m_bVisible = 1;
+    m_lbDialog.m_bVisible = 0;
 #ifdef _XBOX
     m_lblXDesc.m_cText.m_cParams.SetStrRef(STRREF_SHOW_DIALOG);
 #else
@@ -506,21 +506,21 @@ void CSWGuiMessageBox::UpdateControls()
     SWGUIINGAME_TRACE();
 #ifdef _XBOX
     CSWGuiLabel* pA = &m_lblA;
-    pA->m_bEnabled = m_bShowButtons;
+    pA->m_bVisible = m_bShowButtons;
     CSWGuiLabel* pOk = &m_lblOk;
-    pOk->m_bEnabled = m_bShowButtons;
+    pOk->m_bVisible = m_bShowButtons;
     CSWGuiLabel* pB = &m_lblB;
     CSWGuiLabel* pCancel = &m_lblCancel;
-    pB->m_bEnabled = m_bAllowCancel && m_bShowButtons;
-    pCancel->m_bEnabled = m_bAllowCancel && m_bShowButtons;
+    pB->m_bVisible = m_bAllowCancel && m_bShowButtons;
+    pCancel->m_bVisible = m_bAllowCancel && m_bShowButtons;
 #else
     CSWGuiButton* pOk = &m_btnOk;
-    pOk->m_bEnabled = m_bShowButtons;
+    pOk->m_bVisible = m_bShowButtons;
     CSWGuiButton* pCancel = &m_btnCancel;
-    pCancel->m_bEnabled = m_bAllowCancel && m_bShowButtons;
+    pCancel->m_bVisible = m_bAllowCancel && m_bShowButtons;
 #endif
     CSWGuiLabel* pIcon = &m_lblIcon;
-    pIcon->m_bEnabled = m_bHasIcon;
+    pIcon->m_bVisible = m_bHasIcon;
 }
 // PC 0x00625260  Xbox 0x0004D2E0
 void CSWGuiMessageBox::SetOkButtonMessage(unsigned long nStrRef)
@@ -548,13 +548,13 @@ void CSWGuiMessageBox::HideButtons()
     SWGUIINGAME_TRACE();
     m_bHideButtons = 1;
 #ifdef _XBOX
-    m_lblOk.SetEnabledFlag(0);
-    m_lblCancel.SetEnabledFlag(0);
-    m_lblA.SetEnabledFlag(0);
-    m_lblB.SetEnabledFlag(0);
+    m_lblOk.SetVisible(0);
+    m_lblCancel.SetVisible(0);
+    m_lblA.SetVisible(0);
+    m_lblB.SetVisible(0);
 #else
-    m_btnOk.SetEnabledFlag(0);
-    m_btnCancel.SetEnabledFlag(0);
+    m_btnOk.SetVisible(0);
+    m_btnCancel.SetVisible(0);
 #endif
 }
 // PC 0x006252A0  Xbox 0x0004D330
@@ -562,18 +562,18 @@ void CSWGuiMessageBox::ResetButtonMessage()
 {
     SWGUIINGAME_TRACE();
 #ifdef _XBOX
-    m_lblOk.SetEnabledFlag(1);
-    m_lblCancel.SetEnabledFlag(1);
-    m_lblA.SetEnabledFlag(1);
-    m_lblB.SetEnabledFlag(1);
+    m_lblOk.SetVisible(1);
+    m_lblCancel.SetVisible(1);
+    m_lblA.SetVisible(1);
+    m_lblB.SetVisible(1);
     m_bHideButtons = 0;
     m_lblOk.m_cText.m_cParams.SetStrRef(1580);
     m_lblCancel.m_cText.m_cParams.SetStrRef(1581);
 #else
     CSWGuiButton* pOk = &m_btnOk;
-    pOk->m_bEnabled = 1;
+    pOk->m_bVisible = 1;
     CSWGuiButton* pCancel = &m_btnCancel;
-    pCancel->m_bEnabled = 1;
+    pCancel->m_bVisible = 1;
     m_bHideButtons = 0;
     m_btnOk.m_cText.m_cParams.SetStrRef(1580);
     m_btnCancel.m_cText.m_cParams.SetStrRef(1581);
@@ -633,7 +633,7 @@ void CSWGuiMessageBox::FixMessageLabel()
         cPanel.m_nTop += (m_nLblABottomOffset - 15) / 2;
     }
 
-    if (m_lblOk.m_bEnabled)
+    if (m_lblOk.m_bVisible)
     {
         cControl = m_lblOk.m_cExtent;
         cControl.m_nWidth = 20;
@@ -646,7 +646,7 @@ void CSWGuiMessageBox::FixMessageLabel()
         if (cPanel.m_nWidth <= m_lblA.m_cExtent.m_nWidth + cControl.m_nWidth - 2)
             cPanel.m_nWidth = m_lblA.m_cExtent.m_nWidth + cControl.m_nWidth - 2;
     }
-    if (m_lblCancel.m_bEnabled)
+    if (m_lblCancel.m_bVisible)
     {
         cControl = m_lblCancel.m_cExtent;
         cControl.m_nWidth = 20;
@@ -674,7 +674,7 @@ void CSWGuiMessageBox::FixMessageLabel()
         cPanel.m_nTop += m_btnOk.m_cExtent.m_nHeight / 2;
     }
 
-    if (m_btnOk.m_bEnabled)
+    if (m_btnOk.m_bVisible)
     {
         cControl = m_btnOk.m_cExtent;
         cControl.m_nWidth = 100;
@@ -689,7 +689,7 @@ void CSWGuiMessageBox::FixMessageLabel()
         if (cPanel.m_nWidth <= cControl.m_nWidth - 2)
             cPanel.m_nWidth = cControl.m_nWidth - 2;
     }
-    if (m_btnCancel.m_bEnabled)
+    if (m_btnCancel.m_bVisible)
     {
         cControl = m_btnCancel.m_cExtent;
         cControl.m_nWidth = 100;
@@ -746,10 +746,10 @@ void CSWGuiMessageBox::FixMessageLabel()
 
 #ifdef _XBOX
     if (m_lbMessage.IsOversized())
-        m_lblRAnalog.SetEnabledFlag(1);
+        m_lblRAnalog.SetVisible(1);
     else
     {
-        m_lblRAnalog.SetEnabledFlag(0);
+        m_lblRAnalog.SetVisible(0);
         m_lbMessage.SetScrollBarExtent(0, 1);
     }
     cControl = m_lblRAnalog.m_cExtent;
@@ -1075,8 +1075,8 @@ void CSWGuiStatusSummary::OnPanelAdded()
         {
             CSWGuiLabel* pLabel = &m_aStatusLabels[nStatus];
             CSWGuiLabel* pDescription = &m_aStatusDescriptions[nStatus];
-            pLabel->m_bEnabled = 1;
-            pDescription->m_bEnabled = 1;
+            pLabel->m_bVisible = 1;
+            pDescription->m_bVisible = 1;
             if (bSetDescription)
             {
                 m_aStatusDescriptions[nStatus].m_cText.m_cParams.SetText(sDescription);
@@ -1110,8 +1110,8 @@ void CSWGuiStatusSummary::OnPanelAdded()
         else
         {
             CSWGuiLabel* pLabel = &m_aStatusLabels[nStatus];
-            pLabel->m_bEnabled = 0;
-            m_aStatusDescriptions[nStatus].m_bEnabled = 0;
+            pLabel->m_bVisible = 0;
+            m_aStatusDescriptions[nStatus].m_bVisible = 0;
         }
     }
     nTop -= 7;
@@ -1361,7 +1361,7 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager)
     m_lbMessage.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
     m_lblIcon.SetExtent(CSWGuiExtent(0, 10, 32, 32));
     CSWGuiLabel* pIcon = &m_lblIcon;
-    pIcon->m_bEnabled = 0;
+    pIcon->m_bVisible = 0;
     AddControl(pIcon);
     CSWGuiLabel* pProto = (CSWGuiLabel*)m_lbMessage.m_pProtoItem;
     if (pProto)
@@ -1441,7 +1441,7 @@ void CSWGuiInGameMessages::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_TOGGLE_MODE:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
 #ifdef _XBOX
-            if (m_lbMessages.m_bEnabled)
+            if (m_lbMessages.m_bVisible)
                 ShowDialogMessages();
             else
                 ShowFeedbackMessages();
@@ -1568,7 +1568,7 @@ void CSWGuiStatusSummary::Clear()
 // Dead code: not in the PC executable
 void CSWGuiInGameMessages::ToggleMessages()
 {
-    if (m_lbMessages.m_bEnabled)
+    if (m_lbMessages.m_bVisible)
         ShowDialogMessages();
     else
         ShowFeedbackMessages();

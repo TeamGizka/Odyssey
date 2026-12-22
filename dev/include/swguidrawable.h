@@ -134,12 +134,12 @@ public:
     Vector m_vColor;
     unsigned long m_bPulsing : 1;
     unsigned long m_bTiled : 1;
-    unsigned long m_nDrawStyle : 4;
+    unsigned long m_nFlipStyle : 4;
     unsigned long m_nAlignment : 6;
     unsigned long m_nImageFlagsUnused : 20;
     CSWGuiImage* m_pImage;
     CSWGuiImageParams(const CResRef& cImage, int bTiled,
-                      int nDrawStyle, float fRotation, int nAlignment,
+                      int nFlipStyle, float fRotation, int nAlignment,
                       float fAlpha, const Vector& vColor);
     void SetImage(const CResRef& cImage);
     void SetImage(const CResRef& cImage, int bForceReload);

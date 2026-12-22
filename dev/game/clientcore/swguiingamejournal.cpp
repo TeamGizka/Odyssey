@@ -251,7 +251,7 @@ void CSWGuiInGameJournal::OnControlEntered(CSWGuiControl* pControl)
     m_lblItemDescription.AddControls(&pLabel, 1, 0, 0, 0);
     m_lblItemDescription.SetSelectedControl(pDescription, 0);
 #ifdef _XBOX
-    m_lblRAnalog.SetEnabledFlag(m_lblItemDescription.IsOversized());
+    m_lblRAnalog.SetVisible(m_lblItemDescription.IsOversized());
 #endif
 }
 // PC 0x00645330  Xbox 0x000E2100

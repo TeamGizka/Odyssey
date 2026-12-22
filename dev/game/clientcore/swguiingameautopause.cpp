@@ -148,7 +148,7 @@ void CSWGuiInGameAutoPause::SetDescription(unsigned long nStrRef)
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
                           pListBox->m_bHideScrollIcon == 0;
-    m_lblRAnalog.m_bEnabled = bShowScrollIcon;
+    m_lblRAnalog.m_bVisible = bShowScrollIcon;
 #else
     m_lblDescription.m_cText.m_cParams.SetStrRef(nStrRef);
     CExoString sText = m_lblDescription.m_cText.m_cParams.m_sText;

@@ -645,7 +645,7 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
             {
                 m_lblScreenshot.m_cText.m_cParams.SetText("Cheat Used");
                 m_lblScreenshot.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_YELLOW);
-                m_lblScreenshot.m_bEnabled = 1;
+                m_lblScreenshot.m_bVisible = 1;
             }
         }
         else

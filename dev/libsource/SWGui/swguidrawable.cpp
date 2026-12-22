@@ -143,7 +143,7 @@ void CSWGuiBorderParams::SetPulsingAlpha(int bPulsing, int bLowAlpha,
 }
 // PC 0x00414D30  Xbox 0x00301860
 CSWGuiImageParams::CSWGuiImageParams(const CResRef& cImage, int bTiled,
-                                   int nDrawStyle, float fRotation,
+                                   int nFlipStyle, float fRotation,
                                    int nAlignment, float fAlpha,
                                    const Vector& vColor)
 {
@@ -152,7 +152,7 @@ CSWGuiImageParams::CSWGuiImageParams(const CResRef& cImage, int bTiled,
     m_fAlpha = fAlpha;
     m_bPulsing = 0;
     m_bTiled = bTiled;
-    m_nDrawStyle = nDrawStyle;
+    m_nFlipStyle = nFlipStyle;
     m_nAlignment = nAlignment;
     m_vColor = vColor;
     m_pImage = NULL;
@@ -912,7 +912,7 @@ CSWGuiImageParams& CSWGuiImageParams::operator=(const CSWGuiImageParams& cParams
 {
     m_cImage = cParams.m_cImage;
     m_bTiled = cParams.m_bTiled;
-    m_nDrawStyle = cParams.m_nDrawStyle;
+    m_nFlipStyle = cParams.m_nFlipStyle;
     float fRotation = cParams.m_fRotation;
     m_fRotation = fRotation;
     m_nAlignment = cParams.m_nAlignment;
@@ -973,7 +973,7 @@ void CSWGuiImage::Load(CResGFF* pGFF, CResStruct& cStruct,
         CSWGuiImageParams& cParams = m_cParams;
         cParams.SetDrawStyle(pGFF->ReadFieldINT(&cImage, "DRAWSTYLE",
                                                 bSuccess, 0));
-        cParams.m_nDrawStyle = pGFF->ReadFieldINT(&cImage, "FLIPSTYLE",
+        cParams.m_nFlipStyle = pGFF->ReadFieldINT(&cImage, "FLIPSTYLE",
                                                   bSuccess, 0);
         cParams.SetAlignment(pGFF->ReadFieldINT(&cImage, "ALIGNMENT", bSuccess,
                                                 CSWGuiImageParams::ALIGNMENT_DEFAULT));
@@ -1101,7 +1101,7 @@ void CSWGuiImage::Draw(float fElapsed)
         float fRotation = m_cParams.m_fRotation;
         m_pImageObject->Draw(m_cImageExtent.m_nLeft, m_cImageExtent.m_nTop,
                              m_cImageExtent.m_nWidth, m_cImageExtent.m_nHeight,
-                             m_cParams.m_nDrawStyle, fRotation,
+                             m_cParams.m_nFlipStyle, fRotation,
                              m_cParams.m_vColor, fAlpha);
     }
 }

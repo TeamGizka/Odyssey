@@ -205,7 +205,7 @@ public:
 
     int m_nPartyState;
 
-    BOOL m_bApplyLeaderRanges;
+    BOOL m_bEnabled;
     Vector m_vPartyPosition;
 
     BOOL m_bPartyChanged;

@@ -34,7 +34,7 @@ public:
     SWGUI_PCVIRTUAL int GetIsSelectable()  // PC 0x0067DE60
     {
 #ifndef _XBOX
-        return m_bSelectable & m_bHilightOnOver;
+        return m_bSelectable & m_bEnabled;
 #else
         return m_bSelectable;
 #endif

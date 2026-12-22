@@ -384,7 +384,7 @@ CSWGuiUpgradeSelection::CSWGuiUpgradeSelection(CSWGuiManager* pManager)
         m_aTypeButtons[i].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
         m_aTypeButtons[i].m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
         m_aTypeButtons[i].m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
-        m_aTypeLabels[i].SetEnabledFlag(0);
+        m_aTypeLabels[i].SetVisible(0);
     }
 #ifndef _XBOX
     m_btnBack.SetFocusable(0);
@@ -715,7 +715,7 @@ void CSWGuiUpgradeSelection::OnPanelAdded()
         }
         for (int nType = 0; nType < 4; nType++)
         {
-            m_aTypeLabels[nType].SetEnabledFlag(m_anUpgradable[nType]);
+            m_aTypeLabels[nType].SetVisible(m_anUpgradable[nType]);
             if (m_anUpgradable[nType] != 0)
             {
                 m_aTypeButtons[nType].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
@@ -912,7 +912,7 @@ void CSWGuiUpgradeItemSelect::SetDescription(const CExoString& sDescription)
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
     pListBox->SetSelectedControl(&m_lblDescription, 0);
 #ifdef _XBOX
-    m_lblRanalog.SetEnabledFlag(pListBox->IsOversized());
+    m_lblRanalog.SetVisible(pListBox->IsOversized());
 #endif
 }
 // PC 0x006C2D30  Xbox 0x000FA7F0
@@ -1837,7 +1837,7 @@ void CSWGuiUpgrade::SetDescription(const CExoString& sDescription)
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
     pListBox->SetSelectedControl(&m_cDescription, 0);
 #ifdef _XBOX
-    pRanalog->SetEnabledFlag(pListBox->IsOversized());
+    pRanalog->SetVisible(pListBox->IsOversized());
 #endif
 }
 // PC 0x006C33A0  Xbox 0x000FAF50

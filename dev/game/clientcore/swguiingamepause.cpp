@@ -89,7 +89,7 @@ void CSWGuiInGamePause::SetPauseReason(unsigned char nReason)  // PC 0x006C00C0 
 
     if (bShowPress)
     {
-        m_lblPress.SetEnabledFlag(1);
+        m_lblPress.SetVisible(1);
         nHeight = m_lblPress.m_cText.GetIdealHeight();
         cExtent = m_lblPress.m_cExtent;
         cExtent.m_nHeight = nHeight;
@@ -98,7 +98,7 @@ void CSWGuiInGamePause::SetPauseReason(unsigned char nReason)  // PC 0x006C00C0 
     }
     else
     {
-        m_lblPress.SetEnabledFlag(0);
+        m_lblPress.SetVisible(0);
     }
 
     CSWGuiExtent cPanelExtent = m_cExtent;

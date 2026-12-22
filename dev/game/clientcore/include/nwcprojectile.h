@@ -137,7 +137,7 @@ public:
     short m_nCombatVisualEffect;
     int m_nCombatVisualSpellId;
     Vector m_vDesiredPosition;
-    unsigned long m_nDesiredPositionTime;
+    unsigned long m_nDesiredPositionTimer;
     unsigned long m_nDesiredTargetId;
     CExoString m_sImpactHook;
 
@@ -156,7 +156,7 @@ public:
     int m_nSpellId;
     Vector m_vVelocity;
     Vector m_vAcceleration;
-    int m_nDesiredPositionTimer;
+    int m_nTravelTime;
     CExoLinkedList<CProjectileBehavior> m_lstBehaviors;
     CProjectileBehavior* m_pCurrentBehavior;
     Gob* m_pReferenceObject;

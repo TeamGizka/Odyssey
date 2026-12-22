@@ -231,9 +231,9 @@ void CSWGuiInGameCharacter::OnPanelAdded()
 {
 #ifdef _XBOX
     SetStats();
-    m_lblBlack.SetEnabledFlag(
+    m_lblBlack.SetVisible(
         g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1);
-    m_lblChangeChar.SetEnabledFlag(
+    m_lblChangeChar.SetVisible(
         g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1);
 #else
     m_nSelectedNPC = -1;
@@ -507,15 +507,15 @@ void CSWGuiInGameCharacter::SetStats()
         nForcePoints += pStats->m_nForcePointBonus;
         sHitPoints.Format("%d/%d", nForcePoints, nMaxForcePoints);
         m_lblForceStat.m_cText.m_cParams.SetText(sHitPoints);
-        m_lblForce.SetEnabledFlag(1);
-        m_lblForceStat.SetEnabledFlag(1);
+        m_lblForce.SetVisible(1);
+        m_lblForceStat.SetVisible(1);
         SetLabelBonusPenaltyColour(m_lblForceStat,
                                    pStats->m_nForcePointBonus);
     }
     else
     {
-        m_lblForce.SetEnabledFlag(0);
-        m_lblForceStat.SetEnabledFlag(0);
+        m_lblForce.SetVisible(0);
+        m_lblForceStat.SetVisible(0);
     }
     int nBase = pServerStats->m_nStrengthBase;
     int nStat = pServerStats->GetSTRStat();
@@ -590,20 +590,20 @@ void CSWGuiInGameCharacter::SetStats()
         pServerStats->GetExperience());
     m_lblNeededXP.m_cText.m_cParams.SetText(
         pServerStats->GetExpNeededForLevelUp());
-    m_lblNeededXP.SetEnabledFlag(pServerStats->GetExpNeededForLevelUp() != -1);
-    m_lblNextLevel.SetEnabledFlag(pServerStats->GetExpNeededForLevelUp() != -1);
+    m_lblNeededXP.SetVisible(pServerStats->GetExpNeededForLevelUp() != -1);
+    m_lblNextLevel.SetVisible(pServerStats->GetExpNeededForLevelUp() != -1);
 #ifdef _XBOX
     BOOL bCanLevelUp = pServerStats->CanLevelUp();
-    m_lblALevelUp.SetEnabledFlag(bCanLevelUp);
-    m_lblA.SetEnabledFlag(bCanLevelUp);
-    m_lblAuto.SetEnabledFlag(bCanLevelUp);
-    m_lblY.SetEnabledFlag(bCanLevelUp);
+    m_lblALevelUp.SetVisible(bCanLevelUp);
+    m_lblA.SetVisible(bCanLevelUp);
+    m_lblAuto.SetVisible(bCanLevelUp);
+    m_lblY.SetVisible(bCanLevelUp);
 #else
     BOOL bCanLevelUp = (m_nSelectedNPC == -1 ||
                       !g_pAppManager->GetServerExoApp()->GetServerInfo()->m_bPartyPicking) &&
                       pServerStats->CanLevelUp() != 0;
-    m_btnLevelUp.SetEnabledFlag(bCanLevelUp);
-    m_btnAuto.SetEnabledFlag(bCanLevelUp);
+    m_btnLevelUp.SetVisible(bCanLevelUp);
+    m_btnAuto.SetVisible(bCanLevelUp);
 #endif
     int nIcon = 0;
     if (pServerCreature->GetEffectIconCount() > 0)
@@ -621,10 +621,10 @@ void CSWGuiInGameCharacter::SetStats()
             ++nIcon;
         } while (nIcon < pServerCreature->GetEffectIconCount());
     }
-    m_lblMore.SetEnabledFlag(pServerCreature->GetEffectIconCount() > EFFECT_ICON_CAPACITY);
+    m_lblMore.SetVisible(pServerCreature->GetEffectIconCount() > EFFECT_ICON_CAPACITY);
     while (nIcon < EFFECT_ICON_CAPACITY)
     {
-        if (!m_lblGood[nIcon].m_bEnabled)
+        if (!m_lblGood[nIcon].m_bVisible)
         {
             break;
         }
@@ -983,12 +983,12 @@ void CSWGuiInGameCharacter::UpdatePortraits()
                 }
             }
         }
-        m_btnChange1.SetEnabledFlag(bFirst);
-        m_btnChange2.SetEnabledFlag(bSecond);
-        m_btnCharLeft.SetEnabledFlag(
+        m_btnChange1.SetVisible(bFirst);
+        m_btnChange2.SetVisible(bSecond);
+        m_btnCharLeft.SetVisible(
             g_pAppManager->m_pServerExoApp->GetPartyTable()
                 ->GetNumNPCAvailable() > 2);
-        m_btnCharRight.SetEnabledFlag(
+        m_btnCharRight.SetVisible(
             g_pAppManager->m_pServerExoApp->GetPartyTable()
                 ->GetNumNPCAvailable() > 2);
     }
@@ -997,7 +997,7 @@ void CSWGuiInGameCharacter::UpdatePortraits()
         CSWParty* pParty = g_pAppManager->m_pClientExoApp->GetSWParty();
         if (pParty->m_nCharacters > 1)
         {
-            m_btnChange1.m_bEnabled = 1;
+            m_btnChange1.m_bVisible = 1;
             {
                 CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(1);
                 m_btnChange1.m_cBorder.m_cParams.SetFillImage(
@@ -1011,11 +1011,11 @@ void CSWGuiInGameCharacter::UpdatePortraits()
         }
         else
         {
-            m_btnChange1.m_bEnabled = 0;
+            m_btnChange1.m_bVisible = 0;
         }
         if (pParty->m_nCharacters > 2)
         {
-            m_btnChange2.m_bEnabled = 1;
+            m_btnChange2.m_bVisible = 1;
             {
                 CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(1);
                 m_btnChange2.m_cBorder.m_cParams.SetFillImage(
@@ -1029,7 +1029,7 @@ void CSWGuiInGameCharacter::UpdatePortraits()
         }
         else
         {
-            m_btnChange2.m_bEnabled = 0;
+            m_btnChange2.m_bVisible = 0;
         }
     }
 }
@@ -1060,7 +1060,7 @@ void CSWGuiInGameCharacter::OnChangeCharacter(CSWGuiControl* pControl)
             }
             if (pCreature != 0)
             {
-                if (m_btnCharRight.m_bEnabled)
+                if (m_btnCharRight.m_bVisible)
                 {
                     if (pControl == &m_btnChange1)
                     {

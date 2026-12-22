@@ -154,11 +154,11 @@ void CSWGuiInGameGameplay::SetDifficultyText()
     }
 
 #ifdef _XBOX
-    m_lblDiffLeft.SetEnabledFlag(1);
-    m_lblDiffRight.SetEnabledFlag(1);
+    m_lblDiffLeft.SetVisible(1);
+    m_lblDiffRight.SetVisible(1);
     if (m_nDifficulty == 0)
     {
-        m_lblDiffLeft.SetEnabledFlag(0);
+        m_lblDiffLeft.SetVisible(0);
     }
     else
     {
@@ -166,20 +166,20 @@ void CSWGuiInGameGameplay::SetDifficultyText()
         EXOXBOXASSERT(p2DArrays->m_pDifficultyOptions != 0);
         if (m_nDifficulty == p2DArrays->m_pDifficultyOptions->m_nNumRows - 2)
         {
-            m_lblDiffRight.SetEnabledFlag(0);
+            m_lblDiffRight.SetVisible(0);
         }
     }
 #else
-    m_btnDiffLeft.SetEnabledFlag(1);
-    m_btnDiffRight.SetEnabledFlag(1);
+    m_btnDiffLeft.SetVisible(1);
+    m_btnDiffRight.SetVisible(1);
     if (m_nDifficulty == 0)
     {
-        m_btnDiffLeft.SetEnabledFlag(0);
+        m_btnDiffLeft.SetVisible(0);
     }
     else if (m_nDifficulty ==
              g_pRules->m_p2DArrays->m_pDifficultyOptions->m_nNumRows - 2)
     {
-        m_btnDiffRight.SetEnabledFlag(0);
+        m_btnDiffRight.SetVisible(0);
     }
 #endif
 }
@@ -209,7 +209,7 @@ void CSWGuiInGameGameplay::SetDescription(unsigned long nStrRef)
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
                           pListBox->m_bHideScrollIcon == 0;
-    m_lblRAnalog.m_bEnabled = bShowScrollIcon;
+    m_lblRAnalog.m_bVisible = bShowScrollIcon;
 #else
     m_lblDescription.m_cText.m_cParams.SetStrRef(nStrRef);
     CExoString sText = m_lblDescription.m_cText.m_cParams.m_sText;

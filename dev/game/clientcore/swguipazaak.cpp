@@ -92,7 +92,7 @@ void CSWGuiActivatedButton::Draw(float fElapsed)
         if (fTime < 0.0f)
         {
 #ifndef _XBOX
-            if (m_bHilightOnOver)
+            if (m_bEnabled)
             {
                 vColor = CGuiInGame::COLOR_BLUE;
             }
@@ -140,14 +140,14 @@ void CSWGuiActivatedButton::SetEnabled(BOOL bEnabled)  // PC 0x0067CC90
     {
         Vector* pColor = &CGuiInGame::COLOR_BLUE;
 #ifndef _XBOX
-        if (!m_bHilightOnOver)
+        if (!m_bEnabled)
         {
             pColor = &CGuiInGame::DISABLED_TEXT;
         }
 #endif
         m_cText.m_cParams.SetColor(*pColor);
 #ifndef _XBOX
-        SetActive(m_bHilightOnOver && this == g_pGuiMan->m_pMouseOverControl);
+        SetActive(m_bEnabled && this == g_pGuiMan->m_pMouseOverControl);
 #endif
     }
 }
@@ -904,7 +904,7 @@ CSWGuiActivatedButton::CSWGuiActivatedButton()
 {
     m_fFlashTimer = -1.0f;
 #ifndef _XBOX
-    m_bHilightOnOver = 1;
+    m_bEnabled = 1;
 #else
     m_bActivated = TRUE;
 #endif
@@ -2081,8 +2081,8 @@ int CSWGuiPazaakGame::DoGameSequence()
             nResult = 1;
             break;
         }
-        m_lblPlayerTurn.SetEnabledFlag(1);
-        m_lblNpcTurn.SetEnabledFlag(0);
+        m_lblPlayerTurn.SetVisible(1);
+        m_lblNpcTurn.SetVisible(0);
         g_pExoSound->PlayOneShotSound(m_szStartTurnSound, CExoSound::PRIORITY_GROUP_GUI, 0, 0, 0.0f, 0.0f);
         m_nState = 2;
         m_fTimer = 0.4f;
@@ -2153,8 +2153,8 @@ int CSWGuiPazaakGame::DoGameSequence()
             nResult = 1;
             break;
         }
-        m_lblPlayerTurn.SetEnabledFlag(0);
-        m_lblNpcTurn.SetEnabledFlag(1);
+        m_lblPlayerTurn.SetVisible(0);
+        m_lblNpcTurn.SetVisible(1);
         g_pExoSound->PlayOneShotSound(m_szStartTurnSound, CExoSound::PRIORITY_GROUP_GUI, 0, 0, 0.0f, 0.0f);
         m_fTimer = 0.4f;
         m_nState = 7;

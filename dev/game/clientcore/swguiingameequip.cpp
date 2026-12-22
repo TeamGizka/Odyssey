@@ -1274,7 +1274,7 @@ void CSWGuiInGameEquip::ShowCantEquipMessage(BOOL bShow, unsigned long nStrRef)
         CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
         m_lblCantequip.m_cText.m_cParams.SetText(pClient->GetGUIString(nStrRef));
     }
-    m_lblCantequip.m_bEnabled = bShow;
+    m_lblCantequip.m_bVisible = bShow;
     m_btnEquip.SetEnabled(bEnabled);
     m_btnEquip.m_cText.m_cParams.SetColor(
         bShow ? CGuiInGame::DISABLED_TEXT : CGuiInGame::COLOR_BLUE);
@@ -1578,7 +1578,7 @@ void CSWGuiInGameEquip::OnItemSelected(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        if (!m_lbDesc.m_bEnabled)
+        if (!m_lbDesc.m_bVisible)
         {
             pControl->SetActive(0);
             return;
@@ -1624,7 +1624,7 @@ void CSWGuiInGameEquip::OnItemSelected(CSWGuiControl* pControl)
         }
 
 #ifndef _XBOX
-        if (m_lbItems.m_bHilightOnOver && m_pCreature->GetServerCreature() != 0)
+        if (m_lbItems.m_bEnabled && m_pCreature->GetServerCreature() != 0)
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             switch (pEntry->m_nCanUse)
@@ -2452,7 +2452,7 @@ void CSWGuiInGameEquip::OnChangeCharacter(CSWGuiControl* pControl)
             }
             if (pCreature)
             {
-                if (m_btnCharright.m_bEnabled)
+                if (m_btnCharright.m_bVisible)
                 {
                     if (pControl == &m_btnChange1)
                     {

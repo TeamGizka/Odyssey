@@ -2367,7 +2367,7 @@ void RenderPersonalSpace(Scene* pScene)
                                       vPosition, vColor, 1.0f, false);
             GLRender::DrawSphereBound(pGob->m_fPersonalSpaceRadius,
                                       vPosition, vColor, 1.0f, false);
-            float fRadius = pGob->m_fPersonalSpaceRadius2;
+            float fRadius = pGob->m_fCreatureRadius;
             vColor.m_fY = 0.0f;
             GLRender::DrawSphereBound(fRadius,
                                       vPosition, vColor, 1.0f, false);

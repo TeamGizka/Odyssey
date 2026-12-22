@@ -242,21 +242,21 @@ void CSWGuiMainMenu::HandleInputEvent(int nEvent, int nState)
         case 46:
             if (m_nMenuState == 2)
             {
-                m_lbModules.SetEnabledFlag(0);
-                m_view3D.SetEnabledFlag(1);
-                m_btnLoadGame.SetEnabledFlag(1);
-                m_btnMovies.SetEnabledFlag(1);
-                m_btnNewGame.SetEnabledFlag(1);
-                m_btnOptions.SetEnabledFlag(1);
+                m_lbModules.SetVisible(0);
+                m_view3D.SetVisible(1);
+                m_btnLoadGame.SetVisible(1);
+                m_btnMovies.SetVisible(1);
+                m_btnNewGame.SetVisible(1);
+                m_btnOptions.SetVisible(1);
 #ifdef _XBOX
-                m_lblWarp.SetEnabledFlag(1);
-                m_lblY.SetEnabledFlag(1);
+                m_lblWarp.SetVisible(1);
+                m_lblY.SetVisible(1);
 #else
-                m_btnExit.SetEnabledFlag(1);
-                m_btnWarp.SetEnabledFlag(1);
+                m_btnExit.SetVisible(1);
+                m_btnWarp.SetVisible(1);
 #endif
-                m_alblBackdrop[0].SetEnabledFlag(1);
-                m_alblBackdrop[1].SetEnabledFlag(1);
+                m_alblBackdrop[0].SetVisible(1);
+                m_alblBackdrop[1].SetVisible(1);
                 SetActiveControl(&m_btnNewGame, 0);
                 m_nMenuState = 1;
             }
@@ -576,21 +576,21 @@ void CSWGuiMainMenu::OnLoadGamePicked()
             {
                 PopulateModules();
             }
-            m_lbModules.SetEnabledFlag(1);
-            m_view3D.SetEnabledFlag(0);
-            m_btnLoadGame.SetEnabledFlag(0);
-            m_btnMovies.SetEnabledFlag(0);
-            m_btnNewGame.SetEnabledFlag(0);
-            m_btnOptions.SetEnabledFlag(0);
+            m_lbModules.SetVisible(1);
+            m_view3D.SetVisible(0);
+            m_btnLoadGame.SetVisible(0);
+            m_btnMovies.SetVisible(0);
+            m_btnNewGame.SetVisible(0);
+            m_btnOptions.SetVisible(0);
 #ifdef _XBOX
-            m_lblWarp.SetEnabledFlag(0);
-            m_lblY.SetEnabledFlag(0);
+            m_lblWarp.SetVisible(0);
+            m_lblY.SetVisible(0);
 #else
-            m_btnExit.SetEnabledFlag(0);
-            m_btnWarp.SetEnabledFlag(0);
+            m_btnExit.SetVisible(0);
+            m_btnWarp.SetVisible(0);
 #endif
-            m_alblBackdrop[0].SetEnabledFlag(0);
-            m_alblBackdrop[1].SetEnabledFlag(0);
+            m_alblBackdrop[0].SetVisible(0);
+            m_alblBackdrop[1].SetVisible(0);
             SetActiveControl(&m_lbModules, 0);
             m_lbModules.SetActiveControl(m_lbModules.GetControl(0), 0);
             m_nMenuState = 2;
@@ -641,14 +641,14 @@ CSWGuiMainMenu::CSWGuiMainMenu(CSWGuiManager* pManager)
     InitControl(m_alblBackdrop[0], "LBL_GAMELOGO", 1);
     InitControl(m_alblBackdrop[1], "LBL_MENUBG", 1);
     StopLoadFromLayout();
-    m_lblY.SetEnabledFlag(0);
-    m_lblWarp.SetEnabledFlag(0);
+    m_lblY.SetVisible(0);
+    m_lblWarp.SetVisible(0);
 #else
     LoadFromLayout(pManager);
-    m_btnWarp.SetEnabledFlag(0);
+    m_btnWarp.SetVisible(0);
 #endif
-    m_lblNewContent.SetEnabledFlag(0);
-    m_lbModules.SetEnabledFlag(0);
+    m_lblNewContent.SetVisible(0);
+    m_lbModules.SetVisible(0);
     m_btnNewGame.AddEvent(39, this,
                           (CSWGuiHandler)&CSWGuiMainMenu::OnNewGamePicked);
     m_btnLoadGame.AddEvent(39, this,

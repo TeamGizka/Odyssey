@@ -271,7 +271,7 @@ void CSWGuiInGameInventory::UpdatePortraits()
 
     if (pParty->m_nCharacters > 1)
     {
-        m_btnChange1.m_bEnabled = 1;
+        m_btnChange1.m_bVisible = 1;
         {
             CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(1);
             m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
@@ -283,12 +283,12 @@ void CSWGuiInGameInventory::UpdatePortraits()
     }
     else
     {
-        m_btnChange1.m_bEnabled = 0;
+        m_btnChange1.m_bVisible = 0;
     }
 
     if (pParty->m_nCharacters > 2)
     {
-        m_btnChange2.m_bEnabled = 1;
+        m_btnChange2.m_bVisible = 1;
         {
             CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(1);
             m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
@@ -300,7 +300,7 @@ void CSWGuiInGameInventory::UpdatePortraits()
     }
     else
     {
-        m_btnChange2.m_bEnabled = 0;
+        m_btnChange2.m_bVisible = 0;
     }
 }
 // PC 0x006B2EC0
@@ -332,7 +332,7 @@ void CSWGuiInGameInventory::OnChangeCharacter(CSWGuiControl* pControl)
 
             if (pCreature != 0)
             {
-                if (m_btnSwitchLeft.m_bEnabled != 0)
+                if (m_btnSwitchLeft.m_bVisible != 0)
                 {
                     if (pControl == &m_btnChange1)
                     {

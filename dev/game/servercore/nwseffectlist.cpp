@@ -1384,8 +1384,8 @@ int CSWSEffectListHandler::OnApplySetAIState(CSWSObject* pObject,
         pCreature = pObject->AsSWSCreature();
         if (pEffect != NULL)
         {
-            nAIStateFlags = pCreature->m_nAIStateFlags;
-            pCreature->m_nAIStateFlags = nAIStateFlags & pEffect->GetInteger(0);
+            nAIStateFlags = pCreature->m_nAIState;
+            pCreature->m_nAIState = nAIStateFlags & pEffect->GetInteger(0);
         }
     }
     return 0;
@@ -4813,7 +4813,7 @@ int CSWSEffectListHandler::OnApplyDeath(CSWSObject* pObject,
     if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE)
     {
         CSWSCreature* pCreature = pObject->AsSWSCreature();
-        if (pCreature != NULL && pCreature->m_nAIStateFlags != 0)
+        if (pCreature != NULL && pCreature->m_nAIState != 0)
         {
             g_pAppManager->GetClientExoApp()->SetLastPartyMemberTempKilled(
                 pCreature->GetId());
@@ -4874,7 +4874,7 @@ int CSWSEffectListHandler::OnApplyDeath(CSWSObject* pObject,
                 }
             }
             pCreature->m_bListening = FALSE;
-            pCreature->m_nAIStateFlags = 0;
+            pCreature->m_nAIState = 0;
             if (pCreature->GetCurrentHitPoints(1) > CSWSObject::DEAD_HIT_POINTS)
                 pCreature->SetCurrentHitPoints(CSWSObject::DEAD_HIT_POINTS);
             pCreature->AutoCloseGUIPanels(0);
@@ -5047,7 +5047,7 @@ int CSWSEffectListHandler::OnApplyResurrection(CSWSObject* pObject,
         }
         pCreature->ClearAllActions(1);
         pCreature->m_bListening = TRUE;
-        pCreature->m_nAIStateFlags = CSWSCreature::AI_STATE_ALL;
+        pCreature->m_nAIState = CSWSCreature::AI_STATE_ALL;
         pCreature->m_bCommandable = 1;
         pCreature->RecomputeAmbientAnimationState();
 
@@ -5318,7 +5318,7 @@ int CSWSEffectListHandler::OnRemoveSetAIState(CSWSObject* pObject,
     if (pObject->AsSWSCreature() != NULL)
     {
         pCreature = pObject->AsSWSCreature();
-        if (pCreature->m_nAIStateFlags != 0)
+        if (pCreature->m_nAIState != 0)
         {
             nAIStateFlags = CSWSCreature::AI_STATE_ALL_FLAGS;
             if (pCreature->m_appliedEffects.num > 0)
@@ -5337,7 +5337,7 @@ int CSWSEffectListHandler::OnRemoveSetAIState(CSWSObject* pObject,
                     }
                 }
             }
-            pCreature->m_nAIStateFlags = nAIStateFlags;
+            pCreature->m_nAIState = nAIStateFlags;
         }
     }
     return 1;

@@ -76,7 +76,7 @@ CSWCCreatureStats::CSWCCreatureStats()
     m_aBaseAbilities[3] = 0;
     m_aBaseAbilities[4] = 0;
     m_aBaseAbilities[5] = 0;
-    m_nDefenseBase = 0;
+    m_nArmorClass = 0;
     m_nHitPointsBase = 0;
     m_nHitPointBonus = 0;
     m_nMaxHitPoints = 0;
@@ -91,10 +91,10 @@ CSWCCreatureStats::CSWCCreatureStats()
     m_bUseMonkAttackTables = 0;
     m_nBaseAttackBonus = 0;
     m_nAppearance = m_nRace;
-    m_pSkillRanksTotal = new char[g_pRules->m_nNumSkills];
     m_pSkillRanks = new char[g_pRules->m_nNumSkills];
-    memset(m_pSkillRanksTotal, 0, g_pRules->m_nNumSkills);
+    m_pSkillRanksBase = new char[g_pRules->m_nNumSkills];
     memset(m_pSkillRanks, 0, g_pRules->m_nNumSkills);
+    memset(m_pSkillRanksBase, 0, g_pRules->m_nNumSkills);
     m_pCombatInformation = new CCombatInformation;
     m_bOwnsCombatInformation = FALSE;
     m_nPortraitId = PORTRAIT_ID_RESERVED_FFFF;
@@ -123,8 +123,8 @@ CSWCStats_SpellLikeAbility::CSWCStats_SpellLikeAbility()
 // PC 0x006475E0  Xbox 0x000A9EF0
 void CSWCCreatureStats::ClearSkills()
 {
-    memset(m_pSkillRanksTotal, 0, g_pRules->m_nNumSkills);
     memset(m_pSkillRanks, 0, g_pRules->m_nNumSkills);
+    memset(m_pSkillRanksBase, 0, g_pRules->m_nNumSkills);
 }
 // PC 0x00647630  Xbox 0x000A9F40
 char CSWCCreatureStats::CalcStatModifier(unsigned char nScore)
@@ -157,7 +157,7 @@ CExoString CSWCCreatureStats::GetRaceString()
 // PC 0x00647720  Xbox 0x000AA030
 short CSWCCreatureStats::GetArmorClass(int nType)
 {
-    return m_nDefenseBase;
+    return m_nArmorClass;
 }
 // PC 0x00647730  Xbox 0x000AA040
 unsigned char CSWCCreatureStats::GetClass(unsigned char nIndex)
@@ -206,7 +206,7 @@ char CSWCCreatureStats::GetSkillRank(unsigned short nSkill)
     {
         return 0;
     }
-    return m_pSkillRanksTotal[nSkill];
+    return m_pSkillRanks[nSkill];
 }
 // PC 0x006477E0  Xbox 0x000AA0F0
 BOOL CSWCCreatureStats::GetCanUseSkill(unsigned short nSkill)
@@ -318,15 +318,15 @@ CSWCLevelUpStats::CSWCLevelUpStats()
 // PC 0x00649E40  Xbox 0x000AC7E0
 CSWCCreatureStats::~CSWCCreatureStats()
 {
-    if (m_pSkillRanksTotal != NULL)
-    {
-        delete[] m_pSkillRanksTotal;
-        m_pSkillRanksTotal = NULL;
-    }
     if (m_pSkillRanks != NULL)
     {
         delete[] m_pSkillRanks;
         m_pSkillRanks = NULL;
+    }
+    if (m_pSkillRanksBase != NULL)
+    {
+        delete[] m_pSkillRanksBase;
+        m_pSkillRanksBase = NULL;
     }
     ClearFeats();
     if (m_pCombatInformation != NULL)
@@ -1570,20 +1570,20 @@ void CSWCLevelUpStats::SetSTRBase(unsigned char nValue)
 // PC 0x0064A100  Xbox 0x000ACAA0
 void CSWCLevelUpStats::SetDEXBase(unsigned char nValue, BOOL bUpdate)
 {
-    int nOldArmor = m_nDefenseBase - (char)(m_nDexterityBonus +
-                                            (int)floor(m_nDexterity * 0.5) - 5);
+    int nOldArmor = m_nArmorClass - (char)(m_nDexterityBonus +
+                                           (int)floor(m_nDexterity * 0.5) - 5);
     unsigned short nRace = m_nRace;
     m_aAbilities[1] = nValue;
     m_nDexterity = nValue + g_pRules->m_lstRaces[nRace].m_nDexterityAdjust;
     SetReflexSavingThrow();
     if (bUpdate != FALSE)
     {
-        m_nDefenseBase = nOldArmor + (char)(m_nDexterityBonus +
-                                            (int)floor(m_nDexterity * 0.5) - 5);
+        m_nArmorClass = nOldArmor + (char)(m_nDexterityBonus +
+                                           (int)floor(m_nDexterity * 0.5) - 5);
     }
     else
     {
-        m_nDefenseBase =
+        m_nArmorClass =
             (char)(m_nDexterityBonus + (int)floor(m_nDexterity * 0.5) - 5) + 10;
     }
     InitializeCombatInformation();

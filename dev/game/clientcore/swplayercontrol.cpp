@@ -312,7 +312,7 @@ int CSWPlayerControlCamRelative::Control(float fTimeStep)
                         fTurn = -fDifference;
                     Quaternion qTurn = YawPitchRoll(fTurn, 0.0f, 0.0f);
                     vDirection = normalize(qTurn * pPlayer->m_vOrientation);
-                    if (pServerPlayer->m_nAIStateFlags & CSWSCreature::AI_STATE_CAN_MOVE)
+                    if (pServerPlayer->m_nAIState & CSWSCreature::AI_STATE_CAN_MOVE)
                     {
                         pPlayer->SetOrientation(vDirection);
                         pPlayer->SetMoveOrientation(vDirection);

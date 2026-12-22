@@ -1695,8 +1695,8 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
         else
             nReputation = CSWSObject::AI_STATE_REPUTATION_DEFAULT;
 
-        if (pLastUpdateObject->m_nAIStateFlags != pCreature->m_nAIStateFlags ||
-            pLastUpdateObject->m_nAIState != pCreature->m_nAIState ||
+        if (pLastUpdateObject->m_nAIState != pCreature->m_nAIState ||
+            pLastUpdateObject->m_nAIStateAction != pCreature->m_nAIStateAction ||
             pLastUpdateObject->m_nActivity != (unsigned short)pCreature->m_nActivity ||
             pLastUpdateObject->m_oidAITarget != pCreature->m_oidAIStateActee ||
             pLastUpdateObject->m_nAIStateReputation != nReputation ||
@@ -1795,7 +1795,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
         if (g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(pCreature->GetId()) != NULL || bPlayerObject)
         {
             if (pCreature->AsSWSCreature()->m_nAreaWaitState != pLastUpdateObject->m_nAreaWaitState ||
-                ((pCreature->AsSWSCreature()->m_nAIStateFlags & CSWSCreature::AI_STATE_CAN_USE_MIND) == CSWSCreature::AI_STATE_CAN_USE_MIND) != pLastUpdateObject->m_bFreeWill ||
+                ((pCreature->AsSWSCreature()->m_nAIState & CSWSCreature::AI_STATE_CAN_USE_MIND) == CSWSCreature::AI_STATE_CAN_USE_MIND) != pLastUpdateObject->m_bFreeWill ||
                 pCreature->GetFaction()->GetSingletonParty() != pLastUpdateObject->m_bSingletonParty ||
                 pCreature->AsSWSCreature()->m_bInvitedToParty != pLastUpdateObject->m_bInvitedToParty ||
                 (pCreature->AsSWSCreature()->GetFaction()->GetLeader() == pCreature->GetId()) != pLastUpdateObject->m_bPartyLeader)
@@ -3459,23 +3459,23 @@ unsigned short CSWSMessage::ComputeLastUpdate_PlayerState(
     {
         nState |= PLAYER_STATE_STEALTH;
     }
-    if (pCreature->m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_PARRY)
+    if (pCreature->m_nCombatMode == SWSOBJECT_COMBAT_MODE_PARRY)
     {
         nState |= PLAYER_STATE_ASSOCIATE_1;
     }
-    if (pCreature->m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_POWER_ATTACK)
+    if (pCreature->m_nCombatMode == SWSOBJECT_COMBAT_MODE_POWER_ATTACK)
     {
         nState |= PLAYER_STATE_ASSOCIATE_2;
     }
-    if (pCreature->m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_IMPROVED_POWER_ATTACK)
+    if (pCreature->m_nCombatMode == SWSOBJECT_COMBAT_MODE_IMPROVED_POWER_ATTACK)
     {
         nState |= PLAYER_STATE_ASSOCIATE_3;
     }
-    if (pCreature->m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_FLURRY_OF_BLOWS)
+    if (pCreature->m_nCombatMode == SWSOBJECT_COMBAT_MODE_FLURRY_OF_BLOWS)
     {
         nState |= PLAYER_STATE_ASSOCIATE_5;
     }
-    if (pCreature->m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_RAPID_SHOT)
+    if (pCreature->m_nCombatMode == SWSOBJECT_COMBAT_MODE_RAPID_SHOT)
     {
         nState |= PLAYER_STATE_ASSOCIATE_6;
     }
@@ -3487,7 +3487,7 @@ unsigned short CSWSMessage::ComputeLastUpdate_PlayerState(
     {
         nState |= PLAYER_STATE_SPECIAL_WALK;
     }
-    if (pCreature->m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_COUNTERSPELL)
+    if (pCreature->m_nCombatMode == SWSOBJECT_COMBAT_MODE_COUNTERSPELL)
     {
         nState |= PLAYER_STATE_ASSOCIATE_4;
     }
@@ -3520,27 +3520,27 @@ unsigned char CSWSMessage::ComputeLastUpdate_AssociateState(
     {
         nState |= 2;
     }
-    if (pCreature->m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_PARRY)
+    if (pCreature->m_nCombatMode == SWSOBJECT_COMBAT_MODE_PARRY)
     {
         nState |= 4;
     }
-    if (pCreature->m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_POWER_ATTACK)
+    if (pCreature->m_nCombatMode == SWSOBJECT_COMBAT_MODE_POWER_ATTACK)
     {
         nState |= 8;
     }
-    if (pCreature->m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_IMPROVED_POWER_ATTACK)
+    if (pCreature->m_nCombatMode == SWSOBJECT_COMBAT_MODE_IMPROVED_POWER_ATTACK)
     {
         nState |= 0x10;
     }
-    if (pCreature->m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_FLURRY_OF_BLOWS)
+    if (pCreature->m_nCombatMode == SWSOBJECT_COMBAT_MODE_FLURRY_OF_BLOWS)
     {
         nState |= 0x20;
     }
-    if (pCreature->m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_RAPID_SHOT)
+    if (pCreature->m_nCombatMode == SWSOBJECT_COMBAT_MODE_RAPID_SHOT)
     {
         nState |= 0x40;
     }
-    if (pCreature->m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_COUNTERSPELL)
+    if (pCreature->m_nCombatMode == SWSOBJECT_COMBAT_MODE_COUNTERSPELL)
     {
         nState |= 0x80;
     }
@@ -3826,8 +3826,8 @@ void CSWSMessage::TestPartyObjectUpdateDifferences(CSWSPlayer* pPlayer,
                 nAIStateReputation = 2;
             }
 
-            if ((*ppLastUpdateObject)->m_nAIStateFlags != pCreature->m_nAIStateFlags ||
-                (*ppLastUpdateObject)->m_nAIState != pCreature->m_nAIState ||
+            if ((*ppLastUpdateObject)->m_nAIState != pCreature->m_nAIState ||
+                (*ppLastUpdateObject)->m_nAIStateAction != pCreature->m_nAIStateAction ||
                 (*ppLastUpdateObject)->m_nActivity != (unsigned short)pCreature->m_nActivity ||
                 (*ppLastUpdateObject)->m_oidAITarget != pCreature->m_oidAIStateActee ||
                 (*ppLastUpdateObject)->m_nAIStateReputation != nAIStateReputation ||
@@ -3875,7 +3875,7 @@ void CSWSMessage::TestPartyObjectUpdateDifferences(CSWSPlayer* pPlayer,
             }
 
             if (pCreature->AsSWSCreature()->m_nAreaWaitState != (*ppLastUpdateObject)->m_nAreaWaitState ||
-                ((pCreature->AsSWSCreature()->m_nAIStateFlags & CSWSCreature::AI_STATE_CAN_USE_MIND) ==
+                ((pCreature->AsSWSCreature()->m_nAIState & CSWSCreature::AI_STATE_CAN_USE_MIND) ==
                     CSWSCreature::AI_STATE_CAN_USE_MIND) != (*ppLastUpdateObject)->m_bFreeWill ||
                 (pCreature->AsSWSCreature()->GetFaction()->GetLeader() == pCreature->GetId() ? TRUE : FALSE) !=
                     (*ppLastUpdateObject)->m_bPartyLeader ||
@@ -4723,8 +4723,8 @@ void CSWSMessage::StoreValuesInLastUpdatePartyObject(
 {
     if (nUpdateMask & OBJECT_UPDATE_AI_STATE)
     {
-        pLastUpdateObject->m_nAIStateFlags = pCreature->m_nAIStateFlags;
         pLastUpdateObject->m_nAIState = pCreature->m_nAIState;
+        pLastUpdateObject->m_nAIStateAction = pCreature->m_nAIStateAction;
         pLastUpdateObject->m_nActivity = pCreature->m_nActivity;
         pLastUpdateObject->m_oidAITarget = pCreature->m_oidAIStateActee;
         pLastUpdateObject->m_nAIStateReputation =
@@ -4759,7 +4759,7 @@ void CSWSMessage::StoreValuesInLastUpdatePartyObject(
     {
         pLastUpdateObject->m_nAreaWaitState = pCreature->m_nAreaWaitState;
         pLastUpdateObject->m_bFreeWill =
-            (pCreature->m_nAIStateFlags & CSWSCreature::AI_STATE_CAN_USE_MIND) ==
+            (pCreature->m_nAIState & CSWSCreature::AI_STATE_CAN_USE_MIND) ==
             CSWSCreature::AI_STATE_CAN_USE_MIND;
         pLastUpdateObject->m_bSingletonParty = pCreature->GetFaction()->GetSingletonParty();
         pLastUpdateObject->m_bPartyLeader =
@@ -6855,13 +6855,13 @@ CLastUpdateObject* CSWSMessage::CreateNewLastUpdateObject(CSWSPlayer* pPlayer,
         pLastUpdateObject->m_nAppearanceState = pCreature->m_cAppearanceInfo.m_bUseBackupHead;
         pLastUpdateObject->m_nAppearanceVariant = pCreature->m_cAppearanceInfo.m_nAppearanceHead;
         pLastUpdateObject->m_nSoundSetFile = pCreature->m_nSoundSetFile;
-        for (int i = 0; i < CLastUpdateObjectRecord::NUM_RECORDS; i++)
+        for (int i = 0; i < CSWSPlayerLUOQuickbarItemButton::NUM_RECORDS; i++)
         {
-            pLastUpdateObject->m_aRecords[i].m_nUnknown4 = 0;
-            pLastUpdateObject->m_aRecords[i].m_oidObject =
+            pLastUpdateObject->m_aQuickbarButton[i].m_nObjectType = 0;
+            pLastUpdateObject->m_aQuickbarButton[i].m_oidItem =
                 CGameObjectArray::INVALIDOBJID;
-            pLastUpdateObject->m_aRecords[i].m_nUnknown8 = CLastUpdateObjectRecord::UNSET_VALUE;
-            pLastUpdateObject->m_aRecords[i].m_nUnknownC = 0;
+            pLastUpdateObject->m_aQuickbarButton[i].m_nINTParam1 = CSWSPlayerLUOQuickbarItemButton::UNSET_VALUE;
+            pLastUpdateObject->m_aQuickbarButton[i].m_nUseCount = 0;
         }
         *pnAppearanceMask = APPEARANCE_UPDATE_ALL;
     }
@@ -7647,9 +7647,9 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
     }
     if (nUpdateMask & OBJECT_UPDATE_AI_STATE)
     {
-        unsigned short nFlags = pCreature->m_nAIStateFlags;
+        unsigned short nFlags = pCreature->m_nAIState;
         unsigned short nActivity = pCreature->m_nActivity;
-        unsigned char nState = pCreature->m_nAIState;
+        unsigned char nState = pCreature->m_nAIStateAction;
         BOOL bCombat = pCreature->m_bCombatState;
         unsigned char nStealth = pCreature->m_nStealthMode;
         int nStealthValue = pCreature->m_nStealthModeValue;
@@ -7703,7 +7703,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
     if (nUpdateMask & OBJECT_UPDATE_PARTY_STATE)
     {
         WriteBOOL(pCreature->m_nAreaWaitState);
-        WriteBOOL((pCreature->m_nAIStateFlags & CSWSCreature::AI_STATE_CAN_USE_MIND) == CSWSCreature::AI_STATE_CAN_USE_MIND);
+        WriteBOOL((pCreature->m_nAIState & CSWSCreature::AI_STATE_CAN_USE_MIND) == CSWSCreature::AI_STATE_CAN_USE_MIND);
         WriteBOOL(pCreature->GetFaction()->GetSingletonParty());
         WriteBOOL(pCreature->GetFaction()->GetLeader() == pObject->GetId());
         WriteBOOL(pCreature->m_bInvitedToParty);
@@ -7755,7 +7755,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
         unsigned char nModes = 0;
         if (pCreature->GetDetectMode() == 1) nModes |= CREATURE_MODE_DETECT;
         if (pCreature->m_nStealthMode == 1) nModes |= CREATURE_MODE_STEALTH;
-        unsigned char nCombatMode = pCreature->m_nActiveCombatMode;
+        unsigned char nCombatMode = pCreature->m_nCombatMode;
         if (nCombatMode == SWSOBJECT_COMBAT_MODE_PARRY) nModes |= CREATURE_MODE_PARRY;
         if (nCombatMode == SWSOBJECT_COMBAT_MODE_POWER_ATTACK) nModes |= CREATURE_MODE_POWER_ATTACK;
         if (nCombatMode == SWSOBJECT_COMBAT_MODE_IMPROVED_POWER_ATTACK) nModes |= CREATURE_MODE_IMPROVED_POWER_ATTACK;
@@ -7868,8 +7868,8 @@ void CSWSMessage::UpdateLastUpdateObject(
                 pCreature->m_pPathfindInformation->m_nMovementRate;
         if (nUpdateMask & OBJECT_UPDATE_AI_STATE)
         {
-            pLastUpdateObject->m_nAIStateFlags = pCreature->m_nAIStateFlags;
             pLastUpdateObject->m_nAIState = pCreature->m_nAIState;
+            pLastUpdateObject->m_nAIStateAction = pCreature->m_nAIStateAction;
             pLastUpdateObject->m_nActivity = pCreature->m_nActivity;
             pLastUpdateObject->m_oidAITarget = pCreature->m_oidAIStateActee;
             pLastUpdateObject->m_bCombatState = pCreature->m_bCombatState;
@@ -7916,7 +7916,7 @@ void CSWSMessage::UpdateLastUpdateObject(
         {
             pLastUpdateObject->m_nAreaWaitState = pCreature->m_nAreaWaitState;
             pLastUpdateObject->m_bFreeWill =
-                (pCreature->m_nAIStateFlags & CSWSCreature::AI_STATE_CAN_USE_MIND) == CSWSCreature::AI_STATE_CAN_USE_MIND;
+                (pCreature->m_nAIState & CSWSCreature::AI_STATE_CAN_USE_MIND) == CSWSCreature::AI_STATE_CAN_USE_MIND;
             pLastUpdateObject->m_bSingletonParty = pCreature->GetFaction()->GetSingletonParty();
             pLastUpdateObject->m_bPartyLeader = pCreature->GetFaction()->GetLeader() == pCreature->GetId();
             pLastUpdateObject->m_bInvitedToParty = pCreature->m_bInvitedToParty;

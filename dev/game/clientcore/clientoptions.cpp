@@ -598,7 +598,7 @@ int CClientOptions::SetDefaultGraphicsOptions()
     m_fGammaMax = 2.0f;
     m_nShadows = 1;
     m_nGrass = 1;
-    m_nTexturePack = 1;
+    m_nScreenRes = 1;
     return 1;
 }
 // PC 0x0061D9D0

@@ -436,8 +436,8 @@ int CSWGuiLevelUpCharGen::CopyCreatureStats(CSWCCreature* pFrom,
         pNewStats->m_lstFeats.AddUnique(nFeat);
     }
     pNewStats->m_nCreationStage = pOldStats->m_nCreationStage;
-    pNewStats->m_nDefenseBase = pOldStats->GetArmorClass(0);
-    pNewStats->m_nDefenseBase = pOldStats->GetArmorClass(0);
+    pNewStats->m_nArmorClass = pOldStats->GetArmorClass(0);
+    pNewStats->m_nArmorClass = pOldStats->GetArmorClass(0);
     return 1;
 }
 // PC 0x006E8DB0  Xbox 0x00122A00
@@ -544,7 +544,7 @@ static inline void TraceLevelUpCharGen()
 #ifdef _XBOX
 void CSWGuiLevelUpCharGen::SetBackPromptEnabled(BOOL bEnabled)  // Xbox 0x00122350
 {
-    m_lblBack.m_bEnabled = bEnabled;
-    m_lblB.m_bEnabled = bEnabled;
+    m_lblBack.m_bVisible = bEnabled;
+    m_lblB.m_bVisible = bEnabled;
 }
 #endif

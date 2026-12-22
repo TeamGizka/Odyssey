@@ -162,7 +162,7 @@ void CSWGuiInGameOptions::SetDescription(unsigned long nStrRef)
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
                           pListBox->m_bHideScrollIcon == 0;
-    m_lblScrollIcon.m_bEnabled = bShowScrollIcon;
+    m_lblScrollIcon.m_bVisible = bShowScrollIcon;
 }
 // PC 0x006AB140
 void CSWGuiInGameOptions::OnPanelAdded()

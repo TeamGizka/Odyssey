@@ -2097,8 +2097,8 @@ int CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pAction)
     }
 
     if (GetDead() || GetIsPCDying() || GetDeadTemp() ||
-        !(m_nAIStateFlags & AI_STATE_CAN_ATTACK) ||
-        !(m_nAIStateFlags & AI_STATE_CAN_USE_HANDS) || oidTarget == GetId())
+        !(m_nAIState & AI_STATE_CAN_ATTACK) ||
+        !(m_nAIState & AI_STATE_CAN_USE_HANDS) || oidTarget == GetId())
     {
         SetLockOrientationToObject(OBJECT_INVALID, 0);
         SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
@@ -3749,7 +3749,7 @@ void CSWSCreature::DoCombatStep(unsigned char nStep, int nTime,
         else
         {
             CSWSObject* pTarget = pGameObject->AsSWSObject();
-            if (!(m_nAIStateFlags & AI_STATE_CAN_MOVE))
+            if (!(m_nAIState & AI_STATE_CAN_MOVE))
             {
                 m_pcCombatRound->SetRoundPaused(0, OBJECT_INVALID);
                 m_pcCombatRound->SetPauseTimer(0, 0);
@@ -3930,8 +3930,8 @@ BOOL CSWSCreature::GetFlatFooted()
     {
         return TRUE;
     }
-    if (!(m_nAIStateFlags & AI_STATE_CAN_MOVE) ||
-        !(m_nAIStateFlags & AI_STATE_CAN_USE_HANDS))
+    if (!(m_nAIState & AI_STATE_CAN_MOVE) ||
+        !(m_nAIState & AI_STATE_CAN_USE_HANDS))
     {
         return TRUE;
     }
@@ -3939,7 +3939,7 @@ BOOL CSWSCreature::GetFlatFooted()
     {
         return TRUE;
     }
-    switch (m_nAIState)
+    switch (m_nAIStateAction)
     {
     case 0:
     case 10:

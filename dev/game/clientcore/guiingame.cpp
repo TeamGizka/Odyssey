@@ -6430,7 +6430,7 @@ int CGuiInGame::GetMiniMapVisible()
     }
     if (m_pMainInterface != 0)
     {
-        return m_pMainInterface->m_lblMapborder.m_bEnabled;
+        return m_pMainInterface->m_lblMapborder.m_bVisible;
     }
     return 1;
 }

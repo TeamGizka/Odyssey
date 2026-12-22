@@ -505,7 +505,7 @@ void CSWParty::SetLeader(int nIndex)
         pClient->UpdateRoom(pLeader->m_vPosition);
     }
 
-    if (m_bApplyLeaderRanges)
+    if (m_bEnabled)
     {
         {
             CExoString sColumn("PrimaryRange");
@@ -948,7 +948,7 @@ CSWParty::CSWParty()
     m_fRetreatTimer = 0.0f;
     m_aPartyMemberData[0].m_fFollowDistance = 0.0f;
     m_aPartyMemberData[1].m_fFollowDistance = 1.5f;
-    m_bApplyLeaderRanges = TRUE;
+    m_bEnabled = TRUE;
     m_fUpdateInterval = 0.5f;
     m_cFollowPaths.m_pParty = this;
     m_aPartyMemberData[2].m_fFollowDistance = 3.0f;

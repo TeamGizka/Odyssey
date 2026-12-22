@@ -443,7 +443,7 @@ CSWSArea::CSWSArea(const CResRef& cResRef, int nAreaId, unsigned long oidArea)
     m_nLoadScreenID = 0;
     m_nRoomCount = 0;
     m_pRooms = NULL;
-    m_psRoomAudio = NULL;
+    m_psRoomNames = NULL;
     m_pnEnvAudio = NULL;
     m_pfAmbientScale = NULL;
     m_nRoomAudioCount = 0;
@@ -484,10 +484,10 @@ CSWSArea::~CSWSArea()
         m_pPathConnections = NULL;
         m_nPathConnectionCount = 0;
     }
-    if (m_psRoomAudio != NULL)
+    if (m_psRoomNames != NULL)
     {
-        delete[] m_psRoomAudio;
-        m_psRoomAudio = NULL;
+        delete[] m_psRoomNames;
+        m_psRoomNames = NULL;
     }
     if (m_pnEnvAudio != NULL)
     {
@@ -829,7 +829,7 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
     for (i = 0; i < m_nRoomAudioCount; i++)
     {
         m_pRes->GetListElement(&cElement, &cList, i);
-        m_psRoomAudio[i] = m_pRes->ReadFieldCExoString(&cElement, "RoomName", bFieldRead, "");
+        m_psRoomNames[i] = m_pRes->ReadFieldCExoString(&cElement, "RoomName", bFieldRead, "");
         m_pnEnvAudio[i] = m_pRes->ReadFieldINT(&cElement, "EnvAudio", bFieldRead, 0);
         m_pfAmbientScale[i] = m_pRes->ReadFieldFLOAT(&cElement, "AmbientScale", bFieldRead, 0.0f);
         CResList cPartSounds;
@@ -841,7 +841,7 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
             for (int nPart = 0; nPart < nPartSounds; nPart++)
             {
                 m_pRes->GetListElement(&cPart, &cPartSounds, nPart);
-                m_lstRoomAudioNames.Add(m_psRoomAudio[i]);
+                m_lstRoomAudioNames.Add(m_psRoomNames[i]);
                 m_lstRoomAudioLooping.Add(m_pRes->ReadFieldBYTE(&cPart, "Looping", bFieldRead, 0));
                 m_lstRoomAudioModelParts.Add(m_pRes->ReadFieldCExoString(&cPart, "ModelPart", bFieldRead, ""));
                 m_lstRoomAudioOmenEvents.Add(m_pRes->ReadFieldCExoString(&cPart, "OmenEvent", bFieldRead, ""));
@@ -1899,7 +1899,7 @@ BOOL CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
     pMessage->WriteINT(m_nRoomAudioCount, 32);
     for (i = 0; i < m_nRoomAudioCount; i++)
     {
-        pMessage->WriteCExoString(m_psRoomAudio[i], 32);
+        pMessage->WriteCExoString(m_psRoomNames[i], 32);
         pMessage->WriteINT(m_pnEnvAudio[i], 32);
         pMessage->WriteFLOAT(m_pfAmbientScale[i], 1.0f, 32);
     }
@@ -3060,10 +3060,10 @@ int CSWSArea::NoNonWalkPolysDetailed(
 // PC 0x00506910  Xbox 0x001CBB00
 void CSWSArea::InitializeRoomAudioParams(int nRoomCount)
 {
-    if (m_psRoomAudio != NULL)
+    if (m_psRoomNames != NULL)
     {
-        delete[] m_psRoomAudio;
-        m_psRoomAudio = NULL;
+        delete[] m_psRoomNames;
+        m_psRoomNames = NULL;
     }
 
     if (m_pnEnvAudio != NULL)
@@ -3080,7 +3080,7 @@ void CSWSArea::InitializeRoomAudioParams(int nRoomCount)
 
     if (nRoomCount != 0)
     {
-        m_psRoomAudio = new CExoString[nRoomCount];
+        m_psRoomNames = new CExoString[nRoomCount];
         m_pnEnvAudio = new int[nRoomCount];
         m_pfAmbientScale = new float[nRoomCount];
     }

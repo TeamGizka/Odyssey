@@ -343,7 +343,7 @@ void CSWGuiInGameAbilities::UpdateDescriptionListBox(BOOL bShow)
     m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
     m_lbDescription.SetSelectedControl(&m_lblDescription, 0);
 #ifdef _XBOX
-    m_lblRAnalog.SetEnabledFlag(m_lbDescription.IsOversized());
+    m_lblRAnalog.SetVisible(m_lbDescription.IsOversized());
 #endif
 }
 // PC 0x006ABDC0  Xbox 0x000E2EF0
@@ -535,12 +535,12 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
                 }
             }
         }
-        m_btnChange1.SetEnabledFlag(bFirst);
-        m_btnChange2.SetEnabledFlag(bSecond);
-        m_btnCharLeft.SetEnabledFlag(
+        m_btnChange1.SetVisible(bFirst);
+        m_btnChange2.SetVisible(bSecond);
+        m_btnCharLeft.SetVisible(
             g_pAppManager->m_pServerExoApp->GetPartyTable()
                 ->GetNumNPCAvailable() > 2);
-        m_btnCharRight.SetEnabledFlag(
+        m_btnCharRight.SetVisible(
             g_pAppManager->m_pServerExoApp->GetPartyTable()
                 ->GetNumNPCAvailable() > 2);
     }
@@ -549,7 +549,7 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
         CSWParty* pParty = g_pAppManager->m_pClientExoApp->GetSWParty();
         if (pParty->m_nCharacters > 1)
         {
-            m_btnChange1.SetEnabledFlag(1);
+            m_btnChange1.SetVisible(1);
             {
                 CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(1);
                 m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
@@ -561,11 +561,11 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
         }
         else
         {
-            m_btnChange1.SetEnabledFlag(0);
+            m_btnChange1.SetVisible(0);
         }
         if (pParty->m_nCharacters > 2)
         {
-            m_btnChange2.SetEnabledFlag(1);
+            m_btnChange2.SetVisible(1);
             {
                 CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(1);
                 m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
@@ -577,7 +577,7 @@ void CSWGuiInGameAbilities::UpdatePortraits()  // PC 0x006ABEC0
         }
         else
         {
-            m_btnChange2.SetEnabledFlag(0);
+            m_btnChange2.SetVisible(0);
         }
     }
 }
@@ -1041,13 +1041,13 @@ void CSWGuiInGameAbilities::UpdateView()
 #ifdef _XBOX
         m_lblNextPage.m_cText.m_cParams.SetText(m_lblSkills.m_cText.m_cParams.m_sText);
 #endif
-        m_lblInfoBackground.SetEnabledFlag(0);
-        m_lblSkillRank.SetEnabledFlag(0);
-        m_lblRankValue.SetEnabledFlag(0);
-        m_lblBonus.SetEnabledFlag(0);
-        m_lblBonusValue.SetEnabledFlag(0);
-        m_lblTotal.SetEnabledFlag(0);
-        m_lblTotalValue.SetEnabledFlag(0);
+        m_lblInfoBackground.SetVisible(0);
+        m_lblSkillRank.SetVisible(0);
+        m_lblRankValue.SetVisible(0);
+        m_lblBonus.SetVisible(0);
+        m_lblBonusValue.SetVisible(0);
+        m_lblTotal.SetVisible(0);
+        m_lblTotalValue.SetVisible(0);
         m_lbAbility.AddControls(
             *reinterpret_cast<CExoArrayList<CSWGuiControl*>*>(&m_cFeatChart.m_cFlows),
             0, 0, 0);
@@ -1080,13 +1080,13 @@ void CSWGuiInGameAbilities::UpdateView()
 #endif
         m_lblSkillRank.m_cText.m_cParams.SetStrRef(37655);
         m_lblTotal.m_cText.m_cParams.SetStrRef(41905);
-        m_lblInfoBackground.SetEnabledFlag(1);
-        m_lblSkillRank.SetEnabledFlag(1);
-        m_lblRankValue.SetEnabledFlag(1);
-        m_lblBonus.SetEnabledFlag(1);
-        m_lblBonusValue.SetEnabledFlag(1);
-        m_lblTotal.SetEnabledFlag(1);
-        m_lblTotalValue.SetEnabledFlag(1);
+        m_lblInfoBackground.SetVisible(1);
+        m_lblSkillRank.SetVisible(1);
+        m_lblRankValue.SetVisible(1);
+        m_lblBonus.SetVisible(1);
+        m_lblBonusValue.SetVisible(1);
+        m_lblTotal.SetVisible(1);
+        m_lblTotalValue.SetVisible(1);
         m_lbAbility.AddControls(
             *reinterpret_cast<CExoArrayList<CSWGuiControl*>*>(&m_cPowerChart.m_cFlows),
             0, 0, 0);
@@ -1123,13 +1123,13 @@ void CSWGuiInGameAbilities::UpdateView()
         m_lblSkillRank.m_cText.m_cParams.SetStrRef(1579);
         m_lblBonus.m_cText.m_cParams.SetStrRef(32129);
         m_lblTotal.m_cText.m_cParams.SetStrRef(41904);
-        m_lblInfoBackground.SetEnabledFlag(1);
-        m_lblSkillRank.SetEnabledFlag(1);
-        m_lblRankValue.SetEnabledFlag(1);
-        m_lblBonus.SetEnabledFlag(1);
-        m_lblBonusValue.SetEnabledFlag(1);
-        m_lblTotal.SetEnabledFlag(1);
-        m_lblTotalValue.SetEnabledFlag(1);
+        m_lblInfoBackground.SetVisible(1);
+        m_lblSkillRank.SetVisible(1);
+        m_lblRankValue.SetVisible(1);
+        m_lblBonus.SetVisible(1);
+        m_lblBonusValue.SetVisible(1);
+        m_lblTotal.SetVisible(1);
+        m_lblTotalValue.SetVisible(1);
         {
             int nCount = m_lstSkills.num;
             if (nCount >= 10)
@@ -1430,9 +1430,9 @@ void CSWGuiInGameAbilities::SetCharacter(CSWCCreature* pCreature)
             if (m_cPowerChart.m_cFlows.num > 0)
             {
 #ifdef _XBOX
-                m_lblPowers.SetEnabledFlag(1);
+                m_lblPowers.SetVisible(1);
 #else
-                m_btnPowers.SetEnabledFlag(1);
+                m_btnPowers.SetVisible(1);
 #endif
                 UpdateView();
                 return;
@@ -1441,9 +1441,9 @@ void CSWGuiInGameAbilities::SetCharacter(CSWCCreature* pCreature)
         else
         {
 #ifdef _XBOX
-            m_lblPowers.SetEnabledFlag(0);
+            m_lblPowers.SetVisible(0);
 #else
-            m_btnPowers.SetEnabledFlag(0);
+            m_btnPowers.SetVisible(0);
 #endif
             if (g_pAppManager->m_pClientExoApp->GetInGameGui()
                     ->m_nAbilityMode == 1)
@@ -1460,7 +1460,7 @@ void CSWGuiInGameAbilities::SetCharacter(CSWCCreature* pCreature)
 void CSWGuiInGameAbilities::OnPanelAdded()  // PC 0x006ADC20  Xbox 0x000E4D50
 {
     SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0));
-    m_lblBlack.SetEnabledFlag(g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1);
+    m_lblBlack.SetVisible(g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1);
 }
 #else
 void CSWGuiInGameAbilities::OnPanelAdded()  // PC 0x006ADC20  Xbox 0x000E4D50
@@ -1502,7 +1502,7 @@ void CSWGuiInGameAbilities::OnChangeCharacter(CSWGuiControl* pControl)  // PC 0x
             }
             if (pCreature != NULL)
             {
-                if (m_btnCharRight.m_bEnabled)
+                if (m_btnCharRight.m_bVisible)
                 {
                     if (pControl == &m_btnChange1)
                     {

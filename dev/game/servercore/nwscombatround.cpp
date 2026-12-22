@@ -273,7 +273,7 @@ void CSWSCombatRound::StartCombatRound(unsigned long oidTarget, BOOL bEngaged,
     m_bDeflectArrow = TRUE;
     m_bWeaponSucks = FALSE;
     m_pBaseCreature->SetLockOrientationToObject(oidTarget, 0);
-    m_pBaseCreature->m_nCombatMode = 3;
+    m_pBaseCreature->m_nAttackAction = 3;
 }
 // PC 0x004D4560  Xbox 0x00212250
 CSWSCombatSubAttack CSWSCombatAttackData::GetTopSubAttack()
@@ -458,7 +458,7 @@ void CSWSCombatRound::EndCombatRound(BOOL bNotify)
     }
 
     m_pBaseCreature->m_oidLastHostileTarget = m_pBaseCreature->m_oidAttackTarget;
-    m_pBaseCreature->m_nLastAttackAction = m_pBaseCreature->m_nCombatMode;
+    m_pBaseCreature->m_nLastAttackAction = m_pBaseCreature->m_nAttackAction;
     if (m_bSpellCastRound)
     {
         m_pBaseCreature->m_nLastForcePowerUsed = m_pBaseCreature->m_nCombatSpellId;
@@ -1396,7 +1396,7 @@ void CSWSCombatRound::StartCombatRoundCast(int nSpellId, int nRound, unsigned lo
         m_bRoundPaused = FALSE;
         m_oidRoundPausedBy = OBJECT_INVALID;
         m_nPauseTimer = 0;
-        m_pBaseCreature->m_nCombatMode = 4;
+        m_pBaseCreature->m_nAttackAction = 4;
         m_pBaseCreature->m_nCombatSpellId = nSpellId;
         AddSpellAction();
     }
@@ -1921,7 +1921,7 @@ void CSWSCombatRound::SetSpellCastRound(int nSpellId, int nRound)
 {
     m_nSpellCastRound = nRound;
     m_bSpellCastRound = TRUE;
-    m_pBaseCreature->m_nCombatMode = 4;
+    m_pBaseCreature->m_nAttackAction = 4;
     m_pBaseCreature->m_nCombatSpellId = nSpellId;
 }
 // PC 0x004D28F0  Xbox 0x002105B0
