@@ -3621,12 +3621,17 @@ BOOL CGameObject_AI::UpdateConversation()
     if (m_oidConversationOwner.GetId() != GetParent()->m_oidSelf.m_nId)
     {
         CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner.GetId());
-        if (pOwner != NULL && pOwner->GetArea() == GetParent()->GetArea())
+        if (pOwner == NULL)
         {
-            return TRUE;
+            StopConversation();
+            return FALSE;
         }
-        StopConversation();
-        return FALSE;
+        if (pOwner->GetArea() != GetParent()->GetArea())
+        {
+            StopConversation();
+            return FALSE;
+        }
+        return TRUE;
     }
 
     if (m_bInConversation > 0 || GetConversationDelay() || !m_bConversationPaused)
