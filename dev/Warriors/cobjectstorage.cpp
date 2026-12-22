@@ -1173,12 +1173,12 @@ CGameObject* CObjectStorage::GetObjectByTag(char* sTag, unsigned int nArea, unsi
     {
         nArea = g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex();
     }
-
+    CGameObject* pObject;
     if (nObjectType != 0xFFFFFFFF)
     {
         BOOL bFound = FALSE;
         unsigned int nIterator;
-        CGameObject* pObject = GetFirst(nArea, nObjectType, nIterator);
+        pObject = GetFirst(nArea, nObjectType, nIterator);
         while (pObject && !bFound)
         {
             if (strncmp(pObject->m_sTag.CStr(), sTag, strlen(sTag)) == 0)
@@ -1190,9 +1190,12 @@ CGameObject* CObjectStorage::GetObjectByTag(char* sTag, unsigned int nArea, unsi
                 pObject = GetNext(nArea, nObjectType, nIterator);
             }
         }
-        return pObject;
     }
-    return NULL;
+    else
+    {
+        pObject = NULL;
+    }
+    return pObject;
 }
 
 // PC 0x00461440
@@ -1208,7 +1211,6 @@ CArtPlaceable* CObjectStorage::GetPlaceableByUniqueId(unsigned int nUniqueId)
         bFound = pPlaceable->m_nUniqueId == nUniqueId;
         pObject = m_lPlaceables.GetNext(nIterator);
     }
-
     if (!bFound)
     {
         return NULL;
@@ -1307,7 +1309,6 @@ CGameObject* CObjectStorage::CreateDynamicGameObject(CResRef cResRef, unsigned i
     {
         return NULL;
     }
-
     if (nObjectType != OBJECT_TYPE_STORE)
     {
         pObject->SetResRef(cResRef);
@@ -1352,7 +1353,6 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
     float aCreatureDistances[MAX_SELECTABLE_OBJECTS + 1];
     float aPlaceableDistances[MAX_SELECTABLE_OBJECTS + 1];
     CObjectId aNearest[OBJECTSTORAGE_MAX_NEAREST];
-
     m_lCreatures.GetNearestList(vCenter, fRange, aNearest, OBJECTSTORAGE_MAX_NEAREST, TRUE);
     int i;
     for (i = 0; i < MAX_SELECTABLE_OBJECTS; i++)
