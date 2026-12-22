@@ -55,52 +55,72 @@ int DefaultCompareNodeMaterial(const CNodeMaterial* pFirst, const CNodeMaterial*
     else if (pFirst->m_bBumpMapIsSpecular != pSecond->m_bBumpMapIsSpecular)
         return pFirst->m_bBumpMapIsSpecular ? 1 : -1;
     else if (FloatsDiffer(pFirst->m_fCubeMultiplier, pSecond->m_fCubeMultiplier))
-        return (pFirst->m_fCubeMultiplier - pSecond->m_fCubeMultiplier >= 0.0f) ? 1 : -1;
+    {
+        if (pFirst->m_fCubeMultiplier - pSecond->m_fCubeMultiplier < 0.0f)
+            return -1;
+        return 1;
+    }
     else if (FloatsDiffer(pFirst->m_fWaterAlpha, pSecond->m_fWaterAlpha))
-        return (pFirst->m_fWaterAlpha - pSecond->m_fWaterAlpha >= 0.0f) ? 1 : -1;
+    {
+        if (pFirst->m_fWaterAlpha - pSecond->m_fWaterAlpha < 0.0f)
+            return -1;
+        return 1;
+    }
     else if (FloatsDiffer(pFirst->m_fFalloff, pSecond->m_fFalloff))
-        return (pFirst->m_fFalloff - pSecond->m_fFalloff >= 0.0f) ? 1 : -1;
+    {
+        if (pFirst->m_fFalloff - pSecond->m_fFalloff < 0.0f)
+            return -1;
+        return 1;
+    }
     else if (pFirst->m_nOpacity1 != pSecond->m_nOpacity1)
         return (pFirst->m_nOpacity1 - pSecond->m_nOpacity1 < 0) ? -1 : 1;
     else if (pFirst->m_nOpacity2 != pSecond->m_nOpacity2)
         return (pFirst->m_nOpacity2 - pSecond->m_nOpacity2 < 0) ? -1 : 1;
     else if (FloatsDiffer(pFirst->m_fBumpCoordMultiplier, pSecond->m_fBumpCoordMultiplier))
-        return (pFirst->m_fBumpCoordMultiplier - pSecond->m_fBumpCoordMultiplier >= 0.0f) ? 1 : -1;
+    {
+        if (pFirst->m_fBumpCoordMultiplier - pSecond->m_fBumpCoordMultiplier < 0.0f)
+            return -1;
+        return 1;
+    }
     else if (VectorsDiffer(pFirst->m_vDecalMultiplier, pSecond->m_vDecalMultiplier))
     {
-        if (pFirst->m_vDecalMultiplier * pFirst->m_vDecalMultiplier -
-                pSecond->m_vDecalMultiplier * pSecond->m_vDecalMultiplier < 0.0f)
+        if (pFirst->m_vDecalMultiplier * pFirst->m_vDecalMultiplier - pSecond->m_vDecalMultiplier * pSecond->m_vDecalMultiplier < 0.0f)
             return -1;
         return 1;
     }
     else if (VectorsDiffer(pFirst->m_vAmbient, pSecond->m_vAmbient))
     {
-        if (pFirst->m_vAmbient * pFirst->m_vAmbient -
-                pSecond->m_vAmbient * pSecond->m_vAmbient < 0.0f)
+        if (pFirst->m_vAmbient * pFirst->m_vAmbient - pSecond->m_vAmbient * pSecond->m_vAmbient < 0.0f)
             return -1;
         return 1;
     }
     else if (pFirst->m_bDoublesided != pSecond->m_bDoublesided)
         return pFirst->m_bDoublesided ? 1 : -1;
     else if (FloatsDiffer(pFirst->m_fTerrainCoordMultiplier, pSecond->m_fTerrainCoordMultiplier))
-        return (pFirst->m_fTerrainCoordMultiplier - pSecond->m_fTerrainCoordMultiplier >= 0.0f) ? 1 : -1;
-
-    int nResult = _stricmp(pFirst->m_asTextures[0], pSecond->m_asTextures[0]);
-    if (nResult != 0)
-        return nResult;
-    nResult = _stricmp(pFirst->m_asTextures[1], pSecond->m_asTextures[1]);
-    if (nResult != 0)
-        return nResult;
-    nResult = _stricmp(pFirst->m_asTextures[2], pSecond->m_asTextures[2]);
-    if (nResult != 0)
-        return nResult;
-    nResult = _stricmp(pFirst->m_asTextures[3], pSecond->m_asTextures[3]);
-    if (nResult != 0)
-        return nResult;
-    nResult = _stricmp(pFirst->m_asTextures[4], pSecond->m_asTextures[4]);
-    if (nResult != 0)
-        return nResult;
-    return _stricmp(pFirst->m_asTextures[5], pSecond->m_asTextures[5]);
+    {
+        if (pFirst->m_fTerrainCoordMultiplier - pSecond->m_fTerrainCoordMultiplier < 0.0f)
+            return -1;
+        return 1;
+    }
+    else
+    {
+        int nResult = _stricmp(pFirst->m_asTextures[0], pSecond->m_asTextures[0]);
+        if (nResult != 0)
+            return nResult;
+        nResult = _stricmp(pFirst->m_asTextures[1], pSecond->m_asTextures[1]);
+        if (nResult != 0)
+            return nResult;
+        nResult = _stricmp(pFirst->m_asTextures[2], pSecond->m_asTextures[2]);
+        if (nResult != 0)
+            return nResult;
+        nResult = _stricmp(pFirst->m_asTextures[3], pSecond->m_asTextures[3]);
+        if (nResult != 0)
+            return nResult;
+        nResult = _stricmp(pFirst->m_asTextures[4], pSecond->m_asTextures[4]);
+        if (nResult != 0)
+            return nResult;
+        return _stricmp(pFirst->m_asTextures[5], pSecond->m_asTextures[5]);
+    }
 }
 
 // PC 0x005D8270
@@ -454,67 +474,70 @@ CNodeMaterial* CAurMaterialLibrary::AddByID(CNodeMaterial* pMaterial, unsigned i
         {
             nIndex = FindMaterialByID(pMaterial, bFound, bInMaterials);
         }
-        if (bFound)
-        {
-            if (!bInMaterials)
-            {
-                m_lstMaterialsByID[nIndex]->m_nRefCount++;
-                return m_lstMaterialsByID[nIndex];
-            }
-            m_lstMaterials[nIndex]->m_nRefCount++;
-            return m_lstMaterials[nIndex];
-        }
     }
-    CNodeMaterial* pNew;
-    if (pMaterial != 0)
+    if (bFound)
     {
-        pNew = new CNodeMaterial;
-        *pNew = *pMaterial;
-        pNew->m_nMaterialID = nID;
+        if (!bInMaterials)
+        {
+            m_lstMaterialsByID[nIndex]->m_nRefCount++;
+            return m_lstMaterialsByID[nIndex];
+        }
+        m_lstMaterials[nIndex]->m_nRefCount++;
+        return m_lstMaterials[nIndex];
     }
     else
     {
-        char sName[32];
-        safesprintf(sName, 32, "%d", nID);
-        void* pResource = AurResGet(sName, ".mab", 0, true);
-        if (pResource == 0)
-            return 0;
-        unsigned char* pSize = AurResGetDataBytes(sizeof(unsigned int), pResource);
-        if (pSize == 0)
+        CNodeMaterial* pNew;
+        if (pMaterial != 0)
         {
-            AurResFree(pResource, 0);
-            return 0;
+            pNew = new CNodeMaterial;
+            *pNew = *pMaterial;
+            pNew->m_nMaterialID = nID;
         }
-        unsigned int nSize = *(unsigned int*)pSize;
-        AurResFreeDataBytes(pResource, pSize);
-        unsigned char* pData = AurResGetDataBytes(nSize, pResource);
-        if (pData == 0)
+        else
         {
+            char sName[32];
+            safesprintf(sName, 32, "%d", nID);
+            void* pResource = AurResGet(sName, ".mab", 0, true);
+            if (pResource == 0)
+                return 0;
+            unsigned char* pSize = AurResGetDataBytes(sizeof(unsigned int), pResource);
+            if (pSize == 0)
+            {
+                AurResFree(pResource, 0);
+                return 0;
+            }
+            unsigned int nSize = *(unsigned int*)pSize;
+            AurResFreeDataBytes(pResource, pSize);
+            unsigned char* pData = AurResGetDataBytes(nSize, pResource);
+            if (pData == 0)
+            {
+                AurResFree(pResource, 0);
+                return 0;
+            }
+            unsigned char* pBuffer = new unsigned char[nSize];
+            memcpy(pBuffer, pData, nSize);
+            AurResFreeDataBytes(pResource, pData);
             AurResFree(pResource, 0);
-            return 0;
-        }
-        unsigned char* pBuffer = new unsigned char[nSize];
-        memcpy(pBuffer, pData, nSize);
-        AurResFreeDataBytes(pResource, pData);
-        AurResFree(pResource, 0);
-        if (nSize != sizeof(CNodeMaterial))
-        {
-            char sError[256];
-            safesprintf(sError, 256, "Bad binary material %s.mab.  Size is %d, but engine expects %d.",
-                        sName, nSize, sizeof(CNodeMaterial));
+            if (nSize != sizeof(CNodeMaterial))
+            {
+                char sError[256];
+                safesprintf(sError, 256, "Bad binary material %s.mab.  Size is %d, but engine expects %d.",
+                            sName, nSize, sizeof(CNodeMaterial));
+                delete[] pBuffer;
+                return 0;
+            }
+            pNew = new CNodeMaterial;
+            memcpy(pNew, pBuffer, sizeof(CNodeMaterial));
             delete[] pBuffer;
-            return 0;
         }
-        pNew = new CNodeMaterial;
-        memcpy(pNew, pBuffer, sizeof(CNodeMaterial));
-        delete[] pBuffer;
+        m_lstMaterialsByID.Insert(pNew, nIndex);
+        AddSorted(pNew);
+        m_lstCustomMaterials.Add(pNew);
+        pNew->m_nRefCount = 1;
+        pNew->InitializeTextures();
+        return pNew;
     }
-    m_lstMaterialsByID.Insert(pNew, nIndex);
-    AddSorted(pNew);
-    m_lstCustomMaterials.Add(pNew);
-    pNew->m_nRefCount = 1;
-    pNew->InitializeTextures();
-    return pNew;
 }
 
 // PC 0x005D8FF0
