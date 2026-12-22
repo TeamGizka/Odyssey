@@ -1382,20 +1382,21 @@ int CAurGUIStringInternal::GetIdealPixelWidth(int nLines)
     }
     float fTotalWidth = 0.0f;
     wchar_t* pChar;
+    CharPair cPair;
     pChar = m_sString;
         while (*pChar)
     {
-        CharPair cPair;
         cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
         cPair.m_wChar = *pChar;
-        float fFontScale = pMetaFont->IsEaChar(cPair.m_wChar) ? pMetaFont->m_fEaScale : pMetaFont->m_fScale;
+        float fFontScale = !pMetaFont->IsEaChar(cPair.m_wChar) ? pMetaFont->m_fScale : pMetaFont->m_fEaScale;
         CharInfo* pInfo = pFontCache->GetChar(cPair);
-        if (pInfo && *pChar != L'\n')
+        if (*pChar != L'\n' && pInfo)
             fTotalWidth += fFontScale * ((pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fScale);
             pChar++;
     }
 
-    nWidth = (int)ceil(((int)ceil(fTotalWidth) + 1.0f) / nLines);
+    int nTotalWidth = (int)ceil(fTotalWidth);
+    nWidth = (int)ceil((nTotalWidth + 1.0f) / nLines);
     if (nWidth < 30)
         nWidth = 30;
 
@@ -1407,49 +1408,56 @@ int CAurGUIStringInternal::GetIdealPixelWidth(int nLines)
         pChar = m_sString;
         for (int i = 0; i < m_lstLineLength.m_nCount - 1; i++)
         {
-            int nLength = m_lstLineLength[i];
-            if (nLength <= 0)
-                nLength = -nLength;
-            else if (i != 0)
-                nLength -= m_lstLineLength[i - 1];
-            pChar += nLength;
+            if (m_lstLineLength[i] > 0)
+            {
+                if (i == 0)
+                    pChar += m_lstLineLength[i];
+                else
+                    pChar += m_lstLineLength[i] - m_lstLineLength[i - 1];
+            }
+            else
+            {
+                pChar += -m_lstLineLength[i];
+            }
         }
 
         float fRestWidth = 0.0f;
         for (; *pChar; pChar++)
         {
-            CharPair cPair;
             cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
             cPair.m_wChar = *pChar;
-            float fFontScale = pMetaFont->IsEaChar(cPair.m_wChar) ? pMetaFont->m_fEaScale : pMetaFont->m_fScale;
+            float fFontScale = !pMetaFont->IsEaChar(cPair.m_wChar) ? pMetaFont->m_fScale : pMetaFont->m_fEaScale;
             CharInfo* pInfo = pFontCache->GetChar(cPair);
             fRestWidth += fFontScale * ((pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fScale);
         }
 
         int nRestWidth = (int)ceil(fRestWidth);
-        if (nRestWidth >= 5)
+        if (nRestWidth < 5)
         {
-            int nHigh = nRestWidth + nWidth + 5;
-            int nLow = nWidth + 1;
-            while (true)
-            {
-                nWidth = (nLow + nHigh) / 2;
-                WrapStrings(nWidth);
-                if (m_lstLineLength.m_nCount > nLines)
-                {
-                    nLow = nWidth + 1;
-                }
-                else
-                {
-                    nHigh = nWidth;
-                    if (nWidth - nLow <= 5)
-                        break;
-                }
-            }
+            nWidth += nRestWidth;
         }
         else
         {
-            nWidth += nRestWidth;
+            int nHigh = nRestWidth + nWidth + 5;
+            int nLow = nWidth;
+            while (true)
+            {
+                int nTry = (nLow + 1 + nHigh) / 2;
+                WrapStrings(nTry);
+                if (m_lstLineLength.m_nCount > nLines)
+                {
+                    nLow = nTry;
+                }
+                else
+                {
+                    if (nTry - (nLow + 1) <= 5)
+                    {
+                        nWidth = nTry;
+                        break;
+                    }
+                    nHigh = nTry;
+                }
+            }
         }
     }
     m_lstLineWidth = lstLineWidth;
