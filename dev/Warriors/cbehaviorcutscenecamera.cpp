@@ -893,7 +893,7 @@ void CCutsceneCamera::Tilt(float fDegrees, float fTime, int bPauseConversation, 
     Quaternion qCamera = m_pCamera->GetOrientation();
     if (fTime <= 0.0f)
     {
-        m_pCamera->SetOrientation(qCamera * LocalYawPitchRoll(qCamera, 0.0f, fDegrees, 0.0f));
+        m_pCamera->SetOrientation(LocalYawPitchRoll(qCamera, 0.0f, fDegrees, 0.0f) * qCamera);
     }
     else
     {
@@ -918,7 +918,7 @@ void CCutsceneCamera::Bank(float fDegrees, float fTime, int bPauseConversation, 
     qCamera = m_pCamera->GetOrientation();
     if (fTime <= 0.0f)
     {
-        m_pCamera->SetOrientation(qCamera * LocalYawPitchRoll(qCamera, 0.0f, 0.0f, fDegrees));
+        m_pCamera->SetOrientation(LocalYawPitchRoll(qCamera, 0.0f, 0.0f, fDegrees) * qCamera);
     }
     else
     {
@@ -1906,7 +1906,7 @@ int CCutsceneCamera::Control(float fTimeStep)
             {
                 m_cTilt.m_fTurned += fTimeStep * m_cTilt.m_fAcceleration;
             }
-            m_pCamera->SetOrientation(qCamera * LocalYawPitchRoll(qCamera, 0.0f, fTimeStep * m_cTilt.m_fTurned, 0.0f));
+            m_pCamera->SetOrientation(LocalYawPitchRoll(qCamera, 0.0f, fTimeStep * m_cTilt.m_fTurned, 0.0f) * qCamera);
         }
     }
     if (m_nState & CUTSCENE_CAMERA_BANK)
@@ -1936,7 +1936,7 @@ int CCutsceneCamera::Control(float fTimeStep)
             {
                 m_cBank.m_fTurned += fTimeStep * m_cBank.m_fAcceleration;
             }
-            m_pCamera->SetOrientation(qCamera * LocalYawPitchRoll(qCamera, 0.0f, 0.0f, fTimeStep * m_cBank.m_fTurned));
+            m_pCamera->SetOrientation(LocalYawPitchRoll(qCamera, 0.0f, 0.0f, fTimeStep * m_cBank.m_fTurned) * qCamera);
         }
     }
     if (m_nState & CUTSCENE_CAMERA_ORIENTATION)
