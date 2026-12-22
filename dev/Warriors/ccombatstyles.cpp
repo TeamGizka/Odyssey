@@ -2403,15 +2403,16 @@ void CCombatStyles::ExecuteMove(unsigned int nInput, CPlayerCreature* pCreature)
 
     int nAnimation;
     m_cMove.m_nCharge = 0;
-    int nLastMove = m_cMove.m_nPreviousMove;
     int nMove = MOVE_BLOCK;
     m_pCombat->m_pCombatInput->m_nReserved4 = 0;
-    if ((m_cMove.m_nInput & MOVE_INPUT_ALL) == MOVE_INPUT_BLOCK)
+    unsigned int nType = m_cMove.m_nInput & MOVE_INPUT_ALL;
+    int nLastMove = m_cMove.m_nPreviousMove;
+    if (nType == MOVE_INPUT_BLOCK)
     {
         pCreature->m_nBlockAnimation = ANIMATION_BLOCK;
         nAnimation = ANIMATION_BLOCK;
     }
-    else if ((m_cMove.m_nInput & MOVE_INPUT_ALL) == MOVE_INPUT_CHARGE)
+    else if (nType == MOVE_INPUT_CHARGE)
     {
         nMove = MOVE_CHARGE;
         pCreature->m_nBlockAnimation = ANIMATION_BLOCK;
@@ -2422,7 +2423,8 @@ void CCombatStyles::ExecuteMove(unsigned int nInput, CPlayerCreature* pCreature)
         nMove = DoMoveResolution(&m_cMove, &nAnimation, pCreature, FALSE);
     }
 
-    if ((pCreature->GetStatus(STATUS_HELD) && nMove != MOVE_BLOCK) || pCreature->GetStatus(STATUS_HELPLESS) || pCreature->GetStatus(STATUS_CUTSCENE_HOLD) || nMove == MOVE_NONE)
+    BOOL bHeld = (pCreature->GetStatus(STATUS_HELD) && nMove != MOVE_BLOCK) || pCreature->GetStatus(STATUS_HELPLESS) || pCreature->GetStatus(STATUS_CUTSCENE_HOLD) || nMove == MOVE_NONE;
+    if (bHeld)
     {
         m_nInput &= ~nInput;
         return;
@@ -2432,18 +2434,18 @@ void CCombatStyles::ExecuteMove(unsigned int nInput, CPlayerCreature* pCreature)
     default:
         {
             unsigned int nStyle = pCreature->GetCurrentStyle();
-            int nPressed = m_cMove.m_nInput;
             int nPrevious = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->GetPreviousMove();
+            int nPressed = m_cMove.m_nInput;
             CCombatAnimationElement cElement;
+            BOOL bCombo = nLastMove == nPrevious && nLastMove != MOVE_ANY && nLastMove != MOVE_NONE;
             cElement.m_nAnimation = nAnimation;
             cElement.m_nReserved4 = nMove;
-            BOOL bCombo = nLastMove == nPrevious && nLastMove != MOVE_ANY && nLastMove != MOVE_NONE;
             cElement.m_nStyle = pCreature->GetCurrentStyle();
             cElement.m_nStyleLevel = pCreature->GetCurrentStyleLevel();
             cElement.m_bInputBased = TRUE;
             cElement.m_nInput = nPressed;
             cElement.m_bCombo = bCombo;
-            if (pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE))
+            if (pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE))
             {
                 if (nPressed == pCreature->m_nLastInput)
                 {

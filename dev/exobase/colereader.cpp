@@ -163,7 +163,7 @@ COleRecord* COleReader::ReadDirectory()
         pRecord->m_szName[i] = '\0';
         m_nPropCurrent++;
 
-        pRecord->m_nLength = GetLong(0x78, pEntry);
+        pRecord->m_nLength = (long)pEntry[0x78] | ((long)pEntry[0x79] << 8) | ((long)pEntry[0x7A] << 16) | ((long)pEntry[0x7B] << 24);
         int nChainMaxLength = OLE_CHAIN_GROW_SIZE;
         pRecord->m_nNumBlocks = 0;
         pRecord->m_bBigBlock = pRecord->m_nLength >= OLE_BIG_BLOCK_MIN_SIZE || strcmp(pRecord->m_szName, "Root Entry") == 0;
@@ -198,7 +198,7 @@ COleRecord* COleReader::ReadDirectory()
                     }
                     if (nChainCurrent < 0 ||
                         nChainCurrent >= (pRecord->m_bBigBlock ? m_nBBDNumBlocks * OLE_SECTOR_SIZE : m_nSBDNumber * OLE_SHORT_SECTOR_SIZE) / 4 ||
-                        (unsigned long)pRecord->m_nNumBlocks > pRecord->m_nLength / (pRecord->m_bBigBlock ? OLE_SECTOR_SIZE : OLE_SHORT_SECTOR_SIZE))
+                        pRecord->m_nNumBlocks > (long)pRecord->m_nLength / (pRecord->m_bBigBlock ? OLE_SECTOR_SIZE : OLE_SHORT_SECTOR_SIZE))
                     {
                         break;
                     }
