@@ -2415,19 +2415,19 @@ void CManagerWarriors::InputEventPassThrough(int nEvent, int nParam)
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
     if (pCampaign && pCampaign->m_nHexGridSize > 0)
     {
-        if (nEvent == GUIEVENT_X || nEvent == 0)
-        {
-            if (nParam > 0)
-            {
-                pCampaign->RunRegisteredScript();
-            }
-        }
-        else if (nEvent == 2 && nParam > 0)
+        if ((nEvent == GUIEVENT_X && nParam > 0) || (nEvent == 0 && nParam > 0) || (nEvent == 2 && nParam > 0))
         {
             pCampaign->RunRegisteredScript();
         }
     }
 }
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00561680
 void CManagerWarriors::DeletePanel(CGuiPanel* pPanel)

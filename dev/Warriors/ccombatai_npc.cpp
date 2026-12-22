@@ -1989,15 +1989,22 @@ int CCombatAI::InsertPatternIdle(int nDuration)
 void CCombatAI::MoveToPosition(Vector vPosition, int nMove)
 {
     CCombatAIElement cElement;
-    cElement.m_fDistance = 0.0f;
-    cElement.m_nType = 0;
-    cElement.m_nMove = -1;
-    if (nMove != -1)
+    if (nMove == -1)
+    {
+        cElement.m_nMove = -1;
+        cElement.m_nType = 0;
+        cElement.m_fDistance = 0.0f;
+        cElement.m_vPosition = vPosition;
+        m_pCombatQueue->m_lElements.Add(cElement);
+    }
+    else
     {
         cElement.m_nMove = nMove;
+        cElement.m_nType = 0;
+        cElement.m_fDistance = 0.0f;
+        cElement.m_vPosition = vPosition;
+        m_pCombatQueue->m_lElements.Add(cElement);
     }
-    cElement.m_vPosition = vPosition;
-    m_pCombatQueue->m_lElements.Add(cElement);
 }
 
 // PC 0x0043B190
